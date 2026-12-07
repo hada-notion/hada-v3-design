@@ -26,6 +26,9 @@ html,body{height:100%;overflow:hidden}
 .g-aca{box-sizing:border-box;border:1px solid #E3E1DC;border-radius:12px;background:#FFFFFF;width:100%;min-height:72px;padding:12px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;text-align:left;font-family:inherit;color:inherit}
 .g-aca:hover{background:#F1F4FB}
 .g-aca.on{border-color:#2F4FA8;background:#F4F6FC}
+body[data-built="0"] [aria-label="화면 머리(제목·탭·도구)"]>div:nth-child(2),body[data-built="0"] [aria-label="화면 머리(제목·탭·도구)"]>div:first-child>span:last-child{visibility:hidden}
+body[data-built="0"] #out>div:first-child>div[style*="grid-column:2;grid-row:3"]>*{display:none!important}
+body[data-built="0"] #out>div:first-child>div[style*="grid-column:2;grid-row:3"]::before{content:"이 화면은 다음 차례에 채웁니다";margin:48px auto;color:#6B6962;font-size:14px}
 .g-ini{width:40px;height:40px;border-radius:10px;background:#E8EDF8;color:#2F4FA8;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex:none}
 </style>`;
 const gate = `<div id="gate" hidden></div>
@@ -72,7 +75,9 @@ gEl.addEventListener('change',e=>{ if(e.target.id==='g-res'){ S.res=e.target.val
 // 화면 상태를 브라우저에 저장(학생 수정 lx·보기 설정 cf·메뉴 위치 등), 열려 있던 팝오버·끌기 같은 잠깐 상태는 빼고
 const SKEY='hada-v3-screen', VER=1;
 const TRANS=['pop','prof','bell','pres','open','search','searchOn','tsOn','tsq','prOpen','prShow','menu','hm','mm','colDrag','colRs','colDx','colSettle','colB','eDrag','eDy','eSettle','eB','dg','dgA','dgO','ex','undo','adding','plus','selMsg','showRes','anc','nwId','replyTo','rpick','csOn','csq','csi','vw','none','sel','key'];
-try{ const sv=JSON.parse(localStorage.getItem(SKEY)||'null'); if(sv&&sv.v===VER&&sv.s){ TRANS.forEach(k=>delete sv.s[k]); Object.assign(comp.state, sv.s); } }catch(e){}
+try{ const sv=JSON.parse(localStorage.getItem(SKEY)||'null'); if(sv&&sv.v===VER&&sv.s){ TRANS.forEach(k=>delete sv.s[k]); if(sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.filter(x=>String(x.name||'').trim()); Object.assign(comp.state, sv.s); } }catch(e){}
+const BUILT=[[1,0]]; const mark=()=>{ const st=comp.state; const rs=st.rs??1, ss=st.ss??0; document.body.dataset.built=BUILT.some(([a,b])=>a===rs&&b===ss)?'1':'0'; };
+const oDraw=draw; draw=function(){ oDraw(); mark(); };
 let svT=null; const persist=()=>{ clearTimeout(svT); svT=setTimeout(()=>{ try{ const o={}; Object.keys(comp.state).forEach(k=>{ if(!TRANS.includes(k)) o[k]=comp.state[k]; }); localStorage.setItem(SKEY, JSON.stringify({v:VER,s:o})); }catch(e){} },300); };
 const oSet=comp.setState.bind(comp); comp.setState=function(o,cb){ oSet(o,cb); persist(); };
 window.hadaResetScreen=()=>{ localStorage.removeItem(SKEY); location.reload(); };
