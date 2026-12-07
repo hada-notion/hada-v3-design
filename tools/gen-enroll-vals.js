@@ -31,7 +31,7 @@
     D.forEach((r) => { if (end[r.name]) { r.f['종료일'] = end[r.name]; } r.status = this.enrSt(['', r.f['등록일'] || '', r.f['종료일'] || '']); });
     return D.filter((r) => !del[r.name]);
   }
-  attrText(r, a) { if (!r) return ''; if (a === '이름') return r.name; if (a === '상태') return r.status; const x = (r.f || {})[a]; return x == null ? '' : String(x); }
+  attrText(r, a) { if (!r) return ''; if (a === '이름' || a === '등록') return r.name; if (a === '상태') return r.status; const x = (r.f || {})[a]; return x == null ? '' : String(x); }
   isNum(a) { return a === '수강료(월)'; }
   fType(a) { if (this.isNum(a)) return 'num'; if (a === '등록일' || a === '종료일') return 'date'; return ['학생', '클래스', '과목', '상태', '학년', '학교', '담당 강사'].includes(a) ? 'sel' : 'text'; }
   nwPh() { return '새 등록'; }
