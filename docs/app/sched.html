@@ -1587,7 +1587,7 @@ input[type=checkbox],input[type=radio]{transition:background-color .15s,border-c
     if (vis.length <= 2 && fromUser && !nav && /추가|만들기|새로|새 |복제|붙여|올리기|저장|등록|보내기|되돌리기/.test(lastLab)) {
       vis.forEach((n) => {
         n.animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: E_OUT });
-        n.animate([{ boxShadow: 'inset 0 0 0 999px rgba(47,79,168,.10)' }, { boxShadow: 'inset 0 0 0 999px rgba(47,79,168,0)' }], { duration: 1400, easing: 'ease-out' });
+        n.animate([{ boxShadow: 'inset 0 0 0 999px rgba(47,79,168,.10)' }, { boxShadow: 'inset 0 0 0 999px rgba(47,79,168,0)' }], { duration: 800, easing: 'ease-out' });
       });
     } else {
       vis.slice(0, 24).forEach((n, i) => n.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }],
@@ -1619,7 +1619,7 @@ input[type=checkbox],input[type=radio]{transition:background-color .15s,border-c
     }
     groups.forEach((g) => listEnter(g.items, user && g.items.length < g.total));
     if (fOn) frameSwap(fOn, fOff);
-    if (user && FE) setTimeout(() => { if (!FE.classList.contains('on')) D.getAnimations().forEach((a) => a.finish()); }, 40);   // 다른 화면으로 넘어가는 중이면 이 화면 움직임은 바로 끝
+    if (user && FE) setTimeout(() => { if (!FE.classList.contains('on')) D.getAnimations().forEach((a) => { try { a.finish(); } catch (e) { a.cancel(); } }); }, 40);   // 다른 화면으로 넘어가는 중이면 이 화면 움직임은 바로 끝
   });
 
   /* ── 입구: 화면(iframe)을 바꿀 때 하얀 빈 화면 대신, 새 화면이 다 그려질 때까지 앞 화면을 두고 겹쳐 바꿈 ── */
@@ -1642,7 +1642,7 @@ input[type=checkbox],input[type=radio]{transition:background-color .15s,border-c
     if (RDY[on.id]) { reveal(); return; }
     on.style.opacity = '0'; on.__first = 1;
     let done = false; const go = () => { if (done) return; done = true; on.__first = 0; reveal(); };
-    waitRdy[on.id] = go; setTimeout(go, 4000);
+    waitRdy[on.id] = go; setTimeout(go, 2500);
   }
   let bigT = 0;   // 서랍·창이 막 들어왔으면 그 안 내용은 따로 움직이지 않음
   function consider(n, user, groups, added) {
@@ -1733,7 +1733,7 @@ input[type=checkbox],input[type=radio]{transition:background-color .15s,border-c
   function gateEnter(root) {
     const items = root.querySelectorAll('.g-col>*, .g-aca, .g-pitch>*, .g-stats>*');
     [...items].slice(0, 16).forEach((n, i) => n.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
-      { duration: 340, delay: i * 35, easing: E_OUT, fill: 'backwards' }));
+      { duration: 260, delay: Math.min(i, 8) * 25, easing: E_OUT, fill: 'backwards' }));
   }
 
   /* ── 대시보드: 처음 보일 때 큰 숫자 오르기 · 막대 자라기 ── */
@@ -1751,11 +1751,13 @@ input[type=checkbox],input[type=radio]{transition:background-color .15s,border-c
       const end = parseFloat(s.replace(/,/g, '')); if (!(end > 1)) return;
       const dec = (s.split('.')[1] || '').length, comma = s.includes(',');
       const fmt = (v) => { const x = v.toFixed(dec); return comma ? Number(x).toLocaleString('en-US', { minimumFractionDigits: dec }) : x; };
-      const t0 = performance.now(), dur = 650;
-      const step = (now) => { const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-        if (t.nodeValue.trim() !== fmt(end * (p === 0 ? 0 : e)) && !t.__cu) return;
-        t.__cu = 1; t.nodeValue = t.nodeValue.replace(/[\d,.]+/, p < 1 ? fmt(end * e) : s); if (p < 1) requestAnimationFrame(step); else t.__cu = 0; };
-      t.__cu = 1; t.nodeValue = t.nodeValue.replace(/[\d,.]+/, fmt(0)); requestAnimationFrame(step);
+      const t0 = performance.now(), dur = 500;
+      let last = '';
+      const put = (v) => { t.nodeValue = t.nodeValue.replace(/[\d,.]+/, v); last = t.nodeValue; };
+      const step = (now) => { if (t.nodeValue !== last) return;   // 앱이 값을 바꿈 → 앱 값 그대로
+        const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+        put(p < 1 ? fmt(end * e) : s); if (p < 1) requestAnimationFrame(step); };
+      put(fmt(0)); requestAnimationFrame(step);
     });
   }
   function chartsGrow(scope) {
@@ -1764,19 +1766,19 @@ input[type=checkbox],input[type=radio]{transition:background-color .15s,border-c
       const bars = [...svg.querySelectorAll('rect')].filter((x) => { const b = x.getBoundingClientRect(); return b.width > 2 && b.width < r.width * 0.5 && b.height > 2; });
       bars.forEach((b, i) => { if (b.getAttribute('transform') || b.closest('[transform*="rotate"]')) return;
         b.style.transformBox = 'fill-box'; b.style.transformOrigin = 'bottom';
-        const a = b.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 520, delay: Math.min(i, 20) * 22, easing: E_OUT, fill: 'backwards' });
+        const a = b.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 420, delay: Math.min(i, 12) * 18, easing: E_OUT, fill: 'backwards' });
         a.onfinish = a.oncancel = () => { b.style.transformBox = ''; b.style.transformOrigin = ''; }; });
       svg.querySelectorAll('polyline, path').forEach((p) => {
         const sw = parseFloat(getComputedStyle(p).strokeWidth) || 0, fill = getComputedStyle(p).fill;
         if (sw < 1.5 || (fill && fill !== 'none' && alpha(fill) > 0.5) || !p.getTotalLength) return;
         let L = 0; try { L = p.getTotalLength(); } catch (e) {} if (L < 60) return;
-        p.animate([{ strokeDasharray: L, strokeDashoffset: L }, { strokeDasharray: L, strokeDashoffset: 0 }], { duration: 800, easing: E_STD });
+        p.animate([{ strokeDasharray: L, strokeDashoffset: L }, { strokeDasharray: L, strokeDashoffset: 0 }], { duration: 600, easing: E_STD });
       });
       svg.querySelectorAll('circle').forEach((c) => {
         const da = getComputedStyle(c).strokeDasharray; if (!da || da === 'none') return;   // 원 조각: 길이 0에서 제 길이로
         const parts = da.split(/[ ,]+/).map(parseFloat); if (parts.length < 2 || !(parts[0] >= 0)) return;
         const L = parts[0] + parts[1];
-        c.animate([{ strokeDasharray: `0 ${L}` }, { strokeDasharray: da }], { duration: 700, easing: E_OUT });
+        c.animate([{ strokeDasharray: `0 ${L}` }, { strokeDasharray: da }], { duration: 550, easing: E_OUT });
       });
     });
   }
