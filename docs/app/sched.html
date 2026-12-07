@@ -1433,6 +1433,11 @@ let svT=null; const persist=()=>{ clearTimeout(svT); svT=setTimeout(()=>{ try{ c
 const oSet=comp.setState.bind(comp); comp.setState=function(o,cb){ oSet(o,cb); persist(); };
 const orig=comp.renderVals.bind(comp); comp.renderVals=function(){ const v=orig(); v.outPick=()=>send({logout:1}); return v; };
 document.addEventListener('click',e=>{ const m=e.target.closest('[role="menuitem"]'); if(m && /로그아웃/.test(m.textContent)) send({logout:1}); },true);
+/* 사이드 메뉴 아래 [메뉴 편집] = 설정 > DB 관리 > 메뉴 편집 탭(대표 261208) */
+document.addEventListener('click',e=>{ const b=e.target.closest('aside[aria-label="사이드 메뉴"] button'); if(!b || b.textContent.trim()!=='메뉴 편집') return; e.stopPropagation();
+  const st=comp.state, sTab=Object.assign({}, st.sTab||{}, {4:1});
+  if(ID==='set'){ comp.setState({rs:6, ss:4, sTab}); return; }
+  const sync={}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); sync.sTab=sTab; lastKey='6,4'; send({go:'set', rs:6, ss:4, sync}); },true);
 window.addEventListener('message',e=>{ const d=e.data; if(!d||!d.hada||d.from) return;
   if('act' in d) active=!!d.act;
   if(d.goto){ lastKey=d.rs+','+d.ss; comp.setState(Object.assign({}, d.sync||{}, {rs:d.rs, ss:d.ss})); } });
