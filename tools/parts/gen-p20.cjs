@@ -5,8 +5,11 @@ const { A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ERRB, OK, OKB, WARN, WAR
 
 const plusBtn = (on) => `<span style="height:36px;box-sizing:border-box;padding:0 14px;border-radius:8px;background:${A};${on ? `box-shadow:0 0 0 3px ${RING};` : ""}color:#FFFFFF;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;white-space:nowrap">+ 학생 추가</span>`;
 const pop = (inner, w = 300) => `<div role="menu" style="width:${w}px;box-sizing:border-box;background:#FFFFFF;border-radius:10px;box-shadow:0 8px 28px rgba(31,30,27,.16),0 0 0 1px ${LBD};padding:6px;display:flex;flex-direction:column;gap:2px;position:relative;z-index:100">${inner}</div>`;
-const mItem = (iconName, t, sub, hv, key) => `<div role="menuitem" style="display:flex;align-items:flex-start;gap:10px;padding:10px 10px;border-radius:8px;${hv ? "background:#F1F4FB;" : ""}"><span style="width:32px;height:32px;flex:none;border-radius:8px;background:${hv ? SEL : BG};color:${hv ? A : G};display:flex;align-items:center;justify-content:center">${ic(iconName, 16)}</span><div style="flex:1;line-height:1.45"><div style="font-size:14px;font-weight:700;color:${INK}">${t}</div><div style="font-size:12px;color:${G}">${sub}</div></div>${key ? `<span style="align-self:center">${KS(key)}</span>` : ""}</div>`;
-const menu = (hv) => pop(mItem("user", "한 명 추가", "오른쪽 보조창에서 바로 입력", hv === 1, "N") + mItem("plus", "여러 명 추가", "엑셀(.xlsx)·CSV 파일로 한 번에", hv === 2));
+// 엑셀 초록(대표 261208): 여러 명 추가 아이콘은 늘 초록 칸 + 표 모양 파일
+L.P.xls = "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8v6H8zM12 12v6M8 15h8";
+const XG = "#1D6F42", XB = "#E3F1E8", XBH = "#D2E9DB";
+const mItem = (iconName, t, sub, hv, key, xl) => `<div role="menuitem" style="display:flex;align-items:flex-start;gap:10px;padding:10px 10px;border-radius:8px;${hv ? "background:#F1F4FB;" : ""}"><span style="width:32px;height:32px;flex:none;border-radius:8px;background:${xl ? (hv ? XBH : XB) : hv ? SEL : BG};color:${xl ? XG : hv ? A : G};display:flex;align-items:center;justify-content:center">${ic(iconName, 16)}</span><div style="flex:1;line-height:1.45"><div style="font-size:14px;font-weight:700;color:${INK}">${t}</div><div style="font-size:12px;color:${G}">${sub}</div></div>${key ? `<span style="align-self:center">${KS(key)}</span>` : ""}</div>`;
+const menu = (hv) => pop(mItem("user", "한 명 추가", "오른쪽 보조창에서 바로 입력", hv === 1, "N") + mItem("xls", "여러 명 추가", "엑셀(.xlsx)·CSV 파일로 한 번에", hv === 2, "", true));
 const anchored = (hv, tabNote) => `<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;width:300px">${plusBtn(true)}${menu(hv)}${tabNote ? note(tabNote) : ""}</div>`;
 
 // 큰 창(가운데, 덮개 200) — 여러 명 추가
@@ -27,7 +30,7 @@ const c01 = card("01", "학생 추가 — 한 명 / 여러 명 고르기", "학�
     st("여러 명 추가에 마우스", anchored(2)),
     st("재원생 탭에서 누름 — 메뉴가 먼저, 고른 뒤 옮겨 감", anchored(0, "한 명 추가를 고르면 그때 신규문의 탭으로 옮겨 가고 토스트(C-P04c 09). 메뉴만 열고 닫으면 탭은 그대로.")),
   ].join("")) + ul([
-    "메뉴 줄: 아이콘 32px 칸 + 제목 14px·700 + 설명 12px 회색, 줄 높이 52px, 마우스 올림 #F1F4FB. 바깥 누름·Esc로 닫힘.",
+    "여러 명 추가 아이콘은 엑셀 느낌으로 늘 초록(칸 #E3F1E8 · 아이콘 #1D6F42 표 모양 파일, 마우스 올림 칸 #D2E9DB) — 한 명 추가는 그대로 회색→파랑(대표 261208).", "메뉴 줄: 아이콘 32px 칸 + 제목 14px·700 + 설명 12px 회색, 줄 높이 52px, 마우스 올림 #F1F4FB. 바깥 누름·Esc로 닫힘.",
     "키보드: 버튼에서 Enter/Space = 메뉴 열고 첫 줄에 포커스, ↑↓로 옮기고 Enter. 단축키 [N] = 한 명 추가 바로(메뉴 건너뜀) — 메뉴 줄 오른쪽에 키 상자로 표시(단축키 표기 C-P0B).",
     "권한이 없으면 버튼 자체가 비활성(C-P04c 09) — 메뉴는 열리지 않음.",
   ]), true);
