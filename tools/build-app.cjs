@@ -190,7 +190,7 @@ let G={}; try{G=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){G={};}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G));}catch(e){}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LOGO=${JSON.stringify(logo)}, GICON=${JSON.stringify(gicon)};
-const LERR={nouser:'이 Google 계정은 등록되어 있지 않습니다. 학원 관리자에게 초대를 요청하세요.',closed:'로그인 창이 닫혔습니다. 다시 시도해 주세요.',net:'연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.'};
+const LERR={nouser:'이 학원에 초대받지 않은 계정입니다. 원장님께 초대를 요청하세요.',closed:'로그인 창이 닫혔습니다. 다시 시도해 주세요.',net:'연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.'};
 const S={res:'ok',err:'',busy:false};
 ${MD}
 // 관리자 전용 · 처음 설정 — 실제: GET <서버>/functions/v1/academy-setup → {needed}, POST {code,name,owner,branches} (납품 지침 5단계).
