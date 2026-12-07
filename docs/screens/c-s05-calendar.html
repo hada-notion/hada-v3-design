@@ -406,7 +406,10 @@ button{font-family:inherit}
 </template><div id="out"></div><script>
 class DCLogic { constructor(p){ this.props = p || {}; this.state = {}; } setState(o, cb){ this.state = Object.assign({}, this.state, typeof o === 'function' ? o(this.state) : o); schedule(); if (cb) setTimeout(cb, 0); } }
 let C = null, comp = null, pend = false;
-function schedule(){ if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; draw(); }); }
+let composing = false;
+document.addEventListener('compositionstart', () => { composing = true; }, true);
+document.addEventListener('compositionend', () => { composing = false; schedule(); }, true);
+function schedule(){ if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; if (composing) return; draw(); }); }
 function get(sc, p){ p=p.trim(); if(p==='false')return false; if(p==='true')return true; if(p==='null')return null; const parts=p.split('.'); let cur; const first=parts[0]; for(let i=sc.length-1;i>=0;i--){ if(sc[i]&&Object.prototype.hasOwnProperty.call(sc[i],first)){cur=sc[i][first];break;} } for(let i=1;i<parts.length&&cur!=null;i++)cur=cur[parts[i]]; return cur; }
 function sub(str, sc){ return str.replace(/\{\{([^}]*)\}\}/g,(a,p)=>{const x=get(sc,p);return x==null?'':String(x);}); }
 function expand(node, sc, out){
