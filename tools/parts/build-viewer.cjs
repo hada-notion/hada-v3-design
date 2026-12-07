@@ -1,0 +1,25 @@
+// node build-viewer.cjs — 공용 부품 시트를 단독 HTML로 바꾸고 넘겨 보기 페이지(index.html)를 만든다
+const fs = require("fs"), path = require("path"), cp = require("child_process");
+const DEV = path.join(__dirname, "../..");
+const OUT = path.join(__dirname, "../../docs/parts");
+fs.mkdirSync(path.join(OUT, "p"), { recursive: true });
+const c = require(DEV + "/project/canvas.json");
+let list = Object.keys(c.boards).filter((k) => c.boards[k].page === "common-parts").map((k) => ({ file: k, title: c.boards[k].title, h: c.boards[k].h }));
+for (const [f, t] of [["C-P14-student-add-parts.dc.html", "C-P14 · 학생 추가 부품 - 이름·칩·연락처·생년월일·저장"], ["C-P15-live-edit-parts.dc.html", "C-P15 · 동시 편집 부품 - 칸 저장·먼저 고침·방금 바뀜"], ["C-P16-branch-parts.dc.html", "C-P16 · 여러 관 부품 - 수강 상태·다른 관 학생·다른 관 수업"]]) if (!list.some((x) => x.file === f)) list.push({ file: f, title: t, h: 0 });
+const key = (t) => { const m = t.match(/^C-P(\w+)/); const id = m ? m[1] : "zz"; return id.replace(/^0A/, "00A").replace(/^0B/, "00B"); };
+list.sort((a, b) => key(a.title).localeCompare(key(b.title)));
+const items = [];
+for (const it of list) {
+  const src = path.join(DEV, "project", it.file);
+  if (!fs.existsSync(src)) { console.log("없음", it.file); continue; }
+  const out = "p/" + it.file.replace(/\.dc\.html$/, ".html");
+  const r = cp.spawnSync("node", [path.join(DEV, "tools/live.cjs"), src, path.join(OUT, out)], { encoding: "utf8" });
+  if (r.status !== 0) { console.log("실패", it.file, r.stderr.slice(0, 200)); continue; }
+  const id = (it.title.match(/^(C-P\w+)/) || [, ""])[1];
+  const name = it.title.replace(/^C-P\w+\s*·\s*/, "");
+  items.push({ id, name, src: out, file: it.file });
+  console.log("ok", id, it.file);
+}
+const html = fs.readFileSync(path.join(__dirname, "viewer-tpl.html"), "utf8").replace("__ITEMS__", JSON.stringify(items));
+fs.writeFileSync(path.join(OUT, "index.html"), html);
+console.log("index", items.length);

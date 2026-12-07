@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공용 부품 보기</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{--a:#2F4FA8;--ink:#1F1E1B;--g:#6B6962;--bd:#E3E1DC;--bg:#F7F7F5;--sel:#E8EDF8}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif}
+.app{display:grid;grid-template-columns:280px 1fr;height:100vh}
+nav{background:#fff;border-right:1px solid var(--bd);display:flex;flex-direction:column;min-height:0}
+.nh{padding:16px 16px 10px;display:flex;flex-direction:column;gap:10px}
+.nh b{font-size:16px}
+.nh input{height:36px;border:1px solid #CFCCC5;border-radius:6px;padding:0 10px;font:inherit;font-size:13px;outline-color:var(--a)}
+ul{list-style:none;margin:0;padding:4px 8px 16px;overflow:auto;flex:1}
+li button{width:100%;text-align:left;border:0;background:transparent;border-radius:6px;padding:8px 10px;display:flex;gap:8px;align-items:baseline;cursor:pointer;font:inherit;color:var(--ink)}
+li button:hover{background:#F1F4FB}
+li button[aria-current="true"]{background:var(--sel);color:var(--a);font-weight:700}
+li .id{font-size:12px;font-weight:700;color:var(--a);flex:none;width:52px}
+li .nm{font-size:13px;line-height:1.45}
+li.new .nm::after{content:" 새";font-size:11px;color:#1E6B3A;font-weight:700}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.bar{height:56px;flex:none;background:#fff;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:8px;padding:0 16px}
+.bar .t{flex:1;min-width:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .t small{font-weight:400;color:var(--g);font-size:12px;margin-left:8px}
+.bar button,.bar a{height:36px;padding:0 12px;border:1px solid #CFCCC5;border-radius:8px;background:#fff;font:inherit;font-size:13px;cursor:pointer;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.bar button:hover,.bar a:hover{background:var(--bg)}
+.bar button[aria-pressed="true"]{background:var(--sel);border-color:var(--a);color:var(--a);font-weight:700}
+.cnt{font-size:13px;color:var(--g);min-width:56px;text-align:center}
+.stage{flex:1;min-height:0;overflow:hidden;position:relative}
+.stage.full{overflow:auto}
+iframe{border:0;background:#fff;display:block;transform-origin:0 0;position:absolute;left:0;top:0}
+.hint{position:absolute;right:16px;bottom:12px;font-size:12px;color:var(--g);background:rgba(255,255,255,.9);padding:4px 8px;border-radius:6px;pointer-events:none}
+@media (max-width:760px){.app{grid-template-columns:1fr;grid-template-rows:auto 1fr}nav{max-height:38vh}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav aria-label="부품 시트 목록">
+<div class="nh"><b>공용 부품</b><input id="q" type="search" placeholder="이름·번호로 찾기" aria-label="부품 찾기"></div>
+<ul id="list"></ul>
+</nav>
+<main>
+<div class="bar">
+<button id="prev" aria-label="앞 시트 (←)">‹ 앞</button>
+<span class="cnt" id="cnt"></span>
+<button id="next" aria-label="다음 시트 (→)">다음 ›</button>
+<div class="t" id="title"></div>
+<button id="fit" aria-pressed="true" title="화면 폭에 맞춤 / 실제 크기 (F)">폭 맞춤</button>
+<a id="open" target="_blank" rel="noopener">새 탭</a>
+</div>
+<div class="stage" id="stage"><iframe id="fr" title="부품 시트"></iframe><div class="hint">← → 넘기기 · F 크기 바꾸기</div></div>
+</main>
+</div>
+<script>
+const ITEMS = __ITEMS__;
+let cur = 0, fit = true, q = "";
+const $ = (id) => document.getElementById(id);
+function vis() { const s = q.trim().toLowerCase(); return ITEMS.map((x, i) => i).filter((i) => !s || (ITEMS[i].id + " " + ITEMS[i].name).toLowerCase().includes(s)); }
+function drawList() {
+  const v = vis();
+  $("list").innerHTML = "";
+  v.forEach((i) => {
+    const it = ITEMS[i], li = document.createElement("li"), b = document.createElement("button");
+    if (/새로 만듦/.test(it.name)) li.className = "new";
+    b.innerHTML = '<span class="id"></span><span class="nm"></span>';
+    b.querySelector(".id").textContent = it.id; b.querySelector(".nm").textContent = it.name.replace(/\s*\(새로 만듦\)/, "");
+    if (i === cur) b.setAttribute("aria-current", "true");
+    b.onclick = () => go(i);
+    li.appendChild(b); $("list").appendChild(li);
+  });
+}
+function size() {
+  const st = $("stage"), fr = $("fr"), W = 1920;
+  if (fit) { const s = st.clientWidth / W; st.classList.remove("full"); fr.style.width = W + "px"; fr.style.height = st.clientHeight / s + "px"; fr.style.transform = "scale(" + s + ")"; }
+  else { st.classList.add("full"); fr.style.transform = "none"; fr.style.width = W + "px"; fr.style.height = st.clientHeight + "px"; }
+}
+function go(i) {
+  cur = (i + ITEMS.length) % ITEMS.length;
+  const it = ITEMS[cur];
+  $("fr").src = it.src; $("open").href = it.src;
+  $("title").innerHTML = ""; $("title").textContent = it.id + " · " + it.name;
+  const sm = document.createElement("small"); sm.textContent = it.file; $("title").appendChild(sm);
+  $("cnt").textContent = (cur + 1) + " / " + ITEMS.length;
+  try { history.replaceState(null, "", "#" + it.id); } catch (e) {}
+  drawList();
+  const a = $("list").querySelector('[aria-current="true"]'); if (a) a.scrollIntoView({ block: "nearest" });
+}
+function step(d) { const v = vis(); if (!v.length) return; const p = v.indexOf(cur); go(v[((p < 0 ? 0 : p + d) + v.length) % v.length]); }
+$("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
+$("fit").onclick = () => { fit = !fit; $("fit").setAttribute("aria-pressed", fit); $("fit").textContent = fit ? "폭 맞춤" : "실제 크기"; size(); };
+$("q").oninput = (e) => { q = e.target.value; drawList(); };
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest && e.target.closest("input")) { if (e.key === "Enter") { const v = vis(); if (v.length) go(v[0]); } return; }
+  if (e.key === "ArrowRight" || e.key === "j") { step(1); e.preventDefault(); }
+  else if (e.key === "ArrowLeft" || e.key === "k") { step(-1); e.preventDefault(); }
+  else if (e.key === "f" || e.key === "F") $("fit").click();
+});
+$("fr").addEventListener("load", () => { try { $("fr").contentWindow.document.addEventListener("keydown", (e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { step(e.key === "ArrowRight" ? 1 : -1); e.preventDefault(); } }); } catch (e) {} });
+window.addEventListener("resize", size);
+const h = decodeURIComponent(location.hash.slice(1)); const hi = ITEMS.findIndex((x) => x.id === h);
+size(); go(hi >= 0 ? hi : 0);
+</script>
+</body>
+</html>

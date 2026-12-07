@@ -1,0 +1,295 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>공통 부품</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
+*:hover{scrollbar-color:#CFCCC5 transparent}
+*::-webkit-scrollbar{width:8px;height:8px;background:transparent}
+*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent}
+*::-webkit-scrollbar-thumb{background:transparent;border-radius:4px}
+*:hover::-webkit-scrollbar-thumb{background:#CFCCC5}
+button{font-family:inherit}
+</style>
+</head><body style="margin:0"><template id="tpl">
+<div style="width:1280px;box-sizing:border-box;padding:56px 64px 64px;background:#FFFFFF;color:#1F1E1B;font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:44px">
+
+<header style="display:flex;flex-direction:column;gap:12px">
+<h1 style="margin:0;font-size:32px;line-height:1.3;font-weight:700">공통 부품</h1>
+<p style="margin:0;font-size:16px;line-height:1.7;color:#6B6962;max-width:760px">업무 화면은 이 부품만 조합합니다. 표·캘린더·피드·차트 보기도 같은 선택·칩·행 부품을 씁니다.</p>
+</header>
+
+<section style="display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-size:20px;font-weight:700">버튼</h2>
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+<button type="button" style="height:44px;padding:0 20px;border:0;border-radius:8px;background:{{accent}};color:#FFFFFF;font-size:14px;font-weight:500;cursor:pointer">저장</button>
+<button type="button" style="height:44px;padding:0 20px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;color:#1F1E1B;font-size:14px;font-weight:500;cursor:pointer">취소</button>
+<button type="button" style="height:44px;padding:0 16px;border:0;border-radius:8px;background:transparent;color:{{accent}};font-size:14px;font-weight:500;cursor:pointer">+ 등록 추가</button>
+<button type="button" style="height:44px;padding:0 20px;border:1px solid #E6B7B0;border-radius:8px;background:#FFFFFF;color:#9B2C20;font-size:14px;font-weight:500;cursor:pointer">휴지통으로</button>
+<button type="button" disabled style="height:44px;padding:0 20px;border:0;border-radius:8px;background:#EFEEEB;color:#6B6962;font-size:14px;font-weight:500">발송 (대상 없음)</button>
+<button type="button" style="height:32px;padding:0 12px;border:1px solid #CFCCC5;border-radius:6px;background:#FFFFFF;color:#1F1E1B;font-size:13px;font-weight:500;cursor:pointer">작게</button>
+</div>
+<p style="margin:0;font-size:13px;color:#6B6962">작은 버튼(32px)은 표 안 보조 동작에만 씁니다. 단독 주 동작은 44px.</p>
+</section>
+
+<section style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-size:20px;font-weight:700">입력</h2>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="f1" style="font-size:13px;font-weight:500">학생 이름</label>
+<input id="f1" type="text" value="김서연" style="height:44px;box-sizing:border-box;border:1px solid #CFCCC5;border-radius:8px;padding:0 12px;font-size:14px;font-family:inherit;color:#1F1E1B">
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="f2" style="font-size:13px;font-weight:500">연락처</label>
+<input id="f2" type="text" value="010-0000-0001" style="height:44px;box-sizing:border-box;border:1px solid #9B2C20;border-radius:8px;padding:0 12px;font-size:14px;font-family:inherit;color:#1F1E1B">
+<span style="display:flex;align-items:center;gap:6px;font-size:12px;color:#9B2C20"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>이미 등록된 번호입니다</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="f3" style="font-size:13px;font-weight:500">학년 (선택)</label>
+<select id="f3" style="height:44px;box-sizing:border-box;border:1px solid #CFCCC5;border-radius:8px;padding:0 12px;font-size:14px;font-family:inherit;color:#1F1E1B;background:#FFFFFF">
+<option>중2</option><option>중3</option><option>고1</option>
+</select>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-size:20px;font-weight:700">선택 옵션 칩 · 상태 뱃지</h2>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="5">
+<span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;font-size:13px;font-weight:500;background:{{c.bg}};color:{{c.ink}}">{{c.label}}</span>
+</sc-for>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{badges}}" as="b" hint-placeholder-count="4">
+<span style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:500;background:{{b.bg}};color:{{b.ink}}">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{b.icon}}"></path></svg>{{b.label}}</span>
+</sc-for>
+</div>
+<div style="border:1px solid #E3E1DC;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px">
+<div style="font-size:13px;font-weight:700">옵션에 추가 정보가 있을 때</div>
+<div style="display:flex;align-items:center;gap:8px"><span style="padding:4px 10px;border-radius:6px;font-size:13px;font-weight:500;background:#E1EAFB;color:#2349A3">중2</span><span style="font-size:12px;color:#6B6962">순서 8 · 학교 구분 중등</span></div>
+<div style="font-size:12px;color:#6B6962;line-height:1.5">단순 선택은 칩만, 추가 정보가 필요한 옵션은 눌러서 상세를 봅니다. 쓰지 않는 옵션은 삭제 대신 "사용 중지".</div>
+</div>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:12px;min-width:0"><div><div style="font-size:15px;font-weight:700">배지 · 배너 규칙</div><div style="font-size:12px;color:#6B6962;line-height:1.6;margin-top:2px">일정 블록과는 별도 규칙. 의미를 색 글자로 전하는 부품들입니다.</div></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:40px;align-items:start"><div style="display:flex;flex-direction:column;gap:10px;min-width:0"><div><div style="font-size:14px;font-weight:700">상태 배지</div><div style="font-size:12px;color:#6B6962;line-height:1.6">사람·수업의 상태를 짧게 알리는 알약. 보기 전용.</div></div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;border:1px solid #EFEEEB;border-radius:8px"><span style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:500;background:#DDF1E3;color:#1E6B3A;white-space:nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M20 6 9 17l-5-5"></path></svg>출석</span><span style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:500;background:#FDEBD9;color:#8A4A0B;white-space:nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"></path></svg>지각</span><span style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:500;background:#FBE4E1;color:#9B2C20;white-space:nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M18 6 6 18M6 6l12 12"></path></svg>결석</span><span style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:500;background:#E1EAFB;color:#2349A3;white-space:nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 8h.01M11 12h1v4h1M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"></path></svg>보강 예정</span></div><div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #EFEEEB"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:#F1F0ED;color:#1F1E1B;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">1</span><div style="min-width:0"><div style="font-size:13px;font-weight:700;margin-bottom:2px">모양</div><div style="font-size:12px;color:#6B6962;line-height:1.6">알약(둥글기 999px), 높이는 글자에 맞춤(위아래 3px·좌우 10px), 글자 12px 500, 한 줄(줄바꿈 없음).</div></div></div><div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #EFEEEB"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:#F1F0ED;color:#1F1E1B;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">2</span><div style="min-width:0"><div style="font-size:13px;font-weight:700;margin-bottom:2px">색</div><div style="font-size:12px;color:#6B6962;line-height:1.6">옅은 바탕 + 같은 계열 진한 글자·아이콘. 출석 = 초록, 지각 = 주황, 결석 = 빨강, 안내·예정 = 파랑, 그 밖의 중립 = 회색(#EFEEEB / #4A4842).</div></div></div><div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #EFEEEB"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:#F1F0ED;color:#1F1E1B;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">3</span><div style="min-width:0"><div style="font-size:13px;font-weight:700;margin-bottom:2px">아이콘</div><div style="font-size:12px;color:#6B6962;line-height:1.6">왼쪽 14px 아이콘 + 글자를 항상 함께 둡니다. 색만으로 구분하지 않기 위함입니다.</div></div></div><div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #EFEEEB"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:#F1F0ED;color:#1F1E1B;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">4</span><div style="min-width:0"><div style="font-size:13px;font-weight:700;margin-bottom:2px">쓰는 자리</div><div style="font-size:12px;color:#6B6962;line-height:1.6">한 칸에 하나. 표 안에서는 상태 열에만 씁니다. 선택 테두리·누르기 동작은 없습니다.</div></div></div></div><div style="display:flex;flex-direction:column;gap:10px;min-width:0"><div><div style="font-size:14px;font-weight:700">알림 배너</div><div style="font-size:12px;color:#6B6962;line-height:1.6">화면 위나 폼 위쪽에 한 줄로 알리는 상자.</div></div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;border:1px solid #EFEEEB;border-radius:8px"><div style="display:flex;flex-direction:column;gap:6px;width:100%"><div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:#E1EAFB;color:#2349A3;font-size:13px;font-weight:500"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 8h.01M11 12h1v4h1M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"></path></svg>안내 문구입니다.</div><div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:#DDF1E3;color:#1E6B3A;font-size:13px;font-weight:500"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M20 6 9 17l-5-5"></path></svg>저장되었습니다.</div><div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:#FDEBD9;color:#8A4A0B;font-size:13px;font-weight:500"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>확인이 필요합니다.</div><div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:#FBE4E1;color:#9B2C20;font-size:13px;font-weight:500"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM15 9l-6 6M9 9l6 6"></path></svg>처리하지 못했습니다.</div></div></div><div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #EFEEEB"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:#F1F0ED;color:#1F1E1B;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">1</span><div style="min-width:0"><div style="font-size:13px;font-weight:700;margin-bottom:2px">모양</div><div style="font-size:12px;color:#6B6962;line-height:1.6">가로 전체 폭, 둥글기 10px, 안쪽 여백 위아래 10px·좌우 14px, 글자 13px 500, 왼쪽 16px 아이콘 + 한 문장.</div></div></div><div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #EFEEEB"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:#F1F0ED;color:#1F1E1B;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">2</span><div style="min-width:0"><div style="font-size:13px;font-weight:700;margin-bottom:2px">종류 넷</div><div style="font-size:12px;color:#6B6962;line-height:1.6">안내 = 파랑, 완료 = 초록, 주의 = 주황, 오류 = 빨강. 바탕·글자·아이콘이 같은 계열입니다.</div></div></div><div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #EFEEEB"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:#F1F0ED;color:#1F1E1B;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">3</span><div style="min-width:0"><div style="font-size:13px;font-weight:700;margin-bottom:2px">띠·점 없음</div><div style="font-size:12px;color:#6B6962;line-height:1.6">일정 블록의 띠·점 규칙은 쓰지 않습니다. 의미는 아이콘과 색으로 전합니다.</div></div></div><div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #EFEEEB"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:#F1F0ED;color:#1F1E1B;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">4</span><div style="min-width:0"><div style="font-size:13px;font-weight:700;margin-bottom:2px">닫기</div><div style="font-size:12px;color:#6B6962;line-height:1.6">닫을 수 있는 배너만 오른쪽 끝에 ✕. 오류는 원인을 해결할 때까지 닫지 않습니다.</div></div></div><div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #EFEEEB"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:#F1F0ED;color:#1F1E1B;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">5</span><div style="min-width:0"><div style="font-size:13px;font-weight:700;margin-bottom:2px">문장</div><div style="font-size:12px;color:#6B6962;line-height:1.6">존댓말로 끝맺고, 무엇이 어떻게 됐는지 먼저 씁니다. 길면 줄을 바꾸고 아이콘은 첫 줄에 맞춥니다.</div></div></div><div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #EFEEEB"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:#F1F0ED;color:#1F1E1B;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">6</span><div style="min-width:0"><div style="font-size:13px;font-weight:700;margin-bottom:2px">한 번에 하나</div><div style="font-size:12px;color:#6B6962;line-height:1.6">한 화면 위에는 가장 중요한 배너 하나만 둡니다.</div></div></div></div><div style="display:flex;flex-direction:column;gap:10px;min-width:0"><div><div style="font-size:14px;font-weight:700">옵션 칩 (함께 정리)</div><div style="font-size:12px;color:#6B6962;line-height:1.6">학년·과목·태그처럼 분류를 나타내는 네모 칩. 배지와 헷갈리지 않게 모양을 다르게 둡니다.</div></div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;border:1px solid #EFEEEB;border-radius:8px"><span style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:6px;font-size:13px;font-weight:500;background:#E1EAFB;color:#2349A3">중2</span><span style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:6px;font-size:13px;font-weight:500;background:#DDF1E3;color:#1E6B3A">수학</span><span style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:6px;font-size:13px;font-weight:500;background:#FDEBD9;color:#8A4A0B">영어</span><span style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:6px;font-size:13px;font-weight:500;background:#ECE3F8;color:#5B3499">개별 진도</span></div><div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #EFEEEB"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:#F1F0ED;color:#1F1E1B;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">1</span><div style="min-width:0"><div style="font-size:13px;font-weight:700;margin-bottom:2px">모양</div><div style="font-size:12px;color:#6B6962;line-height:1.6">네모(둥글기 6px), 아이콘 없음. 글자 13px 500.</div></div></div><div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #EFEEEB"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:#F1F0ED;color:#1F1E1B;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">2</span><div style="min-width:0"><div style="font-size:13px;font-weight:700;margin-bottom:2px">색</div><div style="font-size:12px;color:#6B6962;line-height:1.6">배지와 같이 옅은 바탕 + 같은 계열 진한 글자. 분류 색은 반·과목에 한 번 정하면 어디서나 같게 씁니다.</div></div></div><div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #EFEEEB"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:#F1F0ED;color:#1F1E1B;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">3</span><div style="min-width:0"><div style="font-size:13px;font-weight:700;margin-bottom:2px">배지와 구분</div><div style="font-size:12px;color:#6B6962;line-height:1.6">알약 + 아이콘 = 상태, 네모 = 분류. 둘을 섞지 않습니다.</div></div></div></div></div></section>
+
+<section style="display:flex;flex-direction:column;gap:12px;min-width:0"><div><div style="font-size:15px;font-weight:700">아이콘 규칙</div><div style="font-size:12px;color:#6B6962;line-height:1.6;margin-top:2px">모든 화면의 아이콘이 따르는 약속. 새 아이콘을 넣을 때 이 순서대로 확인합니다.</div></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px"><div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #EFEEEB"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:#F1F0ED;color:#1F1E1B;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">1</span><div style="min-width:0"><div style="font-size:13px;font-weight:700;margin-bottom:2px">모양</div><div style="font-size:12px;color:#6B6962;line-height:1.6">24칸 선 아이콘. 선 굵기 1.8px(작은 곳 2px), 끝과 꺾임은 둥글게. 색은 곁의 글자색을 따릅니다.</div></div></div><div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #EFEEEB"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:#F1F0ED;color:#1F1E1B;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">2</span><div style="min-width:0"><div style="font-size:13px;font-weight:700;margin-bottom:2px">가운데 정렬</div><div style="font-size:12px;color:#6B6962;line-height:1.6">그림 전체의 가운데가 24칸의 가운데(12, 12)에 오게 합니다. 한쪽으로 치우친 그림은 쓰지 않습니다. 새 아이콘은 가운데부터 확인합니다.</div></div></div><div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #EFEEEB"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:#F1F0ED;color:#1F1E1B;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">3</span><div style="min-width:0"><div style="font-size:13px;font-weight:700;margin-bottom:2px">크기</div><div style="font-size:12px;color:#6B6962;line-height:1.6">글자 줄 속 13×16px(문서 멘션) · 버튼·입력 안 16px · 아이콘 단독 버튼 18px(누르는 칸 36×36px) · 상태 원 안 16px.</div></div></div><div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #EFEEEB"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:#F1F0ED;color:#1F1E1B;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">4</span><div style="min-width:0"><div style="font-size:13px;font-weight:700;margin-bottom:2px">글자와 간격</div><div style="font-size:12px;color:#6B6962;line-height:1.6">버튼·칩 안에서는 6~8px. 글자 줄 속에서는 2px로 붙여 한 덩어리로 읽히게 합니다.</div></div></div><div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #EFEEEB"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:#F1F0ED;color:#1F1E1B;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">5</span><div style="min-width:0"><div style="font-size:13px;font-weight:700;margin-bottom:2px">색</div><div style="font-size:12px;color:#6B6962;line-height:1.6">아이콘 자체는 글자색(#1F1E1B, 보조 #6B6962). 의미 색은 상태 배지·배너에서만 씁니다.</div></div></div><div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #EFEEEB"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:#F1F0ED;color:#1F1E1B;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">6</span><div style="min-width:0"><div style="font-size:13px;font-weight:700;margin-bottom:2px">아이콘만 있는 버튼</div><div style="font-size:12px;color:#6B6962;line-height:1.6">누르는 칸 36×36px 이상, 이름표(aria-label)를 답니다.</div></div></div><div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #EFEEEB"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:#F1F0ED;color:#1F1E1B;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">7</span><div style="min-width:0"><div style="font-size:13px;font-weight:700;margin-bottom:2px">글자와 함께</div><div style="font-size:12px;color:#6B6962;line-height:1.6">뜻을 아이콘만으로 말하지 않습니다. 상태·종류는 글자를 항상 같이 둡니다.</div></div></div><div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #EFEEEB"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:#F1F0ED;color:#1F1E1B;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">8</span><div style="min-width:0"><div style="font-size:13px;font-weight:700;margin-bottom:2px">사람 아이콘</div><div style="font-size:12px;color:#6B6962;line-height:1.6">머리와 어깨가 칸 가운데에 오는 한 사람 모양(M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2 · M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z) 하나만 씁니다.</div></div></div></div></section>
+
+<section style="display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-size:20px;font-weight:700">탭 · 보기 전환 (표 / 캘린더 / 피드)</h2>
+<div style="display:flex;gap:32px;flex-wrap:wrap;align-items:flex-end">
+<div role="tablist" style="display:flex;gap:4px;border-bottom:1px solid #E3E1DC">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<button type="button" role="tab" onClick="{{t.pick}}" aria-selected="{{t.on}}" style="height:44px;padding:0 16px;border:0;border-bottom:2px solid {{t.line}};background:transparent;color:{{t.ink}};font-size:14px;font-weight:{{t.weight}};cursor:pointer;margin-bottom:-1px">{{t.label}}</button>
+</sc-for>
+</div>
+<div role="group" aria-label="보기 전환" style="display:flex;border:1px solid #CFCCC5;border-radius:8px;overflow:hidden">
+<sc-for list="{{views}}" as="v" hint-placeholder-count="3">
+<button type="button" onClick="{{v.pick}}" aria-pressed="{{v.on}}" style="height:36px;padding:0 14px;border:0;border-right:1px solid #E3E1DC;background:{{v.bg}};color:{{v.ink}};font-size:13px;font-weight:500;cursor:pointer">{{v.label}}</button>
+</sc-for>
+</div>
+</div>
+<p style="margin:0;font-size:13px;color:#6B6962">선택된 탭: <strong>{{tabLabel}}</strong> · 선택된 보기: <strong>{{viewLabel}}</strong> (눌러서 바꿔 보세요)</p>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-size:20px;font-weight:700">표 (기본 보기, 그룹화 없음)</h2>
+<div style="border:1px solid #E3E1DC;border-radius:12px;overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;font-size:14px;min-width:760px">
+<thead>
+<tr style="background:#F7F7F5;text-align:left">
+<th style="padding:10px 16px;font-size:13px;font-weight:500;color:#6B6962;width:40px"><input type="checkbox" aria-label="전체 선택"></th>
+<th style="padding:10px 16px;font-size:13px;font-weight:500;color:#6B6962">이름</th>
+<th style="padding:10px 16px;font-size:13px;font-weight:500;color:#6B6962">학년</th>
+<th style="padding:10px 16px;font-size:13px;font-weight:500;color:#6B6962">등록</th>
+<th style="padding:10px 16px;font-size:13px;font-weight:500;color:#6B6962">상태</th>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+<tr onClick="{{r.pick}}" style="border-top:1px solid #EFEEEB;background:{{r.bg}};cursor:pointer">
+<td style="padding:12px 16px"><input type="checkbox" aria-label="{{r.name}} 선택"></td>
+<td style="padding:12px 16px;font-weight:500">{{r.name}}</td>
+<td style="padding:12px 16px"><span style="padding:3px 8px;border-radius:6px;font-size:12px;font-weight:500;background:{{r.gbg}};color:{{r.gink}}">{{r.grade}}</span></td>
+<td style="padding:12px 16px;color:#6B6962">{{r.reg}}</td>
+<td style="padding:12px 16px"><span style="display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:500;color:{{r.sink}}"><span style="width:7px;height:7px;border-radius:50%;background:{{r.sink}}"></span>{{r.status}}</span></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<p style="margin:0;font-size:13px;color:#6B6962">행을 누르면 오른쪽 서랍이 열립니다. 선택된 줄은 연한 남색 바탕. 상태는 점 + 글자.</p>
+</section>
+
+<section style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:20px;font-weight:700">연락처 목록 (역할별 한 줄)</h2>
+<div style="border:1px solid #E3E1DC;border-radius:12px">
+<sc-for list="{{contacts}}" as="c" hint-placeholder-count="4">
+<div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #EFEEEB">
+<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:500">{{c.who}}</div><div style="font-size:12px;color:#6B6962">{{c.src}}</div></div>
+<span style="font-size:13px;color:#6B6962">{{c.role}}</span>
+<span style="font-size:14px;font-weight:500">{{c.tel}}</span>
+</div>
+</sc-for>
+</div>
+<div style="font-size:12px;color:#6B6962;line-height:1.5">보호자 이름이 없으면 "김서연의 어머니"로만 표시하고 이름처럼 보이게 하지 않습니다.</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:20px;font-weight:700">모달 · 알림</h2>
+<div style="border-radius:12px;background:#FFFFFF;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;padding:24px;display:flex;flex-direction:column;gap:12px">
+<div style="font-size:16px;font-weight:700">휴지통으로 보낼까요?</div>
+<div style="font-size:14px;line-height:1.6;color:#2E2D29">김서연을 휴지통으로 보냅니다. 30일 안에는 되살릴 수 있습니다.</div>
+<div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" style="height:44px;padding:0 20px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;font-size:14px;font-weight:500">취소</button><button type="button" style="height:44px;padding:0 20px;border:0;border-radius:8px;background:#9B2C20;color:#FFFFFF;font-size:14px;font-weight:500">휴지통으로</button></div>
+</div>
+<div style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:8px;background:#DDF1E3;color:#1E6B3A;font-size:14px;font-weight:500"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>저장했습니다</div>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-size:20px;font-weight:700">알약 상태 뱃지 · 작은 단추 · 닫기 단추</h2>
+<p style="margin:0;font-size:13px;color:#6B6962;line-height:1.6">화면 예시에서 더한 부품. 알약(999px)은 상태, 6px 모서리 칩은 종류·분류. 기준: 기본 틀 예시 화면의 보조창, 다른 화면 모양은 이것으로 맞출 것.</p>
+<div><div style="font-size:15px;font-weight:700">알약 상태 뱃지</div><div style="font-size:12px;color:#6B6962;line-height:1.6;margin:2px 0 8px">점 7px + 글자 12px 500, 안 여백 3px 10px, 모서리 999px. 상태 색은 화면에 쓰인 짝(초록·파랑·주황·회색·빨강)만 씀.</div><div style="display:flex;gap:10px;flex-wrap:wrap"><span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;background:#DDF1E3;color:#1E6B3A"><span style="width:7px;height:7px;border-radius:50%;background:#1E6B3A"></span>재원</span><span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;background:#E1EAFB;color:#2349A3"><span style="width:7px;height:7px;border-radius:50%;background:#2349A3"></span>신규문의</span><span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;background:#FDEBD9;color:#8A4A0B"><span style="width:7px;height:7px;border-radius:50%;background:#8A4A0B"></span>등록 보류</span><span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;background:#EFEEEB;color:#6B6962"><span style="width:7px;height:7px;border-radius:50%;background:#6B6962"></span>퇴원</span><span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;background:#FBE4E1;color:#9B2C20"><span style="width:7px;height:7px;border-radius:50%;background:#9B2C20"></span>결석</span></div></div>
+<div><div style="font-size:15px;font-weight:700">작은 단추 36px · 32px</div><div style="font-size:12px;color:#6B6962;line-height:1.6;margin:2px 0 8px">36px은 보조창 아래 줄·말풍선·헤드 주 버튼(모서리 8px). 32px은 표·카드 안 보조 동작(모서리 6px).</div><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button type="button" style="height:36px;padding:0 12px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;color:#1F1E1B;font-size:13px;font-weight:500;cursor:pointer">편집</button><button type="button" style="height:36px;padding:0 14px;border:0;border-radius:8px;background:{{accent}};color:#FFFFFF;font-size:13px;font-weight:500;cursor:pointer">저장</button><button type="button" style="height:32px;padding:0 12px;border:1px solid #CFCCC5;border-radius:6px;background:#FFFFFF;color:#1F1E1B;font-size:13px;font-weight:500;cursor:pointer">수정</button><button type="button" style="height:32px;padding:0 12px;border:1px solid #CFCCC5;border-radius:6px;background:#FFFFFF;color:#1F1E1B;font-size:13px;font-weight:500;cursor:pointer">종료</button></div></div>
+<div><div style="font-size:15px;font-weight:700">닫기 아이콘 단추 44px</div><div style="font-size:12px;color:#6B6962;line-height:1.6;margin:2px 0 8px">보조창 머리 오른쪽 끝. 44px 터치 영역, 아이콘 20px, 배경 없음.</div><div style="display:flex;gap:12px;align-items:center"><button type="button" aria-label="보조창 닫기" style="width:44px;height:44px;flex:none;border:0;border-radius:8px;background:transparent;cursor:pointer;color:#6B6962;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div></div>
+<p style="margin:0;font-size:13px;color:#6B6962">언제 무엇을: 단독 주 동작·모달 단추는 44px, 보조창 아래 줄·헤드 주 버튼은 36px, 표·카드 안 보조 동작은 32px, 닫기는 44px 아이콘 단추. 로그인·계정 연결의 소셜 단추(Google 등)는 48px·글자 15px·모서리 8px·흰 바탕 1px #CFCCC5 선 — 로그인 화면 한 곳에서만 쓰는 예외입니다.</p>
+</section>
+
+</div>
+</template><div id="out"></div><script>
+class DCLogic { constructor(p){ this.props = p || {}; this.state = {}; } setState(o, cb){ this.state = Object.assign({}, this.state, typeof o === 'function' ? o(this.state) : o); schedule(); if (cb) setTimeout(cb, 0); } }
+let C = null, comp = null, pend = false;
+let composing = false;
+document.addEventListener('compositionstart', () => { composing = true; }, true);
+document.addEventListener('compositionend', () => { composing = false; schedule(); }, true);
+function schedule(){ if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; if (composing) return; draw(); }); }
+function get(sc, p){ p=p.trim(); if(p==='false')return false; if(p==='true')return true; if(p==='null')return null; const parts=p.split('.'); let cur; const first=parts[0]; for(let i=sc.length-1;i>=0;i--){ if(sc[i]&&Object.prototype.hasOwnProperty.call(sc[i],first)){cur=sc[i][first];break;} } for(let i=1;i<parts.length&&cur!=null;i++)cur=cur[parts[i]]; return cur; }
+function sub(str, sc){ if(str.indexOf('{{')<0) return str; return str.replace(/\{\{([^}]*)\}\}/g,(a,p)=>{const x=get(sc,p);return x==null?'':String(x);}); }
+// light copy (vnode) first; real elements only where something changed
+function expand(node, sc, out){
+  if(node.nodeType===3){ out.push({t:3, src:node, x:sub(node.nodeValue,sc)}); return; }
+  if(node.nodeType!==1) return;
+  const tag=node.__tag||(node.__tag=node.tagName.toLowerCase());
+  if(tag==='sc-if'){ const x=get(sc,(node.getAttribute('value')||'').replace(/[{}]/g,'')); if(x) for(const ch of node.childNodes) expand(ch,sc,out); return; }
+  if(tag==='sc-for'){ const list=get(sc,(node.getAttribute('list')||'').replace(/[{}]/g,''))||[]; const as=node.getAttribute('as'); for(const it of list){ const n={}; n[as]=it; for(const ch of node.childNodes) expand(ch,sc.concat([n]),out); } return; }
+  const v={t:1, src:node, tag, svg:node.namespaceURI==='http://www.w3.org/2000/svg', a:{}, h:null, k:[]};
+  for(const a of node.attributes){
+    if(a.name.indexOf('hint-')===0) continue;
+    if(a.name.charCodeAt(0)===111 && a.name.charCodeAt(1)===110){ const fn=get(sc,a.value.replace(/[{}]/g,'')); if(typeof fn==='function') (v.h||(v.h={}))[a.name.slice(2).toLowerCase()]=fn; continue; }
+    const val=sub(a.value,sc);
+    if(a.name==='checked'||a.name==='disabled'||a.name==='selected'){ if(val==='false'||val==='') continue; }
+    v.a[a.name]=val;
+  }
+  for(const ch of node.childNodes) expand(ch,sc,v.k);
+  out.push(v);
+}
+function listen(el, ev){ if(!el.__ev) el.__ev={}; if(el.__ev[ev]) return; el.__ev[ev]=1; el.addEventListener(ev, function(e){ const f=el.__h&&el.__h[ev]; if(f) f(e); }); }
+function create(v){
+  if(v.t===3){ const n=document.createTextNode(v.x); n.__src=v.src; return n; }
+  const e=v.svg?document.createElementNS('http://www.w3.org/2000/svg', v.tag):document.createElement(v.tag);
+  for(const n in v.a){ try{ e.setAttribute(n, v.a[n]); }catch(x){} }
+  e.__a=v.a; e.__h=v.h; if(v.h) for(const ev in v.h) listen(e,ev);
+  for(const k of v.k) e.appendChild(create(k));
+  setVal(e, v); e.__src=v.src; return e;
+}
+function textOf(v){ let s=''; for(const k of v.k) if(k.t===3) s+=k.x; return s; }
+function setVal(o, v){
+  const t=v.tag;
+  if(t==='textarea'){ const x=('value' in v.a)?v.a.value:textOf(v); if(o.value!==x) o.value=x; }
+  else if(t==='select'){ let x=null; if('value' in v.a) x=v.a.value; else { for(const k of v.k) if(k.t===1&&('selected' in k.a)){ x=('value' in k.a)?k.a.value:textOf(k); break; } } if(x!=null&&o.value!==x) o.value=x; }
+  else if(t==='input'){ if('value' in v.a&&o.value!==v.a.value) o.value=v.a.value; const c=('checked' in v.a); if(o.checked!==c) o.checked=c; }
+}
+// match children by template origin (src): a node shown/hidden by sc-if no longer shifts its siblings
+function morphKids(o, vk){ let j=0;
+  for(const v of vk){ const oc=o.childNodes; let k=j;
+    while(k<oc.length && oc[k].__src!==v.src) k++;
+    if(k>=oc.length){ o.insertBefore(create(v), oc[j]||null); j++; continue; }
+    while(k>j){ o.removeChild(oc[j]); k--; }
+    const a=oc[j]; j++;
+    if(v.t===3){ if(a.nodeValue!==v.x) a.nodeValue=v.x; }
+    else morphEl(a,v); }
+  while(o.childNodes.length>j) o.removeChild(o.lastChild); }
+// attributes are compared with what the template set last time, so direct style/class changes made by code (fade, hover marks) survive
+function morphEl(o, v){
+  const pa=o.__a||{};
+  for(const n in pa) if(!(n in v.a)) o.removeAttribute(n);
+  for(const n in v.a) if(pa[n]!==v.a[n]){ try{ o.setAttribute(n, v.a[n]); }catch(x){} }
+  o.__a=v.a; o.__h=v.h; if(v.h) for(const ev in v.h) listen(o,ev);
+  morphKids(o, v.k); setVal(o, v);
+}
+function pathOf(el, root){ const p=[]; while(el && el!==root){ const par=el.parentNode; if(!par) return null; p.unshift([].indexOf.call(par.childNodes, el)); el=par; } return el===root ? p : null; }
+function byPath(root, p){ let el=root; for(const i of p){ if(!el||!el.childNodes[i]) return null; el=el.childNodes[i]; } return el; }
+function draw(){
+  const holder=document.getElementById('out');
+  const ae=document.activeElement, ap=ae&&ae!==document.body?pathOf(ae,holder):null; let sel=null; try{ if(ap&&ae.selectionStart!=null) sel=[ae.selectionStart,ae.selectionEnd]; }catch(e){}
+  const scr=[]; holder.querySelectorAll('*').forEach(n=>{ if(n.scrollTop||n.scrollLeft){ const p=pathOf(n,holder); if(p) scr.push([p,n.scrollTop,n.scrollLeft,n]); } });
+  const v=comp.renderVals(); const vk=[];
+  const root=document.getElementById('tpl'); for(const ch of root.content.childNodes) expand(ch,[v],vk);
+  morphKids(holder, vk);
+  for(const [p,t,l,was] of scr){ if(was.isConnected) continue; const n=byPath(holder,p); if(n){ n.scrollTop=t; n.scrollLeft=l; } }
+  if(ap && !ae.isConnected){ const n=byPath(holder,ap); if(n&&n.focus){ n.focus(); if(sel&&n.setSelectionRange) try{ n.setSelectionRange(sel[0],sel[1]); }catch(e){} } }
+}
+
+C = (function(){ 
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 0, view: 0, row: 1 }; }
+  renderVals() {
+    const accent = this.props.accent ?? '#2F4FA8';
+    const tabNames = ['등록', '시간표', '학습기록', '수강료'];
+    const viewNames = ['표', '캘린더', '피드'];
+    const grade = { '중2': ['#E1EAFB', '#2349A3'], '중3': ['#ECE3F8', '#5B3499'], '고1': ['#D8F0EE', '#14625D'] };
+    const st = { '재원': '#1E6B3A', '신규문의': '#2349A3', '등록 보류': '#8A4A0B', '퇴원': '#6B6962' };
+    const data = [
+      { name: '김서연', grade: '중2', reg: '수학 · 영어 (2건)', status: '재원' },
+      { name: '윤민준', grade: '중3', reg: '수학 (1건)', status: '재원' },
+      { name: '권지우', grade: '고1', reg: '등록 전', status: '신규문의' },
+      { name: '고하준', grade: '중2', reg: '영어 (종료)', status: '퇴원' }
+    ];
+    return {
+      accent,
+      tabLabel: tabNames[this.state.tab],
+      viewLabel: viewNames[this.state.view],
+      tabs: tabNames.map((label, i) => ({
+        label, on: this.state.tab === i,
+        line: this.state.tab === i ? accent : 'transparent',
+        ink: this.state.tab === i ? '#1F1E1B' : '#6B6962',
+        weight: this.state.tab === i ? 700 : 500,
+        pick: () => this.setState({ tab: i })
+      })),
+      views: viewNames.map((label, i) => ({
+        label, on: this.state.view === i,
+        bg: this.state.view === i ? '#E8EDF8' : '#FFFFFF',
+        ink: this.state.view === i ? accent : '#2E2D29',
+        pick: () => this.setState({ view: i })
+      })),
+      rows: data.map((r, i) => ({
+        ...r,
+        gbg: grade[r.grade][0], gink: grade[r.grade][1], sink: st[r.status],
+        bg: this.state.row === i ? '#E8EDF8' : '#FFFFFF',
+        pick: () => this.setState({ row: i })
+      })),
+      chips: [
+        { label: '중2', bg: '#E1EAFB', ink: '#2349A3' }, { label: '수학', bg: '#DDF1E3', ink: '#1E6B3A' },
+        { label: '영어', bg: '#FDEBD9', ink: '#8A4A0B' }, { label: '개별 진도', bg: '#ECE3F8', ink: '#5B3499' },
+        { label: '월·수 판서', bg: '#EFEEEB', ink: '#4A4842' }
+      ],
+      badges: [
+        { label: '출석', bg: '#DDF1E3', ink: '#1E6B3A', icon: 'M20 6 9 17l-5-5' },
+        { label: '지각', bg: '#FDEBD9', ink: '#8A4A0B', icon: 'M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z' },
+        { label: '결석', bg: '#FBE4E1', ink: '#9B2C20', icon: 'M18 6 6 18M6 6l12 12' },
+        { label: '보강 예정', bg: '#E1EAFB', ink: '#2349A3', icon: 'M12 8h.01M11 12h1v4h1M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z' }
+      ],
+      contacts: [
+        { who: '김서연', role: '학생', tel: '010-0000-0001', src: '학생 정보' },
+        { who: '김서연의 어머니', role: '보호자', tel: '010-0000-0002', src: '학생 정보 · 어머니 연락처' },
+        { who: '김서연의 아버지', role: '보호자', tel: '010-0000-0003', src: '학생 정보 · 아버지 연락처' },
+        { who: '양가윤', role: '강사', tel: '010-0000-0004', src: '직원' }
+      ]
+    };
+  }
+}
+; return Component; })();
+comp = new C({}); if (comp.componentDidMount) setTimeout(()=>comp.componentDidMount(),0); draw();
+</script></body></html>
