@@ -17,7 +17,9 @@ const X = {
   tie: '<path d="M9 2h6l-1.5 4h-3z"/><path d="M10.5 6L7 16.5 12 22l5-5.5L13.5 6"/>', // 넥타이(하다 전용, 매듭 + 날)
   calcheck: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/>',
   gearL: '<path d="' + RI[6] + '"/>', // 지금 배포된 톱니(Lucide settings)
-  slidersH: '<g transform="rotate(90 12 12)">' + J.sliders + '</g>' // Feather sliders를 90도 돌림(가로 막대 셋)
+  slidersH: '<g transform="rotate(90 12 12)">' + J.sliders + '</g>', // Feather sliders를 90도 돌림(가로 막대 셋)
+  badgeNow: '<path d="' + RI[5] + '"/>', // 지금 배포된 사원증(Tabler id-badge-2, 위에 집게)
+  idcard: '<path d="M16 10h2"/><path d="M16 14h2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><circle cx="9" cy="11" r="2"/><rect x="2" y="5" width="20" height="14" rx="2"/>' // 사원증(Lucide id-card, 대표 261208 보여 준 것)
 };
 /* 대표가 정한 메뉴 바뀜(261208): 출결·보강 → 출결 · 보강 두 메뉴, 설정에 DB 관리 추가 */
 const PLAN = MENU.map(([g, items]) => [g, items.flatMap(([n, d]) => n === "출결·보강" ? [["출결", d, "출결·보강"], ["보강", d, "출결·보강"]] : [[n, d]]).concat(g === "설정" ? [["DB 관리", null, "새 메뉴"]] : [])]);
@@ -29,14 +31,15 @@ const svg = (inner, s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24
 /* 이번 안 — [메뉴, 아이콘, 메모] */
 const NEW = {
   운영: [["홈", "home", ""], ["일정", "calendar", ""], ["할 일", "checksq", ""], ["기록장", "clip", "이전 판"], ["자료실", "folder", ""]],
-  학생: [["학생", "user", ""], ["등록", "usercheck", "대표 261202 사람+체크"], ["상담", "msgc", "말풍선"], ["보고·안내", "filetext", "이전 판 보고서"], ["연락처·발송 이력", "phone", ""]],
-  수업: [["수업", "board", "큰 메뉴와 같음"], ["출결", "usercheck", "대표 261202 사람+체크(등록과 같음 — 03 나)"], ["보강", "repeat", "이전 판"], ["클래스", "layers", "이전 판"], ["시간표", "grid", "칸 = 시간표"]],
+  학생: [["학생", "user", ""], ["등록", "usercheck", "사람+체크(대표 261208 3안)"], ["상담", "msgc", "말풍선"], ["보고·안내", "filetext", "이전 판 보고서"], ["연락처·발송 이력", "phone", ""]],
+  수업: [["수업", "board", "큰 메뉴와 같음"], ["출결", "calcheck", "달력+체크(대표 261208 3안)"], ["보강", "repeat", "이전 판"], ["클래스", "layers", "이전 판"], ["시간표", "grid", "칸 = 시간표"]],
   학습: [["교재", "shelf", "이전 판 라이브러리(하다 전용 책꽂이)"], ["진도", "trendup", ""], ["학습기록", "edit3", "펜"], ["루틴", "checkcircle", "돌아가는 화살표는 보강에"], ["시험·성적", "award", ""]],
   재무: [["수강료", "cash", "이전 판"], ["청구·결제", "receipt", "이전 판 청구서"], ["손익", "piechart", "이전 판"]],
-  직원: [["직원", "tie", "큰 메뉴와 같음"], ["근무·휴가", "clock", "이전 판"]],
-  설정: [["기준 정보", "slidersH", "조절 막대 90도(가로) — 톱니는 큰 메뉴"], ["청구 항목", "tag", ""], ["알림", "bell", ""], ["권한", "lock", ""], ["DB 관리", "database", "새 메뉴 · 이전 판"]]
+  직원: [["직원", "idcard", "사원증(대표 261208) — 큰 메뉴와 같음"], ["근무·휴가", "clock", "이전 판"]],
+  설정: [["기준 정보", "slidersH", "조절 막대 90도(가로) — 톱니는 큰 메뉴"], ["청구 항목", "tag", ""], ["알림", "bell", ""], ["권한", "lock", ""], ["DB 관리", "server", "새 메뉴 · 서버(대표 261208)"]]
 };
-const NEW_RAIL = ["home", null, "board", "bookopen", "receipt", "tie", "gearL"];
+/* 큰 메뉴 = 지금 배포 그대로(대표 261208 "메인은 지금안"), 직원만 사원증 꼴을 Lucide id-card로 */
+const NEW_RAIL = [null, null, null, null, null, "idcard", null];
 /* 이전 로컬 판(12월 3일 판 menu.js)에서 같은 뜻 메뉴의 아이콘 — 없으면 null */
 const OLD = {
   "홈": ["home", "홈"], "일정": ["calendar", "일정"], "할 일": ["checksq", "할 일"], "기록장": ["clip", "기록장"], "자료실": ["folder", "자료실·양식"],
@@ -56,10 +59,9 @@ const cell = (inner, w, extra) => `<span style="width:${w}px;flex:none;display:f
 const railCol = (title, icons, note) => `<div style="display:flex;flex-direction:column;gap:10px;align-items:center"><span style="font-size:13px;font-weight:700;color:${C.sub}">${title}</span><div style="width:80px;box-sizing:border-box;border:1px solid ${C.line};border-radius:12px;padding:10px 0;display:flex;flex-direction:column;gap:6px;align-items:center;background:#FFFFFF">${RAIL.map((r, i) => `<div style="width:64px;height:56px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:${C.ink2};${i === 0 ? "background:#E8EDF8;color:" + C.acc : ""}">${svg(icons[i], 20)}<span style="font-size:12px;${i === 0 ? "font-weight:700" : ""}">${r}</span></div>`).join("")}</div>${note ? `<span style="font-size:12px;color:${C.sub};text-align:center;line-height:1.6;max-width:200px">${note}</span>` : ""}</div>`;
 const nowRail = RI.map(path1);
 const newRail = NEW_RAIL.map((k, i) => k ? ic(k) : path1(RI[i]));
-const newRailF = newRail.slice(0, 6).concat([J.settings]);
 const s1 = sec("01", "왼쪽 큰 메뉴 7개 — 실제 크기(아이콘 20px)",
-  `<div style="display:flex;gap:56px;align-items:flex-start">${railCol("지금 배포", nowRail, "12월 8일 반영(칠판 · 펼친 책 · 영수증 · 사원증 · 톱니)")}${railCol("이번 안 A", newRail, "직원 = 넥타이 · 학습 = Feather 펼친 책 · 톱니는 지금 것(Lucide)")}${railCol("이번 안 B", newRailF, "A와 같고 톱니만 Feather(이전 판) — 톱니 이가 굵고 적음")}</div>`,
-  "큰 메뉴는 이전 로컬 판에 없던 것(이전 판은 묶음 글자만)이라 이번에 새로 정합니다. 학생(두 사람)은 그대로.");
+  `<div style="display:flex;gap:56px;align-items:flex-start">${railCol("지금 배포", nowRail, "12월 8일 반영(칠판 · 펼친 책 · 영수증 · 사원증 · 톱니)")}${railCol("정한 안", newRail, "지금 배포 그대로, 직원 사원증만 가로 카드 꼴(Lucide id-card)")}</div>`,
+  "대표 261208 \"메인은 지금안으로\" · \"직원은 사원증으로\".");
 
 /* 02 하위 메뉴 표 */
 const head = `<div style="display:flex;gap:12px;align-items:center;font-size:12px;font-weight:700;color:${C.sub};padding:0 0 8px;border-bottom:1px solid ${C.line}">${cell("묶음", 70)}${cell("메뉴", 150)}${cell("지금 앱", 110)}${cell("이전 로컬 판", 260)}${cell("이번 안", 110)}<span style="flex:1">메모</span></div>`;
@@ -83,13 +85,15 @@ const s2 = sec("02", "하위 메뉴 " + COUNT + "개 — 지금 앱 · 이전 �
 const sizes = (inner) => [16, 20, 24, 32].map((s) => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:52px">${svg(inner, s)}<span style="font-size:11px;color:${C.sub}">${s}px</span></div>`).join("");
 const opt = (label, body, note) => `<div style="flex:1;box-sizing:border-box;border:1px solid ${C.line};border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px"><span style="font-size:14px;font-weight:700">${label}</span><div style="display:flex;gap:10px;align-items:flex-end;color:${C.ink}">${body}</div><span style="font-size:12px;line-height:1.6;color:${C.sub}">${note}</span></div>`;
 const pair = (a, an, b, bn) => `<div style="display:flex;gap:18px;align-items:center"><span style="display:flex;align-items:center;gap:8px;font-size:13px">${svg(ic(a), 20)}${an}</span><span style="display:flex;align-items:center;gap:8px;font-size:13px">${svg(ic(b), 20)}${bn}</span></div>`;
-const s3 = sec("03", "대표 판단할 곳 4개",
-  `<div style="display:flex;flex-direction:column;gap:16px">
-<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;font-weight:700">가. 설정 톱니 — 작게 볼 때 잘 보이는 쪽</span><div style="display:flex;gap:16px">${opt("A · 지금 배포(Lucide)", sizes(X.gearL), "이가 8개 · 둥근 모서리. 16px에서 이가 뭉개질 수 있음.")}${opt("B · 이전 판(Feather)", sizes(J.settings), "이가 굵고 꽃잎 꼴. 이전 판 아이콘과 같은 모음.")}</div></div>
-<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;font-weight:700">나. 등록 · 출결 (출결 · 보강은 나눔 — 보강 = 돌아가는 화살표)</span><div style="display:flex;gap:16px">${opt("1안(이번 안 · 이전 판 그대로)", pair("usercheck", "등록", "usercheck", "출결"), "둘 다 사람+체크(대표 261202 두 결정). 묶음(학생 · 수업)이 달라도 같은 아이콘 둘.")}${opt("2안", pair("userplus", "등록", "usercheck", "출결"), "출결 = 사람+체크, 등록 = 사람+더하기 — 서로 다름.")}${opt("3안", pair("usercheck", "등록", "calcheck", "출결"), "등록 = 사람+체크, 출결 = 달력+체크.")}</div></div>
-<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;font-weight:700">다. 기준 정보 — 조절 막대 방향</span><div style="display:flex;gap:16px">${opt("세로(Feather 그대로)", sizes(J.sliders), "막대가 세로로 셋.")}${opt("가로 · 90도 돌림(이번 안)", sizes(X.slidersH), "같은 그림을 90도 돌림 — 막대가 가로로 셋.")}</div></div>
-<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;font-weight:700">라. 직원</span><div style="display:flex;gap:16px">${opt("넥타이(이번 안)", sizes(X.tie), "노션 메뉴(v3) DB 직원 아이콘과 같은 뜻. 하다 전용 그림.")}${opt("두 사람(이전 판)", sizes(J.users), "큰 메뉴 학생 아이콘과 같아져 구분이 안 됨.")}</div></div>
-</div>`, "");
+const done = (label, inner, note) => `<div style="display:flex;gap:14px;align-items:center;font-size:13px;line-height:1.6;padding:8px 0;border-bottom:1px solid ${C.soft}"><span style="width:180px;flex:none;font-weight:700">${label}</span><span style="display:flex;gap:18px;align-items:center;width:330px;flex:none">${inner}</span><span style="flex:1;color:${C.ink2}">${note}</span></div>`;
+const s3 = sec("03", "대표가 정한 것(261208)",
+  `<div style="display:flex;flex-direction:column">
+${done("큰 메뉴", `<span style="display:flex;gap:12px">${newRail.map((x) => svg(x, 20)).join("")}</span>`, "지금 배포 그대로(칠판 · 펼친 책 · 영수증 · 톱니). 톱니도 지금 것(Lucide).")}
+${done("직원 = 사원증", `<span style="display:flex;align-items:center;gap:8px;font-size:13px">${svg(X.idcard, 20)}직원</span>`, "넥타이 대신 사원증. 꼴은 아래 비교 — 가로 카드(Lucide id-card)를 이번 안으로.")}
+${done("등록 · 출결 = 3안", pair("usercheck", "등록", "calcheck", "출결"), "등록 = 사람+체크, 출결 = 달력+체크. 보강 = 돌아가는 화살표(출결과 나눔), 루틴 = 동그라미 체크.")}
+${done("DB 관리 = 서버", pair("server", "DB 관리", "slidersH", "기준 정보"), "DB 관리는 서버(상자 둘). 기준 정보는 조절 막대 90도(가로).")}
+</div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;font-weight:700">사원증 꼴 비교</span><div style="display:flex;gap:16px">${opt("지금 배포(Tabler id-badge-2)", sizes(X.badgeNow), "위에 집게, 안에 작은 네모 · 줄 둘. 작게 보면 무엇인지 흐림.")}${opt("가로 카드(Lucide id-card · 이번 안)", sizes(X.idcard), "사람 얼굴 + 줄 둘 — 신분증으로 바로 읽힘. 큰 메뉴 학생(두 사람)과도 구분됨.")}</div></div>`, "");
 
 /* 04 실제 모습 — 큰 메뉴 + 하위 메뉴 판 7개 */
 const panel = (g, i) => `<div style="width:220px;box-sizing:border-box;border:1px solid ${C.line};border-radius:12px;background:#FFFFFF;padding:12px 10px;display:flex;flex-direction:column;gap:2px"><div style="display:flex;align-items:center;gap:8px;font-size:12px;color:${C.sub};padding:2px 10px 8px">${svg(newRail[i], 16)}${g}</div>${NEW[g].map(([n, k], j) => `<div style="height:40px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:8px;font-size:14px;color:${C.ink};${j === 0 ? "background:#E3E1DC;font-weight:700" : ""}">${svg(ic(k), 18)}${n}</div>`).join("")}</div>`;
