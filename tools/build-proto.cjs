@@ -5,7 +5,6 @@ const OUT = require("path").join(__dirname, "../docs/").split(String.fromCharCod
 fs.mkdirSync(OUT + "screens", { recursive: true });
 const S = [
   ["C-S01-login.dc.html", "c-s01-login", "C-S01", "로그인"],
-  ["C-S02-academy.dc.html", "c-s02-academy", "C-S02", "학원 선택"],
   ["Full.dc.html", "c-s03-frame", "C-S03", "기본 틀"],
   ["Screens.dc.html", "c-s04-table", "C-S04", "공용 표 · 학생"],
   ["Sched.dc.html", "c-s05-calendar", "C-S05", "공용 캘린더 · 일정"],
