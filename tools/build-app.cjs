@@ -95,7 +95,13 @@ html,body{height:100%;margin:0;overflow:hidden}
 .g-foot{font-size:12px;color:rgba(255,255,255,0.6)}
 .g-side{position:relative;flex:1;display:flex;align-items:center;justify-content:center;overflow:auto}
 .g-rlogo{display:none;color:#1F1E1B}
-@media (max-width:900px){.g-hero{display:none}.g-rlogo{display:block}}
+.g-hi{font-size:16px;color:rgba(255,255,255,0.8)}
+.g-stats{display:flex;gap:12px;margin-top:28px}
+.g-stat{flex:1;box-sizing:border-box;padding:16px 18px;border-radius:12px;background:rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:2px}
+.g-stat b{font-size:28px;font-weight:700;line-height:1.2}
+.g-stat span{font-size:13px;color:rgba(255,255,255,0.75)}
+.g-nar{display:none}
+@media (max-width:900px){.g-hero{display:none}.g-rlogo{display:block}.g-nar{display:block}}
 .g-top{position:absolute;top:0;right:20px;height:55px;display:flex;align-items:center;z-index:6}
 .g-prof{height:44px;display:flex;align-items:center;gap:8px;padding:0 6px;cursor:pointer;border-radius:8px;border:0;background:transparent;font-family:inherit;color:inherit}
 .g-prof:hover,.g-prof[aria-expanded="true"]{background:#EFEEEB}
@@ -170,11 +176,13 @@ function paint(){
     return;
   }
   const last=G.lastBr==null?0:G.lastBr; const list=BRS.slice().sort((a,b)=>(b[0]===last)-(a[0]===last));
-  gEl.innerHTML='<span class="g-tag">관 선택 · 관이 여러 개일 때만 (하나면 건너뜀)</span>'+
-  profHtml()+
-  '<div style="width:440px;display:flex;flex-direction:column;gap:16px"><div><div style="font-size:13px;font-weight:500;color:#6B6962;margin-bottom:4px">새봄학원</div><div style="font-size:22px;font-weight:700">어느 관으로 들어갈까요?</div><div style="font-size:13px;color:#6B6962;margin-top:4px">마지막으로 쓴 관이 맨 위에 옵니다.</div></div>'+
+  gEl.innerHTML='<div class="g-split"><aside class="g-hero"><div class="g-logo">'+LOGO+'</div><div class="g-pitch"><div class="g-hi">강하다님, 어서 오세요</div><div class="g-h1">새봄학원</div>'+
+  '<div class="g-stats"><div class="g-stat"><b>'+BRS.filter(b=>b[0]>=0).length+'</b><span>관</span></div><div class="g-stat"><b>70</b><span>재원생</span></div><div class="g-stat"><b>10</b><span>강사</span></div></div></div><div class="g-foot">하다랩 · 학원관리</div></aside>'+
+  '<div class="g-side"><span class="g-tag">관 선택 · 관이 여러 개일 때만 (하나면 건너뜀)</span>'+
+  '<div style="width:440px;display:flex;flex-direction:column;gap:16px"><div><div class="g-nar" style="font-size:13px;font-weight:500;color:#6B6962;margin-bottom:4px">새봄학원</div><div style="font-size:22px;font-weight:700">어느 관으로 들어갈까요?</div><div style="font-size:13px;color:#6B6962;margin-top:4px">마지막으로 쓴 관이 맨 위에 옵니다.</div></div>'+
   list.map(([v,name,meta,bg,ink])=>'<button type="button" class="g-aca'+(v===last?' on':'')+'" data-g="br" data-v="'+v+'"><span class="g-ini" style="background:'+bg+';color:'+ink+'">'+esc(name.slice(0,1))+'</span><span style="flex:1;display:flex;flex-direction:column;line-height:1.4"><span style="font-size:15px;font-weight:700">'+esc(name)+'</span><span style="font-size:13px;color:#6B6962">'+esc(meta)+seenTxt((G.seenBr||{})[v])+'</span></span><span style="color:#6B6962" aria-hidden="true">›</span></button>').join('')+
-  '<div style="font-size:12px;color:#6B6962;line-height:1.6">고르면 그 관으로 열립니다. 들어간 뒤에는 왼쪽 위 학원 칸에서 관을 바꿀 수 있습니다.</div></div>';
+  '<div style="font-size:12px;color:#6B6962;line-height:1.6">고르면 그 관으로 열립니다. 들어간 뒤에는 왼쪽 위 학원 칸에서 관을 바꿀 수 있습니다.</div></div></div></div>'+
+  profHtml();
 }
 function logout(){ S.prof=false; G.user=null; G.br=null; save(); paint(); }
 window.hadaLogout=logout;
