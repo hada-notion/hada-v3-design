@@ -58,7 +58,7 @@ const sameRow = (ini, nm, sub, stInk, stT) => `<div style="display:flex;align-it
 const smallBtn = (t, primary) => `<span style="height:32px;box-sizing:border-box;padding:0 12px;border-radius:6px;border:1px solid ${primary ? A : BD};background:${primary ? A : "#FFFFFF"};color:${primary ? "#FFFFFF" : INK};font-size:13px;font-weight:500;display:inline-flex;align-items:center;white-space:nowrap">${t}</span>`;
 const textBtn = (t, c = A) => `<span style="height:32px;padding:0 8px;display:inline-flex;align-items:center;font-size:13px;font-weight:500;color:${c};white-space:nowrap">${t}</span>`;
 
-const SC = { 재원: OK, 신규학생: INFO, "수강 예정": INFO, "등록 보류": WARN, 퇴원: "#4A4842" };
+const SC = { 재원: OK, 신규문의: INFO, "수강 예정": INFO, "등록 보류": WARN, 퇴원: "#4A4842" };
 
 const page = (title, head, sub, cardsHtml, height) => `<!doctype html>
 <html lang="ko">
