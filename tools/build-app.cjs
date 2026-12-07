@@ -46,6 +46,16 @@ div:has(> label > select[aria-label="채팅 상태 보기"]){display:none!import
 body[data-built="0"] [aria-label="화면 머리(제목·탭·도구)"]>div:nth-child(2),body[data-built="0"] [aria-label="화면 머리(제목·탭·도구)"]>div:first-child>span:last-child,body[data-built="2"] [aria-label="화면 머리(제목·탭·도구)"]{visibility:hidden}
 body[data-built="0"] #out>div:first-child>div[style*="grid-column:2;grid-row:3"]>*,body[data-built="2"] #out>div:first-child>div[style*="grid-column:2;grid-row:3"]>*{display:none!important}
 body[data-built="0"] #out>div:first-child>div[style*="grid-column:2;grid-row:3"]::before{content:"이 화면은 다음 차례에 채웁니다";margin:48px auto;color:#6B6962;font-size:14px}
+/* 차트(640×168 그림)가 카드를 채우고 글자는 폭과 상관없이 11px: 그림만 늘리고 글자·점은 되돌려 줄임(대표 261208 화면검사 5번) */
+svg.cfit{overflow:visible}
+svg.cfit text,svg.cfit circle{transform-box:fill-box;transform-origin:center;transform:scale(var(--ix,1),var(--iy,1))}
+svg.cfit text[text-anchor="end"]{transform-origin:right center}
+svg.cfit text:not([text-anchor]),svg.cfit text[text-anchor="start"]{transform-origin:left center}
+svg.cfit line,svg.cfit path,svg.cfit rect,svg.cfit polyline,svg.cfit circle{vector-effect:non-scaling-stroke}
+/* 도넛 범례: 카드가 좁으면 범례를 도넛 아래로(글자가 세로로 쪼개지지 않게, 3번) */
+main div[style*="gap:20px;padding:6px 0"]{flex-wrap:wrap;justify-content:center;row-gap:12px}
+main div[style*="gap:20px;padding:6px 0"]>div{flex:1 1 150px!important}
+main div[style*="gap:20px;padding:6px 0"] span{white-space:nowrap}
 ` + (id === "stats" ? `main section>div:first-child{flex-wrap:wrap;row-gap:8px}
 main section>div:first-child>div:first-child{flex:1 1 140px!important}
 main section>div:first-child>div:first-child>div:first-child{white-space:nowrap}
@@ -84,7 +94,31 @@ const fitChat=()=>{ const st=comp.state; if(!('chat' in st)) return;
   else if(!st.chat && st.chatAuto){ const grow=(st.cw||340)-64; if(mw-grow-dw>=FITMIN) next={chat:true, chatAuto:false}; }
   if(next){ if(next.chat===true) userOpen=false; clearTimeout(fitT); fitT=setTimeout(()=>{ if(next.chat===true) comp.state.chatAuto=false; comp.setState(next); },0); } };
 window.addEventListener('resize',()=>{ clearTimeout(fitT); fitT=setTimeout(fitChat,120); });
-const oDraw=draw; draw=function(){ oDraw(); mark(); fitChat(); };
+/* 차트 맞추기(5번): 640×168 그림을 카드 남은 높이까지 늘리고(비율 고정 안 함) 글자·점은 거꾸로 줄여 11px 그대로 */
+const fitCharts=()=>{ document.querySelectorAll('main svg[viewBox="0 0 640 168"]').forEach(sv=>{ const p=sv.parentElement; if(!p||!sv.getBoundingClientRect().width) return;
+  sv.classList.add('cfit'); sv.setAttribute('preserveAspectRatio','none'); sv.style.height=''; const w=sv.getBoundingClientRect().width;
+  const kids=[...p.children].filter(c=>c.offsetParent); let sib=0; kids.forEach(c=>{ if(c!==sv) sib+=c.getBoundingClientRect().height; });
+  const gap=parseFloat(getComputedStyle(p).rowGap)||0, avail=p.clientHeight-sib-gap*(kids.length-1), H=Math.round(Math.max(140, Math.min(avail, w*0.75)));
+  sv.style.height=H+'px'; sv.style.setProperty('--ix',(640/w).toFixed(4)); sv.style.setProperty('--iy',(168/H).toFixed(4)); }); };
+/* 숫자 카드 넘침 막기(4번): 한 줄 숫자가 칸보다 넓으면 글자를 줄임(가장 작게 20px) */
+const fitNums=()=>{ document.querySelectorAll('main div[style*="font-size:48px"],main div[style*="font-size:32px"],main div[style*="font-size:28px"]').forEach(e=>{ e.style.fontSize=''; let fs=parseFloat(getComputedStyle(e).fontSize), n=0; while(e.scrollWidth>e.clientWidth+1&&fs>20&&n<20){ fs-=2; n++; e.style.fontSize=fs+'px'; } }); };
+/* 학생 현황 탭 줄(3번): 학생 표와 같은 규칙 — 다 안 들어가면 오른쪽 끝 탭부터 "… n개 더"로, 지금 탭은 늘 보임 */
+const tabFit=()=>{ if(ID!=='stats') return; const tl=document.querySelector('[role="tablist"][aria-label="학생 보기"]'); if(!tl) return; const tabs=[...tl.querySelectorAll('[role="tab"]')]; if(tabs.length<2) return;
+  tabs.forEach(b=>{ b.style.display='inline-flex'; }); let more=tl.parentNode.querySelector('[data-smore]'); if(more) more.style.display='none';
+  const ws=tabs.map(b=>b.offsetWidth+2), avail=tl.clientWidth; let hide=[];
+  if(ws.reduce((a,b)=>a+b,0)>avail){ let cur=tabs.findIndex(b=>b.getAttribute('aria-selected')==='true'); if(cur<0) cur=5; const room=avail-96; let sum=ws[cur]; const keep=[cur]; for(let j=0;j<tabs.length;j++){ if(j===cur) continue; if(sum+ws[j]<=room){ sum+=ws[j]; keep.push(j); } else break; } hide=tabs.map((_,j)=>j).filter(j=>!keep.includes(j)); }
+  hide.forEach(j=>{ tabs[j].style.display='none'; }); if(!hide.length) return;
+  if(!more){ more=document.createElement('span'); more.setAttribute('data-smore','1'); more.style.cssText='position:relative;align-self:stretch;flex:none';
+    more.innerHTML='<button type="button" aria-haspopup="menu" aria-expanded="false" style="height:44px;box-sizing:border-box;padding:0 10px;border:0;background:transparent;font-family:inherit;cursor:pointer;color:#6B6962;font-size:14px;white-space:nowrap"></button><div role="menu" aria-label="다른 탭" style="display:none;position:absolute;left:0;top:calc(100% + 4px);z-index:100;min-width:180px;box-sizing:border-box;padding:4px;border-radius:10px;background:#FFFFFF;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;flex-direction:column"></div>';
+    tl.after(more); const btn=more.firstChild, menu=more.lastChild, close=()=>{ menu.style.display='none'; btn.setAttribute('aria-expanded','false'); };
+    btn.addEventListener('click',e=>{ e.stopPropagation(); const on=menu.style.display==='none'; menu.style.display=on?'flex':'none'; btn.setAttribute('aria-expanded',on?'true':'false'); });
+    menu.addEventListener('click',e=>{ const it=e.target.closest('[data-j]'); if(!it) return; close(); const t=tl.querySelectorAll('[role="tab"]')[+it.getAttribute('data-j')]; if(t) t.click(); });
+    window.addEventListener('pointerdown',e=>{ if(!more.contains(e.target)) close(); },true); }
+  more.style.display='flex'; more.firstChild.textContent='… '+hide.length+'개 더';
+  more.lastChild.innerHTML=hide.map(j=>'<button type="button" role="menuitem" class="amr" data-j="'+j+'" style="height:36px;display:flex;align-items:center;gap:8px;padding:0 10px;border:0;border-radius:6px;background:transparent;cursor:pointer;font-family:inherit;font-size:14px;color:#2E2D29;text-align:left;white-space:nowrap">'+tabs[j].textContent.trim()+'</button>').join(''); };
+let fitA=null, fitRO=null; const fitAll=()=>{ try{ tabFit(); fitNums(); fitCharts(); }catch(e){}
+  if(!fitRO&&typeof ResizeObserver!=='undefined'){ const m=document.querySelector('#out>div:first-child>div[style*="grid-column:2;grid-row:3"]'); if(m){ fitRO=new ResizeObserver(()=>{ clearTimeout(fitA); fitA=setTimeout(fitAll,60); }); fitRO.observe(m); } } };
+const oDraw=draw; draw=function(){ oDraw(); mark(); fitChat(); fitAll(); };
 let svT=null; const persist=()=>{ clearTimeout(svT); svT=setTimeout(()=>{ try{ const o={}; Object.keys(comp.state).forEach(k=>{ if(!TRANS.includes(k)) o[k]=comp.state[k]; }); localStorage.setItem(SKEY, JSON.stringify({v:VER,s:o})); }catch(e){} },300); };
 const oSet=comp.setState.bind(comp); comp.setState=function(o,cb){ oSet(o,cb); persist(); };
 const orig=comp.renderVals.bind(comp); comp.renderVals=function(){ const v=orig(); v.outPick=()=>send({logout:1}); return v; };
