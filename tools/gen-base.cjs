@@ -1,13 +1,32 @@
-// node tools/gen-base.cjs — 설정 > 기준 정보(project/Base.dc.html)를 학생 표(Screens.dc.html)에서 만든다
+// node tools/gen-base.cjs — 설정 > 기준 정보(Base.dc.html) · 청구 항목(BillItems.dc.html)을 학생 표(Screens.dc.html)에서 만든다
+// 대표 261208 "청구 항목도 기본 표처럼" — 탭마다 열이 다른 표 + 줄 보조창 + 줄 끝 휴지통(마우스 올릴 때만)
 // 대표 261208 "기준정보도 기본 표처럼 작동하도록 — 필터 정렬 등등 표의 모든 기능". 표 엔진(검색·필터·정렬·묶음·표시할 정보·열 순서/너비·보기·인쇄·선택 막대·복제·휴지통)은
 // 학생 표 그대로 쓰고, 데이터·탭·말만 바꾼다. 학생 표가 바뀌면 이 생성기를 다시 돌리면 따라간다.
 const fs = require("fs"), path = require("path");
 const P = path.join(__dirname, "../project/");
-let s = fs.readFileSync(P + "Screens.dc.html", "utf8");
+const SRC = fs.readFileSync(P + "Screens.dc.html", "utf8");
+const SCR = [
+  { file: "Base.dc.html", m: [6, 0], title: "기준 정보", crumb: "설정 › 기준 정보",
+    sel: ["구분", "학교 구분", "색", "과목", "연차 차감", "기본 단위", "유급", "누가 바꾸나"], num: ["순서"], tabs: [
+      { label: "학교", at: ["구분", "주소"], rows: [["서현중학교", "중학교", "예시시 하다구 1"], ["한빛고등학교", "고등학교", "예시시 하다구 2"], ["새솔초등학교", "초등학교", "예시시 하다구 3"], ["하다유치원", "유치원", "예시시 하다구 4"], ["하다중학교", "중학교", "예시시 하다구 5"]] },
+      { label: "학년", at: ["학교 구분", "순서"], rows: [["초6", "초등학교", "6"], ["중1", "중학교", "7"], ["중2", "중학교", "8"], ["중3", "중학교", "9"], ["고1", "고등학교", "10"]] },
+      { label: "과목", at: ["색", "순서"], rows: [["수학", "파랑", "1"], ["영어", "초록", "2"], ["국어", "주황", "3"], ["과학", "보라", "4"]] },
+      { label: "과목 영역", at: ["과목", "순서"], rows: [["연산", "수학", "1"], ["도형", "수학", "2"], ["문법", "영어", "1"], ["독해", "영어", "2"]] },
+      { label: "휴가 종류", at: ["연차 차감", "기본 단위", "유급", "순서"], rows: [["연차", "차감", "일", "유급", "1"], ["반차", "차감", "반차", "유급", "2"], ["병가", "안 함", "일", "무급", "3"], ["경조사", "안 함", "일", "유급", "4"]] },
+      { label: "연차 기준", at: ["값", "누가 바꾸나"], rows: [["기준일", "입사일", "전체 관리자"], ["법정 연차", "켜짐 · 5명 이상", "전체 관리자"], ["통상 근로자 주 시간", "40시간", "전체 관리자"]] }] },
+  { file: "BillItems.dc.html", m: [6, 1], title: "청구 항목", crumb: "설정 › 청구 항목",
+    sel: ["받는 방식", "클래스"], num: ["금액", "신고 금액", "기본 금액"], tabs: [
+      { label: "기타경비", at: ["받는 방식", "금액", "신고 금액", "클래스"], note: "받는 방식이 매달이면 그 반 수강료에 붙고, 한 번이면 클래스에서 [기타경비 청구]로 학생마다 청구서를 만듭니다.",
+        rows: [["모의고사비", "한 번", "15,000", "15,000", "중2 수학 A반"], ["차량비", "매달", "30,000", "30,000", "전체"], ["교구비", "한 번", "20,000", "20,000", "초6 과학"]] },
+      { label: "청구서 종류", at: ["기본 금액", "안내멘트"], note: "실제 청구서와 그 안의 항목은 재무 > 청구·결제에서 봅니다. 여기서는 종류와 기본값만 정합니다.",
+        rows: [["교재비", "0", "이번 달 교재비를 안내드립니다."], ["재료비", "0", "이번 달 재료비를 안내드립니다."]] }] }
+];
+for (const sp of SCR) {
+let s = SRC;
 const must = (a, b, all) => { if (!s.includes(a)) throw new Error("학생 표가 바뀌어 못 찾음: " + a.slice(0, 80)); s = all ? s.split(a).join(b) : s.replace(a, b); };
 
 /* 1) 처음 메뉴: 학생 > 학생 → 설정 > 기준 정보 */
-must("this.frameInit(1, 0); }", "this.frameInit(6, 0); }");
+must("this.frameInit(1, 0); }", `this.frameInit(${sp.m[0]}, ${sp.m[1]}); }`);
 /* 2) 탭 이름 목록을 하드코딩한 곳 → 이 화면 탭 */
 must("['재원생', '신규문의', '수강 예정', '등록 보류', '퇴원', '학생 현황', '전체'][stab]", "(this.TS()[stab] || '')");
 must("['재원생', '신규문의', '수강 예정', '등록 보류', '퇴원', '학생 현황', '전체'][S.stab || 0]", "(this.TS()[S.stab || 0] || '')");
@@ -49,16 +68,26 @@ must('<aside aria-label="학생 상세 서랍"', `<aside aria-label="줄 보조�
 <input id="{{f.id}}" type="{{f.type}}" value="{{f.val}}" placeholder="{{f.ph}}" onChange="{{f.set}}" onKeyDown="{{f.key}}" aria-invalid="{{f.errOn}}" style="${FLD}">
 <sc-if value="{{f.errOn}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size:12px;color:#9B2C20">{{f.err}}</span></sc-if>
 </div></sc-for>
-<div style="font-size:12px;color:#6B6962;line-height:1.7">고친 값은 칸을 벗어나거나 Enter를 누르면 바로 저장됩니다. 줄을 지우려면 표의 ⋯ 메뉴 → 삭제.</div>
+<div style="font-size:12px;color:#6B6962;line-height:1.7">{{bxHelp}}</div>
 </div>
 </aside>
 <aside aria-label="학생 상세 서랍"`);
 /* 4) 그리기 마지막에 덮어쓰기(보조창 닫음 · 추가 안내 끔 · 선택 막대는 인쇄·휴지통만) */
+/* 3-6) 줄 끝 ⋯ 메뉴 단추 → 휴지통 아이콘(보이기는 학생 표처럼 마우스 올릴 때만, .lbm) */
+const DOTS = '<path d="M5 12h.01M12 12h.01M19 12h.01"></path>', BIN = '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"></path>';
+must('aria-label="{{r.name}} 메뉴" aria-haspopup="menu" aria-expanded="{{r.mOn}}"', 'aria-label="{{r.name}} 휴지통으로" title="휴지통으로"');
+must('aria-label="{{b.nmT}} 메뉴" aria-haspopup="menu" aria-expanded="{{b.mOn}}"', 'aria-label="{{b.nmT}} 휴지통으로" title="휴지통으로"');
+{ const i = s.indexOf('title="휴지통으로"'), j = s.indexOf(DOTS, i); s = s.slice(0, j) + BIN + s.slice(j + DOTS.length); }
+{ const i = s.lastIndexOf('title="휴지통으로"'), j = s.indexOf(DOTS, i); s = s.slice(0, j) + BIN + s.slice(j + DOTS.length); }
+s = s.split('stroke-width="3" stroke-linecap="round" aria-hidden="true">' + BIN).join('stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + BIN);
+must('.lbm:hover,.lbm[data-on="1"]{background:#EFEEEB !important}', '.lbm:hover,.lbm[data-on="1"]{background:#FBEAE7 !important;color:#9B2C20 !important}');
 must("  renderVals() { const v = this.renderVals0();", "  renderValsS() { const v = this.renderVals0();");
 const OVR = fs.readFileSync(path.join(__dirname, "gen-base-vals.js"), "utf8");
 const end = s.lastIndexOf("\n}\n</script>");
 if (end < 0) throw new Error("class 끝을 못 찾음");
-s = s.slice(0, end) + "\n" + OVR + s.slice(end);
-s = s.replace(/<title>[^<]*<\/title>/, "<title>기준 정보</title>");
-fs.writeFileSync(P + "Base.dc.html", s);
-console.log("ok project/Base.dc.html", s.length);
+const SPB = { crumb: sp.crumb, tabs: sp.tabs, sel: sp.sel, num: sp.num };
+s = s.slice(0, end) + "\n  SPB() { return " + JSON.stringify(SPB) + "; }\n" + OVR + s.slice(end);
+s = s.replace(/<title>[^<]*<\/title>/, "<title>" + sp.title + "</title>");
+fs.writeFileSync(P + sp.file, s);
+console.log("ok project/" + sp.file, s.length);
+}

@@ -1,15 +1,7 @@
   // ── 설정 > 기준 정보 덮어쓰기 (tools/gen-base.cjs) — 아래 메서드가 학생 표의 같은 이름 메서드를 대신한다 ──
   // 탭마다 표 하나. 첫 칸 = 이름(제목 열), at = 나머지 열. 예시 값만.
-  BT() {
-    return [
-      { label: '학교', at: ['구분', '주소'], rows: [['서현중학교', '중학교', '예시시 하다구 1'], ['한빛고등학교', '고등학교', '예시시 하다구 2'], ['새솔초등학교', '초등학교', '예시시 하다구 3'], ['하다유치원', '유치원', '예시시 하다구 4'], ['하다중학교', '중학교', '예시시 하다구 5']] },
-      { label: '학년', at: ['학교 구분', '순서'], rows: [['초6', '초등학교', '6'], ['중1', '중학교', '7'], ['중2', '중학교', '8'], ['중3', '중학교', '9'], ['고1', '고등학교', '10']] },
-      { label: '과목', at: ['색', '순서'], rows: [['수학', '파랑', '1'], ['영어', '초록', '2'], ['국어', '주황', '3'], ['과학', '보라', '4']] },
-      { label: '과목 영역', at: ['과목', '순서'], rows: [['연산', '수학', '1'], ['도형', '수학', '2'], ['문법', '영어', '1'], ['독해', '영어', '2']] },
-      { label: '휴가 종류', at: ['연차 차감', '기본 단위', '유급', '순서'], rows: [['연차', '차감', '일', '유급', '1'], ['반차', '차감', '반차', '유급', '2'], ['병가', '안 함', '일', '무급', '3'], ['경조사', '안 함', '일', '유급', '4']] },
-      { label: '연차 기준', at: ['값', '누가 바꾸나'], rows: [['기준일', '입사일', '전체 관리자'], ['법정 연차', '켜짐 · 5명 이상', '전체 관리자'], ['통상 근로자 주 시간', '40시간', '전체 관리자']] }
-    ];
-  }
+  // 표 정의(SPB)는 tools/gen-base.cjs가 화면마다 넣는다: { crumb, tabs: [{ label, at, note?, rows }], sel, num }
+  BT() { return this.SPB().tabs; }
   TS() { return this.BT().map((t) => t.label); }
   TL() { return this.BT().map((t, i) => [t.label, i]); }
   AT() { const B = this.BT(); return (B[this.state.stab || 0] || B[0]).at; }
@@ -35,11 +27,11 @@
   }
   bxVals(v) {
     const S = this.state, all = this.stuData(), r = (S.aside !== false && !S.none) ? all[S.row] : null;
-    v.bxDisp = r ? 'flex' : 'none'; v.bxF = []; v.bxTitle = ''; v.bxSub = ''; v.bxOkD = S.bxOk ? 'inline-flex' : 'none';
+    v.bxDisp = r ? 'flex' : 'none'; v.bxF = []; v.bxTitle = ''; v.bxSub = ''; v.bxHelp = ''; v.bxOkD = S.bxOk ? 'inline-flex' : 'none';
     v.bxClose = () => this.setState({ aside: false, none: true, bxErr: null });
     if (!r) return;
     const tab = this.BT().find((t) => t.label === r.status) || this.BT()[0], same = all.filter((x) => x.status === r.status), key = r.oname, err = (S.bxErr && S.bxErr.r === r.oname) ? S.bxErr : {};
-    v.bxTitle = r.name; v.bxSub = '설정 › 기준 정보 › ' + r.status;
+    v.bxTitle = r.name; v.bxSub = this.SPB().crumb + ' › ' + r.status; v.bxHelp = (tab.note ? tab.note + ' ' : '') + '고친 값은 칸을 벗어나거나 Enter를 누르면 바로 저장됩니다. 줄을 지우려면 줄 끝 휴지통.';
     const put = (o) => {
       const LX = JSON.parse(JSON.stringify(this.state.lx || {})); LX.ed = LX.ed || {}; const e = LX.ed[key] = LX.ed[key] || { f: {} };
       if (o.name != null) e.name = o.name; if (o.f) e.f = Object.assign({}, e.f, o.f);
@@ -55,14 +47,14 @@
       if (val !== r.name) put({ name: val });
     } })].concat(tab.at.map((a, i) => {
       const cur = this.attrText(r, a), sel = this.fType(a) === 'sel', num = this.isNum(a);
-      return F({ id: 'bx-' + (i + 1), label: a, isSel: sel, type: num ? 'number' : 'text', val: sel ? '' : cur, ph: sel ? '직접 입력' : '',
+      return F({ id: 'bx-' + (i + 1), label: a, isSel: sel, type: 'text', val: sel ? '' : cur, ph: sel ? '직접 입력' : '',
         opts: sel ? uniq(a).map((o) => ({ label: o, on: o === cur, line: o === cur ? v.accent : '#CFCCC5', bg: o === cur ? '#E8EDF8' : '#FFFFFF', ink: o === cur ? v.accent : '#2E2D29', pick: () => put({ f: { [a]: o } }) })) : [],
         set: (e) => { const val = String((e && e.target && e.target.value) || '').trim(); if (sel && !val) return; if (val !== cur) put({ f: { [a]: val } }); if (sel && e && e.target) e.target.value = ''; } });
     }));
   }
   attrText(r, a) { if (!r) return ''; if (a === '이름') return r.name; const x = (r.f || {})[a]; return x == null ? '' : String(x); }
-  isNum(a) { return a === '순서'; }
-  fType(a) { if (this.isNum(a)) return 'num'; return ['구분', '학교 구분', '색', '과목', '연차 차감', '기본 단위', '유급', '누가 바꾸나'].includes(a) ? 'sel' : 'text'; }
+  isNum(a) { return (this.SPB().num || []).includes(a); }
+  fType(a) { if (this.isNum(a)) return 'num'; return (this.SPB().sel || []).includes(a) ? 'sel' : 'text'; }
   nwPh() { return '새 항목'; }
   amOpen(on) { if (on) this.addNew(); else this.setState({ am: false }); }
   addNew() {
@@ -71,6 +63,9 @@
     LX.bx.push({ name: nm, status: tab.label, f: {} });
     this.setState({ lx: LX, am: false }); { const D2 = this.stuData(); this.setState({ row: D2.findIndex((r) => r.name === nm), aside: true, none: false }); } this.notice("'" + nm + "' 줄을 만들었습니다", S.lx || {});
   }
+  // 줄 끝 단추 = 휴지통(대표 261208 "지우기 단추는 안 보이게, 마우스 올렸을 때만 끝단에 휴지통") — 누르면 바로 휴지통으로, 알림에서 되돌리기
+  rowExtra(r) { const S = this.state, o = S.dgO === r.name;
+    return { mShow: true, mOn: false, mOnS: '0', mTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (S.row != null && (this.stuData()[S.row] || {}).name === r.name) this.setState({ aside: false, none: true }); this.libAct('del', [r.name]); }, mItems: [], dn: this.rowDrag(r.name), dg: S.dg === r.name ? '1' : '', dposT: o ? (S.dgA ? 'b' : 't') : '', dposC: o ? (S.dgA ? 'r' : 'l') : '' }; }
   menuItems(r) { const go = (act) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.libAct(act, [r.name]); };
     return [{ label: '복제', sub: '', d: 'M9 9h11v11H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1', pick: go('dup') },
       { label: '삭제', sub: '휴지통으로', sep: true, d: 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6', pick: go('del') }].map((m) => Object.assign({ sep: false, ink: '#1F1E1B' }, m)); }
