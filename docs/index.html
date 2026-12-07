@@ -88,7 +88,7 @@ window.addEventListener('message',e=>{ const m=e.data; if(!m||!m.hada||!m.from) 
   if(m.ready){ post(m.from,{act:m.from===cur}); return; }
   if(m.go && IDS.indexOf(m.go)>=0 && m.from===cur){ post(m.go,{goto:1, rs:m.rs, ss:m.ss, sync:m.sync}); show(m.go); }
 });
-// 관 선택(C-S02): 로그인 뒤 관이 여러 개일 때만. 고른 관을 모든 화면 틀의 관 칸(cur)으로 넘김. -1 = 전체 관
+// 관 선택(C-S02): 로그인 뒤 관이 여러 개일 때만(하나면 paint에서 바로 들어감). 고른 관을 모든 화면 틀의 관 칸(cur)으로 넘김. -1 = 전체 관
 const BRS=[[0,'본관','재원 42명 · 강사 6명','#E1EAFB','#2349A3'],[1,'2관','재원 28명 · 강사 4명','#DDF1E3','#1E6B3A'],[-1,'전체 관','모든 관 합계 · 재원 70명 · 강사 10명','#EFEEEB','#2E2D29']];
 const d=new Date(), TODAY=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function seenTxt(v){ if(!v) return ''; if(v===TODAY) return ' · 최근 접속 오늘'; const p=v.split('-'); return ' · 최근 접속 '+(+p[1])+'월 '+(+p[2])+'일'; }
@@ -105,7 +105,11 @@ function profHtml(){
   '<span style="height:1px;background:#EFEEEB;margin:6px 4px"></span>'+
   '<button type="button" role="menuitem" class="g-mi" data-g="logout">'+PI('M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9')+'로그아웃</button></div>':'');
 }
+function enterBr(v){ S.prof=false; G.br=v; G.lastBr=v; G.seenBr=G.seenBr||{}; G.seenBr[v]=TODAY; save(); IDS.forEach(x=>post(x,{setCur:v})); paint(); }
 function paint(){
+  // 관이 하나면 관 선택을 건너뛰고 그 관으로 바로 들어감(전체 관은 관이 2개 이상일 때만 뜻이 있음)
+  const real=BRS.filter(b=>b[0]>=0);
+  if(G.user&&G.br==null&&real.length===1){ enterBr(real[0][0]); return; }
   const inApp=!!G.user&&G.br!=null;
   gEl.hidden=!!inApp; out.style.visibility=inApp?'visible':'hidden';
   if(inApp) return;
@@ -133,7 +137,7 @@ gEl.addEventListener('click',e=>{const t=e.target.closest('[data-g]'); if(!t) re
   if(a==='logout') logout();
   if(a==='prof'){ S.prof=!S.prof; paint(); if(S.prof){ const f=gEl.querySelector('.g-mi'); if(f) f.focus(); } }
   if(a==='profx'){ S.prof=false; paint(); }
-  if(a==='br'){ const v=+t.dataset.v; S.prof=false; G.br=v; G.lastBr=v; G.seenBr=G.seenBr||{}; G.seenBr[v]=TODAY; save(); IDS.forEach(x=>post(x,{setCur:v})); paint(); }
+  if(a==='br') enterBr(+t.dataset.v);
 });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S.prof){ S.prof=false; paint(); const b=gEl.querySelector('.g-prof'); if(b) b.focus(); } });
 show(cur); paint();
