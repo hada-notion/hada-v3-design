@@ -36,7 +36,7 @@
     D.forEach((r) => { if (end[r.name]) r.f['종강일'] = end[r.name]; r.status = this.clsSt(r.f['개강일'] || '', r.f['종강일'] || ''); });
     return D.filter((r) => !del[r.name]);
   }
-  attrText(r, a) { if (!r) return ''; if (a === '이름') return r.name; if (a === '상태') return r.status; const x = (r.f || {})[a]; return x == null ? '' : String(x); }
+  attrText(r, a) { if (!r) return ''; if (a === '이름' || a === '클래스') return r.name; if (a === '상태') return r.status; const x = (r.f || {})[a]; return x == null ? '' : String(x); }
   isNum(a) { return a === '재원' || a === '정원' || a === '수강료(월)'; }
   fType(a) { if (this.isNum(a)) return 'num'; if (a === '개강일' || a === '종강일') return 'date'; return ['과목', '학년', '담당 강사', '상태'].includes(a) ? 'sel' : 'text'; }
   nwPh() { return '새 클래스'; }
