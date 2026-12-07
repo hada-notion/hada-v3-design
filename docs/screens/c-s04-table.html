@@ -91,7 +91,7 @@ button{font-family:inherit}
 </div>
 </aside>
 
-<sc-if value="{{exOn}}" hint-placeholder-val="{{ false }}"><div role="status" style="position:absolute;z-index:8;left:50%;bottom:{{exB}}px;transform:translateX(-50%);padding:10px 16px;border-radius:8px;background:#1F1E1B;color:#FFFFFF;font-size:13px">{{exText}}</div></sc-if>
+<sc-if value="{{exOn}}" hint-placeholder-val="{{ false }}"><div role="status" style="position:fixed;z-index:150;left:50%;bottom:{{exB}}px;transform:translateX(-50%);padding:10px 16px;border-radius:8px;background:#1F1E1B;color:#FFFFFF;font-size:13px">{{exText}}</div></sc-if>
 
 <sc-if value="{{anyPop}}" hint-placeholder-val="{{ false }}">
 <button type="button" onClick="{{closePop}}" aria-label="팝오버 닫기" style="position:absolute;inset:0;z-index:6;border:0;background:transparent;cursor:default"></button>
@@ -311,8 +311,8 @@ button{font-family:inherit}
 <span style="width:1px;height:20px;background:#E3E1DC;margin:0 4px"></span>
 <button type="button" class="lbb" onClick="{{barClear}}" aria-label="선택 해제" title="선택 해제 (Esc)" style="width:32px;height:32px;border:0;border-radius:6px;background:transparent;cursor:pointer;color:#6B6962;display:flex;align-items:center;justify-content:center;padding:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
 </div></sc-if>
-<sc-if value="{{mvOn}}" hint-placeholder-val="{{ false }}"><div data-sel="1" role="status" style="position:absolute;left:50%;bottom:{{mvB}}px;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:10px;height:40px;box-sizing:border-box;padding:0 6px 0 16px;border-radius:8px;background:#1F1E1B;color:#FFFFFF;font-size:13px;white-space:nowrap"><span style="padding-right:10px">신규문의 탭으로 옮겨 추가합니다</span><button type="button" onClick="{{mvBack}}" style="height:28px;padding:0 10px;border:0;border-radius:6px;background:rgba(255,255,255,0.12);color:#FFFFFF;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit">{{mvBackT}}</button></div></sc-if>
-<sc-if value="{{ntOn}}" hint-placeholder-val="{{ false }}"><div data-sel="1" role="status" style="position:absolute;left:50%;bottom:{{ntB}}px;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:10px;height:40px;box-sizing:border-box;padding:0 6px 0 16px;border-radius:8px;background:#1F1E1B;color:#FFFFFF;font-size:13px;white-space:nowrap"><span style="padding-right:10px">{{ntText}}</span><sc-if value="{{ntCan}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ntUndo}}" style="height:28px;padding:0 10px;border:0;border-radius:6px;background:rgba(255,255,255,0.12);color:#FFFFFF;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit">되돌리기</button></sc-if></div></sc-if>
+<sc-if value="{{mvOn}}" hint-placeholder-val="{{ false }}"><div data-sel="1" role="status" style="position:fixed;z-index:150;left:50%;bottom:{{mvB}}px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;height:40px;box-sizing:border-box;padding:0 6px 0 16px;border-radius:8px;background:#1F1E1B;color:#FFFFFF;font-size:13px;white-space:nowrap"><span style="padding-right:10px">신규문의 탭으로 옮겨 추가합니다</span><button type="button" onClick="{{mvBack}}" style="height:28px;padding:0 10px;border:0;border-radius:6px;background:rgba(255,255,255,0.12);color:#FFFFFF;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit">{{mvBackT}}</button></div></sc-if>
+<sc-if value="{{ntOn}}" hint-placeholder-val="{{ false }}"><div data-sel="1" role="status" style="position:fixed;z-index:150;left:50%;bottom:{{ntB}}px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;height:40px;box-sizing:border-box;padding:0 6px 0 16px;border-radius:8px;background:#1F1E1B;color:#FFFFFF;font-size:13px;white-space:nowrap"><span style="padding-right:10px">{{ntText}}</span><sc-if value="{{ntCan}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ntUndo}}" style="height:28px;padding:0 10px;border:0;border-radius:6px;background:rgba(255,255,255,0.12);color:#FFFFFF;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit">되돌리기</button></sc-if></div></sc-if>
 </main>
 
 <aside aria-label="학생 상세 서랍" style="width:380px;flex:none;box-sizing:border-box;display:{{asideDisp}};flex-direction:column;min-height:0;background:#FFFFFF;border-left:1px solid #E3E1DC">
@@ -1758,7 +1758,7 @@ class Component extends DCLogic {
       v.bellEmpty = v.bellList.length === 0;
       v.bellRead = () => this.setState({ nread: true });
       { const nt = S.nt; v.ntOn = !!nt; v.ntText = nt ? nt.t : ''; v.ntCan = !!(nt && nt.undo); v.ntB = v.barOn ? 84 : 24; v.mvB = v.ntB + (nt ? 48 : 0); v.ntUndo = () => { const u = this.state.nt; if (!u || !u.undo) return; this.keepAct(() => this.setState({ lx: u.undo, nt: null })); }; }
-      v.exB = v.barOn ? 92 : 28; { const ex = S.ex || ''; v.exText = /다$/.test(ex) ? ex + ' (예시 동작)' : ex + ' 눌림 (예시 동작)'; }
+      v.exB = v.barOn ? 84 : 24; { const ex = S.ex || ''; v.exText = /다$/.test(ex) ? ex + ' (예시 동작)' : ex + ' 눌림 (예시 동작)'; }
     }
     return v;
   }

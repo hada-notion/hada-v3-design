@@ -92,7 +92,7 @@ circle:hover{opacity:.85}
 </div>
 </aside>
 
-<sc-if value="{{exOn}}" hint-placeholder-val="{{ false }}"><div role="status" style="position:absolute;z-index:8;left:50%;bottom:28px;transform:translateX(-50%);padding:10px 16px;border-radius:8px;background:#1F1E1B;color:#FFFFFF;font-size:13px">{{exText}}</div></sc-if>
+<sc-if value="{{exOn}}" hint-placeholder-val="{{ false }}"><div role="status" style="position:fixed;z-index:150;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 16px;border-radius:8px;background:#1F1E1B;color:#FFFFFF;font-size:13px">{{exText}}</div></sc-if>
 
 <sc-if value="{{anyPop}}" hint-placeholder-val="{{ false }}">
 <button type="button" onClick="{{closePop}}" aria-label="팝오버 닫기" style="position:absolute;inset:0;z-index:6;border:0;background:transparent;cursor:default"></button>

@@ -87,8 +87,8 @@ button{font-family:inherit}
 </div>
 </aside>
 
-<sc-if value="{{exOn}}" hint-placeholder-val="{{ false }}"><div role="status" style="position:absolute;z-index:8;left:50%;bottom:28px;transform:translateX(-50%);padding:10px 16px;border-radius:8px;background:#1F1E1B;color:#FFFFFF;font-size:13px">{{exText}}</div></sc-if>
-<sc-if value="{{atOn}}" hint-placeholder-val="{{ false }}"><div role="status" style="position:absolute;z-index:8;left:50%;bottom:28px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:6px 8px 6px 16px;border-radius:8px;background:#1F1E1B;color:#FFFFFF;font-size:13px;white-space:nowrap">{{atText}}<button type="button" onClick="{{atUndo}}" style="height:32px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:#BFD0F5;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">되돌리기</button></div></sc-if>
+<sc-if value="{{exOn}}" hint-placeholder-val="{{ false }}"><div role="status" style="position:fixed;z-index:150;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 16px;border-radius:8px;background:#1F1E1B;color:#FFFFFF;font-size:13px">{{exText}}</div></sc-if>
+<sc-if value="{{atOn}}" hint-placeholder-val="{{ false }}"><div role="status" style="position:fixed;z-index:150;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:6px 8px 6px 16px;border-radius:8px;background:#1F1E1B;color:#FFFFFF;font-size:13px;white-space:nowrap">{{atText}}<button type="button" onClick="{{atUndo}}" style="height:32px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:#BFD0F5;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">되돌리기</button></div></sc-if>
 
 <sc-if value="{{anyPop}}" hint-placeholder-val="{{ false }}">
 <button type="button" onClick="{{closePop}}" aria-label="팝오버 닫기" style="position:absolute;inset:0;z-index:6;border:0;background:transparent;cursor:default"></button>
