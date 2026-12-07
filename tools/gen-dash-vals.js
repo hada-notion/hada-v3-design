@@ -62,9 +62,9 @@
     const shuf = (n, seed) => { const r = rng(seed), o = []; for (let i = 0; i < n; i++) o.push(i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const t = o[i]; o[i] = o[j]; o[j] = t; } return o; };
     const PITCH = 42, GRAY = PAL[9][1];
     R.cards.forEach((c) => {
-      const id = c.id, cur = pv[id] || c.views[0][0], col = (pc[id] && pc[id].length >= 2) ? pc[id] : R.defc[id], lb = pl[id] || 0, MD = R.modes[id], mode = MD ? (pm[id] || R.defm[id]) : null, seed = ps[id] || 0;
+      const id = c.id, cur = c.views.some((x) => x[0] === pv[id]) ? pv[id] : c.views[0][0], col = (pc[id] && pc[id].length >= 2) ? pc[id] : R.defc[id], lb = pl[id] || 0, MD = R.modes[id], mode = MD ? (pm[id] || R.defm[id]) : null, seed = ps[id] || 0;
       c.views.forEach(([k]) => [0, 1, 2].forEach((p) => { v['k_' + id + '_' + k + '_' + p] = cur === k && p === per; }));
-      v[id + 'b'] = c.views.map(([k, label]) => { const on = cur === k; return { label, on, bg: on ? '#EFEEEB' : '#FFFFFF', ink: on ? '#1F1E1B' : '#2E2D29', pick: () => this.setState({ pv: Object.assign({}, pv, { [id]: k }) }) }; });
+      v[id + 'bOn'] = c.views.length > 1; v[id + 'b'] = c.views.map(([k, label]) => { const on = cur === k; return { label, on, bg: on ? '#EFEEEB' : '#FFFFFF', ink: on ? '#1F1E1B' : '#2E2D29', pick: () => this.setState({ pv: Object.assign({}, pv, { [id]: k }) }) }; });
       const putC = (nc) => this.setState({ pc: Object.assign({}, pc, { [id]: nc }) });
       const vars = col.map((p, i) => '--' + id + '-' + i + ':' + PAL[p][1]);
       if (MD) {
