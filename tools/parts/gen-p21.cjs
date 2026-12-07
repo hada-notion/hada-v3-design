@@ -19,7 +19,9 @@ const X = {
   gearL: '<path d="' + RI[6] + '"/>', // 지금 배포된 톱니(Lucide settings)
   slidersH: '<g transform="rotate(90 12 12)">' + J.sliders + '</g>', // Feather sliders를 90도 돌림(가로 막대 셋)
   badgeNow: '<path d="' + RI[5] + '"/>', // 지금 배포된 사원증(Tabler id-badge-2, 위에 집게)
-  idcard: '<path d="M16 10h2"/><path d="M16 14h2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><circle cx="9" cy="11" r="2"/><rect x="2" y="5" width="20" height="14" rx="2"/>' // 사원증(Lucide id-card, 대표 261208 보여 준 것)
+  idcardL: '<path d="M16 10h2"/><path d="M16 14h2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><circle cx="9" cy="11" r="2"/><rect x="2" y="5" width="20" height="14" rx="2"/>', // Lucide id-card 원본(어깨가 떠 있음)
+  // 사원증 — 대표 261208 첨부 이미지 꼴로 다시 그림: 얼굴 크게(r 2.6), 어깨가 카드 아랫선에 닿음, 오른쪽 줄 둘
+  idcard: '<rect x="2" y="5" width="20" height="14" rx="2.5"/><circle cx="9" cy="11.2" r="2.6"/><path d="M4.8 19a4.6 4.6 0 0 1 8.4 0"/><path d="M15.5 10h2.5"/><path d="M15.5 14h2.5"/>'
 };
 /* 대표가 정한 메뉴 바뀜(261208): 출결·보강 → 출결 · 보강 두 메뉴, 설정에 DB 관리 추가 */
 const PLAN = MENU.map(([g, items]) => [g, items.flatMap(([n, d]) => n === "출결·보강" ? [["출결", d, "출결·보강"], ["보강", d, "출결·보강"]] : [[n, d]]).concat(g === "설정" ? [["DB 관리", null, "새 메뉴"]] : [])]);
@@ -93,7 +95,7 @@ ${done("직원 = 사원증", `<span style="display:flex;align-items:center;gap:8
 ${done("등록 · 출결 = 3안", pair("usercheck", "등록", "calcheck", "출결"), "등록 = 사람+체크, 출결 = 달력+체크. 보강 = 돌아가는 화살표(출결과 나눔), 루틴 = 동그라미 체크.")}
 ${done("DB 관리 = 서버", pair("server", "DB 관리", "slidersH", "기준 정보"), "DB 관리는 서버(상자 둘). 기준 정보는 조절 막대 90도(가로).")}
 </div>
-<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;font-weight:700">사원증 꼴 비교</span><div style="display:flex;gap:16px">${opt("지금 배포(Tabler id-badge-2)", sizes(X.badgeNow), "위에 집게, 안에 작은 네모 · 줄 둘. 작게 보면 무엇인지 흐림.")}${opt("가로 카드(Lucide id-card · 이번 안)", sizes(X.idcard), "사람 얼굴 + 줄 둘 — 신분증으로 바로 읽힘. 큰 메뉴 학생(두 사람)과도 구분됨.")}</div></div>`, "");
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;font-weight:700">사원증 꼴 비교</span><div style="display:flex;gap:16px">${opt("지금 배포(Tabler id-badge-2)", sizes(X.badgeNow), "위에 집게, 안에 작은 네모 · 줄 둘. 작게 보면 무엇인지 흐림.")}${opt("Lucide id-card 원본", sizes(X.idcardL), "얼굴이 작고 어깨가 카드 안에 떠 있음.")}${opt("다시 그린 것(첨부 이미지 꼴 · 이번 안)", sizes(X.idcard), "얼굴을 키우고 어깨를 카드 아랫선에 붙임 — 신분증 사진처럼 읽힘.")}</div></div>`, "");
 
 /* 04 실제 모습 — 큰 메뉴 + 하위 메뉴 판 7개 */
 const panel = (g, i) => `<div style="width:220px;box-sizing:border-box;border:1px solid ${C.line};border-radius:12px;background:#FFFFFF;padding:12px 10px;display:flex;flex-direction:column;gap:2px"><div style="display:flex;align-items:center;gap:8px;font-size:12px;color:${C.sub};padding:2px 10px 8px">${svg(newRail[i], 16)}${g}</div>${NEW[g].map(([n, k], j) => `<div style="height:40px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:8px;font-size:14px;color:${C.ink};${j === 0 ? "background:#E3E1DC;font-weight:700" : ""}">${svg(ic(k), 18)}${n}</div>`).join("")}</div>`;
