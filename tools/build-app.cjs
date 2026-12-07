@@ -15,12 +15,13 @@ const SCREENS = [
   ["base", "Base.dc.html", [[6, 0]]],   // 설정 > 기준 정보 (학생 표 엔진, tools/gen-base.cjs)
   ["bitem", "BillItems.dc.html", [[6, 1]]],   // 설정 > 청구 항목 (학생 표 엔진, tools/gen-base.cjs)
   ["set", "Settings.dc.html", [[6, 2], [6, 3], [6, 4]]],   // 설정 5개 (tools/gen-settings.cjs, 과제 261208-v3설정페이지)
+  ["man", "Manual.dc.html", [[7, 0], [7, 1], [7, 2], [7, 3]]],   // 매뉴얼 4갈래 — docs/manual/*.md를 읽어 그림 (tools/gen-manual.cjs, 과제 261208-v3매뉴얼메뉴)
 ];
 // DB 표 화면들(학생 표 엔진, tools/gen-db.cjs · db-specs.cjs) — 메뉴 순서대로 뒤에 붙임
 require("./db-specs.cjs").forEach((sp) => SCREENS.push([sp.id, sp.file, [sp.m]]));
 const OWNER = {}; SCREENS.forEach(([id, , ms]) => ms.forEach(([a, b]) => { OWNER[a + "," + b] = id; }));
 // 잠깐 상태(팝오버·끌기·선택)는 저장하지 않음
-const TRANS = ["pop", "prof", "bell", "pres", "open", "search", "searchOn", "tsOn", "tsq", "prOpen", "prShow", "menu", "hm", "mm", "fm", "colDrag", "colRs", "colDx", "colSettle", "colB", "eDrag", "eDy", "eSettle", "eB", "dg", "dgA", "dgO", "ex", "undo", "adding", "plus", "selMsg", "showRes", "anc", "nwId", "replyTo", "rpick", "csOn", "csq", "csi", "vw", "none", "sel", "key", "cfg", "ask", "stack", "mode", "f_open", "f_adding", "nwu", "nt", "svK", "atT", "mkPop", "mkAsk", "flashNid", "mv", "cbFl", "am", "bk", "flashSet", "popAt", "tHide", "tmOpen"];
+const TRANS = ["pop", "prof", "bell", "pres", "open", "search", "searchOn", "tsOn", "tsq", "prOpen", "prShow", "menu", "hm", "mm", "fm", "colDrag", "colRs", "colDx", "colSettle", "colB", "eDrag", "eDy", "eSettle", "eB", "dg", "dgA", "dgO", "ex", "undo", "adding", "plus", "selMsg", "showRes", "anc", "nwId", "replyTo", "rpick", "csOn", "csq", "csi", "vw", "none", "sel", "key", "cfg", "ask", "stack", "mode", "f_open", "f_adding", "nwu", "nt", "svK", "atT", "mkPop", "mkAsk", "flashNid", "mv", "cbFl", "am", "bk", "flashSet", "popAt", "tHide", "tmOpen", "tocAt", "mdT"];
 // 화면을 넘어갈 때 함께 넘기는 틀 상태
 const SYNC = ["wide", "side", "chat", "ctab", "openId", "added", "draft", "cs", "rres", "rexp", "resolved"];
 fs.mkdirSync(DOCS + "app", { recursive: true });
@@ -134,7 +135,37 @@ html,body{height:100%;margin:0;overflow:hidden}
 .g-btn{height:48px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:12px;font-size:15px;font-weight:500;color:#1F1E1B;cursor:pointer;font-family:inherit}
 .g-btn:hover{background:#F1F4FB}
 .g-err{padding:10px 12px;border-radius:8px;background:#FBE4E1;color:#9B2C20;font-size:13px;font-weight:500;line-height:1.6}
+/* 관리자 전용 · 처음 설정(원장이 없는 새 서버에서만) */
+.g-link{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:0;border-radius:8px;background:transparent;font-family:inherit;font-size:13px;font-weight:500;color:#6B6962;cursor:pointer;text-decoration:none}
+.g-link:hover,.g-link:focus-visible{background:#EFEEEB;color:#1F1E1B;outline:none}
+.g-proto{align-self:center;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 10px;border-radius:999px;background:#EFEEEB;font-size:12px;color:#2E2D29}
+.g-sw{width:36px;height:20px;flex:none;border:0;border-radius:999px;padding:0;position:relative;cursor:pointer;background:#CFCCC5}
+.g-sw[aria-checked="true"]{background:#2F4FA8}
+.g-sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(31,30,27,0.25);transition:transform .15s}
+.g-sw[aria-checked="true"]::after{transform:translateX(16px)}
+.g-fld{display:flex;flex-direction:column;gap:6px}
+.g-fld label,.g-fld>span{font-size:13px;font-weight:500}
+.g-in{height:40px;box-sizing:border-box;border:1px solid #CFCCC5;border-radius:8px;padding:0 12px;font-size:14px;font-family:inherit;color:#1F1E1B;background:#FFFFFF;width:100%}
+.g-in:focus{outline:2px solid #2F4FA8;outline-offset:-1px;border-color:#2F4FA8}
+.g-help{font-size:12px;color:#6B6962;line-height:1.6}
+.g-brs{display:flex;flex-wrap:wrap;gap:8px}
+.g-br{display:flex;align-items:center;height:32px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;overflow:hidden}
+.g-br input{border:0;height:30px;width:96px;padding:0 4px 0 10px;font-size:13px;font-family:inherit;background:transparent}
+.g-br input:focus{outline:none}
+.g-br:focus-within{border-color:#2F4FA8}
+.g-br button{border:0;background:transparent;width:28px;height:30px;cursor:pointer;color:#6B6962;font-size:16px;font-family:inherit}
+.g-br button:hover{color:#9B2C20}
+.g-add{height:32px;box-sizing:border-box;padding:0 10px;border:1px dashed #CFCCC5;border-radius:8px;background:#FFFFFF;font-size:13px;font-family:inherit;color:#6B6962;cursor:pointer}
+.g-pri{height:44px;border:0;border-radius:8px;background:#2F4FA8;color:#FFFFFF;font-size:15px;font-weight:500;font-family:inherit;cursor:pointer}
+.g-pri:hover{background:#2349A3}
+.g-pri[disabled]{opacity:.6;cursor:default}
+.g-ok{padding:12px 14px;border-radius:8px;background:#DDF1E3;color:#1E6B3A;font-size:13px;font-weight:500;line-height:1.7}
+.g-read{align-self:flex-start;box-sizing:border-box;width:100%;max-width:820px;padding:72px 48px 64px;display:flex;flex-direction:column;gap:14px}
+.g-side.g-tall{align-items:flex-start}
+.g-tall>.g-col{margin:0 auto}
+.g-read-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 </style>`;
+const MD = fs.readFileSync(path.join(__dirname, "parts/md-blocks.js"), "utf8").replace(/^﻿/, "").replace(/\nif \(typeof module[^\n]*\n?$/, "\n");
 // 화면은 처음 열 때 불러옴(data-src → src) — 화면이 많아져도 첫 화면이 가볍게
 // ?v=내용 지문: Pages가 10분 캐시(max-age=600)라 새로고침해도 옛 화면이 뜨던 것 막음 — 화면 파일이 바뀌면 주소가 바뀜(대표 261208)
 const ver = (id) => require("crypto").createHash("sha1").update(fs.readFileSync(DOCS + "app/" + id + ".html")).digest("hex").slice(0, 8);
@@ -149,6 +180,27 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const LOGO=${JSON.stringify(logo)}, GICON=${JSON.stringify(gicon)};
 const LERR={nouser:'이 Google 계정은 등록되어 있지 않습니다. 학원 관리자에게 초대를 요청하세요.',closed:'로그인 창이 닫혔습니다. 다시 시도해 주세요.',net:'연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.'};
 const S={res:'ok',err:'',busy:false};
+${MD}
+// 관리자 전용 · 처음 설정 — 실제: GET <서버>/functions/v1/academy-setup → {needed}, POST {code,name,owner,branches} (납품 지침 5단계).
+// 시제품: needed는 아래 [시제품] 스위치(G.noSetup)로 켜고 끄고, 설정 코드는 예시 값만 맞음. 매뉴얼 원본 = docs/manual/deploy.md(앱 매뉴얼 메뉴와 같은 파일)
+const SETUP_CODE='saebom-setup-example';
+const setupNeeded=()=>!G.noSetup&&!G.setupDone;
+const SU={code:'',name:'',owner:'',brs:['본관'],err:'',busy:false};
+const SUERR={'설정 코드가 다름':'설정 코드가 맞지 않습니다. 서버를 올린 사람에게 받은 코드를 그대로 넣어 주세요(대소문자 구분).','학원 이름(1~60자)':'학원 이름을 넣어 주세요(60자까지).','원장 구글 메일 꼴':'원장 구글 메일을 확인해 주세요. 예: owner@example.test','관 이름(1~30자, 20개까지)':'관 이름은 1~30자로, 비우지 말고 넣어 주세요.','관 이름이 비었거나 겹침':'관 이름이 비었거나 겹칩니다.','이미 설정됨':'이 서버는 이미 설정되어 있습니다. 원장 계정으로 로그인하세요.'};
+function setupRun(){ // 서버 setup.mjs와 같은 순서로 확인(시제품)
+  const name=SU.name.trim(), owner=SU.owner.trim().toLowerCase(), brs=SU.brs.map(b=>b.trim());
+  if(!setupNeeded()) return '이미 설정됨';
+  if(SU.code!==SETUP_CODE) return '설정 코드가 다름';
+  if(!name||name.length>60) return '학원 이름(1~60자)';
+  if(!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(owner)) return '원장 구글 메일 꼴';
+  if(!brs.length||brs.length>20||brs.some(b=>!b||b.length>30)) return '관 이름(1~30자, 20개까지)';
+  if(new Set(brs).size!==brs.length) return '관 이름이 비었거나 겹침';
+  return '';
+}
+const MAN={txt:undefined};
+function manLoad(){ if(MAN.txt!==undefined||MAN.busy) return; MAN.busy=1; fetch('manual/deploy.md',{cache:'no-cache'}).then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(t=>{MAN.txt=t;}).catch(()=>{MAN.txt=null;}).then(()=>{MAN.busy=0; if(S.view==='read') paint();}); }
+const SI=d=>'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="'+d+'"></path></svg>';
+const I_LOCK='M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', I_BOOK='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8', I_BACK='M19 12H5M12 19l-7-7 7-7';
 const gEl=document.getElementById('gate'), out=document.getElementById('out');
 // 화면 전환
 let cur=localStorage.getItem(CKEY); if(IDS.indexOf(cur)<0) cur=IDS[0];
@@ -189,12 +241,35 @@ function paint(){
   gEl.hidden=!!inApp; out.style.visibility=inApp?'visible':'hidden';
   if(inApp) return;
   if(!G.user){
-    gEl.innerHTML='<div class="g-split">'+'<aside class="g-hero"><div class="g-logo">'+LOGO+'</div><div class="g-pitch"><div class="g-h1">학원의 하루를<br>한 화면에서.</div><div class="g-sub">수업 · 출결 · 학부모 안내를 하나로 관리합니다.</div><ul class="g-feat"><li><span class="g-fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 16l2 2 4-4"></path></svg></span><span><b>출결 · 보강</b><span>등원 확인부터 보강 배정까지 한 번에</span></span></li><li><span class="g-fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"></path></svg></span><span><b>수업 · 학습</b><span>클래스별 시간표와 진도 · 학습 기록</span></span></li><li><span class="g-fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span><span><b>학부모 안내</b><span>알림톡 · 리포트는 담당자가 확인하고 보냅니다</span></span></li></ul></div><div class="g-foot">하다랩 · 학원관리</div></aside>'+
+    const HERO='<aside class="g-hero"><div class="g-logo">'+LOGO+'</div><div class="g-pitch"><div class="g-h1">학원의 하루를<br>한 화면에서.</div><div class="g-sub">수업 · 출결 · 학부모 안내를 하나로 관리합니다.</div><ul class="g-feat"><li><span class="g-fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 16l2 2 4-4"></path></svg></span><span><b>출결 · 보강</b><span>등원 확인부터 보강 배정까지 한 번에</span></span></li><li><span class="g-fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"></path></svg></span><span><b>수업 · 학습</b><span>클래스별 시간표와 진도 · 학습 기록</span></span></li><li><span class="g-fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span><span><b>학부모 안내</b><span>알림톡 · 리포트는 담당자가 확인하고 보냅니다</span></span></li></ul></div><div class="g-foot">하다랩 · 학원관리</div></aside>';
+    const need=setupNeeded();
+    const PROTO='<div class="g-proto"><span>시제품 · 원장이 없는 새 서버</span><button type="button" class="g-sw" role="switch" aria-checked="'+(need?'true':'false')+'" aria-label="시제품: 원장이 없는 새 서버" data-g="proto"></button></div>';
+    if(S.view==='read'){ manLoad();
+      const body=MAN.txt===undefined?'<p style="color:#6B6962;font-size:14px">배포 매뉴얼을 읽는 중…</p>':MAN.txt===null?'<div role="alert" class="g-err">배포 매뉴얼을 읽지 못했습니다. 원본: docs/manual/deploy.md</div>':mdHtml(mdBlocks(MAN.txt));
+      gEl.innerHTML='<div class="g-split">'+HERO+'<div class="g-side g-tall"><span class="g-tag">배포 매뉴얼 · 앱 매뉴얼 메뉴와 같은 파일</span><article class="g-read" aria-label="배포 매뉴얼"><div class="g-read-top"><button type="button" class="g-link" data-g="'+(S.back||'setup')+'">'+SI(I_BACK)+(S.back==='login'?'로그인으로':'처음 설정으로')+'</button><span style="flex:1"></span><a class="g-link" href="https://github.com/hada-notion/hada-v3-design/blob/main/docs/manual/deploy.md" target="_blank" rel="noopener">'+SI(I_BOOK)+'원본 deploy.md</a></div>'+body+'</article></div></div>';
+      gEl.querySelector('.g-side').scrollTop=0; return; }
+    if(S.view==='setup'||S.view==='done'){
+      const done=S.view==='done';
+      gEl.innerHTML='<div class="g-split">'+HERO+'<div class="g-side g-tall"><span class="g-tag">관리자 전용 · 처음 설정</span><div class="g-col" style="width:440px;gap:20px;padding:72px 0 88px">'+
+      '<div style="align-self:stretch;display:flex;flex-direction:column;gap:6px"><div style="font-size:22px;font-weight:700">처음 설정</div><div style="font-size:14px;color:#6B6962;line-height:1.6">원장이 아직 없는 새 서버에서 한 번만 합니다. 학원 이름과 원장 구글 메일을 넣으면, 그 메일로 원장이 로그인할 수 있습니다.</div></div>'+
+      (done?'<div class="g-card"><div role="status" class="g-ok">설정했습니다 — '+esc(SU.name.trim())+' · 원장 '+esc(SU.owner.trim().toLowerCase())+' · 관 '+esc(SU.brs.map(b=>b.trim()).join(', '))+'</div><div style="font-size:13px;color:#2E2D29;line-height:1.7">이제 원장이 그 구글 메일로 로그인합니다. 직원은 로그인 뒤 설정 › 권한에서 초대합니다. 이 서버의 관리자 전용 버튼은 더 나오지 않습니다.</div><button type="button" class="g-pri" data-g="login-back">로그인 화면으로</button></div>':
+      '<form class="g-card" data-g-form="setup" novalidate>'+
+      '<div class="g-fld"><label for="su-code">설정 코드</label><input id="su-code" class="g-in" type="password" autocomplete="off" value="'+esc(SU.code)+'" data-su="code"><span class="g-help">서버를 올린 사람이 원장에게만 알려 준 코드(16자 이상). 시제품 예시: '+SETUP_CODE+'</span></div>'+
+      '<div class="g-fld"><label for="su-name">학원 이름</label><input id="su-name" class="g-in" type="text" maxlength="60" placeholder="새봄학원" value="'+esc(SU.name)+'" data-su="name"></div>'+
+      '<div class="g-fld"><label for="su-owner">원장 구글 메일</label><input id="su-owner" class="g-in" type="email" placeholder="owner@example.test" value="'+esc(SU.owner)+'" data-su="owner"><span class="g-help">원장이 로그인할 구글 계정(Gmail). 원장은 한 명입니다.</span></div>'+
+      '<div class="g-fld"><span id="su-brl">관 이름</span><div class="g-brs" role="group" aria-labelledby="su-brl">'+SU.brs.map((b,i)=>'<span class="g-br"><input type="text" maxlength="30" aria-label="관 이름 '+(i+1)+'" value="'+esc(b)+'" data-su="br" data-i="'+i+'">'+(SU.brs.length>1?'<button type="button" aria-label="'+esc(b||'빈 관')+' 빼기" data-g="br-del" data-i="'+i+'">×</button>':'')+'</span>').join('')+'<button type="button" class="g-add" data-g="br-add">+ 관 추가</button></div><span class="g-help">관이 하나면 그대로 두면 됩니다. 나중에 설정에서 늘릴 수 있습니다.</span></div>'+
+      (SU.err?'<div role="alert" class="g-err">'+esc(SUERR[SU.err]||SU.err)+'</div>':'')+
+      '<button type="submit" class="g-pri"'+(SU.busy?' disabled':'')+'>'+(SU.busy?'저장하는 중…':'저장')+'</button></form>')+
+      '<div style="align-self:stretch;display:flex;align-items:center;justify-content:space-between">'+(done?'<span></span>':'<button type="button" class="g-link" data-g="login-back">'+SI(I_BACK)+'로그인으로</button>')+'<button type="button" class="g-link" data-g="read" data-back="setup">'+SI(I_BOOK)+'배포 매뉴얼</button></div>'+
+      PROTO+'</div></div></div>';
+      return; }
+    gEl.innerHTML='<div class="g-split">'+HERO+
     '<div class="g-side"><span class="g-tag">로그인</span><div class="g-col"><div class="g-rlogo">'+LOGO+'</div>'+
     '<div style="text-align:center;display:flex;flex-direction:column;gap:6px"><div style="font-size:22px;font-weight:700">학원 관리를 시작하세요</div><div style="font-size:14px;color:#6B6962;line-height:1.6">학원에서 초대받은 Google 계정으로 로그인합니다.</div></div>'+
     '<div class="g-card"><button type="button" class="g-btn" data-g="login">'+GICON+'<span>'+(S.busy?'로그인하는 중…':'Google 계정으로 계속하기')+'</span></button>'+(S.err?'<div role="alert" class="g-err">'+esc(S.err)+'</div>':'')+
     '<div style="font-size:12px;color:#6B6962;line-height:1.7;text-align:center">비밀번호는 만들지 않습니다. 계정 보안은 Google이 관리합니다.</div></div>'+
-    '</div></div></div>';
+    (need?'<button type="button" class="g-link" data-g="setup">'+SI(I_LOCK)+'관리자 전용 · 처음 설정</button>':'')+
+    PROTO+'</div></div></div>';
     return;
   }
   const last=G.lastBr==null?0:G.lastBr; const list=BRS.slice().sort((a,b)=>(b[0]===last)-(a[0]===last));
@@ -216,7 +291,19 @@ gEl.addEventListener('click',e=>{const t=e.target.closest('[data-g]'); if(!t) re
   if(a==='prof'){ S.prof=!S.prof; paint(); if(S.prof){ const f=gEl.querySelector('.g-mi'); if(f) f.focus(); } }
   if(a==='profx'){ S.prof=false; paint(); }
   if(a==='br') enterBr(+t.dataset.v);
+  if(a==='proto'){ G.noSetup=setupNeeded(); if(!G.noSetup) G.setupDone=false; save(); if(!setupNeeded()&&S.view==='setup') S.view=''; paint(); }
+  if(a==='setup'){ if(!setupNeeded()) return; S.view='setup'; SU.err=''; paint(); const f=gEl.querySelector('#su-code'); if(f) f.focus(); }
+  if(a==='login-back'){ S.view=''; paint(); }
+  if(a==='read'){ S.back=t.dataset.back||'setup'; S.view='read'; paint(); }
+  if(a==='br-add'){ SU.brs.push(''); paint(); const l=gEl.querySelectorAll('[data-su="br"]'); if(l.length) l[l.length-1].focus(); }
+  if(a==='br-del'){ SU.brs.splice(+t.dataset.i,1); paint(); }
 });
+gEl.addEventListener('input',e=>{ const k=e.target.dataset&&e.target.dataset.su; if(!k) return; if(k==='br') SU.brs[+e.target.dataset.i]=e.target.value; else SU[k]=e.target.value; });
+gEl.addEventListener('submit',e=>{ if(!e.target.matches('[data-g-form="setup"]')) return; e.preventDefault(); if(SU.busy) return;
+  SU.err=''; SU.busy=true; paint();
+  setTimeout(()=>{ SU.busy=false; const why=setupRun(); if(why){ SU.err=why; paint(); const a=gEl.querySelector('[role="alert"]'); if(a) a.scrollIntoView({block:'nearest'}); return; } G.setupDone=true; save(); S.view='done'; paint(); }, why0());
+});
+function why0(){ return SU.code===SETUP_CODE?600:1000; }   // 서버도 코드가 틀리면 1초 늦게 답함
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S.prof){ S.prof=false; paint(); const b=gEl.querySelector('.g-prof'); if(b) b.focus(); } });
 // 외관 사진 넘김: 관 줄에 마우스·초점이면 그 관, 아니면 5초마다 다음 관(움직임 줄이기 설정이면 자동 넘김 없음)
 function setPh(v){ if(!PH[v]||S.ph===v) return; S.ph=v; gEl.querySelectorAll('.g-ph,.g-dots i').forEach(e=>e.classList.toggle('on',+e.dataset.ph===v)); const c=gEl.querySelector('.g-capt'); const b=BRS.find(x=>x[0]===v); if(c&&b) c.textContent=b[1]+' 외관'; }
