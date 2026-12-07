@@ -81,6 +81,9 @@ must('aria-label="{{b.nmT}} 메뉴" aria-haspopup="menu" aria-expanded="{{b.mOn}
 { const i = s.lastIndexOf('title="휴지통으로"'), j = s.indexOf(DOTS, i); s = s.slice(0, j) + BIN + s.slice(j + DOTS.length); }
 s = s.split('stroke-width="3" stroke-linecap="round" aria-hidden="true">' + BIN).join('stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + BIN);
 must('.lbm:hover,.lbm[data-on="1"]{background:#EFEEEB !important}', '.lbm:hover,.lbm[data-on="1"]{background:#FBEAE7 !important;color:#9B2C20 !important}');
+/* 3-7) 열 너비가 내용보다 좁아져 …로 잘리지 않게(대표 261208 "줄어드는 정도를 정보 길이에 맞게 제한") — 그리는 너비 = max(저장된 너비, 내용 너비), 끌어 줄이기도 내용 너비까지만 */
+{ const re = /\(([A-Z]+)\.colW && \1\.colW\[(\w+)\]\) \|\| \(\2 === -1 \? 180 : 160\)/g; const n = (s.match(re) || []).length; if (n < 3) throw new Error("열 너비 식을 못 찾음 " + n); s = s.replace(re, "this.cw($1, $2)"); }
+must("const w = Math.max(80, Math.min(520, Math.round(w0 + ev.clientX - x0)));", "const w = Math.max(this.fitW(id), Math.min(520, Math.round(w0 + ev.clientX - x0)));");
 must("  renderVals() { const v = this.renderVals0();", "  renderValsS() { const v = this.renderVals0();");
 const OVR = fs.readFileSync(path.join(__dirname, "gen-base-vals.js"), "utf8");
 const end = s.lastIndexOf("\n}\n</script>");

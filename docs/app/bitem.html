@@ -2056,7 +2056,7 @@ class Component extends DCLogic {
     const vis = this.visOf(CF);
     const pad = ['8px 16px', '12px 16px', '18px 16px'][CF.vw.rh]; const rowH = 2 * [8, 12, 18][CF.vw.rh] + 21; const ws = CF.vw.wr === 1 ? 'normal' : 'nowrap';
     const drag = S.colDrag;
-    const WD = vis.map((x) => (CF.colW && CF.colW[x]) || (x === -1 ? 180 : 160));
+    const WD = vis.map((x) => this.cw(CF, x));
     const fx = (id) => { const k = vis.indexOf(id), a = drag == null ? -1 : vis.indexOf(drag); if (a < 0) return { tx: 0, tr: 'none', zi: 0, cbg: 'transparent' }; const b = S.colB == null ? a : S.colB; if (k === a) return { tx: S.colDx || 0, tr: S.colSettle ? 'transform 160ms cubic-bezier(.2,.8,.2,1)' : 'none', zi: 3, cbg: '#F4F6FC' }; let tx = 0; if (b > a && k > a && k <= b) tx = -WD[a]; else if (b < a && k >= b && k < a) tx = WD[a]; return { tx, tr: 'transform 160ms cubic-bezier(.2,.8,.2,1)', zi: 0, cbg: 'transparent' }; };
     const mkCell = (r, id) => { if (id === -1) return { id, isN: true, name: r.name || this.nwPh(), nInk: r.name ? '#1F1E1B' : '#9A978F' }; const text = this.attrText(r, AT[id]); if (AT[id] === '학년' && false) { const g = gradeC[r.grade] || ['#EFEEEB', '#6B6962']; return { id, isG: true, text, gbg: g[0], gink: g[1] }; } if (AT[id] === '상태' && false) return { id, isB: true, text, sink: stC[r.status] || '#6B6962' }; return { id, isX: true, text }; };
     const mkCell0 = mkCell; let curIt = null, curFirst = null, curSpan = null, curBg = '#FFFFFF', curK = 0; const act = (!S.none && data[S.row]) ? data[S.row].name : null; const isSel = (nm) => !!(S.sel || {})[nm]; const mkCellX = (r, id) => { const L = CF.gr.indexOf(id); const gi = curIt; const expd = L >= 0 && gi && gi.gs && onGs[L] && onGs[L].has(gi.gs[L]), isAct = act === r.name || !!(S.sel || {})[r.name]; const ms = L < 0 ? '' : (expd ? (isAct ? 'color:#2E2D29;font-weight:600;' : 'opacity:.45;font-weight:400;') : ((curFirst && curFirst[L]) ? 'color:var(--gfc,#2E2D29);font-weight:600;' : 'color:var(--gtc,transparent);font-weight:600;')), ty = '0px', ml = 'display:none'; const o = Object.assign(mkCell0(r, id), fx(id), { ms, ml, ty, pick: () => {}, gk: (L >= 0 && gi && gi.gs) ? L + ':' + gi.gs[L] : '', gf: (L >= 0 && curFirst && curFirst[L]) ? '1' : '', gh: (L >= 0 && !expd && curFirst && !curFirst[L]) ? '1' : '', gx: expd ? '1' : '', gl: (L >= 0 && gi && gi.last && gi.last[L]) ? '1' : '' }); return o; };
@@ -2066,7 +2066,7 @@ class Component extends DCLogic {
     const tcols = vis.map(id => ({ id, label: id === -1 ? '이름' : AT[id], ink: drag === id ? '#1F1E1B' : '#6B6962', bg: drag === id ? '#E8EDF8' : 'transparent', down: this.colDown(id), rsDown: this.colResize(id), rsBg: S.colRs === id ? '#2F4FA8' : '#CFCCC5', ...fx(id), zi: (S.hm === id && drag == null) ? 8 : fx(id).zi, menu: S.hm === id && drag == null, hmItems: this.hmItems(id), stop: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); } }));
     this._flat = items.map((it) => it.r); this._data = data; this.initKeys();
     const allOn = flat.length > 0 && flat.every(r => (S.sel || {})[r.name]), anyOn = flat.some(r => (S.sel || {})[r.name]);
-    return { shown: flat, items, vals: { scrR: (e) => this.scrBy(e, 1), scrL: (e) => this.scrBy(e, -1), allChk: allOn, allMid: anyOn && !allOn, allInp: !(anyOn && !allOn), allNo: !anyOn, allTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const n = Object.assign({}, this.state.sel || {}); if (anyOn) flat.forEach(r => { delete n[r.name]; }); else flat.forEach(r => { n[r.name] = true; }); this.setState({ sel: n }); }, tcols, trows, tblOn: !chartTab && CF.vw.mode === 0, cardsOn: !chartTab && CF.vw.mode === 1, chartTab, headCount: chartTab ? '' : flat.length + '개', rhPad: pad, rowH, rowW: 96 + vis.reduce((a, id) => a + ((CF.colW && CF.colW[id]) || (id === -1 ? 180 : 160)), 0), rowHs: CF.vw.wr === 1 ? "auto" : rowH + "px", wrapWs: ws, gcols: '48px' + vis.map(id => ' ' + ((CF.colW && CF.colW[id]) || (id === -1 ? 180 : 160)) + 'px').join('') + ' 48px', nameRsDown: this.colResize(-1), nameRsBg: S.colRs === -1 ? '#2F4FA8' : '#CFCCC5' } };
+    return { shown: flat, items, vals: { scrR: (e) => this.scrBy(e, 1), scrL: (e) => this.scrBy(e, -1), allChk: allOn, allMid: anyOn && !allOn, allInp: !(anyOn && !allOn), allNo: !anyOn, allTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const n = Object.assign({}, this.state.sel || {}); if (anyOn) flat.forEach(r => { delete n[r.name]; }); else flat.forEach(r => { n[r.name] = true; }); this.setState({ sel: n }); }, tcols, trows, tblOn: !chartTab && CF.vw.mode === 0, cardsOn: !chartTab && CF.vw.mode === 1, chartTab, headCount: chartTab ? '' : flat.length + '개', rhPad: pad, rowH, rowW: 96 + vis.reduce((a, id) => a + (this.cw(CF, id)), 0), rowHs: CF.vw.wr === 1 ? "auto" : rowH + "px", wrapWs: ws, gcols: '48px' + vis.map(id => ' ' + (this.cw(CF, id)) + 'px').join('') + ' 48px', nameRsDown: this.colResize(-1), nameRsBg: S.colRs === -1 ? '#2F4FA8' : '#CFCCC5' } };
   }
   fitW(id) {
     const AT = this.AT(), rows = this._flat || [], K = (t, fs) => Array.from(String(t)).reduce((a, ch) => a + (ch.charCodeAt(0) > 255 ? fs : fs * 0.58), 0);
@@ -2111,7 +2111,7 @@ class Component extends DCLogic {
       const th = e && e.currentTarget && e.currentTarget.parentElement; const x0 = e ? e.clientX : 0;
       const w0 = (this.cfgOf().colW || {})[id] || (id === -1 ? 180 : 0) || (th && th.getBoundingClientRect ? Math.round(th.getBoundingClientRect().width) : 160);
       this.setState({ colRs: id });
-      const mv = (ev) => { const w = Math.max(80, Math.min(520, Math.round(w0 + ev.clientX - x0))); this.setCfg({ colW: Object.assign({}, this.cfgOf().colW || {}, { [id]: w }) }); };
+      const mv = (ev) => { const w = Math.max(this.fitW(id), Math.min(520, Math.round(w0 + ev.clientX - x0))); this.setCfg({ colW: Object.assign({}, this.cfgOf().colW || {}, { [id]: w }) }); };
       const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); this.setState({ colRs: null }); };
       window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
     };
@@ -2122,7 +2122,7 @@ class Component extends DCLogic {
       if (typeof window === 'undefined' || typeof document === 'undefined') return;
       if (e && e.preventDefault) e.preventDefault();
       const C = this.cfgOf(), vis = this.visOf(C), a = vis.indexOf(id); if (a < 0) return;
-      const WD = vis.map((x) => (C.colW && C.colW[x]) || (x === -1 ? 180 : 160)), pre = []; let acc = 0; WD.forEach((w) => { pre.push(acc); acc += w; });
+      const WD = vis.map((x) => this.cw(C, x)), pre = []; let acc = 0; WD.forEach((w) => { pre.push(acc); acc += w; });
       const total = acc, x0 = e ? e.clientX : 0, sc = this.scrollerOf(e && e.currentTarget), sc0 = sc ? sc.scrollLeft : 0;
       let lastX = x0, live = true, b = a;
       const calc = () => { const sh = sc ? sc.scrollLeft - sc0 : 0, dx = Math.max(-pre[a], Math.min(total - pre[a] - WD[a], lastX - x0 + sh)), c0 = pre[a] + dx + WD[a] / 2; b = vis.length - 1; for (let k = 0; k < vis.length; k++) if (c0 < pre[k] + WD[k]) { b = k; break; } this.setState({ colDx: dx, colB: b }); };
@@ -2295,6 +2295,14 @@ class Component extends DCLogic {
         set: (e) => { const val = String((e && e.target && e.target.value) || '').trim(); if (sel && !val) return; if (val !== cur) put({ f: { [a]: val } }); if (sel && e && e.target) e.target.value = ''; } });
     }));
   }
+  // 열 내용 너비: 이 탭 모든 줄(필터와 상관없이) 중 가장 긴 글 + 머리 이름
+  fitW(id) {
+    const AT = this.AT(), tab = this.TS()[this.state.stab || 0], K = (t, fs) => Array.from(String(t || '')).reduce((a, ch) => a + (ch.charCodeAt(0) > 255 ? fs : fs * 0.58), 0);
+    let w = K(id === -1 ? '이름' : AT[id], 13) + 8;
+    this.stuData().filter((r) => r.status === tab).forEach((r) => { const c = id === -1 ? K(r.name, 14) * 1.05 : K(this.attrText(r, AT[id]), 14); if (c > w) w = c; });
+    return Math.max(80, Math.min(520, Math.ceil(w + 36)));
+  }
+  cw(C, id) { return Math.max((C.colW && C.colW[id]) || (id === -1 ? 180 : 160), this.fitW(id)); }
   attrText(r, a) { if (!r) return ''; if (a === '이름') return r.name; const x = (r.f || {})[a]; return x == null ? '' : String(x); }
   isNum(a) { return (this.SPB().num || []).includes(a); }
   fType(a) { if (this.isNum(a)) return 'num'; return (this.SPB().sel || []).includes(a) ? 'sel' : 'text'; }
