@@ -28,7 +28,37 @@
     const X = this.state.lx || {}, del = X.del || {}, D = this.stuData0();
     (X.dup || []).forEach((d) => { const i = D.findIndex((r) => r.name === d.src); if (i >= 0) D.splice(i + 1, 0, Object.assign({}, D[i], { name: d.name, f: Object.assign({}, D[i].f) })); });
     (X.bx || []).forEach((a) => D.push(Object.assign({ school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0, f: {} }, a)));
+    // 보조창에서 고친 값(lx.ed[처음 이름] = { name, f })
+    const ED = X.ed || {};
+    D.forEach((r) => { const e = ED[r.name]; r.oname = r.name; if (!e) return; r.f = Object.assign({}, r.f, e.f || {}); if (e.name) r.name = e.name; });
     return D.filter((r) => !del[r.name]);
+  }
+  bxVals(v) {
+    const S = this.state, all = this.stuData(), r = (S.aside !== false && !S.none) ? all[S.row] : null;
+    v.bxDisp = r ? 'flex' : 'none'; v.bxF = []; v.bxTitle = ''; v.bxSub = ''; v.bxOkD = S.bxOk ? 'inline-flex' : 'none';
+    v.bxClose = () => this.setState({ aside: false, none: true, bxErr: null });
+    if (!r) return;
+    const tab = this.BT().find((t) => t.label === r.status) || this.BT()[0], same = all.filter((x) => x.status === r.status), key = r.oname, err = (S.bxErr && S.bxErr.r === r.oname) ? S.bxErr : {};
+    v.bxTitle = r.name; v.bxSub = '설정 › 기준 정보 › ' + r.status;
+    const put = (o) => {
+      const LX = JSON.parse(JSON.stringify(this.state.lx || {})); LX.ed = LX.ed || {}; const e = LX.ed[key] = LX.ed[key] || { f: {} };
+      if (o.name != null) e.name = o.name; if (o.f) e.f = Object.assign({}, e.f, o.f);
+      this.setState({ lx: LX, bxOk: 1, bxErr: null }); clearTimeout(this._bxT); this._bxT = setTimeout(() => this.setState({ bxOk: 0 }), 1500);
+    };
+    const key13 = (e) => { if (e && e.key === 'Enter' && e.target && e.target.blur) e.target.blur(); };
+    const uniq = (a) => same.map((x) => this.attrText(x, a)).filter((t, i, arr) => t && arr.indexOf(t) === i).sort((x, y) => x.localeCompare(y, 'ko'));
+    const F = (o) => Object.assign({ isSel: false, opts: [], type: 'text', ph: '', errOn: !!(err.k === o.label), err: err.k === o.label ? err.t : '', line: err.k === o.label ? '#C0392B' : '#CFCCC5', key: key13 }, o);
+    v.bxF = [F({ id: 'bx-0', label: '이름', val: r.name, set: (e) => {
+      const val = String((e && e.target && e.target.value) || '').trim();
+      if (!val) { this.setState({ bxErr: { r: key, k: '이름', t: '이름은 비울 수 없습니다' } }); return; }
+      if (val !== r.name && same.some((x) => x.name === val)) { this.setState({ bxErr: { r: key, k: '이름', t: "'" + val + "' — 이 탭에 이미 있는 이름입니다" } }); return; }
+      if (val !== r.name) put({ name: val });
+    } })].concat(tab.at.map((a, i) => {
+      const cur = this.attrText(r, a), sel = this.fType(a) === 'sel', num = this.isNum(a);
+      return F({ id: 'bx-' + (i + 1), label: a, isSel: sel, type: num ? 'number' : 'text', val: sel ? '' : cur, ph: sel ? '직접 입력' : '',
+        opts: sel ? uniq(a).map((o) => ({ label: o, on: o === cur, line: o === cur ? v.accent : '#CFCCC5', bg: o === cur ? '#E8EDF8' : '#FFFFFF', ink: o === cur ? v.accent : '#2E2D29', pick: () => put({ f: { [a]: o } }) })) : [],
+        set: (e) => { const val = String((e && e.target && e.target.value) || '').trim(); if (sel && !val) return; if (val !== cur) put({ f: { [a]: val } }); if (sel && e && e.target) e.target.value = ''; } });
+    }));
   }
   attrText(r, a) { if (!r) return ''; if (a === '이름') return r.name; const x = (r.f || {})[a]; return x == null ? '' : String(x); }
   isNum(a) { return a === '순서'; }
@@ -39,14 +69,14 @@
     const S = this.state, tab = this.BT()[S.stab || 0], LX = JSON.parse(JSON.stringify(S.lx || {})), D = this.stuData();
     LX.bx = LX.bx || []; let k = 1, nm = '새 ' + tab.label; while (D.some((r) => r.name === nm)) { k++; nm = '새 ' + tab.label + ' ' + k; }
     LX.bx.push({ name: nm, status: tab.label, f: {} });
-    this.setState({ lx: LX, am: false }); this.notice("'" + nm + "' 줄을 만들었습니다", S.lx || {});
+    this.setState({ lx: LX, am: false }); { const D2 = this.stuData(); this.setState({ row: D2.findIndex((r) => r.name === nm), aside: true, none: false }); } this.notice("'" + nm + "' 줄을 만들었습니다", S.lx || {});
   }
   menuItems(r) { const go = (act) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.libAct(act, [r.name]); };
     return [{ label: '복제', sub: '', d: 'M9 9h11v11H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1', pick: go('dup') },
       { label: '삭제', sub: '휴지통으로', sep: true, d: 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6', pick: go('del') }].map((m) => Object.assign({ sep: false, ink: '#1F1E1B' }, m)); }
   renderVals() {
     const v = this.renderValsS();
-    v.asideDisp = 'none'; v.addTipOn = false;
+    v.asideDisp = 'none'; v.addTipOn = false; this.bxVals(v);
     if (Array.isArray(v.barActs)) v.barActs = v.barActs.filter((a) => a.label !== '메시지 보내기');
     return v;
   }
