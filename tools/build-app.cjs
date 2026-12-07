@@ -69,6 +69,23 @@ html,body{height:100%;margin:0;overflow:hidden}
 #gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:#F7F7F5;color:#1F1E1B;font-family:'Noto Sans KR',system-ui,sans-serif;overflow:auto}
 #gate[hidden]{display:none}
 .g-tag{position:absolute;left:32px;top:28px;padding:3px 10px;border-radius:999px;background:#EFEEEB;font-size:12px;font-weight:500;color:#2E2D29}
+.g-split{position:absolute;inset:0;display:flex}
+.g-hero{position:relative;overflow:hidden;flex:0 0 50%;box-sizing:border-box;padding:56px 72px;display:flex;flex-direction:column;justify-content:space-between;background:#2F4FA8;color:#FFFFFF}
+.g-hero::after{content:"";position:absolute;right:-180px;bottom:-180px;width:520px;height:520px;border-radius:50%;border:72px solid rgba(255,255,255,0.06);pointer-events:none}
+.g-logo svg{width:120px;height:auto;display:block}
+.g-pitch{display:flex;flex-direction:column;gap:16px;max-width:460px}
+.g-h1{font-size:40px;font-weight:700;line-height:1.3;letter-spacing:-0.01em}
+.g-sub{font-size:16px;line-height:1.6;color:rgba(255,255,255,0.8)}
+.g-feat{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-direction:column;gap:20px}
+.g-feat li{display:flex;align-items:center;gap:14px}
+.g-feat li>span:last-child{display:flex;flex-direction:column;gap:2px}
+.g-feat b{font-size:15px;font-weight:700}
+.g-feat b+span{font-size:13px;color:rgba(255,255,255,0.75)}
+.g-fi{width:40px;height:40px;flex:none;border-radius:10px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center}
+.g-foot{font-size:12px;color:rgba(255,255,255,0.6)}
+.g-side{position:relative;flex:1;display:flex;align-items:center;justify-content:center;overflow:auto}
+.g-rlogo{display:none;color:#1F1E1B}
+@media (max-width:900px){.g-hero{display:none}.g-rlogo{display:block}}
 .g-col{width:380px;display:flex;flex-direction:column;align-items:center;gap:28px}
 .g-card{box-sizing:border-box;border:1px solid #E3E1DC;border-radius:12px;background:#FFFFFF;width:100%;padding:24px;display:flex;flex-direction:column;gap:14px}
 .g-btn{height:48px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:12px;font-size:15px;font-weight:500;color:#1F1E1B;cursor:pointer;font-family:inherit}
@@ -128,11 +145,12 @@ function paint(){
   gEl.hidden=!!inApp; out.style.visibility=inApp?'visible':'hidden';
   if(inApp) return;
   if(!G.user){
-    gEl.innerHTML='<span class="g-tag">로그인</span><div class="g-col"><div style="color:#1F1E1B">'+LOGO+'</div>'+
+    gEl.innerHTML='<div class="g-split">'+'<aside class="g-hero"><div class="g-logo">'+LOGO+'</div><div class="g-pitch"><div class="g-h1">학원의 하루를<br>한 화면에서.</div><div class="g-sub">수업 · 출결 · 학부모 안내를 하나로 관리합니다.</div><ul class="g-feat"><li><span class="g-fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 16l2 2 4-4"></path></svg></span><span><b>출결 · 보강</b><span>등원 확인부터 보강 배정까지 한 번에</span></span></li><li><span class="g-fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"></path></svg></span><span><b>수업 · 학습</b><span>클래스별 시간표와 진도 · 학습 기록</span></span></li><li><span class="g-fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span><span><b>학부모 안내</b><span>알림톡 · 리포트는 담당자가 확인하고 보냅니다</span></span></li></ul></div><div class="g-foot">하다랩 · 학원관리</div></aside>'+
+    '<div class="g-side"><span class="g-tag">로그인</span><div class="g-col"><div class="g-rlogo">'+LOGO+'</div>'+
     '<div style="text-align:center;display:flex;flex-direction:column;gap:6px"><div style="font-size:22px;font-weight:700">학원 관리를 시작하세요</div><div style="font-size:14px;color:#6B6962;line-height:1.6">학원에서 초대받은 Google 계정으로 로그인합니다.</div></div>'+
     '<div class="g-card"><button type="button" class="g-btn" data-g="login">'+GICON+'<span>'+(S.busy?'로그인하는 중…':'Google 계정으로 계속하기')+'</span></button>'+(S.err?'<div role="alert" class="g-err">'+esc(S.err)+'</div>':'')+
     '<div style="font-size:12px;color:#6B6962;line-height:1.7;text-align:center">비밀번호는 만들지 않습니다. 계정 보안은 Google이 관리합니다.</div></div>'+
-    '</div>';
+    '</div></div></div>';
     return;
   }
   const last=G.lastAca||'새봄학원'; const list=ACAS.slice().sort((a,b)=>(b[1]===last)-(a[1]===last));
