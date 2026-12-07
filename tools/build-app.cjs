@@ -135,7 +135,9 @@ html,body{height:100%;margin:0;overflow:hidden}
 .g-err{padding:10px 12px;border-radius:8px;background:#FBE4E1;color:#9B2C20;font-size:13px;font-weight:500;line-height:1.6}
 </style>`;
 // 화면은 처음 열 때 불러옴(data-src → src) — 화면이 많아져도 첫 화면이 가볍게
-const frames = SCREENS.map(([id]) => `<iframe id="f-${id}" data-src="app/${id}.html" title="화면"></iframe>`).join("");
+// ?v=내용 지문: Pages가 10분 캐시(max-age=600)라 새로고침해도 옛 화면이 뜨던 것 막음 — 화면 파일이 바뀌면 주소가 바뀜(대표 261208)
+const ver = (id) => require("crypto").createHash("sha1").update(fs.readFileSync(DOCS + "app/" + id + ".html")).digest("hex").slice(0, 8);
+const frames = SCREENS.map(([id]) => `<iframe id="f-${id}" data-src="app/${id}.html?v=${ver(id)}" title="화면"></iframe>`).join("");
 const gate = `<div id="gate" hidden></div>
 <script>
 (function(){
