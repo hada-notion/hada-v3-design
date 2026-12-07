@@ -36,6 +36,16 @@ div:has(> label > select[aria-label="채팅 상태 보기"]){display:none!import
 body[data-built="0"] [aria-label="화면 머리(제목·탭·도구)"]>div:nth-child(2),body[data-built="0"] [aria-label="화면 머리(제목·탭·도구)"]>div:first-child>span:last-child,body[data-built="2"] [aria-label="화면 머리(제목·탭·도구)"]{visibility:hidden}
 body[data-built="0"] #out>div:first-child>div[style*="grid-column:2;grid-row:3"]>*,body[data-built="2"] #out>div:first-child>div[style*="grid-column:2;grid-row:3"]>*{display:none!important}
 body[data-built="0"] #out>div:first-child>div[style*="grid-column:2;grid-row:3"]::before{content:"이 화면은 다음 차례에 채웁니다";margin:48px auto;color:#6B6962;font-size:14px}
+/* 차트(640×168 그림)가 카드를 채우고 글자는 폭과 상관없이 11px: 그림만 늘리고 글자·점은 되돌려 줄임(대표 261208 화면검사 5번) */
+svg.cfit{overflow:visible}
+svg.cfit text,svg.cfit circle{transform-box:fill-box;transform-origin:center;transform:scale(var(--ix,1),var(--iy,1))}
+svg.cfit text[text-anchor="end"]{transform-origin:right center}
+svg.cfit text:not([text-anchor]),svg.cfit text[text-anchor="start"]{transform-origin:left center}
+svg.cfit line,svg.cfit path,svg.cfit rect,svg.cfit polyline,svg.cfit circle{vector-effect:non-scaling-stroke}
+/* 도넛 범례: 카드가 좁으면 범례를 도넛 아래로(글자가 세로로 쪼개지지 않게, 3번) */
+main div[style*="gap:20px;padding:6px 0"]{flex-wrap:wrap;justify-content:center;row-gap:12px}
+main div[style*="gap:20px;padding:6px 0"]>div{flex:1 1 150px!important}
+main div[style*="gap:20px;padding:6px 0"] span{white-space:nowrap}
 </style></head><body style="margin:0"><template id="tpl">
 <div data-root="1" style="width:100%;max-width:1920px;height:1080px;box-sizing:border-box;display:grid;grid-template-columns:{{sideW}}px minmax(0,1fr) {{chatW}}px;grid-template-rows:56px minmax(134px,auto) minmax(0,1fr);position:relative;position:relative;background:#FFFFFF;color:#1F1E1B;font-family:'Noto Sans KR',system-ui,sans-serif;overflow:hidden">
 
@@ -693,7 +703,7 @@ class Component extends DCLogic {
     const RI = ['M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10', 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8', 'M2 3h20M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3M7 21l5-5 5 5', 'M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z', 'M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1zM14 8H8M16 12H8M13 16H8', 'M4 7L20 7A2 2 0 0 1 22 9L22 19A2 2 0 0 1 20 21L4 21A2 2 0 0 1 2 19L2 9A2 2 0 0 1 4 7zM16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16', 'M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01'];
     const relAll = [
       { type: '등록', ...P['수업'], items: [{ name: '중2 수학 A반', sub: '2026.03.02 ~ 진행 중 · 동시 수강' }, { name: '중2 영어 클리닉', sub: '2026.09.01 ~ 진행 중 · 동시 수강' }] },
-      { type: '수업', ...P['일정'], items: [{ name: '월·수 16:00–17:30 수학 A반', sub: '시간표 · 다음 수업 12월 8일' }] },
+      { type: '수업', ...P['일정'], items: [{ name: '월·수 16:00–17:30 수학 A반', sub: '시간표 · 다음 수업 12월 9일' }] },
       { type: '재무', ...P['재무'], items: [{ name: '9월 수강료', sub: '미납 · 확정 청구액 320,000원' }] },
       { type: '상담', ...P['학생'], items: [{ name: '10월 학부모 상담', sub: '전화 · 양가윤' }] }
     ];
@@ -1218,7 +1228,7 @@ class Component extends DCLogic {
     const RI = ['M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10', 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8', 'M2 3h20M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3M7 21l5-5 5 5', 'M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z', 'M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1zM14 8H8M16 12H8M13 16H8', 'M4 7L20 7A2 2 0 0 1 22 9L22 19A2 2 0 0 1 20 21L4 21A2 2 0 0 1 2 19L2 9A2 2 0 0 1 4 7zM16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16', 'M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01'];
     const relAll = [
       { type: '등록', ...P['수업'], items: [{ name: '중2 수학 A반', sub: '2026.03.02 ~ 진행 중 · 동시 수강' }, { name: '중2 영어 클리닉', sub: '2026.09.01 ~ 진행 중 · 동시 수강' }] },
-      { type: '수업', ...P['일정'], items: [{ name: '월·수 16:00–17:30 수학 A반', sub: '시간표 · 다음 수업 12월 8일' }] },
+      { type: '수업', ...P['일정'], items: [{ name: '월·수 16:00–17:30 수학 A반', sub: '시간표 · 다음 수업 12월 9일' }] },
       { type: '재무', ...P['재무'], items: [{ name: '9월 수강료', sub: '미납 · 확정 청구액 320,000원' }] },
       { type: '상담', ...P['학생'], items: [{ name: '10월 학부모 상담', sub: '전화 · 양가윤' }] }
     ];
@@ -2656,7 +2666,31 @@ const fitChat=()=>{ const st=comp.state; if(!('chat' in st)) return;
   else if(!st.chat && st.chatAuto){ const grow=(st.cw||340)-64; if(mw-grow-dw>=FITMIN) next={chat:true, chatAuto:false}; }
   if(next){ if(next.chat===true) userOpen=false; clearTimeout(fitT); fitT=setTimeout(()=>{ if(next.chat===true) comp.state.chatAuto=false; comp.setState(next); },0); } };
 window.addEventListener('resize',()=>{ clearTimeout(fitT); fitT=setTimeout(fitChat,120); });
-const oDraw=draw; draw=function(){ oDraw(); mark(); fitChat(); };
+/* 차트 맞추기(5번): 640×168 그림을 카드 남은 높이까지 늘리고(비율 고정 안 함) 글자·점은 거꾸로 줄여 11px 그대로 */
+const fitCharts=()=>{ document.querySelectorAll('main svg[viewBox="0 0 640 168"]').forEach(sv=>{ const p=sv.parentElement; if(!p||!sv.getBoundingClientRect().width) return;
+  sv.classList.add('cfit'); sv.setAttribute('preserveAspectRatio','none'); sv.style.height=''; const w=sv.getBoundingClientRect().width;
+  const kids=[...p.children].filter(c=>c.offsetParent); let sib=0; kids.forEach(c=>{ if(c!==sv) sib+=c.getBoundingClientRect().height; });
+  const gap=parseFloat(getComputedStyle(p).rowGap)||0, avail=p.clientHeight-sib-gap*(kids.length-1), H=Math.round(Math.max(140, Math.min(avail, w*0.75)));
+  sv.style.height=H+'px'; sv.style.setProperty('--ix',(640/w).toFixed(4)); sv.style.setProperty('--iy',(168/H).toFixed(4)); }); };
+/* 숫자 카드 넘침 막기(4번): 한 줄 숫자가 칸보다 넓으면 글자를 줄임(가장 작게 20px) */
+const fitNums=()=>{ document.querySelectorAll('main div[style*="font-size:48px"],main div[style*="font-size:32px"],main div[style*="font-size:28px"]').forEach(e=>{ e.style.fontSize=''; let fs=parseFloat(getComputedStyle(e).fontSize), n=0; while(e.scrollWidth>e.clientWidth+1&&fs>20&&n<20){ fs-=2; n++; e.style.fontSize=fs+'px'; } }); };
+/* 학생 현황 탭 줄(3번): 학생 표와 같은 규칙 — 다 안 들어가면 오른쪽 끝 탭부터 "… n개 더"로, 지금 탭은 늘 보임 */
+const tabFit=()=>{ if(ID!=='stats') return; const tl=document.querySelector('[role="tablist"][aria-label="학생 보기"]'); if(!tl) return; const tabs=[...tl.querySelectorAll('[role="tab"]')]; if(tabs.length<2) return;
+  tabs.forEach(b=>{ b.style.display='inline-flex'; }); let more=tl.parentNode.querySelector('[data-smore]'); if(more) more.style.display='none';
+  const ws=tabs.map(b=>b.offsetWidth+2), avail=tl.clientWidth; let hide=[];
+  if(ws.reduce((a,b)=>a+b,0)>avail){ let cur=tabs.findIndex(b=>b.getAttribute('aria-selected')==='true'); if(cur<0) cur=5; const room=avail-96; let sum=ws[cur]; const keep=[cur]; for(let j=0;j<tabs.length;j++){ if(j===cur) continue; if(sum+ws[j]<=room){ sum+=ws[j]; keep.push(j); } else break; } hide=tabs.map((_,j)=>j).filter(j=>!keep.includes(j)); }
+  hide.forEach(j=>{ tabs[j].style.display='none'; }); if(!hide.length) return;
+  if(!more){ more=document.createElement('span'); more.setAttribute('data-smore','1'); more.style.cssText='position:relative;align-self:stretch;flex:none';
+    more.innerHTML='<button type="button" aria-haspopup="menu" aria-expanded="false" style="height:44px;box-sizing:border-box;padding:0 10px;border:0;background:transparent;font-family:inherit;cursor:pointer;color:#6B6962;font-size:14px;white-space:nowrap"></button><div role="menu" aria-label="다른 탭" style="display:none;position:absolute;left:0;top:calc(100% + 4px);z-index:100;min-width:180px;box-sizing:border-box;padding:4px;border-radius:10px;background:#FFFFFF;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;flex-direction:column"></div>';
+    tl.after(more); const btn=more.firstChild, menu=more.lastChild, close=()=>{ menu.style.display='none'; btn.setAttribute('aria-expanded','false'); };
+    btn.addEventListener('click',e=>{ e.stopPropagation(); const on=menu.style.display==='none'; menu.style.display=on?'flex':'none'; btn.setAttribute('aria-expanded',on?'true':'false'); });
+    menu.addEventListener('click',e=>{ const it=e.target.closest('[data-j]'); if(!it) return; close(); const t=tl.querySelectorAll('[role="tab"]')[+it.getAttribute('data-j')]; if(t) t.click(); });
+    window.addEventListener('pointerdown',e=>{ if(!more.contains(e.target)) close(); },true); }
+  more.style.display='flex'; more.firstChild.textContent='… '+hide.length+'개 더';
+  more.lastChild.innerHTML=hide.map(j=>'<button type="button" role="menuitem" class="amr" data-j="'+j+'" style="height:36px;display:flex;align-items:center;gap:8px;padding:0 10px;border:0;border-radius:6px;background:transparent;cursor:pointer;font-family:inherit;font-size:14px;color:#2E2D29;text-align:left;white-space:nowrap">'+tabs[j].textContent.trim()+'</button>').join(''); };
+let fitA=null, fitRO=null; const fitAll=()=>{ try{ tabFit(); fitNums(); fitCharts(); }catch(e){}
+  if(!fitRO&&typeof ResizeObserver!=='undefined'){ const m=document.querySelector('#out>div:first-child>div[style*="grid-column:2;grid-row:3"]'); if(m){ fitRO=new ResizeObserver(()=>{ clearTimeout(fitA); fitA=setTimeout(fitAll,60); }); fitRO.observe(m); } } };
+const oDraw=draw; draw=function(){ oDraw(); mark(); fitChat(); fitAll(); };
 let svT=null; const persist=()=>{ clearTimeout(svT); svT=setTimeout(()=>{ try{ const o={}; Object.keys(comp.state).forEach(k=>{ if(!TRANS.includes(k)) o[k]=comp.state[k]; }); localStorage.setItem(SKEY, JSON.stringify({v:VER,s:o})); }catch(e){} },300); };
 const oSet=comp.setState.bind(comp); comp.setState=function(o,cb){ oSet(o,cb); persist(); };
 const orig=comp.renderVals.bind(comp); comp.renderVals=function(){ const v=orig(); v.outPick=()=>send({logout:1}); return v; };
