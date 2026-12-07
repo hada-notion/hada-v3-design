@@ -1559,6 +1559,9 @@ class Component extends DCLogic {
     else if ((CF.ord || []).length) { const P = {}; this.orderNames().forEach((n, i) => { P[n] = i; }); rows = rows.slice().sort((a, b) => P[a.name] - P[b.name]); }
     const gl = CF.gr.map((i) => AT[i]); const items = []; let flat = [];
     if (gl.length) rows = rows.slice().sort((x, y) => { for (const at of gl) { const c = this.cmpA(x, y, at); if (c) return c; } return 0; });
+    // C-P14 05: 보조창이 열려 있는 동안 새 학생 줄은 정렬·필터와 상관없이 맨 위(묶음 보기에서는 제 묶음 안 맨 위)
+    if (S.nwId) { const i = rows.findIndex((r) => r.nid === S.nwId); if (i > 0) { const nw = rows[i], rest = rows.slice(0, i).concat(rows.slice(i + 1));
+      if (!gl.length) rows = [nw].concat(rest); else { const k = (r) => gl.map((at) => this.attrText(r, at)).join('\u0001'), j = rest.findIndex((r) => k(r) === k(nw)); rest.splice(j < 0 ? rest.length : j, 0, nw); rows = rest; } } }
     const keyOf = (r, L) => gl.slice(0, L + 1).map((at) => this.attrText(r, at)).join('\u0001');
     let gIdx = -1; rows.forEach((r, k) => { const first = gl.map((at, L) => k === 0 || keyOf(r, L) !== keyOf(rows[k - 1], L)); if (gl.length && first[0]) gIdx++; items.push({ r, first, gIdx, k }); flat.push(r); });
     items.forEach((it) => { it.span = gl.map((at, L) => { if (!it.first[L]) return 0; let n = 0; for (let j = it.k; j < rows.length && keyOf(rows[j], L) === keyOf(it.r, L); j++) n++; return n; }); });
