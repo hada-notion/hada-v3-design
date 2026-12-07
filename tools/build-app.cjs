@@ -8,7 +8,7 @@ const P = path.join(__dirname, "../project/"), DOCS = path.join(__dirname, "../d
 const SCREENS = [
   ["stu", "Screens.dc.html", [[1, 0]]],   // 학생 > 학생 (C-S04 표)
   ["sched", "Sched.dc.html", [[0, 1]]],   // 운영 > 일정 (C-S05 캘린더)
-  ["att", "Attendance.dc.html", [[2, 1]]],   // 수업 > 출결·보강 (C-S06 카드, C-P18)
+  ["att", "Attendance.dc.html", [[2, 1]]],   // 수업 > 출결 (C-S06 카드, C-P18)
 ];
 const OWNER = {}; SCREENS.forEach(([id, , ms]) => ms.forEach(([a, b]) => { OWNER[a + "," + b] = id; }));
 // 잠깐 상태(팝오버·끌기·선택)는 저장하지 않음
