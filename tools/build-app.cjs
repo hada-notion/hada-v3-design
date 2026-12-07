@@ -1,8 +1,8 @@
-// node tools/build-app.cjs  -> docs/index.html = 공용 로그인(C-S01·C-S02) + 공용 틀(C-S03, Full.dc.html 그대로 실행)
+// node tools/build-app.cjs  -> docs/index.html = 공용 로그인(C-S01·C-S02) + 공용 틀·학생 표(C-S04 Screens.dc.html 그대로 실행, 상태는 브라우저 저장)
 const fs = require("fs"), path = require("path"), cp = require("child_process"), os = require("os");
 const P = path.join(__dirname, "../project/"), OUT = path.join(__dirname, "../docs/index.html");
 const tmp = path.join(os.tmpdir(), "frame-live.html");
-const r = cp.spawnSync("node", [path.join(__dirname, "live.cjs"), P + "Full.dc.html", tmp], { encoding: "utf8" });
+const r = cp.spawnSync("node", [path.join(__dirname, "live.cjs"), P + "Screens.dc.html", tmp], { encoding: "utf8" });
 if (r.status !== 0) { console.error(r.stderr); process.exit(1); }
 let html = fs.readFileSync(tmp, "utf8");
 const S1 = fs.readFileSync(P + "C-S01-login.dc.html", "utf8");
@@ -69,7 +69,14 @@ gEl.addEventListener('click',e=>{const t=e.target.closest('[data-g]'); if(!t) re
   if(a==='aca'){ G.aca=t.dataset.v; G.lastAca=t.dataset.v; G.seen=G.seen||{}; G.seen[t.dataset.v]=TODAY; save(); paint(); }
 });
 gEl.addEventListener('change',e=>{ if(e.target.id==='g-res'){ S.res=e.target.value; S.err=''; paint(); } });
-// 틀(C-S03)의 로그아웃을 공용 로그인으로 잇기
+// 화면 상태를 브라우저에 저장(학생 수정 lx·보기 설정 cf·메뉴 위치 등), 열려 있던 팝오버·끌기 같은 잠깐 상태는 빼고
+const SKEY='hada-v3-screen', VER=1;
+const TRANS=['pop','prof','bell','pres','open','search','searchOn','tsOn','tsq','prOpen','prShow','menu','hm','mm','colDrag','colRs','colDx','colSettle','colB','eDrag','eDy','eSettle','eB','dg','dgA','dgO','ex','undo','adding','plus','selMsg','showRes','anc','nwId','replyTo','rpick','csOn','csq','csi','vw','none','sel','key'];
+try{ const sv=JSON.parse(localStorage.getItem(SKEY)||'null'); if(sv&&sv.v===VER&&sv.s){ TRANS.forEach(k=>delete sv.s[k]); Object.assign(comp.state, sv.s); } }catch(e){}
+let svT=null; const persist=()=>{ clearTimeout(svT); svT=setTimeout(()=>{ try{ const o={}; Object.keys(comp.state).forEach(k=>{ if(!TRANS.includes(k)) o[k]=comp.state[k]; }); localStorage.setItem(SKEY, JSON.stringify({v:VER,s:o})); }catch(e){} },300); };
+const oSet=comp.setState.bind(comp); comp.setState=function(o,cb){ oSet(o,cb); persist(); };
+window.hadaResetScreen=()=>{ localStorage.removeItem(SKEY); location.reload(); };
+// 틀의 로그아웃을 공용 로그인으로 잇기
 const orig=comp.renderVals.bind(comp);
 comp.renderVals=function(){ const v=orig(); v.outPick=()=>logout(); return v; };
 document.addEventListener('click',e=>{ const m=e.target.closest('[role="menuitem"]'); if(m && /로그아웃/.test(m.textContent)) logout(); },true);
