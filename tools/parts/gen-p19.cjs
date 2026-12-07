@@ -35,6 +35,8 @@ const grid = (y, m, o = {}) => {
     if (preview) bg = HOV;
     if (preview && d === o.hover) bd = `border:1.5px dashed ${A};border-radius:6px;`;
     if (hv && !preview) bg = HOV;
+    if (o.band && d > o.band[0] && d < o.band[1]) bg = BAND;
+    if (d === o.mark) { bd += `box-shadow:0 0 0 1.5px ${A} inset;`; ink = A; fw = 700; }
     if (on) { bg = A; ink = "#FFFFFF"; fw = 700; }
     if (off) { ink = PH; bg = "transparent"; deco = "text-decoration:line-through;text-decoration-color:#CFCCC5;"; }
     if (foc) bd += `box-shadow:0 0 0 2px ${A} inset;`;
@@ -114,21 +116,35 @@ const c03 = card("03", "연도 · 월 고르기", "머리 \"2026년 12월 ▾\"�
   ]));
 
 // 04 기간 고르기
-// 기간 칸 한 줄: "2026.12.07 - 2026.12.18" — 지금 고르는 쪽만 파랑 밑줄
-const rangeLine = (a, b, active, w) => { const part = (v, on, ph) => `<span style="padding:2px 0;border-bottom:2px solid ${on ? A : "transparent"};color:${v ? INK : PH}">${v || ph}</span>`; return `<div style="${w ? `width:${w}px;` : ""}height:36px;box-sizing:border-box;border:1px solid ${active >= 0 ? A : BD};${active >= 0 ? `box-shadow:0 0 0 3px ${RING};` : ""}border-radius:8px;padding:0 10px;display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap">${part(a, active === 0, "시작")}<span style="color:${G}">-</span>${part(b, active === 1, "끝")}<span style="flex:1"></span>${ic("cal", 16, active >= 0 ? A : G)}</div>`; };
-const rangeHead = (a, b, active) => `<div style="margin-bottom:8px">${rangeLine(a, b, active)}</div>`;
-const rangeCal = (a, b, r, hover, active, w = 332) => shell(rangeHead(a, b, active) + head("2026년 12월") + grid(2026, 11, { range: r, hover }) + `<div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid ${LN}">${textBtn("지우기", G)}${smallBtn("적용", true)}</div>`, w);
-const c04 = card("04", "기간 고르기 (시작 - 끝)", "수강료 기간 · 휴원 기간 · 리포트 기간 · 출결 기록·지난 기록 거르기.", "보조창 폭에 맞춘 한 줄 팝오버(폭 332 = 보조창 380 - 안쪽 24×2). 위에 기간 칸 한 줄 \"시작 - 끝\", 아래 한 달 격자. 시작 → 끝 차례로 누름. 시작·끝은 파랑 채움, 사이는 옅은 파랑 띠(#E1EAFB). 아래 \"적용\"을 눌러야 반영. 빠른 고르기 칩은 두지 않음.",
+// 기간 = 시작일 칸 + 종료일 칸, 따로따로. 한 칸 = 01 한 날짜 팝오버 그대로
+const DW = 154; // (보조창 안쪽 332 - 대시 자리 24) / 2
+const dIn = (lab, v, mode, err) => `<div style="display:flex;flex-direction:column;gap:6px;width:${DW}px">${L.label(lab)}${box(v, mode, { w: DW, ph: "날짜 없음", right: mode === "focus" ? calIcOn : calIc })}${err ? errLine(err) : ""}</div>`;
+const dash = `<span style="width:24px;flex:none;align-self:flex-start;margin-top:30px;text-align:center;color:${G};font-size:14px">-</span>`;
+const pair = (a, b, ma = "rest", mb = "rest", errA, errB) => `<div style="display:flex;align-items:flex-start">${dIn("시작일", a, ma, errA)}${dash}${dIn("종료일", b, mb, errB)}</div>`;
+// 시작일 칸이 열림: 시작 = 채움, 종료 = 테두리 표시, 종료 뒤는 고를 수 없음
+const popFor = (which, s, e, focus) => {
+  const o = which === "s" ? { sel: s, mark: e, band: s && e ? [s, e] : null, off: e ? (d) => d > e : null } : { sel: e, mark: s, band: s && e ? [s, e] : null, off: s ? (d) => d < s : null };
+  o.focus = focus; o.footR = "지우기";
+  return cal(2026, 11, o);
+};
+const openPair = (which, s, e) => col(pair(s ? `2026.12.${String(s).padStart(2, "0")}` : "", e ? `2026.12.${String(e).padStart(2, "0")}` : "", which === "s" ? "focus" : "rest", which === "e" ? "focus" : "rest") + `<div style="padding-left:${which === "s" ? 0 : DW + 24}px">${popFor(which, s, e)}</div>`, 4);
+const c04 = card("04", "기간 — 시작일 칸 · 종료일 칸 따로", "수강료 기간 · 휴원 기간 · 리포트 기간 · 수강 시작/종료 · 출결 기록·지난 기록 거르기.", "기간은 한 칸이 아니라 <b>[시작일] - [종료일] 두 칸</b>. 칸마다 01 한 날짜 팝오버를 따로 엶. 어느 칸이든 비어 있어도 됨(시작일만 · 종료일만). 두 칸은 보조창 폭(안쪽 332)에 한 줄로, 칸 사이는 대시(-). 표에서는 시작일 열 · 종료일 열 따로.",
   well([
-    st("시작만 고름 · 끝을 고르는 중(마우스 올림 미리보기)", rangeCal("2026.12.07", "", [7], 18, 1)),
-    st("둘 다 고름", rangeCal("2026.12.07", "2026.12.18", [7, 18], 0, -1)),
+    st("둘 다 빔", pair("", "")),
+    st("시작일만", pair("2026.12.07", "")),
+    st("종료일만", pair("", "2026.12.18")),
+    st("둘 다", pair("2026.12.07", "2026.12.18")),
+    st("시작일 칸 열림 — 종료일은 테두리, 그 뒤는 고를 수 없음", openPair("s", 7, 18)),
+    st("종료일 칸 열림 — 시작일은 테두리, 그 앞은 고를 수 없음", openPair("e", 7, 18)),
+    st("종료일만 있을 때 시작일 칸 열림", openPair("s", 0, 18)),
+    st("직접 입력이 순서와 어긋남", pair("2026.12.20", "2026.12.18", "err", "rest", "종료일(12.18)보다 뒤입니다.")),
+    st("표 — 시작일 열 · 종료일 열", tbl(["이름", "시작일", "종료일"], [["겨울 방학", "2026.12.24", "2027.01.04"], ["수학 A반 수강", "2026.03.02", `<span style="color:${PH}">-</span>`], ["예시 휴원", `<span style="color:${PH}">-</span>`, "2026.12.31"]], [150, 110, 110])),
   ].join("")) + ul([
-    "끝을 시작보다 앞으로 누르면 둘을 바꿔 넣습니다(오류 안 띄움). 같은 날을 두 번 누르면 하루 기간.",
-    "달을 넘는 기간은 ← → 로 넘겨 끝을 고름 — 한 달 격자 하나로 보조창 폭 안에. 넓은 화면도 두 달 나란히는 쓰지 않음(261208 대표).",
-    "기간 칸 글자는 \"시작 - 끝\" — 물결(~) 대신 대시(-), 앞뒤 한 칸 띄움. 지금 고르는 쪽에 파랑 밑줄, 기간 칸을 눌러 시작·끝 중 어느 쪽을 고칠지 바꿀 수 있음.",
-    "빠른 고르기 칩(이번 주·이번 달 등)은 쓰지 않음 — 칩이 많아 달력이 복잡해짐(261208 대표).",
-    "\"적용\" 전에는 표·목록이 바뀌지 않습니다. 바깥을 누르면 고르던 것은 버림.",
-  ]));
+    "왜 두 칸인가: 시작일만 있거나 종료일만 있는 기간이 있어서, 날짜 하나만 빠르게 적었을 때 그게 시작인지 끝인지 바로 보여야 함(261208 대표). 칸 이름(시작일·종료일)이 늘 보임.",
+    "고르면 바로 그 칸에 들어감(\"적용\" 단추 없음). 다른 칸 날짜는 달력에 파랑 테두리로 보이고, 두 날짜 사이는 옅은 파랑 띠(#E1EAFB).",
+    "시작일 칸에서는 종료일 뒤, 종료일 칸에서는 시작일 앞을 고를 수 없음(01 \"고를 수 없음\"). 직접 쳐서 어긋나면 바꿔 넣지 않고 칸 아래 오류 줄.",
+    "빈 칸은 \"날짜 없음\"(회색). 표의 빈 칸은 회색 대시(-). 빠른 고르기 칩은 쓰지 않음(261208 대표).",
+  ]), true);
 
 // 05 화면 머리 날짜 이동
 const dateNav = (label, open, w) => `<div style="display:inline-flex;align-items:center;gap:6px">${smallBtn("오늘")}<span style="width:32px;height:32px;box-sizing:border-box;border:1px solid ${BD};border-radius:6px;display:flex;align-items:center;justify-content:center;color:${G}">${ic("left", 16)}</span><span style="width:32px;height:32px;box-sizing:border-box;border:1px solid ${BD};border-radius:6px;display:flex;align-items:center;justify-content:center;color:${G}">${ic("right", 16)}</span><span style="height:32px;padding:0 8px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;font-size:16px;font-weight:700;${open ? `background:${SEL};color:${A}` : `color:${INK}`};white-space:nowrap">${label}<span style="font-size:10px">${open ? "▴" : "▾"}</span></span></div>`;
@@ -140,7 +156,7 @@ const c05 = card("05", "화면 머리의 날짜 이동", "출결(수업 > 출결
     st("하루 보기 — 열림", col(dateNav("12월 8일 (화)", true) + `<div style="padding-left:84px">${cal(2026, 11, { sel: 8 })}</div>`, 4)),
     st("주 보기 — 주 줄 전체를 고름", col(dateNav("12월 6일 - 12일", true) + `<div style="padding-left:84px">${weekCal()}</div>`, 4)),
   ].join("")) + ul([
-    "팝오버는 날짜 글자 아래 왼쪽 맞춤. 주 보기에서는 마우스를 올린 주 줄 전체가 옅은 띠, 누르면 그 주로(04 기간 모양을 줄 단위로).",
+    "팝오버는 날짜 글자 아래 왼쪽 맞춤. 주 보기에서는 마우스를 올린 주 줄 전체가 옅은 띠, 누르면 그 주로(주 줄 전체를 옅은 파랑 띠로).",
     "달 보기에서는 03 월 목록으로 바로 엽니다.",
     "단축키: T 오늘, ← → 이동(입력칸에 커서가 없을 때만). 머리 글자는 16px·700, 단추는 32px(C-P17 부품 테두리 #CFCCC5).",
   ]), true);
@@ -153,7 +169,6 @@ const c06 = card("06", "입력칸 짝 · 오류", "날짜 입력칸 전부(모�
     st("채움 · 요일 함께", box("2026.12.14", "rest", { right: `<span style="font-size:12px;color:${G};white-space:nowrap">월</span>${calIc}` })),
     st("없는 날짜", col(box("2026.02.30", "err", { right: calIc }) + errLine("없는 날짜입니다. 2월은 28일까지예요."), 6)),
     st("고를 수 없는 범위", col(box("2026.12.03", "err", { right: calIc }) + errLine("시작일(12.07)보다 앞입니다."), 6)),
-    st("기간 칸 (한 줄, 대시)", rangeLine("2026.12.07", "2026.12.18", -1, 240)),
     st("잠김 (고칠 수 없음)", box("2026.12.07", "lock", { right: `<span style="color:${PH};display:flex">${ic("cal", 18)}</span>` })),
   ].join("")) + ul([
     "칸 안 오른쪽 보조 글자(12px 회색): 생년월일 = 만 나이, 그 밖 = 요일. 하나만.",
@@ -178,18 +193,18 @@ const c07 = card("07", "키보드 · 읽기 프로그램", "팝오버가 열려 
   ]));
 
 // 08 쓰는 곳
-const c08 = card("08", "쓰는 곳 · 칸마다 다른 것", "앱 화면을 만들 때 이 표대로 고름. 부품은 하나, 칸마다 다른 건 아래 넷뿐.", "고를 것 = 한 날짜 / 기간 · 시작 보기 = 날짜 / 연도 / 월 · 고를 수 없는 날 · 아래 줄(오늘 · 지우기 · 적용).",
+const c08 = card("08", "쓰는 곳 · 칸마다 다른 것", "앱 화면을 만들 때 이 표대로 고름. 부품은 하나, 칸마다 다른 건 아래 넷뿐.", "고를 것 = 한 날짜 / 기간(칸 둘) · 시작 보기 = 날짜 / 연도 / 월 · 고를 수 없는 날 · 아래 줄(오늘 · 지우기 · 적용).",
   well(tbl(["쓰는 곳", "고를 것", "시작 보기", "고를 수 없는 날", "아래 줄"], [
     ["학생 생년월일 (C-P14 06)", "한 날짜", "연도", "오늘 뒤", "지우기"],
     ["수강 시작일 · 퇴원일", "한 날짜", "날짜", "없음", "오늘 · 지우기"],
     ["상담일 · 상담 예약", "한 날짜", "날짜", "없음", "오늘 · 지우기"],
     ["보강 날짜 (C-P18 06 배정)", "한 날짜", "날짜", "오늘 앞", "오늘"],
     ["수업 일정 옮기기(이번 주만)", "한 날짜", "날짜", "그 주 밖", "오늘"],
-    ["휴원 · 방학 기간", "기간", "날짜", "없음", "지우기 · 적용"],
-    ["수강료 · 리포트 기간", "기간", "날짜", "없음", "지우기 · 적용"],
+    ["휴원 · 방학 기간", "시작일 · 종료일 칸 둘", "날짜", "다른 칸 날짜 너머", "오늘 · 지우기"],
+    ["수강료 · 리포트 기간", "시작일 · 종료일 칸 둘", "날짜", "다른 칸 날짜 너머", "오늘 · 지우기"],
     ["출결 · 일정 머리 날짜 이동 (05)", "한 날짜 / 주", "보기 단위", "없음", "오늘 / 이번 주"],
   ], [240, 120, 110, 130, 140])) + ul([
-    "<b>261208 대표 결정</b> ① 기간은 보조창 폭에 맞춘 한 줄 + 한 달 격자, 빠른 고르기 칩 없음. ② 화면 머리 주 보기는 주 줄 전체를 고름. ③ 기간 글자는 물결(~) 대신 대시(-): \"2026.12.07 - 2026.12.18\", \"12월 6일 - 12일\".",
+    "<b>261208 대표 결정</b> ① 기간은 [시작일] - [종료일] 독립된 두 칸(표는 두 열) — 시작일만·종료일만 있는 기간이 있어, 날짜 하나만 적어도 어느 쪽인지 바로 보이게. 빠른 고르기 칩 없음. ② 화면 머리 주 보기는 주 줄 전체를 고름. ③ 기간 글자는 물결(~) 대신 대시(-): \"12월 6일 - 12일\".",
     "앱에는 이미 학생 추가 생년월일 달력(층 100, 연도 목록, 바깥 누름 닫힘)이 있음 — 이 시트대로 공용 하나로 바꿔 다른 칸에 그대로 씀.",
   ]), true);
 
