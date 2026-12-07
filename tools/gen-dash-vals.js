@@ -48,20 +48,67 @@
       mk('이익', K.prof, P ? dl(K.prof, P.prof, true) : { t: '이익률 ' + Math.round(K.prof / K.rev * 100) + '%', ink: '#6B6962' }, { ink: '#1E6B3A' }),
       mk('미수금', K.due, { t: K.due ? '청구했지만 아직 안 들어온 돈' : '없음', ink: '#6B6962' }, { ink: K.due ? '#9B2C20' : '#1F1E1B', go: '청구·결제 보기', pick: this.goTo(4, 1), cur: 'pointer' })
     ];
-    const pv = S.pv || {}, pc = S.pc || {}, pl = S.pl || {};
+    // 차트 설정(C-S09 · C-P09와 같음): 색 방식 한 색 · 무작위 · 크기별(순위 끌기 · 순위 삭제 · 순위 추가) · 이익/손해, 값 표시
+    const pv = S.pv || {}, pc = S.pc || {}, pl = S.pl || {}, pm = S.pm || {}, ps = S.ps || {};
+    const rng = (seed) => { let a = (seed * 2654435761 + 12345) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+    const shuf = (n, seed) => { const r = rng(seed), o = []; for (let i = 0; i < n; i++) o.push(i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const t = o[i]; o[i] = o[j]; o[j] = t; } return o; };
+    const PITCH = 42, GRAY = PAL[9][1];
     R.cards.forEach((c) => {
-      const id = c.id, cur = pv[id] || c.views[0][0], col = pc[id] || R.defc[id], lb = pl[id] || 0;
+      const id = c.id, cur = pv[id] || c.views[0][0], col = (pc[id] && pc[id].length >= 2) ? pc[id] : R.defc[id], lb = pl[id] || 0, MD = R.modes[id], mode = MD ? (pm[id] || R.defm[id]) : null, seed = ps[id] || 0;
       c.views.forEach(([k]) => [0, 1, 2].forEach((p) => { v['k_' + id + '_' + k + '_' + p] = cur === k && p === per; }));
       v[id + 'b'] = c.views.map(([k, label]) => { const on = cur === k; return { label, on, bg: on ? '#EFEEEB' : '#FFFFFF', ink: on ? '#1F1E1B' : '#2E2D29', pick: () => this.setState({ pv: Object.assign({}, pv, { [id]: k }) }) }; });
+      const putC = (nc) => this.setState({ pc: Object.assign({}, pc, { [id]: nc }) });
       const vars = col.map((p, i) => '--' + id + '-' + i + ':' + PAL[p][1]);
-      if (id === 'p2') for (let i = 0; i < 5; i++) vars.push('--p2-k' + i + ':' + PAL[(col[0] + i) % 9][1]);
+      if (MD) {
+        const vals = R.vals[id][per], uq = Array.from(new Set(vals)).sort((x, y) => y - x), order = shuf(9, seed * 7 + 3);
+        vals.forEach((x, i) => { let hx; const rest = id === 'p4' && i === vals.length - 1 && (mode === 'one' || mode === 'rand');
+          if (rest) hx = GRAY; else if (mode === 'rand') hx = PAL[order[i % 9]][1]; else if (mode === 'size') { const rk = uq.indexOf(x); hx = PAL[rk < col.length - 1 ? col[rk] : col[col.length - 1]][1]; } else if (mode === 'pn') hx = PAL[x >= 0 ? col[0] : col[1]][1]; else hx = PAL[col[0]][1];
+          vars.push('--' + id + '-k' + i + ':' + hx); });
+      }
       vars.push('--la:' + (lb === 1 ? 'none' : 'inline'), '--lx:' + (lb === 2 ? 'inline' : 'none'));
       v[id + 'vars'] = vars.join(';') + ';';
       v['p_' + id] = S.cpop === id; v[id + 'gearBg'] = S.cpop === id ? '#EFEEEB' : '#FFFFFF';
-      v[id + 'gear'] = () => this.setState({ cpop: S.cpop === id ? null : id });
-      R.slots[id].forEach((_, si) => { v[id + 'sw' + si] = PAL.map(([label, hex], p) => { const on = col[si] === p; return { label: label + (on ? ' (고름)' : ''), hex, on, ring: on ? '#1F1E1B' : '#FFFFFF', pick: () => this.setState({ pc: Object.assign({}, pc, { [id]: col.map((x, k) => (k === si ? p : x)) }) }) }; }); });
+      v[id + 'gear'] = () => this.setState({ cpop: S.cpop === id ? null : id, psel: null });
+      v[id + 'hasModes'] = !!MD;
+      v[id + 'modes'] = (MD || []).map(([k, label]) => ({ label, on: mode === k, bg: mode === k ? '#EFEEEB' : '#FFFFFF', ink: mode === k ? '#1F1E1B' : '#2E2D29', pick: () => this.setState({ pm: Object.assign({}, pm, { [id]: k }), psel: null }) }));
+      const labs = !MD ? R.slots[id] : mode === 'one' ? ['색'] : mode === 'rand' ? [] : mode === 'pn' ? ['이익', '손해'] : col.map((_, i) => (i < col.length - 1 ? (i + 1) + '위' : '나머지'));
+      const dg = S.pdrag && S.pdrag.id === id ? S.pdrag : null, nR = col.length - 1, canTrash = mode === 'size' && col.length > 2;
+      v[id + 'slots'] = labs.map((label, si) => {
+        const p = col[si], isRank = mode === 'size' && si < nR, skey = id + ':' + si, open = S.psel === skey && !dg;
+        let tf = 'none', op = 1, zi = 0, tr = 'translate .2s cubic-bezier(.2,.8,.2,1),transform .2s cubic-bezier(.2,.8,.2,1),opacity .15s ease';
+        if (dg && isRank) {
+          const bb = S.pover === 'trash' ? -1 : dg.b;
+          if (si === dg.si) { zi = 3; if (dg.gone) { tf = 'translateY(' + dg.dy + 'px) scale(0.2)'; op = 0; tr = 'translate .24s cubic-bezier(.5,0,.75,0),transform .24s cubic-bezier(.5,0,.75,0),opacity .24s ease-in'; } else { const tz = S.pover === 'trash'; tf = 'translateY(' + dg.dy + 'px)' + (tz ? ' scale(0.86)' : ''); op = tz ? 0.6 : 1; tr = dg.settle ? tr : 'transform .15s ease,opacity .15s ease'; } }
+          else if (bb < 0) { if (si > dg.si) tf = 'translateY(-' + PITCH + 'px)'; }
+          else if (dg.si < bb && si > dg.si && si <= bb) tf = 'translateY(-' + PITCH + 'px)';
+          else if (dg.si > bb && si < dg.si && si >= bb) tf = 'translateY(' + PITCH + 'px)';
+        }
+        // 끌기 = 숨기기 줄·열 끌기와 같은 방식(위아래로만, 끄는 줄이 따라오고 나머지가 비켜남), 휴지통에 놓으면 작아지며 빨려 들어감
+        const down = (e) => {
+          if (!isRank || (e && e.button) || typeof window === 'undefined') return;
+          const el = e.currentTarget, r0 = el.getBoundingClientRect(), sc = (r0.height / (el.offsetHeight || 1)) || 1, y0 = e.clientY, delOk = col.length > 2;
+          let moved = false, dy = 0, b = si, over = null;
+          const mv = (ev) => { const d = (ev.clientY - y0) / sc; if (!moved && Math.abs(d) < 4) return; moved = true; dy = Math.max(-si * PITCH, Math.min((nR - 1 - si) * PITCH, d)); b = Math.max(0, Math.min(nR - 1, Math.round(si + dy / PITCH))); const pz = el.closest('[data-pop]'), tz = pz && pz.querySelector('[data-trash]'), q = tz && tz.getBoundingClientRect(); over = delOk && q && ev.clientY >= q.top && ev.clientY <= q.bottom && ev.clientX >= q.left - 40 && ev.clientX <= q.right + 40 ? 'trash' : null; if (over) dy = d; this.setState({ pdrag: { id, si, dy, b, settle: false }, pover: over, psel: null }); };
+          const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (!moved) return; this._prkUp = Date.now();
+            if (over === 'trash') { let ty = dy; try { const tz = el.closest('[data-pop]').querySelector('[data-trash]'), t0 = tz.getBoundingClientRect(), rr = el.getBoundingClientRect(); ty = dy + ((t0.top + t0.height / 2) - (rr.top + rr.height / 2)) / sc; } catch (_) {} this.setState({ pdrag: { id, si, dy: ty, b, settle: true, gone: true }, pover: 'trash' }); setTimeout(() => { this.setState({ pdrag: null, pover: null }); putC(col.filter((_, k) => k !== si)); }, 250); return; }
+            this.setState({ pdrag: { id, si, dy: (b - si) * PITCH, b, settle: true }, pover: null });
+            setTimeout(() => { const arr = col.slice(0, -1), m = arr.splice(si, 1)[0]; arr.splice(b, 0, m); this.setState({ pdrag: null, pover: null }); if (b !== si) putC(arr.concat([col[col.length - 1]])); }, 210); };
+          window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+        };
+        let ty = 'none'; if (tf.indexOf('translateY(') === 0) { const e2 = tf.indexOf(')'); ty = '0 ' + tf.slice(11, e2); tf = tf.slice(e2 + 1).trim() || 'none'; }
+        return { label, hex: PAL[p][1], name: PAL[p][0], open, tf, ty, op, zi, tr, pe: dg ? 'none' : 'auto', cur: isRank ? 'grab' : 'pointer', down,
+          toggle: () => { if (this._prkUp && Date.now() - this._prkUp < 300) return; this.setState({ psel: open ? null : skey }); },
+          dots: PAL.map(([nm, hex], k) => ({ label: nm + (k === p ? ' (고름)' : ''), hex, on: k === p, ring: k === p ? '#1F1E1B' : '#FFFFFF', pick: () => putC(col.map((x, j) => (j === si ? k : x))) })) };
+      });
+      const dragging = !!dg;
+      v[id + 'trashOn'] = dragging && canTrash;
+      v[id + 'trashLine'] = S.pover === 'trash' ? '#9B2C20' : '#E58C82'; v[id + 'trashBg'] = S.pover === 'trash' ? '#FBE3DF' : '#FFFFFF'; v[id + 'trashTf'] = S.pover === 'trash' ? 'scale(1.05)' : 'none';
+      v[id + 'addOn'] = mode === 'size' && col.length < 6 && !(dragging && canTrash);
+      v[id + 'addRank'] = () => { const used = col.slice(0, -1); let k = 0; while (k < 9 && used.indexOf(k) >= 0) k++; this.setState({ psel: null }); putC(col.slice(0, -1).concat([k, col[col.length - 1]])); };
+      v[id + 'randOn'] = mode === 'rand';
+      v[id + 'shuffle'] = () => this.setState({ ps: Object.assign({}, ps, { [id]: seed + 1 }) });
       v[id + 'labs'] = ['기본', '없음', '모두'].map((label, i) => ({ label, on: lb === i, bg: lb === i ? '#EFEEEB' : '#FFFFFF', ink: lb === i ? '#1F1E1B' : '#2E2D29', pick: () => this.setState({ pl: Object.assign({}, pl, { [id]: i }) }) }));
-      v[id + 'reset'] = () => { const a = Object.assign({}, pc), b = Object.assign({}, pl); delete a[id]; delete b[id]; this.setState({ pc: a, pl: b }); };
+      v[id + 'reset'] = () => { const o = {}; [['pc', pc], ['pl', pl], ['pm', pm], ['ps', ps]].forEach(([k, m]) => { o[k] = Object.assign({}, m); delete o[k][id]; }); o.psel = null; this.setState(o); };
     });
     v.chartClick = (e) => { const t = e && e.target; if (S.cpop && t && t.closest && !t.closest('[data-pop]') && !t.closest('[data-gear]')) this.setState({ cpop: null }); };
     v.goFee = this.goTo(4, 0);
