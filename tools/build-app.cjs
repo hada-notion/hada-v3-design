@@ -30,6 +30,8 @@ const TRANS = ["pop", "prof", "bell", "pres", "open", "search", "searchOn", "tsO
 // 화면을 넘어갈 때 함께 넘기는 틀 상태
 const SYNC = ["wide", "side", "chat", "chatAuto", "ctab", "openId", "added", "draft", "cs", "rres", "rexp", "resolved"];
 fs.mkdirSync(DOCS + "app", { recursive: true });
+// 움직임 층(팝오버·서랍·목록·눌림·화면 바꿈 등) — 원본 tools/motion.js, 화면마다·입구에 같이 넣음
+const MOTION = "<script>" + fs.readFileSync(path.join(__dirname, "motion.js"), "utf8") + "</script>";
 let helm = "";
 for (const [id, file] of SCREENS) {
   const tmp = path.join(os.tmpdir(), "app-" + id + ".html");
@@ -111,7 +113,7 @@ draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
     html = html.split(BADGE).join('<span style="padding:2px 8px;border-radius:6px;background:{{roleBg}};color:{{roleInk}};font-size:12px;font-weight:500">{{roleName}}</span>');
     html = html.split(INFO).join(INFO + '<button type="button" role="menuitemcheckbox" aria-checked="{{roleOn}}" data-roletog="1" title="강사 계정으로 들어왔을 때 보이는 메뉴로 봅니다" style="height:40px;display:flex;align-items:center;gap:10px;padding:0 10px;border:0;border-radius:8px;background:transparent;font-size:14px;font-family:inherit;color:#1F1E1B;cursor:pointer;text-align:left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg><span style="flex:1">강사로 보기</span><span aria-hidden="true" style="position:relative;flex:none;width:32px;height:18px;border-radius:9px;background:{{roleSw}};transition:background .15s"><span style="position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.2);transform:translateX({{roleX}}px);transition:transform .15s"></span></span></button>');
     if (!html.includes("data-roletog")) console.warn("강사로 보기 스위치 못 넣음:", id); }
-  html = html.replace("</head>", css + "</head>").replace(/<\/body>\s*<\/html>\s*$/, child + "</body></html>");
+  html = html.replace("</head>", css + "</head>").replace(/<\/body>\s*<\/html>\s*$/, () => child + MOTION + "</body></html>");
   html = html.replace(/<title>[^<]*<\/title>/, "<title>하다 학원관리 v3 · " + id + "</title>");
   fs.writeFileSync(DOCS + "app/" + id + ".html", html);
 }
@@ -414,5 +416,5 @@ setInterval(()=>{ if(phHold||Date.now()<phPause||gEl.querySelector('.g-phbtn:hov
 show(cur); paint();
 })();
 </script>`;
-const page = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>하다 학원관리 v3 · 프로토타입</title>${helm}${css}</head><body><div id="out">${frames}</div>${gate}</body></html>`;
+const page = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>하다 학원관리 v3 · 프로토타입</title>${helm}${css}</head><body><div id="out">${frames}</div>${gate}${MOTION}</body></html>`;
 fs.writeFileSync(OUT, page); console.log("ok", page.length, SCREENS.map(([id]) => id).join(","));
