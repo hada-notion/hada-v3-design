@@ -22,6 +22,8 @@ const SCREENS = [
 require("./db-specs.cjs").forEach((sp) => SCREENS.push([sp.id, sp.file, [sp.m]]));
 // 강사로 보기(대표 261208): 매뉴얼 '관리자'(원장만 봄) 갈래는 강사에게 숨김
 const MENU21 = require("./parts/p21-menu.json").menu, MAN_I = MENU21.findIndex(([g]) => g === "매뉴얼"), ADM_I = MAN_I < 0 ? -1 : MENU21[MAN_I][1].findIndex(([x]) => x === "관리자");
+// 페이지 주소(#/큰 메뉴/메뉴): 기본 메뉴 이름표를 학생 표 원본의 menu 배열에서 읽음(대표 261208 "주소 붙여줘")
+const MENU = (() => { const src = fs.readFileSync(P + "Screens.dc.html", "utf8"), a = src.indexOf("const menu = ["), b = src.indexOf("];", src.indexOf("['매뉴얼'", a)); if (a < 0 || b < 0) throw new Error("메뉴 배열을 못 찾음"); return src.slice(a + 14, b).split("\n").map((ln) => /^\s*\['([^']+)', \[/.exec(ln)).filter(Boolean).map((m) => { const ln = m.input, items = []; const re = /\['([^']+)', '[^']*'\]/g; let x; while ((x = re.exec(ln))) items.push(x[1]); return [m[1], items]; }); })();
 const OWNER = {}; SCREENS.forEach(([id, , ms]) => ms.forEach(([a, b]) => { OWNER[a + "," + b] = id; }));
 // 잠깐 상태(팝오버·끌기·선택)는 저장하지 않음
 const TRANS = ["pop", "prof", "bell", "pres", "open", "search", "searchOn", "tsOn", "tsq", "prOpen", "prShow", "menu", "hm", "mm", "fm", "colDrag", "colRs", "colDx", "colSettle", "colB", "eDrag", "eDy", "eSettle", "eB", "dg", "dgA", "dgO", "ex", "undo", "adding", "plus", "selMsg", "showRes", "anc", "nwId", "replyTo", "rpick", "csOn", "csq", "csi", "vw", "none", "sel", "key", "cfg", "ask", "stack", "mode", "f_open", "f_adding", "nwu", "nt", "svK", "atT", "mkPop", "mkAsk", "flashNid", "mv", "cbFl", "am", "bk", "flashSet", "popAt", "tHide", "tmOpen", "tocAt", "mdT", "cpop", "drag", "over", "pdrag", "pover", "psel", "psnap", "rkSnap", "hday"];
@@ -221,7 +223,7 @@ const frames = SCREENS.map(([id]) => `<iframe id="f-${id}" data-src="app/${id}.h
 const gate = `<div id="gate" hidden></div>
 <script>
 (function(){
-const KEY='hada-v3-app', CKEY='hada-v3-cur', IDS=${JSON.stringify(SCREENS.map(([id]) => id))};
+const KEY='hada-v3-app', CKEY='hada-v3-cur', IDS=${JSON.stringify(SCREENS.map(([id]) => id))}, MENU=${JSON.stringify(MENU)}, OWNER=${JSON.stringify(OWNER)};
 let G={}; try{G=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){G={};}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G));}catch(e){}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -254,7 +256,15 @@ const gEl=document.getElementById('gate'), out=document.getElementById('out');
 let cur=localStorage.getItem(CKEY); if(IDS.indexOf(cur)<0) cur=IDS[0];
 const fr=id=>document.getElementById('f-'+id);
 const post=(id,m)=>{ const f=fr(id); if(f&&f.contentWindow) f.contentWindow.postMessage(Object.assign({hada:1},m),'*'); };
-const PEND={}, READY={}; let NAV=false, NAVT=null;   // 아직 안 불러온 화면에 보낼 이동(불러와서 ready가 오면 보냄)
+const PEND={}, READY={}; let NAV=false, NAVT=null;
+const CHART='학생 현황';
+const urlOf=(st)=>{ const g=MENU[st.rs]; if(!g||!g[1][st.ss]) return location.pathname+location.search; return '#/'+[g[0], g[1][st.ss]].concat(/:c$/.test(st.k)?[CHART]:[]).map(encodeURIComponent).join('/'); };
+const routeOf=(hash)=>{ const p=String(hash||'').split('#').join('').split('/').filter(Boolean).map(x=>{ try{ return decodeURIComponent(x); }catch(e){ return x; } }); if(p.length<2) return null;
+  const rs=MENU.findIndex(g=>g[0]===p[0]); if(rs<0) return null; const ss=MENU[rs][1].indexOf(p[1]); if(ss<0) return null;
+  const ch=rs+','+ss==='1,0'&&p[2]===CHART, id=ch?'stats':OWNER[rs+','+ss]; if(!id||IDS.indexOf(id)<0) return null;
+  return {id, rs, ss, k:rs+','+ss+(ch?':c':''), sync:(rs+','+ss==='1,0'&&!ch)?{stab:0}:{}}; };
+const goRoute=(R)=>{ NAV=true; clearTimeout(NAVT); NAVT=setTimeout(()=>{ NAV=false; },1500); const g={goto:1, rs:R.rs, ss:R.ss, sync:R.sync||{}}; if(READY[R.id]) post(R.id,g); else PEND[R.id]=g; show(R.id); };
+{ const R0=routeOf(location.hash); if(R0){ cur=R0.id; PEND[R0.id]={goto:1, rs:R0.rs, ss:R0.ss, sync:R0.sync}; NAV=true; } }   // 주소로 열면 그 메뉴부터   // 아직 안 불러온 화면에 보낼 이동(불러와서 ready가 오면 보냄)
 const load=id=>{ const f=fr(id); if(f&&!f.getAttribute('src')&&f.dataset.src) f.setAttribute('src',f.dataset.src); };
 function show(id){ cur=id; load(id); try{localStorage.setItem(CKEY,id);}catch(e){} IDS.forEach(x=>{ fr(x).classList.toggle('on',x===id); post(x,{act:x===id}); }); const f=fr(id); try{ f.focus(); f.contentWindow.focus(); }catch(e){} }
 window.addEventListener('message',e=>{ const m=e.data; if(!m||!m.hada||!m.from) return;
@@ -262,11 +272,10 @@ window.addEventListener('message',e=>{ const m=e.data; if(!m||!m.hada||!m.from) 
   if(m.ready){ READY[m.from]=1; if(typeof hookFrame==='function') hookFrame(fr(m.from)); if(G.br!=null) post(m.from,{setCur:G.br}); if(PEND[m.from]){ post(m.from,PEND[m.from]); delete PEND[m.from]; } post(m.from,{act:m.from===cur}); return; }
   // 뒤로가기·앞으로가기(대표 261208 "홈에서 클릭해서 이동했을 때 뒤로가기 하면 다시 홈으로 안 가네"): 메뉴가 바뀔 때마다 브라우저 기록에 한 칸
   if(m.at && m.from===cur){ const st={hada:1, id:m.from, k:m.at, rs:m.rs, ss:m.ss, stab:m.stab}, h=history.state;
-    if(!h||!h.hada||NAV) { history.replaceState(st,''); NAV=false; } else if(h.k!==st.k||h.id!==st.id) history.pushState(st,''); return; }
+    if(!h||!h.hada||NAV) { history.replaceState(st,'',urlOf(st)); NAV=false; } else if(h.k!==st.k||h.id!==st.id) history.pushState(st,'',urlOf(st)); return; }
   if(m.go && IDS.indexOf(m.go)>=0 && m.from===cur){ const g={goto:1, rs:m.rs, ss:m.ss, sync:m.sync}; if(READY[m.go]) post(m.go,g); else PEND[m.go]=g; show(m.go); }
 });
-window.addEventListener('popstate',e=>{ const h=e.state; if(!h||!h.hada||IDS.indexOf(h.id)<0) return; NAV=true; clearTimeout(NAVT); NAVT=setTimeout(()=>{ NAV=false; },1500);
-  const g={goto:1, rs:h.rs, ss:h.ss, sync:(h.k==='1,0'&&h.stab!=null)?{stab:h.stab}:{}}; if(READY[h.id]) post(h.id,g); else PEND[h.id]=g; show(h.id); });
+window.addEventListener('popstate',e=>{ const h=e.state; if(h&&h.hada&&IDS.indexOf(h.id)>=0){ goRoute({id:h.id, rs:h.rs, ss:h.ss, sync:(h.k==='1,0'&&h.stab!=null)?{stab:h.stab}:{}}); return; } const R=routeOf(location.hash); if(R) goRoute(R); });
 // 관 선택(C-S02): 로그인 뒤 관이 여러 개일 때만(하나면 paint에서 바로 들어감). 고른 관을 모든 화면 틀의 관 칸(cur)으로 넘김. -1 = 전체 관
 const PH={0:${JSON.stringify(PHOTOS.uri(PHOTOS.main))},1:${JSON.stringify(PHOTOS.uri(PHOTOS.second))}};   // 관 번호 → 외관 사진(없는 관은 파랑 바탕)
 const PH0=Object.assign({},PH); Object.assign(PH,G.phOwn||{});   // 시제품: 올린 사진은 이 브라우저에만(실제: 서버 저장소 + 관 정보 '외관 사진' 칸)
