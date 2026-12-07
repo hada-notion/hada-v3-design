@@ -97,7 +97,7 @@ const c02 = card("02", "열고 닫기 · 놓이는 자리", "날짜 입력칸 ·
     st("아래로 (기본)", anchorDown),
     st("위로 (아래 공간 모자람)", anchorUp),
   ].join("")) + ul([
-    "닫힘: 날짜를 고름 · 바깥 누름 · Esc · 칸에서 Tab으로 떠남. 닫혀도 커서는 입력칸에 남습니다(Esc면 고르기 전 값 그대로).",
+    "닫힘: 날짜를 고름 · 바깥 누름 · Esc · 칸에서 Tab으로 떠남(일정 칸은 첫 Tab이 시각 넣기 — 09). 닫혀도 커서는 입력칸에 남습니다(Esc면 고르기 전 값 그대로).",
     "열려 있는 동안 아이콘이 파랑, 입력칸은 포커스 링. 입력칸에 글자를 치면 달력이 그 날짜로 따라 움직입니다(2026.12 → 12월로).",
     "보조창 안에서 열어도 z-index 100 — 보조창(그 아래 층) 위로 뜨고 보조창 밖까지 나와도 잘리지 않습니다. 전체 덮개(200)보다는 아래.",
     "한 화면에 팝오버는 하나만. 다른 팝오버가 열리면 먼저 것은 닫힘.",
@@ -187,6 +187,8 @@ const c07 = card("07", "키보드 · 읽기 프로그램", "팝오버가 열려 
     [`${kbd("Enter")} ${kbd("Space")}`, "포커스 날 고름 → 닫힘(기간은 시작·끝 차례)"],
     [`${kbd("Esc")}`, "닫고 입력칸으로, 값은 그대로"],
     [`${kbd("T")}`, "오늘로"],
+    [`${kbd("Shift")} + ${kbd("←")} ${kbd("→")} ${kbd("↑")} ${kbd("↓")}`, "일정 칸: 고른 날부터 기간으로 늘림 (09)"],
+    [`${kbd("Tab")}`, "일정 칸: 날짜 뒤에 시각 칸 생김 (09)"],
   ], [150, 360])) + ul([
     "포커스 링 = 칸 안쪽 2px 파랑(고른 날 채움과 겹쳐도 보임). 고를 수 없는 날은 방향키로 건너뜁니다.",
     "role=dialog · 날짜 칸 role=gridcell, aria-selected·aria-disabled. 공휴일 이름은 읽기 글에 함께.",
@@ -202,11 +204,37 @@ const c08 = card("08", "쓰는 곳 · 칸마다 다른 것", "앱 화면을 만�
     ["수업 일정 옮기기(이번 주만)", "한 날짜", "날짜", "그 주 밖", "오늘"],
     ["휴원 · 방학 기간", "시작일 · 종료일 칸 둘", "날짜", "다른 칸 날짜 너머", "오늘 · 지우기"],
     ["수강료 · 리포트 기간", "시작일 · 종료일 칸 둘", "날짜", "다른 칸 날짜 너머", "오늘 · 지우기"],
+    ["일정 · 할 일 (09)", "날짜 한 칸 → 시각 · 기간", "날짜", "없음", "오늘 · 지우기"],
     ["출결 · 일정 머리 날짜 이동 (05)", "한 날짜 / 주", "보기 단위", "없음", "오늘 / 이번 주"],
   ], [240, 120, 110, 130, 140])) + ul([
     "<b>261208 대표 결정</b> ① 기간은 [시작일] - [종료일] 독립된 두 칸(표는 두 열) — 시작일만·종료일만 있는 기간이 있어, 날짜 하나만 적어도 어느 쪽인지 바로 보이게. 빠른 고르기 칩 없음. ② 화면 머리 주 보기는 주 줄 전체를 고름. ③ 기간 글자는 물결(~) 대신 대시(-): \"12월 6일 - 12일\".",
     "앱에는 이미 학생 추가 생년월일 달력(층 100, 연도 목록, 바깥 누름 닫힘)이 있음 — 이 시트대로 공용 하나로 바꿔 다른 칸에 그대로 씀.",
   ]), true);
 
-L.fs.writeFileSync(process.argv[2], page("C-P19 · 날짜 고르기 팝오버", "C-P19 · 날짜 고르기 팝오버 — 한 날짜 · 연도/월 · 기간 · 날짜 이동", "날짜를 받는 모든 칸과 화면 머리 날짜 이동이 함께 쓰는 공용 팝오버(C-P14 06 생년월일 달력에서 뗌). 날짜 칸 색 규칙은 CalParts, 입력칸은 C-P04a, 선은 C-P17, 팝오버 층 z-index 100. 예시 데이터만 사용(기준일 2026.12.08).", [c01, c02, c03, c04, c05, c06, c07, c08].join("\n"), process.argv[3] || 3200));
+// 09 일정 날짜 칸 — 날짜 한 칸에서 Tab = 시각, Shift = 기간
+const SW = 332;
+// 마디: { t, ph, on } / 사이 글자: "|" 시각, "-" 기간
+const seg = (p) => `<span style="padding:1px 2px;border-radius:3px;${p.on ? `background:${SEL};box-shadow:0 -2px 0 ${A} inset;` : ""}color:${p.t ? INK : PH}">${p.t || p.ph}${p.caret ? `<span style="display:inline-block;width:1.5px;height:16px;background:${INK};margin-left:1px;vertical-align:middle"></span>` : ""}</span>`;
+const sep = (c) => `<span style="color:${c === "|" ? BD : G};padding:0 2px">${c}</span>`;
+const evBox = (parts, focus = true) => `<div style="width:${SW}px;height:44px;box-sizing:border-box;border:1px solid ${focus ? A : BD};${focus ? `box-shadow:0 0 0 3px ${RING};` : ""}background:#FFFFFF;border-radius:8px;padding:0 12px;display:flex;align-items:center;gap:4px;font-size:14px;white-space:nowrap"><span style="flex:1;min-width:0;display:flex;align-items:center;gap:2px;overflow:hidden">${parts.map((x) => (typeof x === "string" ? sep(x) : seg(x))).join("")}</span>${focus ? calIcOn : calIc}</div>`;
+const hint = (t) => `<div style="display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:${G};line-height:1.6">${t}</div>`;
+const D = (t, on, caret) => ({ t, on, caret }), TM = (t, on, caret) => ({ t, on, caret, ph: "HH:mm" });
+const timeList = (sel) => shell(`<div style="display:flex;align-items:center;margin-bottom:6px;padding:4px 6px"><span style="flex:1;font-size:14px;font-weight:700">12월 8일 (화) 시각</span><span style="font-size:12px;color:${G}">24시간</span></div><div style="display:flex;flex-direction:column;gap:2px;max-height:196px;overflow:hidden;position:relative">${["14:00", "14:30", "15:00", "15:30", "16:00", "16:30"].map((t) => `<span style="height:30px;display:flex;align-items:center;padding:0 10px;border-radius:6px;font-size:13px;${t === sel ? `background:${A};color:#FFFFFF;font-weight:700` : `color:${INK}`}">${t}</span>`).join("")}<span style="position:absolute;left:0;right:0;bottom:0;height:18px;background:linear-gradient(rgba(255,255,255,0),#FFFFFF)"></span></div>` + foot("지금", "시각 빼기"));
+const c09 = card("09", "일정 날짜 칸 — 날짜 하나에서 시각 · 기간으로 늘리기", "일정 · 할 일처럼 \"하루, 시각, 기간\" 어느 것이든 될 수 있는 칸. 꼭 기간인 것(휴원·수강료 기간)은 04 두 칸.", "기본은 날짜만 고르는 칸 하나. <b>Enter</b> = 날짜만으로 끝. <b>Tab</b> = 날짜 뒤에 시각 마디 \"| HH:mm\"가 생김. <b>Shift + 클릭 / Shift + 방향키</b> = 고른 날부터 기간으로 늘어남(\"시작 - 종료\"). 칸 하나 안에서 마디로 나뉘어 시작·종료가 늘 구분됨.",
+  well([
+    st("1 날짜만 — Enter로 끝", col(evBox([D("2026.12.08", true, true)]) + hint("Enter 날짜만 · Tab 시각 넣기 · Shift+클릭 기간") + cal(2026, 11, { sel: 8 }), 6), SW),
+    st("2 Tab — 시각 마디가 생기고 커서가 그리로", col(evBox([D("2026.12.08"), "|", TM("", true, true)]) + hint("숫자 4개만 쳐도 됨(1500 → 15:00) · 다시 Tab = 칸을 떠남 · 빈 시각에서 Backspace = 시각 마디 없앰") + timeList("15:00"), 6), SW),
+    st("3 날짜 + 시각", col(evBox([D("2026.12.08"), "|", TM("15:00")], false) + note("캘린더에는 \"시각 — 점 + 색\"(CalParts)으로 놓임"), 6), SW),
+    st("4 Shift + 클릭 — 기간", col(evBox([D("2026.12.08"), "-", D("2026.12.10", true)]) + hint("시작은 처음 고른 날 · Shift+클릭한 날이 종료 · Shift+방향키로 하루씩 늘이고 줄임") + cal(2026, 11, { range: [8, 10] }), 6), SW),
+    st("5 기간 + 시각 (마디마다 Tab)", col(evBox([D("2026.12.08"), "|", TM("15:00"), "-", D("2026.12.10"), "|", TM("17:00", true, true)]) + note("Tab 순서: 시작 날짜 → 시작 시각 → 종료 날짜 → 종료 시각 → 칸을 떠남. 시작에 시각을 넣으면 종료에도 시각 마디가 함께 생김"), 6), SW),
+    st("6 오류 — 종료가 시작보다 앞", col(`<div style="width:${SW}px;height:44px;box-sizing:border-box;border:1px solid ${ERR};background:#FFFFFF;border-radius:8px;padding:0 12px;display:flex;align-items:center;gap:2px;font-size:14px;white-space:nowrap">${seg(D("2026.12.10"))}${sep("-")}${seg(D("2026.12.08"))}<span style="flex:1"></span>${calIc}</div>` + errLine("종료(12.08)가 시작(12.10)보다 앞입니다."), 6), SW),
+  ].join("")) + ul([
+    "왜: 일정은 \"시작일 또는 기간\", 때로는 시각까지 — 칸을 처음부터 넷(시작 날짜·시각·종료 날짜·시각)으로 두면 하루짜리 일정에 빈 칸이 많아짐. 날짜 하나로 시작해 필요할 때만 Tab·Shift로 늘림(261208 대표 제안). 노션 날짜 칸의 \"종료일·시간 포함\" 토글을 키 하나로 대신함.",
+    "마디: 지금 고치는 마디는 옅은 파랑 바탕 + 아래 2px 파랑. 날짜와 시각 사이는 회색 \"|\", 시작과 종료 사이는 대시 \"-\"(물결 쓰지 않음). 마디를 누르면 그 마디만 고침.",
+    "Tab이 시각을 넣는 것은 일정 칸에서만. 다른 날짜 칸(생년월일 등)은 Tab = 다음 칸. 시각 마디 없애기: 빈 시각에서 Backspace, 또는 시각 목록 아래 \"시각 빼기\".",
+    "기간 줄이기: 종료 마디를 지우면 다시 하루. 시각은 24시간 · 목록은 30분 간격, 직접 치면 1분 단위.",
+    "표에서는 일정 날짜 한 열(\"12.08 15:00 - 12.10 17:00\"). 꼭 기간인 것만 시작일 열 · 종료일 열 따로(04).",
+  ]), true);
+
+L.fs.writeFileSync(process.argv[2], page("C-P19 · 날짜 고르기 팝오버", "C-P19 · 날짜 고르기 팝오버 — 한 날짜 · 연도/월 · 기간 · 날짜 이동", "날짜를 받는 모든 칸과 화면 머리 날짜 이동이 함께 쓰는 공용 팝오버(C-P14 06 생년월일 달력에서 뗌). 날짜 칸 색 규칙은 CalParts, 입력칸은 C-P04a, 선은 C-P17, 팝오버 층 z-index 100. 예시 데이터만 사용(기준일 2026.12.08).", [c01, c02, c03, c04, c09, c05, c06, c07, c08].join("\n"), process.argv[3] || 3200));
 console.log("ok");
