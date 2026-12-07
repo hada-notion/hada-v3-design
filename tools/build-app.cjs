@@ -20,6 +20,8 @@ const SCREENS = [
 ];
 // DB 표 화면들(학생 표 엔진, tools/gen-db.cjs · db-specs.cjs) — 메뉴 순서대로 뒤에 붙임
 require("./db-specs.cjs").forEach((sp) => SCREENS.push([sp.id, sp.file, [sp.m]]));
+// 강사로 보기(대표 261208): 매뉴얼 '관리자'(원장만 봄) 갈래는 강사에게 숨김
+const MENU21 = require("./parts/p21-menu.json").menu, MAN_I = MENU21.findIndex(([g]) => g === "매뉴얼"), ADM_I = MAN_I < 0 ? -1 : MENU21[MAN_I][1].findIndex(([x]) => x === "관리자");
 const OWNER = {}; SCREENS.forEach(([id, , ms]) => ms.forEach(([a, b]) => { OWNER[a + "," + b] = id; }));
 // 잠깐 상태(팝오버·끌기·선택)는 저장하지 않음
 const TRANS = ["pop", "prof", "bell", "pres", "open", "search", "searchOn", "tsOn", "tsq", "prOpen", "prShow", "menu", "hm", "mm", "fm", "colDrag", "colRs", "colDx", "colSettle", "colB", "eDrag", "eDy", "eSettle", "eB", "dg", "dgA", "dgO", "ex", "undo", "adding", "plus", "selMsg", "showRes", "anc", "nwId", "replyTo", "rpick", "csOn", "csq", "csi", "vw", "none", "sel", "key", "cfg", "ask", "stack", "mode", "f_open", "f_adding", "nwu", "nt", "svK", "atT", "mkPop", "mkAsk", "flashNid", "mv", "cbFl", "am", "bk", "flashSet", "popAt", "tHide", "tmOpen", "tocAt", "mdT", "cpop", "drag", "over", "pdrag", "pover", "psel", "psnap", "rkSnap"];
@@ -69,6 +71,14 @@ let svT=null; const persist=()=>{ clearTimeout(svT); svT=setTimeout(()=>{ try{ c
 const oSet=comp.setState.bind(comp); comp.setState=function(o,cb){ oSet(o,cb); persist(); };
 const orig=comp.renderVals.bind(comp); comp.renderVals=function(){ const v=orig(); v.outPick=()=>send({logout:1}); return v; };
 document.addEventListener('click',e=>{ const m=e.target.closest('[role="menuitem"]'); if(m && /로그아웃/.test(m.textContent)) send({logout:1}); },true);
+/* 강사로 보기(대표 261208): 매뉴얼 '관리자'(원장만 봄) 갈래는 강사에게 숨김 — 하위 메뉴에서 빼고, 주소로 와도 첫 갈래. 역할은 브라우저에 하나(모든 화면 같음) */
+const RKEY='hada-v3-role', MAN=${MAN_I}, ADM=${ADM_I};
+const isT=()=>{ try{ return localStorage.getItem(RKEY)==='강사'; }catch(e){ return false; } };
+const o3=comp.renderVals.bind(comp); comp.renderVals=function(){ const t=isT(), st=comp.state; if(t && MAN>=0 && (st.rs??1)===MAN && (st.ss??0)===ADM) comp.state=Object.assign({}, st, {ss:0});
+  const v=o3(); Object.assign(v, { roleName:t?'강사':'관리자', roleBg:t?'#DDF1E3':'#E1EAFB', roleInk:t?'#1E6B3A':'#2349A3', roleOn:t?'true':'false', roleSw:t?'#2F4FA8':'#CFCCC5', roleX:t?'14':'0' });
+  if(t && MAN>=0 && (comp.state.rs??1)===MAN && Array.isArray(v.subs)) v.subs=v.subs.filter(x=>x.label!=='관리자'); return v; };
+document.addEventListener('click',e=>{ if(!e.target.closest('[data-roletog]')) return; e.stopPropagation(); try{ localStorage.setItem(RKEY, isT()?'원장':'강사'); }catch(x){} draw(); },true);
+window.addEventListener('storage',e=>{ if(e.key===RKEY) draw(); });
 /* 사이드 메뉴 아래 [메뉴 편집] = 설정 > DB 관리 > 메뉴 편집 탭(대표 261208) */
 document.addEventListener('click',e=>{ const b=e.target.closest('aside[aria-label="사이드 메뉴"] button'); if(!b || b.textContent.trim()!=='메뉴 편집') return; e.stopPropagation();
   const st=comp.state, sTab=Object.assign({}, st.sTab||{}, {4:1});
@@ -81,6 +91,10 @@ window.addEventListener('message',e=>{ const d=e.data; if(!d||!d.hada||d.from) r
 draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
 })();
 </script>`;
+  { const BADGE = '<span style="padding:2px 8px;border-radius:6px;background:#E1EAFB;color:#2349A3;font-size:12px;font-weight:500">관리자</span>', INFO = "Google 계정으로 로그인됨</div>";
+    html = html.split(BADGE).join('<span style="padding:2px 8px;border-radius:6px;background:{{roleBg}};color:{{roleInk}};font-size:12px;font-weight:500">{{roleName}}</span>');
+    html = html.split(INFO).join(INFO + '<button type="button" role="menuitemcheckbox" aria-checked="{{roleOn}}" data-roletog="1" title="강사 계정으로 들어왔을 때 보이는 메뉴로 봅니다" style="height:40px;display:flex;align-items:center;gap:10px;padding:0 10px;border:0;border-radius:8px;background:transparent;font-size:14px;font-family:inherit;color:#1F1E1B;cursor:pointer;text-align:left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg><span style="flex:1">강사로 보기</span><span aria-hidden="true" style="position:relative;flex:none;width:32px;height:18px;border-radius:9px;background:{{roleSw}};transition:background .15s"><span style="position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.2);transform:translateX({{roleX}}px);transition:transform .15s"></span></span></button>');
+    if (!html.includes("data-roletog")) console.warn("강사로 보기 스위치 못 넣음:", id); }
   html = html.replace("</head>", css + "</head>").replace(/<\/body>\s*<\/html>\s*$/, child + "</body></html>");
   html = html.replace(/<title>[^<]*<\/title>/, "<title>하다 학원관리 v3 · " + id + "</title>");
   fs.writeFileSync(DOCS + "app/" + id + ".html", html);
