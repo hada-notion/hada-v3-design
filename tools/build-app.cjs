@@ -37,7 +37,7 @@ const ID=${JSON.stringify(id)}, SKEY='hada-v3-screen-'+ID, VER=1, OWNER=${JSON.s
 const TRANS=${JSON.stringify(TRANS)}, SYNC=${JSON.stringify(SYNC)};
 const send=(m)=>{ try{ parent.postMessage(Object.assign({hada:1,from:ID},m),'*'); }catch(e){} };
 try{ if(ID==='stu'&&!localStorage.getItem(SKEY)&&localStorage.getItem('hada-v3-screen')) localStorage.setItem(SKEY, localStorage.getItem('hada-v3-screen')); }catch(e){}
-try{ const sv=JSON.parse(localStorage.getItem(SKEY)||'null'); if(sv&&sv.v===VER&&sv.s){ TRANS.forEach(k=>delete sv.s[k]); if(sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.filter(x=>String(x.name||'').trim()); Object.assign(comp.state, sv.s); } }catch(e){}
+try{ const sv=JSON.parse((localStorage.getItem(SKEY)||'null').replace(/신규문의/g,'신규학생')); if(sv&&sv.v===VER&&sv.s){ TRANS.forEach(k=>delete sv.s[k]); if(sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.filter(x=>String(x.name||'').trim()); Object.assign(comp.state, sv.s); } }catch(e){}
 let active=false, lastKey=null;
 const mark=()=>{ const st=comp.state, k=st.rs+','+st.ss, own=OWNER[k];
   document.body.dataset.built = own===ID ? '1' : (own ? '2' : '0');

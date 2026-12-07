@@ -481,7 +481,7 @@ class Component extends DCLogic {
       rail: menu.map(([label, subs], i) => ({ label, icon: RI[i], weight: i === 1 ? 700 : 500, ink: i === 1 ? accent : '#2E2D29', bg: i === 1 ? '#E8EDF8' : 'transparent' })),
       subs: menu[1][1].map(([s, icon], j) => ({ label: s, icon, weight: j === 1 ? 700 : 500, bg: j === 1 ? '#E3E1DC' : 'transparent' })),
       people: [['A', '#E1EAFB', '#2349A3'], ['B', '#DDF1E3', '#1E6B3A'], ['C', '#FDEBD9', '#8A4A0B']].map(([ini, bg, ink], i) => ({ ini, bg, ink, ml: i === 0 ? 0 : -8 })),
-      stuTabs: ['재원생 4', '신규문의 1', '수강 예정 1', '등록 보류 1', '퇴원 1', '학생 현황', '전체 8'].map((label, i) => ({ label, ip: i === 5 ? 'M18 20V10M12 20V4M6 20v-6' : 'M3 5h18v14H3zM3 10h18M9 5v14', on: i === 5, line: i === 5 ? accent : 'transparent', ink: i === 5 ? '#1F1E1B' : '#6B6962', weight: i === 5 ? 700 : 500, pick: () => {} })),
+      stuTabs: ['재원생 4', '신규학생 1', '수강 예정 1', '등록 보류 1', '퇴원 1', '학생 현황', '전체 8'].map((label, i) => ({ label, ip: i === 5 ? 'M18 20V10M12 20V4M6 20v-6' : 'M3 5h18v14H3zM3 10h18M9 5v14', on: i === 5, line: i === 5 ? accent : 'transparent', ink: i === 5 ? '#1F1E1B' : '#6B6962', weight: i === 5 ? 700 : 500, pick: () => {} })),
       headTools: [
         { label: '필터', icon: 'M22 3H2l8 9.5V19l4 2v-8.5z', i: 0 },
         { label: '인쇄', icon: 'M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z', i: 1 }

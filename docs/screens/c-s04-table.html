@@ -125,7 +125,7 @@ button{font-family:inherit}
 </div>
 <div style="display:flex;align-items:center;gap:2px;padding-bottom:4px">
 <sc-if value="{{dAny}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:4px"><button type="button" onClick="{{dirtyResetAll}}" aria-label="바뀐 도구 모두 초기화" style="height:30px;padding:0 10px;box-sizing:border-box;border:0;border-radius:6px;background:transparent;font-family:inherit;font-size:13px;color:#6B6962;cursor:pointer;white-space:nowrap">초기화</button><button type="button" onClick="{{dirtySaveAll}}" aria-label="바뀐 도구 모두 저장" style="height:30px;padding:0 14px;box-sizing:border-box;border:0;border-radius:6px;background:#2F4FA8;font-family:inherit;font-size:13px;font-weight:500;color:#FFFFFF;cursor:pointer;white-space:nowrap">저장</button><span aria-hidden="true" style="width:1px;height:20px;background:#E3E1DC;margin:0 6px 0 4px"></span></span></sc-if><sc-if value="{{tsOn}}" hint-placeholder-val="{{ false }}"><span style="width:260px;height:36px;box-sizing:border-box;padding:0 4px 0 10px;border:1px solid {{accent}};box-shadow:0 0 0 3px #DCE5F8;border-radius:8px;background:#FFFFFF;display:flex;align-items:center;gap:8px;margin-right:4px"><input type="text" aria-label="이 화면 검색" value="{{tsq}}" onInput="{{typeTs}}" placeholder="이 화면에서 검색" style="flex:1;min-width:0;border:0;outline:0;font-size:14px;font-family:inherit;background:transparent"><button type="button" onClick="{{closeTs}}" aria-label="검색 닫기" style="width:28px;height:28px;border:0;background:transparent;cursor:pointer;color:#6B6962;font-size:16px;font-family:inherit">&#215;</button></span></sc-if><sc-for list="{{tools}}" as="b" hint-placeholder-count="4"><button type="button" onClick="{{b.pick}}" aria-label="{{b.label}}" aria-pressed="{{b.on}}" style="position:relative;width:36px;height:36px;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:8px;background:{{b.bg}};color:{{b.ic}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{b.icon}}"></path></svg><sc-if value="{{b.bd}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:1px;right:1px;min-width:14px;height:14px;padding:0 3px;box-sizing:border-box;border-radius:7px;background:{{b.bc}};color:#FFFFFF;font-size:10px;font-weight:700;line-height:14px;text-align:center">{{b.bt}}</span></sc-if></button></sc-for>
-<span class="addw" style="position:relative;margin-left:6px;display:flex"><button type="button" onClick="{{addPick}}" style="height:36px;padding:0 14px;border:0;cursor:pointer;font-family:inherit;border-radius:8px;background:{{accent}};color:#FFFFFF;font-size:13px;font-weight:500;display:flex;align-items:center;white-space:nowrap">+ 학생 추가</button><sc-if value="{{addTipOn}}" hint-placeholder-val="{{ false }}"><span role="tooltip" class="addtip" style="position:absolute;right:0;top:calc(100% + 6px);z-index:100;padding:6px 10px;border-radius:6px;background:#1F1E1B;color:#FFFFFF;font-size:12px;white-space:nowrap;pointer-events:none">신규문의 탭에서 추가합니다</span></sc-if></span>
+<span class="addw" style="position:relative;margin-left:6px;display:flex"><button type="button" onClick="{{addPick}}" style="height:36px;padding:0 14px;border:0;cursor:pointer;font-family:inherit;border-radius:8px;background:{{accent}};color:#FFFFFF;font-size:13px;font-weight:500;display:flex;align-items:center;white-space:nowrap">+ 학생 추가</button><sc-if value="{{addTipOn}}" hint-placeholder-val="{{ false }}"><span role="tooltip" class="addtip" style="position:absolute;right:0;top:calc(100% + 6px);z-index:100;padding:6px 10px;border-radius:6px;background:#1F1E1B;color:#FFFFFF;font-size:12px;white-space:nowrap;pointer-events:none">신규학생 탭에서 추가합니다</span></sc-if></span>
 </div>
 </div>
 </div>
@@ -311,7 +311,7 @@ button{font-family:inherit}
 <span style="width:1px;height:20px;background:#E3E1DC;margin:0 4px"></span>
 <button type="button" class="lbb" onClick="{{barClear}}" aria-label="선택 해제" title="선택 해제 (Esc)" style="width:32px;height:32px;border:0;border-radius:6px;background:transparent;cursor:pointer;color:#6B6962;display:flex;align-items:center;justify-content:center;padding:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
 </div></sc-if>
-<sc-if value="{{mvOn}}" hint-placeholder-val="{{ false }}"><div data-sel="1" role="status" style="position:absolute;left:50%;bottom:{{mvB}}px;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:10px;height:40px;box-sizing:border-box;padding:0 6px 0 16px;border-radius:8px;background:#1F1E1B;color:#FFFFFF;font-size:13px;white-space:nowrap"><span style="padding-right:10px">신규문의 탭으로 옮겨 추가합니다</span><button type="button" onClick="{{mvBack}}" style="height:28px;padding:0 10px;border:0;border-radius:6px;background:rgba(255,255,255,0.12);color:#FFFFFF;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit">{{mvBackT}}</button></div></sc-if>
+<sc-if value="{{mvOn}}" hint-placeholder-val="{{ false }}"><div data-sel="1" role="status" style="position:absolute;left:50%;bottom:{{mvB}}px;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:10px;height:40px;box-sizing:border-box;padding:0 6px 0 16px;border-radius:8px;background:#1F1E1B;color:#FFFFFF;font-size:13px;white-space:nowrap"><span style="padding-right:10px">신규학생 탭으로 옮겨 추가합니다</span><button type="button" onClick="{{mvBack}}" style="height:28px;padding:0 10px;border:0;border-radius:6px;background:rgba(255,255,255,0.12);color:#FFFFFF;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit">{{mvBackT}}</button></div></sc-if>
 <sc-if value="{{ntOn}}" hint-placeholder-val="{{ false }}"><div data-sel="1" role="status" style="position:absolute;left:50%;bottom:{{ntB}}px;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:10px;height:40px;box-sizing:border-box;padding:0 6px 0 16px;border-radius:8px;background:#1F1E1B;color:#FFFFFF;font-size:13px;white-space:nowrap"><span style="padding-right:10px">{{ntText}}</span><sc-if value="{{ntCan}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ntUndo}}" style="height:28px;padding:0 10px;border:0;border-radius:6px;background:rgba(255,255,255,0.12);color:#FFFFFF;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit">되돌리기</button></sc-if></div></sc-if>
 </main>
 
@@ -721,7 +721,7 @@ class Component extends DCLogic {
     v.cardSecs = secs; v.cardMin = [150, 190, 250][VW.cs] || 190; v.cardInd = nL ? (nL - 1) * 16 : 0;
     this._cgrid = secs.filter((g) => g.cards.length).map((g) => g.cards.map((c) => c.name));
     // 빈 화면: 필터·검색 결과 0명 / 이 탭에 학생 0명 (C-S13 상태 부품 모양)
-    const q = (S.tsq || '').trim(), nf = CF.fl.rules.length, TN = ['재원생', '신규문의', '수강 예정', '등록 보류', '퇴원', '학생 현황', '전체'][stab];
+    const q = (S.tsq || '').trim(), nf = CF.fl.rules.length, TN = ['재원생', '신규학생', '수강 예정', '등록 보류', '퇴원', '학생 현황', '전체'][stab];
     v.emptyOn = !chartTab && shown.length === 0; if (v.emptyOn) { v.tblOn = false; v.cardsOn = false; }
     if (base.length === 0) Object.assign(v, { emIc: 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', emTitle: '아직 학생이 없습니다', emSub: TN + ' 탭에 학생이 없습니다. 첫 학생을 추가해 시작하세요.', emBtn: '+ 학생 추가', emBd: '0', emBg: accent, emInk: '#FFFFFF', emAct: () => this.addNew() });
     else Object.assign(v, { emIc: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35', emTitle: '조건에 맞는 학생이 없습니다', emSub: '걸린 조건: ' + [q ? "검색어 '" + q + "'" : '', nf ? '필터 ' + nf + '개' : ''].filter(Boolean).join(' · '), emBtn: '필터 지우기', emBd: '1px solid #CFCCC5', emBg: '#FFFFFF', emInk: '#1F1E1B', emAct: () => { this.setCfg({ fl: { m: CF.fl.m, rules: [] } }, { tsq: '' }); this.flash('검색·필터를 지웠습니다'); } });
@@ -749,14 +749,14 @@ class Component extends DCLogic {
     return v;
   }
   // 학생 데이터 (예시) + 로컬 덧씌움: 복제·보류로 옮기기·휴지통·새 학생 (실제 저장·삭제 없음)
-  TS() { return ['재원', '신규문의', '수강 예정', '등록 보류', '퇴원']; }
+  TS() { return ['재원', '신규학생', '수강 예정', '등록 보류', '퇴원']; }
   gradeC() { return { '초6': ['#FDEBD9', '#8A4A0B'], '중1': ['#DDF1E3', '#1E6B3A'], '중2': ['#E1EAFB', '#2349A3'], '중3': ['#ECE3F8', '#5B3499'], '고1': ['#D8F0EE', '#14625D'] }; }
-  stC() { return { '재원': '#1E6B3A', '신규문의': '#2349A3', '수강 예정': '#2349A3', '등록 보류': '#8A4A0B', '퇴원': '#6B6962' }; }
+  stC() { return { '재원': '#1E6B3A', '신규학생': '#2349A3', '수강 예정': '#2349A3', '등록 보류': '#8A4A0B', '퇴원': '#6B6962' }; }
   stuData0() {
     return [
       { name: '김서연', school: '서현중', grade: '중2', reg: '수학 · 영어', regCount: 2, att: '출석 3/3', status: '재원' },
       { name: '윤민준', school: '서현중', grade: '중3', reg: '수학', regCount: 1, att: '출석 2/3', status: '재원' },
-      { name: '권지우', school: '한빛고', grade: '고1', reg: '등록 전', regCount: 0, att: '해당 없음', status: '신규문의' },
+      { name: '권지우', school: '한빛고', grade: '고1', reg: '등록 전', regCount: 0, att: '해당 없음', status: '신규학생' },
       { name: '고하준', school: '서현중', grade: '중2', reg: '영어', regCount: 1, att: '결석 1', status: '재원' },
       { name: '노서윤', school: '새솔초', grade: '초6', reg: '시작 3월', regCount: 1, att: '해당 없음', status: '수강 예정' },
       { name: '남궁도윤', school: '서현중', grade: '중3', reg: '수학 (보류)', regCount: 1, att: '해당 없음', status: '등록 보류' },
@@ -1293,12 +1293,12 @@ class Component extends DCLogic {
     if (mvG) { clearTimeout(this._mvT); this.setState({ mv: { j: tab0, l: this.TL()[tab0][0] } }); this.cbFlash(); } else if (this.state.mv) { clearTimeout(this._mvT); this.setState({ mv: null }); }
     const LX = JSON.parse(JSON.stringify(this.state.lx || {})); LX.add = (LX.add || []).slice();
     this._nseq = (this._nseq || 0) + 1; const nid = 'n-' + Date.now().toString(36) + '-' + this._nseq;
-    LX.add.push({ nid, name: '', school: '', grade: '', status: '신규문의', gender: '', bd: '', sp: '', pp: '', pr: '' });
+    LX.add.push({ nid, name: '', school: '', grade: '', status: '신규학생', gender: '', bd: '', sp: '', pp: '', pr: '' });
     this.setState({ lx: LX, nwId: nid, stab: tab, mm: null, pop: null, fm: null, prOpen: false });
     const D = this.stuData(); this.setState({ row: D.findIndex((r) => r.nid === nid), none: false, aside: true, dtab: 0 });
     this.nwFocus();
   }
-  TL() { return [['재원생', 0], ['신규문의', 1], ['수강 예정', 2], ['등록 보류', 3], ['퇴원', 4], ['학생 현황', -1], ['전체', 5]]; }
+  TL() { return [['재원생', 0], ['신규학생', 1], ['수강 예정', 2], ['등록 보류', 3], ['퇴원', 4], ['학생 현황', -1], ['전체', 5]]; }
   // C-P04c 09: 경로 줄 마지막 칸이 바뀌면 1초 옅은 파랑
   cbFlash() { this.setState({ cbFl: true }); if (typeof setTimeout === 'undefined') return; clearTimeout(this._cbT); this._cbT = setTimeout(() => this.setState({ cbFl: false }), 1000); }
   mvBack() { const m = this.state.mv; if (!m) return; clearTimeout(this._mvT); this.endNew(); this.setState({ stab: m.j, mv: null, row: 0, none: true, aside: false, sel: {}, anc: null, pop: null, hm: null, mm: null, fm: null }); this.cbFlash(); }
@@ -1558,7 +1558,7 @@ class Component extends DCLogic {
     const VW = this.nvw(CF.vw), cTop = VW.ct >= 0 ? AT[VW.ct] : null, visA = V.filter((id) => id !== -1).map((id) => AT[id]).filter((a) => a !== cTop && (VW.cb < 0 || a !== AT[VW.cb]));
     const many = cols.length > 8, per = isCard ? 24 : (isDetail ? 1 : (cols.length > 11 ? 6 : (many ? 10 : 16))), pages = Math.max(1, Math.ceil(T.length / per)), P1 = T.slice(0, per);
     const mk = (m, label) => ({ label, on: mode === m, bg: mode === m ? '#E8EDF8' : 'transparent', ink: mode === m ? accent : '#2E2D29', weight: mode === m ? 700 : 500, pick: () => this.setState({ prM: m }) });
-    const nf = CF.fl.rules.length, so = CF.so.map((x) => x[0] + (x[1] === 'asc' ? ' 오름차순' : ' 내림차순')).join(', '), TN = ['재원생', '신규문의', '수강 예정', '등록 보류', '퇴원', '학생 현황', '전체'][S.stab || 0];
+    const nf = CF.fl.rules.length, so = CF.so.map((x) => x[0] + (x[1] === 'asc' ? ' 오름차순' : ' 내림차순')).join(', '), TN = ['재원생', '신규학생', '수강 예정', '등록 보류', '퇴원', '학생 현황', '전체'][S.stab || 0];
     const SENS = /연락처|주소|우선 연락/, d = T[0] || { name: '-', school: '', grade: '', status: '', reg: '', ex: [] }, dg = gradeC[d.grade] || ['#EFEEEB', '#6B6962'];
     const secs = [];
     if (on.info) secs.push({ title: '기본 정보', rows: [{ k: '학교·학년', v: [d.school, d.grade].filter(Boolean).join(' · ') || '-' }, { k: '등록 수업', v: d.reg || '-' }, { k: '시작일', v: this.attrText(d, '희망 시작일') || '-' }] });

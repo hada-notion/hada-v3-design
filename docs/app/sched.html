@@ -919,19 +919,19 @@ class Component extends DCLogic {
   boardVals() {
     const accent = this.props.accent ?? '#2F4FA8';
     const gradeC = { '중2': ['#E1EAFB', '#2349A3'], '중3': ['#ECE3F8', '#5B3499'], '고1': ['#D8F0EE', '#14625D'], '초6': ['#FDEBD9', '#8A4A0B'] };
-    const stC = { '재원': '#1E6B3A', '신규문의': '#2349A3', '수강 예정': '#2349A3', '등록 보류': '#8A4A0B', '퇴원': '#6B6962' };
+    const stC = { '재원': '#1E6B3A', '신규학생': '#2349A3', '수강 예정': '#2349A3', '등록 보류': '#8A4A0B', '퇴원': '#6B6962' };
     const attC = { '출석 3/3': ['#DDF1E3', '#1E6B3A'], '출석 2/3': ['#FDEBD9', '#8A4A0B'], '결석 1': ['#FBE4E1', '#9B2C20'], '해당 없음': ['#EFEEEB', '#4A4842'] };
     const data = [
       { name: '김서연', school: '서현중', grade: '중2', reg: '수학 · 영어', regCount: 2, att: '출석 3/3', status: '재원' },
       { name: '윤민준', school: '서현중', grade: '중3', reg: '수학', regCount: 1, att: '출석 2/3', status: '재원' },
-      { name: '권지우', school: '한빛고', grade: '고1', reg: '등록 전', regCount: 0, att: '해당 없음', status: '신규문의' },
+      { name: '권지우', school: '한빛고', grade: '고1', reg: '등록 전', regCount: 0, att: '해당 없음', status: '신규학생' },
       { name: '고하준', school: '서현중', grade: '중2', reg: '영어', regCount: 1, att: '결석 1', status: '재원' },
       { name: '노서윤', school: '새솔초', grade: '초6', reg: '시작 3월', regCount: 1, att: '해당 없음', status: '수강 예정' },
       { name: '남궁도윤', school: '서현중', grade: '중3', reg: '수학 (보류)', regCount: 1, att: '해당 없음', status: '등록 보류' },
       { name: '강하은', school: '한빛고', grade: '고1', reg: '영어 (종료)', regCount: 1, att: '해당 없음', status: '퇴원' },
       { name: '서시우', school: '서현중', grade: '중2', reg: '수학', regCount: 1, att: '출석 3/3', status: '재원' }
     ];
-    const tabs = ['재원', '신규문의', '수강 예정', '등록 보류', '퇴원', '전체'];
+    const tabs = ['재원', '신규학생', '수강 예정', '등록 보류', '퇴원', '전체'];
     const count = (t) => t === '전체' ? data.length : data.filter(d => d.status === t).length;
     const shown = this.state.tab === 5 ? data : data.filter(d => d.status === tabs[this.state.tab]);
     const sel = data[this.state.row] || data[0];
@@ -1422,7 +1422,7 @@ const ID="sched", SKEY='hada-v3-screen-'+ID, VER=1, OWNER={"1,0":"stu","0,1":"sc
 const TRANS=["pop","prof","bell","pres","open","search","searchOn","tsOn","tsq","prOpen","prShow","menu","hm","mm","fm","colDrag","colRs","colDx","colSettle","colB","eDrag","eDy","eSettle","eB","dg","dgA","dgO","ex","undo","adding","plus","selMsg","showRes","anc","nwId","replyTo","rpick","csOn","csq","csi","vw","none","sel","key","cfg","ask","stack","mode","f_open","f_adding","nwu","nt","svK","atT","mkPop","mkAsk","flashNid","mv","cbFl"], SYNC=["wide","side","chat","ctab","openId","added","draft","cs","rres","rexp","resolved"];
 const send=(m)=>{ try{ parent.postMessage(Object.assign({hada:1,from:ID},m),'*'); }catch(e){} };
 try{ if(ID==='stu'&&!localStorage.getItem(SKEY)&&localStorage.getItem('hada-v3-screen')) localStorage.setItem(SKEY, localStorage.getItem('hada-v3-screen')); }catch(e){}
-try{ const sv=JSON.parse(localStorage.getItem(SKEY)||'null'); if(sv&&sv.v===VER&&sv.s){ TRANS.forEach(k=>delete sv.s[k]); if(sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.filter(x=>String(x.name||'').trim()); Object.assign(comp.state, sv.s); } }catch(e){}
+try{ const sv=JSON.parse((localStorage.getItem(SKEY)||'null').replace(/신규문의/g,'신규학생')); if(sv&&sv.v===VER&&sv.s){ TRANS.forEach(k=>delete sv.s[k]); if(sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.filter(x=>String(x.name||'').trim()); Object.assign(comp.state, sv.s); } }catch(e){}
 let active=false, lastKey=null;
 const mark=()=>{ const st=comp.state, k=st.rs+','+st.ss, own=OWNER[k];
   document.body.dataset.built = own===ID ? '1' : (own ? '2' : '0');

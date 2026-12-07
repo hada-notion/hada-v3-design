@@ -818,19 +818,19 @@ class Component extends DCLogic {
   boardVals() {
     const accent = this.props.accent ?? '#2F4FA8';
     const gradeC = { '중2': ['#E1EAFB', '#2349A3'], '중3': ['#ECE3F8', '#5B3499'], '고1': ['#D8F0EE', '#14625D'], '초6': ['#FDEBD9', '#8A4A0B'] };
-    const stC = { '재원': '#1E6B3A', '신규문의': '#2349A3', '수강 예정': '#2349A3', '등록 보류': '#8A4A0B', '퇴원': '#6B6962' };
+    const stC = { '재원': '#1E6B3A', '신규학생': '#2349A3', '수강 예정': '#2349A3', '등록 보류': '#8A4A0B', '퇴원': '#6B6962' };
     const attC = { '출석 3/3': ['#DDF1E3', '#1E6B3A'], '출석 2/3': ['#FDEBD9', '#8A4A0B'], '결석 1': ['#FBE4E1', '#9B2C20'], '해당 없음': ['#EFEEEB', '#4A4842'] };
     const data = [
       { name: '김서연', school: '서현중', grade: '중2', reg: '수학 · 영어', regCount: 2, att: '출석 3/3', status: '재원' },
       { name: '윤민준', school: '서현중', grade: '중3', reg: '수학', regCount: 1, att: '출석 2/3', status: '재원' },
-      { name: '권지우', school: '한빛고', grade: '고1', reg: '등록 전', regCount: 0, att: '해당 없음', status: '신규문의' },
+      { name: '권지우', school: '한빛고', grade: '고1', reg: '등록 전', regCount: 0, att: '해당 없음', status: '신규학생' },
       { name: '고하준', school: '서현중', grade: '중2', reg: '영어', regCount: 1, att: '결석 1', status: '재원' },
       { name: '노서윤', school: '새솔초', grade: '초6', reg: '시작 3월', regCount: 1, att: '해당 없음', status: '수강 예정' },
       { name: '남궁도윤', school: '서현중', grade: '중3', reg: '수학 (보류)', regCount: 1, att: '해당 없음', status: '등록 보류' },
       { name: '강하은', school: '한빛고', grade: '고1', reg: '영어 (종료)', regCount: 1, att: '해당 없음', status: '퇴원' },
       { name: '서시우', school: '서현중', grade: '중2', reg: '수학', regCount: 1, att: '출석 3/3', status: '재원' }
     ];
-    const tabs = ['재원', '신규문의', '수강 예정', '등록 보류', '퇴원', '전체'];
+    const tabs = ['재원', '신규학생', '수강 예정', '등록 보류', '퇴원', '전체'];
     const count = (t) => t === '전체' ? data.length : data.filter(d => d.status === t).length;
     const shown = this.state.tab === 5 ? data : data.filter(d => d.status === tabs[this.state.tab]);
     const sel = data[this.state.row] || data[0];
@@ -882,7 +882,7 @@ class Component extends DCLogic {
   renderVals() {
     const v = Object.assign({}, this.shellVals(), this.boardVals());
     if (v.rows) v.rows = v.rows.map(r => ({ ...r, pick: () => { if (r.pick) r.pick(); this.setState({ aside: true }); } }));
-    { const stu = (this.state.rs ?? 1) === 1 && (this.state.ss ?? 0) === 0; const TL = [['재원생', 0], ['신규문의', 1], ['수강 예정', 2], ['등록 보류', 3], ['퇴원', 4], ['학생 현황', -1], ['전체', 5]]; const cur = this.state.stab || 0; v.tabs = stu ? TL.map(([label, k], j) => { const on = cur === j; return { label: k >= 0 ? label + ' ' + v.statusTabs[k].count : label, ip: k === -1 ? 'M18 20V10M12 20V4M6 20v-6' : ((this.cfgOf(j).vw.mode === 1) ? 'M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 7.5a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4zM8.5 16h7' : 'M3 5h18v14H3zM3 10h18M9 5v14'), on, line: on ? v.accent : 'transparent', ink: on ? '#1F1E1B' : '#6B6962', weight: on ? 700 : 500, pick: () => this.setState({ stab: j, row: 0 }) }; }) : [{ label: '전체', on: true, line: v.accent, ink: '#1F1E1B', weight: 700, pick: () => {} }]; if (stu && cur === 5) v.tools = v.tools.filter(t => t.i === 1 || t.i === 5); }
+    { const stu = (this.state.rs ?? 1) === 1 && (this.state.ss ?? 0) === 0; const TL = [['재원생', 0], ['신규학생', 1], ['수강 예정', 2], ['등록 보류', 3], ['퇴원', 4], ['학생 현황', -1], ['전체', 5]]; const cur = this.state.stab || 0; v.tabs = stu ? TL.map(([label, k], j) => { const on = cur === j; return { label: k >= 0 ? label + ' ' + v.statusTabs[k].count : label, ip: k === -1 ? 'M18 20V10M12 20V4M6 20v-6' : ((this.cfgOf(j).vw.mode === 1) ? 'M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 7.5a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4zM8.5 16h7' : 'M3 5h18v14H3zM3 10h18M9 5v14'), on, line: on ? v.accent : 'transparent', ink: on ? '#1F1E1B' : '#6B6962', weight: on ? 700 : 500, pick: () => this.setState({ stab: j, row: 0 }) }; }) : [{ label: '전체', on: true, line: v.accent, ink: '#1F1E1B', weight: 700, pick: () => {} }]; if (stu && cur === 5) v.tools = v.tools.filter(t => t.i === 1 || t.i === 5); }
     { const d = this.state.draft || ''; const ln = d.split('\n').reduce((a, x) => a + Math.max(1, Math.ceil(x.length / 22)), 0); const k = Math.min(5, Math.max(1, ln)); v.taH = 20 + 21 * k + 3; v.keyDraft = (e) => { if (e && e.key === 'Enter' && !e.shiftKey) { if (e.preventDefault) e.preventDefault(); v.send(); } }; }
     {
       const S = this.state, k = S.pop;
