@@ -131,7 +131,7 @@
     });
     v.chartClick = (e) => { const t = e && e.target; if (S.cpop && t && t.closest && !t.closest('[data-pop]') && !t.closest('[data-gear]')) this.setState({ cpop: null }); };
     v.goFee = this.goTo(4, 0);
-    v.pnlFoot = '예시 숫자입니다(학원 전체 규모로 그림 — 표의 예시 학생 수와는 따로). 서버가 붙으면 수강료 · 청구 · 급여 표에서 셉니다.';
+    v.pnlFoot = '학원 전체 규모로 그린 숫자입니다(학생 표의 줄 수와는 따로). 서버가 붙으면 수강료 · 청구 · 급여 표에서 셉니다.';
     return v;
   }
   dashVals(accent) {

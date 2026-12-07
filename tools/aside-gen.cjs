@@ -8,7 +8,7 @@ const GEN = fs.readFileSync(path.join(__dirname, "aside-vals.js"), "utf8");
 module.exports = function asideGen(s, vals, ax) {
   const must = (a, b) => { if (!s.includes(a)) throw new Error("aside-gen: 학생 표가 바뀌어 못 찾음: " + a.slice(0, 80)); s = s.split(a).join(b); };
   // 머리 아래 학생 연락처 줄은 학생 전용 → 뺌
-  must('<div style="display:{{dOldD}};gap:8px;flex-wrap:wrap">\n<span style="font-size:13px;color:#6B6962">연락처 {{sel.phone}} (예시)</span>\n</div>\n', "");
+  must('<div style="display:{{dOldD}};gap:8px;flex-wrap:wrap">\n<span style="font-size:13px;color:#6B6962">연락처 {{sel.phone}}</span>\n</div>\n', "");
   must('aria-label="학생 상세 서랍"', 'aria-label="상세 보조창"');
   must('role="tablist" aria-label="학생 상세"', 'role="tablist" aria-label="상세"');
   // 학생 입력 칸 부품의 기본값(base)을 그대로 가져옴 — 학생 표 nwFields 안의 한 줄

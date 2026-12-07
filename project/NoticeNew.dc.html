@@ -515,12 +515,12 @@ class Component extends DCLogic {
       v.bellOn = !!S.bell; v.bellBg = S.bell ? '#EFEEEB' : 'transparent'; v.searchOn = !!S.search;
       v.toggleBell = () => this.setState({ bell: !S.bell, pop: null, search: false });
       v.toggleSearch = () => this.setState({ search: !S.search, pop: null, bell: false });
-      const readAll = S.nread; const BL = [{ text: '알림 예시 1', at: '방금' }, { text: '알림 예시 2', at: '10분 전' }, { text: '알림 예시 3', at: '어제' }];
+      const readAll = S.nread; const BL = [{ text: '김서연 출석이 저장되었습니다', at: '방금' }, { text: '양가윤 님이 상담 기록을 남겼습니다', at: '10분 전' }, { text: '12월 수강료 청구서 3건을 만들었습니다', at: '어제' }];
       const gone = S.ngone || [];
       v.bellList = readAll ? [] : BL.map((n, i) => ({ ...n, i })).filter(n => !gone.includes(n.i)).map(n => ({ ...n, pick: () => { this.setState({ ngone: gone.concat(n.i) }); this.flash('알림 읽음'); } }));
       v.bellEmpty = v.bellList.length === 0;
       v.bellRead = () => this.setState({ nread: true });
-    v.exOn = !!this.state.ex; v.exText = (this.state.ex || '') + ' 눌림 (예시 동작)';
+    v.exOn = !!this.state.ex; v.exText = (this.state.ex || '') + ' 눌림';
     { const d = this.state.f_draft || ''; const ln = d.split('\n').reduce((a, x) => a + Math.max(1, Math.ceil(x.length / 22)), 0); const k = Math.min(5, Math.max(1, ln)); v.taH = 20 + 21 * k + 3; v.keyDraft = (e) => { if (e && e.key === 'Enter' && !e.shiftKey) { if (e.preventDefault) e.preventDefault(); v.send(); } }; }
     Object.assign(v, this.frChatVals(v.accent, sel));
     v.popRight = 20; v.peopleCount = 5;

@@ -28,8 +28,8 @@
     return {
       0: [
         { label: '학교', cols: [['이름', '1.4fr'], ['구분', '1fr'], ['주소', '2fr'], ['', '200px']], del: 1, rows: [
-          [T('서현중학교', { fw: 500 }), T('중학교'), T('예시시 하다구 1')], [T('한빛고등학교', { fw: 500 }), T('고등학교'), T('예시시 하다구 2')],
-          [T('새봄초등학교', { fw: 500 }), T('초등학교'), T('예시시 하다구 3')], [T('하다유치원', { fw: 500 }), T('유치원'), T('예시시 하다구 4')]] },
+          [T('서현중학교', { fw: 500 }), T('중학교'), T('봄내시 서현로 1')], [T('한빛고등학교', { fw: 500 }), T('고등학교'), T('봄내시 서현로 2')],
+          [T('새솔초등학교', { fw: 500 }), T('초등학교'), T('봄내시 서현로 3')], [T('하다유치원', { fw: 500 }), T('유치원'), T('봄내시 서현로 4')]] },
         { label: '학년', cols: [['이름', '1fr'], ['학교 구분', '1fr'], ['순서', '80px'], ['', '200px']], del: 1, rows: [
           [T('초6', { fw: 500 }), T('초등학교'), T('6')], [T('중1', { fw: 500 }), T('중학교'), T('7')], [T('중2', { fw: 500 }), T('중학교'), T('8')],
           [T('중3', { fw: 500 }), T('중학교'), T('9')], [T('고1', { fw: 500 }), T('고등학교'), T('10')]] },
@@ -54,10 +54,10 @@
       2: AL.map(([n, on, to, id, msg]) => ({ n, on: !!on, to, id, msg })),
       3: {
         staff: [
-          { name: '양가윤', mail: 'owner@example.com', role: '원장', br: '모든 관', st: '사용 중' },
-          { name: '김하늘', mail: 'teacher1@example.com', role: '강사', br: '본관', st: '사용 중' },
-          { name: '박서준', mail: 'teacher2@example.com', role: '강사', br: '2관', st: '사용 중' },
-          { name: '이도윤', mail: 'teacher3@example.com', role: '강사', br: '본관', st: '초대 대기' }
+          { name: '강하다', mail: 'owner@example.com', role: '원장', br: '모든 관', st: '사용 중' },
+          { name: '양가윤', mail: 'teacher1@example.com', role: '강사', br: '본관', st: '사용 중' },
+          { name: '문하린', mail: 'teacher2@example.com', role: '강사', br: '본관', st: '사용 중' },
+          { name: '김준영', mail: 'teacher3@example.com', role: '강사', br: '2관', st: '초대 대기' }
         ],
         unlinked: ['정하은']
       },
@@ -69,10 +69,10 @@
           ['과목', '옵션형', '3', '클래스 · 라이브러리', '설정 > 기준 정보'], ['청구 항목', '부속형', '5', '청구서', '재무 > 청구·결제']],
         menu: MENU.map(([g, it]) => [g, it.map((n) => ({ n, hide: false }))]),
         log: [
-          ['오늘 15:20', '양가윤', '학생', '고침', '김서연 · 학년 중2 → 중3'], ['오늘 14:02', '김하늘', '출결', '고침', '수학 A반 · 윤민준 결석 → 출석'],
+          ['오늘 15:20', '양가윤', '학생', '고침', '김서연 · 학년 중2 → 중3'], ['오늘 14:02', '문하린', '출결', '고침', '수학 A반 · 윤민준 결석 → 출석'],
           ['어제 18:40', '양가윤', '기타경비', '만듦', '모의고사비'], ['어제 10:15', '양가윤', '상담', '지움', '상담 기록 1건 → 휴지통']],
         trash: [
-          ['상담 기록 · 윤민준', '상담', '양가윤', '어제', 29], ['클래스 · 중3 영어 B반', '클래스', '양가윤', '12일 전', 18], ['학교 · 하다중학교', '학교', '김하늘', '25일 전', 5, { ss: 0, tab: 0, at: 1, row: [T('하다중학교', { fw: 500 }), T('중학교'), T('예시시 하다구 5')] }]]
+          ['상담 기록 · 윤민준', '상담', '양가윤', '어제', 29], ['클래스 · 중3 영어 B반', '클래스', '양가윤', '12일 전', 18], ['학교 · 하다중학교', '학교', '문하린', '25일 전', 5, { ss: 0, tab: 0, at: 1, row: [T('하다중학교', { fw: 500 }), T('중학교'), T('봄내시 서현로 5')] }]]
       }
     };
   }
@@ -157,12 +157,12 @@
             if (staff.some((s) => s.mail === m)) { this.setState({ invE: '이미 등록된 메일입니다.' }); return; }
             const lk = st.invL || '새 직원 줄', nm = lk === '새 직원 줄' ? m.split('@')[0] : lk.replace(' (로그인 없음)', '');
             put((d) => { d[3].staff.push({ name: nm, mail: m, role: '강사', br: st.invB || '본관', st: '초대 대기' }); d[3].unlinked = d[3].unlinked.filter((x) => x !== nm); });
-            this.setState({ cfg: false }); this.flash(m + '로 초대 메일을 보냈습니다 (예시)');
+            this.setState({ cfg: false }); this.flash(m + '로 초대 메일을 보냈습니다');
           };
         }
         table([['이름', '1fr'], ['메일', '1.6fr'], ['역할', '80px'], ['볼 수 있는 관', '1fr'], ['상태', '1fr'], ['', '200px']], staff.map((s, i) => {
           const wait = s.st === '초대 대기';
-          const b = wait ? [['다시 보내기', () => this.flash(s.mail + '로 다시 보냈습니다 (예시)'), s.name + ' 초대 다시 보내기'], ['초대 취소', () => { put((d) => { d[3].staff.splice(i, 1); d[3].unlinked.push(s.name); }); this.flash(s.name + ' 초대를 취소했습니다'); }, s.name + ' 초대 취소', 1]] : [];
+          const b = wait ? [['다시 보내기', () => this.flash(s.mail + '로 다시 보냈습니다'), s.name + ' 초대 다시 보내기'], ['초대 취소', () => { put((d) => { d[3].staff.splice(i, 1); d[3].unlinked.push(s.name); }); this.flash(s.name + ' 초대를 취소했습니다'); }, s.name + ' 초대 취소', 1]] : [];
           return { key: s.mail, cells: [T(s.name, { fw: 500 }), T(s.mail, { ink: '#4A4842' }), s.role === '원장' ? chip('원장', '#E1EAFB', '#2349A3') : chip('강사', '#EFEEEB', '#2E2D29'), T(s.br), wait ? chip('초대 대기', '#FDEBD9', '#8A4A0B') : chip('사용 중', '#DDF1E3', '#1E6B3A'), btns(b)] };
         }));
         v.footOn = true; v.footText = '로그인은 메일 + 비밀번호입니다. 초대받은 메일만 들어올 수 있고, 아무나 가입할 수는 없습니다.';
@@ -186,7 +186,7 @@
         v.noteOn = true; v.noteText = '표마다 칸 · 연결 · 보이는 곳을 한눈에 봅니다. 여기서 숨기는 것은 화면에서만 숨기는 것이고, 권한으로 칸을 막지는 않습니다.';
         table([['표', '1fr'], ['꼴', '96px'], ['칸', '64px'], ['연결', '2fr'], ['보이는 메뉴', '1.4fr']], D.tables.map((r) => ({ key: r[0], cells: [T(r[0], { fw: 500 }), chip(r[1], kc[r[1]][0], kc[r[1]][1]), T(r[2] + '개'), T(r[3], { ink: '#4A4842' }), T(r[4], { ink: '#4A4842' })] })));
       } else if (tabI === 1) {
-        v.hbtns = [{ label: '학원 기본으로 저장', exp: false, pick: () => this.flash('지금 메뉴를 학원 기본으로 저장했습니다 (예시)'), line: '#CFCCC5', bg: '#FFFFFF', ink: '#2E2D29' }];
+        v.hbtns = [{ label: '학원 기본으로 저장', exp: false, pick: () => this.flash('지금 메뉴를 학원 기본으로 저장했습니다'), line: '#CFCCC5', bg: '#FFFFFF', ink: '#2E2D29' }];
         v.noteOn = true; v.noteText = '숨김을 켜면 그 하위 메뉴가 사이드 메뉴에서 빠집니다. [학원 기본으로 저장]은 전체 관리자만 누를 수 있습니다.';
         const rows = [];
         D.menu.forEach(([g, items], gi) => items.forEach((it, j) => {
@@ -203,7 +203,7 @@
         table([['지운 것', '1.8fr'], ['표', '96px'], ['지운 사람', '96px'], ['지운 날', '96px'], ['남은 날', '80px'], ['', '240px']], D.trash.map((r, i) => {
           const key = 't' + r[0], asking = ask === key;
           const back = () => { put((d) => { const x = d[4].trash.splice(i, 1)[0], fr = x[5]; if (fr) d[fr.ss][fr.tab].rows.splice(Math.min(fr.at, d[fr.ss][fr.tab].rows.length), 0, fr.row); d[4].log.unshift(['방금', '나', x[1], '되살림', x[0]]); }); this.flash(r[0] + ' 되살렸습니다'); };
-          const kill = () => { if (!asking) { this.setState({ ask: key }); return; } put((d) => { d[4].trash.splice(i, 1); }); this.setState({ ask: null }); this.flash(r[0] + ' 영구 삭제했습니다 (예시)'); };
+          const kill = () => { if (!asking) { this.setState({ ask: key }); return; } put((d) => { d[4].trash.splice(i, 1); }); this.setState({ ask: null }); this.flash(r[0] + ' 영구 삭제했습니다'); };
           return { key, bg: asking ? '#FFF6F4' : '#FFFFFF', cells: [T(r[0], { fw: 500 }), T(r[1]), T(r[2]), T(r[3], { ink: '#4A4842' }), T(r[4] + '일', { ink: r[4] <= 7 ? '#9B2C20' : '#4A4842' }),
             btns(asking ? [['되돌릴 수 없음 · 지우기', kill, r[0] + ' 영구 삭제 확인', 1], ['취소', () => this.setState({ ask: null })]] : [['되살리기', back, r[0] + ' 되살리기'], ['영구 삭제', kill, r[0] + ' 영구 삭제', 1]])] };
         }));

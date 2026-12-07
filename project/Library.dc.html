@@ -673,20 +673,20 @@ class Component extends DCLogic {
     const SUB = this.subC();
     const ST = ['사용 중', '사용 안 함'];
     if (tab === 0) return [
-      ['예시 개념서 기하', '수학', '예시출판 가', '기하', '개념서', 0, true], ['예시 개념서 대수', '수학', '예시출판 가', '대수', '개념서', 0, true],
-      ['예시 개념서 중등 수학 1-2', '수학', '예시출판 가', '중등수학 1-2', '개념서', 14, true], ['예시 문제집 미적분1', '수학', '예시출판 나', '미적분1', '문제집', 0, true],
-      ['예시 문제집 중등 수학 2-1', '수학', '예시출판 나', '중등수학 2-1', '문제집', 2, true], ['예시 문제집 중등 수학 3-2', '수학', '예시출판 나', '중등수학 3-2', '문제집', 0, true],
-      ['예시 유형서 중등 수학 1-1', '수학', '예시출판 다', '중등수학 1-1', '유형서', 7, true], ['예시 유형서 중등 수학 2-2', '수학', '예시출판 다', '중등수학 2-2', '유형서', 16, true],
-      ['예시 영어 교과서 중2', '영어', '예시출판 라', '영어 중2', '교과서', 0, true], ['예시 영어 리딩 기본', '영어', '예시출판 마', '독해', '리딩', 0, true],
-      ['예시 영어 문법 3', '영어', '예시출판 마', '문법', '문법서', 19, true], ['예시 영어 어휘 기본', '영어', '예시출판 바', '어휘', '어휘서', 19, true],
-      ['예시 국어 독해 기본', '국어', '예시출판 사', '독해', '독해서', 6, true], ['예시 국어 비문학', '국어', '예시출판 사', '비문학', '독해서', 0, true],
-      ['예시 과학 중2 개념', '과학', '예시출판 아', '과학 중2', '개념서', 5, true], ['예시 과학 탐구 문제집', '과학', '예시출판 아', '탐구', '문제집', 0, false]
+      ['개념서 기하', '수학', '봄내출판 가', '기하', '개념서', 0, true], ['개념서 대수', '수학', '봄내출판 가', '대수', '개념서', 0, true],
+      ['개념서 중등 수학 1-2', '수학', '봄내출판 가', '중등수학 1-2', '개념서', 14, true], ['문제집 미적분1', '수학', '봄내출판 나', '미적분1', '문제집', 0, true],
+      ['문제집 중등 수학 2-1', '수학', '봄내출판 나', '중등수학 2-1', '문제집', 2, true], ['문제집 중등 수학 3-2', '수학', '봄내출판 나', '중등수학 3-2', '문제집', 0, true],
+      ['유형서 중등 수학 1-1', '수학', '봄내출판 다', '중등수학 1-1', '유형서', 7, true], ['유형서 중등 수학 2-2', '수학', '봄내출판 다', '중등수학 2-2', '유형서', 16, true],
+      ['영어 교과서 중2', '영어', '봄내출판 라', '영어 중2', '교과서', 0, true], ['영어 리딩 기본', '영어', '봄내출판 마', '독해', '리딩', 0, true],
+      ['영어 문법 3', '영어', '봄내출판 마', '문법', '문법서', 19, true], ['영어 어휘 기본', '영어', '봄내출판 바', '어휘', '어휘서', 19, true],
+      ['국어 독해 기본', '국어', '봄내출판 사', '독해', '독해서', 6, true], ['국어 비문학', '국어', '봄내출판 사', '비문학', '독해서', 0, true],
+      ['과학 중2 개념', '과학', '봄내출판 아', '과학 중2', '개념서', 5, true], ['과학 탐구 문제집', '과학', '봄내출판 아', '탐구', '문제집', 0, false]
     ].map(([title, subject, pub, code, kind, stu, on], i) => ({ name: title, cover: title.replace('예시 ', ''), subject, pub, code, kind, stu, on, date: DT[i], state: on ? ST[0] : ST[1], bg: SUB[subject][0], ink: SUB[subject][1] }));
     // 프로그램 = 교재 없이 진행되는 수업 (예체능 계열, 말하기 수업 등). 교재와 같은 선상의 정보
     return [
-      ['예시 미술 기초', '예체능', '초등 1 ~ 3', '그룹 수업', 12, true], ['예시 피아노 레슨', '예체능', '전 학년', '1:1 수업', 6, true],
-      ['예시 태권도 품새', '예체능', '초등 ~ 중1', '그룹 수업', 9, true], ['예시 영어 말하기', '어학', '중1 ~ 중3', '소그룹 회화', 8, true],
-      ['예시 중국어 회화', '어학', '중등 ~ 고등', '그룹 수업', 4, true], ['예시 코딩 체험', '기타', '초등 4 ~ 6', '그룹 수업', 0, false]
+      ['미술 기초', '예체능', '초등 1 ~ 3', '그룹 수업', 12, true], ['피아노 레슨', '예체능', '전 학년', '1:1 수업', 6, true],
+      ['태권도 품새', '예체능', '초등 ~ 중1', '그룹 수업', 9, true], ['영어 말하기', '어학', '중1 ~ 중3', '소그룹 회화', 8, true],
+      ['중국어 회화', '어학', '중등 ~ 고등', '그룹 수업', 4, true], ['코딩 체험', '기타', '초등 4 ~ 6', '그룹 수업', 0, false]
     ].map(([title, subject, target, form, stu, on], i) => ({ name: title, cover: title.replace('예시 ', ''), subject, target, form, stu, on, date: DT[i * 2 + 3], state: on ? ST[0] : ST[1], bg: SUB[subject][0], ink: SUB[subject][1] }));
   }
   AT(j) { const tab = j === undefined ? (this.state.stab || 0) : j; return tab === 0 ? ['출판사', '시리즈 코드', '과목', '종류', '쓰는 학생', '사용 상태', '등록일'] : ['분류', '대상', '수업 형태', '수강 학생', '사용 상태', '등록일']; }
@@ -728,7 +728,7 @@ class Component extends DCLogic {
     const ch = (label, key, opts, cur) => ({ label, isIn: false, isCh: true, v: '', ph: '', in: () => {}, opts: opts.map((x) => { const on = x === cur; return { label: x, on, bg: on ? '#E8EDF8' : '#FFFFFF', ink: on ? accent : '#2E2D29', bd: on ? accent : '#CFCCC5', wt: on ? 700 : 400, pick: () => this.nwSet(key, key === 'on' ? x === '사용 중' : x) }; }) });
     const tx = (label, key, ph) => ({ label, isIn: true, isCh: false, v: r[key] || '', ph, in: (e) => this.nwSet(key, (e && e.target && e.target.value) || ''), opts: [] });
     const st = ch('사용 상태', 'on', ['사용 중', '사용 안 함'], r.on ? '사용 중' : '사용 안 함');
-    if (tab === 0) return [ch('과목', 'subject', ['수학', '영어', '국어', '과학'], r.subject), tx('출판사', 'pub', '예: 예시출판 가'), tx('시리즈 코드', 'code', '예: 중등수학 1-2'), ch('종류', 'kind', ['개념서', '문제집', '유형서', '교과서', '리딩', '문법서', '어휘서', '독해서'], r.kind), st];
+    if (tab === 0) return [ch('과목', 'subject', ['수학', '영어', '국어', '과학'], r.subject), tx('출판사', 'pub', '예: 봄내출판 가'), tx('시리즈 코드', 'code', '예: 중등수학 1-2'), ch('종류', 'kind', ['개념서', '문제집', '유형서', '교과서', '리딩', '문법서', '어휘서', '독해서'], r.kind), st];
     return [ch('분류', 'subject', ['예체능', '어학', '기타'], r.subject), tx('대상', 'target', '예: 중1 ~ 중3'), ch('수업 형태', 'form', ['그룹 수업', '소그룹 회화', '1:1 수업'], r.form), st];
   }
   // 필터 값 종류: 글자 · 숫자 · 날짜 · 선택값
@@ -814,8 +814,8 @@ class Component extends DCLogic {
       dShowOv: lt === 0, dShowStu: lt === 1, dShowCls: lt === 2, dBg: r.bg, dInk: r.ink, dWords: String(r.cover || '').split(' ').map((t) => ({ t })),
       dKv: this.AT().map((a, i, A) => ({ k: a, v: this.attrText(r, a) || '-', ink: a === '사용 상태' ? sink : '#1F1E1B', bd: i === A.length - 1 ? '0' : '1px solid #EFEEEB' })),
       dStuHead: TL[1] + ' ' + r.stu + '명', dStu: Array.from({ length: nS }, (x, i) => { const nm = NM[(i + r.name.length) % NM.length], g = GR[(i + r.stu) % 4]; return { ini: nm[0], name: nm, sub: g + ' · ' + r.subject + ' ' + 'AB'[i % 2] + '반', bg: GC[g][0], ink: GC[g][1] }; }),
-      dStuMoreOn: r.stu > 6, dStuMore: '외 ' + Math.max(0, r.stu - 6) + '명 (예시)', dStuEmpty: r.stu === 0, dStuEmptyT: tab === 0 ? '이 교재를 쓰는 학생이 아직 없습니다.' : '이 프로그램을 듣는 학생이 아직 없습니다.',
-      dClsHead: TL[2] + ' ' + nC + '개', dCls: Array.from({ length: nC }, (x, i) => ({ name: '예시 ' + r.subject + ' ' + 'AB'[i] + '반', time: ['월·수 16:00–17:30', '화·목 18:00–19:30'][i], n: '학생 ' + (i === 0 ? a1 : r.stu - a1) + '명', bg: r.bg, ink: r.ink })),
+      dStuMoreOn: r.stu > 6, dStuMore: '외 ' + Math.max(0, r.stu - 6) + '명', dStuEmpty: r.stu === 0, dStuEmptyT: tab === 0 ? '이 교재를 쓰는 학생이 아직 없습니다.' : '이 프로그램을 듣는 학생이 아직 없습니다.',
+      dClsHead: TL[2] + ' ' + nC + '개', dCls: Array.from({ length: nC }, (x, i) => ({ name: r.subject + ' ' + 'AB'[i] + '반', time: ['월·수 16:00–17:30', '화·목 18:00–19:30'][i], n: '학생 ' + (i === 0 ? a1 : r.stu - a1) + '명', bg: r.bg, ink: r.ink })),
       dClsEmpty: nC === 0, dClsEmptyT: tab === 0 ? '이 교재로 진행하는 수업이 없습니다.' : '이 프로그램으로 진행하는 수업이 없습니다.' }, N);
   }
   // 인쇄 미리보기 (C-S04 인쇄 미리보기 틀): 표면 표, 카드면 A4 가로 카드 격자. 대상 = 체크한 항목, 없으면 지금 보이는 전체
@@ -888,7 +888,7 @@ class Component extends DCLogic {
     v.tsOn = !!S.tsOn; v.tsq = S.tsq || ''; v.typeTs = (e) => this.setState({ tsq: (e && e.target && e.target.value) || '' }); v.closeTs = () => this.setState({ tsOn: false, tsq: '' });
     { const R = this.libPrVals(v.accent); for (const kk in R) v['pr_' + kk] = R[kk]; v.prShow = !!S.prOpen; v.prClose = () => this.setState({ prOpen: false }); v.prPdf = () => { this.setState({ prOpen: false }); this.flash('PDF 저장'); }; v.prGo = () => { this.setState({ prOpen: false }); this.flash('인쇄'); }; }
     { const nt = S.nt; v.ntOn = !!nt; v.ntText = nt ? nt.t : ''; v.ntCan = !!(nt && nt.undo); v.ntB = v.barOn ? 84 : 24; v.ntUndo = () => { const u = this.state.nt; if (!u || !u.undo) return; this.keepAct(() => this.setState({ lx: u.undo, nt: null })); }; }
-    v.exB = v.barOn ? 92 : 28; { const ex = S.ex || ''; v.exText = /다$/.test(ex) ? ex + ' (예시 동작)' : ex + ' 눌림 (예시 동작)'; }
+    v.exB = v.barOn ? 92 : 28; { const ex = S.ex || ''; v.exText = /다$/.test(ex) ? ex : ex + ' 눌림'; }
     return v;
   }
 
@@ -1099,12 +1099,12 @@ class Component extends DCLogic {
       v.bellOn = !!S.bell; v.bellBg = S.bell ? '#EFEEEB' : 'transparent'; v.searchOn = !!S.search;
       v.toggleBell = () => this.setState({ bell: !S.bell, pop: null, search: false });
       v.toggleSearch = () => this.setState({ search: !S.search, pop: null, bell: false });
-      const readAll = S.nread; const BL = [{ text: '알림 예시 1', at: '방금' }, { text: '알림 예시 2', at: '10분 전' }, { text: '알림 예시 3', at: '어제' }];
+      const readAll = S.nread; const BL = [{ text: '김서연 출석이 저장되었습니다', at: '방금' }, { text: '양가윤 님이 상담 기록을 남겼습니다', at: '10분 전' }, { text: '12월 수강료 청구서 3건을 만들었습니다', at: '어제' }];
       const gone = S.ngone || [];
       v.bellList = readAll ? [] : BL.map((n, i) => ({ ...n, i })).filter(n => !gone.includes(n.i)).map(n => ({ ...n, pick: () => { this.setState({ ngone: gone.concat(n.i) }); this.flash('알림 읽음'); } }));
       v.bellEmpty = v.bellList.length === 0;
       v.bellRead = () => this.setState({ nread: true });
-    v.exOn = !!this.state.ex; v.exText = (this.state.ex || '') + ' 눌림 (예시 동작)';
+    v.exOn = !!this.state.ex; v.exText = (this.state.ex || '') + ' 눌림';
     { const d = this.state.draft || ''; const ln = d.split('\n').reduce((a, x) => a + Math.max(1, Math.ceil(x.length / 22)), 0); const k = Math.min(5, Math.max(1, ln)); v.taH = 20 + 21 * k + 3; v.keyDraft = (e) => { if (e && e.key === 'Enter' && !e.shiftKey) { if (e.preventDefault) e.preventDefault(); v.send(); } }; }
     Object.assign(v, this.frChatVals(v.accent, sel));
     v.popRight = 20; v.peopleCount = 5;
