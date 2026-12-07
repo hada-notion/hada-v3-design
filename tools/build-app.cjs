@@ -69,6 +69,7 @@ draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
   fs.writeFileSync(DOCS + "app/" + id + ".html", html);
 }
 const S1 = fs.readFileSync(P + "C-S01-login.dc.html", "utf8");
+const PHOTOS = require("./photos.cjs");   // 예시 외관 그림(관별)
 const logo = S1.match(/<svg width="217"[\s\S]*?<\/svg>/)[0];
 const gicon = S1.match(/<svg width="20" height="20" viewBox="0 0 48 48"[\s\S]*?<\/svg>/)[0];
 const css = `<style id="app-gate-css">
@@ -81,6 +82,17 @@ html,body{height:100%;margin:0;overflow:hidden}
 .g-tag{position:absolute;left:32px;top:28px;padding:3px 10px;border-radius:999px;background:#EFEEEB;font-size:12px;font-weight:500;color:#2E2D29}
 .g-split{position:absolute;inset:0;display:flex}
 .g-hero{position:relative;overflow:hidden;flex:0 0 50%;box-sizing:border-box;padding:56px 72px;display:flex;flex-direction:column;justify-content:space-between;background:#2F4FA8;color:#FFFFFF}
+.g-ph{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity .7s ease}
+.g-ph.on{opacity:1}
+.g-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(22,36,88,0.94) 0%,rgba(26,44,104,0.8) 40%,rgba(30,52,120,0.25) 100%)}
+.g-hero.g-photo::after{display:none}
+.g-hero.g-photo>*:not(.g-ph):not(.g-shade){position:relative}
+.g-bot{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.g-cap{display:flex;align-items:center;gap:10px;font-size:12px;color:rgba(255,255,255,0.85)}
+.g-dots{display:flex;gap:6px}
+.g-dots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,0.45);transition:width .3s,background .3s}
+.g-dots i.on{width:18px;background:#FFFFFF}
+@media (prefers-reduced-motion:reduce){.g-ph,.g-dots i{transition:none}}
 .g-hero::after{content:"";position:absolute;right:-180px;bottom:-180px;width:520px;height:520px;border-radius:50%;border:72px solid rgba(255,255,255,0.06);pointer-events:none}
 .g-logo svg{width:120px;height:auto;display:block}
 .g-pitch{display:flex;flex-direction:column;gap:16px;max-width:460px}
@@ -142,6 +154,7 @@ window.addEventListener('message',e=>{ const m=e.data; if(!m||!m.hada||!m.from) 
   if(m.go && IDS.indexOf(m.go)>=0 && m.from===cur){ post(m.go,{goto:1, rs:m.rs, ss:m.ss, sync:m.sync}); show(m.go); }
 });
 // 관 선택(C-S02): 로그인 뒤 관이 여러 개일 때만(하나면 paint에서 바로 들어감). 고른 관을 모든 화면 틀의 관 칸(cur)으로 넘김. -1 = 전체 관
+const PH={0:${JSON.stringify(PHOTOS.uri(PHOTOS.main))},1:${JSON.stringify(PHOTOS.uri(PHOTOS.second))}};   // 관 번호 → 외관 사진(없는 관은 파랑 바탕)
 const BRS=[[0,'본관','재원 42명 · 강사 6명','#E1EAFB','#2349A3'],[1,'2관','재원 28명 · 강사 4명','#DDF1E3','#1E6B3A'],[-1,'전체 관','모든 관 합계 · 재원 70명 · 강사 10명','#EFEEEB','#2E2D29']];
 const d=new Date(), TODAY=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function seenTxt(v){ if(!v) return ''; if(v===TODAY) return ' · 최근 접속 오늘'; const p=v.split('-'); return ' · 최근 접속 '+(+p[1])+'월 '+(+p[2])+'일'; }
@@ -176,8 +189,9 @@ function paint(){
     return;
   }
   const last=G.lastBr==null?0:G.lastBr; const list=BRS.slice().sort((a,b)=>(b[0]===last)-(a[0]===last));
-  gEl.innerHTML='<div class="g-split"><aside class="g-hero"><div class="g-logo">'+LOGO+'</div><div class="g-pitch"><div class="g-hi">강하다님, 어서 오세요</div><div class="g-h1">새봄학원</div>'+
-  '<div class="g-stats"><div class="g-stat"><b>'+BRS.filter(b=>b[0]>=0).length+'</b><span>관</span></div><div class="g-stat"><b>70</b><span>재원생</span></div><div class="g-stat"><b>10</b><span>강사</span></div></div></div><div class="g-foot">하다랩 · 학원관리</div></aside>'+
+  const phs=BRS.filter(b=>PH[b[0]]); if(phs.length&&!phs.some(b=>b[0]===S.ph)) S.ph=(phs.find(b=>b[0]===last)||phs[0])[0];
+  gEl.innerHTML='<div class="g-split"><aside class="g-hero'+(phs.length?' g-photo':'')+'">'+phs.map(b=>'<div class="g-ph'+(b[0]===S.ph?' on':'')+'" data-ph="'+b[0]+'" style="background-image:url(&quot;'+PH[b[0]]+'&quot;)"></div>').join('')+(phs.length?'<div class="g-shade"></div>':'')+'<div class="g-logo">'+LOGO+'</div><div class="g-pitch"><div class="g-hi">강하다님, 어서 오세요</div><div class="g-h1">새봄학원</div>'+
+  '<div class="g-stats"><div class="g-stat"><b>'+BRS.filter(b=>b[0]>=0).length+'</b><span>관</span></div><div class="g-stat"><b>70</b><span>재원생</span></div><div class="g-stat"><b>10</b><span>강사</span></div></div></div><div class="g-bot"><div class="g-foot">하다랩 · 학원관리</div>'+(phs.length?'<div class="g-cap"><span class="g-capt">'+esc((BRS.find(b=>b[0]===S.ph)||[])[1]||'')+' 외관</span><span class="g-dots">'+phs.map(b=>'<i class="'+(b[0]===S.ph?'on':'')+'" data-ph="'+b[0]+'"></i>').join('')+'</span></div>':'')+'</div></aside>'+
   '<div class="g-side"><span class="g-tag">관 선택 · 관이 여러 개일 때만 (하나면 건너뜀)</span>'+
   '<div style="width:440px;display:flex;flex-direction:column;gap:16px"><div><div class="g-nar" style="font-size:13px;font-weight:500;color:#6B6962;margin-bottom:4px">새봄학원</div><div style="font-size:22px;font-weight:700">어느 관으로 들어갈까요?</div><div style="font-size:13px;color:#6B6962;margin-top:4px">마지막으로 쓴 관이 맨 위에 옵니다.</div></div>'+
   list.map(([v,name,meta,bg,ink])=>'<button type="button" class="g-aca'+(v===last?' on':'')+'" data-g="br" data-v="'+v+'"><span class="g-ini" style="background:'+bg+';color:'+ink+'">'+esc(name.slice(0,1))+'</span><span style="flex:1;display:flex;flex-direction:column;line-height:1.4"><span style="font-size:15px;font-weight:700">'+esc(name)+'</span><span style="font-size:13px;color:#6B6962">'+esc(meta)+seenTxt((G.seenBr||{})[v])+'</span></span><span style="color:#6B6962" aria-hidden="true">›</span></button>').join('')+
@@ -195,6 +209,13 @@ gEl.addEventListener('click',e=>{const t=e.target.closest('[data-g]'); if(!t) re
   if(a==='br') enterBr(+t.dataset.v);
 });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S.prof){ S.prof=false; paint(); const b=gEl.querySelector('.g-prof'); if(b) b.focus(); } });
+// 외관 사진 넘김: 관 줄에 마우스·초점이면 그 관, 아니면 5초마다 다음 관(움직임 줄이기 설정이면 자동 넘김 없음)
+function setPh(v){ if(!PH[v]||S.ph===v) return; S.ph=v; gEl.querySelectorAll('.g-ph,.g-dots i').forEach(e=>e.classList.toggle('on',+e.dataset.ph===v)); const c=gEl.querySelector('.g-capt'); const b=BRS.find(x=>x[0]===v); if(c&&b) c.textContent=b[1]+' 외관'; }
+let phHold=false;
+const phOver=e=>{ const t=e.target.closest&&e.target.closest('.g-aca[data-g="br"]'); if(!t) return; phHold=true; setPh(+t.dataset.v); };
+const phOut=e=>{ const t=e.target.closest&&e.target.closest('.g-aca[data-g="br"]'); if(t && !(e.relatedTarget&&t.contains(e.relatedTarget))) phHold=false; };
+gEl.addEventListener('mouseover',phOver); gEl.addEventListener('focusin',phOver); gEl.addEventListener('mouseout',phOut); gEl.addEventListener('focusout',phOut);
+setInterval(()=>{ if(phHold||gEl.hidden||!gEl.querySelector('.g-ph')||matchMedia('(prefers-reduced-motion: reduce)').matches) return; const k=Object.keys(PH).map(Number); setPh(k[(k.indexOf(S.ph)+1)%k.length]); },5000);
 show(cur); paint();
 })();
 </script>`;
