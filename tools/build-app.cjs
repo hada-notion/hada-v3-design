@@ -8,6 +8,7 @@ const P = path.join(__dirname, "../project/"), DOCS = path.join(__dirname, "../d
 const SCREENS = [
   ["stu", "Screens.dc.html", [[1, 0]]],   // 학생 > 학생 (C-S04 표)
   ["enr", "Enroll.dc.html", [[1, 1]]],   // 학생 > 등록 (학생 표 엔진, 한 줄 = 등록 한 건, tools/gen-enroll.cjs)
+  ["cls", "Classes.dc.html", [[2, 3]]],   // 수업 > 클래스 (학생 표 엔진, 한 줄 = 클래스 하나, tools/gen-class.cjs)
   ["sched", "Sched.dc.html", [[0, 1]]],   // 운영 > 일정 (C-S05 캘린더)
   ["att", "Attendance.dc.html", [[2, 1]]],   // 수업 > 출결 (C-S06 카드, C-P18)
   ["base", "Base.dc.html", [[6, 0]]],   // 설정 > 기준 정보 (학생 표 엔진, tools/gen-base.cjs)
