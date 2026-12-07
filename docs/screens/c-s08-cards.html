@@ -152,8 +152,8 @@ input::placeholder{color:#9A978F}
 <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:15px;font-weight:700">{{pr_title}}</span><span style="font-size:11px;color:#6B6962">{{pr_sub}}</span></div>
 <sc-if value="{{pr_isTable}}" hint-placeholder-val="{{ true }}">
 <div style="border:1px solid #CFCCC5">
-<div style="display:grid;grid-template-columns:{{pr_cols}};background:#F7F7F5;border-bottom:1px solid #CFCCC5"><sc-for list="{{pr_heads}}" as="h" hint-placeholder-count="5"><span style="padding:5px 8px;font-size:9px;font-weight:700;white-space:nowrap;overflow:hidden">{{h.t}}</span></sc-for></div>
-<sc-for list="{{pr_trs}}" as="tr" hint-placeholder-count="6"><div style="display:grid;grid-template-columns:{{pr_cols}};border-bottom:1px solid #EFEEEB"><sc-for list="{{tr.cells}}" as="c" hint-placeholder-count="5"><span style="padding:5px 8px;font-size:9px;line-height:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{c.t}}</span></sc-for></div></sc-for>
+<div style="display:grid;grid-template-columns:{{pr_cols}};background:#F7F7F5;border-bottom:1px solid #CFCCC5"><sc-for list="{{pr_heads}}" as="h" hint-placeholder-count="5"><span style="padding:5px 8px;font-size:9px;font-weight:700;white-space:{{pr_ws}};word-break:keep-all;overflow-wrap:anywhere;min-width:0;overflow:hidden">{{h.t}}</span></sc-for></div>
+<sc-for list="{{pr_trs}}" as="tr" hint-placeholder-count="6"><div style="display:grid;grid-template-columns:{{pr_cols}};border-bottom:1px solid #EFEEEB"><sc-for list="{{tr.cells}}" as="c" hint-placeholder-count="5"><span style="padding:5px 8px;font-size:9px;line-height:12px;white-space:{{pr_ws}};word-break:keep-all;overflow-wrap:anywhere;min-width:0;overflow:hidden;text-overflow:ellipsis">{{c.t}}</span></sc-for></div></sc-for>
 </div>
 </sc-if>
 <sc-if value="{{pr_isCard}}" hint-placeholder-val="{{ false }}">
@@ -260,7 +260,7 @@ input::placeholder{color:#9A978F}
 <div class="dscroll" style="flex:1;min-height:0;overflow:hidden auto;margin:-6px -14px 0;padding:6px 14px {{cardsPb}}px">
 <sc-for list="{{cardSecs}}" as="g" hint-placeholder-count="1"><div style="display:flex;flex-direction:column;gap:8px;padding-top:{{g.pt}}px">
 <sc-for list="{{g.heads}}" as="h" hint-placeholder-count="1"><div class="lbh" role="heading" aria-level="{{h.lv}}" style="box-sizing:border-box;display:flex;align-items:baseline;gap:6px;padding:2px 0 {{h.pb}}px {{h.ind}}px;border-bottom:{{h.line}};color:#2E2D29"><span style="font-size:{{h.fs}}px;font-weight:700">{{h.label}}</span><span style="font-size:{{h.fs2}}px;color:#6B6962">· {{h.n}}</span></div></sc-for>
-<sc-if value="{{g.gridOn}}" hint-placeholder-val="{{ true }}"><div style="display:grid;grid-template-columns:repeat({{cols}},minmax(0,1fr));gap:12px 8px;margin:0 -8px;padding:2px 0 0 {{g.ind}}px">
+<sc-if value="{{g.gridOn}}" hint-placeholder-val="{{ true }}"><div data-cgrid="1" style="display:grid;grid-template-columns:repeat(auto-fill,minmax({{cardMin}}px,1fr));gap:12px 8px;margin:0 -8px;padding:2px 0 0 {{g.ind}}px">
 <sc-for list="{{g.cards}}" as="b" hint-placeholder-count="7">
 <div class="lbc" data-rn="{{b.name}}" data-chk="{{b.ck}}" data-dg="{{b.dg}}" data-dpos="{{b.dpos}}" onPointerDown="{{b.dn}}" onClick="{{b.pick}}" style="position:relative;min-width:0;display:flex;flex-direction:column;gap:10px;padding:8px;border-radius:10px;cursor:pointer;box-shadow:{{b.ob}}">
 <div style="position:relative;aspect-ratio:3 / 4;box-sizing:border-box;border-radius:8px;background:{{b.bg}};padding:14px 14px 12px;display:flex;flex-direction:column;box-shadow:{{b.ring}};overflow:hidden">
@@ -664,7 +664,7 @@ class Component extends DCLogic {
     secs = secs.filter((g) => g.heads.length || g.cards.length);
     if (secs.length) { const last = secs[secs.length - 1]; if (last.cards.length || !nL) last.addOn = true; else secs.push({ heads: [], cards: [], addOn: true, gridOn: true, ind: 0, pt: 16 }); secs[0].pt = 0; }
     secs.forEach((g) => { g.gridOn = g.cards.length > 0 || g.addOn; });
-    v.cardSecs = secs; v.cols = [9, 7, 5][VW.cs];
+    v.cardSecs = secs; v.cardMin = [130, 170, 240][VW.cs] || 170; v.cardInd = nL ? (nL - 1) * 16 : 0; v.cols = [9, 7, 5][VW.cs];
     this._cgrid = secs.filter((g) => g.cards.length).map((g) => g.cards.map((c) => c.name)); this._cols = v.cols;
     // 빈 화면: 필터·검색 결과 0개 / 데이터 0개 (C-S13 상태 부품 모양)
     const q = (S.tsq || '').trim(), nf = CF.fl.rules.length;
@@ -673,6 +673,8 @@ class Component extends DCLogic {
     else Object.assign(v, { emIc: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35', emTitle: '조건에 맞는 항목이 없습니다', emSub: '걸린 조건: ' + [q ? "검색어 '" + q + "'" : '', nf ? '필터 ' + nf + '개' : ''].filter(Boolean).join(' · '), emBtn: '필터 지우기', emBd: '1px solid #CFCCC5', emBg: '#FFFFFF', emInk: '#1F1E1B', emAct: () => { this.setCfg({ fl: { m: CF.fl.m, rules: [] } }, { tsq: '' }); this.flash('검색·필터를 지웠습니다'); } });
     v.bgClick = (e) => { const t = e && e.target; if (t && t.closest && t.closest('button,a,input,textarea,select,label,tr,article,[role=tab],[data-sel],[data-rn],.tbx-row,.tbx-hc,[data-hm],[data-mm]')) return; this.endNew({ none: true, aside: false, dOpen: false, mm: null, clsSel: null, scell: null, hl: null, anc: null }); };
     Object.assign(v, this.asideVals(data, accent));
+    // 카드 열 수: auto-fill(최소 폭 유지) — 보조창이 열리면 열 수가 줄어 이름이 잘리지 않음. 방향키 이동용 추정값
+    { const W = Math.min(S.vw || (typeof window !== 'undefined' && window.innerWidth) || 1920, 1920), gw = W - (v.sideW || 281) - (v.chatW || 340) - (v.dDisp === 'flex' ? 380 : 0) - 56 + 16 - (v.cardInd || 0), mn = v.cardMin || 170; this._cols = Math.max(1, Math.floor((gw + 8) / (mn + 8))); v.cols = this._cols; }
     // 선택 막대: 하나 이상 체크하면 아래 가운데에 뜸
     { const SN = data.filter((r) => sel[r.name]), names = SN.map((r) => r.name), n = names.length, allOff = n > 0 && SN.every((r) => !r.on);
       v.barOn = n > 0; v.barText = n + unit + ' 선택'; v.cardsPb = n ? 84 : 24; v.tblMb = n ? 84 : 24;
@@ -850,13 +852,13 @@ class Component extends DCLogic {
     const on = Object.assign({ head: true, page: true, cover: true, lines: true }, S.prChk || {});
     const box = (k, label, cur, fixed) => ({ label, on: cur, pick: () => { if (!fixed) this.setState({ prChk: Object.assign({}, on, { [k]: !cur }) }); }, line: cur ? accent : '#9A978F', bg: cur ? accent : '#FFFFFF', mk: cur ? 'M5 12l5 5 9-10' : '', op: fixed ? 0.55 : 1 });
     const V = this.visOf(CF), order = V.concat([-1].concat(AT.map((a, i) => i)).filter((id) => !V.includes(id))), colOn = (id) => (id === -1 ? true : (on['c' + id] !== undefined ? on['c' + id] : V.includes(id))), cols = order.filter(colOn), lab = (id) => (id === -1 ? '이름' : AT[id]);
-    const per = isCard ? 12 : 16, pages = Math.max(1, Math.ceil(T.length / per)), P1 = T.slice(0, per), visA = V.filter((id) => id !== -1).map((id) => AT[id]);
+    const many = cols.length > 8, per = isCard ? 12 : (cols.length > 11 ? 6 : (many ? 10 : 16)), pages = Math.max(1, Math.ceil(T.length / per)), P1 = T.slice(0, per), visA = V.filter((id) => id !== -1).map((id) => AT[id]);
     const mk = (m, label) => ({ label, on: mode === m, bg: mode === m ? '#E8EDF8' : 'transparent', ink: mode === m ? accent : '#2E2D29', weight: mode === m ? 700 : 500, pick: () => this.setState({ prM: m }) });
     const nf = CF.fl.rules.length, so = CF.so.map((x) => x[0] + (x[1] === 'asc' ? ' 오름차순' : ' 내림차순')).join(', ');
     return { modes: [mk('table', '표'), mk('card', '카드 격자')], isCard, isTable: !isCard, headOn: !!on.head, pageDisp: on.page ? 'block' : 'none', pageText: '1 / ' + pages,
       pw: 760, ph: 537, paperName: 'A4 가로', paperLabel: 'A4 가로 · ' + pages + '쪽' + (pages > 1 ? ' (첫 쪽 미리보기)' : ''),
       title: kind + ' 목록', sub: chk.length ? '체크한 ' + T.length + unit : '지금 보이는 ' + T.length + unit + (nf ? ' · 필터 ' + nf + '개' : '') + (so ? ' · 정렬: ' + so : ''),
-      cols: cols.map((id) => (id === -1 ? '1.7fr' : '1fr')).join(' '), heads: cols.map((id) => ({ t: lab(id) })), trs: P1.map((r) => ({ cells: cols.map((id) => ({ t: id === -1 ? r.name : this.attrText(r, AT[id]) })) })),
+      cols: cols.map((id) => (id === -1 ? '1.7fr' : '1fr')).join(' '), ws: many ? 'normal' : 'nowrap', heads: cols.map((id) => ({ t: lab(id) })), trs: P1.map((r) => ({ cells: cols.map((id) => ({ t: id === -1 ? r.name : this.attrText(r, AT[id]) })) })),
       cards: P1.map((r) => ({ name: r.name, bg: on.cover ? r.bg : '#FFFFFF', bd: on.cover ? '0' : '1px solid #CFCCC5', words: String(r.cover).split(' ').map((t) => ({ t })), lines: on.lines ? visA.slice(0, 2).map((a) => ({ t: this.isNum(a) ? a + ' ' + this.attrText(r, a) : this.attrText(r, a) })) : [] })),
       summary: chk.length ? '체크한 ' + T.length + unit + '만 인쇄합니다.' : '지금 보이는 ' + kind + ' ' + T.length + unit + josa + ' 모두 인쇄합니다.',
       summarySub: chk.length ? '체크를 모두 풀면 지금 보이는 전체가 대상이 됩니다.' : '필터·검색·정렬·묶음이 걸린 화면 그대로입니다. 일부만 인쇄하려면 먼저 체크하세요.',
@@ -961,7 +963,9 @@ class Component extends DCLogic {
       let nx;
       if (this.cfgOf().vw.mode === 1) {
         // 카드 격자: ←→ 같은 줄 앞뒤, ↑↓ 위아래 줄 같은 칸 (영역이 바뀌면 다음 영역 같은 칸 또는 마지막 칸)
-        const G = this._cgrid || [], C = Math.max(1, this._cols || 1), nm = fl[cur].name; let si = -1, ci = -1; G.forEach((g, i) => { const j = g.indexOf(nm); if (j >= 0) { si = i; ci = j; } }); if (si < 0) return;
+        const G = this._cgrid || [], nm = fl[cur].name; let C = Math.max(1, this._cols || 1);
+        if (typeof document !== 'undefined' && document.querySelector && typeof getComputedStyle !== 'undefined') { const gEl = document.querySelector('[data-cgrid]'); if (gEl) { const n = String(getComputedStyle(gEl).gridTemplateColumns || '').trim().split(/\s+/).filter(Boolean).length; if (n > 0) C = n; } }
+         let si = -1, ci = -1; G.forEach((g, i) => { const j = g.indexOf(nm); if (j >= 0) { si = i; ci = j; } }); if (si < 0) return;
         const L = G[si].length, col = ci % C, row = Math.floor(ci / C); let ts = si, tc = ci;
         if (K === 'ArrowLeft') tc = col > 0 ? ci - 1 : ci;
         else if (K === 'ArrowRight') tc = col < C - 1 && ci + 1 < L ? ci + 1 : ci;
