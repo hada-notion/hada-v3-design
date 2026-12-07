@@ -1,5 +1,6 @@
 // node gen-p22.cjs <out> [height] — C-P22 대상 고르기(기간 → 묶음 → 개인 넣고 빼기)
 const L = require("./parts-lib2.cjs");
+const { KS } = require("./kbd.cjs");
 const { A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ERRB, OK, WARN, WARNB, INFO, INFOB, GRAY, ic, card, ul, well, st, note, chip, tag, pop, dot, tbl, cb, btn, range, page } = L;
 
 const head = (n, t, sub, on) => `<div style="display:flex;align-items:center;gap:8px"><span style="width:20px;height:20px;border-radius:50%;box-sizing:border-box;${on ? `background:${A};color:#FFFFFF;` : `background:${SEL};color:${A};`}display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex:none">${n}</span><span style="font-size:13px;font-weight:700">${t}</span><span style="font-size:12px;color:${G}">${sub || ""}</span></div>`;
@@ -32,7 +33,7 @@ const p3 = panel(top("알림톡 대상 고르기") +
   sec(head(1, "기간", "12월 1일 - 12월 31일")) +
   sec(head(2, "묶음", "중2 수학 A반 · 중3 영어")) +
   sec(head(3, "개인", "넣고 빼기", true) + search("노서", true) +
-    pop(`<div style="display:flex;flex-direction:column;gap:2px;margin:-6px">${["노서윤 · 고1 과학", "노서진 · 중1 국어"].map((t, i) => `<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;${i ? "" : "background:#F1F4FB;"}font-size:13px">${ic("plus", 14, i ? G : A)}<span style="flex:1">${t}</span>${i ? "" : `<span style="font-size:11px;color:${G}">Enter</span>`}</div>`).join("")}</div>`, 492) +
+    pop(`<div style="display:flex;flex-direction:column;gap:2px;margin:-6px">${["노서윤 · 고1 과학", "노서진 · 중1 국어"].map((t, i) => `<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;${i ? "" : "background:#F1F4FB;"}font-size:13px">${ic("plus", 14, i ? G : A)}<span style="flex:1">${t}</span>${i ? "" : `${KS("Enter")}`}</div>`).join("")}</div>`, 492) +
     list([row(true, "노서윤", "고1 과학", "me"), row(true, "김서연", "중2 수학 A반", "g"), row(false, "고하준", "중2 수학 A반", "out", { hv: true })])) +
   sum(6, "묶음 6 + 직접 넣음 1 − 뺌 1"));
 const c01 = card("01", "대상 고르기 — 기간 → 묶음 → 개인", "알림톡 보내기(C-P23) · 리포트 만들기 · 수강료 안내 · 출석부 인쇄처럼 여러 학생을 한 번에 고르는 곳.",
@@ -40,7 +41,7 @@ const c01 = card("01", "대상 고르기 — 기간 → 묶음 → 개인", "알
   well([st("1 기간 — 처음", p1, 520), st("2 묶음 — 반 두 개 고름", p2, 520), st("3 개인 — 한 명 넣고 한 명 뺌", p3, 520)].join("")) + ul([
     "기간은 C-P19 두 칸([시작일] - [종료일], 대시). 기간 안에 수업(정규·보강)이 한 번이라도 있던 학생이 후보. 기간이 필요 없는 쓰임은 1단계를 빼고 2단계부터.",
     "묶음은 반 · 학년 · 상태 세 갈래(맨 위 나눔 단추). 여러 묶음을 고르면 합침, 두 묶음에 겹친 학생은 한 번만 셈.",
-    "개인 = 찾기 칸에서 이름을 쳐서 넣기(Enter = 첫 줄), 목록 체크를 끄면 빼기. 넣은 학생은 파랑 \"직접\", 뺀 학생은 줄을 남긴 채 취소선·빨강 \"뺌\" — 다시 체크하면 돌아옴.",
+    "개인 = 찾기 칸에서 이름을 쳐서 넣기(" + KS("Enter") + " = 첫 줄), 목록 체크를 끄면 빼기. 넣은 학생은 파랑 \"직접\", 뺀 학생은 줄을 남긴 채 취소선·빨강 \"뺌\" — 다시 체크하면 돌아옴.",
     "패널 폭 520(보조창 안이면 보조창 폭). 단계 머리 숫자 원 20px, 지금 단계 파랑 채움. 요약 줄은 늘 바닥에 붙음.",
   ]), true);
 
@@ -67,7 +68,7 @@ const c03 = card("03", "개인 줄 — 어떻게 들어왔나", "3단계 목록 
     row(true, "강하은", "중3 영어", "g", { extra: tag("12월 20일 퇴원", GRAY, "#EFEEEB") }),
     row(true, "서시우", "중2 수학 A반", "g", { focus: true }),
   ].join("")}</div>`, true) + ul([
-    "줄 높이 36px, 체크 16px(cbSync 방식 — 표시 = 상태). 줄 전체를 눌러도 체크가 바뀜. Space = 체크, ↑↓ = 줄 옮김.",
+    "줄 높이 36px, 체크 16px(cbSync 방식 — 표시 = 상태). 줄 전체를 눌러도 체크가 바뀜. " + KS("Space") + " = 체크, " + KS("↑") + " " + KS("↓") + " = 줄 옮김.",
     "쓰임에 필요한 값이 없으면 주황 점 + 무엇이 없는지(알림톡 = 연락처). 대상에는 남지만 발송 확인 창에서 \"제외\"로 따로 셈(C-P23).",
     "기간 안에 퇴원한 학생은 회색 꼬리표로 날짜를 보여 줌 — 상태 묶음에서 재원만 골랐으면 처음부터 안 들어옴.",
   ]));
@@ -90,7 +91,7 @@ const c05 = card("05", "빈 결과 · 막힘", "기간·묶음·찾기 결과가
   well([
     st("기간에 수업 없음", emptyBox("cal", "이 기간에는 수업이 없습니다", "12월 25일 - 12월 25일 · 기간을 넓혀 보세요", L.textBtn("기간 바꾸기"))),
     st("찾기 결과 없음", emptyBox("search", "'노서아'인 학생이 없습니다", "퇴원 학생은 상태 묶음에서 퇴원을 고르면 찾을 수 있습니다")),
-    st("이미 들어 있음", `<div style="width:380px;display:flex;flex-direction:column;gap:6px">${search("김서연", true)}${note("김서연 — 이미 대상입니다(중2 수학 A반 묶음). Enter를 눌러도 두 번 들어가지 않음.")}</div>`),
+    st("이미 들어 있음", `<div style="width:380px;display:flex;flex-direction:column;gap:6px">${search("김서연", true)}${note("김서연 — 이미 대상입니다(중2 수학 A반 묶음). " + KS("Enter") + "를 눌러도 두 번 들어가지 않음.")}</div>`),
   ].join("")));
 
 // 06 원본 · 쓰는 곳
