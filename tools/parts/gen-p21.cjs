@@ -22,10 +22,12 @@ const X = {
   badgeNow: '<path d="' + RI[5] + '"/>', // 지금 배포된 사원증(Tabler id-badge-2, 위에 집게)
   idcardL: '<path d="M16 10h2"/><path d="M16 14h2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><circle cx="9" cy="11" r="2"/><rect x="2" y="5" width="20" height="14" rx="2"/>', // Lucide id-card 원본(어깨가 떠 있음)
   // 사원증 — 대표 261208 첨부 이미지 꼴로 다시 그림: 얼굴 크게(r 2.6), 어깨가 카드 아랫선에 닿음, 오른쪽 줄 둘
-  idcard: '<rect x="2" y="5" width="20" height="14" rx="2.5"/><circle cx="9" cy="11.2" r="2.6"/><path d="M4.8 19a4.6 4.6 0 0 1 8.4 0"/><path d="M15.5 10h2.5"/><path d="M15.5 14h2.5"/>'
+  idcard: '<rect x="2" y="5" width="20" height="14" rx="2.5"/><circle cx="9" cy="11.2" r="2.6"/><path d="M4.8 19a4.6 4.6 0 0 1 8.4 0"/><path d="M15.5 10h2.5"/><path d="M15.5 14h2.5"/>',
+  // 진도 — 대표 261208: ㄴ자 축(세로 y축 + 가로 x축) 위에 오르는 꺾은선 + 끝 화살표(노션 메뉴(v3) 진도 아이콘 꼴)
+  chartaxes: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/><path d="M15 8h5v5"/>'
 };
 /* 대표가 정한 메뉴 바뀜(261208): 출결·보강 → 출결 · 보강 두 메뉴, 설정에 DB 관리 추가 */
-const PLAN = MENU.map(([g, items]) => [g, items.flatMap(([n, d]) => n === "출결·보강" ? [["출결", d, "출결·보강"], ["보강", d, "출결·보강"]] : [[n, d]]).concat(g === "설정" ? [["DB 관리", null, "새 메뉴"]] : [])]);
+const PLAN = MENU.map(([g, items]) => [g, items.flatMap(([n, d]) => n === "출결·보강" ? [["출결", d, "출결·보강"], ["보강", d, "출결·보강"]] : n === "교재" ? [["라이브러리", d, "교재"]] : [[n, d]]).concat(g === "설정" ? [["DB 관리", null, "새 메뉴"]] : [])]);
 const COUNT = PLAN.reduce((a, [, it]) => a + it.length, 0);
 const ic = (k) => X[k] || J[k] || (() => { throw new Error("아이콘 없음 " + k); })();
 const path1 = (d) => '<path d="' + d + '"/>';
@@ -36,7 +38,7 @@ const NEW = {
   운영: [["홈", "home", ""], ["일정", "calendar", ""], ["할 일", "checksq", ""], ["기록장", "clip", "이전 판"], ["자료실", "folder", ""]],
   학생: [["학생", "user", ""], ["등록", "usercheck", "사람+체크(대표 261208 3안)"], ["상담", "msgc", "말풍선"], ["보고·안내", "filetext", "이전 판 보고서"], ["연락처·발송 이력", "phone", ""]],
   수업: [["수업", "board", "큰 메뉴와 같음"], ["출결", "calcheck", "달력+체크(대표 261208 3안)"], ["보강", "repeat", "이전 판"], ["클래스", "layers", "이전 판"], ["시간표", "grid", "칸 = 시간표"]],
-  학습: [["교재", "shelf", "이전 판 라이브러리(하다 전용 책꽂이)"], ["진도", "trendup", ""], ["학습기록", "edit3", "펜"], ["루틴", "checkcircle", "돌아가는 화살표는 보강에"], ["시험·성적", "award", ""]],
+  학습: [["라이브러리", "shelf", "이름 교재 → 라이브러리(대표 261208) · 하다 전용 책꽂이"], ["진도", "chartaxes", "ㄴ자 축 + 오르는 화살표(대표 261208)"], ["학습기록", "edit3", "펜"], ["루틴", "checkcircle", "돌아가는 화살표는 보강에"], ["시험·성적", "award", ""]],
   재무: [["수강료", "cash", "이전 판"], ["청구·결제", "receipt", "이전 판 청구서"], ["손익", "piechart", "이전 판"]],
   직원: [["직원", "briefcase", "서류가방(대표 261208 결정) — 큰 메뉴와 같음"], ["근무·휴가", "clock", "이전 판"]],
   설정: [["기준 정보", "slidersH", "조절 막대 90도(가로) — 톱니는 큰 메뉴"], ["청구 항목", "tag", ""], ["알림", "bell", ""], ["권한", "lock", ""], ["DB 관리", "server", "새 메뉴 · 서버(대표 261208)"]]
@@ -48,7 +50,7 @@ const OLD = {
   "홈": ["home", "홈"], "일정": ["calendar", "일정"], "할 일": ["checksq", "할 일"], "기록장": ["clip", "기록장"], "자료실": ["folder", "자료실·양식"],
   "학생": ["user", "학생"], "등록": ["usercheck", "등록"], "상담": null, "보고·안내": ["filetext", "보고서"], "연락처·발송 이력": ["mail", "알림톡 발송함"],
   "수업": ["edit3", "수업"], "출결": ["usercheck", "출결"], "보강": ["repeat", "보강"], "DB 관리": ["database", "DB 관리"], "클래스": ["layers", "클래스"], "시간표": ["gitcommit", "시즌"],
-  "교재": ["shelf", "라이브러리"], "진도": ["trendup", "진도"], "학습기록": ["clip", "학습기록"], "루틴": null, "시험·성적": ["award", "시험"],
+  "라이브러리": ["shelf", "라이브러리"], "진도": ["trendup", "진도"], "학습기록": ["clip", "학습기록"], "루틴": null, "시험·성적": ["award", "시험"],
   "수강료": ["cash", "수강료"], "청구·결제": ["receipt", "청구서"], "손익": ["piechart", "결제·손익"],
   "직원": ["users", "직원"], "근무·휴가": ["clock", "근무·휴가"],
   "기준 정보": null, "청구 항목": null, "알림": ["msg", "알림톡 설정"], "권한": null
@@ -112,7 +114,14 @@ const toD = (inner) => {
     else if (tag === "line") { const a = R(at(t, "x1"), at(t, "y1")), b = R(at(t, "x2"), at(t, "y2")); out.push(`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`); }
     else if (tag === "polyline" || tag === "polygon") { const p = at(t, "points").trim().split(/[\s,]+/).map(Number); let s = "M" + p[0] + " " + p[1]; for (let i = 2; i < p.length; i += 2) s += "L" + p[i] + " " + p[i + 1]; out.push(s + (tag === "polygon" ? "z" : "")); }
     else if (tag === "circle" || tag === "ellipse") { const cx = +at(t, "cx"), cy = +at(t, "cy"), rx = +(at(t, "r") || at(t, "rx")), ry = +(at(t, "r") || at(t, "ry")); out.push(`M${n(cx - rx)} ${cy}a${rx} ${ry} 0 1 0 ${n(2 * rx)} 0a${rx} ${ry} 0 1 0 ${n(-2 * rx)} 0`); }
-    else if (tag === "rect") { const x = +at(t, "x"), y = +at(t, "y"), w = +at(t, "width"), h = +at(t, "height"), r = +(at(t, "rx") || 0); out.push(r ? `M${x + r} ${y}h${n(w - 2 * r)}a${r} ${r} 0 0 1 ${r} ${r}v${n(h - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${r}h${n(-(w - 2 * r))}a${r} ${r} 0 0 1 ${-r} ${-r}v${n(-(h - 2 * r))}a${r} ${r} 0 0 1 ${r} ${-r}z` : `M${x} ${y}h${w}v${h}h${-w}z`); }
+    else if (tag === "rect") {
+      const x = +at(t, "x"), y = +at(t, "y"), w = +at(t, "width"), h = +at(t, "height"), r = +(at(t, "rx") || 0);
+      const tr = (at(t, "transform") || "").match(/rotate\(([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\)/); /* 기울인 책(책꽂이) — 꼭짓점을 돌려 절대 좌표로 */
+      const a = tr ? +tr[1] * Math.PI / 180 : 0, cx = tr ? +tr[2] : 0, cy = tr ? +tr[3] : 0;
+      const P = (px, py) => { const dx = px - cx, dy = py - cy; return tr ? n(cx + dx * Math.cos(a) - dy * Math.sin(a)) + " " + n(cy + dx * Math.sin(a) + dy * Math.cos(a)) : n(px) + " " + n(py); };
+      const A = (px, py) => `A${r} ${r} 0 0 1 ${P(px, py)}`;
+      out.push(r ? `M${P(x + r, y)}L${P(x + w - r, y)}${A(x + w, y + r)}L${P(x + w, y + h - r)}${A(x + w - r, y + h)}L${P(x + r, y + h)}${A(x, y + h - r)}L${P(x, y + r)}${A(x + r, y)}z` : `M${P(x, y)}L${P(x + w, y)}L${P(x + w, y + h)}L${P(x, y + h)}z`);
+    }
   }
   return out.join("");
 };

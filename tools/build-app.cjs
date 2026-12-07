@@ -12,7 +12,7 @@ const SCREENS = [
 ];
 const OWNER = {}; SCREENS.forEach(([id, , ms]) => ms.forEach(([a, b]) => { OWNER[a + "," + b] = id; }));
 // 잠깐 상태(팝오버·끌기·선택)는 저장하지 않음
-const TRANS = ["pop", "prof", "bell", "pres", "open", "search", "searchOn", "tsOn", "tsq", "prOpen", "prShow", "menu", "hm", "mm", "fm", "colDrag", "colRs", "colDx", "colSettle", "colB", "eDrag", "eDy", "eSettle", "eB", "dg", "dgA", "dgO", "ex", "undo", "adding", "plus", "selMsg", "showRes", "anc", "nwId", "replyTo", "rpick", "csOn", "csq", "csi", "vw", "none", "sel", "key", "cfg", "ask", "stack", "mode", "f_open", "f_adding", "nwu", "nt", "svK", "atT", "mkPop", "mkAsk", "flashNid", "mv", "cbFl", "am", "bk", "flashSet"];
+const TRANS = ["pop", "prof", "bell", "pres", "open", "search", "searchOn", "tsOn", "tsq", "prOpen", "prShow", "menu", "hm", "mm", "fm", "colDrag", "colRs", "colDx", "colSettle", "colB", "eDrag", "eDy", "eSettle", "eB", "dg", "dgA", "dgO", "ex", "undo", "adding", "plus", "selMsg", "showRes", "anc", "nwId", "replyTo", "rpick", "csOn", "csq", "csi", "vw", "none", "sel", "key", "cfg", "ask", "stack", "mode", "f_open", "f_adding", "nwu", "nt", "svK", "atT", "mkPop", "mkAsk", "flashNid", "mv", "cbFl", "am", "bk", "flashSet", "popAt", "tHide", "tmOpen"];
 // 화면을 넘어갈 때 함께 넘기는 틀 상태
 const SYNC = ["wide", "side", "chat", "ctab", "openId", "added", "draft", "cs", "rres", "rexp", "resolved"];
 fs.mkdirSync(DOCS + "app", { recursive: true });
@@ -76,8 +76,13 @@ html,body{height:100%;margin:0;overflow:hidden}
 .g-err{padding:10px 12px;border-radius:8px;background:#FBE4E1;color:#9B2C20;font-size:13px;font-weight:500;line-height:1.6}
 .g-test{display:flex;align-items:center;gap:8px;font-size:12px;color:#6B6962;padding:6px 10px;border:1px dashed #CFCCC5;border-radius:10px;background:#FFFFFF}
 .g-test select{height:32px;border:1px solid #CFCCC5;border-radius:6px;padding:0 8px;font-size:13px;background:#FFFFFF;font-family:inherit}
-.g-prof{position:absolute;right:32px;top:18px;height:44px;display:flex;align-items:center;gap:8px;padding:0 8px;cursor:pointer;border-radius:8px;border:0;background:transparent;font-family:inherit;color:inherit}
-.g-prof:hover{background:#EFEEEB}
+.g-top{position:absolute;top:0;right:20px;height:55px;display:flex;align-items:center;z-index:6}
+.g-prof{height:44px;display:flex;align-items:center;gap:8px;padding:0 6px;cursor:pointer;border-radius:8px;border:0;background:transparent;font-family:inherit;color:inherit}
+.g-prof:hover,.g-prof[aria-expanded="true"]{background:#EFEEEB}
+.g-ov{position:absolute;inset:0;z-index:5;border:0;background:transparent;cursor:default}
+.g-menu{position:absolute;z-index:7;right:16px;top:56px;width:280px;box-sizing:border-box;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;padding:6px;display:flex;flex-direction:column;text-align:left}
+.g-mi{height:40px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:8px;font-size:14px;border:0;background:transparent;font-family:inherit;color:inherit;cursor:pointer;text-align:left}
+.g-mi:hover,.g-mi:focus-visible{background:#F1F4FB;outline:none}
 .g-aca{box-sizing:border-box;border:1px solid #E3E1DC;border-radius:12px;background:#FFFFFF;width:100%;min-height:72px;padding:12px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;text-align:left;font-family:inherit;color:inherit}
 .g-aca:hover{background:#F1F4FB}
 .g-aca.on{border-color:#2F4FA8;background:#F4F6FC}
@@ -107,6 +112,18 @@ window.addEventListener('message',e=>{ const m=e.data; if(!m||!m.hada||!m.from) 
   if(m.ready){ post(m.from,{act:m.from===cur}); return; }
   if(m.go && IDS.indexOf(m.go)>=0 && m.from===cur){ post(m.go,{goto:1, rs:m.rs, ss:m.ss, sync:m.sync}); show(m.go); }
 });
+// 프로필: 앱 상단 틀(C-P03c)과 같은 자리·모양 — 높이 56 머리줄 가운데, 오른쪽 20, 펼침 메뉴 안에 로그아웃
+const PI=d=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"></path></svg>';
+function profHtml(){
+  return '<div class="g-top"><button type="button" class="g-prof" data-g="prof" aria-haspopup="menu" aria-expanded="'+(S.prof?'true':'false')+'" aria-label="내 프로필 메뉴"><span style="width:32px;height:32px;border-radius:50%;background:#2F4FA8;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">강</span><span style="font-size:13px;font-weight:500;white-space:nowrap">강하다</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6962" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div>'+
+  (S.prof?'<button type="button" class="g-ov" data-g="profx" aria-label="메뉴 닫기"></button><div class="g-menu" role="menu" aria-label="내 프로필">'+
+  '<div style="display:flex;align-items:center;gap:12px;padding:10px 10px 12px"><span style="width:44px;height:44px;flex:none;border-radius:50%;background:#2F4FA8;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700">강</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.4"><span style="font-size:15px;font-weight:700">강하다</span><span style="font-size:12px;color:#6B6962;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(G.user||'')+'</span></span></div>'+
+  '<div style="margin:0 10px 6px;padding:8px 10px;border-radius:8px;background:#F7F7F5;font-size:12px;color:#6B6962;line-height:1.5">학원을 고르기 전<br>Google 계정으로 로그인됨</div>'+
+  '<button type="button" role="menuitem" class="g-mi" data-g="profx">'+PI('M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z')+'내 프로필</button>'+
+  '<button type="button" role="menuitem" class="g-mi" data-g="profx">'+PI('M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01')+'도움말·문의</button>'+
+  '<span style="height:1px;background:#EFEEEB;margin:6px 4px"></span>'+
+  '<button type="button" role="menuitem" class="g-mi" data-g="logout">'+PI('M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9')+'로그아웃</button></div>':'');
+}
 function seenTxt(v){ if(!v) return ''; if(v===TODAY) return ' · 최근 접속 오늘'; const p=v.split('-'); return ' · 최근 접속 '+(+p[1])+'월 '+(+p[2])+'일'; }
 function paint(){
   const inApp=G.user&&G.aca;
@@ -122,19 +139,22 @@ function paint(){
   }
   const last=G.lastAca||'새봄학원'; const list=ACAS.slice().sort((a,b)=>(b[1]===last)-(a[1]===last));
   gEl.innerHTML='<span class="g-tag">학원 선택 · 여러 학원에 속할 때만 (하나면 건너뜀)</span>'+
-  '<button type="button" class="g-prof" data-g="logout" title="로그아웃"><span style="width:32px;height:32px;border-radius:50%;background:#2F4FA8;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">강</span><span style="font-size:13px;font-weight:500">강하다</span><span style="font-size:12px;color:#6B6962">로그아웃</span></button>'+
+  profHtml()+
   '<div style="width:440px;display:flex;flex-direction:column;gap:16px"><div><div style="font-size:22px;font-weight:700">어느 학원으로 들어갈까요?</div><div style="font-size:13px;color:#6B6962;margin-top:4px">마지막으로 쓴 학원이 맨 위에 옵니다.</div></div>'+
   list.map(([ini,name,br])=>'<button type="button" class="g-aca'+(name===last?' on':'')+'" data-g="aca" data-v="'+esc(name)+'"><span class="g-ini">'+ini+'</span><span style="flex:1;display:flex;flex-direction:column;line-height:1.4"><span style="font-size:15px;font-weight:700">'+esc(name)+'</span><span style="font-size:13px;color:#6B6962">'+esc(br.join(' · '))+seenTxt((G.seen||{})[name])+'</span></span><span style="color:#6B6962" aria-hidden="true">›</span></button>').join('')+
-  '<div style="font-size:12px;color:#6B6962;line-height:1.6">고르면 그 학원의 마지막 관으로 열립니다. 다른 계정으로 로그인하려면 로그아웃하세요.</div></div>';
+  '<div style="font-size:12px;color:#6B6962;line-height:1.6">고르면 그 학원의 마지막 관으로 열립니다. 다른 계정으로 로그인하려면 오른쪽 위 프로필에서 로그아웃하세요.</div></div>';
 }
-function logout(){ G.user=null; G.aca=null; save(); paint(); }
+function logout(){ S.prof=false; G.user=null; G.aca=null; save(); paint(); }
 window.hadaLogout=logout;
 window.hadaResetScreen=()=>{ Object.keys(localStorage).filter(k=>k.indexOf('hada-v3-screen')===0||k===CKEY).forEach(k=>localStorage.removeItem(k)); location.reload(); };
 gEl.addEventListener('click',e=>{const t=e.target.closest('[data-g]'); if(!t) return; const a=t.dataset.g;
   if(a==='login'){ if(S.busy) return; S.err=''; S.busy=true; paint(); setTimeout(()=>{S.busy=false; if(S.res!=='ok'){S.err=LERR[S.res]; paint(); return;} G.user='example@hada.test'; save(); paint();},600); }
   if(a==='logout') logout();
-  if(a==='aca'){ G.aca=t.dataset.v; G.lastAca=t.dataset.v; G.seen=G.seen||{}; G.seen[t.dataset.v]=TODAY; save(); paint(); }
+  if(a==='prof'){ S.prof=!S.prof; paint(); if(S.prof){ const f=gEl.querySelector('.g-mi'); if(f) f.focus(); } }
+  if(a==='profx'){ S.prof=false; paint(); }
+  if(a==='aca'){ S.prof=false; G.aca=t.dataset.v; G.lastAca=t.dataset.v; G.seen=G.seen||{}; G.seen[t.dataset.v]=TODAY; save(); paint(); }
 });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S.prof){ S.prof=false; paint(); const b=gEl.querySelector('.g-prof'); if(b) b.focus(); } });
 gEl.addEventListener('change',e=>{ if(e.target.id==='g-res'){ S.res=e.target.value; S.err=''; paint(); } });
 show(cur); paint();
 })();

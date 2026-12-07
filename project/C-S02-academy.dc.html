@@ -25,7 +25,7 @@ button,select{font-family:inherit}
 <section aria-label="2 학원 선택" style="flex:1;position:relative;display:flex;align-items:center;justify-content:center">
 <span style="position:absolute;left:32px;top:28px;padding:3px 10px;border-radius:999px;background:#EFEEEB;font-size:12px;font-weight:500;color:#2E2D29">학원 선택 · 여러 학원에 속할 때만 (하나면 건너뜀)</span>
 <div style="width:440px;display:flex;flex-direction:column;gap:16px">
-<div aria-label="내 프로필" style="position:absolute;right:32px;top:18px;height:44px;display:flex;align-items:center;gap:8px;padding:0 6px"><span style="width:32px;height:32px;border-radius:50%;background:{{accent}};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">강</span><span style="font-size:13px;font-weight:500;white-space:nowrap">강하다</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6962" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></div>
+<div style="position:absolute;right:20px;top:0;height:55px;display:flex;align-items:center"><div aria-label="내 프로필" style="height:44px;display:flex;align-items:center;gap:8px;padding:0 6px;border-radius:8px"><span style="width:32px;height:32px;border-radius:50%;background:{{accent}};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">강</span><span style="font-size:13px;font-weight:500;white-space:nowrap">강하다</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6962" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></div></div>
 <div><div style="font-size:22px;font-weight:700">어느 학원으로 들어갈까요?</div><div style="font-size:13px;color:#6B6962;margin-top:4px">마지막으로 쓴 학원이 맨 위에 옵니다.</div></div>
 <sc-for list="{{academies}}" as="a" hint-placeholder-count="3">
 <button type="button" onClick="{{a.pick}}" style="box-sizing:border-box;border:1px solid #E3E1DC;border-radius:12px;background:#FFFFFF;width:100%;min-height:72px;padding:12px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;text-align:left;border:1px solid {{a.line}};background:{{a.bg}}">
@@ -34,7 +34,7 @@ button,select{font-family:inherit}
 <span style="color:#6B6962" aria-hidden="true">›</span>
 </button>
 </sc-for>
-<div style="font-size:12px;color:#6B6962;line-height:1.6">고르면 그 학원의 마지막 관으로 열립니다. 다른 계정으로 로그인하려면 로그아웃하세요.</div>
+<div style="font-size:12px;color:#6B6962;line-height:1.6">고르면 그 학원의 마지막 관으로 열립니다. 다른 계정으로 로그인하려면 오른쪽 위 프로필에서 로그아웃하세요.</div>
 </div>
 </section>
 </div>
