@@ -3,6 +3,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
 body{margin:0;overflow-x:hidden}
+.nwn::placeholder{color:#9A978F}.nwn:not([data-err="1"]):hover{border-bottom-color:#CFCCC5!important}.nwn:not([data-err="1"]):focus{border-bottom:2px solid #2F4FA8!important}.nwi:not([data-err="1"]):hover{border-color:#8A877F!important}.nwi:focus{border-color:#2F4FA8!important;box-shadow:0 0 0 3px #DCE5F8}.nwi[data-err="1"]:focus{border-color:#9B2C20!important;box-shadow:0 0 0 3px #F6DCD8}.nwc[aria-pressed="false"]:hover{border-color:#8A877F!important}.nwc:focus-visible{outline:2px solid #2F4FA8;outline-offset:1px}.nwd:hover{background:#F1F4FB!important}
 html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
 *:hover{scrollbar-color:#CFCCC5 transparent}
 *::-webkit-scrollbar{width:8px;height:8px;background:transparent}
@@ -314,7 +315,7 @@ button{font-family:inherit}
 <aside aria-label="학생 상세 서랍" style="width:380px;flex:none;box-sizing:border-box;display:{{asideDisp}};flex-direction:column;min-height:0;background:#FFFFFF;border-left:1px solid #E3E1DC">
 <div style="padding:20px 24px 0;display:flex;flex-direction:column;gap:12px">
 <div style="display:flex;align-items:flex-start;gap:12px">
-<div style="flex:1;min-width:0;display:{{dOldB}}"><div style="font-size:20px;font-weight:700;line-height:1.4">{{sel.name}}</div><div style="font-size:13px;color:#6B6962">{{sel.sub}}</div></div><div data-nw="1" style="flex:1;min-width:0;display:{{dNewD}};flex-direction:column"><input type="text" data-nwname="1" aria-label="이름" value="{{dNwName}}" onInput="{{dNwIn}}" placeholder="{{dNwPh}}" style="width:100%;box-sizing:border-box;border:0;outline:0;padding:0;margin:0;height:32px;font-size:20px;font-weight:700;line-height:28px;font-family:inherit;color:#1F1E1B;background:transparent;border-bottom:2px solid {{accent}}"><div style="font-size:13px;color:#6B6962">{{dNwSub}}</div></div>
+<div style="flex:1;min-width:0;display:{{dOldB}}"><div style="font-size:20px;font-weight:700;line-height:1.4">{{sel.name}}</div><div style="font-size:13px;color:#6B6962">{{sel.sub}}</div></div><div data-nw="1" style="flex:1;min-width:0;display:{{dNewD}};flex-direction:column"><input type="text" class="nwn" data-nwname="1" data-err="{{nwNameErr}}" aria-label="이름 (필수)" maxlength="20" value="{{dNwName}}" onInput="{{dNwIn}}" onBlur="{{nwNameBlur}}" onKeyDown="{{nwKey}}" placeholder="{{dNwPh}}" style="width:100%;box-sizing:border-box;border:0;outline:0;padding:0;margin:0;height:32px;font-size:20px;font-weight:700;line-height:28px;font-family:inherit;color:#1F1E1B;background:transparent;border-bottom:{{nwLine}}"><div style="font-size:13px;color:#6B6962;margin-top:4px">{{dNwSub}}</div><sc-if value="{{nwNameErrOn}}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:#9B2C20"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3 2 21h20L12 3z"></path><path d="M12 10v5M12 18h.01"></path></svg>이름을 적어야 저장됩니다.</div></sc-if></div>
 <button type="button" onClick="{{closeAside}}" aria-label="서랍 닫기 (Esc)" style="width:44px;height:44px;flex:none;border:0;border-radius:8px;background:transparent;cursor:pointer;color:#6B6962"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
 </div>
 <div style="display:{{dOldD}};gap:8px;flex-wrap:wrap">
@@ -332,7 +333,10 @@ button{font-family:inherit}
 <div style="flex:1;min-height:0;overflow:auto;padding:20px 24px;display:flex;flex-direction:column;gap:12px">
 <div data-nw="1" style="display:{{dNewD}};flex-direction:column;gap:16px">
 <div role="status" style="display:{{dNwOutD}};align-items:center;gap:8px;padding:8px 12px;border-radius:8px;background:#FDEBD9;color:#8A4A0B;font-size:12px;line-height:1.5"><span style="width:6px;height:6px;border-radius:50%;background:#D9822B;flex:none"></span>{{dNwOutT}}</div>
-<sc-for list="{{dNwF}}" as="f" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:500;color:#6B6962">{{f.label}}</span><sc-if value="{{f.isIn}}" hint-placeholder-val="{{ false }}"><input type="text" aria-label="{{f.label}}" value="{{f.v}}" onInput="{{f.in}}" placeholder="{{f.ph}}" style="box-sizing:border-box;padding:0 10px;border:1px solid #CFCCC5;border-radius:6px;font-size:14px;font-family:inherit;color:#1F1E1B;background:#FFFFFF;outline-color:#2F4FA8;min-width:0;width:100%;height:36px"></sc-if><sc-if value="{{f.isCh}}" hint-placeholder-val="{{ true }}"><div role="group" aria-label="{{f.label}}" style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{f.opts}}" as="o" hint-placeholder-count="4"><button type="button" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="height:30px;padding:0 10px;box-sizing:border-box;border-radius:6px;border:1px solid {{o.bd}};background:{{o.bg}};color:{{o.ink}};font-size:13px;font-weight:{{o.wt}};cursor:pointer;font-family:inherit">{{o.label}}</button></sc-for></div></sc-if></div></sc-for>
+<sc-if value="{{nwInfoOn}}" hint-placeholder-val="{{ true }}"><div role="note" style="display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:8px;background:#EEF2FB;color:#24408A;font-size:12px;line-height:1.6"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg><span>이름만 적으면 저장됩니다. 나머지는 나중에 채워도 됩니다.</span></div></sc-if>
+<sc-if value="{{nwDupOn}}" hint-placeholder-val="{{ false }}"><div role="status" style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:8px;background:#EEF2FB;border:1px solid #D5DEF3"><div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#24408A"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>{{nwDupT}}</div><sc-for list="{{nwDupL}}" as="d" hint-placeholder-count="1"><button type="button" class="nwd" onClick="{{d.open}}" aria-label="{{d.name}} 열기" style="display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;border:1px solid #E3E1DC;border-radius:8px;background:#FFFFFF;cursor:pointer;font-family:inherit;text-align:left"><span style="width:28px;height:28px;border-radius:50%;background:#E8EDF8;color:#2F4FA8;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">{{d.ini}}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35"><span style="font-size:13px;font-weight:700;color:#1F1E1B">{{d.name}}</span><span style="font-size:12px;color:#6B6962">{{d.sub}}</span></span><span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:{{d.sc}}"><span style="width:7px;height:7px;border-radius:50%;background:{{d.sc}}"></span>{{d.st}}</span></button></sc-for><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" onClick="{{nwDupNo}}" style="height:32px;padding:0 12px;border:1px solid #CFCCC5;border-radius:6px;background:#FFFFFF;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;color:#2E2D29">다른 학생입니다</button><sc-if value="{{nwDupOne}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{nwDupOpen}}" style="height:32px;padding:0 12px;border:0;border-radius:6px;background:{{accent}};color:#FFFFFF;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">그 학생 열기</button></sc-if></div></div></sc-if>
+<sc-if value="{{nwDupLineOn}}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#6B6962"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>{{nwDupLine}}</div></sc-if>
+<sc-for list="{{dNwF}}" as="f" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:500;color:{{f.lc}}">{{f.label}}</span><sc-if value="{{f.hasPre}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="우선 연락 대상" style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{f.pre}}" as="o" hint-placeholder-count="3"><button type="button" class="nwc" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="height:32px;padding:0 10px;box-sizing:border-box;border-radius:6px;border:1px solid {{o.bd}};background:{{o.bg}};color:{{o.ink}};font-size:13px;font-weight:{{o.wt}};cursor:pointer;font-family:inherit">{{o.label}}</button></sc-for></div></sc-if><sc-if value="{{f.isCh}}" hint-placeholder-val="{{ true }}"><div role="group" aria-label="{{f.label}}" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><sc-for list="{{f.opts}}" as="o" hint-placeholder-count="4"><button type="button" class="nwc" data-nwk="{{o.k}}" aria-pressed="{{o.on}}" onClick="{{o.pick}}" onKeyDown="{{nwKey}}" style="height:32px;padding:0 10px;box-sizing:border-box;border-radius:6px;border:1px solid {{o.bd}};background:{{o.bg}};color:{{o.ink}};font-size:13px;font-weight:{{o.wt}};cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px"><sc-if value="{{o.dot}}" hint-placeholder-val="{{ false }}"><span style="width:7px;height:7px;border-radius:50%;background:{{o.dc}}"></span></sc-if>{{o.label}}</button></sc-for><sc-if value="{{f.canAdd}}" hint-placeholder-val="{{ false }}"><sc-if value="{{f.adding}}" hint-placeholder-val="{{ false }}"><input type="text" class="nwi" data-nwadd="1" aria-label="학교 직접 입력" value="{{f.addV}}" onInput="{{f.addIn}}" onKeyDown="{{f.addKey}}" onBlur="{{f.addBlur}}" placeholder="학교 이름 · Enter" style="height:32px;width:132px;box-sizing:border-box;padding:0 10px;border:1px solid #CFCCC5;border-radius:6px;font-size:13px;font-family:inherit;color:#1F1E1B;background:#FFFFFF;outline:0"></sc-if><sc-if value="{{f.notAdding}}" hint-placeholder-val="{{ true }}"><button type="button" class="nwc" aria-pressed="false" onClick="{{f.addOpen}}" style="height:32px;padding:0 10px;box-sizing:border-box;border-radius:6px;border:1px dashed #CFCCC5;background:#FFFFFF;color:#6B6962;font-size:13px;cursor:pointer;font-family:inherit">+ 직접 입력</button></sc-if></sc-if></div></sc-if><sc-if value="{{f.isIn}}" hint-placeholder-val="{{ false }}"><div style="position:relative"><input type="text" class="nwi" data-nwk="1" data-err="{{f.errA}}" inputmode="numeric" aria-label="{{f.label}}" value="{{f.v}}" onInput="{{f.in}}" onBlur="{{f.blur}}" onKeyDown="{{nwKey}}" placeholder="{{f.ph}}" style="box-sizing:border-box;padding:0 12px;border:1px solid {{f.bd}};border-radius:8px;font-size:14px;font-family:inherit;color:#1F1E1B;background:#FFFFFF;outline:0;min-width:0;width:100%;height:44px"><sc-if value="{{f.ageOn}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;right:12px;top:0;line-height:44px;font-size:12px;color:#6B6962;pointer-events:none">{{f.age}}</span></sc-if></div><sc-if value="{{f.errOn}}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;align-items:center;gap:6px;font-size:12px;color:#9B2C20;line-height:1.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3 2 21h20L12 3z"></path><path d="M12 10v5M12 18h.01"></path></svg>{{f.errT}}</div></sc-if></sc-if></div></sc-for>
 </div>
 <sc-if value="{{showReg}}" hint-placeholder-val="{{ true }}">
 <div style="display:flex;align-items:center"><div style="flex:1;font-size:16px;font-weight:700">등록 {{sel.regCount}}건</div><button type="button" style="height:36px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:{{accent}};font-size:14px;font-weight:500;cursor:pointer">+ 등록 추가</button></div>
@@ -349,7 +353,7 @@ button{font-family:inherit}
 <div style="border:1px dashed #CFCCC5;border-radius:12px;padding:32px 20px;text-align:center;font-size:14px;line-height:1.7;color:#6B6962">{{otherLabel}} 탭은 다음 단계에서 만듭니다.<br>같은 서랍 틀을 그대로 씁니다.</div>
 </sc-if>
 </div>
-<div style="display:{{dNewD}};align-items:center;gap:8px;padding:14px 24px;border-top:1px solid #EFEEEB;font-size:13px;color:#6B6962"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E6B3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span style="white-space:nowrap">입력하면 바로 저장됩니다</span></div>
+<div role="status" style="display:{{dNewD}};align-items:center;gap:8px;padding:14px 24px;border-top:1px solid #EFEEEB;font-size:13px;color:#6B6962"><sc-if value="{{nwSvOk}}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E6B3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if><sc-if value="{{nwSvInfo}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg></sc-if><span style="white-space:nowrap">{{nwSvT}}</span></div>
 </aside>
 </div>
 
@@ -737,7 +741,7 @@ class Component extends DCLogic {
       { cls: '중2 영어 클리닉', bg: '#FDEBD9', ink: '#8A4A0B', state: '수강 중', sink: '#1E6B3A', period: '2026.09.01 ~ 진행 중', time: '금 18:00–19:00 · 그룹 수업 / 개별 진도' }
     ].slice(0, Math.max(0, Math.min(2, sel0.regCount || 0)));
     Object.assign(v, { dNewD: isNw ? 'flex' : 'none', dOldD: isNw ? 'none' : 'flex', dOldB: isNw ? 'none' : 'block', dNwName: isNw ? sel0.name : '', dNwPh: this.nwPh(), dNwIn: (e) => this.nwSet('name', (e && e.target && e.target.value) || ''),
-      dNwSub: '학생 · 새 항목', dNwOutD: isNw && this._nwOut ? 'flex' : 'none', dNwOutT: '필터 때문에 곧 숨겨집니다 · 지금 탭·필터·검색에 맞지 않아 닫으면 목록에서 빠집니다', dNwF: this.nwFields(isNw ? sel0 : null, accent) });
+      dNwSub: '학생 · 새 항목', dNwOutD: isNw && this._nwOut ? 'flex' : 'none', dNwOutT: '필터 때문에 곧 숨겨집니다 · 지금 탭·필터·검색에 맞지 않아 닫으면 목록에서 빠집니다', dNwF: this.nwFields(isNw ? sel0 : null, accent) }, this.nwVals(isNw ? sel0 : null, accent));
     v.bgClick = (e) => { const t = e && e.target; if (t && t.closest && t.closest('button,a,input,textarea,select,label,tr,article,[role=tab],[data-sel],[data-rn],.tbx-row,.tbx-hc,[data-hm],[data-mm]')) return; this.endNew({ none: true, aside: false, mm: null, clsSel: null, scell: null, hl: null, anc: null }); };
     return v;
   }
@@ -761,7 +765,7 @@ class Component extends DCLogic {
     const X = this.state.lx || {}, st = X.st || {}, del = X.del || {};
     const D = this.stuData0();
     (X.dup || []).forEach((d) => { const i = D.findIndex((r) => r.name === d.src); if (i >= 0) D.splice(i + 1, 0, Object.assign({}, D[i], { name: d.name, ex: D[i].ex.slice(), reg: '등록 전', regCount: 0, att: '해당 없음' })); });
-    (X.add || []).forEach((a) => { D.push(Object.assign({}, a, { reg: '등록 전', regCount: 0, att: '해당 없음', ex: [a.gender || '', '', a.sp || '', a.pp || '', '', '2026/12/07', '', '', '', ''] })); });
+    (X.add || []).forEach((a) => { D.push(Object.assign({}, a, { reg: '등록 전', regCount: 0, att: '해당 없음', ex: [a.gender || '', this.bdInfo(a.bd).ymd || '', a.sp || '', a.pp || '', a.pr || '', '2026/12/07', '', '', '', ''] })); });
     return D.filter((r) => !del[r.name] || r.nid).map((r) => (st[r.name] === undefined ? r : Object.assign({}, r, { status: st[r.name] })));
   }
   cardT(r, a) { if (!a) return ''; const t = this.attrText(r, a); if (!t) return ''; return (this.fType(a) === 'date' || /연락처/.test(a)) ? a.replace(' 연락처', '') + ' ' + t : t; }
@@ -1284,24 +1288,112 @@ class Component extends DCLogic {
     const tab0 = this.state.stab || 0, tab = tab0 === 5 ? 6 : tab0, TS = this.TS();
     const LX = JSON.parse(JSON.stringify(this.state.lx || {})); LX.add = (LX.add || []).slice();
     this._nseq = (this._nseq || 0) + 1; const nid = 'n-' + this._nseq;
-    LX.add.push({ nid, name: '', school: '', grade: '', status: tab <= 4 ? TS[tab] : '신규문의', gender: '', sp: '', pp: '' });
+    LX.add.push({ nid, name: '', school: '', grade: '', status: tab <= 4 ? TS[tab] : '신규문의', gender: '', bd: '', sp: '', pp: '', pr: '' });
     this.setState({ lx: LX, nwId: nid, stab: tab, mm: null, pop: null, fm: null, prOpen: false });
     const D = this.stuData(); this.setState({ row: D.findIndex((r) => r.nid === nid), none: false, aside: true, dtab: 0 });
     this.nwFocus();
   }
   nwFocus() { if (typeof document === 'undefined' || !document.querySelector || typeof setTimeout === 'undefined') return; setTimeout(() => { const el = document.querySelector('[data-nwname]'); if (el && el.focus) el.focus(); }, 30); }
-  nwSet(k, val) { const S = this.state; if (!S.nwId) return; const LX = JSON.parse(JSON.stringify(S.lx || {})), a = (LX.add || []).find((x) => x.nid === S.nwId); if (!a) return; a[k] = val; this.setState({ lx: LX }); }
+  nwCur() { const S = this.state; return ((S.lx || {}).add || []).find((x) => x.nid === S.nwId) || null; }
+  nwUp(o) { this.setState({ nwu: Object.assign({}, this.state.nwu || {}, o) }); }
+  josa(w, a, b) { const c = String(w || '').charCodeAt(String(w || '').length - 1); if (!(c >= 0xAC00 && c <= 0xD7A3)) return a + '(' + b + ')'; return (c - 0xAC00) % 28 ? a : b; }
+  // C-P14 05 연락처: 숫자만, 하이픈 자동, +82 → 0
+  fmtPh(s) { let d = String(s || '').replace(/[^0-9+]/g, ''); if (d.indexOf('+82') === 0) d = '0' + d.slice(3); d = d.replace(/\D/g, '').slice(0, 11); if (d.length <= 3) return d; if (d.length <= 7) return d.slice(0, 3) + '-' + d.slice(3); return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7); }
+  phErr(v) { const d = String(v || '').replace(/\D/g, ''); if (!d) return ''; if (!/^01/.test(d)) return '번호 꼴이 맞지 않습니다. 010-0000-0000 꼴로 적어 주세요.'; if (d.length < 10) return '번호가 짧습니다. 010-0000-0000 꼴로 적어 주세요.'; return ''; }
+  // C-P14 06 생년월일: 입력 먼저, 점 자동, 만 나이
+  fmtBd(s) { const d = String(s || '').replace(/\D/g, '').slice(0, 8); if (d.length <= 4) return d; if (d.length <= 6) return d.slice(0, 4) + '.' + d.slice(4); return d.slice(0, 4) + '.' + d.slice(4, 6) + '.' + d.slice(6); }
+  bdInfo(v) {
+    const d = String(v || '').replace(/\D/g, ''); if (!d) return {};
+    if (d.length < 8) return { err: '날짜를 끝까지 적어 주세요. 예: 2012.03.14' };
+    const y = +d.slice(0, 4), m = +d.slice(4, 6), dd = +d.slice(6, 8);
+    if (m < 1 || m > 12) return { err: '없는 날짜입니다. 월은 1~12로 적어 주세요.' };
+    const max = new Date(y, m, 0).getDate(); if (dd < 1 || dd > max) return { err: '없는 날짜입니다. ' + m + '월은 ' + max + '일까지예요.' };
+    const t = new Date(); if (new Date(y, m - 1, dd) > t) return { err: '오늘 뒤 날짜는 적을 수 없습니다.' };
+    let age = t.getFullYear() - y; if (t.getMonth() + 1 < m || (t.getMonth() + 1 === m && t.getDate() < dd)) age--;
+    return { age: '만 ' + age + '세', ymd: d.slice(0, 4) + '/' + d.slice(4, 6) + '/' + d.slice(6, 8) };
+  }
+  nwSet(k, val) {
+    const S = this.state; if (!S.nwId) return; const LX = JSON.parse(JSON.stringify(S.lx || {})), a = (LX.add || []).find((x) => x.nid === S.nwId); if (!a) return; a[k] = val;
+    const u = Object.assign({}, S.nwu || {}, { any: true }); if (k === 'name' && String(val).trim()) u.nameErr = false; if (u.err && u.err[k]) { u.err = Object.assign({}, u.err); delete u.err[k]; }
+    this.setState({ lx: LX, nwu: u }); this.nwSave(a.name);
+  }
+  // C-P14 08 저장 표시: 입력이 멈추고 0.6초 뒤 저장, 0.4초 넘을 때만 '저장 중'
+  nwSave(name) {
+    if (typeof setTimeout === 'undefined') return; clearTimeout(this._sv1); clearTimeout(this._sv2);
+    if (!String(name || '').trim()) return;
+    this._sv1 = setTimeout(() => this.nwUp({ sv: 'saving' }), 400);
+    this._sv2 = setTimeout(() => { clearTimeout(this._sv1); this.nwUp({ sv: 'saved', svAt: Date.now() }); }, 900);
+  }
+  nwBlur(key, kind) {
+    const a = this.nwCur(); if (!a) return; const v = a[key] || '', msg = kind === 'ph' ? this.phErr(v) : (this.bdInfo(v).err || '');
+    const u = Object.assign({}, this.state.nwu || {}); u.err = Object.assign({}, u.err || {}); if (msg) u.err[key] = msg; else delete u.err[key]; this.setState({ nwu: u });
+  }
+  // C-P14 01·07 이름 칸을 떠날 때: 비었으면 안내, 같은 이름 학생이 있으면 한 번 알림
+  nwNameBlur() {
+    const a = this.nwCur(); if (!a) return; const nm = String(a.name || '').trim(), u = this.state.nwu || {};
+    if (!nm) { this.nwUp({ nameErr: true }); return; }
+    if (u.dupName === nm) return;
+    const n = this.stuData().filter((x) => x.name === nm && x.nid !== a.nid).length;
+    this.nwUp({ dupName: nm, dupOpen: n > 0 });
+  }
+  nwOpenDup(i) {
+    const S = this.state, before = JSON.parse(JSON.stringify(S.lx || {})), D0 = this.stuData(), r = D0[i]; if (!r) return;
+    const LX = JSON.parse(JSON.stringify(S.lx || {})); LX.add = (LX.add || []).filter((x) => x.nid !== S.nwId);
+    if (typeof clearTimeout !== 'undefined') { clearTimeout(this._sv1); clearTimeout(this._sv2); }
+    this.setState({ lx: LX, nwId: null, nwu: null });
+    const D = this.stuData(), j = D.findIndex((x) => x.name === r.name && x.school === r.school && x.status === r.status && !x.nid);
+    this.setState({ row: j, none: j < 0, aside: j >= 0, dtab: 0 });
+    this.notice('새 학생을 지우고 ' + r.name + this.josa(r.name, '을', '를') + ' 열었습니다', before);
+  }
   endNew(st) {
     const S = this.state, o = Object.assign({}, st || {}); if (!S.nwId) { if (st) this.setState(o); return; }
-    const LX = JSON.parse(JSON.stringify(S.lx || {})), a = (LX.add || []).find((x) => x.nid === S.nwId); o.nwId = null;
-    if (a && !String(a.name || '').trim()) { LX.add = LX.add.filter((x) => x.nid !== S.nwId); o.lx = LX; o.none = true; o.aside = false; this.setState(o); this.notice('빈 항목은 만들지 않았습니다'); return; }
+    if (typeof clearTimeout !== 'undefined') { clearTimeout(this._sv1); clearTimeout(this._sv2); }
+    const LX = JSON.parse(JSON.stringify(S.lx || {})), a = (LX.add || []).find((x) => x.nid === S.nwId); o.nwId = null; o.nwu = null;
+    if (a && !String(a.name || '').trim()) { LX.add = LX.add.filter((x) => x.nid !== S.nwId); o.lx = LX; o.none = true; o.aside = false; this.setState(o); this.notice('빈 새 학생을 지웠습니다'); return; }
     this.setState(o);
+    if (a) { const U = JSON.parse(JSON.stringify(LX)); U.add = (U.add || []).filter((x) => x.nid !== a.nid); const nm = String(a.name).trim(); this.notice(nm + this.josa(nm, '을', '를') + ' 추가했습니다', U); }
   }
+  nwSchool(name) {
+    const S = this.state, a = this.nwCur(), nm = String(name || '').trim(), u = Object.assign({}, S.nwu || {}, { addOpen: false, addV: '', any: true }); if (!a) return;
+    const LX = JSON.parse(JSON.stringify(S.lx || {})), b = (LX.add || []).find((x) => x.nid === S.nwId);
+    if (nm) { const all = ['서현중', '한빛고', '새솔초'].concat(LX.sch || []); if (!all.includes(nm)) LX.sch = (LX.sch || []).concat([nm]); b.school = nm; const lv = this.gradesOf(nm); if (b.grade && !lv.includes(b.grade)) b.grade = ''; }
+    this.setState({ lx: LX, nwu: u }); if (nm) this.nwSave(b.name);
+  }
+  gradesOf(sc) { const c = String(sc || '').slice(-1); if (c === '초') return ['초1', '초2', '초3', '초4', '초5', '초6']; if (c === '중') return ['중1', '중2', '중3']; if (c === '고') return ['고1', '고2', '고3']; return ['초6', '중1', '중2', '중3', '고1']; }
   nwFields(r, accent) {
     if (!r) return [];
-    const ch = (label, key, opts, cur) => ({ label, isIn: false, isCh: true, v: '', ph: '', in: () => {}, opts: opts.map((x) => { const on = x === cur; return { label: x, on, bg: on ? '#E8EDF8' : '#FFFFFF', ink: on ? accent : '#2E2D29', bd: on ? accent : '#CFCCC5', wt: on ? 700 : 400, pick: () => this.nwSet(key, x) }; }) });
-    const tx = (label, key, ph) => ({ label, isIn: true, isCh: false, v: r[key] || '', ph, in: (e) => this.nwSet(key, (e && e.target && e.target.value) || ''), opts: [] });
-    return [ch('학교', 'school', ['서현중', '한빛고', '새솔초'], r.school), ch('학년', 'grade', ['초6', '중1', '중2', '중3', '고1'], r.grade), ch('성별', 'gender', ['여학생', '남학생'], r.gender), ch('상태', 'status', this.TS(), r.status), tx('학생 연락처', 'sp', '예: 010-0000-0000'), tx('보호자 연락처', 'pp', '예: 010-0000-0000')];
+    const S = this.state, u = S.nwu || {}, err = u.err || {}, stC = this.stC();
+    const opt = (label, on, pick, dc, k) => ({ label, on, k: k ? '1' : '0', bg: on ? '#E8EDF8' : '#FFFFFF', ink: on ? accent : '#2E2D29', bd: on ? accent : '#CFCCC5', wt: on ? 700 : 400, pick, dot: !!dc, dc: dc || '' });
+    const base = { isIn: false, isCh: false, hasPre: false, canAdd: false, adding: false, notAdding: true, req: false, lc: '#6B6962', v: '', ph: '', in: () => {}, blur: () => {}, errOn: false, errT: '', errA: '0', bd: '#CFCCC5', ageOn: false, age: '', opts: [], pre: [] };
+    const ch = (label, key, opts, cur, dots) => Object.assign({}, base, { label, isCh: true, opts: opts.map((x, i) => opt(x, x === cur, () => this.nwSet(key, x === cur ? '' : x), dots ? (stC[x] || '#6B6962') : null, i === 0)) });
+    const tx = (label, key, ph, kind) => { const v = r[key] || '', e = err[key] || '', bi = kind === 'bd' ? this.bdInfo(v) : {}; return Object.assign({}, base, { label, isIn: true, v, ph, lc: e ? '#9B2C20' : '#6B6962', in: (ev) => { const raw = (ev && ev.target && ev.target.value) || ''; this.nwSet(key, kind === 'ph' ? this.fmtPh(raw) : this.fmtBd(raw)); }, blur: () => this.nwBlur(key, kind), errOn: !!e, errT: e, errA: e ? '1' : '0', bd: e ? '#9B2C20' : '#CFCCC5', ageOn: kind === 'bd' && !!bi.age && !e, age: bi.age || '' }); };
+    const schools = ['서현중', '한빛고', '새솔초'].concat((S.lx || {}).sch || []);
+    const sch = ch('학교', 'school', schools, r.school);
+    Object.assign(sch, { canAdd: true, adding: !!u.addOpen, notAdding: !u.addOpen, addV: u.addV || '',
+      addOpen: () => { this.nwUp({ addOpen: true, addV: '' }); if (typeof setTimeout !== 'undefined' && typeof document !== 'undefined') setTimeout(() => { const el = document.querySelector('[data-nwadd]'); if (el && el.focus) el.focus(); }, 30); },
+      addIn: (e) => this.nwUp({ addV: (e && e.target && e.target.value) || '' }),
+      addKey: (e) => { if (!e) return; if (e.key === 'Enter' && !e.isComposing) { if (e.preventDefault) e.preventDefault(); this.nwSchool((e.target && e.target.value) || ''); } else if (e.key === 'Escape') { if (e.stopPropagation) e.stopPropagation(); this.nwUp({ addOpen: false, addV: '' }); } },
+      addBlur: (e) => { if (!(this.state.nwu || {}).addOpen) return; this.nwSchool((e && e.target && e.target.value) || ''); } });
+    const pp = tx('보호자 연락처', 'pp', '예: 010-0000-0000', 'ph');
+    Object.assign(pp, { hasPre: true, pre: ['어머니', '아버지', '기타'].map((x, i) => opt(x, x === r.pr, () => this.nwSet('pr', x === r.pr ? '' : x), null, false)) });
+    return [sch, ch('학년', 'grade', this.gradesOf(r.school), r.grade), ch('성별', 'gender', ['여학생', '남학생'], r.gender), tx('생년월일', 'bd', '예: 2012.03.14', 'bd'), ch('상태', 'status', this.TS(), r.status, true), tx('학생 연락처', 'sp', '예: 010-0000-0000', 'ph'), pp];
+  }
+  nwVals(r, accent) {
+    const off = { nwInfoOn: false, nwDupOn: false, nwDupLineOn: false, nwNameErrOn: false, nwNameErr: '0', nwLine: '1px solid #E3E1DC', nwSvT: '', nwSvOk: false, nwSvInfo: false, nwDupL: [], nwDupT: '', nwDupLine: '', nwDupOne: false };
+    const K = (e) => { if (!e || e.key !== 'Enter' || e.isComposing || typeof document === 'undefined') return; if (e.preventDefault) e.preventDefault(); const L = Array.from(document.querySelectorAll('[data-nwname],[data-nwk="1"]')).filter((el) => el.offsetParent !== null); const i = L.indexOf(e.target), n = L[(i + 1) % L.length]; if (n && n.focus) n.focus(); };
+    off.nwKey = K; off.nwNameBlur = () => this.nwNameBlur(); off.nwDupNo = () => this.nwUp({ dupOpen: false });
+    if (!r) return off;
+    const S = this.state, u = S.nwu || {}, nm = String(r.name || '').trim(), stC = this.stC(), nameErr = !!u.nameErr && !nm;
+    const dl = nm ? this.stuData().map((x, i) => ({ x, i })).filter((o) => o.x.name === nm && o.x.nid !== S.nwId) : [];
+    const dupOn = !!(u.dupOpen && u.dupName === nm && dl.length), lineOn = !!(!u.dupOpen && u.dupName === nm && dl.length);
+    let t = '입력하면 바로 저장됩니다', ok = true, info = false;
+    if (!nm) { if (u.any) { t = '이름을 적으면 저장됩니다'; ok = false; info = true; } }
+    else if (u.sv === 'saving') { t = '저장 중…'; ok = false; }
+    else if (u.sv === 'saved') { const m = Math.floor((Date.now() - (u.svAt || 0)) / 60000); t = '저장됨 · ' + (m < 1 ? '방금' : m + '분 전'); }
+    return Object.assign(off, { nwInfoOn: !nm && !nameErr, nwNameErrOn: nameErr, nwNameErr: nameErr ? '1' : '0', nwLine: nameErr ? '2px solid #9B2C20' : '1px solid #E3E1DC', nwSvT: t, nwSvOk: ok, nwSvInfo: info,
+      nwDupOn: dupOn, nwDupLineOn: lineOn, nwDupT: '같은 이름 학생이 ' + dl.length + '명 있습니다.', nwDupLine: '같은 이름 ' + dl.length + '명 있음 · 다른 학생으로 저장합니다', nwDupOne: dl.length === 1,
+      nwDupOpen: () => { if (dl[0]) this.nwOpenDup(dl[0].i); },
+      nwDupL: dl.map((o) => ({ name: o.x.name, ini: String(o.x.name).slice(0, 1), sub: [o.x.school, o.x.grade].filter(Boolean).join(' · ') || '-', st: o.x.status, sc: stC[o.x.status] || '#6B6962', open: () => this.nwOpenDup(o.i) })) });
   }
   // 필터 값 종류: 글자 · 숫자 · 날짜 · 선택값 (학생 칸에는 숫자 칸이 없음)
   fType(a) { if (this.isNum(a)) return 'num'; if (['생년월일', '문의일', '희망 시작일'].includes(a)) return 'date'; return ['학교', '학년', '성별', '상태', '우선 연락 대상', '문의 경로', '형제/자매'].includes(a) ? 'sel' : 'text'; }
