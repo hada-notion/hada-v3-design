@@ -12,7 +12,7 @@ const SCREENS = [
 ];
 const OWNER = {}; SCREENS.forEach(([id, , ms]) => ms.forEach(([a, b]) => { OWNER[a + "," + b] = id; }));
 // 잠깐 상태(팝오버·끌기·선택)는 저장하지 않음
-const TRANS = ["pop", "prof", "bell", "pres", "open", "search", "searchOn", "tsOn", "tsq", "prOpen", "prShow", "menu", "hm", "mm", "fm", "colDrag", "colRs", "colDx", "colSettle", "colB", "eDrag", "eDy", "eSettle", "eB", "dg", "dgA", "dgO", "ex", "undo", "adding", "plus", "selMsg", "showRes", "anc", "nwId", "replyTo", "rpick", "csOn", "csq", "csi", "vw", "none", "sel", "key", "cfg", "ask", "stack", "mode", "f_open", "f_adding", "nwu", "nt", "svK", "atT", "mkPop", "mkAsk", "flashNid", "mv", "cbFl"];
+const TRANS = ["pop", "prof", "bell", "pres", "open", "search", "searchOn", "tsOn", "tsq", "prOpen", "prShow", "menu", "hm", "mm", "fm", "colDrag", "colRs", "colDx", "colSettle", "colB", "eDrag", "eDy", "eSettle", "eB", "dg", "dgA", "dgO", "ex", "undo", "adding", "plus", "selMsg", "showRes", "anc", "nwId", "replyTo", "rpick", "csOn", "csq", "csi", "vw", "none", "sel", "key", "cfg", "ask", "stack", "mode", "f_open", "f_adding", "nwu", "nt", "svK", "atT", "mkPop", "mkAsk", "flashNid", "mv", "cbFl", "am", "bk", "flashSet"];
 // 화면을 넘어갈 때 함께 넘기는 틀 상태
 const SYNC = ["wide", "side", "chat", "ctab", "openId", "added", "draft", "cs", "rres", "rexp", "resolved"];
 fs.mkdirSync(DOCS + "app", { recursive: true });

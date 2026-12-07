@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
 body{margin:0;overflow-x:hidden}
-.nwn::placeholder{color:#9A978F}.nwn:not([data-err="1"]):hover{border-bottom-color:#CFCCC5!important}.nwn:not([data-err="1"]):focus{border-bottom:2px solid #2F4FA8!important}.nwi:not([data-err="1"]):hover{border-color:#8A877F!important}.nwi:focus{border-color:#2F4FA8!important;box-shadow:0 0 0 3px #DCE5F8}.nwi[data-err="1"]:focus{border-color:#9B2C20!important;box-shadow:0 0 0 3px #F6DCD8}.nwc[aria-pressed="false"]:hover{border-color:#8A877F!important}.nwc:focus-visible{outline:2px solid #2F4FA8;outline-offset:1px}.nwd:hover{background:#F1F4FB!important}
+.amr:hover,.amr:focus-visible{background:#F1F4FB!important;outline:none}.bkb:hover{background:#EFEEEB!important}.bkin:focus{border-bottom:2px solid #2F4FA8!important}.nwn::placeholder{color:#9A978F}.nwn:not([data-err="1"]):hover{border-bottom-color:#CFCCC5!important}.nwn:not([data-err="1"]):focus{border-bottom:2px solid #2F4FA8!important}.nwi:not([data-err="1"]):hover{border-color:#8A877F!important}.nwi:focus{border-color:#2F4FA8!important;box-shadow:0 0 0 3px #DCE5F8}.nwi[data-err="1"]:focus{border-color:#9B2C20!important;box-shadow:0 0 0 3px #F6DCD8}.nwc[aria-pressed="false"]:hover{border-color:#8A877F!important}.nwc:focus-visible{outline:2px solid #2F4FA8;outline-offset:1px}.nwd:hover{background:#F1F4FB!important}
 html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
 *:hover{scrollbar-color:#CFCCC5 transparent}
 *::-webkit-scrollbar{width:8px;height:8px;background:transparent}
@@ -132,7 +132,7 @@ body[data-built="0"] #out>div:first-child>div[style*="grid-column:2;grid-row:3"]
 </div>
 <div style="display:flex;align-items:center;gap:2px;padding-bottom:4px">
 <sc-if value="{{dAny}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:4px"><button type="button" onClick="{{dirtyResetAll}}" aria-label="바뀐 도구 모두 초기화" style="height:30px;padding:0 10px;box-sizing:border-box;border:0;border-radius:6px;background:transparent;font-family:inherit;font-size:13px;color:#6B6962;cursor:pointer;white-space:nowrap">초기화</button><button type="button" onClick="{{dirtySaveAll}}" aria-label="바뀐 도구 모두 저장" style="height:30px;padding:0 14px;box-sizing:border-box;border:0;border-radius:6px;background:#2F4FA8;font-family:inherit;font-size:13px;font-weight:500;color:#FFFFFF;cursor:pointer;white-space:nowrap">저장</button><span aria-hidden="true" style="width:1px;height:20px;background:#E3E1DC;margin:0 6px 0 4px"></span></span></sc-if><sc-if value="{{tsOn}}" hint-placeholder-val="{{ false }}"><span style="width:260px;height:36px;box-sizing:border-box;padding:0 4px 0 10px;border:1px solid {{accent}};box-shadow:0 0 0 3px #DCE5F8;border-radius:8px;background:#FFFFFF;display:flex;align-items:center;gap:8px;margin-right:4px"><input type="text" aria-label="이 화면 검색" value="{{tsq}}" onInput="{{typeTs}}" placeholder="이 화면에서 검색" style="flex:1;min-width:0;border:0;outline:0;font-size:14px;font-family:inherit;background:transparent"><button type="button" onClick="{{closeTs}}" aria-label="검색 닫기" style="width:28px;height:28px;border:0;background:transparent;cursor:pointer;color:#6B6962;font-size:16px;font-family:inherit">&#215;</button></span></sc-if><sc-for list="{{tools}}" as="b" hint-placeholder-count="4"><button type="button" onClick="{{b.pick}}" aria-label="{{b.label}}" aria-pressed="{{b.on}}" style="position:relative;width:36px;height:36px;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:8px;background:{{b.bg}};color:{{b.ic}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{b.icon}}"></path></svg><sc-if value="{{b.bd}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:1px;right:1px;min-width:14px;height:14px;padding:0 3px;box-sizing:border-box;border-radius:7px;background:{{b.bc}};color:#FFFFFF;font-size:10px;font-weight:700;line-height:14px;text-align:center">{{b.bt}}</span></sc-if></button></sc-for>
-<span class="addw" style="position:relative;margin-left:6px;display:flex"><button type="button" onClick="{{addPick}}" style="height:36px;padding:0 14px;border:0;cursor:pointer;font-family:inherit;border-radius:8px;background:{{accent}};color:#FFFFFF;font-size:13px;font-weight:500;display:flex;align-items:center;white-space:nowrap">+ 학생 추가</button><sc-if value="{{addTipOn}}" hint-placeholder-val="{{ false }}"><span role="tooltip" class="addtip" style="position:absolute;right:0;top:calc(100% + 6px);z-index:100;padding:6px 10px;border-radius:6px;background:#1F1E1B;color:#FFFFFF;font-size:12px;white-space:nowrap;pointer-events:none">신규문의 탭에서 추가합니다</span></sc-if></span>
+<span class="addw" style="position:relative;margin-left:6px;display:flex"><button type="button" data-addbtn="1" aria-haspopup="menu" aria-expanded="{{amExp}}" onClick="{{addPick}}" style="height:36px;padding:0 14px;border:0;cursor:pointer;font-family:inherit;border-radius:8px;background:{{accent}};color:#FFFFFF;font-size:13px;font-weight:500;display:flex;align-items:center;white-space:nowrap">+ 학생 추가</button><sc-if value="{{addTipOn}}" hint-placeholder-val="{{ false }}"><span role="tooltip" class="addtip" style="position:absolute;right:0;top:calc(100% + 6px);z-index:100;padding:6px 10px;border-radius:6px;background:#1F1E1B;color:#FFFFFF;font-size:12px;white-space:nowrap;pointer-events:none">신규문의 탭에서 추가합니다</span></sc-if><sc-if value="{{amOn}}" hint-placeholder-val="{{ false }}"><div data-am="1" role="menu" aria-label="학생 추가" onKeyDown="{{amKey}}" style="position:absolute;right:0;top:calc(100% + 6px);z-index:100;width:300px;box-sizing:border-box;padding:4px;border-radius:10px;background:#FFFFFF;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;display:flex;flex-direction:column"><sc-for list="{{amItems}}" as="m" hint-placeholder-count="2"><button type="button" role="menuitem" class="amr" data-ami="{{m.i}}" onClick="{{m.pick}}" style="height:52px;display:flex;align-items:center;gap:10px;padding:0 10px;border:0;border-radius:8px;background:transparent;cursor:pointer;font-family:inherit;text-align:left"><span style="width:32px;height:32px;border-radius:8px;background:#F4F3F0;color:#2E2D29;display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{m.d}}"></path></svg></span><span style="flex:1;display:flex;flex-direction:column;line-height:1.35;min-width:0"><span style="font-size:14px;font-weight:700;color:#1F1E1B">{{m.t}}</span><span style="font-size:12px;color:#6B6962">{{m.s}}</span></span><sc-if value="{{m.kOn}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="font-size:11px;color:#6B6962;border:1px solid #E3E1DC;border-radius:4px;padding:0 5px;line-height:18px">N</span></sc-if></button></sc-for></div></sc-if></span>
 </div>
 </div>
 </div>
@@ -320,6 +320,18 @@ body[data-built="0"] #out>div:first-child>div[style*="grid-column:2;grid-row:3"]
 </div></sc-if>
 <sc-if value="{{mvOn}}" hint-placeholder-val="{{ false }}"><div data-sel="1" role="status" style="position:fixed;z-index:150;left:50%;bottom:{{mvB}}px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;height:40px;box-sizing:border-box;padding:0 6px 0 16px;border-radius:8px;background:#1F1E1B;color:#FFFFFF;font-size:13px;white-space:nowrap"><span style="padding-right:10px">신규문의 탭으로 옮겨 추가합니다</span><button type="button" onClick="{{mvBack}}" style="height:28px;padding:0 10px;border:0;border-radius:6px;background:rgba(255,255,255,0.12);color:#FFFFFF;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit">{{mvBackT}}</button></div></sc-if>
 <sc-if value="{{ntOn}}" hint-placeholder-val="{{ false }}"><div data-sel="1" role="status" style="position:fixed;z-index:150;left:50%;bottom:{{ntB}}px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;height:40px;box-sizing:border-box;padding:0 6px 0 16px;border-radius:8px;background:#1F1E1B;color:#FFFFFF;font-size:13px;white-space:nowrap"><span style="padding-right:10px">{{ntText}}</span><sc-if value="{{ntCan}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ntUndo}}" style="height:28px;padding:0 10px;border:0;border-radius:6px;background:rgba(255,255,255,0.12);color:#FFFFFF;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit">되돌리기</button></sc-if></div></sc-if>
+<sc-if value="{{bkMini}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{bkShow}}" aria-label="학생 추가 진행 보기" style="position:fixed;right:24px;bottom:24px;z-index:150;height:40px;padding:0 16px;border:0;border-radius:20px;background:#1F1E1B;color:#FFFFFF;font-size:13px;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(31,30,27,0.2)"><span style="width:60px;height:4px;border-radius:2px;background:rgba(255,255,255,0.2);overflow:hidden;display:block"><span style="display:block;height:100%;width:{{bkPct}}%;background:#FFFFFF"></span></span>학생 추가 중 {{bkDone}} / {{bkTot}}</button></sc-if>
+<sc-if value="{{bkOn}}" hint-placeholder-val="{{ false }}"><div data-bk="1" style="position:fixed;inset:0;z-index:200;background:rgba(31,30,27,0.32);display:flex;align-items:center;justify-content:center;padding:40px 20px;box-sizing:border-box"><div role="dialog" aria-modal="true" aria-label="학생 여러 명 추가" style="width:820px;max-width:100%;max-height:100%;box-sizing:border-box;background:#FFFFFF;border-radius:12px;box-shadow:0 24px 64px rgba(31,30,27,0.24);display:flex;flex-direction:column;overflow:hidden">
+<div style="display:flex;align-items:center;gap:12px;padding:20px 24px 0"><span style="flex:1;font-size:18px;font-weight:700;color:#1F1E1B">학생 여러 명 추가</span><button type="button" class="bkb" onClick="{{bkClose}}" aria-label="닫기" style="width:32px;height:32px;border:0;border-radius:6px;background:transparent;cursor:pointer;color:#6B6962;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
+<div style="display:flex;align-items:center;gap:8px;padding:14px 24px 16px;border-bottom:1px solid #E3E1DC"><sc-for list="{{bkSteps}}" as="s" hint-placeholder-count="4"><span style="display:flex;align-items:center;gap:8px"><span style="width:22px;height:22px;border-radius:50%;background:{{s.bg}};color:{{s.ink}};font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none"><sc-if value="{{s.done}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if>{{s.n}}</span><span style="font-size:13px;font-weight:{{s.wt}};color:{{s.tc}};white-space:nowrap">{{s.t}}</span><sc-if value="{{s.lineOn}}" hint-placeholder-val="{{ true }}"><span style="width:28px;height:1px;background:#CFCCC5;margin:0 4px"></span></sc-if></span></sc-for></div>
+<div style="flex:1;min-height:0;overflow:auto;padding:20px 24px">
+<sc-if value="{{bkS1}}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:14px"><div onDragOver="{{bkDOver}}" onDragLeave="{{bkDLeave}}" onDrop="{{bkDrop}}" style="min-height:200px;box-sizing:border-box;border:1.5px dashed {{bkZoneBd}};border-radius:10px;background:{{bkZoneBg}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="{{bkZoneIc}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M12 18v-6M9 15l3-3 3 3"></path></svg><span style="font-size:14px;color:#2E2D29;font-weight:{{bkZoneW}}">{{bkZoneT}}<sc-if value="{{bkPickOn}}" hint-placeholder-val="{{ true }}"> <button type="button" data-bkpick="1" onClick="{{bkPick}}" style="border:0;background:transparent;padding:0;font:inherit;font-weight:700;color:{{accent}};text-decoration:underline;text-underline-offset:3px;cursor:pointer">{{bkPickT}}</button></sc-if></span><sc-if value="{{bkOkOn}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#6B6962">{{bkOkT}}</span></sc-if><sc-if value="{{bkErrOn}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size:13px;color:#9B2C20">{{bkErrT}}</span></sc-if><sc-if value="{{bkShOn}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center"><span style="font-size:12px;color:#6B6962">시트 고르기</span><sc-for list="{{bkSh}}" as="c" hint-placeholder-count="2"><button type="button" aria-pressed="{{c.on}}" onClick="{{c.pick}}" style="height:28px;padding:0 10px;border-radius:6px;border:1px solid {{c.bd}};background:{{c.bg}};color:{{c.ink}};font-size:12px;font-weight:{{c.wt}};cursor:pointer;font-family:inherit">{{c.t}}</button></sc-for></div></sc-if><input type="file" data-bkfile="1" accept=".xlsx,.csv" onChange="{{bkIn}}" tabindex="-1" aria-hidden="true" style="display:none"></div><div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:8px;background:#F7F7F5"><span style="flex:1;min-width:0;font-size:13px;color:#4A4842;line-height:1.5">처음이면 학생 양식을 받아 채워 주세요 — 열: 이름 · 학교 · 학년 · 성별 · 생년월일 · 상태 · 학생 연락처 · 보호자 연락처 · 우선 연락 대상</span><button type="button" onClick="{{bkTpl}}" style="height:32px;padding:0 12px;border:1px solid #CFCCC5;border-radius:6px;background:#FFFFFF;font-size:13px;color:#2E2D29;cursor:pointer;font-family:inherit;white-space:nowrap;flex:none">양식 내려받기 (.xlsx)</button></div><span style="font-size:12px;color:#6B6962">파일은 이 브라우저에서만 읽습니다. "추가"를 누르기 전에는 아무것도 저장되지 않습니다.</span></div></sc-if>
+<sc-if value="{{bkS2}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:12px"><span style="font-size:13px;color:#4A4842">파일의 열 이름을 학생 칸에 맞춥니다. 같은·비슷한 이름은 자동으로 맞춰 두었습니다.</span><div role="table" style="display:flex;flex-direction:column;border:1px solid #E3E1DC;border-radius:8px;overflow:hidden"><div role="row" style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) 20px 190px minmax(0,0.8fr);gap:12px;align-items:center;height:36px;padding:0 14px;background:#F7F7F5;font-size:12px;font-weight:500;color:#6B6962"><span>파일의 열</span><span>첫 줄 값</span><span></span><span>학생 칸</span><span></span></div><sc-for list="{{bkMap}}" as="m" hint-placeholder-count="5"><div role="row" style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) 20px 190px minmax(0,0.8fr);gap:12px;align-items:center;min-height:48px;padding:0 14px;border-top:1px solid #EFEEEB;font-size:13px"><span style="font-weight:700;color:#1F1E1B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{m.h}}</span><span style="color:#6B6962;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{m.first}}</span><span style="color:#9A978F" aria-hidden="true">→</span><select aria-label="{{m.h}} 열을 넣을 학생 칸" onChange="{{m.ch}}" value="{{m.v}}" style="height:32px;border:1px solid {{m.bd}};border-radius:6px;padding:0 8px;font-family:inherit;font-size:13px;color:{{m.ink}};background:#FFFFFF;cursor:pointer"><sc-for list="{{m.opts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}" disabled="{{o.dis}}">{{o.t}}</option></sc-for></select><span style="font-size:12px;color:{{m.tc}}">{{m.tag}}</span></div></sc-for></div></div></sc-if>
+<sc-if value="{{bkS3}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><sc-for list="{{bkCnt}}" as="c" hint-placeholder-count="3"><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;background:{{c.bg}};color:{{c.ink}};font-size:13px;font-weight:700">{{c.t}} {{c.n}}</span></sc-for><span style="flex:1"></span><sc-if value="{{bkOnlyOn}}" hint-placeholder-val="{{ false }}"><label style="display:flex;align-items:center;gap:6px;font-size:13px;color:#2E2D29;cursor:pointer"><input type="checkbox" checked="{{bkOnly}}" onChange="{{bkOnlyT}}" style="width:16px;height:16px;margin:0;cursor:pointer;accent-color:{{accent}}">고칠 것만 보기</label></sc-if></div><div style="border:1px solid #E3E1DC;border-radius:8px;overflow:auto;max-height:52vh"><div role="table" style="min-width:100%;width:max-content"><div role="row" style="display:grid;grid-template-columns:{{bkGtc}};position:sticky;top:0;z-index:1;background:#F7F7F5;height:36px;align-items:center;font-size:12px;font-weight:500;color:#6B6962"><span style="padding:0 12px">판정</span><sc-for list="{{bkCols}}" as="h" hint-placeholder-count="5"><span style="padding:0 10px;white-space:nowrap">{{h.t}}</span></sc-for><span></span></div><sc-for list="{{bkRows}}" as="r" hint-placeholder-count="5"><div role="row" style="display:grid;grid-template-columns:{{bkGtc}};align-items:center;min-height:44px;border-top:1px solid #EFEEEB;font-size:13px"><span style="padding:4px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;opacity:{{r.op}}"><span style="display:inline-flex;height:22px;align-items:center;padding:0 8px;border-radius:11px;background:{{r.jbg}};color:{{r.jc}};font-size:12px;font-weight:700;white-space:nowrap">{{r.j}}</span><sc-if value="{{r.dupOn}}" hint-placeholder-val="{{ false }}"><select aria-label="같은 이름 처리" value="{{r.dupV}}" onChange="{{r.dupCh}}" style="height:26px;border:1px solid #CFCCC5;border-radius:6px;padding:0 4px;font-family:inherit;font-size:12px;background:#FFFFFF;cursor:pointer"><option value="skip">건너뛰기</option><option value="add">그래도 추가</option></select></sc-if></span><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="5"><span style="padding:4px 10px;min-width:0;display:flex;flex-direction:column;gap:2px;opacity:{{r.op}}"><sc-if value="{{c.edit}}" hint-placeholder-val="{{ false }}"><input class="bkin" value="{{c.val}}" onInput="{{c.inp}}" aria-label="{{c.lab}}" data-err="{{c.errA}}" style="width:100%;box-sizing:border-box;height:28px;border:0;border-bottom:1px solid {{c.bd}};padding:0 2px;font-family:inherit;font-size:13px;background:transparent;outline:none;color:#1F1E1B"></sc-if><sc-if value="{{c.show}}" hint-placeholder-val="{{ true }}"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:{{c.ink}}">{{c.t}}</span></sc-if><sc-if value="{{c.errOn}}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;color:#9B2C20;white-space:nowrap">{{c.err}}</span></sc-if><sc-if value="{{c.noteOn}}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;color:#6B6962;white-space:nowrap">{{c.note}}</span></sc-if></span></sc-for><span style="display:flex;justify-content:center"><button type="button" class="bkb" onClick="{{r.rmF}}" aria-label="{{r.rmL}}" title="{{r.rmL}}" style="width:28px;height:28px;border:0;border-radius:6px;background:transparent;cursor:pointer;color:#6B6962;display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.rmD}}"></path></svg></button></span></div></sc-for><sc-if value="{{bkEmptyOn}}" hint-placeholder-val="{{ false }}"><div style="padding:24px;text-align:center;font-size:13px;color:#6B6962">고칠 줄이 없습니다</div></sc-if></div></div></div></sc-if>
+<sc-if value="{{bkS4}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:12px;padding:24px 0"><span style="font-size:15px;font-weight:700;color:#1F1E1B">{{bkProgT}}</span><div role="progressbar" aria-label="학생 추가 진행" aria-valuemin="0" aria-valuemax="{{bkTot}}" aria-valuenow="{{bkDone}}" style="height:8px;border-radius:4px;background:#EFEEEB;overflow:hidden"><div style="height:100%;width:{{bkPct}}%;background:{{accent}};border-radius:4px;transition:width .15s"></div></div><span style="font-size:13px;color:#6B6962">창을 닫아도 계속 추가됩니다(오른쪽 아래 작은 진행 표시).</span></div></sc-if>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:14px 24px;border-top:1px solid #E3E1DC"><span style="flex:1;min-width:0;font-size:12px;color:{{bkFootC}}">{{bkFoot}}</span><sc-if value="{{bkPrevOn}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{bkPrev}}" style="height:36px;padding:0 14px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;color:#2E2D29;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit">이전</button></sc-if><sc-if value="{{bkNextOn}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{bkNext}}" disabled="{{bkNextDis}}" style="height:36px;padding:0 16px;border:1px solid {{bkNextBd}};border-radius:8px;background:{{bkNextBg}};color:{{bkNextInk}};font-size:13px;font-weight:700;cursor:{{bkNextCur}};font-family:inherit;white-space:nowrap">{{bkNextT}}</button></sc-if></div>
+</div></div></sc-if>
 </main>
 
 <aside aria-label="학생 상세 서랍" style="width:380px;flex:none;box-sizing:border-box;display:{{asideDisp}};flex-direction:column;min-height:0;background:#FFFFFF;border-left:1px solid #E3E1DC">
@@ -1201,6 +1213,7 @@ class Component extends DCLogic {
     if (typeof window !== 'undefined' && window.addEventListener && !this._hv) { this._hv = (e) => { const t = e && e.target, row = t && t.closest ? t.closest('.tbx-row[data-rn]') : null, box = row ? row.parentNode : null; if (this._hvBox) { this._hvBox.querySelectorAll('.tbx-hl,.tbx-ghov').forEach((n) => n.classList.remove('tbx-hl', 'tbx-ghov')); this._hvBox = null; } if (!row || !box) return; this._hvBox = box; row.querySelectorAll('[data-gk]').forEach((c) => { const k = c.getAttribute('data-gk'); if (!k) return; box.querySelectorAll('[data-gk="' + k + '"]').forEach((n) => { n.classList.add('tbx-hl'); if (n.getAttribute('data-gf') === '1') n.classList.add('tbx-ghov'); }); }); }; window.addEventListener('pointermove', this._hv); }
     if (this._kd || typeof window === 'undefined' || !window.addEventListener) return;
     this._kd = (e) => {
+      if (this.amBkKd(e)) return;
       const t = e && e.target; if (t && t.closest && t.closest('[data-ddpop],[data-dd],[data-nw] [role=group]')) return; // 드롭다운·칩 줄 안의 키는 표로 보내지 않음
       if (t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]')) { if (e.key === 'Escape' && t.closest('[data-nw]') && this.state.aside !== false) this.endNew({ aside: false }); return; }
       if (e && (e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z' || e.key === 'y' || e.key === 'Y')) { const redo = e.key === 'y' || e.key === 'Y' || e.shiftKey; if (this.undoRedo(redo) && e.preventDefault) e.preventDefault(); return; }
@@ -1293,6 +1306,242 @@ class Component extends DCLogic {
   nvw(w) { w = w || {}; return { mode: w.mode ?? 0, rh: w.rh ?? 1, wr: w.wr ?? 0, cs: w.cs ?? 1, ct: w.ct ?? 0, cb: w.cb ?? 1 }; }
   // 추가 = 보조창 '새 학생' (빈 학생 만들고 활성 + 서랍 열기, 입력하면 바로 반영)
   nwPh() { return '새 학생'; }
+  // C-P20 학생 추가: 한 명 / 여러 명(엑셀·CSV 올리기). 메뉴 z100, 큰 창 덮개 200. 파일은 브라우저에서만 읽음 — "추가"를 누르기 전에는 저장 없음
+  BF() { return [['name', '이름'], ['school', '학교'], ['grade', '학년'], ['gender', '성별'], ['bd', '생년월일'], ['status', '상태'], ['sp', '학생 연락처'], ['pp', '보호자 연락처'], ['pr', '우선 연락 대상']]; }
+  amOpen(on, kb) {
+    if (typeof window === 'undefined' || !window.addEventListener) { this.setState({ am: on }); return; }
+    if (this._amAway) { window.removeEventListener('pointerdown', this._amAway, true); this._amAway = null; }
+    this.setState({ am: !!on });
+    if (!on) return;
+    this._amAway = (ev) => { const t = ev && ev.target; if (t && t.closest && t.closest('[data-am],[data-addbtn]')) return; this.amOpen(false); };
+    setTimeout(() => { if (this._amAway) window.addEventListener('pointerdown', this._amAway, true); if (kb && typeof document !== 'undefined') { const el = document.querySelector('[data-ami="0"]'); if (el && el.focus) el.focus(); } }, 30);
+  }
+  amVals(v) {
+    const S = this.state; v.amOn = !!S.am; v.amExp = S.am ? 'true' : 'false'; if (S.am) v.addTipOn = false;
+    v.addPick = (e) => this.amOpen(!this.state.am, !!(e && e.detail === 0));
+    v.amItems = [
+      { i: '0', t: '한 명 추가', s: '오른쪽 보조창에서 바로 입력', d: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6', kOn: true, pick: () => { this.amOpen(false); this.addNew(); } },
+      { i: '1', t: '여러 명 추가', s: '엑셀(.xlsx)·CSV 파일로 한 번에', d: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8M8 9h2', kOn: false, pick: () => { this.amOpen(false); this.bkOpen(); } }
+    ];
+    v.amKey = (e) => { if (!e || typeof document === 'undefined') return; const k = e.key; if (k === 'Tab') { this.amOpen(false); return; } if (e.stopPropagation) e.stopPropagation();
+      const L = Array.from(document.querySelectorAll('[data-ami]')), i = L.indexOf(document.activeElement);
+      if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); const n = L.length; if (!n) return; L[i < 0 ? 0 : (i + (k === 'ArrowDown' ? 1 : n - 1)) % n].focus(); }
+      else if (k === 'Escape') { e.preventDefault(); this.amOpen(false); const b = document.querySelector('[data-addbtn]'); if (b) b.focus(); } };
+  }
+  // 창 전체 키: 큰 창이 열려 있으면 표로 키를 보내지 않음 · Esc 닫기 · N = 한 명 추가 바로
+  amBkKd(e) {
+    const S = this.state, t = e && e.target, k = e && e.key;
+    if (S.bk && !S.bk.hide) { if (k === 'Escape') { if (e.preventDefault) e.preventDefault(); this.bkClose(); } return true; }
+    if (S.am && k === 'Escape') { this.amOpen(false); return true; }
+    if (t && t.closest && t.closest('[data-am]')) return true;
+    const inForm = t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]');
+    if (!inForm && e && !e.ctrlKey && !e.metaKey && !e.altKey && (k === 'n' || k === 'N' || k === 'ㅜ') && typeof document !== 'undefined' && document.querySelector('[data-addbtn]')) { if (e.preventDefault) e.preventDefault(); this.amOpen(false); this.addNew(); return true; }
+    return false;
+  }
+  bkSet(o) { const b = this.state.bk; if (!b) return; this.setState({ bk: Object.assign({}, b, o) }); }
+  bkOpen() { this.endNew(); this.setState({ bk: { step: 1 }, am: false }); if (typeof setTimeout !== 'undefined' && typeof document !== 'undefined') setTimeout(() => { const el = document.querySelector('[data-bkpick]'); if (el && el.focus) el.focus(); }, 40); }
+  bkClose() { const b = this.state.bk; if (!b) return; if (b.step === 4) { this.bkSet({ hide: true }); return; } this.setState({ bk: null }); }
+  async bkFile(f) {
+    if (!f) return; const nm = f.name || '파일', ext = (nm.split('.').pop() || '').toLowerCase();
+    this.bkSet({ st: 'reading', fname: nm, err: '', drag: false });
+    try {
+      const buf = new Uint8Array(await f.arrayBuffer()); let sheets;
+      if (ext === 'csv' || ext === 'txt') sheets = [{ name: nm, rows: this.csvRows(this.csvText(buf)) }];
+      else if (ext === 'xlsx' && buf[0] === 0x50 && buf[1] === 0x4B) sheets = await this.xlsxSheets(buf);
+      else throw new Error('type');
+      this.bkLoad(sheets, 0, nm);
+    } catch (x) { this.bkSet({ st: 'err', err: 'read', fname: nm, sheets: null }); }
+  }
+  bkLoad(sheets, si, nm) {
+    const str = (c) => String(c == null ? '' : c).trim(), rows = ((sheets[si] || {}).rows || []).filter((r) => r && r.some((c) => str(c) !== ''));
+    const head = (rows[0] || []).map(str), body = rows.slice(1).map((r) => head.map((_, c) => str(r[c])));
+    const base = { sheets, si, fname: nm };
+    if (!body.length) { this.bkSet(Object.assign(base, { st: 'err', err: 'empty' })); return; }
+    if (body.length > 500) { this.bkSet(Object.assign(base, { st: 'err', err: 'many', n: body.length })); return; }
+    const m = this.bkAutoMap(head);
+    this.bkSet(Object.assign(base, { st: 'ok', err: '', head, body, map: m.map, how: m.how, edits: {}, rm: {}, dupAdd: {}, only: false }));
+  }
+  bkNz(s) { return String(s || '').replace(/[\s_\-·()]/g, '').toLowerCase(); }
+  bkAutoMap(head) {
+    const nz = (s) => this.bkNz(s), SYN = { name: ['성명', '학생명', '학생이름', 'name'], school: ['학교명', '재학학교', 'school'], grade: ['grade'], gender: ['남녀', 'gender', 'sex'], bd: ['생일', '출생일', '생년', 'birth', 'birthday'], status: ['학생상태', '재원여부', '구분'], sp: ['연락처', '학생번호', '학생전화', '학생전화번호', '휴대폰', '핸드폰', '전화번호', '학생휴대폰', '학생핸드폰', 'phone'], pp: ['학부모연락처', '부모님연락처', '부모연락처', '보호자번호', '보호자전화', '엄마번호', '아빠번호', '어머니연락처', '아버지연락처', '학부모번호', '학부모전화'], pr: ['우선연락', '연락대상', '우선연락처'] };
+    let mem = {}; try { mem = JSON.parse(localStorage.getItem('hada-v3-bulkmap') || '{}') || {}; } catch (e) { mem = {}; }
+    const map = [], how = [], used = {};
+    head.forEach((h) => { const z = nz(h); let k = '', w = '';
+      if (z && Object.prototype.hasOwnProperty.call(mem, z)) { k = mem[z]; w = k ? '지난번대로' : ''; }
+      else { const f = this.BF().find(([, l]) => nz(l) === z); if (f) { k = f[0]; w = '자동'; } else { const s = Object.keys(SYN).find((x) => SYN[x].includes(z)); if (s) { k = s; w = '비슷한 이름'; } } }
+      if (k && used[k]) { k = ''; w = ''; } if (k) used[k] = true; map.push(k); how.push(w); });
+    return { map, how };
+  }
+  bkMemSave(bk) { try { const mem = JSON.parse(localStorage.getItem('hada-v3-bulkmap') || '{}') || {}; bk.head.forEach((h, c) => { const z = this.bkNz(h); if (z) mem[z] = bk.map[c] || ''; }); localStorage.setItem('hada-v3-bulkmap', JSON.stringify(mem)); } catch (e) {} }
+  // 한 줄 값(칸 맞춤 + 고친 값) → 다듬기 + 고칠 것
+  bkVal(bk, i) { const r = bk.body[i] || [], o = {}, E = (bk.edits || {})[i] || {}; this.BF().forEach(([k]) => { const c = bk.map.indexOf(k); o[k] = E[k] !== undefined ? String(E[k]) : (c >= 0 ? String(r[c] || '') : ''); }); return o; }
+  bkNorm(o) {
+    const e = {}, note = {}, n = Object.assign({}, o);
+    n.name = n.name.replace(/\s+/g, ' ').trim(); if (!n.name) e.name = '이름이 없음';
+    n.school = n.school.trim();
+    if (n.gender.trim()) { const g = n.gender.replace(/\s/g, '').toLowerCase(); if (/^(여|여자|여학생|여성|f|female)$/.test(g)) n.gender = '여학생'; else if (/^(남|남자|남학생|남성|m|male)$/.test(g)) n.gender = '남학생'; else e.gender = '여학생·남학생'; } else n.gender = '';
+    if (n.grade.trim()) { const m = n.grade.replace(/\s/g, '').match(/^(초|중|고)(?:등학교|학교|등)?([1-6])(?:학년)?$/); if (m && (m[1] === '초' || +m[2] <= 3)) n.grade = m[1] + m[2]; else e.grade = '초1~6·중1~3·고1~3'; } else n.grade = '';
+    if (n.bd.trim()) { let s = n.bd.trim(); if (/^\d{4,5}(\.\d+)?$/.test(s) && +s > 1000 && +s < 80000) { const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(+s) * 864e5); s = d.getUTCFullYear() + String(d.getUTCMonth() + 1).padStart(2, '0') + String(d.getUTCDate()).padStart(2, '0'); } else { const p = s.split(/[^0-9]+/).filter(Boolean); if (p.length === 3 && p[0].length === 4) s = p[0] + p[1].padStart(2, '0') + p[2].padStart(2, '0'); }
+      n.bd = this.fmtBd(s); const bi = this.bdInfo(n.bd); if (bi.err) e.bd = /없는 날짜/.test(bi.err) ? '없는 날짜' : (/오늘 뒤/.test(bi.err) ? '오늘 뒤 날짜' : '날짜가 짧음'); } else n.bd = '';
+    ['sp', 'pp'].forEach((k) => { if (!n[k].trim()) { n[k] = ''; return; } let d = n[k].replace(/[^0-9+]/g, ''); if (/^1\d{8,9}$/.test(d)) d = '0' + d; n[k] = this.fmtPh(d); const pe = this.phErr(n[k]); if (pe) e[k] = /짧/.test(pe) ? '번호가 짧음' : '번호 꼴이 다름'; });
+    if (!n.status.trim()) { n.status = '신규문의'; note.status = '비어 있어 기본값'; } else { const s = n.status.replace(/\s/g, ''), M = { 재원: '재원', 재원생: '재원', 신규문의: '신규문의', 수강예정: '수강 예정', 등록보류: '등록 보류', 퇴원: '퇴원', 퇴원생: '퇴원' }; if (M[s]) n.status = M[s]; else e.status = '없는 상태'; }
+    if (n.pr.trim()) { const s = n.pr.replace(/\s/g, ''), M = { 어머니: '어머니', 엄마: '어머니', 모: '어머니', 아버지: '아버지', 아빠: '아버지', 부: '아버지', 기타: '기타' }; if (M[s]) n.pr = M[s]; else e.pr = '어머니·아버지·기타'; } else n.pr = '';
+    return { n, e, note };
+  }
+  // 줄마다 판정: add 추가 · fix 고칠 것 · dup 같은 이름(이름 + 생년월일·연락처까지 같으면 기본 건너뛰기) · rm 뺌
+  bkJudge(bk) {
+    const dg = (x) => String(x || '').replace(/\D/g, ''), seen = this.stuData().map((r) => ({ name: r.name, bd: dg(r.bd) || dg((r.ex || [])[1]), ph: [r.sp, r.pp, (r.ex || [])[2], (r.ex || [])[3]].map(dg).filter(Boolean) }));
+    return bk.body.map((_, i) => {
+      const o = this.bkNorm(this.bkVal(bk, i)), n = o.n, me = { name: n.name, bd: dg(n.bd), ph: [n.sp, n.pp].map(dg).filter(Boolean) };
+      let kind = Object.keys(o.e).length ? 'fix' : 'add', dup = '';
+      const same = n.name ? seen.filter((x) => x.name === n.name) : [];
+      if (same.length) dup = same.some((x) => (me.bd && x.bd === me.bd) || me.ph.some((p) => x.ph.includes(p))) ? 'strong' : 'weak';
+      if (kind === 'add' && dup === 'strong' && !(bk.dupAdd || {})[i]) kind = 'dup';
+      if ((bk.rm || {})[i]) kind = 'rm';
+      if (kind === 'add') seen.push(me);
+      return Object.assign(o, { i, kind, dup });
+    });
+  }
+  bkRun() {
+    const S = this.state, bk = S.bk; if (!bk) return; const J = this.bkJudge(bk), list = J.filter((x) => x.kind === 'add'); if (!list.length) return;
+    const prev = S.lx || {}, batch = 'b-' + Date.now().toString(36), nOut = J.filter((x) => x.kind === 'fix' || x.kind === 'rm').length, nSkip = J.filter((x) => x.kind === 'dup').length;
+    this.bkMemSave(bk); this.bkSet({ step: 4, done: 0, total: list.length, hide: false });
+    const per = Math.max(1, Math.ceil(list.length / 40)), ticks = Math.ceil(list.length / per), wait = Math.max(25, Math.min(120, Math.floor(1500 / ticks)));
+    let k = 0;
+    const tick = () => {
+      const S1 = this.state; if (!S1.bk) return;
+      const LX = JSON.parse(JSON.stringify(S1.lx || {})); LX.add = (LX.add || []).slice(); LX.sch = (LX.sch || []).slice();
+      for (let c = 0; c < per && k < list.length; c++, k++) { const n = list[k].n; this._nseq = (this._nseq || 0) + 1; LX.add.push({ nid: 'n-' + Date.now().toString(36) + '-' + this._nseq, bulk: batch, name: n.name, school: n.school, grade: n.grade, status: n.status, gender: n.gender, bd: n.bd, sp: n.sp, pp: n.pp, pr: n.pr }); if (n.school && !(this.SCH0 || []).includes(n.school) && !LX.sch.includes(n.school)) LX.sch.push(n.school); }
+      this.setState({ lx: LX, bk: Object.assign({}, S1.bk, { done: k }) });
+      this._bkT = setTimeout(k < list.length ? tick : () => this.bkDone(prev, batch, k, nOut, nSkip), k < list.length ? wait : 300);
+    };
+    this._bkT = setTimeout(tick, 200);
+  }
+  bkDone(prev, batch, n, nOut, nSkip) {
+    const ids = {}; ((this.state.lx || {}).add || []).forEach((a) => { if (a.bulk === batch) ids[a.nid] = true; });
+    clearTimeout(this._mvT);
+    this.setState({ bk: null, stab: 6, mv: null, row: 0, none: true, aside: false, sel: {}, anc: null, pop: null, hm: null, mm: null, fm: null, flashSet: ids });
+    this.cbFlash();
+    const more = nOut && nSkip ? nOut + '명은 빼고 ' + nSkip + '명은 건너뜀' : (nOut ? nOut + '명은 뺌' : (nSkip ? nSkip + '명은 건너뜀' : ''));
+    this.notice(n + '명을 추가했습니다' + (more ? ' · ' + more : ''), prev, 10000);
+    clearTimeout(this._fsT); this._fsT = setTimeout(() => this.setState({ flashSet: null }), 1500);
+  }
+  bkVals(v, accent) {
+    const S = this.state, bk = S.bk; v.bkOn = !!(bk && !bk.hide); v.bkMini = !!(bk && bk.hide && bk.step === 4);
+    v.bkS1 = false; v.bkS2 = false; v.bkS3 = false; v.bkS4 = false;
+    if (!bk) return;
+    const st = bk.step || 1, off = { bg: '#EFEEEB', ink: '#6B6962' };
+    v.bkSteps = ['파일 올리기', '칸 맞추기', '확인', '추가'].map((t, j) => { const done = j + 1 < st, on = j + 1 === st; return { t, n: done ? '' : String(j + 1), done, bg: done || on ? accent : '#EFEEEB', ink: done || on ? '#FFFFFF' : '#6B6962', tc: on ? '#1F1E1B' : (done ? '#2E2D29' : '#6B6962'), wt: on ? 700 : 500, lineOn: j < 3 }; });
+    v.bkClose = () => this.bkClose(); v.bkShow = () => this.bkSet({ hide: false });
+    v['bkS' + st] = true; v.bkPrevOn = st === 2 || st === 3; v.bkPrev = () => this.bkSet({ step: st - 1 });
+    v.bkFootC = '#6B6962'; v.bkNextOn = true; v.bkNextT = '다음'; let dis = false;
+    v.bkTot = bk.total || 0; v.bkDone = bk.done || 0; v.bkPct = bk.total ? Math.round((bk.done || 0) / bk.total * 100) : 0;
+    if (st === 1) {
+      const s = bk.st || '', E = { read: '이 파일은 읽을 수 없습니다. .xlsx 또는 .csv로 저장해 다시 올려 주세요.', many: (bk.n || 0) + '명이 있습니다. 한 번에 500명까지 — 파일을 나눠 올려 주세요.', empty: '학생 줄이 없습니다. 첫 줄은 열 이름, 둘째 줄부터 학생입니다.' };
+      v.bkZoneBd = bk.drag ? accent : (s === 'err' ? '#9B2C20' : '#CFCCC5'); v.bkZoneBg = bk.drag ? '#F1F4FB' : '#FFFFFF'; v.bkZoneIc = bk.drag ? accent : '#9A978F';
+      v.bkZoneT = bk.drag ? '놓으면 올립니다' : (s === 'reading' ? bk.fname + ' 읽는 중…' : (s === 'ok' ? bk.fname : '엑셀(.xlsx)·CSV 파일을 여기에 끌어 놓거나')); v.bkZoneW = s === 'ok' ? 700 : 400;
+      v.bkPickOn = !bk.drag && s !== 'reading'; v.bkPickT = s === 'ok' ? '다른 파일' : '파일 고르기';
+      v.bkErrOn = s === 'err'; v.bkErrT = E[bk.err] || E.read; v.bkOkOn = s === 'ok'; v.bkOkT = s === 'ok' ? bk.body.length + '명 · 열 ' + bk.head.length + '개' : '';
+      const SH = bk.sheets || []; v.bkShOn = SH.length > 1 && s !== 'reading'; v.bkSh = SH.map((x, j) => { const on = j === bk.si; return { t: x.name, on: on ? 'true' : 'false', bd: on ? accent : '#CFCCC5', bg: on ? '#E8EDF8' : '#FFFFFF', ink: on ? accent : '#2E2D29', wt: on ? 700 : 400, pick: () => this.bkLoad(SH, j, bk.fname) }; });
+      v.bkPick = () => { const el = typeof document !== 'undefined' && document.querySelector('[data-bkfile]'); if (el) el.click(); };
+      v.bkIn = (e) => { const t = e && e.target, f = t && t.files && t.files[0]; if (f) this.bkFile(f); if (t) t.value = ''; };
+      v.bkDOver = (e) => { if (e && e.preventDefault) e.preventDefault(); if (!this.state.bk.drag) this.bkSet({ drag: true }); };
+      v.bkDLeave = (e) => { const z = e && e.currentTarget, r = e && e.relatedTarget; if (z && r && z.contains && z.contains(r)) return; this.bkSet({ drag: false }); };
+      v.bkDrop = (e) => { if (e && e.preventDefault) e.preventDefault(); const f = e && e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) this.bkFile(f); else this.bkSet({ drag: false }); };
+      v.bkTpl = () => this.bkTpl();
+      v.bkFoot = '받는 파일 .xlsx · .csv · 500명까지 · 첫 줄은 열 이름'; dis = s !== 'ok';
+      v.bkNext = () => { if (this.state.bk && this.state.bk.st === 'ok') this.bkSet({ step: 2 }); };
+    }
+    if (st === 2) {
+      const F = this.BF(), used = {}; bk.map.forEach((k) => { if (k) used[k] = true; });
+      v.bkMap = bk.head.map((h, c) => { const k = bk.map[c] || '', w = bk.how[c] || '';
+        const f0 = (bk.body.find((r) => r[c]) || [])[c] || '', fo = {}; F.forEach(([fk]) => { fo[fk] = ''; }); if (k) fo[k] = f0; const first = k && k !== 'status' ? (this.bkNorm(fo).n[k] || f0) : f0;
+        return { h: h || '(빈 열 이름)', first, v: k, bd: k ? '#CFCCC5' : '#E3E1DC', ink: k ? '#1F1E1B' : '#6B6962',
+          tag: k ? w : '칸 없음', tc: !k ? '#9A978F' : (w === '비슷한 이름' ? '#8A4A0B' : '#6B6962'),
+          opts: [{ v: '', t: '가져오지 않음', dis: false }].concat(F.map(([fk, l]) => ({ v: fk, t: l + (fk === 'name' ? ' (꼭)' : ''), dis: !!used[fk] && fk !== k }))),
+          ch: (e) => { const val = (e && e.target && e.target.value) || '', b = this.state.bk, M = b.map.slice(), H = b.how.slice(); M[c] = val; H[c] = val ? '직접 고름' : ''; this.bkSet({ map: M, how: H, edits: {}, rm: {}, dupAdd: {} }); } }; });
+      const nOk = bk.map.filter(Boolean).length, hasName = bk.map.includes('name');
+      v.bkFoot = hasName ? bk.body.length + '명 · 열 ' + bk.head.length + '개 중 ' + nOk + '개 맞춤' : '이름 열을 골라 주세요'; if (!hasName) v.bkFootC = '#9B2C20'; dis = !hasName;
+      v.bkNext = () => { const b = this.state.bk; if (b && b.map.includes('name')) { this.bkMemSave(b); this.bkSet({ step: 3 }); } };
+    }
+    if (st === 3) {
+      const J = this.bkJudge(bk), cnt = { add: 0, fix: 0, dup: 0, rm: 0 }; J.forEach((x) => { cnt[x.kind]++; });
+      const JK = { add: ['추가', '#1E6B3A', '#E7F3EC'], fix: ['고칠 것', '#9B2C20', '#FBEAE7'], dup: ['같은 이름', '#8A4A0B', '#FDEBD9'], rm: ['뺌', '#6B6962', '#EFEEEB'] };
+      v.bkCnt = [['add', '추가'], ['fix', '고칠 것'], ['dup', '같은 이름']].filter(([k]) => k === 'add' || cnt[k]).map(([k, t]) => ({ t, n: cnt[k], ink: JK[k][1], bg: JK[k][2] })); if (cnt.rm) v.bkCnt.push({ t: '뺌', n: cnt.rm, ink: '#6B6962', bg: '#EFEEEB' });
+      v.bkOnlyOn = cnt.fix > 0 || bk.only; v.bkOnly = bk.only ? 'true' : 'false'; v.bkOnlyT = () => this.bkSet({ only: !this.state.bk.only });
+      const W = { name: 130, school: 110, grade: 80, gender: 90, bd: 120, status: 110, sp: 140, pp: 140, pr: 110 }, cols = this.BF().filter(([k]) => k === 'name' || bk.map.includes(k));
+      v.bkCols = cols.map(([, t]) => ({ t })); v.bkGtc = '128px ' + cols.map(([k]) => W[k] + 'px').join(' ') + ' 44px';
+      v.bkRows = J.filter((x) => !bk.only || x.kind === 'fix' || (bk.edits || {})[x.i]).map((x) => { const i = x.i, E = (bk.edits || {})[i] || {}, rm = x.kind === 'rm';
+        return { j: JK[x.kind][0], jc: JK[x.kind][1], jbg: JK[x.kind][2], op: rm ? '0.55' : '1', dupOn: x.dup === 'strong' && !rm && x.kind !== 'fix', dupV: (bk.dupAdd || {})[i] ? 'add' : 'skip',
+          dupCh: (e) => { const D = Object.assign({}, this.state.bk.dupAdd || {}); if (e && e.target && e.target.value === 'add') D[i] = true; else delete D[i]; this.bkSet({ dupAdd: D }); },
+          rmL: rm ? '다시 넣기' : '이 줄 빼기', rmD: rm ? 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5' : 'M18 6 6 18M6 6l12 12', rmF: () => { const R = Object.assign({}, this.state.bk.rm || {}); if (R[i]) delete R[i]; else R[i] = true; this.bkSet({ rm: R }); },
+          cells: cols.map(([k, lab]) => { const err = x.e[k] || '', edit = !rm && (!!err || E[k] !== undefined), raw = this.bkVal(bk, i)[k];
+            return { lab: lab + ' 고치기', edit, show: !edit, val: raw, t: x.n[k] || (k === 'name' ? '' : '—'), ink: x.n[k] ? '#1F1E1B' : '#9A978F', errOn: !!err && !rm, err, errA: err ? '1' : '0', bd: err ? '#9B2C20' : '#CFCCC5',
+              noteOn: !err && !rm && (!!x.note[k] || (k === 'name' && x.dup === 'weak')), note: k === 'name' && x.dup === 'weak' ? '같은 이름 있음' : (x.note[k] || ''),
+              inp: (e) => { const b = this.state.bk, ED = Object.assign({}, b.edits || {}); ED[i] = Object.assign({}, ED[i] || {}, { [k]: (e && e.target && e.target.value) || '' }); this.bkSet({ edits: ED }); } }; }) }; });
+      v.bkEmptyOn = v.bkRows.length === 0;
+      v.bkFoot = cnt.fix ? '고칠 것 ' + cnt.fix + '줄은 고치거나 빼야 추가됩니다' : (cnt.dup ? '같은 이름 ' + cnt.dup + '줄은 건너뜁니다' : '모두 추가할 수 있습니다'); if (cnt.fix) v.bkFootC = '#8A4A0B';
+      v.bkNextT = cnt.add + '명 추가'; dis = cnt.add === 0; v.bkNext = () => this.bkRun();
+    }
+    if (st === 4) { v.bkProgT = '추가하는 중 · ' + (bk.done || 0) + ' / ' + (bk.total || 0) + '명'; v.bkFoot = ''; v.bkNextT = '닫기'; v.bkNext = () => this.bkClose(); }
+    v.bkNextDis = dis ? 'true' : 'false'; v.bkNextBg = st === 4 ? '#FFFFFF' : (dis ? off.bg : accent); v.bkNextInk = st === 4 ? '#2E2D29' : (dis ? off.ink : '#FFFFFF'); v.bkNextBd = st === 4 ? '#CFCCC5' : 'transparent'; v.bkNextCur = dis ? 'default' : 'pointer';
+  }
+  // 엑셀(.xlsx) 읽기 — zip을 브라우저 압축 풀기(DecompressionStream)로, 시트·공유 문자열만 읽음
+  async xlsxSheets(buf) {
+    const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength), dec = new TextDecoder('utf-8');
+    let eo = -1; for (let i = buf.length - 22; i >= Math.max(0, buf.length - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eo = i; break; }
+    if (eo < 0) throw new Error('zip');
+    const cnt = dv.getUint16(eo + 10, true), ent = {}; let p = dv.getUint32(eo + 16, true);
+    for (let k = 0; k < cnt; k++) { if (dv.getUint32(p, true) !== 0x02014b50) break; const nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true); ent[dec.decode(buf.subarray(p + 46, p + 46 + nl)).replace(/^\//, '')] = { meth: dv.getUint16(p + 10, true), csz: dv.getUint32(p + 20, true), lo: dv.getUint32(p + 42, true) }; p += 46 + nl + el + cl; }
+    const read = async (nm) => { const e = ent[nm]; if (!e) return ''; const st = e.lo + 30 + dv.getUint16(e.lo + 26, true) + dv.getUint16(e.lo + 28, true), raw = buf.subarray(st, st + e.csz); if (e.meth === 0) return dec.decode(raw); if (e.meth !== 8) throw new Error('meth'); return dec.decode(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); };
+    const X = (s) => new DOMParser().parseFromString(s, 'application/xml'), all = (d, t) => Array.from(d.getElementsByTagNameNS('*', t));
+    const wb = X(await read('xl/workbook.xml')), rl = X(await read('xl/_rels/workbook.xml.rels')), tg = {};
+    all(rl, 'Relationship').forEach((r) => { const t = r.getAttribute('Target') || ''; tg[r.getAttribute('Id')] = t.charAt(0) === '/' ? t.slice(1) : 'xl/' + t.replace(/^\.\//, ''); });
+    const ssx = await read('xl/sharedStrings.xml'), ss = ssx ? all(X(ssx), 'si').map((si) => all(si, 't').filter((t) => !(t.parentNode && t.parentNode.localName === 'rPh')).map((t) => t.textContent).join('')) : [];
+    const sheets = [];
+    for (const sh of all(wb, 'sheet')) {
+      const path = tg[sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || sh.getAttribute('r:id')]; if (!path || !ent[path]) continue;
+      const d = X(await read(path)), rows = [];
+      all(d, 'row').forEach((row) => { const y = (+row.getAttribute('r') || rows.length + 1) - 1, line = []; let auto = 0;
+        all(row, 'c').forEach((c) => { const m = (c.getAttribute('r') || '').match(/^[A-Z]+/); let x = auto; if (m) { x = 0; for (const ch of m[0]) x = x * 26 + ch.charCodeAt(0) - 64; x--; } auto = x + 1;
+          const t = c.getAttribute('t'), vEl = all(c, 'v')[0], v0 = vEl ? vEl.textContent : ''; line[x] = t === 's' ? (ss[+v0] || '') : (t === 'inlineStr' ? all(c, 't').map((n) => n.textContent).join('') : v0); });
+        for (let i = 0; i < line.length; i++) if (line[i] == null) line[i] = ''; rows[y] = line; });
+      for (let i = 0; i < rows.length; i++) if (!rows[i]) rows[i] = [];
+      sheets.push({ name: sh.getAttribute('name') || '시트', rows });
+    }
+    if (!sheets.length) throw new Error('sheet');
+    return sheets;
+  }
+  // CSV: UTF-8이 아니면 한글 엑셀 기본(EUC-KR)으로 읽음
+  csvText(buf) { let s; try { s = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { s = new TextDecoder('euc-kr').decode(buf); } return s.replace(/^﻿/, ''); }
+  csvRows(s) { const R = []; let row = [], f = '', q = false; for (let i = 0; i < s.length; i++) { const ch = s[i]; if (q) { if (ch === '"') { if (s[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; } else if (ch === '"') q = true; else if (ch === ',') { row.push(f); f = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && s[i + 1] === '\n') i++; row.push(f); R.push(row); row = []; f = ''; } else f += ch; } if (f !== '' || row.length) { row.push(f); R.push(row); } return R; }
+  // 양식 내려받기: 압축 없는 zip으로 최소 .xlsx를 만듦(열 이름 + 예시 2줄)
+  bkTpl() {
+    if (typeof document === 'undefined') return;
+    const R = [this.BF().map(([, l]) => l), ['예시 학생 A', '서현중', '중2', '여학생', '2012.03.14', '재원', '010-0000-0021', '010-0000-0121', '어머니'], ['예시 학생 B', '한빛고', '고1', '남학생', '2010.05.02', '', '010-0000-0022', '010-0000-0122', '아버지']];
+    const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', NS = 'http://schemas.openxmlformats.org/', RT = NS + 'officeDocument/2006/relationships/';
+    const sheet = X + '<worksheet xmlns="' + NS + 'spreadsheetml/2006/main"><cols><col min="1" max="9" width="16" customWidth="1"/></cols><sheetData>' + R.map((r, y) => '<row r="' + (y + 1) + '">' + r.map((c, x) => '<c r="' + String.fromCharCode(65 + x) + (y + 1) + '" t="inlineStr"><is><t>' + esc(c) + '</t></is></c>').join('') + '</row>').join('') + '</sheetData></worksheet>';
+    const files = [
+      ['[Content_Types].xml', X + '<Types xmlns="' + NS + 'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
+      ['_rels/.rels', X + '<Relationships xmlns="' + NS + 'package/2006/relationships"><Relationship Id="rId1" Type="' + RT + 'officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ['xl/workbook.xml', X + '<workbook xmlns="' + NS + 'spreadsheetml/2006/main" xmlns:r="' + NS + 'officeDocument/2006/relationships"><sheets><sheet name="학생" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+      ['xl/_rels/workbook.xml.rels', X + '<Relationships xmlns="' + NS + 'package/2006/relationships"><Relationship Id="rId1" Type="' + RT + 'worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
+      ['xl/worksheets/sheet1.xml', sheet]
+    ];
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([this.zipStore(files)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); a.download = 'student-template.xlsx'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  zipStore(files) {
+    const enc = new TextEncoder(), T = this._crcT || (this._crcT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })());
+    const crc = (b) => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+    const parts = [], cen = []; let off = 0;
+    files.forEach(([name, text]) => { const nb = enc.encode(name), db = enc.encode(text), c = crc(db);
+      const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(12, 0x21, true); h.setUint32(14, c, true); h.setUint32(18, db.length, true); h.setUint32(22, db.length, true); h.setUint16(26, nb.length, true);
+      parts.push(new Uint8Array(h.buffer), nb, db);
+      const d = new DataView(new ArrayBuffer(46)); d.setUint32(0, 0x02014b50, true); d.setUint16(4, 20, true); d.setUint16(6, 20, true); d.setUint16(8, 0x0800, true); d.setUint16(14, 0x21, true); d.setUint32(16, c, true); d.setUint32(20, db.length, true); d.setUint32(24, db.length, true); d.setUint16(28, nb.length, true); d.setUint32(42, off, true);
+      cen.push(new Uint8Array(d.buffer), nb); off += 30 + nb.length + db.length; });
+    const cs = cen.reduce((s, b) => s + b.length, 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+    return new Blob(parts.concat(cen, [new Uint8Array(e.buffer)]));
+  }
   addNew() {
     const S = this.state, cur = S.nwId;
     if (cur) { const D0 = this.stuData(), i0 = D0.findIndex((r) => r.nid === cur); if (i0 >= 0 && !D0[i0].name) { this.setState({ row: i0, none: false, aside: true, mm: null, pop: null }); this.nwFocus(); return; } this.endNew(); }
@@ -1516,7 +1765,7 @@ class Component extends DCLogic {
       { label: held ? '재원으로 옮기기' : '보류로 옮기기', sub: '', d: held ? 'M20 6 9 17l-5-5' : 'M10 4H6v16h4zM18 4h-4v16h4z', pick: go(held ? 'unhold' : 'hold') },
       { label: '삭제', sub: '휴지통으로', sep: true, d: 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6', pick: go('del') }].map((m) => Object.assign({ sep: false, ink: '#1F1E1B' }, m)); }
   keepAct(fn) { const S0 = this.state, D0 = this.stuData(), an = (!S0.none && D0[S0.row]) ? D0[S0.row].name : null; fn(); const D1 = this.stuData(), ai = an ? D1.findIndex((r) => r.name === an) : -1; if (an) this.setState(ai >= 0 ? { row: ai } : { none: true, aside: false }); }
-  notice(t, undo) { this.setState({ nt: { t, undo: undo || null } }); if (typeof setTimeout === 'undefined') return; clearTimeout(this._ntT); this._ntT = setTimeout(() => this.setState({ nt: null }), 5000); if (this._ntT && this._ntT.unref) this._ntT.unref(); }
+  notice(t, undo, ms) { this.setState({ nt: { t, undo: undo || null } }); if (typeof setTimeout === 'undefined') return; clearTimeout(this._ntT); this._ntT = setTimeout(() => this.setState({ nt: null }), ms || 5000); if (this._ntT && this._ntT.unref) this._ntT.unref(); }
   libAct(act, names) {
     const S = this.state, prev = S.lx || {}, LX = JSON.parse(JSON.stringify(prev)), D = this.stuData(), n = names.length;
     LX.st = LX.st || {}; LX.del = LX.del || {}; LX.dup = LX.dup || [];
@@ -1615,7 +1864,7 @@ class Component extends DCLogic {
     const mkCell = (r, id) => { if (id === -1) return { id, isN: true, name: r.name || this.nwPh(), nInk: r.name ? '#1F1E1B' : '#9A978F' }; const text = this.attrText(r, AT[id]); if (id === 1) { const g = gradeC[r.grade] || ['#EFEEEB', '#6B6962']; return { id, isG: true, text, gbg: g[0], gink: g[1] }; } if (id === 4) return { id, isB: true, text, sink: stC[r.status] || '#6B6962' }; return { id, isX: true, text }; };
     const mkCell0 = mkCell; let curIt = null, curFirst = null, curSpan = null, curBg = '#FFFFFF', curK = 0; const act = (!S.none && data[S.row]) ? data[S.row].name : null; const isSel = (nm) => !!(S.sel || {})[nm]; const mkCellX = (r, id) => { const L = CF.gr.indexOf(id); const gi = curIt; const expd = L >= 0 && gi && gi.gs && onGs[L] && onGs[L].has(gi.gs[L]), isAct = act === r.name || !!(S.sel || {})[r.name]; const ms = L < 0 ? '' : (expd ? (isAct ? 'color:#2E2D29;font-weight:600;' : 'opacity:.45;font-weight:400;') : ((curFirst && curFirst[L]) ? 'color:var(--gfc,#2E2D29);font-weight:600;' : 'color:var(--gtc,transparent);font-weight:600;')), ty = '0px', ml = 'display:none'; const o = Object.assign(mkCell0(r, id), fx(id), { ms, ml, ty, pick: () => {}, gk: (L >= 0 && gi && gi.gs) ? L + ':' + gi.gs[L] : '', gf: (L >= 0 && curFirst && curFirst[L]) ? '1' : '', gh: (L >= 0 && !expd && curFirst && !curFirst[L]) ? '1' : '', gx: expd ? '1' : '', gl: (L >= 0 && gi && gi.last && gi.last[L]) ? '1' : '' }); return o; };
     const onIt = items.filter((x) => x.r && (x.r.name === act || (S.sel || {})[x.r.name])); const onGs = CF.gr.map((g, L) => new Set(onIt.map((x) => x.gs && x.gs[L])));
-    const trows0 = items.map(it => { const r = it.r, idx = data.indexOf(r); curIt = it; curFirst = it.first; curSpan = it.span; curK = it.k; curBg = (gl.length && it.gIdx % 2 === 1) ? '#F7F9FD' : '#FFFFFF'; const nL = gl.length, bar = 'none'; const cells = vis.map(id => mkCellX(r, id)); return { isRow: true, bar, lc: (nL && it !== items[0] && Array.isArray(it.first) && it.first.some(Boolean)) ? '#D3D1CA' : '#EFEEEB', ...(() => { const first0 = it === items[0]; const E = nL ? it.gs.filter((g, L) => onGs[L] && onGs[L].has(g)).length : 0; const dk = nL && !first0 ? it.first.findIndex(Boolean) : -1; let allx = 48, dx = 48; for (let L = 0; L < nL; L++) allx += WD[L]; if (dk >= 0) for (let L = 0; L < dk; L++) dx += WD[L]; const lx = E > 0 ? 48 : allx, lcol = '#EFEEEB'; const bi = [], bs = [], bp = []; const lay = (col, size, pos) => { bi.push('linear-gradient(' + col + ',' + col + ')'); bs.push(size); bp.push(pos); }; const st = (x) => (x <= 48 ? 0 : x); if (first0) lay(lcol, '100% 1px', '0 0'); else if (dk >= 0) { lay(['#D3D1CA', '#D3D1CA', '#D3D1CA'][dk] || '#D3D1CA', 'calc(100% - ' + st(dx) + 'px) 1px', st(dx) + 'px 0'); if (E > 0 && dx > 48) lay(lcol, dx + 'px 1px', '0 0'); } else lay(lcol, 'calc(100% - ' + st(lx) + 'px) 1px', st(lx) + 'px 0'); return { bi: bi.join(','), br: bi.map(() => 'no-repeat').join(','), bs: bs.join(','), bp: bp.join(',') }; })(), act: act === r.name, name: r.name, fl: r.nid && r.nid === S.flashNid ? '1' : '0', bg: isSel(r.name) ? '#E8EDF8' : (nL && it.gIdx % 2 === 1 ? '#F7F9FD' : '#FFFFFF'), bgv: isSel(r.name) ? '#E8EDF8' : (r.nid && r.nid === S.flashNid) ? '#F1F4FB' : 'var(--hb,' + (nL && it.gIdx % 2 === 1 ? '#F7F9FD' : '#FFFFFF') + ')', pick: (e) => { if (this._noClick) return; if (this.state.nwId && r.nid !== this.state.nwId) this.endNew(); let sel = this.state.sel || {}, anc = r.name; const mod = !!(e && (e.shiftKey || e.ctrlKey || e.metaKey)); if (e && e.shiftKey && this.state.anc) { const fl = this._flat || [], a = fl.findIndex((x) => x.name === this.state.anc), b = fl.findIndex((x) => x.name === r.name); if (a >= 0 && b >= 0) { sel = {}; for (let j = Math.min(a, b); j <= Math.max(a, b); j++) sel[fl[j].name] = true; anc = this.state.anc; } } else if (e && (e.ctrlKey || e.metaKey)) { sel = Object.assign({}, sel); if (sel[r.name]) delete sel[r.name]; else sel[r.name] = true; } this.setState({ row: idx, none: false, aside: mod ? (this.state.aside !== false && !this.state.none) : true, sel, anc, mm: null }); }, chk: !!(S.sel || {})[r.name], no: !(S.sel || {})[r.name], tog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const n = Object.assign({}, this.state.sel || {}); if (n[r.name]) delete n[r.name]; else n[r.name] = true; this.setState({ sel: n }); }, cells, ...this.rowExtra(r) }; });
+    const trows0 = items.map(it => { const r = it.r, idx = data.indexOf(r); curIt = it; curFirst = it.first; curSpan = it.span; curK = it.k; curBg = (gl.length && it.gIdx % 2 === 1) ? '#F7F9FD' : '#FFFFFF'; const nL = gl.length, bar = 'none'; const cells = vis.map(id => mkCellX(r, id)); return { isRow: true, bar, lc: (nL && it !== items[0] && Array.isArray(it.first) && it.first.some(Boolean)) ? '#D3D1CA' : '#EFEEEB', ...(() => { const first0 = it === items[0]; const E = nL ? it.gs.filter((g, L) => onGs[L] && onGs[L].has(g)).length : 0; const dk = nL && !first0 ? it.first.findIndex(Boolean) : -1; let allx = 48, dx = 48; for (let L = 0; L < nL; L++) allx += WD[L]; if (dk >= 0) for (let L = 0; L < dk; L++) dx += WD[L]; const lx = E > 0 ? 48 : allx, lcol = '#EFEEEB'; const bi = [], bs = [], bp = []; const lay = (col, size, pos) => { bi.push('linear-gradient(' + col + ',' + col + ')'); bs.push(size); bp.push(pos); }; const st = (x) => (x <= 48 ? 0 : x); if (first0) lay(lcol, '100% 1px', '0 0'); else if (dk >= 0) { lay(['#D3D1CA', '#D3D1CA', '#D3D1CA'][dk] || '#D3D1CA', 'calc(100% - ' + st(dx) + 'px) 1px', st(dx) + 'px 0'); if (E > 0 && dx > 48) lay(lcol, dx + 'px 1px', '0 0'); } else lay(lcol, 'calc(100% - ' + st(lx) + 'px) 1px', st(lx) + 'px 0'); return { bi: bi.join(','), br: bi.map(() => 'no-repeat').join(','), bs: bs.join(','), bp: bp.join(',') }; })(), act: act === r.name, name: r.name, fl: r.nid && (r.nid === S.flashNid || (S.flashSet || {})[r.nid]) ? '1' : '0', bg: isSel(r.name) ? '#E8EDF8' : (nL && it.gIdx % 2 === 1 ? '#F7F9FD' : '#FFFFFF'), bgv: isSel(r.name) ? '#E8EDF8' : (r.nid && (r.nid === S.flashNid || (S.flashSet || {})[r.nid])) ? '#F1F4FB' : 'var(--hb,' + (nL && it.gIdx % 2 === 1 ? '#F7F9FD' : '#FFFFFF') + ')', pick: (e) => { if (this._noClick) return; if (this.state.nwId && r.nid !== this.state.nwId) this.endNew(); let sel = this.state.sel || {}, anc = r.name; const mod = !!(e && (e.shiftKey || e.ctrlKey || e.metaKey)); if (e && e.shiftKey && this.state.anc) { const fl = this._flat || [], a = fl.findIndex((x) => x.name === this.state.anc), b = fl.findIndex((x) => x.name === r.name); if (a >= 0 && b >= 0) { sel = {}; for (let j = Math.min(a, b); j <= Math.max(a, b); j++) sel[fl[j].name] = true; anc = this.state.anc; } } else if (e && (e.ctrlKey || e.metaKey)) { sel = Object.assign({}, sel); if (sel[r.name]) delete sel[r.name]; else sel[r.name] = true; } this.setState({ row: idx, none: false, aside: mod ? (this.state.aside !== false && !this.state.none) : true, sel, anc, mm: null }); }, chk: !!(S.sel || {})[r.name], no: !(S.sel || {})[r.name], tog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const n = Object.assign({}, this.state.sel || {}); if (n[r.name]) delete n[r.name]; else n[r.name] = true; this.setState({ sel: n }); }, cells, ...this.rowExtra(r) }; });
     items.forEach((it, i) => { it.tr = trows0[i]; }); const trows = trows0;
     const tcols = vis.map(id => ({ id, label: id === -1 ? '이름' : AT[id], ink: drag === id ? '#1F1E1B' : '#6B6962', bg: drag === id ? '#E8EDF8' : 'transparent', down: this.colDown(id), rsDown: this.colResize(id), rsBg: S.colRs === id ? '#2F4FA8' : '#CFCCC5', ...fx(id), zi: (S.hm === id && drag == null) ? 8 : fx(id).zi, menu: S.hm === id && drag == null, hmItems: this.hmItems(id), stop: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); } }));
     this._flat = items.map((it) => it.r); this._data = data; this.initKeys();
@@ -1703,7 +1952,7 @@ class Component extends DCLogic {
     { const TL = this.TL(); const cur = S.stab || 0; v.tabs = TL.map(([label, k], j) => { const on = cur === j; return { label: k >= 0 ? label + ' ' + v.statusTabs[k].count : label, ip: k === -1 ? 'M18 20V10M12 20V4M6 20v-6' : ((this.cfgOf(j).vw.mode === 1) ? IC.card : IC.tbl), on, line: 'transparent', ink: on ? '#1F1E1B' : '#6B6962', weight: on ? 700 : 500, pick: () => { if (j !== cur) this.cbFlash(); clearTimeout(this._mvT); this.endNew(); this.setState({ mv: null, stab: j, row: 0, none: true, aside: false, sel: {}, anc: null, pop: null, hm: null, mm: null, fm: null }); } }; }); v.tools = this.headTools(accent); if (cur === 5) v.tools = v.tools.filter(t => t.i === 1 || t.i === 5);
       v.crumbB = TL[cur][0]; v.cbBg = S.cbFl ? '#E8EDF8' : 'transparent'; v.addTipOn = [0, 2, 3, 4, 5].includes(cur);
       const m = S.mv; v.mvOn = !!m; v.mvBack = () => this.mvBack(); v.mvBackT = m ? m.l + ' 탭으로 돌아가기' : ''; }
-    { const fsv = this.frShellVals(); v.titleText = fsv.titleText; v.titleIcon = fsv.titleIcon; } v.addPick = () => this.addNew();
+    { const fsv = this.frShellVals(); v.titleText = fsv.titleText; v.titleIcon = fsv.titleIcon; } v.addPick = () => this.addNew(); this.amVals(v); this.bkVals(v, accent);
     // 카드 열 수: auto-fill(최소 폭 유지) — 보조창이 열리면 열 수가 줄어 이름이 잘리지 않음. 방향키 이동용 추정값
     { const W = Math.min(S.vw || 1920, 1920), gw = W - (v.sideW || 281) - (v.chatW || 340) - (v.asideDisp === 'flex' ? 380 : 0) - 56 + 16 - (v.cardInd || 0), mn = v.cardMin || 190; this._cols = Math.max(1, Math.floor((gw + 8) / (mn + 8))); v.cols = this._cols; }
     {
@@ -1796,7 +2045,7 @@ comp = new C({}); if (comp.componentDidMount) setTimeout(()=>comp.componentDidMo
 </script><script>
 (function(){
 const ID="stu", SKEY='hada-v3-screen-'+ID, VER=1, OWNER={"1,0":"stu","0,1":"sched","2,1":"att"};
-const TRANS=["pop","prof","bell","pres","open","search","searchOn","tsOn","tsq","prOpen","prShow","menu","hm","mm","fm","colDrag","colRs","colDx","colSettle","colB","eDrag","eDy","eSettle","eB","dg","dgA","dgO","ex","undo","adding","plus","selMsg","showRes","anc","nwId","replyTo","rpick","csOn","csq","csi","vw","none","sel","key","cfg","ask","stack","mode","f_open","f_adding","nwu","nt","svK","atT","mkPop","mkAsk","flashNid","mv","cbFl"], SYNC=["wide","side","chat","ctab","openId","added","draft","cs","rres","rexp","resolved"];
+const TRANS=["pop","prof","bell","pres","open","search","searchOn","tsOn","tsq","prOpen","prShow","menu","hm","mm","fm","colDrag","colRs","colDx","colSettle","colB","eDrag","eDy","eSettle","eB","dg","dgA","dgO","ex","undo","adding","plus","selMsg","showRes","anc","nwId","replyTo","rpick","csOn","csq","csi","vw","none","sel","key","cfg","ask","stack","mode","f_open","f_adding","nwu","nt","svK","atT","mkPop","mkAsk","flashNid","mv","cbFl","am","bk","flashSet"], SYNC=["wide","side","chat","ctab","openId","added","draft","cs","rres","rexp","resolved"];
 const send=(m)=>{ try{ parent.postMessage(Object.assign({hada:1,from:ID},m),'*'); }catch(e){} };
 try{ if(ID==='stu'&&!localStorage.getItem(SKEY)&&localStorage.getItem('hada-v3-screen')) localStorage.setItem(SKEY, localStorage.getItem('hada-v3-screen')); }catch(e){}
 try{ const sv=JSON.parse((localStorage.getItem(SKEY)||'null').replace(/신규학생/g,'신규문의')); if(sv&&sv.v===VER&&sv.s){ TRANS.forEach(k=>delete sv.s[k]); if(sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.filter(x=>String(x.name||'').trim()); Object.assign(comp.state, sv.s); } }catch(e){}
