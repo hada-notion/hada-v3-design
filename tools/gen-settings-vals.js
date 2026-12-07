@@ -1,0 +1,215 @@
+  flash(t) { this.setState({ nt: t }); clearTimeout(this._ft); this._ft = setTimeout(() => this.setState({ nt: null }), 1800); }
+
+  setData() {
+    const T = (text, o) => Object.assign({ t: 'T', text }, o || {});
+    const C = (text, bg, ink) => ({ t: 'C', text, bg, ink });
+    const MENU = __MENU__;
+    const SUBJ = { 파랑: ['#E1EAFB', '#2349A3'], 초록: ['#DDF1E3', '#1E6B3A'], 주황: ['#FDEBD9', '#8A4A0B'], 보라: ['#ECE3F8', '#5B3499'] };
+    const subj = (n) => C(n, SUBJ[n][0], SUBJ[n][1]);
+    const AL = [
+      ['일일 학습 보고서', 1, '학부모', 'KA01-0001', '오늘 수업 내용을 보내드립니다.'],
+      ['일일 활동 보고서', 1, '학부모', 'KA01-0002', '오늘 활동 내용을 보내드립니다.'],
+      ['주간 학습 보고서', 1, '학부모', 'KA01-0003', '이번 주 학습 내용을 정리했습니다.'],
+      ['월간 학습 보고서', 1, '학부모', 'KA01-0004', '이번 달 학습 내용을 정리했습니다.'],
+      ['수강료 청구 안내', 1, '학부모', 'KA01-0005', '이번 달 수강료를 안내드립니다.'],
+      ['교재비 청구 안내', 1, '학부모', 'KA01-0006', '교재비를 안내드립니다.'],
+      ['재료비 청구 안내', 0, '학부모', '', '재료비를 안내드립니다.'],
+      ['기타경비 청구 안내', 1, '학부모', 'KA01-0008', '기타경비를 안내드립니다.'],
+      ['상담 신청 접수 안내', 1, '학부모', 'KA01-0009', '상담 신청이 접수되었습니다.'],
+      ['등하원 알림', 1, '학부모', 'KA01-0010', '학생이 등원했습니다.'],
+      ['수업 일정 안내', 1, '학부모 · 학생', 'KA01-0011', '수업 일정이 바뀌었습니다.'],
+      ['보강 수업 안내', 1, '학부모 · 학생', 'KA01-0012', '보강 수업을 안내드립니다.'],
+      ['휴강 안내', 1, '학부모 · 학생', 'KA01-0013', '휴강을 안내드립니다.'],
+      ['상담 일정 안내', 1, '학부모', 'KA01-0014', '상담 일정을 안내드립니다.'],
+      ['월간 일정 안내', 1, '학부모', 'KA01-0015', '다음 달 학원 일정을 안내드립니다.'],
+      ['시간표 변경 안내', 0, '학부모 · 학생', 'KA01-0016', '시간표가 바뀌었습니다.'],
+      ['수강 등록 안내', 1, '학부모', 'KA01-0017', '수강 등록을 안내드립니다.']
+    ];
+    return {
+      0: [
+        { label: '학교', cols: [['이름', '1.4fr'], ['구분', '1fr'], ['주소', '2fr'], ['', '200px']], del: 1, rows: [
+          [T('서현중학교', { fw: 500 }), T('중학교'), T('예시시 하다구 1')], [T('한빛고등학교', { fw: 500 }), T('고등학교'), T('예시시 하다구 2')],
+          [T('새봄초등학교', { fw: 500 }), T('초등학교'), T('예시시 하다구 3')], [T('하다유치원', { fw: 500 }), T('유치원'), T('예시시 하다구 4')]] },
+        { label: '학년', cols: [['이름', '1fr'], ['학교 구분', '1fr'], ['순서', '80px'], ['', '200px']], del: 1, rows: [
+          [T('초6', { fw: 500 }), T('초등학교'), T('6')], [T('중1', { fw: 500 }), T('중학교'), T('7')], [T('중2', { fw: 500 }), T('중학교'), T('8')],
+          [T('중3', { fw: 500 }), T('중학교'), T('9')], [T('고1', { fw: 500 }), T('고등학교'), T('10')]] },
+        { label: '과목', cols: [['이름', '1.4fr'], ['색', '1fr'], ['순서', '80px'], ['', '200px']], del: 1, rows: [
+          [T('수학', { fw: 500 }), subj('파랑'), T('1')], [T('영어', { fw: 500 }), subj('초록'), T('2')], [T('국어', { fw: 500 }), subj('주황'), T('3')], [T('과학', { fw: 500 }), subj('보라'), T('4')]] },
+        { label: '과목 영역', cols: [['과목', '1fr'], ['이름', '1.4fr'], ['순서', '80px'], ['', '200px']], del: 1, rows: [
+          [T('수학'), T('연산', { fw: 500 }), T('1')], [T('수학'), T('도형', { fw: 500 }), T('2')], [T('영어'), T('문법', { fw: 500 }), T('1')], [T('영어'), T('독해', { fw: 500 }), T('2')]] },
+        { label: '휴가 종류', kv: 1, cols: [['이름', '1.2fr'], ['연차 차감', '1fr'], ['기본 단위', '1fr'], ['유급', '80px'], ['순서', '64px'], ['', '200px']], del: 1, rows: [
+          [T('연차', { fw: 500 }), T('차감'), T('일'), T('유급'), T('1')], [T('반차', { fw: 500 }), T('차감'), T('반차'), T('유급'), T('2')],
+          [T('병가', { fw: 500 }), T('안 함'), T('일'), T('무급'), T('3')], [T('경조사', { fw: 500 }), T('안 함'), T('일'), T('유급'), T('4')]] }
+      ],
+      1: [
+        { label: '기타경비', cols: [['이름', '1.3fr'], ['받는 방식', '1fr'], ['금액', '1fr'], ['신고 금액', '1fr'], ['클래스', '1.3fr'], ['', '200px']], del: 1,
+          note: '받는 방식이 매달이면 그 반 수강료에 붙고, 한 번이면 클래스에서 [기타경비 청구]로 학생마다 청구서를 만듭니다.', rows: [
+          [T('모의고사비', { fw: 500 }), C('한 번', '#EFEEEB', '#2E2D29'), T('15,000'), T('15,000'), T('중2 수학 A반')],
+          [T('차량비', { fw: 500 }), C('매달', '#E1EAFB', '#2349A3'), T('30,000'), T('30,000'), T('전체')],
+          [T('교구비', { fw: 500 }), C('한 번', '#EFEEEB', '#2E2D29'), T('20,000'), T('20,000'), T('초6 과학')]] },
+        { label: '청구서 종류', cols: [['이름', '1fr'], ['기본 금액', '1fr'], ['안내멘트', '2.4fr'], ['', '200px']], del: 1,
+          note: '실제 청구서와 그 안의 항목은 재무 > 청구·결제에서 봅니다. 여기서는 종류와 기본값만 정합니다.', rows: [
+          [T('교재비', { fw: 500 }), T('0'), T('이번 달 교재비를 안내드립니다.')], [T('재료비', { fw: 500 }), T('0'), T('이번 달 재료비를 안내드립니다.')]] }
+      ],
+      2: AL.map(([n, on, to, id, msg]) => ({ n, on: !!on, to, id, msg })),
+      3: {
+        staff: [
+          { name: '양가윤', mail: 'owner@example.com', role: '원장', br: '모든 관', st: '사용 중' },
+          { name: '김하늘', mail: 'teacher1@example.com', role: '강사', br: '본관', st: '사용 중' },
+          { name: '박서준', mail: 'teacher2@example.com', role: '강사', br: '2관', st: '사용 중' },
+          { name: '이도윤', mail: 'teacher3@example.com', role: '강사', br: '본관', st: '초대 대기' }
+        ],
+        unlinked: ['정하은']
+      },
+      4: {
+        tables: [
+          ['학생', '일반', '18', '등록 · 상담 · 연락처', '학생 > 학생'], ['등록', '일반', '14', '학생 · 클래스 · 수강료', '학생 > 등록'],
+          ['클래스', '일반', '12', '등록 · 시간표 · 수업', '수업 > 클래스'], ['수업', '일반', '16', '클래스 · 출결 · 학습기록', '수업 > 수업'],
+          ['출결', '부속형', '8', '수업 · 학생', '수업 > 출결'], ['학교', '옵션형', '3', '학생', '설정 > 기준 정보'],
+          ['과목', '옵션형', '3', '클래스 · 라이브러리', '설정 > 기준 정보'], ['청구 항목', '부속형', '5', '청구서', '재무 > 청구·결제']],
+        menu: MENU.map(([g, it]) => [g, it.map((n) => ({ n, hide: false }))]),
+        log: [
+          ['오늘 15:20', '양가윤', '학생', '고침', '김서연 · 학년 중2 → 중3'], ['오늘 14:02', '김하늘', '출결', '고침', '수학 A반 · 윤민준 결석 → 출석'],
+          ['어제 18:40', '양가윤', '기타경비', '만듦', '모의고사비'], ['어제 10:15', '양가윤', '상담', '지움', '상담 기록 1건 → 휴지통']],
+        trash: [
+          ['상담 기록 · 윤민준', '상담', '양가윤', '어제', 29], ['클래스 · 중3 영어 B반', '클래스', '양가윤', '12일 전', 18], ['학교 · 하다중학교', '학교', '김하늘', '25일 전', 5, { ss: 0, tab: 0, at: 1, row: [T('하다중학교', { fw: 500 }), T('중학교'), T('예시시 하다구 5')] }]]
+      }
+    };
+  }
+
+  setVals(accent) {
+    const st = this.state, ss = Math.min(4, Math.max(0, st.ss ?? 0));
+    const SET = __SET__;
+    const sd = st.sd || this.setData();
+    const put = (fn) => { const d = JSON.parse(JSON.stringify(sd)); fn(d); this.setState({ sd: d }); };
+    const tabI = (st.sTab || {})[ss] || 0;
+    const goTab = (i) => this.setState({ sTab: Object.assign({}, st.sTab, { [ss]: i }), ask: null, cfg: false });
+    const tab = (label, i, n) => ({ label, n: n == null ? '' : n, on: i === tabI, line: i === tabI ? accent : 'transparent', ink: i === tabI ? '#1F1E1B' : '#6B6962', weight: i === tabI ? 700 : 500, pick: () => goTab(i) });
+    const cell = (c) => ({ isT: c.t === 'T', isChip: c.t === 'C', isTog: c.t === 'G', isBtns: c.t === 'B', text: c.text || '', fw: c.fw || 400, ink: c.ink || '#1F1E1B', bg: c.bg || '', on: !!c.on, x: c.on ? 16 : 0, aria: c.aria || '', pick: c.pick || (() => {}), btns: (c.btns || []).map((b) => ({ label: b[0], pick: b[1], aria: b[2] || b[0], line: b[3] ? '#E8B4AC' : '#CFCCC5', bg: b[3] ? '#FFF6F4' : '#FFFFFF', ink: b[3] ? '#9B2C20' : '#2E2D29' })) });
+    const tog = (on, aria, pick) => ({ t: 'G', on, aria, pick, bg: on ? accent : '#CFCCC5' });
+    const btns = (list) => ({ t: 'B', btns: list });
+    const chip = (text, bg, ink) => ({ t: 'C', text, bg, ink });
+    const T = (text, o) => Object.assign({ t: 'T', text }, o || {});
+    const v = {
+      setTitle: SET[ss][0], setIcon: SET[ss][1], crumbB: SET[ss][0],
+      stabs: [], hbtns: [], noteOn: false, noteText: '', kvOn: false, kvTitle: '', kvSub: '', kv: [], invOn: false, invMail: '', invBr: [], invLk: [], invErrOn: false, invErr: '',
+      cols: [], gcols: '1fr', srows: [], emptyOn: false, emptyText: '', addOn: false, addNew: () => {}, footOn: false, footText: '', headNote: '',
+      toastOn: !!st.nt, toastText: st.nt || '', invType: () => {}, invCancel: () => {}, invSend: () => {}
+    };
+    const table = (cols, rows) => { v.cols = cols.map(([label]) => ({ label })); v.gcols = cols.map(([, w]) => w).join(' '); v.srows = rows.map((r, i) => ({ key: r.key || String(i), bg: r.bg || '#FFFFFF', cells: r.cells.map(cell) })); };
+    const toTrash = (d, what, kind, from) => { d[4].trash.unshift([kind + ' · ' + what, kind, '나', '방금', 30, from]); d[4].log.unshift(['방금', '나', kind, '지움', what + ' → 휴지통']); };
+
+    if (ss === 0 || ss === 1) {
+      const list = sd[ss], tb = list[tabI] || list[0];
+      v.stabs = list.map((t, i) => tab(t.label, i, t.rows.length));
+      v.headNote = tb.rows.length + '개';
+      if (tb.note) { v.noteOn = true; v.noteText = tb.note; }
+      if (tb.kv) {
+        const k = sd.kv || { base: '입사일', legal: '켜짐 · 5명 이상', week: '40시간' };
+        const cyc = (key, opts) => () => put((d) => { const c = Object.assign({ base: '입사일', legal: '켜짐 · 5명 이상', week: '40시간' }, d.kv); const i = opts.indexOf(c[key]); c[key] = opts[(i + 1) % opts.length]; d.kv = c; });
+        v.kvOn = true; v.kvTitle = '연차 기준'; v.kvSub = '전체 관리자만 바꿉니다';
+        v.kv = [{ label: '기준일', val: k.base, pick: cyc('base', ['입사일', '회계연도 · 1월 1일', '회계연도 · 3월 1일']) },
+          { label: '법정 연차', val: k.legal, pick: cyc('legal', ['켜짐 · 5명 이상', '꺼짐']) },
+          { label: '통상 근로자 주 시간', val: k.week, pick: cyc('week', ['40시간', '35시간']) }];
+      }
+      const ask = st.ask;
+      table(tb.cols, tb.rows.map((r, i) => {
+        const nm = r[0].text, key = ss + '-' + tabI + '-' + i, asking = ask === key;
+        const del = () => { if (!asking) { this.setState({ ask: key }); return; } const label = tb.label; put((d) => { const row = d[ss][tabI].rows.splice(i, 1)[0]; toTrash(d, nm, label, { ss, tab: tabI, at: i, row }); }); this.setState({ ask: null }); this.flash('휴지통으로 옮겼습니다 · DB 관리 > 휴지통에서 되살릴 수 있습니다'); };
+        return { key, bg: asking ? '#FFF6F4' : '#FFFFFF', cells: r.concat([btns(asking ? [['휴지통으로', del, nm + ' 휴지통으로', 1], ['취소', () => this.setState({ ask: null })]] : [['지우기', del, nm + ' 지우기']])]) };
+      }));
+      v.addOn = true;
+      v.addNew = () => put((d) => { const t = d[ss][tabI]; t.rows.push(t.cols.slice(0, -1).map((c, j) => ({ t: 'T', text: j === 0 ? '새 ' + t.label : '—', fw: j === 0 ? 500 : 400 }))); });
+    }
+
+    if (ss === 2) {
+      const on = sd[2].filter((a) => a.on), off = sd[2].filter((a) => !a.on);
+      v.stabs = [tab('사용 중', 0, on.length), tab('꺼짐', 1, off.length)];
+      v.headNote = '알림톡 ' + sd[2].length + '개';
+      v.noteOn = true; v.noteText = '켜도 저절로 나가지 않습니다. 담당자가 [보내기]를 눌러야 나갑니다. 등하원 알림과 상담 신청 접수 안내만 바로 나갑니다. 템플릿 ID가 비어 있으면 보내지 않습니다.';
+      const rows = (tabI === 0 ? on : off);
+      table([['알림톡', '1.4fr'], ['켜짐', '72px'], ['받는 사람', '1fr'], ['템플릿 ID', '1fr'], ['안내멘트', '2.2fr']], rows.map((a) => {
+        const flip = () => { put((d) => { const x = d[2].find((y) => y.n === a.n); x.on = !x.on; }); this.flash(a.n + (a.on ? ' 껐습니다 · 꺼짐 탭에 있습니다' : ' 켰습니다')); };
+        return { key: a.n, cells: [T(a.n, { fw: 500 }), tog(a.on, a.n + ' 켜짐', flip), T(a.to), a.id ? T(a.id, { ink: '#4A4842' }) : chip('비어 있음 · 안 보냄', '#FDEBD9', '#8A4A0B'), T(a.msg, { ink: '#4A4842' })] };
+      }));
+      v.emptyOn = rows.length === 0; v.emptyText = tabI === 0 ? '켜 둔 알림톡이 없습니다.' : '꺼 둔 알림톡이 없습니다.';
+      v.footOn = true; v.footText = '보낸 기록(보냄 · 대기 · 보내지 못함 · 취소)은 학생 > 연락처·발송 이력에서 봅니다.';
+    }
+
+    if (ss === 3) {
+      const staff = sd[3].staff;
+      v.stabs = [tab('직원', 0, staff.length), tab('역할별로 되는 일', 1)];
+      v.headNote = '원장 1 · 강사 ' + staff.filter((s) => s.role === '강사').length;
+      if (tabI === 0) {
+        const open = !!st.cfg;
+        v.hbtns = [{ label: '직원 초대', exp: open, pick: () => this.setState({ cfg: !open, invM: '', invB: '본관', invL: '새 직원 줄', invE: '' }), line: accent, bg: open ? '#E8EDF8' : accent, ink: open ? accent : '#FFFFFF' }];
+        if (open) {
+          const sel = (cur, label, key) => ({ label, on: cur === label, line: cur === label ? accent : '#CFCCC5', bg: cur === label ? '#E8EDF8' : '#FFFFFF', ink: cur === label ? accent : '#2E2D29', pick: () => this.setState({ [key]: label }) });
+          v.invOn = true; v.invMail = st.invM || '';
+          v.invBr = ['본관', '2관'].map((b) => sel(st.invB || '본관', b, 'invB'));
+          v.invLk = sd[3].unlinked.map((n) => n + ' (로그인 없음)').concat(['새 직원 줄']).map((b) => sel(st.invL || '새 직원 줄', b, 'invL'));
+          v.invErrOn = !!st.invE; v.invErr = st.invE || '';
+          v.invType = (e) => { this.state.invM = e && e.target ? e.target.value : ''; };
+          v.invCancel = () => this.setState({ cfg: false });
+          v.invSend = () => {
+            const m = (this.state.invM || '').trim();
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) { this.setState({ invE: '메일 주소를 확인해 주세요.' }); return; }
+            if (staff.some((s) => s.mail === m)) { this.setState({ invE: '이미 등록된 메일입니다.' }); return; }
+            const lk = st.invL || '새 직원 줄', nm = lk === '새 직원 줄' ? m.split('@')[0] : lk.replace(' (로그인 없음)', '');
+            put((d) => { d[3].staff.push({ name: nm, mail: m, role: '강사', br: st.invB || '본관', st: '초대 대기' }); d[3].unlinked = d[3].unlinked.filter((x) => x !== nm); });
+            this.setState({ cfg: false }); this.flash(m + '로 초대 메일을 보냈습니다 (예시)');
+          };
+        }
+        table([['이름', '1fr'], ['메일', '1.6fr'], ['역할', '80px'], ['볼 수 있는 관', '1fr'], ['상태', '1fr'], ['', '200px']], staff.map((s, i) => {
+          const wait = s.st === '초대 대기';
+          const b = wait ? [['다시 보내기', () => this.flash(s.mail + '로 다시 보냈습니다 (예시)'), s.name + ' 초대 다시 보내기'], ['초대 취소', () => { put((d) => { d[3].staff.splice(i, 1); d[3].unlinked.push(s.name); }); this.flash(s.name + ' 초대를 취소했습니다'); }, s.name + ' 초대 취소', 1]] : [];
+          return { key: s.mail, cells: [T(s.name, { fw: 500 }), T(s.mail, { ink: '#4A4842' }), s.role === '원장' ? chip('원장', '#E1EAFB', '#2349A3') : chip('강사', '#EFEEEB', '#2E2D29'), T(s.br), wait ? chip('초대 대기', '#FDEBD9', '#8A4A0B') : chip('사용 중', '#DDF1E3', '#1E6B3A'), btns(b)] };
+        }));
+        v.footOn = true; v.footText = '로그인은 메일 + 비밀번호입니다. 초대받은 메일만 들어올 수 있고, 아무나 가입할 수는 없습니다.';
+      } else {
+        const Y = chip('됨', '#DDF1E3', '#1E6B3A'), N = chip('안 됨', '#EFEEEB', '#6B6962');
+        table([['할 수 있는 일', '2fr'], ['원장', '1fr'], ['강사', '1fr']], [
+          ['볼 수 있는 관', chip('모든 관 · 관 필터', '#DDF1E3', '#1E6B3A'), chip('소속 관만', '#EFEEEB', '#2E2D29')],
+          ['출결 · 보강', Y, Y], ['이 수업만 옮기기 · 휴강', Y, Y], ['이후 모든 수업(시간표 나누기) · 시간표 고치기', Y, N],
+          ['재무(수강료 · 청구 · 손익)', Y, N], ['설정 · DB 관리', Y, N], ['직원 초대', Y, N]
+        ].map((r, i) => ({ key: 'r' + i, cells: [T(r[0], { fw: 500 }), r[1], r[2]] })));
+        v.footOn = true; v.footText = '역할은 원장 · 강사 둘입니다. 원장은 한 명입니다. 권한이 없는 화면에서는 안내와 [권한 요청] 단추가 보입니다.';
+      }
+    }
+
+    if (ss === 4) {
+      const D = sd[4];
+      v.stabs = [tab('표 한눈에', 0, D.tables.length), tab('메뉴 편집', 1), tab('변경 기록', 2), tab('휴지통', 3, D.trash.length)];
+      v.headNote = '원장만';
+      if (tabI === 0) {
+        const kc = { 일반: ['#EFEEEB', '#2E2D29'], 부속형: ['#ECE3F8', '#5B3499'], 옵션형: ['#D8F0EE', '#14625D'] };
+        v.noteOn = true; v.noteText = '표마다 칸 · 연결 · 보이는 곳을 한눈에 봅니다. 여기서 숨기는 것은 화면에서만 숨기는 것이고, 권한으로 칸을 막지는 않습니다.';
+        table([['표', '1fr'], ['꼴', '96px'], ['칸', '64px'], ['연결', '2fr'], ['보이는 메뉴', '1.4fr']], D.tables.map((r) => ({ key: r[0], cells: [T(r[0], { fw: 500 }), chip(r[1], kc[r[1]][0], kc[r[1]][1]), T(r[2] + '개'), T(r[3], { ink: '#4A4842' }), T(r[4], { ink: '#4A4842' })] })));
+      } else if (tabI === 1) {
+        v.hbtns = [{ label: '학원 기본으로 저장', exp: false, pick: () => this.flash('지금 메뉴를 학원 기본으로 저장했습니다 (예시)'), line: '#CFCCC5', bg: '#FFFFFF', ink: '#2E2D29' }];
+        v.noteOn = true; v.noteText = '숨김을 켜면 그 하위 메뉴가 사이드 메뉴에서 빠집니다. [학원 기본으로 저장]은 전체 관리자만 누를 수 있습니다.';
+        const rows = [];
+        D.menu.forEach(([g, items], gi) => items.forEach((it, j) => {
+          const mv = (dj) => () => put((d) => { const a = d[4].menu[gi][1], k = j + dj; if (k < 0 || k >= a.length) return; const x = a[j]; a[j] = a[k]; a[k] = x; });
+          rows.push({ key: g + it.n, bg: it.hide ? '#F7F7F5' : '#FFFFFF', cells: [T(j === 0 ? g : '', { fw: 700, ink: '#6B6962' }), T(it.n, { fw: 500, ink: it.hide ? '#6B6962' : '#1F1E1B' }), tog(it.hide, it.n + ' 숨김', () => put((d) => { d[4].menu[gi][1][j].hide = !it.hide; })), btns([['위로', mv(-1), it.n + ' 위로'], ['아래로', mv(1), it.n + ' 아래로']])] });
+        }));
+        table([['묶음', '96px'], ['하위 메뉴', '1.4fr'], ['숨김', '72px'], ['순서', '160px']], rows);
+      } else if (tabI === 2) {
+        table([['언제', '112px'], ['누가', '96px'], ['표', '96px'], ['한 일', '72px'], ['무엇', '2.4fr']], D.log.map((r, i) => ({ key: 'l' + i, cells: [T(r[0], { ink: '#4A4842' }), T(r[1]), T(r[2]), chip(r[3], r[3] === '지움' ? '#FBE4E1' : '#EFEEEB', r[3] === '지움' ? '#9B2C20' : '#2E2D29'), T(r[4])] })));
+        v.footOn = true; v.footText = '표 · 한 일 · 사람으로 거르고, 100줄씩 더 불러옵니다.';
+      } else {
+        v.noteOn = true; v.noteText = '지운 줄은 30일 동안 여기에 있습니다. 30일이 지나면 저절로 영구 삭제됩니다.';
+        const ask = st.ask;
+        table([['지운 것', '1.8fr'], ['표', '96px'], ['지운 사람', '96px'], ['지운 날', '96px'], ['남은 날', '80px'], ['', '240px']], D.trash.map((r, i) => {
+          const key = 't' + r[0], asking = ask === key;
+          const back = () => { put((d) => { const x = d[4].trash.splice(i, 1)[0], fr = x[5]; if (fr) d[fr.ss][fr.tab].rows.splice(Math.min(fr.at, d[fr.ss][fr.tab].rows.length), 0, fr.row); d[4].log.unshift(['방금', '나', x[1], '되살림', x[0]]); }); this.flash(r[0] + ' 되살렸습니다'); };
+          const kill = () => { if (!asking) { this.setState({ ask: key }); return; } put((d) => { d[4].trash.splice(i, 1); }); this.setState({ ask: null }); this.flash(r[0] + ' 영구 삭제했습니다 (예시)'); };
+          return { key, bg: asking ? '#FFF6F4' : '#FFFFFF', cells: [T(r[0], { fw: 500 }), T(r[1]), T(r[2]), T(r[3], { ink: '#4A4842' }), T(r[4] + '일', { ink: r[4] <= 7 ? '#9B2C20' : '#4A4842' }),
+            btns(asking ? [['되돌릴 수 없음 · 지우기', kill, r[0] + ' 영구 삭제 확인', 1], ['취소', () => this.setState({ ask: null })]] : [['되살리기', back, r[0] + ' 되살리기'], ['영구 삭제', kill, r[0] + ' 영구 삭제', 1]])] };
+        }));
+        v.emptyOn = D.trash.length === 0; v.emptyText = '휴지통이 비었습니다.';
+      }
+    }
+    return v;
+  }
+
