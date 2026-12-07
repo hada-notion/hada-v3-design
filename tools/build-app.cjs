@@ -74,8 +74,6 @@ html,body{height:100%;margin:0;overflow:hidden}
 .g-btn{height:48px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:12px;font-size:15px;font-weight:500;color:#1F1E1B;cursor:pointer;font-family:inherit}
 .g-btn:hover{background:#F1F4FB}
 .g-err{padding:10px 12px;border-radius:8px;background:#FBE4E1;color:#9B2C20;font-size:13px;font-weight:500;line-height:1.6}
-.g-test{display:flex;align-items:center;gap:8px;font-size:12px;color:#6B6962;padding:6px 10px;border:1px dashed #CFCCC5;border-radius:10px;background:#FFFFFF}
-.g-test select{height:32px;border:1px solid #CFCCC5;border-radius:6px;padding:0 8px;font-size:13px;background:#FFFFFF;font-family:inherit}
 .g-top{position:absolute;top:0;right:20px;height:55px;display:flex;align-items:center;z-index:6}
 .g-prof{height:44px;display:flex;align-items:center;gap:8px;padding:0 6px;cursor:pointer;border-radius:8px;border:0;background:transparent;font-family:inherit;color:inherit}
 .g-prof:hover,.g-prof[aria-expanded="true"]{background:#EFEEEB}
@@ -134,7 +132,7 @@ function paint(){
     '<div style="text-align:center;display:flex;flex-direction:column;gap:6px"><div style="font-size:22px;font-weight:700">학원 관리를 시작하세요</div><div style="font-size:14px;color:#6B6962;line-height:1.6">학원에서 초대받은 Google 계정으로 로그인합니다.</div></div>'+
     '<div class="g-card"><button type="button" class="g-btn" data-g="login">'+GICON+'<span>'+(S.busy?'로그인하는 중…':'Google 계정으로 계속하기')+'</span></button>'+(S.err?'<div role="alert" class="g-err">'+esc(S.err)+'</div>':'')+
     '<div style="font-size:12px;color:#6B6962;line-height:1.7;text-align:center">비밀번호는 만들지 않습니다. 계정 보안은 Google이 관리합니다.</div></div>'+
-    '<label class="g-test">시험용 결과<select id="g-res" aria-label="로그인 결과 보기">'+[['ok','성공'],['nouser','등록 안 된 계정'],['closed','창을 닫음'],['net','연결 오류']].map(([v,l])=>'<option value="'+v+'"'+(S.res===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label></div>';
+    '</div>';
     return;
   }
   const last=G.lastAca||'새봄학원'; const list=ACAS.slice().sort((a,b)=>(b[1]===last)-(a[1]===last));
@@ -155,7 +153,6 @@ gEl.addEventListener('click',e=>{const t=e.target.closest('[data-g]'); if(!t) re
   if(a==='aca'){ S.prof=false; G.aca=t.dataset.v; G.lastAca=t.dataset.v; G.seen=G.seen||{}; G.seen[t.dataset.v]=TODAY; save(); paint(); }
 });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S.prof){ S.prof=false; paint(); const b=gEl.querySelector('.g-prof'); if(b) b.focus(); } });
-gEl.addEventListener('change',e=>{ if(e.target.id==='g-res'){ S.res=e.target.value; S.err=''; paint(); } });
 show(cur); paint();
 })();
 </script>`;
