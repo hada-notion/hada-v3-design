@@ -54,7 +54,7 @@ const s6 = sec("06", "값 칸 모양", ul([
   "<b>학년</b>: 알약(6px 둥근 모서리, 12px 글자, 학년마다 색). <b>상태</b>: 8px 색 점 + 글자(재원 초록, 신규문의·수강 예정 파랑, 등록 보류 주황, 퇴원 회색).",
   "그 밖의 값(학교·성별·생년월일·연락처·날짜·주소)은 보조 글자색 #6B6962의 한 줄 글자. 넘치면 말줄임.",
   "머리 라벨: 13px · 500 · #6B6962. 이름 칸: 14px · 500 · #1F1E1B.",
-  "행 줄선 #EFEEEB(표 양 끝까지 — 앞 체크박스 칸·끝 여백 칸 포함. 묶음 표에서는 묶은 칸 안에는 긋지 않는 규칙 유지), 머리 바탕 #F7F7F5, 선택 줄 바탕 #E8EDF8, 바깥 테두리 #E3E1DC · 둥글기 12px."
+  "행 줄선 #EFEEEB(표 양 끝까지 — 앞 체크박스 칸·끝 여백 칸 포함. 묶음 표에서는 묶은 칸 안에는 긋지 않는 규칙 유지), 머리 바탕 #F7F7F5, 선택 줄 바탕 #E8EDF8, 바깥은 열린 사각형(머리 줄 위 선 #E3E1DC만, 옆 선·둥글기 없음 — 화면 본문을 차지하는 보기는 모두 같음, 카드·팝오버만 둥글기 8~12px)."
 ]) + stage(`<div style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E3E1DC;border-radius:10px;padding:10px 14px"><span style="padding:3px 8px;border-radius:6px;font-size:12px;font-weight:500;background:#E1EAFB;color:#2349A3">중2</span><span style="display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:500;color:#1E6B3A"><span style="width:8px;height:8px;border-radius:50%;background:#1E6B3A"></span>재원</span><span style="display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:500;color:#8A4A0B"><span style="width:8px;height:8px;border-radius:50%;background:#8A4A0B"></span>등록 보류</span><span style="font-size:13px;color:#6B6962">2012/03/14</span></div>`));
 
 const gc=(w,t,o={})=>cell(w,t,Object.assign({c:"#1F1E1B"},o));
