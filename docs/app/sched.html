@@ -1440,6 +1440,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('aside[aria-labe
   const sync={}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); sync.sTab=sTab; lastKey='6,4'; send({go:'set', rs:6, ss:4, sync}); },true);
 window.addEventListener('message',e=>{ const d=e.data; if(!d||!d.hada||d.from) return;
   if('act' in d) active=!!d.act;
+  if('setCur' in d) comp.setState('f_cur' in comp.state ? {f_cur:d.setCur, f_open:false} : {cur:d.setCur, open:false});   // 관 칸: 틀 공용 화면은 f_cur, 학생 표 계열은 cur
   if(d.goto){ lastKey=d.rs+','+d.ss; comp.setState(Object.assign({}, d.sync||{}, {rs:d.rs, ss:d.ss})); } });
 draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
 })();

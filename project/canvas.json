@@ -119,6 +119,15 @@
       "x": 0,
       "y": 0
     },
+    "C-S02-academy.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "common-screens",
+      "title": "C-S02 · 관 선택",
+      "w": 1920,
+      "x": 2000,
+      "y": 0
+    },
     "C-S10-record.dc.html": {
       "h": 1080,
       "is_interactive": true,
@@ -444,6 +453,7 @@
   "order": [
     "Main.dc.html",
     "C-S01-login.dc.html",
+    "C-S02-academy.dc.html",
     "Full.dc.html",
     "Screens.dc.html",
     "Sched.dc.html",
