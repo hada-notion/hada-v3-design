@@ -139,6 +139,7 @@ function expand(node, sc, out){
     if(a.name==='checked'||a.name==='disabled'||a.name==='selected'){ if(val==='false'||val==='') continue; }
     v.a[a.name]=val;
   }
+  if('data-rk' in v.a) v.key=v.a['data-rk'];
   for(const ch of node.childNodes) expand(ch,sc,v.k);
   out.push(v);
 }
@@ -147,7 +148,7 @@ function create(v){
   if(v.t===3){ const n=document.createTextNode(v.x); n.__src=v.src; return n; }
   const e=v.svg?document.createElementNS('http://www.w3.org/2000/svg', v.tag):document.createElement(v.tag);
   for(const n in v.a){ try{ e.setAttribute(n, v.a[n]); }catch(x){} }
-  e.__a=v.a; e.__h=v.h; if(v.h) for(const ev in v.h) listen(e,ev);
+  e.__a=v.a; e.__h=v.h; e.__key=v.key; if(v.h) for(const ev in v.h) listen(e,ev);
   for(const k of v.k) e.appendChild(create(k));
   setVal(e, v); e.__src=v.src; return e;
 }
@@ -159,9 +160,10 @@ function setVal(o, v){
   else if(t==='input'){ if('value' in v.a&&o.value!==v.a.value) o.value=v.a.value; const c=('checked' in v.a); if(o.checked!==c) o.checked=c; }
 }
 // match children by template origin (src): a node shown/hidden by sc-if no longer shifts its siblings
+// data-rk="<key>" on list rows: also match by key, so a sliding list (scrolling a big table) keeps each row's element
 function morphKids(o, vk){ let j=0;
   for(const v of vk){ const oc=o.childNodes; let k=j;
-    while(k<oc.length && oc[k].__src!==v.src) k++;
+    while(k<oc.length && (oc[k].__src!==v.src || oc[k].__key!==v.key)) k++;
     if(k>=oc.length){ o.insertBefore(create(v), oc[j]||null); j++; continue; }
     while(k>j){ o.removeChild(oc[j]); k--; }
     const a=oc[j]; j++;
