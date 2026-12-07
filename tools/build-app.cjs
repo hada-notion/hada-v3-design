@@ -367,15 +367,15 @@ gEl.addEventListener('change',e=>{ if(e.target.matches&&e.target.matches('.g-phf
 // 앱 안 관 바꾸기 메뉴: '<관> 설정' 줄 아래에 '<관> 외관 사진' 줄을 붙임(전체 관일 때는 없음). 누르면 파일 고르기 → 같은 저장
 const PHI='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>';
 const phIn=document.createElement('input'); phIn.type='file'; phIn.accept='image/*'; phIn.hidden=true; phIn.className='g-phapp'; document.body.appendChild(phIn);
-phIn.addEventListener('change',()=>{ phFile(phIn.files&&phIn.files[0]); });
+phIn.addEventListener('change',()=>{ if(S.phFor==null||!BRS.some(x=>x[0]===S.phFor&&x[0]>=0)) return; phFile(phIn.files&&phIn.files[0]); });
 function hookFrame(f){ let d=null; try{ d=f.contentDocument; }catch(e){} if(!d||!d.body||d.body.__phHook) return; d.body.__phHook=1;
   const add=()=>{ d.querySelectorAll('[role="menuitem"]').forEach(b=>{ if(b.dataset.ph||b.textContent.indexOf('이름 · 로고 · 주소')<0) return;
     let n=b.nextElementSibling; if(!(n&&n.dataset&&n.dataset.ph)) n=null;
-    const v=G.br, br=BRS.find(x=>x[0]===v);
+    const nm=b.textContent.split(' 설정')[0].trim(), br=BRS.find(x=>x[1]===nm), v=br?br[0]:-1;   // 지금 관 = 메뉴의 '<관> 설정' 줄
     if(!br||v<0){ if(n) n.remove(); return; }
     const html=PHI+esc(br[1])+' 외관 사진<span style="flex:1"></span><span style="font-size:12px;color:#6B6962;font-weight:400">관 선택 화면 바탕</span>';
-    if(!n){ n=b.cloneNode(false); n.dataset.ph='1'; n.addEventListener('click',ev=>{ ev.preventDefault(); ev.stopPropagation(); S.phFor=G.br; const tg=d.querySelector('[aria-haspopup="menu"][aria-expanded="true"]'); if(tg) tg.click();phIn.value=''; phIn.click(); }); b.after(n); }
-    if(n.innerHTML!==html) n.innerHTML=html; }); };
+    if(!n){ n=b.cloneNode(false); n.dataset.ph='1'; n.addEventListener('click',ev=>{ ev.preventDefault(); ev.stopPropagation(); const nb=BRS.find(x=>x[1]===n.dataset.br); if(!nb) return; S.phFor=nb[0]; const tg=d.querySelector('[aria-haspopup="menu"][aria-expanded="true"]'); if(tg) tg.click();phIn.value=''; phIn.click(); }); b.after(n); }
+    n.dataset.br=br[1]; if(n.innerHTML!==html) n.innerHTML=html; }); };
   new MutationObserver(add).observe(d.body,{childList:true,subtree:true}); add(); }
 IDS.forEach(x=>{ const f=fr(x); f.addEventListener('load',()=>hookFrame(f)); hookFrame(f); });
 let phHold=false;
