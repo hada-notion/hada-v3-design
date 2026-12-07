@@ -2301,15 +2301,22 @@ comp = new C({}); if (comp.componentDidMount) setTimeout(()=>comp.componentDidMo
 </script><script>
 (function(){
 const ID="cls", SKEY='hada-v3-screen-'+ID, VER=1, OWNER={"1,0":"stu","1,1":"enr","0,0":"dash","4,2":"dash","2,3":"cls","0,1":"sched","2,1":"att","6,0":"base","6,1":"bitem","6,2":"set","6,3":"set","6,4":"set","7,0":"man","7,1":"man","7,2":"man","7,3":"man","0,2":"todo","0,3":"note","0,4":"files","1,2":"consult","1,3":"report","1,4":"sends","2,0":"lesson","2,2":"makeup","2,4":"tt","3,0":"lib","3,1":"prog","3,2":"slog","3,3":"routine","3,4":"exam","4,0":"fee","4,1":"bill","5,0":"staff","5,1":"leave"};
-const TRANS=["pop","prof","bell","pres","open","search","searchOn","tsOn","tsq","prOpen","prShow","menu","hm","mm","fm","colDrag","colRs","colDx","colSettle","colB","eDrag","eDy","eSettle","eB","dg","dgA","dgO","ex","undo","adding","plus","selMsg","showRes","anc","nwId","replyTo","rpick","csOn","csq","csi","vw","none","sel","key","cfg","ask","stack","mode","f_open","f_adding","nwu","nt","svK","atT","mkPop","mkAsk","flashNid","mv","cbFl","am","bk","flashSet","popAt","tHide","tmOpen","tocAt","mdT"], SYNC=["wide","side","chat","ctab","openId","added","draft","cs","rres","rexp","resolved"];
+const TRANS=["pop","prof","bell","pres","open","search","searchOn","tsOn","tsq","prOpen","prShow","menu","hm","mm","fm","colDrag","colRs","colDx","colSettle","colB","eDrag","eDy","eSettle","eB","dg","dgA","dgO","ex","undo","adding","plus","selMsg","showRes","anc","nwId","replyTo","rpick","csOn","csq","csi","vw","none","sel","key","cfg","ask","stack","mode","f_open","f_adding","nwu","nt","svK","atT","mkPop","mkAsk","flashNid","mv","cbFl","am","bk","flashSet","popAt","tHide","tmOpen","tocAt","mdT","cpop"], SYNC=["wide","side","chat","ctab","openId","added","draft","cs","rres","rexp","resolved"];
 const send=(m)=>{ try{ parent.postMessage(Object.assign({hada:1,from:ID},m),'*'); }catch(e){} };
 try{ if(ID==='stu'&&!localStorage.getItem(SKEY)&&localStorage.getItem('hada-v3-screen')) localStorage.setItem(SKEY, localStorage.getItem('hada-v3-screen')); }catch(e){}
 try{ const sv=JSON.parse((localStorage.getItem(SKEY)||'null').replace(/신규학생/g,'신규문의')); if(sv&&sv.v===VER&&sv.s){ TRANS.forEach(k=>delete sv.s[k]); if(sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.filter(x=>String(x.name||'').trim()); Object.assign(comp.state, sv.s); } }catch(e){}
 let active=false, lastKey=null;
-const mark=()=>{ const st=comp.state, k=st.rs+','+st.ss, own=OWNER[k];
+/* 학생 표의 [학생 현황] 탭(5) = 차트 화면 stats 로 넘김, 차트 화면의 다른 탭 = 학생 표로 돌아감 */
+const CH=(st)=>st.rs+','+st.ss==='1,0' && (ID==='stats' || st.stab===5);
+const mark=()=>{ const st=comp.state, ch=CH(st), k=st.rs+','+st.ss+(ch?':c':''), own=ch?'stats':OWNER[st.rs+','+st.ss];
   document.body.dataset.built = own===ID ? '1' : (own ? '2' : '0');
-  if(active && own && own!==ID && k!==lastKey){ const sync={}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); send({go:own, rs:st.rs, ss:st.ss, sync}); }
+  if(active && own && own!==ID && k!==lastKey){ const sync={}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); if(own==='stats'){ try{ const L=[...document.querySelectorAll('[data-stutabs] [role="tab"]')].map(t=>t.textContent.trim().split(' ').filter(Boolean).join(' ')); if(L.length===7) sync.stuTL=L; }catch(e){} } send({go:own, rs:st.rs, ss:st.ss, sync}); }
   lastKey=k; };
+if(ID==='stats'){
+  const o2=comp.renderVals.bind(comp); comp.renderVals=function(){ const v=o2(), L=comp.state.stuTL; if(L&&Array.isArray(v.stuTabs)) v.stuTabs=v.stuTabs.map((t,i)=>Object.assign({},t,{label:L[i]||t.label})); return v; };
+  document.addEventListener('click',e=>{ const b=e.target.closest('[role="tablist"][aria-label="학생 보기"] [role="tab"]'); if(!b) return; const i=[...b.parentNode.querySelectorAll('[role="tab"]')].indexOf(b); if(i<0||i===5) return; e.stopPropagation();
+    const st=comp.state, sync={stab:i}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); send({go:'stu', rs:1, ss:0, sync}); },true);
+}
 const oDraw=draw; draw=function(){ oDraw(); mark(); };
 let svT=null; const persist=()=>{ clearTimeout(svT); svT=setTimeout(()=>{ try{ const o={}; Object.keys(comp.state).forEach(k=>{ if(!TRANS.includes(k)) o[k]=comp.state[k]; }); localStorage.setItem(SKEY, JSON.stringify({v:VER,s:o})); }catch(e){} },300); };
 const oSet=comp.setState.bind(comp); comp.setState=function(o,cb){ oSet(o,cb); persist(); };

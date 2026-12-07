@@ -35,28 +35,35 @@
     v.goLesson = this.goTo(2, 0); v.goTodo = this.goTo(0, 2); v.goConsult = this.goTo(1, 2); v.goChecks = this.goTo(1, 4);
     return v;
   }
-  // 손익(예시 숫자, 만원) — 달별 매출·비용에서 기간 합계·이익·비용 내역·클래스별을 셈
+  // 손익(예시 숫자, 만원) — 공용 차트 카드(C-S09 · C-P09 꼴). 그림은 tools/pnl-charts.cjs가 미리 그려 둠
   pnlVals() {
-    const S = this.state, per = S.per || 0;
-    const REV = [2120, 2180, 2250, 2210, 2290, 2330, 2190, 2260, 2350, 2380, 2410, 2480], COST = [1580, 1600, 1620, 1610, 1640, 1650, 1620, 1650, 1670, 1680, 1690, 1710], DUE = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 42, 186];
-    const sum = (a) => a.reduce((x, y) => x + y, 0), M = per === 0 ? [11] : per === 1 ? [10] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-    const rev = sum(M.map((i) => REV[i])), cost = sum(M.map((i) => COST[i])), due = per === 2 ? DUE[11] : DUE[M[0]], prof = rev - cost;
-    const v = {};
-    v.stats = [
-      { label: '매출', val: this.man(rev), unit: '원', sub: '수강료 청구 기준', go: '수강료 보기', pick: this.goTo(4, 0), cur: 'pointer' },
-      { label: '비용', val: this.man(cost), unit: '원', sub: '급여 · 임대료 · 교재 · 관리비', go: '', pick: () => {}, cur: 'default' },
-      { label: '이익', val: this.man(prof), unit: '원', sub: '이익률 ' + Math.round(prof / rev * 100) + '%', go: '', pick: () => {}, cur: 'default', ink: '#1E6B3A' },
-      { label: '미수금', val: this.man(due), unit: '원', sub: due ? '청구했지만 아직 안 들어온 돈' : '없음', go: '청구·결제 보기', pick: this.goTo(4, 1), cur: 'pointer', ink: due ? '#9B2C20' : '#1F1E1B' }
-    ].map((c) => Object.assign({ ink: '#1F1E1B' }, c));
-    const show = per === 2 ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : [6, 7, 8, 9, 10, 11], mx = Math.max.apply(null, show.map((i) => REV[i]));
-    v.chartTitle = per === 2 ? '2026년 달별 매출과 비용' : '최근 6개월 매출과 비용';
-    v.bars = show.map((i) => { const on = M.includes(i) && per !== 2; return { label: (i + 1) + '월', h1: Math.round(REV[i] / mx * 160), h2: Math.round(COST[i] / mx * 160), c1: on || per === 2 ? '#2F4FA8' : '#A9B8E0', lk: on ? '#1F1E1B' : '#6B6962', lw: on ? 700 : 500, tip: (i + 1) + '월 매출 ' + this.man(REV[i]) + '원 · 비용 ' + this.man(COST[i]) + '원' }; });
-    const CR = [['강사 급여', 0.58], ['임대료', 0.22], ['교재 · 자료', 0.07], ['관리비 · 공과금', 0.06], ['알림톡 · 그 밖', 0.07]];
-    v.costs = CR.map(([label, r]) => ({ label, val: this.man(cost * r) + '원', pct: Math.round(r * 100) + '%', w: Math.round(r / 0.58 * 100) }));
-    const CL = [['중3 수학 A반', 8, 340], ['중2 수학 A반', 8, 320], ['중2 영어 클리닉', 6, 180]], k = M.length;
-    const top = CL.map(([label, n, f]) => ({ label, n: n + '명', amt: n * f / 10 * k }));
-    const rest = rev - sum(top.map((c) => c.amt));
-    v.byClass = top.map((c) => ({ label: c.label, n: c.n, val: this.man(c.amt) + '원' })).concat([{ label: '그 밖 클래스 14개', n: '48명', val: this.man(rest) + '원' }]);
+    const S = this.state, per = S.per || 0, R = __PNL__, K = R.kpi[per], v = {}, n0 = (x) => Math.round(x).toLocaleString('ko-KR');
+    const PAL = [['파랑', '#8DABE8'], ['주황', '#E9A663'], ['초록', '#7BC495'], ['보라', '#B79BE2'], ['청록', '#6FC2BB'], ['분홍', '#E58AB0'], ['노랑', '#E3C65C'], ['빨강', '#E58C82'], ['갈색', '#B79A7C'], ['회색', '#B7B5AE']];
+    const dl = (now, prev, good) => { if (!prev && prev !== 0) return null; const d = now - prev; return { t: (d > 0 ? '▲ ' : d < 0 ? '▼ ' : '– ') + '지난달보다 ' + (d > 0 ? '+' : '') + n0(d) + '만원', ink: d === 0 ? '#6B6962' : (d > 0) === good ? '#1E6B3A' : '#9B2C20' }; };
+    const P = K.prev, avg = (x) => '월평균 ' + n0(x / 12) + '만원';
+    const mk = (label, val, d, extra) => Object.assign({ label, val: n0(val), fs: 32, us: 14, ink: '#1F1E1B', delta: d ? d.t : '', dInk: d ? d.ink : '#6B6962', go: '', pick: () => {}, cur: 'default', sp0: false, sp1: false, sp2: false }, extra);
+    v.kpis = [
+      mk('매출', K.rev, P ? dl(K.rev, P.rev, true) : { t: avg(K.rev), ink: '#6B6962' }, { fs: 48, us: 18, sp0: per === 0, sp1: per === 1, sp2: per === 2, go: '수강료 보기', pick: this.goTo(4, 0), cur: 'pointer' }),
+      mk('비용', K.cost, P ? dl(K.cost, P.cost, false) : { t: avg(K.cost), ink: '#6B6962' }),
+      mk('이익', K.prof, P ? dl(K.prof, P.prof, true) : { t: '이익률 ' + Math.round(K.prof / K.rev * 100) + '%', ink: '#6B6962' }, { ink: '#1E6B3A' }),
+      mk('미수금', K.due, { t: K.due ? '청구했지만 아직 안 들어온 돈' : '없음', ink: '#6B6962' }, { ink: K.due ? '#9B2C20' : '#1F1E1B', go: '청구·결제 보기', pick: this.goTo(4, 1), cur: 'pointer' })
+    ];
+    const pv = S.pv || {}, pc = S.pc || {}, pl = S.pl || {};
+    R.cards.forEach((c) => {
+      const id = c.id, cur = pv[id] || c.views[0][0], col = pc[id] || R.defc[id], lb = pl[id] || 0;
+      c.views.forEach(([k]) => [0, 1, 2].forEach((p) => { v['k_' + id + '_' + k + '_' + p] = cur === k && p === per; }));
+      v[id + 'b'] = c.views.map(([k, label]) => { const on = cur === k; return { label, on, bg: on ? '#EFEEEB' : '#FFFFFF', ink: on ? '#1F1E1B' : '#2E2D29', pick: () => this.setState({ pv: Object.assign({}, pv, { [id]: k }) }) }; });
+      const vars = col.map((p, i) => '--' + id + '-' + i + ':' + PAL[p][1]);
+      if (id === 'p2') for (let i = 0; i < 5; i++) vars.push('--p2-k' + i + ':' + PAL[(col[0] + i) % 9][1]);
+      vars.push('--la:' + (lb === 1 ? 'none' : 'inline'), '--lx:' + (lb === 2 ? 'inline' : 'none'));
+      v[id + 'vars'] = vars.join(';') + ';';
+      v['p_' + id] = S.cpop === id; v[id + 'gearBg'] = S.cpop === id ? '#EFEEEB' : '#FFFFFF';
+      v[id + 'gear'] = () => this.setState({ cpop: S.cpop === id ? null : id });
+      R.slots[id].forEach((_, si) => { v[id + 'sw' + si] = PAL.map(([label, hex], p) => { const on = col[si] === p; return { label: label + (on ? ' (고름)' : ''), hex, on, ring: on ? '#1F1E1B' : '#FFFFFF', pick: () => this.setState({ pc: Object.assign({}, pc, { [id]: col.map((x, k) => (k === si ? p : x)) }) }) }; }); });
+      v[id + 'labs'] = ['기본', '없음', '모두'].map((label, i) => ({ label, on: lb === i, bg: lb === i ? '#EFEEEB' : '#FFFFFF', ink: lb === i ? '#1F1E1B' : '#2E2D29', pick: () => this.setState({ pl: Object.assign({}, pl, { [id]: i }) }) }));
+      v[id + 'reset'] = () => { const a = Object.assign({}, pc), b = Object.assign({}, pl); delete a[id]; delete b[id]; this.setState({ pc: a, pl: b }); };
+    });
+    v.chartClick = (e) => { const t = e && e.target; if (S.cpop && t && t.closest && !t.closest('[data-pop]') && !t.closest('[data-gear]')) this.setState({ cpop: null }); };
     v.goFee = this.goTo(4, 0);
     v.pnlFoot = '예시 숫자입니다(학원 전체 규모로 그림 — 표의 예시 학생 수와는 따로). 서버가 붙으면 수강료 · 청구 · 급여 표에서 셉니다.';
     return v;

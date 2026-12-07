@@ -55,30 +55,8 @@ ${LIST("consults", "다가오는 상담", "goConsult", "잡힌 상담이 없습�
 ${LIST("checks", "확인할 것", "goChecks", "확인할 것이 없습니다")}
 </div>
 </div></sc-if>`;
-const PNL = `<sc-if value="{{isPnl}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:16px;max-width:1200px">
-${STATS}
-<section aria-label="달별 매출과 비용" style="${CARD};padding:16px 18px;display:flex;flex-direction:column;gap:12px">
-<div style="display:flex;align-items:center;gap:16px"><h2 style="${H2}">{{chartTitle}}</h2><span style="display:flex;align-items:center;gap:6px;font-size:12px;color:#2E2D29"><span style="width:10px;height:10px;border-radius:2px;background:#2F4FA8"></span>매출</span><span style="display:flex;align-items:center;gap:6px;font-size:12px;color:#2E2D29"><span style="width:10px;height:10px;border-radius:2px;background:#C9C6BF"></span>비용</span></div>
-<div style="display:flex;align-items:flex-end;gap:12px;height:200px;padding:0 4px;border-bottom:1px solid #E3E1DC">
-<sc-for list="{{bars}}" as="b" hint-placeholder-count="6"><div title="{{b.tip}}" style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end">
-<div style="display:flex;align-items:flex-end;gap:4px;height:170px"><span style="width:18px;height:{{b.h1}}px;border-radius:4px 4px 0 0;background:{{b.c1}}"></span><span style="width:18px;height:{{b.h2}}px;border-radius:4px 4px 0 0;background:#C9C6BF"></span></div>
-</div></sc-for>
-</div>
-<div style="display:flex;gap:12px;padding:0 4px"><sc-for list="{{bars}}" as="b" hint-placeholder-count="6"><span style="flex:1;min-width:0;text-align:center;font-size:12px;color:{{b.lk}};font-weight:{{b.lw}}">{{b.label}}</span></sc-for></div>
-</section>
-<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
-<section aria-label="비용 내역" style="${CARD};padding:14px 18px;display:flex;flex-direction:column;gap:10px">
-<h2 style="${H2}">비용 내역</h2>
-<sc-for list="{{costs}}" as="c" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;gap:4px"><div style="display:flex;font-size:14px"><span style="flex:1">{{c.label}}</span><span style="font-weight:500">{{c.val}}</span><span style="width:48px;text-align:right;color:#6B6962;font-size:13px">{{c.pct}}</span></div><div style="height:6px;border-radius:3px;background:#EFEEEB"><div style="height:6px;border-radius:3px;background:#8A877F;width:{{c.w}}%"></div></div></div></sc-for>
-</section>
-<section aria-label="클래스별 매출" style="${CARD};padding:14px 12px 10px;display:flex;flex-direction:column;gap:4px">
-<div style="display:flex;align-items:center;padding:0 6px 4px"><h2 style="${H2}">클래스별 매출</h2><button type="button" onClick="{{goFee}}" style="${MORE}">수강료 보기 ›</button></div>
-<div style="display:flex;padding:6px 12px;font-size:12px;color:#6B6962;border-bottom:1px solid #E3E1DC"><span style="flex:1">클래스</span><span style="width:60px;text-align:right">학생</span><span style="width:110px;text-align:right">매출</span></div>
-<sc-for list="{{byClass}}" as="c" hint-placeholder-count="5"><div style="display:flex;padding:9px 12px;font-size:14px;border-bottom:1px solid #EFEEEB"><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{c.label}}</span><span style="width:60px;text-align:right;color:#2E2D29">{{c.n}}</span><span style="width:110px;text-align:right;font-weight:500">{{c.val}}</span></div></sc-for>
-</section>
-</div>
-<span style="font-size:12px;color:#6B6962">{{pnlFoot}}</span>
-</div></sc-if>`;
+const PNLC = require("./pnl-charts.cjs");   // 손익 = 공용 차트 카드(C-S09 · C-P09 꼴)
+const PNL = PNLC.HTML;
 cut("<!-- 5) 본 + 보조 -->", "<!-- 6) 우: 채팅", `<!-- 5) 본 -->
 <div style="grid-column:2;grid-row:3;min-width:0;min-height:0;display:flex">
 <main style="position:relative;flex:1;min-width:0;display:flex;flex-direction:column;padding:20px 28px 28px;gap:16px;overflow:auto;background:#F7F7F5">
@@ -91,7 +69,7 @@ ${PNL}
 
 /* 3) 화면 값 */
 const DB = Object.fromEntries(require("./db-specs.cjs").map((d) => [d.id, { cols: d.cols, rows: d.rows }]));
-cut("  boardVals() {", "  frameInit(rs, ss) {", fs.readFileSync(path.join(__dirname, "gen-dash-vals.js"), "utf8").replace("__DB__", JSON.stringify(DB)) + "\n");
+cut("  boardVals() {", "  frameInit(rs, ss) {", fs.readFileSync(path.join(__dirname, "gen-dash-vals.js"), "utf8").replace("__DB__", JSON.stringify(DB)).replace("__PNL__", JSON.stringify(PNLC.RUN)) + "\n");
 s = s.replace(/this\.state = Object\.assign\(\{ wide: true, rf: 0 \}, \{ lesson: 0[^;]*\);\s*this\.frameInit\(2, 1\);/, "this.state = Object.assign({ wide: true, rf: 0 }, { per: 0, hd: {} }); this.frameInit(0, 0);");
 s = s.replace(/\n    v\.crumbB = "출결";/, "");
 cut("  renderVals0() {", "\n}\n</script>", `  renderVals0() {
