@@ -1997,6 +1997,8 @@ class Component extends DCLogic {
     const allOn = flat.length > 0 && flat.every(r => (S.sel || {})[r.name]), anyOn = flat.some(r => (S.sel || {})[r.name]);
     return { shown: flat, items, vals: { scrR: (e) => this.scrBy(e, 1), scrL: (e) => this.scrBy(e, -1), allChk: allOn, allMid: anyOn && !allOn, allInp: !(anyOn && !allOn), allNo: !anyOn, allTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const n = Object.assign({}, this.state.sel || {}); if (anyOn) flat.forEach(r => { delete n[r.name]; }); else flat.forEach(r => { n[r.name] = true; }); this.setState({ sel: n }); }, tcols, trows, tblOn: !chartTab && CF.vw.mode === 0, cardsOn: !chartTab && CF.vw.mode === 1, chartTab, headCount: chartTab ? '' : flat.length + '개', rhPad: pad, rowH, rowW: 96 + vis.reduce((a, id) => a + (this.cw(CF, id)), 0), rowHs: CF.vw.wr === 1 ? "auto" : rowH + "px", wrapWs: ws, gcols: '48px' + vis.map(id => ' ' + (this.cw(CF, id)) + 'px').join('') + ' 48px', nameRsDown: this.colResize(-1), nameRsBg: S.colRs === -1 ? '#2F4FA8' : '#CFCCC5' } };
   }
+  // 열 너비 = max(저장된 너비, 내용 너비) — 줄여도 글이 …로 잘리지 않게(대표 261208 "줄어드는 정도를 정보 길이에 맞게 제한")
+  cw(C, id) { const k = this._flat || null; if (!this._fwC || this._fwC.k !== k || this._fwC.at !== this.AT().join('|')) this._fwC = { k, at: this.AT().join('|'), m: {} }; const m = this._fwC.m; if (m[id] == null) m[id] = this.fitW(id); return Math.max((C.colW && C.colW[id]) || (id === -1 ? 180 : 160), m[id]); }
   fitW(id) {
     const AT = this.AT(), rows = this._flat || [], K = (t, fs) => Array.from(String(t)).reduce((a, ch) => a + (ch.charCodeAt(0) > 255 ? fs : fs * 0.58), 0);
     let w = K(id === -1 ? '이름' : AT[id], 13) + 8;
@@ -2231,7 +2233,6 @@ class Component extends DCLogic {
     this.stuData().filter((r) => r.status === tab).forEach((r) => { const c = id === -1 ? K(r.name, 14) * 1.05 : K(this.attrText(r, AT[id]), 14); if (c > w) w = c; });
     return Math.max(80, Math.min(520, Math.ceil(w + 36)));
   }
-  cw(C, id) { return Math.max((C.colW && C.colW[id]) || (id === -1 ? 180 : 160), this.fitW(id)); }
   attrText(r, a) { if (!r) return ''; if (a === '이름') return r.name; const x = (r.f || {})[a]; return x == null ? '' : String(x); }
   isNum(a) { return (this.SPB().num || []).includes(a); }
   fType(a) { if (this.isNum(a)) return 'num'; return (this.SPB().sel || []).includes(a) ? 'sel' : 'text'; }

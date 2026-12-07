@@ -59,7 +59,6 @@
     this.stuData().filter((r) => r.status === tab).forEach((r) => { const c = id === -1 ? K(r.name, 14) * 1.05 : K(this.attrText(r, AT[id]), 14); if (c > w) w = c; });
     return Math.max(80, Math.min(520, Math.ceil(w + 36)));
   }
-  cw(C, id) { return Math.max((C.colW && C.colW[id]) || (id === -1 ? 180 : 160), this.fitW(id)); }
   attrText(r, a) { if (!r) return ''; if (a === '이름') return r.name; const x = (r.f || {})[a]; return x == null ? '' : String(x); }
   isNum(a) { return (this.SPB().num || []).includes(a); }
   fType(a) { if (this.isNum(a)) return 'num'; return (this.SPB().sel || []).includes(a) ? 'sel' : 'text'; }
