@@ -5,7 +5,7 @@ const OUT = path.join(__dirname, "../../docs/parts");
 fs.mkdirSync(path.join(OUT, "p"), { recursive: true });
 const c = require(DEV + "/project/canvas.json");
 let list = Object.keys(c.boards).filter((k) => c.boards[k].page === "common-parts").map((k) => ({ file: k, title: c.boards[k].title, h: c.boards[k].h }));
-for (const [f, t] of [["C-P14-student-add-parts.dc.html", "C-P14 · 학생 추가 부품 - 이름·칩·연락처·생년월일·저장"], ["C-P15-live-edit-parts.dc.html", "C-P15 · 동시 편집 부품 - 칸 저장·먼저 고침·방금 바뀜"], ["C-P16-branch-parts.dc.html", "C-P16 · 여러 관 부품 - 수강 상태·다른 관 학생·다른 관 수업"], ["C-P17-lines.dc.html", "C-P17 · 선 위계 - 영역·묶음·행·칸 + 상태 선"], ["C-P18-attendance-parts.dc.html", "C-P18 · 출결 부품 - 상태·저장·보강"], ["C-P19-date-picker-parts.dc.html", "C-P19 · 날짜 고르기 팝오버 - 한 날짜·연도/월·기간·날짜 이동"]]) if (!list.some((x) => x.file === f)) list.push({ file: f, title: t, h: 0 });
+for (const [f, t] of [["C-P14-student-add-parts.dc.html", "C-P14 · 학생 추가 부품 - 이름·칩·연락처·생년월일·저장"], ["C-P15-live-edit-parts.dc.html", "C-P15 · 동시 편집 부품 - 칸 저장·먼저 고침·방금 바뀜"], ["C-P16-branch-parts.dc.html", "C-P16 · 여러 관 부품 - 수강 상태·다른 관 학생·다른 관 수업"], ["C-P17-lines.dc.html", "C-P17 · 선 위계 - 영역·묶음·행·칸 + 상태 선"], ["C-P18-attendance-parts.dc.html", "C-P18 · 출결 부품 - 상태·저장·보강"], ["C-P19-date-picker-parts.dc.html", "C-P19 · 날짜 고르기 팝오버 - 한 날짜·연도/월·기간·날짜 이동"], ["C-P20-student-add-many-parts.dc.html", "C-P20 · 학생 추가 - 한 명/여러 명(엑셀 올리기)"]]) if (!list.some((x) => x.file === f)) list.push({ file: f, title: t, h: 0 });
 const key = (t) => { const m = t.match(/^C-P(\w+)/); const id = m ? m[1] : "zz"; return id.replace(/^0A/, "00A").replace(/^0B/, "00B"); };
 list.sort((a, b) => key(a.title).localeCompare(key(b.title)));
 const items = [];
