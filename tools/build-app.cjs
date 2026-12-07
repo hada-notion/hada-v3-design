@@ -105,9 +105,9 @@ html,body{height:100%;margin:0;overflow:hidden}
 .g-hero.g-photo::after{display:none}
 .g-hero.g-photo>*:not(.g-ph):not(.g-shade){position:relative}
 .g-bot{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.g-cap{display:flex;align-items:center;gap:10px;font-size:12px;color:rgba(255,255,255,0.85)}
+.g-cap{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:500;color:#FFFFFF;text-shadow:0 1px 2px rgba(0,0,0,0.6),0 0 8px rgba(0,0,0,0.45)}
 .g-dots{display:flex;gap:6px}
-.g-dots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,0.45);transition:width .3s,background .3s}
+.g-dots i{width:6px;height:6px;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,0.45);background:rgba(255,255,255,0.45);transition:width .3s,background .3s}
 .g-dots i.on{width:18px;background:#FFFFFF}
 @media (prefers-reduced-motion:reduce){.g-ph,.g-dots i{transition:none}}
 .g-hero::after{content:"";position:absolute;right:-180px;bottom:-180px;width:520px;height:520px;border-radius:50%;border:72px solid rgba(255,255,255,0.06);pointer-events:none}
