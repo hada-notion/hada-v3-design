@@ -10,6 +10,7 @@
   if (off || !Element.prototype.animate) return;
   const E_OUT = 'cubic-bezier(.16,1,.3,1)', E_IN = 'cubic-bezier(.4,0,1,1)', E_STD = 'cubic-bezier(.2,0,0,1)';
   const D = document, W = window;
+  let FE = null; try { FE = W.frameElement; } catch (e) {}   // 화면 iframe(입구는 없음)
   const css = D.createElement('style'); css.id = 'hada-motion-css';
   css.textContent = `
 button,a,input,select,textarea,label,summary,[role=tab],[role=menuitem],[role=menuitemcheckbox],[role=option],[role=row],[role=gridcell],[role=switch],[style*="cursor:pointer"],[style*="cursor: pointer"]{transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .18s ease,opacity .15s ease}
@@ -27,7 +28,10 @@ input[type=checkbox],input[type=radio]{transition:background-color .15s,border-c
   /* ── 언제 움직일지: 사람이 방금 누르거나 쳤을 때만(배경 갱신·처음 그리기는 조용히) ── */
   let lastAct = 0, lastPt = { x: innerWidth / 2, y: innerHeight / 2 };
   const born = performance.now();
-  const act = (e) => { lastAct = performance.now(); if (e && e.clientX != null) lastPt = { x: e.clientX, y: e.clientY }; };
+  let lastLab = '';   // 방금 누른 것의 이름(새 줄 반짝임은 추가·만들기·저장 뒤에만)
+  const act = (e) => { lastAct = performance.now(); if (e && e.clientX != null) lastPt = { x: e.clientX, y: e.clientY };
+    const t = e && e.target && e.target.closest && e.target.closest('button,[role=button],[role=menuitem],[style*="cursor:pointer"]');
+    lastLab = e && e.type === 'keydown' ? (e.key === 'Enter' ? '저장' : '') : t ? ((t.getAttribute('aria-label') || '') + ' ' + t.textContent).slice(0, 80) : ''; };
   D.addEventListener('pointerdown', act, true); D.addEventListener('keydown', act, true);
   W.addEventListener('message', (e) => { if (e.data && e.data.hada && (e.data.goto || e.data.act)) lastAct = performance.now(); });
   const fresh = () => performance.now() - lastAct < 900 && performance.now() - born > 500;
@@ -97,7 +101,8 @@ input[type=checkbox],input[type=radio]{transition:background-color .15s,border-c
   function listEnter(items, fromUser) {
     const vis = items.filter((n) => { const r = n.getBoundingClientRect(); return r.height > 0 && r.bottom > 0 && r.top < innerHeight; });
     if (!vis.length) return;
-    if (vis.length <= 2 && fromUser) {
+    const nav = vis[0].closest('aside[aria-label="사이드 메뉴"],nav,[role=menu],[role=listbox],[role=tablist]');   // 메뉴 줄은 반짝이지 않고 차례로만
+    if (vis.length <= 2 && fromUser && !nav && /추가|만들기|새로|새 |복제|붙여|올리기|저장|등록|보내기|되돌리기/.test(lastLab)) {
       vis.forEach((n) => {
         n.animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: E_OUT });
         n.animate([{ boxShadow: 'inset 0 0 0 999px rgba(47,79,168,.10)' }, { boxShadow: 'inset 0 0 0 999px rgba(47,79,168,0)' }], { duration: 1400, easing: 'ease-out' });
@@ -132,6 +137,7 @@ input[type=checkbox],input[type=radio]{transition:background-color .15s,border-c
     }
     groups.forEach((g) => listEnter(g.items, user && g.items.length < g.total));
     if (fOn) frameSwap(fOn, fOff);
+    if (user && FE) setTimeout(() => { if (!FE.classList.contains('on')) D.getAnimations().forEach((a) => a.finish()); }, 40);   // 다른 화면으로 넘어가는 중이면 이 화면 움직임은 바로 끝
   });
 
   /* ── 입구: 화면(iframe)을 바꿀 때 하얀 빈 화면 대신, 새 화면이 다 그려질 때까지 앞 화면을 두고 겹쳐 바꿈 ── */
@@ -295,7 +301,7 @@ input[type=checkbox],input[type=radio]{transition:background-color .15s,border-c
   let shown = false;
   let showT = 0;
   function onShow() {
-    const root = D.getElementById('out'); if (!root || D.body.dataset.built !== '1') return;   // 이 화면이 맡은 메뉴일 때만(넘겨주는 앞 화면은 그대로)
+    const root = D.getElementById('out'); if (!root || D.body.dataset.built !== '1' || (FE && !FE.classList.contains('on'))) return;   // 이 화면이 맡은 메뉴일 때만(넘겨주는 앞 화면은 그대로)
     if (performance.now() - showT < 400) return; showT = performance.now();
     const main = root.querySelector('[style*="grid-column:2;grid-row:3"]') || root;
     lastMenu = menuKey(); countUp(main); chartsGrow(main);
