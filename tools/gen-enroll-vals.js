@@ -43,16 +43,26 @@
     LX.bx.push({ name: nm, status: '보류', f: { '등록일': '', '종료일': '' } });
     this.setState({ lx: LX, am: false, stab: S.stab === 4 ? 4 : 2 }); this.notice("'" + nm + "' 줄을 보류 탭에 만들었습니다", S.lx || {});
   }
-  endEnr(names) {
-    const S = this.state, LX = JSON.parse(JSON.stringify(S.lx || {})), T = this.today();
-    LX.end = LX.end || {}; names.forEach((n) => { LX.end[n] = T; });
-    this.setState({ lx: LX }); this.notice(names.length + '건의 종료일을 오늘(' + T + ')로 넣었습니다', S.lx || {});
-  }
   menuItems(r) { const go = (act) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.libAct(act, [r.name]); };
     const L = [{ label: '복제', sub: '', d: 'M9 9h11v11H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1', pick: go('dup') }];
     if (r.status === '수강 중' || r.status === '예정') L.push({ label: '종료하기', sub: '오늘까지 · 내일부터 종료', d: 'M5 12h14M12 5l7 7-7 7', pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.endEnr([r.name]); } });
     L.push({ label: '삭제', sub: '휴지통으로', sep: true, d: 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6', pick: go('del') });
     return L.map((m) => Object.assign({ sep: false, ink: '#1F1E1B' }, m)); }
+  // 줄 보조창(tools/aside-vals.js): 학생·클래스는 목록에서만 고름, 과목·강사·수강료는 클래스를, 학년·학교는 학생을 따라옴, 이름 = "학생 · 클래스"
+  axOpts(a) { if (a === '학생') return this.stuSrc0().map((s) => s.name); if (a === '클래스') return Object.keys(this.CLS()); return []; }
+  axReSt(r) {
+    const C = this.CLS()[r.f['클래스']], s = this.stuSrc0().find((x) => x.name === r.f['학생']);
+    if (C) { r.f['과목'] = C[0]; r.f['담당 강사'] = C[1]; r.f['수강료(월)'] = C[2]; }
+    if (s) { r.f['학년'] = s.grade; r.f['학교'] = s.school; r.school = s.school; r.grade = s.grade; }
+    if (r.f['학생'] && r.f['클래스']) r.name = r.f['학생'] + ' · ' + r.f['클래스'];
+    r.status = this.enrSt(['', r.f['등록일'] || '', r.f['종료일'] || '']);
+  }
+  // 종료하기도 보조창과 같은 저장(lx.ed)에 종료일을 넣음 — 이름이 바뀐 줄도 따라감
+  endEnr(names) {
+    const S = this.state, LX = JSON.parse(JSON.stringify(S.lx || {})), T = this.today(), D = this.stuData();
+    LX.ed = LX.ed || {}; names.forEach((n) => { const r = D.find((x) => x.name === n); if (!r) return; const e = LX.ed[r.k0] || {}; LX.ed[r.k0] = { name: e.name || '', f: Object.assign({}, e.f || {}, { '종료일': T }) }; });
+    this.setState({ lx: LX }); this.notice(names.length + '건의 종료일을 오늘(' + T + ')로 넣었습니다', S.lx || {});
+  }
   renderVals() {
     const v = this.renderValsS();
     v.asideDisp = 'none'; v.addTipOn = false;

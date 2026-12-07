@@ -33,7 +33,12 @@ must("  renderVals() { const v = this.renderVals0();", "  renderValsS() { const 
 const OVR = fs.readFileSync(path.join(__dirname, "gen-enroll-vals.js"), "utf8");
 const end = s.lastIndexOf("\n}\n</script>");
 if (end < 0) throw new Error("class 끝을 못 찾음");
-s = s.slice(0, end) + "\n" + OVR + s.slice(end);
+// 줄 보조창(학생 보조창 규칙, tools/aside-gen.cjs) — 클래스·학생에서 따라오는 칸과 상태는 자동
+const [s2, OV] = require("./aside-gen.cjs")(s.slice(0, end), OVR, {
+  ro: { '상태': '등록일·종료일로 저절로 정해집니다. 등록일이 비면 보류, 오늘 뒤면 예정, 종료일이 지나면 종료입니다.', '과목': '고른 클래스의 과목을 따라옵니다.', '담당 강사': '고른 클래스의 담당 강사를 따라옵니다.', '수강료(월)': '고른 클래스의 수강료를 따라옵니다.', '학년': '고른 학생의 학년을 따라옵니다.', '학교': '고른 학생의 학교를 따라옵니다.' },
+  help: { '등록일': '첫 수업 날입니다. 비워 두면 보류로 남습니다.', '종료일': '이 날까지 수업하고 다음 날부터 종료입니다. 비워 두면 계속 수강 중입니다.' },
+  newOk: { '학생': false, '클래스': false }, nameRo: '등록 이름은 학생 · 클래스로 저절로 붙습니다. 학생이나 클래스 줄을 고르세요', stWhy: '상태는 등록일·종료일로 저절로 정해집니다' });
+s = s2 + "\n" + OV + s.slice(end);
 s = s.replace(/<title>[^<]*<\/title>/, "<title>등록</title>");
 fs.writeFileSync(P + "Enroll.dc.html", s);
 console.log("ok project/Enroll.dc.html", s.length);

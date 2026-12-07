@@ -7,6 +7,7 @@ const P = path.join(__dirname, "../project/");
 const SPECS = require("./db-specs.cjs");
 const only = process.argv.slice(2);
 const SRC = fs.readFileSync(P + "Screens.dc.html", "utf8");
+const asideGen = require("./aside-gen.cjs");
 
 // 줄의 상태 = 탭 하나. 상태 색은 탭 순서대로(초록·파랑·주황·회색·보라)
 const VALS = (sp) => `  // ── ${sp.title} 덮어쓰기 (tools/gen-db.cjs · db-specs.cjs "${sp.id}") ──
@@ -72,7 +73,9 @@ for (const sp of SPECS) {
   must("  renderVals() { const v = this.renderVals0();", "  renderValsS() { const v = this.renderVals0();");
   const end = s.lastIndexOf("\n}\n</script>");
   if (end < 0) throw new Error(sp.id + ": class 끝을 못 찾음");
-  s = s.slice(0, end) + "\n" + VALS(sp) + s.slice(end);
+  // 줄 보조창(학생 보조창 규칙, tools/aside-gen.cjs) — 자동 칸·도움말은 db-specs의 ro·help
+  const [s2, OV] = asideGen(s.slice(0, end), VALS(sp), { ro: sp.ro || {}, help: sp.help || {}, stWhy: sp.stWhy || '' });
+  s = s2 + "\n" + OV + s.slice(end);
   s = s.replace(/<title>[^<]*<\/title>/, `<title>${sp.title}</title>`);
   fs.writeFileSync(P + sp.file, s);
   console.log("ok", sp.id, sp.file, s.length);

@@ -53,25 +53,7 @@ must("title: '학생 목록'", "title: (this.TS()[this.state.stab || 0] || '') +
 must("'지금 보이는 학생 '", "'지금 보이는 항목 '", true);
 must('aria-label="선택한 학생 동작"', 'aria-label="선택한 항목 동작"', true);
 must('aria-label="학생 메뉴"', 'aria-label="줄 메뉴"', true);
-/* 3-5) 줄 보조창(대표 261208 "보조창 만들기"): 학생 보조창은 학생 전용이라 닫고, 그 자리에 이 표 줄의 칸 고치기 */
-const FLD = "height:40px;box-sizing:border-box;border:1px solid {{f.line}};border-radius:8px;padding:0 12px;font-size:14px;font-family:inherit;background:#FFFFFF;color:#1F1E1B";
-must('<aside aria-label="학생 상세 서랍"', `<aside aria-label="줄 보조창" style="width:380px;flex:none;box-sizing:border-box;display:{{bxDisp}};flex-direction:column;min-height:0;background:#FFFFFF;border-left:1px solid #E3E1DC">
-<div style="padding:20px 24px 14px;display:flex;align-items:flex-start;gap:12px;border-bottom:1px solid #E3E1DC">
-<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:20px;font-weight:700;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{bxTitle}}</span><span style="font-size:13px;color:#6B6962">{{bxSub}}</span></div>
-<span role="status" style="display:{{bxOkD}};align-items:center;gap:5px;height:44px;font-size:12px;font-weight:500;color:#1E6B3A"><span style="width:8px;height:8px;border-radius:50%;background:#1E6B3A"></span>저장됨</span>
-<button type="button" onClick="{{bxClose}}" aria-label="보조창 닫기" style="width:44px;height:44px;flex:none;border:0;border-radius:8px;background:transparent;cursor:pointer;color:#6B6962"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
-</div>
-<div style="flex:1;min-height:0;overflow:auto;padding:16px 24px 24px;display:flex;flex-direction:column;gap:16px">
-<sc-for list="{{bxF}}" as="f" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;gap:6px">
-<label for="{{f.id}}" style="font-size:13px;font-weight:500;color:#2E2D29">{{f.label}}</label>
-<sc-if value="{{f.isSel}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="{{f.label}} 고르기" style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{f.opts}}" as="o" hint-placeholder-count="3"><button type="button" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid {{o.line}};background:{{o.bg}};color:{{o.ink}};font-size:13px;font-weight:500;font-family:inherit;cursor:pointer">{{o.label}}</button></sc-for></div></sc-if>
-<input id="{{f.id}}" type="{{f.type}}" value="{{f.val}}" placeholder="{{f.ph}}" onChange="{{f.set}}" onKeyDown="{{f.key}}" aria-invalid="{{f.errOn}}" style="${FLD}">
-<sc-if value="{{f.errOn}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size:12px;color:#9B2C20">{{f.err}}</span></sc-if>
-</div></sc-for>
-<div style="font-size:12px;color:#6B6962;line-height:1.7">{{bxHelp}}</div>
-</div>
-</aside>
-<aside aria-label="학생 상세 서랍"`);
+/* 3-5) 줄 보조창: 학생 보조창 틀·규칙 그대로(tools/aside-gen.cjs, 대표 261208 "학생 보조창 규칙으로") — 아래 5)에서 켬 */
 /* 4) 그리기 마지막에 덮어쓰기(보조창 닫음 · 추가 안내 끔 · 선택 막대는 인쇄·휴지통만) */
 /* 3-6) 줄 끝 ⋯ 메뉴 단추 → 휴지통 아이콘(보이기는 학생 표처럼 마우스 올릴 때만, .lbm) */
 const DOTS = '<path d="M5 12h.01M12 12h.01M19 12h.01"></path>', BIN = '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"></path>';
@@ -87,7 +69,10 @@ const OVR = fs.readFileSync(path.join(__dirname, "gen-base-vals.js"), "utf8");
 const end = s.lastIndexOf("\n}\n</script>");
 if (end < 0) throw new Error("class 끝을 못 찾음");
 const SPB = { crumb: sp.crumb, tabs: sp.tabs, sel: sp.sel, num: sp.num };
-s = s.slice(0, end) + "\n  SPB() { return " + JSON.stringify(SPB) + "; }\n" + OVR + s.slice(end);
+// 탭 안내(note)는 그 탭 첫 칸의 (?) 도움말로
+const help = {}; sp.tabs.forEach((t) => { if (t.note && t.at[0]) help[t.at[0]] = t.note; });
+const [s2, OV] = require("./aside-gen.cjs")(s.slice(0, end), OVR, { help, g1: '정보' });
+s = s2 + "\n  SPB() { return " + JSON.stringify(SPB) + "; }\n" + OV + s.slice(end);
 s = s.replace(/<title>[^<]*<\/title>/, "<title>" + sp.title + "</title>");
 fs.writeFileSync(P + sp.file, s);
 console.log("ok project/" + sp.file, s.length);
