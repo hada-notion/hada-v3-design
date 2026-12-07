@@ -23,6 +23,8 @@ button{font-family:inherit}
 .lbm{opacity:0;transition:opacity .12s}.tbx-row:hover .lbm,.lbc:hover .lbm,.lbm[data-on="1"],.lbm:focus-visible{opacity:1}.lbm:hover,.lbm[data-on="1"]{background:#EFEEEB !important}.lbmi:hover{background:#F1F4FB !important}.lbb:hover{background:#EFEEEB !important}.lbnew:hover,.lbadd:hover{background:#F1F4FB !important}.lbc:hover .lbc-top{padding-right:22px}
 [data-dg="1"]{opacity:.4}.lbc[data-dpos="l"]::before,.lbc[data-dpos="r"]::before{content:"";position:absolute;top:6px;bottom:6px;width:3px;border-radius:2px;background:#2F4FA8}.lbc[data-dpos="l"]::before{left:-6px}.lbc[data-dpos="r"]::before{right:-6px}
 .tbx-row[data-dpos="t"],.tbx-row[data-dpos="b"]{position:relative}.tbx-row[data-dpos="t"]::after,.tbx-row[data-dpos="b"]::after{content:"";position:absolute;left:0;right:0;height:2px;background:#2F4FA8;z-index:6;pointer-events:none}.tbx-row[data-dpos="t"]::after{top:-1px}.tbx-row[data-dpos="b"]::after{bottom:-1px}
+.addtip{opacity:0;visibility:hidden;transition:opacity .12s}.addw:hover .addtip,.addw:focus-within .addtip{opacity:1;visibility:visible}
+[data-tabl][data-r="1"] [data-tabbar]{transition:transform .2s ease,width .2s ease}@media (prefers-reduced-motion:reduce){[data-tabl] [data-tabbar]{transition:none !important}}
 </style>
 <style id="app-css">
 html,body{height:100%;overflow:hidden}
@@ -45,7 +47,7 @@ body[data-built="0"] #out>div:first-child>div[style*="grid-column:2;grid-row:3"]
 <header aria-label="상단 바 · 이동 경로" style="grid-column:2 / 4;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 20px 0 12px;border-bottom:1px solid #E3E1DC;background:#FFFFFF">
 <button type="button" onClick="{{toggleSide}}" aria-label="{{sideLabel}}" aria-pressed="{{panelOn}}" style="width:40px;height:40px;flex:none;border:0;border-radius:8px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#2E2D29"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v18H3zM9 3v18"></path></svg></button>
 <nav aria-label="이동 경로" style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:14px;color:#6B6962;white-space:nowrap;overflow:hidden">
-<span>{{crumbA}}</span><span aria-hidden="true">›</span><span style="color:#1F1E1B;font-weight:700">{{crumbB}}</span>
+<span>{{crumbA}}</span><span aria-hidden="true">›</span><span style="color:#1F1E1B;font-weight:700;padding:2px 6px;margin:0 -6px;border-radius:4px;background:{{cbBg}};transition:background .3s">{{crumbB}}</span>
 </nav>
 <button type="button" onClick="{{toggleSearch}}" aria-haspopup="dialog" aria-expanded="{{searchOn}}" aria-label="검색 (Ctrl+K)" style="cursor:pointer;font-family:inherit;text-align:left;width:260px;height:36px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 8px 0 10px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;color:#6B6962"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35"></path></svg><span style="flex:1;font-size:13px">검색</span><span style="padding:2px 6px;border-radius:6px;background:#EFEEEB;color:#4A4842;font-size:12px;font-weight:500;white-space:nowrap">Ctrl K</span></button>
 <button type="button" onClick="{{toggleBell}}" aria-haspopup="dialog" aria-expanded="{{bellOn}}" aria-label="알림" style="width:40px;height:40px;border:0;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#2E2D29;background:{{bellBg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"></path></svg></button>
@@ -125,12 +127,12 @@ body[data-built="0"] #out>div:first-child>div[style*="grid-column:2;grid-row:3"]
 <span style="padding:2px 10px;border-radius:12px;background:#EFEEEB;font-size:13px;color:#2E2D29">{{headCount}}</span>
 </div>
 <div style="display:flex;align-items:flex-end;gap:8px">
-<div role="tablist" aria-label="보기 탭" style="display:flex;gap:2px;flex:1;min-width:0;overflow:hidden">
+<div role="tablist" aria-label="보기 탭" data-tabl="1" style="position:relative;display:flex;gap:2px;flex:1;min-width:0;overflow:hidden"><span aria-hidden="true" data-tabbar="1" style="position:absolute;left:0;bottom:0;height:2px;width:var(--tabw,0px);transform:translateX(var(--tabx,0px));background:{{accent}};pointer-events:none"></span>
 <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><button type="button" role="tab" onClick="{{t.pick}}" aria-selected="{{t.on}}" style="height:44px;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border:0;border-bottom:2px solid {{t.line}};background:transparent;font-family:inherit;cursor:pointer;color:{{t.ink}};font-size:14px;font-weight:{{t.weight}};margin-bottom:-1px;white-space:nowrap"><sc-if value="{{t.ip}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{t.ip}}"></path></svg></sc-if>{{t.label}}</button></sc-for>
 </div>
 <div style="display:flex;align-items:center;gap:2px;padding-bottom:4px">
 <sc-if value="{{dAny}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:4px"><button type="button" onClick="{{dirtyResetAll}}" aria-label="바뀐 도구 모두 초기화" style="height:30px;padding:0 10px;box-sizing:border-box;border:0;border-radius:6px;background:transparent;font-family:inherit;font-size:13px;color:#6B6962;cursor:pointer;white-space:nowrap">초기화</button><button type="button" onClick="{{dirtySaveAll}}" aria-label="바뀐 도구 모두 저장" style="height:30px;padding:0 14px;box-sizing:border-box;border:0;border-radius:6px;background:#2F4FA8;font-family:inherit;font-size:13px;font-weight:500;color:#FFFFFF;cursor:pointer;white-space:nowrap">저장</button><span aria-hidden="true" style="width:1px;height:20px;background:#E3E1DC;margin:0 6px 0 4px"></span></span></sc-if><sc-if value="{{tsOn}}" hint-placeholder-val="{{ false }}"><span style="width:260px;height:36px;box-sizing:border-box;padding:0 4px 0 10px;border:1px solid {{accent}};box-shadow:0 0 0 3px #DCE5F8;border-radius:8px;background:#FFFFFF;display:flex;align-items:center;gap:8px;margin-right:4px"><input type="text" aria-label="이 화면 검색" value="{{tsq}}" onInput="{{typeTs}}" placeholder="이 화면에서 검색" style="flex:1;min-width:0;border:0;outline:0;font-size:14px;font-family:inherit;background:transparent"><button type="button" onClick="{{closeTs}}" aria-label="검색 닫기" style="width:28px;height:28px;border:0;background:transparent;cursor:pointer;color:#6B6962;font-size:16px;font-family:inherit">&#215;</button></span></sc-if><sc-for list="{{tools}}" as="b" hint-placeholder-count="4"><button type="button" onClick="{{b.pick}}" aria-label="{{b.label}}" aria-pressed="{{b.on}}" style="position:relative;width:36px;height:36px;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:8px;background:{{b.bg}};color:{{b.ic}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{b.icon}}"></path></svg><sc-if value="{{b.bd}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:1px;right:1px;min-width:14px;height:14px;padding:0 3px;box-sizing:border-box;border-radius:7px;background:{{b.bc}};color:#FFFFFF;font-size:10px;font-weight:700;line-height:14px;text-align:center">{{b.bt}}</span></sc-if></button></sc-for>
-<button type="button" onClick="{{addPick}}" style="margin-left:6px;height:36px;padding:0 14px;border:0;cursor:pointer;font-family:inherit;border-radius:8px;background:{{accent}};color:#FFFFFF;font-size:13px;font-weight:500;display:flex;align-items:center;white-space:nowrap">+ 학생 추가</button>
+<span class="addw" style="position:relative;margin-left:6px;display:flex"><button type="button" onClick="{{addPick}}" style="height:36px;padding:0 14px;border:0;cursor:pointer;font-family:inherit;border-radius:8px;background:{{accent}};color:#FFFFFF;font-size:13px;font-weight:500;display:flex;align-items:center;white-space:nowrap">+ 학생 추가</button><sc-if value="{{addTipOn}}" hint-placeholder-val="{{ false }}"><span role="tooltip" class="addtip" style="position:absolute;right:0;top:calc(100% + 6px);z-index:100;padding:6px 10px;border-radius:6px;background:#1F1E1B;color:#FFFFFF;font-size:12px;white-space:nowrap;pointer-events:none">신규문의 탭에서 추가합니다</span></sc-if></span>
 </div>
 </div>
 </div>
@@ -316,6 +318,7 @@ body[data-built="0"] #out>div:first-child>div[style*="grid-column:2;grid-row:3"]
 <span style="width:1px;height:20px;background:#E3E1DC;margin:0 4px"></span>
 <button type="button" class="lbb" onClick="{{barClear}}" aria-label="선택 해제" title="선택 해제 (Esc)" style="width:32px;height:32px;border:0;border-radius:6px;background:transparent;cursor:pointer;color:#6B6962;display:flex;align-items:center;justify-content:center;padding:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
 </div></sc-if>
+<sc-if value="{{mvOn}}" hint-placeholder-val="{{ false }}"><div data-sel="1" role="status" style="position:absolute;left:50%;bottom:{{mvB}}px;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:10px;height:40px;box-sizing:border-box;padding:0 6px 0 16px;border-radius:8px;background:#1F1E1B;color:#FFFFFF;font-size:13px;white-space:nowrap"><span style="padding-right:10px">신규문의 탭으로 옮겨 추가합니다</span><button type="button" onClick="{{mvBack}}" style="height:28px;padding:0 10px;border:0;border-radius:6px;background:rgba(255,255,255,0.12);color:#FFFFFF;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit">{{mvBackT}}</button></div></sc-if>
 <sc-if value="{{ntOn}}" hint-placeholder-val="{{ false }}"><div data-sel="1" role="status" style="position:absolute;left:50%;bottom:{{ntB}}px;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:10px;height:40px;box-sizing:border-box;padding:0 6px 0 16px;border-radius:8px;background:#1F1E1B;color:#FFFFFF;font-size:13px;white-space:nowrap"><span style="padding-right:10px">{{ntText}}</span><sc-if value="{{ntCan}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ntUndo}}" style="height:28px;padding:0 10px;border:0;border-radius:6px;background:rgba(255,255,255,0.12);color:#FFFFFF;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit">되돌리기</button></sc-if></div></sc-if>
 </main>
 
@@ -748,7 +751,7 @@ class Component extends DCLogic {
       { cls: '중2 영어 클리닉', bg: '#FDEBD9', ink: '#8A4A0B', state: '수강 중', sink: '#1E6B3A', period: '2026.09.01 ~ 진행 중', time: '금 18:00–19:00 · 그룹 수업 / 개별 진도' }
     ].slice(0, Math.max(0, Math.min(2, sel0.regCount || 0)));
     Object.assign(v, { dNewD: isNw ? 'flex' : 'none', dOldD: isNw ? 'none' : 'flex', dOldB: isNw ? 'none' : 'block', dNwName: isNw ? sel0.name : '', dNwPh: this.nwPh(), dNwIn: (e) => this.nwSet('name', (e && e.target && e.target.value) || ''),
-      dNwSub: '학생 · 새 항목', dNwOutD: isNw && this._nwOut ? 'flex' : 'none', dNwOutT: '필터 때문에 곧 숨겨집니다 · 지금 탭·필터·검색에 맞지 않아 닫으면 목록에서 빠집니다', dNwF: this.nwFields(isNw ? sel0 : null, accent) }, this.nwVals(isNw ? sel0 : null, accent));
+      dNwSub: '학생 · 새 항목', dNwOutD: isNw && this._nwOut ? 'flex' : 'none', dNwOutT: '필터 때문에 곧 숨겨집니다 · 지금 필터·검색에 맞지 않아 닫으면 목록에서 빠집니다', dNwF: this.nwFields(isNw ? sel0 : null, accent) }, this.nwVals(isNw ? sel0 : null, accent));
     v.bgClick = (e) => { const t = e && e.target; if (t && t.closest && t.closest('button,a,input,textarea,select,label,tr,article,[role=tab],[data-sel],[data-rn],.tbx-row,.tbx-hc,[data-hm],[data-mm]')) return; this.endNew({ none: true, aside: false, mm: null, clsSel: null, scell: null, hl: null, anc: null }); };
     return v;
   }
@@ -1293,13 +1296,24 @@ class Component extends DCLogic {
   addNew() {
     const S = this.state, cur = S.nwId;
     if (cur) { const D0 = this.stuData(), i0 = D0.findIndex((r) => r.nid === cur); if (i0 >= 0 && !D0[i0].name) { this.setState({ row: i0, none: false, aside: true, mm: null, pop: null }); this.nwFocus(); return; } this.endNew(); }
-    const tab0 = this.state.stab || 0, tab = tab0 === 5 ? 6 : tab0, TS = this.TS();
+    const tab0 = this.state.stab || 0, mvG = [0, 2, 3, 4, 5].includes(tab0), tab = mvG ? 1 : tab0, TS = this.TS();
+    if (mvG) { clearTimeout(this._mvT); this.setState({ mv: { j: tab0, l: this.TL()[tab0][0] } }); this.cbFlash(); } else if (this.state.mv) { clearTimeout(this._mvT); this.setState({ mv: null }); }
     const LX = JSON.parse(JSON.stringify(this.state.lx || {})); LX.add = (LX.add || []).slice();
     this._nseq = (this._nseq || 0) + 1; const nid = 'n-' + Date.now().toString(36) + '-' + this._nseq;
     LX.add.push({ nid, name: '', school: '', grade: '', status: '신규문의', gender: '', bd: '', sp: '', pp: '', pr: '' });
     this.setState({ lx: LX, nwId: nid, stab: tab, mm: null, pop: null, fm: null, prOpen: false });
     const D = this.stuData(); this.setState({ row: D.findIndex((r) => r.nid === nid), none: false, aside: true, dtab: 0 });
     this.nwFocus();
+  }
+  TL() { return [['재원생', 0], ['신규문의', 1], ['수강 예정', 2], ['등록 보류', 3], ['퇴원', 4], ['학생 현황', -1], ['전체', 5]]; }
+  // C-P04c 09: 경로 줄 마지막 칸이 바뀌면 1초 옅은 파랑
+  cbFlash() { this.setState({ cbFl: true }); if (typeof setTimeout === 'undefined') return; clearTimeout(this._cbT); this._cbT = setTimeout(() => this.setState({ cbFl: false }), 1000); }
+  mvBack() { const m = this.state.mv; if (!m) return; clearTimeout(this._mvT); this.endNew(); this.setState({ stab: m.j, mv: null, row: 0, none: true, aside: false, sel: {}, anc: null, pop: null, hm: null, mm: null, fm: null }); this.cbFlash(); }
+  tabFit() {
+    if (typeof document === 'undefined') return;
+    const fit = () => document.querySelectorAll('[data-tabl]').forEach((b) => { const t = b.querySelector('[aria-selected="true"]'); if (!t) return; const x = t.offsetLeft + 'px', w = t.offsetWidth + 'px'; if (b.style.getPropertyValue('--tabx') !== x) b.style.setProperty('--tabx', x); if (b.style.getPropertyValue('--tabw') !== w) b.style.setProperty('--tabw', w); if (!b.dataset.r) requestAnimationFrame(() => { b.dataset.r = '1'; }); });
+    if (!window.__tabFit) { window.__tabFit = true; window.addEventListener('resize', fit); }
+    setTimeout(fit, 0);
   }
   nwFocus() { if (typeof document === 'undefined' || !document.querySelector || typeof setTimeout === 'undefined') return; setTimeout(() => { const el = document.querySelector('[data-nwname]'); if (el && el.focus) el.focus(); }, 30); }
   nwCur() { const S = this.state; return ((S.lx || {}).add || []).find((x) => x.nid === S.nwId) || null; }
@@ -1355,6 +1369,7 @@ class Component extends DCLogic {
   }
   endNew(st) {
     const S = this.state, o = Object.assign({}, st || {}); if (!S.nwId) { if (st) this.setState(o); return; }
+    if (S.mv && typeof setTimeout !== 'undefined') { clearTimeout(this._mvT); this._mvT = setTimeout(() => this.setState({ mv: null }), 4000); }
     if (typeof clearTimeout !== 'undefined') { clearTimeout(this._sv1); clearTimeout(this._sv2); }
     const LX = JSON.parse(JSON.stringify(S.lx || {})), a = (LX.add || []).find((x) => x.nid === S.nwId); o.nwId = null; o.nwu = null;
     if (a && !String(a.name || '').trim()) { LX.add = LX.add.filter((x) => x.nid !== S.nwId); o.lx = LX; o.none = true; o.aside = false; this.setState(o); this.notice('빈 새 학생을 지웠습니다'); return; }
@@ -1580,7 +1595,7 @@ class Component extends DCLogic {
     const q = (S.tsq || '').trim(); if (q) rows = rows.filter(r => (r.name + ' ' + AT.map(a => this.attrText(r, a)).join(' ')).includes(q));
     const hit = (r, rule) => this.fHit(r, rule);
     if (CF.fl.rules.length) rows = rows.filter(r => CF.fl.m === 0 ? CF.fl.rules.every(x => hit(r, x)) : CF.fl.rules.some(x => hit(r, x)));
-    { const nw = S.nwId ? data.find((r) => r.nid === S.nwId) : null; this._nwOut = false; if (nw && !chartTab && !rows.includes(nw)) { rows = rows.concat([nw]); this._nwOut = true; } }
+    { const nw = S.nwId ? data.find((r) => r.nid === S.nwId) : null; this._nwOut = false; if (nw && !chartTab && !rows.includes(nw)) { rows = rows.concat([nw]); this._nwOut = stab === 6 || nw.status === TS[stab]; } }
     if (CF.so.length) rows = rows.slice().sort((a, b) => { for (const [at, dir] of CF.so) { const c = this.cmpA(a, b, at); if (c) return dir === 'asc' ? c : -c; } return 0; });
     else if ((CF.ord || []).length) { const P = {}; this.orderNames().forEach((n, i) => { P[n] = i; }); rows = rows.slice().sort((a, b) => P[a.name] - P[b.name]); }
     const gl = CF.gr.map((i) => AT[i]); const items = []; let flat = [];
@@ -1685,7 +1700,9 @@ class Component extends DCLogic {
   }
   headApply(v) {
     const S = this.state, accent = v.accent, IC = this.icn();
-    { const TL = [['재원생', 0], ['신규문의', 1], ['수강 예정', 2], ['등록 보류', 3], ['퇴원', 4], ['학생 현황', -1], ['전체', 5]]; const cur = S.stab || 0; v.tabs = TL.map(([label, k], j) => { const on = cur === j; return { label: k >= 0 ? label + ' ' + v.statusTabs[k].count : label, ip: k === -1 ? 'M18 20V10M12 20V4M6 20v-6' : ((this.cfgOf(j).vw.mode === 1) ? IC.card : IC.tbl), on, line: on ? accent : 'transparent', ink: on ? '#1F1E1B' : '#6B6962', weight: on ? 700 : 500, pick: () => { this.endNew(); this.setState({ stab: j, row: 0, none: true, aside: false, sel: {}, anc: null, pop: null, hm: null, mm: null, fm: null }); } }; }); v.tools = this.headTools(accent); if (cur === 5) v.tools = v.tools.filter(t => t.i === 1 || t.i === 5); }
+    { const TL = this.TL(); const cur = S.stab || 0; v.tabs = TL.map(([label, k], j) => { const on = cur === j; return { label: k >= 0 ? label + ' ' + v.statusTabs[k].count : label, ip: k === -1 ? 'M18 20V10M12 20V4M6 20v-6' : ((this.cfgOf(j).vw.mode === 1) ? IC.card : IC.tbl), on, line: 'transparent', ink: on ? '#1F1E1B' : '#6B6962', weight: on ? 700 : 500, pick: () => { if (j !== cur) this.cbFlash(); clearTimeout(this._mvT); this.endNew(); this.setState({ mv: null, stab: j, row: 0, none: true, aside: false, sel: {}, anc: null, pop: null, hm: null, mm: null, fm: null }); } }; }); v.tools = this.headTools(accent); if (cur === 5) v.tools = v.tools.filter(t => t.i === 1 || t.i === 5);
+      v.crumbB = TL[cur][0]; v.cbBg = S.cbFl ? '#E8EDF8' : 'transparent'; v.addTipOn = [0, 2, 3, 4, 5].includes(cur);
+      const m = S.mv; v.mvOn = !!m; v.mvBack = () => this.mvBack(); v.mvBackT = m ? m.l + ' 탭으로 돌아가기' : ''; }
     { const fsv = this.frShellVals(); v.titleText = fsv.titleText; v.titleIcon = fsv.titleIcon; } v.addPick = () => this.addNew();
     // 카드 열 수: auto-fill(최소 폭 유지) — 보조창이 열리면 열 수가 줄어 이름이 잘리지 않음. 방향키 이동용 추정값
     { const W = Math.min(S.vw || 1920, 1920), gw = W - (v.sideW || 281) - (v.chatW || 340) - (v.asideDisp === 'flex' ? 380 : 0) - 56 + 16 - (v.cardInd || 0), mn = v.cardMin || 190; this._cols = Math.max(1, Math.floor((gw + 8) / (mn + 8))); v.cols = this._cols; }
@@ -1747,13 +1764,13 @@ class Component extends DCLogic {
       v.bellList = readAll ? [] : BL.map((n, i) => ({ ...n, i })).filter(n => !gone.includes(n.i)).map(n => ({ ...n, pick: () => { this.setState({ ngone: gone.concat(n.i) }); this.flash('알림 읽음'); } }));
       v.bellEmpty = v.bellList.length === 0;
       v.bellRead = () => this.setState({ nread: true });
-      { const nt = S.nt; v.ntOn = !!nt; v.ntText = nt ? nt.t : ''; v.ntCan = !!(nt && nt.undo); v.ntB = v.barOn ? 84 : 24; v.ntUndo = () => { const u = this.state.nt; if (!u || !u.undo) return; this.keepAct(() => this.setState({ lx: u.undo, nt: null })); }; }
+      { const nt = S.nt; v.ntOn = !!nt; v.ntText = nt ? nt.t : ''; v.ntCan = !!(nt && nt.undo); v.ntB = v.barOn ? 84 : 24; v.mvB = v.ntB + (nt ? 48 : 0); v.ntUndo = () => { const u = this.state.nt; if (!u || !u.undo) return; this.keepAct(() => this.setState({ lx: u.undo, nt: null })); }; }
       v.exB = v.barOn ? 92 : 28; { const ex = S.ex || ''; v.exText = /다$/.test(ex) ? ex + ' (예시 동작)' : ex + ' 눌림 (예시 동작)'; }
     }
     return v;
   }
 
-  renderVals() { const v = this.renderVals0(); this.frameApply(v); this.headApply(v); this.ringFit(); return v; }
+  renderVals() { const v = this.renderVals0(); this.frameApply(v); this.headApply(v); this.ringFit(); this.tabFit(); return v; }
   // 선택 줄 테두리(상태 선)는 보이는 폭 안에서 닫힌 사각형으로 — 표가 가로로 넘쳐도 오른쪽 변이 보이게(C-P17 02)
   ringFit() {
     if (typeof document === 'undefined') return;
@@ -1772,7 +1789,7 @@ comp = new C({}); if (comp.componentDidMount) setTimeout(()=>comp.componentDidMo
 </script><script>
 (function(){
 const ID="stu", SKEY='hada-v3-screen-'+ID, VER=1, OWNER={"1,0":"stu","0,1":"sched","2,1":"att"};
-const TRANS=["pop","prof","bell","pres","open","search","searchOn","tsOn","tsq","prOpen","prShow","menu","hm","mm","fm","colDrag","colRs","colDx","colSettle","colB","eDrag","eDy","eSettle","eB","dg","dgA","dgO","ex","undo","adding","plus","selMsg","showRes","anc","nwId","replyTo","rpick","csOn","csq","csi","vw","none","sel","key","cfg","ask","stack","mode","f_open","f_adding","nwu","nt","svK","atT","mkPop","mkAsk","flashNid"], SYNC=["wide","side","chat","ctab","openId","added","draft","cs","rres","rexp","resolved"];
+const TRANS=["pop","prof","bell","pres","open","search","searchOn","tsOn","tsq","prOpen","prShow","menu","hm","mm","fm","colDrag","colRs","colDx","colSettle","colB","eDrag","eDy","eSettle","eB","dg","dgA","dgO","ex","undo","adding","plus","selMsg","showRes","anc","nwId","replyTo","rpick","csOn","csq","csi","vw","none","sel","key","cfg","ask","stack","mode","f_open","f_adding","nwu","nt","svK","atT","mkPop","mkAsk","flashNid","mv","cbFl"], SYNC=["wide","side","chat","ctab","openId","added","draft","cs","rres","rexp","resolved"];
 const send=(m)=>{ try{ parent.postMessage(Object.assign({hada:1,from:ID},m),'*'); }catch(e){} };
 try{ if(ID==='stu'&&!localStorage.getItem(SKEY)&&localStorage.getItem('hada-v3-screen')) localStorage.setItem(SKEY, localStorage.getItem('hada-v3-screen')); }catch(e){}
 try{ const sv=JSON.parse(localStorage.getItem(SKEY)||'null'); if(sv&&sv.v===VER&&sv.s){ TRANS.forEach(k=>delete sv.s[k]); if(sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.filter(x=>String(x.name||'').trim()); Object.assign(comp.state, sv.s); } }catch(e){}
