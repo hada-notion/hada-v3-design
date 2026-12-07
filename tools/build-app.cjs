@@ -9,7 +9,8 @@ const SCREENS = [
   ["stu", "Screens.dc.html", [[1, 0]]],   // 학생 > 학생 (C-S04 표)
   ["sched", "Sched.dc.html", [[0, 1]]],   // 운영 > 일정 (C-S05 캘린더)
   ["att", "Attendance.dc.html", [[2, 1]]],   // 수업 > 출결 (C-S06 카드, C-P18)
-  ["set", "Settings.dc.html", [[6, 0], [6, 1], [6, 2], [6, 3], [6, 4]]],   // 설정 5개 (tools/gen-settings.cjs, 과제 261208-v3설정페이지)
+  ["base", "Base.dc.html", [[6, 0]]],   // 설정 > 기준 정보 (학생 표 엔진, tools/gen-base.cjs)
+  ["set", "Settings.dc.html", [[6, 1], [6, 2], [6, 3], [6, 4]]],   // 설정 5개 (tools/gen-settings.cjs, 과제 261208-v3설정페이지)
 ];
 const OWNER = {}; SCREENS.forEach(([id, , ms]) => ms.forEach(([a, b]) => { OWNER[a + "," + b] = id; }));
 // 잠깐 상태(팝오버·끌기·선택)는 저장하지 않음
