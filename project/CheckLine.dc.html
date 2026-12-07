@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>체크 타임라인 (보관)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0;overflow-x:hidden}
+html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
+*:hover{scrollbar-color:#CFCCC5 transparent}
+*::-webkit-scrollbar{width:8px;height:8px;background:transparent}
+*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent}
+*::-webkit-scrollbar-thumb{background:transparent;border-radius:4px}
+*:hover::-webkit-scrollbar-thumb{background:#CFCCC5}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width:100%;max-width:1920px;height:1080px;box-sizing:border-box;display:grid;grid-template-columns:{{sideW}}px minmax(0,1fr) 340px;grid-template-rows:56px 134px minmax(0,1fr);position:relative;background:#FFFFFF;color:#1F1E1B;font-family:'Noto Sans KR',system-ui,sans-serif;overflow:hidden">
+
+<!-- 1) 왼쪽 위 칸: 학원 칸 (메인 메뉴 칸 + 서브 메뉴 칸 위를 덮음) -->
+<div aria-label="학원·관 전환 칸" style="grid-column:1;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:0 {{headPad}}px;background:#FFFFFF;border-right:1px solid #E3E1DC;border-bottom:1px solid #E3E1DC;justify-content:{{headJustify}}">
+<span style="width:32px;height:32px;flex:none;border-radius:8px;background:#E8EDF8;color:{{accent}};display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700">새</span>
+<span style="flex:1;min-width:0;display:{{txt}};flex-direction:column;line-height:1.25"><span style="font-size:14px;font-weight:700;white-space:nowrap">새봄학원</span><span style="font-size:12px;color:#6B6962">본관</span></span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6962" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;display:{{txt}}"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path></svg>
+</div>
+
+<!-- 2) 상단 바: 이동 경로 (오른쪽 끝까지) -->
+<header aria-label="상단 바 · 이동 경로" style="grid-column:2 / 4;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 20px 0 12px;border-bottom:1px solid #E3E1DC;background:#FFFFFF">
+<button type="button" onClick="{{toggleSide}}" aria-label="{{sideLabel}}" aria-pressed="{{panelOn}}" style="width:40px;height:40px;flex:none;border:0;border-radius:8px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#2E2D29"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v18H3zM9 3v18"></path></svg></button>
+<nav aria-label="이동 경로" style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:14px;color:#6B6962;white-space:nowrap;overflow:hidden">
+<span>수업</span><span aria-hidden="true">›</span><span style="color:#1F1E1B;font-weight:700">출결</span>
+</nav>
+<div role="search" aria-label="검색 (Ctrl+K)" style="width:260px;height:36px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 8px 0 10px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;color:#6B6962"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35"></path></svg><span style="flex:1;font-size:13px">검색</span><span style="padding:2px 6px;border-radius:6px;background:#EFEEEB;color:#4A4842;font-size:12px;font-weight:500;white-space:nowrap">Ctrl K</span></div>
+<span style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#2E2D29" aria-label="알림"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"></path></svg></span>
+<div aria-label="지금 작업 중 5명" style="height:44px;display:flex;align-items:center;gap:10px;padding:0 10px"><span style="display:flex;align-items:center">
+<sc-for list="{{people}}" as="a" hint-placeholder-count="3"><span style="position:relative;width:32px;height:32px;box-sizing:border-box;border-radius:50%;border:2px solid #FFFFFF;margin-left:{{a.ml}}px;background:{{a.bg}};color:{{a.ink}};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">{{a.ini}}<span style="position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:#1E6B3A;border:2px solid #FFFFFF"></span></span></sc-for>
+<span style="margin-left:-8px;height:32px;min-width:32px;box-sizing:border-box;padding:0 6px;border-radius:16px;border:2px solid #FFFFFF;background:#EFEEEB;color:#2E2D29;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">+2</span></span><span style="font-size:13px;color:#2E2D29;white-space:nowrap">5명 작업 중</span></div>
+<span style="width:1px;height:24px;background:#E3E1DC"></span>
+<button type="button" onClick="{{toggleProf}}" aria-haspopup="menu" aria-expanded="{{profOpen}}" aria-label="내 프로필 메뉴" style="height:44px;display:flex;align-items:center;gap:8px;padding:0 6px;border:0;border-radius:8px;background:{{profBg}};cursor:pointer;font-family:inherit"><span style="width:32px;height:32px;border-radius:50%;background:{{accent}};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">강</span><span style="font-size:13px;font-weight:500;white-space:nowrap">강하다</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6962" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+</header>
+
+<sc-if value="{{profOpen}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{closeProf}}" aria-label="메뉴 닫기" style="position:absolute;inset:0;z-index:5;border:0;background:transparent;cursor:default"></button>
+<div role="menu" aria-label="내 프로필" style="position:absolute;z-index:6;right:16px;top:56px;width:280px;box-sizing:border-box;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;padding:6px;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;gap:12px;padding:10px 10px 12px">
+<span style="width:44px;height:44px;flex:none;border-radius:50%;background:{{accent}};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700">강</span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.4"><span style="font-size:15px;font-weight:700">강하다</span><span style="font-size:12px;color:#6B6962;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">admin@example.com</span></span>
+<span style="padding:2px 8px;border-radius:6px;background:#E1EAFB;color:#2349A3;font-size:12px;font-weight:500">관리자</span>
+</div>
+<div style="margin:0 10px 6px;padding:8px 10px;border-radius:8px;background:#F7F7F5;font-size:12px;color:#6B6962;line-height:1.5">새봄학원 · 본관<br>Google 계정으로 로그인됨</div>
+<span role="menuitem" style="height:40px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:8px;font-size:14px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg>내 프로필</span>
+<span role="menuitem" style="height:40px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:8px;font-size:14px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"></path></svg>알림 설정</span>
+<span role="menuitem" style="height:40px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:8px;font-size:14px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"></path></svg>도움말·문의</span>
+<span style="height:1px;background:#EFEEEB;margin:6px 4px"></span>
+<span role="menuitem" style="height:40px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:8px;font-size:14px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg>로그아웃</span>
+</div>
+</sc-if>
+
+<!-- 3) 좌: 메인 메뉴 칸 + 서브 메뉴 칸 -->
+<aside aria-label="사이드 메뉴" style="grid-column:1;grid-row:2 / 4;box-sizing:border-box;display:flex;min-height:0;border-right:1px solid #E3E1DC;overflow:hidden">
+<nav aria-label="메인 메뉴" style="width:80px;flex:none;box-sizing:border-box;padding:8px 6px;display:flex;flex-direction:column;gap:4px;background:#FFFFFF;border-right:{{railLine}}">
+<sc-for list="{{rail}}" as="m" hint-placeholder-count="7">
+<span style="height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:8px;font-size:12px;font-weight:{{m.weight}};color:{{m.ink}};background:{{m.bg}};white-space:nowrap">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{m.icon}}"></path></svg>{{m.label}}</span>
+</sc-for>
+<div style="flex:1"></div>
+<span style="height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:8px;font-size:12px;font-weight:500;color:#6B6962">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg>로그아웃</span>
+</nav>
+<div aria-label="서브 메뉴" style="width:200px;flex:none;display:{{panel}};flex-direction:column;box-sizing:border-box;padding:16px 12px 12px;background:#F7F7F5">
+<div style="padding:4px 12px 10px;font-size:12px;font-weight:500;color:#6B6962;white-space:nowrap">수업</div>
+<div style="display:flex;flex-direction:column;gap:4px;flex:1">
+<sc-for list="{{subs}}" as="s" hint-placeholder-count="5">
+<span style="height:40px;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:{{s.weight}};background:{{s.bg}};white-space:nowrap">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{s.icon}}"></path></svg>{{s.label}}</span>
+</sc-for>
+</div>
+<span style="height:40px;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:8px;font-size:13px;color:#6B6962;white-space:nowrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>메뉴 편집</span>
+</div>
+</aside>
+
+<!-- 4) 헤드: 본문 + 보조창 위를 가로지름 -->
+<div aria-label="화면 머리(제목·탭·도구)" style="grid-column:2;grid-row:2;box-sizing:border-box;padding:28px 28px 0;display:flex;flex-direction:column;gap:20px;border-bottom:1px solid #E3E1DC">
+<div style="display:flex;align-items:center;gap:12px">
+<span style="width:40px;height:40px;flex:none;border-radius:10px;background:#E1EAFB;color:#2349A3;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"></path></svg></span>
+<h1 style="margin:0;font-size:28px;line-height:1.3;font-weight:700">출결</h1>
+<span style="padding:2px 10px;border-radius:12px;background:#EFEEEB;font-size:13px;color:#2E2D29">오늘 4교시</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding-bottom:8px">
+<div style="display:flex;align-items:center;gap:4px;flex:1;min-width:0"><button type="button" onClick="{{goPrev}}" aria-label="이전 날" style="width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#2E2D29;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button><span style="min-width:190px;text-align:center;font-size:16px;font-weight:700">{{dateLabel}}</span><button type="button" onClick="{{goNext}}" aria-label="다음 날" style="width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#2E2D29;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button><sc-if value="{{showGo}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{goBtn}}" style="height:36px;margin-left:6px;padding:0 14px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap">{{goLabel}}</button></sc-if><sc-if value="{{isLine}}" hint-placeholder-val="{{ true }}"><span style="margin-left:10px;font-size:13px;color:#6B6962;white-space:nowrap">{{viewTime}} 보는 중</span></sc-if></div>
+<div style="display:flex;align-items:center;gap:2px">
+<sc-for list="{{toolsA}}" as="b" hint-placeholder-count="4"><span aria-label="{{b.label}}" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:8px;color:#2E2D29"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{b.icon}}"></path></svg></span></sc-for><span style="position:relative;display:flex"><button type="button" onClick="{{toggleCfg}}" aria-haspopup="dialog" aria-expanded="{{cfgOpen}}" aria-label="보기" style="width:36px;height:36px;border:0;display:flex;align-items:center;justify-content:center;border-radius:8px;color:#2E2D29;cursor:pointer;background:{{cfgBg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"></path></svg></button><sc-if value="{{cfgOpen}}" hint-placeholder-val="{{ false }}">
+<div onClick="{{toggleCfg}}" aria-hidden="true" style="position:absolute;z-index:6;left:-4000px;top:-4000px;width:8000px;height:8000px;background:transparent"></div>
+<div role="dialog" aria-label="보기" style="position:absolute;z-index:7;right:0;top:42px;width:340px;text-align:left;cursor:default;box-sizing:border-box;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;padding:16px 18px 18px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;align-items:center"><span style="flex:1;font-size:16px;font-weight:700">보기</span><button type="button" onClick="{{toggleCfg}}" aria-label="보기 닫기" style="width:36px;height:36px;border:0;border-radius:8px;background:transparent;cursor:pointer;color:#6B6962;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:700">보기 방식</span><div role="group" aria-label="보기 방식" style="display:flex;gap:8px"><sc-for list="{{viewOpts}}" as="o" hint-placeholder-count="2"><button type="button" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="flex:1;min-width:0;height:64px;box-sizing:border-box;border:{{o.bw}}px solid {{o.line}};border-radius:10px;background:{{o.bg}};color:{{o.ink}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:{{o.weight}};cursor:pointer;padding:0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{o.icon}}"></path></svg>{{o.label}}</button></sc-for></div></div><div style="border-top:1px solid #EFEEEB;margin:-4px 0"></div>
+<sc-if value="{{isList}}" hint-placeholder-val="{{ true }}"><span style="font-size:13px;color:#6B6962;line-height:1.6">목록 보기에는 따로 설정이 없습니다. 수업을 고르면 그 수업 학생이 체크 칸으로 나옵니다.</span></sc-if>
+<sc-if value="{{isLine}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:13px;font-weight:700">시간 단위</span><span style="font-size:12px;color:#6B6962">Ctrl+스크롤 · 수업 칸 높이가 달라집니다</span></div><div style="display:flex;align-items:center;gap:4px"><button type="button" onClick="{{zoomOut}}" aria-label="시간 단위 줄이기" style="width:32px;height:32px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;font-size:16px;cursor:pointer">−</button><span style="min-width:56px;text-align:center;font-size:13px;font-weight:700">{{zoomLabel}}</span><button type="button" onClick="{{zoomIn}}" aria-label="시간 단위 늘리기" style="width:32px;height:32px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;font-size:16px;cursor:pointer">+</button></div></div></sc-if>
+</div>
+</sc-if></span><span aria-label="인쇄" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:8px;color:#2E2D29"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"></path></svg></span>
+
+</div>
+</div>
+</div>
+
+<!-- 5) 본 + 보조 -->
+<div style="grid-column:2;grid-row:3;min-width:0;min-height:0;display:flex">
+<main onClick="{{bgClick}}" style="flex:1;min-width:0;display:flex;flex-direction:column;padding:16px 28px 0;gap:16px">
+
+
+
+
+<sc-if value="{{isList}}" hint-placeholder-val="{{ true }}">
+<div style="flex:1;min-height:0;overflow:auto;padding-bottom:24px"><div style="box-sizing:border-box;border:1px solid #E3E1DC;border-radius:12px;background:#FFFFFF;overflow:hidden">
+<sc-for list="{{listGroups}}" as="g" hint-placeholder-count="3">
+<div style="display:flex;gap:20px;padding:12px 20px;border-top:1px solid #EFEEEB;align-items:flex-start">
+<span style="width:150px;flex:none;display:flex;flex-direction:column;gap:2px;padding-top:6px"><span style="font-size:15px;font-weight:700">{{g.time}}</span><span style="font-size:12px;color:#6B6962">{{g.name}} · {{g.teacher}}</span><span style="display:flex;align-items:center;gap:6px;margin-top:2px"><span style="padding:2px 8px;border-radius:6px;font-size:12px;font-weight:500;background:{{g.cbg}};color:#1F1E1B">{{g.kind}}</span><span style="font-size:12px;font-weight:500;color:{{g.sink}}">{{g.progress}}</span></span></span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+<sc-for list="{{g.rows}}" as="r" hint-placeholder-count="4"><button type="button" onClick="{{r.pick}}" aria-pressed="{{r.on}}" aria-label="{{r.aria}}" style="width:100%;box-sizing:border-box;min-height:44px;display:flex;align-items:center;gap:12px;padding:6px 12px;border:0;border-radius:8px;background:{{r.bg}};text-align:left;cursor:pointer;font-family:inherit;color:#1F1E1B"><span style="width:3px;height:20px;border-radius:0;background:{{g.bar}}"></span><span style="flex:1;min-width:0;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.name}}</span><span style="padding:2px 8px;border-radius:6px;font-size:12px;font-weight:500;background:{{r.gbg}};color:{{r.gink}}">{{r.grade}}</span><span style="width:110px;flex:none;font-size:13px;color:#6B6962;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.note}}</span><span style="width:56px;flex:none;text-align:center;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:700;background:{{r.sbg}};color:{{r.sink}}">{{r.status}}</span></button></sc-for>
+</span>
+</div>
+</sc-for>
+</div></div>
+</sc-if>
+<sc-if value="{{isLine}}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding-bottom:24px">
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+<span style="font-size:15px;font-weight:700">하루 전체</span><span style="font-size:13px;color:#6B6962">누르면 보조창에서 출결 변경</span>
+<div style="flex:1"></div>
+<sc-for list="{{tlSummary}}" as="s" hint-placeholder-count="4"><span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:500;background:{{s.bg}};color:{{s.ink}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{s.icon}}"></path></svg>{{s.label}} {{s.n}}</span></sc-for>
+</div>
+<div id="chkScroll" onScroll="{{onScroll}}" style="flex:1;min-height:0;overflow:auto;border:1px solid #E3E1DC;border-radius:12px;background:#FFFFFF">
+<div style="position:sticky;top:0;z-index:6;height:0;pointer-events:none;min-width:{{tlW}}px"><div style="position:absolute;left:56px;right:0;top:220px;border-top:1px dashed #8D8A82"></div><sc-for list="{{tlPin}}" as="c" hint-placeholder-count="3"><div style="pointer-events:auto;position:absolute;left:{{c.left}}px;top:{{c.top}}px;width:{{c.w}}px;height:{{c.h}}px;box-sizing:border-box;border-radius:8px;background:{{c.bg}};box-shadow:{{c.sh}};overflow:hidden"><span style="position:absolute;left:0;top:0;bottom:0;width:3px;background:{{c.line}}"></span><button type="button" onClick="{{c.pick}}" aria-label="{{c.aria}}" style="position:absolute;left:0;top:0;width:100%;height:100%;box-sizing:border-box;padding:7px 34px 7px 11px;border:0;background:transparent;color:#1F1E1B;text-align:left;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;overflow:hidden"><span style="font-size:13px;font-weight:700;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%">{{c.name}}</span><span style="display:{{c.subDisp}};font-size:11px;color:#6B6962;white-space:nowrap;overflow:hidden;margin-right:-26px;margin-top:1px">{{c.sub}}</span></button><button type="button" onClick="{{c.dot}}" aria-label="{{c.dotAria}}" style="position:absolute;right:3px;top:3px;width:26px;height:26px;border:0;background:transparent;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center"><span style="width:16px;height:16px;box-sizing:border-box;border-radius:50%;border:{{c.dotBd}};background:{{c.dotBg}};color:{{c.dotInk}};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;line-height:1">{{c.glyph}}</span></button></div></sc-for></div>
+<div style="position:relative;height:{{tlH}}px;min-width:{{tlW}}px">
+<div style="position:sticky;left:0;z-index:8;width:56px;height:{{tlH}}px;background:#FFFFFF"><sc-for list="{{tlHours}}" as="h" hint-placeholder-count="6"><div style="position:absolute;left:0;width:56px;top:{{h.top}}px;height:{{h.h}}px;box-sizing:border-box;border-top:1px solid #E3E1DC"><span style="position:absolute;left:0;top:2px;width:56px;text-align:right;padding-right:10px;box-sizing:border-box;font-size:11px;line-height:14px;color:#6B6962">{{h.label}}</span></div></sc-for></div>
+<sc-for list="{{tlHours}}" as="h" hint-placeholder-count="6"><div style="position:absolute;left:0;right:0;top:{{h.top}}px;height:{{h.h}}px;box-sizing:border-box;border-top:1px solid #E3E1DC"><span style="position:absolute;left:56px;right:0;top:{{h.half}}px;border-top:1px dashed #F1F0ED"></span></div></sc-for>
+<sc-for list="{{tlLessons}}" as="l" hint-placeholder-count="3"><div style="position:absolute;left:{{l.left}}px;top:{{l.top}}px;width:{{l.width}}px;height:{{l.height}}px;box-sizing:border-box;border-radius:10px;background:{{l.band}};opacity:{{l.op}}"></div></sc-for>
+<sc-for list="{{tlCards}}" as="c" hint-placeholder-count="12"><div style="position:absolute;z-index:{{c.z}};left:{{c.left}}px;top:{{c.top}}px;width:{{c.w}}px;height:{{c.h}}px;box-sizing:border-box;border-radius:8px;background:{{c.bg}};box-shadow:{{c.sh}};opacity:{{c.op}};overflow:hidden"><span style="position:absolute;left:0;top:0;bottom:0;width:3px;background:{{c.line}}"></span><button type="button" onClick="{{c.pick}}" aria-label="{{c.aria}}" style="position:absolute;left:0;top:0;width:100%;height:100%;box-sizing:border-box;padding:7px 34px 7px 11px;border:0;background:transparent;color:#1F1E1B;text-align:left;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;overflow:hidden"><span style="font-size:13px;font-weight:700;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%">{{c.name}}</span><span style="display:{{c.subDisp}};font-size:11px;color:#6B6962;white-space:nowrap;overflow:hidden;margin-right:-26px;margin-top:1px">{{c.sub}}</span></button><button type="button" onClick="{{c.dot}}" aria-label="{{c.dotAria}}" style="position:absolute;right:3px;top:3px;width:26px;height:26px;border:0;background:transparent;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center"><span style="width:16px;height:16px;box-sizing:border-box;border-radius:50%;border:{{c.dotBd}};background:{{c.dotBg}};color:{{c.dotInk}};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;line-height:1">{{c.glyph}}</span></button></div></sc-for>
+<div style="position:absolute;left:0;right:0;top:{{nowTop}}px;border-top:1px solid #E5736A;pointer-events:none;display:{{nowDisp}}"></div>
+</div>
+</div>
+</div>
+</sc-if>
+</main>
+
+<aside aria-label="수업 상세 서랍" style="width:380px;flex:none;box-sizing:border-box;display:{{asideDisp}};flex-direction:column;background:#FFFFFF;border-left:1px solid #E3E1DC">
+<div style="padding:20px 24px 12px;display:flex;align-items:flex-start;gap:12px;border-bottom:1px solid #E3E1DC">
+<div style="flex:1"><div style="font-size:16px;font-weight:700">{{asideTitle}}</div><div style="font-size:13px;color:#6B6962">{{asideSub}}</div></div>
+<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:#1E6B3A"><span style="width:8px;height:8px;border-radius:50%;background:#1E6B3A"></span>저장됨</span><button type="button" onClick="{{closeAside}}" aria-label="보조창 닫기" style="width:44px;height:44px;flex:none;border:0;border-radius:8px;background:transparent;cursor:pointer;color:#6B6962;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+</div>
+<div style="padding:20px 24px;display:flex;flex-direction:column;gap:16px;overflow:auto">
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:500">출결</span><div role="group" aria-label="출결 선택" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><sc-for list="{{selBtns}}" as="o" hint-placeholder-count="3"><button type="button" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="height:44px;border:1px solid {{o.line}};border-radius:8px;background:{{o.bg}};color:{{o.ink}};font-size:14px;font-weight:{{o.w}};cursor:pointer">{{o.label}}</button></sc-for></div><span style="font-size:12px;color:#6B6962">고른 단추를 한 번 더 누르면 미체크로 돌아갑니다. 바로 저장됩니다.</span></div>
+<div style="border-top:1px solid #EFEEEB"></div>
+<div style="display:flex;flex-direction:column;gap:6px"><label for="n1" style="font-size:13px;font-weight:500">오늘 진도</label><input id="n1" type="text" value="3단원 이차방정식 · 예제 12~18" style="height:44px;box-sizing:border-box;border:1px solid #CFCCC5;border-radius:8px;padding:0 12px;font-size:14px;font-family:inherit"></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:500">교재</span><div style="display:flex;gap:8px;flex-wrap:wrap"><span style="padding:4px 10px;border-radius:6px;font-size:13px;font-weight:500;background:#DDF1E3;color:#1E6B3A">예시 수학 교재 1</span><span style="padding:4px 10px;border-radius:6px;font-size:13px;font-weight:500;background:#EFEEEB;color:#4A4842">+ 교재 없이 기록</span></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><label for="n2" style="font-size:13px;font-weight:500">전달 사항</label><textarea id="n2" rows="4" style="box-sizing:border-box;border:1px solid #CFCCC5;border-radius:8px;padding:10px 12px;font-size:14px;font-family:inherit;line-height:1.6;resize:none">다음 시간까지 오답 노트 정리 (예시)</textarea></div>
+<div style="border:1px solid #E3E1DC;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px"><div style="font-size:13px;font-weight:700">이 수업의 반복 규칙</div><div style="font-size:12px;color:#6B6962;line-height:1.6">월·수 16:00–17:30 · 시간표에서 나온 정규 수업<br>이날만 시간 바꾸기 · 휴강 처리는 여기서</div></div>
+</div>
+</aside>
+</div>
+
+<!-- 6) 우: 채팅 (상단 바 아래 전체 높이) -->
+<aside aria-label="채팅 · 항목별 스레드" style="grid-column:3;grid-row:2 / 4;box-sizing:border-box;display:flex;flex-direction:column;min-height:0;background:#F7F7F5;border-left:1px solid #E3E1DC">
+<div style="padding:12px 16px 0;display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;align-items:center"><div style="font-size:16px;font-weight:700;flex:1">채팅</div><span style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#2E2D29" aria-label="채팅 접기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span></div>
+<div role="tablist" aria-label="채팅 보기" style="display:flex;gap:4px;border-bottom:1px solid #E3E1DC">
+<sc-for list="{{ctabs}}" as="t" hint-placeholder-count="4"><span role="tab" aria-selected="{{t.on}}" style="height:40px;box-sizing:border-box;display:inline-flex;align-items:center;padding:0 10px;border-bottom:2px solid {{t.line}};color:{{t.ink}};font-size:13px;font-weight:{{t.weight}};margin-bottom:-1px;white-space:nowrap">{{t.label}}</span></sc-for>
+</div>
+</div>
+<div style="padding:10px 16px;background:#FFFFFF;border-bottom:1px solid #E3E1DC;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:10px">
+<span style="width:36px;height:36px;flex:none;border-radius:10px;background:#E1EAFB;color:#2349A3;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg></span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35"><span style="font-size:14px;font-weight:700">김서연</span><span style="font-size:12px;color:#6B6962">학생 · 서현중 · 중2</span></span>
+<span style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#2E2D29" aria-label="알림"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"></path></svg></span>
+<span style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#2E2D29" aria-label="스레드 메뉴"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></span>
+</div>
+<div style="height:36px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid #E3E1DC;border-radius:8px;background:#F7F7F5;font-size:13px;color:#2E2D29"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path></svg>김서연<span style="color:#6B6962">›</span><span style="font-weight:700">재원</span><span style="flex:1"></span><span aria-hidden="true">↗</span></div>
+</div>
+<div style="flex:1;min-height:0;overflow:hidden;padding:16px;display:flex;flex-direction:column;gap:14px">
+<sc-for list="{{msgs}}" as="m" hint-placeholder-count="3">
+<div style="display:flex;flex-direction:column;gap:14px">
+<sc-if value="{{m.divider}}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:10px;font-size:12px;color:{{m.dcolor}}"><span style="flex:1;height:1px;background:{{m.dline}}"></span>{{m.divider}}<span style="flex:1;height:1px;background:{{m.dline}}"></span></div></sc-if>
+<div style="display:flex;gap:10px;align-items:flex-start">
+<span style="position:relative;width:32px;height:32px;flex:none;border-radius:50%;background:{{m.abg}};color:{{m.aink}};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">{{m.ini}}</span>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;align-items:flex-start">
+<div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#6B6962"><span style="font-size:13px;font-weight:700;color:#1F1E1B">{{m.who}}</span>{{m.at}}</div>
+<div style="max-width:100%;box-sizing:border-box;padding:10px 12px;border-radius:8px;font-size:14px;line-height:1.8;position:relative;overflow:hidden;background:{{m.bg}};box-shadow:0 1px 3px rgba(31,30,27,0.12)"><span style="display:{{m.stripe}};position:absolute;left:0;top:0;bottom:0;width:4px;background:#8DABE8"></span><sc-for list="{{m.parts}}" as="p" hint-placeholder-count="2"><span style="{{p.style}}"><sc-if value="{{p.icon}}" hint-placeholder-val="{{ false }}"><svg width="13" height="16" viewBox="4 2 16 20" fill="none" stroke="#1F1E1B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px;margin-right:2px"><path d="M14 3v4a1 1 0 0 0 1 1h4"></path><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"></path><path d="M9 9h1M9 13h6M9 17h6"></path></svg></sc-if>{{p.text}}</span></sc-for></div>
+<sc-if value="{{m.link}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:500;color:{{accent}}">{{m.link}}</span></sc-if>
+</div>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="padding:12px 16px 16px;border-top:1px solid #E3E1DC;background:#FFFFFF;display:flex;flex-direction:column;gap:8px">
+<div style="height:44px;box-sizing:border-box;border:1px solid #CFCCC5;border-radius:8px;padding:0 12px;display:flex;align-items:center;font-size:14px;color:#6B6962">댓글 쓰기…</div>
+<div style="display:flex;align-items:center;gap:8px">
+<span style="height:36px;display:flex;align-items:center;gap:6px;padding:0 10px;border-radius:18px;background:#E8EDF8;color:{{accent}};font-size:13px;font-weight:500"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle></svg>화면에서 가리키기</span>
+<span style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#2E2D29">@</span>
+<span style="flex:1"></span>
+<span style="height:44px;padding:0 18px;border-radius:8px;background:{{accent}};color:#FFFFFF;font-size:14px;font-weight:500;display:flex;align-items:center">보내기</span>
+</div>
+<div style="font-size:12px;color:#6B6962;line-height:1.5">Enter 보내기 · Shift+Enter 줄 바꿈 · @ 사람·정보 연결</div>
+</div>
+</aside>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2F4FA8","options":["#2F4FA8","#2F5FD0","#1F6F6A","#7A3FB0"]},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = Object.assign({ wide: true, rf: 0 }, { lesson: 0, marks: { '0-0': 'A', '0-1': 'L' }, view: 'list', cfg: false, zoom: 1, sel: [0, 0], sc: 0, dayOff: 0 }); }
+  shellVals() {
+    const accent = this.props.accent ?? '#2F4FA8';
+    const st = this.state;
+    const wide = st.wide;
+    const P = { 수업: ['#DDF1E3', '#1E6B3A', 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V4.5A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5z'], 일정: ['#FDEBD9', '#8A4A0B', 'M3 4h18v18H3zM16 2v4M8 2v4M3 10h18'], 재무: ['#ECE3F8', '#5B3499', 'M1 4h22v16H1zM1 10h22'], 학생: ['#E1EAFB', '#2349A3', 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'] };
+    const g = { '중2': ['#E1EAFB', '#2349A3'], '중3': ['#ECE3F8', '#5B3499'], '고1': ['#D8F0EE', '#14625D'] };
+    const sc = { '재원': '#1E6B3A', '등록 보류': '#8A4A0B', '퇴원': '#6B6962' };
+    const data = [
+      ['김서연', '서현중', '중2', '재원', '수학 · 영어'], ['윤민준', '서현중', '중3', '재원', '수학'], ['권지우', '한빛고', '고1', '재원', '영어'],
+      ['고하준', '서현중', '중2', '재원', '영어'], ['남궁도윤', '서현중', '중3', '등록 보류', '수학 (보류)'], ['강하은', '한빛고', '고1', '퇴원', '영어 (종료)'], ['서시우', '서현중', '중2', '재원', '수학']
+    ];
+    const I = {
+      home: 'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10', cal: 'M3 4h18v18H3zM16 2v4M8 2v4M3 10h18',
+      check: 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11',
+      doc: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8',
+      folder: 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z',
+      user: 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+      userCheck: 'M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M8.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17 11l2 2 4-4',
+      chat: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z', send: 'M22 2 11 13M22 2l-7 20-4-9-9-4z',
+      phone: 'M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z',
+      book: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V4.5A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5z', trend: 'M23 6l-9.5 9.5-5-5L1 18M17 6h6v6',
+      repeat: 'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3', layers: 'M12 2 2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5',
+      card: 'M1 4h22v16H1zM1 10h22',
+      cog: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1',
+      award: 'M12 15a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM8.2 13.9 7 23l5-3 5 3-1.2-9.1', brief: 'M2 7h20v14H2zM16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2',
+      bell: 'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0', lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4'
+    };
+    const menu = [
+      ['운영', [['홈', I.home], ['일정', I.cal], ['할 일', I.check], ['기록장', I.doc], ['자료실', I.folder]]],
+      ['학생', [['학생', I.user], ['등록', I.userCheck], ['상담', I.chat], ['보고·안내', I.doc], ['연락처·발송 이력', I.phone]]],
+      ['수업', [['수업', I.book], ['출결', I.check], ['보강', I.repeat], ['클래스', I.layers], ['시간표', I.cal]]],
+      ['학습', [['교재', I.book], ['진도', I.trend], ['학습기록', I.doc], ['루틴', I.check], ['시험·성적', I.award]]],
+      ['재무', [['수강료', I.card], ['청구·결제', I.send], ['손익', I.trend]]],
+      ['직원', [['직원', I.brief], ['근무·휴가', I.cal]]],
+      ['설정', [['기준 정보', I.cog], ['청구 항목', I.card], ['알림', I.bell], ['권한', I.lock]]]
+    ];
+    const RI = [I.home, 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8', I.cal, I.book, I.card, I.brief, I.cog];
+    const relAll = [
+      { type: '등록', ...P['수업'], items: [{ name: '중2 수학 A반', sub: '2026.03.02 ~ 진행 중 · 동시 수강' }, { name: '중2 영어 클리닉', sub: '2026.09.01 ~ 진행 중 · 동시 수강' }] },
+      { type: '수업', ...P['일정'], items: [{ name: '월·수 16:00–17:30 수학 A반', sub: '시간표 · 다음 수업 12월 8일' }] },
+      { type: '재무', ...P['재무'], items: [{ name: '9월 수강료', sub: '미납 · 확정 청구액 320,000원' }] },
+      { type: '상담', ...P['학생'], items: [{ name: '10월 학부모 상담', sub: '전화 · 양가윤' }] }
+    ];
+    const names = ['전체', '등록', '수업', '재무', '상담'];
+    const chip = (t, bg, ink, extra) => extra ? ({ text: t.replace(/^@/, '').replace(/ ↗$/, ''), style: "font-weight:500;text-decoration:underline;text-underline-offset:3px", icon: true }) : ({ text: t, style: 'font-weight:500;color:' + ink });
+    const me = chip('@나', '#E8EDF8', accent), A = chip('@김준영', '#E8EDF8', accent);
+    const info1 = chip('@윤민준 ↗', '#FFFFFF', '#1F1E1B', ';border:1px solid #CFCCC5');
+    const info2 = chip('@서현중 중간고사 일정 ↗', '#FFFFFF', '#1F1E1B', ';border:1px solid #CFCCC5');
+    return {
+      accent,
+      sideW: wide ? 281 : 81, txt: wide ? 'flex' : 'none', panel: wide ? 'flex' : 'none', panelOn: wide, headPad: 24,
+      headJustify: 'flex-start', railLine: wide ? '1px solid #E3E1DC' : '0',
+      sideLabel: wide ? '서브 메뉴 접기' : '서브 메뉴 펴기',
+      toggleSide: () => this.setState({ wide: !st.wide }),
+      asideDisp: st.aside === false ? 'none' : 'flex', closeAside: () => this.setState({ aside: false, none: true }),
+      profOpen: !!st.prof, profBg: st.prof ? '#EFEEEB' : 'transparent', toggleProf: () => this.setState({ prof: !st.prof }), closeProf: () => this.setState({ prof: false }),
+      rail: menu.map(([label, subs], i) => ({ label, icon: RI[i], weight: i === 2 ? 700 : 500, ink: i === 2 ? accent : '#2E2D29', bg: i === 2 ? '#E8EDF8' : 'transparent' })),
+      subs: menu[2][1].map(([s, icon], j) => ({ label: s, icon, weight: j === 1 ? 700 : 500, bg: j === 1 ? '#E3E1DC' : 'transparent' })),
+      people: [['A', '#E1EAFB', '#2349A3'], ['B', '#DDF1E3', '#1E6B3A'], ['C', '#FDEBD9', '#8A4A0B']].map(([ini, bg, ink], i) => ({ ini, bg, ink, ml: i === 0 ? 0 : -8 })),
+      tabs: ['전체', '재원', '등록 보류', '퇴원'].map((label, i) => ({ label, on: i === 0, line: i === 0 ? accent : 'transparent', ink: i === 0 ? '#1F1E1B' : '#6B6962', weight: i === 0 ? 700 : 500 })),
+      tools: [
+        { label: '검색', icon: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35' },
+        { label: '필터', icon: 'M22 3H2l8 9.5V19l4 2v-8.5z' },
+        { label: '정렬', icon: 'M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4' },
+        { label: '표시할 정보', icon: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' },
+        { label: '보기', icon: 'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z' },
+        { label: '인쇄', icon: 'M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z' }
+      ],
+      rows: data.map(([name, school, grade, status, reg], i) => ({ name, school, grade, status, reg, gbg: g[grade][0], gink: g[grade][1], sink: sc[status], bg: i === 0 ? '#E8EDF8' : '#FFFFFF' })),
+      chips: names.map((label, i) => ({ label, on: st.rf === i, bg: st.rf === i ? '#E8EDF8' : '#FFFFFF', ink: st.rf === i ? accent : '#2E2D29', line: st.rf === i ? accent : '#CFCCC5', pick: () => this.setState({ rf: i }) })),
+      rel: relAll.filter(r => st.rf === 0 || r.type === names[st.rf]).map(r => ({ ...r, bg: r[0], ink: r[1], icon: r[2], count: r.items.length })),
+      ctabs: ['이 화면', '전체', '안읽음', '내 멘션'].map((label, i) => ({ label, on: i === 0, line: i === 0 ? accent : 'transparent', ink: i === 0 ? '#1F1E1B' : '#6B6962', weight: i === 0 ? 700 : 500 })),
+      msgs: [
+        { divider: '오늘', dcolor: '#6B6962', dline: '#E3E1DC', who: '양가윤', at: '오후 3:12', ini: 'A', abg: '#E1EAFB', aink: '#2349A3', bg: '#FFFFFF', stripe: 'block', link: '', parts: [{ text: '다음 주 시험 범위를 ', style: '' }, info1, { text: ' 와 같게 맞췄어요. ', style: '' }, me, { text: ' 확인 부탁드려요.', style: '' }] },
+        { divider: '', dcolor: '', dline: '', who: '나', at: '오후 3:15', ini: '나', abg: accent, aink: '#FFFFFF', bg: '#E8EDF8', stripe: 'none', link: '', parts: [A, { text: ' 보강은 ', style: '' }, info2, { text: ' 끝나고 잡을게요.', style: '' }] },
+        { divider: '안 읽은 메시지 1개', dcolor: accent, dline: accent, who: '시스템', at: '오후 3:20', ini: '시', abg: '#EFEEEB', aink: '#2E2D29', bg: '#EFEEEB', stripe: 'none', link: '↗ 수학 A반 · 오늘 수업', parts: [{ text: '수학 A반 출석이 저장됐습니다.', style: '' }] }
+      ]
+    };
+  }
+
+
+  boardVals() {
+    const accent = this.props.accent ?? '#2F4FA8';
+    const L = [
+      { time: '16:00–17:30', name: '중2 수학 A반', kind: '정규', teacher: '양가윤', cbg: '#DDF1E3', cink: '#1E6B3A',
+        st: [['김서연', '중2', ''], ['윤민준', '중2', '교재 지참'], ['서시우', '중2', ''], ['홍지민', '중2', '보강 온 학생'], ['백주원', '중2', '']] },
+      { time: '17:40–19:10', name: '중3 수학 B반', kind: '정규', teacher: '양가윤', cbg: '#DDF1E3', cink: '#1E6B3A',
+        st: [['윤민준', '중3', ''], ['남궁도윤', '중3', '시험 2주 전'], ['최수아', '중3', ''], ['한예준', '중3', '']] },
+      { time: '19:00–20:00', name: '중2 영어 클리닉', kind: '보강', teacher: '김준영', cbg: '#E1EAFB', cink: '#2349A3',
+        st: [['김서연', '중2', '결석 보강'], ['고하준', '중2', ''], ['송지아', '중2', '']] }
+    ];
+    const grade = { '중2': ['#E1EAFB', '#2349A3'], '중3': ['#ECE3F8', '#5B3499'] };
+    const marks = this.state.marks;
+    const sel = this.state.lesson;
+    const countFor = (li, v) => L[li].st.filter((_, si) => marks[li + '-' + si] === v).length;
+    const set = (li, si, v) => { const k = li + '-' + si; const m = { ...marks }; if (m[k] === v) delete m[k]; else m[k] = v; this.setState({ marks: m }); };
+    const btn = (li, si, v, onBg, onInk, onLine) => {
+      const on = marks[li + '-' + si] === v;
+      return { on, bg: on ? onBg : '#FFFFFF', ink: on ? onInk : '#2E2D29', line: on ? onLine : '#CFCCC5', w: on ? 700 : 500 };
+    };
+    const cur = L[sel];
+    return {
+      accent,
+      mainMenu: [['운영','M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10'],['학생·학부모','M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8'],['수업','M3 4h18v18H3zM16 2v4M8 2v4M3 10h18'],['학습·평가','M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V4.5A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5z'],['재무','M1 4h22v16H1zM1 10h22'],['직원','M2 7h20v14H2zM16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2'],['설정','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']].map(([label, icon]) => ({ icon, label, weight: label === '수업' ? 700 : 500, ink: label === '수업' ? accent : '#2E2D29', bg: label === '수업' ? '#E8EDF8' : 'transparent' })),
+      subMenu: ['수업', '출결·보강', '클래스', '시간표'].map((label, i) => ({ label, icon: ['M3 4h18v18H3zM16 2v4M8 2v4M3 10h18','M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11','M4 4h16v16H4zM4 9h16M9 4v16','M12 6v6l4 2M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z'][i], weight: i === 0 ? 700 : 500, bg: i === 0 ? '#E3E1DC' : 'transparent' })),
+      viewTabs: ['오늘', '주간', '월간', '표'].map((label, i) => ({ label, on: i === 0, line: i === 0 ? accent : 'transparent', ink: i === 0 ? '#1F1E1B' : '#6B6962', weight: i === 0 ? 700 : 500 })),
+      lessons: L.map((l, i) => {
+        const done = l.st.filter((_, si) => marks[i + '-' + si]).length;
+        return {
+          time: l.time, name: l.name, kind: l.kind, teacher: l.teacher, cbg: l.cbg, cink: l.cink, total: l.st.length,
+          on: sel === i, bg: sel === i ? '#E8EDF8' : '#FFFFFF', line: sel === i ? accent : '#E3E1DC',
+          progress: done === l.st.length ? '체크 완료' : '미체크 ' + (l.st.length - done) + '명',
+          sink: done === l.st.length ? '#1E6B3A' : '#8A4A0B',
+          pick: () => this.setState({ lesson: i })
+        };
+      }),
+      cur: { name: cur.name, time: cur.time, teacher: cur.teacher },
+      summary: [
+        { label: '출석', n: countFor(sel, 'A'), bg: '#DDF1E3', ink: '#1E6B3A', icon: 'M20 6 9 17l-5-5' },
+        { label: '지각', n: countFor(sel, 'L'), bg: '#FDEBD9', ink: '#8A4A0B', icon: 'M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z' },
+        { label: '결석', n: countFor(sel, 'X'), bg: '#FBE4E1', ink: '#9B2C20', icon: 'M18 6 6 18M6 6l12 12' },
+        { label: '미체크', n: cur.st.length - countFor(sel, 'A') - countFor(sel, 'L') - countFor(sel, 'X'), bg: '#EFEEEB', ink: '#4A4842', icon: 'M5 12h14' }
+      ],
+      students: cur.st.map(([name, g, note], si) => {
+        const a = btn(sel, si, 'A', '#DDF1E3', '#1E6B3A', '#1E6B3A');
+        const l = btn(sel, si, 'L', '#FDEBD9', '#8A4A0B', '#8A4A0B');
+        const x = btn(sel, si, 'X', '#FBE4E1', '#9B2C20', '#9B2C20');
+        return {
+          name, grade: g, note, gbg: grade[g][0], gink: grade[g][1],
+          onA: a.on, bgA: a.bg, inkA: a.ink, lineA: a.line, wA: a.w, pickA: () => set(sel, si, 'A'),
+          onL: l.on, bgL: l.bg, inkL: l.ink, lineL: l.line, wL: l.w, pickL: () => set(sel, si, 'L'),
+          onX: x.on, bgX: x.bg, inkX: x.ink, lineX: x.line, wX: x.w, pickX: () => set(sel, si, 'X')
+        };
+      })
+    };
+  }
+
+  lineVals(v) {
+    const st = this.state, accent = v.accent;
+    const MILD = { '#1E6B3A': '#7BC495', '#8A4A0B': '#E9A663', '#2349A3': '#8DABE8', '#5B3499': '#B79BE2', '#14625D': '#6FC2BB', '#9B2C20': '#E58C82', '#4A4842': '#B7B5AE' };
+    const LS = [
+      { s: 16, e: 17.5, t: '16:00–17:30', name: '중2 수학 A반', n: 5, bg: '#DDF1E3', ink: '#1E6B3A', band: '#F3FAF5', who: [['김서연', '중2'], ['윤민준', '중2'], ['서시우', '중2'], ['홍지민', '중2'], ['백주원', '중2']] },
+      { s: 17 + 40 / 60, e: 19 + 10 / 60, t: '17:40–19:10', name: '중3 수학 B반', n: 4, bg: '#ECE3F8', ink: '#5B3499', band: '#F8F4FC', who: [['윤민준', '중3'], ['남궁도윤', '중3'], ['최수아', '중3'], ['한예준', '중3']] },
+      { s: 19, e: 20, t: '19:00–20:00', name: '중2 영어 클리닉', n: 3, bg: '#E1EAFB', ink: '#2349A3', band: '#F4F7FD', who: [['김서연', '중2'], ['고하준', '중2'], ['송지아', '중2']] }
+    ];
+    const T0 = 8, HR = 14, hh = [56, 84, 126][st.zoom], NOW = 17 + 50 / 60, CW = 100, GAP = 4, AX = 56;
+    const lanes = []; const lane = LS.map((l) => { lanes.push(0); return lanes.length - 1; });
+    const laneW = lanes.map((_, k) => Math.max(...LS.filter((_, i) => lane[i] === k).map(l => l.n)) * (CW + GAP));
+    const laneX = laneW.map((_, k) => AX + 8 + laneW.slice(0, k).reduce((a, b) => a + b, 0) + k * 12);
+    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+      window.__chkSelf = this; window.__chkNow = (NOW - T0) * hh;
+      if (st.view === 'line' && !window.__chkScrolled) { window.__chkScrolled = true; setTimeout(() => { const e = document.getElementById('chkScroll'); if (e) e.scrollTop = Math.max(0, window.__chkNow - 140); }, 60); }
+      if (st.view !== 'line') window.__chkScrolled = false;
+      if (!window.__chkWheel) {
+        window.__chkWheel = true;
+        window.addEventListener('wheel', (ev) => { if (!ev.ctrlKey || !window.__chkSelf || window.__chkSelf.state.view !== 'line') return; ev.preventDefault(); const z = window.__chkSelf.state.zoom; window.__chkSelf.setState({ zoom: Math.max(0, Math.min(2, z + (ev.deltaY < 0 ? 1 : -1))) }); }, { passive: false });
+      }
+    }
+    const NOTES = { '0-1': '교재 지참', '0-3': '보강 온 학생', '1-1': '시험 2주 전', '2-0': '결석 보강' };
+    const KIND = [['정규', '#DDF1E3', '#1E6B3A'], ['정규', '#DDF1E3', '#1E6B3A'], ['보강', '#E1EAFB', '#2349A3']];
+    const TEACH = ['양가윤', '양가윤', '김준영'];
+    const GR = { '중2': ['#E1EAFB', '#2349A3'], '중3': ['#ECE3F8', '#5B3499'] };
+    const SM = { A: ['출석', '#DDF1E3', '#1E6B3A'], L: ['지각', '#FDEBD9', '#8A4A0B'], X: ['결석', '#FBE4E1', '#9B2C20'] };
+    const selK = st.sel[0] + '-' + st.sel[1];
+    const cycle = (k) => { const mm = { ...st.marks }; const cu = mm[k]; const nx = !cu ? 'A' : cu === 'A' ? 'L' : cu === 'L' ? 'X' : null; if (nx) mm[k] = nx; else delete mm[k]; this.setState({ marks: mm }); };
+    const setMark = (k, val) => { const mm = { ...st.marks }; if (mm[k] === val) delete mm[k]; else mm[k] = val; this.setState({ marks: mm }); };
+    const listGroups = LS.map((l, li) => {
+      const done = l.who.filter((_, si) => st.marks[li + '-' + si]).length;
+      return { time: l.t, name: l.name, teacher: TEACH[li], kind: KIND[li][0], cbg: KIND[li][1], cink: KIND[li][2], bar: MILD[KIND[li][2]] || KIND[li][2], progress: done === l.n ? '체크 완료' : '미체크 ' + (l.n - done) + '명', sink: done === l.n ? '#1E6B3A' : '#8A4A0B',
+        rows: l.who.map(([name, g], si) => { const k = li + '-' + si, m = st.marks[k], S = SM[m]; return { name, grade: g, gbg: GR[g][0], gink: GR[g][1], note: NOTES[k] || '', status: S ? S[0] : '미체크', sbg: S ? S[1] : '#EFEEEB', sink: S ? S[2] : '#4A4842', on: (k === selK && !st.none), bg: (k === selK && !st.none) ? '#F4F6FC' : 'transparent', aria: name + ' ' + l.name + ' ' + (S ? S[0] : '미체크'), pick: () => { this.setState({ sel: [li, si], aside: true, none: false }); if (typeof document !== 'undefined') setTimeout(() => { const e = document.getElementById('chkScroll'); if (!e) return; e.scrollTo({ left: Math.max(0, px + CW / 2 - (e.clientWidth + AX) / 2), behavior: 'smooth' }); }, 60); } }; }) };
+    });
+    const sl = LS[st.sel[0]], sName = sl.who[st.sel[1]][0], sM = st.marks[selK];
+    const selBtns = [['A', '출석'], ['L', '지각'], ['X', '결석']].map(([c, label]) => { const on = sM === c; return { label, on, bg: on ? SM[c][1] : '#FFFFFF', ink: on ? SM[c][2] : '#2E2D29', line: on ? SM[c][2] : '#CFCCC5', w: on ? 700 : 500, pick: () => setMark(selK, c) }; });
+    const NEXT = { undefined: 'A', A: 'L', L: 'X', X: undefined };
+    const SMAP = { A: ['출석', '#DDF1E3', '#1E6B3A', '#1E6B3A'], L: ['지각', '#FDEBD9', '#8A4A0B', '#8A4A0B'], X: ['결석', '#FBE4E1', '#9B2C20', '#9B2C20'] };
+    const cards = [], bands = []; let pinN = 0, ci = 0; const pinCards = [];
+    const ord = []; LS.forEach((l, li) => l.who.forEach((w, si) => { const mm = st.marks[li + '-' + si], na = (l.s - T0) * hh, nhh = Math.max(96, (l.e - l.s) * hh - 4); ord.push({ pin: mm !== 'A', a: mm !== 'A' ? na : na + nhh, d: mm !== 'A' ? nhh : 80 }); }));
+    const goneAt = (S, n) => { let g = 0; for (let j = 0; j < n; j++) { const o = ord[j], t = Math.max(0, Math.min(1, (S - o.a) / o.d)); g += t * t * (3 - 2 * t); } return g; }; const cnt = { A: 0, L: 0, X: 0, N: 0 };
+    LS.forEach((l, li) => {
+      const past = l.e <= NOW, op = past ? 0.55 : 1;
+      bands.push({ left: laneX[lane[li]] - 4, top: (l.s - T0) * hh - 2, width: l.n * (CW + GAP) + 4, height: Math.max((l.e - l.s) * hh + 4, 52), band: l.band, op });
+      l.who.forEach(([name, g, wc], si) => {
+        const m = st.marks[li + '-' + si]; const S = SMAP[m];
+        cnt[m || 'N']++;
+        {
+          const nat = (l.s - T0) * hh, nh = Math.max(wc ? 44 : 32, (l.e - l.s) * hh - 4), nb = nat + nh, selOn = st.sel[0] === li && st.sel[1] === si && (st.clsSel === null || st.clsSel === undefined) && !st.none;
+          const sc = st.sc + 220, myI = ci++, colX = AX + 8 + (myI - goneAt(m !== 'A' && nat < sc ? nat : sc, myI)) * (CW + GAP), MINH = 74, LINEY = 96;
+          const sb = m === 'A' ? ['#1E6B3A', '#FFFFFF', '#1E6B3A'] : m === 'L' ? ['#8A4A0B', '#FFFFFF', '#8A4A0B'] : m === 'X' ? ['#9B2C20', '#FFFFFF', '#9B2C20'] : ['#FFFFFF', '#4A4842', '#CFCCC5'];
+          let px = colX; const base = { name: name.replace(/^예시 /, ''), cls: l.name, time: l.t, w: CW, bg: l.bg, line: MILD[l.ink] || l.ink, bw: 0, z: 2, sh: selOn ? '0 0 0 2px ' + accent : '0 1px 3px rgba(31,30,27,0.12)', status: S ? S[0] : '미체크', sbg: sb[0], sink: sb[1], sbd: sb[2], dot: () => cycle(li + '-' + si), dotAria: name + ' 출결 바꾸기 (지금 ' + (S ? S[0] : '미체크') + ')', sub: wc || '', subDisp: wc ? 'block' : 'none', glyph: m === 'A' ? '✓' : m === 'L' ? '!' : m === 'X' ? '×' : '', dotBg: m === 'A' ? '#2E9E57' : m === 'L' ? '#E8B720' : m === 'X' ? '#D8483A' : 'transparent', dotInk: m === 'L' ? '#5A4300' : '#FFFFFF', dotBd: m ? '0' : '1.5px dashed #8D8A82', aria: name + ' ' + l.name + ' ' + (S ? S[0] : '미체크'),
+            pick: () => this.setState({ sel: [li, si], aside: true, none: false }) };
+          if (m !== 'A' && nat < sc) {
+            // 출석이 아닌 카드: 시간선에 닿는 순간 원래 크기 그대로, 지나가는 만큼 위 공간 칸 크기로 줄며 끌려 들어감
+            const t = Math.max(0, Math.min(1, (sc - nat) / (nb - nat))), e = t * t * (3 - 2 * t), ntop = nat - st.sc;
+            const slotX = AX + 8 + (pinN++) * (CW + GAP); px = slotX;
+            pinCards.push({ ...base, left: colX + (slotX - colX) * e, top: ntop + (8 - ntop) * e, h: nh, op: 1 });
+          } else {
+            px = colX; cards.push({ ...base, left: colX, top: nat, h: nh, op: nb < sc ? Math.max(0, 1 - (sc - nb) / 60) : 1 });
+          }
+        }
+      });
+    });
+    const vtTop = st.sc + 220 - 8; const vt = T0 + (st.sc + 220) / hh; let vh = Math.floor(vt), vm = Math.round((vt - vh) * 6) * 10; if (vm === 60) { vh += 1; vm = 0; }
+    const viewTime = vh + ':' + (vm < 10 ? '0' : '') + vm;
+    const dd = new Date(2026, 11, 9 + st.dayOff), DK = ['일', '월', '화', '수', '목', '금', '토'];
+    const dateLabel = dd.getFullYear() + '.' + String(dd.getMonth() + 1).padStart(2, '0') + '.' + String(dd.getDate()).padStart(2, '0') + ' (' + DK[dd.getDay()] + ')';
+    const goNowFn = () => { if (typeof document !== 'undefined') { const e = document.getElementById('chkScroll'); if (e) e.scrollTo({ top: Math.max(0, (NOW - T0) * hh - 220), behavior: 'smooth' }); } };
+    const VI = { 목록: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01', 타임라인: 'M12 6v6l4 2M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z' };
+    const mkv = (label, key) => { const on = st.view === key; return { label, on, icon: VI[label], bg: on ? '#F4F6FC' : '#FFFFFF', line: on ? accent : '#CFCCC5', bw: on ? 2 : 1, ink: on ? accent : '#2E2D29', weight: on ? 700 : 500, pick: () => this.setState({ view: key }) }; };
+    return {
+      listGroups, asideTitle: sName, asideSub: sl.t + ' · ' + sl.name, selBtns, goPrev: () => this.setState({ dayOff: st.dayOff - 1 }), goNext: () => this.setState({ dayOff: st.dayOff + 1 }), vtTop, tlPin: pinCards, noPin: pinCards.length === 0, viewTime, dateLabel, nowDisp: st.dayOff === 0 ? "block" : "none", showGo: st.dayOff !== 0 || st.view === "line", goLabel: st.dayOff === 0 ? "지금 시각으로" : "오늘", goBtn: st.dayOff === 0 ? goNowFn : () => this.setState({ dayOff: 0 }),
+      onScroll: (e) => { const t = e && e.target ? e.target.scrollTop : 0; if (Math.abs(t - st.sc) >= 1) this.setState({ sc: t }); },
+      isList: st.view === 'list', isLine: st.view === 'line', cfgOpen: st.cfg, cfgBg: st.cfg ? '#EFEEEB' : 'transparent', toggleCfg: () => this.setState({ cfg: !st.cfg }),
+      viewOpts: [mkv('목록', 'list'), mkv('타임라인', 'line')], toolsA: v.tools.slice(0, 4),
+      zoomLabel: ['1시간', '30분', '15분'][st.zoom], zoomIn: () => this.setState({ zoom: Math.min(2, st.zoom + 1) }), zoomOut: () => this.setState({ zoom: Math.max(0, st.zoom - 1) }),
+      goNow: () => { if (typeof document !== 'undefined') { const e = document.getElementById('chkScroll'); if (e) e.scrollTo({ top: Math.max(0, (NOW - T0) * hh - 220), behavior: 'smooth' }); } }, tlH: HR * hh + 1000, tlW: laneX[laneX.length - 1] + laneW[laneW.length - 1] + 16,
+      tlHours: Array.from({ length: HR }, (_, i) => ({ top: i * hh, h: hh, label: (T0 + i) + ':00', half: hh / 2 })),
+      tlLessons: [], tlCards: cards, nowTop: (NOW - T0) * hh, nowLabel: '17:50 지금',
+      tlSummary: [
+        { label: '출석', n: cnt.A, bg: '#DDF1E3', ink: '#1E6B3A', icon: 'M20 6 9 17l-5-5' },
+        { label: '지각', n: cnt.L, bg: '#FDEBD9', ink: '#8A4A0B', icon: 'M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z' },
+        { label: '결석', n: cnt.X, bg: '#FBE4E1', ink: '#9B2C20', icon: 'M18 6 6 18M6 6l12 12' },
+        { label: '미체크', n: cnt.N, bg: '#EFEEEB', ink: '#4A4842', icon: 'M5 12h14' }
+      ]
+    };
+  }
+
+  renderVals() {
+    const v = Object.assign({}, this.shellVals(), this.boardVals());
+    Object.assign(v, this.lineVals(v));
+    v.bgClick = (e) => { const t = e && e.target; if (t && t.closest && t.closest('button,a,input,textarea,select,label,tr,article,[role=tab],[data-sel]')) return; this.setState({ none: true, aside: false, clsSel: null }); };
+    if (v.rows) v.rows = v.rows.map(r => ({ ...r, pick: () => { if (r.pick) r.pick(); this.setState({ aside: true, none: false }); } }));
+    v.tabs = ['오늘', '지난 기록'].map((label, i) => ({ label, on: i === 0, line: i === 0 ? v.accent : 'transparent', ink: i === 0 ? '#1F1E1B' : '#6B6962', weight: i === 0 ? 700 : 500, pick: () => {} }));
+    return v;
+  }
+}
+</script>
+</body>
+</html>

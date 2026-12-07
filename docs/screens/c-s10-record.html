@@ -1,0 +1,118 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>공용 개별 페이지 C-S10</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0;overflow-x:hidden}
+html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
+*:hover{scrollbar-color:#CFCCC5 transparent}
+*::-webkit-scrollbar{width:8px;height:8px;background:transparent}
+*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent}
+*::-webkit-scrollbar-thumb{background:transparent;border-radius:4px}
+*:hover::-webkit-scrollbar-thumb{background:#CFCCC5}
+button,input,textarea{font-family:inherit}
+</style>
+</head><body style="margin:0"><template id="tpl">
+<div style="position:relative;width:1920px;height:1080px;overflow:hidden;font-family:'Noto Sans KR',system-ui,sans-serif;color:#1F1E1B;background:#F7F7F5">
+<dc-import name="Shell" main="1" sub="0" crumb-main="학생" crumb-sub="학생" room-name="김서연" room-sub="학생 · 서현중 · 중2" hint-size="1920px,1080px"></dc-import>
+<div style="position:absolute;left:281px;right:340px;top:56px;bottom:0;display:flex;flex-direction:column;background:#FFFFFF">
+<div aria-label="페이지 상단 막대" style="height:44px;flex:none;box-sizing:border-box;padding:0 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #EFEEEB;font-size:13px;color:#6B6962"><span>학생</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 6l6 6-6 6"></path></svg><span style="color:#1F1E1B;font-weight:500">김서연</span><span style="flex:1"></span><span style="padding:2px 8px;border-radius:6px;background:#EFEEEB;font-size:12px;color:#2E2D29">수정됨 오늘 오후 2:10</span><button type="button" aria-label="더보기" style="width:32px;height:32px;border:0;background:transparent;color:#2E2D29;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button></div>
+<div style="flex:1;min-height:0;overflow:auto"><div style="box-sizing:border-box;max-width:900px;margin:0 auto;padding:40px 48px 64px;display:flex;flex-direction:column;gap:28px">
+<div aria-label="페이지 머리" style="display:flex;flex-direction:column;gap:14px"><span style="width:72px;height:72px;border-radius:16px;background:#E1EAFB;color:#2349A3;display:flex;align-items:center;justify-content:center"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg></span><h1 style="margin:0;font-size:36px;line-height:1.3;font-weight:700">김서연</h1></div>
+<section aria-label="속성" style="display:flex;flex-direction:column;gap:2px">
+<div style="display:flex;align-items:center;min-height:36px;padding:2px 6px;border-radius:6px"><span style="width:150px;flex:none;display:flex;align-items:center;gap:8px;font-size:13px;color:#6B6962"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 11l4 4 4-4"></path></svg>상태</span><div style="flex:1;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px"><span style="padding:3px 8px;border-radius:6px;font-size:12px;font-weight:500;background:#DDF1E3;color:#1E6B3A;white-space:nowrap">재원</span></div></div>
+<div style="display:flex;align-items:center;min-height:36px;padding:2px 6px;border-radius:6px"><span style="width:150px;flex:none;display:flex;align-items:center;gap:8px;font-size:13px;color:#6B6962"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M4 12h16M4 17h10"></path></svg>학교 · 학년</span><div style="flex:1;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px"><span>서현중</span><span style="padding:3px 8px;border-radius:6px;font-size:12px;font-weight:500;background:#E1EAFB;color:#2349A3;white-space:nowrap">중2</span></div></div>
+<div style="display:flex;align-items:center;min-height:36px;padding:2px 6px;border-radius:6px"><span style="width:150px;flex:none;display:flex;align-items:center;gap:8px;font-size:13px;color:#6B6962"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"></path></svg>연락처</span><div style="flex:1;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px"><span>010-0000-0001 (예시)</span></div></div>
+<div style="display:flex;align-items:center;min-height:36px;padding:2px 6px;border-radius:6px"><span style="width:150px;flex:none;display:flex;align-items:center;gap:8px;font-size:13px;color:#6B6962"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4"></path></svg>등록일</span><div style="flex:1;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px"><span>2026.03.02</span></div></div>
+<sc-if value="{{propsOpen}}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:2px">
+<div style="display:flex;align-items:center;min-height:36px;padding:2px 6px;border-radius:6px"><span style="width:150px;flex:none;display:flex;align-items:center;gap:8px;font-size:13px;color:#6B6962"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>수강 반</span><div style="flex:1;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px"><span style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 6px;border-radius:6px;border:1px solid #E3E1DC;background:#FFFFFF;font-size:13px;color:#1F1E1B;white-space:nowrap"><span style="width:8px;height:8px;border-radius:2px;background:#2349A3"></span>중2 수학 A반</span><span style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 6px;border-radius:6px;border:1px solid #E3E1DC;background:#FFFFFF;font-size:13px;color:#1F1E1B;white-space:nowrap"><span style="width:8px;height:8px;border-radius:2px;background:#8A4A0B"></span>중2 영어 클리닉</span></div></div>
+<div style="display:flex;align-items:center;min-height:36px;padding:2px 6px;border-radius:6px"><span style="width:150px;flex:none;display:flex;align-items:center;gap:8px;font-size:13px;color:#6B6962"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg>담당 강사</span><div style="flex:1;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px"><span style="display:inline-flex;align-items:center;gap:6px;font-size:13px"><span style="width:22px;height:22px;border-radius:50%;background:#E1EAFB;color:#2349A3;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700">양</span>양가윤</span></div></div>
+<div style="display:flex;align-items:center;min-height:36px;padding:2px 6px;border-radius:6px"><span style="width:150px;flex:none;display:flex;align-items:center;gap:8px;font-size:13px;color:#6B6962"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M4 12h16M4 17h10"></path></svg>보호자 메모</span><div style="flex:1;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px"><span style="font-size:14px;color:#A7A49C">비어 있음</span></div></div>
+<div style="display:flex;align-items:center;min-height:36px;padding:2px 6px;border-radius:6px"><span style="width:150px;flex:none;display:flex;align-items:center;gap:8px;font-size:13px;color:#6B6962"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4"></path></svg>퇴원 예정일</span><div style="flex:1;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px"><span style="font-size:14px;color:#A7A49C">비어 있음</span></div></div>
+</div></sc-if>
+<button type="button" onClick="{{toggleProps}}" aria-expanded="{{propsOpen}}" style="align-self:flex-start;margin-top:4px;height:32px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:#6B6962;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 6l6 6-6 6"></path></svg>{{propsLabel}}</button>
+</section>
+<div style="height:1px;background:#E3E1DC"></div>
+<section aria-label="본문" style="display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:22px;line-height:1.4;font-weight:700">학습 메모</h2>
+<p style="margin:0;font-size:15px;line-height:1.8;color:#2E2D29">수학은 도형 단원에서 질문이 많고, 영어는 듣기 비중을 높여 달라는 요청이 있었습니다. 숙제는 월요일에 모아서 확인합니다.</p>
+<div style="display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.8"><span style="width:16px;height:16px;margin-top:5px;border:1.5px solid #CFCCC5;border-radius:4px;flex:none"></span><span>12월 중간 상담 일정 잡기</span></div>
+<div style="display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:8px;background:#F7F7F5;font-size:14px;line-height:1.7;color:#2E2D29"><span style="color:#6B6962"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></span><span>보호자 연락은 오후 6시 이후로 합니다. (예시)</span></div>
+</section>
+<section aria-label="관련 목록" style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;font-size:18px;font-weight:700">관련 목록</h2><span style="padding:2px 8px;border-radius:12px;background:#EFEEEB;font-size:12px;color:#2E2D29">{{rowCount}}</span><span style="flex:1"></span><button type="button" style="height:32px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:#2F4FA8;font-size:13px;font-weight:500;cursor:pointer">+ 새로 추가</button></div>
+<div role="tablist" aria-label="관련 목록 보기" style="display:flex;gap:2px;border-bottom:1px solid #E3E1DC"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" onClick="{{t.pick}}" aria-selected="{{t.on}}" style="height:40px;box-sizing:border-box;padding:0 12px;border:0;border-bottom:2px solid {{t.line}};background:transparent;cursor:pointer;color:{{t.ink}};font-size:14px;font-weight:{{t.weight}};margin-bottom:-1px">{{t.label}}</button></sc-for></div>
+<div style="border:1px solid #E3E1DC;border-radius:12px;overflow:hidden"><sc-for list="{{rows}}" as="r" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:{{r.top}};font-size:14px"><span style="flex:1;min-width:0;font-weight:500">{{r.name}}</span><span style="width:220px;color:#6B6962;font-size:13px">{{r.sub}}</span><span style="padding:3px 8px;border-radius:6px;font-size:12px;font-weight:500;background:{{r.bg}};color:{{r.ink}};white-space:nowrap">{{r.tag}}</span></div></sc-for></div>
+</section>
+<section aria-label="댓글·기록" style="display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:18px;font-weight:700">댓글 · 기록</h2>
+<div style="display:flex;gap:10px;align-items:flex-start"><span style="width:32px;height:32px;flex:none;border-radius:50%;background:#E1EAFB;color:#2349A3;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">양</span><div style="flex:1;display:flex;flex-direction:column;gap:4px"><div style="font-size:12px;color:#6B6962"><b style="font-size:13px;color:#1F1E1B">양가윤</b> · 오늘 오후 2:10</div><div style="padding:10px 12px;border-radius:12px;background:#F7F7F5;font-size:14px;line-height:1.7">이번 주 숙제를 모두 제출했습니다.</div></div></div>
+<div style="display:flex;gap:10px;align-items:flex-start"><span style="width:32px;height:32px;flex:none;border-radius:50%;background:#FDEBD9;color:#8A4A0B;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">윤</span><div style="flex:1;display:flex;flex-direction:column;gap:4px"><div style="font-size:12px;color:#6B6962"><b style="font-size:13px;color:#1F1E1B">윤세아</b> · 어제 오후 5:40</div><div style="padding:10px 12px;border-radius:12px;background:#F7F7F5;font-size:14px;line-height:1.7">영어 클리닉 시간을 금요일로 옮겼습니다.</div></div></div>
+<div style="display:flex;gap:8px;align-items:center"><span style="flex:1;height:44px;box-sizing:border-box;border:1px solid #CFCCC5;border-radius:8px;padding:0 12px;display:flex;align-items:center;font-size:14px;color:#6B6962">댓글을 입력하세요</span><button type="button" style="height:44px;padding:0 18px;border:0;border-radius:8px;background:#2F4FA8;color:#FFFFFF;font-size:14px;font-weight:500;cursor:pointer">등록</button></div>
+<div style="display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid #EFEEEB">
+<div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#6B6962"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2"></path></svg><span>상태를 신규문의에서 재원으로 바꿈 · 윤세아 · 2026.03.02</span></div>
+<div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#6B6962"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2"></path></svg><span>페이지를 만듦 · 윤세아 · 2026.02.24</span></div></div>
+</section>
+</div></div>
+</div>
+</div>
+</template><div id="out"></div><script>
+class DCLogic { constructor(p){ this.props = p || {}; this.state = {}; } setState(o, cb){ this.state = Object.assign({}, this.state, typeof o === 'function' ? o(this.state) : o); schedule(); if (cb) setTimeout(cb, 0); } }
+let C = null, comp = null, pend = false;
+function schedule(){ if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; draw(); }); }
+function get(sc, p){ p=p.trim(); if(p==='false')return false; if(p==='true')return true; if(p==='null')return null; const parts=p.split('.'); let cur; const first=parts[0]; for(let i=sc.length-1;i>=0;i--){ if(sc[i]&&Object.prototype.hasOwnProperty.call(sc[i],first)){cur=sc[i][first];break;} } for(let i=1;i<parts.length&&cur!=null;i++)cur=cur[parts[i]]; return cur; }
+function sub(str, sc){ return str.replace(/\{\{([^}]*)\}\}/g,(a,p)=>{const x=get(sc,p);return x==null?'':String(x);}); }
+function expand(node, sc, out){
+  if(node.nodeType===3){ out.appendChild(document.createTextNode(sub(node.nodeValue,sc))); return; }
+  if(node.nodeType!==1) return;
+  const tag=node.tagName.toLowerCase();
+  if(tag==='sc-if'){ const x=get(sc,(node.getAttribute('value')||'').replace(/[{}]/g,'')); if(x) for(const ch of node.childNodes) expand(ch,sc,out); return; }
+  if(tag==='sc-for'){ const list=get(sc,(node.getAttribute('list')||'').replace(/[{}]/g,''))||[]; const as=node.getAttribute('as'); for(const it of list){ const n={}; n[as]=it; for(const ch of node.childNodes) expand(ch,sc.concat([n]),out); } return; }
+  const e2 = node.namespaceURI==='http://www.w3.org/2000/svg' ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
+  for(const a of node.attributes){
+    if(a.name.indexOf('hint-')===0) continue;
+    if(/^on/i.test(a.name)){ const fn=get(sc,a.value.replace(/[{}]/g,'')); if(typeof fn==='function'){ const ev=a.name.slice(2).toLowerCase(); e2.addEventListener(ev, (e)=>fn(e)); } continue; }
+    const val=sub(a.value,sc);
+    if(a.name==='checked'||a.name==='disabled'||a.name==='selected'){ if(val==='false'||val==='') continue; }
+    try{ e2.setAttribute(a.name,val);}catch(e){}
+    if(a.name==='value' && 'value' in e2) e2.value = val;
+  }
+  for(const ch of node.childNodes) expand(ch,sc,e2);
+  out.appendChild(e2);
+}
+function pathOf(el, root){ const p=[]; while(el && el!==root){ const par=el.parentNode; if(!par) return null; p.unshift([].indexOf.call(par.childNodes, el)); el=par; } return el===root ? p : null; }
+function byPath(root, p){ let el=root; for(const i of p){ if(!el||!el.childNodes[i]) return null; el=el.childNodes[i]; } return el; }
+function draw(){
+  const holder=document.getElementById('out');
+  const ae=document.activeElement, ap=ae&&ae!==document.body?pathOf(ae,holder):null; let sel=null; try{ if(ap&&ae.selectionStart!=null) sel=[ae.selectionStart,ae.selectionEnd]; }catch(e){}
+  const scr=[]; holder.querySelectorAll('*').forEach(n=>{ if(n.scrollTop||n.scrollLeft){ const p=pathOf(n,holder); if(p) scr.push([p,n.scrollTop,n.scrollLeft]); } });
+  const v=comp.renderVals(); const frag=document.createElement('div');
+  const root=document.getElementById('tpl'); for(const ch of root.content.childNodes) expand(ch,[v],frag);
+  holder.innerHTML=''; while(frag.firstChild) holder.appendChild(frag.firstChild);
+  for(const [p,t,l] of scr){ const n=byPath(holder,p); if(n){ n.scrollTop=t; n.scrollLeft=l; } }
+  if(ap){ const n=byPath(holder,ap); if(n&&n.focus){ n.focus(); if(sel&&n.setSelectionRange) try{ n.setSelectionRange(sel[0],sel[1]); }catch(e){} } }
+}
+
+C = (function(){ 
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { propsOpen: true, tab: 0 }; }
+  renderVals() {
+    const st = this.state;
+    const names = ['수업', '출결', '수강료'];
+    const data = [
+      [['중2 수학 A반', '월·수 16:00–17:30', '수강 중', '#DDF1E3', '#1E6B3A'], ['중2 영어 클리닉', '금 18:00–19:00', '수강 중', '#DDF1E3', '#1E6B3A'], ['중1 수학 기초반', '2025.03 ~ 2025.12', '종료', '#EFEEEB', '#2E2D29']],
+      [['12월 2일 월', '중2 수학 A반', '출석', '#DDF1E3', '#1E6B3A'], ['11월 29일 금', '중2 영어 클리닉', '지각', '#FDEBD9', '#8A4A0B'], ['11월 27일 수', '중2 수학 A반', '출석', '#DDF1E3', '#1E6B3A']],
+      [['12월 수강료', '320,000원', '납부 완료', '#DDF1E3', '#1E6B3A'], ['11월 수강료', '320,000원', '납부 완료', '#DDF1E3', '#1E6B3A'], ['1월 수강료', '320,000원', '청구 예정', '#E1EAFB', '#2349A3']]
+    ];
+    const rows = data[st.tab].map((d, i) => ({ name: d[0], sub: d[1], tag: d[2], bg: d[3], ink: d[4], top: i === 0 ? '0' : '1px solid #EFEEEB' }));
+    return {
+      propsOpen: st.propsOpen,
+      propsLabel: st.propsOpen ? '속성 4개 접기' : '속성 4개 더 보기',
+      toggleProps: () => this.setState({ propsOpen: !st.propsOpen }),
+      tabs: names.map((n, i) => ({ label: n, on: i === st.tab, line: i === st.tab ? '#2F4FA8' : 'transparent', ink: i === st.tab ? '#1F1E1B' : '#6B6962', weight: i === st.tab ? 700 : 500, pick: () => this.setState({ tab: i }) })),
+      rows, rowCount: rows.length
+    };
+  }
+}
+; return Component; })();
+comp = new C({}); if (comp.componentDidMount) setTimeout(()=>comp.componentDidMount(),0); draw();
+</script></body></html>

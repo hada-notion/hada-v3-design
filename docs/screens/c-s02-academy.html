@@ -1,0 +1,88 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>C-S02 학원 선택</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
+*:hover{scrollbar-color:#CFCCC5 transparent}
+*::-webkit-scrollbar{width:8px;height:8px;background:transparent}
+*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent}
+*::-webkit-scrollbar-thumb{background:transparent;border-radius:4px}
+*:hover::-webkit-scrollbar-thumb{background:#CFCCC5}
+button,select{font-family:inherit}
+</style>
+</head><body style="margin:0"><template id="tpl">
+<div style="width:1920px;height:900px;box-sizing:border-box;display:flex;background:#F7F7F5;color:#1F1E1B;font-family:'Noto Sans KR',system-ui,sans-serif">
+<section aria-label="2 학원 선택" style="flex:1;position:relative;display:flex;align-items:center;justify-content:center">
+<span style="position:absolute;left:32px;top:28px;padding:3px 10px;border-radius:999px;background:#EFEEEB;font-size:12px;font-weight:500;color:#2E2D29">학원 선택 · 여러 학원에 속할 때만 (하나면 건너뜀)</span>
+<div style="width:440px;display:flex;flex-direction:column;gap:16px">
+<div aria-label="내 프로필" style="position:absolute;right:32px;top:18px;height:44px;display:flex;align-items:center;gap:8px;padding:0 6px"><span style="width:32px;height:32px;border-radius:50%;background:{{accent}};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">강</span><span style="font-size:13px;font-weight:500;white-space:nowrap">강하다</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6962" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></div>
+<div><div style="font-size:22px;font-weight:700">어느 학원으로 들어갈까요?</div><div style="font-size:13px;color:#6B6962;margin-top:4px">마지막으로 쓴 학원이 맨 위에 옵니다.</div></div>
+<sc-for list="{{academies}}" as="a" hint-placeholder-count="3">
+<button type="button" onClick="{{a.pick}}" style="box-sizing:border-box;border:1px solid #E3E1DC;border-radius:12px;background:#FFFFFF;width:100%;min-height:72px;padding:12px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;text-align:left;border:1px solid {{a.line}};background:{{a.bg}}">
+<span style="width:40px;height:40px;border-radius:10px;background:#E8EDF8;color:{{accent}};display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700">{{a.ini}}</span>
+<span style="flex:1;display:flex;flex-direction:column;line-height:1.4"><span style="font-size:15px;font-weight:700">{{a.name}}</span><span style="font-size:13px;color:#6B6962">{{a.sub}}</span></span>
+<span style="color:#6B6962" aria-hidden="true">›</span>
+</button>
+</sc-for>
+<div style="font-size:12px;color:#6B6962;line-height:1.6">고르면 그 학원의 마지막 관으로 열립니다. 다른 계정으로 로그인하려면 로그아웃하세요.</div>
+</div>
+</section>
+</div>
+</template><div id="out"></div><script>
+class DCLogic { constructor(p){ this.props = p || {}; this.state = {}; } setState(o, cb){ this.state = Object.assign({}, this.state, typeof o === 'function' ? o(this.state) : o); schedule(); if (cb) setTimeout(cb, 0); } }
+let C = null, comp = null, pend = false;
+function schedule(){ if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; draw(); }); }
+function get(sc, p){ p=p.trim(); if(p==='false')return false; if(p==='true')return true; if(p==='null')return null; const parts=p.split('.'); let cur; const first=parts[0]; for(let i=sc.length-1;i>=0;i--){ if(sc[i]&&Object.prototype.hasOwnProperty.call(sc[i],first)){cur=sc[i][first];break;} } for(let i=1;i<parts.length&&cur!=null;i++)cur=cur[parts[i]]; return cur; }
+function sub(str, sc){ return str.replace(/\{\{([^}]*)\}\}/g,(a,p)=>{const x=get(sc,p);return x==null?'':String(x);}); }
+function expand(node, sc, out){
+  if(node.nodeType===3){ out.appendChild(document.createTextNode(sub(node.nodeValue,sc))); return; }
+  if(node.nodeType!==1) return;
+  const tag=node.tagName.toLowerCase();
+  if(tag==='sc-if'){ const x=get(sc,(node.getAttribute('value')||'').replace(/[{}]/g,'')); if(x) for(const ch of node.childNodes) expand(ch,sc,out); return; }
+  if(tag==='sc-for'){ const list=get(sc,(node.getAttribute('list')||'').replace(/[{}]/g,''))||[]; const as=node.getAttribute('as'); for(const it of list){ const n={}; n[as]=it; for(const ch of node.childNodes) expand(ch,sc.concat([n]),out); } return; }
+  const e2 = node.namespaceURI==='http://www.w3.org/2000/svg' ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
+  for(const a of node.attributes){
+    if(a.name.indexOf('hint-')===0) continue;
+    if(/^on/i.test(a.name)){ const fn=get(sc,a.value.replace(/[{}]/g,'')); if(typeof fn==='function'){ const ev=a.name.slice(2).toLowerCase(); e2.addEventListener(ev, (e)=>fn(e)); } continue; }
+    const val=sub(a.value,sc);
+    if(a.name==='checked'||a.name==='disabled'||a.name==='selected'){ if(val==='false'||val==='') continue; }
+    try{ e2.setAttribute(a.name,val);}catch(e){}
+    if(a.name==='value' && 'value' in e2) e2.value = val;
+  }
+  for(const ch of node.childNodes) expand(ch,sc,e2);
+  out.appendChild(e2);
+}
+function pathOf(el, root){ const p=[]; while(el && el!==root){ const par=el.parentNode; if(!par) return null; p.unshift([].indexOf.call(par.childNodes, el)); el=par; } return el===root ? p : null; }
+function byPath(root, p){ let el=root; for(const i of p){ if(!el||!el.childNodes[i]) return null; el=el.childNodes[i]; } return el; }
+function draw(){
+  const holder=document.getElementById('out');
+  const ae=document.activeElement, ap=ae&&ae!==document.body?pathOf(ae,holder):null; let sel=null; try{ if(ap&&ae.selectionStart!=null) sel=[ae.selectionStart,ae.selectionEnd]; }catch(e){}
+  const scr=[]; holder.querySelectorAll('*').forEach(n=>{ if(n.scrollTop||n.scrollLeft){ const p=pathOf(n,holder); if(p) scr.push([p,n.scrollTop,n.scrollLeft]); } });
+  const v=comp.renderVals(); const frag=document.createElement('div');
+  const root=document.getElementById('tpl'); for(const ch of root.content.childNodes) expand(ch,[v],frag);
+  holder.innerHTML=''; while(frag.firstChild) holder.appendChild(frag.firstChild);
+  for(const [p,t,l] of scr){ const n=byPath(holder,p); if(n){ n.scrollTop=t; n.scrollLeft=l; } }
+  if(ap){ const n=byPath(holder,ap); if(n&&n.focus){ n.focus(); if(sel&&n.setSelectionRange) try{ n.setSelectionRange(sel[0],sel[1]); }catch(e){} } }
+}
+
+C = (function(){ 
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { res: 'ok', err: '', done: false, pick: 0 }; }
+  renderVals() {
+    const st = this.state, accent = this.props.accent ?? '#2F4FA8';
+    const E = { nouser: '이 Google 계정은 등록되어 있지 않습니다. 학원 관리자에게 초대를 요청하세요.', closed: '로그인 창이 닫혔습니다. 다시 시도해 주세요.', net: '연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.' };
+    return {
+      accent, res: st.res, err: st.err,
+      btnLabel: st.done ? 'Google 계정으로 로그인됨 ✓' : 'Google 계정으로 계속하기',
+      setRes: (e) => this.setState({ res: (e && e.target && e.target.value) || 'ok', err: '', done: false }),
+      go: () => this.setState(st.res === 'ok' ? { err: '', done: true } : { err: E[st.res], done: false }),
+      academies: [['새', '새봄학원', '본관 · 2관 · 최근 접속 오늘'], ['한', '한결학원', '본관 · 최근 접속 11월 28일']].map(([ini, name, sub], i) => ({
+        ini, name, sub, line: st.pick === i ? accent : '#E3E1DC', bg: st.pick === i ? '#F4F6FC' : '#FFFFFF', pick: () => this.setState({ pick: i })
+      }))
+    };
+  }
+}
+; return Component; })();
+comp = new C({}); if (comp.componentDidMount) setTimeout(()=>comp.componentDidMount(),0); draw();
+</script></body></html>

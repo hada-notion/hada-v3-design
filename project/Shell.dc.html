@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>공통 틀 부품</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0;overflow-x:hidden}
+html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
+*:hover{scrollbar-color:#CFCCC5 transparent}
+*::-webkit-scrollbar{width:8px;height:8px;background:transparent}
+*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent}
+*::-webkit-scrollbar-thumb{background:transparent;border-radius:4px}
+*:hover::-webkit-scrollbar-thumb{background:#CFCCC5}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width:100%;max-width:1920px;height:1080px;box-sizing:border-box;display:grid;grid-template-columns:{{sideW}}px minmax(0,1fr) 340px;grid-template-rows:56px 134px minmax(0,1fr);position:relative;background:#FFFFFF;color:#1F1E1B;font-family:'Noto Sans KR',system-ui,sans-serif;overflow:hidden">
+
+<!-- 1) 왼쪽 위 칸: 학원 칸 (메인 메뉴 칸 + 서브 메뉴 칸 위를 덮음) -->
+<div aria-label="학원·관 전환 칸" style="grid-column:1;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:0 {{headPad}}px;background:#FFFFFF;border-right:1px solid #E3E1DC;border-bottom:1px solid #E3E1DC;justify-content:{{headJustify}}">
+<span style="width:32px;height:32px;flex:none;border-radius:8px;background:#E8EDF8;color:{{accent}};display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700">새</span>
+<span style="flex:1;min-width:0;display:{{txt}};flex-direction:column;line-height:1.25"><span style="font-size:14px;font-weight:700;white-space:nowrap">새봄학원</span><span style="font-size:12px;color:#6B6962">본관</span></span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6962" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;display:{{txt}}"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path></svg>
+</div>
+
+<!-- 2) 상단 바: 이동 경로 (오른쪽 끝까지) -->
+<header aria-label="상단 바 · 이동 경로" style="grid-column:2 / 4;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 20px 0 12px;border-bottom:1px solid #E3E1DC;background:#FFFFFF">
+<button type="button" onClick="{{toggleSide}}" aria-label="{{sideLabel}}" aria-pressed="{{panelOn}}" style="width:40px;height:40px;flex:none;border:0;border-radius:8px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#2E2D29"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v18H3zM9 3v18"></path></svg></button>
+<nav aria-label="이동 경로" style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:14px;color:#6B6962;white-space:nowrap;overflow:hidden">
+<span>{{crumbMain}}</span><span aria-hidden="true">›</span><span style="color:#1F1E1B;font-weight:700">{{crumbSub}}</span>
+</nav>
+<div role="search" aria-label="검색 (Ctrl+K)" style="width:260px;height:36px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 8px 0 10px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;color:#6B6962"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35"></path></svg><span style="flex:1;font-size:13px">검색</span><span style="padding:2px 6px;border-radius:6px;background:#EFEEEB;color:#4A4842;font-size:12px;font-weight:500;white-space:nowrap">Ctrl K</span></div>
+<span style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#2E2D29" aria-label="알림"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"></path></svg></span>
+<div aria-label="지금 작업 중 5명" style="height:44px;display:flex;align-items:center;gap:10px;padding:0 10px"><span style="display:flex;align-items:center">
+<sc-for list="{{people}}" as="a" hint-placeholder-count="3"><span style="position:relative;width:32px;height:32px;box-sizing:border-box;border-radius:50%;border:2px solid #FFFFFF;margin-left:{{a.ml}}px;background:{{a.bg}};color:{{a.ink}};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">{{a.ini}}<span style="position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:#1E6B3A;border:2px solid #FFFFFF"></span></span></sc-for>
+<span style="margin-left:-8px;height:32px;min-width:32px;box-sizing:border-box;padding:0 6px;border-radius:16px;border:2px solid #FFFFFF;background:#EFEEEB;color:#2E2D29;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">+2</span></span><span style="font-size:13px;color:#2E2D29;white-space:nowrap">5명 작업 중</span></div>
+<span style="width:1px;height:24px;background:#E3E1DC"></span>
+<button type="button" onClick="{{toggleProf}}" aria-haspopup="menu" aria-expanded="{{profOpen}}" aria-label="내 프로필 메뉴" style="height:44px;display:flex;align-items:center;gap:8px;padding:0 6px;border:0;border-radius:8px;background:{{profBg}};cursor:pointer;font-family:inherit"><span style="width:32px;height:32px;border-radius:50%;background:{{accent}};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">강</span><span style="font-size:13px;font-weight:500;white-space:nowrap">강하다</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6962" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+</header>
+
+<sc-if value="{{profOpen}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{closeProf}}" aria-label="메뉴 닫기" style="position:absolute;inset:0;z-index:5;border:0;background:transparent;cursor:default"></button>
+<div role="menu" aria-label="내 프로필" style="position:absolute;z-index:6;right:16px;top:56px;width:280px;box-sizing:border-box;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;padding:6px;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;gap:12px;padding:10px 10px 12px">
+<span style="width:44px;height:44px;flex:none;border-radius:50%;background:{{accent}};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700">강</span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.4"><span style="font-size:15px;font-weight:700">강하다</span><span style="font-size:12px;color:#6B6962;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">admin@example.com</span></span>
+<span style="padding:2px 8px;border-radius:6px;background:#E1EAFB;color:#2349A3;font-size:12px;font-weight:500">관리자</span>
+</div>
+<div style="margin:0 10px 6px;padding:8px 10px;border-radius:8px;background:#F7F7F5;font-size:12px;color:#6B6962;line-height:1.5">새봄학원 · 본관<br>Google 계정으로 로그인됨</div>
+<span role="menuitem" style="height:40px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:8px;font-size:14px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg>내 프로필</span>
+<span role="menuitem" style="height:40px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:8px;font-size:14px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"></path></svg>알림 설정</span>
+<span role="menuitem" style="height:40px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:8px;font-size:14px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"></path></svg>도움말·문의</span>
+<span style="height:1px;background:#EFEEEB;margin:6px 4px"></span>
+<span role="menuitem" style="height:40px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:8px;font-size:14px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg>로그아웃</span>
+</div>
+</sc-if>
+
+<!-- 3) 좌: 메인 메뉴 칸 + 서브 메뉴 칸 -->
+<aside aria-label="사이드 메뉴" style="grid-column:1;grid-row:2 / 4;box-sizing:border-box;display:flex;min-height:0;border-right:1px solid #E3E1DC;overflow:hidden">
+<nav aria-label="메인 메뉴" style="width:80px;flex:none;box-sizing:border-box;padding:8px 6px;display:flex;flex-direction:column;gap:4px;background:#FFFFFF;border-right:{{railLine}}">
+<sc-for list="{{rail}}" as="m" hint-placeholder-count="7">
+<span style="height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:8px;font-size:12px;font-weight:{{m.weight}};color:{{m.ink}};background:{{m.bg}};white-space:nowrap">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{m.icon}}"></path></svg>{{m.label}}</span>
+</sc-for>
+<div style="flex:1"></div>
+<span style="height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:8px;font-size:12px;font-weight:500;color:#6B6962">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg>로그아웃</span>
+</nav>
+<div aria-label="서브 메뉴" style="width:200px;flex:none;display:{{panel}};flex-direction:column;box-sizing:border-box;padding:16px 12px 12px;background:#F7F7F5">
+<div style="padding:4px 12px 10px;font-size:12px;font-weight:500;color:#6B6962;white-space:nowrap">{{mainName}}</div>
+<div style="display:flex;flex-direction:column;gap:4px;flex:1">
+<sc-for list="{{subs}}" as="s" hint-placeholder-count="5">
+<span style="height:40px;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:{{s.weight}};background:{{s.bg}};white-space:nowrap">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{s.icon}}"></path></svg>{{s.label}}</span>
+</sc-for>
+</div>
+<span style="height:40px;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:8px;font-size:13px;color:#6B6962;white-space:nowrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>메뉴 편집</span>
+</div>
+</aside>
+
+
+<!-- 6) 우: 채팅 (상단 바 아래 전체 높이) -->
+<aside aria-label="채팅 · 항목별 스레드" style="grid-column:3;grid-row:2 / 4;box-sizing:border-box;display:flex;flex-direction:column;min-height:0;background:#F7F7F5;border-left:1px solid #E3E1DC">
+<div style="padding:12px 16px 0;display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;align-items:center"><div style="font-size:16px;font-weight:700;flex:1">채팅</div><span style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#2E2D29" aria-label="채팅 접기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span></div>
+<div role="tablist" aria-label="채팅 보기" style="display:flex;gap:4px;border-bottom:1px solid #E3E1DC">
+<sc-for list="{{ctabs}}" as="t" hint-placeholder-count="4"><span role="tab" aria-selected="{{t.on}}" style="height:40px;box-sizing:border-box;display:inline-flex;align-items:center;padding:0 10px;border-bottom:2px solid {{t.line}};color:{{t.ink}};font-size:13px;font-weight:{{t.weight}};margin-bottom:-1px;white-space:nowrap">{{t.label}}</span></sc-for>
+</div>
+</div>
+<div style="padding:10px 16px;background:#FFFFFF;border-bottom:1px solid #E3E1DC;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:10px">
+<span style="width:36px;height:36px;flex:none;border-radius:10px;background:#E1EAFB;color:#2349A3;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg></span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35"><span style="font-size:14px;font-weight:700">{{roomName}}</span><span style="font-size:12px;color:#6B6962">{{roomSub}}</span></span>
+<span style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#2E2D29" aria-label="알림"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"></path></svg></span>
+<span style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#2E2D29" aria-label="스레드 메뉴"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></span>
+</div>
+<div style="height:36px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid #E3E1DC;border-radius:8px;background:#F7F7F5;font-size:13px;color:#2E2D29"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path></svg>김서연<span style="color:#6B6962">›</span><span style="font-weight:700">재원</span><span style="flex:1"></span><span aria-hidden="true">↗</span></div>
+</div>
+<div style="flex:1;min-height:0;overflow:hidden;padding:16px;display:flex;flex-direction:column;gap:14px">
+<sc-for list="{{msgs}}" as="m" hint-placeholder-count="3">
+<div style="display:flex;flex-direction:column;gap:14px">
+<sc-if value="{{m.divider}}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:10px;font-size:12px;color:{{m.dcolor}}"><span style="flex:1;height:1px;background:{{m.dline}}"></span>{{m.divider}}<span style="flex:1;height:1px;background:{{m.dline}}"></span></div></sc-if>
+<div style="display:flex;gap:10px;align-items:flex-start">
+<span style="position:relative;width:32px;height:32px;flex:none;border-radius:50%;background:{{m.abg}};color:{{m.aink}};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">{{m.ini}}</span>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;align-items:flex-start">
+<div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#6B6962"><span style="font-size:13px;font-weight:700;color:#1F1E1B">{{m.who}}</span>{{m.at}}</div>
+<div style="max-width:100%;box-sizing:border-box;padding:10px 12px;border-radius:8px;font-size:14px;line-height:1.8;position:relative;overflow:hidden;background:{{m.bg}};box-shadow:0 1px 3px rgba(31,30,27,0.12)"><span style="display:{{m.stripe}};position:absolute;left:0;top:0;bottom:0;width:4px;background:#8DABE8"></span><sc-for list="{{m.parts}}" as="p" hint-placeholder-count="2"><span style="{{p.style}}"><sc-if value="{{p.icon}}" hint-placeholder-val="{{ false }}"><svg width="13" height="16" viewBox="4 2 16 20" fill="none" stroke="#1F1E1B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px;margin-right:2px"><path d="M14 3v4a1 1 0 0 0 1 1h4"></path><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"></path><path d="M9 9h1M9 13h6M9 17h6"></path></svg></sc-if>{{p.text}}</span></sc-for></div>
+<sc-if value="{{m.link}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:500;color:{{accent}}">{{m.link}}</span></sc-if>
+</div>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="padding:12px 16px 16px;border-top:1px solid #E3E1DC;background:#FFFFFF;display:flex;flex-direction:column;gap:8px">
+<div style="height:44px;box-sizing:border-box;border:1px solid #CFCCC5;border-radius:8px;padding:0 12px;display:flex;align-items:center;font-size:14px;color:#6B6962">댓글 쓰기…</div>
+<div style="display:flex;align-items:center;gap:8px">
+<span style="height:36px;display:flex;align-items:center;gap:6px;padding:0 10px;border-radius:18px;background:#E8EDF8;color:{{accent}};font-size:13px;font-weight:500"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle></svg>화면에서 가리키기</span>
+<span style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#2E2D29">@</span>
+<span style="flex:1"></span>
+<span style="height:44px;padding:0 18px;border-radius:8px;background:{{accent}};color:#FFFFFF;font-size:14px;font-weight:500;display:flex;align-items:center">보내기</span>
+</div>
+<div style="font-size:12px;color:#6B6962;line-height:1.5">Enter 보내기 · Shift+Enter 줄 바꿈 · @ 사람·정보 연결</div>
+</div>
+</aside>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"main":{"editor":"int","default":1,"min":0,"max":6},"sub":{"editor":"int","default":0,"min":0,"max":9},"crumbMain":{"editor":"text","default":""},"crumbSub":{"editor":"text","default":""},"roomName":{"editor":"text","default":"김서연"},"roomSub":{"editor":"text","default":"학생 · 서현중 · 중2"},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = '#2F4FA8';
+    const I = {
+      home: 'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10', cal: 'M3 4h18v18H3zM16 2v4M8 2v4M3 10h18',
+      check: 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11',
+      doc: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8',
+      folder: 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z',
+      user: 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+      userCheck: 'M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M8.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17 11l2 2 4-4',
+      chat: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z', send: 'M22 2 11 13M22 2l-7 20-4-9-9-4z',
+      phone: 'M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z',
+      book: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V4.5A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5z', trend: 'M23 6l-9.5 9.5-5-5L1 18M17 6h6v6',
+      repeat: 'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3', layers: 'M12 2 2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5',
+      card: 'M1 4h22v16H1zM1 10h22',
+      cog: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1',
+      award: 'M12 15a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM8.2 13.9 7 23l5-3 5 3-1.2-9.1', brief: 'M2 7h20v14H2zM16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2',
+      bell: 'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0', lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
+      mail: 'M3 5h18v14H3zM3 5l9 8 9-8', money: 'M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6'
+    };
+    // 서브 메뉴 초안: Notion 화면 구성 목록 '왼쪽 메인 메뉴 > 서브 메뉴' 칸 기준 (261206, 이름·배치는 확인 필요)
+    const menu = [
+      ['운영', [['홈', I.home], ['일정', I.cal], ['할 일', I.check], ['게시판', I.doc], ['자료실', I.folder]]],
+      ['학생', [['학생', I.user], ['상담', I.chat], ['연락처', I.phone], ['등록', I.userCheck], ['보고·안내', I.doc], ['발송', I.send]]],
+      ['수업', [['수업', I.book], ['시간표', I.cal], ['출석', I.check], ['보강', I.repeat], ['클래스', I.layers]]],
+      ['학습', [['교재', I.book], ['진도', I.trend], ['학습기록', I.doc], ['루틴', I.check], ['시험', I.award], ['성적', I.award]]],
+      ['재무', [['수강료', I.card], ['청구서', I.mail], ['결제', I.money], ['손익', I.trend]]],
+      ['직원', [['직원', I.brief], ['근무', I.cal]]],
+      ['설정', [['기준정보', I.cog], ['청구 항목', I.card], ['알림', I.bell], ['권한', I.lock]]]
+    ];
+    const RI = [I.home, 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8', I.cal, I.book, I.card, I.brief, I.cog];
+    const m = Math.max(0, Math.min(6, Number(this.props.main ?? 1))), s = Number(this.props.sub ?? 0);
+    const chip = (t, extra) => extra ? ({ text: t.replace(/^@/, '').replace(/ ↗$/, ''), style: 'font-weight:500;text-decoration:underline;text-underline-offset:3px', icon: true }) : ({ text: t, style: 'font-weight:500;color:' + accent });
+    const me = chip('@나'), A = chip('@김준영');
+    const info1 = chip('@윤민준 ↗', ';border:1px solid #CFCCC5'), info2 = chip('@서현중 중간고사 일정 ↗', ';border:1px solid #CFCCC5');
+    return {
+      accent, sideW: 281, txt: 'flex', panel: 'flex', panelOn: true, headPad: 24, headJustify: 'flex-start', railLine: '1px solid #E3E1DC',
+      sideLabel: '서브 메뉴 접기', toggleSide: () => {}, profOpen: false, profBg: 'transparent', toggleProf: () => {}, closeProf: () => {},
+      mainName: menu[m][0], crumbMain: this.props.crumbMain || menu[m][0], crumbSub: this.props.crumbSub || menu[m][1][s][0],
+      roomName: this.props.roomName ?? '김서연', roomSub: this.props.roomSub ?? '학생 · 서현중 · 중2',
+      rail: menu.map(([label], i) => ({ label, icon: RI[i], weight: i === m ? 700 : 500, ink: i === m ? accent : '#2E2D29', bg: i === m ? '#E8EDF8' : 'transparent' })),
+      subs: menu[m][1].map(([label, icon], j) => ({ label, icon, weight: j === s ? 700 : 500, bg: j === s ? '#E3E1DC' : 'transparent' })),
+      people: [['A', '#E1EAFB', '#2349A3'], ['B', '#DDF1E3', '#1E6B3A'], ['C', '#FDEBD9', '#8A4A0B']].map(([ini, bg, ink], i) => ({ ini, bg, ink, ml: i === 0 ? 0 : -8 })),
+      ctabs: ['이 화면', '전체', '안읽음', '내 멘션'].map((label, i) => ({ label, on: i === 0, line: i === 0 ? accent : 'transparent', ink: i === 0 ? '#1F1E1B' : '#6B6962', weight: i === 0 ? 700 : 500 })),
+      msgs: [
+        { divider: '오늘', dcolor: '#6B6962', dline: '#E3E1DC', who: '양가윤', at: '오후 3:12', ini: 'A', abg: '#E1EAFB', aink: '#2349A3', bg: '#FFFFFF', stripe: 'block', link: '', parts: [{ text: '다음 주 시험 범위를 ', style: '' }, info1, { text: ' 와 같게 맞췄어요. ', style: '' }, me, { text: ' 확인 부탁드려요.', style: '' }] },
+        { divider: '', dcolor: '', dline: '', who: '나', at: '오후 3:15', ini: '나', abg: accent, aink: '#FFFFFF', bg: '#E8EDF8', stripe: 'none', link: '', parts: [A, { text: ' 보강은 ', style: '' }, info2, { text: ' 끝나고 잡을게요.', style: '' }] },
+        { divider: '안 읽은 메시지 1개', dcolor: accent, dline: accent, who: '시스템', at: '오후 3:20', ini: '시', abg: '#EFEEEB', aink: '#2E2D29', bg: '#EFEEEB', stripe: 'none', link: '↗ 수학 A반 · 오늘 수업', parts: [{ text: '수학 A반 출석이 저장됐습니다.', style: '' }] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
