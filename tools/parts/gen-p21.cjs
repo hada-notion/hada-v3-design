@@ -16,8 +16,12 @@ const X = {
   board: '<path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="M7 21l5-5 5 5"/>', // 칠판(Lucide presentation)
   tie: '<path d="M9 2h6l-1.5 4h-3z"/><path d="M10.5 6L7 16.5 12 22l5-5.5L13.5 6"/>', // 넥타이(하다 전용, 매듭 + 날)
   calcheck: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/>',
-  gearL: '<path d="' + RI[6] + '"/>' // 지금 배포된 톱니(Lucide settings)
+  gearL: '<path d="' + RI[6] + '"/>', // 지금 배포된 톱니(Lucide settings)
+  slidersH: '<g transform="rotate(90 12 12)">' + J.sliders + '</g>' // Feather sliders를 90도 돌림(가로 막대 셋)
 };
+/* 대표가 정한 메뉴 바뀜(261208): 출결·보강 → 출결 · 보강 두 메뉴, 설정에 DB 관리 추가 */
+const PLAN = MENU.map(([g, items]) => [g, items.flatMap(([n, d]) => n === "출결·보강" ? [["출결", d, "출결·보강"], ["보강", d, "출결·보강"]] : [[n, d]]).concat(g === "설정" ? [["DB 관리", null, "새 메뉴"]] : [])]);
+const COUNT = PLAN.reduce((a, [, it]) => a + it.length, 0);
 const ic = (k) => X[k] || J[k] || (() => { throw new Error("아이콘 없음 " + k); })();
 const path1 = (d) => '<path d="' + d + '"/>';
 const svg = (inner, s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
@@ -26,18 +30,18 @@ const svg = (inner, s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24
 const NEW = {
   운영: [["홈", "home", ""], ["일정", "calendar", ""], ["할 일", "checksq", ""], ["기록장", "clip", "이전 판"], ["자료실", "folder", ""]],
   학생: [["학생", "user", ""], ["등록", "usercheck", "대표 261202 사람+체크"], ["상담", "msgc", "말풍선"], ["보고·안내", "filetext", "이전 판 보고서"], ["연락처·발송 이력", "phone", ""]],
-  수업: [["수업", "board", "큰 메뉴와 같음"], ["출결·보강", "calcheck", "사람+체크는 등록에"], ["클래스", "layers", "이전 판"], ["시간표", "grid", "칸 = 시간표"]],
-  학습: [["교재", "shelf", "이전 판 라이브러리(하다 전용 책꽂이)"], ["진도", "trendup", ""], ["학습기록", "edit3", "펜"], ["루틴", "repeat", ""], ["시험·성적", "award", ""]],
+  수업: [["수업", "board", "큰 메뉴와 같음"], ["출결", "usercheck", "대표 261202 사람+체크(등록과 같음 — 03 나)"], ["보강", "repeat", "이전 판"], ["클래스", "layers", "이전 판"], ["시간표", "grid", "칸 = 시간표"]],
+  학습: [["교재", "shelf", "이전 판 라이브러리(하다 전용 책꽂이)"], ["진도", "trendup", ""], ["학습기록", "edit3", "펜"], ["루틴", "checkcircle", "돌아가는 화살표는 보강에"], ["시험·성적", "award", ""]],
   재무: [["수강료", "cash", "이전 판"], ["청구·결제", "receipt", "이전 판 청구서"], ["손익", "piechart", "이전 판"]],
   직원: [["직원", "tie", "큰 메뉴와 같음"], ["근무·휴가", "clock", "이전 판"]],
-  설정: [["기준 정보", "sliders", "톱니는 큰 메뉴"], ["청구 항목", "tag", ""], ["알림", "bell", ""], ["권한", "lock", ""]]
+  설정: [["기준 정보", "slidersH", "조절 막대 90도(가로) — 톱니는 큰 메뉴"], ["청구 항목", "tag", ""], ["알림", "bell", ""], ["권한", "lock", ""], ["DB 관리", "database", "새 메뉴 · 이전 판"]]
 };
 const NEW_RAIL = ["home", null, "board", "bookopen", "receipt", "tie", "gearL"];
 /* 이전 로컬 판(12월 3일 판 menu.js)에서 같은 뜻 메뉴의 아이콘 — 없으면 null */
 const OLD = {
   "홈": ["home", "홈"], "일정": ["calendar", "일정"], "할 일": ["checksq", "할 일"], "기록장": ["clip", "기록장"], "자료실": ["folder", "자료실·양식"],
   "학생": ["user", "학생"], "등록": ["usercheck", "등록"], "상담": null, "보고·안내": ["filetext", "보고서"], "연락처·발송 이력": ["mail", "알림톡 발송함"],
-  "수업": ["edit3", "수업"], "출결·보강": ["usercheck", "출결 (보강 = 돌아가는 화살표)"], "클래스": ["layers", "클래스"], "시간표": ["gitcommit", "시즌"],
+  "수업": ["edit3", "수업"], "출결": ["usercheck", "출결"], "보강": ["repeat", "보강"], "DB 관리": ["database", "DB 관리"], "클래스": ["layers", "클래스"], "시간표": ["gitcommit", "시즌"],
   "교재": ["shelf", "라이브러리"], "진도": ["trendup", "진도"], "학습기록": ["clip", "학습기록"], "루틴": null, "시험·성적": ["award", "시험"],
   "수강료": ["cash", "수강료"], "청구·결제": ["receipt", "청구서"], "손익": ["piechart", "결제·손익"],
   "직원": ["users", "직원"], "근무·휴가": ["clock", "근무·휴가"],
@@ -60,8 +64,8 @@ const s1 = sec("01", "왼쪽 큰 메뉴 7개 — 실제 크기(아이콘 20px)",
 /* 02 하위 메뉴 표 */
 const head = `<div style="display:flex;gap:12px;align-items:center;font-size:12px;font-weight:700;color:${C.sub};padding:0 0 8px;border-bottom:1px solid ${C.line}">${cell("묶음", 70)}${cell("메뉴", 150)}${cell("지금 앱", 110)}${cell("이전 로컬 판", 260)}${cell("이번 안", 110)}<span style="flex:1">메모</span></div>`;
 let rows = "";
-MENU.forEach(([g, items]) => {
-  items.forEach(([name, d], j) => {
+PLAN.forEach(([g, items]) => {
+  items.forEach(([name, d, was], j) => {
     const nw = (NEW[g] || []).find((x) => x[0] === name);
     if (!nw) throw new Error("이번 안 없음 " + name);
     const o = OLD[name];
@@ -69,21 +73,22 @@ MENU.forEach(([g, items]) => {
     const SAME = { home: "home", cal: "calendar", check: "checksq", doc: "filetext", folder: "folder", user: "user", userCheck: "usercheck", phone: "phone", repeat: "repeat", layers: "layers", trend: "trendup", award: "award", bell: "bell", lock: "lock" };
     const changed = SAME[curName] !== nw[1];
     const oldCell = o ? `${svg(ic(o[0]), 20)}<span style="color:${C.sub};font-size:12px">${o[1]}</span>` : `<span style="color:#B4B2A9">—</span>`;
-    rows += `<div style="display:flex;gap:12px;align-items:center;font-size:13px;line-height:1.6;padding:7px 0;border-bottom:1px solid ${C.soft}">${cell(j === 0 ? `<b>${g}</b>` : "", 70)}${cell(name, 150)}${cell(svg(path1(d), 20), 110, "color:" + C.sub)}${cell(oldCell, 260)}${cell(svg(ic(nw[1]), 20), 110, changed ? `background:${C.hi};border-radius:6px;padding:4px 6px;box-sizing:border-box;color:${C.ink}` : "padding:4px 6px;box-sizing:border-box")}<span style="flex:1;color:${C.ink2}">${nw[2]}</span></div>`;
+    rows += `<div style="display:flex;gap:12px;align-items:center;font-size:13px;line-height:1.6;padding:7px 0;border-bottom:1px solid ${C.soft}">${cell(j === 0 ? `<b>${g}</b>` : "", 70)}${cell(name, 150)}${cell(d ? svg(path1(d), 20) + (was ? `<span style="font-size:11px">${was}</span>` : "") : `<span style="font-size:12px;color:${C.acc}">${was}</span>`, 110, "color:" + C.sub)}${cell(oldCell, 260)}${cell(svg(ic(nw[1]), 20), 110, changed ? `background:${C.hi};border-radius:6px;padding:4px 6px;box-sizing:border-box;color:${C.ink}` : "padding:4px 6px;box-sizing:border-box")}<span style="flex:1;color:${C.ink2}">${nw[2]}</span></div>`;
   });
 });
-const s2 = sec("02", "하위 메뉴 28개 — 지금 앱 · 이전 로컬 판 · 이번 안", head + rows,
+const s2 = sec("02", "하위 메뉴 " + COUNT + "개 — 지금 앱 · 이전 로컬 판 · 이번 안", head + rows,
   `주황 칸 = 지금 앱에서 바뀌는 곳. 이전 로컬 판 = 12월 3일 판(dev\\wt-v3-new layout-lab) 메뉴 중 같은 뜻의 메뉴. 이번 안은 한 화면 안에서 같은 아이콘을 두 번 쓰지 않음(묶음 이름과 같은 하위 메뉴는 큰 메뉴와 같은 아이콘).`);
 
 /* 03 고를 곳 */
 const sizes = (inner) => [16, 20, 24, 32].map((s) => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:52px">${svg(inner, s)}<span style="font-size:11px;color:${C.sub}">${s}px</span></div>`).join("");
 const opt = (label, body, note) => `<div style="flex:1;box-sizing:border-box;border:1px solid ${C.line};border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px"><span style="font-size:14px;font-weight:700">${label}</span><div style="display:flex;gap:10px;align-items:flex-end;color:${C.ink}">${body}</div><span style="font-size:12px;line-height:1.6;color:${C.sub}">${note}</span></div>`;
 const pair = (a, an, b, bn) => `<div style="display:flex;gap:18px;align-items:center"><span style="display:flex;align-items:center;gap:8px;font-size:13px">${svg(ic(a), 20)}${an}</span><span style="display:flex;align-items:center;gap:8px;font-size:13px">${svg(ic(b), 20)}${bn}</span></div>`;
-const s3 = sec("03", "대표 판단할 곳 3개",
+const s3 = sec("03", "대표 판단할 곳 4개",
   `<div style="display:flex;flex-direction:column;gap:16px">
 <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;font-weight:700">가. 설정 톱니 — 작게 볼 때 잘 보이는 쪽</span><div style="display:flex;gap:16px">${opt("A · 지금 배포(Lucide)", sizes(X.gearL), "이가 8개 · 둥근 모서리. 16px에서 이가 뭉개질 수 있음.")}${opt("B · 이전 판(Feather)", sizes(J.settings), "이가 굵고 꽃잎 꼴. 이전 판 아이콘과 같은 모음.")}</div></div>
-<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;font-weight:700">나. 등록 · 출결·보강</span><div style="display:flex;gap:16px">${opt("1안(이번 안)", pair("usercheck", "등록", "calcheck", "출결·보강"), "등록은 대표 261202대로 사람+체크, 출결·보강은 달력+체크 — 서로 다름.")}${opt("2안(이전 판 그대로)", pair("usercheck", "등록", "usercheck", "출결·보강"), "둘 다 사람+체크(대표 261202 두 결정). 묶음이 달라도 같은 아이콘 둘.")}${opt("3안", pair("userplus", "등록", "usercheck", "출결·보강"), "출결이 사람+체크, 등록은 사람+더하기.")}</div></div>
-<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;font-weight:700">다. 직원</span><div style="display:flex;gap:16px">${opt("넥타이(이번 안)", sizes(X.tie), "노션 메뉴(v3) DB 직원 아이콘과 같은 뜻. 하다 전용 그림.")}${opt("두 사람(이전 판)", sizes(J.users), "큰 메뉴 학생 아이콘과 같아져 구분이 안 됨.")}</div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;font-weight:700">나. 등록 · 출결 (출결 · 보강은 나눔 — 보강 = 돌아가는 화살표)</span><div style="display:flex;gap:16px">${opt("1안(이번 안 · 이전 판 그대로)", pair("usercheck", "등록", "usercheck", "출결"), "둘 다 사람+체크(대표 261202 두 결정). 묶음(학생 · 수업)이 달라도 같은 아이콘 둘.")}${opt("2안", pair("userplus", "등록", "usercheck", "출결"), "출결 = 사람+체크, 등록 = 사람+더하기 — 서로 다름.")}${opt("3안", pair("usercheck", "등록", "calcheck", "출결"), "등록 = 사람+체크, 출결 = 달력+체크.")}</div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;font-weight:700">다. 기준 정보 — 조절 막대 방향</span><div style="display:flex;gap:16px">${opt("세로(Feather 그대로)", sizes(J.sliders), "막대가 세로로 셋.")}${opt("가로 · 90도 돌림(이번 안)", sizes(X.slidersH), "같은 그림을 90도 돌림 — 막대가 가로로 셋.")}</div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;font-weight:700">라. 직원</span><div style="display:flex;gap:16px">${opt("넥타이(이번 안)", sizes(X.tie), "노션 메뉴(v3) DB 직원 아이콘과 같은 뜻. 하다 전용 그림.")}${opt("두 사람(이전 판)", sizes(J.users), "큰 메뉴 학생 아이콘과 같아져 구분이 안 됨.")}</div></div>
 </div>`, "");
 
 /* 04 실제 모습 — 큰 메뉴 + 하위 메뉴 판 7개 */
@@ -110,7 +115,7 @@ html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
 </style>
 </helmet>
 <div style="width:1920px;box-sizing:border-box;padding:48px 60px 64px;background:#F7F7F5;color:${C.ink};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
-<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:700">C-P21 · 메뉴 아이콘 — 큰 메뉴 7개 · 하위 메뉴 28개</span><span style="font-size:14px;color:${C.sub};line-height:1.7">바탕 = 이전 로컬 판과 같은 Feather 선 아이콘(굵기 1.8 · 둥근 끝) + 없는 것만 같은 꼴로 더함(칠판 · 넥타이 · 달력+체크). 하다 전용 그림(영수증 · 지폐 · 책꽂이)은 이전 판 것 그대로. 대표 261203 "아이콘이 너무 섬세하면 잘 안 보인다" — 03에서 크기별로 비교.</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:700">C-P21 · 메뉴 아이콘 — 큰 메뉴 7개 · 하위 메뉴 ${COUNT}개</span><span style="font-size:14px;color:${C.sub};line-height:1.7">바탕 = 이전 로컬 판과 같은 Feather 선 아이콘(굵기 1.8 · 둥근 끝) + 없는 것만 같은 꼴로 더함(칠판 · 넥타이 · 달력+체크). 하다 전용 그림(영수증 · 지폐 · 책꽂이)은 이전 판 것 그대로. 대표 261203 "아이콘이 너무 섬세하면 잘 안 보인다" — 03에서 크기별로 비교.</span></div>
 ${s1}
 ${s3}
 ${s2}
