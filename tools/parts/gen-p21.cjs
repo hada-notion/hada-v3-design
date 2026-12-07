@@ -5,12 +5,14 @@
 const fs = require("fs"), path = require("path"), cp = require("child_process");
 const DEV = path.join(__dirname, "../..");
 const J = require("./p21-icons.json");
+const PREV = JSON.parse(fs.readFileSync(path.join(__dirname, "p21-menu.json"), "utf8")); /* 매뉴얼 묶음(대표 261208, 앱 8634cb6)은 이 파일에 들어 있던 그림을 그대로 씀 */
+const MAN = PREV.menu.find((g) => g[0] === "매뉴얼");
 const scr = cp.execFileSync("git", ["show", "6ff8727:project/Screens.dc.html"], { cwd: DEV, maxBuffer: 1 << 26 }).toString();
 const grab = (re) => { const m = scr.match(re); if (!m) throw new Error("못 찾음 " + re); return m[1]; };
 const I = eval("(" + grab(/const I = (\{[\s\S]*?\n    \});/) + ")");
 const MENU = eval("(" + grab(/const menu = (\[[\s\S]*?\n    \]);/) + ")");
 const RI = eval("(" + grab(/const RI = (\[[^\n]*\]);/) + ")");
-const RAIL = ["운영", "학생", "수업", "학습", "재무", "직원", "설정"];
+const RAIL = ["운영", "학생", "수업", "학습", "재무", "직원", "설정", "매뉴얼"];
 
 /* 이번 안에서 새로 넣는 그림(Feather 굵기·꼴에 맞춤) */
 const X = {
@@ -24,10 +26,12 @@ const X = {
   // 사원증 — 대표 261208 첨부 이미지 꼴로 다시 그림: 얼굴 크게(r 2.6), 어깨가 카드 아랫선에 닿음, 오른쪽 줄 둘
   idcard: '<rect x="2" y="5" width="20" height="14" rx="2.5"/><circle cx="9" cy="11.2" r="2.6"/><path d="M4.8 19a4.6 4.6 0 0 1 8.4 0"/><path d="M15.5 10h2.5"/><path d="M15.5 14h2.5"/>',
   // 진도 — 대표 261208: ㄴ자 축(세로 y축 + 가로 x축) 위에 오르는 꺾은선 + 끝 화살표(노션 메뉴(v3) 진도 아이콘 꼴)
+  manRail: '<path d="' + PREV.rail[7] + '"/>',
+  man0: '<path d="' + MAN[1][0][1] + '"/>', man1: '<path d="' + MAN[1][1][1] + '"/>', man2: '<path d="' + MAN[1][2][1] + '"/>', man3: '<path d="' + MAN[1][3][1] + '"/>',
   chartaxes: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/><path d="M15 8h5v5"/>'
 };
 /* 대표가 정한 메뉴 바뀜(261208): 출결·보강 → 출결 · 보강 두 메뉴, 설정에 DB 관리 추가 */
-const PLAN = MENU.map(([g, items]) => [g, items.flatMap(([n, d]) => n === "출결·보강" ? [["출결", d, "출결·보강"], ["보강", d, "출결·보강"]] : n === "교재" ? [["라이브러리", d, "교재"]] : [[n, d]]).concat(g === "설정" ? [["DB 관리", null, "새 메뉴"]] : [])]);
+const PLAN = MENU.concat([["매뉴얼", MAN[1].map(([n]) => [n, null, "새 묶음"])]]).map(([g, items]) => [g, items.flatMap(([n, d, w]) => n === "출결·보강" ? [["출결", d, "출결·보강"], ["보강", d, "출결·보강"]] : n === "교재" ? [["라이브러리", d, "교재"]] : [[n, d, w]]).concat(g === "설정" ? [["DB 관리", null, "새 메뉴"]] : [])]);
 const COUNT = PLAN.reduce((a, [, it]) => a + it.length, 0);
 const ic = (k) => X[k] || J[k] || (() => { throw new Error("아이콘 없음 " + k); })();
 const path1 = (d) => '<path d="' + d + '"/>';
@@ -41,10 +45,11 @@ const NEW = {
   학습: [["라이브러리", "shelf", "이름 교재 → 라이브러리(대표 261208) · 하다 전용 책꽂이"], ["진도", "chartaxes", "ㄴ자 축 + 오르는 화살표(대표 261208)"], ["학습기록", "edit3", "펜"], ["루틴", "checkcircle", "돌아가는 화살표는 보강에"], ["시험·성적", "award", ""]],
   재무: [["수강료", "cash", "이전 판"], ["청구·결제", "receipt", "이전 판 청구서"], ["손익", "piechart", "이전 판"]],
   직원: [["직원", "briefcase", "서류가방(대표 261208 결정) — 큰 메뉴와 같음"], ["근무·휴가", "clock", "이전 판"]],
+  매뉴얼: [["처음 쓰기", "man0", "앱 사이드 그대로(8634cb6) · 들어가는 화살표"], ["매일 하는 일", "man1", "해 모양"], ["학부모 안내", "man2", "말풍선"], ["관리자", "man3", "방패"]],
   설정: [["기준 정보", "slidersH", "조절 막대 90도(가로) — 톱니는 큰 메뉴"], ["청구 항목", "tag", ""], ["알림", "bell", ""], ["권한", "lock", ""], ["DB 관리", "server", "새 메뉴 · 서버(대표 261208)"]]
 };
 /* 큰 메뉴 = 지금 배포 그대로(대표 261208 "메인은 지금안"), 직원만 사원증 꼴을 Lucide id-card로 */
-const NEW_RAIL = [null, null, null, null, null, "briefcase", null];
+const NEW_RAIL = [null, null, null, null, null, "briefcase", null, "manRail"];
 /* 이전 로컬 판(12월 3일 판 menu.js)에서 같은 뜻 메뉴의 아이콘 — 없으면 null */
 const OLD = {
   "홈": ["home", "홈"], "일정": ["calendar", "일정"], "할 일": ["checksq", "할 일"], "기록장": ["clip", "기록장"], "자료실": ["folder", "자료실·양식"],
@@ -62,10 +67,10 @@ const cell = (inner, w, extra) => `<span style="width:${w}px;flex:none;display:f
 
 /* 01 큰 메뉴 */
 const railCol = (title, icons, note) => `<div style="display:flex;flex-direction:column;gap:10px;align-items:center"><span style="font-size:13px;font-weight:700;color:${C.sub}">${title}</span><div style="width:80px;box-sizing:border-box;border:1px solid ${C.line};border-radius:12px;padding:10px 0;display:flex;flex-direction:column;gap:6px;align-items:center;background:#FFFFFF">${RAIL.map((r, i) => `<div style="width:64px;height:56px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:${C.ink2};${i === 0 ? "background:#E8EDF8;color:" + C.acc : ""}">${svg(icons[i], 20)}<span style="font-size:12px;${i === 0 ? "font-weight:700" : ""}">${r}</span></div>`).join("")}</div>${note ? `<span style="font-size:12px;color:${C.sub};text-align:center;line-height:1.6;max-width:200px">${note}</span>` : ""}</div>`;
-const nowRail = RI.map(path1);
+const nowRail = RI.map(path1).concat([path1(PREV.rail[7])]);
 const newRail = NEW_RAIL.map((k, i) => k ? ic(k) : path1(RI[i]));
-const s1 = sec("01", "왼쪽 큰 메뉴 7개 — 실제 크기(아이콘 20px)",
-  `<div style="display:flex;gap:56px;align-items:flex-start">${railCol("지금 배포", nowRail, "12월 8일 반영(칠판 · 펼친 책 · 영수증 · 사원증 · 톱니)")}${railCol("정한 안", newRail, "지금 배포 그대로, 직원만 서류가방")}</div>`,
+const s1 = sec("01", "왼쪽 큰 메뉴 8개 — 실제 크기(아이콘 20px)",
+  `<div style="display:flex;gap:56px;align-items:flex-start">${railCol("지금 배포", nowRail, "12월 8일 반영(칠판 · 펼친 책 · 영수증 · 사원증 · 톱니)")}${railCol("정한 안", newRail, "지금 배포 그대로, 직원만 서류가방 · 매뉴얼은 물음표 동그라미(앱 8634cb6)")}</div>`,
   "대표 261208 \"메인은 지금안으로\" · \"직원 briefcase로 — 결정\".");
 
 /* 02 하위 메뉴 표 */
@@ -128,7 +133,7 @@ const toD = (inner) => {
 const APP = { rail: NEW_RAIL.map((k, i) => k ? toD(ic(k)) : RI[i]), menu: RAIL.map((g) => [g, NEW[g].map(([nm, k]) => [nm, toD(ic(k))])]) };
 fs.writeFileSync(path.join(__dirname, "p21-menu.json"), JSON.stringify(APP, null, 1));
 
-/* 04 실제 모습 — 큰 메뉴 + 하위 메뉴 판 7개 */
+/* 04 실제 모습 — 큰 메뉴 + 하위 메뉴 판 8개 */
 const panel = (g, i) => `<div style="width:220px;box-sizing:border-box;border:1px solid ${C.line};border-radius:12px;background:#FFFFFF;padding:12px 10px;display:flex;flex-direction:column;gap:2px"><div style="display:flex;align-items:center;gap:8px;font-size:12px;color:${C.sub};padding:2px 10px 8px">${svg(newRail[i], 16)}${g}</div>${NEW[g].map(([n, k], j) => `<div style="height:40px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:8px;font-size:14px;color:${C.ink};${j === 0 ? "background:#E3E1DC;font-weight:700" : ""}">${svg(ic(k), 18)}${n}</div>`).join("")}</div>`;
 const s4 = sec("04", "이번 안 실제 모습 — 하위 메뉴 판(아이콘 18px · 글자 14px)",
   `<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">${RAIL.map(panel).join("")}</div>`, "");
@@ -152,7 +157,7 @@ html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
 </style>
 </helmet>
 <div style="width:1920px;box-sizing:border-box;padding:48px 60px 64px;background:#F7F7F5;color:${C.ink};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
-<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:700">C-P21 · 메뉴 아이콘 — 큰 메뉴 7개 · 하위 메뉴 ${COUNT}개</span><span style="font-size:14px;color:${C.sub};line-height:1.7">바탕 = 이전 로컬 판과 같은 Feather 선 아이콘(굵기 1.8 · 둥근 끝) + 없는 것만 같은 꼴로 더함(칠판 · 넥타이 · 달력+체크). 하다 전용 그림(영수증 · 지폐 · 책꽂이)은 이전 판 것 그대로. 대표 261203 "아이콘이 너무 섬세하면 잘 안 보인다" — 03에서 크기별로 비교.</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:700">C-P21 · 메뉴 아이콘 — 큰 메뉴 8개 · 하위 메뉴 ${COUNT}개</span><span style="font-size:14px;color:${C.sub};line-height:1.7">바탕 = 이전 로컬 판과 같은 Feather 선 아이콘(굵기 1.8 · 둥근 끝) + 없는 것만 같은 꼴로 더함(칠판 · 넥타이 · 달력+체크). 하다 전용 그림(영수증 · 지폐 · 책꽂이)은 이전 판 것 그대로. 대표 261203 "아이콘이 너무 섬세하면 잘 안 보인다" — 03에서 크기별로 비교.</span></div>
 ${s1}
 ${s3}
 ${s2}

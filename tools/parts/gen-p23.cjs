@@ -1,6 +1,6 @@
 // node gen-p23.cjs <out> [height] — C-P23 알림톡 미리보기 · 보내기 확인 · 발송 결과 줄
 const L = require("./parts-lib2.cjs");
-const { A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ERRB, OK, OKB, WARN, WARNB, INFO, INFOB, GRAY, ic, card, ul, well, st, note, tag, pop, dialog, dot, pill, tbl, btn, box2, page } = L;
+const { A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ERRB, OK, OKB, WARN, WARNB, INFO, INFOB, GRAY, ic, card, ul, well, st, note, tag, pop, dialog: dialog0, dot, pill, tbl, btn, box2, page } = L;
 
 const v = (t, k) => { const s = { fill: [SEL, INFO], name: [SEL, INFO], miss: [ERRB, ERR] }[k || "fill"]; return `<span style="background:${s[0]};color:${s[1]};border-radius:4px;padding:0 4px">${k === "name" ? `#{${t}}` : t}</span>`; };
 const sec = (t, lines) => `<div style="display:flex;flex-direction:column;gap:2px"><div style="font-size:12px;font-weight:700;color:${GRAY}">[${t}]</div>${lines.map((x) => `<div style="font-size:13px;line-height:1.7">• ${x}</div>`).join("")}</div>`;
@@ -25,6 +25,9 @@ const c01 = card("01", "알림톡 미리보기 — 네 가지", "보내기 확�
     "빈 값: 기본 문구가 정해진 구역은 기본 문구로 채우고, 정해지지 않은 필수 값만 빨강 \"값 없음\" — 그 학생은 보내기에서 빠지고 이유가 적힘(02).",
   ]), true);
 
+// 큰 창 머리 아래 선은 영역 경계 #E3E1DC(C-P17 · 점검 261208 E9), 아래 단추 줄 선은 행 선 그대로
+const dialog = (...a) => dialog0(...a).replace(`border-bottom:1px solid ${LN}`, `border-bottom:1px solid ${LBD}`);
+
 // 02 보내기 확인 창
 const who = (name, sub, kind) => {
   const k = { send: [OK, "보냄"], skip: [G, "이미 받음 · 건너뜀"], abs: [GRAY, "결석 · 제외"], no: [WARN, "연락처 없음 · 제외"] }[kind];
@@ -34,7 +37,7 @@ const memo = `<div style="display:flex;flex-direction:column;gap:6px"><span styl
 const confirm = dialog("수업 일정 안내 보내기", `<div style="display:flex;gap:16px;align-items:flex-start"><div style="flex:1;display:flex;flex-direction:column;gap:10px;min-width:0"><div style="font-size:13px;line-height:1.6"><b>12월 9일 (화) 17:00 중2 수학 A반</b><br><span style="color:${G}">학부모 5명에게 보냅니다 · 제외 2 · 건너뜀 1</span></div>${memo}<div style="border:1px solid ${LBD};border-radius:8px;overflow:hidden"><div style="padding:7px 10px;background:${BG};font-size:12px;color:${G}">받는 사람 8명</div>${[who("김서연", "어머니", "send"), who("윤민준", "어머니", "send"), who("고하준", "아버지", "send"), who("노서윤", "어머니", "send"), who("서시우", "어머니", "send"), who("권지우", "", "abs"), who("강하은", "", "no"), who("남궁도윤", "같은 일시로 받음", "skip")].join("")}</div></div><div style="display:flex;flex-direction:column;gap:8px;align-items:center">${phone({ title: "수업 일정 안내", body: lessonBody(), w: 280 })}<div style="display:flex;align-items:center;gap:8px">${btn("", "line", { icon: "left", px: 8 })}<span style="font-size:12px;color:${G}">1 / 5 · 김서연</span>${btn("", "line", { icon: "right", px: 8 })}</div></div></div>`,
   `<span style="flex:1;font-size:12px;color:${G}">보낸 뒤에는 되돌릴 수 없습니다</span>${L.textBtn("취소", G)}${btn("5명에게 보내기", "pri", { icon: "send", h: 40, fs: 14 })}`, 760);
 const c02 = card("02", "보내기 확인 창", "수업·출결 [수업 안내 전송] · 대상 고르기(C-P22) 다음 · 리포트·수강료 안내 보내기.",
-  "보내기는 늘 이 창의 파란 버튼 하나로만(예약·자동 보내기 없음). 왼쪽 = 무엇을·누구에게(제외·건너뜀 이유 포함), 오른쪽 = 지금 고른 사람의 실제 미리보기. 가운데 큰 창 폭 760, 덮개 200.",
+  "보내기는 늘 이 창의 파란 버튼 하나로만(예약·자동 보내기 없음). 왼쪽 = 무엇을·누구에게(제외·건너뜀 이유 포함), 오른쪽 = 지금 고른 사람의 실제 미리보기. 가운데 큰 창 폭 760, 덮개 200. 머리 아래 선은 #E3E1DC(영역 경계, 앱 큰 창 머리와 같음).",
   well(st("확인 창", confirm), true) + ul([
     "받는 사람 줄을 누르면 오른쪽 미리보기가 그 사람으로 바뀜(‹ › 로도 넘김, 파랑 바탕 = 지금 보는 사람). 제외된 사람도 눌러 볼 수 있지만 버튼 숫자에는 안 셈.",
     "제외 이유는 정해진 것만: 결석(수업 안내만, 휴강 안내는 포함) · 연락처 없음 · 빈 값. 건너뜀 = 같은 일시로 이미 받은 사람(수업 시간이 바뀌면 다시 0부터).",

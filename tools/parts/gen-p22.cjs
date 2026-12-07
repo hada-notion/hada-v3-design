@@ -1,7 +1,11 @@
 // node gen-p22.cjs <out> [height] — C-P22 대상 고르기(기간 → 묶음 → 개인 넣고 빼기)
 const L = require("./parts-lib2.cjs");
 const { KS } = require("./kbd.cjs");
-const { A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ERRB, OK, WARN, WARNB, INFO, INFOB, GRAY, ic, card, ul, well, st, note, chip, tag, pop, dot, tbl, cb, btn, range, page } = L;
+const { A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ERRB, OK, WARN, WARNB, INFO, INFOB, GRAY, ic, card, ul, well, st, note, chip, tag, pop, dot, tbl, btn: btn0, range, page } = L;
+// 체크박스 = 앱 값(16 · 둥글기 4 · 테두리 1.5 #8A877F, 점검 E22)
+const cb = (on, part) => `<span style="width:16px;height:16px;box-sizing:border-box;border-radius:4px;flex:none;display:inline-flex;align-items:center;justify-content:center;${on || part ? `background:${A};` : `border:1.5px solid #8A877F;background:#FFFFFF;`}">${on ? ic("check", 12, "#FFFFFF", 3) : part ? ic("minus", 12, "#FFFFFF", 3) : ""}</span>`;
+// 비활성 주 버튼 = #EFEEEB + #6B6962(점검 E13)
+const btn = (t, kind, o) => kind === "off" ? btn0(t, kind, o).replace(`color:${PH}`, `color:${G}`) : btn0(t, kind, o);
 
 const head = (n, t, sub, on) => `<div style="display:flex;align-items:center;gap:8px"><span style="width:20px;height:20px;border-radius:50%;box-sizing:border-box;${on ? `background:${A};color:#FFFFFF;` : `background:${SEL};color:${A};`}display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex:none">${n}</span><span style="font-size:13px;font-weight:700">${t}</span><span style="font-size:12px;color:${G}">${sub || ""}</span></div>`;
 const seg = (on) => `<div style="display:inline-flex;border:1px solid ${BD};border-radius:6px;overflow:hidden;font-size:12px">${["반", "학년", "상태"].map((t) => `<span style="padding:5px 12px;${t === on ? `background:${SEL};color:${A};font-weight:700;` : `color:${GRAY};`}">${t}</span>`).join(`<span style="width:1px;background:${BD}"></span>`)}</div>`;
@@ -90,7 +94,7 @@ const emptyBox = (iconName, t, sub, act) => `<div style="width:380px;box-sizing:
 const c05 = card("05", "빈 결과 · 막힘", "기간·묶음·찾기 결과가 없을 때.", "왜 없는지 + 다음에 할 일 하나. 빈 칸만 두지 않음.",
   well([
     st("기간에 수업 없음", emptyBox("cal", "이 기간에는 수업이 없습니다", "12월 25일 - 12월 25일 · 기간을 넓혀 보세요", L.textBtn("기간 바꾸기"))),
-    st("찾기 결과 없음", emptyBox("search", "'노서아'인 학생이 없습니다", "퇴원 학생은 상태 묶음에서 퇴원을 고르면 찾을 수 있습니다")),
+    st("찾기 결과 없음", emptyBox("search", "'노서아'에 맞는 학생이 없습니다", "퇴원 학생은 상태 묶음에서 퇴원을 고르면 찾을 수 있습니다")),
     st("이미 들어 있음", `<div style="width:380px;display:flex;flex-direction:column;gap:6px">${search("김서연", true)}${note("김서연 — 이미 대상입니다(중2 수학 A반 묶음). " + KS("Enter") + "를 눌러도 두 번 들어가지 않음.")}</div>`),
   ].join("")));
 

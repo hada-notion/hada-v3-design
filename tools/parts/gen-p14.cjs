@@ -1,5 +1,6 @@
 // node gen-p14.cjs <out.dc.html>  — C-P14 학생 추가 부품 시트 생성
 const fs = require("fs");
+const { KS } = require("./kbd.cjs");
 const A = "#2F4FA8", INK = "#1F1E1B", G = "#6B6962", BD = "#CFCCC5", LBD = "#E3E1DC", LN = "#EFEEEB", BG = "#F7F7F5", SEL = "#E8EDF8", PH = "#9A978F", RING = "#DCE5F8";
 const ERR = "#9B2C20", ERRB = "#FBE4E1", OK = "#1E6B3A", OKB = "#DDF1E3", WARN = "#8A4A0B", WARNB = "#FDEBD9", INFO = "#2349A3", INFOB = "#E1EAFB";
 const P = {
@@ -25,7 +26,7 @@ const nameIn = (v, mode, w = 240) => {
   const line = { empty: `2px solid ${A}`, typing: `2px solid ${A}`, rest: `1px solid ${LBD}`, hover: `1px solid ${BD}`, err: `2px solid ${ERR}` }[mode];
   const caret = mode === "empty" || mode === "typing" ? `<span style="display:inline-block;width:1.5px;height:22px;background:${INK};vertical-align:middle;margin-left:1px"></span>` : "";
   const txt = v ? `<span style="color:${INK}">${v}</span>${caret}` : `${caret}<span style="color:${PH}">새 학생</span>`;
-  return `<div style="width:${w}px;background:#FFFFFF;padding:12px 14px;border-radius:8px;border:1px solid ${LBD}"><div style="height:32px;box-sizing:border-box;font-size:20px;font-weight:700;line-height:30px;border-bottom:${line};white-space:nowrap;overflow:hidden">${txt}</div><div style="font-size:13px;color:${G};margin-top:2px">학생 · 새 항목</div>${mode === "err" ? `<div style="margin-top:6px">${errLine("이름을 적어야 저장됩니다.")}</div>` : ""}</div>`;
+  return `<div style="width:${w}px;background:#FFFFFF;padding:12px 14px;border-radius:8px;border:1px solid ${LBD}"><div style="height:32px;box-sizing:border-box;font-size:20px;font-weight:700;line-height:30px;border-bottom:${line};white-space:nowrap;overflow:hidden">${txt}</div><div style="font-size:13px;color:${G};margin-top:2px">학생 · 새 학생 · 저장 전</div>${mode === "err" ? `<div style="margin-top:6px">${errLine("이름을 적어야 저장됩니다.")}</div>` : ""}</div>`;
 };
 // 44px 입력칸
 const box = (v, mode, opt = {}) => {
@@ -55,7 +56,7 @@ const chips = (list) => `<div style="display:flex;flex-wrap:wrap;gap:6px">${list
 const toast = (t, act, bg = "#2E2D29", actInk = "#BFD0F5") => `<div style="width:340px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:10px;background:${bg};color:#FFFFFF;font-size:14px"><span style="flex:1">${t}</span>${act ? `<span style="font-weight:700;color:${actInk}">${act}</span>` : ""}</div>`;
 const foot = (iconName, color, t, act, w = 380) => `<div style="width:${w}px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:14px 24px;border-top:1px solid ${LN};background:#FFFFFF;font-size:13px;color:${G}">${ic(iconName, 16, color, 2)}<span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t}</span>${act ? `<span style="font-weight:700;color:${A};white-space:nowrap">${act}</span>` : ""}</div>`;
 // 새 학생 저장 줄(앱 db83e3b): 안내 글 + [취소] [임시 저장] [저장]
-const sfoot = (iconName, color, t, w = 380, o = {}) => `<div style="width:${w}px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:12px 24px;border-top:1px solid ${LN};background:#FFFFFF;font-size:13px;color:${G}">${ic(iconName, 16, color, 2)}<span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t}</span><span style="height:36px;padding:0 10px;display:inline-flex;align-items:center;font-size:14px;font-weight:500;color:#4A4842">취소</span><span style="height:36px;box-sizing:border-box;padding:0 12px;display:inline-flex;align-items:center;border:1px solid ${BD};border-radius:8px;background:#FFFFFF;font-size:14px;font-weight:500;color:${INK}">임시 저장</span><span style="height:36px;padding:0 16px;display:inline-flex;align-items:center;border-radius:8px;background:${o.off ? LN : A};color:${o.off ? PH : "#FFFFFF"};font-size:14px;font-weight:700">저장</span></div>`;
+const sfoot = (iconName, color, t, w = 380, o = {}) => `<div style="width:${w}px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:12px 24px;border-top:1px solid ${LN};background:#FFFFFF;font-size:13px;color:${G}">${ic(iconName, 16, color, 2)}<span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t}</span><span style="height:36px;padding:0 10px;display:inline-flex;align-items:center;font-size:14px;font-weight:500;color:#4A4842">취소</span><span style="height:36px;box-sizing:border-box;padding:0 12px;display:inline-flex;align-items:center;border:1px solid ${BD};border-radius:8px;background:#FFFFFF;font-size:14px;font-weight:500;color:${INK}">임시 저장</span><span style="height:36px;padding:0 16px;display:inline-flex;align-items:center;border-radius:8px;background:${o.off ? LN : A};color:${o.off ? G : "#FFFFFF"};font-size:14px;font-weight:700">저장</span></div>`;
 const band = (bg, ink, iconName, t, extra) => `<div style="box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:8px;background:${bg};color:${ink};font-size:12px;line-height:1.5"><div style="display:flex;align-items:center;gap:8px;font-weight:500">${ic(iconName, 14)}<span style="flex:1">${t}</span></div>${extra || ""}</div>`;
 const sameRow = (ini, nm, sub, stInk, stT) => `<div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;background:#FFFFFF;color:${INK}"><span style="width:24px;height:24px;flex:none;border-radius:50%;background:${INFOB};color:${INFO};font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">${ini}</span><span style="font-size:13px;font-weight:500">${nm}</span><span style="font-size:12px;color:${G};flex:1">${sub}</span><span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:${stInk}"><span style="width:7px;height:7px;border-radius:50%;background:${stInk}"></span>${stT}</span></div>`;
 const smallBtn = (t, primary) => `<span style="height:32px;box-sizing:border-box;padding:0 12px;border-radius:6px;border:1px solid ${primary ? A : BD};background:${primary ? A : "#FFFFFF"};color:${primary ? "#FFFFFF" : INK};font-size:13px;font-weight:500;display:inline-flex;align-items:center;white-space:nowrap">${t}</span>`;
@@ -63,6 +64,7 @@ const textBtn = (t, c = A) => `<span style="height:32px;padding:0 8px;display:in
 
 const SC = { 재원: OK, 신규문의: INFO, "수강 예정": INFO, "등록 보류": WARN, 퇴원: "#4A4842" };
 
+const roState = () => `<span style="display:inline-flex;align-items:center;gap:6px;font-size:14px;color:${INK}"><span style="width:7px;height:7px;border-radius:50%;background:${INFO}"></span>신규문의<span style="font-size:12px;color:${G}">· 자동</span></span>`;
 // ---------- 카드 ----------
 const c01 = card("01", "이름 입력 — 보조창 제목 자리", "학생 추가 보조창 머리. 제목 자리가 곧 이름 칸입니다.", "20px·700 글자, 상자 없이 밑줄로만 칸을 알림. 열리면 바로 커서, Enter = 다음 칸(학교).",
   well([
@@ -95,11 +97,12 @@ const c03 = card("03", "고르기 칩 — 하나 고름", "학교 · 학년 · �
     st("키보드 포커스", chip("서현중", "focus")),
     st("쓸 수 없음", chip("서현중", "off")),
   ].join("")) + well([
-    st("상태 칩 (점 + 글자, 신규문의 고름)", chips(Object.keys(SC).map((k) => chip(k, k === "신규문의" ? "on" : "rest", SC[k])))),
+    st("상태 — 읽기 전용 (칩으로 고르지 않음)", roState()),
     st("성별 · 학년", chips([chip("여학생", "on"), chip("남학생", "rest")]) + chips([chip("중1", "rest"), chip("중2", "on"), chip("중3", "rest")])),
   ].join(""), true) + ul([
     "고른 것은 색만이 아니라 <b>굵기·테두리</b>로도 구분합니다. 칩 사이 6px, 줄 높이는 위아래 여백을 넣어 44px(누르는 영역).",
-    "상태 칩은 상태 색 점(7px)을 앞에 붙여 표의 상태 열과 같은 색으로 맞춥니다. 칩 줄 안에서 ← → 로 옮기고 Space로 고릅니다.",
+    "새 학생 보조창의 칸은 처음에 \"비어 있음\" 속성 줄(C-P27 07)이고, 줄을 눌러야 이 칩 줄·목록이 열립니다(학교·학년 = 목록, 성별 = 칩 두 개). 칩 줄 안에서 ← → 로 옮기고 Space로 고릅니다.",
+    "상태는 칩으로 고르지 않습니다 — 읽기 전용 \"신규문의 · 자동\"(점 7px + 상태 색, C-P27 07·C-P14 11). 등록이 없으면 C-P27 03 스위치로 등록 보류.",
   ]));
 
 // 04 칩이 많을 때
@@ -120,6 +123,7 @@ const c04 = card("04", "칩이 많을 때 · 직접 입력", "학교(학원마�
     "새로 추가한 학교는 학교 목록에 바로 들어가 다른 학생에게도 칩으로 보입니다. 같은 이름이 이미 있으면 새로 만들지 않고 그것을 고릅니다.",
     "학년은 학교를 먼저 고르면 그 학교급 학년만 보입니다(중학교 → 중1·중2·중3). 학교가 비어 있으면 초1~고3 전체.",
     "팝오버: 폭 260px · 줄 34px · 모서리 10px, 마우스 올린 줄 #F1F4FB. 바깥을 누르거나 Esc로 닫힘.",
+    "새 학생 보조창에서는 \"비어 있음\" 줄을 누르면 이 칩 줄·검색 팝오버가 그 자리에 열립니다(앞서 칩이 보이지 않음, 조립 견본 12).",
   ]));
 
 // 05 연락처
@@ -184,7 +188,7 @@ const c08 = card("08", "저장 줄 — 보조창 아래(새 학생)", "학생 �
     st("저장 못 함", sfoot("alert", ERR, `<span style="color:${ERR}">저장하지 못했습니다 · 적은 내용은 그대로 있습니다</span>`, 520)),
     st("연결 끊김", sfoot("off", WARN, `<span style="color:${WARN}">연결이 끊어졌습니다 · 복구되면 저장할 수 있습니다</span>`, 520)),
   ].join(""), true) + ul([
-    "[취소] 글자 단추, [임시 저장] 흰 바탕 테두리, [저장] 파랑 채움 · 모두 36px · 모서리 8px. Ctrl+Enter = 저장. [수정] 단추는 없음 — 저장된 학생은 칸을 눌러 그 자리에서 고침(C-P27).",
+    "[취소] 글자 단추, [임시 저장] 흰 바탕 테두리, [저장] 파랑 채움 · 모두 36px · 모서리 8px. " + KS("Ctrl", "Enter") + " = 저장. [수정] 단추는 없음 — 저장된 학생은 칸을 눌러 그 자리에서 고침(C-P27).",
     "\"저장 중\"은 0.4초가 넘을 때만 보여 깜빡이지 않게 합니다. 저장하지 못하면 칸 값은 그대로 두고 다시 [저장]을 누르게 합니다.",
   ]));
 
@@ -199,7 +203,7 @@ const c09 = card("09", "닫기 · 되돌리기", "보조창 ✕ · Esc · 표의
     st("되돌리기를 누름", toast("김하늘 추가를 취소했습니다", "")),
     st("필터 밖일 때 (닫기 전 미리)", `<div style="width:340px">${band(WARNB, WARN, "alert", "지금 필터에 맞지 않아 닫으면 목록에서 빠집니다.")}</div>`),
   ].join("")) + ul([
-    "되돌리기 = 그 학생 줄을 휴지통으로(영구 삭제 아님). Ctrl+Z는 입력 중인 칸 하나만 되돌립니다.",
+    "되돌리기 = 그 학생 줄을 휴지통으로(영구 삭제 아님). " + KS("Ctrl", "Z") + "는 입력 중인 칸 하나만 되돌립니다.",
     "임시 저장한 새 학생은 표·탭 개수에 안 들어가고, \"+ 학생 추가\" 메뉴에서 이어 쓸 수 있습니다. 토스트는 C-P13 작은 알림 모양 그대로.",
   ]));
 
@@ -224,15 +228,15 @@ const c10 = card("10", "표의 새 줄", "학생 표 — \"+ 학생 추가\"를 
   ]));
 
 // 11 칸 순서 · 키보드
-const keyRow = (k, t, last) => `<div style="display:flex;gap:12px;font-size:13px;line-height:1.7;padding:8px 0;${last ? "" : `border-bottom:1px solid ${LBD}`}"><span style="width:150px;flex:none;font-weight:700">${k}</span><span style="flex:1;color:#2E2D29">${t}</span></div>`;
+const keyRow = (k, t, last) => `<div style="display:flex;gap:12px;font-size:13px;line-height:1.7;padding:8px 0;${last ? "" : `border-bottom:1px solid ${LBD}`}"><span style="width:190px;flex:none;display:flex;align-items:center;gap:6px;font-weight:700">${k}</span><span style="flex:1;color:#2E2D29">${t}</span></div>`;
 const c11 = card("11", "칸 순서 · 키보드", "학생 추가 보조창 전체.", "칸 순서 = 학생 표 열 순서(이름 · 학교 · 학년 · 성별 · 생년월일 · 상태 · 학생 연락처 · 보호자 연락처). 새 학생은 [저장]으로만 추가 (앱 db83e3b·d517964에 맞춤, 261208).",
   `<div style="box-sizing:border-box;border:1px solid ${LBD};border-radius:12px;background:#FFFFFF;padding:8px 16px;display:flex;flex-direction:column">${[
-    ["Enter (이름·입력칸)", "다음 칸으로. 마지막 칸에서는 이름 칸으로 돌아감"],
-    ["Tab / Shift+Tab", "다음 / 앞 칸. 칩 줄은 한 칸으로 셈"],
-    ["← → · Space", "칩 줄 안에서 옮기기 · 고르기(다시 누르면 풀림)"],
-    ["Esc", "팝오버가 열려 있으면 팝오버만, 아니면 보조창 닫기"],
-    ["Ctrl+Enter", "[저장]"],
-    ["Ctrl+Z", "입력 중인 칸 하나 되돌리기(추가 전체 취소는 토스트)", 1],
+    [KS("Enter") + `<span style="font-size:12px;font-weight:400;color:${G}">이름 · 입력칸</span>`, "다음 칸으로. 마지막 칸에서는 이름 칸으로 돌아감"],
+    [KS("Tab") + `<span style="color:${G}">·</span>` + KS("Shift", "Tab"), "다음 / 앞 칸. 칩 줄은 한 칸으로 셈"],
+    [KS("←") + KS("→") + `<span style="color:${G}">·</span>` + KS("Space"), "칩 줄 안에서 옮기기 · 고르기(다시 누르면 풀림)"],
+    [KS("Esc"), "팝오버가 열려 있으면 팝오버만, 아니면 보조창 닫기"],
+    [KS("Ctrl", "Enter"), "[저장]"],
+    [KS("Ctrl", "Z"), "입력 중인 칸 하나 되돌리기(추가 전체 취소는 토스트)", 1],
   ].map((r) => keyRow(r[0], r[1], r[2])).join("")}</div>` + ul([
     "새 학생의 상태는 칩이 아니라 읽기 전용 \"신규문의 · 자동\"(등록일·종료일이 생기면 계산, 등록 없는 학생은 C-P27 스위치로 등록 보류). 학년은 학교를 고른 뒤 그 학교급만.",
     "보조창 폭 380px, 칸 사이 16px, 라벨 12px + 칸(입력 44px / 칩 32px). 머리·안 여백은 C-P03b 보조창 틀 그대로.",
@@ -244,37 +248,26 @@ const aside = (head, body, ft) => `<aside aria-label="학생 추가 보조창 �
 const hName = (v, mode) => {
   const line = mode === "typing" || mode === "empty" ? `2px solid ${A}` : `1px solid ${LBD}`;
   const t = v ? `<span style="color:${INK}">${v}</span>` : `<span style="display:inline-block;width:1.5px;height:22px;background:${INK};vertical-align:middle"></span><span style="color:${PH}">새 학생</span>`;
-  return `<div style="height:32px;box-sizing:border-box;font-size:20px;font-weight:700;line-height:30px;border-bottom:${line}">${t}</div><div style="font-size:13px;color:${G}">학생 · 새 항목</div>`;
+  return `<div style="height:32px;box-sizing:border-box;font-size:20px;font-weight:700;line-height:30px;border-bottom:${line}">${t}</div><div style="font-size:13px;color:${G}">학생 · 새 학생 · 저장 전</div>`;
 };
-const fChips = (lab, list) => `<div style="display:flex;flex-direction:column;gap:6px">${label(lab)}${chips(list)}</div>`;
+const HINT = "#A3A099", HOVER = "#F4F3F0";
+// 속성 줄(앱 stu 새 학생 · C-P27 irow): 라벨 98px + 값 / 비어 있음 / 고치는 칸 36px
+const inp = (v, o = {}) => `<span style="height:36px;box-sizing:border-box;border:1px solid ${o.err ? ERR : A};${o.err ? "" : `box-shadow:0 0 0 3px ${RING};`}border-radius:6px;padding:0 10px;display:flex;align-items:center;font-size:14px;background:#FFFFFF;color:${INK};min-width:0">${v}${o.caret ? `<span style="display:inline-block;width:1.5px;height:18px;background:${INK};margin-left:1px"></span>` : ""}</span>`;
+const prow = (k, v, o = {}) => `<div style="display:flex;align-items:flex-start;gap:12px;min-height:30px;padding:5px 6px;margin:0 -6px;border-radius:6px;font-size:14px;line-height:1.5"><span style="width:98px;flex:none;color:${G};font-size:13px;padding-top:${o.edit ? "10px" : "0"}">${k}</span><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">${o.node ? o.node : `<span style="color:${v ? INK : HINT}">${v || "비어 있음"}</span>`}${o.err ? errLine(o.err) : ""}</div></div>`;
+const fRows = (list) => `<div style="display:flex;flex-direction:column">${list.join("")}</div>`;
 const W = 330;
 const fsA = [
   band(BG, "#2E2D29", "info", "이름만 적고 [저장]을 누르면 추가됩니다. 나머지는 나중에 채워도 됩니다."),
-  fChips("학교", [chip("서현중", "rest"), chip("한빛고", "rest"), chip("새솔초", "rest"), chip("+ 직접 입력", "more")]),
-  fChips("학년", ["초6", "중1", "중2", "중3", "고1"].map((x) => chip(x, "rest"))),
-  fChips("성별", [chip("여학생", "rest"), chip("남학생", "rest")]),
-  field("생년월일", box("", "rest", { ph: "예: 2012.03.14", w: W, right: calIc })),
-  fChips("상태", Object.keys(SC).map((k) => chip(k, k === "신규문의" ? "on" : "rest", SC[k]))),
-  field("학생 연락처", box("", "rest", { w: W })),
+  fRows([prow("학교", ""), prow("학년", ""), prow("성별", ""), prow("생년월일", ""), prow("상태", "", { node: roState() }), prow("학생 연락처", "")]),
 ].join("");
 const fsB = [
   band(INFOB, INFO, "info", "같은 이름 학생이 1명 있습니다.", sameRow("김", "김서연", "서현중 · 중2", OK, "재원") + `<div style="display:flex;gap:6px;justify-content:flex-end">${textBtn("다른 학생입니다", G)}${smallBtn("그 학생 열기")}</div>`),
-  fChips("학교", [chip("서현중", "on"), chip("한빛고", "rest"), chip("새솔초", "rest"), chip("+ 직접 입력", "more")]),
-  fChips("학년", ["중1", "중2", "중3"].map((x) => chip(x, x === "중2" ? "on" : "rest"))),
-  fChips("성별", [chip("여학생", "rest"), chip("남학생", "hover")]),
-  `<div style="display:flex;flex-direction:column;gap:6px">${label("생년월일")}${box("2012.02.30", "err", { w: W, right: calIc })}${errLine("없는 날짜입니다. 2월은 29일까지예요.")}</div>`,
-  `<div style="display:flex;flex-direction:column;gap:6px">${label("학생 연락처")}${box("010-0000-00", "focus", { w: W })}</div>`,
+  fRows([prow("학교", "서현중"), prow("학년", "중2"), prow("성별", "", { node: chips([chip("여학생", "rest"), chip("남학생", "hover")]) }), prow("생년월일", "", { edit: 1, err: "없는 날짜입니다. 2월은 29일까지예요.", node: inp("2012.02.30", { err: 1 }) }), prow("상태", "", { node: roState() }), prow("학생 연락처", "", { edit: 1, node: inp("010-0000-00", { caret: 1 }) })]),
 ].join("");
 const fsC = [
-  fChips("학교", [chip("서현중", "on"), chip("한빛고", "rest"), chip("새솔초", "rest"), chip("+ 직접 입력", "more")]),
-  fChips("학년", ["중1", "중2", "중3"].map((x) => chip(x, x === "중2" ? "on" : "rest"))),
-  fChips("성별", [chip("여학생", "on"), chip("남학생", "rest")]),
-  field("생년월일", box("2012.03.14", "rest", { w: W, right: `<span style="font-size:12px;color:${G};white-space:nowrap">만 14세</span>${calIc}` })),
-  fChips("상태", Object.keys(SC).map((k) => chip(k, k === "신규문의" ? "on" : "rest", SC[k]))),
-  field("학생 연락처", box("010-0000-0012", "rest", { w: W })),
-  `<div style="display:flex;flex-direction:column;gap:6px">${label("보호자 연락처")}${relChips}${box("010-0000-0013", "rest", { w: W })}</div>`,
+  fRows([prow("학교", "서현중"), prow("학년", "중2"), prow("성별", "여학생"), prow("생년월일", "2012.03.14 · 만 14세"), prow("상태", "", { node: roState() }), prow("학생 연락처", "010-0000-0012"), prow("보호자 · 어머니", "010-0000-0013 · 우선")]),
 ].join("");
-const c12 = card("12", "조립 견본 — 학생 추가 보조창", "학생 > 학생 > \"+ 학생 추가\". 위 01~11 부품을 그대로 쌓은 모양.", "머리(이름) → 안내 띠 → 칸(표 열 순서) → 아래 [취소] [임시 저장] [저장] 줄 (앱 db83e3b·d517964에 맞춤, 261208).",
+const c12 = card("12", "조립 견본 — 학생 추가 보조창", "학생 > 학생 > \"+ 학생 추가\". 위 01~11 부품을 그대로 쌓은 모양.", "머리(이름) → 안내 띠 → 속성 줄(처음엔 \"비어 있음\", 눌러서 고침 · 상태는 읽기 전용) → 아래 [취소] [임시 저장] [저장] 줄 (앱 db83e3b·d517964·C-P27 07에 맞춤, 261208 · 점검 B18·B20).",
   `<div style="margin-top:4px;background:${BG};border-radius:12px;padding:20px;display:flex;gap:32px;align-items:flex-start">${[
     st("1) 막 열림", aside(hName("", "empty"), fsA, sfoot("info", G, "저장 전 · 이름을 적으세요"))),
     st("2) 입력 중 — 같은 이름 안내 · 날짜 오류 · 연락처 입력 중", aside(hName("김서연", "rest"), fsB, sfoot("info", "#C9721A", `<span style="color:#C9721A">저장 전</span>`))),

@@ -4,6 +4,8 @@ const L = require("./parts-lib2.cjs");
 const { KS } = require("./kbd.cjs");
 const { A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ERRB, OK, OKB, WARN, WARNB, INFO, INFOB, GRAY, ic, card, ul, well, st, note, chip, tag, pop, dot, tbl, btn, page, errLine, toast } = L;
 
+// 체크박스 = 앱 값(16 · 둥글기 4 · 테두리 1.5 #8A877F, 점검 E22)
+const cb = (on, part) => `<span style="width:16px;height:16px;box-sizing:border-box;border-radius:4px;flex:none;display:inline-flex;align-items:center;justify-content:center;${on || part ? `background:${A};` : `border:1.5px solid #8A877F;background:#FFFFFF;`}">${on ? ic("check", 12, "#FFFFFF", 3) : part ? ic("minus", 12, "#FFFFFF", 3) : ""}</span>`;
 const HOVER = "#F4F3F0", SEC = "#DAD8D2", HINT = "#A3A099";
 const panel = (inner, w = 440) => `<div style="width:${w}px;box-sizing:border-box;background:#FFFFFF;border:1px solid ${LBD};border-radius:12px;padding:12px 18px;display:flex;flex-direction:column">${inner}</div>`;
 
@@ -22,7 +24,7 @@ const grp = (t, rows, first) => `<div style="display:flex;flex-direction:column;
 // 값이 끝에 안 보이는 작은 부품들
 const genderChips = (on, mode) => `<div style="display:flex;gap:6px">${["여학생", "남학생"].map((t) => chip(t, t === on ? "on" : "rest")).join("")}</div>`;
 const caret = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${G}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m6 9 6 6 6-6"></path></svg>`;
-const opt = (t, o = {}) => `<div style="height:36px;box-sizing:border-box;flex:none;border-radius:6px;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:14px;${o.on ? `background:${SEL};color:${A};font-weight:700;` : o.hv ? `background:#F1F4FB;color:${INK};` : `color:${INK};`}">${o.cb !== undefined ? L.cb(o.cb) : ""}<span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t}</span>${o.sub ? `<span style="font-size:12px;font-weight:400;color:${G}">${o.sub}</span>` : ""}${o.on ? ic("check", 14, A, 2.4) : ""}</div>`;
+const opt = (t, o = {}) => `<div style="height:36px;box-sizing:border-box;flex:none;border-radius:6px;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:14px;${o.on ? `background:${SEL};color:${A};font-weight:700;` : o.hv ? `background:#F1F4FB;color:${INK};` : `color:${INK};`}">${o.cb !== undefined ? cb(o.cb) : ""}<span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t}</span>${o.sub ? `<span style="font-size:12px;font-weight:400;color:${G}">${o.sub}</span>` : ""}${o.on ? ic("check", 14, A, 2.4) : ""}</div>`;
 const ddInput = (v) => `<span style="height:36px;box-sizing:border-box;border:1px solid ${A};box-shadow:0 0 0 3px ${RING};border-radius:6px;padding:0 8px 0 10px;display:flex;align-items:center;gap:6px;font-size:14px;background:#FFFFFF;color:${v ? INK : PH}"><span style="flex:1">${v || "고르거나 찾기"}</span>${caret}</span>`;
 const undoToast = (t) => toast(t, "되돌리기");
 
@@ -43,13 +45,13 @@ const c01 = card("01", "칸 바로 고치기 — 다섯 가지 모양", "학생 
   ]));
 
 // 02 묶음 머리
-const headBlock = `<div style="display:flex;flex-direction:column;gap:8px;padding-bottom:12px"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:20px;font-weight:700;line-height:1.4">김서연</span><span style="display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:12px;background:${OKB};font-size:12px;font-weight:700;color:${OK}"><span style="width:7px;height:7px;border-radius:50%;background:${OK}"></span>재원</span></div><div style="font-size:13px;color:${G}">새봄중학교 · 중2</div><div style="display:flex;border-bottom:1px solid ${LBD};margin:2px -18px 0;padding:0 12px">${["정보", "메모", "등록", "시간표", "학습기록", "수강료"].map((t, i) => `<span style="height:36px;box-sizing:border-box;display:flex;align-items:center;padding:0 9px;font-size:13px;white-space:nowrap;${i ? `color:${G};` : `color:${A};font-weight:700;border-bottom:2px solid ${A};`}margin-bottom:-1px">${t}</span>`).join("")}</div></div>`;
+const headBlock = `<div style="display:flex;flex-direction:column;gap:8px;padding-bottom:12px"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:20px;font-weight:700;line-height:1.4">김서연</span><span style="display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:12px;background:${OKB};font-size:12px;font-weight:500;color:${OK}"><span style="width:7px;height:7px;border-radius:50%;background:${OK}"></span>재원</span></div><div style="font-size:13px;color:${G}">새봄중학교 · 중2</div><div style="font-size:13px;color:${G}">연락처 010-0000-0001 (예시)</div><div style="display:flex;border-bottom:1px solid ${LBD};margin:2px -18px 0;padding:0 12px">${["정보", "메모", "등록", "시간표", "학습기록", "수강료"].map((t, i) => `<span style="height:36px;box-sizing:border-box;display:flex;align-items:center;padding:0 9px;font-size:13px;white-space:nowrap;${i ? `color:${G};` : `color:${A};font-weight:700;border-bottom:2px solid ${A};`}margin-bottom:-1px">${t}</span>`).join("")}</div></div>`;
 const c02 = card("02", "묶음 머리 · 이름 옆 상태 꼬리표 · 탭", "학생 보조창 머리와 정보 탭 · 새 학생 · 고치는 화면.", "정보 탭은 네 묶음(기본 · 연락처 · 문의 · 그 밖). 묶음 제목은 주 색 13px·700, 묶음 사이에만 선 " + SEC + " + 위 16px. 줄마다 선 없음.",
   well([
     st("머리 + 탭", panel(headBlock + grp("기본", [irow("학교", "새봄중학교"), irow("학년", "중2"), irow("성별", "여학생"), irow("생년월일", "2012.03.14"), irow("상태", "재원", "view", { node: `<span style="color:${INK}">재원</span><span style="font-size:12px;color:${G}">등록의 등록일 · 종료일로 자동</span>` })], true) + grp("연락처", [irow("학생", "010-0000-0001"), irow("보호자 · 어머니", "010-0000-0002 · 우선")]) + grp("문의", [irow("문의 일시", "2026.11.20 14:30"), irow("문의 경로", "지인 소개"), irow("희망 시작일", "2026.12.01")]) + grp("그 밖", [irow("주소", "새봄시 가온로 12"), irow("형제/자매", "윤민준")])), 440),
   ].join("")) + ul([
     "상태는 이름 옆 꼬리표(24px 알약, C-P03a 상태 색)로 옮김 — 정보 탭 \"상태\" 줄은 읽기만. 꼬리표에 마우스를 올리면 \"등록의 등록일·종료일로 저절로 정해집니다\".",
-    "탭: 정보 · 메모 · 등록 · 시간표 · 학습기록 · 수강료. 열면 정보부터. 새 학생은 정보만.",
+    "머리 아래 연락처 한 줄: \"연락처 010-0000-0001 (예시)\" 13px 회색(앱 stu 머리, 점검 261208 B23). 탭: 정보 · 메모 · 등록 · 시간표 · 학습기록 · 수강료. 열면 정보부터. 새 학생은 정보만.",
     "묶음 사이 간격 18px + 선 + 16px. 선이 묶음 안 줄 사이에는 없어서 \"묶음\"이 한눈에 보임(대표 A안).",
     "묶음 제목이 주 색이라 테마 색(accent)을 바꾸면 같이 바뀜.",
   ]));
@@ -100,7 +102,7 @@ const c05 = card("05", "학생 찾기 창 + 관계 칩", "형제/자매(학생 �
   ]));
 
 // 06 보호자 칩 우선 버튼
-const gp = (t, on, dotc, pri) => `<span style="height:32px;box-sizing:border-box;padding:0 10px;border-radius:6px;border:1px solid ${on ? A : BD};background:${on ? SEL : "#FFFFFF"};color:${on ? A : "#2E2D29"};font-size:13px;font-weight:${on ? 700 : 400};display:inline-flex;align-items:center;gap:6px;white-space:nowrap">${dotc ? `<span style="width:7px;height:7px;border-radius:50%;background:${dotc}"></span>` : ""}${t}${pri ? `<span style="height:18px;padding:0 5px;border-radius:4px;background:${INFOB};color:${INFO};font-size:11px;font-weight:700;line-height:18px">우선</span>` : ""}</span>`;
+const gp = (t, on, dotc, pri) => `<span style="height:32px;box-sizing:border-box;padding:0 10px;border-radius:6px;border:1px solid ${on ? A : BD};background:${on ? SEL : "#FFFFFF"};color:${on ? A : "#2E2D29"};font-size:13px;font-weight:${on ? 700 : 400};display:inline-flex;align-items:center;gap:6px;white-space:nowrap">${dotc ? `<span style="width:7px;height:7px;border-radius:50%;background:${dotc}"></span>` : ""}${t}${pri ? `<span style="height:18px;padding:0 6px;border-radius:4px;background:${INFOB};color:${INFO};font-size:11px;font-weight:700;line-height:18px">우선</span>` : ""}</span>`;
 const priBtn = (on, off) => `<span style="margin-left:auto;height:32px;box-sizing:border-box;padding:0 10px;border-radius:6px;border:1px solid ${off ? LN : on ? A : BD};background:${off ? LN : on ? SEL : "#FFFFFF"};color:${off ? PH : on ? A : G};font-size:13px;font-weight:${on ? 700 : 500};display:inline-flex;align-items:center;gap:5px">${ic("check", 14, "currentColor", 2.4)}우선</span>`;
 const c06 = card("06", "보호자 칩 · [✓ 우선] 버튼 · 기타 관계", "새 학생 · 정보 고치기의 보호자 칸.", "어머니 · 아버지 · 기타 칩마다 번호가 따로. 번호가 있는 칩에만 점. 우선 연락처는 칩 줄 오른쪽 [✓ 우선] 버튼으로 정함.",
   well([
@@ -141,6 +143,7 @@ const c08 = card("08", "어디서 왔나 · 쓰는 곳", "정리 기록.", "학�
     ["보호자 기타 관계 · [✓ 우선] 버튼", "3fdd07c", "06"],
     ["상태 꼬리표 · 탭", "5fcb157", "02"],
     ["새 학생 [저장]으로만 · 임시 저장 · 상태 자동", "db83e3b", "03 · 07"],
+    ["머리 연락처 줄 · 상태 알약 500 · \"우선\" 표 0 6 · 체크 상자 #8A877F", "점검 261208 B23 · E17 · E20 · E22", "02 · 06 · 05"],
   ], [250, 150, 100]) + tbl(["쓰는 곳", "쓰는 칸", "바뀐 점"], [
     ["학생 > 학생 보조창", "정보 탭 전체", "[수정] 폼 → 칸 바로 고치기"],
     ["새 학생 보조창", "정보 칸 + 저장 줄", "입력하면 바로 저장 → [저장]으로만"],

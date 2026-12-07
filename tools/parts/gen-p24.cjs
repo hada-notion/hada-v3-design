@@ -2,7 +2,7 @@
 const L = require("./parts-lib2.cjs");
 const { A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ERRB, OK, OKB, WARN, WARNB, INFO, INFOB, GRAY, PUR, PURB, CL, ic, card, ul, well, st, note, tag, pop, dot, pill, tbl, btn, box2, page } = L;
 
-const T = { move: tag("이 주만 옮김", INFO, INFOB), off: tag("휴강", GRAY, "#E6E4DF"), mk: tag("보강", PUR, PURB), time: tag("시간 바뀜", WARN, WARNB) };
+const T = { move: tag("이 주만 옮김", INFO, INFOB), off: tag("휴강", GRAY, "#EFEEEB"), mk: tag("보강", PUR, PURB), time: tag("시간 바뀜", WARN, WARNB) };
 // 블록: 옅은 바탕 + 왼쪽 띠 3px. ghost = 계획 자리(점선 테두리, 바탕 없음)
 const blk = (o) => {
   const c = CL[o.c || "green"], h = o.h || 64, w = o.w ? `width:${o.w}px;` : "";

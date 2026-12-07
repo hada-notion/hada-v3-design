@@ -1,5 +1,6 @@
 // node gen-p19.cjs <out> [height] — C-P19 날짜 고르기 팝오버 (공용 — C-P14 06 생년월일 달력에서 뗌)
 const L = require("./parts-lib.cjs");
+const { K } = require("./kbd.cjs");
 const { A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ic, card, ul, well, st, note, errLine, box, chip, chips, smallBtn, textBtn, page } = L;
 const BLUE = "#2349A3", RED = "#9B2C20", HOV = "#F1F4FB", TODAY = "#E8EDF8", BAND = "#E1EAFB";
 const HOL = { "2026-12-25": "성탄절" };
@@ -97,7 +98,7 @@ const c02 = card("02", "열고 닫기 · 놓이는 자리", "날짜 입력칸 ·
     st("아래로 (기본)", anchorDown),
     st("위로 (아래 공간 모자람)", anchorUp),
   ].join("")) + ul([
-    "닫힘: 날짜를 고름 · 바깥 누름 · Esc · 칸에서 Tab으로 떠남(일정 칸은 첫 Tab이 시각 넣기 — 09). 닫혀도 커서는 입력칸에 남습니다(Esc면 고르기 전 값 그대로).",
+    "닫힘: 날짜를 고름 · 바깥 누름 · " + K("Esc") + " · 칸에서 " + K("Tab") + "으로 떠남(일정 칸은 첫 " + K("Tab") + "이 시각 넣기 — 09). 닫혀도 커서는 입력칸에 남습니다(" + K("Esc") + "면 고르기 전 값 그대로).",
     "열려 있는 동안 아이콘이 파랑, 입력칸은 포커스 링. 입력칸에 글자를 치면 달력이 그 날짜로 따라 움직입니다(2026.12 → 12월로).",
     "보조창 안에서 열어도 z-index 100 — 보조창(그 아래 층) 위로 뜨고 보조창 밖까지 나와도 잘리지 않습니다. 전체 덮개(200)보다는 아래.",
     "한 화면에 팝오버는 하나만. 다른 팝오버가 열리면 먼저 것은 닫힘.",
@@ -177,8 +178,8 @@ const c06 = card("06", "입력칸 짝 · 오류", "날짜 입력칸 전부(모�
   ]));
 
 // 07 키보드
-const kbd = (k) => `<span style="display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;box-sizing:border-box;padding:0 6px;border:1px solid ${BD};border-bottom-width:2px;border-radius:5px;background:#FFFFFF;font-size:12px;font-weight:500;color:${INK};white-space:nowrap">${k}</span>`;
-const c07 = card("07", "키보드 · 읽기 프로그램", "팝오버가 열려 있을 때.", "열리면 고른 날(없으면 오늘)에 포커스 링. 방향키로 움직이고 Enter로 고름. 화면 읽기는 \"2026년 12월 14일 월요일, 고름\" 꼴.",
+const kbd = K; // kbd.cjs 꼴(E1·E2, 점검 261208): 20x20 · 0 5 · 둥글기 4 · #D3D1CA · 11/500
+const c07 = card("07", "키보드 · 읽기 프로그램", "팝오버가 열려 있을 때.", "열리면 고른 날(없으면 오늘)에 포커스 링. 방향키로 움직이고 " + K("Enter") + "로 고름. 화면 읽기는 \"2026년 12월 14일 월요일, 고름\" 꼴.",
   well(tbl(["키", "하는 일"], [
     [`${kbd("←")} ${kbd("→")}`, "하루 앞뒤"],
     [`${kbd("↑")} ${kbd("↓")}`, "한 주 앞뒤"],
@@ -187,7 +188,7 @@ const c07 = card("07", "키보드 · 읽기 프로그램", "팝오버가 열려 
     [`${kbd("Enter")} ${kbd("Space")}`, "포커스 날 고름 → 닫힘(기간은 시작·끝 차례)"],
     [`${kbd("Esc")}`, "닫고 입력칸으로, 값은 그대로"],
     [`${kbd("T")}`, "오늘로"],
-    [`${kbd("Shift")} + ${kbd("←")} ${kbd("→")} ${kbd("↑")} ${kbd("↓")}`, "일정 칸: 고른 날부터 기간으로 늘림 (09)"],
+    [`${kbd("Shift")} <span style="font-size:11px;color:#A3A099">+</span> ${kbd("←")} ${kbd("→")} ${kbd("↑")} ${kbd("↓")}`, "일정 칸: 고른 날부터 기간으로 늘림 (09)"],
     [`${kbd("Tab")}`, "일정 칸: 날짜 뒤에 시각 칸 생김 (09)"],
   ], [150, 360])) + ul([
     "포커스 링 = 칸 안쪽 2px 파랑(고른 날 채움과 겹쳐도 보임). 고를 수 없는 날은 방향키로 건너뜁니다.",
@@ -220,7 +221,7 @@ const evBox = (parts, focus = true) => `<div style="width:${SW}px;height:44px;bo
 const hint = (t) => `<div style="display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:${G};line-height:1.6">${t}</div>`;
 const D = (t, on, caret) => ({ t, on, caret }), TM = (t, on, caret) => ({ t, on, caret, ph: "HH:mm" });
 const timeList = (sel) => shell(`<div style="display:flex;align-items:center;margin-bottom:6px;padding:4px 6px"><span style="flex:1;font-size:14px;font-weight:700">12월 8일 (화) 시각</span><span style="font-size:12px;color:${G}">24시간</span></div><div style="display:flex;flex-direction:column;gap:2px;max-height:196px;overflow:hidden;position:relative">${["14:00", "14:30", "15:00", "15:30", "16:00", "16:30"].map((t) => `<span style="height:30px;display:flex;align-items:center;padding:0 10px;border-radius:6px;font-size:13px;${t === sel ? `background:${A};color:#FFFFFF;font-weight:700` : `color:${INK}`}">${t}</span>`).join("")}<span style="position:absolute;left:0;right:0;bottom:0;height:18px;background:linear-gradient(rgba(255,255,255,0),#FFFFFF)"></span></div>` + foot("지금", "시각 빼기"));
-const c09 = card("09", "일정 날짜 칸 — 날짜 하나에서 시각 · 기간으로 늘리기", "일정 · 할 일처럼 \"하루, 시각, 기간\" 어느 것이든 될 수 있는 칸. 꼭 기간인 것(휴원·수강료 기간)은 04 두 칸.", "기본은 날짜만 고르는 칸 하나. <b>Enter</b> = 날짜만으로 끝. <b>Tab</b> = 날짜 뒤에 시각 마디 \"| HH:mm\"가 생김. <b>Shift + 클릭 / Shift + 방향키</b> = 고른 날부터 기간으로 늘어남(\"시작 - 종료\"). 칸 하나 안에서 마디로 나뉘어 시작·종료가 늘 구분됨.",
+const c09 = card("09", "일정 날짜 칸 — 날짜 하나에서 시각 · 기간으로 늘리기", "일정 · 할 일처럼 \"하루, 시각, 기간\" 어느 것이든 될 수 있는 칸. 꼭 기간인 것(휴원·수강료 기간)은 04 두 칸.", "기본은 날짜만 고르는 칸 하나. " + K("Enter") + " = 날짜만으로 끝. " + K("Tab") + " = 날짜 뒤에 시각 마디 \"| HH:mm\"가 생김. " + K("Shift") + " + 클릭 / " + K("Shift") + " + 방향키 = 고른 날부터 기간으로 늘어남(\"시작 - 종료\"). 칸 하나 안에서 마디로 나뉘어 시작·종료가 늘 구분됨.",
   well([
     st("1 날짜만 — Enter로 끝", col(evBox([D("2026.12.08", true, true)]) + hint("Enter 날짜만 · Tab 시각 넣기 · Shift+클릭 기간") + cal(2026, 11, { sel: 8 }), 6), SW),
     st("2 Tab — 시각 마디가 생기고 커서가 그리로", col(evBox([D("2026.12.08"), "|", TM("", true, true)]) + hint("숫자 4개만 쳐도 됨(1500 → 15:00) · 다시 Tab = 칸을 떠남 · 빈 시각에서 Backspace = 시각 마디 없앰") + timeList("15:00"), 6), SW),

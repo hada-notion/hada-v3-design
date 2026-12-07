@@ -3,7 +3,7 @@ const L = require("./parts-lib2.cjs");
 const { KS } = require("./kbd.cjs");
 const { A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ERRB, OK, WARN, WARNB, INFO, INFOB, GRAY, ic, card, ul, well, st, note, tag, tbl, page } = L;
 Object.assign(L.P, { bin: "M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6", dots: "M5 12h.01M12 12h.01M19 12h.01" });
-const ORANGE = "#C9721A", RED = "#C0392B";
+const ORANGE = "#C9721A", RED = "#9B2C20";
 
 // 줄 끝 단추 — 평소(숨김) · 줄 올림 · 휴지통 올림
 const binBtn = (mode) => {
@@ -79,7 +79,7 @@ const c04 = card("04", "보조창 칸 — 글 · 고르기 · 경고", "보조�
   ].join(""), true) + ul([
     "칸 40px · 모서리 8 · 칩 32px. 고른 칩은 파랑 테두리 + 옅은 파랑 바탕, 숫자 칸(순서 등)은 글 칸으로 적음.",
     "고르기 칸은 칸 이름에 따라 정해짐(구분 · 색 · 과목 · 받는 방식 · 클래스 등). 나머지는 글 칸.",
-    "경고 두 가지 — 빈 이름 · 같은 탭의 같은 이름. 둘 다 저장하지 않고 칸 테두리 #C0392B + 아래 글 #9B2C20.",
+    "경고 두 가지 — 빈 이름 · 같은 탭의 같은 이름. 둘 다 저장하지 않고 칸 테두리·아래 글 모두 #9B2C20(표 오류 색 하나, 점검 E15).",
   ]));
 
 // 05 어디서 쓰나

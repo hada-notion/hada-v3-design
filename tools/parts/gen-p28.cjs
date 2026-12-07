@@ -192,7 +192,7 @@ const c06 = card("06", "서버 값 대조표", "서버 저장소 hada-notion/aca
     ["이유 · 관 이름", "관 이름(1~30자, 20개까지)", "저장 단추 위 알림 한 줄(앱은 20개에서 단추를 막지 않음)"],
     ["서버 안내 이유", "서버에 설정 코드가 없음 — 납품 지침 2단계", "폼 위 알림(납품 담당자용 문구, 원장은 보통 안 봄)"],
     ["역할", "첫 원장 한 명. 초대로는 강사만. 학원 하나에 관 여러 개", "역할 칸 강사 고정(04). 관은 칩"],
-    ["초대 · 보내기", "invite {email, role, branches, staff?} → {ok, mailed}", "초대 보조창(04). 직원 줄 연결(staff)은 이 시트에 없음"],
+    ["초대 · 보내기", "invite {email, role, branches, staff?} → {ok, mailed}", "초대 보조창(04). 직원 줄 연결(staff)은 07"],
     ["이유 · 초대", "초대로 줄 수 없는 역할 / 이미 초대 대기 중 / 이미 직원 / 메일 꼴", "04 아래 표"],
     ["초대 목록", "invites → 대기 중인 초대(메일 · 역할 · 관 · 보낸 날)", "목록(05)"],
     ["다시 보내기 · 취소", "resend {id} · revoke {id}", "줄 단추(05). 없는 초대면 \"없는 초대\""],
@@ -202,5 +202,19 @@ const c06 = card("06", "서버 값 대조표", "서버 저장소 hada-notion/aca
     "매뉴얼 메뉴 · 읽기 화면은 다른 세션 몫이라 이 시트에 없음.",
   ]), true);
 
-L.fs.writeFileSync(process.argv[2], page("C-P28 · 처음 설정 · 직원 초대 · 로그인 거절", "C-P28 · 처음 설정 · 직원 초대 · 로그인 거절", "서버가 정한 값(261208)을 그대로 쓰는 화면 부품. 로그인은 구글 버튼 하나, 처음 설정은 원장 없는 새 서버에서만, 초대로는 강사만. 로그인 꼴은 C-P01, 입력칸·칩·알림은 공용 부품. 예시 데이터만 사용.", [c01, c02, c03, c04, c05, c06].join("\n"), process.argv[3] || 6000));
+// ── 07 직원 줄 연결(앱 set.html 직원 초대 — 점검 D5)
+const lkChip = (t, on) => `<span style="height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;font-size:13px;font-weight:500;display:inline-flex;align-items:center;white-space:nowrap;border:1px solid ${on ? A : BD};background:${on ? SEL : "#FFFFFF"};color:${on ? A : "#2E2D29"}">${t}</span>`;
+const lkBox = (chipsHtml) => `<div style="width:${IPW}px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid ${BD};border-radius:12px;background:#FFFFFF"><span style="font-size:13px;font-weight:500">연결할 직원 줄</span><div style="display:flex;gap:8px;flex-wrap:wrap">${chipsHtml}</div><span style="font-size:12px;color:${G}">미리 만들어 둔 직원 줄을 고르면, 이 메일로 처음 들어올 때 그 설정 그대로 씁니다.</span></div>`;
+const c07 = card("07", "직원 줄 연결 — 초대 보조창의 칩 줄", "직원 초대 보조창(04) 안, \"볼 수 있는 관\" 아래 · 오류 알림 위. 앱 설정 > 직원의 초대 칸.", "칩 한 줄에서 하나만 고름: 로그인 없이 미리 만들어 둔 직원 줄들(\"이름 (로그인 없음)\") + 맨 끝 \"새 직원 줄\". 처음 값은 \"새 직원 줄\"(앱 set 값, 점검 261208 D5, 서버 invite의 staff?).",
+  well([
+    st("처음 — 새 직원 줄", lkBox(lkChip("정하은 (로그인 없음)", false) + lkChip("새 직원 줄", true)), IPW),
+    st("미리 만든 줄을 고름", lkBox(lkChip("정하은 (로그인 없음)", true) + lkChip("새 직원 줄", false)), IPW),
+    st("미리 만든 줄이 없을 때", lkBox(lkChip("새 직원 줄", true)), IPW),
+  ].join("")) + ul([
+    "칩 32px · 모서리 8px · 13px 500, 고른 칩 = 파랑 테두리 + 연한 파랑 바탕(" + SEL + ") + 파랑 글자, 안 고른 칩 = " + BD + " 테두리 + 흰 바탕. 칩이 길면 다음 줄로 넘어감, 간격 8px. 줄 제목 13px 500, 도움말 12px 회색.",
+    "[초대 보내기] 뒤: 새 직원 줄이면 메일 앞부분이 이름이 된 줄이 \"초대 대기\"로 생기고, 미리 만든 줄이면 그 줄이 초대 대기로 바뀌며 로그인 없음 목록에서 빠짐. 초대를 취소하면 그 줄은 다시 로그인 없음으로 돌아옴.",
+    "서버 invite {email, role, branches, staff?}의 staff가 이 칩의 값(06 대조표). 앱의 같은 칸은 docs/app/set.html 직원 초대 칸.",
+  ]), true);
+
+L.fs.writeFileSync(process.argv[2], page("C-P28 · 처음 설정 · 직원 초대 · 로그인 거절", "C-P28 · 처음 설정 · 직원 초대 · 로그인 거절", "서버가 정한 값(261208)을 그대로 쓰는 화면 부품. 로그인은 구글 버튼 하나, 처음 설정은 원장 없는 새 서버에서만, 초대로는 강사만. 로그인 꼴은 C-P01, 입력칸·칩·알림은 공용 부품. 예시 데이터만 사용.", [c01, c02, c03, c04, c05, c06, c07].join("\n"), process.argv[3] || 6000));
 console.log("ok");
