@@ -2405,12 +2405,13 @@ const TRANS=["pop","prof","bell","pres","open","search","searchOn","tsOn","tsq",
 const send=(m)=>{ try{ parent.postMessage(Object.assign({hada:1,from:ID},m),'*'); }catch(e){} };
 try{ if(ID==='stu'&&!localStorage.getItem(SKEY)&&localStorage.getItem('hada-v3-screen')) localStorage.setItem(SKEY, localStorage.getItem('hada-v3-screen')); }catch(e){}
 try{ const sv=JSON.parse((localStorage.getItem(SKEY)||'null').replace(/신규학생/g,'신규문의')); if(sv&&sv.v===VER&&sv.s){ TRANS.forEach(k=>delete sv.s[k]); if(sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.filter(x=>String(x.name||'').trim()); Object.assign(comp.state, sv.s); } }catch(e){}
-let active=false, lastKey=null;
+let active=false, lastKey=null, lastAt=null;
 /* 학생 표의 [학생 현황] 탭(5) = 차트 화면 stats 로 넘김, 차트 화면의 다른 탭 = 학생 표로 돌아감 */
 const CH=(st)=>st.rs+','+st.ss==='1,0' && (ID==='stats' || st.stab===5);
 const mark=()=>{ const st=comp.state, ch=CH(st), k=st.rs+','+st.ss+(ch?':c':''), own=ch?'stats':OWNER[st.rs+','+st.ss];
   document.body.dataset.built = own===ID ? '1' : (own ? '2' : '0');
   if(active && own && own!==ID && k!==lastKey){ const sync={}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); if(own==='stats'){ try{ const L=[...document.querySelectorAll('[data-stutabs] [role="tab"]')].map(t=>t.textContent.trim().split(' ').filter(Boolean).join(' ')); if(L.length===7) sync.stuTL=L; }catch(e){} } send({go:own, rs:st.rs, ss:st.ss, sync}); }
+  if(active && own===ID && k!==lastAt){ lastAt=k; send({at:k, rs:st.rs, ss:st.ss, stab:st.stab}); }   /* 뒤로가기용: 지금 메뉴를 틀에 알림 */
   lastKey=k; };
 if(ID==='stats'){
   const o2=comp.renderVals.bind(comp); comp.renderVals=function(){ const v=o2(), L=comp.state.stuTL; if(L&&Array.isArray(v.stuTabs)) v.stuTabs=v.stuTabs.map((t,i)=>Object.assign({},t,{label:L[i]||t.label})); return v; };
@@ -2436,7 +2437,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('aside[aria-labe
   if(ID==='set'){ comp.setState({rs:6, ss:4, sTab}); return; }
   const sync={}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); sync.sTab=sTab; lastKey='6,4'; send({go:'set', rs:6, ss:4, sync}); },true);
 window.addEventListener('message',e=>{ const d=e.data; if(!d||!d.hada||d.from) return;
-  if('act' in d) active=!!d.act;
+  if('act' in d){ active=!!d.act; if(active){ lastAt=null; mark(); } }
   if('setCur' in d) comp.setState('f_cur' in comp.state ? {f_cur:d.setCur, f_open:false} : {cur:d.setCur, open:false});   // 관 칸: 틀 공용 화면은 f_cur, 학생 표 계열은 cur
   if(d.goto){ lastKey=d.rs+','+d.ss; comp.setState(Object.assign({}, d.sync||{}, {rs:d.rs, ss:d.ss})); } });
 draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
