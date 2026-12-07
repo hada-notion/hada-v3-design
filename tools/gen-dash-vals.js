@@ -20,7 +20,7 @@
       { label: '예정 수업', val: String(lessons.length), unit: '회', sub: '휴강 ' + this.dbRows('lesson').filter((r) => r.status === '휴강').length + '회', go: '수업 보기', pick: this.goTo(2, 0) },
       { label: '보강 배정 전', val: String(mk.filter((r) => r.status === '배정 전').length), unit: '건', sub: '배정됨 ' + mk.filter((r) => r.status === '배정됨').length + '건', go: '보강 보기', pick: this.goTo(2, 2), ink: '#8A4A0B' },
       { label: '미납 수강료', val: (unpaidSum / 10000).toLocaleString(), unit: '만원', sub: unpaid.length + '건 · ' + unpaid.map((r) => r['학생']).join(', '), go: '수강료 보기', pick: this.goTo(4, 0), ink: '#9B2C20' }
-    ].map((c) => Object.assign({ ink: '#1F1E1B', cur: 'pointer' }, c));
+    ].map((c, i) => Object.assign({ ink: '#1F1E1B', cur: 'pointer', fs: i ? 32 : 48, us: i ? 14 : 18, dInk: '#6B6962' }, c));
     v.lessonsToday = lessons.map((r) => this.row({ title: r['클래스'], sub: r['시간'] + ' · ' + r['강사'] + ' · 출석 미체크', tag: this.dayTag(r['날짜']), tagBg: r['날짜'] === T ? '#E1EAFB' : '#EFEEEB', tagInk: r['날짜'] === T ? '#2349A3' : '#2E2D29', pick: this.goTo(2, 1) }));
     v.todos = todo.map((r) => { const done = !!hd[r.name]; return this.row({ cbOn: true, done, title: r.name, sub: r['담당'] + (r['관련 학생'] ? ' · ' + r['관련 학생'] : '') + ' · ' + r.status, tag: '마감 ' + this.dayTag(r['마감일']), tagBg: r['우선순위'] === '높음' ? '#FDEBD9' : '#EFEEEB', tagInk: r['우선순위'] === '높음' ? '#8A4A0B' : '#2E2D29', dot: done ? '#C9C6BF' : (r['우선순위'] === '높음' ? '#C9721A' : '#2F4FA8'), strike: done ? 'line-through' : 'none', ink: done ? '#8A877F' : '#1F1E1B', cbLine: done ? '#2F4FA8' : '#8A877F', cbBg: done ? '#2F4FA8' : '#FFFFFF', cbTick: done ? 1 : 0,
       toggle: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const h = Object.assign({}, this.state.hd || {}); h[r.name] = !h[r.name]; this.setState({ hd: h }); }, pick: this.goTo(0, 2) }); });
@@ -32,6 +32,7 @@
     this.dbRows('exam').filter((r) => r.status === '채점 중').forEach((r) => C.push(this.row({ title: '채점 중 · ' + r.name, sub: r['대상 클래스'] + ' · 응시 ' + r['응시'], tag: '성적 넣기', pick: this.goTo(3, 4) })));
     v.checks = C;
     ['lessonsToday', 'todos', 'consults', 'checks'].forEach((k) => { v[k + 'Empty'] = !v[k].length; });
+    v.lessonsTodaySub = '예정 ' + v.lessonsToday.length + '회 · 가까운 순'; v.todosSub = '남은 ' + v.todos.filter((r) => !r.done).length + '건'; v.consultsSub = '잡힌 상담 ' + v.consults.length + '건'; v.checksSub = '발송 실패 · 확인 · 결재 ' + v.checks.length + '건';
     v.goLesson = this.goTo(2, 0); v.goTodo = this.goTo(0, 2); v.goConsult = this.goTo(1, 2); v.goChecks = this.goTo(1, 4);
     return v;
   }

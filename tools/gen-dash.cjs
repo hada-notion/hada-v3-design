@@ -28,27 +28,26 @@ cut("<!-- 4) 헤드", "<!-- 5) 본 + 보조 -->", `<!-- 4) 헤드 -->
 `);
 
 /* 2) 본문 */
-const STATS = `<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
-<sc-for list="{{stats}}" as="c" hint-placeholder-count="4"><button type="button" onClick="{{c.pick}}" aria-label="{{c.label}} {{c.val}} — {{c.go}}" style="${CARD};padding:16px 18px;display:flex;flex-direction:column;gap:6px;text-align:left;font-family:inherit;color:inherit;cursor:{{c.cur}}">
-<span style="font-size:13px;color:#6B6962">{{c.label}}</span>
-<span style="display:flex;align-items:baseline;gap:4px"><b style="font-size:28px;line-height:1.2;font-weight:700;color:{{c.ink}}">{{c.val}}</b><span style="font-size:14px;color:#2E2D29">{{c.unit}}</span></span>
-<span style="font-size:12px;color:#6B6962">{{c.sub}}</span>
-</button></sc-for>
+// 홈 = 공용 차트 카드(C-S09 · 손익)와 같은 꼴: 요약 숫자 카드(첫 칸 크게) · 카드 머리(제목 15 굵게 + 부제 12 · 오른쪽 도구) · 안쪽 여백 14 20 16
+const STATS = `<div style="display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:16px">
+<sc-for list="{{stats}}" as="c" hint-placeholder-count="4"><button type="button" onClick="{{c.pick}}" aria-label="{{c.label}} {{c.val}}{{c.unit}} — {{c.go}}" style="${CARD};padding:12px 20px;display:flex;flex-direction:column;gap:4px;min-width:0;text-align:left;font-family:inherit;color:inherit;cursor:{{c.cur}}"><div style="font-size:13px;line-height:18px;color:#6B6962">{{c.label}}</div><div style="display:flex;align-items:flex-end;height:52px"><div style="font-size:{{c.fs}}px;font-weight:700;line-height:1;color:{{c.ink}};white-space:nowrap">{{c.val}}<span style="font-size:{{c.us}}px;font-weight:500;color:#6B6962;margin-left:2px">{{c.unit}}</span></div></div><div style="line-height:16px;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="font-size:12px;font-weight:500;color:{{c.dInk}}">{{c.sub}}</span></div></button></sc-for>
 </div>`;
-const LIST = (key, title, goKey, empty) => `<section aria-label="${title}" style="${CARD};padding:14px 12px 10px;display:flex;flex-direction:column;gap:4px;min-width:0">
-<div style="display:flex;align-items:center;padding:0 6px 4px"><h2 style="${H2}">${title}</h2><button type="button" onClick="{{${goKey}}}" style="${MORE}">모두 보기 ›</button></div>
+const LIST = (key, title, goKey, empty) => `<section aria-label="${title}" style="${CARD};padding:14px 20px 16px;display:flex;flex-direction:column;gap:10px;min-width:0">
+<div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">${title}</div><div style="font-size:12px;color:#6B6962;margin-top:2px">{{${key}Sub}}</div></div><button type="button" onClick="{{${goKey}}}" style="${MORE};flex:none;white-space:nowrap">모두 보기 ›</button></div>
+<div style="display:flex;flex-direction:column;margin:0 -12px">
 <sc-for list="{{${key}}}" as="r" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:4px">
-<sc-if value="{{r.cbOn}}" hint-placeholder-val="{{ false }}"><button type="button" role="checkbox" aria-checked="{{r.done}}" aria-label="{{r.title}} 끝냄 표시" onClick="{{r.toggle}}" style="width:28px;height:28px;flex:none;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0"><span style="width:16px;height:16px;box-sizing:border-box;border:1.5px solid {{r.cbLine}};border-radius:3px;background:{{r.cbBg}};display:flex;align-items:center;justify-content:center;color:#FFFFFF"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity:{{r.cbTick}}"><path d="M20 6L9 17l-5-5"></path></svg></span></button></sc-if>
+<sc-if value="{{r.cbOn}}" hint-placeholder-val="{{ false }}"><button type="button" role="checkbox" aria-checked="{{r.done}}" aria-label="{{r.title}} 끝냄 표시" onClick="{{r.toggle}}" style="width:28px;height:28px;flex:none;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;margin-left:6px"><span style="width:16px;height:16px;box-sizing:border-box;border:1.5px solid {{r.cbLine}};border-radius:3px;background:{{r.cbBg}};display:flex;align-items:center;justify-content:center;color:#FFFFFF"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity:{{r.cbTick}}"><path d="M20 6L9 17l-5-5"></path></svg></span></button></sc-if>
 <button type="button" onClick="{{r.pick}}" style="${ROWB};flex:1;min-width:0">
 <span style="width:6px;height:6px;flex:none;border-radius:50%;background:{{r.dot}}"></span>
 <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:{{r.strike}};color:{{r.ink}}">{{r.title}}</span><span style="font-size:12px;color:#6B6962;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.sub}}</span></span>
 <span style="flex:none;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:500;background:{{r.tagBg}};color:{{r.tagInk}}">{{r.tag}}</span>
 </button></div></sc-for>
-<sc-if value="{{${key}Empty}}" hint-placeholder-val="{{ false }}"><span style="padding:12px 6px;font-size:13px;color:#6B6962">${empty}</span></sc-if>
+<sc-if value="{{${key}Empty}}" hint-placeholder-val="{{ false }}"><span style="padding:12px;font-size:13px;color:#6B6962">${empty}</span></sc-if>
+</div>
 </section>`;
 const HOME = `<sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:16px;max-width:1200px">
 ${STATS}
-<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
 ${LIST("lessonsToday", "다가오는 수업", "goLesson", "예정된 수업이 없습니다")}
 ${LIST("todos", "할 일", "goTodo", "남은 할 일이 없습니다")}
 ${LIST("consults", "다가오는 상담", "goConsult", "잡힌 상담이 없습니다")}
