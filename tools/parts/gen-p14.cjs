@@ -59,7 +59,7 @@ const sameRow = (ini, nm, sub, stInk, stT) => `<div style="display:flex;align-it
 const smallBtn = (t, primary) => `<span style="height:32px;box-sizing:border-box;padding:0 12px;border-radius:6px;border:1px solid ${primary ? A : BD};background:${primary ? A : "#FFFFFF"};color:${primary ? "#FFFFFF" : INK};font-size:13px;font-weight:500;display:inline-flex;align-items:center;white-space:nowrap">${t}</span>`;
 const textBtn = (t, c = A) => `<span style="height:32px;padding:0 8px;display:inline-flex;align-items:center;font-size:13px;font-weight:500;color:${c};white-space:nowrap">${t}</span>`;
 
-const SC = { 재원: OK, 신규문의: INFO, "수강 예정": INFO, "등록 보류": WARN, 퇴원: "#4A4842" };
+const SC = { 재원: OK, 신규학생: INFO, "수강 예정": INFO, "등록 보류": WARN, 퇴원: "#4A4842" };
 
 // ---------- 카드 ----------
 const c01 = card("01", "이름 입력 — 보조창 제목 자리", "학생 추가 보조창 머리. 제목 자리가 곧 이름 칸입니다.", "20px·700 글자, 상자 없이 밑줄로만 칸을 알림. 열리면 바로 커서, Enter = 다음 칸(학교).",
@@ -93,7 +93,7 @@ const c03 = card("03", "고르기 칩 — 하나 고름", "학교 · 학년 · �
     st("키보드 포커스", chip("서현중", "focus")),
     st("쓸 수 없음", chip("서현중", "off")),
   ].join("")) + well([
-    st("상태 칩 (점 + 글자, 신규문의 고름)", chips(Object.keys(SC).map((k) => chip(k, k === "신규문의" ? "on" : "rest", SC[k])))),
+    st("상태 칩 (점 + 글자, 신규학생 고름)", chips(Object.keys(SC).map((k) => chip(k, k === "신규학생" ? "on" : "rest", SC[k])))),
     st("성별 · 학년", chips([chip("여학생", "on"), chip("남학생", "rest")]) + chips([chip("중1", "rest"), chip("중2", "on"), chip("중3", "rest")])),
   ].join(""), true) + ul([
     "고른 것은 색만이 아니라 <b>굵기·테두리</b>로도 구분합니다. 칩 사이 6px, 줄 높이는 위아래 여백을 넣어 44px(누르는 영역).",
@@ -213,12 +213,12 @@ const miniT = (r) => `<div style="width:384px;background:#FFFFFF;border-top:1px 
 const c10 = card("10", "표의 새 줄", "학생 표 — \"+ 학생 추가\"를 누르면 표 맨 위에 생기는 줄.", "새 줄은 활성 테두리(2px 파랑)로 생기고 이름 자리에 회색 \"새 학생\". 보조창에 적는 값이 바로 줄에 들어감.",
   well([
     st("막 생김", miniT(row([{ t: "새 학생", ph: 1 }, { t: "" }, { t: "" }, { t: "" }], "fresh"))),
-    st("입력 중 (보조창 값이 바로 들어감)", miniT(row([{ t: "김하늘" }, { t: "서현중" }, { t: "중2" }, { t: "신규문의" }], "typed"))),
-    st("닫은 뒤 1.5초 · 연한 파랑으로 자리 알림", miniT(row([{ t: "김하늘" }, { t: "서현중" }, { t: "중2" }, { t: "신규문의" }], "flash"))),
-    st("필터 밖 · 닫기 전까지 흐리게 남음", miniT(row([{ t: "김하늘" }, { t: "서현중" }, { t: "중2" }, { t: "신규문의" }], "out"))),
+    st("입력 중 (보조창 값이 바로 들어감)", miniT(row([{ t: "김하늘" }, { t: "서현중" }, { t: "중2" }, { t: "신규학생" }], "typed"))),
+    st("닫은 뒤 1.5초 · 연한 파랑으로 자리 알림", miniT(row([{ t: "김하늘" }, { t: "서현중" }, { t: "중2" }, { t: "신규학생" }], "flash"))),
+    st("필터 밖 · 닫기 전까지 흐리게 남음", miniT(row([{ t: "김하늘" }, { t: "서현중" }, { t: "중2" }, { t: "신규학생" }], "out"))),
   ].join("")) + ul([
     "보조창이 열려 있는 동안은 정렬·필터로 자리를 옮기지 않고 맨 위에 둡니다. 닫으면 정렬 자리로 가며 1.5초간 #F1F4FB로 칠해 어디 갔는지 알립니다.",
-    "새 학생은 늘 신규문의 탭(또는 전체 탭)에서 추가합니다 — 다른 탭에서 \"+ 학생 추가\"를 누르면 신규문의 탭으로 옮겨 감(C-P04c 09). 그래서 탭 때문에 새 줄이 빠지는 일은 없고, <b>필터</b>에 맞지 않을 때만 투명도 .45로 남기고 보조창 위에 09의 주황 띠를 띄웁니다. 바깥은 열린 사각형(표 규칙 06).",
+    "새 학생은 늘 신규학생 탭(또는 전체 탭)에서 추가합니다 — 다른 탭에서 \"+ 학생 추가\"를 누르면 신규학생 탭으로 옮겨 감(C-P04c 09). 그래서 탭 때문에 새 줄이 빠지는 일은 없고, <b>필터</b>에 맞지 않을 때만 투명도 .45로 남기고 보조창 위에 09의 주황 띠를 띄웁니다. 바깥은 열린 사각형(표 규칙 06).",
   ]));
 
 // 11 칸 순서 · 키보드
@@ -231,7 +231,7 @@ const c11 = card("11", "칸 순서 · 키보드", "학생 추가 보조창 전�
     ["Esc", "팝오버가 열려 있으면 팝오버만, 아니면 보조창 닫기"],
     ["Ctrl+Z", "입력 중인 칸 하나 되돌리기(추가 전체 취소는 토스트)", 1],
   ].map((r) => keyRow(r[0], r[1], r[2])).join("")}</div>` + ul([
-    "새 학생의 상태 기본값은 <b>신규문의</b>(고른 칩으로 표시). 학년은 학교를 고른 뒤 그 학교급만.",
+    "새 학생의 상태 기본값은 <b>신규학생</b>(고른 칩으로 표시). 학년은 학교를 고른 뒤 그 학교급만.",
     "보조창 폭 380px, 칸 사이 16px, 라벨 12px + 칸(입력 44px / 칩 32px). 머리·안 여백은 C-P03b 보조창 틀 그대로.",
   ]));
 
@@ -251,7 +251,7 @@ const fsA = [
   fChips("학년", ["초6", "중1", "중2", "중3", "고1"].map((x) => chip(x, "rest"))),
   fChips("성별", [chip("여학생", "rest"), chip("남학생", "rest")]),
   field("생년월일", box("", "rest", { ph: "예: 2012.03.14", w: W, right: calIc })),
-  fChips("상태", Object.keys(SC).map((k) => chip(k, k === "신규문의" ? "on" : "rest", SC[k]))),
+  fChips("상태", Object.keys(SC).map((k) => chip(k, k === "신규학생" ? "on" : "rest", SC[k]))),
   field("학생 연락처", box("", "rest", { w: W })),
 ].join("");
 const fsB = [
@@ -267,7 +267,7 @@ const fsC = [
   fChips("학년", ["중1", "중2", "중3"].map((x) => chip(x, x === "중2" ? "on" : "rest"))),
   fChips("성별", [chip("여학생", "on"), chip("남학생", "rest")]),
   field("생년월일", box("2012.03.14", "rest", { w: W, right: `<span style="font-size:12px;color:${G};white-space:nowrap">만 14세</span>${calIc}` })),
-  fChips("상태", Object.keys(SC).map((k) => chip(k, k === "신규문의" ? "on" : "rest", SC[k]))),
+  fChips("상태", Object.keys(SC).map((k) => chip(k, k === "신규학생" ? "on" : "rest", SC[k]))),
   field("학생 연락처", box("010-0000-0012", "rest", { w: W })),
   `<div style="display:flex;flex-direction:column;gap:6px">${label("보호자 연락처")}${relChips}${box("010-0000-0013", "rest", { w: W })}</div>`,
 ].join("");
