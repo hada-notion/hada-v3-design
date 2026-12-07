@@ -101,9 +101,17 @@ html,body{height:100%;margin:0;overflow:hidden}
 .g-hero{position:relative;overflow:hidden;flex:0 0 50%;box-sizing:border-box;padding:56px 72px;display:flex;flex-direction:column;justify-content:space-between;background:#2F4FA8;color:#FFFFFF}
 .g-ph{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity .7s ease}
 .g-ph.on{opacity:1}
+.g-phbtn{position:absolute;top:56px;right:72px;z-index:2;display:flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid rgba(255,255,255,0.4);border-radius:8px;background:rgba(16,28,70,0.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#FFFFFF;font:inherit;font-size:13px;font-weight:500;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,0.4)}
+.g-phbtn:hover{background:rgba(16,28,70,0.7)}
+.g-phbtn:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
+.g-hero.g-photo .g-hi,.g-hero.g-photo .g-h1,.g-hero.g-photo .g-foot,.g-hero.g-photo .g-stat{text-shadow:0 1px 3px rgba(0,0,0,0.35)}
+.g-hero.g-photo .g-logo svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,0.35))}
+.g-toast{position:fixed;left:50%;bottom:28px;z-index:1000;transform:translate(-50%,12px);display:flex;align-items:center;gap:14px;padding:10px 16px;border-radius:8px;background:#2E2D29;color:#FFFFFF;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,0.2);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.g-toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.g-toast button{border:0;background:none;color:#9DB8F5;font:inherit;font-weight:500;cursor:pointer;padding:0}
 .g-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,28,70,0.9) 0%,rgba(20,34,84,0.6) 30%,rgba(24,40,96,0.12) 55%,rgba(24,40,96,0) 100%)}
 .g-hero.g-photo::after{display:none}
-.g-hero.g-photo>*:not(.g-ph):not(.g-shade){position:relative}
+.g-hero.g-photo>*:not(.g-ph):not(.g-shade):not(.g-phbtn){position:relative}
 .g-bot{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .g-cap{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:500;color:#FFFFFF;text-shadow:0 1px 2px rgba(0,0,0,0.6),0 0 8px rgba(0,0,0,0.45)}
 .g-dots{display:flex;gap:6px}
@@ -228,6 +236,7 @@ window.addEventListener('message',e=>{ const m=e.data; if(!m||!m.hada||!m.from) 
 });
 // 관 선택(C-S02): 로그인 뒤 관이 여러 개일 때만(하나면 paint에서 바로 들어감). 고른 관을 모든 화면 틀의 관 칸(cur)으로 넘김. -1 = 전체 관
 const PH={0:${JSON.stringify(PHOTOS.uri(PHOTOS.main))},1:${JSON.stringify(PHOTOS.uri(PHOTOS.second))}};   // 관 번호 → 외관 사진(없는 관은 파랑 바탕)
+const PH0=Object.assign({},PH); Object.assign(PH,G.phOwn||{});   // 시제품: 올린 사진은 이 브라우저에만(실제: 서버 저장소 + 관 정보 '외관 사진' 칸)
 const BRS=[[0,'본관','재원 42명 · 강사 6명','#E1EAFB','#2349A3'],[1,'2관','재원 28명 · 강사 4명','#DDF1E3','#1E6B3A'],[-1,'전체 관','모든 관 합계 · 재원 70명 · 강사 10명','#EFEEEB','#2E2D29']];
 const d=new Date(), TODAY=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function seenTxt(v){ if(!v) return ''; if(v===TODAY) return ' · 최근 접속 오늘'; const p=v.split('-'); return ' · 최근 접속 '+(+p[1])+'월 '+(+p[2])+'일'; }
@@ -286,7 +295,7 @@ function paint(){
   }
   const last=G.lastBr==null?0:G.lastBr; const list=BRS.slice().sort((a,b)=>(b[0]===last)-(a[0]===last));
   const phs=BRS.filter(b=>PH[b[0]]); if(phs.length&&!phs.some(b=>b[0]===S.ph)) S.ph=(phs.find(b=>b[0]===last)||phs[0])[0];
-  gEl.innerHTML='<div class="g-split"><aside class="g-hero'+(phs.length?' g-photo':'')+'">'+phs.map(b=>'<div class="g-ph'+(b[0]===S.ph?' on':'')+'" data-ph="'+b[0]+'" style="background-image:url(&quot;'+PH[b[0]]+'&quot;)"></div>').join('')+(phs.length?'<div class="g-shade"></div>':'')+'<div class="g-logo">'+LOGO+'</div><div class="g-pitch"><div class="g-hi">강하다님, 어서 오세요</div><div class="g-h1">새봄학원</div>'+
+  gEl.innerHTML='<div class="g-split"><aside class="g-hero'+(phs.length?' g-photo':'')+'">'+phs.map(b=>'<div class="g-ph'+(b[0]===S.ph?' on':'')+'" data-ph="'+b[0]+'" style="background-image:url(&quot;'+PH[b[0]]+'&quot;)"></div>').join('')+(phs.length?'<div class="g-shade"></div>':'')+phBtn()+'<div class="g-logo">'+LOGO+'</div><div class="g-pitch"><div class="g-hi">강하다님, 어서 오세요</div><div class="g-h1">새봄학원</div>'+
   '<div class="g-stats"><div class="g-stat"><b>'+BRS.filter(b=>b[0]>=0).length+'</b><span>관</span></div><div class="g-stat"><b>70</b><span>재원생</span></div><div class="g-stat"><b>10</b><span>강사</span></div></div></div><div class="g-bot"><div class="g-foot">하다랩 · 학원관리</div>'+(phs.length?'<div class="g-cap"><span class="g-capt">'+esc((BRS.find(b=>b[0]===S.ph)||[])[1]||'')+' 외관</span><span class="g-dots">'+phs.map(b=>'<i class="'+(b[0]===S.ph?'on':'')+'" data-ph="'+b[0]+'"></i>').join('')+'</span></div>':'')+'</div></aside>'+
   '<div class="g-side"><span class="g-tag">관 선택 · 관이 여러 개일 때만 (하나면 건너뜀)</span>'+
   '<div style="width:440px;display:flex;flex-direction:column;gap:16px"><div><div class="g-nar" style="font-size:13px;font-weight:500;color:#6B6962;margin-bottom:4px">새봄학원</div><div style="font-size:22px;font-weight:700">어느 관으로 들어갈까요?</div><div style="font-size:13px;color:#6B6962;margin-top:4px">마지막으로 쓴 관이 맨 위에 옵니다.</div></div>'+
@@ -303,6 +312,7 @@ gEl.addEventListener('click',e=>{const t=e.target.closest('[data-g]'); if(!t) re
   if(a==='prof'){ S.prof=!S.prof; paint(); if(S.prof){ const f=gEl.querySelector('.g-mi'); if(f) f.focus(); } }
   if(a==='profx'){ S.prof=false; paint(); }
   if(a==='br') enterBr(+t.dataset.v);
+  if(a==='phup'){ S.phFor=phTarget(); const f=gEl.querySelector('.g-phfile'); if(f){ f.value=''; f.click(); } }
   if(a==='proto'){ G.noSetup=setupNeeded(); if(!G.noSetup) G.setupDone=false; save(); if(!setupNeeded()&&S.view==='setup') S.view=''; paint(); }
   if(a==='setup'){ if(!setupNeeded()) return; S.view='setup'; SU.err=''; paint(); const f=gEl.querySelector('#su-code'); if(f) f.focus(); }
   if(a==='login-back'){ S.view=''; paint(); }
@@ -318,12 +328,32 @@ gEl.addEventListener('submit',e=>{ if(!e.target.matches('[data-g-form="setup"]')
 function why0(){ return SU.code===SETUP_CODE?600:1000; }   // 서버도 코드가 틀리면 1초 늦게 답함
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S.prof){ S.prof=false; paint(); const b=gEl.querySelector('.g-prof'); if(b) b.focus(); } });
 // 외관 사진 넘김: 관 줄에 마우스·초점이면 그 관, 아니면 5초마다 다음 관(움직임 줄이기 설정이면 자동 넘김 없음)
-function setPh(v){ if(!PH[v]||S.ph===v) return; S.ph=v; gEl.querySelectorAll('.g-ph,.g-dots i').forEach(e=>e.classList.toggle('on',+e.dataset.ph===v)); const c=gEl.querySelector('.g-capt'); const b=BRS.find(x=>x[0]===v); if(c&&b) c.textContent=b[1]+' 외관'; }
+function setPh(v){ if(!PH[v]||S.ph===v) return; S.ph=v; gEl.querySelectorAll('.g-ph,.g-dots i').forEach(e=>e.classList.toggle('on',+e.dataset.ph===v)); const c=gEl.querySelector('.g-capt'); const b=BRS.find(x=>x[0]===v); if(c&&b) c.textContent=b[1]+' 외관'; const pb=gEl.querySelector('.g-phbtn-t'); if(pb&&b) pb.textContent=b[1]+' 사진 바꾸기'; }
+// 외관 사진 올리기: 지금 보이는 관(사진이 없으면 마지막 관)에 올림. 긴 변 1600px JPEG로 줄여 저장, 알림에서 되돌리기
+const CAM='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+function phTarget(){ if(S.ph!=null&&PH[S.ph]) return S.ph; const r=BRS.filter(b=>b[0]>=0); const l=G.lastBr==null?0:G.lastBr; return (r.find(b=>b[0]===l)||r[0])[0]; }
+function phBtn(){ const v=phTarget(), b=BRS.find(x=>x[0]===v); return '<button type="button" class="g-phbtn" data-g="phup" title="이 관의 외관 사진을 올립니다(설정 > 기준 정보 > 관 정보와 같은 사진)">'+CAM+'<span class="g-phbtn-t">'+esc(b?b[1]:'')+(PH[v]?' 사진 바꾸기':' 사진 올리기')+'</span></button><input type="file" accept="image/*" class="g-phfile" hidden>'; }
+let tEl=null, phPause=0;   // 올린 뒤 12초는 그 관 사진에 머묾
+function toast(msg,undo){ if(!tEl){ tEl=document.createElement('div'); tEl.className='g-toast'; tEl.setAttribute('role','status'); document.body.appendChild(tEl); }
+  tEl.innerHTML='<span>'+esc(msg)+'</span>'+(undo?'<button type="button">되돌리기</button>':''); tEl.classList.add('on'); clearTimeout(tEl._t); tEl._t=setTimeout(()=>tEl.classList.remove('on'),6000);
+  const b=tEl.querySelector('button'); if(b) b.onclick=()=>{ tEl.classList.remove('on'); undo(); }; }
+function setOwn(v,d){ G.phOwn=G.phOwn||{}; if(d) G.phOwn[v]=d; else delete G.phOwn[v]; if(d) PH[v]=d; else if(PH0[v]) PH[v]=PH0[v]; else delete PH[v];
+  try{ localStorage.setItem(KEY,JSON.stringify(G)); return true; }catch(e){ return false; } }
+gEl.addEventListener('change',e=>{ if(!e.target.matches||!e.target.matches('.g-phfile')) return; const file=e.target.files&&e.target.files[0]; if(!file) return;
+  if(String(file.type).indexOf('image/')!==0){ toast('사진 파일만 올릴 수 있습니다.'); return; }
+  const u=URL.createObjectURL(file), img=new Image();
+  img.onerror=()=>{ URL.revokeObjectURL(u); toast('사진을 열 수 없습니다. 다른 파일로 해 주세요.'); };
+  img.onload=()=>{ const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)); const c=document.createElement('canvas'); c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(u); const d=c.toDataURL('image/jpeg',0.85);
+    const v=S.phFor, prev=(G.phOwn||{})[v]||null, b=BRS.find(x=>x[0]===v), name=b?b[1]:'';
+    if(!setOwn(v,d)){ setOwn(v,prev); toast('사진이 너무 커서 저장하지 못했습니다. 더 작은 사진으로 해 주세요.'); return; }
+    S.ph=v; phPause=Date.now()+12000; paint(); toast(name+' 외관 사진을 바꿨습니다.',()=>{ setOwn(v,prev); if(!PH[S.ph]) S.ph=null; paint(); toast(name+' 외관 사진을 되돌렸습니다.'); }); };
+  img.src=u; });
 let phHold=false;
 const phOver=e=>{ const t=e.target.closest&&e.target.closest('.g-aca[data-g="br"]'); if(!t) return; phHold=true; setPh(+t.dataset.v); };
 const phOut=e=>{ const t=e.target.closest&&e.target.closest('.g-aca[data-g="br"]'); if(t && !(e.relatedTarget&&t.contains(e.relatedTarget))) phHold=false; };
 gEl.addEventListener('mouseover',phOver); gEl.addEventListener('focusin',phOver); gEl.addEventListener('mouseout',phOut); gEl.addEventListener('focusout',phOut);
-setInterval(()=>{ if(phHold||gEl.hidden||!gEl.querySelector('.g-ph')||matchMedia('(prefers-reduced-motion: reduce)').matches) return; const k=Object.keys(PH).map(Number); setPh(k[(k.indexOf(S.ph)+1)%k.length]); },5000);
+setInterval(()=>{ if(phHold||Date.now()<phPause||gEl.querySelector('.g-phbtn:hover,.g-phbtn:focus')||gEl.hidden||!gEl.querySelector('.g-ph')||matchMedia('(prefers-reduced-motion: reduce)').matches) return; const k=Object.keys(PH).map(Number); setPh(k[(k.indexOf(S.ph)+1)%k.length]); },5000);
 show(cur); paint();
 })();
 </script>`;
