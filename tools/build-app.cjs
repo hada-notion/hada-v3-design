@@ -231,7 +231,7 @@ const load=id=>{ const f=fr(id); if(f&&!f.getAttribute('src')&&f.dataset.src) f.
 function show(id){ cur=id; load(id); try{localStorage.setItem(CKEY,id);}catch(e){} IDS.forEach(x=>{ fr(x).classList.toggle('on',x===id); post(x,{act:x===id}); }); const f=fr(id); try{ f.focus(); f.contentWindow.focus(); }catch(e){} }
 window.addEventListener('message',e=>{ const m=e.data; if(!m||!m.hada||!m.from) return;
   if(m.logout){ logout(); return; }
-  if(m.ready){ READY[m.from]=1; if(G.br!=null) post(m.from,{setCur:G.br}); if(PEND[m.from]){ post(m.from,PEND[m.from]); delete PEND[m.from]; } post(m.from,{act:m.from===cur}); return; }
+  if(m.ready){ READY[m.from]=1; if(typeof hookFrame==='function') hookFrame(fr(m.from)); if(G.br!=null) post(m.from,{setCur:G.br}); if(PEND[m.from]){ post(m.from,PEND[m.from]); delete PEND[m.from]; } post(m.from,{act:m.from===cur}); return; }
   if(m.go && IDS.indexOf(m.go)>=0 && m.from===cur){ const g={goto:1, rs:m.rs, ss:m.ss, sync:m.sync}; if(READY[m.go]) post(m.go,g); else PEND[m.go]=g; show(m.go); }
 });
 // 관 선택(C-S02): 로그인 뒤 관이 여러 개일 때만(하나면 paint에서 바로 들어감). 고른 관을 모든 화면 틀의 관 칸(cur)으로 넘김. -1 = 전체 관
@@ -339,7 +339,7 @@ function toast(msg,undo){ if(!tEl){ tEl=document.createElement('div'); tEl.class
   const b=tEl.querySelector('button'); if(b) b.onclick=()=>{ tEl.classList.remove('on'); undo(); }; }
 function setOwn(v,d){ G.phOwn=G.phOwn||{}; if(d) G.phOwn[v]=d; else delete G.phOwn[v]; if(d) PH[v]=d; else if(PH0[v]) PH[v]=PH0[v]; else delete PH[v];
   try{ localStorage.setItem(KEY,JSON.stringify(G)); return true; }catch(e){ return false; } }
-gEl.addEventListener('change',e=>{ if(!e.target.matches||!e.target.matches('.g-phfile')) return; const file=e.target.files&&e.target.files[0]; if(!file) return;
+function phFile(file){ if(!file) return;
   if(String(file.type).indexOf('image/')!==0){ toast('사진 파일만 올릴 수 있습니다.'); return; }
   const u=URL.createObjectURL(file), img=new Image();
   img.onerror=()=>{ URL.revokeObjectURL(u); toast('사진을 열 수 없습니다. 다른 파일로 해 주세요.'); };
@@ -348,7 +348,22 @@ gEl.addEventListener('change',e=>{ if(!e.target.matches||!e.target.matches('.g-p
     const v=S.phFor, prev=(G.phOwn||{})[v]||null, b=BRS.find(x=>x[0]===v), name=b?b[1]:'';
     if(!setOwn(v,d)){ setOwn(v,prev); toast('사진이 너무 커서 저장하지 못했습니다. 더 작은 사진으로 해 주세요.'); return; }
     S.ph=v; phPause=Date.now()+12000; paint(); toast(name+' 외관 사진을 바꿨습니다.',()=>{ setOwn(v,prev); if(!PH[S.ph]) S.ph=null; paint(); toast(name+' 외관 사진을 되돌렸습니다.'); }); };
-  img.src=u; });
+  img.src=u; }
+gEl.addEventListener('change',e=>{ if(e.target.matches&&e.target.matches('.g-phfile')) phFile(e.target.files&&e.target.files[0]); });
+// 앱 안 관 바꾸기 메뉴: '<관> 설정' 줄 아래에 '<관> 외관 사진' 줄을 붙임(전체 관일 때는 없음). 누르면 파일 고르기 → 같은 저장
+const PHI='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>';
+const phIn=document.createElement('input'); phIn.type='file'; phIn.accept='image/*'; phIn.hidden=true; phIn.className='g-phapp'; document.body.appendChild(phIn);
+phIn.addEventListener('change',()=>{ phFile(phIn.files&&phIn.files[0]); });
+function hookFrame(f){ let d=null; try{ d=f.contentDocument; }catch(e){} if(!d||!d.body||d.body.__phHook) return; d.body.__phHook=1;
+  const add=()=>{ d.querySelectorAll('[role="menuitem"]').forEach(b=>{ if(b.dataset.ph||b.textContent.indexOf('이름 · 로고 · 주소')<0) return;
+    let n=b.nextElementSibling; if(!(n&&n.dataset&&n.dataset.ph)) n=null;
+    const v=G.br, br=BRS.find(x=>x[0]===v);
+    if(!br||v<0){ if(n) n.remove(); return; }
+    const html=PHI+esc(br[1])+' 외관 사진<span style="flex:1"></span><span style="font-size:12px;color:#6B6962;font-weight:400">관 선택 화면 바탕</span>';
+    if(!n){ n=b.cloneNode(false); n.dataset.ph='1'; n.addEventListener('click',ev=>{ ev.preventDefault(); ev.stopPropagation(); S.phFor=G.br; const tg=d.querySelector('[aria-haspopup="menu"][aria-expanded="true"]'); if(tg) tg.click();phIn.value=''; phIn.click(); }); b.after(n); }
+    if(n.innerHTML!==html) n.innerHTML=html; }); };
+  new MutationObserver(add).observe(d.body,{childList:true,subtree:true}); add(); }
+IDS.forEach(x=>{ const f=fr(x); f.addEventListener('load',()=>hookFrame(f)); hookFrame(f); });
 let phHold=false;
 const phOver=e=>{ const t=e.target.closest&&e.target.closest('.g-aca[data-g="br"]'); if(!t) return; phHold=true; setPh(+t.dataset.v); };
 const phOut=e=>{ const t=e.target.closest&&e.target.closest('.g-aca[data-g="br"]'); if(t && !(e.relatedTarget&&t.contains(e.relatedTarget))) phHold=false; };
