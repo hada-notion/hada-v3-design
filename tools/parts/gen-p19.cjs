@@ -83,7 +83,7 @@ const c01 = card("01", "날짜 고르기 팝오버 — 생김새와 날짜 칸",
   ].join("")) + ul([
     "캘린더 부품(CalParts) 날짜 칸 규칙을 작게 줄인 것: 오늘 = 옅은 바탕 #E8EDF8 + 파랑 굵은 글자, 토 파랑 #2349A3, 일·공휴일 빨강 #9B2C20(공휴일은 아래 4px 점 + 마우스 올리면 이름).",
     "고른 날 = 파랑 채움 흰 글자 하나뿐(번지는 빛 없음). 고를 수 없는 날 = 회색 + 가는 줄, 눌러도 반응 없음.",
-    "앞뒤 달 날짜는 회색으로 보이고 누르면 그 달로 넘어가며 고릅니다. 줄 수는 그 달에 맞춰 5~6줄(높이가 바뀌어도 팝오버 위 끝은 고정).",
+    "앞뒤 달 날짜는 회색으로 보이고 누르면 그 달로 넘어가며 고릅니다. 줄 수는 그 달에 맞춰 5-6줄(높이가 바뀌어도 팝오버 위 끝은 고정).",
     "한 주 시작은 전체 설정을 따릅니다(기본 일요일, CalParts와 같음).",
   ]), true);
 
@@ -114,17 +114,19 @@ const c03 = card("03", "연도 · 월 고르기", "머리 \"2026년 12월 ▾\"�
   ]));
 
 // 04 기간 고르기
-const quick = chips([chip("이번 주", "rest"), chip("이번 달", "on"), chip("지난달", "rest"), chip("최근 3개월", "rest")]);
-const rangeHead = (a, b, active) => `<div style="display:flex;align-items:center;gap:6px;margin-bottom:8px">${["시작", "끝"].map((t, i) => { const v = i ? b : a, on = active === i; return `<div style="flex:1;height:36px;box-sizing:border-box;border:1px solid ${on ? A : BD};${on ? `box-shadow:0 0 0 3px ${RING};` : ""}border-radius:8px;padding:0 10px;display:flex;flex-direction:column;justify-content:center;line-height:1.2"><span style="font-size:11px;color:${G}">${t}</span><span style="font-size:13px;color:${v ? INK : PH}">${v || "날짜 고르기"}</span></div>`; }).join(`<span style="color:${G}">~</span>`)}</div>`;
-const rangeCal = (a, b, r, hover, active, w = 288) => shell(`<div style="margin-bottom:8px">${quick}</div>` + rangeHead(a, b, active) + head("2026년 12월") + grid(2026, 11, { range: r, hover }) + `<div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid ${LN}">${textBtn("지우기", G)}${smallBtn("적용", true)}</div>`, w);
-const c04 = card("04", "기간 고르기 (시작 ~ 끝)", "수강료 기간 · 휴원 기간 · 리포트 기간 · 출결 기록·지난 기록 거르기.", "한 팝오버 안에서 시작 → 끝 차례로 누름. 시작·끝은 파랑 채움, 사이는 옅은 파랑 띠(#E1EAFB). 위에 빠른 고르기 칩, 아래 \"적용\"을 눌러야 반영.",
+// 기간 칸 한 줄: "2026.12.07 - 2026.12.18" — 지금 고르는 쪽만 파랑 밑줄
+const rangeLine = (a, b, active, w) => { const part = (v, on, ph) => `<span style="padding:2px 0;border-bottom:2px solid ${on ? A : "transparent"};color:${v ? INK : PH}">${v || ph}</span>`; return `<div style="${w ? `width:${w}px;` : ""}height:36px;box-sizing:border-box;border:1px solid ${active >= 0 ? A : BD};${active >= 0 ? `box-shadow:0 0 0 3px ${RING};` : ""}border-radius:8px;padding:0 10px;display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap">${part(a, active === 0, "시작")}<span style="color:${G}">-</span>${part(b, active === 1, "끝")}<span style="flex:1"></span>${ic("cal", 16, active >= 0 ? A : G)}</div>`; };
+const rangeHead = (a, b, active) => `<div style="margin-bottom:8px">${rangeLine(a, b, active)}</div>`;
+const rangeCal = (a, b, r, hover, active, w = 332) => shell(rangeHead(a, b, active) + head("2026년 12월") + grid(2026, 11, { range: r, hover }) + `<div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid ${LN}">${textBtn("지우기", G)}${smallBtn("적용", true)}</div>`, w);
+const c04 = card("04", "기간 고르기 (시작 - 끝)", "수강료 기간 · 휴원 기간 · 리포트 기간 · 출결 기록·지난 기록 거르기.", "보조창 폭에 맞춘 한 줄 팝오버(폭 332 = 보조창 380 - 안쪽 24×2). 위에 기간 칸 한 줄 \"시작 - 끝\", 아래 한 달 격자. 시작 → 끝 차례로 누름. 시작·끝은 파랑 채움, 사이는 옅은 파랑 띠(#E1EAFB). 아래 \"적용\"을 눌러야 반영. 빠른 고르기 칩은 두지 않음.",
   well([
     st("시작만 고름 · 끝을 고르는 중(마우스 올림 미리보기)", rangeCal("2026.12.07", "", [7], 18, 1)),
     st("둘 다 고름", rangeCal("2026.12.07", "2026.12.18", [7, 18], 0, -1)),
   ].join("")) + ul([
     "끝을 시작보다 앞으로 누르면 둘을 바꿔 넣습니다(오류 안 띄움). 같은 날을 두 번 누르면 하루 기간.",
-    "달을 넘는 기간은 ← → 로 넘겨 끝을 고름 — 한 달 격자 하나(폭 288)로 보조창 폭 380 안에 들어가게. 넓은 화면도 두 달 나란히는 쓰지 않음.",
-    "빠른 고르기 칩은 누르면 바로 시작·끝이 채워지고 달력도 그 자리로. 칩 종류는 쓰는 곳에 맞춰 바꿈(수강료: 이번 달·다음 달).",
+    "달을 넘는 기간은 ← → 로 넘겨 끝을 고름 — 한 달 격자 하나로 보조창 폭 안에. 넓은 화면도 두 달 나란히는 쓰지 않음(261208 대표).",
+    "기간 칸 글자는 \"시작 - 끝\" — 물결(~) 대신 대시(-), 앞뒤 한 칸 띄움. 지금 고르는 쪽에 파랑 밑줄, 기간 칸을 눌러 시작·끝 중 어느 쪽을 고칠지 바꿀 수 있음.",
+    "빠른 고르기 칩(이번 주·이번 달 등)은 쓰지 않음 — 칩이 많아 달력이 복잡해짐(261208 대표).",
     "\"적용\" 전에는 표·목록이 바뀌지 않습니다. 바깥을 누르면 고르던 것은 버림.",
   ]));
 
@@ -136,7 +138,7 @@ const c05 = card("05", "화면 머리의 날짜 이동", "출결(수업 > 출결
   well([
     st("하루 보기 — 닫힘", dateNav("12월 8일 (화)", false)),
     st("하루 보기 — 열림", col(dateNav("12월 8일 (화)", true) + `<div style="padding-left:84px">${cal(2026, 11, { sel: 8 })}</div>`, 4)),
-    st("주 보기 — 주 줄 전체를 고름", col(dateNav("12월 6일 ~ 12일", true) + `<div style="padding-left:84px">${weekCal()}</div>`, 4)),
+    st("주 보기 — 주 줄 전체를 고름", col(dateNav("12월 6일 - 12일", true) + `<div style="padding-left:84px">${weekCal()}</div>`, 4)),
   ].join("")) + ul([
     "팝오버는 날짜 글자 아래 왼쪽 맞춤. 주 보기에서는 마우스를 올린 주 줄 전체가 옅은 띠, 누르면 그 주로(04 기간 모양을 줄 단위로).",
     "달 보기에서는 03 월 목록으로 바로 엽니다.",
@@ -151,6 +153,7 @@ const c06 = card("06", "입력칸 짝 · 오류", "날짜 입력칸 전부(모�
     st("채움 · 요일 함께", box("2026.12.14", "rest", { right: `<span style="font-size:12px;color:${G};white-space:nowrap">월</span>${calIc}` })),
     st("없는 날짜", col(box("2026.02.30", "err", { right: calIc }) + errLine("없는 날짜입니다. 2월은 28일까지예요."), 6)),
     st("고를 수 없는 범위", col(box("2026.12.03", "err", { right: calIc }) + errLine("시작일(12.07)보다 앞입니다."), 6)),
+    st("기간 칸 (한 줄, 대시)", rangeLine("2026.12.07", "2026.12.18", -1, 240)),
     st("잠김 (고칠 수 없음)", box("2026.12.07", "lock", { right: `<span style="color:${PH};display:flex">${ic("cal", 18)}</span>` })),
   ].join("")) + ul([
     "칸 안 오른쪽 보조 글자(12px 회색): 생년월일 = 만 나이, 그 밖 = 요일. 하나만.",
@@ -186,7 +189,7 @@ const c08 = card("08", "쓰는 곳 · 칸마다 다른 것", "앱 화면을 만�
     ["수강료 · 리포트 기간", "기간", "날짜", "없음", "지우기 · 적용"],
     ["출결 · 일정 머리 날짜 이동 (05)", "한 날짜 / 주", "보기 단위", "없음", "오늘 / 이번 주"],
   ], [240, 120, 110, 130, 140])) + ul([
-    "<b>대표가 정할 것</b> ① 기간 고르기를 한 달 격자 + 빠른 칩으로(세션 추천 — 보조창 폭에 맞음) 할지, 넓은 화면은 두 달 나란히 할지. ② 화면 머리 주 보기에서 주 줄 전체 고르기(추천) 대신 아무 날이나 고르면 그 주로 갈지.",
+    "<b>261208 대표 결정</b> ① 기간은 보조창 폭에 맞춘 한 줄 + 한 달 격자, 빠른 고르기 칩 없음. ② 화면 머리 주 보기는 주 줄 전체를 고름. ③ 기간 글자는 물결(~) 대신 대시(-): \"2026.12.07 - 2026.12.18\", \"12월 6일 - 12일\".",
     "앱에는 이미 학생 추가 생년월일 달력(층 100, 연도 목록, 바깥 누름 닫힘)이 있음 — 이 시트대로 공용 하나로 바꿔 다른 칸에 그대로 씀.",
   ]), true);
 
