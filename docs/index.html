@@ -45,10 +45,10 @@ html,body{height:100%;margin:0;overflow:hidden}
 .g-aca:hover{background:#F1F4FB}
 .g-aca.on{border-color:#2F4FA8;background:#F4F6FC}
 .g-ini{width:40px;height:40px;border-radius:10px;background:#E8EDF8;color:#2F4FA8;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex:none}
-</style></head><body><div id="out"><iframe id="f-stu" src="app/stu.html" title="화면"></iframe><iframe id="f-sched" src="app/sched.html" title="화면"></iframe></div><div id="gate" hidden></div>
+</style></head><body><div id="out"><iframe id="f-stu" src="app/stu.html" title="화면"></iframe><iframe id="f-sched" src="app/sched.html" title="화면"></iframe><iframe id="f-att" src="app/att.html" title="화면"></iframe></div><div id="gate" hidden></div>
 <script>
 (function(){
-const KEY='hada-v3-app', CKEY='hada-v3-cur', IDS=["stu","sched"];
+const KEY='hada-v3-app', CKEY='hada-v3-cur', IDS=["stu","sched","att"];
 let G={}; try{G=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){G={};}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G));}catch(e){}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
