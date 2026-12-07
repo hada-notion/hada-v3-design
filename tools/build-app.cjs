@@ -84,7 +84,7 @@ html,body{height:100%;margin:0;overflow:hidden}
 .g-hero{position:relative;overflow:hidden;flex:0 0 50%;box-sizing:border-box;padding:56px 72px;display:flex;flex-direction:column;justify-content:space-between;background:#2F4FA8;color:#FFFFFF}
 .g-ph{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity .7s ease}
 .g-ph.on{opacity:1}
-.g-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(22,36,88,0.94) 0%,rgba(26,44,104,0.8) 40%,rgba(30,52,120,0.25) 100%)}
+.g-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,28,70,0.9) 0%,rgba(20,34,84,0.6) 30%,rgba(24,40,96,0.12) 55%,rgba(24,40,96,0) 100%)}
 .g-hero.g-photo::after{display:none}
 .g-hero.g-photo>*:not(.g-ph):not(.g-shade){position:relative}
 .g-bot{display:flex;align-items:center;justify-content:space-between;gap:16px}
