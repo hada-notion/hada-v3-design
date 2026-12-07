@@ -38,15 +38,6 @@
       "x": 0,
       "y": 3477
     },
-    "C-P02-academy-parts.dc.html": {
-      "h": 1160,
-      "is_interactive": true,
-      "page": "common-parts",
-      "title": "C-P02 · 학원 선택 부품",
-      "w": 1920,
-      "x": 2000,
-      "y": 3477
-    },
     "C-P03b-aux-parts.dc.html": {
       "h": 2620,
       "is_interactive": true,
@@ -466,7 +457,6 @@
     "C-S13-states.dc.html",
     "C-P01-login-parts.dc.html",
     "Components.dc.html",
-    "C-P02-academy-parts.dc.html",
     "States.dc.html",
     "Shell.dc.html",
     "C-P03b-aux-parts.dc.html",
