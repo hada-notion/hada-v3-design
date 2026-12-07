@@ -1,16 +1,69 @@
-// node tools/build-app.cjs  -> docs/index.html = 공용 로그인(C-S01·C-S02) + 공용 틀·학생 표(C-S04 Screens.dc.html 그대로 실행, 상태는 브라우저 저장)
+// node tools/build-app.cjs
+//  -> docs/index.html = 공용 로그인(C-S01·C-S02) + 화면 틀 자리
+//  -> docs/app/<id>.html = 화면 하나(디자인 .dc.html 그대로 실행, 상태는 브라우저 저장)
+// 메뉴를 누르면 그 메뉴를 가진 화면으로 넘어가고, 틀 상태(사이드바·채팅 등)는 함께 넘긴다.
 const fs = require("fs"), path = require("path"), cp = require("child_process"), os = require("os");
-const P = path.join(__dirname, "../project/"), OUT = path.join(__dirname, "../docs/index.html");
-const tmp = path.join(os.tmpdir(), "frame-live.html");
-const r = cp.spawnSync("node", [path.join(__dirname, "live.cjs"), P + "Screens.dc.html", tmp], { encoding: "utf8" });
-if (r.status !== 0) { console.error(r.stderr); process.exit(1); }
-let html = fs.readFileSync(tmp, "utf8");
+const P = path.join(__dirname, "../project/"), DOCS = path.join(__dirname, "../docs/"), OUT = DOCS + "index.html";
+// 앱에 들어간 화면: [id, 디자인 파일, 이 화면이 맡는 메뉴 [rs,ss] 목록]
+const SCREENS = [
+  ["stu", "Screens.dc.html", [[1, 0]]],   // 학생 > 학생 (C-S04 표)
+  ["sched", "Sched.dc.html", [[0, 1]]],   // 운영 > 일정 (C-S05 캘린더)
+];
+const OWNER = {}; SCREENS.forEach(([id, , ms]) => ms.forEach(([a, b]) => { OWNER[a + "," + b] = id; }));
+// 잠깐 상태(팝오버·끌기·선택)는 저장하지 않음
+const TRANS = ["pop", "prof", "bell", "pres", "open", "search", "searchOn", "tsOn", "tsq", "prOpen", "prShow", "menu", "hm", "mm", "fm", "colDrag", "colRs", "colDx", "colSettle", "colB", "eDrag", "eDy", "eSettle", "eB", "dg", "dgA", "dgO", "ex", "undo", "adding", "plus", "selMsg", "showRes", "anc", "nwId", "replyTo", "rpick", "csOn", "csq", "csi", "vw", "none", "sel", "key", "cfg", "ask", "stack", "mode", "f_open", "f_adding"];
+// 화면을 넘어갈 때 함께 넘기는 틀 상태
+const SYNC = ["wide", "side", "chat", "ctab", "openId", "added", "draft", "cs", "rres", "rexp", "resolved"];
+fs.mkdirSync(DOCS + "app", { recursive: true });
+let helm = "";
+for (const [id, file] of SCREENS) {
+  const tmp = path.join(os.tmpdir(), "app-" + id + ".html");
+  const r = cp.spawnSync("node", [path.join(__dirname, "live.cjs"), P + file, tmp], { encoding: "utf8" });
+  if (r.status !== 0) { console.error(r.stderr); process.exit(1); }
+  let html = fs.readFileSync(tmp, "utf8");
+  if (!helm) helm = html.slice(html.indexOf("</title>") + 8, html.indexOf("</head>"));
+  const css = `<style id="app-css">
+html,body{height:100%;overflow:hidden}
+#out>div:first-child{height:100vh!important;max-width:none!important}
+body[data-built="0"] [aria-label="화면 머리(제목·탭·도구)"]>div:nth-child(2),body[data-built="0"] [aria-label="화면 머리(제목·탭·도구)"]>div:first-child>span:last-child,body[data-built="2"] [aria-label="화면 머리(제목·탭·도구)"]{visibility:hidden}
+body[data-built="0"] #out>div:first-child>div[style*="grid-column:2;grid-row:3"]>*,body[data-built="2"] #out>div:first-child>div[style*="grid-column:2;grid-row:3"]>*{display:none!important}
+body[data-built="0"] #out>div:first-child>div[style*="grid-column:2;grid-row:3"]::before{content:"이 화면은 다음 차례에 채웁니다";margin:48px auto;color:#6B6962;font-size:14px}
+</style>`;
+  const child = `<script>
+(function(){
+const ID=${JSON.stringify(id)}, SKEY='hada-v3-screen-'+ID, VER=1, OWNER=${JSON.stringify(OWNER)};
+const TRANS=${JSON.stringify(TRANS)}, SYNC=${JSON.stringify(SYNC)};
+const send=(m)=>{ try{ parent.postMessage(Object.assign({hada:1,from:ID},m),'*'); }catch(e){} };
+try{ if(ID==='stu'&&!localStorage.getItem(SKEY)&&localStorage.getItem('hada-v3-screen')) localStorage.setItem(SKEY, localStorage.getItem('hada-v3-screen')); }catch(e){}
+try{ const sv=JSON.parse(localStorage.getItem(SKEY)||'null'); if(sv&&sv.v===VER&&sv.s){ TRANS.forEach(k=>delete sv.s[k]); if(sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.filter(x=>String(x.name||'').trim()); Object.assign(comp.state, sv.s); } }catch(e){}
+let active=false, lastKey=null;
+const mark=()=>{ const st=comp.state, k=st.rs+','+st.ss, own=OWNER[k];
+  document.body.dataset.built = own===ID ? '1' : (own ? '2' : '0');
+  if(active && own && own!==ID && k!==lastKey){ const sync={}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); send({go:own, rs:st.rs, ss:st.ss, sync}); }
+  lastKey=k; };
+const oDraw=draw; draw=function(){ oDraw(); mark(); };
+let svT=null; const persist=()=>{ clearTimeout(svT); svT=setTimeout(()=>{ try{ const o={}; Object.keys(comp.state).forEach(k=>{ if(!TRANS.includes(k)) o[k]=comp.state[k]; }); localStorage.setItem(SKEY, JSON.stringify({v:VER,s:o})); }catch(e){} },300); };
+const oSet=comp.setState.bind(comp); comp.setState=function(o,cb){ oSet(o,cb); persist(); };
+const orig=comp.renderVals.bind(comp); comp.renderVals=function(){ const v=orig(); v.outPick=()=>send({logout:1}); return v; };
+document.addEventListener('click',e=>{ const m=e.target.closest('[role="menuitem"]'); if(m && /로그아웃/.test(m.textContent)) send({logout:1}); },true);
+window.addEventListener('message',e=>{ const d=e.data; if(!d||!d.hada||d.from) return;
+  if('act' in d) active=!!d.act;
+  if(d.goto){ lastKey=d.rs+','+d.ss; comp.setState(Object.assign({}, d.sync||{}, {rs:d.rs, ss:d.ss})); } });
+draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
+})();
+</script>`;
+  html = html.replace("</head>", css + "</head>").replace(/<\/body>\s*<\/html>\s*$/, child + "</body></html>");
+  html = html.replace(/<title>[^<]*<\/title>/, "<title>하다 학원관리 v3 · " + id + "</title>");
+  fs.writeFileSync(DOCS + "app/" + id + ".html", html);
+}
 const S1 = fs.readFileSync(P + "C-S01-login.dc.html", "utf8");
 const logo = S1.match(/<svg width="217"[\s\S]*?<\/svg>/)[0];
 const gicon = S1.match(/<svg width="20" height="20" viewBox="0 0 48 48"[\s\S]*?<\/svg>/)[0];
 const css = `<style id="app-gate-css">
-html,body{height:100%;overflow:hidden}
-#out>div:first-child{height:100vh!important;max-width:none!important}
+html,body{height:100%;margin:0;overflow:hidden}
+#out{position:fixed;inset:0}
+#out iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#FFFFFF}
+#out iframe.on{display:block}
 #gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:#F7F7F5;color:#1F1E1B;font-family:'Noto Sans KR',system-ui,sans-serif;overflow:auto}
 #gate[hidden]{display:none}
 .g-tag{position:absolute;left:32px;top:28px;padding:3px 10px;border-radius:999px;background:#EFEEEB;font-size:12px;font-weight:500;color:#2E2D29}
@@ -26,15 +79,13 @@ html,body{height:100%;overflow:hidden}
 .g-aca{box-sizing:border-box;border:1px solid #E3E1DC;border-radius:12px;background:#FFFFFF;width:100%;min-height:72px;padding:12px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;text-align:left;font-family:inherit;color:inherit}
 .g-aca:hover{background:#F1F4FB}
 .g-aca.on{border-color:#2F4FA8;background:#F4F6FC}
-body[data-built="0"] [aria-label="화면 머리(제목·탭·도구)"]>div:nth-child(2),body[data-built="0"] [aria-label="화면 머리(제목·탭·도구)"]>div:first-child>span:last-child{visibility:hidden}
-body[data-built="0"] #out>div:first-child>div[style*="grid-column:2;grid-row:3"]>*{display:none!important}
-body[data-built="0"] #out>div:first-child>div[style*="grid-column:2;grid-row:3"]::before{content:"이 화면은 다음 차례에 채웁니다";margin:48px auto;color:#6B6962;font-size:14px}
 .g-ini{width:40px;height:40px;border-radius:10px;background:#E8EDF8;color:#2F4FA8;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex:none}
 </style>`;
+const frames = SCREENS.map(([id]) => `<iframe id="f-${id}" src="app/${id}.html" title="화면"></iframe>`).join("");
 const gate = `<div id="gate" hidden></div>
 <script>
 (function(){
-const KEY='hada-v3-app';
+const KEY='hada-v3-app', CKEY='hada-v3-cur', IDS=${JSON.stringify(SCREENS.map(([id]) => id))};
 let G={}; try{G=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){G={};}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G));}catch(e){}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -44,6 +95,16 @@ const ACAS=[['새','새봄학원',['본관','2관']],['한','한결학원',['본
 const LERR={nouser:'이 Google 계정은 등록되어 있지 않습니다. 학원 관리자에게 초대를 요청하세요.',closed:'로그인 창이 닫혔습니다. 다시 시도해 주세요.',net:'연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.'};
 const S={res:'ok',err:'',busy:false};
 const gEl=document.getElementById('gate'), out=document.getElementById('out');
+// 화면 전환
+let cur=localStorage.getItem(CKEY); if(IDS.indexOf(cur)<0) cur=IDS[0];
+const fr=id=>document.getElementById('f-'+id);
+const post=(id,m)=>{ const f=fr(id); if(f&&f.contentWindow) f.contentWindow.postMessage(Object.assign({hada:1},m),'*'); };
+function show(id){ cur=id; try{localStorage.setItem(CKEY,id);}catch(e){} IDS.forEach(x=>{ fr(x).classList.toggle('on',x===id); post(x,{act:x===id}); }); const f=fr(id); try{ f.focus(); f.contentWindow.focus(); }catch(e){} }
+window.addEventListener('message',e=>{ const m=e.data; if(!m||!m.hada||!m.from) return;
+  if(m.logout){ logout(); return; }
+  if(m.ready){ post(m.from,{act:m.from===cur}); return; }
+  if(m.go && IDS.indexOf(m.go)>=0 && m.from===cur){ post(m.go,{goto:1, rs:m.rs, ss:m.ss, sync:m.sync}); show(m.go); }
+});
 function seenTxt(v){ if(!v) return ''; if(v===TODAY) return ' · 최근 접속 오늘'; const p=v.split('-'); return ' · 최근 접속 '+(+p[1])+'월 '+(+p[2])+'일'; }
 function paint(){
   const inApp=G.user&&G.aca;
@@ -66,28 +127,15 @@ function paint(){
 }
 function logout(){ G.user=null; G.aca=null; save(); paint(); }
 window.hadaLogout=logout;
+window.hadaResetScreen=()=>{ Object.keys(localStorage).filter(k=>k.indexOf('hada-v3-screen')===0||k===CKEY).forEach(k=>localStorage.removeItem(k)); location.reload(); };
 gEl.addEventListener('click',e=>{const t=e.target.closest('[data-g]'); if(!t) return; const a=t.dataset.g;
   if(a==='login'){ if(S.busy) return; S.err=''; S.busy=true; paint(); setTimeout(()=>{S.busy=false; if(S.res!=='ok'){S.err=LERR[S.res]; paint(); return;} G.user='example@hada.test'; save(); paint();},600); }
   if(a==='logout') logout();
   if(a==='aca'){ G.aca=t.dataset.v; G.lastAca=t.dataset.v; G.seen=G.seen||{}; G.seen[t.dataset.v]=TODAY; save(); paint(); }
 });
 gEl.addEventListener('change',e=>{ if(e.target.id==='g-res'){ S.res=e.target.value; S.err=''; paint(); } });
-// 화면 상태를 브라우저에 저장(학생 수정 lx·보기 설정 cf·메뉴 위치 등), 열려 있던 팝오버·끌기 같은 잠깐 상태는 빼고
-const SKEY='hada-v3-screen', VER=1;
-const TRANS=['pop','prof','bell','pres','open','search','searchOn','tsOn','tsq','prOpen','prShow','menu','hm','mm','colDrag','colRs','colDx','colSettle','colB','eDrag','eDy','eSettle','eB','dg','dgA','dgO','ex','undo','adding','plus','selMsg','showRes','anc','nwId','replyTo','rpick','csOn','csq','csi','vw','none','sel','key'];
-try{ const sv=JSON.parse(localStorage.getItem(SKEY)||'null'); if(sv&&sv.v===VER&&sv.s){ TRANS.forEach(k=>delete sv.s[k]); if(sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.filter(x=>String(x.name||'').trim()); Object.assign(comp.state, sv.s); } }catch(e){}
-const BUILT=[[1,0]]; const mark=()=>{ const st=comp.state; const rs=st.rs??1, ss=st.ss??0; document.body.dataset.built=BUILT.some(([a,b])=>a===rs&&b===ss)?'1':'0'; };
-const oDraw=draw; draw=function(){ oDraw(); mark(); };
-let svT=null; const persist=()=>{ clearTimeout(svT); svT=setTimeout(()=>{ try{ const o={}; Object.keys(comp.state).forEach(k=>{ if(!TRANS.includes(k)) o[k]=comp.state[k]; }); localStorage.setItem(SKEY, JSON.stringify({v:VER,s:o})); }catch(e){} },300); };
-const oSet=comp.setState.bind(comp); comp.setState=function(o,cb){ oSet(o,cb); persist(); };
-window.hadaResetScreen=()=>{ localStorage.removeItem(SKEY); location.reload(); };
-// 틀의 로그아웃을 공용 로그인으로 잇기
-const orig=comp.renderVals.bind(comp);
-comp.renderVals=function(){ const v=orig(); v.outPick=()=>logout(); return v; };
-document.addEventListener('click',e=>{ const m=e.target.closest('[role="menuitem"]'); if(m && /로그아웃/.test(m.textContent)) logout(); },true);
-draw(); paint();
+show(cur); paint();
 })();
 </script>`;
-html = html.replace("</head>", css + "</head>").replace(/<\/body>\s*<\/html>\s*$/, gate + "</body></html>");
-html = html.replace(/<title>[^<]*<\/title>/, "<title>하다 학원관리 v3 · 프로토타입</title>");
-fs.writeFileSync(OUT, html); console.log("ok", html.length);
+const page = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>하다 학원관리 v3 · 프로토타입</title>${helm}${css}</head><body><div id="out">${frames}</div>${gate}</body></html>`;
+fs.writeFileSync(OUT, page); console.log("ok", page.length, SCREENS.map(([id]) => id).join(","));
