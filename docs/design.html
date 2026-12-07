@@ -1,0 +1,13 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>하다 학원관리 v3 프로토타입</title>
+<style>body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;height:100vh;background:#F7F7F5;color:#2E2D29}
+nav{width:220px;flex:none;border-right:1px solid #E3E1DC;background:#FFFFFF;display:flex;flex-direction:column;overflow:auto}
+nav h1{font-size:14px;margin:16px 16px 4px}nav p{font-size:12px;color:#6B6962;margin:0 16px 12px;line-height:1.5}
+nav button{all:unset;cursor:pointer;display:flex;gap:8px;align-items:baseline;padding:8px 16px;font-size:13px}nav button b{font-weight:600;color:#6B6962;width:44px;flex:none}
+nav button:hover{background:#F1F4FB}nav button[aria-current=true]{background:#E8EDF8}nav button[aria-current=true] b{color:#2F4FA8}
+main{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;overflow:auto}
+iframe{width:1920px;height:1080px;border:0;background:#fff;transform-origin:center;box-shadow:0 2px 12px rgba(0,0,0,.08)}</style></head>
+<body><nav><h1>하다 학원관리 v3</h1><p>동작 프로토타입 · 예시 데이터만<br>디자인 원본은 캔버스</p><button data-s="c-s01-login"><b>C-S01</b><span>로그인</span></button><button data-s="c-s02-academy"><b>C-S02</b><span>학원 선택</span></button><button data-s="c-s03-frame"><b>C-S03</b><span>기본 틀</span></button><button data-s="c-s04-table"><b>C-S04</b><span>공용 표 · 학생</span></button><button data-s="c-s05-calendar"><b>C-S05</b><span>공용 캘린더 · 일정</span></button><button data-s="c-s06-feed"><b>C-S06</b><span>공용 피드 · 공지</span></button><button data-s="c-s07-checkline"><b>C-S07</b><span>체크 타임라인 · 출결</span></button><button data-s="c-s08-cards"><b>C-S08</b><span>공용 카드 · 라이브러리</span></button><button data-s="c-s09-chart"><b>C-S09</b><span>공용 차트 · 학생 현황</span></button><button data-s="c-s10-record"><b>C-S10</b><span>개별 페이지</span></button><button data-s="c-s11-write"><b>C-S11</b><span>글쓰기 · 공지</span></button><button data-s="c-s12-print"><b>C-S12</b><span>인쇄 미리보기</span></button><button data-s="c-s13-states"><b>C-S13</b><span>상태</span></button></nav><main><iframe id="f" title="화면"></iframe></main>
+<script>const f=document.getElementById('f'),m=document.querySelector('main');
+function fit(){const s=Math.min(1,(m.clientWidth-32)/1920,(m.clientHeight-32)/1080);f.style.transform='scale('+s+')';f.style.margin=(-(1080*(1-s))/2)+'px '+(-(1920*(1-s))/2)+'px';}
+function go(s){f.src='screens/'+s+'.html';document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.s===s));location.hash=s;}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.s));addEventListener('resize',fit);fit();go(location.hash.slice(1)||'c-s04-table');</script></body></html>

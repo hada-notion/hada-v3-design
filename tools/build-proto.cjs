@@ -44,5 +44,5 @@ iframe{width:1920px;height:1080px;border:0;background:#fff;transform-origin:cent
 function fit(){const s=Math.min(1,(m.clientWidth-32)/1920,(m.clientHeight-32)/1080);f.style.transform='scale('+s+')';f.style.margin=(-(1080*(1-s))/2)+'px '+(-(1920*(1-s))/2)+'px';}
 function go(s){f.src='screens/'+s+'.html';document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.s===s));location.hash=s;}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.s));addEventListener('resize',fit);fit();go(location.hash.slice(1)||'c-s04-table');</script></body></html>`;
-fs.writeFileSync(OUT + "index.html", idx);
+fs.writeFileSync(OUT + "design.html", idx);
 console.log(res.join("\n"));
