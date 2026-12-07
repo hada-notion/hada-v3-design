@@ -15,7 +15,7 @@ const gbtn = (mode, w) => {
 // "관리자 전용" — 눈에 덜 띄는 글자 단추(구글 버튼이 유일한 큰 단추)
 const adminBtn = (mode) => {
   const o = { rest: ["transparent", G, ""], hover: [BG, INK, ""], focus: ["transparent", G, `outline:2px solid ${A};outline-offset:1px;`] }[mode || "rest"];
-  return `<span style="height:32px;box-sizing:border-box;padding:0 10px;border-radius:6px;background:${o[0]};color:${o[1]};${o[2]}font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap">${ic("lock", 14)}관리자 전용</span>`;
+  return `<span style="height:32px;box-sizing:border-box;padding:0 10px;border-radius:6px;background:${o[0]};color:${o[1]};${o[2]}font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap">${ic("lock", 14)}관리자 전용 · 처음 설정</span>`;
 };
 const hint = `<div style="font-size:12px;color:${G};line-height:1.7;text-align:center">비밀번호는 만들지 않습니다. 계정 보안은 Google이 관리합니다.</div>`;
 const REJECT = "이 학원에 초대받지 않은 계정입니다. 원장님께 초대를 요청하세요.";
@@ -62,62 +62,51 @@ const c02 = card("02", "로그인 거절 — 초대받지 않은 계정", "구�
     "C-P01 오류 알림 3종 중 \"등록 안 된 계정\" 문구가 서버 문구와 다름 — 이 시트가 새 기준. C-P01은 아직 고치지 않음.",
   ]), true);
 
-// ── 03 처음 설정 폼
-const FW = 440, IW = 392;
-const frm = (inner, o = {}) => `<div style="box-sizing:border-box;width:${FW}px;border:1px solid ${LBD};border-radius:12px;background:#FFFFFF;padding:24px;display:flex;flex-direction:column;gap:16px">${inner}</div>`;
-const ftop = `<div style="display:flex;flex-direction:column;gap:4px"><div style="font-size:18px;font-weight:700">처음 설정</div><div style="font-size:13px;color:${G};line-height:1.6">새 학원 서버의 첫 원장 한 명을 정합니다. 한 번만 할 수 있습니다.</div></div>`;
-const back = `<div style="display:flex;align-items:center;gap:4px;font-size:13px;color:${G}">${ic("left", 14)}로그인으로 돌아가기</div>`;
-const caret = `<span style="display:inline-block;width:1.5px;height:18px;background:${INK};margin-left:1px"></span>`;
-const counter = (a, b, bad) => `<span style="font-size:12px;color:${bad ? ERR : PH};white-space:nowrap">${a}/${b}</span>`;
-const bRow = (v, mode, o = {}) => `<div style="display:flex;align-items:center;gap:8px">${box(v, mode, { w: o.w || 352, ph: "관 이름", right: o.right })}<span style="width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;color:${o.noDel ? LBD : G}">${ic("x", 16)}</span></div>`;
-const bList = (rows, n, o = {}) => `<div style="display:flex;flex-direction:column;gap:8px">${label("관 이름 · 필수")}${rows.join("")}<div style="display:flex;align-items:center;gap:8px">${o.full ? btn("+ 관 더하기", "off") : btn("관 더하기", "line", { icon: "plus" })}<span style="font-size:12px;color:${o.full ? ERR : G}">${n}/20개${o.full ? " — 20개까지입니다" : " · 1~30자"}</span></div>${o.err ? errLine(o.err) : ""}</div>`;
-const codeBox = (mode, v, extra) => box(v, mode, { w: IW, ph: "납품 때 받은 설정 코드", right: extra });
-const eye = `<span style="color:${G};display:flex">${ic("info", 16)}</span>`;
+// ── 03 처음 설정 폼 (앱 8634cb6 docs/index.html의 로그인 틀 안 처음 설정 폼 그대로 — 입력 40 · 관 이름 칩 입력 · 시제품 스위치)
+Object.assign(L.P, { book: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8", back: "M19 12H5M12 19l-7-7 7-7" });
 const bannerTop = (t, kind) => band(kind === "ok" ? OKB : ERRB, kind === "ok" ? OK : ERR, kind === "ok" ? "check" : "alert", t);
-const form = (o) => frm(back + ftop + (o.banner || "") +
-  field("설정 코드", o.code, true, o.codeErr) + (o.codeNote ? "" : "") +
-  field("학원 이름", o.name, true, o.nameErr) +
-  field("원장 구글 메일", o.mail, true, o.mailErr) +
-  o.branches +
-  (o.foot || ""));
-const saveBtn = (kind, t) => btn(t || "처음 설정 저장", kind || "pri", { h: 48, fs: 15, w: IW });
-const f1 = form({
-  code: codeBox("focus", "", ""), name: box("", "rest", { w: IW, ph: "예: 새봄학원" }), mail: box("", "rest", { w: IW, ph: "예: owner@example.com" }),
-  branches: bList([bRow("", "rest", { noDel: true })], 1), foot: saveBtn("off"),
-});
-const f2 = form({
-  code: codeBox("rest", "<span style='letter-spacing:2px'>••••••••••••••••</span>", eye), name: box("새봄학원", "rest", { w: IW, right: counter(4, 60) }), mail: box("owner@example.com", "focus", { w: IW }),
-  branches: bList([bRow("본관", "rest"), bRow("2관", "rest")], 2), foot: saveBtn("pri"),
-});
-const f3 = form({
-  banner: "",
-  code: codeBox("err", "<span style='letter-spacing:2px'>••••••••••••••••</span>", eye), codeErr: "설정 코드가 다릅니다. 납품 때 받은 코드를 다시 확인하세요.",
-  name: box("", "err", { w: IW, ph: "예: 새봄학원" }), nameErr: "학원 이름을 1~60자로 적어 주세요.",
-  mail: box("owner@example", "err", { w: IW }), mailErr: "구글 메일 주소 꼴이 아닙니다. 예: owner@example.com",
-  branches: bList([bRow("본관", "rest"), bRow("", "err", { right: counter(0, 30, true) })], 2, { err: "관 이름은 1~30자로 적어 주세요(빈 줄은 지우세요)." }), foot: saveBtn("pri"),
-});
-const f4 = form({
-  code: box("<span style='letter-spacing:2px'>••••••••••••••••</span>", "lock", { w: IW }), name: box("새봄학원", "lock", { w: IW }), mail: box("owner@example.com", "lock", { w: IW }),
-  branches: bList([bRow("본관", "lock", { noDel: true }), bRow("2관", "lock", { noDel: true })], 2), foot: btn("저장하는 중", "off", { h: 48, fs: 15, w: IW, icon: "spin" }),
-});
-const f5 = frm(`<div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0 4px;text-align:center"><span style="width:44px;height:44px;border-radius:50%;background:${OKB};color:${OK};display:flex;align-items:center;justify-content:center">${ic("check", 22, OK, 2.4)}</span><div style="font-size:18px;font-weight:700">처음 설정을 마쳤습니다</div><div style="font-size:13px;color:${G};line-height:1.6">새봄학원 · 원장 owner@example.com · 관 2개(본관, 2관)</div></div>` +
-  band(INFOB, INFO, "info", "이제 \"관리자 전용\" 단추는 사라집니다. 원장 구글 메일로 로그인하세요.") + gbtn(null, IW));
-const f6 = form({
-  banner: bannerTop("이미 설정된 서버입니다. 로그인 화면으로 돌아가 구글로 로그인하세요."),
-  code: box("<span style='letter-spacing:2px'>••••••••••••••••</span>", "lock", { w: IW }), name: box("새봄학원", "lock", { w: IW }), mail: box("owner@example.com", "lock", { w: IW }),
-  branches: bList([bRow("본관", "lock", { noDel: true })], 1), foot: saveBtn("off"),
-});
-const c03 = card("03", "처음 설정 폼", "로그인 화면에서 \"관리자 전용\"을 누르면 로그인 카드 자리에 들어옴. 설정 코드 · 학원 이름 · 원장 구글 메일 · 관 이름(여러 개).",
-  "폼 폭 440(칸 392). 칸 높이 44는 공용 입력칸. 위에서 아래: 돌아가기 · 제목 · 설정 코드 · 학원 이름 · 원장 구글 메일 · 관 이름 줄 · 저장. 오류는 칸 바로 아래에 칸마다(공용 오류 줄).",
+const gtag = `<span style="position:absolute;left:24px;top:20px;padding:3px 10px;border-radius:999px;background:${LN};font-size:12px;font-weight:500;color:#2E2D29">관리자 전용 · 처음 설정</span>`;
+const gtitle = `<div style="align-self:stretch;display:flex;flex-direction:column;gap:6px"><div style="font-size:22px;font-weight:700">처음 설정</div><div style="font-size:14px;color:${G};line-height:1.6">원장이 아직 없는 새 서버에서 한 번만 합니다. 학원 이름과 원장 구글 메일을 넣으면, 그 메일로 원장이 로그인할 수 있습니다.</div></div>`;
+const gin = (v, o = {}) => `<div style="height:40px;box-sizing:border-box;width:100%;border:1px solid ${o.focus ? A : BD};${o.focus ? `outline:2px solid ${A};outline-offset:-1px;` : ""}border-radius:8px;padding:0 12px;display:flex;align-items:center;font-size:14px;background:#FFFFFF;color:${v ? INK : PH};overflow:hidden;white-space:nowrap">${v || o.ph || ""}${o.focus ? `<span style="display:inline-block;width:1.5px;height:18px;background:${INK};margin-left:1px"></span>` : ""}</div>`;
+const ghelp = (t) => `<span style="font-size:12px;color:${G};line-height:1.6">${t}</span>`;
+const gfld = (lab, inner, help) => `<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:500">${lab}</span>${inner}${help ? ghelp(help) : ""}</div>`;
+const gbr = (v, del) => `<span style="display:flex;align-items:center;height:32px;box-sizing:border-box;border:1px solid ${BD};border-radius:8px;background:#FFFFFF;overflow:hidden"><span style="width:96px;box-sizing:border-box;padding:0 4px 0 10px;font-size:13px;white-space:nowrap;overflow:hidden">${v}</span>${del ? `<span style="width:28px;height:30px;display:flex;align-items:center;justify-content:center;color:${G};font-size:16px">×</span>` : ""}</span>`;
+const gadd = `<span style="height:32px;box-sizing:border-box;padding:0 10px;border:1px dashed ${BD};border-radius:8px;background:#FFFFFF;font-size:13px;color:${G};display:inline-flex;align-items:center">+ 관 추가</span>`;
+const gbrs = (names) => gfld("관 이름", `<div style="display:flex;flex-wrap:wrap;gap:8px">${names.map((n) => gbr(n, names.length > 1)).join("")}${gadd}</div>`, "관이 하나면 그대로 두면 됩니다. 나중에 설정에서 늘릴 수 있습니다.");
+const gerr = (t) => `<div role="alert" style="padding:10px 12px;border-radius:8px;background:${ERRB};color:${ERR};font-size:13px;font-weight:500;line-height:1.6">${t}</div>`;
+const gpri = (t, busy) => `<div style="height:44px;border-radius:8px;background:${A};color:#FFFFFF;font-size:15px;font-weight:500;display:flex;align-items:center;justify-content:center;${busy ? "opacity:.6;" : ""}">${t}</div>`;
+const glink = (icon, t) => `<span style="display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;font-size:13px;font-weight:500;color:${G}">${ic(icon, 16)}${t}</span>`;
+const gproto = (on) => `<div style="align-self:center;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 10px;border-radius:999px;background:${LN};font-size:12px;color:#2E2D29"><span>시제품 · 원장이 없는 새 서버</span><span style="width:36px;height:20px;flex:none;border-radius:999px;position:relative;background:${on ? A : BD}"><span style="position:absolute;top:2px;left:${on ? 18 : 2}px;width:16px;height:16px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(31,30,27,.25)"></span></span></div>`;
+const gcard = (inner) => `<div style="box-sizing:border-box;width:100%;border:1px solid ${LBD};border-radius:12px;background:#FFFFFF;padding:24px;display:flex;flex-direction:column;gap:14px">${inner}</div>`;
+const DOTS = "<span style='letter-spacing:2px'>••••••••••••••••</span>";
+const CODEHELP = "서버를 올린 사람이 원장에게만 알려 준 코드(16자 이상).";
+const gform = (o) => `<div style="position:relative;width:560px;box-sizing:border-box;background:${BG};border:1px solid ${LBD};border-radius:12px;padding:64px 60px 28px;display:flex;flex-direction:column;align-items:center;gap:20px">${gtag}${gtitle}` +
+  (o.done
+    ? gcard(`<div role="status" style="padding:12px 14px;border-radius:8px;background:${OKB};color:${OK};font-size:13px;font-weight:500;line-height:1.7">설정했습니다 — 새봄학원 · 원장 owner@example.com · 관 본관, 2관</div><div style="font-size:13px;color:#2E2D29;line-height:1.7">이제 원장이 그 구글 메일로 로그인합니다. 직원은 로그인 뒤 설정 › 권한에서 초대합니다. 이 서버의 관리자 전용 버튼은 더 나오지 않습니다.</div>${gpri("로그인 화면으로")}`)
+    : gcard(gfld("설정 코드", gin(o.code, { focus: o.codeFocus }), CODEHELP) + gfld("학원 이름", gin(o.name, { ph: "새봄학원" })) + gfld("원장 구글 메일", gin(o.owner, { ph: "owner@example.com" }), "원장이 로그인할 구글 계정(Gmail). 원장은 한 명입니다.") + gbrs(o.brs) + (o.err ? gerr(o.err) : "") + gpri(o.busy ? "저장하는 중…" : "저장", o.busy))) +
+  `<div style="align-self:stretch;display:flex;align-items:center;justify-content:space-between">${o.done ? "<span></span>" : glink("back", "로그인으로")}${glink("book", "배포 매뉴얼")}</div>${gproto(!o.done)}</div>`;
+const f1 = gform({ code: "", codeFocus: true, name: "", owner: "", brs: ["본관"] });
+const f2 = gform({ code: DOTS, name: "새봄학원", owner: "owner@example.com", brs: ["본관", "2관"] });
+const f3 = gform({ code: DOTS, name: "새봄학원", owner: "owner@example.com", brs: ["본관", "2관"], err: "설정 코드가 맞지 않습니다. 서버를 올린 사람에게 받은 코드를 그대로 넣어 주세요(대소문자 구분)." });
+const f4 = gform({ code: DOTS, name: "새봄학원", owner: "owner@example.com", brs: ["본관", "2관"], busy: true });
+const f5 = gform({ done: true });
+const f6 = gform({ code: DOTS, name: "새봄학원", owner: "owner@example.com", brs: ["본관"], err: "이 서버는 이미 설정되어 있습니다. 원장 계정으로 로그인하세요." });
+const c03 = card("03", "처음 설정 폼", "로그인 화면에서 \"관리자 전용 · 처음 설정\"을 누르면 로그인 틀(반반 나눔의 오른쪽 칸) 안에 들어옴. 앱 원본 = 커밋 8634cb6 docs/index.html. 아래는 오른쪽 칸만 잘라 보임.",
+  "폼 폭 440 · 카드 안 입력칸 높이 40(공용 입력칸 44가 아님). 위에서 아래: 제목 · 설명 · [설정 코드 · 학원 이름 · 원장 구글 메일 · 관 이름 칩 · 오류 한 줄 · 저장] 카드 · 로그인으로 / 배포 매뉴얼 · 시제품 스위치. 오류는 칸마다가 아니라 저장 단추 위 붉은 알림 한 줄.",
   well([
-    st("1 빈칸 — 처음", f1, FW), st("2 입력 중 — 저장 가능", f2, FW), st("3 칸마다 오류", f3, FW),
-    st("4 보내는 중 — 칸 잠김", f4, FW), st("5 끝", f5, FW), st("6 이미 설정됨 — 폼 위 알림", f6, FW),
+    st("1 처음 — 설정 코드에 초점", f1, 560), st("2 입력 중 — 관 둘", f2, 560), st("3 서버가 돌려준 이유 — 알림 한 줄", f3, 560),
+    st("4 보내는 중 — 단추만 흐려짐", f4, 560), st("5 끝 — 초록 알림", f5, 560), st("6 이미 설정됨", f6, 560),
+  ].join("")) + well([
+    st("관 이름 칩", `<div style="display:flex;flex-wrap:wrap;gap:8px;width:420px">${gbr("본관", true)}${gbr("2관", true)}${gbr("3관", true)}${gadd}</div>`, 440),
+    st("시제품 스위치 켬 · 끔", `<div style="display:flex;flex-direction:column;gap:8px">${gproto(true)}${gproto(false)}</div>`, 260),
+    st("스위치가 하는 일", `<span style="font-size:13px;line-height:1.7;width:420px;display:block">진짜 앱엔 없는 시제품 전용 칸. 켬 = 서버가 \"원장 없음(needed: true)\"이라고 답한 것으로 봄 → 로그인 화면에 \"관리자 전용 · 처음 설정\"이 보이고 폼이 저장됨. 끔 = 이미 설정된 서버(needed: false) → 그 단추가 사라짐. 폼으로 설정을 마치면 스위치도 자동으로 꺼짐.</span>`, 440),
   ].join("")) + ul([
-    "설정 코드는 가려서 보임(\"••••••\"), 눈 모양 단추로 잠깐 보기. 코드 실제 값은 화면·문서·Git 어디에도 적지 않음 — 납품 때 원장에게만 알려 준 값.",
-    "관 이름은 줄 하나씩. 처음엔 한 줄(\"본관\" 같은 예시 글자는 흐린 안내만, 값 아님). [+ 관 더하기]로 줄을 늘림, 20개에서 단추 막힘. 줄 오른쪽 x로 지움(한 줄만 남으면 막음).",
-    "저장 단추는 4칸이 모두 맞게 채워졌을 때만 켜짐(1~60자 · 메일 꼴 · 관 1~30자). 서버가 한 번 더 확인하므로 거절되면 아래 오류로 나타남. 설정 코드가 다르면 서버가 1초 늦게 답함 — 보내는 중 화면이 잠깐 더 보임.",
-    "끝 화면: 저장 단추 자리에 구글 버튼. 누르면 C-P01 로그인과 같은 흐름. 이 서버 주소의 처음 설정 읽기는 이제 needed: false.",
-    "\"이미 설정됨\"은 폼을 못 쓰는 상태 — 칸을 잠그고 위 알림 + 돌아가기만.",
+    "설정 코드는 가려서 보임(password 칸). 눈 모양 단추 없음. 도움말은 \"서버를 올린 사람이 원장에게만 알려 준 코드(16자 이상).\" — 시제품은 그 뒤에 예시 코드 한 줄이 붙지만 이 시트엔 적지 않음(진짜 앱엔 안 붙음). 코드 실제 값은 화면 · 문서 · Git 어디에도 적지 않음.",
+    "관 이름은 칩 하나 = 입력 하나(칩 안에서 바로 적음, 너비 96). 처음엔 \"본관\" 한 칩(실제 값, 지울 수 없게 × 없음). 칩이 둘 이상이면 각 칩 오른쪽에 ×. [+ 관 추가]는 점선 단추, 누르면 빈 칩이 생기고 바로 입력 초점. 서버 규칙 = 관 이름 1~30자(칩은 글자 수 제한 30), 20개까지, 서로 겹치면 안 됨. 앱은 20개가 넘어도 단추를 막지 않고 저장할 때 서버 문구로 거절함.",
+    "저장 단추는 처음부터 켜져 있음(비어 있어도 누를 수 있음) — 칸 검사는 서버(시제품은 서버 setup.mjs와 같은 순서: 이미 설정됨 → 설정 코드 → 학원 이름 1~60자 → 원장 메일 꼴 → 관 이름)가 하고 거절 이유를 알림 한 줄로 돌려줌. 보내는 동안엔 단추만 \"저장하는 중…\"으로 흐려지고 칸은 잠기지 않음. 설정 코드가 다르면 서버가 1초 늦게 답함.",
+    "거절 문구(앱): 설정 코드가 맞지 않습니다… / 학원 이름을 넣어 주세요(60자까지). / 원장 구글 메일을 확인해 주세요. 예: owner@example.com / 관 이름은 1~30자로, 비우지 말고 넣어 주세요. / 관 이름이 비었거나 겹칩니다. / 이 서버는 이미 설정되어 있습니다. 원장 계정으로 로그인하세요.",
+    "끝 화면: 폼 카드 자리에 초록 알림(설정한 이름 · 원장 메일 · 관) + 안내 + [로그인 화면으로]. 구글 버튼은 이 화면에 없음(누르면 로그인 화면). 아래 줄의 \"로그인으로\"도 끝에서는 사라짐.",
+    "배포 매뉴얼 단추는 같은 틀 안에서 deploy.md를 읽기 화면으로 보여 줌(앱 매뉴얼 메뉴와 같은 파일, 읽기 모양은 C-P30).",
   ]), true);
 
 // ── 04 직원 초대 입력
@@ -195,12 +184,12 @@ const c06 = card("06", "서버 값 대조표", "서버 저장소 hada-notion/aca
     ["로그인", "구글 버튼 하나. 초대받은 메일만 계정이 생김", "버튼 하나(01 · 02). 비밀번호 로그인 없음"],
     ["로그인 거절", "이 학원에 초대받지 않은 계정입니다. 원장님께 초대를 요청하세요.", "로그인 칸 알림 그대로(02)"],
     ["처음 설정 읽기", "GET academy-setup → {ok, needed}", "needed가 true일 때만 \"관리자 전용\"(01)"],
-    ["처음 설정 보내기", "POST {code, name, owner, branches[]} → {ok}", "폼(03). 보내는 중 · 끝"],
-    ["이유 · 설정 코드", "설정 코드가 다름", "설정 코드 칸 아래 오류"],
+    ["처음 설정 보내기", "POST {code, name, owner, branches[]} → {ok}", "폼(03). 저장하는 중… · 끝"],
+    ["이유 · 설정 코드", "설정 코드가 다름", "저장 단추 위 알림 한 줄(03-3)"],
     ["이유 · 이미 설정됨", "이미 설정됨", "폼 위 알림 + 돌아가기(03-6)"],
-    ["이유 · 학원 이름", "학원 이름(1~60자)", "학원 이름 칸 아래 오류"],
-    ["이유 · 원장 메일", "원장 구글 메일 꼴", "원장 구글 메일 칸 아래 오류"],
-    ["이유 · 관 이름", "관 이름(1~30자, 20개까지)", "관 이름 줄 아래 오류 · 20개에서 + 막힘"],
+    ["이유 · 학원 이름", "학원 이름(1~60자)", "저장 단추 위 알림 한 줄"],
+    ["이유 · 원장 메일", "원장 구글 메일 꼴", "저장 단추 위 알림 한 줄"],
+    ["이유 · 관 이름", "관 이름(1~30자, 20개까지)", "저장 단추 위 알림 한 줄(앱은 20개에서 단추를 막지 않음)"],
     ["서버 안내 이유", "서버에 설정 코드가 없음 — 납품 지침 2단계", "폼 위 알림(납품 담당자용 문구, 원장은 보통 안 봄)"],
     ["역할", "첫 원장 한 명. 초대로는 강사만. 학원 하나에 관 여러 개", "역할 칸 강사 고정(04). 관은 칩"],
     ["초대 · 보내기", "invite {email, role, branches, staff?} → {ok, mailed}", "초대 보조창(04). 직원 줄 연결(staff)은 이 시트에 없음"],
