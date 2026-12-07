@@ -13,13 +13,23 @@ body{font-family:'Pretendard','Noto Sans KR',system-ui,-apple-system,sans-serif;
 button{font:inherit;color:inherit;cursor:pointer}
 input,select,textarea{font:inherit;color:inherit}
 .hide{display:none!important}
-/* login */
-.gate{height:100%;display:flex;align-items:center;justify-content:center;background:var(--head)}
-.gate-box{width:380px;background:#fff;border:1px solid var(--bd);border-radius:14px;padding:32px}
-.gate-box h1{font-size:20px;margin:0 0 6px;color:var(--ttl)}
-.gate-box p{margin:0 0 20px;color:var(--tx2);font-size:13px;line-height:1.6}
-.gate-box label{display:block;font-size:12px;color:var(--tx2);margin:12px 0 4px}
-.gate-box input{width:100%;height:40px;border:1px solid var(--bd);border-radius:8px;padding:0 12px}
+/* login (C-S01·C-S02) */
+.gate{height:100%;position:relative;display:flex;align-items:center;justify-content:center;background:#F7F7F5;color:#1F1E1B;font-family:'Noto Sans KR',system-ui,sans-serif}
+.gate-tag{position:absolute;left:32px;top:28px;padding:3px 10px;border-radius:999px;background:#EFEEEB;font-size:12px;font-weight:500;color:#2E2D29}
+.gate-col{width:380px;display:flex;flex-direction:column;align-items:center;gap:28px}
+.gate-card{box-sizing:border-box;border:1px solid #E3E1DC;border-radius:12px;background:#FFFFFF;width:100%;padding:24px;display:flex;flex-direction:column;gap:14px}
+.gbtn{height:48px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:12px;font-size:15px;font-weight:500;color:#1F1E1B;cursor:pointer}
+.gbtn:hover{background:#F1F4FB}
+.gerr{padding:10px 12px;border-radius:8px;background:#FBE4E1;color:#9B2C20;font-size:13px;font-weight:500;line-height:1.6}
+.gtest{display:flex;align-items:center;gap:8px;font-size:12px;color:#6B6962;padding:6px 10px;border:1px dashed #CFCCC5;border-radius:10px;background:#FFFFFF}
+.gtest select{height:32px;border:1px solid #CFCCC5;border-radius:6px;padding:0 8px;font-size:13px;background:#FFFFFF}
+.gate-prof{position:absolute;right:32px;top:18px;height:44px;display:flex;align-items:center;gap:8px;padding:0 6px;cursor:pointer;border-radius:8px}
+.gate-prof:hover{background:#EFEEEB}
+.acab{box-sizing:border-box;border:1px solid #E3E1DC;border-radius:12px;background:#FFFFFF;width:100%;min-height:72px;padding:12px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.acab:hover{background:#F1F4FB}
+.acab.on{border-color:#2F4FA8;background:#F4F6FC}
+.acai{width:40px;height:40px;border-radius:10px;background:#E8EDF8;color:#2F4FA8;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex:none}
+.av{width:32px;height:32px;border-radius:8px;background:var(--chk);color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
 .btn{height:34px;padding:0 14px;border-radius:8px;border:1px solid var(--bd);background:#fff;display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
 .btn:hover{background:var(--hov)}
 .btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
@@ -492,9 +502,26 @@ function rowsOf(c, opt = {}) {
 }
 
 /* ========= render: gate ========= */
+const LOGO = "<svg width=\"217\" height=\"64\" viewBox=\"37 77 129 38\" fill=\"currentColor\" role=\"img\" aria-label=\"HADA\" style=\"display:block\"><path transform=\"matrix(1,0,0,-1,37.8652,78.1803)\" d=\"M0 0H6.753V-13.368H19.527V0H26.234V-33.808H19.527V-19.208H6.753V-33.808H0Z\"/><path transform=\"matrix(1,0,0,-1,106.6166,106.5135)\" d=\"M0 0C6.342 0 10.265 3.376 10.265 11.59 10.265 19.802 6.342 22.905 0 22.905H-2.053V0ZM-8.806 28.333H.456C10.813 28.333 17.155 22.95 17.155 11.59 17.155 .183 10.813-5.475 .821-5.475H-8.806Z\"/><path transform=\"matrix(1,0,0,-1,88.0584,94.7988)\" d=\"M0 0C-3.47-1.838-6.485-4.884-7.301-7.849-7.77-9.553-7.431-12.46-6.278-13.799-5.819-14.334-5.329-14.521-4.595-14.424-3.017-14.235-1.994-11.693-1.718-10.919-.704-8.072-.165-4.846-.021-.767-.013-.508-.005-.252 0 0M-4.909-19.497C-6.937-19.497-8.757-18.663-10.107-17.097-12.557-14.251-13.001-9.518-12.174-6.51-10.724-1.24-5.511 3.264-.202 5.42-.35 6.82-.577 8.137-.883 9.38-1.13 10.389-1.507 11.627-2.231 12.267-3.387 13.292-5.669 12.902-7.074 11.902-9.829 9.938-12.343 5.575-13.798 .232-15.36-5.516-15.607-11.693-15.642-16.976L-20.695-16.943C-20.657-11.333-20.389-4.749-18.673 1.558-17.833 4.647-15.306 12.239-10.007 16.018-7.01 18.153-2.094 18.892 1.117 16.053 2.889 14.487 3.603 12.308 4.025 10.584 4.328 9.349 4.565 8.061 4.736 6.709 4.958 6.732 5.179 6.75 5.397 6.761 5.71 6.778 6.027 6.786 6.347 6.786H7.936V1.732H6.347C6.12 1.732 5.894 1.727 5.669 1.714 5.468 1.704 5.266 1.686 5.063 1.663 5.072 .818 5.06-.051 5.029-.944 4.866-5.557 4.236-9.265 3.043-12.615 1.605-16.647-.893-19.072-3.994-19.442-4.304-19.479-4.608-19.497-4.909-19.497\"/><path transform=\"matrix(1,0,0,-1,145.5242,94.7988)\" d=\"M0 0C-3.469-1.838-6.485-4.884-7.301-7.849-7.77-9.553-7.431-12.46-6.277-13.799-5.817-14.334-5.327-14.521-4.595-14.424-3.017-14.235-1.994-11.693-1.717-10.919-.704-8.072-.164-4.846-.021-.767-.013-.508-.005-.252 0 0M-4.909-19.497C-6.936-19.497-8.757-18.663-10.106-17.097-12.557-14.251-13.001-9.518-12.174-6.51-10.724-1.24-5.511 3.264-.202 5.42-.35 6.82-.577 8.137-.883 9.38-1.13 10.389-1.507 11.627-2.231 12.267-3.387 13.292-5.669 12.902-7.074 11.902-9.829 9.938-12.343 5.575-13.797 .232-15.36-5.516-15.607-11.693-15.641-16.976L-20.695-16.943C-20.657-11.333-20.389-4.749-18.673 1.558-17.833 4.647-15.306 12.239-10.007 16.018-7.01 18.153-2.092 18.892 1.117 16.053 2.889 14.487 3.603 12.308 4.026 10.584 4.328 9.349 4.565 8.061 4.736 6.709 4.958 6.732 5.179 6.75 5.398 6.761 5.71 6.778 6.028 6.786 6.347 6.786H7.936V1.732H6.347C6.12 1.732 5.895 1.727 5.669 1.714 5.468 1.704 5.266 1.686 5.064 1.663 5.072 .818 5.061-.051 5.029-.944 4.866-5.557 4.236-9.265 3.044-12.615 1.606-16.647-.893-19.072-3.994-19.442-4.303-19.479-4.608-19.497-4.909-19.497\"/><path transform=\"matrix(1,0,0,-1,162.1348,90.3785)\" d=\"M0 0C0-1.628-1.32-2.948-2.948-2.948-4.576-2.948-5.896-1.628-5.896 0-5.896 1.628-4.576 2.948-2.948 2.948-1.32 2.948 0 1.628 0 0\"/></svg>";
+const GICON = "<svg width=\"20\" height=\"20\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path fill=\"#EA4335\" d=\"M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z\"/><path fill=\"#4285F4\" d=\"M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z\"/><path fill=\"#FBBC05\" d=\"M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z\"/><path fill=\"#34A853\" d=\"M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z\"/></svg>";
+const ACAS = [['새', '새봄학원', ['본관', '2관']], ['한', '한결학원', ['본관']]];
+const LERR = { nouser: '이 Google 계정은 등록되어 있지 않습니다. 학원 관리자에게 초대를 요청하세요.', closed: '로그인 창이 닫혔습니다. 다시 시도해 주세요.', net: '연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.' };
 function renderGate() {
-  if (!DB.user) return '<div class="gate"><div class="gate-box"><h1>하다 학원관리</h1><p>프로토타입입니다. 서버 없이 이 브라우저에만 저장됩니다.<br>예시 데이터만 들어 있습니다.</p><label>아이디</label><input id="gid" value="example@hada.test"><label>비밀번호</label><input id="gpw" type="password" placeholder="아무 글자나 입력"><button class="btn pri big" data-a="login">로그인</button></div></div>';
-  return '<div class="gate"><div class="gate-box"><h1>학원 선택</h1><p>' + esc(DB.user) + ' 계정으로 들어갈 학원을 고르세요.</p><div class="aca"><button data-a="aca" data-v="새봄학원 본관"><span class="av">새</span><span><b>새봄학원</b><br><small style="color:var(--tx2)">본관 · 대표</small></span></button><button data-a="aca" data-v="새봄학원 2관"><span class="av">새</span><span><b>새봄학원</b><br><small style="color:var(--tx2)">2관 · 대표</small></span></button></div><button class="btn ghost" style="margin-top:14px" data-a="logout">다른 계정으로</button></div></div>';
+  if (!DB.user) return '<div class="gate"><span class="gate-tag">로그인</span><div class="gate-col">' +
+    '<div style="color:#1F1E1B">' + LOGO + '</div>' +
+    '<div style="text-align:center;display:flex;flex-direction:column;gap:6px"><div style="font-size:22px;font-weight:700;color:#1F1E1B">학원 관리를 시작하세요</div><div style="font-size:14px;color:#6B6962;line-height:1.6">학원에서 초대받은 Google 계정으로 로그인합니다.</div></div>' +
+    '<div class="gate-card"><button type="button" class="gbtn" data-a="login">' + GICON + '<span>' + (U.loginBusy ? '로그인하는 중…' : 'Google 계정으로 계속하기') + '</span></button>' +
+    (U.loginErr ? '<div role="alert" class="gerr">' + esc(U.loginErr) + '</div>' : '') +
+    '<div style="font-size:12px;color:#6B6962;line-height:1.7;text-align:center">비밀번호는 만들지 않습니다. 계정 보안은 Google이 관리합니다.</div></div>' +
+    '<label class="gtest">시험용 결과<select id="lres" aria-label="로그인 결과 보기">' + [['ok', '성공'], ['nouser', '등록 안 된 계정'], ['closed', '창을 닫음'], ['net', '연결 오류']].map(([v, l]) => '<option value="' + v + '"' + ((U.lres || 'ok') === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
+    '</div></div>';
+  const last = DB.lastAca || '새봄학원';
+  const acas = ACAS.slice().sort((a, b) => (b[1] === last) - (a[1] === last));
+  return '<div class="gate"><span class="gate-tag">학원 선택 · 여러 학원에 속할 때만</span>' +
+    '<div class="gate-prof" data-a="logout" title="로그아웃"><span class="av" style="width:32px;height:32px;border-radius:50%;background:#2F4FA8;color:#fff;font-size:13px">강</span><span style="font-size:13px;font-weight:500">강하다</span><span style="font-size:12px;color:#6B6962">로그아웃</span></div>' +
+    '<div style="width:440px;display:flex;flex-direction:column;gap:16px"><div><div style="font-size:22px;font-weight:700;color:#1F1E1B">어느 학원으로 들어갈까요?</div><div style="font-size:13px;color:#6B6962;margin-top:4px">마지막으로 쓴 학원이 맨 위에 옵니다.</div></div>' +
+    acas.map(([ini, name, br]) => { const on = name === last; const seen = DB.seen && DB.seen[name]; return '<button type="button" class="acab' + (on ? ' on' : '') + '" data-a="aca" data-v="' + esc(name) + '"><span class="acai">' + ini + '</span><span style="flex:1;display:flex;flex-direction:column;line-height:1.4"><span style="font-size:15px;font-weight:700">' + esc(name) + '</span><span style="font-size:13px;color:#6B6962">' + esc(br.join(' · ')) + (seen ? ' · 최근 접속 ' + esc(seen === TODAY ? '오늘' : prettyD(seen).replace(/ \(.\)$/, '')) : '') + '</span></span><span style="color:#6B6962" aria-hidden="true">›</span></button>'; }).join('') +
+    '<div style="font-size:12px;color:#6B6962;line-height:1.6">고르면 그 학원의 마지막 관으로 열립니다. 다른 계정으로 로그인하려면 로그아웃하세요.</div></div></div>';
 }
 
 /* ========= render: shell ========= */
@@ -784,8 +811,8 @@ document.addEventListener('click', e => {
   const a = t.dataset.a, d = t.dataset;
   const c = U.route;
   switch (a) {
-    case 'login': { const id = ($('#gid').value || '').trim(); if (!id) return; DB.user = id; save(); render(); break; }
-    case 'aca': DB.academy = d.v; save(); U.route = (location.hash.slice(1) && (C[location.hash.slice(1)] || ROUTE_NAME[location.hash.slice(1)])) ? location.hash.slice(1) : 'dash'; render(); break;
+    case 'login': { if (U.loginBusy) break; U.loginErr = ''; U.loginBusy = true; render(); setTimeout(() => { U.loginBusy = false; const r = U.lres || 'ok'; if (r !== 'ok') { U.loginErr = LERR[r]; render(); return; } DB.user = 'example@hada.test'; save(); render(); }, 600); break; }
+    case 'aca': { const br = (DB.lastBr || {})[d.v] || ACAS.find(x => x[1] === d.v)[2][0]; DB.academy = d.v + ' ' + br; DB.lastAca = d.v; DB.seen = DB.seen || {}; DB.seen[d.v] = TODAY; } save(); U.route = (location.hash.slice(1) && (C[location.hash.slice(1)] || ROUTE_NAME[location.hash.slice(1)])) ? location.hash.slice(1) : 'dash'; render(); break;
     case 'aca-switch': DB.academy = null; save(); render(); break;
     case 'logout': DB.user = null; DB.academy = null; save(); render(); break;
     case 'reset': if (confirm('예시 데이터로 되돌릴까요? 이 브라우저에서 바꾼 내용이 모두 사라집니다.')) { const u = DB.user, ac = DB.academy; DB = seed(); DB.user = u; DB.academy = ac; save(); U.sel = []; U.aside = null; render(); toast('예시 데이터로 되돌렸습니다'); } break;
@@ -858,6 +885,7 @@ document.addEventListener('input', e => {
 function renderKeepPop() { const a = document.activeElement; const pf = a && a.dataset.pf, i = a && a.dataset.i, pos = a && a.selectionStart; render(); if (pf) { const el = $('.pop [data-pf="' + pf + '"][data-i="' + i + '"]'); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) { } } } }
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.id === 'lres') { U.lres = t.value; U.loginErr = ''; render(); return; }
   if (t.id === 'dpick') { U.date = t.value || TODAY; render(); return; }
   if (t.id === 'tmon') { U.tmon = t.value; render(); return; }
   if (t.dataset.pf) { const ui = vs(U.route); const fl = ui.filters[+t.dataset.i]; fl[t.dataset.pf] = t.value; if (t.dataset.pf === 'k') { const f = C[U.route].fields.find(x => x.k === t.value); fl.op = opsFor(f)[0]; fl.v = ''; } save(); render(); return; }
@@ -872,8 +900,7 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (U.pop) { U.pop = null; render(); return; } if (U.aside) { closeAside(false); render(); return; } if (U.sel.length) { U.sel = []; render(); return; } }
-  if (e.key === 'Enter' && e.target.id === 'gpw') { $('[data-a="login"]').click(); }
-  if (e.key === 'Enter' && e.target.id === 'gq') { globalSearch(e.target.value); }
+    if (e.key === 'Enter' && e.target.id === 'gq') { globalSearch(e.target.value); }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); const g = $('#gq'); if (g) g.focus(); }
   const tag = (e.target.tagName || '').toLowerCase(); if (['input', 'textarea', 'select'].includes(tag)) return;
   if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && C[U.route]) {
