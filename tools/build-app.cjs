@@ -41,6 +41,9 @@ let helm = "";
 // 출결 화면 덧붙임(261208 예시 맞춤): 수업 = 공용 시간표 저장, 명단 = 학생 표 예시 등록 + 등록 저장 — tools/att-enr.js + tt-store.js를 frameInit 앞에 넣은 사본으로 그림
 const INJ = {
   att: () => require("./att-inj.cjs")(P),   // 공용 글(tools/att-inj.cjs) — 수업 > 수업 표(gen-db inj)도 같이 씀
+  // 공용 기록 저장(tools/rec-store.js, 261208 대표 "학생 기록 · 상담 · 일정 잇기") — 학생 보조창 기록 탭과 일정이 같이 씀(학생 > 상담 표는 gen-db x로 같은 글을 받음)
+  stu: () => fs.readFileSync(path.join(__dirname, "rec-store.js"), "utf8") + "\n  recStuOn() { return true; }",
+  sched: () => fs.readFileSync(path.join(__dirname, "rec-store.js"), "utf8"),
 };
 for (const [id, file] of SCREENS) {
   const tmp = path.join(os.tmpdir(), "app-" + id + ".html");

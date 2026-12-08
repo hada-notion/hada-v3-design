@@ -132,7 +132,7 @@ button{font-family:inherit}
 <sc-if value="{{hasTime}}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:13px;font-weight:700">시간 단위</span><span style="font-size:12px;color:#6B6962">Ctrl+스크롤 · 일정은 이 단위로 놓임</span></div><div style="display:flex;align-items:center;gap:4px"><button type="button" onClick="{{zoomOut}}" aria-label="시간 단위 줄이기" style="width:32px;height:32px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;font-size:16px;cursor:pointer">−</button><span style="min-width:56px;text-align:center;font-size:13px;font-weight:700">{{tuLabel}}</span><button type="button" onClick="{{zoomIn}}" aria-label="시간 단위 늘리기" style="width:32px;height:32px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;font-size:16px;cursor:pointer">+</button></div></div></sc-if>
 </div>
 </sc-if></span><span aria-label="인쇄" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:8px;color:#2E2D29"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"></path></svg></span>
-<span style="margin-left:6px;height:36px;padding:0 14px;border-radius:8px;background:{{accent}};color:#FFFFFF;font-size:13px;font-weight:500;display:flex;align-items:center;white-space:nowrap">+ 일정 추가</span>
+<button type="button" onClick="{{recNewGo}}" style="margin-left:6px;height:36px;padding:0 14px;border:0;border-radius:8px;background:{{accent}};color:#FFFFFF;font-size:13px;font-weight:500;display:flex;align-items:center;white-space:nowrap;cursor:pointer;font-family:inherit">+ 일정 추가</button>
 </div>
 </div>
 </div>
@@ -164,7 +164,7 @@ button{font-family:inherit}
 <div style="max-height:{{viewH}}px;overflow:auto"><div style="display:grid;grid-template-columns:64px repeat({{ncols}},minmax(0,1fr));position:relative">
 <div><sc-for list="{{hours}}" as="h" hint-placeholder-count="12"><div style="height:{{hourH}}px;box-sizing:border-box;padding:2px 8px 0 0;text-align:right;font-size:11px;color:#6B6962;border-top:1px solid #EFEEEB">{{h}}</div></sc-for></div>
 <sc-for list="{{wcols}}" as="col" hint-placeholder-count="7"><div style="position:relative;border-left:1px solid #EFEEEB;height:{{totalH}}px;background-color:{{col.tint}};background-image:linear-gradient(#EFEEEB 1px,transparent 1px);background-size:100% {{hourH}}px">
-<sc-for list="{{col.blocks}}" as="b" hint-placeholder-count="2"><div style="position:absolute;left:{{b.left}}%;width:{{b.width}}%;top:{{b.top}}px;height:{{b.height}}px;box-sizing:border-box;padding:5px 4px 5px 11px;border-radius:6px;background:{{b.bg}};color:#1F1E1B;font-size:12px;line-height:1.4;overflow:hidden;display:flex;flex-direction:column;justify-content:center"><span style="position:absolute;left:0;top:0;bottom:0;width:3px;background:{{b.ink}}"></span><div title="{{b.t}}" style="font-weight:700;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere">{{b.t}}</div><div style="display:{{b.timeDisp}};overflow:hidden;word-break:keep-all;overflow-wrap:anywhere">{{b.time}}</div></div></sc-for>
+<sc-for list="{{col.blocks}}" as="b" hint-placeholder-count="2"><div data-recblk="{{b.rid}}" onClick="{{b.pick}}" style="position:absolute;left:{{b.left}}%;width:{{b.width}}%;top:{{b.top}}px;height:{{b.height}}px;box-sizing:border-box;padding:5px 4px 5px 11px;border-radius:6px;background:{{b.bg}};color:#1F1E1B;font-size:12px;line-height:1.4;overflow:hidden;display:flex;flex-direction:column;justify-content:center;cursor:{{b.cur}}"><span style="position:absolute;left:0;top:0;bottom:0;width:3px;background:{{b.ink}}"></span><div title="{{b.t}}" style="font-weight:700;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere">{{b.t}}</div><div style="display:{{b.timeDisp}};overflow:hidden;word-break:keep-all;overflow-wrap:anywhere">{{b.time}}</div></div></sc-for>
 <div aria-hidden="true" style="position:absolute;left:0;right:0;top:{{col.nowTop}}px;border-top:1px solid #E5736A;display:{{col.nowDisp}};pointer-events:none;z-index:3"><span style="position:absolute;left:-4px;top:-4px;width:7px;height:7px;border-radius:50%;background:#E5736A"></span></div>
 </div></sc-for>
 </div></div>
@@ -669,7 +669,7 @@ class Component extends DCLogic {
   guard(d) { if (this.state.mode === 'dirty') this.setState({ ask: d }); else this.exec(d); }
   views() {
     const E = (type) => ({ type, bg: '#EFEEEB', ink: '#2E2D29', title: '', sub: '', f: [], l: [] });
-    return { student: E('학생'), reg: E('등록'), class: E('수업'), season: E('시즌'), event: E('일정'), fin: E('재무') };
+    return { student: E('학생'), reg: E('등록'), class: E('수업'), season: E('시즌'), event: E('일정'), ...(this.recViews ? this.recViews() : {}), fin: E('재무') };
   }
 
   zoom(dir) {
@@ -681,7 +681,7 @@ class Component extends DCLogic {
   calVals() {
     const st = this.state, accent = this.props.accent ?? '#2F4FA8';
     const K = { 학원: ['#E1EAFB', '#2349A3'], 학사: ['#ECE3F8', '#5B3499'], '할 일': ['#FDEBD9', '#8A4A0B'], 수업: ['#DDF1E3', '#1E6B3A'] };
-    const P2 = { g: ['#DDF1E3', '#1E6B3A'], o: ['#FDEBD9', '#8A4A0B'], b: ['#E1EAFB', '#2349A3'], p: ['#ECE3F8', '#5B3499'] };
+    const P2 = { c: ['#D8F0EE', '#14625D'], g: ['#DDF1E3', '#1E6B3A'], o: ['#FDEBD9', '#8A4A0B'], b: ['#E1EAFB', '#2349A3'], p: ['#ECE3F8', '#5B3499'] };
     const MILD = { '#1E6B3A': '#7BC495', '#8A4A0B': '#E9A663', '#2349A3': '#8DABE8', '#5B3499': '#B79BE2', '#14625D': '#6FC2BB', '#9B2C20': '#E58C82', '#4A4842': '#B7B5AE' };
     const DOW = ['일', '월', '화', '수', '목', '금', '토'];
     const BLUE = '#2349A3', RED = '#9B2C20';
@@ -691,6 +691,7 @@ class Component extends DCLogic {
     const HOL = { '12-25': '크리스마스', '1-1': '신정', '3-1': '삼일절', '5-5': '어린이날', '6-6': '현충일', '8-15': '광복절', '10-3': '개천절', '10-9': '한글날' };
     const ALL = {};
     const TIMED = {};
+    if (this.recAddTimed) this.recAddTimed(TIMED);   // 상담 = 공용 기록 저장(tools/rec-store.js)의 상담 줄(취소 빼고)
     const fmt = (h) => Math.floor(h) + ':' + (h % 1 ? '30' : '00');
     const ink = (d, base) => HOL[key(d)] || d.getDay() === 0 ? RED : (d.getDay() === 6 ? BLUE : base);
     const anchor = day(st.a);
@@ -701,7 +702,7 @@ class Component extends DCLogic {
     const timedChips = (d) => (TIMED[key(d)] || []).map(([s, e, t, c]) => ({ t: fmt(s) + ' ' + t, bg: P2[c][0], ink: MILD[P2[c][1]], dotDisp: 'block' }));
     const blocksOf = (d) => {
       const here = TIMED[key(d)] || [];
-      return here.map((b) => { const over = here.filter(o => o !== b && o[0] < b[1] && b[0] < o[1]).length > 0; const idx = here.filter(o => o[0] < b[1] && b[0] < o[1]).indexOf(b); const h = (b[1] - b[0]) * hourH - 2; return { t: b[2], time: fmt(b[0]) + '–' + fmt(b[1]), top: (b[0] - 9) * hourH, height: h, timeDisp: h >= 46 ? 'block' : 'none', left: over ? idx * 50 : 0, width: over ? 50 : 100, bg: P2[b[3]][0], ink: MILD[P2[b[3]][1]] }; });
+      return here.map((b) => { const rid = b[4] || ''; const over = here.filter(o => o !== b && o[0] < b[1] && b[0] < o[1]).length > 0; const idx = here.filter(o => o[0] < b[1] && b[0] < o[1]).indexOf(b); const h = (b[1] - b[0]) * hourH - 2; return { t: b[2], time: fmt(b[0]) + '–' + fmt(b[1]), top: (b[0] - 9) * hourH, height: h, timeDisp: h >= 46 ? 'block' : 'none', left: over ? idx * 50 : 0, width: over ? 50 : 100, bg: P2[b[3]][0], ink: MILD[P2[b[3]][1]], rid, cur: rid ? 'pointer' : 'default', pick: rid ? () => this.reset({ stack: ['rec'], recId: rid }) : () => {} }; });
     };
     const wkOf = (d, on) => {
       if (!on || d.getDay() !== 5) return { wk: 0, wkDisp: 'none', wkPick: () => {} };
@@ -780,7 +781,7 @@ class Component extends DCLogic {
     const listDays = [];
     for (let n = 1; n <= ldim; n++) {
       const d = new Date(2026, lm, n), off = offOf(d);
-      let items = chips(d).map(e => ({ time: '시간 없음', t: e.t, kind: e.k, bg: e.bg, ink: e.ink })).concat((TIMED[key(d)] || []).map(([s, e, t, c]) => ({ time: fmt(s) + '–' + fmt(e), t, kind: '수업', bg: P2[c][0], ink: P2[c][1] })));
+      let items = chips(d).map(e => ({ time: '시간 없음', t: e.t, kind: e.k, bg: e.bg, ink: e.ink })).concat((TIMED[key(d)] || []).map(([s, e, t, c]) => ({ time: fmt(s) + '–' + fmt(e), t, kind: c === 'c' ? '상담' : '수업', bg: P2[c][0], ink: P2[c][1] })));
       if (HOL[key(d)]) items = [{ time: '공휴일', t: HOL[key(d)], kind: '공휴일', bg: '#FBE4E1', ink: RED }].concat(items);
       items = items.map(i => ({ ...i, ink: MILD[i.ink] || i.ink }));
       if (!items.length) continue;
@@ -788,6 +789,7 @@ class Component extends DCLogic {
     }
     const hours = Array.from({ length: 12 }, (_, i) => (9 + i) + ':00');
     return {
+      recNewGo: () => this.reset({ stack: ['recNew'], mode: 'edit', vals: {} }),
       showAllday: true, accent, title, prev: () => move(-1), next: () => move(1), today: () => this.setState({ a: 0 }),
       views: [mk(view === 'list', '목록', () => this.setState({ view: 'list' })), mk(view === 'week', '주간', () => this.setState({ view: 'week' })), mk(view === 'month', '월간', () => this.setState({ view: 'month' })), mk(view === 'year', '연간', () => this.setState({ view: 'year' }))],
       weekStarts: [mk(st.wstart === 'sun', '일 – 토', () => this.setState({ wstart: 'sun' })), mk(st.wstart === 'mon', '월 – 일', () => this.setState({ wstart: 'mon' }))],
@@ -1241,6 +1243,7 @@ class Component extends DCLogic {
     v.save = () => this.setState({ mode: 'saved', ask: null });
     v.keep = () => this.setState({ ask: null });
     v.discard = () => { const d = st.ask; this.setState({ ask: null, mode: 'read', vals: {} }); if (d) this.exec(d); };
+    if (cur === 'recNew') v.save = () => this.recSchedNew();   // 상담 잡기 = 저장하면 공용 기록 저장에 '예정' 줄
     v.ask = !!st.ask; v.backLabel = '뒤로: ' + v.prevTitle;
     v.fields = view.f.map(([key, label, val]) => ({ id: 'f-' + cur + '-' + key, label, val: (st.vals[cur + key] !== undefined) ? st.vals[cur + key] : val, ro: !editing,
       line: editing ? '#2F4FA8' : '#E3E1DC', bg: editing ? '#FFFFFF' : '#F7F7F5',
