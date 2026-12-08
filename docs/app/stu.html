@@ -1333,11 +1333,11 @@ class Component extends DCLogic {
         Object.values(by).forEach((L) => L.forEach((a, i) => L.slice(i + 1).forEach((b) => P.push(a + '|' + b))));
         return P.concat(o.call(this, LX));
       },
-      // 학년 고르기 목록 = 서버 학년목록에서 사용인 것(학교 이름 끝 초 · 중 · 고면 그 학교구분만), 아직 못 읽었으면 원래 목록
+      // 학년 고르기 목록 = 서버 학년목록에서 사용인 것(학교 이름 끝 초 · 중 · 고면 그 학교구분만 — N수는 학교구분이 없어 고 · 학교 없음일 때 보임), 아직 못 읽었으면 원래 목록
       gradesOf(o, sc) {
         const G = this.srvGrades(); if (!G) return o.call(this, sc);
         const c = String(sc || '').slice(-1), lv = { 초: '초등학교', 중: '중학교', 고: '고등학교', 원: '유치원/어린이집', 집: '유치원/어린이집' }[c], U = G.filter((g) => g.use);
-        const L = (lv ? U.filter((g) => g.level === lv) : U).map((g) => g.name); return L.length ? L : U.map((g) => g.name);
+        const L = (lv ? U.filter((g) => g.level === lv || (lv === '고등학교' && !g.level)) : U).map((g) => g.name); return L.length ? L : U.map((g) => g.name);
       },
       ieGo(o, id, g) { const r = o.call(this, id, g); if (id === 'br' && this.state.ie === 'br') this.nwDdPop('br'); return r; },
     }));
