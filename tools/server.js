@@ -1,5 +1,6 @@
 // 서버 모드(입구 전용) — 로그인 · 처음 설정 · me · 창구 부르기를 실제 서버(academy-management)에 붙임.
-// 켜기: 주소에 ?srv=1 (이 브라우저에 기억), 끄기: ?srv=0. 꺼져 있으면 window.hadaSrv = null → 입구는 시제품 그대로.
+// 켜기: 주소에 ?srv=1 (이 브라우저에 기억), 끄기: ?srv=0(기억). 꺼져 있으면 window.hadaSrv = null → 입구는 시제품 그대로.
+// 배포 주소(hada-notion.github.io)는 기본 켬(261208 대표 "깃허브에 배포한 것과 서버 일치") — 로컬 · 시험 도구는 기본 끔 그대로.
 // 칸 · 문구 원본 = academy-management-v3 docs/화면-창구-연결.md. 키는 공개용(publishable) — 비밀값 아님.
 // 화면(iframe, 같은 주소)은 parent.hadaSrv.call({op:…})로 부름.
 window.hadaSrv = (function () {
@@ -7,8 +8,9 @@ window.hadaSrv = (function () {
   try {
     var q = new URLSearchParams(location.search);
     if (q.get('srv') === '1') localStorage.setItem(FLAG, '1');
-    if (q.get('srv') === '0') localStorage.removeItem(FLAG);
-    if (localStorage.getItem(FLAG) !== '1') return null;
+    if (q.get('srv') === '0') localStorage.setItem(FLAG, '0');
+    var f = localStorage.getItem(FLAG), dep = /(^|\.)hada-notion\.github\.io$/.test(location.hostname);
+    if (f === '0' || (f !== '1' && !dep)) return null;
   } catch (e) { return null; }
   var BASE = 'https://twczhsxybkcvjkdfdxvs.supabase.co', KEY = 'sb_publishable_Ha19iV4Th5SNRkKZSNtLdw_QBjIHU49';
   var sb = null, ready = null;
