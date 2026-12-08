@@ -58,7 +58,7 @@ class Component extends DCLogic {
         if (v) this.setState({ res: v, err: '', done: false });
       },
       go: () => this.setState(st.res === 'ok' ? { err: '', done: true } : { err: E[st.res], done: false }),
-      academies: [['새', '새봄학원', '본관 · 2관 · 최근 접속 오늘'], ['한', '한결학원', '본관 · 최근 접속 11월 28일']].map(([ini, name, sub], i) => ({
+      academies: [['새', '하다학원', '본관 · 2관 · 최근 접속 오늘'], ['한', '한결학원', '본관 · 최근 접속 11월 28일']].map(([ini, name, sub], i) => ({
         ini, name, sub, line: st.pick === i ? accent : '#E3E1DC', bg: st.pick === i ? '#F4F6FC' : '#FFFFFF', pick: () => this.setState({ pick: i })
       }))
     };

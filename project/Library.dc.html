@@ -39,8 +39,8 @@ input::placeholder{color:#9A978F}
 
 <!-- 1) 왼쪽 위 칸: 학원 칸 (메인 메뉴 칸 + 서브 메뉴 칸 위를 덮음) -->
 <button type="button" onClick="{{toggleOpen}}" aria-haspopup="menu" aria-expanded="{{open}}" aria-label="학원·관 전환" style="border:0;font-family:inherit;text-align:left;cursor:pointer;background:{{switcherBg}};grid-column:1;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:0 {{headPad}}px;background:#FFFFFF;border-right:1px solid #E3E1DC;border-bottom:1px solid #E3E1DC;justify-content:{{headJustify}}">
-<span role="img" aria-label="새봄학원 로고" style="width:32px;height:32px;flex:none;box-sizing:border-box;border-radius:8px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3E1DC;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11" stroke="#3E7B4F" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M12 12C12 7 8 4 3 4c0 5 4 8 9 8z" fill="#6DB07F"/><path d="M12 10c0-4 3-7 8-7 0 4-3 7-8 7z" fill="#F2A65A"/></svg></span>
-<span style="flex:1;min-width:0;display:{{txt}};flex-direction:column;line-height:1.25"><span style="font-size:14px;font-weight:700;white-space:nowrap">새봄학원</span><span style="font-size:12px;color:#6B6962">{{current.name}}</span></span>
+<span role="img" aria-label="하다학원 로고" style="width:32px;height:32px;flex:none;box-sizing:border-box;border-radius:8px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3E1DC;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11" stroke="#3E7B4F" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M12 12C12 7 8 4 3 4c0 5 4 8 9 8z" fill="#6DB07F"/><path d="M12 10c0-4 3-7 8-7 0 4-3 7-8 7z" fill="#F2A65A"/></svg></span>
+<span style="flex:1;min-width:0;display:{{txt}};flex-direction:column;line-height:1.25"><span style="font-size:14px;font-weight:700;white-space:nowrap">하다학원</span><span style="font-size:12px;color:#6B6962">{{current.name}}</span></span>
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6962" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;display:{{txt}}"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path></svg>
 </button>
 
@@ -67,7 +67,7 @@ input::placeholder{color:#9A978F}
 <span style="flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.4"><span style="font-size:15px;font-weight:700">강하다</span><span style="font-size:12px;color:#6B6962;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">admin@example.com</span></span>
 <span style="padding:2px 8px;border-radius:6px;background:#E1EAFB;color:#2349A3;font-size:12px;font-weight:500">관리자</span>
 </div>
-<div style="margin:0 10px 6px;padding:8px 10px;border-radius:8px;background:#F7F7F5;font-size:12px;color:#6B6962;line-height:1.5">새봄학원 · 본관<br>Google 계정으로 로그인됨</div>
+<div style="margin:0 10px 6px;padding:8px 10px;border-radius:8px;background:#F7F7F5;font-size:12px;color:#6B6962;line-height:1.5">하다학원 · 본관<br>Google 계정으로 로그인됨</div>
 <span role="menuitem" style="height:40px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:8px;font-size:14px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg>내 프로필</span>
 <span role="menuitem" style="height:40px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:8px;font-size:14px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"></path></svg>알림 설정</span>
 <span role="menuitem" style="height:40px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:8px;font-size:14px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"></path></svg>도움말·문의</span>
@@ -157,7 +157,7 @@ input::placeholder{color:#9A978F}
 
 <section aria-label="미리보기" style="flex:1;min-width:0;background:#EFEEEB;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;box-sizing:border-box;overflow:hidden">
 <div style="width:{{pr_pw}}px;height:{{pr_ph}}px;box-sizing:border-box;background:#FFFFFF;box-shadow:0 2px 12px rgba(31,30,27,0.18);padding:28px 32px;display:flex;flex-direction:column;gap:12px;overflow:hidden;position:relative">
-<sc-if value="{{pr_headOn}}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:baseline;gap:8px;font-size:10px;color:#6B6962;border-bottom:1px solid #CFCCC5;padding-bottom:8px"><span style="font-weight:700;color:#1F1E1B">새봄학원 본관</span><span style="flex:1"></span><span>2026.12.07 · 강하다</span></div></sc-if>
+<sc-if value="{{pr_headOn}}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:baseline;gap:8px;font-size:10px;color:#6B6962;border-bottom:1px solid #CFCCC5;padding-bottom:8px"><span style="font-weight:700;color:#1F1E1B">하다학원 본관</span><span style="flex:1"></span><span>2026.12.07 · 강하다</span></div></sc-if>
 <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:15px;font-weight:700">{{pr_title}}</span><span style="font-size:11px;color:#6B6962">{{pr_sub}}</span></div>
 <sc-if value="{{pr_isTable}}" hint-placeholder-val="{{ true }}">
 <div style="border:1px solid #CFCCC5">
@@ -490,7 +490,7 @@ input::placeholder{color:#9A978F}
 <sc-if value="{{open}}" hint-placeholder-val="{{ false }}">
 <button type="button" onClick="{{closeAll}}" aria-label="메뉴 닫기" style="position:absolute;inset:0;z-index:2;border:0;background:transparent;cursor:default"></button>
 <div role="menu" aria-label="학원·관 전환" style="position:absolute;z-index:100;left:12px;top:60px;width:340px;box-sizing:border-box;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;padding:8px;display:flex;flex-direction:column;gap:2px">
-<div style="padding:8px 10px 6px;font-size:12px;font-weight:500;color:#6B6962">새봄학원 · 관 {{count}}개</div>
+<div style="padding:8px 10px 6px;font-size:12px;font-weight:500;color:#6B6962">하다학원 · 관 {{count}}개</div>
 <sc-for list="{{branches}}" as="b" hint-placeholder-count="3">
 <div style="position:relative;padding-left:{{b.pl}}px"><sc-if value="{{b.sub}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:23px;top:0;height:{{b.vh}};width:1px;background:#D3D1CA"></span><span style="position:absolute;left:23px;top:24px;width:10px;height:1px;background:#D3D1CA"></span></sc-if><button type="button" role="menuitemradio" aria-checked="{{b.on}}" onClick="{{b.pick}}" style="width:100%;box-sizing:border-box;height:48px;display:flex;align-items:center;gap:10px;padding:0 10px;border:0;border-radius:8px;background:{{b.bg}};cursor:pointer;text-align:left;color:#1F1E1B;font-family:inherit">
 <span style="width:28px;height:28px;flex:none;box-sizing:border-box;border-radius:8px;background:{{b.cbg}};color:{{b.cink}};box-shadow:{{b.ring}};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700"><sc-if value="{{b.logo}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11" stroke="#3E7B4F" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M12 12C12 7 8 4 3 4c0 5 4 8 9 8z" fill="#6DB07F"/><path d="M12 10c0-4 3-7 8-7 0 4-3 7-8 7z" fill="#F2A65A"/></svg></sc-if><sc-if value="{{b.noLogo}}" hint-placeholder-val="{{ true }}">{{b.initial}}</sc-if></span>
@@ -1366,7 +1366,7 @@ class Component extends DCLogic {
         const extra = [...this.state.extra, { name, meta: '새 관 · 학생 0명' }];
         this.setState({ extra, cur: all.length, adding: false, open: false });
       },
-      branches: [{ name: '전체 관', meta: all.map(x => x.name).join(' + ') + ' 합계 · 재원 70명 · 강사 10명', initial: '새', cbg: '#FFFFFF', cink: '#FFFFFF', logo: true, noLogo: false, ring: 'inset 0 0 0 1px #E3E1DC', pl: 0, sub: false, vh: '0', on: isAll, bg: isAll ? '#E8EDF8' : 'transparent', weight: isAll ? 700 : 500, pick: () => this.setState({ cur: -1, open: false }) }].concat(all.map((b, i) => ({
+      branches: [{ name: '전체 관', meta: all.map(x => x.name).join(' + ') + ' 합계 · 재원 70명 · 강사 10명', initial: '하', cbg: '#FFFFFF', cink: '#FFFFFF', logo: true, noLogo: false, ring: 'inset 0 0 0 1px #E3E1DC', pl: 0, sub: false, vh: '0', on: isAll, bg: isAll ? '#E8EDF8' : 'transparent', weight: isAll ? 700 : 500, pick: () => this.setState({ cur: -1, open: false }) }].concat(all.map((b, i) => ({
         name: b.name, meta: b.meta, initial: b.name.slice(0, 1), logo: false, noLogo: true, ring: 'none', pl: 36, sub: true, vh: i === all.length - 1 ? '24px' : '100%',
         cbg: palette[i % palette.length][0], cink: palette[i % palette.length][1],
         on: this.state.cur === i,
