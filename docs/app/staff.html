@@ -888,12 +888,12 @@ class Component extends DCLogic {
       v.bellOn = !!S.bell; v.bellBg = S.bell ? '#EFEEEB' : 'transparent'; v.searchOn = !!S.search;
       v.toggleBell = () => this.setState({ bell: !S.bell, pop: null, search: false });
       v.toggleSearch = () => this.setState({ search: !S.search, pop: null, bell: false });
-      const readAll = S.nread; const BL = [{ text: '알림 예시 1', at: '방금' }, { text: '알림 예시 2', at: '10분 전' }, { text: '알림 예시 3', at: '어제' }];
+      const readAll = S.nread; const BL = [{ text: '김서연 출석이 저장되었습니다', at: '방금' }, { text: '양가윤 님이 상담 기록을 남겼습니다', at: '10분 전' }, { text: '12월 수강료 청구서 3건을 만들었습니다', at: '어제' }];
       const gone = S.ngone || [];
       v.bellList = readAll ? [] : BL.map((n, i) => ({ ...n, i })).filter(n => !gone.includes(n.i)).map(n => ({ ...n, pick: () => { this.setState({ ngone: gone.concat(n.i) }); this.flash('알림 읽음'); } }));
       v.bellEmpty = v.bellList.length === 0;
       v.bellRead = () => this.setState({ nread: true });
-    v.exOn = !!this.state.ex; v.exText = (this.state.ex || '') + ' 눌림 (예시 동작)';
+    v.exOn = !!this.state.ex; v.exText = (this.state.ex || '') + ' 눌림';
     { const d = this.state.draft || ''; const ln = d.split('\n').reduce((a, x) => a + Math.max(1, Math.ceil(x.length / 22)), 0); const k = Math.min(5, Math.max(1, ln)); v.taH = 20 + 21 * k + 3; v.keyDraft = (e) => { if (e && e.key === 'Enter' && !e.shiftKey) { if (e.preventDefault) e.preventDefault(); v.send(); } }; }
     Object.assign(v, this.frChatVals(v.accent, sel));
     v.popRight = 20; v.peopleCount = 5;
@@ -1387,14 +1387,14 @@ class Component extends DCLogic {
 
   stuEx(name) {
     const E = {
-      '김서연': ['여학생', '2012/03/14', '010-0000-0001', '010-0000-0101', '어머니', '2026/02/20', '지인소개', '2026/03/02', '예시구 예시로 12', '없음'],
-      '윤민준': ['남학생', '2011/07/02', '010-0000-0002', '010-0000-0102', '아버지', '2026/02/25', '블로그', '2026/03/02', '예시구 예시로 34', '있음'],
-      '권지우': ['여학생', '2010/11/23', '010-0000-0003', '010-0000-0103', '어머니', '2026/12/01', '인스타그램', '2027/01/05', '예시구 예시로 56', '없음'],
-      '고하준': ['남학생', '2012/01/09', '010-0000-0004', '010-0000-0104', '어머니', '2026/03/10', '지인소개', '2026/04/01', '예시구 예시로 78', '없음'],
-      '노서윤': ['여학생', '2013/05/30', '010-0000-0005', '010-0000-0105', '어머니', '2026/11/20', '기타', '2026/12/15', '예시구 예시로 90', '있음'],
-      '남궁도윤': ['남학생', '2011/09/17', '010-0000-0006', '010-0000-0106', '아버지', '2026/11/02', '블로그', '2026/12/01', '예시구 예시로 21', '없음'],
-      '강하은': ['여학생', '2010/12/04', '010-0000-0007', '010-0000-0107', '어머니', '2025/03/11', '인스타그램', '2025/04/01', '예시구 예시로 43', '없음'],
-      '서시우': ['남학생', '2012/08/21', '010-0000-0008', '010-0000-0108', '아버지', '2026/02/14', '지인소개', '2026/03/02', '예시구 예시로 65', '있음']
+      '김서연': ['여학생', '2012/03/14', '010-0000-0001', '010-0000-0101', '어머니', '2026/02/20', '지인소개', '2026/03/02', '봄내시 새솔로 12', '없음'],
+      '윤민준': ['남학생', '2011/07/02', '010-0000-0002', '010-0000-0102', '아버지', '2026/02/25', '블로그', '2026/03/02', '봄내시 새솔로 34', '있음'],
+      '권지우': ['여학생', '2010/11/23', '010-0000-0003', '010-0000-0103', '어머니', '2026/12/01', '인스타그램', '2027/01/05', '봄내시 새솔로 56', '없음'],
+      '고하준': ['남학생', '2012/01/09', '010-0000-0004', '010-0000-0104', '어머니', '2026/03/10', '지인소개', '2026/04/01', '봄내시 새솔로 78', '없음'],
+      '노서윤': ['여학생', '2013/05/30', '010-0000-0005', '010-0000-0105', '어머니', '2026/11/20', '기타', '2026/12/15', '봄내시 새솔로 90', '있음'],
+      '남궁도윤': ['남학생', '2011/09/17', '010-0000-0006', '010-0000-0106', '아버지', '2026/11/02', '블로그', '2026/12/01', '봄내시 새솔로 21', '없음'],
+      '강하은': ['여학생', '2010/12/04', '010-0000-0007', '010-0000-0107', '어머니', '2025/03/11', '인스타그램', '2025/04/01', '봄내시 새솔로 43', '없음'],
+      '서시우': ['남학생', '2012/08/21', '010-0000-0008', '010-0000-0108', '아버지', '2026/02/14', '지인소개', '2026/03/02', '봄내시 새솔로 65', '있음']
     };
     return E[name] || ['', '', '', '', '', '', '', '', '', ''];
   }
@@ -1629,7 +1629,7 @@ class Component extends DCLogic {
   // 양식 내려받기: 압축 없는 zip으로 최소 .xlsx를 만듦(열 이름 + 예시 2줄)
   bkTpl() {
     if (typeof document === 'undefined') return;
-    const R = [this.BF().map(([, l]) => l), ['예시 학생 A', '서현중', '중2', '여학생', '2012.03.14', '재원', '010-0000-0021', '010-0000-0121', '어머니'], ['예시 학생 B', '한빛고', '고1', '남학생', '2010.05.02', '', '010-0000-0022', '010-0000-0122', '아버지']];
+    const R = [this.BF().map(([, l]) => l), ['정다온', '서현중', '중2', '여학생', '2012.03.14', '재원', '010-0000-0021', '010-0000-0121', '어머니'], ['하윤서', '한빛고', '고1', '남학생', '2010.05.02', '', '010-0000-0022', '010-0000-0122', '아버지']];
     const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', NS = 'http://schemas.openxmlformats.org/', RT = NS + 'officeDocument/2006/relationships/';
     const sheet = X + '<worksheet xmlns="' + NS + 'spreadsheetml/2006/main"><cols><col min="1" max="9" width="16" customWidth="1"/></cols><sheetData>' + R.map((r, y) => '<row r="' + (y + 1) + '">' + r.map((c, x) => '<c r="' + String.fromCharCode(65 + x) + (y + 1) + '" t="inlineStr"><is><t>' + esc(c) + '</t></is></c>').join('') + '</row>').join('') + '</sheetData></worksheet>';
     const files = [
@@ -1895,7 +1895,7 @@ class Component extends DCLogic {
     const stF = Object.assign({}, base, { label: '상태', isRo: true, roT: st0, roC: stC[st0] || '#6B6962', roN: noEnr ? '등록을 넣으면 등록일·종료일로 저절로 바뀝니다' : '등록 탭의 등록일·종료일로 저절로 정해집니다', roA: noEnr ? '· 등록 전' : '· 자동' }, noEnr ? this.holdSw(hd, () => this.nwSet('hold', !hd)) : {});
     const iqH = cur ? '문의 받은 때로 고칠 수 있습니다' : '추가한 때로 채움 · 문의 받은 때로 고칠 수 있습니다', iqF = Object.assign(tx('문의 일시', 'iq', '예: 2026.12.08 14:30', 'dt'), { hintOn: !err.iq, hintT: iqH });
     const srcDd = this.nwDd('src', '문의 경로', this.srcList().map((x) => ({ x, lv: '' })), r.src || '', { search: true, ph: '경로 찾기·직접 입력', empty: '경로 고르기', lv: '', allowNew: true }, accent), srcF = Object.assign({}, base, { label: '', labD: 'none', isPair: true, pair: [srcDd] });
-    const wantF = tx('희망 시작일', 'want', '예: 2027.01.05', 'day'), adF = Object.assign(tx('주소', 'addr', '예: 예시구 예시로 12', 'txt'), { ageOn: false });
+    const wantF = tx('희망 시작일', 'want', '예: 2027.01.05', 'day'), adF = Object.assign(tx('주소', 'addr', '예: 봄내시 새솔로 12', 'txt'), { ageOn: false });
     const io = (x) => Object.assign({}, x, { labD: 'none', secOn: false });
     this._ieF = { school: [io(Object.assign({}, sch, { pair: [Object.assign({}, sDd, { ldD: 'none', pos: 'right:0' })], pgc: 'minmax(0,1fr)' }))], grade: [io(Object.assign({}, sch, { pair: [Object.assign({}, gDd, { ldD: 'none', pos: 'right:0' })], pgc: 'minmax(0,1fr)' }))], gender: [io(gdF)], bd: [io(tx('생년월일', 'bd', '예: 2012.03.14', 'bd'))], sp: [io(tx('학생 연락처', 'sp', '예: 010-0000-0000', 'ph'))], gp: pp.map(io), 'gp:어머니': [io(gpI('어머니'))], 'gp:아버지': [io(gpI('아버지'))], 'gp:기타': [io(relP), io(gpI('기타'))], pr: [io(prD)], iq: [io(Object.assign({}, iqF, { hintOn: false }))], src: [io(Object.assign({}, srcF, { pair: srcF.pair.map((d) => Object.assign({}, d, { ldD: 'none', pos: 'right:0' })), pgc: 'minmax(0,1fr)' }))], want: [io(wantF)], addr: [io(adF)], sib: [io(this.nwSibF(r, cur, base))] };
     const sec = (x, t, first) => Object.assign({}, x, { secOn: true, secT: t, secBt: first ? '0' : '1px solid #DAD8D2', secPt: first ? '0' : '16px', secMt: first ? '0' : '6px' });
@@ -2118,10 +2118,10 @@ class Component extends DCLogic {
     const secs = [];
     if (on.info) secs.push({ title: '기본 정보', rows: [{ k: '학교·학년', v: [d.school, d.grade].filter(Boolean).join(' · ') || '-' }, { k: '등록 수업', v: d.reg || '-' }, { k: '시작일', v: this.attrText(d, '희망 시작일') || '-' }] });
     if (on.contact) secs.push({ title: '연락처 · 학부모', rows: [{ k: '학생', v: this.attrText(d, '학생 연락처') || '-' }, { k: '보호자', v: [this.attrText(d, '우선 연락 대상'), this.attrText(d, '보호자 연락처')].filter(Boolean).join(' · ') || '-' }] });
-    if (on.att) secs.push({ title: '출결 (최근 4주)', rows: [{ k: '이번 주', v: d.att || '-' }, { k: '이번 달', v: '출석 11 · 결석 1 · 지각 0 (예시)' }] });
-    if (on.score) secs.push({ title: '성적', rows: [{ k: '최근 시험', v: '중간고사 · 수학 88 · 영어 91 (예시)' }, { k: '변화', v: '지난 시험보다 수학 +4 (예시)' }] });
-    if (on.counsel) secs.push({ title: '상담 이력', rows: [{ k: '11.18', v: '진로 상담 (예시)' }, { k: '10.07', v: '학부모 상담 — 시험 대비 일정 조율 (예시)' }] });
-    if (on.memo) secs.push({ title: '메모', rows: [{ k: '', v: '시험 주간에는 수업을 하루 앞당기는 방안 협의 중 (예시)' }] });
+    if (on.att) secs.push({ title: '출결 (최근 4주)', rows: [{ k: '이번 주', v: d.att || '-' }, { k: '이번 달', v: '출석 11 · 결석 1 · 지각 0' }] });
+    if (on.score) secs.push({ title: '성적', rows: [{ k: '최근 시험', v: '중간고사 · 수학 88 · 영어 91' }, { k: '변화', v: '지난 시험보다 수학 +4' }] });
+    if (on.counsel) secs.push({ title: '상담 이력', rows: [{ k: '11.18', v: '진로 상담' }, { k: '10.07', v: '학부모 상담 — 시험 대비 일정 조율' }] });
+    if (on.memo) secs.push({ title: '메모', rows: [{ k: '', v: '시험 주간에는 수업을 하루 앞당기는 방안 협의 중' }] });
     const who = chk.length ? '체크한 ' + T.length + '명' : '지금 보이는 ' + T.length + '명';
     return { modes: [mk('table', '표'), mk('card', '카드 격자'), mk('detail', '상세 카드')], isCard, isTable, isDetail, titleD: isDetail ? 'none' : 'flex', headOn: !!on.head, pageDisp: on.page ? 'block' : 'none', pageText: '1 / ' + pages,
       pw: isDetail ? 520 : 760, ph: isDetail ? 735 : 537, paperName: isDetail ? 'A4 세로' : 'A4 가로', paperNote: isDetail ? '상세 카드는 한 명에 한 장' : '표·카드 격자는 가로', paperLabel: (isDetail ? 'A4 세로 · ' : 'A4 가로 · ') + pages + '쪽' + (pages > 1 ? ' (첫 쪽 미리보기)' : ''),
@@ -2297,7 +2297,7 @@ class Component extends DCLogic {
       v.tsKey = (e) => { if (!e || e.key !== 'Escape') return; if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); if ((this.state.tsq || '').trim()) this.setState({ tsq: '' }); else this.tsClose(true); };
       { const H = (S.tHide || []).filter((j) => j !== cur); v.tmOn = H.length > 0; v.tmN = H.length; v.tmOpen = !!S.tmOpen && H.length > 0; v.tmExp = v.tmOpen ? 'true' : 'false'; v.tmTog = () => this.tmTog(); v.tmItems = H.map((j) => { const t = v.tabs[j]; return { label: t.label, ip: t.ip, pick: () => { this.setState({ tmOpen: false }); t.pick(); } }; }); }
       if (!this._tfQ && typeof setTimeout !== 'undefined') this._tfQ = setTimeout(() => { this._tfQ = 0; this.tabsFit(); }, 0);
-      v.crumbB = TL[cur][0]; v.cbBg = S.cbFl ? '#E8EDF8' : 'transparent'; v.addTipOn = [0, 2, 3, 4, 5].includes(cur);
+      v.crumbA = v.crumbA + ' › ' + v.crumbB; v.crumbB = TL[cur][0]; v.cbBg = S.cbFl ? '#E8EDF8' : 'transparent'; v.addTipOn = [0, 2, 3, 4, 5].includes(cur);
       const m = S.mv; v.mvOn = !!m; v.mvBack = () => this.mvBack(); v.mvBackT = m ? m.l + ' 탭으로 돌아가기' : ''; }
     { const fsv = this.frShellVals(); v.titleText = fsv.titleText; v.titleIcon = fsv.titleIcon; } v.addPick = () => this.addNew(); this.amVals(v); this.bkVals(v, accent);
     // 카드 열 수: auto-fill(최소 폭 유지) — 보조창이 열리면 열 수가 줄어 이름이 잘리지 않음. 방향키 이동용 추정값
@@ -2355,13 +2355,13 @@ class Component extends DCLogic {
       v.bellOn = !!S.bell; v.bellBg = S.bell ? '#EFEEEB' : 'transparent'; v.searchOn = !!S.search;
       v.toggleBell = () => this.setState({ bell: !S.bell, pop: null, search: false });
       v.toggleSearch = () => this.setState({ search: !S.search, pop: null, bell: false });
-      const readAll = S.nread; const BL = [{ text: '알림 예시 1', at: '방금' }, { text: '알림 예시 2', at: '10분 전' }, { text: '알림 예시 3', at: '어제' }];
+      const readAll = S.nread; const BL = [{ text: '김서연 출석이 저장되었습니다', at: '방금' }, { text: '양가윤 님이 상담 기록을 남겼습니다', at: '10분 전' }, { text: '12월 수강료 청구서 3건을 만들었습니다', at: '어제' }];
       const gone = S.ngone || [];
       v.bellList = readAll ? [] : BL.map((n, i) => ({ ...n, i })).filter(n => !gone.includes(n.i)).map(n => ({ ...n, pick: () => { this.setState({ ngone: gone.concat(n.i) }); this.flash('알림 읽음'); } }));
       v.bellEmpty = v.bellList.length === 0;
       v.bellRead = () => this.setState({ nread: true });
       { const nt = S.nt; v.ntOn = !!nt; v.ntText = nt ? nt.t : ''; v.ntCan = !!(nt && nt.undo); v.ntB = v.barOn ? 84 : 24; v.mvB = v.ntB + (nt ? 48 : 0); v.ntUndo = () => { const u = this.state.nt; if (!u || !u.undo) return; this.keepAct(() => this.setState({ lx: u.undo, nt: null })); }; }
-      v.exB = v.barOn ? 84 : 24; { const ex = S.ex || ''; v.exText = /다$/.test(ex) ? ex + ' (예시 동작)' : ex + ' 눌림 (예시 동작)'; }
+      v.exB = v.barOn ? 84 : 24; { const ex = S.ex || ''; v.exText = /다$/.test(ex) ? ex : ex + ' 눌림'; }
     }
     return v;
   }
@@ -2499,7 +2499,7 @@ class Component extends DCLogic {
 
   AX() { return {"ro":{},"help":{"관":"주로 일하는 관입니다. 여러 관을 오가도 하나만 고릅니다."},"stWhy":""}; }
   // ── 직원 덮어쓰기 (tools/gen-db.cjs · db-specs.cjs "staff") ──
-  SP() { return {"id":"staff","help":{"관":"주로 일하는 관입니다. 여러 관을 오가도 하나만 고릅니다."},"file":"Staff.dc.html","m":[5,0],"title":"직원","tn":"이름","noun":"직원","unit":"명","tabs":["재직","휴직","퇴사"],"cols":["역할","담당 과목","관","근무 형태","입사일"],"date":["입사일"],"sel":["역할","담당 과목","관","근무 형태"],"rows":[["강하다","재직","원장","","본관","상근","2020-03-02"],["양가윤","재직","강사","수학","본관","상근","2023-03-02"],["문하린","재직","강사","영어","본관","시간제","2024-02-19"],["김준영","재직","강사","수학","2관","시간제","2025-09-01"],["예시강사","휴직","강사","국어","2관","시간제","2024-09-02"]]}; }
+  SP() { return {"id":"staff","help":{"관":"주로 일하는 관입니다. 여러 관을 오가도 하나만 고릅니다."},"file":"Staff.dc.html","m":[5,0],"title":"직원","tn":"이름","noun":"직원","unit":"명","tabs":["재직","휴직","퇴사"],"cols":["역할","담당 과목","관","근무 형태","입사일"],"date":["입사일"],"sel":["역할","담당 과목","관","근무 형태"],"rows":[["강하다","재직","원장","","본관","상근","2020-03-02"],["양가윤","재직","강사","수학","본관","상근","2023-03-02"],["문하린","재직","강사","영어","본관","시간제","2024-02-19"],["김준영","재직","강사","수학","2관","시간제","2025-09-01"],["정하은","휴직","강사","국어","2관","시간제","2024-09-02"]]}; }
   TS() { return this.SP().tabs; }
   TL() { const T = this.SP().tabs; return T.map((t, i) => [t, i]).concat([['전체', T.length]]); }
   TLabel(i) { return (this.TL()[i] || [''])[0]; }

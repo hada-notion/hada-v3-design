@@ -212,8 +212,8 @@ main div[style*="gap:20px;padding:6px 0"] span{white-space:nowrap}
 </div></sc-if>
 <div style="border-top:1px solid #EFEEEB"></div>
 <div style="display:flex;flex-direction:column;gap:6px"><label for="n1" style="font-size:13px;font-weight:500">오늘 진도</label><input id="n1" type="text" value="3단원 이차방정식 · 예제 12~18" style="height:44px;box-sizing:border-box;border:1px solid #CFCCC5;border-radius:8px;padding:0 12px;font-size:14px;font-family:inherit"></div>
-<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:500">교재</span><div style="display:flex;gap:8px;flex-wrap:wrap"><span style="padding:4px 10px;border-radius:6px;font-size:13px;font-weight:500;background:#DDF1E3;color:#1E6B3A">예시 수학 교재 1</span><span style="padding:4px 10px;border-radius:6px;font-size:13px;font-weight:500;background:#EFEEEB;color:#4A4842">+ 교재 없이 기록</span></div></div>
-<div style="display:flex;flex-direction:column;gap:6px"><label for="n2" style="font-size:13px;font-weight:500">전달 사항</label><textarea id="n2" rows="4" style="box-sizing:border-box;border:1px solid #CFCCC5;border-radius:8px;padding:10px 12px;font-size:14px;font-family:inherit;line-height:1.6;resize:none">다음 시간까지 오답 노트 정리 (예시)</textarea></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:500">교재</span><div style="display:flex;gap:8px;flex-wrap:wrap"><span style="padding:4px 10px;border-radius:6px;font-size:13px;font-weight:500;background:#DDF1E3;color:#1E6B3A">개념원리 수학 1</span><span style="padding:4px 10px;border-radius:6px;font-size:13px;font-weight:500;background:#EFEEEB;color:#4A4842">+ 교재 없이 기록</span></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><label for="n2" style="font-size:13px;font-weight:500">전달 사항</label><textarea id="n2" rows="4" style="box-sizing:border-box;border:1px solid #CFCCC5;border-radius:8px;padding:10px 12px;font-size:14px;font-family:inherit;line-height:1.6;resize:none">다음 시간까지 오답 노트 정리</textarea></div>
 <div style="border:1px solid #E3E1DC;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px"><div style="font-size:13px;font-weight:700">이 수업의 반복 규칙</div><div style="font-size:12px;color:#6B6962;line-height:1.6">월·수 16:00–17:30 · 시간표에서 나온 정규 수업<br>이날만 시간 바꾸기 · 휴강 처리는 여기서</div></div>
 </div></sc-if>
 </aside>
@@ -934,12 +934,12 @@ const tw = (t, px, b) => { let w = 0; for (const ch of String(t)) { const c = ch
       v.bellOn = !!S.bell; v.bellBg = S.bell ? '#EFEEEB' : 'transparent'; v.searchOn = !!S.search;
       v.toggleBell = () => this.setState({ bell: !S.bell, pop: null, search: false });
       v.toggleSearch = () => this.setState({ search: !S.search, pop: null, bell: false });
-      const readAll = S.nread; const BL = [{ text: '알림 예시 1', at: '방금' }, { text: '알림 예시 2', at: '10분 전' }, { text: '알림 예시 3', at: '어제' }];
+      const readAll = S.nread; const BL = [{ text: '김서연 출석이 저장되었습니다', at: '방금' }, { text: '양가윤 님이 상담 기록을 남겼습니다', at: '10분 전' }, { text: '12월 수강료 청구서 3건을 만들었습니다', at: '어제' }];
       const gone = S.ngone || [];
       v.bellList = readAll ? [] : BL.map((n, i) => ({ ...n, i })).filter(n => !gone.includes(n.i)).map(n => ({ ...n, pick: () => { this.setState({ ngone: gone.concat(n.i) }); this.flash('알림 읽음'); } }));
       v.bellEmpty = v.bellList.length === 0;
       v.bellRead = () => this.setState({ nread: true });
-    v.exOn = !!this.state.ex; v.exText = (this.state.ex || '') + ' 눌림 (예시 동작)';
+    v.exOn = !!this.state.ex; v.exText = (this.state.ex || '') + ' 눌림';
     { const d = this.state.draft || ''; const ln = d.split('\n').reduce((a, x) => a + Math.max(1, Math.ceil(x.length / 22)), 0); const k = Math.min(5, Math.max(1, ln)); v.taH = 20 + 21 * k + 3; v.keyDraft = (e) => { if (e && e.key === 'Enter' && !e.shiftKey) { if (e.preventDefault) e.preventDefault(); v.send(); } }; }
     Object.assign(v, this.frChatVals(v.accent, sel));
     v.popRight = 20; v.peopleCount = 5;
