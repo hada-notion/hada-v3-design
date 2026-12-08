@@ -1324,7 +1324,7 @@ class Component extends DCLogic {
   // 저장은 보조창 저장과 같은 길(edBuild → edCommit) — 서버 모드 · 되돌리기도 그대로. 여기서 못 고치는 칸(계산 · 여러 값)은 보조창으로 안내.
   csOn(r, a) { const c = this.state.cs; return !!(c && r && c.rk === r.name && c.a === a && (!c.key || c.key === this.sk(r))); }
   // 표 칸 ↔ 보조창 줄 잇기(대표 261208): 고른 칸 → 보조창 같은 줄이 켜지고 보이게, 보조창에서 고치는 줄 → 표 같은 칸을 고르고 보이게, 고치는 동안 값은 양쪽이 같게
-  lnkCol(r, id) { if (!r || !id) return null; if (id === 'name') return '이름'; return this.AT().find((a) => this.cellKey(r, a) === id) || null; }
+  lnkCol(r, id) { if (!r || !id) return null; if (id === 'name') return this.SPEC().tn; return this.AT().find((a) => this.cellKey(r, a) === id) || null; }
   lnkCell(o, r, a) {
     const S = this.state, ed = S.ed; if (!S.ie || !ed || !r || r.draft || ed.key !== this.rowKey(r) || !(S.ie in ed) || this.cellKey(r, a) !== S.ie) return o;
     const x = ed[S.ie], v = x == null ? '' : (['bd', 'iq', 'want'].includes(S.ie) ? this.dtShow(x) : String(x));
@@ -1502,10 +1502,11 @@ class Component extends DCLogic {
     if (this.state.aside !== false && !this.state.none && this._data) { const i = this._data.indexOf(r); if (i >= 0) st.row = i; }   // 열린 보조창은 그 줄로
     this.setState(st); this.csShow(); this.ceGhost(); return true;
   }
-  csShow(n) { if (typeof requestAnimationFrame === 'undefined' || typeof document === 'undefined') return; requestAnimationFrame(() => { const el = document.querySelector('[data-cs="1"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); else {
+  // mid = 보조창에서 온 이동: 칸을 가장 잘 보이는 곳(가운데)으로(대표 261208), 아니면 가장 가까운 끝으로
+  csShow(n, mid) { if (typeof requestAnimationFrame === 'undefined' || typeof document === 'undefined') return; requestAnimationFrame(() => { const el = document.querySelector('[data-cs="1"]'); const P = mid ? 'center' : 'nearest'; if (el && el.scrollIntoView) el.scrollIntoView({ block: P, inline: P }); else {
       // 가로로 안 그려진 열(화면 밖)이면 그 열 자리로 가로 스크롤한 뒤 한 번 더(대표 261208 "셀이 안 보이는 위치면 화면 이동")
       const c0 = this.state.cs, X = (this._csX || {})[c0 && c0.a], row = document.querySelector('.tbx-row[data-rn]'); let sc = row && row.parentElement; while (sc && !(sc.scrollWidth > sc.clientWidth + 4)) sc = sc.parentElement;
-      if (X && sc && !n) { const sl = sc.scrollLeft, cw = sc.clientWidth; if (X[0] + X[1] > sl + cw || X[0] < sl) { sc.scrollLeft = Math.max(0, X[0] + X[1] - cw + 48); setTimeout(() => this.csShow(1), 60); return; } } const c = this.state.cs; if (c) this.rowShow('[data-rn="' + c.rk + '"]', (r) => r.name === c.rk); } }); }
+      if (X && sc && !n) { const sl = sc.scrollLeft, cw = sc.clientWidth; if (X[0] + X[1] > sl + cw || X[0] < sl) { sc.scrollLeft = Math.max(0, mid ? X[0] + X[1] / 2 - cw / 2 : X[0] + X[1] - cw + 48); setTimeout(() => this.csShow(1, mid), 60); return; } } const c = this.state.cs; if (c) this.rowShow('[data-rn="' + c.rk + '"]', (r) => r.name === c.rk, mid); } }); }
   csKey(e) {
     const S = this.state, c = S.cs; if (!c || (S.ce && !S.ce.ghost) || !e) return false; const K = e.key;
     if (S.prOpen || S.mm || S.fm || S.am) return false;
@@ -1684,8 +1685,8 @@ class Component extends DCLogic {
     if (S.ie && S.ie !== id && !this.ieCommit()) return;
     const st = { ie: id };
     if (!this.state.nwId) { const r = this.stuData()[this.state.row] || this._sel0; if (!r || !r.name) return; if (!this.state.ed || this.state.ed.key !== this.rowKey(r)) { st.ed = this.edBuild(r); st.nwu = null; } }
-    if (!this.state.nwId) { const r = this.stuData()[this.state.row] || this._sel0, a = this.lnkCol(r, id); if (a) st.cs = { rk: r.name, a, key: this.sk(r) }; if (this.state.ce && this.state.ce.ghost) st.ce = null; if (typeof clearTimeout !== 'undefined') clearTimeout(this._cgT); }   // 표 같은 칸을 고르고 보이게(대표 261208) · 표 숨은 입력창은 치움(스크롤 때 포커스를 가져가지 않게)
-    this.setState(st); if (g) this.nwSet('ge', g); if (st.cs) this.csShow();
+    if (!this.state.nwId) { const r = this.stuData()[this.state.row] || this._sel0, a = this.lnkCol(r, id), hid = !!a && a !== this.SPEC().tn && !this.visOf(this.cfgOf()).includes(this.AT().indexOf(a)); if (a && !hid) st.cs = { rk: r.name, a, key: this.sk(r) }; else if (hid) { st.cs = null; this._hidRow = r; } if (this.state.ce && this.state.ce.ghost) st.ce = null; if (typeof clearTimeout !== 'undefined') clearTimeout(this._cgT); }   // 표 같은 칸을 고르고 보이게(대표 261208) · 표 숨은 입력창은 치움(스크롤 때 포커스를 가져가지 않게)
+    this.setState(st); if (g) this.nwSet('ge', g); if (st.cs) this.csShow(0, 1); else if (this._hidRow) { const hr = this._hidRow; this._hidRow = null; if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(() => this.rowShow('[data-rn="' + hr.name + '"]', (x) => x.name === hr.name, 1)); }   // 숨긴 열 = 칸은 안 고르고 줄만 가운데로
     const DDK = { school: 'school', grade: 'grade', src: 'src', 'gp:기타': 'rel', gender: 'gender', pr: 'pr' }, DD = Object.keys(DDK);
     if (DDK[id]) this.nwDdPop(DDK[id]);
     if (typeof window === 'undefined' || !window.addEventListener) return;
@@ -1912,9 +1913,9 @@ class Component extends DCLogic {
     window.addEventListener('resize', () => chk(document.querySelector('[data-tbxbox]')));
   }
   // 줄을 화면에 보이게: 그려져 있으면 그 줄로, 아직 안 그린 줄(큰 표)이면 그 자리로 스크롤 → 다음 프레임에 그려짐
-  rowShow(sel, find) {
+  rowShow(sel, find, mid) {
     if (typeof document === 'undefined' || !document.querySelector) return; const el = document.querySelector(sel);
-    if (el) { if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); return; }
+    if (el) { if (el.scrollIntoView) el.scrollIntoView({ block: mid ? 'center' : 'nearest' }); return; }
     const w = this._vw, b = document.querySelector('[data-tbxbox]'), i = (this._flat || []).findIndex(find); if (!w || !b || i < 0) return;
     const y = w.hh + i * w.rowH; if (y < b.scrollTop + w.hh) b.scrollTop = y - w.hh; else if (y + w.rowH > b.scrollTop + b.clientHeight) b.scrollTop = y + w.rowH - b.clientHeight;
   }
