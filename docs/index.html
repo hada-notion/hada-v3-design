@@ -1008,6 +1008,7 @@ html{-webkit-text-size-adjust:100%}
 #m-toast{position:absolute;left:var(--m-pad);right:var(--m-pad);bottom:calc(var(--m-tab) + 8px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 4px 4px 16px;border-radius:10px;background:#1F1E1B;color:#FFFFFF;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.2)}
 #m-toast[hidden]{display:none}
 #m-toast.m-up{bottom:calc(var(--m-act) + 24px + env(safe-area-inset-bottom))}
+#m-toast.m-top{top:calc(var(--m-head) + 8px + env(safe-area-inset-top));bottom:auto}
 #m-toast span{flex:1;min-width:0}
 #m-toast button{flex:none;height:44px;padding:0 12px;border-radius:8px;color:#BFD0F5;font-weight:700}
 /* 알림톡 미리보기(데스크톱 수업 일정 안내 창과 같은 꼴) */
@@ -1125,7 +1126,7 @@ html{-webkit-text-size-adjust:100%}
   function toastOff() { clearTimeout(toT); TO.hidden = true; toUndo = null; }
   function toast(msg, undo, act) {
     toUndo = undo || act || null; TO.innerHTML = '<span>' + esc(msg) + '</span>' + (undo ? '<button type="button" data-a="undo">되돌리기</button>' : act ? '<button type="button" data-a="undo">' + esc(act.label) + '</button>' : '');
-    TO.hidden = false; TO.classList.toggle('m-up', !!(V.querySelector('.m-act'))); clearTimeout(toT); toT = setTimeout(() => { TO.hidden = true; toUndo = null; }, 5000);
+    TO.hidden = false; TO.classList.toggle('m-up', !!(V.querySelector('.m-act'))); TO.classList.toggle('m-top', !!SHEET); clearTimeout(toT); toT = setTimeout(() => { TO.hidden = true; toUndo = null; }, 5000);
   }
 
   /* ── 화면 그리기 ── */
@@ -1253,6 +1254,7 @@ html{-webkit-text-size-adjust:100%}
   const RSN = ['병원', '학교 행사', '개인 사정', '연락 없음'];   // 데스크톱 출결 사유 목록과 같음(Attendance.dc.html RS)
   function setRs(c, k, t) { const r = Object.assign({}, c.state.reason || {}); if (t) r[k] = t; else delete r[k]; c.setState({ reason: r }); }
   function paintSheet() {
+    TO.classList.toggle('m-top', !!SHEET);   // 시트가 열려 있으면 알림을 위(머리 아래)로 — 시트의 칩·단추를 가리지 않게
     if (!SHEET) { SH.hidden = true; SH.innerHTML = ''; return; }
     const s = SHEET; let h = '', f = '', title = s.title;
     if (s.k === 'mkB') {

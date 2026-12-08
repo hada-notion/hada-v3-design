@@ -93,7 +93,7 @@
   function toastOff() { clearTimeout(toT); TO.hidden = true; toUndo = null; }
   function toast(msg, undo, act) {
     toUndo = undo || act || null; TO.innerHTML = '<span>' + esc(msg) + '</span>' + (undo ? '<button type="button" data-a="undo">되돌리기</button>' : act ? '<button type="button" data-a="undo">' + esc(act.label) + '</button>' : '');
-    TO.hidden = false; TO.classList.toggle('m-up', !!(V.querySelector('.m-act'))); clearTimeout(toT); toT = setTimeout(() => { TO.hidden = true; toUndo = null; }, 5000);
+    TO.hidden = false; TO.classList.toggle('m-up', !!(V.querySelector('.m-act'))); TO.classList.toggle('m-top', !!SHEET); clearTimeout(toT); toT = setTimeout(() => { TO.hidden = true; toUndo = null; }, 5000);
   }
 
   /* ── 화면 그리기 ── */
@@ -221,6 +221,7 @@
   const RSN = ['병원', '학교 행사', '개인 사정', '연락 없음'];   // 데스크톱 출결 사유 목록과 같음(Attendance.dc.html RS)
   function setRs(c, k, t) { const r = Object.assign({}, c.state.reason || {}); if (t) r[k] = t; else delete r[k]; c.setState({ reason: r }); }
   function paintSheet() {
+    TO.classList.toggle('m-top', !!SHEET);   // 시트가 열려 있으면 알림을 위(머리 아래)로 — 시트의 칩·단추를 가리지 않게
     if (!SHEET) { SH.hidden = true; SH.innerHTML = ''; return; }
     const s = SHEET; let h = '', f = '', title = s.title;
     if (s.k === 'mkB') {
