@@ -126,7 +126,7 @@ button{font-family:inherit}
 <div style="display:flex;align-items:center;gap:12px">
 <span style="width:40px;height:40px;flex:none;border-radius:10px;background:#E1EAFB;color:#2349A3;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"></path></svg></span>
 <h1 style="margin:0;font-size:28px;line-height:1.3;font-weight:700">출결</h1>
-<span style="padding:2px 10px;border-radius:12px;background:#EFEEEB;font-size:13px;color:#2E2D29">오늘 4교시</span><div role="tablist" aria-label="출결 · 보강" style="margin-left:8px;display:flex;gap:2px;padding:3px;border-radius:10px;background:#EFEEEB"><sc-for list="{{atTabs}}" as="t" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="height:30px;padding:0 12px;border:0;border-radius:8px;background:{{t.bg}};box-shadow:{{t.sh}};color:{{t.ink}};font-size:13px;font-weight:{{t.w}};cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px">{{t.label}}<span style="display:{{t.nDisp}};min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#FBE4E1;color:#9B2C20;font-size:11px;font-weight:700;align-items:center;justify-content:center">{{t.n}}</span></button></sc-for></div>
+<span style="padding:2px 10px;border-radius:12px;background:#EFEEEB;font-size:13px;color:#2E2D29">{{lessonCnt}}</span><div role="tablist" aria-label="출결 · 보강" style="margin-left:8px;display:flex;gap:2px;padding:3px;border-radius:10px;background:#EFEEEB"><sc-for list="{{atTabs}}" as="t" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="height:30px;padding:0 12px;border:0;border-radius:8px;background:{{t.bg}};box-shadow:{{t.sh}};color:{{t.ink}};font-size:13px;font-weight:{{t.w}};cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px">{{t.label}}<span style="display:{{t.nDisp}};min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#FBE4E1;color:#9B2C20;font-size:11px;font-weight:700;align-items:center;justify-content:center">{{t.n}}</span></button></sc-for></div>
 </div>
 <div style="display:flex;align-items:center;gap:8px;padding-bottom:8px">
 <div style="display:flex;align-items:center;gap:4px;flex:1;min-width:0;visibility:{{navVis}}"><button type="button" onClick="{{goPrev}}" aria-label="이전 날" style="width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#2E2D29;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button><span style="min-width:190px;text-align:center;font-size:16px;font-weight:700">{{dateLabel}}</span><button type="button" onClick="{{goNext}}" aria-label="다음 날" style="width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#2E2D29;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button><sc-if value="{{showGo}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{goBtn}}" style="height:36px;margin-left:6px;padding:0 14px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap">{{goLabel}}</button></sc-if><sc-if value="{{isLine}}" hint-placeholder-val="{{ true }}"><span style="margin-left:10px;font-size:13px;color:#6B6962;white-space:nowrap">{{viewTime}} 보는 중</span></sc-if></div>
@@ -568,16 +568,19 @@ class Component extends DCLogic {
   attDay(st) {
     const LS0 = this.attLS(), MV = st.lmv || {}, off = st.dayOff || 0, out = [];
     const hm = (h) => { const H = Math.floor(h + 1e-6), M = Math.round((h - H) * 60); return H + ':' + String(M).padStart(2, '0'); };
+    const dt0 = new Date(2026, 11, 9 + off), day0 = ['일', '월', '화', '수', '목', '금', '토'][dt0.getDay()], iso0 = dt0.getFullYear() + '-' + String(dt0.getMonth() + 1).padStart(2, '0') + '-' + String(dt0.getDate()).padStart(2, '0');
     LS0.forEach((l, li) => {
+      // 시간표에서 온 수업 틀(앱, tools/att-enr.js)은 그 날 요일 · 적용 기간에 걸린 것만
+      if (l.day && (l.day !== day0 || (l.from && l.from > iso0) || (l.to && l.to < iso0))) return;
       const m = MV[li]; let sis = l.who.map((_, si) => si), ex = {};
       if (m && m.from === off) { if (m.mode === 2) { sis = (m.stay || []).slice(); ex = { split: true }; } else { sis = []; ex = { ghost: true }; } }
       // 등록에서 일부 시간만 고른 학생은 그 요일 수업 명단에만(학생 > 등록 시간표, 대표 261208 등록-어긋남-안 2번 2안)
       { const dt = new Date(2026, 11, 9 + off), day = ['일', '월', '화', '수', '목', '금', '토'][dt.getDay()], iso = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
         // 등록 따라가기: 그 날 새로 수강 중인 학생은 뒤에 붙임(번호 = 'e:' + 이름 — 출결 체크 열쇠가 흔들리지 않게), 그 날 수강 중이 아닌 학생은 뺌
-        const RO = this.enrRoster(l.name, iso), have = l.who.map((w) => w[0]), W = {}; l.who.forEach((w, si) => { W[si] = w; });
-        if (!ex.ghost) Object.keys(RO).forEach((nm) => { if (!RO[nm] || have.includes(nm)) return; const g = (LS0.map((x) => x.who.find((w) => w[0] === nm)).find(Boolean) || [])[1] || (String(l.name).match(/^(초\d|중\d|고\d)/) || [])[1] || ''; W['e:' + nm] = [nm, g]; sis.push('e:' + nm); });
+        const RO = this.enrRoster(l.cls || l.name, iso), have = l.who.map((w) => w[0]), W = {}; l.who.forEach((w, si) => { W[si] = w; });
+        if (!ex.ghost) Object.keys(RO).forEach((nm) => { if (!RO[nm] || have.includes(nm)) return; const g = (this.attGrade ? this.attGrade(nm) : '') || (LS0.map((x) => x.who.find((w) => w[0] === nm)).find(Boolean) || [])[1] || (String(l.name).match(/^(초\d|중\d|고\d)/) || [])[1] || ''; W['e:' + nm] = [nm, g]; sis.push('e:' + nm); });
         sis = sis.filter((si) => { const w = W[si]; return !w || RO[w[0]] !== false; });
-        sis = sis.filter((si) => { const w = W[si], d = w && this.enrSlotDays(w[0], l.name, iso); return !d || d.includes(day); });
+        sis = sis.filter((si) => { const w = W[si], d = w && this.enrSlotDays(w[0], l.cls || l.name, iso); return !d || d.includes(day); });
         out.push(Object.assign({}, l, { id: String(li), base: li, sis, who: sis.map((si) => W[si]) }, ex)); return; }
       out.push(Object.assign({}, l, { id: String(li), base: li, sis, who: sis.map((si) => l.who[si]) }, ex));
     });
@@ -754,16 +757,17 @@ class Component extends DCLogic {
   // ---- C-P25 01·03·04: 보강 시간(여러 반 · 선착순) · 배정 팝오버 세 묶음 · 따로 시간 잡기 ----
   mkSeed() {
     return [
-      { id: 's0', day: -4, s: 18, e: 19, t: '양가윤', max: 4, who: [{ k: 'w1', n: '최수아', g: '중3', cls: '중3 수학 B반', note: '12월 1일 중3 수학 B반 결석분' }, { k: 'w2', n: '송지아', g: '중2', cls: '중2 영어 클리닉', note: '11월 27일 중2 영어 클리닉 결석분' }] },
-      { id: 's1', day: 3, s: 10, e: 12, t: '양가윤', max: 4, who: [{ k: 'w1', n: '김서연', g: '중2', cls: '중2 수학 A반', note: '12월 2일 중2 수학 A반 결석분' }, { k: 'w2', n: '남궁도윤', g: '중3', cls: '중3 수학 B반', note: '12월 1일 중3 수학 B반 결석분' }] },
-      { id: 's2', day: 3, s: 13, e: 14, t: '김준영', max: 3, who: [{ k: 'w1', n: '강하은', g: '중3', cls: '중3 수학 B반', note: '12월 1일 중3 수학 B반 결석분' }, { k: 'w2', n: '서시우', g: '중2', cls: '중2 수학 A반', note: '12월 2일 중2 수학 A반 결석분' }, { k: 'w3', n: '권지우', g: '중2', cls: '중2 영어 클리닉', note: '12월 4일 중2 영어 클리닉 결석분' }] },
+      { id: 's0', day: -4, s: 18, e: 19, t: '양가윤', max: 4, who: [{ k: 'w1', n: '최수아', g: '중3', cls: '중3 수학 A반', note: '12월 1일 중3 수학 A반 결석분' }, { k: 'w2', n: '송지아', g: '중2', cls: '중2 영어 클리닉', note: '11월 27일 중2 영어 클리닉 결석분' }] },
+      { id: 's1', day: 3, s: 10, e: 12, t: '양가윤', max: 4, who: [{ k: 'w1', n: '김서연', g: '중2', cls: '중2 수학 A반', note: '12월 2일 중2 수학 A반 결석분' }, { k: 'w2', n: '한예준', g: '중3', cls: '중3 수학 A반', note: '12월 1일 중3 수학 A반 결석분' }] },
+      { id: 's2', day: 3, s: 13, e: 14, t: '김준영', max: 3, who: [{ k: 'w1', n: '윤민준', g: '중3', cls: '중3 수학 A반', note: '12월 1일 중3 수학 A반 결석분' }, { k: 'w2', n: '서시우', g: '중2', cls: '중2 수학 A반', note: '12월 2일 중2 수학 A반 결석분' }, { k: 'w3', n: '송지아', g: '중2', cls: '중2 영어 클리닉', note: '12월 4일 중2 영어 클리닉 결석분' }] },
     ];
   }
   mkDrop(k) { return (this.state.mks || this.mkSeed()).map((x) => Object.assign({}, x, { who: x.who.filter((w) => w.need !== k) })); }
   mkNeeds(st) {
     const { dLab } = this.mvFmt(), L = this.attDay(Object.assign({}, st, { dayOff: 0 })), out = [];
     L.forEach((l) => { if (l.base >= 100) return; l.who.forEach((w, i) => { const k = l.id + '-' + l.sis[i]; if (st.marks[k] === 'X' && !w[3]) out.push({ k, n: w[0], g: w[1], b: l.base, cls: l.name, when: dLab(0) }); }); });
-    return out.concat([{ k: 'p0', n: '고하준', g: '중2', b: 2, cls: '중2 영어 클리닉', when: '12월 4일 (금)' }, { k: 'p1', n: '백주원', g: '중2', b: 0, cls: '중2 수학 A반', when: '12월 7일 (월)' }, { k: 'p2', n: '한예준', g: '중3', b: 1, cls: '중3 수학 B반', when: '12월 8일 (화)' }]);
+    const LA = this.attLS(), bOf = (cls, day, b0) => { const i = LA.findIndex((l) => (l.cls || l.name) === cls && (!l.day || l.day === day)); return i >= 0 ? i : b0; };
+    return out.concat([{ k: 'p0', n: '고하준', g: '중2', b: bOf('중2 영어 클리닉', '금', 2), cls: '중2 영어 클리닉', when: '12월 4일 (금)' }, { k: 'p1', n: '백주원', g: '중2', b: bOf('중2 수학 A반', '월', 0), cls: '중2 수학 A반', when: '12월 7일 (월)' }, { k: 'p2', n: '한예준', g: '중3', b: bOf('중3 수학 A반', '화', 1), cls: '중3 수학 A반', when: '12월 8일 (화)' }]);
   }
   // 배정: 보강 시간(slot) 또는 정규 수업에 함께(reg) — 상태 조각을 돌려줌
   mkPatch(need, tgt, slots0) {
@@ -787,7 +791,7 @@ class Component extends DCLogic {
     const st = this.state, { hm, dLab } = this.mvFmt(), { LS0, TEACH } = c;
     const slots = st.mks || this.mkSeed(), NOW = 17 + 50 / 60, MK = st.mk || {};
     const past = (x) => x.day < 0 || (x.day === 0 && x.e <= NOW);
-    const CLC = { '중2 수학 A반': '#1E6B3A', '중3 수학 B반': '#5B3499', '중2 영어 클리닉': '#2349A3' };
+    const CLC = { '중2 수학 A반': '#1E6B3A', '중3 수학 B반': '#5B3499', '중3 수학 A반': '#5B3499', '중2 영어 클리닉': '#2349A3' };
     const seatsOf = (x) => Array.from({ length: x.max }, (_, i) => i < x.who.length ? { bg: '#5B3499', bd: '0' } : { bg: 'transparent', bd: '1.5px solid #CFCCC5' });
     const go = (p) => { if (p) this.setState(p); else this.frFlash('방금 자리가 찼습니다. 다른 보강 시간을 골라 주세요'); };
     if (typeof window !== 'undefined' && !window.__mkKey) { window.__mkKey = true; window.addEventListener('keydown', (ev) => { const me = window.__attSelf; if (!me || ev.key !== 'Escape') return; if (me.state.mkNew) { ev.preventDefault(); me.setState({ mkNew: null }); } else if (me.state.mkPop) { me.setState({ mkPop: null }); } }); }
@@ -842,7 +846,7 @@ class Component extends DCLogic {
       mkTOn: !!st.mkT, mkTText: st.mkT ? st.mkT.text : '', mkTUndo: () => { const T = this.state.mkT; if (!T) return; this._mkTT = 0; this.setState({ mks: T.prev.mks, mk: T.prev.mk, mkT: null }); },
     };
   }
-  mkOpenForm(at, need) { const TEACH = ['양가윤', '양가윤', '김준영', '양가윤']; this.setState({ mkPop: null, mkNew: { at, k: need ? need.k : null, day: 4, s: 10, e: 11, t: need ? TEACH[need.b] : '양가윤', max: 4 } }); }
+  mkOpenForm(at, need) { const TEACH = ['양가윤', '양가윤', '김준영', '양가윤']; this.setState({ mkPop: null, mkNew: { at, k: need ? need.k : null, day: 4, s: 10, e: 11, t: need ? ((this.attLS()[need.b] || {}).teacher || TEACH[need.b] || '양가윤') : '양가윤', max: 4 } }); }
   lineVals(v) {
     const st = this.state, accent = v.accent;
     const MILD = { '#1E6B3A': '#7BC495', '#8A4A0B': '#E9A663', '#2349A3': '#8DABE8', '#5B3499': '#B79BE2', '#14625D': '#6FC2BB', '#9B2C20': '#E58C82', '#4A4842': '#B7B5AE' };
@@ -860,11 +864,14 @@ class Component extends DCLogic {
         window.addEventListener('wheel', (ev) => { if (!ev.ctrlKey || !window.__attSelf || window.__attSelf.state.view !== 'line') return; ev.preventDefault(); const z = window.__attSelf.state.zoom; window.__attSelf.setState({ zoom: Math.max(0, Math.min(2, z + (ev.deltaY < 0 ? 1 : -1))) }); }, { passive: false });
       }
     }
-    const NOTES = { '0-5': '12월 3일 결석분', '0-1': '교재 지참', '0-3': '출석부 확인', '1-1': '시험 2주 전', '2-0': '진도 확인', '3-0': '중2 수학 A반', '3-1': '중3 수학 B반', '3-2': '중2 영어 클리닉' };
-    const KIND = [['정규', '#DDF1E3', '#1E6B3A'], ['정규', '#DDF1E3', '#1E6B3A'], ['정규', '#E1EAFB', '#2349A3'], ['세션', '#EFEEEB', '#4A4842']]; (st.mks || this.mkSeed()).forEach((x, i) => { KIND[100 + i] = ['보강', '#ECE3F8', '#5B3499']; });
-    const TEACH = ['양가윤', '양가윤', '김준영', '양가윤'];
+    // 메모 예시: 앱(시간표에서 온 수업)은 '클래스|학생', 디자인 원본(고정 4수업)은 '수업 번호-학생 번호'
+    const NOTES = { '중2 수학 A반|홍지민': '출석부 확인', '중2 수학 A반|서시우': '교재 지참', '중3 수학 A반|최수아': '시험 2주 전', '중2 영어 클리닉|김서연': '진도 확인',
+      '0-5': '12월 3일 결석분', '0-1': '교재 지참', '0-3': '출석부 확인', '1-1': '시험 2주 전', '2-0': '진도 확인', '3-0': '중2 수학 A반', '3-1': '중3 수학 B반', '3-2': '중2 영어 클리닉' };
+    const K0 = [['정규', '#DDF1E3', '#1E6B3A'], ['정규', '#DDF1E3', '#1E6B3A'], ['정규', '#E1EAFB', '#2349A3'], ['세션', '#EFEEEB', '#4A4842']], TC0 = ['양가윤', '양가윤', '김준영', '양가윤'];
+    const KIND = LS0.map((l, i) => (l.day ? ['정규', l.bg, l.ink] : K0[i] || ['정규', l.bg, l.ink])); (st.mks || this.mkSeed()).forEach((x, i) => { KIND[100 + i] = ['보강', '#ECE3F8', '#5B3499']; });
+    const TEACH = LS0.map((l, i) => l.teacher || TC0[i] || '');
     (st.mks || this.mkSeed()).forEach((x, i) => { TEACH[100 + i] = x.t; });
-    const GR = { '중2': ['#E1EAFB', '#2349A3'], '중3': ['#ECE3F8', '#5B3499'] };
+    const GR = Object.assign({ '중2': ['#E1EAFB', '#2349A3'], '중3': ['#ECE3F8', '#5B3499'] }, this.attGRC ? this.attGRC() : {});
     const SM = { A: ['출석', '#DDF1E3', '#1E6B3A'], L: ['지각', '#FDEBD9', '#8A4A0B'], X: ['결석', '#FBE4E1', '#9B2C20'] };
     const KY = (li, si) => LS[li].id + '-' + LS[li].sis[si];
     const k2sel = (k) => { for (let li = 0; li < LS.length; li++) { const si = LS[li].who.findIndex((_, i) => KY(li, i) === k); if (si >= 0) return [li, si]; } return null; };
@@ -880,7 +887,7 @@ class Component extends DCLogic {
     const listGroups = LS.map((l, li) => {
       const done = l.who.filter((_, si) => st.marks[KY(li, si)]).length;
       return { time: l.t, name: l.name, teacher: TEACH[l.base], kind: KIND[l.base][0], cbg: KIND[l.base][1], cink: KIND[l.base][2], bar: MILD[KIND[l.base][2]] || KIND[l.base][2], ...this.mvGroup(l, li, st), progress: l.ghost ? '옮김' : done === l.n ? '체크 완료' : '미체크 ' + (l.n - done) + '명', sink: l.ghost ? '#6B6962' : done === l.n ? '#1E6B3A' : '#8A4A0B',
-        rows: l.who.map(([name, g], si) => { const k = KY(li, si), m = st.marks[k], S = SM[m]; return { name, grade: g, mkDisp: l.who[si][3] ? 'inline-block' : 'none', gbg: (GR[g] || ['#EFEEEB', '#4A4842'])[0], gink: (GR[g] || ['#EFEEEB', '#4A4842'])[1], note: NOTES[l.base + '-' + l.sis[si]] || '', status: S ? S[0] : '미체크', sbg: S ? S[1] : '#EFEEEB', sink: S ? S[2] : '#4A4842', on: (k === selK && !st.none), bg: (k === selK && !st.none) ? '#F4F6FC' : 'transparent', aria: name + ' ' + l.name + ' ' + (S ? S[0] : '미체크'), pick: () => { this.setState({ sel: [li, si], clsSel: null, aside: true, cur: li }); goClass(li); } }; }) };
+        rows: l.who.map(([name, g], si) => { const k = KY(li, si), m = st.marks[k], S = SM[m]; return { name, grade: g, mkDisp: l.who[si][3] ? 'inline-block' : 'none', gbg: (GR[g] || ['#EFEEEB', '#4A4842'])[0], gink: (GR[g] || ['#EFEEEB', '#4A4842'])[1], note: NOTES[(l.cls || l.name) + '|' + name] || (l.day ? '' : NOTES[l.base + '-' + l.sis[si]]) || '', status: S ? S[0] : '미체크', sbg: S ? S[1] : '#EFEEEB', sink: S ? S[2] : '#4A4842', on: (k === selK && !st.none), bg: (k === selK && !st.none) ? '#F4F6FC' : 'transparent', aria: name + ' ' + l.name + ' ' + (S ? S[0] : '미체크'), pick: () => { this.setState({ sel: [li, si], clsSel: null, aside: true, cur: li }); goClass(li); } }; }) };
     });
     const sl = LS[sel0[0]], sName = (sl.who[sel0[1]] || [''])[0], sM = st.marks[selK];
     const selBtns = [['A', '출석'], ['L', '지각'], ['X', '결석']].map(([c, label]) => { const on = sM === c; return { label, on, bg: on ? SM[c][1] : '#FFFFFF', ink: on ? SM[c][2] : '#2E2D29', line: on ? SM[c][2] : '#CFCCC5', w: on ? 700 : 500, pick: () => setMark(selK, c) }; });
@@ -951,7 +958,7 @@ const tw = (t, px, b) => { let w = 0; for (const ch of String(t)) { const c = ch
     const VI = { 목록: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01', 타임라인: 'M12 6v6l4 2M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z' };
     const mkv = (label, key) => { const on = st.view === key; return { label, on, icon: VI[label], bg: on ? '#F4F6FC' : '#FFFFFF', line: on ? accent : '#CFCCC5', bw: on ? 2 : 1, ink: on ? accent : '#2E2D29', weight: on ? 700 : 500, pick: () => this.setState({ view: key }) }; };
     return {
-      ...mkVals, ...askVals, ...toastVals, ...this.mvVals({ LS, LS0, KY, TEACH, isCls, cs, cl }), ...this.mkBoard({ LS0, TEACH, isCls, mkBtns: mkVals.mkBtns, need: (!isCls && sl.who[sel0[1]] && !sl.who[sel0[1]][3] && sl.base < 100) ? { k: selK, n: sName, g: sl.who[sel0[1]][1], b: sl.base, cls: sl.name, when: this.mvFmt().dLab(st.dayOff || 0) } : null, asideDisp: v.asideDisp }),
+      lessonCnt: ((st.dayOff || 0) === 0 ? '오늘 ' : '') + LS.filter((l) => l.base < 100 && !l.ghost).length + '교시', ...mkVals, ...askVals, ...toastVals, ...this.mvVals({ LS, LS0, KY, TEACH, isCls, cs, cl }), ...this.mkBoard({ LS0, TEACH, isCls, mkBtns: mkVals.mkBtns, need: (!isCls && sl.who[sel0[1]] && !sl.who[sel0[1]][3] && sl.base < 100) ? { k: selK, n: sName, g: sl.who[sel0[1]][1], b: sl.base, cls: sl.name, when: this.mvFmt().dLab(st.dayOff || 0) } : null, asideDisp: v.asideDisp }),
       savedDisp: !isCls && st.svK === selK ? 'inline-flex' : 'none',
       allOff: todo.length === 0, allOp: todo.length ? 1 : 0.45, allCur: todo.length ? 'pointer' : 'default', allAria: todo.length ? '미체크 ' + todo.length + '명 전원 출석으로 체크' : '미체크 학생 없음',
       listGroups, asideTitle: isCls ? cl.name : sName, asideSub: isCls ? cl.t + ' · ' + TEACH[cl.base] + ' · ' + KIND[cl.base][0] + ' 수업' : sl.t + ' · ' + sl.name, tlHeads, isCls, isStu: !isCls, clsStats, clsRows, clsAllA, clsOpen: () => {}, selBtns, goPrev: () => this.setState({ dayOff: st.dayOff - 1 }), goNext: () => this.setState({ dayOff: st.dayOff + 1 }), vtTop, tlPin: pinCards, noPin: pinCards.length === 0, viewTime, dateLabel, nowDisp: st.dayOff === 0 ? "block" : "none", showGo: st.dayOff !== 0 || st.view === "line", goLabel: st.dayOff === 0 ? "지금 시각으로" : "오늘", goBtn: st.dayOff === 0 ? goNowFn : () => this.setState({ dayOff: 0 }),

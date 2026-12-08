@@ -36,9 +36,24 @@ fs.mkdirSync(DOCS + "app", { recursive: true });
 // 움직임 층(팝오버·서랍·목록·눌림·화면 바꿈 등) — 원본 tools/motion.js, 화면마다·입구에 같이 넣음
 const MOTION = "<script>" + fs.readFileSync(path.join(__dirname, "motion.js"), "utf8") + "</script>";
 let helm = "";
+// 출결 화면 덧붙임(261208 예시 맞춤): 수업 = 공용 시간표 저장, 명단 = 학생 표 예시 등록 + 등록 저장 — tools/att-enr.js + tt-store.js를 frameInit 앞에 넣은 사본으로 그림
+const INJ = {
+  att: () => {
+    const scr = fs.readFileSync(P + "Screens.dc.html", "utf8"), vals = fs.readFileSync(path.join(__dirname, "gen-enroll-vals.js"), "utf8");
+    const cutB = (s, a, b) => { const i = s.indexOf(a); if (i < 0) throw new Error("att 덧붙임: 못 찾음 " + a); const j = s.indexOf(b, i + a.length); if (j < 0) throw new Error("att 덧붙임: 못 찾음 " + b); return s.slice(i + a.length, j); };
+    const STU = "[" + cutB(scr.slice(scr.indexOf("  stuData0() {")), "return [", "].map((r)") + "]";
+    const GRC = "{" + cutB(scr, "gradeC() { return {", "}; }") + "}";
+    const CLS = "{" + cutB(vals, "CLS() {\n    return {", "};") + "}";
+    return fs.readFileSync(path.join(__dirname, "att-enr.js"), "utf8").replace("__STU__", () => STU).replace("__CLS__", () => CLS).replace("__GRC__", () => GRC) + "\n" + fs.readFileSync(path.join(__dirname, "tt-store.js"), "utf8");
+  },
+};
 for (const [id, file] of SCREENS) {
   const tmp = path.join(os.tmpdir(), "app-" + id + ".html");
-  const r = cp.spawnSync("node", [path.join(__dirname, "live.cjs"), P + file, tmp], { encoding: "utf8" });
+  let src = P + file, injF = null;
+  if (INJ[id]) { const s = fs.readFileSync(src, "utf8"), at = s.indexOf("  frameInit(rs, ss) {"); if (at < 0) { console.error(id + ": frameInit 없음"); process.exit(1); }
+    injF = P + "_app-" + file; fs.writeFileSync(injF, s.slice(0, at) + INJ[id]() + "\n" + s.slice(at)); src = injF; }
+  const r = cp.spawnSync("node", [path.join(__dirname, "live.cjs"), src, tmp], { encoding: "utf8" });
+  if (injF) fs.unlinkSync(injF);
   if (r.status !== 0) { console.error(r.stderr); process.exit(1); }
   let html = fs.readFileSync(tmp, "utf8");
   if (!helm) helm = html.slice(html.indexOf("</title>") + 8, html.indexOf("</head>"));
