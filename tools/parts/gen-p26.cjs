@@ -104,5 +104,29 @@ const c06 = card("06", "어디서 왔나", "앱에 먼저 만들어진 것을 �
     ["17be768", "기준 정보·청구 항목 열 너비 — 이미 좁게 저장된 열도 내용 너비로 그림", "base.html · bitem.html"],
   ], [80, 600, 260]) + note("원본 파일: project/Base.dc.html · project/BillItems.dc.html (생성 tools/gen-base.cjs)"), true);
 
-L.fs.writeFileSync(process.argv[2], page("C-P26 · 표 줄 편집", "C-P26 · 표 줄 편집 — 줄 끝 휴지통 · 열 최소 폭 · 줄 보조창", "기준 정보·청구 항목 표에서 줄을 지우고 · 열 폭을 지키고 · 줄을 그 자리에서 고치는 공용 조각. 앱 원본(커밋 3ebab6a · 75a30df · 17be768 · 0bd80d8 · 06f7bfe)을 그대로 옮김. 예시 데이터만 사용.", [c01, c02, c03, c04, c05, c06].join("\n"), process.argv[3] || 3400));
+// 07 표 칸 입력창(앱 2110db4) — 보조창 입력창과 한 부품·한 꼴
+const RG = "#DCE5F8", ERRBG = "#F6DCD8";
+const gcell = (t, w, o = {}) => `<div style="width:${w}px;flex:none;height:44px;box-sizing:border-box;padding:0 12px;display:flex;align-items:center;font-size:14px;white-space:nowrap;overflow:hidden;${o.dim ? `color:${PH};` : ""}${o.sel ? `box-shadow:inset 0 0 0 2px ${A};` : ""}position:relative">${t}</div>`;
+const cin = (v, o = {}) => `<div style="position:absolute;left:0;top:0;width:${o.w}px;height:44px;box-sizing:border-box;padding:0 11px;border:1px solid ${o.err ? RED : A};border-radius:6px;box-shadow:0 0 0 3px ${o.err ? ERRBG : RG};background:#FFFFFF;display:flex;align-items:center;gap:6px;font-size:14px;color:${v ? INK : PH};z-index:2"><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden">${v || o.ph}${o.caret ? `<span style="display:inline-block;width:1.5px;height:18px;background:${INK};margin-left:1px;vertical-align:middle"></span>` : ""}</span>${o.dd ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${G}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>` : ""}</div>`;
+const gtbl = (cells2, o = {}) => `<div style="width:440px;box-sizing:border-box;border:1px solid ${LBD};border-radius:10px;background:#FFFFFF;position:relative;${o.h ? `height:${o.h}px;` : ""}"><div style="display:flex;height:34px;align-items:center;background:${BG};border-radius:10px 10px 0 0">${["이름", "연락처", "학년"].map((t, i) => `<div style="width:${[130, 170, 140][i]}px;padding:0 12px;box-sizing:border-box;font-size:13px;font-weight:500;color:${G}">${t}</div>`).join("")}</div><div style="display:flex;border-top:1px solid ${LN}">${gcell("예시학생", 130)}${cells2}</div>${o.after || ""}</div>`;
+const ddList = (items, on, kb) => `<div style="position:absolute;left:130px;top:82px;width:200px;box-sizing:border-box;padding:4px;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,.16),0 0 0 1px ${LBD};display:flex;flex-direction:column;z-index:3">${items.map((t) => `<div style="height:36px;box-sizing:border-box;border-radius:8px;padding:0 10px;display:flex;align-items:center;font-size:14px;${t === on ? `background:#E8EDF8;color:${A};font-weight:700;` : t === kb ? "background:#F1F4FB;" : ""}">${t}</div>`).join("")}</div>`;
+const errUnder = (t, left) => `<div style="position:absolute;left:${left}px;top:84px;display:flex;align-items:center;gap:4px;font-size:12px;color:${RED};white-space:nowrap;z-index:3"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="${RED}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"></path></svg>${t}</div>`;
+const c07 = card("07", "표 칸 입력창 — 보조창 입력창과 같은 꼴", "모든 표 화면의 칸(학생 표 · 기준 정보 · 청구 항목 등). 한 번 누름 = 칸 선택, 두 번 누름 · Enter · F2 · 글자 치기 = 입력창.", "보조창 줄 입력창(C-P27 01)과 한 부품. 칸 위에 딱 맞게(줄 높이, 글자 시작 = 칸 글자 자리) 뜨고, 테두리·둥글기·바깥 고리·자리표시 글·오류 글이 보조창과 같음. 고르기 칸은 칸 아래 드롭다운, 날짜 칸은 보조창 달력 그대로.",
+  well([
+    st("칸 선택 — 테두리 2px 주 색", gtbl(gcell("010-0000-0001", 170, { sel: 1 }) + gcell("중2", 140))),
+    st("입력 중 — 1px 주 색 · 둥글기 6 · 바깥 3px " + RG, gtbl(`<div style="position:relative">${gcell("", 170)}${cin("010-0000-00", { w: 170, caret: 1 })}</div>` + gcell("중2", 140))),
+    st("빈 칸 — 자리표시 글은 보조창과 같음", gtbl(`<div style="position:relative">${gcell("", 170)}${cin("", { w: 170, ph: "예: 010-0000-0000", caret: 1 })}</div>` + gcell("중2", 140))),
+    st("오류 — 빨간 테두리 · 바깥 " + ERRBG + " · 아래 세모 + 12px 글", gtbl(`<div style="position:relative">${gcell("", 170)}${cin("010-12", { w: 170, err: 1, caret: 1 })}</div>` + gcell("중2", 140), { h: 112, after: errUnder("번호를 끝까지 적어 주세요", 132) })),
+    st("고르기 칸 — 칸 아래 드롭다운 + 입력창 오른쪽 꺾쇠", gtbl(gcell("010-0000-0001", 170) + `<div style="position:relative">${gcell("", 140)}${cin("중2", { w: 140, dd: 1 })}</div>`, { h: 250, after: ddList(["중1", "중2", "중3", "고1"], "중2", "중3").replace("left:130px", "left:300px").replace("width:200px", "width:140px") })),
+  ].join(""), true) + ul([
+    "칸 선택 = inset 2px #2F4FA8(줄 선택 · 입력창과 같은 파랑). 방향키 한 칸 · " + KS("Tab") + " 좌우 · " + KS("Enter") + "·F2 입력 · " + KS("Esc") + " 선택 풀기.",
+    "입력창: 칸 크기 그대로(높이 = 줄 높이) · 안쪽 왼쪽 = 칸 padding-left − 1 · 1px #2F4FA8 · 둥글기 6 · 바깥 0 0 0 3px " + RG + ". " + KS("Enter") + " = 저장 + 아래 칸, " + KS("Tab") + " = 저장 + 오른쪽, 바깥 = 저장, " + KS("Esc") + " = 취소.",
+    "자리표시 글(보조창과 같음): 전화 \"예: 010-0000-0000\" · 날짜 \"예: 2026.12.08\" · 생년월일 \"예: 2012.03.14\" · 문의 일시 \"예: 2026.12.08 14:30\".",
+    "오류: 테두리 #9B2C20 · 바깥 " + ERRBG + " · 칸 아래 세모 아이콘 + 12px 빨간 글(C-P27 01 오류와 같은 꼴). 오류인 채로 다른 칸을 누르면 그 칸에 머묾.",
+    "고르기 칸: 칸 아래 드롭다운(둥글기 12 · 안쪽 4 · 그림자 0 8px 28px .16 + 1px #E3E1DC · 줄 36). 고른 값 #E8EDF8 바탕 · 주 색 700, 키보드로 가리킨 줄 #F1F4FB. 목록은 보조창과 같은 값, 비었으면 \"아직 값이 없습니다 · 쳐서 새로 넣기\". ↑↓ · " + KS("Enter") + " · 누르기.",
+    "날짜 칸: 보조창 달력(C-P27 09)을 그대로 씀 — 열면 바로 펼침, 날을 누르면 저장하고 닫힘, 아래가 모자라면 위로. 계산 칸(상태 등)은 입력창 대신 보조창 안내.",
+    "근거 커밋: 66e25c1(칸 고르기 · 칸에서 고치기) · 83defe9 · b46272f(칸 선택 · 키) · f4bc239(바로 입력 · 붙여넣기) · 2110db4(보조창 꼴로 맞춤). 시험 tools/cell-check.cjs.",
+  ]));
+
+L.fs.writeFileSync(process.argv[2], page("C-P26 · 표 줄 편집", "C-P26 · 표 줄 편집 — 줄 끝 휴지통 · 열 최소 폭 · 줄 보조창", "기준 정보·청구 항목 표에서 줄을 지우고 · 열 폭을 지키고 · 줄을 그 자리에서 고치는 공용 조각. 앱 원본(커밋 3ebab6a · 75a30df · 17be768 · 0bd80d8 · 06f7bfe)을 그대로 옮김. 예시 데이터만 사용.", [c01, c02, c03, c04, c07, c05, c06].join("\n"), process.argv[3] || 3400));
 console.log("ok");
