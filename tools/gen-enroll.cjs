@@ -30,15 +30,34 @@ s = s.split("'명'").join("'건'").split("'명 선택'").join("'건 선택'").sp
 s = s.split("명 메시지 보내기 · 실제로 보내지 않습니다").join("건 선택됨");
 /* 5) 그리기 마지막에 덮어쓰기 */
 must("  renderVals() { const v = this.renderVals0();", "  renderValsS() { const v = this.renderVals0();");
-const OVR = fs.readFileSync(path.join(__dirname, "gen-enroll-vals.js"), "utf8");
+const OVR = fs.readFileSync(path.join(__dirname, "gen-enroll-vals.js"), "utf8") + "\n" + fs.readFileSync(path.join(__dirname, "tt-store.js"), "utf8");   // 클래스 이름 따라가기(clsNm·clsK0·ttListen)
 const end = s.lastIndexOf("\n}\n</script>");
 if (end < 0) throw new Error("class 끝을 못 찾음");
 // 줄 보조창(학생 보조창 규칙, tools/aside-gen.cjs) — 클래스·학생에서 따라오는 칸과 상태는 자동
 const [s2, OV] = require("./aside-gen.cjs")(s.slice(0, end), OVR, {
-  ro: { '상태': '등록일·종료일로 저절로 정해집니다. 등록일이 비면 보류, 오늘 뒤면 예정, 종료일이 지나면 종료입니다.', '과목': '고른 클래스의 과목을 따라옵니다.', '담당 강사': '고른 클래스의 담당 강사를 따라옵니다.', '수강료(월)': '고른 클래스의 수강료를 따라옵니다.', '학년': '고른 학생의 학년을 따라옵니다.', '학교': '고른 학생의 학교를 따라옵니다.' },
-  help: { '등록일': '첫 수업 날입니다. 비워 두면 보류로 남습니다.', '종료일': '이 날까지 수업하고 다음 날부터 종료입니다. 비워 두면 계속 수강 중입니다.' },
+  ro: { '상태': '등록일·종료일로 저절로 정해집니다. 등록일이 비거나 오늘 뒤면 예정, 종료일이 지나면 종료입니다. 보류는 등록 보류 스위치로만 정합니다.', '과목': '고른 클래스의 과목을 따라옵니다.', '담당 강사': '고른 클래스의 담당 강사를 따라옵니다.', '수강료(월)': '고른 클래스의 수강료를 따라옵니다.', '학년': '고른 학생의 학년을 따라옵니다.', '학교': '고른 학생의 학교를 따라옵니다.' },
+  help: { '등록일': '첫 수업 날입니다. 모르면 비워 두세요 — 예정(시작일 미정)으로 남습니다.', '종료일': '이 날까지 수업하고 다음 날부터 종료입니다. 비워 두면 계속 수강 중입니다.' },
   newOk: { '학생': false, '클래스': false }, nameRo: '등록 이름은 학생 · 클래스로 저절로 붙습니다. 학생이나 클래스 줄을 고르세요', stWhy: '상태는 등록일·종료일로 저절로 정해집니다' });
-s = s2 + "\n" + OV + s.slice(end);
+// 등록 화면만: 보조창 공용(aside-vals)의 stuData·renderVals·edCommit 위에 한 겹 더(새 등록 draft · 보류 스위치 · 종료/옮기기 창, 대표 261208)
+const one = (t, a, b) => { if (!t.includes(a)) throw new Error("gen-enroll: 못 찾음 " + a.slice(0, 60)); return t.replace(a, b); };
+let OV2 = one(OV, "  stuData() {", "  stuDataA() {");
+OV2 = one(OV2, "  renderVals() {", "  renderValsA() {");
+OV2 = one(OV2, "  edCommit() {", "  edCommitA() {");
+OV2 = one(OV2, "  stuDataFin() {", "  stuData() {");
+OV2 = one(OV2, "  renderValsFin() {", "  renderVals() {");
+let s3 = s2;
+/* 새 등록 바닥줄([취소][저장], C-P31 01) — 학생 새 학생 바닥줄 바로 앞 */
+s3 = one(s3, '<div data-nw="1" data-nwfoot="1"', '<div data-ndfoot="1" style="display:{{ndFootD}};align-items:center;gap:8px;padding:12px 24px;border-top:1px solid #E3E1DC;background:#FFFFFF"><span role="status" style="flex:1;min-width:0;font-size:12px;color:#6B6962">{{ndFootT}}</span><button type="button" onClick="{{ndCancel}}" style="height:36px;padding:0 14px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;color:#1F1E1B;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit">취소</button><button type="button" onClick="{{ndSave}}" style="height:36px;padding:0 16px;border:0;border-radius:8px;background:{{ndBg}};color:#FFFFFF;font-size:14px;font-weight:700;cursor:{{ndCur}};font-family:inherit">저장</button></div>\n<div data-nw="1" data-nwfoot="1"');
+/* 종료하기(C-P33) · 다른 반으로 옮기기(C-P34) 창 — 덮개 위 z 200(가져오기 창과 같은 층) */
+s3 = one(s3, '<sc-if value="{{bkOn}}"', '<sc-if value="{{emOn}}" hint-placeholder-val="{{ false }}"><div data-em="1" onClick="{{emBg}}" style="position:fixed;inset:0;z-index:200;background:rgba(31,30,27,0.32);display:flex;align-items:center;justify-content:center;padding:40px 20px;box-sizing:border-box"><div role="dialog" aria-modal="true" aria-label="{{emTitle}}" onKeyDown="{{emKey}}" style="width:420px;max-width:100%;max-height:100%;overflow:auto;box-sizing:border-box;background:#FFFFFF;border-radius:12px;box-shadow:0 24px 64px rgba(31,30,27,0.24);padding:24px;display:flex;flex-direction:column;gap:16px">'
+  + '<div style="font-size:18px;font-weight:700;color:#1F1E1B">{{emTitle}}</div>'
+  + '<div style="display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid #E3E1DC;border-radius:8px"><sc-for list="{{emRows}}" as="x" hint-placeholder-count="1"><div style="display:flex;align-items:center;gap:8px;font-size:14px;color:#1F1E1B"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{x.name}}</span><span style="font-size:12px;font-weight:700;color:{{x.sink}}">{{x.st}}</span></div></sc-for><sc-if value="{{emSkipOn}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#6B6962">{{emSkip}}</div></sc-if></div>'
+  + '<sc-if value="{{emMoveOn}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:500;color:#6B6962">새 반</span><div role="listbox" aria-label="새 반 고르기" style="display:flex;flex-direction:column;border:1px solid #E3E1DC;border-radius:8px;overflow:hidden"><sc-for list="{{emCls}}" as="c" hint-placeholder-count="3"><button type="button" role="option" aria-selected="{{c.on}}" aria-disabled="{{c.dis}}" title="{{c.tip}}" onClick="{{c.pick}}" style="display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border:0;border-bottom:1px solid #F1F0ED;background:{{c.bg}};text-align:left;cursor:{{c.cur}};font-family:inherit;opacity:{{c.op}}"><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:500;color:#1F1E1B">{{c.label}}</span><span style="font-size:12px;color:#6B6962">{{c.sub}}</span></span><span style="font-size:12px;color:#6B6962;white-space:nowrap">{{c.tag}}</span></button></sc-for></div></div></sc-if>'
+  + '<label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:500;color:#6B6962">{{emLab}}</span><input type="text" data-emd="1" inputmode="numeric" aria-label="{{emLab}}" value="{{emD}}" onInput="{{emIn}}" placeholder="예: 2026.12.08" style="height:40px;box-sizing:border-box;padding:0 12px;border:1px solid {{emBd}};border-radius:8px;font-size:14px;font-family:inherit;color:#1F1E1B;outline:0"></label>'
+  + '<div role="status" style="padding:10px 12px;border-radius:8px;background:{{emGBg}};color:{{emGInk}};font-size:13px;line-height:1.6">{{emGuide}}<sc-if value="{{emG2On}}" hint-placeholder-val="{{ false }}"><div style="margin-top:2px">{{emG2}}</div></sc-if></div>'
+  + '<div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" onClick="{{emCancel}}" style="height:36px;padding:0 14px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;color:#1F1E1B;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit">취소</button><button type="button" onClick="{{emGo}}" style="height:36px;padding:0 16px;border:0;border-radius:8px;background:{{emOkBg}};color:#FFFFFF;font-size:14px;font-weight:700;cursor:{{emOkCur}};font-family:inherit">{{emOk}}</button></div>'
+  + '</div></div></sc-if>\n<sc-if value="{{bkOn}}"');
+s = s3 + "\n" + OV2 + s.slice(end);
 s = s.replace(/<title>[^<]*<\/title>/, "<title>등록</title>");
 fs.writeFileSync(P + "Enroll.dc.html", s);
 console.log("ok project/Enroll.dc.html", s.length);

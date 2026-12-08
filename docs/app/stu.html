@@ -387,15 +387,15 @@ main div[style*="gap:20px;padding:6px 0"] span{white-space:nowrap}
 <sc-for list="{{memos}}" as="m" hint-placeholder-count="2"><div style="display:flex;gap:10px;padding:12px 0;border-bottom:1px solid #F1F0ED"><span aria-hidden="true" style="width:28px;height:28px;flex:none;border-radius:50%;background:#EFEEEB;color:#2E2D29;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">{{m.ini}}</span><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#6B6962">{{m.meta}}</span><span style="font-size:14px;line-height:1.6;color:#1F1E1B;white-space:pre-wrap;word-break:break-all">{{m.t}}</span></div></div></sc-for>
 </sc-if>
 <sc-if value="{{showReg}}" hint-placeholder-val="{{ true }}">
-<div style="display:flex;align-items:center"><div style="flex:1;font-size:16px;font-weight:700">등록 {{sel.regCount}}건</div><button type="button" style="height:36px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:{{accent}};font-size:14px;font-weight:500;cursor:pointer">+ 등록 추가</button></div>
+<div style="display:flex;align-items:center"><div style="flex:1;font-size:16px;font-weight:700">등록 {{sel.regCount}}건</div><button type="button" onClick="{{regAdd}}" style="height:36px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:{{accent}};font-size:14px;font-weight:500;cursor:pointer">+ 등록 추가</button></div>
 <sc-for list="{{regs}}" as="g" hint-placeholder-count="2">
-<div style="border:1px solid #E3E1DC;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px">
+<div data-reg="1" onClick="{{g.go}}" title="학생 > 등록에서 이 줄 열기" style="border:1px solid #E3E1DC;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;cursor:pointer">
 <div style="display:flex;align-items:center;gap:8px"><span style="padding:4px 10px;border-radius:6px;font-size:13px;font-weight:500;background:{{g.bg}};color:{{g.ink}}">{{g.cls}}</span><span style="flex:1"></span><span style="font-size:12px;font-weight:500;color:{{g.sink}}">{{g.state}}</span></div>
 <div style="font-size:13px;color:#6B6962;line-height:1.6">{{g.period}}<br>{{g.time}}</div>
-<div style="display:flex;gap:8px"><button type="button" style="height:32px;padding:0 12px;border:1px solid #CFCCC5;border-radius:6px;background:#FFFFFF;font-size:13px;font-weight:500;cursor:pointer">수정</button><button type="button" style="height:32px;padding:0 12px;border:1px solid #CFCCC5;border-radius:6px;background:#FFFFFF;font-size:13px;font-weight:500;cursor:pointer">종료</button></div>
+<div style="display:flex;gap:8px"><button type="button" onClick="{{g.edit}}" style="height:32px;padding:0 12px;border:1px solid #CFCCC5;border-radius:6px;background:#FFFFFF;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit">등록에서 열기</button><sc-if value="{{g.endOn}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{g.end}}" style="height:32px;padding:0 12px;border:1px solid #CFCCC5;border-radius:6px;background:#FFFFFF;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit">종료하기</button></sc-if></div>
 </div>
 </sc-for>
-<div style="font-size:12px;color:#6B6962;line-height:1.6">반을 옮기는 것이 아니라 기존 등록을 종료하고 새 등록을 추가합니다.</div>
+<div style="font-size:12px;color:#6B6962;line-height:1.6">줄을 누르면 학생 &gt; 등록 화면의 그 줄이 열립니다. 새 등록 · 종료하기 · 다른 반으로 옮기기도 거기서 저장합니다.</div>
 </sc-if>
 <sc-if value="{{showAlim}}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div style="font-size:13px;font-weight:700;color:#1F1E1B">보낸 알림톡 {{alimN}}건</div><span style="font-size:12px;color:#6B6962">최근 것이 위</span></div>
@@ -808,7 +808,11 @@ class Component extends DCLogic {
       const add = () => { const t = String(this.state.memoDraft || '').trim(); if (!t) return; const LX = JSON.parse(JSON.stringify(this.state.lx || {})); LX.memo = LX.memo || {}; LX.memo[key] = (LX.memo[key] || this.memoEx(sel0.k0 || sel0.name)).concat([{ t, at: Date.now(), who: '나' }]); this.setState({ lx: LX, memoDraft: '' }); this.flash('기록을 남겼습니다'); };
       Object.assign(v, { memos: L.map((m) => ({ t: m.t, meta: fmt(m.at) + ' · ' + (m.who || '나'), ini: String(m.who || '나').slice(0, 1) })), memoN: L.length, memoNone: L.length === 0, memoDraft: md, memoIn: (e) => this.setState({ memoDraft: (e && e.target && e.target.value) || '' }), memoAdd: add, memoKey: (e) => { if (e && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { if (e.preventDefault) e.preventDefault(); add(); } }, memoBtnBg: md.trim() ? accent : '#E3E1DC', memoBtnInk: md.trim() ? '#FFFFFF' : '#8A877F', memoBtnCur: md.trim() ? 'pointer' : 'default' }); }
     { const dt = (x) => String(x || '').replace(/-/g, '.'), SK = { '수강 중': '#1E6B3A', '예정': '#2349A3', '보류': '#8A4A0B', '종료': '#6B6962' }, TM = { '수학': '월·수 16:00–17:30 · 그룹 수업 / 그룹 진도', '영어': '금 18:00–19:00 · 그룹 수업 / 개별 진도' };
-      v.regs = (sel0.enr || []).map((e) => { const s = this.enrSt(e), m = /영어/.test(e[0]); return { cls: e[0], bg: m ? '#FDEBD9' : '#DDF1E3', ink: m ? '#8A4A0B' : '#1E6B3A', state: s, sink: SK[s], period: e[1] ? dt(e[1]) + ' ~ ' + (e[2] ? dt(e[2]) : '진행 중') : '등록일 정하기 전 · 등록일을 넣으면 수강 예정·재원으로 바뀝니다', time: TM[m ? '영어' : '수학'] }; }); }
+      v.regs = (sel0.enr || []).map((e) => { const s = e[3] ? '보류' : this.enrSt(e), m = /영어/.test(e[0]), nm = e[4] || (sel0.name + ' · ' + e[0]), stop = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); };
+        let CN = {}; try { CN = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-cls')) || '{}') || {}; } catch (x) { CN = {}; }   // 클래스 이름 따라가기(클래스 화면 저장)
+        return { cls: CN[e[0]] || e[0], bg: m ? '#FDEBD9' : '#DDF1E3', ink: m ? '#8A4A0B' : '#1E6B3A', state: s, sink: SK[s], period: e[1] ? dt(e[1]) + ' ~ ' + (e[2] ? dt(e[2]) : '진행 중') : '시작일 미정 · 시작일을 넣으면 그날부터 수강 중', time: TM[m ? '영어' : '수학'],
+          go: () => this.enrGo({ name: nm }), edit: (ev) => { stop(ev); this.enrGo({ name: nm }); }, end: (ev) => { stop(ev); this.enrGo({ name: nm, end: 1 }); }, endOn: s === '수강 중' || s === '예정' }; });
+      v.regAdd = () => this.enrGo({ nw: sel0.name }); }
     v.stWhy = (sel0.enr || []).length ? '상태는 등록의 등록일·종료일로 저절로 정해집니다' : '등록이 아직 없습니다 · 정보 탭의 상태 줄에서 등록 보류를 켜고 끕니다';
     Object.assign(v, { dNewD: isNw ? 'flex' : 'none', dOldD: isNw ? 'none' : 'flex', dOldB: isNw ? 'none' : 'block', dNwName: fr ? fr.name : '', dNwPh: this.nwPh(), dNwIn: (e) => this.nwSet('name', (e && e.target && e.target.value) || ''),
       dNwSub: isEd ? '학생 · 정보 고치는 중 · 저장 전' : '학생 · 새 학생 · 저장 전', nwTempOn: !isEd, edInfoOn: isEd, dNwOutD: isNw && this._nwOut ? 'flex' : 'none', dNwOutT: '필터 때문에 곧 숨겨집니다 · 지금 필터·검색에 맞지 않아 닫으면 목록에서 빠집니다', dNwF: [] }, this.nwVals(fr, accent));
@@ -839,8 +843,25 @@ class Component extends DCLogic {
   today() { const t = new Date(), p = (x) => String(x).padStart(2, '0'); return t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate()); }
   // 등록 하나의 상태: 수강 중(등록일 ≤ 오늘 ≤ 종료일·종료일 비면 계속) · 예정(등록일이 오늘 뒤) · 보류(등록일이 아직 없음) · 종료
   enrSt(e) { const T = this.today(), s = e[1], en = e[2]; if (!s || s > T) return '예정'; if (en && en < T) return '종료'; return '수강 중'; }
+  // ── 등록 저장은 하나(대표 261208): 학생 > 등록 화면이 브라우저 저장 hada-v3-enr({ lx })에 쓰고, 학생 표는 여기서 읽어 enr를 다시 만든다 ──
+  enrLX() { let t = ''; try { t = (typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-enr')) || ''; } catch (e) { t = ''; }
+    if (t !== this._enrT) { this._enrT = t; try { this._enrX = (JSON.parse(t || '{}') || {}).lx || {}; } catch (e) { this._enrX = {}; } } return this._enrX || {}; }
+  // 등록 줄 = { k0, name, f: { 학생, 클래스, 등록일, 종료일, 보류 } } — 등록 화면(gen-enroll-vals.js stuData)과 같은 순서로 덧씌움
+  enrRows() {
+    const LX = this.enrLX(), ED = LX.ed || {}, del = LX.del || {}, end = LX.end || {}, src = this.stuSrc0 ? this.stuSrc0() : this.stuData0(), R = [];
+    src.forEach((s) => (s.enr || []).forEach((e) => R.push({ k0: s.name + ' · ' + e[0], f: { '학생': s.name, '클래스': e[0], '등록일': e[1] || '', '종료일': e[2] || '' } })));
+    (LX.dup || []).forEach((d) => { const i = R.findIndex((r) => r.k0 === d.src); if (i >= 0) R.splice(i + 1, 0, { k0: d.name, f: Object.assign({}, R[i].f) }); });
+    (LX.bx || []).forEach((a) => R.push({ k0: a.name, f: Object.assign({}, a.f || {}) }));
+    return R.map((r) => { const o = ED[r.k0], f = Object.assign({}, r.f, (o && o.f) || {}); if (end[r.k0]) f['종료일'] = end[r.k0];
+      return { k0: r.k0, name: f['학생'] && f['클래스'] ? f['학생'] + ' · ' + f['클래스'] : ((o && o.name) || r.k0), f }; }).filter((r) => !del[r.name] && r.f['학생'] && r.f['클래스']);
+  }
+  // 학생 줄의 enr = [클래스, 등록일, 종료일, 보류, 등록 줄 이름]
+  enrMix(D) { const R = this.enrRows(); D.forEach((r) => { r.enr = R.filter((x) => x.f['학생'] === r.name).map((x) => [x.f['클래스'], x.f['등록일'] || '', x.f['종료일'] || '', x.f['보류'] === '켬', x.name]); r.regCount = r.enr.length; }); return D; }
+  // 학생 보조창 등록 탭 → 학생 > 등록 화면(그 줄 · 새 등록 · 종료하기). 저장은 등록 화면에서만
+  enrGo(o) { if (typeof window !== 'undefined' && window.hadaGo) window.hadaGo('enr', 1, 1, { enrGo: Object.assign({ t: Date.now() }, o) }); else this.flash('학생 > 등록 화면에서 엽니다'); }
   // 학생 상태 = 등록들로 계산(고를 수 없음): 하나라도 수강 중 → 재원, 아니면 예정 → 수강 예정, 보류 → 등록 보류, 전부 종료 → 퇴원, 등록 없음 → 신규문의
-  stOf(enr, hold) { const L = (enr || []).map((e) => this.enrSt(e)); if (!L.length) return hold ? '등록 보류' : '신규문의'; if (L.includes('수강 중')) return '재원'; if (L.includes('예정')) return '수강 예정'; return '퇴원'; }
+  // 등록 보류 스위치를 켠 등록(e[3])은 상태 계산에서 빼고, 그것만 있으면 등록 보류(대표 261208 "보류는 보류 체크한 것만")
+  stOf(enr, hold) { const E = (enr || []).filter((e) => !e[3]), L = E.map((e) => this.enrSt(e)); if (!L.length) return hold || (enr || []).length ? '등록 보류' : '신규문의'; if (L.includes('수강 중')) return '재원'; if (L.includes('예정')) return '수강 예정'; return '퇴원'; }
   // 등록 보류 = 신규문의를 비우는 손 표시(등록이 없을 때만 뜻이 있음, 대표 261208). LX.hold[열쇠]가 예시 값을 덮음
   holdOf(r) { const H = ((this.state.lx || {}).hold) || {}, k = this.rowKey(r); return k in H ? !!H[k] : !!r.hold; }
   holdSw(on, tog) { return { hdOn: true, hdP: on ? 'true' : 'false', hdBg: on ? '#8A4A0B' : '#CFCCC5', hdX: on ? '14' : '0', hdTog: tog, hdSub: '' }; }
@@ -859,7 +880,7 @@ class Component extends DCLogic {
   srcList() { return ['전화', '방문', '신청서', '지인소개', '블로그', '인스타그램', '간판·전단', '기타'].concat(((this.state.lx || {}).src || [])).filter((x, i, a) => a.indexOf(x) === i); }
   stuData() {
     const X = this.state.lx || {}, del = X.del || {};
-    const D = this.stuData0();
+    const D = this.enrMix(this.stuData0());
     (X.dup || []).forEach((d) => { const i = D.findIndex((r) => r.name === d.src); if (i >= 0) D.splice(i + 1, 0, Object.assign({}, D[i], { k0: 'dup:' + d.name, name: d.name, ex: D[i].ex.slice(), reg: '등록 전', regCount: 0, att: '해당 없음', enr: [], hold: false })); });
     // 새 학생: 저장 전(draft)은 늘 맨 끝 하나 — 표·개수에는 안 들어가고 보조창에만 보임
     (X.add || []).forEach((a) => { D.push(Object.assign({}, a, { status: '신규문의', enr: [], reg: '등록 전', regCount: 0, att: '해당 없음', ex: [a.gender || '', this.bdInfo(a.bd).ymd || '', a.sp || '', a.pp || '', a.pr || '', this.dtShow(a.iq || ''), a.src || '', this.dtShow(a.want || ''), a.addr || '', ''] })); });
@@ -2395,10 +2416,15 @@ comp = new C({}); if (comp.componentDidMount) setTimeout(()=>comp.componentDidMo
 </script><script>
 (function(){
 const ID="stu", SKEY='hada-v3-screen-'+ID, VER=1, OWNER={"1,0":"stu","1,1":"enr","0,0":"dash","4,2":"dash","2,3":"cls","0,1":"sched","2,1":"att","6,0":"base","6,1":"bitem","6,2":"set","6,3":"set","6,4":"set","7,0":"man","7,1":"man","7,2":"man","7,3":"man","0,2":"todo","0,3":"note","0,4":"files","1,2":"consult","1,3":"report","1,4":"sends","2,0":"lesson","2,2":"makeup","2,4":"tt","3,0":"lib","3,1":"prog","3,2":"slog","3,3":"routine","3,4":"exam","4,0":"fee","4,1":"bill","5,0":"staff","5,1":"leave"};
-const TRANS=["pop","prof","bell","pres","open","search","searchOn","tsOn","tsq","prOpen","prShow","menu","hm","mm","fm","colDrag","colRs","colDx","colSettle","colB","eDrag","eDy","eSettle","eB","dg","dgA","dgO","ex","undo","adding","plus","selMsg","showRes","anc","nwId","replyTo","rpick","csOn","csq","csi","vw","none","sel","key","cfg","ask","stack","mode","f_open","f_adding","nwu","nt","svK","atT","mkPop","mkAsk","flashNid","mv","cbFl","am","bk","flashSet","popAt","tHide","tmOpen","tocAt","mdT","cpop","drag","over","pdrag","pover","psel","psnap","rkSnap","hday","vTk","mvMenu","mvOpen","mvDlg","mvFx","mvTr","mvSend","mvAsk","mkSel","mkNew","mkPick","mkT"], SYNC=["wide","side","chat","chatAuto","ctab","openId","added","draft","cs","rres","rexp","resolved"];
+const TRANS=["pop","prof","bell","pres","open","search","searchOn","tsOn","tsq","prOpen","prShow","menu","hm","mm","fm","colDrag","colRs","colDx","colSettle","colB","eDrag","eDy","eSettle","eB","dg","dgA","dgO","ex","undo","adding","plus","selMsg","showRes","anc","nwId","replyTo","rpick","csOn","csq","csi","vw","none","sel","key","cfg","ask","stack","mode","f_open","f_adding","nwu","nt","svK","atT","mkPop","mkAsk","flashNid","mv","cbFl","am","bk","flashSet","popAt","tHide","tmOpen","tocAt","mdT","cpop","drag","over","pdrag","pover","psel","psnap","rkSnap","hday","vTk","mvMenu","mvOpen","mvDlg","mvFx","mvTr","mvSend","mvAsk","mkSel","mkNew","mkPick","mkT","enrGo","enrV","nd","em"], SYNC=["wide","side","chat","chatAuto","ctab","openId","added","draft","cs","rres","rexp","resolved"];
 const send=(m)=>{ try{ parent.postMessage(Object.assign({hada:1,from:ID},m),'*'); }catch(e){} };
 try{ if(ID==='stu'&&!localStorage.getItem(SKEY)&&localStorage.getItem('hada-v3-screen')) localStorage.setItem(SKEY, localStorage.getItem('hada-v3-screen')); }catch(e){}
 try{ const sv=JSON.parse((localStorage.getItem(SKEY)||'null').replace(/신규학생/g,'신규문의')); if(sv&&sv.v===VER&&sv.s){ TRANS.forEach(k=>delete sv.s[k]); if(sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.filter(x=>String(x.name||'').trim()); Object.assign(comp.state, sv.s); } }catch(e){}
+/* 등록 저장은 하나(대표 261208): 학생 > 등록(enr)의 lx = 브라우저 저장 hada-v3-enr — 등록 화면이 쓰고, 학생 표가 읽음 */
+const EKEY='hada-v3-enr'; let lastEnr=null;
+try{ if(ID==='enr'){ const t=localStorage.getItem(EKEY); if(t){ const o=JSON.parse(t); if(o&&o.lx){ comp.state.lx=o.lx; lastEnr=t; } } } }catch(e){}
+window.hadaGo=(id,rs,ss,sync)=>send({go:id, rs, ss, sync:sync||{}});
+window.addEventListener('storage',e=>{ if(e.key==='hada-v3-cls'&&ID==='stu'){ comp.setState({enrV:Date.now()}); return; } if(e.key!==EKEY) return; if(ID==='enr'){ try{ lastEnr=e.newValue; const o=JSON.parse(e.newValue||'{}')||{}; comp.setState({lx:o.lx||{}}); }catch(x){} } else if(ID==='stu') comp.setState({enrV:Date.now()}); });
 let active=false, lastKey=null, lastAt=null;
 /* 학생 표의 [학생 현황] 탭(5) = 차트 화면 stats 로 넘김, 차트 화면의 다른 탭 = 학생 표로 돌아감 */
 const CH=(st)=>st.rs+','+st.ss==='1,0' && (ID==='stats' || st.stab===5);
@@ -2450,7 +2476,7 @@ const tabFit=()=>{ if(ID!=='stats') return; const tl=document.querySelector('[ro
 let fitA=null, fitRO=null; const fitAll=()=>{ try{ tabFit(); fitNums(); fitCharts(); }catch(e){}
   if(!fitRO&&typeof ResizeObserver!=='undefined'){ const m=document.querySelector('#out>div:first-child>div[style*="grid-column:2;grid-row:3"]'); if(m){ fitRO=new ResizeObserver(()=>{ clearTimeout(fitA); fitA=setTimeout(()=>{ fitChat(); fitAll(); },60); }); fitRO.observe(m); } } };
 const oDraw=draw; draw=function(){ oDraw(); mark(); fitChat(); fitAll(); };
-let svT=null; const persist=()=>{ clearTimeout(svT); svT=setTimeout(()=>{ try{ const o={}; Object.keys(comp.state).forEach(k=>{ if(!TRANS.includes(k)) o[k]=comp.state[k]; }); localStorage.setItem(SKEY, JSON.stringify({v:VER,s:o})); }catch(e){} },300); };
+let svT=null; const persist=()=>{ if(ID==='enr'){ try{ const t=JSON.stringify({lx:comp.state.lx||{}}); if(t!==lastEnr){ lastEnr=t; localStorage.setItem(EKEY,t); } }catch(e){} } clearTimeout(svT); svT=setTimeout(()=>{ try{ const o={}; Object.keys(comp.state).forEach(k=>{ if(!TRANS.includes(k)) o[k]=comp.state[k]; }); localStorage.setItem(SKEY, JSON.stringify({v:VER,s:o})); }catch(e){} },300); };
 const oSet=comp.setState.bind(comp); comp.setState=function(o,cb){ oSet(o,cb); persist(); };
 const orig=comp.renderVals.bind(comp); comp.renderVals=function(){ const v=orig(); v.outPick=()=>send({logout:1}); return v; };
 document.addEventListener('click',e=>{ const m=e.target.closest('[role="menuitem"]'); if(m && /로그아웃/.test(m.textContent)) send({logout:1}); },true);
@@ -2470,7 +2496,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('aside[aria-labe
 window.addEventListener('message',e=>{ const d=e.data; if(!d||!d.hada||d.from) return;
   if('act' in d){ active=!!d.act; if(active){ lastAt=null; mark(); } }
   if('setCur' in d) comp.setState('f_cur' in comp.state ? {f_cur:d.setCur, f_open:false} : {cur:d.setCur, open:false});   // 관 칸: 틀 공용 화면은 f_cur, 학생 표 계열은 cur
-  if(d.goto){ lastKey=d.rs+','+d.ss; comp.setState(Object.assign({}, d.sync||{}, {rs:d.rs, ss:d.ss}));  /* open = 그 줄 보조창 열기(열쇠 또는 이름) — 클래스 재원 명단 → 학생 */ if(d.open&&comp.stuData){ const D=comp.stuData(), i=D.findIndex(r=>(comp.rowKey(r)||r.name)===d.open||r.name===d.open); if(i>=0){ const st={row:i, aside:true, none:false, dtab:0, ie:null, ed:null}; if(ID==='stu'){ const j=['재원','신규문의','수강 예정','등록 보류','퇴원'].indexOf(D[i].status); st.stab=j>=0?j:6; } comp.setState(st); } } } });
+  if(d.goto){ lastKey=d.rs+','+d.ss; comp.setState(Object.assign({}, d.sync||{}, {rs:d.rs, ss:d.ss})); if(d.sync&&d.sync.enrGo&&comp.enrGoTo) setTimeout(()=>comp.enrGoTo(d.sync.enrGo),30);  /* open = 그 줄 보조창 열기(열쇠 또는 이름) — 클래스 재원 명단 → 학생 */ if(d.open&&comp.stuData){ const D=comp.stuData(), i=D.findIndex(r=>(comp.rowKey(r)||r.name)===d.open||r.name===d.open); if(i>=0){ const st={row:i, aside:true, none:false, dtab:0, ie:null, ed:null}; if(ID==='stu'){ const j=['재원','신규문의','수강 예정','등록 보류','퇴원'].indexOf(D[i].status); st.stab=j>=0?j:6; } comp.setState(st); } } } });
 draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
 })();
 </script><script>/* 하다 v3 앱 움직임 층 (tools/build-app.cjs가 화면마다·입구에 넣음)
