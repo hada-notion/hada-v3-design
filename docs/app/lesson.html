@@ -800,7 +800,8 @@ class Component extends DCLogic {
     this._cgrid = secs.filter((g) => g.cards.length).map((g) => g.cards.map((c) => c.name));
     // 빈 화면: 필터·검색 결과 0명 / 이 탭에 학생 0명 (C-S13 상태 부품 모양)
     const q = (S.tsq || '').trim(), nf = CF.fl.rules.length, TN = this.TLabel(stab);
-    v.emptyOn = !chartTab && shown.length === 0; if (v.emptyOn) { v.tblOn = false; v.cardsOn = false; }
+    // 줄이 하나도 없는 탭은 안내 카드 대신 빈 표(머리 칸 + [+ 새로 만들기] 줄) 그대로 — 노션처럼(대표 261208). 검색·필터로 0줄일 때만 카드(필터 지우기)
+    v.emptyOn = !chartTab && shown.length === 0 && base.length > 0; if (v.emptyOn) { v.tblOn = false; v.cardsOn = false; }
     if (base.length === 0) Object.assign(v, { emIc: 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', emTitle: '아직 수업이 없습니다', emSub: TN + ' 탭이 비어 있습니다. [수업 추가]로 첫 줄을 만드세요.', emBtn: '+ 수업 추가', emBd: '0', emBg: accent, emInk: '#FFFFFF', emAct: () => this.addNew() });
     else Object.assign(v, { emIc: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35', emTitle: '조건에 맞는 수업이 없습니다', emSub: '걸린 조건: ' + [q ? "검색어 '" + q + "'" : '', nf ? '필터 ' + nf + '개' : ''].filter(Boolean).join(' · '), emBtn: '필터 지우기', emBd: '1px solid #CFCCC5', emBg: '#FFFFFF', emInk: '#1F1E1B', emAct: () => { this.setCfg({ fl: { m: CF.fl.m, rules: [] } }, { tsq: '' }); this.flash('검색·필터를 지웠습니다'); } });
     // 선택 막대: 하나 이상 체크하면 아래 가운데에 뜸 (메시지 보내기는 예시 알림만, 실제 발송 없음)
