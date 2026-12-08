@@ -161,13 +161,14 @@ const lAll = listBox(
   lrow("teacher4@example.com", ["본관"], "취소됨", "12월 3일", "", { dim: true }));
 const lBusy = listBox(lrow("seoyeon@example.com", ["본관"], "대기", "12월 8일", act(true, true, { busy: true })) + lrow("minjun@example.com", ["본관", "2관"], "대기", "12월 7일", act(true, true)));
 const lEmpty = `<div style="box-sizing:border-box;width:1000px;border:1px solid ${LBD};border-radius:12px;background:#FFFFFF;overflow:hidden"><div style="display:flex;align-items:center;gap:8px;padding:12px 16px"><span style="font-size:15px;font-weight:700;flex:1">초대 목록</span>${btn("직원 초대", "pri", { icon: "plus" })}</div><div style="border-top:1px solid ${LN};padding:28px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">${ic("users", 20, G)}<span style="font-size:13px;font-weight:500">대기 중인 초대가 없습니다</span><span style="font-size:12px;color:${G}">[직원 초대]로 강사를 초대하세요.</span></div></div>`;
-const toastCancel = L.toast("seoyeon@example.com 초대를 취소했습니다.", "되돌릴 수 없음", "#2E2D29", "#F4B2AA");
-const confirmCancel = L.pop(`<div style="font-size:14px;font-weight:700">초대를 취소할까요?</div><div style="font-size:13px;color:${G};line-height:1.6">seoyeon@example.com이 구글로 로그인해도 들어오지 못합니다. 필요하면 다시 초대할 수 있습니다.</div><div style="display:flex;justify-content:flex-end;gap:8px">${btn("그대로 두기", "line")}${btn("초대 취소", "warn")}</div>`, 340);
+const toastCancel = L.toast("seoyeon@example.com 초대를 취소했습니다.", "되돌릴 수 없음", "#1F1E1B", "#F4B2AA");
+const dBtn = (t, kind) => `<span style="height:36px;box-sizing:border-box;padding:0 16px;border-radius:8px;display:inline-flex;align-items:center;font-size:14px;white-space:nowrap;${kind === "danger" ? "background:#9B2C20;color:#FFFFFF;font-weight:700" : "border:1px solid #CFCCC5;background:#FFFFFF;color:#1F1E1B;font-weight:500"}">${t}</span>`;
+const confirmCancel = `<div role="alertdialog" style="width:420px;max-width:100%;box-sizing:border-box;background:#FFFFFF;border-radius:12px;box-shadow:0 24px 64px rgba(31,30,27,.24);padding:24px;display:flex;flex-direction:column;gap:12px;position:relative;z-index:100"><div style="font-size:18px;font-weight:700">초대를 취소할까요?</div><div style="font-size:14px;color:${G};line-height:1.6">seoyeon@example.com이 구글로 로그인해도 들어오지 못합니다. 필요하면 다시 초대할 수 있습니다.</div><div style="display:flex;justify-content:flex-end;gap:8px">${dBtn("그대로 두기")}${dBtn("초대 취소", "danger")}</div></div>`;
 const c05 = card("05", "직원 초대 목록 — 상태 · 다시 보내기 · 취소", "직원 화면 안 [초대 목록]. 원장만 봄.",
   "한 줄 = 메일 · 역할(강사) · 관 · 상태 · 보낸 날 · 동작. 대기 줄에만 [다시 보내기] · [취소]. 수락 · 취소됨 줄은 단추 없이 옅게(60%).",
   well([st("여러 상태", lAll, 1000), st("다시 보내는 중 — 그 줄만 단추가 돈다", lBusy, 1000), st("대기 없음", lEmpty, 1000)].join(""), true) + well([
     st("상태 꼬리표", `<div style="display:flex;gap:16px">${sdot.대기}${sdot.수락}${sdot.취소됨}</div>`),
-    st("[취소] 누르면 — 확인 팝오버(z 100)", confirmCancel),
+    st("[취소] 누르면 — 확인창(한 모양: 폭 420 · 여백 24 · 위험은 빨강 #9B2C20, 주황 없음)", confirmCancel),
     st("다시 보내기 끝 — 알림", L.toast("seoyeon@example.com에 초대 메일을 다시 보냈습니다.")),
     st("다시 보내기 실패", L.toast("메일을 보내지 못했습니다. 잠시 뒤 다시 눌러 보세요.", "", ERR)),
   ].join("")) + ul([

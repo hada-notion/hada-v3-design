@@ -7,7 +7,7 @@ const sec = (t, lines) => `<div style="display:flex;flex-direction:column;gap:2p
 const phone = (o) => `<div style="width:${o.w || 300}px;box-sizing:border-box;border-radius:14px;background:#F2EFE6;padding:14px;display:flex;flex-direction:column;gap:8px"><div style="font-size:11px;color:${G}">알림톡 도착 · 예시학원</div><div style="border-radius:10px;background:#FFFFFF;overflow:hidden;box-shadow:0 1px 3px rgba(31,30,27,.12)"><div style="padding:8px 14px;background:#FFE94A;font-size:12px;font-weight:700;color:${INK}">알림톡</div><div style="padding:14px;display:flex;flex-direction:column;gap:10px"><div style="font-size:15px;font-weight:700">${o.title}</div>${o.body}<div style="font-size:12px;color:${G};border-top:1px solid ${LN};padding-top:8px">문의: 예시학원 010-0000-0000</div></div></div></div>`;
 const lessonBody = (k) => {
   const f = (a, n) => (k === "name" ? v(n, "name") : k === "miss" && n === "전달사항" ? v("값 없음", "miss") : v(a));
-  return sec("기본 정보", [`학생: ${f("김서연", "학생이름")}`, `클래스: ${f("중2 수학 A반", "클래스")}`]) + sec("수업 정보", [f("12월 9일 (화) 17:00 - 18:30", "수업일정")]) + sec("전달 사항", [f("이번 주만 월 16:00에서 화 17:00으로 옮깁니다.", "전달사항")]);
+  return sec("기본 정보", [`학생: ${f("김서연", "학생이름")}`, `클래스: ${f("중2 수학 A반", "클래스")}`]) + sec("수업 정보", [f("12월 9일 (화) 17:00–18:30", "수업일정")]) + sec("전달 사항", [f("이번 주만 월 16:00에서 화 17:00으로 옮깁니다.", "전달사항")]);
 };
 const stHead = (t, b, extra) => `<div style="display:flex;align-items:center;gap:8px"><span style="font-size:13px;font-weight:700">${t}</span>${b}${extra || ""}</div>`;
 const badge = (t, bg, c) => `<span style="display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:500;background:${bg};color:${c};white-space:nowrap">${t}</span>`;

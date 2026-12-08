@@ -27,7 +27,7 @@ const offCase = (why, t) => `<div style="display:flex;flex-direction:column;gap:
 const body = well([
   st("1 재원생 탭 — 누르면 먼저 한 명 / 여러 명 메뉴(C-P20 01)", mini("재원생 4", { hover: true, tip: "한 명 추가 · 여러 명 추가(엑셀)", h: 70 })),
   st("2 한 명 추가를 고른 뒤 — 신규문의 탭으로 옮겨 감 · 보조창 열림", mini("신규문의 1", { flash: true, body: aside })),
-  st("3 같은 때 — 토스트", `<div style="display:flex;flex-direction:column;gap:8px">${toast("신규문의 탭으로 옮겨 추가합니다", "재원생 탭으로 돌아가기", "#2E2D29", "#BFD0F5").replace("width:340px", "width:420px")}${note("보조창을 닫은 뒤에도 4초 동안 남아, 원래 탭으로 한 번에 돌아갈 수 있음")}</div>`),
+  st("3 같은 때 — 토스트", `<div style="display:flex;flex-direction:column;gap:8px">${toast("신규문의 탭으로 옮겨 추가합니다", "재원생 탭으로 돌아가기").replace("width:340px", "width:420px")}${note("보조창을 닫은 뒤에도 5초(되돌리기 같은 단추가 있는 토스트는 5초) 동안 남아, 원래 탭으로 한 번에 돌아갈 수 있음")}</div>`),
 ].join("")) + well([
   st("탭마다 버튼이 하는 일 (학생 화면)", tbl(["탭", "+ 학생 추가를 누르면", "왜"], [
     ["신규문의 · 전체", "메뉴 → 한 명: 그 자리에서 보조창", "새 학생은 늘 신규문의로 시작, 전체에도 보임"],

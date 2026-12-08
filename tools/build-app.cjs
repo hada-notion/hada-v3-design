@@ -256,9 +256,9 @@ html,body{height:100%;margin:0;overflow:hidden}
 .g-phbtn:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
 .g-hero.g-photo .g-hi,.g-hero.g-photo .g-h1,.g-hero.g-photo .g-foot,.g-hero.g-photo .g-stat{text-shadow:0 1px 3px rgba(0,0,0,0.35)}
 .g-hero.g-photo .g-logo svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,0.35))}
-.g-toast{position:fixed;left:50%;bottom:28px;z-index:1000;transform:translate(-50%,12px);display:flex;align-items:center;gap:14px;padding:10px 16px;border-radius:8px;background:#2E2D29;color:#FFFFFF;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,0.2);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.g-toast{/* 대표 261208 부품 결정 1-1 */position:fixed;left:50%;bottom:28px;z-index:1000;transform:translate(-50%,12px);display:flex;align-items:center;gap:12px;height:40px;box-sizing:border-box;padding:0 6px 0 16px;border-radius:8px;background:#1F1E1B;color:#FFFFFF;font-size:13px;font-weight:400;box-shadow:0 6px 20px rgba(0,0,0,0.2);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .g-toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.g-toast button{border:0;background:none;color:#9DB8F5;font:inherit;font-weight:500;cursor:pointer;padding:0}
+.g-toast button{border:0;height:28px;padding:0 10px;border-radius:6px;background:rgba(255,255,255,0.12);color:#FFFFFF;font:inherit;font-weight:700;cursor:pointer}
 .g-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,28,70,0.9) 0%,rgba(20,34,84,0.6) 30%,rgba(24,40,96,0.12) 55%,rgba(24,40,96,0) 100%)}
 .g-hero.g-photo::after{display:none}
 .g-hero.g-photo>*:not(.g-ph):not(.g-shade):not(.g-phbtn){position:relative}
@@ -551,7 +551,7 @@ function phTarget(){ if(S.ph!=null&&PH[S.ph]) return S.ph; const r=BRS.filter(b=
 function phBtn(){ const v=phTarget(), b=BRS.find(x=>x[0]===v); return '<button type="button" class="g-phbtn" data-g="phup" title="이 관의 외관 사진을 올립니다(설정 > 기준 정보 > 관 정보와 같은 사진)">'+CAM+'<span class="g-phbtn-t">'+esc(b?b[1]:'')+(PH[v]?' 사진 바꾸기':' 사진 올리기')+'</span></button><input type="file" accept="image/*" class="g-phfile" hidden>'; }
 let tEl=null, phPause=0;   // 올린 뒤 12초는 그 관 사진에 머묾
 function toast(msg,undo){ if(!tEl){ tEl=document.createElement('div'); tEl.className='g-toast'; tEl.setAttribute('role','status'); document.body.appendChild(tEl); }
-  tEl.innerHTML='<span>'+esc(msg)+'</span>'+(undo?'<button type="button">되돌리기</button>':''); tEl.classList.add('on'); clearTimeout(tEl._t); tEl._t=setTimeout(()=>tEl.classList.remove('on'),6000);
+  tEl.innerHTML='<span>'+esc(msg)+'</span>'+(undo?'<button type="button">되돌리기</button>':''); tEl.classList.add('on'); clearTimeout(tEl._t); tEl._t=setTimeout(()=>tEl.classList.remove('on'),undo?5000:3000);
   const b=tEl.querySelector('button'); if(b) b.onclick=()=>{ tEl.classList.remove('on'); undo(); }; }
 function setOwn(v,d){ G.phOwn=G.phOwn||{}; if(d) G.phOwn[v]=d; else delete G.phOwn[v]; if(d) PH[v]=d; else if(PH0[v]) PH[v]=PH0[v]; else delete PH[v];
   try{ localStorage.setItem(KEY,JSON.stringify(G)); return true; }catch(e){ return false; } }

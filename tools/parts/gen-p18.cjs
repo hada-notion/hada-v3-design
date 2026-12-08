@@ -25,7 +25,7 @@ const saved = (mode) => ({
 }[mode]);
 const asideHead = (mode) => `<div style="width:380px;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:14px 16px;background:#FFFFFF;border:1px solid ${LBD};border-radius:10px"><div style="flex:1;line-height:1.4"><div style="font-size:16px;font-weight:700">예시 학생 B</div><div style="font-size:12px;color:${G}">16:00 중2 수학 A반 · 양가윤</div></div>${saved(mode)}</div>`;
 const tbl = (hd, rows, ws) => `<div style="background:#FFFFFF;border:1px solid ${LBD};border-radius:10px;overflow:hidden;display:inline-flex;flex-direction:column"><div style="display:flex;background:${BG}">${hd.map((h, i) => `<div style="width:${ws[i]}px;box-sizing:border-box;padding:8px 12px;font-size:12px;font-weight:500;color:${G}">${h}</div>`).join("")}</div>${rows.map((r) => `<div style="display:flex;align-items:center;border-top:1px solid ${LN}">${r.map((c, i) => `<div style="width:${ws[i]}px;flex:none;box-sizing:border-box;padding:9px 12px;font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">${c}</div>`).join("")}</div>`).join("")}</div>`;
-const pop = (inner, w = 320) => `<div style="width:${w}px;box-sizing:border-box;background:#FFFFFF;border:1px solid ${LBD};border-radius:10px;box-shadow:0 8px 24px rgba(31,30,27,.14);padding:14px;display:flex;flex-direction:column;gap:10px;position:relative;z-index:100">${inner}</div>`;
+const pop = (inner, w = 320) => `<div style="width:${w}px;box-sizing:border-box;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,.16),0 0 0 1px ${LBD};padding:14px;display:flex;flex-direction:column;gap:10px;position:relative;z-index:100">${inner}</div>`;
 const mkRow = (stc, stT, name, l1, l2, act) => `<div style="display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid ${LN}"><span style="width:92px;flex:none;display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:500;color:${stc}"><span style="width:8px;height:8px;border-radius:50%;background:${stc}"></span>${stT}</span><div style="flex:1;line-height:1.5;min-width:0"><div style="font-size:14px;font-weight:500">${name}</div><div style="font-size:12px;color:${G}">${l1}</div>${l2 ? `<div style="font-size:12px;color:#2E2D29">${l2}</div>` : ""}</div>${act}</div>`;
 const slot = (t, sub, on) => `<div style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;border:1px solid ${on ? A : LBD};background:${on ? "#E8EDF8" : "#FFFFFF"}"><span style="width:16px;height:16px;box-sizing:border-box;border-radius:50%;border:${on ? `5px solid ${A}` : `1.5px solid ${BD}`};flex:none"></span><div style="flex:1;line-height:1.4"><div style="font-size:13px;font-weight:${on ? 700 : 500};color:${on ? A : INK}">${t}</div><div style="font-size:12px;color:${G}">${sub}</div></div></div>`;
 
@@ -51,7 +51,7 @@ const c03 = card("03", "저장 상태 — 체크 하나씩", "체크 칸 동그�
   well([
     st("동그라미 · 저장 중", cell("박서준", "L", { dotX: `box-shadow:0 0 0 2px #FFFFFF,0 0 0 3.5px ${G};opacity:.7` }) + note("둘레 회색 링(0.4초 넘을 때만)."), 150),
     st("동그라미 · 저장 못 함", cell("박서준", "A", { dotX: `box-shadow:0 0 0 2px #FFFFFF,0 0 0 3.5px ${ERR}` }) + note("앞 상태(출석)로 돌아가고 빨간 링. 링은 다시 누르거나 다시 시도할 때까지 남음."), 170),
-    st("함께 뜨는 토스트", toast("박서준 출결을 저장하지 못했습니다", "다시 시도", "#2E2D29") + note("다시 시도 = 마지막으로 누른 값(지각)을 다시 보냄."), 340),
+    st("함께 뜨는 토스트", toast("박서준 출결을 저장하지 못했습니다", "다시 시도") + note("다시 시도 = 마지막으로 누른 값(지각)을 다시 보냄."), 340),
   ].join("")) +
   well([
     st("보조창 머리 · 4상태", `<div style="display:flex;flex-direction:column;gap:8px">${asideHead("idle")}${asideHead("busy")}${asideHead("ok")}${asideHead("err")}</div>${note("평소엔 비움. \"저장됨\"을 늘 띄워 두지 않음 — 눌러서 저장된 직후 1.5초만.")}`, 380),
@@ -76,6 +76,7 @@ const c05 = card("05", "보강 — 상태가 아니라 꼬리표", "출결 체�
   well(st("결석 체크 뒤 보조창", `<div style="width:380px;display:flex;flex-direction:column;gap:10px">${btn3("X", { w: 380 })}<div style="box-sizing:border-box;border:1px solid ${LBD};border-radius:10px;background:#FFFFFF;padding:12px 14px;display:flex;align-items:center;gap:10px"><span style="display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:500;color:${ERR}"><span style="width:8px;height:8px;border-radius:50%;background:${ERR}"></span>보강 필요</span><span style="flex:1;font-size:12px;color:${G}">이 수업 결석분</span>${smallBtn("보강 배정", true)}${textBtn("보강 안 함", G)}</div></div>`)) + ul([
     "<b>바뀐 점</b>: CardParts 출석 셀의 \"보 보강\"(보라 상태)은 쓰지 않음 — 보라는 꼬리표에만. 리포트의 \"보강 출석\"은 꼬리표 + 출석.",
     "결석을 다시 출석·지각으로 바꾸면 \"보강 필요\" 줄도 사라짐(배정 전일 때만. 배정된 뒤면 묻기: \"잡아 둔 보강도 취소할까요?\").",
+    "출결 목록 줄이 좁아지면 메모 칸부터 줄고 말줄임, 상태 칩은 폭 56 고정(border-box)이라 안 잘림(대표 261208 결정).",
   ]));
 
 const c06 = card("06", "보강 배정", "출결 보조창 \"보강 배정\" · 보강 목록(수업 > 출결·보강).", "필요 → 예정 → 완료, 또는 보강 안 함(사유). 배정은 같은 과목의 다가오는 수업 후보에서 고르거나 따로 시간을 잡음.",

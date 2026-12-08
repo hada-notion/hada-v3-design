@@ -67,7 +67,7 @@ const slot = (label, pi, open) => `<div style="display:flex;flex-direction:colum
 const bigBtn = (t, dashed) => `<span style="display:flex;align-items:center;justify-content:center;gap:6px;height:34px;box-sizing:border-box;border-radius:8px;font-size:13px;border:1px ${dashed ? "dashed" : "solid"} ${BD};background:#FFFFFF;color:${dashed ? "#2E2D29" : INK}">${t}</span>`;
 const MODES = [["one", "한 색"], ["rand", "무작위"], ["size", "크기별"]];
 // o: modes(켜진 방식 키, 없으면 색 방식 줄 없음) · slots([[이름, 색 번호, 펼침]]) · add(순위 추가) · shuffle(다시 섞기) · lb(값 표시) · abs(카드 위에 띄움)
-const spop = (o = {}) => `<div role="dialog" style="${o.abs ? "position:absolute;right:20px;top:54px;" : ""}z-index:100;width:300px;box-sizing:border-box;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 24px rgba(31,30,27,0.18),0 0 0 1px ${LBD};padding:14px 16px;display:flex;flex-direction:column;gap:12px"><div style="font-size:14px;font-weight:700">차트 설정</div>${o.modes ? `<div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:12px;color:${G}">색 방식</div><div style="display:flex;flex-wrap:wrap;gap:6px">${MODES.map(([k, t]) => mBtn(t, k === o.modes)).join("")}</div></div>` : ""}${o.slots && o.slots.length ? `<div style="display:flex;flex-direction:column;gap:8px">${o.slots.map(([t, pi, op]) => slot(t, pi, op)).join("")}</div>` : ""}${o.add ? bigBtn("+ 순위 추가", true) : ""}${o.shuffle ? bigBtn("다시 섞기") : ""}<div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:12px;color:${G}">값 표시</div><div style="display:flex;gap:6px">${["기본", "없음", "모두"].map((t, i) => mBtn(t, i === (o.lb || 0))).join("")}</div></div><span style="align-self:flex-start;font-size:12px;color:${G};padding:2px 0;text-decoration:underline">처음대로</span></div>`;
+const spop = (o = {}) => `<div role="dialog" style="${o.abs ? "position:absolute;right:20px;top:54px;" : ""}z-index:100;width:320px;box-sizing:border-box;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px ${LBD};padding:14px 16px;display:flex;flex-direction:column;gap:12px"><div style="font-size:14px;font-weight:700">차트 설정</div>${o.modes ? `<div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:12px;color:${G}">색 방식</div><div style="display:flex;flex-wrap:wrap;gap:6px">${MODES.map(([k, t]) => mBtn(t, k === o.modes)).join("")}</div></div>` : ""}${o.slots && o.slots.length ? `<div style="display:flex;flex-direction:column;gap:8px">${o.slots.map(([t, pi, op]) => slot(t, pi, op)).join("")}</div>` : ""}${o.add ? bigBtn("+ 순위 추가", true) : ""}${o.shuffle ? bigBtn("다시 섞기") : ""}<div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:12px;color:${G}">값 표시</div><div style="display:flex;gap:6px">${["기본", "없음", "모두"].map((t, i) => mBtn(t, i === (o.lb || 0))).join("")}</div></div><div style="display:flex;align-items:center;gap:8px"><span style="flex:1;font-size:12px;color:${G};line-height:1.5">학원 전체에 적용됩니다.</span><span style="display:inline-flex;align-items:center;height:28px;box-sizing:border-box;padding:0 10px;border:1px solid ${BD};border-radius:8px;background:#FFFFFF;color:#2E2D29;font-size:12px;font-weight:500">기본값</span></div></div>`;
 
 // ── 요약 숫자 카드 ──
 const kcard = (w, label, val, delta, dInk, o = {}) => `<div style="width:${w}px;flex:none;box-sizing:border-box;border:1px solid ${LBD};border-radius:12px;background:#FFFFFF;padding:12px 20px;display:flex;flex-direction:column;gap:4px;min-width:0"><div style="font-size:13px;line-height:18px;color:${G}">${label}</div><div style="display:flex;align-items:flex-end;gap:12px;height:52px;width:100%"><div style="font-size:${o.fs || 48}px;font-weight:700;line-height:1;color:${o.ink || INK};white-space:nowrap">${val}<span style="font-size:${o.us || 18}px;font-weight:500;color:${G};margin-left:2px">${o.unit || "만원"}</span></div></div><div style="line-height:16px"><span style="font-size:12px;font-weight:500;color:${dInk}">${delta}</span></div></div>`;
@@ -84,9 +84,9 @@ const HV = ["목록", "표"];
 const hcard = (title, sub, rows, w = 520, empty, mode = "목록", tblCols, tblRows) => `<section style="width:${w}px;flex:none;box-sizing:border-box;border:1px solid ${LBD};border-radius:12px;background:#FFFFFF;padding:14px 20px 16px;display:flex;flex-direction:column;gap:10px;min-width:0"><div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">${title}</div><div style="font-size:12px;color:${G};margin-top:2px">${sub}</div></div>${views(HV, mode)}</div>${mode === "표" && tblRows.length ? `<div style="border:1px solid ${LBD};border-radius:8px;overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:#F7F7F5">${tblCols.map((h) => `<th style="padding:8px 12px;font-size:12px;font-weight:500;color:${G};text-align:left;white-space:nowrap">${h}</th>`).join("")}</tr></thead><tbody>${tblRows.map((r) => `<tr style="border-top:1px solid ${LN}">${r.map((c, i) => `<td style="padding:7px 12px;font-weight:${i ? 400 : 500};white-space:nowrap">${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : mode === "표" ? "" : `<div style="display:flex;flex-direction:column;margin:0 -12px">${rows.join("")}</div>`}${empty ? `<span style="font-size:13px;color:${G}${mode === "표" ? "" : ";padding:12px"}">${empty}</span>` : ""}${more("모두 보기 ›")}</section>`;
 const TODAY = ["#E1EAFB", "#2349A3"], GR = ["#EFEEEB", "#2E2D29"], HI = ["#FDEBD9", "#8A4A0B"], RED = ["#FBE4E1", "#9B2C20"];
 const lessonRows = [
-  hrow({ t: "중2 수학 A반", s: "16:00 - 17:30 · 이서준 · 출석 미체크", tag: "오늘", tb: TODAY[0], ti: TODAY[1] }),
-  hrow({ t: "중3 영어", s: "18:00 - 19:30 · 박하린 · 출석 미체크", tag: "오늘", tb: TODAY[0], ti: TODAY[1] }),
-  hrow({ t: "고1 과학", s: "17:00 - 18:30 · 이서준 · 출석 미체크", tag: "내일", tb: GR[0], ti: GR[1], hv: false }),
+  hrow({ t: "중2 수학 A반", s: "16:00–17:30 · 이서준 · 출석 미체크", tag: "오늘", tb: TODAY[0], ti: TODAY[1] }),
+  hrow({ t: "중3 영어", s: "18:00–19:30 · 박하린 · 출석 미체크", tag: "오늘", tb: TODAY[0], ti: TODAY[1] }),
+  hrow({ t: "고1 과학", s: "17:00–18:30 · 이서준 · 출석 미체크", tag: "내일", tb: GR[0], ti: GR[1], hv: false }),
 ];
 const todoRows = [
   hrow({ cb: true, t: "출석부 인쇄 준비", s: "이서준 · 김서연 · 진행 중", tag: "마감 오늘", tb: HI[0], ti: HI[1], dot: "#C9721A" }),
@@ -126,14 +126,14 @@ const open2 = tall(ccard(560, chead("비용 구성", "기간 합계 · 만원", 
 const open3 = tall(ccard(560, chead("비용 구성", "기간 합계 · 만원", "", V2, "원", true), donut([0, 1, 9, 9, 9], 0), "", spop({ modes: "size", slots: [["1위", 0, false], ["2위", 1, false], ["나머지", 9, false]], add: true, lb: 0, abs: true })), 440);
 const open4 = tall(ccard(560, chead("비용 구성", "기간 합계 · 만원", "", V2, "원", true), donut([2, 2, 2, 2, 2], 0), "", spop({ modes: "one", slots: [["색", 2, false]], lb: 0, abs: true })), 340);
 const c02 = card("02", "차트 설정 팝오버", "카드 머리 오른쪽 설정 단추를 누르면 열림.",
-  "앱 손익 최신(d77f429)과 같음. 폭 300 · 흰 바탕 · 그림자 · z 100 · 안쪽 14/16 · 칸 사이 12. 위에서부터 [차트 설정 14 굵게] → [색 방식: 한 색 · 무작위 · 크기별 (칸 높이 28 · 12/500 · 켜진 칸 #EFEEEB)] → [색 칸 줄(드롭다운 높이 34 · 폭 꽉 · 동그라미 16 · 이름 13 · 고른 색 이름 12 회색 · 아래 화살표)] → [값 표시 기본 · 없음 · 모두 (칸 높이 28)] → [처음대로]. 색 칸을 누르면 그 줄 아래로 동그라미 10개(22px · 간격 5)가 펼쳐지고, 고른 색 = 검정 테두리 2px. 카드 바깥을 누르면 닫힘.",
+  "앱 손익 최신(d77f429)과 같음. 한 틀(대표 261208 결정): 폭 320 · 안쪽 14/16 · 둥글기 12 · 그림자 0 8px 28px rgba(31,30,27,.16) + 0 0 0 1px #E3E1DC · z 100 · 칸 사이 12 · 머리 \"차트 설정\" 14/700 · 아래 \"학원 전체에 적용됩니다.\" + [기본값]. 가운데 칸만 차트마다 다름(통계: 색 방식 + 순위 색 / 손익: 색 드롭다운 + 10 동그라미). 위에서부터 [차트 설정 14 굵게] → [색 방식: 한 색 · 무작위 · 크기별 (칸 높이 28 · 12/500 · 켜진 칸 #EFEEEB)] → [색 칸 줄(드롭다운 높이 34 · 폭 꽉 · 동그라미 16 · 이름 13 · 고른 색 이름 12 회색 · 아래 화살표)] → [값 표시 기본 · 없음 · 모두 (칸 높이 28)] → [학원 전체에 적용됩니다. + 기본값]. 색 칸을 누르면 그 줄 아래로 동그라미 10개(22px · 간격 5)가 펼쳐지고, 고른 색 = 검정 테두리 2px. 카드 바깥을 누르면 닫힘.",
   well([st("매출과 비용 · 색 칸 둘(매출 펼침)", open1, 560), st("비용 구성 · 무작위 · 값 표시 모두", open2, 560)].join("")) + well([st("비용 구성 · 크기별 · 순위 칸", open3, 560), st("비용 구성 · 한 색", open4, 560)].join("")) + ul([
     "색 방식은 카드마다: 매출과 비용 = 색 칸만(방식 줄 없음) / 비용 구성 · 클래스별 매출 = 한 색 · 무작위 · 크기별 / 월별 이익 = 이익 · 손해 · 한 색 · 무작위 · 크기별. 처음 방식: 비용 구성 무작위, 월별 이익 이익 · 손해, 클래스별 매출 한 색.",
     "한 색 = 색 칸 하나(\"색\"). 무작위 = 색 칸 없이 [다시 섞기] 단추(누를 때마다 다른 순서, 처음 비용 구성 색 = 초록 · 노랑 · 빨강 · 보라 · 주황). 크기별 = 큰 값부터 \"1위 · 2위 … 나머지\" 색 칸(나머지 = 위 순위에 안 든 모두).",
     "크기별 순위 칸은 끌어서 순서를 바꿈(위아래로만). 끌면 아래에 점선 \"순위 삭제\" 칸이 생기고 거기에 놓으면 삭제(순위가 하나뿐이면 삭제 칸 없음). [+ 순위 추가](점선 · 높이 34)는 순위가 5개 미만일 때만.",
     "클래스별 매출의 \"그 밖\" 막대는 한 색 · 무작위일 때 늘 회색(#B7B5AE).",
-    "값 표시: 기본 = 마지막 달만(원 차트 범례는 비율만), 없음 = 숨김, 모두 = 모든 막대 · 점 위(원 차트 범례는 \"992 · 58%\"). \"처음대로\" = 색 · 방식 · 값 표시를 모두 되돌림.",
-    "동그라미 22px, 이름은 풍선(title) · 읽기 도구에는 \"파랑 (고름)\"으로 읽힘. 팝오버 폭 300 안에 열 개가 한 줄. 점검 261208 C20.",
+    "값 표시: 기본 = 마지막 달만(원 차트 범례는 비율만), 없음 = 숨김, 모두 = 모든 막대 · 점 위(원 차트 범례는 \"992 · 58%\"). \"기본값\" = 색 · 방식 · 값 표시를 모두 되돌림.",
+    "동그라미 22px, 이름은 풍선(title) · 읽기 도구에는 \"파랑 (고름)\"으로 읽힘. 팝오버 폭 320 안에 열 개가 한 줄. 점검 261208 C20.",
   ]), true);
 
 // ═══ 03 요약 숫자 카드 ═══
@@ -170,7 +170,7 @@ const c04 = card("04", "홈 목록 카드", "운영 > 홈 — 다가오는 수�
   "앱 기준. 카드 = 흰 바탕 · 안쪽 14/20/16. 머리 = 왼쪽 제목 15px + 부제 12px(예: \"예정 3회 · 가까운 순\"), 오른쪽 보기 전환 [목록 · 표](차트 카드 보기 단추와 같은 꼴, 대표 261208). \"모두 보기 ›\"는 카드 아래 오른쪽(누르면 그 메뉴로). 목록 줄 = [점 6px · 제목 14px / 부제 12px · 꼬리표]. 줄을 누르면 그 항목으로. 할 일만 줄 앞에 체크 칸(28px 누름 영역 · 안 네모 16px · 테두리 #8A877F, 앱·공용 체크 칸과 같음).",
   well([
     st("일반 — 다가오는 수업", hcard("다가오는 수업", "예정 3회 · 가까운 순", lessonRows), 520),
-    st("표 보기 — 다가오는 수업(칸별)", hcard("다가오는 수업", "예정 3회 · 가까운 순", [], 520, "", "표", ["클래스", "시간", "강사", "출석", "날짜"], [["중2 수학 A반", "16:00 - 17:30", "이서준", "출석 미체크", "오늘"], ["중3 영어", "18:00 - 19:30", "박하린", "출석 미체크", "오늘"], ["고1 과학", "17:00 - 18:30", "이서준", "출석 미체크", "내일"]]), 520),
+    st("표 보기 — 다가오는 수업(칸별)", hcard("다가오는 수업", "예정 3회 · 가까운 순", [], 520, "", "표", ["클래스", "시간", "강사", "출석", "날짜"], [["중2 수학 A반", "16:00–17:30", "이서준", "출석 미체크", "오늘"], ["중3 영어", "18:00–19:30", "박하린", "출석 미체크", "오늘"], ["고1 과학", "17:00–18:30", "이서준", "출석 미체크", "내일"]]), 520),
     st("할 일 — 체크 칸 · 끝남은 취소선", hcard("할 일", "남은 2건", todoRows), 520),
     st("확인할 것 — 빨강 점 = 급한 일", hcard("확인할 것", "발송 실패 · 확인 · 결재 2건", checkRows), 520),
     st("빈 상태", hcard("다가오는 상담", "잡힌 상담 0건", [], 520, "잡힌 상담이 없습니다"), 520),
@@ -188,7 +188,7 @@ const c05 = card("05", "C-P09 · C-S09와의 관계", "정리 기록.",
   tbl(["무엇", "C-P09 · C-S09", "앱 손익 · 홈(이 시트)"], [
     ["색 정하는 방식", "한 색 · 무작위 · 크기별 · 끌어 순위 — 네 가지", "같음 — 한 색 · 무작위 · 크기별(순위 끌기 · 삭제 · 추가), 월별 이익은 이익 · 손해도(앱 d77f429). 색 칸은 드롭다운 줄로 고름(02)"],
     ["색 10개", "C-S09 PAL 10색", "같음(파랑 · 주황 · 초록 · 보라 · 청록 · 분홍 · 노랑 · 빨강 · 갈색 · 회색)"],
-    ["설정 열기", "카드 머리 설정 단추", "같음 — 팝오버 폭 300"],
+    ["설정 열기", "카드 머리 설정 단추", "같음 — 팝오버 폭 320"],
     ["머리 줄", "제목 · 보기 · 설정이 한 줄(좁으면 세로로 접힘)", "wrap + 제목 nowrap 덧댐(좁은 카드 대응)"],
     ["요약 숫자 카드", "첫 칸 48px + 12개월 선, 나머지 32px", "작은 선 없음(대표 261208) — 숫자만, 증감 글자 \"지난달보다\" · \"월평균\""],
     ["보기", "막대 · 선 · 원 · 표", "막대 · 선 · 원 · 가로 막대(카드마다 일부) — 표 없음(대표 261208)"],

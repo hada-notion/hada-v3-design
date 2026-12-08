@@ -1,4 +1,4 @@
-  flash(t) { this.setState({ nt: t }); clearTimeout(this._ft); this._ft = setTimeout(() => this.setState({ nt: null }), 1800); }
+  flash(t) { this.setState({ nt: t }); clearTimeout(this._ft); this._ft = setTimeout(() => this.setState({ nt: null }), 3000); }
 
   setData() {
     const T = (text, o) => Object.assign({ t: 'T', text }, o || {});
@@ -145,7 +145,7 @@
         const inv = boss ? st.srvInv || [] : [];
         const open = !!st.cfg, brCur = st.invB && brs.some((b) => b.name === st.invB) ? st.invB : (brs[0] || {}).name;
         v.headNote = boss && Array.isArray(st.srvStaff) ? '원장 ' + st.srvStaff.filter((p) => p.role === '원장').length + ' · 강사 ' + st.srvStaff.filter((p) => p.role === '강사').length + ' · 초대 대기 ' + inv.length : me.role;
-        v.hbtns = me.role === '원장' ? [{ label: '직원 초대', exp: open, pick: () => this.setState({ cfg: !open, invM: '', invB: brCur, invE: '' }), line: accent, bg: open ? '#E8EDF8' : accent, ink: open ? accent : '#FFFFFF' }] : [];
+        v.hbtns = me.role === '원장' ? [{ label: '직원 초대', exp: open, pick: () => this.setState({ cfg: !open, invM: '', invB: brCur, invE: '' }), line: accent, bg: open ? '#E8EDF8' : accent, ink: open ? accent : '#FFFFFF', fw: open ? 500 : 700 /* 대표 261208 부품 결정 5-1 */ }] : [];
         if (open) {
           const sel = (cur, label, key) => ({ label, on: cur === label, line: cur === label ? accent : '#CFCCC5', bg: cur === label ? '#E8EDF8' : '#FFFFFF', ink: cur === label ? accent : '#2E2D29', pick: () => this.setState({ [key]: label }) });
           v.invOn = true; v.invMail = st.invM || '';
@@ -177,7 +177,7 @@
         v.footOn = true; v.footText = boss ? '로그인은 초대받은 구글 계정입니다. 초대 메일은 가지 않으니, 초대한 분께 그 구글 계정으로 로그인하라고 직접 알려 주세요.' : '직원 목록과 초대는 원장이 봅니다.';
       } else if (tabI === 0) {
         const open = !!st.cfg;
-        v.hbtns = [{ label: '직원 초대', exp: open, pick: () => this.setState({ cfg: !open, invM: '', invB: '본관', invL: '새 직원 줄', invE: '' }), line: accent, bg: open ? '#E8EDF8' : accent, ink: open ? accent : '#FFFFFF' }];
+        v.hbtns = [{ label: '직원 초대', exp: open, pick: () => this.setState({ cfg: !open, invM: '', invB: '본관', invL: '새 직원 줄', invE: '' }), line: accent, bg: open ? '#E8EDF8' : accent, ink: open ? accent : '#FFFFFF', fw: open ? 500 : 700 /* 대표 261208 부품 결정 5-1 */ }];
         if (open) {
           const sel = (cur, label, key) => ({ label, on: cur === label, line: cur === label ? accent : '#CFCCC5', bg: cur === label ? '#E8EDF8' : '#FFFFFF', ink: cur === label ? accent : '#2E2D29', pick: () => this.setState({ [key]: label }) });
           v.invOn = true; v.invMail = st.invM || '';
@@ -221,7 +221,7 @@
         v.noteOn = true; v.noteText = '표마다 칸 · 연결 · 보이는 곳을 한눈에 봅니다. 여기서 숨기는 것은 화면에서만 숨기는 것이고, 권한으로 칸을 막지는 않습니다.';
         table([['표', '1fr'], ['꼴', '96px'], ['칸', '64px'], ['연결', '2fr'], ['보이는 메뉴', '1.4fr']], D.tables.map((r) => ({ key: r[0], cells: [T(r[0], { fw: 500 }), chip(r[1], kc[r[1]][0], kc[r[1]][1]), T(r[2] + '개'), T(r[3], { ink: '#4A4842' }), T(r[4], { ink: '#4A4842' })] })));
       } else if (tabI === 1) {
-        v.hbtns = [{ label: '학원 기본으로 저장', exp: false, pick: () => this.flash('지금 메뉴를 학원 기본으로 저장했습니다'), line: '#CFCCC5', bg: '#FFFFFF', ink: '#2E2D29' }];
+        v.hbtns = [{ label: '학원 기본으로 저장', exp: false, pick: () => this.flash('지금 메뉴를 학원 기본으로 저장했습니다'), line: '#CFCCC5', bg: '#FFFFFF', ink: '#2E2D29', fw: 500 }];
         v.noteOn = true; v.noteText = '숨김을 켜면 그 하위 메뉴가 사이드 메뉴에서 빠집니다. [학원 기본으로 저장]은 전체 관리자만 누를 수 있습니다.';
         const rows = [];
         D.menu.forEach(([g, items], gi) => items.forEach((it, j) => {

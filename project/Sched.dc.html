@@ -741,7 +741,7 @@ class Component extends DCLogic {
         ev: list.slice(0, cap), more: Math.max(0, list.length - cap), moreDisp: list.length > cap ? 'block' : 'none' });
     }
     const dows = Array.from({ length: 7 }, (_, i) => { const di = (i + (st.wstart === 'mon' ? 1 : 0)) % 7; return { di, label: DOW[di], ink: di === 0 ? RED : (di === 6 ? BLUE : '#6B6962') }; }).filter(o => st.mdays === 7 || (o.di !== 0 && o.di !== 6));
-    const mk = (on, label, pick) => ({ label, on, bg: on ? accent : '#FFFFFF', ink: on ? '#FFFFFF' : '#2E2D29', weight: on ? 700 : 500, pick });
+    const mk = (on, label, pick) => ({ label, on, bg: on ? '#EFEEEB' : '#FFFFFF', ink: on ? '#1F1E1B' : '#2E2D29', weight: 500, pick /* 대표 261208 부품 결정 11: 고른 칸 = 회색 */ });
     const view = st.view;
     // 제목
     const f2 = (n) => (n < 10 ? '0' : '') + n;

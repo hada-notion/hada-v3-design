@@ -33,8 +33,8 @@
     const idxTxt = M.txt['README.md'];
     const G = idxTxt ? (L.mdIndex(idxTxt).find((g) => g.name === gName) || { who: '모두', docs: [] }) : null;
     const owner = G && G.who === '원장';
-    v.whoText = owner ? '원장만 봄' : '원장 · 강사';
-    v.whoBg = owner ? '#FDEBD9' : '#EFEEEB'; v.whoInk = owner ? '#8A4A0B' : '#2E2D29';
+    v.whoText = owner ? '원장만' : '원장 · 강사';
+    v.whoBg = '#EFEEEB'; v.whoInk = '#2E2D29';   // 대표 261208 부품 결정 15-2: 원장만 = 회색 한 꼴
     const docs = G ? G.docs : [];
     const ti = Math.min((st.mTab || {})[ss] ?? 0, Math.max(0, docs.length - 1));
     v.mtabs = docs.map((d, i) => ({ label: d.name, soon: !d.file, on: i === ti, line: i === ti ? accent : 'transparent', ink: i === ti ? '#1F1E1B' : '#6B6962', weight: i === ti ? 700 : 500,

@@ -1,7 +1,7 @@
 // node tools/parts/gen-p17.cjs <out> [height] — C-P17 선 위계
 const L = require("./parts-lib.cjs");
 const { A, INK, G, LBD, LN, BG, SEL, ERR, WARN, INFO, INFOB, RING, card, ul, st, note, page } = L;
-const AREA = "#E3E1DC", GROUP = "#D3D1CA", ROW = "#EFEEEB", CTRL = "#CFCCC5";
+const AREA = "#E3E1DC", GROUP = "#DAD8D2", ROW = "#EFEEEB", CTRL = "#CFCCC5";
 const tblRows = (rows) => `<div style="box-sizing:border-box;border:1px solid ${LBD};border-radius:12px;background:#FFFFFF;padding:4px 16px">${rows.map((r, i) => `<div style="display:flex;gap:12px;align-items:center;font-size:13px;line-height:1.6;padding:9px 0;${i < rows.length - 1 ? `border-bottom:1px solid ${ROW}` : ""}">${r.map((c, j) => `<span style="${j === r.length - 1 ? "flex:1;" : `width:${[96, 150, 0][j] || 120}px;flex:none;`}${j === 0 ? "font-weight:700;" : "color:#2E2D29;"}">${c}</span>`).join("")}</div>`).join("")}</div>`;
 const sw = (css) => `<span style="display:inline-block;width:72px;height:0;${css};vertical-align:middle"></span>`;
 const wide = (no, title, where, rule, body) => card(no, title, where, rule, body, true);
@@ -15,8 +15,8 @@ const c01 = wide("01", "선 위계 — 4단계", "모든 화면 본문(표·캘�
     ["3 행 선", `1px 실선 ${ROW}`, sw(`border-top:1px solid ${ROW}`), "같은 묶음 안 줄 사이, 캘린더 시간 줄·날짜 칸 사이, 보조창 목록 줄 사이"],
     ["4 칸 구분", "선 없음", `<span style="font-size:12px;color:${G}">여백 16px</span>`, "표의 세로 칸 사이, 보조창 안 칸 사이, 카드 안 구역 사이. 여백과 글자 크기로만 나눔"],
   ].map((r, i) => i === 0 ? r.map((c) => `<span style="color:${G};font-weight:500">${c}</span>`) : r)) + ul([
-    "<b>진한 순서: 묶음 경계(#D3D1CA) > 영역 경계(#E3E1DC) > 행 선(#EFEEEB)</b>. 영역 경계가 묶음보다 옅은 것은, 영역은 바탕색·여백이 함께 나누기 때문입니다(머리 줄 #F7F7F5, 보조창은 따로 떨어진 기둥). 표 안에서 눈에 먼저 들어와야 하는 것은 묶음입니다.",
-    "지금 쓰는 #9E9B92 · #BDBAB2(묶음 1·2단계)와 #D5D3CD는 없애고 #D3D1CA 하나로 맞춥니다. 묶음 층은 선이 시작하는 칸 위치로 이미 구분됩니다.",
+    "<b>진한 순서: 묶음 경계(#DAD8D2) > 영역 경계(#E3E1DC) > 행 선(#EFEEEB)</b>. 영역 경계가 묶음보다 옅은 것은, 영역은 바탕색·여백이 함께 나누기 때문입니다(머리 줄 #F7F7F5, 보조창은 따로 떨어진 기둥). 표 안에서 눈에 먼저 들어와야 하는 것은 묶음입니다.",
+    "지금 쓰는 #9E9B92 · #BDBAB2(묶음 1·2단계)와 #D5D3CD는 없애고 #DAD8D2 하나로 맞춥니다(대표 261208 결정: 묶음 경계는 #DAD8D2, 단축키 상자 테두리 #D3D1CA는 그대로). 묶음 층은 선이 시작하는 칸 위치로 이미 구분됩니다.",
     "세로선은 쓰지 않습니다(캘린더 날짜 칸·시간 축 경계만 예외로 행 선 색).",
   ]));
 
@@ -52,7 +52,7 @@ const hd = `<div style="display:flex;background:${BG};border-bottom:1px solid ${
 const tr = (c, line, from, bg, act) => { const ws = [110, 80, 150, 120]; let x = 0; for (let i = 0; i < from; i++) x += ws[i]; return `<div style="position:relative;display:flex;background:${bg || "#FFFFFF"};${act ? `box-shadow:inset 0 0 0 2px ${A};` : ""}"><div style="position:absolute;left:${x}px;right:0;top:0;border-top:1px solid ${line}"></div>${c.map((v, i) => `<div style="width:${ws[i]}px;padding:9px 12px;box-sizing:border-box;font-size:13px;${i < 2 ? "font-weight:600;color:#2E2D29;" : i === 2 ? "font-weight:500;" : `color:${G};`}">${v}</div>`).join("")}</div>`; };
 const before = hd + tr(["서현중", "중2", "김서연", "재원"], ROW, 0) + tr(["", "", "고하준", "재원"], ROW, 2) + tr(["", "중3", "윤민준", "재원"], "#BDBAB2", 1, "#FFFFFF", true) + tr(["", "", "남궁도윤", "등록 보류"], ROW, 2) + tr(["한빛고", "고1", "권지우", "재원"], "#9E9B92", 0, "#F7F9FD") + tr(["", "", "강하은", "퇴원"], ROW, 2, "#F7F9FD");
 const after = hd + tr(["서현중", "중2", "김서연", "재원"], ROW, 0) + tr(["", "", "고하준", "재원"], ROW, 2) + tr(["", "중3", "윤민준", "재원"], GROUP, 1, "#FFFFFF", true) + tr(["", "", "남궁도윤", "등록 보류"], ROW, 2) + tr(["한빛고", "고1", "권지우", "재원"], GROUP, 0, "#F7F9FD") + tr(["", "", "강하은", "퇴원"], ROW, 2, "#F7F9FD");
-const c04 = wide("04", "전 · 후 — 묶은 표 (학교 › 학년)", "학생 표를 학교·학년으로 묶었을 때(C-S04).", "전: 묶음 층마다 다른 회색 3개 + 머리 선 + 행 선 + 활성 테두리 = 선 5종. 후: 묶음 경계 #D3D1CA 하나(층은 시작 위치), 행 선, 머리 선 — 위계 선 3종 + 상태 선 1종.",
+const c04 = wide("04", "전 · 후 — 묶은 표 (학교 › 학년)", "학생 표를 학교·학년으로 묶었을 때(C-S04).", "전: 묶음 층마다 다른 회색 3개 + 머리 선 + 행 선 + 활성 테두리 = 선 5종. 후: 묶음 경계 #DAD8D2 하나(층은 시작 위치), 행 선, 머리 선 — 위계 선 3종 + 상태 선 1종.",
   `<div style="margin-top:4px;background:${BG};border-radius:12px;padding:20px;display:flex;gap:40px;flex-wrap:wrap">${T(before, "전 · 지금 앱")}${T(after, "후 · 위계 적용")}</div>` + ul([
     "후에서 한빛고 줄(1단계 바뀜)과 중3 줄(2단계 바뀜)은 같은 색이고, 선이 어디서 시작하는지(학교 칸부터 / 학년 칸부터)로 층을 읽습니다.",
     "활성 테두리(2px 파랑)는 위계 선 위에 덧그려서 아래 선 색이 바뀌어 보이지 않게 합니다.",
@@ -76,7 +76,7 @@ const c07 = wide("07", "지금 디자인 파일에 쓰인 선 (주요 7개 파�
     [`1px ${ROW}`, "위·아래·왼쪽", "103", "행 선 — 맞음. 단 Sched·CalParts 날짜 칸 왼쪽 선 일부"],
     [`1px ${AREA}`, "테두리·위·아래·오른쪽·왼쪽", "171", "카드·영역 경계 — 맞음"],
     [`1px dashed ${CTRL}`, "테두리", "25", "빈 자리·추가 자리 — 맞음"],
-    ["<b>1px #9E9B92 · #BDBAB2 · #D3D1CA · #D5D3CD</b>", "위(묶음)", "4종", "<b>묶음 층마다 다른 회색 → #D3D1CA 하나</b>"],
+    ["<b>1px #9E9B92 · #BDBAB2 · #DAD8D2 · #D5D3CD</b>", "위(묶음)", "4종", "<b>묶음 층마다 다른 회색 → #DAD8D2 하나</b>"],
     ["<b>1px #F1F0ED</b>", "왼쪽·점선 위", "3", "<b>캘린더 날짜 칸·30분 → #EFEEEB / 없음</b>"],
     ["<b>1px dashed #8D8A82</b>", "위", "2", "<b>시간 줄 점선 → 행 선 실선 또는 없음</b>"],
     ["<b>1.5px 파랑</b>", "테두리", "2", "<b>검색칸 열림·체크박스 → 1px 파랑 + 3px 링(포커스)</b>"],
@@ -89,8 +89,8 @@ const c07 = wide("07", "지금 디자인 파일에 쓰인 선 (주요 7개 파�
 const c08 = wide("08", "어긋난 곳 — 고칠 목록 (수정은 앱 화면 세션)", "지금 화면 파일. 줄 번호는 261208 main 기준.", "파일 · 위치 · 지금 값 → 바꿀 값.",
   tblRows([
     ["파일", "위치", "지금 → 바꿀 값"],
-    ["Screens", "1459 묶음 경계 lay(...)", "['#9E9B92','#BDBAB2','#D3D1CA'][dk] → 모두 '#D3D1CA' (시작 위치 계산은 그대로)"],
-    ["Screens", "1459 lc", "'#D5D3CD' → '#D3D1CA'"],
+    ["Screens", "1459 묶음 경계 lay(...)", "['#9E9B92','#BDBAB2','#DAD8D2'][dk] → 모두 '#DAD8D2' (시작 위치 계산은 그대로)"],
+    ["Screens", "1459 lc", "'#D5D3CD' → '#DAD8D2'"],
     ["Screens", "134 검색칸 열림", "border:1.5px solid 파랑 → 1px solid 파랑 + box-shadow 0 0 0 3px #DCE5F8"],
     ["Screens", "177 팝오버 묶음 제목", "border-left:3px solid 파랑 → 없음(글자 12px 700 그대로)"],
     ["Screens", "346 안내 상자", "border 1px #D5DEF3 → 없음(바탕 #EEF2FB만) 또는 1px #E3E1DC"],
@@ -99,9 +99,9 @@ const c08 = wide("08", "어긋난 곳 — 고칠 목록 (수정은 앱 화면 �
     ["Attendance", "158 시간 줄", "1px dashed #8D8A82 → 1px solid #EFEEEB(또는 없음)"],
     ["Attendance", "161 30분 줄", "1px dashed #F1F0ED → 없음"],
     ["CalParts", "122 견본 시간 줄", "1px dashed #8D8A82 → 1px solid #EFEEEB"],
-    ["TableParts", "07 묶음 규칙 글", "\"1단계 #9E9B92 · 2단계 #BDBAB2 · 3단계 #D3D1CA\" → \"모든 층 #D3D1CA, 층은 시작 위치로\" (이 세션이 고침)"],
+    ["TableParts", "07 묶음 규칙 글", "\"1단계 #9E9B92 · 2단계 #BDBAB2 · 3단계 #DAD8D2\" → \"모든 층 #DAD8D2, 층은 시작 위치로\" (이 세션이 고침)"],
     ["보조창들", "Screens·Sched 구분 div", "칸 사이 1px #EFEEEB/#E3E1DC div → 없음(여백 16px), 머리 아래·저장 줄 위만 #E3E1DC"],
   ].map((r, i) => i === 0 ? r.map((c) => `<span style="color:${G};font-weight:500">${c}</span>`) : r)));
 
-L.fs.writeFileSync(process.argv[2], page("C-P17 · 선 위계", "C-P17 · 선 위계 — 영역 · 묶음 · 행 · 칸 + 상태 선", "선은 \"나눔이 클수록 진하게\". 위계 선 3색(#E3E1DC · #D3D1CA · #EFEEEB) + 칸은 선 없이 여백. 선택·포커스·오류 같은 상태 선은 위계 밖에서 덧그립니다. 부품 테두리(누르는 것 #CFCCC5)와 점선(빈 자리)도 따로. 열린 사각형 규칙은 CalParts 13번.", [c01, c02, c03, c04, c05, c06, c07, c08].join("\n"), process.argv[3] || 3000));
+L.fs.writeFileSync(process.argv[2], page("C-P17 · 선 위계", "C-P17 · 선 위계 — 영역 · 묶음 · 행 · 칸 + 상태 선", "선은 \"나눔이 클수록 진하게\". 위계 선 3색(#E3E1DC · #DAD8D2 · #EFEEEB) + 칸은 선 없이 여백. 선택·포커스·오류 같은 상태 선은 위계 밖에서 덧그립니다. 부품 테두리(누르는 것 #CFCCC5)와 점선(빈 자리)도 따로. 열린 사각형 규칙은 CalParts 13번.", [c01, c02, c03, c04, c05, c06, c07, c08].join("\n"), process.argv[3] || 3000));
 console.log("ok");

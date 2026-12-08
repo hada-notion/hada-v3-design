@@ -20,14 +20,14 @@ const week = (cols, o = {}) => {
 const c01 = card("01", "수업 블록 — 종류", "일정 > 캘린더(주간·하루) · 출결 시간선 · 학생 보조창 시간표.",
   "모양은 CalParts 수업 블록(L01·L02·L04) 그대로: 반 색 옅은 바탕 + 왼쪽 띠 3px + 이름(12px·700) + 시간(11px). 종류는 색이 아니라 꼬리표로 더함(색 = 반, 꼬리표 = 이번에 무슨 일).",
   well([
-    st("정규(시간표에서 생김)", blk({ t: "중2 수학 A반", s: "16:00 - 17:30 · 8명", w: 190, h: 64, icon: "repeat" }), 190),
-    st("개별(1:1 세션)", blk({ t: "개별 수업 · 고하준", s: "17:00 - 17:50", c: "orange", w: 190, h: 64, icon: "user" }), 190),
+    st("정규(시간표에서 생김)", blk({ t: "중2 수학 A반", s: "16:00–17:30 · 8명", w: 190, h: 64, icon: "repeat" }), 190),
+    st("개별(1:1 세션)", blk({ t: "개별 수업 · 고하준", s: "17:00–17:50", c: "orange", w: 190, h: 64, icon: "user" }), 190),
     st("같은 시간 여러 클래스 — 한 블록", blk({ t: "18:00 개별수업 묶음", s: "클래스 3 · 학생 5", c: "blue", w: 190, h: 64, icon: "users" }), 190),
-    st("보강 시간(클래스 비움)", blk({ t: "보강 시간", s: "18:00 - 19:00 · 여러 반 2/4", c: "purple", w: 190, h: 72, tag: T.mk }), 190),
-    st("휴강", blk({ t: "중2 수학 A반", s: "16:00 - 17:30", off: true, w: 190, h: 72, tag: T.off }), 190),
-    st("이 주만 옮김(새 자리)", blk({ t: "중2 수학 A반", s: "17:00 - 18:30", w: 190, h: 72, tag: T.move }), 190),
-    st("시간만 바뀜", blk({ t: "중3 영어", s: `<s style="color:${PH}">16:00</s> 16:30 - 18:00`, c: "purple", w: 190, h: 72, tag: T.time }), 190),
-    st("선택됨", blk({ t: "중2 수학 A반", s: "16:00 - 17:30 · 8명", w: 190, h: 64, sel: true, icon: "repeat" }), 190),
+    st("보강 시간(클래스 비움)", blk({ t: "보강 시간", s: "18:00–19:00 · 여러 반 2/4", c: "purple", w: 190, h: 72, tag: T.mk }), 190),
+    st("휴강", blk({ t: "중2 수학 A반", s: "16:00–17:30", off: true, w: 190, h: 72, tag: T.off }), 190),
+    st("이 주만 옮김(새 자리)", blk({ t: "중2 수학 A반", s: "17:00–18:30", w: 190, h: 72, tag: T.move }), 190),
+    st("시간만 바뀜", blk({ t: "중3 영어", s: `<s style="color:${PH}">16:00</s> 16:30–18:00`, c: "purple", w: 190, h: 72, tag: T.time }), 190),
+    st("선택됨", blk({ t: "중2 수학 A반", s: "16:00–17:30 · 8명", w: 190, h: 64, sel: true, icon: "repeat" }), 190),
   ].join("")) + ul([
     "반복 아이콘 = 클래스 시간표에서 매주 생긴 수업. 사람 아이콘 = 개별, 두 사람 = 같은 시간 여러 클래스를 한 블록으로 묶은 것(3.0 A안: 데이터는 클래스별 수업 그대로, 화면에서만 묶음. 블록에 학생을 넣으면 그 학생의 등록 클래스로 들어감).",
     "보강 시간 = 클래스 없이 잡은 수업(여러 반 학생, 자리 n/정원). 보라 꼬리표 \"보강\" — 출결 C-P18 꼬리표와 같은 색.",
@@ -38,15 +38,15 @@ const c01 = card("01", "수업 블록 — 종류", "일정 > 캘린더(주간·�
 // 02 계획 vs 실제
 const planOn = week([
   { d: "월 7", items: [{ top: 2, ghost: true, t: "중2 수학 A반", s: "화 17:00로 옮김", h: 70 }] },
-  { d: "화 8", items: [{ top: 50, t: "중2 수학 A반", s: "17:00 - 18:30", h: 70, tag: T.move }] },
-  { d: "수 9", items: [{ top: 2, t: "중2 수학 A반", s: "16:00 - 17:30", h: 70, off: true, tag: T.off }] },
-  { d: "토 12", items: [{ top: 2, t: "보강 시간", s: "16:00 - 17:00 · 2/4", h: 46, c: "purple", tag: "" }, { top: 52, t: "", s: "", h: 0, ghost: false, c: "gray" }].slice(0, 1) },
+  { d: "화 8", items: [{ top: 50, t: "중2 수학 A반", s: "17:00–18:30", h: 70, tag: T.move }] },
+  { d: "수 9", items: [{ top: 2, t: "중2 수학 A반", s: "16:00–17:30", h: 70, off: true, tag: T.off }] },
+  { d: "토 12", items: [{ top: 2, t: "보강 시간", s: "16:00–17:00 · 2/4", h: 46, c: "purple", tag: "" }, { top: 52, t: "", s: "", h: 0, ghost: false, c: "gray" }].slice(0, 1) },
 ]);
 const planOff = week([
   { d: "월 7", items: [] },
-  { d: "화 8", items: [{ top: 50, t: "중2 수학 A반", s: "17:00 - 18:30", h: 70, tag: T.move }] },
-  { d: "수 9", items: [{ top: 2, t: "중2 수학 A반", s: "16:00 - 17:30", h: 70, off: true, tag: T.off }] },
-  { d: "토 12", items: [{ top: 2, t: "보강 시간", s: "16:00 - 17:00 · 2/4", h: 46, c: "purple" }] },
+  { d: "화 8", items: [{ top: 50, t: "중2 수학 A반", s: "17:00–18:30", h: 70, tag: T.move }] },
+  { d: "수 9", items: [{ top: 2, t: "중2 수학 A반", s: "16:00–17:30", h: 70, off: true, tag: T.off }] },
+  { d: "토 12", items: [{ top: 2, t: "보강 시간", s: "16:00–17:00 · 2/4", h: 46, c: "purple" }] },
 ]);
 const seg = (on) => `<div style="display:inline-flex;border:1px solid ${BD};border-radius:6px;overflow:hidden;font-size:12px">${["실제", "계획과 비교"].map((t) => `<span style="padding:5px 12px;${t === on ? `background:${SEL};color:${A};font-weight:700;` : `color:${GRAY};`}">${t}</span>`).join(`<span style="width:1px;background:${BD}"></span>`)}</div>`;
 const c02 = card("02", "계획 vs 실제 — 캘린더에서", "일정 > 캘린더 주간·하루, 보기 팝오버 \"계획과 비교\".",
@@ -79,12 +79,12 @@ const c04 = card("04", "계획 vs 실제 — 목록에서", "수업 목록(표) 
   "표에 계획·실제 두 열. 같으면 실제 칸은 \"그대로\"(회색). 다르면 실제 칸 검정 + 꼬리표. \"바뀐 수업만\" 필터 칩이 기본으로 켜진 보기 하나를 둠.",
   `<div style="display:flex;gap:6px">${L.chip("바뀐 수업만", "on")}${L.chip("이번 주", "rest")}</div>` +
   tbl(["날짜", "수업", "계획", "실제", "차이"], [
-    diffRow("12/7 월", "중2 수학 A반", "16:00-17:30", `<span style="color:${PH}">-</span>`, T.move),
-    diffRow("12/8 화", "중2 수학 A반", `<span style="color:${PH}">-</span>`, "17:00-18:30", T.move),
-    diffRow("12/9 수", "중2 수학 A반", "16:00-17:30", `<span style="color:${G};text-decoration:line-through">16:00-17:30</span>`, T.off),
-    diffRow("12/10 목", "중3 영어", "16:00-17:30", "16:30-18:00", T.time),
-    diffRow("12/12 토", "보강 시간", `<span style="color:${PH}">-</span>`, "16:00-17:00", T.mk),
-    diffRow("12/11 금", "고1 과학", "16:00-17:30", `<span style="color:${G}">그대로</span>`, ""),
+    diffRow("12/7 월", "중2 수학 A반", "16:00–17:30", `<span style="color:${PH}">-</span>`, T.move),
+    diffRow("12/8 화", "중2 수학 A반", `<span style="color:${PH}">-</span>`, "17:00–18:30", T.move),
+    diffRow("12/9 수", "중2 수학 A반", "16:00–17:30", `<span style="color:${G};text-decoration:line-through">16:00–17:30</span>`, T.off),
+    diffRow("12/10 목", "중3 영어", "16:00–17:30", "16:30–18:00", T.time),
+    diffRow("12/12 토", "보강 시간", `<span style="color:${PH}">-</span>`, "16:00–17:00", T.mk),
+    diffRow("12/11 금", "고1 과학", "16:00–17:30", `<span style="color:${G}">그대로</span>`, ""),
   ], [74, 100, 108, 112, 100]) + note("옮긴 수업은 원래 날짜 줄(계획만)과 새 날짜 줄(실제만) 두 줄이 같은 꼬리표로 짝을 이룸. 한 줄을 누르면 짝 줄도 옅은 파랑."));
 
 // 05 출처 칩
@@ -109,12 +109,12 @@ const c05 = card("05", "일정 출처 칩", "수업·일정 보조창 제목 아
   ]));
 
 // 06 보조창 머리 — 계획·실제 두 줄
-const asideHead = `<div style="width:400px;box-sizing:border-box;background:#FFFFFF;border:1px solid ${LBD};border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px;font-weight:700;flex:1">중2 수학 A반</span>${src("move")}</div><div style="display:flex;flex-direction:column;gap:4px;font-size:13px"><div style="display:flex;gap:10px"><span style="width:40px;color:${G}">실제</span><b style="font-weight:500">12월 8일 (화) 17:00 - 18:30</b>${T.move}</div><div style="display:flex;gap:10px;color:${G}"><span style="width:40px">계획</span><span>12월 7일 (월) 16:00 - 17:30 · 시간표</span></div></div><div style="display:flex;gap:8px">${btn("원래대로", "line", { icon: "undo" })}${btn("수업 안내 전송 · 6명", "pri", { icon: "send" })}</div></div>`;
-const asideSame = `<div style="width:400px;box-sizing:border-box;background:#FFFFFF;border:1px solid ${LBD};border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px;font-weight:700;flex:1">고1 과학</span>${src("tt")}</div><div style="display:flex;gap:10px;font-size:13px"><span style="width:40px;color:${G}">일시</span><b style="font-weight:500">12월 11일 (금) 16:00 - 17:30</b></div></div>`;
+const asideHead = `<div style="width:400px;box-sizing:border-box;background:#FFFFFF;border:1px solid ${LBD};border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px;font-weight:700;flex:1">중2 수학 A반</span>${src("move")}</div><div style="display:flex;flex-direction:column;gap:4px;font-size:13px"><div style="display:flex;gap:10px"><span style="width:40px;color:${G}">실제</span><b style="font-weight:500">12월 8일 (화) 17:00–18:30</b>${T.move}</div><div style="display:flex;gap:10px;color:${G}"><span style="width:40px">계획</span><span>12월 7일 (월) 16:00–17:30 · 시간표</span></div></div><div style="display:flex;gap:8px">${btn("원래대로", "line", { icon: "undo" })}${btn("수업 안내 전송 · 6명", "pri", { icon: "send" })}</div></div>`;
+const asideSame = `<div style="width:400px;box-sizing:border-box;background:#FFFFFF;border:1px solid ${LBD};border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px;font-weight:700;flex:1">고1 과학</span>${src("tt")}</div><div style="display:flex;gap:10px;font-size:13px"><span style="width:40px;color:${G}">일시</span><b style="font-weight:500">12월 11일 (금) 16:00–17:30</b></div></div>`;
 const c06 = card("06", "수업 보조창 머리 — 계획·실제", "수업 블록·목록 줄을 눌러 여는 보조창 맨 위.",
   "계획과 다르면 \"실제\"·\"계획\" 두 줄, 같으면 \"일시\" 한 줄. 다를 때만 \"원래대로\"(계획으로 되돌림, 휴강·보강은 없음).",
   well([st("이 주만 옮김", asideHead), st("그대로", asideSame)].join(""), true) + ul([
-    "\"원래대로\"를 누르면 확인 없이 되돌리고 토스트 \"원래대로 돌렸습니다 · 되돌리기\"(10초). 이미 안내를 보냈으면 먼저 묻기: \"수업 일정 안내를 이미 보냈습니다. 다시 안내할까요?\"",
+    "\"원래대로\"를 누르면 확인 없이 되돌리고 토스트 \"원래대로 돌렸습니다 · 되돌리기\"(한 건이라 5초 — 대표 261208 결정: 글만 3초 · 되돌리기 5초 · 많은 건 10초). 이미 안내를 보냈으면 먼저 묻기: \"수업 일정 안내를 이미 보냈습니다. 다시 안내할까요?\"",
     "수업 안내 버튼·현황은 C-P23 05 그대로.",
   ]));
 
