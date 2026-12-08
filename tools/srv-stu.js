@@ -1,5 +1,5 @@
   // ── 학생 화면 서버 모드(tools/srv-stu.js, build-app INJ stu) — 보기 '학생목록' ──
-  // 맡는 칸: 이름 · 학교 · 학년(생년월일 계산 + 보정) · 생년월일 · 문의일 · 학생번호(학생 연락처) · 보류 · 보호자 번호(어머니 · 아버지 · 기타) · 우선 연락, 상태는 서버 계산 그대로.
+  // 맡는 칸: 이름 · 학교 · 학년(생년월일 계산 + 보정, 생년월일 없으면 고른 학년 기준 해) · 생년월일 · 문의 일시 · 학생번호(학생 연락처) · 보류 · 보호자 번호(어머니 · 아버지 · 기타) · 우선 연락, 상태는 서버 계산 그대로.
   // 관은 새 학생일 때만 고름(옮기기는 서버가 따로). 기록 · 등록 탭은 여기서 다루지 않음.
   // 서버에 없는 칸(성별 · 주소 · 형제/자매 · 문의 경로 · 희망 시작일)은 서버 모드 보조창에서 숨김.
   srvSlice() { return '학생목록'; }
@@ -13,7 +13,7 @@
       gp[K] = G[K].ph || ''; if (K === '기타') rel = rv; if (G[K].pri) { pr = K; pp = gp[K]; } });
     const gid = C['보호자'] ? C['보호자'].v || null : null;
     return { k0: 'srv:' + x.row, sid: x.row, srv: C, st0: T('상태'), name: T('이름'), school: T('학교'), grade: T('학년'), reg: '', att: '', enr: [], regCount: 0, hold: h === true || h === 'true',
-      gid, gc: G, gp, rel, pr, f: { '관': T('관') }, ex: ['', ds('생년월일'), T('학생번호'), pp, pr === '기타' ? rel : pr, ds('문의일'), '', '', '', ''] };
+      gid, gc: G, gp, rel, pr, f: { '관': T('관') }, ex: ['', ds('생년월일'), T('학생번호'), pp, pr === '기타' ? rel : pr, this.srvDt(T('문의일')), '', '', '', ''] };
   }
   // 보호자 번호 · 우선 연락 고치기 → 서버 일(차례대로). 보호자가 없으면 보호자를 만들고 학생에 이음(창구 문서 5-4)
   srvGpSteps(r, e, O0) {
@@ -41,6 +41,20 @@
         return call({ op: 'create', items: [{ t: 'guardian_contacts', values: V }] }); });
     });
     return S;
+  }
+  // 문의 일시(서버 timestamptz, 예 '2026-12-08 05:30:00+00') → 화면 'YYYY/MM/DD HH:MM'(이 PC 시각). 날짜만 온 옛 값은 날짜만
+  srvDt(v) { const s = String(v || '').trim(); if (!s) return ''; if (/^\d{4}-\d\d-\d\d$/.test(s)) return s.replace(/-/g, '/');
+    const d = new Date(s.replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00')); if (isNaN(d)) return ''; const p = (x) => String(x).padStart(2, '0');
+    return d.getFullYear() + '/' + p(d.getMonth() + 1) + '/' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+  // 화면 'YYYY.MM.DD HH:MM'(시각 없으면 0시) → 서버로 보낼 시각(ISO, 이 PC 시각 기준)
+  srvTs(v) { const m = /^(\d{4})\D(\d{1,2})\D(\d{1,2})(?:\D+(\d{1,2}):(\d{2}))?/.exec(String(v || '').trim()); if (!m) return null;
+    const d = new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)); return isNaN(d) ? null : d.toISOString(); }
+  // 학년 고르기 → 저장할 칸(열여섯째 판): 생년월일이 있으면 학년보정, 없으면 학년기준(= 학년도 − 학년 번호, 해마다 3월에 올라감)
+  srvGradeJob(bd, label) {
+    const m = /^(초|중|고)([1-6])$/.exec(String(label || '')); if (!m) return null;
+    const n = { 초: 0, 중: 6, 고: 9 }[m[1]] + +m[2], d = new Date(), sy = d.getFullYear() - (d.getMonth() < 2 ? 1 : 0);
+    if (this.srvYmd(bd)) return { col: '학년보정', c: 'grade_adjust', val: this.srvGradeAdj(bd, label) };
+    return { col: '학년기준', c: 'grade_from', val: sy - n };
   }
   // 학년 고르기 → 학년 보정 값. 서버 학년 = 학년도(3월에 넘어감) − 태어난 해 − 6 + 보정(초1 = 1 … 고3 = 12)
   srvGradeAdj(bd, label) {
@@ -75,9 +89,8 @@
         if (String(e.school || '').trim() !== String(O0.school || '').trim()) put('학교', String(e.school || '').trim() || null);
         // 학년은 계산 칸 — 고른 학년이 되도록 보정만 고침(생년월일이 없으면 못 맞춤)
         let gSay = '';
-        if (e.grade && e.grade !== O0.grade) { const a = this.srvGradeAdj(e.bd, e.grade); if (a === undefined) gSay = ' · 학년은 생년월일을 적어야 맞춰집니다';
-          else if (a !== ((C['학년보정'] || {}).v ?? null)) put('학년보정', a); }
-        if (e.iq !== O0.iq) put('문의일', this.srvYmd(e.iq));
+        if (e.grade && e.grade !== O0.grade) { const g = this.srvGradeJob(e.bd, e.grade); if (g && String(g.val ?? '') !== String((C[g.col] || {}).v ?? '')) put(g.col, g.val); }
+        if (e.iq !== O0.iq) put('문의일', this.srvTs(e.iq));
         if (e.sp !== O0.sp) put('학생번호', String(e.sp || '').trim() || null);
         if (e.noEnr && !!e.hold !== !!O0.hold) put('보류', e.hold ? 'true' : 'false');
         const GS = this.srvGpSteps(r, e, O0);
@@ -101,10 +114,10 @@
           this.setState({ lx: L3, nwId: nid }); const i = this.stuData().findIndex((x) => x.nid === nid); this.setState({ row: i, none: i < 0, aside: i >= 0, dtab: 0 }); this.notice(msg); };
         const br = this.srvBrs().find((x) => x.name === b.br) || this.srvBrDef();
         if (!br) { reopen('볼 수 있는 관이 없어 추가하지 못했습니다'); return; }
-        const V = { name: b.name, branch_id: br.id }, bd = this.srvYmd(b.bd), iq = this.srvYmd(b.iq), sp = String(b.sp || '').trim();
-        if (bd) V.birth = bd; if (iq) V.inquired_on = iq; if (sp) V.phone = sp; if (hold) V.on_hold = 'true';
+        const V = { name: b.name, branch_id: br.id }, bd = this.srvYmd(b.bd), iq = this.srvTs(b.iq), sp = String(b.sp || '').trim();
+        if (bd) V.birth = bd; if (iq) V.inquired_at = iq; if (sp) V.phone = sp; if (hold) V.on_hold = 'true';
         if (String(b.school || '').trim()) V.school = String(b.school).trim();
-        { const a = this.srvGradeAdj(b.bd, b.grade); if (a) V.grade_adjust = String(a); }
+        { const g = this.srvGradeJob(b.bd, b.grade); if (g && g.val != null) V[g.c] = String(g.val); }
         // 보호자 번호를 적었으면 보호자 + 연락처를 같은 묶음으로(하나라도 틀리면 모두 되돌림). 우선 연락 = 고른 관계
         const GK = this.GK(), gp = b.gp || {}, IT = [];
         const gs = GK.filter((K) => String(gp[K] || '').trim()), pk = GK.includes(b.pr) ? b.pr : (b.pr ? '기타' : gs[0] || '');
