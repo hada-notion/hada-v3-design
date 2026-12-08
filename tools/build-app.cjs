@@ -88,9 +88,28 @@ const send=(m)=>{ try{ parent.postMessage(Object.assign({hada:1,from:ID},m),'*')
 const LOC=${JSON.stringify(LOC)}, BASE=JSON.parse(JSON.stringify((()=>{ const o={}; LOC.forEach(k=>{ if(comp.state[k]!==undefined) o[k]=comp.state[k]; }); return o; })()));
 const encV=v=>v===true?'true':v===false?'false':v===null?'null':typeof v==='number'?String(v):typeof v==='string'?v:JSON.stringify(v);
 const decV=s=>{ if(s==='true') return true; if(s==='false') return false; if(s==='null') return null; if(/^-?\\d+(\\.\\d+)?$/.test(s)) return Number(s); if(/^[\\[{]/.test(s)) return JSON.parse(s); return s; };
-const locOf=()=>{ const st=comp.state; return LOC.filter(k=>st[k]!==undefined&&(k!=='sel'||Array.isArray(st[k]))&&JSON.stringify(st[k])!==JSON.stringify(BASE[k])).map(k=>k+'='+encodeURIComponent(encV(st[k]))).join('&'); };
+/* 고유 아이디(대표 261208 "줄 번호 말고 고유 아이디로"): 순서 번호 대신 그 데이터의 열쇠를 주소에 — 데이터 순서가 바뀌거나 줄이 늘어도 같은 줄이 열림.
+   표 줄 row → id=열쇠(rowKey: 새 줄은 nid, 처음부터 있던 줄은 처음 이름) · 출결 고른 학생 sel → lk=수업(클래스 이름 + 시간, 그날 하나) & sk=학생 이름 · 출결 고른 수업 clsSel → ck=수업 */
+const IDK=['id','lk','sk','ck'], LKEY=l=>l&&l.name?l.name+' '+l.t:'';
+const attLs=(st)=>{ try{ return typeof comp.attDay==='function'?(comp.attDay(st)||[]):null; }catch(e){ return null; } };
+const toIds=(st, ks)=>{ const out=[]; let L; const ls=()=>L!==undefined?L:(L=attLs(st));
+  ks.forEach(k=>{
+    if(k==='row'&&typeof st.row==='number'&&typeof comp.stuData==='function'&&typeof comp.rowKey==='function'){ const r=comp.stuData()[st.row], key=r&&comp.rowKey(r); if(key){ out.push('id='+encodeURIComponent(key)); return; } }
+    if(k==='sel'&&Array.isArray(st.sel)&&ls()){ const l=ls()[st.sel[0]], w=l&&l.who&&l.who[st.sel[1]]; if(l&&w&&LKEY(l)){ out.push('lk='+encodeURIComponent(LKEY(l)),'sk='+encodeURIComponent(w[0])); return; } }
+    if(k==='clsSel'&&typeof st.clsSel==='number'&&ls()){ const l=ls()[st.clsSel]; if(LKEY(l)){ out.push('ck='+encodeURIComponent(LKEY(l))); return; } }
+    out.push(k+'='+encodeURIComponent(encV(st[k]))); });
+  return out; };
+/* 주소의 열쇠를 지금 데이터의 자리로: 없는 열쇠면 null(→ 첫 화면) */
+const fromIds=(ids, o)=>{ if(ids.id!=null){ if(typeof comp.stuData!=='function'||typeof comp.rowKey!=='function') return null; const i=comp.stuData().findIndex(r=>comp.rowKey(r)===ids.id); if(i<0) return null; o.row=i; }
+  if(ids.lk!=null||ids.sk!=null||ids.ck!=null){ const L=attLs(Object.assign({}, comp.state, {dayOff:'dayOff' in o?o.dayOff:(BASE.dayOff||0)})); if(!L) return null;
+    if(ids.ck!=null){ const i=L.findIndex(l=>LKEY(l)===ids.ck); if(i<0) return null; o.clsSel=i; }
+    if(ids.lk!=null||ids.sk!=null){ if(ids.lk==null||ids.sk==null) return null; const li=L.findIndex(l=>LKEY(l)===ids.lk), si=li<0?-1:(L[li].who||[]).findIndex(w=>w[0]===ids.sk); if(si<0) return null; o.sel=[li,si]; } }
+  return o; };
+const locOf=()=>{ const st=comp.state; return toIds(st, LOC.filter(k=>st[k]!==undefined&&(k!=='sel'||Array.isArray(st[k]))&&JSON.stringify(st[k])!==JSON.stringify(BASE[k]))).join('&'); };
 /* 주소 값 읽기: 모르는 키·꼴이 다른 값이면 null(→ 첫 화면) */
-const locParse=(q)=>{ const o={}; try{ for(const p of String(q||'').split('&').filter(Boolean)){ const i=p.indexOf('='), k=i<0?p:p.slice(0,i), v=decV(decodeURIComponent(i<0?'':p.slice(i+1)));
+const locParse=(q)=>{ const o={}, ids={}; try{ for(const p of String(q||'').split('&').filter(Boolean)){ const i=p.indexOf('='), k=i<0?p:p.slice(0,i);
+    if(IDK.indexOf(k)>=0){ const r=decodeURIComponent(i<0?'':p.slice(i+1)); if(!r||r.length>200||k in ids) return null; ids[k]=r; continue; }
+    const v=decV(decodeURIComponent(i<0?'':p.slice(i+1)));
     if(LOC.indexOf(k)<0) return null; const b=BASE[k];
     if(k==='sel'&&!(Array.isArray(b)&&Array.isArray(v)&&v.length===b.length&&v.every(x=>Number.isInteger(x)&&x>=0))) return null;
     if(typeof v==='number'&&(!Number.isFinite(v)||Math.abs(v)>99999)) return null;
@@ -98,7 +117,7 @@ const locParse=(q)=>{ const o={}; try{ for(const p of String(q||'').split('&').f
     if(Array.isArray(b)!==Array.isArray(v)&&b!=null&&v!=null) return null;
     if(typeof v==='string'&&!/^[A-Za-z0-9_가-힣 .-]{1,40}$/.test(v)) return null;
     if(typeof v==='number'&&(!Number.isInteger(v)||(v<0&&k!=='a'&&k!=='dayOff'))) return null;
-    o[k]=v; } }catch(e){ return null; } return o; };
+    o[k]=v; } return fromIds(ids, o); }catch(e){ return null; } };
 /* 적용 전 확인: 없는 줄(표 엔진 데이터 수)·없는 탭(학생 표 탭 줄 수)·그 값으로 그리면 오류 → false */
 const locOk=(q, nx)=>{ if(!q) return false; try{
   if(typeof q.row==='number'&&typeof comp.stuData==='function'){ const n=comp.stuData().length; if(q.row>=n) return false; }
@@ -365,7 +384,7 @@ const routeOf=(hash)=>{ const s=String(hash||'').split('#').join(''), qi=s.index
   const p=(qi<0?s:s.slice(0,qi)).split('/').filter(Boolean).map(x=>{ try{ return decodeURIComponent(x); }catch(e){ return x; } }); if(p.length<2||p.length>3) return null;
   const rs=MENU.findIndex(g=>g[0]===p[0]); if(rs<0) return null; const ss=MENU[rs][1].indexOf(p[1]); if(ss<0) return null;
   const ch=rs+','+ss==='1,0'&&p[2]===CHART; if(p.length===3&&!ch) return null; const id=ch?'stats':OWNER[rs+','+ss]; if(!id||IDS.indexOf(id)<0) return null;
-  if(loc.split('&').filter(Boolean).some(x=>LOC.indexOf(x.split('=')[0])<0)) return null;
+  if(loc.split('&').filter(Boolean).some(x=>LOC.indexOf(x.split('=')[0])<0&&['id','lk','sk','ck'].indexOf(x.split('=')[0])<0)) return null;
   return {id, rs, ss, k:rs+','+ss+(ch?':c':''), loc}; };
 // 잘못된 주소 = 첫 화면(운영 › 홈)
 const HOME=()=>routeOf('#/'+encodeURIComponent(MENU[0][0])+'/'+encodeURIComponent(MENU[0][1][0]));

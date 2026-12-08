@@ -98,6 +98,7 @@ input[type=checkbox],input[type=radio]{transition:background-color .15s,border-c
     if (k && k !== 'note') { n.__mk = k; tracked.add(n); }
   }
   // 목록 줄: 한두 줄이 새로 생기면 반짝, 여러 줄이 바뀌면(탭·필터) 위에서부터 차례로
+  let listT = 0;
   function listEnter(items, fromUser) {
     const vis = items.filter((n) => { const r = n.getBoundingClientRect(); return r.height > 0 && r.bottom > 0 && r.top < innerHeight; });
     if (!vis.length) return;
@@ -108,6 +109,7 @@ input[type=checkbox],input[type=radio]{transition:background-color .15s,border-c
         n.animate([{ boxShadow: 'inset 0 0 0 999px rgba(47,79,168,.10)' }, { boxShadow: 'inset 0 0 0 999px rgba(47,79,168,0)' }], { duration: 800, easing: 'ease-out' });
       });
     } else {
+      listT = performance.now();
       vis.slice(0, 24).forEach((n, i) => n.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }],
         { duration: 200, delay: Math.min(i, 14) * 16, easing: E_OUT, fill: 'backwards' }));
     }
@@ -149,7 +151,7 @@ input[type=checkbox],input[type=radio]{transition:background-color .15s,border-c
     const clear = (f) => { if (f) { f.style.display = ''; f.style.zIndex = ''; f.style.opacity = ''; } };
     D.querySelectorAll('#out iframe').forEach((f) => { if (f !== on && f !== off) clear(f); });
     if (off) { off.style.display = 'block'; off.style.zIndex = '0'; }
-    on.style.zIndex = '1';
+    on.style.zIndex = '1'; on.style.opacity = '0';   // 새 화면은 투명에서 시작(먼저 다 보였다가 0으로 돌아가며 앞 화면이 비치던 깜빡임 막음)
     const reveal = () => setTimeout(() => {   // rAF는 창이 가려지면 멈춰서 시간으로
 
       if (tok !== swapTok) return;
@@ -158,7 +160,7 @@ input[type=checkbox],input[type=radio]{transition:background-color .15s,border-c
       a.onfinish = () => { if (tok === swapTok) { clear(off); on.style.zIndex = ''; } };
     }, 34);
     if (RDY[on.id]) { reveal(); return; }
-    on.style.opacity = '0'; on.__first = 1;
+    on.__first = 1;
     let done = false; const go = () => { if (done) return; done = true; on.__first = 0; reveal(); };
     waitRdy[on.id] = go; setTimeout(go, 2500);
   }
@@ -237,6 +239,7 @@ input[type=checkbox],input[type=radio]{transition:background-color .15s,border-c
   }
   function tabSlide(tab) {
     if (performance.now() - bigT < 300) return;   // 서랍이 막 열리며 탭이 바뀐 것
+    if (performance.now() - listT < 150) return;   // 줄이 이미 차례로 들어옴 — 겹쳐 흐리면 튐
     let el = tab.closest('[role=tablist]') || tab;
     for (let i = 0; el && el !== D.body && i < 6; i++, el = el.parentElement) {
       let s = el.nextElementSibling;
@@ -302,18 +305,20 @@ input[type=checkbox],input[type=radio]{transition:background-color .15s,border-c
   }
   let shown = false;
   let showT = 0;
-  function onShow() {
+  function onShow(swap) {
     const root = D.getElementById('out'); if (!root || D.body.dataset.built !== '1' || (FE && !FE.classList.contains('on'))) return;   // 이 화면이 맡은 메뉴일 때만(넘겨주는 앞 화면은 그대로)
     if (performance.now() - showT < 400) return; showT = performance.now();
     const main = root.querySelector('[style*="grid-column:2;grid-row:3"]') || root;
     lastMenu = menuKey(); countUp(main); chartsGrow(main);
+    if (swap) return;   // 화면(iframe)을 바꾸는 중이면 입구가 화면째 흐려 바꿈 — 안쪽까지 또 흐리면 두 번 깜빡임
     main.animate([{ opacity: 0.001, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: E_OUT });
   }
   // 이 화면이 보이게 되면(입구가 iframe을 켬) 한 번 + 메뉴를 옮길 때마다
   let lastMenu = '';
+  let isAct = false;   // 이 화면이 지금 켜져 있나(꺼진 채 이동을 받으면 = 화면 바꿈)
   W.addEventListener('message', (e) => { const d = e.data; if (!d || !d.hada || d.from) return;
-    if (d.act) setTimeout(() => { if (!shown || d.goto) onShow(); shown = true; }, 30);
-    else if (d.goto) setTimeout(onShow, 30); });
+    if ('act' in d) { const was = isAct; isAct = !!d.act; if (d.act) setTimeout(() => { if (!shown || d.goto) onShow(!was); shown = true; }, 30); }
+    else if (d.goto) { const sw = !isAct; setTimeout(() => onShow(sw), 30); } });
   // 이전·다음(날·주·달) 넘기기: 바뀐 목록이 그 방향에서 밀려 들어옴
   function navSlide(btn) {
     const lab = (btn.getAttribute('aria-label') || btn.title || btn.textContent || '').trim();

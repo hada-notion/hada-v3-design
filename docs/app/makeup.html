@@ -2581,9 +2581,28 @@ const send=(m)=>{ try{ parent.postMessage(Object.assign({hada:1,from:ID},m),'*')
 const LOC=["stab","tab","dtab","sTab","mTab","per","view","a","dayOff","months","row","aside","none","stack","lesson","clsSel","drill","sel"], BASE=JSON.parse(JSON.stringify((()=>{ const o={}; LOC.forEach(k=>{ if(comp.state[k]!==undefined) o[k]=comp.state[k]; }); return o; })()));
 const encV=v=>v===true?'true':v===false?'false':v===null?'null':typeof v==='number'?String(v):typeof v==='string'?v:JSON.stringify(v);
 const decV=s=>{ if(s==='true') return true; if(s==='false') return false; if(s==='null') return null; if(/^-?\d+(\.\d+)?$/.test(s)) return Number(s); if(/^[\[{]/.test(s)) return JSON.parse(s); return s; };
-const locOf=()=>{ const st=comp.state; return LOC.filter(k=>st[k]!==undefined&&(k!=='sel'||Array.isArray(st[k]))&&JSON.stringify(st[k])!==JSON.stringify(BASE[k])).map(k=>k+'='+encodeURIComponent(encV(st[k]))).join('&'); };
+/* 고유 아이디(대표 261208 "줄 번호 말고 고유 아이디로"): 순서 번호 대신 그 데이터의 열쇠를 주소에 — 데이터 순서가 바뀌거나 줄이 늘어도 같은 줄이 열림.
+   표 줄 row → id=열쇠(rowKey: 새 줄은 nid, 처음부터 있던 줄은 처음 이름) · 출결 고른 학생 sel → lk=수업(클래스 이름 + 시간, 그날 하나) & sk=학생 이름 · 출결 고른 수업 clsSel → ck=수업 */
+const IDK=['id','lk','sk','ck'], LKEY=l=>l&&l.name?l.name+' '+l.t:'';
+const attLs=(st)=>{ try{ return typeof comp.attDay==='function'?(comp.attDay(st)||[]):null; }catch(e){ return null; } };
+const toIds=(st, ks)=>{ const out=[]; let L; const ls=()=>L!==undefined?L:(L=attLs(st));
+  ks.forEach(k=>{
+    if(k==='row'&&typeof st.row==='number'&&typeof comp.stuData==='function'&&typeof comp.rowKey==='function'){ const r=comp.stuData()[st.row], key=r&&comp.rowKey(r); if(key){ out.push('id='+encodeURIComponent(key)); return; } }
+    if(k==='sel'&&Array.isArray(st.sel)&&ls()){ const l=ls()[st.sel[0]], w=l&&l.who&&l.who[st.sel[1]]; if(l&&w&&LKEY(l)){ out.push('lk='+encodeURIComponent(LKEY(l)),'sk='+encodeURIComponent(w[0])); return; } }
+    if(k==='clsSel'&&typeof st.clsSel==='number'&&ls()){ const l=ls()[st.clsSel]; if(LKEY(l)){ out.push('ck='+encodeURIComponent(LKEY(l))); return; } }
+    out.push(k+'='+encodeURIComponent(encV(st[k]))); });
+  return out; };
+/* 주소의 열쇠를 지금 데이터의 자리로: 없는 열쇠면 null(→ 첫 화면) */
+const fromIds=(ids, o)=>{ if(ids.id!=null){ if(typeof comp.stuData!=='function'||typeof comp.rowKey!=='function') return null; const i=comp.stuData().findIndex(r=>comp.rowKey(r)===ids.id); if(i<0) return null; o.row=i; }
+  if(ids.lk!=null||ids.sk!=null||ids.ck!=null){ const L=attLs(Object.assign({}, comp.state, {dayOff:'dayOff' in o?o.dayOff:(BASE.dayOff||0)})); if(!L) return null;
+    if(ids.ck!=null){ const i=L.findIndex(l=>LKEY(l)===ids.ck); if(i<0) return null; o.clsSel=i; }
+    if(ids.lk!=null||ids.sk!=null){ if(ids.lk==null||ids.sk==null) return null; const li=L.findIndex(l=>LKEY(l)===ids.lk), si=li<0?-1:(L[li].who||[]).findIndex(w=>w[0]===ids.sk); if(si<0) return null; o.sel=[li,si]; } }
+  return o; };
+const locOf=()=>{ const st=comp.state; return toIds(st, LOC.filter(k=>st[k]!==undefined&&(k!=='sel'||Array.isArray(st[k]))&&JSON.stringify(st[k])!==JSON.stringify(BASE[k]))).join('&'); };
 /* 주소 값 읽기: 모르는 키·꼴이 다른 값이면 null(→ 첫 화면) */
-const locParse=(q)=>{ const o={}; try{ for(const p of String(q||'').split('&').filter(Boolean)){ const i=p.indexOf('='), k=i<0?p:p.slice(0,i), v=decV(decodeURIComponent(i<0?'':p.slice(i+1)));
+const locParse=(q)=>{ const o={}, ids={}; try{ for(const p of String(q||'').split('&').filter(Boolean)){ const i=p.indexOf('='), k=i<0?p:p.slice(0,i);
+    if(IDK.indexOf(k)>=0){ const r=decodeURIComponent(i<0?'':p.slice(i+1)); if(!r||r.length>200||k in ids) return null; ids[k]=r; continue; }
+    const v=decV(decodeURIComponent(i<0?'':p.slice(i+1)));
     if(LOC.indexOf(k)<0) return null; const b=BASE[k];
     if(k==='sel'&&!(Array.isArray(b)&&Array.isArray(v)&&v.length===b.length&&v.every(x=>Number.isInteger(x)&&x>=0))) return null;
     if(typeof v==='number'&&(!Number.isFinite(v)||Math.abs(v)>99999)) return null;
@@ -2591,7 +2610,7 @@ const locParse=(q)=>{ const o={}; try{ for(const p of String(q||'').split('&').f
     if(Array.isArray(b)!==Array.isArray(v)&&b!=null&&v!=null) return null;
     if(typeof v==='string'&&!/^[A-Za-z0-9_가-힣 .-]{1,40}$/.test(v)) return null;
     if(typeof v==='number'&&(!Number.isInteger(v)||(v<0&&k!=='a'&&k!=='dayOff'))) return null;
-    o[k]=v; } }catch(e){ return null; } return o; };
+    o[k]=v; } return fromIds(ids, o); }catch(e){ return null; } };
 /* 적용 전 확인: 없는 줄(표 엔진 데이터 수)·없는 탭(학생 표 탭 줄 수)·그 값으로 그리면 오류 → false */
 const locOk=(q, nx)=>{ if(!q) return false; try{
   if(typeof q.row==='number'&&typeof comp.stuData==='function'){ const n=comp.stuData().length; if(q.row>=n) return false; }
@@ -2799,6 +2818,7 @@ input[type=checkbox],input[type=radio]{transition:background-color .15s,border-c
     if (k && k !== 'note') { n.__mk = k; tracked.add(n); }
   }
   // 목록 줄: 한두 줄이 새로 생기면 반짝, 여러 줄이 바뀌면(탭·필터) 위에서부터 차례로
+  let listT = 0;
   function listEnter(items, fromUser) {
     const vis = items.filter((n) => { const r = n.getBoundingClientRect(); return r.height > 0 && r.bottom > 0 && r.top < innerHeight; });
     if (!vis.length) return;
@@ -2809,6 +2829,7 @@ input[type=checkbox],input[type=radio]{transition:background-color .15s,border-c
         n.animate([{ boxShadow: 'inset 0 0 0 999px rgba(47,79,168,.10)' }, { boxShadow: 'inset 0 0 0 999px rgba(47,79,168,0)' }], { duration: 800, easing: 'ease-out' });
       });
     } else {
+      listT = performance.now();
       vis.slice(0, 24).forEach((n, i) => n.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }],
         { duration: 200, delay: Math.min(i, 14) * 16, easing: E_OUT, fill: 'backwards' }));
     }
@@ -2850,7 +2871,7 @@ input[type=checkbox],input[type=radio]{transition:background-color .15s,border-c
     const clear = (f) => { if (f) { f.style.display = ''; f.style.zIndex = ''; f.style.opacity = ''; } };
     D.querySelectorAll('#out iframe').forEach((f) => { if (f !== on && f !== off) clear(f); });
     if (off) { off.style.display = 'block'; off.style.zIndex = '0'; }
-    on.style.zIndex = '1';
+    on.style.zIndex = '1'; on.style.opacity = '0';   // 새 화면은 투명에서 시작(먼저 다 보였다가 0으로 돌아가며 앞 화면이 비치던 깜빡임 막음)
     const reveal = () => setTimeout(() => {   // rAF는 창이 가려지면 멈춰서 시간으로
 
       if (tok !== swapTok) return;
@@ -2859,7 +2880,7 @@ input[type=checkbox],input[type=radio]{transition:background-color .15s,border-c
       a.onfinish = () => { if (tok === swapTok) { clear(off); on.style.zIndex = ''; } };
     }, 34);
     if (RDY[on.id]) { reveal(); return; }
-    on.style.opacity = '0'; on.__first = 1;
+    on.__first = 1;
     let done = false; const go = () => { if (done) return; done = true; on.__first = 0; reveal(); };
     waitRdy[on.id] = go; setTimeout(go, 2500);
   }
@@ -2938,6 +2959,7 @@ input[type=checkbox],input[type=radio]{transition:background-color .15s,border-c
   }
   function tabSlide(tab) {
     if (performance.now() - bigT < 300) return;   // 서랍이 막 열리며 탭이 바뀐 것
+    if (performance.now() - listT < 150) return;   // 줄이 이미 차례로 들어옴 — 겹쳐 흐리면 튐
     let el = tab.closest('[role=tablist]') || tab;
     for (let i = 0; el && el !== D.body && i < 6; i++, el = el.parentElement) {
       let s = el.nextElementSibling;
@@ -3003,18 +3025,20 @@ input[type=checkbox],input[type=radio]{transition:background-color .15s,border-c
   }
   let shown = false;
   let showT = 0;
-  function onShow() {
+  function onShow(swap) {
     const root = D.getElementById('out'); if (!root || D.body.dataset.built !== '1' || (FE && !FE.classList.contains('on'))) return;   // 이 화면이 맡은 메뉴일 때만(넘겨주는 앞 화면은 그대로)
     if (performance.now() - showT < 400) return; showT = performance.now();
     const main = root.querySelector('[style*="grid-column:2;grid-row:3"]') || root;
     lastMenu = menuKey(); countUp(main); chartsGrow(main);
+    if (swap) return;   // 화면(iframe)을 바꾸는 중이면 입구가 화면째 흐려 바꿈 — 안쪽까지 또 흐리면 두 번 깜빡임
     main.animate([{ opacity: 0.001, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: E_OUT });
   }
   // 이 화면이 보이게 되면(입구가 iframe을 켬) 한 번 + 메뉴를 옮길 때마다
   let lastMenu = '';
+  let isAct = false;   // 이 화면이 지금 켜져 있나(꺼진 채 이동을 받으면 = 화면 바꿈)
   W.addEventListener('message', (e) => { const d = e.data; if (!d || !d.hada || d.from) return;
-    if (d.act) setTimeout(() => { if (!shown || d.goto) onShow(); shown = true; }, 30);
-    else if (d.goto) setTimeout(onShow, 30); });
+    if ('act' in d) { const was = isAct; isAct = !!d.act; if (d.act) setTimeout(() => { if (!shown || d.goto) onShow(!was); shown = true; }, 30); }
+    else if (d.goto) { const sw = !isAct; setTimeout(() => onShow(sw), 30); } });
   // 이전·다음(날·주·달) 넘기기: 바뀐 목록이 그 방향에서 밀려 들어옴
   function navSlide(btn) {
     const lab = (btn.getAttribute('aria-label') || btn.title || btn.textContent || '').trim();
