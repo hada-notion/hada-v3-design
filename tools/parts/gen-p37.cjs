@@ -172,7 +172,7 @@ const c10 = card("12", "어디서 왔나", "공용 표 단계(ab85ff9까지 30�
 
 const cards = [c01, c01b, c02, c03, c04, c05, c06, c07, c08, c09, c09b, c10].join("\n");
 // 뜬 조각은 브라우저 기본값과 같은 값을 적지 않음 → 단추 · 입력의 브라우저 기본(테두리 · 글꼴)을 앱처럼 지움(우선순위 0이라 조각 값이 이김)
-const RESET = ":where(.p37) :where(button,input,select,textarea){border:0;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;text-transform:inherit;text-indent:inherit;word-spacing:inherit;text-shadow:inherit;white-space:inherit}";
+const RESET = ":where(.p37) :where(button,input,select,textarea){border:0;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;text-transform:inherit;text-indent:inherit;word-spacing:inherit;text-shadow:inherit;white-space:nowrap}";
 const style = RESET + "\n" + [...css].map(([s, c]) => `.${c}{${s.replace(/&quot;/g, '"').replace(/&amp;/g, "&")}}`).join("\n");
 let out = page("C-P37 · 공용 표 보기 · 캘린더", "C-P37 · 공용 표 보기 · 캘린더 — 카드 표지 · 그림 · 목록 다섯 모양 · 아이콘 고르기 · 레이아웃 단추 · 캘린더 네 모양", "공용 표 단계(카드 · 목록 · 그림 · 줄 아이콘)와 캘린더 표준에서 생긴 모양을 앱에서 그대로 떠 옴(렌더된 DOM · 같은 CSS). 예시 데이터만 사용.", cards, process.argv[3] || 9000);
 out = out.replace("</style>\n</helmet>", style + "\n</style>\n</helmet>");
