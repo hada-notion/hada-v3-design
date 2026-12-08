@@ -155,7 +155,7 @@ const calPop = (() => {
   return `<div role="dialog" aria-label="날짜 고르기" style="position:relative;z-index:100;width:252px;box-sizing:border-box;background:#FFFFFF;border-radius:10px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px ${LBD};padding:10px"><div style="display:flex;align-items:center;gap:4px;margin-bottom:6px"><span style="flex:1;font-size:14px;font-weight:700;padding-left:4px">2012년 3월 ▾</span><span style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:${G}">${ic("left", 16)}</span><span style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:${G}">${ic("right", 16)}</span></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px">${cells}</div></div>`;
 })();
 const calIc = `<span style="color:${G};display:flex">${ic("cal", 18)}</span>`;
-const c06 = card("06", "생년월일 입력", "학생 추가 · 학생 정보 보조창.", "직접 입력이 먼저(20120314 → 2012.03.14), 달력 아이콘을 누르면 달력 팝오버(z-index 100). 비워도 저장됨.",
+const c06 = card("06", "생년월일 입력", "학생 추가 · 학생 정보 보조창.", "직접 입력이 먼저(20120314 → 2012.03.14), 입력칸을 누르면 달력 팝오버가 바로 펼쳐짐(z-index 100, 규칙은 C-P19 02). 비워도 저장됨.",
   well([
     st("비어 있음", box("", "rest", { ph: "예: 2012.03.14", right: calIc })),
     st("입력 중 (점 자동)", box("2012.03", "focus", { right: calIc })),
