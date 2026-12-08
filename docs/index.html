@@ -443,6 +443,8 @@ function paint(){
       '<div style="align-self:stretch;display:flex;align-items:center;justify-content:space-between">'+(done?'<span></span>':'<button type="button" class="g-link" data-g="login-back">'+SI(I_BACK)+'로그인으로</button>')+'<button type="button" class="g-link" data-g="read" data-back="setup">'+SI(I_BOOK)+'배포 매뉴얼</button></div>'+
       PROTO+'</div></div></div>';
       return; }
+    // 서버에서 로그인 확인 중(구글에서 돌아온 직후 · 로그인 유지로 다시 열 때): 로그인 화면 대신 로고만 — 로그인 화면이 잠깐 보였다 들어가던 것(대표 261208)
+    if(S.boot){ gEl.innerHTML='<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#F7F6F3"><div class="g-rlogo">'+LOGO+'</div><div role="status" style="font-size:13px;color:#6B6962">불러오는 중…</div></div>'; return; }
     gEl.innerHTML='<div class="g-split">'+HERO+
     '<div class="g-side"><div class="g-col"><div class="g-rlogo">'+LOGO+'</div>'+
     '<div style="text-align:center;display:flex;flex-direction:column;gap:6px"><div style="font-size:22px;font-weight:700">학원 관리를 시작하세요</div><div style="font-size:14px;color:#6B6962;line-height:1.6">학원에서 초대받은 Google 계정으로 로그인합니다.</div></div>'+
@@ -467,12 +469,12 @@ function paint(){
 function logout(){ S.prof=false; G.user=null; G.br=null; save(); if(SRV){ SRV.logout(); window.hadaMe=null; } paint(); }
 // 서버 모드 시작: 돌아온 주소 처리 → 세션 있으면 me(첫 me에 초대를 받아 직원이 됨) → 관 목록을 서버 관 이름으로
 function srvBoot(){
-  G.user=null; S.busy=true; paint();
+  G.user=null; S.busy=true; S.boot=true; paint();
   SRV.setupNeeded().then(n=>{ S.need=n; if(!G.user) paint(); },()=>{});
   SRV.session().then(({s,err})=>{
-    if(err){ S.busy=false; S.err=MEERR[err]||err; paint(); return; }
-    if(!s){ S.busy=false; paint(); return; }
-    return SRV.call({op:'me'}).then(m=>{ S.busy=false;
+    if(err){ S.busy=false; S.boot=false; S.err=MEERR[err]||err; paint(); return; }
+    if(!s){ S.busy=false; S.boot=false; paint(); return; }
+    return SRV.call({op:'me'}).then(m=>{ S.busy=false; S.boot=false;
       if(!m||!m.ok){ const w=m&&m.why; if(w!=='로그인 정보 없음') S.err=MEERR[w]||'로그인을 확인하지 못했습니다. 다시 시도해 주세요.'; SRV.logout(); paint(); return; }
       const PAL=[['#E1EAFB','#2349A3'],['#DDF1E3','#1E6B3A'],['#FDEBD9','#8A4A0B'],['#F0E6F7','#6B3A8A']];
       const names=m.branch_names||[];
