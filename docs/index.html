@@ -169,7 +169,8 @@ window.hadaSrv = (function () {
     on: true,
     setupNeeded: function () { return fetch(BASE + '/functions/v1/academy-setup', { headers: { apikey: KEY } }).then(j).then(function (x) { return !!(x && x.ok && x.needed); }); },
     setup: function (body) { return fetch(BASE + '/functions/v1/academy-setup', { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(j); },
-    login: function () { return load().then(function () { return sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } }); }); },
+    // 구글 계정 고르기 화면을 늘 띄움(prompt=select_account, 261208 대표 "로그아웃 후 로그인할 때 계정 인증 절차가 없네") — 학원 공용 PC에서 앞 사람 구글 계정으로 바로 들어가지 않게
+    login: function () { return load().then(function () { return sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } }); }); },
     // 세션 준비(돌아온 주소의 code 교환 포함) → 세션 또는 null
     session: function () {
       var err = takeUrlError(['error', 'error_code', 'error_description']);
