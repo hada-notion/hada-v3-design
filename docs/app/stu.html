@@ -2438,7 +2438,9 @@ const locOk=(q, nx)=>{ if(!q) return false; try{
   if(typeof q.row==='number'&&typeof comp.stuData==='function'){ const n=comp.stuData().length; if(q.row>=n) return false; }
   if(typeof q.stab==='number'){ const n=document.querySelectorAll('[data-stutabs] [role="tab"]').length; if(n&&q.stab>=n) return false; }
   }catch(e){ return false; }
-  const prev=comp.state; try{ comp.state=Object.assign({}, prev, nx); comp.renderVals(); return true; }catch(e){ return false; }finally{ comp.state=prev; } };
+  const prev=comp.state; try{ comp.state=Object.assign({}, prev, nx); const v=comp.renderVals();
+    if(Array.isArray(q.sel)&&Array.isArray(v.listGroups)){ const g=v.listGroups[q.sel[0]]; if(!g||!Array.isArray(g.rows)||q.sel[1]>=g.rows.length) return false; }   /* 출결 [수업, 학생]: 그날 없는 수업·학생 */
+    return true; }catch(e){ return false; }finally{ comp.state=prev; } };
 try{ if(ID==='stu'&&!localStorage.getItem(SKEY)&&localStorage.getItem('hada-v3-screen')) localStorage.setItem(SKEY, localStorage.getItem('hada-v3-screen')); }catch(e){}
 try{ const sv=JSON.parse((localStorage.getItem(SKEY)||'null').replace(/신규학생/g,'신규문의')); if(sv&&sv.v===VER&&sv.s){ TRANS.forEach(k=>delete sv.s[k]); if(sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.filter(x=>String(x.name||'').trim()); Object.assign(comp.state, sv.s); } }catch(e){}
 /* 등록 저장은 하나(대표 261208): 학생 > 등록(enr)의 lx = 브라우저 저장 hada-v3-enr — 등록 화면이 쓰고, 학생 표가 읽음 */
@@ -2498,7 +2500,12 @@ const tabFit=()=>{ if(ID!=='stats') return; const tl=document.querySelector('[ro
   more.lastChild.innerHTML=hide.map(j=>'<button type="button" role="menuitem" class="amr" data-j="'+j+'" style="height:36px;display:flex;align-items:center;gap:8px;padding:0 10px;border:0;border-radius:6px;background:transparent;cursor:pointer;font-family:inherit;font-size:14px;color:#2E2D29;text-align:left;white-space:nowrap">'+tabs[j].textContent.trim()+'</button>').join(''); };
 let fitA=null, fitRO=null; const fitAll=()=>{ try{ tabFit(); fitNums(); fitCharts(); }catch(e){}
   if(!fitRO&&typeof ResizeObserver!=='undefined'){ const m=document.querySelector('#out>div:first-child>div[style*="grid-column:2;grid-row:3"]'); if(m){ fitRO=new ResizeObserver(()=>{ clearTimeout(fitA); fitA=setTimeout(()=>{ fitChat(); fitAll(); },60); }); fitRO.observe(m); } } };
-const oDraw=draw; draw=function(){ oDraw(); mark(); fitChat(); fitAll(); };
+/* 주소로 연 뒤 그려진 화면 확인: 줄·보조창을 열라 했는데 보조창이 없거나, 보조창 탭 번호가 넘치면 첫 화면 */
+let chk=null; const runChk=(q)=>{ const as=[...document.querySelectorAll('aside')].filter(a=>!/채팅|사이드 메뉴/.test(a.getAttribute('aria-label')||'')&&a.offsetParent);
+  const want=Array.isArray(q.sel)||q.none===false||q.aside===true;
+  const tabsBad=typeof q.dtab==='number'&&q.dtab>0&&(()=>{ const t=as.filter(a=>a.querySelector('[role="tab"]')); return !t.length||t.every(a=>q.dtab>=a.querySelectorAll('[role="tab"]').length); })();
+  if((want&&!as.length)||tabsBad){ const b={}; LOC.forEach(k=>{ b[k]=k in BASE?JSON.parse(JSON.stringify(BASE[k])):undefined; }); comp.setState(b); send({bad:1}); } };
+const oDraw=draw; draw=function(){ oDraw(); mark(); fitChat(); fitAll(); if(chk){ const c=chk; chk=null; setTimeout(()=>runChk(c),30); } };
 let svT=null; const persist=()=>{ if(ID==='enr'){ try{ const t=JSON.stringify({lx:comp.state.lx||{}}); if(t!==lastEnr){ lastEnr=t; localStorage.setItem(EKEY,t); } }catch(e){} } clearTimeout(svT); svT=setTimeout(()=>{ try{ const o={}; Object.keys(comp.state).forEach(k=>{ if(!TRANS.includes(k)) o[k]=comp.state[k]; }); localStorage.setItem(SKEY, JSON.stringify({v:VER,s:o})); }catch(e){} },300); };
 const oSet=comp.setState.bind(comp); comp.setState=function(o,cb){ oSet(o,cb); persist(); };
 const orig=comp.renderVals.bind(comp); comp.renderVals=function(){ const v=orig(); v.outPick=()=>send({logout:1}); return v; };
@@ -2522,8 +2529,7 @@ window.addEventListener('message',e=>{ const d=e.data; if(!d||!d.hada||d.from) r
   if(d.goto){ let o={}; if(typeof d.loc==='string'){ const q=locParse(d.loc); if(!q){ send({bad:1}); return; } LOC.forEach(k=>{ o[k]=k in BASE?JSON.parse(JSON.stringify(BASE[k])):undefined; }); Object.assign(o,q); }   /* 주소로 오면 '어디'는 주소 값만으로(저장값 무시) */
     const nx=Object.assign({}, d.sync||{}, o, {rs:d.rs, ss:d.ss});
     if(typeof d.loc==='string'&&!locOk(locParse(d.loc), nx)){ send({bad:1}); return; }   /* 그려 보고 안 되면 적용하지 않음(저장값도 안 바뀜) */
-    lastKey=d.rs+','+d.ss; lastAt=null; comp.setState(nx);
-    if(typeof nx.dtab==='number'&&nx.dtab>0) setTimeout(()=>{ const as=[...document.querySelectorAll('aside')].filter(a=>!/채팅|사이드 메뉴/.test(a.getAttribute('aria-label')||'')&&a.offsetParent&&a.querySelector('[role="tab"]')); if(as.length&&as.every(a=>nx.dtab>=a.querySelectorAll('[role="tab"]').length)){ comp.setState({dtab:0}); send({bad:1}); } },60);   /* 보조창 탭 번호가 넘치면 첫 화면 */
+    lastKey=d.rs+','+d.ss; lastAt=null; if(typeof d.loc==='string') chk=locParse(d.loc); comp.setState(nx);
     if(d.sync&&d.sync.enrGo&&comp.enrGoTo) setTimeout(()=>comp.enrGoTo(d.sync.enrGo),30);  /* open = 그 줄 보조창 열기(열쇠 또는 이름) — 클래스 재원 명단 → 학생 */ if(d.open&&comp.stuData){ const D=comp.stuData(), i=D.findIndex(r=>(comp.rowKey(r)||r.name)===d.open||r.name===d.open); if(i>=0){ const st={row:i, aside:true, none:false, dtab:0, ie:null, ed:null}; if(ID==='stu'){ const j=['재원','신규문의','수강 예정','등록 보류','퇴원'].indexOf(D[i].status); st.stab=j>=0?j:6; } comp.setState(st); } } } });
 /* 보조창 메뉴(줄 ⋯ 메뉴 — 첫 줄 '열기 · 보조창')에 '주소 복사' 한 줄: 그 줄을 보조창으로 열고 그 주소를 복사 */
 const LINKI='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>';
