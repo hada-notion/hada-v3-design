@@ -27,13 +27,16 @@ window.__err=[]; addEventListener('error',e=>__err.push(String(e.message)+(e.lin
 addEventListener('unhandledrejection',e=>__err.push('promise: '+String(e.reason&&e.reason.message||e.reason)));
 const ce=console.error; console.error=function(){ __err.push('console: '+[].map.call(arguments,String).join(' ').slice(0,300)); return ce.apply(console,arguments); };
 window.alert=()=>{}; window.confirm=()=>true; window.prompt=()=>null; window.print=()=>{}; window.open=()=>null;
+/* 새 탭으로 여는 링크(target · 내려받기)는 막음 — 새 탭이 앞에 오면 시험 화면이 숨김이 되어 그리기 신호가 멈춤(261208 기록장 · 보고 · 보강 · 학습기록 · 루틴 10분 시간 초과) */
+document.addEventListener('click',e=>{ const a=e.target&&e.target.closest&&e.target.closest('a[target],a[download]'); if(a) e.preventDefault(); },true);
 ${FAULT ? `/* --fault: 시험 도구가 잡는지 보는 일부러 낸 문제(오류 · 넘침) */ let __n=0; document.addEventListener('click',()=>{ if(++__n===3) setTimeout(()=>{ throw new Error('회귀시험 일부러 낸 오류'); },0); },true);
 addEventListener('load',()=>setTimeout(()=>{ const o=document.getElementById('out'); if(o){ const d=document.createElement('div'); d.style.cssText='position:fixed;left:1450px;top:300px;width:400px;white-space:nowrap'; d.textContent='회귀시험 일부러 낸 넘침'; o.appendChild(d); } },300));` : ""} })();`;
 
 // 화면 안에서 도는 시험(문자열로 넣음)
 const CRAWL = String.raw`
 window.__R = (async () => {
-const fr = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+// 그리기 두 번 기다림 — 화면이 숨김이면 그리기 신호가 안 오므로 0.3초 뒤 그냥 넘어감(멈추지 않게)
+const fr = () => new Promise(r => { let d = false; const go = () => { if (!d) { d = true; r(); } }; requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(go, 300); });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const R = { title: '', tabs: [], issues: [], clicks: 0, pops: {}, saved: null, rows: [] };
 const DANGER = /삭제|휴지통|지우|비우|로그아웃|종료하기|종료 처리|퇴원 처리|보내기|발송|다시 보내|내보내|초기화|복제|나가기|병합|합치기/;
