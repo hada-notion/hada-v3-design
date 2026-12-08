@@ -29,7 +29,8 @@ button{font-family:inherit}
 @media (prefers-reduced-motion:reduce){[data-colid],[data-eid]{transition:none!important}}
 .lbc[data-chk="0"]:hover{background:#F1F4FB}.lbc[data-chk="1"]{background:#E8EDF8}.lbc .lbc-cb{opacity:0;transition:opacity .12s}.lbc:hover .lbc-cb,.lbc[data-chk="1"] .lbc-cb,.lbc-cb:focus-within{opacity:1}.lbc .lbc-top{transition:padding .12s}.lbc:hover .lbc-top,.lbc[data-chk="1"] .lbc-top{padding-left:16px}.lbc-cb input{width:13px;height:13px;margin:0;accent-color:#2F4FA8;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.lbc .lbc-top,.lbc .lbc-cb,.lbm{transition:none}}
-.lbm{opacity:0;transition:opacity .12s}.tbx-row:hover .lbm,.lbc:hover .lbm,.lbm[data-on="1"],.lbm:focus-visible{opacity:1}.lbm:hover,.lbm[data-on="1"]{background:#EFEEEB !important}.lbmi:hover{background:#F1F4FB !important}.lbb:hover{background:#EFEEEB !important}.lbnew:hover,.lbadd:hover{background:#F1F4FB !important}.lbc:hover .lbc-top{padding-right:22px}
+.lbm{opacity:0;transition:opacity .12s}.tbx-row:hover .lbm,.lbc:hover .lbm,.lbm[data-on="1"],.lbm:focus-visible{opacity:1}.lbm:hover,.lbm[data-on="1"]{background:#EFEEEB !important}.lbmi:hover{background:#F1F4FB !important}.lbb:hover{background:#EFEEEB !important}.lbnew:hover,.lbadd:hover{background:#F1F4FB !important}
+.lbgo:hover{background:#F1F4FB !important}.lbc:hover .lbc-top{padding-right:22px}
 [data-dg="1"]{opacity:.4}.lbc[data-dpos="l"]::before,.lbc[data-dpos="r"]::before{content:"";position:absolute;top:6px;bottom:6px;width:3px;border-radius:2px;background:#2F4FA8}.lbc[data-dpos="l"]::before{left:-6px}.lbc[data-dpos="r"]::before{right:-6px}
 .tbx-row[data-dpos="t"],.tbx-row[data-dpos="b"]{position:relative}.tbx-row[data-dpos="t"]::after,.tbx-row[data-dpos="b"]::after{content:"";position:absolute;left:0;right:0;height:2px;background:#2F4FA8;z-index:6;pointer-events:none}.tbx-row[data-dpos="t"]::after{top:-1px}.tbx-row[data-dpos="b"]::after{bottom:-1px}
 .addtip{opacity:0;visibility:hidden;transition:opacity .12s}.addw:hover .addtip,.addw:focus-within .addtip{opacity:1;visibility:visible}
@@ -309,7 +310,7 @@ main div[style*="gap:20px;padding:6px 0"] span{white-space:nowrap}
 </sc-for>
 <div data-vgap="bot" style="height:{{vBot}}px"></div>
 <sc-if value="{{emLineOn}}" hint-placeholder-val="{{ false }}"><div role="status" style="display:flex;align-items:center;gap:12px;width:{{rowW}}px;height:{{rowH}}px;box-sizing:border-box;padding:0 16px 0 64px;border-top:1px solid #EFEEEB;background:#FFFFFF;color:#6B6962;font-size:14px"><span data-emstick="1" style="position:sticky;left:64px;display:flex;align-items:center;gap:12px">{{emLineT}}<sc-if value="{{emLineX}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{emAct}}" style="height:28px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:#2F4FA8;font-size:14px;font-weight:500;font-family:inherit;cursor:pointer">전체 해제</button></sc-if></span></div></sc-if>
-<button type="button" class="lbnew" onClick="{{rowAdd}}" style="display:flex;align-items:center;gap:8px;width:{{rowW}}px;height:{{rowH}}px;box-sizing:border-box;padding:0 16px 0 64px;border:0;border-top:1px solid #EFEEEB;background:#FFFFFF;color:#6B6962;font-size:14px;font-family:inherit;cursor:pointer;text-align:left"><span data-emstick="1" style="position:sticky;left:64px;display:flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="{{rowAddIc}}"></path></svg>{{rowAddT}}</span></button>
+<sc-if value="{{rowAddOn}}" hint-placeholder-val="{{ true }}"><button type="button" class="lbnew" onClick="{{addNew}}" style="display:flex;align-items:center;gap:8px;width:{{rowW}}px;height:{{rowH}}px;box-sizing:border-box;padding:0 16px 0 64px;border:0;border-top:1px solid #EFEEEB;background:#FFFFFF;color:#6B6962;font-size:14px;font-family:inherit;cursor:pointer;text-align:left"><span data-emstick="1" style="position:sticky;left:64px;display:flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>새로 만들기</span></button></sc-if><sc-if value="{{rowGoOn}}" hint-placeholder-val="{{ false }}"><div data-rowgo="1" style="display:flex;align-items:center;width:{{rowW}}px;height:{{rowH}}px;box-sizing:border-box;padding:0 16px 0 58px;border-top:1px solid #EFEEEB;background:#FFFFFF"><span data-emstick="1" style="position:sticky;left:58px;display:flex;align-items:center;gap:4px"><sc-for list="{{rowGo}}" as="g" hint-placeholder-count="2"><button type="button" class="lbgo" onClick="{{g.pick}}" style="display:flex;align-items:center;gap:6px;height:28px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:#2F4FA8;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{g.d}}"></path></svg>{{g.t}}</button></sc-for></span></div></sc-if>
 </div></div></sc-if>
 <sc-if value="{{cardsOn}}" hint-placeholder-val="{{ false }}">
 <div class="dscroll" style="flex:1;min-height:0;overflow:hidden auto;margin:-6px -14px 0;padding:6px 14px {{cardsPb}}px">
@@ -1639,7 +1640,7 @@ class Component extends DCLogic {
     const v = Object.assign({ accent }, TB.vals);
     v.statusTabs = TS.concat(['전체']).map((label) => ({ label, count: count(label) }));
     v.addNew = () => this.addNew(); v.addPick = v.addNew;
-    { const ok = this.canAdd(stab), a = this.addAt(); v.rowAdd = ok ? v.addNew : () => this.tabGo(a); v.rowAddT = ok ? '새로 만들기' : this.TLabel(a) + ' 탭으로 이동'; v.rowAddIc = ok ? 'M12 5v14M5 12h14' : 'M5 12h14M13 6l6 6-6 6'; }   // 표 끝 줄: 이 탭에서 추가 되면 새로 만들기, 아니면 추가 되는 탭으로 이동 v.addLabel = '+ ' + this.SPEC().noun + ' 추가'; v.addTile = '새 ' + this.SPEC().noun;
+    { const ok = this.canAdd(stab); v.rowAddOn = ok; v.rowGoOn = !ok; v.rowGo = ok ? [] : this.tabGoes(stab); }   // 표 끝 줄: 이 탭에서 추가 되면 [새로 만들기], 아니면 갈 곳 단추들(탭 · 메뉴 · 매뉴얼) v.addLabel = '+ ' + this.SPEC().noun + ' 추가'; v.addTile = '새 ' + this.SPEC().noun;
     // 카드 보기 (C-S08 카드 부품 · 띠 표지): 표와 같은 필터·정렬·묶음·표시할 정보로 그린다
     const AT = this.AT(), visA = this.visOf(CF).filter((id) => id !== -1).map((id) => AT[id]);
     const VW = this.nvw(CF.vw), coverTop = VW.ct >= 0 ? AT[VW.ct] : null, coverBot = VW.cb >= 0 ? AT[VW.cb] : null, unit = this.SPEC().unit;
@@ -2103,6 +2104,12 @@ class Component extends DCLogic {
   addAt() { const i = this.SPEC().tabs.findIndex((t) => t.add); return i < 0 ? 0 : i; }
   canAdd(j) { const T = this.SPEC().tabs, k = (this.TL()[j] || [])[1]; return k === T.length || (k >= 0 && k < T.length && !!T[k].add); }
   tabHow(j) { const T = this.SPEC().tabs, k = (this.TL()[j] || [])[1]; return (k >= 0 && k < T.length && T[k].how) || ''; }
+  // 추가 안 되는 탭의 갈 곳(하러 갈 일로 이름 — 대표 261208 "보류 학생 등록하러 가기 -> 등록 보류"): 명세 tabs[].go [{tab, label} | {menu:[rs,ss], label}] (없으면 추가 되는 탭) + 화면 매뉴얼(명세 manual)
+  tabGoes(j) { const P = this.SPEC(), T = P.tabs, L = this.TL(), k = (L[j] || [])[1], t = (k >= 0 && k < T.length) ? T[k] : {}, A = [];
+    (t.go || [{ tab: T[this.addAt()].label }]).forEach((g) => { if (g.tab) { const i = L.findIndex((x) => x[0] === g.tab); if (i >= 0) A.push({ t: g.label || (g.tab + ' 탭으로 이동'), d: 'M5 12h14M13 6l6 6-6 6', pick: () => this.tabGo(i) }); } else if (g.menu) A.push({ t: g.label || '메뉴로 이동', d: 'M4 6h16M4 12h16M4 18h10', pick: () => this.menuGo(g.menu) }); });
+    if (P.manual) A.push({ t: P.manual.label, d: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5V21h16', pick: () => this.menuGo(P.manual.at) });
+    return A; }
+  menuGo(m) { this.HK().endNew(); this.setState({ rs: m[0], ss: m[1] }); }
   tabGo(j) { if (j !== (this.state.stab || 0)) this.cbFlash(); clearTimeout(this._mvT); this.HK().endNew(); this.setState({ mv: null, stab: j, row: 0, none: true, aside: false, sel: {}, anc: null, pop: null, hm: null, mm: null, fm: null }); }
   TL() { const P = this.SPEC(), L = P.tabs.map((t, i) => [t.label, i]); if (P.chartTab) L.push([P.chartTab, -1]); L.push(['전체', P.tabs.length]); return L; }
   // C-P04c 09: 경로 줄 마지막 칸이 바뀌면 1초 옅은 파랑
@@ -2639,11 +2646,12 @@ class Component extends DCLogic {
   SPEC() { return this._spec || (this._spec = {
     noun: '학생', unit: '명', tn: '이름', asideLabel: '학생 상세 서랍', asideVals: (v, c) => this.stuAside(v, c),
     tabs: [
-      { label: '재원생', status: '재원', color: '#1E6B3A', how: '신규문의 학생을 등록 처리하면 여기로 옵니다' },
+      { label: '재원생', status: '재원', color: '#1E6B3A', how: '신규문의 학생을 등록 처리하면 여기로 옵니다', go: [{ tab: '신규문의', label: '최근 문의 학생 등록하러 가기' }, { tab: '등록 보류', label: '보류 학생 등록하러 가기' }] },
       { label: '신규문의', status: '신규문의', color: '#2349A3', add: true },
-      { label: '수강 예정', status: '수강 예정', color: '#2349A3', how: '신규문의 학생의 상태를 수강 예정으로 바꾸면 여기로 옵니다' },
-      { label: '등록 보류', status: '등록 보류', color: '#8A4A0B', how: '줄 메뉴 [등록 보류로 옮기기]로 옵니다' },
-      { label: '퇴원', status: '퇴원', color: '#6B6962', how: '재원생을 퇴원 처리하면 여기로 옵니다' }],
+      { label: '수강 예정', status: '수강 예정', color: '#2349A3', how: '신규문의 학생의 상태를 수강 예정으로 바꾸면 여기로 옵니다', go: [{ tab: '신규문의', label: '최근 문의 학생 보러 가기' }] },
+      { label: '등록 보류', status: '등록 보류', color: '#8A4A0B', how: '줄 메뉴 [등록 보류로 옮기기]로 옵니다', go: [{ tab: '신규문의', label: '최근 문의 학생 보러 가기' }] },
+      { label: '퇴원', status: '퇴원', color: '#6B6962', how: '재원생을 퇴원 처리하면 여기로 옵니다', go: [{ tab: '재원생', label: '재원생 보러 가기' }] }],
+    manual: { label: '학생 매뉴얼', at: [7, 1] },   // 화면 매뉴얼(지금은 매뉴얼 > 매일 하는 일 — 메뉴별 매뉴얼이 생기면 그 자리로)
     chartTab: '학생 현황', chartNote: '학생 현황 차트 화면(C-S09)이 이 탭에 연결됩니다.',
     addTip: '신규문의 탭에서 추가합니다', mvText: '신규문의 탭으로 옮겨 추가합니다', cardNote: '사진 대신 학년 색 띠 표지 · 최소 폭을 지키며 열 수가 맞춰짐',
     rows: () => this.stuData(),   // 줄 데이터(지금은 예시 + 브라우저 저장)
