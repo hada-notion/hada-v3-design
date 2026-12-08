@@ -419,8 +419,9 @@ class Component extends DCLogic {
     v.exOn = !!this.state.ex; v.exText = (this.state.ex || '') + ' 눌림';
     { const d = this.state.draft || ''; const ln = d.split('\n').reduce((a, x) => a + Math.max(1, Math.ceil(x.length / 22)), 0); const k = Math.min(5, Math.max(1, ln)); v.taH = 20 + 21 * k + 3; v.keyDraft = (e) => { if (e && e.key === 'Enter' && !e.shiftKey) { if (e.preventDefault) e.preventDefault(); v.send(); } }; }
     { // 채팅 '이 화면' = 보조창에 연 줄의 스레드, 연 줄이 없으면 지금 메뉴의 스레드(화면검사 묶음 바, 대표 261208)
-      const TY = { 수업: '수업', 재무: '재무', 운영: '일정' }, ty = TY[v.crumbA] || '학생', row = this.chatRow ? this.chatRow() : null;
-      const cs = row ? { name: row, school: v.titleText || '', grade: '줄', type: ty } : { name: (v.titleText || '이 화면') + ' 메뉴', school: v.crumbA || '', grade: '메뉴', type: ty };
+      // 아이콘 = 지금 메뉴 아이콘(타이틀과 같음), 경로 = 큰 메뉴 › 메뉴 (A2: 메뉴 묶음을 학생 · 일정 아이콘으로 바꾸던 표를 없앰)
+      const row = this.chatRow ? this.chatRow() : null, path = [v.crumbA, v.titleText].filter(Boolean).join(' › ');
+      const cs = row ? { name: row, school: '', grade: '', type: '메뉴', icon: v.titleIcon, path: path + ' · 줄' } : { name: (v.titleText || '이 화면') + ' 메뉴', school: '', grade: '', type: '메뉴', icon: v.titleIcon, path };
       Object.assign(v, this.frChatVals(v.accent, cs)); }
     v.popRight = 20; v.peopleCount = 0;
     { const t = this.frTbVals(); ['open','adding','count','current','switcherBg','toggleOpen','closeAll','startAdd','cancelAdd','typeName','confirmAdd','branches'].forEach(k => { v[k] = t[k]; }); }
@@ -482,8 +483,8 @@ class Component extends DCLogic {
   frChatVals(accent, sel) {
     const { threads, P } = this.frChatData();
     const st = this.state;
-    const ico = t => ({ bg: P[t][0], ink: P[t][1], icon: P[t][2] });
-    const curT = threads.find(t => t.name === sel.name) || { id: -1, type: (P[sel.type] ? sel.type : '학생'), name: sel.name, sub: sel.school + ' · ' + sel.grade, unread: 0, mention: false, at: '', msgs: [] };
+    const ico = (t, icon) => P[t] ? ({ bg: P[t][0], ink: P[t][1], icon: P[t][2] }) : ({ bg: '#E1EAFB', ink: '#2349A3', icon: icon || P.학생[2] });   // '메뉴' = 그 메뉴 아이콘(타이틀 아이콘과 같은 색)
+    const curT = threads.find(t => t.name === sel.name) || { id: -1, type: sel.type === '메뉴' || P[sel.type] ? sel.type : '학생', icon: sel.icon, path: sel.path, name: sel.name, sub: sel.path || (sel.school + ' · ' + sel.grade), unread: 0, mention: false, at: '', msgs: [] };
     const openT = st.openId != null ? threads.find(t => t.id === st.openId) : null;
     const shown = openT || (st.ctab === 0 ? curT : null);
     const tabs = ['이 화면', '전체', '내 멘션'];
@@ -535,7 +536,7 @@ class Component extends DCLogic {
       pinOff: () => { const np = { ...(st.pins || {}) }; delete np[shown.name]; this.setState({ pins: np }); this.frFlash('고정을 풀었습니다'); },
       chatBack: !!shown,
       backToList: () => this.setState({ openId: null, ctab: st.ctab === 2 ? 2 : 1 }),
-      th: shown ? { resolved: false, name: shown.name, status: shown.status || '재원', type: shown.type, sub: shown.sub, parent: shown.parent || '', hasParent: !!shown.parent, line: (shown.parent ? '' : shown.type + ' · ') + shown.sub + ' · ' + (shown.status || '재원'), go: () => this.frFlash(shown.name + ' 열기'), goParent: () => this.frFlash((shown.parent || '') + ' 열기'), ...ico(shown.type) } : { resolved: false, name: '', status: '', type: '', sub: '', bg: '#EFEEEB', ink: '#2E2D29', icon: '', parent: '', hasParent: false, line: '', go: () => {}, goParent: () => {} },
+      th: shown ? { resolved: false, name: shown.name, status: shown.status || '재원', type: shown.type, sub: shown.sub, parent: shown.parent || '', hasParent: !!shown.parent, line: shown.type === '메뉴' ? shown.sub : (shown.parent ? '' : shown.type + ' · ') + shown.sub + ' · ' + (shown.status || '재원'), go: () => this.frFlash(shown.name + ' 열기'), goParent: () => this.frFlash((shown.parent || '') + ' 열기'), ...ico(shown.type, shown.icon) } : { resolved: false, name: '', status: '', type: '', sub: '', bg: '#EFEEEB', ink: '#2E2D29', icon: '', parent: '', hasParent: false, line: '', go: () => {}, goParent: () => {} },
       noMsgs: shown && !loading ? msgsAll.length === 0 : false,
       messages: (() => {
         if (!shown) return [];
@@ -593,7 +594,7 @@ class Component extends DCLogic {
           };
         });
       })(),
-      list: (cs === 'empty' ? [] : threads.filter(t => (st.ctab !== 2 || t.mention) && (isRes(t) === !!st.showRes))).map(t => ({ name: t.name, type: t.type, at: t.at, unread: t.unread, resolved: isRes(t), op: isRes(t) ? 0.6 : 1, last: tail(t), ...ico(t.type), pick: goto(t.id, st.ctab === 2 ? 2 : 1) })),
+      list: (cs === 'empty' ? [] : threads.filter(t => (st.ctab !== 2 || t.mention) && (isRes(t) === !!st.showRes))).map(t => ({ name: t.name, type: t.type, at: t.at, unread: t.unread, resolved: isRes(t), op: isRes(t) ? 0.6 : 1, last: tail(t), ...ico(t.type, t.icon), pick: goto(t.id, st.ctab === 2 ? 2 : 1) })),
       listOn: !loading && cs !== 'empty', listEmpty: !loading && (cs === 'empty' || threads.filter(t => (st.ctab !== 2 || t.mention) && (isRes(t) === !!st.showRes)).length === 0),
       resBar: cs !== 'empty' && !loading,
       lbO: '열림 ' + threads.filter(t => (st.ctab !== 2 || t.mention) && !isRes(t)).length, lbR: '해결됨 ' + threads.filter(t => (st.ctab !== 2 || t.mention) && isRes(t)).length,
@@ -603,7 +604,7 @@ class Component extends DCLogic {
       fwO: st.showRes ? 400 : 700, fwR: st.showRes ? 700 : 400,
       shO: st.showRes ? 'none' : '0 1px 2px rgba(31,30,27,0.18)', shR: st.showRes ? '0 1px 2px rgba(31,30,27,0.18)' : 'none',
       setO: () => this.setState({ showRes: false }), setR: () => this.setState({ showRes: true }),
-      crail: loading ? [] : [...(threads.find(t => t.name === sel.name && !isRes(t)) ? [{ ...threads.find(t => t.name === sel.name), cur: true }] : []), ...threads.filter(t => t.name !== sel.name && !isRes(t)).slice(0, 4)].map(t => ({ name: t.name, type: t.type, unread: t.unread, unreadLabel: t.unread ? ', 안 읽은 메시지 ' + t.unread + '개' : '', ring: t.cur ? '2px solid ' + accent : '1px solid transparent', ...ico(t.type), pick: t.cur ? () => this.setState({ chat: true, cuser: true, openId: null, ctab: 0 }) : goto(t.id, 1) })),
+      crail: loading ? [] : [...(threads.find(t => t.name === sel.name && !isRes(t)) ? [{ ...threads.find(t => t.name === sel.name), cur: true }] : []), ...threads.filter(t => t.name !== sel.name && !isRes(t)).slice(0, 4)].map(t => ({ name: t.name, type: t.type, unread: t.unread, unreadLabel: t.unread ? ', 안 읽은 메시지 ' + t.unread + '개' : '', ring: t.cur ? '2px solid ' + accent : '1px solid transparent', ...ico(t.type, t.icon), pick: t.cur ? () => this.setState({ chat: true, cuser: true, openId: null, ctab: 0 }) : goto(t.id, 1) })),
       openChat: () => this.setState({ chat: true, cuser: true }),
       openList: () => this.setState({ chat: true, cuser: true, openId: null, ctab: 1 }),
       draft: st.draft, sugOn: sug.length > 0, sug,
