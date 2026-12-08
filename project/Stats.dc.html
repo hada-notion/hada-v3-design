@@ -561,7 +561,7 @@ class Component extends DCLogic {
       v.toggleSearch = () => this.setState({ search: !S.search, f_pop: null, bell: false });
       const readAll = S.nread; const BL = [{ text: '김서연 출석이 저장되었습니다', at: '방금' }, { text: '양가윤 님이 상담 기록을 남겼습니다', at: '10분 전' }, { text: '12월 수강료 청구서 3건을 만들었습니다', at: '어제' }];
       const gone = S.ngone || [];
-      v.bellList = readAll ? [] : BL.map((n, i) => ({ ...n, i })).filter(n => !gone.includes(n.i)).map(n => ({ ...n, pick: () => { this.setState({ ngone: gone.concat(n.i) }); this.flash('알림 읽음'); } }));
+      v.bellList = readAll ? [] : BL.map((n, i) => ({ ...n, i })).filter(n => !gone.includes(n.i)).map(n => ({ ...n, pick: () => { this.setState({ ngone: gone.concat(n.i) }); if (this.flash) this.flash('알림 읽음'); } }));
       v.bellEmpty = v.bellList.length === 0;
       v.bellRead = () => this.setState({ nread: true });
     v.exOn = !!this.state.ex; v.exText = (this.state.ex || '') + ' 눌림';
