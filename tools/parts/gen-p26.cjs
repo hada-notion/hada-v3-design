@@ -2,7 +2,7 @@
 const L = require("./parts-lib2.cjs");
 const { KS } = require("./kbd.cjs");
 const { A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ERRB, OK, WARN, WARNB, INFO, INFOB, GRAY, ic, card, ul, well, st, note, tag, tbl, page } = L;
-Object.assign(L.P, { bin: "M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6", dots: "M5 12h.01M12 12h.01M19 12h.01" });
+Object.assign(L.P, { bin: "M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6", dots: "M5 12h.01M12 12h.01M19 12h.01" });
 const ORANGE = "#C9721A", RED = "#9B2C20";
 
 // 줄 끝 단추 — 평소(숨김) · 줄 올림 · 휴지통 올림

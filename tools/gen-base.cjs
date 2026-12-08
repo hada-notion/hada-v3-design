@@ -59,7 +59,7 @@ must('aria-label="학생 메뉴"', 'aria-label="줄 메뉴"', true);
 /* 3-5) 줄 보조창: 학생 보조창 틀·규칙 그대로(tools/aside-gen.cjs, 대표 261208 "학생 보조창 규칙으로") — 아래 5)에서 켬 */
 /* 4) 그리기 마지막에 덮어쓰기(보조창 닫음 · 추가 안내 끔 · 선택 막대는 인쇄·휴지통만) */
 /* 3-6) 줄 끝 ⋯ 메뉴 단추 → 휴지통 아이콘(보이기는 학생 표처럼 마우스 올릴 때만, .lbm) */
-const DOTS = '<path d="M5 12h.01M12 12h.01M19 12h.01"></path>', BIN = '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"></path>';
+const DOTS = '<path d="M5 12h.01M12 12h.01M19 12h.01"></path>', BIN = '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"></path>';
 must('aria-label="{{r.name}} 메뉴" aria-haspopup="menu" aria-expanded="{{r.mOn}}"', 'aria-label="{{r.name}} 휴지통으로" title="휴지통으로"');
 must('aria-label="{{b.nmT}} 메뉴" aria-haspopup="menu" aria-expanded="{{b.mOn}}"', 'aria-label="{{b.nmT}} 휴지통으로" title="휴지통으로"');
 { const i = s.indexOf('title="휴지통으로"'), j = s.indexOf(DOTS, i); s = s.slice(0, j) + BIN + s.slice(j + DOTS.length); }

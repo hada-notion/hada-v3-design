@@ -8,7 +8,7 @@ const path = require("path");
 const { A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ERRB, OK, OKB, WARN, WARNB, INFO, INFOB, GRAY, CL, ic, card, ul, well, st, note, toast, band, errLine, btn, tbl, dialog, page } = L;
 Object.assign(L.P, {
   dots: "M5 12h.01M12 12h.01M19 12h.01", copy: "M9 9h11v11H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1",
-  end: "M5 12h14M12 5l7 7-7 7", trash: "M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6", swap: "M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16",
+  end: "M5 12h14M12 5l7 7-7 7", trash: "M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6", swap: "M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16",
   ext: "M14 3h7v7M21 3l-9 9M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5", hist: "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2",
 });
 const HOVER = "#F4F3F0", SEC = "#DAD8D2", HINT = "#A3A099";

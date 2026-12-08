@@ -129,7 +129,7 @@
     if (r.status === '수강 중' || r.status === '예정') {
       L.push({ label: '종료하기', sub: '마지막 수업 날 고르기 · 기본 오늘', d: 'M5 12h14M12 5l7 7-7 7', pick: (e) => { stp(e); this.endEnr([r.name]); } });
       L.push({ label: '다른 반으로 옮기기', sub: '옛 등록 종료 + 새 등록', d: 'M7 7h11l-3-3M17 17H6l3 3', pick: (e) => { stp(e); this.moveEnr(r.name); } }); }
-    L.push({ label: '삭제', sub: '휴지통으로', sep: true, d: 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6', pick: go('del') });
+    L.push({ label: '삭제', sub: '휴지통으로', sep: true, d: 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6', pick: go('del') });
     return L.map((m) => Object.assign({ sep: false, ink: '#1F1E1B' }, m)); }
   // 줄 보조창(tools/aside-vals.js): 학생·클래스는 목록에서만 고름, 과목·강사·수강료는 클래스를, 학년·학교는 학생을 따라옴, 이름 = "학생 · 클래스"
   // 학생 목록 = 예시 학생 + 학생 표에서 새로 추가한 학생(같은 브라우저 저장)

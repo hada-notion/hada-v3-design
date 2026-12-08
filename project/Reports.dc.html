@@ -724,7 +724,7 @@ class Component extends DCLogic {
     // 선택 막대: 하나 이상 체크하면 아래 가운데에 뜸 (메시지 보내기는 예시 알림만, 실제 발송 없음)
     { const names = data.filter((r) => sel[r.name]).map((r) => r.name), n = names.length;
       v.barOn = n > 0 && !chartTab; v.barText = n + '건 선택'; v.cardsPb = n ? 84 : 24; v.tblMb = n ? 84 : 24;
-      v.barActs = [{ label: '인쇄', d: 'M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z', pick: () => this.openPrint() }, { label: '메시지 보내기', d: 'M22 2 11 13M22 2l-7 20-4-9-9-4z', pick: () => this.flash(n + '건 선택됨') }, { label: '휴지통', d: 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6', pick: () => this.libAct('del', names) }];
+      v.barActs = [{ label: '인쇄', d: 'M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z', pick: () => this.openPrint() }, { label: '메시지 보내기', d: 'M22 2 11 13M22 2l-7 20-4-9-9-4z', pick: () => this.flash(n + '건 선택됨') }, { label: '휴지통', d: 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6', pick: () => this.libAct('del', names) }];
       v.barClear = () => this.setState({ sel: {}, anc: null }); }
     // 학생 상세 서랍 (등록·시간표·학습기록·수강료) + 새 학생 상태
     const asideOn = S.aside !== false && !S.none && !!all[S.row];
@@ -2194,7 +2194,7 @@ class Component extends DCLogic {
     return [{ label: '열기', sub: '보조창', d: 'M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6', pick: go('open') },
       { label: '복제', sub: '', d: 'M9 9h11v11H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1', pick: go('dup') },
     ].concat(noE ? [{ label: held ? '신규문의로 되돌리기' : '등록 보류로 옮기기', sub: '', d: held ? 'M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3' : 'M10 4H6v16h4zM18 4h-4v16h4z', pick: go(held ? 'unhold' : 'hold') }] : [], [
-      { label: '삭제', sub: '휴지통으로', sep: true, d: 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6', pick: go('del') }]).map((m) => Object.assign({ sep: false, ink: '#1F1E1B' }, m)); }
+      { label: '삭제', sub: '휴지통으로', sep: true, d: 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6', pick: go('del') }]).map((m) => Object.assign({ sep: false, ink: '#1F1E1B' }, m)); }
   keepAct(fn) { const S0 = this.state, D0 = this.stuData(), r0 = (!S0.none && D0[S0.row]) ? D0[S0.row] : null, an = r0 ? r0.name : null, ak = r0 ? this.rowKey(r0) : ''; fn(); const D1 = this.stuData(); let ai = an ? D1.findIndex((r) => r.name === an) : -1; if (ai < 0 && ak) ai = D1.findIndex((r) => this.rowKey(r) === ak); if (an) this.setState(ai >= 0 ? { row: ai } : { none: true, aside: false }); }
   notice(t, undo, ms) { this.setState({ nt: { t, undo: undo || null } }); if (typeof setTimeout === 'undefined') return; clearTimeout(this._ntT); this._ntT = setTimeout(() => this.setState({ nt: null }), ms || 5000); if (this._ntT && this._ntT.unref) this._ntT.unref(); }
   libAct(act, names) {
@@ -2665,7 +2665,7 @@ class Component extends DCLogic {
   }
   menuItems(r) { const go = (act) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.libAct(act, [r.name]); };
     return [{ label: '복제', sub: '', d: 'M9 9h11v11H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1', pick: go('dup') },
-      { label: '삭제', sub: '휴지통으로', sep: true, d: 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6', pick: go('del') }].map((m) => Object.assign({ sep: false, ink: '#1F1E1B' }, m)); }
+      { label: '삭제', sub: '휴지통으로', sep: true, d: 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6', pick: go('del') }].map((m) => Object.assign({ sep: false, ink: '#1F1E1B' }, m)); }
   renderValsX() {
     const v = this.renderValsS();
     v.asideDisp = 'none'; v.addTipOn = false;
