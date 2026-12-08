@@ -2719,7 +2719,7 @@ class Component extends DCLogic {
 
   AX() { return {"ro":{},"help":{},"stWhy":""}; }
   // ── 라이브러리 덮어쓰기 (tools/gen-db.cjs · db-specs.cjs "lib") ──
-  SP() { return {"id":"lib","file":"Books.dc.html","m":[3,0],"title":"라이브러리","tn":"교재","noun":"교재","unit":"권","tabs":["쓰는 중","보관"],"cols":["과목","학년","출판사","단원 수","쓰는 클래스"],"num":["단원 수"],"sel":["과목","학년","출판사"],"rows":[]}; }
+  SP() { return {"id":"lib","x":["subj-pick.cjs"],"file":"Books.dc.html","m":[3,0],"title":"라이브러리","tn":"교재","noun":"교재","unit":"권","tabs":["쓰는 중","보관"],"cols":["과목","학년","출판사","단원 수","쓰는 클래스"],"num":["단원 수"],"sel":["과목","학년","출판사"],"rows":[]}; }
   TS() { return this.SP().tabs; }
   TL() { const T = this.SP().tabs; return T.map((t, i) => [t, i]).concat([['전체', T.length]]); }
   TLabel(i) { return (this.TL()[i] || [''])[0]; }
@@ -2754,6 +2754,23 @@ class Component extends DCLogic {
     v.asideDisp = 'none'; v.addTipOn = false;
     if (Array.isArray(v.barActs)) v.barActs = v.barActs.filter((a) => a.label !== '메시지 보내기');
     return v;
+  }
+
+
+  subjNames() {
+    let X = {}; try { X = ((JSON.parse(localStorage.getItem('hada-v3-screen-base') || '{}') || {}).s || {}).lx || {}; } catch (e) { X = {}; }
+    const del = X.del || {}, ED = X.ed || {}, out = [], nm = (n) => ((ED[n] && ED[n].name) || n);
+    ["중등수학3","공통수학1","대수","미적분Ⅰ","공통영어1","영어Ⅰ"].forEach((n) => { out.push(n); (X.dup || []).forEach((d) => { if (d.src === n) out.push(d.name); }); });
+    (X.bx || []).forEach((a) => { if (a.status === '과목' && a.name) out.push(a.name); });
+    if (!this._sbOn && typeof window !== 'undefined' && window.addEventListener) { this._sbOn = true;
+      window.addEventListener('storage', (e) => { if (e.key === 'hada-v3-screen-base') this.setState({ ttRev: (this.state.ttRev || 0) + 1 }); }); }
+    return out.filter((n) => !del[n] && !del[nm(n)]).map((n) => String(nm(n)).trim()).filter((t, i, L) => t && L.indexOf(t) === i);
+  }
+  axOpts(a, r) {
+    const X = this.AX(); if ((X.opts || {})[a]) return X.opts[a].slice(); if (a === '상태') return this.TS().slice();
+    const have = this.stuData().filter((x) => !r || !this.axSame || this.axSame(x, r)).map((x) => this.attrText(x, a)).filter((t, i, L) => t && L.indexOf(t) === i);
+    if (a !== '과목') return have.sort((x, y) => x.localeCompare(y, 'ko'));
+    const S = this.subjNames(); return S.concat(have.filter((t) => !S.includes(t)).sort((x, y) => x.localeCompare(y, 'ko')));
   }
 
 }

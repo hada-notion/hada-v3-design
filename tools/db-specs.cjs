@@ -32,7 +32,7 @@ module.exports = [
   { id: "tt", x: ["tt-store.js", "tt-db-vals.js"], help: { '적용 끝': '이 날까지 이 시간표로 수업합니다. 비워 두면 계속 적용합니다.' }, file: "Timetables.dc.html", m: [2, 4], title: "시간표", tn: "시간표", noun: "시간표", unit: "개",
     tabs: ["적용 중", "예정", "끝남"], cols: ["클래스", "요일", "시작", "끝", "강의실", "적용 시작", "적용 끝"], date: ["적용 시작", "적용 끝"], sel: ["클래스", "요일", "강의실"],
     rows: [] },
-  { id: "lib", file: "Books.dc.html", m: [3, 0], title: "라이브러리", tn: "교재", noun: "교재", unit: "권",
+  { id: "lib", x: ["subj-pick.cjs"], file: "Books.dc.html", m: [3, 0], title: "라이브러리", tn: "교재", noun: "교재", unit: "권",
     tabs: ["쓰는 중", "보관"], cols: ["과목", "학년", "출판사", "단원 수", "쓰는 클래스"], num: ["단원 수"], sel: ["과목", "학년", "출판사"],
     rows: [] },
   { id: "prog", file: "Progress.dc.html", m: [3, 1], title: "진도", tn: "진도", noun: "진도", unit: "건",
