@@ -2677,8 +2677,6 @@ const fitCharts=()=>{ document.querySelectorAll('main svg[viewBox="0 0 640 168"]
   const kids=[...p.children].filter(c=>c.offsetParent); let sib=0; kids.forEach(c=>{ if(c!==sv) sib+=c.getBoundingClientRect().height; });
   const gap=parseFloat(getComputedStyle(p).rowGap)||0, avail=p.clientHeight-sib-gap*(kids.length-1), H=Math.round(Math.max(140, Math.min(avail, w*0.75)));
   sv.style.height=H+'px'; sv.style.setProperty('--ix',(640/w).toFixed(4)); sv.style.setProperty('--iy',(168/H).toFixed(4)); }); };
-/* 숫자 카드 넘침 막기(4번): 한 줄 숫자가 칸보다 넓으면 글자를 줄임(가장 작게 20px) */
-const fitNums=()=>{ document.querySelectorAll('main div[style*="font-size:48px"],main div[style*="font-size:32px"],main div[style*="font-size:28px"]').forEach(e=>{ e.style.fontSize=''; let fs=parseFloat(getComputedStyle(e).fontSize), n=0; while(e.scrollWidth>e.clientWidth+1&&fs>20&&n<20){ fs-=2; n++; e.style.fontSize=fs+'px'; } }); };
 /* 학생 현황 탭 줄(3번): 학생 표와 같은 규칙 — 다 안 들어가면 오른쪽 끝 탭부터 "… n개 더"로, 지금 탭은 늘 보임 */
 const tabFit=()=>{ if(ID!=='stats') return; const tl=document.querySelector('[role="tablist"][aria-label="학생 보기"]'); if(!tl) return; const tabs=[...tl.querySelectorAll('[role="tab"]')]; if(tabs.length<2) return;
   tabs.forEach(b=>{ b.style.display='inline-flex'; }); let more=tl.parentNode.querySelector('[data-smore]'); if(more) more.style.display='none';
@@ -2693,7 +2691,7 @@ const tabFit=()=>{ if(ID!=='stats') return; const tl=document.querySelector('[ro
     window.addEventListener('pointerdown',e=>{ if(!more.contains(e.target)) close(); },true); }
   more.style.display='flex'; more.firstChild.textContent='… '+hide.length+'개 더';
   more.lastChild.innerHTML=hide.map(j=>'<button type="button" role="menuitem" class="amr" data-j="'+j+'" style="height:36px;display:flex;align-items:center;gap:8px;padding:0 10px;border:0;border-radius:6px;background:transparent;cursor:pointer;font-family:inherit;font-size:14px;color:#2E2D29;text-align:left;white-space:nowrap">'+tabs[j].textContent.trim()+'</button>').join(''); };
-let fitA=null, fitRO=null; const fitAll=()=>{ try{ tabFit(); fitNums(); fitCharts(); }catch(e){}
+let fitA=null, fitRO=null; const fitAll=()=>{ try{ tabFit(); fitCharts(); }catch(e){}
   if(!fitRO&&typeof ResizeObserver!=='undefined'){ const m=document.querySelector('#out>div:first-child>div[style*="grid-column:2;grid-row:3"]'); if(m){ fitRO=new ResizeObserver(()=>{ clearTimeout(fitA); fitA=setTimeout(()=>{ fitChat(); fitAll(); },60); }); fitRO.observe(m); } } };
 /* 주소로 연 뒤 그려진 화면 확인: 줄·보조창을 열라 했는데 보조창이 없거나, 보조창 탭 번호가 넘치면 첫 화면 */
 let chk=null; const runChk=(q)=>{ const as=[...document.querySelectorAll('aside')].filter(a=>!/채팅|사이드 메뉴/.test(a.getAttribute('aria-label')||'')&&a.offsetParent);
