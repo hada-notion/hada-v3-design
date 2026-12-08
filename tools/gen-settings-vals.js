@@ -236,7 +236,26 @@
     }
     // 설정 > 휴지통(대표 261208 "설정에 휴지통 만들어줘"): 설정 표에서 지운 줄 + 모든 표 화면에서 [휴지통]으로 옮긴 줄(브라우저 저장 hada-v3-screen-<화면>의 lx.del)
     //   되살리기 = 그 화면 저장에서 del을 지움(열린 화면은 storage 알림으로 바로 다시 읽음) · 영구 삭제 = 목록에서 빼고 줄은 계속 숨김(hada-v3-trash-gone)
-    if (ss === 5) {
+    // 서버 모드(입구 로그인): 서버 휴지통(trashList · restore · purge) — 아래 브라우저 저장 판 대신
+    let SV = null; try { SV = parent !== window && parent.hadaSrv && parent.hadaMe ? parent.hadaSrv : null; } catch (e) { SV = null; }
+    if (ss === 5 && SV) {
+      const ask = st.ask, own = (parent.hadaMe || {}).role === '원장', call = (op) => Promise.resolve(SV.call(op)).catch(() => ({ ok: false, why: 'net' }));
+      const load = () => { this._trQ = 1; return call({ op: 'trashList' }).then((r) => { this._trQ = 0; this.setState({ srvTr: r.ok ? r.rows || [] : [], srvTrE: r.ok ? '' : (r.why === 'net' ? '연결에 문제가 있습니다.' : r.why || '읽지 못했습니다.') }); }); };
+      if (!this._trQ && (st.srvTr === undefined || Date.now() - (this._trAt || 0) > 4000)) { this._trAt = Date.now(); load(); }   // 다른 화면에서 지운 줄도 보이게(열 때마다 · 4초에 한 번까지)
+      const rows = st.srvTr || [], fmt = (s) => String(s || '').slice(0, 10).split('-').join('.');   // 역슬래시 없이(이 파일은 글자 틀에 넣어져 역슬래시가 빠짐)
+      v.noteOn = true; v.noteText = '모든 화면에서 지운 줄이 30일 동안 여기에 모입니다. [되살리기]를 누르면 원래 화면에 다시 보입니다. 30일이 지나면 저절로 영구 삭제됩니다. 영구 삭제는 원장만 할 수 있습니다.';
+      v.headNote = st.srvTr === undefined ? '읽는 중' : rows.length + '개';
+      const act = (op, r, msg) => { this.setState({ ask: null, srvTr: rows.filter((x) => x !== r) }); this.flash(msg); call({ op, items: [{ t: r.t, id: r.id }] }).then((x) => { if (!x.ok) this.flash(x.why === 'net' ? '연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.' : x.why || '처리하지 못했습니다.'); load(); }); };
+      table([['지운 것', '1.8fr'], ['표', '112px'], ['지운 날', '104px'], ['남은 날', '80px'], ['', '240px']], rows.map((r) => {
+        const key = 'v' + r.t + r.id, asking = ask === key;
+        const back = () => act('restore', r, r.title + ' · 되살렸습니다(' + r.label + ')');
+        const kill = () => { if (!asking) { this.setState({ ask: key }); return; } act('purge', r, r.title + ' 영구 삭제했습니다'); };
+        return { key, bg: asking ? '#FFF6F4' : '#FFFFFF', cells: [T(r.title, { fw: 500 }), T(r.label), T(fmt(r.at), { ink: '#4A4842' }), T(r.left + '일', { ink: r.left <= 7 ? '#9B2C20' : '#4A4842' }),
+          btns(asking ? [['되돌릴 수 없음 · 지우기', kill, r.title + ' 영구 삭제 확인', 1], ['취소', () => this.setState({ ask: null })]] : [['되살리기', back, r.title + ' 되살리기']].concat(own ? [['영구 삭제', kill, r.title + ' 영구 삭제', 1]] : []))] };
+      }));
+      v.emptyOn = st.srvTr !== undefined && rows.length === 0; v.emptyText = st.srvTrE || '휴지통이 비었습니다.';
+    }
+    if (ss === 5 && !SV) {
       const D = sd[4], ask = st.ask, LS = typeof localStorage !== 'undefined' ? localStorage : null;
       const NM = { stu: '학생', enr: '등록', cls: '클래스', staff: '직원', todo: '할 일', note: '기록장', files: '자료실', consult: '상담', report: '보고·안내', sends: '발송 이력', lesson: '수업', makeup: '보강', tt: '시간표', lib: '라이브러리', prog: '진도', slog: '학습 기록', routine: '루틴', exam: '시험', fee: '수강료', bill: '청구', bitem: '청구 항목', base: '기준 정보', leave: '휴가' };
       let gone = {}; try { gone = JSON.parse((LS && LS.getItem('hada-v3-trash-gone')) || '{}') || {}; } catch (e) { gone = {}; }

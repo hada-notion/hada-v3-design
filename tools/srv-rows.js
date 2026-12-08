@@ -22,6 +22,11 @@
       return r;
     });
   }
+  // 휴지통으로(261208 대표): t = 서버 표, ids = 줄 id. 화면에서 먼저 빼고 서버는 뒤에서 — 거절되면 다시 읽어 되돌리고 그 문구. 되살리기 · 영구 삭제는 설정 > 휴지통
+  srvTrash(t, ids, okMsg) {
+    const S = new Set(ids); this.setState({ srvRows: (this.state.srvRows || []).filter((x) => !S.has(x.row)) });
+    return this.srvSeq([() => this.srvCall({ op: 'trash', items: ids.map((id) => ({ t, id })) })], okMsg);
+  }
   srvRows0() { if (this.state.srvRows === undefined && !this._srvL) this.srvLoad(); return this.state.srvRows || []; }
   // 칸 고치기 여럿을 차례로: job = { c: 칸, col, val }. 화면은 먼저 바꾸고(칸 값을 바로 고쳐 그림) 서버는 뒤에서 — 거절되면 목록을 다시 읽어 되돌리고 그 문구
   srvEdits(jobs, okMsg, more, after) {

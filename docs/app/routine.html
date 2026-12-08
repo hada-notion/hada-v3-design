@@ -1474,6 +1474,7 @@ class Component extends DCLogic {
     const el = e && e.target && e.target.closest ? e.target.closest('[data-colid]') : null, R = this.ceRect(el), x = R.x, y = R.y, w = R.w, h = R.h, pl = R.pl, fs = R.fs;
     if (typeof clearTimeout !== 'undefined') clearTimeout(this._cgT);   // 기다리던 숨은 입력창이 방금 연 입력창을 덮지 않게
     const opts = this.ceOptsOf(a, r), typed = init != null, sel = this.ceIsSel(a);
+    if (k === 'pr' && !opts.length) { this.notice('보호자 번호를 먼저 적어 주세요(보조창 연락처)'); return false; }   /* 고를 값이 없으면 빈 목록을 열지 않음(대표 261208 "안 닫아져") */
     const v0 = String(ed[k] == null ? '' : ed[k]);
     this.setState({ ce: { rk: r.name, key: this.rowKey(r), a, k, x, y, w, h, pl, fs, opts, v0, sel }, cv: typed ? String(init) : v0, cvErr: '', ceA: typed ? 0 : Math.max(0, opts.indexOf(v0)) });
     if (typed) { if (typeof setTimeout !== 'undefined') setTimeout(() => { const i = typeof document !== 'undefined' && document.querySelector('input[data-ce]'); if (i) this.ceCalUp(i); }, 30); return true; }   // 숨은 입력창에서 치기 시작함 — 같은 입력창이 그대로 보이게 되므로 포커스 · 선택을 건드리지 않음(한글 조합이 이어짐)
@@ -1504,7 +1505,7 @@ class Component extends DCLogic {
       ceKey: (e) => { const K = e && e.key; if (e && (e.isComposing || e.keyCode === 229)) return; if (this.state.ce && this.state.ce.ghost) { this.ghKey(e); return; }
         const L = this.ceListOf(); if (L.length && (K === 'ArrowDown' || K === 'ArrowUp')) { if (e.preventDefault) e.preventDefault(); const n = L.length, a = Math.min(this.state.ceA || 0, n - 1); this.setState({ ceA: (a + (K === 'ArrowDown' ? 1 : -1) + n) % n }); return; }
         if (L.length && K === 'Enter') { const q = String(this.state.cv || '').trim(), a = Math.min(this.state.ceA || 0, L.length - 1); if (q !== L[a]) this.setState({ cv: L[a] }); } if (K === 'Enter' || K === 'Tab') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); if (this.ceCommit() !== false) { this.csMove(K === 'Enter' ? 0 : (e.shiftKey ? -1 : 1), K === 'Enter' ? 1 : 0, K === 'Tab'); this.ceGhost(); } } else if (K === 'Escape') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); this.ceCancel(); } },
-      ceBlur: () => { if (this.state.ce && !this.state.ce.ghost) setTimeout(() => { if (this.state.ce && !this.state.ce.ghost && !this.state.cvErr) this.ceCommit(); }, 0); } });
+      ceBlur: () => { if (this.state.ce && !this.state.ce.ghost) setTimeout(() => { const S2 = this.state; if (!S2.ce || S2.ce.ghost) return; if (S2.cvErr || this.ceCommit() === false) { const m = this.state.cvErr; this.setState({ ce: null, cv: '', cvErr: '', ceCal: null }); if (m) this.notice('저장 안 함 · ' + m); } }, 0); } });   /* 밖을 누르면 맞지 않는 값은 버리고 닫음 — 입력창이 남아 갇히지 않게 */
   }
   // 바로 입력(대표 261208 "바로 입력 + 붙여넣기"): 칸을 고르면 그 칸 위에 보이지 않는 입력창을 두고 포커스 — 글자를 치면 그 입력창이 그대로 보이며 편집이 됨
   // (한글은 첫 자모부터 조합이 이어짐). 엑셀처럼 친 글자가 원래 값을 덮어씀. 화살표 · Tab · Enter · Esc는 칸 이동 그대로, Delete = 칸 비우기, Backspace = 비우고 입력.
@@ -1616,6 +1617,7 @@ class Component extends DCLogic {
     const S = this.state, c = S.ce; if (!c) return true; if (c.ghost) { this.setState({ ce: null }); return true; }
     const r = this.stuData().find((x) => this.rowKey(x) === c.key); if (!r) { this.ceCancel(); return true; }
     const ed = this.edBuild(r), old = String(ed[c.k] == null ? '' : ed[c.k]), z = this.ceCheck(c.k, c.a, S.cv, c.opts), v = z.v, err = z.err;
+    if (String(S.cv == null ? '' : S.cv).trim() === old.trim()) { this.setState({ ce: this.ceToGhost(), cv: '', cvErr: '', ceCal: null }); this.ceGhost(); return true; }   /* 안 바꿨으면 검사 없이 닫음 */
     if (err) { this.setState({ cvErr: err }); return false; }
     this.setState({ ce: this.ceToGhost(), cv: '', cvErr: '', ceCal: null });
     if (v === old) { this.ceGhost(); return true; }
@@ -2865,7 +2867,7 @@ comp = new C({}); if (comp.componentDidMount) setTimeout(()=>comp.componentDidMo
 </script><script>
 (function(){
 const ID="routine", SKEY='hada-v3-screen-'+ID, VER=1, OWNER={"1,0":"stu","1,1":"enr","0,0":"dash","4,2":"dash","2,3":"cls","0,1":"sched","2,1":"att","6,0":"base","6,1":"bitem","6,2":"set","6,3":"set","6,4":"set","6,5":"set","7,0":"man","7,1":"man","7,2":"man","7,3":"man","0,2":"todo","0,3":"note","0,4":"files","1,2":"consult","1,3":"report","1,4":"sends","2,0":"lesson","2,2":"makeup","2,4":"tt","3,0":"lib","3,1":"prog","3,2":"slog","3,3":"routine","3,4":"exam","4,0":"fee","4,1":"bill","5,0":"staff","5,1":"leave"};
-const TRANS=["pop","prof","bell","pres","open","search","searchOn","tsOn","tsq","prOpen","prShow","menu","hm","mm","fm","colDrag","colRs","colDx","colSettle","colB","eDrag","eDy","eSettle","eB","dg","dgA","dgO","ex","undo","adding","plus","selMsg","showRes","anc","nwId","replyTo","rpick","csOn","csq","csi","vw","none","sel","key","cfg","ask","stack","mode","f_open","f_adding","nwu","nt","svK","atT","mkPop","mkAsk","flashNid","mv","cbFl","am","bk","flashSet","popAt","tHide","tmOpen","tocAt","mdT","cpop","drag","over","pdrag","pover","psel","psnap","rkSnap","hday","vTk","mvMenu","mvOpen","mvDlg","mvFx","mvTr","mvSend","mvAsk","mkSel","mkNew","mkPick","mkT","enrGo","enrV","nd","em","ie","ed","srvInv","srvInvE","srvStaff","srvRows","srvE"], SYNC=["wide","side","chat","chatAuto","ctab","openId","added","draft","cs","rres","rexp","resolved"];
+const TRANS=["pop","prof","bell","pres","open","search","searchOn","tsOn","tsq","prOpen","prShow","menu","hm","mm","fm","colDrag","colRs","colDx","colSettle","colB","eDrag","eDy","eSettle","eB","dg","dgA","dgO","ex","undo","adding","plus","selMsg","showRes","anc","nwId","replyTo","rpick","csOn","csq","csi","vw","none","sel","key","cfg","ask","stack","mode","f_open","f_adding","nwu","nt","svK","atT","mkPop","mkAsk","flashNid","mv","cbFl","am","bk","flashSet","popAt","tHide","tmOpen","tocAt","mdT","cpop","drag","over","pdrag","pover","psel","psnap","rkSnap","hday","vTk","mvMenu","mvOpen","mvDlg","mvFx","mvTr","mvSend","mvAsk","mkSel","mkNew","mkPick","mkT","enrGo","enrV","nd","em","ie","ed","srvInv","srvInvE","srvStaff","srvRows","srvTr","srvTrE","srvE"], SYNC=["wide","side","chat","chatAuto","ctab","openId","added","draft","cs","rres","rexp","resolved"];
 const send=(m)=>{ try{ parent.postMessage(Object.assign({hada:1,from:ID},m),'*'); }catch(e){} };
 /* 주소 바로가기: 화면 첫 값(BASE)을 저장값을 덮기 전에 잡아 둠 — 주소에 없는 키는 이 값, 있는 키는 주소 값 */
 const LOC=["stab","tab","dtab","sTab","mTab","per","view","a","dayOff","months","row","aside","none","stack","lesson","clsSel","drill","sel"], BASE=JSON.parse(JSON.stringify((()=>{ const o={}; LOC.forEach(k=>{ if(comp.state[k]!==undefined) o[k]=comp.state[k]; }); return o; })()));
