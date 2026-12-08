@@ -211,11 +211,11 @@
     body += '<div class="m-sec">배정됨<span class="m-sp"></span><small>' + plan.length + '건</small></div>' + (plan.length ? plan.map((r) => dRow(r, false)).join('') : '<div class="m-note">배정된 보강이 없어요.</div>');
     return { title: '보강', body };
   };
-  /* 보강 표 줄 배정 시트: 날짜(주 한 줄, 칸 44+) → 그날 같은 과목 수업 시간(클래스 시간표) → [배정] */
-  function subjOf(cls, name) { const r = mkRows(cls).find((x) => x.name === name); return r ? fv(r, '과목') : (/영어/.test(name) ? '영어' : /수학/.test(name) ? '수학' : ''); }
+  /* 보강 표 줄 배정 시트: 날짜(주 한 줄, 칸 44+) → 그날 같은 교과 수업 시간(클래스 시간표) → [배정] */
+  function subjOf(cls, name) { const r = mkRows(cls).find((x) => x.name === name); return r ? fv(r, '교과') : (/영어/.test(name) ? '영어' : /수학/.test(name) ? '수학' : ''); }
   function slots(cls, subj, iso) {
     const wd = DK[dOf(iso).getDay()], C2 = mkRows(cls);
-    return cls.ttL().filter((x) => x.day === wd && (!x.from || x.from <= iso) && (!x.to || x.to >= iso)).map((x) => { const r = C2.find((c) => c.name === x.cls || c.k0 === x.cls); return { cls: r ? r.name : x.cls, s: x.s, e: x.e, room: x.room, subj: r ? fv(r, '과목') : '', tch: r ? fv(r, '담당 강사') : '' }; })
+    return cls.ttL().filter((x) => x.day === wd && (!x.from || x.from <= iso) && (!x.to || x.to >= iso)).map((x) => { const r = C2.find((c) => c.name === x.cls || c.k0 === x.cls); return { cls: r ? r.name : x.cls, s: x.s, e: x.e, room: x.room, subj: r ? fv(r, '교과') : '', tch: r ? fv(r, '담당 강사') : '' }; })
       .filter((x) => !subj || x.subj === subj).sort((a, b) => a.s.localeCompare(b.s));
   }
   const RSN = ['병원', '학교 행사', '개인 사정', '연락 없음'];   // 데스크톱 출결 사유 목록과 같음(Attendance.dc.html RS)
@@ -230,13 +230,13 @@
       const orig = fv(r, '원래 수업'), oc = orig.replace(/\s+\S+$/, ''), subj = subjOf(H.cls, oc);
       title = (fv(r, '학생') || r.name) + ' 보강 배정';
       const days = [0, 1, 2, 3, 4, 5, 6].map((k) => addD(s.w0, k));
-      h += '<div class="m-note" style="padding-bottom:0">' + esc(orig + (subj ? ' · 같은 과목(' + subj + ') 수업' : '')) + '</div>';
+      h += '<div class="m-note" style="padding-bottom:0">' + esc(orig + (subj ? ' · 같은 교과(' + subj + ') 수업' : '')) + '</div>';
       h += '<div class="m-days" role="group" aria-label="날짜 고르기"><button type="button" class="m-ib" data-a="wk" data-v="-7" aria-label="지난주"' + (s.w0 <= TODAY ? ' disabled style="opacity:.3"' : '') + '>' + IC(P.left, 18) + '</button>' +
         days.map((iso) => { const d = dOf(iso); return '<button type="button" data-a="day" data-v="' + iso + '" aria-pressed="' + (s.day === iso) + '" aria-label="' + lab(iso) + '"' + (iso < TODAY ? ' disabled style="opacity:.35"' : '') + '><span>' + DK[d.getDay()] + '</span><b>' + d.getDate() + '</b></button>'; }).join('') +
         '<button type="button" class="m-ib" data-a="wk" data-v="7" aria-label="다음 주">' + IC(P.right, 18) + '</button></div>';
       const L = slots(H.cls, subj, s.day);
       h += '<div class="m-sec" style="position:static">' + esc(lab(s.day)) + '<span class="m-sp"></span><small>' + L.length + '개</small></div>';
-      h += L.length ? L.map((x, i) => '<button type="button" class="m-opt" data-a="slot" data-v="' + i + '" aria-pressed="' + (s.slot === i) + '"><span class="m-rad"></span><span class="m-m"><span class="m-n">' + esc(x.s + '–' + x.e + ' · ' + x.cls) + '</span><span class="m-s">' + esc([x.room, x.tch].filter(Boolean).join(' · ')) + '</span></span></button>').join('') : '<div class="m-note">이 날은 같은 과목 수업이 없어요. 다른 날을 골라 주세요.</div>';
+      h += L.length ? L.map((x, i) => '<button type="button" class="m-opt" data-a="slot" data-v="' + i + '" aria-pressed="' + (s.slot === i) + '"><span class="m-rad"></span><span class="m-m"><span class="m-n">' + esc(x.s + '–' + x.e + ' · ' + x.cls) + '</span><span class="m-s">' + esc([x.room, x.tch].filter(Boolean).join(' · ')) + '</span></span></button>').join('') : '<div class="m-note">이 날은 같은 교과 수업이 없어요. 다른 날을 골라 주세요.</div>';
       s.L = L; f = '<button type="button" class="m-btn m-tx" data-a="shx">닫기</button><button type="button" class="m-btn m-pri" data-a="mkBgo"' + (s.slot == null || !L[s.slot] ? ' disabled' : '') + '>배정</button>';
     }
     if (s.k === 'mkA') {
@@ -244,7 +244,7 @@
       const l = attDay(H.att)[s.li], w = l && l.who[s.si]; if (!w) { SHEET = null; paintSheet(); return; }
       const v = attV(H.att, { sel: [s.li, s.si] });
       title = w.name + ' 보강 배정';
-      h += '<div class="m-note" style="padding-bottom:0">' + esc(l.name + ' ' + lab(TODAY) + ' 결석분 · 다가오는 같은 과목 수업') + '</div>';
+      h += '<div class="m-note" style="padding-bottom:0">' + esc(l.name + ' ' + lab(TODAY) + ' 결석분 · 다가오는 같은 교과 수업') + '</div>';
       h += (v.mkCands || []).map((x, i) => '<button type="button" class="m-opt" data-a="cand" data-v="' + i + '"><span class="m-m"><span class="m-n">' + esc(x.when) + '</span><span class="m-s">' + esc(x.what) + '</span></span>' + IC(P.right, 16) + '</button>').join('');
       h += '<div class="m-sec" style="position:static">보강 안 함 · 사유</div><div style="display:flex;flex-wrap:wrap;gap:8px;padding:4px 16px 12px">' + (v.mkWhy || []).map((x, i) => '<button type="button" class="m-btn" data-a="why" data-v="' + i + '">' + esc(x.why) + '</button>').join('') + '</div>';
     }

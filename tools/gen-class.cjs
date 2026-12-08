@@ -30,7 +30,7 @@ s = s.split("명 메시지 보내기 · 실제로 보내지 않습니다").join(
 /* 4-1) 보조창(대표 261208 "학생 보조창 규칙 그대로"): 머리 aria, 재원 명단 탭 틀, 고치는 칸 안 [이 요일 빼기] 버튼 */
 must('학생 상세 서랍"', '클래스 상세 서랍"', true);
 must('aria-label="학생 상세" style', 'aria-label="클래스 상세" style');
-// 학생 연락처 줄은 클래스에 없음 — 머리 아래 줄(과목·학년·담당 강사)로 충분
+// 학생 연락처 줄은 클래스에 없음 — 머리 아래 줄(교과·학년·담당 강사)로 충분
 must('<div style="display:{{dOldD}};gap:8px;flex-wrap:wrap">\n<span style="font-size:13px;color:#6B6962">연락처 {{sel.phone}}</span>\n</div>\n', '');
 const ROSTER = `<sc-if value="{{showRoster}}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;align-items:center;gap:8px;min-height:44px"><div style="flex:1;font-size:16px;font-weight:700">{{rsT}}</div><span style="font-size:13px;color:{{rsCapInk}}">{{rsCap}}</span></div>

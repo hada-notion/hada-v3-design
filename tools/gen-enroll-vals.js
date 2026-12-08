@@ -12,7 +12,7 @@
   TL() { return [['수강 중', 0], ['예정', 1], ['보류', 2], ['종료', 3], ['전체', 4]]; }
   TLabel(i) { return (this.TL()[i] || [''])[0]; }
   // 첫 열(고정 · 누르면 보조창) = 학생, 다음 = 클래스(대표 261208 "등록 열 숨기고 학생이 첫 열", 등록-어긋남-안 4번 1안). 줄 열쇠(r.name)는 그대로 "학생 · 클래스"
-  AT() { return ['클래스', '과목', '등록일', '종료일', '상태', '학년', '학교', '담당 강사', '수강료(월)']; }
+  AT() { return ['클래스', '교과', '등록일', '종료일', '상태', '학년', '학교', '담당 강사', '수강료(월)']; }
   nmCell(r) { return (r && r.f && r.f['학생']) || (r ? r.name : '') || this.nwPh(); }
   stC() { return { '수강 중': '#1E6B3A', '예정': '#2349A3', '보류': '#8A4A0B', '종료': '#6B6962' }; }
   stuEx() { return []; }
@@ -21,7 +21,7 @@
     const CL = this.CLS(), rows = [];
     this.stuSrc0().forEach((s) => (s.enr || []).forEach((e) => { const C = CL[e[0]] || ['', '', ''], nm = s.name + ' · ' + e[0];
       rows.push({ name: nm, k0: nm, school: s.school, grade: s.grade, reg: '', att: '', enr: [], ex: [], regCount: 0, status: this.enrSt(e),
-        f: { '학생': s.name, '클래스': e[0], '과목': C[0], '등록일': e[1], '종료일': e[2], '학년': s.grade, '학교': s.school, '담당 강사': C[1], '수강료(월)': C[2], '보류': '' } }); }));
+        f: { '학생': s.name, '클래스': e[0], '교과': C[0], '등록일': e[1], '종료일': e[2], '학년': s.grade, '학교': s.school, '담당 강사': C[1], '수강료(월)': C[2], '보류': '' } }); }));
     // 기본 순서: 클래스 → 학생
     return rows.sort((a, b) => a.f['클래스'].localeCompare(b.f['클래스'], 'ko') || a.f['학생'].localeCompare(b.f['학생'], 'ko'));
   }
@@ -43,7 +43,7 @@
   }
   attrText(r, a) { if (!r) return ''; if (a === '이름' || a === '등록' || a === '학생') return (r.f || {})['학생'] || r.name; if (a === '시간표') return this.slotText(r); if (a === '클래스') return this.clsNm((r.f || {})['클래스'] || ''); if (a === '상태') return r.status; if (a === '보류') return (r.f || {})['보류'] === '켬' ? '켬' : ''; const x = (r.f || {})[a]; return x == null ? '' : String(x); }
   isNum(a) { return a === '수강료(월)'; }
-  fType(a) { if (this.isNum(a)) return 'num'; if (a === '등록일' || a === '종료일') return 'date'; return ['학생', '클래스', '과목', '상태', '학년', '학교', '담당 강사'].includes(a) ? 'sel' : 'text'; }
+  fType(a) { if (this.isNum(a)) return 'num'; if (a === '등록일' || a === '종료일') return 'date'; return ['학생', '클래스', '교과', '상태', '학년', '학교', '담당 강사'].includes(a) ? 'sel' : 'text'; }
   nwPh() { return '새 등록'; }
   amOpen(on) { if (on) this.addNew(); else this.setState({ am: false }); }
   // 보조창 칸 = 표 열 + 등록 보류 스위치(종료일 다음)
@@ -131,7 +131,7 @@
       L.push({ label: '다른 반으로 옮기기', sub: '옛 등록 종료 + 새 등록', d: 'M7 7h11l-3-3M17 17H6l3 3', pick: (e) => { stp(e); this.moveEnr(r.name); } }); }
     L.push({ label: '삭제', sub: '휴지통으로', sep: true, d: 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6', pick: go('del') });
     return L.map((m) => Object.assign({ sep: false, ink: '#1F1E1B' }, m)); }
-  // 줄 보조창(tools/aside-vals.js): 학생·클래스는 목록에서만 고름, 과목·강사·수강료는 클래스를, 학년·학교는 학생을 따라옴, 이름 = "학생 · 클래스"
+  // 줄 보조창(tools/aside-vals.js): 학생·클래스는 목록에서만 고름, 교과·강사·수강료는 클래스를, 학년·학교는 학생을 따라옴, 이름 = "학생 · 클래스"
   // 학생 목록 = 예시 학생 + 학생 표에서 새로 추가한 학생(같은 브라우저 저장)
   axOpts(a) {
     if (a === '클래스') return Object.keys(this.CLS()).map((c) => this.clsNm(c));
@@ -145,7 +145,7 @@
     if (r.f['클래스']) r.f['클래스'] = this.clsK0(r.f['클래스']);
     const C = this.CLS()[r.f['클래스']], s = this.stuSrc0().find((x) => x.name === r.f['학생']);
     { const own = this.feeOf(r.f); r.f.fee = own; r.f.fee_applied = own || (C ? this.digits(C[2]) : ''); r.f['수강료(월)'] = r.f.fee_applied ? Number(r.f.fee_applied).toLocaleString('ko-KR') : ''; delete r.f['금액']; }
-    if (C) { r.f['과목'] = C[0]; r.f['담당 강사'] = C[1]; }
+    if (C) { r.f['교과'] = C[0]; r.f['담당 강사'] = C[1]; }
     if (s) { r.f['학년'] = s.grade; r.f['학교'] = s.school; r.school = s.school; r.grade = s.grade; }
     if (r.f['학생'] && r.f['클래스']) r.name = r.f['학생'] + ' · ' + r.f['클래스'];
     r.status = this.enrStat(r.f);

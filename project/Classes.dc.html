@@ -2525,20 +2525,20 @@ class Component extends DCLogic {
     return v;
   }
   // ── 수업 > 클래스 덮어쓰기 (tools/gen-class.cjs) — 아래 메서드가 학생 표의 같은 이름 메서드를 대신한다 ──
-  // 한 줄 = 클래스 하나. 원본 칸: 이름·과목·학년·담당 강사·시간표(요일마다 한 줄)·정원·수강료·개강일·종강일.
+  // 한 줄 = 클래스 하나. 원본 칸: 이름·교과·학년·담당 강사·시간표(요일마다 한 줄)·정원·수강료·개강일·종강일.
   // 계산 칸: 재원(이 클래스의 수강 중 등록 수, 학생 표 enr에서) · 상태(개강일·종강일·오늘) · 시간표 글(시간표 줄을 묶음).
   // 정규 수업은 모두 클래스 기반(1:1도 클래스), 보강만 클래스 없이 — 그래서 보강은 이 표에 없다.
   // 보조창(대표 261208 "학생 보조창 규칙 그대로"): 44px 줄 · 누르면 그 자리에서 고치기 · 고르는 칸은 드롭다운 · 설명은 (?) · 날짜는 달력.
   // 탭 = 정보 · 재원 명단 · 기록. 고친 값은 LX.ced[열쇠]로 덧씌움(열쇠 k0 = 처음 이름 — 이름을 바꿔도 등록 명단이 따라옴).
   CLS0() {
-    // [이름, 과목, 학년, 담당 강사, 정원, 수강료(월), 개강일, 종강일] — 시간표 줄은 공용 시간표 저장(tools/tt-store.js, 수업 > 시간표와 같은 것)
+    // [이름, 교과, 학년, 담당 강사, 정원, 수강료(월), 개강일, 종강일] — 시간표 줄은 공용 시간표 저장(tools/tt-store.js, 수업 > 시간표와 같은 것)
     return [];
   }
   TS() { return ['운영 중', '개강 예정', '종강']; }
   // [탭 이름, statusTabs 자리] — 탭 자리(stab) 3 = 전체(gen-class.cjs가 학생 표의 6을 3으로 바꿈)
   TL() { return [['운영 중', 0], ['개강 예정', 1], ['종강', 2], ['전체', 3]]; }
   TLabel(i) { return (this.TL()[i] || [''])[0]; }
-  AT() { return ['과목', '학년', '담당 강사', '시간표', '재원', '정원', '수강료(월)', '개강일', '종강일', '상태']; }
+  AT() { return ['교과', '학년', '담당 강사', '시간표', '재원', '정원', '수강료(월)', '개강일', '종강일', '상태']; }
   stC() { return { '운영 중': '#1E6B3A', '개강 예정': '#2349A3', '종강': '#6B6962' }; }
   stuEx() { return []; }
   clsSt(s, e) { const T = this.today(); if (s && s > T) return '개강 예정'; if (e && e < T) return '종강'; return '운영 중'; }
@@ -2554,7 +2554,7 @@ class Component extends DCLogic {
   clsN() { const N = {}; this.stuSrc0().forEach((s) => (s.enr || []).forEach((e) => { if (this.enrSt(e) === '수강 중') N[e[0]] = (N[e[0]] || 0) + 1; })); return N; }
   stuData0() {
     return this.CLS0().map((c) => ({ k0: c[0], name: c[0], school: '', grade: c[2], reg: '', att: '', enr: [], ex: [], regCount: 0,
-      f: { '과목': c[1], '학년': c[2], '담당 강사': c[3], '정원': c[4], '수강료(월)': c[5], '개강일': c[6], '종강일': c[7] } }));
+      f: { '교과': c[1], '학년': c[2], '담당 강사': c[3], '정원': c[4], '수강료(월)': c[5], '개강일': c[6], '종강일': c[7] } }));
   }
   // 이 클래스의 시간표 줄(공용 저장) — 끝난 줄은 빼되, 종강한 클래스는 마지막 시간표를 보여 줌. 줄 = [요일, 시작, 끝, 강의실, 줄 열쇠]
   ttOf(k0, f, L) { const T = this.today(), e = (f || {})['종강일'] || '', thr = e && e < T ? e : T;
@@ -2565,13 +2565,13 @@ class Component extends DCLogic {
     (X.dup || []).forEach((d) => { const i = D.findIndex((r) => r.name === d.src); if (i >= 0) D.splice(i + 1, 0, Object.assign({}, D[i], { k0: 'dup:' + d.name, name: d.name, f: Object.assign({}, D[i].f) })); });
     (X.bx || []).forEach((a) => D.push(Object.assign({ school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0 }, a, { k0: a.k0 || ('new:' + a.name), f: Object.assign({}, a.f) })));
     // 덧씌움 순서: 고친 값(ced) → 종강하기(end, 열쇠로) → 계산 칸(시간표는 공용 저장에서)
-    return D.map((r) => { const o = CE[r.k0]; if (!o) return r; return Object.assign({}, r, { name: o.name, grade: o.grade, f: Object.assign({}, r.f, { '과목': o.subj, '학년': o.grade, '담당 강사': o.tch, '정원': o.cap, '수강료(월)': o.fee, '개강일': o.sd, '종강일': o.edd }) }); })
+    return D.map((r) => { const o = CE[r.k0]; if (!o) return r; return Object.assign({}, r, { name: o.name, grade: o.grade, f: Object.assign({}, r.f, { '교과': o.subj, '학년': o.grade, '담당 강사': o.tch, '정원': o.cap, '수강료(월)': o.fee, '개강일': o.sd, '종강일': o.edd }) }); })
       .map((r) => { const f = Object.assign({}, r.f); if (end[r.k0]) f['종강일'] = end[r.k0]; const tt = this.ttOf(r.k0, f, TL); f['시간표'] = this.ttText(tt); f['재원'] = String(N[r.k0] || 0); return Object.assign({}, r, { f, tt, status: this.clsSt(f['개강일'] || '', f['종강일'] || '') }); })
       .filter((r) => !del[r.name]);
   }
   attrText(r, a) { if (!r) return ''; if (a === '이름' || a === '클래스') return r.name; if (a === '상태') return r.status; const x = (r.f || {})[a]; return x == null ? '' : String(x); }
   isNum(a) { return a === '재원' || a === '정원' || a === '수강료(월)'; }
-  fType(a) { if (this.isNum(a)) return 'num'; if (a === '개강일' || a === '종강일') return 'date'; return ['과목', '학년', '담당 강사', '상태'].includes(a) ? 'sel' : 'text'; }
+  fType(a) { if (this.isNum(a)) return 'num'; if (a === '개강일' || a === '종강일') return 'date'; return ['교과', '학년', '담당 강사', '상태'].includes(a) ? 'sel' : 'text'; }
   nwPh() { return '새 클래스'; }
   amOpen(on) { if (on) this.addNew(); else this.setState({ am: false }); }
   // 새 클래스: 개강일을 오늘로 넣어 운영 중 탭에 만들고, 보조창을 열어 이름부터 고치게
@@ -2607,7 +2607,7 @@ class Component extends DCLogic {
   // 고치는 판(S.ed): 날짜는 점(2026.03.02), 시간표는 줄 목록
   edBuild(r) {
     const f = r.f || {}, dot = (x) => String(x || '').replace(/-/g, '.');
-    const ed = { key: this.rowKey(r), name: r.name || '', subj: f['과목'] || '', grade: f['학년'] || '', tch: f['담당 강사'] || '', cap: f['정원'] || '', fee: f['수강료(월)'] || '', sd: dot(f['개강일']), edd: dot(f['종강일']), tt: this.ttSort(r.tt).map((t) => t.slice()) };
+    const ed = { key: this.rowKey(r), name: r.name || '', subj: f['교과'] || '', grade: f['학년'] || '', tch: f['담당 강사'] || '', cap: f['정원'] || '', fee: f['수강료(월)'] || '', sd: dot(f['개강일']), edd: dot(f['종강일']), tt: this.ttSort(r.tt).map((t) => t.slice()) };
     ed.orig = JSON.stringify(ed); return ed;
   }
   nwCur() { return this.state.ed || null; }
@@ -2622,8 +2622,8 @@ class Component extends DCLogic {
     const u = Object.assign({}, S.nwu || {}); if (u.err) { u.err = Object.assign({}, u.err); delete u.err[k]; if (m) Object.keys(u.err).filter((x) => x.indexOf('tt' + m[1]) === 0).forEach((x) => delete u.err[x]); }
     this.setState({ ed: a, nwu: u });
   }
-  // 고를 목록(예시): 과목·강의실은 쓰던 것 + 직접 입력, 담당 강사는 직원 화면의 재직 강사·원장
-  subjList() { const L = ['수학', '영어', '국어', '과학', '사회']; this.stuData().forEach((r) => { const x = r.f['과목']; if (x && !L.includes(x)) L.push(x); }); return L; }
+  // 고를 목록(예시): 교과·강의실은 쓰던 것 + 직접 입력, 담당 강사는 직원 화면의 재직 강사·원장
+  subjList() { const L = ['수학', '영어', '국어', '과학', '사회']; this.stuData().forEach((r) => { const x = r.f['교과']; if (x && !L.includes(x)) L.push(x); }); return L; }
   roomList() { const L = ['강의실 1', '강의실 2', '강의실 3']; this.stuData().forEach((r) => (r.tt || []).forEach((t) => { if (t[3] && !L.includes(t[3])) L.push(t[3]); })); return L; }
   tchList() { return []; }
   // 시각 목록: 시작 = 08:00~22:00 30분 간격(직접 입력 16:40 같은 것도), 끝 = 시작 뒤 10분 간격 4시간까지(수업 길이 함께)
@@ -2640,7 +2640,7 @@ class Component extends DCLogic {
       blur: () => this.nwBlur(key, kind), errOn: !!e, errT: e, errA: e ? '1' : '0', bd: e ? '#9B2C20' : '#CFCCC5' }, kind === 'day' ? this.nwCal(v, accent, key, 'day', key === 'sd' ? '개강일' : '종강일') : {}); };
     const dd = (key, label, list, cur, o) => this.nwDd(key, label, list.map((x) => (Array.isArray(x) ? { x: x[0], lv: x[1] } : { x, lv: '' })), cur, Object.assign({ search: false, lv: '', allowNew: false }, o), accent);
     const F = {
-      subj: [one(dd('subj', '과목', this.subjList(), r.subj, { search: true, ph: '과목 찾기·직접 입력', empty: '과목 고르기', allowNew: true }))],
+      subj: [one(dd('subj', '교과', this.subjList(), r.subj, { search: true, ph: '교과 찾기·직접 입력', empty: '교과 고르기', allowNew: true }))],
       grade: [one(dd('grade', '학년', this.gradesOf(''), r.grade, { empty: '학년 고르기' }))],
       tch: [one(dd('tch', '담당 강사', this.tchList(), r.tch, { search: true, ph: '강사 이름 찾기', empty: '담당 강사 고르기', lv: (this.tchList().find((x) => x[0] === r.tch) || [])[1] || '' }))],
       cap: [Object.assign(tx('cap', '예: 8', 'num'), {})],
@@ -2663,7 +2663,7 @@ class Component extends DCLogic {
     const FL = edOn ? (this.nwFields(fr, accent), this._ieF || {}) : {};
     const ds = (x) => this.dtShow(x || ''), N = +((sel0.f || {})['재원'] || 0), cap = +(fr.cap || 0);
     const ttRows = fr.tt.map((t, i) => ['tt:' + i, t[0] ? t[0] + '요일' : '요일 고르기', t[1] ? t[1] + '–' + (t[2] || '?') : '', t[3] || '']);
-    const G = [['기본', [['subj', '과목', fr.subj], ['grade', '학년', fr.grade], ['tch', '담당 강사', fr.tch, (this.tchList().find((x) => x[0] === fr.tch) || [])[1] || '']]],
+    const G = [['기본', [['subj', '교과', fr.subj], ['grade', '학년', fr.grade], ['tch', '담당 강사', fr.tch, (this.tchList().find((x) => x[0] === fr.tch) || [])[1] || '']]],
       ['시간표', ttRows.concat([['tt:new', fr.tt.length ? '' : '시간표', '', '', 'add']])],
       ['운영', [['cap', '정원', fr.cap ? fr.cap + '명' : '', fr.cap ? (cap && N > cap ? '정원보다 ' + (N - cap) + '명 많음' : '재원 ' + N + '명') : ''], ['fee', '수강료(월)', fr.fee ? fr.fee + '원' : ''], ['sd', '개강일', ds(fr.sd)], ['edd', '종강일', ds(fr.edd)]]]];
     // 설명은 줄 이름 옆 (?)에만(학생 보조창 규칙)
@@ -2768,7 +2768,7 @@ class Component extends DCLogic {
     v.drawerTabs = tabs.map((label, i) => ({ label, on: dtab === i, line: dtab === i ? accent : 'transparent', ink: dtab === i ? '#1F1E1B' : '#6B6962', weight: dtab === i ? 700 : 500, pick: () => { if (this.state.ie && !this.ieCommit()) return; this.setState({ dtab: i }); } }));
     v.showInfo = dtab === 0; v.showRoster = dtab === 1; v.showMemo = dtab === 2; v.showReg = false; v.showAlim = false; v.showOther = false;
     const f = sel0.f || {}, st = sel0.status;
-    v.sel = Object.assign({}, v.sel, { sink: this.stC()[st] || '#6B6962', sbg: { '운영 중': '#DDF1E3', '개강 예정': '#E1EAFB', '종강': '#EFEEEB' }[st] || '#EFEEEB', sub: [f['과목'], f['학년'], f['담당 강사']].filter(Boolean).join(' · ') || '-' });
+    v.sel = Object.assign({}, v.sel, { sink: this.stC()[st] || '#6B6962', sbg: { '운영 중': '#DDF1E3', '개강 예정': '#E1EAFB', '종강': '#EFEEEB' }[st] || '#EFEEEB', sub: [f['교과'], f['학년'], f['담당 강사']].filter(Boolean).join(' · ') || '-' });
     v.stWhy = '상태는 개강일·종강일로 저절로 정해집니다';
     Object.assign(v, this.rosterVals(sel0, accent));
     // 클래스 이름 표(처음 이름 → 지금 이름)를 공용 저장에 — 시간표·등록 화면이 따라 보여 줌

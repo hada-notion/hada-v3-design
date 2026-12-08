@@ -2719,7 +2719,7 @@ class Component extends DCLogic {
 
   AX() { return {"ro":{},"help":{"관":"주로 일하는 관입니다. 여러 관을 오가도 하나만 고릅니다."},"stWhy":""}; }
   // ── 직원 덮어쓰기 (tools/gen-db.cjs · db-specs.cjs "staff") ──
-  SP() { return {"id":"staff","x":["srv-rows.js","srv-staff.js"],"help":{"관":"주로 일하는 관입니다. 여러 관을 오가도 하나만 고릅니다."},"file":"Staff.dc.html","m":[5,0],"title":"직원","tn":"이름","noun":"직원","unit":"명","tabs":["재직","휴직","퇴사"],"cols":["역할","담당 과목","관","근무 형태","입사일"],"date":["입사일"],"sel":["역할","담당 과목","관","근무 형태"],"rows":[]}; }
+  SP() { return {"id":"staff","x":["srv-rows.js","srv-staff.js"],"help":{"관":"주로 일하는 관입니다. 여러 관을 오가도 하나만 고릅니다."},"file":"Staff.dc.html","m":[5,0],"title":"직원","tn":"이름","noun":"직원","unit":"명","tabs":["재직","휴직","퇴사"],"cols":["역할","담당 교과","관","근무 형태","입사일"],"date":["입사일"],"sel":["역할","담당 교과","관","근무 형태"],"rows":[]}; }
   TS() { return this.SP().tabs; }
   TL() { const T = this.SP().tabs; return T.map((t, i) => [t, i]).concat([['전체', T.length]]); }
   TLabel(i) { return (this.TL()[i] || [''])[0]; }
