@@ -7,7 +7,7 @@ const svg = (d, s = 16, w = 1.8, c = "currentColor") => `<svg width="${s}" heigh
 const D = {
   print: "M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z",
   send: "M22 2 11 13M22 2l-7 20-4-9-9-4z",
-  bin: "M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6",
+  bin: "M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6",
   x: "M18 6 6 18M6 6l12 12",
   check: "M20 6 9 17l-5-5",
   plus: "M12 5v14M5 12h14",
