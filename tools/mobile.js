@@ -57,7 +57,7 @@
     return LS.map((l, li) => { const g = G[li] || {}, keys = l.who.map((_, si) => l.id + '-' + l.sis[si]);
       const done = keys.filter((k) => marks[k]).length;
       return { li, id: l.id, name: l.name, t: l.t, s: l.s, e: l.e, n: l.who.length, ghost: !!l.ghost, moved: !!l.moved, teacher: g.teacher || '', kind: g.kind || '', color: l.ink, done, ghostText: g.ghostText || '',
-        who: l.who.map((w, si) => ({ si, name: w[0], grade: w[1], mkFrom: w[3] || '', k: keys[si], m: marks[keys[si]] || '', mk: mk[keys[si]] || null, note: (g.rows && g.rows[si] && g.rows[si].note) || '' })) }; });
+        who: l.who.map((w, si) => ({ si, name: w[0], grade: w[1], mkFrom: w[3] || '', k: keys[si], m: marks[keys[si]] || '', mk: mk[keys[si]] || null, rs: (c.state.reason || {})[keys[si]] || '', note: (g.rows && g.rows[si] && g.rows[si].note) || '' })) }; });
   }
   const mkRows = (c) => c.stuData().filter((r) => !r.draft);
   const fv = (r, a) => (r && r.f && r.f[a] != null ? String(r.f[a]) : '');
@@ -76,7 +76,7 @@
   let depth = 0, skip = 0;   // depth = 이 층이 넣은 기록 칸 수, skip = 단추로 닫아서 생기는 popstate는 건너뜀
   function pushH() { depth++; try { history.pushState({ hadaM: depth }, '', location.href); } catch (e) {} }
   function back() { if (!closeTop()) return; if (depth > 0) { depth--; skip++; history.back(); } }
-  function closeTop() { if (DLG) { DLG = null; paintDlg(); return true; } if (SHEET) { SHEET = null; paintSheet(); return true; } if (M.stack.length) { M.stack.pop(); render(); return true; } return false; }
+  function closeTop() { if (DLG) { DLG = null; paintDlg(); return true; } if (SHEET) { const rs = SHEET.k === 'rs'; SHEET = null; paintSheet(); if (rs) render(); return true; } if (M.stack.length) { M.stack.pop(); render(); return true; } return false; }
   window.addEventListener('popstate', () => { if (skip > 0) { skip--; return; } if (!on()) return; if (depth > 0) { depth--; closeTop(); } });
   function go(view) { M.stack.push(view); pushH(); render(true); }
   function sheet(s) { SHEET = s; pushH(); paintSheet(); }
@@ -85,11 +85,12 @@
     if (M.tab === t && !M.stack.length) { const b = D.getElementById('m-body'); if (b) b.scrollTo({ top: 0, behavior: 'smooth' }); return; }   // 지금 탭을 다시 누르면 맨 위로
     const n = M.stack.length + (SHEET ? 1 : 0) + (DLG ? 1 : 0); M.stack = []; SHEET = null; DLG = null; paintSheet(); paintDlg();
     if (n && depth >= n) { depth -= n; skip++; try { history.go(-n); } catch (e) { skip--; } }
-    M.tab = t; M.q = ''; M.qDone = 0; keep(); render(true);
+    toastOff(); M.tab = t; M.q = ''; M.qDone = 0; keep(); render(true);
   }
 
   /* ── 알림(아래, 탭 바로 위) — 표시 시간은 데스크톱 알림 부품과 같은 5초 ── */
   let toT = null, toUndo = null;
+  function toastOff() { clearTimeout(toT); TO.hidden = true; toUndo = null; }
   function toast(msg, undo, act) {
     toUndo = undo || act || null; TO.innerHTML = '<span>' + esc(msg) + '</span>' + (undo ? '<button type="button" data-a="undo">되돌리기</button>' : act ? '<button type="button" data-a="undo">' + esc(act.label) + '</button>' : '');
     TO.hidden = false; TO.classList.toggle('m-up', !!(V.querySelector('.m-act'))); clearTimeout(toT); toT = setTimeout(() => { TO.hidden = true; toUndo = null; }, 5000);
@@ -155,8 +156,8 @@
     const left = l.who.filter((w) => !w.m).length;
     const tool = '<span class="m-tt">' + esc(l.t + ' · ' + l.teacher + ' · ' + l.done + '/' + l.n + '명 체크') + '</span><button type="button" class="m-btn" data-a="allA" data-v="' + l.li + '"' + (left ? '' : ' disabled') + '>전체 출석</button>';
     const rows = l.who.map((w) => {
-      const sub = [w.grade, w.mkFrom ? '보강 · ' + w.mkFrom : '', w.m === 'X' ? (w.mk ? (w.mk.s === 'plan' ? '보강 ' + w.mk.when : '보강 안 함 · ' + w.mk.why) : '보강 필요') : '', w.note].filter(Boolean).join(' · ');
-      return '<div class="m-row m-att"><span class="m-m"><span class="m-n">' + esc(w.name) + '</span><span class="m-s">' + esc(sub) + '</span></span><span class="m-seg" role="group" aria-label="' + esc(w.name) + ' 출결">' +
+      const sub = [w.grade, w.mkFrom ? '보강 · ' + w.mkFrom : '', w.m === 'X' ? (w.mk ? (w.mk.s === 'plan' ? '보강 ' + w.mk.when : '보강 안 함 · ' + w.mk.why) : '보강 필요') : '', w.m === 'L' || w.m === 'X' ? '사유 ' + (w.rs || '없음') : '', w.note].filter(Boolean).join(' · ');
+      return '<div class="m-row m-att"><span class="m-m"' + (w.m === 'L' || w.m === 'X' ? ' role="button" tabindex="0" data-a="rs" data-li="' + l.li + '" data-si="' + w.si + '" aria-label="' + esc(w.name + ' 사유 쓰기') + '"' : '') + '><span class="m-n">' + esc(w.name) + '</span><span class="m-s">' + esc(sub) + '</span></span><span class="m-seg" role="group" aria-label="' + esc(w.name) + ' 출결">' +
         ['A', 'L', 'X'].map((c) => { const onn = w.m === c, S = SM[c]; return '<button type="button" data-a="mark" data-li="' + l.li + '" data-si="' + w.si + '" data-v="' + c + '" aria-pressed="' + onn + '"' + (onn ? ' style="background:' + S[1] + ';color:' + S[2] + ';border-color:' + S[2] + '"' : '') + '>' + S[0] + '</button>'; }).join('') + '</span></div>';
     }).join('');
     return { title: l.name, back: true, tool, body: l.ghost ? '<div class="m-empty">' + esc(l.ghostText) + '</div>' : rows + '<div class="m-note">누르면 바로 저장돼요. 같은 단추를 다시 누르면 체크를 지웁니다.</div>' };
@@ -217,6 +218,8 @@
     return cls.ttL().filter((x) => x.day === wd && (!x.from || x.from <= iso) && (!x.to || x.to >= iso)).map((x) => { const r = C2.find((c) => c.name === x.cls || c.k0 === x.cls); return { cls: r ? r.name : x.cls, s: x.s, e: x.e, room: x.room, subj: r ? fv(r, '과목') : '', tch: r ? fv(r, '담당 강사') : '' }; })
       .filter((x) => !subj || x.subj === subj).sort((a, b) => a.s.localeCompare(b.s));
   }
+  const RSN = ['병원', '학교 행사', '개인 사정', '연락 없음'];   // 데스크톱 출결 사유 목록과 같음(Attendance.dc.html RS)
+  function setRs(c, k, t) { const r = Object.assign({}, c.state.reason || {}); if (t) r[k] = t; else delete r[k]; c.setState({ reason: r }); }
   function paintSheet() {
     if (!SHEET) { SH.hidden = true; SH.innerHTML = ''; return; }
     const s = SHEET; let h = '', f = '', title = s.title;
@@ -243,6 +246,14 @@
       h += '<div class="m-note" style="padding-bottom:0">' + esc(l.name + ' ' + lab(TODAY) + ' 결석분 · 다가오는 같은 과목 수업') + '</div>';
       h += (v.mkCands || []).map((x, i) => '<button type="button" class="m-opt" data-a="cand" data-v="' + i + '"><span class="m-m"><span class="m-n">' + esc(x.when) + '</span><span class="m-s">' + esc(x.what) + '</span></span>' + IC(P.right, 16) + '</button>').join('');
       h += '<div class="m-sec" style="position:static">보강 안 함 · 사유</div><div style="display:flex;flex-wrap:wrap;gap:8px;padding:4px 16px 12px">' + (v.mkWhy || []).map((x, i) => '<button type="button" class="m-btn" data-a="why" data-v="' + i + '">' + esc(x.why) + '</button>').join('') + '</div>';
+    }
+    if (s.k === 'rs') {
+      const H = need(['att']); if (!H) return;
+      const l = attDay(H.att)[s.li], w = l && l.who[s.si]; if (!w || (w.m !== 'L' && w.m !== 'X')) { SHEET = null; paintSheet(); return; }
+      const own = !!s.own || (!!w.rs && !RSN.includes(w.rs));
+      title = w.name + ' · ' + SM[w.m][0] + ' 사유';
+      h = '<div class="m-chips" role="group" aria-label="사유 고르기">' + RSN.map((x, i) => '<button type="button" class="m-btn m-chip" data-a="rsc" data-v="' + i + '" aria-pressed="' + (w.rs === x) + '">' + esc(x) + '</button>').join('') + '<button type="button" class="m-btn m-chip" data-a="rsc" data-v="own" aria-pressed="' + own + '">직접 입력</button></div>' + (own ? '<div class="m-fld"><input id="m-rs-t" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" aria-label="사유 직접 입력" placeholder="직접 입력" value="' + esc(w.rs) + '"></div>' : '');
+      f = (w.m === 'X' && !w.mk && !w.mkFrom ? '<button type="button" class="m-btn" data-a="rsMk">보강 배정</button>' : '') + '<button type="button" class="m-btn m-pri" data-a="shx">완료</button>';
     }
     if (s.k === 'pc') { title = s.title; h = '<div class="m-note" style="font-size:14px;color:#2E2D29">' + esc(s.text) + '</div>'; f = '<button type="button" class="m-btn m-tx" data-a="shx">닫기</button><button type="button" class="m-btn" data-a="copy" data-v="' + esc(s.url) + '">' + IC(P.copy, 18) + 'PC 주소 복사</button>'; }
     SH.hidden = false;
@@ -305,6 +316,7 @@
     after(prev);
     function after(p) {
       render(); const m = c.state.marks[w.k];
+      if (m === 'L' || m === 'X') setTimeout(() => sheet({ k: 'rs', li, si }), 0);
       const msg = w.name + ' · ' + (m ? SM[m][0] : '체크 지움') + ' 저장됨';
       if (m === 'X' && !(c.state.mk || {})[w.k] && !w.mkFrom) toast(msg + ' · 보강 필요', null, { label: '보강 배정', go: () => sheet({ k: 'mkA', li, si }) });
       else toast(msg, () => { c.setState({ marks: p.marks, mk: p.mk }); render(); toast(w.name + ' · 되돌렸습니다'); });
@@ -335,6 +347,9 @@
     if (a === 'lesson') return go({ v: 'att', li: +v, id: v });
     if (a === 'mark') return markGo(+b.dataset.li, +b.dataset.si, v);
     if (a === 'allA') return allA(+v);
+    if (a === 'rs') return sheet({ k: 'rs', li: +b.dataset.li, si: +b.dataset.si });
+    if (a === 'rsMk') { const s = SHEET; if (!s) return; SHEET = { k: 'mkA', li: s.li, si: s.si }; return paintSheet(); }
+    if (a === 'rsc') { const c = C('att'), s = SHEET; if (!c || !s) return; const w = attDay(c)[s.li].who[s.si]; if (v === 'own') { const was = !!s.own || (!!w.rs && !RSN.includes(w.rs)); s.own = !was; if (was && w.rs && !RSN.includes(w.rs)) setRs(c, w.k, ''); paintSheet(); render(); const t = D.getElementById('m-rs-t'); if (t) try { t.focus(); } catch (x) {} return; } const x = RSN[+v]; s.own = false; setRs(c, w.k, w.rs === x ? '' : x); paintSheet(); render(); return; }
     if (a === 'stu') { const R = recent().filter((k) => k !== v); R.unshift(v); try { localStorage.setItem(RECENT, JSON.stringify(R.slice(0, 5))); } catch (x) {} return go({ v: 'stuD', id: v, tab: 0 }); }
     if (a === 'dtab') { const t = top(); if (t) { t.tab = +v; render(); } return; }
     if (a === 'mkA') return sheet({ k: 'mkA', li: +b.dataset.li, si: +b.dataset.si });
@@ -360,7 +375,7 @@
     if (a === 'logout') { if (window.hadaLogout) window.hadaLogout(); return; }
   });
   function pcUrl(title) { const m = { '보고서': ['학생', '보고·안내'], '휴가': ['직원', '근무·휴가'], '채점': ['학습', '시험·성적'] }; const k = Object.keys(m).find((x) => title.includes(x)); const p = k ? m[k] : ['운영', '홈']; return location.origin + location.pathname + '#/' + encodeURIComponent(p[0]) + '/' + encodeURIComponent(p[1]); }
-  root.addEventListener('input', (e) => { if (e.target.id !== 'm-q') return; M.q = e.target.value; const H = need(['stu']), L = D.getElementById('m-list'); if (L) L.innerHTML = H ? stuList(H.stu) : SKEL; });
+  root.addEventListener('input', (e) => { if (e.target.id === 'm-rs-t' && SHEET && SHEET.k === 'rs') { const c = C('att'); if (c) { const w = attDay(c)[SHEET.li].who[SHEET.si]; setRs(c, w.k, e.target.value.trim()); } return; } if (e.target.id !== 'm-q') return; M.q = e.target.value; const H = need(['stu']), L = D.getElementById('m-list'); if (L) L.innerHTML = H ? stuList(H.stu) : SKEL; });
   D.addEventListener('keydown', (e) => { if (e.key === 'Escape' && on() && (DLG || SHEET)) { e.preventDefault(); back(); } });
 
   /* ── 켜고 끄기: 좁은 폭 + 로그인·관 선택을 지난 뒤에만 ── */

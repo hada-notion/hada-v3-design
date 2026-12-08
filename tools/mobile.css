@@ -127,4 +127,9 @@ html{-webkit-text-size-adjust:100%}
 #gate .g-side>div[style*="width:440px"]{width:calc(100vw - 32px)!important}
 #gate .g-tag{display:none}
 #gate .g-menu{width:min(280px,calc(100vw - 32px))}
+.m-chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px var(--m-pad)}
+.m-chip[aria-pressed="true"]{background:#E8EDF8!important;border-color:var(--m-acc)!important;color:var(--m-acc);font-weight:700}
+.m-fld{padding:0 var(--m-pad) 12px}
+.m-fld input{width:100%;box-sizing:border-box;height:48px;padding:0 12px;border:1px solid #CFCCC5;border-radius:10px;font-size:16px;font-family:inherit;color:var(--m-ink)}
+.m-fld input:focus{outline:0;border-color:var(--m-acc);box-shadow:0 0 0 1px var(--m-acc)}
 }
