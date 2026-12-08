@@ -1080,6 +1080,11 @@ class Component extends DCLogic {
       return r;
     });
   }
+  // 휴지통으로(261208 대표): t = 서버 표, ids = 줄 id. 화면에서 먼저 빼고 서버는 뒤에서 — 거절되면 다시 읽어 되돌리고 그 문구. 되살리기 · 영구 삭제는 설정 > 휴지통
+  srvTrash(t, ids, okMsg) {
+    const S = new Set(ids); this.setState({ srvRows: (this.state.srvRows || []).filter((x) => !S.has(x.row)) });
+    return this.srvSeq([() => this.srvCall({ op: 'trash', items: ids.map((id) => ({ t, id })) })], okMsg);
+  }
   srvRows0() { if (this.state.srvRows === undefined && !this._srvL) this.srvLoad(); return this.state.srvRows || []; }
   // 칸 고치기 여럿을 차례로: job = { c: 칸, col, val }. 화면은 먼저 바꾸고(칸 값을 바로 고쳐 그림) 서버는 뒤에서 — 거절되면 목록을 다시 읽어 되돌리고 그 문구
   srvEdits(jobs, okMsg, more, after) {
@@ -1304,7 +1309,9 @@ class Component extends DCLogic {
         if (act === 'hold' || act === 'unhold') { const D = this.stuData(), J = [];
           names.forEach((nm) => { const r = D.find((x) => x.name === nm && x.sid && !(x.enr || []).length); if (r) J.push({ c: (r.srv || {})['보류'], col: '보류', val: act === 'hold' ? 'true' : 'false' }); });
           this.setState({ mm: null }); if (J.length) this.srvEdits(J, (names.length === 1 ? "'" + names[0] + "'" : names.length + '명') + (act === 'hold' ? ' · 등록 보류로 옮겼습니다' : ' · 신규문의로 되돌렸습니다')); return; }
-        if (act === 'dup' || act === 'del') { this.setState({ mm: null }); this.notice('서버에 연결된 화면에서는 아직 복제 · 삭제를 하지 않습니다'); return; }
+        if (act === 'del') { const D = this.stuData(), ids = names.map((nm) => (D.find((x) => x.name === nm && x.sid) || {}).sid).filter(Boolean), sel = Object.assign({}, this.state.sel || {}); names.forEach((nm) => { delete sel[nm]; });
+          this.setState({ mm: null, sel, row: -1, none: true, aside: false }); if (ids.length) this.srvTrash('students', ids, (names.length === 1 ? "'" + names[0] + "'" : names.length + '명') + ' · 휴지통으로 옮겼습니다'); return; }
+        if (act === 'dup') { this.setState({ mm: null }); this.notice('서버에 연결된 화면에서는 아직 복제를 하지 않습니다'); return; }
         return o.call(this, act, names);
       },
       bkOpen() { this.setState({ am: false }); this.notice('서버에 연결된 화면에서는 아직 한 명씩 추가합니다'); },
@@ -3047,7 +3054,7 @@ comp = new C({}); if (comp.componentDidMount) setTimeout(()=>comp.componentDidMo
 </script><script>
 (function(){
 const ID="stu", SKEY='hada-v3-screen-'+ID, VER=1, OWNER={"1,0":"stu","1,1":"enr","0,0":"dash","4,2":"dash","2,3":"cls","0,1":"sched","2,1":"att","6,0":"base","6,1":"bitem","6,2":"set","6,3":"set","6,4":"set","6,5":"set","7,0":"man","7,1":"man","7,2":"man","7,3":"man","0,2":"todo","0,3":"note","0,4":"files","1,2":"consult","1,3":"report","1,4":"sends","2,0":"lesson","2,2":"makeup","2,4":"tt","3,0":"lib","3,1":"prog","3,2":"slog","3,3":"routine","3,4":"exam","4,0":"fee","4,1":"bill","5,0":"staff","5,1":"leave"};
-const TRANS=["pop","prof","bell","pres","open","search","searchOn","tsOn","tsq","prOpen","prShow","menu","hm","mm","fm","colDrag","colRs","colDx","colSettle","colB","eDrag","eDy","eSettle","eB","dg","dgA","dgO","ex","undo","adding","plus","selMsg","showRes","anc","nwId","replyTo","rpick","csOn","csq","csi","vw","none","sel","key","cfg","ask","stack","mode","f_open","f_adding","nwu","nt","svK","atT","mkPop","mkAsk","flashNid","mv","cbFl","am","bk","flashSet","popAt","tHide","tmOpen","tocAt","mdT","cpop","drag","over","pdrag","pover","psel","psnap","rkSnap","hday","vTk","mvMenu","mvOpen","mvDlg","mvFx","mvTr","mvSend","mvAsk","mkSel","mkNew","mkPick","mkT","enrGo","enrV","nd","em","ie","ed","srvInv","srvInvE","srvStaff","srvRows","srvE"], SYNC=["wide","side","chat","chatAuto","ctab","openId","added","draft","cs","rres","rexp","resolved"];
+const TRANS=["pop","prof","bell","pres","open","search","searchOn","tsOn","tsq","prOpen","prShow","menu","hm","mm","fm","colDrag","colRs","colDx","colSettle","colB","eDrag","eDy","eSettle","eB","dg","dgA","dgO","ex","undo","adding","plus","selMsg","showRes","anc","nwId","replyTo","rpick","csOn","csq","csi","vw","none","sel","key","cfg","ask","stack","mode","f_open","f_adding","nwu","nt","svK","atT","mkPop","mkAsk","flashNid","mv","cbFl","am","bk","flashSet","popAt","tHide","tmOpen","tocAt","mdT","cpop","drag","over","pdrag","pover","psel","psnap","rkSnap","hday","vTk","mvMenu","mvOpen","mvDlg","mvFx","mvTr","mvSend","mvAsk","mkSel","mkNew","mkPick","mkT","enrGo","enrV","nd","em","ie","ed","srvInv","srvInvE","srvStaff","srvRows","srvTr","srvTrE","srvE"], SYNC=["wide","side","chat","chatAuto","ctab","openId","added","draft","cs","rres","rexp","resolved"];
 const send=(m)=>{ try{ parent.postMessage(Object.assign({hada:1,from:ID},m),'*'); }catch(e){} };
 /* 주소 바로가기: 화면 첫 값(BASE)을 저장값을 덮기 전에 잡아 둠 — 주소에 없는 키는 이 값, 있는 키는 주소 값 */
 const LOC=["stab","tab","dtab","sTab","mTab","per","view","a","dayOff","months","row","aside","none","stack","lesson","clsSel","drill","sel"], BASE=JSON.parse(JSON.stringify((()=>{ const o={}; LOC.forEach(k=>{ if(comp.state[k]!==undefined) o[k]=comp.state[k]; }); return o; })()));
