@@ -2895,7 +2895,7 @@ const locParse=(q)=>{ const o={}, ids={}; try{ for(const p of String(q||'').spli
 /* 적용 전 확인: 없는 줄(표 엔진 데이터 수)·없는 탭(학생 표 탭 줄 수)·그 값으로 그리면 오류 → false */
 const locOk=(q, nx)=>{ if(!q) return false; try{
   if(typeof q.row==='number'&&typeof comp.stuData==='function'){ const n=comp.stuData().length; if(q.row>=n) return false; }
-  if(typeof q.stab==='number'){ const n=document.querySelectorAll('[data-stutabs] [role="tab"]').length; if(n&&q.stab>=n) return false; }
+  if(typeof q.stab==='number'){ const n=document.querySelectorAll('[data-tabl] [role="tab"]').length; if(n&&q.stab>=n) return false; }
   }catch(e){ return false; }
   const prev=comp.state; try{ comp.state=Object.assign({}, prev, nx); const v=comp.renderVals();
     if(Array.isArray(q.sel)&&Array.isArray(v.listGroups)){ const g=v.listGroups[q.sel[0]]; if(!g||!Array.isArray(g.rows)||q.sel[1]>=g.rows.length) return false; }   /* 출결 [수업, 학생]: 그날 없는 수업·학생 */
@@ -2916,7 +2916,7 @@ const sendAt=()=>{ clearTimeout(atT); atT=null; if(atMsg){ const m=atMsg; atMsg=
 const CH=(st)=>st.rs+','+st.ss==='1,0' && (ID==='stats' || st.stab===5);
 const mark=()=>{ if(ID==='frame'){ document.body.dataset.built='1'; return; } /* 기본 틀 표준 페이지: 메뉴와 상관없이 늘 보임 */ const st=comp.state, ch=CH(st), k=st.rs+','+st.ss+(ch?':c':''), own=ch?'stats':OWNER[st.rs+','+st.ss];
   document.body.dataset.built = own===ID ? '1' : (own ? '2' : '0');
-  if(active && own && own!==ID && k!==lastKey){ const sync={}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); if(own==='stats'){ try{ const L=[...document.querySelectorAll('[data-stutabs] [role="tab"]')].map(t=>t.textContent.trim().split(' ').filter(Boolean).join(' ')); if(L.length===7) sync.stuTL=L; }catch(e){} } send({go:own, rs:st.rs, ss:st.ss, sync}); }
+  if(active && own && own!==ID && k!==lastKey){ const sync={}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); if(own==='stats'){ try{ const L=[...document.querySelectorAll('[data-tabl] [role="tab"]')].map(t=>t.textContent.trim().split(' ').filter(Boolean).join(' ')); if(L.length===7) sync.stuTL=L; }catch(e){} } send({go:own, rs:st.rs, ss:st.ss, sync}); }
   if(active && own===ID){ const loc=locOf(), at=k+'?'+loc; if(at!==lastAt){ lastAt=at; atMsg={at:k, loc, rs:st.rs, ss:st.ss, stab:st.stab}; clearTimeout(atT); atT=setTimeout(sendAt,120); } }   /* 뒤로가기·주소용: 지금 메뉴와 '어디'를 틀에 알림 */
   lastKey=k; };
 if(ID==='stats'){
