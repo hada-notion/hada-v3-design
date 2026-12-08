@@ -94,6 +94,11 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
     const i=document.querySelector('input[data-ce]'); const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; set.call(i,'새솔실시간중'); i.dispatchEvent(new Event('input',{bubbles:true})); await sl(1500); const on=document.body.innerText.includes('새솔실시간중');
     i.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); let off=false; for(let t=0;t<12&&!off;t++){ await sl(300); off=!document.body.innerText.includes('새솔실시간중'); } return {on,off};`);
   ok("표 칸에서 치는 동안 보조창 같은 칸에도 바로 보임 · Esc면 원래대로", lv.on && lv.off, JSON.stringify(lv));
+  // 보조창이 열린 채 칸 입력창: 칸에 딱 붙고(밀린 자리 따라감) · 보조창 아래 층(대표 261208)
+  const ly = await D(`const row=document.querySelector('.tbx-row[data-rn="김하나"]'); row.querySelector('[data-colid="-1"]').dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1})); await sl(1800); const c=cell('김하나','학교'); clk(c,2); await sl(1500);
+    const i=document.querySelector('input[data-ce]'), as=document.querySelector('aside'); if(!i||!as) return {no:1}; const b=i.getBoundingClientRect(), cb=c.getBoundingClientRect(), ab=as.getBoundingClientRect(); const top=document.elementFromPoint(ab.left+20, b.top+b.height/2);
+    const r={ asideOn: ab.width>0, dl: Math.round(cb.left-b.left), under: !!top && !i.contains(top) && as.contains(top) }; i.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); await sl(800); return r;`);
+  ok("보조창이 열린 채 칸 입력창: 칸에 붙음 · 보조창 아래 층", ly.asideOn && ly.dl === 0 && ly.under, JSON.stringify(ly));
   await shot("cell-stu.png");
   ok("콘솔 오류 없음", errs.length === 0, errs.slice(0, 3).join(" / "));
   ws.close(); br.kill(); srv.close(); const bad = res.filter((x) => !x[1]).length; console.log(`\n${res.length - bad}/${res.length} 통과`); process.exit(bad ? 1 : 0);

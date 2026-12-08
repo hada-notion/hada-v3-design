@@ -1371,7 +1371,7 @@ class Component extends DCLogic {
     // 우선 연락 대상 = 보조창 '우선 연락'과 같은 칸(ed.pr) · 번호가 적힌 보호자만 목록에
     if (a === '우선 연락 대상' && r && !nmAx) { const e = this.edBuild(r); return this.GK().filter((g) => e.gp[g]).map((g) => (g === '기타' ? (e.rel || '기타') : g)); }
     const M = this.VLM ? this.VLM() : {}; return (M[a] || []).slice(0, 40); }
-  ceRect(el) { let x = 0, y = 0, w = 160, h = 40, pl = 16, fs = 14; if (el && el.getBoundingClientRect) { const b = el.getBoundingClientRect(), row = el.closest ? el.closest('.tbx-row') : null, rb = row ? row.getBoundingClientRect() : b; x = b.left; y = rb.top; w = Math.max(b.width, 160); h = rb.height;
+  ceRect(el) { if (el) this._ceEl = el; let x = 0, y = 0, w = 160, h = 40, pl = 16, fs = 14; if (el && el.getBoundingClientRect) { const b = el.getBoundingClientRect(), row = el.closest ? el.closest('.tbx-row') : null, rb = row ? row.getBoundingClientRect() : b; x = b.left; y = rb.top; w = Math.max(b.width, 160); h = rb.height;
       if (typeof getComputedStyle !== 'undefined') { const cs = getComputedStyle(el); pl = parseFloat(cs.paddingLeft) || 16; fs = parseFloat(cs.fontSize) || 14; } } return { x, y, w, h, pl, fs }; }   // 칸에 딱 맞춤(대표 261208 노션 참고 "사이즈만 잘 맞춰") — 바깥 3px 옅은 파랑이 칸보다 조금 크게 보이게 함
   ceOpen(e, r, a, init) {
     const S = this.state;
@@ -1403,9 +1403,9 @@ class Component extends DCLogic {
   ceTrack() {
     if (this._ceTr || typeof requestAnimationFrame === 'undefined' || typeof document === 'undefined') return;
     const tick = () => { const c = this.state.ce; if (!c) { this._ceTr = 0; return; }
-      const el = document.querySelector('[data-cs="1"]');
+      const e0 = this._ceEl, el = e0 && e0.isConnected ? e0 : (() => { const rw = [...document.querySelectorAll('.tbx-row')].find((x) => x.dataset.rn === c.rk); return rw ? rw.querySelector('[data-cs="1"]') : null; })();   /* 연 칸 그대로(다른 표 · 고정 열의 선택 칸을 잡지 않게) */
       if (el) { const R = this.ceRect(el), b = el.getBoundingClientRect(); let off = false;
-        for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if (o === 'auto' || o === 'scroll' || o === 'hidden') { const q = p.getBoundingClientRect(); off = b.left + b.width / 2 < q.left || b.left + b.width / 2 > q.right || b.top + b.height / 2 < q.top || b.top + b.height / 2 > q.bottom; break; } }
+        for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) { const cs = getComputedStyle(p), sx = /auto|scroll/.test(cs.overflowX), sy = /auto|scroll/.test(cs.overflowY); if (sx || sy) { const q = p.getBoundingClientRect(); off = b.right <= q.left || b.left >= q.right || b.bottom <= q.top || b.top >= q.bottom; break; }   /* 굴리는 표 상자 밖으로 칸이 다 나갔을 때만 */ }
         if (Math.abs(R.x - c.x) > 0.5 || Math.abs(R.y - c.y) > 0.5 || Math.abs(R.w - c.w) > 0.5 || Math.abs(R.h - c.h) > 0.5 || !!c.off !== off) this.setState({ ce: Object.assign({}, c, { x: R.x, y: R.y, w: R.w, h: R.h, off }) }); }
       this._ceTr = requestAnimationFrame(tick); };
     this._ceTr = requestAnimationFrame(tick);
