@@ -1139,11 +1139,11 @@ class Component extends DCLogic {
       gp[K] = G[K].ph || ''; if (K === '기타') rel = rv; if (G[K].pri) { pr = K; pp = gp[K]; } });
     const gid = C['보호자'] ? C['보호자'].v || null : null;
     return { k0: 'srv:' + x.row, sid: x.row, srv: C, st0: T('상태'), name: T('이름'), school: T('학교'), grade: T('학년'), reg: '', att: '', enr: [], regCount: 0, hold: h === true || h === 'true',
-      gid, gc: G, gp, rel, pr, f: { '관': T('관') }, ex: ['', ds('생년월일'), T('학생번호'), pp, pr === '기타' ? rel : pr, this.srvDt(T('문의일')), '', '', '', ''] };
+      gid, gc: G, gp, rel, pr, f: { '관': T('관') }, ex: [({ 남: '남학생', 여: '여학생' })[T('성별')] || T('성별'), ds('생년월일'), T('학생번호'), pp, pr === '기타' ? rel : pr, this.srvDt(T('문의일')), T('문의경로'), ds('희망시작일'), T('주소'), ''] };
   }
   // 보호자 번호 · 우선 연락 고치기 → 서버 일(차례대로). 보호자가 없으면 보호자를 만들고 학생에 이음(창구 문서 5-4)
-  srvGpSteps(r, e, O0) {
-    const GK = this.GK(), G = r.gc || {}, gp = e.gp || {}, gp0 = O0.gp || {}, S = [], ctx = { gid: r.gid }, br = this.srvBrId((r.f || {})['관']);
+  srvGpSteps(r, e, O0, ctx0) {
+    const GK = this.GK(), G = r.gc || {}, gp = e.gp || {}, gp0 = O0.gp || {}, S = [], ctx = ctx0 || { gid: r.gid }, br = this.srvBrId((r.f || {})['관']);
     const call = (op) => this.srvCall(op), tx = (v) => String(v || '').trim();
     const relOf = (K) => (K === '기타' ? tx(e.rel) || '기타' : K);
     const old = GK.map((K) => G[K]).find((c) => c && c.pri), prK0 = GK.includes(O0.pr) ? O0.pr : (O0.pr ? '기타' : '');
@@ -1176,20 +1176,45 @@ class Component extends DCLogic {
   srvTs(v) { const m = /^(\d{4})\D(\d{1,2})\D(\d{1,2})(?:\D+(\d{1,2}):(\d{2}))?/.exec(String(v || '').trim()); if (!m) return null;
     const d = new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)); return isNaN(d) ? null : d.toISOString(); }
   // 학년 고르기 → 저장할 칸(열여섯째 판): 생년월일이 있으면 학년보정, 없으면 학년기준(= 학년도 − 학년 번호, 해마다 3월에 올라감)
+  // 학년 이름 → 번호(서버 계산과 같음): 4세 = -3 … 7세 = 0, 초1 = 1 … 고3 = 12, N수 = 13
+  srvGradeN(label) { const t = String(label || ''), a = /^([4-7])세$/.exec(t), m = /^(초|중|고)([1-6])$/.exec(t);
+    return a ? +a[1] - 7 : m ? { 초: 0, 중: 6, 고: 9 }[m[1]] + +m[2] : t === 'N수' ? 13 : null; }
+  // 성별: 화면은 남학생 · 여학생(노션과 같음), 서버는 남 · 여
+  srvGender(g) { return ({ 남학생: '남', 여학생: '여', 남: '남', 여: '여' })[g] || null; }
+  srvSY() { const d = new Date(); return d.getFullYear() - (d.getMonth() < 2 ? 1 : 0); }
+  // 학년 고르기 → 저장할 칸: 생년월일이 있으면 학년보정, 없으면 학년기준(= 학년도 − 학년 번호, 해마다 3월에 올라감)
   srvGradeJob(bd, label) {
-    const m = /^(초|중|고)([1-6])$/.exec(String(label || '')); if (!m) return null;
-    const n = { 초: 0, 중: 6, 고: 9 }[m[1]] + +m[2], d = new Date(), sy = d.getFullYear() - (d.getMonth() < 2 ? 1 : 0);
+    const n = this.srvGradeN(label); if (n == null) return null;
     if (this.srvYmd(bd)) return { col: '학년보정', c: 'grade_adjust', val: this.srvGradeAdj(bd, label) };
-    return { col: '학년기준', c: 'grade_from', val: sy - n };
+    return { col: '학년기준', c: 'grade_from', val: this.srvSY() - n };
   }
-  // 학년 고르기 → 학년 보정 값. 서버 학년 = 학년도(3월에 넘어감) − 태어난 해 − 6 + 보정(초1 = 1 … 고3 = 12)
-  srvGradeAdj(bd, label) {
-    const y = this.srvYmd(bd), m = /^(초|중|고)([1-6])$/.exec(String(label || '')); if (!y || !m) return undefined;
-    const want = { 초: 0, 중: 6, 고: 9 }[m[1]] + +m[2], d = new Date(), sy = d.getFullYear() - (d.getMonth() < 2 ? 1 : 0), base = sy - +y.slice(0, 4) - 6;
-    return want - base || null;
+  // 학년 고르기 → 학년 보정 값. 서버 학년 = 학년도 − 태어난 해 − 6 + 보정
+  srvGradeAdj(bd, label) { const y = this.srvYmd(bd), n = this.srvGradeN(label); if (!y || n == null) return undefined; return n - (this.srvSY() - +y.slice(0, 4) - 6) || null; }
+  // 학년 고르기 목록 = 서버 학년목록(노션 학년 DB와 같은 4세 … 고3 · N수) 중 사용인 것, 순서대로. 처음 한 번 읽음
+  srvGrades() {
+    if (this._srvGr === undefined) { this._srvGr = null; this.srvCall({ op: 'slice', name: '학년목록' }).then((r) => { if (!r.ok) { this._srvGr = undefined; return; }
+      this._srvGr = (r.rows || []).map((x) => x.cells || {}).map((c) => ({ name: String((c.이름 || {}).v || ''), ord: +((c.순서 || {}).v || 0), level: String((c.학교구분 || {}).v || ''), use: String((c.사용 || {}).v) !== 'false' }))
+        .sort((x, y) => x.ord - y.ord); this.setState({ srvGrT: Date.now() }); }); }
+    return this._srvGr || null;
+  }
+  // 형제 = 같은 보호자 줄(서버). 고른 형제를 잇는 일: 둘 중 보호자가 있는 쪽에 맞춤, 둘 다 없으면 보호자를 만들어 둘 다 이음. 보호자가 서로 다르면 거절(합치기는 따로)
+  srvSibSteps(r, e, O0, ctx) {
+    const add = (e.sib || []).filter((k) => !(O0.sib || []).includes(k)), D = this.stuData(), S = [], br = this.srvBrId((r.f || {})['관']), call = (op) => this.srvCall(op);
+    const link = (sid, gid) => call({ op: 'edit', src: { t: 'students', id: sid, c: 'guardian_id' }, value: gid, expect: null });
+    add.forEach((k) => S.push(() => {
+      const B = D.find((x) => this.rowKey(x) === k); if (!B || !B.sid) return Promise.resolve({ ok: true });
+      const gA = ctx.gid, gB = B.gid;
+      if (gA && gB) return Promise.resolve(gA === gB ? { ok: true } : { ok: false, why: "'" + B.name + "'" + this.josa(B.name, '과', '와') + ' 보호자가 달라 형제로 잇지 못했습니다' });
+      if (gB) return link(r.sid, gB).then((x) => { if (x.ok) ctx.gid = gB; return x; });
+      if (gA) return link(B.sid, gA);
+      if (!br) return Promise.resolve({ ok: false, why: '학생의 관을 알 수 없어 형제를 잇지 못했습니다' });
+      return call({ op: 'create', items: [{ t: 'guardians', values: { branch_id: br } }] }).then((x) => { if (!x.ok) return x; const g = ((x.made || [])[0] || {}).id;
+        return link(r.sid, g).then((y) => { if (!y.ok) return y; ctx.gid = g; return link(B.sid, g); }); });
+    }));
+    return S;
   }
   static {
-    const HIDE = ['gender', 'addr', 'sib', 'src', 'want'];
+    const HIDE = [];
     this.srvWrap(Object.assign(this.srvCommon(), {
       stuData0() {
         // 저장 중에 창을 닫아 남은 덧칠(서버 줄 'srv:')은 처음 그릴 때 지움 — 서버 값이 원본
@@ -1218,10 +1243,15 @@ class Component extends DCLogic {
         if (e.grade && e.grade !== O0.grade) { const g = this.srvGradeJob(e.bd, e.grade); if (g && String(g.val ?? '') !== String((C[g.col] || {}).v ?? '')) put(g.col, g.val); }
         if (e.iq !== O0.iq) put('문의일', this.srvTs(e.iq));
         if (e.sp !== O0.sp) put('학생번호', String(e.sp || '').trim() || null);
+        if ((e.gender || '') !== (O0.gender || '')) put('성별', this.srvGender(e.gender));
+        if (String(e.addr || '').trim() !== String(O0.addr || '').trim()) put('주소', String(e.addr || '').trim() || null);
+        if ((e.src || '') !== (O0.src || '')) put('문의경로', String(e.src || '').trim() || null);
+        if ((e.want || '') !== (O0.want || '')) put('희망시작일', this.srvYmd(e.want));
         if (e.noEnr && !!e.hold !== !!O0.hold) put('보류', e.hold ? 'true' : 'false');
-        const GS = this.srvGpSteps(r, e, O0);
+        const ctx = { gid: r.gid }, GS = this.srvGpSteps(r, e, O0, ctx).concat(this.srvSibSteps(r, e, O0, ctx));
+        if ((O0.sib || []).some((k) => !(e.sib || []).includes(k))) gSay = ' · 형제 풀기는 아직 여기서 하지 않습니다';
         // 화면 먼저: 고친 값을 원래 덧칠(lx.ed)로 바로 그리고, 서버 저장 · 다시 읽기가 끝나면 덧칠을 지움(서버 값이 원본)
-        const key = e.key, clr = () => { const L = JSON.parse(JSON.stringify(this.state.lx || {})); if (L.ed) delete L.ed[key]; if (L.hold) delete L.hold[key]; this.setState({ lx: L }); };
+        const key = e.key, clr = () => { const L = JSON.parse(JSON.stringify(this.state.lx || {})); if (L.ed) delete L.ed[key]; if (L.hold) delete L.hold[key]; if (L.sibP) L.sibP = L.sibP.filter((p) => !p.split('|').includes(key)); this.setState({ lx: L }); };
         if (J.length || GS.length) o.call(this); else this.setState({ ed: null, nwu: null });
         const say = brMv ? ' · 관 옮기기는 아직 여기서 하지 않습니다' : '';
         if (!J.length && !GS.length) { this.notice(gSay ? gSay.slice(3) : brMv ? '관 옮기기는 아직 여기서 하지 않습니다' : '이 칸은 아직 서버에 저장하지 않습니다'); return; }
@@ -1244,17 +1274,24 @@ class Component extends DCLogic {
         if (bd) V.birth = bd; if (iq) V.inquired_at = iq; if (sp) V.phone = sp; if (hold) V.on_hold = 'true';
         if (String(b.school || '').trim()) V.school = String(b.school).trim();
         { const g = this.srvGradeJob(b.bd, b.grade); if (g && g.val != null) V[g.c] = String(g.val); }
+        if (this.srvGender(b.gender)) V.gender = this.srvGender(b.gender); if (String(b.addr || '').trim()) V.address = String(b.addr).trim(); if (String(b.src || '').trim()) V.inquiry_source = String(b.src).trim();
+        { const w = this.srvYmd(b.want); if (w) V.wish_start = w; }
+        // 형제: 고른 형제 중 보호자가 있는 학생이 있으면 그 보호자에 함께(적은 번호는 그 보호자에 없는 관계만 더함), 없으면 새 보호자를 만들고 저장 뒤 형제들도 이음
+        const SB = (b.sib || []).map((k) => this.stuData().find((x) => this.rowKey(x) === k)).filter((x) => x && x.sid), sg = SB.find((x) => x.gid);
         // 보호자 번호를 적었으면 보호자 + 연락처를 같은 묶음으로(하나라도 틀리면 모두 되돌림). 우선 연락 = 고른 관계
         const GK = this.GK(), gp = b.gp || {}, IT = [];
         const gs = GK.filter((K) => String(gp[K] || '').trim()), pk = GK.includes(b.pr) ? b.pr : (b.pr ? '기타' : gs[0] || '');
-        if (gs.length) { IT.push({ t: 'guardians', as: 'g', values: { branch_id: br.id } }); V.guardian_id = '$g';
+        if (sg) { const G0 = sg.gc || {}, hasPri = GK.some((K) => G0[K] && G0[K].pri); V.guardian_id = sg.gid;
+          gs.filter((K) => !G0[K]).forEach((K) => { const cv = { guardian_id: sg.gid, relation: K === '기타' ? String(b.rel || '').trim() || '기타' : K, phone: String(gp[K]).trim() }; if (K === pk && !hasPri) cv.is_primary = 'true'; IT.push({ t: 'guardian_contacts', values: cv }); }); }
+        else if (gs.length || SB.length) { IT.push({ t: 'guardians', as: 'g', values: { branch_id: br.id } }); V.guardian_id = '$g';
           gs.forEach((K) => { const cv = { guardian_id: '$g', relation: K === '기타' ? String(b.rel || '').trim() || '기타' : K, phone: String(gp[K]).trim() }; if (K === pk) cv.is_primary = 'true'; IT.push({ t: 'guardian_contacts', values: cv }); }); }
         IT.push({ t: 'students', as: 's', values: V });
         this._srvBusy = 1; this.notice('저장하는 중…');
         this.srvCall({ op: 'create', items: IT }).then((r) => {
           if (!r.ok) { this._srvBusy = 0; reopen(this.srvSay(r.why)); return; }
-          const id = ((r.made || []).find((m) => m.t === 'students') || {}).id;
-          this.srvLoad().then(() => { this._srvBusy = 0; const i = this.stuData().findIndex((x) => x.sid === id); if (i >= 0) this.setState({ row: i, none: false, aside: true, dtab: 0 }); this.notice(b.name + this.josa(b.name, '을', '를') + ' 추가했습니다'); });
+          const id = ((r.made || []).find((m) => m.t === 'students') || {}).id, ng = ((r.made || []).find((m) => m.t === 'guardians') || {}).id;
+          const lk = !sg && ng ? SB.map((x) => this.srvCall({ op: 'edit', src: { t: 'students', id: x.sid, c: 'guardian_id' }, value: ng, expect: null })) : [];
+          let bad = 0; Promise.all(lk).then((xs) => { bad = xs.some((x) => !x.ok); return this.srvLoad(); }).then(() => { this._srvBusy = 0; const i = this.stuData().findIndex((x) => x.sid === id); if (i >= 0) this.setState({ row: i, none: false, aside: true, dtab: 0 }); this.notice(b.name + this.josa(b.name, '을', '를') + ' 추가했습니다' + (bad ? ' · 형제 일부는 다른 보호자가 있어 잇지 못했습니다' : '')); });
         });
       },
       holdSet(o, r, on) { if (!r || !r.sid) return o.call(this, r, on); this.setState({ mm: null }); this.srvEdits([{ c: (r.srv || {})['보류'], col: '보류', val: on ? 'true' : 'false' }], "'" + r.name + "' · " + (on ? '등록 보류로 옮겼습니다' : '신규문의로 되돌렸습니다')); },
@@ -1288,6 +1325,18 @@ class Component extends DCLogic {
         const def = this.srvBrDef(), v = r.br || (def ? def.name : '');
         F.br = [Object.assign({}, g, { pair: [Object.assign({}, this.nwDd('br', '관', this.srvBrs().map((b) => ({ x: b.name, lv: '' })), v, { search: false, empty: '관 고르기', lv: '', allowNew: false }, accent), { ldD: 'none', pos: 'right:0' })] })];
         return out;
+      },
+      // 형제 짝 = 서버(같은 보호자 줄인 학생끼리) + 저장 중인 덧칠(lx.sibP)
+      sibPairs(o, LX) {
+        const by = {}, P = []; this.srvRows0().forEach((x) => { const g = ((x.cells || {})['보호자'] || {}).v; if (g) (by[g] = by[g] || []).push('srv:' + x.row); });
+        Object.values(by).forEach((L) => L.forEach((a, i) => L.slice(i + 1).forEach((b) => P.push(a + '|' + b))));
+        return P.concat(o.call(this, LX));
+      },
+      // 학년 고르기 목록 = 서버 학년목록에서 사용인 것(학교 이름 끝 초 · 중 · 고면 그 학교구분만), 아직 못 읽었으면 원래 목록
+      gradesOf(o, sc) {
+        const G = this.srvGrades(); if (!G) return o.call(this, sc);
+        const c = String(sc || '').slice(-1), lv = { 초: '초등학교', 중: '중학교', 고: '고등학교' }[c], U = G.filter((g) => g.use);
+        const L = (lv ? U.filter((g) => g.level === lv) : U).map((g) => g.name); return L.length ? L : U.map((g) => g.name);
       },
       ieGo(o, id, g) { const r = o.call(this, id, g); if (id === 'br' && this.state.ie === 'br') this.nwDdPop('br'); return r; },
     }));
