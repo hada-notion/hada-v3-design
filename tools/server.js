@@ -14,11 +14,19 @@ window.hadaSrv = (function () {
   } catch (e) { return null; }
   var BASE = 'https://twczhsxybkcvjkdfdxvs.supabase.co', KEY = 'sb_publishable_Ha19iV4Th5SNRkKZSNtLdw_QBjIHU49';
   var sb = null, ready = null;
+  // 로그인 유지(261208 대표): 켜면 이 브라우저에 기억(localStorage), 끄면 브라우저를 닫으면 사라짐(sessionStorage). 기본 켬
+  var KEEP = 'hada-v3-keep';
+  function keepOn() { try { return localStorage.getItem(KEEP) !== '0'; } catch (e) { return true; } }
+  var store = {
+    getItem: function (k) { try { return sessionStorage.getItem(k) || localStorage.getItem(k); } catch (e) { return null; } },
+    setItem: function (k, v) { try { var a = keepOn() ? localStorage : sessionStorage, b = a === localStorage ? sessionStorage : localStorage; a.setItem(k, v); b.removeItem(k); } catch (e) {} },
+    removeItem: function (k) { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) {} },
+  };
   function load() {
     if (!ready) ready = new Promise(function (res, rej) {
       var s = document.createElement('script');
       s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js';
-      s.onload = function () { sb = window.supabase.createClient(BASE, KEY, { auth: { flowType: 'pkce', persistSession: true, detectSessionInUrl: true, storageKey: 'hada-v3-auth' } }); res(sb); };
+      s.onload = function () { sb = window.supabase.createClient(BASE, KEY, { auth: { flowType: 'pkce', persistSession: true, detectSessionInUrl: true, storageKey: 'hada-v3-auth', storage: store } }); res(sb); };
       s.onerror = function () { ready = null; rej(new Error('net')); };
       document.head.appendChild(s);
     });
@@ -54,6 +62,7 @@ window.hadaSrv = (function () {
         return fetch(BASE + '/functions/v1/academy-window', { method: 'POST', headers: { authorization: 'Bearer ' + s.access_token, apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify(op) }).then(j);
       }, function () { return { ok: false, why: 'net' }; });
     },
+    keep: function (on) { if (on === undefined) return keepOn(); try { localStorage.setItem(KEEP, on ? '1' : '0'); } catch (e) {} return !!on; },
     logout: function () { return load().then(function () { return sb.auth.signOut(); }).catch(function () {}); },
   };
 })();
