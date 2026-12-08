@@ -1335,7 +1335,7 @@ class Component extends DCLogic {
       // 학년 고르기 목록 = 서버 학년목록에서 사용인 것(학교 이름 끝 초 · 중 · 고면 그 학교구분만), 아직 못 읽었으면 원래 목록
       gradesOf(o, sc) {
         const G = this.srvGrades(); if (!G) return o.call(this, sc);
-        const c = String(sc || '').slice(-1), lv = { 초: '초등학교', 중: '중학교', 고: '고등학교' }[c], U = G.filter((g) => g.use);
+        const c = String(sc || '').slice(-1), lv = { 초: '초등학교', 중: '중학교', 고: '고등학교', 원: '유치원/어린이집', 집: '유치원/어린이집' }[c], U = G.filter((g) => g.use);
         const L = (lv ? U.filter((g) => g.level === lv) : U).map((g) => g.name); return L.length ? L : U.map((g) => g.name);
       },
       ieGo(o, id, g) { const r = o.call(this, id, g); if (id === 'br' && this.state.ie === 'br') this.nwDdPop('br'); return r; },
