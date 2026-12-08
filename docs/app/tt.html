@@ -1446,11 +1446,14 @@ class Component extends DCLogic {
     if (a === '이름' || (typeof this.SP === 'function' && a === this.SP().tn)) return 'name';
     if (typeof this.axAT === 'function') { if (typeof this.axRo === 'function' && this.axRo(a)) return null; const i = this.axAT(r).indexOf(a); return i >= 0 ? 'c' + i : null; }
     const A = this.AT(); if (!(A.includes('학교') && A.includes('생년월일'))) return null;
-    return ({ '학교': 'school', '학년': 'grade', '성별': 'gender', '생년월일': 'bd', '학생 연락처': 'sp', '문의일': 'iq', '문의 경로': 'src', '희망 시작일': 'want', '주소': 'addr' })[a] || null;
+    return ({ '학교': 'school', '학년': 'grade', '성별': 'gender', '생년월일': 'bd', '학생 연락처': 'sp', '문의일': 'iq', '문의 경로': 'src', '희망 시작일': 'want', '주소': 'addr', '우선 연락 대상': 'pr' })[a] || null;
   }
   ceIsSel(a) { if (typeof this.axKind === 'function') return this.axKind(a) === 'sel'; return a === '상태' || (typeof this.fType === 'function' && this.fType(a) === 'sel'); }
   ceOptsOf(a, r) { if (typeof this.axOpts === 'function' && typeof this.axKind === 'function') return this.axKind(a) === 'sel' ? this.axOpts(a, r) : [];   // 보조창 드롭다운과 같은 목록
-    const nmAx = typeof this.axAT === 'function', X = nmAx && typeof this.AX === 'function' ? (this.AX() || {}) : {}; if ((X.opts || {})[a]) return X.opts[a]; if (a === '상태' && typeof this.TS === 'function') return this.TS(); const M = this.VLM ? this.VLM() : {}; return (M[a] || []).slice(0, 40); }
+    const nmAx = typeof this.axAT === 'function', X = nmAx && typeof this.AX === 'function' ? (this.AX() || {}) : {}; if ((X.opts || {})[a]) return X.opts[a]; if (a === '상태' && typeof this.TS === 'function') return this.TS();
+    // 우선 연락 대상 = 보조창 '우선 연락'과 같은 칸(ed.pr) · 번호가 적힌 보호자만 목록에
+    if (a === '우선 연락 대상' && r && !nmAx) { const e = this.edBuild(r); return this.GK().filter((g) => e.gp[g]).map((g) => (g === '기타' ? (e.rel || '기타') : g)); }
+    const M = this.VLM ? this.VLM() : {}; return (M[a] || []).slice(0, 40); }
   ceRect(el) { let x = 0, y = 0, w = 160, h = 40, pl = 16, fs = 14; if (el && el.getBoundingClientRect) { const b = el.getBoundingClientRect(), row = el.closest ? el.closest('.tbx-row') : null, rb = row ? row.getBoundingClientRect() : b; x = b.left; y = rb.top; w = Math.max(b.width, 160); h = rb.height;
       if (typeof getComputedStyle !== 'undefined') { const cs = getComputedStyle(el); pl = parseFloat(cs.paddingLeft) || 16; fs = parseFloat(cs.fontSize) || 14; } } return { x, y, w, h, pl, fs }; }   // 칸에 딱 맞춤(대표 261208 노션 참고 "사이즈만 잘 맞춰") — 바깥 3px 옅은 파랑이 칸보다 조금 크게 보이게 함
   ceOpen(e, r, a, init) {
@@ -1561,6 +1564,7 @@ class Component extends DCLogic {
     else if (k === 'bd') { v = this.fmtBd(v); err = (this.bdInfo(v) || {}).err || ''; }
     else if (k === 'sp') { v = this.fmtPh(v); err = this.phErr(v); }
     else if (k === 'iq' || k === 'want') v = v.replace(/[-/]/g, '.');
+    else if (k === 'pr') { if (!(opts || []).length) err = '보호자 번호를 먼저 적어 주세요(보조창 연락처)'; else if (!opts.includes(v)) err = '고를 수 있는 값: ' + opts.join(' · '); else if (!this.GK().includes(v)) v = '기타'; }
     else if (k.charAt(0) === 'c' && typeof this.axKind === 'function') { const kd = this.axKind(a), X = typeof this.AX === 'function' ? (this.AX() || {}) : {};
       if (kd === 'day') v = v.replace(/[-/]/g, '.');
       if (v && X.newOk && X.newOk[a] === false && (opts || []).length && !opts.includes(v)) err = '고를 수 있는 값: ' + opts.slice(0, 6).join(' · '); }
