@@ -27,7 +27,8 @@ button{font-family:inherit}
 .tbx-row{--gtc:transparent}.tbx-row:hover{--gtc:#2E2D29}.tbx-ghov{--gfc:transparent}.tbx-row:hover .tbx-ghov{--gfc:#2E2D29}.tbx-ghov>*,[data-gh="1"]>*{visibility:hidden}.tbx-row:hover .tbx-ghov>*,.tbx-row:hover [data-gh="1"]>*{visibility:visible}.tbx-ghov[data-gx="1"]>*{visibility:visible}.tbx-row:hover [data-gx="1"]{color:#2E2D29 !important;opacity:1 !important;font-weight:600 !important}.tbx-hl{}.tbx-hl[data-gf="1"]{box-shadow:0 2px 0 #F1F4FB}.tbx-hl[data-gl="1"]{box-shadow:0 -2px 0 #F1F4FB}.tbx-hl[data-gf="1"][data-gl="1"]{box-shadow:none}.tbx-cb input,.lbc-cb input{width:16px;height:16px;margin:0 0 0 2px;flex:none;cursor:pointer}.tbx-cb [data-mid]{width:16px !important;height:16px !important;margin:0 0 0 2px !important}.tbx-cb [data-mid]{flex:none;vertical-align:baseline}.tbx-row .tbx-cb input{accent-color:#2F4FA8;opacity:0;transition:opacity .12s}.tbx-row:hover .tbx-cb input,.tbx-row .tbx-cb input:focus,.tbx-row .tbx-cb input:checked{opacity:1}
 @media (prefers-reduced-motion:reduce){.tbx-row .tbx-cb input{transition:none}}
 @media (prefers-reduced-motion:reduce){[data-colid],[data-eid]{transition:none!important}}
-.lbc[data-chk="0"]:hover{background:#F1F4FB}.lbc[data-chk="1"]{background:#E8EDF8}.lbc .lbc-cb{opacity:0;transition:opacity .12s}.lbc:hover .lbc-cb,.lbc[data-chk="1"] .lbc-cb,.lbc-cb:focus-within{opacity:1}.lbc .lbc-top{transition:padding .12s}.lbc:hover .lbc-top,.lbc[data-chk="1"] .lbc-top{padding-left:16px}.lbc-cb input{width:13px;height:13px;margin:0;accent-color:#2F4FA8;cursor:pointer}
+.lbc[data-chk="0"]:hover{background:#F1F4FB}.lbc[data-chk="1"]{background:#E8EDF8}.lbc .lbc-cb{opacity:0;transition:opacity .12s}.lbc:hover .lbc-cb,.lbc[data-chk="1"] .lbc-cb,.lbc-cb:focus-within{opacity:1}.lbc .lbc-top{transition:padding .12s}.lbc:hover .lbc-top,.lbc[data-chk="1"] .lbc-top{padding-left:16px}
+.lbc:hover .lbc-bk-t,.lbc[data-chk="1"] .lbc-bk-t{padding-left:24px}.lbc-cb input{width:13px;height:13px;margin:0;accent-color:#2F4FA8;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.lbc .lbc-top,.lbc .lbc-cb,.lbm{transition:none}}
 .lbm{opacity:0;transition:opacity .12s}.tbx-row:hover .lbm,.lbc:hover .lbm,.lbm[data-on="1"],.lbm:focus-visible{opacity:1}.lbm:hover,.lbm[data-on="1"]{background:#EFEEEB !important}.lbmi:hover{background:#F1F4FB !important}.lbb:hover{background:#EFEEEB !important}.lbnew:hover,.lbadd:hover{background:#F1F4FB !important}
 .lbgo:hover{background:#F1F4FB !important}.lbc:hover .lbc-top{padding-right:22px}
@@ -324,13 +325,14 @@ main div[style*="gap:20px;padding:6px 0"] span{white-space:nowrap}
 <div style="position:relative;height:{{cardCvH}};aspect-ratio:{{cardCvAr}};box-sizing:border-box;border-radius:8px;background:{{b.bg}};padding:0 12px;display:flex;align-items:center;box-shadow:{{b.ring}};overflow:hidden">
 <span class="lbc-cb" style="position:absolute;left:8px;top:8px;z-index:1;width:22px;height:22px;border-radius:5px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px rgba(31,30,27,0.08)"><input type="checkbox" data-on="{{b.chk}}" onClick="{{b.tog}}" aria-label="{{b.nmT}} 선택"></span>
 <sc-if value="{{b.mShow}}" hint-placeholder-val="{{ true }}"><span data-mm="1" style="position:absolute;right:8px;top:8px;z-index:1"><button type="button" class="lbm" data-on="{{b.mOnS}}" onClick="{{b.mTog}}" aria-label="{{b.nmT}} 메뉴" aria-haspopup="menu" aria-expanded="{{b.mOn}}" style="width:22px;height:22px;border:0;border-radius:4px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(31,30,27,0.08);cursor:pointer;color:#2E2D29;display:flex;align-items:center;justify-content:center;padding:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button></span></sc-if>
-<div class="lbc-top" style="flex:1;min-width:0;display:flex;align-items:center;gap:10px">
+<sc-if value="{{cardBand}}" hint-placeholder-val="{{ true }}"><div class="lbc-top" style="flex:1;min-width:0;display:flex;align-items:center;gap:10px">
 <span aria-hidden="true" style="width:36px;height:36px;flex:none;border-radius:50%;background:{{b.aBg}};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700">{{b.ini}}</span>
 <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px">
 <sc-if value="{{b.showTop}}" hint-placeholder-val="{{ true }}"><span style="font-size:12px;font-weight:500;color:{{b.ink}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{b.top}}</span></sc-if>
 <sc-if value="{{b.showBot}}" hint-placeholder-val="{{ true }}"><span style="font-size:12px;color:{{b.ink}};opacity:0.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{b.bot}}</span></sc-if>
 </div>
-</div>
+</div></sc-if>
+<sc-if value="{{cardBook}}" hint-placeholder-val="{{ false }}"><div class="lbc-book" style="position:absolute;inset:0;box-sizing:border-box;padding:12px 12px 10px;display:flex;flex-direction:column;gap:6px;color:{{b.ink}}"><sc-if value="{{b.showTop}}" hint-placeholder-val="{{ true }}"><span class="lbc-bk-t" style="font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0.85">{{b.top}}</span></sc-if><span style="font-size:15px;font-weight:700;line-height:1.35;color:{{b.nInk}};word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden">{{b.nmT}}</span><span style="flex:1"></span><sc-if value="{{b.showBot}}" hint-placeholder-val="{{ true }}"><span style="font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0.85">{{b.bot}}</span></sc-if></div></sc-if>
 </div>
 <sc-if value="{{b.mOn}}" hint-placeholder-val="{{ false }}"><div data-mm="1" role="menu" aria-label="{{noun}} 메뉴" style="position:absolute;right:8px;top:38px;z-index:100;width:196px;box-sizing:border-box;background:#FFFFFF;border-radius:10px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;padding:6px;display:flex;flex-direction:column;cursor:default;text-align:left;line-height:normal"><sc-for list="{{b.mItems}}" as="m" hint-placeholder-count="4"><sc-if value="{{m.sep}}" hint-placeholder-val="{{ false }}"><div style="height:1px;background:#EFEEEB;margin:4px 2px"></div></sc-if><button type="button" role="menuitem" class="lbmi" onClick="{{m.pick}}" style="width:100%;height:36px;display:flex;align-items:center;gap:10px;padding:0 10px;border:0;border-radius:6px;background:transparent;cursor:pointer;font-family:inherit;font-size:14px;font-weight:400;color:{{m.ink}};text-align:left;white-space:nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{m.d}}"></path></svg><span style="flex:1">{{m.label}}</span><span style="font-size:12px;color:#6B6962">{{m.sub}}</span></button></sc-for></div></sc-if>
 <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
@@ -1136,7 +1138,7 @@ class Component extends DCLogic {
     secs = secs.filter((g) => g.heads.length || g.cards.length);
     if (secs.length) { const last = secs[secs.length - 1]; if (last.cards.length || !nL) last.addOn = true; else secs.push({ heads: [], cards: [], addOn: true, gridOn: true, ind: 0, pt: 16 }); secs[0].pt = 0; }
     secs.forEach((g) => { g.gridOn = g.cards.length > 0 || g.addOn; });
-    v.cardSecs = secs; v.cardMin = [150, 190, 250][VW.cs] || 190; v.cardCvH = VW.ar ? 'auto' : '64px'; v.cardCvAr = ['auto', '16 / 9', '3 / 4'][VW.ar] || 'auto';   /* 표지 모양: 띠 64 · 가로 16:9 · 세로 3:4 */ v.cardInd = nL ? (nL - 1) * 16 : 0;
+    v.cardSecs = secs; v.cardMin = [150, 190, 250][VW.cs] || 190; v.cardBook = VW.ar > 0; v.cardBand = !v.cardBook; v.cardCvH = VW.ar ? 'auto' : '64px'; v.cardCvAr = ['auto', '16 / 9', '3 / 4'][VW.ar] || 'auto';   /* 표지 모양: 띠 64 · 가로 16:9 · 세로 3:4 */ v.cardInd = nL ? (nL - 1) * 16 : 0;
     this._cgrid = secs.filter((g) => g.cards.length).map((g) => g.cards.map((c) => c.name));
     // 빈 화면: 필터·검색 결과 0명 / 이 탭에 0줄 (C-S13 상태 부품 모양)
     const q = (S.tsq || '').trim(), nf = CF.fl.rules.length, TN = this.TLabel(stab);
@@ -2105,7 +2107,7 @@ class Component extends DCLogic {
   // ○라이브러리 — 표준 카드 페이지(261208 공통틀표): 기본 틀 + 공용 표(처음 보기 = 카드) + 라이브러리 명세. 데이터 = 예시 + 브라우저 저장(lx)
   SPEC() { return this._spec || (this._spec = {
     noun: '교재', unit: '권', tn: '교재', asideLabel: '교재 상세 서랍', asideVals: (v, c) => this.libAside(v, c),
-    view: 1,   // 처음 보기 = 카드
+    view: 1, cardAr: 2,   // 처음 보기 = 카드 · 표지 = 세로 3:4(책)
     tabs: [
       { label: '쓰는 중', status: '쓰는 중', color: '#1E6B3A', empty: { add: true } },
       { label: '보관', status: '보관', color: '#6B6962', empty: { how: '쓰는 중 교재를 줄 메뉴 [보관으로 옮기기]로 옮기면 여기로 옵니다', go: [{ tab: '쓰는 중', label: '쓰는 중 교재 보러 가기' }] } }],
