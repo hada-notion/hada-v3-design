@@ -140,6 +140,8 @@
     v.isHome = home; v.isPnl = !home;
     v.dTitle = home ? '홈' : '손익';
     // 설명 문장은 화면에 두지 않고 제목 옆 (?)에(화면검사 묶음 다)
+    // 탭 없는 화면(홈)은 탭 줄 자리를 비워 두지 않음(화면검사 묶음 라)
+    v.dTabsOn = !home; v.dHeadPb = home ? '20px' : '0';
     v.dHlp = home ? '' : v.pnlFoot; v.dHlpOn = !!v.dHlp;
     v.dIcon = home ? 'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10' : 'M3 3v18h18M7 14l4-4 4 4 5-6';
     const T = this.today().split('-');
