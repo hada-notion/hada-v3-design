@@ -1627,7 +1627,7 @@ class Component extends DCLogic {
     const count = (t) => t === '전체' ? data.length : data.filter((d) => d.status === t).length;
     const v = Object.assign({ accent }, TB.vals);
     v.statusTabs = TS.concat(['전체']).map((label) => ({ label, count: count(label) }));
-    v.addNew = () => this.addNew(); v.addPick = v.addNew; v.addLabel = '+ ' + this.SPEC().noun + ' 추가'; v.addTile = '새 학생';
+    v.addNew = () => this.addNew(); v.addPick = v.addNew; v.addLabel = '+ ' + this.SPEC().noun + ' 추가'; v.addTile = '새 ' + this.SPEC().noun;
     // 카드 보기 (C-S08 카드 부품 · 띠 표지): 표와 같은 필터·정렬·묶음·표시할 정보로 그린다
     const AT = this.AT(), visA = this.visOf(CF).filter((id) => id !== -1).map((id) => AT[id]);
     const VW = this.nvw(CF.vw), coverTop = VW.ct >= 0 ? AT[VW.ct] : null, coverBot = VW.cb >= 0 ? AT[VW.cb] : null, unit = this.SPEC().unit;
@@ -1704,9 +1704,9 @@ class Component extends DCLogic {
       const k = this.rowKey(r), sib = this.sibPairs().map((p) => p.split('|')).filter((p) => p.includes(k)).map((p) => (p[0] === k ? p[1] : p[0])).filter((x, j, a) => K[x] && a.indexOf(x) === j), ex = (r.ex || []).slice(); ex[9] = sib.map((x) => K[x].name).join(', ');
       return Object.assign({}, r, { sib, ex }); });
   }
-  cardT(r, a) { if (!a) return ''; const t = this.attrText(r, a); if (!t) return ''; return (this.fType(a) === 'date' || /연락처/.test(a)) ? a.replace(' 연락처', '') + ' ' + t : t; }
+  cardT(r, a) { if (!a) return ''; const t = this.attrText(r, a); if (!t) return ''; const c = this.SPEC().cols.find((x) => x.name === a) || {}; return c.cardPre ? c.cardPre + ' ' + t : (this.fType(a) === 'date' ? a + ' ' + t : t); }
   hmItems(id) {
-    const CF = this.cfgOf(), AT = this.AT(), nm = id === -1 ? '이름' : AT[id], close = {};
+    const CF = this.cfgOf(), AT = this.AT(), nm = id === -1 ? this.SPEC().tn : AT[id], close = {};
     const so = CF.so.find((x) => x[0] === nm), sl = so ? (so[1] === 'asc' ? '오름차순' : '내림차순') : '';
     const out = [];
     const nf = CF.fl.rules.filter((x) => x[0] === nm).length;
@@ -1862,7 +1862,7 @@ class Component extends DCLogic {
   cellPick(e, r, a) {
     if (this._noClick || !r || (e && (e.shiftKey || e.ctrlKey || e.metaKey))) return;
     if (this.state.ce) this.ceCommit();
-    this._csKeep = a !== '이름';   // 이름 칸만 보조창을 엶 — 다른 칸은 고르기만(열린 보조창은 그 줄로 바뀜). 첫 누름에 보조창이 열려 표 폭이 줄면 두 번째 누름이 다른 칸에 떨어지므로
+    this._csKeep = a !== this.SPEC().tn;   // 이름 칸만 보조창을 엶 — 다른 칸은 고르기만(열린 보조창은 그 줄로 바뀜). 첫 누름에 보조창이 열려 표 폭이 줄면 두 번째 누름이 다른 칸에 떨어지므로
     this.setState({ cs: { rk: r.name, a, key: this.sk(r) } });
     if (e && e.detail >= 2) this.ceOpen(e, r, a); else this.ceGhost();
   }
@@ -1897,7 +1897,7 @@ class Component extends DCLogic {
     const el = e && e.target && e.target.closest ? e.target.closest('[data-colid]') : null, R = this.ceRect(el), x = R.x, y = R.y, w = R.w, h = R.h, pl = R.pl, fs = R.fs;
     if (typeof clearTimeout !== 'undefined') clearTimeout(this._cgT);   // 기다리던 숨은 입력창이 방금 연 입력창을 덮지 않게
     const opts = this.ceOptsOf(a, r), typed = init != null, sel = this.ceIsSel(a);
-    if (k === 'pr' && !opts.length) { this.notice('보호자 번호를 먼저 적어 주세요(보조창 연락처)'); return false; }   /* 고를 값이 없으면 빈 목록을 열지 않음(대표 261208 "안 닫아져") */
+    { const c0 = this.SPEC().cols.find((x) => x.key === k); if (c0 && c0.noOpts && !opts.length) { this.notice(c0.noOpts); return false; } }   /* 고를 값이 없으면 빈 목록을 열지 않음(대표 261208 "안 닫아져") */
     const v0 = String(ed[k] == null ? '' : ed[k]);
     this.setState({ ce: { rk: r.name, key: this.rowKey(r), a, k, x, y, w, h, pl, fs, opts, v0, sel }, cv: typed ? String(init) : v0, cvErr: '', ceA: typed ? 0 : Math.max(0, opts.indexOf(v0)) });
     this.ceAside(r, k);
@@ -1907,7 +1907,7 @@ class Component extends DCLogic {
   }
   // 목록: 처음(원래 값 그대로)엔 전부, 치면 그 글자가 든 것만. 맞는 게 없고 새 값을 받는 칸이면 친 글자가 그대로 저장됨
   // 자리표시 글 · 달력 종류 = 보조창과 같게(부품관리 261208)
-  cePhOf(k, a) { const M = { sp: '예: 010-0000-0000', bd: '예: 2012.03.14', iq: '예: 2026.12.08 14:30', want: '예: 2027.01.05', addr: '예: 봄내시 새솔로 12', school: '학교 이름', src: '경로 찾기·직접 입력' }; if (M[k]) return M[k]; if (String(k).indexOf('gp:') === 0) return '예: 010-0000-0000'; if (typeof this.axKind === 'function' && this.axKind(a) === 'day') return '예: 2026.12.08'; return ''; }
+  cePhOf(k, a) { const c = this.SPEC().cols.find((x) => x.key === k); if (c && c.ph) return c.ph;   /* 입력 예시 = 명세 열 ph */ if (String(k).indexOf('gp:') === 0) return '예: 010-0000-0000'; if (typeof this.axKind === 'function' && this.axKind(a) === 'day') return '예: 2026.12.08'; return ''; }
   ceCalKind(k, a) { if (k === 'bd') return 'bd'; if (k === 'iq') return 'dt'; if (k === 'want') return 'day'; if (typeof this.axKind === 'function' && String(k).charAt(0) === 'c' && this.axKind(a) === 'day') return 'day'; return null; }
   ceNoList(k, a) { return !!this.ceCalKind(k, a) || k === 'sp' || String(k).indexOf('gp:') === 0; }   // 날짜 = 달력만, 연락처(학생 · 보호자 번호) = 목록 없음(대표 261208)
   // 고르기 목록 묶음 머리(대표 261208 "과목 고르기에 교과별로 묶어서"): 화면이 optGroup(열, 값)으로 묶음 이름을 주면 바뀌는 곳마다 머리 한 줄. 기본 = 묶지 않음
@@ -2013,7 +2013,7 @@ class Component extends DCLogic {
     else if (k === 'bd') { v = this.fmtBd(v); err = (this.bdInfo(v) || {}).err || ''; }
     else if (k === 'sp') { v = this.fmtPh(v); err = this.phErr(v); }
     else if (k === 'iq' || k === 'want') v = v.replace(/[-/]/g, '.');
-    else if (k === 'pr') { if (!(opts || []).length) err = '보호자 번호를 먼저 적어 주세요(보조창 연락처)'; else if (!opts.includes(v)) err = '고를 수 있는 값: ' + opts.join(' · '); else if (!this.GK().includes(v)) v = '기타'; }
+    else if (k === 'pr') { if (!(opts || []).length) err = (this.SPEC().cols.find((x) => x.key === 'pr') || {}).noOpts || ''; else if (!opts.includes(v)) err = '고를 수 있는 값: ' + opts.join(' · '); else if (!this.GK().includes(v)) v = '기타'; }
     else if (k.charAt(0) === 'c' && typeof this.axKind === 'function') { const kd = this.axKind(a), X = typeof this.AX === 'function' ? (this.AX() || {}) : {};
       if (kd === 'day') v = v.replace(/[-/]/g, '.');
       if (v && X.newOk && X.newOk[a] === false && (opts || []).length && !opts.includes(v)) err = '고를 수 있는 값: ' + opts.slice(0, 6).join(' · '); }
@@ -2344,30 +2344,24 @@ class Component extends DCLogic {
     const mode = S.prM || (this.nvw(CF.vw).mode === 1 ? 'card' : 'table'), isCard = mode === 'card', isDetail = mode === 'detail', isTable = !isCard && !isDetail;
     const on = Object.assign({ head: true, page: true, cover: true, lines: true, info: true, att: true, score: true, counsel: true, memo: true, contact: false }, S.prChk || {});
     const box = (k, label, cur, fixed) => ({ label, on: cur, pick: () => { if (!fixed) this.setState({ prChk: Object.assign({}, on, { [k]: !cur }) }); }, line: cur ? accent : '#9A978F', bg: cur ? accent : '#FFFFFF', mk: cur ? 'M5 12l5 5 9-10' : '', op: fixed ? 0.55 : 1 });
-    const V = this.visOf(CF), order = V.concat([-1].concat(AT.map((a, i) => i)).filter((id) => !V.includes(id))), colOn = (id) => (id === -1 ? true : (on['c' + id] !== undefined ? on['c' + id] : V.includes(id))), cols = order.filter(colOn), lab = (id) => (id === -1 ? '이름' : AT[id]);
+    const V = this.visOf(CF), order = V.concat([-1].concat(AT.map((a, i) => i)).filter((id) => !V.includes(id))), colOn = (id) => (id === -1 ? true : (on['c' + id] !== undefined ? on['c' + id] : V.includes(id))), cols = order.filter(colOn), lab = (id) => (id === -1 ? this.SPEC().tn : AT[id]);
     const VW = this.nvw(CF.vw), cTop = VW.ct >= 0 ? AT[VW.ct] : null, visA = V.filter((id) => id !== -1).map((id) => AT[id]).filter((a) => a !== cTop && (VW.cb < 0 || a !== AT[VW.cb]));
     const many = cols.length > 8, per = isCard ? 24 : (isDetail ? 1 : (cols.length > 11 ? 6 : (many ? 10 : 16))), pages = Math.max(1, Math.ceil(T.length / per)), P1 = T.slice(0, per);
     const mk = (m, label) => ({ label, on: mode === m, bg: mode === m ? '#E8EDF8' : 'transparent', ink: mode === m ? accent : '#2E2D29', weight: mode === m ? 700 : 500, pick: () => this.setState({ prM: m }) });
     const nf = CF.fl.rules.length, so = CF.so.map((x) => x[0] + (x[1] === 'asc' ? ' 오름차순' : ' 내림차순')).join(', '), TN = this.TLabel(S.stab || 0);
-    const SENS = /연락처|주소|우선 연락/, d = T[0] || { name: '-', school: '', grade: '', status: '', reg: '', ex: [] }, dg = gradeC[d.grade] || ['#EFEEEB', '#6B6962'];
-    const secs = [];
-    if (on.info) secs.push({ title: '기본 정보', rows: [{ k: '학교·학년', v: [d.school, d.grade].filter(Boolean).join(' · ') || '-' }, { k: '등록 수업', v: d.reg || '-' }, { k: '시작일', v: this.attrText(d, '희망 시작일') || '-' }] });
-    if (on.contact) secs.push({ title: '연락처 · 학부모', rows: [{ k: '학생', v: this.attrText(d, '학생 연락처') || '-' }, { k: '보호자', v: [this.attrText(d, '우선 연락 대상'), this.attrText(d, '보호자 연락처')].filter(Boolean).join(' · ') || '-' }] });
-    if (on.att) secs.push({ title: '출결 (최근 4주)', rows: [{ k: '이번 주', v: d.att || '-' }, { k: '이번 달', v: '출석 11 · 결석 1 · 지각 0' }] });
-    if (on.score) secs.push({ title: '성적', rows: [{ k: '최근 시험', v: '중간고사 · 수학 88 · 영어 91' }, { k: '변화', v: '지난 시험보다 수학 +4' }] });
-    if (on.counsel) secs.push({ title: '상담 이력', rows: [{ k: '11.18', v: '진로 상담' }, { k: '10.07', v: '학부모 상담 — 시험 대비 일정 조율' }] });
-    if (on.memo) secs.push({ title: '메모', rows: [{ k: '', v: '시험 주간에는 수업을 하루 앞당기는 방안 협의 중' }] });
+    const PR = this.SPEC().print || {}, SENS = PR.sens || /$^/, d = T[0] || { name: '-', school: '', grade: '', status: '', reg: '', ex: [] }, dg = gradeC[d.grade] || ['#EFEEEB', '#6B6962'];
+    const secs = PR.detail ? PR.detail(d, on) : [];   // 상세 카드 묶음 = 명세 print.detail
     const who = chk.length ? '체크한 ' + T.length + this.SPEC().unit : '지금 보이는 ' + T.length + this.SPEC().unit;
     return { modes: [mk('table', '표'), mk('card', '카드 격자'), mk('detail', '상세 카드')], isCard, isTable, isDetail, titleD: isDetail ? 'none' : 'flex', headOn: !!on.head, pageDisp: on.page ? 'block' : 'none', pageText: '1 / ' + pages,
-      pw: isDetail ? 520 : 760, ph: isDetail ? 735 : 537, paperName: isDetail ? 'A4 세로' : 'A4 가로', paperNote: isDetail ? '상세 카드는 한 명에 한 장' : '표·카드 격자는 가로', paperLabel: (isDetail ? 'A4 세로 · ' : 'A4 가로 · ') + pages + '쪽' + (pages > 1 ? ' (첫 쪽 미리보기)' : ''),
+      pw: isDetail ? 520 : 760, ph: isDetail ? 735 : 537, paperName: isDetail ? 'A4 세로' : 'A4 가로', paperNote: isDetail ? '상세 카드는 한 ' + this.SPEC().unit + '에 한 장' : '표·카드 격자는 가로', paperLabel: (isDetail ? 'A4 세로 · ' : 'A4 가로 · ') + pages + '쪽' + (pages > 1 ? ' (첫 쪽 미리보기)' : ''),
       title: this.SPEC().noun + ' 목록', sub: chk.length ? who : who + ' · ' + TN + (nf ? ' · 필터 ' + nf + '개' : '') + (so ? ' · 정렬: ' + so : ''),
       cols: cols.map((id) => (id === -1 ? '1.3fr' : '1fr')).join(' '), ws: many ? 'normal' : 'nowrap', heads: cols.map((id) => ({ t: lab(id) })), trs: P1.map((r) => ({ cells: cols.map((id) => ({ t: id === -1 ? (r.name || this.nwPh()) : this.attrText(r, AT[id]) })) })),
       cards: P1.map((r) => { const g = gradeC[r.grade] || ['#EFEEEB', '#6B6962']; return { name: r.name || this.nwPh(), ini: r.name ? Array.from(r.name)[0] : '새', bg: on.cover ? g[0] : '#FFFFFF', bd: on.cover ? '0' : '1px solid #CFCCC5', ink: on.cover ? g[1] : '#6B6962', aBg: on.cover ? g[1] : '#9A978F', top: this.cardT(r, cTop), lines: on.lines ? visA.map((a) => ({ t: this.cardT(r, a) })).filter((l) => l.t).slice(0, 2) : [] }; }),
-      dIni: d.name ? Array.from(d.name)[0] : '-', dName: d.name || this.nwPh(), dSub: [d.school, d.grade, d.status].filter(Boolean).join(' · '), dBg: dg[0], dInk: dg[1], cardSecs: secs,
-      summary: isDetail ? who + '을 한 명에 한 장씩 상세 카드로 인쇄합니다.' : (chk.length ? who + '만 인쇄합니다.' : '지금 보이는 ' + this.SPEC().noun + ' ' + T.length + '명을 모두 인쇄합니다.'),
+      dIni: d.name ? Array.from(d.name)[0] : '-', dName: d.name || this.nwPh(), dSub: (PR.sub ? PR.sub(d) : [d.status]).filter(Boolean).join(' · '), dBg: dg[0], dInk: dg[1], cardSecs: secs,
+      summary: isDetail ? who + '을 한 ' + this.SPEC().unit + '에 한 장씩 상세 카드로 인쇄합니다.' : (chk.length ? who + '만 인쇄합니다.' : '지금 보이는 ' + this.SPEC().noun + ' ' + T.length + this.SPEC().unit + '을 모두 인쇄합니다.'),
       summarySub: chk.length ? '체크를 모두 풀면 지금 보이는 전체가 대상이 됩니다.' : '필터·검색·정렬·묶음이 걸린 화면 그대로입니다. 일부만 인쇄하려면 먼저 체크하세요.',
       optTitle: isCard ? '카드에 넣을 것' : (isDetail ? '카드에 넣을 항목' : '표에 넣을 열'),
-      opts: isCard ? [box('cover', '띠 표지 색', !!on.cover), box('lines', '정보 줄 (표시할 정보 앞 2칸)', !!on.lines)] : (isDetail ? [box('info', '기본 정보', !!on.info), box('contact', '연락처 · 학부모', !!on.contact), box('att', '출결', !!on.att), box('score', '성적', !!on.score), box('counsel', '상담 이력', !!on.counsel), box('memo', '메모', !!on.memo)] : order.map((id) => box('c' + id, lab(id), colOn(id), id === -1))),
+      opts: isCard ? [box('cover', '띠 표지 색', !!on.cover), box('lines', '정보 줄 (표시할 정보 앞 2칸)', !!on.lines)] : (isDetail ? (PR.boxes || []).map(([k, l]) => box(k, l, !!on[k])) : order.map((id) => box('c' + id, lab(id), colOn(id), id === -1))),
       showWarn: (isDetail && !!on.contact) || (isTable && cols.some((id) => id >= 0 && SENS.test(AT[id]))) || (isCard && !!on.lines && visA.slice(0, 2).some((a) => SENS.test(a))),
       pageOpts: [box('head', '머리글 (학원 · 날짜 · 인쇄한 사람)', !!on.head), box('page', '쪽 번호', !!on.page)], n: T.length, target: T.map((r) => r.name) };
   }
@@ -2397,15 +2391,15 @@ class Component extends DCLogic {
     const CWn = this.cWin(WD, !gl.length && CF.vw.mode === 0 && !chartTab && drag == null), GC = {}; vis.forEach((id, k) => { GC[id] = k + 2; });
     const fx = (id) => { const k = vis.indexOf(id), a = drag == null ? -1 : vis.indexOf(drag); if (a < 0) return { tx: 0, tr: 'none', zi: 0, cbg: 'transparent' }; const b = S.colB == null ? a : S.colB; if (k === a) return { tx: S.colDx || 0, tr: S.colSettle ? 'transform 160ms cubic-bezier(.2,.8,.2,1)' : 'none', zi: 3, cbg: '#F4F6FC' }; let tx = 0; if (b > a && k > a && k <= b) tx = -WD[a]; else if (b < a && k >= b && k < a) tx = WD[a]; return { tx, tr: 'transform 160ms cubic-bezier(.2,.8,.2,1)', zi: 0, cbg: 'transparent' }; };
     const mkCell = (r, id) => { if (id === -1) return { id, isN: true, name: r.name || this.nwPh(), nInk: r.name ? '#1F1E1B' : '#9A978F' }; const text = this.attrText(r, AT[id]); if (id === 1 && text) { const g = gradeC[r.grade] || ['#EFEEEB', '#6B6962']; return { id, isG: true, text, gbg: g[0], gink: g[1] }; } if (id === 4 && text) return { id, isB: true, text, sink: stC[r.status] || '#6B6962' }; return { id, isX: true, text }; };
-    const mkCell0 = mkCell; let curIt = null, curFirst = null, curSpan = null, curBg = '#FFFFFF', curK = 0; const act = (!S.none && data[S.row]) ? this.sk(data[S.row]) : null; this._actName = act; const isSel = (nm) => !!(S.sel || {})[nm]; const mkCellX = (r, id) => { const L = CF.gr.indexOf(id); const gi = curIt; const expd = L >= 0 && gi && gi.gs && onGs[L] && onGs[L].has(gi.gs[L]), isAct = act === this.sk(r) || !!(S.sel || {})[this.sk(r)]; const ms = L < 0 ? '' : (expd ? (isAct ? 'color:#2E2D29;font-weight:600;' : 'opacity:.45;font-weight:400;') : ((curFirst && curFirst[L]) ? 'color:var(--gfc,#2E2D29);font-weight:600;' : 'color:var(--gtc,transparent);font-weight:600;')), ty = '0px', ml = 'display:none'; const o = Object.assign(mkCell0(r, id), fx(id), { ms, ml, ty, pick: (e) => this.cellPick(e, r, id === -1 ? '이름' : AT[id]), cs: this.csOn(r, id === -1 ? '이름' : AT[id]) ? '1' : '', gk: (L >= 0 && gi && gi.gs) ? L + ':' + gi.gs[L] : '', gf: (L >= 0 && curFirst && curFirst[L]) ? '1' : '', gh: (L >= 0 && !expd && curFirst && !curFirst[L]) ? '1' : '', gx: expd ? '1' : '', gl: (L >= 0 && gi && gi.last && gi.last[L]) ? '1' : '' }); return this.lnkCell(o, r, id === -1 ? '이름' : AT[id]); };
+    const mkCell0 = mkCell; let curIt = null, curFirst = null, curSpan = null, curBg = '#FFFFFF', curK = 0; const act = (!S.none && data[S.row]) ? this.sk(data[S.row]) : null; this._actName = act; const isSel = (nm) => !!(S.sel || {})[nm]; const mkCellX = (r, id) => { const L = CF.gr.indexOf(id); const gi = curIt; const expd = L >= 0 && gi && gi.gs && onGs[L] && onGs[L].has(gi.gs[L]), isAct = act === this.sk(r) || !!(S.sel || {})[this.sk(r)]; const ms = L < 0 ? '' : (expd ? (isAct ? 'color:#2E2D29;font-weight:600;' : 'opacity:.45;font-weight:400;') : ((curFirst && curFirst[L]) ? 'color:var(--gfc,#2E2D29);font-weight:600;' : 'color:var(--gtc,transparent);font-weight:600;')), ty = '0px', ml = 'display:none'; const o = Object.assign(mkCell0(r, id), fx(id), { ms, ml, ty, pick: (e) => this.cellPick(e, r, id === -1 ? this.SPEC().tn : AT[id]), cs: this.csOn(r, id === -1 ? this.SPEC().tn : AT[id]) ? '1' : '', gk: (L >= 0 && gi && gi.gs) ? L + ':' + gi.gs[L] : '', gf: (L >= 0 && curFirst && curFirst[L]) ? '1' : '', gh: (L >= 0 && !expd && curFirst && !curFirst[L]) ? '1' : '', gx: expd ? '1' : '', gl: (L >= 0 && gi && gi.last && gi.last[L]) ? '1' : '' }); return this.lnkCell(o, r, id === -1 ? this.SPEC().tn : AT[id]); };
     const onIt = items.filter((x) => x.r && (this.sk(x.r) === act || (S.sel || {})[this.sk(x.r)])); const onGs = CF.gr.map((g, L) => new Set(onIt.map((x) => x.gs && x.gs[L])));
     const VW = this.vWin(items.length, rowH, !gl.length && CF.vw.wr !== 1 && CF.vw.mode === 0 && !chartTab);
     // 그릴 칸 = 보이는 칸 + 꼬리표·상태처럼 글자 칸보다 키가 큰 칸(줄 높이를 정하므로 늘 그림 — 가로 스크롤해도 글자 위치 그대로)
     const r0 = items.length ? items[0].r : null, visW = !CWn.on ? vis : vis.filter((id, k) => (k >= CWn.a && k < CWn.b) || (r0 && (() => { const c = mkCell0(r0, id); return !c.isX && !c.isN; })()));
     const trows0 = items.map(it => { const r = it.r, idx = data.indexOf(r); curIt = it; curFirst = it.first; curSpan = it.span; curK = it.k; curBg = (gl.length && it.gIdx % 2 === 1) ? '#F7F9FD' : '#FFFFFF'; const nL = gl.length, bar = 'none'; const cells = (it.k < VW.s || it.k >= VW.e) ? [] : visW.map(id => ({ ...mkCellX(r, id), gc: GC[id] })); return { isRow: true, bar, lc: (nL && it !== items[0] && Array.isArray(it.first) && it.first.some(Boolean)) ? '#D3D1CA' : '#EFEEEB', ...(() => { const first0 = it === items[0]; const E = nL ? it.gs.filter((g, L) => onGs[L] && onGs[L].has(g)).length : 0; const dk = nL && !first0 ? it.first.findIndex(Boolean) : -1; let allx = 48, dx = 48; for (let L = 0; L < nL; L++) allx += WD[L]; if (dk >= 0) for (let L = 0; L < dk; L++) dx += WD[L]; const lx = E > 0 ? 48 : allx, lcol = '#EFEEEB'; const bi = [], bs = [], bp = []; const lay = (col, size, pos) => { bi.push('linear-gradient(' + col + ',' + col + ')'); bs.push(size); bp.push(pos); }; const st = (x) => (x <= 48 ? 0 : x); if (first0) lay(lcol, '100% 1px', '0 0'); else if (dk >= 0) { lay(['#D3D1CA', '#D3D1CA', '#D3D1CA'][dk] || '#D3D1CA', 'calc(100% - ' + st(dx) + 'px) 1px', st(dx) + 'px 0'); if (E > 0 && dx > 48) lay(lcol, dx + 'px 1px', '0 0'); } else lay(lcol, 'calc(100% - ' + st(lx) + 'px) 1px', st(lx) + 'px 0'); return { bi: bi.join(','), br: bi.map(() => 'no-repeat').join(','), bs: bs.join(','), bp: bp.join(',') }; })(), act: act === this.sk(r) && !S.cs, name: r.name, fl: r.nid && (r.nid === S.flashNid || (S.flashSet || {})[r.nid]) ? '1' : '0', bg: isSel(r.name) ? '#E8EDF8' : (nL && it.gIdx % 2 === 1 ? '#F7F9FD' : '#FFFFFF'), bgv: isSel(r.name) ? '#E8EDF8' : (r.nid && (r.nid === S.flashNid || (S.flashSet || {})[r.nid])) ? '#F1F4FB' : 'var(--hb,' + (nL && it.gIdx % 2 === 1 ? '#F7F9FD' : '#FFFFFF') + ')', pick: (e) => { if (this._noClick) return; if (this.state.nwId && r.nid !== this.state.nwId) this.endNew(); let sel = this.state.sel || {}, anc = this.sk(r); const mod = !!(e && (e.shiftKey || e.ctrlKey || e.metaKey)); if (e && e.shiftKey && this.state.anc) { const fl = this._flat || [], a = fl.findIndex((x) => this.sk(x) === this.state.anc), b = fl.findIndex((x) => this.sk(x) === this.sk(r)); if (a >= 0 && b >= 0) { sel = {}; for (let j = Math.min(a, b); j <= Math.max(a, b); j++) sel[this.sk(fl[j])] = true; anc = this.state.anc; } } else if (e && (e.ctrlKey || e.metaKey)) { sel = Object.assign({}, sel); if (sel[this.sk(r)]) delete sel[this.sk(r)]; else sel[this.sk(r)] = true; } const keep = mod || this._csKeep; this._csKeep = false; this.setState({ row: idx, none: false, aside: keep ? (this.state.aside !== false && !this.state.none) : true, sel, anc, mm: null }); }, chk: !!(S.sel || {})[this.sk(r)], no: !(S.sel || {})[this.sk(r)], tog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const n = Object.assign({}, this.state.sel || {}); if (n[this.sk(r)]) delete n[this.sk(r)]; else n[this.sk(r)] = true; this.setState({ sel: n }); }, cells, ...this.rowExtra(r) }; });
     items.forEach((it, i) => { it.tr = trows0[i]; }); const trows = VW.on ? trows0.slice(VW.s, VW.e) : trows0;
-    const tcols = visW.map(id => ({ id, gc: GC[id], label: id === -1 ? '이름' : AT[id], ink: drag === id ? '#1F1E1B' : '#6B6962', bg: drag === id ? '#E8EDF8' : 'transparent', down: this.colDown(id), rsDown: this.colResize(id), rsBg: S.colRs === id ? '#2F4FA8' : '#CFCCC5', ...fx(id), zi: (S.hm === id && drag == null) ? 8 : fx(id).zi, menu: S.hm === id && drag == null, hmItems: this.hmItems(id), stop: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); } }));
-    this._flat = items.map((it) => it.r); this._data = data; this._csCols = vis.map((id) => (id === -1 ? '이름' : AT[id])); { let x0 = 48; const M = {}; vis.forEach((id) => { const w = this.cw(CF, id); M[id === -1 ? '이름' : AT[id]] = [x0, w]; x0 += w; }); this._csX = M; } this.initKeys();
+    const tcols = visW.map(id => ({ id, gc: GC[id], label: id === -1 ? this.SPEC().tn : AT[id], ink: drag === id ? '#1F1E1B' : '#6B6962', bg: drag === id ? '#E8EDF8' : 'transparent', down: this.colDown(id), rsDown: this.colResize(id), rsBg: S.colRs === id ? '#2F4FA8' : '#CFCCC5', ...fx(id), zi: (S.hm === id && drag == null) ? 8 : fx(id).zi, menu: S.hm === id && drag == null, hmItems: this.hmItems(id), stop: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); } }));
+    this._flat = items.map((it) => it.r); this._data = data; this._csCols = vis.map((id) => (id === -1 ? this.SPEC().tn : AT[id])); { let x0 = 48; const M = {}; vis.forEach((id) => { const w = this.cw(CF, id); M[id === -1 ? this.SPEC().tn : AT[id]] = [x0, w]; x0 += w; }); this._csX = M; } this.initKeys();
     const allOn = flat.length > 0 && flat.every(r => (S.sel || {})[this.sk(r)]), anyOn = flat.some(r => (S.sel || {})[this.sk(r)]);
     return { shown: flat, items, count: chartTab ? '' : flat.length + this.SPEC().unit, vals: { scrR: (e) => this.scrBy(e, 1), scrL: (e) => this.scrBy(e, -1), allChk: allOn, allMid: anyOn && !allOn, allInp: !(anyOn && !allOn), allNo: !anyOn, allTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const n = Object.assign({}, this.state.sel || {}); if (anyOn) flat.forEach(r => { delete n[this.sk(r)]; }); else flat.forEach(r => { n[this.sk(r)] = true; }); this.setState({ sel: n }); }, tcols, trows, vTop: VW.vTop, vBot: VW.vBot, tblOn: !chartTab && CF.vw.mode === 0, cardsOn: !chartTab && CF.vw.mode === 1, chartTab, rhPad: pad, rowH, rowW: 96 + vis.reduce((a, id) => a + (this.cw(CF, id)), 0), rowHs: CF.vw.wr === 1 ? "auto" : rowH + "px", wrapWs: ws, hrZ: this.state.hm != null ? 8 : 6, /* 열 머리 메뉴가 열려 있으면 머리 줄을 오른쪽 끝 흐림 층(7) 위로 — 메뉴가 흐려지지 않게(대표 261208) */ gcols: '48px' + vis.map(id => ' ' + (this.cw(CF, id)) + 'px').join('') + ' 48px', nameRsDown: this.colResize(-1), nameRsBg: S.colRs === -1 ? '#2F4FA8' : '#CFCCC5' } };
   }
@@ -2451,7 +2445,7 @@ class Component extends DCLogic {
   cw(C, id) { const k = this._flat || null; if (!this._fwC || this._fwC.k !== k || this._fwC.at !== this.AT().join('|')) this._fwC = { k, at: this.AT().join('|'), m: {} }; const m = this._fwC.m; if (m[id] == null) m[id] = this.fitW(id); return Math.max((C.colW && C.colW[id]) || (id === -1 ? 180 : 160), m[id]); }
   fitW(id) {
     const AT = this.AT(), rows = this._flat || [], K = (t, fs) => Array.from(String(t)).reduce((a, ch) => a + (ch.charCodeAt(0) > 255 ? fs : fs * 0.58), 0);
-    let w = K(id === -1 ? '이름' : AT[id], 13) + 8;
+    let w = K(id === -1 ? this.SPEC().tn : AT[id], 13) + 8;
     rows.forEach((r) => {
       let c = 0;
       if (id === -1) c = K(r.name, 14) * 1.05;
@@ -2566,11 +2560,11 @@ class Component extends DCLogic {
       });
       v.fEmpty = fl.rules.length === 0; v.addF = () => setF((n) => { n.rules.push(this.defRule(AT[0])); }); v.clrF = () => setF((n) => { n.rules = []; });
       v.sRows = so.map((x, i) => ({ n: i + 1, a: x[0], dir: x[1] === 'asc' ? '오름차순' : '내림차순', cyc: () => setS((n) => { n[i][0] = AT[(AT.indexOf(n[i][0]) + 1) % AT.length]; }), flip: () => setS((n) => { n[i][1] = n[i][1] === 'asc' ? 'desc' : 'asc'; }), del: () => setS((n) => { n.splice(i, 1); }) }));
-      v.sEmpty = so.length === 0; v.sEmptyT = (CF.ord || []).length ? '끌어서 바꾼 순서입니다. 카드·줄을 끌어 순서를 바꿉니다.' : '기본 순서입니다. 정렬이 없을 때 카드·줄을 끌어 순서를 바꿉니다.'; v.addS = () => setS((n) => { const nx = ['이름'].concat(AT).find((a) => !n.some((x) => x[0] === a)); if (nx) n.push([nx, 'asc']); }); v.clrS = () => setS((n) => { n.length = 0; });
+      v.sEmpty = so.length === 0; v.sEmptyT = (CF.ord || []).length ? '끌어서 바꾼 순서입니다. 카드·줄을 끌어 순서를 바꿉니다.' : '기본 순서입니다. 정렬이 없을 때 카드·줄을 끌어 순서를 바꿉니다.'; v.addS = () => setS((n) => { const nx = [this.SPEC().tn].concat(AT).find((a) => !n.some((x) => x[0] === a)); if (nx) n.push([nx, 'asc']); }); v.clrS = () => setS((n) => { n.length = 0; });
       const ord = CF.ordE, onE = CF.onE;
       const isOn = (id) => id === -1 || onE[id];
       v.allShow = () => this.setCfg({ onE: onE.map(() => true) }); v.allHide = () => this.setCfg({ onE: onE.map(() => false) });
-      v.eRows = ord.filter(isOn).concat(ord.filter((id) => !isOn(id))).map((id) => ({ id, rbg: S.eDrag === id ? '#E8EDF8' : 'transparent', hcur: isOn(id) ? 'grab' : 'default', dn: this.eDown(id), label: id === -1 ? '이름' : AT[id], fixed: id === -1, canHide: id !== -1, on: isOn(id), ink: isOn(id) ? '#1F1E1B' : '#9A978F', eye: isOn(id) ? '#1F1E1B' : '#9A978F', d: isOn(id) ? 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' : 'M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49M14.084 14.158a3 3 0 0 1-4.242-4.242M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143M2 2l20 20', tip: (id === -1 ? '이름' : AT[id]) + (isOn(id) ? ' 숨기기' : ' 표시'), pick: () => { const a = onE.slice(); a[id] = !a[id]; this.setCfg({ onE: a }); }, up: () => { if (!isOn(id)) return; const en = ord.filter(isOn); const i = en.indexOf(id); if (i > 0) { const n = ord.slice(), p = n.indexOf(en[i - 1]), q = n.indexOf(id); n[p] = id; n[q] = en[i - 1]; this.setCfg({ ordE: n }); } } }));
+      v.eRows = ord.filter(isOn).concat(ord.filter((id) => !isOn(id))).map((id) => ({ id, rbg: S.eDrag === id ? '#E8EDF8' : 'transparent', hcur: isOn(id) ? 'grab' : 'default', dn: this.eDown(id), label: id === -1 ? this.SPEC().tn : AT[id], fixed: id === -1, canHide: id !== -1, on: isOn(id), ink: isOn(id) ? '#1F1E1B' : '#9A978F', eye: isOn(id) ? '#1F1E1B' : '#9A978F', d: isOn(id) ? 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' : 'M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49M14.084 14.158a3 3 0 0 1-4.242-4.242M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143M2 2l20 20', tip: (id === -1 ? this.SPEC().tn : AT[id]) + (isOn(id) ? ' 숨기기' : ' 표시'), pick: () => { const a = onE.slice(); a[id] = !a[id]; this.setCfg({ onE: a }); }, up: () => { if (!isOn(id)) return; const en = ord.filter(isOn); const i = en.indexOf(id); if (i > 0) { const n = ord.slice(), p = n.indexOf(en[i - 1]), q = n.indexOf(id); n[p] = id; n[q] = en[i - 1]; this.setCfg({ ordE: n }); } } }));
       { const en = v.eRows.filter((r) => r.on), a = en.findIndex((r) => r.id === S.eDrag), b = S.eB == null ? a : S.eB; v.eRows.forEach((r) => { const kk = en.indexOf(r); let ty = 0, tr = 'none', zi = 0; if (a >= 0 && kk >= 0) { if (kk === a) { ty = S.eDy || 0; tr = S.eSettle ? 'transform 160ms cubic-bezier(.2,.8,.2,1)' : 'none'; zi = 3; } else { if (b > a && kk > a && kk <= b) ty = -38; else if (b < a && kk >= b && kk < a) ty = 38; tr = 'transform 160ms cubic-bezier(.2,.8,.2,1)'; } } r.ty = ty; r.tr = tr; r.zi = zi; }); }
       v.rstE = () => this.setCfg({ ...this.colDef() });
       const vw = CF.vw; const setV = (o) => this.setCfg({ vw: Object.assign({}, vw, o) }); const NV = this.nvw(vw);
@@ -2633,23 +2627,36 @@ class Component extends DCLogic {
       { label: '등록 보류', status: '등록 보류', color: '#8A4A0B' },
       { label: '퇴원', status: '퇴원', color: '#6B6962' }],
     chartTab: '학생 현황',
+    // 인쇄: 민감 열(경고) · 상세 카드 부제 · 상세 카드 묶음(고를 수 있는 상자 boxes)
+    print: {
+      sens: /연락처|주소|우선 연락/,
+      sub: (d) => [d.school, d.grade, d.status],
+      boxes: [['info', '기본 정보'], ['contact', '연락처 · 학부모'], ['att', '출결'], ['score', '성적'], ['counsel', '상담 이력'], ['memo', '메모']],
+      detail: (d, on) => { const secs = [];
+        if (on.info) secs.push({ title: '기본 정보', rows: [{ k: '학교·학년', v: [d.school, d.grade].filter(Boolean).join(' · ') || '-' }, { k: '등록 수업', v: d.reg || '-' }, { k: '시작일', v: this.attrText(d, '희망 시작일') || '-' }] });
+        if (on.contact) secs.push({ title: '연락처 · 학부모', rows: [{ k: '학생', v: this.attrText(d, '학생 연락처') || '-' }, { k: '보호자', v: [this.attrText(d, '우선 연락 대상'), this.attrText(d, '보호자 연락처')].filter(Boolean).join(' · ') || '-' }] });
+        if (on.att) secs.push({ title: '출결 (최근 4주)', rows: [{ k: '이번 주', v: d.att || '-' }, { k: '이번 달', v: '출석 11 · 결석 1 · 지각 0' }] });
+        if (on.score) secs.push({ title: '성적', rows: [{ k: '최근 시험', v: '중간고사 · 수학 88 · 영어 91' }, { k: '변화', v: '지난 시험보다 수학 +4' }] });
+        if (on.counsel) secs.push({ title: '상담 이력', rows: [{ k: '11.18', v: '진로 상담' }, { k: '10.07', v: '학부모 상담 — 시험 대비 일정 조율' }] });
+        if (on.memo) secs.push({ title: '메모', rows: [{ k: '', v: '시험 주간에는 수업을 하루 앞당기는 방안 협의 중' }] });
+        return secs; } },
     // 줄 메뉴에 더하는 줄(열기 · 복제 · 삭제는 표 공통): 등록이 없는 학생만 등록 보류로 옮기기 / 되돌리기
     rowMenu: (r, go) => { const held = r.status === '등록 보류'; return (r.enr || []).length ? [] : [{ label: held ? '신규문의로 되돌리기' : '등록 보류로 옮기기', sub: '', d: held ? 'M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3' : 'M10 4H6v16h4zM18 4h-4v16h4z', pick: go(held ? 'unhold' : 'hold') }]; },
     // 열: 이름 · 종류 · 값(get: 줄 r, 덧붙은 값 e = extra) · 저장 열쇠(key, 없으면 표에서 못 고침)
     extra: (r) => r.ex || this.stuEx(r.name),
     cols: [
-      { name: '학교', type: 'sel', get: (r) => r.school, key: 'school' },
+      { name: '학교', type: 'sel', get: (r) => r.school, key: 'school', ph: '학교 이름' },
       { name: '학년', type: 'sel', get: (r) => r.grade, key: 'grade' },
       { name: '성별', type: 'sel', get: (r, e) => e[0], key: 'gender' },
-      { name: '생년월일', type: 'date', get: (r, e) => e[1], key: 'bd' },
+      { name: '생년월일', type: 'date', get: (r, e) => e[1], key: 'bd', ph: '예: 2012.03.14' },
       { name: '상태', type: 'sel', get: (r) => r.status },
-      { name: '학생 연락처', get: (r, e) => e[2], key: 'sp' },
-      { name: '보호자 연락처', get: (r, e) => e[3] },
-      { name: '우선 연락 대상', type: 'sel', get: (r, e) => e[4], key: 'pr' },
-      { name: '문의일', type: 'date', get: (r, e) => e[5], key: 'iq' },
-      { name: '문의 경로', type: 'sel', get: (r, e) => e[6], key: 'src' },
-      { name: '희망 시작일', type: 'date', get: (r, e) => e[7], key: 'want' },
-      { name: '주소', get: (r, e) => e[8], key: 'addr' },
+      { name: '학생 연락처', get: (r, e) => e[2], key: 'sp', ph: '예: 010-0000-0000', cardPre: '학생' },
+      { name: '보호자 연락처', get: (r, e) => e[3], cardPre: '보호자' },
+      { name: '우선 연락 대상', type: 'sel', get: (r, e) => e[4], key: 'pr', noOpts: '보호자 번호를 먼저 적어 주세요(보조창 연락처)' },
+      { name: '문의일', type: 'date', get: (r, e) => e[5], key: 'iq', ph: '예: 2026.12.08 14:30' },
+      { name: '문의 경로', type: 'sel', get: (r, e) => e[6], key: 'src', ph: '경로 찾기·직접 입력' },
+      { name: '희망 시작일', type: 'date', get: (r, e) => e[7], key: 'want', ph: '예: 2027.01.05' },
+      { name: '주소', get: (r, e) => e[8], key: 'addr', ph: '예: 봄내시 새솔로 12' },
       { name: '형제/자매', type: 'sel', get: (r, e) => e[9] }] }); }
   // 학생 보조창 안: 머리(이름 · 상태 · 학교 · 학년) · 탭(정보 · 기록 · 등록 · 알림톡) · 새 학생 입력 — boardVals에서 옮김
   stuAside(v, c) { const { S, all, sel0, isNw0, isNw, isEd, fr, edOn, ie, dtab, accent, stC } = c;
