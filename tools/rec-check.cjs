@@ -31,7 +31,8 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
     aside: () => document.querySelector('aside[aria-label="학생 상세 서랍"]') };`;
   const open = async (scr, name) => { await go(scr); await ev(H); await ev(`(()=>{ const L = [...document.querySelectorAll('body *')].filter(x => window.__h.txt(x) === ${JSON.stringify(name)} && !x.closest('aside')); const e = L[L.length - 1]; e && window.__h.click(e); return !!e; })()`); await until(`!!window.__h.aside() && window.__h.aside().innerText.startsWith(${JSON.stringify(name)})`); await ev(`window.__h.click(window.__h.btn('기록', window.__h.aside()))`); await sleep(500); };
   const until = async (expr, ms) => { for (let i = 0; i < (ms || 3000) / 100; i++) { if (await ev(expr)) return true; await sleep(100); } return false; };
-  const chipTab = async (t) => { await ev(`window.__h.click(window.__h.btn(${JSON.stringify(t)}, window.__h.aside().querySelector('[aria-label="기록 보기"]')))`); await sleep(900); };
+  const chipTab = async (t) => { if (t === "쓰기") t = "전체"; await ev(`window.__h.click([...window.__h.aside().querySelectorAll('[aria-label="기록 보기"] [role=tab]')].find(e => window.__h.txt(e).replace(/[0-9]+$/, '') ===${JSON.stringify(t)}))`); await sleep(900); };
+  const openW = async () => { await ev(`window.__h.click(${A('[data-recbox]')})`); await until(`!!${A('[aria-label="기록 구분"]')}`, 3000); };
   const cards = () => ev(`[...window.__h.aside().querySelectorAll('article[data-recid]')].map(a => ({ id: a.dataset.recid, t: window.__h.txt(a) }))`);
   const NAME = "김서연";   // 학생 표의 첫 학생(예시) — 학생 표 예시가 바뀌면 여기만
   const A = (sel) => `window.__h.aside().querySelector('${sel}')`;
@@ -43,15 +44,16 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
   try {
     // 1) 빈 상태 — 기록 탭 쓰기 칩 · 전체 칩
     await open("stu", NAME);
-    ok("처음엔 기록이 없음: 쓰기 칩에 입력창 + 안내 한 줄", (await cards()).length === 0 && /예정된 상담이 없습니다/.test(await aTxt()) && !!(await ev(`!!${A("textarea")}`)));
+    ok("처음엔 기록이 없음: 접힌 입력칸 한 줄(칩 · 단축키 숨김) + 밑줄 탭 전체 · 상담 · 메모 + 안내", (await cards()).length === 0 && /아직 기록이 없습니다/.test(await aTxt()) && !!(await ev(`!!${A("textarea")}`)) && !(await ev(`!!${A('[aria-label="기록 구분"]')}`)) && !/단축키/.test(await aTxt()) && (await ev(`[...${A('[aria-label="기록 보기"]')}.querySelectorAll('[role=tab]')].map(e => window.__h.txt(e).replace(/[0-9]+$/, '')).join(',')`)) === "전체,상담,메모");
     await shot("rec-1-empty.png");
-    await chipTab("전체"); ok("전체 칩: 입력창 없이 '아직 기록이 없습니다'", /아직 기록이 없습니다/.test(await aTxt()) && !(await ev(`!!${A("textarea")}`))); await chipTab("쓰기");
+    await openW(); ok("입력칸을 누르면 펼침: 종류 · 구분 칩 한 줄 · 학생 · ? · 남기기 바닥 한 줄 · 도움말은 접힘", !!(await ev(`!!${A('[aria-label="기록 종류"]')} && !!${A('[aria-label="쓰기 도움말"]')} && !${A('[role=note]')}`)));
+    await ev(`window.__h.click(${A('button[aria-label="쓰기 도움말"]')})`); await sleep(400); ok("? 를 누르면 단축키 도움말이 펼침", /블록 고르기/.test(await ev(`(${A('[role=note]')}||{}).textContent||''`))); await ev(`window.__h.click(${A('button[aria-label="쓰기 도움말"]')})`); await sleep(300);
     // 2) 메모(생활) 남기기
     ok("종류 칩 [상담][메모] → 메모의 구분 칩 학습 · 생활 · 연락 · 행정", (await ev(`[...${A('[aria-label="기록 구분"]')}.querySelectorAll('button')].map(b => b.textContent.trim()).join(',')`)) === "학습,생활,연락,행정");
     await clickIn("기록 구분", "생활"); await setText("점심시간 급식 알레르기 확인함."); await save();
     await chipTab("전체"); let c = await cards(); ok("메모를 남기면 전체 칩에 1건(메모 · 생활)", c.length === 1 && /메모 · 생활/.test(c[0].t), c.length + "건");
     // 3) 학부모 상담(완료): 상담 → 학부모 상담 → 상대 · 방식 · 일시 · / 블록 · 마크다운
-    await chipTab("쓰기"); await clickIn("기록 종류", "상담"); await clickIn("기록 구분", "학부모 상담"); await sleep(300);
+    await openW(); await clickIn("기록 종류", "상담"); await clickIn("기록 구분", "학부모 상담"); await sleep(300);
     ok("학부모 상담이면 상대(어머니·아버지·기타)·방식·일시가 나옴", (await ev(`[...${A('[aria-label="상담 상대"]')}.querySelectorAll('button')].map(b => b.textContent.trim()).join(',')`)) === "어머니,아버지,기타" && !!(await ev(`!!${A('[aria-label="상담 방식"]')} && !!${A("input[type=datetime-local]")}`)));
     await clickIn("상담 상대", "아버지"); await clickIn("상담 방식", "방문"); await setAt("2026-12-08T15:00");
     await setText("/"); ok("/ 를 치면 블록 고르기 메뉴", await until(`!!${A('[aria-label="블록 고르기"]')}`, 4000)); await shot("rec-2-slash.png");
@@ -64,10 +66,10 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
     await shot("rec-3-saved-expanded.png");
     await chipTab("메모"); ok("메모 칩 1건 · 전체 칩 2건(최신 위)", (await cards()).length === 1 && (await (async () => { await chipTab("전체"); const x = await cards(); return x.length === 2 && /메모 · 생활/.test(x[0].t) && /학부모 상담/.test(x[1].t); })()));
     // 4) 학생 상담 예정(앞으로의 일시, 본문 없이) → 쓰기 칩 아래 고정 자리
-    await chipTab("쓰기"); await clickIn("기록 종류", "상담"); await clickIn("기록 구분", "학생 상담"); await sleep(300);
+    await openW(); await clickIn("기록 종류", "상담"); await clickIn("기록 구분", "학생 상담"); await sleep(300);
     ok("학생 상담이면 상대 줄 없음, 방식·일시는 있음", !(await ev(`!!${A('[aria-label="상담 상대"]')}`)) && !!(await ev(`!!${A('[aria-label="상담 방식"]')}`)));
     await clickIn("상담 방식", "전화"); await setAt("2026-12-12T14:00"); await save();
-    c = await cards(); ok("쓰기 칩: 구분선 아래 예정 상담 카드(학생 상담 · 예정)", c.length === 1 && /학생 상담/.test(c[0].t) && /예정/.test(c[0].t), c[0] && c[0].t.slice(0, 80));
+    c = await cards(); ok("예정 상담은 목록 맨 위(예정 · 후속 필요 아래) · 지난 기록은 그 아래", c.length === 3 && /학생 상담/.test(c[0].t) && /예정/.test(c[0].t) && /예정 · 후속 필요/.test(await aTxt()) && /지난 기록/.test(await aTxt()), c[0] && c[0].t.slice(0, 80));
     await shot("rec-4-planned-pinned.png");
     // 5) 상담 메뉴
     await go("consult"); await ev(H); await ev(`window.__h.click([...document.querySelectorAll('[role=tab]')].find(e => /^전체/.test(window.__h.txt(e))))`); await sleep(1000);
@@ -96,9 +98,9 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
     ok("일정에서 잡은 상담 = hada-v3-rec에 예정 줄(상담 · 학부모 상담)", made && made.kind === "상담" && made.sub === "학부모 상담" && made.st === "예정" && made.who === "어머니", JSON.stringify(made));
     // 8) 학생 기록: 쓰기 칩 = 예정(위) → 후속 필요(아래). 눌러 쓰고 남기면 같은 줄이 완료
     await open("stu", NAME); c = await cards();
-    ok("쓰기 칩 구분선 아래: 예정 상담이 위, 후속 필요가 아래", c.length === 2 && /예정/.test(c[0].t) && !/후속/.test(c[0].t) && /후속 필요/.test(c[1].t), c.map((x) => x.t.slice(0, 60)).join(" // "));
+    c = c.slice(0, 2); ok("목록 맨 위: 예정 상담이 위, 후속 필요가 아래", c.length === 2 && /예정/.test(c[0].t) && !/후속/.test(c[0].t) && /후속 필요/.test(c[1].t), c.map((x) => x.t.slice(0, 60)).join(" // "));
     await shot("rec-9-pinned-two.png");
-    await chipTab("전체"); const n0 = (await cards()).length; await chipTab("쓰기"); const id0 = c[0].id;
+    await chipTab("전체"); const n0 = (await cards()).length; const id0 = c[0].id;
     await ev(`window.__h.click(window.__h.btn('기록 쓰기', ${A('article[data-recid="' + id0 + '"]')}))`); await sleep(500);
     ok("카드의 [기록 쓰기]가 그 상담을 입력 줄에 엶(일시 · 구분 그대로)", /예정 상담을 열었습니다/.test(await aTxt()) && (await ev(A("input[type=datetime-local]") + ".value")) === "2026-12-12T14:00");
     await setText("진로 이야기. **다음 상담은 1월.**"); await ev(`window.__h.click(window.__h.btn('상담 완료로 남기기', window.__h.aside()))`); await sleep(900);
@@ -106,12 +108,13 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
     ok("같은 줄이 완료로 바뀌고 새 줄은 안 생김", same && /완료/.test(same.t) && c.length === n0, c.length + "건 / " + (same ? same.t.slice(0, 60) : "없음"));
     await shot("rec-10-completed.png");
     // 9) 취소
-    await chipTab("쓰기"); const pc = await cards(); await ev(`window.__h.click(window.__h.btn('취소', ${A('article[data-recid="' + pc[0].id + '"]')}))`); await sleep(900);
-    const rawC = JSON.parse(await ev("localStorage.getItem('hada-v3-rec')")), cx = rawC.L.find((x) => x.id === pc[0].id);
-    ok("후속 필요 카드 [취소] → 저장 st 취소 · 쓰기 칩에서 빠짐", cx && cx.st === "취소" && (await cards()).length === 0, cx && cx.st);
+    await chipTab("전체"); const pc = (await cards()).filter((x) => /후속 필요/.test(x.t));
+    if (pc.length) { await ev(`window.__h.click(window.__h.btn('취소', ${A('article[data-recid="' + pc[0].id + '"]')}))`); await sleep(900); }
+    const rawC = JSON.parse(await ev("localStorage.getItem('hada-v3-rec')")), cx = pc.length ? rawC.L.find((x) => x.id === pc[0].id) : null;
+    ok("후속 필요 카드 [취소] → 저장 st 취소 · 맨 위 자리에서 빠짐", cx && cx.st === "취소" && !(await cards()).some((x) => /후속 필요/.test(x.t)), cx && cx.st);
     // 10) 375px 폭 보조창(앱 화면은 데스크톱 틀 — 보조창을 375px로 줄여 넘침을 봄)
     await ev(`(()=>{ const a = window.__h.aside(); a.style.width = '375px'; a.style.minWidth = '375px'; a.style.maxWidth = '375px'; })()`); await sleep(400);
-    await clickIn("기록 종류", "상담"); await clickIn("기록 구분", "학부모 상담"); await setText("/"); await until(`!!${A('[aria-label="블록 고르기"]')}`, 4000);
+    await openW(); await clickIn("기록 종류", "상담"); await clickIn("기록 구분", "학부모 상담"); await setText("/"); await until(`!!${A('[aria-label="블록 고르기"]')}`, 4000);
     const ov = await ev(`(()=>{ const a = window.__h.aside(), r = a.getBoundingClientRect(); const out = [...a.querySelectorAll('article,textarea,input,button,[role=listbox],[role=option]')].filter(e => e.getBoundingClientRect().width > 0 && (e.getBoundingClientRect().right > r.right + 0.5 || e.getBoundingClientRect().left < r.left - 0.5)); return { w: Math.round(r.width), asideScroll: a.scrollWidth, asideClient: a.clientWidth, kids: out.length, who: out.map((e) => e.tagName + ':' + e.textContent.trim().slice(0, 10) + ':' + Math.round(e.getBoundingClientRect().right)).join(' '), listbox: !!a.querySelector('[aria-label="블록 고르기"]') }; })()`);
     ok("375px 폭 보조창이 넘치지 않음(입력 줄 · 슬래시 메뉴 · 칩)", ov.w === 375 && ov.asideScroll <= ov.asideClient + 1 && ov.kids === 0 && ov.listbox, JSON.stringify(ov));
     await shot("rec-11-375.png");
