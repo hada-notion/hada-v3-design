@@ -1454,7 +1454,7 @@ class Component extends DCLogic {
     if (S.ie) this.ieCancel();
     const ed = this.edBuild(r); if (!ed || !(k in ed)) { this.notice("'" + a + "' 칸은 오른쪽 보조창에서 고칩니다"); return; }
     let x = 0, y = 0, w = 160, h = 40; const el = e && e.target && e.target.closest ? e.target.closest('[data-colid]') : null;
-    if (el && el.getBoundingClientRect) { const b = el.getBoundingClientRect(); x = b.left; y = b.top; w = Math.max(b.width, 140); h = b.height; }
+    if (el && el.getBoundingClientRect) { const b = el.getBoundingClientRect(), row = el.closest('.tbx-row'), rb = row ? row.getBoundingClientRect() : b, P = 3; x = b.left - P; y = rb.top - P; w = Math.max(b.width, 160) + P * 2; h = rb.height + P * 2; }   // 입력창은 칸보다 조금 크게(대표 261208) — 세로는 줄 높이 전체, 사방 3px 더
     let opts = []; const X = nmAx && typeof this.AX === 'function' ? (this.AX() || {}) : {}; if ((X.opts || {})[a]) opts = X.opts[a]; else if (a === '상태' && typeof this.TS === 'function') opts = this.TS(); else { const M = this.VLM ? this.VLM() : {}; opts = (M[a] || []).slice(0, 40); }
     this.setState({ ce: { rk: r.name, key: this.rowKey(r), a, k, x, y, w, h, opts }, cv: String(ed[k] == null ? '' : ed[k]), cvErr: '' });
     if (typeof setTimeout !== 'undefined' && typeof document !== 'undefined') setTimeout(() => { const i = document.querySelector('input[data-ce]'); if (i) { i.focus(); if (i.select) i.select(); } }, 30);
