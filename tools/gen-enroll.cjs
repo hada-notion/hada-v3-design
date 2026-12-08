@@ -18,7 +18,7 @@ s = s.replace(/(stab \|\| 0\) [!=]== )5/g, "$1-1").split("stab === 5").join("sta
 /* 2-2) 첫 열 = 학생(대표 261208 "등록 열 숨기고 학생 열이 첫 열", 등록-어긋남-안 4번 1안) — 머리·숨기기·너비·정렬 고르기 이름, 칸 글은 nmCell(줄 열쇠 r.name은 "학생 · 클래스" 그대로) */
 must("id === -1 ? '이름'", "id === -1 ? '학생'", true);
 must("['이름'].concat(AT)", "['학생'].concat(AT)", true);
-must("act: act === r.name, name: r.name, fl:", "act: act === r.name, name: this.nmCell(r), fl:");
+must("act: act === r.name && !S.cs, name: r.name, fl:", "act: act === r.name && !S.cs, name: this.nmCell(r), fl:");
 must("if (id === -1) return { id, isN: true, name: r.name || this.nwPh(),", "if (id === -1) return { id, isN: true, name: this.nmCell(r),");
 must("t: id === -1 ? (r.name || this.nwPh())", "t: id === -1 ? this.nmCell(r)", true);
 /* 3) 학생 데이터 원본은 이름만 바꿔 남김(등록 줄을 여기서 펼침) */
