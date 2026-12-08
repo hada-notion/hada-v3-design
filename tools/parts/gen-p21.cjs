@@ -138,6 +138,32 @@ const panel = (g, i) => `<div style="width:220px;box-sizing:border-box;border:1p
 const s4 = sec("04", "이번 안 실제 모습 — 하위 메뉴 판(아이콘 18px · 글자 14px)",
   `<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">${RAIL.map(panel).join("")}</div>`, "");
 
+/* 05 강사로 보기 — 앱 커밋 9e4b99c(대표 확정 261208): 프로필 메뉴 스위치 + 매뉴얼 하위 메뉴에서 '관리자' 갈래 숨김 */
+const PM = { eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", user: "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", bell: "M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0", help: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01", out: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" };
+const mrow = (d, label, inner) => `<div style="height:40px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:8px;font-size:14px;color:${C.ink}">${svg(path1(d), 18)}<span style="flex:1">${label}</span>${inner || ""}</div>`;
+const profMenu = (teacher) => {
+  const bg = teacher ? "#DDF1E3" : "#E1EAFB", ink = teacher ? "#1E6B3A" : "#2349A3", name = teacher ? "강사" : "관리자";
+  const sw = `<span aria-hidden="true" style="position:relative;flex:none;width:32px;height:18px;border-radius:9px;background:${teacher ? C.acc : "#CFCCC5"}"><span style="position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.2);transform:translateX(${teacher ? 14 : 0}px)"></span></span>`;
+  return `<div style="width:280px;box-sizing:border-box;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,.16),0 0 0 1px ${C.line};padding:6px;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;gap:12px;padding:10px 10px 12px"><span style="width:44px;height:44px;flex:none;border-radius:50%;background:${C.acc};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700">강</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.4"><span style="font-size:15px;font-weight:700">강하다</span><span style="font-size:12px;color:${C.sub}">admin@example.com</span></span><span style="padding:2px 8px;border-radius:6px;background:${bg};color:${ink};font-size:12px;font-weight:500">${name}</span></div>
+<div style="margin:0 10px 6px;padding:8px 10px;border-radius:8px;background:#F7F7F5;font-size:12px;color:${C.sub};line-height:1.5">새봄학원 · 본관<br>Google 계정으로 로그인됨</div>
+${mrow(PM.eye, "강사로 보기", sw)}${mrow(PM.user, "내 프로필")}${mrow(PM.bell, "알림 설정")}${mrow(PM.help, "도움말·문의")}
+<div style="height:1px;background:${C.soft};margin:6px 4px"></div>${mrow(PM.out, "로그아웃")}</div>`;
+};
+const manPanel = (teacher, sel) => { const subs = MAN[1].filter(([n]) => !(teacher && n === "관리자")); return `<div style="width:220px;box-sizing:border-box;border:1px solid ${C.line};border-radius:12px;background:#FFFFFF;padding:12px 10px;display:flex;flex-direction:column;gap:2px"><div style="display:flex;align-items:center;gap:8px;font-size:12px;color:${C.sub};padding:2px 10px 8px">${svg(path1(PREV.rail[7]), 16)}매뉴얼</div>${subs.map(([n, d], j) => `<div style="height:40px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:8px;font-size:14px;color:${C.ink};${j === sel ? "background:#E3E1DC;font-weight:700" : ""}">${svg(path1(d), 18)}${n}</div>`).join("")}${teacher ? `<div style="height:40px;display:flex;align-items:center;padding:0 10px;font-size:12px;color:#B4B2A9;border-radius:8px;border:1px dashed ${C.line};box-sizing:border-box">관리자 — 목록에서 빠짐</div>` : ""}</div>`; };
+const lab = (t) => `<span style="font-size:13px;font-weight:700;color:${C.sub}">${t}</span>`;
+const col = (t, inner, note) => `<div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start">${lab(t)}${inner}${note ? `<span style="font-size:12px;line-height:1.6;color:${C.sub};max-width:300px">${note}</span>` : ""}</div>`;
+const trow = (a, b, c) => `<div style="display:flex;gap:12px;font-size:13px;line-height:1.6;padding:7px 0;border-bottom:1px solid ${C.soft}"><span style="width:150px;flex:none;font-weight:700">${a}</span><span style="width:560px;flex:none;color:${C.ink2}">${b}</span><span style="flex:1;color:${C.ink2}">${c}</span></div>`;
+const s5 = sec("05", "강사로 보기 — 프로필 메뉴 스위치 · 매뉴얼 하위 메뉴 비교",
+  `<div style="display:flex;gap:40px;align-items:flex-start">${col("프로필 메뉴 — 원장(스위치 끔)", profMenu(false), "맨 위 꼬리표 \"관리자\"(파랑). 스위치 트랙 #CFCCC5, 동그라미 왼쪽.")}${col("프로필 메뉴 — 강사로 보는 중(스위치 켬)", profMenu(true), "꼬리표가 \"강사\"(초록)로 바뀜. 스위치 트랙 #2F4FA8, 동그라미 14px 오른쪽.")}${col("매뉴얼 하위 메뉴 — 원장", manPanel(false, 0), "4개: 처음 쓰기 · 매일 하는 일 · 학부모 안내 · 관리자(방패).")}${col("매뉴얼 하위 메뉴 — 강사로 보기", manPanel(true, 0), "3개: 관리자 갈래가 목록에서 빠짐. 주소로 바로 와도 첫 갈래(처음 쓰기)로.")}</div>
+<div style="display:flex;flex-direction:column;margin-top:4px">
+${trow("스위치 줄", "높이 40 · 눈 아이콘 18 · \"강사로 보기\" 14px · 오른쪽 끝 스위치 32 x 18", "학원·관 상자 바로 아래, 내 프로필 위. 줄 전체를 눌러 켜고 끔(menuitemcheckbox).")}
+${trow("꼬리표", "관리자 = 바탕 #E1EAFB · 글 #2349A3 / 강사 = 바탕 #DDF1E3 · 글 #1E6B3A", "12px 500 · 안쪽 2 8 · 모서리 6. 지금 어느 눈으로 보는지만 알림(실제 계정 권한은 그대로).")}
+${trow("저장", "브라우저에 하나(hada-v3-role = 원장 / 강사)", "모든 화면이 같은 값을 읽음. 다른 창에서 바꾸면 이 화면도 따라 바뀜.")}
+${trow("바뀌는 것", "매뉴얼 큰 메뉴의 하위 메뉴에서 \"관리자\"만 뺌", "그 밖의 메뉴 · 화면은 안 바뀜. 강사로 보는 중 관리자 갈래에 있었다면 처음 쓰기로 옮김.")}
+</div>`,
+  "대표 261208: 매뉴얼의 관리자 갈래(원장만 봄)는 강사에게 숨김. 원장이 \"강사 계정으로 들어왔을 때 보이는 메뉴\"를 미리 보는 스위치(앱 커밋 9e4b99c, C-P30 03의 \"원장만 봄\" 꼬리표와 짝). 위 매뉴얼 하위 메뉴 4개는 02의 매뉴얼 묶음(8번째 큰 메뉴) 그대로.");
+
 const html = `<!doctype html>
 <html lang="ko">
 <head>
@@ -162,6 +188,7 @@ ${s1}
 ${s3}
 ${s2}
 ${s4}
+${s5}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2F4FA8","options":["#2F4FA8"]},"$preview":{"width":1920,"height":${+(process.argv[3] || 3000)}}}'>
