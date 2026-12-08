@@ -41,7 +41,27 @@ button{font-family:inherit}
 .lbc[data-sq="1"][data-chk="1"]{outline:1px solid rgba(47,79,168,0.35)}
 .lbc[data-sq="1"][data-chk="0"]:hover{background:#F7F8FC}
 .lbc[data-sq="1"] .lbc-cv{flex:1;min-height:56px;border-radius:0 !important;box-shadow:none !important}
-.lbc[data-sq="1"] .lbc-tx{padding:10px 12px 12px}.lbc .lbc-cb{opacity:0;transition:opacity .12s}.lbc:hover .lbc-cb,.lbc[data-chk="1"] .lbc-cb,.lbc-cb:focus-within{opacity:1}.lbc .lbc-top{transition:padding .12s}.lbc:hover .lbc-top,.lbc[data-chk="1"] .lbc-top{padding-left:16px}
+.lbc[data-sq="1"] .lbc-tx{padding:10px 12px 12px}
+.lbc-li{display:none}
+[data-lst="1"]{grid-template-columns:1fr !important;gap:0 !important;padding-top:0 !important}
+[data-lst="1"] .lbc{flex-direction:row !important;align-items:center;gap:10px !important;height:40px;box-sizing:border-box;padding:0 40px 0 38px !important;border-radius:6px !important}
+[data-lst="1"] .lbc-cv{position:static !important;width:24px;height:24px !important;aspect-ratio:auto !important;flex:none !important;padding:0 !important;border-radius:6px !important;justify-content:center;box-shadow:none !important;overflow:hidden !important}
+[data-lst="1"] .lbc-top,[data-lst="1"] .lbc-book{display:none !important}
+[data-lst="1"] .lbc-li{display:block;font-size:12px;font-weight:700;line-height:1}
+[data-lst="1"] .lbc-cb{top:9px !important}
+[data-lst="1"] .lbc [data-mm]{top:9px !important}
+[data-lst="1"] .lbc [role="menu"][data-mm]{top:36px !important}
+[data-lst="1"] .lbc-tx{flex:1;flex-direction:row !important;align-items:baseline;gap:16px !important}
+[data-lst="1"] .lbc-tx>span:first-child{flex:none;max-width:45%}
+[data-lst="1"] .lbc-tx>span{font-size:13px !important}
+[data-lst="1"] .lbc-tx>span:first-child{font-size:14px !important}
+[data-lst="1"] .lbc[data-dpos="l"]::before,[data-lst="1"] .lbc[data-dpos="r"]::before{left:6px;right:6px;width:auto;height:2px}
+[data-lst="1"] .lbc[data-dpos="l"]::before{top:-1px;bottom:auto}
+[data-lst="1"] .lbc[data-dpos="r"]::before{bottom:-1px;top:auto}
+[data-lst="1"] .lbadd{flex-direction:row !important;align-items:center;height:40px;box-sizing:border-box;padding:0 8px 0 38px !important;gap:10px !important}
+[data-lst="1"] .lbadd>div{width:24px;height:24px !important;border-radius:6px !important}
+[data-lst="1"] .lbadd>div svg{width:16px;height:16px}
+[data-lst="1"] .lbadd>span{font-size:14px !important;font-weight:500 !important;color:#6B6962 !important}.lbc .lbc-cb{opacity:0;transition:opacity .12s}.lbc:hover .lbc-cb,.lbc[data-chk="1"] .lbc-cb,.lbc-cb:focus-within{opacity:1}.lbc .lbc-top{transition:padding .12s}.lbc:hover .lbc-top,.lbc[data-chk="1"] .lbc-top{padding-left:16px}
 .lbc:hover .lbc-bk-t,.lbc[data-chk="1"] .lbc-bk-t{padding-left:24px}.lbc-cb input{width:13px;height:13px;margin:0;accent-color:#2F4FA8;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.lbc .lbc-top,.lbc .lbc-cb,.lbm{transition:none}}
 .lbm{opacity:0;transition:opacity .12s}.tbx-row:hover .lbm,.lbc:hover .lbm,.lbm[data-on="1"],.lbm:focus-visible{opacity:1}.lbm:hover,.lbm[data-on="1"]{background:#EFEEEB !important}.lbmi:hover{background:#F1F4FB !important}.lbb:hover{background:#EFEEEB !important}.lbnew:hover,.lbadd:hover{background:#F1F4FB !important}
@@ -316,10 +336,11 @@ button{font-family:inherit}
 <div class="dscroll" style="flex:1;min-height:0;overflow:hidden auto;margin:-6px -14px 0;padding:6px 14px {{cardsPb}}px">
 <sc-for list="{{cardSecs}}" as="g" hint-placeholder-count="1"><div style="display:flex;flex-direction:column;gap:8px;padding-top:{{g.pt}}px">
 <sc-for list="{{g.heads}}" as="h" hint-placeholder-count="1"><div class="lbh" role="heading" aria-level="{{h.lv}}" style="box-sizing:border-box;display:flex;align-items:baseline;gap:6px;padding:2px 0 {{h.pb}}px {{h.ind}}px;border-bottom:{{h.line}};color:#2E2D29"><span style="font-size:{{h.fs}}px;font-weight:700">{{h.label}}</span><span style="font-size:{{h.fs2}}px;color:#6B6962">· {{h.n}}</span></div></sc-for>
-<sc-if value="{{g.gridOn}}" hint-placeholder-val="{{ true }}"><div data-cgrid="1" style="display:grid;grid-template-columns:repeat(auto-fill,minmax({{cardMin}}px,1fr));gap:12px 8px;margin:0 -8px;padding:2px 0 0 {{g.ind}}px">
+<sc-if value="{{g.gridOn}}" hint-placeholder-val="{{ true }}"><div data-cgrid="1" data-lst="{{cardLst}}" style="display:grid;grid-template-columns:repeat(auto-fill,minmax({{cardMin}}px,1fr));gap:12px 8px;margin:0 -8px;padding:2px 0 0 {{g.ind}}px">
 <sc-for list="{{g.cards}}" as="b" hint-placeholder-count="6">
 <div class="lbc" data-sq="{{cardSqS}}" data-rn="{{b.name}}" data-chk="{{b.ck}}" data-dg="{{b.dg}}" data-dpos="{{b.dpos}}" onPointerDown="{{b.dn}}" onClick="{{b.pick}}" style="position:relative;min-width:0;display:flex;flex-direction:column;gap:10px;padding:8px;border-radius:10px;cursor:pointer;box-shadow:{{b.ob}}">
 <div class="lbc-cv" style="position:relative;height:{{cardCvH}};aspect-ratio:{{cardCvAr}};box-sizing:border-box;border-radius:8px;background:{{b.bg}};padding:0 12px;display:flex;align-items:center;box-shadow:{{b.ring}};overflow:hidden">
+<span class="lbc-li" aria-hidden="true">{{b.ini}}</span>
 <span class="lbc-cb" style="position:absolute;left:8px;top:8px;z-index:1;width:22px;height:22px;border-radius:5px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px rgba(31,30,27,0.08)"><input type="checkbox" data-on="{{b.chk}}" onClick="{{b.tog}}" aria-label="{{b.nmT}} 선택"></span>
 <sc-if value="{{b.mShow}}" hint-placeholder-val="{{ true }}"><span data-mm="1" style="position:absolute;right:8px;top:8px;z-index:1"><button type="button" class="lbm" data-on="{{b.mOnS}}" onClick="{{b.mTog}}" aria-label="{{b.nmT}} 메뉴" aria-haspopup="menu" aria-expanded="{{b.mOn}}" style="width:22px;height:22px;border:0;border-radius:4px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(31,30,27,0.08);cursor:pointer;color:#2E2D29;display:flex;align-items:center;justify-content:center;padding:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button></span></sc-if>
 <sc-if value="{{cardBand}}" hint-placeholder-val="{{ true }}"><div class="lbc-top" style="flex:1;min-width:0;display:flex;align-items:center;gap:10px">
@@ -1037,7 +1058,7 @@ class Component extends DCLogic {
         const v = Object.assign({ accent }, TB.vals);
     v.statusTabs = this.TL().filter(([, k]) => k >= 0).map(([label], j) => ({ label, count: this.tabCount(this.TL().findIndex((x) => x[0] === label)) }));
     v.addNew = () => this.addNew(); v.addPick = v.addNew;
-    { const E = this.emptyOf(stab); v.rowAddOn = E.add; v.rowGoOn = !E.add; v.rowGo = E.go; }   // 표 끝 줄: 이 탭에서 추가 되면 [새로 만들기], 아니면 갈 곳 단추들(탭 · 메뉴 · 매뉴얼) v.addLabel = '+ ' + this.SPEC().noun + ' 추가'; v.addTile = '새 ' + this.SPEC().noun;
+    { const E = this.emptyOf(stab); v.rowAddOn = E.add; v.rowGoOn = !E.add; v.rowGo = E.go; }   /* 표 끝 줄: 이 탭에서 추가 되면 [새로 만들기], 아니면 갈 곳 단추들(탭 · 메뉴 · 매뉴얼) */ v.addLabel = '+ ' + this.SPEC().noun + ' 추가'; v.addTile = '새 ' + this.SPEC().noun;
     // 카드 보기 (C-S08 카드 부품 · 띠 표지): 표와 같은 필터·정렬·묶음·표시할 정보로 그린다
     const AT = this.AT(), visA = this.visOf(CF).filter((id) => id !== -1).map((id) => AT[id]);
     const VW = this.nvw(CF.vw), coverTop = VW.ct >= 0 ? AT[VW.ct] : null, coverBot = VW.cb >= 0 ? AT[VW.cb] : null, unit = this.SPEC().unit;
@@ -1059,7 +1080,7 @@ class Component extends DCLogic {
     secs = secs.filter((g) => g.heads.length || g.cards.length);
     if (secs.length) { const last = secs[secs.length - 1]; if (last.cards.length || !nL) last.addOn = true; else secs.push({ heads: [], cards: [], addOn: true, gridOn: true, ind: 0, pt: 16 }); secs[0].pt = 0; }
     secs.forEach((g) => { g.gridOn = g.cards.length > 0 || g.addOn; });
-    v.cardSecs = secs; v.cardMin = [150, 190, 250][VW.cs] || 190; v.cardBook = VW.ar > 0; v.cardBand = !v.cardBook; v.cardTpIn = v.cardBook && VW.tp !== 1; v.cardTpOut = !v.cardBook || VW.tp !== 0;   /* 제목 자리 */ v.cardSqS = VW.ar ? '0' : '1'; v.cardCvH = 'auto'; v.cardCvAr = ['auto', '16 / 9', '3 / 4'][VW.ar] || 'auto';   /* 표지 모양: 정사각(카드 전체 1:1, 표지 + 글 한 상자) · 가로 16:9 · 세로 3:4 */ v.cardInd = nL ? (nL - 1) * 16 : 0;
+    v.cardSecs = secs; v.cardMin = [150, 190, 250][VW.cs] || 190; v.cardBook = VW.ar > 0; v.cardBand = !v.cardBook; v.cardTpIn = v.cardBook && VW.tp !== 1; v.cardTpOut = !v.cardBook || VW.tp !== 0;   /* 제목 자리 */ v.cardLst = VW.mode === 2 ? '1' : '0'; if (VW.mode === 2) { v.cardTpOut = true; } v.cardSqS = VW.ar || VW.mode === 2 ? '0' : '1'; v.cardCvH = 'auto'; v.cardCvAr = ['auto', '16 / 9', '3 / 4'][VW.ar] || 'auto';   /* 표지 모양: 정사각(카드 전체 1:1, 표지 + 글 한 상자) · 가로 16:9 · 세로 3:4 */ v.cardInd = nL ? (nL - 1) * 16 : 0;
     this._cgrid = secs.filter((g) => g.cards.length).map((g) => g.cards.map((c) => c.name));
     // 빈 화면: 필터·검색 결과 0명 / 이 탭에 0줄 (C-S13 상태 부품 모양)
     const q = (S.tsq || '').trim(), nf = CF.fl.rules.length, TN = this.TLabel(stab);
@@ -1152,8 +1173,8 @@ class Component extends DCLogic {
       const cur = data[S.row] ? fl.findIndex((x) => x.name === data[S.row].name) : -1; if (cur < 0) return;
       if (K === 'Enter') { if (t && t.closest && t.closest('button,a,[role=tab]')) return; if (e.preventDefault) e.preventDefault(); const sel = Object.assign({}, S.sel || {}); const nm = this.sk(fl[cur]); if (sel[nm]) delete sel[nm]; else sel[nm] = true; this.setState({ sel, anc: nm }); return; }
       let nx;
-      if (this.cfgOf().vw.mode === 1) {
-        // 카드 격자: ←→ 같은 줄 앞뒤, ↑↓ 위아래 줄 같은 칸 (영역이 바뀌면 다음 영역 같은 칸 또는 마지막 칸). 열 수는 화면의 격자에서 읽음(auto-fill)
+      if (this.cfgOf().vw.mode >= 1) {
+        // 카드 격자 · 목록(열 1개): ←→ 같은 줄 앞뒤, ↑↓ 위아래 줄 같은 칸 (영역이 바뀌면 다음 영역 같은 칸 또는 마지막 칸). 열 수는 화면의 격자에서 읽음(auto-fill)
         let C = Math.max(1, this._cols || 1);
         if (typeof document !== 'undefined' && document.querySelector && typeof getComputedStyle !== 'undefined') { const gEl = document.querySelector('[data-cgrid]'); if (gEl) { const n = String(getComputedStyle(gEl).gridTemplateColumns || '').trim().split(/\s+/).filter(Boolean).length; if (n > 0) C = n; } }
         const G = this._cgrid || [], nm = fl[cur].name; let si = -1, ci = -1; G.forEach((g, i) => { const j = g.indexOf(nm); if (j >= 0) { si = i; ci = j; } }); if (si < 0) return;
@@ -1810,7 +1831,7 @@ class Component extends DCLogic {
     const tcols = visW.map(id => ({ id, gc: GC[id], label: id === -1 ? this.SPEC().tn : AT[id], ink: drag === id ? '#1F1E1B' : '#6B6962', bg: drag === id ? '#E8EDF8' : 'transparent', down: this.colDown(id), rsDown: this.colResize(id), rsBg: S.colRs === id ? '#2F4FA8' : '#CFCCC5', ...fx(id), zi: (S.hm === id && drag == null) ? 8 : fx(id).zi, menu: S.hm === id && drag == null, hmItems: this.hmItems(id), stop: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); } }));
     this._flat = items.map((it) => it.r); this._data = data; this._csCols = vis.map((id) => (id === -1 ? this.SPEC().tn : AT[id])); { let x0 = 48; const M = {}; vis.forEach((id) => { const w = this.cw(CF, id); M[id === -1 ? this.SPEC().tn : AT[id]] = [x0, w]; x0 += w; }); this._csX = M; } this.initKeys();
     const allOn = flat.length > 0 && flat.every(r => (S.sel || {})[this.sk(r)]), anyOn = flat.some(r => (S.sel || {})[this.sk(r)]);
-    return { shown: flat, items, count: chartTab ? '' : flat.length + this.SPEC().unit, vals: { scrR: (e) => this.scrBy(e, 1), scrL: (e) => this.scrBy(e, -1), allChk: allOn, allMid: anyOn && !allOn, allInp: !(anyOn && !allOn), allNo: !anyOn, allTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const n = Object.assign({}, this.state.sel || {}); if (anyOn) flat.forEach(r => { delete n[this.sk(r)]; }); else flat.forEach(r => { n[this.sk(r)] = true; }); this.setState({ sel: n }); }, tcols, trows, vTop: VW.vTop, vBot: VW.vBot, tblOn: !chartTab && CF.vw.mode === 0, cardsOn: !chartTab && CF.vw.mode === 1, chartTab, rhPad: pad, rowH, rowW: 96 + vis.reduce((a, id) => a + (this.cw(CF, id)), 0), rowHs: CF.vw.wr === 1 ? "auto" : rowH + "px", wrapWs: ws, hrZ: this.state.hm != null ? 8 : 6, /* 열 머리 메뉴가 열려 있으면 머리 줄을 오른쪽 끝 흐림 층(7) 위로 — 메뉴가 흐려지지 않게(대표 261208) */ gcols: '48px' + vis.map(id => ' ' + (this.cw(CF, id)) + 'px').join('') + ' 48px', nameRsDown: this.colResize(-1), nameRsBg: S.colRs === -1 ? '#2F4FA8' : '#CFCCC5' } };
+    return { shown: flat, items, count: chartTab ? '' : flat.length + this.SPEC().unit, vals: { scrR: (e) => this.scrBy(e, 1), scrL: (e) => this.scrBy(e, -1), allChk: allOn, allMid: anyOn && !allOn, allInp: !(anyOn && !allOn), allNo: !anyOn, allTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const n = Object.assign({}, this.state.sel || {}); if (anyOn) flat.forEach(r => { delete n[this.sk(r)]; }); else flat.forEach(r => { n[this.sk(r)] = true; }); this.setState({ sel: n }); }, tcols, trows, vTop: VW.vTop, vBot: VW.vBot, tblOn: !chartTab && CF.vw.mode === 0, cardsOn: !chartTab && CF.vw.mode >= 1,   /* 카드 · 목록은 같은 카드 자료 */ chartTab, rhPad: pad, rowH, rowW: 96 + vis.reduce((a, id) => a + (this.cw(CF, id)), 0), rowHs: CF.vw.wr === 1 ? "auto" : rowH + "px", wrapWs: ws, hrZ: this.state.hm != null ? 8 : 6, /* 열 머리 메뉴가 열려 있으면 머리 줄을 오른쪽 끝 흐림 층(7) 위로 — 메뉴가 흐려지지 않게(대표 261208) */ gcols: '48px' + vis.map(id => ' ' + (this.cw(CF, id)) + 'px').join('') + ' 48px', nameRsDown: this.colResize(-1), nameRsBg: S.colRs === -1 ? '#2F4FA8' : '#CFCCC5' } };
   }
   // 큰 표는 보이는 줄(+위아래 여유 VO줄)만 그리고 나머지는 빈 높이 — 스크롤하면 다음 프레임에 그 자리 줄을 그린다(과제 261208-v3보이는줄먼저).
   // 줄 높이가 하나로 정해질 때만(묶음 없음 · 줄바꿈 없음 · 표 보기): 묶음 칸 합치기 · 줄마다 다른 높이는 전부 그대로 그림
@@ -1930,7 +1951,7 @@ class Component extends DCLogic {
   }
   headApply(v) {
     const S = this.state, accent = v.accent, IC = this.icn();
-    { const TL = this.TL(); const cur = S.stab || 0; v.tabs = TL.map(([label, k], j) => { const on = cur === j; return { label: k >= 0 ? label + ' ' + v.statusTabs[k].count : label, ip: k === -1 ? 'M18 20V10M12 20V4M6 20v-6' : ((this.cfgOf(j).vw.mode === 1) ? IC.card : IC.tbl), on, k: String(j), disp: (S.tHide || []).includes(j) && !on ? 'none' : 'inline-flex', line: 'transparent', ink: on ? '#1F1E1B' : '#6B6962', weight: on ? 700 : 500, pick: () => this.tabGo(j) }; }); v.tools = this.headTools(accent); v.sbTools = this.sbTools(accent); v.sbOn = this.sbOn();
+    { const TL = this.TL(); const cur = S.stab || 0; v.tabs = TL.map(([label, k], j) => { const on = cur === j; return { label: k >= 0 ? label + ' ' + v.statusTabs[k].count : label, ip: k === -1 ? 'M18 20V10M12 20V4M6 20v-6' : ([IC.tbl, IC.card, 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'][this.cfgOf(j).vw.mode] || IC.tbl), on, k: String(j), disp: (S.tHide || []).includes(j) && !on ? 'none' : 'inline-flex', line: 'transparent', ink: on ? '#1F1E1B' : '#6B6962', weight: on ? 700 : 500, pick: () => this.tabGo(j) }; }); v.tools = this.headTools(accent); v.sbTools = this.sbTools(accent); v.sbOn = this.sbOn();
       v.tsIcOn = !S.tsOn && !this.isChart(cur); v.tsOpen = () => this.tsOpen(); v.tsIcC = (S.tsq || '').trim() ? '#C9721A' : '#6B6962';
       v.tsKey = (e) => { if (!e || e.key !== 'Escape') return; if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); if ((this.state.tsq || '').trim()) this.setState({ tsq: '' }); else this.tsClose(true); };
       { const H = (S.tHide || []).filter((j) => j !== cur); v.tmOn = H.length > 0; v.tmN = H.length; v.tmOpen = !!S.tmOpen && H.length > 0; v.tmExp = v.tmOpen ? 'true' : 'false'; v.tmTog = () => this.tmTog(); v.tmItems = H.map((j) => { const t = v.tabs[j]; return { label: t.label, ip: t.ip, pick: () => { this.setState({ tmOpen: false }); t.pick(); } }; }); }
@@ -1977,8 +1998,8 @@ class Component extends DCLogic {
       { const en = v.eRows.filter((r) => r.on), a = en.findIndex((r) => r.id === S.eDrag), b = S.eB == null ? a : S.eB; v.eRows.forEach((r) => { const kk = en.indexOf(r); let ty = 0, tr = 'none', zi = 0; if (a >= 0 && kk >= 0) { if (kk === a) { ty = S.eDy || 0; tr = S.eSettle ? 'transform 160ms cubic-bezier(.2,.8,.2,1)' : 'none'; zi = 3; } else { if (b > a && kk > a && kk <= b) ty = -38; else if (b < a && kk >= b && kk < a) ty = 38; tr = 'transform 160ms cubic-bezier(.2,.8,.2,1)'; } } r.ty = ty; r.tr = tr; r.zi = zi; }); }
       v.rstE = () => this.setCfg({ ...this.colDef() });
       const vw = CF.vw; const setV = (o) => this.setCfg({ vw: Object.assign({}, vw, o) }); const NV = this.nvw(vw);
-      const D = [IC.tbl, IC.card];
-      v.vModes = ['표', '카드'].map((l, i) => ({ label: l, d: D[i], bw: i === NV.mode ? 2 : 1, line: i === NV.mode ? v.accent : '#CFCCC5', bg: i === NV.mode ? '#F4F6FC' : '#FFFFFF', ink: i === NV.mode ? v.accent : '#2E2D29', pick: () => setV({ mode: i }) }));
+      const D = [IC.tbl, IC.card, 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'];
+      v.vModes = ['표', '카드', '목록'].map((l, i) => ({ label: l, d: D[i], bw: i === NV.mode ? 2 : 1, line: i === NV.mode ? v.accent : '#CFCCC5', bg: i === NV.mode ? '#F4F6FC' : '#FFFFFF', ink: i === NV.mode ? v.accent : '#2E2D29', pick: () => setV({ mode: i }) }));
       const seg = (labels, cur, key) => labels.map((l, i) => ({ label: l, bg: i === cur ? v.accent : '#FFFFFF', ink: i === cur ? '#FFFFFF' : '#2E2D29', wt: i === cur ? 700 : 500, pick: () => setV({ [key]: i }) }));
       v.vRh = seg(['좁게', '보통', '넓게'], NV.rh, 'rh'); v.vWr = seg(['한 줄로 자르기', '줄바꿈'], NV.wr, 'wr'); v.vCs = seg(['작게', '보통', '크게'], NV.cs, 'cs'); v.vAr = seg(['정사각 1:1', '가로 16:9', '세로 3:4'], NV.ar, 'ar'); v.vTp = seg(['표지에', '아래에', '둘 다'], NV.tp, 'tp'); v.vTpOn = NV.ar > 0;
       v.vIsTbl = NV.mode === 0; v.vIsCard = NV.mode === 1;
