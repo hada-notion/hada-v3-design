@@ -42,7 +42,8 @@ rep('[data-lst="1"] .lbc-img{position:static !important;width:24px !important;he
 
 // 5 11px 글 → 12px: 카드 표지 위 · 아래 글, 공휴일 이름, 주간 시간 칸
 rep('<span class="lbc-bk-t" style="font-size:11px;', '<span class="lbc-bk-t" style="font-size:12px;', 1);
-rep('<span style="flex:1"></span><sc-if value="{{b.showBot}}" hint-placeholder-val="{{ true }}"><span style="font-size:11px;', '<span style="flex:1"></span><sc-if value="{{b.showBot}}" hint-placeholder-val="{{ true }}"><span style="font-size:12px;', 1);
+// (표 보정 ee1d73d 뒤: 아래 글은 표지 안 속성 줄 · 값 막대 다음 자리 — 자리 · 기능은 표 보정 그대로, 글 크기만)
+rep('<sc-if value="{{b.showBot}}" hint-placeholder-val="{{ true }}"><span style="font-size:11px;', '<sc-if value="{{b.showBot}}" hint-placeholder-val="{{ true }}"><span style="font-size:12px;', 1);
 rep('<span style="font-size:11px;font-weight:500;color:#9B2C20;white-space:nowrap;overflow:h', '<span style="font-size:12px;font-weight:500;color:#9B2C20;white-space:nowrap;overflow:h', 2);
 rep('padding:2px 8px 0 0;text-align:right;font-size:11px;color:#6B6962;border-top:1px solid #EFEEEB">{{h}}', 'padding:2px 8px 0 0;text-align:right;font-size:12px;color:#6B6962;border-top:1px solid #EFEEEB">{{h}}', 1);
 
