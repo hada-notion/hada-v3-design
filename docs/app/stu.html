@@ -2470,7 +2470,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('aside[aria-labe
 window.addEventListener('message',e=>{ const d=e.data; if(!d||!d.hada||d.from) return;
   if('act' in d){ active=!!d.act; if(active){ lastAt=null; mark(); } }
   if('setCur' in d) comp.setState('f_cur' in comp.state ? {f_cur:d.setCur, f_open:false} : {cur:d.setCur, open:false});   // 관 칸: 틀 공용 화면은 f_cur, 학생 표 계열은 cur
-  if(d.goto){ lastKey=d.rs+','+d.ss; comp.setState(Object.assign({}, d.sync||{}, {rs:d.rs, ss:d.ss})); } });
+  if(d.goto){ lastKey=d.rs+','+d.ss; comp.setState(Object.assign({}, d.sync||{}, {rs:d.rs, ss:d.ss}));  /* open = 그 줄 보조창 열기(열쇠 또는 이름) — 클래스 재원 명단 → 학생 */ if(d.open&&comp.stuData){ const D=comp.stuData(), i=D.findIndex(r=>(comp.rowKey(r)||r.name)===d.open||r.name===d.open); if(i>=0){ const st={row:i, aside:true, none:false, dtab:0, ie:null, ed:null}; if(ID==='stu'){ const j=['재원','신규문의','수강 예정','등록 보류','퇴원'].indexOf(D[i].status); st.stab=j>=0?j:6; } comp.setState(st); } } } });
 draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
 })();
 </script><script>/* 하다 v3 앱 움직임 층 (tools/build-app.cjs가 화면마다·입구에 넣음)

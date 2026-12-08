@@ -2499,7 +2499,7 @@ class Component extends DCLogic {
 
   AX() { return {"ro":{},"help":{"적용 끝":"이 날까지 이 시간표로 수업합니다. 비워 두면 계속 적용합니다."},"stWhy":""}; }
   // ── 시간표 덮어쓰기 (tools/gen-db.cjs · db-specs.cjs "tt") ──
-  SP() { return {"id":"tt","help":{"적용 끝":"이 날까지 이 시간표로 수업합니다. 비워 두면 계속 적용합니다."},"file":"Timetables.dc.html","m":[2,4],"title":"시간표","tn":"시간표","noun":"시간표","unit":"개","tabs":["적용 중","예정","끝남"],"cols":["클래스","요일","시작","끝","강의실","적용 시작","적용 끝"],"date":["적용 시작","적용 끝"],"sel":["클래스","요일","강의실"],"rows":[["중2 수학 A반 월","적용 중","중2 수학 A반","월","17:00","18:30","강의실 1","2026-03-02",""],["중2 수학 A반 수","적용 중","중2 수학 A반","수","17:00","18:30","강의실 1","2026-03-02",""],["중3 수학 A반 화","적용 중","중3 수학 A반","화","18:30","20:00","강의실 1","2026-03-02",""],["중2 영어 클리닉 금","적용 중","중2 영어 클리닉","금","17:00","18:30","강의실 2","2026-05-04",""],["초6 수학 기초반 월","예정","초6 수학 기초반","월","15:30","16:40","강의실 1","2027-03-02",""],["고1 영어 독해반 화","끝남","고1 영어 독해반","화","20:00","21:30","강의실 2","2026-03-02","2026-11-30"]]}; }
+  SP() { return {"id":"tt","x":["tt-store.js","tt-db-vals.js"],"help":{"적용 끝":"이 날까지 이 시간표로 수업합니다. 비워 두면 계속 적용합니다."},"file":"Timetables.dc.html","m":[2,4],"title":"시간표","tn":"시간표","noun":"시간표","unit":"개","tabs":["적용 중","예정","끝남"],"cols":["클래스","요일","시작","끝","강의실","적용 시작","적용 끝"],"date":["적용 시작","적용 끝"],"sel":["클래스","요일","강의실"],"rows":[["중2 수학 A반 월","적용 중","중2 수학 A반","월","17:00","18:30","강의실 1","2026-03-02",""],["중2 수학 A반 수","적용 중","중2 수학 A반","수","17:00","18:30","강의실 1","2026-03-02",""],["중3 수학 A반 화","적용 중","중3 수학 A반","화","18:30","20:00","강의실 1","2026-03-02",""],["중2 영어 클리닉 금","적용 중","중2 영어 클리닉","금","17:00","18:30","강의실 2","2026-05-04",""],["초6 수학 기초반 월","예정","초6 수학 기초반","월","15:30","16:40","강의실 1","2027-03-02",""],["고1 영어 독해반 화","끝남","고1 영어 독해반","화","20:00","21:30","강의실 2","2026-03-02","2026-11-30"]]}; }
   TS() { return this.SP().tabs; }
   TL() { const T = this.SP().tabs; return T.map((t, i) => [t, i]).concat([['전체', T.length]]); }
   TLabel(i) { return (this.TL()[i] || [''])[0]; }
@@ -2533,6 +2533,72 @@ class Component extends DCLogic {
     v.asideDisp = 'none'; v.addTipOn = false;
     if (Array.isArray(v.barActs)) v.barActs = v.barActs.filter((a) => a.label !== '메시지 보내기');
     return v;
+  }
+
+  // ── 공용 시간표 저장 (tools/tt-store.js) — 수업 > 클래스(gen-class)와 수업 > 시간표(gen-db "tt")가 같이 씀 ──
+  // 대표 261208 "수업 > 시간표 표와 클래스 시간표가 같은 저장을 쓰게". 브라우저 저장 두 곳(같은 출처라 두 화면이 함께 읽음):
+  //  hada-v3-tt  = { v:1, L:[{ k, cls(클래스 처음 이름), day, s, e, room, from, to }] } — 시간표 줄 원본(한 줄 = 한 요일 수업)
+  //  hada-v3-cls = { 클래스 처음 이름: 지금 이름 } — 클래스 화면이 쓰고, 시간표·등록 화면이 이름을 따라 보여 줌
+  // 한 화면이 바꾸면 다른 화면은 storage 알림으로 다시 그림. 되돌리기는 바꾸기 전 줄 목록을 되돌리기 판(lx.__tt)에 실어 보냄.
+  ttDef() {
+    const L = [], add = (cls, from, to, T) => T.forEach(([day, s, e, room]) => L.push({ k: cls + '|' + day + '|' + s, cls, day, s, e, room, from, to }));
+    add('중2 수학 A반', '2026-03-02', '', [['월', '17:00', '18:30', '강의실 1'], ['수', '17:00', '18:30', '강의실 1']]);
+    add('중3 수학 A반', '2026-03-02', '', [['화', '18:30', '20:00', '강의실 1'], ['목', '18:30', '20:00', '강의실 1']]);
+    add('중2 영어 클리닉', '2026-05-04', '', [['금', '17:00', '18:30', '강의실 2']]);
+    add('초6 수학 기초반', '2027-03-02', '', [['월', '15:30', '16:40', '강의실 1'], ['수', '15:30', '16:40', '강의실 1']]);
+    add('고1 영어 독해반', '2026-03-02', '2026-11-30', [['화', '20:00', '21:30', '강의실 2'], ['목', '20:00', '21:30', '강의실 2']]);
+    add('중1 수학 1:1', '2027-01-05', '', [['토', '10:00', '11:00', '강의실 3']]);
+    return L;
+  }
+  ttLS(k) { try { return typeof localStorage !== 'undefined' ? localStorage.getItem(k) : null; } catch (e) { return null; } }
+  ttListen() {
+    if (this._ttOn || typeof window === 'undefined' || !window.addEventListener) return; this._ttOn = true;
+    window.addEventListener('storage', (e) => { if (e.key === 'hada-v3-tt' || e.key === 'hada-v3-cls') this.setState({ ttRev: (this.state.ttRev || 0) + 1 }); });
+  }
+  ttL() {
+    this.ttListen(); const raw = this.ttLS('hada-v3-tt');
+    if (raw !== this._ttRaw) { this._ttRaw = raw; let o = null; try { o = JSON.parse(raw || 'null'); } catch (e) {} this._ttC = o && o.v === 1 && Array.isArray(o.L) ? o.L : this.ttDef(); }
+    return this._ttC.map((x) => Object.assign({}, x));
+  }
+  ttSave(L) { const raw = JSON.stringify({ v: 1, L }); try { localStorage.setItem('hada-v3-tt', raw); } catch (e) {} this._ttRaw = null; }
+  ttNewK() { this._ttSeq = (this._ttSeq || 0) + 1; return 'n' + Date.now().toString(36) + this._ttSeq; }
+  // 클래스 이름 표: 처음 이름 → 지금 이름(없으면 처음 이름 그대로)
+  clsNames() { let o = null; try { o = JSON.parse(this.ttLS('hada-v3-cls') || 'null'); } catch (e) {} return o && typeof o === 'object' ? o : {}; }
+  clsNm(k0) { const N = this.clsNames(); return N[k0] || k0; }
+  clsK0(name) { const N = this.clsNames(), k = Object.keys(N).find((x) => N[x] === name); return k || name; }
+  // 되돌리기로 돌아온 판에 실린 시간표(lx.__tt)를 저장에 되돌림 — 그리기 중이라 state를 바로 고침
+  ttUndoIn() { const X = this.state.lx; if (!X || !X.__tt) return; const L = X.__tt, lx = Object.assign({}, X); delete lx.__tt; this.state.lx = lx; this.ttSave(L); }
+  ttStatus(from, to) { const T = this.today(); if (from && from > T) return '예정'; if (to && to < T) return '끝남'; return '적용 중'; }
+
+  // ── 수업 > 시간표 = 공용 시간표 저장(tools/tt-store.js)을 표로 (db-specs "tt"의 x, gen-db가 붙임) ──
+  // 대표 261208 "수업 > 시간표 표와 클래스 시간표가 같은 저장을 쓰게". 클래스 보조창에서 고친 줄이 여기 그대로, 여기서 고친 줄이 클래스에 그대로.
+  // 줄 이름 = 클래스 지금 이름 + 요일(같은 요일 두 줄이면 시작 시각까지) — 저절로. 상태 = 적용 시작·적용 끝으로 저절로.
+  // 고치기·복제·삭제·추가는 이 화면 판(lx)에 잠깐 얹혔다가 알림(notice) 때 공용 저장으로 옮겨짐(되돌리기에 바꾸기 전 줄 목록을 실음).
+  AX() { return { ro: { '상태': '적용 시작·적용 끝으로 저절로 정해집니다. 오늘이 그 사이면 적용 중입니다.' }, help: Object.assign({ '클래스': '클래스 화면의 클래스만 고를 수 있습니다. 클래스 이름을 바꾸면 여기도 따라 바뀝니다.' }, this.SP().help || {}),
+    stWhy: '상태는 적용 시작·적용 끝으로 저절로 정해집니다', nameRo: '시간표 이름은 클래스·요일로 저절로 정해집니다. 클래스·요일 칸을 고치세요.',
+    opts: { '클래스': this.clsOpts(), '요일': ['월', '화', '수', '목', '금', '토', '일'] }, newOk: { '클래스': false, '요일': false } }; }
+  clsOpts() { const N = this.clsNames(), L = Object.values(N); this.ttL().forEach((x) => { const n = this.clsNm(x.cls); if (x.cls && !L.includes(n)) L.push(n); }); return L; }
+  stuData0() {
+    this.ttUndoIn(); const L = this.ttL(), cnt = {};
+    const R = L.map((x) => { const cn = x.cls ? this.clsNm(x.cls) : '', base = (cn + ' ' + (x.day || '')).trim(); cnt[base] = (cnt[base] || 0) + 1; return { x, cn, base }; });
+    const used = {};
+    return R.map(({ x, cn, base }) => { let nm = (cnt[base] > 1 ? base + ' ' + (x.s || '') : base).trim() || '새 시간표'; while (used[nm]) nm += ' ·'; used[nm] = 1;
+      return { k0: x.k, name: nm, status: this.ttStatus(x.from, x.to), school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0,
+        f: { '클래스': cn, '요일': x.day || '', '시작': x.s || '', '끝': x.e || '', '강의실': x.room || '', '적용 시작': x.from || '', '적용 끝': x.to || '' } }; });
+  }
+  axReSt(r) { r.status = this.ttStatus((r.f || {})['적용 시작'] || '', (r.f || {})['적용 끝'] || ''); }
+  // 이 화면 판에 얹힌 고치기·복제·삭제·추가를 공용 저장으로 옮김 → 바꾸기 전 줄 목록을 돌려줌(바뀐 게 없으면 null)
+  ttFlush() {
+    const X = this.state.lx || {}; if (!Object.keys(X.ed || {}).length && !(X.dup || []).length && !(X.bx || []).length && !Object.keys(X.del || {}).length) return null;
+    const L0 = this.ttL(), byK = {}, seen = {}, dupN = {}; L0.forEach((x) => { byK[x.k] = x; }); (X.dup || []).forEach((d) => { dupN[d.name] = 1; });
+    // 복제는 표 층(stuDataB)과 보조창 층(aside stuData)이 한 번씩 넣음 → 보조창 층 사본(k0 = 사본 이름)은 뺌
+    const L = this.stuData().filter((r) => !(dupN[r.name] && r.k0 === r.name)).map((r) => { let k = r.k0; if (!byK[k] || seen[k] || dupN[r.name]) k = this.ttNewK(); seen[k] = 1; const f = r.f || {};
+      return { k, cls: f['클래스'] ? this.clsK0(f['클래스']) : '', day: f['요일'] || '', s: f['시작'] || '', e: f['끝'] || '', room: f['강의실'] || '', from: f['적용 시작'] || '', to: f['적용 끝'] || '' }; });
+    this.ttSave(L); this.setState({ lx: Object.assign({}, X, { ed: {}, dup: [], bx: [], del: {} }) }); return L0;
+  }
+  notice(t, undo, ms) {
+    const L0 = this.ttFlush(); if (L0 && undo) undo = Object.assign({}, undo, { __tt: L0 });
+    this.setState({ nt: { t, undo: undo || null } }); if (typeof setTimeout === 'undefined') return; clearTimeout(this._ntT); this._ntT = setTimeout(() => this.setState({ nt: null }), ms || 5000); if (this._ntT && this._ntT.unref) this._ntT.unref();
   }
 
 }
@@ -2616,7 +2682,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('aside[aria-labe
 window.addEventListener('message',e=>{ const d=e.data; if(!d||!d.hada||d.from) return;
   if('act' in d){ active=!!d.act; if(active){ lastAt=null; mark(); } }
   if('setCur' in d) comp.setState('f_cur' in comp.state ? {f_cur:d.setCur, f_open:false} : {cur:d.setCur, open:false});   // 관 칸: 틀 공용 화면은 f_cur, 학생 표 계열은 cur
-  if(d.goto){ lastKey=d.rs+','+d.ss; comp.setState(Object.assign({}, d.sync||{}, {rs:d.rs, ss:d.ss})); } });
+  if(d.goto){ lastKey=d.rs+','+d.ss; comp.setState(Object.assign({}, d.sync||{}, {rs:d.rs, ss:d.ss}));  /* open = 그 줄 보조창 열기(열쇠 또는 이름) — 클래스 재원 명단 → 학생 */ if(d.open&&comp.stuData){ const D=comp.stuData(), i=D.findIndex(r=>(comp.rowKey(r)||r.name)===d.open||r.name===d.open); if(i>=0){ const st={row:i, aside:true, none:false, dtab:0, ie:null, ed:null}; if(ID==='stu'){ const j=['재원','신규문의','수강 예정','등록 보류','퇴원'].indexOf(D[i].status); st.stab=j>=0?j:6; } comp.setState(st); } } } });
 draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
 })();
 </script><script>/* 하다 v3 앱 움직임 층 (tools/build-app.cjs가 화면마다·입구에 넣음)

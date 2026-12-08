@@ -5,14 +5,14 @@
   // 보조창(대표 261208 "학생 보조창 규칙 그대로"): 44px 줄 · 누르면 그 자리에서 고치기 · 고르는 칸은 드롭다운 · 설명은 (?) · 날짜는 달력.
   // 탭 = 정보 · 재원 명단 · 기록. 고친 값은 LX.ced[열쇠]로 덧씌움(열쇠 k0 = 처음 이름 — 이름을 바꿔도 등록 명단이 따라옴).
   CLS0() {
-    // [이름, 과목, 학년, 담당 강사, 정원, 수강료(월), 개강일, 종강일, 시간표 줄[요일, 시작, 끝, 강의실]] — 시간표 줄은 수업 > 시간표 예시와 같음
+    // [이름, 과목, 학년, 담당 강사, 정원, 수강료(월), 개강일, 종강일] — 시간표 줄은 공용 시간표 저장(tools/tt-store.js, 수업 > 시간표와 같은 것)
     return [
-      ['중2 수학 A반', '수학', '중2', '양가윤', '8', '320,000', '2026-03-02', '', [['월', '17:00', '18:30', '강의실 1'], ['수', '17:00', '18:30', '강의실 1']]],
-      ['중3 수학 A반', '수학', '중3', '양가윤', '8', '340,000', '2026-03-02', '', [['화', '18:30', '20:00', '강의실 1'], ['목', '18:30', '20:00', '강의실 1']]],
-      ['중2 영어 클리닉', '영어', '중2', '문하린', '6', '180,000', '2026-05-04', '', [['금', '17:00', '18:30', '강의실 2']]],
-      ['초6 수학 기초반', '수학', '초6', '양가윤', '8', '260,000', '2027-03-02', '', [['월', '15:30', '16:40', '강의실 1'], ['수', '15:30', '16:40', '강의실 1']]],
-      ['고1 영어 독해반', '영어', '고1', '문하린', '10', '300,000', '2026-03-02', '2026-11-30', [['화', '20:00', '21:30', '강의실 2'], ['목', '20:00', '21:30', '강의실 2']]],
-      ['중1 수학 1:1', '수학', '중1', '양가윤', '1', '400,000', '2027-01-05', '', [['토', '10:00', '11:00', '강의실 3']]]
+      ['중2 수학 A반', '수학', '중2', '양가윤', '8', '320,000', '2026-03-02', ''],
+      ['중3 수학 A반', '수학', '중3', '양가윤', '8', '340,000', '2026-03-02', ''],
+      ['중2 영어 클리닉', '영어', '중2', '문하린', '6', '180,000', '2026-05-04', ''],
+      ['초6 수학 기초반', '수학', '초6', '양가윤', '8', '260,000', '2027-03-02', ''],
+      ['고1 영어 독해반', '영어', '고1', '문하린', '10', '300,000', '2026-03-02', '2026-11-30'],
+      ['중1 수학 1:1', '수학', '중1', '양가윤', '1', '400,000', '2027-01-05', '']
     ];
   }
   TS() { return ['운영 중', '개강 예정', '종강']; }
@@ -34,16 +34,20 @@
   // 클래스별 수강 중 등록 수(학생 표 enr의 enrSt) — 등록은 클래스의 처음 이름(k0)으로 이어짐
   clsN() { const N = {}; this.stuSrc0().forEach((s) => (s.enr || []).forEach((e) => { if (this.enrSt(e) === '수강 중') N[e[0]] = (N[e[0]] || 0) + 1; })); return N; }
   stuData0() {
-    return this.CLS0().map((c) => ({ k0: c[0], name: c[0], school: '', grade: c[2], reg: '', att: '', enr: [], ex: [], regCount: 0, tt: c[8].map((t) => t.slice()),
+    return this.CLS0().map((c) => ({ k0: c[0], name: c[0], school: '', grade: c[2], reg: '', att: '', enr: [], ex: [], regCount: 0,
       f: { '과목': c[1], '학년': c[2], '담당 강사': c[3], '정원': c[4], '수강료(월)': c[5], '개강일': c[6], '종강일': c[7] } }));
   }
+  // 이 클래스의 시간표 줄(공용 저장) — 끝난 줄은 빼되, 종강한 클래스는 마지막 시간표를 보여 줌. 줄 = [요일, 시작, 끝, 강의실, 줄 열쇠]
+  ttOf(k0, f, L) { const T = this.today(), e = (f || {})['종강일'] || '', thr = e && e < T ? e : T;
+    return this.ttSort((L || this.ttL()).filter((x) => x.cls === k0 && (!x.to || x.to >= thr)).map((x) => [x.day, x.s, x.e, x.room, x.k])); }
   stuData() {
-    const X = this.state.lx || {}, del = X.del || {}, end = X.end || {}, CE = X.ced || {}, D = this.stuData0(), N = this.clsN();
-    (X.dup || []).forEach((d) => { const i = D.findIndex((r) => r.name === d.src); if (i >= 0) D.splice(i + 1, 0, Object.assign({}, D[i], { k0: 'dup:' + d.name, name: d.name, tt: (D[i].tt || []).map((t) => t.slice()), f: Object.assign({}, D[i].f) })); });
-    (X.bx || []).forEach((a) => D.push(Object.assign({ school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0, tt: [] }, a, { k0: a.k0 || ('new:' + a.name), f: Object.assign({}, a.f) })));
-    // 덧씌움 순서: 고친 값(ced) → 종강하기(end, 열쇠로) → 계산 칸
-    return D.map((r) => { const o = CE[r.k0]; if (!o) return r; return Object.assign({}, r, { name: o.name, grade: o.grade, tt: o.tt.map((t) => t.slice()), f: Object.assign({}, r.f, { '과목': o.subj, '학년': o.grade, '담당 강사': o.tch, '정원': o.cap, '수강료(월)': o.fee, '개강일': o.sd, '종강일': o.edd }) }); })
-      .map((r) => { const f = Object.assign({}, r.f); if (end[r.k0]) f['종강일'] = end[r.k0]; f['시간표'] = this.ttText(r.tt); f['재원'] = String(N[r.k0] || 0); return Object.assign({}, r, { f, status: this.clsSt(f['개강일'] || '', f['종강일'] || '') }); })
+    this.ttUndoIn();
+    const X = this.state.lx || {}, del = X.del || {}, end = X.end || {}, CE = X.ced || {}, D = this.stuData0(), N = this.clsN(), TL = this.ttL();
+    (X.dup || []).forEach((d) => { const i = D.findIndex((r) => r.name === d.src); if (i >= 0) D.splice(i + 1, 0, Object.assign({}, D[i], { k0: 'dup:' + d.name, name: d.name, f: Object.assign({}, D[i].f) })); });
+    (X.bx || []).forEach((a) => D.push(Object.assign({ school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0 }, a, { k0: a.k0 || ('new:' + a.name), f: Object.assign({}, a.f) })));
+    // 덧씌움 순서: 고친 값(ced) → 종강하기(end, 열쇠로) → 계산 칸(시간표는 공용 저장에서)
+    return D.map((r) => { const o = CE[r.k0]; if (!o) return r; return Object.assign({}, r, { name: o.name, grade: o.grade, f: Object.assign({}, r.f, { '과목': o.subj, '학년': o.grade, '담당 강사': o.tch, '정원': o.cap, '수강료(월)': o.fee, '개강일': o.sd, '종강일': o.edd }) }); })
+      .map((r) => { const f = Object.assign({}, r.f); if (end[r.k0]) f['종강일'] = end[r.k0]; const tt = this.ttOf(r.k0, f, TL); f['시간표'] = this.ttText(tt); f['재원'] = String(N[r.k0] || 0); return Object.assign({}, r, { f, tt, status: this.clsSt(f['개강일'] || '', f['종강일'] || '') }); })
       .filter((r) => !del[r.name]);
   }
   attrText(r, a) { if (!r) return ''; if (a === '이름' || a === '클래스') return r.name; if (a === '상태') return r.status; const x = (r.f || {})[a]; return x == null ? '' : String(x); }
@@ -67,8 +71,11 @@
   }
   endCls(names) {
     const S = this.state, LX = JSON.parse(JSON.stringify(S.lx || {})), T = this.today(), D = this.stuData();
-    LX.end = LX.end || {}; names.forEach((n) => { const r = D.find((x) => x.name === n); if (r) LX.end[r.k0] = T; });
-    this.setState({ lx: LX }); this.notice(names.length + '개 클래스의 종강일을 오늘(' + T + ')로 넣었습니다', S.lx || {});
+    LX.end = LX.end || {}; const ks = []; names.forEach((n) => { const r = D.find((x) => x.name === n); if (r) { LX.end[r.k0] = T; ks.push(r.k0); } });
+    // 공용 시간표도 오늘로 끝냄(되돌리기에 함께 실음)
+    const before = JSON.parse(JSON.stringify(S.lx || {})), L0 = this.ttL(), L = L0.map((x) => (ks.includes(x.cls) && (!x.to || x.to > T) ? Object.assign({}, x, { to: T }) : x));
+    if (JSON.stringify(L) !== JSON.stringify(L0)) { this.ttSave(L); before.__tt = L0; }
+    this.setState({ lx: LX }); this.notice(names.length + '개 클래스의 종강일을 오늘(' + T + ')로 넣었습니다', before);
   }
   menuItems(r) { const go = (act) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.libAct(act, [r.name]); };
     const L = [{ label: '열기', sub: '보조창', d: 'M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6', pick: go('open') },
@@ -208,15 +215,27 @@
     const S = this.state, e = S.ed; if (!e) return; if (!this.edDirty()) { this.setState({ ed: null, nwu: null }); return; }
     const before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), und = (x) => String(x || '').replace(/\./g, '-');
     const r = this.stuData().find((x) => this.rowKey(x) === e.key), k0 = r ? r.k0 : e.key;
-    LX.ced = Object.assign({}, LX.ced || {}, { [k0]: { name: String(e.name).trim(), subj: e.subj, grade: e.grade, tch: e.tch, cap: e.cap, fee: e.fee, sd: und(e.sd), edd: und(e.edd), tt: this.ttSort(e.tt) } });
+    LX.ced = Object.assign({}, LX.ced || {}, { [k0]: { name: String(e.name).trim(), subj: e.subj, grade: e.grade, tch: e.tch, cap: e.cap, fee: e.fee, sd: und(e.sd), edd: und(e.edd) } });
     if (LX.end && LX.end[k0] && und(e.edd) !== LX.end[k0]) delete LX.end[k0];
+    // 시간표는 공용 저장에: 보이던 줄은 그 자리에서 고치고(열쇠 그대로), 뺀 줄은 지우고, 새 줄은 개강일(없으면 오늘)부터. 종강일이 있으면 줄 끝도 그날
+    const L0 = this.ttL(), L = this.ttClsSave(L0, k0, r ? r.tt : [], e.tt, und(e.sd), und(e.edd));
+    if (JSON.stringify(L) !== JSON.stringify(L0)) { this.ttSave(L); before.__tt = L0; }
     this.keepAct(() => this.setState({ lx: LX, ed: null, nwu: null }));
     this.notice(String(e.name).trim() + ' 정보를 저장했습니다', before);
   }
+  ttClsSave(L0, k0, shown, tt, sd, edd) {
+    const keep = {}, T = this.today(); (shown || []).forEach((t) => { if (t[4]) keep[t[4]] = true; });
+    const now = {}; tt.forEach((t) => { if (t[4]) now[t[4]] = t; });
+    const L = L0.filter((x) => !(keep[x.k] && !now[x.k])).map((x) => { if (x.cls !== k0) return x; const t = now[x.k], y = Object.assign({}, x); if (t) Object.assign(y, { day: t[0], s: t[1], e: t[2], room: t[3] }); if (edd && (!y.to || y.to > edd)) y.to = edd; return y; });
+    tt.filter((t) => !t[4] && t[0]).forEach((t) => L.push({ k: this.ttNewK(), cls: k0, day: t[0], s: t[1], e: t[2], room: t[3], from: sd && sd > T ? sd : T, to: edd || '' }));
+    return L;
+  }
   // 재원 명단 탭: 이 클래스 등록(학생 표 enr) — 수강 중 · 예정 · 보류, 끝난 등록은 아래 묶음
+  // 재원 명단 줄을 누르면 학생 화면으로 가서 그 학생 보조창을 엶(앱 틀의 화면 이동 + open)
+  goStu(k) { try { parent.postMessage({ hada: 1, from: 'cls', go: 'stu', rs: 1, ss: 0, open: k, sync: {} }, '*'); } catch (e) {} }
   rosterVals(r, accent) {
     const dt = (x) => String(x || '').replace(/-/g, '/'), G = { '수강 중': [], '예정': [], '보류': [], '종료': [] };
-    this.stuSrc0().forEach((s) => (s.enr || []).forEach((e) => { if (e[0] !== r.k0) return; const st = this.enrSt(e); (G[st] || G['종료']).push({ name: s.name, ini: Array.from(s.name)[0], sub: [s.school, s.grade].filter(Boolean).join(' · '), per: st === '종료' ? dt(e[1]) + ' – ' + dt(e[2]) : (e[1] ? dt(e[1]) + '부터' : '등록일 전'), st, sink: { '수강 중': '#1E6B3A', '예정': '#2349A3', '보류': '#8A4A0B', '종료': '#6B6962' }[st], sbg: { '수강 중': '#DDF1E3', '예정': '#E1EAFB', '보류': '#FDEBD9', '종료': '#EFEEEB' }[st] }); }));
+    this.stuSrc0().forEach((s) => (s.enr || []).forEach((e) => { if (e[0] !== r.k0) return; const st = this.enrSt(e); (G[st] || G['종료']).push({ go: () => this.goStu(s.k0 || s.name), name: s.name, ini: Array.from(s.name)[0], sub: [s.school, s.grade].filter(Boolean).join(' · '), per: st === '종료' ? dt(e[1]) + ' – ' + dt(e[2]) : (e[1] ? dt(e[1]) + '부터' : '등록일 전'), st, sink: { '수강 중': '#1E6B3A', '예정': '#2349A3', '보류': '#8A4A0B', '종료': '#6B6962' }[st], sbg: { '수강 중': '#DDF1E3', '예정': '#E1EAFB', '보류': '#FDEBD9', '종료': '#EFEEEB' }[st] }); }));
     Object.values(G).forEach((L) => L.sort((a, b) => a.name.localeCompare(b.name, 'ko')));
     const N = G['수강 중'].length, cap = +((r.f || {})['정원'] || 0), over = cap && N > cap;
     const groups = [['수강 중', G['수강 중']], ['예정 · 보류', G['예정'].concat(G['보류'])], ['끝난 등록', G['종료']]].filter((g) => g[1].length).map(([title, rows], gi) => ({ title: title + ' ' + rows.length + '명', tc: gi ? '#6B6962' : accent, bt: gi ? '1px solid #DAD8D2' : '0', pt: gi ? '16px' : '0', rows }));
@@ -233,5 +252,7 @@
     v.sel = Object.assign({}, v.sel, { sink: this.stC()[st] || '#6B6962', sbg: { '운영 중': '#DDF1E3', '개강 예정': '#E1EAFB', '종강': '#EFEEEB' }[st] || '#EFEEEB', sub: [f['과목'], f['학년'], f['담당 강사']].filter(Boolean).join(' · ') || '-' });
     v.stWhy = '상태는 개강일·종강일로 저절로 정해집니다';
     Object.assign(v, this.rosterVals(sel0, accent));
+    // 클래스 이름 표(처음 이름 → 지금 이름)를 공용 저장에 — 시간표·등록 화면이 따라 보여 줌
+    { const N = {}; this.stuData().forEach((r) => { N[r.k0] = r.name; }); const raw = JSON.stringify(N); if (raw !== this.ttLS('hada-v3-cls')) { try { localStorage.setItem('hada-v3-cls', raw); } catch (e) {} } }
     return v;
   }

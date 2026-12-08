@@ -74,7 +74,9 @@ for (const sp of SPECS) {
   const end = s.lastIndexOf("\n}\n</script>");
   if (end < 0) throw new Error(sp.id + ": class 끝을 못 찾음");
   // 줄 보조창(학생 보조창 규칙, tools/aside-gen.cjs) — 자동 칸·도움말은 db-specs의 ro·help
-  const [s2, OV] = asideGen(s.slice(0, end), VALS(sp), { ro: sp.ro || {}, help: sp.help || {}, stWhy: sp.stWhy || '' });
+  // 화면별 덧붙임(sp.x = tools 안 파일들) — 예: 시간표 = 공용 시간표 저장(tt-store.js·tt-db-vals.js, 클래스 화면과 같이 씀)
+  const XV = (sp.x || []).map((f) => "\n" + fs.readFileSync(path.join(__dirname, f), "utf8")).join("");
+  const [s2, OV] = asideGen(s.slice(0, end), VALS(sp) + XV, { ro: sp.ro || {}, help: sp.help || {}, stWhy: sp.stWhy || '' });
   s = s2 + "\n" + OV + s.slice(end);
   s = s.replace(/<title>[^<]*<\/title>/, `<title>${sp.title}</title>`);
   fs.writeFileSync(P + sp.file, s);
