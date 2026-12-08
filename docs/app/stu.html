@@ -1618,10 +1618,13 @@ class Component extends DCLogic {
   // ▲틀:코드
 
   // ▼표:코드 공용 표(열 · 칸 고치기 · 탭 · 도구 줄 · 인쇄 · 되돌리기) — 학생 글 · 값은 명세로 빼는 중(결과\표-경계표.md)
+  // 표 ↔ 화면 연결(공용 표): 줄 데이터는 rows(), 화면 전용 동작은 명세 hooks 한 곳으로만 부름(표가 화면 함수를 직접 부르지 않음)
+  rows() { return this.SPEC().rows(); }
+  HK() { return this.SPEC().hooks; }
   boardVals() {
     const accent = this.props.accent ?? '#2F4FA8', S = this.state;
     const gradeC = this.gradeC(), stC = this.stC(), TS = this.TS();
-    const all = this.stuData(), data = all.filter((r) => !r.draft && this.brOk(r)), stab = S.stab || 0, chartTab = stab === 5;
+    const all = this.rows(), data = all.filter((r) => !r.draft && this.brOk(r)), stab = S.stab || 0, chartTab = stab === 5;
     const TB = this.tblVals(data, gradeC, stC), shown = TB.shown, CF = this.cfgOf();
     const base = chartTab ? [] : (stab === 6 ? data : data.filter((d) => d.status === TS[stab]));
     const count = (t) => t === '전체' ? data.length : data.filter((d) => d.status === t).length;
@@ -1672,9 +1675,9 @@ class Component extends DCLogic {
     // 그 자리 고치기(대표 261208): 정보 탭 줄을 눌러 바로 고침 — 고치는 중 값은 S.ed, 새 학생은 저장 전 줄(draft)
     const isEd = false, isNw = isNw0, fr = isNw0 ? sel0 : null, edOn = !isNw0 && S.ed && S.ed.key === this.rowKey(sel0), ie = (isNw0 || edOn) ? S.ie : null;
     // 틀↔화면 약속: 줄 수 · 보조창 · 채팅에 넘길 줄 — 이 화면이 틀에 주는 정보는 여기 한 곳
-    v.page = { count: TB.count, aside: { on: asideOn, label: this.SPEC().asideLabel, close: () => this.endNew({ aside: false, none: true }) }, chat: { row: !S.none && this._actName ? (sel0.name || this._actName) : null } };   // 채팅 줄 스레드 이름 = 학생 이름(줄 열쇠가 보이던 것)
+    v.page = { count: TB.count, aside: { on: asideOn, label: this.SPEC().asideLabel, close: () => this.HK().endNew({ aside: false, none: true }) }, chat: { row: !S.none && this._actName ? (sel0.name || this._actName) : null } };   // 채팅 줄 스레드 이름 = 학생 이름(줄 열쇠가 보이던 것)
     { const P = this.SPEC(); if (P.asideVals) P.asideVals(v, { S, all, sel0, isNw0, isNw, isEd, fr, edOn, ie, dtab, accent, stC }); }   // 보조창 안(자리)은 화면 몫 — 명세 asideVals
-    v.bgClick = (e) => { const t = e && e.target; if (t && t.closest && t.closest('button,a,input,textarea,select,label,tr,article,[role=tab],[data-sel],[data-rn],.tbx-row,.tbx-hc,[data-hm],[data-mm]')) return; this.endNew({ none: true, aside: false, mm: null, clsSel: null, scell: null, hl: null, anc: null }); };
+    v.bgClick = (e) => { const t = e && e.target; if (t && t.closest && t.closest('button,a,input,textarea,select,label,tr,article,[role=tab],[data-sel],[data-rn],.tbx-row,.tbx-hc,[data-hm],[data-mm]')) return; this.HK().endNew({ none: true, aside: false, mm: null, clsSel: null, scell: null, hl: null, anc: null }); };
     return v;
   }
   // 학생 데이터 (예시) + 로컬 덧씌움: 복제·보류로 옮기기·휴지통·새 학생 (실제 저장·삭제 없음)
@@ -1690,20 +1693,6 @@ class Component extends DCLogic {
   dtErr(v) { const x = String(v || '').trim(); if (!x) return ''; const m = x.match(/^(\d{4})\.(\d{2})\.(\d{2})(?: (\d{2}):(\d{2}))?$/); if (!m) return '예: 2026.12.08 14:30 꼴로 적어 주세요'; const dt = new Date(+m[1], +m[2] - 1, +m[3]); if (dt.getMonth() !== +m[2] - 1 || dt.getDate() !== +m[3] || (m[4] && (+m[4] > 23 || +m[5] > 59))) return '없는 날짜·시각입니다'; return ''; }
   dtShow(v) { return String(v || '').replace(/\./g, '/'); }
   errOf(kind, v) { if (kind === 'ph') return this.phErr(v); if (kind === 'bd') return this.bdInfo(v).err || ''; if (kind === 'dt' || kind === 'day') return this.dtErr(v); return ''; }
-  stuData() {
-    const X = this.state.lx || {}, del = X.del || {};
-    const D = this.enrMix(this.stuData0());
-    (X.dup || []).forEach((d) => { const i = D.findIndex((r) => r.name === d.src); if (i >= 0) D.splice(i + 1, 0, Object.assign({}, D[i], { k0: 'dup:' + d.name, name: d.name, ex: D[i].ex.slice(), reg: '등록 전', regCount: 0, att: '해당 없음', enr: [], hold: false })); });
-    // 새 학생: 저장 전(draft)은 늘 맨 끝 하나 — 표·개수에는 안 들어가고 보조창에만 보임
-    (X.add || []).forEach((a) => { D.push(Object.assign({}, a, { status: '신규문의', enr: [], reg: '등록 전', regCount: 0, att: '해당 없음', ex: [a.gender || '', this.bdInfo(a.bd).ymd || '', a.sp || '', a.pp || '', a.pr || '', this.dtShow(a.iq || ''), a.src || '', this.dtShow(a.want || ''), a.addr || '', ''] })); });
-    // 정보 고치기 덧씌움(LX.ed[열쇠]) — 예시 학생은 처음 이름, 새 학생은 nid가 열쇠
-    const ED = X.ed || {};
-    return D.filter((r) => (r.nid ? !del['nid:' + r.nid] : !del[r.name])).map((r) => { const o = ED[this.rowKey(r)]; if (!o) return r; const ex = (r.ex || []).slice(); ex[0] = o.gender || ''; ex[1] = this.bdInfo(o.bd).ymd || ''; ex[2] = o.sp || ''; ex[3] = o.pp || ''; ex[4] = o.pr || ''; if ('iq' in o) ex[5] = this.dtShow(o.iq); if ('addr' in o) ex[8] = o.addr || ''; if ('src' in o) ex[6] = o.src || ''; if ('want' in o) ex[7] = this.dtShow(o.want); return Object.assign({}, r, { name: o.name, school: o.school, grade: o.grade, gp: o.gp, gpo: o.gpo, rel: o.rel, pr: o.pr, ex }); }).map((r) => { const hold = this.holdOf(r); return Object.assign({}, r, { hold, status: this.stOf(r.enr, hold) }); }).map((r, i, L) => {
-      // 형제/자매(대표 261208): 학생끼리 짝으로 이어 둠 — 한쪽에서 넣으면 다른 쪽에도 보임. 저장 전 새 학생은 고른 목록 그대로
-      if (r.draft) return r; const K = this._sibK || (this._sibK = {}); if (i === 0) { Object.keys(K).forEach((x) => delete K[x]); L.forEach((x) => { if (!x.draft) K[this.rowKey(x)] = x; }); }
-      const k = this.rowKey(r), sib = this.sibPairs().map((p) => p.split('|')).filter((p) => p.includes(k)).map((p) => (p[0] === k ? p[1] : p[0])).filter((x, j, a) => K[x] && a.indexOf(x) === j), ex = (r.ex || []).slice(); ex[9] = sib.map((x) => K[x].name).join(', ');
-      return Object.assign({}, r, { sib, ex }); });
-  }
   cardT(r, a) { if (!a) return ''; const t = this.attrText(r, a); if (!t) return ''; const c = this.SPEC().cols.find((x) => x.name === a) || {}; return c.cardPre ? c.cardPre + ' ' + t : (this.fType(a) === 'date' ? a + ' ' + t : t); }
   hmItems(id) {
     const CF = this.cfgOf(), AT = this.AT(), nm = id === -1 ? this.SPEC().tn : AT[id], close = {};
@@ -1741,15 +1730,15 @@ class Component extends DCLogic {
     if (typeof window !== 'undefined' && window.addEventListener && !this._hv) { this._hv = (e) => { const t = e && e.target, row = t && t.closest ? t.closest('.tbx-row[data-rn]') : null, box = row ? row.parentNode : null; if (this._hvBox) { this._hvBox.querySelectorAll('.tbx-hl,.tbx-ghov').forEach((n) => n.classList.remove('tbx-hl', 'tbx-ghov')); this._hvBox = null; } if (!row || !box) return; this._hvBox = box; row.querySelectorAll('[data-gk]').forEach((c) => { const k = c.getAttribute('data-gk'); if (!k) return; box.querySelectorAll('[data-gk="' + k + '"]').forEach((n) => { n.classList.add('tbx-hl'); if (n.getAttribute('data-gf') === '1') n.classList.add('tbx-ghov'); }); }); }; window.addEventListener('pointermove', this._hv); }
     if (this._kd || typeof window === 'undefined' || !window.addEventListener) return;
     this._kd = (e) => {
-      if (this.amBkKd(e)) return;
+      if (this.HK().amBkKd(e)) return;
       const t = e && e.target; if (t && t.closest && t.closest('[data-ddpop],[data-dd],[data-nw] [role=group]')) return; // 드롭다운·칩 줄 안의 키는 표로 보내지 않음
-      if (t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]')) { if (e.key === 'Escape' && t.closest('[data-nw]') && this.state.aside !== false) this.endNew({ aside: false }); return; }
+      if (t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]')) { if (e.key === 'Escape' && t.closest('[data-nw]') && this.state.aside !== false) this.HK().endNew({ aside: false }); return; }
       if (e && (e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z' || e.key === 'y' || e.key === 'Y')) { const redo = e.key === 'y' || e.key === 'Y' || e.shiftKey; if (this.undoRedo(redo) && e.preventDefault) e.preventDefault(); return; }
       if (this.csKey(e)) return;
       const K = e && e.key; if (!e || !['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Escape', 'Enter'].includes(K)) return;
       const S = this.state;
       // Esc 순서: 인쇄 미리보기 → 메뉴 → 체크 → 보조창
-      if (K === 'Escape') { if (S.prOpen) { this.setState({ prOpen: false }); return; } if (S.mm || S.fm) { this.setState({ mm: null, fm: null }); return; } if (Object.keys(S.sel || {}).length) this.setState({ sel: {}, anc: null }); else if (S.aside !== false && !S.none) this.endNew({ aside: false }); return; }
+      if (K === 'Escape') { if (S.prOpen) { this.setState({ prOpen: false }); return; } if (S.mm || S.fm) { this.setState({ mm: null, fm: null }); return; } if (Object.keys(S.sel || {}).length) this.setState({ sel: {}, anc: null }); else if (S.aside !== false && !S.none) this.HK().endNew({ aside: false }); return; }
       if (S.prOpen) return;
       if (S.none || (S.stab || 0) === 5 || S.row == null) return;
       const fl = this._flat || [], data = this._data || []; if (!fl.length) return;
@@ -1832,7 +1821,7 @@ class Component extends DCLogic {
   }
   isNum(a) { return false; }
   cmpA(x, y, a) { if (this.isNum(a)) return Number(this.attrText(x, a).replace(/[^0-9.-]/g, '')) - Number(this.attrText(y, a).replace(/[^0-9.-]/g, '')); return this.attrText(x, a).localeCompare(this.attrText(y, a), 'ko'); }
-  VLM() { const D = this.stuData(), M = {}; this.AT().forEach((a) => { const u = []; D.slice().sort((x, y) => this.cmpA(x, y, a)).forEach((r) => { const t = this.attrText(r, a); if (t && !u.includes(t)) u.push(t); }); M[a] = u; }); return M; }
+  VLM() { const D = this.rows(), M = {}; this.AT().forEach((a) => { const u = []; D.slice().sort((x, y) => this.cmpA(x, y, a)).forEach((r) => { const t = this.attrText(r, a); if (t && !u.includes(t)) u.push(t); }); M[a] = u; }); return M; }
   // 표·카드 공용 도우미 (C-S08과 같은 부품)
   icn() { const q = (x, y) => 'M' + (x + 1.5) + ' ' + y + 'h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5z'; return { tbl: 'M3 5h18v14H3zM3 10h18M9 5v14', card: q(3, 3) + q(14, 3) + q(3, 14) + q(14, 14) }; }
   nvw(w) { w = w || {}; return { mode: w.mode ?? 0, rh: w.rh ?? 1, wr: w.wr ?? 0, cs: w.cs ?? 1, ct: w.ct ?? 0, cb: w.cb ?? 1 }; }
@@ -1876,13 +1865,13 @@ class Component extends DCLogic {
   ceOptsOf(a, r) { if (typeof this.axOpts === 'function' && typeof this.axKind === 'function') return this.axKind(a) === 'sel' ? this.axOpts(a, r) : [];   // 보조창 드롭다운과 같은 목록
     const nmAx = typeof this.axAT === 'function', X = nmAx && typeof this.AX === 'function' ? (this.AX() || {}) : {}; if ((X.opts || {})[a]) return X.opts[a]; if (a === '상태' && typeof this.TS === 'function') return this.TS();
     // 우선 연락 대상 = 보조창 '우선 연락'과 같은 칸(ed.pr) · 번호가 적힌 보호자만 목록에
-    if (a === '우선 연락 대상' && r && !nmAx) { const e = this.edBuild(r); return this.GK().filter((g) => e.gp[g]).map((g) => (g === '기타' ? (e.rel || '기타') : g)); }
+    if (a === '우선 연락 대상' && r && !nmAx) { const e = this.HK().edBuild(r); return this.HK().GK().filter((g) => e.gp[g]).map((g) => (g === '기타' ? (e.rel || '기타') : g)); }
     const M = this.VLM ? this.VLM() : {}; return (M[a] || []).slice(0, 40); }
   ceRect(el) { if (el) this._ceEl = el; let x = 0, y = 0, w = 160, h = 40, pl = 16, fs = 14; if (el && el.getBoundingClientRect) { const b = el.getBoundingClientRect(), row = el.closest ? el.closest('.tbx-row') : null, rb = row ? row.getBoundingClientRect() : b; x = b.left; y = rb.top; w = Math.max(b.width, 160); h = rb.height;
       if (typeof getComputedStyle !== 'undefined') { const cs = getComputedStyle(el); pl = parseFloat(cs.paddingLeft) || 16; fs = parseFloat(cs.fontSize) || 14; } } return { x, y, w, h, pl, fs }; }   // 칸에 딱 맞춤(대표 261208 노션 참고 "사이즈만 잘 맞춰") — 바깥 3px 옅은 파랑이 칸보다 조금 크게 보이게 함
   // 칸 입력창 ↔ 보조창(대표 261208 "셀의 입력창이 열리면 보조창도 열어서 같은 정보 하이라이트"): 그 줄로 보조창을 열고(정보 탭)
   // 같은 칸 줄(data-ierow = 칸 열쇠)을 보이게 굴림. 강조는 보조창 쪽이 state.ce(k · key)를 보고 그림(data-hi)
-  ceAside(r, k) { const D = this.stuData(), i = D.findIndex((x) => this.rowKey(x) === this.rowKey(r)); if (i < 0) return;
+  ceAside(r, k) { const D = this.rows(), i = D.findIndex((x) => this.rowKey(x) === this.rowKey(r)); if (i < 0) return;
     const S = this.state, o = {}; if (S.row !== i || S.none || S.aside === false) Object.assign(o, { row: i, none: false, aside: true }); if ((S.dtab || 0) !== 0) o.dtab = 0;
     if (Object.keys(o).length) this.setState(o);
     if (typeof document === 'undefined' || typeof setTimeout === 'undefined') return;
@@ -1893,7 +1882,7 @@ class Component extends DCLogic {
     const k = this.cellKey(r, a); if (!k) { this.notice("'" + a + "' 칸은 오른쪽 보조창에서 고칩니다"); return false; }
     if (S.ed && S.ed.key !== this.rowKey(r) && this.edDirty()) { this.notice('보조창에서 고치던 것을 먼저 저장하거나 취소하세요'); return false; }
     if (S.ie) this.ieCancel();
-    const ed = this.edBuild(r); if (!ed || !(k in ed)) { this.notice("'" + a + "' 칸은 오른쪽 보조창에서 고칩니다"); return false; }
+    const ed = this.HK().edBuild(r); if (!ed || !(k in ed)) { this.notice("'" + a + "' 칸은 오른쪽 보조창에서 고칩니다"); return false; }
     const el = e && e.target && e.target.closest ? e.target.closest('[data-colid]') : null, R = this.ceRect(el), x = R.x, y = R.y, w = R.w, h = R.h, pl = R.pl, fs = R.fs;
     if (typeof clearTimeout !== 'undefined') clearTimeout(this._cgT);   // 기다리던 숨은 입력창이 방금 연 입력창을 덮지 않게
     const opts = this.ceOptsOf(a, r), typed = init != null, sel = this.ceIsSel(a);
@@ -1994,12 +1983,12 @@ class Component extends DCLogic {
     this.setState({ ce: null, cv: '', cvErr: '' });
     rows.forEach(([r, line]) => {
       if (r.draft || (S.nwId && r.nid === S.nwId)) { skip += line.length; return; }
-      const key = this.rowKey(r), r2 = this.stuData().find((x) => this.rowKey(x) === key); if (!r2) { skip += line.length; return; }
-      const ed = this.edBuild(r2); if (!ed) { skip += line.length; return; } let ch = 0;
+      const key = this.rowKey(r), r2 = this.rows().find((x) => this.rowKey(x) === key); if (!r2) { skip += line.length; return; }
+      const ed = this.HK().edBuild(r2); if (!ed) { skip += line.length; return; } let ch = 0;
       line.forEach((val, j) => { const a = C[ci0 + j]; if (a == null) { over++; return; } const k = this.cellKey(r2, a); if (!k || !(k in ed)) { skip++; return; }
         const z = this.ceCheck(k, a, val, this.ceOptsOf(a, r2)); if (z.err) { bad++; return; }
         if (String(ed[k] == null ? '' : ed[k]) === z.v) { ok++; return; } ed[k] = z.v; ch++; ok++; if (k === 'name' && r.name === c.rk) nm0 = z.v; });
-      if (ch) { this.setState({ ed, nwu: null }); this.edCommit(); } });
+      if (ch) { this.setState({ ed, nwu: null }); this.HK().edCommit(); } });
     if (nm0) this.setState({ cs: { rk: nm0, a: c.a } });
     const tail = [skip ? skip + '칸은 보조창에서만 고칠 수 있어 건너뜀' : '', bad ? bad + '칸은 꼴이 맞지 않아 건너뜀' : '', over ? over + '칸은 표 밖이라 버림' : ''].filter(Boolean).join(' · ');
     const msg = clear ? (ok ? '칸을 비웠습니다' : '이 칸은 비울 수 없습니다') : (ok ? ok + '칸에 붙여넣었습니다' : '붙여넣은 칸이 없습니다') + (tail ? ' · ' + tail : '');
@@ -2013,7 +2002,7 @@ class Component extends DCLogic {
     else if (k === 'bd') { v = this.fmtBd(v); err = (this.bdInfo(v) || {}).err || ''; }
     else if (k === 'sp') { v = this.fmtPh(v); err = this.phErr(v); }
     else if (k === 'iq' || k === 'want') v = v.replace(/[-/]/g, '.');
-    else if (k === 'pr') { if (!(opts || []).length) err = (this.SPEC().cols.find((x) => x.key === 'pr') || {}).noOpts || ''; else if (!opts.includes(v)) err = '고를 수 있는 값: ' + opts.join(' · '); else if (!this.GK().includes(v)) v = '기타'; }
+    else if (k === 'pr') { if (!(opts || []).length) err = (this.SPEC().cols.find((x) => x.key === 'pr') || {}).noOpts || ''; else if (!opts.includes(v)) err = '고를 수 있는 값: ' + opts.join(' · '); else if (!this.HK().GK().includes(v)) v = '기타'; }
     else if (k.charAt(0) === 'c' && typeof this.axKind === 'function') { const kd = this.axKind(a), X = typeof this.AX === 'function' ? (this.AX() || {}) : {};
       if (kd === 'day') v = v.replace(/[-/]/g, '.');
       if (v && X.newOk && X.newOk[a] === false && (opts || []).length && !opts.includes(v)) err = '고를 수 있는 값: ' + opts.slice(0, 6).join(' · '); }
@@ -2053,13 +2042,13 @@ class Component extends DCLogic {
   ceCancel() { this.setState({ ce: this.ceToGhost(), cv: '', cvErr: '', ceCal: null }); this.ceGhost(); }
   ceCommit() {
     const S = this.state, c = S.ce; if (!c) return true; if (c.ghost) { this.setState({ ce: null }); return true; }
-    const r = this.stuData().find((x) => this.rowKey(x) === c.key); if (!r) { this.ceCancel(); return true; }
-    const ed = this.edBuild(r), old = String(ed[c.k] == null ? '' : ed[c.k]), z = this.ceCheck(c.k, c.a, S.cv, c.opts), v = z.v, err = z.err;
+    const r = this.rows().find((x) => this.rowKey(x) === c.key); if (!r) { this.ceCancel(); return true; }
+    const ed = this.HK().edBuild(r), old = String(ed[c.k] == null ? '' : ed[c.k]), z = this.ceCheck(c.k, c.a, S.cv, c.opts), v = z.v, err = z.err;
     if (String(S.cv == null ? '' : S.cv).trim() === old.trim()) { this.setState({ ce: this.ceToGhost(), cv: '', cvErr: '', ceCal: null }); this.ceGhost(); return true; }   /* 안 바꿨으면 검사 없이 닫음 */
     if (err) { this.setState({ cvErr: err }); return false; }
     this.setState({ ce: this.ceToGhost(), cv: '', cvErr: '', ceCal: null });
     if (v === old) { this.ceGhost(); return true; }
-    ed[c.k] = v; this.setState({ ed, nwu: null }); this.edCommit();
+    ed[c.k] = v; this.setState({ ed, nwu: null }); this.HK().edCommit();
     if (c.k === 'name') this.setState({ cs: { rk: v, a: c.a } });
     this.ceGhost(); return true;
   }
@@ -2070,7 +2059,7 @@ class Component extends DCLogic {
     v.addPick = (e) => { if (this.addBusy()) { this.amOpen(false); this.nwFlash(); return; } this.amOpen(!this.state.am, !!(e && e.detail === 0)); };
     v.amItems = [
       { i: '0', t: '한 명 추가', s: '오른쪽 보조창에서 바로 입력', g: '0', ib: '#F4F3F0', ic: '#2E2D29', d: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6', kOn: true, pick: () => { this.amOpen(false); this.addNew(); } },
-      { i: '1', t: '여러 명 추가', s: '엑셀(.xlsx)·CSV 파일로 한 번에', d: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8v6H8zM12 12v6M8 15h8', g: '1', ib: '#E3F1E8', ic: '#1D6F42', kOn: false, pick: () => { this.amOpen(false); this.bkOpen(); } }
+      { i: '1', t: '여러 명 추가', s: '엑셀(.xlsx)·CSV 파일로 한 번에', d: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8v6H8zM12 12v6M8 15h8', g: '1', ib: '#E3F1E8', ic: '#1D6F42', kOn: false, pick: () => { this.amOpen(false); this.HK().bkOpen(); } }
     ];
     // 임시 저장한 새 학생: 최근 것부터 이어 쓰기
     { const T = ((S.lx || {}).tmp || []).slice().reverse(), ago = (t) => { const m = Math.floor((Date.now() - (t || 0)) / 60000); return m < 1 ? '방금' : m < 60 ? m + '분 전' : Math.floor(m / 60) + '시간 전'; };
@@ -2085,8 +2074,8 @@ class Component extends DCLogic {
   csvRows(s) { const R = []; let row = [], f = '', q = false; for (let i = 0; i < s.length; i++) { const ch = s[i]; if (q) { if (ch === '"') { if (s[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; } else if (ch === '"') q = true; else if (ch === ',') { row.push(f); f = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && s[i + 1] === '\n') i++; row.push(f); R.push(row); row = []; f = ''; } else f += ch; } if (f !== '' || row.length) { row.push(f); R.push(row); } return R; }
   addNew(tk) {
     const S = this.state, cur = S.nwId;
-    if (cur && tk == null) { const D0 = this.stuData(), i0 = D0.findIndex((r) => r.nid === cur); if (i0 >= 0) { this.setState({ row: i0, none: false, aside: true, mm: null, pop: null }); this.nwFocus(); setTimeout(() => this.nwFlash(), 60); return; } }
-    if (cur) this.endNew();
+    if (cur && tk == null) { const D0 = this.rows(), i0 = D0.findIndex((r) => r.nid === cur); if (i0 >= 0) { this.setState({ row: i0, none: false, aside: true, mm: null, pop: null }); this.nwFocus(); setTimeout(() => this.nwFlash(), 60); return; } }
+    if (cur) this.HK().endNew();
     const tab0 = this.state.stab || 0, mvG = [0, 2, 3, 4, 5].includes(tab0), tab = mvG ? 1 : tab0, TS = this.TS();
     if (mvG) { clearTimeout(this._mvT); this.setState({ mv: { j: tab0, l: this.TL()[tab0][0] } }); this.cbFlash(); } else if (this.state.mv) { clearTimeout(this._mvT); this.setState({ mv: null }); }
     const LX = JSON.parse(JSON.stringify(this.state.lx || {})); LX.add = (LX.add || []).slice();
@@ -2096,14 +2085,14 @@ class Component extends DCLogic {
     LX.add = LX.add.filter((x) => !x.draft);
     LX.add.push(Object.assign({ name: '', school: '', grade: '', gender: '', bd: '', sp: '', gp: {}, gpo: [], ge: '어머니', pr: '', iq: this.nowDt(), src: '', want: '', addr: '', hold: false, sib: [] }, from || {}, { nid, draft: true }));
     this.setState({ lx: LX, nwId: nid, stab: tab, mm: null, pop: null, fm: null, prOpen: false, nwu: from ? { any: true } : null });
-    const D = this.stuData(); this.setState({ row: D.findIndex((r) => r.nid === nid), none: false, aside: true, dtab: 0 });
+    const D = this.rows(); this.setState({ row: D.findIndex((r) => r.nid === nid), none: false, aside: true, dtab: 0 });
     this.nwFocus();
   }
   TLabel(i) { return (this.TL()[i] || [''])[0]; }
   TL() { const P = this.SPEC(), L = P.tabs.map((t, i) => [t.label, i]); if (P.chartTab) L.push([P.chartTab, -1]); L.push(['전체', P.tabs.length]); return L; }
   // C-P04c 09: 경로 줄 마지막 칸이 바뀌면 1초 옅은 파랑
   cbFlash() { this.setState({ cbFl: true }); if (typeof setTimeout === 'undefined') return; clearTimeout(this._cbT); this._cbT = setTimeout(() => this.setState({ cbFl: false }), 1000); }
-  mvBack() { const m = this.state.mv; if (!m) return; clearTimeout(this._mvT); this.endNew(); this.setState({ stab: m.j, mv: null, row: 0, none: true, aside: false, sel: {}, anc: null, pop: null, hm: null, mm: null, fm: null }); this.cbFlash(); }
+  mvBack() { const m = this.state.mv; if (!m) return; clearTimeout(this._mvT); this.HK().endNew(); this.setState({ stab: m.j, mv: null, row: 0, none: true, aside: false, sel: {}, anc: null, pop: null, hm: null, mm: null, fm: null }); this.cbFlash(); }
   tabFit() {
     if (typeof document === 'undefined') return;
     const fit = () => document.querySelectorAll('[data-tabl]').forEach((b) => { const t = b.querySelector('[aria-selected="true"]'); if (!t) return; const x = t.offsetLeft + 'px', w = t.offsetWidth + 'px'; if (b.style.getPropertyValue('--tabx') !== x) b.style.setProperty('--tabx', x); if (b.style.getPropertyValue('--tabw') !== w) b.style.setProperty('--tabw', w); if (!b.dataset.r) requestAnimationFrame(() => { b.dataset.r = '1'; }); });
@@ -2118,8 +2107,8 @@ class Component extends DCLogic {
   sk(r) { return this.rowKey(r) || (r && r.name) || ''; }
   // [수정]: 지금 값으로 고칠 판을 만듦(보호자는 칩별 번호로 풀어 둠)
   // 표 칸에서 치는 동안 보조창 같은 칸에 그 글자를 바로 보임(대표 261208 "표에서 입력할 때 보조창에도 표기") — 보이기만, 저장은 Enter 때 한 번. Esc면 원래 값
-  edView(r) { const ed = this.edBuild(r), c = this.state.ce; if (ed && c && !c.ghost && c.k && c.key === this.rowKey(r) && (c.k in ed)) ed[c.k] = this.state.cv == null ? '' : this.state.cv; return ed; }
-  edStart(r) { const ed = this.edBuild(r); this.setState({ ed, nwu: null, dtab: 0 }); this.nwFocus(); }
+  edView(r) { const ed = this.HK().edBuild(r), c = this.state.ce; if (ed && c && !c.ghost && c.k && c.key === this.rowKey(r) && (c.k in ed)) ed[c.k] = this.state.cv == null ? '' : this.state.cv; return ed; }
+  edStart(r) { const ed = this.HK().edBuild(r); this.setState({ ed, nwu: null, dtab: 0 }); this.nwFocus(); }
   edDirty() { const e = this.state.ed; if (!e) return false; const o = JSON.parse(e.orig || '{}'), a = Object.assign({}, e); delete a.orig; delete o.orig; return JSON.stringify(a) !== JSON.stringify(o); }
   nwUp(o) { this.setState({ nwu: Object.assign({}, this.state.nwu || {}, o) }); }
   josa(w, a, b) { const c = String(w || '').charCodeAt(String(w || '').length - 1); if (!(c >= 0xAC00 && c <= 0xD7A3)) return a + '(' + b + ')'; return (c - 0xAC00) % 28 ? a : b; }
@@ -2159,7 +2148,7 @@ class Component extends DCLogic {
       const j = k === 'Home' ? 0 : k === 'End' ? L.length - 1 : Math.max(0, Math.min(L.length - 1, i + (k === 'ArrowRight' ? 1 : -1)));
       if (e.preventDefault) e.preventDefault(); if (L[j] && L[j].focus) L[j].focus(); return;
     }
-    if (k === 'Enter') { const K = this.nwVals(null).nwKey; K(e); }
+    if (k === 'Enter') { const K = this.HK().nwVals(null).nwKey; K(e); }
   }
   // 드롭다운 팝오버(z-index 100): 열린 것 하나만(nwu.sp = 'school' | 'grade'), 바깥 누르면 닫힘
   nwDdPop(key) {
@@ -2170,9 +2159,9 @@ class Component extends DCLogic {
   }
   // 고르면 닫고 다음 칸으로(학교 → 학년 → 성별 …)
   nwDdPick(key, val) {
-    if (key === 'pr') { const a = this.nwCur() || {}; val = this.GK().find((g) => (g === '기타' && a.rel ? a.rel : g) === val) || val; }
+    if (key === 'pr') { const a = this.nwCur() || {}; val = this.HK().GK().find((g) => (g === '기타' && a.rel ? a.rel : g) === val) || val; }
     if (this._spAway && typeof window !== 'undefined') { window.removeEventListener('pointerdown', this._spAway, true); this._spAway = null; }
-    if (key === 'school') this.nwSchool(val); else { if (key === 'rel' && val && !this.relList().includes(val)) { const LX = JSON.parse(JSON.stringify(this.state.lx || {})); LX.rel = (LX.rel || []).concat([val]); this.setState({ lx: LX }); } if (key === 'src' && val && !this.srcList().includes(val)) { const LX = JSON.parse(JSON.stringify(this.state.lx || {})); LX.src = (LX.src || []).concat([val]); this.setState({ lx: LX }); } this.nwSet(key, val); }
+    if (key === 'school') this.HK().nwSchool(val); else { if (key === 'rel' && val && !this.HK().relList().includes(val)) { const LX = JSON.parse(JSON.stringify(this.state.lx || {})); LX.rel = (LX.rel || []).concat([val]); this.setState({ lx: LX }); } if (key === 'src' && val && !this.HK().srcList().includes(val)) { const LX = JSON.parse(JSON.stringify(this.state.lx || {})); LX.src = (LX.src || []).concat([val]); this.setState({ lx: LX }); } this.nwSet(key, val); }
     this.nwUp({ sp: false, spq: '' }); if (this.state.ie === key) { this.ieCommit(); return; }
     if (typeof setTimeout !== 'undefined' && typeof document !== 'undefined') setTimeout(() => { const L = Array.from(document.querySelectorAll('[data-nwname],[data-nwk="1"]')).filter((el) => el.offsetParent !== null), t = document.querySelector('[data-dd="' + key + '"]'), n = L[L.indexOf(t) + 1] || t; if (n && n.focus) n.focus(); }, 30);
   }
@@ -2196,9 +2185,9 @@ class Component extends DCLogic {
       spEmpty: hits.length === 0 && !newOn, spNewOn: newOn, spNewT: "'" + q + "' 새로 추가", spNewA: newOn && ai === items.length - 1 ? '1' : '0', spNewBg: newOn && ai === items.length - 1 ? '#F1F4FB' : 'transparent', spNew: () => this.nwDdPick(key, q) };
   }
   gradesOf(sc) { const c = String(sc || '').slice(-1); if (c === '초') return ['초1', '초2', '초3', '초4', '초5', '초6']; if (c === '중') return ['중1', '중2', '중3']; if (c === '고') return ['고1', '고2', '고3']; return ['초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3']; }
-  sibKey(e) { const k = e && e.key; if (!k || e.isComposing) return; const u = this.state.nwu || {}, open = u.sp === 'sib', L2 = this.sibL2(), si = Math.min(u.spi || 0, Math.max(0, L2.length - 1));
+  sibKey(e) { const k = e && e.key; if (!k || e.isComposing) return; const u = this.state.nwu || {}, open = u.sp === 'sib', L2 = this.HK().sibL2(), si = Math.min(u.spi || 0, Math.max(0, L2.length - 1));
     if (k === 'ArrowDown' || k === 'ArrowUp') { if (e.preventDefault) e.preventDefault(); if (!open) { this.nwUp({ sp: 'sib', spi: 0 }); return; } this.nwUp({ spi: Math.max(0, Math.min(L2.length - 1, si + (k === 'ArrowDown' ? 1 : -1))) }); return; }
-    if (k === 'Enter') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); if (open && L2[si]) this.sibPick(L2[si]); else this.ieCommit(); return; }
+    if (k === 'Enter') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); if (open && L2[si]) this.HK().sibPick(L2[si]); else this.ieCommit(); return; }
     if (k === 'Escape') { if (e.stopPropagation) e.stopPropagation(); if (e.preventDefault) e.preventDefault(); if (open) this.nwDdPop(false); else this.ieCancel(); }
   }
   // (?) 도움말: 누르면 열고 닫음, 바깥을 누르거나 Esc면 닫음(마우스를 올려도 보임 — CSS)
@@ -2212,8 +2201,8 @@ class Component extends DCLogic {
     const S = this.state; if (S.ie === id && !g) return;
     if (S.ie && S.ie !== id && !this.ieCommit()) return;
     const st = { ie: id };
-    if (!this.state.nwId) { const r = this.stuData()[this.state.row] || this._sel0; if (!r || !r.name) return; if (!this.state.ed || this.state.ed.key !== this.rowKey(r)) { st.ed = this.edBuild(r); st.nwu = null; } }
-    if (!this.state.nwId) { const r = this.stuData()[this.state.row] || this._sel0, a = this.lnkCol(r, id), hid = !!a && a !== this.SPEC().tn && !this.visOf(this.cfgOf()).includes(this.AT().indexOf(a)); if (a && !hid) st.cs = { rk: r.name, a, key: this.sk(r) }; else if (hid) { st.cs = null; this._hidRow = r; } if (this.state.ce && this.state.ce.ghost) st.ce = null; if (typeof clearTimeout !== 'undefined') clearTimeout(this._cgT); }   // 표 같은 칸을 고르고 보이게(대표 261208) · 표 숨은 입력창은 치움(스크롤 때 포커스를 가져가지 않게)
+    if (!this.state.nwId) { const r = this.rows()[this.state.row] || this._sel0; if (!r || !r.name) return; if (!this.state.ed || this.state.ed.key !== this.rowKey(r)) { st.ed = this.HK().edBuild(r); st.nwu = null; } }
+    if (!this.state.nwId) { const r = this.rows()[this.state.row] || this._sel0, a = this.lnkCol(r, id), hid = !!a && a !== this.SPEC().tn && !this.visOf(this.cfgOf()).includes(this.AT().indexOf(a)); if (a && !hid) st.cs = { rk: r.name, a, key: this.sk(r) }; else if (hid) { st.cs = null; this._hidRow = r; } if (this.state.ce && this.state.ce.ghost) st.ce = null; if (typeof clearTimeout !== 'undefined') clearTimeout(this._cgT); }   // 표 같은 칸을 고르고 보이게(대표 261208) · 표 숨은 입력창은 치움(스크롤 때 포커스를 가져가지 않게)
     this.setState(st); if (g) this.nwSet('ge', g); if (st.cs) this.csShow(0, 1); else if (this._hidRow) { const hr = this._hidRow; this._hidRow = null; if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(() => this.rowShow('[data-rn="' + hr.name + '"]', (x) => x.name === hr.name, 1)); }   // 숨긴 열 = 칸은 안 고르고 줄만 가운데로
     const DDK = { school: 'school', grade: 'grade', src: 'src', 'gp:기타': 'rel', gender: 'gender', pr: 'pr' }, DD = Object.keys(DDK);
     if (DDK[id]) this.nwDdPop(DDK[id]);
@@ -2231,12 +2220,12 @@ class Component extends DCLogic {
   ieCommit() {
     const S = this.state, id = S.ie; if (!id) return true; const a = this.nwCur();
     if (id === 'name' && a && !String(a.name || '').trim()) { this.ieCancel(); return true; }
-    const V = (id.indexOf('gp:') === 0 ? [[id, 'ph']] : null) || ({ bd: [['bd', 'bd']], sp: [['sp', 'ph']], gp: this.GK().map((x) => ['gp:' + x, 'ph']), iq: [['iq', 'dt']], want: [['want', 'day']] })[id] || [];
+    const V = (id.indexOf('gp:') === 0 ? [[id, 'ph']] : null) || ({ bd: [['bd', 'bd']], sp: [['sp', 'ph']], gp: this.HK().GK().map((x) => ['gp:' + x, 'ph']), iq: [['iq', 'dt']], want: [['want', 'day']] })[id] || [];
     const err = {}; if (a) V.forEach(([k, kind]) => { const m = this.errOf(kind, this.nwVal(a, k)); if (m) err[k] = m; });
     if (Object.keys(err).length) { this.nwUp({ err }); const gk = Object.keys(err).find((k) => k.indexOf('gp:') === 0); if (gk) this.nwSet('ge', gk.slice(3)); return false; }
     this.ieAwayOff(); if (this.state.nwu && this.state.nwu.sp) this.nwDdPop(false);
     if (S.nwId) { this.setState({ ie: null }); return true; }
-    if (S.ed && this.edDirty()) { this.edCommit(); this.setState({ ie: null }); } else this.setState({ ed: null, nwu: null, ie: null });
+    if (S.ed && this.edDirty()) { this.HK().edCommit(); this.setState({ ie: null }); } else this.setState({ ed: null, nwu: null, ie: null });
     return true;
   }
   ieCancel() { this.ieAwayOff(); if (this.state.nwu && this.state.nwu.sp) this.nwDdPop(false); if (this.state.nwId) this.setState({ ie: null }); else this.setState({ ed: null, nwu: null, ie: null }); }
@@ -2298,10 +2287,10 @@ class Component extends DCLogic {
       { label: '복제', sub: '', d: 'M9 9h11v11H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1', pick: go('dup') },
     ].concat(P.rowMenu ? P.rowMenu(r, go) : [], [   // 화면 전용 줄은 명세 rowMenu(줄, go(동작))
       { label: '삭제', sub: '휴지통으로', sep: true, d: 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6', pick: go('del') }]).map((m) => Object.assign({ sep: false, ink: '#1F1E1B' }, m)); }
-  keepAct(fn) { const S0 = this.state, D0 = this.stuData(), r0 = (!S0.none && D0[S0.row]) ? D0[S0.row] : null, an = r0 ? r0.name : null, ak = r0 ? this.rowKey(r0) : ''; fn(); const D1 = this.stuData(); let ai = an ? D1.findIndex((r) => r.name === an) : -1; if (ai < 0 && ak) ai = D1.findIndex((r) => this.rowKey(r) === ak); if (an) this.setState(ai >= 0 ? { row: ai } : { none: true, aside: false }); }
+  keepAct(fn) { const S0 = this.state, D0 = this.rows(), r0 = (!S0.none && D0[S0.row]) ? D0[S0.row] : null, an = r0 ? r0.name : null, ak = r0 ? this.rowKey(r0) : ''; fn(); const D1 = this.rows(); let ai = an ? D1.findIndex((r) => r.name === an) : -1; if (ai < 0 && ak) ai = D1.findIndex((r) => this.rowKey(r) === ak); if (an) this.setState(ai >= 0 ? { row: ai } : { none: true, aside: false }); }
   notice(t, undo, ms) { this.setState({ nt: { t, undo: undo || null } }); if (typeof setTimeout === 'undefined') return; clearTimeout(this._ntT); this._ntT = setTimeout(() => this.setState({ nt: null }), ms || 5000); if (this._ntT && this._ntT.unref) this._ntT.unref(); }
   libAct(act, names) {
-    const S = this.state, prev = S.lx || {}, LX = JSON.parse(JSON.stringify(prev)), D = this.stuData(), n = names.length;
+    const S = this.state, prev = S.lx || {}, LX = JSON.parse(JSON.stringify(prev)), D = this.rows(), n = names.length;
     LX.st = LX.st || {}; LX.del = LX.del || {}; LX.dup = LX.dup || [];
     if (!n) return;
     const one = "'" + (names[0] || this.nwPh()) + "'";
@@ -2315,7 +2304,7 @@ class Component extends DCLogic {
     this.notice(msg, prev);
   }
   dragOk() { return this.cfgOf().so.length === 0; }
-  orderNames() { const ord = this.cfgOf().ord || [], D = this.stuData().map((r) => r.name); return ord.filter((x) => D.includes(x)).concat(D.filter((x) => !ord.includes(x))); }
+  orderNames() { const ord = this.cfgOf().ord || [], D = this.rows().map((r) => r.name); return ord.filter((x) => D.includes(x)).concat(D.filter((x) => !ord.includes(x))); }
   moveItem(name, target, after) {
     if (!this.dragOk()) { this.notice('정렬을 끄면 순서를 바꿀 수 있습니다'); return false; }
     const base = this.orderNames(), a = base.indexOf(name); if (a < 0 || name === target) return false; base.splice(a, 1); let b = base.indexOf(target); if (b < 0) return false; if (after) b++; base.splice(b, 0, name);
@@ -2339,7 +2328,7 @@ class Component extends DCLogic {
   // 인쇄 미리보기 (C-S04 학생 인쇄 틀): 표 · 카드 격자(A4 가로) · 상세 카드(A4 세로, 한 명에 한 장). 대상 = 체크한 학생, 없으면 지금 보이는 전체
   stuPrVals(accent) {
     const S = this.state, CF = this.cfgOf(), AT = this.AT(), gradeC = this.gradeC(), stC = this.stC();
-    const D = this.stuData(), sel = S.sel || {}, DN = D.map((r) => r.name), vis = (this._flat || D).filter((r) => DN.includes(r.name)), visN = vis.map((r) => r.name);
+    const D = this.rows(), sel = S.sel || {}, DN = D.map((r) => r.name), vis = (this._flat || D).filter((r) => DN.includes(r.name)), visN = vis.map((r) => r.name);
     const visK = vis.map((r) => this.sk(r)), chk = D.filter((r) => sel[this.sk(r)]), T = chk.length ? vis.filter((r) => sel[this.sk(r)]).concat(chk.filter((r) => !visK.includes(this.sk(r)))) : vis;
     const mode = S.prM || (this.nvw(CF.vw).mode === 1 ? 'card' : 'table'), isCard = mode === 'card', isDetail = mode === 'detail', isTable = !isCard && !isDetail;
     const on = Object.assign({ head: true, page: true, cover: true, lines: true, info: true, att: true, score: true, counsel: true, memo: true, contact: false }, S.prChk || {});
@@ -2396,7 +2385,7 @@ class Component extends DCLogic {
     const VW = this.vWin(items.length, rowH, !gl.length && CF.vw.wr !== 1 && CF.vw.mode === 0 && !chartTab);
     // 그릴 칸 = 보이는 칸 + 꼬리표·상태처럼 글자 칸보다 키가 큰 칸(줄 높이를 정하므로 늘 그림 — 가로 스크롤해도 글자 위치 그대로)
     const r0 = items.length ? items[0].r : null, visW = !CWn.on ? vis : vis.filter((id, k) => (k >= CWn.a && k < CWn.b) || (r0 && (() => { const c = mkCell0(r0, id); return !c.isX && !c.isN; })()));
-    const trows0 = items.map(it => { const r = it.r, idx = data.indexOf(r); curIt = it; curFirst = it.first; curSpan = it.span; curK = it.k; curBg = (gl.length && it.gIdx % 2 === 1) ? '#F7F9FD' : '#FFFFFF'; const nL = gl.length, bar = 'none'; const cells = (it.k < VW.s || it.k >= VW.e) ? [] : visW.map(id => ({ ...mkCellX(r, id), gc: GC[id] })); return { isRow: true, bar, lc: (nL && it !== items[0] && Array.isArray(it.first) && it.first.some(Boolean)) ? '#D3D1CA' : '#EFEEEB', ...(() => { const first0 = it === items[0]; const E = nL ? it.gs.filter((g, L) => onGs[L] && onGs[L].has(g)).length : 0; const dk = nL && !first0 ? it.first.findIndex(Boolean) : -1; let allx = 48, dx = 48; for (let L = 0; L < nL; L++) allx += WD[L]; if (dk >= 0) for (let L = 0; L < dk; L++) dx += WD[L]; const lx = E > 0 ? 48 : allx, lcol = '#EFEEEB'; const bi = [], bs = [], bp = []; const lay = (col, size, pos) => { bi.push('linear-gradient(' + col + ',' + col + ')'); bs.push(size); bp.push(pos); }; const st = (x) => (x <= 48 ? 0 : x); if (first0) lay(lcol, '100% 1px', '0 0'); else if (dk >= 0) { lay(['#D3D1CA', '#D3D1CA', '#D3D1CA'][dk] || '#D3D1CA', 'calc(100% - ' + st(dx) + 'px) 1px', st(dx) + 'px 0'); if (E > 0 && dx > 48) lay(lcol, dx + 'px 1px', '0 0'); } else lay(lcol, 'calc(100% - ' + st(lx) + 'px) 1px', st(lx) + 'px 0'); return { bi: bi.join(','), br: bi.map(() => 'no-repeat').join(','), bs: bs.join(','), bp: bp.join(',') }; })(), act: act === this.sk(r) && !S.cs, name: r.name, fl: r.nid && (r.nid === S.flashNid || (S.flashSet || {})[r.nid]) ? '1' : '0', bg: isSel(r.name) ? '#E8EDF8' : (nL && it.gIdx % 2 === 1 ? '#F7F9FD' : '#FFFFFF'), bgv: isSel(r.name) ? '#E8EDF8' : (r.nid && (r.nid === S.flashNid || (S.flashSet || {})[r.nid])) ? '#F1F4FB' : 'var(--hb,' + (nL && it.gIdx % 2 === 1 ? '#F7F9FD' : '#FFFFFF') + ')', pick: (e) => { if (this._noClick) return; if (this.state.nwId && r.nid !== this.state.nwId) this.endNew(); let sel = this.state.sel || {}, anc = this.sk(r); const mod = !!(e && (e.shiftKey || e.ctrlKey || e.metaKey)); if (e && e.shiftKey && this.state.anc) { const fl = this._flat || [], a = fl.findIndex((x) => this.sk(x) === this.state.anc), b = fl.findIndex((x) => this.sk(x) === this.sk(r)); if (a >= 0 && b >= 0) { sel = {}; for (let j = Math.min(a, b); j <= Math.max(a, b); j++) sel[this.sk(fl[j])] = true; anc = this.state.anc; } } else if (e && (e.ctrlKey || e.metaKey)) { sel = Object.assign({}, sel); if (sel[this.sk(r)]) delete sel[this.sk(r)]; else sel[this.sk(r)] = true; } const keep = mod || this._csKeep; this._csKeep = false; this.setState({ row: idx, none: false, aside: keep ? (this.state.aside !== false && !this.state.none) : true, sel, anc, mm: null }); }, chk: !!(S.sel || {})[this.sk(r)], no: !(S.sel || {})[this.sk(r)], tog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const n = Object.assign({}, this.state.sel || {}); if (n[this.sk(r)]) delete n[this.sk(r)]; else n[this.sk(r)] = true; this.setState({ sel: n }); }, cells, ...this.rowExtra(r) }; });
+    const trows0 = items.map(it => { const r = it.r, idx = data.indexOf(r); curIt = it; curFirst = it.first; curSpan = it.span; curK = it.k; curBg = (gl.length && it.gIdx % 2 === 1) ? '#F7F9FD' : '#FFFFFF'; const nL = gl.length, bar = 'none'; const cells = (it.k < VW.s || it.k >= VW.e) ? [] : visW.map(id => ({ ...mkCellX(r, id), gc: GC[id] })); return { isRow: true, bar, lc: (nL && it !== items[0] && Array.isArray(it.first) && it.first.some(Boolean)) ? '#D3D1CA' : '#EFEEEB', ...(() => { const first0 = it === items[0]; const E = nL ? it.gs.filter((g, L) => onGs[L] && onGs[L].has(g)).length : 0; const dk = nL && !first0 ? it.first.findIndex(Boolean) : -1; let allx = 48, dx = 48; for (let L = 0; L < nL; L++) allx += WD[L]; if (dk >= 0) for (let L = 0; L < dk; L++) dx += WD[L]; const lx = E > 0 ? 48 : allx, lcol = '#EFEEEB'; const bi = [], bs = [], bp = []; const lay = (col, size, pos) => { bi.push('linear-gradient(' + col + ',' + col + ')'); bs.push(size); bp.push(pos); }; const st = (x) => (x <= 48 ? 0 : x); if (first0) lay(lcol, '100% 1px', '0 0'); else if (dk >= 0) { lay(['#D3D1CA', '#D3D1CA', '#D3D1CA'][dk] || '#D3D1CA', 'calc(100% - ' + st(dx) + 'px) 1px', st(dx) + 'px 0'); if (E > 0 && dx > 48) lay(lcol, dx + 'px 1px', '0 0'); } else lay(lcol, 'calc(100% - ' + st(lx) + 'px) 1px', st(lx) + 'px 0'); return { bi: bi.join(','), br: bi.map(() => 'no-repeat').join(','), bs: bs.join(','), bp: bp.join(',') }; })(), act: act === this.sk(r) && !S.cs, name: r.name, fl: r.nid && (r.nid === S.flashNid || (S.flashSet || {})[r.nid]) ? '1' : '0', bg: isSel(r.name) ? '#E8EDF8' : (nL && it.gIdx % 2 === 1 ? '#F7F9FD' : '#FFFFFF'), bgv: isSel(r.name) ? '#E8EDF8' : (r.nid && (r.nid === S.flashNid || (S.flashSet || {})[r.nid])) ? '#F1F4FB' : 'var(--hb,' + (nL && it.gIdx % 2 === 1 ? '#F7F9FD' : '#FFFFFF') + ')', pick: (e) => { if (this._noClick) return; if (this.state.nwId && r.nid !== this.state.nwId) this.HK().endNew(); let sel = this.state.sel || {}, anc = this.sk(r); const mod = !!(e && (e.shiftKey || e.ctrlKey || e.metaKey)); if (e && e.shiftKey && this.state.anc) { const fl = this._flat || [], a = fl.findIndex((x) => this.sk(x) === this.state.anc), b = fl.findIndex((x) => this.sk(x) === this.sk(r)); if (a >= 0 && b >= 0) { sel = {}; for (let j = Math.min(a, b); j <= Math.max(a, b); j++) sel[this.sk(fl[j])] = true; anc = this.state.anc; } } else if (e && (e.ctrlKey || e.metaKey)) { sel = Object.assign({}, sel); if (sel[this.sk(r)]) delete sel[this.sk(r)]; else sel[this.sk(r)] = true; } const keep = mod || this._csKeep; this._csKeep = false; this.setState({ row: idx, none: false, aside: keep ? (this.state.aside !== false && !this.state.none) : true, sel, anc, mm: null }); }, chk: !!(S.sel || {})[this.sk(r)], no: !(S.sel || {})[this.sk(r)], tog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const n = Object.assign({}, this.state.sel || {}); if (n[this.sk(r)]) delete n[this.sk(r)]; else n[this.sk(r)] = true; this.setState({ sel: n }); }, cells, ...this.rowExtra(r) }; });
     items.forEach((it, i) => { it.tr = trows0[i]; }); const trows = VW.on ? trows0.slice(VW.s, VW.e) : trows0;
     const tcols = visW.map(id => ({ id, gc: GC[id], label: id === -1 ? this.SPEC().tn : AT[id], ink: drag === id ? '#1F1E1B' : '#6B6962', bg: drag === id ? '#E8EDF8' : 'transparent', down: this.colDown(id), rsDown: this.colResize(id), rsBg: S.colRs === id ? '#2F4FA8' : '#CFCCC5', ...fx(id), zi: (S.hm === id && drag == null) ? 8 : fx(id).zi, menu: S.hm === id && drag == null, hmItems: this.hmItems(id), stop: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); } }));
     this._flat = items.map((it) => it.r); this._data = data; this._csCols = vis.map((id) => (id === -1 ? this.SPEC().tn : AT[id])); { let x0 = 48; const M = {}; vis.forEach((id) => { const w = this.cw(CF, id); M[id === -1 ? this.SPEC().tn : AT[id]] = [x0, w]; x0 += w; }); this._csX = M; } this.initKeys();
@@ -2521,14 +2510,14 @@ class Component extends DCLogic {
   }
   headApply(v) {
     const S = this.state, accent = v.accent, IC = this.icn();
-    { const TL = this.TL(); const cur = S.stab || 0; v.tabs = TL.map(([label, k], j) => { const on = cur === j; return { label: k >= 0 ? label + ' ' + v.statusTabs[k].count : label, ip: k === -1 ? 'M18 20V10M12 20V4M6 20v-6' : ((this.cfgOf(j).vw.mode === 1) ? IC.card : IC.tbl), on, k: String(j), disp: (S.tHide || []).includes(j) && !on ? 'none' : 'inline-flex', line: 'transparent', ink: on ? '#1F1E1B' : '#6B6962', weight: on ? 700 : 500, pick: () => { if (j !== cur) this.cbFlash(); clearTimeout(this._mvT); this.endNew(); this.setState({ mv: null, stab: j, row: 0, none: true, aside: false, sel: {}, anc: null, pop: null, hm: null, mm: null, fm: null }); } }; }); v.tools = this.headTools(accent); v.sbTools = this.sbTools(accent); v.sbOn = this.sbOn();
+    { const TL = this.TL(); const cur = S.stab || 0; v.tabs = TL.map(([label, k], j) => { const on = cur === j; return { label: k >= 0 ? label + ' ' + v.statusTabs[k].count : label, ip: k === -1 ? 'M18 20V10M12 20V4M6 20v-6' : ((this.cfgOf(j).vw.mode === 1) ? IC.card : IC.tbl), on, k: String(j), disp: (S.tHide || []).includes(j) && !on ? 'none' : 'inline-flex', line: 'transparent', ink: on ? '#1F1E1B' : '#6B6962', weight: on ? 700 : 500, pick: () => { if (j !== cur) this.cbFlash(); clearTimeout(this._mvT); this.HK().endNew(); this.setState({ mv: null, stab: j, row: 0, none: true, aside: false, sel: {}, anc: null, pop: null, hm: null, mm: null, fm: null }); } }; }); v.tools = this.headTools(accent); v.sbTools = this.sbTools(accent); v.sbOn = this.sbOn();
       v.tsIcOn = !S.tsOn && cur !== 5; v.tsOpen = () => this.tsOpen(); v.tsIcC = (S.tsq || '').trim() ? '#C9721A' : '#6B6962';
       v.tsKey = (e) => { if (!e || e.key !== 'Escape') return; if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); if ((this.state.tsq || '').trim()) this.setState({ tsq: '' }); else this.tsClose(true); };
       { const H = (S.tHide || []).filter((j) => j !== cur); v.tmOn = H.length > 0; v.tmN = H.length; v.tmOpen = !!S.tmOpen && H.length > 0; v.tmExp = v.tmOpen ? 'true' : 'false'; v.tmTog = () => this.tmTog(); v.tmItems = H.map((j) => { const t = v.tabs[j]; return { label: t.label, ip: t.ip, pick: () => { this.setState({ tmOpen: false }); t.pick(); } }; }); }
       if (!this._tfQ && typeof setTimeout !== 'undefined') this._tfQ = setTimeout(() => { this._tfQ = 0; this.tabsFit(); }, 0);
       v.crumbA = v.crumbA + ' › ' + v.crumbB; v.crumbB = TL[cur][0]; v.cbBg = S.cbFl ? '#E8EDF8' : 'transparent'; v.addTipOn = [0, 2, 3, 4, 5].includes(cur);
       const m = S.mv; v.mvOn = !!m; v.mvBack = () => this.mvBack(); v.mvBackT = m ? m.l + ' 탭으로 돌아가기' : ''; }
-    v.addPick = () => this.addNew(); this.amVals(v); this.ceVals(v); this.bkVals(v, accent);
+    v.addPick = () => this.addNew(); this.amVals(v); this.ceVals(v); this.HK().bkVals(v, accent);
     // 카드 열 수: auto-fill(최소 폭 유지) — 보조창이 열리면 열 수가 줄어 이름이 잘리지 않음. 방향키 이동용 추정값
     { const W = Math.min(S.vw || 1920, 1920), gw = W - (v.sideW || 281) - (v.chatW || 340) - (v.asideDisp === 'flex' ? 380 : 0) - 56 + 16 - (v.cardInd || 0), mn = v.cardMin || 190; this._cols = Math.max(1, Math.floor((gw + 8) / (mn + 8))); v.cols = this._cols; }
     {
@@ -2617,6 +2606,20 @@ class Component extends DCLogic {
   // ▲표:코드
 
   // ○학생 — 학생 표만 쓰는 변형: 새 학생 입력 · 일괄 추가(엑셀) · 등록→상태 · 형제 · 알림톡
+  stuData() {
+    const X = this.state.lx || {}, del = X.del || {};
+    const D = this.enrMix(this.stuData0());
+    (X.dup || []).forEach((d) => { const i = D.findIndex((r) => r.name === d.src); if (i >= 0) D.splice(i + 1, 0, Object.assign({}, D[i], { k0: 'dup:' + d.name, name: d.name, ex: D[i].ex.slice(), reg: '등록 전', regCount: 0, att: '해당 없음', enr: [], hold: false })); });
+    // 새 학생: 저장 전(draft)은 늘 맨 끝 하나 — 표·개수에는 안 들어가고 보조창에만 보임
+    (X.add || []).forEach((a) => { D.push(Object.assign({}, a, { status: '신규문의', enr: [], reg: '등록 전', regCount: 0, att: '해당 없음', ex: [a.gender || '', this.bdInfo(a.bd).ymd || '', a.sp || '', a.pp || '', a.pr || '', this.dtShow(a.iq || ''), a.src || '', this.dtShow(a.want || ''), a.addr || '', ''] })); });
+    // 정보 고치기 덧씌움(LX.ed[열쇠]) — 예시 학생은 처음 이름, 새 학생은 nid가 열쇠
+    const ED = X.ed || {};
+    return D.filter((r) => (r.nid ? !del['nid:' + r.nid] : !del[r.name])).map((r) => { const o = ED[this.rowKey(r)]; if (!o) return r; const ex = (r.ex || []).slice(); ex[0] = o.gender || ''; ex[1] = this.bdInfo(o.bd).ymd || ''; ex[2] = o.sp || ''; ex[3] = o.pp || ''; ex[4] = o.pr || ''; if ('iq' in o) ex[5] = this.dtShow(o.iq); if ('addr' in o) ex[8] = o.addr || ''; if ('src' in o) ex[6] = o.src || ''; if ('want' in o) ex[7] = this.dtShow(o.want); return Object.assign({}, r, { name: o.name, school: o.school, grade: o.grade, gp: o.gp, gpo: o.gpo, rel: o.rel, pr: o.pr, ex }); }).map((r) => { const hold = this.holdOf(r); return Object.assign({}, r, { hold, status: this.stOf(r.enr, hold) }); }).map((r, i, L) => {
+      // 형제/자매(대표 261208): 학생끼리 짝으로 이어 둠 — 한쪽에서 넣으면 다른 쪽에도 보임. 저장 전 새 학생은 고른 목록 그대로
+      if (r.draft) return r; const K = this._sibK || (this._sibK = {}); if (i === 0) { Object.keys(K).forEach((x) => delete K[x]); L.forEach((x) => { if (!x.draft) K[this.rowKey(x)] = x; }); }
+      const k = this.rowKey(r), sib = this.sibPairs().map((p) => p.split('|')).filter((p) => p.includes(k)).map((p) => (p[0] === k ? p[1] : p[0])).filter((x, j, a) => K[x] && a.indexOf(x) === j), ex = (r.ex || []).slice(); ex[9] = sib.map((x) => K[x].name).join(', ');
+      return Object.assign({}, r, { sib, ex }); });
+  }
   // 학생 명세(공용 표가 읽는 값 — 이 화면이 표에 주는 것은 여기 한 곳). 열 종류: text · date · sel · num
   SPEC() { return this._spec || (this._spec = {
     noun: '학생', unit: '명', tn: '이름', asideLabel: '학생 상세 서랍', asideVals: (v, c) => this.stuAside(v, c),
@@ -2627,6 +2630,9 @@ class Component extends DCLogic {
       { label: '등록 보류', status: '등록 보류', color: '#8A4A0B' },
       { label: '퇴원', status: '퇴원', color: '#6B6962' }],
     chartTab: '학생 현황',
+    rows: () => this.stuData(),   // 줄 데이터(지금은 예시 + 브라우저 저장)
+    // 표가 부르는 화면 전용 동작(줄 고치기 · 새 학생 · 일괄 추가 · 고르기 목록)
+    hooks: { endNew: (...a) => this.endNew(...a), edBuild: (...a) => this.edBuild(...a), GK: (...a) => this.GK(...a), edCommit: (...a) => this.edCommit(...a), amBkKd: (...a) => this.amBkKd(...a), bkOpen: (...a) => this.bkOpen(...a), nwVals: (...a) => this.nwVals(...a), nwSchool: (...a) => this.nwSchool(...a), relList: (...a) => this.relList(...a), srcList: (...a) => this.srcList(...a), sibL2: (...a) => this.sibL2(...a), sibPick: (...a) => this.sibPick(...a), bkVals: (...a) => this.bkVals(...a) },
     // 인쇄: 민감 열(경고) · 상세 카드 부제 · 상세 카드 묶음(고를 수 있는 상자 boxes)
     print: {
       sens: /연락처|주소|우선 연락/,
