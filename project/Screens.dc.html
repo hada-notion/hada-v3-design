@@ -1190,7 +1190,7 @@ class Component extends DCLogic {
         cur = { heads, cards: [], addOn: false, gridOn: false, ind: nL ? (nL - 1) * 16 : 0, pt: sL === 0 ? 24 : 6, lcOn: false, lcS: '0' }; secs.push(cur);
         if (LC && LC.gD && heads.length) { const d = this.dParse(this.attrText(r, LC.gD)); Object.assign(cur, { lcOn: true, lcS: '1', heads: [], pt: 0, ind: 0, lcT: d ? (d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() + '년 ' : '') + (d.getMonth() + 1) + '월 ' + d.getDate() + '일' : heads[0].label, lcSub: d ? '일월화수목금토'[d.getDay()] + '요일' : heads[0].n, lcInk: d && d.getDay() === 0 ? '#C2410C' : '#1F1E1B' }); }   /* D 날짜로 묶음 = 왼쪽 날짜 칸 */
       }
-      const l0 = visA.filter((a) => this.fType(a) !== 'img').filter((a) => (LC ? ![LC.pre, LC.val, LC.gD, LC.badge ? '' : LC.badgeCol].includes(a) : (a !== coverTop && a !== coverBot))).map((a) => ({ t: this.cardT(r, a), ink: a === '상태' ? (stC[r.status] || '#6B6962') : '#6B6962' })).filter((l) => l.t);
+      const l0 = visA.filter((a) => this.fType(a) !== 'img').filter((a) => (LC ? ![LC.pre, LC.val, LC.gD, LC.badge ? '' : LC.badgeCol].includes(a) : (a !== coverTop && a !== coverBot))).map((a) => ({ t: this.cardT(r, a), ink: this.isBadge(a) ? (stC[r.status] || '#6B6962') : '#6B6962' })).filter((l) => l.t);
       const lines = !LC && l0.length > 4 ?   /* 목록은 한 줄이라 칸 수를 자르지 않음 */ l0.slice(0, 3).concat([{ t: '외 ' + (l0.length - 3) + '칸', ink: '#9A978F' }]) : l0;
       const isAct = act === this.sk(r), isChk = !!sel[this.sk(r)], tr = it.tr || {}, gc = this.coverOf(r);
       const top = this.cardT(r, coverTop), bot = this.cardT(r, coverBot);
@@ -1262,6 +1262,7 @@ class Component extends DCLogic {
       icoPImgOn: !!ic, icoPImgT: im ? (cur === 'img' ? '그림 쓰는 중' : ic + ' 그림으로') : ic + ' 그림 넣고 쓰기', icoPImg: () => { if (im) set('img'); else { this.HK().icoSet(r, 'img'); close(); this.imgPick(r); } },
       icoPReset: () => set('') };
   }
+  isBadge(a) { return !!(this.COLS().find((c) => c.name === a) || {}).badge; }   /* 상태 배지 열 = 명세 열 badge(칸 이름으로 찾지 않음) */
   imgCols() { return this.COLS().filter((c) => c.type === 'img').map((c) => c.name); }
   imgPick(r) { if (typeof document === 'undefined' || !document.createElement) return; if (!this.HK().imgSet) { this.notice('이 메뉴는 그림을 넣지 않습니다'); return; } const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.onchange = () => { const fl = i.files && i.files[0]; if (fl) this.imgRead(fl, r); }; i.click(); }
   imgRead(fl, r) {   /* 그림 파일 → 긴 변 800px JPEG(흰 바탕) → 메뉴 hooks.imgSet */
@@ -1284,7 +1285,7 @@ class Component extends DCLogic {
   lstRow(LC, r, vMax, vSum, numOf, stC) {   /* 목록 한 줄의 앞 칸 · 표시 · 값 · 배지 */
     if (!LC) return { preOn: false, pre: '', mk: 'chip', vS: '0', vOn: false, vW: 0, val: '', pct: '', bdOn: false, bd: '', bdBg: '' };
     const pre = LC.pre ? this.attrText(r, LC.pre) : '', x = LC.val ? numOf(r) : 0;
-    let bd = null; if (LC.badge) bd = LC.badge(r); else if (LC.badgeCol) { const t = this.attrText(r, LC.badgeCol); if (t) bd = [t, LC.badgeCol === '상태' && stC[r.status] ? stC[r.status] + '22' : '#EFEEEB']; }
+    let bd = null; if (LC.badge) bd = LC.badge(r); else if (LC.badgeCol) { const t = this.attrText(r, LC.badgeCol); if (t) bd = [t, stC[r.status] ? stC[r.status] + '22' : '#EFEEEB']; }
     return { preOn: !!LC.pre, pre: pre || '-', mk: LC.mark, vS: LC.val ? '1' : '0', vOn: !!LC.val, vW: vMax ? Math.round(x / vMax * 100) : 0, val: LC.val ? (this.attrText(r, LC.val) || '0') : '', pct: vSum ? Math.round(x / vSum * 100) + '%' : '', bdOn: !!bd, bd: bd ? bd[0] : '', bdBg: bd ? bd[1] : '' };
   }
   dParse(t) { const m = String(t || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
@@ -1456,9 +1457,9 @@ class Component extends DCLogic {
     if (typeof this.axAT === 'function') { if (typeof this.axRo === 'function' && this.axRo(a)) return null; const i = this.axAT(r).indexOf(a); return i >= 0 ? 'c' + i : null; }
     const c = this.COLS().find((x) => x.name === a); return (c && c.key) || null;   // 고칠 수 있는 칸 = 명세 열에 key가 있는 칸
   }
-  ceIsSel(a) { if (typeof this.axKind === 'function') return this.axKind(a) === 'sel'; return a === '상태' || (typeof this.fType === 'function' && this.fType(a) === 'sel'); }
+  ceIsSel(a) { if (typeof this.axKind === 'function') return this.axKind(a) === 'sel'; return this.isBadge(a) || (typeof this.fType === 'function' && this.fType(a) === 'sel'); }
   ceOptsOf(a, r) { if (typeof this.axOpts === 'function' && typeof this.axKind === 'function') return this.axKind(a) === 'sel' ? this.axOpts(a, r) : [];   // 보조창 드롭다운과 같은 목록
-    const nmAx = typeof this.axAT === 'function', X = nmAx && typeof this.AX === 'function' ? (this.AX() || {}) : {}; if ((X.opts || {})[a]) return X.opts[a]; if (a === '상태' && typeof this.TS === 'function') return this.TS();
+    const nmAx = typeof this.axAT === 'function', X = nmAx && typeof this.AX === 'function' ? (this.AX() || {}) : {}; if ((X.opts || {})[a]) return X.opts[a]; if (this.isBadge(a) && typeof this.TS === 'function') return this.TS();   /* 상태 배지 열(명세 badge) = 탭 상태 값 */
     // 우선 연락 대상 = 보조창 '우선 연락'과 같은 칸(ed.pr) · 번호가 적힌 보호자만 목록에
     if (a === '우선 연락 대상' && r && !nmAx) { const e = this.HK().edBuild(r); return this.HK().GK().filter((g) => e.gp[g]).map((g) => (g === '기타' ? (e.rel || '기타') : g)); }
     const M = this.VLM ? this.VLM() : {}; return (M[a] || []).slice(0, 40); }
