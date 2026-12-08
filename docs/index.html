@@ -1201,7 +1201,7 @@ html{-webkit-text-size-adjust:100%}
     const r = mkRows(H.sends).find((x) => H.sends.rowKey(x) === t.id); if (!r) return { title: '알림톡', back: true, body: '<div class="m-empty">이 발송 기록을 찾지 못했어요.</div>' };
     const s = mkRows(H.stu).find((x) => x.name === fv(r, '학생')), cls = s ? (s.enr || []).map((e) => e[0]).join(', ') : '';
     const body = '<div class="m-kv"><span>받는 사람</span><span>' + esc(fv(r, '받는 사람')) + '</span></div><div class="m-kv"><span>종류</span><span>' + esc(fv(r, '종류')) + ' · ' + esc(fv(r, '보낸 날')) + ' 실패</span></div><div class="m-kv"><span>보낸 사람</span><span>' + esc(fv(r, '보낸 사람')) + '</span></div>' +
-      '<div class="m-kk"><small>알림톡 도착 · 새봄학원</small><div class="m-kkc"><div>알림톡</div><div><b style="font-size:15px">' + esc(r.name.replace(/ 알림$/, '')) + '</b><div><b style="font-size:12px;color:#4A4842">[기본 정보]</b><br>• 학생: ' + esc(fv(r, '학생')) + (cls ? '<br>• 클래스: ' + esc(cls) : '') + '</div></div></div></div>';
+      '<div class="m-kk"><small>알림톡 도착 · 하다학원</small><div class="m-kkc"><div>알림톡</div><div><b style="font-size:15px">' + esc(r.name.replace(/ 알림$/, '')) + '</b><div><b style="font-size:12px;color:#4A4842">[기본 정보]</b><br>• 학생: ' + esc(fv(r, '학생')) + (cls ? '<br>• 클래스: ' + esc(cls) : '') + '</div></div></div></div>';
     return { title: '알림톡 미리보기', back: true, body, act: '<button type="button" class="m-btn m-kko" data-a="kkGo" data-v="' + esc(t.id) + '">' + IC(P.send, 18) + '다시 보내기</button>' };
   };
 
@@ -1211,7 +1211,7 @@ html{-webkit-text-size-adjust:100%}
     let G = {}; try { G = JSON.parse(localStorage.getItem('hada-v3-app') || '{}') || {}; } catch (e) {}
     const isT = (() => { try { return localStorage.getItem('hada-v3-role') === '강사'; } catch (e) { return false; } })();
     const BR = { 0: '본관', 1: '2관', '-1': '전체 관' };
-    let body = '<div class="m-row"><span class="m-l"><span style="width:40px;height:40px;border-radius:20px;background:#2F4FA8;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700">강</span></span><span class="m-m"><span class="m-n">강하다 · ' + (isT ? '강사' : '관리자') + '</span><span class="m-s">새봄학원 · ' + esc(BR[G.br] || '본관') + '</span></span></div>';
+    let body = '<div class="m-row"><span class="m-l"><span style="width:40px;height:40px;border-radius:20px;background:#2F4FA8;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700">강</span></span><span class="m-m"><span class="m-n">강하다 · ' + (isT ? '강사' : '관리자') + '</span><span class="m-s">하다학원 · ' + esc(BR[G.br] || '본관') + '</span></span></div>';
     MENU.forEach(([g, items]) => {
       body += '<div class="m-sec">' + esc(g) + '</div>' + items.filter(([n]) => !(isT && g === '매뉴얼' && n === '관리자')).map(([n, d]) => { const k = g + '/' + n, mob = MOB[k];
         return '<button type="button" class="m-row m-r1" data-a="mn" data-v="' + esc(k) + '"><span class="m-l" style="color:#4A4842">' + IC(d, 18) + '</span><span class="m-m"><span class="m-n" style="font-weight:500">' + esc(n) + '</span></span><span class="m-r">' + (mob ? '' : '<span style="font-size:12px">PC</span>') + IC(P.right, 16) + '</span></button>'; }).join('');
