@@ -1098,10 +1098,10 @@ class Component extends DCLogic {
     const count = (t) => t === '전체' ? data.length : data.filter((d) => d.status === t).length;
     const v = Object.assign({ accent }, TB.vals);
     v.statusTabs = TS.concat(['전체']).map((label) => ({ label, count: count(label) }));
-    v.addNew = () => this.addNew(); v.addPick = v.addNew; v.addLabel = '+ 학생 추가'; v.addTile = '새 학생';
+    v.addNew = () => this.addNew(); v.addPick = v.addNew; v.addLabel = '+ ' + this.SPEC().noun + ' 추가'; v.addTile = '새 학생';
     // 카드 보기 (C-S08 카드 부품 · 띠 표지): 표와 같은 필터·정렬·묶음·표시할 정보로 그린다
     const AT = this.AT(), visA = this.visOf(CF).filter((id) => id !== -1).map((id) => AT[id]);
-    const VW = this.nvw(CF.vw), coverTop = VW.ct >= 0 ? AT[VW.ct] : null, coverBot = VW.cb >= 0 ? AT[VW.cb] : null, unit = '명';
+    const VW = this.nvw(CF.vw), coverTop = VW.ct >= 0 ? AT[VW.ct] : null, coverBot = VW.cb >= 0 ? AT[VW.cb] : null, unit = this.SPEC().unit;
     const act = (!S.none && data[S.row]) ? this.sk(data[S.row]) : null, sel = S.sel || {}, gl = CF.gr.map((i) => AT[i]), nL = gl.length, FS = [14, 13, 12];
     let secs = []; let cur = null;
     TB.items.forEach((it) => {
@@ -1123,16 +1123,16 @@ class Component extends DCLogic {
     v.cardSecs = secs; v.cardMin = [150, 190, 250][VW.cs] || 190; v.cardInd = nL ? (nL - 1) * 16 : 0;
     this._cgrid = secs.filter((g) => g.cards.length).map((g) => g.cards.map((c) => c.name));
     // 빈 화면: 필터·검색 결과 0명 / 이 탭에 학생 0명 (C-S13 상태 부품 모양)
-    const q = (S.tsq || '').trim(), nf = CF.fl.rules.length, TN = ['재원생', '신규문의', '수강 예정', '등록 보류', '퇴원', '학생 현황', '전체'][stab];
+    const q = (S.tsq || '').trim(), nf = CF.fl.rules.length, TN = this.TLabel(stab);
     // 빈 탭 = 카드 없이 빈 표(머리 칸 + 회색 한 줄 + [+ 새로 만들기]) — 노션처럼(대표 261208). 검색·필터 0줄도 표 안 한 줄 + '전체 해제'(C-P13). 안내 카드는 카드 보기에서만
     const em0 = !chartTab && shown.length === 0, emLine = em0 && !!v.tblOn;
     v.emLineOn = emLine; v.emptyOn = em0 && !emLine; if (v.emptyOn) { v.tblOn = false; v.cardsOn = false; }
     v.emLineT = (q || nf) ? '검색·필터에 맞는 줄이 없습니다' : TN + ' 탭이 비어 있습니다'; v.emLineX = !!(q || nf);
-    if (base.length === 0) Object.assign(v, { emIc: 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', emTitle: '아직 학생이 없습니다', emSub: TN + ' 탭에 학생이 없습니다. 첫 학생을 추가해 시작하세요.', emBtn: '+ 학생 추가', emBd: '0', emBg: accent, emInk: '#FFFFFF', emAct: () => this.addNew() });
-    else Object.assign(v, { emIc: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35', emTitle: '조건에 맞는 학생이 없습니다', emSub: '걸린 조건: ' + [q ? "검색어 '" + q + "'" : '', nf ? '필터 ' + nf + '개' : ''].filter(Boolean).join(' · '), emBtn: '필터 지우기', emBd: '1px solid #CFCCC5', emBg: '#FFFFFF', emInk: '#1F1E1B', emAct: () => { this.setCfg({ fl: { m: CF.fl.m, rules: [] } }, { tsq: '' }); this.flash('검색·필터를 지웠습니다'); } });
+    if (base.length === 0) Object.assign(v, { emIc: 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', emTitle: '아직 ' + this.SPEC().noun + this.josa(this.SPEC().noun, '이', '가') + ' 없습니다', emSub: TN + ' 탭에 ' + this.SPEC().noun + this.josa(this.SPEC().noun, '이', '가') + ' 없습니다. 첫 ' + this.SPEC().noun + this.josa(this.SPEC().noun, '을', '를') + ' 추가해 시작하세요.', emBtn: '+ ' + this.SPEC().noun + ' 추가', emBd: '0', emBg: accent, emInk: '#FFFFFF', emAct: () => this.addNew() });
+    else Object.assign(v, { emIc: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35', emTitle: '조건에 맞는 ' + this.SPEC().noun + this.josa(this.SPEC().noun, '이', '가') + ' 없습니다', emSub: '걸린 조건: ' + [q ? "검색어 '" + q + "'" : '', nf ? '필터 ' + nf + '개' : ''].filter(Boolean).join(' · '), emBtn: '필터 지우기', emBd: '1px solid #CFCCC5', emBg: '#FFFFFF', emInk: '#1F1E1B', emAct: () => { this.setCfg({ fl: { m: CF.fl.m, rules: [] } }, { tsq: '' }); this.flash('검색·필터를 지웠습니다'); } });
     // 선택 막대: 하나 이상 체크하면 아래 가운데에 뜸 (메시지 보내기는 예시 알림만, 실제 발송 없음)
     { const names = data.filter((r) => sel[this.sk(r)]).map((r) => r.name), n = names.length;
-      v.barOn = n > 0 && !chartTab; v.barText = n + '명 선택'; v.cardsPb = n ? 84 : 24; v.tblMb = n ? 84 : 24;
+      v.barOn = n > 0 && !chartTab; v.barText = n + this.SPEC().unit + ' 선택'; v.cardsPb = n ? 84 : 24; v.tblMb = n ? 84 : 24;
       v.barActs = [{ label: '인쇄', d: 'M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z', pick: () => this.openPrint() }, { label: '메시지 보내기', d: 'M22 2 11 13M22 2l-7 20-4-9-9-4z', pick: () => this.flash(n + '명 메시지 보내기 · 실제로 보내지 않습니다') }, { label: '휴지통', d: 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6', pick: () => this.libAct('del', names) }];
       v.barClear = () => this.setState({ sel: {}, anc: null }); }
     // 학생 상세 서랍 (등록·시간표·학습기록·수강료) + 새 학생 상태
@@ -1145,7 +1145,7 @@ class Component extends DCLogic {
     // 탭(대표 261208): 정보 · 메모 · 등록 · 시간표 · 학습기록 · 수강료 — 학생을 열면 정보부터
     const dtabs = ['정보', '기록', '등록', '알림톡'];
     // 틀↔화면 약속: 줄 수 · 보조창 · 채팅에 넘길 줄 — 이 화면이 틀에 주는 정보는 여기 한 곳
-    v.page = { count: TB.count, aside: { on: asideOn, label: '학생 상세 서랍', close: () => this.endNew({ aside: false, none: true }) }, chat: { row: !S.none && this._actName ? (sel0.name || this._actName) : null } };   // 채팅 줄 스레드 이름 = 학생 이름(줄 열쇠가 보이던 것)
+    v.page = { count: TB.count, aside: { on: asideOn, label: this.SPEC().asideLabel, close: () => this.endNew({ aside: false, none: true }) }, chat: { row: !S.none && this._actName ? (sel0.name || this._actName) : null } };   // 채팅 줄 스레드 이름 = 학생 이름(줄 열쇠가 보이던 것)
     const ceNm = S.ce && !S.ce.ghost && S.ce.k === 'name' && S.ce.key === this.rowKey(sel0) ? String(S.cv || '') : null;   // 표 이름 칸에서 치는 동안 보조창 머리 이름도 같이
     v.sel = Object.assign({}, sel0, ceNm != null ? { name: ceNm || sel0.name } : {}, { sink: stC[sel0.status] || '#6B6962', sbg: ({ '재원': '#DDF1E3', '신규문의': '#E1EAFB', '수강 예정': '#E1EAFB', '등록 보류': '#FDEBD9', '퇴원': '#EFEEEB' })[sel0.status] || '#EFEEEB', sub: [sel0.school, sel0.grade].filter(Boolean).join(' · ') || '-', phone: this.attrText(sel0, '학생 연락처') || '-' });
     v.drawerTabs = dtabs.map((label, i) => ({ label, on: dtab === i, line: dtab === i ? accent : 'transparent', ink: dtab === i ? '#1F1E1B' : '#6B6962', weight: dtab === i ? 700 : 500, pick: () => this.setState({ dtab: i }) }));
@@ -1173,9 +1173,10 @@ class Component extends DCLogic {
     return v;
   }
   // 학생 데이터 (예시) + 로컬 덧씌움: 복제·보류로 옮기기·휴지통·새 학생 (실제 저장·삭제 없음)
-  TS() { return ['재원', '신규문의', '수강 예정', '등록 보류', '퇴원']; }
+  // 명세 읽기(공용 표): 탭 상태값 · 탭 글 · 상태 색 · 열 — 값은 화면 명세 SPEC()
+  TS() { return this.SPEC().tabs.map((t) => t.status); }
   gradeC() { return { '초6': ['#FDEBD9', '#8A4A0B'], '중1': ['#DDF1E3', '#1E6B3A'], '중2': ['#E1EAFB', '#2349A3'], '중3': ['#ECE3F8', '#5B3499'], '고1': ['#D8F0EE', '#14625D'] }; }
-  stC() { return { '재원': '#1E6B3A', '신규문의': '#2349A3', '수강 예정': '#2349A3', '등록 보류': '#8A4A0B', '퇴원': '#6B6962' }; }
+  stC() { const o = {}; this.SPEC().tabs.forEach((t) => { o[t.status] = t.color; }); return o; }
   // 오늘 날짜(YYYY-MM-DD)
   today() { const t = new Date(), p = (x) => String(x).padStart(2, '0'); return t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate()); }
   // 문의 일시: 'YYYY.MM.DD HH:MM'(입력) ↔ 'YYYY/MM/DD HH:MM'(보기)
@@ -1316,7 +1317,7 @@ class Component extends DCLogic {
   tmTog() { const on = !this.state.tmOpen; this.setState({ tmOpen: on }); if (typeof window === 'undefined' || !window.addEventListener) return; if (this._tmAway) { window.removeEventListener('pointerdown', this._tmAway, true); this._tmAway = null; } if (!on) return;
     this._tmAway = (ev) => { const t = ev && ev.target; if (t && t.closest && t.closest('[data-tmenu],[data-tmore]')) return; window.removeEventListener('pointerdown', this._tmAway, true); this._tmAway = null; this.setState({ tmOpen: false }); };
     setTimeout(() => { if (this._tmAway) window.addEventListener('pointerdown', this._tmAway, true); }, 0); }
-  AT() { return ['학교', '학년', '성별', '생년월일', '상태', '학생 연락처', '보호자 연락처', '우선 연락 대상', '문의일', '문의 경로', '희망 시작일', '주소', '형제/자매']; }
+  AT() { return this.SPEC().cols.map((c) => c.name); }
   attrText(r, a) {
     if (!r) return '';
     const e = r.ex || this.stuEx(r.name);
@@ -1330,7 +1331,7 @@ class Component extends DCLogic {
   icn() { const q = (x, y) => 'M' + (x + 1.5) + ' ' + y + 'h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5z'; return { tbl: 'M3 5h18v14H3zM3 10h18M9 5v14', card: q(3, 3) + q(14, 3) + q(3, 14) + q(14, 14) }; }
   nvw(w) { w = w || {}; return { mode: w.mode ?? 0, rh: w.rh ?? 1, wr: w.wr ?? 0, cs: w.cs ?? 1, ct: w.ct ?? 0, cb: w.cb ?? 1 }; }
   // 추가 = 보조창 '새 학생' (빈 학생 만들고 활성 + 서랍 열기, 입력하면 바로 반영)
-  nwPh() { return '새 학생'; }
+  nwPh() { return '새 ' + this.SPEC().noun; }
   amOpen(on, kb) {
     if (typeof window === 'undefined' || !window.addEventListener) { this.setState({ am: on }); return; }
     if (this._amAway) { window.removeEventListener('pointerdown', this._amAway, true); this._amAway = null; }
@@ -1550,7 +1551,7 @@ class Component extends DCLogic {
   }
   amVals(v) {
     const S = this.state; v.amOn = !!S.am; v.amExp = S.am ? 'true' : 'false'; if (S.am) v.addTipOn = false;
-    const busy = this.addBusy(), L0 = '+ 학생 추가';   // 추가 중(대표 261208): 새 줄을 저장·취소하기 전엔 버튼을 막고 누르면 [저장]을 깜빡여 알려 줌
+    const busy = this.addBusy(), L0 = '+ ' + this.SPEC().noun + ' 추가';   // 추가 중(대표 261208): 새 줄을 저장·취소하기 전엔 버튼을 막고 누르면 [저장]을 깜빡여 알려 줌
     v.addBtnT = busy ? L0.replace('+ ', '').replace('새로 만들기', '새로 만드는') + ' 중' : L0; v.addOp = busy ? '0.55' : '1'; v.addCur = busy ? 'default' : 'pointer'; v.addBusyA = busy ? 'true' : 'false'; v.addBusyTip = busy ? '먼저 오른쪽 아래 [저장]이나 [취소]를 누르세요' : ''; if (busy) v.addTipOn = false;
     v.addPick = (e) => { if (this.addBusy()) { this.amOpen(false); this.nwFlash(); return; } this.amOpen(!this.state.am, !!(e && e.detail === 0)); };
     v.amItems = [
@@ -1584,7 +1585,8 @@ class Component extends DCLogic {
     const D = this.stuData(); this.setState({ row: D.findIndex((r) => r.nid === nid), none: false, aside: true, dtab: 0 });
     this.nwFocus();
   }
-  TL() { return [['재원생', 0], ['신규문의', 1], ['수강 예정', 2], ['등록 보류', 3], ['퇴원', 4], ['학생 현황', -1], ['전체', 5]]; }
+  TLabel(i) { return (this.TL()[i] || [''])[0]; }
+  TL() { const P = this.SPEC(), L = P.tabs.map((t, i) => [t.label, i]); if (P.chartTab) L.push([P.chartTab, -1]); L.push(['전체', P.tabs.length]); return L; }
   // C-P04c 09: 경로 줄 마지막 칸이 바뀌면 1초 옅은 파랑
   cbFlash() { this.setState({ cbFl: true }); if (typeof setTimeout === 'undefined') return; clearTimeout(this._cbT); this._cbT = setTimeout(() => this.setState({ cbFl: false }), 1000); }
   mvBack() { const m = this.state.mv; if (!m) return; clearTimeout(this._mvT); this.endNew(); this.setState({ stab: m.j, mv: null, row: 0, none: true, aside: false, sel: {}, anc: null, pop: null, hm: null, mm: null, fm: null }); this.cbFlash(); }
@@ -1755,7 +1757,7 @@ class Component extends DCLogic {
     return Object.assign(base, { calT: c.y + '년 ' + c.m + '월', calYr: !!c.yr, calDayOn: !c.yr, calDays: days, calYears: years, calHead: () => go(c.y, c.m, !c.yr), calPrev: () => go(c.y, c.m - 1, false), calNext: () => go(c.y, c.m + 1, false), calTop: c.up ? 'auto' : '48px', calBot: c.up ? '48px' : 'auto', calKey: (e) => { if (e && e.key === 'Escape') { if (e.stopPropagation) e.stopPropagation(); U({ cal: null }); } } });
   }
   // 필터 값 종류: 글자 · 숫자 · 날짜 · 선택값 (학생 칸에는 숫자 칸이 없음)
-  fType(a) { if (this.isNum(a)) return 'num'; if (['생년월일', '문의일', '희망 시작일'].includes(a)) return 'date'; return ['학교', '학년', '성별', '상태', '우선 연락 대상', '문의 경로', '형제/자매'].includes(a) ? 'sel' : 'text'; }
+  fType(a) { if (this.isNum(a)) return 'num'; const c = this.SPEC().cols.find((x) => x.name === a); return (c && c.type) || 'text'; }
   fOps(t) { return { text: ['포함', '이다', '아님', '비어 있음'], num: ['같음', '이상', '이하', '사이'], date: ['이후', '이전', '기간'], sel: ['이다', '아님'] }[t]; }
   defRule(a) { const t = this.fType(a); return t === 'sel' ? [a, '이다', []] : (t === 'num' ? [a, '이상', ''] : (t === 'date' ? [a, '이후', ''] : [a, '포함', ''])); }
   fHit(r, rule) {
@@ -1792,8 +1794,8 @@ class Component extends DCLogic {
     if (act === 'open') { this.setState({ row: D.findIndex((r) => r.name === names[0]), none: false, aside: true, mm: null }); return; }
     let msg = '';
     if (act === 'dup') { names.forEach((nm) => { let k = 1, nn = nm + ' 사본'; while (D.some((r) => r.name === nn) || LX.dup.some((d) => d.name === nn)) { k++; nn = nm + ' 사본 ' + k; } LX.dup.push({ src: nm, name: nn }); }); msg = (n === 1 ? one + ' 사본을' : n + '명 사본을') + ' 만들었습니다'; }
-    if (act === 'hold' || act === 'unhold') { LX.hold = LX.hold || {}; names.forEach((nm) => { const r = D.find((x) => x.name === nm && !(x.enr || []).length); if (r) LX.hold[this.rowKey(r)] = act === 'hold'; }); msg = (n === 1 ? one : n + '명') + (act === 'hold' ? ' · 등록 보류로 옮겼습니다' : ' · 신규문의로 되돌렸습니다'); }
-    if (act === 'del') { const dd = this.today ? this.today() : new Date().toISOString().slice(0, 10); names.forEach((nm) => { const r = D.find((x) => x.name === nm); LX.del[r && r.nid ? 'nid:' + r.nid : nm] = dd; });   /* 값 = 지운 날(설정 > 휴지통에 보임) · 새 학생은 nid 열쇠(같은 이름 예시 학생과 안 섞이게) */ msg = (n === 1 ? one : n + '명') + ' · 휴지통으로 옮겼습니다'; }
+    if (act === 'hold' || act === 'unhold') { LX.hold = LX.hold || {}; names.forEach((nm) => { const r = D.find((x) => x.name === nm && !(x.enr || []).length); if (r) LX.hold[this.rowKey(r)] = act === 'hold'; }); msg = (n === 1 ? one : n + this.SPEC().unit) + (act === 'hold' ? ' · 등록 보류로 옮겼습니다' : ' · 신규문의로 되돌렸습니다'); }
+    if (act === 'del') { const dd = this.today ? this.today() : new Date().toISOString().slice(0, 10); names.forEach((nm) => { const r = D.find((x) => x.name === nm); LX.del[r && r.nid ? 'nid:' + r.nid : nm] = dd; });   /* 값 = 지운 날(설정 > 휴지통에 보임) · 새 학생은 nid 열쇠(같은 이름 예시 학생과 안 섞이게) */ msg = (n === 1 ? one : n + this.SPEC().unit) + ' · 휴지통으로 옮겼습니다'; }
     const sel = Object.assign({}, S.sel || {}); if (act === 'del') D.filter((r) => names.includes(r.name)).forEach((r) => { delete sel[this.sk(r)]; });
     this.keepAct(() => this.setState({ lx: LX, mm: null, sel }));
     this.notice(msg, prev);
@@ -1832,7 +1834,7 @@ class Component extends DCLogic {
     const VW = this.nvw(CF.vw), cTop = VW.ct >= 0 ? AT[VW.ct] : null, visA = V.filter((id) => id !== -1).map((id) => AT[id]).filter((a) => a !== cTop && (VW.cb < 0 || a !== AT[VW.cb]));
     const many = cols.length > 8, per = isCard ? 24 : (isDetail ? 1 : (cols.length > 11 ? 6 : (many ? 10 : 16))), pages = Math.max(1, Math.ceil(T.length / per)), P1 = T.slice(0, per);
     const mk = (m, label) => ({ label, on: mode === m, bg: mode === m ? '#E8EDF8' : 'transparent', ink: mode === m ? accent : '#2E2D29', weight: mode === m ? 700 : 500, pick: () => this.setState({ prM: m }) });
-    const nf = CF.fl.rules.length, so = CF.so.map((x) => x[0] + (x[1] === 'asc' ? ' 오름차순' : ' 내림차순')).join(', '), TN = ['재원생', '신규문의', '수강 예정', '등록 보류', '퇴원', '학생 현황', '전체'][S.stab || 0];
+    const nf = CF.fl.rules.length, so = CF.so.map((x) => x[0] + (x[1] === 'asc' ? ' 오름차순' : ' 내림차순')).join(', '), TN = this.TLabel(S.stab || 0);
     const SENS = /연락처|주소|우선 연락/, d = T[0] || { name: '-', school: '', grade: '', status: '', reg: '', ex: [] }, dg = gradeC[d.grade] || ['#EFEEEB', '#6B6962'];
     const secs = [];
     if (on.info) secs.push({ title: '기본 정보', rows: [{ k: '학교·학년', v: [d.school, d.grade].filter(Boolean).join(' · ') || '-' }, { k: '등록 수업', v: d.reg || '-' }, { k: '시작일', v: this.attrText(d, '희망 시작일') || '-' }] });
@@ -1841,14 +1843,14 @@ class Component extends DCLogic {
     if (on.score) secs.push({ title: '성적', rows: [{ k: '최근 시험', v: '중간고사 · 수학 88 · 영어 91' }, { k: '변화', v: '지난 시험보다 수학 +4' }] });
     if (on.counsel) secs.push({ title: '상담 이력', rows: [{ k: '11.18', v: '진로 상담' }, { k: '10.07', v: '학부모 상담 — 시험 대비 일정 조율' }] });
     if (on.memo) secs.push({ title: '메모', rows: [{ k: '', v: '시험 주간에는 수업을 하루 앞당기는 방안 협의 중' }] });
-    const who = chk.length ? '체크한 ' + T.length + '명' : '지금 보이는 ' + T.length + '명';
+    const who = chk.length ? '체크한 ' + T.length + this.SPEC().unit : '지금 보이는 ' + T.length + this.SPEC().unit;
     return { modes: [mk('table', '표'), mk('card', '카드 격자'), mk('detail', '상세 카드')], isCard, isTable, isDetail, titleD: isDetail ? 'none' : 'flex', headOn: !!on.head, pageDisp: on.page ? 'block' : 'none', pageText: '1 / ' + pages,
       pw: isDetail ? 520 : 760, ph: isDetail ? 735 : 537, paperName: isDetail ? 'A4 세로' : 'A4 가로', paperNote: isDetail ? '상세 카드는 한 명에 한 장' : '표·카드 격자는 가로', paperLabel: (isDetail ? 'A4 세로 · ' : 'A4 가로 · ') + pages + '쪽' + (pages > 1 ? ' (첫 쪽 미리보기)' : ''),
-      title: '학생 목록', sub: chk.length ? who : who + ' · ' + TN + (nf ? ' · 필터 ' + nf + '개' : '') + (so ? ' · 정렬: ' + so : ''),
+      title: this.SPEC().noun + ' 목록', sub: chk.length ? who : who + ' · ' + TN + (nf ? ' · 필터 ' + nf + '개' : '') + (so ? ' · 정렬: ' + so : ''),
       cols: cols.map((id) => (id === -1 ? '1.3fr' : '1fr')).join(' '), ws: many ? 'normal' : 'nowrap', heads: cols.map((id) => ({ t: lab(id) })), trs: P1.map((r) => ({ cells: cols.map((id) => ({ t: id === -1 ? (r.name || this.nwPh()) : this.attrText(r, AT[id]) })) })),
       cards: P1.map((r) => { const g = gradeC[r.grade] || ['#EFEEEB', '#6B6962']; return { name: r.name || this.nwPh(), ini: r.name ? Array.from(r.name)[0] : '새', bg: on.cover ? g[0] : '#FFFFFF', bd: on.cover ? '0' : '1px solid #CFCCC5', ink: on.cover ? g[1] : '#6B6962', aBg: on.cover ? g[1] : '#9A978F', top: this.cardT(r, cTop), lines: on.lines ? visA.map((a) => ({ t: this.cardT(r, a) })).filter((l) => l.t).slice(0, 2) : [] }; }),
       dIni: d.name ? Array.from(d.name)[0] : '-', dName: d.name || this.nwPh(), dSub: [d.school, d.grade, d.status].filter(Boolean).join(' · '), dBg: dg[0], dInk: dg[1], cardSecs: secs,
-      summary: isDetail ? who + '을 한 명에 한 장씩 상세 카드로 인쇄합니다.' : (chk.length ? who + '만 인쇄합니다.' : '지금 보이는 학생 ' + T.length + '명을 모두 인쇄합니다.'),
+      summary: isDetail ? who + '을 한 명에 한 장씩 상세 카드로 인쇄합니다.' : (chk.length ? who + '만 인쇄합니다.' : '지금 보이는 ' + this.SPEC().noun + ' ' + T.length + '명을 모두 인쇄합니다.'),
       summarySub: chk.length ? '체크를 모두 풀면 지금 보이는 전체가 대상이 됩니다.' : '필터·검색·정렬·묶음이 걸린 화면 그대로입니다. 일부만 인쇄하려면 먼저 체크하세요.',
       optTitle: isCard ? '카드에 넣을 것' : (isDetail ? '카드에 넣을 항목' : '표에 넣을 열'),
       opts: isCard ? [box('cover', '띠 표지 색', !!on.cover), box('lines', '정보 줄 (표시할 정보 앞 2칸)', !!on.lines)] : (isDetail ? [box('info', '기본 정보', !!on.info), box('contact', '연락처 · 학부모', !!on.contact), box('att', '출결', !!on.att), box('score', '성적', !!on.score), box('counsel', '상담 이력', !!on.counsel), box('memo', '메모', !!on.memo)] : order.map((id) => box('c' + id, lab(id), colOn(id), id === -1))),
@@ -1891,7 +1893,7 @@ class Component extends DCLogic {
     const tcols = visW.map(id => ({ id, gc: GC[id], label: id === -1 ? '이름' : AT[id], ink: drag === id ? '#1F1E1B' : '#6B6962', bg: drag === id ? '#E8EDF8' : 'transparent', down: this.colDown(id), rsDown: this.colResize(id), rsBg: S.colRs === id ? '#2F4FA8' : '#CFCCC5', ...fx(id), zi: (S.hm === id && drag == null) ? 8 : fx(id).zi, menu: S.hm === id && drag == null, hmItems: this.hmItems(id), stop: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); } }));
     this._flat = items.map((it) => it.r); this._data = data; this._csCols = vis.map((id) => (id === -1 ? '이름' : AT[id])); { let x0 = 48; const M = {}; vis.forEach((id) => { const w = this.cw(CF, id); M[id === -1 ? '이름' : AT[id]] = [x0, w]; x0 += w; }); this._csX = M; } this.initKeys();
     const allOn = flat.length > 0 && flat.every(r => (S.sel || {})[this.sk(r)]), anyOn = flat.some(r => (S.sel || {})[this.sk(r)]);
-    return { shown: flat, items, count: chartTab ? '' : flat.length + '명', vals: { scrR: (e) => this.scrBy(e, 1), scrL: (e) => this.scrBy(e, -1), allChk: allOn, allMid: anyOn && !allOn, allInp: !(anyOn && !allOn), allNo: !anyOn, allTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const n = Object.assign({}, this.state.sel || {}); if (anyOn) flat.forEach(r => { delete n[this.sk(r)]; }); else flat.forEach(r => { n[this.sk(r)] = true; }); this.setState({ sel: n }); }, tcols, trows, vTop: VW.vTop, vBot: VW.vBot, tblOn: !chartTab && CF.vw.mode === 0, cardsOn: !chartTab && CF.vw.mode === 1, chartTab, rhPad: pad, rowH, rowW: 96 + vis.reduce((a, id) => a + (this.cw(CF, id)), 0), rowHs: CF.vw.wr === 1 ? "auto" : rowH + "px", wrapWs: ws, hrZ: this.state.hm != null ? 8 : 6, /* 열 머리 메뉴가 열려 있으면 머리 줄을 오른쪽 끝 흐림 층(7) 위로 — 메뉴가 흐려지지 않게(대표 261208) */ gcols: '48px' + vis.map(id => ' ' + (this.cw(CF, id)) + 'px').join('') + ' 48px', nameRsDown: this.colResize(-1), nameRsBg: S.colRs === -1 ? '#2F4FA8' : '#CFCCC5' } };
+    return { shown: flat, items, count: chartTab ? '' : flat.length + this.SPEC().unit, vals: { scrR: (e) => this.scrBy(e, 1), scrL: (e) => this.scrBy(e, -1), allChk: allOn, allMid: anyOn && !allOn, allInp: !(anyOn && !allOn), allNo: !anyOn, allTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const n = Object.assign({}, this.state.sel || {}); if (anyOn) flat.forEach(r => { delete n[this.sk(r)]; }); else flat.forEach(r => { n[this.sk(r)] = true; }); this.setState({ sel: n }); }, tcols, trows, vTop: VW.vTop, vBot: VW.vBot, tblOn: !chartTab && CF.vw.mode === 0, cardsOn: !chartTab && CF.vw.mode === 1, chartTab, rhPad: pad, rowH, rowW: 96 + vis.reduce((a, id) => a + (this.cw(CF, id)), 0), rowHs: CF.vw.wr === 1 ? "auto" : rowH + "px", wrapWs: ws, hrZ: this.state.hm != null ? 8 : 6, /* 열 머리 메뉴가 열려 있으면 머리 줄을 오른쪽 끝 흐림 층(7) 위로 — 메뉴가 흐려지지 않게(대표 261208) */ gcols: '48px' + vis.map(id => ' ' + (this.cw(CF, id)) + 'px').join('') + ' 48px', nameRsDown: this.colResize(-1), nameRsBg: S.colRs === -1 ? '#2F4FA8' : '#CFCCC5' } };
   }
   // 큰 표는 보이는 줄(+위아래 여유 VO줄)만 그리고 나머지는 빈 높이 — 스크롤하면 다음 프레임에 그 자리 줄을 그린다(과제 261208-v3보이는줄먼저).
   // 줄 높이가 하나로 정해질 때만(묶음 없음 · 줄바꿈 없음 · 표 보기): 묶음 칸 합치기 · 줄마다 다른 높이는 전부 그대로 그림
@@ -2107,6 +2109,20 @@ class Component extends DCLogic {
   // ▲표:코드
 
   // ○학생 — 학생 표만 쓰는 변형: 새 학생 입력 · 일괄 추가(엑셀) · 등록→상태 · 형제 · 알림톡
+  // 학생 명세(공용 표가 읽는 값 — 이 화면이 표에 주는 것은 여기 한 곳). 열 종류: text · date · sel · num
+  SPEC() { return this._spec || (this._spec = {
+    noun: '학생', unit: '명', tn: '이름', asideLabel: '학생 상세 서랍',
+    tabs: [
+      { label: '재원생', status: '재원', color: '#1E6B3A' },
+      { label: '신규문의', status: '신규문의', color: '#2349A3' },
+      { label: '수강 예정', status: '수강 예정', color: '#2349A3' },
+      { label: '등록 보류', status: '등록 보류', color: '#8A4A0B' },
+      { label: '퇴원', status: '퇴원', color: '#6B6962' }],
+    chartTab: '학생 현황',
+    cols: [
+      { name: '학교', type: 'sel' }, { name: '학년', type: 'sel' }, { name: '성별', type: 'sel' }, { name: '생년월일', type: 'date' },
+      { name: '상태', type: 'sel' }, { name: '학생 연락처' }, { name: '보호자 연락처' }, { name: '우선 연락 대상', type: 'sel' },
+      { name: '문의일', type: 'date' }, { name: '문의 경로', type: 'sel' }, { name: '희망 시작일', type: 'date' }, { name: '주소' }, { name: '형제/자매', type: 'sel' }] }); }
   stuData0() {
     return [
     ].map((r) => Object.assign(r, { k0: r.name, ex: this.stuEx(r.name), regCount: r.enr.length }));
