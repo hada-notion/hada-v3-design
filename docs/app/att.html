@@ -634,6 +634,19 @@ class Component extends DCLogic {
     (X.bx || []).forEach((a) => { const f = a.f || {}; if (f['학생'] !== stu || f['클래스'] !== cls) return; const e = ED[a.name]; sel = has(e && e.f) ? pick(Object.assign({}, f, e.f)) : pick(f); });
     return sel ? sel.map((k) => String(k).split('|')[1]) : null;
   }
+  // 출결 명단 = 등록(학생 > 등록 화면 저장 hada-v3-enr): 이 클래스 등록 중 수업 날 d에 수강 중인 학생은 넣고(예시 명단에 없으면 뒤에 붙임),
+  // 저장에 기록이 있는데 그 날 수강 중이 아니면(종료 · 보류 · 시작 전 · 삭제) 뺌. 저장에 기록 없는 예시 학생은 그대로.
+  // 예시 등록(저장에 고친 것만 있음)은 시작일을 모르면 이미 시작한 것으로 봄. 새 등록(bx)의 시작일 비움 = 예정(시작일 미정)이라 안 옴
+  enrRoster(cls, d) {
+    let X = {}; try { X = (JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-enr')) || '{}') || {}).lx || {}; } catch (e) { X = {}; }
+    const ED = X.ed || {}, END = X.end || {}, DEL = X.del || {}, R = {}, seen = {};
+    const put = (k0, f0, isNew) => { const o = ED[k0], f = Object.assign({}, f0, (o && o.f) || {}); if (END[k0]) f['종료일'] = END[k0]; if (f['클래스'] !== cls || !f['학생']) return;
+      const nm = f['학생'] + ' · ' + f['클래스'], st = f['등록일'] || '', on = !DEL[nm] && !DEL[k0] && f['보류'] !== '켬' && (isNew ? !!st && st <= d : !st || st <= d) && (!f['종료일'] || f['종료일'] >= d);
+      R[f['학생']] = R[f['학생']] || on; };
+    (X.bx || []).forEach((a) => { seen[a.name] = 1; put(a.name, a.f || {}, true); });
+    Object.keys(ED).concat(Object.keys(END), Object.keys(DEL)).forEach((k0) => { if (seen[k0]) return; seen[k0] = 1; const p = String(k0).split(' · '); if (p.length < 2) return; put(k0, { '학생': p[0], '클래스': p.slice(1).join(' · ').replace(/ \(\d+\)$/, '') }, false); });
+    return R;   // { 학생: 그 날 수강 중이면 true, 아니면 false }
+  }
   // C-P25: 하루 수업 목록 — 이 주만 옮긴 수업(lmv)을 반영. id = 원래 수업 번호, 옮겨 간 쪽은 'v' + 번호. sis = 원래 학생 번호
   attDay(st) {
     const LS0 = this.attLS(), MV = st.lmv || {}, off = st.dayOff || 0, out = [];
@@ -643,7 +656,12 @@ class Component extends DCLogic {
       if (m && m.from === off) { if (m.mode === 2) { sis = (m.stay || []).slice(); ex = { split: true }; } else { sis = []; ex = { ghost: true }; } }
       // 등록에서 일부 시간만 고른 학생은 그 요일 수업 명단에만(학생 > 등록 시간표, 대표 261208 등록-어긋남-안 2번 2안)
       { const dt = new Date(2026, 11, 9 + off), day = ['일', '월', '화', '수', '목', '금', '토'][dt.getDay()], iso = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
-        sis = sis.filter((si) => { const w = l.who[si], d = w && this.enrSlotDays(w[0], l.name, iso); return !d || d.includes(day); }); }
+        // 등록 따라가기: 그 날 새로 수강 중인 학생은 뒤에 붙임(번호 = 'e:' + 이름 — 출결 체크 열쇠가 흔들리지 않게), 그 날 수강 중이 아닌 학생은 뺌
+        const RO = this.enrRoster(l.name, iso), have = l.who.map((w) => w[0]), W = {}; l.who.forEach((w, si) => { W[si] = w; });
+        if (!ex.ghost) Object.keys(RO).forEach((nm) => { if (!RO[nm] || have.includes(nm)) return; const g = (LS0.map((x) => x.who.find((w) => w[0] === nm)).find(Boolean) || [])[1] || (String(l.name).match(/^(초\d|중\d|고\d)/) || [])[1] || ''; W['e:' + nm] = [nm, g]; sis.push('e:' + nm); });
+        sis = sis.filter((si) => { const w = W[si]; return !w || RO[w[0]] !== false; });
+        sis = sis.filter((si) => { const w = W[si], d = w && this.enrSlotDays(w[0], l.name, iso); return !d || d.includes(day); });
+        out.push(Object.assign({}, l, { id: String(li), base: li, sis, who: sis.map((si) => W[si]) }, ex)); return; }
       out.push(Object.assign({}, l, { id: String(li), base: li, sis, who: sis.map((si) => l.who[si]) }, ex));
     });
     Object.keys(MV).forEach((k) => { const m = MV[k], li = +k, l = LS0[li]; if (!l || m.day !== off) return; const sis = l.who.map((_, si) => si).filter((si) => !(m.stay || []).includes(si) && !(m.gone || []).includes(si)); out.push(Object.assign({}, l, { id: 'v' + li, base: li, s: m.s, e: m.e, t: hm(m.s) + '–' + hm(m.e), sis, who: sis.map((si) => l.who[si]), moved: true, split: m.mode === 2 })); });
@@ -945,7 +963,7 @@ class Component extends DCLogic {
     const listGroups = LS.map((l, li) => {
       const done = l.who.filter((_, si) => st.marks[KY(li, si)]).length;
       return { time: l.t, name: l.name, teacher: TEACH[l.base], kind: KIND[l.base][0], cbg: KIND[l.base][1], cink: KIND[l.base][2], bar: MILD[KIND[l.base][2]] || KIND[l.base][2], ...this.mvGroup(l, li, st), progress: l.ghost ? '옮김' : done === l.n ? '체크 완료' : '미체크 ' + (l.n - done) + '명', sink: l.ghost ? '#6B6962' : done === l.n ? '#1E6B3A' : '#8A4A0B',
-        rows: l.who.map(([name, g], si) => { const k = KY(li, si), m = st.marks[k], S = SM[m]; return { name, grade: g, mkDisp: l.who[si][3] ? 'inline-block' : 'none', gbg: GR[g][0], gink: GR[g][1], note: NOTES[l.base + '-' + l.sis[si]] || '', status: S ? S[0] : '미체크', sbg: S ? S[1] : '#EFEEEB', sink: S ? S[2] : '#4A4842', on: (k === selK && !st.none), bg: (k === selK && !st.none) ? '#F4F6FC' : 'transparent', aria: name + ' ' + l.name + ' ' + (S ? S[0] : '미체크'), pick: () => { this.setState({ sel: [li, si], clsSel: null, aside: true, cur: li }); goClass(li); } }; }) };
+        rows: l.who.map(([name, g], si) => { const k = KY(li, si), m = st.marks[k], S = SM[m]; return { name, grade: g, mkDisp: l.who[si][3] ? 'inline-block' : 'none', gbg: (GR[g] || ['#EFEEEB', '#4A4842'])[0], gink: (GR[g] || ['#EFEEEB', '#4A4842'])[1], note: NOTES[l.base + '-' + l.sis[si]] || '', status: S ? S[0] : '미체크', sbg: S ? S[1] : '#EFEEEB', sink: S ? S[2] : '#4A4842', on: (k === selK && !st.none), bg: (k === selK && !st.none) ? '#F4F6FC' : 'transparent', aria: name + ' ' + l.name + ' ' + (S ? S[0] : '미체크'), pick: () => { this.setState({ sel: [li, si], clsSel: null, aside: true, cur: li }); goClass(li); } }; }) };
     });
     const sl = LS[sel0[0]], sName = (sl.who[sel0[1]] || [''])[0], sM = st.marks[selK];
     const selBtns = [['A', '출석'], ['L', '지각'], ['X', '결석']].map(([c, label]) => { const on = sM === c; return { label, on, bg: on ? SM[c][1] : '#FFFFFF', ink: on ? SM[c][2] : '#2E2D29', line: on ? SM[c][2] : '#CFCCC5', w: on ? 700 : 500, pick: () => setMark(selK, c) }; });
