@@ -1846,11 +1846,12 @@ class Component extends DCLogic {
     this._tmAway = (ev) => { const t = ev && ev.target; if (t && t.closest && t.closest('[data-tmenu],[data-tmore]')) return; window.removeEventListener('pointerdown', this._tmAway, true); this._tmAway = null; this.setState({ tmOpen: false }); };
     setTimeout(() => { if (this._tmAway) window.addEventListener('pointerdown', this._tmAway, true); }, 0); }
   AT() { return this.SPEC().cols.map((c) => c.name); }
+  // 칸 글 = 명세 열의 get(줄, 덧붙은 값) — 제목 열(tn)은 줄 이름
   attrText(r, a) {
     if (!r) return '';
-    const e = r.ex || this.stuEx(r.name);
-    const M = { '이름': r.name, '학교': r.school, '학년': r.grade, '성별': e[0], '생년월일': e[1], '상태': r.status, '학생 연락처': e[2], '보호자 연락처': e[3], '우선 연락 대상': e[4], '문의일': e[5], '문의 경로': e[6], '희망 시작일': e[7], '주소': e[8], '형제/자매': e[9] };
-    return M[a] == null ? '' : String(M[a]);
+    const P = this.SPEC(); if (a === P.tn) return r.name == null ? '' : String(r.name);
+    const c = P.cols.find((x) => x.name === a); if (!c || !c.get) return '';
+    const v = c.get(r, P.extra ? P.extra(r) : null); return v == null ? '' : String(v);
   }
   isNum(a) { return false; }
   cmpA(x, y, a) { if (this.isNum(a)) return Number(this.attrText(x, a).replace(/[^0-9.-]/g, '')) - Number(this.attrText(y, a).replace(/[^0-9.-]/g, '')); return this.attrText(x, a).localeCompare(this.attrText(y, a), 'ko'); }
@@ -1890,10 +1891,9 @@ class Component extends DCLogic {
   }
   // 칸 → 보조창 고치기 열쇠: 이름 = name, 공용 보조창 화면 = c0…, 학생 표 = 학생 칸 이름
   cellKey(r, a) {
-    if (a === '이름' || (typeof this.SP === 'function' && a === this.SP().tn)) return 'name';
+    if (a === this.SPEC().tn || (typeof this.SP === 'function' && a === this.SP().tn)) return 'name';
     if (typeof this.axAT === 'function') { if (typeof this.axRo === 'function' && this.axRo(a)) return null; const i = this.axAT(r).indexOf(a); return i >= 0 ? 'c' + i : null; }
-    const A = this.AT(); if (!(A.includes('학교') && A.includes('생년월일'))) return null;
-    return ({ '학교': 'school', '학년': 'grade', '성별': 'gender', '생년월일': 'bd', '학생 연락처': 'sp', '문의일': 'iq', '문의 경로': 'src', '희망 시작일': 'want', '주소': 'addr', '우선 연락 대상': 'pr' })[a] || null;
+    const c = this.SPEC().cols.find((x) => x.name === a); return (c && c.key) || null;   // 고칠 수 있는 칸 = 명세 열에 key가 있는 칸
   }
   ceIsSel(a) { if (typeof this.axKind === 'function') return this.axKind(a) === 'sel'; return a === '상태' || (typeof this.fType === 'function' && this.fType(a) === 'sel'); }
   ceOptsOf(a, r) { if (typeof this.axOpts === 'function' && typeof this.axKind === 'function') return this.axKind(a) === 'sel' ? this.axOpts(a, r) : [];   // 보조창 드롭다운과 같은 목록
@@ -2647,10 +2647,22 @@ class Component extends DCLogic {
       { label: '등록 보류', status: '등록 보류', color: '#8A4A0B' },
       { label: '퇴원', status: '퇴원', color: '#6B6962' }],
     chartTab: '학생 현황',
+    // 열: 이름 · 종류 · 값(get: 줄 r, 덧붙은 값 e = extra) · 저장 열쇠(key, 없으면 표에서 못 고침)
+    extra: (r) => r.ex || this.stuEx(r.name),
     cols: [
-      { name: '학교', type: 'sel' }, { name: '학년', type: 'sel' }, { name: '성별', type: 'sel' }, { name: '생년월일', type: 'date' },
-      { name: '상태', type: 'sel' }, { name: '학생 연락처' }, { name: '보호자 연락처' }, { name: '우선 연락 대상', type: 'sel' },
-      { name: '문의일', type: 'date' }, { name: '문의 경로', type: 'sel' }, { name: '희망 시작일', type: 'date' }, { name: '주소' }, { name: '형제/자매', type: 'sel' }] }); }
+      { name: '학교', type: 'sel', get: (r) => r.school, key: 'school' },
+      { name: '학년', type: 'sel', get: (r) => r.grade, key: 'grade' },
+      { name: '성별', type: 'sel', get: (r, e) => e[0], key: 'gender' },
+      { name: '생년월일', type: 'date', get: (r, e) => e[1], key: 'bd' },
+      { name: '상태', type: 'sel', get: (r) => r.status },
+      { name: '학생 연락처', get: (r, e) => e[2], key: 'sp' },
+      { name: '보호자 연락처', get: (r, e) => e[3] },
+      { name: '우선 연락 대상', type: 'sel', get: (r, e) => e[4], key: 'pr' },
+      { name: '문의일', type: 'date', get: (r, e) => e[5], key: 'iq' },
+      { name: '문의 경로', type: 'sel', get: (r, e) => e[6], key: 'src' },
+      { name: '희망 시작일', type: 'date', get: (r, e) => e[7], key: 'want' },
+      { name: '주소', get: (r, e) => e[8], key: 'addr' },
+      { name: '형제/자매', type: 'sel', get: (r, e) => e[9] }] }); }
   stuData0() {
     return [
     ].map((r) => Object.assign(r, { k0: r.name, ex: this.stuEx(r.name), regCount: r.enr.length }));
