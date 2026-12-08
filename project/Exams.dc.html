@@ -2636,7 +2636,7 @@ class Component extends DCLogic {
 
   AX() { return {"ro":{},"help":{},"stWhy":""}; }
   // ── 시험·성적 덮어쓰기 (tools/gen-db.cjs · db-specs.cjs "exam") ──
-  SP() { return {"id":"exam","file":"Exams.dc.html","m":[3,4],"title":"시험·성적","tn":"시험","noun":"시험","unit":"개","tabs":["예정","채점 중","끝남"],"cols":["종류","과목","날짜","대상 클래스","응시","평균"],"date":["날짜"],"num":["평균"],"sel":["종류","과목","대상 클래스"],"rows":[]}; }
+  SP() { return {"id":"exam","file":"Exams.dc.html","m":[3,4],"title":"시험·성적","tn":"시험","noun":"시험","unit":"개","tabs":["예정","채점 중","끝남"],"cols":["종류","교과","날짜","대상 클래스","응시","평균"],"date":["날짜"],"num":["평균"],"sel":["종류","교과","대상 클래스"],"rows":[]}; }
   TS() { return this.SP().tabs; }
   TL() { const T = this.SP().tabs; return T.map((t, i) => [t, i]).concat([['전체', T.length]]); }
   TLabel(i) { return (this.TL()[i] || [''])[0]; }

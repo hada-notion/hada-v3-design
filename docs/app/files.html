@@ -2719,7 +2719,7 @@ class Component extends DCLogic {
 
   AX() { return {"ro":{},"help":{},"stWhy":""}; }
   // ── 자료실 덮어쓰기 (tools/gen-db.cjs · db-specs.cjs "files") ──
-  SP() { return {"id":"files","file":"Files.dc.html","m":[0,4],"title":"자료실","tn":"파일","noun":"자료","unit":"개","tabs":["수업 자료","양식","안내문"],"cols":["과목","종류","크기","올린 사람","올린 날"],"date":["올린 날"],"sel":["과목","종류","올린 사람"],"rows":[]}; }
+  SP() { return {"id":"files","file":"Files.dc.html","m":[0,4],"title":"자료실","tn":"파일","noun":"자료","unit":"개","tabs":["수업 자료","양식","안내문"],"cols":["교과","종류","크기","올린 사람","올린 날"],"date":["올린 날"],"sel":["교과","종류","올린 사람"],"rows":[]}; }
   TS() { return this.SP().tabs; }
   TL() { const T = this.SP().tabs; return T.map((t, i) => [t, i]).concat([['전체', T.length]]); }
   TLabel(i) { return (this.TL()[i] || [''])[0]; }
