@@ -1242,24 +1242,24 @@ class Component extends DCLogic {
   dtShow(v) { return String(v || '').replace(/\./g, '/'); }
   errOf(kind, v) { if (kind === 'ph') return this.phErr(v); if (kind === 'bd') return this.bdInfo(v).err || ''; if (kind === 'dt' || kind === 'day') return this.dtErr(v); return ''; }
   ICOS() { return [['book', '책', 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5'], ['pen', '연필', 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'], ['star', '별', 'M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z'], ['user', '사람', 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8'], ['cap', '학사모', 'M22 10 12 5 2 10l10 5zM6 12v5c3 3 9 3 12 0v-5'], ['clock', '시계', 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 6v6l4 2'], ['flag', '깃발', 'M4 22V4M4 4h13l-2 4 2 4H4'], ['flask', '실험', 'M9 3h6M10 3v6L4 19a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3L14 9V3'], ['music', '음표', 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0'], ['calc', '계산', 'M4 2h16v20H4zM8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h8'], ['globe', '지구', 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20'], ['heart', '하트', 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8']]; }
-  iconOf(r) {   /* 줄 아이콘 = 명세 icon.mode 범주: ini 첫 글자 · fixed 고정 모양 · pick 고른 모양 · 그림 · auto 계산 */
-    r = r || {}; const I = this.SPEC().icon || {}, m = I.mode || 'ini', cv = this.coverOf(r), ini = r.name ? Array.from(r.name)[0] : '-', base = { img: '', d: '', t: '', bg: cv[0], ink: cv[1] };
-    if (m === 'auto' && I.auto) { const a = I.auto(r) || {}; return Object.assign(base, { d: a.d || I.d || '', bg: a.bg || cv[0], ink: a.ink || cv[1], t: a.d || I.d ? '' : ini }); }
-    if (m === 'pick') { const p = r.ico || '', im = p === 'img' && I.img ? this.attrText(r, I.img) : ''; if (im) return Object.assign(base, { img: im }); const hit = this.ICOS().find((x) => x[0] === p); return Object.assign(base, { d: hit ? hit[2] : (I.d || ''), t: hit || I.d ? '' : ini }); }
-    if (m === 'fixed') return Object.assign(base, { d: I.d || '', t: I.d ? '' : ini });
-    return Object.assign(base, { t: ini });
+  iconOf(r) {   /* 줄 아이콘 = 명세 icon.성격: 고정(모양 하나) · 원본(사람이 고른 줄 값 icon — 모양 이름 · 'img' 그림 · 비움 = 처음 모양) · 자동(근거 칸 값 → 값표 {값: {모양, bg, ink}}, 근거 '이름' = 첫 글자) */
+    r = r || {}; const I = this.SPEC().icon || {}, k = I['성격'] || '자동', cv = this.coverOf(r), ini = r.name ? Array.from(r.name)[0] : '-', base = { img: '', d: '', t: '', bg: cv[0], ink: cv[1] }, shp = (n) => ((this.ICOS().find((x) => x[0] === n) || [])[2] || '');
+    if (k === '고정') { const d = shp(I['모양']); return Object.assign(base, { d, t: d ? '' : ini }); }
+    if (k === '원본') { const p = r.icon || '', ic = I['그림'] || this.imgCols()[0] || '', im = p === 'img' && ic ? this.attrText(r, ic) : ''; if (im) return Object.assign(base, { img: im }); const d = shp(p) || shp(I['모양']); return Object.assign(base, { d, t: d ? '' : ini }); }
+    const by = I['근거'] || '이름'; if (by === '이름' || by === this.SPEC().tn) return Object.assign(base, { t: ini });
+    const m = (I['값표'] || {})[this.attrText(r, by)] || {}, d = shp(m['모양'] || I['모양']); return Object.assign(base, { d, t: d ? '' : ini, bg: m.bg || cv[0], ink: m.ink || cv[1] });
   }
-  icoVals(r) {   /* 보조창 머리 아이콘 값(자리는 화면 몫, {{aIco.*}}) — pick이면 눌러서 고르는 창(icoP) */
-    const I = this.SPEC().icon || {}, o = this.iconOf(r), can = I.mode === 'pick' && !!this.HK().icoSet && !!r && !r.draft;
+  icoVals(r) {   /* 보조창 머리 아이콘 값(자리는 화면 몫, {{aIco.*}}) — 원본이면 눌러서 고르는 창(icoP) */
+    const I = this.SPEC().icon || {}, o = this.iconOf(r), can = I['성격'] === '원본' && !!this.HK().icoSet && !!r && !r.draft;
     return Object.assign(o, { imgOn: !!o.img, dOn: !o.img && !!o.d, tOn: !o.img && !o.d, can, cur: can ? 'pointer' : 'default', tip: can ? '아이콘 바꾸기' : '', pick: (e) => { if (!can) return; const b = e && e.currentTarget && e.currentTarget.getBoundingClientRect ? e.currentTarget.getBoundingClientRect() : { left: 200, bottom: 200 }; this.setState({ icoP: { key: this.rowKey(r), x: Math.round(b.left), y: Math.round(b.bottom + 6) } }); } });
   }
   icoPop(accent) {   /* 아이콘 고르는 창: 모양 12개 · 그림으로(그림 칸이 있을 때) · 처음 모양 */
     const S = this.state, P = S.icoP, I = this.SPEC().icon || {}; if (!P) return { icoPOn: false };
     const r = this.rows().find((x) => this.rowKey(x) === P.key); if (!r) return { icoPOn: false };
-    const close = () => this.setState({ icoP: null }), set = (k) => { this.HK().icoSet(r, k); close(); }, cur = r.ico || '', im = I.img ? this.attrText(r, I.img) : '';
+    const close = () => this.setState({ icoP: null }), set = (k) => { this.HK().icoSet(r, k); close(); }, cur = r.icon || '', ic = I['그림'] || this.imgCols()[0] || '', im = ic ? this.attrText(r, ic) : '';
     return { icoPOn: true, icoPX: Math.min(P.x, (typeof innerWidth !== 'undefined' ? innerWidth : 1200) - 300), icoPY: P.y, icoPClose: close,
       icoPList: this.ICOS().map(([k, label, d]) => ({ label, d, on: cur === k, bg: cur === k ? '#E8EDF8' : 'transparent', ink: cur === k ? accent : '#2E2D29', pick: () => set(k) })),
-      icoPImgOn: !!I.img, icoPImgT: im ? (cur === 'img' ? '그림 쓰는 중' : I.img + ' 그림으로') : I.img + ' 그림 넣고 쓰기', icoPImg: () => { if (im) set('img'); else { this.HK().icoSet(r, 'img'); close(); this.imgPick(r); } },
+      icoPImgOn: !!ic, icoPImgT: im ? (cur === 'img' ? '그림 쓰는 중' : ic + ' 그림으로') : ic + ' 그림 넣고 쓰기', icoPImg: () => { if (im) set('img'); else { this.HK().icoSet(r, 'img'); close(); this.imgPick(r); } },
       icoPReset: () => set('') };
   }
   imgCols() { return this.COLS().filter((c) => c.type === 'img').map((c) => c.name); }
@@ -2286,7 +2286,7 @@ class Component extends DCLogic {
       { name: '주소', get: (r, e) => e[8], key: 'addr', ph: '예: 봄내시 새솔로 12' },
       { name: '형제/자매', type: 'sel', get: (r, e) => e[9] },
       { name: '사진', type: 'img', get: (r) => r.img || '', key: 'img' }],
-    cardImg: '사진', icon: { mode: 'ini' }   /* 카드 표지 = 사진(없으면 학년 색) · 아이콘 = 이름 첫 글자(바꾸지 않음) */
+    cardImg: '사진', icon: { '성격': '자동', '근거': '이름' }   /* 카드 표지 = 사진(없으면 학년 색) · 아이콘 = 이름 첫 글자(바꾸지 않음) */
   }); }
   stuImg(r, u) { const S = this.state, before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), k = this.rowKey(r); LX.img = Object.assign({}, LX.img || {});   /* 학생 사진 넣기 · 빼기(공용 표 hooks.imgSet) */
     if (u) LX.img[k] = u; else delete LX.img[k]; this.setState({ lx: LX, mm: null }); this.notice((r.name || '학생') + ' 사진을 ' + (u ? (r.img ? '바꿨습니다' : '넣었습니다') : '뺐습니다'), before); }
