@@ -527,7 +527,9 @@ class Component extends DCLogic {
       cols: [], gcols: '1fr', srows: [], emptyOn: false, emptyText: '', addOn: false, addNew: () => {}, footOn: false, footText: '', headNote: '',
       toastOn: !!st.nt, toastText: st.nt || '', invType: () => {}, invCancel: () => {}, invSend: () => {}
     };
-    const table = (cols, rows) => { v.cols = cols.map(([label]) => ({ label })); v.gcols = cols.map(([, w]) => w).join(' '); v.srows = rows.map((r, i) => ({ key: r.key || String(i), bg: r.bg || '#FFFFFF', cells: r.cells.map(cell) })); };
+    // 열 폭 규칙(화면검사 묶음 나): 짧은 값 칸(이름·ID·메일·받는 사람)은 가장 긴 값만큼은 줄지 않고, 가장 넓은 비율 칸이 긴 글(안내멘트·주소, 240px 넘음)일 때만 그 칸이 줄어들며 말줄임. 다 짧으면 표가 넓어지고 가로로 밀어 봄
+    const tw = (c) => { const x = c == null ? '' : (typeof c === 'string' ? c : (c.t === 'B' ? (c.btns || []).map((b) => b[0]).join('  ') : (c.text || ''))); let w = 0; for (const ch of String(x)) w += ch.charCodeAt(0) > 255 ? 14 : 8; return w + (c && c.t === 'C' ? 16 : 0) + 34; };
+    const table = (cols, rows) => { v.cols = cols.map(([label]) => ({ label })); const fr = cols.map(([, w]) => (/fr$/.test(w) ? parseFloat(w) : 0)), big = fr.indexOf(Math.max.apply(null, fr)); v.gcols = cols.map(([label, w], j) => { if (!fr[j]) return w; const m0 = Math.max(tw(label), ...rows.map((r) => tw((r.cells || [])[j]))); if (j === big && m0 > 240) return 'minmax(120px,' + w + ')'; return 'minmax(' + Math.min(240, m0) + 'px,' + w + ')'; }).join(' '); v.srows = rows.map((r, i) => ({ key: r.key || String(i), bg: r.bg || '#FFFFFF', cells: r.cells.map(cell) })); };
     const toTrash = (d, what, kind, from) => { d[4].trash.unshift([kind + ' · ' + what, kind, '나', '방금', 30, from]); d[4].log.unshift(['방금', '나', kind, '지움', what + ' → 휴지통']); };
 
     if (ss === 0 || ss === 1) {
