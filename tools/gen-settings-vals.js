@@ -255,6 +255,8 @@
         v.emptyOn = D.trash.length === 0; v.emptyText = '휴지통이 비었습니다.';
       }
     }
+    // 화면 안 설명 문장은 두지 않고 제목 옆 (?)에(평가셋 261208 '설명은 (?)에' · 화면검사 묶음 다)
+    v.hlpText = [v.noteOn ? v.noteText : '', v.footOn ? v.footText : ''].filter(Boolean).join(' '); v.hlpOn = !!v.hlpText;
     return v;
   }
 

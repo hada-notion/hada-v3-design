@@ -20,6 +20,7 @@ button{font-family:inherit}
 .mv-fade{animation:mvFade .35s ease-out both}
 .mv-mi:hover:not(:disabled),.mv-mi:focus-visible{background:#F1F4FB;outline:none}
 @media (prefers-reduced-motion:reduce){.mv-lift{display:none}.mv-drop,.mv-fade{animation:none!important}}
+.hlpt{display:none}.hlpw:hover .hlpt,.hlpb:focus+.hlpt,.hlpb:focus-visible+.hlpt,.hlpt[data-o="1"]{display:block}.hlpb:hover,.hlpb:focus,.hlpb[aria-expanded="true"]{color:#2F4FA8!important;background:#EEF2FB!important}
 </style>
 <style id="app-css">
 html,body{height:100%;overflow:hidden}
@@ -134,6 +135,7 @@ main div[style*="gap:20px;padding:6px 0"] span{white-space:nowrap}
 <div style="display:flex;align-items:center;gap:12px">
 <span style="width:40px;height:40px;flex:none;border-radius:10px;background:#E1EAFB;color:#2349A3;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{dIcon}}"></path></svg></span>
 <h1 style="margin:0;font-size:28px;line-height:1.3;font-weight:700">{{dTitle}}</h1>
+<sc-if value="{{dHlpOn}}" hint-placeholder-val="{{ false }}"><span class="hlpw" data-hlp="1" style="position:relative;display:inline-flex;vertical-align:middle"><button type="button" class="hlpb" aria-label="{{dTitle}} 도움말" style="width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:transparent;color:#9A978F;cursor:pointer;font-family:inherit"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"></path><circle cx="12" cy="17" r=".6" fill="currentColor"></circle></svg></button><span class="hlpt" role="tooltip" style="position:absolute;left:-8px;top:calc(100% + 4px);z-index:40;width:260px;padding:10px 12px;border-radius:8px;background:#1F1E1B;color:#FFFFFF;font-size:12px;font-weight:400;line-height:1.55;box-shadow:0 6px 18px rgba(0,0,0,.18);white-space:normal;text-align:left">{{dHlp}}</span></span></sc-if>
 <span style="padding:2px 10px;border-radius:12px;background:#EFEEEB;font-size:13px;color:#2E2D29">{{dNote}}</span>
 </div>
 <div role="tablist" aria-label="기간" style="display:flex;gap:2px;min-height:44px">
@@ -286,7 +288,6 @@ main div[style*="gap:20px;padding:6px 0"] span{white-space:nowrap}
 </div><div style="display:flex;justify-content:flex-end;margin-top:-4px"><button type="button" onClick="{{goFee}}" style="border:0;background:transparent;font-family:inherit;font-size:13px;color:#2F4FA8;cursor:pointer;padding:4px 6px;border-radius:6px;white-space:nowrap">수강료 보기 ›</button></div>
 </section>
 </div>
-<span style="font-size:12px;color:#6B6962">{{pnlFoot}}</span>
 </div></sc-if>
 </main>
 </div>
@@ -763,6 +764,8 @@ class Component extends DCLogic {
     const v = home ? this.homeVals() : this.pnlVals();
     v.isHome = home; v.isPnl = !home;
     v.dTitle = home ? '홈' : '손익';
+    // 설명 문장은 화면에 두지 않고 제목 옆 (?)에(화면검사 묶음 다)
+    v.dHlp = home ? '' : v.pnlFoot; v.dHlpOn = !!v.dHlp;
     v.dIcon = home ? 'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10' : 'M3 3v18h18M7 14l4-4 4 4 5-6';
     const T = this.today().split('-');
     v.dNote = home ? (+T[1]) + '월 ' + (+T[2]) + '일' : ['2026년 12월', '2026년 11월', '2026년'][S.per || 0];

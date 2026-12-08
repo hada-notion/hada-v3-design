@@ -122,7 +122,6 @@ ${KPI}
 <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch">
 ${CARDS.map(card).join("\n")}
 </div>
-<span style="font-size:12px;color:#6B6962">{{pnlFoot}}</span>
 </div></sc-if>`;
 
 // 화면 값에 넘길 것(요약 숫자 · 카드 보기 목록 · 색 칸 기본값)
