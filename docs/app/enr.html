@@ -2560,7 +2560,8 @@ class Component extends DCLogic {
   stuData() {
     const D = this.stuDataA(), nd = this.state.nd; if (!nd) return D;
     const r = { draft: true, k0: '__new', name: '새 등록', school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0, f: Object.assign({}, nd.f) };
-    this.axReSt(r); if (!(r.f['학생'] && r.f['클래스'])) r.name = (r.f['학생'] || '학생') + ' · ' + (r.f['클래스'] || '클래스');
+    // 학생·클래스를 다 고르기 전에는 상태 꼬리표 = 회색 "저장 전"(C-P31 01 "클래스를 고르면 정해집니다")
+    this.axReSt(r); if (!(r.f['학생'] && r.f['클래스'])) { r.name = (r.f['학생'] || '학생') + ' · ' + (r.f['클래스'] || '클래스'); r.status = '저장 전'; }
     D.push(r); return D;
   }
   attrText(r, a) { if (!r) return ''; if (a === '이름' || a === '등록') return this.enrNm(r); if (a === '클래스') return this.clsNm((r.f || {})['클래스'] || ''); if (a === '상태') return r.status; if (a === '보류') return (r.f || {})['보류'] === '켬' ? '켬' : ''; const x = (r.f || {})[a]; return x == null ? '' : String(x); }
@@ -2720,6 +2721,8 @@ class Component extends DCLogic {
   renderVals() {
     const v = this.renderValsA(), S = this.state, all = this.stuData(), r = (S.aside !== false && !S.none) ? all[S.row] : null, accent = v.accent || '#2F4FA8';
     v.addTipOn = false; this.ttListen();
+    // [새로 만들기] 누름이 표 바탕까지 올라가 보조창을 닫지 않게
+    v.addNew = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); this.addNew(); };
     if (r && v.sel) v.sel = Object.assign({}, v.sel, { name: this.enrNm(r) });
     if (r && Array.isArray(v.infoSecs)) {
       const tog = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); this.holdTog(r); }, on = (r.f || {})['보류'] === '켬';
