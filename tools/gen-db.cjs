@@ -49,7 +49,7 @@ const VALS = (sp) => `  // ── ${sp.title} 덮어쓰기 (tools/gen-db.cjs · 
   }
 `;
 
-for (const sp of SPECS) {
+for (const sp of SPECS) { if (sp.std) continue;   // 표준 페이지(틀 + 공용 표 + 명세, 손으로 만듦)는 만들지 않음
   if (only.length && !only.includes(sp.id)) continue;
   let s = SRC;
   const must = (a, b, all) => { if (!s.includes(a)) throw new Error(sp.id + ": 학생 표가 바뀌어 못 찾음: " + a.slice(0, 80)); s = all ? s.split(a).join(b) : s.replace(a, b); };

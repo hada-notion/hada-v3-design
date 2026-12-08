@@ -168,6 +168,7 @@ main div[style*="gap:20px;padding:6px 0"] span{white-space:nowrap}
 <!-- ●자리:타이틀 -->
 </div>
 <!-- ▲틀:타이틀 -->
+<!-- ▼표:창 원본 학생 표(Screens.dc.html) · tools/table-sync.cjs가 복사 — 여기서 고치지 말 것 -->
 
 
 <sc-if value="{{prShow}}" hint-placeholder-val="{{ false }}">
@@ -282,6 +283,7 @@ main div[style*="gap:20px;padding:6px 0"] span{white-space:nowrap}
 </sc-if>
 
 
+<!-- ▲표:창 -->
 <!-- ▼틀:본문 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것 -->
 <!-- 5) 본 + 보조 -->
 <div style="grid-column:2;grid-row:3;min-width:0;min-height:0;display:flex">
@@ -1783,13 +1785,13 @@ class Component extends DCLogic {
     window.addEventListener('keydown', this._kd);
   }
   visOf(C) { const g = (C.gr || []).filter((x) => x >= 0), rest = C.ordE.filter((x) => (x === -1 || C.onE[x]) && !g.includes(x)); return g.concat(rest); }
-  cfgOf(j) { const S = this.state, T = S.cfgT || {}; const key = (S.rs ?? 1) + '-' + (S.ss ?? 0) + '-' + (j === undefined ? (S.stab || 0) : j); return this.colFit(Object.assign({ fl: { m: 0, rules: [] }, so: [], colW: {}, vw: { mode: 0, rh: 1, wr: 0, cs: 1, ct: 0, cb: 1 }, gr: [], ord: [] }, this.colDef(), T[key] || {})); }
+  cfgOf(j) { const S = this.state, T = S.cfgT || {}; const key = (S.rs ?? 1) + '-' + (S.ss ?? 0) + '-' + (j === undefined ? (S.stab || 0) : j); return this.colFit(Object.assign({ fl: { m: 0, rules: [] }, so: [], colW: {}, vw: { mode: this.SPEC().view || 0, rh: 1, wr: 0, cs: 1, ct: 0, cb: 1 }, gr: [], ord: [] }, this.colDef(), T[key] || {})); }   /* 처음 보기 = 명세 view(0 표 · 1 카드) */
   // 칸 목록 기본값은 이 화면 칸 수(AT)에서 — 학생 표를 본뜬 화면(등록·기준 정보)에 학생 표 13칸이 빈 줄로 남지 않게(대표 261208 "유령 속성")
   colDef() { const n = this.AT().length; return { ordE: [-1].concat(Array.from({ length: n }, (x, i) => i)), onE: Array.from({ length: n }, () => true) }; }
   colFit(C) { const n = this.AT().length, o = (C.ordE || []).filter((x) => x === -1 || (x >= 0 && x < n)); for (let i = 0; i < n; i++) if (!o.includes(i)) o.push(i); if (!o.includes(-1)) o.unshift(-1); const on = Array.from({ length: n }, (x, i) => (C.onE || [])[i] !== false); return Object.assign(C, { ordE: o, onE: on, gr: (C.gr || []).filter((x) => x < n) }); }
   setCfg(o, x) { const S = this.state, key = (S.rs ?? 1) + '-' + (S.ss ?? 0) + '-' + (S.stab || 0); const T = Object.assign({}, S.cfgT || {}); if (!('sv' in o) && !this._noUndo) { const now = Date.now(), only = Object.keys(o).join(','), merge = (only === 'colW' || (only === 'fl' && this._fIn)) && this._uK === only && now - (this._uT || 0) < 600; this._uT = now; this._uK = only; if (!merge) { (this._undo = this._undo || []).push({ key, stab: S.stab || 0, raw: T[key] }); if (this._undo.length > 50) this._undo.shift(); this._redo = []; } } T[key] = Object.assign({}, this.cfgOf(), o); this.setState(Object.assign({ cfgT: T }, x || {})); }
   keyOf() { const S = this.state; return (S.rs ?? 1) + '-' + (S.ss ?? 0) + '-' + (S.stab || 0); }
-  svOf() { const T = this.state.cfgT || {}; return this.colFit(Object.assign({ fl: { m: 0, rules: [] }, so: [], colW: {}, vw: { mode: 0, rh: 1, wr: 0, cs: 1, ct: 0, cb: 1 }, gr: [], ord: [] }, this.colDef(), (T[this.keyOf()] || {}).sv || {})); }
+  svOf() { const T = this.state.cfgT || {}; return this.colFit(Object.assign({ fl: { m: 0, rules: [] }, so: [], colW: {}, vw: { mode: this.SPEC().view || 0, rh: 1, wr: 0, cs: 1, ct: 0, cb: 1 }, gr: [], ord: [] }, this.colDef(), (T[this.keyOf()] || {}).sv || {})); }
   dirtyOf() { const c = this.cfgOf(), v = this.svOf(), J = JSON.stringify; return { t1: J(c.fl) !== J(v.fl), t2: J(c.so) !== J(v.so) || J(c.ord || []) !== J(v.ord || []), t6: J(c.gr) !== J(v.gr), t3: J(c.ordE) !== J(v.ordE) || J(c.onE) !== J(v.onE) || J(c.colW || {}) !== J(v.colW || {}), t4: J(this.nvw(c.vw)) !== J(this.nvw(v.vw)) }; }
   saveCfg(keys) { const c = this.cfgOf(), ks = keys || ['fl', 'so', 'ord', 'ordE', 'onE', 'colW', 'gr'], base = keys ? JSON.parse(JSON.stringify(this.svOf())) : {}; ks.forEach((k) => { base[k] = JSON.parse(JSON.stringify(k === 'colW' ? (c.colW || {}) : c[k])); }); this.setCfg({ sv: base }); this.flash('설정 저장'); }
   resetCfg(keys) { const v = JSON.parse(JSON.stringify(this.svOf())); if (!keys) { this.setCfg(v); } else { const o = {}; keys.forEach((k) => { o[k] = v[k] !== undefined ? v[k] : (k === 'colW' ? {} : undefined); }); this.setCfg(o); } this.flash('설정 초기화'); }
@@ -1837,7 +1839,7 @@ class Component extends DCLogic {
     const c = this.COLS().find((x) => x.name === a); if (!c || !c.get) return '';
     const v = c.get(r, P.extra ? P.extra(r) : null); return v == null ? '' : String(v);
   }
-  isNum(a) { return false; }
+  isNum(a) { const c = this.COLS().find((x) => x.name === a); return !!c && c.type === 'num'; }   /* 숫자 열 = 명세 열 type 'num' */
   cmpA(x, y, a) { if (this.isNum(a)) return Number(this.attrText(x, a).replace(/[^0-9.-]/g, '')) - Number(this.attrText(y, a).replace(/[^0-9.-]/g, '')); return this.attrText(x, a).localeCompare(this.attrText(y, a), 'ko'); }
   VLM() { const D = this.rows(), M = {}; this.AT().forEach((a) => { const u = []; D.slice().sort((x, y) => this.cmpA(x, y, a)).forEach((r) => { const t = this.attrText(r, a); if (t && !u.includes(t)) u.push(t); }); M[a] = u; }); return M; }
   // 표·카드 공용 도우미 (C-S08과 같은 부품)
@@ -2091,6 +2093,7 @@ class Component extends DCLogic {
   csvText(buf) { let s; try { s = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { s = new TextDecoder('euc-kr').decode(buf); } return s.replace(/^﻿/, ''); }
   csvRows(s) { const R = []; let row = [], f = '', q = false; for (let i = 0; i < s.length; i++) { const ch = s[i]; if (q) { if (ch === '"') { if (s[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; } else if (ch === '"') q = true; else if (ch === ',') { row.push(f); f = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && s[i + 1] === '\n') i++; row.push(f); R.push(row); row = []; f = ''; } else f += ch; } if (f !== '' || row.length) { row.push(f); R.push(row); } return R; }
   addNew(tk) {
+    if (this.HK().addRow) { this.HK().addRow(tk); return; }   /* 추가를 화면이 맡음(명세 hooks.addRow — 보조창 새 줄 입력이 없는 화면) */
     const S = this.state, cur = S.nwId;
     if (cur && tk == null) { const D0 = this.rows(), i0 = D0.findIndex((r) => r.nid === cur); if (i0 >= 0) { this.setState({ row: i0, none: false, aside: true, mm: null, pop: null }); this.nwFocus(); setTimeout(() => this.nwFlash(), 60); return; } }
     if (cur) this.HK().endNew();
@@ -2101,7 +2104,7 @@ class Component extends DCLogic {
     // 저장 전 새 줄(draft)은 add 맨 끝 하나. 임시 저장(tmp)에서 이어 쓰면 그 내용을 그대로 꺼냄
     const T = (LX.tmp || []).slice(), ti = tk == null ? -1 : T.findIndex((x) => x.nid === tk), from = ti >= 0 ? T.splice(ti, 1)[0] : null; LX.tmp = T;
     LX.add = LX.add.filter((x) => !x.draft);
-    LX.add.push(Object.assign({ name: '', school: '', grade: '', gender: '', bd: '', sp: '', gp: {}, gpo: [], ge: '어머니', pr: '', iq: this.nowDt(), src: '', want: '', addr: '', hold: false, sib: [] }, from || {}, { nid, draft: true }));
+    LX.add.push(Object.assign({ name: '' }, this.HK().newRow ? this.HK().newRow() : {}, from || {}, { nid, draft: true }));   /* 새 줄 기본값 = 명세 hooks.newRow(대표 261208 "기본값은 각 DB나 메뉴 보기에서") */
     this.setState({ lx: LX, nwId: nid, stab: tab, mm: null, pop: null, fm: null, prOpen: false, nwu: from ? { any: true } : null });
     const D = this.rows(); this.setState({ row: D.findIndex((r) => r.nid === nid), none: false, aside: true, dtab: 0 });
     this.nwFocus();
@@ -2409,7 +2412,7 @@ class Component extends DCLogic {
     const WD = vis.map((x) => this.cw(CF, x));
     const CWn = this.cWin(WD, !gl.length && CF.vw.mode === 0 && !chartTab && drag == null), GC = {}; vis.forEach((id, k) => { GC[id] = k + 2; });
     const fx = (id) => { const k = vis.indexOf(id), a = drag == null ? -1 : vis.indexOf(drag); if (a < 0) return { tx: 0, tr: 'none', zi: 0, cbg: 'transparent' }; const b = S.colB == null ? a : S.colB; if (k === a) return { tx: S.colDx || 0, tr: S.colSettle ? 'transform 160ms cubic-bezier(.2,.8,.2,1)' : 'none', zi: 3, cbg: '#F4F6FC' }; let tx = 0; if (b > a && k > a && k <= b) tx = -WD[a]; else if (b < a && k >= b && k < a) tx = WD[a]; return { tx, tr: 'transform 160ms cubic-bezier(.2,.8,.2,1)', zi: 0, cbg: 'transparent' }; };
-    const mkCell = (r, id) => { if (id === -1) return { id, isN: true, name: r.name || this.nwPh(), nInk: r.name ? '#1F1E1B' : '#9A978F' }; const text = this.attrText(r, AT[id]); if (id === 1 && text) { const g = gradeC[r.grade] || ['#EFEEEB', '#6B6962']; return { id, isG: true, text, gbg: g[0], gink: g[1] }; } if (id === 4 && text) return { id, isB: true, text, sink: stC[r.status] || '#6B6962' }; return { id, isX: true, text }; };
+    const mkCell = (r, id) => { if (id === -1) return { id, isN: true, name: r.name || this.nwPh(), nInk: r.name ? '#1F1E1B' : '#9A978F' }; const text = this.attrText(r, AT[id]); const col = this.COLS()[id] || {}; if (col.chip && text) { const g = col.chip(r) || ['#EFEEEB', '#6B6962']; return { id, isG: true, text, gbg: g[0], gink: g[1] }; } if (col.badge && text) return { id, isB: true, text, sink: stC[r.status] || '#6B6962' }; return { id, isX: true, text }; };   /* 색 칩 열 = 명세 열 chip(r) · 상태 배지 열 = badge */
     const mkCell0 = mkCell; let curIt = null, curFirst = null, curSpan = null, curBg = '#FFFFFF', curK = 0; const act = (!S.none && data[S.row]) ? this.sk(data[S.row]) : null; this._actName = act; const isSel = (nm) => !!(S.sel || {})[nm]; const mkCellX = (r, id) => { const L = CF.gr.indexOf(id); const gi = curIt; const expd = L >= 0 && gi && gi.gs && onGs[L] && onGs[L].has(gi.gs[L]), isAct = act === this.sk(r) || !!(S.sel || {})[this.sk(r)]; const ms = L < 0 ? '' : (expd ? (isAct ? 'color:#2E2D29;font-weight:600;' : 'opacity:.45;font-weight:400;') : ((curFirst && curFirst[L]) ? 'color:var(--gfc,#2E2D29);font-weight:600;' : 'color:var(--gtc,transparent);font-weight:600;')), ty = '0px', ml = 'display:none'; const o = Object.assign(mkCell0(r, id), fx(id), { ms, ml, ty, pick: (e) => this.cellPick(e, r, id === -1 ? this.SPEC().tn : AT[id]), cs: this.csOn(r, id === -1 ? this.SPEC().tn : AT[id]) ? '1' : '', gk: (L >= 0 && gi && gi.gs) ? L + ':' + gi.gs[L] : '', gf: (L >= 0 && curFirst && curFirst[L]) ? '1' : '', gh: (L >= 0 && !expd && curFirst && !curFirst[L]) ? '1' : '', gx: expd ? '1' : '', gl: (L >= 0 && gi && gi.last && gi.last[L]) ? '1' : '' }); return this.lnkCell(o, r, id === -1 ? this.SPEC().tn : AT[id]); };
     const onIt = items.filter((x) => x.r && (this.sk(x.r) === act || (S.sel || {})[this.sk(x.r)])); const onGs = CF.gr.map((g, L) => new Set(onIt.map((x) => x.gs && x.gs[L])));
     const VW = this.vWin(items.length, rowH, !gl.length && CF.vw.wr !== 1 && CF.vw.mode === 0 && !chartTab);
@@ -2664,7 +2667,8 @@ class Component extends DCLogic {
     addTip: '신규문의 탭에서 추가합니다', mvText: '신규문의 탭으로 옮겨 추가합니다', cardNote: '사진 대신 학년 색 띠 표지 · 최소 폭을 지키며 열 수가 맞춰짐',
     rows: () => this.stuData(),   // 줄 데이터(지금은 예시 + 브라우저 저장)
     // 표가 부르는 화면 전용 동작(줄 고치기 · 새 학생 · 일괄 추가 · 고르기 목록)
-    hooks: { endNew: (...a) => this.endNew(...a), edBuild: (...a) => this.edBuild(...a), GK: (...a) => this.GK(...a), edCommit: (...a) => this.edCommit(...a), amBkKd: (...a) => this.amBkKd(...a), bkOpen: (...a) => this.bkOpen(...a), nwVals: (...a) => this.nwVals(...a), nwSchool: (...a) => this.nwSchool(...a), relList: (...a) => this.relList(...a), srcList: (...a) => this.srcList(...a), sibL2: (...a) => this.sibL2(...a), sibPick: (...a) => this.sibPick(...a), bkVals: (...a) => this.bkVals(...a) },
+    hooks: {
+      newRow: () => ({ school: '', grade: '', gender: '', bd: '', sp: '', gp: {}, gpo: [], ge: '어머니', pr: '', iq: this.nowDt(), src: '', want: '', addr: '', hold: false, sib: [] }),   /* 새 학생 기본값 */ endNew: (...a) => this.endNew(...a), edBuild: (...a) => this.edBuild(...a), GK: (...a) => this.GK(...a), edCommit: (...a) => this.edCommit(...a), amBkKd: (...a) => this.amBkKd(...a), bkOpen: (...a) => this.bkOpen(...a), nwVals: (...a) => this.nwVals(...a), nwSchool: (...a) => this.nwSchool(...a), relList: (...a) => this.relList(...a), srcList: (...a) => this.srcList(...a), sibL2: (...a) => this.sibL2(...a), sibPick: (...a) => this.sibPick(...a), bkVals: (...a) => this.bkVals(...a) },
     // 인쇄: 민감 열(경고) · 상세 카드 부제 · 상세 카드 묶음(고를 수 있는 상자 boxes)
     print: {
       sens: /연락처|주소|우선 연락/, warn: '연락처·학부모 정보가 종이에 그대로 찍힙니다. 인쇄한 종이는 보관·폐기에 주의하세요.',
@@ -2688,10 +2692,10 @@ class Component extends DCLogic {
     cover: (r) => this.gradeC()[r.grade],   // 카드 표지 색 = 학년 색
     cols: [
       { name: '학교', type: 'sel', get: (r) => r.school, key: 'school', ph: '학교 이름' },
-      { name: '학년', type: 'sel', get: (r) => r.grade, key: 'grade' },
+      { name: '학년', type: 'sel', get: (r) => r.grade, key: 'grade', chip: (r) => this.gradeC()[r.grade] },
       { name: '성별', type: 'sel', get: (r, e) => e[0], key: 'gender' },
       { name: '생년월일', type: 'date', get: (r, e) => e[1], key: 'bd', ph: '예: 2012.03.14' },
-      { name: '상태', type: 'sel', get: (r) => r.status },
+      { name: '상태', type: 'sel', get: (r) => r.status, badge: true },
       { name: '학생 연락처', get: (r, e) => e[2], key: 'sp', ph: '예: 010-0000-0000', cardPre: '학생' },
       { name: '보호자 연락처', get: (r, e) => e[3], cardPre: '보호자' },
       { name: '우선 연락 대상', type: 'sel', get: (r, e) => e[4], key: 'pr', noOpts: '보호자 번호를 먼저 적어 주세요(보조창 연락처)' },
