@@ -81,7 +81,9 @@
     if (id === 'name') { const nm = String(a.name || '').trim(); if (!nm) { this.ieCancel(); return true; }
       if (this.stuData().some((x) => x.name === nm && this.rowKey(x) !== a.key)) { this.flash("'" + nm + "' — 같은 이름이 이미 있습니다. 다른 이름으로 적어 주세요"); return false; } }
     else { const r = this.stuData().find((x) => this.rowKey(x) === a.key), col = r ? this.axAT(r)[+id.slice(1)] : '';
-      if (col && this.axKind(col) === 'day') { const m = this.errOf('day', a[id]); if (m) { this.nwUp({ err: { [id]: m } }); return false; } } }
+      if (col && this.axKind(col) === 'day') { const m = this.errOf('day', a[id]); if (m) { this.nwUp({ err: { [id]: m } }); return false; } }
+      // 숫자 칸에 글자가 섞이면 몰래 지우지 않고 거부(칸 그대로 + 안내) — 숫자·쉼표·빈칸만
+      if (col && this.axKind(col) === 'num' && /[^0-9,\s.\-]/.test(String(a[id] || ''))) { this.nwUp({ err: { [id]: '숫자만 적어 주세요(예: 200,000). 비우면 기본값' } }); return false; } }
     this.ieAwayOff(); if ((S.nwu || {}).sp) this.nwDdPop(false);
     if (this.edDirty()) { this.edCommit(); this.setState({ ie: null }); } else this.setState({ ed: null, nwu: null, ie: null });
     return true;
