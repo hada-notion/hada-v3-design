@@ -6,6 +6,9 @@ const fs = require("fs"), path = require("path"), cp = require("child_process"),
 // 예시 데이터 시절에 브라우저에 저장된 표 · 화면 상태를 한 번 비움(261208 대표 "시제품 예시 데이터도 다 지워") — 로그인 · 서버 모드 스위치는 남김
 const DATA_RESET = "<script>(function(){try{var M='hada-v3-data',V='empty-261208';if(localStorage.getItem(M)===V)return;Object.keys(localStorage).forEach(function(k){if(k.indexOf('hada-v3')===0&&k!=='hada-v3-auth'&&k!=='hada-v3-srv'&&k!=='hada-v3-keep')localStorage.removeItem(k)});Object.keys(sessionStorage).forEach(function(k){if(k.indexOf('hada-v3')===0)sessionStorage.removeItem(k)});localStorage.setItem(M,V)}catch(e){}})()</script>";
 const P = path.join(__dirname, "../project/"), DOCS = path.join(__dirname, "../docs/"), OUT = DOCS + "index.html";
+// 복사본이 원본과 다르면 빌드하지 않음: 틀(Full → 표준 화면) · 표(학생 표 → 표 화면). 고치려면 원본에서 고치고 그 도구를 돌림
+for (const t of ["frame-sync", "table-sync"]) { const r = cp.spawnSync("node", [path.join(__dirname, t + ".cjs"), "--check"], { encoding: "utf8" });
+  if (r.status !== 0) { console.error((r.stdout || r.stderr).trim() + "\n→ 복사본 안 구역을 고쳤다면 원본에서 고치고 node tools/" + t + ".cjs"); process.exit(1); } }
 // --gen: 복사 화면 먼저 다시 만듦(261208 대표 "학생 메뉴를 완전히 잡고 다른 표메뉴들은 바로 복사" — 표준 페이지를 다 잡은 뒤 넓힐 때 켬, 그 전엔 다른 화면을 건드리지 않음) — 학생 표 · 출결 틀을 고치면 빌드 한 번에 모든 화면이 따라감
 if (process.argv.includes("--gen")) for (const g of ["gen-db", "gen-base", "gen-enroll", "gen-class", "gen-dash", "gen-settings", "gen-manual"]) {
   const r = cp.spawnSync("node", [path.join(__dirname, g + ".cjs")], { encoding: "utf8" });

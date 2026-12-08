@@ -23,12 +23,8 @@ const R = [
   { k: "메뉴", a: "  // ▼틀:메뉴 " + NOTE, b: "  // ▲틀:메뉴" },
   { k: "코드", a: "  // ▼틀:코드 " + NOTE, b: "  // ▲틀:코드" },
 ];
-const get = (s, r, f) => { const i = s.indexOf(r.a), j = s.indexOf(r.b); if (i < 0 || j < i) throw new Error(f + ": 틀 구역 표시 없음 — " + r.k); return [i, j + r.b.length]; };
-// 자리: 이름 → 그 안 내용(여는 표시 줄 끝 ~ 닫는 표시 앞)
-const HOLE = /<!-- ○자리:([^ —>]+)[^>]*-->\n?([\s\S]*?)(?=<!-- ●자리:\1 -->)/g;
-const holes = (t) => { const o = {}; for (const m of t.matchAll(HOLE)) o[m[1]] = m[2]; return o; };
-const fill = (srcReg, tgtReg, f, k) => { const H = holes(tgtReg), need = Object.keys(holes(srcReg)); for (const n of need) if (!(n in H)) throw new Error(f + ": " + k + " 구역에 자리 없음 — " + n);
-  return srcReg.replace(HOLE, (all, n, body) => all.slice(0, all.length - body.length) + H[n]); };
+// 복사 · 자리 지키기는 공통(tools/sync-core.cjs — table-sync와 같음)
+const { run } = require("./sync-core.cjs");
 // 처음 한 번: 구조로 경계를 찾아 표시를 넣음
 const fnEnd = (s, st) => { let d = 0; for (let k = s.indexOf("{", st); k < s.length; k++) { if (s[k] === "{") d++; else if (s[k] === "}") { d--; if (d === 0) return k + 1; } } throw new Error("함수 끝 못 찾음"); };
 const CSS = ["body{margin:0;overflow-x:hidden}", "html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}", "*:hover{scrollbar-color:#CFCCC5 transparent}", "*::-webkit-scrollbar{width:8px;height:8px;background:transparent}", "*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent}", "*::-webkit-scrollbar-thumb{background:transparent;border-radius:4px}", "*:hover::-webkit-scrollbar-thumb{background:#CFCCC5}", "button{font-family:inherit}", "@keyframes chatfade{from{opacity:0}to{opacity:1}}", "@media (prefers-reduced-motion:reduce){.chatfade{animation:none!important}}"];
@@ -58,13 +54,4 @@ function mark(f) {
 }
 const args = process.argv.slice(2);
 if (args[0] === "--mark") { mark(args[1]); process.exit(0); }
-const check = args.includes("--check");
-const src = fs.readFileSync(P + SRC, "utf8"); let bad = 0;
-for (const f of TARGETS) {
-  const t0 = fs.readFileSync(P + f, "utf8"); let t = t0;
-  for (const r of R) { const [i, j] = get(src, r, SRC), [x, y] = get(t, r, f); t = t.slice(0, x) + fill(src.slice(i, j), t.slice(x, y), f, r.k) + t.slice(y); }
-  if (t === t0) { if (!check) console.log("같음", f); continue; }
-  if (check) { bad++; console.log("✗ 틀이 원본과 다름:", f, "— node tools/frame-sync.cjs"); continue; }
-  fs.writeFileSync(P + f, t); console.log("복사함", f);
-}
-process.exit(bad ? 1 : 0);
+process.exit(run({ dir: P, src: SRC, targets: TARGETS, regions: R, what: "틀", tool: "tools/frame-sync.cjs", check: args.includes("--check") }) ? 1 : 0);
