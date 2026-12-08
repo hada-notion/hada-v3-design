@@ -1240,14 +1240,12 @@ class Component extends DCLogic {
       ieSecs(o, sel0, isNw0, edOn, ie, accent, all) {
         const G = o.call(this, sel0, isNw0, edOn, ie, accent, all); if (!sel0 || !(sel0.sid || isNw0)) return G;
         const S = this.state, fr = isNw0 ? sel0 : (edOn && S.ed ? S.ed : this.edBuild(sel0)), def = this.srvBrDef(), x = (fr && fr.br) || (isNw0 && def ? def.name : '');
-        // 읽기만 하는 줄(누르지 않음) + 줄 이름 옆 (?) 설명 — 대표 261208: 학년은 계산 칸, 유급 · 월반 보정은 보조창 말고 학생 개별창에서(개별창은 나중)
+        // 읽기만 하는 줄(누르지 않음) + 줄 이름 옆 (?) 설명 — 대표 261208 "관은 고정"
+        // 학년은 고르기 그대로(상담 중 학년을 먼저 묻는 일이 많음, 대표 261208), 문의 일시도 시각까지(몇 시쯤 전화 왔는지가 학생 기억에 좋음)
         const roRow = (rw, hlpT, v) => { const on = this.state.hlp === rw.id && this._hlpOn === rw.id;
           return Object.assign({}, rw, { v: v != null ? v : rw.v, view: true, act: false, actS: '0', fl: [], cur: 'default', lpt: '0', tip: '', hlpOn: true, hlpT, hlpO: on ? '1' : '0', hlpX: on ? 'true' : 'false',
             hlpTog: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); this.hlpTog(rw.id); }, go: () => {} }); };
-        const out = G.map((g) => Object.assign({}, g, { rows: g.rows.filter((rw) => !HIDE.includes(rw.id)).map((rw) => {
-          if (rw.id === 'grade') return roRow(rw, '생년월일로 저절로 계산합니다(3월에 한 학년 올라감). 유급 · 월반은 학생 개별창에서 맞춥니다.', fr && fr.bd ? rw.v : '생년월일을 적으면 계산');
-          if (rw.id === 'iq') return Object.assign({}, rw, { k: '문의일' });   // 서버는 날짜만 저장(시각은 버려짐)
-          return rw; }) }));
+        const out = G.map((g) => Object.assign({}, g, { rows: g.rows.filter((rw) => !HIDE.includes(rw.id)) }));
         const g0 = out[0], t = g0 && g0.rows.find((rw) => rw.id === 'bd');
         if (t && !isNw0) g0.rows.unshift(roRow(Object.assign({}, t, { id: 'br', k: '관', sub: '', ink: x ? '#1F1E1B' : '#A3A099' }), '관은 새 학생을 추가할 때만 고릅니다. 다른 관으로 옮기기는 아직 여기서 하지 않습니다.', x || '비어 있음'));
         else if (t) { const act = ie === 'br';
@@ -1259,11 +1257,7 @@ class Component extends DCLogic {
         const out = o.call(this, r, accent, cur), F = this._ieF, g = F && F.gender && F.gender[0]; if (!r || !g) return out;
         const def = this.srvBrDef(), v = r.br || (def ? def.name : '');
         F.br = [Object.assign({}, g, { pair: [Object.assign({}, this.nwDd('br', '관', this.srvBrs().map((b) => ({ x: b.name, lv: '' })), v, { search: false, empty: '관 고르기', lv: '', allowNew: false }, accent), { ldD: 'none', pos: 'right:0' })] })];
-        // 새 학생 추가 칸: 학년 고르기는 뺌(생년월일로 계산), 문의 일시 → 문의일(날짜만)
-        const noGr = (f) => (f && f.isPair && (f.pair || []).length > 1 ? Object.assign({}, f, { pair: f.pair.slice(0, 1), pgc: 'minmax(0,1fr)' }) : f);
-        const dayIq = (f) => (f && f.label === '문의 일시' ? Object.assign({}, f, { label: '문의일', ph: '예: 2026.12.08' }) : f);
-        if (F.iq) F.iq = F.iq.map(dayIq);
-        return out.map((f, i) => dayIq(i === 0 ? noGr(f) : f));
+        return out;
       },
       ieGo(o, id, g) { const r = o.call(this, id, g); if (id === 'br' && this.state.ie === 'br') this.nwDdPop('br'); return r; },
     }));
