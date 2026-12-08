@@ -32,8 +32,9 @@ rep('aria-label="바뀐 도구 모두 저장" style="height:30px;padding:0 14px;
 rep('[data-lst="1"] .lbc{flex-direction:row !important;align-items:center;gap:10px !important;height:40px;', '[data-lst="1"] .lbc{flex-direction:row !important;align-items:center;gap:12px !important;height:44px;', 1);
 rep('[data-lst="1"] .lbc-cv{position:static !important;width:24px;height:24px !important;aspect-ratio:auto !important;flex:none !important;padding:0 !important;border-radius:6px !important;', '[data-lst="1"] .lbc-cv{position:static !important;width:28px;height:28px !important;aspect-ratio:auto !important;flex:none !important;padding:0 !important;border-radius:8px !important;', 1);
 rep('[data-lst="1"] .lbc-li{display:block;font-size:12px;font-weight:700;line-height:1}', '[data-lst="1"] .lbc-li{display:block;font-size:13px;font-weight:700;line-height:1}', 1);
-rep('[data-lst="1"] .lbc-cb{top:9px !important}', '[data-lst="1"] .lbc-cb{top:11px !important}', 1);
-rep('[data-lst="1"] .lbc [data-mm]{top:9px !important}', '[data-lst="1"] .lbc [data-mm]{top:11px !important}', 1);
+// (897269b 뒤: 고르기 · 메뉴 = 유리 28px → 44 줄 가운데 = 8)
+rep('[data-lst="1"] .lbc-cb{top:6px !important}', '[data-lst="1"] .lbc-cb{top:8px !important}', 1);
+rep('[data-lst="1"] .lbc [data-mm]{top:6px !important}', '[data-lst="1"] .lbc [data-mm]{top:8px !important}', 1);
 rep('[data-lst="1"] .lbc [role="menu"][data-mm]{top:36px !important}', '[data-lst="1"] .lbc [role="menu"][data-mm]{top:40px !important}', 1);
 rep('[data-lst="1"] .lbc-tx{flex:1;flex-direction:row !important;align-items:baseline;gap:16px !important}', '[data-lst="1"] .lbc-tx{flex:1;flex-direction:row !important;align-items:baseline;gap:8px !important}\n[data-lst="1"] .lbc-tx>span:nth-child(n+3)::before{content:"·";margin-right:8px;color:#CFCCC5}\n[data-lst="1"] .lbc-tx>span:first-child{margin-right:4px}', 1);
 rep('[data-lst="1"] .lbadd{flex-direction:row !important;align-items:center;height:40px;', '[data-lst="1"] .lbadd{flex-direction:row !important;align-items:center;height:44px;', 1);
