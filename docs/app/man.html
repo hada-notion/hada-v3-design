@@ -1133,7 +1133,7 @@ try{ const sv=JSON.parse((localStorage.getItem(SKEY)||'null').replace(/신규학
 const EKEY='hada-v3-enr'; let lastEnr=null;
 try{ if(ID==='enr'){ const t=localStorage.getItem(EKEY); if(t){ const o=JSON.parse(t); if(o&&o.lx){ comp.state.lx=o.lx; lastEnr=t; } } } }catch(e){}
 window.hadaGo=(id,rs,ss,sync)=>send({go:id, rs, ss, sync:sync||{}});
-window.addEventListener('storage',e=>{ if(e.key==='hada-v3-cls'&&ID==='stu'){ comp.setState({enrV:Date.now()}); return; } if(e.key!==EKEY) return; if(ID==='enr'){ try{ lastEnr=e.newValue; const o=JSON.parse(e.newValue||'{}')||{}; comp.setState({lx:o.lx||{}}); }catch(x){} } else if(ID==='stu') comp.setState({enrV:Date.now()}); });
+window.addEventListener('storage',e=>{ if(e.key==='hada-v3-cls'&&ID==='stu'){ comp.setState({enrV:Date.now()}); return; } if(e.key!==EKEY) return; if(ID==='enr'){ try{ lastEnr=e.newValue; const o=JSON.parse(e.newValue||'{}')||{}; comp.setState({lx:o.lx||{}}); }catch(x){} } else if(ID==='stu'||ID==='att'||ID==='fee') comp.setState({enrV:Date.now()}); });   /* 학생 표 · 출결 명단(시간표) · 수강료(등록 금액)도 다시 그림 */
 let active=false, lastKey=null, lastAt=null, atT=null, atMsg=null;
 /* 뒤로가기 한 단계씩: 한 번 누름에 여러 번 그려져도 120ms 안의 것은 한 칸으로 묶어 틀에 알림 */
 const sendAt=()=>{ clearTimeout(atT); atT=null; if(atMsg){ const m=atMsg; atMsg=null; send(m); } };

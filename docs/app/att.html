@@ -622,6 +622,14 @@ class Component extends DCLogic {
       { s: 20, e: 21, t: '20:00–21:00', name: '개별 세션', n: 3, bg: '#EFEEEB', ink: '#4A4842', band: '#F7F6F3', who: [['권지우', '중2', '중2 수학 A반'], ['강하은', '중3', '중3 수학 B반'], ['노서윤', '중2', '중2 영어 클리닉']] }
     ];
   }
+  // 등록 시간표 읽기: 학생 > 등록 화면 저장(hada-v3-enr)에서 이 학생·클래스 등록이 고른 시간표의 요일들. 안 골랐으면(클래스 모든 시간) null
+  enrSlotDays(stu, cls) {
+    let X = {}; try { X = (JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-enr')) || '{}') || {}).lx || {}; } catch (e) { X = {}; }
+    const ED = X.ed || {}, pick = (f) => (f && Array.isArray(f['시간표']) && f['시간표'].length ? f['시간표'] : null); let sel = null;
+    const e0 = ED[stu + ' · ' + cls]; if (e0 && e0.f && '시간표' in e0.f) sel = pick(e0.f);
+    (X.bx || []).forEach((a) => { const f = a.f || {}; if (f['학생'] !== stu || f['클래스'] !== cls) return; const e = ED[a.name]; sel = e && e.f && '시간표' in e.f ? pick(e.f) : pick(f); });
+    return sel ? sel.map((k) => String(k).split('|')[1]) : null;
+  }
   // C-P25: 하루 수업 목록 — 이 주만 옮긴 수업(lmv)을 반영. id = 원래 수업 번호, 옮겨 간 쪽은 'v' + 번호. sis = 원래 학생 번호
   attDay(st) {
     const LS0 = this.attLS(), MV = st.lmv || {}, off = st.dayOff || 0, out = [];
@@ -629,6 +637,8 @@ class Component extends DCLogic {
     LS0.forEach((l, li) => {
       const m = MV[li]; let sis = l.who.map((_, si) => si), ex = {};
       if (m && m.from === off) { if (m.mode === 2) { sis = (m.stay || []).slice(); ex = { split: true }; } else { sis = []; ex = { ghost: true }; } }
+      // 등록에서 일부 시간만 고른 학생은 그 요일 수업 명단에만(학생 > 등록 시간표, 대표 261208 등록-어긋남-안 2번 2안)
+      { const day = ['일', '월', '화', '수', '목', '금', '토'][new Date(2026, 11, 9 + off).getDay()]; sis = sis.filter((si) => { const w = l.who[si], d = w && this.enrSlotDays(w[0], l.name); return !d || d.includes(day); }); }
       out.push(Object.assign({}, l, { id: String(li), base: li, sis, who: sis.map((si) => l.who[si]) }, ex));
     });
     Object.keys(MV).forEach((k) => { const m = MV[k], li = +k, l = LS0[li]; if (!l || m.day !== off) return; const sis = l.who.map((_, si) => si).filter((si) => !(m.stay || []).includes(si) && !(m.gone || []).includes(si)); out.push(Object.assign({}, l, { id: 'v' + li, base: li, s: m.s, e: m.e, t: hm(m.s) + '–' + hm(m.e), sis, who: sis.map((si) => l.who[si]), moved: true, split: m.mode === 2 })); });
@@ -1454,7 +1464,7 @@ try{ const sv=JSON.parse((localStorage.getItem(SKEY)||'null').replace(/신규학
 const EKEY='hada-v3-enr'; let lastEnr=null;
 try{ if(ID==='enr'){ const t=localStorage.getItem(EKEY); if(t){ const o=JSON.parse(t); if(o&&o.lx){ comp.state.lx=o.lx; lastEnr=t; } } } }catch(e){}
 window.hadaGo=(id,rs,ss,sync)=>send({go:id, rs, ss, sync:sync||{}});
-window.addEventListener('storage',e=>{ if(e.key==='hada-v3-cls'&&ID==='stu'){ comp.setState({enrV:Date.now()}); return; } if(e.key!==EKEY) return; if(ID==='enr'){ try{ lastEnr=e.newValue; const o=JSON.parse(e.newValue||'{}')||{}; comp.setState({lx:o.lx||{}}); }catch(x){} } else if(ID==='stu') comp.setState({enrV:Date.now()}); });
+window.addEventListener('storage',e=>{ if(e.key==='hada-v3-cls'&&ID==='stu'){ comp.setState({enrV:Date.now()}); return; } if(e.key!==EKEY) return; if(ID==='enr'){ try{ lastEnr=e.newValue; const o=JSON.parse(e.newValue||'{}')||{}; comp.setState({lx:o.lx||{}}); }catch(x){} } else if(ID==='stu'||ID==='att'||ID==='fee') comp.setState({enrV:Date.now()}); });   /* 학생 표 · 출결 명단(시간표) · 수강료(등록 금액)도 다시 그림 */
 let active=false, lastKey=null, lastAt=null, atT=null, atMsg=null;
 /* 뒤로가기 한 단계씩: 한 번 누름에 여러 번 그려져도 120ms 안의 것은 한 칸으로 묶어 틀에 알림 */
 const sendAt=()=>{ clearTimeout(atT); atT=null; if(atMsg){ const m=atMsg; atMsg=null; send(m); } };
