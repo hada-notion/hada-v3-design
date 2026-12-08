@@ -75,7 +75,8 @@ for (const sp of SPECS) {
   if (end < 0) throw new Error(sp.id + ": class 끝을 못 찾음");
   // 줄 보조창(학생 보조창 규칙, tools/aside-gen.cjs) — 자동 칸·도움말은 db-specs의 ro·help
   // 화면별 덧붙임(sp.x = tools 안 파일들) — 예: 시간표 = 공용 시간표 저장(tt-store.js·tt-db-vals.js, 클래스 화면과 같이 씀)
-  const XV = (sp.x || []).map((f) => "\n" + fs.readFileSync(path.join(__dirname, f), "utf8")).join("");
+  // sp.inj = 출결 공용 글(tools/att-inj.cjs: 학생 예시 등록 · 클래스 · 공용 시간표) — 수업 표가 출결과 같은 수업 목록을 씀
+  const XV = (sp.inj ? "\n" + require("./att-inj.cjs")(P) : "") + (sp.x || []).map((f) => "\n" + fs.readFileSync(path.join(__dirname, f), "utf8")).join("");
   const [s2, OV] = asideGen(s.slice(0, end), VALS(sp) + XV, { ro: sp.ro || {}, help: sp.help || {}, stWhy: sp.stWhy || '' });
   s = s2 + "\n" + OV + s.slice(end);
   s = s.replace(/<title>[^<]*<\/title>/, `<title>${sp.title}</title>`);

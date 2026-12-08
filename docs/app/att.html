@@ -475,7 +475,7 @@ function draw(){
 
 C = (function(){ 
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = Object.assign({ wide: true, rf: 0 }, { lesson: 0, marks: { '0-0': 'A', '0-1': 'L' }, view: 'list', cfg: false, zoom: 1, sel: [0, 0], clsSel: null, cur: 0, sc: 0, sx: 0, dayOff: 0 });  this.frameInit(2, 1); }
+  constructor(props) { super(props); this.state = Object.assign({ wide: true, rf: 0 }, { lesson: 0, marks: { '1-0': 'A', '1-1': 'L' }, view: 'list', cfg: false, zoom: 1, sel: [0, 0], clsSel: null, cur: 0, sc: 0, sx: 0, dayOff: 0 });  this.frameInit(2, 1); }
   shellVals() {
     const accent = this.props.accent ?? '#2F4FA8';
     const st = this.state;

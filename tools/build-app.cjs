@@ -38,19 +38,13 @@ const MOTION = "<script>" + fs.readFileSync(path.join(__dirname, "motion.js"), "
 let helm = "";
 // 출결 화면 덧붙임(261208 예시 맞춤): 수업 = 공용 시간표 저장, 명단 = 학생 표 예시 등록 + 등록 저장 — tools/att-enr.js + tt-store.js를 frameInit 앞에 넣은 사본으로 그림
 const INJ = {
-  att: () => {
-    const scr = fs.readFileSync(P + "Screens.dc.html", "utf8"), vals = fs.readFileSync(path.join(__dirname, "gen-enroll-vals.js"), "utf8");
-    const cutB = (s, a, b) => { const i = s.indexOf(a); if (i < 0) throw new Error("att 덧붙임: 못 찾음 " + a); const j = s.indexOf(b, i + a.length); if (j < 0) throw new Error("att 덧붙임: 못 찾음 " + b); return s.slice(i + a.length, j); };
-    const STU = "[" + cutB(scr.slice(scr.indexOf("  stuData0() {")), "return [", "].map((r)") + "]";
-    const GRC = "{" + cutB(scr, "gradeC() { return {", "}; }") + "}";
-    const CLS = "{" + cutB(vals, "CLS() {\n    return {", "};") + "}";
-    return fs.readFileSync(path.join(__dirname, "att-enr.js"), "utf8").replace("__STU__", () => STU).replace("__CLS__", () => CLS).replace("__GRC__", () => GRC) + "\n" + fs.readFileSync(path.join(__dirname, "tt-store.js"), "utf8");
-  },
+  att: () => require("./att-inj.cjs")(P),   // 공용 글(tools/att-inj.cjs) — 수업 > 수업 표(gen-db inj)도 같이 씀
 };
 for (const [id, file] of SCREENS) {
   const tmp = path.join(os.tmpdir(), "app-" + id + ".html");
   let src = P + file, injF = null;
-  if (INJ[id]) { const s = fs.readFileSync(src, "utf8"), at = s.indexOf("  frameInit(rs, ss) {"); if (at < 0) { console.error(id + ": frameInit 없음"); process.exit(1); }
+  // 출결 첫 체크 예시: 디자인 원본의 0번 수업 → 앱은 수업이 시간표 줄 순서라 기준일(12/9 수) 수업 = 1번(중2 수학 A반 수) — 수업 표(tools/lesson-vals.js)도 같은 값
+  if (INJ[id]) { let s = fs.readFileSync(src, "utf8"); if (id === "att") { const a = "marks: { '0-0': 'A', '0-1': 'L' }"; if (!s.includes(a)) { console.error("att: 첫 체크 예시를 못 찾음"); process.exit(1); } s = s.replace(a, "marks: { '1-0': 'A', '1-1': 'L' }"); } const at = s.indexOf("  frameInit(rs, ss) {"); if (at < 0) { console.error(id + ": frameInit 없음"); process.exit(1); }
     injF = P + "_app-" + file; fs.writeFileSync(injF, s.slice(0, at) + INJ[id]() + "\n" + s.slice(at)); src = injF; }
   const r = cp.spawnSync("node", [path.join(__dirname, "live.cjs"), src, tmp], { encoding: "utf8" });
   if (injF) fs.unlinkSync(injF);
