@@ -36,13 +36,13 @@ addEventListener('load',()=>setTimeout(()=>{ const o=document.getElementById('ou
 const CRAWL = String.raw`
 window.__R = (async () => {
 // 그리기 두 번 기다림 — 화면이 숨김이면 그리기 신호가 안 오므로 0.3초 뒤 그냥 넘어감(멈추지 않게)
-const fr = () => new Promise(r => { let d = false; const go = () => { if (!d) { d = true; r(); } }; requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(go, 300); });
+const fr = () => new Promise(r => { let d = false; const go = () => { if (!d) { d = true; r(); } }; requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(() => { if (!d) window.__stall = (window.__stall || 0) + 1; go(); }, 300); });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const R = { title: '', tabs: [], issues: [], clicks: 0, pops: {}, saved: null, rows: [] };
 const DANGER = /삭제|휴지통|지우|비우|로그아웃|종료하기|종료 처리|퇴원 처리|보내기|발송|다시 보내|내보내|초기화|복제|나가기|병합|합치기/;
 const txt = e => ((e.getAttribute && (e.getAttribute('aria-label') || e.getAttribute('title'))) || e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40);
 const vis = e => { const r = e.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth)) return false; const cs = getComputedStyle(e); return cs.visibility !== 'hidden' && cs.opacity !== '0'; };
-const out = document.getElementById('out');
+for (let i = 0; i < 60 && !document.getElementById('out'); i++) await sleep(100); const out = document.getElementById('out');
 let errN = 0; const seen = new Set();
 const issue = (kind, where, detail, rep) => { const k = kind + '|' + detail; if (seen.has(k)) return; seen.add(k); R.issues.push({ kind, where, detail: String(detail).slice(0, 200), rep }); };
 const pathOf = e => { const p = []; while (e && e !== out) { const par = e.parentNode; if (!par) return null; p.unshift([].indexOf.call(par.childNodes, e)); e = par; } return e === out ? p.join('.') : null; };
@@ -87,7 +87,7 @@ const press = async el => { if (!el || el.nodeType !== 1) return; const r = el.g
 const clickables = (root) => [...(root || out).querySelectorAll('*')].filter(e => e.__h && (e.__h.click || e.__h.pointerdown) && vis(e) && !e.closest('aside[aria-label="사이드 메뉴"]') && !DANGER.test(txt(e)) && e.tagName !== 'INPUT');
 window.__go = async (rep) => { const s0 = window.__s0; await restore(s0); for (const st of rep) { const el = byPath(st); if (el) await press(el); await sleep(120); } await sleep(300); };
 
-await sleep(600); for (let i = 0; i < 40 && !(window.comp && comp.state); i++) await sleep(100);
+await sleep(600); for (let i = 0; i < 40 && !(typeof comp === 'object' && comp && comp.state); i++) await sleep(100);
 const head = document.querySelector('[aria-label="화면 머리(제목·탭·도구)"]'); R.title = head ? txt(head.querySelector('h1,h2,[role=heading]') || head).slice(0, 30) : document.title;
 check('처음', []);
 const s0 = snap(); window.__s0 = s0;
@@ -126,28 +126,52 @@ for (let ti = 0; ti < Math.max(1, tabPaths.length); ti++) {
     const p0 = popCount(); await press(el); R.clicks++; const p1 = popCount(); for (const k in p1) if (p1[k] > p0[k]) R.pops[k] = (R.pops[k] || 0) + 1;
     check('탭 ' + tname + ' · 누름 "' + c.n + '"', rep0.concat([c.p])); }
 }
-await restore(s0); return R; })();`;
+R.stall = window.__stall || 0; await restore(s0); return R; })();`;
 
 (async () => {
   const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split("?")[0]); if (p.endsWith("/")) p += "index.html"; const f = path.join(ROOT, p); if (!f.startsWith(ROOT)) { r.writeHead(403); return r.end(); }
     fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": /\.html$/.test(f) ? "text/html; charset=utf-8" : /\.js$/.test(f) ? "text/javascript" : /\.css$/.test(f) ? "text/css" : /\.svg$/.test(f) ? "image/svg+xml" : /\.png$/.test(f) ? "image/png" : "application/octet-stream", "cache-control": "no-store" }); r.end(d); }); });
   await new Promise((r) => srv.listen(0, "127.0.0.1", r)); const base = "http://127.0.0.1:" + srv.address().port;
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), "hada-regress-edge-")), dport = 9200 + Math.floor(Math.random() * 700);
-  const br = cp.spawn(EDGE, ["--headless=new", "--disable-gpu", "--no-first-run", "--remote-debugging-port=" + dport, "--user-data-dir=" + ud, `--window-size=${W},${H}`, "about:blank"], { stdio: "ignore" });
+  const br = cp.spawn(EDGE, ["--headless=new", "--disable-gpu", "--no-first-run", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--disable-background-timer-throttling", "--disable-features=CalculateNativeWinOcclusion", "--remote-debugging-port=" + dport, "--user-data-dir=" + ud, `--window-size=${W},${H}`, "about:blank"], { stdio: "ignore" });
   let tabs = []; for (let i = 0; i < 80; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${dport}/json`)).json(); if (tabs.find((x) => x.type === "page")) break; } catch (e) { } await sleep(200); }
   const ws = new WebSocket(tabs.find((x) => x.type === "page").webSocketDebuggerUrl); let id = 0; const wait = {};
   ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && wait[d.id]) { wait[d.id](d); delete wait[d.id]; } };
   await new Promise((r) => (ws.onopen = r));
   const send = (method, params = {}, ms = 180000) => new Promise((r) => { const i = ++id; const t = setTimeout(() => { delete wait[i]; r({ error: { message: "시간 초과 " + method } }); }, ms); wait[i] = (d) => { clearTimeout(t); r(d); }; ws.send(JSON.stringify({ id: i, method, params })); });
-  await send("Page.enable"); await send("Runtime.enable"); await send("Browser.setDownloadBehavior", { behavior: "deny" });
+  await send("Page.enable"); await send("Runtime.enable"); await send("Browser.setDownloadBehavior", { behavior: "deny" }); await send("Page.setInterceptFileChooserDialog", { enabled: true }); // 파일 고르기 창(채팅 사진·파일 등)이 열리면 headless가 그리기를 멈춰 시험이 서 버림(261208) — 창을 가로챔
   let preId = null;
   const open = async (p) => { if (preId) await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: preId }); preId = (await send("Page.addScriptToEvaluateOnNewDocument", { source: PRE(p) })).result.identifier;
     await send("Page.navigate", { url: base + "/app/" + p.id + ".html" }); await sleep(1500); };
   const evalv = async (expr, ms) => { const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }, ms); if (r.error) return { __fail: r.error.message }; const x = r.result; return x.exceptionDetails ? { __fail: (x.exceptionDetails.exception && x.exceptionDetails.exception.description || x.exceptionDetails.text).slice(0, 300) } : x.result.value; };
+  // 빈 데이터(261208 예시 데이터 지움): 표에 줄이 없으면 [추가] → (한 명 추가) → 보조창 이름 칸에 실제 글자 입력(CDP) → [저장]으로 한 줄 넣고 시작 — 보조창 · 저장/되돌리기 시험이 빠지지 않게.
+  // 가짜 input 이벤트로는 새 줄 이름이 안 들어가서 브라우저 입력(Input.insertText)을 씀
+  const SEED_A = String.raw`(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms)); const out = document.getElementById('out'); if (!out) return { skip: 'out 없음' };
+    const ROWSEL = '.tbx-row[data-rn] [data-colid], .lbc[data-chk]'; if (document.querySelector(ROWSEL)) return { skip: 'has rows' };
+    const DANGER = /삭제|휴지통|지우|비우|보내기|발송|내보내|초기화|복제/; const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.top < innerHeight && r.left < innerWidth; };
+    const txt = e => (e.textContent || '').replace(/\s+/g, ' ').trim();
+    const cand = [...out.querySelectorAll('button,[role=button]')].filter(e => vis(e) && /추가$|새로 만들기$/.test(txt(e)) && !DANGER.test(txt(e)));
+    const add = cand.find(e => !e.closest('[aria-label="화면 머리(제목·탭·도구)"]')) || cand[0]; if (!add) return { skip: '추가 버튼 없음' };
+    add.click(); await sleep(400);
+    const one = [...document.querySelectorAll('[role=menu] [role=menuitem],[role=menu] button')].filter(vis)[0]; if (one) { one.click(); await sleep(400); }
+    let d = null, ip = null; for (let i = 0; i < 30 && !ip; i++) { d = [...document.querySelectorAll('aside')].find(a => /상세|서랍|보조/.test(a.getAttribute('aria-label') || '') && vis(a));
+      ip = (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement) || (d && d.querySelector('input[type=text],input:not([type]),textarea')); if (!ip) await sleep(100); }
+    if (!ip) return { add: txt(add), skip: '입력칸 없음 · ' + (d ? '보조창 ' + d.getAttribute('aria-label') : '보조창 없음') + ' · 메뉴 ' + (one ? txt(one).slice(0, 12) : '-') };
+    if (!ip) return { add: txt(add), skip: '입력칸 없음' }; ip.focus(); return { add: txt(add), ok: 1 }; })()`;
+  const SEED_B = String.raw`(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms)); const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+    const d = [...document.querySelectorAll('aside')].find(a => /상세|서랍|보조/.test(a.getAttribute('aria-label') || '') && vis(a)) || document;
+    const sv = [...d.querySelectorAll('button')].filter(vis).find(b => /^(저장|추가|만들기)$/.test((b.textContent || '').trim()));
+    if (sv) sv.click(); else (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await sleep(500); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(300);
+    const all = [...document.querySelectorAll('[role=tab]')].map(t => +(((t.textContent || '').match(/(\d+)\s*$/) || [0, 0])[1])).reduce((a, b) => a + b, 0);
+    return { saved: sv ? (sv.textContent || '').trim() : 'Enter', rows: !!document.querySelector('.tbx-row[data-rn] [data-colid], .lbc[data-chk]'), tabSum: all }; })()`;
+  const seed = async () => { const a = await evalv(SEED_A, 15000); if (!a || !a.ok) return a && a.add ? { seed: a.add, seedOk: false, seedWhy: a.skip } : null;
+    await send("Input.insertText", { text: "회귀시험 줄" }); await sleep(150); const b = await evalv(SEED_B, 15000);
+    return { seed: a.add, seedOk: !!(b && (b.rows || b.tabSum > 0)), seedWhy: b && b.saved }; };
   const results = []; const t0 = Date.now();
   for (const p of PAGES) {
-    const ts = Date.now(); await open(p); const R = await evalv(CRAWL.replace("${CLICK_MAX}", CLICK_MAX) + ";window.__R", 600000);
-    const row = { ...p, ms: Date.now() - ts, ...(R && !R.__fail ? R : { title: "", tabs: [], issues: [{ kind: "시험 실패", where: "-", detail: R ? R.__fail : "응답 없음", rep: null }], clicks: 0, pops: {} }) };
+    const ts = Date.now(); await open(p); const SD = await seed(); const R = await evalv(CRAWL.replace("${CLICK_MAX}", CLICK_MAX) + ";window.__R", 600000);
+    const row = { ...p, ms: Date.now() - ts, ...(SD || {}), ...(R && !R.__fail ? R : { title: "", tabs: [], issues: [{ kind: "시험 실패", where: "-", detail: R ? R.__fail : "응답 없음", rep: null }], clicks: 0, pops: {} }) };
     results.push(row); process.stdout.write(`${p.id} [${p.rs},${p.ss}] ${row.title} — 탭 ${row.tabs.length} · 누름 ${row.clicks} · 문제 ${row.issues.length} (${Math.round(row.ms / 1000)}s)\n`);
   }
   // 보조창 줄 높이: 모든 화면에서 가장 많은 높이를 기준으로, 다른 줄은 "줄 높이"
@@ -157,7 +181,7 @@ await restore(s0); return R; })();`;
   // 문제마다 다시 재현해 캡처
   let shots = 0;
   for (const row of results) for (const is of row.issues) { if (shots >= SHOT_MAX || !is.rep) continue;
-    await open(row); const ok = await evalv(CRAWL.replace("${CLICK_MAX}", "0").replace("await restore(s0); return R;", "return R;") + ";window.__R.then(()=>__go(" + JSON.stringify(is.rep) + "))", 120000);
+    await open(row); await seed(); const ok = await evalv(CRAWL.replace("${CLICK_MAX}", "0").replace("await restore(s0); return R;", "return R;") + ";window.__R.then(()=>__go(" + JSON.stringify(is.rep) + "))", 120000);
     if (is.mark) await evalv(`(()=>{const e=[...document.querySelectorAll('[data-ierow]')].find(e=>(e.textContent||'').replace(/\\s+/g,' ').trim().startsWith(${JSON.stringify(is.mark)}));if(e){e.scrollIntoView({block:'center'});e.style.outline='2px solid red';}})()`, 5000);
     const f =`shots/${row.id}-${row.rs}-${row.ss}-${++shots}.png`; const s = await send("Page.captureScreenshot", { format: "png" }); if (s.result) { fs.writeFileSync(path.join(OUT, f), Buffer.from(s.result.data, "base64")); is.shot = f; } }
   const all = results.flatMap((r) => r.issues.map((i) => ({ ...i, id: r.id, rs: r.rs, ss: r.ss, title: r.title })));
@@ -165,7 +189,7 @@ await restore(s0); return R; })();`;
   const commit = (() => { try { return cp.execSync("git -C " + JSON.stringify(path.join(__dirname, "..")) + " log -1 --format=%h", { encoding: "utf8" }).trim(); } catch (e) { return "?"; } })();
   const md = [`# v3 회귀 시험 — ${(() => { const d = new Date(), z = (n) => String(n).padStart(2, "0"); return d.getFullYear() % 100 + z(d.getMonth() + 1) + z(d.getDate()) + " " + z(d.getHours()) + ":" + z(d.getMinutes()); })()} · 커밋 ${commit}`, "",
     `화면 ${results.length}개 · 탭 ${results.reduce((a, r) => a + r.tabs.length, 0)} · 누름 ${results.reduce((a, r) => a + r.clicks, 0)} · 문제 ${all.length} · ${Math.round((Date.now() - t0) / 1000)}초`,
-    `보조창 줄 기준 ${ROWH}px · 열린 팝오버: ${Object.entries(pops).map(([k, v]) => k + " " + v).join(" · ") || "없음"} · 저장/되돌리기: ${results.filter((r) => r.saved).map((r) => r.id + " " + r.saved).join(", ")}`, "",
+    `보조창 줄 기준 ${ROWH}px · 열린 팝오버: ${Object.entries(pops).map(([k, v]) => k + " " + v).join(" · ") || "없음"} · 저장/되돌리기: ${results.filter((r) => r.saved).map((r) => r.id + " " + r.saved).join(", ")} · 그리기 멈춤(400ms 넘김): ${results.reduce((a, r) => a + (r.stall || 0), 0)} · 빈 표에 넣은 줄: ${results.filter((r) => r.seed).map((r) => r.id + (r.seedOk ? "" : "(안 생김 " + (r.seedWhy || "") + ")")).join(", ") || "없음"}`, "",
     "| 화면 | 메뉴 | 탭 | 누름 | 문제 |", "|-|-|-|-|-|",
     ...results.map((r) => `| ${r.id} | ${r.rs},${r.ss} ${r.title} | ${r.tabs.length} | ${r.clicks} | ${r.issues.length ? r.issues.map((i) => i.kind).filter((v, k, a) => a.indexOf(v) === k).join("·") + " " + r.issues.length : "-"} |`), "",
     "## 문제", "", "| 화면 | 종류 | 어디서 | 무엇 | 캡처 |", "|-|-|-|-|-|",
