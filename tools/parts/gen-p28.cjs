@@ -82,15 +82,15 @@ const DOTS = "<span style='letter-spacing:2px'>•••••••••••
 const CODEHELP = "서버를 올린 사람이 원장에게만 알려 준 코드(16자 이상).";
 const gform = (o) => `<div style="position:relative;width:560px;box-sizing:border-box;background:${BG};border:1px solid ${LBD};border-radius:12px;padding:64px 60px 28px;display:flex;flex-direction:column;align-items:center;gap:20px">${gtag}${gtitle}` +
   (o.done
-    ? gcard(`<div role="status" style="padding:12px 14px;border-radius:8px;background:${OKB};color:${OK};font-size:13px;font-weight:500;line-height:1.7">설정했습니다 — 새봄학원 · 원장 owner@example.com · 관 본관, 2관</div><div style="font-size:13px;color:#2E2D29;line-height:1.7">이제 원장이 그 구글 메일로 로그인합니다. 직원은 로그인 뒤 설정 › 권한에서 초대합니다. 이 서버의 관리자 전용 버튼은 더 나오지 않습니다.</div>${gpri("로그인 화면으로")}`)
-    : gcard(gfld("설정 코드", gin(o.code, { focus: o.codeFocus }), CODEHELP) + gfld("학원 이름", gin(o.name, { ph: "새봄학원" })) + gfld("원장 구글 메일", gin(o.owner, { ph: "owner@example.com" }), "원장이 로그인할 구글 계정(Gmail). 원장은 한 명입니다.") + gbrs(o.brs) + (o.err ? gerr(o.err) : "") + gpri(o.busy ? "저장하는 중…" : "저장", o.busy))) +
+    ? gcard(`<div role="status" style="padding:12px 14px;border-radius:8px;background:${OKB};color:${OK};font-size:13px;font-weight:500;line-height:1.7">설정했습니다 — 하다학원 · 원장 owner@example.com · 관 본관, 2관</div><div style="font-size:13px;color:#2E2D29;line-height:1.7">이제 원장이 그 구글 메일로 로그인합니다. 직원은 로그인 뒤 설정 › 권한에서 초대합니다. 이 서버의 관리자 전용 버튼은 더 나오지 않습니다.</div>${gpri("로그인 화면으로")}`)
+    : gcard(gfld("설정 코드", gin(o.code, { focus: o.codeFocus }), CODEHELP) + gfld("학원 이름", gin(o.name, { ph: "하다학원" })) + gfld("원장 구글 메일", gin(o.owner, { ph: "owner@example.com" }), "원장이 로그인할 구글 계정(Gmail). 원장은 한 명입니다.") + gbrs(o.brs) + (o.err ? gerr(o.err) : "") + gpri(o.busy ? "저장하는 중…" : "저장", o.busy))) +
   `<div style="align-self:stretch;display:flex;align-items:center;justify-content:space-between">${o.done ? "<span></span>" : glink("back", "로그인으로")}${glink("book", "배포 매뉴얼")}</div>${gproto(!o.done)}</div>`;
 const f1 = gform({ code: "", codeFocus: true, name: "", owner: "", brs: ["본관"] });
-const f2 = gform({ code: DOTS, name: "새봄학원", owner: "owner@example.com", brs: ["본관", "2관"] });
-const f3 = gform({ code: DOTS, name: "새봄학원", owner: "owner@example.com", brs: ["본관", "2관"], err: "설정 코드가 맞지 않습니다. 서버를 올린 사람에게 받은 코드를 그대로 넣어 주세요(대소문자 구분)." });
-const f4 = gform({ code: DOTS, name: "새봄학원", owner: "owner@example.com", brs: ["본관", "2관"], busy: true });
+const f2 = gform({ code: DOTS, name: "하다학원", owner: "owner@example.com", brs: ["본관", "2관"] });
+const f3 = gform({ code: DOTS, name: "하다학원", owner: "owner@example.com", brs: ["본관", "2관"], err: "설정 코드가 맞지 않습니다. 서버를 올린 사람에게 받은 코드를 그대로 넣어 주세요(대소문자 구분)." });
+const f4 = gform({ code: DOTS, name: "하다학원", owner: "owner@example.com", brs: ["본관", "2관"], busy: true });
 const f5 = gform({ done: true });
-const f6 = gform({ code: DOTS, name: "새봄학원", owner: "owner@example.com", brs: ["본관"], err: "이 서버는 이미 설정되어 있습니다. 원장 계정으로 로그인하세요." });
+const f6 = gform({ code: DOTS, name: "하다학원", owner: "owner@example.com", brs: ["본관"], err: "이 서버는 이미 설정되어 있습니다. 원장 계정으로 로그인하세요." });
 const c03 = card("03", "처음 설정 폼", "로그인 화면에서 \"관리자 전용 · 처음 설정\"을 누르면 로그인 틀(반반 나눔의 오른쪽 칸) 안에 들어옴. 앱 원본 = 커밋 8634cb6 docs/index.html. 아래는 오른쪽 칸만 잘라 보임.",
   "폼 폭 440 · 카드 안 입력칸 높이 40(공용 입력칸 44가 아님). 위에서 아래: 제목 · 설명 · [설정 코드 · 학원 이름 · 원장 구글 메일 · 관 이름 칩 · 오류 한 줄 · 저장] 카드 · 로그인으로 / 배포 매뉴얼 · 시제품 스위치. 오류는 칸마다가 아니라 저장 단추 위 붉은 알림 한 줄.",
   well([
@@ -198,7 +198,7 @@ const c06 = card("06", "서버 값 대조표", "서버 저장소 hada-notion/aca
     ["다시 보내기 · 취소", "resend {id} · revoke {id}", "줄 단추(05). 없는 초대면 \"없는 초대\""],
     ["메일 결과", "mailed · mail_why(메일 보내기 연결 없음 / 메일을 보내지 못함)", "04-6 알림"],
   ], [150, 350, 300]) + ul([
-    "예시 값만: 새봄학원 · 본관 · 2관 · example.com 메일. 설정 코드는 어디에도 적지 않음(\"••••••\").",
+    "예시 값만: 하다학원 · 본관 · 2관 · example.com 메일. 설정 코드는 어디에도 적지 않음(\"••••••\").",
     "매뉴얼 메뉴 · 읽기 화면은 다른 세션 몫이라 이 시트에 없음.",
   ]), true);
 

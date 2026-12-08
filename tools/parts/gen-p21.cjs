@@ -146,7 +146,7 @@ const profMenu = (teacher) => {
   const sw = `<span aria-hidden="true" style="position:relative;flex:none;width:32px;height:18px;border-radius:9px;background:${teacher ? C.acc : "#CFCCC5"}"><span style="position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.2);transform:translateX(${teacher ? 14 : 0}px)"></span></span>`;
   return `<div style="width:280px;box-sizing:border-box;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,.16),0 0 0 1px ${C.line};padding:6px;display:flex;flex-direction:column">
 <div style="display:flex;align-items:center;gap:12px;padding:10px 10px 12px"><span style="width:44px;height:44px;flex:none;border-radius:50%;background:${C.acc};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700">강</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.4"><span style="font-size:15px;font-weight:700">강하다</span><span style="font-size:12px;color:${C.sub}">admin@example.com</span></span><span style="padding:2px 8px;border-radius:6px;background:${bg};color:${ink};font-size:12px;font-weight:500">${name}</span></div>
-<div style="margin:0 10px 6px;padding:8px 10px;border-radius:8px;background:#F7F7F5;font-size:12px;color:${C.sub};line-height:1.5">새봄학원 · 본관<br>Google 계정으로 로그인됨</div>
+<div style="margin:0 10px 6px;padding:8px 10px;border-radius:8px;background:#F7F7F5;font-size:12px;color:${C.sub};line-height:1.5">하다학원 · 본관<br>Google 계정으로 로그인됨</div>
 ${mrow(PM.eye, "강사로 보기", sw)}${mrow(PM.user, "내 프로필")}${mrow(PM.bell, "알림 설정")}${mrow(PM.help, "도움말·문의")}
 <div style="height:1px;background:${C.soft};margin:6px 4px"></div>${mrow(PM.out, "로그아웃")}</div>`;
 };
