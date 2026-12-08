@@ -34,11 +34,11 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
   const hd = await D(`return [...document.querySelectorAll('.tbx-hc')].map(x=>x.textContent.trim().split(/\\s/)[0]);`);
   ok("할 일: 새 줄 · 머리 열", (hd || []).length >= 3, JSON.stringify(hd));
   const s1 = await D(`for(let k=0;k<20;k++){ clk(cell('새 할 일','담당'),1); await sl(1300); if(cell('새 할 일','담당').dataset.cs==='1') break; }  const c2=cell('새 할 일','담당'); return { cs: c2.dataset.cs, ce: await VEw(false), sh: getComputedStyle(c2).boxShadow, ring: !!document.querySelector('[data-tbxring]') };`);
-  ok("한 번 누름 → 칸 선택(진한 테두리) · 줄 테두리 없음 · 입력창 없음", s1.cs === "1" && !s1.ce && /55, 53, 47/.test(s1.sh) && !s1.ring, JSON.stringify(s1));
+  ok("한 번 누름 → 칸 선택(파란 테두리 — 줄 · 입력창과 같은 색) · 줄 테두리 없음 · 입력창 없음", s1.cs === "1" && !s1.ce && /47, 79, 168/.test(s1.sh) && !s1.ring, JSON.stringify(s1));
   const s2 = await D(`const c=cell('새 할 일','이름'); clk(c,1); await sl(1300); return { a: cell('새 할 일','이름').dataset.cs, b: cell('새 할 일','담당').dataset.cs };`);
   ok("다른 칸을 누르면 선택이 옮겨 감(하나만)", s2.a === "1" && s2.b === "", JSON.stringify(s2));
   const s3 = await D(`const c=cell('새 할 일','담당'); clk(c,2); await sl(1300); const i=document.querySelector('input[data-ce]'); if(!i) return {no:1}; const b=i.getBoundingClientRect(), cb=cell('새 할 일','담당').getBoundingClientRect(); const rb=cell("새 할 일","담당").closest(".tbx-row").getBoundingClientRect(); return { foc: document.activeElement===i, l: Math.round(cb.left-b.left), r: Math.round(b.right-cb.right), t: Math.round(rb.top-b.top), btm: Math.round(b.bottom-rb.bottom) };`);
-  ok("두 번 누름 → 칸보다 조금 큰 입력창(사방 3px · 줄 높이) · 포커스", s3.foc && s3.l === 3 && s3.r >= 3 && s3.t === 3 && s3.btm === 3, JSON.stringify(s3));
+  ok("두 번 누름 → 칸에 딱 맞는 입력창(줄 높이 · 바깥 3px 옅은 파랑) · 포커스", s3.foc && s3.l === 0 && s3.r >= 0 && s3.t === 0 && s3.btm === 0, JSON.stringify(s3));
   await shot("cell-edit-open.png");
   const s4 = await D(`await typ('양가윤'); await key('Enter'); return { ce: await VEw(false), t: cell('새 할 일','담당').textContent.trim(), cs: cell('새 할 일','담당').dataset.cs };`);
   ok("Enter → 저장 · 칸에 값 · 선택은 그대로", !s4.ce && s4.t === "양가윤" && s4.cs === "1", JSON.stringify(s4));
@@ -46,7 +46,7 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
   ok("Esc → 취소 · 값 그대로", !s5.ce && s5.t === "양가윤", JSON.stringify(s5));
   const s6 = await D(`clk(cell('새 할 일','이름'),2); await sl(1300); await typ('교재 주문'); await key('Enter'); return { t: !!document.querySelector('.tbx-row[data-rn="교재 주문"]'), cs: (cell('교재 주문','이름')||{dataset:{}}).dataset.cs };`);
   ok("이름 칸 고치기 → 줄 이름이 바뀌고 선택도 따라감", s6.t && s6.cs === "1", JSON.stringify(s6));
-  const s7 = await D(`clk(cell('교재 주문','이름'),2); await sl(1300); await typ(''); await key('Enter'); const i=document.querySelector('input[data-ce]'); const al=document.querySelector('[data-ce] ~ datalist ~ [role=alert], span[role=alert]'); const t=al?al.textContent:''; await key('Escape'); return { open: !!i, t };`);
+  const s7 = await D(`clk(cell('교재 주문','이름'),2); await sl(1300); await typ(''); await key('Enter'); const i=document.querySelector('input[data-ce]'); const al=document.querySelector('div[role=alert], span[role=alert]'); const t=al?al.textContent:''; await key('Escape'); return { open: !!i, t };`);
   ok("이름을 비우면 저장 안 됨 · 빨간 안내", s7.open && /비울 수 없/.test(s7.t), JSON.stringify(s7));
   const s8 = await D(`clk(cell('교재 주문','담당'),1); await sl(1300); clk(cell('교재 주문','이름'),1); await sl(1300); clk(cell('교재 주문','담당'),2); await sl(1300); await typ('문하린'); document.querySelector('.tbx-hc').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); document.body.click(); document.querySelector('input[data-ce]').blur(); await sl(1300); return { ce: await VEw(false), t: cell('교재 주문','담당').textContent.trim() };`);
   ok("바깥으로 나가면(blur) 저장", !s8.ce && s8.t === "문하린", JSON.stringify(s8));
@@ -69,6 +69,15 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
   ok("붙여넣기: 엑셀 2×2(따옴표 · 줄바꿈 칸 포함)를 고른 칸부터 채움 · 알림 · 되돌리기 한 번에 전부", g2.rows[0] !== g2.rows[1] && g2.v[0] === "문하린" && g2.v[2].replace(/\s/g, "") === "양가윤" && /12/.test(g2.v[1]) && /12/.test(g2.v[3]) && g2.msg === "4칸에 붙여넣었습니다" && g2.u[0] !== "문하린" && g2.u[1].replace(/\s/g, "") !== "양가윤", JSON.stringify(g2));
   const g3 = await D(`clk(cell('교재 주문','담당'),1); await sl(1300); const i=document.querySelector('input[data-ce]'); i.dispatchEvent(new KeyboardEvent('keydown',{key:'Delete',bubbles:true})); await sl(1500); return { t: cell('교재 주문','담당').textContent.trim(), msg: document.body.innerText.includes('칸을 비웠습니다') };`);
   ok("Delete: 고른 칸 비움", g3.t === "" && g3.msg, JSON.stringify(g3));
+  // 고르기 칸 = 보조창 드롭다운과 같은 목록(대표 261208 "본관" 드롭다운) · 입력창 꼴 = 보조창 입력창
+  const d1 = await D(`const hs=[...document.querySelectorAll('.tbx-hc')], h=hs.find(x=>x.textContent.trim().startsWith('상태')); const c=document.querySelector('.tbx-row[data-rn="교재 주문"] [data-colid="'+h.dataset.colid+'"]'); clk(c,2); await sl(1300);
+    const d=document.querySelector('[data-cedd]'), i=document.querySelector('input[data-ce]'), st=i&&getComputedStyle(i); const o={ list: d?[...d.querySelectorAll('[role=option]')].map(x=>x.textContent.trim()):null, on: d&&(d.querySelector('[aria-selected="true"]')||{}).textContent, bd: st&&st.borderTopColor, rad: st&&st.borderTopLeftRadius, halo: st&&st.boxShadow };
+    const x=d&&[...d.querySelectorAll('[role=option]')].find(b=>b.textContent.trim()==='완료'); if(x) x.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true})); await sl(1500); o.t=c.isConnected?c.textContent.trim():document.querySelector('.tbx-row[data-rn="교재 주문"]')?'?':'(탭 밖으로 감)'; o.closed=!document.querySelector('[data-cedd]'); return o;`);
+  ok("고르기 칸: 칸 아래 드롭다운(보조창 목록 그대로 · 지금 값 표시) · 입력창 1px 파랑 · 둥글기 6 · 바깥 옅은 파랑 · 누르면 저장하고 닫힘", d1.list && d1.list.join("|") === "할 일|진행 중|완료" && !!d1.on && /47, 79, 168/.test(d1.bd) && d1.rad === "6px" && /220, 229, 248/.test(d1.halo) && d1.closed, JSON.stringify(d1));
+  // 날짜 칸 = 보조창 달력 그대로(부품관리 261208) · 자리표시 글
+  const c1 = await D(`const RE=[...document.querySelectorAll('.tbx-row[data-rn]')]; const h=[...document.querySelectorAll('.tbx-hc')].find(x=>x.textContent.trim().startsWith('마감일')); const c=RE[RE.length-1].querySelector('[data-colid="'+h.dataset.colid+'"]'); clk(c,2); await sl(1800);
+    const cal=document.querySelector('[data-cecal]'), i=document.querySelector('input[data-ce]'); const o={ ph: i&&i.placeholder, cal: !!cal, rad: cal&&getComputedStyle(cal).borderTopLeftRadius }; const d=cal&&[...cal.querySelectorAll('button')].find(b=>b.textContent.trim()==='17'); if(d){ d.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true})); d.click(); } await sl(1500); const R2=[...document.querySelectorAll('.tbx-row[data-rn]')]; o.t=R2[R2.length-1].querySelector('[data-colid="'+h.dataset.colid+'"]').textContent.trim(); o.closed=!document.querySelector('[data-cecal]'); return o;`);
+  ok("날짜 칸: 열면 보조창 달력이 칸 아래 바로 펼침 · 자리표시 '예: 2026.12.08' · 날을 누르면 저장하고 닫힘", c1.cal && c1.ph === '예: 2026.12.08' && c1.rad === '12px' && /17/.test(c1.t) && c1.closed, JSON.stringify(c1));
   const hv = await D(`const row=document.querySelector('.tbx-row[data-rn]'); row.dispatchEvent(new MouseEvent('mouseover',{bubbles:true})); await sl(300); return getComputedStyle(row).backgroundColor;`);
   ok("줄에 마우스를 올려도 줄 바탕은 그대로(흰색)", /255, 255, 255/.test(hv), hv);
   // 학생 표: 새 학생 저장 뒤 학교 칸 고치기 · 상태 칸은 보조창 안내
