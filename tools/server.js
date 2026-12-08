@@ -26,13 +26,20 @@ window.hadaSrv = (function () {
     if (!ready) ready = new Promise(function (res, rej) {
       var s = document.createElement('script');
       s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js';
-      s.onload = function () { sb = window.supabase.createClient(BASE, KEY, { auth: { flowType: 'pkce', persistSession: true, detectSessionInUrl: true, storageKey: 'hada-v3-auth', storage: store } }); res(sb); };
+      s.onload = function () {
+        sb = window.supabase.createClient(BASE, KEY, { auth: { flowType: 'pkce', persistSession: true, detectSessionInUrl: true, storageKey: 'hada-v3-auth', storage: store } });
+        // 세션이 끝남(갱신 실패 · 다른 탭에서 로그아웃) → 입구가 로그인 화면으로
+        sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') lost(); });
+        res(sb);
+      };
       s.onerror = function () { ready = null; rej(new Error('net')); };
       document.head.appendChild(s);
     });
     return ready;
   }
-  function j(r) { return r.json().catch(function () { return { ok: false, why: '확인하지 못함' }; }); }
+  // 로그인이 끊김(261208 대표 "로그인 끊기면 로그인 화면으로") — 입구(build-app)가 받아 로그인 화면을 띄움
+  function lost() { try { window.dispatchEvent(new Event('hada-srv-lost')); } catch (e) {} }
+  function j(r) { if (r.status === 401) lost(); return r.json().catch(function () { return { ok: false, why: '확인하지 못함' }; }); }
   // 구글에서 돌아온 주소의 거절 문구(초대 안 된 계정 등) — 읽고 주소에서 지움
   // keys: 지울 칸(code는 supabase-js가 세션으로 바꾼 뒤에만 지움)
   function takeUrlError(keys) {
@@ -58,10 +65,12 @@ window.hadaSrv = (function () {
     },
     call: function (op) {
       return load().then(function () { return sb.auth.getSession(); }).then(function (r) {
-        var s = r.data.session; if (!s) return { ok: false, why: '로그인 정보 없음' };
+        var s = r.data.session; if (!s) { lost(); return { ok: false, why: '로그인 정보 없음' }; }
         return fetch(BASE + '/functions/v1/academy-window', { method: 'POST', headers: { authorization: 'Bearer ' + s.access_token, apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify(op) }).then(j);
       }, function () { return { ok: false, why: 'net' }; });
     },
+    // 탭으로 돌아올 때 세션 확인(만료면 supabase-js가 갱신, 못 하면 끊김)
+    check: function () { return load().then(function () { return sb.auth.getSession(); }).then(function (r) { if (!r.data.session) lost(); }, function () {}); },
     keep: function (on) { if (on === undefined) return keepOn(); try { localStorage.setItem(KEEP, on ? '1' : '0'); } catch (e) {} return !!on; },
     logout: function () { return load().then(function () { return sb.auth.signOut(); }).catch(function () {}); },
   };

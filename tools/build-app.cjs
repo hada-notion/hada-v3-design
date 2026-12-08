@@ -506,6 +506,11 @@ function srvBoot(){
   });
 }
 window.hadaLogout=logout;
+// 쓰는 중 로그인이 끊기면(세션 만료 · 다른 탭 로그아웃 · 서버 401) 로그인 화면으로 — 들어가 있을 때만(261208 대표)
+if(SRV){
+  window.addEventListener('hada-srv-lost',()=>{ if(!G.user) return; S.prof=false; G.user=null; window.hadaMe=null; S.busy=false; S.err='로그인이 끝났습니다. 다시 로그인해 주세요.'; save(); SRV.logout(); paint(); });
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&G.user) SRV.check(); });
+}
 window.hadaResetScreen=()=>{ Object.keys(localStorage).filter(k=>k.indexOf('hada-v3-screen')===0||k===CKEY||k==='hada-v3-enr').forEach(k=>localStorage.removeItem(k)); location.reload(); };
 gEl.addEventListener('click',e=>{const t=e.target.closest('[data-g]'); if(!t) return; const a=t.dataset.g;
   if(a==='login'&&SRV){ if(S.busy) return; S.err=''; S.busy=true; paint(); SRV.login().then(r=>{ if(r&&r.error){ S.busy=false; S.err=LERR.net; paint(); } },()=>{ S.busy=false; S.err=LERR.net; paint(); }); return; }   // 구글로 넘어갔다가 이 주소로 돌아옴 → srvBoot
