@@ -1,0 +1,63 @@
+// node tools/cell-check.cjs [캡처 폴더] — 표 칸 고르기 · 칸에서 고치기(대표 261208 "엑셀처럼" 1·2): 한 번 누름 = 칸 선택, 두 번 누름 = 칸 입력창 → Enter 저장 · Esc 취소 · 못 고치는 칸은 보조창 안내 — 할 일 · 학생
+const fs = require("fs"), path = require("path"), http = require("http"), cp = require("child_process"), os = require("os");
+const ROOT = path.join(__dirname, "..", "docs"), OUT = path.resolve(process.argv[2] || path.join(os.tmpdir(), "cell-check"));
+const EDGE = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe"].find((p) => fs.existsSync(p));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms * 2)); fs.mkdirSync(OUT, { recursive: true });
+const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json" };
+(async () => {
+  const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split("?")[0]); if (p.endsWith("/")) p += "index.html"; const f = path.join(ROOT, p); if (!f.startsWith(ROOT)) { r.writeHead(403); return r.end(); } fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": MIME[path.extname(f)] || "application/octet-stream" }); r.end(d); }); });
+  await new Promise((r) => srv.listen(0, "127.0.0.1", r)); const base = "http://127.0.0.1:" + srv.address().port;
+  const ud = fs.mkdtempSync(path.join(os.tmpdir(), "cc-edge-")), dport = 9200 + Math.floor(Math.random() * 700);
+  const br = cp.spawn(EDGE, ["--headless=new", "--disable-gpu", "--no-first-run", "--remote-debugging-port=" + dport, "--user-data-dir=" + ud, "--window-size=1600,1000", "about:blank"], { stdio: "ignore" });
+  let tabs = []; for (let i = 0; i < 80; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${dport}/json`)).json(); if (tabs.find((x) => x.type === "page")) break; } catch (e) { } await sleep(200); }
+  const ws = new WebSocket(tabs.find((x) => x.type === "page").webSocketDebuggerUrl); let id = 0; const wait = {}, errs = [];
+  ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && wait[d.id]) { wait[d.id](d); delete wait[d.id]; } else if (d.method === "Runtime.exceptionThrown") errs.push("예외: " + ((d.params.exceptionDetails.exception || {}).description || d.params.exceptionDetails.text)); else if (d.method === "Runtime.consoleAPICalled" && d.params.type === "error") errs.push("console.error: " + d.params.args.map((a) => a.value || a.description || "").join(" ").slice(0, 200)); };
+  await new Promise((r) => (ws.onopen = r));
+  const send = (method, params = {}) => new Promise((r) => { const i = ++id; wait[i] = r; ws.send(JSON.stringify({ id: i, method, params })); });
+  await send("Page.enable"); await send("Runtime.enable"); await send("Emulation.setFocusEmulationEnabled", { enabled: true }); await send("Page.bringToFront");
+  const ev = async (expr) => { for (let t = 0; ; t++) { try { return await ev0(expr); } catch (e) { if (t >= 6 || !/dispatchEvent|요소 없음|null|undefined/.test(String(e.message))) throw e; await sleep(500); } } };
+  const ev0 = async (expr) => { const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }); if (r.result && r.result.exceptionDetails) throw new Error("평가 오류: " + JSON.stringify(r.result.exceptionDetails.exception || r.result.exceptionDetails.text).slice(0, 300)); return r.result && r.result.result ? r.result.result.value : undefined; };
+  const shot = async (name) => { const s = await send("Page.captureScreenshot", { format: "png" }); fs.writeFileSync(path.join(OUT, name), Buffer.from(s.result.data, "base64")); };
+  const res = []; const ok = (name, cond, note) => { res.push([name, !!cond, note || ""]); console.log((cond ? "통과 " : "실패 ") + name + (note ? " — " + note : "")); };
+  const go = async (scr) => { await send("Page.navigate", { url: base + "/app/" + scr + ".html" }); await sleep(1200); for (let i = 0; i < 60 && !(await ev("document.body && document.body.innerText.length > 300")); i++) await sleep(100); await sleep(800); };
+  const D = (js) => ev(`(async()=>{ const sl=(m)=>new Promise(r=>setTimeout(r,m)); const B=()=>document.querySelector('[data-addbtn]');
+    const cell=(rn,col)=>{ const row=document.querySelector('.tbx-row[data-rn="'+rn+'"]'); if(!row) return null; if(col==='이름') return row.querySelector('[data-colid="-1"]'); const hs=[...document.querySelectorAll('.tbx-hc')]; const h=hs.find(x=>x.textContent.trim().startsWith(col)); if(!h) return null; return row.querySelector('[data-colid="'+h.dataset.colid+'"]'); };
+    const clk=(el,n)=>{ for(let i=1;i<=n;i++) el.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:i})); };
+    const typ=async(v)=>{ const i=document.querySelector('input[data-ce]'); const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; set.call(i,v); i.dispatchEvent(new Event('input',{bubbles:true})); await sl(80); };
+    const key=async(k)=>{ const i=document.querySelector('input[data-ce]'); i.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true})); await sl(250); };
+    ${js} })()`);
+  // 할 일(바로 줄이 생기는 표)
+  await go("todo");
+  await D(`B().click(); for(let i=0;i<30&&!document.querySelector('.tbx-row[data-rn]');i++) await sl(100); await sl(300); return 1;`);
+  const hd = await D(`return [...document.querySelectorAll('.tbx-hc')].map(x=>x.textContent.trim().split(/\\s/)[0]);`);
+  ok("할 일: 새 줄 · 머리 열", (hd || []).length >= 3, JSON.stringify(hd));
+  const s1 = await D(`const c=cell('새 할 일','담당'); clk(c,1); await sl(200); const c2=cell('새 할 일','담당'); return { cs: c2.dataset.cs, ce: !!document.querySelector('input[data-ce]'), sh: getComputedStyle(c2).boxShadow };`);
+  ok("한 번 누름 → 칸 선택(파란 테두리) · 입력창 없음", s1.cs === "1" && !s1.ce && /47, 79, 168/.test(s1.sh), JSON.stringify(s1));
+  const s2 = await D(`const c=cell('새 할 일','이름'); clk(c,1); await sl(150); return { a: cell('새 할 일','이름').dataset.cs, b: cell('새 할 일','담당').dataset.cs };`);
+  ok("다른 칸을 누르면 선택이 옮겨 감(하나만)", s2.a === "1" && s2.b === "", JSON.stringify(s2));
+  const s3 = await D(`const c=cell('새 할 일','담당'); clk(c,2); await sl(250); const i=document.querySelector('input[data-ce]'); if(!i) return {no:1}; const b=i.getBoundingClientRect(), cb=cell('새 할 일','담당').getBoundingClientRect(); return { foc: document.activeElement===i, dx: Math.abs(b.left-cb.left), dy: Math.abs(b.top-cb.top) };`);
+  ok("두 번 누름 → 그 칸 위에 입력창 · 포커스", s3.foc && s3.dx < 2 && s3.dy < 2, JSON.stringify(s3));
+  await shot("cell-edit-open.png");
+  const s4 = await D(`await typ('양가윤'); await key('Enter'); return { ce: !!document.querySelector('input[data-ce]'), t: cell('새 할 일','담당').textContent.trim(), cs: cell('새 할 일','담당').dataset.cs };`);
+  ok("Enter → 저장 · 칸에 값 · 선택은 그대로", !s4.ce && s4.t === "양가윤" && s4.cs === "1", JSON.stringify(s4));
+  const s5 = await D(`clk(cell('새 할 일','담당'),2); await sl(250); await typ('바꾸지 않음'); await key('Escape'); return { ce: !!document.querySelector('input[data-ce]'), t: cell('새 할 일','담당').textContent.trim() };`);
+  ok("Esc → 취소 · 값 그대로", !s5.ce && s5.t === "양가윤", JSON.stringify(s5));
+  const s6 = await D(`clk(cell('새 할 일','이름'),2); await sl(250); await typ('교재 주문'); await key('Enter'); return { t: !!document.querySelector('.tbx-row[data-rn="교재 주문"]'), cs: (cell('교재 주문','이름')||{dataset:{}}).dataset.cs };`);
+  ok("이름 칸 고치기 → 줄 이름이 바뀌고 선택도 따라감", s6.t && s6.cs === "1", JSON.stringify(s6));
+  const s7 = await D(`clk(cell('교재 주문','이름'),2); await sl(250); await typ(''); await key('Enter'); const i=document.querySelector('input[data-ce]'); const al=document.querySelector('[data-ce] ~ datalist ~ [role=alert], span[role=alert]'); const t=al?al.textContent:''; await key('Escape'); return { open: !!i, t };`);
+  ok("이름을 비우면 저장 안 됨 · 빨간 안내", s7.open && /비울 수 없/.test(s7.t), JSON.stringify(s7));
+  const s8 = await D(`clk(cell('교재 주문','담당'),1); await sl(100); clk(cell('교재 주문','이름'),1); await sl(100); clk(cell('교재 주문','담당'),2); await sl(250); await typ('문하린'); document.querySelector('.tbx-hc').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); document.body.click(); document.querySelector('input[data-ce]').blur(); await sl(300); return { ce: !!document.querySelector('input[data-ce]'), t: cell('교재 주문','담당').textContent.trim() };`);
+  ok("바깥으로 나가면(blur) 저장", !s8.ce && s8.t === "문하린", JSON.stringify(s8));
+  // 학생 표: 새 학생 저장 뒤 학교 칸 고치기 · 상태 칸은 보조창 안내
+  await go("stu");
+  await D(`B().click(); await sl(300); const m=document.querySelector('[data-ami="0"]'); if(m) m.click(); await sl(700); const i=document.querySelector('[data-nw] input'); const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; set.call(i,'김하나'); i.dispatchEvent(new Event('input',{bubbles:true})); await sl(150); document.querySelector('.nwft3').click(); await sl(700); return 1;`);
+  const t0 = await D(`const tabs=[...document.querySelectorAll('[role=tab],button')].filter(b=>/^전체/.test(b.textContent.trim())); if(tabs[0]) tabs[0].click(); await sl(500); return !!document.querySelector('.tbx-row[data-rn="김하나"]');`);
+  ok("학생: 새 학생 줄", t0, String(t0));
+  const t1 = await D(`const c=cell('김하나','학교'); if(!c) return {no:'학교 열 없음', hd:[...document.querySelectorAll('.tbx-hc')].map(x=>x.textContent.trim())}; clk(c,2); await sl(250); if(!document.querySelector('input[data-ce]')) return {no:'입력창 없음'}; await typ('서현중'); await key('Enter'); return { t: cell('김하나','학교').textContent.trim() };`);
+  ok("학생: 학교 칸 두 번 누름 → 고쳐 저장", t1.t === "서현중", JSON.stringify(t1));
+  const t2 = await D(`const c=cell('김하나','상태'); if(!c) return {no:1}; clk(c,2); await sl(300); return { ce: !!document.querySelector('input[data-ce]'), msg: document.body.innerText.includes('보조창에서 고칩니다') };`);
+  ok("학생: 상태 칸(계산)은 입력창 대신 보조창 안내", !t2.ce && t2.msg, JSON.stringify(t2));
+  await shot("cell-stu.png");
+  ok("콘솔 오류 없음", errs.length === 0, errs.slice(0, 3).join(" / "));
+  ws.close(); br.kill(); srv.close(); const bad = res.filter((x) => !x[1]).length; console.log(`\n${res.length - bad}/${res.length} 통과`); process.exit(bad ? 1 : 0);
+})().catch((e) => { console.error(String(e).slice(0, 600)); process.exit(2); });
