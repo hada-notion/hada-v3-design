@@ -52,7 +52,7 @@ module.exports = [
   { id: "bill", ro: { '항목 수': '이 청구서에 들어간 수강료·기타경비 줄 수입니다.' }, file: "Billing.dc.html", m: [4, 1], title: "청구·결제", tn: "청구", noun: "청구", unit: "건",
     tabs: ["결제 대기", "결제됨", "취소"], cols: ["학생", "청구일", "항목 수", "금액", "결제 방법", "결제일"], num: ["항목 수", "금액"], date: ["청구일", "결제일"], sel: ["학생", "결제 방법"],
     rows: [] },
-  { id: "staff", help: { '관': '주로 일하는 관입니다. 여러 관을 오가도 하나만 고릅니다.' }, file: "Staff.dc.html", m: [5, 0], title: "직원", tn: "이름", noun: "직원", unit: "명",
+  { id: "staff", x: ["srv-rows.js", "srv-staff.js"], help:{ '관': '주로 일하는 관입니다. 여러 관을 오가도 하나만 고릅니다.' }, file: "Staff.dc.html", m: [5, 0], title: "직원", tn: "이름", noun: "직원", unit: "명",
     tabs: ["재직", "휴직", "퇴사"], cols: ["역할", "담당 과목", "관", "근무 형태", "입사일"], date: ["입사일"], sel: ["역할", "담당 과목", "관", "근무 형태"],
     rows: [] },
   { id: "leave", file: "Leaves.dc.html", m: [5, 1], title: "근무·휴가", tn: "항목", noun: "신청", unit: "건",

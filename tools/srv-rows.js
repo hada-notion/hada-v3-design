@@ -1,0 +1,57 @@
+  // ── 서버 모드 표 줄(tools/srv-rows.js) — 학생(srv-stu.js) · 직원(srv-staff.js) 화면이 같이 씀 ──
+  // 입구가 서버 모드로 로그인했으면(parent.hadaSrv · parent.hadaMe) 줄을 서버 보기(slice)에서 읽고, 고치기 · 추가를 edit · create로 보낸다.
+  // 읽은 줄은 state.srvRows · srvE(브라우저에 남기지 않음 — build-app TRANS). 서버 모드가 꺼져 있으면 원래 함수 그대로(srvWrap).
+  // 창구 원본: academy-management-v3 docs/화면-창구-연결.md 0 · 5-4 · 5-5
+  srvOn() { try { return !!(typeof parent !== 'undefined' && parent !== window && parent.hadaSrv && parent.hadaMe); } catch (e) { return false; } }
+  srvMe() { try { return parent.hadaMe || {}; } catch (e) { return {}; } }
+  srvBrs() { return (this.srvMe().branches || []).filter((b) => b && b.id); }
+  // 새 줄의 관 = 위 관 칸에서 고른 관, 전체 관이면 첫 관
+  srvBrDef() { const B = this.srvBrs(), c = this.state ? this.state.cur : -1; return (c != null && c >= 0 && B[c]) || B[0] || null; }
+  srvBrId(name) { const b = this.srvBrs().find((x) => x.name === name); return b ? b.id : null; }
+  srvSay(w) { return w === 'net' ? '연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.' : (w || '처리하지 못했습니다. 다시 시도해 주세요.'); }
+  srvCall(op) { let p = null; try { p = parent.hadaSrv.call(op); } catch (e) { p = null; } return Promise.resolve(p).then((r) => r || { ok: false, why: '확인하지 못함' }, () => ({ ok: false, why: 'net' })); }
+  // 칸 글자: {v, text} 또는 여럿 {many, items}
+  srvT(c) { if (!c) return ''; if (c.many) return (c.items || []).map((x) => (x.text != null ? x.text : x.v)).filter((x) => x != null && x !== '').join(', '); return c.text != null ? String(c.text) : (c.v == null ? '' : String(c.v)); }
+  srvYmd(s) { const d = String(s || '').replace(/\D/g, ''); return d.length >= 8 ? d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6, 8) : null; }
+  // 목록 읽기 — 마지막에 부른 것만 반영
+  srvLoad() {
+    const q = this._srvQ = (this._srvQ || 0) + 1; this._srvL = 1;
+    return this.srvCall({ op: 'slice', name: this.srvSlice() }).then((r) => {
+      if (q !== this._srvQ) return r; this._srvL = 0;
+      if (r.ok) this.setState({ srvRows: r.rows || [], srvE: '' }); else this.setState({ srvRows: this.state.srvRows || [], srvE: this.srvSay(r.why) });
+      return r;
+    });
+  }
+  srvRows0() { if (this.state.srvRows === undefined && !this._srvL) this.srvLoad(); return this.state.srvRows || []; }
+  // 칸 고치기 여럿을 차례로: job = { c: 칸, col, val }. 하나라도 거절되면 멈추고 그 문구 그대로, 끝나면 목록을 다시 읽음(누가 먼저 고쳤으면 conflict → 새 값으로)
+  srvEdits(jobs, okMsg) {
+    const go = (i) => { if (i >= jobs.length) return Promise.resolve({ ok: true });
+      const j = jobs[i]; if (!j.c || !j.c.src) return Promise.resolve({ ok: false, why: "'" + j.col + "' 칸은 여기서 고칠 수 없습니다" });
+      return this.srvCall({ op: 'edit', src: j.c.src, value: j.val == null ? null : String(j.val), expect: j.c.v === undefined ? null : j.c.v }).then((r) => (r.ok ? go(i + 1) : r)); };
+    this.notice('저장하는 중…');
+    return go(0).then((r) => this.srvLoad().then(() => { this.notice(r.ok ? okMsg : this.srvSay(r.why)); return r; }));
+  }
+  srvCss(extra) { if (typeof document === 'undefined' || !document.head) return; let el = document.getElementById('srv-css'); if (!el) { el = document.createElement('style'); el.id = 'srv-css'; document.head.appendChild(el); }
+    const t = '[role="status"] button:empty{display:none!important}' + (extra || ''); if (el.textContent !== t) el.textContent = t; }
+  // 빈 목록 자리: 읽는 중 · 못 읽음(다시 읽기)
+  srvEmpty(v) {
+    const S = this.state; this.srvCss(this.srvCssX ? this.srvCssX() : '');
+    if (!v || String(v.emTitle || '').indexOf('아직') !== 0) return v;
+    if (S.srvRows === undefined) Object.assign(v, { emTitle: '불러오는 중…', emSub: '서버에서 목록을 읽고 있습니다.', emBtn: '' });
+    else if (S.srvE) Object.assign(v, { emTitle: '목록을 읽지 못했습니다', emSub: S.srvE, emBtn: '다시 읽기', emAct: () => this.srvLoad() });
+    return v;
+  }
+  // 서버 모드일 때만 바꿔 끼움: map[이름] = function(원래 함수, ...인자). 꺼져 있으면 원래 함수 그대로 부름
+  static srvWrap(map) {
+    const P = this.prototype;
+    Object.keys(map).forEach((k) => { const o = P[k], f = map[k]; if (typeof o !== 'function') throw new Error('srvWrap: ' + k + ' 없음');
+      P[k] = function (...a) { return this.srvOn() ? f.apply(this, [o].concat(a)) : o.apply(this, a); }; });
+  }
+  // 두 화면 공용: 관 칸 이름 = 서버 관, 복제 · 삭제는 아직 안 함, 빈 목록 자리
+  static srvCommon() {
+    return {
+      brName(o, i) { const b = this.srvBrs()[i]; return b ? b.name : undefined; },
+      libAct(o, act, names) { if (act === 'dup' || act === 'del') { this.setState({ mm: null }); this.notice('서버에 연결된 화면에서는 아직 복제 · 삭제를 하지 않습니다'); return; } return o.call(this, act, names); },
+      renderVals(o) { return this.srvEmpty(o.call(this)); },
+    };
+  }
