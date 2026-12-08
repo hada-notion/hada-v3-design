@@ -1392,7 +1392,7 @@ class Component extends DCLogic {
   // 자리표시 글 · 달력 종류 = 보조창과 같게(부품관리 261208)
   cePhOf(k, a) { const M = { sp: '예: 010-0000-0000', bd: '예: 2012.03.14', iq: '예: 2026.12.08 14:30', want: '예: 2027.01.05', addr: '예: 봄내시 새솔로 12', school: '학교 이름', src: '경로 찾기·직접 입력' }; if (M[k]) return M[k]; if (String(k).indexOf('gp:') === 0) return '예: 010-0000-0000'; if (typeof this.axKind === 'function' && this.axKind(a) === 'day') return '예: 2026.12.08'; return ''; }
   ceCalKind(k, a) { if (k === 'bd') return 'bd'; if (k === 'iq') return 'dt'; if (k === 'want') return 'day'; if (typeof this.axKind === 'function' && String(k).charAt(0) === 'c' && this.axKind(a) === 'day') return 'day'; return null; }
-  ceListOf() { const S = this.state, c = S.ce; if (!c || c.ghost || !(c.opts || []).length) return []; const q = String(S.cv || '').trim(); return (!q || q === c.v0) ? c.opts.slice() : c.opts.filter((o) => String(o).includes(q)); }
+  ceListOf() { const S = this.state, c = S.ce; if (!c || c.ghost || !(c.opts || []).length || this.ceCalKind(c.k, c.a)) return []; /* 날짜 칸은 달력만(목록과 겹쳐 창 2개 뜨던 것, 대표 261208) */ const q = String(S.cv || '').trim(); return (!q || q === c.v0) ? c.opts.slice() : c.opts.filter((o) => String(o).includes(q)); }
   cePick(x) { this.setState({ cv: x, cvErr: '' }); if (this.ceCommit() !== false) this.ceGhost(); }
   ceVals(v) {
     const S = this.state, c = S.ce; v.ceOn = !!c; if (!c) { Object.assign(v, { ceErrOn: false, ceOpts: [] }); return; }
@@ -1401,7 +1401,7 @@ class Component extends DCLogic {
     this._ceCalFoc = K ? K.foc : null; v.ceCal = K || {}; v.ceCalOn = !!(K && K.calOpen); const up = !!(K && K.calUp), vh = typeof window !== 'undefined' ? window.innerHeight : 800;
     v.ceCalX = Math.round(c.x); v.ceCalTop = up ? 'auto' : Math.round(c.y + c.h + 6) + 'px'; v.ceCalBot = up ? Math.round(vh - c.y + 6) + 'px' : 'auto';
     const L = this.ceListOf(), A = Math.min(S.ceA || 0, L.length - 1), X0 = typeof this.AX === 'function' ? (this.AX() || {}) : {}, fixed = !!(X0.newOk && X0.newOk[c.a] === false);
-    v.ceDdOn = !gh && (c.sel || (c.opts || []).length > 0); v.ceChX = Math.round(c.x + c.w - 28); v.ceChY = Math.round(c.y + c.h / 2 - 8); v.ceDdY = Math.round(c.y + c.h + 6);
+    v.ceDdOn = !gh && !ck && (c.sel || (c.opts || []).length > 0); v.ceChX = Math.round(c.x + c.w - 28); v.ceChY = Math.round(c.y + c.h / 2 - 8); v.ceDdY = Math.round(c.y + c.h + 6);
     v.ceList = L.map((x, i) => { const on = x === c.v0, act = i === A; return { x, i: String(i), on: on ? 'true' : 'false', bg: on ? '#E8EDF8' : (act ? '#F1F4FB' : 'transparent'), ink: on ? '#2F4FA8' : '#1F1E1B', wt: on ? 700 : 400, pick: (e) => { if (e && e.preventDefault) e.preventDefault(); this.cePick(x); } }; });
     const q0 = String(S.cv || '').trim(); v.ceEmpty = v.ceDdOn && !L.length; v.ceEmptyT = fixed ? '맞는 값이 없습니다' : (q0 ? 'Enter = "' + q0 + '" 새로 넣기' : '아직 값이 없습니다 · 쳐서 새로 넣기');
     Object.assign(v, { ceX: Math.round(c.x), ceY: Math.round(c.y), ceW: Math.round(c.w), ceH: Math.round(c.h), ceEY: Math.round(c.y + c.h + 6), ceVal: S.cv || '', ceLab: c.a + ' 고치기', ceBd: S.cvErr ? '#9B2C20' : '#2F4FA8', ceHalo: S.cvErr ? '#F6DCD8' : '#DCE5F8', cePl: Math.max(4, Math.round((c.pl || 16) - 1)), ceFs: Math.round(c.fs || 14), ceErrOn: !!S.cvErr, ceErr: S.cvErr || '', ceOpts: (c.opts || []).map((o) => ({ v: o })),
