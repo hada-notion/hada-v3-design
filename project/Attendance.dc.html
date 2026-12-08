@@ -214,7 +214,7 @@ button{font-family:inherit}
 <div style="display:flex;flex-direction:column;gap:6px"><label for="n1" style="font-size:13px;font-weight:500">오늘 진도</label><input id="n1" type="text" value="3단원 이차방정식 · 예제 12~18" style="height:44px;box-sizing:border-box;border:1px solid #CFCCC5;border-radius:8px;padding:0 12px;font-size:14px;font-family:inherit"></div>
 <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:500">교재</span><div style="display:flex;gap:8px;flex-wrap:wrap"><span style="padding:4px 10px;border-radius:6px;font-size:13px;font-weight:500;background:#DDF1E3;color:#1E6B3A">개념원리 수학 1</span><span style="padding:4px 10px;border-radius:6px;font-size:13px;font-weight:500;background:#EFEEEB;color:#4A4842">+ 교재 없이 기록</span></div></div>
 <div style="display:flex;flex-direction:column;gap:6px"><label for="n2" style="font-size:13px;font-weight:500">전달 사항</label><textarea id="n2" rows="4" style="box-sizing:border-box;border:1px solid #CFCCC5;border-radius:8px;padding:10px 12px;font-size:14px;font-family:inherit;line-height:1.6;resize:none">다음 시간까지 오답 노트 정리</textarea></div>
-<div style="border:1px solid #E3E1DC;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px"><div style="font-size:13px;font-weight:700">이 수업의 반복 규칙</div><div style="font-size:12px;color:#6B6962;line-height:1.6">월·수 16:00–17:30 · 시간표에서 나온 정규 수업<br>이날만 시간 바꾸기 · 휴강 처리는 여기서</div></div>
+<div style="border:1px solid #E3E1DC;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px"><div style="font-size:13px;font-weight:700">이 수업의 반복 규칙</div><div style="font-size:12px;color:#6B6962;line-height:1.6">{{ruleTxt}} · 시간표에서 나온 정규 수업<br>이날만 시간 바꾸기 · 휴강 처리는 여기서</div></div>
 </div></sc-if>
 </aside>
 </div>
@@ -592,6 +592,14 @@ class Component extends DCLogic {
     out.forEach((l) => { l.n = l.who.length; });
     return out;
   }
+  // 보조창 "이 수업의 반복 규칙" — 앱은 공용 시간표(ttL)에서 이 클래스의 요일 · 시각(예: 월·수 17:00–18:30), 디자인 원본은 예시 글
+  attRule(l) {
+    if (!l || !l.cls || typeof this.ttL !== 'function') return '월·수 16:00–17:30';
+    const DK = ['월', '화', '수', '목', '금', '토', '일'], L = this.ttL().filter((x) => x.cls === l.cls && (!x.to || x.to >= '2026-12-09'));
+    if (!L.length) return l.t || '';
+    const ts = [...new Set(L.map((x) => x.s + '–' + x.e))], ds = DK.filter((d) => L.some((x) => x.day === d));
+    return ts.length === 1 ? ds.join('·') + ' ' + ts[0] : ds.map((d) => d + ' ' + L.filter((x) => x.day === d).map((x) => x.s + '–' + x.e).join(', ')).join(' · ');
+  }
   // ---- C-P25 02·05·06: 정규 수업 이 주만 옮기기 · 출결 체크된 수업은 세 갈래 창(대표 261208) ----
   mvFmt() {
     const DK = ['일', '월', '화', '수', '목', '금', '토'], D = (off) => new Date(2026, 11, 9 + off);
@@ -961,7 +969,7 @@ const tw = (t, px, b) => { let w = 0; for (const ch of String(t)) { const c = ch
       lessonCnt: ((st.dayOff || 0) === 0 ? '오늘 ' : '') + LS.filter((l) => l.base < 100 && !l.ghost).length + '교시', ...mkVals, ...askVals, ...toastVals, ...this.mvVals({ LS, LS0, KY, TEACH, isCls, cs, cl }), ...this.mkBoard({ LS0, TEACH, isCls, mkBtns: mkVals.mkBtns, need: (!isCls && sl.who[sel0[1]] && !sl.who[sel0[1]][3] && sl.base < 100) ? { k: selK, n: sName, g: sl.who[sel0[1]][1], b: sl.base, cls: sl.name, when: this.mvFmt().dLab(st.dayOff || 0) } : null, asideDisp: v.asideDisp }),
       savedDisp: !isCls && st.svK === selK ? 'inline-flex' : 'none',
       allOff: todo.length === 0, allOp: todo.length ? 1 : 0.45, allCur: todo.length ? 'pointer' : 'default', allAria: todo.length ? '미체크 ' + todo.length + '명 전원 출석으로 체크' : '미체크 학생 없음',
-      listGroups, asideTitle: isCls ? cl.name : sName, asideSub: isCls ? cl.t + ' · ' + TEACH[cl.base] + ' · ' + KIND[cl.base][0] + ' 수업' : sl.t + ' · ' + sl.name, tlHeads, isCls, isStu: !isCls, clsStats, clsRows, clsAllA, clsOpen: () => {}, selBtns, goPrev: () => this.setState({ dayOff: st.dayOff - 1 }), goNext: () => this.setState({ dayOff: st.dayOff + 1 }), vtTop, tlPin: pinCards, noPin: pinCards.length === 0, viewTime, dateLabel, nowDisp: st.dayOff === 0 ? "block" : "none", showGo: st.dayOff !== 0 || st.view === "line", goLabel: st.dayOff === 0 ? "지금 시각으로" : "오늘", goBtn: st.dayOff === 0 ? goNowFn : () => this.setState({ dayOff: 0 }),
+      listGroups, asideTitle: isCls ? cl.name : sName, ruleTxt: this.attRule(isCls ? cl : sl), asideSub: isCls ? cl.t + ' · ' + TEACH[cl.base] + ' · ' + KIND[cl.base][0] + ' 수업' : sl.t + ' · ' + sl.name, tlHeads, isCls, isStu: !isCls, clsStats, clsRows, clsAllA, clsOpen: () => {}, selBtns, goPrev: () => this.setState({ dayOff: st.dayOff - 1 }), goNext: () => this.setState({ dayOff: st.dayOff + 1 }), vtTop, tlPin: pinCards, noPin: pinCards.length === 0, viewTime, dateLabel, nowDisp: st.dayOff === 0 ? "block" : "none", showGo: st.dayOff !== 0 || st.view === "line", goLabel: st.dayOff === 0 ? "지금 시각으로" : "오늘", goBtn: st.dayOff === 0 ? goNowFn : () => this.setState({ dayOff: 0 }),
       onScroll: (e) => { const el = e && e.target, t = el ? el.scrollTop : 0, x = el ? el.scrollLeft : 0; const vtm = T0 + t / hh; let cur = LS.findIndex((l) => l.e > vtm + 1e-6); if (cur < 0) cur = LS.length - 1; const S0 = this.state; const ns = {}; if (Math.abs(t - S0.sc) >= 1) ns.sc = t; if (el && Math.abs(el.clientHeight - (S0.vh || 0)) > 2) ns.vh = el.clientHeight; if (cur !== S0.cur && el && Math.abs(t - S0.sc) >= 1) { ns.cur = cur; el.scrollLeft = Math.max(0, laneX[lane[cur]] - (AX + 8)); } if (Object.keys(ns).length) this.setState(ns); },
       isList: st.view === 'list' && !st.atab, isLine: st.view === 'line' && !st.atab, cfgOpen: st.cfg, cfgBg: st.cfg ? '#EFEEEB' : 'transparent', toggleCfg: () => this.setState({ cfg: !st.cfg }),
       viewOpts: [mkv('목록', 'list'), mkv('타임라인', 'line')], toolsA: v.tools.slice(0, 4),
