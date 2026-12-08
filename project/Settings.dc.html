@@ -577,12 +577,13 @@ class Component extends DCLogic {
         const me = SV.me, brs = me.branches || [], bn = (ids) => (ids || []).map((id) => (brs.find((b) => b.id === id) || {}).name || '다른 관').join(', ');
         const INVERR = { '메일 꼴': '메일 주소를 확인해 주세요.', '이미 직원': '이미 들어와 있는 직원입니다.', '이미 초대 대기 중': '이미 초대해 둔 메일입니다.', '내 관이 아님': '고를 수 있는 관이 아닙니다.', '초대할 수 없는 역할': '원장만 직원을 초대할 수 있습니다.', '초대로 줄 수 없는 역할': '초대로는 강사만 들어옵니다.', '없는 초대': '이미 취소됐거나 받은 초대입니다.', net: '연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.' };
         const say = (w) => INVERR[w] || (w ? '처리하지 못했습니다(' + w + ').' : '처리하지 못했습니다.');
-        const load = () => { if (this._invL) return; this._invL = 1; SV.srv.call({ op: 'invites' }).then((r) => { this._invL = 0; this.setState({ srvInv: r && r.ok ? r.rows : [], srvInvE: r && r.ok ? '' : say(r && r.why) }); }); };
+        // 초대 대기 + 들어온 직원(op staff, 열째 마이그레이션)을 함께 읽음 — 둘 다 원장만
+        const load = () => { if (this._invL) return; this._invL = 1; Promise.all([SV.srv.call({ op: 'invites' }), SV.srv.call({ op: 'staff' })]).then(([r, s]) => { this._invL = 0; const bad = [r, s].find((x) => !x || !x.ok); this.setState({ srvInv: r && r.ok ? r.rows : [], srvStaff: s && s.ok ? s.rows : null, srvInvE: bad ? say(bad && bad.why) : '' }); }); };
         const boss = me.role === '원장';   // 초대 목록 · 초대 · 취소는 원장만(서버도 강사는 거절)
         if (boss && st.srvInv === undefined) load();
         const inv = boss ? st.srvInv || [] : [];
         const open = !!st.cfg, brCur = st.invB && brs.some((b) => b.name === st.invB) ? st.invB : (brs[0] || {}).name;
-        v.headNote = me.role + ' · 초대 대기 ' + inv.length;
+        v.headNote = boss && Array.isArray(st.srvStaff) ? '원장 ' + st.srvStaff.filter((p) => p.role === '원장').length + ' · 강사 ' + st.srvStaff.filter((p) => p.role === '강사').length + ' · 초대 대기 ' + inv.length : me.role;
         v.hbtns = me.role === '원장' ? [{ label: '직원 초대', exp: open, pick: () => this.setState({ cfg: !open, invM: '', invB: brCur, invE: '' }), line: accent, bg: open ? '#E8EDF8' : accent, ink: open ? accent : '#FFFFFF' }] : [];
         if (open) {
           const sel = (cur, label, key) => ({ label, on: cur === label, line: cur === label ? accent : '#CFCCC5', bg: cur === label ? '#E8EDF8' : '#FFFFFF', ink: cur === label ? accent : '#2E2D29', pick: () => this.setState({ [key]: label }) });
@@ -604,12 +605,15 @@ class Component extends DCLogic {
             });
           };
         }
-        const rows = [{ key: 'me', cells: [T(me.name || '나', { fw: 500 }), T(me.email, { ink: '#4A4842' }), me.role === '원장' ? chip('원장', '#E1EAFB', '#2349A3') : chip(me.role, '#EFEEEB', '#2E2D29'), T(me.role === '원장' ? '모든 관' : bn(brs.map((b) => b.id))), chip('사용 중', '#DDF1E3', '#1E6B3A'), btns([])] }]
+        const roleChip = (r) => r === '원장' ? chip('원장', '#E1EAFB', '#2349A3') : chip(r, '#EFEEEB', '#2E2D29');
+        const people = boss && Array.isArray(st.srvStaff) ? st.srvStaff : [{ id: 'me', name: me.name || '나', email: me.email, role: me.role, branches: brs.map((b) => b.id) }];
+        const rows = people.map((p) => ({ key: 'u-' + p.id, cells: [T(p.name || '—', { fw: 500 }), T(p.email || '', { ink: '#4A4842' }), roleChip(p.role), T(p.role === '원장' ? '모든 관' : bn(p.branches)), chip('사용 중', '#DDF1E3', '#1E6B3A'), btns([])] }))
           .concat(inv.map((x) => ({ key: x.id, cells: [T('—', { ink: '#6B6962' }), T(x.email, { ink: '#4A4842' }), chip(x.role, '#EFEEEB', '#2E2D29'), T(bn(x.branches)), chip('초대 대기', '#FDEBD9', '#8A4A0B'),
             btns([['초대 취소', () => { if (this._invS) return; this._invS = 1; SV.srv.call({ op: 'revoke', id: x.id }).then((r) => { this._invS = 0; if (!r || !r.ok) { this.flash(say(r && r.why)); return; } this.setState({ srvInv: undefined }); this.flash(x.email + ' 초대를 취소했습니다'); }); }, x.email + ' 초대 취소', 1]])] })));
         table([['이름', '1fr'], ['메일', '1.6fr'], ['역할', '80px'], ['볼 수 있는 관', '1fr'], ['상태', '1fr'], ['', '200px']], rows);
-        if (st.srvInvE) { v.noteOn = true; v.noteText = '초대 목록을 읽지 못했습니다 — ' + st.srvInvE; }
-        v.footOn = true; v.footText = '로그인은 초대받은 구글 계정입니다. 초대 메일은 가지 않으니, 초대한 분께 그 구글 계정으로 로그인하라고 직접 알려 주세요. 이미 들어온 강사는 아직 이 목록에 나오지 않습니다(서버 연결 중).';
+        v.stabs[0] = tab('직원', 0, rows.length);
+        if (st.srvInvE) { v.noteOn = true; v.noteText = '직원 · 초대 목록을 읽지 못했습니다 — ' + st.srvInvE; }
+        v.footOn = true; v.footText = boss ? '로그인은 초대받은 구글 계정입니다. 초대 메일은 가지 않으니, 초대한 분께 그 구글 계정으로 로그인하라고 직접 알려 주세요.' : '직원 목록과 초대는 원장이 봅니다.';
       } else if (tabI === 0) {
         const open = !!st.cfg;
         v.hbtns = [{ label: '직원 초대', exp: open, pick: () => this.setState({ cfg: !open, invM: '', invB: '본관', invL: '새 직원 줄', invE: '' }), line: accent, bg: open ? '#E8EDF8' : accent, ink: open ? accent : '#FFFFFF' }];
