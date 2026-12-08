@@ -32,7 +32,7 @@ button{font-family:inherit}
 .hlpt{display:none}.hlpw:hover .hlpt,.hlpb:focus+.hlpt,.hlpb:focus-visible+.hlpt,.hlpt[data-o="1"]{display:block}.hlpb:hover,.hlpb:focus,.hlpb[aria-expanded="true"]{color:#2F4FA8!important;background:#EEF2FB!important}
 </style>
 </helmet>
-<div style="width:100%;max-width:1920px;height:1080px;box-sizing:border-box;display:grid;grid-template-columns:{{sideW}}px minmax(0,1fr) {{chatW}}px;grid-template-rows:56px 134px minmax(0,1fr);position:relative;position:relative;background:#FFFFFF;color:#1F1E1B;font-family:'Noto Sans KR',system-ui,sans-serif;overflow:hidden">
+<div style="width:100%;max-width:1920px;height:1080px;box-sizing:border-box;display:grid;grid-template-columns:{{sideW}}px minmax(0,1fr) {{chatW}}px;grid-template-rows:56px {{headRows}} minmax(0,1fr);position:relative;position:relative;background:#FFFFFF;color:#1F1E1B;font-family:'Noto Sans KR',system-ui,sans-serif;overflow:hidden">
 
 <!-- 1) 왼쪽 위 칸: 학원 칸 (메인 메뉴 칸 + 서브 메뉴 칸 위를 덮음) -->
 <button type="button" onClick="{{toggleOpen}}" aria-haspopup="menu" aria-expanded="{{open}}" aria-label="학원·관 전환" style="border:0;font-family:inherit;text-align:left;cursor:pointer;background:{{switcherBg}};grid-column:1;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:0 {{headPad}}px;background:#FFFFFF;border-right:1px solid #E3E1DC;border-bottom:1px solid #E3E1DC;justify-content:{{headJustify}}">
@@ -130,7 +130,7 @@ button{font-family:inherit}
 <sc-if value="{{hlpOn}}" hint-placeholder-val="{{ false }}"><span class="hlpw" data-hlp="1" style="position:relative;display:inline-flex;vertical-align:middle"><button type="button" class="hlpb" aria-label="{{setTitle}} 도움말" style="width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:transparent;color:#9A978F;cursor:pointer;font-family:inherit"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"></path><circle cx="12" cy="17" r=".6" fill="currentColor"></circle></svg></button><span class="hlpt" role="tooltip" style="position:absolute;left:-8px;top:calc(100% + 4px);z-index:40;width:260px;padding:10px 12px;border-radius:8px;background:#1F1E1B;color:#FFFFFF;font-size:12px;font-weight:400;line-height:1.55;box-shadow:0 6px 18px rgba(0,0,0,.18);white-space:normal;text-align:left">{{hlpText}}</span></span></sc-if>
 <span style="padding:2px 10px;border-radius:12px;background:#EFEEEB;font-size:13px;color:#2E2D29">{{headNote}}</span>
 </div>
-<div style="display:flex;align-items:flex-end;gap:8px">
+<div style="display:{{tabRowD}};align-items:flex-end;gap:8px">
 <div role="tablist" aria-label="설정 탭" style="display:flex;gap:2px;flex:1;min-width:0;overflow:hidden">
 <sc-for list="{{stabs}}" as="t" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="height:44px;box-sizing:border-box;display:flex;align-items:center;gap:6px;padding:0 12px;border:0;border-bottom:2px solid {{t.line}};background:transparent;font-family:inherit;cursor:pointer;color:{{t.ink}};font-size:14px;font-weight:{{t.weight}};margin-bottom:-1px;white-space:nowrap">{{t.label}}<span style="font-size:12px;color:#6B6962;font-weight:500">{{t.n}}</span></button></sc-for>
 </div>
@@ -378,7 +378,7 @@ class Component extends DCLogic {
       ['학습', [['라이브러리', 'M4 4L6.5 4A1 1 0 0 1 7.5 5L7.5 19A1 1 0 0 1 6.5 20L4 20A1 1 0 0 1 3 19L3 5A1 1 0 0 1 4 4zM8.5 7L11 7A1 1 0 0 1 12 8L12 19A1 1 0 0 1 11 20L8.5 20A1 1 0 0 1 7.5 19L7.5 8A1 1 0 0 1 8.5 7zM13.22 6.03L15.65 5.42A1 1 0 0 1 16.86 6.15L20.01 18.76A1 1 0 0 1 19.28 19.97L16.85 20.58A1 1 0 0 1 15.64 19.85L12.49 7.24A1 1 0 0 1 13.22 6.03z'], ['진도', 'M3 3v18h18M7 15l4-4 3 3 6-6M15 8h5v5'], ['학습기록', 'M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z'], ['루틴', 'M22 11.08V12a10 10 0 1 1-5.93-9.14M22 4L12 14.01L9 11.01'], ['시험·성적', 'M5 8a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M8.21 13.89L7 23L12 20L17 23L15.79 13.88']]],
       ['재무', [['수강료', 'M4 6L20 6A2 2 0 0 1 22 8L22 16A2 2 0 0 1 20 18L4 18A2 2 0 0 1 2 16L2 8A2 2 0 0 1 4 6zM9.5 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M6 12L6.01 12M18 12L18.01 12'], ['청구·결제', 'M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h3'], ['손익', 'M21.21 15.89A10 10 0 1 1 8 2.83M22 12A10 10 0 0 0 12 2v10z']]],
       ['직원', [['직원', 'M4 7L20 7A2 2 0 0 1 22 9L22 19A2 2 0 0 1 20 21L4 21A2 2 0 0 1 2 19L2 9A2 2 0 0 1 4 7zM16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16'], ['근무·휴가', 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M12 6L12 12L16 14']]],
-      ['설정', [['기준 정보', 'M3 4L10 4M14 4L21 4M3 12L12 12M16 12L21 12M3 20L8 20M12 20L21 20M10 1L10 7M16 9L16 15M8 17L8 23'], ['청구 항목', 'M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7L7.01 7'], ['알림', 'M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0'], ['권한', 'M5 11L19 11A2 2 0 0 1 21 13L21 20A2 2 0 0 1 19 22L5 22A2 2 0 0 1 3 20L3 13A2 2 0 0 1 5 11zM7 11V7a5 5 0 0 1 10 0v4'], ['DB 관리', 'M4 2L20 2A2 2 0 0 1 22 4L22 8A2 2 0 0 1 20 10L4 10A2 2 0 0 1 2 8L2 4A2 2 0 0 1 4 2zM4 14L20 14A2 2 0 0 1 22 16L22 20A2 2 0 0 1 20 22L4 22A2 2 0 0 1 2 20L2 16A2 2 0 0 1 4 14zM6 6L6.01 6M6 18L6.01 18']]],
+      ['설정', [['기준 정보', 'M3 4L10 4M14 4L21 4M3 12L12 12M16 12L21 12M3 20L8 20M12 20L21 20M10 1L10 7M16 9L16 15M8 17L8 23'], ['청구 항목', 'M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7L7.01 7'], ['알림', 'M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0'], ['권한', 'M5 11L19 11A2 2 0 0 1 21 13L21 20A2 2 0 0 1 19 22L5 22A2 2 0 0 1 3 20L3 13A2 2 0 0 1 5 11zM7 11V7a5 5 0 0 1 10 0v4'], ['DB 관리', 'M4 2L20 2A2 2 0 0 1 22 4L22 8A2 2 0 0 1 20 10L4 10A2 2 0 0 1 2 8L2 4A2 2 0 0 1 4 2zM4 14L20 14A2 2 0 0 1 22 16L22 20A2 2 0 0 1 20 22L4 22A2 2 0 0 1 2 20L2 16A2 2 0 0 1 4 14zM6 6L6.01 6M6 18L6.01 18'], ['휴지통', 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6']]],
       ['매뉴얼', [['처음 쓰기', 'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3'], ['매일 하는 일', 'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42'], ['학부모 안내', 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'], ['관리자', 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z']]]
     ];
     const RI = ['M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10', 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8', 'M2 3h20M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3M7 21l5-5 5 5', 'M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z', 'M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1zM14 8H8M16 12H8M13 16H8', 'M4 7L20 7A2 2 0 0 1 22 9L22 19A2 2 0 0 1 20 21L4 21A2 2 0 0 1 2 19L2 9A2 2 0 0 1 4 7zM16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16', 'M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01'];
@@ -419,7 +419,7 @@ class Component extends DCLogic {
   setData() {
     const T = (text, o) => Object.assign({ t: 'T', text }, o || {});
     const C = (text, bg, ink) => ({ t: 'C', text, bg, ink });
-    const MENU = [["운영",["홈","일정","할 일","기록장","자료실"]],["학생",["학생","등록","상담","보고·안내","연락처·발송 이력"]],["수업",["수업","출결","보강","클래스","시간표"]],["학습",["라이브러리","진도","학습기록","루틴","시험·성적"]],["재무",["수강료","청구·결제","손익"]],["직원",["직원","근무·휴가"]],["설정",["기준 정보","청구 항목","알림","권한","DB 관리"]],["매뉴얼",["처음 쓰기","매일 하는 일","학부모 안내","관리자"]]];
+    const MENU = [["운영",["홈","일정","할 일","기록장","자료실"]],["학생",["학생","등록","상담","보고·안내","연락처·발송 이력"]],["수업",["수업","출결","보강","클래스","시간표"]],["학습",["라이브러리","진도","학습기록","루틴","시험·성적"]],["재무",["수강료","청구·결제","손익"]],["직원",["직원","근무·휴가"]],["설정",["기준 정보","청구 항목","알림","권한","DB 관리","휴지통"]],["매뉴얼",["처음 쓰기","매일 하는 일","학부모 안내","관리자"]]];
     const SUBJ = { 파랑: ['#E1EAFB', '#2349A3'], 초록: ['#DDF1E3', '#1E6B3A'], 주황: ['#FDEBD9', '#8A4A0B'], 보라: ['#ECE3F8', '#5B3499'] };
     const subj = (n) => C(n, SUBJ[n][0], SUBJ[n][1]);
     const AL = [
@@ -484,8 +484,8 @@ class Component extends DCLogic {
   }
 
   setVals(accent) {
-    const st = this.state, ss = Math.min(4, Math.max(0, st.ss ?? 0));
-    const SET = [["기준 정보","M3 4L10 4M14 4L21 4M3 12L12 12M16 12L21 12M3 20L8 20M12 20L21 20M10 1L10 7M16 9L16 15M8 17L8 23"],["청구 항목","M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7L7.01 7"],["알림","M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"],["권한","M5 11L19 11A2 2 0 0 1 21 13L21 20A2 2 0 0 1 19 22L5 22A2 2 0 0 1 3 20L3 13A2 2 0 0 1 5 11zM7 11V7a5 5 0 0 1 10 0v4"],["DB 관리","M4 2L20 2A2 2 0 0 1 22 4L22 8A2 2 0 0 1 20 10L4 10A2 2 0 0 1 2 8L2 4A2 2 0 0 1 4 2zM4 14L20 14A2 2 0 0 1 22 16L22 20A2 2 0 0 1 20 22L4 22A2 2 0 0 1 2 20L2 16A2 2 0 0 1 4 14zM6 6L6.01 6M6 18L6.01 18"]];
+    const st = this.state, ss = Math.min(5, Math.max(0, st.ss ?? 0));
+    const SET = [["기준 정보","M3 4L10 4M14 4L21 4M3 12L12 12M16 12L21 12M3 20L8 20M12 20L21 20M10 1L10 7M16 9L16 15M8 17L8 23"],["청구 항목","M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7L7.01 7"],["알림","M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"],["권한","M5 11L19 11A2 2 0 0 1 21 13L21 20A2 2 0 0 1 19 22L5 22A2 2 0 0 1 3 20L3 13A2 2 0 0 1 5 11zM7 11V7a5 5 0 0 1 10 0v4"],["DB 관리","M4 2L20 2A2 2 0 0 1 22 4L22 8A2 2 0 0 1 20 10L4 10A2 2 0 0 1 2 8L2 4A2 2 0 0 1 4 2zM4 14L20 14A2 2 0 0 1 22 16L22 20A2 2 0 0 1 20 22L4 22A2 2 0 0 1 2 20L2 16A2 2 0 0 1 4 14zM6 6L6.01 6M6 18L6.01 18"],["휴지통","M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"]];
     const sd = st.sd || this.setData();
     const put = (fn) => { const d = JSON.parse(JSON.stringify(sd)); fn(d); this.setState({ sd: d }); };
     const tabI = (st.sTab || {})[ss] || 0;
@@ -630,7 +630,7 @@ class Component extends DCLogic {
 
     if (ss === 4) {
       const D = sd[4];
-      v.stabs = [tab('표 한눈에', 0, D.tables.length), tab('메뉴 편집', 1), tab('변경 기록', 2), tab('휴지통', 3, D.trash.length)];
+      v.stabs = [tab('표 한눈에', 0, D.tables.length), tab('메뉴 편집', 1), tab('변경 기록', 2)];
       v.headNote = '원장만';
       if (tabI === 0) {
         const kc = { 일반: ['#EFEEEB', '#2E2D29'], 부속형: ['#ECE3F8', '#5B3499'], 옵션형: ['#D8F0EE', '#14625D'] };
@@ -648,20 +648,37 @@ class Component extends DCLogic {
       } else if (tabI === 2) {
         table([['언제', '112px'], ['누가', '96px'], ['표', '96px'], ['한 일', '72px'], ['무엇', '2.4fr']], D.log.map((r, i) => ({ key: 'l' + i, cells: [T(r[0], { ink: '#4A4842' }), T(r[1]), T(r[2]), chip(r[3], r[3] === '지움' ? '#FBE4E1' : '#EFEEEB', r[3] === '지움' ? '#9B2C20' : '#2E2D29'), T(r[4])] })));
         v.footOn = true; v.footText = '표 · 한 일 · 사람으로 거르고, 100줄씩 더 불러옵니다.';
-      } else {
-        v.noteOn = true; v.noteText = '지운 줄은 30일 동안 여기에 있습니다. 30일이 지나면 저절로 영구 삭제됩니다.';
-        const ask = st.ask;
-        table([['지운 것', '1.8fr'], ['표', '96px'], ['지운 사람', '96px'], ['지운 날', '96px'], ['남은 날', '80px'], ['', '240px']], D.trash.map((r, i) => {
-          const key = 't' + r[0], asking = ask === key;
-          const back = () => { put((d) => { const x = d[4].trash.splice(i, 1)[0], fr = x[5]; if (fr) d[fr.ss][fr.tab].rows.splice(Math.min(fr.at, d[fr.ss][fr.tab].rows.length), 0, fr.row); d[4].log.unshift(['방금', '나', x[1], '되살림', x[0]]); }); this.flash(r[0] + ' 되살렸습니다'); };
-          const kill = () => { if (!asking) { this.setState({ ask: key }); return; } put((d) => { d[4].trash.splice(i, 1); }); this.setState({ ask: null }); this.flash(r[0] + ' 영구 삭제했습니다'); };
-          return { key, bg: asking ? '#FFF6F4' : '#FFFFFF', cells: [T(r[0], { fw: 500 }), T(r[1]), T(r[2]), T(r[3], { ink: '#4A4842' }), T(r[4] + '일', { ink: r[4] <= 7 ? '#9B2C20' : '#4A4842' }),
-            btns(asking ? [['되돌릴 수 없음 · 지우기', kill, r[0] + ' 영구 삭제 확인', 1], ['취소', () => this.setState({ ask: null })]] : [['되살리기', back, r[0] + ' 되살리기'], ['영구 삭제', kill, r[0] + ' 영구 삭제', 1]])] };
-        }));
-        v.emptyOn = D.trash.length === 0; v.emptyText = '휴지통이 비었습니다.';
       }
     }
+    // 설정 > 휴지통(대표 261208 "설정에 휴지통 만들어줘"): 설정 표에서 지운 줄 + 모든 표 화면에서 [휴지통]으로 옮긴 줄(브라우저 저장 hada-v3-screen-<화면>의 lx.del)
+    //   되살리기 = 그 화면 저장에서 del을 지움(열린 화면은 storage 알림으로 바로 다시 읽음) · 영구 삭제 = 목록에서 빼고 줄은 계속 숨김(hada-v3-trash-gone)
+    if (ss === 5) {
+      const D = sd[4], ask = st.ask, LS = typeof localStorage !== 'undefined' ? localStorage : null;
+      const NM = { stu: '학생', enr: '등록', cls: '클래스', staff: '직원', todo: '할 일', note: '기록장', files: '자료실', consult: '상담', report: '보고·안내', sends: '발송 이력', lesson: '수업', makeup: '보강', tt: '시간표', lib: '라이브러리', prog: '진도', slog: '학습 기록', routine: '루틴', exam: '시험', fee: '수강료', bill: '청구', bitem: '청구 항목', base: '기준 정보', leave: '휴가' };
+      let gone = {}; try { gone = JSON.parse((LS && LS.getItem('hada-v3-trash-gone')) || '{}') || {}; } catch (e) { gone = {}; }
+      const day0 = (x) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(x || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+      const rows = [];
+      if (LS) for (let i = 0; i < LS.length; i++) { const k = LS.key(i); if (!/^hada-v3-screen-/.test(k)) continue; const id = k.slice(15); let o = null; try { o = JSON.parse(LS.getItem(k) || 'null'); } catch (e) {} const del = (o && o.s && o.s.lx && o.s.lx.del) || {};
+        Object.keys(del).forEach((nm) => { if (!del[nm] || gone[id + '|' + nm]) return; const d0 = day0(del[nm]), left = d0 ? Math.max(0, 30 - Math.floor((Date.now() - d0.getTime()) / 864e5)) : 30; const add = (o.s.lx.add || []).find((a) => 'nid:' + a.nid === nm); rows.push({ kind: 'scr', id, nm, what: add ? (add.name || '이름 없음') : nm, tb: NM[id] || id, at: d0 ? String(del[nm]).slice(0, 10).replace(/-/g, '.') : '-', left }); }); }
+      D.trash.forEach((r, i) => rows.push({ kind: 'set', i, what: r[0], tb: r[1], at: r[3], left: r[4] }));
+      v.noteOn = true; v.noteText = '모든 화면에서 지운 줄이 30일 동안 여기에 모입니다. [되살리기]를 누르면 원래 화면에 다시 보입니다. 30일이 지나면 저절로 영구 삭제됩니다.';
+      v.headNote = rows.length + '개';
+      const scrPut = (r, fn) => { if (!LS) return; const k = 'hada-v3-screen-' + r.id; try { const o = JSON.parse(LS.getItem(k) || 'null'); if (!o || !o.s) return; o.s.lx = o.s.lx || {}; fn(o.s.lx); LS.setItem(k, JSON.stringify(o)); } catch (e) {} };
+      table([['지운 것', '1.8fr'], ['표', '112px'], ['지운 날', '104px'], ['남은 날', '80px'], ['', '240px']], rows.map((r) => {
+        const key = 't' + (r.kind === 'scr' ? r.id + '|' + r.nm : 's' + r.i), asking = ask === key;
+        const back = () => { if (r.kind === 'scr') { scrPut(r, (lx) => { if (lx.del) delete lx.del[r.nm]; }); this.setState({ trV: (st.trV || 0) + 1 }); }
+          else put((d) => { const x = d[4].trash.splice(r.i, 1)[0], fr = x[5]; if (fr) d[fr.ss][fr.tab].rows.splice(Math.min(fr.at, d[fr.ss][fr.tab].rows.length), 0, fr.row); d[4].log.unshift(['방금', '나', x[1], '되살림', x[0]]); });
+          this.flash(r.what + ' · 되살렸습니다(' + r.tb + ')'); };
+        const kill = () => { if (!asking) { this.setState({ ask: key }); return; }
+          if (r.kind === 'scr') { gone[r.id + '|' + r.nm] = 1; try { LS.setItem('hada-v3-trash-gone', JSON.stringify(gone)); } catch (e) {} } else put((d) => { d[4].trash.splice(r.i, 1); });
+          this.setState({ ask: null, trV: (st.trV || 0) + 1 }); this.flash(r.what + ' 영구 삭제했습니다'); };
+        return { key, bg: asking ? '#FFF6F4' : '#FFFFFF', cells: [T(r.what, { fw: 500 }), T(r.tb), T(r.at, { ink: '#4A4842' }), T(r.left + '일', { ink: r.left <= 7 ? '#9B2C20' : '#4A4842' }),
+          btns(asking ? [['되돌릴 수 없음 · 지우기', kill, r.what + ' 영구 삭제 확인', 1], ['취소', () => this.setState({ ask: null })]] : [['되살리기', back, r.what + ' 되살리기'], ['영구 삭제', kill, r.what + ' 영구 삭제', 1]])] };
+      }));
+      v.emptyOn = rows.length === 0; v.emptyText = '휴지통이 비었습니다.';
+    }
     // 화면 안 설명 문장은 두지 않고 제목 옆 (?)에(평가셋 261208 '설명은 (?)에' · 화면검사 묶음 다)
+    v.tabRowD = (v.stabs.length || v.hbtns.length) ? 'flex' : 'none'; v.headRows = v.tabRowD === 'flex' ? '134px' : '92px';   // 탭·머리 단추가 없는 화면(휴지통)은 빈 띠 없이
     v.hlpText = [v.noteOn ? v.noteText : '', v.footOn ? v.footText : ''].filter(Boolean).join(' '); v.hlpOn = !!v.hlpText;
     return v;
   }
@@ -991,7 +1008,7 @@ class Component extends DCLogic {
       ['학습', [['라이브러리', 'M4 4L6.5 4A1 1 0 0 1 7.5 5L7.5 19A1 1 0 0 1 6.5 20L4 20A1 1 0 0 1 3 19L3 5A1 1 0 0 1 4 4zM8.5 7L11 7A1 1 0 0 1 12 8L12 19A1 1 0 0 1 11 20L8.5 20A1 1 0 0 1 7.5 19L7.5 8A1 1 0 0 1 8.5 7zM13.22 6.03L15.65 5.42A1 1 0 0 1 16.86 6.15L20.01 18.76A1 1 0 0 1 19.28 19.97L16.85 20.58A1 1 0 0 1 15.64 19.85L12.49 7.24A1 1 0 0 1 13.22 6.03z'], ['진도', 'M3 3v18h18M7 15l4-4 3 3 6-6M15 8h5v5'], ['학습기록', 'M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z'], ['루틴', 'M22 11.08V12a10 10 0 1 1-5.93-9.14M22 4L12 14.01L9 11.01'], ['시험·성적', 'M5 8a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M8.21 13.89L7 23L12 20L17 23L15.79 13.88']]],
       ['재무', [['수강료', 'M4 6L20 6A2 2 0 0 1 22 8L22 16A2 2 0 0 1 20 18L4 18A2 2 0 0 1 2 16L2 8A2 2 0 0 1 4 6zM9.5 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M6 12L6.01 12M18 12L18.01 12'], ['청구·결제', 'M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h3'], ['손익', 'M21.21 15.89A10 10 0 1 1 8 2.83M22 12A10 10 0 0 0 12 2v10z']]],
       ['직원', [['직원', 'M4 7L20 7A2 2 0 0 1 22 9L22 19A2 2 0 0 1 20 21L4 21A2 2 0 0 1 2 19L2 9A2 2 0 0 1 4 7zM16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16'], ['근무·휴가', 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M12 6L12 12L16 14']]],
-      ['설정', [['기준 정보', 'M3 4L10 4M14 4L21 4M3 12L12 12M16 12L21 12M3 20L8 20M12 20L21 20M10 1L10 7M16 9L16 15M8 17L8 23'], ['청구 항목', 'M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7L7.01 7'], ['알림', 'M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0'], ['권한', 'M5 11L19 11A2 2 0 0 1 21 13L21 20A2 2 0 0 1 19 22L5 22A2 2 0 0 1 3 20L3 13A2 2 0 0 1 5 11zM7 11V7a5 5 0 0 1 10 0v4'], ['DB 관리', 'M4 2L20 2A2 2 0 0 1 22 4L22 8A2 2 0 0 1 20 10L4 10A2 2 0 0 1 2 8L2 4A2 2 0 0 1 4 2zM4 14L20 14A2 2 0 0 1 22 16L22 20A2 2 0 0 1 20 22L4 22A2 2 0 0 1 2 20L2 16A2 2 0 0 1 4 14zM6 6L6.01 6M6 18L6.01 18']]],
+      ['설정', [['기준 정보', 'M3 4L10 4M14 4L21 4M3 12L12 12M16 12L21 12M3 20L8 20M12 20L21 20M10 1L10 7M16 9L16 15M8 17L8 23'], ['청구 항목', 'M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7L7.01 7'], ['알림', 'M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0'], ['권한', 'M5 11L19 11A2 2 0 0 1 21 13L21 20A2 2 0 0 1 19 22L5 22A2 2 0 0 1 3 20L3 13A2 2 0 0 1 5 11zM7 11V7a5 5 0 0 1 10 0v4'], ['DB 관리', 'M4 2L20 2A2 2 0 0 1 22 4L22 8A2 2 0 0 1 20 10L4 10A2 2 0 0 1 2 8L2 4A2 2 0 0 1 4 2zM4 14L20 14A2 2 0 0 1 22 16L22 20A2 2 0 0 1 20 22L4 22A2 2 0 0 1 2 20L2 16A2 2 0 0 1 4 14zM6 6L6.01 6M6 18L6.01 18'], ['휴지통', 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6']]],
       ['매뉴얼', [['처음 쓰기', 'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3'], ['매일 하는 일', 'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42'], ['학부모 안내', 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'], ['관리자', 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z']]]
     ];
     const RI = ['M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10', 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8', 'M2 3h20M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3M7 21l5-5 5 5', 'M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z', 'M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1zM14 8H8M16 12H8M13 16H8', 'M4 7L20 7A2 2 0 0 1 22 9L22 19A2 2 0 0 1 20 21L4 21A2 2 0 0 1 2 19L2 9A2 2 0 0 1 4 7zM16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16', 'M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01'];

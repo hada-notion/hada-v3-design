@@ -17,7 +17,7 @@ const SCREENS = [
   ["att", "Attendance.dc.html", [[2, 1]]],   // 수업 > 출결 (C-S06 카드, C-P18)
   ["base", "Base.dc.html", [[6, 0]]],   // 설정 > 기준 정보 (학생 표 엔진, tools/gen-base.cjs)
   ["bitem", "BillItems.dc.html", [[6, 1]]],   // 설정 > 청구 항목 (학생 표 엔진, tools/gen-base.cjs)
-  ["set", "Settings.dc.html", [[6, 2], [6, 3], [6, 4]]],   // 설정 5개 (tools/gen-settings.cjs, 과제 261208-v3설정페이지)
+  ["set", "Settings.dc.html", [[6, 2], [6, 3], [6, 4], [6, 5]]],   // 설정 5개 (tools/gen-settings.cjs, 과제 261208-v3설정페이지)
   ["man", "Manual.dc.html", [[7, 0], [7, 1], [7, 2], [7, 3]]],   // 매뉴얼 4갈래 — docs/manual/*.md를 읽어 그림 (tools/gen-manual.cjs, 과제 261208-v3매뉴얼메뉴)
 ];
 // DB 표 화면들(학생 표 엔진, tools/gen-db.cjs · db-specs.cjs) — 메뉴 순서대로 뒤에 붙임
@@ -132,6 +132,8 @@ try{ const sv=JSON.parse((localStorage.getItem(SKEY)||'null').replace(/신규학
 const EKEY='hada-v3-enr'; let lastEnr=null;
 try{ if(ID==='enr'){ const t=localStorage.getItem(EKEY); if(t){ const o=JSON.parse(t); if(o&&o.lx){ comp.state.lx=o.lx; lastEnr=t; } } } }catch(e){}
 window.hadaGo=(id,rs,ss,sync)=>send({go:id, rs, ss, sync:sync||{}});
+/* 설정 > 휴지통에서 되살리면 그 화면 저장(lx.del)이 바뀜 — 열려 있는 화면도 바로 다시 읽음(대표 261208 휴지통) */
+window.addEventListener('storage',e=>{ if(e.key!==SKEY||!e.newValue) return; try{ const o=JSON.parse(e.newValue); const lx=o&&o.s&&o.s.lx; if(lx&&JSON.stringify(lx)!==JSON.stringify(comp.state.lx||{})) comp.setState({lx}); }catch(x){} });
 window.addEventListener('storage',e=>{ if(e.key==='hada-v3-cls'&&ID==='stu'){ comp.setState({enrV:Date.now()}); return; } if(e.key!==EKEY) return; if(ID==='enr'){ try{ lastEnr=e.newValue; const o=JSON.parse(e.newValue||'{}')||{}; comp.setState({lx:o.lx||{}}); }catch(x){} } else if(ID==='stu'||ID==='att'||ID==='fee') comp.setState({enrV:Date.now()}); });   /* 학생 표 · 출결 명단(시간표) · 수강료(등록 금액)도 다시 그림 */
 let active=false, lastKey=null, lastAt=null, atT=null, atMsg=null;
 /* 뒤로가기 한 단계씩: 한 번 누름에 여러 번 그려져도 120ms 안의 것은 한 칸으로 묶어 틀에 알림 */

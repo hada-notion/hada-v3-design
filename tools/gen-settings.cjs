@@ -9,6 +9,9 @@ const SET = MENU.find(([g]) => g === "설정")[1];
 
 const cut = (a, b, rep) => { const i = s.indexOf(a), j = s.indexOf(b, i + 1); if (i < 0 || j < 0) throw new Error("못 찾음: " + a + " / " + b); s = s.slice(0, i) + rep + s.slice(j); };
 
+/* 0) 머리 줄 높이: 탭이 없는 화면(휴지통)은 빈 띠 없이 */
+if (s.split('grid-template-rows:56px 134px minmax(0,1fr)').length !== 2) throw new Error('rows');
+s = s.replace('grid-template-rows:56px 134px minmax(0,1fr)', 'grid-template-rows:56px {{headRows}} minmax(0,1fr)');
 /* 1) 머리: 아이콘 · 제목 · 개수 / 탭 · 머리 단추 */
 const BTN = "height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap";
 cut("<!-- 4) 헤드", "<!-- 5) 본 + 보조 -->", `<!-- 4) 헤드: 본문 + 보조창 위를 가로지름 -->
@@ -19,7 +22,7 @@ cut("<!-- 4) 헤드", "<!-- 5) 본 + 보조 -->", `<!-- 4) 헤드: 본문 + 보�
 <sc-if value="{{hlpOn}}" hint-placeholder-val="{{ false }}"><span class="hlpw" data-hlp="1" style="position:relative;display:inline-flex;vertical-align:middle"><button type="button" class="hlpb" aria-label="{{setTitle}} 도움말" style="width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:transparent;color:#9A978F;cursor:pointer;font-family:inherit"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"></path><circle cx="12" cy="17" r=".6" fill="currentColor"></circle></svg></button><span class="hlpt" role="tooltip" style="position:absolute;left:-8px;top:calc(100% + 4px);z-index:40;width:260px;padding:10px 12px;border-radius:8px;background:#1F1E1B;color:#FFFFFF;font-size:12px;font-weight:400;line-height:1.55;box-shadow:0 6px 18px rgba(0,0,0,.18);white-space:normal;text-align:left">{{hlpText}}</span></span></sc-if>
 <span style="padding:2px 10px;border-radius:12px;background:#EFEEEB;font-size:13px;color:#2E2D29">{{headNote}}</span>
 </div>
-<div style="display:flex;align-items:flex-end;gap:8px">
+<div style="display:{{tabRowD}};align-items:flex-end;gap:8px">
 <div role="tablist" aria-label="설정 탭" style="display:flex;gap:2px;flex:1;min-width:0;overflow:hidden">
 <sc-for list="{{stabs}}" as="t" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="height:44px;box-sizing:border-box;display:flex;align-items:center;gap:6px;padding:0 12px;border:0;border-bottom:2px solid {{t.line}};background:transparent;font-family:inherit;cursor:pointer;color:{{t.ink}};font-size:14px;font-weight:{{t.weight}};margin-bottom:-1px;white-space:nowrap">{{t.label}}<span style="font-size:12px;color:#6B6962;font-weight:500">{{t.n}}</span></button></sc-for>
 </div>
