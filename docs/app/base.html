@@ -2717,7 +2717,7 @@ class Component extends DCLogic {
     return v;
   }
 
-  AX() { return {"help":{},"g1":"정보"}; }
+  AX() { return {"help":{},"g1":"정보","opts":{"구분":["유치원/어린이집","초등학교","중학교","고등학교"],"학교 구분":["유치원/어린이집","초등학교","중학교","고등학교"]}}; }
   // ── 설정 > 기준 정보 덮어쓰기 (tools/gen-base.cjs) — 아래 메서드가 학생 표의 같은 이름 메서드를 대신한다 ──
   // 탭마다 표 하나. 첫 칸 = 이름(제목 열), at = 나머지 열. 예시 값만.
   // 표 정의(SPB)는 tools/gen-base.cjs가 화면마다 넣는다: { crumb, tabs: [{ label, at, note?, rows }], sel, num }

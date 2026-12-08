@@ -7,6 +7,8 @@ const P = path.join(__dirname, "../project/");
 const SRC = fs.readFileSync(P + "Screens.dc.html", "utf8");
 const SCR = [
   { file: "Base.dc.html", m: [6, 0], title: "기준 정보", crumb: "설정 › 기준 정보",
+    // 학교 구분 = 정해진 넷(대표 261208 "초등학교, 중학교, 고등학교 … 유치원/어린이집까지") — 학교 탭 구분 · 학년 탭 학교 구분이 같은 목록
+    opts: { "구분": ["유치원/어린이집", "초등학교", "중학교", "고등학교"], "학교 구분": ["유치원/어린이집", "초등학교", "중학교", "고등학교"] },
     sel: ["구분", "학교 구분", "색", "과목", "연차 차감", "기본 단위", "유급", "누가 바꾸나"], num: ["순서"], tabs: [
       { label: "학교", at: ["구분", "주소"], rows: [] },
       { label: "학년", at: ["학교 구분", "순서"], rows: [["초6", "초등학교", "6"], ["중1", "중학교", "7"], ["중2", "중학교", "8"], ["중3", "중학교", "9"], ["고1", "고등학교", "10"]] },
@@ -71,7 +73,7 @@ if (end < 0) throw new Error("class 끝을 못 찾음");
 const SPB = { crumb: sp.crumb, tabs: sp.tabs, sel: sp.sel, num: sp.num };
 // 탭 안내(note)는 그 탭 첫 칸의 (?) 도움말로
 const help = {}; sp.tabs.forEach((t) => { if (t.note && t.at[0]) help[t.at[0]] = t.note; });
-const [s2, OV] = require("./aside-gen.cjs")(s.slice(0, end), OVR, { help, g1: '정보' });
+const [s2, OV] = require("./aside-gen.cjs")(s.slice(0, end), OVR, Object.assign({ help, g1: '정보' }, sp.opts ? { opts: sp.opts } : {}));
 s = s2 + "\n  SPB() { return " + JSON.stringify(SPB) + "; }\n" + OV + s.slice(end);
 s = s.replace(/<title>[^<]*<\/title>/, "<title>" + sp.title + "</title>");
 fs.writeFileSync(P + sp.file, s);
