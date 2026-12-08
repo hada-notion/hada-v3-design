@@ -2630,6 +2630,27 @@ comp = new C({}); if (comp.componentDidMount) setTimeout(()=>comp.componentDidMo
 const ID="tt", SKEY='hada-v3-screen-'+ID, VER=1, OWNER={"1,0":"stu","1,1":"enr","0,0":"dash","4,2":"dash","2,3":"cls","0,1":"sched","2,1":"att","6,0":"base","6,1":"bitem","6,2":"set","6,3":"set","6,4":"set","7,0":"man","7,1":"man","7,2":"man","7,3":"man","0,2":"todo","0,3":"note","0,4":"files","1,2":"consult","1,3":"report","1,4":"sends","2,0":"lesson","2,2":"makeup","2,4":"tt","3,0":"lib","3,1":"prog","3,2":"slog","3,3":"routine","3,4":"exam","4,0":"fee","4,1":"bill","5,0":"staff","5,1":"leave"};
 const TRANS=["pop","prof","bell","pres","open","search","searchOn","tsOn","tsq","prOpen","prShow","menu","hm","mm","fm","colDrag","colRs","colDx","colSettle","colB","eDrag","eDy","eSettle","eB","dg","dgA","dgO","ex","undo","adding","plus","selMsg","showRes","anc","nwId","replyTo","rpick","csOn","csq","csi","vw","none","sel","key","cfg","ask","stack","mode","f_open","f_adding","nwu","nt","svK","atT","mkPop","mkAsk","flashNid","mv","cbFl","am","bk","flashSet","popAt","tHide","tmOpen","tocAt","mdT","cpop","drag","over","pdrag","pover","psel","psnap","rkSnap","hday","vTk","mvMenu","mvOpen","mvDlg","mvFx","mvTr","mvSend","mvAsk","mkSel","mkNew","mkPick","mkT","enrGo","enrV","nd","em"], SYNC=["wide","side","chat","chatAuto","ctab","openId","added","draft","cs","rres","rexp","resolved"];
 const send=(m)=>{ try{ parent.postMessage(Object.assign({hada:1,from:ID},m),'*'); }catch(e){} };
+/* 주소 바로가기: 화면 첫 값(BASE)을 저장값을 덮기 전에 잡아 둠 — 주소에 없는 키는 이 값, 있는 키는 주소 값 */
+const LOC=["stab","tab","dtab","sTab","mTab","per","view","a","dayOff","months","row","aside","none","stack","lesson","clsSel","drill","sel"], BASE=JSON.parse(JSON.stringify((()=>{ const o={}; LOC.forEach(k=>{ if(comp.state[k]!==undefined) o[k]=comp.state[k]; }); return o; })()));
+const encV=v=>v===true?'true':v===false?'false':v===null?'null':typeof v==='number'?String(v):typeof v==='string'?v:JSON.stringify(v);
+const decV=s=>{ if(s==='true') return true; if(s==='false') return false; if(s==='null') return null; if(/^-?\d+(\.\d+)?$/.test(s)) return Number(s); if(/^[\[{]/.test(s)) return JSON.parse(s); return s; };
+const locOf=()=>{ const st=comp.state; return LOC.filter(k=>st[k]!==undefined&&(k!=='sel'||Array.isArray(st[k]))&&JSON.stringify(st[k])!==JSON.stringify(BASE[k])).map(k=>k+'='+encodeURIComponent(encV(st[k]))).join('&'); };
+/* 주소 값 읽기: 모르는 키·꼴이 다른 값이면 null(→ 첫 화면) */
+const locParse=(q)=>{ const o={}; try{ for(const p of String(q||'').split('&').filter(Boolean)){ const i=p.indexOf('='), k=i<0?p:p.slice(0,i), v=decV(decodeURIComponent(i<0?'':p.slice(i+1)));
+    if(LOC.indexOf(k)<0) return null; const b=BASE[k];
+    if(k==='sel'&&!(Array.isArray(b)&&Array.isArray(v)&&v.length===b.length&&v.every(x=>Number.isInteger(x)&&x>=0))) return null;
+    if(typeof v==='number'&&(!Number.isFinite(v)||Math.abs(v)>99999)) return null;
+    if(b!==undefined&&b!==null&&v!==null&&typeof b!==typeof v) return null;
+    if(Array.isArray(b)!==Array.isArray(v)&&b!=null&&v!=null) return null;
+    if(typeof v==='string'&&!/^[A-Za-z0-9_가-힣 .-]{1,40}$/.test(v)) return null;
+    if(typeof v==='number'&&(!Number.isInteger(v)||(v<0&&k!=='a'&&k!=='dayOff'))) return null;
+    o[k]=v; } }catch(e){ return null; } return o; };
+/* 적용 전 확인: 없는 줄(표 엔진 데이터 수)·없는 탭(학생 표 탭 줄 수)·그 값으로 그리면 오류 → false */
+const locOk=(q, nx)=>{ if(!q) return false; try{
+  if(typeof q.row==='number'&&typeof comp.stuData==='function'){ const n=comp.stuData().length; if(q.row>=n) return false; }
+  if(typeof q.stab==='number'){ const n=document.querySelectorAll('[data-stutabs] [role="tab"]').length; if(n&&q.stab>=n) return false; }
+  }catch(e){ return false; }
+  const prev=comp.state; try{ comp.state=Object.assign({}, prev, nx); comp.renderVals(); return true; }catch(e){ return false; }finally{ comp.state=prev; } };
 try{ if(ID==='stu'&&!localStorage.getItem(SKEY)&&localStorage.getItem('hada-v3-screen')) localStorage.setItem(SKEY, localStorage.getItem('hada-v3-screen')); }catch(e){}
 try{ const sv=JSON.parse((localStorage.getItem(SKEY)||'null').replace(/신규학생/g,'신규문의')); if(sv&&sv.v===VER&&sv.s){ TRANS.forEach(k=>delete sv.s[k]); if(sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.filter(x=>String(x.name||'').trim()); Object.assign(comp.state, sv.s); } }catch(e){}
 /* 등록 저장은 하나(대표 261208): 학생 > 등록(enr)의 lx = 브라우저 저장 hada-v3-enr — 등록 화면이 쓰고, 학생 표가 읽음 */
@@ -2637,13 +2658,15 @@ const EKEY='hada-v3-enr'; let lastEnr=null;
 try{ if(ID==='enr'){ const t=localStorage.getItem(EKEY); if(t){ const o=JSON.parse(t); if(o&&o.lx){ comp.state.lx=o.lx; lastEnr=t; } } } }catch(e){}
 window.hadaGo=(id,rs,ss,sync)=>send({go:id, rs, ss, sync:sync||{}});
 window.addEventListener('storage',e=>{ if(e.key==='hada-v3-cls'&&ID==='stu'){ comp.setState({enrV:Date.now()}); return; } if(e.key!==EKEY) return; if(ID==='enr'){ try{ lastEnr=e.newValue; const o=JSON.parse(e.newValue||'{}')||{}; comp.setState({lx:o.lx||{}}); }catch(x){} } else if(ID==='stu') comp.setState({enrV:Date.now()}); });
-let active=false, lastKey=null, lastAt=null;
+let active=false, lastKey=null, lastAt=null, atT=null, atMsg=null;
+/* 뒤로가기 한 단계씩: 한 번 누름에 여러 번 그려져도 120ms 안의 것은 한 칸으로 묶어 틀에 알림 */
+const sendAt=()=>{ clearTimeout(atT); atT=null; if(atMsg){ const m=atMsg; atMsg=null; send(m); } };
 /* 학생 표의 [학생 현황] 탭(5) = 차트 화면 stats 로 넘김, 차트 화면의 다른 탭 = 학생 표로 돌아감 */
 const CH=(st)=>st.rs+','+st.ss==='1,0' && (ID==='stats' || st.stab===5);
 const mark=()=>{ const st=comp.state, ch=CH(st), k=st.rs+','+st.ss+(ch?':c':''), own=ch?'stats':OWNER[st.rs+','+st.ss];
   document.body.dataset.built = own===ID ? '1' : (own ? '2' : '0');
   if(active && own && own!==ID && k!==lastKey){ const sync={}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); if(own==='stats'){ try{ const L=[...document.querySelectorAll('[data-stutabs] [role="tab"]')].map(t=>t.textContent.trim().split(' ').filter(Boolean).join(' ')); if(L.length===7) sync.stuTL=L; }catch(e){} } send({go:own, rs:st.rs, ss:st.ss, sync}); }
-  if(active && own===ID && k!==lastAt){ lastAt=k; send({at:k, rs:st.rs, ss:st.ss, stab:st.stab}); }   /* 뒤로가기용: 지금 메뉴를 틀에 알림 */
+  if(active && own===ID){ const loc=locOf(), at=k+'?'+loc; if(at!==lastAt){ lastAt=at; atMsg={at:k, loc, rs:st.rs, ss:st.ss, stab:st.stab}; clearTimeout(atT); atT=setTimeout(sendAt,120); } }   /* 뒤로가기·주소용: 지금 메뉴와 '어디'를 틀에 알림 */
   lastKey=k; };
 if(ID==='stats'){
   const o2=comp.renderVals.bind(comp); comp.renderVals=function(){ const v=o2(), L=comp.state.stuTL; if(L&&Array.isArray(v.stuTabs)) v.stuTabs=v.stuTabs.map((t,i)=>Object.assign({},t,{label:L[i]||t.label})); return v; };
@@ -2708,7 +2731,19 @@ document.addEventListener('click',e=>{ const b=e.target.closest('aside[aria-labe
 window.addEventListener('message',e=>{ const d=e.data; if(!d||!d.hada||d.from) return;
   if('act' in d){ active=!!d.act; if(active){ lastAt=null; mark(); } }
   if('setCur' in d) comp.setState('f_cur' in comp.state ? {f_cur:d.setCur, f_open:false} : {cur:d.setCur, open:false});   // 관 칸: 틀 공용 화면은 f_cur, 학생 표 계열은 cur
-  if(d.goto){ lastKey=d.rs+','+d.ss; comp.setState(Object.assign({}, d.sync||{}, {rs:d.rs, ss:d.ss})); if(d.sync&&d.sync.enrGo&&comp.enrGoTo) setTimeout(()=>comp.enrGoTo(d.sync.enrGo),30);  /* open = 그 줄 보조창 열기(열쇠 또는 이름) — 클래스 재원 명단 → 학생 */ if(d.open&&comp.stuData){ const D=comp.stuData(), i=D.findIndex(r=>(comp.rowKey(r)||r.name)===d.open||r.name===d.open); if(i>=0){ const st={row:i, aside:true, none:false, dtab:0, ie:null, ed:null}; if(ID==='stu'){ const j=['재원','신규문의','수강 예정','등록 보류','퇴원'].indexOf(D[i].status); st.stab=j>=0?j:6; } comp.setState(st); } } } });
+  if(d.goto){ let o={}; if(typeof d.loc==='string'){ const q=locParse(d.loc); if(!q){ send({bad:1}); return; } LOC.forEach(k=>{ o[k]=k in BASE?JSON.parse(JSON.stringify(BASE[k])):undefined; }); Object.assign(o,q); }   /* 주소로 오면 '어디'는 주소 값만으로(저장값 무시) */
+    const nx=Object.assign({}, d.sync||{}, o, {rs:d.rs, ss:d.ss});
+    if(typeof d.loc==='string'&&!locOk(locParse(d.loc), nx)){ send({bad:1}); return; }   /* 그려 보고 안 되면 적용하지 않음(저장값도 안 바뀜) */
+    lastKey=d.rs+','+d.ss; lastAt=null; comp.setState(nx);
+    if(typeof nx.dtab==='number'&&nx.dtab>0) setTimeout(()=>{ const as=[...document.querySelectorAll('aside')].filter(a=>!/채팅|사이드 메뉴/.test(a.getAttribute('aria-label')||'')&&a.offsetParent&&a.querySelector('[role="tab"]')); if(as.length&&as.every(a=>nx.dtab>=a.querySelectorAll('[role="tab"]').length)){ comp.setState({dtab:0}); send({bad:1}); } },60);   /* 보조창 탭 번호가 넘치면 첫 화면 */
+    if(d.sync&&d.sync.enrGo&&comp.enrGoTo) setTimeout(()=>comp.enrGoTo(d.sync.enrGo),30);  /* open = 그 줄 보조창 열기(열쇠 또는 이름) — 클래스 재원 명단 → 학생 */ if(d.open&&comp.stuData){ const D=comp.stuData(), i=D.findIndex(r=>(comp.rowKey(r)||r.name)===d.open||r.name===d.open); if(i>=0){ const st={row:i, aside:true, none:false, dtab:0, ie:null, ed:null}; if(ID==='stu'){ const j=['재원','신규문의','수강 예정','등록 보류','퇴원'].indexOf(D[i].status); st.stab=j>=0?j:6; } comp.setState(st); } } } });
+/* 보조창 메뉴(줄 ⋯ 메뉴 — 첫 줄 '열기 · 보조창')에 '주소 복사' 한 줄: 그 줄을 보조창으로 열고 그 주소를 복사 */
+const LINKI='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>';
+const addCopy=()=>{ document.querySelectorAll('[role="menu"]').forEach(m=>{ const its=[...m.querySelectorAll('[role="menuitem"]')], op=its.find(b=>/^열기/.test(b.textContent.trim())); if(!op||m.querySelector('[data-urlcp]')) return;
+  const b=op.cloneNode(false); b.removeAttribute('onclick'); b.dataset.urlcp='1'; b.innerHTML=LINKI+'<span>주소 복사</span>'; b.style.color='#1F1E1B';
+  b.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); op.click(); setTimeout(()=>{ mark(); sendAt(); send({copy:1}); },0); });
+  op.after(b); }); };
+new MutationObserver(addCopy).observe(document.body,{childList:true,subtree:true}); addCopy();
 draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
 })();
 </script><script>/* 하다 v3 앱 움직임 층 (tools/build-app.cjs가 화면마다·입구에 넣음)
