@@ -2308,7 +2308,7 @@ class Component extends DCLogic {
     if (act === 'open') { this.setState({ row: D.findIndex((r) => r.name === names[0]), none: false, aside: true, mm: null }); return; }
     let msg = '';
     if (act === 'dup') { names.forEach((nm) => { let k = 1, nn = nm + ' 사본'; while (D.some((r) => r.name === nn) || LX.dup.some((d) => d.name === nn)) { k++; nn = nm + ' 사본 ' + k; } LX.dup.push({ src: nm, name: nn }); }); msg = (n === 1 ? one + ' 사본을' : n + this.SPEC().unit + ' 사본을') + ' 만들었습니다'; }
-    if (act === 'hold' || act === 'unhold') { LX.hold = LX.hold || {}; names.forEach((nm) => { const r = D.find((x) => x.name === nm && !(x.enr || []).length); if (r) LX.hold[this.rowKey(r)] = act === 'hold'; }); msg = (n === 1 ? one : n + this.SPEC().unit) + (act === 'hold' ? ' · 등록 보류로 옮겼습니다' : ' · 신규문의로 되돌렸습니다'); }
+    { const RA = this.SPEC().rowAct; const m = RA ? RA(act, names, LX, D, n === 1 ? one : n + this.SPEC().unit) : null; if (m != null) msg = m; }   // 화면 전용 동작(명세 rowAct: 처리했으면 안내 글, 아니면 null)
     if (act === 'del') { const dd = this.today ? this.today() : new Date().toISOString().slice(0, 10); names.forEach((nm) => { const r = D.find((x) => x.name === nm); LX.del[r && r.nid ? 'nid:' + r.nid : nm] = dd; });   /* 값 = 지운 날(설정 > 휴지통에 보임) · 새 학생은 nid 열쇠(같은 이름 예시 학생과 안 섞이게) */ msg = (n === 1 ? one : n + this.SPEC().unit) + ' · 휴지통으로 옮겼습니다'; }
     const sel = Object.assign({}, S.sel || {}); if (act === 'del') D.filter((r) => names.includes(r.name)).forEach((r) => { delete sel[this.sk(r)]; });
     this.keepAct(() => this.setState({ lx: LX, mm: null, sel }));
@@ -2641,6 +2641,9 @@ class Component extends DCLogic {
         if (on.memo) secs.push({ title: '메모', rows: [{ k: '', v: '시험 주간에는 수업을 하루 앞당기는 방안 협의 중' }] });
         return secs; } },
     // 줄 메뉴에 더하는 줄(열기 · 복제 · 삭제는 표 공통): 등록이 없는 학생만 등록 보류로 옮기기 / 되돌리기
+    rowAct: (act, names, LX, D, who) => { if (act !== 'hold' && act !== 'unhold') return null;
+      LX.hold = LX.hold || {}; names.forEach((nm) => { const r = D.find((x) => x.name === nm && !(x.enr || []).length); if (r) LX.hold[this.rowKey(r)] = act === 'hold'; });
+      return who + (act === 'hold' ? ' · 등록 보류로 옮겼습니다' : ' · 신규문의로 되돌렸습니다'); },
     rowMenu: (r, go) => { const held = r.status === '등록 보류'; return (r.enr || []).length ? [] : [{ label: held ? '신규문의로 되돌리기' : '등록 보류로 옮기기', sub: '', d: held ? 'M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3' : 'M10 4H6v16h4zM18 4h-4v16h4z', pick: go(held ? 'unhold' : 'hold') }]; },
     // 열: 이름 · 종류 · 값(get: 줄 r, 덧붙은 값 e = extra) · 저장 열쇠(key, 없으면 표에서 못 고침)
     extra: (r) => r.ex || this.stuEx(r.name),
