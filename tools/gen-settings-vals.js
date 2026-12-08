@@ -140,7 +140,46 @@
       const staff = sd[3].staff;
       v.stabs = [tab('직원', 0, staff.length), tab('역할별로 되는 일', 1)];
       v.headNote = '원장 1 · 강사 ' + staff.filter((s) => s.role === '강사').length;
-      if (tabI === 0) {
+      // 서버 모드(입구 ?srv=1로 로그인함): 초대 목록 · 초대 · 취소를 서버 창구로(원본 academy-management-v3 docs/화면-창구-연결.md 4장)
+      const SV = (() => { try { return parent !== window && parent.hadaSrv && parent.hadaMe ? { srv: parent.hadaSrv, me: parent.hadaMe } : null; } catch (e) { return null; } })();
+      if (tabI === 0 && SV) {
+        const me = SV.me, brs = me.branches || [], bn = (ids) => (ids || []).map((id) => (brs.find((b) => b.id === id) || {}).name || '다른 관').join(', ');
+        const INVERR = { '메일 꼴': '메일 주소를 확인해 주세요.', '이미 직원': '이미 들어와 있는 직원입니다.', '이미 초대 대기 중': '이미 초대해 둔 메일입니다.', '내 관이 아님': '고를 수 있는 관이 아닙니다.', '초대할 수 없는 역할': '원장만 직원을 초대할 수 있습니다.', '초대로 줄 수 없는 역할': '초대로는 강사만 들어옵니다.', '없는 초대': '이미 취소됐거나 받은 초대입니다.', net: '연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.' };
+        const say = (w) => INVERR[w] || (w ? '처리하지 못했습니다(' + w + ').' : '처리하지 못했습니다.');
+        const load = () => { if (this._invL) return; this._invL = 1; SV.srv.call({ op: 'invites' }).then((r) => { this._invL = 0; this.setState({ srvInv: r && r.ok ? r.rows : [], srvInvE: r && r.ok ? '' : say(r && r.why) }); }); };
+        const boss = me.role === '원장';   // 초대 목록 · 초대 · 취소는 원장만(서버도 강사는 거절)
+        if (boss && st.srvInv === undefined) load();
+        const inv = boss ? st.srvInv || [] : [];
+        const open = !!st.cfg, brCur = st.invB && brs.some((b) => b.name === st.invB) ? st.invB : (brs[0] || {}).name;
+        v.headNote = me.role + ' · 초대 대기 ' + inv.length;
+        v.hbtns = me.role === '원장' ? [{ label: '직원 초대', exp: open, pick: () => this.setState({ cfg: !open, invM: '', invB: brCur, invE: '' }), line: accent, bg: open ? '#E8EDF8' : accent, ink: open ? accent : '#FFFFFF' }] : [];
+        if (open) {
+          const sel = (cur, label, key) => ({ label, on: cur === label, line: cur === label ? accent : '#CFCCC5', bg: cur === label ? '#E8EDF8' : '#FFFFFF', ink: cur === label ? accent : '#2E2D29', pick: () => this.setState({ [key]: label }) });
+          v.invOn = true; v.invMail = st.invM || '';
+          v.invBr = brs.map((b) => sel(brCur, b.name, 'invB'));
+          v.invLk = [sel('새 직원 줄', '새 직원 줄', 'invL')];
+          v.invErrOn = !!st.invE; v.invErr = st.invE || '';
+          v.invType = (e) => { this.state.invM = e && e.target ? e.target.value : ''; };
+          v.invCancel = () => this.setState({ cfg: false });
+          v.invSend = () => {
+            if (this._invS) return;
+            const m = (this.state.invM || '').trim().toLowerCase(), b = brs.find((x) => x.name === brCur);
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) { this.setState({ invE: '메일 주소를 확인해 주세요.' }); return; }
+            this._invS = 1;
+            SV.srv.call({ op: 'invite', email: m, role: '강사', branches: b ? [b.id] : [] }).then((r) => {
+              this._invS = 0;
+              if (!r || !r.ok) { this.setState({ invE: say(r && r.why) }); return; }
+              this.setState({ cfg: false, srvInv: undefined }); this.flash(m + ' 초대함 · 메일은 가지 않습니다. 이 구글 계정으로 로그인하라고 알려 주세요');
+            });
+          };
+        }
+        const rows = [{ key: 'me', cells: [T(me.name || '나', { fw: 500 }), T(me.email, { ink: '#4A4842' }), me.role === '원장' ? chip('원장', '#E1EAFB', '#2349A3') : chip(me.role, '#EFEEEB', '#2E2D29'), T(me.role === '원장' ? '모든 관' : bn(brs.map((b) => b.id))), chip('사용 중', '#DDF1E3', '#1E6B3A'), btns([])] }]
+          .concat(inv.map((x) => ({ key: x.id, cells: [T('—', { ink: '#6B6962' }), T(x.email, { ink: '#4A4842' }), chip(x.role, '#EFEEEB', '#2E2D29'), T(bn(x.branches)), chip('초대 대기', '#FDEBD9', '#8A4A0B'),
+            btns([['초대 취소', () => { if (this._invS) return; this._invS = 1; SV.srv.call({ op: 'revoke', id: x.id }).then((r) => { this._invS = 0; if (!r || !r.ok) { this.flash(say(r && r.why)); return; } this.setState({ srvInv: undefined }); this.flash(x.email + ' 초대를 취소했습니다'); }); }, x.email + ' 초대 취소', 1]])] })));
+        table([['이름', '1fr'], ['메일', '1.6fr'], ['역할', '80px'], ['볼 수 있는 관', '1fr'], ['상태', '1fr'], ['', '200px']], rows);
+        if (st.srvInvE) { v.noteOn = true; v.noteText = '초대 목록을 읽지 못했습니다 — ' + st.srvInvE; }
+        v.footOn = true; v.footText = '로그인은 초대받은 구글 계정입니다. 초대 메일은 가지 않으니, 초대한 분께 그 구글 계정으로 로그인하라고 직접 알려 주세요. 이미 들어온 강사는 아직 이 목록에 나오지 않습니다(서버 연결 중).';
+      } else if (tabI === 0) {
         const open = !!st.cfg;
         v.hbtns = [{ label: '직원 초대', exp: open, pick: () => this.setState({ cfg: !open, invM: '', invB: '본관', invL: '새 직원 줄', invE: '' }), line: accent, bg: open ? '#E8EDF8' : accent, ink: open ? accent : '#FFFFFF' }];
         if (open) {

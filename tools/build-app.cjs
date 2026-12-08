@@ -26,7 +26,7 @@ const MENU21 = require("./parts/p21-menu.json").menu, MAN_I = MENU21.findIndex((
 const MENU = (() => { const src = fs.readFileSync(P + "Screens.dc.html", "utf8"), a = src.indexOf("const menu = ["), b = src.indexOf("];", src.indexOf("['매뉴얼'", a)); if (a < 0 || b < 0) throw new Error("메뉴 배열을 못 찾음"); return src.slice(a + 14, b).split("\n").map((ln) => /^\s*\['([^']+)', \[/.exec(ln)).filter(Boolean).map((m) => { const ln = m.input, items = []; const re = /\['([^']+)', '[^']*'\]/g; let x; while ((x = re.exec(ln))) items.push(x[1]); return [m[1], items]; }); })();
 const OWNER = {}; SCREENS.forEach(([id, , ms]) => ms.forEach(([a, b]) => { OWNER[a + "," + b] = id; }));
 // 잠깐 상태(팝오버·끌기·선택)는 저장하지 않음
-const TRANS = ["pop", "prof", "bell", "pres", "open", "search", "searchOn", "tsOn", "tsq", "prOpen", "prShow", "menu", "hm", "mm", "fm", "colDrag", "colRs", "colDx", "colSettle", "colB", "eDrag", "eDy", "eSettle", "eB", "dg", "dgA", "dgO", "ex", "undo", "adding", "plus", "selMsg", "showRes", "anc", "nwId", "replyTo", "rpick", "csOn", "csq", "csi", "vw", "none", "sel", "key", "cfg", "ask", "stack", "mode", "f_open", "f_adding", "nwu", "nt", "svK", "atT", "mkPop", "mkAsk", "flashNid", "mv", "cbFl", "am", "bk", "flashSet", "popAt", "tHide", "tmOpen", "tocAt", "mdT", "cpop", "drag", "over", "pdrag", "pover", "psel", "psnap", "rkSnap", "hday", "vTk", "mvMenu", "mvOpen", "mvDlg", "mvFx", "mvTr", "mvSend", "mvAsk", "mkSel", "mkNew", "mkPick", "mkT", "enrGo", "enrV", "nd", "em"];
+const TRANS = ["pop", "prof", "bell", "pres", "open", "search", "searchOn", "tsOn", "tsq", "prOpen", "prShow", "menu", "hm", "mm", "fm", "colDrag", "colRs", "colDx", "colSettle", "colB", "eDrag", "eDy", "eSettle", "eB", "dg", "dgA", "dgO", "ex", "undo", "adding", "plus", "selMsg", "showRes", "anc", "nwId", "replyTo", "rpick", "csOn", "csq", "csi", "vw", "none", "sel", "key", "cfg", "ask", "stack", "mode", "f_open", "f_adding", "nwu", "nt", "svK", "atT", "mkPop", "mkAsk", "flashNid", "mv", "cbFl", "am", "bk", "flashSet", "popAt", "tHide", "tmOpen", "tocAt", "mdT", "cpop", "drag", "over", "pdrag", "pover", "psel", "psnap", "rkSnap", "hday", "vTk", "mvMenu", "mvOpen", "mvDlg", "mvFx", "mvTr", "mvSend", "mvAsk", "mkSel", "mkNew", "mkPick", "mkT", "enrGo", "enrV", "nd", "em", "srvInv", "srvInvE"];   // srvInv* = 서버에서 읽은 초대 목록 — 브라우저에 남기지 않음(로그인이 바뀌어도 새로 읽음)
 // 주소 바로가기(대표 261202 "링크마다 메인이 아니라 해당 지점으로 바로"): 메뉴 아래 '어디'를 주소 #/큰 메뉴/메뉴?키=값 으로.
 // 탭(stab·tab·dtab·sTab·mTab) · 기간(per·view·a·dayOff·months) · 열린 줄·보조창(row·aside·none·stack·lesson·clsSel·drill·sel). 화면 첫 값과 다른 것만 주소에 씀
 const LOC = ["stab", "tab", "dtab", "sTab", "mTab", "per", "view", "a", "dayOff", "months", "row", "aside", "none", "stack", "lesson", "clsSel", "drill", "sel"];   // sel은 배열일 때만(출결 [수업, 학생]) — 표 엔진의 sel(체크 고름)은 주소에 안 씀
@@ -487,7 +487,7 @@ function srvBoot(){
       if(G.br!=null&&!BRS.some(b=>b[0]===G.br)) G.br=null;
       const md=s.user.user_metadata||{};
       G.user=s.user.email; G.name=md.full_name||md.name||String(s.user.email).split('@')[0]; G.role=m.role;
-      window.hadaMe={role:m.role, branches:names, staff:m.staff, email:s.user.email};
+      window.hadaMe={role:m.role, branches:names, staff:m.staff, email:s.user.email, name:G.name};
       if(!names.length){ S.err='볼 수 있는 관이 없습니다. 원장님께 문의하세요.'; G.user=null; SRV.logout(); paint(); return; }
       paint(); if(m.joined) toast('환영합니다 — '+(m.role||'직원')+'으로 들어왔습니다.');
     });
