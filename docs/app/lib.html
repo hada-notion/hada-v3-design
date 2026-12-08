@@ -690,7 +690,7 @@ function draw(){
 
 C = (function(){ 
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = Object.assign({ wide: true, rf: 0 }, { tab: 0, row: 0, dtab: 0 });  this.frameInit(1, 0); }
+  constructor(props) { super(props); this.state = Object.assign({ wide: true, rf: 0 }, { tab: 0, row: 0, dtab: 0 });  this.frameInit(3, 0); }
   // ▼틀:메뉴 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것
   shellVals() {
     const accent = this.props.accent ?? '#2F4FA8';
