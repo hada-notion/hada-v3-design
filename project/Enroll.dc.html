@@ -140,7 +140,7 @@ button{font-family:inherit}
 <sc-if value="{{tmOn}}" hint-placeholder-val="{{ false }}"><span style="position:relative;display:flex;align-self:stretch;flex:none"><button type="button" data-tmore="1" onClick="{{tmTog}}" aria-haspopup="menu" aria-expanded="{{tmExp}}" style="height:44px;box-sizing:border-box;padding:0 10px;border:0;background:transparent;font-family:inherit;cursor:pointer;color:#6B6962;font-size:14px;white-space:nowrap">… {{tmN}}개 더</button><sc-if value="{{tmOpen}}" hint-placeholder-val="{{ false }}"><div data-tmenu="1" role="menu" aria-label="다른 탭" style="position:absolute;left:0;top:calc(100% + 4px);z-index:100;min-width:180px;box-sizing:border-box;padding:4px;border-radius:10px;background:#FFFFFF;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;display:flex;flex-direction:column"><sc-for list="{{tmItems}}" as="m" hint-placeholder-count="2"><button type="button" role="menuitem" class="amr" onClick="{{m.pick}}" style="height:36px;display:flex;align-items:center;gap:8px;padding:0 10px;border:0;border-radius:6px;background:transparent;cursor:pointer;font-family:inherit;font-size:14px;color:#2E2D29;text-align:left;white-space:nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;color:#6B6962"><path d="{{m.ip}}"></path></svg>{{m.label}}</button></sc-for></div></sc-if></span></sc-if>
 <div style="display:flex;align-items:center;gap:2px;padding-bottom:4px;flex:none">
 <sc-if value="{{tsIcOn}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{tsOpen}}" aria-label="검색 (Ctrl+F)" title="검색 (Ctrl+F)" style="width:36px;height:36px;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:8px;background:transparent;color:#2E2D29"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35"></path></svg></button></sc-if><sc-if value="{{tsOn}}" hint-placeholder-val="{{ false }}"><span data-ts="1" class="tsbox" style="width:200px;height:36px;box-sizing:border-box;padding:0 4px 0 10px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;display:flex;align-items:center;gap:6px;overflow:hidden;flex:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{tsIcC}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35"></path></svg><input type="text" data-tsin="1" aria-label="이 화면 검색" value="{{tsq}}" onInput="{{typeTs}}" onKeyDown="{{tsKey}}" placeholder="검색" style="flex:1;min-width:0;border:0;outline:0;font-size:14px;font-family:inherit;background:transparent"><button type="button" onClick="{{closeTs}}" aria-label="검색 지우고 닫기" style="width:26px;height:26px;flex:none;border:0;border-radius:6px;background:transparent;cursor:pointer;color:#6B6962;display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></span></sc-if><sc-for list="{{tools}}" as="b" hint-placeholder-count="4"><button type="button" onClick="{{b.pick}}" aria-label="{{b.label}}" aria-pressed="{{b.on}}" style="position:relative;width:36px;height:36px;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:8px;background:{{b.bg}};color:{{b.ic}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{b.icon}}"></path></svg><sc-if value="{{b.bd}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:1px;right:1px;min-width:14px;height:14px;padding:0 3px;box-sizing:border-box;border-radius:7px;background:{{b.bc}};color:#FFFFFF;font-size:10px;font-weight:700;line-height:14px;text-align:center">{{b.bt}}</span></sc-if></button></sc-for>
-<span class="addw" style="position:relative;margin-left:6px;display:flex"><button type="button" data-addbtn="1" aria-haspopup="menu" aria-expanded="{{amExp}}" aria-disabled="{{addBusyA}}" title="{{addBusyTip}}" onClick="{{addPick}}" style="height:36px;padding:0 14px;border:0;cursor:{{addCur}};opacity:{{addOp}};font-family:inherit;border-radius:8px;background:{{accent}};color:#FFFFFF;font-size:13px;font-weight:500;display:flex;align-items:center;white-space:nowrap">{{addBtnT}}</button><sc-if value="{{addTipOn}}" hint-placeholder-val="{{ false }}"><span role="tooltip" class="addtip" style="position:absolute;right:0;top:calc(100% + 6px);z-index:100;padding:6px 10px;border-radius:6px;background:#1F1E1B;color:#FFFFFF;font-size:12px;white-space:nowrap;pointer-events:none">신규문의 탭에서 추가합니다</span></sc-if><sc-if value="{{amOn}}" hint-placeholder-val="{{ false }}"><div data-am="1" role="menu" aria-label="학생 추가" onKeyDown="{{amKey}}" style="position:absolute;right:0;top:calc(100% + 6px);z-index:100;width:300px;box-sizing:border-box;padding:4px;border-radius:10px;background:#FFFFFF;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;display:flex;flex-direction:column"><sc-for list="{{amItems}}" as="m" hint-placeholder-count="2"><button type="button" role="menuitem" class="amr" data-ami="{{m.i}}" onClick="{{m.pick}}" style="height:52px;display:flex;align-items:center;gap:10px;padding:0 10px;border:0;border-radius:8px;background:transparent;cursor:pointer;font-family:inherit;text-align:left"><span class="amx" data-g="{{m.g}}" style="width:32px;height:32px;border-radius:8px;background:{{m.ib}};color:{{m.ic}};display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{m.d}}"></path></svg></span><span style="flex:1;display:flex;flex-direction:column;line-height:1.35;min-width:0"><span style="font-size:14px;font-weight:700;color:#1F1E1B">{{m.t}}</span><span style="font-size:12px;color:#6B6962">{{m.s}}</span></span><sc-if value="{{m.kOn}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="font-size:11px;color:#6B6962;border:1px solid #E3E1DC;border-radius:4px;padding:0 5px;line-height:18px">N</span></sc-if></button></sc-for></div></sc-if></span><sc-if value="{{ceOn}}" hint-placeholder-val="{{ false }}"><input data-ce="1" list="ce-dl" aria-label="{{ceLab}}" value="{{ceVal}}" onInput="{{ceIn}}" onKeyDown="{{ceKey}}" onBlur="{{ceBlur}}" style="position:fixed;left:{{ceX}}px;top:{{ceY}}px;width:{{ceW}}px;height:{{ceH}}px;z-index:300;box-sizing:border-box;margin:0;border:2px solid {{ceBd}};border-radius:2px;padding:0 14px;font-size:14px;font-family:inherit;background:#FFFFFF;color:#1F1E1B;outline:none;box-shadow:0 4px 14px rgba(31,30,27,0.14)"><datalist id="ce-dl"><sc-for list="{{ceOpts}}" as="o" hint-placeholder-count="0"><option value="{{o.v}}"></option></sc-for></datalist><sc-if value="{{ceErrOn}}" hint-placeholder-val="{{ false }}"><span role="alert" style="position:fixed;left:{{ceX}}px;top:{{ceEY}}px;z-index:301;max-width:320px;padding:6px 10px;border-radius:6px;background:#FBEAE7;color:#B3261E;font-size:12px;box-shadow:0 0 0 1px #F2C9C2">{{ceErr}}</span></sc-if></sc-if>
+<span class="addw" style="position:relative;margin-left:6px;display:flex"><button type="button" data-addbtn="1" aria-haspopup="menu" aria-expanded="{{amExp}}" aria-disabled="{{addBusyA}}" title="{{addBusyTip}}" onClick="{{addPick}}" style="height:36px;padding:0 14px;border:0;cursor:{{addCur}};opacity:{{addOp}};font-family:inherit;border-radius:8px;background:{{accent}};color:#FFFFFF;font-size:13px;font-weight:500;display:flex;align-items:center;white-space:nowrap">{{addBtnT}}</button><sc-if value="{{addTipOn}}" hint-placeholder-val="{{ false }}"><span role="tooltip" class="addtip" style="position:absolute;right:0;top:calc(100% + 6px);z-index:100;padding:6px 10px;border-radius:6px;background:#1F1E1B;color:#FFFFFF;font-size:12px;white-space:nowrap;pointer-events:none">신규문의 탭에서 추가합니다</span></sc-if><sc-if value="{{amOn}}" hint-placeholder-val="{{ false }}"><div data-am="1" role="menu" aria-label="학생 추가" onKeyDown="{{amKey}}" style="position:absolute;right:0;top:calc(100% + 6px);z-index:100;width:300px;box-sizing:border-box;padding:4px;border-radius:10px;background:#FFFFFF;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;display:flex;flex-direction:column"><sc-for list="{{amItems}}" as="m" hint-placeholder-count="2"><button type="button" role="menuitem" class="amr" data-ami="{{m.i}}" onClick="{{m.pick}}" style="height:52px;display:flex;align-items:center;gap:10px;padding:0 10px;border:0;border-radius:8px;background:transparent;cursor:pointer;font-family:inherit;text-align:left"><span class="amx" data-g="{{m.g}}" style="width:32px;height:32px;border-radius:8px;background:{{m.ib}};color:{{m.ic}};display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{m.d}}"></path></svg></span><span style="flex:1;display:flex;flex-direction:column;line-height:1.35;min-width:0"><span style="font-size:14px;font-weight:700;color:#1F1E1B">{{m.t}}</span><span style="font-size:12px;color:#6B6962">{{m.s}}</span></span><sc-if value="{{m.kOn}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="font-size:11px;color:#6B6962;border:1px solid #E3E1DC;border-radius:4px;padding:0 5px;line-height:18px">N</span></sc-if></button></sc-for></div></sc-if></span><sc-if value="{{ceOn}}" hint-placeholder-val="{{ false }}"><input data-ce="1" list="ce-dl" aria-label="{{ceLab}}" value="{{ceVal}}" onInput="{{ceIn}}" onKeyDown="{{ceKey}}" onBlur="{{ceBlur}}" style="position:fixed;left:{{ceX}}px;top:{{ceY}}px;width:{{ceW}}px;height:{{ceH}}px;z-index:300;box-sizing:border-box;margin:0;border:2px solid {{ceBd}};border-radius:2px;padding:0 14px;font-size:14px;font-family:inherit;background:#FFFFFF;color:#1F1E1B;outline:none;box-shadow:0 4px 14px rgba(31,30,27,0.14);opacity:{{ceOp}};pointer-events:{{cePe}}"><datalist id="ce-dl"><sc-for list="{{ceOpts}}" as="o" hint-placeholder-count="0"><option value="{{o.v}}"></option></sc-for></datalist><sc-if value="{{ceErrOn}}" hint-placeholder-val="{{ false }}"><span role="alert" style="position:fixed;left:{{ceX}}px;top:{{ceEY}}px;z-index:301;max-width:320px;padding:6px 10px;border-radius:6px;background:#FBEAE7;color:#B3261E;font-size:12px;box-shadow:0 0 0 1px #F2C9C2">{{ceErr}}</span></sc-if></sc-if>
 </div>
 </div>
 <sc-if value="{{sbOn}}" hint-placeholder-val="{{ false }}"><div data-sbrow="1" role="toolbar" aria-label="보기 설정" style="height:42px;box-sizing:border-box;margin:-20px -28px 0;padding:0 24px;border-top:1px solid #E3E1DC;display:flex;align-items:center;justify-content:flex-end;gap:2px"><sc-if value="{{dAny}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:4px"><button type="button" onClick="{{dirtyResetAll}}" aria-label="바뀐 도구 모두 초기화" style="height:30px;padding:0 10px;box-sizing:border-box;border:0;border-radius:6px;background:transparent;font-family:inherit;font-size:13px;color:#6B6962;cursor:pointer;white-space:nowrap">초기화</button><button type="button" onClick="{{dirtySaveAll}}" aria-label="바뀐 도구 모두 저장" style="height:30px;padding:0 14px;box-sizing:border-box;border:0;border-radius:6px;background:#2F4FA8;font-family:inherit;font-size:13px;font-weight:500;color:#FFFFFF;cursor:pointer;white-space:nowrap">저장</button><span aria-hidden="true" style="width:1px;height:20px;background:#E3E1DC;margin:0 8px 0 6px"></span></span></sc-if><sc-for list="{{sbTools}}" as="b" hint-placeholder-count="5"><button type="button" class="sbb" data-sb="{{b.k}}" data-dty="{{b.dty}}" onClick="{{b.pick}}" aria-pressed="{{b.on}}" aria-haspopup="dialog" style="height:30px;box-sizing:border-box;padding:0 10px;border:0;border-radius:6px;background:{{b.bg}};color:{{b.ink}};display:flex;align-items:center;gap:6px;font-family:inherit;font-size:13px;cursor:pointer;white-space:nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{b.icon}}"></path></svg>{{b.label}}<sc-if value="{{b.cOn}}" hint-placeholder-val="{{ false }}"><span style="font-weight:700">{{b.cnt}}</span></sc-if></button></sc-for></div></sc-if>
@@ -1218,7 +1218,10 @@ class Component extends DCLogic {
     const b = (e && e.target && e.target.closest && e.target.closest('[data-tbxbox]')) || document.querySelector('[data-tbxbox]'); if (b && b.scrollBy) b.scrollBy({ left: dir * Math.round(b.clientWidth * 0.6), behavior: 'smooth' });
   }
   initKeys() {
-    if (typeof window !== 'undefined' && window.addEventListener && !this._sx) { this._sx = () => { this.sxAll(); if (this.state.ce) this.ceCommit(); }; window.addEventListener('scroll', this._sx, true); window.addEventListener('resize', this._sx); }
+    if (typeof window !== 'undefined' && window.addEventListener && !this._sx) { this._sx = () => { this.sxAll(); const c = this.state.ce; if (c && c.ghost) this.ceGhost(); else if (c) this.ceCommit(); };
+      const outIn = (t) => t && t.closest && t.closest('input:not([data-ce]),textarea,select,[contenteditable="true"]');
+      document.addEventListener('paste', (e) => { const S = this.state; if (!S.cs || (S.ce && !S.ce.ghost) || outIn(e.target)) return; const t = e.clipboardData && e.clipboardData.getData('text/plain'); if (!t) return; e.preventDefault(); this.csPaste(t); });
+      document.addEventListener('copy', (e) => { const S = this.state; if (!S.cs || (S.ce && !S.ce.ghost) || outIn(e.target)) return; const sel = window.getSelection && String(window.getSelection() || ''); if (sel) return; this.csCopy(e); }); window.addEventListener('scroll', this._sx, true); window.addEventListener('resize', this._sx); }
     if (typeof setTimeout !== 'undefined' && typeof document !== 'undefined' && document.querySelectorAll) setTimeout(() => this.sxAll(), 40);
     if (typeof window !== 'undefined' && window.addEventListener && !this._hv) { this._hv = (e) => { const t = e && e.target, row = t && t.closest ? t.closest('.tbx-row[data-rn]') : null, box = row ? row.parentNode : null; if (this._hvBox) { this._hvBox.querySelectorAll('.tbx-hl,.tbx-ghov').forEach((n) => n.classList.remove('tbx-hl', 'tbx-ghov')); this._hvBox = null; } if (!row || !box) return; this._hvBox = box; row.querySelectorAll('[data-gk]').forEach((c) => { const k = c.getAttribute('data-gk'); if (!k) return; box.querySelectorAll('[data-gk="' + k + '"]').forEach((n) => { n.classList.add('tbx-hl'); if (n.getAttribute('data-gf') === '1') n.classList.add('tbx-ghov'); }); }); }; window.addEventListener('pointermove', this._hv); }
     if (this._kd || typeof window === 'undefined' || !window.addEventListener) return;
@@ -1355,7 +1358,7 @@ class Component extends DCLogic {
     if (this.state.ce) this.ceCommit();
     this._csKeep = a !== '이름';   // 이름 칸만 보조창을 엶 — 다른 칸은 고르기만(열린 보조창은 그 줄로 바뀜). 첫 누름에 보조창이 열려 표 폭이 줄면 두 번째 누름이 다른 칸에 떨어지므로
     this.setState({ cs: { rk: r.name, a } });
-    if (e && e.detail >= 2) this.ceOpen(e, r, a);
+    if (e && e.detail >= 2) this.ceOpen(e, r, a); else this.ceGhost();
   }
   // 칸 → 보조창 고치기 열쇠: 이름 = name, 공용 보조창 화면 = c0…, 학생 표 = 학생 칸 이름
   cellKey(r, a) {
@@ -1364,25 +1367,104 @@ class Component extends DCLogic {
     const A = this.AT(); if (!(A.includes('학교') && A.includes('생년월일'))) return null;
     return ({ '학교': 'school', '학년': 'grade', '성별': 'gender', '생년월일': 'bd', '학생 연락처': 'sp', '문의일': 'iq', '문의 경로': 'src', '희망 시작일': 'want', '주소': 'addr' })[a] || null;
   }
-  ceOpen(e, r, a) {
-    const S = this.state, nmAx = typeof this.axAT === 'function';
-    if (r.draft || (S.nwId && r.nid === S.nwId)) return;
-    const k = this.cellKey(r, a); if (!k) { this.notice("'" + a + "' 칸은 오른쪽 보조창에서 고칩니다"); return; }
-    if (S.ed && S.ed.key !== this.rowKey(r) && this.edDirty()) { this.notice('보조창에서 고치던 것을 먼저 저장하거나 취소하세요'); return; }
+  ceOptsOf(a) { const nmAx = typeof this.axAT === 'function', X = nmAx && typeof this.AX === 'function' ? (this.AX() || {}) : {}; if ((X.opts || {})[a]) return X.opts[a]; if (a === '상태' && typeof this.TS === 'function') return this.TS(); const M = this.VLM ? this.VLM() : {}; return (M[a] || []).slice(0, 40); }
+  ceRect(el) { let x = 0, y = 0, w = 160, h = 40; if (el && el.getBoundingClientRect) { const b = el.getBoundingClientRect(), row = el.closest ? el.closest('.tbx-row') : null, rb = row ? row.getBoundingClientRect() : b, P = 3; x = b.left - P; y = rb.top - P; w = Math.max(b.width, 160) + P * 2; h = rb.height + P * 2; } return { x, y, w, h }; }
+  ceOpen(e, r, a, init) {
+    const S = this.state;
+    if (r.draft || (S.nwId && r.nid === S.nwId)) return false;
+    const k = this.cellKey(r, a); if (!k) { this.notice("'" + a + "' 칸은 오른쪽 보조창에서 고칩니다"); return false; }
+    if (S.ed && S.ed.key !== this.rowKey(r) && this.edDirty()) { this.notice('보조창에서 고치던 것을 먼저 저장하거나 취소하세요'); return false; }
     if (S.ie) this.ieCancel();
-    const ed = this.edBuild(r); if (!ed || !(k in ed)) { this.notice("'" + a + "' 칸은 오른쪽 보조창에서 고칩니다"); return; }
-    let x = 0, y = 0, w = 160, h = 40; const el = e && e.target && e.target.closest ? e.target.closest('[data-colid]') : null;
-    if (el && el.getBoundingClientRect) { const b = el.getBoundingClientRect(), row = el.closest('.tbx-row'), rb = row ? row.getBoundingClientRect() : b, P = 3; x = b.left - P; y = rb.top - P; w = Math.max(b.width, 160) + P * 2; h = rb.height + P * 2; }   // 입력창은 칸보다 조금 크게(대표 261208) — 세로는 줄 높이 전체, 사방 3px 더
-    let opts = []; const X = nmAx && typeof this.AX === 'function' ? (this.AX() || {}) : {}; if ((X.opts || {})[a]) opts = X.opts[a]; else if (a === '상태' && typeof this.TS === 'function') opts = this.TS(); else { const M = this.VLM ? this.VLM() : {}; opts = (M[a] || []).slice(0, 40); }
-    this.setState({ ce: { rk: r.name, key: this.rowKey(r), a, k, x, y, w, h, opts }, cv: String(ed[k] == null ? '' : ed[k]), cvErr: '' });
+    const ed = this.edBuild(r); if (!ed || !(k in ed)) { this.notice("'" + a + "' 칸은 오른쪽 보조창에서 고칩니다"); return false; }
+    const el = e && e.target && e.target.closest ? e.target.closest('[data-colid]') : null, R = this.ceRect(el), x = R.x, y = R.y, w = R.w, h = R.h;
+    if (typeof clearTimeout !== 'undefined') clearTimeout(this._cgT);   // 기다리던 숨은 입력창이 방금 연 입력창을 덮지 않게
+    const opts = this.ceOptsOf(a), typed = init != null;
+    this.setState({ ce: { rk: r.name, key: this.rowKey(r), a, k, x, y, w, h, opts }, cv: typed ? String(init) : String(ed[k] == null ? '' : ed[k]), cvErr: '' });
+    if (typed) return true;   // 숨은 입력창에서 치기 시작함 — 같은 입력창이 그대로 보이게 되므로 포커스 · 선택을 건드리지 않음(한글 조합이 이어짐)
     if (typeof setTimeout !== 'undefined' && typeof document !== 'undefined') { let n = 0; const go = () => { const i = document.querySelector('input[data-ce]'); if (i) { i.focus(); if (i.select) i.select(); } else if (n++ < 40 && this.state.ce) setTimeout(go, 25); }; setTimeout(go, 0); }   // 보조창이 같이 열려 그리기가 늦어도 입력창이 생기면 바로 포커스
+    return true;
   }
   ceVals(v) {
     const S = this.state, c = S.ce; v.ceOn = !!c; if (!c) { Object.assign(v, { ceErrOn: false, ceOpts: [] }); return; }
+    const gh = !!c.ghost; v.ceOp = gh ? '0' : '1'; v.cePe = gh ? 'none' : 'auto';
     Object.assign(v, { ceX: Math.round(c.x), ceY: Math.round(c.y), ceW: Math.round(c.w), ceH: Math.round(c.h), ceEY: Math.round(c.y + c.h + 4), ceVal: S.cv || '', ceLab: c.a + ' 고치기', ceBd: S.cvErr ? '#C0392B' : '#2F4FA8', ceErrOn: !!S.cvErr, ceErr: S.cvErr || '', ceOpts: (c.opts || []).map((o) => ({ v: o })),
-      ceIn: (e) => { const t = (e && e.target && e.target.value) || ''; this.setState({ cv: t, cvErr: '' }); },
-      ceKey: (e) => { const K = e && e.key; if (e && (e.isComposing || e.keyCode === 229)) return; if (K === 'Enter' || K === 'Tab') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); if (this.ceCommit() !== false) this.csMove(K === 'Enter' ? 0 : (e.shiftKey ? -1 : 1), K === 'Enter' ? 1 : 0, K === 'Tab'); } else if (K === 'Escape') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); this.ceCancel(); } },
-      ceBlur: () => { if (this.state.ce) setTimeout(() => { if (this.state.ce && !this.state.cvErr) this.ceCommit(); }, 0); } });
+      ceIn: (e) => { const t = (e && e.target && e.target.value) || '', c2 = this.state.ce; if (c2 && c2.ghost) { this.ceType(t, e); return; } this.setState({ cv: t, cvErr: '' }); },
+      ceKey: (e) => { const K = e && e.key; if (e && (e.isComposing || e.keyCode === 229)) return; if (this.state.ce && this.state.ce.ghost) { this.ghKey(e); return; } if (K === 'Enter' || K === 'Tab') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); if (this.ceCommit() !== false) { this.csMove(K === 'Enter' ? 0 : (e.shiftKey ? -1 : 1), K === 'Enter' ? 1 : 0, K === 'Tab'); this.ceGhost(); } } else if (K === 'Escape') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); this.ceCancel(); } },
+      ceBlur: () => { if (this.state.ce && !this.state.ce.ghost) setTimeout(() => { if (this.state.ce && !this.state.ce.ghost && !this.state.cvErr) this.ceCommit(); }, 0); } });
+  }
+  // 바로 입력(대표 261208 "바로 입력 + 붙여넣기"): 칸을 고르면 그 칸 위에 보이지 않는 입력창을 두고 포커스 — 글자를 치면 그 입력창이 그대로 보이며 편집이 됨
+  // (한글은 첫 자모부터 조합이 이어짐). 엑셀처럼 친 글자가 원래 값을 덮어씀. 화살표 · Tab · Enter · Esc는 칸 이동 그대로, Delete = 칸 비우기, Backspace = 비우고 입력.
+  ceGhost() {
+    if (typeof document === 'undefined' || typeof setTimeout === 'undefined') return;
+    clearTimeout(this._cgT); let n = 0;
+    const go = () => { const S = this.state, c = S.cs; if (!c || (S.ce && !S.ce.ghost)) return;
+      const el = document.querySelector('[data-cs="1"]'); if (!el) { if (n++ < 40) this._cgT = setTimeout(go, 25); return; }
+      const r = (this._flat || []).find((x) => x.name === c.rk); if (!r || r.draft || (S.nwId && r.nid === S.nwId)) { if (S.ce) this.setState({ ce: null }); return; }
+      const ae = document.activeElement; if (ae && ae !== document.body && !(ae.closest && ae.closest('.tbx-row,input[data-ce]'))) return;   // 보조창 입력 중이면 포커스를 뺏지 않음
+      const R = this.ceRect(el); this.setState({ ce: Object.assign({ ghost: true, rk: r.name, key: this.rowKey(r), a: c.a, k: this.cellKey(r, c.a), opts: [] }, R), cv: '', cvErr: '' });
+      let m = 0; const fo = () => { const i = document.querySelector('input[data-ce]'); if (i) { if (document.activeElement !== i) i.focus({ preventScroll: true }); } else if (m++ < 40 && this.state.ce) setTimeout(fo, 25); }; setTimeout(fo, 0); };
+    this._cgT = setTimeout(go, 0);
+  }
+  ceType(t, e) {
+    const c = this.state.ce, r = (this._flat || []).find((x) => x.name === c.rk);
+    const el = typeof document !== 'undefined' ? document.querySelector('[data-cs="1"]') : null;
+    if (!r || this.ceOpen({ target: el }, r, c.a, t) !== true) { if (e && e.target) e.target.value = ''; this.setState({ cv: '' }); }
+  }
+  ghKey(e) {
+    const K = e.key, mod = e.ctrlKey || e.metaKey;
+    if (mod && /^[zZyY]$/.test(K)) { const redo = K === 'y' || K === 'Y' || e.shiftKey; if (this.undoRedo(redo) && e.preventDefault) e.preventDefault(); return; }
+    if (mod || e.altKey) return;   // Ctrl+C · Ctrl+V는 복사 · 붙여넣기 이벤트로
+    if (K === 'Delete' || K === 'Backspace') { if (e.preventDefault) e.preventDefault(); const c = this.state.cs, r = c && (this._flat || []).find((x) => x.name === c.rk); if (!r) return;
+      if (K === 'Backspace') { const el = document.querySelector('[data-cs="1"]'); this.ceOpen({ target: el }, r, c.a, ''); return; }
+      this.csPut([['']], 1); return; }
+    if (this.csKey(e)) { if (e.stopPropagation) e.stopPropagation(); }
+  }
+  csCopy(e) { const el = typeof document !== 'undefined' ? document.querySelector('[data-cs="1"]') : null; if (!el || !e || !e.clipboardData) return; e.clipboardData.setData('text/plain', String(el.innerText || el.textContent || '').trim()); if (e.preventDefault) e.preventDefault(); this.flash('칸을 복사했습니다'); }
+  // 엑셀 · 구글 시트에서 복사한 글(칸 = 탭, 줄 = 줄바꿈, 줄바꿈 · 탭이 든 칸은 " "로 묶임)을 표로 풀기
+  tsvParse(t) {
+    const R = []; let row = [], cur = '', q = false; t = String(t).replace(/\r\n?/g, '\n');
+    for (let i = 0; i < t.length; i++) { const ch = t[i];
+      if (q) { if (ch === '"') { if (t[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; continue; }
+      if (ch === '"' && cur === '') { q = true; continue; }
+      if (ch === '\t') { row.push(cur); cur = ''; } else if (ch === '\n') { row.push(cur); R.push(row); row = []; cur = ''; } else cur += ch; }
+    if (cur !== '' || row.length) { row.push(cur); R.push(row); }
+    return R;
+  }
+  csPaste(t) { const M = this.tsvParse(t); if (!M.length) return; this.csPut(M); }
+  // 고른 칸부터 오른쪽 · 아래로 채움(표 밖으로 넘치는 것 · 새 줄은 만들지 않음). 고칠 수 없는 칸 · 꼴이 틀린 값은 건너뛰고 알림. 한 번에 되돌리기
+  csPut(M, clear) {
+    const S = this.state, c = S.cs, fl = this._flat || [], C = this._csCols || []; if (!c) return;
+    const ri0 = fl.findIndex((x) => x.name === c.rk), ci0 = C.indexOf(c.a); if (ri0 < 0 || ci0 < 0) return;
+    if (S.ed && this.edDirty()) { this.notice('보조창에서 고치던 것을 먼저 저장하거나 취소하세요'); return; }
+    const srv = typeof this.srvOn === 'function' && this.srvOn(), before = JSON.parse(JSON.stringify(S.lx || {}));
+    let ok = 0, skip = 0, bad = 0, over = 0, nm0 = null; const rows = [];
+    M.forEach((line, i) => { const r = fl[ri0 + i]; if (!r) { over += line.length; return; } rows.push([r, line]); });
+    this.setState({ ce: null, cv: '', cvErr: '' });
+    rows.forEach(([r, line]) => {
+      if (r.draft || (S.nwId && r.nid === S.nwId)) { skip += line.length; return; }
+      const key = this.rowKey(r), r2 = this.stuData().find((x) => this.rowKey(x) === key); if (!r2) { skip += line.length; return; }
+      const ed = this.edBuild(r2); if (!ed) { skip += line.length; return; } let ch = 0;
+      line.forEach((val, j) => { const a = C[ci0 + j]; if (a == null) { over++; return; } const k = this.cellKey(r2, a); if (!k || !(k in ed)) { skip++; return; }
+        const z = this.ceCheck(k, a, val, this.ceOptsOf(a)); if (z.err) { bad++; return; }
+        if (String(ed[k] == null ? '' : ed[k]) === z.v) { ok++; return; } ed[k] = z.v; ch++; ok++; if (k === 'name' && r.name === c.rk) nm0 = z.v; });
+      if (ch) { this.setState({ ed, nwu: null }); this.edCommit(); } });
+    if (nm0) this.setState({ cs: { rk: nm0, a: c.a } });
+    const tail = [skip ? skip + '칸은 보조창에서만 고칠 수 있어 건너뜀' : '', bad ? bad + '칸은 꼴이 맞지 않아 건너뜀' : '', over ? over + '칸은 표 밖이라 버림' : ''].filter(Boolean).join(' · ');
+    const msg = clear ? (ok ? '칸을 비웠습니다' : '이 칸은 비울 수 없습니다') : (ok ? ok + '칸에 붙여넣었습니다' : '붙여넣은 칸이 없습니다') + (tail ? ' · ' + tail : '');
+    if (srv) { if (!ok || tail) this.notice(msg); } else this.notice(msg, ok ? before : null);
+    this.ceGhost();
+  }
+  // 칸 값 확인(입력창 · 붙여넣기 같은 규칙): 이름 비움 금지, 생년월일 · 연락처 꼴, 날짜는 점으로, 고르기만 되는 칸은 목록 안 값만
+  ceCheck(k, a, v, opts) {
+    v = String(v == null ? '' : v).trim(); let err = '';
+    if (k === 'name' && !v) err = '이름은 비울 수 없습니다';
+    else if (k === 'bd') { v = this.fmtBd(v); err = (this.bdInfo(v) || {}).err || ''; }
+    else if (k === 'sp') { v = this.fmtPh(v); err = this.phErr(v); }
+    else if (k === 'iq' || k === 'want') v = v.replace(/[-/]/g, '.');
+    else if (k.charAt(0) === 'c' && typeof this.axKind === 'function') { const kd = this.axKind(a), X = typeof this.AX === 'function' ? (this.AX() || {}) : {};
+      if (kd === 'day') v = v.replace(/[-/]/g, '.');
+      if (v && X.newOk && X.newOk[a] === false && (opts || []).length && !opts.includes(v)) err = '고를 수 있는 값: ' + opts.slice(0, 6).join(' · '); }
+    return { v, err };
   }
   // 칸 옮기기(예전 관리 앱 기준 "표 편집 칸 이동"과 같게): ←→↑↓ 한 칸, Tab = 오른쪽(줄 끝이면 다음 줄 첫 칸) · Shift+Tab = 왼쪽, Enter · F2 = 입력창, Esc = 선택 풀기
   csMove(dx, dy, wrap) {
@@ -1393,38 +1475,34 @@ class Component extends DCLogic {
     ci = Math.max(0, Math.min(C.length - 1, ci)); ri = Math.max(0, Math.min(fl.length - 1, ri));
     const r = fl[ri], st = { cs: { rk: r.name, a: C[ci] } };
     if (this.state.aside !== false && !this.state.none && this._data) { const i = this._data.indexOf(r); if (i >= 0) st.row = i; }   // 열린 보조창은 그 줄로
-    this.setState(st); this.csShow(); return true;
+    this.setState(st); this.csShow(); this.ceGhost(); return true;
   }
   csShow() { if (typeof requestAnimationFrame === 'undefined' || typeof document === 'undefined') return; requestAnimationFrame(() => { const el = document.querySelector('[data-cs="1"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); else { const c = this.state.cs; if (c) this.rowShow('[data-rn="' + c.rk + '"]', (r) => r.name === c.rk); } }); }
   csKey(e) {
-    const S = this.state, c = S.cs; if (!c || S.ce || !e) return false; const K = e.key;
+    const S = this.state, c = S.cs; if (!c || (S.ce && !S.ce.ghost) || !e) return false; const K = e.key;
     if (S.prOpen || S.mm || S.fm || S.am) return false;
     const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[K];
     if (mv && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) { if (e.preventDefault) e.preventDefault(); this.csMove(mv[0], mv[1]); return true; }
     if (K === 'Tab' && !e.ctrlKey && !e.metaKey && !e.altKey) { if (e.preventDefault) e.preventDefault(); this.csMove(e.shiftKey ? -1 : 1, 0, true); return true; }
     if ((K === 'Enter' || K === 'F2') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) { const r = (this._flat || []).find((x) => x.name === c.rk); if (!r) return false; if (e.preventDefault) e.preventDefault();
       const el = typeof document !== 'undefined' ? document.querySelector('[data-cs="1"]') : null; this.ceOpen({ target: el }, r, c.a); return true; }
-    if (K === 'Escape') { this.setState({ cs: null }); return true; }
+    if (K === 'Escape') { this.setState({ cs: null, ce: null }); return true; }
+    if (K && K.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.isComposing || e.keyCode === 229)) { const r = (this._flat || []).find((x) => x.name === c.rk); if (!r) return false; if (e.preventDefault) e.preventDefault();
+      const el = typeof document !== 'undefined' ? document.querySelector('[data-cs="1"]') : null; if (this.ceOpen({ target: el }, r, c.a, K) && typeof setTimeout !== 'undefined') setTimeout(() => { const i = document.querySelector('input[data-ce]'); if (i) { i.focus(); const n = i.value.length; if (i.setSelectionRange) i.setSelectionRange(n, n); } }, 0); return true; }
     return false;
   }
-  ceCancel() { this.setState({ ce: null, cv: '', cvErr: '' }); }
+  ceToGhost() { const c = this.state.ce; return c ? Object.assign({}, c, { ghost: true, opts: [] }) : null; }   // 입력창을 지우지 않고 숨은 입력창으로 — 포커스가 그대로라 바로 다음 글자를 받음
+  ceCancel() { this.setState({ ce: this.ceToGhost(), cv: '', cvErr: '' }); this.ceGhost(); }
   ceCommit() {
-    const S = this.state, c = S.ce; if (!c) return true;
+    const S = this.state, c = S.ce; if (!c) return true; if (c.ghost) { this.setState({ ce: null }); return true; }
     const r = this.stuData().find((x) => this.rowKey(x) === c.key); if (!r) { this.ceCancel(); return true; }
-    const ed = this.edBuild(r), old = String(ed[c.k] == null ? '' : ed[c.k]); let v = String(S.cv == null ? '' : S.cv).trim(), err = '';
-    if (c.k === 'name' && !v) err = '이름은 비울 수 없습니다';
-    else if (c.k === 'bd') { v = this.fmtBd(v); err = (this.bdInfo(v) || {}).err || ''; }
-    else if (c.k === 'sp') { v = this.fmtPh(v); err = this.phErr(v); }
-    else if (c.k === 'iq' || c.k === 'want') v = v.replace(/[-/]/g, '.');
-    else if (c.k.charAt(0) === 'c' && typeof this.axKind === 'function') { const kd = this.axKind(c.a), X = typeof this.AX === 'function' ? (this.AX() || {}) : {};
-      if (kd === 'day') v = v.replace(/[-/]/g, '.');
-      if (v && X.newOk && X.newOk[c.a] === false && (c.opts || []).length && !c.opts.includes(v)) err = '고를 수 있는 값: ' + c.opts.slice(0, 6).join(' · '); }
+    const ed = this.edBuild(r), old = String(ed[c.k] == null ? '' : ed[c.k]), z = this.ceCheck(c.k, c.a, S.cv, c.opts), v = z.v, err = z.err;
     if (err) { this.setState({ cvErr: err }); return false; }
-    this.setState({ ce: null, cv: '', cvErr: '' });
-    if (v === old) return true;
+    this.setState({ ce: this.ceToGhost(), cv: '', cvErr: '' });
+    if (v === old) { this.ceGhost(); return true; }
     ed[c.k] = v; this.setState({ ed, nwu: null }); this.edCommit();
     if (c.k === 'name') this.setState({ cs: { rk: v, a: c.a } });
-    return true;
+    this.ceGhost(); return true;
   }
   amVals(v) {
     const S = this.state; v.amOn = !!S.am; v.amExp = S.am ? 'true' : 'false'; if (S.am) v.addTipOn = false;

@@ -33,7 +33,8 @@ const VALS = (sp) => `  // ── ${sp.title} 덮어쓰기 (tools/gen-db.cjs · 
   addNew() {
     const S = this.state, SP = this.SP(), T = SP.tabs, LX = JSON.parse(JSON.stringify(S.lx || {})), D = this.stuData();
     const tab = (S.stab || 0) < T.length ? T[S.stab || 0] : T[0];
-    LX.bx = LX.bx || []; let k = 1, nm = '새 ' + SP.noun; while (D.some((r) => r.name === nm)) { k++; nm = '새 ' + SP.noun + ' ' + k; }
+    LX.bx = LX.bx || []; let k = 1, nm = '새 ' + SP.noun; const used = new Set(D.map((r) => r.name).concat(D.map((r) => r.k0 || ''), LX.bx.map((x) => x.name), Object.keys(LX.ed || {})));   // 이름을 바꾼 줄의 원래 이름(열쇠)도 피함 — 같으면 바꾼 이름이 새 줄에도 붙음
+    while (used.has(nm)) { k++; nm = '새 ' + SP.noun + ' ' + k; }
     LX.bx.push({ name: nm, status: tab, f: {} });
     this.setState({ lx: LX, am: false }); this.notice("'" + nm + "' 줄을 만들었습니다", S.lx || {});
   }
