@@ -61,8 +61,9 @@
     this._ieF = F; return [];
   }
   ieGo(id) {
-    const S = this.state; if (S.ie === id) return;
-    if (S.ie && S.ie !== id && !this.ieCommit()) return;
+    let S = this.state; if (S.ie === id) return;
+    // 다른 칸을 고치던 중이면 먼저 저장 — 저장이 ed를 비우므로 상태를 다시 읽음(옛 S를 쓰면 ed 없이 칸이 열려 입력이 안 됨)
+    if (S.ie && S.ie !== id) { if (!this.ieCommit()) return; S = this.state; }
     const r = this.stuData()[S.row] || this._sel0; if (!r || !r.name) return;
     const st = { ie: id }; if (!S.ed || S.ed.key !== this.rowKey(r)) { st.ed = this.edBuild(r); st.nwu = null; }
     this.setState(st);
@@ -71,7 +72,9 @@
     if (typeof window === 'undefined' || !window.addEventListener) return;
     this.ieAwayOff();
     this._ieAway = (ev) => { const x = ev && ev.target, cur = this.state.ie; if (!cur) { this.ieAwayOff(); return; } if (x && x.closest && x.closest('[data-ierow="' + cur + '"],[data-ddpop],[data-cal],[role="dialog"]')) return; this.ieCommit(); };
-    setTimeout(() => { window.addEventListener('pointerdown', this._ieAway, true); if (dd || typeof document === 'undefined') return; const box = document.querySelector('[data-ierow="' + id + '"]'), el = box && (box.matches && box.matches('input') ? box : box.querySelector('input.nwi:not([data-ddq]),[data-dd]')); if (el && el.focus) el.focus(); }, 40);
+    // 입력칸 포커스: 그리기가 늦으면 입력칸이 아직 없을 수 있어 몇 번 다시 찾음(못 찾으면 타이핑·Enter가 안 먹음 — 등록 수강료 칸, 261208)
+    const fo = (n) => { if (this.state.ie !== id || typeof document === 'undefined') return; const box = document.querySelector('[data-ierow="' + id + '"]'), el = box && (box.matches && box.matches('input') ? box : box.querySelector('input.nwi:not([data-ddq]),[data-dd]')); if (el && el.focus) { if (document.activeElement !== el) el.focus(); return; } if (n > 0) setTimeout(() => fo(n - 1), 40); };
+    setTimeout(() => { window.addEventListener('pointerdown', this._ieAway, true); if (!dd) fo(8); }, 40);
   }
   ieCommit() {
     const S = this.state, id = S.ie; if (!id) return true; const a = S.ed; if (!a) { this.setState({ ie: null }); return true; }
