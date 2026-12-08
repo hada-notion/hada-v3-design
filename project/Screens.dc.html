@@ -301,7 +301,7 @@ button{font-family:inherit}
 </sc-for>
 <div data-vgap="bot" style="height:{{vBot}}px"></div>
 <sc-if value="{{emLineOn}}" hint-placeholder-val="{{ false }}"><div role="status" style="display:flex;align-items:center;gap:12px;width:{{rowW}}px;height:{{rowH}}px;box-sizing:border-box;padding:0 16px 0 64px;border-top:1px solid #EFEEEB;background:#FFFFFF;color:#6B6962;font-size:14px"><span data-emstick="1" style="position:sticky;left:64px;display:flex;align-items:center;gap:12px">{{emLineT}}<sc-if value="{{emLineX}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{emAct}}" style="height:28px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:#2F4FA8;font-size:14px;font-weight:500;font-family:inherit;cursor:pointer">전체 해제</button></sc-if></span></div></sc-if>
-<button type="button" class="lbnew" onClick="{{addNew}}" style="display:flex;align-items:center;gap:8px;width:{{rowW}}px;height:{{rowH}}px;box-sizing:border-box;padding:0 16px 0 64px;border:0;border-top:1px solid #EFEEEB;background:#FFFFFF;color:#6B6962;font-size:14px;font-family:inherit;cursor:pointer;text-align:left"><span data-emstick="1" style="position:sticky;left:64px;display:flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>새로 만들기</span></button>
+<button type="button" class="lbnew" onClick="{{rowAdd}}" style="display:flex;align-items:center;gap:8px;width:{{rowW}}px;height:{{rowH}}px;box-sizing:border-box;padding:0 16px 0 64px;border:0;border-top:1px solid #EFEEEB;background:#FFFFFF;color:#6B6962;font-size:14px;font-family:inherit;cursor:pointer;text-align:left"><span data-emstick="1" style="position:sticky;left:64px;display:flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="{{rowAddIc}}"></path></svg>{{rowAddT}}</span></button>
 </div></div></sc-if>
 <sc-if value="{{cardsOn}}" hint-placeholder-val="{{ false }}">
 <div class="dscroll" style="flex:1;min-height:0;overflow:hidden auto;margin:-6px -14px 0;padding:6px 14px {{cardsPb}}px">
@@ -1110,7 +1110,8 @@ class Component extends DCLogic {
     const count = (t) => t === '전체' ? data.length : data.filter((d) => d.status === t).length;
     const v = Object.assign({ accent }, TB.vals);
     v.statusTabs = TS.concat(['전체']).map((label) => ({ label, count: count(label) }));
-    v.addNew = () => this.addNew(); v.addPick = v.addNew; v.addLabel = '+ ' + this.SPEC().noun + ' 추가'; v.addTile = '새 ' + this.SPEC().noun;
+    v.addNew = () => this.addNew(); v.addPick = v.addNew;
+    { const ok = this.canAdd(stab), a = this.addAt(); v.rowAdd = ok ? v.addNew : () => this.tabGo(a); v.rowAddT = ok ? '새로 만들기' : this.TLabel(a) + ' 탭으로 이동'; v.rowAddIc = ok ? 'M12 5v14M5 12h14' : 'M5 12h14M13 6l6 6-6 6'; }   // 표 끝 줄: 이 탭에서 추가 되면 새로 만들기, 아니면 추가 되는 탭으로 이동 v.addLabel = '+ ' + this.SPEC().noun + ' 추가'; v.addTile = '새 ' + this.SPEC().noun;
     // 카드 보기 (C-S08 카드 부품 · 띠 표지): 표와 같은 필터·정렬·묶음·표시할 정보로 그린다
     const AT = this.AT(), visA = this.visOf(CF).filter((id) => id !== -1).map((id) => AT[id]);
     const VW = this.nvw(CF.vw), coverTop = VW.ct >= 0 ? AT[VW.ct] : null, coverBot = VW.cb >= 0 ? AT[VW.cb] : null, unit = this.SPEC().unit;
@@ -1139,7 +1140,7 @@ class Component extends DCLogic {
     // 빈 탭 = 카드 없이 빈 표(머리 칸 + 회색 한 줄 + [+ 새로 만들기]) — 노션처럼(대표 261208). 검색·필터 0줄도 표 안 한 줄 + '전체 해제'(C-P13). 안내 카드는 카드 보기에서만
     const em0 = !chartTab && shown.length === 0, emLine = em0 && !!v.tblOn;
     v.emLineOn = emLine; v.emptyOn = em0 && !emLine; if (v.emptyOn) { v.tblOn = false; v.cardsOn = false; }
-    v.emLineT = (q || nf) ? '검색·필터에 맞는 줄이 없습니다' : TN + ' 탭이 비어 있습니다'; v.emLineX = !!(q || nf);
+    v.emLineT = (q || nf) ? '검색·필터에 맞는 줄이 없습니다' : TN + ' 탭이 비어 있습니다' + (this.tabHow(stab) ? ' · ' + this.tabHow(stab) : ''); v.emLineX = !!(q || nf);
     if (base.length === 0) Object.assign(v, { emIc: 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', emTitle: '아직 ' + this.SPEC().noun + this.josa(this.SPEC().noun, '이', '가') + ' 없습니다', emSub: TN + ' 탭에 ' + this.SPEC().noun + this.josa(this.SPEC().noun, '이', '가') + ' 없습니다. 첫 ' + this.SPEC().noun + this.josa(this.SPEC().noun, '을', '를') + ' 추가해 시작하세요.', emBtn: '+ ' + this.SPEC().noun + ' 추가', emBd: '0', emBg: accent, emInk: '#FFFFFF', emAct: () => this.addNew() });
     else Object.assign(v, { emIc: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35', emTitle: '조건에 맞는 ' + this.SPEC().noun + this.josa(this.SPEC().noun, '이', '가') + ' 없습니다', emSub: '걸린 조건: ' + [q ? "검색어 '" + q + "'" : '', nf ? '필터 ' + nf + '개' : ''].filter(Boolean).join(' · '), emBtn: '필터 지우기', emBd: '1px solid #CFCCC5', emBg: '#FFFFFF', emInk: '#1F1E1B', emAct: () => { this.setCfg({ fl: { m: CF.fl.m, rules: [] } }, { tsq: '' }); this.flash('검색·필터를 지웠습니다'); } });
     // 선택 막대: 하나 이상 체크하면 아래 가운데에 뜸 (메시지 보내기는 예시 알림만, 실제 발송 없음)
@@ -1557,7 +1558,7 @@ class Component extends DCLogic {
     const S = this.state, cur = S.nwId;
     if (cur && tk == null) { const D0 = this.rows(), i0 = D0.findIndex((r) => r.nid === cur); if (i0 >= 0) { this.setState({ row: i0, none: false, aside: true, mm: null, pop: null }); this.nwFocus(); setTimeout(() => this.nwFlash(), 60); return; } }
     if (cur) this.HK().endNew();
-    const tab0 = this.state.stab || 0, mvG = [0, 2, 3, 4, 5].includes(tab0), tab = mvG ? 1 : tab0, TS = this.TS();
+    const tab0 = this.state.stab || 0, mvG = !this.canAdd(tab0), tab = mvG ? this.addAt() : tab0, TS = this.TS();
     if (mvG) { clearTimeout(this._mvT); this.setState({ mv: { j: tab0, l: this.TL()[tab0][0] } }); this.cbFlash(); } else if (this.state.mv) { clearTimeout(this._mvT); this.setState({ mv: null }); }
     const LX = JSON.parse(JSON.stringify(this.state.lx || {})); LX.add = (LX.add || []).slice();
     this._nseq = (this._nseq || 0) + 1; const nid = 'n-' + Date.now().toString(36) + '-' + this._nseq;
@@ -1570,6 +1571,11 @@ class Component extends DCLogic {
     this.nwFocus();
   }
   TLabel(i) { return (this.TL()[i] || [''])[0]; }
+  // 추가 되는 탭 = 명세 tabs[].add · 전체. 아니면 표 끝 줄이 [추가 되는 탭으로 이동](대표 261208 "원하는 동작이 추가가 아닐수 있다")
+  addAt() { const i = this.SPEC().tabs.findIndex((t) => t.add); return i < 0 ? 0 : i; }
+  canAdd(j) { const T = this.SPEC().tabs, k = (this.TL()[j] || [])[1]; return k === T.length || (k >= 0 && k < T.length && !!T[k].add); }
+  tabHow(j) { const T = this.SPEC().tabs, k = (this.TL()[j] || [])[1]; return (k >= 0 && k < T.length && T[k].how) || ''; }
+  tabGo(j) { if (j !== (this.state.stab || 0)) this.cbFlash(); clearTimeout(this._mvT); this.HK().endNew(); this.setState({ mv: null, stab: j, row: 0, none: true, aside: false, sel: {}, anc: null, pop: null, hm: null, mm: null, fm: null }); }
   TL() { const P = this.SPEC(), L = P.tabs.map((t, i) => [t.label, i]); if (P.chartTab) L.push([P.chartTab, -1]); L.push(['전체', P.tabs.length]); return L; }
   // C-P04c 09: 경로 줄 마지막 칸이 바뀌면 1초 옅은 파랑
   cbFlash() { this.setState({ cbFl: true }); if (typeof setTimeout === 'undefined') return; clearTimeout(this._cbT); this._cbT = setTimeout(() => this.setState({ cbFl: false }), 1000); }
@@ -1991,12 +1997,12 @@ class Component extends DCLogic {
   }
   headApply(v) {
     const S = this.state, accent = v.accent, IC = this.icn();
-    { const TL = this.TL(); const cur = S.stab || 0; v.tabs = TL.map(([label, k], j) => { const on = cur === j; return { label: k >= 0 ? label + ' ' + v.statusTabs[k].count : label, ip: k === -1 ? 'M18 20V10M12 20V4M6 20v-6' : ((this.cfgOf(j).vw.mode === 1) ? IC.card : IC.tbl), on, k: String(j), disp: (S.tHide || []).includes(j) && !on ? 'none' : 'inline-flex', line: 'transparent', ink: on ? '#1F1E1B' : '#6B6962', weight: on ? 700 : 500, pick: () => { if (j !== cur) this.cbFlash(); clearTimeout(this._mvT); this.HK().endNew(); this.setState({ mv: null, stab: j, row: 0, none: true, aside: false, sel: {}, anc: null, pop: null, hm: null, mm: null, fm: null }); } }; }); v.tools = this.headTools(accent); v.sbTools = this.sbTools(accent); v.sbOn = this.sbOn();
+    { const TL = this.TL(); const cur = S.stab || 0; v.tabs = TL.map(([label, k], j) => { const on = cur === j; return { label: k >= 0 ? label + ' ' + v.statusTabs[k].count : label, ip: k === -1 ? 'M18 20V10M12 20V4M6 20v-6' : ((this.cfgOf(j).vw.mode === 1) ? IC.card : IC.tbl), on, k: String(j), disp: (S.tHide || []).includes(j) && !on ? 'none' : 'inline-flex', line: 'transparent', ink: on ? '#1F1E1B' : '#6B6962', weight: on ? 700 : 500, pick: () => this.tabGo(j) }; }); v.tools = this.headTools(accent); v.sbTools = this.sbTools(accent); v.sbOn = this.sbOn();
       v.tsIcOn = !S.tsOn && cur !== 5; v.tsOpen = () => this.tsOpen(); v.tsIcC = (S.tsq || '').trim() ? '#C9721A' : '#6B6962';
       v.tsKey = (e) => { if (!e || e.key !== 'Escape') return; if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); if ((this.state.tsq || '').trim()) this.setState({ tsq: '' }); else this.tsClose(true); };
       { const H = (S.tHide || []).filter((j) => j !== cur); v.tmOn = H.length > 0; v.tmN = H.length; v.tmOpen = !!S.tmOpen && H.length > 0; v.tmExp = v.tmOpen ? 'true' : 'false'; v.tmTog = () => this.tmTog(); v.tmItems = H.map((j) => { const t = v.tabs[j]; return { label: t.label, ip: t.ip, pick: () => { this.setState({ tmOpen: false }); t.pick(); } }; }); }
       if (!this._tfQ && typeof setTimeout !== 'undefined') this._tfQ = setTimeout(() => { this._tfQ = 0; this.tabsFit(); }, 0);
-      v.crumbA = v.crumbA + ' › ' + v.crumbB; v.crumbB = TL[cur][0]; v.cbBg = S.cbFl ? '#E8EDF8' : 'transparent'; v.addTipOn = [0, 2, 3, 4, 5].includes(cur);
+      v.crumbA = v.crumbA + ' › ' + v.crumbB; v.crumbB = TL[cur][0]; v.cbBg = S.cbFl ? '#E8EDF8' : 'transparent'; v.addTipOn = !this.canAdd(cur);
       const m = S.mv; v.mvOn = !!m; v.mvBack = () => this.mvBack(); v.mvBackT = m ? m.l + ' 탭으로 돌아가기' : ''; }
     v.addPick = () => this.addNew(); this.amVals(v); this.ceVals(v); this.HK().bkVals(v, accent);
     // 카드 열 수: auto-fill(최소 폭 유지) — 보조창이 열리면 열 수가 줄어 이름이 잘리지 않음. 방향키 이동용 추정값
@@ -2105,11 +2111,11 @@ class Component extends DCLogic {
   SPEC() { return this._spec || (this._spec = {
     noun: '학생', unit: '명', tn: '이름', asideLabel: '학생 상세 서랍', asideVals: (v, c) => this.stuAside(v, c),
     tabs: [
-      { label: '재원생', status: '재원', color: '#1E6B3A' },
-      { label: '신규문의', status: '신규문의', color: '#2349A3' },
-      { label: '수강 예정', status: '수강 예정', color: '#2349A3' },
-      { label: '등록 보류', status: '등록 보류', color: '#8A4A0B' },
-      { label: '퇴원', status: '퇴원', color: '#6B6962' }],
+      { label: '재원생', status: '재원', color: '#1E6B3A', how: '신규문의 학생을 등록 처리하면 여기로 옵니다' },
+      { label: '신규문의', status: '신규문의', color: '#2349A3', add: true },
+      { label: '수강 예정', status: '수강 예정', color: '#2349A3', how: '신규문의 학생의 상태를 수강 예정으로 바꾸면 여기로 옵니다' },
+      { label: '등록 보류', status: '등록 보류', color: '#8A4A0B', how: '줄 메뉴 [등록 보류로 옮기기]로 옵니다' },
+      { label: '퇴원', status: '퇴원', color: '#6B6962', how: '재원생을 퇴원 처리하면 여기로 옵니다' }],
     chartTab: '학생 현황', chartNote: '학생 현황 차트 화면(C-S09)이 이 탭에 연결됩니다.',
     addTip: '신규문의 탭에서 추가합니다', mvText: '신규문의 탭으로 옮겨 추가합니다', cardNote: '사진 대신 학년 색 띠 표지 · 최소 폭을 지키며 열 수가 맞춰짐',
     rows: () => this.stuData(),   // 줄 데이터(지금은 예시 + 브라우저 저장)
