@@ -314,7 +314,7 @@ button{font-family:inherit}
 </div>
 <div id="chatScroll" style="flex:1;min-height:0;overflow:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px">
 <sc-if value="{{loadingOn}}" hint-placeholder-val="{{ false }}"><div aria-busy="true" aria-label="불러오는 중" style="display:flex;flex-direction:column;gap:18px"><div style="display:flex;gap:10px"><span style="width:32px;height:32px;flex:none;border-radius:50%;background:#E3E1DC"></span><div style="flex:1;display:flex;flex-direction:column;gap:8px"><span style="width:90px;height:12px;border-radius:6px;background:#E3E1DC"></span><span style="height:40px;border-radius:12px;background:#EFEEEB"></span></div></div><div style="display:flex;gap:10px"><span style="width:32px;height:32px;flex:none;border-radius:50%;background:#E3E1DC"></span><div style="flex:1;display:flex;flex-direction:column;gap:8px"><span style="width:90px;height:12px;border-radius:6px;background:#E3E1DC"></span><span style="height:40px;border-radius:12px;background:#EFEEEB"></span></div></div><div style="display:flex;gap:10px"><span style="width:32px;height:32px;flex:none;border-radius:50%;background:#E3E1DC"></span><div style="flex:1;display:flex;flex-direction:column;gap:8px"><span style="width:90px;height:12px;border-radius:6px;background:#E3E1DC"></span><span style="height:40px;border-radius:12px;background:#EFEEEB"></span></div></div></div></sc-if>
-<sc-if value="{{noMsgs}}" hint-placeholder-val="{{ false }}"><div style="border:1px dashed #CFCCC5;border-radius:12px;padding:24px 16px;text-align:center;font-size:13px;line-height:1.7;color:#6B6962">이 {{th.type}}에 대한 대화가 아직 없습니다.<br>첫 댓글을 남겨 보세요. @로 사람이나 정보를 연결할 수 있습니다.</div></sc-if>
+<sc-if value="{{noMsgs}}" hint-placeholder-val="{{ false }}"><div style="border:1px dashed #CFCCC5;border-radius:12px;padding:24px 16px;text-align:center;font-size:13px;line-height:1.7;color:#6B6962">아직 대화가 없습니다.<br>첫 댓글을 남겨 보세요. @로 사람이나 정보를 연결할 수 있습니다.</div></sc-if>
 <sc-for list="{{messages}}" as="m" hint-placeholder-count="3">
 <div data-cscur="{{m.csCur}}" data-mk="{{m.mk}}" style="display:flex;flex-direction:column;gap:10px">
 <sc-if value="{{m.divider}}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:10px;font-size:12px;color:#6B6962"><span style="flex:1;height:1px;background:#E3E1DC"></span>{{m.divider}}<span style="flex:1;height:1px;background:#E3E1DC"></span></div></sc-if>
@@ -716,7 +716,10 @@ class Component extends DCLogic {
       v.bellRead = () => this.setState({ nread: true });
     v.exOn = !!this.state.ex; v.exText = (this.state.ex || '') + ' 눌림';
     { const d = this.state.draft || ''; const ln = d.split('\n').reduce((a, x) => a + Math.max(1, Math.ceil(x.length / 22)), 0); const k = Math.min(5, Math.max(1, ln)); v.taH = 20 + 21 * k + 3; v.keyDraft = (e) => { if (e && e.key === 'Enter' && !e.shiftKey) { if (e.preventDefault) e.preventDefault(); v.send(); } }; }
-    Object.assign(v, this.frChatVals(v.accent, sel));
+    { // 채팅 '이 화면' = 보조창에 연 줄의 스레드, 연 줄이 없으면 지금 메뉴의 스레드(화면검사 묶음 바, 대표 261208)
+      const TY = { 수업: '수업', 재무: '재무', 운영: '일정' }, ty = TY[v.crumbA] || '학생', row = this.chatRow ? this.chatRow() : null;
+      const cs = row ? { name: row, school: v.titleText || '', grade: '줄', type: ty } : { name: (v.titleText || '이 화면') + ' 메뉴', school: v.crumbA || '', grade: '메뉴', type: ty };
+      Object.assign(v, this.frChatVals(v.accent, cs)); }
     v.popRight = 20; v.peopleCount = 5;
     { const t = this.frTbVals(); ['open','adding','count','current','switcherBg','toggleOpen','closeAll','startAdd','cancelAdd','typeName','confirmAdd','branches'].forEach(k => { v[k] = t[k]; }); }
     const W = Math.min(this.state.vw || (typeof window !== 'undefined' && window.innerWidth) || 1920, 1920), avail = W - (this.state.wide ? 281 : 81), cw0 = this.state.cw || 340;
@@ -792,7 +795,7 @@ class Component extends DCLogic {
     const { threads, P } = this.frChatData();
     const st = this.state;
     const ico = t => ({ bg: P[t][0], ink: P[t][1], icon: P[t][2] });
-    const curT = threads.find(t => t.name === sel.name) || { id: -1, type: '학생', name: sel.name, sub: sel.school + ' · ' + sel.grade, unread: 0, mention: false, at: '', msgs: [] };
+    const curT = threads.find(t => t.name === sel.name) || { id: -1, type: (P[sel.type] ? sel.type : '학생'), name: sel.name, sub: sel.school + ' · ' + sel.grade, unread: 0, mention: false, at: '', msgs: [] };
     const openT = st.openId != null ? threads.find(t => t.id === st.openId) : null;
     const shown = openT || (st.ctab === 0 ? curT : null);
     const tabs = ['이 화면', '전체', '내 멘션'];
