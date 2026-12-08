@@ -5,7 +5,7 @@
   attStu() { return __STU__; }
   attCLS() { return __CLS__; }
   attGRC() { return __GRC__; }
-  attClsC(k0) { const P = { '중2 수학 A반': ['#DDF1E3', '#1E6B3A', '#F3FAF5'], '중3 수학 A반': ['#ECE3F8', '#5B3499', '#F8F4FC'], '중2 영어 클리닉': ['#E1EAFB', '#2349A3', '#F4F7FD'], '초6 수학 기초반': ['#FDEBD9', '#8A4A0B', '#FDF6EE'], '고1 영어 독해반': ['#D8F0EE', '#14625D', '#F2FAF9'] };
+  attClsC(k0) { const P = {};
     return P[k0] || ['#EFEEEB', '#4A4842', '#F7F6F3']; }
   // 등록 줄(예시 + 저장 덧씌움) — Screens enrRows와 같은 순서: 예시 → 복제 → 새 등록 → 고친 값 · 종료 · 삭제
   attEnr() {

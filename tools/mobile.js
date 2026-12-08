@@ -290,7 +290,7 @@
     let G = {}; try { G = JSON.parse(localStorage.getItem('hada-v3-app') || '{}') || {}; } catch (e) {}
     const isT = (() => { try { return localStorage.getItem('hada-v3-role') === '강사'; } catch (e) { return false; } })();
     const BR = { 0: '본관', 1: '2관', '-1': '전체 관' };
-    let body = '<div class="m-row"><span class="m-l"><span style="width:40px;height:40px;border-radius:20px;background:#2F4FA8;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700">강</span></span><span class="m-m"><span class="m-n">강하다 · ' + (isT ? '강사' : '관리자') + '</span><span class="m-s">하다학원 · ' + esc(BR[G.br] || '본관') + '</span></span></div>';
+    let body = '<div class="m-row"><span class="m-l"><span style="width:40px;height:40px;border-radius:20px;background:#2F4FA8;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700">' + esc((G.name || '사용자').slice(0, 1)) + '</span></span><span class="m-m"><span class="m-n">' + esc(G.name || '사용자') + ' · ' + (isT ? '강사' : '관리자') + '</span><span class="m-s">하다학원 · ' + esc(BR[G.br] || '본관') + '</span></span></div>';
     MENU.forEach(([g, items]) => {
       body += '<div class="m-sec">' + esc(g) + '</div>' + items.filter(([n]) => !(isT && g === '매뉴얼' && n === '관리자')).map(([n, d]) => { const k = g + '/' + n, mob = MOB[k];
         return '<button type="button" class="m-row m-r1" data-a="mn" data-v="' + esc(k) + '"><span class="m-l" style="color:#4A4842">' + IC(d, 18) + '</span><span class="m-m"><span class="m-n" style="font-weight:500">' + esc(n) + '</span></span><span class="m-r">' + (mob ? '' : '<span style="font-size:12px">PC</span>') + IC(P.right, 16) + '</span></button>'; }).join('');

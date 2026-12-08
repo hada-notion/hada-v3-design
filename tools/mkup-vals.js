@@ -4,7 +4,7 @@
   mkAtt() {
     let o = null; try { o = JSON.parse(localStorage.getItem('hada-v3-screen-att') || 'null'); } catch (e) {}
     const s = (o && o.s) || {};
-    return { marks: s.marks || { '1-0': 'A', '1-1': 'L' }, mk: s.mk || {}, mks: s.mks || null, lmv: s.lmv || {}, dayOff: 0 };
+    return { marks: s.marks || {}, mk: s.mk || {}, mks: s.mks || null, lmv: s.lmv || {}, dayOff: 0 };
   }
   mkListen() { if (this._mkOn || typeof window === 'undefined' || !window.addEventListener) return; this._mkOn = true;
     window.addEventListener('storage', (e) => { if (e.key === 'hada-v3-screen-att' || e.key === 'hada-v3-enr' || e.key === 'hada-v3-tt') this.setState({ ttRev: (this.state.ttRev || 0) + 1 }); }); }

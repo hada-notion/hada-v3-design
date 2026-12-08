@@ -1,12 +1,12 @@
 // 손익 화면의 공용 차트 카드(C-S09 · C-P09 꼴) — tools/gen-dash.cjs가 씀
 // 차트 그림은 학생 현황(Stats.dc.html)처럼 미리 그려 두고, 보기(막대·선·표)·기간(이번 달·지난달·올해)으로 하나만 보인다.
-// 색은 카드마다 CSS 변수(--pN-i), 값 표시는 --la(기본)·--lx(모두). 숫자는 예시(만원).
+// 색은 카드마다 CSS 변수(--pN-i), 값 표시는 --la(기본)·--lx(모두). 시제품은 숫자가 모두 0 · 그림 자리에는 빈 글만(서버에 연결하며 채움).
 // 과제 261207-v3디자인캔버스 · 대표 261208 "손익도 공용 차트 적용시켜서 만들어 보자"
-const REV = [2120, 2180, 2250, 2210, 2290, 2330, 2190, 2260, 2350, 2380, 2410, 2480];
-const COST = [1580, 1600, 1620, 1610, 1640, 1650, 1620, 1650, 1670, 1680, 1690, 1710];
-const DUE = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 42, 186];
+const REV = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const COST = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const DUE = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 const CR = [["강사 급여", 0.58], ["임대료", 0.22], ["교재 · 자료", 0.07], ["관리비 · 공과금", 0.06], ["알림톡 · 그 밖", 0.07]];
-const CL = [["중3 수학 A반", 8, 340], ["중2 수학 A반", 8, 320], ["중2 영어 클리닉", 6, 180]];
+const CL = [];
 const PER = [{ M: [11], win: [6, 7, 8, 9, 10, 11], hi: 11 }, { M: [10], win: [6, 7, 8, 9, 10, 11], hi: 10 }, { M: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], win: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], hi: -1 }];
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 const man = (n) => Math.round(n).toLocaleString("ko-KR");
@@ -17,7 +17,7 @@ const DATA = PER.map((p, per) => {
   const rev = sum(p.M.map((i) => REV[i])), cost = sum(p.M.map((i) => COST[i])), due = per === 2 ? DUE[11] : DUE[p.M[0]];
   const costs = CR.map(([label, r]) => ({ label, val: cost * r, r }));
   const top = CL.map(([label, n, f]) => ({ label, n, val: (n * f) / 10 * p.M.length }));
-  const cls = top.concat([{ label: "그 밖 클래스 14개", n: 48, val: rev - sum(top.map((c) => c.val)) }]);
+  const cls = top;
   return { rev, cost, due, prof: rev - cost, costs, cls };
 });
 
@@ -91,11 +91,12 @@ const MODES = { p2: [["one", "한 색"], ["rand", "무작위"], ["size", "크기
 const DEFM = { p2: "rand", p3: "pn", p4: "one" };
 const DEFC = { p1: [0, 9], p2: [0, 9], p3: [2, 7], p4: [0, 9] };
 const BTN = "height:28px;padding:0 10px;border:1px solid #CFCCC5;border-radius:8px;background:{{x.bg}};color:{{x.ink}};font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;white-space:nowrap";
+const EMPTY = '<div style="padding:48px 0;text-align:center;font-size:13px;color:#6B6962">아직 데이터가 없습니다</div>';
 const card = (c) => {
   const legend = (c.legend || []).map(([t, cv]) => `<span style="display:flex;align-items:center;gap:6px;font-size:12px;color:#2E2D29"><span style="width:10px;height:10px;border-radius:2px;background:var(${cv})"></span>${t}</span>`).join("");
   const more = c.more ? `<button type="button" onClick="{{${c.more[1]}}}" style="border:0;background:transparent;font-family:inherit;font-size:13px;color:#2F4FA8;cursor:pointer;padding:4px 6px;border-radius:6px;white-space:nowrap">${c.more[0]}</button>` : "";
   let bodies = "";
-  c.views.forEach(([v]) => [0, 1, 2].forEach((per) => { bodies += `<sc-if value="{{k_${c.id}_${v}_${per}}}" hint-placeholder-val="{{ ${v === c.views[0][0] && per === 0} }}">${c.draw(v, per)}</sc-if>\n`; }));
+  c.views.forEach(([v]) => [0, 1, 2].forEach((per) => { bodies += `<sc-if value="{{k_${c.id}_${v}_${per}}}" hint-placeholder-val="{{ ${v === c.views[0][0] && per === 0} }}">${EMPTY}</sc-if>\n`; }));
   const MB = "height:28px;padding:0 10px;border:1px solid #CFCCC5;border-radius:8px;background:{{md.bg}};color:{{md.ink}};font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;white-space:nowrap";
   const SUB = "display:flex;align-items:center;justify-content:center;gap:6px;height:34px;box-sizing:border-box;border-radius:8px;font-size:13px;font-family:inherit";
   const slots = `<sc-if value="{{${c.id}hasModes}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:12px;color:#6B6962">색 방식</div><div role="group" aria-label="색 방식" style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{${c.id}modes}}" as="md" hint-placeholder-count="3"><button type="button" onClick="{{md.pick}}" aria-pressed="{{md.on}}" style="${MB}">{{md.label}}</button></sc-for></div></div></sc-if>
@@ -112,7 +113,7 @@ ${bodies}</div>${more ? `<div style="display:flex;justify-content:flex-end;margi
 };
 
 // 요약 숫자 카드(C-S09 첫 줄 꼴): 매출은 크게 + 작은 선
-const spark = (per) => { const hi = per === 1 ? 10 : 11, mn = Math.min(...REV), mx = Math.max(...REV), pt = (i) => [f1(3 + (134 / 11) * i), f1(32 - ((REV[i] - mn) / (mx - mn)) * 28)]; return `<sc-if value="{{c.sp${per}}}" hint-placeholder-val="{{ ${per === 0} }}"><svg viewBox="0 0 140 36" width="140" height="36" aria-hidden="true"><polyline fill="none" stroke="#B7B5AE" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${REV.map((_, i) => pt(i).join(",")).join(" ")}"/><circle cx="${pt(hi)[0]}" cy="${pt(hi)[1]}" r="4" fill="var(--p1-0)" stroke="#FFFFFF" stroke-width="2"/></svg></sc-if>`; };
+const spark = (per) => `<sc-if value="{{c.sp${per}}}" hint-placeholder-val="{{ ${per === 0} }}"></sc-if>`;
 const KPI = `<div style="{{p1vars}}display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:16px">
 <sc-for list="{{kpis}}" as="c" hint-placeholder-count="4"><button type="button" onClick="{{c.pick}}" aria-label="{{c.label}} {{c.val}}만원 {{c.go}}" style="box-sizing:border-box;border:1px solid #E3E1DC;border-radius:12px;background:#FFFFFF;padding:12px 20px;display:flex;flex-direction:column;gap:4px;min-width:0;text-align:left;font-family:inherit;color:inherit;cursor:{{c.cur}}"><div style="font-size:13px;line-height:18px;color:#6B6962">{{c.label}}</div><div style="display:flex;align-items:flex-end;gap:12px;height:52px;width:100%"><div style="font-size:{{c.fs}}px;font-weight:700;line-height:1;color:{{c.ink}};white-space:nowrap">{{c.val}}<span style="font-size:{{c.us}}px;font-weight:500;color:#6B6962;margin-left:2px">만원</span></div><span style="flex:1"></span></div><div style="line-height:16px"><span style="font-size:12px;font-weight:500;color:{{c.dInk}}">{{c.delta}}</span></div></button></sc-for>
 </div>`;

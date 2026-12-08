@@ -16,7 +16,7 @@
     const mk = this.dbRows('makeup'), todo = this.dbRows('todo').filter((r) => r.status !== '완료');
     const v = {};
     v.stats = [
-      { label: '재원생', val: '4', unit: '명', sub: '신규문의 1 · 수강 예정 1', go: '학생 보기', pick: this.goTo(1, 0) },
+      { label: '재원생', val: '0', unit: '명', sub: '신규문의 0 · 수강 예정 0', go: '학생 보기', pick: this.goTo(1, 0) },
       { label: '예정 수업', val: String(lessons.length), unit: '회', sub: '휴강 ' + this.dbRows('lesson').filter((r) => r.status === '휴강').length + '회', go: '수업 보기', pick: this.goTo(2, 0) },
       { label: '보강 배정 전', val: String(mk.filter((r) => r.status === '배정 전').length), unit: '건', sub: '배정됨 ' + mk.filter((r) => r.status === '배정됨').length + '건', go: '보강 보기', pick: this.goTo(2, 2), ink: '#8A4A0B' },
       { label: '미납 수강료', val: (unpaidSum / 10000).toLocaleString(), unit: '만원', sub: unpaid.length + '건 · ' + unpaid.map((r) => r['학생']).join(', '), go: '수강료 보기', pick: this.goTo(4, 0), ink: '#9B2C20' }
@@ -64,7 +64,7 @@
     v.kpis = [
       mk('매출', K.rev, P ? dl(K.rev, P.rev, true) : { t: avg(K.rev), ink: '#6B6962' }, { fs: 48, us: 18, sp0: per === 0, sp1: per === 1, sp2: per === 2, go: '수강료 보기', pick: this.goTo(4, 0), cur: 'pointer' }),
       mk('비용', K.cost, P ? dl(K.cost, P.cost, false) : { t: avg(K.cost), ink: '#6B6962' }),
-      mk('이익', K.prof, P ? dl(K.prof, P.prof, true) : { t: '이익률 ' + Math.round(K.prof / K.rev * 100) + '%', ink: '#6B6962' }, { ink: '#1E6B3A' }),
+      mk('이익', K.prof, P ? dl(K.prof, P.prof, true) : { t: '이익률 ' + (K.rev ? Math.round(K.prof / K.rev * 100) : 0) + '%', ink: '#6B6962' }, { ink: '#1E6B3A' }),
       mk('미수금', K.due, { t: K.due ? '청구했지만 아직 안 들어온 돈' : '없음', ink: '#6B6962' }, { ink: K.due ? '#9B2C20' : '#1F1E1B', go: '청구·결제 보기', pick: this.goTo(4, 1), cur: 'pointer' })
     ];
     // 차트 설정(C-S09 · C-P09와 같음): 색 방식 한 색 · 무작위 · 크기별(순위 끌기 · 순위 삭제 · 순위 추가) · 이익/손해, 값 표시

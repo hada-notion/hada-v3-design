@@ -5,7 +5,7 @@
   lsT0() { return '2026-12-09'; }
   lsDays() { const R = [], DK = ['일', '월', '화', '수', '목', '금', '토'], p = (x) => String(x).padStart(2, '0');
     for (let d = 1; d <= 16; d++) { const dt = new Date(2026, 11, d); R.push({ iso: '2026-12-' + p(d), md: '12/' + d, day: DK[dt.getDay()] }); } return R; }
-  lsMarks() { let o = null; try { o = JSON.parse(localStorage.getItem('hada-v3-screen-att') || 'null'); } catch (e) {} return (o && o.s && o.s.marks) || { '1-0': 'A', '1-1': 'L' }; }
+  lsMarks() { let o = null; try { o = JSON.parse(localStorage.getItem('hada-v3-screen-att') || 'null'); } catch (e) {} return (o && o.s && o.s.marks) || {}; }
   lsListen() { if (this._lsOn || typeof window === 'undefined' || !window.addEventListener) return; this._lsOn = true;
     window.addEventListener('storage', (e) => { if (e.key === 'hada-v3-screen-att' || e.key === 'hada-v3-enr') this.setState({ ttRev: (this.state.ttRev || 0) + 1 }); }); }
   stuData0() {

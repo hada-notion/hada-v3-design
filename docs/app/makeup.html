@@ -66,17 +66,17 @@ main div[style*="gap:20px;padding:6px 0"] span{white-space:nowrap}
 <button type="button" onClick="{{toggleBell}}" aria-haspopup="dialog" aria-expanded="{{bellOn}}" aria-label="알림" style="width:40px;height:40px;border:0;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#2E2D29;background:{{bellBg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"></path></svg></button>
 <button type="button" onClick="{{togglePres}}" aria-haspopup="dialog" aria-expanded="{{presOpen}}" aria-label="지금 작업 중인 사람 5명 보기" style="height:44px;display:flex;align-items:center;gap:10px;padding:0 10px;border:0;border-radius:8px;background:{{presBg}};cursor:pointer;font-family:inherit"><span style="display:flex;align-items:center">
 <sc-for list="{{people}}" as="a" hint-placeholder-count="3"><span style="position:relative;width:32px;height:32px;box-sizing:border-box;border-radius:50%;border:2px solid #FFFFFF;margin-left:{{a.ml}}px;background:{{a.bg}};color:{{a.ink}};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">{{a.ini}}<span style="position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:#1E6B3A;border:2px solid #FFFFFF"></span></span></sc-for>
-<span style="margin-left:-8px;height:32px;min-width:32px;box-sizing:border-box;padding:0 6px;border-radius:16px;border:2px solid #FFFFFF;background:#EFEEEB;color:#2E2D29;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">+2</span></span><span style="font-size:13px;color:#2E2D29;white-space:nowrap">5명 작업 중</span></button>
+</span><span style="font-size:13px;color:#2E2D29;white-space:nowrap">{{peopleCount}}명 작업 중</span></button>
 <span style="width:1px;height:24px;background:#E3E1DC"></span>
-<button type="button" onClick="{{toggleProf}}" aria-haspopup="menu" aria-expanded="{{profOpen}}" aria-label="내 프로필 메뉴" style="height:44px;display:flex;align-items:center;gap:8px;padding:0 6px;border:0;border-radius:8px;background:{{profBg}};cursor:pointer;font-family:inherit"><span style="width:32px;height:32px;border-radius:50%;background:{{accent}};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">강</span><span style="font-size:13px;font-weight:500;white-space:nowrap">강하다</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6962" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+<button type="button" onClick="{{toggleProf}}" aria-haspopup="menu" aria-expanded="{{profOpen}}" aria-label="내 프로필 메뉴" style="height:44px;display:flex;align-items:center;gap:8px;padding:0 6px;border:0;border-radius:8px;background:{{profBg}};cursor:pointer;font-family:inherit"><span style="width:32px;height:32px;border-radius:50%;background:{{accent}};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">사</span><span style="font-size:13px;font-weight:500;white-space:nowrap">사용자</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6962" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
 </header>
 
 <sc-if value="{{profOpen}}" hint-placeholder-val="{{ false }}">
 <button type="button" onClick="{{closeProf}}" aria-label="메뉴 닫기" style="position:absolute;inset:0;z-index:5;border:0;background:transparent;cursor:default"></button>
 <div role="menu" aria-label="내 프로필" style="position:absolute;z-index:100;right:16px;top:56px;width:280px;box-sizing:border-box;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;padding:6px;display:flex;flex-direction:column">
 <div style="display:flex;align-items:center;gap:12px;padding:10px 10px 12px">
-<span style="width:44px;height:44px;flex:none;border-radius:50%;background:{{accent}};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700">강</span>
-<span style="flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.4"><span style="font-size:15px;font-weight:700">강하다</span><span style="font-size:12px;color:#6B6962;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">admin@example.com</span></span>
+<span style="width:44px;height:44px;flex:none;border-radius:50%;background:{{accent}};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700">사</span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.4"><span style="font-size:15px;font-weight:700">사용자</span><span style="font-size:12px;color:#6B6962;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span></span>
 <span style="padding:2px 8px;border-radius:6px;background:{{roleBg}};color:{{roleInk}};font-size:12px;font-weight:500">{{roleName}}</span>
 </div>
 <div style="margin:0 10px 6px;padding:8px 10px;border-radius:8px;background:#F7F7F5;font-size:12px;color:#6B6962;line-height:1.5">하다학원 · 본관<br>Google 계정으로 로그인됨</div><button type="button" role="menuitemcheckbox" aria-checked="{{roleOn}}" data-roletog="1" title="강사 계정으로 들어왔을 때 보이는 메뉴로 봅니다" style="height:40px;display:flex;align-items:center;gap:10px;padding:0 10px;border:0;border-radius:8px;background:transparent;font-size:14px;font-family:inherit;color:#1F1E1B;cursor:pointer;text-align:left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg><span style="flex:1">강사로 보기</span><span aria-hidden="true" style="position:relative;flex:none;width:32px;height:18px;border-radius:9px;background:{{roleSw}};transition:background .15s"><span style="position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.2);transform:translateX({{roleX}}px);transition:transform .15s"></span></span></button>
@@ -170,7 +170,7 @@ main div[style*="gap:20px;padding:6px 0"] span{white-space:nowrap}
 
 <section aria-label="미리보기" style="flex:1;min-width:0;background:#EFEEEB;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;box-sizing:border-box;overflow:hidden">
 <div style="width:{{pr_pw}}px;height:{{pr_ph}}px;box-sizing:border-box;background:#FFFFFF;box-shadow:0 2px 12px rgba(31,30,27,0.18);padding:28px 32px;display:flex;flex-direction:column;gap:12px;overflow:hidden;position:relative">
-<sc-if value="{{pr_headOn}}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:baseline;gap:8px;font-size:10px;color:#6B6962;border-bottom:1px solid #CFCCC5;padding-bottom:8px"><span style="font-weight:700;color:#1F1E1B">하다학원 본관</span><span style="flex:1"></span><span>2026.12.07 · 강하다</span></div></sc-if>
+<sc-if value="{{pr_headOn}}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:baseline;gap:8px;font-size:10px;color:#6B6962;border-bottom:1px solid #CFCCC5;padding-bottom:8px"><span style="font-weight:700;color:#1F1E1B">하다학원 본관</span><span style="flex:1"></span><span>2026.12.07</span></div></sc-if>
 <div style="display:{{pr_titleD}};align-items:baseline;gap:8px"><span style="font-size:15px;font-weight:700">{{pr_title}}</span><span style="font-size:11px;color:#6B6962">{{pr_sub}}</span></div>
 <sc-if value="{{pr_isTable}}" hint-placeholder-val="{{ true }}">
 <div style="border:1px solid #CFCCC5">
@@ -664,10 +664,7 @@ class Component extends DCLogic {
     const P = { 수업: ['#DDF1E3', '#1E6B3A', 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V4.5A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5z'], 일정: ['#FDEBD9', '#8A4A0B', 'M3 4h18v18H3zM16 2v4M8 2v4M3 10h18'], 재무: ['#ECE3F8', '#5B3499', 'M1 4h22v16H1zM1 10h22'], 학생: ['#E1EAFB', '#2349A3', 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'] };
     const g = { '중2': ['#E1EAFB', '#2349A3'], '중3': ['#ECE3F8', '#5B3499'], '고1': ['#D8F0EE', '#14625D'] };
     const sc = { '재원': '#1E6B3A', '등록 보류': '#8A4A0B', '퇴원': '#6B6962' };
-    const data = [
-      ['김서연', '서현중', '중2', '재원', '수학 · 영어'], ['윤민준', '서현중', '중3', '재원', '수학'], ['권지우', '한빛고', '고1', '재원', '영어'],
-      ['고하준', '서현중', '중2', '재원', '영어'], ['남궁도윤', '서현중', '중3', '등록 보류', '수학 (보류)'], ['강하은', '한빛고', '고1', '퇴원', '영어 (종료)'], ['서시우', '서현중', '중2', '재원', '수학']
-    ];
+    const data = [];
     const I = {
       home: 'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10', cal: 'M3 4h18v18H3zM16 2v4M8 2v4M3 10h18',
       check: 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11',
@@ -695,17 +692,9 @@ class Component extends DCLogic {
       ['매뉴얼', [['처음 쓰기', 'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3'], ['매일 하는 일', 'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42'], ['학부모 안내', 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'], ['관리자', 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z']]]
     ];
     const RI = ['M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10', 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8', 'M2 3h20M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3M7 21l5-5 5 5', 'M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z', 'M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1zM14 8H8M16 12H8M13 16H8', 'M4 7L20 7A2 2 0 0 1 22 9L22 19A2 2 0 0 1 20 21L4 21A2 2 0 0 1 2 19L2 9A2 2 0 0 1 4 7zM16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16', 'M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01'];
-    const relAll = [
-      { type: '등록', ...P['수업'], items: [{ name: '중2 수학 A반', sub: '2026.03.02 ~ 진행 중 · 동시 수강' }, { name: '중2 영어 클리닉', sub: '2026.09.01 ~ 진행 중 · 동시 수강' }] },
-      { type: '수업', ...P['일정'], items: [{ name: '월·수 16:00–17:30 수학 A반', sub: '시간표 · 다음 수업 12월 9일' }] },
-      { type: '재무', ...P['재무'], items: [{ name: '9월 수강료', sub: '미납 · 확정 청구액 320,000원' }] },
-      { type: '상담', ...P['학생'], items: [{ name: '10월 학부모 상담', sub: '전화 · 양가윤' }] }
-    ];
+    const relAll = [];
     const names = ['전체', '등록', '수업', '재무', '상담'];
     const chip = (t, bg, ink, extra) => extra ? ({ text: t.replace(/^@/, '').replace(/ ↗$/, ''), style: "font-weight:500;text-decoration:underline;text-underline-offset:3px", icon: true }) : ({ text: t, style: 'font-weight:500;color:' + ink });
-    const me = chip('@나', '#E8EDF8', accent), A = chip('@김준영', '#E8EDF8', accent);
-    const info1 = chip('@윤민준 ↗', '#FFFFFF', '#1F1E1B', ';border:1px solid #CFCCC5');
-    const info2 = chip('@서현중 중간고사 일정 ↗', '#FFFFFF', '#1F1E1B', ';border:1px solid #CFCCC5');
     return {
       accent,
       sideW: wide ? 281 : 81, txt: wide ? 'flex' : 'none', panel: wide ? 'flex' : 'none', panelOn: wide, headPad: 24,
@@ -716,7 +705,7 @@ class Component extends DCLogic {
       profOpen: !!st.prof, profBg: st.prof ? '#EFEEEB' : 'transparent', toggleProf: () => this.setState({ prof: !st.prof }), closeProf: () => this.setState({ prof: false }),
       rail: menu.map(([label, subs], i) => ({ label, icon: RI[i], weight: i === 1 ? 700 : 500, ink: i === 1 ? accent : '#2E2D29', bg: i === 1 ? '#E8EDF8' : 'transparent' })),
       subs: menu[1][1].map(([s, icon], j) => ({ label: s, icon, weight: j === 0 ? 700 : 500, bg: j === 0 ? '#E3E1DC' : 'transparent' })),
-      people: [['A', '#E1EAFB', '#2349A3'], ['B', '#DDF1E3', '#1E6B3A'], ['C', '#FDEBD9', '#8A4A0B']].map(([ini, bg, ink], i) => ({ ini, bg, ink, ml: i === 0 ? 0 : -8 })),
+      people: [],
       tabs: ['전체', '재원', '등록 보류', '퇴원'].map((label, i) => ({ label, on: i === 0, line: i === 0 ? accent : 'transparent', ink: i === 0 ? '#1F1E1B' : '#6B6962', weight: i === 0 ? 700 : 500 })),
       tools: [
         { label: '검색', icon: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35' },
@@ -730,11 +719,7 @@ class Component extends DCLogic {
       chips: names.map((label, i) => ({ label, on: st.rf === i, bg: st.rf === i ? '#E8EDF8' : '#FFFFFF', ink: st.rf === i ? accent : '#2E2D29', line: st.rf === i ? accent : '#CFCCC5', pick: () => this.setState({ rf: i }) })),
       rel: relAll.filter(r => st.rf === 0 || r.type === names[st.rf]).map(r => ({ ...r, bg: r[0], ink: r[1], icon: r[2], count: r.items.length })),
       ctabs: ['이 화면', '전체', '안읽음', '내 멘션'].map((label, i) => ({ label, on: i === 0, line: i === 0 ? accent : 'transparent', ink: i === 0 ? '#1F1E1B' : '#6B6962', weight: i === 0 ? 700 : 500 })),
-      msgs: [
-        { divider: '오늘', dcolor: '#6B6962', dline: '#E3E1DC', who: '양가윤', at: '오후 3:12', ini: 'A', abg: '#E1EAFB', aink: '#2349A3', bg: '#FFFFFF', stripe: 'block', link: '', parts: [{ text: '다음 주 시험 범위를 ', style: '' }, info1, { text: ' 와 같게 맞췄어요. ', style: '' }, me, { text: ' 확인 부탁드려요.', style: '' }] },
-        { divider: '', dcolor: '', dline: '', who: '나', at: '오후 3:15', ini: '나', abg: accent, aink: '#FFFFFF', bg: '#E8EDF8', stripe: 'none', link: '', parts: [A, { text: ' 보강은 ', style: '' }, info2, { text: ' 끝나고 잡을게요.', style: '' }] },
-        { divider: '안 읽은 메시지 1개', dcolor: accent, dline: accent, who: '시스템', at: '오후 3:20', ini: '시', abg: '#EFEEEB', aink: '#2E2D29', bg: '#EFEEEB', stripe: 'none', link: '↗ 수학 A반 · 오늘 수업', parts: [{ text: '수학 A반 출석이 저장됐습니다.', style: '' }] }
-      ]
+      msgs: []
     };
   }
 
@@ -823,26 +808,10 @@ class Component extends DCLogic {
   stC() { return { '재원': '#1E6B3A', '신규문의': '#2349A3', '수강 예정': '#2349A3', '등록 보류': '#8A4A0B', '퇴원': '#6B6962' }; }
   stuData0() {
     return [
-      // enr = 등록(클래스 · 등록일 · 종료일). 상태는 고르지 않고 enr로 계산(stOf, 대표 261208)
-      { name: '김서연', school: '서현중', grade: '중2', reg: '수학 · 영어', att: '출석 3/3', enr: [['중2 수학 A반', '2026-03-02', ''], ['중2 영어 클리닉', '2026-09-01', '']] },
-      { name: '윤민준', school: '서현중', grade: '중3', reg: '수학', att: '출석 2/3', enr: [['중3 수학 A반', '2026-03-02', '']] },
-      { name: '권지우', school: '한빛고', grade: '고1', reg: '등록 전', att: '해당 없음', enr: [] },
-      { name: '고하준', school: '서현중', grade: '중2', reg: '영어', att: '결석 1', enr: [['중2 영어 클리닉', '2026-05-04', '']] },
-      { name: '노서윤', school: '새솔초', grade: '초6', reg: '시작 3월', att: '해당 없음', enr: [['초6 수학 기초반', '2027-03-02', '']] },
-      { name: '남궁도윤', school: '서현중', grade: '중3', reg: '등록 전', att: '해당 없음', enr: [], hold: true },
-      { name: '강하은', school: '한빛고', grade: '고1', reg: '영어 (종료)', att: '해당 없음', enr: [['고1 영어 독해반', '2026-03-02', '2026-11-30']] },
-      { name: '서시우', school: '서현중', grade: '중2', reg: '수학', att: '출석 3/3', enr: [['중2 수학 A반', '2026-03-02', '']] },
-      // 출결 · 보강 화면 예시 학생(261208 예시 맞춤 — 출결 명단은 이 등록에서 만듦, tools/build-app.cjs가 출결 화면에 넣음)
-      { name: '홍지민', school: '서현중', grade: '중2', reg: '수학', att: '출석 2/3', enr: [['중2 수학 A반', '2026-03-02', '']] },
-      { name: '백주원', school: '서현중', grade: '중2', reg: '수학', att: '출석 3/3', enr: [['중2 수학 A반', '2026-06-01', '']] },
-      { name: '이도윤', school: '서현중', grade: '중2', reg: '수학', att: '결석 1', enr: [['중2 수학 A반', '2026-03-02', '']] },
-      { name: '최수아', school: '서현중', grade: '중3', reg: '수학', att: '결석 1', enr: [['중3 수학 A반', '2026-03-02', '']] },
-      { name: '한예준', school: '서현중', grade: '중3', reg: '수학', att: '출석 3/3', enr: [['중3 수학 A반', '2026-09-01', '']] },
-      { name: '송지아', school: '서현중', grade: '중2', reg: '영어', att: '결석 1', enr: [['중2 영어 클리닉', '2026-05-04', '']] }
     ].map((r) => Object.assign(r, { k0: r.name, ex: this.stuEx(r.name), regCount: r.enr.length }));
   }
   // 메모 예시(학생별, 실제 저장 전)
-  memoEx(name) { const d = (s) => new Date(s).getTime(); return ({ '김서연': [{ t: '어머니 상담: 영어 클리닉 시간을 금요일로 옮기고 싶다고 하심. 다음 주에 다시 연락.', at: d('2026-12-02T17:20'), who: '양가윤' }, { t: '수학 단원평가 92점. 오답은 함수 그래프 쪽.', at: d('2026-11-26T19:05'), who: '나' }], '권지우': [{ t: '블로그 보고 문의. 고1 영어 독해반 희망, 1월 시작 원함.', at: d('2026-12-01T15:40'), who: '나' }] })[name] || []; }
+  memoEx(name) { return []; }
   // 오늘 날짜(YYYY-MM-DD)
   today() { const t = new Date(), p = (x) => String(x).padStart(2, '0'); return t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate()); }
   // 등록 하나의 상태: 수강 중(등록일 ≤ 오늘 ≤ 종료일·종료일 비면 계속) · 예정(등록일이 오늘 뒤) · 보류(등록일이 아직 없음) · 종료
@@ -876,8 +845,8 @@ class Component extends DCLogic {
   dtErr(v) { const x = String(v || '').trim(); if (!x) return ''; const m = x.match(/^(\d{4})\.(\d{2})\.(\d{2})(?: (\d{2}):(\d{2}))?$/); if (!m) return '예: 2026.12.08 14:30 꼴로 적어 주세요'; const dt = new Date(+m[1], +m[2] - 1, +m[3]); if (dt.getMonth() !== +m[2] - 1 || dt.getDate() !== +m[3] || (m[4] && (+m[4] > 23 || +m[5] > 59))) return '없는 날짜·시각입니다'; return ''; }
   dtShow(v) { return String(v || '').replace(/\./g, '/'); }
   errOf(kind, v) { if (kind === 'ph') return this.phErr(v); if (kind === 'bd') return this.bdInfo(v).err || ''; if (kind === 'dt' || kind === 'day') return this.dtErr(v); return ''; }
-  // 형제/자매 짝(열쇠|열쇠). 예시는 윤민준–서시우
-  sibPairs(LX) { const X = LX || this.state.lx || {}; return X.sibP || ['윤민준|서시우']; }
+  // 형제/자매 짝(열쇠|열쇠)
+  sibPairs(LX) { const X = LX || this.state.lx || {}; return X.sibP || []; }
   sibSet(LX, k, list) { const P = this.sibPairs(LX).filter((p) => !p.split('|').includes(k)); (list || []).forEach((x) => { if (x !== k) P.push(k + '|' + x); }); return P; }
   nwSibTog(k) { const a = this.nwCur(); if (!a) return; const L = (a.sib || []).slice(), i = L.indexOf(k); if (i >= 0) L.splice(i, 1); else L.push(k); this.nwSet('sib', L); }
   // 문의 경로 목록(예시 + 학원이 직접 넣은 것)
@@ -902,7 +871,7 @@ class Component extends DCLogic {
   frameInit(rs, ss) {
     if (typeof document !== 'undefined') document.addEventListener('click', (e) => { if (!this.state || !this.state.selMsg) return; const t = e.target; if (t && t.closest && t.closest('[data-chatsel]')) return; this.setState({ selMsg: null }); });
     if (typeof window !== 'undefined') window.addEventListener('resize', () => this.setState({ vw: window.innerWidth }));
-    this.state = Object.assign({ wide: true, rf: 0 }, { side: true, aside: true, none: true, chat: true, row: 0, ctab: 0, pres: false, openId: null, draft: '', added: {}, cs: 'ok', rres: { '서현중 학부모 상담 일정:0': true }, rexp: {}, selMsg: null, replyTo: null, showRes: false, menu: false }, { open: false, adding: false, cur: 0, tbDraft: "", extra: [] }, this.state);
+    this.state = Object.assign({ wide: true, rf: 0 }, { side: true, aside: true, none: true, chat: true, row: 0, ctab: 0, pres: false, openId: null, draft: '', added: {}, cs: 'ok', rres: {}, rexp: {}, selMsg: null, replyTo: null, showRes: false, menu: false }, { open: false, adding: false, cur: 0, tbDraft: "", extra: [] }, this.state);
     if (this.state.rs == null) this.state.rs = rs;
     if (this.state.ss == null) this.state.ss = ss;
   }
@@ -916,7 +885,7 @@ class Component extends DCLogic {
       v.bellOn = !!S.bell; v.bellBg = S.bell ? '#EFEEEB' : 'transparent'; v.searchOn = !!S.search;
       v.toggleBell = () => this.setState({ bell: !S.bell, pop: null, search: false });
       v.toggleSearch = () => this.setState({ search: !S.search, pop: null, bell: false });
-      const readAll = S.nread; const BL = [{ text: '김서연 출석이 저장되었습니다', at: '방금' }, { text: '양가윤 님이 상담 기록을 남겼습니다', at: '10분 전' }, { text: '12월 수강료 청구서 3건을 만들었습니다', at: '어제' }];
+      const readAll = S.nread; const BL = [];
       const gone = S.ngone || [];
       v.bellList = readAll ? [] : BL.map((n, i) => ({ ...n, i })).filter(n => !gone.includes(n.i)).map(n => ({ ...n, pick: () => { this.setState({ ngone: gone.concat(n.i) }); this.flash('알림 읽음'); } }));
       v.bellEmpty = v.bellList.length === 0;
@@ -927,7 +896,7 @@ class Component extends DCLogic {
       const TY = { 수업: '수업', 재무: '재무', 운영: '일정' }, ty = TY[v.crumbA] || '학생', row = this.chatRow ? this.chatRow() : null;
       const cs = row ? { name: row, school: v.titleText || '', grade: '줄', type: ty } : { name: (v.titleText || '이 화면') + ' 메뉴', school: v.crumbA || '', grade: '메뉴', type: ty };
       Object.assign(v, this.frChatVals(v.accent, cs)); }
-    v.popRight = 20; v.peopleCount = 5;
+    v.popRight = 20; v.peopleCount = 0;
     { const t = this.frTbVals(); ['open','adding','count','current','switcherBg','toggleOpen','closeAll','startAdd','cancelAdd','typeName','confirmAdd','branches'].forEach(k => { v[k] = t[k]; }); }
     const W = Math.min(this.state.vw || (typeof window !== 'undefined' && window.innerWidth) || 1920, 1920), avail = W - (this.state.wide ? 281 : 81), cw0 = this.state.cw || 340;
     const cw1 = avail - cw0 < 640 ? Math.min(cw0, 340) : cw0, autoRail = !!this.state.chat && !this.state.cuser && avail - cw1 < 640;
@@ -954,7 +923,7 @@ class Component extends DCLogic {
   brName(i) { return ['본관', '2관'].concat(((this.state && this.state.extra) || []).map((x) => x.name))[i]; }
   brOk(r) { const c = this.state ? this.state.cur : -1; if (c == null || c < 0) return true; const b = this.brName(c), x = r && r.f ? r.f['관'] : ''; return !x || !b || x === b; }
   frameApply(v) {
-    const sel = { name: '김서연', school: '서현중', grade: '중2', status: '재원' };
+    const sel = { name: '이 화면', school: '', grade: '', status: '' };
     const fv = this.frameVals(sel);
     const FK = ["toggleOpen","open","switcherBg","headPad","headJustify","accent","txt","current","toggleSide","sideLabel","panelOn","crumbA","crumbB","toggleSearch","searchOn","toggleBell","bellOn","bellBg","togglePres","presOpen","presBg","people","a","toggleProf","profOpen","profBg","false","closeProf","railLine","rail","m","outPick","panel","subHead","subs","s","editPick","exOn","exText","anyPop","closePop","bellRead","bellEmpty","bellList","n","chatOn","true","cwNow","cwDown","cwKey","plusOpen","plusToggle","showChatHead","closeChat","chatTabs","t","offline","showThread","chatBack","backToList","th","csToggle","csOn","csBg","toggleMuteTh","thMuted","muteAria","muteInk","slashOp","csq","csType","csKey","csLabel","csPrev","csNext","csClose","pinOn","pinGo","pinTxt","pinOff","loadingOn","noMsgs","messages","r","p","retry","dropFailed","composerOn","sugOn","sug","g","replyOn","replyWho","cancelReply","boxLine","menuPhoto","menuFile","menuAt","attOn","attList","draft","typeDraft","keyDraft","focusOn","focusOff","taH","plusBg","menuPoint","send","sendOff","sendBg","sendInk","sendCur","showDenied","showList","resBar","setO","onO","bgO","inkO","fwO","shO","lbO","setR","onR","bgR","inkR","fwR","shR","lbR","listEmpty","listOn","list","railOn","openChat","crail","c","openList","popRight","peopleCount","ctrlLeft","cs","setCs","closeAll","count","branches","b","startAdd","adding","typeName","cancelAdd","confirmAdd","sideW","chatW"], FR = {};
     for (const k of FK) if (k in fv) v[FR[k] || k] = fv[k];
@@ -964,33 +933,13 @@ class Component extends DCLogic {
 
   frChatData() {
     const P = { 가정통신문: ['#EFEEEB', '#2E2D29', 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8'], 학생: ['#E1EAFB', '#2349A3', 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'], 수업: ['#DDF1E3', '#1E6B3A', 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V4.5A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5z'], 일정: ['#FDEBD9', '#8A4A0B', 'M3 4h18v18H3zM16 2v4M8 2v4M3 10h18'], 재무: ['#ECE3F8', '#5B3499', 'M1 4h22v16H1zM1 10h22'] };
-    const threads = [
-      { id: 0, type: '학생', status: '재원', unreadFrom: 4, name: '김서연', sub: '서현중 · 중2', unread: 1, mention: true, at: '오후 3:20', msgs: [
-        { day: '12월 5일 금요일', who: '김준영', at: '오후 4:30', text: '지난 주 시험 범위를 공유드립니다.', me: false, att: [{ kind: 'photo', name: '시험범위.jpg', meta: '사진 · 1.2MB' }] },
-        { day: '어제', who: '양가윤', at: '오전 10:05', text: '숙제 제출 현황 정리했어요.', me: false, att: [{ kind: 'file', name: '숙제제출현황.xlsx', meta: '파일 · 24KB' }] },
-        { day: '오늘', who: '양가윤', at: '오후 3:12', text: '다음 주 시험 범위를 @윤민준 와 같게 맞췄어요. @나 확인 부탁드려요.', me: false },
-        { day: '오늘', who: '나', at: '오후 3:15', text: '@김준영 보강은 @서현중 중간고사 일정 끝나고 잡을게요.', me: true, read: 3 },
-        { day: '오늘', who: '시스템', at: '오후 3:20', text: '수학 A반 출석이 저장됐습니다.', link: '↗ 수학 A반 · 오늘 수업', sys: true }
-      ] },
-      { id: 1, type: '일정', status: '확정', name: '서현중 중간고사 일정', sub: '10월 3주차', unread: 0, mention: false, at: '어제', msgs: [
-        { day: '어제', who: '김준영', at: '오후 5:40', text: '시험 주간에는 @수학 A반 수업을 하루 앞당기면 어떨까요?', me: false }
-      ] },
-      { id: 2, type: '수업', status: '진행 중', name: '수학 A반', sub: '월·수 16:00', unread: 0, mention: false, at: '어제', msgs: [
-        { day: '어제', who: '윤세아', at: '오전 10:02', text: '교재 주문 완료했습니다.', me: false }
-      ] },
-      { id: 3, type: '재무', status: '정산 중', name: '9월 수강료 정산', sub: '재무 · 정산', unread: 1, mention: true, at: '월요일', msgs: [
-        { day: '월요일', who: '윤세아', at: '오후 2:10', text: '@나 미납 2건만 확인하면 마감됩니다. @윤민준 건 확인 필요.', me: false }
-      ] },
-      { id: 4, type: '학생', status: '재원', name: '윤민준', sub: '서현중 · 중3', unread: 0, mention: false, at: '월요일', msgs: [] },
-      { id: 5, type: '일정', status: '완료', name: '서현중 학부모 상담 일정', sub: '11월 2주차', unread: 0, mention: false, at: '11월 12일', msgs: [{ day: '11월 12일', who: '양가윤', at: '오후 4:05', text: '상담 일정 모두 확정했습니다.', me: false }] },
-      { id: 6, type: '가정통신문', status: '발송 전', parent: '김서연', name: '26.12 가정통신문', sub: '중2 수학', unread: 0, mention: false, at: '오늘', msgs: [{ day: '오늘', who: '양가윤', at: '오후 2:30', text: '12월 가정통신문 초안 올렸어요. 확인 부탁드려요.', me: false }] }
-    ];
+    const threads = [];
     return { threads, P };
   }
 
   frParts(text, accent) {
-    const people = ['나', '양가윤', '김준영', '윤세아'];
-    const info = ['김서연', '윤민준', '서현중 중간고사 일정', '수학 A반', '9월 수강료 정산'];
+    const people = ['나'];
+    const info = [];
     const names = [...people, ...info].sort((x, y) => y.length - x.length);
     const re = new RegExp('@(' + names.join('|') + ')', 'g');
     const out = []; let last = 0, m;
@@ -1026,8 +975,8 @@ class Component extends DCLogic {
     const csLabel = !csQ ? '' : (csKeys.length ? (csIdx + 1) + '/' + csKeys.length : '결과 없음');
     const hl = (parts, cur) => { if (!csQ) return parts; const out = []; parts.forEach(p => { const t = p.text, low = t.toLowerCase(); let i = 0, j; const col = cur ? '#FFC83D' : '#FFE9A8'; while ((j = low.indexOf(csQ, i)) >= 0) { if (j > i) out.push({ ...p, text: t.slice(i, j) }); out.push({ ...p, text: t.slice(j, j + csQ.length), style: (p.style ? p.style + ';' : '') + 'background:' + col + ';border-radius:2px' }); i = j + csQ.length; } if (i < t.length) out.push({ ...p, text: t.slice(i) }); }); return out; };
     const goto = (id, tab) => () => { this.setState({ chat: true, cuser: true, openId: id, ctab: tab }); this.frChatToBottom(); };
-    const infoNames = ['김서연', '윤민준', '서현중 중간고사 일정', '수학 A반', '9월 수강료 정산'];
-    const personNames = ['양가윤', '김준영', '윤세아'];
+    const infoNames = [];
+    const personNames = [];
     const mm = /@([^@]*)$/.exec(st.draft);
     let sug = [];
     if (mm) {
@@ -1068,8 +1017,8 @@ class Component extends DCLogic {
         const order = [];
         items.filter(x => x.m.re == null).forEach(x => { order.push(x); items.filter(y => y.m.re === x.k).forEach(y => order.push(y)); });
         const RXT = [{ id: 'like', label: '좋아요', ic: accent, tint: '#E8EDF8', d: 'M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z' }, { id: 'heart', label: '고마워요', ic: '#B3261E', tint: '#FBE9E7', d: 'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z' }, { id: 'ok', label: '확인했어요', ic: '#1E6B3A', tint: '#DDF1E3', d: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM8 12.5l2.7 2.7L16 9.5' }];
-        const RXSEED = { '김서연:2': { like: ['김준영', '윤세아'] }, '김서연:3': { ok: ['양가윤'] } };
-        const PR0 = { '나': [accent, '#FFFFFF', '', true], '양가윤': ['#E1EAFB', '#2349A3', '강사', true], '김준영': ['#DDF1E3', '#1E6B3A', '강사', true], '윤세아': ['#FDEBD9', '#8A4A0B', '직원', true], '시스템': ['#EFEEEB', '#2E2D29', '', false] };
+        const RXSEED = {};
+        const PR0 = { '나': [accent, '#FFFFFF', '', true], '시스템': ['#EFEEEB', '#2E2D29', '', false] };
         const rows = [];
         order.forEach(x => {
           const rkey = shown.name + ':' + x.rk, done = !!rres[rkey], open = !!rexp[rkey];
@@ -1168,8 +1117,8 @@ class Component extends DCLogic {
     const accent = this.props.accent ?? '#2F4FA8';
     const palette = [['#E1EAFB', '#2349A3'], ['#DDF1E3', '#1E6B3A'], ['#FDEBD9', '#8A4A0B'], ['#ECE3F8', '#5B3499'], ['#D8F0EE', '#14625D']];
     const all = [
-      { name: '본관', meta: '재원 42명 · 강사 6명' },
-      { name: '2관', meta: '재원 28명 · 강사 4명' },
+      { name: '본관', meta: '' },
+      { name: '2관', meta: '' },
       ...this.state.extra
     ];
     const isAll = this.state.cur === -1;
@@ -1191,7 +1140,7 @@ class Component extends DCLogic {
         const extra = [...this.state.extra, { name, meta: '새 관 · 학생 0명' }];
         this.setState({ extra, cur: all.length, adding: false, open: false });
       },
-      branches: [{ name: '전체 관', meta: all.map(x => x.name).join(' + ') + ' 합계 · 재원 70명 · 강사 10명', initial: '하', cbg: '#FFFFFF', cink: '#FFFFFF', logo: true, noLogo: false, ring: 'inset 0 0 0 1px #E3E1DC', pl: 0, sub: false, vh: '0', on: isAll, bg: isAll ? '#E8EDF8' : 'transparent', weight: isAll ? 700 : 500, pick: () => this.setState({ cur: -1, open: false }) }].concat(all.map((b, i) => ({
+      branches: [{ name: '전체 관', meta: all.map(x => x.name).join(' + ') + ' 합계', initial: '하', cbg: '#FFFFFF', cink: '#FFFFFF', logo: true, noLogo: false, ring: 'inset 0 0 0 1px #E3E1DC', pl: 0, sub: false, vh: '0', on: isAll, bg: isAll ? '#E8EDF8' : 'transparent', weight: isAll ? 700 : 500, pick: () => this.setState({ cur: -1, open: false }) }].concat(all.map((b, i) => ({
         name: b.name, meta: b.meta, initial: b.name.slice(0, 1), logo: false, noLogo: true, ring: 'none', pl: 36, sub: true, vh: i === all.length - 1 ? '24px' : '100%',
         cbg: palette[i % palette.length][0], cink: palette[i % palette.length][1],
         on: this.state.cur === i,
@@ -1225,10 +1174,7 @@ class Component extends DCLogic {
     const P = { 수업: ['#DDF1E3', '#1E6B3A', 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V4.5A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5z'], 일정: ['#FDEBD9', '#8A4A0B', 'M3 4h18v18H3zM16 2v4M8 2v4M3 10h18'], 재무: ['#ECE3F8', '#5B3499', 'M1 4h22v16H1zM1 10h22'], 학생: ['#E1EAFB', '#2349A3', 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'], 가정통신문: ['#EFEEEB', '#2E2D29', 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8'] };
     const g = { '중2': ['#E1EAFB', '#2349A3'], '중3': ['#ECE3F8', '#5B3499'], '고1': ['#D8F0EE', '#14625D'] };
     const sc = { '재원': '#1E6B3A', '등록 보류': '#8A4A0B', '퇴원': '#6B6962' };
-    const data = [
-      ['김서연', '서현중', '중2', '재원', '수학 · 영어'], ['윤민준', '서현중', '중3', '재원', '수학'], ['권지우', '한빛고', '고1', '재원', '영어'],
-      ['고하준', '서현중', '중2', '재원', '영어'], ['남궁도윤', '서현중', '중3', '등록 보류', '수학 (보류)'], ['강하은', '한빛고', '고1', '퇴원', '영어 (종료)'], ['서시우', '서현중', '중2', '재원', '수학']
-    ];
+    const data = [];
     const I = {
       home: 'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10', cal: 'M3 4h18v18H3zM16 2v4M8 2v4M3 10h18',
       check: 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11',
@@ -1256,17 +1202,9 @@ class Component extends DCLogic {
       ['매뉴얼', [['처음 쓰기', 'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3'], ['매일 하는 일', 'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42'], ['학부모 안내', 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'], ['관리자', 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z']]]
     ];
     const RI = ['M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10', 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8', 'M2 3h20M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3M7 21l5-5 5 5', 'M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z', 'M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1zM14 8H8M16 12H8M13 16H8', 'M4 7L20 7A2 2 0 0 1 22 9L22 19A2 2 0 0 1 20 21L4 21A2 2 0 0 1 2 19L2 9A2 2 0 0 1 4 7zM16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16', 'M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01'];
-    const relAll = [
-      { type: '등록', ...P['수업'], items: [{ name: '중2 수학 A반', sub: '2026.03.02 ~ 진행 중 · 동시 수강' }, { name: '중2 영어 클리닉', sub: '2026.09.01 ~ 진행 중 · 동시 수강' }] },
-      { type: '수업', ...P['일정'], items: [{ name: '월·수 16:00–17:30 수학 A반', sub: '시간표 · 다음 수업 12월 9일' }] },
-      { type: '재무', ...P['재무'], items: [{ name: '9월 수강료', sub: '미납 · 확정 청구액 320,000원' }] },
-      { type: '상담', ...P['학생'], items: [{ name: '10월 학부모 상담', sub: '전화 · 양가윤' }] }
-    ];
+    const relAll = [];
     const names = ['전체', '등록', '수업', '재무', '상담'];
     const chip = (t, bg, ink, extra) => extra ? ({ text: t.replace(/^@/, '').replace(/ ↗$/, ''), style: "font-weight:500;text-decoration:underline;text-underline-offset:3px", icon: true }) : ({ text: t, style: 'font-weight:500;color:' + ink });
-    const me = chip('@나', '#E8EDF8', accent), A = chip('@김준영', '#E8EDF8', accent);
-    const info1 = chip('@윤민준 ↗', '#FFFFFF', '#1F1E1B', ';border:1px solid #CFCCC5');
-    const info2 = chip('@서현중 중간고사 일정 ↗', '#FFFFFF', '#1F1E1B', ';border:1px solid #CFCCC5');
     return {
       accent,
       sideW: wide ? 281 : 81, txt: wide ? 'flex' : 'none', panel: wide ? 'flex' : 'none', panelOn: wide, headPad: 24,
@@ -1280,17 +1218,13 @@ class Component extends DCLogic {
       subs: menu[st.rs ?? 1][1].map(([s, icon], j) => ({ label: s, icon, weight: (st.ss ?? 0) === j ? 700 : 500, bg: (st.ss ?? 0) === j ? '#E3E1DC' : 'transparent', pick: () => this.setState({ ss: j }) })),
       addPick: () => this.frFlash('+ 버튼'),
       outPick: () => this.frFlash('로그아웃'), editPick: () => this.frFlash('메뉴 편집'),
-      people: [['A', '#E1EAFB', '#2349A3'], ['B', '#DDF1E3', '#1E6B3A'], ['C', '#FDEBD9', '#8A4A0B']].map(([ini, bg, ink], i) => ({ ini, bg, ink, ml: i === 0 ? 0 : -8 })),
+      people: [],
       tabs: ['전체', '재원', '등록 보류', '퇴원'].map((label, i) => ({ label, on: i === 0, line: i === 0 ? accent : 'transparent', ink: i === 0 ? '#1F1E1B' : '#6B6962', weight: i === 0 ? 700 : 500 })),
       rows: data.map(([name, school, grade, status, reg], i) => ({ name, school, grade, status, reg, gbg: g[grade][0], gink: g[grade][1], sink: sc[status], bg: i === 0 ? '#E8EDF8' : '#FFFFFF' })),
       chips: names.map((label, i) => ({ label, on: st.rf === i, bg: st.rf === i ? '#E8EDF8' : '#FFFFFF', ink: st.rf === i ? accent : '#2E2D29', line: st.rf === i ? accent : '#CFCCC5', pick: () => this.setState({ rf: i }) })),
       rel: relAll.filter(r => st.rf === 0 || r.type === names[st.rf]).map(r => ({ ...r, bg: r[0], ink: r[1], icon: r[2], count: r.items.length })),
       ctabs: ['이 화면', '전체', '안읽음', '내 멘션'].map((label, i) => ({ label, on: i === 0, line: i === 0 ? accent : 'transparent', ink: i === 0 ? '#1F1E1B' : '#6B6962', weight: i === 0 ? 700 : 500 })),
-      msgs: [
-        { divider: '오늘', dcolor: '#6B6962', dline: '#E3E1DC', who: '양가윤', at: '오후 3:12', ini: 'A', abg: '#E1EAFB', aink: '#2349A3', bg: '#FFFFFF', stripe: 'block', link: '', parts: [{ text: '다음 주 시험 범위를 ', style: '' }, info1, { text: ' 와 같게 맞췄어요. ', style: '' }, me, { text: ' 확인 부탁드려요.', style: '' }] },
-        { divider: '', dcolor: '', dline: '', who: '나', at: '오후 3:15', ini: '나', abg: accent, aink: '#FFFFFF', bg: '#E8EDF8', stripe: 'none', link: '', parts: [A, { text: ' 보강은 ', style: '' }, info2, { text: ' 끝나고 잡을게요.', style: '' }] },
-        { divider: '안 읽은 메시지 1개', dcolor: accent, dline: accent, who: '시스템', at: '오후 3:20', ini: '시', abg: '#EFEEEB', aink: '#2E2D29', bg: '#EFEEEB', stripe: 'none', link: '↗ 수학 A반 · 오늘 수업', parts: [{ text: '수학 A반 출석이 저장됐습니다.', style: '' }] }
-      ]
+      msgs: []
     };
   }
 
@@ -1422,22 +1356,7 @@ class Component extends DCLogic {
   AT() { return ['학교', '학년', '성별', '생년월일', '상태', '학생 연락처', '보호자 연락처', '우선 연락 대상', '문의일', '문의 경로', '희망 시작일', '주소', '형제/자매']; }
 
   stuEx(name) {
-    const E = {
-      '김서연': ['여학생', '2012/03/14', '010-0000-0001', '010-0000-0101', '어머니', '2026/02/20', '지인소개', '2026/03/02', '봄내시 새솔로 12', '없음'],
-      '윤민준': ['남학생', '2011/07/02', '010-0000-0002', '010-0000-0102', '아버지', '2026/02/25', '블로그', '2026/03/02', '봄내시 새솔로 34', '있음'],
-      '권지우': ['여학생', '2010/11/23', '010-0000-0003', '010-0000-0103', '어머니', '2026/12/01', '인스타그램', '2027/01/05', '봄내시 새솔로 56', '없음'],
-      '고하준': ['남학생', '2012/01/09', '010-0000-0004', '010-0000-0104', '어머니', '2026/03/10', '지인소개', '2026/04/01', '봄내시 새솔로 78', '없음'],
-      '노서윤': ['여학생', '2013/05/30', '010-0000-0005', '010-0000-0105', '어머니', '2026/11/20', '기타', '2026/12/15', '봄내시 새솔로 90', '있음'],
-      '남궁도윤': ['남학생', '2011/09/17', '010-0000-0006', '010-0000-0106', '아버지', '2026/11/02', '블로그', '2026/12/01', '봄내시 새솔로 21', '없음'],
-      '강하은': ['여학생', '2010/12/04', '010-0000-0007', '010-0000-0107', '어머니', '2025/03/11', '인스타그램', '2025/04/01', '봄내시 새솔로 43', '없음'],
-      '서시우': ['남학생', '2012/08/21', '010-0000-0008', '010-0000-0108', '아버지', '2026/02/14', '지인소개', '2026/03/02', '봄내시 새솔로 65', '있음'],
-      '홍지민': ['여학생', '2012/04/11', '010-0000-0009', '010-0000-0109', '어머니', '2026/02/18', '지인소개', '2026/03/02', '봄내시 새솔로 13', '없음'],
-      '백주원': ['남학생', '2012/10/05', '010-0000-0010', '010-0000-0110', '아버지', '2026/05/20', '블로그', '2026/06/01', '봄내시 새솔로 15', '없음'],
-      '이도윤': ['남학생', '2012/06/27', '010-0000-0011', '010-0000-0111', '어머니', '2026/02/22', '인스타그램', '2026/03/02', '봄내시 새솔로 17', '없음'],
-      '최수아': ['여학생', '2011/02/08', '010-0000-0012', '010-0000-0112', '어머니', '2026/02/19', '지인소개', '2026/03/02', '봄내시 새솔로 19', '있음'],
-      '한예준': ['남학생', '2011/12/15', '010-0000-0013', '010-0000-0113', '아버지', '2026/08/20', '블로그', '2026/09/01', '봄내시 새솔로 21', '없음'],
-      '송지아': ['여학생', '2012/09/03', '010-0000-0014', '010-0000-0114', '어머니', '2026/04/25', '기타', '2026/05/04', '봄내시 새솔로 23', '없음']
-    };
+    const E = {};
     return E[name] || ['', '', '', '', '', '', '', '', '', ''];
   }
   attrText(r, a) {
@@ -1668,10 +1587,10 @@ class Component extends DCLogic {
   // CSV: UTF-8이 아니면 한글 엑셀 기본(EUC-KR)으로 읽음
   csvText(buf) { let s; try { s = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { s = new TextDecoder('euc-kr').decode(buf); } return s.replace(/^﻿/, ''); }
   csvRows(s) { const R = []; let row = [], f = '', q = false; for (let i = 0; i < s.length; i++) { const ch = s[i]; if (q) { if (ch === '"') { if (s[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; } else if (ch === '"') q = true; else if (ch === ',') { row.push(f); f = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && s[i + 1] === '\n') i++; row.push(f); R.push(row); row = []; f = ''; } else f += ch; } if (f !== '' || row.length) { row.push(f); R.push(row); } return R; }
-  // 양식 내려받기: 압축 없는 zip으로 최소 .xlsx를 만듦(열 이름 + 예시 2줄)
+  // 양식 내려받기: 압축 없는 zip으로 최소 .xlsx를 만듦(열 이름만)
   bkTpl() {
     if (typeof document === 'undefined') return;
-    const R = [this.BF().map(([, l]) => l), ['정다온', '서현중', '중2', '여학생', '2012.03.14', '재원', '010-0000-0021', '010-0000-0121', '어머니'], ['하윤서', '한빛고', '고1', '남학생', '2010.05.02', '', '010-0000-0022', '010-0000-0122', '아버지']];
+    const R = [this.BF().map(([, l]) => l)];
     const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', NS = 'http://schemas.openxmlformats.org/', RT = NS + 'officeDocument/2006/relationships/';
     const sheet = X + '<worksheet xmlns="' + NS + 'spreadsheetml/2006/main"><cols><col min="1" max="9" width="16" customWidth="1"/></cols><sheetData>' + R.map((r, y) => '<row r="' + (y + 1) + '">' + r.map((c, x) => '<c r="' + String.fromCharCode(65 + x) + (y + 1) + '" t="inlineStr"><is><t>' + esc(c) + '</t></is></c>').join('') + '</row>').join('') + '</sheetData></worksheet>';
     const files = [
@@ -1844,7 +1763,7 @@ class Component extends DCLogic {
     if (edM) this.setState({ lx: LX, ed: b, nwu: u }); else this.setState({ lx: LX, nwu: u });
   }
   // C-P14 04 학교 목록(예시) — 많이 고른 순, 같으면 목록 순
-  get SCH0() { return ['서현중', '한빛고', '새솔초', '가람중', '누리고', '바다초', '한솔중', '별빛초', '푸른고', '매봉중']; }
+  get SCH0() { return []; }
   schList() {
     const all = this.SCH0.concat((this.state.lx || {}).sch || []).filter((x, i, a) => a.indexOf(x) === i), n = {};
     this.stuData().forEach((r) => { if (r.school && !r.nid) n[r.school] = (n[r.school] || 0) + 1; });
@@ -1981,7 +1900,7 @@ class Component extends DCLogic {
   // 알림톡 탭(대표 261208): 이 학생 연락처로 보낸 알림톡 기록(예시) — 최근 것이 위
   alimVals(r) {
     const nm = (r && r.name) || '', enr = !!(r && (r.enr || []).length), to = (r && this.attrText(r, '우선 연락 대상')) || '보호자';
-    const L = enr ? [['출결 알림 · 하원', '2026/12/07 17:32', nm + ' 학생이 17:32에 하원했습니다.', '보냄'], ['출결 알림 · 등원', '2026/12/07 15:58', nm + ' 학생이 15:58에 등원했습니다.', '보냄'], ['수업 일정 안내', '2026/12/05 10:12', '12월 9일(수) 수업이 17:00로 옮겨졌습니다.\n원래 시간: 16:00', '보냄'], ['수강료 안내', '2026/12/01 09:30', '12월 수강료 안내드립니다.', '실패 · 번호 확인']] : [['상담 접수 안내', '2026/12/01 14:05', nm + ' 학생 상담 신청이 접수되었습니다.', '보냄']];
+    const L = [];
     return { alimN: L.length, alimNone: !L.length, alims: L.map(([tp, at, txt, st]) => { const ok = st === '보냄'; return { tp, txt, st, meta: at + ' · ' + to, sbg: ok ? '#DDF1E3' : '#FBE3E0', sink: ok ? '#1E6B3A' : '#9B2C20' }; }) };
   }
   ieSecs(sel0, isNw0, edOn, ie, accent, all) {
@@ -2397,7 +2316,7 @@ class Component extends DCLogic {
       v.bellOn = !!S.bell; v.bellBg = S.bell ? '#EFEEEB' : 'transparent'; v.searchOn = !!S.search;
       v.toggleBell = () => this.setState({ bell: !S.bell, pop: null, search: false });
       v.toggleSearch = () => this.setState({ search: !S.search, pop: null, bell: false });
-      const readAll = S.nread; const BL = [{ text: '김서연 출석이 저장되었습니다', at: '방금' }, { text: '양가윤 님이 상담 기록을 남겼습니다', at: '10분 전' }, { text: '12월 수강료 청구서 3건을 만들었습니다', at: '어제' }];
+      const readAll = S.nread; const BL = [];
       const gone = S.ngone || [];
       v.bellList = readAll ? [] : BL.map((n, i) => ({ ...n, i })).filter(n => !gone.includes(n.i)).map(n => ({ ...n, pick: () => { this.setState({ ngone: gone.concat(n.i) }); this.flash('알림 읽음'); } }));
       v.bellEmpty = v.bellList.length === 0;
@@ -2541,7 +2460,7 @@ class Component extends DCLogic {
 
   AX() { return {"ro":{"학생":"출결에서 결석으로 체크하면 저절로 생깁니다. 배정 · 보강 안 함은 출결 > 보강에서 합니다.","보강 날짜":"출결 > 보강에서 배정한 보강 시간입니다.","시간":"출결 > 보강에서 배정한 보강 시간입니다."},"help":{"원래 수업":"빠진 수업입니다. 결석·휴강한 그 날 수업을 적습니다."},"stWhy":""}; }
   // ── 보강 덮어쓰기 (tools/gen-db.cjs · db-specs.cjs "makeup") ──
-  SP() { return {"id":"makeup","inj":true,"x":["mkup-inj.cjs","mkup-vals.js"],"ro":{"학생":"출결에서 결석으로 체크하면 저절로 생깁니다. 배정 · 보강 안 함은 출결 > 보강에서 합니다.","보강 날짜":"출결 > 보강에서 배정한 보강 시간입니다.","시간":"출결 > 보강에서 배정한 보강 시간입니다."},"help":{"원래 수업":"빠진 수업입니다. 결석·휴강한 그 날 수업을 적습니다."},"file":"Makeups.dc.html","m":[2,2],"title":"보강","tn":"보강","noun":"보강","unit":"건","tabs":["배정 전","배정됨","끝남"],"cols":["학생","원래 수업","보강 날짜","시간","강사","사유"],"date":["보강 날짜"],"sel":["학생","강사","사유"],"rows":[["고하준 영어 보강","배정 전","고하준","중2 영어 클리닉 12/4","","","","결석"],["윤민준 수학 보강","배정됨","윤민준","중3 수학 A반 12/3","2026-12-12","10:00–11:30","양가윤","휴강"],["서시우 수학 보강","배정됨","서시우","중3 수학 A반 12/3","2026-12-12","10:00–11:30","양가윤","휴강"],["김서연 수학 보강","끝남","김서연","중2 수학 A반 11/23","2026-11-28","15:00–16:30","양가윤","결석"]]}; }
+  SP() { return {"id":"makeup","inj":true,"x":["mkup-inj.cjs","mkup-vals.js"],"ro":{"학생":"출결에서 결석으로 체크하면 저절로 생깁니다. 배정 · 보강 안 함은 출결 > 보강에서 합니다.","보강 날짜":"출결 > 보강에서 배정한 보강 시간입니다.","시간":"출결 > 보강에서 배정한 보강 시간입니다."},"help":{"원래 수업":"빠진 수업입니다. 결석·휴강한 그 날 수업을 적습니다."},"file":"Makeups.dc.html","m":[2,2],"title":"보강","tn":"보강","noun":"보강","unit":"건","tabs":["배정 전","배정됨","끝남"],"cols":["학생","원래 수업","보강 날짜","시간","강사","사유"],"date":["보강 날짜"],"sel":["학생","강사","사유"],"rows":[]}; }
   TS() { return this.SP().tabs; }
   TL() { const T = this.SP().tabs; return T.map((t, i) => [t, i]).concat([['전체', T.length]]); }
   TLabel(i) { return (this.TL()[i] || [''])[0]; }
@@ -2582,29 +2501,11 @@ class Component extends DCLogic {
   // 명단 = 학생 표 예시 등록(Screens stuData0의 enr — 빌드 때 옮겨 옴) + 학생 > 등록 화면 저장(hada-v3-enr)
   // 클래스 담당 강사·색 = 등록 화면 클래스 표(gen-enroll-vals.js CLS) · 학년 색 = 학생 표 gradeC)
   attStu() { return [
-      // enr = 등록(클래스 · 등록일 · 종료일). 상태는 고르지 않고 enr로 계산(stOf, 대표 261208)
-      { name: '김서연', school: '서현중', grade: '중2', reg: '수학 · 영어', att: '출석 3/3', enr: [['중2 수학 A반', '2026-03-02', ''], ['중2 영어 클리닉', '2026-09-01', '']] },
-      { name: '윤민준', school: '서현중', grade: '중3', reg: '수학', att: '출석 2/3', enr: [['중3 수학 A반', '2026-03-02', '']] },
-      { name: '권지우', school: '한빛고', grade: '고1', reg: '등록 전', att: '해당 없음', enr: [] },
-      { name: '고하준', school: '서현중', grade: '중2', reg: '영어', att: '결석 1', enr: [['중2 영어 클리닉', '2026-05-04', '']] },
-      { name: '노서윤', school: '새솔초', grade: '초6', reg: '시작 3월', att: '해당 없음', enr: [['초6 수학 기초반', '2027-03-02', '']] },
-      { name: '남궁도윤', school: '서현중', grade: '중3', reg: '등록 전', att: '해당 없음', enr: [], hold: true },
-      { name: '강하은', school: '한빛고', grade: '고1', reg: '영어 (종료)', att: '해당 없음', enr: [['고1 영어 독해반', '2026-03-02', '2026-11-30']] },
-      { name: '서시우', school: '서현중', grade: '중2', reg: '수학', att: '출석 3/3', enr: [['중2 수학 A반', '2026-03-02', '']] },
-      // 출결 · 보강 화면 예시 학생(261208 예시 맞춤 — 출결 명단은 이 등록에서 만듦, tools/build-app.cjs가 출결 화면에 넣음)
-      { name: '홍지민', school: '서현중', grade: '중2', reg: '수학', att: '출석 2/3', enr: [['중2 수학 A반', '2026-03-02', '']] },
-      { name: '백주원', school: '서현중', grade: '중2', reg: '수학', att: '출석 3/3', enr: [['중2 수학 A반', '2026-06-01', '']] },
-      { name: '이도윤', school: '서현중', grade: '중2', reg: '수학', att: '결석 1', enr: [['중2 수학 A반', '2026-03-02', '']] },
-      { name: '최수아', school: '서현중', grade: '중3', reg: '수학', att: '결석 1', enr: [['중3 수학 A반', '2026-03-02', '']] },
-      { name: '한예준', school: '서현중', grade: '중3', reg: '수학', att: '출석 3/3', enr: [['중3 수학 A반', '2026-09-01', '']] },
-      { name: '송지아', school: '서현중', grade: '중2', reg: '영어', att: '결석 1', enr: [['중2 영어 클리닉', '2026-05-04', '']] }
     ]; }
   attCLS() { return {
-      '중2 수학 A반': ['수학', '양가윤', '320,000', '월 · 수 16:00'], '중3 수학 A반': ['수학', '양가윤', '340,000', '화 · 목 17:00'], '중2 영어 클리닉': ['영어', '문하린', '180,000', '금 16:00'],
-      '초6 수학 기초반': ['수학', '양가윤', '260,000', '2027.03.02 개강'], '고1 영어 독해반': ['영어', '문하린', '300,000', '화 · 목 19:00']
     }; }
   attGRC() { return { '초6': ['#FDEBD9', '#8A4A0B'], '중1': ['#DDF1E3', '#1E6B3A'], '중2': ['#E1EAFB', '#2349A3'], '중3': ['#ECE3F8', '#5B3499'], '고1': ['#D8F0EE', '#14625D'] }; }
-  attClsC(k0) { const P = { '중2 수학 A반': ['#DDF1E3', '#1E6B3A', '#F3FAF5'], '중3 수학 A반': ['#ECE3F8', '#5B3499', '#F8F4FC'], '중2 영어 클리닉': ['#E1EAFB', '#2349A3', '#F4F7FD'], '초6 수학 기초반': ['#FDEBD9', '#8A4A0B', '#FDF6EE'], '고1 영어 독해반': ['#D8F0EE', '#14625D', '#F2FAF9'] };
+  attClsC(k0) { const P = {};
     return P[k0] || ['#EFEEEB', '#4A4842', '#F7F6F3']; }
   // 등록 줄(예시 + 저장 덧씌움) — Screens enrRows와 같은 순서: 예시 → 복제 → 새 등록 → 고친 값 · 종료 · 삭제
   attEnr() {
@@ -2635,13 +2536,7 @@ class Component extends DCLogic {
   //  hada-v3-cls = { 클래스 처음 이름: 지금 이름 } — 클래스 화면이 쓰고, 시간표·등록 화면이 이름을 따라 보여 줌
   // 한 화면이 바꾸면 다른 화면은 storage 알림으로 다시 그림. 되돌리기는 바꾸기 전 줄 목록을 되돌리기 판(lx.__tt)에 실어 보냄.
   ttDef() {
-    const L = [], add = (cls, from, to, T) => T.forEach(([day, s, e, room]) => L.push({ k: cls + '|' + day + '|' + s, cls, day, s, e, room, from, to }));
-    add('중2 수학 A반', '2026-03-02', '', [['월', '16:00', '17:30', '강의실 1'], ['수', '16:00', '17:30', '강의실 1']]);
-    add('중3 수학 A반', '2026-03-02', '', [['화', '18:30', '20:00', '강의실 1'], ['목', '18:30', '20:00', '강의실 1']]);
-    add('중2 영어 클리닉', '2026-05-04', '', [['금', '17:00', '18:30', '강의실 2']]);
-    add('초6 수학 기초반', '2027-03-02', '', [['월', '15:30', '16:40', '강의실 1'], ['수', '15:30', '16:40', '강의실 1']]);
-    add('고1 영어 독해반', '2026-03-02', '2026-11-30', [['화', '20:00', '21:30', '강의실 2'], ['목', '20:00', '21:30', '강의실 2']]);
-    add('중1 수학 1:1', '2027-01-05', '', [['토', '10:00', '11:00', '강의실 3']]);
+    const L = [];
     return L;
   }
   ttLS(k) { try { return typeof localStorage !== 'undefined' ? localStorage.getItem(k) : null; } catch (e) { return null; } }
@@ -2731,17 +2626,13 @@ class Component extends DCLogic {
     return { hm, dLab, dS, lenL };
   }
   mkSeed() {
-    return [
-      { id: 's0', day: -4, s: 18, e: 19, t: '양가윤', max: 4, who: [{ k: 'w1', n: '최수아', g: '중3', cls: '중3 수학 A반', note: '12월 1일 중3 수학 A반 결석분' }, { k: 'w2', n: '송지아', g: '중2', cls: '중2 영어 클리닉', note: '11월 27일 중2 영어 클리닉 결석분' }] },
-      { id: 's1', day: 3, s: 10, e: 12, t: '양가윤', max: 4, who: [{ k: 'w1', n: '김서연', g: '중2', cls: '중2 수학 A반', note: '12월 2일 중2 수학 A반 결석분' }, { k: 'w2', n: '한예준', g: '중3', cls: '중3 수학 A반', note: '12월 1일 중3 수학 A반 결석분' }] },
-      { id: 's2', day: 3, s: 13, e: 14, t: '김준영', max: 3, who: [{ k: 'w1', n: '윤민준', g: '중3', cls: '중3 수학 A반', note: '12월 1일 중3 수학 A반 결석분' }, { k: 'w2', n: '서시우', g: '중2', cls: '중2 수학 A반', note: '12월 2일 중2 수학 A반 결석분' }, { k: 'w3', n: '송지아', g: '중2', cls: '중2 영어 클리닉', note: '12월 4일 중2 영어 클리닉 결석분' }] },
-    ];
+    return [];
   }
   mkNeeds(st) {
     const { dLab } = this.mvFmt(), L = this.attDay(Object.assign({}, st, { dayOff: 0 })), out = [];
     L.forEach((l) => { if (l.base >= 100) return; l.who.forEach((w, i) => { const k = l.id + '-' + l.sis[i]; if (st.marks[k] === 'X' && !w[3]) out.push({ k, n: w[0], g: w[1], b: l.base, cls: l.name, when: dLab(0) }); }); });
     const LA = this.attLS(), bOf = (cls, day, b0) => { const i = LA.findIndex((l) => (l.cls || l.name) === cls && (!l.day || l.day === day)); return i >= 0 ? i : b0; };
-    return out.concat([{ k: 'p0', n: '고하준', g: '중2', b: bOf('중2 영어 클리닉', '금', 2), cls: '중2 영어 클리닉', when: '12월 4일 (금)' }, { k: 'p1', n: '백주원', g: '중2', b: bOf('중2 수학 A반', '월', 0), cls: '중2 수학 A반', when: '12월 7일 (월)' }, { k: 'p2', n: '한예준', g: '중3', b: bOf('중3 수학 A반', '화', 1), cls: '중3 수학 A반', when: '12월 8일 (화)' }]);
+    return out;
   }
   // ── 수업 > 보강 표 = 출결 화면 보강 목록 (db-specs "makeup"의 x — tools/mkup-inj.cjs가 출결 보강 계산을 떼어 옴) ──
   // 읽는 저장: hada-v3-screen-att(출결 화면 — marks · mk(배정·보강 안 함) · mks(보강 시간) · lmv). 출결 화면에서 바꾸면 storage 알림으로 다시 그림.
@@ -2749,7 +2640,7 @@ class Component extends DCLogic {
   mkAtt() {
     let o = null; try { o = JSON.parse(localStorage.getItem('hada-v3-screen-att') || 'null'); } catch (e) {}
     const s = (o && o.s) || {};
-    return { marks: s.marks || { '1-0': 'A', '1-1': 'L' }, mk: s.mk || {}, mks: s.mks || null, lmv: s.lmv || {}, dayOff: 0 };
+    return { marks: s.marks || {}, mk: s.mk || {}, mks: s.mks || null, lmv: s.lmv || {}, dayOff: 0 };
   }
   mkListen() { if (this._mkOn || typeof window === 'undefined' || !window.addEventListener) return; this._mkOn = true;
     window.addEventListener('storage', (e) => { if (e.key === 'hada-v3-screen-att' || e.key === 'hada-v3-enr' || e.key === 'hada-v3-tt') this.setState({ ttRev: (this.state.ttRev || 0) + 1 }); }); }
