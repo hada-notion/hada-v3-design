@@ -11,11 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
+/* ▼틀:css 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것 */
 body{margin:0;overflow-x:hidden}
-.amr:hover,.amr:focus-visible{background:#F1F4FB!important;outline:none}.amr:hover .amx[data-g="1"],.amr:focus-visible .amx[data-g="1"]{background:#D2E9DB!important}.sbb[aria-pressed="false"][data-dty="0"]:hover{background:#F4F3F0!important}.tsbox{animation:tsx .15s ease-out}.tsbox:focus-within{border-color:#2F4FA8!important;box-shadow:0 0 0 3px #DCE5F8}@keyframes tsx{from{width:36px}to{width:200px}}@media (prefers-reduced-motion:reduce){.tsbox{animation:none}}.bkb:hover{background:#EFEEEB!important}.bkin:focus{border-bottom:2px solid #2F4FA8!important}.nwn::placeholder{color:#9A978F}.nwn:not([data-err="1"]):hover{border-bottom-color:#CFCCC5!important}.nwn:not([data-err="1"]):focus{border-bottom:2px solid #2F4FA8!important}.nwi:not([data-err="1"]):hover{border-color:#8A877F!important}.nwi:focus{border-color:#2F4FA8!important;box-shadow:0 0 0 3px #DCE5F8}.nwi[data-err="1"]:focus{border-color:#9B2C20!important;box-shadow:0 0 0 3px #F6DCD8}.nwc[aria-pressed="false"]:hover{border-color:#8A877F!important}.nwc:focus-visible{outline:2px solid #2F4FA8;outline-offset:1px}.nwd:hover{background:#F1F4FB!important}
-.ier[data-act="0"]:hover{background:#F4F3F0}
-.hlpt{display:none}.hlpw:hover .hlpt,.hlpb:focus-visible+.hlpt,.hlpt[data-o="1"]{display:block}.hlpb:hover,.hlpb[aria-expanded="true"]{color:#2F4FA8!important;background:#EEF2FB!important}
-.awh::after{content:"";position:absolute;left:4px;top:0;bottom:0;width:2px;background:transparent;transition:background .15s}.awh:hover::after,.awh:focus-visible::after{background:#2F4FA8}
 html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
 *:hover{scrollbar-color:#CFCCC5 transparent}
 *::-webkit-scrollbar{width:8px;height:8px;background:transparent}
@@ -24,9 +21,14 @@ html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
 *:hover::-webkit-scrollbar-thumb{background:#CFCCC5}
 button{font-family:inherit}
 @keyframes chatfade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.chatfade{animation:none!important}}
+.awh::after{content:"";position:absolute;left:4px;top:0;bottom:0;width:2px;background:transparent;transition:background .15s}.awh:hover::after,.awh:focus-visible::after{background:#2F4FA8}
+/* ▲틀:css */
+.amr:hover,.amr:focus-visible{background:#F1F4FB!important;outline:none}.amr:hover .amx[data-g="1"],.amr:focus-visible .amx[data-g="1"]{background:#D2E9DB!important}.sbb[aria-pressed="false"][data-dty="0"]:hover{background:#F4F3F0!important}.tsbox{animation:tsx .15s ease-out}.tsbox:focus-within{border-color:#2F4FA8!important;box-shadow:0 0 0 3px #DCE5F8}@keyframes tsx{from{width:36px}to{width:200px}}@media (prefers-reduced-motion:reduce){.tsbox{animation:none}}.bkb:hover{background:#EFEEEB!important}.bkin:focus{border-bottom:2px solid #2F4FA8!important}.nwn::placeholder{color:#9A978F}.nwn:not([data-err="1"]):hover{border-bottom-color:#CFCCC5!important}.nwn:not([data-err="1"]):focus{border-bottom:2px solid #2F4FA8!important}.nwi:not([data-err="1"]):hover{border-color:#8A877F!important}.nwi:focus{border-color:#2F4FA8!important;box-shadow:0 0 0 3px #DCE5F8}.nwi[data-err="1"]:focus{border-color:#9B2C20!important;box-shadow:0 0 0 3px #F6DCD8}.nwc[aria-pressed="false"]:hover{border-color:#8A877F!important}.nwc:focus-visible{outline:2px solid #2F4FA8;outline-offset:1px}.nwd:hover{background:#F1F4FB!important}
+.ier[data-act="0"]:hover{background:#F4F3F0}
+.hlpt{display:none}.hlpw:hover .hlpt,.hlpb:focus-visible+.hlpt,.hlpt[data-o="1"]{display:block}.hlpb:hover,.hlpb[aria-expanded="true"]{color:#2F4FA8!important;background:#EEF2FB!important}
 .tbx-row[data-rn]>[data-colid]{align-self:stretch;box-sizing:border-box}.tbx-row[data-rn] [data-colid]:hover{box-shadow:inset 0 0 0 1px #CFCCC5}.tbx-row [data-cs="1"],.tbx-row [data-cs="1"]:hover{box-shadow:inset 0 0 0 2px #2F4FA8!important}input[data-ce]::-webkit-calendar-picker-indicator{display:none!important}
 @keyframes nwflash{0%,100%{box-shadow:0 0 0 0 rgba(35,73,163,0)}30%,70%{box-shadow:0 0 0 4px rgba(35,73,163,0.35)}}.nwflash{animation:nwflash .5s ease-in-out 2}
-@media (prefers-reduced-motion:reduce){.chatfade{animation:none!important}}
 .tbx-rs{opacity:0;transition:opacity .12s}.tbx-hc:hover .tbx-rs{opacity:1}
 @media (prefers-reduced-motion:reduce){.tbx-rs{transition:none}}
 .tbx-row{--gtc:transparent}.tbx-row:hover{--gtc:#2E2D29}.tbx-ghov{--gfc:transparent}.tbx-row:hover .tbx-ghov{--gfc:#2E2D29}.tbx-ghov>*,[data-gh="1"]>*{visibility:hidden}.tbx-row:hover .tbx-ghov>*,.tbx-row:hover [data-gh="1"]>*{visibility:visible}.tbx-ghov[data-gx="1"]>*{visibility:visible}.tbx-row:hover [data-gx="1"]{color:#2E2D29 !important;opacity:1 !important;font-weight:600 !important}.tbx-hl{}.tbx-hl[data-gf="1"]{box-shadow:0 2px 0 #F1F4FB}.tbx-hl[data-gl="1"]{box-shadow:0 -2px 0 #F1F4FB}.tbx-hl[data-gf="1"][data-gl="1"]{box-shadow:none}.tbx-cb input,.lbc-cb input{width:16px;height:16px;margin:0 0 0 2px;flex:none;cursor:pointer}.tbx-cb [data-mid]{width:16px !important;height:16px !important;margin:0 0 0 2px !important}.tbx-cb [data-mid]{flex:none;vertical-align:baseline}.tbx-row .tbx-cb input{accent-color:#2F4FA8;opacity:0;transition:opacity .12s}.tbx-row:hover .tbx-cb input,.tbx-row .tbx-cb input:focus,.tbx-row .tbx-cb input:checked{opacity:1}
@@ -42,6 +44,7 @@ button{font-family:inherit}
 [data-recbox]:focus-within{border-color:#2F4FA8!important;box-shadow:0 0 0 3px #DCE5F8}[data-recbox] textarea::placeholder{color:#8A877F}
 </style>
 </helmet>
+<!-- ▼틀:위 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것 -->
 <div data-root="1" style="width:100%;max-width:1920px;height:1080px;box-sizing:border-box;display:grid;grid-template-columns:{{sideW}}px minmax(0,1fr) {{chatW}}px;grid-template-rows:56px minmax(134px,auto) minmax(0,1fr);position:relative;position:relative;background:#FFFFFF;color:#1F1E1B;font-family:'Noto Sans KR',system-ui,sans-serif;overflow:hidden">
 
 <!-- 1) 왼쪽 위 칸: 학원 칸 (메인 메뉴 칸 + 서브 메뉴 칸 위를 덮음) -->
@@ -127,6 +130,8 @@ button{font-family:inherit}
 </div>
 </sc-if>
 
+<!-- ▲틀:위 -->
+<!-- ▼틀:타이틀 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것 -->
 <!-- 4) 헤드: 본문 + 보조창 위를 가로지름 -->
 <div aria-label="화면 머리(제목·탭·도구)" style="grid-column:2;grid-row:2;box-sizing:border-box;padding:28px 28px 0;display:flex;flex-direction:column;gap:20px;border-bottom:1px solid #E3E1DC">
 <div style="display:flex;align-items:center;gap:12px">
@@ -134,6 +139,7 @@ button{font-family:inherit}
 <h1 style="margin:0;font-size:28px;line-height:1.3;font-weight:700">{{titleText}}</h1>
 <span style="padding:2px 10px;border-radius:12px;background:#EFEEEB;font-size:13px;color:#2E2D29">{{headCount}}</span>
 </div>
+<!-- ○자리:타이틀 — 탭 · 도구 줄은 각 화면이 채움 -->
 <div style="display:flex;align-items:flex-end;gap:8px">
 <div role="tablist" aria-label="보기 탭" data-tabl="1" data-stutabs="1" style="position:relative;display:flex;gap:2px;flex:1;min-width:0;overflow:hidden"><span aria-hidden="true" data-tabbar="1" style="position:absolute;left:0;bottom:0;height:2px;width:var(--tabw,0px);transform:translateX(var(--tabx,0px));background:{{accent}};pointer-events:none"></span>
 <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><button type="button" role="tab" data-tk="{{t.k}}" onClick="{{t.pick}}" aria-selected="{{t.on}}" style="height:44px;box-sizing:border-box;display:{{t.disp}};align-items:center;gap:6px;padding:0 12px;border:0;border-bottom:2px solid {{t.line}};background:transparent;font-family:inherit;cursor:pointer;color:{{t.ink}};font-size:14px;font-weight:{{t.weight}};margin-bottom:-1px;white-space:nowrap"><sc-if value="{{t.ip}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{t.ip}}"></path></svg></sc-if>{{t.label}}</button></sc-for>
@@ -145,7 +151,9 @@ button{font-family:inherit}
 </div>
 </div>
 <sc-if value="{{sbOn}}" hint-placeholder-val="{{ false }}"><div data-sbrow="1" role="toolbar" aria-label="보기 설정" style="height:42px;box-sizing:border-box;margin:-20px -28px 0;padding:0 24px;border-top:1px solid #E3E1DC;display:flex;align-items:center;justify-content:flex-end;gap:2px"><sc-if value="{{dAny}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:4px"><button type="button" onClick="{{dirtyResetAll}}" aria-label="바뀐 도구 모두 초기화" style="height:30px;padding:0 10px;box-sizing:border-box;border:0;border-radius:6px;background:transparent;font-family:inherit;font-size:13px;color:#6B6962;cursor:pointer;white-space:nowrap">초기화</button><button type="button" onClick="{{dirtySaveAll}}" aria-label="바뀐 도구 모두 저장" style="height:30px;padding:0 14px;box-sizing:border-box;border:0;border-radius:6px;background:#2F4FA8;font-family:inherit;font-size:13px;font-weight:500;color:#FFFFFF;cursor:pointer;white-space:nowrap">저장</button><span aria-hidden="true" style="width:1px;height:20px;background:#E3E1DC;margin:0 8px 0 6px"></span></span></sc-if><sc-for list="{{sbTools}}" as="b" hint-placeholder-count="5"><button type="button" class="sbb" data-sb="{{b.k}}" data-dty="{{b.dty}}" onClick="{{b.pick}}" aria-pressed="{{b.on}}" aria-haspopup="dialog" style="height:30px;box-sizing:border-box;padding:0 10px;border:0;border-radius:6px;background:{{b.bg}};color:{{b.ink}};display:flex;align-items:center;gap:6px;font-family:inherit;font-size:13px;cursor:pointer;white-space:nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{b.icon}}"></path></svg>{{b.label}}<sc-if value="{{b.cOn}}" hint-placeholder-val="{{ false }}"><span style="font-weight:700">{{b.cnt}}</span></sc-if></button></sc-for></div></sc-if>
+<!-- ●자리:타이틀 -->
 </div>
+<!-- ▲틀:타이틀 -->
 
 
 <sc-if value="{{prShow}}" hint-placeholder-val="{{ false }}">
@@ -260,9 +268,11 @@ button{font-family:inherit}
 </sc-if>
 
 
+<!-- ▼틀:본문 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것 -->
 <!-- 5) 본 + 보조 -->
 <div style="grid-column:2;grid-row:3;min-width:0;min-height:0;display:flex">
 <main onClick="{{bgClick}}" style="position:relative;flex:1;min-width:0;display:flex;flex-direction:column;padding:16px 28px 0;gap:16px">
+<!-- ○자리:본문 — 본문 안 내용(표 · 캘린더 · 카드 · 차트)은 각 화면이 채움 -->
 
 
 
@@ -345,10 +355,12 @@ button{font-family:inherit}
 </div>
 <div style="display:flex;align-items:center;gap:8px;padding:14px 24px;border-top:1px solid #E3E1DC"><span style="flex:1;min-width:0;font-size:12px;color:{{bkFootC}}">{{bkFoot}}</span><sc-if value="{{bkPrevOn}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{bkPrev}}" style="height:36px;padding:0 14px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;color:#2E2D29;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit">이전</button></sc-if><sc-if value="{{bkNextOn}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{bkNext}}" disabled="{{bkNextDis}}" style="height:36px;padding:0 16px;border:1px solid {{bkNextBd}};border-radius:8px;background:{{bkNextBg}};color:{{bkNextInk}};font-size:13px;font-weight:700;cursor:{{bkNextCur}};font-family:inherit;white-space:nowrap">{{bkNextT}}</button></sc-if></div>
 </div></div></sc-if>
+<!-- ●자리:본문 -->
 </main>
 
-<aside aria-label="학생 상세 서랍" style="width:{{asideW}}px;flex:none;position:relative;z-index:20;box-sizing:border-box;display:{{asideDisp}};flex-direction:column;min-height:0;background:#FFFFFF;border-left:1px solid #E3E1DC">
+<aside data-aside="1" aria-label="{{asideLabel}}" style="width:{{asideW}}px;flex:none;position:relative;z-index:20;box-sizing:border-box;display:{{asideDisp}};flex-direction:column;min-height:0;background:#FFFFFF;border-left:1px solid #E3E1DC">
 <div role="separator" class="awh" aria-orientation="vertical" aria-label="보조창 폭 조절 (끌거나 좌우 화살표 키, 두 번 누르면 기본 폭)" aria-valuemin="340" aria-valuemax="760" aria-valuenow="{{asideW}}" tabindex="0" onPointerDown="{{awDown}}" onKeyDown="{{awKey}}" style="position:absolute;left:-5px;top:0;bottom:0;width:10px;z-index:6;cursor:col-resize;touch-action:none;outline:0"></div>
+<!-- ○자리:보조창 — 보조창 안 내용(머리 · 탭 · 칸)은 각 화면이 채움 -->
 <div style="padding:20px 24px 0;display:flex;flex-direction:column;gap:12px">
 <div style="display:flex;align-items:flex-start;gap:12px">
 <div style="flex:1;min-width:0;display:{{dOldB}}"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><sc-if value="{{nmView}}" hint-placeholder-val="{{ true }}"><span class="ier" data-act="0" data-ierow="name" onClick="{{nmGo}}" title="눌러서 이름 고치기" style="font-size:20px;font-weight:700;line-height:1.4;cursor:text;border-radius:6px;padding:0 4px;margin:0 -4px">{{sel.name}}</span></sc-if><sc-if value="{{nmAct}}" hint-placeholder-val="{{ false }}"><input type="text" class="nwi" data-ierow="name" data-nwk="1" aria-label="이름" maxlength="20" value="{{nmV}}" onInput="{{dNwIn}}" onKeyDown="{{nwKey}}" style="font-size:20px;font-weight:700;line-height:1.4;height:36px;box-sizing:border-box;padding:0 6px;margin:0 -6px;border:1px solid #CFCCC5;border-radius:6px;font-family:inherit;color:#1F1E1B;outline:0;min-width:0;width:200px"></sc-if><span title="{{stWhy}}" aria-label="상태 {{sel.status}}" style="display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:12px;background:{{sel.sbg}};font-size:12px;font-weight:700;color:{{sel.sink}}"><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:{{sel.sink}}"></span>{{sel.status}}</span></div><div style="font-size:13px;color:#6B6962">{{sel.sub}}</div></div><div data-nw="1" style="flex:1;min-width:0;display:{{dNewD}};flex-direction:column"><input type="text" class="nwn" data-nwname="1" data-err="{{nwNameErr}}" aria-label="이름 (필수)" maxlength="20" value="{{dNwName}}" onInput="{{dNwIn}}" onBlur="{{nwNameBlur}}" onKeyDown="{{nwKey}}" placeholder="{{dNwPh}}" style="width:100%;box-sizing:border-box;border:0;outline:0;padding:0;margin:0;height:32px;font-size:20px;font-weight:700;line-height:28px;font-family:inherit;color:#1F1E1B;background:transparent;border-bottom:{{nwLine}}"><div style="font-size:13px;color:#6B6962;margin-top:4px">{{dNwSub}}</div><sc-if value="{{nwNameErrOn}}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:#9B2C20"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3 2 21h20L12 3z"></path><path d="M12 10v5M12 18h.01"></path></svg>이름을 적어야 저장됩니다.</div></sc-if></div>
@@ -437,9 +449,12 @@ button{font-family:inherit}
 </sc-if>
 </div>
 <div data-nw="1" data-nwfoot="1" onKeyDown="{{nwSaveKey}}" style="display:{{dNewD}};align-items:center;gap:8px;padding:12px 24px;border-top:1px solid #E3E1DC;background:#FFFFFF"><span role="status" data-err="{{nwFootErr}}" style="flex:1;min-width:0;font-size:12px;color:#9B2C20;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{nwSvT}}</span><button type="button" class="nwft" onClick="{{nwCancel}}" style="height:36px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:#4A4842;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit">취소</button><sc-if value="{{nwTempOn}}" hint-placeholder-val="{{ true }}"><button type="button" class="nwft2" onClick="{{nwTemp}}" style="height:36px;padding:0 14px;box-sizing:border-box;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;color:#1F1E1B;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit">임시 저장</button></sc-if><button type="button" class="nwft3" onClick="{{nwCommit}}" title="저장 (Ctrl+Enter)" style="height:36px;padding:0 18px;border:0;border-radius:8px;background:{{accent}};color:#FFFFFF;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">저장</button></div>
+<!-- ●자리:보조창 -->
 </aside>
 </div>
+<!-- ▲틀:본문 -->
 
+<!-- ▼틀:채팅 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것 -->
 <!-- 6) 우: 채팅 (펼침 340 / 접힘 64) -->
 <div style="grid-column:3;grid-row:2 / 4;display:flex;min-height:0;min-width:0">
 <sc-if value="{{chatOn}}" hint-placeholder-val="{{ true }}">
@@ -609,11 +624,13 @@ button{font-family:inherit}
 </div>
 </sc-if>
 
+<!-- ▲틀:채팅 -->
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2F4FA8","options":["#2F4FA8","#2F5FD0","#1F6F6A","#7A3FB0"]},"$preview":{"width":1920,"height":1080}}'>
 class Component extends DCLogic {
   constructor(props) { super(props); this.state = Object.assign({ wide: true, rf: 0 }, { tab: 0, row: 0, dtab: 0 });  this.frameInit(1, 0); }
+  // ▼틀:메뉴 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것
   shellVals() {
     const accent = this.props.accent ?? '#2F4FA8';
     const st = this.state;
@@ -679,6 +696,7 @@ class Component extends DCLogic {
       msgs: []
     };
   }
+  // ▲틀:메뉴
 
 
   boardVals() {
@@ -736,8 +754,7 @@ class Component extends DCLogic {
     const isEd = false, isNw = isNw0, fr = isNw0 ? sel0 : null, edOn = !isNw0 && S.ed && S.ed.key === this.rowKey(sel0), ie = (isNw0 || edOn) ? S.ie : null;
     // 탭(대표 261208): 정보 · 메모 · 등록 · 시간표 · 학습기록 · 수강료 — 학생을 열면 정보부터
     const dtabs = ['정보', '기록', '등록', '알림톡'];
-    v.asideDisp = asideOn ? 'flex' : 'none';
-    v.asideW = Math.min(this.awNow(), this.awMax()); v.awDown = (e) => this.awStart(e); v.awKey = (e) => this.awKeyH(e); v.closeAside = () => this.endNew({ aside: false, none: true });
+    this.frAside(v, asideOn, () => this.endNew({ aside: false, none: true }), '학생 상세 서랍');
     const ceNm = S.ce && !S.ce.ghost && S.ce.k === 'name' && S.ce.key === this.rowKey(sel0) ? String(S.cv || '') : null;   // 표 이름 칸에서 치는 동안 보조창 머리 이름도 같이
     v.sel = Object.assign({}, sel0, ceNm != null ? { name: ceNm || sel0.name } : {}, { sink: stC[sel0.status] || '#6B6962', sbg: ({ '재원': '#DDF1E3', '신규문의': '#E1EAFB', '수강 예정': '#E1EAFB', '등록 보류': '#FDEBD9', '퇴원': '#EFEEEB' })[sel0.status] || '#EFEEEB', sub: [sel0.school, sel0.grade].filter(Boolean).join(' · ') || '-', phone: this.attrText(sel0, '학생 연락처') || '-' });
     v.drawerTabs = dtabs.map((label, i) => ({ label, on: dtab === i, line: dtab === i ? accent : 'transparent', ink: dtab === i ? '#1F1E1B' : '#6B6962', weight: dtab === i ? 700 : 500, pick: () => this.setState({ dtab: i }) }));
@@ -830,6 +847,7 @@ class Component extends DCLogic {
   cardT(r, a) { if (!a) return ''; const t = this.attrText(r, a); if (!t) return ''; return (this.fType(a) === 'date' || /연락처/.test(a)) ? a.replace(' 연락처', '') + ' ' + t : t; }
 
 
+  // ▼틀:코드 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것
   frameInit(rs, ss) {
     if (typeof document !== 'undefined') document.addEventListener('click', (e) => { if (!this.state || !this.state.selMsg) return; const t = e.target; if (t && t.closest && t.closest('[data-chatsel]')) return; this.setState({ selMsg: null }); });
     if (typeof window !== 'undefined') window.addEventListener('resize', () => this.setState({ vw: window.innerWidth }));
@@ -1189,6 +1207,19 @@ class Component extends DCLogic {
       msgs: []
     };
   }
+  // 보조창 겉 상자(틀): 폭 · 끌기 · 화살표 키 · 닫기 — 화면은 frAside(v, 열림, 닫기, 이름)만 부름
+  awEl() { return typeof document !== 'undefined' && document.querySelector ? document.querySelector('aside[data-aside]') : null; }
+  awMax() { const el = this.awEl(), p = el && el.parentElement; const room = p ? p.clientWidth - 480 : 760; return Math.max(340, Math.min(760, room)); }
+  awClamp(w) { return Math.max(340, Math.min(this.awMax(), Math.round(w))); }
+  awNow() { const S = this.state; return Math.max(340, Math.min(760, Math.round(S.aw || (S.lx || {}).aw || 380))); }
+  awKeep() { const LX = Object.assign({}, this.state.lx || {}, { aw: this.awNow() }); this.setState({ lx: LX }); }
+  awStart(e) { if (e && e.preventDefault) e.preventDefault(); const t = Date.now(); if (this._awT && t - this._awT < 350) { this._awT = 0; this.setState({ aw: 380 }); this.awKeep(); return; } this._awT = t;
+    const el = this.awEl(), sc = el && el.offsetWidth ? (el.getBoundingClientRect().width / el.offsetWidth) || 1 : 1, w0 = el ? el.offsetWidth : this.awNow(), x0 = e.clientX;
+    const mv = (ev) => this.setState({ aw: this.awClamp(w0 + (x0 - ev.clientX) / sc) }); const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); this.awKeep(); };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); }
+  awKeyH(e) { const k = e && e.key; if (k !== 'ArrowLeft' && k !== 'ArrowRight') return; if (e.preventDefault) e.preventDefault(); this.setState({ aw: this.awClamp(this.awNow() + (k === 'ArrowLeft' ? 24 : -24)) }); this.awKeep(); }
+  frAside(v, on, close, label) { v.asideDisp = on ? 'flex' : 'none'; v.asideW = Math.min(this.awNow(), this.awMax()); v.awDown = (e) => this.awStart(e); v.awKey = (e) => this.awKeyH(e); v.closeAside = close; v.asideLabel = label || '보조창'; }
+  // ▲틀:코드
 
 
   hmItems(id) {
@@ -2070,16 +2101,6 @@ class Component extends DCLogic {
   }
   // 정보 탭 줄(그 자리 고치기, C-P10 속성 줄 · 수정 중): 줄을 누르면 값 자리에 입력 칸, 바깥을 누르거나 Enter·고르기로 저장, Esc 취소
   // 보조창 폭(대표 261208): 왼쪽 끝을 끌어 넓히기·좁히기(340 ~ 표가 480 남을 때까지, 최대 760), 두 번 누르면 기본 380, 브라우저에 기억
-  awEl() { return typeof document !== 'undefined' && document.querySelector ? document.querySelector('aside[aria-label="학생 상세 서랍"]') : null; }
-  awMax() { const el = this.awEl(), p = el && el.parentElement; const room = p ? p.clientWidth - 480 : 760; return Math.max(340, Math.min(760, room)); }
-  awClamp(w) { return Math.max(340, Math.min(this.awMax(), Math.round(w))); }
-  awNow() { const S = this.state; return Math.max(340, Math.min(760, Math.round(S.aw || (S.lx || {}).aw || 380))); }
-  awKeep() { const LX = Object.assign({}, this.state.lx || {}, { aw: this.awNow() }); this.setState({ lx: LX }); }
-  awStart(e) { if (e && e.preventDefault) e.preventDefault(); const t = Date.now(); if (this._awT && t - this._awT < 350) { this._awT = 0; this.setState({ aw: 380 }); this.awKeep(); return; } this._awT = t;
-    const el = this.awEl(), sc = el && el.offsetWidth ? (el.getBoundingClientRect().width / el.offsetWidth) || 1 : 1, w0 = el ? el.offsetWidth : this.awNow(), x0 = e.clientX;
-    const mv = (ev) => this.setState({ aw: this.awClamp(w0 + (x0 - ev.clientX) / sc) }); const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); this.awKeep(); };
-    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); }
-  awKeyH(e) { const k = e && e.key; if (k !== 'ArrowLeft' && k !== 'ArrowRight') return; if (e.preventDefault) e.preventDefault(); this.setState({ aw: this.awClamp(this.awNow() + (k === 'ArrowLeft' ? 24 : -24)) }); this.awKeep(); }
   // 알림톡 탭(대표 261208): 이 학생 연락처로 보낸 알림톡 기록(예시) — 최근 것이 위
   alimVals(r) {
     const nm = (r && r.name) || '', enr = !!(r && (r.enr || []).length), to = (r && this.attrText(r, '우선 연락 대상')) || '보호자';

@@ -3115,7 +3115,7 @@ let active=false, lastKey=null, lastAt=null, atT=null, atMsg=null;
 const sendAt=()=>{ clearTimeout(atT); atT=null; if(atMsg){ const m=atMsg; atMsg=null; send(m); } };
 /* 학생 표의 [학생 현황] 탭(5) = 차트 화면 stats 로 넘김, 차트 화면의 다른 탭 = 학생 표로 돌아감 */
 const CH=(st)=>st.rs+','+st.ss==='1,0' && (ID==='stats' || st.stab===5);
-const mark=()=>{ const st=comp.state, ch=CH(st), k=st.rs+','+st.ss+(ch?':c':''), own=ch?'stats':OWNER[st.rs+','+st.ss];
+const mark=()=>{ if(ID==='frame'){ document.body.dataset.built='1'; return; } /* 기본 틀 표준 페이지: 메뉴와 상관없이 늘 보임 */ const st=comp.state, ch=CH(st), k=st.rs+','+st.ss+(ch?':c':''), own=ch?'stats':OWNER[st.rs+','+st.ss];
   document.body.dataset.built = own===ID ? '1' : (own ? '2' : '0');
   if(active && own && own!==ID && k!==lastKey){ const sync={}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); if(own==='stats'){ try{ const L=[...document.querySelectorAll('[data-stutabs] [role="tab"]')].map(t=>t.textContent.trim().split(' ').filter(Boolean).join(' ')); if(L.length===7) sync.stuTL=L; }catch(e){} } send({go:own, rs:st.rs, ss:st.ss, sync}); }
   if(active && own===ID){ const loc=locOf(), at=k+'?'+loc; if(at!==lastAt){ lastAt=at; atMsg={at:k, loc, rs:st.rs, ss:st.ss, stab:st.stab}; clearTimeout(atT); atT=setTimeout(sendAt,120); } }   /* 뒤로가기·주소용: 지금 메뉴와 '어디'를 틀에 알림 */

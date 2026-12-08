@@ -6,13 +6,19 @@ const fs = require("fs"), path = require("path"), cp = require("child_process"),
 // 예시 데이터 시절에 브라우저에 저장된 표 · 화면 상태를 한 번 비움(261208 대표 "시제품 예시 데이터도 다 지워") — 로그인 · 서버 모드 스위치는 남김
 const DATA_RESET = "<script>(function(){try{var M='hada-v3-data',V='empty-261208';if(localStorage.getItem(M)===V)return;Object.keys(localStorage).forEach(function(k){if(k.indexOf('hada-v3')===0&&k!=='hada-v3-auth'&&k!=='hada-v3-srv'&&k!=='hada-v3-keep')localStorage.removeItem(k)});Object.keys(sessionStorage).forEach(function(k){if(k.indexOf('hada-v3')===0)sessionStorage.removeItem(k)});localStorage.setItem(M,V)}catch(e){}})()</script>";
 const P = path.join(__dirname, "../project/"), DOCS = path.join(__dirname, "../docs/"), OUT = DOCS + "index.html";
+// --gen: 복사 화면 먼저 다시 만듦(261208 대표 "학생 메뉴를 완전히 잡고 다른 표메뉴들은 바로 복사" — 표준 페이지를 다 잡은 뒤 넓힐 때 켬, 그 전엔 다른 화면을 건드리지 않음) — 학생 표 · 출결 틀을 고치면 빌드 한 번에 모든 화면이 따라감
+if (process.argv.includes("--gen")) for (const g of ["gen-db", "gen-base", "gen-enroll", "gen-class", "gen-dash", "gen-settings", "gen-manual"]) {
+  const r = cp.spawnSync("node", [path.join(__dirname, g + ".cjs")], { encoding: "utf8" });
+  if (r.status !== 0) { console.error(g + " 실패:\n" + (r.stderr || r.stdout)); process.exit(1); }
+}
 // 앱에 들어간 화면: [id, 디자인 파일, 이 화면이 맡는 메뉴 [rs,ss] 목록]
 const SCREENS = [
   ["stu", "Screens.dc.html", [[1, 0]]],   // 학생 > 학생 (C-S04 표)
   ["enr", "Enroll.dc.html", [[1, 1]]],   // 학생 > 등록 (학생 표 엔진, 한 줄 = 등록 한 건, tools/gen-enroll.cjs)
   ["dash", "Dash.dc.html", [[0, 0], [4, 2]]],   // 운영 > 홈 · 재무 > 손익 (대시보드, tools/gen-dash.cjs)
   ["cls", "Classes.dc.html", [[2, 3]]],   // 수업 > 클래스 (학생 표 엔진, 한 줄 = 클래스 하나, tools/gen-class.cjs)
-  ["stats", "Stats.dc.html", []],   // 학생 > 학생 > 학생 현황 탭 (C-S09 공용 차트) — 메뉴는 stu가 맡고 탭 5만 이 화면
+  ["stats", "Stats.dc.html", []],
+  ["frame", "Full.dc.html", []],   // 기본 틀 표준 페이지(C-S03) — 메뉴 없음, 틀 원본(tools/frame-sync.cjs) 확인용   // 학생 > 학생 > 학생 현황 탭 (C-S09 공용 차트) — 메뉴는 stu가 맡고 탭 5만 이 화면
   ["sched", "Sched.dc.html", [[0, 1]]],   // 운영 > 일정 (C-S05 캘린더)
   ["att", "Attendance.dc.html", [[2, 1]]],   // 수업 > 출결 (C-S06 카드, C-P18)
   ["base", "Base.dc.html", [[6, 0]]],   // 설정 > 기준 정보 (학생 표 엔진, tools/gen-base.cjs)
@@ -140,7 +146,7 @@ let active=false, lastKey=null, lastAt=null, atT=null, atMsg=null;
 const sendAt=()=>{ clearTimeout(atT); atT=null; if(atMsg){ const m=atMsg; atMsg=null; send(m); } };
 /* 학생 표의 [학생 현황] 탭(5) = 차트 화면 stats 로 넘김, 차트 화면의 다른 탭 = 학생 표로 돌아감 */
 const CH=(st)=>st.rs+','+st.ss==='1,0' && (ID==='stats' || st.stab===5);
-const mark=()=>{ const st=comp.state, ch=CH(st), k=st.rs+','+st.ss+(ch?':c':''), own=ch?'stats':OWNER[st.rs+','+st.ss];
+const mark=()=>{ if(ID==='frame'){ document.body.dataset.built='1'; return; } /* 기본 틀 표준 페이지: 메뉴와 상관없이 늘 보임 */ const st=comp.state, ch=CH(st), k=st.rs+','+st.ss+(ch?':c':''), own=ch?'stats':OWNER[st.rs+','+st.ss];
   document.body.dataset.built = own===ID ? '1' : (own ? '2' : '0');
   if(active && own && own!==ID && k!==lastKey){ const sync={}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); if(own==='stats'){ try{ const L=[...document.querySelectorAll('[data-stutabs] [role="tab"]')].map(t=>t.textContent.trim().split(' ').filter(Boolean).join(' ')); if(L.length===7) sync.stuTL=L; }catch(e){} } send({go:own, rs:st.rs, ss:st.ss, sync}); }
   if(active && own===ID){ const loc=locOf(), at=k+'?'+loc; if(at!==lastAt){ lastAt=at; atMsg={at:k, loc, rs:st.rs, ss:st.ss, stab:st.stab}; clearTimeout(atT); atT=setTimeout(sendAt,120); } }   /* 뒤로가기·주소용: 지금 메뉴와 '어디'를 틀에 알림 */
