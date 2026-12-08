@@ -341,13 +341,16 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const LOGO=${JSON.stringify(logo)}, GICON=${JSON.stringify(gicon)};
 const LERR={nouser:'이 학원에 초대받지 않은 계정입니다. 원장님께 초대를 요청하세요.',closed:'로그인 창이 닫혔습니다. 다시 시도해 주세요.',net:'연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.'};
 const S={res:'ok',err:'',busy:false};
+// 서버 모드(tools/server.js, 주소 ?srv=1): 로그인 · 처음 설정 · 관 목록을 실제 서버에서. 꺼져 있으면 null → 아래 시제품 흉내 그대로
+const SRV=window.hadaSrv;
+const MEERR={'초대받지 않음':LERR.nouser,'메일 확인 안 됨':'구글 계정의 메일 확인이 안 되어 들어올 수 없습니다.','초대받은 구글 계정으로 로그인해야 함':'초대받은 구글 계정으로 로그인해 주세요.','이미 로그인이 붙은 직원':'이 직원 자리에 이미 다른 계정이 붙어 있습니다. 원장님께 문의하세요.',net:LERR.net};
 ${MD}
 // 관리자 전용 · 처음 설정 — 실제: GET <서버>/functions/v1/academy-setup → {needed}, POST {code,name,owner,branches} (납품 지침 5단계).
 // 시제품: needed는 아래 [시제품] 스위치(G.noSetup)로 켜고 끄고, 설정 코드는 예시 값만 맞음. 매뉴얼 원본 = docs/manual/deploy.md(앱 매뉴얼 메뉴와 같은 파일)
 const SETUP_CODE='saebom-setup-example';
-const setupNeeded=()=>!G.noSetup&&!G.setupDone;
+const setupNeeded=()=>SRV?!!S.need:(!G.noSetup&&!G.setupDone);
 const SU={code:'',name:'',owner:'',brs:['본관'],err:'',busy:false};
-const SUERR={'설정 코드가 다름':'설정 코드가 맞지 않습니다. 서버를 올린 사람에게 받은 코드를 그대로 넣어 주세요(대소문자 구분).','학원 이름(1~60자)':'학원 이름을 넣어 주세요(60자까지).','원장 구글 메일 꼴':'원장 구글 메일을 확인해 주세요. 예: owner@example.test','관 이름(1~30자, 20개까지)':'관 이름은 1~30자로, 비우지 말고 넣어 주세요.','관 이름이 비었거나 겹침':'관 이름이 비었거나 겹칩니다.','이미 설정됨':'이 서버는 이미 설정되어 있습니다. 원장 계정으로 로그인하세요.'};
+const SUERR={'틀린 설정 코드가 너무 많아 잠김 — 하다에 연락':'설정 코드를 여러 번 틀려 잠겼습니다. 하다에 연락해 주세요.','서버에 설정 코드가 없음 — 납품 지침 2단계':'서버에 설정 코드가 아직 없습니다. 서버를 올린 사람에게 알려 주세요(납품 지침 2단계).','학원 이름이 비었음':'학원 이름을 넣어 주세요.','설정 코드가 다름':'설정 코드가 맞지 않습니다. 서버를 올린 사람에게 받은 코드를 그대로 넣어 주세요(대소문자 구분).','학원 이름(1~60자)':'학원 이름을 넣어 주세요(60자까지).','원장 구글 메일 꼴':'원장 구글 메일을 확인해 주세요. 예: owner@example.test','관 이름(1~30자, 20개까지)':'관 이름은 1~30자로, 비우지 말고 넣어 주세요.','관 이름이 비었거나 겹침':'관 이름이 비었거나 겹칩니다.','이미 설정됨':'이 서버는 이미 설정되어 있습니다. 원장 계정으로 로그인하세요.'};
 function setupRun(){ // 서버 setup.mjs와 같은 순서로 확인(시제품)
   const name=SU.name.trim(), owner=SU.owner.trim().toLowerCase(), brs=SU.brs.map(b=>b.trim());
   if(!setupNeeded()) return '이미 설정됨';
@@ -401,15 +404,15 @@ window.addEventListener('popstate',e=>{ const h=e.state; if(h&&h.hada&&IDS.index
 // 관 선택(C-S02): 로그인 뒤 관이 여러 개일 때만(하나면 paint에서 바로 들어감). 고른 관을 모든 화면 틀의 관 칸(cur)으로 넘김. -1 = 전체 관
 const PH={0:${JSON.stringify(PHOTOS.uri(PHOTOS.main))},1:${JSON.stringify(PHOTOS.uri(PHOTOS.second))}};   // 관 번호 → 외관 사진(없는 관은 파랑 바탕)
 const PH0=Object.assign({},PH); Object.assign(PH,G.phOwn||{});   // 시제품: 올린 사진은 이 브라우저에만(실제: 서버 저장소 + 관 정보 '외관 사진' 칸)
-const BRS=[[0,'본관','재원 42명 · 강사 6명','#E1EAFB','#2349A3'],[1,'2관','재원 28명 · 강사 4명','#DDF1E3','#1E6B3A'],[-1,'전체 관','모든 관 합계 · 재원 70명 · 강사 10명','#EFEEEB','#2E2D29']];
+let BRS=[[0,'본관','재원 42명 · 강사 6명','#E1EAFB','#2349A3'],[1,'2관','재원 28명 · 강사 4명','#DDF1E3','#1E6B3A'],[-1,'전체 관','모든 관 합계 · 재원 70명 · 강사 10명','#EFEEEB','#2E2D29']];
 const d=new Date(), TODAY=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function seenTxt(v){ if(!v) return ''; if(v===TODAY) return ' · 최근 접속 오늘'; const p=v.split('-'); return ' · 최근 접속 '+(+p[1])+'월 '+(+p[2])+'일'; }
 // 프로필: 앱 상단 틀(C-P03c)과 같은 자리·모양 — 높이 56 머리줄 가운데, 오른쪽 20, 펼침 메뉴 안에 로그아웃
 const PI=d=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"></path></svg>';
 function profHtml(){
-  return '<div class="g-top"><button type="button" class="g-prof" data-g="prof" aria-haspopup="menu" aria-expanded="'+(S.prof?'true':'false')+'" aria-label="내 프로필 메뉴"><span style="width:32px;height:32px;border-radius:50%;background:#2F4FA8;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">강</span><span style="font-size:13px;font-weight:500;white-space:nowrap">강하다</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6962" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div>'+
+  return '<div class="g-top"><button type="button" class="g-prof" data-g="prof" aria-haspopup="menu" aria-expanded="'+(S.prof?'true':'false')+'" aria-label="내 프로필 메뉴"><span style="width:32px;height:32px;border-radius:50%;background:#2F4FA8;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">강</span><span style="font-size:13px;font-weight:500;white-space:nowrap">'+esc(G.name||'강하다')+'</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6962" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div>'+
   (S.prof?'<button type="button" class="g-ov" data-g="profx" aria-label="메뉴 닫기"></button><div class="g-menu" role="menu" aria-label="내 프로필">'+
-  '<div style="display:flex;align-items:center;gap:12px;padding:10px 10px 12px"><span style="width:44px;height:44px;flex:none;border-radius:50%;background:#2F4FA8;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700">강</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.4"><span style="font-size:15px;font-weight:700">강하다</span><span style="font-size:12px;color:#6B6962;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(G.user||'')+'</span></span><span style="padding:2px 8px;border-radius:6px;background:#E1EAFB;color:#2349A3;font-size:12px;font-weight:500">관리자</span></div>'+
+  '<div style="display:flex;align-items:center;gap:12px;padding:10px 10px 12px"><span style="width:44px;height:44px;flex:none;border-radius:50%;background:#2F4FA8;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700">강</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.4"><span style="font-size:15px;font-weight:700">'+esc(G.name||'강하다')+'</span><span style="font-size:12px;color:#6B6962;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(G.user||'')+'</span></span><span style="padding:2px 8px;border-radius:6px;background:#E1EAFB;color:#2349A3;font-size:12px;font-weight:500">관리자</span></div>'+
   '<div style="margin:0 10px 6px;padding:8px 10px;border-radius:8px;background:#F7F7F5;font-size:12px;color:#6B6962;line-height:1.5">하다학원 · 관을 고르기 전<br>Google 계정으로 로그인됨</div>'+
   '<button type="button" role="menuitem" class="g-mi" data-g="profx">'+PI('M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z')+'내 프로필</button>'+
   '<button type="button" role="menuitem" class="g-mi" data-g="profx">'+PI('M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0')+'알림 설정</button>'+
@@ -428,7 +431,7 @@ function paint(){
   if(!G.user){
     const HERO='<aside class="g-hero"><div class="g-logo">'+LOGO+'</div><div class="g-pitch"><div class="g-h1">학원의 하루를<br>한 화면에서.</div><div class="g-sub">수업 · 출결 · 학부모 안내를 하나로 관리합니다.</div><ul class="g-feat"><li><span class="g-fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 16l2 2 4-4"></path></svg></span><span><b>출결 · 보강</b><span>등원 확인부터 보강 배정까지 한 번에</span></span></li><li><span class="g-fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"></path></svg></span><span><b>수업 · 학습</b><span>클래스별 시간표와 진도 · 학습 기록</span></span></li><li><span class="g-fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span><span><b>학부모 안내</b><span>알림톡 · 리포트는 담당자가 확인하고 보냅니다</span></span></li></ul></div><div class="g-foot">하다랩 · 학원관리</div></aside>';
     const need=setupNeeded();
-    const PROTO='<div class="g-proto"><span>시제품 · 원장이 없는 새 서버</span><button type="button" class="g-sw" role="switch" aria-checked="'+(need?'true':'false')+'" aria-label="시제품: 원장이 없는 새 서버" data-g="proto"></button></div>';
+    const PROTO=SRV?'':'<div class="g-proto"><span>시제품 · 원장이 없는 새 서버</span><button type="button" class="g-sw" role="switch" aria-checked="'+(need?'true':'false')+'" aria-label="시제품: 원장이 없는 새 서버" data-g="proto"></button></div>';
     if(S.view==='read'){ manLoad();
       const body=MAN.txt===undefined?'<p style="color:#6B6962;font-size:14px">배포 매뉴얼을 읽는 중…</p>':MAN.txt===null?'<div role="alert" class="g-err">배포 매뉴얼을 읽지 못했습니다. 원본: docs/manual/deploy.md</div>':mdHtml(mdBlocks(MAN.txt));
       gEl.innerHTML='<div class="g-split">'+HERO+'<div class="g-side g-tall"><span class="g-tag">배포 매뉴얼 · 앱 매뉴얼 메뉴와 같은 파일</span><article class="g-read" aria-label="배포 매뉴얼"><div class="g-read-top"><button type="button" class="g-link" data-g="'+(S.back||'setup')+'">'+SI(I_BACK)+(S.back==='login'?'로그인으로':'처음 설정으로')+'</button><span style="flex:1"></span><a class="g-link" href="https://github.com/hada-notion/hada-v3-design/blob/main/docs/manual/deploy.md" target="_blank" rel="noopener">'+SI(I_BOOK)+'원본 deploy.md</a></div>'+body+'</article></div></div>';
@@ -439,7 +442,7 @@ function paint(){
       '<div style="align-self:stretch;display:flex;flex-direction:column;gap:6px"><div style="font-size:22px;font-weight:700">처음 설정</div><div style="font-size:14px;color:#6B6962;line-height:1.6">원장이 아직 없는 새 서버에서 한 번만 합니다. 학원 이름과 원장 구글 메일을 넣으면, 그 메일로 원장이 로그인할 수 있습니다.</div></div>'+
       (done?'<div class="g-card"><div role="status" class="g-ok">설정했습니다 — '+esc(SU.name.trim())+' · 원장 '+esc(SU.owner.trim().toLowerCase())+' · 관 '+esc(SU.brs.map(b=>b.trim()).join(', '))+'</div><div style="font-size:13px;color:#2E2D29;line-height:1.7">이제 원장이 그 구글 메일로 로그인합니다. 직원은 로그인 뒤 설정 › 권한에서 초대합니다. 이 서버의 관리자 전용 버튼은 더 나오지 않습니다.</div><button type="button" class="g-pri" data-g="login-back">로그인 화면으로</button></div>':
       '<form class="g-card" data-g-form="setup" novalidate>'+
-      '<div class="g-fld"><label for="su-code">설정 코드</label><input id="su-code" class="g-in" type="password" autocomplete="off" value="'+esc(SU.code)+'" data-su="code"><span class="g-help">서버를 올린 사람이 원장에게만 알려 준 코드(16자 이상). 시제품 코드: '+SETUP_CODE+'</span></div>'+
+      '<div class="g-fld"><label for="su-code">설정 코드</label><input id="su-code" class="g-in" type="password" autocomplete="off" value="'+esc(SU.code)+'" data-su="code"><span class="g-help">서버를 올린 사람이 원장에게만 알려 준 코드(16자 이상).'+(SRV?'':' 시제품 코드: '+SETUP_CODE)+'</span></div>'+
       '<div class="g-fld"><label for="su-name">학원 이름</label><input id="su-name" class="g-in" type="text" maxlength="60" placeholder="하다학원" value="'+esc(SU.name)+'" data-su="name"></div>'+
       '<div class="g-fld"><label for="su-owner">원장 구글 메일</label><input id="su-owner" class="g-in" type="email" placeholder="owner@example.test" value="'+esc(SU.owner)+'" data-su="owner"><span class="g-help">원장이 로그인할 구글 계정(Gmail). 원장은 한 명입니다.</span></div>'+
       '<div class="g-fld"><span id="su-brl">관 이름</span><div class="g-brs" role="group" aria-labelledby="su-brl">'+SU.brs.map((b,i)=>'<span class="g-br"><input type="text" maxlength="30" aria-label="관 이름 '+(i+1)+'" value="'+esc(b)+'" data-su="br" data-i="'+i+'">'+(SU.brs.length>1?'<button type="button" aria-label="'+esc(b||'빈 관')+' 빼기" data-g="br-del" data-i="'+i+'">×</button>':'')+'</span>').join('')+'<button type="button" class="g-add" data-g="br-add">+ 관 추가</button></div><span class="g-help">관이 하나면 그대로 두면 됩니다. 나중에 설정에서 늘릴 수 있습니다.</span></div>'+
@@ -459,18 +462,41 @@ function paint(){
   }
   const last=G.lastBr==null?0:G.lastBr; const list=BRS.slice().sort((a,b)=>(b[0]===last)-(a[0]===last));
   const phs=BRS.filter(b=>PH[b[0]]); if(phs.length&&!phs.some(b=>b[0]===S.ph)) S.ph=(phs.find(b=>b[0]===last)||phs[0])[0];
-  gEl.innerHTML='<div class="g-split"><aside class="g-hero'+(phs.length?' g-photo':'')+'">'+phs.map(b=>'<div class="g-ph'+(b[0]===S.ph?' on':'')+'" data-ph="'+b[0]+'" style="background-image:url(&quot;'+PH[b[0]]+'&quot;)"></div>').join('')+(phs.length?'<div class="g-shade"></div>':'')+phBtn()+'<div class="g-logo">'+LOGO+'</div><div class="g-pitch"><div class="g-hi">강하다님, 어서 오세요</div><div class="g-h1">하다학원</div>'+
-  '<div class="g-stats"><div class="g-stat"><b>'+BRS.filter(b=>b[0]>=0).length+'</b><span>관</span></div><div class="g-stat"><b>70</b><span>재원생</span></div><div class="g-stat"><b>10</b><span>강사</span></div></div></div><div class="g-bot"><div class="g-foot">하다랩 · 학원관리</div>'+(phs.length?'<div class="g-cap"><span class="g-capt">'+esc((BRS.find(b=>b[0]===S.ph)||[])[1]||'')+' 외관</span><span class="g-dots">'+phs.map(b=>'<i class="'+(b[0]===S.ph?'on':'')+'" data-ph="'+b[0]+'"></i>').join('')+'</span></div>':'')+'</div></aside>'+
+  gEl.innerHTML='<div class="g-split"><aside class="g-hero'+(phs.length?' g-photo':'')+'">'+phs.map(b=>'<div class="g-ph'+(b[0]===S.ph?' on':'')+'" data-ph="'+b[0]+'" style="background-image:url(&quot;'+PH[b[0]]+'&quot;)"></div>').join('')+(phs.length?'<div class="g-shade"></div>':'')+phBtn()+'<div class="g-logo">'+LOGO+'</div><div class="g-pitch"><div class="g-hi">'+esc(G.name||'강하다')+'님, 어서 오세요</div><div class="g-h1">하다학원</div>'+
+  '<div class="g-stats"><div class="g-stat"><b>'+BRS.filter(b=>b[0]>=0).length+'</b><span>관</span></div>'+(SRV?'':'<div class="g-stat"><b>70</b><span>재원생</span></div><div class="g-stat"><b>10</b><span>강사</span></div>')+'</div></div><div class="g-bot"><div class="g-foot">하다랩 · 학원관리</div>'+(phs.length?'<div class="g-cap"><span class="g-capt">'+esc((BRS.find(b=>b[0]===S.ph)||[])[1]||'')+' 외관</span><span class="g-dots">'+phs.map(b=>'<i class="'+(b[0]===S.ph?'on':'')+'" data-ph="'+b[0]+'"></i>').join('')+'</span></div>':'')+'</div></aside>'+
   '<div class="g-side"><span class="g-tag">관 선택 · 관이 여러 개일 때만 (하나면 건너뜀)</span>'+
   '<div style="width:440px;display:flex;flex-direction:column;gap:16px"><div><div class="g-nar" style="font-size:13px;font-weight:500;color:#6B6962;margin-bottom:4px">하다학원</div><div style="font-size:22px;font-weight:700">어느 관으로 들어갈까요?</div><div style="font-size:13px;color:#6B6962;margin-top:4px">마지막으로 쓴 관이 맨 위에 옵니다.</div></div>'+
   list.map(([v,name,meta,bg,ink])=>'<button type="button" class="g-aca'+(v===last?' on':'')+'" data-g="br" data-v="'+v+'"><span class="g-ini" style="background:'+bg+';color:'+ink+'">'+esc(name.slice(0,1))+'</span><span style="flex:1;display:flex;flex-direction:column;line-height:1.4"><span style="font-size:15px;font-weight:700">'+esc(name)+'</span><span style="font-size:13px;color:#6B6962">'+esc(meta)+seenTxt((G.seenBr||{})[v])+'</span></span><span style="color:#6B6962" aria-hidden="true">›</span></button>').join('')+
   '<div style="font-size:12px;color:#6B6962;line-height:1.6">고르면 그 관으로 열립니다. 들어간 뒤에는 왼쪽 위 학원 칸에서 관을 바꿀 수 있습니다.</div></div></div></div>'+
   profHtml();
 }
-function logout(){ S.prof=false; G.user=null; G.br=null; save(); paint(); }
+function logout(){ S.prof=false; G.user=null; G.br=null; save(); if(SRV){ SRV.logout(); window.hadaMe=null; } paint(); }
+// 서버 모드 시작: 돌아온 주소 처리 → 세션 있으면 me(첫 me에 초대를 받아 직원이 됨) → 관 목록을 서버 관 이름으로
+function srvBoot(){
+  G.user=null; S.busy=true; paint();
+  SRV.setupNeeded().then(n=>{ S.need=n; if(!G.user) paint(); },()=>{});
+  SRV.session().then(({s,err})=>{
+    if(err){ S.busy=false; S.err=MEERR[err]||err; paint(); return; }
+    if(!s){ S.busy=false; paint(); return; }
+    return SRV.call({op:'me'}).then(m=>{ S.busy=false;
+      if(!m||!m.ok){ const w=m&&m.why; if(w!=='로그인 정보 없음') S.err=MEERR[w]||'로그인을 확인하지 못했습니다. 다시 시도해 주세요.'; SRV.logout(); paint(); return; }
+      const PAL=[['#E1EAFB','#2349A3'],['#DDF1E3','#1E6B3A'],['#FDEBD9','#8A4A0B'],['#F0E6F7','#6B3A8A']];
+      const names=m.branch_names||[];
+      BRS=names.map((b,i)=>[i,b.name,'',PAL[i%PAL.length][0],PAL[i%PAL.length][1]]);
+      if(names.length>1) BRS.push([-1,'전체 관','모든 관 합계','#EFEEEB','#2E2D29']);
+      if(G.br!=null&&!BRS.some(b=>b[0]===G.br)) G.br=null;
+      const md=s.user.user_metadata||{};
+      G.user=s.user.email; G.name=md.full_name||md.name||String(s.user.email).split('@')[0]; G.role=m.role;
+      window.hadaMe={role:m.role, branches:names, staff:m.staff, email:s.user.email};
+      if(!names.length){ S.err='볼 수 있는 관이 없습니다. 원장님께 문의하세요.'; G.user=null; SRV.logout(); paint(); return; }
+      paint(); if(m.joined) toast('환영합니다 — '+(m.role||'직원')+'으로 들어왔습니다.');
+    });
+  });
+}
 window.hadaLogout=logout;
 window.hadaResetScreen=()=>{ Object.keys(localStorage).filter(k=>k.indexOf('hada-v3-screen')===0||k===CKEY||k==='hada-v3-enr').forEach(k=>localStorage.removeItem(k)); location.reload(); };
 gEl.addEventListener('click',e=>{const t=e.target.closest('[data-g]'); if(!t) return; const a=t.dataset.g;
+  if(a==='login'&&SRV){ if(S.busy) return; S.err=''; S.busy=true; paint(); SRV.login().then(r=>{ if(r&&r.error){ S.busy=false; S.err=LERR.net; paint(); } },()=>{ S.busy=false; S.err=LERR.net; paint(); }); return; }   // 구글로 넘어갔다가 이 주소로 돌아옴 → srvBoot
   if(a==='login'){ if(S.busy) return; S.err=''; S.busy=true; paint(); setTimeout(()=>{S.busy=false; if(S.res!=='ok'){S.err=LERR[S.res]; paint(); return;} G.user='example@hada.test'; save(); paint();},600); }
   if(a==='logout') logout();
   if(a==='prof'){ S.prof=!S.prof; paint(); if(S.prof){ const f=gEl.querySelector('.g-mi'); if(f) f.focus(); } }
@@ -487,6 +513,13 @@ gEl.addEventListener('click',e=>{const t=e.target.closest('[data-g]'); if(!t) re
 gEl.addEventListener('input',e=>{ const k=e.target.dataset&&e.target.dataset.su; if(!k) return; if(k==='br') SU.brs[+e.target.dataset.i]=e.target.value; else SU[k]=e.target.value; });
 gEl.addEventListener('submit',e=>{ if(!e.target.matches('[data-g-form="setup"]')) return; e.preventDefault(); if(SU.busy) return;
   SU.err=''; SU.busy=true; paint();
+  if(SRV){ const brs=SU.brs.map(b=>b.trim()).filter(Boolean);
+    SRV.setup({code:SU.code, name:SU.name.trim(), owner:SU.owner.trim().toLowerCase(), branches:brs.length?brs:['본관']}).then(r=>{ SU.busy=false;
+      if(r&&r.ok){ S.need=false; S.view='done'; paint(); return; }
+      const w=(r&&r.why)||'확인하지 못함'; if(w==='이미 설정됨'){ S.need=false; S.view=''; S.err=SUERR[w]; paint(); return; }
+      SU.err=SUERR[w]?w:'설정을 저장하지 못했습니다('+w+'). 다시 시도해 주세요.'; paint(); const a=gEl.querySelector('[role="alert"]'); if(a) a.scrollIntoView({block:'nearest'}); },
+      ()=>{ SU.busy=false; SU.err='연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.'; paint(); });
+    return; }
   setTimeout(()=>{ SU.busy=false; const why=setupRun(); if(why){ SU.err=why; paint(); const a=gEl.querySelector('[role="alert"]'); if(a) a.scrollIntoView({block:'nearest'}); return; } G.setupDone=true; save(); S.view='done'; paint(); }, why0());
 });
 function why0(){ return SU.code===SETUP_CODE?600:1000; }   // 서버도 코드가 틀리면 1초 늦게 답함
@@ -533,10 +566,10 @@ const phOver=e=>{ const t=e.target.closest&&e.target.closest('.g-aca[data-g="br"
 const phOut=e=>{ const t=e.target.closest&&e.target.closest('.g-aca[data-g="br"]'); if(t && !(e.relatedTarget&&t.contains(e.relatedTarget))) phHold=false; };
 gEl.addEventListener('mouseover',phOver); gEl.addEventListener('focusin',phOver); gEl.addEventListener('mouseout',phOut); gEl.addEventListener('focusout',phOut);
 setInterval(()=>{ if(phHold||Date.now()<phPause||gEl.querySelector('.g-phbtn:hover,.g-phbtn:focus')||gEl.hidden||!gEl.querySelector('.g-ph')||matchMedia('(prefers-reduced-motion: reduce)').matches) return; const k=Object.keys(PH).map(Number); setPh(k[(k.indexOf(S.ph)+1)%k.length]); },5000);
-show(cur); paint();
+show(cur); if(SRV) srvBoot(); else paint();
 })();
 </script>`;
-const page = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>하다 학원관리 v3 · 프로토타입</title>${helm}${css}</head><body><div id="out">${frames}</div>${gate}${MOTION}</body></html>`;
+const page = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>하다 학원관리 v3 · 프로토타입</title>${helm}${css}</head><body><div id="out">${frames}</div><script>${fs.readFileSync(path.join(__dirname, "server.js"), "utf8")}</script>${gate}${MOTION}</body></html>`;
 fs.writeFileSync(OUT, page); console.log("ok", page.length, SCREENS.map(([id]) => id).join(","));
 // 모바일 1차(과제 261208-v3모바일1차): 좁은 폭(767 이하)에서만 하단 탭 층을 덧붙임 — 데스크톱 화면은 그대로(tools/mobile.cjs · mobile.js · mobile.css)
 require("./mobile.cjs")(OUT, MENU21);

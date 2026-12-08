@@ -1,0 +1,56 @@
+// 서버 모드(입구 전용) — 로그인 · 처음 설정 · me · 창구 부르기를 실제 서버(academy-management)에 붙임.
+// 켜기: 주소에 ?srv=1 (이 브라우저에 기억), 끄기: ?srv=0. 꺼져 있으면 window.hadaSrv = null → 입구는 시제품 그대로.
+// 칸 · 문구 원본 = academy-management-v3 docs/화면-창구-연결.md. 키는 공개용(publishable) — 비밀값 아님.
+// 화면(iframe, 같은 주소)은 parent.hadaSrv.call({op:…})로 부름.
+window.hadaSrv = (function () {
+  var FLAG = 'hada-v3-srv';
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.get('srv') === '1') localStorage.setItem(FLAG, '1');
+    if (q.get('srv') === '0') localStorage.removeItem(FLAG);
+    if (localStorage.getItem(FLAG) !== '1') return null;
+  } catch (e) { return null; }
+  var BASE = 'https://twczhsxybkcvjkdfdxvs.supabase.co', KEY = 'sb_publishable_Ha19iV4Th5SNRkKZSNtLdw_QBjIHU49';
+  var sb = null, ready = null;
+  function load() {
+    if (!ready) ready = new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js';
+      s.onload = function () { sb = window.supabase.createClient(BASE, KEY, { auth: { flowType: 'pkce', persistSession: true, detectSessionInUrl: true, storageKey: 'hada-v3-auth' } }); res(sb); };
+      s.onerror = function () { ready = null; rej(new Error('net')); };
+      document.head.appendChild(s);
+    });
+    return ready;
+  }
+  function j(r) { return r.json().catch(function () { return { ok: false, why: '확인하지 못함' }; }); }
+  // 구글에서 돌아온 주소의 거절 문구(초대 안 된 계정 등) — 읽고 주소에서 지움
+  // keys: 지울 칸(code는 supabase-js가 세션으로 바꾼 뒤에만 지움)
+  function takeUrlError(keys) {
+    var h = new URLSearchParams(String(location.hash).replace(/^#/, '')), q = new URLSearchParams(location.search);
+    var msg = q.get('error_description') || h.get('error_description');
+    if (keys.some(function (k) { return q.has(k); }) || h.get('error_description')) {
+      keys.forEach(function (k) { q.delete(k); });
+      var qs = q.toString();
+      history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + (h.get('error_description') ? '' : location.hash));
+    }
+    return msg ? msg.replace(/\+/g, ' ') : '';
+  }
+  return {
+    on: true,
+    setupNeeded: function () { return fetch(BASE + '/functions/v1/academy-setup', { headers: { apikey: KEY } }).then(j).then(function (x) { return !!(x && x.ok && x.needed); }); },
+    setup: function (body) { return fetch(BASE + '/functions/v1/academy-setup', { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(j); },
+    login: function () { return load().then(function () { return sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } }); }); },
+    // 세션 준비(돌아온 주소의 code 교환 포함) → 세션 또는 null
+    session: function () {
+      var err = takeUrlError(['error', 'error_code', 'error_description']);
+      return load().then(function () { return sb.auth.getSession(); }).then(function (r) { takeUrlError(['code']); return { s: r.data.session, err: err }; }, function () { return { s: null, err: err || 'net' }; });
+    },
+    call: function (op) {
+      return load().then(function () { return sb.auth.getSession(); }).then(function (r) {
+        var s = r.data.session; if (!s) return { ok: false, why: '로그인 정보 없음' };
+        return fetch(BASE + '/functions/v1/academy-window', { method: 'POST', headers: { authorization: 'Bearer ' + s.access_token, apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify(op) }).then(j);
+      }, function () { return { ok: false, why: 'net' }; });
+    },
+    logout: function () { return load().then(function () { return sb.auth.signOut(); }).catch(function () {}); },
+  };
+})();
