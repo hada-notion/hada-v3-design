@@ -1128,7 +1128,7 @@ if(ID==='stats'){
 /* 좁은 폭 A안(대표 261208): 보조창(본문 안 aside)을 뺀 본문이 FITMIN보다 좁으면 채팅을 아이콘 줄로 접고(chatAuto),
    보조창이 닫히거나 넓어지면 다시 폄. 접힌 채팅을 사람이 다시 열면 보조창을 열고 닫기 전까지 그대로 둠. 모든 화면 같은 규칙 */
 const FITMIN=680; let fitT=null, userOpen=false, lastDw=false;
-const fitChat=()=>{ const st=comp.state; if(!('chat' in st)) return;
+const fitChat=()=>{ const st=comp.state; if(!('chat' in st)) return; if(typeof comp.frFit==='function') return; /* 새 기본 틀 화면은 틀 안 규칙(frFit)이 맡음 */
   const main=document.querySelector('#out>div:first-child>div[style*="grid-column:2;grid-row:3"]'); if(!main) return;
   const mw=main.getBoundingClientRect().width; let dw=0; main.querySelectorAll('aside').forEach(a=>{ if(a.offsetParent) dw=Math.max(dw,a.getBoundingClientRect().width); });
   if((dw>0)!==lastDw){ userOpen=false; lastDw=dw>0; }
