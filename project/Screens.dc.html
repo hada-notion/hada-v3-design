@@ -1381,7 +1381,7 @@ class Component extends DCLogic {
     ]; }
   // 설정 줄 버튼: 아이콘 + 글자, 바뀐 도구는 주황 + 개수. 누르면 그 도구 팝오버가 버튼 아래(오른쪽 끝 맞춤)
   sbTools(accent) { const st = this.state, CF = this.cfgOf(), D = this.dirtyOf();
-    return [{ label: '필터', i: 1, icon: 'M22 3H2l8 9.5V19l4 2v-8.5z' }, { label: '정렬', i: 2, icon: 'M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4' }, { label: '그룹화', i: 6, icon: 'M12 2 2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5' }, { label: '숨기기', i: 3, icon: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' }, { label: '레이아웃', i: 4, icon: this.icn()[this.nvw(CF.vw).mode === 1 ? 'card' : 'tbl'] }]
+    return [{ label: '필터', i: 1, icon: 'M22 3H2l8 9.5V19l4 2v-8.5z' }, { label: '정렬', i: 2, icon: 'M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4' }, { label: '그룹화', i: 6, icon: 'M12 2 2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5' }, { label: '숨기기', i: 3, icon: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' }, { label: '레이아웃', i: 4, icon: [this.icn().tbl, this.icn().card, 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'][this.nvw(CF.vw).mode] || this.icn().tbl }]   /* 레이아웃 단추 = 지금 보기 방식 모양(표 · 카드 · 목록) */
       .filter((b) => !this.isChart(st.stab || 0) || b.i === 1)
       .map((b) => { const i = b.i, cnt = i === 1 ? CF.fl.rules.length : (i === 2 ? CF.so.length : (i === 6 ? CF.gr.length : 0)), open = st.pop === 't' + i, dty = !!D['t' + i];
         return Object.assign({}, b, { k: 't' + i, on: open ? 'true' : 'false', dty: dty ? '1' : '0', bg: dty ? '#FDEBD9' : (open ? '#E8EDF8' : 'transparent'), ink: dty ? '#8A4A0B' : (open || cnt > 0 ? accent : '#2E2D29'), cOn: cnt > 0, cnt: String(cnt), pick: (e) => this.popFrom(e, 't' + i) }); }); }
