@@ -1,19 +1,55 @@
   // ── 학생 화면 서버 모드(tools/srv-stu.js, build-app INJ stu) — 보기 '학생목록' ──
-  // 맡는 칸: 이름 · 관 · 생년월일 · 문의일 · 학생번호(학생 연락처) · 보류, 상태는 서버 계산 그대로. 보호자 · 기록 · 등록 탭은 여기서 다루지 않음.
+  // 맡는 칸: 이름 · 생년월일 · 문의일 · 학생번호(학생 연락처) · 보류 · 보호자 번호(어머니 · 아버지 · 기타) · 우선 연락, 상태는 서버 계산 그대로.
+  // 관은 새 학생일 때만 고름(옮기기는 서버가 따로). 기록 · 등록 탭은 여기서 다루지 않음.
   // 서버에 없는 칸(학교 · 학년 · 성별 · 주소 · 형제/자매 · 문의 경로 · 희망 시작일)은 서버 모드 보조창에서 숨김.
   srvSlice() { return '학생목록'; }
   // 서버 줄 → 학생 표 줄. ex = [성별, 생년월일, 학생 연락처, 보호자 연락처, 우선 연락, 문의일, 문의 경로, 희망 시작일, 주소, 형제/자매]
   srvStu(x) {
     const C = x.cells || {}, T = (k) => this.srvT(C[k]), ds = (k) => { const y = this.srvYmd(T(k)); return y ? y.replace(/-/g, '/') : ''; }, h = C['보류'] ? C['보류'].v : false;
+    // 보호자 연락처(보호자관계 · 번호 · 우선이 같은 차례): 어머니 · 아버지는 그대로, 그 밖의 관계는 첫 하나를 '기타'로
+    const it = (k) => (C[k] && C[k].many ? C[k].items || [] : []), P = it('보호자번호'), Q = it('보호자우선'), G = {}, gp = {}; let rel = '', pr = '', pp = '';
+    it('보호자관계').forEach((y, i) => { const rv = String(y.v || ''), K = rv === '어머니' || rv === '아버지' ? rv : '기타'; if (G[K]) return;
+      const p = P[i] || {}, q = Q[i] || {}; G[K] = { rel: rv, relS: y.src, ph: p.v == null ? null : String(p.v), phS: p.src, pri: String(q.v) === 'true', priS: q.src };
+      gp[K] = G[K].ph || ''; if (K === '기타') rel = rv; if (G[K].pri) { pr = K; pp = gp[K]; } });
+    const gid = C['보호자'] ? C['보호자'].v || null : null;
     return { k0: 'srv:' + x.row, sid: x.row, srv: C, st0: T('상태'), name: T('이름'), school: '', grade: '', reg: '', att: '', enr: [], regCount: 0, hold: h === true || h === 'true',
-      f: { '관': T('관') }, ex: ['', ds('생년월일'), T('학생번호'), '', '', ds('문의일'), '', '', '', ''] };
+      gid, gc: G, gp, rel, pr, f: { '관': T('관') }, ex: ['', ds('생년월일'), T('학생번호'), pp, pr === '기타' ? rel : pr, ds('문의일'), '', '', '', ''] };
+  }
+  // 보호자 번호 · 우선 연락 고치기 → 서버 일(차례대로). 보호자가 없으면 보호자를 만들고 학생에 이음(창구 문서 5-4)
+  srvGpSteps(r, e, O0) {
+    const GK = this.GK(), G = r.gc || {}, gp = e.gp || {}, gp0 = O0.gp || {}, S = [], ctx = { gid: r.gid }, br = this.srvBrId((r.f || {})['관']);
+    const call = (op) => this.srvCall(op), tx = (v) => String(v || '').trim();
+    const relOf = (K) => (K === '기타' ? tx(e.rel) || '기타' : K);
+    const old = GK.map((K) => G[K]).find((c) => c && c.pri), prK0 = GK.includes(O0.pr) ? O0.pr : (O0.pr ? '기타' : '');
+    // 우선을 고르지 않았고 우선이 아무도 없으면 화면처럼 번호가 있는 첫 보호자가 우선
+    const prK = GK.includes(e.pr) ? e.pr : (e.pr ? '기타' : (old ? '' : GK.find((K) => tx(gp[K])) || ''));
+    // 우선 연락을 옮기면 옛 우선부터 끔(보호자마다 우선은 하나)
+    if (prK !== prK0 && old && old !== G[prK]) S.push(() => call({ op: 'edit', src: old.priS, value: 'false', expect: 'true' }));
+    GK.forEach((K) => {
+      const nv = tx(gp[K]), ov = tx(gp0[K]), c = G[K];
+      if (c) {
+        if (nv !== ov) S.push(() => call({ op: 'edit', src: c.phS, value: nv || null, expect: c.ph }));
+        if (K === '기타' && tx(e.rel) !== tx(O0.rel) && tx(e.rel) && c.relS) S.push(() => call({ op: 'edit', src: c.relS, value: tx(e.rel), expect: c.rel }));
+        if (prK === K && prK !== prK0 && !c.pri) S.push(() => call({ op: 'edit', src: c.priS, value: 'true', expect: 'false' }));
+        return;
+      }
+      if (!nv) return;
+      S.push(() => (ctx.gid ? Promise.resolve({ ok: true }) : !br ? Promise.resolve({ ok: false, why: '학생의 관을 알 수 없어 보호자를 만들지 못했습니다' })
+        : call({ op: 'create', items: [{ t: 'guardians', values: { branch_id: br } }] }).then((x) => { if (!x.ok) return x; ctx.gid = ((x.made || [])[0] || {}).id;
+          return call({ op: 'edit', src: { t: 'students', id: r.sid, c: 'guardian_id' }, value: ctx.gid, expect: null }); })));
+      S.push(() => { const V = { guardian_id: ctx.gid, relation: relOf(K), phone: nv }; if (prK === K && (!old || prK !== prK0)) V.is_primary = 'true';
+        return call({ op: 'create', items: [{ t: 'guardian_contacts', values: V }] }); });
+    });
+    return S;
   }
   static {
     const HIDE = ['school', 'grade', 'gender', 'addr', 'sib', 'src', 'want'];
     this.srvWrap(Object.assign(this.srvCommon(), {
       stuData0() { return this.srvRows0().map((x) => this.srvStu(x)); },
       // 브라우저에만 있던 학생(시제품 때 추가 · 복제)은 서버 모드에서 빼고, 상태는 서버가 계산한 값
-      stuData(o) { return o.call(this).filter((r) => r.sid || r.draft).map((r) => (r.sid && r.st0 ? Object.assign({}, r, { status: r.st0 }) : r)); },
+      // 서버 상태 → 탭: 재원 · (다른 관) 재원 · 휴원 = 재원, 재원 아님(다니는 등록 없음) = 신규문의, 등록 보류 그대로
+      stuData(o) { const tab = (s) => (s === '등록 보류' ? s : s === '휴원' || /재원$/.test(s) && s !== '재원 아님' ? '재원' : '신규문의');
+        return o.call(this).filter((r) => r.sid || r.draft).map((r) => (r.sid && r.st0 ? Object.assign({}, r, { status: tab(r.st0) }) : r)); },
       edBuild(o, r) { const ed = o.call(this, r); if (!r || !r.sid) return ed; delete ed.orig; ed.br = (r.f || {})['관'] || ''; ed.orig = JSON.stringify(ed); return ed; },
       // 고친 칸만 edit으로(값은 글자 또는 null, 참/거짓은 'true' · 'false')
       edCommit(o) {
@@ -22,18 +58,22 @@
         if (!this.edDirty()) { this.setState({ ed: null, nwu: null }); this.flash('바뀐 것이 없습니다'); return; }
         const O0 = JSON.parse(e.orig || '{}'), C = r.srv || {}, J = [], put = (col, val) => J.push({ c: C[col], col, val }), nm = String(e.name || '').trim();
         if (nm && nm !== O0.name) put('이름', nm);
-        if (e.br !== O0.br) { const id = this.srvBrId(e.br); if (id) put('관', id); }
+        // 관 옮기기는 서버가 칸 고치기로 하지 않음(관 관리자 동작으로 따로) — 화면에서 미리 알림, 다른 칸은 저장
+        const brMv = e.br !== O0.br;
         if (e.bd !== O0.bd) put('생년월일', this.srvYmd(e.bd));
         if (e.iq !== O0.iq) put('문의일', this.srvYmd(e.iq));
         if (e.sp !== O0.sp) put('학생번호', String(e.sp || '').trim() || null);
         if (e.noEnr && !!e.hold !== !!O0.hold) put('보류', e.hold ? 'true' : 'false');
+        const GS = this.srvGpSteps(r, e, O0);
         this.setState({ ed: null, nwu: null });
-        if (!J.length) { this.notice('이 칸은 아직 서버에 저장하지 않습니다'); return; }
-        this.srvEdits(J, (nm || r.name) + ' 정보를 저장했습니다');
+        const say = brMv ? ' · 관 옮기기는 아직 여기서 하지 않습니다' : '';
+        if (!J.length && !GS.length) { this.notice(brMv ? '관 옮기기는 아직 여기서 하지 않습니다' : '이 칸은 아직 서버에 저장하지 않습니다'); return; }
+        this.srvEdits(J, (nm || r.name) + ' 정보를 저장했습니다' + say, GS);
       },
       // [저장]: 원래 확인(이름 · 번호 · 날짜 꼴)을 그대로 거친 뒤, 브라우저 줄 대신 create로 보냄. 거절되면 적은 것을 다시 열어 둠
       nwCommit(o) {
         const nid = this.state.nwId; if (!nid) return o.call(this);
+        if (this._srvBusy) { this.notice('저장하는 중입니다 · 잠시만 기다려 주세요'); return; }
         o.call(this);
         const LX = this.state.lx || {}, b = (LX.add || []).find((x) => x.nid === nid && !x.draft); if (!b) return;
         const hold = !!(LX.hold || {})[nid], L2 = JSON.parse(JSON.stringify(LX));
@@ -45,11 +85,17 @@
         if (!br) { reopen('볼 수 있는 관이 없어 추가하지 못했습니다'); return; }
         const V = { name: b.name, branch_id: br.id }, bd = this.srvYmd(b.bd), iq = this.srvYmd(b.iq), sp = String(b.sp || '').trim();
         if (bd) V.birth = bd; if (iq) V.inquired_on = iq; if (sp) V.phone = sp; if (hold) V.on_hold = 'true';
-        this.notice('저장하는 중…');
-        this.srvCall({ op: 'create', items: [{ t: 'students', values: V }] }).then((r) => {
-          if (!r.ok) { reopen(this.srvSay(r.why)); return; }
-          const id = ((r.made || [])[0] || {}).id;
-          this.srvLoad().then(() => { const i = this.stuData().findIndex((x) => x.sid === id); if (i >= 0) this.setState({ row: i, none: false, aside: true, dtab: 0 }); this.notice(b.name + this.josa(b.name, '을', '를') + ' 추가했습니다'); });
+        // 보호자 번호를 적었으면 보호자 + 연락처를 같은 묶음으로(하나라도 틀리면 모두 되돌림). 우선 연락 = 고른 관계
+        const GK = this.GK(), gp = b.gp || {}, IT = [];
+        const gs = GK.filter((K) => String(gp[K] || '').trim()), pk = GK.includes(b.pr) ? b.pr : (b.pr ? '기타' : gs[0] || '');
+        if (gs.length) { IT.push({ t: 'guardians', as: 'g', values: { branch_id: br.id } }); V.guardian_id = '$g';
+          gs.forEach((K) => { const cv = { guardian_id: '$g', relation: K === '기타' ? String(b.rel || '').trim() || '기타' : K, phone: String(gp[K]).trim() }; if (K === pk) cv.is_primary = 'true'; IT.push({ t: 'guardian_contacts', values: cv }); }); }
+        IT.push({ t: 'students', as: 's', values: V });
+        this._srvBusy = 1; this.notice('저장하는 중…');
+        this.srvCall({ op: 'create', items: IT }).then((r) => {
+          if (!r.ok) { this._srvBusy = 0; reopen(this.srvSay(r.why)); return; }
+          const id = ((r.made || []).find((m) => m.t === 'students') || {}).id;
+          this.srvLoad().then(() => { this._srvBusy = 0; const i = this.stuData().findIndex((x) => x.sid === id); if (i >= 0) this.setState({ row: i, none: false, aside: true, dtab: 0 }); this.notice(b.name + this.josa(b.name, '을', '를') + ' 추가했습니다'); });
         });
       },
       holdSet(o, r, on) { if (!r || !r.sid) return o.call(this, r, on); this.setState({ mm: null }); this.srvEdits([{ c: (r.srv || {})['보류'], col: '보류', val: on ? 'true' : 'false' }], "'" + r.name + "' · " + (on ? '등록 보류로 옮겼습니다' : '신규문의로 되돌렸습니다')); },

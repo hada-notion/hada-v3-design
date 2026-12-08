@@ -17,10 +17,13 @@
         if (!this.edDirty()) { this.setState({ ed: null, nwu: null }); return; }
         const O0 = JSON.parse(e.orig || '{}'), C = r.srv || {}, J = [], nm = String(e.name || '').trim();
         if (nm && nm !== O0.name) J.push({ c: C['이름'], col: '이름', val: nm });
+        // 관 옮기기는 서버가 칸 고치기로 하지 않음(관 관리자 동작으로 따로) — 알리고 다른 칸만 저장
+        let brMv = false;
         this.axAT(r).forEach((a, i) => { const k = 'c' + i; if (e[k] === O0[k]) return; const v = String(e[k] || '').trim();
-          if (a === '관') { const id = this.srvBrId(v); if (id) J.push({ c: C['관'], col: '관', val: id }); } else J.push({ c: C[a], col: a, val: v || null }); });
+          if (a === '관') brMv = true; else J.push({ c: C[a], col: a, val: v || null }); });
         this.setState({ ed: null, nwu: null });
-        if (J.length) this.srvEdits(J, (nm || r.name) + ' · 저장했습니다');
+        const say = brMv ? '관 옮기기는 아직 여기서 하지 않습니다' : '';
+        if (J.length) this.srvEdits(J, (nm || r.name) + ' · 저장했습니다' + (say ? ' · ' + say : '')); else if (say) this.notice(say);
       },
       // + 직원 추가: 원장만. '새 직원' 줄을 서버에 만들고 그 줄을 엶(이름 · 번호는 보조창에서 고침)
       addNew() {

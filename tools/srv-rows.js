@@ -24,12 +24,18 @@
   }
   srvRows0() { if (this.state.srvRows === undefined && !this._srvL) this.srvLoad(); return this.state.srvRows || []; }
   // 칸 고치기 여럿을 차례로: job = { c: 칸, col, val }. 하나라도 거절되면 멈추고 그 문구 그대로, 끝나면 목록을 다시 읽음(누가 먼저 고쳤으면 conflict → 새 값으로)
-  srvEdits(jobs, okMsg) {
-    const go = (i) => { if (i >= jobs.length) return Promise.resolve({ ok: true });
-      const j = jobs[i]; if (!j.c || !j.c.src) return Promise.resolve({ ok: false, why: "'" + j.col + "' 칸은 여기서 고칠 수 없습니다" });
-      return this.srvCall({ op: 'edit', src: j.c.src, value: j.val == null ? null : String(j.val), expect: j.c.v === undefined ? null : j.c.v }).then((r) => (r.ok ? go(i + 1) : r)); };
-    this.notice('저장하는 중…');
-    return go(0).then((r) => this.srvLoad().then(() => { this.notice(r.ok ? okMsg : this.srvSay(r.why)); return r; }));
+  srvEdits(jobs, okMsg, more) {
+    const steps = jobs.map((j) => () => { if (!j.c || !j.c.src) return Promise.resolve({ ok: false, why: "'" + j.col + "' 칸은 여기서 고칠 수 없습니다" });
+      return this.srvCall({ op: 'edit', src: j.c.src, value: j.val == null ? null : String(j.val), expect: j.c.v === undefined ? null : j.c.v }); });
+    return this.srvSeq(steps.concat(more || []), okMsg);
+  }
+  // 서버 일 여럿을 차례로(steps = 약속을 돌려주는 함수들). 하나라도 거절되면 멈추고 그 문구, 끝나면 목록을 다시 읽음.
+  // 저장하는 동안 다시 누르면(두 번 저장 · 두 번 추가) 막음
+  srvSeq(steps, okMsg) {
+    if (this._srvBusy) { this.notice('저장하는 중입니다 · 잠시만 기다려 주세요'); return Promise.resolve({ ok: false, busy: true }); }
+    this._srvBusy = 1; this.notice('저장하는 중…');
+    const go = (i) => (i >= steps.length ? Promise.resolve({ ok: true }) : Promise.resolve(steps[i]()).then((r) => (r && r.ok ? go(i + 1) : r || { ok: false })));
+    return go(0).then((r) => this.srvLoad().then(() => { this._srvBusy = 0; this.notice(r.ok ? okMsg : this.srvSay(r.why)); return r; }), () => { this._srvBusy = 0; this.notice(this.srvSay('net')); return { ok: false }; });
   }
   srvCss(extra) { if (typeof document === 'undefined' || !document.head) return; let el = document.getElementById('srv-css'); if (!el) { el = document.createElement('style'); el.id = 'srv-css'; document.head.appendChild(el); }
     const t = '[role="status"] button:empty{display:none!important}' + (extra || ''); if (el.textContent !== t) el.textContent = t; }

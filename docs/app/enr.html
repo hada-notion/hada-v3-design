@@ -2072,8 +2072,13 @@ class Component extends DCLogic {
     if (DDK[id]) this.nwDdPop(DDK[id]);
     if (typeof window === 'undefined' || !window.addEventListener) return;
     this.ieAwayOff();
-    this._ieAway = (ev) => { const x = ev && ev.target, cur = this.state.ie; if (!cur) { this.ieAwayOff(); return; } if (x && x.closest && x.closest('[data-ierow="' + cur + '"],[data-ddpop],[data-nwfoot],[role="dialog"]')) return; this.ieCommit(); };
-    setTimeout(() => { window.addEventListener('pointerdown', this._ieAway, true); if (DD.includes(id) || typeof document === 'undefined') return; const box = document.querySelector('[data-ierow="' + id + '"]'), el = box && (box.matches && box.matches('input') ? box : box.querySelector('input.nwi:not([data-ddq]),[data-dd],.nwc')); if (el && el.focus) el.focus(); }, 40);
+    this._ieAway = (ev) => { const x = ev && ev.target, cur = this.state.ie; if (!cur) { this.ieAwayOff(); return; } if (x && x.closest && x.closest('[data-ierow="' + cur + '"],[data-ddpop],[data-nwfoot],[role="dialog"]')) return;
+      // 다른 칸 줄을 눌렀으면: 여기(누르기 전)서 닫으면 화면이 바뀌어 그 누르기가 사라짐(첫 클릭이 닫기로만 쓰임) — 누르기(ieGo)가 앞 칸을 닫게 두고, 그래도 열려 있으면 그때 닫음
+      if (x && x.closest && x.closest('[data-ierow]')) { window.addEventListener('click', () => setTimeout(() => { if (this.state.ie === cur) this.ieCommit(); }, 0), { once: true, capture: true }); return; }
+      this.ieCommit(); };
+    // 입력칸에 커서: 화면이 늦게 그려지면(느린 기기) 몇 번 더 찾아봄 — 커서 없이 친 글자가 다른 곳(전체 선택 등)으로 가지 않게
+    const fo = (n) => { if (this.state.ie !== id || DD.includes(id) || typeof document === 'undefined') return; const box = document.querySelector('[data-ierow="' + id + '"]'), el = box && (box.matches && box.matches('input') ? box : box.querySelector('input.nwi:not([data-ddq]),[data-dd],.nwc')); if (el && el.focus) { if (document.activeElement !== el) el.focus(); } else if (n < 6) setTimeout(() => fo(n + 1), 50); };
+    setTimeout(() => { window.addEventListener('pointerdown', this._ieAway, true); fo(0); }, 40);
   }
   ieAwayOff() { if (this._ieAway && typeof window !== 'undefined') window.removeEventListener('pointerdown', this._ieAway, true); this._ieAway = null; }
   ieCommit() {
