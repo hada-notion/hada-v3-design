@@ -124,9 +124,28 @@ const c07 = card("07", "표 칸 입력창 — 보조창 입력창과 같은 꼴"
     "자리표시 글(보조창과 같음): 전화 \"예: 010-0000-0000\" · 날짜 \"예: 2026.12.08\" · 생년월일 \"예: 2012.03.14\" · 문의 일시 \"예: 2026.12.08 14:30\".",
     "오류: 테두리 #9B2C20 · 바깥 " + ERRBG + " · 칸 아래 세모 아이콘 + 12px 빨간 글(C-P27 01 오류와 같은 꼴). 오류인 채로 다른 칸을 누르면 그 칸에 머묾.",
     "고르기 칸: 칸 아래 드롭다운(둥글기 12 · 안쪽 4 · 그림자 0 8px 28px .16 + 1px #E3E1DC · 줄 36). 고른 값 #E8EDF8 바탕 · 주 색 700, 키보드로 가리킨 줄 #F1F4FB. 목록은 보조창과 같은 값, 비었으면 \"아직 값이 없습니다 · 쳐서 새로 넣기\". ↑↓ · " + KS("Enter") + " · 누르기.",
-    "날짜 칸: 보조창 달력(C-P27 09)을 그대로 씀 — 열면 바로 펼침, 날을 누르면 저장하고 닫힘, 아래가 모자라면 위로. 계산 칸(상태 등)은 입력창 대신 보조창 안내.",
-    "근거 커밋: 66e25c1(칸 고르기 · 칸에서 고치기) · 83defe9 · b46272f(칸 선택 · 키) · f4bc239(바로 입력 · 붙여넣기) · 2110db4(보조창 꼴로 맞춤). 시험 tools/cell-check.cjs.",
+    "날짜 칸: 보조창 달력(C-P27 09)을 그대로 씀 — 열면 바로 펼침, 날을 누르면 저장하고 닫힘, 아래가 모자라면 위로. 날짜 칸에는 값 목록 · 꺾쇠를 띄우지 않음(달력과 겹쳐 창이 2개로 보임, 대표 261208). 계산 칸(상태 등)은 입력창 대신 보조창 안내.",
+    "연락처 칸(학생 · 보호자 번호): 목록 없이 글자 입력만(다른 학생 번호를 권하지 않음, 대표 261208).",
+    "근거 커밋: 66e25c1(칸 고르기 · 칸에서 고치기) · 83defe9 · b46272f(칸 선택 · 키) · f4bc239(바로 입력 · 붙여넣기) · 2110db4(보조창 꼴로 맞춤) · 7c5cad0(날짜 칸 달력만). 시험 tools/cell-check.cjs.",
   ]));
 
-L.fs.writeFileSync(process.argv[2], page("C-P26 · 표 줄 편집", "C-P26 · 표 줄 편집 — 줄 끝 휴지통 · 열 최소 폭 · 줄 보조창", "기준 정보·청구 항목 표에서 줄을 지우고 · 열 폭을 지키고 · 줄을 그 자리에서 고치는 공용 조각. 앱 원본(커밋 3ebab6a · 75a30df · 17be768 · 0bd80d8 · 06f7bfe)을 그대로 옮김. 예시 데이터만 사용.", [c01, c02, c03, c04, c07, c05, c06].join("\n"), process.argv[3] || 3400));
+// 08 표 칸 ↔ 보조창 줄 잇기(대표 261208)
+const LKB = "#EEF2FB";
+const asRow = (k, v, o = {}) => `<div style="display:flex;align-items:center;gap:12px;height:44px;padding:0 6px;border-radius:6px;font-size:14px;${o.lk ? `background:${LKB};box-shadow:inset 0 0 0 2px ${A};` : ""}"><span style="width:84px;flex:none;font-size:13px;color:${G}">${k}</span>${o.inp ? `<span style="flex:1;height:36px;box-sizing:border-box;border:1px solid ${A};box-shadow:0 0 0 3px ${RG};border-radius:8px;padding:0 10px;display:flex;align-items:center">${v}<span style="display:inline-block;width:1.5px;height:18px;background:${INK};margin-left:1px"></span></span>` : `<span style="color:${v ? INK : PH}">${v || "비어 있음"}</span>`}</div>`;
+const asPanel = (rows) => `<div style="width:300px;box-sizing:border-box;border:1px solid ${LBD};border-radius:12px;background:#FFFFFF;padding:12px 16px;display:flex;flex-direction:column"><div style="font-size:16px;font-weight:700;padding:2px 6px 8px">예시학생</div>${rows.join("")}</div>`;
+const pair = (tblH, asH) => `<div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start">${tblH}${asH}</div>`;
+const c08 = card("08", "표 칸 ↔ 보조창 줄 잇기", "학생 표처럼 줄 보조창이 열리는 표 화면.", "표에서 칸을 고르거나 고치면 보조창의 같은 줄이 켜지고, 보조창에서 줄을 고치면 표의 같은 칸이 골라짐. 고치는 동안 값은 양쪽에 바로 같게 보임.",
+  well([
+    st("표 칸을 고름 → 보조창 같은 줄이 켜짐", pair(gtbl(gcell("010-0000-0001", 170) + gcell("중2", 140, { sel: 1 })), asPanel([asRow("학교", ""), asRow("학년", "중2", { lk: 1 }), asRow("학생", "010-0000-0001")]))),
+    st("표 칸에서 침 → 보조창 줄에 같은 글자", pair(gtbl(`<div style="position:relative">${gcell("", 170)}${cin("010-0000-0005", { w: 170, caret: 1 })}</div>` + gcell("중2", 140)), asPanel([asRow("학교", ""), asRow("학년", "중2"), asRow("학생", "010-0000-0005", { lk: 1 })]))),
+    st("보조창 줄에서 침 → 표 같은 칸이 골라지고 같은 글자", pair(gtbl(gcell("010-0000-00", 170, { sel: 1 }) + gcell("중2", 140)), asPanel([asRow("학교", ""), asRow("학년", "중2"), asRow("학생", "010-0000-00", { inp: 1 })]))),
+  ].join(""), true) + ul([
+    "켜진 보조창 줄: 바탕 " + LKB + " + 안쪽 2px #2F4FA8(표 칸 선택과 같은 파랑). 보조창에서 그 줄이 안 보이면 보이게 스크롤.",
+    "보조창 줄을 누르면 표의 같은 칸을 고름(2px 테두리). 그 칸이 화면 밖(가로로 안 그려진 열 · 아래 줄)이면 표를 그 자리로 스크롤.",
+    "값: 표 칸 입력창에서 치는 글자는 보조창 줄에, 보조창 입력칸에서 치는 글자는 표 칸에 바로 보임. 저장 · 취소는 고치는 쪽 규칙 그대로(07 · C-P27 01).",
+    "보조창 줄을 고치는 동안 글자는 보조창 입력칸에만 들어감(표의 숨은 입력창이 포커스를 가져가지 않음). 칸 선택은 줄 열쇠로 — 같은 이름 학생이 있어도 한 칸만 골라짐.",
+    "근거 커밋: ace2cc7(표 칸 ↔ 보조창 줄 잇기).",
+  ]));
+
+L.fs.writeFileSync(process.argv[2], page("C-P26 · 표 줄 편집", "C-P26 · 표 줄 편집 — 줄 끝 휴지통 · 열 최소 폭 · 줄 보조창", "기준 정보·청구 항목 표에서 줄을 지우고 · 열 폭을 지키고 · 줄을 그 자리에서 고치는 공용 조각. 앱 원본(커밋 3ebab6a · 75a30df · 17be768 · 0bd80d8 · 06f7bfe)을 그대로 옮김. 예시 데이터만 사용.", [c01, c02, c03, c04, c07, c08, c05, c06].join("\n"), process.argv[3] || 3400));
 console.log("ok");
