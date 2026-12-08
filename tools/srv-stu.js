@@ -143,7 +143,7 @@
       // 보조창 정보: 서버에 없는 칸은 숨기고 '기본' 맨 앞에 관 줄(고르기)
       ieSecs(o, sel0, isNw0, edOn, ie, accent, all) {
         const G = o.call(this, sel0, isNw0, edOn, ie, accent, all); if (!sel0 || !(sel0.sid || isNw0)) return G;
-        const S = this.state, fr = isNw0 ? sel0 : (edOn && S.ed ? S.ed : this.edBuild(sel0)), def = this.srvBrDef(), x = (fr && fr.br) || (isNw0 && def ? def.name : '');
+        const S = this.state, fr = isNw0 ? sel0 : (edOn && S.ed ? S.ed : this.edView(sel0)), def = this.srvBrDef(), x = (fr && fr.br) || (isNw0 && def ? def.name : '');
         // 읽기만 하는 줄(누르지 않음) + 줄 이름 옆 (?) 설명 — 대표 261208 "관은 고정"
         // 학년은 고르기 그대로(상담 중 학년을 먼저 묻는 일이 많음, 대표 261208), 문의 일시도 시각까지(몇 시쯤 전화 왔는지가 학생 기억에 좋음)
         const roRow = (rw, hlpT, v) => { const on = this.state.hlp === rw.id && this._hlpOn === rw.id;

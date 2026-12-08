@@ -29,7 +29,7 @@
   }
   // 정보 탭 줄: 고칠 수 있는 칸 묶음 + 자동 칸 묶음, 빈 칸은 '비어 있음' 회색
   ieSecs(sel0, isNw0, edOn, ie, accent, all) {
-    const S = this.state, X = this.AX(), ro = X.ro || {}, H = Object.assign({}, X.help || {}, ro), fr = edOn ? S.ed : this.edBuild(sel0);
+    const S = this.state, X = this.AX(), ro = X.ro || {}, H = Object.assign({}, X.help || {}, ro), fr = edOn ? S.ed : this.edView(sel0);
     const FL = edOn ? (this.nwFields(fr, accent, sel0), this._ieF || {}) : {};
     const rows = this.axAT(sel0).map((a, i) => {
       const id = 'c' + i, isRo = this.axRo(a), act = !isRo && ie === id, x0 = isRo ? this.attrText(sel0, a) : fr[id], x = this.axKind(a) === 'day' ? String(x0 || '').replace(/\./g, '-') : x0;

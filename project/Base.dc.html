@@ -736,7 +736,8 @@ class Component extends DCLogic {
     const dtabs = ['정보', '기록', '등록', '알림톡'];
     v.asideDisp = asideOn ? 'flex' : 'none';
     v.asideW = Math.min(this.awNow(), this.awMax()); v.awDown = (e) => this.awStart(e); v.awKey = (e) => this.awKeyH(e); v.closeAside = () => this.endNew({ aside: false, none: true });
-    v.sel = Object.assign({}, sel0, { sink: stC[sel0.status] || '#6B6962', sbg: ({ '재원': '#DDF1E3', '신규문의': '#E1EAFB', '수강 예정': '#E1EAFB', '등록 보류': '#FDEBD9', '퇴원': '#EFEEEB' })[sel0.status] || '#EFEEEB', sub: [sel0.school, sel0.grade].filter(Boolean).join(' · ') || '-', phone: this.attrText(sel0, '학생 연락처') || '-' });
+    const ceNm = S.ce && !S.ce.ghost && S.ce.k === 'name' && S.ce.key === this.rowKey(sel0) ? String(S.cv || '') : null;   // 표 이름 칸에서 치는 동안 보조창 머리 이름도 같이
+    v.sel = Object.assign({}, sel0, ceNm != null ? { name: ceNm || sel0.name } : {}, { sink: stC[sel0.status] || '#6B6962', sbg: ({ '재원': '#DDF1E3', '신규문의': '#E1EAFB', '수강 예정': '#E1EAFB', '등록 보류': '#FDEBD9', '퇴원': '#EFEEEB' })[sel0.status] || '#EFEEEB', sub: [sel0.school, sel0.grade].filter(Boolean).join(' · ') || '-', phone: this.attrText(sel0, '학생 연락처') || '-' });
     v.drawerTabs = dtabs.map((label, i) => ({ label, on: dtab === i, line: dtab === i ? accent : 'transparent', ink: dtab === i ? '#1F1E1B' : '#6B6962', weight: dtab === i ? 700 : 500, pick: () => this.setState({ dtab: i }) }));
     v.showInfo = isNw0 || dtab === 0; v.showMemo = !isNw && dtab === 1; v.showReg = !isNw && dtab === 2; v.showOther = false; v.otherLabel = ''; v.showAlim = !isNw && dtab === 3; Object.assign(v, this.alimVals(sel0));
     // 정보 탭: 묶음별 칸 · 값(빈 칸은 '-' 회색). 상태는 머리(이름 옆)에 있으니 빼고, 보호자는 적힌 사람 모두
@@ -1790,6 +1791,8 @@ class Component extends DCLogic {
   // 학생 한 줄의 고정 열쇠: 새로 추가한 학생은 nid, 예시 학생은 처음 이름(k0) — 고친 값(LX.ed)이 여기에 붙음
   rowKey(r) { return (r && (r.nid || r.k0)) || ''; }
   // [수정]: 지금 값으로 고칠 판을 만듦(보호자는 칩별 번호로 풀어 둠)
+  // 표 칸에서 치는 동안 보조창 같은 칸에 그 글자를 바로 보임(대표 261208 "표에서 입력할 때 보조창에도 표기") — 보이기만, 저장은 Enter 때 한 번. Esc면 원래 값
+  edView(r) { const ed = this.edBuild(r), c = this.state.ce; if (ed && c && !c.ghost && c.k && c.key === this.rowKey(r) && (c.k in ed)) ed[c.k] = this.state.cv == null ? '' : this.state.cv; return ed; }
   edStart(r) { const ed = this.edBuild(r); this.setState({ ed, nwu: null, dtab: 0 }); this.nwFocus(); }
   edBuild(r) {
     const ex = r.ex || [], GK = this.GK(), prv = r.pr || ex[4] || '', gp = Object.assign({}, r.gp || {}); let rel = r.rel || '', pk = GK.includes(prv) ? prv : (prv ? '기타' : '');
@@ -2051,7 +2054,7 @@ class Component extends DCLogic {
     return { alimN: L.length, alimNone: !L.length, alims: L.map(([tp, at, txt, st]) => { const ok = st === '보냄'; return { tp, txt, st, meta: at + ' · ' + to, sbg: ok ? '#DDF1E3' : '#FBE3E0', sink: ok ? '#1E6B3A' : '#9B2C20' }; }) };
   }
   ieSecs(sel0, isNw0, edOn, ie, accent, all) {
-    const S = this.state, fr = isNw0 ? sel0 : (edOn ? S.ed : this.edBuild(sel0)), err = (S.nwu || {}).err || {}, GK = this.GK();
+    const S = this.state, fr = isNw0 ? sel0 : (edOn ? S.ed : this.edView(sel0)), err = (S.nwu || {}).err || {}, GK = this.GK();
     const FL = (isNw0 || edOn) ? (this.nwFields(fr, accent, isNw0 ? null : sel0), this._ieF || {}) : {};
     const ds = (x) => this.dtShow(x || ''), gl = (g) => (g === '기타' ? (fr.rel || '기타') : g), pr = this.nwPr(fr), gp = fr.gp || {};
     const byK = {}; (all || []).forEach((x) => { if (!x.draft) byK[this.rowKey(x)] = x; });
@@ -2546,7 +2549,7 @@ class Component extends DCLogic {
   }
   // 정보 탭 줄: 고칠 수 있는 칸 묶음 + 자동 칸 묶음, 빈 칸은 '비어 있음' 회색
   ieSecs(sel0, isNw0, edOn, ie, accent, all) {
-    const S = this.state, X = this.AX(), ro = X.ro || {}, H = Object.assign({}, X.help || {}, ro), fr = edOn ? S.ed : this.edBuild(sel0);
+    const S = this.state, X = this.AX(), ro = X.ro || {}, H = Object.assign({}, X.help || {}, ro), fr = edOn ? S.ed : this.edView(sel0);
     const FL = edOn ? (this.nwFields(fr, accent, sel0), this._ieF || {}) : {};
     const rows = this.axAT(sel0).map((a, i) => {
       const id = 'c' + i, isRo = this.axRo(a), act = !isRo && ie === id, x0 = isRo ? this.attrText(sel0, a) : fr[id], x = this.axKind(a) === 'day' ? String(x0 || '').replace(/\./g, '-') : x0;

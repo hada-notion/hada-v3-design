@@ -89,6 +89,11 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
   ok("학생: 학교 칸 두 번 누름 → 고쳐 저장", t1.t === "서현중", JSON.stringify(t1));
   const t2 = await D(`const c=cell('김하나','상태'); if(!c) return {no:1}; clk(c,2); await sl(1300); return { ce: await VEw(false), msg: document.body.innerText.includes('보조창에서 고칩니다') };`);
   ok("학생: 상태 칸(계산)은 입력창 대신 보조창 안내", !t2.ce && t2.msg, JSON.stringify(t2));
+  // 표에서 치는 동안 보조창에도 같이 보임(대표 261208) · Esc면 원래대로
+  const lv = await D(`const row=document.querySelector('.tbx-row[data-rn="김하나"]'); row.querySelector('[data-colid="-1"]').dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1})); await sl(1800); const c=cell('김하나','학교'); clk(c,2); await sl(1300);
+    const i=document.querySelector('input[data-ce]'); const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; set.call(i,'새솔실시간중'); i.dispatchEvent(new Event('input',{bubbles:true})); await sl(1500); const on=document.body.innerText.includes('새솔실시간중');
+    i.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); let off=false; for(let t=0;t<12&&!off;t++){ await sl(300); off=!document.body.innerText.includes('새솔실시간중'); } return {on,off};`);
+  ok("표 칸에서 치는 동안 보조창 같은 칸에도 바로 보임 · Esc면 원래대로", lv.on && lv.off, JSON.stringify(lv));
   await shot("cell-stu.png");
   ok("콘솔 오류 없음", errs.length === 0, errs.slice(0, 3).join(" / "));
   ws.close(); br.kill(); srv.close(); const bad = res.filter((x) => !x[1]).length; console.log(`\n${res.length - bad}/${res.length} 통과`); process.exit(bad ? 1 : 0);

@@ -133,7 +133,7 @@
   }
   ttDrop(i) { const S = this.state; if (!S.ed) return; const a = Object.assign({}, S.ed); a.tt = a.tt.filter((_, j) => j !== i); this.setState({ ed: a, nwu: null }); this.ieAwayOff(); if (this.edDirty()) this.edCommit(); this.setState({ ie: null, ed: null }); }
   ieSecs(sel0, isNw0, edOn, ie, accent) {
-    const S = this.state, fr = edOn ? S.ed : this.edBuild(sel0), err = (S.nwu || {}).err || {};
+    const S = this.state, fr = edOn ? S.ed : this.edView(sel0), err = (S.nwu || {}).err || {};
     const FL = edOn ? (this.nwFields(fr, accent), this._ieF || {}) : {};
     const ds = (x) => this.dtShow(x || ''), N = +((sel0.f || {})['재원'] || 0), cap = +(fr.cap || 0);
     const ttRows = fr.tt.map((t, i) => ['tt:' + i, t[0] ? t[0] + '요일' : '요일 고르기', t[1] ? t[1] + '–' + (t[2] || '?') : '', t[3] || '']);
