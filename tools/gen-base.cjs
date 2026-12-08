@@ -39,8 +39,8 @@ must(" 탭에 학생이 없습니다. 첫 학생을 추가해 시작하세요.",
 s = s.split("'명'").join("'개'").split("'명 선택'").join("'개 선택'").split("'명 · 열 '").join("'개 · 열 '").split("명 사본을").join("개 사본을").split("명을 모두 인쇄합니다").join("개를 모두 인쇄합니다");
 s = s.split("명 메시지 보내기 · 실제로 보내지 않습니다").join("개 선택됨");
 /* 3-1) 학생 표는 열 번호(1 = 학년 칩, 4 = 상태 표시)로 모양을 정함 → 열 이름으로 */
-must("if (id === 1) { const g = gradeC[r.grade]", "if (AT[id] === '학년' && false) { const g = gradeC[r.grade]");
-must("if (id === 4) return { id, isB: true", "if (AT[id] === '상태' && false) return { id, isB: true");
+must("if (id === 1 && text) { const g = gradeC[r.grade]", "if (AT[id] === '학년' && false) { const g = gradeC[r.grade]");
+must("if (id === 4 && text) return { id, isB: true", "if (AT[id] === '상태' && false) return { id, isB: true");
 /* 3-2) 묶음 후보가 학생 열 번호([0, 1, 2, 4] = 학교·학년·성별·상태)로 박혀 있음 → 이 표의 고르기 열 */
 must(".concat([0, 1, 2, 4].map((i) =>", ".concat(this.AT().map((a, i) => i).filter((i) => this.fType(this.AT()[i]) === 'sel').map((i) =>");
 /* 3-3) 학생 표는 6번째 탭(5) = 학생 현황 그래프, 7번째(6) = 전체로 씀 → 이 화면에는 없음(탭은 모두 표) */
