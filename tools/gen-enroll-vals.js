@@ -50,15 +50,22 @@
   amOpen(on) { if (on) this.addNew(); else this.setState({ am: false }); }
   // 보조창 칸 = 표 열 + 등록 보류 스위치(종료일 다음)
   axAT(r) { const A = ['학생'].concat(this.AT()); A.splice(A.indexOf('종료일') + 1, 0, '보류', '시간표'); return A; }
-  // ── 시간표(대표 261208, 안 2번 2안): 비우면 클래스 모든 시간, 예외만 그 클래스 시간표 중 여럿 고름. f['시간표'] = [시간표 열쇠(공용 hada-v3-tt k)]
-  //    서버는 enrollment_slots(등록 × 시간표, 칸 이름은 서버 docs/화면-창구-연결.md에 맞출 것) — 출결 명단이 이것을 읽어 고른 요일만 보임
+  // ── 수강 시간(대표 261208, 안 2번 2안 · 서버 v3 1ddc5b6 docs/화면-창구-연결.md 5-2): f.enrollment_slots = [{ timetable_id, valid_from, valid_to }]
+  //    줄이 없으면(또는 그 날 걸린 줄이 없으면) 클래스 시간표 전부. 같은 클래스 시간표만, 기간 거꾸로 거절. 다른 시간표로 옮기기 = 옛 줄 valid_to 전날 + 새 줄 valid_from 그날
+  //    옛 임시 이름 f['시간표'](열쇠 배열)는 기간 없는 줄로 읽음
+  slotRows(f) { f = f || {}; if (Array.isArray(f.enrollment_slots)) return f.enrollment_slots; return Array.isArray(f['시간표']) ? f['시간표'].map((k) => ({ timetable_id: k, valid_from: '', valid_to: '' })) : []; }
+  slotOn(f, d) { d = d || this.today(); return this.slotRows(f).filter((x) => (!x.valid_from || x.valid_from <= d) && (!x.valid_to || x.valid_to >= d)).map((x) => x.timetable_id); }
   slotsOf(cls) { const k0 = this.clsK0(cls || ''); return this.ttL().filter((x) => x.cls === k0 && !(x.to && x.to < this.today())).map((x) => ({ k: x.k, label: x.day + ' ' + x.s + '–' + x.e, sub: (x.room || '') + (x.from && x.from > this.today() ? ' · ' + this.dotOf(x.from) + '부터' : '') })); }
-  slotText(r) { const f = (r && r.f) || {}, L = this.slotsOf(f['클래스']), sel = Array.isArray(f['시간표']) ? f['시간표'] : [];
-    const got = L.filter((x) => sel.includes(x.k)); if (!got.length) return '클래스 모든 시간' + (L.length ? '(' + L.map((x) => x.label.split('–')[0]).join(' · ') + ')' : '');
-    return got.map((x) => x.label.split('–')[0]).join(' · ') + ' 만'; }
-  slotOpen(r) { if (!r) return; if (!r.f['클래스']) { this.flash('클래스를 먼저 고르세요'); return; } this.setState({ em: { mode: 'slot', key: r.k0, names: [r.name], sel: Array.isArray(r.f['시간표']) ? r.f['시간표'].slice() : [] } }); }
-  // ── 금액(안 3번 1안): 비우면 클래스 수강료, 적으면 이 학생만. 저장은 f['금액'](서버 등록 금액 칸) — 표·보조창 "수강료(월)"은 금액 || 클래스 값
-  amtFix(v, cls) { const d = String(v || '').replace(/[^0-9]/g, ''); if (!d) return ''; const t = Number(d).toLocaleString('ko-KR'), C = this.CLS()[this.clsK0(cls || '')]; return C && C[2] === t ? '' : t; }
+  slotText(r) { const f = (r && r.f) || {}, L = this.slotsOf(f['클래스']), sel = this.slotOn(f);
+    const nx = this.slotRows(f).filter((x) => x.valid_from && x.valid_from > this.today()).map((x) => x.valid_from).sort()[0];
+    const got = L.filter((x) => sel.includes(x.k)), t = !got.length ? '클래스 모든 시간' + (L.length ? '(' + L.map((x) => x.label.split('–')[0]).join(' · ') + ')' : '') : got.map((x) => x.label.split('–')[0]).join(' · ') + ' 만';
+    return t + (nx ? ' · ' + this.dotOf(nx) + '부터 바뀜' : ''); }
+  slotOpen(r) { if (!r) return; if (!r.f['클래스']) { this.flash('클래스를 먼저 고르세요'); return; } this.setState({ em: { mode: 'slot', key: r.k0, names: [r.name], sel: this.slotOn(r.f), d: this.dotOf(this.today()) } }); }
+  // ── 수강료(안 3번 1안 · 서버 5-2): f.fee = 이 학생만(숫자 글자 '200000', 비우면 클래스 값) · f.fee_applied = 계산(읽기만, fee 없으면 클래스 fee)
+  //    표·보조창 "수강료(월)" = fee_applied를 1,000 꼴로. 옛 임시 이름 f['금액']('200,000')도 읽음
+  digits(v) { return String(v == null ? '' : v).replace(/[^0-9]/g, ''); }
+  feeOf(f) { f = f || {}; return 'fee' in f ? this.digits(f.fee) : this.digits(f['금액']); }
+  amtFix(v, cls) { const d = this.digits(v); if (!d) return ''; const C = this.CLS()[this.clsK0(cls || '')]; return C && this.digits(C[2]) === String(Number(d)) ? '' : String(Number(d)); }
   axCol(a) { return 'c' + this.axAT().indexOf(a); }
   // 새 등록(C-P31 01): 보조창 하나에 학생 → 클래스 → 기간 + 보류 스위치. [저장]을 눌러야 표에 들어감. 시작일 기본 오늘(모르면 비움 = 예정)
   addNew(pre) {
@@ -77,7 +84,7 @@
     const b = this.enrBusy(stu, cls); if (b) { this.flash(stu + '은(는) 이미 ' + cls + '에 ' + b.status + '입니다 · 기간을 바꾸려면 그 등록을 여세요'); return; }
     const before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})); LX.bx = LX.bx || [];
     const D = this.stuDataA(); let nm = stu + ' · ' + cls, k = 1; while (D.some((r) => r.k0 === nm) || LX.bx.some((a) => a.name === nm)) { k++; nm = stu + ' · ' + cls + ' (' + k + ')'; }
-    LX.bx.push({ name: nm, f: { '학생': stu, '클래스': cls, '등록일': f['등록일'] || '', '종료일': f['종료일'] || '', '보류': f['보류'] || '', '금액': this.amtFix(f['금액'], cls), '시간표': Array.isArray(f['시간표']) ? f['시간표'] : '' } });
+    LX.bx.push({ name: nm, f: { '학생': stu, '클래스': cls, '등록일': f['등록일'] || '', '종료일': f['종료일'] || '', '보류': f['보류'] || '', fee: this.amtFix(f.fee, cls), enrollment_slots: this.slotRows(f) } });
     const st = this.enrStat(f), tab = { '수강 중': 0, '예정': 1, '보류': 2, '종료': 3 }[st];
     this.setState({ lx: LX, nd: null, ie: null, ed: null, nwu: null, stab: S.stab === 4 ? 4 : tab });
     const i = this.stuData().findIndex((r) => r.k0 === nm); if (i >= 0) this.setState({ row: i });
@@ -89,13 +96,13 @@
     // 저장된 줄: 공용 고치기(edCommitA) 뒤에 수강료(월) → 금액(비우거나 클래스 값과 같으면 클래스 따라감), 클래스가 바뀌면 고른 시간표는 비움
     if (!e || e.key !== '__new' || !S.nd) { const k = e && e.key; this.edCommitA(); const LX = this.state.lx || {}, o = k && LX.ed && LX.ed[k];
       if (o && o.f && ('수강료(월)' in o.f || '클래스' in o.f)) { const L2 = JSON.parse(JSON.stringify(LX)), f = L2.ed[k].f, r = this.stuDataA().find((x) => x.k0 === k), cls = f['클래스'] || (r && r.f['클래스']);
-        if ('수강료(월)' in f) { f['금액'] = this.amtFix(f['수강료(월)'], cls); delete f['수강료(월)']; }
+        if ('수강료(월)' in f) { f.fee = this.amtFix(f['수강료(월)'], cls); delete f['수강료(월)']; delete f['금액']; }
         this.setState({ lx: L2 }); }   // 클래스를 바꾸면 옛 클래스 시간표 열쇠는 slotText가 걸러 "클래스 모든 시간"으로 보임
       return; }
     const o = JSON.parse(e.orig || '{}'), f = Object.assign({}, S.nd.f); let picked = '';
     this.axAT().forEach((a, i) => { const k = 'c' + i; if (this.axRo(a) || e[k] === o[k]) return; const v = String(e[k] || '').trim(); f[a] = this.axKind(a) === 'day' ? v.replace(/\./g, '-') : v; picked = picked || a; });
-    if ('수강료(월)' in f && e[this.axCol('수강료(월)')] !== o[this.axCol('수강료(월)')]) { f['금액'] = this.amtFix(f['수강료(월)'], f['클래스']); }
-    delete f['수강료(월)']; if (picked === '클래스') f['시간표'] = '';
+    if ('수강료(월)' in f && e[this.axCol('수강료(월)')] !== o[this.axCol('수강료(월)')]) { f.fee = this.amtFix(f['수강료(월)'], f['클래스']); }
+    delete f['수강료(월)']; if (picked === '클래스') f.enrollment_slots = [];
     this.setState({ nd: Object.assign({}, S.nd, { f }), ed: null, nwu: null });
     // 학생을 고르면 클래스 고르기가 바로 열림(C-P32 01)
     if (picked === '학생' && f['학생'] && !f['클래스'] && typeof setTimeout !== 'undefined') setTimeout(() => this.ieGo(this.axCol('클래스')), 80);
@@ -137,7 +144,8 @@
   axReSt(r) {
     if (r.f['클래스']) r.f['클래스'] = this.clsK0(r.f['클래스']);
     const C = this.CLS()[r.f['클래스']], s = this.stuSrc0().find((x) => x.name === r.f['학생']);
-    if (C) { r.f['과목'] = C[0]; r.f['담당 강사'] = C[1]; r.f['수강료(월)'] = r.f['금액'] || C[2]; } else if (r.f['금액']) r.f['수강료(월)'] = r.f['금액'];
+    { const own = this.feeOf(r.f); r.f.fee = own; r.f.fee_applied = own || (C ? this.digits(C[2]) : ''); r.f['수강료(월)'] = r.f.fee_applied ? Number(r.f.fee_applied).toLocaleString('ko-KR') : ''; delete r.f['금액']; }
+    if (C) { r.f['과목'] = C[0]; r.f['담당 강사'] = C[1]; }
     if (s) { r.f['학년'] = s.grade; r.f['학교'] = s.school; r.school = s.school; r.grade = s.grade; }
     if (r.f['학생'] && r.f['클래스']) r.name = r.f['학생'] + ' · ' + r.f['클래스'];
     r.status = this.enrStat(r.f);
@@ -173,13 +181,34 @@
     if (d <= T) R.warn = true; R.ok = true; return R;
   }
   // 시간표 고르기 창(mode 'slot'): 비움 = 클래스 모든 시간
+  // 시작 전(저장 전 · 시작일 비움 · 시작일이 오늘 뒤) 등록은 줄을 통째로 바꿈(기간 비움 = 등록 기간 그대로).
+  // 시작한 등록은 [바뀌는 날] d부터: 빠지는 줄 valid_to = d 전날, 새 줄 valid_from = d(서버 5-2 "다른 시간표로 옮기기"). d 이후 시작 예정 줄은 새로 짬
+  slotPlan(r, sel, dTxt) {
+    const f = (r && r.f) || {}, T = this.today(), st = f['등록일'] || '', fresh = !!(r && r.draft) || !st || st > T, k0 = this.clsK0(f['클래스'] || '');
+    const own = new Set(this.ttL().filter((x) => x.cls === k0).map((x) => x.k)), R = { fresh, rows: [], err: '', d: '' };
+    if (fresh) R.rows = sel.map((k) => ({ timetable_id: k, valid_from: '', valid_to: '' }));
+    else {
+      const d = this.isoOf(dTxt); R.d = d; if (!d) { R.err = '날짜를 2026.12.08처럼 적어 주세요'; return R; }
+      if (d < st) { R.err = '시작일(' + this.dotOf(st) + ')보다 앞 날로는 바꿀 수 없습니다'; return R; }
+      const keep = [];
+      this.slotRows(f).forEach((x) => { if (x.valid_from && x.valid_from >= d) return; const on = !x.valid_to || x.valid_to >= d;
+        if (!on) { R.rows.push(x); return; } if (sel.includes(x.timetable_id)) { R.rows.push(x); keep.push(x.timetable_id); return; }
+        R.rows.push(Object.assign({}, x, { valid_to: this.isoAdd(d, -1) })); });
+      sel.filter((k) => !keep.includes(k)).forEach((k) => R.rows.push({ timetable_id: k, valid_from: d, valid_to: '' }));
+    }
+    // 서버 거절 문구 그대로(enrollment_slots 지킴이)
+    if (R.rows.some((x) => !own.has(x.timetable_id))) R.err = '그 클래스의 시간표가 아님';
+    else if (R.rows.some((x) => x.valid_from && x.valid_to && x.valid_to < x.valid_from)) R.err = '연결 기간이 거꾸로';
+    return R;
+  }
   slotSave() {
-    const S = this.state, E = S.em, sel = (E.sel || []).slice(), v = sel.length ? sel : '';
-    if (E.key === '__new' && S.nd) { this.setState({ nd: Object.assign({}, S.nd, { f: Object.assign({}, S.nd.f, { '시간표': v }) }), em: null }); return; }
-    const r = this.stuData().find((x) => x.k0 === E.key); if (!r) { this.setState({ em: null }); return; }
+    const S = this.state, E = S.em, sel = (E.sel || []).slice(), isNew = E.key === '__new' && S.nd;
+    const r = isNew ? this.stuData().find((x) => x.k0 === '__new') : this.stuData().find((x) => x.k0 === E.key); if (!r) { this.setState({ em: null }); return; }
+    const P = this.slotPlan(r, sel, E.d); if (P.err) { this.flash(P.err); return; }
+    if (isNew) { this.setState({ nd: Object.assign({}, S.nd, { f: Object.assign({}, S.nd.f, { enrollment_slots: P.rows }) }), em: null }); return; }
     const before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})); LX.ed = LX.ed || {};
-    const c = LX.ed[r.k0] || {}; LX.ed[r.k0] = { name: c.name || '', f: Object.assign({}, c.f || {}, { '시간표': v }) };
-    this.setState({ lx: LX, em: null }); this.notice(this.enrNm(r) + ' · 시간표 ' + this.slotText(Object.assign({}, r, { f: Object.assign({}, r.f, { '시간표': v }) })), before);
+    const c = LX.ed[r.k0] || {}, cf = Object.assign({}, c.f || {}, { enrollment_slots: P.rows }); delete cf['시간표']; LX.ed[r.k0] = { name: c.name || '', f: cf };
+    this.setState({ lx: LX, em: null }); this.notice(this.enrNm(r) + ' · 시간표 ' + this.slotText(Object.assign({}, r, { f: Object.assign({}, r.f, { enrollment_slots: P.rows }) })) + (P.d && P.d > this.today() ? ' · ' + this.kday(P.d) + '부터' : ''), before);
   }
   emGo() {
     const E = this.state.em; if (!E) return; if (E.mode === 'slot') { this.slotSave(); return; } const R = this.emCheck(); if (!R.ok) { this.flash(R.err); return; }
@@ -201,13 +230,15 @@
     const E = this.state.em, off = { dlOn: false, dlTitle: '', dlRows: [], dlSkipOn: false, dlSkip: '', dlMoveOn: false, dlCls: [], dlLab: '', dlD: '', dlIn: () => {}, dlBd: '#CFCCC5', dlGuide: '', dlGBg: '#E1EAFB', dlGInk: '#2349A3', dlG2On: false, dlG2: '', dlOk: '', dlOkBg: '#CFCCC5', dlOkCur: 'default', dlCancel: () => {}, dlGo: () => {}, dlKey: () => {}, dlBg: () => {}, dlListT: '새 반', dlDOn: true };
     if (!E) return off;
     if (E.mode === 'slot') {
-      const r = this.stuData().find((x) => x.k0 === E.key) || { f: {}, name: '' }, L = this.slotsOf(r.f['클래스']), sel = E.sel || [], close = () => this.setState({ em: null });
+      const r = this.stuData().find((x) => x.k0 === E.key) || { f: {}, name: '' }, L = this.slotsOf(r.f['클래스']), sel = E.sel || [], close = () => this.setState({ em: null }), P = this.slotPlan(r, sel, E.d);
       const pick = (k) => { const s = sel.slice(), i = s.indexOf(k); if (k === '') { this.emSet({ sel: [] }); return; } if (i >= 0) s.splice(i, 1); else s.push(k); this.emSet({ sel: s.length === L.length ? [] : s }); };
       const item = (k, label, sub, on) => ({ label: (on ? '✓ ' : '') + label, sub, tag: on ? '고름' : '', dis: 'false', on: on ? 'true' : 'false', op: '1', cur: 'pointer', bg: on ? '#E1EAFB' : '#FFFFFF', tip: '', pick: () => pick(k) });
       const cls = [item('', '클래스 모든 시간', '기본 · 클래스 시간표가 바뀌면 따라감', !sel.length)].concat(L.map((x) => item(x.k, x.label, x.sub || '', sel.includes(x.k))));
-      return Object.assign(off, { dlOn: true, dlTitle: '시간표 고르기', dlRows: [{ name: this.enrNm(r), st: r.status || '', sink: (this.stC() || {})[r.status] || '#6B6962' }], dlMoveOn: true, dlListT: '이 학생이 오는 시간 · 여럿 고름', dlCls: cls, dlDOn: false,
-        dlGuide: sel.length ? '고른 시간에만 출결 명단에 나옵니다' : '클래스의 모든 수업 시간에 출결 명단에 나옵니다', dlG2On: true, dlG2: L.length ? '클래스 시간표 ' + L.length + '개 · ' + L.map((x) => x.label).join(', ') : '이 클래스에 시간표가 없습니다(수업 > 시간표)',
-        dlOk: '저장', dlOkBg: accent, dlOkCur: 'pointer', dlCancel: close, dlGo: () => this.slotSave(), dlBg: (ev) => { if (ev && ev.target && ev.target.closest && !ev.target.closest('[role="dialog"]')) close(); },
+      return Object.assign(off, { dlOn: true, dlTitle: '시간표 고르기', dlRows: [{ name: this.enrNm(r), st: r.status || '', sink: (this.stC() || {})[r.status] || '#6B6962' }], dlMoveOn: true, dlListT: '이 학생이 오는 시간 · 여럿 고름', dlCls: cls, dlDOn: !P.fresh,
+        dlLab: '바뀌는 날 · 이 날부터 새 시간(전날까지는 지금 시간)', dlD: E.d || '', dlIn: (ev) => this.emSet({ d: (ev && ev.target && ev.target.value) || '' }), dlBd: P.err && /날짜|앞 날/.test(P.err) ? '#9B2C20' : '#CFCCC5',
+        dlGBg: P.err ? '#FBE9E6' : '#E1EAFB', dlGInk: P.err ? '#9B2C20' : '#2349A3',
+        dlGuide: P.err || (sel.length ? '고른 시간에만 출결 명단에 나옵니다' : '클래스의 모든 수업 시간에 출결 명단에 나옵니다') + (P.fresh ? '' : ' · ' + this.kday(P.d) + '부터'), dlG2On: true, dlG2: L.length ? '클래스 시간표 ' + L.length + '개 · ' + L.map((x) => x.label).join(', ') : '이 클래스에 시간표가 없습니다(수업 > 시간표)',
+        dlOk: '저장', dlOkBg: P.err ? '#CFCCC5' : accent, dlOkCur: P.err ? 'not-allowed' : 'pointer', dlCancel: close, dlGo: () => this.slotSave(), dlBg: (ev) => { if (ev && ev.target && ev.target.closest && !ev.target.closest('[role="dialog"]')) close(); },
         dlKey: (ev) => { if (!ev) return; if (ev.key === 'Escape') { if (ev.stopPropagation) ev.stopPropagation(); close(); } else if (ev.key === 'Enter') { if (ev.preventDefault) ev.preventDefault(); this.slotSave(); } } });
     }
     const R = this.emCheck(), SC = this.stC(), close = () => this.setState({ em: null }), mv = E.mode === 'move', r0 = R.rows[0];
@@ -241,10 +272,10 @@
     if (r && v.sel) v.sel = Object.assign({}, v.sel, { name: this.enrNm(r) });
     if (r && Array.isArray(v.infoSecs)) {
       const tog = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); this.holdTog(r); }, on = (r.f || {})['보류'] === '켬';
-      const slotGo = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); this.slotOpen(r); }, own = !!(r.f || {})['금액'];
+      const slotGo = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); this.slotOpen(r); }, own = !!this.feeOf(r.f);
       v.infoSecs = v.infoSecs.map((g) => Object.assign({}, g, { rows: g.rows.map((x) => {
         if (x.k === '보류') return Object.assign({}, x, this.holdSw(on, tog), { k: '등록 보류', view: false, act: false, fl: [], go: tog, cur: 'pointer', tip: '', sub: '', hlpOn: true, hlpT: '켜면 날짜와 상관없이 보류 탭으로 갑니다. 시작일을 비운 것은 보류가 아니라 예정(시작일 미정)입니다.' });
-        if (x.k === '시간표') return Object.assign({}, x, { v: this.slotText(r), ink: '#1F1E1B', view: true, act: false, fl: [], go: slotGo, cur: 'pointer', tip: '눌러서 시간 고르기', sub: Array.isArray(r.f['시간표']) && r.f['시간표'].length ? '이 학생만' : '기본' });
+        if (x.k === '시간표') return Object.assign({}, x, { v: this.slotText(r), ink: '#1F1E1B', view: true, act: false, fl: [], go: slotGo, cur: 'pointer', tip: '눌러서 시간 고르기', sub: this.slotOn(r.f).length ? '이 학생만' : '기본' });
         if (x.k === '수강료(월)' && !x.act) return Object.assign({}, x, { sub: own ? '이 학생만' : '클래스 값' });
         return x; }) }));
     }
