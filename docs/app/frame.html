@@ -503,7 +503,7 @@ class Component extends DCLogic {
     { const d = this.state.draft || ''; const ln = d.split('\n').reduce((a, x) => a + Math.max(1, Math.ceil(x.length / 22)), 0); const k = Math.min(5, Math.max(1, ln)); v.taH = 20 + 21 * k + 3; v.keyDraft = (e) => { if (e && e.key === 'Enter' && !e.shiftKey) { if (e.preventDefault) e.preventDefault(); v.send(); } }; }
     { // 채팅 '이 화면' = 보조창에 연 줄의 스레드, 연 줄이 없으면 지금 메뉴의 스레드(화면검사 묶음 바, 대표 261208)
       // 아이콘 = 지금 메뉴 아이콘(타이틀과 같음), 경로 = 큰 메뉴 › 메뉴 (A2: 메뉴 묶음을 학생 · 일정 아이콘으로 바꾸던 표를 없앰)
-      const row = this.chatRow ? this.chatRow() : null, path = [v.crumbA, v.titleText].filter(Boolean).join(' › ');
+      const row = this._page ? this._page.chat.row : null, path = [v.crumbA, v.titleText].filter(Boolean).join(' › ');
       const cs = row ? { name: row, school: '', grade: '', type: '메뉴', icon: v.titleIcon, path: path + ' · 줄' } : { name: (v.titleText || '이 화면') + ' 메뉴', school: '', grade: '', type: '메뉴', icon: v.titleIcon, path };
       Object.assign(v, this.frChatVals(v.accent, cs)); }
     v.popRight = 20; v.peopleCount = 0;
@@ -527,17 +527,23 @@ class Component extends DCLogic {
     v.togglePres = () => this.setState({ pres: !this.state.pres });
     return v;
   }
-  // 채팅: 보조창에 열려 있는 줄 이름(없으면 null)
-  chatRow() { return this.state && !this.state.none && this._actName ? this._actName : null; }
   // 관 고르기(화면검사 묶음 바, 대표 261208): 한 관을 고르면 '관' 값이 다른 줄은 숨김, 전체 관이면 모두. 관 값이 없는 줄은 어느 관에서나 보임
   brName(i) { return ['본관', '2관'].concat(((this.state && this.state.extra) || []).map((x) => x.name))[i]; }
   brOk(r) { const c = this.state ? this.state.cur : -1; if (c == null || c < 0) return true; const b = this.brName(c), x = r && r.f ? r.f['관'] : ''; return !x || !b || x === b; }
+  // 틀↔화면 약속(하나뿐, 대표 261208 "연결의 모듈화"): 화면은 그리기 값에 v.page 하나만 적고 틀은 v.page만 읽는다.
+  //   v.page = { title, icon, count, aside: { on, label, close }, chat: { row } } — 비운 칸은 틀 기본값(메뉴 이름 · 메뉴 아이콘 · 알약 없음 · 보조창 닫힘 · 채팅은 메뉴 스레드)
+  //   보조창 폭은 틀이 정하고(380, 340–760) 화면은 열림만 알린다. 채팅 '이 화면'은 chat.row(보조창에 연 줄 이름)로 줄 스레드가 됨
+  frPage(v) { const f = this.frShellVals(), p = (v && v.page) || {}, a = p.aside || {}, c = p.chat || {};
+    return { title: p.title || f.titleText || '', icon: p.icon || f.titleIcon, count: p.count == null ? '' : String(p.count),
+      aside: { on: !!a.on, label: a.label || '보조창', close: a.close || (() => {}) }, chat: { row: c.row || null } }; }
   frameApply(v) {
+    const pg = this.frPage(v); this._page = pg;
     const sel = { name: '이 화면', school: '', grade: '', status: '' };
     const fv = this.frameVals(sel);
     const FK = ["toggleOpen","open","switcherBg","headPad","headJustify","accent","txt","current","toggleSide","sideLabel","panelOn","crumbA","crumbB","toggleSearch","searchOn","toggleBell","bellOn","bellBg","togglePres","presOpen","presBg","people","a","toggleProf","profOpen","profBg","false","closeProf","railLine","rail","m","outPick","panel","subHead","subs","s","editPick","exOn","exText","anyPop","closePop","bellRead","bellEmpty","bellList","n","chatOn","true","cwNow","cwDown","cwKey","plusOpen","plusToggle","showChatHead","closeChat","chatTabs","t","offline","showThread","chatBack","backToList","th","csToggle","csOn","csBg","toggleMuteTh","thMuted","muteAria","muteInk","slashOp","csq","csType","csKey","csLabel","csPrev","csNext","csClose","pinOn","pinGo","pinTxt","pinOff","loadingOn","noMsgs","messages","r","p","retry","dropFailed","composerOn","sugOn","sug","g","replyOn","replyWho","cancelReply","boxLine","menuPhoto","menuFile","menuAt","attOn","attList","draft","typeDraft","keyDraft","focusOn","focusOff","taH","plusBg","menuPoint","send","sendOff","sendBg","sendInk","sendCur","showDenied","showList","resBar","setO","onO","bgO","inkO","fwO","shO","lbO","setR","onR","bgR","inkR","fwR","shR","lbR","listEmpty","listOn","list","railOn","openChat","crail","c","openList","popRight","peopleCount","ctrlLeft","cs","setCs","closeAll","count","branches","b","startAdd","adding","typeName","cancelAdd","confirmAdd","sideW","chatW"], FR = {};
     for (const k of FK) if (k in fv) v[FR[k] || k] = fv[k];
-    
+    v.titleText = pg.title; v.titleIcon = pg.icon; v.headCount = pg.count;
+    this.frAside(v, pg.aside.on, pg.aside.close, pg.aside.label);
     return v;
   }
 
@@ -837,7 +843,7 @@ class Component extends DCLogic {
       msgs: []
     };
   }
-  // 보조창 겉 상자(틀): 폭 · 끌기 · 화살표 키 · 닫기 — 화면은 frAside(v, 열림, 닫기, 이름)만 부름
+  // 보조창 겉 상자(틀): 폭 · 끌기 · 화살표 키 · 닫기 — frameApply가 v.page.aside로 부름(화면이 직접 부르지 않음)
   awEl() { return typeof document !== 'undefined' && document.querySelector ? document.querySelector('aside[data-aside]') : null; }
   awMax() { const el = this.awEl(), p = el && el.parentElement; const room = p ? p.clientWidth - 480 : 760; return Math.max(340, Math.min(760, room)); }
   awClamp(w) { return Math.max(340, Math.min(this.awMax(), Math.round(w))); }
@@ -862,10 +868,10 @@ class Component extends DCLogic {
 
   flash(t) { this.setState({ ex: t }); clearTimeout(this._ft); this._ft = setTimeout(() => this.setState({ ex: '' }), 3000); }
   renderVals() {
-    const v = Object.assign({}, this.shellVals()); this.frameApply(v);
-    const fsv = this.frShellVals(), S = this.state; v.titleText = fsv.titleText || '기본 틀'; v.titleIcon = fsv.titleIcon; v.headCount = '0';
+    const v = Object.assign({}, this.shellVals()), S = this.state;
+    v.page = { title: this.frShellVals().titleText || '기본 틀', count: '0', aside: { on: !!S.fa, label: '보조창', close: () => this.setState({ fa: false }) } };
+    this.frameApply(v);
     v.bgClick = () => {}; v.asTog = () => this.setState({ fa: !S.fa }); v.asTogT = S.fa ? '보조창 닫기' : '보조창 열기';
-    this.frAside(v, !!S.fa, () => this.setState({ fa: false }), '보조창');
     return v;
   }
 }
