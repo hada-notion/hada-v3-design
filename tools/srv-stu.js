@@ -51,7 +51,12 @@
   static {
     const HIDE = ['gender', 'addr', 'sib', 'src', 'want'];
     this.srvWrap(Object.assign(this.srvCommon(), {
-      stuData0() { return this.srvRows0().map((x) => this.srvStu(x)); },
+      stuData0() {
+        // 저장 중에 창을 닫아 남은 덧칠(서버 줄 'srv:')은 처음 그릴 때 지움 — 서버 값이 원본
+        if (!this._srvClean) { this._srvClean = 1; const L = this.state.lx || {}, ks = Object.keys(L.ed || {}).filter((k) => k.indexOf('srv:') === 0);
+          if (ks.length) { const L2 = JSON.parse(JSON.stringify(L)); ks.forEach((k) => { delete L2.ed[k]; if (L2.hold) delete L2.hold[k]; }); setTimeout(() => this.setState({ lx: L2 }), 0); } }
+        return this.srvRows0().map((x) => this.srvStu(x));
+      },
       // 브라우저에만 있던 학생(시제품 때 추가 · 복제)은 서버 모드에서 빼고, 상태는 서버가 계산한 값
       // 서버 상태 → 탭: 재원 · (다른 관) 재원 · 휴원 = 재원, 재원 아님(다니는 등록 없음) = 신규문의, 등록 보류 그대로
       stuData(o) { const tab = (s) => (s === '등록 보류' ? s : s === '휴원' || /재원$/.test(s) && s !== '재원 아님' ? '재원' : '신규문의');
@@ -76,10 +81,12 @@
         if (e.sp !== O0.sp) put('학생번호', String(e.sp || '').trim() || null);
         if (e.noEnr && !!e.hold !== !!O0.hold) put('보류', e.hold ? 'true' : 'false');
         const GS = this.srvGpSteps(r, e, O0);
-        this.setState({ ed: null, nwu: null });
+        // 화면 먼저: 고친 값을 원래 덧칠(lx.ed)로 바로 그리고, 서버 저장 · 다시 읽기가 끝나면 덧칠을 지움(서버 값이 원본)
+        const key = e.key, clr = () => { const L = JSON.parse(JSON.stringify(this.state.lx || {})); if (L.ed) delete L.ed[key]; if (L.hold) delete L.hold[key]; this.setState({ lx: L }); };
+        if (J.length || GS.length) o.call(this); else this.setState({ ed: null, nwu: null });
         const say = brMv ? ' · 관 옮기기는 아직 여기서 하지 않습니다' : '';
         if (!J.length && !GS.length) { this.notice(gSay ? gSay.slice(3) : brMv ? '관 옮기기는 아직 여기서 하지 않습니다' : '이 칸은 아직 서버에 저장하지 않습니다'); return; }
-        this.srvEdits(J, (nm || r.name) + ' 정보를 저장했습니다' + say + gSay, GS);
+        this.srvEdits(J, (nm || r.name) + ' 정보를 저장했습니다' + say + gSay, GS, clr);
       },
       // [저장]: 원래 확인(이름 · 번호 · 날짜 꼴)을 그대로 거친 뒤, 브라우저 줄 대신 create로 보냄. 거절되면 적은 것을 다시 열어 둠
       nwCommit(o) {

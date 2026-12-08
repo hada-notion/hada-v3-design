@@ -2773,19 +2773,28 @@ class Component extends DCLogic {
     });
   }
   srvRows0() { if (this.state.srvRows === undefined && !this._srvL) this.srvLoad(); return this.state.srvRows || []; }
-  // 칸 고치기 여럿을 차례로: job = { c: 칸, col, val }. 하나라도 거절되면 멈추고 그 문구 그대로, 끝나면 목록을 다시 읽음(누가 먼저 고쳤으면 conflict → 새 값으로)
-  srvEdits(jobs, okMsg, more) {
+  // 칸 고치기 여럿을 차례로: job = { c: 칸, col, val }. 화면은 먼저 바꾸고(칸 값을 바로 고쳐 그림) 서버는 뒤에서 — 거절되면 목록을 다시 읽어 되돌리고 그 문구
+  srvEdits(jobs, okMsg, more, after) {
+    jobs.forEach((j) => { if (j.c && j.c.src) { j.old = j.c.v === undefined ? null : j.c.v; j.c.v = j.val == null ? null : String(j.val); delete j.c.text; } });
+    if (jobs.length) this.setState({ srvRows: (this.state.srvRows || []).slice() });
     const steps = jobs.map((j) => () => { if (!j.c || !j.c.src) return Promise.resolve({ ok: false, why: "'" + j.col + "' 칸은 여기서 고칠 수 없습니다" });
-      return this.srvCall({ op: 'edit', src: j.c.src, value: j.val == null ? null : String(j.val), expect: j.c.v === undefined ? null : j.c.v }); });
-    return this.srvSeq(steps.concat(more || []), okMsg);
+      return this.srvCall({ op: 'edit', src: j.c.src, value: j.c.v, expect: j.old }); });
+    return this.srvSeq(steps.concat(more || []), okMsg, after);
   }
-  // 서버 일 여럿을 차례로(steps = 약속을 돌려주는 함수들). 하나라도 거절되면 멈추고 그 문구, 끝나면 목록을 다시 읽음.
-  // 저장하는 동안 다시 누르면(두 번 저장 · 두 번 추가) 막음
-  srvSeq(steps, okMsg) {
-    if (this._srvBusy) { this.notice('저장하는 중입니다 · 잠시만 기다려 주세요'); return Promise.resolve({ ok: false, busy: true }); }
-    this._srvBusy = 1; this.notice('저장하는 중…');
+  // 서버 일 여럿을 차례로(steps = 약속을 돌려주는 함수들). 화면은 기다리지 않음: 바로 "저장했습니다", 뒤에서 차례로 보내고
+  // 앞 저장이 끝나기 전에 또 저장하면 줄을 세움(막지 않음). 거절 · 연결 문제면 목록을 다시 읽어(되돌림) 그 문구. after = 끝나면 부름(덧칠 지우기)
+  srvSeq(steps, okMsg, after) {
+    this.notice(okMsg);
     const go = (i) => (i >= steps.length ? Promise.resolve({ ok: true }) : Promise.resolve(steps[i]()).then((r) => (r && r.ok ? go(i + 1) : r || { ok: false })));
-    return go(0).then((r) => this.srvLoad().then(() => { this._srvBusy = 0; this.notice(r.ok ? okMsg : this.srvSay(r.why)); return r; }), () => { this._srvBusy = 0; this.notice(this.srvSay('net')); return { ok: false }; });
+    const run = () => go(0).then((r) => r, () => ({ ok: false, why: 'net' })).then((r) => {
+      this._srvN = (this._srvN || 1) - 1;
+      // 줄 선 저장이 다 끝났을 때만 다시 읽음(계산 칸 · 새 id 받기) — 거절이면 바로
+      const load = !r.ok || !this._srvN ? this.srvLoad() : Promise.resolve();
+      return load.then(() => { if (after) after(r); if (!r.ok) this.notice('저장하지 못했습니다 · ' + this.srvSay(r.why)); return r; });
+    });
+    this._srvN = (this._srvN || 0) + 1;
+    this._srvChain = (this._srvChain || Promise.resolve()).then(run, run);
+    return this._srvChain;
   }
   srvCss(extra) { if (typeof document === 'undefined' || !document.head) return; let el = document.getElementById('srv-css'); if (!el) { el = document.createElement('style'); el.id = 'srv-css'; document.head.appendChild(el); }
     const t = '[role="status"] button:empty{display:none!important}' + (extra || ''); if (el.textContent !== t) el.textContent = t; }
