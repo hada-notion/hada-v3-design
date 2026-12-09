@@ -2596,7 +2596,7 @@ class Component extends DCLogic {
   ceGhost() {
     if (typeof document === 'undefined' || typeof setTimeout === 'undefined') return;
     clearTimeout(this._cgT); let n = 0;
-    const go = () => { const S = this.state, c = S.cs; if (!c || (S.ce && !S.ce.ghost)) return;
+    const go = () => { const S = this.state, c = S.cs; if (!c || (S.ce && !S.ce.ghost)) return; if (((this.cfgOf().vw || {}).mode ?? 0) !== 0) { if (S.ce) this.setState({ ce: null }); return; }   /* 숨은 표 칸 입력창은 표 보기에서만 — 카드 · 목록 · 캘린더에서 켜지면 보조창 입력 키를 가져감(사용성 시험 261209) */
       const el = document.querySelector('[data-cs="1"]'); if (!el) { if (n++ < 40) this._cgT = setTimeout(go, 25); return; }
       const r = (this._flat || []).find((x) => x.name === c.rk); if (!r || r.draft || (S.nwId && r.nid === S.nwId)) { if (S.ce) this.setState({ ce: null }); return; }
       const ae = document.activeElement; if (ae && ae !== document.body && !(ae.closest && ae.closest('.tbx-row,input[data-ce]'))) return;   // 보조창 입력 중이면 포커스를 뺏지 않음
@@ -2882,7 +2882,7 @@ class Component extends DCLogic {
     if (S.ie && S.ie !== id && !this.ieCommit()) return;
     const st = { ie: id };
     if (!this.state.nwId) { const r = this.rows()[this.state.row] || this._sel0; if (!r || !r.name) return; if (!this.state.ed || this.state.ed.key !== this.rowKey(r)) { st.ed = this.HK().edBuild(r); st.nwu = null; } }
-    if (!this.state.nwId) { const r = this.rows()[this.state.row] || this._sel0, a = this.lnkCol(r, id), hid = !!a && a !== this.SPEC().tn && !this.visOf(this.cfgOf()).includes(this.AT().indexOf(a)); if (a && !hid) st.cs = { rk: r.name, a, key: this.sk(r) }; else if (hid) { st.cs = null; this._hidRow = r; } if (this.state.ce && this.state.ce.ghost) st.ce = null; if (typeof clearTimeout !== 'undefined') clearTimeout(this._cgT); }   // 표 같은 칸을 고르고 보이게(대표 261208) · 표 숨은 입력창은 치움(스크롤 때 포커스를 가져가지 않게)
+    if (!this.state.nwId) { const r = this.rows()[this.state.row] || this._sel0, a = this.lnkCol(r, id), hid = !!a && a !== this.SPEC().tn && !this.visOf(this.cfgOf()).includes(this.AT().indexOf(a)), tbl = ((this.cfgOf().vw || {}).mode ?? 0) === 0; if (!tbl) st.cs = null; else if (a && !hid) st.cs = { rk: r.name, a, key: this.sk(r) }; else if (hid) { st.cs = null; this._hidRow = r; } if (this.state.ce && this.state.ce.ghost) st.ce = null; if (typeof clearTimeout !== 'undefined') clearTimeout(this._cgT); }   // 표 같은 칸을 고르고 보이게(대표 261208) · 표 숨은 입력창은 치움(스크롤 때 포커스를 가져가지 않게)
     this.setState(st); if (g) this.nwSet('ge', g); if (st.cs) this.csShow(0, 1); else if (this._hidRow) { const hr = this._hidRow; this._hidRow = null; if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(() => this.rowShow('[data-rn="' + hr.name + '"]', (x) => x.name === hr.name, 1)); }   // 숨긴 열 = 칸은 안 고르고 줄만 가운데로
     const DDK = { school: 'school', grade: 'grade', src: 'src', 'gp:기타': 'rel', gender: 'gender', pr: 'pr' }, DD = Object.keys(DDK);
     if (DDK[id]) this.nwDdPop(DDK[id]);
