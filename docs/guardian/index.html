@@ -24,7 +24,7 @@ body{margin:0;background:#ECEBE7;font-family:"Noto Sans KR",-apple-system,BlinkM
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 #app{max-width:480px;min-height:100vh;margin:0 auto;background:#fff;position:relative}
 @media (min-width:520px){#app{box-shadow:0 0 0 1px var(--ln)}}
-.hd{position:sticky;top:0;z-index:6;height:52px;display:flex;align-items:center;gap:8px;padding:0 10px 0 16px;border-bottom:1px solid var(--ln);background:#fff;font-size:14px}
+.hd{position:sticky;top:0;z-index:6;height:52px;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid var(--ln);background:#fff;font-size:14px}
 .hd .bc{flex:1;min-width:0;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hd .bc b{color:var(--tx);font-weight:700}
 .hd .pick{display:inline-flex;align-items:center;gap:4px;padding:4px 6px;border-radius:6px}
@@ -154,9 +154,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .pop .it.on{background:var(--hv);font-weight:700}
 .pop .it span{margin-left:auto;font-size:11px;color:var(--tx3);font-weight:400}
 .dim{position:fixed;inset:0;z-index:7}
-.drawer{position:absolute;top:52px;right:8px;width:200px;background:#fff;border:1px solid var(--ln2);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px;z-index:8;animation:pin .16s ease-out}
-.drawer button{display:flex;width:100%;padding:10px;border-radius:7px;font-size:14px}
-.drawer button.on{background:var(--hv);font-weight:700}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1px solid var(--ln);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;font-size:11px;color:var(--tx3);white-space:nowrap;border-radius:8px}
+.nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.nav button.on{color:var(--tx);font-weight:700}
+.nav button.on svg{stroke-width:2}
+.nav button:active{background:var(--hv)}
+.bd,.load{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+@media print{.nav{display:none!important}}
 @keyframes pin{from{opacity:0;transform:translateY(-4px)}}
 .msg{padding:80px 24px;text-align:center}
 .msg b{display:block;font-size:16px;margin-bottom:6px}.msg span{font-size:13px;color:var(--tx2)}
@@ -229,7 +234,19 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   var NOUN = { 일일: '오늘', 주간: '지난주', 월간: '지난달', 수료: '' };
   var CHEV = '<svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3" fill="none" stroke="#6B6962" stroke-width="1.4" stroke-linecap="round"/></svg>';
   var CHEU = '<svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 6.5l3-3 3 3" fill="none" stroke="#6B6962" stroke-width="1.4" stroke-linecap="round"/></svg>';
-  var MENU = '<svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 5h12M3 9h12M3 13h12" stroke="#6B6962" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  // 아래 탭(모바일 익숙한 탭 줄, 대표 261209) — 화면을 바꾸는 탭 5칸. 영수증은 수강료, 수료 보고서는 보고서 탭으로 켜짐
+  var NAV = [
+    ['report', '보고서', '<path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>'],
+    ['cal', '캘린더', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'],
+    ['book', '교재', '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/>'],
+    ['letter', '가정통신문', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/>'],
+    ['fee', '수강료', '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>']];
+  function navHtml2() {
+    var on = S.view === 'rcp' ? 'fee' : S.view;
+    return '<nav class="nav" aria-label="메뉴">' + NAV.map(function (x) {
+      return '<button class="' + (on === x[0] ? 'on' : '') + '" data-a="view" data-v="' + x[0] + '"' + (on === x[0] ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24">' + x[2] + '</svg>' + x[1] + '</button>';
+    }).join('') + '</nav>';
+  }
 
   // ---------- 글 칸(공용 편집기 hada-doc 값) 읽기 전용 — 블록 배열 [{t, h, c?}] 또는 마크다운 글(HadaDocMd와 같은 줄 머리) ----------
   // 서버 글은 허용한 서식(굵게 · 기울임 · 밑줄 · 취소선 · https 링크 · 채움 칸 글자)만 남기고 모두 글자로.
@@ -323,13 +340,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   function head(title) {
     var cls = classes(), many = cls.length > 1 && S.view !== 'letter' && S.view !== 'fee' && S.view !== 'rcp';
     var mid = S.view === 'letter' ? '<b>가정통신문</b>' : S.view === 'fee' || S.view === 'rcp' ? '<b>수강료</b>' : (many ? '<button class="pick' + (S.pop === 'cls' ? ' on' : '') + '" data-a="pop" data-v="cls"><b>' + esc(S.cls) + '</b>' + (S.pop === 'cls' ? CHEU : CHEV) + '</button>' : '<b>' + esc(S.cls || title || '') + '</b>');
-    var h = '<div class="hd"><span class="bc">' + (S.student ? esc(S.student) + ' › ' : '') + mid + '</span><button class="ic" data-a="pop" data-v="menu" aria-label="메뉴">' + MENU + '</button></div>';
+    var h = '<div class="hd"><span class="bc">' + (S.student ? esc(S.student) + ' › ' : '') + mid + '</span></div>' + navHtml2();
     if (S.pop) h += '<div class="dim" data-a="pop" data-v=""></div>';
     if (S.pop === 'cls') h += '<div class="pop"><div class="ph2">' + esc(S.student) + ' 학생이 다니는 반</div>' + cls.map(function (c) {
       return '<button class="it' + (c.name === S.cls ? ' on' : '') + '" data-a="cls" data-v="' + esc(c.name) + '">' + esc(c.name) + '<span>' + esc(c.cycles.map(function (k) { return CYC[k]; }).join(' · ')) + ' 보고서</span></button>';
-    }).join('') + '</div>';
-    if (S.pop === 'menu') h += '<div class="drawer">' + [['report', '보고서'], ['cal', '캘린더'], ['book', '교재'], ['letter', '가정통신문'], ['fee', '수강료']].map(function (x) {
-      return '<button class="' + (S.view === x[0] ? 'on' : '') + '" data-a="view" data-v="' + x[0] + '">' + x[1] + '</button>';
     }).join('') + '</div>';
     return h;
   }
