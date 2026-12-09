@@ -39,6 +39,11 @@ button{font-family:inherit}
 [data-lst="1"] .lbc-cv{position:static !important;width:28px;height:28px !important;aspect-ratio:auto !important;flex:none !important;padding:0 !important;border-radius:8px !important;justify-content:center;box-shadow:none !important;overflow:hidden !important}
 [data-lst="1"] .lbc-top,[data-lst="1"] .lbc-book{display:none !important}
 .lbc-cv .lbc-bk-t{flex:none}
+/* 표지 그림 위 글자: 위 · 아래를 어둡게 한 막 한 장 + 흰 글자(그림 색과 상관없이 읽힘, 대표 261209) */
+.lbc[data-img="1"] .lbc-book{z-index:0;background:linear-gradient(180deg,rgba(20,19,17,.52) 0%,rgba(20,19,17,.16) 34%,rgba(20,19,17,.16) 52%,rgba(20,19,17,.62) 100%)}
+.lbc[data-img="1"] .lbc-book span{color:#FFFFFF !important;opacity:1 !important;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.lbc[data-img="1"] .lbc-book .lbc-nb{background:rgba(255,255,255,.32) !important}
+.lbc[data-img="1"] .lbc-book .lbc-nb i{background:#FFFFFF !important}
 .lbc-cv .lbc-bk-n{flex:0 1 auto;min-height:20px}
 .lbc-cv .lbc-bk-ln{flex:0 100 auto;min-height:0;flex-flow:column wrap !important;overflow:hidden;align-content:flex-start}
 .lbc-cv .lbc-bk-ln>span{width:100%}
@@ -60,7 +65,7 @@ button{font-family:inherit}
 [data-lst="1"] .lbadd>div{width:28px;height:28px !important;border-radius:8px !important}
 [data-lst="1"] .lbadd>div svg{width:16px;height:16px}
 .lst-pre,.lst-vb,.lst-val,.lst-pct,.lst-bd,.lst-lc{display:none}
-.lbc[data-img="1"] .lbc-top,.lbc[data-img="1"] .lbc-book{display:none !important}
+.lbc[data-img="1"] .lbc-top,[data-lst="1"] .lbc[data-img="1"] .lbc-book{display:none !important}   /* 그림 표지: 띠(1:1)는 숨김, 세로 · 가로 표지 글자는 그림 위(대표 261209) */
 .lbc[data-dov="1"],[data-dov="1"]{outline:2px dashed #2F4FA8;outline-offset:2px}
 [data-lst="1"] .lbc-img{position:static !important;width:28px !important;height:28px !important;border-radius:8px;object-fit:cover !important}
 [data-lst="1"] .lbc[data-img="1"] .lbc-li,[data-lst="1"] .lbc[data-mk="bar"] .lbc-img{display:none}
@@ -2048,9 +2053,9 @@ class Component extends DCLogic {
     const val = nums.includes(VW.lv) ? VW.lv : '';
     return { pres, nums, gD, pre, val, mark: L.mark || (pre || gD ? 'bar' : 'chip'), badge: L.badge || null, badgeCol: (C.find((c) => c.badge) || {}).name || '' };
   }
-  cardImgOf(r, VW) {   /* 표지 그림이 있으면 표지 = 그림, 제목은 카드 아래로 */
+  cardImgOf(r, VW) {   /* 표지 그림이 있어도 제목 · 속성은 보기 설정 자리 그대로 — 표지 안이면 그림 위 + 글자 막(대표 261209) */
     const img = VW.ci ? this.attrText(r, VW.ci) : '', tpIn = VW.ar > 0 && VW.tp !== 1, tpOut = VW.ar === 0 || VW.tp !== 0 || VW.mode === 2, D = this.imgDrop(r);
-    return { img, imgOn: !!img, imgS: img ? '1' : '0', tpIn: tpIn && !img, tpOut: tpOut || !!img, dov: D.dov, dlv: D.dlv, drop: D.drop };
+    return { img, imgOn: !!img, imgS: img ? '1' : '0', tpIn, tpOut, dov: D.dov, dlv: D.dlv, drop: D.drop };
   }
   lstRow(LC, r, vMax, vSum, numOf, stC) {   /* 목록 한 줄의 앞 칸 · 표시 · 값 · 배지 */
     if (!LC) return { preOn: false, pre: '', mk: 'chip', vS: '0', vOn: false, vW: 0, val: '', pct: '', bdOn: false, bd: '', bdBg: '' };
