@@ -44,7 +44,7 @@ const OWNER = {}; SCREENS.forEach(([id, , ms]) => ms.forEach(([a, b]) => { OWNER
 // 기준정보 칸 = 다른 메뉴에 사는 칸의 링크(대표 261209 "역으로 가자"): 같은 이름 칸(자기 자리)을 맡은 화면이 그대로 보여 줌(서브 메뉴는 기준정보에 머묾)
 { const BI = MENU21.findIndex(([g]) => g === "기준정보"); if (BI >= 0) MENU21[BI][1].forEach(([nm], j) => { MENU21.some(([g, its], i) => { if (i === BI) return false; const k = its.findIndex(([x]) => x === nm); if (k < 0) return false; if (OWNER[i + "," + k]) OWNER[BI + "," + j] = OWNER[i + "," + k]; return true; }); }); }
 // 잠깐 상태(팝오버·끌기·선택)는 저장하지 않음
-const TRANS = ["pop", "prof", "bell", "pres", "open", "search", "searchOn", "tsOn", "tsq", "prOpen", "prShow", "menu", "hm", "mm", "fm", "colDrag", "colRs", "colDx", "colSettle", "colB", "eDrag", "eDy", "eSettle", "eB", "dg", "dgA", "dgO", "ex", "undo", "adding", "plus", "selMsg", "showRes", "anc", "nwId", "replyTo", "rpick", "csOn", "csq", "csi", "vw", "none", "sel", "key", "cfg", "ask", "stack", "mode", "f_open", "f_adding", "nwu", "nt", "svK", "atT", "mkPop", "mkAsk", "flashNid", "mv", "cbFl", "am", "bk", "flashSet", "popAt", "tHide", "tmOpen", "tocAt", "mdT", "cpop", "drag", "over", "pdrag", "pover", "psel", "psnap", "rkSnap", "hday", "vTk", "mvMenu", "mvOpen", "mvDlg", "mvFx", "mvTr", "mvSend", "mvAsk", "mkSel", "mkNew", "mkPick", "mkT", "enrGo", "enrV", "nd", "em", "ie", "ed", "srvInv", "srvInvE", "srvStaff", "srvRows", "srvTr", "srvTrE", "srvE"];   // srvInv* · srvStaff = 서버에서 읽은 초대 · 직원 목록, srvRows · srvE = 서버에서 읽은 학생 · 직원 표 줄(tools/srv-rows.js) — 브라우저에 남기지 않음(로그인이 바뀌어도 새로 읽음)
+const TRANS = ["pop", "prof", "bell", "pres", "open", "search", "searchOn", "fsq", "fsi", "tsOn", "tsq", "prOpen", "prShow", "menu", "hm", "mm", "fm", "colDrag", "colRs", "colDx", "colSettle", "colB", "eDrag", "eDy", "eSettle", "eB", "dg", "dgA", "dgO", "ex", "undo", "adding", "plus", "selMsg", "showRes", "anc", "nwId", "replyTo", "rpick", "csOn", "csq", "csi", "vw", "none", "sel", "key", "cfg", "ask", "stack", "mode", "f_open", "f_adding", "nwu", "nt", "svK", "atT", "mkPop", "mkAsk", "flashNid", "mv", "cbFl", "am", "bk", "flashSet", "popAt", "tHide", "tmOpen", "tocAt", "mdT", "cpop", "drag", "over", "pdrag", "pover", "psel", "psnap", "rkSnap", "hday", "vTk", "mvMenu", "mvOpen", "mvDlg", "mvFx", "mvTr", "mvSend", "mvAsk", "mkSel", "mkNew", "mkPick", "mkT", "enrGo", "enrV", "nd", "em", "ie", "ed", "srvInv", "srvInvE", "srvStaff", "srvRows", "srvTr", "srvTrE", "srvE"];   // srvInv* · srvStaff = 서버에서 읽은 초대 · 직원 목록, srvRows · srvE = 서버에서 읽은 학생 · 직원 표 줄(tools/srv-rows.js) — 브라우저에 남기지 않음(로그인이 바뀌어도 새로 읽음)
 // 주소 바로가기(대표 261202 "링크마다 메인이 아니라 해당 지점으로 바로"): 메뉴 아래 '어디'를 주소 #/큰 메뉴/메뉴?키=값 으로.
 // 탭(stab·tab·dtab·sTab·mTab) · 기간(per·view·a·dayOff·months) · 열린 줄·보조창(row·aside·none·stack·lesson·clsSel·drill·sel). 화면 첫 값과 다른 것만 주소에 씀
 const LOC = ["stab", "tab", "dtab", "sTab", "mTab", "per", "pm", "view", "a", "dayOff", "months", "row", "aside", "none", "stack", "lesson", "clsSel", "drill", "sel"];   // sel은 배열일 때만(출결 [수업, 학생]) — 표 엔진의 sel(체크 고름)은 주소에 안 씀
@@ -165,8 +165,10 @@ const mark=()=>{ if(ID==="frame"||ID==="tdck"){ document.body.dataset.built='1';
 if(ID==='stats'){
   const o2=comp.renderVals.bind(comp); comp.renderVals=function(){ const v=o2(), L=comp.state.stuTL; if(L&&Array.isArray(v.stuTabs)) v.stuTabs=v.stuTabs.map((t,i)=>Object.assign({},t,{label:L[i]||t.label})); return v; };
   document.addEventListener('click',e=>{ const b=e.target.closest('[role="tablist"][aria-label="학생 보기"] [role="tab"]'); if(!b) return; const i=[...b.parentNode.querySelectorAll('[role="tab"]')].indexOf(b); if(i<0||i===5) return; e.stopPropagation();
-    const st=comp.state, sync={stab:i}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); send({go:'stu', rs:1, ss:0, sync}); },true);
+    const st=comp.state, sync={stab:i}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); send({go:'stu', rs:2, ss:0, sync}); },true);
 }
+/* 아직 화면이 없는 칸(built 0): 화면이 붙이는 셋째 경로(탭 이름)를 떼고 '묶음 › 칸'만(대표 261209 범위 8) */
+if(ID!=='frame'&&ID!=='tdck'){ const o3=comp.renderVals.bind(comp); comp.renderVals=function(){ const v=o3(), st=comp.state; if(!CH(st)&&!OWNER[st.rs+','+st.ss]&&typeof v.crumbA==='string'&&v.crumbA.indexOf(' › ')>0){ const p=v.crumbA.split(' › '); v.crumbA=p[0]; v.crumbB=p[1]; v.cbBg='transparent'; } return v; }; }
 /* 좁은 폭 A안(대표 261208): 보조창(본문 안 aside)을 뺀 본문이 FITMIN보다 좁으면 채팅을 아이콘 줄로 접고(chatAuto),
    보조창이 닫히거나 넓어지면 다시 폄. 접힌 채팅을 사람이 다시 열면 보조창을 열고 닫기 전까지 그대로 둠. 모든 화면 같은 규칙 */
 const FITMIN=680; let fitT=null, userOpen=false, lastDw=false;
@@ -228,9 +230,10 @@ document.addEventListener('keydown',e=>{ if(e.ctrlKey||e.metaKey||e.altKey||e.is
 /* 사이드 메뉴 아래 [메뉴 편집] = 설정 > DB 관리 > 메뉴 편집 탭(대표 261208) */
 document.addEventListener('click',e=>{ const b=e.target.closest('aside[aria-label="사이드 메뉴"] button'); if(!b || b.textContent.trim()!=='메뉴 편집') return; e.stopPropagation();
   const st=comp.state, sTab=Object.assign({}, st.sTab||{}, {4:1});
-  if(ID==='set'){ comp.setState({rs:6, ss:4, sTab}); return; }
-  const sync={}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); sync.sTab=sTab; lastKey='6,4'; send({go:'set', rs:6, ss:4, sync}); },true);
+  if(ID==='set'){ comp.setState({rs:7, ss:3, sTab}); return; }
+  const sync={}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); sync.sTab=sTab; lastKey='7,3'; send({go:'set', rs:7, ss:3, sync}); },true);
 window.addEventListener('message',e=>{ const d=e.data; if(!d||!d.hada||d.from) return;
+  if(d.key==='search'){ if(typeof comp.frSearchOpen==='function') comp.frSearchOpen(true); return; }   /* 껍데기에서 누른 Ctrl K(초점이 화면 밖일 때) */
   if('act' in d){ active=!!d.act; if(active){ lastAt=null; mark(); } }
   if('setCur' in d) comp.setState('f_cur' in comp.state ? {f_cur:d.setCur, f_open:false} : {cur:d.setCur, open:false});   // 관 칸: 틀 공용 화면은 f_cur, 학생 표 계열은 cur
   if(d.goto){ let o={}; if(typeof d.loc==='string'){ const q=locParse(d.loc); if(!q){ send({bad:1}); return; } LOC.forEach(k=>{ o[k]=k in BASE?JSON.parse(JSON.stringify(BASE[k])):undefined; }); Object.assign(o,q); }   /* 주소로 오면 '어디'는 주소 값만으로(저장값 무시) */
@@ -421,6 +424,7 @@ const goRoute=(R)=>{ NAV=true; clearTimeout(NAVT); NAVT=setTimeout(()=>{ NAV=fal
 function copyUrl(){ const u=location.href, ok=()=>toast('주소를 복사했습니다. 붙여 넣으면 이 자리로 바로 열립니다.'), old=()=>{ const t=document.createElement('textarea'); t.value=u; t.style.cssText='position:fixed;opacity:0'; document.body.appendChild(t); t.select(); let r=false; try{ r=document.execCommand('copy'); }catch(e){} t.remove(); if(r) ok(); else toast('복사하지 못했습니다. 주소 창에서 복사해 주세요.'); };
   try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, old); else old(); }catch(e){ old(); } }
 const load=id=>{ const f=fr(id); if(f&&!f.getAttribute('src')&&f.dataset.src) f.setAttribute('src',f.dataset.src); };
+document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&!e.altKey&&String(e.key).toLowerCase()==='k'&&cur){ e.preventDefault(); post(cur,{key:'search'}); } });   /* Ctrl K: 초점이 껍데기에 있어도 지금 화면의 검색 창(대표 261209 범위 6) */
 function show(id){ cur=id; load(id); try{localStorage.setItem(CKEY,id);}catch(e){} IDS.forEach(x=>{ fr(x).classList.toggle('on',x===id); post(x,{act:x===id}); }); const f=fr(id); try{ f.focus(); f.contentWindow.focus(); }catch(e){} }
 window.addEventListener('message',e=>{ const m=e.data; if(!m||!m.hada||!m.from) return;
   if(m.logout){ logout(); return; }
