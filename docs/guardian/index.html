@@ -383,7 +383,7 @@
   function showBook() {
     S.view = 'book';
     var per = rows('주간', S.cls).concat(rows('월간', S.cls)).sort(function (a, b) { return a.to < b.to ? -1 : 1; });
-    var lastP = per[per.length - 1], done = rows('수료', S.cls), wk = rows('주간', S.cls).slice(-5);
+    var lastP = per[per.length - 1], done = rows('수료', S.cls), wk = rows('주간', S.cls).slice(-12);
     var my = tick(); loading();
     getMany([].concat(lastP ? [lastP.id] : [], done.map(function (x) { return x.id; }), wk.map(function (x) { return x.id; }))).then(function () {
       if (my === S.seq) paint(bookHtml(lastP ? S.cache[lastP.id] : null, done.map(function (x) { return S.cache[x.id]; }).filter(Boolean), wk.map(function (x) { return S.cache[x.id]; }).filter(Boolean)));
@@ -465,9 +465,16 @@
       .concat(done.map(function (r) { return { title: r.summary.과정, kind: r.summary.kind || '교재', unit: r.summary.unit || '단원', v: 100, cover: r.summary.cover, done: r }; }));
     var BN = bookName(S.cls), BW = BN === '프로그램' ? '프로그램' : BN === '교재' ? '교재' : '교재 · 프로그램';
     var ing = items.filter(function (x) { return !x.done; }), fin = items.filter(function (x) { return x.done; });
-    var show = S.bookTab === '진행 중' ? ing : S.bookTab === '완료' ? fin : items;
-    var h = '<div class="tt">' + esc(BN) + '</div><div class="st">' + esc(BW) + ' 진도와 수료를 볼 수 있어요</div><div class="tabs">' + [['전체', items.length], ['진행 중', ing.length], ['완료', fin.length]].map(function (x) {
-      return '<button class="tab' + (S.bookTab === x[0] ? ' on' : '') + '" data-a="booktab" data-v="' + x[0] + '">' + x[0] + '<i>' + x[1] + '</i></button>';
+    // 처음 화면은 진행 중(대표 261210) — 진행 중이 하나도 없으면 완료로. 완료는 최근 마친 순, 5개씩 더 보기
+    function fdate(x) { return (x.done && x.done.to) || x.on || ''; }
+    fin.sort(function (p, q) { return fdate(p) < fdate(q) ? 1 : fdate(p) > fdate(q) ? -1 : 0; });
+    var tab = S.bookTabSet ? S.bookTab : (ing.length ? '진행 중' : fin.length ? '완료' : '진행 중'), fn = S.finN || 5;
+    var all = tab === '진행 중' ? ing : tab === '완료' ? fin : ing.concat(fin);
+    var showFin = tab === '진행 중' ? 0 : fn, finShown = 0;
+    var show = all.filter(function (x) { if (!x.done) return true; finShown++; return finShown <= showFin; });
+    var moreFin = tab !== '진행 중' && fin.length > fn;
+    var h = '<div class="tt">' + esc(BN) + '</div><div class="st">' + esc(BW) + ' 진도와 수료를 볼 수 있어요</div><div class="tabs">' + [['진행 중', ing.length], ['완료', fin.length], ['전체', items.length]].map(function (x) {
+      return '<button class="tab' + (tab === x[0] ? ' on' : '') + '" data-a="booktab" data-v="' + x[0] + '">' + x[0] + '<i>' + x[1] + '</i></button>';
     }).join('') + '</div>';
     if (last) h += '<div class="sent">' + esc(CYC[last.cycle]) + ' 보고서 ' + esc(periodLabel(last)) + ' 기준</div>'; else h += '<div class="gap"></div>';
     if (!show.length) h += '<div class="emp">' + (items.length ? '이 탭은 비어 있어요' : '아직 받은 진도가 없어요') + '<div>주간 · 월간 보고서를 받으면 진도가 여기에 나와요</div></div>';
@@ -478,26 +485,34 @@
         (x.units ? '<div>' + (x.cur == null ? '—' : esc(x.cur)) + ' / ' + esc(x.units) + esc(x.unit) + '</div>' : '') +
         '<div class="tr"><span class="tk"><i style="width:' + (x.v || 0) + '%;' + (x.done ? 'background:var(--okc)' : '') + '"></i></span><span class="vv">' + (x.v == null ? '—' : x.v + '%') + '</span></div>' +
         (r ? '<button class="lk" style="margin-top:6px" data-a="rep" data-v="' + esc(r.id) + '">수료 보고서 보기 ›</button>' : '') + '</div><span class="go">›</span></div>';
-    }).join('') + '</div>';
+    }).join('') + '</div>' + (moreFin ? '<button class="more" data-a="finmore">이전 수료 더 보기</button>' : '');
     // 주별 진도 꺾은선 — 보이는 탭의 교재마다 선 하나, 받은 주간 보고서에서(대표 261210). 범례 단추로 켜고 끔
     S.bkRender = function () { return bookHtml(last, done, wk); };
     var PC = ['#2349A3', '#E39B3B', '#4FA36C', '#8C6BD8', '#D9534F'];
-    var lines = show.map(function (x, k) {
-      return { title: x.title, col: PC[k % PC.length], pts: wk.map(function (r) { var z = (r.summary.진도 || []).filter(function (y) { return y.title === x.title; })[0]; return z ? num(z.진도) : null; }) };
+    var pn = S.progN == null ? 8 : S.progN, wv = pn ? wk.slice(-pn) : wk;
+    var lines = show.map(function (x) {
+      return { title: x.title, pts: wv.map(function (r) { var z = (r.summary.진도 || []).filter(function (y) { return y.title === x.title; })[0]; return z ? num(z.진도) : null; }) };
     }).filter(function (l) { return l.pts.filter(function (v) { return v != null; }).length > 0; });
+    // 선은 최대 5개 — 넘으면 마지막 주에 진도가 가장 높은 5개
+    if (lines.length > 5) lines = lines.sort(function (p, q) { return (q.pts.filter(function (v) { return v != null; }).pop() || 0) - (p.pts.filter(function (v) { return v != null; }).pop() || 0); }).slice(0, 5);
+    lines.forEach(function (l, k) { l.col = PC[k % PC.length]; });
     if (lines.length && wk.length > 1) {
-      var n = wk.length, hid = S.progHide || (S.progHide = {});
-      h += '<div class="cc flat"><div class="ch"><div class="t"><b>진도</b><div class="s">주별 · %</div></div></div><div class="legs">' + lines.map(function (l) {
+      var n = wv.length, hid = S.progHide || (S.progHide = {}), vis = lines.filter(function (l) { return !hid[l.title]; });
+      // 세로 범위: 보이는 값의 최소 · 최대에 여유(10 단위, 차이는 20의 배수)
+      var vs = []; vis.forEach(function (l) { l.pts.forEach(function (v) { if (v != null) vs.push(v); }); });
+      var lo = 0, hi = 100;
+      if (vs.length) { lo = Math.max(0, Math.floor((Math.min.apply(null, vs) - 5) / 10) * 10); hi = Math.min(100, Math.ceil((Math.max.apply(null, vs) + 5) / 10) * 10); if (hi - lo < 20) { if (hi < 100) hi = lo + 20; else lo = hi - 20; } if ((hi - lo) % 20) { if (hi <= 90) hi += 10; else lo -= 10; } }
+      var Y = function (v) { return 100 * (hi - v) / (hi - lo); };
+      h += '<div class="cc flat"><div class="ch"><div class="t"><b>진도</b><div class="s">주별 · %</div></div>' + (wk.length > 4 ? '<div class="seg">' + [[4, '4주'], [8, '8주'], [12, '12주'], [0, '전체']].map(function (x) { return '<button class="' + (pn === x[0] ? 'on' : '') + '" data-a="pper" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' : '') + '</div><div class="legs">' + lines.map(function (l) {
         return '<button class="lg' + (hid[l.title] ? ' off' : '') + '" data-a="pleg" data-v="' + esc(l.title) + '"><span class="sq" style="background:' + l.col + '"></span>' + esc(l.title) + '</button>';
-      }).join('') + '</div><div class="plot" style="height:110px"><div class="ya"><span>100</span><span>50</span><span>0</span></div><div class="grid"><div class="gl" style="top:0"></div><div class="gl" style="top:50%"></div>';
-      var vis = lines.filter(function (l) { return !hid[l.title]; });
+      }).join('') + '</div><div class="plot" style="height:160px"><div class="ya"><span>' + hi + '</span><span>' + (lo + hi) / 2 + '</span><span>' + lo + '</span></div><div class="grid"><div class="gl" style="top:0"></div><div class="gl" style="top:50%"></div>';
       h += '<svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none">' + vis.map(function (l) {
-        var segs = [], cur2 = []; l.pts.forEach(function (v, i) { if (v == null) { if (cur2.length) { segs.push(cur2); cur2 = []; } } else cur2.push((((i + .5) / n) * 100) + ',' + (100 - v)); }); if (cur2.length) segs.push(cur2);
+        var segs = [], cur2 = []; l.pts.forEach(function (v, i) { if (v == null) { if (cur2.length) { segs.push(cur2); cur2 = []; } } else cur2.push((((i + .5) / n) * 100) + ',' + Y(v)); }); if (cur2.length) segs.push(cur2);
         return segs.map(function (sg) { return '<polyline points="' + sg.join(' ') + '" fill="none" stroke="' + l.col + '" stroke-width="1.8" vector-effect="non-scaling-stroke"/>'; }).join('') +
-          l.pts.map(function (v, i) { return v == null ? '' : '<circle cx="' + (((i + .5) / n) * 100) + '" cy="' + (100 - v) + '" r="' + (i === n - 1 ? 1.7 : 1.1) + '" fill="' + l.col + '"/>'; }).join('');
-      }).join('') + '</svg><div class="bars">' + wk.map(function (r, i) {
+          l.pts.map(function (v, i) { return v == null || i !== n - 1 ? '' : '<path d="M' + (((i + .5) / n) * 100) + ',' + Y(v) + ' h0" stroke="' + l.col + '" stroke-width="9" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'; }).join('');
+      }).join('') + '</svg><div class="bars">' + wv.map(function (r, i) {
         var on = i === n - 1;
-        return '<div class="grp" style="width:1px">' + (on ? vis.map(function (l) { var v = l.pts[i]; return v == null ? '' : '<span class="vl" style="top:calc(' + (100 - v) + '% - 18px);color:' + l.col + '">' + v + '%</span>'; }).join('') : '') + '<span class="xl' + (on ? ' on' : '') + '">' + dot(r.from) + '</span></div>';
+        return '<div class="grp" style="width:1px">' + (on ? vis.map(function (l) { var v = l.pts[i]; return v == null ? '' : '<span class="vl" style="top:calc(' + Y(v) + '% - 18px);color:' + l.col + '">' + v + '%</span>'; }).join('') : '') + '<span class="xl' + (on ? ' on' : '') + '">' + dot(r.from) + '</span></div>';
       }).join('') + '</div></div></div><div style="height:18px"></div></div>';
     }
     return h;
@@ -661,9 +676,11 @@
     if (a === 'caltab') { S.calTab = v; showCal(); return; }
     if (a === 'calm') { if (v) { S.calMonth = v; S.calDay = null; showCal(); } return; }
     if (a === 'day') { S.calDay = S.calDay === v ? null : v; showCal(); return; }
-    if (a === 'booktab') { S.bookTab = v; showBook(); return; }
+    if (a === 'booktab') { S.bookTab = v; S.bookTabSet = true; S.finN = 5; showBook(); return; }
     if (a === 'bk') { if (v) { S.bkF = '전체'; S.ulOpen = false; S.bkOpen = {}; showBookRec(v); } return; }
     if (a === 'bkx') { if (S.bkOpen[v]) delete S.bkOpen[v]; else S.bkOpen[v] = 1; var y2 = window.scrollY; if (S.bkRender) paint(S.bkRender()); window.scrollTo(0, y2); return; }
+    if (a === 'finmore') { S.finN = (S.finN || 5) + 5; var y4 = window.scrollY; if (S.bkRender) paint(S.bkRender()); window.scrollTo(0, y4); return; }
+    if (a === 'pper') { S.progN = +v; var y5 = window.scrollY; if (S.bkRender) paint(S.bkRender()); window.scrollTo(0, y5); return; }
     if (a === 'pleg') { S.progHide = S.progHide || {}; S.progHide[v] = !S.progHide[v]; var y3 = window.scrollY; if (S.bkRender) paint(S.bkRender()); window.scrollTo(0, y3); return; }
     if (a === 'ulx') { S.ulOpen = !S.ulOpen; var y = window.scrollY; if (S.bkRender) paint(S.bkRender()); window.scrollTo(0, y); return; }
     if (a === 'bkf') { S.bkF = v; showBookRec(S.bookSel, true); return; }
@@ -702,6 +719,7 @@
         if (q.get('cls')) S.cls = q.get('cls');
         if (q.get('m')) S.calMonth = q.get('m');
         if (q.get('day')) S.calDay = q.get('day');
+        if (q.get('bt')) { S.bookTab = q.get('bt'); S.bookTabSet = true; }
         var v = q.get('v');
         if (v === 'cal') showCal(); else if (v === 'book') showBook(); else if (v === 'bkrec') { S.ulOpen = q.get('ul') === '1'; S.bkAll = q.get('xa') === '1'; showBookRec(q.get('bk') || ''); } else if (v === 'pop') { S.pop = 'cls'; showBook(); }
       });
