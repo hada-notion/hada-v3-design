@@ -317,8 +317,22 @@ const c18 = card("22", "보조창 — 끼워 넣는 보기 · 제목 고치기",
     "제목 고치기는 명세 head.edit가 없을 때 공용(a45d11f). 보조창 머리 나머지는 공용 보조창 부품 몫.",
   ]), true);
 
+// ---------- 고정 기록 표 · 줄 메뉴 권한(cal-std → main 2f24ed9) ----------
+const c19 = card("23", "고정 기록 표 · 줄 메뉴가 권한을 따름", "만들기 · 고치기 · 지우기가 없는 기록 메뉴(명세 perm make · edit · trash = 불가, trashKind none). 예시 = 학생 › 발송 기록(app/snstd.html).",
+  "탭 = 보냄 · 실패 · 전체, [+ 추가] 자리에 가는 곳 단추(21번 꼴). 줄 메뉴는 공용 목록에서 권한으로 뺌: 만들기 불가면 '복제', 지우기 불가거나 trashKind none이면 '삭제'. 화면 전용 줄은 명세 rowMenu — 발송 기록 실패 줄 = '다시 보내기'(새 줄로 남음) 하나만.",
+  well([
+    st("탭 줄 — 보냄 · 실패 · 전체 + 가는 곳 단추", wide("sends-tabrow", 1040)),
+    row(st("줄 메뉴 — 고정 기록 실패 줄(복제 · 삭제 빠짐)", S("row-menu-sends")),
+      st("줄 메뉴 — 보통(라이브러리, 복제 · 화면 전용 · 삭제)", S("row-menu-full"))),
+  ].join(""), true) + ul([
+    "줄 메뉴 순서 = 열기(보조창 ⋯ 메뉴에서만) · 복제 · 칸 값 메뉴 · 명세 rowMenu · 구분선 · 삭제(휴지통으로). 같은 목록이 보조창 ⋯ · 줄 오른쪽 누르기 · 일정에 쓰임.",
+    "다시 보내기 = 줄을 고치지 않고 새 줄을 덧쌓음. 뒤에 접수된 같은 학생 · 구분 · 달 · 받는 사람 줄이 있으면 실패 줄은 실패 탭 · 메뉴 배지에서 빠지고 전체에만(접수 칸은 실패 그대로).",
+    "메뉴 배지 = 오늘 · 어제 실패 수(명세 nav.fn snNav → 틀 서브 메뉴). 헤드리스 1440 앱에서는 배지가 안 떠서 이 카드에 넣지 않음.",
+    "근거: Screens.dc.html menuItems(만들기 · 지우기 불가 거르기) · tools/std/sends-block.js · mksends.cjs, main 2f24ed9.",
+  ]), true);
+
 // ---------- 10 어디서 왔나 ----------
-const c10 = card("23", "어디서 왔나", "공용 표 단계(ab85ff9까지 30커밋) + 캘린더 표준(3511452) + 체크 보기(check-std 49471dd) + 차트 마무리(chart-std 76371e9) + 캘린더 다듬기 · 값 막대 · 기간 머리 · 가는 곳 단추 · 끼워 넣는 보기(main befd678까지)에서 새로 생긴 모양.",
+const c10 = card("24", "어디서 왔나", "공용 표 단계(ab85ff9까지 30커밋) + 캘린더 표준(3511452) + 체크 보기(check-std 49471dd) + 차트 마무리(chart-std 76371e9) + 캘린더 다듬기 · 값 막대 · 기간 머리 · 가는 곳 단추 · 끼워 넣는 보기(main befd678까지) + 고정 기록 표 · 줄 메뉴 권한(main 2f24ed9)에서 새로 생긴 모양.",
   "앱(docs/app/lib.html · cal.html, 1440×900, 채팅 열림)에서 렌더된 DOM을 계산된 CSS 그대로 떠 옴(tools/parts/p37/*.html). 앱을 고치면 같은 장면을 다시 떠서 node tools/parts/gen-p37.cjs로 다시 만듦.",
   tbl(["카드", "앱 화면 · 장면", "조각 파일"], [
     ["01", "lib · 보기 방식 표/카드/목록, cal · 캘린더", "btn-layout-* · tab-* · btn-group-on"],
@@ -339,9 +353,10 @@ const c10 = card("23", "어디서 왔나", "공용 표 단계(ab85ff9까지 30�
     ["20", "feestd · 확정 전 탭 · 달 글 누름", "tabrow-period · period-head · period-pick"],
     ["21", "attck · 탭 줄 도구", "tools-add-go"],
     ["22", "cal · 일정 누름 → 보조창 '같은 달' · 제목 누름", "aside-embed-* · aside-title-edit"],
+    ["23", "snstd · 실패 탭 · 줄 오른쪽 누름(예시 발송 기록 6줄), lib · 카드 오른쪽 누름", "sends-tabrow · row-menu-sends · row-menu-full"],
   ], [110, 520, 520]) + note("같은 값은 project/Library.dc.html(공용 표 복사본) · Screens.dc.html(공용 표 원본)에 있음. 예시 데이터만. 캘린더 · 값 막대 · 기간 머리 · 가는 곳 · 끼워 넣는 보기 조각은 main befd678에서 다시 뜸(헤드리스 Edge 1440×900)."), true);
 
-const cards = [c01, c01b, c02, c03, c04, c05, c06, c07, c08, c08b, c08c, c08d, c09, c09b, c11, c12, c13, c14, c15, c16, c17, c18, c10].join("\n");
+const cards = [c01, c01b, c02, c03, c04, c05, c06, c07, c08, c08b, c08c, c08d, c09, c09b, c11, c12, c13, c14, c15, c16, c17, c18, c19, c10].join("\n");
 // 뜬 조각은 브라우저 기본값과 같은 값을 적지 않음 → 단추 · 입력의 브라우저 기본(테두리 · 글꼴)을 앱처럼 지움(우선순위 0이라 조각 값이 이김)
 const RESET = ":where(.p37) :where(button,input,select,textarea){border:0;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;text-transform:inherit;text-indent:inherit;word-spacing:inherit;text-shadow:inherit;white-space:nowrap}";
 const style = RESET + "\n" + [...css].map(([s, c]) => `.${c}{${s.replace(/&quot;/g, '"').replace(/&amp;/g, "&")}}`).join("\n");
