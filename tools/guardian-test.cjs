@@ -38,9 +38,9 @@ const CASES = [
   { name: '16-busy', q: `t=busy&open=report-${id(27)}`.replace('open=report-' + id(27), ''), has: ['일부를 못 불러왔어요'], not: ['undefined'] },
   { name: '18-zero', q: `open=report-${id(28)}`, has: ['내준 과제 없음', '2026년 9월'], not: ['undefined', 'NaN'] },
   // 수강료 · 영수증(feeView · receiptView) · 판 39 값이 없는 옛 보고서
-  { name: '19-fee', q: 'open=fee-2026-12', has: ['수강료', '남은 금액', '380,000원', '미납', '12월 10일까지', '교습비', '이번 달 할인 (형제)', '−20,000원', '입금 안내', '학원에 전화'], not: ['undefined', 'NaN'] },
+  { name: '19-fee', q: 'open=fee-2026-12', has: ['수강료', '납부할 금액', '380,000원', '미납', '12월 10일까지', '교습비', '이번 달 할인 (형제)', '−20,000원', '입금 안내', '학원에 전화'], not: ['undefined', 'NaN'] },
   { name: '20-fee-nov', q: 'open=fee-2026-11', has: ['완납', '납부 확인서 ›', '카드', '계좌이체'], not: ['undefined', 'NaN'] },
-  { name: '21-receipt', q: 'v=rcp&id=00000000-0000-4000-8000-00000000f003', has: ['교습비 납부 확인서', '현금영수증이나 카드 결제 내역', '2026-0031', '260,000원', '240,000원', '교재비 15,000원은 영수증 밖', '인쇄 · PDF 저장', '‹ 수강료'], not: ['undefined', 'NaN'] },
+  { name: '21-receipt', q: 'v=rcp&id=00000000-0000-4000-8000-00000000f003', has: ['교습비 납부 확인서', '현금영수증 또는 카드 결제 내역', '2026-0031', '260,000원', '240,000원', '교재비 15,000원은 영수증 밖', '인쇄 · PDF 저장', '‹ 수강료'], not: ['undefined', 'NaN'] },
   { name: '22-receipt-canceled', q: 'v=rcp&id=00000000-0000-4000-8000-00000000f004', has: ['취소된 결제', '2026-0030'], not: ['undefined'] },
   { name: '23-old-monthly', q: `t=old&open=report-${id(27)}`, has: ['테스트 점수', '87.5', '반 평균', '과제 이행', '▼ 지난달보다 -0.2점'], not: ['undefined', 'NaN'] },
   { name: '24-old-cal', q: `t=old&v=cal&cls=${encodeURIComponent('중2 수학 A반')}&m=2026-10`, has: ['2026년 10월', '보강'], not: ['undefined', 'NaN'] },
