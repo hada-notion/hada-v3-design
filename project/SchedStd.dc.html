@@ -1407,7 +1407,8 @@ class Component extends DCLogic {
       xs = Array.from(byX.keys()).sort();
       if (xs.length > 1) { const nx = (k) => { if (G.unit === 3) return String(+k + 1); if (G.unit === 2) { let [yy, mm] = k.split('-').map(Number); mm++; if (mm > 12) { mm = 1; yy++; } return yy + '-' + pad(mm); } const [yy, mm, dd] = k.split('-').map(Number), t = new Date(yy, mm - 1, dd + (G.unit === 1 ? 7 : 1)); return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); }; const fill = []; let k = xs[0], n = 0; while (k <= xs[xs.length - 1] && n < 61) { fill.push(k); k = nx(k); n++; } if (fill.length <= 60) xs = fill; }
     } else {   /* 고르기 = 그 칸의 고를 값 순서, 없으면 큰 순 · 빈 값은 맨 끝 · 9개 넘으면 큰 순 8 + 그 밖 */
-      xs = Array.from(byX.keys()).sort(byOrd(optOrd(G.x), (k) => val(rowsOf(k))));
+      const GO = typeof this.gradesOf === 'function' ? this.gradesOf('') : [], ks0 = Array.from(byX.keys()).filter((k) => k !== EMP);   /* 학년 값이면 학년 순(초1 … 고3) */
+      xs = Array.from(byX.keys()).sort(byOrd(ks0.length && ks0.every((k) => GO.includes(k)) ? GO : optOrd(G.x), (k) => val(rowsOf(k))));
       if (xs.length > 9) { const top = xs.slice().sort((a, b) => val(rowsOf(b)) - val(rowsOf(a))).slice(0, 8), rest = []; xs.forEach((k) => { if (!top.includes(k)) rest.push(...rowsOf(k)); }); xs = xs.filter((k) => top.includes(k)); byX.set(OTH, rest); xs.push(OTH); }
     }
     let ss = [''], sm = {};
