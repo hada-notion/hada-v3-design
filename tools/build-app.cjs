@@ -40,14 +40,17 @@ const SCREENS = [
   ["ttstd", "TimeStd.dc.html", [[3,1]]],   // 시간표 = 일반 표 페이지(tools/std/mkplain.cjs · 261210 대표 "전부 옮기고")
   ["lessonstd", "LessonStd.dc.html", [[3,2]]],   // 수업 = 일반 표 페이지(tools/std/mkplain.cjs · 261210 대표 "전부 옮기고")
   ["makeupstd", "MakeupStd.dc.html", [[3,4]]],   // 보강 = 일반 표 페이지(tools/std/mkplain.cjs · 261210 대표 "전부 옮기고")
+  ["subjstd", "SubjStd.dc.html", [[4,5]]],   // 과목(교과 · 과목 · 학년 탭) = 탭마다 열이 다른 표 페이지(tools/std/base-specs.cjs · mkplain.cjs, 261210 대표 "전부 옮기고")
+  ["leavetypestd", "LeaveTypeStd.dc.html", [[6,3]]],   // 휴가 종류(휴가 종류 · 연차 기준 탭) = 탭마다 열이 다른 표 페이지(tools/std/base-specs.cjs · mkplain.cjs, 261210 대표 "전부 옮기고")
+  ["billitemstd", "BillItemStd.dc.html", [[5,4]]],   // 청구 항목(기타경비 · 청구서 종류 탭) = 탭마다 열이 다른 표 페이지(tools/std/base-specs.cjs · mkplain.cjs, 261210 대표 "전부 옮기고")
   ["slstd", "SchoolStd.dc.html", [[2, 6]]],   // 학생 › 학교(기준정보 › 학교 링크도) = 표준 표 페이지(학교 목록 · 보조창 학사일정 · 학사일정 가져오기 — 나이스 키 없으면 설정 › 연동으로, 데이터 = hada-v3-schools 예시 6곳, tools/std/mkschool.cjs · 261210 대표 "다음 메뉴로")
   ["tdck", "TodoStd.dc.html", []],   // 할 일 표준 체크 페이지(둘째 예시 — 같은 공용 표, 명세만 다름: 완료 하나 · 마감일 · 일괄 자동, tools/std/mktodo.cjs)   // 수업 > 출결 표준 체크 페이지(공용 표 체크 보기 + 출결 명세, tools/std/mkatt.cjs, 과제 261208-v3공통틀표) — 대표 확인 뒤 출결 메뉴로
   ["cal", "SchedStd.dc.html", [[0, 1]]],   // 운영 > 일정 = 표준 캘린더 페이지(공용 표 + 일정 명세, 과제 261208-v3공통틀표 · 대표 사용성 시험 261209 "막힘부터 고쳐"로 일정 메뉴가 됨)
   ["frame", "Full.dc.html", []],   // 기본 틀 표준 페이지(C-S03) — 메뉴 없음, 틀 원본(tools/frame-sync.cjs) 확인용   // 학생 > 학생 > 학생 현황 탭 (C-S09 공용 차트) — 메뉴는 stu가 맡고 탭 5만 이 화면
   ["sched", "Sched.dc.html", []],   // 옛 일정 캘린더(C-S05) — 메뉴는 cal로 옮김, 비교용으로만 남김
   ["att", "Attendance.dc.html", []],   // 옛 출결 카드 화면(261209부터 메뉴에서 뺌 — 출결 = attck) (C-S06 카드, C-P18)
-  ["base", "Base.dc.html", [[4, 5], [6, 3]]],   // (학생 > 학교는 slstd로 261210) 학습 > 과목 · 직원 > 휴가 종류 — 지금은 옛 '기준 정보' 화면 하나(구분 탭)가 셋을 맡음(나눌 때 화면별로)
-  ["bitem", "BillItems.dc.html", [[5, 4]]],   // 재무 > 청구 항목 (학생 표 엔진, tools/gen-base.cjs)
+  ["base", "Base.dc.html", []],   // (학생 > 학교는 slstd로 261210) 학습 > 과목 · 직원 > 휴가 종류 — 지금은 옛 '기준 정보' 화면 하나(구분 탭)가 셋을 맡음(나눌 때 화면별로)
+  ["bitem", "BillItems.dc.html", []],   // 재무 > 청구 항목 (학생 표 엔진, tools/gen-base.cjs)
   ["set", "Settings.dc.html", [[7, 1], [7, 2], [7, 3], [7, 4]]],   // 설정 > 알림 · 권한 · DB 관리 · 휴지통 (tools/gen-settings.cjs — 관 정보 [7,0]은 아직 화면 없음)
   ["man", "Manual.dc.html", [[8, 0], [8, 1], [8, 2], [8, 3]]],   // 매뉴얼 4갈래 — docs/manual/*.md를 읽어 그림 (tools/gen-manual.cjs, 과제 261208-v3매뉴얼메뉴)
 ];
