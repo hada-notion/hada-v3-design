@@ -536,7 +536,7 @@
       var ev = L.events || [], pa = L.pauses || [];
       h += '<div class="sh">' + (+p[1]) + '월 일정<i>' + (ev.length + pa.length) + '건</i></div>';
       if (!ev.length && !pa.length) h += '<div class="emp">이 달 일정이 없어요</div>';
-      else h += letterCal(j.month, ev, pa) + '<div class="dgs">' + letterRows(ev, pa) + '</div>';
+      else h += letterCal(j.month, ev, pa) + '<div class="ls" style="margin-top:8px">' + letterRows(ev, pa) + '</div>';
       if (L.note) h += '<div class="nc"><div class="who"><span class="mk">' + esc(L.student || S.student) + ' 학생</span>학생 안내</div>' + docHtml(L.note) + '</div><div class="gap"></div>';
     }
     if ((j.plans || []).length) h += '<div class="sh">' + (+p[1]) + '월 학습계획<i>반마다</i></div><div class="ls">' + j.plans.map(function (x) {
@@ -577,8 +577,8 @@
     list.sort(function (a, b) { return ord[a.k] - ord[b.k] || (a.f < b.f ? -1 : 1); });
     return list.map(function (x) {
       var r = rng(x.f, x.e);
-      return '<div class="dg"><div class="dd"><b>' + esc(r.a) + '</b><span>' + esc(r.b) + '</span></div><div class="rs"><div class="dr"><span class="bar" style="background:' + EV[x.k][0] + '"></span><div class="m"><b>' + esc(x.t) + '</b>' + (x.s ? '<div>' + esc(x.s) + '</div>' : '') + '</div>' +
-        (x.k === '휴원' ? '<span class="st-t nt">휴원</span>' : '<span class="mk ' + (x.k === '학원' ? 'ac' : '') + '">' + x.k + '</span>') + '</div></div></div>';
+      return '<div class="li"><span class="kic ' + (x.k === '학사' ? 'ev2' : x.k === '휴원' ? 'ev3' : '') + '"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><div class="m"><b>' + esc(x.t) + '</b><div>' + esc(r.a) + ' · ' + esc(r.b) + (x.s ? ' · ' + esc(x.s) : '') + '</div></div>' +
+        (x.k === '휴원' ? '<span class="st-t nt">휴원</span>' : '<span class="mk ' + (x.k === '학원' ? 'ac' : '') + '">' + x.k + '</span>') + '</div>';
     }).join('');
   }
 
