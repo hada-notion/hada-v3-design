@@ -24,7 +24,7 @@
       { name: '클래스', type: 'sel', get: (r) => r.cls, key: 'cls', ph: '클래스' },
       { name: '교재', type: 'sel', get: (r) => r.book, key: 'book', ph: '교재', chip: (r) => this.subC()[r.subject] },
       { name: '현재 단원', type: 'text', get: (r) => r.unit, key: 'unit', ph: '예: 3단원 일차방정식' },
-      { name: '진도율', type: 'num', ratio: true, get: (r) => (r.rate == null || r.rate === '' ? '' : Math.round(r.rate * 100) + '%'), key: 'rate', ph: '예: 40%' },   /* ratio = 값 0~1(1 = 100%) → 목록 값 막대에서 퍼센트를 고를 수 있음 */
+      { name: '진도율', type: 'num', ratio: true, get: (r) => (r.rate == null || r.rate === '' ? '' : Math.round(r.rate * 100) + '%'), key: 'rate', ph: '예: 40%', bar: 'p' },   /* ratio = 값 0~1(1 = 100%) → 목록 값 막대에서 퍼센트를 고를 수 있음 */
       { name: '진도 방식', type: 'sel', get: (r) => r.how, key: 'how', ph: '단원 순서' }],
     list: { pre: '', val: '진도율', lm: 'p' }   /* 목록: 처음부터 값 막대 = 진도율 · 퍼센트 */
   }); }
