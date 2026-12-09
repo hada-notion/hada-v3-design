@@ -623,3 +623,5 @@ const page = `<!doctype html><html lang="ko"><head><meta charset="utf-8">${DATA_
 fs.writeFileSync(OUT, page); console.log("ok", page.length, SCREENS.map(([id]) => id).join(","));
 // 모바일 1차(과제 261208-v3모바일1차): 좁은 폭(767 이하)에서만 하단 탭 층을 덧붙임 — 데스크톱 화면은 그대로(tools/mobile.cjs · mobile.js · mobile.css)
 require("./mobile.cjs")(OUT, MENU21);
+// 공용 편집기(tools/editor, 261209 대표 "공용 편집기도 제작하자" — 배치는 나중): 부품 + 보기 페이지를 docs/editor/로
+fs.mkdirSync(DOCS + "editor", { recursive: true }); ["hada-doc.js", "demo.html"].forEach((f) => fs.copyFileSync(path.join(__dirname, "editor", f), DOCS + "editor/" + (f === "demo.html" ? "index.html" : f)));
