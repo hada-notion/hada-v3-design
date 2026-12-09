@@ -3006,7 +3006,7 @@ class Component extends DCLogic {
     const B = H.badge !== undefined ? H.badge : (st && ink0 ? { t: st, ink: ink0, bg: ink0 + '1F', tip: '' } : null);
     const te = isNw ? null : (H.edit || this.ttlEd()), nw = isNw ? (H.nw || {}) : null, tabs = A.tabs || [], ti = Math.min(c.dtab || 0, Math.max(tabs.length - 1, 0));
     v.em = this.embedVals(!isNw && sel0 && A.em ? A.em(r, c, tabs[ti]) || null : null, c);   // 끼워 넣는 보기(대시보드 카드와 같은 명세 꼴)
-    const K = A.blocks ? A.blocks(r, c) || {} : {}, I = K.img || null, D = (I && I.drop) || {}, Fo = isNw && A.foot ? A.foot(c) || null : null, no = () => {};
+    const K = A.blocks && !v.em.on ? A.blocks(r, c) || {} : {}, I = K.img || null, D = (I && I.drop) || {}, Fo = isNw && A.foot ? A.foot(c) || null : null, no = () => {};
     v.ah = { label: A.label || '보조창', title: ceNm != null ? (ceNm || r.name || '') : (r.name || ''),
       tView: !isNw && !(te && te.on), tEdOn: !!(te && te.on), tV: te ? te.v : '', tIn: (te && te.input) || no, tKey: (te && te.key) || no, tGo: (te && te.go) || no, tCur: te ? 'text' : 'default', tTip: te ? '눌러서 이름 고치기' : '',
       nwOn: !!nw, nwV: nw ? nw.v || '' : '', nwPh: nw ? nw.ph || this.nwPh() : '', nwIn: (nw && nw.input) || no, nwBlur: (nw && nw.blur) || no, nwKey: (nw && nw.key) || no, nwErr: nw ? nw.err || '0' : '0', nwLine: nw ? nw.line || '1px solid #E3E1DC' : '0',
@@ -3044,10 +3044,10 @@ class Component extends DCLogic {
     o.tbOn = !!n && kind === 'table'; o.tbH = []; o.tbR = []; o.tbCols = '1fr';
     if (o.tbOn) { const C = (E.cols || []).slice(); while (C.length > (E.maxCols || 3)) { let j = -1, hi = -1; C.forEach((col, i) => { if (i && (col.hide || 0) >= hi) { hi = col.hide || 0; j = i; } }); C.splice(j, 1); }
       o.tbCols = C.map((col, j) => (j === 0 ? 'minmax(0,1fr)' : (col.w || 'minmax(0,1fr)'))).join(' '); o.tbH = C.map((col) => ({ h: col.h })); o.tbR = R.map((x) => ({ c: C.map((col, j) => ({ v: col.v(x) || '—', fw: j === 0 ? 600 : 400 })), pick: open(x) })); }
-    o.ckOn = !!n && kind === 'check' && !!E.check; o.ck = o.ckOn ? R.map((x) => Object.assign(line(x), { opts: opts(x) })) : [];
+    o.ckOn = !!n && kind === 'check' && !!E.check; o.ck = o.ckOn ? R.map((x) => Object.assign(line(x), { opts: opts(x), bOn: false })) : [];   /* 체크 모양 = 값은 단추가 보여 줌(배지 숨김) */
     o.calOn = !!n && kind === 'cal'; o.days = []; o.calRows = []; o.calWk = []; o.calLeg = E.leg || [];
-    if (o.calOn) { const T = this.today(), base = new Date(+T.slice(0, 4), +T.slice(5, 7) - 1 + (S.emCm || 0), 1), y = base.getFullYear(), m = base.getMonth(), p = (q) => String(q).padStart(2, '0'), ds = (d) => d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
-      const sel = S.emCd || (S.emCm ? ds(base) : T), st = new Date(y, m, 1 - base.getDay()), wks = Math.ceil((base.getDay() + new Date(y, m + 1, 0).getDate()) / 7), WD = ['일', '월', '화', '수', '목', '금', '토'];
+    if (o.calOn) { const T = this.today(), B0 = E.base || T, base = new Date(+B0.slice(0, 4), +B0.slice(5, 7) - 1 + (S.emCm || 0), 1), y = base.getFullYear(), m = base.getMonth(), p = (q) => String(q).padStart(2, '0'), ds = (d) => d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+      const sel = S.emCd || (S.emCm ? ds(base) : B0), st = new Date(y, m, 1 - base.getDay()), wks = Math.ceil((base.getDay() + new Date(y, m + 1, 0).getDate()) / 7), WD = ['일', '월', '화', '수', '목', '금', '토'];
       o.calT = y + '년 ' + (m + 1) + '월'; o.calWk = WD.map((t, i) => ({ t, ink: i === 0 ? '#9B2C20' : '#6B6962' }));
       const mv = (dd) => (e) => { stop(e); this.setState({ emCm: (this.state.emCm || 0) + dd, emCd: null }); }; o.calPrev = mv(-1); o.calNext = mv(1);
       for (let i = 0; i < wks * 7; i++) { const d = new Date(st.getFullYear(), st.getMonth(), st.getDate() + i), key = ds(d), its = all.filter((x) => E.date(x) === key), on = key === sel, inM = d.getMonth() === m;
@@ -3056,6 +3056,10 @@ class Component extends DCLogic {
       const its = all.filter((x) => E.date(x) === sel); o.calDay = (+sel.slice(5, 7)) + '월 ' + (+sel.slice(8, 10)) + '일 (' + WD[new Date(+sel.slice(0, 4), +sel.slice(5, 7) - 1, +sel.slice(8, 10)).getDay()] + ')'; o.calNo = !its.length; o.calRows = its.map(line); }
     o.chOn = !!n && kind === 'chart' && !!E.bar; o.bars = o.chOn ? R.map((x) => { const z = E.bar(x); return { t: z.t, s: z.s || '', lab: z.lab, tip: z.t + ' ' + z.lab, w: Math.round(Math.max(0, Math.min(1, z.v || 0)) * 100) + '%', c: z.c || '#8DABE8', pick: open(x) }; }) : [];
     return o;
+  }
+  emAdd(ek, pk, init) {   /* 끼워 넣는 보기 [+ 새로 만들기] — 이 화면 표(lx.add)에 부모 값을 채운 새 줄, 보조창은 그 줄 상세로 */
+    const LX = JSON.parse(JSON.stringify(this.state.lx || {})); this._nseq = (this._nseq || 0) + 1; const nid = 'n-' + Date.now().toString(36) + '-' + this._nseq, n = (LX.add || []).length + 1;
+    LX.add = (LX.add || []).concat([Object.assign(this.HK().newRow(), init || {}, { nid, em: true }, init && init.name ? {} : { name: '새 ' + (this.SPEC().noun || '줄') + ' ' + n })]); this.setState({ lx: LX, emDr: { ek, pk, k: nid } });
   }
   // 속성 묶음 부품 값(보기 줄): G = [{ title, rows: [{ id, k(줄 이름), v, sub, help, go }] }], from = 앞에 블록이 있으면 1(첫 묶음 위에도 선). 줄을 누르면 go(없으면 ieGo(id)), 표 칸 입력창과 같은 줄은 파란 테두리
   asInSave(id, v) { const S = this.state; if (S.ie !== id || !S.ed) return; this._inFoc = null; this.ieAwayOff && this.ieAwayOff(); const ed = Object.assign({}, S.ed, { [id]: v }); this.setState({ ed, ie: null }); this.HK().edCommit(); }
@@ -3072,7 +3076,7 @@ class Component extends DCLogic {
 
   // ○일정 — 표준 캘린더 페이지(261209 공통틀표): 기본 틀 + 공용 표(처음 보기 = 캘린더 · 월간) + 일정 명세. 데이터 = 예시 + 브라우저 저장(lx)
   SPEC() { return this._spec || (this._spec = {
-    noun: '일정', unit: '개', tn: '일정', aside: { label: '일정 상세 서랍', head: (r) => ({ info: [r.kind, r.date + (r.end ? ' – ' + r.end : ''), r.st ? r.st + '–' + r.et : ''] }), blocks: (r, c) => ({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 1) }) },   // 보조창 = 공용 틀(그림 없음)
+    noun: '일정', unit: '개', tn: '일정', aside: { label: '일정 상세 서랍', tabs: ['정보', '같은 달'], em: (r, c, tab) => (tab === '같은 달' ? this.schEm(r) : null), head: (r) => ({ info: [r.kind, r.date + (r.end ? ' – ' + r.end : ''), r.st ? r.st + '–' + r.et : ''] }), blocks: (r, c) => ({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 1) }) },   // 보조창 = 공용 틀(그림 없음)
     view: 3,   // 처음 보기 = 캘린더
     cal: { '날짜': '날짜', '끝날': '끝 날', '시작': '시작', '끝': '끝', '일시': '일시', '종류': '종류', view: 2 },   /* 캘린더: 날짜 칸(필수) · 끝 날(여러 날 = 막대) · 시작 · 끝(시간 칸) · 종류(범례) · 처음 모양 = 월간 */
     noAll: true,   /* 처음 탭 = 전체(캘린더는 지난 일정도 같이 봄) */
@@ -3149,6 +3153,14 @@ class Component extends DCLogic {
     if (e.when !== o.when && !W) { this.setState({ ed: null }); this.flash('일시에 날짜가 없습니다 · 예: 2026.12.12 14:00–15:30'); return; }
     LX.ed = Object.assign({}, LX.ed || {}, { [e.key]: { name: String(e.name).trim(), kind: e.kind, date: dt.date, end: dt.end, st: dt.st, et: dt.et, place: e.place, who: e.who } });
     this.setState({ lx: LX, ed: null }); this.notice(String(e.name).trim() + ' 일정을 저장했습니다', before); }
+  // 보조창 '같은 달' = 일정 표를 이 일정의 달로 거른 끼워 넣는 보기(작은 캘린더 · 목록), 캘린더는 이 일정 날에서 엶
+  schEm(r) { const pk = this.rowKey(r), d0 = String(r.date || '').replace(/\./g, '-'), ym = d0.slice(0, 7), dd = (x) => String(x.date || '').replace(/\./g, '-'), KC = { '수업': '#2349A3', '학원': '#1E6B3A', '학사': '#8A4A0B', '할 일': '#6B6962' };
+    const L = this.schData().filter((x) => dd(x).slice(0, 7) === ym || (x.end && String(x.end || '').replace(/\./g, '-').slice(0, 7) >= ym && dd(x).slice(0, 7) <= ym)).sort((a, b) => (dd(a) < dd(b) ? -1 : 1));
+    return { id: 'schmon', pk, base: d0 || undefined, t: (+ym.slice(5, 7) || '') + '월 일정', unit: '개', kinds: ['cal', 'list'], rows: () => L, key: (x) => this.rowKey(x), none: '이달 일정이 없습니다',
+      line: (x) => ({ t: x.name, s: [x.kind, (+dd(x).slice(5, 7)) + '/' + (+dd(x).slice(8, 10)) + (x.end ? ' – ' + (+String(x.end || '').replace(/\./g, '-').slice(5, 7)) + '/' + (+String(x.end || '').replace(/\./g, '-').slice(8, 10)) : ''), x.st ? x.st + '–' + x.et : ''].filter(Boolean).join(' · '), dot: KC[x.kind] || '#6B6962' }),
+      date: (x) => dd(x), dot: (x) => KC[x.kind] || '#6B6962', leg: Object.keys(KC).map((t) => ({ t, c: KC[t] })),
+      detail: (x) => [['일정', x.name], ['종류', x.kind], ['날짜', x.date + (x.end ? ' – ' + x.end : ''), !!x.em], ['시간', x.st ? x.st + '–' + x.et : ''], ['장소', x.place], ['대상', x.who]],
+      add: { t: '일정 추가', go: () => this.emAdd('schmon', pk, { date: r.date, kind: r.kind }) }, perm: { add: true, edit: true }, note: '여러 날 일정은 시작 날에 점이 찍힙니다.' }; }
   // ●일정
 }
 </script>

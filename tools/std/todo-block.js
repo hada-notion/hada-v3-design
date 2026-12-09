@@ -2,7 +2,7 @@
   //   출결과 다른 점만 명세로: 상태 '완료' 하나(동그라미) · 일괄 단추는 명세에 안 적음(공용 표가 첫 상태로 [모두 완료]) · 시간 = 마감일(시각 없음) · 상담 준비처럼 마감 없는 묶음 = 보통 묶음
   SPEC() { return this._spec || (this._spec = {
     noun: '할 일', unit: '개', tn: '할 일',
-    aside: { label: '할 일 상세 서랍', head: (r) => ({ info: [r.cat, r.due || '마감 없음', r.st || '할 일'] }), blocks: (r, c) => ({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 1) }) },
+    aside: { label: '할 일 상세 서랍', tabs: ['정보', '같은 분류'], em: (r, c, tab) => (tab === '같은 분류' ? this.tdEm(r) : null), head: (r) => ({ info: [r.cat, r.due || '마감 없음', r.st || '할 일'] }), blocks: (r, c) => ({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 1) }) },
     view: 6, group: ['분류'], noAll: true,
     tabs: [
       { label: '할 일', status: '할 일', color: '#2F4FA8', empty: { how: '할 일이 없습니다', go: [] } },
@@ -54,4 +54,10 @@
     const before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), ok = ['', '완료'].includes(e.st) ? e.st : '';
     LX.ed = Object.assign({}, LX.ed || {}, { [e.key]: Object.assign({}, (LX.ed || {})[e.key] || {}, { st: ok, memo: e.memo }) });
     this.setState({ lx: LX, ed: null }); this.notice(String(e.name).trim() + ' 할 일을 저장했습니다', before); }
+  // 보조창 '같은 분류' = 할 일 표를 이 분류로 거른 끼워 넣는 보기(체크 · 목록), 값 넣기 = 표와 같은 hooks.ckSet
+  tdEm(r) { const pk = this.rowKey(r), L = this.tdData().filter((x) => x.cat === r.cat);
+    return { id: 'tdcat', pk, t: r.cat || '분류 없음', unit: '개', kinds: ['check', 'list'], rows: () => L, key: (x) => this.rowKey(x), none: '이 분류 할 일이 없습니다',
+      line: (x) => ({ t: x.name, s: [x.who, x.due ? '마감 ' + x.due : '마감 없음', x.memo].filter(Boolean).join(' · '), b: x.st === '완료' ? '완료' : '', bBg: '#DDF1E3', bInk: '#1E6B3A', dot: x.st === '완료' ? '#1E6B3A' : '#CFCCC5' }),
+      check: { t: '상태', opts: [['완료', '#1E6B3A']], get: (x) => x.st, set: (x, v) => this.HK().ckSet([x], { '상태': v }) },
+      detail: (x) => [['할 일', x.name], ['분류', x.cat], ['맡은 사람', x.who], ['마감', x.due || '마감 없음'], ['메모', x.memo]], perm: { add: false, edit: true } }; }
   // ●할 일

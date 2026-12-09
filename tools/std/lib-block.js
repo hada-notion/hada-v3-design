@@ -1,6 +1,6 @@
   // ○라이브러리 — 표준 카드 페이지(261208 공통틀표): 기본 틀 + 공용 표(처음 보기 = 카드) + 라이브러리 명세. 데이터 = 예시 + 브라우저 저장(lx)
   SPEC() { return this._spec || (this._spec = {
-    noun: '교재', unit: '권', tn: '교재', aside: { label: '교재 상세 서랍', head: (r) => ({ info: [r.subject, r.grade, r.pub] }), blocks: (r, c) => this.libBlocks(r, c) },   // 보조창 = 공용 틀 · 배지는 상태 열(badge) 색
+    noun: '교재', unit: '권', tn: '교재', aside: { label: '교재 상세 서랍', tabs: ['정보', '같은 과목'], em: (r, c, tab) => (tab === '같은 과목' ? this.libEm(r) : null), head: (r) => ({ info: [r.subject, r.grade, r.pub] }), blocks: (r, c) => this.libBlocks(r, c) },   // 보조창 = 공용 틀 · 배지는 상태 열(badge) 색
     view: 1, cardAr: 2,   // 처음 보기 = 카드 · 표지 = 세로 3:4(책)
     tabs: [
       { label: '쓰는 중', status: '쓰는 중', color: '#1E6B3A', empty: { add: true } },
@@ -78,4 +78,12 @@
   libBlocks(r, c) { const P = this.SPEC(), D = this.imgDrop(r);
     return { img: { title: '표지 그림', src: r.img || '', alt: (r.name || '') + ' 표지', pick: () => this.imgPick(r), del: () => this.libImg(r, null), drop: D },
       secs: this.asSecs([{ title: '기본 정보', rows: P.cols.filter((col) => col.type !== 'img' && col.name !== P.tn).map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 1) }; }
+  // 보조창 '같은 과목' = 교재 표를 이 교재 과목으로 거른 끼워 넣는 보기(목록 · 표 · 차트 = 단원 수)
+  libEm(r) { const pk = this.rowKey(r), L = this.libData().filter((x) => x.subject === r.subject && this.rowKey(x) !== pk), mx = Math.max(1, ...L.map((x) => +x.units || 0)), C = this.subC()[r.subject] || ['#EFEEEB', '#6B6962'];
+    return { id: 'libsub', pk, t: (r.subject || '과목 없음') + ' 교재', unit: '권', kinds: ['list', 'table', 'chart'], rows: () => L, key: (x) => this.rowKey(x), none: '같은 과목 교재가 없습니다',
+      line: (x) => ({ t: x.name, s: [x.grade, x.cls || '쓰는 반 없음'].filter(Boolean).join(' · '), b: x.status, bBg: x.status === '보관' ? '#EFEEEB' : '#DDF1E3', bInk: x.status === '보관' ? '#6B6962' : '#1E6B3A', dot: C[1] }),
+      cols: [{ h: '교재', v: (x) => x.name }, { h: '학년', v: (x) => x.grade, w: '56px' }, { h: '단원', v: (x) => (x.units ? x.units + '개' : ''), w: '56px', hide: 1 }, { h: '쓰는 반', v: (x) => x.cls, hide: 2 }],
+      bar: (x) => ({ t: x.name, s: [x.grade, x.cls || '쓰는 반 없음'].filter(Boolean).join(' · '), v: (+x.units || 0) / mx, lab: (x.units || 0) + '단원' }),
+      detail: (x) => [['교재', x.name], ['과목', x.subject, !!x.em], ['학년', x.grade], ['출판사', x.pub], ['단원', x.units], ['쓰는 반', x.cls], ['상태', x.status]],
+      add: { t: '교재 추가', go: () => this.emAdd('libsub', pk, { subject: r.subject }) }, perm: { add: true, edit: true } }; }
   // ●라이브러리
