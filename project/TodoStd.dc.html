@@ -2367,7 +2367,8 @@ class Component extends DCLogic {
     const S = this.state, c = S.cs; if ((S.ce && !S.ce.ghost) || ((this.cfgOf().vw || {}).mode ?? 0) !== 0 || S.prOpen || S.mm || S.fm || S.am) return;
     const x = e.clientX, y = e.clientY, hd = c && typeof c === 'object' ? document.querySelector('[data-cf="1"]') : null; let kind = null;
     if (hd) { const b = hd.getBoundingClientRect(); if (x >= b.right - 8 && x <= b.right + 8 && y >= b.bottom - 8 && y <= b.bottom + 8) kind = 'fill'; }
-    const st = this.csCellAt(x, y); if (!kind && !st) return;
+    const st = this.csCellAt(x, y);
+    if (!kind && !st) { if (c && typeof c === 'object' && c.r2 && !(e.target && e.target.closest && e.target.closest('button,input,textarea,select,a,[role=menu],[role=dialog],[data-pop],[data-hmore]'))) this.setState({ cs: { rk: c.rk, a: c.a, key: c.key } }); return; }   /* 칸 범위 상태에서 빈 곳을 누르면 시작 칸 하나로 풀림(대표 261210) */
     const R0 = this.csRect(); if (kind === 'fill' && !R0) return;
     this._cd = { kind: kind || 'sel', st, R0, on: false, x, y, last: '' };
     if (kind === 'fill') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); }
