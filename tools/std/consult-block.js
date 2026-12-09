@@ -26,7 +26,7 @@
         .concat(on.md ? [{ title: '상담 내용', rows: [{ k: '내용', v: this.recPlain(d.md) || '-' }] }] : []) },
     rowMenu: () => [], rowAct: () => {},
     cols: [
-      { name: '학생', type: 'text', get: (r) => r.stuT, key: 'stuT', ph: '예: 김서연, 이도윤' },
+      { name: '학생', type: 'text', get: (r) => r.stuT, key: 'stuT', ph: '이름을 치면 학생 목록에서 찾음 · 여럿은 쉼표', opts: () => { const S = this.stuNames(); this.recL().forEach((x) => (x.stu || []).forEach((n) => { if (n && !S.includes(n)) S.push(n); })); return S; }, multi: true },   // 학생 = 학생 표에서 찾아 고름(쉼표 뒤 이어서 한 명 더, 대표 261210)
       { name: '일시', type: 'date', get: (r) => r.day, key: 'day', ph: '예: 2026.12.09' },
       { name: '구분', type: 'sel', get: (r) => r.sub, key: 'sub', opts: ['학생 상담', '학부모 상담'], ph: '학생 상담 · 학부모 상담', chip: (r) => (r.sub === '학생 상담' ? ['#E1EAFB', '#2349A3'] : ['#FDEBD9', '#8A4A0B']) },
       { name: '상대', type: 'sel', get: (r) => r.who, key: 'who', opts: ['어머니', '아버지', '기타'], ph: '어머니 · 아버지 · 기타' },
