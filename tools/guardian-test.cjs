@@ -34,7 +34,7 @@ const CASES = [
   { name: '22-receipt-canceled', q: 'v=rcp&id=00000000-0000-4000-8000-00000000f004', has: ['취소된 결제', '2026-0030'], not: ['undefined'] },
   { name: '23-old-monthly', q: `t=old&open=report-${id(27)}`, has: ['테스트 점수', '87.5', '반 평균', '과제 이행', '▼ 지난달보다 -0.2점'], not: ['undefined', 'NaN'] },
   { name: '24-old-cal', q: `t=old&v=cal&cls=${encodeURIComponent('중2 수학 A반')}&m=2026-10`, has: ['2026년 10월', '보강'], not: ['undefined', 'NaN'] },
-  { name: '17-gone-open', q: 'open=report-' + id(999), has: ['이 보고서는 볼 수 없어요'], not: [] },
+  { name: '17-gone-open', q: 'open=report-' + id(999), has: ['링크가 꺼졌습니다'], not: ['이 보고서는 볼 수 없어요'] },
 ];
 function url(c) {
   const base = 'file:///' + PAGE.replace(/\\/g, '/');
