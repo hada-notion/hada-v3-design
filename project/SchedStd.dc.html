@@ -1583,7 +1583,8 @@ class Component extends DCLogic {
   }
   undoRedo(redo) {
     const src = redo ? this._redo : this._undo, dst = redo ? this._undo : this._redo; if (!src || !src.length) return false;
-    const u = src.pop(), S = this.state, T = Object.assign({}, S.cfgT || {}), cur = T[u.key];
+    const u = src.pop(), S = this.state; if (u.lx !== undefined) { (redo ? (this._undo = this._undo || []) : (this._redo = this._redo || [])).push({ lx: S.lx || {} }); this.keepAct(() => this.setState({ lx: u.lx, nt: null, ed: null, pop: null })); this.flash(redo ? '다시 실행' : '실행 취소'); return true; }   /* 값 고치기 · 지우기 · 옮기기 되돌리기 */
+    const T = Object.assign({}, S.cfgT || {}), cur = T[u.key];
     if (redo) { this._undo = this._undo || []; this._undo.push({ key: u.key, stab: u.stab, raw: cur }); } else { this._redo = this._redo || []; this._redo.push({ key: u.key, stab: u.stab, raw: cur }); }
     const keep = cur && cur.sv ? { sv: cur.sv } : null;
     if (u.raw) T[u.key] = Object.assign({}, u.raw, keep || {}); else if (keep) T[u.key] = keep; else delete T[u.key];
@@ -2193,7 +2194,8 @@ class Component extends DCLogic {
     ].concat(P.rowMenu ? P.rowMenu(r, go) : [], [   // 화면 전용 줄은 명세 rowMenu(줄, go(동작))
       { label: '삭제', sub: '휴지통으로', sep: true, d: 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6', pick: go('del') }]).map((m) => Object.assign({ sep: false, ink: '#1F1E1B' }, m)); }
   keepAct(fn) { const S0 = this.state, D0 = this.rows(), r0 = (!S0.none && D0[S0.row]) ? D0[S0.row] : null, an = r0 ? r0.name : null, ak = r0 ? this.rowKey(r0) : ''; fn(); const D1 = this.rows(); let ai = an ? D1.findIndex((r) => r.name === an) : -1; if (ai < 0 && ak) ai = D1.findIndex((r) => this.rowKey(r) === ak); if (an) this.setState(ai >= 0 ? { row: ai } : { none: true, aside: false }); }
-  notice(t, undo, ms) { this.setState({ nt: { t, undo: undo || null } }); if (typeof setTimeout === 'undefined') return; clearTimeout(this._ntT); this._ntT = setTimeout(() => this.setState({ nt: null }), ms || 5000); if (this._ntT && this._ntT.unref) this._ntT.unref(); }
+  notice(t, undo, ms) { if (undo) { this._undo = this._undo || []; this._undo.push({ lx: undo }); this._redo = []; }   /* 값 고치기도 Ctrl+Z 목록에(보기 설정과 한 줄, 사용성 시험 261209) */
+    this.setState({ nt: { t, undo: undo || null } }); if (typeof setTimeout === 'undefined') return; clearTimeout(this._ntT); this._ntT = setTimeout(() => this.setState({ nt: null }), ms || 5000); if (this._ntT && this._ntT.unref) this._ntT.unref(); }
   delKeyOf(r) { return this.delKey(r); }   /* 휴지통 열쇠 = 줄 열쇠(같은 이름 줄이 함께 지워지지 않게, 261209) */
   isDel(r, del) { return !!(del[this.delKey(r)] || (!r.nid && del[r.name])); }   /* 열쇠 = delKey(새 줄 nid · 예시 · 사본 k0 — 설정 > 휴지통이 'dup:' 떼고 보임), 옛 이름 열쇠도 읽음 */
   dupFix(D, X, extra) { (X.dup || []).forEach((d) => { const i = D.findIndex((r) => (d.k ? this.sk(r) === d.k : r.name === d.src)); if (i < 0) return; const c = Object.assign({}, D[i], extra ? extra(D[i]) : {}, { k0: 'dup:' + d.name, name: d.name }); delete c.nid; D.splice(i + 1, 0, c); }); return D; }   /* 사본 = 고른 그 줄(열쇠)에서, 새 줄 다음에도 — 원본 nid는 안 물려받음 */
@@ -2494,7 +2496,7 @@ class Component extends DCLogic {
       v.bellList = readAll ? [] : BL.map((n, i) => ({ ...n, i })).filter(n => !gone.includes(n.i)).map(n => ({ ...n, pick: () => { this.setState({ ngone: gone.concat(n.i) }); this.flash('알림 읽음'); } }));
       v.bellEmpty = v.bellList.length === 0;
       v.bellRead = () => this.setState({ nread: true });
-      { const nt = S.nt; v.ntOn = !!nt; v.ntText = nt ? nt.t : ''; v.ntCan = !!(nt && nt.undo); v.ntB = v.barOn ? 84 : 24; v.mvB = v.ntB + (nt ? 48 : 0); v.ntUndo = () => { const u = this.state.nt; if (!u || !u.undo) return; this.keepAct(() => this.setState({ lx: u.undo, nt: null })); }; }
+      { const nt = S.nt; v.ntOn = !!nt; v.ntText = nt ? nt.t : ''; v.ntCan = !!(nt && nt.undo); v.ntB = v.barOn ? 84 : 24; v.mvB = v.ntB + (nt ? 48 : 0); v.ntUndo = () => { const u = this.state.nt; if (!u || !u.undo) return; const U = this._undo || [], top = U[U.length - 1]; if (top && top.lx === u.undo) { this.undoRedo(false); return; } this.keepAct(() => this.setState({ lx: u.undo, nt: null })); };   /* 알림 [되돌리기] = Ctrl+Z와 같은 목록 */ }
       v.exB = v.barOn ? 84 : 24; { const ex = S.ex || ''; v.exText = /다$/.test(ex) ? ex : ex + ' 눌림'; }
     }
     return v;
