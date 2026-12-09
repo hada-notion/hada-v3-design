@@ -235,8 +235,66 @@ const c14 = card("16", "체크 보기 — 할 일(명세만 다름)", "같은 �
     "근거: tools/std/todo-block.js · mktodo.cjs, 규칙 문서 '체크 보기' 7항(체크가 맞는 메뉴 · 아닌 메뉴).",
   ]), true);
 
+// ---------- 표 칸 범위 · 끌어 채우기 · 일괄 편집(chart-std 3dfb2a67 ~ d1ab115c) ----------
+const c15 = card("17", "표 칸 — 범위 선택 · 끌어 채우기 · 일괄 편집", "공용 표 보기 방식 표(0번). 학생 · 교재 · 진도 · 일정 · 출결 · 할 일 표 모두.",
+  "칸을 끌면 범위가 잡히고(연한 파랑 + 바깥 테두리, 고른 칸은 흰 바탕), 범위 끝 칸 오른쪽 아래 모서리 점이 손잡이. 손잡이를 위 · 아래로 끌면 같은 값으로 채우고, 범위 안쪽으로 끌면 선택만 줄어듦. 같은 열을 범위로 잡고 값을 넣으면 그 열 전체에 적용.",
+  well([
+    st("범위 선택 — 학교 · 학년 3줄(고른 칸 = 윤민준 학교, 흰 바탕)", clip("tb-range", 232)),
+    st("끌어 채우는 중 — 손잡이를 아래로 5줄까지: 채워질 자리가 미리 보임(손잡이는 끝 칸으로 따라감)", clip("tb-fill", 280)),
+    st("손잡이 — 칸 모서리 한 점이 중심인 원(선택 파랑 · 2px 흰 테두리 = 칸 선택 테두리 두께)", `<div style="padding:10px 14px">${S("tb-cell-hd")}</div>`),
+    st("고칠 수 없는 열(예: 상태) — 손잡이 없이 네모 테두리만", `<div style="padding:10px 14px">${S("tb-cell-ro")}</div>`),
+  ].join(""), true) + ul([
+    "범위: 칸에서 끌기 · Shift+방향키(고른 칸은 두고 끝 칸만 한 칸씩 — 넓히기 · 줄이기). 방향키 · Esc = 한 칸으로. 줄 옮기기(순서 바꾸기)는 표 보기에서 칸 밖(왼쪽 여백)에서만.",
+    "채우기: 손잡이는 위 · 아래로만(옆으로 안 감) · 같은 값 되풀이(숫자 이어 세기 없음). Ctrl+D = 위 칸을 아래로 · Ctrl+R = 왼쪽 칸을 오른쪽으로(키보드만). 한 번에 되돌리기 · '4칸에 채웠습니다'.",
+    "일괄 편집: 같은 열을 범위로 잡고 Enter · 글자 입력(고르기 칸은 목록에서 고름) → 범위 안 그 열 칸 전부(이름 칸 제외). 앞 값과 같은 값은 적용 안 됨(바꾼 게 없음) — 손잡이 · Ctrl+D 사용.",
+    "복사 · 붙여넣기: Ctrl+C = 범위를 엑셀 · 시트 꼴(탭 · 줄바꿈), Ctrl+V = 범위 왼쪽 위부터(한 값이면 범위 전체에), Delete = 범위 비우기. 고칠 수 없는 칸 · 꼴이 틀린 값은 건너뛰고 알림(칸 입력 규칙 ceCheck).",
+    "손잡이는 범위 끝 칸이 고칠 수 있는 열일 때만(cellKey 있는 열). 글자 칸 · 이름 칸은 칸이 잘리는 설정(overflow)이라 손잡이 칸만 풀어 모든 칸에서 같은 모양.",
+    "근거: Screens.dc.html csRectOf · csPtr · csFillRun · csFillKey · csExtend · csCopy · csPaste · csPut, 규칙 문서 5-1항.",
+  ]), true);
+
+// ---------- 열 머리 끝 ··· (chart-std 46d0d152) ----------
+const c16 = card("18", "열 머리 끝 ··· — 열 표시 · 숨기기", "공용 표(표 보기) 머리 줄 맨 끝 칸. 노션의 '속성 표시 여부'처럼 바로 쓰는 단추.",
+  "머리 줄에 마우스를 올리면 ···이 보이고, 누르면 '열 표시' 창. 열마다 눈 아이콘으로 바로 보이기 · 숨기기(창은 열린 채), 이름 칸은 항상 표시, 위에 [모두 숨기기] · [모두 보이기]. 보기 설정의 열 켜기 값과 같은 값.",
+  well([
+    st("마우스를 올린 머리 줄 끝 — 28px 둥근 단추(바탕 옅은 회색)", `<div style="padding:10px 14px;background:#F7F7F5;display:inline-block">${S("hd-more")}</div>`),
+    st("눌렀을 때 — 열 표시 창(240px, 이름 = 항상 표시)", `<div style="position:relative;width:48px;height:28px;margin:6px 0 372px 232px">${S("hd-cols-pop")}</div>`),
+  ].join(""), true) + ul([
+    "단추는 머리 줄 맨 끝 한 칸(열 너비 뒤 48px). 열이 많아 가로로 길면 오른쪽 끝까지 굴려야 보임(노션과 같음). 눌러 열려 있는 동안은 계속 보임.",
+    "눈 아이콘: 보임 = 눈 · 숨김 = 줄 그은 눈(글자 회색). 숨기면 그 열이 바로 사라지고 창은 그대로. 바깥을 누르면 닫힘. 화면을 새로 열면 닫혀 있음(저장하지 않는 일시 상태 chm).",
+    "열 머리 메뉴의 '숨기기'(열 하나)와 보기 설정 창의 열 목록은 그대로 — 같은 값(setCfg onE)을 같이 씀.",
+    "근거: Screens.dc.html 표:본문 머리 끝 칸 · vals.colsTog · colsList · colsHideAll · colsShowAll, 규칙 문서 5-2항.",
+  ]), true);
+
+// ---------- 현황 대시보드 편집(chart-std 55972fc) ----------
+const c17 = card("19", "현황 대시보드 — 카드 편집", "명세 dash가 있는 표의 현황 탭(학생 = 학생 현황). [편집]을 누르면 카드를 옮기고 · 크기를 바꾸고 · 지우고 · 더함.",
+  "편집 중에는 머리 줄에 [기본 배치로] · [완료]. 카드는 점선 테두리 + 위 오른쪽 도구 줄(⠿ 끌기 · 1칸 2칸 3칸 · ✕). 맨 끝 '카드 추가' 칸에서 숨긴 카드를 되살림. 배치는 보기 설정(vw.dl)에 저장.",
+  well([
+    st("머리 줄 — 편집 중(기준 · 기간 · [기본 배치로] · [완료])", S("dash-ed-head")),
+    st("카드 한 장 — 점선 테두리 · 위 오른쪽 도구 줄", S("dash-ed-card")),
+    st("카드 추가 칸 — 숨긴 카드 목록을 위로 엶", S("dash-ed-add")),
+  ].join(""), true) + ul([
+    "끌기: ⠿에서 눌러 끌면 줄 · 칸 번호가 바뀜(글자 선택이 따라 잡히지 않게 user-select 막음). 크기: 1칸 · 2칸 · 3칸(1칸 카드는 표를 첫 · 끝 열만, x축 글자 4개).",
+    "표 · 목록 카드는 모서리 없이 위 · 아래 선만(기존 표 보기와 같은 열린 모서리). 카드 추가 팝오버는 아래가 모자라면 위로 엶.",
+    "근거: Screens.dc.html dashEd · listCard · stuDash l1~l3, 규칙 문서 차트 15 · 16항.",
+  ]), true);
+
+// ---------- 보조창 끼워 넣는 보기(chart-std 209fb44 · 4802d1d) ----------
+const c18 = card("20", "보조창 — 끼워 넣는 보기", "공용 보조창 탭 안에 공용 보기(목록 · 표 · 체크 · 캘린더 · 차트)를 끼워 넣는 부품 하나(embedVals). 예시 = 학생 보조창 수강 · 출결 · 진도 탭.",
+  "탭 안에서 보기 종류를 고르고(위 오른쪽 작은 단추 묶음), 줄을 누르면 보조창 안에서 그 줄이 열리고 '‹ 돌아가기'로 돌아옴. [+ 새로 만들기]는 부모 값을 미리 채움('미리 채움'). 권한은 그 표의 권한을 따름.",
+  well([
+    st("수강 — 목록(표도 고름)", S("emb-stu-enr")),
+    st("수강 — 줄을 눌러 연 상세(‹ 돌아가기 · 미리 채움 · 수강관리에서 열기)", S("emb-stu-detail")),
+    st("출결 — 체크(최근 5주, 출석 · 지각 · 결석)", S("emb-stu-att")),
+    st("출결 — 캘린더(작은 달력 · 점 · 고른 날 목록)", S("emb-stu-att-cal")),
+    st("진도 — 차트(진행 중 반의 진도율)", S("emb-stu-prog")),
+  ].join(""), true) + ul([
+    "보조창 탭을 바꾸면 열린 줄 · 고른 날은 지워짐. 끼워 넣은 탭에서는 속성 묶음(정보)이 숨음. 체크는 표 체크 보기와 같은 값을 씀(보조창에서 체크하면 표도 바뀜).",
+    "다른 표 화면: 교재 = 같은 과목, 진도 = 이 학생 진도, 일정 = 같은 달, 출결 = 이 학생 출결, 할 일 = 같은 분류(같은 표를 지금 줄 값으로 거른 보기). 클래스 보조창은 클래스 표준 페이지가 생긴 뒤에.",
+    "근거: Screens.dc.html embedVals · emAdd · stuEm, tools/std/*-block.js(libEm · progEm · schEm · attEm · tdEm), 규칙 문서 '보조창 끼워 넣는 보기' 절.",
+  ]), true);
+
 // ---------- 10 어디서 왔나 ----------
-const c10 = card("17", "어디서 왔나", "공용 표 단계(ab85ff9까지 30커밋) + 캘린더 표준(3511452) + 체크 보기(check-std 49471dd) + 차트 마무리(chart-std 76371e9)에서 새로 생긴 모양.",
+const c10 = card("21", "어디서 왔나", "공용 표 단계(ab85ff9까지 30커밋) + 캘린더 표준(3511452) + 체크 보기(check-std 49471dd) + 차트 마무리(chart-std 76371e9)에서 새로 생긴 모양.",
   "앱(docs/app/lib.html · cal.html, 1440×900, 채팅 열림)에서 렌더된 DOM을 계산된 CSS 그대로 떠 옴(tools/parts/p37/*.html). 앱을 고치면 같은 장면을 다시 떠서 node tools/parts/gen-p37.cjs로 다시 만듦.",
   tbl(["카드", "앱 화면 · 장면", "조각 파일"], [
     ["01", "lib · 보기 방식 표/카드/목록, cal · 캘린더", "btn-layout-* · tab-* · btn-group-on"],
@@ -251,9 +309,13 @@ const c10 = card("17", "어디서 왔나", "공용 표 단계(ab85ff9까지 30�
     ["14", "stu-ex · 학생 현황 탭 · 학년별 중2 누름", "chart-dash-* · chart-line · chart-pie · chart-hbar · chart-bar · chart-pn · chart-aside-group"],
     ["15", "attck · 오늘 · 지난 탭 · [레이아웃] 팝오버", "ck-sum · ck-att-* · pop-layout-check"],
     ["16", "tdck · 할 일 탭(분류로 묶음)", "ck-todo-*"],
+    ["17", "stu-ex · 표 칸 범위 · 끌어 채우기 · 손잡이 · 고칠 수 없는 열", "tb-range · tb-fill · tb-cell-hd · tb-cell-ro"],
+    ["18", "stu-ex · 머리 줄 끝 ··· · 열 표시 창", "hd-more · hd-cols-pop"],
+    ["19", "stu-ex · 학생 현황 편집 중", "dash-ed-*"],
+    ["20", "stu-ex · 학생 보조창 수강 · 출결 · 진도", "emb-stu-*"],
   ], [110, 520, 520]) + note("같은 값은 project/Library.dc.html(공용 표 복사본) · Screens.dc.html(공용 표 원본)에 있음. 예시 데이터만."), true);
 
-const cards = [c01, c01b, c02, c03, c04, c05, c06, c07, c08, c08b, c09, c09b, c11, c12, c13, c14, c10].join("\n");
+const cards = [c01, c01b, c02, c03, c04, c05, c06, c07, c08, c08b, c09, c09b, c11, c12, c13, c14, c15, c16, c17, c18, c10].join("\n");
 // 뜬 조각은 브라우저 기본값과 같은 값을 적지 않음 → 단추 · 입력의 브라우저 기본(테두리 · 글꼴)을 앱처럼 지움(우선순위 0이라 조각 값이 이김)
 const RESET = ":where(.p37) :where(button,input,select,textarea){border:0;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;text-transform:inherit;text-indent:inherit;word-spacing:inherit;text-shadow:inherit;white-space:nowrap}";
 const style = RESET + "\n" + [...css].map(([s, c]) => `.${c}{${s.replace(/&quot;/g, '"').replace(/&amp;/g, "&")}}`).join("\n");
