@@ -1458,7 +1458,7 @@ class Component extends DCLogic {
         const v = Object.assign({ accent }, TB.vals);
     v.statusTabs = this.TL().filter(([, k]) => k >= 0).map(([label], j) => ({ label, count: this.tabCount(this.TL().findIndex((x) => x[0] === label)) }));
     v.addNew = () => this.addNew(); v.addPick = v.addNew;
-    { const CM = S.cm, rr = CM ? this.rows().find((x) => this.sk(x) === CM.key) : null; v.cmOn = !!(CM && rr); v.cmT = CM ? CM.nm : ''; v.cmX = CM ? CM.x : 0; v.cmY = CM ? CM.y : 0; v.cmItems = rr ? this.menuItems(rr).filter((m) => m.label !== '열기').map((m) => Object.assign({}, m, { pick: (e) => { this.setState({ cm: null }); m.pick(e); } })) : []; }   /* 줄 메뉴 = 보조창 ⋯ · 일정 · 줄 오른쪽 누르기(대표 261209 "삭제가 없다") */
+    { const CM = S.cm, rr = CM ? this.rows().find((x) => this.sk(x) === CM.key) : null; v.cmOn = !!(CM && rr) && !this.SPEC().noMenu; v.cmT = CM ? CM.nm : ''; v.cmX = CM ? CM.x : 0; v.cmY = CM ? CM.y : 0; v.cmItems = rr ? this.menuItems(rr).filter((m) => m.label !== '열기').map((m) => Object.assign({}, m, { pick: (e) => { this.setState({ cm: null }); m.pick(e); } })) : []; }   /* 줄 메뉴 = 보조창 ⋯ · 일정 · 줄 오른쪽 누르기(대표 261209 "삭제가 없다") */
     { const E = this.emptyOf(stab); v.rowAddOn = E.add; v.rowGoOn = !E.add; v.rowGo = E.go; }   /* 표 끝 줄: 이 탭에서 추가 되면 [새로 생성], 아니면 갈 곳 단추들(탭 · 메뉴 · 매뉴얼) */ v.addLabel = '+ ' + this.SPEC().noun + ' 추가'; v.addTile = '새 ' + this.SPEC().noun;
     // 카드 보기 (C-S08 카드 부품 · 띠 표지): 표와 같은 필터·정렬·묶음·표시할 정보로 그린다
     const AT = this.AT(), visA = this.visOf(CF).filter((id) => id !== -1).map((id) => AT[id]);
@@ -2286,7 +2286,6 @@ class Component extends DCLogic {
   cellPick(e, r, a) {
     if (this._noClick || !r || (e && (e.shiftKey || e.ctrlKey || e.metaKey))) return;
     if (this.state.ce) this.ceCommit();
-    { const cA = (this.SPEC().cols || []).find((x) => x.name === a); if (cA && cA.act) { this.setState({ cs: { rk: r.name, a, key: this.sk(r) } }); cA.act(r); return; } }   // 누르면 바로 하는 칸(명세 act — 예: 연동 키 칸 = 키 입력 창, 대표 261210)
     this._csKeep = a !== this.SPEC().tn;   // 이름 칸만 보조창을 엶 — 다른 칸은 고르기만(열린 보조창은 그 줄로 바뀜). 첫 누름에 보조창이 열려 표 폭이 줄면 두 번째 누름이 다른 칸에 떨어지므로
     this.setState({ cs: { rk: r.name, a, key: this.sk(r) } });
     if (e && e.detail >= 2) this.ceOpen(e, r, a); else this.ceGhost();
@@ -2316,7 +2315,7 @@ class Component extends DCLogic {
   ceOpen(e, r, a, init) {
     const S = this.state;
     if (r.draft || (S.nwId && r.nid === S.nwId)) return false;
-    { const cA = (this.SPEC().cols || []).find((x) => x.name === a); if (cA && cA.act) { if (!(typeof document !== 'undefined' && document.querySelector('[role=dialog][aria-modal=true]'))) cA.act(r); return false; } }   // 누르면 바로 하는 칸 — 두 번 누름 · Enter도 같은 일(대표 261210)
+    { const cA = (this.SPEC().cols || []).find((x) => x.name === a); if (cA && cA.act) { if (!(typeof document !== 'undefined' && document.querySelector('[role=dialog][aria-modal=true]'))) cA.act(r); return false; } }   // 동작 칸(명세 act) = 한 번 누르면 칸 선택, 두 번 누름 · Enter면 그 동작(예: 연동 키 칸 = 키 입력 창, 대표 261210)
     if (this.editNo()) { this.flash(this.editNo()); return false; }   /* 수정 불가(권한 edit 불가 · noEdit) = 칸 입력창 없음, 이유만 */
     if (this.fType(a) === 'img') { this.imgPick(r); return false; }   /* 그림 칸 = 그림 고르기 */
     const k = this.cellKey(r, a); if (!k) { this.notice("'" + a + "' 칸은 오른쪽 보조창에서 수정합니다"); return false; }
@@ -2800,7 +2799,7 @@ class Component extends DCLogic {
   }
   // ⋯ 메뉴 · 끌어서 순서 · 알림(되돌리기) · 동작(예시: 로컬 상태만, 실제 삭제·발송 없음)
   rowExtra(r) { const S = this.state, on = S.mm === this.sk(r), o = S.dgO === r.name;
-    return { rsk: this.sk(r), mShow: true, mOn: on, mOnS: on ? '1' : '0', mTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.openMenu(on ? null : this.sk(r)); }, mItems: on ? this.menuItems(r) : [], dn: this.rowDrag(r.name), dg: S.dg === r.name ? '1' : '', dposT: o ? (S.dgA ? 'b' : 't') : '', dposC: o ? (S.dgA ? 'r' : 'l') : '' }; }
+    return { rsk: this.sk(r), mShow: !this.SPEC().noMenu,   /* 명세 noMenu = ⋯ 줄 메뉴 없음(할 일이 칸 · 창에 다 있을 때, 대표 261210) */ mOn: on, mOnS: on ? '1' : '0', mTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.openMenu(on ? null : this.sk(r)); }, mItems: on ? this.menuItems(r) : [], dn: this.rowDrag(r.name), dg: S.dg === r.name ? '1' : '', dposT: o ? (S.dgA ? 'b' : 't') : '', dposC: o ? (S.dgA ? 'r' : 'l') : '' }; }
   openMenu(nm) { this.setState({ mm: nm }); if (typeof window === 'undefined' || !window.addEventListener) return; if (this._mAway) { window.removeEventListener('pointerdown', this._mAway, true); this._mAway = null; } if (!nm) return;
     this._mAway = (ev) => { const t = ev && ev.target; if (t && t.closest && t.closest('[data-mm]')) return; window.removeEventListener('pointerdown', this._mAway, true); this._mAway = null; this.setState({ mm: null }); };
     if (typeof setTimeout !== 'undefined') setTimeout(() => { if (this._mAway) window.addEventListener('pointerdown', this._mAway, true); }, 0); }
@@ -3159,7 +3158,7 @@ class Component extends DCLogic {
       tabs: tabs.map((label, i) => ({ label, on: ti === i, line: ti === i ? accent : 'transparent', ink: ti === i ? '#1F1E1B' : '#6B6962', weight: ti === i ? 700 : 500, pick: () => this.setState({ dtab: i, emDr: null, emCd: null }) })),
       imgOn: !!I, imgT: I ? I.title || '그림' : '', imgSrc: I ? I.src || '' : '', imgHas: !!(I && I.src), imgNo: !!(I && !I.src), imgAlt: I ? I.alt || '' : '', imgPick: (I && I.pick) || no, imgDel: (I && I.del) || no, imgDov: D.dov || no, imgDlv: D.dlv || no, imgDrop: D.drop || no,
       propsOn: !!(K.secs && K.secs.length), secs: K.secs || [],
-      mOn: !isNw && !!sel0 && !!r.name, cmX: S.cm ? 'true' : 'false', cmBg: S.cm ? '#F2F1EE' : 'transparent', mTog: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); if (this.state.cm) { this.setState({ cm: null }); return; } const R = ev && ev.currentTarget && ev.currentTarget.getBoundingClientRect ? ev.currentTarget.getBoundingClientRect() : { right: 0, bottom: 0 }; this.cmOpen(this.sk(r), R.right - 196, R.bottom + 4); },
+      mOn: !isNw && !!sel0 && !!r.name && !this.SPEC().noMenu, cmX: S.cm ? 'true' : 'false', cmBg: S.cm ? '#F2F1EE' : 'transparent', mTog: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); if (this.state.cm) { this.setState({ cm: null }); return; } const R = ev && ev.currentTarget && ev.currentTarget.getBoundingClientRect ? ev.currentTarget.getBoundingClientRect() : { right: 0, bottom: 0 }; this.cmOpen(this.sk(r), R.right - 196, R.bottom + 4); },
       ftOn: !!Fo, ftMsg: Fo ? Fo.msg || '' : '', ftErr: Fo ? Fo.err || '0' : '0', ftCancel: (Fo && Fo.cancel) || no, ftTempOn: !!(Fo && Fo.tempOn), ftTemp: (Fo && Fo.temp) || no, ftSave: (Fo && Fo.save) || no, ftKey: (Fo && Fo.key) || no };
   }
   // 끼워 넣는 보기(대표 261209 "보조창에도 공용 보기가 맞게 최적화되어"): 명세 E = { id, t, unit, kinds['list' | 'table' | 'check' | 'cal' | 'chart'], kind, rows(), key(x), line(x) → {t, s, b, bBg, bInk, dot},
@@ -3206,7 +3205,7 @@ class Component extends DCLogic {
   // 속성 묶음 부품 값(보기 줄): G = [{ title, rows: [{ id, k(줄 이름), v, sub, help, go }] }], from = 앞에 블록이 있으면 1(첫 묶음 위에도 선). 줄을 누르면 go(없으면 ieGo(id)), 표 칸 입력창과 같은 줄은 파란 테두리
   asInSave(id, v) { const S = this.state; if (S.ie !== id || !S.ed) return; this._inFoc = null; this.ieAwayOff && this.ieAwayOff(); const ed = Object.assign({}, S.ed, { [id]: v }); this.setState({ ed, ie: null }); this.HK().edCommit(); }
   asSecs(G, c, from) {
-    const { S, sel0, accent } = c, r0 = sel0 || {}, lk = S.ce && !S.ce.ghost && S.ce.key === this.rowKey(r0) ? S.ce.k : (S.cs && !S.ce && sel0 && S.cs.key === this.sk(r0) ? this.cellKey(r0, S.cs.a) : null), n0 = from || 0;   /* 표에서 고른 칸 = 보조창 같은 칸도 강조(대표 261210 '같은 속성 하이라이트') */
+    const { S, sel0, accent } = c, r0 = sel0 || {}, lk = S.ce && !S.ce.ghost && S.ce.key === this.rowKey(r0) ? S.ce.k : (S.cs && (!S.ce || S.ce.ghost) && sel0 && S.cs.key === this.sk(r0) ? this.cellKey(r0, S.cs.a) : null), n0 = from || 0;   /* 표에서 고른 칸 = 보조창 같은 칸도 강조(대표 261210 '같은 속성 하이라이트') */
     return G.map((g, gi) => ({ title: g.title, tc: accent, bt: gi + n0 ? '1px solid #DAD8D2' : '0', pt: gi + n0 ? '16px' : '0', rows: g.rows.map((x) => { const on = lk === x.id, hp = S.hlp === x.id && this._hlpOn === x.id;
       const inl = !x.go && !S.nwId && x.id != null && S.ie != null && S.ie === x.id /* 열쇠 없는 칸(읽기 전용)은 id가 없어 undefined === undefined로 켜지던 것 막음 */ && ((this.cfgOf().vw || {}).mode ?? 0) !== 0;   /* 표가 아닌 보기 = 보조창 칸에서 바로 수정됨(표는 표 칸으로 이음, 대표 사용성 시험 261209) */
       if (inl && this._inFoc !== x.id && typeof requestAnimationFrame !== 'undefined' && typeof document !== 'undefined') { this._inFoc = x.id; requestAnimationFrame(() => { const el = document.querySelector('[data-iein]'); if (el) { el.focus(); if (el.select) el.select(); } }); } else if (!inl && this._inFoc === x.id) this._inFoc = null;
@@ -3490,7 +3489,7 @@ class Component extends DCLogic {
 comp = new C({}); if (comp.componentDidMount) setTimeout(()=>comp.componentDidMount(),0); draw();
 </script><script>
 (function(){
-const ID="slstd", SKEY='hada-v3-screen-'+ID, VER=2, OWNER={"2,0":"stu","2,1":"enr","0,0":"dash","5,3":"dash","3,0":"cls","3,3":"attck","5,0":"feestd","2,2":"cnstd","2,5":"snstd","0,4":"flstd","7,5":"igstd","4,3":"rtstd","0,3":"notestd","2,3":"reportstd","4,2":"slogstd","4,4":"examstd","5,1":"billstd","6,2":"leavestd","0,2":"todostd","2,6":"slstd","0,1":"cal","4,5":"base","6,3":"base","5,4":"bitem","7,1":"set","7,2":"set","7,3":"set","7,4":"set","8,0":"man","8,1":"man","8,2":"man","8,3":"man","3,2":"lesson","3,4":"makeup","3,1":"tt","4,0":"lib","4,1":"prog","6,0":"staff","1,1":"slstd","1,2":"staff","1,3":"cls","1,4":"lib","1,5":"stu","1,6":"base","1,7":"bitem","1,8":"base"};
+const ID="slstd", SKEY='hada-v3-screen-'+ID, VER=2, OWNER={"2,0":"stu","2,1":"enr","0,0":"dash","5,3":"dash","3,0":"clsstd","3,3":"attck","5,0":"feestd","2,2":"cnstd","2,5":"snstd","0,4":"flstd","7,5":"igstd","4,3":"rtstd","0,3":"notestd","2,3":"reportstd","4,2":"slogstd","4,4":"examstd","5,1":"billstd","6,2":"leavestd","0,2":"todostd","2,6":"slstd","0,1":"cal","4,5":"base","6,3":"base","5,4":"bitem","7,1":"set","7,2":"set","7,3":"set","7,4":"set","8,0":"man","8,1":"man","8,2":"man","8,3":"man","3,2":"lesson","3,4":"makeup","3,1":"tt","4,0":"lib","4,1":"prog","6,0":"staff","1,1":"slstd","1,2":"staff","1,3":"clsstd","1,4":"lib","1,5":"stu","1,6":"base","1,7":"bitem","1,8":"base"};
 const TRANS=["pop","prof","bell","pres","open","search","searchOn","fsq","fsi","tsOn","tsq","prOpen","prShow","menu","hm","mm","fm","colDrag","colRs","colDx","colSettle","colB","eDrag","eDy","eSettle","eB","dg","dgA","dgO","ex","undo","adding","plus","selMsg","showRes","anc","nwId","replyTo","rpick","csOn","csq","csi","vw","none","sel","key","cfg","ask","stack","mode","f_open","f_adding","nwu","nt","svK","atT","mkPop","mkAsk","flashNid","mv","cbFl","am","bk","flashSet","popAt","tHide","tmOpen","tocAt","mdT","cpop","drag","over","pdrag","pover","psel","psnap","rkSnap","hday","vTk","mvMenu","mvOpen","mvDlg","mvFx","mvTr","mvSend","mvAsk","mkSel","mkNew","mkPick","mkT","enrGo","enrV","nd","em","ie","ed","srvInv","srvInvE","srvStaff","srvRows","srvTr","srvTrE","srvE"], SYNC=["wide","side","chat","chatAuto","ctab","openId","added","draft","cs","rres","rexp","resolved"];
 const send=(m)=>{ try{ parent.postMessage(Object.assign({hada:1,from:ID},m),'*'); }catch(e){} };
 /* 주소 바로가기: 화면 첫 값(BASE)을 저장값을 덮기 전에 잡아 둠 — 주소에 없는 키는 이 값, 있는 키는 주소 값 */

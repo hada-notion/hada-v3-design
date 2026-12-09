@@ -20,7 +20,8 @@ const SCREENS = [
   ["stu", "Screens.dc.html", [[2, 0]]],   // 학생 > 학생 (C-S04 표)
   ["enr", "Enroll.dc.html", [[2, 1]]],   // 학생 > 수강관리 (학생 표 엔진, 한 줄 = 수강 한 건, tools/gen-enroll.cjs)
   ["dash", "Dash.dc.html", [[0, 0], [5, 3]]],   // 운영 > 홈 · 재무 > 손익 (대시보드, tools/gen-dash.cjs)
-  ["cls", "Classes.dc.html", [[3, 0]]],   // 수업 > 클래스 (학생 표 엔진, 한 줄 = 클래스 하나, tools/gen-class.cjs)
+  ["clsstd", "ClassStd.dc.html", [[3, 0]]],   // 수업 > 클래스 = 표준 표 페이지(공용 표 + 클래스 명세, tools/std/mkclass.cjs · 261210 대표 "클래스부터 하나씩")
+  ["cls", "Classes.dc.html", []],   // 수업 > 클래스 (학생 표 엔진, 한 줄 = 클래스 하나, tools/gen-class.cjs)
   ["stats", "Stats.dc.html", []],
   ["attck", "AttStd.dc.html", [[3, 3]]],   // 수업 > 출결 = 표준 체크 페이지(대표 261209 "출결만 변경")
   ["feestd", "FeeStd.dc.html", [[5, 0]]],   // 재무 › 수강료 = 표준 기간 페이지(기간 머리 ‹ 달 › · 261209 대표 "년도 월로 들어가야", tools/std/mkfee.cjs) — 옛 DB 화면 fee는 메뉴에서 뺌

@@ -3,7 +3,8 @@
   //   서버(gen 43 만드는 중): 보기 = 종류별 줄(이름 · 넣었나 · 끝 몇 자리 · 마지막 시험 때 · 결과 · 오류 문구 · 넣은 사람 · 때), op setIntegrationKey · clearIntegrationKey · testIntegrationKey, 관리자 · 원장만
   //   키 값은 서버가 절대 돌려주지 않음 → 화면도 저장하지 않고 끝 4자리만(localStorage 'hada-v3-integ')
   SPEC() { return this._spec || (this._spec = {
-    noun: '연동', unit: '개', tn: '연동', noBulk: true, icon: { '성격': '고정', '모양': 'link' },   // 줄 아이콘 = 메뉴 연동과 같은 링크(대표 261210)
+    noun: '연동', unit: '개', tn: '연동', noBulk: true, noMenu: true,   // ⋯ 없음 — 키 칸 두 번 누름 → 키 입력 창(다시 시험 · 키 삭제도 그 창에, 대표 261210)
+    icon: { '성격': '고정', '모양': 'link' },   // 줄 아이콘 = 메뉴 연동과 같은 링크(대표 261210)
     aside: { label: '연동 상세 서랍', tabs: ['정보', '키 받는 곳'], em: (r, c, tab) => (tab === '키 받는 곳' ? this.igEm(r) : null), head: (r) => ({ info: [r.stT, r.tailT, r.svc] }), blocks: (r, c) => this.igBlocks(r, c) },
     view: 0,
     tabs: [
@@ -68,18 +69,18 @@
       + '<div style="font-size:15px;font-weight:700;color:#1F1E1B;margin-bottom:6px">' + o.title + '</div><div style="font-size:13px;color:#6B6962;line-height:1.5;margin-bottom:14px">' + o.text + '</div>'
       + (o.input ? '<div style="display:flex;gap:6px;margin-bottom:6px"><input type="password" autocomplete="off" spellcheck="false" aria-label="인증키" placeholder="인증키를 붙여넣습니다" style="flex:1;min-width:0;height:34px;border:1px solid #D4D1CA;border-radius:8px;padding:0 10px;font:inherit;font-size:13px;box-sizing:border-box">'
         + btn('붙여넣기') + '</div><label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#6B6962;margin-bottom:6px"><input type="checkbox" data-show>키 보이기</label><div data-err style="min-height:18px;font-size:12px;color:#B4231F"></div>' : '')
-      + '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px">' + btn('취소') + btn(o.ok, true, o.red) + '</div></div>';
+      + '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px">' + (o.extra || []).map((x) => btn(x.t, false, false)).join('') + '<span style="flex:1"></span>' + btn('취소') + btn(o.ok, true, o.red) + '</div></div>';
     document.body.appendChild(d); const inp = d.querySelector('input[type=password]'), er = d.querySelector('[data-err]'), close = () => { d.remove(); document.removeEventListener('keydown', key, true); };
     const go = () => { if (!inp) { close(); o.done(); return; } const v = inp.value.trim(), m = o.check(v); if (m) { er.textContent = m; inp.focus(); return; } close(); o.done(v); };
     const key = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); go(); } };
     document.addEventListener('keydown', key, true);
     const t0 = Date.now(); d.addEventListener('click', (e) => { if (e.target === d) { if (Date.now() - t0 < 500) return; close(); return; } const b = e.target.closest && e.target.closest('[data-b]'); if (!b) return; const t = b.getAttribute('data-b');
-      if (t === '취소') close(); else if (t === '붙여넣기') { const nc = navigator.clipboard; if (nc && nc.readText) nc.readText().then((s) => { inp.value = String(s || '').trim(); er.textContent = ''; }).catch(() => { er.textContent = '붙여넣기 권한이 없습니다 — Ctrl+V로 붙여넣습니다'; inp.focus(); }); else { er.textContent = 'Ctrl+V로 붙여넣습니다'; inp.focus(); } } else go(); });
+      const xb = (o.extra || []).find((x) => x.t === t); if (xb) { close(); xb.fn(); return; } if (t === '취소') close(); else if (t === '붙여넣기') { const nc = navigator.clipboard; if (nc && nc.readText) nc.readText().then((s) => { inp.value = String(s || '').trim(); er.textContent = ''; }).catch(() => { er.textContent = '붙여넣기 권한이 없습니다 — Ctrl+V로 붙여넣습니다'; inp.focus(); }); else { er.textContent = 'Ctrl+V로 붙여넣습니다'; inp.focus(); } } else go(); });
     const sh = d.querySelector('[data-show]'); if (sh) sh.addEventListener('change', () => { inp.type = sh.checked ? 'text' : 'password'; });
     setTimeout(() => (inp || d.querySelector('[data-b="' + o.ok + '"]')).focus(), 0); }
   // 키 입력 = setIntegrationKey(키는 저장하지 않고 끝 4자리만) → 넣자마자 시험(testIntegrationKey)
   igKey(r) { this.setState({ pop: null, mm: null }); const k = this.igKinds().find((x) => x.id === r.id);
-    this.igDlg({ title: r.name + (r.set ? ' 다시 ' : ' ') + '입력', text: k.svc + '에서 받은 인증키를 붙여넣습니다. 입력한 키는 다시 볼 수 없고 끝 4자리만 보입니다.' + (r.set ? ' 지금 키(••••' + r.tail + ')는 바뀝니다.' : ''), input: true, ok: '입력',
+    this.igDlg({ title: r.name + (r.set ? ' 다시 ' : ' ') + '입력', text: k.svc + '에서 받은 인증키를 붙여넣습니다. 입력한 키는 다시 볼 수 없고 끝 4자리만 보입니다.' + (r.set ? ' 지금 키(••••' + r.tail + ')는 바뀝니다.' : ''), input: true, ok: '입력', extra: r.set ? [{ t: '다시 시험', fn: () => this.igTest(r) }, { t: '키 삭제', fn: () => this.igClear(r) }] : [],
       check: (v) => (!v ? '키를 붙여넣습니다' : /^[A-Za-z0-9_-]{16,128}$/.test(v) ? '' : '키 꼴이 아님 — 영문 · 숫자 16~128자(띄어쓰기 없이)'),   /* 서버 setIntegrationKey 꼴 검사 · 거절 문구 그대로 */
       done: (v) => { const M = this.igL(), now = this.recNow(); M[r.id] = { tail: v.slice(-4), by: this.igMe(), at: now, testAt: null, ok: null, err: '' }; this.igSave(M); this.igTest(Object.assign({}, r, { set: true }), v, true); } }); }
   // 시험 = 서버가 그 서비스에 한 번 물어봄(시안: 키 길이로 통과 · 실패를 흉내) — 실패면 오류 문구를 그대로
