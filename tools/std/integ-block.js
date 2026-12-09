@@ -3,7 +3,7 @@
   //   서버(gen 43 만드는 중): 보기 = 종류별 줄(이름 · 넣었나 · 끝 몇 자리 · 마지막 시험 때 · 결과 · 오류 문구 · 넣은 사람 · 때), op setIntegrationKey · clearIntegrationKey · testIntegrationKey, 관리자 · 원장만
   //   키 값은 서버가 절대 돌려주지 않음 → 화면도 저장하지 않고 끝 4자리만(localStorage 'hada-v3-integ')
   SPEC() { return this._spec || (this._spec = {
-    noun: '연동', unit: '개', tn: '연동', noBulk: true,
+    noun: '연동', unit: '개', tn: '연동', noBulk: true, icon: { '성격': '고정', '모양': 'link' },   // 줄 아이콘 = 메뉴 연동과 같은 링크(대표 261210)
     aside: { label: '연동 상세 서랍', tabs: ['정보', '키 받는 곳'], em: (r, c, tab) => (tab === '키 받는 곳' ? this.igEm(r) : null), head: (r) => ({ info: [r.stT, r.tailT, r.svc] }), blocks: (r, c) => this.igBlocks(r, c) },
     view: 0,
     tabs: [
@@ -44,9 +44,9 @@
   igMe() { return '강하다'; }
   // 연동 종류(정해져 있음) — 키 받는 곳 안내 자리
   igKinds() { return [
-    { id: 'neis', name: '학사일정 · 학교 정보', svc: '나이스 교육정보 개방 포털', use: '학사일정 · 학교 찾기', min: 20,
+    { id: 'neis', name: 'NEIS 키', svc: '나이스 교육정보 개방 포털', use: '학사일정 · 학교 찾기', min: 20,
       how: [['가입', 'open.neis.go.kr에 학원 이름으로'], ['인증키 신청', '마이페이지 › 인증키 신청 · 목적 "학원 학사일정"'], ['붙여 넣기', '받은 키를 [키 입력]에 붙여 넣고 [시험]']] },
-    { id: 'nl_cert', name: '도서 검색', svc: '국립중앙도서관 서지정보', use: '교재 찾기 · 등록', min: 20,
+    { id: 'nl_cert', name: '국립중앙도서관 키', svc: '국립중앙도서관 서지정보', use: '교재 찾기 · 등록', min: 20,
       how: [['인증키 신청', 'nl.go.kr/seoji 서지정보 유통지원시스템'], ['서비스 고르기', 'Open API › ISBN 서지정보 인증키'], ['붙여 넣기', '받은 키를 [키 입력]에 붙여 넣고 [시험]']] }]; }
   // 저장 = { [id]: { tail, by, at, testAt, ok:true|false|null, err } } — 키 값은 남기지 않음(서버도 돌려주지 않음)
   igL() { try { const v = JSON.parse(localStorage.getItem('hada-v3-integ') || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
@@ -79,17 +79,17 @@
     setTimeout(() => (inp || d.querySelector('[data-b="' + o.ok + '"]')).focus(), 0); }
   // 키 입력 = setIntegrationKey(키는 저장하지 않고 끝 4자리만) → 넣자마자 시험(testIntegrationKey)
   igKey(r) { this.setState({ pop: null, mm: null }); const k = this.igKinds().find((x) => x.id === r.id);
-    this.igDlg({ title: r.name + ' 키 ' + (r.set ? '다시 ' : '') + '입력', text: k.svc + '에서 받은 인증키를 붙여 넣습니다. 입력한 키는 다시 볼 수 없고 끝 4자리만 보입니다.' + (r.set ? ' 지금 키(••••' + r.tail + ')는 바뀝니다.' : ''), input: true, ok: '입력',
+    this.igDlg({ title: r.name + (r.set ? ' 다시 ' : ' ') + '입력', text: k.svc + '에서 받은 인증키를 붙여 넣습니다. 입력한 키는 다시 볼 수 없고 끝 4자리만 보입니다.' + (r.set ? ' 지금 키(••••' + r.tail + ')는 바뀝니다.' : ''), input: true, ok: '입력',
       check: (v) => (!v ? '키를 붙여 넣습니다' : /^[A-Za-z0-9_-]{16,128}$/.test(v) ? '' : '키 꼴이 아님 — 영문 · 숫자 16~128자(띄어쓰기 없이)'),   /* 서버 setIntegrationKey 꼴 검사 · 거절 문구 그대로 */
       done: (v) => { const M = this.igL(), now = this.recNow(); M[r.id] = { tail: v.slice(-4), by: this.igMe(), at: now, testAt: null, ok: null, err: '' }; this.igSave(M); this.igTest(Object.assign({}, r, { set: true }), v, true); } }); }
   // 시험 = 서버가 그 서비스에 한 번 물어봄(시안: 키 길이로 통과 · 실패를 흉내) — 실패면 오류 문구를 그대로
   igTest(r, v, fresh) { this.setState({ pop: null, mm: null }); const M = this.igL(), x = M[r.id]; if (!x) return; const k = this.igKinds().find((y) => y.id === r.id);
-    const ok = v != null ? v.length >= k.min : x.ok !== false; x.testAt = this.recNow(); x.ok = ok; x.note = ok ? '성공' : ''; x.err = ok ? '' : (r.id === 'neis' ? '나이스가' : '국립중앙도서관이') + ' 키를 받지 않음';   /* 서버 test_note 문구(— 키를 확인해 주세요는 알림에) */
-    this.igPut(M, (fresh ? r.name + ' 키를 입력했습니다 · ' : r.name + ' ') + (ok ? '시험 성공' : '시험 실패 — ' + (r.id === 'neis' ? '나이스가' : '국립중앙도서관이') + ' 키를 받지 않음 — 키를 확인해 주세요')); }
+    const ok = v != null ? v.length >= k.min : x.ok !== false; x.testAt = this.recNow(); x.ok = ok; x.note = ok ? '성공' : ''; x.err = ok ? '' : (r.id === 'neis' ? 'NEIS가' : '국립중앙도서관이') + ' 키를 받지 않음';   /* 서버 test_note 문구(— 키를 확인해 주세요는 알림에) */
+    this.igPut(M, (fresh ? r.name + '를 입력했습니다 · ' : r.name + ' ') + (ok ? '시험 성공' : '시험 실패 — ' + (r.id === 'neis' ? 'NEIS가' : '국립중앙도서관이') + ' 키를 받지 않음 — 키를 확인해 주세요')); }
   // 지우기 = clearIntegrationKey — 키는 되살릴 수 없음(서버도 지운 키를 모름) → 확인 창
   igClear(r) { this.setState({ pop: null, mm: null });
-    this.igDlg({ title: r.name + ' 키 삭제', text: '키(••••' + r.tail + ')를 지우면 서버 키가 없을 때 ' + r.use + '이(가) 멈춰요. 지운 키는 되살릴 수 없어 다시 넣어야 합니다.', ok: '지우기', red: true,
-      done: () => { const M = this.igL(); delete M[r.id]; this.igPut(M, r.name + ' 키를 지웠습니다 · 다시 쓰려면 [키 입력]'); } }); }
+    this.igDlg({ title: r.name + ' 삭제', text: '키(••••' + r.tail + ')를 삭제하면 서버 키가 없을 때 ' + r.use + '이(가) 멈춰요. 지운 키는 되살릴 수 없어 다시 넣어야 합니다.', ok: '지우기', red: true,
+      done: () => { const M = this.igL(); delete M[r.id]; this.igPut(M, r.name + '를 삭제했습니다 · 다시 쓰려면 [키 입력]'); } }); }
   igInfo(d) { return [['서비스', d.svc], ['상태', d.status], ['키', d.tailT], ['마지막 시험', d.testT || '-'], ['오류', d.err || '-'], ['등록한 사람', d.by || '-'], ['등록일시', this.igWhen(d.at) || '-'], ['쓰는 곳', d.use]]; }
   // 보조창 = 기본 정보(키 받는 곳은 탭)
   igBlocks(r, c) { return { secs: this.asSecs([{ title: '기본 정보', rows: this.igInfo(r).map(([k, v]) => ({ id: '', k, v: v || '-' })) }], c, 1) }; }
