@@ -154,7 +154,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .cv.has{padding:0!important;overflow:hidden;background:#fff!important}.cv.has img{width:100%;height:100%;object-fit:cover;display:block}.cv.has .cf{display:none}
 .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mini div{background:var(--gy1,#F6F5F2);border-radius:8px;padding:8px 6px;text-align:center}.mini span{display:block;font-size:11px;color:var(--tx2)}.mini b{font-size:15px}.mini small{font-size:11px;font-weight:500;color:var(--tx2)}
 .hint{font-size:12px;color:var(--tx3);margin-top:-2px}.dl{font-size:12px;color:var(--tx3);font-weight:600;margin:16px 0 8px}
-.li.lb{width:100%;text-align:left;align-items:center}.li.lb:active{background:var(--hv)}
+.li.lb{width:100%;text-align:left;align-items:center}.xr{border-bottom:1px solid var(--ln)}.xr .li{border-bottom:0}.xr .cv2{flex:none;width:20px;height:20px;color:var(--tx3);transition:transform .15s}.xr .cv2 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.xr.open .cv2{transform:rotate(180deg)}.xb{padding:0 0 12px 48px}.xk{display:flex;gap:12px;font-size:12px;padding:4px 0}.xk span{width:76px;flex:none;color:var(--tx3)}.xk b{font-weight:500;color:var(--tx);min-width:0;word-break:keep-all}.xb .lk{margin-top:8px;display:block}.xbody{margin-top:8px;font-size:13px}.li.lb:active{background:var(--hv)}
 .more{display:block;width:100%;padding:12px;margin:16px 0 0;border:1px solid var(--ln2);border-radius:10px;font-size:13px;color:var(--tx2)}
 .vbs>.vb:first-child{border-top:1px solid var(--ln)}
 .vb .cv.pg{background:linear-gradient(160deg,#fff 40%,#E4DBF7);color:var(--mkc);border-radius:10px;height:44px;width:44px;align-items:center;padding:0}
@@ -219,7 +219,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   var q = new URLSearchParams(location.search);
   var T = q.get('t') || '', DEMO = q.get('demo') === '1', OPEN = q.get('open') || '';
   var app = document.getElementById('app');
-  var S = { view: 'report', cycle: null, cls: null, rep: null, list: [], student: '', cache: {}, letter: null, calMonth: null, calDay: null, calTab: '출결', bookTab: '전체', chartMode: '막대', pop: null, hide: {}, seq: 0, partial: false, auto: false, trends: {}, fee: null, feeOpen: {}, feeMonth: null };
+  var S = { bkOpen: {}, view: 'report', cycle: null, cls: null, rep: null, list: [], student: '', cache: {}, letter: null, calMonth: null, calDay: null, calTab: '출결', bookTab: '전체', chartMode: '막대', pop: null, hide: {}, seq: 0, partial: false, auto: false, trends: {}, fee: null, feeOpen: {}, feeMonth: null };
 
   // ---------- 작은 도구 ----------
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -677,13 +677,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     var items = [], kind = (prog && prog.kind) || (done && done.summary.kind) || '', unit = (prog && prog.unit) || (done && done.summary.unit) || '';
     reps.forEach(function (r) {
       var s = r.summary || {};
-      (s.학습기록 || []).forEach(function (x) { if (x.title === title) { items.push({ t: '학습', r: r, b: x.range, d: x.content }); if (!kind && x.kind) kind = x.kind; if (!unit && x.unit) unit = x.unit; } });
+      (s.학습기록 || []).forEach(function (x) { if (x.title === title) { items.push({ t: '학습', r: r, b: x.range, d: x.content, ex: [x.content ? ['단원', x.content] : null, x.range ? ['범위', x.range] : null, s.한마디 ? ['선생님 한마디', s.한마디] : null].filter(Boolean), body: x.body }); if (!kind && x.kind) kind = x.kind; if (!unit && x.unit) unit = x.unit; } });
       (s.학습준비 || []).forEach(function (x) {
         if (x.kind !== '과제' || x.when === '다음') return;
         var nm = String(x.name || ''), mine = x.title ? x.title === title : nm.indexOf(title) === 0;
-        if (mine) items.push({ t: '과제', r: r, b: (nm.indexOf(title) === 0 ? nm.slice(title.length) : nm).trim() || '과제', d: '', tag: hwTag(x.state) });
+        if (mine) items.push({ t: '과제', r: r, b: (nm.indexOf(title) === 0 ? nm.slice(title.length) : nm).trim() || '과제', d: '', tag: hwTag(x.state), ex: [x.state ? ['상태', x.state] : null, x.due ? ['마감', md(x.due)] : null].filter(Boolean), body: x.body });
       });
-      (s.학습결과 || []).forEach(function (x) { if ((x.title || x.book) === title) items.push({ t: '평가', r: r, b: x.name, d: x.avg != null ? '반 평균 ' + x.avg + '점' : '', sc: x.score }); });
+      (s.학습결과 || []).forEach(function (x) { if ((x.title || x.book) === title) items.push({ t: '평가', r: r, b: x.name, d: x.avg != null ? '반 평균 ' + x.avg + '점' : '', sc: x.score, ex: [x.score != null ? ['점수', x.score + '점'] : null, x.avg != null ? ['반 평균', x.avg + '점'] : null, x.comment ? ['선생님 한마디', x.comment] : null].filter(Boolean), body: x.body }); });
     });
     var pg = kind === '진도 프로그램', noun = pg ? '프로그램' : '교재', un = unit || (pg ? '강' : '단원');
     var v = done ? 100 : prog ? num(prog.진도) : null, units = prog ? num(prog.units) : null, cur = prog ? num(prog.current) : null;
@@ -730,10 +730,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       var groups = [];
       show.forEach(function (e) { var g = groups[groups.length - 1]; if (g && g.r.from === e.r.from) g.xs.push(e); else groups.push({ r: e.r, xs: [e] }); });
       h += groups.map(function (g) {
-        return '<div class="dl">' + esc(mdw(g.r.from)) + '</div><div class="ls">' + g.xs.map(function (e) {
-          var ch = kic(e.t);
-          return '<button class="li lb" data-a="rep" data-v="' + esc(e.r.id) + '">' + ch + '<div class="m"><b>' + esc(e.t === '평가' ? e.b : [title, e.b].filter(Boolean).join(' · ')) + '</b>' + (e.d ? '<div>' + esc(e.d) + '</div>' : '<div>' + e.t + '</div>') + '</div>' +
-            (e.tag || '') + (e.t === '평가' ? '<span class="sc">' + (e.sc == null ? '—' : esc(e.sc) + '<small>점</small>') + '</span>' : '') + '</button>';
+        return '<div class="dl">' + esc(mdw(g.r.from)) + '</div><div class="ls">' + g.xs.map(function (e, ei) {
+          var key = g.r.id + ':' + e.t + ':' + ei, open = !!S.bkOpen[key] || !!S.bkAll;
+          var ex = (e.ex || []).map(function (z) { return '<div class="xk"><span>' + esc(z[0]) + '</span><b>' + esc(z[1]) + '</b></div>'; }).join('') + (e.body ? '<div class="xbody">' + docHtml(e.body) + '</div>' : '');
+          return '<div class="xr' + (open ? ' open' : '') + '"><button class="li lb" data-a="bkx" data-v="' + esc(key) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' + kic(e.t) + '<div class="m"><b>' + esc(e.t === '평가' ? e.b : [title, e.b].filter(Boolean).join(' · ')) + '</b>' + (e.d ? '<div>' + esc(e.d) + '</div>' : '<div>' + e.t + '</div>') + '</div>' +
+            (e.tag || '') + (e.t === '평가' ? '<span class="sc">' + (e.sc == null ? '—' : esc(e.sc) + '<small>점</small>') + '</span>' : '') + '<span class="cv2"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></button>' +
+            (open ? '<div class="xb">' + ex + '<button class="lk" data-a="rep" data-v="' + esc(e.r.id) + '">그날 보고서 보기 ›</button></div>' : '') + '</div>';
         }).join('') + '</div>';
       }).join('');
     }
@@ -931,7 +933,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     if (a === 'calm') { if (v) { S.calMonth = v; S.calDay = null; showCal(); } return; }
     if (a === 'day') { S.calDay = S.calDay === v ? null : v; showCal(); return; }
     if (a === 'booktab') { S.bookTab = v; showBook(); return; }
-    if (a === 'bk') { if (v) { S.bkF = '전체'; S.ulOpen = false; showBookRec(v); } return; }
+    if (a === 'bk') { if (v) { S.bkF = '전체'; S.ulOpen = false; S.bkOpen = {}; showBookRec(v); } return; }
+    if (a === 'bkx') { if (S.bkOpen[v]) delete S.bkOpen[v]; else S.bkOpen[v] = 1; var y2 = window.scrollY; if (S.bkRender) paint(S.bkRender()); window.scrollTo(0, y2); return; }
     if (a === 'ulx') { S.ulOpen = !S.ulOpen; var y = window.scrollY; if (S.bkRender) paint(S.bkRender()); window.scrollTo(0, y); return; }
     if (a === 'bkf') { S.bkF = v; showBookRec(S.bookSel, true); return; }
     if (a === 'bkmore') { S.bkN += 20; showBookRec(S.bookSel, true); return; }
@@ -970,7 +973,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
         if (q.get('m')) S.calMonth = q.get('m');
         if (q.get('day')) S.calDay = q.get('day');
         var v = q.get('v');
-        if (v === 'cal') showCal(); else if (v === 'book') showBook(); else if (v === 'bkrec') { S.ulOpen = q.get('ul') === '1'; showBookRec(q.get('bk') || ''); } else if (v === 'pop') { S.pop = 'cls'; showBook(); }
+        if (v === 'cal') showCal(); else if (v === 'book') showBook(); else if (v === 'bkrec') { S.ulOpen = q.get('ul') === '1'; S.bkAll = q.get('xa') === '1'; showBookRec(q.get('bk') || ''); } else if (v === 'pop') { S.pop = 'cls'; showBook(); }
       });
     }
     else showReport(null); // 판 37: 가장 최근 보낸 보고서. 없으면 가정통신문
