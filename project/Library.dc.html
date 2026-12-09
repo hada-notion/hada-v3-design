@@ -2319,7 +2319,7 @@ class Component extends DCLogic {
       if (d.kind === 'sel') { if (!d.on && h.ri === d.st.ri && h.ci === d.st.ci) return; d.on = true; const k = h.ri + ':' + h.ci; if (k !== d.last) { d.last = k; this.csSetRange(d.st, h); }
         if (window.getSelection) window.getSelection().removeAllRanges(); return; }
       const A = d.R0; let r0 = A.r0, r1 = A.r1, c0 = A.c0, c1 = A.c1;
-      if (h.ri > A.r1) r1 = h.ri; else if (h.ri < A.r0) r0 = h.ri;   // 손잡이는 위 · 아래로만(옆으로는 안 감, 대표 261210)
+      if (h.ri < A.r0) r0 = h.ri; else r1 = h.ri;   // 손잡이는 위 · 아래로만(옆으로는 안 감, 대표 261210). 범위 안쪽으로 끌면 범위를 줄임
       d.on = true; d.dst = { r0, r1, c0, c1 }; const k = JSON.stringify(d.dst); if (k !== d.last) { d.last = k; this.setState({ cs: Object.assign({}, this.state.cs, { fd: d.dst }) }); }
     };
     const up = () => {
@@ -2327,7 +2327,7 @@ class Component extends DCLogic {
       const d = this._cd; this._cd = null; if (!d || !d.on) return; this._noClick = true; if (typeof setTimeout !== 'undefined') setTimeout(() => { this._noClick = false; }, 0);
       if (d.kind === 'sel') { this.ceGhost(); return; }
       const cs = Object.assign({}, this.state.cs); delete cs.fd; this.setState({ cs });
-      if (d.dst) this.csFillRun(d.R0, d.dst, d.dst);
+      if (d.dst) { if (d.dst.r1 < d.R0.r1) { this.csSetRange({ ri: d.dst.r0, ci: d.dst.c0 }, { ri: d.dst.r1, ci: d.dst.c1 }); this.ceGhost(); } else this.csFillRun(d.R0, d.dst, d.dst); }   // 줄이기 = 선택만 줄임(값은 안 건드림)
     };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   }
@@ -2345,6 +2345,15 @@ class Component extends DCLogic {
       M.push(L); }
     this.csPut(M, false, { ri: b.r0, ci: b.c0 }, '채웠습니다');
     if (sel) { this.csSetRange({ ri: sel.r0, ci: sel.c0 }, { ri: sel.r1, ci: sel.c1 }); this.ceGhost(); }
+  }
+  // Shift+방향키: 고른 칸(기준)은 그대로 두고 끝 칸만 한 칸씩 옮겨 범위를 넓히거나 줄임(대표 261210)
+  csExtend(dx, dy) {
+    const c = this.state.cs, fl = this._flat || [], C = this._csCols || []; if (!c || typeof c !== 'object') return;
+    const ix = (k, rk, a) => ({ ri: fl.findIndex((x) => (k ? this.sk(x) === k : x.name === rk)), ci: C.indexOf(a) });
+    const A = ix(c.key, c.rk, c.a); if (A.ri < 0 || A.ci < 0) return; let B = c.r2 ? ix(c.r2.key, c.r2.rk, c.r2.a) : A; if (B.ri < 0 || B.ci < 0) B = A;
+    B = { ri: Math.max(0, Math.min(fl.length - 1, B.ri + dy)), ci: Math.max(0, Math.min(C.length - 1, B.ci + dx)) };
+    this.csSetRange(A, B);
+    if (typeof requestAnimationFrame !== 'undefined' && typeof document !== 'undefined') requestAnimationFrame(() => { const rw = [...document.querySelectorAll('.tbx-row[data-rn]')].find((x) => x.dataset.rn === (fl[B.ri] || {}).name), el = rw && rw.querySelector('[data-colid="' + (this._csIds || [])[B.ci] + '"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
   }
   // Ctrl+D = 위 칸 값을 아래로, Ctrl+R = 왼쪽 칸 값을 오른쪽으로(한 칸만 골랐으면 바로 위 · 왼쪽 칸에서, 범위면 그 첫 줄 · 첫 열에서)
   csFillKey(e) {
@@ -2427,6 +2436,7 @@ class Component extends DCLogic {
     const S = this.state, c = S.cs; if (!c || (S.ce && !S.ce.ghost) || !e) return false; const K = e.key;
     if (S.prOpen || S.mm || S.fm || S.am) return false;
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && /^[dDrR]$/.test(K)) return this.csFillKey(e);
+    if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && ((this.cfgOf().vw || {}).mode ?? 0) === 0) { const sv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[K]; if (sv) { if (e.preventDefault) e.preventDefault(); this.csExtend(sv[0], sv[1]); return true; } }
     const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[K];
     if (mv && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) { if (e.preventDefault) e.preventDefault(); this.csMove(mv[0], mv[1]); return true; }
     if (K === 'Tab' && !e.ctrlKey && !e.metaKey && !e.altKey) { if (e.preventDefault) e.preventDefault(); this.csMove(e.shiftKey ? -1 : 1, 0, true); return true; }
