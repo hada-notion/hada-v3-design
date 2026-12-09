@@ -56,7 +56,7 @@ const tmp = path.join(path.dirname(PAGE), '_test.html');
 const shotW = 390; // headless 창은 최소 폭이 500쯤이라, 캡처는 #app 폭을 390으로 묶어 찍음
 fs.writeFileSync(tmp, fs.readFileSync(PAGE, 'utf8').replace('<script>', '<script>window.onerror=function(m){document.documentElement.setAttribute("data-err",String(m));};</script><script>'));
 const tmpShot = path.join(path.dirname(PAGE), '_shot.html');
-fs.writeFileSync(tmpShot, fs.readFileSync(tmp, 'utf8').replace('</style>', `#app{max-width:${shotW}px!important;margin:0!important}body{background:#fff}</style>`));
+fs.writeFileSync(tmpShot, fs.readFileSync(tmp, 'utf8').replace('</head>', `<style>#app{max-width:${shotW}px!important;margin:0!important}body{background:#fff}</style></head>`));
 let bad = 0;
 const shot = process.argv.indexOf('--shot') >= 0 ? process.argv[process.argv.indexOf('--shot') + 1] : null;
 try {
