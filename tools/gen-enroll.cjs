@@ -10,8 +10,8 @@ const must = (a, b, all) => { if (!s.includes(a)) throw new Error("학생 표가
 /* 1) 처음 메뉴: 학생 > 학생 → 학생 > 등록 */
 must("this.frameInit(2, 0); }", "this.frameInit(2, 1); }");
 /* 2) 탭 이름을 하드코딩한 곳 → 이 화면 탭(TL의 stab 값 기준, 6 = 전체) */
-must("['재원생', '신규문의', '수강 예정', '등록 보류', '퇴원', '학생 현황', '전체'][stab]", "this.TLabel(stab)");
-must("['재원생', '신규문의', '수강 예정', '등록 보류', '퇴원', '학생 현황', '전체'][S.stab || 0]", "this.TLabel(S.stab || 0)");
+must("['재원생', '신규문의', '수강 예정', '수강 보류', '퇴원', '학생 현황', '전체'][stab]", "this.TLabel(stab)");
+must("['재원생', '신규문의', '수강 예정', '수강 보류', '퇴원', '학생 현황', '전체'][S.stab || 0]", "this.TLabel(S.stab || 0)");
 /* 2-1) 탭 자리 번호: 학생 표는 5 = 학생 현황(차트) · 6 = 전체. 등록은 차트 없이 4 = 전체 */
 s = s.split("stab === 6").join("stab === 4").split("stab: 6").join("stab: 4");
 s = s.replace(/(stab \|\| 0\) [!=]== )5/g, "$1-1").split("stab === 5").join("stab === -1").split("cur !== 5").join("cur !== -1");
