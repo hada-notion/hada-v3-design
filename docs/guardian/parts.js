@@ -1,4 +1,4 @@
-/* 학부모 보고서 부품(GP) — 화면(index.html)과 부품 시트(C-P38)가 같은 함수를 씀. 시트는 여기 있는 것을 그대로 그리므로 늘 최신.
+/* 학부모 보고서 부품(GP) — 화면(index.html)과 부품 시트(C-P39)가 같은 함수를 씀. 시트는 여기 있는 것을 그대로 그리므로 늘 최신.
  * 모든 부품은 "서버 값 줄 하나(또는 몇 개)를 받아 HTML 글을 돌려주는" 순수 함수다. 서버 키는 각 부품 위 줄에 적음(academy-guardian reportView).
  * 모양은 guardian.css 가 쥐고 있음. 간격 기준(4 · 8 단위): 화면 좌우 16 · 칸 사이 24 · 제목→내용 8 · 줄 안쪽 12 · 숫자 칸은 세로선으로 나눔.
  * 상자 기준(대표 261210): 둥근 테두리 상자는 쓰지 않음 — 숫자 카드 · 안내 · 그래프 · 달력 · 영수증 · 목록 모두 구분선과 간격만.
@@ -122,7 +122,7 @@
     o = o || {}; var mode = o.mode || '막대', hide = o.hide || {};
     var vals = series.map(function (x) { return x.v; }), avgs = series.map(function (x) { return x.a; });
     var hasAvg = avgs.some(function (x) { return x != null; }), showAvg = hasAvg && !hide.avg, showMe = !hide.me, last = series.length - 1;
-    var h = '<div class="cc flat"><div class="ch"><div class="t"><b>테스트 점수</b><div class="s">달별 · 최근 6개월 · 점</div></div><div class="seg">' + ['막대', '선', '표'].map(function (k) {
+    var h = '<div class="cc flat"><div class="ch"><div class="t"><b>테스트 점수</b><div class="s">달별 · 최근 6개월 · 점</div></div><div class="seg">' + ['막대', '선'].map(function (k) {
       return '<button class="' + (mode === k ? 'on' : '') + '" data-a="chart" data-v="' + k + '">' + k + '</button>';
     }).join('') + '</div></div>';
     h += '<div class="legs"><button class="lg' + (showMe ? '' : ' off') + '" data-a="leg" data-v="me"><span class="sq" style="background:var(--bl)"></span>점수</button>' + (hasAvg ? '<button class="lg' + (showAvg ? '' : ' off') + '" data-a="leg" data-v="avg"><span class="sq" style="background:var(--gy)"></span>반 평균</button>' : '') + '</div>';
@@ -132,16 +132,23 @@
       }).join('') + '</table></div>';
       return h;
     }
-    h += '<div class="plot"><div class="ya"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div><div class="grid"><div class="gl" style="top:0"></div><div class="gl" style="top:25%"></div><div class="gl" style="top:50%"></div><div class="gl" style="top:75%"></div>';
+    // 선 모양은 값에 맞춰 세로 범위를 좁힘(10 단위 여유, 차이는 20의 배수) — 막대는 0부터
+    var lo = 0, hi = 100;
     if (mode === '선') {
-      var W = 100, pts = function (arr) { return arr.map(function (v, i) { return v == null ? null : [((i + .5) / series.length) * W, 100 - v]; }); };
+      var vs = []; (showMe ? vals : []).concat(showAvg ? avgs : []).forEach(function (v) { if (v != null) vs.push(v); });
+      if (vs.length) { lo = Math.max(0, Math.floor((Math.min.apply(null, vs) - 5) / 10) * 10); hi = Math.min(100, Math.ceil((Math.max.apply(null, vs) + 5) / 10) * 10); if (hi - lo < 20) { if (hi < 100) hi = lo + 20; else lo = hi - 20; } if ((hi - lo) % 20) { if (hi <= 90) hi += 10; else lo -= 10; } }
+    }
+    var Yp = function (v) { return 100 * (hi - v) / (hi - lo); }, tk = [0, 1, 2, 3, 4].map(function (i) { return hi - (hi - lo) * i / 4; });
+    h += '<div class="plot"' + (mode === '선' ? ' style="height:160px"' : '') + '><div class="ya">' + tk.map(function (v) { return '<span>' + v + '</span>'; }).join('') + '</div><div class="grid"><div class="gl" style="top:0"></div><div class="gl" style="top:25%"></div><div class="gl" style="top:50%"></div><div class="gl" style="top:75%"></div>';
+    if (mode === '선') {
+      var W = 100, pts = function (arr) { return arr.map(function (v, i) { return v == null ? null : [((i + .5) / series.length) * W, Yp(v)]; }); };
       var line = function (arr, col, dash) {
         var p = pts(arr), segs = [], cur = []; p.forEach(function (x) { if (x) cur.push(x.join(',')); else if (cur.length) { segs.push(cur); cur = []; } }); if (cur.length) segs.push(cur);
         return segs.map(function (sg) { return '<polyline points="' + sg.join(' ') + '" fill="none" stroke="' + col + '" stroke-width="1.6" vector-effect="non-scaling-stroke"' + (dash ? ' stroke-dasharray="4 3"' : '') + '/>'; }).join('') +
-          p.map(function (x, i) { return x ? '<circle cx="' + x[0] + '" cy="' + x[1] + '" r="' + (i === last ? 1.6 : 1.1) + '" fill="' + col + '" />' : ''; }).join('');
+          p.map(function (x, i) { return x && i === last ? '<path d="M' + x[0] + ',' + x[1] + ' h0" stroke="' + col + '" stroke-width="9" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' : ''; }).join('');
       };
       h += '<svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none">' + (showAvg ? line(avgs, '#BDBBB5', true) : '') + (showMe ? line(vals, '#8DABE8') : '') + '</svg>';
-      h += '<div class="bars">' + series.map(function (x, i) { return '<div class="grp" style="width:1px">' + (i === last && vals[i] != null && showMe ? '<span class="vl" style="top:calc(' + (100 - vals[i]) + '% - 18px)">' + vals[i] + '</span>' : '') + '<span class="xl' + (i === last ? ' on' : '') + '">' + x.label + '</span></div>'; }).join('') + '</div>';
+      h += '<div class="bars">' + series.map(function (x, i) { return '<div class="grp" style="width:1px">' + (i === last && vals[i] != null && showMe ? '<span class="vl" style="top:calc(' + Yp(vals[i]) + '% - 18px)">' + vals[i] + '</span>' : '') + '<span class="xl' + (i === last ? ' on' : '') + '">' + x.label + '</span></div>'; }).join('') + '</div>';
     } else {
       h += '<div class="bars">' + series.map(function (x, i) {
         var on = i === last, v = vals[i], a = avgs[i];

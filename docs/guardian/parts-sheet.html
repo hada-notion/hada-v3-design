@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>C-P38 · 학부모 보고서 부품</title>
+<title>C-P39 · 학부모 보고서 부품</title>
 <link rel="stylesheet" href="guardian.css">
 <style>
 body{background:#fff}
@@ -41,7 +41,7 @@ table.m{border-collapse:collapse;font-size:12.5px;width:100%}table.m th,table.m 
   function card(no, title, key, body, rules) { return '<section class="pc"><span class="no">' + no + '</span><h2>' + title + '</h2><div class="key">' + key + '</div>' + body + (rules ? '<ul class="rule">' + rules.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul>' : '') + '</section>'; }
   function ph(x) { return '<div class="phone">' + x + '</div>'; }
 
-  h += '<h1>C-P38 · 학부모 보고서 부품</h1><p class="sub">학부모 화면(docs/guardian/index.html)이 쓰는 부품과 같은 코드(parts.js)를 그대로 그린 시트. 부품은 서버 값 줄 하나를 받아 HTML을 돌려주는 함수라서, 서버(academy-guardian reportView)가 보내는 값 모양 그대로 꽂으면 됨. 값은 모두 예시. <a href="index.html?demo=1">전체 화면 보기(예시)</a></p><div class="grid2">';
+  h += '<h1>C-P39 · 학부모 보고서 부품</h1><p class="sub">학부모 화면(docs/guardian/index.html)이 쓰는 부품과 같은 코드(parts.js)를 그대로 그린 시트. 부품은 서버 값 줄 하나를 받아 HTML을 돌려주는 함수라서, 서버(academy-guardian reportView)가 보내는 값 모양 그대로 꽂으면 됨. 값은 모두 예시. <a href="index.html?demo=1">전체 화면 보기(예시)</a></p><div class="grid2">';
 
   h += card('01', '아이콘 칩 · 상태 꼬리표', '서버 <code>학습준비[].kind</code> · <code>state</code> · <code>summary.결과</code>',
     ph('<div class="chips">' + ['학습', '과제', '루틴', '평가'].map(function (t) { return '<span>' + GP.kic(t) + '<span class="l">' + t + '</span></span>'; }).join('') + '</div><div style="height:16px"></div><div class="chips">' + GP.hwTag('제출') + GP.hwTag('미제출') + GP.resTag('출석', true) + GP.resTag('지각') + GP.resTag('결석') + '</div>'),
@@ -59,8 +59,8 @@ table.m{border-collapse:collapse;font-size:12.5px;width:100%}table.m th,table.m 
 
   h += card('05', '평가결과 줄 — 점수 · 반 평균 막대', '서버 <code>학습결과[]</code> {name, score, avg, comment}', ph('<div class="sh">평가결과<i>테스트</i></div><div class="ls">' + GP.testRow(tst) + '</div>'), ['점수와 반 평균이 둘 다 있을 때만 막대(0~100 기준). 반 평균이 없으면 막대 없음.']);
 
-  h += card('06', '테스트 점수 차트(막대 · 선 · 표)', '서버 <code>trend.월[]</code> {from, avg, class_avg}', ph(GP.chart(series, { mode: '막대', hide: {} })), ['범례 단추로 점수 · 반 평균 켜고 끔. 상자 없는 차트(플랫).', '선택된 막대(마지막 달)만 진한 색 + 값 표시.']);
-  h += card('07', '차트 — 선 · 표 모양', '같은 값, <code>mode</code>만 다름', ph(GP.chart(series, { mode: '선', hide: {} })) + '<div style="height:12px"></div>' + ph(GP.chart(series, { mode: '표', hide: {} })));
+  h += card('06', '테스트 점수 차트(막대 · 선)', '서버 <code>trend.월[]</code> {from, avg, class_avg}', ph(GP.chart(series, { mode: '막대', hide: {} })), ['범례 단추로 점수 · 반 평균 켜고 끔. 상자 없는 차트(플랫).', '선택된 막대(마지막 달)만 진한 색 + 값 표시.']);
+  h += card('07', '차트 — 선 모양', '같은 값, <code>mode</code>만 다름(표 보기는 없음, C-P09 기준)', ph(GP.chart(series, { mode: '선', hide: {} })), ['선 차트: 세로 범위는 값에 맞춰 좁힘(10 단위 여유, 눈금 5칸). 마지막 점만 큰 점 + 값으로 강조(C-P09).', '막대 · 선 보기 전환 알약, 고른 칸 배경 #EFEEEB.']);
 
   h += card('08', '숫자 카드', '서버 <code>summary</code> 값 하나(과제 건수 · 테스트 점수 · 출석률 …)',
     ph('<div class="kpi" style="grid-template-columns:1.3fr 1fr 1fr;margin-top:8px">' + GP.kc('과제', 1, '건', '모두 제출', 'up') + GP.kc('테스트', 90, '점', '반 평균 84점') + GP.kc('출석률', null, '%', '이 기간 수업 없음') + '</div>'),
