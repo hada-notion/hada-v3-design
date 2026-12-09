@@ -19,7 +19,7 @@
     },
     print: { sens: /$^/, warn: '', sub: (d) => [d.status].concat(P.cols.slice(0, 2).map((c) => d[c.key]).filter(Boolean)), boxes: [['info', '기본 정보']],
       detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['상태', d.status]].concat(P.cols.map((c) => [c.name, d[c.key]])).map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] },
-    rowMenu: (r) => P.tabs.filter((t) => t !== r.status).map((t) => ({ label: t + '(으)로 옮기기', sub: '', d: 'M5 12h14M12 5l7 7-7 7', pick: () => this.plMove(r, t) })),
+    rowMenu: (r) => P.tabs.filter((t) => t !== r.status).map((t) => ({ label: t + '(으)로 이동', sub: '', d: 'M5 12h14M12 5l7 7-7 7', pick: () => this.plMove(r, t) })),
     rowAct: () => {},
     cols: P.cols.map(CS),
     xcols: [],
@@ -39,10 +39,10 @@
     LX.add = (LX.add || []).concat([{ nid, name: '새 ' + P.noun + ' ' + n, status: tab }]);
     this.setState({ lx: LX, stab: S.stab < P.tabs.length ? S.stab : at, mm: null, pop: null });
     const D = this.rows(); this.setState({ row: D.findIndex((r) => r.nid === nid), none: false, aside: true, dtab: 0 });
-    this.notice('새 ' + P.noun + this.josa(P.noun, '을', '를') + ' 넣었습니다 · 표나 보조창에서 바로 고칩니다', before);
+    this.notice('새 ' + P.noun + this.josa(P.noun, '을', '를') + ' 추가했습니다 · 표나 보조창에서 바로 수정합니다', before);
   }
   plMove(r, to) { const S = this.state, before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {}));
-    LX.mv = Object.assign({}, LX.mv || {}, { [this.rowKey(r)]: to }); this.setState({ lx: LX }); this.notice((r.name || this.PS().noun) + this.josa(r.name || this.PS().noun, '을', '를') + ' ' + to + '(으)로 옮겼습니다', before); }
+    LX.mv = Object.assign({}, LX.mv || {}, { [this.rowKey(r)]: to }); this.setState({ lx: LX }); this.notice((r.name || this.PS().noun) + this.josa(r.name || this.PS().noun, '을', '를') + ' ' + to + '(으)로 이동했습니다', before); }
   plEdBuild(r) { const P = this.PS(), ed = Object.assign({ key: this.rowKey(r), name: r.name || '' }, Object.fromEntries(P.cols.map((c) => [c.key, r[c.key] == null ? '' : String(r[c.key])]))); ed.orig = JSON.stringify(ed); return ed; }
   plEdCommit() { const S = this.state, e = S.ed, P = this.PS(); if (!e) return; if (!this.edDirty()) { this.setState({ ed: null }); return; }
     const before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), o = { name: String(e.name).trim() };

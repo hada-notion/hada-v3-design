@@ -76,7 +76,7 @@
     LX.add = (LX.add || []).concat([{ nid, name: nm, sd: this.clDot(this.today()), edd: '' }]);
     this.setState({ lx: LX, stab: 0, mm: null, pop: null });
     const R = this.rows(); this.setState({ row: R.findIndex((r) => r.nid === nid), none: false, aside: true, dtab: 0 });
-    this.notice("'" + nm + "' 줄을 만들었습니다 · 표나 보조창에서 이름 · 교과 · 정원을 채우세요 (시간표는 수업 > 시간표)", before);
+    this.notice("'" + nm + "' 줄을 생성했습니다 · 표나 보조창에서 이름 · 교과 · 정원을 채우세요 (시간표는 수업 > 시간표)", before);
   }
   // 종강하기: 종강일을 오늘로, 공용 시간표 줄도 오늘로 끝냄(되돌리기에 함께 실음)
   clEnd(r) {
@@ -84,7 +84,7 @@
     LX.end = Object.assign({}, LX.end || {}, { [k]: T });
     const L0 = this.ttL(), L = L0.map((x) => (x.cls === k && (!x.to || x.to > T) ? Object.assign({}, x, { to: T }) : x));
     if (JSON.stringify(L) !== JSON.stringify(L0)) { this.ttSave(L); before.__tt = L0; }
-    this.setState({ lx: LX }); this.notice((r.name || '클래스') + '의 종강일을 오늘(' + T + ')로 넣었습니다', before);
+    this.setState({ lx: LX }); this.notice((r.name || '클래스') + '의 종강일을 오늘(' + T + ')로 입력했습니다', before);
   }
   clEdBuild(r) { const ed = { key: this.rowKey(r), name: r.name || '', subj: r.subj || '', grade: r.grade || '', tch: r.tch || '', cap: r.cap == null ? '' : String(r.cap), fee: r.fee == null ? '' : String(r.fee), sd: r.sd || '', edd: r.edd || '' }; ed.orig = JSON.stringify(ed); return ed; }
   clEdCommit() { const S = this.state, e = S.ed; if (!e) return; if (!this.edDirty()) { this.setState({ ed: null }); return; }
@@ -96,7 +96,7 @@
   clBlocks(r, c) { const P = this.SPEC(), tt = (r.ttl || []).map((t) => ({ id: undefined, k: t[0] + '요일', v: [t[1] + '–' + t[2], t[3]].filter(Boolean).join(' · ') }));
     return { secs: this.asSecs([
       { title: '기본 정보', rows: P.cols.filter((col) => col.key && ['subj', 'grade', 'tch'].includes(col.key)).map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) },
-      { title: '시간표', rows: tt.length ? tt : [{ id: undefined, k: '시간표', v: '', help: '시간표 줄은 수업 > 시간표에서 넣고 고칩니다' }] },
+      { title: '시간표', rows: tt.length ? tt : [{ id: undefined, k: '시간표', v: '', help: '시간표 줄은 수업 > 시간표에서 넣고 수정합니다' }] },
       { title: '운영', rows: [{ id: 'cap', k: '정원', v: r.cap ? r.cap + '명' : '', sub: r.cap ? (r.n > r.cap ? '정원보다 ' + (r.n - r.cap) + '명 많음' : '재원 ' + r.n + '명') : '' }, { id: 'fee', k: '수강료(월)', v: r.fee === '' || r.fee == null ? '' : Number(r.fee).toLocaleString('ko-KR') + '원' }, { id: 'sd', k: '개강일', v: r.sd }, { id: 'edd', k: '종강일', v: r.edd }] }], c, 0) }; }
   // 보조창 '재원 명단' = 이 클래스 등록(학생 > 수강관리)을 끼워 넣는 보기(목록 · 표)
   clEm(r) { const pk = this.rowKey(r), T = this.today(), L = this.clEnr().filter((e) => e.cls === pk).map((e) => ({ name: e.stu, st: this.clEnSt([e.cls, e.s, e.e]), hold: e.hold, s: e.s, e: e.e }));
