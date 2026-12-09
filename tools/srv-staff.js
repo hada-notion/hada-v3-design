@@ -1,12 +1,12 @@
   // ── 직원 화면 서버 모드(tools/srv-staff.js, db-specs staff x) — 보기 '직원목록'(이름 · 관 · 번호) ──
-  // 서버 모드: 표 끝에 '번호' 열, 보조창은 번호 · 관만 고침, 상태는 모두 재직(서버에 아직 재직 칸 없음). 직원 추가는 원장만(강사는 추가 단추를 숨김).
+  // 서버 모드: 표 끝에 '번호' 열, 보조창은 번호 · 관만 고침, 상태 = 서버 계산 칸 재직상태(재직 · 입사 예정 · 휴직 · 퇴사, 서버 판 39 — 없으면 재직, 대표 261209 "추천대로" 직원 탭 되살림). 직원 추가는 원장만(강사는 추가 단추를 숨김).
   srvSlice() { return '직원목록'; }
   srvBoss() { return this.srvMe().role === '원장'; }
   srvCssX() { return this.srvBoss() ? '' : '.addw,.lbadd{display:none!important}'; }
   static {
     this.srvWrap(Object.assign(this.srvCommon(), {
       stuData0() { return this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]);
-        return { k0: 'srv:' + x.row, sid: x.row, srv: C, name: T('이름'), status: '재직', school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0, f: { '관': T('관'), '번호': T('번호') } }; }); },
+        return { k0: 'srv:' + x.row, sid: x.row, srv: C, name: T('이름'), status: T('재직상태') || '재직', school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0, f: { '관': T('관'), '번호': T('번호') } }; }); },
       stuData(o) { return o.call(this).filter((r) => r.sid); },
       AT(o) { return o.call(this).concat(['번호']); },
       axAT() { return ['번호', '관']; },
@@ -22,7 +22,7 @@
         this.axAT(r).forEach((a, i) => { const k = 'c' + i; if (e[k] === O0[k]) return; const v = String(e[k] || '').trim();
           if (a === '관') brMv = true; else J.push({ c: C[a], col: a, val: v || null }); });
         this.setState({ ed: null, nwu: null });
-        const say = brMv ? '관 옮기기는 아직 여기서 하지 않습니다' : '';
+        const say = brMv ? '관 이동는 아직 여기서 하지 않습니다' : '';
         if (J.length) this.srvEdits(J, (nm || r.name) + ' · 저장했습니다' + (say ? ' · ' + say : '')); else if (say) this.notice(say);
       },
       // + 직원 추가: 원장만. '새 직원' 줄을 서버에 만들고 그 줄을 엶(이름 · 번호는 보조창에서 고침)
@@ -35,7 +35,7 @@
         this.srvCall({ op: 'create', items: [{ t: 'staff', values: { name: nm, branch_id: br.id } }] }).then((r) => {
           if (!r.ok) { this.notice(this.srvSay(r.why)); return; }
           const id = ((r.made || [])[0] || {}).id;
-          this.srvLoad().then(() => { const i = this.stuData().findIndex((x) => x.sid === id); if (i >= 0) this.setState({ stab: 0, row: i, none: false, aside: true, dtab: 0 }); this.notice("'" + nm + "' 줄을 만들었습니다 · 이름 · 번호를 눌러 고치세요"); });
+          this.srvLoad().then(() => { const i = this.stuData().findIndex((x) => x.sid === id); if (i >= 0) this.setState({ stab: 0, row: i, none: false, aside: true, dtab: 0 }); this.notice("'" + nm + "' 줄을 생성했습니다 · 이름 · 번호를 눌러 수정하세요"); });
         });
       },
       renderVals(o) { const v = this.srvEmpty(o.call(this)); if (!this.srvBoss() && String(v.emTitle || '').indexOf('아직') === 0) Object.assign(v, { emSub: '직원 추가는 원장이 합니다.', emBtn: '' }); return v; },

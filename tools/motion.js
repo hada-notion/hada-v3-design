@@ -28,7 +28,7 @@ html[data-mo-grid] #out>div:first-child{transition:grid-template-columns .22s ${
   /* ── 언제 움직일지: 사람이 방금 누르거나 쳤을 때만(배경 갱신·처음 그리기는 조용히) ── */
   let lastAct = 0, lastPt = { x: innerWidth / 2, y: innerHeight / 2 };
   const born = performance.now();
-  let lastLab = '';   // 방금 누른 것의 이름(새 줄 반짝임은 추가·만들기·저장 뒤에만)
+  let lastLab = '';   // 방금 누른 것의 이름(새 줄 반짝임은 추가·생성·저장 뒤에만)
   const act = (e) => { lastAct = performance.now(); if (e && e.clientX != null) lastPt = { x: e.clientX, y: e.clientY };
     const t = e && e.target && e.target.closest && e.target.closest('button,[role=button],[role=menuitem],[style*="cursor:pointer"]');
     lastLab = e && e.type === 'keydown' ? (e.key === 'Enter' ? '저장' : '') : t ? ((t.getAttribute('aria-label') || '') + ' ' + t.textContent).slice(0, 80) : ''; };
@@ -106,7 +106,7 @@ html[data-mo-grid] #out>div:first-child{transition:grid-template-columns .22s ${
     const vis = items.filter((n) => { const r = n.getBoundingClientRect(); return r.height > 0 && r.bottom > 0 && r.top < innerHeight; });
     if (!vis.length) return;
     const nav = vis[0].closest('aside[aria-label="사이드 메뉴"],nav,[role=menu],[role=listbox],[role=tablist]');   // 메뉴 줄은 반짝이지 않고 차례로만
-    if (vis.length <= 2 && fromUser && !nav && /추가|만들기|새로|새 |복제|붙여|올리기|저장|등록|보내기|되돌리기/.test(lastLab)) {
+    if (vis.length <= 2 && fromUser && !nav && /추가|생성|새로|새 |복제|붙여|업로드|저장|등록|발송|되돌리기/.test(lastLab)) {
       vis.forEach((n) => {
         n.animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: E_OUT });
         n.animate([{ boxShadow: 'inset 0 0 0 999px rgba(47,79,168,.10)' }, { boxShadow: 'inset 0 0 0 999px rgba(47,79,168,0)' }], { duration: 800, easing: 'ease-out' });
@@ -219,7 +219,7 @@ html[data-mo-grid] #out>div:first-child{transition:grid-template-columns .22s ${
   /* ── 체크·숫자 배지·속성 바뀜 ── */
   function onAttr(m, user) {
     const n = m.target;
-    if (m.attributeName === 'class' && n.tagName === 'IFRAME') {   // 입구: 화면 바꿈
+    if (m.attributeName === 'class' && n.tagName === 'IFRAME') {   // 입구: 화면 변경
       if (n.classList.contains('on') && !m.oldValue?.includes('on')) n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
       return;
     }
@@ -241,7 +241,7 @@ html[data-mo-grid] #out>div:first-child{transition:grid-template-columns .22s ${
     setTimeout(() => tabSlide(tab), 0);
   }
   function tabSlide(tab) {
-    if (performance.now() - bigT < 300) return;   // 서랍이 막 열리며 탭이 바뀐 것
+    if (performance.now() - bigT < 300) return;   // 서랍이 막 열리며 탭이 변경된 것
     if (performance.now() - listT < 150) return;   // 줄이 이미 차례로 들어옴 — 겹쳐 흐리면 튐
     let el = tab.closest('[role=tablist]') || tab;
     for (let i = 0; el && el !== D.body && i < 6; i++, el = el.parentElement) {
@@ -255,6 +255,7 @@ html[data-mo-grid] #out>div:first-child{transition:grid-template-columns .22s ${
 
   /* ── 입구(로그인·관 고르기) 다시 그릴 때 카드가 차례로 ── */
   function gateEnter(root) {
+    root.querySelectorAll('.g-ph.on').forEach(n => n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: E_OUT }));   /* 파랑 바탕 → 사진이 딱 끊기지 않고 나타남(대표 261210 깜빡임) */
     const items = root.querySelectorAll('.g-col>*, .g-aca, .g-pitch>*, .g-stats>*');
     [...items].slice(0, 16).forEach((n, i) => n.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
       { duration: 260, delay: Math.min(i, 8) * 25, easing: E_OUT, fill: 'backwards' }));
@@ -278,7 +279,7 @@ html[data-mo-grid] #out>div:first-child{transition:grid-template-columns .22s ${
       const t0 = performance.now(), dur = 500;
       let last = '';
       const put = (v) => { t.nodeValue = t.nodeValue.replace(/[\d,.]+/, v); last = t.nodeValue; };
-      const step = (now) => { if (t.nodeValue !== last) return;   // 앱이 값을 바꿈 → 앱 값 그대로
+      const step = (now) => { if (t.nodeValue !== last) return;   // 앱이 값을 변경 → 앱 값 그대로
         const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
         put(p < 1 ? fmt(end * e) : s); if (p < 1) requestAnimationFrame(step); };
       put(fmt(0)); requestAnimationFrame(step);
@@ -313,12 +314,12 @@ html[data-mo-grid] #out>div:first-child{transition:grid-template-columns .22s ${
     if (performance.now() - showT < 400) return; showT = performance.now();
     const main = root.querySelector('[style*="grid-column:2;grid-row:3"]') || root;
     lastMenu = menuKey(); countUp(main); chartsGrow(main);
-    if (swap) return;   // 화면(iframe)을 바꾸는 중이면 입구가 화면째 흐려 바꿈 — 안쪽까지 또 흐리면 두 번 깜빡임
+    if (swap) return;   // 화면(iframe)을 바꾸는 중이면 입구가 화면째 흐려 변경 — 안쪽까지 또 흐리면 두 번 깜빡임
     main.animate([{ opacity: 0.001, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: E_OUT });
   }
   // 이 화면이 보이게 되면(입구가 iframe을 켬) 한 번 + 메뉴를 옮길 때마다
   let lastMenu = '';
-  let isAct = false;   // 이 화면이 지금 켜져 있나(꺼진 채 이동을 받으면 = 화면 바꿈)
+  let isAct = false;   // 이 화면이 지금 켜져 있나(꺼진 채 이동을 받으면 = 화면 변경)
   W.addEventListener('message', (e) => { const d = e.data; if (!d || !d.hada || d.from) return;
     if ('act' in d) { const was = isAct; isAct = !!d.act; if (d.act) setTimeout(() => { if (!shown || d.goto) onShow(!was); shown = true; }, 30); }
     else if (d.goto) { const sw = !isAct; setTimeout(() => onShow(sw), 30); } });

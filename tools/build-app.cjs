@@ -8,7 +8,7 @@ const DATA_RESET = "<script>(function(){try{var M='hada-v3-data',V='empty-261208
 const P = path.join(__dirname, "../project/"), DOCS = path.join(__dirname, "../docs/"), OUT = DOCS + "index.html";
 // 복사본이 원본과 다르면 빌드하지 않음: 틀(Full → 표준 화면) · 표(학생 표 → 표 화면). 고치려면 원본에서 고치고 그 도구를 돌림
 for (const t of ["frame-sync", "table-sync"]) { const r = cp.spawnSync("node", [path.join(__dirname, t + ".cjs"), "--check"], { encoding: "utf8" });
-  if (r.status !== 0) { console.error((r.stdout || r.stderr).trim() + "\n→ 복사본 안 구역을 고쳤다면 원본에서 고치고 node tools/" + t + ".cjs"); process.exit(1); } }
+  if (r.status !== 0) { console.error((r.stdout || r.stderr).trim() + "\n→ 복사본 안 구역을 수정했다면 원본에서 수정하고 node tools/" + t + ".cjs"); process.exit(1); } }
 // --gen: 복사 화면 먼저 다시 만듦(261208 대표 "학생 메뉴를 완전히 잡고 다른 표메뉴들은 바로 복사" — 표준 페이지를 다 잡은 뒤 넓힐 때 켬, 그 전엔 다른 화면을 건드리지 않음) — 학생 표 · 출결 틀을 고치면 빌드 한 번에 모든 화면이 따라감
 if (process.argv.includes("--gen")) for (const g of ["gen-db", "gen-base", "gen-enroll", "gen-class", "gen-dash", "gen-settings", "gen-manual"]) {
   const r = cp.spawnSync("node", [path.join(__dirname, g + ".cjs")], { encoding: "utf8" });
@@ -18,23 +18,47 @@ if (process.argv.includes("--gen")) for (const g of ["gen-db", "gen-base", "gen-
 const SCREENS = [
   // 메뉴 3판(대표 261209, 원본 과제\261209-메뉴DB대조\결과\sidebar-v3.html · tools/parts/p21-menu.json): 0 운영 · 1 기준정보(다른 메뉴 칸의 링크 모음 — 아래 BASE_LINK) · 2 학생 · 3 수업 · 4 학습 · 5 재무 · 6 직원 · 7 설정 · 8 매뉴얼
   ["stu", "Screens.dc.html", [[2, 0]]],   // 학생 > 학생 (C-S04 표)
-  ["enr", "Enroll.dc.html", [[2, 1]]],   // 학생 > 수강관리 (학생 표 엔진, 한 줄 = 수강 한 건, tools/gen-enroll.cjs)
+  ["enr", "Enroll.dc.html", []],   // 학생 > 수강관리 (학생 표 엔진, 한 줄 = 수강 한 건, tools/gen-enroll.cjs)
   ["dash", "Dash.dc.html", [[0, 0], [5, 3]]],   // 운영 > 홈 · 재무 > 손익 (대시보드, tools/gen-dash.cjs)
-  ["cls", "Classes.dc.html", [[3, 0]]],   // 수업 > 클래스 (학생 표 엔진, 한 줄 = 클래스 하나, tools/gen-class.cjs)
+  ["clsstd", "ClassStd.dc.html", [[3, 0]]],   // 수업 > 클래스 = 표준 표 페이지(공용 표 + 클래스 명세, tools/std/mkclass.cjs · 261210 대표 "클래스부터 하나씩")
+  ["cls", "Classes.dc.html", []],   // 수업 > 클래스 (학생 표 엔진, 한 줄 = 클래스 하나, tools/gen-class.cjs)
   ["stats", "Stats.dc.html", []],
-  ["attck", "AttStd.dc.html", [[3, 3]]],   // 수업 > 출결 = 표준 체크 페이지(대표 261209 "출결만 바꾸기")
+  ["attck", "AttStd.dc.html", [[3, 3]]],   // 수업 > 출결 = 표준 체크 페이지(대표 261209 "출결만 변경")
+  ["feestd", "FeeStd.dc.html", [[5, 0]]],   // 재무 › 수강료 = 표준 기간 페이지(기간 머리 ‹ 달 › · 261209 대표 "년도 월로 들어가야", tools/std/mkfee.cjs) — 옛 DB 화면 fee는 메뉴에서 뺌
+  ["cnstd", "ConsultStd.dc.html", [[2, 2]]],   // 학생 › 상담 = 표준 표 페이지(공용 표 + 상담 명세, 데이터 = 공용 기록 저장 — 학생 보조창 기록 탭과 같은 줄, tools/std/mkconsult.cjs · 261209 대표 "추천순서로 진행해") — 옛 DB 화면 consult는 메뉴에서 뺌
+  ["snstd", "SendsStd.dc.html", [[2, 5]]],   // 학생 › 발송 기록 = 표준 표 페이지(고정 기록, 데이터 = 발송 기록 저장 hada-v3-sent, tools/std/mksends.cjs · 261209 대표 "다음 메뉴로") — 옛 DB 화면 sends는 메뉴에서 뺌
+  ["flstd", "FilesStd.dc.html", [[0, 4]]],   // 운영 › 자료실 = 표준 표 페이지(데이터 = 자료 저장 hada-v3-files · 예시 6개, tools/std/mkfiles.cjs · 261209 대표 "다음 메뉴로") — 옛 DB 화면 files는 메뉴에서 뺌
+  ["igstd", "IntegStd.dc.html", [[7, 5]]],   // 설정 › 연동 = 표준 표 페이지(바깥 서비스 키 입력 · 시험 · 삭제, 데이터 = hada-v3-integ 끝 4자리만, tools/std/mkinteg.cjs · 261209 대표 "설정 › 연동부터")
+  ["rtstd", "RoutineStd.dc.html", [[4, 3]]],   // 학습 › 루틴 = 표준 표 페이지(한 줄 = 클래스 아래 루틴, 학생 체크는 보조창, 데이터 = hada-v3-routine 예시 5개, tools/std/mkroutine.cjs · 261210 대표 "다음 메뉴로") — 옛 DB 화면 routine은 메뉴에서 뺌
+  ["notestd", "NoteStd.dc.html", [[0,3]]],   // 기록장 = 일반 표 페이지(명세 db-specs 그대로, tools/std/mkplain.cjs · 261210 대표 "전부 옮기고")
+  ["reportstd", "ReportStd.dc.html", [[2,3]]],   // 보고·안내 = 일반 표 페이지(명세 db-specs 그대로, tools/std/mkplain.cjs · 261210 대표 "전부 옮기고")
+  ["slogstd", "SlogStd.dc.html", [[4,2]]],   // 학습 기록 = 일반 표 페이지(명세 db-specs 그대로, tools/std/mkplain.cjs · 261210 대표 "전부 옮기고")
+  ["examstd", "ExamStd.dc.html", [[4,4]]],   // 시험 = 일반 표 페이지(명세 db-specs 그대로, tools/std/mkplain.cjs · 261210 대표 "전부 옮기고")
+  ["billstd", "BillStd.dc.html", [[5,1]]],   // 청구 = 일반 표 페이지(명세 db-specs 그대로, tools/std/mkplain.cjs · 261210 대표 "전부 옮기고")
+  ["leavestd", "LeaveStd.dc.html", [[6,2]]],   // 휴가 = 일반 표 페이지(명세 db-specs 그대로, tools/std/mkplain.cjs · 261210 대표 "전부 옮기고")
+  ["todostd", "TodoPlainStd.dc.html", [[0,2]]],   // 할 일 = 일반 표 페이지(명세 db-specs 그대로, tools/std/mkplain.cjs · 261210 대표 "전부 옮기고")
+  ["ttstd", "TimeStd.dc.html", [[3,1]]],   // 시간표 = 일반 표 페이지(tools/std/mkplain.cjs · 261210 대표 "전부 옮기고")
+  ["lessonstd", "LessonStd.dc.html", [[3,2]]],   // 수업 = 일반 표 페이지(tools/std/mkplain.cjs · 261210 대표 "전부 옮기고")
+  ["makeupstd", "MakeupStd.dc.html", [[3,4]]],   // 보강 = 일반 표 페이지(tools/std/mkplain.cjs · 261210 대표 "전부 옮기고")
+  ["subjstd", "SubjStd.dc.html", [[4,5]]],   // 과목(교과 · 과목 · 학년 탭) = 탭마다 열이 다른 표 페이지(tools/std/base-specs.cjs · mkplain.cjs, 261210 대표 "전부 옮기고")
+  ["leavetypestd", "LeaveTypeStd.dc.html", [[6,3]]],   // 휴가 종류(휴가 종류 · 연차 기준 탭) = 탭마다 열이 다른 표 페이지(tools/std/base-specs.cjs · mkplain.cjs, 261210 대표 "전부 옮기고")
+  ["billitemstd", "BillItemStd.dc.html", [[5,4]]],   // 청구 항목(기타경비 · 청구서 종류 탭) = 탭마다 열이 다른 표 페이지(tools/std/base-specs.cjs · mkplain.cjs, 261210 대표 "전부 옮기고")
+  ["enrstd", "EnrStd.dc.html", [[2, 1]]],   // 수강관리 = 등록 공용 저장(hada-v3-enr)을 읽고 쓰는 표 페이지(tools/std/enr-extra.js, 261210 대표 "전부 옮기고")
+  ["staffstd", "StaffStd.dc.html", [[6, 0]]],   // 직원 = 표 페이지(서버 모드는 읽기만 · tools/std/staff-extra.js, 261210 대표 "전부 옮기고")
+  ["slstd", "SchoolStd.dc.html", [[2, 6]]],   // 학생 › 학교(기준정보 › 학교 링크도) = 표준 표 페이지(학교 목록 · 보조창 학사일정 · 학사일정 가져오기 — 나이스 키 없으면 설정 › 연동으로, 데이터 = hada-v3-schools 예시 6곳, tools/std/mkschool.cjs · 261210 대표 "다음 메뉴로")
   ["tdck", "TodoStd.dc.html", []],   // 할 일 표준 체크 페이지(둘째 예시 — 같은 공용 표, 명세만 다름: 완료 하나 · 마감일 · 일괄 자동, tools/std/mktodo.cjs)   // 수업 > 출결 표준 체크 페이지(공용 표 체크 보기 + 출결 명세, tools/std/mkatt.cjs, 과제 261208-v3공통틀표) — 대표 확인 뒤 출결 메뉴로
   ["cal", "SchedStd.dc.html", [[0, 1]]],   // 운영 > 일정 = 표준 캘린더 페이지(공용 표 + 일정 명세, 과제 261208-v3공통틀표 · 대표 사용성 시험 261209 "막힘부터 고쳐"로 일정 메뉴가 됨)
   ["frame", "Full.dc.html", []],   // 기본 틀 표준 페이지(C-S03) — 메뉴 없음, 틀 원본(tools/frame-sync.cjs) 확인용   // 학생 > 학생 > 학생 현황 탭 (C-S09 공용 차트) — 메뉴는 stu가 맡고 탭 5만 이 화면
   ["sched", "Sched.dc.html", []],   // 옛 일정 캘린더(C-S05) — 메뉴는 cal로 옮김, 비교용으로만 남김
   ["att", "Attendance.dc.html", []],   // 옛 출결 카드 화면(261209부터 메뉴에서 뺌 — 출결 = attck) (C-S06 카드, C-P18)
-  ["base", "Base.dc.html", [[2, 6], [4, 5], [6, 3]]],   // 학생 > 학교 · 학습 > 과목 · 직원 > 휴가 종류 — 지금은 옛 '기준 정보' 화면 하나(구분 탭)가 셋을 맡음(나눌 때 화면별로)
-  ["bitem", "BillItems.dc.html", [[5, 4]]],   // 재무 > 청구 항목 (학생 표 엔진, tools/gen-base.cjs)
+  ["base", "Base.dc.html", []],   // (학생 > 학교는 slstd로 261210) 학습 > 과목 · 직원 > 휴가 종류 — 지금은 옛 '기준 정보' 화면 하나(구분 탭)가 셋을 맡음(나눌 때 화면별로)
+  ["bitem", "BillItems.dc.html", []],   // 재무 > 청구 항목 (학생 표 엔진, tools/gen-base.cjs)
   ["set", "Settings.dc.html", [[7, 1], [7, 2], [7, 3], [7, 4]]],   // 설정 > 알림 · 권한 · DB 관리 · 휴지통 (tools/gen-settings.cjs — 관 정보 [7,0]은 아직 화면 없음)
   ["man", "Manual.dc.html", [[8, 0], [8, 1], [8, 2], [8, 3]]],   // 매뉴얼 4갈래 — docs/manual/*.md를 읽어 그림 (tools/gen-manual.cjs, 과제 261208-v3매뉴얼메뉴)
 ];
 // DB 표 화면들(학생 표 엔진, tools/gen-db.cjs · db-specs.cjs) — 메뉴 순서대로 뒤에 붙임
-require("./db-specs.cjs").forEach((sp) => SCREENS.push([sp.id, sp.file, [sp.m]]));
+const NAV = {}; require("./db-specs.cjs").forEach((sp) => { if (sp.nav) NAV[sp.m.join(",")] = sp.nav; });   // 할 일 배지(R14): 메뉴 자리 → { tab } | { miss }
+require("./db-specs.cjs").forEach((sp) => { const taken = SCREENS.some((x) => x[2].some((m) => m[0] === sp.m[0] && m[1] === sp.m[1])); SCREENS.push([sp.id, sp.file, taken ? [] : [sp.m]]); });   // 표준 페이지가 먼저 맡은 메뉴(예: 재무 › 수강료 = feestd)는 옛 DB 화면에 안 줌
 // 강사로 보기(대표 261208): 매뉴얼 '관리자'(원장만 봄) 갈래는 강사에게 숨김
 const MENU21 = require("./parts/p21-menu.json").menu, MAN_I = MENU21.findIndex(([g]) => g === "매뉴얼"), ADM_I = MAN_I < 0 ? -1 : MENU21[MAN_I][1].findIndex(([x]) => x === "관리자");
 // 페이지 주소(#/큰 메뉴/메뉴): 기본 메뉴 이름표를 학생 표 원본의 menu 배열에서 읽음(대표 261208 "주소 붙여줘")
@@ -43,10 +67,10 @@ const OWNER = {}; SCREENS.forEach(([id, , ms]) => ms.forEach(([a, b]) => { OWNER
 // 기준정보 칸 = 다른 메뉴에 사는 칸의 링크(대표 261209 "역으로 가자"): 같은 이름 칸(자기 자리)을 맡은 화면이 그대로 보여 줌(서브 메뉴는 기준정보에 머묾)
 { const BI = MENU21.findIndex(([g]) => g === "기준정보"); if (BI >= 0) MENU21[BI][1].forEach(([nm], j) => { MENU21.some(([g, its], i) => { if (i === BI) return false; const k = its.findIndex(([x]) => x === nm); if (k < 0) return false; if (OWNER[i + "," + k]) OWNER[BI + "," + j] = OWNER[i + "," + k]; return true; }); }); }
 // 잠깐 상태(팝오버·끌기·선택)는 저장하지 않음
-const TRANS = ["pop", "prof", "bell", "pres", "open", "search", "searchOn", "tsOn", "tsq", "prOpen", "prShow", "menu", "hm", "chm", "mm", "fm", "colDrag", "colRs", "colDx", "colSettle", "colB", "eDrag", "eDy", "eSettle", "eB", "dg", "dgA", "dgO", "ex", "undo", "adding", "plus", "selMsg", "showRes", "anc", "nwId", "replyTo", "rpick", "csOn", "csq", "csi", "vw", "none", "sel", "key", "cfg", "ask", "stack", "mode", "f_open", "f_adding", "nwu", "nt", "svK", "atT", "mkPop", "mkAsk", "flashNid", "mv", "cbFl", "am", "bk", "flashSet", "popAt", "tHide", "tmOpen", "tocAt", "mdT", "cpop", "drag", "over", "pdrag", "pover", "psel", "psnap", "rkSnap", "hday", "vTk", "mvMenu", "mvOpen", "mvDlg", "mvFx", "mvTr", "mvSend", "mvAsk", "mkSel", "mkNew", "mkPick", "mkT", "enrGo", "enrV", "nd", "em", "ie", "ed", "srvInv", "srvInvE", "srvStaff", "srvRows", "srvTr", "srvTrE", "srvE"];   // srvInv* · srvStaff = 서버에서 읽은 초대 · 직원 목록, srvRows · srvE = 서버에서 읽은 학생 · 직원 표 줄(tools/srv-rows.js) — 브라우저에 남기지 않음(로그인이 바뀌어도 새로 읽음)
+const TRANS = ["pop", "prof", "bell", "pres", "open", "search", "searchOn", "fsq", "fsi", "tsOn", "tsq", "prOpen", "prShow", "menu", "hm", "mm", "fm", "colDrag", "colRs", "colDx", "colSettle", "colB", "eDrag", "eDy", "eSettle", "eB", "dg", "dgA", "dgO", "ex", "undo", "adding", "plus", "selMsg", "showRes", "anc", "nwId", "replyTo", "rpick", "csOn", "csq", "csi", "vw", "none", "sel", "key", "cfg", "ask", "stack", "mode", "f_open", "f_adding", "nwu", "nt", "svK", "atT", "mkPop", "mkAsk", "flashNid", "mv", "cbFl", "am", "bk", "flashSet", "popAt", "tHide", "tmOpen", "tocAt", "mdT", "cpop", "drag", "over", "pdrag", "pover", "psel", "psnap", "rkSnap", "hday", "vTk", "mvMenu", "mvOpen", "mvDlg", "mvFx", "mvTr", "mvSend", "mvAsk", "mkSel", "mkNew", "mkPick", "mkT", "enrGo", "enrV", "nd", "em", "ie", "ed", "srvInv", "srvInvE", "srvStaff", "srvRows", "srvTr", "srvTrE", "srvE", "chm"];   // srvInv* · srvStaff = 서버에서 읽은 초대 · 직원 목록, srvRows · srvE = 서버에서 읽은 학생 · 직원 표 줄(tools/srv-rows.js) — 브라우저에 남기지 않음(로그인이 바뀌어도 새로 읽음)
 // 주소 바로가기(대표 261202 "링크마다 메인이 아니라 해당 지점으로 바로"): 메뉴 아래 '어디'를 주소 #/큰 메뉴/메뉴?키=값 으로.
 // 탭(stab·tab·dtab·sTab·mTab) · 기간(per·view·a·dayOff·months) · 열린 줄·보조창(row·aside·none·stack·lesson·clsSel·drill·sel). 화면 첫 값과 다른 것만 주소에 씀
-const LOC = ["stab", "tab", "dtab", "sTab", "mTab", "per", "view", "a", "dayOff", "months", "row", "aside", "none", "stack", "lesson", "clsSel", "drill", "sel"];   // sel은 배열일 때만(출결 [수업, 학생]) — 표 엔진의 sel(체크 고름)은 주소에 안 씀
+const LOC = ["stab", "tab", "dtab", "sTab", "mTab", "per", "pm", "view", "a", "dayOff", "months", "row", "aside", "none", "stack", "lesson", "clsSel", "drill", "sel"];   // sel은 배열일 때만(출결 [수업, 학생]) — 표 엔진의 sel(체크 고름)은 주소에 안 씀
 // 화면을 넘어갈 때 함께 넘기는 틀 상태
 const SYNC =["wide", "side", "chat", "chatAuto", "ctab", "openId", "added", "draft", "cs", "rres", "rexp", "resolved"];
 fs.mkdirSync(DOCS + "app", { recursive: true });
@@ -164,8 +188,14 @@ const mark=()=>{ if(ID==="frame"||ID==="tdck"){ document.body.dataset.built='1';
 if(ID==='stats'){
   const o2=comp.renderVals.bind(comp); comp.renderVals=function(){ const v=o2(), L=comp.state.stuTL; if(L&&Array.isArray(v.stuTabs)) v.stuTabs=v.stuTabs.map((t,i)=>Object.assign({},t,{label:L[i]||t.label})); return v; };
   document.addEventListener('click',e=>{ const b=e.target.closest('[role="tablist"][aria-label="학생 보기"] [role="tab"]'); if(!b) return; const i=[...b.parentNode.querySelectorAll('[role="tab"]')].indexOf(b); if(i<0||i===5) return; e.stopPropagation();
-    const st=comp.state, sync={stab:i}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); send({go:'stu', rs:1, ss:0, sync}); },true);
+    const st=comp.state, sync={stab:i}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); send({go:'stu', rs:2, ss:0, sync}); },true);
 }
+/* 아직 화면이 없는 칸(built 0): 화면이 붙이는 셋째 경로(탭 이름)를 떼고 '묶음 › 칸'만(대표 261209 범위 8) */
+/* 채움 건수(범위 10): 지금 보이는 자기 칸의 머리 건수(headCount의 숫자)를 'hada-v3-count'에 { "rs,ss": n }로 — 기준정보 칸 초록 표시가 읽음 */
+const CKEY2='hada-v3-count'; let lastCnt=null;
+if(ID!=='frame'&&ID!=='tdck'){ const o3=comp.renderVals.bind(comp); comp.renderVals=function(){ const v=o3(), st=comp.state, k=st.rs+','+st.ss; if(!CH(st)&&!OWNER[k]&&typeof v.crumbA==='string'&&v.crumbA.indexOf(' › ')>0){ const p=v.crumbA.split(' › '); v.crumbA=p[0]; v.crumbB=p[1]; v.cbBg='transparent'; }
+  if(active&&OWNER[k]===ID&&v.headCount!=null&&v.headCount!==''){ const n=parseInt(String(v.headCount).replace(/[^0-9]/g,''),10); if(Number.isFinite(n)&&lastCnt!==k+'='+n){ lastCnt=k+'='+n; try{ const m=JSON.parse(localStorage.getItem(CKEY2)||'{}')||{}; if(m[k]!==n){ m[k]=n; localStorage.setItem(CKEY2, JSON.stringify(m)); } }catch(e){} } }
+  return v; }; }
 /* 좁은 폭 A안(대표 261208): 보조창(본문 안 aside)을 뺀 본문이 FITMIN보다 좁으면 채팅을 아이콘 줄로 접고(chatAuto),
    보조창이 닫히거나 넓어지면 다시 폄. 접힌 채팅을 사람이 다시 열면 보조창을 열고 닫기 전까지 그대로 둠. 모든 화면 같은 규칙 */
 const FITMIN=680; let fitT=null, userOpen=false, lastDw=false;
@@ -206,7 +236,15 @@ let chk=null; const runChk=(q)=>{ const as=[...document.querySelectorAll('aside'
   const want=Array.isArray(q.sel)||q.none===false||q.aside===true;
   const tabsBad=typeof q.dtab==='number'&&q.dtab>0&&(()=>{ const t=as.filter(a=>a.querySelector('[role="tab"]')); return !t.length||t.every(a=>q.dtab>=a.querySelectorAll('[role="tab"]').length); })();
   if((want&&!as.length)||tabsBad){ const b={}; LOC.forEach(k=>{ b[k]=k in BASE?JSON.parse(JSON.stringify(BASE[k])):undefined; }); comp.setState(b); send({bad:1}); } };
-const oDraw=draw; draw=function(){ oDraw(); mark(); fitChat(); fitAll(); if(chk){ const c=chk; chk=null; setTimeout(()=>runChk(c),30); } };
+/* 할 일 배지(R14, 기준틀 261209): 지금 보이는 자기 칸이 명세 nav를 가지면 그 탭의 숫자(탭 배지와 같은 값) 또는 체크 놓침 수를 'hada-v3-nav'에 { "rs,ss": n } — 틀 서브 메뉴가 읽음. 탭을 못 보는 사람(권한)은 탭이 없어 안 적힘 */
+const NAV=${JSON.stringify(NAV)}; let lastNav=null;
+const navCnt=()=>{ const st=comp.state, k=st.rs+','+st.ss, nv=NAV[k]; if(!active||!nv||OWNER[k]!==ID) return; let n=null;
+  if(nv.fn&&typeof comp[nv.fn]==='function'){ try{ n=+comp[nv.fn]()||0; }catch(e){ n=null; } }
+  else if(nv.tab){ const want=[].concat(nv.tab), tabs=[...document.querySelectorAll('[role="tab"]')].map(b=>{ const t=b.textContent.replace(/\\s+/g,' ').trim(), m=t.match(/^(.*?)\\s*(\\d+)$/); return m?{name:m[1].trim(), n:+m[2]}:{name:t, n:null}; });
+    for(const w of want){ const t=tabs.find(x=>x.name===w); if(t){ n=t.n==null?0:t.n; break; } } }
+  else if(nv.miss){ const b=[...document.querySelectorAll('button')].find(x=>/놓친/.test(x.textContent)); if(b){ const m=b.textContent.match(/(\\d+)/); n=m?+m[1]:0; } }
+  if(n==null||lastNav===k+'='+n) return; lastNav=k+'='+n; try{ const m=JSON.parse(localStorage.getItem('hada-v3-nav')||'{}')||{}; if(m[k]!==n){ m[k]=n; localStorage.setItem('hada-v3-nav', JSON.stringify(m)); } }catch(e){} };
+const oDraw=draw; draw=function(){ oDraw(); mark(); fitChat(); fitAll(); setTimeout(navCnt,0); if(chk){ const c=chk; chk=null; setTimeout(()=>runChk(c),30); } };
 let svT=null; const persist=()=>{ if(ID==='enr'){ try{ const t=JSON.stringify({lx:comp.state.lx||{}}); if(t!==lastEnr){ lastEnr=t; localStorage.setItem(EKEY,t); } }catch(e){} } clearTimeout(svT); svT=setTimeout(()=>{ try{ const o={}; Object.keys(comp.state).forEach(k=>{ if(!TRANS.includes(k)) o[k]=comp.state[k]; }); localStorage.setItem(SKEY, JSON.stringify({v:VER,s:o})); }catch(e){} },300); };
 const oSet=comp.setState.bind(comp); comp.setState=function(o,cb){ oSet(o,cb); persist(); };
 const orig=comp.renderVals.bind(comp); comp.renderVals=function(){ const v=orig(); v.outPick=()=>send({logout:1}); return v; };
@@ -227,9 +265,10 @@ document.addEventListener('keydown',e=>{ if(e.ctrlKey||e.metaKey||e.altKey||e.is
 /* 사이드 메뉴 아래 [메뉴 편집] = 설정 > DB 관리 > 메뉴 편집 탭(대표 261208) */
 document.addEventListener('click',e=>{ const b=e.target.closest('aside[aria-label="사이드 메뉴"] button'); if(!b || b.textContent.trim()!=='메뉴 편집') return; e.stopPropagation();
   const st=comp.state, sTab=Object.assign({}, st.sTab||{}, {4:1});
-  if(ID==='set'){ comp.setState({rs:6, ss:4, sTab}); return; }
-  const sync={}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); sync.sTab=sTab; lastKey='6,4'; send({go:'set', rs:6, ss:4, sync}); },true);
+  if(ID==='set'){ comp.setState({rs:7, ss:3, sTab}); return; }
+  const sync={}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); sync.sTab=sTab; lastKey='7,3'; send({go:'set', rs:7, ss:3, sync}); },true);
 window.addEventListener('message',e=>{ const d=e.data; if(!d||!d.hada||d.from) return;
+  if(d.key==='search'){ if(typeof comp.frSearchOpen==='function') comp.frSearchOpen(true); return; }   /* 껍데기에서 누른 Ctrl K(초점이 화면 밖일 때) */
   if('act' in d){ active=!!d.act; if(active){ lastAt=null; mark(); } }
   if('setCur' in d) comp.setState('f_cur' in comp.state ? {f_cur:d.setCur, f_open:false} : {cur:d.setCur, open:false});   // 관 칸: 틀 공용 화면은 f_cur, 학생 표 계열은 cur
   if(d.goto){ let o={}; if(typeof d.loc==='string'){ const q=locParse(d.loc); if(!q){ send({bad:1}); return; } LOC.forEach(k=>{ o[k]=k in BASE?JSON.parse(JSON.stringify(BASE[k])):undefined; }); Object.assign(o,q); }   /* 주소로 오면 '어디'는 주소 값만으로(저장값 무시) */
@@ -254,6 +293,8 @@ draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
   html = html.replace(/<head[^>]*>/, (m) => m + DATA_RESET);
   html = html.replace("</head>", css + "</head>").replace(/<\/body>\s*<\/html>\s*$/, () => child + MOTION + "</body></html>");
   html = html.replace(/<title>[^<]*<\/title>/, "<title>하다 학원관리 v3 · " + id + "</title>");
+  // 공용 편집기를 쓰는 화면(<hada-doc> — 학생 보조창 기록 탭 등)은 부품 글을 머리에 넣음(261209 대표 "진행시켜" — 기록 탭에 편집기)
+  if (html.includes("<hada-doc")) html = html.replace("</head>", () => "<script>" + fs.readFileSync(path.join(__dirname, "editor", "hada-doc.js"), "utf8") + "</script></head>");
   fs.writeFileSync(DOCS + "app/" + id + ".html", html);
 }
 const S1 = fs.readFileSync(P + "C-S01-login.dc.html", "utf8");
@@ -380,7 +421,7 @@ ${MD}
 const SETUP_CODE='saebom-setup-example';
 const setupNeeded=()=>SRV?!!S.need:(!G.noSetup&&!G.setupDone);
 const SU={code:'',name:'',owner:'',brs:['본관'],err:'',busy:false};
-const SUERR={'틀린 설정 코드가 너무 많아 잠김 — 하다에 연락':'설정 코드를 여러 번 틀려 잠겼습니다. 하다에 연락해 주세요.','서버에 설정 코드가 없음 — 납품 지침 2단계':'서버에 설정 코드가 아직 없습니다. 서버를 올린 사람에게 알려 주세요(납품 지침 2단계).','학원 이름이 비었음':'학원 이름을 넣어 주세요.','설정 코드가 다름':'설정 코드가 맞지 않습니다. 서버를 올린 사람에게 받은 코드를 그대로 넣어 주세요(대소문자 구분).','학원 이름(1~60자)':'학원 이름을 넣어 주세요(60자까지).','원장 구글 메일 꼴':'원장 구글 메일을 확인해 주세요. 예: owner@example.test','관 이름(1~30자, 20개까지)':'관 이름은 1~30자로, 비우지 말고 넣어 주세요.','관 이름이 비었거나 겹침':'관 이름이 비었거나 겹칩니다.','이미 설정됨':'이 서버는 이미 설정되어 있습니다. 원장 계정으로 로그인하세요.'};
+const SUERR={'틀린 설정 코드가 너무 많아 잠김 — 하다에 연락':'설정 코드를 여러 번 틀려 잠겼습니다. 하다에 연락해 주세요.','서버에 설정 코드가 없음 — 납품 지침 2단계':'서버에 설정 코드가 아직 없습니다. 서버를 올린 사람에게 알려 주세요(납품 지침 2단계).','학원 이름이 비었음':'학원 이름을 입력해 주세요.','설정 코드가 다름':'설정 코드가 맞지 않습니다. 서버를 올린 사람에게 받은 코드를 그대로 입력해 주세요(대소문자 구분).','학원 이름(1~60자)':'학원 이름을 입력해 주세요(60자까지).','원장 구글 메일 꼴':'원장 구글 메일을 확인해 주세요. 예: owner@example.test','관 이름(1~30자, 20개까지)':'관 이름은 1~30자로, 비우지 말고 입력해 주세요.','관 이름이 비었거나 겹침':'관 이름이 비었거나 겹칩니다.','이미 설정됨':'이 서버는 이미 설정되어 있습니다. 원장 계정으로 로그인하세요.'};
 function setupRun(){ // 서버 setup.mjs와 같은 순서로 확인(시제품)
   const name=SU.name.trim(), owner=SU.owner.trim().toLowerCase(), brs=SU.brs.map(b=>b.trim());
   if(!setupNeeded()) return '이미 설정됨';
@@ -415,11 +456,12 @@ const routeOf=(hash)=>{ const s=String(hash||'').split('#').join(''), qi=s.index
 // 잘못된 주소 = 첫 화면(운영 › 홈)
 const HOME=()=>routeOf('#/'+encodeURIComponent(MENU[0][0])+'/'+encodeURIComponent(MENU[0][1][0]));
 const goRoute=(R)=>{ NAV=true; clearTimeout(NAVT); NAVT=setTimeout(()=>{ NAV=false; },1500); const g={goto:1, rs:R.rs, ss:R.ss, sync:{}, loc:R.loc||''}; if(READY[R.id]) post(R.id,g); else PEND[R.id]=g; show(R.id); };
-{ const h0=String(location.hash||'').replace(/^#\\/?/,''), R0=h0?(routeOf(location.hash)||HOME()):null; if(R0){ cur=R0.id; PEND[R0.id]={goto:1, rs:R0.rs, ss:R0.ss, sync:{}, loc:R0.loc||''}; NAV=true; } }   // 주소로 열면 그 자리부터(아직 안 불러온 화면은 ready가 오면 보냄)
+{ const h0=String(location.hash||'').replace(/^#\\/?/,''), R0=h0?(routeOf(location.hash)||HOME()):null; if(R0){ cur=R0.id; PEND[R0.id]={goto:1, rs:R0.rs, ss:R0.ss, sync:{}, loc:R0.loc||''}; NAV=true; } }   // 주소로 열면 그 자리부터(아직 안 불러온 화면은 ready가 오면 발송됨)
 // 주소 복사(보조창 메뉴): 틀 주소가 지금 자리로 바뀐 뒤 복사
-function copyUrl(){ const u=location.href, ok=()=>toast('주소를 복사했습니다. 붙여 넣으면 이 자리로 바로 열립니다.'), old=()=>{ const t=document.createElement('textarea'); t.value=u; t.style.cssText='position:fixed;opacity:0'; document.body.appendChild(t); t.select(); let r=false; try{ r=document.execCommand('copy'); }catch(e){} t.remove(); if(r) ok(); else toast('복사하지 못했습니다. 주소 창에서 복사해 주세요.'); };
+function copyUrl(){ const u=location.href, ok=()=>toast('주소를 복사했습니다. 붙여넣으면 이 자리로 바로 열립니다.'), old=()=>{ const t=document.createElement('textarea'); t.value=u; t.style.cssText='position:fixed;opacity:0'; document.body.appendChild(t); t.select(); let r=false; try{ r=document.execCommand('copy'); }catch(e){} t.remove(); if(r) ok(); else toast('복사하지 못했습니다. 주소 창에서 복사해 주세요.'); };
   try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, old); else old(); }catch(e){ old(); } }
 const load=id=>{ const f=fr(id); if(f&&!f.getAttribute('src')&&f.dataset.src) f.setAttribute('src',f.dataset.src); };
+document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&!e.altKey&&String(e.key).toLowerCase()==='k'&&cur){ e.preventDefault(); post(cur,{key:'search'}); } });   /* Ctrl K: 초점이 껍데기에 있어도 지금 화면의 검색 창(대표 261209 범위 6) */
 function show(id){ cur=id; load(id); try{localStorage.setItem(CKEY,id);}catch(e){} IDS.forEach(x=>{ fr(x).classList.toggle('on',x===id); post(x,{act:x===id}); }); const f=fr(id); try{ f.focus(); f.contentWindow.focus(); }catch(e){} }
 window.addEventListener('message',e=>{ const m=e.data; if(!m||!m.hada||!m.from) return;
   if(m.logout){ logout(); return; }
@@ -434,6 +476,9 @@ window.addEventListener('message',e=>{ const m=e.data; if(!m||!m.hada||!m.from) 
 window.addEventListener('popstate',e=>{ const h=e.state; if(h&&h.hada&&IDS.indexOf(h.id)>=0){ goRoute({id:h.id, rs:h.rs, ss:h.ss, loc:h.loc!=null?h.loc:((h.k==='2,0'&&h.stab!=null)?'stab='+h.stab:'')}); return; } goRoute(routeOf(location.hash)||HOME()); });   // 주소 창을 직접 고쳐도 여기로(잘못되면 첫 화면)
 // 관 선택(C-S02): 로그인 뒤 관이 여러 개일 때만(하나면 paint에서 바로 들어감). 고른 관을 모든 화면 틀의 관 칸(cur)으로 넘김. -1 = 전체 관
 const PH={0:${JSON.stringify(PHOTOS.uri(PHOTOS.main))},1:${JSON.stringify(PHOTOS.uri(PHOTOS.second))}};   // 관 번호 → 외관 사진(없는 관은 파랑 바탕)
+/* 관 고르기 화면 깜빡임(대표 261210): 사진이 data 글 160KB로 들어 있어 화면을 그릴 때마다 풀리느라 잠깐 파랑 바탕만 보였음 → 처음에 한 번 blob 주소로 바꾸고 미리 풀어 둠(바뀐 사진은 새로 만듦). 아직 안 풀렸으면 data 글 그대로 */
+const PHB={}, phUrl=(k)=>{ const d=PH[k]; if(!d) return ''; const c=PHB[k]; if(c&&c.d===d) return c.u||d; if(!c||c.d!==d){ const c2=PHB[k]={d,u:'',p:Promise.resolve()}; try{ c2.p=fetch(d).then(r=>r.blob()).then(b=>{ const u=URL.createObjectURL(b), i2=new Image(); i2.src=u; const ok=()=>{ if(PHB[k]&&PHB[k].d===d) PHB[k].u=u; }; return i2.decode?i2.decode().then(ok,ok):ok(); }).catch(()=>{}); }catch(x){} } return d; };
+Object.keys(PH).forEach(k=>phUrl(k));
 const PH0=Object.assign({},PH); Object.assign(PH,G.phOwn||{});   // 시제품: 올린 사진은 이 브라우저에만(실제: 서버 저장소 + 관 정보 '외관 사진' 칸)
 let BRS=[[0,'본관','','#E1EAFB','#2349A3'],[1,'2관','','#DDF1E3','#1E6B3A'],[-1,'전체 관','모든 관 합계','#EFEEEB','#2E2D29']];
 const d=new Date(), TODAY=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -453,9 +498,7 @@ function profHtml(){
 }
 function enterBr(v){ S.prof=false; G.br=v; G.lastBr=v; G.seenBr=G.seenBr||{}; G.seenBr[v]=TODAY; save(); IDS.forEach(x=>post(x,{setCur:v})); paint(); }
 function paint(){
-  // 관이 하나면 관 선택을 건너뛰고 그 관으로 바로 들어감(전체 관은 관이 2개 이상일 때만 뜻이 있음)
-  const real=BRS.filter(b=>b[0]>=0);
-  if(G.user&&G.br==null&&real.length===1){ enterBr(real[0][0]); return; }
+  // 관이 하나여도 관 고르기를 거침(대표 261210 "이 화면은 관이 하나더라도 지나치도록" — 승차감). 전체 관 줄은 관이 2개 이상일 때만
   const inApp=!!G.user&&G.br!=null;
   gEl.hidden=!!inApp; out.style.visibility=inApp?'visible':'hidden';
   if(inApp) return;
@@ -471,13 +514,13 @@ function paint(){
     if(S.view==='setup'||S.view==='done'){
       const done=S.view==='done';
       gEl.innerHTML='<div class="g-split">'+HERO+'<div class="g-side g-tall"><span class="g-tag">관리자 전용 · 처음 설정</span><div class="g-col" style="width:440px;gap:20px;padding:72px 0 88px">'+
-      '<div style="align-self:stretch;display:flex;flex-direction:column;gap:6px"><div style="font-size:22px;font-weight:700">처음 설정</div><div style="font-size:14px;color:#6B6962;line-height:1.6">원장이 아직 없는 새 서버에서 한 번만 합니다. 학원 이름과 원장 구글 메일을 넣으면, 그 메일로 원장이 로그인할 수 있습니다.</div></div>'+
+      '<div style="align-self:stretch;display:flex;flex-direction:column;gap:6px"><div style="font-size:22px;font-weight:700">처음 설정</div><div style="font-size:14px;color:#6B6962;line-height:1.6">원장이 아직 없는 새 서버에서 한 번만 합니다. 학원 이름과 원장 구글 메일을 입력하면, 그 메일로 원장이 로그인할 수 있습니다.</div></div>'+
       (done?'<div class="g-card"><div role="status" class="g-ok">설정했습니다 — '+esc(SU.name.trim())+' · 원장 '+esc(SU.owner.trim().toLowerCase())+' · 관 '+esc(SU.brs.map(b=>b.trim()).join(', '))+'</div><div style="font-size:13px;color:#2E2D29;line-height:1.7">이제 원장이 그 구글 메일로 로그인합니다. 직원은 로그인 뒤 설정 › 권한에서 초대합니다. 이 서버의 관리자 전용 버튼은 더 나오지 않습니다.</div><button type="button" class="g-pri" data-g="login-back">로그인 화면으로</button></div>':
       '<form class="g-card" data-g-form="setup" novalidate>'+
       '<div class="g-fld"><label for="su-code">설정 코드</label><input id="su-code" class="g-in" type="password" autocomplete="off" value="'+esc(SU.code)+'" data-su="code"><span class="g-help">서버를 올린 사람이 원장에게만 알려 준 코드(16자 이상).'+(SRV?'':' 시제품 코드: '+SETUP_CODE)+'</span></div>'+
       '<div class="g-fld"><label for="su-name">학원 이름</label><input id="su-name" class="g-in" type="text" maxlength="60" placeholder="하다학원" value="'+esc(SU.name)+'" data-su="name"></div>'+
       '<div class="g-fld"><label for="su-owner">원장 구글 메일</label><input id="su-owner" class="g-in" type="email" placeholder="owner@example.test" value="'+esc(SU.owner)+'" data-su="owner"><span class="g-help">원장이 로그인할 구글 계정(Gmail). 원장은 한 명입니다.</span></div>'+
-      '<div class="g-fld"><span id="su-brl">관 이름</span><div class="g-brs" role="group" aria-labelledby="su-brl">'+SU.brs.map((b,i)=>'<span class="g-br"><input type="text" maxlength="30" aria-label="관 이름 '+(i+1)+'" value="'+esc(b)+'" data-su="br" data-i="'+i+'">'+(SU.brs.length>1?'<button type="button" aria-label="'+esc(b||'빈 관')+' 빼기" data-g="br-del" data-i="'+i+'">×</button>':'')+'</span>').join('')+'<button type="button" class="g-add" data-g="br-add">+ 관 추가</button></div><span class="g-help">관이 하나면 그대로 두면 됩니다. 나중에 설정에서 늘릴 수 있습니다.</span></div>'+
+      '<div class="g-fld"><span id="su-brl">관 이름</span><div class="g-brs" role="group" aria-labelledby="su-brl">'+SU.brs.map((b,i)=>'<span class="g-br"><input type="text" maxlength="30" aria-label="관 이름 '+(i+1)+'" value="'+esc(b)+'" data-su="br" data-i="'+i+'">'+(SU.brs.length>1?'<button type="button" aria-label="'+esc(b||'빈 관')+' 제거" data-g="br-del" data-i="'+i+'">×</button>':'')+'</span>').join('')+'<button type="button" class="g-add" data-g="br-add">+ 관 추가</button></div><span class="g-help">관이 하나면 그대로 두면 됩니다. 나중에 설정에서 늘릴 수 있습니다.</span></div>'+
       (SU.err?'<div role="alert" class="g-err">'+esc(SUERR[SU.err]||SU.err)+'</div>':'')+
       '<button type="submit" class="g-pri"'+(SU.busy?' disabled':'')+'>'+(SU.busy?'저장하는 중…':'저장')+'</button></form>')+
       '<div style="align-self:stretch;display:flex;align-items:center;justify-content:space-between">'+(done?'<span></span>':'<button type="button" class="g-link" data-g="login-back">'+SI(I_BACK)+'로그인으로</button>')+'<button type="button" class="g-link" data-g="read" data-back="setup">'+SI(I_BOOK)+'배포 매뉴얼</button></div>'+
@@ -491,16 +534,16 @@ function paint(){
     '<div class="g-card"><button type="button" class="g-btn" data-g="login">'+GICON+'<span>'+(S.busy?'로그인하는 중…':'Google 계정으로 계속하기')+'</span></button>'+
     // 로그인 유지(261208 대표, 기본 켬): 끄면 브라우저를 닫을 때 로그아웃 — tools/server.js keep
     (SRV?'<label style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:#1F1E1B;cursor:pointer;min-height:32px"><input type="checkbox" data-gkeep'+(SRV.keep()?' checked':'')+' onchange="window.hadaSrv&&window.hadaSrv.keep(this.checked)" style="width:16px;height:16px;margin:0;accent-color:#2B4C9B;cursor:pointer;flex:none">이 PC에서 로그인 유지</label>':'')+(S.err?'<div role="alert" class="g-err">'+esc(S.err)+'</div>':'')+
-    '<div style="font-size:12px;color:#6B6962;line-height:1.7;text-align:center">'+(SRV?'여럿이 쓰는 PC에서는 로그인 유지를 끄세요.<br>':'')+'비밀번호는 만들지 않습니다. 계정 보안은 Google이 관리합니다.</div></div>'+
+    '<div style="font-size:12px;color:#6B6962;line-height:1.7;text-align:center">'+(SRV?'여럿이 쓰는 PC에서는 로그인 유지를 끄세요.<br>':'')+'비밀번호는 생성하지 않습니다. 계정 보안은 Google이 관리합니다.</div></div>'+
     (need?'<button type="button" class="g-link" data-g="setup">'+SI(I_LOCK)+'관리자 전용 · 처음 설정</button>':'')+
     PROTO+'</div></div></div>';
     return;
   }
   const last=G.lastBr==null?0:G.lastBr; const list=BRS.slice().sort((a,b)=>(b[0]===last)-(a[0]===last));
   const phs=BRS.filter(b=>PH[b[0]]); if(phs.length&&!phs.some(b=>b[0]===S.ph)) S.ph=(phs.find(b=>b[0]===last)||phs[0])[0];
-  gEl.innerHTML='<div class="g-split"><aside class="g-hero'+(phs.length?' g-photo':'')+'">'+phs.map(b=>'<div class="g-ph'+(b[0]===S.ph?' on':'')+'" data-ph="'+b[0]+'" style="background-image:url(&quot;'+PH[b[0]]+'&quot;)"></div>').join('')+(phs.length?'<div class="g-shade"></div>':'')+phBtn()+'<div class="g-logo">'+LOGO+'</div><div class="g-pitch"><div class="g-hi">'+esc(G.name||'사용자')+'님, 어서 오세요</div><div class="g-h1">하다학원</div>'+
+  gEl.innerHTML='<div class="g-split"><aside class="g-hero'+(phs.length?' g-photo':'')+'">'+phs.map(b=>'<div class="g-ph'+(b[0]===S.ph?' on':'')+'" data-ph="'+b[0]+'" style="background-image:url(&quot;'+phUrl(b[0])+'&quot;)"></div>').join('')+(phs.length?'<div class="g-shade"></div>':'')+phBtn()+'<div class="g-logo">'+LOGO+'</div><div class="g-pitch"><div class="g-hi">'+esc(G.name||'사용자')+'님, 어서 오세요</div><div class="g-h1">하다학원</div>'+
   '<div class="g-stats"><div class="g-stat"><b>'+BRS.filter(b=>b[0]>=0).length+'</b><span>관</span></div>'+''+'</div></div><div class="g-bot"><div class="g-foot">하다랩 · 학원관리</div>'+(phs.length?'<div class="g-cap"><span class="g-capt">'+esc((BRS.find(b=>b[0]===S.ph)||[])[1]||'')+' 외관</span><span class="g-dots">'+phs.map(b=>'<i class="'+(b[0]===S.ph?'on':'')+'" data-ph="'+b[0]+'"></i>').join('')+'</span></div>':'')+'</div></aside>'+
-  '<div class="g-side"><span class="g-tag">관 선택 · 관이 여러 개일 때만 (하나면 건너뜀)</span>'+
+  '<div class="g-side"><span class="g-tag">관 선택 · 관이 하나여도 거침</span>'+
   '<div style="width:440px;display:flex;flex-direction:column;gap:16px"><div><div class="g-nar" style="font-size:13px;font-weight:500;color:#6B6962;margin-bottom:4px">하다학원</div><div style="font-size:22px;font-weight:700">어느 관으로 들어갈까요?</div><div style="font-size:13px;color:#6B6962;margin-top:4px">마지막으로 쓴 관이 맨 위에 옵니다.</div></div>'+
   list.map(([v,name,meta,bg,ink])=>'<button type="button" class="g-aca'+(v===last?' on':'')+'" data-g="br" data-v="'+v+'"><span class="g-ini" style="background:'+bg+';color:'+ink+'">'+esc(name.slice(0,1))+'</span><span style="flex:1;display:flex;flex-direction:column;line-height:1.4"><span style="font-size:15px;font-weight:700">'+esc(name)+'</span><span style="font-size:13px;color:#6B6962">'+esc(meta)+seenTxt((G.seenBr||{})[v])+'</span></span><span style="color:#6B6962" aria-hidden="true">›</span></button>').join('')+
   '<div style="font-size:12px;color:#6B6962;line-height:1.6">고르면 그 관으로 열립니다. 들어간 뒤에는 왼쪽 위 학원 칸에서 관을 바꿀 수 있습니다.</div></div></div></div>'+
@@ -537,8 +580,9 @@ if(SRV){
 }
 window.hadaResetScreen=()=>{ Object.keys(localStorage).filter(k=>k.indexOf('hada-v3-screen')===0||k===CKEY||k==='hada-v3-enr').forEach(k=>localStorage.removeItem(k)); location.reload(); };
 gEl.addEventListener('click',e=>{const t=e.target.closest('[data-g]'); if(!t) return; const a=t.dataset.g;
-  if(a==='login'&&SRV){ if(S.busy) return; S.err=''; S.busy=true; paint(); SRV.login().then(r=>{ if(r&&r.error){ S.busy=false; S.err=LERR.net; paint(); } },()=>{ S.busy=false; S.err=LERR.net; paint(); }); return; }   // 구글로 넘어갔다가 이 주소로 돌아옴 → srvBoot
-  if(a==='login'){ if(S.busy) return; S.err=''; S.busy=true; paint(); setTimeout(()=>{S.busy=false; if(S.res!=='ok'){S.err=LERR[S.res]; paint(); return;} G.user='example@hada.test'; save(); paint();},600); }
+  const busyUI=()=>{ const b=gEl.querySelector('[data-g=login] span'); if(b) b.textContent='로그인하는 중…'; const e=gEl.querySelector('.g-err'); if(e) e.remove(); };   /* 화면을 다시 그리지 않음 */
+  if(a==='login'&&SRV){ if(S.busy) return; S.err=''; S.busy=true; busyUI(); SRV.login().then(r=>{ if(r&&r.error){ S.busy=false; S.err=LERR.net; paint(); } },()=>{ S.busy=false; S.err=LERR.net; paint(); }); return; }   // 구글로 넘어갔다가 이 주소로 돌아옴 → srvBoot
+  if(a==='login'){ if(S.busy) return; S.err=''; S.busy=true; busyUI(); setTimeout(()=>{S.busy=false; if(S.res!=='ok'){S.err=LERR[S.res]; paint(); return;} G.user='example@hada.test'; save(); phPause=Date.now()+4000; paint();},600); }
   if(a==='logout') logout();
   if(a==='prof'){ S.prof=!S.prof; paint(); if(S.prof){ const f=gEl.querySelector('.g-mi'); if(f) f.focus(); } }
   if(a==='profx'){ S.prof=false; paint(); }
@@ -566,11 +610,11 @@ gEl.addEventListener('submit',e=>{ if(!e.target.matches('[data-g-form="setup"]')
 function why0(){ return SU.code===SETUP_CODE?600:1000; }   // 서버도 코드가 틀리면 1초 늦게 답함
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S.prof){ S.prof=false; paint(); const b=gEl.querySelector('.g-prof'); if(b) b.focus(); } });
 // 외관 사진 넘김: 관 줄에 마우스·초점이면 그 관, 아니면 5초마다 다음 관(움직임 줄이기 설정이면 자동 넘김 없음)
-function setPh(v){ if(!PH[v]||S.ph===v) return; S.ph=v; gEl.querySelectorAll('.g-ph,.g-dots i').forEach(e=>e.classList.toggle('on',+e.dataset.ph===v)); const c=gEl.querySelector('.g-capt'); const b=BRS.find(x=>x[0]===v); if(c&&b) c.textContent=b[1]+' 외관'; const pb=gEl.querySelector('.g-phbtn-t'); if(pb&&b) pb.textContent=b[1]+' 사진 바꾸기'; }
+function setPh(v){ if(!PH[v]||S.ph===v) return; S.ph=v; gEl.querySelectorAll('.g-ph,.g-dots i').forEach(e=>e.classList.toggle('on',+e.dataset.ph===v)); const c=gEl.querySelector('.g-capt'); const b=BRS.find(x=>x[0]===v); if(c&&b) c.textContent=b[1]+' 외관'; const pb=gEl.querySelector('.g-phbtn-t'); if(pb&&b) pb.textContent=b[1]+' 사진 변경'; }
 // 외관 사진 올리기: 지금 보이는 관(사진이 없으면 마지막 관)에 올림. 긴 변 1600px JPEG로 줄여 저장, 알림에서 되돌리기
 const CAM='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
 function phTarget(){ if(S.ph!=null&&PH[S.ph]) return S.ph; const r=BRS.filter(b=>b[0]>=0); const l=G.lastBr==null?0:G.lastBr; return (r.find(b=>b[0]===l)||r[0])[0]; }
-function phBtn(){ const v=phTarget(), b=BRS.find(x=>x[0]===v); return '<button type="button" class="g-phbtn" data-g="phup" title="이 관의 외관 사진을 올립니다(설정 > 기준 정보 > 관 정보와 같은 사진)">'+CAM+'<span class="g-phbtn-t">'+esc(b?b[1]:'')+(PH[v]?' 사진 바꾸기':' 사진 올리기')+'</span></button><input type="file" accept="image/*" class="g-phfile" hidden>'; }
+function phBtn(){ const v=phTarget(), b=BRS.find(x=>x[0]===v); return '<button type="button" class="g-phbtn" data-g="phup" title="이 관의 외관 사진을 업로드합니다(설정 > 기준 정보 > 관 정보와 같은 사진)">'+CAM+'<span class="g-phbtn-t">'+esc(b?b[1]:'')+(PH[v]?' 사진 변경':' 사진 업로드')+'</span></button><input type="file" accept="image/*" class="g-phfile" hidden>'; }
 let tEl=null, phPause=0;   // 올린 뒤 12초는 그 관 사진에 머묾
 function toast(msg,undo){ if(!tEl){ tEl=document.createElement('div'); tEl.className='g-toast'; tEl.setAttribute('role','status'); document.body.appendChild(tEl); }
   tEl.innerHTML='<span>'+esc(msg)+'</span>'+(undo?'<button type="button">되돌리기</button>':''); tEl.classList.add('on'); clearTimeout(tEl._t); tEl._t=setTimeout(()=>tEl.classList.remove('on'),undo?5000:3000);
@@ -585,7 +629,7 @@ function phFile(file){ if(!file) return;
     c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(u); const d=c.toDataURL('image/jpeg',0.85);
     const v=S.phFor, prev=(G.phOwn||{})[v]||null, b=BRS.find(x=>x[0]===v), name=b?b[1]:'';
     if(!setOwn(v,d)){ setOwn(v,prev); toast('사진이 너무 커서 저장하지 못했습니다. 더 작은 사진으로 해 주세요.'); return; }
-    S.ph=v; phPause=Date.now()+12000; paint(); toast(name+' 외관 사진을 바꿨습니다.',()=>{ setOwn(v,prev); if(!PH[S.ph]) S.ph=null; paint(); toast(name+' 외관 사진을 되돌렸습니다.'); }); };
+    S.ph=v; phPause=Date.now()+12000; paint(); toast(name+' 외관 사진을 변경했습니다.',()=>{ setOwn(v,prev); if(!PH[S.ph]) S.ph=null; paint(); toast(name+' 외관 사진을 되돌렸습니다.'); }); };
   img.src=u; }
 gEl.addEventListener('change',e=>{ if(e.target.matches&&e.target.matches('.g-phfile')) phFile(e.target.files&&e.target.files[0]); });
 // 앱 안 관 바꾸기 메뉴: '<관> 설정' 줄 아래에 '<관> 외관 사진' 줄을 붙임(전체 관일 때는 없음). 누르면 파일 고르기 → 같은 저장
@@ -614,3 +658,5 @@ const page = `<!doctype html><html lang="ko"><head><meta charset="utf-8">${DATA_
 fs.writeFileSync(OUT, page); console.log("ok", page.length, SCREENS.map(([id]) => id).join(","));
 // 모바일 1차(과제 261208-v3모바일1차): 좁은 폭(767 이하)에서만 하단 탭 층을 덧붙임 — 데스크톱 화면은 그대로(tools/mobile.cjs · mobile.js · mobile.css)
 require("./mobile.cjs")(OUT, MENU21);
+// 공용 편집기(tools/editor, 261209 대표 "공용 편집기도 제작하자" — 배치는 나중): 부품 + 보기 페이지를 docs/editor/로
+fs.mkdirSync(DOCS + "editor", { recursive: true }); ["hada-doc.js", "demo.html"].forEach((f) => fs.copyFileSync(path.join(__dirname, "editor", f), DOCS + "editor/" + (f === "demo.html" ? "index.html" : f)));

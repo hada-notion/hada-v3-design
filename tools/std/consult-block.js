@@ -1,0 +1,79 @@
+  // ○상담 — 표준 표 페이지(261209 공통틀표 · 메뉴명세 상담.md, 대표 "추천순서로 진행해"): 공용 표 + 상담 명세. 데이터 = 공용 기록 저장(tools/rec-store.js)의 상담 줄
+  //   학생 보조창 기록 탭 · 일정과 같은 줄 — 여기서 고치면 저장에 바로 씀(되돌리기 = 바꾸기 전 줄 목록을 알림에 실음, lx.__rec). 후속 필요는 저장하지 않고 계산(recSt)
+  //   칸 이름 = 서버 이름(일시 · 구분 · 상대 · 방식 · 쓴 사람), 쓴 사람은 서버가 넣음(읽기만, 대표 261209 "추천대로")
+  SPEC() { return this._spec || (this._spec = {
+    noun: '상담', unit: '건', tn: '상담', noBulk: true,
+    aside: { label: '상담 상세 서랍', tabs: ['정보', '같은 학생'], em: (r, c, tab) => (tab === '같은 학생' ? this.cnEm(r) : null), head: (r) => ({ info: [r.sub, this.recFmt(r.at), r.status] }), blocks: (r, c) => this.cnBlocks(r, c) },
+    view: 0,
+    tabs: [
+      { label: '예정', status: '예정', color: '#2F4FA8', empty: { add: true } },
+      { label: '후속 필요', status: '후속 필요', color: '#B4231F', empty: { how: '예정 상담의 일시가 지났는데 내용이 비어 있으면 여기로 옵니다', go: [{ tab: '예정', label: '예정 상담 보러 가기' }] } },
+      { label: '완료', status: '완료', color: '#1E6B3A', empty: { how: '내용을 남긴 상담이 여기로 옵니다 — 학생 보조창 기록 탭에서 씁니다', go: [{ tab: '예정', label: '예정 상담 보러 가기' }] } },
+      { label: '취소', status: '취소', color: '#6B6962', empty: { how: '상태를 취소로 바꾼 상담이 여기로 옵니다', go: [] } }],
+    manual: { label: '상담 매뉴얼', at: [8, 1] },
+    addTip: '예정 탭에서 추가합니다', mvText: '예정 탭으로 이동해 추가합니다', cardNote: '상태 색 표지',
+    rows: () => this.cnRows(),
+    cover: (r) => this.cnC()[r.status],
+    perm: { make: { v: '가능' }, edit: { v: '가능' }, trash: { v: '가능' }, trashKind: 'trash', cascade: ['record_students'] },   /* 원장 · 실장 보기(서버 records perm, 메뉴명세 상담.md — 강사 · 조교는 상담 줄이 안 옴) */
+    hooks: {
+      addRow: () => this.cnAdd(), newRow: () => ({}),
+      endNew: (st) => { if (st) this.setState(st); }, edBuild: (r) => this.cnEdBuild(r), edCommit: () => this.cnEdCommit(),
+      GK: () => [], relList: () => [], srcList: () => [], nwSchool: () => {}, sibL2: () => [], sibPick: () => {},
+      amBkKd: () => false, bkOpen: () => this.flash('상담은 한 건씩 추가합니다'), bkVals: () => {}, nwVals: () => ({})
+    },
+    print: { sens: /$^/, warn: '', sub: (d) => [d.sub, this.recFmt(d.at), d.status], boxes: [['info', '기본 정보'], ['md', '상담 내용']],
+      detail: (d, on) => [].concat(on.info ? [{ title: '기본 정보', rows: [['학생', d.stuT], ['일시', this.recFmt(d.at)], ['구분', d.sub], ['상대', d.who], ['방식', d.how], ['작성자', d.by], ['상태', d.status]].map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [])
+        .concat(on.md ? [{ title: '상담 내용', rows: [{ k: '내용', v: this.recPlain(d.md) || '-' }] }] : []) },
+    rowMenu: () => [], rowAct: () => {},
+    cols: [
+      { name: '학생', type: 'text', get: (r) => r.stuT, key: 'stuT', ph: '예: 김서연, 이도윤' },
+      { name: '일시', type: 'date', get: (r) => r.day, key: 'day', ph: '예: 2026.12.09' },
+      { name: '구분', type: 'sel', get: (r) => r.sub, key: 'sub', opts: ['학생 상담', '학부모 상담'], ph: '학생 상담 · 학부모 상담', chip: (r) => (r.sub === '학생 상담' ? ['#E1EAFB', '#2349A3'] : ['#FDEBD9', '#8A4A0B']) },
+      { name: '상대', type: 'sel', get: (r) => r.who, key: 'who', opts: ['어머니', '아버지', '기타'], ph: '어머니 · 아버지 · 기타' },
+      { name: '방식', type: 'sel', get: (r) => r.how, key: 'how', opts: ['방문', '전화', '문자'], ph: '방문 · 전화 · 문자' },
+      { name: '작성자', type: 'text', get: (r) => r.by },
+      { name: '상태', type: 'sel', get: (r) => r.st, key: 'st', opts: ['예정', '완료', '취소'], ph: '예정 · 완료 · 취소', chip: (r) => this.cnC()[r.status] }],
+    xcols: [],
+    list: { pre: '', badge: (r) => (r.status === '후속 필요' ? ['후속 필요', '#FBE3E1'] : null) }
+  }); }
+  cnC() { return { '예정': ['#E1EAFB', '#2349A3'], '후속 필요': ['#FBE3E1', '#B4231F'], '완료': ['#DDF1E3', '#1E6B3A'], '취소': ['#EFEEEB', '#6B6962'] }; }
+  cnRow(x) { const day = (x.at || '').slice(0, 10).replace(/-/g, '.'), stuT = (x.stu || []).join(', ');
+    return { k0: x.id, id: x.id, name: ((stuT || '학생 없음') + ' ' + this.recShort(x.at)).trim(), stuT, stu: x.stu || [], at: x.at, day, sub: x.sub || '학부모 상담', who: x.sub === '학부모 상담' ? (x.who || '') : '', how: x.how || '', by: x.by || '', st: x.st || '완료', md: x.md || '', status: this.recSt(x) }; }
+  cnRows() {
+    this.recUndoIn(); const X = this.state.lx || {}, del = X.del || {};
+    const D = this.recL().filter((x) => this.recIsC(x)).sort((a, b) => b.at.localeCompare(a.at)).map((x) => this.cnRow(x));
+    this.dupFix(D, X); return D.filter((r) => !this.isDel(r, del));
+  }
+  recUndoIn() { const X = this.state.lx; if (!X || !X.__rec) return; const L = X.__rec, lx = Object.assign({}, X); delete lx.__rec; this.state.lx = lx; this.recSave(L); }
+  // 공용 표가 lx에 얹은 휴지통 · 복제를 저장으로 옮김 → 바꾸기 전 줄 목록(없으면 null)
+  cnFlush() { const X = this.state.lx || {}; if (!(X.dup || []).length && !Object.keys(X.del || {}).length) return null;
+    const L0 = this.recL(), byId = {}; L0.forEach((x) => { byId[x.id] = x; });
+    const out = this.cnRows().map((r) => (String(r.k0).startsWith('dup:') || !byId[r.id] ? Object.assign({}, byId[r.id] || { kind: '상담', md: '' }, { id: this.recNewId(), md: '' }) : byId[r.id]));
+    this.recSave(L0.filter((x) => !this.recIsC(x)).concat(out)); this.state.lx = Object.assign({}, X, { dup: [], del: {} }); return L0; }
+  notice(t, undo, ms) { const L0 = this.cnFlush(); if (L0 && undo) undo = Object.assign({}, undo, { __rec: L0 });
+    if (undo) { this._undo = this._undo || []; this._undo.push({ lx: undo }); this._redo = []; }
+    this.setState({ nt: { t, undo: undo || null } }); if (typeof setTimeout === 'undefined') return; clearTimeout(this._ntT); this._ntT = setTimeout(() => this.setState({ nt: null }), ms || 5000); if (this._ntT && this._ntT.unref) this._ntT.unref(); }
+  // 저장에 바로 쓰고 되돌리기에 바꾸기 전 목록을 실음
+  cnPut(L, t, after) { const L0 = this.recL(), before = Object.assign(JSON.parse(JSON.stringify(this.state.lx || {})), { __rec: L0 }); this.recSave(L); this.setState(Object.assign({ recRev: (this.state.recRev || 0) + 1 }, after || {})); this.notice(t, before); }
+  cnAdd() { const L = this.recL(), id = this.recNewId(), at = this.recNow();
+    L.push({ id, kind: '상담', sub: '학부모 상담', at, st: '예정', stu: [], who: '', how: '', by: '강하다', md: '' });
+    this.cnPut(L, '새 상담을 추가했습니다 · 학생 · 일시를 표나 보조창에서 바로 수정합니다', { stab: 0, mm: null, pop: null });
+    const R = this.rows(); this.setState({ row: R.findIndex((r) => r.id === id), none: false, aside: true, dtab: 0 }); }
+  cnEdBuild(r) { const ed = { key: this.rowKey(r), name: r.name || '', stuT: r.stuT || '', day: r.day || '', sub: r.sub || '', who: r.who || '', how: r.how || '', st: r.st || '' }; ed.orig = JSON.stringify(ed); return ed; }
+  cnEdCommit() { const S = this.state, e = S.ed; if (!e) return; if (!this.edDirty()) { this.setState({ ed: null }); return; }
+    const L = this.recL(), x = L.find((y) => y.id === e.key); if (!x) { this.setState({ ed: null }); return; }
+    const stu = String(e.stuT || '').split(/[,·]\s*/).map((t) => t.trim()).filter(Boolean), d = /^(\d{4})[.-](\d{1,2})[.-](\d{1,2})/.exec(e.day || ''), p = (n) => String(n).padStart(2, '0');
+    x.stu = stu; if (d) x.at = d[1] + '-' + p(d[2]) + '-' + p(d[3]) + (x.at || 'T09:00').slice(10);
+    if (['학생 상담', '학부모 상담'].includes(e.sub)) x.sub = e.sub; x.who = x.sub === '학부모 상담' ? e.who : ''; x.how = e.how;
+    if (['예정', '완료', '취소'].includes(e.st)) x.st = e.st; else if (e.st === '후속 필요') x.st = '예정';   /* 후속 필요는 계산 — 고르면 예정으로 */
+    this.cnPut(L, ((stu.join(', ') || '학생 없음') + ' 상담을 저장했습니다'), { ed: null }); }
+  // 보조창 블록 = 기본 정보(누르면 칸 고치기) + 상담 내용(본문은 학생 보조창 기록 탭 편집기에서)
+  cnBlocks(r, c) { const P = this.SPEC();
+    return { secs: this.asSecs([{ title: '기본 정보', rows: P.cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) },
+      { title: '상담 내용', rows: [{ id: '', k: '내용', v: this.recPlain(r.md) || '아직 없음' }] }], c, 0) }; }
+  // 보조창 '같은 학생' = 그 학생의 기록 전부(상담 · 메모) 목록
+  cnEm(r) { const pk = this.rowKey(r), s0 = (r.stu || [])[0], L = s0 ? this.recL().filter((x) => (x.stu || []).includes(s0) && x.id !== r.id).sort((a, b) => b.at.localeCompare(a.at)) : [];
+    return { id: 'cnstu', pk, t: (s0 || '학생 없음') + ' 기록', unit: '건', kinds: ['list'], rows: () => L, key: (x) => x.id, none: s0 ? '이 학생의 다른 기록이 없습니다' : '학생을 먼저 추가합니다',
+      line: (x) => { const st = this.recSt(x), C = this.cnC()[st] || ['#EFEEEB', '#6B6962']; return { t: x.kind + ' · ' + x.sub, s: [this.recFmt(x.at), this.recPlain(x.md).slice(0, 40)].filter(Boolean).join(' · '), b: st, bBg: C[0], bInk: C[1], dot: C[1] }; },
+      detail: (x) => [['종류', x.kind + ' · ' + x.sub], ['일시', this.recFmt(x.at)], ['상태', this.recSt(x) || '-'], ['내용', this.recPlain(x.md) || '-']], perm: { add: false, edit: false } }; }
+  // ●상담

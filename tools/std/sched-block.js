@@ -1,6 +1,6 @@
   // ○일정 — 표준 캘린더 페이지(261209 공통틀표): 기본 틀 + 공용 표(처음 보기 = 캘린더 · 월간) + 일정 명세. 데이터 = 예시 + 브라우저 저장(lx)
   SPEC() { return this._spec || (this._spec = {
-    noun: '일정', unit: '개', tn: '일정', aside: { label: '일정 상세 서랍', tabs: ['정보', '같은 달'], em: (r, c, tab) => (tab === '같은 달' ? this.schEm(r) : null), head: (r) => ({ info: [r.kind, r.date + (r.end ? ' – ' + r.end : ''), r.st ? r.st + '–' + r.et : ''] }), blocks: (r, c) => ({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 1) }) },   // 보조창 = 공용 틀(그림 없음)
+    noun: '일정', unit: '개', tn: '일정', aside: { label: '일정 상세 서랍', tabs: ['정보', '같은 달'], em: (r, c, tab) => (tab === '같은 달' ? this.schEm(r) : null), head: (r) => ({ info: [r.kind, r.date + (r.end ? ' – ' + r.end : ''), r.st ? r.st + '–' + r.et : ''] }), blocks: (r, c) => ({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }) },   // 보조창 = 공용 틀(그림 없음)
     view: 3,   // 처음 보기 = 캘린더
     cal: { '날짜': '날짜', '끝날': '끝 날', '시작': '시작', '끝': '끝', '일시': '일시', '종류': '종류', view: 2 },   /* 캘린더: 날짜 칸(필수) · 끝 날(여러 날 = 막대) · 시작 · 끝(시간 칸) · 종류(범례) · 처음 모양 = 월간 */
     noAll: true,   /* 처음 탭 = 전체(캘린더는 지난 일정도 같이 봄) */
@@ -9,7 +9,7 @@
       { label: '다가오는', status: '다가오는', color: '#2349A3', empty: { add: true } },
       { label: '지난', status: '지난', color: '#6B6962', empty: { how: '날짜가 지난 일정이 여기로 옵니다', go: [{ tab: '다가오는', label: '다가오는 일정 보러 가기' }] } }],
     manual: { label: '일정 매뉴얼', at: [8, 1] },
-    addTip: '전체 · 다가오는 탭에서 추가합니다', mvText: '전체 탭으로 옮겨 추가합니다', cardNote: '종류 색 표지 · 최소 폭을 지키며 열 수가 맞춰짐',
+    addTip: '전체 · 다가오는 탭에서 추가합니다', mvText: '전체 탭으로 이동해 추가합니다', cardNote: '종류 색 표지 · 최소 폭을 지키며 열 수가 맞춰짐',
     rows: () => this.schData(),
     cover: (r) => this.kindC()[r.kind],   // 색 = 종류 색(캘린더 칩 · 카드 표지 · 범례)
     hooks: {
@@ -37,7 +37,7 @@
   schWhen(r) {   /* 일시 글: 2026.12.09 · 2026.12.09 10:00–11:00 · 2026.12.07 – 12.11 · 2026.12.07 09:00 – 12.08 18:00 (해가 바뀌면 끝 날에 해 붙임) */
     if (!r || !r.date) return ''; const d0 = r.date, d1 = r.end && r.end !== r.date ? r.end : '', sh = (d) => (d.slice(0, 4) === d0.slice(0, 4) ? d.slice(5) : d);
     if (!d1) return d0 + (r.st ? ' ' + r.st + (r.et ? '–' + r.et : '') : ''); return d0 + (r.st ? ' ' + r.st : '') + ' – ' + sh(d1) + (r.et ? ' ' + r.et : ''); }
-  schParse(t, base) {   /* 일시 글 → {date, end, st, et}. 날짜가 없으면 null(고치지 않음) */
+  schParse(t, base) {   /* 일시 글 → {date, end, st, et}. 날짜가 없으면 null(수정하지 않음) */
     const s = String(t || ''), f2 = (n) => (+n < 10 ? '0' : '') + (+n), D = [], re = /(?:([0-9]{4})[./-])?([0-9]{1,2})[./-]([0-9]{1,2})(?![:0-9])/g; let m;
     while ((m = re.exec(s))) { const y = m[1] || (D[0] ? D[0].slice(0, 4) : String(base && base.date ? base.date.slice(0, 4) : new Date().getFullYear())); let d = y + '.' + f2(m[2]) + '.' + f2(m[3]); if (!m[1] && D[0] && d < D[0]) d = (+y + 1) + d.slice(4); D.push(d); }
     if (!D.length) return null; const T = (s.match(/[0-9]{1,2}:[0-9]{2}/g) || []).map((x) => { const [h, mi] = x.split(':'); return f2(h) + ':' + mi; });
@@ -50,7 +50,7 @@
       ['겨울방학 특강 설명회', '학원', '2026.12.12', '', '14:00', '15:30', '본관 3층', '중등 학부모'], ['기말고사 기간', '학사', '2026.12.07', '2026.12.11', '', '', '', '중 · 고등'],
       ['상담 주간', '학원', '2026.12.14', '2026.12.18', '', '', '상담실', '재원생 학부모'], ['2학기 성적 입력 마감', '할 일', '2026.12.16', '', '', '', '', '강사 전체'],
       ['신입생 레벨 테스트', '수업', '2026.12.19', '', '10:00', '12:00', '본관 1강의실', '신규 문의'], ['크리스마스 휴원', '학원', '2026.12.25', '', '', '', '', '전체'],
-      ['송년 발표회', '학원', '2026.12.26', '', '15:00', '17:00', '본관 3층', '초 · 중등'], ['12월 리포트 보내기', '할 일', '2026.12.28', '', '', '', '', '재원생'],
+      ['송년 발표회', '학원', '2026.12.26', '', '15:00', '17:00', '본관 3층', '초 · 중등'], ['12월 리포트 발송', '할 일', '2026.12.28', '', '', '', '', '재원생'],
       ['겨울방학', '학사', '2026.12.31', '2027.02.26', '', '', '', '중 · 고등'], ['12월 수강료 청구', '할 일', '2026.12.01', '', '', '', '', '재원생'],
       ['중1 영어 B반 보강', '수업', '2026.12.03', '', '17:00', '18:30', '본관 2강의실', '중1 영어 B반'],
       ['1학기 기말고사 기간', '학사', '2026.07.06', '2026.07.10', '', '', '', '중 · 고등'], ['여름방학 특강', '학원', '2026.07.27', '2026.08.14', '', '', '본관', '중등'],
@@ -69,7 +69,7 @@
     LX.add = (LX.add || []).concat([Object.assign(this.HK().newRow(), init || {}, { nid, name: '새 일정 ' + n })]);
     this.setState({ lx: LX, stab: at, mm: null, pop: null });
     const D = this.rows(); this.setState({ row: D.findIndex((r) => r.nid === nid), none: false, aside: true, dtab: 0 });
-    this.notice('새 일정을 넣었습니다 · 표나 보조창에서 바로 고칩니다', before);
+    this.notice('새 일정을 추가했습니다 · 표나 보조창에서 바로 수정합니다', before);
   }
   schEdBuild(r) { const ed = { key: this.rowKey(r), name: r.name || '', kind: r.kind || '', when: this.schWhen(r), date: r.date || '', end: r.end || '', st: r.st || '', et: r.et || '', place: r.place || '', who: r.who || '' }; ed.orig = JSON.stringify(ed); return ed; }
   schEdCommit() { const S = this.state, e = S.ed; if (!e) return; if (!this.edDirty()) { this.setState({ ed: null }); return; }
@@ -82,7 +82,7 @@
     const L = this.schData().filter((x) => dd(x).slice(0, 7) === ym || (x.end && String(x.end || '').replace(/\./g, '-').slice(0, 7) >= ym && dd(x).slice(0, 7) <= ym)).sort((a, b) => (dd(a) < dd(b) ? -1 : 1));
     return { id: 'schmon', pk, base: d0 || undefined, t: (+ym.slice(5, 7) || '') + '월 일정', unit: '개', kinds: ['cal', 'list'], rows: () => L, key: (x) => this.rowKey(x), none: '이달 일정이 없습니다',
       line: (x) => ({ t: x.name, s: [x.kind, (+dd(x).slice(5, 7)) + '/' + (+dd(x).slice(8, 10)) + (x.end ? ' – ' + (+String(x.end || '').replace(/\./g, '-').slice(5, 7)) + '/' + (+String(x.end || '').replace(/\./g, '-').slice(8, 10)) : ''), x.st ? x.st + '–' + x.et : ''].filter(Boolean).join(' · '), dot: KC[x.kind] || '#6B6962' }),
-      date: (x) => dd(x), dot: (x) => KC[x.kind] || '#6B6962', leg: Object.keys(KC).map((t) => ({ t, c: KC[t] })),
+      date: (x) => dd(x), end: (x) => (x.end ? dd({ date: x.end }) : ''), dot: (x) => KC[x.kind] || '#6B6962', leg: Object.keys(KC).map((t) => ({ t, c: KC[t] })),
       detail: (x) => [['일정', x.name], ['종류', x.kind], ['날짜', x.date + (x.end ? ' – ' + x.end : ''), !!x.em], ['시간', x.st ? x.st + '–' + x.et : ''], ['장소', x.place], ['대상', x.who]],
-      add: { t: '일정 추가', go: () => this.emAdd('schmon', pk, { date: r.date, kind: r.kind }) }, perm: { add: true, edit: true }, note: '여러 날 일정은 시작 날에 점이 찍힙니다.' }; }
+      add: { t: '일정 추가', go: () => this.emAdd('schmon', pk, { date: r.date, kind: r.kind }) }, perm: { add: true, edit: true }, note: '여러 날 일정은 막대로 이어집니다.' }; }
   // ●일정
