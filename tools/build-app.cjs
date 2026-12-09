@@ -22,9 +22,11 @@ const SCREENS = [
   ["dash", "Dash.dc.html", [[0, 0], [5, 3]]],   // 운영 > 홈 · 재무 > 손익 (대시보드, tools/gen-dash.cjs)
   ["cls", "Classes.dc.html", [[3, 0]]],   // 수업 > 클래스 (학생 표 엔진, 한 줄 = 클래스 하나, tools/gen-class.cjs)
   ["stats", "Stats.dc.html", []],
-  ["cal", "SchedStd.dc.html", []],   // 운영 > 일정 표준 캘린더 페이지(공용 표 + 일정 명세, 과제 261208-v3공통틀표) — 대표 확인 뒤 일정 메뉴로
+  ["attck", "AttStd.dc.html", []],
+  ["tdck", "TodoStd.dc.html", []],   // 할 일 표준 체크 페이지(둘째 예시 — 같은 공용 표, 명세만 다름: 완료 하나 · 마감일 · 일괄 자동, tools/std/mktodo.cjs)   // 수업 > 출결 표준 체크 페이지(공용 표 체크 보기 + 출결 명세, tools/std/mkatt.cjs, 과제 261208-v3공통틀표) — 대표 확인 뒤 출결 메뉴로
+  ["cal", "SchedStd.dc.html", [[0, 1]]],   // 운영 > 일정 = 표준 캘린더 페이지(공용 표 + 일정 명세, 과제 261208-v3공통틀표 · 대표 사용성 시험 261209 "막힘부터 고쳐"로 일정 메뉴가 됨)
   ["frame", "Full.dc.html", []],   // 기본 틀 표준 페이지(C-S03) — 메뉴 없음, 틀 원본(tools/frame-sync.cjs) 확인용   // 학생 > 학생 > 학생 현황 탭 (C-S09 공용 차트) — 메뉴는 stu가 맡고 탭 5만 이 화면
-  ["sched", "Sched.dc.html", [[0, 1]]],   // 운영 > 일정 (C-S05 캘린더)
+  ["sched", "Sched.dc.html", []],   // 옛 일정 캘린더(C-S05) — 메뉴는 cal로 옮김, 비교용으로만 남김
   ["att", "Attendance.dc.html", [[3, 3]]],   // 수업 > 출결 (C-S06 카드, C-P18)
   ["base", "Base.dc.html", [[2, 6], [4, 5], [6, 3]]],   // 학생 > 학교 · 학습 > 과목 · 직원 > 휴가 종류 — 지금은 옛 '기준 정보' 화면 하나(구분 탭)가 셋을 맡음(나눌 때 화면별로)
   ["bitem", "BillItems.dc.html", [[5, 4]]],   // 재무 > 청구 항목 (학생 표 엔진, tools/gen-base.cjs)
@@ -154,8 +156,7 @@ let active=false, lastKey=null, lastAt=null, atT=null, atMsg=null;
 const sendAt=()=>{ clearTimeout(atT); atT=null; if(atMsg){ const m=atMsg; atMsg=null; send(m); } };
 /* 학생 표의 [학생 현황] 탭(5) = 학생 표 안 공용 차트 현황(대표 261209 "공용 차트로 다시") — 옛 차트 화면 stats로 넘기지 않음. stats 화면 자체는 남김(주소 /학생 현황 = 학생 표 탭 5) */
 const CH=(st)=>st.rs+','+st.ss==='2,0' && ID==='stats';
-const mark=()=>{ if(ID==='frame'||ID==='cal'){ document.body.dataset.built='1'; return; } /* 기본 틀 · 캘린더 표준 페이지: 메뉴와 상관없이 늘 보임(cal은 대표 확인 뒤 일정 메뉴로) */ const st=comp.state, ch=CH(st), k=st.rs+','+st.ss+(ch?':c':''), own=ch?'stats':OWNER[st.rs+','+st.ss];
-  document.body.dataset.built = own===ID ? '1' : (own ? '2' : '0');
+const mark=()=>{ if(ID==="frame"||ID==="attck"||ID==="tdck"){ document.body.dataset.built='1'; return; } /* 기본 틀 · 체크(출결) 표준 페이지: 메뉴와 상관없이 늘 보임(cal은 261209부터 일정 메뉴, attck는 대표 확인 뒤 출결 메뉴로) */ const st=comp.state, ch=CH(st), k=st.rs+','+st.ss+(ch?':c':''), own=ch?'stats':OWNER[st.rs+','+st.ss];  document.body.dataset.built = own===ID ? '1' : (own ? '2' : '0');
   if(active && own && own!==ID && k!==lastKey){ const sync={}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); if(own==='stats'){ try{ const L=[...document.querySelectorAll('[data-tabl] [role="tab"]')].map(t=>t.textContent.trim().split(' ').filter(Boolean).join(' ')); if(L.length===7) sync.stuTL=L; }catch(e){} } send({go:own, rs:st.rs, ss:st.ss, sync}); }
   if(active && own===ID){ const loc=locOf(), at=k+'?'+loc; if(at!==lastAt){ lastAt=at; atMsg={at:k, loc, rs:st.rs, ss:st.ss, stab:st.stab}; clearTimeout(atT); atT=setTimeout(sendAt,120); } }   /* 뒤로가기·주소용: 지금 메뉴와 '어디'를 틀에 알림 */
   lastKey=k; };
@@ -234,7 +235,7 @@ window.addEventListener('message',e=>{ const d=e.data; if(!d||!d.hada||d.from) r
     const nx=Object.assign({}, d.sync||{}, o, {rs:d.rs, ss:d.ss});
     if(typeof d.loc==='string'&&!locOk(locParse(d.loc), nx)){ send({bad:1}); return; }   /* 그려 보고 안 되면 적용하지 않음(저장값도 안 바뀜) */
     lastKey=d.rs+','+d.ss; lastAt=null; if(typeof d.loc==='string') chk=locParse(d.loc); comp.setState(nx);
-    if(d.sync&&d.sync.enrGo&&comp.enrGoTo) setTimeout(()=>comp.enrGoTo(d.sync.enrGo),30);  /* open = 그 줄 보조창 열기(열쇠 또는 이름) — 클래스 재원 명단 → 학생 */ if(d.open&&comp.stuData){ const D=comp.stuData(), i=D.findIndex(r=>(comp.rowKey(r)||r.name)===d.open||r.name===d.open); if(i>=0){ const st={row:i, aside:true, none:false, dtab:0, ie:null, ed:null}; if(ID==='stu'){ const j=['재원','신규문의','수강 예정','등록 보류','퇴원'].indexOf(D[i].status); st.stab=j>=0?j:6; } comp.setState(st); } } } });
+    if(d.sync&&d.sync.enrGo&&comp.enrGoTo) setTimeout(()=>comp.enrGoTo(d.sync.enrGo),30);  /* open = 그 줄 보조창 열기(열쇠 또는 이름) — 클래스 재원 명단 → 학생 */ if(d.open&&comp.stuData){ const D=comp.stuData(), i=D.findIndex(r=>(comp.rowKey(r)||r.name)===d.open||r.name===d.open); if(i>=0){ const st={row:i, aside:true, none:false, dtab:0, ie:null, ed:null}; if(ID==='stu'){ const j=['재원','신규문의','수강 예정','수강 보류','퇴원'].indexOf(D[i].status); st.stab=j>=0?j:6; } comp.setState(st); } } } });
 /* 보조창 메뉴(줄 ⋯ 메뉴 — 첫 줄 '열기 · 보조창')에 '주소 복사' 한 줄: 그 줄을 보조창으로 열고 그 주소를 복사 */
 const LINKI='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>';
 const addCopy=()=>{ document.querySelectorAll('[role="menu"]').forEach(m=>{ const its=[...m.querySelectorAll('[role="menuitem"]')], op=its.find(b=>/^열기/.test(b.textContent.trim())&&/보조창/.test(b.textContent));   /* 보조창을 여는 줄 메뉴에만 */ if(!op||m.querySelector('[data-urlcp]')) return;

@@ -59,8 +59,8 @@
   }
   schData() {
     const X = this.state.lx || {}, del = X.del || {}, ED = X.ed || {}, D = this.schData0(), T = this.schToday();
-    (X.add || []).forEach((a) => D.push(Object.assign({}, a)));
-    return D.filter((r) => (r.nid ? !del['nid:' + r.nid] : !del[r.name])).map((r) => { const o = ED[this.rowKey(r)], x = o ? Object.assign({}, r, o) : r; return Object.assign({}, x, { status: (x.end || x.date || T) < T ? '지난' : '다가오는' }); });
+    (X.add || []).forEach((a) => D.push(Object.assign({}, a))); this.dupFix(D, X);   /* 사본(줄 메뉴) */
+    return D.filter((r) => !this.isDel(r, del)).map((r) => { const o = ED[this.rowKey(r)], x = o ? Object.assign({}, r, o) : r; return Object.assign({}, x, { status: (x.end || x.date || T) < T ? '지난' : '다가오는' }); });
   }
   // 추가 = 다가오는 탭에 '새 일정' 한 줄(오늘)을 바로 넣고 보조창을 엶
   schAdd(init) {   /* init = 캘린더 빈 곳에서 만들 때 날짜 · 시간(대표 261209) */

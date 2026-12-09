@@ -1,6 +1,6 @@
   // ○진도 — 표준 페이지(261209 공통틀표): 기본 틀 + 공용 표(처음 보기 = 목록, 값 막대 = 진도율 퍼센트) + 진도 명세. 데이터 = 예시 + 브라우저 저장(lx)
   SPEC() { return this._spec || (this._spec = {
-    noun: '진도', unit: '건', tn: '학생',   // 제목 열 = 학생(같은 학생이 교재마다 한 줄) aside: { label: '진도 상세 서랍', head: (r) => ({ info: [r.cls, r.book] }), blocks: (r, c) => this.progBlocks(r, c) },
+    noun: '진도', unit: '건', tn: '학생', aside: { label: '진도 상세 서랍', head: (r) => ({ info: [r.cls, r.book] }), blocks: (r, c) => this.progBlocks(r, c) },   // 제목 열 = 학생(같은 학생이 교재마다 한 줄)
     view: 2, cardAr: 1,   // 처음 보기 = 목록
     tabs: [
       { label: '진행 중', status: '진행 중', color: '#1E6B3A', empty: { add: true } },
@@ -48,9 +48,8 @@
   }
   progData() {
     const X = this.state.lx || {}, del = X.del || {}, ED = X.ed || {}, MV = X.mv || {}, D = this.progData0();
-    (X.dup || []).forEach((d) => { const i = D.findIndex((r) => r.name === d.src); if (i >= 0) D.splice(i + 1, 0, Object.assign({}, D[i], { k0: 'dup:' + d.name, name: d.name })); });
-    (X.add || []).forEach((a) => D.push(Object.assign({ status: '진행 중' }, a)));
-    return D.filter((r) => (r.nid ? !del['nid:' + r.nid] : !del[r.name])).map((r) => { const k = this.rowKey(r), o = ED[k], st = MV[k]; return (o || st) ? Object.assign({}, r, o || {}, st ? { status: st } : {}) : r; });
+    (X.add || []).forEach((a) => D.push(Object.assign({ status: '진행 중' }, a))); this.dupFix(D, X);
+    return D.filter((r) => !this.isDel(r, del)).map((r) => { const k = this.rowKey(r), o = ED[k], st = MV[k]; return (o || st) ? Object.assign({}, r, o || {}, st ? { status: st } : {}) : r; });
   }
   // 추가 = 지금 탭(끝남이면 진행 중)에 '새 진도' 한 줄을 바로 넣고 보조창을 엶
   progAdd() {

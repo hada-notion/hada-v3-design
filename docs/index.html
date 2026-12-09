@@ -39,6 +39,11 @@ button{font-family:inherit}
 [data-lst="1"] .lbc-cv{position:static !important;width:28px;height:28px !important;aspect-ratio:auto !important;flex:none !important;padding:0 !important;border-radius:8px !important;justify-content:center;box-shadow:none !important;overflow:hidden !important}
 [data-lst="1"] .lbc-top,[data-lst="1"] .lbc-book{display:none !important}
 .lbc-cv .lbc-bk-t{flex:none}
+/* 표지 그림 위 글자: 위 · 아래를 어둡게 한 막 한 장 + 흰 글자(그림 색과 상관없이 읽힘, 대표 261209) */
+.lbc[data-img="1"] .lbc-book{z-index:0;background:linear-gradient(180deg,rgba(20,19,17,.52) 0%,rgba(20,19,17,.16) 34%,rgba(20,19,17,.16) 52%,rgba(20,19,17,.62) 100%)}
+.lbc[data-img="1"] .lbc-book span{color:#FFFFFF !important;opacity:1 !important;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.lbc[data-img="1"] .lbc-book .lbc-nb{background:rgba(255,255,255,.32) !important}
+.lbc[data-img="1"] .lbc-book .lbc-nb i{background:#FFFFFF !important}
 .lbc-cv .lbc-bk-n{flex:0 1 auto;min-height:20px}
 .lbc-cv .lbc-bk-ln{flex:0 100 auto;min-height:0;flex-flow:column wrap !important;overflow:hidden;align-content:flex-start}
 .lbc-cv .lbc-bk-ln>span{width:100%}
@@ -60,7 +65,7 @@ button{font-family:inherit}
 [data-lst="1"] .lbadd>div{width:28px;height:28px !important;border-radius:8px !important}
 [data-lst="1"] .lbadd>div svg{width:16px;height:16px}
 .lst-pre,.lst-vb,.lst-val,.lst-pct,.lst-bd,.lst-lc{display:none}
-.lbc[data-img="1"] .lbc-top,.lbc[data-img="1"] .lbc-book{display:none !important}
+.lbc[data-img="1"] .lbc-top,[data-lst="1"] .lbc[data-img="1"] .lbc-book{display:none !important}   /* 그림 표지: 띠(1:1)는 숨김, 세로 · 가로 표지 글자는 그림 위(대표 261209) */
 .lbc[data-dov="1"],[data-dov="1"]{outline:2px dashed #2F4FA8;outline-offset:2px}
 [data-lst="1"] .lbc-img{position:static !important;width:28px !important;height:28px !important;border-radius:8px;object-fit:cover !important}
 [data-lst="1"] .lbc[data-img="1"] .lbc-li,[data-lst="1"] .lbc[data-mk="bar"] .lbc-img{display:none}
@@ -103,6 +108,29 @@ button{font-family:inherit}
 [data-cal] .cal-ev [data-rz]:hover{background:rgba(47,79,168,0.25)}
 .cal-ev:hover{filter:brightness(0.97)}
 [data-zone="list"] .cal-ev:hover{background:#F7F7F5;filter:none}
+/* 체크 보기(보기 방식 6, 대표 261209 A안 단추 묶음) */
+.ck-pill{height:28px;padding:0 10px;border-radius:14px;border:1px solid transparent;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-family:inherit}
+.ck-pill b{font-weight:700}
+.ck-pill[aria-pressed="true"]{border-color:#1F1E1B}
+.ck-r{display:flex;align-items:center;gap:12px;height:44px;padding:0 8px 0 12px;border-top:1px solid #EFEEEB;font-size:14px;cursor:pointer;position:relative;box-sizing:border-box}
+.ck-r:hover{background:#F7F7F5}
+.ck-r[data-act="1"]{background:#F1F4FB;box-shadow:inset 3px 0 0 #2F4FA8}
+.ck-r[data-done="1"] .ck-nm{color:#8A877F;text-decoration:line-through}
+.ck-seg{display:inline-flex;border:1px solid #CFCCC5;border-radius:8px;overflow:hidden;flex:none;background:#FFFFFF}
+.ck-seg button{height:30px;min-width:60px;padding:0 10px;border:0;border-left:1px solid #E3E1DC;font-size:13px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.ck-seg button:first-child{border-left:0}
+.ck-seg button[aria-pressed="false"]:hover{background:#F7F7F5 !important}
+.ck-cir{width:32px;height:32px;flex:none;border:0;background:transparent;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ck-cir i{width:22px;height:22px;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:700;color:#FFFFFF}
+.ck-memo{flex:1;min-width:80px;height:30px;box-sizing:border-box;border:1px solid transparent;border-radius:6px;padding:0 8px;font-size:13px;font-family:inherit;background:transparent;color:#2E2D29}
+.ck-memo:hover{border-color:#E3E1DC}
+.ck-memo:focus{border-color:#2F4FA8;outline:none;background:#FFFFFF}
+.ck-memo::placeholder{color:#A8A59E}
+[data-ck] [data-cknow="1"]{background:#F4F7FD;border-radius:8px;box-shadow:inset 0 0 0 1px #D5DFF5}   /* 지금 시간에 걸친 수업 = 옅은 파랑 바탕(대표 261209 시간선 대신) */
+[data-ck] .ck-r[data-ckn="1"]{background:#F4F7FD}   /* 지금 시간에 걸친 줄 = 옅은 파랑(그룹화와 상관없이) */
+[data-ck] [data-cknow="1"] .ck-r{border-top-color:#E3E9F7}
+[data-ck] .ck-r[data-ckn="1"]:hover{background:#EAF0FC}
+.ck-r[data-act="1"][data-ckn="1"]{background:#EAF0FC}
 .chb{position:relative;cursor:pointer}.chb:hover{filter:brightness(0.94)}.chb:focus-visible,.chh:focus-visible,.chpi:focus-visible,.chgr:focus-visible{outline:2px solid #2F4FA8;outline-offset:2px}
 .chb:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#1F1E1B;color:#FFFFFF;font-size:12px;font-weight:500;line-height:1.4;padding:6px 9px;border-radius:6px;white-space:nowrap;z-index:30;pointer-events:none}   /* 차트 풍선(C-P29 "12월 매출 2,480만원") */
 .chh:hover .chtr{filter:brightness(0.94)}.chgr:hover,.chpi:hover{background:#F7F7F5}.chvs:last-child{border-right:0 !important}
@@ -203,7 +231,7 @@ html,body{height:100%;margin:0;overflow:hidden}
 .g-side.g-tall{align-items:flex-start}
 .g-tall>.g-col{margin:0 auto}
 .g-read-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-</style></head><body><div id="out"><iframe id="f-stu" data-src="app/stu.html?v=f1fda07e" title="화면"></iframe><iframe id="f-enr" data-src="app/enr.html?v=d783127d" title="화면"></iframe><iframe id="f-dash" data-src="app/dash.html?v=b72b1096" title="화면"></iframe><iframe id="f-cls" data-src="app/cls.html?v=bf03941d" title="화면"></iframe><iframe id="f-stats" data-src="app/stats.html?v=1ad462ad" title="화면"></iframe><iframe id="f-cal" data-src="app/cal.html?v=23a5b0fb" title="화면"></iframe><iframe id="f-frame" data-src="app/frame.html?v=45382b38" title="화면"></iframe><iframe id="f-sched" data-src="app/sched.html?v=b0c4e4c3" title="화면"></iframe><iframe id="f-att" data-src="app/att.html?v=469cba3c" title="화면"></iframe><iframe id="f-base" data-src="app/base.html?v=bb84504c" title="화면"></iframe><iframe id="f-bitem" data-src="app/bitem.html?v=b3eb18a3" title="화면"></iframe><iframe id="f-set" data-src="app/set.html?v=885376d5" title="화면"></iframe><iframe id="f-man" data-src="app/man.html?v=425c789c" title="화면"></iframe><iframe id="f-todo" data-src="app/todo.html?v=ae4e4ea5" title="화면"></iframe><iframe id="f-note" data-src="app/note.html?v=91117e49" title="화면"></iframe><iframe id="f-files" data-src="app/files.html?v=5e009940" title="화면"></iframe><iframe id="f-consult" data-src="app/consult.html?v=fa7afe8a" title="화면"></iframe><iframe id="f-report" data-src="app/report.html?v=872c6585" title="화면"></iframe><iframe id="f-sends" data-src="app/sends.html?v=62288867" title="화면"></iframe><iframe id="f-lesson" data-src="app/lesson.html?v=d20eb671" title="화면"></iframe><iframe id="f-makeup" data-src="app/makeup.html?v=94e11ce6" title="화면"></iframe><iframe id="f-tt" data-src="app/tt.html?v=24a42823" title="화면"></iframe><iframe id="f-lib" data-src="app/lib.html?v=aa8d6fe2" title="화면"></iframe><iframe id="f-prog" data-src="app/prog.html?v=db8ff110" title="화면"></iframe><iframe id="f-slog" data-src="app/slog.html?v=1bbad0fc" title="화면"></iframe><iframe id="f-routine" data-src="app/routine.html?v=24707fee" title="화면"></iframe><iframe id="f-exam" data-src="app/exam.html?v=6218d711" title="화면"></iframe><iframe id="f-fee" data-src="app/fee.html?v=edca8cab" title="화면"></iframe><iframe id="f-bill" data-src="app/bill.html?v=8351f066" title="화면"></iframe><iframe id="f-staff" data-src="app/staff.html?v=7e45c37f" title="화면"></iframe><iframe id="f-leave" data-src="app/leave.html?v=716c4e78" title="화면"></iframe></div><script>// 서버 모드(입구 전용) — 로그인 · 처음 설정 · me · 창구 부르기를 실제 서버(academy-management)에 붙임.
+</style></head><body><div id="out"><iframe id="f-stu" data-src="app/stu.html?v=d3df6540" title="화면"></iframe><iframe id="f-enr" data-src="app/enr.html?v=65afcb98" title="화면"></iframe><iframe id="f-dash" data-src="app/dash.html?v=f4f7f2ff" title="화면"></iframe><iframe id="f-cls" data-src="app/cls.html?v=febb02ac" title="화면"></iframe><iframe id="f-stats" data-src="app/stats.html?v=211d2dc7" title="화면"></iframe><iframe id="f-attck" data-src="app/attck.html?v=3bc734d1" title="화면"></iframe><iframe id="f-tdck" data-src="app/tdck.html?v=3f262c17" title="화면"></iframe><iframe id="f-cal" data-src="app/cal.html?v=3dde2386" title="화면"></iframe><iframe id="f-frame" data-src="app/frame.html?v=3a86ea7a" title="화면"></iframe><iframe id="f-sched" data-src="app/sched.html?v=9ddb2360" title="화면"></iframe><iframe id="f-att" data-src="app/att.html?v=10e6e830" title="화면"></iframe><iframe id="f-base" data-src="app/base.html?v=7b7fa724" title="화면"></iframe><iframe id="f-bitem" data-src="app/bitem.html?v=370cc047" title="화면"></iframe><iframe id="f-set" data-src="app/set.html?v=5b407c53" title="화면"></iframe><iframe id="f-man" data-src="app/man.html?v=82f1630b" title="화면"></iframe><iframe id="f-todo" data-src="app/todo.html?v=5d928bbd" title="화면"></iframe><iframe id="f-note" data-src="app/note.html?v=cf957379" title="화면"></iframe><iframe id="f-files" data-src="app/files.html?v=56e7ed19" title="화면"></iframe><iframe id="f-consult" data-src="app/consult.html?v=578d9fd7" title="화면"></iframe><iframe id="f-report" data-src="app/report.html?v=2a7b5014" title="화면"></iframe><iframe id="f-sends" data-src="app/sends.html?v=06d6bdc2" title="화면"></iframe><iframe id="f-lesson" data-src="app/lesson.html?v=e47b8219" title="화면"></iframe><iframe id="f-makeup" data-src="app/makeup.html?v=c8604b42" title="화면"></iframe><iframe id="f-tt" data-src="app/tt.html?v=c2aa0089" title="화면"></iframe><iframe id="f-lib" data-src="app/lib.html?v=fed853bd" title="화면"></iframe><iframe id="f-prog" data-src="app/prog.html?v=d875e145" title="화면"></iframe><iframe id="f-slog" data-src="app/slog.html?v=a41417a0" title="화면"></iframe><iframe id="f-routine" data-src="app/routine.html?v=9ce037b1" title="화면"></iframe><iframe id="f-exam" data-src="app/exam.html?v=62a1ae08" title="화면"></iframe><iframe id="f-fee" data-src="app/fee.html?v=897aab8c" title="화면"></iframe><iframe id="f-bill" data-src="app/bill.html?v=66b090f1" title="화면"></iframe><iframe id="f-staff" data-src="app/staff.html?v=50db8ead" title="화면"></iframe><iframe id="f-leave" data-src="app/leave.html?v=ed901432" title="화면"></iframe></div><script>// 서버 모드(입구 전용) — 로그인 · 처음 설정 · me · 창구 부르기를 실제 서버(academy-management)에 붙임.
 // 켜기: 주소에 ?srv=1 (이 브라우저에 기억), 끄기: ?srv=0(기억). 꺼져 있으면 window.hadaSrv = null → 입구는 시제품 그대로.
 // 배포 주소(hada-notion.github.io)는 기본 켬(261208 대표 "깃허브에 배포한 것과 서버 일치") — 로컬 · 시험 도구는 기본 끔 그대로.
 // 칸 · 문구 원본 = academy-management-v3 docs/화면-창구-연결.md. 키는 공개용(publishable) — 비밀값 아님.
@@ -283,7 +311,7 @@ window.hadaSrv = (function () {
 </script><div id="gate" hidden></div>
 <script>
 (function(){
-const KEY='hada-v3-app', CKEY='hada-v3-cur', IDS=["stu","enr","dash","cls","stats","cal","frame","sched","att","base","bitem","set","man","todo","note","files","consult","report","sends","lesson","makeup","tt","lib","prog","slog","routine","exam","fee","bill","staff","leave"], MENU=[["운영",["홈","일정","할 일","기록장","자료실","법정 서류"]],["기준정보",["관 정보","학교","직원 명부","클래스","라이브러리","학생","과목","청구 항목","휴가 종류"]],["학생",["학생","수강관리","상담","보고서","가정통신문","발송 기록","학교"]],["수업",["클래스","시간표","수업 일정","출결","보강"]],["학습",["라이브러리","진도","학습기록","루틴","학원 테스트","과목"]],["재무",["수강료","청구","결제","손익","청구 항목"]],["직원",["직원 명부","근무","휴가 신청","휴가 종류"]],["설정",["관 정보","알림","권한","DB 관리","휴지통"]],["매뉴얼",["처음 쓰기","매일 하는 일","학부모 안내","관리자"]]], OWNER={"2,0":"stu","2,1":"enr","0,0":"dash","5,3":"dash","3,0":"cls","0,1":"sched","3,3":"att","2,6":"base","4,5":"base","6,3":"base","5,4":"bitem","7,1":"set","7,2":"set","7,3":"set","7,4":"set","8,0":"man","8,1":"man","8,2":"man","8,3":"man","0,2":"todo","0,3":"note","0,4":"files","2,2":"consult","2,3":"report","2,5":"sends","3,2":"lesson","3,4":"makeup","3,1":"tt","4,0":"lib","4,1":"prog","4,2":"slog","4,3":"routine","4,4":"exam","5,0":"fee","5,1":"bill","6,0":"staff","6,2":"leave","1,1":"base","1,2":"staff","1,3":"cls","1,4":"lib","1,5":"stu","1,6":"base","1,7":"bitem","1,8":"base"};
+const KEY='hada-v3-app', CKEY='hada-v3-cur', IDS=["stu","enr","dash","cls","stats","attck","tdck","cal","frame","sched","att","base","bitem","set","man","todo","note","files","consult","report","sends","lesson","makeup","tt","lib","prog","slog","routine","exam","fee","bill","staff","leave"], MENU=[["운영",["홈","일정","할 일","기록장","자료실","법정 서류"]],["기준정보",["관 정보","학교","직원 명부","클래스","라이브러리","학생","과목","청구 항목","휴가 종류"]],["학생",["학생","수강관리","상담","보고서","가정통신문","발송 기록","학교"]],["수업",["클래스","시간표","수업 일정","출결","보강"]],["학습",["라이브러리","진도","학습기록","루틴","학원 테스트","과목"]],["재무",["수강료","청구","결제","손익","청구 항목"]],["직원",["직원 명부","근무","휴가 신청","휴가 종류"]],["설정",["관 정보","알림","권한","DB 관리","휴지통"]],["매뉴얼",["처음 쓰기","매일 하는 일","학부모 안내","관리자"]]], OWNER={"2,0":"stu","2,1":"enr","0,0":"dash","5,3":"dash","3,0":"cls","0,1":"cal","3,3":"att","2,6":"base","4,5":"base","6,3":"base","5,4":"bitem","7,1":"set","7,2":"set","7,3":"set","7,4":"set","8,0":"man","8,1":"man","8,2":"man","8,3":"man","0,2":"todo","0,3":"note","0,4":"files","2,2":"consult","2,3":"report","2,5":"sends","3,2":"lesson","3,4":"makeup","3,1":"tt","4,0":"lib","4,1":"prog","4,2":"slog","4,3":"routine","4,4":"exam","5,0":"fee","5,1":"bill","6,0":"staff","6,2":"leave","1,1":"base","1,2":"staff","1,3":"cls","1,4":"lib","1,5":"stu","1,6":"base","1,7":"bitem","1,8":"base"};
 let G={}; try{G=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){G={};}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G));}catch(e){}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -868,7 +896,7 @@ html[data-mo-grid] #out>div:first-child{transition:grid-template-columns .22s ${
   }
   const snap = () => { tracked.forEach((n) => { if (!n.isConnected) { tracked.delete(n); return; }
     n.__mr = n.getBoundingClientRect(); const cs = getComputedStyle(n); if (cs.display !== 'none') { n.__mf = cs.fontFamily; n.__mc = cs.color; n.__md = cs.display; } }); };
-  const reap = () => { tracked.forEach((n) => { if (n.isConnected && getComputedStyle(n).display !== 'none') return; tracked.delete(n); if (fresh() || n.__mk === 'toast') ghost(n, n.__mr, n.__mk); }); };
+  const reap = () => { tracked.forEach((n) => { if (n.isConnected && getComputedStyle(n).display !== 'none') return; tracked.delete(n); if (n.__mk === 'toast') ghost(n, n.__mr, n.__mk); }); };   // 팝오버 · 서랍 · 창은 바로 닫음(노션) — 흐려지는 복제본이 새 창과 겹치고, 지운 뒤 다른 항목 내용이 비치던 잔상(사용성 시험 261209-13)
   function hookDraw() {
     if (typeof W.draw !== 'function' || W.draw.__mot) return false;
     const o = W.draw; W.draw = function () { snap(); const r = o.apply(this, arguments); reap(); return r; }; W.draw.__mot = 1; return true;
@@ -1176,7 +1204,7 @@ html{-webkit-text-size-adjust:100%}
     out: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9', send: 'M22 2 11 13M22 2l-7 20-4-9-9-4z'
   };
   const SM = { A: ['출석', '#DDF1E3', '#1E6B3A'], L: ['지각', '#FDEBD9', '#8A4A0B'], X: ['결석', '#FBE4E1', '#9B2C20'] };   // 출결 화면 SM과 같은 색
-  const ST = { '재원': ['#DDF1E3', '#1E6B3A'], '신규문의': ['#E1EAFB', '#2349A3'], '수강 예정': ['#E1EAFB', '#2349A3'], '등록 보류': ['#FDEBD9', '#8A4A0B'], '퇴원': ['#EFEEEB', '#6B6962'],
+  const ST = { '재원': ['#DDF1E3', '#1E6B3A'], '신규문의': ['#E1EAFB', '#2349A3'], '수강 예정': ['#E1EAFB', '#2349A3'], '수강 보류': ['#FDEBD9', '#8A4A0B'], '등록 보류': ['#FDEBD9', '#8A4A0B'], '퇴원': ['#EFEEEB', '#6B6962'],
     '배정 전': ['#FDEBD9', '#8A4A0B'], '배정됨': ['#E1EAFB', '#2349A3'], '끝남': ['#EFEEEB', '#6B6962'], '실패': ['#FBE4E1', '#9B2C20'], '성공': ['#DDF1E3', '#1E6B3A'] };
   const pill = (t, c) => '<span class="m-pill"' + (c ? ' style="background:' + c[0] + ';color:' + c[1] + '"' : '') + '>' + esc(t) + '</span>';
   const DK = ['일', '월', '화', '수', '목', '금', '토'], p2 = (x) => String(x).padStart(2, '0');
