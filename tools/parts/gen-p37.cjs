@@ -180,8 +180,39 @@ const c09b = card("12", "빈 보기 — 표", "공용 표 탭에 줄이 하나�
     "카드 보기도 같은 emptyOf()를 읽음. 근거: Screens.dc.html emptyOf · 규칙 문서 '빈 보기 약속'.",
   ]), true);
 
+// ---------- 체크 보기(보기 방식 6, check-std 49471dd) ----------
+const c11 = card("13", "체크 보기 — 출결(상태 여럿)", "공용 표 보기 방식 6 = 체크. 명세 check가 있는 메뉴만 보기 방식에 '체크'가 나옴. 예시 = 출결 표준 체크 페이지(app/attck.html).",
+  "줄마다 상태 하나를 눌러 바꿈. 위 줄 = 상태 알약(누르면 그 상태 필터) · 키 안내. 묶음 제목 = 이름 · 수 · 시간 꼬리표 · 그 묶음 합계 · 일괄 단추. 지금 시간에 걸친 줄 = 옅은 파랑 바탕.",
+  well([
+    st("보기 방식 — 체크(명세 check가 있을 때만)", S("pop-layout-check")),
+    st("위 합계 줄 — 상태 알약 · 키 안내(묶었을 때는 일괄 단추가 묶음 제목으로)", S("ck-sum")),
+    st("끝난 수업 — '놓침 2명'(끝났는데 아직 미체크 · 고칠 수 있는 줄) · [전원 출석]", S("ck-att-ended")),
+    st("지금 수업 — 줄 바탕 옅은 파랑(#F4F7FD), 꼬리표 없음", S("ck-att-now")),
+    st("예정 수업 — '예정 · 16:00'", S("ck-att-next")),
+    st("다른 선생님 반(지난 탭) — 칩 + 자물쇠(마우스 올리면 이유), 일괄 흐림", S("ck-att-readonly")),
+  ].join(""), false) + ul([
+    "한 줄: 이름 · 꼬리표(보강 = 보라, 상태 아님) · 속성 · 상태 단추 묶음(고른 것 = 상태 색 + 기호) · 메모(바로 입력, Enter · 벗어나면 저장) · '저장됨' · ⋯ 메뉴.",
+    "같은 단추를 또 누르면 빈 상태(미체크). 키: ↑↓ 줄 · 1–3 상태(넣으면 다음 줄) · 0 빈 상태 · Enter 보조창 · Ctrl+Z · Ctrl+Y = 공용 되돌리기 하나(체크 한 번 · 일괄 한 번 = 한 칸).",
+    "시간 꼬리표는 묶음 줄이 모두 같은 날 · 시각일 때만: 놓침 n명(빨강) · 끝남(회색) · 예정 · 시각(흰). 섞이면(학년으로 묶음 등) 줄마다 '지남'. 처음 열면 놓친 묶음(없으면 지금 묶음)으로 굴림.",
+    "일괄 단추 = 묶음 제목마다(그 묶음의 빈 상태 · 고칠 수 있는 줄만, 알림 [되돌리기]). 묶지 않으면 위 줄에 하나. 학부모 알림은 보내지 않음(알림톡은 담당자가 따로).",
+    "근거: Screens.dc.html ckView · ckPut · ckKey · ckBulk · ckRo + 출결 명세 tools/std/att-block.js, 규칙 문서 '체크 보기' 절. 넣었다가 뺀 것: 체크 타임라인 · 지금 시각 줄 · [지금 수업] · [놓친 출결] 단추 · '진행 중' 꼬리표(대표 261209).",
+  ]), true);
+
+const c12 = card("14", "체크 보기 — 할 일(명세만 다름)", "같은 공용 표, 할 일 명세: 상태 '완료' 하나 · 일괄 안 적음 · 시간 = 마감일만. 예시 = 할 일 표준 체크 페이지(app/tdck.html).",
+  "상태가 하나면 단추 묶음 대신 왼쪽 동그라미(누르면 ✓). 명세에 bulk가 없으면 첫 상태로 [모두 완료](bulk: false면 없음 — 수납처럼 되돌리기 어려운 화면). 시간 없는 묶음은 보통 묶음.",
+  well([
+    st("위 합계 줄 — 완료 · 할 일 두 알약", S("ck-todo-sum")),
+    st("상담 준비 — 마감 없음 → 시간 표시 없음", S("ck-todo-none")),
+    st("수업 준비 — 오늘 마감 → 줄 바탕 파랑", S("ck-todo-today")),
+    st("행정 — 마감이 섞임 → 지난 빈 줄에만 '지남'", S("ck-todo-mixed")),
+  ].join(""), false) + ul([
+    "공용 표는 출석 · 완료를 모름: 메뉴 명세 check{col, none, states, bulk, tag, memo, can, when}만 보고 단추 수 · 색 · 키 · 놓침 · 일괄 · 읽기 전용을 정함.",
+    "when{day, s, e, today} 모두 골라 씀: day만 = 마감일 하루 단위(지난 날 끝남 · 오늘 지금 · 뒤 예정), s · e까지 = 시각(수업). day = 'YYYY.MM.DD', s · e = 소수 시간(13:30 = 13.5).",
+    "근거: tools/std/todo-block.js · mktodo.cjs, 규칙 문서 '체크 보기' 7항(체크가 맞는 메뉴 · 아닌 메뉴).",
+  ]), true);
+
 // ---------- 10 어디서 왔나 ----------
-const c10 = card("13", "어디서 왔나", "공용 표 단계(ab85ff9까지 30커밋) + 캘린더 표준(3511452)에서 새로 생긴 모양.",
+const c10 = card("15", "어디서 왔나", "공용 표 단계(ab85ff9까지 30커밋) + 캘린더 표준(3511452) + 체크 보기(check-std 49471dd)에서 새로 생긴 모양.",
   "앱(docs/app/lib.html · cal.html, 1440×900, 채팅 열림)에서 렌더된 DOM을 계산된 CSS 그대로 떠 옴(tools/parts/p37/*.html). 앱을 고치면 같은 장면을 다시 떠서 node tools/parts/gen-p37.cjs로 다시 만듦.",
   tbl(["카드", "앱 화면 · 장면", "조각 파일"], [
     ["01", "lib · 보기 방식 표/카드/목록, cal · 캘린더", "btn-layout-* · tab-* · btn-group-on"],
@@ -192,13 +223,15 @@ const c10 = card("13", "어디서 왔나", "공용 표 단계(ab85ff9까지 30�
     ["07", "lib · 보조창 머리 아이콘 누름", "pop-icon* · aside-head-* · aside-icon-*"],
     ["08 · 09 · 10 · 11", "cal · 모양 단추 · 일정 끄는 중 · [레이아웃] 팝오버", "cal-* · cal-drag-* · pop-cal-*"],
     ["12", "stu · 재원생 · 신규문의 탭(빈 데이터)", "empty-table-*"],
+    ["13", "attck · 오늘 · 지난 탭 · [레이아웃] 팝오버", "ck-sum · ck-att-* · pop-layout-check"],
+    ["14", "tdck · 할 일 탭(분류로 묶음)", "ck-todo-*"],
   ], [110, 520, 520]) + note("같은 값은 project/Library.dc.html(공용 표 복사본) · Screens.dc.html(공용 표 원본)에 있음. 예시 데이터만."), true);
 
-const cards = [c01, c01b, c02, c03, c04, c05, c06, c07, c08, c08b, c09, c09b, c10].join("\n");
+const cards = [c01, c01b, c02, c03, c04, c05, c06, c07, c08, c08b, c09, c09b, c11, c12, c10].join("\n");
 // 뜬 조각은 브라우저 기본값과 같은 값을 적지 않음 → 단추 · 입력의 브라우저 기본(테두리 · 글꼴)을 앱처럼 지움(우선순위 0이라 조각 값이 이김)
 const RESET = ":where(.p37) :where(button,input,select,textarea){border:0;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;text-transform:inherit;text-indent:inherit;word-spacing:inherit;text-shadow:inherit;white-space:nowrap}";
 const style = RESET + "\n" + [...css].map(([s, c]) => `.${c}{${s.replace(/&quot;/g, '"').replace(/&amp;/g, "&")}}`).join("\n");
-let out = page("C-P37 · 공용 표 보기 · 캘린더", "C-P37 · 공용 표 보기 · 캘린더 — 카드 표지 · 그림 · 목록 다섯 모양 · 아이콘 고르기 · 레이아웃 단추 · 캘린더 네 모양", "공용 표 단계(카드 · 목록 · 그림 · 줄 아이콘)와 캘린더 표준에서 생긴 모양을 앱에서 그대로 떠 옴(렌더된 DOM · 같은 CSS). 예시 데이터만 사용.", cards, process.argv[3] || 9000);
+let out = page("C-P37 · 공용 표 보기 · 캘린더", "C-P37 · 공용 표 보기 · 캘린더 — 카드 표지 · 그림 · 목록 다섯 모양 · 아이콘 고르기 · 레이아웃 단추 · 캘린더 네 모양 · 체크(출결 · 할 일)", "공용 표 단계(카드 · 목록 · 그림 · 줄 아이콘) · 캘린더 표준 · 체크 보기에서 생긴 모양을 앱에서 그대로 떠 옴(렌더된 DOM · 같은 CSS). 예시 데이터만 사용.", cards, process.argv[3] || 9000);
 out = out.replace("</style>\n</helmet>", style + "\n</style>\n</helmet>");
 fs.writeFileSync(process.argv[2], out);
 console.log("ok", css.size, "classes", Math.round(out.length / 1024) + "KB");
