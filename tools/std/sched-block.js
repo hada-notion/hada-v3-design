@@ -13,7 +13,7 @@
     rows: () => this.schData(),
     cover: (r) => this.kindC()[r.kind],   // 색 = 종류 색(캘린더 칩 · 카드 표지 · 범례)
     hooks: {
-      addRow: () => this.schAdd(), newRow: () => ({ kind: '학원', date: this.schToday(), end: '', st: '', et: '', place: '', who: '', status: '다가오는' }),
+      addRow: (init) => this.schAdd(init), newRow: () => ({ kind: '학원', date: this.schToday(), end: '', st: '', et: '', place: '', who: '', status: '다가오는' }),
       endNew: (st) => { if (st) this.setState(st); }, edBuild: (r) => this.schEdBuild(r), edCommit: () => this.schEdCommit(),
       GK: () => [], relList: () => [], srcList: () => [], nwSchool: () => {}, sibL2: () => [], sibPick: () => {},
       amBkKd: () => false, bkOpen: () => this.flash('일정은 여러 개 한 번에 추가를 아직 쓰지 않습니다'), bkVals: () => {}, nwVals: () => ({})
@@ -62,10 +62,10 @@
     return D.filter((r) => (r.nid ? !del['nid:' + r.nid] : !del[r.name])).map((r) => { const o = ED[this.rowKey(r)], x = o ? Object.assign({}, r, o) : r; return Object.assign({}, x, { status: (x.end || x.date || T) < T ? '지난' : '다가오는' }); });
   }
   // 추가 = 다가오는 탭에 '새 일정' 한 줄(오늘)을 바로 넣고 보조창을 엶
-  schAdd() {
+  schAdd(init) {   /* init = 캘린더 빈 곳에서 만들 때 날짜 · 시간(대표 261209) */
     const S = this.state, at = this.addAt(), LX = JSON.parse(JSON.stringify(S.lx || {})), before = JSON.parse(JSON.stringify(S.lx || {}));
     this._nseq = (this._nseq || 0) + 1; const nid = 'n-' + Date.now().toString(36) + '-' + this._nseq, n = (LX.add || []).length + 1;
-    LX.add = (LX.add || []).concat([Object.assign(this.HK().newRow(), { nid, name: '새 일정 ' + n })]);
+    LX.add = (LX.add || []).concat([Object.assign(this.HK().newRow(), init || {}, { nid, name: '새 일정 ' + n })]);
     this.setState({ lx: LX, stab: at, mm: null, pop: null });
     const D = this.rows(); this.setState({ row: D.findIndex((r) => r.nid === nid), none: false, aside: true, dtab: 0 });
     this.notice('새 일정을 넣었습니다 · 표나 보조창에서 바로 고칩니다', before);
