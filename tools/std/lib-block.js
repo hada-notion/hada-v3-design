@@ -31,7 +31,8 @@
       { name: '표지', type: 'img', get: (r) => r.img || '', key: 'img' }],
     cardImg: '표지',   /* 카드 표지 그림 = 표지 칸(없으면 과목 색 표지) */
     icon: { '성격': '원본', '모양': 'book', '그림': '표지' },   /* 아이콘 = 원본(사람이 고름) · 처음 모양 책 · 눌러서 다른 모양이나 표지 그림으로 */
-    list: { pre: '', badge: (r) => (r.status === '보관' ? ['보관', '#EFEEEB'] : null) }   /* 목록: 처음엔 앞 칸 없음(A) · 보관 교재만 배지 */
+    chart: { x: '과목' },   /* 차트 보기 처음 값: 과목별 교재 수 */
+  list: { pre: '', badge: (r) => (r.status === '보관' ? ['보관', '#EFEEEB'] : null) }   /* 목록: 처음엔 앞 칸 없음(A) · 보관 교재만 배지 */
   }); }
   subC() { return { '수학': ['#E1EAFB', '#2349A3'], '영어': ['#FDEBD9', '#8A4A0B'], '국어': ['#DDF1E3', '#1E6B3A'], '과학': ['#D8F0EE', '#14625D'] }; }
   libData0() {
@@ -47,10 +48,9 @@
   }
   libData() {
     const X = this.state.lx || {}, del = X.del || {}, ED = X.ed || {}, MV = X.mv || {}, D = this.libData0();
-    (X.dup || []).forEach((d) => { const i = D.findIndex((r) => r.name === d.src); if (i >= 0) D.splice(i + 1, 0, Object.assign({}, D[i], { k0: 'dup:' + d.name, name: d.name })); });
-    (X.add || []).forEach((a) => D.push(Object.assign({ status: '쓰는 중' }, a)));
+    (X.add || []).forEach((a) => D.push(Object.assign({ status: '쓰는 중' }, a))); this.dupFix(D, X);
     const IMG = X.img || {}, ICO = X.ico || {};
-    return D.filter((r) => (r.nid ? !del['nid:' + r.nid] : !del[r.name])).map((r) => { const k = this.rowKey(r), o = ED[k], st = MV[k], im = IMG[k], ic = ICO[k]; return (o || st || im || ic) ? Object.assign({}, r, o || {}, st ? { status: st } : {}, im ? { img: im } : {}, ic ? { icon: ic } : {}) : r; });
+    return D.filter((r) => !this.isDel(r, del)).map((r) => { const k = this.rowKey(r), o = ED[k], st = MV[k], im = IMG[k], ic = ICO[k]; return (o || st || im || ic) ? Object.assign({}, r, o || {}, st ? { status: st } : {}, im ? { img: im } : {}, ic ? { icon: ic } : {}) : r; });
   }
   // 아이콘 고르기(공용 표 hooks.icoSet — 'book' 같은 모양 이름 · 'img' 표지 그림 · '' 처음 모양) · 되돌리기 가능
   libIco(r, k) { const S = this.state, before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), key = this.rowKey(r); LX.ico = Object.assign({}, LX.ico || {});

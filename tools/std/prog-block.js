@@ -26,7 +26,8 @@
       { name: '현재 단원', type: 'text', get: (r) => r.unit, key: 'unit', ph: '예: 3단원 일차방정식' },
       { name: '진도율', type: 'num', ratio: true, get: (r) => (r.rate == null || r.rate === '' ? '' : Math.round(r.rate * 100) + '%'), key: 'rate', ph: '예: 40%', bar: 'p' },   /* ratio = 값 0~1(1 = 100%) → 목록 값 막대에서 퍼센트를 고를 수 있음 */
       { name: '진도 방식', type: 'sel', get: (r) => r.how, key: 'how', ph: '단원 순서' }],
-    list: { pre: '', val: '진도율', lm: 'p' }   /* 목록: 처음부터 값 막대 = 진도율 · 퍼센트 */
+    chart: { x: '클래스', y: '진도율', kind: 'hbar' },   /* 차트 보기 처음 값: 클래스별 진도율 평균(퍼센트) */
+  list: { pre: '', val: '진도율', lm: 'p' }   /* 목록: 처음부터 값 막대 = 진도율 · 퍼센트 */
   }); }
   subC() { return { '수학': ['#E1EAFB', '#2349A3'], '영어': ['#FDEBD9', '#8A4A0B'], '국어': ['#DDF1E3', '#1E6B3A'], '과학': ['#D8F0EE', '#14625D'] }; }
   progData0() {
@@ -47,9 +48,8 @@
   }
   progData() {
     const X = this.state.lx || {}, del = X.del || {}, ED = X.ed || {}, MV = X.mv || {}, D = this.progData0();
-    (X.dup || []).forEach((d) => { const i = D.findIndex((r) => r.name === d.src); if (i >= 0) D.splice(i + 1, 0, Object.assign({}, D[i], { k0: 'dup:' + d.name, name: d.name })); });
-    (X.add || []).forEach((a) => D.push(Object.assign({ status: '진행 중' }, a)));
-    return D.filter((r) => (r.nid ? !del['nid:' + r.nid] : !del[r.name])).map((r) => { const k = this.rowKey(r), o = ED[k], st = MV[k]; return (o || st) ? Object.assign({}, r, o || {}, st ? { status: st } : {}) : r; });
+    (X.add || []).forEach((a) => D.push(Object.assign({ status: '진행 중' }, a))); this.dupFix(D, X);
+    return D.filter((r) => !this.isDel(r, del)).map((r) => { const k = this.rowKey(r), o = ED[k], st = MV[k]; return (o || st) ? Object.assign({}, r, o || {}, st ? { status: st } : {}) : r; });
   }
   // 추가 = 지금 탭(끝남이면 진행 중)에 '새 진도' 한 줄을 바로 넣고 보조창을 엶
   progAdd() {
