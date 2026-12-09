@@ -9,7 +9,7 @@ const BIN = BROWSERS.find((b) => fs.existsSync(b));
 const id = (n) => '00000000-0000-4000-8000-' + n.toString(16).padStart(12, '0');
 // demo.js 만든 차례: 일일 1–16 · 주간 17–21 · 월간 수학 22–27 · 영어 28–30 · 수료 31
 const CASES = [
-  { name: '01-daily', q: `open=report-${id(15)}`, has: ['보고서', '11월 4일 (수)', '✓ 출석', '학습준비', '학습기록', '학습결과', '2-4 단원 확인 테스트', '선생님 한마디', '✓ 보냄'], not: ['undefined', 'NaN', 'null'] },
+  { name: '01-daily', q: `open=report-${id(15)}`, has: ['보고서', '11월 4일 (수)', '✓ 출석', '과제 검사', '1 / 1건 제출', '루틴', '2 / 2개 함', '학습기록', '다음 과제', '마감 11월 6일', '평가결과', '2-4 단원 확인 테스트', '선생님 한마디', '✓ 보냄'], not: ['undefined', 'NaN', 'null'] },
   { name: '02-daily-late', q: `open=report-${id(16)}`, has: ['! 지각', '× 미제출', '오답 노트 정리'], not: ['undefined', 'NaN'] },
   { name: '03-weekly', q: `open=report-${id(21)}`, has: ['주간', '11.2 – 11.8', '출석률', '과제 이행률', '▼ 지난주보다 -33%p', '반 전체', '윤서아 학생', '이번 주 기록', '! 지각'], not: ['undefined', 'NaN'] },
   { name: '04-monthly', q: `open=report-${id(27)}`, has: ['2026년 11월', '테스트 평균', '87.5', '▼ 지난달보다 -0.2점', '테스트 점수', '6월', '11월', '반 평균', '과제 이행', '이달 테스트'], not: ['undefined', 'NaN'] },
@@ -28,7 +28,7 @@ const CASES = [
   { name: '12-gone', q: 't=gone', has: ['링크가 꺼졌습니다'], not: [] },
   { name: '13-bad-key', q: '', demo: false, has: ['링크가 올바르지 않아요'], not: [] },
   // 다른 눈(checker) 지적 시험 — 숨김 · 반 하나 · 특수문자 · 겹치는 일정 · 요청 한도 · 꺼진 보고서 링크
-  { name: '14-edge', q: 't=edge', has: ['! 지각', '<img src=x onerror=alert(1)> 꺾쇠 & "따옴표"', '학습준비'], not: ['학습결과', '테스트', 'undefined'], domNot: ['<img', 'class="pick'] },
+  { name: '14-edge', q: 't=edge', has: ['! 지각', '<img src=x onerror=alert(1)> 꺾쇠 & "따옴표"', '과제'], not: ['학습결과', '테스트', 'undefined'], domNot: ['<img', 'class="pick'] },
   { name: '15-edge-letter', q: 't=edge&open=letter-2026-12', has: ['<img src=x onerror=alert(1)>특강', '중2 영어 클리닉 휴원'], not: ['undefined'], domNot: ['<img'], count: ['class="bar" style="top:', 5] },
   { name: '25-doc', q: 't=edge&open=letter-2026-12', has: ['보충 수업 안내', '굵게 쓴 글', '좋은 링크', '나쁜 링크', '첫째 줄', '준비물 챙기기', '기말 총정리'], not: ['undefined'], domNot: ['<img', 'javascript:', 'alert(1)</'], count: ['<li>', 4] },
   { name: '16-busy', q: `t=busy&open=report-${id(27)}`.replace('open=report-' + id(27), ''), has: ['일부를 못 불러왔어요'], not: ['undefined'] },
