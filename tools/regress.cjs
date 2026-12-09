@@ -22,7 +22,7 @@ const PAGES = Object.entries(OWNER).map(([k, id]) => ({ id, rs: +k.split(",")[0]
   .filter((p) => !ONLY.length || ONLY.includes(p.id)).sort((a, b) => a.rs - b.rs || a.ss - b.ss);
 
 // 페이지보다 먼저 도는 것: 저장소 비우기 · 그 메뉴로 시작 · 오류 모으기 · 막히는 창 막기
-const PRE = (p) => `(()=>{ try{ localStorage.clear(); localStorage.setItem('hada-v3-screen-${p.id}', JSON.stringify({v:1,s:{rs:${p.rs},ss:${p.ss}}})); }catch(e){}
+const PRE = (p) => `(()=>{ try{ localStorage.clear(); localStorage.setItem('hada-v3-screen-${p.id}', JSON.stringify({v:2,s:{rs:${p.rs},ss:${p.ss}}})); }catch(e){}
 window.__err=[]; addEventListener('error',e=>__err.push(String(e.message)+(e.lineno?' @'+e.lineno:'')));
 addEventListener('unhandledrejection',e=>__err.push('promise: '+String(e.reason&&e.reason.message||e.reason)));
 const ce=console.error; console.error=function(){ __err.push('console: '+[].map.call(arguments,String).join(' ').slice(0,300)); return ce.apply(console,arguments); };

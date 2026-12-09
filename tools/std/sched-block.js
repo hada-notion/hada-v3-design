@@ -8,7 +8,7 @@
       { label: '전체', color: '#2F4FA8', empty: { add: true } },
       { label: '다가오는', status: '다가오는', color: '#2349A3', empty: { add: true } },
       { label: '지난', status: '지난', color: '#6B6962', empty: { how: '날짜가 지난 일정이 여기로 옵니다', go: [{ tab: '다가오는', label: '다가오는 일정 보러 가기' }] } }],
-    manual: { label: '일정 매뉴얼', at: [7, 1] },
+    manual: { label: '일정 매뉴얼', at: [8, 1] },
     addTip: '전체 · 다가오는 탭에서 추가합니다', mvText: '전체 탭으로 옮겨 추가합니다', cardNote: '종류 색 표지 · 최소 폭을 지키며 열 수가 맞춰짐',
     rows: () => this.schData(),
     cover: (r) => this.kindC()[r.kind],   // 색 = 종류 색(캘린더 칩 · 카드 표지 · 범례)

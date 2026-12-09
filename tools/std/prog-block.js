@@ -6,7 +6,7 @@
       { label: '진행 중', status: '진행 중', color: '#1E6B3A', empty: { add: true } },
       { label: '다음', status: '다음', color: '#2349A3', empty: { add: true } },
       { label: '끝남', status: '끝남', color: '#6B6962', empty: { how: '진행 중 진도를 줄 메뉴 [끝남으로 옮기기]로 옮기면 여기로 옵니다', go: [{ tab: '진행 중', label: '진행 중 진도 보러 가기' }] } }],
-    manual: { label: '진도 매뉴얼', at: [7, 1] },
+    manual: { label: '진도 매뉴얼', at: [8, 1] },
     addTip: '진행 중 탭에서 추가합니다', mvText: '진행 중 탭으로 옮겨 추가합니다', cardNote: '과목 색 표지',
     rows: () => this.progData(),
     cover: (r) => this.subC()[r.subject],

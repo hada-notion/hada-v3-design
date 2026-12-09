@@ -74,7 +74,7 @@ ${PNL}
 /* 3) 화면 값 */
 const DB = Object.fromEntries(require("./db-specs.cjs").map((d) => [d.id, { cols: d.cols, rows: d.rows }]));
 cut("  boardVals() {", "  frameInit(rs, ss) {", fs.readFileSync(path.join(__dirname, "gen-dash-vals.js"), "utf8").replace("__DB__", JSON.stringify(DB)).replace("__PNL__", JSON.stringify(PNLC.RUN)) + "\n");
-s = s.replace(/this\.state = Object\.assign\(\{ wide: true, rf: 0 \}, \{ lesson: 0[^;]*\);\s*this\.frameInit\(2, 1\);/, "this.state = Object.assign({ wide: true, rf: 0 }, { per: 0, hd: {} }); this.frameInit(0, 0);");
+s = s.replace(/this\.state = Object\.assign\(\{ wide: true, rf: 0 \}, \{ lesson: 0[^;]*\);\s*this\.frameInit\(3, 3\);/, "this.state = Object.assign({ wide: true, rf: 0 }, { per: 0, hd: {} }); this.frameInit(0, 0);");
 s = s.replace(/\n    v\.crumbB = "출결";/, "");
 cut("  renderVals0() {", "\n}\n</script>", `  renderVals0() {
     const v = Object.assign({}, this.shellVals());

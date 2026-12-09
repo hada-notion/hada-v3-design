@@ -225,7 +225,7 @@
   }
   // 재원 명단 탭: 이 클래스 등록(학생 표 enr) — 수강 중 · 예정 · 보류, 끝난 등록은 아래 묶음
   // 재원 명단 줄을 누르면 학생 화면으로 가서 그 학생 보조창을 엶(앱 틀의 화면 이동 + open)
-  goStu(k) { try { parent.postMessage({ hada: 1, from: 'cls', go: 'stu', rs: 1, ss: 0, open: k, sync: {} }, '*'); } catch (e) {} }
+  goStu(k) { try { parent.postMessage({ hada: 1, from: 'cls', go: 'stu', rs: 2, ss: 0, open: k, sync: {} }, '*'); } catch (e) {} }
   rosterVals(r, accent) {
     const dt = (x) => String(x || '').replace(/-/g, '/'), G = { '수강 중': [], '예정': [], '보류': [], '종료': [] };
     this.stuSrc0().forEach((s) => (s.enr || []).forEach((e) => { if (e[0] !== r.k0) return; const st = this.enrSt(e); (G[st] || G['종료']).push({ go: () => this.goStu(s.k0 || s.name), name: s.name, ini: Array.from(s.name)[0], sub: [s.school, s.grade].filter(Boolean).join(' · '), per: st === '종료' ? dt(e[1]) + ' – ' + dt(e[2]) : (e[1] ? dt(e[1]) + '부터' : '등록일 전'), st, sink: { '수강 중': '#1E6B3A', '예정': '#2349A3', '보류': '#8A4A0B', '종료': '#6B6962' }[st], sbg: { '수강 중': '#DDF1E3', '예정': '#E1EAFB', '보류': '#FDEBD9', '종료': '#EFEEEB' }[st] }); }));

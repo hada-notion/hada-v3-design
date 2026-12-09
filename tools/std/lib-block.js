@@ -5,7 +5,7 @@
     tabs: [
       { label: '쓰는 중', status: '쓰는 중', color: '#1E6B3A', empty: { add: true } },
       { label: '보관', status: '보관', color: '#6B6962', empty: { how: '쓰는 중 교재를 줄 메뉴 [보관으로 옮기기]로 옮기면 여기로 옵니다', go: [{ tab: '쓰는 중', label: '쓰는 중 교재 보러 가기' }] } }],
-    manual: { label: '라이브러리 매뉴얼', at: [7, 1] },
+    manual: { label: '라이브러리 매뉴얼', at: [8, 1] },
     addTip: '쓰는 중 탭에서 추가합니다', mvText: '쓰는 중 탭으로 옮겨 추가합니다', cardNote: '과목 색 표지 · 최소 폭을 지키며 열 수가 맞춰짐',
     rows: () => this.libData(),
     cover: (r) => this.subC()[r.subject],   // 카드 표지 색 = 과목 색

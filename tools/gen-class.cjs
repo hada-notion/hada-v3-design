@@ -7,7 +7,7 @@ let s = fs.readFileSync(P + "Screens.dc.html", "utf8");
 const must = (a, b, all) => { if (!s.includes(a)) throw new Error("학생 표가 바뀌어 못 찾음: " + a.slice(0, 80)); s = all ? s.split(a).join(b) : s.replace(a, b); };
 
 /* 1) 처음 메뉴: 학생 > 학생 → 수업 > 클래스 */
-must("this.frameInit(1, 0); }", "this.frameInit(2, 3); }");
+must("this.frameInit(2, 0); }", "this.frameInit(3, 0); }");
 /* 2) 탭 이름 하드코딩 → 이 화면 탭 */
 must("['재원생', '신규문의', '수강 예정', '등록 보류', '퇴원', '학생 현황', '전체'][stab]", "this.TLabel(stab)");
 must("['재원생', '신규문의', '수강 예정', '등록 보류', '퇴원', '학생 현황', '전체'][S.stab || 0]", "this.TLabel(S.stab || 0)");

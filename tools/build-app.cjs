@@ -16,19 +16,20 @@ if (process.argv.includes("--gen")) for (const g of ["gen-db", "gen-base", "gen-
 }
 // 앱에 들어간 화면: [id, 디자인 파일, 이 화면이 맡는 메뉴 [rs,ss] 목록]
 const SCREENS = [
-  ["stu", "Screens.dc.html", [[1, 0]]],   // 학생 > 학생 (C-S04 표)
-  ["enr", "Enroll.dc.html", [[1, 1]]],   // 학생 > 등록 (학생 표 엔진, 한 줄 = 등록 한 건, tools/gen-enroll.cjs)
-  ["dash", "Dash.dc.html", [[0, 0], [4, 2]]],   // 운영 > 홈 · 재무 > 손익 (대시보드, tools/gen-dash.cjs)
-  ["cls", "Classes.dc.html", [[2, 3]]],   // 수업 > 클래스 (학생 표 엔진, 한 줄 = 클래스 하나, tools/gen-class.cjs)
+  // 메뉴 3판(대표 261209, 원본 과제\261209-메뉴DB대조\결과\sidebar-v3.html · tools/parts/p21-menu.json): 0 운영 · 1 기준정보(다른 메뉴 칸의 링크 모음 — 아래 BASE_LINK) · 2 학생 · 3 수업 · 4 학습 · 5 재무 · 6 직원 · 7 설정 · 8 매뉴얼
+  ["stu", "Screens.dc.html", [[2, 0]]],   // 학생 > 학생 (C-S04 표)
+  ["enr", "Enroll.dc.html", [[2, 1]]],   // 학생 > 수강관리 (학생 표 엔진, 한 줄 = 수강 한 건, tools/gen-enroll.cjs)
+  ["dash", "Dash.dc.html", [[0, 0], [5, 3]]],   // 운영 > 홈 · 재무 > 손익 (대시보드, tools/gen-dash.cjs)
+  ["cls", "Classes.dc.html", [[3, 0]]],   // 수업 > 클래스 (학생 표 엔진, 한 줄 = 클래스 하나, tools/gen-class.cjs)
   ["stats", "Stats.dc.html", []],
   ["cal", "SchedStd.dc.html", []],   // 운영 > 일정 표준 캘린더 페이지(공용 표 + 일정 명세, 과제 261208-v3공통틀표) — 대표 확인 뒤 일정 메뉴로
   ["frame", "Full.dc.html", []],   // 기본 틀 표준 페이지(C-S03) — 메뉴 없음, 틀 원본(tools/frame-sync.cjs) 확인용   // 학생 > 학생 > 학생 현황 탭 (C-S09 공용 차트) — 메뉴는 stu가 맡고 탭 5만 이 화면
   ["sched", "Sched.dc.html", [[0, 1]]],   // 운영 > 일정 (C-S05 캘린더)
-  ["att", "Attendance.dc.html", [[2, 1]]],   // 수업 > 출결 (C-S06 카드, C-P18)
-  ["base", "Base.dc.html", [[6, 0]]],   // 설정 > 기준 정보 (학생 표 엔진, tools/gen-base.cjs)
-  ["bitem", "BillItems.dc.html", [[6, 1]]],   // 설정 > 청구 항목 (학생 표 엔진, tools/gen-base.cjs)
-  ["set", "Settings.dc.html", [[6, 2], [6, 3], [6, 4], [6, 5]]],   // 설정 5개 (tools/gen-settings.cjs, 과제 261208-v3설정페이지)
-  ["man", "Manual.dc.html", [[7, 0], [7, 1], [7, 2], [7, 3]]],   // 매뉴얼 4갈래 — docs/manual/*.md를 읽어 그림 (tools/gen-manual.cjs, 과제 261208-v3매뉴얼메뉴)
+  ["att", "Attendance.dc.html", [[3, 3]]],   // 수업 > 출결 (C-S06 카드, C-P18)
+  ["base", "Base.dc.html", [[2, 6], [4, 5], [6, 3]]],   // 학생 > 학교 · 학습 > 과목 · 직원 > 휴가 종류 — 지금은 옛 '기준 정보' 화면 하나(구분 탭)가 셋을 맡음(나눌 때 화면별로)
+  ["bitem", "BillItems.dc.html", [[5, 4]]],   // 재무 > 청구 항목 (학생 표 엔진, tools/gen-base.cjs)
+  ["set", "Settings.dc.html", [[7, 1], [7, 2], [7, 3], [7, 4]]],   // 설정 > 알림 · 권한 · DB 관리 · 휴지통 (tools/gen-settings.cjs — 관 정보 [7,0]은 아직 화면 없음)
+  ["man", "Manual.dc.html", [[8, 0], [8, 1], [8, 2], [8, 3]]],   // 매뉴얼 4갈래 — docs/manual/*.md를 읽어 그림 (tools/gen-manual.cjs, 과제 261208-v3매뉴얼메뉴)
 ];
 // DB 표 화면들(학생 표 엔진, tools/gen-db.cjs · db-specs.cjs) — 메뉴 순서대로 뒤에 붙임
 require("./db-specs.cjs").forEach((sp) => SCREENS.push([sp.id, sp.file, [sp.m]]));
@@ -37,6 +38,8 @@ const MENU21 = require("./parts/p21-menu.json").menu, MAN_I = MENU21.findIndex((
 // 페이지 주소(#/큰 메뉴/메뉴): 기본 메뉴 이름표를 학생 표 원본의 menu 배열에서 읽음(대표 261208 "주소 붙여줘")
 const MENU = (() => { const src = fs.readFileSync(P + "Screens.dc.html", "utf8"), a = src.indexOf("const menu = ["), b = src.indexOf("];", src.indexOf("['매뉴얼'", a)); if (a < 0 || b < 0) throw new Error("메뉴 배열을 못 찾음"); return src.slice(a + 14, b).split("\n").map((ln) => /^\s*\['([^']+)', \[/.exec(ln)).filter(Boolean).map((m) => { const ln = m.input, items = []; const re = /\['([^']+)', '[^']*'\]/g; let x; while ((x = re.exec(ln))) items.push(x[1]); return [m[1], items]; }); })();
 const OWNER = {}; SCREENS.forEach(([id, , ms]) => ms.forEach(([a, b]) => { OWNER[a + "," + b] = id; }));
+// 기준정보 칸 = 다른 메뉴에 사는 칸의 링크(대표 261209 "역으로 가자"): 같은 이름 칸(자기 자리)을 맡은 화면이 그대로 보여 줌(서브 메뉴는 기준정보에 머묾)
+{ const BI = MENU21.findIndex(([g]) => g === "기준정보"); if (BI >= 0) MENU21[BI][1].forEach(([nm], j) => { MENU21.some(([g, its], i) => { if (i === BI) return false; const k = its.findIndex(([x]) => x === nm); if (k < 0) return false; if (OWNER[i + "," + k]) OWNER[BI + "," + j] = OWNER[i + "," + k]; return true; }); }); }
 // 잠깐 상태(팝오버·끌기·선택)는 저장하지 않음
 const TRANS = ["pop", "prof", "bell", "pres", "open", "search", "searchOn", "tsOn", "tsq", "prOpen", "prShow", "menu", "hm", "mm", "fm", "colDrag", "colRs", "colDx", "colSettle", "colB", "eDrag", "eDy", "eSettle", "eB", "dg", "dgA", "dgO", "ex", "undo", "adding", "plus", "selMsg", "showRes", "anc", "nwId", "replyTo", "rpick", "csOn", "csq", "csi", "vw", "none", "sel", "key", "cfg", "ask", "stack", "mode", "f_open", "f_adding", "nwu", "nt", "svK", "atT", "mkPop", "mkAsk", "flashNid", "mv", "cbFl", "am", "bk", "flashSet", "popAt", "tHide", "tmOpen", "tocAt", "mdT", "cpop", "drag", "over", "pdrag", "pover", "psel", "psnap", "rkSnap", "hday", "vTk", "mvMenu", "mvOpen", "mvDlg", "mvFx", "mvTr", "mvSend", "mvAsk", "mkSel", "mkNew", "mkPick", "mkT", "enrGo", "enrV", "nd", "em", "ie", "ed", "srvInv", "srvInvE", "srvStaff", "srvRows", "srvTr", "srvTrE", "srvE"];   // srvInv* · srvStaff = 서버에서 읽은 초대 · 직원 목록, srvRows · srvE = 서버에서 읽은 학생 · 직원 표 줄(tools/srv-rows.js) — 브라우저에 남기지 않음(로그인이 바뀌어도 새로 읽음)
 // 주소 바로가기(대표 261202 "링크마다 메인이 아니라 해당 지점으로 바로"): 메뉴 아래 '어디'를 주소 #/큰 메뉴/메뉴?키=값 으로.
@@ -91,7 +94,7 @@ main div[style*="font-size:48px"],main div[style*="font-size:32px"]{white-space:
 ` : "") + `</style>`;
   const child = `<script>
 (function(){
-const ID=${JSON.stringify(id)}, SKEY='hada-v3-screen-'+ID, VER=1, OWNER=${JSON.stringify(OWNER)};
+const ID=${JSON.stringify(id)}, SKEY='hada-v3-screen-'+ID, VER=2, OWNER=${JSON.stringify(OWNER)};
 const TRANS=${JSON.stringify(TRANS)}, SYNC=${JSON.stringify(SYNC)};
 const send=(m)=>{ try{ parent.postMessage(Object.assign({hada:1,from:ID},m),'*'); }catch(e){} };
 /* 주소 바로가기: 화면 첫 값(BASE)을 저장값을 덮기 전에 잡아 둠 — 주소에 없는 키는 이 값, 있는 키는 주소 값 */
@@ -137,7 +140,8 @@ const locOk=(q, nx)=>{ if(!q) return false; try{
     if(Array.isArray(q.sel)&&Array.isArray(v.listGroups)){ const g=v.listGroups[q.sel[0]]; if(!g||!Array.isArray(g.rows)||q.sel[1]>=g.rows.length) return false; }   /* 출결 [수업, 학생]: 그날 없는 수업·학생 */
     return true; }catch(e){ return false; }finally{ comp.state=prev; } };
 try{ if(ID==='stu'&&!localStorage.getItem(SKEY)&&localStorage.getItem('hada-v3-screen')) localStorage.setItem(SKEY, localStorage.getItem('hada-v3-screen')); }catch(e){}
-try{ const sv=JSON.parse((localStorage.getItem(SKEY)||'null').replace(/신규학생/g,'신규문의')); if(sv&&sv.v===VER&&sv.s){ TRANS.forEach(k=>delete sv.s[k]); if(sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.filter(x=>String(x.name||'').trim()); Object.assign(comp.state, sv.s); } }catch(e){}
+try{ const sv=JSON.parse((localStorage.getItem(SKEY)||'null').replace(/신규학생/g,'신규문의')); if(sv&&sv.v===1&&sv.s){ const M1={"0,0":[0,0],"0,1":[0,1],"0,2":[0,2],"0,3":[0,3],"0,4":[0,4],"1,0":[2,0],"1,1":[2,1],"1,2":[2,2],"1,3":[2,3],"1,4":[2,5],"2,0":[3,2],"2,1":[3,3],"2,2":[3,4],"2,3":[3,0],"2,4":[3,1],"3,0":[4,0],"3,1":[4,1],"3,2":[4,2],"3,3":[4,3],"3,4":[4,4],"4,0":[5,0],"4,1":[5,1],"4,2":[5,3],"5,0":[6,0],"5,1":[6,2],"6,0":[2,6],"6,1":[5,4],"6,2":[7,1],"6,3":[7,2],"6,4":[7,3],"6,5":[7,4],"7,0":[8,0],"7,1":[8,1],"7,2":[8,2],"7,3":[8,3]}[sv.s.rs+','+sv.s.ss]; if(M1){ sv.s.rs=M1[0]; sv.s.ss=M1[1]; } else { delete sv.s.rs; delete sv.s.ss; } delete sv.s.cfgT; sv.v=VER; }   /* 메뉴 3판(261209): 옛 메뉴 번호로 저장된 상태를 새 번호로 */
+if(sv&&sv.v===VER&&sv.s){ TRANS.forEach(k=>delete sv.s[k]); if(sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.filter(x=>String(x.name||'').trim()); Object.assign(comp.state, sv.s); } }catch(e){}
 /* 등록 저장은 하나(대표 261208): 학생 > 등록(enr)의 lx = 브라우저 저장 hada-v3-enr — 등록 화면이 쓰고, 학생 표가 읽음 */
 const EKEY='hada-v3-enr'; let lastEnr=null;
 try{ if(ID==='enr'){ const t=localStorage.getItem(EKEY); if(t){ const o=JSON.parse(t); if(o&&o.lx){ comp.state.lx=o.lx; lastEnr=t; } } } }catch(e){}
@@ -149,7 +153,7 @@ let active=false, lastKey=null, lastAt=null, atT=null, atMsg=null;
 /* 뒤로가기 한 단계씩: 한 번 누름에 여러 번 그려져도 120ms 안의 것은 한 칸으로 묶어 틀에 알림 */
 const sendAt=()=>{ clearTimeout(atT); atT=null; if(atMsg){ const m=atMsg; atMsg=null; send(m); } };
 /* 학생 표의 [학생 현황] 탭(5) = 차트 화면 stats 로 넘김, 차트 화면의 다른 탭 = 학생 표로 돌아감 */
-const CH=(st)=>st.rs+','+st.ss==='1,0' && (ID==='stats' || st.stab===5);
+const CH=(st)=>st.rs+','+st.ss==='2,0' && (ID==='stats' || st.stab===5);
 const mark=()=>{ if(ID==='frame'||ID==='cal'){ document.body.dataset.built='1'; return; } /* 기본 틀 · 캘린더 표준 페이지: 메뉴와 상관없이 늘 보임(cal은 대표 확인 뒤 일정 메뉴로) */ const st=comp.state, ch=CH(st), k=st.rs+','+st.ss+(ch?':c':''), own=ch?'stats':OWNER[st.rs+','+st.ss];
   document.body.dataset.built = own===ID ? '1' : (own ? '2' : '0');
   if(active && own && own!==ID && k!==lastKey){ const sync={}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); if(own==='stats'){ try{ const L=[...document.querySelectorAll('[data-tabl] [role="tab"]')].map(t=>t.textContent.trim().split(' ').filter(Boolean).join(' ')); if(L.length===7) sync.stuTL=L; }catch(e){} } send({go:own, rs:st.rs, ss:st.ss, sync}); }
@@ -402,7 +406,7 @@ const urlOf=(st)=>{ const g=MENU[st.rs]; if(!g||!g[1][st.ss]) return location.pa
 const routeOf=(hash)=>{ const s=String(hash||'').split('#').join(''), qi=s.indexOf('?'), loc=qi<0?'':s.slice(qi+1);
   const p=(qi<0?s:s.slice(0,qi)).split('/').filter(Boolean).map(x=>{ try{ return decodeURIComponent(x); }catch(e){ return x; } }); if(p.length<2||p.length>3) return null;
   const rs=MENU.findIndex(g=>g[0]===p[0]); if(rs<0) return null; const ss=MENU[rs][1].indexOf(p[1]); if(ss<0) return null;
-  const ch=rs+','+ss==='1,0'&&p[2]===CHART; if(p.length===3&&!ch) return null; const id=ch?'stats':OWNER[rs+','+ss]; if(!id||IDS.indexOf(id)<0) return null;
+  const ch=rs+','+ss==='2,0'&&p[2]===CHART; if(p.length===3&&!ch) return null; const id=ch?'stats':OWNER[rs+','+ss]; if(!id||IDS.indexOf(id)<0) return null;
   if(loc.split('&').filter(Boolean).some(x=>LOC.indexOf(x.split('=')[0])<0&&['id','lk','sk','ck'].indexOf(x.split('=')[0])<0)) return null;
   return {id, rs, ss, k:rs+','+ss+(ch?':c':''), loc}; };
 // 잘못된 주소 = 첫 화면(운영 › 홈)
@@ -424,7 +428,7 @@ window.addEventListener('message',e=>{ const m=e.data; if(!m||!m.hada||!m.from) 
     if(!h||!h.hada||NAV) { history.replaceState(st,'',urlOf(st)); NAV=false; } else if(h.k!==st.k||h.id!==st.id||(h.loc||'')!==st.loc) history.pushState(st,'',urlOf(st)); return; }
   if(m.go && IDS.indexOf(m.go)>=0 && m.from===cur){ const g={goto:1, rs:m.rs, ss:m.ss, sync:m.sync, open:m.open}; if(READY[m.go]) post(m.go,g); else PEND[m.go]=g; show(m.go); }
 });
-window.addEventListener('popstate',e=>{ const h=e.state; if(h&&h.hada&&IDS.indexOf(h.id)>=0){ goRoute({id:h.id, rs:h.rs, ss:h.ss, loc:h.loc!=null?h.loc:((h.k==='1,0'&&h.stab!=null)?'stab='+h.stab:'')}); return; } goRoute(routeOf(location.hash)||HOME()); });   // 주소 창을 직접 고쳐도 여기로(잘못되면 첫 화면)
+window.addEventListener('popstate',e=>{ const h=e.state; if(h&&h.hada&&IDS.indexOf(h.id)>=0){ goRoute({id:h.id, rs:h.rs, ss:h.ss, loc:h.loc!=null?h.loc:((h.k==='2,0'&&h.stab!=null)?'stab='+h.stab:'')}); return; } goRoute(routeOf(location.hash)||HOME()); });   // 주소 창을 직접 고쳐도 여기로(잘못되면 첫 화면)
 // 관 선택(C-S02): 로그인 뒤 관이 여러 개일 때만(하나면 paint에서 바로 들어감). 고른 관을 모든 화면 틀의 관 칸(cur)으로 넘김. -1 = 전체 관
 const PH={0:${JSON.stringify(PHOTOS.uri(PHOTOS.main))},1:${JSON.stringify(PHOTOS.uri(PHOTOS.second))}};   // 관 번호 → 외관 사진(없는 관은 파랑 바탕)
 const PH0=Object.assign({},PH); Object.assign(PH,G.phOwn||{});   // 시제품: 올린 사진은 이 브라우저에만(실제: 서버 저장소 + 관 정보 '외관 사진' 칸)
