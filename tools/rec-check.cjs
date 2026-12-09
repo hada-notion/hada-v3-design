@@ -93,7 +93,7 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
     c = await cards(); ok("예정 상담은 목록 맨 위(예정 · 후속 필요 아래) · 지난 기록은 그 아래", c.length === 3 && /학생 상담/.test(c[0].t) && /예정/.test(c[0].t) && /예정 · 후속 필요/.test(await aTxt()) && /지난 기록/.test(await aTxt()), c[0] && c[0].t.slice(0, 80));
     await shot("rec-4-planned-pinned.png");
     // 5) 상담 메뉴
-    await go("consult"); await ev(H); await ev(`window.__h.click([...document.querySelectorAll('[role=tab]')].find(e => /^전체/.test(window.__h.txt(e))))`); await sleep(1000);
+    await go("cnstd"); await ev(H); await ev(`window.__h.click([...document.querySelectorAll('[role=tab]')].find(e => /^전체/.test(window.__h.txt(e))))`); await sleep(1000);
     const cons = await ev("document.body.innerText");
     ok("상담 메뉴에 두 상담(학부모 · 학생)이 같은 줄로 보임, 메모는 없음", /김서연 12\/8/.test(cons) && /김서연 12\/12/.test(cons) && !/생활/.test(cons) && /학부모/.test(cons) && /학생/.test(cons));
     ok("상담 메뉴 상태 탭: 예정 · 완료 · 후속 필요 · 취소", ["예정", "완료", "후속 필요", "취소"].every((t) => cons.includes(t)));

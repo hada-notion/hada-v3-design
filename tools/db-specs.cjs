@@ -15,7 +15,7 @@ module.exports = [
   { id: "files", file: "Files.dc.html", m: [0, 4], title: "자료실", tn: "파일", noun: "자료", unit: "개",
     tabs: ["운영 자료", "학습 자료"], cols: ["교과", "종류", "크기", "올린 사람", "올린 날"], date: ["올린 날"], sel: ["교과", "종류", "올린 사람"],
     rows: [] },
-  { id: "consult", x: ["rec-store.js", "consult-vals.js"], file: "Consult.dc.html", m: [2, 2], nav: { tab: '예정' }, title: "상담", tn: "상담", noun: "상담", unit: "건",
+  { id: "consult", x: ["rec-store.js", "consult-vals.js"], file: "Consult.dc.html", m: [2, 2], nav: { tab: '후속 필요' }, title: "상담", tn: "상담", noun: "상담", unit: "건",
     tabs: ["예정", "완료", "후속 필요", "취소"], cols: ["학생", "날짜", "방식", "쓴 사람", "대상", "종류"], date: ["날짜"], sel: ["학생", "방식", "대상", "종류"],
     rows: [] },
   { id: "report", file: "Reports.dc.html", m: [2, 3], title: "보고·안내", tn: "보고·안내", noun: "보고서", unit: "건",
