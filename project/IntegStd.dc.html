@@ -3305,7 +3305,7 @@ class Component extends DCLogic {
   //   키 값은 서버가 절대 돌려주지 않음 → 화면도 저장하지 않고 끝 4자리만(localStorage 'hada-v3-integ')
   SPEC() { return this._spec || (this._spec = {
     noun: '연동', unit: '개', tn: '연동', noBulk: true,
-    aside: { label: '연동 상세 서랍', tabs: ['정보', '키 받는 곳'], em: (r, c, tab) => (tab === '키 받는 곳' ? this.igEm(r) : null), head: (r) => ({ info: [r.status, r.tailT, r.svc] }), blocks: (r, c) => this.igBlocks(r, c) },
+    aside: { label: '연동 상세 서랍', tabs: ['정보', '키 받는 곳'], em: (r, c, tab) => (tab === '키 받는 곳' ? this.igEm(r) : null), head: (r) => ({ info: [r.stT, r.tailT, r.svc] }), blocks: (r, c) => this.igBlocks(r, c) },
     view: 0,
     tabs: [
       { label: '안 넣음', status: '안 넣음', color: '#6B6962', empty: { how: '모든 연동에 키를 넣었습니다', go: [] } },
@@ -3318,7 +3318,7 @@ class Component extends DCLogic {
     manual: { label: '연동 매뉴얼', at: [8, 3] },
     addTip: '연동 종류는 정해져 있습니다', mvText: '줄 메뉴에서 키를 넣습니다', cardNote: '상태 색 표지',
     rows: () => this.igRows(),
-    cover: (r) => this.igC()[r.status],
+    cover: (r) => this.igC()[r.stT],
     hooks: {
       addRow: () => this.notice('연동 종류는 정해져 있습니다 — 줄 메뉴에서 키를 넣습니다'), newRow: () => ({}),
       endNew: (st) => { if (st) this.setState(st); }, edBuild: () => null, edCommit: () => this.setState({ ed: null }),
@@ -3332,7 +3332,7 @@ class Component extends DCLogic {
         { label: '지우기', sub: '키만 지움', d: 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6', pick: () => this.igClear(r) }] : []),
     rowAct: () => {},
     cols: [
-      { name: '상태', type: 'sel', badge: true, get: (r) => r.status, chip: (r) => this.igC()[r.status] },
+      { name: '상태', type: 'sel', badge: true, get: (r) => r.stT, chip: (r) => this.igC()[r.stT] },
       { name: '키', type: 'text', get: (r) => r.tailT },
       { name: '마지막 시험', type: 'text', get: (r) => r.testT },
       { name: '오류', type: 'text', get: (r) => r.err },
@@ -3342,23 +3342,23 @@ class Component extends DCLogic {
     xcols: [],
     list: { pre: '', badge: (r) => (r.status === '시험 실패' ? ['시험 실패', '#FBE3E1'] : null) }
   }); }
-  igC() { return { '넣음': ['#DDF1E3', '#1E6B3A'], '안 넣음': ['#EFEEEB', '#6B6962'], '시험 실패': ['#FBE3E1', '#B4231F'] }; }
+  igC() { return { '넣음': ['#DDF1E3', '#1E6B3A'], '서버 키로 쓰는 중': ['#E1EAFB', '#2349A3'], '안 넣음': ['#EFEEEB', '#6B6962'], '시험 실패': ['#FBE3E1', '#B4231F'] }; }
   igMe() { return '강하다'; }
   // 연동 종류(정해져 있음) — 키 받는 곳 안내 자리
   igKinds() { return [
     { id: 'neis', name: '학사일정 · 학교 정보', svc: '나이스 교육정보 개방 포털', use: '학사일정 · 학교 찾기', min: 20,
       how: [['가입', 'open.neis.go.kr에 학원 이름으로'], ['인증키 신청', '마이페이지 › 인증키 신청 · 목적 "학원 학사일정"'], ['붙여 넣기', '받은 키를 [키 넣기]에 붙여 넣고 [시험]']] },
-    { id: 'nl', name: '도서 검색', svc: '국립중앙도서관 서지정보', use: '교재 찾기 · 등록', min: 20,
-      how: [['인증키 신청', 'nl.go.kr Open API › 인증키 신청'], ['서비스 고르기', '"ISBN 서지정보" — 승인까지 하루쯤'], ['붙여 넣기', '받은 키를 [키 넣기]에 붙여 넣고 [시험]']] }]; }
+    { id: 'nl_cert', name: '도서 검색', svc: '국립중앙도서관 서지정보', use: '교재 찾기 · 등록', min: 20,
+      how: [['인증키 신청', 'nl.go.kr/seoji 서지정보 유통지원시스템'], ['서비스 고르기', 'Open API › ISBN 서지정보 인증키'], ['붙여 넣기', '받은 키를 [키 넣기]에 붙여 넣고 [시험]']] }]; }
   // 저장 = { [id]: { tail, by, at, testAt, ok:true|false|null, err } } — 키 값은 남기지 않음(서버도 돌려주지 않음)
   igL() { try { const v = JSON.parse(localStorage.getItem('hada-v3-integ') || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
   igSave(M) { try { localStorage.setItem('hada-v3-integ', JSON.stringify(M)); } catch (e) {} }
   igWhen(at) { const s = String(at || ''); return s.length >= 16 ? s.slice(0, 10).replace(/-/g, '.') + ' ' + s.slice(11, 16) : s.slice(0, 10).replace(/-/g, '.'); }
   igRows() { this.igUndoIn(); const M = this.igL();
-    return this.igKinds().map((k) => { const x = M[k.id] || null, set = !!(x && x.tail), status = !set ? '안 넣음' : x.ok === false ? '시험 실패' : '넣음';
-      return { k0: k.id, id: k.id, name: k.name, svc: k.svc, use: k.use, how: k.how, set, status, tail: set ? x.tail : '', tailT: set ? '••••' + x.tail : '없음',
+    return this.igKinds().map((k) => { const x = M[k.id] || null, set = !!(x && x.tail), fb = !set && !!(M.__fb || {})[k.id], status = set ? (x.ok === false ? '시험 실패' : '넣음') : fb ? '넣음' : '안 넣음', stT = !set && fb ? '서버 키로 쓰는 중' : status;   /* 서버 integrations: 넣음 = set · 시험 실패 = set && test_ok === false · 서버 키로 쓰는 중 = !set && fallback(넣음 탭) */
+      return { k0: k.id, id: k.id, name: k.name, svc: k.svc, use: k.use, how: k.how, set, fb, status, stT, tail: set ? x.tail : '', tailT: set ? '••••' + x.tail : fb ? '서버 키' : '없음',
         by: set ? x.by || '' : '', at: set ? x.at || '' : '', day: set ? String(x.at || '').slice(0, 10).replace(/-/g, '.') : '',
-        testT: set && x.testAt ? this.igWhen(x.testAt) + ' · ' + (x.ok === false ? '실패' : x.ok ? '통과' : '-') : set ? '아직 안 함' : '', err: set && x.ok === false ? x.err || '' : '' }; }); }
+        testT: set && x.testAt ? this.igWhen(x.testAt) + ' · ' + (x.ok === false ? '실패' : x.ok ? '성공' : '-') : set ? '아직 안 함' : '', err: set && x.ok === false ? x.err || '' : '', note: set && x.note ? x.note : '' }; }); }
   igUndoIn() { const X = this.state.lx; if (!X || !X.__ig) return; const M = X.__ig, lx = Object.assign({}, X); delete lx.__ig; this.state.lx = lx; this.igSave(M); }
   igPut(M, t, undo) { const M0 = this.igL(), before = undo ? Object.assign(JSON.parse(JSON.stringify(this.state.lx || {})), { __ig: M0 }) : null; this.igSave(M); this.setState({ igRev: (this.state.igRev || 0) + 1, pop: null, mm: null }); this.notice(t, before); }
   // 작은 창(입력 가림 · 붙여넣기 · 확인) — 시안 전용 DOM 창(틀 대화상자 부품이 생기면 바꿈)
@@ -3382,15 +3382,15 @@ class Component extends DCLogic {
   // 키 넣기 = setIntegrationKey(키는 저장하지 않고 끝 4자리만) → 넣자마자 시험(testIntegrationKey)
   igKey(r) { this.setState({ pop: null, mm: null }); const k = this.igKinds().find((x) => x.id === r.id);
     this.igDlg({ title: r.name + ' 키 ' + (r.set ? '다시 ' : '') + '넣기', text: k.svc + '에서 받은 인증키를 붙여 넣습니다. 넣은 키는 다시 볼 수 없고 끝 4자리만 보입니다.' + (r.set ? ' 지금 키(••••' + r.tail + ')는 바뀝니다.' : ''), input: true, ok: '넣고 시험',
-      check: (v) => (!v ? '키를 붙여 넣습니다' : /\s/.test(v) ? '키 가운데에 빈칸이 있습니다 — 다시 복사해 붙여 넣습니다' : v.length < 8 ? '키가 너무 짧습니다 — 받은 키 전체를 붙여 넣습니다' : ''),
+      check: (v) => (!v ? '키를 붙여 넣습니다' : /^[A-Za-z0-9_-]{16,128}$/.test(v) ? '' : '키 꼴이 아님 — 영문 · 숫자 16~128자(띄어쓰기 없이)'),   /* 서버 setIntegrationKey 꼴 검사 · 거절 문구 그대로 */
       done: (v) => { const M = this.igL(), now = this.recNow(); M[r.id] = { tail: v.slice(-4), by: this.igMe(), at: now, testAt: null, ok: null, err: '' }; this.igSave(M); this.igTest(Object.assign({}, r, { set: true }), v, true); } }); }
   // 시험 = 서버가 그 서비스에 한 번 물어봄(시안: 키 길이로 통과 · 실패를 흉내) — 실패면 오류 문구를 그대로
   igTest(r, v, fresh) { this.setState({ pop: null, mm: null }); const M = this.igL(), x = M[r.id]; if (!x) return; const k = this.igKinds().find((y) => y.id === r.id);
-    const ok = v != null ? v.length >= k.min : x.ok !== false; x.testAt = this.recNow(); x.ok = ok; x.err = ok ? '' : '인증키가 맞지 않습니다';
-    this.igPut(M, (fresh ? r.name + ' 키를 넣었습니다 · ' : r.name + ' ') + (ok ? '시험 통과' : '시험 실패 — 인증키가 맞지 않습니다 · ' + k.svc + '에서 받은 키 전체를 다시 넣습니다')); }
+    const ok = v != null ? v.length >= k.min : x.ok !== false; x.testAt = this.recNow(); x.ok = ok; x.note = ok ? '성공' : ''; x.err = ok ? '' : (r.id === 'neis' ? '나이스가' : '국립중앙도서관이') + ' 키를 받지 않음';   /* 서버 test_note 문구(— 키를 확인해 주세요는 알림에) */
+    this.igPut(M, (fresh ? r.name + ' 키를 넣었습니다 · ' : r.name + ' ') + (ok ? '시험 성공' : '시험 실패 — ' + (r.id === 'neis' ? '나이스가' : '국립중앙도서관이') + ' 키를 받지 않음 — 키를 확인해 주세요')); }
   // 지우기 = clearIntegrationKey — 키는 되살릴 수 없음(서버도 지운 키를 모름) → 확인 창
   igClear(r) { this.setState({ pop: null, mm: null });
-    this.igDlg({ title: r.name + ' 키 지우기', text: '키(••••' + r.tail + ')를 지우면 다음 기능이 멈춥니다 — ' + r.use + '. 지운 키는 되살릴 수 없어 다시 넣어야 합니다.', ok: '지우기', red: true,
+    this.igDlg({ title: r.name + ' 키 지우기', text: '키(••••' + r.tail + ')를 지우면 서버 키가 없을 때 ' + r.use + '이(가) 멈춰요. 지운 키는 되살릴 수 없어 다시 넣어야 합니다.', ok: '지우기', red: true,
       done: () => { const M = this.igL(); delete M[r.id]; this.igPut(M, r.name + ' 키를 지웠습니다 · 다시 쓰려면 [키 넣기]'); } }); }
   igInfo(d) { return [['서비스', d.svc], ['상태', d.status], ['키', d.tailT], ['마지막 시험', d.testT || '-'], ['오류', d.err || '-'], ['넣은 사람', d.by || '-'], ['넣은 때', this.igWhen(d.at) || '-'], ['쓰는 곳', d.use]]; }
   // 보조창 = 기본 정보(키 받는 곳은 탭)
