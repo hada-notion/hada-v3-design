@@ -1,7 +1,7 @@
   // ○__TITLE__ — 표준 표 페이지(261210 대표 "전부 옮기고"): 기본 틀 + 공용 표 + 메뉴 명세(tools/db-specs.cjs "__ID__"의 탭 · 열을 그대로). 데이터 = 예시 + 브라우저 저장(lx)
   //   tools/std/mkplain.cjs가 명세를 읽어 이 자리를 채움 — 명세를 고치면 다시 돌린다. 시제품은 줄이 비어 있고(서버에 연결하며 채움) 줄 추가 · 고치기 · 탭 옮기기 · 삭제 · 복제는 공용 표가 한다.
   PS() { return __PS__; }
-  SPEC() { return this._spec || (this._spec = (() => { const P = this.PS(), CS = (c) => Object.assign({ name: c.name, type: c.type, get: (r) => r[c.key], ph: c.name }, c.ro ? {} : { key: c.key }), C = ['#1E6B3A', '#2349A3', '#8A4A0B', '#6B6962', '#5B3499'];
+  SPEC() { return this._spec || (this._spec = (() => { const P = this.PS(), CS = (c) => { const o = Object.assign({ name: c.name, type: c.type, get: (r) => r[c.key], ph: c.name }, c.ro ? {} : { key: c.key }); if (this.plOpts) Object.defineProperty(o, 'opts', { enumerable: true, get: () => this.plOpts(c.name) || undefined }); return o; }, C = ['#1E6B3A', '#2349A3', '#8A4A0B', '#6B6962', '#5B3499'];
     return {
     noun: P.noun, unit: P.unit, tn: P.tn,
     aside: { label: P.noun + ' 상세 서랍', tabs: ['정보'], em: () => null, head: (r) => ({ info: [r.status].concat(P.cols.slice(0, 2).map((c) => r[c.key]).filter(Boolean)) }), blocks: (r, c) => this.plBlocks(r, c) },
@@ -19,13 +19,13 @@
     },
     print: { sens: /$^/, warn: '', sub: (d) => [d.status].concat(P.cols.slice(0, 2).map((c) => d[c.key]).filter(Boolean)), boxes: [['info', '기본 정보']],
       detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['상태', d.status]].concat(P.cols.map((c) => [c.name, d[c.key]])).map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] },
-    rowMenu: (r) => P.tabs.filter((t) => t !== r.status).map((t) => ({ label: t + '(으)로 옮기기', sub: '', d: 'M5 12h14M12 5l7 7-7 7', pick: () => this.plMove(r, t) })),
-    rowAct: () => {},
+    rowMenu: (r, go) => this.plRowMenu ? this.plRowMenu(r, go) : P.tabs.filter((t) => t !== r.status).map((t) => ({ label: t + '(으)로 옮기기', sub: '', d: 'M5 12h14M12 5l7 7-7 7', pick: () => this.plMove(r, t) })),
+    rowAct: (act, names, LX, D, who, R) => this.plRowAct ? this.plRowAct(act, names, LX, D, who, R) : null,
     cols: P.cols.map(CS),
     xcols: [],
     list: { pre: '', badge: () => null }
   }; })()); }
-  plData0() { const P = this.PS(); if (this.srcData0) return this.srcData0().map((x) => Object.assign({ k0: x.k0, name: x.name, status: x.status }, Object.fromEntries(P.cols.map((c) => [c.key, (x.f || {})[c.name] == null ? "" : (x.f || {})[c.name]])))); return (P.rows || []).map((a, i) => Object.assign({ k0: 'r' + i, name: a[0], status: a[1] }, Object.fromEntries(P.cols.map((c, j) => [c.key, a[j + 2] == null ? '' : a[j + 2]])))); }
+  plData0() { const P = this.PS(); if (this.srcData0) return this.srcData0().map((x) => Object.assign({ k0: x.k0, name: x.name, status: x.status }, x.x || {}, Object.fromEntries(P.cols.map((c) => [c.key, (x.f || {})[c.name] == null ? "" : (x.f || {})[c.name]])))); return (P.rows || []).map((a, i) => Object.assign({ k0: 'r' + i, name: a[0], status: a[1] }, Object.fromEntries(P.cols.map((c, j) => [c.key, a[j + 2] == null ? '' : a[j + 2]])))); }
   plData() {
     const X = this.state.lx || {}, del = X.del || {}, ED = X.ed || {}, MV = X.mv || {}, D = this.plData0(), P = this.PS();
     (X.add || []).forEach((a) => D.push(Object.assign({ status: P.tabs[0] }, a))); this.dupFix(D, X);
