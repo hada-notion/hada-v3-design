@@ -2920,7 +2920,7 @@ comp = new C({}); if (comp.componentDidMount) setTimeout(()=>comp.componentDidMo
 </script><script>
 (function(){
 const ID="staff", SKEY='hada-v3-screen-'+ID, VER=2, OWNER={"2,0":"stu","2,1":"enr","0,0":"dash","5,3":"dash","3,0":"cls","3,3":"attck","5,0":"feestd","0,1":"cal","2,6":"base","4,5":"base","6,3":"base","5,4":"bitem","7,1":"set","7,2":"set","7,3":"set","7,4":"set","8,0":"man","8,1":"man","8,2":"man","8,3":"man","0,2":"todo","0,3":"note","0,4":"files","2,2":"consult","2,3":"report","2,5":"sends","3,2":"lesson","3,4":"makeup","3,1":"tt","4,0":"lib","4,1":"prog","4,2":"slog","4,3":"routine","4,4":"exam","5,1":"bill","6,0":"staff","6,2":"leave","1,1":"base","1,2":"staff","1,3":"cls","1,4":"lib","1,5":"stu","1,6":"base","1,7":"bitem","1,8":"base"};
-const TRANS=["pop","prof","bell","pres","open","search","searchOn","tsOn","tsq","prOpen","prShow","menu","hm","mm","fm","colDrag","colRs","colDx","colSettle","colB","eDrag","eDy","eSettle","eB","dg","dgA","dgO","ex","undo","adding","plus","selMsg","showRes","anc","nwId","replyTo","rpick","csOn","csq","csi","vw","none","sel","key","cfg","ask","stack","mode","f_open","f_adding","nwu","nt","svK","atT","mkPop","mkAsk","flashNid","mv","cbFl","am","bk","flashSet","popAt","tHide","tmOpen","tocAt","mdT","cpop","drag","over","pdrag","pover","psel","psnap","rkSnap","hday","vTk","mvMenu","mvOpen","mvDlg","mvFx","mvTr","mvSend","mvAsk","mkSel","mkNew","mkPick","mkT","enrGo","enrV","nd","em","ie","ed","srvInv","srvInvE","srvStaff","srvRows","srvTr","srvTrE","srvE"], SYNC=["wide","side","chat","chatAuto","ctab","openId","added","draft","cs","rres","rexp","resolved"];
+const TRANS=["pop","prof","bell","pres","open","search","searchOn","fsq","fsi","tsOn","tsq","prOpen","prShow","menu","hm","mm","fm","colDrag","colRs","colDx","colSettle","colB","eDrag","eDy","eSettle","eB","dg","dgA","dgO","ex","undo","adding","plus","selMsg","showRes","anc","nwId","replyTo","rpick","csOn","csq","csi","vw","none","sel","key","cfg","ask","stack","mode","f_open","f_adding","nwu","nt","svK","atT","mkPop","mkAsk","flashNid","mv","cbFl","am","bk","flashSet","popAt","tHide","tmOpen","tocAt","mdT","cpop","drag","over","pdrag","pover","psel","psnap","rkSnap","hday","vTk","mvMenu","mvOpen","mvDlg","mvFx","mvTr","mvSend","mvAsk","mkSel","mkNew","mkPick","mkT","enrGo","enrV","nd","em","ie","ed","srvInv","srvInvE","srvStaff","srvRows","srvTr","srvTrE","srvE"], SYNC=["wide","side","chat","chatAuto","ctab","openId","added","draft","cs","rres","rexp","resolved"];
 const send=(m)=>{ try{ parent.postMessage(Object.assign({hada:1,from:ID},m),'*'); }catch(e){} };
 /* 주소 바로가기: 화면 첫 값(BASE)을 저장값을 덮기 전에 잡아 둠 — 주소에 없는 키는 이 값, 있는 키는 주소 값 */
 const LOC=["stab","tab","dtab","sTab","mTab","per","pm","view","a","dayOff","months","row","aside","none","stack","lesson","clsSel","drill","sel"], BASE=JSON.parse(JSON.stringify((()=>{ const o={}; LOC.forEach(k=>{ if(comp.state[k]!==undefined) o[k]=comp.state[k]; }); return o; })()));
@@ -2987,8 +2987,10 @@ const mark=()=>{ if(ID==="frame"||ID==="tdck"){ document.body.dataset.built='1';
 if(ID==='stats'){
   const o2=comp.renderVals.bind(comp); comp.renderVals=function(){ const v=o2(), L=comp.state.stuTL; if(L&&Array.isArray(v.stuTabs)) v.stuTabs=v.stuTabs.map((t,i)=>Object.assign({},t,{label:L[i]||t.label})); return v; };
   document.addEventListener('click',e=>{ const b=e.target.closest('[role="tablist"][aria-label="학생 보기"] [role="tab"]'); if(!b) return; const i=[...b.parentNode.querySelectorAll('[role="tab"]')].indexOf(b); if(i<0||i===5) return; e.stopPropagation();
-    const st=comp.state, sync={stab:i}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); send({go:'stu', rs:1, ss:0, sync}); },true);
+    const st=comp.state, sync={stab:i}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); send({go:'stu', rs:2, ss:0, sync}); },true);
 }
+/* 아직 화면이 없는 칸(built 0): 화면이 붙이는 셋째 경로(탭 이름)를 떼고 '묶음 › 칸'만(대표 261209 범위 8) */
+if(ID!=='frame'&&ID!=='tdck'){ const o3=comp.renderVals.bind(comp); comp.renderVals=function(){ const v=o3(), st=comp.state; if(!CH(st)&&!OWNER[st.rs+','+st.ss]&&typeof v.crumbA==='string'&&v.crumbA.indexOf(' › ')>0){ const p=v.crumbA.split(' › '); v.crumbA=p[0]; v.crumbB=p[1]; v.cbBg='transparent'; } return v; }; }
 /* 좁은 폭 A안(대표 261208): 보조창(본문 안 aside)을 뺀 본문이 FITMIN보다 좁으면 채팅을 아이콘 줄로 접고(chatAuto),
    보조창이 닫히거나 넓어지면 다시 폄. 접힌 채팅을 사람이 다시 열면 보조창을 열고 닫기 전까지 그대로 둠. 모든 화면 같은 규칙 */
 const FITMIN=680; let fitT=null, userOpen=false, lastDw=false;
@@ -3050,9 +3052,10 @@ document.addEventListener('keydown',e=>{ if(e.ctrlKey||e.metaKey||e.altKey||e.is
 /* 사이드 메뉴 아래 [메뉴 편집] = 설정 > DB 관리 > 메뉴 편집 탭(대표 261208) */
 document.addEventListener('click',e=>{ const b=e.target.closest('aside[aria-label="사이드 메뉴"] button'); if(!b || b.textContent.trim()!=='메뉴 편집') return; e.stopPropagation();
   const st=comp.state, sTab=Object.assign({}, st.sTab||{}, {4:1});
-  if(ID==='set'){ comp.setState({rs:6, ss:4, sTab}); return; }
-  const sync={}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); sync.sTab=sTab; lastKey='6,4'; send({go:'set', rs:6, ss:4, sync}); },true);
+  if(ID==='set'){ comp.setState({rs:7, ss:3, sTab}); return; }
+  const sync={}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); sync.sTab=sTab; lastKey='7,3'; send({go:'set', rs:7, ss:3, sync}); },true);
 window.addEventListener('message',e=>{ const d=e.data; if(!d||!d.hada||d.from) return;
+  if(d.key==='search'){ if(typeof comp.frSearchOpen==='function') comp.frSearchOpen(true); return; }   /* 껍데기에서 누른 Ctrl K(초점이 화면 밖일 때) */
   if('act' in d){ active=!!d.act; if(active){ lastAt=null; mark(); } }
   if('setCur' in d) comp.setState('f_cur' in comp.state ? {f_cur:d.setCur, f_open:false} : {cur:d.setCur, open:false});   // 관 칸: 틀 공용 화면은 f_cur, 학생 표 계열은 cur
   if(d.goto){ let o={}; if(typeof d.loc==='string'){ const q=locParse(d.loc); if(!q){ send({bad:1}); return; } LOC.forEach(k=>{ o[k]=k in BASE?JSON.parse(JSON.stringify(BASE[k])):undefined; }); Object.assign(o,q); }   /* 주소로 오면 '어디'는 주소 값만으로(저장값 무시) */
