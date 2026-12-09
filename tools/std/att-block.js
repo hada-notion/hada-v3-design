@@ -11,8 +11,9 @@
       { label: '오늘', status: '오늘', color: '#2F4FA8', empty: { how: '오늘 수업에 학생이 들어오면 출결 줄이 생깁니다', go: [{ menu: [3, 2], label: '수업 일정에서 학생 넣기' }] } },
       { label: '지난', status: '지난', color: '#6B6962', empty: { how: '지난 수업 출결이 여기로 옵니다', go: [{ tab: '오늘', label: '오늘 출결 보러 가기' }] } }],
     manual: { label: '출결 매뉴얼', at: [8, 1] },
-    perm: { make: { v: '불가', why: '출결은 수업에서 생깁니다 — 수업에 학생을 넣으면 출결 줄이 생깁니다', go: { label: '수업 일정에서 만들기 →', menu: ['수업', '수업 일정'] } },   // 서버 32판 tables 답 꼴 그대로(예시 = 강사 · attendances) — 실제는 로그인한 사람마다 서버가 줌
-      edit: { v: '일부', why: '맡은 반 출결만 고칩니다' }, trash: { v: '불가', why: '출결은 지우지 않습니다 — 결석이나 미체크로 바꿉니다' }, trashKind: 'none' },
+    // 서버 tables 답 그대로(서버 124b73c · 대표 확정 261209 — 예시 = 강사 · attendances, 원장 · 실장은 make · trash 가능) — 실제는 로그인한 사람마다 서버가 줌. make go는 모든 역할이 받음(goAlways)
+    perm: { make: { v: '일부', why: '만들 수 없는 줄 — 맡은 가지가 아님 — 읽기만', go: { label: '수업에서 만들기 →', menu: ['수업', '수업 일정'] } },
+      edit: { v: '일부', why: '맡은 가지가 아님 — 읽기만' }, trash: { v: '일부', why: '지울 수 없는 줄이에요(이미 지웠거나 권한 없음).' }, trashKind: 'trash', cascade: ['learning_records', 'test_scores', 'homework_checks', 'routine_checks'] },
     addTip: '출결은 수업에서 생깁니다', mvText: '출결은 수업에서 생깁니다', cardNote: '출결 상태 색 표지',
     rows: () => this.attData(),
     cover: (r) => (this.attSt().find((s) => s.v === r.att) || { c: ['#EFEEEB', '#4A4842'] }).c.slice(0, 2),
