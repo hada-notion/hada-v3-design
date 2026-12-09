@@ -47,9 +47,8 @@
   }
   progData() {
     const X = this.state.lx || {}, del = X.del || {}, ED = X.ed || {}, MV = X.mv || {}, D = this.progData0();
-    (X.dup || []).forEach((d) => { const i = D.findIndex((r) => r.name === d.src); if (i >= 0) D.splice(i + 1, 0, Object.assign({}, D[i], { k0: 'dup:' + d.name, name: d.name })); });
-    (X.add || []).forEach((a) => D.push(Object.assign({ status: '진행 중' }, a)));
-    return D.filter((r) => (r.nid ? !del['nid:' + r.nid] : !del[r.name])).map((r) => { const k = this.rowKey(r), o = ED[k], st = MV[k]; return (o || st) ? Object.assign({}, r, o || {}, st ? { status: st } : {}) : r; });
+    (X.add || []).forEach((a) => D.push(Object.assign({ status: '진행 중' }, a))); this.dupFix(D, X);
+    return D.filter((r) => !this.isDel(r, del)).map((r) => { const k = this.rowKey(r), o = ED[k], st = MV[k]; return (o || st) ? Object.assign({}, r, o || {}, st ? { status: st } : {}) : r; });
   }
   // 추가 = 지금 탭(끝남이면 진행 중)에 '새 진도' 한 줄을 바로 넣고 보조창을 엶
   progAdd() {

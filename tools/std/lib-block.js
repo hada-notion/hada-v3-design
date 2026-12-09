@@ -47,10 +47,9 @@
   }
   libData() {
     const X = this.state.lx || {}, del = X.del || {}, ED = X.ed || {}, MV = X.mv || {}, D = this.libData0();
-    (X.dup || []).forEach((d) => { const i = D.findIndex((r) => r.name === d.src); if (i >= 0) D.splice(i + 1, 0, Object.assign({}, D[i], { k0: 'dup:' + d.name, name: d.name })); });
-    (X.add || []).forEach((a) => D.push(Object.assign({ status: '쓰는 중' }, a)));
+    (X.add || []).forEach((a) => D.push(Object.assign({ status: '쓰는 중' }, a))); this.dupFix(D, X);
     const IMG = X.img || {}, ICO = X.ico || {};
-    return D.filter((r) => (r.nid ? !del['nid:' + r.nid] : !del[r.name])).map((r) => { const k = this.rowKey(r), o = ED[k], st = MV[k], im = IMG[k], ic = ICO[k]; return (o || st || im || ic) ? Object.assign({}, r, o || {}, st ? { status: st } : {}, im ? { img: im } : {}, ic ? { icon: ic } : {}) : r; });
+    return D.filter((r) => !this.isDel(r, del)).map((r) => { const k = this.rowKey(r), o = ED[k], st = MV[k], im = IMG[k], ic = ICO[k]; return (o || st || im || ic) ? Object.assign({}, r, o || {}, st ? { status: st } : {}, im ? { img: im } : {}, ic ? { icon: ic } : {}) : r; });
   }
   // 아이콘 고르기(공용 표 hooks.icoSet — 'book' 같은 모양 이름 · 'img' 표지 그림 · '' 처음 모양) · 되돌리기 가능
   libIco(r, k) { const S = this.state, before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), key = this.rowKey(r); LX.ico = Object.assign({}, LX.ico || {});
