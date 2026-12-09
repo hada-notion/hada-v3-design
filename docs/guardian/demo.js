@@ -71,6 +71,42 @@
     '2026-12': [{ class: A, memo: '2-5 닮음의 활용 → 기말 범위 총정리(12.14–) → 서술형 모의 테스트' }, { class: B, memo: '관계대명사 정리 · 기말 서술형 대비 (12.18까지)' }],
     '2026-11': [{ class: A, memo: '2-3 닮음의 응용 · 2-4 평행선과 선분의 길이의 비' }]
   };
+  // 판 39 값(서버-요청 3 · 4): 날짜별 출결 · 진도 units/current/completed_on
+  var UNITS = {}; UNITS[BOOK] = 15; UNITS[BOOK0] = 12;
+  R.forEach(function (r) {
+    if (r.cycle === '일일') return;
+    r.summary.출결 = R.filter(function (d) { return d.cycle === '일일' && d.class === r.class && d.from >= r.from && d.from <= r.to; }).map(function (d) { return { date: d.from, 결과: d.summary.결과 }; });
+    r.summary.진도.forEach(function (x) { var u = UNITS[x.title]; if (u) { x.units = u; x.current = Math.round(x.진도 * u / 100); x.completed_on = x.진도 === 100 ? '2026-10-30' : null; } });
+  });
+  function trendOf(r) { // 판 39 trend — 그 반 최근 6달(월간) · 4주(주간), 보낸 보고서 값만
+    function cav(x) { var a = (x.summary.평가 || []).map(function (z) { return z.avg; }).filter(function (z) { return z != null; }); return a.length ? Math.round(a.reduce(function (s, z) { return s + z; }, 0) / a.length * 10) / 10 : null; }
+    var p = r.from.split('-'), mo = [], wk = [];
+    for (var k = 5; k >= 0; k--) { var y = +p[0], m = +p[1] - k; while (m < 1) { m += 12; y--; } var f = ds(y, m, 1), t = add(ds(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1, 1), -1), hit = R.filter(function (x) { return x.cycle === '월간' && x.class === r.class && x.from === f; })[0];
+      mo.push({ from: f, to: t, report: hit ? hit.id : null, avg: hit ? hit.summary.평가평균 : null, class_avg: hit ? cav(hit) : null }); }
+    var d0 = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])), mon = add(r.from, -((d0.getUTCDay() + 6) % 7));
+    for (var j = 3; j >= 0; j--) { var wf = add(mon, -7 * j), w = R.filter(function (x) { return x.cycle === '주간' && x.class === r.class && x.from === wf; })[0];
+      wk.push({ from: wf, to: add(wf, 6), report: w ? w.id : null, avg: w ? w.summary.평가평균 : null, class_avg: w ? cav(w) : null }); }
+    return { 월: mo, 주: wk };
+  }
+  function old(x) { var c = JSON.parse(JSON.stringify(x)); delete c.summary.출결; (c.summary.진도 || []).forEach(function (z) { delete z.units; delete z.current; delete z.completed_on; }); return c; }
+  // 수강료 · 영수증(5-15 feeView · receiptView)
+  var RC = { a: '00000000-0000-4000-8000-00000000f001', b: '00000000-0000-4000-8000-00000000f002', c: '00000000-0000-4000-8000-00000000f003', x: '00000000-0000-4000-8000-00000000f004' };
+  var MEMO = '입금 계좌: 예시은행 000-000000-00-000 (예금주 하다학원)\n학생 이름으로 넣어 주세요.';
+  var FEE = { academy: '하다학원(예시)', branch: { name: '본관', phone: '02-000-0000' }, student: S, today: '2026-12-09', top: '💰 남은 금액 380,000원', left: 380000, back: 0, months: [
+    { month: '2026-12', due: 380000, got: 0, left: 380000, back: 0, state: '미납', due_on: '2026-12-10', overdue: false, note: null, memo: MEMO,
+      classes: [{ class: A, total: 280000, paid: 0, left: 280000, lines: [{ what: '교습비', amount: 260000 }, { what: '교재 ' + BOOK, amount: 20000 }] }, { class: B, total: 100000, paid: 0, left: 100000, lines: [{ what: '교습비', amount: 120000 }, { what: '이번 달 할인 (형제)', amount: -20000 }] }], payments: [] },
+    { month: '2026-11', due: 380000, got: 380000, left: 0, back: 0, state: '완납', due_on: '2026-11-10', overdue: false, note: null, memo: MEMO,
+      classes: [{ class: A, total: 260000, paid: 260000, left: 0, lines: [{ what: '교습비', amount: 260000 }] }, { class: B, total: 120000, paid: 120000, left: 0, lines: [{ what: '교습비', amount: 120000 }] }],
+      payments: [{ on: '2026-11-05', class: A, what: '결제', amount: 260000, method: '카드', receipt_no: '2026-0041', receipt: RC.a, canceled: false }, { on: '2026-11-05', class: B, what: '결제', amount: 120000, method: '계좌이체', receipt_no: '2026-0042', receipt: RC.b, canceled: false }] },
+    { month: '2026-10', due: 260000, got: 260000, left: 0, back: 0, state: '완납', due_on: '2026-10-10', overdue: false, note: null, memo: null,
+      classes: [{ class: A, total: 260000, paid: 260000, left: 0, lines: [{ what: '교습비', amount: 260000 }] }],
+      payments: [{ on: '2026-10-06', class: A, what: '결제', amount: 260000, method: '카드', receipt_no: '2026-0030', receipt: RC.x, canceled: true }, { on: '2026-10-06', class: A, what: '결제 취소', amount: -260000, method: null, receipt_no: null, receipt: null, canceled: false }, { on: '2026-10-07', class: A, what: '결제', amount: 260000, method: '카드', receipt_no: '2026-0031', receipt: RC.c, canceled: false }] }] };
+  var BR = { name: '본관', address: '서울시 예시구 예시로 00', phone: '02-000-0000', biz_no: '000-00-00000', owner_name: '하다(예시)' };
+  var RCP = {};
+  RCP[RC.a] = { ok: true, canceled: false, receipt_no: '2026-0041', paid_on: '2026-11-05', method: '카드', student: S, subject: '수학', class: A, month: '2026-11-01', period_from: '2026-11-01', period_to: '2026-11-30', tuition: 260000, others: 0, total: 260000, outside: null, academy: '하다학원(예시)', branch: BR, seal_url: null };
+  RCP[RC.b] = { ok: true, canceled: false, receipt_no: '2026-0042', paid_on: '2026-11-05', method: '계좌이체', student: S, subject: '영어', class: B, month: '2026-11-01', period_from: '2026-11-01', period_to: '2026-11-30', tuition: 120000, others: 0, total: 120000, outside: null, academy: '하다학원(예시)', branch: BR, seal_url: null };
+  RCP[RC.c] = { ok: true, canceled: false, receipt_no: '2026-0031', paid_on: '2026-10-07', method: '카드', student: S, subject: '수학', class: A, month: '2026-10-01', period_from: '2026-10-01', period_to: '2026-10-31', tuition: 240000, others: 20000, total: 260000, outside: '교재비 15,000원은 영수증 밖(학원 확인서)', academy: '하다학원(예시)', branch: BR, seal_url: null };
+  RCP[RC.x] = { ok: true, canceled: true, note: '취소된 결제', receipt_no: '2026-0030', paid_on: '2026-10-06', student: S };
   var GONE = { status: 404, body: { ok: false, why: '링크가 꺼졌습니다 — 학원에 문의' } };
   function live() { return R.slice().sort(function (a, b) { return a.from < b.from ? 1 : a.from > b.from ? -1 : (a.sent_at < b.sent_at ? 1 : -1); }); }
   window.HADA_GUARDIAN_DEMO = function (q) {
@@ -94,9 +130,14 @@
     if (q.op === 'reportView') {
       var all = live(), r = q.report ? all.filter(function (x) { return x.id === q.report; })[0] : all.slice().sort(function (a, b) { return a.sent_at < b.sent_at ? 1 : -1; })[0];
       if (!r) return GONE;
-      return { status: 200, body: { ok: true, report: { id: r.id, cycle: r.cycle, from: r.from, to: r.to, student: S, class: r.class, summary: r.summary, memo: r.memo, class_memo: r.class_memo, sent_at: r.sent_at },
-        list: all.map(function (x) { return { id: x.id, cycle: x.cycle, from: x.from, to: x.to, class: x.class }; }) } };
+      var isOld = q.t === 'old', rr = isOld ? old(r) : r;
+      var body = { ok: true, report: { id: r.id, cycle: r.cycle, from: r.from, to: r.to, student: S, class: r.class, summary: rr.summary, memo: r.memo, class_memo: r.class_memo, sent_at: r.sent_at },
+        list: all.map(function (x) { var o = { id: x.id, cycle: x.cycle, from: x.from, to: x.to, class: x.class }; if (!isOld) { o.sent_at = x.sent_at; o.결과 = x.cycle === '일일' ? x.summary.결과 : null; } return o; }) };
+      if (!isOld) body.trend = trendOf(r);
+      return { status: 200, body: body };
     }
+    if (q.op === 'feeView') { var F = JSON.parse(JSON.stringify(FEE)); F.ok = true; F.open = q.month && F.months.some(function (m) { return m.month === q.month; }) ? q.month : null; return { status: 200, body: F }; }
+    if (q.op === 'receiptView') return RCP[q.receipt] ? { status: 200, body: RCP[q.receipt] } : GONE;
     if (q.op === 'letterView') {
       var months = Object.keys(LETTERS).sort().reverse(), mo = q.month || months[0];
       if (q.month && !LETTERS[mo] && !PLANS[mo]) return GONE;

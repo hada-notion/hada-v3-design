@@ -10,7 +10,8 @@
   학부모 화면(v3) — 로그인 없이 링크 열쇠(?t=) 하나로 그 학생 · 그 관의 보낸 보고서 · 가정통신문을 읽기만.
   서버: academy-guardian (academy-management-v3 docs/화면-창구-연결.md 5장 보고서 · 5-15) — reportView · letterView.
   시안: work\하다-학원관리\과제\261209-보고서3.0시안\결과\보고서-시안.html 4판(대표 261209 확정). 부품: C-P29 · C-P35 · C-P37.
-  링크: ?t=<열쇠>&open=report-<id> | letter-YYYY-MM. 예시 데이터: ?demo=1(서버를 부르지 않음 — demo.js).
+  링크: ?t=<열쇠>&open=report-<id> | letter-YYYY-MM | fee-YYYY-MM. 예시 데이터: ?demo=1(서버를 부르지 않음 — demo.js).
+  수강료 · 영수증 = feeView · receiptView(5-15, 대표 261209 학부모 화면 하나로). 판 39 값(list 결과 · trend · 출결 · 진도 units)이 있으면 쓰고, 없는 옛 보고서는 화면이 모아 만듦.
   서버에 아직 없는 값(work\…\261209-학부모화면코드\결과\서버-요청.md)은 화면이 보낸 보고서를 모아 만들거나 빼 둠.
 -->
 <style>
@@ -59,6 +60,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .st-t.big{font-size:15px;height:30px;padding:0 12px;border-radius:15px}
 .ok{background:var(--okb);color:var(--okc)}.late{background:var(--lab);color:var(--lac)}.ab{background:var(--abb);color:var(--abc)}
 .nt{background:var(--hv);color:var(--tx2);border:1px solid var(--ln2)}
+.st-t.sm{height:18px;font-size:10px;padding:0 6px}
 .mk{flex:none;display:inline-flex;align-items:center;height:20px;border-radius:5px;padding:0 6px;font-size:11px;font-weight:700;background:var(--mkb);color:var(--mkc);white-space:nowrap}
 .mk.g{background:var(--hv);color:var(--tx2)}.mk.ac{background:#E6EDFB;color:var(--bd)}
 .nc{border:1px solid var(--ln);border-radius:12px;padding:12px 14px;margin-bottom:8px}
@@ -160,6 +162,20 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .msg b{display:block;font-size:16px;margin-bottom:6px}.msg span{font-size:13px;color:var(--tx2)}
 .load{padding:60px 0;text-align:center;font-size:13px;color:var(--tx3)}
 .back{font-size:13px;color:var(--tx2);margin:-6px 0 10px;display:inline-flex;align-items:center;gap:2px}
+.fsum{border:1px solid var(--ln);border-radius:12px;padding:14px;margin-bottom:14px}
+.fsum .k{font-size:12px;color:var(--tx2)}.fsum .v{font-size:28px;font-weight:700;letter-spacing:-.5px;margin-top:2px}
+.fsum .v.ok{font-size:22px;color:var(--okc)}.fsum .s{font-size:12px;color:var(--tx2);margin-top:4px}
+.fm{border:1px solid var(--ln);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.fm .mh{display:flex;align-items:center;gap:8px;width:100%;padding:12px 14px;text-align:left}
+.fm .mh .t{flex:1;min-width:0}.fm .mh b{font-size:15px;display:block}.fm .mh .t div{font-size:12px;color:var(--tx2);margin-top:2px}
+.fm .fb{padding:0 14px 12px;border-top:1px solid var(--ln)}
+.kv{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0}.kv.mn{color:var(--tx2);font-size:12px}
+.fc{padding:10px 0;border-bottom:1px solid #F2F1EE}
+.fsh{font-size:12px;color:var(--tx2);margin:12px 0 2px;font-weight:700}
+.rcp{width:100%;border-collapse:collapse;font-size:13px}
+.rcp td{padding:8px 4px;border-bottom:1px solid var(--ln)}.rcp td:first-child{color:var(--tx2);width:96px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;height:44px;border:1px solid var(--ln2);border-radius:10px;font-size:14px;font-weight:700;margin-top:12px;color:var(--tx);text-decoration:none}
+@media print{.hd,.back,.noprint{display:none!important}#app{box-shadow:none!important;max-width:none}body{background:#fff}}
 </style>
 </head>
 <body>
@@ -171,7 +187,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   var q = new URLSearchParams(location.search);
   var T = q.get('t') || '', DEMO = q.get('demo') === '1', OPEN = q.get('open') || '';
   var app = document.getElementById('app');
-  var S = { view: 'report', cycle: null, cls: null, rep: null, list: [], student: '', cache: {}, letter: null, calMonth: null, calDay: null, calTab: '출결', bookTab: '전체', chartMode: '막대', pop: null, hide: {}, seq: 0, partial: false, auto: false };
+  var S = { view: 'report', cycle: null, cls: null, rep: null, list: [], student: '', cache: {}, letter: null, calMonth: null, calDay: null, calTab: '출결', bookTab: '전체', chartMode: '막대', pop: null, hide: {}, seq: 0, partial: false, auto: false, trends: {}, fee: null, feeOpen: {}, feeMonth: null };
 
   // ---------- 작은 도구 ----------
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -190,6 +206,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   function addD(s, k) { var x = pd(s), t = new Date(Date.UTC(x.y, x.m - 1, x.d + k)); return t.toISOString().slice(0, 10); }
   function addM(ym, k) { var y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1 + k; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + '-' + ('0' + (m + 1)).slice(-2); }
   function tick() { return ++S.seq; }
+  function won(n) { n = num(n); return n == null ? '—' : (n < 0 ? '−' : '') + Math.abs(n).toLocaleString('ko-KR') + '원'; }
   function todayStr() { var k = new Date(Date.now() + 9 * 3600e3); return k.toISOString().slice(0, 10); }
   function num(v) { return v == null || v === '' || isNaN(+v) ? null : +v; }
   function f1(v) { return Math.round(v * 10) / 10; }
@@ -218,7 +235,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   function getReport(id) {
     if (id && S.cache[id]) return Promise.resolve(S.cache[id]);
     return call(id ? { op: 'reportView', report: id } : { op: 'reportView' }).then(function (j) {
-      S.cache[j.report.id] = j.report; S.list = j.list || S.list; S.student = j.report.student || S.student;
+      S.cache[j.report.id] = j.report; S.list = j.list || S.list; if (j.trend) S.trends[j.report.id] = j.trend; S.student = j.report.student || S.student;
       return j.report;
     });
   }
@@ -240,14 +257,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
   // ---------- 틀 ----------
   function head(title) {
-    var cls = classes(), many = cls.length > 1 && S.view !== 'letter';
-    var mid = S.view === 'letter' ? '<b>가정통신문</b>' : (many ? '<button class="pick' + (S.pop === 'cls' ? ' on' : '') + '" data-a="pop" data-v="cls"><b>' + esc(S.cls) + '</b>' + (S.pop === 'cls' ? CHEU : CHEV) + '</button>' : '<b>' + esc(S.cls || title || '') + '</b>');
+    var cls = classes(), many = cls.length > 1 && S.view !== 'letter' && S.view !== 'fee' && S.view !== 'rcp';
+    var mid = S.view === 'letter' ? '<b>가정통신문</b>' : S.view === 'fee' || S.view === 'rcp' ? '<b>수강료</b>' : (many ? '<button class="pick' + (S.pop === 'cls' ? ' on' : '') + '" data-a="pop" data-v="cls"><b>' + esc(S.cls) + '</b>' + (S.pop === 'cls' ? CHEU : CHEV) + '</button>' : '<b>' + esc(S.cls || title || '') + '</b>');
     var h = '<div class="hd"><span class="bc">' + (S.student ? esc(S.student) + ' › ' : '') + mid + '</span><button class="ic" data-a="pop" data-v="menu" aria-label="메뉴">' + MENU + '</button></div>';
     if (S.pop) h += '<div class="dim" data-a="pop" data-v=""></div>';
     if (S.pop === 'cls') h += '<div class="pop"><div class="ph2">' + esc(S.student) + ' 학생이 다니는 반</div>' + cls.map(function (c) {
       return '<button class="it' + (c.name === S.cls ? ' on' : '') + '" data-a="cls" data-v="' + esc(c.name) + '">' + esc(c.name) + '<span>' + esc(c.cycles.map(function (k) { return CYC[k]; }).join(' · ')) + ' 보고서</span></button>';
     }).join('') + '</div>';
-    if (S.pop === 'menu') h += '<div class="drawer">' + [['report', '보고서'], ['cal', '캘린더'], ['book', '교재'], ['letter', '가정통신문']].map(function (x) {
+    if (S.pop === 'menu') h += '<div class="drawer">' + [['report', '보고서'], ['cal', '캘린더'], ['book', '교재'], ['letter', '가정통신문'], ['fee', '수강료']].map(function (x) {
       return '<button class="' + (S.view === x[0] ? 'on' : '') + '" data-a="view" data-v="' + x[0] + '">' + x[1] + '</button>';
     }).join('') + '</div>';
     return h;
@@ -350,22 +367,23 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     if (r.cycle === '수료') h = '<div class="nc soft" style="margin-bottom:12px"><div class="who">수료 과정</div><p class="h">' + esc(s.과정 || '') + '</p><p>' + esc(dot(r.from)) + ' – ' + esc(dot(r.to)) + '</p></div>' + h;
     h += notes(r);
     if (!hT && series && r.cycle === '월간') h += chartHtml(series, r);
-    if (!hL && series && series.length > 1 && r.cycle === '월간') {
-      var last2 = series.filter(function (x) { return x.r && num(x.r.summary.과제이행률) != null && x.r.summary.과제 !== '0/0'; }).slice(-2);
+    if (!hL && r.cycle === '월간') {
+      var last2 = [next ? prev : null, r].filter(function (x) { return x && num(x.summary.과제이행률) != null && x.summary.과제 !== '0/0'; });
       if (last2.length) h += '<div class="cc"><div class="ch"><div class="t"><b>과제 이행</b><div class="s">달별 · 제출 / 내준 과제</div></div></div><div style="margin-top:12px">' + last2.map(function (x, i) {
-        var v = num(x.r.summary.과제이행률), on = i === last2.length - 1;
-        return '<div class="hrow"><span' + (on ? ' style="font-weight:700"' : '') + '>' + x.label + '</span><span>' + esc(x.r.summary.과제 || '') + '</span><span>' + v + '%</span></div><div class="hb"' + (on ? ' style="margin-bottom:0"' : '') + '><i style="width:' + v + '%;' + (on ? '' : 'background:var(--bl2)') + '"></i></div>';
+        var v = num(x.summary.과제이행률), on = i === last2.length - 1;
+        return '<div class="hrow"><span' + (on ? ' style="font-weight:700"' : '') + '>' + pd(x.from).m + '월</span><span>' + esc(x.summary.과제 || '') + '</span><span>' + v + '%</span></div><div class="hb"' + (on ? ' style="margin-bottom:0"' : '') + '><i style="width:' + v + '%;' + (on ? '' : 'background:var(--bl2)') + '"></i></div>';
       }).join('') + '</div></div>';
     }
     // 이번 기간 기록(주간 · 수료 — 날짜로 묶음). 출결 꼬리표는 서버 값이 생기면(서버-요청 3)
     var recs = (s.학습기록 || []), tests = (s.평가 || []), by = {};
     if (!hL) recs.forEach(function (x) { (by[x.date] = by[x.date] || []).push({ k: 'r', x: x }); });
     if (!hT) tests.forEach(function (x) { (by[x.date] = by[x.date] || []).push({ k: 't', x: x }); });
+    var att = {}; if (!hA) (s.출결 || []).forEach(function (x) { att[x.date] = x.결과; if (!by[x.date]) by[x.date] = []; }); // 판 39 날짜별 출결
     var ds = Object.keys(by).sort();
     if (ds.length && r.cycle !== '월간') {
       h += '<div class="sh">' + (r.cycle === '주간' ? '이번 주 기록' : '기록') + '<i>' + ds.length + '일</i></div><div class="dgs" style="margin-bottom:16px">' + ds.map(function (d) {
         var x = pd(d);
-        return '<div class="dg"><div class="dd"><b>' + x.m + '월 ' + x.d + '일</b><span>' + WD[x.w] + '요일</span></div><div class="rs">' + by[d].map(function (e) {
+        return '<div class="dg"><div class="dd"><b>' + x.m + '월 ' + x.d + '일</b><span>' + WD[x.w] + '요일</span>' + (att[d] ? '<div style="margin-top:4px">' + resTag(att[d]).replace(/st-t /g, 'st-t sm ') + '</div>' : '') + '</div><div class="rs">' + (by[d].length ? '' : '<div class="dr"><div class="m"><div>이날 기록 없음</div></div></div>') + by[d].map(function (e) {
           if (e.k === 'r') return '<div class="dr"><span class="bar" style="background:var(--bl)"></span><div class="m"><b>' + esc((e.x.content || e.x.title || '')) + (e.x.range ? ' · ' + esc(e.x.range) : '') + '</b><div>' + esc(e.x.title || '') + '</div></div></div>';
           return '<div class="dr"><span class="bar" style="background:#E8A55C"></span><div class="m"><b>' + esc(e.x.name) + '</b><div>' + (e.x.avg != null ? '반 평균 ' + esc(e.x.avg) + '점' : '테스트') + '</div></div><span style="font-size:13px;font-weight:700">' + (e.x.score == null ? '—' : esc(e.x.score) + '점') + '</span></div>';
         }).join('') + '</div></div>';
@@ -386,12 +404,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     }
     return out;
   }
+  function classAvg(r) { var a = (r.summary.평가 || []).map(function (z) { return num(z.avg); }).filter(function (z) { return z != null; }); return a.length ? f1(a.reduce(function (s, z) { return s + z; }, 0) / a.length) : null; }
   function chartHtml(series, r) {
-    var vals = series.map(function (x) { var s = x.r && x.r.summary; return s ? num(s.평가평균) : null; });
-    var avgs = series.map(function (x) {
-      var t = x.r && x.r.summary && x.r.summary.평가 || [], a = t.map(function (z) { return num(z.avg); }).filter(function (z) { return z != null; });
-      return a.length ? f1(a.reduce(function (s, z) { return s + z; }, 0) / a.length) : null;
-    });
+    var vals = series.map(function (x) { return x.v; }), avgs = series.map(function (x) { return x.a; });
     var hasAvg = avgs.some(function (x) { return x != null; }), showAvg = hasAvg && !S.hide.avg, showMe = !S.hide.me, last = series.length - 1;
     var h = '<div class="cc"><div class="ch"><div class="t"><b>테스트 점수</b><div class="s">달별 · 최근 6개월 · 점</div></div><div class="seg">' + ['막대', '선', '표'].map(function (k) {
       return '<button class="' + (S.chartMode === k ? 'on' : '') + '" data-a="chart" data-v="' + k + '">' + k + '</button>';
@@ -428,12 +443,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       if (my !== S.seq) return;
       S.rep = r; S.cls = r.class; S.cycle = r.cycle;
       if (r.cycle === '일일') { paint(top(r) + dailyHtml(r)); return; }
-      var need = [], pv = prevOf(r), series = r.cycle === '월간' ? monthSeries(r) : null;
+      var need = [], pv = prevOf(r), tr = (S.trends[r.id] || {}).월, series = null;
+      if (r.cycle === '월간') series = tr && tr.length ? tr.map(function (z) { return { label: pd(z.from).m + '월', v: num(z.avg), a: num(z.class_avg) }; }) : monthSeries(r); // 판 39 trend 아니면 지난 월간을 모음
       if (pv) need.push(pv);
-      if (series) series.forEach(function (x) { if (x.id && x.id !== r.id) need.push(x.id); });
+      if (series && !(tr && tr.length)) series.forEach(function (x) { if (x.id && x.id !== r.id) need.push(x.id); });
       return getMany(need).then(function () {
         if (my !== S.seq) return;
-        if (series) series.forEach(function (x) { x.r = x.id ? S.cache[x.id] || null : null; });
+        if (series && !(tr && tr.length)) series.forEach(function (x) { x.r = x.id ? S.cache[x.id] || null : null; x.v = x.r ? num(x.r.summary.평가평균) : null; x.a = x.r ? classAvg(x.r) : null; });
         paint(top(r) + periodHtml(r, pv ? S.cache[pv] : null, series));
       });
     }).catch(function (e) { if (my === S.seq) fail(e, id); });
@@ -450,12 +466,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     if (!S.calMonth) { var base = S.rep && S.rep.cycle === '일일' ? S.rep.from : (all.length ? all[all.length - 1].from : todayStr()); S.calMonth = base.slice(0, 7); }
     var inMonth = all.filter(function (x) { return x.from.slice(0, 7) === S.calMonth; });
     var my = tick(); loading();
-    getMany(inMonth.map(function (x) { return x.id; })).then(function () { if (my === S.seq) paint(calHtml(all, inMonth)); });
+    getMany(inMonth.filter(function (x) { return S.calTab === '과제' || x.결과 == null; }).map(function (x) { return x.id; })).then(function () { if (my === S.seq) paint(calHtml(all, inMonth)); });
   }
   function calHtml(all, inMonth) {
     var lo = all.length ? all[0].from.slice(0, 7) : S.calMonth, hi = all.length ? all[all.length - 1].from.slice(0, 7) : S.calMonth;
     var pv = S.calMonth > lo ? addM(S.calMonth, -1) : '', nx = S.calMonth < hi ? addM(S.calMonth, 1) : '';
-    var byDay = {}; inMonth.forEach(function (x) { var r = S.cache[x.id]; if (r) (byDay[x.from] = byDay[x.from] || []).push(r); });
+    var byDay = {}; inMonth.forEach(function (x) { var r = S.cache[x.id] || (x.결과 != null ? { id: x.id, from: x.from, class: x.class, summary: { 결과: x.결과 } } : null); if (r) (byDay[x.from] = byDay[x.from] || []).push(r); });
     var hwTab = S.calTab === '과제';
     var cnt = { ok: 0, late: 0, ab: 0, mk: 0, hw: 0, hwOk: 0 };
     Object.keys(byDay).forEach(function (d) { byDay[d].forEach(function (r) {
@@ -506,7 +522,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   function bookHtml(last, done, wk) {
     var prog = (last && last.summary.진도) || [], doneTitles = {};
     done.forEach(function (r) { doneTitles[r.summary.과정] = r; });
-    var items = prog.filter(function (x) { return !doneTitles[x.title]; }).map(function (x) { return { title: x.title, v: num(x.진도), done: num(x.진도) === 100 ? {} : null }; })
+    var items = prog.filter(function (x) { return !doneTitles[x.title]; }).map(function (x) { return { title: x.title, v: num(x.진도), units: num(x.units), cur: num(x.current), on: x.completed_on || null, done: num(x.진도) === 100 || x.completed_on ? {} : null }; })
       .concat(done.map(function (r) { return { title: r.summary.과정, v: 100, done: r }; }));
     var ing = items.filter(function (x) { return !x.done; }), fin = items.filter(function (x) { return x.done; });
     var show = S.bookTab === '진행 중' ? ing : S.bookTab === '완료' ? fin : items;
@@ -518,7 +534,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     else h += '<div class="vbs" style="margin-bottom:16px">' + show.map(function (x) {
       var r = x.done && x.done.id ? x.done : null;
       return '<div class="vb"><div class="cv">' + esc(String(x.title || '').slice(0, 2)) + '</div><div class="m"><b>' + esc(x.title) + (x.done ? ' <span class="st-t ok" style="height:20px;font-size:11px">✓ ' + (r ? '수료' : '완료') + '</span>' : '') + '</b>' +
-        (r ? '<div>' + esc(dot(r.from)) + ' – ' + esc(dot(r.to)) + '</div>' : '') +
+        (r ? '<div>' + esc(dot(r.from)) + ' – ' + esc(dot(r.to)) + '</div>' : x.on ? '<div>' + esc(md(x.on)) + ' 마침</div>' : '') +
+        (x.units ? '<div>' + (x.cur == null ? '—' : esc(x.cur)) + ' / ' + esc(x.units) + '단원</div>' : '') +
         '<div class="tr"><span class="tk"><i style="width:' + (x.v || 0) + '%;' + (x.done ? 'background:var(--okc)' : '') + '"></i></span><span class="vv">' + (x.v == null ? '—' : x.v + '%') + '</span></div>' +
         (r ? '<button class="lk" style="margin-top:6px" data-a="rep" data-v="' + esc(r.id) + '">수료 보고서 보기 ›</button>' : '') + '</div></div>';
     }).join('') + '</div>';
@@ -597,6 +614,67 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     }).join('');
   }
 
+  // ---------- 수강료 · 영수증(feeView · receiptView — 5-15) ----------
+  function showFee(month) {
+    S.view = 'fee'; var my = tick(); loading();
+    call(month ? { op: 'feeView', month: month } : { op: 'feeView' }).then(function (j) {
+      if (my !== S.seq) return;
+      S.fee = j; S.feeMonth = month || null; S.student = S.student || j.student || '';
+      var ms = j.months || [], o = j.open || ((ms.filter(function (m) { return num(m.left) > 0; })[0] || ms[0] || {}).month);
+      S.feeOpen = {}; if (o) S.feeOpen[o] = true;
+      paint(feeHtml(j));
+    }).catch(function (e) { if (my === S.seq) fail(e); });
+  }
+  var FST = { 완납: 'ok', '부분 납부': 'late', 미납: 'ab', '돌려받을 돈': 'nt' };
+  function feeHtml(F) {
+    var ms = F.months || [], left = num(F.left), back = num(F.back);
+    var h = '<div class="tt">수강료</div><div class="st">청구된 수강료와 낸 기록을 볼 수 있어요</div>';
+    h += '<div class="fsum">' + (left > 0 ? '<div class="k">남은 금액</div><div class="v">' + won(left) + '</div>' : '<div class="v ok">✓ 모두 냈어요</div>') + (back > 0 ? '<div class="s">돌려받을 돈 ' + won(back) + '</div>' : '') + '</div>';
+    if (!ms.length) return h + '<div class="emp">아직 청구된 수강료가 없어요</div>';
+    h += '<div class="sh">달별 수강료<i>' + ms.length + '달</i></div>';
+    h += ms.map(function (m) {
+      var op = !!S.feeOpen[m.month], st = m.state || '', sub = num(m.left) > 0 ? '남은 돈 ' + won(m.left) : num(m.back) > 0 ? '돌려받을 돈 ' + won(m.back) : '낼 금액 ' + won(m.due);
+      if (m.note) sub += ' · ' + esc(m.note); else if (m.due_on && num(m.left) > 0) sub += ' · ' + esc(md(m.due_on)) + '까지';
+      var b = '';
+      if (op) {
+        b += (m.classes || []).map(function (c) {
+          return '<div class="fc"><div class="kv"><b>' + esc(c.class) + '</b><b>' + won(c.total) + '</b></div>' + (c.lines || []).map(function (l) { return '<div class="kv mn"><span>' + esc(l.what) + '</span><span>' + won(l.amount) + '</span></div>'; }).join('') +
+            (num(c.left) && num(c.left) !== num(c.total) ? '<div class="kv mn"><span>' + (num(c.left) > 0 ? '남은 돈' : '더 낸 돈') + '</span><span>' + won(Math.abs(num(c.left))) + '</span></div>' : '') + '</div>';
+        }).join('');
+        if ((m.payments || []).length) b += '<div class="fsh">낸 기록</div>' + m.payments.map(function (x) {
+          return '<div class="li" style="padding:8px 0"><div class="m"><b style="font-size:13px">' + esc(x.what) + (x.method ? ' <span style="font-weight:400;color:var(--tx2)">' + esc(x.method) + '</span>' : '') + '</b><div>' + esc(md(x.on)) + (x.class ? ' · ' + esc(x.class) : '') + '</div></div><div style="text-align:right"><div style="font-size:14px;font-weight:700;white-space:nowrap">' + won(x.amount) + '</div>' +
+            (x.canceled ? '<div style="font-size:11px;color:var(--tx3)">취소된 결제</div>' : x.receipt ? '<button class="lk" data-a="rcp" data-v="' + esc(x.receipt) + '">영수증 ›</button>' : '') + '</div></div>';
+        }).join('');
+        if (m.memo) b += '<div class="nc soft" style="margin:10px 0 0"><div class="who">입금 안내</div><p>' + esc(m.memo) + '</p></div>';
+        b = '<div class="fb">' + b + '</div>';
+      }
+      return '<div class="fm"><button class="mh" data-a="feem" data-v="' + esc(m.month) + '" aria-expanded="' + op + '"><span class="t"><b>' + esc(ym(m.month + '-01')) + '</b><div>' + sub + '</div></span><span class="st-t ' + (FST[st] || 'nt') + '">' + esc(st) + '</span>' + (op ? CHEU : CHEV) + '</button>' + b + '</div>';
+    }).join('');
+    var ph = F.branch && F.branch.phone ? String(F.branch.phone) : '';
+    if (ph) h += '<a class="btn noprint" href="tel:' + esc(ph.replace(/[^0-9+]/g, '')) + '">학원에 전화 ' + esc(ph) + '</a>';
+    return h;
+  }
+  function showReceipt(id) {
+    S.view = 'rcp'; var my = tick(); loading();
+    call({ op: 'receiptView', receipt: id }).then(function (R) { if (my === S.seq) { S.rcp = R; paint(rcpHtml(R)); } }).catch(function (e) { if (my === S.seq) fail(e); });
+  }
+  function rcpHtml(R) {
+    var h = '<button class="back" data-a="view" data-v="fee">‹ 수강료</button><div class="tt">교습비 등 영수증</div>';
+    if (R.canceled) return h + '<div class="emp" style="margin-top:12px">' + esc(R.note || '취소된 결제') + (R.receipt_no ? ' · ' + esc(R.receipt_no) : '') + '<div>취소된 결제는 영수증을 볼 수 없어요</div></div>';
+    var br = R.branch || {}, per = R.period_from ? dot(R.period_from) + ' – ' + dot(R.period_to || R.period_from) : (R.month ? ym(String(R.month).slice(0, 7) + '-01') : '');
+    var rows = [['영수증 번호', R.receipt_no], ['받은 날', R.paid_on ? md(R.paid_on) : ''], ['학생', R.student], ['반', [R.subject, R.class].filter(Boolean).join(' · ')], ['교습 기간', per],
+      ['교습비', won(R.tuition)], ['기타경비', won(R.others)], ['합계', won(R.total)], ['결제 수단', R.method]];
+    h += '<div class="st">학원에서 받은 교습비 영수증이에요</div><div class="cc"><table class="rcp">' + rows.filter(function (x) { return x[1]; }).map(function (x) {
+      return '<tr><td>' + esc(x[0]) + '</td><td>' + (x[0] === '합계' ? '<b>' + esc(x[1]) + '</b>' : esc(x[1])) + '</td></tr>';
+    }).join('') + '</table>';
+    if (R.outside) h += '<div style="font-size:12px;color:var(--tx2);margin-top:10px">' + esc(R.outside) + '</div>';
+    var who = [R.academy, br.name].filter(Boolean).join(' ');
+    h += '<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--ln);display:flex;align-items:center;gap:12px"><div style="flex:1;font-size:12px;color:var(--tx2);line-height:1.6">' + esc(who) +
+      (br.owner_name ? '<br>대표 ' + esc(br.owner_name) : '') + (br.biz_no ? '<br>사업자 ' + esc(br.biz_no) : '') + (br.address ? '<br>' + esc(br.address) : '') + (br.phone ? '<br>' + esc(br.phone) : '') + '</div>' +
+      (/^https:\/\//.test(R.seal_url || '') ? '<img src="' + esc(R.seal_url) + '" alt="도장" style="width:64px;height:64px;object-fit:contain">' : '') + '</div></div>';
+    return h + '<button class="btn noprint" data-a="print">인쇄 · PDF 저장</button>';
+  }
+
   // ---------- 실패 ----------
   function fail(e, id) {
     e = e || {};
@@ -623,6 +701,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       else if (v === 'cal') { if (!S.list.length) return needList(showCal); showCal(); }
       else if (v === 'book') { if (!S.list.length) return needList(showBook); showBook(); }
       else if (v === 'letter') showLetter(S.letter ? S.letter.month : null);
+      else if (v === 'fee') { if (S.fee && S.view === 'rcp') { S.view = 'fee'; tick(); paint(feeHtml(S.fee)); } else showFee(S.feeMonth); }
       return;
     }
     if (a === 'chart') { S.chartMode = v; rerender(); return; }
@@ -632,6 +711,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     if (a === 'day') { S.calDay = S.calDay === v ? null : v; showCal(); return; }
     if (a === 'booktab') { S.bookTab = v; showBook(); return; }
     if (a === 'let') { if (v) showLetter(v); return; }
+    if (a === 'feem') { S.feeOpen[v] = !S.feeOpen[v]; paint(feeHtml(S.fee)); return; }
+    if (a === 'rcp') { if (/^[0-9a-f-]{36}$/i.test(v)) showReceipt(v); return; }
+    if (a === 'print') { window.print(); return; }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.pop) { S.pop = null; rerender(); } });
   function needList(then) {
@@ -644,6 +726,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     else if (S.view === 'cal') showCal();
     else if (S.view === 'book') showBook();
     else if (S.view === 'letter' && S.letter) paint(letterHtml(S.letter));
+    else if (S.view === 'fee' && S.fee) paint(feeHtml(S.fee));
+    else if (S.view === 'rcp' && S.rcp) paint(rcpHtml(S.rcp));
   }
 
   // ---------- 시작 ----------
@@ -652,6 +736,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     var m;
     if ((m = /^report-([0-9a-f-]{36})$/i.exec(OPEN))) showReport(m[1]);
     else if ((m = /^letter-(\d{4}-(0[1-9]|1[0-2]))$/.exec(OPEN))) { showLetter(m[1]); getReport(null).then(function (r) { S.cls = S.cls || r.class; if (S.view === 'letter') rerender(); }).catch(function () {}); }
+    else if ((m = /^fee-(\d{4}-(0[1-9]|1[0-2]))$/.exec(OPEN))) showFee(m[1]);
+    else if (DEMO && q.get('v') === 'rcp') showReceipt(q.get('id') || '');
     else if (DEMO && q.get('v')) { // 예시 모드 전용 — 시험 도구가 화면 상태를 주소로 엶(v=cal|book|pop, cls=반, m=YYYY-MM, day=YYYY-MM-DD)
       needList(function () {
         if (q.get('cls')) S.cls = q.get('cls');
