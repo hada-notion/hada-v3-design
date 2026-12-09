@@ -479,13 +479,26 @@
         '<div class="tr"><span class="tk"><i style="width:' + (x.v || 0) + '%;' + (x.done ? 'background:var(--okc)' : '') + '"></i></span><span class="vv">' + (x.v == null ? '—' : x.v + '%') + '</span></div>' +
         (r ? '<button class="lk" style="margin-top:6px" data-a="rep" data-v="' + esc(r.id) + '">수료 보고서 보기 ›</button>' : '') + '</div><span class="go">›</span></div>';
     }).join('') + '</div>';
-    // 주별 진도(지금 진행 중 첫 교재) — 받은 주간 보고서에서
-    var cur = ing[0];
-    if (cur && wk.length > 1) {
-      var pts = wk.map(function (r) { var z = (r.summary.진도 || []).filter(function (y) { return y.title === cur.title; })[0]; return { l: dot(r.from), v: z ? num(z.진도) : null }; });
-      h += '<div class="cc flat"><div class="ch"><div class="t"><b>진도</b><div class="s">주별 · ' + esc(cur.title) + ' · %</div></div></div><div class="plot" style="height:110px"><div class="ya"><span>100</span><span>50</span><span>0</span></div><div class="grid"><div class="gl" style="top:0"></div><div class="gl" style="top:50%"></div><div class="bars">' +
-        pts.map(function (x, i) { var on = i === pts.length - 1; return '<div class="grp">' + (on && x.v != null ? '<span class="vl" style="top:calc(' + (100 - x.v) + '% - 15px)">' + x.v + '%</span>' : '') + '<div class="b" style="width:24px;height:' + (x.v || 0) + '%;background:' + (on ? 'var(--bl)' : 'var(--bl2)') + '"></div><span class="xl' + (on ? ' on' : '') + '">' + x.l + '</span></div>'; }).join('') +
-        '</div></div></div><div style="height:18px"></div></div>';
+    // 주별 진도 꺾은선 — 보이는 탭의 교재마다 선 하나, 받은 주간 보고서에서(대표 261210). 범례 단추로 켜고 끔
+    S.bkRender = function () { return bookHtml(last, done, wk); };
+    var PC = ['#2349A3', '#E39B3B', '#4FA36C', '#8C6BD8', '#D9534F'];
+    var lines = show.map(function (x, k) {
+      return { title: x.title, col: PC[k % PC.length], pts: wk.map(function (r) { var z = (r.summary.진도 || []).filter(function (y) { return y.title === x.title; })[0]; return z ? num(z.진도) : null; }) };
+    }).filter(function (l) { return l.pts.filter(function (v) { return v != null; }).length > 0; });
+    if (lines.length && wk.length > 1) {
+      var n = wk.length, hid = S.progHide || (S.progHide = {});
+      h += '<div class="cc flat"><div class="ch"><div class="t"><b>진도</b><div class="s">주별 · %</div></div></div><div class="legs">' + lines.map(function (l) {
+        return '<button class="lg' + (hid[l.title] ? ' off' : '') + '" data-a="pleg" data-v="' + esc(l.title) + '"><span class="sq" style="background:' + l.col + '"></span>' + esc(l.title) + '</button>';
+      }).join('') + '</div><div class="plot" style="height:110px"><div class="ya"><span>100</span><span>50</span><span>0</span></div><div class="grid"><div class="gl" style="top:0"></div><div class="gl" style="top:50%"></div>';
+      var vis = lines.filter(function (l) { return !hid[l.title]; });
+      h += '<svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none">' + vis.map(function (l) {
+        var segs = [], cur2 = []; l.pts.forEach(function (v, i) { if (v == null) { if (cur2.length) { segs.push(cur2); cur2 = []; } } else cur2.push((((i + .5) / n) * 100) + ',' + (100 - v)); }); if (cur2.length) segs.push(cur2);
+        return segs.map(function (sg) { return '<polyline points="' + sg.join(' ') + '" fill="none" stroke="' + l.col + '" stroke-width="1.8" vector-effect="non-scaling-stroke"/>'; }).join('') +
+          l.pts.map(function (v, i) { return v == null ? '' : '<circle cx="' + (((i + .5) / n) * 100) + '" cy="' + (100 - v) + '" r="' + (i === n - 1 ? 1.7 : 1.1) + '" fill="' + l.col + '"/>'; }).join('');
+      }).join('') + '</svg><div class="bars">' + wk.map(function (r, i) {
+        var on = i === n - 1;
+        return '<div class="grp" style="width:1px">' + (on ? vis.map(function (l) { var v = l.pts[i]; return v == null ? '' : '<span class="vl" style="top:calc(' + (100 - v) + '% - 18px);color:' + l.col + '">' + v + '%</span>'; }).join('') : '') + '<span class="xl' + (on ? ' on' : '') + '">' + dot(r.from) + '</span></div>';
+      }).join('') + '</div></div></div><div style="height:18px"></div></div>';
     }
     return h;
   }
@@ -651,6 +664,7 @@
     if (a === 'booktab') { S.bookTab = v; showBook(); return; }
     if (a === 'bk') { if (v) { S.bkF = '전체'; S.ulOpen = false; S.bkOpen = {}; showBookRec(v); } return; }
     if (a === 'bkx') { if (S.bkOpen[v]) delete S.bkOpen[v]; else S.bkOpen[v] = 1; var y2 = window.scrollY; if (S.bkRender) paint(S.bkRender()); window.scrollTo(0, y2); return; }
+    if (a === 'pleg') { S.progHide = S.progHide || {}; S.progHide[v] = !S.progHide[v]; var y3 = window.scrollY; if (S.bkRender) paint(S.bkRender()); window.scrollTo(0, y3); return; }
     if (a === 'ulx') { S.ulOpen = !S.ulOpen; var y = window.scrollY; if (S.bkRender) paint(S.bkRender()); window.scrollTo(0, y); return; }
     if (a === 'bkf') { S.bkF = v; showBookRec(S.bookSel, true); return; }
     if (a === 'bkmore') { S.bkN += 20; showBookRec(S.bookSel, true); return; }
