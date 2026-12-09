@@ -302,7 +302,7 @@ main div[style*="gap:20px;padding:6px 0"] span{white-space:nowrap}
 <div style="padding:20px 24px 0;display:flex;flex-direction:column;gap:12px">
 <div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1;min-width:0;font-size:20px;font-weight:700;line-height:44px">보조창</div>
 <button type="button" onClick="{{closeAside}}" aria-label="보조창 닫기 (Esc)" style="width:44px;height:44px;flex:none;border:0;border-radius:8px;background:transparent;color:#4A4842;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
-<div style="padding:24px 0;font-size:14px;color:#6B6962">보조창 자리 — 줄을 누르면 열리는 상세 · 고치기</div>
+<div style="padding:24px 0;font-size:14px;color:#6B6962">보조창 자리 — 줄을 누르면 열리는 상세 · 수정</div>
 </div>
 <!-- ●자리:보조창 -->
 </aside>
@@ -353,7 +353,7 @@ main div[style*="gap:20px;padding:6px 0"] span{white-space:nowrap}
 <sc-if value="{{m.hasRx}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;gap:4px;align-self:stretch;align-items:center"><sc-for list="{{m.rxs}}" as="r" hint-placeholder-count="2"><button type="button" onClick="{{r.tog}}" aria-pressed="{{r.mine}}" aria-label="{{r.label}}" title="{{r.label}}" style="height:26px;display:inline-flex;align-items:center;gap:3px;padding:0 8px;border:0;border-radius:13px;background:#F7F7F5;font-family:inherit;font-size:13px;font-weight:500;color:{{r.ink}};cursor:pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:{{r.ic}}"><path d="{{r.icon}}"></path></svg>{{r.n}}</button></sc-for><sc-if value="{{m.readIn}}" hint-placeholder-val="{{ false }}"><span style="margin-left:auto"><span style="font-size:12px;color:#6B6962">{{m.readTxt}}</span></span></sc-if></div></sc-if>
 <sc-if value="{{m.readAlone}}" hint-placeholder-val="{{ false }}"><div style="align-self:flex-end"><span style="font-size:12px;color:#6B6962">{{m.readTxt}}</span></div></sc-if>
 <sc-if value="{{m.link}}" hint-placeholder-val="{{ false }}"><span style="padding:0 12px;font-size:12px;font-weight:500;color:{{accent}}">{{m.link}}</span></sc-if>
-<sc-if value="{{m.failed}}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:12px;color:#B3261E"><span>⚠ 보내지 못했습니다</span><button type="button" onClick="{{retry}}" style="height:32px;padding:0 8px;border:0;border-radius:6px;background:transparent;cursor:pointer;font-size:12px;font-weight:700;color:#B3261E;text-decoration:underline">다시 보내기</button><button type="button" onClick="{{dropFailed}}" style="height:32px;padding:0 8px;border:0;border-radius:6px;background:transparent;cursor:pointer;font-size:12px;color:#6B6962">삭제</button></div></sc-if>
+<sc-if value="{{m.failed}}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:12px;color:#B3261E"><span>⚠ 발송하지 못했습니다</span><button type="button" onClick="{{retry}}" style="height:32px;padding:0 8px;border:0;border-radius:6px;background:transparent;cursor:pointer;font-size:12px;font-weight:700;color:#B3261E;text-decoration:underline">재발송</button><button type="button" onClick="{{dropFailed}}" style="height:32px;padding:0 8px;border:0;border-radius:6px;background:transparent;cursor:pointer;font-size:12px;color:#6B6962">삭제</button></div></sc-if>
 </div>
 </div>
 </sc-if>
@@ -379,13 +379,13 @@ main div[style*="gap:20px;padding:6px 0"] span{white-space:nowrap}
 <button type="button" role="menuitem" onClick="{{menuAt}}" style="width:100%;height:44px;display:flex;align-items:center;gap:10px;padding:0 10px;border:0;border-radius:8px;background:transparent;cursor:pointer;text-align:left;font-family:inherit;font-size:14px;color:#1F1E1B"><span style="width:18px;text-align:center;font-size:16px;line-height:1">@</span>사람·정보 멘션</button>
 </div>
 </sc-if>
-<sc-if value="{{attOn}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;gap:6px;padding:8px 8px 0"><sc-for list="{{attList}}" as="a" hint-placeholder-count="1"><span style="max-width:100%;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 4px 0 8px;border-radius:8px;background:#F4F3F0;font-size:13px;color:#2E2D29"><span style="color:#2349A3;display:flex"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M8.5 9.5h.01"></path></svg></span><span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{a.name}}</span><button type="button" onClick="{{a.remove}}" aria-label="{{a.name}} 빼기" style="width:24px;height:24px;flex:none;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:6px;background:transparent;cursor:pointer;color:#6B6962"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></span></sc-for></div></sc-if>
+<sc-if value="{{attOn}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;gap:6px;padding:8px 8px 0"><sc-for list="{{attList}}" as="a" hint-placeholder-count="1"><span style="max-width:100%;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 4px 0 8px;border-radius:8px;background:#F4F3F0;font-size:13px;color:#2E2D29"><span style="color:#2349A3;display:flex"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M8.5 9.5h.01"></path></svg></span><span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{a.name}}</span><button type="button" onClick="{{a.remove}}" aria-label="{{a.name}} 제거" style="width:24px;height:24px;flex:none;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:6px;background:transparent;cursor:pointer;color:#6B6962"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></span></sc-for></div></sc-if>
 <textarea aria-label="댓글 입력" value="{{draft}}" onInput="{{typeDraft}}" onKeyDown="{{keyDraft}}" onFocus="{{focusOn}}" onBlur="{{focusOff}}" placeholder="댓글 쓰기…" style="width:100%;height:{{taH}}px;box-sizing:border-box;border:0;outline:none;background:transparent;border-radius:12px 12px 0 0;padding:10px 12px 8px;font-size:14px;line-height:21px;font-family:inherit;resize:none;overflow-y:auto;display:block"></textarea>
 <div style="display:flex;align-items:center;gap:2px;padding:0 8px 8px 3px">
 <button type="button" onClick="{{plusToggle}}" aria-haspopup="menu" aria-expanded="{{plusOpen}}" aria-label="입력 도구 (사진·파일·멘션)" style="width:36px;height:36px;flex:none;border:0;border-radius:8px;background:{{plusBg}};cursor:pointer;color:#2E2D29;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
 <button type="button" onClick="{{menuPoint}}" style="white-space:nowrap;flex:none;height:28px;display:flex;align-items:center;gap:4px;padding:0 9px 0 7px;border:0;border-radius:14px;background:#E8EDF8;color:{{accent}};font-family:inherit;font-size:12px;font-weight:500;cursor:pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none;position:relative;top:1px"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle></svg>화면 가리키기</button>
 <span style="flex:1"></span>
-<button type="button" onClick="{{send}}" disabled="{{sendOff}}" aria-label="보내기" style="flex:none;width:40px;height:40px;border:0;border-radius:50%;background:{{sendBg}};color:{{sendInk}};cursor:{{sendCur}};display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button>
+<button type="button" onClick="{{send}}" disabled="{{sendOff}}" aria-label="발송" style="flex:none;width:40px;height:40px;border:0;border-radius:50%;background:{{sendBg}};color:{{sendInk}};cursor:{{sendCur}};display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button>
 </div>
 </div>
 </div>
@@ -445,7 +445,7 @@ main div[style*="gap:20px;padding:6px 0"] span{white-space:nowrap}
 <div style="padding:8px 10px 4px;font-size:12px;color:#6B6962;line-height:1.5">같은 화면을 보는 사람은 이름을 눌러 바로 채팅을 열 수 있습니다.</div>
 </div>
 </sc-if>
-<div style="position:absolute;left:{{ctrlLeft}}px;bottom:10px;z-index:3;padding:4px 8px;border:1px dashed #CFCCC5;border-radius:10px;background:#FFFFFF"><label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#6B6962;white-space:nowrap">채팅 상태(시험용)<select aria-label="채팅 상태 보기" value="{{cs}}" onChange="{{setCs}}" style="height:36px;border:1px solid #CFCCC5;border-radius:8px;padding:0 8px;font-size:13px;font-family:inherit;background:#FFFFFF"><option value="ok">정상</option><option value="loading">불러오는 중</option><option value="fail">보내기 실패</option><option value="denied">권한 없음</option><option value="empty">비어 있음</option><option value="offline">연결 끊김</option></select></label></div>
+<div style="position:absolute;left:{{ctrlLeft}}px;bottom:10px;z-index:3;padding:4px 8px;border:1px dashed #CFCCC5;border-radius:10px;background:#FFFFFF"><label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#6B6962;white-space:nowrap">채팅 상태(시험용)<select aria-label="채팅 상태 보기" value="{{cs}}" onChange="{{setCs}}" style="height:36px;border:1px solid #CFCCC5;border-radius:8px;padding:0 8px;font-size:13px;font-family:inherit;background:#FFFFFF"><option value="ok">정상</option><option value="loading">불러오는 중</option><option value="fail">발송 실패</option><option value="denied">권한 없음</option><option value="empty">비어 있음</option><option value="offline">연결 끊김</option></select></label></div>
 
 <sc-if value="{{open}}" hint-placeholder-val="{{ false }}">
 <button type="button" onClick="{{closeAll}}" aria-label="메뉴 닫기" style="position:absolute;inset:0;z-index:99;border:0;background:transparent;cursor:default"></button>
@@ -693,7 +693,7 @@ class Component extends DCLogic {
   frameApply(v) {
     const pg = this.frPage(v); this._page = pg;
     { const on = !!pg.aside.on; this._asFlip = this._asOn !== undefined && on !== this._asOn; this._asInit = this._asOn === undefined; this._asOn = on; this._asW = this._asFlip && on ? this.awNow() : Math.min(this.awNow(), this.awMax()); }   /* 막 열 때는 접히기 전 폭으로 재지 않음 */
-    if (this._asFlip) { const on = this._asOn, J = (x) => { try { return JSON.stringify(x); } catch (e) { return String(x); } }; this._asOn = !on; this._asFlip = false; const old = this.shellVals(); this._asOn = on; this._asFlip = true; const nu = this.shellVals();   /* 메뉴 값(서브 메뉴 · 채팅 접힘)을 바뀐 보조창 기준으로 같은 장면에서 다시 — 화면이 덮어쓴 값은 그대로 */
+    if (this._asFlip) { const on = this._asOn, J = (x) => { try { return JSON.stringify(x); } catch (e) { return String(x); } }; this._asOn = !on; this._asFlip = false; const old = this.shellVals(); this._asOn = on; this._asFlip = true; const nu = this.shellVals();   /* 메뉴 값(서브 메뉴 · 채팅 접힘)을 변경된 보조창 기준으로 같은 장면에서 다시 — 화면이 덮어쓴 값은 그대로 */
       for (const k in nu) { if (typeof nu[k] === 'function') continue; if (v[k] === old[k] || (typeof v[k] === 'object' && J(v[k]) === J(old[k]))) v[k] = nu[k]; } }   /* 보조창 열림 · 폭을 틀 값보다 먼저 — 좁은 폭 규칙이 같은 장면에서 맞춤(열 때 두 번 튀지 않게) */
     const sel = { name: '이 화면', school: '', grade: '', status: '' };
     const fv = this.frameVals(sel);
@@ -739,7 +739,7 @@ class Component extends DCLogic {
     const isRes = t => { const all = [...t.msgs, ...(st.added[t.name] || [])]; const roots = all.map((m, k) => [m, k]).filter(([m]) => m.re == null && !m.sys); return roots.length > 0 && roots.every(([, k]) => rres[t.name + ':' + k]); };
     let msgsAll = shown && !loading && cs !== 'empty' ? [...shown.msgs, ...(st.added[shown.name] || [])] : [];
     if (shown && cs === 'fail') msgsAll = [...msgsAll, { day: '오늘', who: '나', at: '지금', text: '확인했어요. 내일 오전에 전화드릴게요.', me: true, failed: true }];
-    const tail = (t) => { const all = [...t.msgs, ...(st.added[t.name] || [])]; const l = all[all.length - 1]; return l ? (l.text ? l.text.replace(/@/g, '') : (l.att && l.att[0] && l.att[0].kind === 'photo' ? '사진을 보냈습니다' : '파일을 보냈습니다')) : '아직 대화가 없습니다'; };
+    const tail = (t) => { const all = [...t.msgs, ...(st.added[t.name] || [])]; const l = all[all.length - 1]; return l ? (l.text ? l.text.replace(/@/g, '') : (l.att && l.att[0] && l.att[0].kind === 'photo' ? '사진을 전송했습니다' : '파일을 전송했습니다')) : '아직 대화가 없습니다'; };
     const canSend = !!((st.draft || '').trim() || (st.att || []).length);
     const csQ = st.csOn ? (st.csq || '').trim().toLowerCase() : '';
     const csKeys = !shown || !csQ ? [] : msgsAll.map((m, k) => ({ m, k })).filter(x => (x.m.text || '').toLowerCase().indexOf(csQ) >= 0 && !(x.m.sys || x.m.failed ? false : (rres[shown.name + ':' + (x.m.re != null ? x.m.re : x.k)] && !rexp[shown.name + ':' + (x.m.re != null ? x.m.re : x.k)]))).map(x => x.k);
@@ -925,7 +925,7 @@ class Component extends DCLogic {
       mainMenu: [['운영','M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10'],['학생·학부모','M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8'],['수업','M3 4h18v18H3zM16 2v4M8 2v4M3 10h18'],['학습·평가','M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V4.5A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5z'],['재무','M1 4h22v16H1zM1 10h22'],['직원','M2 7h20v14H2zM16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2'],['설정','M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z']].map(([label, icon]) => ({ icon, label, weight: label === '학생·학부모' ? 700 : 500, ink: label === '학생·학부모' ? accent : '#2E2D29', bg: label === '학생·학부모' ? '#E8EDF8' : 'transparent' })),
       notes: [
         { title: '1. 왼쪽 위 = 로고 + 학원명 + 관', body: '사이드가 화면 맨 위까지 올라오고, 맨 윗줄(56px)이 학원 칸입니다. 로고(없으면 첫 글자) 32px, 학원명은 굵게, 아래 작은 글자로 지금 보는 관. 사이드를 접어도 로고 자리는 그대로입니다.' },
-        { title: '2. 누르면 관 전환', body: '관 목록에서 하나를 고르면 바로 그 관으로 바뀌고 메뉴가 닫힙니다. 현재 관은 체크 + 연한 남색 바탕(색만으로 구분하지 않음).' },
+        { title: '2. 누르면 관 전환', body: '관 목록에서 하나를 고르면 바로 그 관으로 변경되고 메뉴가 닫힙니다. 현재 관은 체크 + 연한 남색 바탕(색만으로 구분하지 않음).' },
         { title: '3. 관 추가', body: '목록 아래 "관 추가" → 이름, 로고(선택), 현재 관 설정 복사 여부. 추가하면 새 관으로 바로 이동.' },
         { title: '4. 설정 바로가기', body: '"관 정보"(학원명·관·로고·주소 = 기준정보 1번으로 감), "관 순서·숨김 관리". 권한이 없는 사람에게는 보이지 않거나 흐리게.' },
         { title: '5. 관이 하나뿐이면', body: '관 이름 줄 대신 학원명만 한 줄로 보이고, 메뉴에는 "관 추가"와 설정만 나옵니다.' },
@@ -1060,13 +1060,13 @@ class Component extends DCLogic {
     if (S.wide && (!S.suser || this._asFlip) && W - side - chat - aw < MIN) o.side = true;
     return o; }
   frAside(v, on, close, label) { const flip = this._asFlip, init = this._asInit; this._asFlip = false; this._asInit = false;
-    if (flip || init) { const go = () => this.setState(init ? {} : { cuser: false, suser: false }); if (flip && typeof queueMicrotask === 'function') queueMicrotask(go); else setTimeout(go, 0); }   /* 열고 닫을 때는 화면에 그리기 전에 다시 맞춤(한 장면 어긋나 튀던 것) */   /* 사람이 편 채팅 · 메뉴 표시를 지움(화면은 이미 맞춰 그림) */   // 보조창이 열리고 닫히면 좁은 폭 규칙을 다시 맞춤
+    if (flip || init) { const go = () => this.setState(init ? {} : { cuser: false, suser: false }); if (flip && typeof queueMicrotask === 'function') queueMicrotask(go); else setTimeout(go, 0); }   /* 열고 닫을 때는 화면에 그리기 전에 다시 맞춤(한 장면 어긋나 튀던 것) */   /* 사람이 편 채팅 · 메뉴 표시를 삭제(화면은 이미 맞춰 그림) */   // 보조창이 열리고 닫히면 좁은 폭 규칙을 다시 맞춤
     v.asideDisp = on ? 'flex' : 'none'; v.asideW = flip && on ? this.awNow() : Math.min(this.awNow(), this.awMax()); v.awDown = (e) => this.awStart(e); v.awKey = (e) => this.awKeyH(e); v.closeAside = close; v.asideLabel = label || '보조창'; }
   // ▲틀:코드
 
   // ── 대시보드 값 (tools/gen-dash.cjs) — 운영 > 홈(0,0) · 재무 > 손익(4,2) ──
   // 홈은 표 예시(db-specs.cjs, 생성 때 넣음)에서 그대로 셈 — 표를 고치면 다시 생성하면 따라감
-  DB() { return {"todo":{"cols":["담당","마감일","관련 학생","우선순위"],"rows":[]},"note":{"cols":["날짜","쓴 사람","관련 학생"],"rows":[]},"files":{"cols":["교과","종류","크기","올린 사람","올린 날"],"rows":[]},"consult":{"cols":["학생","날짜","방식","쓴 사람","대상","종류"],"rows":[]},"report":{"cols":["종류","학생","기간","작성자","보낸 날"],"rows":[]},"sends":{"cols":["받는 사람","학생","종류","보낸 날","보낸 사람"],"rows":[]},"lesson":{"cols":["클래스","날짜","시간","강사","출석","기록"],"rows":[]},"makeup":{"cols":["학생","원래 수업","보강 날짜","시간","강사","사유"],"rows":[]},"tt":{"cols":["클래스","요일","시작","끝","강의실","적용 시작","적용 끝"],"rows":[]},"lib":{"cols":["과목","학년","출판사","단원 수","쓰는 클래스"],"rows":[]},"prog":{"cols":["학생","클래스","교재","현재 단원","진도율","진도 방식"],"rows":[]},"slog":{"cols":["학생","수업","날짜","과제","평가"],"rows":[]},"routine":{"cols":["학생","내용","주기","시작일","이번 주"],"rows":[]},"exam":{"cols":["종류","교과","날짜","대상 클래스","응시","평균"],"rows":[]},"fee":{"cols":["학생","클래스","달","금액","할인","청구액","납부일"],"rows":[]},"bill":{"cols":["학생","청구일","항목 수","금액","결제 방법","결제일"],"rows":[]},"staff":{"cols":["역할","담당 교과","관","근무 형태","입사일"],"rows":[]},"leave":{"cols":["직원","종류","시작일","끝일","일수","결재자"],"rows":[]}}; }
+  DB() { return {"todo":{"cols":["담당","마감일","관련 학생","우선순위"],"rows":[]},"note":{"cols":["날짜","작성자","관련 학생"],"rows":[]},"files":{"cols":["교과","종류","크기","올린 사람","올린 날"],"rows":[]},"consult":{"cols":["학생","날짜","방식","작성자","대상","종류"],"rows":[]},"report":{"cols":["종류","학생","기간","작성자","발송일"],"rows":[]},"sends":{"cols":["받는 사람","학생","종류","발송일","발송자"],"rows":[]},"lesson":{"cols":["클래스","날짜","시간","강사","출석","기록"],"rows":[]},"makeup":{"cols":["학생","원래 수업","보강 날짜","시간","강사","사유"],"rows":[]},"tt":{"cols":["클래스","요일","시작","끝","강의실","적용 시작","적용 끝"],"rows":[]},"lib":{"cols":["과목","학년","출판사","단원 수","쓰는 클래스"],"rows":[]},"prog":{"cols":["학생","클래스","교재","현재 단원","진도율","진도 방식"],"rows":[]},"slog":{"cols":["학생","수업","날짜","과제","평가"],"rows":[]},"routine":{"cols":["학생","내용","주기","시작일","이번 주"],"rows":[]},"exam":{"cols":["종류","교과","날짜","대상 클래스","응시","평균"],"rows":[]},"fee":{"cols":["학생","클래스","달","금액","할인","청구액","납부일"],"rows":[]},"bill":{"cols":["학생","청구일","항목 수","금액","결제 방법","결제일"],"rows":[]},"staff":{"cols":["역할","담당 교과","관","근무 형태","입사일"],"rows":[]},"leave":{"cols":["직원","종류","시작일","끝일","일수","결재자"],"rows":[]}}; }
   dbRows(id) { const d = this.DB()[id]; return d.rows.map((r) => Object.assign({ name: r[0], status: r[1] }, Object.fromEntries(d.cols.map((c, j) => [c, r[j + 2]])))); }
   today() { return '2026-12-09'; }   // 시제품 '오늘' = 2026-12-09(수) 고정 — 일정·출결·학생 현황과 같은 날(대표 261208 화면검사 6번)
   goTo(rs, ss) { return (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ rs, ss }); }; }
@@ -1090,12 +1090,12 @@ class Component extends DCLogic {
     v.lessonsToday = lessons.map((r) => this.row({ date: r['날짜'], short: String(r['시간'] || '').split('–')[0] + ' ' + r['클래스'], cells: [r['클래스'], r['시간'], r['강사'], '출석 미체크', this.dayTag(r['날짜'])], title: r['클래스'], sub: r['시간'] + ' · ' + r['강사'] + ' · 출석 미체크', tag: this.dayTag(r['날짜']), tagBg: r['날짜'] === T ? '#E1EAFB' : '#EFEEEB', tagInk: r['날짜'] === T ? '#2349A3' : '#2E2D29', pick: this.goTo(3, 3) }));
     v.todos = todo.map((r) => { const done = !!hd[r.name]; return this.row({ date: r['마감일'], short: r.name, cells: [r.name, r['담당'], r['관련 학생'] || '', r.status, r['우선순위'] || '', this.dayTag(r['마감일'])], cbOn: true, done, title: r.name, sub: r['담당'] + (r['관련 학생'] ? ' · ' + r['관련 학생'] : '') + ' · ' + r.status, tag: '마감 ' + this.dayTag(r['마감일']), tagBg: r['우선순위'] === '높음' ? '#FDEBD9' : '#EFEEEB', tagInk: r['우선순위'] === '높음' ? '#8A4A0B' : '#2E2D29', dot: done ? '#C9C6BF' : (r['우선순위'] === '높음' ? '#C9721A' : '#2F4FA8'), strike: done ? 'line-through' : 'none', ink: done ? '#8A877F' : '#1F1E1B', cbLine: done ? '#2F4FA8' : '#8A877F', cbBg: done ? '#2F4FA8' : '#FFFFFF', cbTick: done ? 1 : 0,
       toggle: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const h = Object.assign({}, this.state.hd || {}); h[r.name] = !h[r.name]; this.setState({ hd: h }); }, pick: this.goTo(0, 2) }); });
-    v.consults = this.dbRows('consult').filter((r) => r.status !== '완료').sort((a, b) => a['날짜'].localeCompare(b['날짜'])).map((r) => this.row({ date: r['날짜'], short: r['학생'] + ' ' + r['방식'], cells: [r.name, r['학생'] + ' ' + r['대상'], r['방식'], r['쓴 사람'], r.status, this.dayTag(r['날짜'])], title: r.name, sub: r['학생'] + ' ' + r['대상'] + ' · ' + r['방식'] + ' · ' + r['쓴 사람'], tag: r.status === '후속 필요' ? '후속 필요' : this.dayTag(r['날짜']), tagBg: r.status === '후속 필요' ? '#FDEBD9' : '#EFEEEB', tagInk: r.status === '후속 필요' ? '#8A4A0B' : '#2E2D29', pick: this.goTo(2, 2) }));
+    v.consults = this.dbRows('consult').filter((r) => r.status !== '완료').sort((a, b) => a['날짜'].localeCompare(b['날짜'])).map((r) => this.row({ date: r['날짜'], short: r['학생'] + ' ' + r['방식'], cells: [r.name, r['학생'] + ' ' + r['대상'], r['방식'], r['작성자'], r.status, this.dayTag(r['날짜'])], title: r.name, sub: r['학생'] + ' ' + r['대상'] + ' · ' + r['방식'] + ' · ' + r['작성자'], tag: r.status === '후속 필요' ? '후속 필요' : this.dayTag(r['날짜']), tagBg: r.status === '후속 필요' ? '#FDEBD9' : '#EFEEEB', tagInk: r.status === '후속 필요' ? '#8A4A0B' : '#2E2D29', pick: this.goTo(2, 2) }));
     const C = [];
-    this.dbRows('sends').filter((r) => r.status === '실패').forEach((r) => C.push(this.row({ cells: ['발송 실패', r.name, r['받는 사람'] + ' · ' + r['종류'], this.md(r['보낸 날']), '다시 보내기'], title: '발송 실패 · ' + r.name, sub: r['받는 사람'] + ' · ' + r['종류'] + ' · ' + this.md(r['보낸 날']), tag: '다시 보내기', tagBg: '#FBE4E1', tagInk: '#9B2C20', dot: '#9B2C20', pick: this.goTo(2, 5) })));
+    this.dbRows('sends').filter((r) => r.status === '실패').forEach((r) => C.push(this.row({ cells: ['발송 실패', r.name, r['받는 사람'] + ' · ' + r['종류'], this.md(r['발송일']), '재발송'], title: '발송 실패 · ' + r.name, sub: r['받는 사람'] + ' · ' + r['종류'] + ' · ' + this.md(r['발송일']), tag: '재발송', tagBg: '#FBE4E1', tagInk: '#9B2C20', dot: '#9B2C20', pick: this.goTo(2, 5) })));
     this.dbRows('report').filter((r) => r.status === '확인 대기').forEach((r) => C.push(this.row({ cells: ['보고서 확인 대기', r.name, r['작성자'] + ' 작성', '', '확인'], title: '보고서 확인 대기 · ' + r.name, sub: r['작성자'] + ' 작성', tag: '확인', pick: this.goTo(2, 3) })));
     this.dbRows('leave').filter((r) => r.status === '신청').forEach((r) => C.push(this.row({ cells: ['휴가 신청', r.name, r['종류'] + ' ' + r['일수'] + '일 · 결재 ' + r['결재자'], '', '결재'], title: '휴가 신청 · ' + r.name, sub: r['종류'] + ' ' + r['일수'] + '일 · 결재 ' + r['결재자'], tag: '결재', pick: this.goTo(6, 2) })));
-    this.dbRows('exam').filter((r) => r.status === '채점 중').forEach((r) => C.push(this.row({ cells: ['채점 중', r.name, r['대상 클래스'] + ' · 응시 ' + r['응시'], '', '성적 넣기'], title: '채점 중 · ' + r.name, sub: r['대상 클래스'] + ' · 응시 ' + r['응시'], tag: '성적 넣기', pick: this.goTo(4, 4) })));
+    this.dbRows('exam').filter((r) => r.status === '채점 중').forEach((r) => C.push(this.row({ cells: ['채점 중', r.name, r['대상 클래스'] + ' · 응시 ' + r['응시'], '', '성적 입력'], title: '채점 중 · ' + r.name, sub: r['대상 클래스'] + ' · 응시 ' + r['응시'], tag: '성적 입력', pick: this.goTo(4, 4) })));
     v.checks = C;
     ['lessonsToday', 'todos', 'consults', 'checks'].forEach((k) => { v[k + 'Empty'] = !v[k].length; });
     // 목록 카드 보기 전환(대표 261208 "표는 다 빼고 그자리에 목록으로, 목록만 있는 거는 목록 단독으로 두던가 일정 캘린더 같은 걸로"):
@@ -1426,7 +1426,7 @@ html[data-mo-grid] #out>div:first-child{transition:grid-template-columns .22s ${
   /* ── 언제 움직일지: 사람이 방금 누르거나 쳤을 때만(배경 갱신·처음 그리기는 조용히) ── */
   let lastAct = 0, lastPt = { x: innerWidth / 2, y: innerHeight / 2 };
   const born = performance.now();
-  let lastLab = '';   // 방금 누른 것의 이름(새 줄 반짝임은 추가·만들기·저장 뒤에만)
+  let lastLab = '';   // 방금 누른 것의 이름(새 줄 반짝임은 추가·생성·저장 뒤에만)
   const act = (e) => { lastAct = performance.now(); if (e && e.clientX != null) lastPt = { x: e.clientX, y: e.clientY };
     const t = e && e.target && e.target.closest && e.target.closest('button,[role=button],[role=menuitem],[style*="cursor:pointer"]');
     lastLab = e && e.type === 'keydown' ? (e.key === 'Enter' ? '저장' : '') : t ? ((t.getAttribute('aria-label') || '') + ' ' + t.textContent).slice(0, 80) : ''; };
@@ -1504,7 +1504,7 @@ html[data-mo-grid] #out>div:first-child{transition:grid-template-columns .22s ${
     const vis = items.filter((n) => { const r = n.getBoundingClientRect(); return r.height > 0 && r.bottom > 0 && r.top < innerHeight; });
     if (!vis.length) return;
     const nav = vis[0].closest('aside[aria-label="사이드 메뉴"],nav,[role=menu],[role=listbox],[role=tablist]');   // 메뉴 줄은 반짝이지 않고 차례로만
-    if (vis.length <= 2 && fromUser && !nav && /추가|만들기|새로|새 |복제|붙여|올리기|저장|등록|보내기|되돌리기/.test(lastLab)) {
+    if (vis.length <= 2 && fromUser && !nav && /추가|생성|새로|새 |복제|붙여|업로드|저장|등록|발송|되돌리기/.test(lastLab)) {
       vis.forEach((n) => {
         n.animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: E_OUT });
         n.animate([{ boxShadow: 'inset 0 0 0 999px rgba(47,79,168,.10)' }, { boxShadow: 'inset 0 0 0 999px rgba(47,79,168,0)' }], { duration: 800, easing: 'ease-out' });
@@ -1617,7 +1617,7 @@ html[data-mo-grid] #out>div:first-child{transition:grid-template-columns .22s ${
   /* ── 체크·숫자 배지·속성 바뀜 ── */
   function onAttr(m, user) {
     const n = m.target;
-    if (m.attributeName === 'class' && n.tagName === 'IFRAME') {   // 입구: 화면 바꿈
+    if (m.attributeName === 'class' && n.tagName === 'IFRAME') {   // 입구: 화면 변경
       if (n.classList.contains('on') && !m.oldValue?.includes('on')) n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
       return;
     }
@@ -1639,7 +1639,7 @@ html[data-mo-grid] #out>div:first-child{transition:grid-template-columns .22s ${
     setTimeout(() => tabSlide(tab), 0);
   }
   function tabSlide(tab) {
-    if (performance.now() - bigT < 300) return;   // 서랍이 막 열리며 탭이 바뀐 것
+    if (performance.now() - bigT < 300) return;   // 서랍이 막 열리며 탭이 변경된 것
     if (performance.now() - listT < 150) return;   // 줄이 이미 차례로 들어옴 — 겹쳐 흐리면 튐
     let el = tab.closest('[role=tablist]') || tab;
     for (let i = 0; el && el !== D.body && i < 6; i++, el = el.parentElement) {
@@ -1677,7 +1677,7 @@ html[data-mo-grid] #out>div:first-child{transition:grid-template-columns .22s ${
       const t0 = performance.now(), dur = 500;
       let last = '';
       const put = (v) => { t.nodeValue = t.nodeValue.replace(/[\d,.]+/, v); last = t.nodeValue; };
-      const step = (now) => { if (t.nodeValue !== last) return;   // 앱이 값을 바꿈 → 앱 값 그대로
+      const step = (now) => { if (t.nodeValue !== last) return;   // 앱이 값을 변경 → 앱 값 그대로
         const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
         put(p < 1 ? fmt(end * e) : s); if (p < 1) requestAnimationFrame(step); };
       put(fmt(0)); requestAnimationFrame(step);
@@ -1712,12 +1712,12 @@ html[data-mo-grid] #out>div:first-child{transition:grid-template-columns .22s ${
     if (performance.now() - showT < 400) return; showT = performance.now();
     const main = root.querySelector('[style*="grid-column:2;grid-row:3"]') || root;
     lastMenu = menuKey(); countUp(main); chartsGrow(main);
-    if (swap) return;   // 화면(iframe)을 바꾸는 중이면 입구가 화면째 흐려 바꿈 — 안쪽까지 또 흐리면 두 번 깜빡임
+    if (swap) return;   // 화면(iframe)을 바꾸는 중이면 입구가 화면째 흐려 변경 — 안쪽까지 또 흐리면 두 번 깜빡임
     main.animate([{ opacity: 0.001, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: E_OUT });
   }
   // 이 화면이 보이게 되면(입구가 iframe을 켬) 한 번 + 메뉴를 옮길 때마다
   let lastMenu = '';
-  let isAct = false;   // 이 화면이 지금 켜져 있나(꺼진 채 이동을 받으면 = 화면 바꿈)
+  let isAct = false;   // 이 화면이 지금 켜져 있나(꺼진 채 이동을 받으면 = 화면 변경)
   W.addEventListener('message', (e) => { const d = e.data; if (!d || !d.hada || d.from) return;
     if ('act' in d) { const was = isAct; isAct = !!d.act; if (d.act) setTimeout(() => { if (!shown || d.goto) onShow(!was); shown = true; }, 30); }
     else if (d.goto) { const sw = !isAct; setTimeout(() => onShow(sw), 30); } });

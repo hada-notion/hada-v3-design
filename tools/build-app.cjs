@@ -8,7 +8,7 @@ const DATA_RESET = "<script>(function(){try{var M='hada-v3-data',V='empty-261208
 const P = path.join(__dirname, "../project/"), DOCS = path.join(__dirname, "../docs/"), OUT = DOCS + "index.html";
 // 복사본이 원본과 다르면 빌드하지 않음: 틀(Full → 표준 화면) · 표(학생 표 → 표 화면). 고치려면 원본에서 고치고 그 도구를 돌림
 for (const t of ["frame-sync", "table-sync"]) { const r = cp.spawnSync("node", [path.join(__dirname, t + ".cjs"), "--check"], { encoding: "utf8" });
-  if (r.status !== 0) { console.error((r.stdout || r.stderr).trim() + "\n→ 복사본 안 구역을 고쳤다면 원본에서 고치고 node tools/" + t + ".cjs"); process.exit(1); } }
+  if (r.status !== 0) { console.error((r.stdout || r.stderr).trim() + "\n→ 복사본 안 구역을 수정했다면 원본에서 수정하고 node tools/" + t + ".cjs"); process.exit(1); } }
 // --gen: 복사 화면 먼저 다시 만듦(261208 대표 "학생 메뉴를 완전히 잡고 다른 표메뉴들은 바로 복사" — 표준 페이지를 다 잡은 뒤 넓힐 때 켬, 그 전엔 다른 화면을 건드리지 않음) — 학생 표 · 출결 틀을 고치면 빌드 한 번에 모든 화면이 따라감
 if (process.argv.includes("--gen")) for (const g of ["gen-db", "gen-base", "gen-enroll", "gen-class", "gen-dash", "gen-settings", "gen-manual"]) {
   const r = cp.spawnSync("node", [path.join(__dirname, g + ".cjs")], { encoding: "utf8" });
@@ -22,12 +22,12 @@ const SCREENS = [
   ["dash", "Dash.dc.html", [[0, 0], [5, 3]]],   // 운영 > 홈 · 재무 > 손익 (대시보드, tools/gen-dash.cjs)
   ["cls", "Classes.dc.html", [[3, 0]]],   // 수업 > 클래스 (학생 표 엔진, 한 줄 = 클래스 하나, tools/gen-class.cjs)
   ["stats", "Stats.dc.html", []],
-  ["attck", "AttStd.dc.html", [[3, 3]]],   // 수업 > 출결 = 표준 체크 페이지(대표 261209 "출결만 바꾸기")
+  ["attck", "AttStd.dc.html", [[3, 3]]],   // 수업 > 출결 = 표준 체크 페이지(대표 261209 "출결만 변경")
   ["feestd", "FeeStd.dc.html", [[5, 0]]],   // 재무 › 수강료 = 표준 기간 페이지(기간 머리 ‹ 달 › · 261209 대표 "년도 월로 들어가야", tools/std/mkfee.cjs) — 옛 DB 화면 fee는 메뉴에서 뺌
   ["cnstd", "ConsultStd.dc.html", [[2, 2]]],   // 학생 › 상담 = 표준 표 페이지(공용 표 + 상담 명세, 데이터 = 공용 기록 저장 — 학생 보조창 기록 탭과 같은 줄, tools/std/mkconsult.cjs · 261209 대표 "추천순서로 진행해") — 옛 DB 화면 consult는 메뉴에서 뺌
   ["snstd", "SendsStd.dc.html", [[2, 5]]],   // 학생 › 발송 기록 = 표준 표 페이지(고정 기록, 데이터 = 발송 기록 저장 hada-v3-sent, tools/std/mksends.cjs · 261209 대표 "다음 메뉴로") — 옛 DB 화면 sends는 메뉴에서 뺌
   ["flstd", "FilesStd.dc.html", [[0, 4]]],   // 운영 › 자료실 = 표준 표 페이지(데이터 = 자료 저장 hada-v3-files · 예시 6개, tools/std/mkfiles.cjs · 261209 대표 "다음 메뉴로") — 옛 DB 화면 files는 메뉴에서 뺌
-  ["igstd", "IntegStd.dc.html", [[7, 5]]],   // 설정 › 연동 = 표준 표 페이지(바깥 서비스 키 넣기 · 시험 · 지우기, 데이터 = hada-v3-integ 끝 4자리만, tools/std/mkinteg.cjs · 261209 대표 "설정 › 연동부터")
+  ["igstd", "IntegStd.dc.html", [[7, 5]]],   // 설정 › 연동 = 표준 표 페이지(바깥 서비스 키 입력 · 시험 · 삭제, 데이터 = hada-v3-integ 끝 4자리만, tools/std/mkinteg.cjs · 261209 대표 "설정 › 연동부터")
   ["rtstd", "RoutineStd.dc.html", [[4, 3]]],   // 학습 › 루틴 = 표준 표 페이지(한 줄 = 클래스 아래 루틴, 학생 체크는 보조창, 데이터 = hada-v3-routine 예시 5개, tools/std/mkroutine.cjs · 261210 대표 "다음 메뉴로") — 옛 DB 화면 routine은 메뉴에서 뺌
   ["notestd", "NoteStd.dc.html", [[0,3]]],   // 기록장 = 일반 표 페이지(명세 db-specs 그대로, tools/std/mkplain.cjs · 261210 대표 "전부 옮기고")
   ["reportstd", "ReportStd.dc.html", [[2,3]]],   // 보고·안내 = 일반 표 페이지(명세 db-specs 그대로, tools/std/mkplain.cjs · 261210 대표 "전부 옮기고")
@@ -412,7 +412,7 @@ ${MD}
 const SETUP_CODE='saebom-setup-example';
 const setupNeeded=()=>SRV?!!S.need:(!G.noSetup&&!G.setupDone);
 const SU={code:'',name:'',owner:'',brs:['본관'],err:'',busy:false};
-const SUERR={'틀린 설정 코드가 너무 많아 잠김 — 하다에 연락':'설정 코드를 여러 번 틀려 잠겼습니다. 하다에 연락해 주세요.','서버에 설정 코드가 없음 — 납품 지침 2단계':'서버에 설정 코드가 아직 없습니다. 서버를 올린 사람에게 알려 주세요(납품 지침 2단계).','학원 이름이 비었음':'학원 이름을 넣어 주세요.','설정 코드가 다름':'설정 코드가 맞지 않습니다. 서버를 올린 사람에게 받은 코드를 그대로 넣어 주세요(대소문자 구분).','학원 이름(1~60자)':'학원 이름을 넣어 주세요(60자까지).','원장 구글 메일 꼴':'원장 구글 메일을 확인해 주세요. 예: owner@example.test','관 이름(1~30자, 20개까지)':'관 이름은 1~30자로, 비우지 말고 넣어 주세요.','관 이름이 비었거나 겹침':'관 이름이 비었거나 겹칩니다.','이미 설정됨':'이 서버는 이미 설정되어 있습니다. 원장 계정으로 로그인하세요.'};
+const SUERR={'틀린 설정 코드가 너무 많아 잠김 — 하다에 연락':'설정 코드를 여러 번 틀려 잠겼습니다. 하다에 연락해 주세요.','서버에 설정 코드가 없음 — 납품 지침 2단계':'서버에 설정 코드가 아직 없습니다. 서버를 올린 사람에게 알려 주세요(납품 지침 2단계).','학원 이름이 비었음':'학원 이름을 입력해 주세요.','설정 코드가 다름':'설정 코드가 맞지 않습니다. 서버를 올린 사람에게 받은 코드를 그대로 입력해 주세요(대소문자 구분).','학원 이름(1~60자)':'학원 이름을 입력해 주세요(60자까지).','원장 구글 메일 꼴':'원장 구글 메일을 확인해 주세요. 예: owner@example.test','관 이름(1~30자, 20개까지)':'관 이름은 1~30자로, 비우지 말고 입력해 주세요.','관 이름이 비었거나 겹침':'관 이름이 비었거나 겹칩니다.','이미 설정됨':'이 서버는 이미 설정되어 있습니다. 원장 계정으로 로그인하세요.'};
 function setupRun(){ // 서버 setup.mjs와 같은 순서로 확인(시제품)
   const name=SU.name.trim(), owner=SU.owner.trim().toLowerCase(), brs=SU.brs.map(b=>b.trim());
   if(!setupNeeded()) return '이미 설정됨';
@@ -447,9 +447,9 @@ const routeOf=(hash)=>{ const s=String(hash||'').split('#').join(''), qi=s.index
 // 잘못된 주소 = 첫 화면(운영 › 홈)
 const HOME=()=>routeOf('#/'+encodeURIComponent(MENU[0][0])+'/'+encodeURIComponent(MENU[0][1][0]));
 const goRoute=(R)=>{ NAV=true; clearTimeout(NAVT); NAVT=setTimeout(()=>{ NAV=false; },1500); const g={goto:1, rs:R.rs, ss:R.ss, sync:{}, loc:R.loc||''}; if(READY[R.id]) post(R.id,g); else PEND[R.id]=g; show(R.id); };
-{ const h0=String(location.hash||'').replace(/^#\\/?/,''), R0=h0?(routeOf(location.hash)||HOME()):null; if(R0){ cur=R0.id; PEND[R0.id]={goto:1, rs:R0.rs, ss:R0.ss, sync:{}, loc:R0.loc||''}; NAV=true; } }   // 주소로 열면 그 자리부터(아직 안 불러온 화면은 ready가 오면 보냄)
+{ const h0=String(location.hash||'').replace(/^#\\/?/,''), R0=h0?(routeOf(location.hash)||HOME()):null; if(R0){ cur=R0.id; PEND[R0.id]={goto:1, rs:R0.rs, ss:R0.ss, sync:{}, loc:R0.loc||''}; NAV=true; } }   // 주소로 열면 그 자리부터(아직 안 불러온 화면은 ready가 오면 발송됨)
 // 주소 복사(보조창 메뉴): 틀 주소가 지금 자리로 바뀐 뒤 복사
-function copyUrl(){ const u=location.href, ok=()=>toast('주소를 복사했습니다. 붙여 넣으면 이 자리로 바로 열립니다.'), old=()=>{ const t=document.createElement('textarea'); t.value=u; t.style.cssText='position:fixed;opacity:0'; document.body.appendChild(t); t.select(); let r=false; try{ r=document.execCommand('copy'); }catch(e){} t.remove(); if(r) ok(); else toast('복사하지 못했습니다. 주소 창에서 복사해 주세요.'); };
+function copyUrl(){ const u=location.href, ok=()=>toast('주소를 복사했습니다. 붙여넣으면 이 자리로 바로 열립니다.'), old=()=>{ const t=document.createElement('textarea'); t.value=u; t.style.cssText='position:fixed;opacity:0'; document.body.appendChild(t); t.select(); let r=false; try{ r=document.execCommand('copy'); }catch(e){} t.remove(); if(r) ok(); else toast('복사하지 못했습니다. 주소 창에서 복사해 주세요.'); };
   try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, old); else old(); }catch(e){ old(); } }
 const load=id=>{ const f=fr(id); if(f&&!f.getAttribute('src')&&f.dataset.src) f.setAttribute('src',f.dataset.src); };
 document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&!e.altKey&&String(e.key).toLowerCase()==='k'&&cur){ e.preventDefault(); post(cur,{key:'search'}); } });   /* Ctrl K: 초점이 껍데기에 있어도 지금 화면의 검색 창(대표 261209 범위 6) */
@@ -505,13 +505,13 @@ function paint(){
     if(S.view==='setup'||S.view==='done'){
       const done=S.view==='done';
       gEl.innerHTML='<div class="g-split">'+HERO+'<div class="g-side g-tall"><span class="g-tag">관리자 전용 · 처음 설정</span><div class="g-col" style="width:440px;gap:20px;padding:72px 0 88px">'+
-      '<div style="align-self:stretch;display:flex;flex-direction:column;gap:6px"><div style="font-size:22px;font-weight:700">처음 설정</div><div style="font-size:14px;color:#6B6962;line-height:1.6">원장이 아직 없는 새 서버에서 한 번만 합니다. 학원 이름과 원장 구글 메일을 넣으면, 그 메일로 원장이 로그인할 수 있습니다.</div></div>'+
+      '<div style="align-self:stretch;display:flex;flex-direction:column;gap:6px"><div style="font-size:22px;font-weight:700">처음 설정</div><div style="font-size:14px;color:#6B6962;line-height:1.6">원장이 아직 없는 새 서버에서 한 번만 합니다. 학원 이름과 원장 구글 메일을 입력하면, 그 메일로 원장이 로그인할 수 있습니다.</div></div>'+
       (done?'<div class="g-card"><div role="status" class="g-ok">설정했습니다 — '+esc(SU.name.trim())+' · 원장 '+esc(SU.owner.trim().toLowerCase())+' · 관 '+esc(SU.brs.map(b=>b.trim()).join(', '))+'</div><div style="font-size:13px;color:#2E2D29;line-height:1.7">이제 원장이 그 구글 메일로 로그인합니다. 직원은 로그인 뒤 설정 › 권한에서 초대합니다. 이 서버의 관리자 전용 버튼은 더 나오지 않습니다.</div><button type="button" class="g-pri" data-g="login-back">로그인 화면으로</button></div>':
       '<form class="g-card" data-g-form="setup" novalidate>'+
       '<div class="g-fld"><label for="su-code">설정 코드</label><input id="su-code" class="g-in" type="password" autocomplete="off" value="'+esc(SU.code)+'" data-su="code"><span class="g-help">서버를 올린 사람이 원장에게만 알려 준 코드(16자 이상).'+(SRV?'':' 시제품 코드: '+SETUP_CODE)+'</span></div>'+
       '<div class="g-fld"><label for="su-name">학원 이름</label><input id="su-name" class="g-in" type="text" maxlength="60" placeholder="하다학원" value="'+esc(SU.name)+'" data-su="name"></div>'+
       '<div class="g-fld"><label for="su-owner">원장 구글 메일</label><input id="su-owner" class="g-in" type="email" placeholder="owner@example.test" value="'+esc(SU.owner)+'" data-su="owner"><span class="g-help">원장이 로그인할 구글 계정(Gmail). 원장은 한 명입니다.</span></div>'+
-      '<div class="g-fld"><span id="su-brl">관 이름</span><div class="g-brs" role="group" aria-labelledby="su-brl">'+SU.brs.map((b,i)=>'<span class="g-br"><input type="text" maxlength="30" aria-label="관 이름 '+(i+1)+'" value="'+esc(b)+'" data-su="br" data-i="'+i+'">'+(SU.brs.length>1?'<button type="button" aria-label="'+esc(b||'빈 관')+' 빼기" data-g="br-del" data-i="'+i+'">×</button>':'')+'</span>').join('')+'<button type="button" class="g-add" data-g="br-add">+ 관 추가</button></div><span class="g-help">관이 하나면 그대로 두면 됩니다. 나중에 설정에서 늘릴 수 있습니다.</span></div>'+
+      '<div class="g-fld"><span id="su-brl">관 이름</span><div class="g-brs" role="group" aria-labelledby="su-brl">'+SU.brs.map((b,i)=>'<span class="g-br"><input type="text" maxlength="30" aria-label="관 이름 '+(i+1)+'" value="'+esc(b)+'" data-su="br" data-i="'+i+'">'+(SU.brs.length>1?'<button type="button" aria-label="'+esc(b||'빈 관')+' 제거" data-g="br-del" data-i="'+i+'">×</button>':'')+'</span>').join('')+'<button type="button" class="g-add" data-g="br-add">+ 관 추가</button></div><span class="g-help">관이 하나면 그대로 두면 됩니다. 나중에 설정에서 늘릴 수 있습니다.</span></div>'+
       (SU.err?'<div role="alert" class="g-err">'+esc(SUERR[SU.err]||SU.err)+'</div>':'')+
       '<button type="submit" class="g-pri"'+(SU.busy?' disabled':'')+'>'+(SU.busy?'저장하는 중…':'저장')+'</button></form>')+
       '<div style="align-self:stretch;display:flex;align-items:center;justify-content:space-between">'+(done?'<span></span>':'<button type="button" class="g-link" data-g="login-back">'+SI(I_BACK)+'로그인으로</button>')+'<button type="button" class="g-link" data-g="read" data-back="setup">'+SI(I_BOOK)+'배포 매뉴얼</button></div>'+
@@ -525,7 +525,7 @@ function paint(){
     '<div class="g-card"><button type="button" class="g-btn" data-g="login">'+GICON+'<span>'+(S.busy?'로그인하는 중…':'Google 계정으로 계속하기')+'</span></button>'+
     // 로그인 유지(261208 대표, 기본 켬): 끄면 브라우저를 닫을 때 로그아웃 — tools/server.js keep
     (SRV?'<label style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:#1F1E1B;cursor:pointer;min-height:32px"><input type="checkbox" data-gkeep'+(SRV.keep()?' checked':'')+' onchange="window.hadaSrv&&window.hadaSrv.keep(this.checked)" style="width:16px;height:16px;margin:0;accent-color:#2B4C9B;cursor:pointer;flex:none">이 PC에서 로그인 유지</label>':'')+(S.err?'<div role="alert" class="g-err">'+esc(S.err)+'</div>':'')+
-    '<div style="font-size:12px;color:#6B6962;line-height:1.7;text-align:center">'+(SRV?'여럿이 쓰는 PC에서는 로그인 유지를 끄세요.<br>':'')+'비밀번호는 만들지 않습니다. 계정 보안은 Google이 관리합니다.</div></div>'+
+    '<div style="font-size:12px;color:#6B6962;line-height:1.7;text-align:center">'+(SRV?'여럿이 쓰는 PC에서는 로그인 유지를 끄세요.<br>':'')+'비밀번호는 생성하지 않습니다. 계정 보안은 Google이 관리합니다.</div></div>'+
     (need?'<button type="button" class="g-link" data-g="setup">'+SI(I_LOCK)+'관리자 전용 · 처음 설정</button>':'')+
     PROTO+'</div></div></div>';
     return;
@@ -601,11 +601,11 @@ gEl.addEventListener('submit',e=>{ if(!e.target.matches('[data-g-form="setup"]')
 function why0(){ return SU.code===SETUP_CODE?600:1000; }   // 서버도 코드가 틀리면 1초 늦게 답함
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S.prof){ S.prof=false; paint(); const b=gEl.querySelector('.g-prof'); if(b) b.focus(); } });
 // 외관 사진 넘김: 관 줄에 마우스·초점이면 그 관, 아니면 5초마다 다음 관(움직임 줄이기 설정이면 자동 넘김 없음)
-function setPh(v){ if(!PH[v]||S.ph===v) return; S.ph=v; gEl.querySelectorAll('.g-ph,.g-dots i').forEach(e=>e.classList.toggle('on',+e.dataset.ph===v)); const c=gEl.querySelector('.g-capt'); const b=BRS.find(x=>x[0]===v); if(c&&b) c.textContent=b[1]+' 외관'; const pb=gEl.querySelector('.g-phbtn-t'); if(pb&&b) pb.textContent=b[1]+' 사진 바꾸기'; }
+function setPh(v){ if(!PH[v]||S.ph===v) return; S.ph=v; gEl.querySelectorAll('.g-ph,.g-dots i').forEach(e=>e.classList.toggle('on',+e.dataset.ph===v)); const c=gEl.querySelector('.g-capt'); const b=BRS.find(x=>x[0]===v); if(c&&b) c.textContent=b[1]+' 외관'; const pb=gEl.querySelector('.g-phbtn-t'); if(pb&&b) pb.textContent=b[1]+' 사진 변경'; }
 // 외관 사진 올리기: 지금 보이는 관(사진이 없으면 마지막 관)에 올림. 긴 변 1600px JPEG로 줄여 저장, 알림에서 되돌리기
 const CAM='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
 function phTarget(){ if(S.ph!=null&&PH[S.ph]) return S.ph; const r=BRS.filter(b=>b[0]>=0); const l=G.lastBr==null?0:G.lastBr; return (r.find(b=>b[0]===l)||r[0])[0]; }
-function phBtn(){ const v=phTarget(), b=BRS.find(x=>x[0]===v); return '<button type="button" class="g-phbtn" data-g="phup" title="이 관의 외관 사진을 올립니다(설정 > 기준 정보 > 관 정보와 같은 사진)">'+CAM+'<span class="g-phbtn-t">'+esc(b?b[1]:'')+(PH[v]?' 사진 바꾸기':' 사진 올리기')+'</span></button><input type="file" accept="image/*" class="g-phfile" hidden>'; }
+function phBtn(){ const v=phTarget(), b=BRS.find(x=>x[0]===v); return '<button type="button" class="g-phbtn" data-g="phup" title="이 관의 외관 사진을 업로드합니다(설정 > 기준 정보 > 관 정보와 같은 사진)">'+CAM+'<span class="g-phbtn-t">'+esc(b?b[1]:'')+(PH[v]?' 사진 변경':' 사진 업로드')+'</span></button><input type="file" accept="image/*" class="g-phfile" hidden>'; }
 let tEl=null, phPause=0;   // 올린 뒤 12초는 그 관 사진에 머묾
 function toast(msg,undo){ if(!tEl){ tEl=document.createElement('div'); tEl.className='g-toast'; tEl.setAttribute('role','status'); document.body.appendChild(tEl); }
   tEl.innerHTML='<span>'+esc(msg)+'</span>'+(undo?'<button type="button">되돌리기</button>':''); tEl.classList.add('on'); clearTimeout(tEl._t); tEl._t=setTimeout(()=>tEl.classList.remove('on'),undo?5000:3000);
@@ -620,7 +620,7 @@ function phFile(file){ if(!file) return;
     c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(u); const d=c.toDataURL('image/jpeg',0.85);
     const v=S.phFor, prev=(G.phOwn||{})[v]||null, b=BRS.find(x=>x[0]===v), name=b?b[1]:'';
     if(!setOwn(v,d)){ setOwn(v,prev); toast('사진이 너무 커서 저장하지 못했습니다. 더 작은 사진으로 해 주세요.'); return; }
-    S.ph=v; phPause=Date.now()+12000; paint(); toast(name+' 외관 사진을 바꿨습니다.',()=>{ setOwn(v,prev); if(!PH[S.ph]) S.ph=null; paint(); toast(name+' 외관 사진을 되돌렸습니다.'); }); };
+    S.ph=v; phPause=Date.now()+12000; paint(); toast(name+' 외관 사진을 변경했습니다.',()=>{ setOwn(v,prev); if(!PH[S.ph]) S.ph=null; paint(); toast(name+' 외관 사진을 되돌렸습니다.'); }); };
   img.src=u; }
 gEl.addEventListener('change',e=>{ if(e.target.matches&&e.target.matches('.g-phfile')) phFile(e.target.files&&e.target.files[0]); });
 // 앱 안 관 바꾸기 메뉴: '<관> 설정' 줄 아래에 '<관> 외관 사진' 줄을 붙임(전체 관일 때는 없음). 누르면 파일 고르기 → 같은 저장

@@ -5,9 +5,9 @@
     tabs: [
       { label: '진행 중', status: '진행 중', color: '#1E6B3A', empty: { add: true } },
       { label: '다음', status: '다음', color: '#2349A3', empty: { add: true } },
-      { label: '끝남', status: '끝남', color: '#6B6962', empty: { how: '진행 중 진도를 줄 메뉴 [끝남으로 옮기기]로 옮기면 여기로 옵니다', go: [{ tab: '진행 중', label: '진행 중 진도 보러 가기' }] } }],
+      { label: '끝남', status: '끝남', color: '#6B6962', empty: { how: '진행 중 진도를 줄 메뉴 [끝남으로 이동]로 이동하면 여기로 옵니다', go: [{ tab: '진행 중', label: '진행 중 진도 보러 가기' }] } }],
     manual: { label: '진도 매뉴얼', at: [8, 1] },
-    addTip: '진행 중 탭에서 추가합니다', mvText: '진행 중 탭으로 옮겨 추가합니다', cardNote: '과목 색 표지',
+    addTip: '진행 중 탭에서 추가합니다', mvText: '진행 중 탭으로 이동해 추가합니다', cardNote: '과목 색 표지',
     rows: () => this.progData(),
     cover: (r) => this.subC()[r.subject],
     hooks: {
@@ -18,7 +18,7 @@
     },
     print: { sens: /$^/, warn: '', sub: (d) => [d.stu, d.book, d.status], boxes: [['info', '기본 정보']],
       detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['학생', d.stu], ['클래스', d.cls], ['교재', d.book], ['현재 단원', d.unit], ['진도율', Math.round((d.rate || 0) * 100) + '%'], ['진도 방식', d.how]].map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] },
-    rowMenu: (r) => [{ label: r.status === '끝남' ? '진행 중으로 되돌리기' : '끝남으로 옮기기', sub: '', d: 'M21 8v13H3V8M1 3h22v5H1zM10 12h4', pick: () => this.progMove(r) }],
+    rowMenu: (r) => [{ label: r.status === '끝남' ? '진행 중으로 되돌리기' : '끝남으로 이동', sub: '', d: 'M21 8v13H3V8M1 3h22v5H1zM10 12h4', pick: () => this.progMove(r) }],
     rowAct: () => {},
     cols: [
       { name: '클래스', type: 'sel', get: (r) => r.cls, key: 'cls', ph: '클래스' },
@@ -58,10 +58,10 @@
     LX.add = (LX.add || []).concat([Object.assign(this.HK().newRow(), { nid, name: '새 학생 ' + n })]);
     this.setState({ lx: LX, stab: at, mm: null, pop: null });
     const D = this.rows(); this.setState({ row: D.findIndex((r) => r.nid === nid), none: false, aside: true, dtab: 0 });
-    this.notice('새 진도를 넣었습니다 · 표나 보조창에서 바로 고칩니다', before);
+    this.notice('새 진도를 추가했습니다 · 표나 보조창에서 바로 수정합니다', before);
   }
   progMove(r) { const S = this.state, before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), to = r.status === '끝남' ? '진행 중' : '끝남';
-    LX.mv = Object.assign({}, LX.mv || {}, { [this.rowKey(r)]: to }); this.setState({ lx: LX }); this.notice(r.name + this.josa(r.name, '을', '를') + ' ' + to + '으로 옮겼습니다', before); }
+    LX.mv = Object.assign({}, LX.mv || {}, { [this.rowKey(r)]: to }); this.setState({ lx: LX }); this.notice(r.name + this.josa(r.name, '을', '를') + ' ' + to + '으로 이동했습니다', before); }
   progEdBuild(r) { const ed = { key: this.rowKey(r), name: r.name || '', stu: r.stu || '', cls: r.cls || '', book: r.book || '', unit: r.unit || '', rate: r.rate == null ? '' : String(Math.round(r.rate * 100)), how: r.how || '' }; ed.orig = JSON.stringify(ed); return ed; }
   progEdCommit() { const S = this.state, e = S.ed; if (!e) return; if (!this.edDirty()) { this.setState({ ed: null }); return; }
     const before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), p = String(e.rate || '').replace(/[^0-9.]/g, '');

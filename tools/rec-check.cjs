@@ -80,7 +80,7 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
     await typeSlash(); ok("/ 를 치면 블록 고르기 메뉴(공용 편집기)", await until(`!!${slashPop}`, 4000), await ev(`${A("hada-doc")}.shadowRoot.querySelector(".ed").innerHTML.slice(0,120) + " / " + (document.activeElement && document.activeElement.tagName)`)); await shot("rec-2-slash.png");
     await ev(`[...${slashPop}.querySelectorAll('button')].find(e => /제목 1/.test(e.textContent)).click()`); await sleep(500);
     ok("블록을 고르면 그 줄이 제목 블록이 됨", await ev(`${A("hada-doc")}._read()[0].t === 'h1'`));
-    await setText("# 진학 상담\n- 수학은 심화반 희망\n- 영어는 **독해** 보강\n1. 12월 말까지 결정\n2. 1월 시작\n[] 시간표 안내 문자 보내기\n> 형제와 같은 시간대를 원하심\n---\n끝"); await save();
+    await setText("# 진학 상담\n- 수학은 심화반 희망\n- 영어는 **독해** 보강\n1. 12월 말까지 결정\n2. 1월 시작\n[] 시간표 안내 문자 발송\n> 형제와 같은 시간대를 원하심\n---\n끝"); await save();
     await chipTab("상담"); c = await cards(); ok("상담 칩: 학부모 상담 1건 · 완료 · 아버지 · 방문", c.length === 1 && /학부모 상담/.test(c[0].t) && /완료/.test(c[0].t) && /아버지s*방문/.test(c[0].t), c[0].t.slice(0, 90));
     await ev(`window.__h.click(${A('article[data-recid="' + c[0].id + '"] [role=button]')})`); await sleep(500);
     ok("펼치면 마크다운이 블록(제목 · 목록 · 번호 · 체크 · 인용 · 구분선 · 굵게)", await ev(`(()=>{ const a = ${A('article[data-recid="' + c[0].id + '"]')}, t = a.innerText; return /진학 상담/.test(t) && /•/.test(t) && /1\\./.test(t) && /☐/.test(t) && !/\\*\\*/.test(t) && !!a.querySelector('div[style*="border-top:1px solid #E3E1DC"]') && !!a.querySelector('span[style*="font-weight:700"]'); })()`));
@@ -126,7 +126,7 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
     ok("카드의 [기록 쓰기]가 그 상담을 입력 줄에 엶(일시 · 구분 그대로)", /예정 상담을 열었습니다/.test(await aTxt()) && /12월 12일 오후 2:00/.test(await ev(`${A('[data-rtag="at"]')}.textContent`)) && /학생 상담/.test(await ev(`${A('[data-rtag="sub"]')}.textContent`)));
     await setText("진로 이야기. **다음 상담은 1월.**"); await ev(`window.__h.click(window.__h.btn('상담 완료로 남기기', window.__h.aside()))`); await sleep(900);
     await chipTab("전체"); c = await cards(); const same = c.find((x) => x.id === id0);
-    ok("같은 줄이 완료로 바뀌고 새 줄은 안 생김", same && /완료/.test(same.t) && c.length === n0, c.length + "건 / " + (same ? same.t.slice(0, 60) : "없음"));
+    ok("같은 줄이 완료로 변경되고 새 줄은 안 생김", same && /완료/.test(same.t) && c.length === n0, c.length + "건 / " + (same ? same.t.slice(0, 60) : "없음"));
     await shot("rec-10-completed.png");
     // 9) 취소
     await chipTab("전체"); const pc = (await cards()).filter((x) => /후속 필요/.test(x.t));

@@ -67,7 +67,7 @@ s = s.replace("this.state = Object.assign({ wide: true, rf: 0 }, { fa: true }); 
     v.bgClick = () => {};
     return v;
   }` + s.slice(j); }
-if (!new RegExp(`frameInit\\(${MI}, 3\\)`).test(s)) throw new Error("처음 상태를 못 바꿈");
+if (!new RegExp(`frameInit\\(${MI}, 3\\)`).test(s)) throw new Error("처음 상태를 변경 불가");
 s = s.replace(/<title>[^<]*<\/title>/, "<title>매뉴얼</title>");
 fs.writeFileSync(P + "Manual.dc.html", s);
 console.log("ok project/Manual.dc.html", s.length);

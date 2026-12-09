@@ -112,7 +112,7 @@
         box: 'box-sizing:border-box;display:flex;flex-direction:column;gap:8px;' + (pend ? 'padding:12px 14px;border-radius:12px;background:#F1F4FB;border:1px solid #DCE5F8' : 'padding:12px 2px;border-bottom:1px solid #F1F0ED'), actOn: pend, edOn: S.recEd === x.id,
         toggle: () => this.setState({ recOpen: Object.assign({}, S.recOpen || {}, { [x.id]: !open }) }),
         write: (e) => { if (e && e.stopPropagation) e.stopPropagation(); openEd(x); },
-        cancel: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const Lx = this.recL(), y = Lx.find((z) => z.id === x.id); if (y) { y.st = '취소'; this.recSave(Lx); if (S.recEd === x.id) reset(); else this.setState({ recRev: (S.recRev || 0) + 1 }); this.recFlash('상담을 취소로 바꿨습니다'); } } }; };
+        cancel: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const Lx = this.recL(), y = Lx.find((z) => z.id === x.id); if (y) { y.st = '취소'; this.recSave(Lx); if (S.recEd === x.id) reset(); else this.setState({ recRev: (S.recRev || 0) + 1 }); this.recFlash('상담을 취소로 변경했습니다'); } } }; };
     const isPend = (x) => { const t = this.recSt(x); return t === '예정' || t === '후속 필요'; };
     const pin = L0.filter(isPend).sort((a, b) => (this.recSt(a) === '예정' ? 0 : 1) - (this.recSt(b) === '예정' ? 0 : 1) || a.at.localeCompare(b.at));
     const inTab = (t) => (x) => t === '전체' || (t === '상담' ? this.recIsC(x) : x.kind === '메모');
@@ -152,7 +152,7 @@
     const x = this.recL().find((y) => y.id === this.state.recId), st = x ? this.recSt(x) : '';
     return {
       rec: x ? { type: '상담', bg: '#D8F0EE', ink: '#14625D', title: x.sub + ' · ' + x.stu.join(', '), sub: this.recFmt(x.at) + ' · ' + st,
-        f: [['kind', '종류', x.kind + ' · ' + x.sub], ['stu', '학생', x.stu.join(', ')], ['at', '일시', x.at.replace('T', ' ')], ['who', '상대', x.who || '-'], ['how', '방식', x.how || '-'], ['st', '상태', st], ['by', '쓴 사람', x.by || '-'], ['md', '본문', this.recPlain(x.md) || '(아직 없음 — 학생 기록에서 남깁니다)']], l: [] } : { type: '상담', bg: '#D8F0EE', ink: '#14625D', title: '상담', sub: '기록이 없습니다', f: [], l: [] },
+        f: [['kind', '종류', x.kind + ' · ' + x.sub], ['stu', '학생', x.stu.join(', ')], ['at', '일시', x.at.replace('T', ' ')], ['who', '상대', x.who || '-'], ['how', '방식', x.how || '-'], ['st', '상태', st], ['by', '작성자', x.by || '-'], ['md', '본문', this.recPlain(x.md) || '(아직 없음 — 학생 기록에서 남깁니다)']], l: [] } : { type: '상담', bg: '#D8F0EE', ink: '#14625D', title: '상담', sub: '기록이 없습니다', f: [], l: [] },
       recNew: { type: '새 일정', bg: '#D8F0EE', ink: '#14625D', title: '상담 잡기', sub: '저장하면 기록에 예정으로 남습니다',
         f: [['kind', '종류', '상담'], ['sub', '구분', '학부모 상담'], ['stu', '학생', '김서연'], ['at', '일시', '2026-12-11 16:00'], ['who', '상대(학부모 상담)', '어머니'], ['how', '방식', '전화']], l: [] }
     };

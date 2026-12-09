@@ -11,7 +11,7 @@
       { label: '쉬기', status: '쉬기', color: '#6B6962', empty: { how: '쉬게 한 루틴이 여기로 옵니다 — 줄 메뉴 [쉬기]', go: [{ tab: '진행 중', label: '진행 중 루틴 보기' }] } }],
     perm: { make: { v: '가능' }, edit: { v: '가능' }, trash: { v: '가능' }, trashKind: 'trash', cascade: [] },   /* 원장 보기(서버 routines perm — 강사는 맡은 클래스만, 조교는 읽기만) */
     manual: { label: '루틴 매뉴얼', at: [8, 1] },
-    addTip: '진행 중 탭에서 추가합니다', mvText: '진행 중 탭으로 옮겨 추가합니다', cardNote: '상태 색 표지',
+    addTip: '진행 중 탭에서 추가합니다', mvText: '진행 중 탭으로 이동해 추가합니다', cardNote: '상태 색 표지',
     rows: () => this.rtRows(),
     cover: (r) => this.rtC()[r.status],
     hooks: {
@@ -65,14 +65,14 @@
     this.rtSave(out); this.state.lx = Object.assign({}, X, { dup: [], del: {} }); return L0; }
   notice(t, undo, ms) { const no = this._rtNo || []; this._rtNo = null;
     if (no.length) { const nm = no.length === 1 ? "'" + no[0] + "'" : no.length + '개'; const go = this._rtGo || [], left = go.length; this._rtGo = null;
-      t = (left ? (left === 1 ? "'" + go[0] + "'" : left + '개') + ' · 휴지통으로 옮겼습니다 — ' : '') + nm + this.josa(no.length === 1 ? no[0] : '개', '은', '는') + ' 체크가 있어 지우지 않습니다 · 줄 메뉴 [쉬기]로 멈춥니다'; if (!left) undo = null; }
+      t = (left ? (left === 1 ? "'" + go[0] + "'" : left + '개') + ' · 휴지통으로 이동했습니다 — ' : '') + nm + this.josa(no.length === 1 ? no[0] : '개', '은', '는') + ' 체크가 있어 삭제하지 않습니다 · 줄 메뉴 [쉬기]로 멈춥니다'; if (!left) undo = null; }
     const L0 = this.rtFlush(); if (L0 && undo) undo = Object.assign({}, undo, { __rt: L0 });
     if (undo) { this._undo = this._undo || []; this._undo.push({ lx: undo }); this._redo = []; }
     this.setState({ nt: { t, undo: undo || null } }); if (typeof setTimeout === 'undefined') return; clearTimeout(this._ntT); this._ntT = setTimeout(() => this.setState({ nt: null }), ms || 5000); if (this._ntT && this._ntT.unref) this._ntT.unref(); }
   rtPut(L, t, after) { const L0 = this.rtL(), before = Object.assign(JSON.parse(JSON.stringify(this.state.lx || {})), { __rt: L0 }); this.rtSave(L); this.setState(Object.assign({ rtRev: (this.state.rtRev || 0) + 1, pop: null, mm: null }, after || {})); this.notice(t, before); }
   rtAdd() { const L = this.rtL(), id = 'r' + Date.now().toString(36), cls = Object.keys(this.rtCls())[0], ord = L.filter((x) => x.cls === cls).reduce((m, x) => Math.max(m, +x.ord || 0), 0) + 1;
     L.push({ id, cls, name: '새 루틴', ord, note: '', paused: false, checks: [] });
-    this.rtPut(L, '새 루틴을 넣었습니다 · 이름 · 클래스를 표나 보조창에서 고칩니다', { stab: 0 });
+    this.rtPut(L, '새 루틴을 추가했습니다 · 이름 · 클래스를 표나 보조창에서 수정합니다', { stab: 0 });
     const R = this.rows(); this.setState({ row: R.findIndex((r) => r.id === id), none: false, aside: true, dtab: 0 }); }
   rtPause(r, on) { const L = this.rtL(), x = L.find((y) => y.id === r.id); if (!x) return; x.paused = on;
     this.rtPut(L, "'" + x.name + "' " + (on ? '루틴을 쉬게 했습니다 · 수업 체크 목록에서 빠집니다' : '루틴을 다시 시작했습니다')); }

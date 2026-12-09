@@ -9,7 +9,7 @@ const BIN = BROWSERS.find((b) => fs.existsSync(b));
 const id = (n) => '00000000-0000-4000-8000-' + n.toString(16).padStart(12, '0');
 // demo.js 만든 차례: 일일 1–16 · 주간 17–21 · 월간 수학 22–27 · 영어 28–30 · 수료 31
 const CASES = [
-  { name: '01-daily', q: `open=report-${id(15)}`, has: ['보고서', '11월 4일 (수)', '✓ 출석', '학습준비', '학습기록', '학습결과', '2-4 단원 확인 테스트', '선생님 한마디', '✓ 보냄'], not: ['undefined', 'NaN', 'null'] },
+  { name: '01-daily', q: `open=report-${id(15)}`, has: ['보고서', '11월 4일 (수)', '✓ 출석', '학습준비', '학습기록', '학습결과', '2-4 단원 확인 테스트', '선생님 한마디', '✓ 발송됨'], not: ['undefined', 'NaN', 'null'] },
   { name: '02-daily-late', q: `open=report-${id(16)}`, has: ['! 지각', '× 미제출', '오답 노트 정리'], not: ['undefined', 'NaN'] },
   { name: '03-weekly', q: `open=report-${id(21)}`, has: ['주간', '11.2 – 11.8', '출석률', '과제 이행률', '▼ 지난주보다 -33%p', '반 전체', '윤서아 학생', '이번 주 기록', '! 지각'], not: ['undefined', 'NaN'] },
   { name: '04-monthly', q: `open=report-${id(27)}`, has: ['2026년 11월', '테스트 평균', '87.5', '▼ 지난달보다 -0.2점', '테스트 점수', '6월', '11월', '반 평균', '과제 이행', '이달 테스트'], not: ['undefined', 'NaN'] },

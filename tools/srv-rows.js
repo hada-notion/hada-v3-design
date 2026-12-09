@@ -32,7 +32,7 @@
   srvEdits(jobs, okMsg, more, after) {
     jobs.forEach((j) => { if (j.c && j.c.src) { j.old = j.c.v === undefined ? null : j.c.v; j.c.v = j.val == null ? null : String(j.val); delete j.c.text; } });
     if (jobs.length) this.setState({ srvRows: (this.state.srvRows || []).slice() });
-    const steps = jobs.map((j) => () => { if (!j.c || !j.c.src) return Promise.resolve({ ok: false, why: "'" + j.col + "' 칸은 여기서 고칠 수 없습니다" });
+    const steps = jobs.map((j) => () => { if (!j.c || !j.c.src) return Promise.resolve({ ok: false, why: "'" + j.col + "' 칸은 여기서 수정할 수 없습니다" });
       return this.srvCall({ op: 'edit', src: j.c.src, value: j.c.v, expect: j.old }); });
     return this.srvSeq(steps.concat(more || []), okMsg, after);
   }
