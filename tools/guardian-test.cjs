@@ -11,11 +11,11 @@ const id = (n) => '00000000-0000-4000-8000-' + n.toString(16).padStart(12, '0');
 const CASES = [
   { name: '01-daily', q: `open=report-${id(15)}`, has: ['보고서', '11월 4일 (수)', '✓ 출석', '학습준비', '학습기록', '학습결과', '2-4 단원 확인 테스트', '선생님 한마디', '✓ 보냄'], not: ['undefined', 'NaN', 'null'] },
   { name: '02-daily-late', q: `open=report-${id(16)}`, has: ['! 지각', '× 미제출', '오답 노트 정리'], not: ['undefined', 'NaN'] },
-  { name: '03-weekly', q: `open=report-${id(21)}`, has: ['주간', '11.2 – 11.8', '출석률', '과제 이행률', '▼ 지난주보다 -33%p', '반 전체', '윤서아 학생', '이번 주 기록'], not: ['undefined', 'NaN'] },
+  { name: '03-weekly', q: `open=report-${id(21)}`, has: ['주간', '11.2 – 11.8', '출석률', '과제 이행률', '▼ 지난주보다 -33%p', '반 전체', '윤서아 학생', '이번 주 기록', '! 지각'], not: ['undefined', 'NaN'] },
   { name: '04-monthly', q: `open=report-${id(27)}`, has: ['2026년 11월', '테스트 평균', '87.5', '▼ 지난달보다 -0.2점', '테스트 점수', '6월', '11월', '반 평균', '과제 이행', '이달 테스트'], not: ['undefined', 'NaN'] },
   { name: '05-latest', q: '', has: ['2026년 11월', '중2 영어 클리닉'], not: ['undefined', 'NaN'] },
   { name: '06-cal', q: `v=cal&cls=${encodeURIComponent('중2 수학 A반')}&m=2026-10&day=2026-10-10`, has: ['캘린더', '2026년 10월', '출석', '지각', '보강', '중2 수학 A반'], not: ['undefined', 'NaN'] },
-  { name: '07-book', q: `v=book&cls=${encodeURIComponent('중2 수학 A반')}`, has: ['교재', '쎈 중등 수학 2-2', '53%', '개념원리 중학 수학 2-1', '✓ 수료', '수료 보고서 보기', '주별'], not: ['undefined', 'NaN'] },
+  { name: '07-book', q: `v=book&cls=${encodeURIComponent('중2 수학 A반')}`, has: ['교재', '쎈 중등 수학 2-2', '53%', '개념원리 중학 수학 2-1', '✓ 수료', '수료 보고서 보기', '주별', '8 / 15단원'], not: ['undefined', 'NaN'] },
   { name: '08-pop', q: `v=pop&cls=${encodeURIComponent('중2 수학 A반')}`, has: ['학생이 다니는 반', '일간 · 주간 · 월간 · 수료 보고서', '월간 보고서'], not: ['undefined'] },
   { name: '09-letter', q: 'open=letter-2026-12', has: ['가정통신문', '2026년 12월', '12월 기말 대비 보충 수업이 있어요', '12월 일정', '중2 영어 클리닉 휴원', '2학기 기말고사', '학생 안내', '12월 학습계획'], not: ['undefined', 'NaN'] },
   { name: '10-letter-old', q: 'open=letter-2026-10', has: ['2026년 10월', '한글날 보강'], not: ['undefined', 'NaN'] },
@@ -27,6 +27,13 @@ const CASES = [
   { name: '15-edge-letter', q: 't=edge&open=letter-2026-12', has: ['<img src=x onerror=alert(1)>특강', '중2 영어 클리닉 휴원'], not: ['undefined'], domNot: ['<img'], count: ['class="bar" style="top:', 5] },
   { name: '16-busy', q: `t=busy&open=report-${id(27)}`.replace('open=report-' + id(27), ''), has: ['일부를 못 불러왔어요'], not: ['undefined'] },
   { name: '18-zero', q: `open=report-${id(28)}`, has: ['내준 과제 없음', '2026년 9월'], not: ['undefined', 'NaN'] },
+  // 수강료 · 영수증(feeView · receiptView) · 판 39 값이 없는 옛 보고서
+  { name: '19-fee', q: 'open=fee-2026-12', has: ['수강료', '남은 금액', '380,000원', '미납', '12월 10일까지', '교습비', '이번 달 할인 (형제)', '−20,000원', '입금 안내', '학원에 전화'], not: ['undefined', 'NaN'] },
+  { name: '20-fee-nov', q: 'open=fee-2026-11', has: ['완납', '영수증 ›', '카드', '계좌이체'], not: ['undefined', 'NaN'] },
+  { name: '21-receipt', q: 'v=rcp&id=00000000-0000-4000-8000-00000000f003', has: ['교습비 등 영수증', '2026-0031', '260,000원', '240,000원', '교재비 15,000원은 영수증 밖', '인쇄 · PDF 저장', '‹ 수강료'], not: ['undefined', 'NaN'] },
+  { name: '22-receipt-canceled', q: 'v=rcp&id=00000000-0000-4000-8000-00000000f004', has: ['취소된 결제', '2026-0030'], not: ['undefined'] },
+  { name: '23-old-monthly', q: `t=old&open=report-${id(27)}`, has: ['테스트 점수', '87.5', '반 평균', '과제 이행', '▼ 지난달보다 -0.2점'], not: ['undefined', 'NaN'] },
+  { name: '24-old-cal', q: `t=old&v=cal&cls=${encodeURIComponent('중2 수학 A반')}&m=2026-10`, has: ['2026년 10월', '보강'], not: ['undefined', 'NaN'] },
   { name: '17-gone-open', q: 'open=report-' + id(999), has: ['이 보고서는 볼 수 없어요'], not: [] },
 ];
 function url(c) {
