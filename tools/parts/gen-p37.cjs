@@ -375,7 +375,22 @@ const c22 = card("26", "현황 대시보드 — 카드 편집", "명세 dash가 
   ]), true);
 
 // ---------- 보조창 끼워 넣는 보기(chart-std 209fb44 · 4802d1d) ----------
-const c10 = card("27", "어디서 왔나", "공용 표 단계(ab85ff9까지 30커밋) + 캘린더 표준(3511452) + 체크 보기(check-std 49471dd) + 차트 마무리(chart-std 76371e9) + 캘린더 다듬기 · 값 막대 · 기간 머리 · 가는 곳 단추 · 끼워 넣는 보기(main befd678까지) + 고정 기록 표 · 줄 메뉴 권한(main 2f24ed9)에서 새로 생긴 모양.",
+const c23 = card("27", "보조창 — 끼워 넣는 보기", "공용 보조창 탭 안에 공용 보기(목록 · 표 · 체크 · 캘린더 · 차트)를 끼워 넣는 부품 하나(embedVals). 예시 = 학생 보조창 수강 · 출결 · 진도 탭.",
+  "탭 안에서 보기 종류를 고르고(위 오른쪽 작은 단추 묶음), 줄을 누르면 보조창 안에서 그 줄이 열리고 '‹ 돌아가기'로 돌아옴. [+ 새로 만들기]는 부모 값을 미리 채움('미리 채움'). 권한은 그 표의 권한을 따름.",
+  well([
+    st("수강 — 목록(표도 고름)", S("emb-stu-enr")),
+    st("수강 — 줄을 눌러 연 상세(‹ 돌아가기 · 미리 채움 · 수강관리에서 열기)", S("emb-stu-detail")),
+    st("출결 — 체크(최근 5주, 출석 · 지각 · 결석)", S("emb-stu-att")),
+    st("출결 — 캘린더(작은 달력 · 점 · 고른 날 목록)", S("emb-stu-att-cal")),
+    st("진도 — 차트(진행 중 반의 진도율)", S("emb-stu-prog")),
+  ].join(""), true) + ul([
+    "보조창 탭을 바꾸면 열린 줄 · 고른 날은 지워짐. 끼워 넣은 탭에서는 속성 묶음(정보)이 숨음. 체크는 표 체크 보기와 같은 값을 씀(보조창에서 체크하면 표도 바뀜).",
+    "다른 표 화면: 교재 = 같은 과목, 진도 = 이 학생 진도, 일정 = 같은 달, 출결 = 이 학생 출결, 할 일 = 같은 분류(같은 표를 지금 줄 값으로 거른 보기). 클래스 보조창은 클래스 표준 페이지가 생긴 뒤에.",
+    "근거: Screens.dc.html embedVals · emAdd · stuEm, tools/std/*-block.js(libEm · progEm · schEm · attEm · tdEm), 규칙 문서 '보조창 끼워 넣는 보기' 절.",
+  ]), true);
+
+// ---------- 10 어디서 왔나 ----------
+const c10 = card("28", "어디서 왔나", "공용 표 단계(ab85ff9까지 30커밋) + 캘린더 표준(3511452) + 체크 보기(check-std 49471dd) + 차트 마무리(chart-std 76371e9) + 캘린더 다듬기 · 값 막대 · 기간 머리 · 가는 곳 단추 · 끼워 넣는 보기(main befd678까지) + 고정 기록 표 · 줄 메뉴 권한(main 2f24ed9)에서 새로 생긴 모양.",
   "앱(docs/app/lib.html · cal.html, 1440×900, 채팅 열림)에서 렌더된 DOM을 계산된 CSS 그대로 떠 옴(tools/parts/p37/*.html). 앱을 고치면 같은 장면을 다시 떠서 node tools/parts/gen-p37.cjs로 다시 만듦.",
   tbl(["카드", "앱 화면 · 장면", "조각 파일"], [
     ["01", "lib · 보기 방식 표/카드/목록, cal · 캘린더", "btn-layout-* · tab-* · btn-group-on"],
@@ -400,9 +415,10 @@ const c10 = card("27", "어디서 왔나", "공용 표 단계(ab85ff9까지 30�
     ["24", "stu-ex · 표 칸 범위 · 끌어 채우기 · 손잡이 · 고칠 수 없는 열", "tb-range · tb-fill · tb-cell-hd · tb-cell-ro"],
     ["25", "stu-ex · 머리 줄 끝 ··· · 열 표시 창", "hd-more · hd-cols-pop"],
     ["26", "stu-ex · 학생 현황 편집 중", "dash-ed-*"],
+    ["27", "stu-ex · 학생 보조창 수강 · 출결 · 진도", "emb-stu-*"],
   ], [110, 520, 520]) + note("같은 값은 project/Library.dc.html(공용 표 복사본) · Screens.dc.html(공용 표 원본)에 있음. 예시 데이터만. 캘린더 · 값 막대 · 기간 머리 · 가는 곳 · 끼워 넣는 보기 조각은 main befd678에서 다시 뜸(헤드리스 Edge 1440×900)."), true);
 
-const cards = [c01, c01b, c02, c03, c04, c05, c06, c07, c08, c08b, c08c, c08d, c09, c09b, c11, c12, c13, c14, c15, c16, c17, c18, c19, c20, c21, c22, c10].join("\n");
+const cards = [c01, c01b, c02, c03, c04, c05, c06, c07, c08, c08b, c08c, c08d, c09, c09b, c11, c12, c13, c14, c15, c16, c17, c18, c19, c20, c21, c22, c23, c10].join("\n");
 // 뜬 조각은 브라우저 기본값과 같은 값을 적지 않음 → 단추 · 입력의 브라우저 기본(테두리 · 글꼴)을 앱처럼 지움(우선순위 0이라 조각 값이 이김)
 const RESET = ":where(.p37) :where(button,input,select,textarea){border:0;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;text-transform:inherit;text-indent:inherit;word-spacing:inherit;text-shadow:inherit;white-space:nowrap}";
 const style = RESET + "\n" + [...css].map(([s, c]) => `.${c}{${s.replace(/&quot;/g, '"').replace(/&amp;/g, "&")}}`).join("\n");
