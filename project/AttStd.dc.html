@@ -82,7 +82,7 @@ button{font-family:inherit}
 [data-lst="1"] .lbc[data-mk="bar"] .lbc-cv{width:3px;height:20px !important;border-radius:0 !important;background:var(--mk) !important}
 [data-lst="1"] .lbc[data-mk="bar"] .lbc-li{display:none}
 [data-lst="1"] .lst-bd{display:block;flex:none;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:500;white-space:nowrap;color:#1F1E1B}
-[data-lst="1"] .lbc[data-v="1"] .lbc-tx{flex:1 1 0;min-width:0}
+[data-lst="1"] .lbc[data-v="1"] .lbc-tx{flex:1 1 0;min-width:min(50%,360px) !important}   /* 값 막대 줄(틀 글의 min-width:0을 이김): 본문이 좁아도 글자 자리를 지키고 막대가 줄어듦(막대 기본 420이 글자 자리를 다 먹어 속성이 한 글자씩 남던 것, 대표 261209) */
 [data-lst="1"] .lbc[data-v="1"] .lbc-tx>span:not(:first-child){display:none}
 [data-lst="1"] .lst-vb{display:block;flex:0 1 var(--vbw,420px);min-width:60px;height:10px;border-radius:5px;background:#EFEEEB;overflow:hidden}
 [data-lst="1"] .lst-vb>i{display:block;height:100%;border-radius:5px}
