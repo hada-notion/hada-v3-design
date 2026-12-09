@@ -22,7 +22,8 @@ const SCREENS = [
   ["dash", "Dash.dc.html", [[0, 0], [5, 3]]],   // 운영 > 홈 · 재무 > 손익 (대시보드, tools/gen-dash.cjs)
   ["cls", "Classes.dc.html", [[3, 0]]],   // 수업 > 클래스 (학생 표 엔진, 한 줄 = 클래스 하나, tools/gen-class.cjs)
   ["stats", "Stats.dc.html", []],
-  ["attck", "AttStd.dc.html", []],   // 수업 > 출결 표준 체크 페이지(공용 표 체크 보기 + 출결 명세, tools/std/mkatt.cjs, 과제 261208-v3공통틀표) — 대표 확인 뒤 출결 메뉴로
+  ["attck", "AttStd.dc.html", []],
+  ["tdck", "TodoStd.dc.html", []],   // 할 일 표준 체크 페이지(둘째 예시 — 같은 공용 표, 명세만 다름: 완료 하나 · 마감일 · 일괄 자동, tools/std/mktodo.cjs)   // 수업 > 출결 표준 체크 페이지(공용 표 체크 보기 + 출결 명세, tools/std/mkatt.cjs, 과제 261208-v3공통틀표) — 대표 확인 뒤 출결 메뉴로
   ["cal", "SchedStd.dc.html", [[0, 1]]],   // 운영 > 일정 = 표준 캘린더 페이지(공용 표 + 일정 명세, 과제 261208-v3공통틀표 · 대표 사용성 시험 261209 "막힘부터 고쳐"로 일정 메뉴가 됨)
   ["frame", "Full.dc.html", []],   // 기본 틀 표준 페이지(C-S03) — 메뉴 없음, 틀 원본(tools/frame-sync.cjs) 확인용   // 학생 > 학생 > 학생 현황 탭 (C-S09 공용 차트) — 메뉴는 stu가 맡고 탭 5만 이 화면
   ["sched", "Sched.dc.html", []],   // 옛 일정 캘린더(C-S05) — 메뉴는 cal로 옮김, 비교용으로만 남김
@@ -155,7 +156,7 @@ let active=false, lastKey=null, lastAt=null, atT=null, atMsg=null;
 const sendAt=()=>{ clearTimeout(atT); atT=null; if(atMsg){ const m=atMsg; atMsg=null; send(m); } };
 /* 학생 표의 [학생 현황] 탭(5) = 차트 화면 stats 로 넘김, 차트 화면의 다른 탭 = 학생 표로 돌아감 */
 const CH=(st)=>st.rs+','+st.ss==='2,0' && (ID==='stats' || st.stab===5);
-const mark=()=>{ if(ID==='frame'||ID==='attck'){ document.body.dataset.built='1'; return; } /* 기본 틀 · 체크(출결) 표준 페이지: 메뉴와 상관없이 늘 보임(cal은 261209부터 일정 메뉴, attck는 대표 확인 뒤 출결 메뉴로) */ const st=comp.state, ch=CH(st), k=st.rs+','+st.ss+(ch?':c':''), own=ch?'stats':OWNER[st.rs+','+st.ss];
+const mark=()=>{ if(ID==="frame"||ID==="attck"||ID==="tdck"){ document.body.dataset.built='1'; return; } /* 기본 틀 · 체크(출결) 표준 페이지: 메뉴와 상관없이 늘 보임(cal은 261209부터 일정 메뉴, attck는 대표 확인 뒤 출결 메뉴로) */ const st=comp.state, ch=CH(st), k=st.rs+','+st.ss+(ch?':c':''), own=ch?'stats':OWNER[st.rs+','+st.ss];
   document.body.dataset.built = own===ID ? '1' : (own ? '2' : '0');
   if(active && own && own!==ID && k!==lastKey){ const sync={}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); if(own==='stats'){ try{ const L=[...document.querySelectorAll('[data-tabl] [role="tab"]')].map(t=>t.textContent.trim().split(' ').filter(Boolean).join(' ')); if(L.length===7) sync.stuTL=L; }catch(e){} } send({go:own, rs:st.rs, ss:st.ss, sync}); }
   if(active && own===ID){ const loc=locOf(), at=k+'?'+loc; if(at!==lastAt){ lastAt=at; atMsg={at:k, loc, rs:st.rs, ss:st.ss, stab:st.stab}; clearTimeout(atT); atT=setTimeout(sendAt,120); } }   /* 뒤로가기·주소용: 지금 메뉴와 '어디'를 틀에 알림 */
