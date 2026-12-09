@@ -67,6 +67,7 @@
   :host([bare]) .ed>*{padding-left:0;padding-right:0}
   :host([bare]) .ed>*:hover{background:transparent}
   :host([bare]) .ed li{padding-left:20px}
+  :host([bare]) .ed div[data-t="call"]{padding:8px 12px 8px 36px}
   :host([bare]) .ed li[data-t="ul"]::before{left:7px}
   :host([bare]) .ed li[data-t="ol"]::before{left:0}
   :host([bare]) .ed div[data-t="todo"]{padding-left:24px}
