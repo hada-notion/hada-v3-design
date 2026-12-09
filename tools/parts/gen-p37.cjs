@@ -180,8 +180,32 @@ const c09b = card("12", "빈 보기 — 표", "공용 표 탭에 줄이 하나�
     "카드 보기도 같은 emptyOf()를 읽음. 근거: Screens.dc.html emptyOf · 규칙 문서 '빈 보기 약속'.",
   ]), true);
 
+// ---------- 차트 보기 · 현황 ----------
+const c11 = card("13", "차트 보기 — 카드 · 범례 · 색 순위", "공용 표 보기 방식 5번째 = 차트(부품 C-P29 차트 카드 한 장). 진도 · 라이브러리 · 일정 · 학생 등 공용 표 어디서나 [레이아웃] → 차트.",
+  "머리 = 제목(\"X별 noun 수\") · 부제(탭 · 단위) · 범례 · 모양 단추 · 설정. 막대 · 가로 막대 · 선 · 원. 범례를 누르면 그 값이 숨고 흐림 + 줄 긋기(캘린더 범례와 같은 몸짓), 다시 누르면 보임 — 숨겨도 다른 값 색은 그대로. 색 방식 크기별 = 순위 칸을 위아래로 끌어 순서 바꿈, 칸을 열어 [이 순위 지우기] 또는 끄는 동안 나머지 아래에 나오는 [순위 삭제] 자리에 놓아 지움(순위 1개 + 나머지는 남음).",
+  well([
+    st("레이아웃 단추 · 탭 아이콘 · 보기 설정", row(S("btn-layout-chart"), S("tab-chart"), S("pop-layout-chart"))),
+    st("계열 범례 — 켬", S("chart-series")),
+    st("계열 범례 — '등록' 끔", S("chart-legend-off")),
+    st("크기별 색 순위 · 순위 칸 열림", row(S("chart-pop-size"), S("chart-pop-slot"))),
+  ].join(""), false) + ul([
+    "막대 · 점 · 조각을 누르면 보조창에 그 묶음 줄 목록 → 줄을 누르면 그 줄 보조창, 머리 ‹ 로 목록에 돌아감(13 · 14 공통).",
+    "보기 설정 값 = vw.gx · gy · gs · gk · gm · gc(순위 색) · gv · gh(숨긴 범례 값). 근거: Screens.dc.html chartCard · chRanks · 규칙 문서 '차트 보기'.",
+  ]), true);
+const c12 = card("14", "현황 — 차트 탭(학생 현황)", "명세 dash가 있는 표의 차트 탭(학생 = 학생 현황). 같은 차트 카드 여러 장 + 지표 줄.",
+  "위 줄 = 종류(전체 · 인원 추이 · 구성) · 기준일 · 기간(최근 6 · 12개월). 지표 4(현 재원생 · 이번 달 신규문의 · 등록 · 종료, 지난달 대비). 카드는 3칸 격자(span 1 · 2), 칸이 정해져 설정 팝오버엔 모양 · 색 · 값 표시만(vw.dc[카드]). 순증은 0선 아래 음수 막대 · 양수 · 음수 색.",
+  well([
+    st("위 줄 · 지표", S("chart-dash-head") + S("chart-dash-kpi")),
+    st("월별 재원생 수(선) · 학교별(원)", row(S("chart-line"), S("chart-pie"))),
+    st("클래스별(가로 막대) · 학년별(막대)", row(S("chart-hbar"), S("chart-bar"))),
+    st("월별 순증(양수 · 음수) · 학년별 중2 누름 → 보조창 묶음 목록", row(S("chart-pn"), S("chart-aside-group"))),
+  ].join(""), false) + ul([
+    "예시 학생 14명을 넣은 사본(docs/app/stu-ex.html)에서 뜸 — 원본 학생 예시 데이터는 비어 있어 원본 화면은 빈 안내.",
+    "근거: Screens.dc.html dashView · stuDash · 규칙 문서 '차트 보기' 11항.",
+  ]), true);
+
 // ---------- 10 어디서 왔나 ----------
-const c10 = card("13", "어디서 왔나", "공용 표 단계(ab85ff9까지 30커밋) + 캘린더 표준(3511452)에서 새로 생긴 모양.",
+const c10 = card("15", "어디서 왔나", "공용 표 단계(ab85ff9까지 30커밋) + 캘린더 표준(3511452)에서 새로 생긴 모양.",
   "앱(docs/app/lib.html · cal.html, 1440×900, 채팅 열림)에서 렌더된 DOM을 계산된 CSS 그대로 떠 옴(tools/parts/p37/*.html). 앱을 고치면 같은 장면을 다시 떠서 node tools/parts/gen-p37.cjs로 다시 만듦.",
   tbl(["카드", "앱 화면 · 장면", "조각 파일"], [
     ["01", "lib · 보기 방식 표/카드/목록, cal · 캘린더", "btn-layout-* · tab-* · btn-group-on"],
@@ -192,9 +216,11 @@ const c10 = card("13", "어디서 왔나", "공용 표 단계(ab85ff9까지 30�
     ["07", "lib · 보조창 머리 아이콘 누름", "pop-icon* · aside-head-* · aside-icon-*"],
     ["08 · 09 · 10 · 11", "cal · 모양 단추 · 일정 끄는 중 · [레이아웃] 팝오버", "cal-* · cal-drag-* · pop-cal-*"],
     ["12", "stu · 재원생 · 신규문의 탭(빈 데이터)", "empty-table-*"],
+    ["13", "prog · 보기 방식 차트, stu-ex(예시 학생) · 범례 끔 · 크기별 순위", "btn-layout-chart · tab-chart · pop-layout-chart · chart-series · chart-legend-off · chart-pop-*"],
+    ["14", "stu-ex · 학생 현황 탭 · 학년별 중2 누름", "chart-dash-* · chart-line · chart-pie · chart-hbar · chart-bar · chart-pn · chart-aside-group"],
   ], [110, 520, 520]) + note("같은 값은 project/Library.dc.html(공용 표 복사본) · Screens.dc.html(공용 표 원본)에 있음. 예시 데이터만."), true);
 
-const cards = [c01, c01b, c02, c03, c04, c05, c06, c07, c08, c08b, c09, c09b, c10].join("\n");
+const cards = [c01, c01b, c02, c03, c04, c05, c06, c07, c08, c08b, c09, c09b, c11, c12, c10].join("\n");
 // 뜬 조각은 브라우저 기본값과 같은 값을 적지 않음 → 단추 · 입력의 브라우저 기본(테두리 · 글꼴)을 앱처럼 지움(우선순위 0이라 조각 값이 이김)
 const RESET = ":where(.p37) :where(button,input,select,textarea){border:0;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;text-transform:inherit;text-indent:inherit;word-spacing:inherit;text-shadow:inherit;white-space:nowrap}";
 const style = RESET + "\n" + [...css].map(([s, c]) => `.${c}{${s.replace(/&quot;/g, '"').replace(/&amp;/g, "&")}}`).join("\n");
