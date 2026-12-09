@@ -23,6 +23,7 @@ const SCREENS = [
   ["cls", "Classes.dc.html", [[3, 0]]],   // 수업 > 클래스 (학생 표 엔진, 한 줄 = 클래스 하나, tools/gen-class.cjs)
   ["stats", "Stats.dc.html", []],
   ["attck", "AttStd.dc.html", [[3, 3]]],   // 수업 > 출결 = 표준 체크 페이지(대표 261209 "출결만 바꾸기")
+  ["feestd", "FeeStd.dc.html", [[5, 0]]],   // 재무 › 수강료 = 표준 기간 페이지(기간 머리 ‹ 달 › · 261209 대표 "년도 월로 들어가야", tools/std/mkfee.cjs) — 옛 DB 화면 fee는 메뉴에서 뺌
   ["tdck", "TodoStd.dc.html", []],   // 할 일 표준 체크 페이지(둘째 예시 — 같은 공용 표, 명세만 다름: 완료 하나 · 마감일 · 일괄 자동, tools/std/mktodo.cjs)   // 수업 > 출결 표준 체크 페이지(공용 표 체크 보기 + 출결 명세, tools/std/mkatt.cjs, 과제 261208-v3공통틀표) — 대표 확인 뒤 출결 메뉴로
   ["cal", "SchedStd.dc.html", [[0, 1]]],   // 운영 > 일정 = 표준 캘린더 페이지(공용 표 + 일정 명세, 과제 261208-v3공통틀표 · 대표 사용성 시험 261209 "막힘부터 고쳐"로 일정 메뉴가 됨)
   ["frame", "Full.dc.html", []],   // 기본 틀 표준 페이지(C-S03) — 메뉴 없음, 틀 원본(tools/frame-sync.cjs) 확인용   // 학생 > 학생 > 학생 현황 탭 (C-S09 공용 차트) — 메뉴는 stu가 맡고 탭 5만 이 화면
@@ -34,7 +35,7 @@ const SCREENS = [
   ["man", "Manual.dc.html", [[8, 0], [8, 1], [8, 2], [8, 3]]],   // 매뉴얼 4갈래 — docs/manual/*.md를 읽어 그림 (tools/gen-manual.cjs, 과제 261208-v3매뉴얼메뉴)
 ];
 // DB 표 화면들(학생 표 엔진, tools/gen-db.cjs · db-specs.cjs) — 메뉴 순서대로 뒤에 붙임
-require("./db-specs.cjs").forEach((sp) => SCREENS.push([sp.id, sp.file, [sp.m]]));
+require("./db-specs.cjs").forEach((sp) => { const taken = SCREENS.some((x) => x[2].some((m) => m[0] === sp.m[0] && m[1] === sp.m[1])); SCREENS.push([sp.id, sp.file, taken ? [] : [sp.m]]); });   // 표준 페이지가 먼저 맡은 메뉴(예: 재무 › 수강료 = feestd)는 옛 DB 화면에 안 줌
 // 강사로 보기(대표 261208): 매뉴얼 '관리자'(원장만 봄) 갈래는 강사에게 숨김
 const MENU21 = require("./parts/p21-menu.json").menu, MAN_I = MENU21.findIndex(([g]) => g === "매뉴얼"), ADM_I = MAN_I < 0 ? -1 : MENU21[MAN_I][1].findIndex(([x]) => x === "관리자");
 // 페이지 주소(#/큰 메뉴/메뉴): 기본 메뉴 이름표를 학생 표 원본의 menu 배열에서 읽음(대표 261208 "주소 붙여줘")
@@ -46,7 +47,7 @@ const OWNER = {}; SCREENS.forEach(([id, , ms]) => ms.forEach(([a, b]) => { OWNER
 const TRANS = ["pop", "prof", "bell", "pres", "open", "search", "searchOn", "tsOn", "tsq", "prOpen", "prShow", "menu", "hm", "mm", "fm", "colDrag", "colRs", "colDx", "colSettle", "colB", "eDrag", "eDy", "eSettle", "eB", "dg", "dgA", "dgO", "ex", "undo", "adding", "plus", "selMsg", "showRes", "anc", "nwId", "replyTo", "rpick", "csOn", "csq", "csi", "vw", "none", "sel", "key", "cfg", "ask", "stack", "mode", "f_open", "f_adding", "nwu", "nt", "svK", "atT", "mkPop", "mkAsk", "flashNid", "mv", "cbFl", "am", "bk", "flashSet", "popAt", "tHide", "tmOpen", "tocAt", "mdT", "cpop", "drag", "over", "pdrag", "pover", "psel", "psnap", "rkSnap", "hday", "vTk", "mvMenu", "mvOpen", "mvDlg", "mvFx", "mvTr", "mvSend", "mvAsk", "mkSel", "mkNew", "mkPick", "mkT", "enrGo", "enrV", "nd", "em", "ie", "ed", "srvInv", "srvInvE", "srvStaff", "srvRows", "srvTr", "srvTrE", "srvE"];   // srvInv* · srvStaff = 서버에서 읽은 초대 · 직원 목록, srvRows · srvE = 서버에서 읽은 학생 · 직원 표 줄(tools/srv-rows.js) — 브라우저에 남기지 않음(로그인이 바뀌어도 새로 읽음)
 // 주소 바로가기(대표 261202 "링크마다 메인이 아니라 해당 지점으로 바로"): 메뉴 아래 '어디'를 주소 #/큰 메뉴/메뉴?키=값 으로.
 // 탭(stab·tab·dtab·sTab·mTab) · 기간(per·view·a·dayOff·months) · 열린 줄·보조창(row·aside·none·stack·lesson·clsSel·drill·sel). 화면 첫 값과 다른 것만 주소에 씀
-const LOC = ["stab", "tab", "dtab", "sTab", "mTab", "per", "view", "a", "dayOff", "months", "row", "aside", "none", "stack", "lesson", "clsSel", "drill", "sel"];   // sel은 배열일 때만(출결 [수업, 학생]) — 표 엔진의 sel(체크 고름)은 주소에 안 씀
+const LOC = ["stab", "tab", "dtab", "sTab", "mTab", "per", "pm", "view", "a", "dayOff", "months", "row", "aside", "none", "stack", "lesson", "clsSel", "drill", "sel"];   // sel은 배열일 때만(출결 [수업, 학생]) — 표 엔진의 sel(체크 고름)은 주소에 안 씀
 // 화면을 넘어갈 때 함께 넘기는 틀 상태
 const SYNC =["wide", "side", "chat", "chatAuto", "ctab", "openId", "added", "draft", "cs", "rres", "rexp", "resolved"];
 fs.mkdirSync(DOCS + "app", { recursive: true });
