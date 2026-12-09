@@ -3093,6 +3093,7 @@ class Component extends DCLogic {
   cellPick(e, r, a) {
     if (this._noClick || !r || (e && (e.shiftKey || e.ctrlKey || e.metaKey))) return;
     if (this.state.ce) this.ceCommit();
+    { const cA = (this.SPEC().cols || []).find((x) => x.name === a); if (cA && cA.act) { this.setState({ cs: { rk: r.name, a, key: this.sk(r) } }); cA.act(r); return; } }   // 누르면 바로 하는 칸(명세 act — 예: 연동 키 칸 = 키 넣기 창, 대표 261210)
     this._csKeep = a !== this.SPEC().tn;   // 이름 칸만 보조창을 엶 — 다른 칸은 고르기만(열린 보조창은 그 줄로 바뀜). 첫 누름에 보조창이 열려 표 폭이 줄면 두 번째 누름이 다른 칸에 떨어지므로
     this.setState({ cs: { rk: r.name, a, key: this.sk(r) } });
     if (e && e.detail >= 2) this.ceOpen(e, r, a); else this.ceGhost();

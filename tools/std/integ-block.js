@@ -32,11 +32,10 @@
     rowAct: () => {},
     cols: [
       { name: '상태', type: 'sel', badge: true, get: (r) => r.stT, chip: (r) => this.igC()[r.stT] },
-      { name: '키', type: 'text', get: (r) => r.tailT },
+      { name: '키', type: 'text', get: (r) => r.keyT, act: (r) => this.igKey(r) },   // 누르면 키 넣기 창(대표 261210 "그냥 키를 클릭하면 넣도록")
       { name: '마지막 시험', type: 'text', get: (r) => r.testT },
       { name: '오류', type: 'text', get: (r) => r.err },
-      { name: '넣은 사람', type: 'text', get: (r) => r.by },
-      { name: '넣은 때', type: 'date', get: (r) => r.day },
+      { name: '등록일시', type: 'text', get: (r) => r.atT },   // 넣은 사람은 표에서 뺌 — 보조창 정보에만(대표 261210)
       { name: '쓰는 곳', type: 'text', get: (r) => r.use }],
     xcols: [],
     list: { pre: '', badge: (r) => (r.status === '시험 실패' ? ['시험 실패', '#FBE3E1'] : null) }
@@ -55,7 +54,7 @@
   igWhen(at) { const s = String(at || ''); return s.length >= 16 ? s.slice(0, 10).replace(/-/g, '.') + ' ' + s.slice(11, 16) : s.slice(0, 10).replace(/-/g, '.'); }
   igRows() { this.igUndoIn(); const M = this.igL();
     return this.igKinds().map((k) => { const x = M[k.id] || null, set = !!(x && x.tail), fb = !set && !!(M.__fb || {})[k.id], status = set ? (x.ok === false ? '시험 실패' : '넣음') : fb ? '넣음' : '안 넣음', stT = !set && fb ? '서버 키로 쓰는 중' : status;   /* 서버 integrations: 넣음 = set · 시험 실패 = set && test_ok === false · 서버 키로 쓰는 중 = !set && fallback(넣음 탭) */
-      return { k0: k.id, id: k.id, name: k.name, svc: k.svc, use: k.use, how: k.how, set, fb, status, stT, tail: set ? x.tail : '', tailT: set ? '••••' + x.tail : fb ? '서버 키' : '없음',
+      return { k0: k.id, id: k.id, name: k.name, svc: k.svc, use: k.use, how: k.how, set, fb, status, stT, tail: set ? x.tail : '', tailT: set ? '••••' + x.tail : fb ? '서버 키' : '없음', keyT: set ? '••••' + x.tail : fb ? '서버 키 · ＋ 키 넣기' : '＋ 키 넣기', atT: set ? this.igWhen(x.at) : '',
         by: set ? x.by || '' : '', at: set ? x.at || '' : '', day: set ? String(x.at || '').slice(0, 10).replace(/-/g, '.') : '',
         testT: set && x.testAt ? this.igWhen(x.testAt) + ' · ' + (x.ok === false ? '실패' : x.ok ? '성공' : '-') : set ? '아직 안 함' : '', err: set && x.ok === false ? x.err || '' : '', note: set && x.note ? x.note : '' }; }); }
   igUndoIn() { const X = this.state.lx; if (!X || !X.__ig) return; const M = X.__ig, lx = Object.assign({}, X); delete lx.__ig; this.state.lx = lx; this.igSave(M); }
@@ -91,7 +90,7 @@
   igClear(r) { this.setState({ pop: null, mm: null });
     this.igDlg({ title: r.name + ' 키 지우기', text: '키(••••' + r.tail + ')를 지우면 서버 키가 없을 때 ' + r.use + '이(가) 멈춰요. 지운 키는 되살릴 수 없어 다시 넣어야 합니다.', ok: '지우기', red: true,
       done: () => { const M = this.igL(); delete M[r.id]; this.igPut(M, r.name + ' 키를 지웠습니다 · 다시 쓰려면 [키 넣기]'); } }); }
-  igInfo(d) { return [['서비스', d.svc], ['상태', d.status], ['키', d.tailT], ['마지막 시험', d.testT || '-'], ['오류', d.err || '-'], ['넣은 사람', d.by || '-'], ['넣은 때', this.igWhen(d.at) || '-'], ['쓰는 곳', d.use]]; }
+  igInfo(d) { return [['서비스', d.svc], ['상태', d.status], ['키', d.tailT], ['마지막 시험', d.testT || '-'], ['오류', d.err || '-'], ['등록한 사람', d.by || '-'], ['등록일시', this.igWhen(d.at) || '-'], ['쓰는 곳', d.use]]; }
   // 보조창 = 기본 정보(키 받는 곳은 탭)
   igBlocks(r, c) { return { secs: this.asSecs([{ title: '기본 정보', rows: this.igInfo(r).map(([k, v]) => ({ id: '', k, v: v || '-' })) }], c, 1) }; }
   // 보조창 '키 받는 곳' = 순서 안내(줄마다 단계 · 할 일)
