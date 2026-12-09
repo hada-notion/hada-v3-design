@@ -191,6 +191,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .doc .call{background:var(--bg);border-radius:8px;padding:8px 10px;margin:4px 0}
 .doc hr{border:0;border-top:1px solid var(--ln);margin:8px 0}
 .doc a{color:var(--bd)}
+/* 납부 확인서 안내 */
+.rcpn{font-size:12px;color:var(--tx2);line-height:1.6;padding:12px 0}
 /* 상자 없음(대표 261210 "전부 없애기") — 요약 카드·안내·표·캘린더·영수증도 상자 없이 선과 간격만. 단추(.btn .more)와 작은 꼬리표는 그대로 */
 .kpi{gap:0;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
 .kc{border:0;border-radius:0;padding:12px}.kc:first-child{padding-left:0}.kc+.kc{border-left:1px solid var(--ln)}

@@ -611,7 +611,7 @@
         }).join('');
         if ((m.payments || []).length) b += '<div class="fsh">낸 기록</div>' + m.payments.map(function (x) {
           return '<div class="li" style="padding:8px 0"><div class="m"><b style="font-size:13px">' + esc(x.what) + (x.method ? ' <span style="font-weight:400;color:var(--tx2)">' + esc(x.method) + '</span>' : '') + '</b><div>' + esc(md(x.on)) + (x.class ? ' · ' + esc(x.class) : '') + '</div></div><div style="text-align:right"><div style="font-size:14px;font-weight:700;white-space:nowrap">' + won(x.amount) + '</div>' +
-            (x.canceled ? '<div style="font-size:11px;color:var(--tx3)">취소된 결제</div>' : x.receipt ? '<button class="lk" data-a="rcp" data-v="' + esc(x.receipt) + '">영수증 ›</button>' : '') + '</div></div>';
+            (x.canceled ? '<div style="font-size:11px;color:var(--tx3)">취소된 결제</div>' : x.receipt ? '<button class="lk" data-a="rcp" data-v="' + esc(x.receipt) + '">납부 확인서 ›</button>' : '') + '</div></div>';
         }).join('');
         if (m.memo) b += '<div class="nc soft" style="margin:10px 0 0"><div class="who">입금 안내</div><p>' + esc(m.memo) + '</p></div>';
         b = '<div class="fb">' + b + '</div>';
@@ -627,12 +627,12 @@
     call({ op: 'receiptView', receipt: id }).then(function (R) { if (my === S.seq) { S.rcp = R; paint(rcpHtml(R)); } }).catch(function (e) { if (my === S.seq) fail(e); });
   }
   function rcpHtml(R) {
-    var h = '<button class="back" data-a="view" data-v="fee">‹ 수강료</button><div class="tt">교습비 등 영수증</div>';
-    if (R.canceled) return h + '<div class="emp" style="margin-top:12px">' + esc(R.note || '취소된 결제') + (R.receipt_no ? ' · ' + esc(R.receipt_no) : '') + '<div>취소된 결제는 영수증을 볼 수 없어요</div></div>';
+    var h = '<button class="back" data-a="view" data-v="fee">‹ 수강료</button><div class="tt">교습비 납부 확인서</div>';
+    if (R.canceled) return h + '<div class="emp" style="margin-top:12px">' + esc(R.note || '취소된 결제') + (R.receipt_no ? ' · ' + esc(R.receipt_no) : '') + '<div>취소된 결제는 납부 확인서를 볼 수 없어요</div></div>';
     var br = R.branch || {}, per = R.period_from ? dot(R.period_from) + ' – ' + dot(R.period_to || R.period_from) : (R.month ? ym(String(R.month).slice(0, 7) + '-01') : '');
     var rows = [['영수증 번호', R.receipt_no], ['받은 날', R.paid_on ? md(R.paid_on) : ''], ['학생', R.student], ['반', [R.subject, R.class].filter(Boolean).join(' · ')], ['교습 기간', per],
       ['교습비', won(R.tuition)], ['기타경비', won(R.others)], ['합계', won(R.total)], ['결제 수단', R.method]];
-    h += '<div class="st">학원에서 받은 교습비 영수증이에요</div><div class="cc"><table class="rcp">' + rows.filter(function (x) { return x[1]; }).map(function (x) {
+    h += '<div class="st">학원에서 받은 교습비 납부 내역이에요</div><div class="cc"><table class="rcp">' + rows.filter(function (x) { return x[1]; }).map(function (x) {
       return '<tr><td>' + esc(x[0]) + '</td><td>' + (x[0] === '합계' ? '<b>' + esc(x[1]) + '</b>' : esc(x[1])) + '</td></tr>';
     }).join('') + '</table>';
     if (R.outside) h += '<div style="font-size:12px;color:var(--tx2);margin-top:10px">' + esc(R.outside) + '</div>';
@@ -640,6 +640,7 @@
     h += '<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--ln);display:flex;align-items:center;gap:12px"><div style="flex:1;font-size:12px;color:var(--tx2);line-height:1.6">' + esc(who) +
       (br.owner_name ? '<br>대표 ' + esc(br.owner_name) : '') + (br.biz_no ? '<br>사업자 ' + esc(br.biz_no) : '') + (br.address ? '<br>' + esc(br.address) : '') + (br.phone ? '<br>' + esc(br.phone) : '') + '</div>' +
       (/^https:\/\//.test(R.seal_url || '') ? '<img src="' + esc(R.seal_url) + '" alt="도장" style="width:64px;height:64px;object-fit:contain">' : '') + '</div></div>';
+    h += '<div class="rcpn">이 화면은 낸 돈을 확인하는 용도예요. 연말정산 같은 세금 증빙은 현금영수증이나 카드 결제 내역을 확인해 주세요. 영수증 서류가 필요하면 학원에 문의해 주세요.</div>';
     return h + '<button class="btn noprint" data-a="print">인쇄 · PDF 저장</button>';
   }
 
