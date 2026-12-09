@@ -3,16 +3,16 @@
   SPEC() { return this._spec || (this._spec = {
     noun: '수강료', unit: '건', tn: '학생',
     period: { col: '달', unit: 'month', label: '수강료 달' },
-    aside: { label: '수강료 상세 서랍', head: (r) => ({ info: [r.cls, r.mon, r.st] }), blocks: (r, c) => ({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 1) }) },
+    aside: { label: '수강료 상세 서랍', head: (r) => ({ info: [r.cls, r.mon, r.st] }), blocks: (r, c) => ({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }) },
     view: 0, noAll: true,
     tabs: [
       { label: '확정 전', status: '확정 전', color: '#6B6962', empty: { how: '이 달 수강료가 모두 확정됐습니다', go: [{ tab: '확정', label: '확정된 수강료 보기' }] } },
       { label: '확정', status: '확정', color: '#2F4FA8', empty: { how: '확정했지만 아직 안 낸 수강료가 없습니다', go: [{ tab: '완납', label: '완납 보기' }] } },
       { label: '완납', status: '완납', color: '#1E6B3A', empty: { how: '이 달에 낸 수강료가 아직 없습니다', go: [] } }],
     perm: {
-      make: { v: '불가', why: '수강료는 수강에서 달마다 저절로 생깁니다 — 수강등록하면 그 달부터 줄이 생깁니다', go: { label: '수강관리에서 만들기 →', menu: ['학생', '수강관리'] } },
+      make: { v: '불가', why: '수강료는 수강에서 달마다 저절로 생깁니다 — 수강등록하면 그 달부터 줄이 생깁니다', go: { label: '수강관리에서 생성 →', menu: ['학생', '수강관리'] } },
       edit: { v: '가능' },
-      trash: { v: '불가', why: '수강료 줄은 지우지 않습니다 — 할인을 넣거나 확정 전으로 되돌립니다' }, trashKind: 'none' },
+      trash: { v: '불가', why: '수강료 줄은 삭제하지 않습니다 — 할인을 넣거나 확정 전으로 되돌립니다' }, trashKind: 'none' },
     confirm: { tab: '확정 전', label: '확정', hint: (n) => '이 달 수강료 ' + n + '건은 수강에서 계산된 줄입니다 — 금액 · 할인을 확인하고 확정하면 청구할 수 있습니다',
       run: (list) => this.feeCfm(list), redo: () => this.feeRedo(), edited: (r) => (r.dcEd ? ['할인'] : []) },
     manual: { label: '수강료 매뉴얼', at: [8, 1] },
@@ -32,7 +32,7 @@
       { name: '클래스', type: 'sel', get: (r) => r.cls },
       { name: '달', type: 'sel', get: (r) => r.mon },
       { name: '수강료', type: 'num', get: (r) => this.won(r.fee) },
-      { name: '할인', type: 'num', get: (r) => (Number(r.dc) ? this.won(r.dc) : '') + (r.dcEd && r.st === '확정 전' ? ' · 고침' : ''), key: 'dc', ph: '예: 20000' },
+      { name: '할인', type: 'num', get: (r) => (Number(r.dc) ? this.won(r.dc) : '') + (r.dcEd && r.st === '확정 전' ? ' · 수정됨' : ''), key: 'dc', ph: '예: 20000' },
       { name: '청구액', type: 'num', get: (r) => this.won(r.fee - (Number(r.dc) || 0)) },
       { name: '상태', type: 'sel', badge: true, get: (r) => r.st, chip: (r) => this.feeC()[r.st] },
       { name: '납부일', type: 'date', get: (r) => r.paid, key: 'paid', ph: '예: 2026.12.05' }],
@@ -63,8 +63,8 @@
     const LX = JSON.parse(JSON.stringify(this.state.lx || {})); LX.ed = Object.assign({}, LX.ed || {});
     list.forEach((r) => { const k = this.rowKey(r); LX.ed[k] = Object.assign({}, LX.ed[k] || {}, { st: '확정' }); });
     this.setState({ lx: LX }); }
-  feeRedo() {   /* 다시 계산 = 고른 달의 확정 전 줄을 원본에서 다시 — 손으로 고친 값(ed)은 그대로 둠 */
+  feeRedo() {   /* 다시 계산 = 고른 달의 확정 전 줄을 원본에서 다시 — 직접 수정한 값(ed)은 그대로 둠 */
     const LX = JSON.parse(JSON.stringify(this.state.lx || {})), mon = this.pmVal(), had = !!(LX.rc || {})[mon];
     LX.rc = Object.assign({}, LX.rc || {}, { [mon]: true }); this.setState({ lx: LX });
-    return had ? '다시 계산했습니다 — 바뀐 줄 없음' : '다시 계산했습니다 — 새 수강 1건(윤서아)이 더해졌습니다 · 고친 값은 남김'; }
+    return had ? '다시 계산했습니다 — 변경된 줄 없음' : '다시 계산했습니다 — 새 수강 1건(윤서아)이 더해졌습니다 · 수정한 값은 남김'; }
   // ●수강료

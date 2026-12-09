@@ -41,7 +41,7 @@
     const S = this.state, tab = this.BT()[S.stab || 0], LX = JSON.parse(JSON.stringify(S.lx || {})), D = this.stuData();
     LX.bx = LX.bx || []; let k = 1, nm = '새 ' + tab.label; while (D.some((r) => r.name === nm)) { k++; nm = '새 ' + tab.label + ' ' + k; }
     LX.bx.push({ name: nm, status: tab.label, f: {} });
-    this.setState({ lx: LX, am: false }); { const D2 = this.stuData(); this.setState({ row: D2.findIndex((r) => r.name === nm), aside: true, none: false }); } this.notice("'" + nm + "' 줄을 만들었습니다", S.lx || {});
+    this.setState({ lx: LX, am: false }); { const D2 = this.stuData(); this.setState({ row: D2.findIndex((r) => r.name === nm), aside: true, none: false }); } this.notice("'" + nm + "' 줄을 생성했습니다", S.lx || {});
   }
   // 줄 끝 단추 = 휴지통(대표 261208 "지우기 단추는 안 보이게, 마우스 올렸을 때만 끝단에 휴지통") — 누르면 바로 휴지통으로, 알림에서 되돌리기
   rowExtra(r) { const S = this.state, o = S.dgO === r.name;
@@ -52,6 +52,6 @@
   renderVals() {
     const v = this.renderValsS();
     v.asideDisp = 'none'; v.addTipOn = false;
-    if (Array.isArray(v.barActs)) v.barActs = v.barActs.filter((a) => a.label !== '메시지 보내기');
+    if (Array.isArray(v.barActs)) v.barActs = v.barActs.filter((a) => a.label !== '메시지 발송');
     return v;
   }

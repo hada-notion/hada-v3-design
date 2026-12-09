@@ -57,7 +57,7 @@
     this.setState({ lx: LX, am: false, stab: S.stab === 3 ? 3 : 0 });
     const D2 = this.stuData(), i = D2.findIndex((r) => r.k0 === k0);
     this.setState({ row: i, none: false, aside: true, dtab: 0, ed: null, ie: null });
-    this.notice("'" + nm + "' 줄을 만들었습니다 · 보조창에서 이름·시간표를 채우세요", S.lx || {});
+    this.notice("'" + nm + "' 줄을 생성했습니다 · 보조창에서 이름·시간표를 채우세요", S.lx || {});
     this.ieGo('name');
     // 이름 칸을 통째로 골라 두어 바로 덮어 쓰게
     if (typeof setTimeout !== 'undefined' && typeof document !== 'undefined') setTimeout(() => { const el = document.querySelector('input[data-ierow="name"]'); if (el && el.select) { el.focus(); el.select(); } }, 90);
@@ -68,7 +68,7 @@
     // 공용 시간표도 오늘로 끝냄(되돌리기에 함께 실음)
     const before = JSON.parse(JSON.stringify(S.lx || {})), L0 = this.ttL(), L = L0.map((x) => (ks.includes(x.cls) && (!x.to || x.to > T) ? Object.assign({}, x, { to: T }) : x));
     if (JSON.stringify(L) !== JSON.stringify(L0)) { this.ttSave(L); before.__tt = L0; }
-    this.setState({ lx: LX }); this.notice(names.length + '개 클래스의 종강일을 오늘(' + T + ')로 넣었습니다', before);
+    this.setState({ lx: LX }); this.notice(names.length + '개 클래스의 종강일을 오늘(' + T + ')로 업로드했습니다', before);
   }
   menuItems(r) { const go = (act) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.libAct(act, [r.name]); };
     const L = [{ label: '열기', sub: '보조창', d: 'M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6', pick: go('open') },
@@ -126,9 +126,9 @@
       const sD = dd(k + 's', '시작', this.startList(t[1]), t[1], { search: true, ph: '시각 찾기·직접 입력 (예: 16:40)', empty: '시작', allowNew: true });
       // 직접 적은 시각: 1640·16:40 모두 16:40으로, 꼴이 틀리면 넣기 버튼 대신 안내
       { const q = String((S.nwu || {}).sp === k + 's' ? (S.nwu || {}).spq || '' : '').trim(), dq = q.replace(/\D/g, ''), hm = dq.length >= 3 && dq.length <= 4 ? dq.padStart(4, '0').replace(/^(\d\d)(\d\d)$/, '$1:$2') : '', ok = hm && this.hm(hm) != null && +hm.slice(0, 2) < 24 && +hm.slice(3) < 60;
-        if (sD.spNewOn) { if (ok && !sD.spList.some((x) => x.x === hm)) Object.assign(sD, { spNewT: hm + ' 로 넣기', spNew: () => this.nwDdPick(k + 's', hm) }); else Object.assign(sD, { spNewOn: false, spEmpty: !sD.spList.length, hintOn: !ok, hint: ok ? '' : '16:40 꼴로 적어 주세요' }); } }
+        if (sD.spNewOn) { if (ok && !sD.spList.some((x) => x.x === hm)) Object.assign(sD, { spNewT: hm + ' 로 입력', spNew: () => this.nwDdPick(k + 's', hm) }); else Object.assign(sD, { spNewOn: false, spEmpty: !sD.spList.length, hintOn: !ok, hint: ok ? '' : '16:40 꼴로 적어 주세요' }); } }
       const eD = dd(k + 'e', '끝', this.endList(t[1], t[2]).map((x) => [x, this.durT(t[1], x)]), t[2], { empty: t[1] ? '끝' : '시작 먼저' });
-      F['tt:' + i] = [two(dD, rD, 'minmax(0,2fr) minmax(0,3fr)'), two(sD, eD), Object.assign({}, base, { labD: 'none', isBtn: true, btnT: '이 요일 빼기', btnGo: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); this.ttDrop(i); } })]; });
+      F['tt:' + i] = [two(dD, rD, 'minmax(0,2fr) minmax(0,3fr)'), two(sD, eD), Object.assign({}, base, { labD: 'none', isBtn: true, btnT: '이 요일 제거', btnGo: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); this.ttDrop(i); } })]; });
     this._ieF = F; return [];
   }
   ttDrop(i) { const S = this.state; if (!S.ed) return; const a = Object.assign({}, S.ed); a.tt = a.tt.filter((_, j) => j !== i); this.setState({ ed: a, nwu: null }); this.ieAwayOff(); if (this.edDirty()) this.edCommit(); this.setState({ ie: null, ed: null }); }
@@ -141,11 +141,11 @@
       ['시간표', ttRows.concat([['tt:new', fr.tt.length ? '' : '시간표', '', '', 'add']])],
       ['운영', [['cap', '정원', fr.cap ? fr.cap + '명' : '', fr.cap ? (cap && N > cap ? '정원보다 ' + (N - cap) + '명 많음' : '재원 ' + N + '명') : ''], ['fee', '수강료(월)', fr.fee ? fr.fee + '원' : ''], ['sd', '개강일', ds(fr.sd)], ['edd', '종강일', ds(fr.edd)]]]];
     // 설명은 줄 이름 옆 (?)에만(학생 보조창 규칙)
-    const HLP = { tch: '출결·수업 기록에 이 강사 이름이 남습니다. 직원 화면의 재직 강사·원장만 고를 수 있습니다.', 'tt:0': '요일마다 한 줄입니다. 같은 시각이 여러 요일이면 줄을 더 넣으세요. 표의 시간표 칸은 같은 시각끼리 묶어 보여 줍니다.', 'tt:new': '요일마다 한 줄입니다. 같은 시각이 여러 요일이면 줄을 더 넣으세요.', cap: '재원이 정원을 넘어도 등록은 됩니다. 넘으면 이 줄에 빨간 글씨로 알려 줍니다.', fee: '등록에 금액을 따로 적지 않으면 이 금액으로 청구합니다.', sd: '개강일이 오늘 뒤면 개강 예정 탭에 있다가, 그날부터 운영 중으로 옮겨 갑니다.', edd: '종강일까지 수업하고 다음 날부터 종강 탭으로 옮겨 갑니다. 비워 두면 계속 운영합니다.' };
+    const HLP = { tch: '출결·수업 기록에 이 강사 이름이 남습니다. 직원 화면의 재직 강사·원장만 고를 수 있습니다.', 'tt:0': '요일마다 한 줄입니다. 같은 시각이 여러 요일이면 줄을 추가하세요. 표의 시간표 칸은 같은 시각끼리 묶어 보여 줍니다.', 'tt:new': '요일마다 한 줄입니다. 같은 시각이 여러 요일이면 줄을 추가하세요.', cap: '재원이 정원을 넘어도 등록은 됩니다. 넘으면 이 줄에 빨간 글씨로 알려 줍니다.', fee: '등록에 금액을 따로 적지 않으면 이 금액으로 청구합니다.', sd: '개강일이 오늘 뒤면 개강 예정 탭에 있다가, 그날부터 운영 중으로 이동합니다.', edd: '종강일까지 수업하고 다음 날부터 종강 탭으로 이동합니다. 비워 두면 계속 운영합니다.' };
     const eOf = (id) => { if (id.indexOf('tt:') === 0) { const p = 'tt' + id.slice(3); return Object.keys(err).filter((k) => k.indexOf(p) === 0 && /^tt\d+[dser]$/.test(k)).map((k) => err[k])[0] || ''; } return err[id] || ''; };
     return G.map(([title, rows], gi) => ({ title, tc: accent, bt: gi ? '1px solid #DAD8D2' : '0', pt: gi ? '16px' : '0', rows: rows.map(([id, k, x, sub, kind]) => {
       const act = ie === id, add = kind === 'add', e = eOf(id), over = id === 'cap' && cap && N > cap;
-      return { id, k, v: add ? '+ 요일·시간 더하기' : (x || '비어 있음'), sub: sub || '', ink: add ? accent : (x ? (over ? '#9B2C20' : '#1F1E1B') : '#A3A099'), view: !act, act, actS: act ? '1' : '0', fl: act ? (FL[id] || []) : [], cur: act ? 'default' : 'pointer', lpt: '0', tip: act ? '' : (add ? '눌러서 요일 더하기' : '눌러서 고치기'),
+      return { id, k, v: add ? '+ 요일·시간 추가' : (x || '비어 있음'), sub: sub || '', ink: add ? accent : (x ? (over ? '#9B2C20' : '#1F1E1B') : '#A3A099'), view: !act, act, actS: act ? '1' : '0', fl: act ? (FL[id] || []) : [], cur: act ? 'default' : 'pointer', lpt: '0', tip: act ? '' : (add ? '눌러서 요일 추가' : '눌러서 수정'),
         hlpOn: !!HLP[id] && !!k, hlpT: HLP[id] || '', hlpO: this.state.hlp === id && this._hlpOn === id ? '1' : '0', hlpX: this.state.hlp === id && this._hlpOn === id ? 'true' : 'false',
         hlpTog: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); this.hlpTog(id); },
         errOn: !!e, errT: e, hdOn: false, hdP: 'false', hdBg: '', hdX: '0', hdSub: '', hdTog: () => {},
@@ -237,7 +237,7 @@
   renderVals() {
     const v = this.renderValsS(), S = this.state, accent = this.props.accent ?? '#2F4FA8', sel0 = this._sel0 || {}, dtab = S.dtab || 0;
     v.addTipOn = false; if (S.ie && !this._ieAway) this.ieAwayOn();
-    if (Array.isArray(v.barActs)) v.barActs = v.barActs.filter((a) => a.label !== '메시지 보내기');
+    if (Array.isArray(v.barActs)) v.barActs = v.barActs.filter((a) => a.label !== '메시지 발송');
     const tabs = ['정보', '재원 명단', '기록'];
     v.drawerTabs = tabs.map((label, i) => ({ label, on: dtab === i, line: dtab === i ? accent : 'transparent', ink: dtab === i ? '#1F1E1B' : '#6B6962', weight: dtab === i ? 700 : 500, pick: () => { if (this.state.ie && !this.ieCommit()) return; this.setState({ dtab: i }); } }));
     v.showInfo = dtab === 0; v.showRoster = dtab === 1; v.showMemo = dtab === 2; v.showReg = false; v.showAlim = false; v.showOther = false;

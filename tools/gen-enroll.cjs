@@ -28,9 +28,9 @@ must("+ 학생 추가", "+ 등록 추가", true);
 must("'새 학생'", "'새 등록'", true);
 must("아직 학생이 없습니다", "아직 등록이 없습니다", true);
 must("조건에 맞는 학생이 없습니다", "조건에 맞는 등록이 없습니다", true);
-must(" 탭에 학생이 없습니다. 첫 학생을 추가해 시작하세요.", " 탭에 등록이 없습니다. [등록 추가]로 첫 줄을 만드세요.", true);
+must(" 탭에 학생이 없습니다. 첫 학생을 추가해 시작하세요.", " 탭에 등록이 없습니다. [등록 추가]로 첫 줄을 생성하세요.", true);
 s = s.split("'명'").join("'건'").split("'명 선택'").join("'건 선택'").split("'명 · 열 '").join("'건 · 열 '").split("명 사본을").join("건 사본을").split("명을 모두 인쇄합니다").join("건을 모두 인쇄합니다");
-s = s.split("명 메시지 보내기 · 실제로 보내지 않습니다").join("건 선택됨");
+s = s.split("명 메시지 발송 · 실제로 발송하지 않습니다").join("건 선택됨");
 /* 5) 그리기 마지막에 덮어쓰기 */
 must("  renderVals() { const v = this.renderVals0();", "  renderValsS() { const v = this.renderVals0();");
 const OVR = fs.readFileSync(path.join(__dirname, "gen-enroll-vals.js"), "utf8") + "\n" + fs.readFileSync(path.join(__dirname, "tt-store.js"), "utf8");   // 클래스 이름 따라가기(clsNm·clsK0·ttListen)

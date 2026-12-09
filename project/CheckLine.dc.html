@@ -160,7 +160,7 @@ button{font-family:inherit}
 <div style="display:flex;flex-direction:column;gap:6px"><label for="n1" style="font-size:13px;font-weight:500">오늘 진도</label><input id="n1" type="text" value="3단원 이차방정식 · 예제 12~18" style="height:44px;box-sizing:border-box;border:1px solid #CFCCC5;border-radius:8px;padding:0 12px;font-size:14px;font-family:inherit"></div>
 <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:500">교재</span><div style="display:flex;gap:8px;flex-wrap:wrap"><span style="padding:4px 10px;border-radius:6px;font-size:13px;font-weight:500;background:#DDF1E3;color:#1E6B3A">개념원리 수학 1</span><span style="padding:4px 10px;border-radius:6px;font-size:13px;font-weight:500;background:#EFEEEB;color:#4A4842">+ 교재 없이 기록</span></div></div>
 <div style="display:flex;flex-direction:column;gap:6px"><label for="n2" style="font-size:13px;font-weight:500">전달 사항</label><textarea id="n2" rows="4" style="box-sizing:border-box;border:1px solid #CFCCC5;border-radius:8px;padding:10px 12px;font-size:14px;font-family:inherit;line-height:1.6;resize:none">다음 시간까지 오답 노트 정리</textarea></div>
-<div style="border:1px solid #E3E1DC;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px"><div style="font-size:13px;font-weight:700">이 수업의 반복 규칙</div><div style="font-size:12px;color:#6B6962;line-height:1.6">월·수 16:00–17:30 · 시간표에서 나온 정규 수업<br>이날만 시간 바꾸기 · 휴강 처리는 여기서</div></div>
+<div style="border:1px solid #E3E1DC;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px"><div style="font-size:13px;font-weight:700">이 수업의 반복 규칙</div><div style="font-size:12px;color:#6B6962;line-height:1.6">월·수 16:00–17:30 · 시간표에서 나온 정규 수업<br>이날만 시간 변경 · 휴강 처리는 여기서</div></div>
 </div>
 </aside>
 </div>
@@ -203,9 +203,9 @@ button{font-family:inherit}
 <span style="height:36px;display:flex;align-items:center;gap:6px;padding:0 10px;border-radius:18px;background:#E8EDF8;color:{{accent}};font-size:13px;font-weight:500"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle></svg>화면에서 가리키기</span>
 <span style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#2E2D29">@</span>
 <span style="flex:1"></span>
-<span style="height:44px;padding:0 18px;border-radius:8px;background:{{accent}};color:#FFFFFF;font-size:14px;font-weight:500;display:flex;align-items:center">보내기</span>
+<span style="height:44px;padding:0 18px;border-radius:8px;background:{{accent}};color:#FFFFFF;font-size:14px;font-weight:500;display:flex;align-items:center">발송</span>
 </div>
-<div style="font-size:12px;color:#6B6962;line-height:1.5">Enter 보내기 · Shift+Enter 줄 바꿈 · @ 사람·정보 연결</div>
+<div style="font-size:12px;color:#6B6962;line-height:1.5">Enter 발송 · Shift+Enter 줄 변경 · @ 사람·정보 연결</div>
 </div>
 </aside>
 
@@ -404,7 +404,7 @@ class Component extends DCLogic {
           const nat = (l.s - T0) * hh, nh = Math.max(wc ? 44 : 32, (l.e - l.s) * hh - 4), nb = nat + nh, selOn = st.sel[0] === li && st.sel[1] === si && (st.clsSel === null || st.clsSel === undefined) && !st.none;
           const sc = st.sc + 220, myI = ci++, colX = AX + 8 + (myI - goneAt(m !== 'A' && nat < sc ? nat : sc, myI)) * (CW + GAP), MINH = 74, LINEY = 96;
           const sb = m === 'A' ? ['#1E6B3A', '#FFFFFF', '#1E6B3A'] : m === 'L' ? ['#8A4A0B', '#FFFFFF', '#8A4A0B'] : m === 'X' ? ['#9B2C20', '#FFFFFF', '#9B2C20'] : ['#FFFFFF', '#4A4842', '#CFCCC5'];
-          let px = colX; const base = { name: name.replace(/^예시 /, ''), cls: l.name, time: l.t, w: CW, bg: l.bg, line: MILD[l.ink] || l.ink, bw: 0, z: 2, sh: selOn ? '0 0 0 2px ' + accent : '0 1px 3px rgba(31,30,27,0.12)', status: S ? S[0] : '미체크', sbg: sb[0], sink: sb[1], sbd: sb[2], dot: () => cycle(li + '-' + si), dotAria: name + ' 출결 바꾸기 (지금 ' + (S ? S[0] : '미체크') + ')', sub: wc || '', subDisp: wc ? 'block' : 'none', glyph: m === 'A' ? '✓' : m === 'L' ? '!' : m === 'X' ? '×' : '', dotBg: m === 'A' ? '#2E9E57' : m === 'L' ? '#E8B720' : m === 'X' ? '#D8483A' : 'transparent', dotInk: m === 'L' ? '#5A4300' : '#FFFFFF', dotBd: m ? '0' : '1.5px dashed #8D8A82', aria: name + ' ' + l.name + ' ' + (S ? S[0] : '미체크'),
+          let px = colX; const base = { name: name.replace(/^예시 /, ''), cls: l.name, time: l.t, w: CW, bg: l.bg, line: MILD[l.ink] || l.ink, bw: 0, z: 2, sh: selOn ? '0 0 0 2px ' + accent : '0 1px 3px rgba(31,30,27,0.12)', status: S ? S[0] : '미체크', sbg: sb[0], sink: sb[1], sbd: sb[2], dot: () => cycle(li + '-' + si), dotAria: name + ' 출결 변경 (지금 ' + (S ? S[0] : '미체크') + ')', sub: wc || '', subDisp: wc ? 'block' : 'none', glyph: m === 'A' ? '✓' : m === 'L' ? '!' : m === 'X' ? '×' : '', dotBg: m === 'A' ? '#2E9E57' : m === 'L' ? '#E8B720' : m === 'X' ? '#D8483A' : 'transparent', dotInk: m === 'L' ? '#5A4300' : '#FFFFFF', dotBd: m ? '0' : '1.5px dashed #8D8A82', aria: name + ' ' + l.name + ' ' + (S ? S[0] : '미체크'),
             pick: () => this.setState({ sel: [li, si], aside: true, none: false }) };
           if (m !== 'A' && nat < sc) {
             // 출석이 아닌 카드: 시간선에 닿는 순간 원래 크기 그대로, 지나가는 만큼 위 공간 칸 크기로 줄며 끌려 들어감

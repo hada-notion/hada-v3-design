@@ -178,9 +178,9 @@ button{font-family:inherit}
 <span style="height:36px;display:flex;align-items:center;gap:6px;padding:0 10px;border-radius:18px;background:#E8EDF8;color:{{accent}};font-size:13px;font-weight:500"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle></svg>화면에서 가리키기</span>
 <span style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#2E2D29">@</span>
 <span style="flex:1"></span>
-<span style="height:44px;padding:0 18px;border-radius:8px;background:{{accent}};color:#FFFFFF;font-size:14px;font-weight:500;display:flex;align-items:center">보내기</span>
+<span style="height:44px;padding:0 18px;border-radius:8px;background:{{accent}};color:#FFFFFF;font-size:14px;font-weight:500;display:flex;align-items:center">발송</span>
 </div>
-<div style="font-size:12px;color:#6B6962;line-height:1.5">Enter 보내기 · Shift+Enter 줄 바꿈 · @ 사람·정보 연결</div>
+<div style="font-size:12px;color:#6B6962;line-height:1.5">Enter 발송 · Shift+Enter 줄 변경 · @ 사람·정보 연결</div>
 </div>
 </aside>
 
@@ -282,7 +282,7 @@ class Component extends DCLogic {
       { id: 1, a: 'M', pin: true, at: '12월 4일 오전 10:00', title: '12월 보강 신청 방법', body: '보강은 담당 강사에게 먼저 알린 뒤 보강 화면에서 등록합니다. 선착순 보강 시간은 매주 금요일에 공지합니다.', att: null, n: 0,
         cm: [['A', '12월 4일 오전 11:20', '알겠습니다. 금요일 공지 기다리겠습니다.', 0], ['C', '12월 4일 오후 1:05', '학부모 안내문에도 같은 내용을 넣어 두었어요.', 0]] },
       { id: 2, a: 'C', pin: false, at: '어제 오후 5:40', title: '수강료 정산 일정 변경', body: '이번 달 수강료 정산은 12월 12일(금)로 변경합니다. 청구 확정 전에 출결을 확인해 주세요.', att: null, n: 0, cm: [] },
-      { id: 3, a: 'B', pin: false, at: '12월 3일 오후 4:15', title: '겨울방학 특강 시간표 초안', body: '겨울방학 특강 시간표 초안을 올립니다. 반별 요일·시간을 확인하시고 겹치는 곳이 있으면 댓글로 알려 주세요.', att: ['겨울특강-초안.xlsx', '88 KB'], n: 2,
+      { id: 3, a: 'B', pin: false, at: '12월 3일 오후 4:15', title: '겨울방학 특강 시간표 초안', body: '겨울방학 특강 시간표 초안을 업로드합니다. 반별 요일·시간을 확인하시고 겹치는 곳이 있으면 댓글로 알려 주세요.', att: ['겨울특강-초안.xlsx', '88 KB'], n: 2,
         cm: [['A', '12월 3일 오후 5:00', '월요일 17:00 반이 영어 클리닉과 겹칩니다.', 0]] },
       { id: 4, a: 'M', pin: false, at: '12월 1일 오전 9:30', title: '교재 입고 안내', body: '12월 교재가 입고되었습니다. 교재 화면의 재고에 반영해 두었으니 반별로 수량을 확인해 주세요.', att: null, n: 0, cm: [] }
     ];

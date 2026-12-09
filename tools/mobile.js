@@ -189,7 +189,7 @@
     const crow = (who, n) => n ? '<div class="m-row"><span class="m-m"><span class="m-s">' + esc(who) + '</span><span class="m-n" style="font-variant-numeric:tabular-nums">' + esc(n) + '</span></span><span class="m-r" style="gap:8px"><a class="m-ib" style="border:1px solid #CFCCC5" href="tel:' + esc(tel(n)) + '" aria-label="' + esc(who) + ' 전화">' + IC(P.phone, 20) + '</a><a class="m-ib" style="border:1px solid #CFCCC5" href="sms:' + esc(tel(n)) + '" aria-label="' + esc(who) + ' 문자">' + IC(P.sms, 20) + '</a></span></div>' : '';
     let body = crow(rel, ph) + crow('학생', sp);
     body += '<div class="m-segt" role="tablist" aria-label="학생 상세">' + ['정보', '출결', '학습'].map((x, i) => '<button type="button" role="tab" data-a="dtab" data-v="' + i + '" aria-selected="' + (tab === i) + '">' + x + '</button>').join('') + '</div>';
-    if (tab === 0) body += AT.filter((a) => !/연락처|우선 연락/.test(a)).map((a) => '<div class="m-kv"><span>' + esc(a) + '</span><span>' + (tx(a) ? esc(tx(a)) : '<span style="color:#9A978F">비어 있음</span>') + '</span></div>').join('') + '<div class="m-kv"><span>수강</span><span>' + esc((r.enr || []).map((e) => e[0] + (e[2] ? ' (~' + e[2] + ')' : '')).join(', ') || '없음') + '</span></div><div class="m-note">고치기는 PC 학생 화면에서 해요.</div>';
+    if (tab === 0) body += AT.filter((a) => !/연락처|우선 연락/.test(a)).map((a) => '<div class="m-kv"><span>' + esc(a) + '</span><span>' + (tx(a) ? esc(tx(a)) : '<span style="color:#9A978F">비어 있음</span>') + '</span></div>').join('') + '<div class="m-kv"><span>수강</span><span>' + esc((r.enr || []).map((e) => e[0] + (e[2] ? ' (~' + e[2] + ')' : '')).join(', ') || '없음') + '</span></div><div class="m-note">수정는 PC 학생 화면에서 해요.</div>';
     if (tab === 1) { const L = attDay(H.att), mine = []; L.forEach((l) => l.who.forEach((w) => { if (w.name === r.name) mine.push({ l, w }); }));
       body += '<div class="m-kv"><span>이번 달</span><span>' + esc(r.att || '-') + '</span></div><div class="m-sec">오늘</div>' + (mine.length ? mine.map(({ l, w }) => '<button type="button" class="m-row" data-a="lesson" data-v="' + l.li + '"><span class="m-l">' + esc(l.t.split('–')[0]) + '</span><span class="m-m"><span class="m-n">' + esc(l.name) + '</span><span class="m-s">' + esc(l.t) + '</span></span><span class="m-r">' + (w.m ? pill(SM[w.m][0], [SM[w.m][1], SM[w.m][2]]) : pill('미체크')) + '</span></button>').join('') : '<div class="m-note">오늘 수업이 없어요.</div>'); }
     if (tab === 2) { const S = C('slog'); if (!S) { clearTimeout(waitT); waitT = setTimeout(render, 200); body += SKEL; } else { const L = mkRows(S).filter((x) => fv(x, '학생') === r.name);
@@ -271,7 +271,7 @@
   VIEWS.alim = function () {
     const H = need(['stu', 'sends']); if (!H) return { title: '알림', back: true, body: SKEL };
     const v = H.stu.renderVals(), B = v.bellList || [], F = mkRows(H.sends).filter((r) => r.status === '실패');
-    let body = '<div class="m-sec">보낼 알림톡<span class="m-sp"></span><small>발송 실패 ' + F.length + '건</small></div>' + (F.length ? F.map((r) => '<button type="button" class="m-row" data-a="kk" data-v="' + esc(H.sends.rowKey(r)) + '"><span class="m-l"><span class="m-cd" style="background:#9B2C20"></span></span><span class="m-m"><span class="m-n">' + esc(r.name) + '</span><span class="m-s">' + esc(fv(r, '종류') + ' · 받는 사람 1명 · ' + fv(r, '받는 사람')) + '</span></span><span class="m-r">' + pill('다시 보내기', ST['실패']) + IC(P.right, 16) + '</span></button>').join('') : '<div class="m-note">다시 보낼 알림톡이 없어요.</div>');
+    let body = '<div class="m-sec">보낼 알림톡<span class="m-sp"></span><small>발송 실패 ' + F.length + '건</small></div>' + (F.length ? F.map((r) => '<button type="button" class="m-row" data-a="kk" data-v="' + esc(H.sends.rowKey(r)) + '"><span class="m-l"><span class="m-cd" style="background:#9B2C20"></span></span><span class="m-m"><span class="m-n">' + esc(r.name) + '</span><span class="m-s">' + esc(fv(r, '종류') + ' · 받는 사람 1명 · ' + fv(r, '받는 사람')) + '</span></span><span class="m-r">' + pill('재발송', ST['실패']) + IC(P.right, 16) + '</span></button>').join('') : '<div class="m-note">다시 보낼 알림톡이 없어요.</div>');
     body += '<div class="m-sec">알림<span class="m-sp"></span>' + (B.length ? '<button type="button" class="m-btn m-tx" style="height:44px" data-a="bellAll">모두 읽음</button>' : '') + '</div>' + (B.length ? B.map((n, i) => '<button type="button" class="m-row" data-a="bell" data-v="' + i + '"><span class="m-l"><span class="m-cd" style="background:#2F4FA8;width:8px;height:8px"></span></span><span class="m-m"><span class="m-n" style="font-weight:500;white-space:normal">' + esc(n.text) + '</span><span class="m-s">' + esc(n.at) + '</span></span></button>').join('') : '<div class="m-note">새 알림이 없어요.</div>');
     return { title: '알림', back: true, body };
   };
@@ -279,9 +279,9 @@
     const H = need(['sends', 'stu']); if (!H) return { title: '알림톡', back: true, body: SKEL };
     const r = mkRows(H.sends).find((x) => H.sends.rowKey(x) === t.id); if (!r) return { title: '알림톡', back: true, body: '<div class="m-empty">이 발송 기록을 찾지 못했어요.</div>' };
     const s = mkRows(H.stu).find((x) => x.name === fv(r, '학생')), cls = s ? (s.enr || []).map((e) => e[0]).join(', ') : '';
-    const body = '<div class="m-kv"><span>받는 사람</span><span>' + esc(fv(r, '받는 사람')) + '</span></div><div class="m-kv"><span>종류</span><span>' + esc(fv(r, '종류')) + ' · ' + esc(fv(r, '보낸 날')) + ' 실패</span></div><div class="m-kv"><span>보낸 사람</span><span>' + esc(fv(r, '보낸 사람')) + '</span></div>' +
+    const body = '<div class="m-kv"><span>받는 사람</span><span>' + esc(fv(r, '받는 사람')) + '</span></div><div class="m-kv"><span>종류</span><span>' + esc(fv(r, '종류')) + ' · ' + esc(fv(r, '발송일')) + ' 실패</span></div><div class="m-kv"><span>발송자</span><span>' + esc(fv(r, '발송자')) + '</span></div>' +
       '<div class="m-kk"><small>알림톡 도착 · 하다학원</small><div class="m-kkc"><div>알림톡</div><div><b style="font-size:15px">' + esc(r.name.replace(/ 알림$/, '')) + '</b><div><b style="font-size:12px;color:#4A4842">[기본 정보]</b><br>• 학생: ' + esc(fv(r, '학생')) + (cls ? '<br>• 클래스: ' + esc(cls) : '') + '</div></div></div></div>';
-    return { title: '알림톡 미리보기', back: true, body, act: '<button type="button" class="m-btn m-kko" data-a="kkGo" data-v="' + esc(t.id) + '">' + IC(P.send, 18) + '다시 보내기</button>' };
+    return { title: '알림톡 미리보기', back: true, body, act: '<button type="button" class="m-btn m-kko" data-a="kkGo" data-v="' + esc(t.id) + '">' + IC(P.send, 18) + '재발송</button>' };
   };
 
   /* ── 메뉴 — PC 사이드 메뉴와 같은 순서·이름. 폰에 있는 화면은 그 탭으로, 나머지는 PC 안내 ── */
@@ -309,7 +309,7 @@
     if (ask && ask.k === w.k) {   // 잡아 둔 보강이 있는 결석을 바꿀 때 — 출결 화면과 같은 물음
       const sv = () => attV(c, { sel: [li, si] });
       dialog({ title: '잡아 둔 보강도 취소할까요?', text: w.name + ' · 결석이 아니게 되면 보강할 일이 없어집니다.', btns: [
-        { label: '바꾸지 않음', cls: 'm-tx', go: () => sv().askCancel() },
+        { label: '변경하지 않음', cls: 'm-tx', go: () => sv().askCancel() },
         { label: '보강은 둠', go: () => { sv().askNo(); after(prev); } },
         { label: '보강도 취소', cls: 'm-pri', go: () => { sv().askYes(); after(prev); } }] });
       return;
@@ -318,7 +318,7 @@
     function after(p) {
       render(); const m = c.state.marks[w.k];
       if (m === 'L' || m === 'X') setTimeout(() => sheet({ k: 'rs', li, si }), 0);
-      const msg = w.name + ' · ' + (m ? SM[m][0] : '체크 지움') + ' 저장됨';
+      const msg = w.name + ' · ' + (m ? SM[m][0] : '체크 삭제') + ' 저장됨';
       if (m === 'X' && !(c.state.mk || {})[w.k] && !w.mkFrom) toast(msg + ' · 보강 필요', null, { label: '보강 배정', go: () => sheet({ k: 'mkA', li, si }) });
       else toast(msg, () => { c.setState({ marks: p.marks, mk: p.mk }); render(); toast(w.name + ' · 되돌렸습니다'); });
     }
@@ -370,7 +370,7 @@
     if (a === 'bellAll') { const H = need(['stu']); if (!H) return; H.stu.renderVals().bellRead(); render(); return; }
     if (a === 'kk') return go({ v: 'kk', id: v });
     if (a === 'kkGo') { const H = need(['sends']); const r = H && mkRows(H.sends).find((x) => H.sends.rowKey(x) === v);
-      return dialog({ title: '알림톡을 다시 보낼까요?', text: (r ? fv(r, '받는 사람') + ' · ' + r.name + '. ' : '') + '관리 앱에서는 알림톡을 보내지 않아요(지금 규칙). 노션 [연락처·발송 이력]에서 담당자가 확인하고 보냅니다.', btns: [{ label: '닫기', cls: 'm-tx' }, { label: 'PC 주소 복사', go: () => copy(location.origin + location.pathname + '#/' + encodeURIComponent('학생') + '/' + encodeURIComponent('연락처·발송 이력')) }] }); }
+      return dialog({ title: '알림톡을 다시 발송할까요?', text: (r ? fv(r, '받는 사람') + ' · ' + r.name + '. ' : '') + '관리 앱에서는 알림톡을 발송하지 않아요(지금 규칙). 노션 [연락처·발송 이력]에서 담당자가 확인하고 발송합니다.', btns: [{ label: '닫기', cls: 'm-tx' }, { label: 'PC 주소 복사', go: () => copy(location.origin + location.pathname + '#/' + encodeURIComponent('학생') + '/' + encodeURIComponent('연락처·발송 이력')) }] }); }
     if (a === 'mn') { const mob = MOB[v]; if (mob) { if (mob[0] === 'tab') return setTab(mob[1]); return go({ v: mob[0] }); } const [g, n] = v.split('/'); return sheet({ k: 'pc', title: n, text: '‘' + g + ' › ' + n + '’은 PC에서 써요. 폰에는 오늘·출결·학생 찾기·보강 배정·알림만 있어요.', url: location.origin + location.pathname + '#/' + encodeURIComponent(g) + '/' + encodeURIComponent(n) }); }
     if (a === 'copy') { copy(v); return; }
     if (a === 'logout') { if (window.hadaLogout) window.hadaLogout(); return; }

@@ -33,7 +33,7 @@
     const FL = edOn ? (this.nwFields(fr, accent, sel0), this._ieF || {}) : {};
     const rows = this.axAT(sel0).map((a, i) => {
       const id = 'c' + i, isRo = this.axRo(a), act = !isRo && ie === id, x0 = isRo ? this.attrText(sel0, a) : fr[id], x = this.axKind(a) === 'day' ? String(x0 || '').replace(/\./g, '-') : x0;
-      return { id, k: a, v: x || '비어 있음', sub: isRo ? '자동' : '', ink: x ? '#1F1E1B' : '#A3A099', view: !act, act, actS: act || isRo ? '1' : '0', fl: act ? (FL[id] || []) : [], cur: isRo || act ? 'default' : 'pointer', lpt: act ? '10px' : '0', tip: isRo || act ? '' : '눌러서 고치기',
+      return { id, k: a, v: x || '비어 있음', sub: isRo ? '자동' : '', ink: x ? '#1F1E1B' : '#A3A099', view: !act, act, actS: act || isRo ? '1' : '0', fl: act ? (FL[id] || []) : [], cur: isRo || act ? 'default' : 'pointer', lpt: act ? '10px' : '0', tip: isRo || act ? '' : '눌러서 수정',
         hlpOn: !!H[a], hlpT: H[a] || '', hlpO: S.hlp === id && this._hlpOn === id ? '1' : '0', hlpX: S.hlp === id && this._hlpOn === id ? 'true' : 'false',
         hlpTog: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); this.hlpTog(id); },
         errOn: false, errT: '', hdOn: false, hdP: 'false', hdBg: '', hdX: '0', hdSub: '', hdTog: () => {}, isRo,
