@@ -2823,7 +2823,7 @@ class Component extends DCLogic {
   }
   // ⋯ 메뉴 · 끌어서 순서 · 알림(되돌리기) · 동작(예시: 로컬 상태만, 실제 삭제·발송 없음)
   rowExtra(r) { const S = this.state, on = S.mm === this.sk(r), o = S.dgO === r.name;
-    return { rsk: this.sk(r), mShow: !this.SPEC().noMenu,   /* 명세 noMenu = ⋯ 줄 메뉴 없음(할 일이 칸 · 창에 다 있을 때, 대표 261210) */ mOn: on, mOnS: on ? '1' : '0', mTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.openMenu(on ? null : this.sk(r)); }, mItems: on ? this.menuItems(r) : [], dn: this.rowDrag(r.name), dg: S.dg === r.name ? '1' : '', dposT: o ? (S.dgA ? 'b' : 't') : '', dposC: o ? (S.dgA ? 'r' : 'l') : '' }; }
+    return { rsk: this.sk(r), mShow: !this.SPEC().noMenu && this.menuItems(r).length > 1,   /* 열기 하나뿐이면 ⋯ 숨김 — 눌러도 할 일 없는 단추 없음(대표 261210) */   /* 명세 noMenu = ⋯ 줄 메뉴 없음(할 일이 칸 · 창에 다 있을 때, 대표 261210) */ mOn: on, mOnS: on ? '1' : '0', mTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.openMenu(on ? null : this.sk(r)); }, mItems: on ? this.menuItems(r) : [], dn: this.rowDrag(r.name), dg: S.dg === r.name ? '1' : '', dposT: o ? (S.dgA ? 'b' : 't') : '', dposC: o ? (S.dgA ? 'r' : 'l') : '' }; }
   openMenu(nm) { this.setState({ mm: nm }); if (typeof window === 'undefined' || !window.addEventListener) return; if (this._mAway) { window.removeEventListener('pointerdown', this._mAway, true); this._mAway = null; } if (!nm) return;
     this._mAway = (ev) => { const t = ev && ev.target; if (t && t.closest && t.closest('[data-mm]')) return; window.removeEventListener('pointerdown', this._mAway, true); this._mAway = null; this.setState({ mm: null }); };
     if (typeof setTimeout !== 'undefined') setTimeout(() => { if (this._mAway) window.addEventListener('pointerdown', this._mAway, true); }, 0); }
