@@ -15,7 +15,8 @@
     rows: () => this.attData(),
     cover: (r) => (this.attSt().find((s) => s.v === r.att) || { c: ['#EFEEEB', '#4A4842'] }).c.slice(0, 2),
     check: { col: '출결', none: '미체크', states: this.attSt(), bulk: { label: '전원 출석', to: '출석' }, tag: (r) => (r.mk ? '보강' : ''), memo: '메모',
-      can: (r) => (r.mine === false ? '배정 반 강사 · 조교만 고칩니다(' + r.tch + ' 반)' : true) },
+      can: (r) => (r.mine === false ? '배정 반 강사 · 조교만 고칩니다(' + r.tch + ' 반)' : true),
+      line: { day: (r) => r.date, s: (r) => r.s, e: (r) => r.e, today: () => this.attDay(0) } },   /* 체크 타임라인(목록 ↔ 타임라인) — 하루 수업이 시간순으로 내려감 */
     hooks: {
       addRow: () => this.flash('출결은 여기서 만들지 않습니다 · 수업 일정에서 학생을 넣으면 생깁니다'), newRow: () => ({}),
       endNew: (st) => { if (st) this.setState(st); }, edBuild: (r) => this.attEdBuild(r), edCommit: () => this.attEdCommit(),
@@ -38,7 +39,7 @@
   attDay(o) { const d = new Date(), x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + (o || 0)), f = (n) => (n < 10 ? '0' : '') + n; return x.getFullYear() + '.' + f(x.getMonth() + 1) + '.' + f(x.getDate()); }
   attData0() {
     const T = this.attDay(0), Y = this.attDay(-1), L = [];
-    const add = (lesson, date, tch, mine, list) => list.forEach(([name, grade, att, memo, mk]) => L.push({ k0: date + '|' + lesson + '|' + name, name, grade, att: att || '', memo: memo || '', mk: !!mk, lesson: date.slice(5) + ' ' + lesson, date, tch, mine }));
+    const add = (lesson, date, tch, mine, list) => { const hm = lesson.slice(0, 5).split(':'), s0 = +hm[0] + hm[1] / 60, len = { '수학': 1.5, '영어': 1 }; list.forEach(([name, grade, att, memo, mk]) => L.push({ k0: date + '|' + lesson + '|' + name, name, grade, att: att || '', memo: memo || '', mk: !!mk, lesson: date.slice(5) + ' ' + lesson, date, tch, mine, s: s0, e: s0 + (lesson.includes('수학') ? len['수학'] : len['영어']) })); };   /* s · e = 수업 시작 · 끝 시각(시) — 체크 타임라인 자리 */
     add('16:00 · 중2 수학 A반', T, '양선생', true, [['윤서진', '중2', '출석'], ['김하나', '중2', '출석'], ['박서준', '중2', '지각', '버스 늦음'], ['이도윤', '중2', '결석', '병결 연락 받음'], ['홍지민', '중3', '', '12월 3일 결석분', 1], ['고하준', '중2'], ['서시우', '중2'], ['김서연', '중2']]);
     add('18:00 · 중1 영어 B반', T, '양선생', true, [['정예린', '중1'], ['최민호', '중1'], ['한소율', '중1'], ['오지후', '중1'], ['문채원', '중1']]);
     add('16:00 · 중2 수학 A반', Y, '양선생', true, [['윤서진', '중2', '출석'], ['김하나', '중2', '출석'], ['박서준', '중2', '지각', '버스 늦음'], ['이도윤', '중2', '결석', '병결 연락 받음'], ['고하준', '중2', '출석'], ['서시우', '중2', '출석'], ['김서연', '중2', '출석']]);
