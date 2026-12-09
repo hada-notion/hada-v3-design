@@ -62,6 +62,20 @@
   .fmt button{width:30px;height:28px;border:0;border-radius:6px;background:transparent;font:inherit;font-size:13px;cursor:pointer;color:#1F1E1B}
   .fmt button:hover,.fmt button[data-on="1"]{background:#F1F0EC}
   .pv{display:flex;align-items:center;gap:6px}
+  :host([bare]) .bar{display:none}
+  :host([bare]) .ed{min-height:24px;padding:0}
+  :host([bare]) .ed>*{padding-left:0;padding-right:0}
+  :host([bare]) .ed>*:hover{background:transparent}
+  :host([bare]) .ed li{padding-left:20px}
+  :host([bare]) .ed li[data-t="ul"]::before{left:7px}
+  :host([bare]) .ed li[data-t="ol"]::before{left:0}
+  :host([bare]) .ed div[data-t="todo"]{padding-left:24px}
+  :host([bare]) .ed div[data-t="todo"]::before{left:1px}
+  :host([bare]) .ed div[data-t="todo"][data-c="1"]::after{left:6px}
+  :host([bare]) .ed [data-empty]::after{left:0}
+  :host([bare]) .ed li[data-empty]::after{left:20px}
+  :host([bare]) .ed div[data-t="todo"][data-empty]::after{left:24px}
+  :host([bare]) .ed>:first-child{margin-top:0}
   `;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const svg = (d) => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -99,7 +113,7 @@
     connectedCallback() { if (!this._ready) { this._ready = true; this._load(this.getAttribute('value')); this._paintBar(); }
       document.addEventListener('selectionchange', this._sel); document.addEventListener('pointerdown', this._away, true); }
     disconnectedCallback() { document.removeEventListener('selectionchange', this._sel); document.removeEventListener('pointerdown', this._away, true); this._close(); }
-    attributeChangedCallback(n, o, v) { if (!this._ready || o === v) return; if (n === 'value') { if (v !== this._last) this._load(v); } else this._paintBar(); if (n === 'readonly' || n === 'placeholder') this._render(); }
+    attributeChangedCallback(n, o, v) { if (!this._ready || o === v) return; if (n === 'value') { if (v !== this._last) this._load(v); return; } if (n === 'placeholder') { this._marks(); return; } this._paintBar(); if (n === 'readonly') this._render(); }   /* 안내 글만 바뀌면 다시 그리지 않음(쓰는 중 커서 유지) */
     get readOnly() { return this.hasAttribute('readonly'); }
     get fields() { try { return JSON.parse(this.getAttribute('fields') || '[]'); } catch (e) { return []; } }
     get sample() { try { return JSON.parse(this.getAttribute('sample') || '{}'); } catch (e) { return {}; } }
@@ -155,6 +169,10 @@
       }
       this._marks(); this._dirty();
     }
+    /* 기다리는 저장을 지금 바로(남기기 · Ctrl+Enter 직전에 부름) */
+    flush() { if (this._t) { clearTimeout(this._t); this._t = null; const s = JSON.stringify(this._read()); if (s !== this._last) { this._v = JSON.parse(s); this._last = s; this.setAttribute('value', s); this.dispatchEvent(new CustomEvent('doc-change', { detail: { value: this._v }, bubbles: true, composed: true })); } } }
+    /* 비우기(남긴 뒤) — 다시 그리고 커서를 첫 줄에 */
+    clear() { clearTimeout(this._t); this._t = null; this._load('[]'); }
     _dirty() { clearTimeout(this._t); this.$saved.textContent = '쓰는 중…'; this.$saved.style.color = '#8F8C85';
       this._t = setTimeout(() => { this._v = this._read(); const s = JSON.stringify(this._v); if (s !== this._last) { this._last = s; this.setAttribute('value', s); this.dispatchEvent(new CustomEvent('doc-change', { detail: { value: this._v }, bubbles: true, composed: true })); }
         this.$saved.textContent = '저장됨'; this.$saved.style.color = '#1E6B3A'; }, 600); }
@@ -177,7 +195,10 @@
       P.innerHTML = `<div class="hd">${kind === 'block' ? '블록' : '채움 칸'}</div>` + (items.length ? items.map((x, i) => `<button type="button" role="option" data-i="${i}" data-on="${i === 0 ? 1 : 0}"><i>${svg(x.d)}</i><span>${esc(x.t)}<small>${esc(x.s)}</small></span></button>`).join('') : '<div class="no">맞는 것이 없습니다</div>');
       this.shadowRoot.appendChild(P); this._pop = P; this._items = items; this._on = 0; this._blk = blk; this._kind = kind;
       const r = (this.shadowRoot.getSelection ? this.shadowRoot.getSelection() : document.getSelection()).getRangeAt(0).getBoundingClientRect(), b = blk.getBoundingClientRect();
-      P.style.left = Math.min((r.left || b.left), innerWidth - 256) + 'px'; P.style.top = Math.min((r.bottom || b.bottom) + 6, innerHeight - 330) + 'px';
+      /* 아래 자리가 모자라면 커서 위로 연다(쓰던 글을 덮지 않게 — 보조창 아래쪽에서 열 때, 261209) */
+      const top = r.bottom || b.bottom, bot = r.top || b.top, ph = Math.min(330, P.offsetHeight + 4);
+      P.style.left = Math.max(8, Math.min((r.left || b.left), innerWidth - 256)) + 'px';
+      P.style.top = (top + 6 + ph <= innerHeight || bot - ph - 6 < 0 ? top + 6 : bot - ph - 6) + 'px';
       P.querySelectorAll('button').forEach((x) => { x.onmousedown = (e) => e.preventDefault(); x.onclick = () => this._pick(Number(x.dataset.i)); });
     }
     _pick(i) {
@@ -228,4 +249,16 @@
     }
   }
   customElements.define('hada-doc', HadaDoc);
+  /* 마크다운 ↔ 블록(기록 본문은 마크다운 글로 저장 — tools/rec-store.js recBlocks와 같은 줄 머리: # ## - 1. [] [x] > --- **굵게**) */
+  const unesc = (s) => String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&nbsp;| /g, ' ').replace(/&amp;/g, '&');
+  const inMd = (h) => unesc(String(h || '').replace(/<span class="fill"[^>]*data-k="([^"]*)"[^>]*>[^<]*<\/span>/g, '{$1}').replace(/<\/?b>/g, '**').replace(/<[^>]+>/g, '')).replace(/\*\*\*\*/g, '');
+  const inHtml = (s) => esc(s).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  window.HadaDocMd = {
+    toMd(B) { return (B || []).map((b) => { const x = inMd(b.h); switch (b.t) { case 'h1': return '# ' + x; case 'h2': return '## ' + x; case 'ul': return '- ' + x; case 'ol': return '1. ' + x; case 'todo': return (b.c ? '[x] ' : '[] ') + x; case 'quote': case 'call': return '> ' + x; case 'hr': return '---'; default: return x; } }).join('\n').replace(/\s+$/, ''); },
+    fromMd(md) { const B = String(md || '').split('\n').map((ln) => { let m; const t = ln.replace(/\s+$/, '');
+      if (/^---+$/.test(t.trim())) return { t: 'hr' }; if ((m = /^### (.*)$/.exec(t)) || (m = /^## (.*)$/.exec(t))) return { t: 'h2', h: inHtml(m[1]) }; if ((m = /^# (.*)$/.exec(t))) return { t: 'h1', h: inHtml(m[1]) };
+      if ((m = /^[-*] (.*)$/.exec(t))) return { t: 'ul', h: inHtml(m[1]) }; if ((m = /^\d+[.)] (.*)$/.exec(t))) return { t: 'ol', h: inHtml(m[1]) }; if ((m = /^\[( |x|X)?\] (.*)$/.exec(t))) return { t: 'todo', h: inHtml(m[2]), c: !!(m[1] && m[1].trim()) };
+      if ((m = /^> (.*)$/.exec(t))) return { t: 'quote', h: inHtml(m[1]) }; return { t: 'p', h: inHtml(t) }; });
+      return B.length ? B : [{ t: 'p', h: '' }]; },
+  };
 })();

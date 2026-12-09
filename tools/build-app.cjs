@@ -270,6 +270,8 @@ draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
   html = html.replace(/<head[^>]*>/, (m) => m + DATA_RESET);
   html = html.replace("</head>", css + "</head>").replace(/<\/body>\s*<\/html>\s*$/, () => child + MOTION + "</body></html>");
   html = html.replace(/<title>[^<]*<\/title>/, "<title>하다 학원관리 v3 · " + id + "</title>");
+  // 공용 편집기를 쓰는 화면(<hada-doc> — 학생 보조창 기록 탭 등)은 부품 글을 머리에 넣음(261209 대표 "진행시켜" — 기록 탭에 편집기)
+  if (html.includes("<hada-doc")) html = html.replace("</head>", () => "<script>" + fs.readFileSync(path.join(__dirname, "editor", "hada-doc.js"), "utf8") + "</script></head>");
   fs.writeFileSync(DOCS + "app/" + id + ".html", html);
 }
 const S1 = fs.readFileSync(P + "C-S01-login.dc.html", "utf8");

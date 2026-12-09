@@ -1014,12 +1014,35 @@ class Component extends DCLogic {
     const stu = S.recStuFor === name && S.recStu ? S.recStu : [name], md = S.recDraft || '', can = !!md.trim() || (isC && !edx && at > now);
     const sig = this.recSlashList(S.recSl);
     // 칩 = 부품 결정 4 선택 색(#E8EDF8 · #2F4FA8 · 700), 안 고른 칩은 옅은 회색 바탕 · 테두리 없음
-    const chip = (label, on, pick, extra) => Object.assign({ label, pick, on: on ? 'true' : 'false', bg: on ? '#E8EDF8' : '#F1F0ED', bg2: on ? '#E8EDF8' : '#FFFFFF', ink: on ? '#2F4FA8' : '#2E2D29', wt: on ? 700 : 500, cur: edx ? 'default' : 'pointer' }, extra || {});
+    const chip = (label, on, pick, extra) => Object.assign({ label, pick, on: on ? 'true' : 'false', bg: on ? '#E8EDF8' : '#F1F0ED', bg2: on ? '#E8EDF8' : '#FFFFFF', ink: on ? '#2F4FA8' : '#2E2D29', wt: on ? 700 : 500, cur: edx ? 'default' : 'pointer',
+      sbg: on ? '#FFFFFF' : 'transparent', sink: on ? '#1F1E1B' : '#6B6962', ssh: on ? '0 1px 2px rgba(31,30,27,.08)' : 'none' }, extra || {});   /* s* = 알약 묶음(탭 층 규칙 8, 대표 261209) */
+    // ── 속성 태그 한 줄(대표 261209 "라벨 없이 바로 선택" · "열리는 창은 실제 입력창 디자인으로") — 값은 recSubs · 상대 · 방식 · 일시(대표 확정 261208), 색 하나씩 ──
+    const TC = { gray: ['#EFEEEB', '#5F5E5A', '#A3A19B'], blue: ['#E3ECFA', '#2A55A8', '#4C7BD9'], green: ['#E2F2E7', '#22693B', '#3E9D5E'], purple: ['#EFE7FB', '#5B2FA0', '#8D63D2'], pink: ['#FBE6EF', '#A1305E', '#D35C8C'], yellow: ['#FBF0D6', '#8A5A0B', '#D9A31F'] };
+    const COL = { '학생 상담': 'green', '학부모 상담': 'blue', '학습': 'purple', '생활': 'green', '연락': 'blue', '행정': 'gray', '어머니': 'pink', '아버지': 'blue', '기타': 'gray', '방문': 'purple', '전화': 'blue', '문자': 'yellow' };
+    const tg = (label, dot) => { const c = TC[COL[label] || 'gray']; return { label, bg: c[0], ink: c[1], dot: c[2], dotOn: !!dot }; };
+    const dd = S.recDd && S.recDdFor === name && this._rddAway ? S.recDd : null;   /* 다시 연 화면에서 저장된 '열림'은 닫힌 것으로 */
+    const ddClose = () => { this.setState({ recDd: null }); if (this._rddAway && typeof window !== 'undefined') { window.removeEventListener('pointerdown', this._rddAway, true); window.removeEventListener('keydown', this._rddKey, true); this._rddAway = null; } };
+    const ddOpen = (key) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (edx && key !== 'at' && key !== 'how' && key !== 'who') return; if (dd && dd.k === key) { ddClose(); return; }
+      const b = e && e.currentTarget, W = b && b.offsetParent ? b.offsetParent.clientWidth : 9999, x = b ? Math.max(0, Math.min(b.offsetLeft, W - 240)) : 0, y = b ? b.offsetTop + b.offsetHeight + 4 : 0; this.setState({ recDd: { k: key, x, y }, recDdFor: name, recW: true });
+      if (typeof window !== 'undefined' && !this._rddAway) { this._rddAway = (ev) => { const t = ev && ev.target; if (t && t.closest && t.closest('[data-rdd],[data-rtag]')) return; ddClose(); }; this._rddKey = (ev) => { if (ev && ev.key === 'Escape') { if (ev.stopPropagation) ev.stopPropagation(); ddClose(); } };   /* Esc = 닫기(보조창은 그대로) */
+        setTimeout(() => { if (this._rddAway) { window.addEventListener('pointerdown', this._rddAway, true); window.addEventListener('keydown', this._rddKey, true); } }, 0); } };
+    const ddPick = (fn) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); fn(); ddClose(); };
+    const tagOf = (key, nm, label, dot) => Object.assign(tg(label, dot), { key, nm, open: dd && dd.k === key ? 'true' : 'false', ring: dd && dd.k === key ? '0 0 0 2px #C9D6F2' : 'none', cur: 'pointer', tog: ddOpen(key) });
+    const atT = this.recFmt(at), recTags = isC ? [tagOf('sub', '구분', sub)].concat(isP ? [tagOf('who', '상대', who, 1)] : [], [tagOf('how', '방식', how, 1), Object.assign(tagOf('at', '일시', atT), { bg: '#F1F0ED', ink: '#4A4842', dotOn: false })]) : [tagOf('sub', '구분', sub)];
+    const ddOpts = !dd ? [] : dd.k === 'sub' ? SB.map((k) => [k, sub === k, () => this.setState({ recSub: k }), 0]) : dd.k === 'who' ? ['어머니', '아버지', '기타'].map((k) => [k, who === k, () => this.setState({ recWho: k }), 1]) : dd.k === 'how' ? ['방문', '전화', '문자'].map((k) => [k, how === k, () => this.setState({ recHow: k }), 1]) : [];
+    const ddVals = { recTags, recDdOn: !!dd, recDdNm: dd ? ({ sub: '구분', who: '상대', how: '방식', at: '일시' })[dd.k] + ' 고르기' : '', recDdX: dd ? dd.x : 0, recDdY: dd ? dd.y : 0, recDdAtOn: !!dd && dd.k === 'at',
+      recDdItems: ddOpts.map(([k, on, fn, dot]) => Object.assign(tg(k, dot), { on: on ? 'true' : 'false', sel: on, rbg: on ? '#F1F4FB' : 'transparent', pick: ddPick(fn) })),
+      recDayT: isC ? '' : this.recFmt(now).replace(/ 오[전후].*$/, '') };
+    // ── 공용 편집기(tools/editor/hada-doc.js) — 본문은 그대로 마크다운 글로 저장, 편집기에는 블록으로(같은 글이면 같은 블록을 돌려줘 커서 유지) ──
+    const HD = typeof window !== 'undefined' && window.HadaDocMd, dc = this._recDoc || {};
+    const docV = !HD ? '[]' : (dc.md === md ? dc.json : JSON.stringify(HD.fromMd(md)));
+    const docIn = (e) => { const B = e && e.detail && e.detail.value; if (!B || !HD) return; const m2 = HD.toMd(B); this._recDoc = { md: m2, json: JSON.stringify(B) }; if (m2 !== (this.state.recDraft || '')) this.setState({ recDraft: m2, recW: true }); };
     const wOn = !!(S.recW || md || edx);
     const stuP = (arr) => this.setState({ recStu: arr, recStuFor: name });
     const names = this.stuData ? this.stuData().filter((r) => !r.draft).map((r) => r.name) : [];
-    const reset = () => this.setState({ recDraft: '', recEd: null, recSl: null, recAt: null, recWho: null, recHow: null, recStu: null, recStuFor: null, recPick: false, recW: false, recHelp: false });
+    const reset = () => this.setState({ recDraft: '', recEd: null, recSl: null, recAt: null, recWho: null, recHow: null, recStu: null, recStuFor: null, recPick: false, recW: false, recHelp: false, recDd: null });
     const add = () => {
+      { const de = typeof document !== 'undefined' && document.querySelector('[data-recdoc]'); if (de && de.flush) de.flush(); }   /* 편집기에 남은 글을 먼저 받음 */
       const s2 = this.state, text = String(s2.recDraft || '').trim(), Lx = this.recL(), e2 = s2.recEd ? Lx.find((x) => x.id === s2.recEd) : null, nw = this.recNow();
       const k2 = e2 ? e2.kind : (s2.recKind || '메모'), SB2 = this.recSubs()[k2], b2 = e2 ? e2.sub : (SB2.includes(s2.recSub) ? s2.recSub : SB2[0]), c2 = k2 === '상담', a2 = s2.recAt || (e2 && e2.at) || nw, w2 = s2.recWho || (e2 && e2.who) || '어머니', h2 = s2.recHow || (e2 && e2.how) || '전화', st2 = s2.recStuFor === name && s2.recStu ? s2.recStu : [name];
       if (e2) { if (!text) return; Object.assign(e2, { md: text, st: '완료', at: a2, who: b2 === '학부모 상담' ? w2 : '', how: h2, stu: st2 }); }
@@ -1029,7 +1052,7 @@ class Component extends DCLogic {
     const openEd = (x) => this.setState({ recW: true, recEd: x.id, recKind: x.kind, recSub: x.sub, recAt: x.at, recWho: x.who, recHow: x.how, recStu: x.stu.slice(), recStuFor: name, recDraft: x.md || '', recSl: null });
     const cardOf = (x, hd) => { const st = this.recSt(x), pend = st === '예정' || st === '후속 필요', open = !!(S.recOpen || {})[x.id], C = { '예정': ['#FDEBD9', '#8A4A0B'], '완료': ['#DDF1E3', '#1E6B3A'], '취소': ['#EFEEEB', '#6B6962'], '후속 필요': ['#FBE4E1', '#9B2C20'] }[st] || ['#EFEEEB', '#6B6962'];
       const pv = this.recPlain(x.md) || (this.recIsC(x) ? '본문이 아직 없습니다. 상담 뒤에 눌러서 기록을 남기세요.' : ''), sub = this.recIsC(x) ? [x.who, x.how].filter(Boolean).join(' · ') : '';
-      return { id: x.id, hd, hdOn: !!hd, ini: String(x.by || '').slice(0, 1), by: x.by, meta: this.recFmt(x.at), kind: x.kind + ' · ' + x.sub, kbg: x.sub === '학부모 상담' ? '#E1EAFB' : (x.sub === '학생 상담' ? '#DDF1E3' : '#EFEEEB'), kink: x.sub === '학부모 상담' ? '#2349A3' : (x.sub === '학생 상담' ? '#1E6B3A' : '#2E2D29'),
+      return { tags: [Object.assign(tg(x.sub), { nm: x.kind + ' · 구분' })].concat(x.who ? [Object.assign(tg(x.who, 1), { nm: '상대' })] : [], x.how ? [Object.assign(tg(x.how, 1), { nm: '방식' })] : []), id: x.id, hd, hdOn: !!hd, ini: String(x.by || '').slice(0, 1), by: x.by, meta: this.recFmt(x.at), kind: x.kind + ' · ' + x.sub, kbg: x.sub === '학부모 상담' ? '#E1EAFB' : (x.sub === '학생 상담' ? '#DDF1E3' : '#EFEEEB'), kink: x.sub === '학부모 상담' ? '#2349A3' : (x.sub === '학생 상담' ? '#1E6B3A' : '#2E2D29'),
         stOn: !!st, st, sbg: C[0], sink: C[1], stuOn: x.stu.length > 1, stuT: x.stu.join(' · '), subOn: !!sub, sub, pv, pvInk: x.md ? '#2E2D29' : '#8A877F', open, closed: !open, blocks: this.recBlocks(x.md), hasBody: !!String(x.md || '').trim(),
         box: 'box-sizing:border-box;display:flex;flex-direction:column;gap:8px;' + (pend ? 'padding:12px 14px;border-radius:12px;background:#F1F4FB;border:1px solid #DCE5F8' : 'padding:12px 2px;border-bottom:1px solid #F1F0ED'), actOn: pend, edOn: S.recEd === x.id,
         toggle: () => this.setState({ recOpen: Object.assign({}, S.recOpen || {}, { [x.id]: !open }) }),
@@ -1041,7 +1064,7 @@ class Component extends DCLogic {
     const lst = L0.filter(inTab(tab)).filter((x) => !isPend(x)).sort((a, b) => b.at.localeCompare(a.at)), pinT = pin.filter(inTab(tab));
     const cards = pinT.map((x, i) => cardOf(x, i === 0 ? '예정 · 후속 필요' : '')).concat(lst.map((x, i) => cardOf(x, i === 0 && pinT.length ? '지난 기록' : '')));
     const nOf = (t) => L0.filter(inTab(t)).length;
-    return {
+    return Object.assign(ddVals, { recDocV: docV, recDocIn: docIn }, {
       showMemo: false, showRec: !sel0.draft && S.dtab === 1,
       recTabs: ['전체', '상담', '메모'].map((k) => Object.assign(chip(k, tab === k, () => this.setState({ recTab: k, recSl: null })), { n: String(nOf(k)), line: tab === k ? '#1F1E1B' : 'transparent', ink2: tab === k ? '#1F1E1B' : '#6B6962' })), recIsP: isP,
       recWOn: wOn, recWOpen: () => { if (!this.state.recW) this.setState({ recW: true }); }, recBoxPad: wOn ? '10px 12px' : '8px 12px', recTaH: wOn ? Math.min(320, Math.max(76, md.split('\n').length * 22 + 8)) + 'px' : '24px',
@@ -1061,7 +1084,7 @@ class Component extends DCLogic {
       recSlOn: !!S.recSl && sig.length > 0, recSlItems: sig.map((x, i) => ({ name: x[0], sub: x[1], ic: x[2], key: x[3].trim() || '—', bg: S.recSl && i === (S.recSl.i % sig.length) ? '#EFEEEB' : 'transparent', pick: () => this.recSlashPick(x) })),
       recAdd: add, recBtn: edx ? '상담 완료로 남기기' : '기록 남기기', recBtnBg: can ? accent : '#E3E1DC', recBtnInk: can ? '#FFFFFF' : '#8A877F', recBtnCur: can ? 'pointer' : 'default',
       recNone: cards.length === 0, recNoneT: L0.length ? '이 보기에 맞는 기록이 없습니다' : '아직 기록이 없습니다 · 위 칸에 첫 기록을 남겨 보세요', recCards: cards
-    };
+    });
   }
   // ── 일정(Sched.dc.html) ──
   // 시간 칸에 상담 표시: TIMED['월-일'] = [[시작 시, 끝 시, 글, 색, 기록 id]…] — 2026년 · 취소 아님 · 한 시간
