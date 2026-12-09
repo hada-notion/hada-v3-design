@@ -461,8 +461,9 @@ window.addEventListener('popstate',e=>{ const h=e.state; if(h&&h.hada&&IDS.index
 // 관 선택(C-S02): 로그인 뒤 관이 여러 개일 때만(하나면 paint에서 바로 들어감). 고른 관을 모든 화면 틀의 관 칸(cur)으로 넘김. -1 = 전체 관
 const PH={0:${JSON.stringify(PHOTOS.uri(PHOTOS.main))},1:${JSON.stringify(PHOTOS.uri(PHOTOS.second))}};   // 관 번호 → 외관 사진(없는 관은 파랑 바탕)
 /* 관 고르기 화면 깜빡임(대표 261210): 사진이 data 글 160KB로 들어 있어 화면을 그릴 때마다 풀리느라 잠깐 파랑 바탕만 보였음 → 처음에 한 번 blob 주소로 바꾸고 미리 풀어 둠(바뀐 사진은 새로 만듦). 아직 안 풀렸으면 data 글 그대로 */
-const PHB={}, phUrl=(k)=>{ const d=PH[k]; if(!d) return ''; const c=PHB[k]; if(c&&c.d===d) return c.u||d; if(!c||c.d!==d){ PHB[k]={d,u:''}; const im=new Image(); im.src=d; if(im.decode) im.decode().catch(()=>{}); try{ fetch(d).then(r=>r.blob()).then(b=>{ const u=URL.createObjectURL(b), i2=new Image(); i2.src=u; const ok=()=>{ if(PHB[k]&&PHB[k].d===d) PHB[k].u=u; }; if(i2.decode) i2.decode().then(ok,ok); else ok(); }).catch(()=>{}); }catch(x){} } return d; };
+const PHB={}, phUrl=(k)=>{ const d=PH[k]; if(!d) return ''; const c=PHB[k]; if(c&&c.d===d) return c.u||d; if(!c||c.d!==d){ const c2=PHB[k]={d,u:'',p:Promise.resolve()}; try{ c2.p=fetch(d).then(r=>r.blob()).then(b=>{ const u=URL.createObjectURL(b), i2=new Image(); i2.src=u; const ok=()=>{ if(PHB[k]&&PHB[k].d===d) PHB[k].u=u; }; return i2.decode?i2.decode().then(ok,ok):ok(); }).catch(()=>{}); }catch(x){} } return d; };
 Object.keys(PH).forEach(k=>phUrl(k));
+const phWait=()=>Promise.race([Promise.all(Object.keys(PHB).map(k=>PHB[k].p)), new Promise(r=>setTimeout(r,1500))]);
 const PH0=Object.assign({},PH); Object.assign(PH,G.phOwn||{});   // 시제품: 올린 사진은 이 브라우저에만(실제: 서버 저장소 + 관 정보 '외관 사진' 칸)
 let BRS=[[0,'본관','','#E1EAFB','#2349A3'],[1,'2관','','#DDF1E3','#1E6B3A'],[-1,'전체 관','모든 관 합계','#EFEEEB','#2E2D29']];
 const d=new Date(), TODAY=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -567,7 +568,7 @@ if(SRV){
 window.hadaResetScreen=()=>{ Object.keys(localStorage).filter(k=>k.indexOf('hada-v3-screen')===0||k===CKEY||k==='hada-v3-enr').forEach(k=>localStorage.removeItem(k)); location.reload(); };
 gEl.addEventListener('click',e=>{const t=e.target.closest('[data-g]'); if(!t) return; const a=t.dataset.g;
   if(a==='login'&&SRV){ if(S.busy) return; S.err=''; S.busy=true; paint(); SRV.login().then(r=>{ if(r&&r.error){ S.busy=false; S.err=LERR.net; paint(); } },()=>{ S.busy=false; S.err=LERR.net; paint(); }); return; }   // 구글로 넘어갔다가 이 주소로 돌아옴 → srvBoot
-  if(a==='login'){ if(S.busy) return; S.err=''; S.busy=true; paint(); setTimeout(()=>{S.busy=false; if(S.res!=='ok'){S.err=LERR[S.res]; paint(); return;} G.user='example@hada.test'; save(); paint();},600); }
+  if(a==='login'){ if(S.busy) return; S.err=''; S.busy=true; paint(); setTimeout(()=>{S.busy=false; if(S.res!=='ok'){S.err=LERR[S.res]; paint(); return;} G.user='example@hada.test'; save(); phWait().then(paint,paint);},600); }
   if(a==='logout') logout();
   if(a==='prof'){ S.prof=!S.prof; paint(); if(S.prof){ const f=gEl.querySelector('.g-mi'); if(f) f.focus(); } }
   if(a==='profx'){ S.prof=false; paint(); }
