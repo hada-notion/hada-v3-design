@@ -32,7 +32,7 @@
     rowAct: () => {},
     cols: [
       { name: '상태', type: 'sel', badge: true, get: (r) => r.stT, chip: (r) => this.igC()[r.stT] },
-      { name: '키', type: 'text', get: (r) => r.keyT, act: (r) => this.igKey(r) },   // 누르면 키 입력 창(대표 261210 "그냥 키를 클릭하면 넣도록")
+      { name: '키', type: 'text', key: 'key', get: (r) => r.keyT, act: (r) => this.igKey(r) },   // 누르면 키 입력 창(대표 261210 "그냥 키를 클릭하면 넣도록")
       { name: '마지막 시험', type: 'text', get: (r) => r.testT },
       { name: '오류', type: 'text', get: (r) => r.err },
       { name: '등록일시', type: 'text', get: (r) => r.atT },   // 넣은 사람은 표에서 뺌 — 보조창 정보에만(대표 261210)
@@ -73,7 +73,7 @@
     const go = () => { if (!inp) { close(); o.done(); return; } const v = inp.value.trim(), m = o.check(v); if (m) { er.textContent = m; inp.focus(); return; } close(); o.done(v); };
     const key = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); go(); } };
     document.addEventListener('keydown', key, true);
-    d.addEventListener('click', (e) => { if (e.target === d) { close(); return; } const b = e.target.closest && e.target.closest('[data-b]'); if (!b) return; const t = b.getAttribute('data-b');
+    const t0 = Date.now(); d.addEventListener('click', (e) => { if (e.target === d) { if (Date.now() - t0 < 500) return; close(); return; } const b = e.target.closest && e.target.closest('[data-b]'); if (!b) return; const t = b.getAttribute('data-b');
       if (t === '취소') close(); else if (t === '붙여넣기') { const nc = navigator.clipboard; if (nc && nc.readText) nc.readText().then((s) => { inp.value = String(s || '').trim(); er.textContent = ''; }).catch(() => { er.textContent = '붙여넣기 권한이 없습니다 — Ctrl+V로 붙여 넣습니다'; inp.focus(); }); else { er.textContent = 'Ctrl+V로 붙여 넣습니다'; inp.focus(); } } else go(); });
     const sh = d.querySelector('[data-show]'); if (sh) sh.addEventListener('change', () => { inp.type = sh.checked ? 'text' : 'password'; });
     setTimeout(() => (inp || d.querySelector('[data-b="' + o.ok + '"]')).focus(), 0); }
@@ -92,7 +92,7 @@
       done: () => { const M = this.igL(); delete M[r.id]; this.igPut(M, r.name + '를 삭제했습니다 · 다시 쓰려면 [키 입력]'); } }); }
   igInfo(d) { return [['서비스', d.svc], ['상태', d.status], ['키', d.tailT], ['마지막 시험', d.testT || '-'], ['오류', d.err || '-'], ['등록한 사람', d.by || '-'], ['등록일시', this.igWhen(d.at) || '-'], ['쓰는 곳', d.use]]; }
   // 보조창 = 기본 정보(키 받는 곳은 탭)
-  igBlocks(r, c) { return { secs: this.asSecs([{ title: '기본 정보', rows: this.igInfo(r).map(([k, v]) => ({ id: '', k, v: v || '-' })) }], c, 1) }; }
+  igBlocks(r, c) { return { secs: this.asSecs([{ title: '기본 정보', rows: this.igInfo(r).map(([k, v]) => (k === '키' ? { id: 'key', k, v: r.keyT, go: () => this.igKey(r) } : { id: '', k, v: v || '-' }))   /* 키 줄 = 표 키 칸과 같은 글 · 눌러서 입력 */ }], c, 1) }; }
   // 보조창 '키 받는 곳' = 순서 안내(줄마다 단계 · 할 일)
   igEm(r) { const pk = this.rowKey(r), L = r.how.map(([t, s], i) => ({ id: 'h' + i, n: i + 1, t, s }));
     return { id: 'ighow', pk, t: r.svc + ' 키 받기', unit: '단계', kinds: ['list'], rows: () => L, key: (x) => x.id, none: '안내가 없습니다',
