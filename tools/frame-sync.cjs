@@ -12,7 +12,7 @@
 const fs = require("fs"), path = require("path");
 const P = path.join(__dirname, "../project/");
 const SRC = "Full.dc.html";
-const TARGETS = ["Screens.dc.html", "Library.dc.html", "Progress.dc.html", "Dash.dc.html"];   // 표준 화면부터 하나씩 늘림(대표 261208 "다른 화면은 건들지 말고")
+const TARGETS = ["Screens.dc.html", "Library.dc.html", "Progress.dc.html", "Dash.dc.html", "Settings.dc.html", "Manual.dc.html"];   // 표준 화면부터 하나씩 늘림(대표 261208 "다른 화면은 건들지 말고")
 const NOTE = "원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것";
 const R = [
   { k: "css", a: "/* ▼틀:css " + NOTE + " */", b: "/* ▲틀:css */" },
