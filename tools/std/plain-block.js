@@ -21,15 +21,15 @@
       detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['상태', d.status]].concat(P.cols.map((c) => [c.name, d[c.key]])).map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] },
     rowMenu: (r) => P.tabs.filter((t) => t !== r.status).map((t) => ({ label: t + '(으)로 옮기기', sub: '', d: 'M5 12h14M12 5l7 7-7 7', pick: () => this.plMove(r, t) })),
     rowAct: () => {},
-    cols: P.cols.map((c) => ({ name: c.name, type: c.type, get: (r) => r[c.key], key: c.key, ph: c.name })),
+    cols: P.cols.map((c) => Object.assign({ name: c.name, type: c.type, get: (r) => r[c.key], ph: c.name }, c.ro ? {} : { key: c.key })),
     xcols: [],
     list: { pre: '', badge: () => null }
   }; })()); }
-  plData0() { const P = this.PS(); return (P.rows || []).map((a, i) => Object.assign({ k0: 'r' + i, name: a[0], status: a[1] }, Object.fromEntries(P.cols.map((c, j) => [c.key, a[j + 2] == null ? '' : a[j + 2]])))); }
+  plData0() { const P = this.PS(); if (this.srcData0) return this.srcData0().map((x) => Object.assign({ k0: x.k0, name: x.name, status: x.status }, Object.fromEntries(P.cols.map((c) => [c.key, (x.f || {})[c.name] == null ? "" : (x.f || {})[c.name]])))); return (P.rows || []).map((a, i) => Object.assign({ k0: 'r' + i, name: a[0], status: a[1] }, Object.fromEntries(P.cols.map((c, j) => [c.key, a[j + 2] == null ? '' : a[j + 2]])))); }
   plData() {
     const X = this.state.lx || {}, del = X.del || {}, ED = X.ed || {}, MV = X.mv || {}, D = this.plData0(), P = this.PS();
     (X.add || []).forEach((a) => D.push(Object.assign({ status: P.tabs[0] }, a))); this.dupFix(D, X);
-    return D.filter((r) => !this.isDel(r, del)).map((r) => { const k = this.rowKey(r), o = ED[k], st = MV[k]; return (o || st) ? Object.assign({}, r, o || {}, st ? { status: st } : {}) : r; });
+    return D.filter((r) => !this.isDel(r, del)).map((r) => { const k = this.rowKey(r), o = ED[k], st = MV[k], q = (o || st) ? Object.assign({}, r, o || {}, st ? { status: st } : {}) : r; return this.plPost ? this.plPost(q) : q; });
   }
   // 추가 = 지금 탭(없으면 첫 탭)에 '새 …' 한 줄을 바로 넣고 보조창을 엶
   plAdd() {
