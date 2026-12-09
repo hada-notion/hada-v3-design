@@ -102,6 +102,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .ls{border-top:1px solid var(--ln);margin-bottom:16px}
 .li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln);align-items:flex-start}
 .chip{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none;background:#E6EDFB;color:var(--bd)}
+.kic{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;background:#E6EDFB;color:var(--bd)}.kic.o{background:#FCEBD7;color:#9A5B12}.kic.g{background:#E1F1E6;color:#1E6B3A}.kic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .chip.o{background:#FCEBD7;color:#9A5B12}.chip.g{background:#E1F1E6;color:#1E6B3A}.chip.p{background:var(--mkb);color:var(--mkc)}
 .li .m{flex:1;min-width:0}
 .li .m b{font-size:14px;font-weight:700;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -268,6 +269,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   }
   function bookName(cls) { var k = kindsOf(cls), pg = k['진도 프로그램'], bk = k['교재']; return pg && bk ? '교재·프로그램' : pg ? '프로그램' : '교재'; }
   // 표지(서버-요청 11 cover — 열 때 받은 짧은 서명 주소, 저장하지 않음). 없거나 못 읽으면 프로그램은 별 · 교재는 이름 글자
+  // 학습 · 과제 · 평가 아이콘 칩(예전 판처럼 종류마다 정해진 선 아이콘 + 글자, 색 파랑 · 주황 · 초록)
+  var KIC = {
+    '학습': ['', '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>'],
+    '과제': ['o', '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>'],
+    '루틴': ['g', '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>'],
+    '평가': ['g', '<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.4 2.6a1 1 0 0 1 3 3L12.4 14.6a2 2 0 0 1-.9.5l-2.9.8a.5.5 0 0 1-.6-.6l.8-2.9a2 2 0 0 1 .5-.9z"/>']
+  };
+  function kic(t) { var k = KIC[t]; return '<span class="kic ' + k[0] + '"><svg viewBox="0 0 24 24">' + k[1] + '</svg></span>'; }
   function coverHtml(title, kind, cover, big) {
     var pg = kind === '진도 프로그램', ok = typeof cover === 'string' && /^(https:\/\/|data:image\/)/.test(cover);
     return '<div class="cv' + (big ? ' big' : '') + (pg ? ' pg' : '') + (ok ? ' has' : '') + '">' +
@@ -443,18 +452,18 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     if (!hidden(r, '학습')) {
       h += '<div class="sh">학습준비<i>과제 · 루틴</i></div>';
       if (!prep.length) h += '<div class="emp">이날 확인한 과제 · 루틴이 없어요<div>마감인 과제나 루틴이 있으면 여기에 체크가 쌓여요</div></div>';
-      else h += '<div class="ls">' + hw.map(function (x) { return '<div class="li"><span class="chip">과</span><div class="m"><b>' + esc(x.name) + '</b><div>과제</div></div>' + hwTag(x.state) + '</div>'; }).join('') +
-        rt.map(function (x) { return '<div class="li"><span class="chip g">루</span><div class="m"><b>' + esc(x.name) + '</b><div>루틴</div></div>' + (x.done ? '<span class="st-t ok">✓ 함</span>' : '<span class="st-t nt">안 함</span>') + '</div>'; }).join('') + '</div>';
+      else h += '<div class="ls">' + hw.map(function (x) { return '<div class="li">' + kic('과제') + '<div class="m"><b>' + esc(x.name) + '</b><div>과제</div></div>' + hwTag(x.state) + '</div>'; }).join('') +
+        rt.map(function (x) { return '<div class="li">' + kic('루틴') + '<div class="m"><b>' + esc(x.name) + '</b><div>루틴</div></div>' + (x.done ? '<span class="st-t ok">✓ 함</span>' : '<span class="st-t nt">안 함</span>') + '</div>'; }).join('') + '</div>';
       h += '<div class="sh">학습기록</div>';
       if (!recs.length && !s.한마디) h += '<div class="emp">이날 학습 기록이 없어요</div>';
-      else h += '<div class="ls">' + recs.map(function (x) { return '<div class="li"><span class="chip">' + esc(String(x.title || '기').slice(0, 1)) + '</span><div class="m"><b>' + esc(x.title || '') + (x.range ? ' · ' + esc(x.range) : '') + '</b>' + (x.content ? '<div>' + esc(x.content) + '</div>' : '') + '</div></div>'; }).join('') +
+      else h += '<div class="ls">' + recs.map(function (x) { return '<div class="li">' + kic('학습') + '<div class="m"><b>' + esc(x.title || '') + (x.range ? ' · ' + esc(x.range) : '') + '</b>' + (x.content ? '<div>' + esc(x.content) + '</div>' : '') + '</div></div>'; }).join('') +
         (s.한마디 ? '<div class="li" style="border-bottom:0;padding-top:4px"><div class="m"><div class="q"><span>선생님 한마디</span>' + esc(s.한마디) + '</div></div></div>' : '') + '</div>';
     } else if (s.한마디) h += '<div class="nc soft"><div class="who">선생님 한마디</div><p>' + esc(s.한마디) + '</p></div>';
     if (!hidden(r, '평가')) {
       h += '<div class="sh">학습결과<i>테스트</i></div>';
       if (!res.length) h += '<div class="emp">이날 본 테스트가 없어요</div>';
       else h += '<div class="ls">' + res.map(function (x) {
-        return '<div class="li"><span class="chip o">테</span><div class="m"><b>' + esc(x.name) + '</b><div>' + (x.avg != null ? '반 평균 ' + esc(x.avg) + '점' : '&nbsp;') + '</div>' + (x.comment ? '<div class="q"><span>한마디</span>' + esc(x.comment) + '</div>' : '') + '</div><span class="sc">' + (x.score == null ? '—' : esc(x.score) + '<small>점</small>') + '</span></div>';
+        return '<div class="li">' + kic('평가') + '<div class="m"><b>' + esc(x.name) + '</b><div>' + (x.avg != null ? '반 평균 ' + esc(x.avg) + '점' : '&nbsp;') + '</div>' + (x.comment ? '<div class="q"><span>한마디</span>' + esc(x.comment) + '</div>' : '') + '</div><span class="sc">' + (x.score == null ? '—' : esc(x.score) + '<small>점</small>') + '</span></div>';
       }).join('') + '</div>';
     }
     return h;
@@ -501,7 +510,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       }).join('') + '</div>';
     }
     if (r.cycle === '월간' && !hT && tests.length) h += '<div class="sh">이달 테스트<i>' + tests.length + '건</i></div><div class="ls">' + tests.map(function (x) {
-      return '<div class="li"><span class="chip o">테</span><div class="m"><b>' + esc(x.name) + '</b><div>' + esc(md(x.date)) + (x.avg != null ? ' · 반 평균 ' + esc(x.avg) + '점' : '') + '</div></div><span class="sc">' + (x.score == null ? '—' : esc(x.score) + '<small>점</small>') + '</span></div>';
+      return '<div class="li">' + kic('평가') + '<div class="m"><b>' + esc(x.name) + '</b><div>' + esc(md(x.date)) + (x.avg != null ? ' · 반 평균 ' + esc(x.avg) + '점' : '') + '</div></div><span class="sc">' + (x.score == null ? '—' : esc(x.score) + '<small>점</small>') + '</span></div>';
     }).join('') + '</div>';
     return h;
   }
@@ -698,7 +707,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       show.forEach(function (e) { var g = groups[groups.length - 1]; if (g && g.r.from === e.r.from) g.xs.push(e); else groups.push({ r: e.r, xs: [e] }); });
       h += groups.map(function (g) {
         return '<div class="dl">' + esc(mdw(g.r.from)) + '</div><div class="ls">' + g.xs.map(function (e) {
-          var ch = e.t === '학습' ? '<span class="chip">학</span>' : e.t === '과제' ? '<span class="chip o">과</span>' : '<span class="chip g">평</span>';
+          var ch = kic(e.t);
           return '<button class="li lb" data-a="rep" data-v="' + esc(e.r.id) + '">' + ch + '<div class="m"><b>' + esc(e.t === '평가' ? e.b : [title, e.b].filter(Boolean).join(' · ')) + '</b>' + (e.d ? '<div>' + esc(e.d) + '</div>' : '<div>' + e.t + '</div>') + '</div>' +
             (e.tag || '') + (e.t === '평가' ? '<span class="sc">' + (e.sc == null ? '—' : esc(e.sc) + '<small>점</small>') + '</span>' : '') + '</button>';
         }).join('') + '</div>';
