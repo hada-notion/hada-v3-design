@@ -28,7 +28,8 @@
       { name: '장소', type: 'text', get: (r) => r.place, key: 'place', ph: '예: 본관 3층' },
       { name: '대상', type: 'text', get: (r) => r.who, key: 'who', ph: '예: 중등 전체' }],
     icon: { '성격': '자동', '근거': '종류', '값표': { '학원': { '모양': 'flag' }, '학사': { '모양': 'cap' }, '할 일': { '모양': 'pen' }, '수업': { '모양': 'book' } } },   /* 아이콘 = 자동(종류 → 모양) */
-    list: { pre: '일시' },   /* 목록: 앞 칸 = 일시 */
+    chart: { x: '일시', split: '종류', unit: 2 },   /* 차트 보기 처음 값: 달별 일정 수 · 종류로 나눔 */
+  list: { pre: '일시' },   /* 목록: 앞 칸 = 일시 */
     xcols: [   /* 표에 안 보이는 칸 — 캘린더가 읽고 씀(cal 명세 이름) */
       { name: '날짜', type: 'date', get: (r) => r.date, key: 'date' }, { name: '끝 날', type: 'date', get: (r) => r.end, key: 'end' },
       { name: '시작', type: 'time', get: (r) => r.st, key: 'st' }, { name: '끝', type: 'time', get: (r) => r.et, key: 'et' }]
