@@ -24,6 +24,8 @@ const SCREENS = [
   ["stats", "Stats.dc.html", []],
   ["attck", "AttStd.dc.html", [[3, 3]]],   // 수업 > 출결 = 표준 체크 페이지(대표 261209 "출결만 바꾸기")
   ["feestd", "FeeStd.dc.html", [[5, 0]]],   // 재무 › 수강료 = 표준 기간 페이지(기간 머리 ‹ 달 › · 261209 대표 "년도 월로 들어가야", tools/std/mkfee.cjs) — 옛 DB 화면 fee는 메뉴에서 뺌
+  ["cnstd", "ConsultStd.dc.html", [[2, 2]]],   // 학생 › 상담 = 표준 표 페이지(공용 표 + 상담 명세, 데이터 = 공용 기록 저장 — 학생 보조창 기록 탭과 같은 줄, tools/std/mkconsult.cjs · 261209 대표 "추천순서로 진행해") — 옛 DB 화면 consult는 메뉴에서 뺌
+  ["snstd", "SendsStd.dc.html", [[2, 5]]],   // 학생 › 발송 기록 = 표준 표 페이지(고정 기록, 데이터 = 발송 기록 저장 hada-v3-sent, tools/std/mksends.cjs · 261209 대표 "다음 메뉴로") — 옛 DB 화면 sends는 메뉴에서 뺌
   ["tdck", "TodoStd.dc.html", []],   // 할 일 표준 체크 페이지(둘째 예시 — 같은 공용 표, 명세만 다름: 완료 하나 · 마감일 · 일괄 자동, tools/std/mktodo.cjs)   // 수업 > 출결 표준 체크 페이지(공용 표 체크 보기 + 출결 명세, tools/std/mkatt.cjs, 과제 261208-v3공통틀표) — 대표 확인 뒤 출결 메뉴로
   ["cal", "SchedStd.dc.html", [[0, 1]]],   // 운영 > 일정 = 표준 캘린더 페이지(공용 표 + 일정 명세, 과제 261208-v3공통틀표 · 대표 사용성 시험 261209 "막힘부터 고쳐"로 일정 메뉴가 됨)
   ["frame", "Full.dc.html", []],   // 기본 틀 표준 페이지(C-S03) — 메뉴 없음, 틀 원본(tools/frame-sync.cjs) 확인용   // 학생 > 학생 > 학생 현황 탭 (C-S09 공용 차트) — 메뉴는 stu가 맡고 탭 5만 이 화면
@@ -35,6 +37,7 @@ const SCREENS = [
   ["man", "Manual.dc.html", [[8, 0], [8, 1], [8, 2], [8, 3]]],   // 매뉴얼 4갈래 — docs/manual/*.md를 읽어 그림 (tools/gen-manual.cjs, 과제 261208-v3매뉴얼메뉴)
 ];
 // DB 표 화면들(학생 표 엔진, tools/gen-db.cjs · db-specs.cjs) — 메뉴 순서대로 뒤에 붙임
+const NAV = {}; require("./db-specs.cjs").forEach((sp) => { if (sp.nav) NAV[sp.m.join(",")] = sp.nav; });   // 할 일 배지(R14): 메뉴 자리 → { tab } | { miss }
 require("./db-specs.cjs").forEach((sp) => { const taken = SCREENS.some((x) => x[2].some((m) => m[0] === sp.m[0] && m[1] === sp.m[1])); SCREENS.push([sp.id, sp.file, taken ? [] : [sp.m]]); });   // 표준 페이지가 먼저 맡은 메뉴(예: 재무 › 수강료 = feestd)는 옛 DB 화면에 안 줌
 // 강사로 보기(대표 261208): 매뉴얼 '관리자'(원장만 봄) 갈래는 강사에게 숨김
 const MENU21 = require("./parts/p21-menu.json").menu, MAN_I = MENU21.findIndex(([g]) => g === "매뉴얼"), ADM_I = MAN_I < 0 ? -1 : MENU21[MAN_I][1].findIndex(([x]) => x === "관리자");
@@ -213,7 +216,15 @@ let chk=null; const runChk=(q)=>{ const as=[...document.querySelectorAll('aside'
   const want=Array.isArray(q.sel)||q.none===false||q.aside===true;
   const tabsBad=typeof q.dtab==='number'&&q.dtab>0&&(()=>{ const t=as.filter(a=>a.querySelector('[role="tab"]')); return !t.length||t.every(a=>q.dtab>=a.querySelectorAll('[role="tab"]').length); })();
   if((want&&!as.length)||tabsBad){ const b={}; LOC.forEach(k=>{ b[k]=k in BASE?JSON.parse(JSON.stringify(BASE[k])):undefined; }); comp.setState(b); send({bad:1}); } };
-const oDraw=draw; draw=function(){ oDraw(); mark(); fitChat(); fitAll(); if(chk){ const c=chk; chk=null; setTimeout(()=>runChk(c),30); } };
+/* 할 일 배지(R14, 기준틀 261209): 지금 보이는 자기 칸이 명세 nav를 가지면 그 탭의 숫자(탭 배지와 같은 값) 또는 체크 놓침 수를 'hada-v3-nav'에 { "rs,ss": n } — 틀 서브 메뉴가 읽음. 탭을 못 보는 사람(권한)은 탭이 없어 안 적힘 */
+const NAV=${JSON.stringify(NAV)}; let lastNav=null;
+const navCnt=()=>{ const st=comp.state, k=st.rs+','+st.ss, nv=NAV[k]; if(!active||!nv||OWNER[k]!==ID) return; let n=null;
+  if(nv.fn&&typeof comp[nv.fn]==='function'){ try{ n=+comp[nv.fn]()||0; }catch(e){ n=null; } }
+  else if(nv.tab){ const want=[].concat(nv.tab), tabs=[...document.querySelectorAll('[role="tab"]')].map(b=>{ const t=b.textContent.replace(/\\s+/g,' ').trim(), m=t.match(/^(.*?)\\s*(\\d+)$/); return m?{name:m[1].trim(), n:+m[2]}:{name:t, n:null}; });
+    for(const w of want){ const t=tabs.find(x=>x.name===w); if(t){ n=t.n==null?0:t.n; break; } } }
+  else if(nv.miss){ const b=[...document.querySelectorAll('button')].find(x=>/놓친/.test(x.textContent)); if(b){ const m=b.textContent.match(/(\\d+)/); n=m?+m[1]:0; } }
+  if(n==null||lastNav===k+'='+n) return; lastNav=k+'='+n; try{ const m=JSON.parse(localStorage.getItem('hada-v3-nav')||'{}')||{}; if(m[k]!==n){ m[k]=n; localStorage.setItem('hada-v3-nav', JSON.stringify(m)); } }catch(e){} };
+const oDraw=draw; draw=function(){ oDraw(); mark(); fitChat(); fitAll(); setTimeout(navCnt,0); if(chk){ const c=chk; chk=null; setTimeout(()=>runChk(c),30); } };
 let svT=null; const persist=()=>{ if(ID==='enr'){ try{ const t=JSON.stringify({lx:comp.state.lx||{}}); if(t!==lastEnr){ lastEnr=t; localStorage.setItem(EKEY,t); } }catch(e){} } clearTimeout(svT); svT=setTimeout(()=>{ try{ const o={}; Object.keys(comp.state).forEach(k=>{ if(!TRANS.includes(k)) o[k]=comp.state[k]; }); localStorage.setItem(SKEY, JSON.stringify({v:VER,s:o})); }catch(e){} },300); };
 const oSet=comp.setState.bind(comp); comp.setState=function(o,cb){ oSet(o,cb); persist(); };
 const orig=comp.renderVals.bind(comp); comp.renderVals=function(){ const v=orig(); v.outPick=()=>send({logout:1}); return v; };
@@ -262,6 +273,8 @@ draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
   html = html.replace(/<head[^>]*>/, (m) => m + DATA_RESET);
   html = html.replace("</head>", css + "</head>").replace(/<\/body>\s*<\/html>\s*$/, () => child + MOTION + "</body></html>");
   html = html.replace(/<title>[^<]*<\/title>/, "<title>하다 학원관리 v3 · " + id + "</title>");
+  // 공용 편집기를 쓰는 화면(<hada-doc> — 학생 보조창 기록 탭 등)은 부품 글을 머리에 넣음(261209 대표 "진행시켜" — 기록 탭에 편집기)
+  if (html.includes("<hada-doc")) html = html.replace("</head>", () => "<script>" + fs.readFileSync(path.join(__dirname, "editor", "hada-doc.js"), "utf8") + "</script></head>");
   fs.writeFileSync(DOCS + "app/" + id + ".html", html);
 }
 const S1 = fs.readFileSync(P + "C-S01-login.dc.html", "utf8");
@@ -623,3 +636,5 @@ const page = `<!doctype html><html lang="ko"><head><meta charset="utf-8">${DATA_
 fs.writeFileSync(OUT, page); console.log("ok", page.length, SCREENS.map(([id]) => id).join(","));
 // 모바일 1차(과제 261208-v3모바일1차): 좁은 폭(767 이하)에서만 하단 탭 층을 덧붙임 — 데스크톱 화면은 그대로(tools/mobile.cjs · mobile.js · mobile.css)
 require("./mobile.cjs")(OUT, MENU21);
+// 공용 편집기(tools/editor, 261209 대표 "공용 편집기도 제작하자" — 배치는 나중): 부품 + 보기 페이지를 docs/editor/로
+fs.mkdirSync(DOCS + "editor", { recursive: true }); ["hada-doc.js", "demo.html"].forEach((f) => fs.copyFileSync(path.join(__dirname, "editor", f), DOCS + "editor/" + (f === "demo.html" ? "index.html" : f)));

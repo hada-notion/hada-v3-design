@@ -2755,7 +2755,7 @@ class Component extends DCLogic {
 
   AX() { return {"ro":{},"help":{},"stWhy":""}; }
   // ── 상담 덮어쓰기 (tools/gen-db.cjs · db-specs.cjs "consult") ──
-  SP() { return {"id":"consult","x":["rec-store.js","consult-vals.js"],"file":"Consult.dc.html","m":[1,2],"title":"상담","tn":"상담","noun":"상담","unit":"건","tabs":["예정","완료","후속 필요","취소"],"cols":["학생","날짜","방식","상담자","대상","종류"],"date":["날짜"],"sel":["학생","방식","상담자","대상","종류"],"rows":[]}; }
+  SP() { return {"id":"consult","x":["rec-store.js","consult-vals.js"],"file":"Consult.dc.html","m":[1,2],"title":"상담","tn":"상담","noun":"상담","unit":"건","tabs":["예정","완료","후속 필요","취소"],"cols":["학생","날짜","방식","쓴 사람","대상","종류"],"date":["날짜"],"sel":["학생","방식","대상","종류"],"rows":[]}; }
   TS() { return this.SP().tabs; }
   TL() { const T = this.SP().tabs; return T.map((t, i) => [t, i]).concat([['전체', T.length]]); }
   TLabel(i) { return (this.TL()[i] || [''])[0]; }
@@ -3007,7 +3007,7 @@ class Component extends DCLogic {
     const x = this.recL().find((y) => y.id === this.state.recId), st = x ? this.recSt(x) : '';
     return {
       rec: x ? { type: '상담', bg: '#D8F0EE', ink: '#14625D', title: x.sub + ' · ' + x.stu.join(', '), sub: this.recFmt(x.at) + ' · ' + st,
-        f: [['kind', '종류', x.kind + ' · ' + x.sub], ['stu', '학생', x.stu.join(', ')], ['at', '일시', x.at.replace('T', ' ')], ['who', '상대', x.who || '-'], ['how', '방식', x.how || '-'], ['st', '상태', st], ['by', '상담자', x.by || '-'], ['md', '본문', this.recPlain(x.md) || '(아직 없음 — 학생 기록에서 남깁니다)']], l: [] } : { type: '상담', bg: '#D8F0EE', ink: '#14625D', title: '상담', sub: '기록이 없습니다', f: [], l: [] },
+        f: [['kind', '종류', x.kind + ' · ' + x.sub], ['stu', '학생', x.stu.join(', ')], ['at', '일시', x.at.replace('T', ' ')], ['who', '상대', x.who || '-'], ['how', '방식', x.how || '-'], ['st', '상태', st], ['by', '쓴 사람', x.by || '-'], ['md', '본문', this.recPlain(x.md) || '(아직 없음 — 학생 기록에서 남깁니다)']], l: [] } : { type: '상담', bg: '#D8F0EE', ink: '#14625D', title: '상담', sub: '기록이 없습니다', f: [], l: [] },
       recNew: { type: '새 일정', bg: '#D8F0EE', ink: '#14625D', title: '상담 잡기', sub: '저장하면 기록에 예정으로 남습니다',
         f: [['kind', '종류', '상담'], ['sub', '구분', '학부모 상담'], ['stu', '학생', '김서연'], ['at', '일시', '2026-12-11 16:00'], ['who', '상대(학부모 상담)', '어머니'], ['how', '방식', '전화']], l: [] }
     };
@@ -3026,13 +3026,13 @@ class Component extends DCLogic {
   // 대표 261208 "상담 메뉴는 같은 줄의 표 보기". 한 줄 = 기록 한 줄(kind 상담). 제목 = 학생 이름 + 일시, 상태 = 저장된 상태 + 계산한 '후속 필요'(recSt).
   // 고치기·복제·삭제·추가는 이 화면 판(lx)에 잠깐 얹혔다가 알림(notice) 때 공용 저장으로 옮겨짐(되돌리기에 바꾸기 전 줄 목록을 실음).
   // 날짜 칸은 날짜만 — 시각은 원래 기록의 것을 그대로 둠. 본문은 학생 보조창 기록 탭에서 씀. 상태 '후속 필요'를 고르면 저장은 '예정'(후속 필요는 계산).
-  AX() { return { ro: {}, help: Object.assign({ '날짜': '상담 날짜입니다. 시각은 학생 보조창 기록 탭에서 바꿉니다.', '상태': '예정 · 완료 · 취소는 직접 정합니다. 예정인데 날짜가 지났고 본문이 비어 있으면 후속 필요로 저절로 바뀝니다.' }, this.SP().help || {}),
-    stWhy: '', opts: { '방식': ['방문', '전화', '문자'], '대상': ['어머니', '아버지', '기타'], '종류': ['학생', '학부모'], '상담자': ['강하다', '양가윤', '문하린'] }, newOk: {} }; }
+  AX() { return { ro: { '쓴 사람': '기록을 남긴 직원입니다 — 서버가 넣고 고치지 않습니다' }, help: Object.assign({ '날짜': '상담 날짜입니다. 시각은 학생 보조창 기록 탭에서 바꿉니다.', '상태': '예정 · 완료 · 취소는 직접 정합니다. 예정인데 날짜가 지났고 본문이 비어 있으면 후속 필요로 저절로 바뀝니다.' }, this.SP().help || {}),
+    stWhy: '', opts: { '방식': ['방문', '전화', '문자'], '대상': ['어머니', '아버지', '기타'], '종류': ['학생', '학부모'] }, newOk: {} }; }
   stuData0() {
     this.recUndoIn(); const used = {};
     return this.recL().filter((x) => this.recIsC(x)).sort((a, b) => b.at.localeCompare(a.at)).map((x) => { let nm = (x.stu.join(', ') + ' ' + this.recShort(x.at)).trim(); while (used[nm]) nm += ' ·'; used[nm] = 1;
       return { k0: x.id, name: nm, status: this.recSt(x), school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0,
-        f: { '학생': x.stu.join(', '), '날짜': x.at.slice(0, 10), '방식': x.how || '', '상담자': x.by || '', '대상': x.who || '', '종류': x.sub === '학생 상담' ? '학생' : '학부모' } }; });
+        f: { '학생': x.stu.join(', '), '날짜': x.at.slice(0, 10), '방식': x.how || '', '쓴 사람': x.by || '', '대상': x.who || '', '종류': x.sub === '학생 상담' ? '학생' : '학부모' } }; });
   }
   recUndoIn() { const X = this.state.lx; if (!X || !X.__rec) return; const L = X.__rec, lx = Object.assign({}, X); delete lx.__rec; this.state.lx = lx; this.recSave(L); }
   // 이 화면 판에 얹힌 고치기·복제·삭제·추가를 공용 저장으로 옮김 → 바꾸기 전 줄 목록을 돌려줌(바뀐 게 없으면 null)
@@ -3044,7 +3044,7 @@ class Component extends DCLogic {
       const stu = String(f['학생'] || '').split(/[,·]\s*/).map((t) => t.trim()).filter(Boolean), date = f['날짜'] || (x ? x.at.slice(0, 10) : today);
       const y = Object.assign(fresh ? { id: this.recNewId(), kind: '상담', sub: '학부모 상담', md: '', by: '강하다', at: date + 'T09:00' } : Object.assign({}, x), {});
       if (!fresh && x.at.slice(0, 10) !== date) y.at = date + x.at.slice(10);
-      y.stu = stu.length ? stu : (x ? x.stu : []); if (f['종류']) y.sub = /^학생/.test(f['종류']) ? '학생 상담' : '학부모 상담'; y.how = f['방식'] || ''; y.who = y.sub === '학부모 상담' ? (f['대상'] || '') : ''; y.by = f['상담자'] || y.by; y.st = r.status === '취소' ? '취소' : r.status === '완료' ? '완료' : '예정';
+      y.stu = stu.length ? stu : (x ? x.stu : []); if (f['종류']) y.sub = /^학생/.test(f['종류']) ? '학생 상담' : '학부모 상담'; y.how = f['방식'] || ''; y.who = y.sub === '학부모 상담' ? (f['대상'] || '') : ''; y.st = r.status === '취소' ? '취소' : r.status === '완료' ? '완료' : '예정';
       return y; });
     this.recSave(L0.filter((x) => !this.recIsC(x)).concat(out)); this.setState({ lx: Object.assign({}, X, { ed: {}, dup: [], bx: [], del: {} }) }); return L0;
   }
@@ -3058,7 +3058,7 @@ class Component extends DCLogic {
 comp = new C({}); if (comp.componentDidMount) setTimeout(()=>comp.componentDidMount(),0); draw();
 </script><script>
 (function(){
-const ID="consult", SKEY='hada-v3-screen-'+ID, VER=2, OWNER={"2,0":"stu","2,1":"enr","0,0":"dash","5,3":"dash","3,0":"cls","3,3":"attck","5,0":"feestd","0,1":"cal","2,6":"base","4,5":"base","6,3":"base","5,4":"bitem","7,1":"set","7,2":"set","7,3":"set","7,4":"set","8,0":"man","8,1":"man","8,2":"man","8,3":"man","0,2":"todo","0,3":"note","0,4":"files","2,2":"consult","2,3":"report","2,5":"sends","3,2":"lesson","3,4":"makeup","3,1":"tt","4,0":"lib","4,1":"prog","4,2":"slog","4,3":"routine","4,4":"exam","5,1":"bill","6,0":"staff","6,2":"leave","1,1":"base","1,2":"staff","1,3":"cls","1,4":"lib","1,5":"stu","1,6":"base","1,7":"bitem","1,8":"base"};
+const ID="consult", SKEY='hada-v3-screen-'+ID, VER=2, OWNER={"2,0":"stu","2,1":"enr","0,0":"dash","5,3":"dash","3,0":"cls","3,3":"attck","5,0":"feestd","2,2":"cnstd","2,5":"snstd","0,1":"cal","2,6":"base","4,5":"base","6,3":"base","5,4":"bitem","7,1":"set","7,2":"set","7,3":"set","7,4":"set","8,0":"man","8,1":"man","8,2":"man","8,3":"man","0,2":"todo","0,3":"note","0,4":"files","2,3":"report","3,2":"lesson","3,4":"makeup","3,1":"tt","4,0":"lib","4,1":"prog","4,2":"slog","4,3":"routine","4,4":"exam","5,1":"bill","6,0":"staff","6,2":"leave","1,1":"base","1,2":"staff","1,3":"cls","1,4":"lib","1,5":"stu","1,6":"base","1,7":"bitem","1,8":"base"};
 const TRANS=["pop","prof","bell","pres","open","search","searchOn","fsq","fsi","tsOn","tsq","prOpen","prShow","menu","hm","mm","fm","colDrag","colRs","colDx","colSettle","colB","eDrag","eDy","eSettle","eB","dg","dgA","dgO","ex","undo","adding","plus","selMsg","showRes","anc","nwId","replyTo","rpick","csOn","csq","csi","vw","none","sel","key","cfg","ask","stack","mode","f_open","f_adding","nwu","nt","svK","atT","mkPop","mkAsk","flashNid","mv","cbFl","am","bk","flashSet","popAt","tHide","tmOpen","tocAt","mdT","cpop","drag","over","pdrag","pover","psel","psnap","rkSnap","hday","vTk","mvMenu","mvOpen","mvDlg","mvFx","mvTr","mvSend","mvAsk","mkSel","mkNew","mkPick","mkT","enrGo","enrV","nd","em","ie","ed","srvInv","srvInvE","srvStaff","srvRows","srvTr","srvTrE","srvE"], SYNC=["wide","side","chat","chatAuto","ctab","openId","added","draft","cs","rres","rexp","resolved"];
 const send=(m)=>{ try{ parent.postMessage(Object.assign({hada:1,from:ID},m),'*'); }catch(e){} };
 /* 주소 바로가기: 화면 첫 값(BASE)을 저장값을 덮기 전에 잡아 둠 — 주소에 없는 키는 이 값, 있는 키는 주소 값 */
@@ -3174,7 +3174,15 @@ let chk=null; const runChk=(q)=>{ const as=[...document.querySelectorAll('aside'
   const want=Array.isArray(q.sel)||q.none===false||q.aside===true;
   const tabsBad=typeof q.dtab==='number'&&q.dtab>0&&(()=>{ const t=as.filter(a=>a.querySelector('[role="tab"]')); return !t.length||t.every(a=>q.dtab>=a.querySelectorAll('[role="tab"]').length); })();
   if((want&&!as.length)||tabsBad){ const b={}; LOC.forEach(k=>{ b[k]=k in BASE?JSON.parse(JSON.stringify(BASE[k])):undefined; }); comp.setState(b); send({bad:1}); } };
-const oDraw=draw; draw=function(){ oDraw(); mark(); fitChat(); fitAll(); if(chk){ const c=chk; chk=null; setTimeout(()=>runChk(c),30); } };
+/* 할 일 배지(R14, 기준틀 261209): 지금 보이는 자기 칸이 명세 nav를 가지면 그 탭의 숫자(탭 배지와 같은 값) 또는 체크 놓침 수를 'hada-v3-nav'에 { "rs,ss": n } — 틀 서브 메뉴가 읽음. 탭을 못 보는 사람(권한)은 탭이 없어 안 적힘 */
+const NAV={"0,2":{"tab":"할 일"},"2,2":{"tab":"후속 필요"},"2,5":{"fn":"snNav"},"3,4":{"tab":"배정 전"},"5,0":{"tab":["확정 전","청구 전"]},"6,2":{"tab":"신청"}}; let lastNav=null;
+const navCnt=()=>{ const st=comp.state, k=st.rs+','+st.ss, nv=NAV[k]; if(!active||!nv||OWNER[k]!==ID) return; let n=null;
+  if(nv.fn&&typeof comp[nv.fn]==='function'){ try{ n=+comp[nv.fn]()||0; }catch(e){ n=null; } }
+  else if(nv.tab){ const want=[].concat(nv.tab), tabs=[...document.querySelectorAll('[role="tab"]')].map(b=>{ const t=b.textContent.replace(/\s+/g,' ').trim(), m=t.match(/^(.*?)\s*(\d+)$/); return m?{name:m[1].trim(), n:+m[2]}:{name:t, n:null}; });
+    for(const w of want){ const t=tabs.find(x=>x.name===w); if(t){ n=t.n==null?0:t.n; break; } } }
+  else if(nv.miss){ const b=[...document.querySelectorAll('button')].find(x=>/놓친/.test(x.textContent)); if(b){ const m=b.textContent.match(/(\d+)/); n=m?+m[1]:0; } }
+  if(n==null||lastNav===k+'='+n) return; lastNav=k+'='+n; try{ const m=JSON.parse(localStorage.getItem('hada-v3-nav')||'{}')||{}; if(m[k]!==n){ m[k]=n; localStorage.setItem('hada-v3-nav', JSON.stringify(m)); } }catch(e){} };
+const oDraw=draw; draw=function(){ oDraw(); mark(); fitChat(); fitAll(); setTimeout(navCnt,0); if(chk){ const c=chk; chk=null; setTimeout(()=>runChk(c),30); } };
 let svT=null; const persist=()=>{ if(ID==='enr'){ try{ const t=JSON.stringify({lx:comp.state.lx||{}}); if(t!==lastEnr){ lastEnr=t; localStorage.setItem(EKEY,t); } }catch(e){} } clearTimeout(svT); svT=setTimeout(()=>{ try{ const o={}; Object.keys(comp.state).forEach(k=>{ if(!TRANS.includes(k)) o[k]=comp.state[k]; }); localStorage.setItem(SKEY, JSON.stringify({v:VER,s:o})); }catch(e){} },300); };
 const oSet=comp.setState.bind(comp); comp.setState=function(o,cb){ oSet(o,cb); persist(); };
 const orig=comp.renderVals.bind(comp); comp.renderVals=function(){ const v=orig(); v.outPick=()=>send({logout:1}); return v; };

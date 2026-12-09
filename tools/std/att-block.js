@@ -11,8 +11,9 @@
       { label: '오늘', status: '오늘', color: '#2F4FA8', empty: { how: '오늘 수업에 학생이 들어오면 출결 줄이 생깁니다', go: [{ menu: [3, 2], label: '수업 일정에서 학생 넣기' }] } },
       { label: '지난', status: '지난', color: '#6B6962', empty: { how: '지난 수업 출결이 여기로 옵니다', go: [{ tab: '오늘', label: '오늘 출결 보러 가기' }] } }],
     manual: { label: '출결 매뉴얼', at: [8, 1] },
-    perm: { make: { v: '불가', why: '출결은 수업에서 생깁니다 — 수업에 학생을 넣으면 출결 줄이 생깁니다', go: { label: '수업 일정에서 만들기 →', menu: ['수업', '수업 일정'] } },   // 서버 32판 tables 답 꼴 그대로(예시 = 강사 · attendances) — 실제는 로그인한 사람마다 서버가 줌
-      edit: { v: '일부', why: '맡은 반 출결만 고칩니다' }, trash: { v: '불가', why: '출결은 지우지 않습니다 — 결석이나 미체크로 바꿉니다' }, trashKind: 'none' },
+    // 서버 tables 답 그대로(서버 124b73c · 대표 확정 261209 — 예시 = 강사 · attendances, 원장 · 실장은 make · trash 가능) — 실제는 로그인한 사람마다 서버가 줌. make go는 모든 역할이 받음(goAlways)
+    perm: { make: { v: '일부', why: '만들 수 없는 줄 — 맡은 가지가 아님 — 읽기만', go: { label: '수업에서 만들기 →', menu: ['수업', '수업 일정'] } },
+      edit: { v: '일부', why: '맡은 가지가 아님 — 읽기만' }, trash: { v: '일부', why: '지울 수 없는 줄이에요(이미 지웠거나 권한 없음).' }, trashKind: 'trash', cascade: ['learning_records', 'test_scores', 'homework_checks', 'routine_checks'] },
     addTip: '출결은 수업에서 생깁니다', mvText: '출결은 수업에서 생깁니다', cardNote: '출결 상태 색 표지',
     rows: () => this.attData(),
     cover: (r) => (this.attSt().find((s) => s.v === r.att) || { c: ['#EFEEEB', '#4A4842'] }).c.slice(0, 2),
@@ -27,11 +28,12 @@
       amBkKd: () => false, bkOpen: () => this.flash('출결은 여러 줄 한 번에 추가를 쓰지 않습니다'), bkVals: () => {}, nwVals: () => ({})
     },
     print: { sens: /$^/, warn: '', sub: (d) => [d.lesson, d.date, d.att || '미체크'], boxes: [['info', '기본 정보']],
-      detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['수업', d.lesson], ['날짜', d.date], ['학년', d.grade], ['출결', d.att || '미체크'], ['메모', d.memo]].map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] },
+      detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['수업', d.lesson], ['날짜', d.date], ['학교', d.school], ['학년', d.grade], ['출결', d.att || '미체크'], ['메모', d.memo]].map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] },
     rowMenu: () => [],
     rowAct: () => {},
     cols: [
       { name: '수업', type: 'text', get: (r) => r.lesson },   /* 주 부모(수업)는 못 바꿈 — 저장 열쇠 없음 */
+      { name: '학교', type: 'text', get: (r) => r.school },
       { name: '학년', type: 'text', get: (r) => r.grade },
       { name: '출결', type: 'sel', get: (r) => r.att, key: 'att', ph: '출결', chip: (r) => (this.attSt().find((s) => s.v === r.att) || { c: ['#EFEEEB', '#4A4842'] }).c.slice(0, 2) },
       { name: '메모', type: 'text', get: (r) => r.memo, key: 'memo', ph: '예: 병결 연락 받음' }],
@@ -42,7 +44,7 @@
   attData0() {
     const T = this.attDay(0), Y = this.attDay(-1), L = [];
     const n0 = new Date(), h = Math.min(20, Math.max(12, n0.getHours())), hm = (x) => { const H = Math.floor(x), M = Math.round((x - H) * 60); return (H < 10 ? '0' : '') + H + ':' + (M < 10 ? '0' : '') + M; };   /* 예시 시각 = 지금 기준(끝난 수업 · 진행 중 · 예정이 늘 보이게) */
-    const add = (s0, len, name, date, tch, mine, list) => { const lesson = hm(s0) + ' · ' + name; list.forEach(([nm, grade, att, memo, mk]) => L.push({ k0: date + '|' + name + '|' + nm, name: nm, grade, att: att || '', memo: memo || '', mk: !!mk, lesson: date.slice(5) + ' ' + lesson, date, tch, mine, s: s0, e: s0 + len })); };
+    const add = (s0, len, name, date, tch, mine, list) => { const lesson = hm(s0) + ' · ' + name; list.forEach(([nm, grade, att, memo, mk]) => L.push({ k0: date + '|' + name + '|' + nm, name: nm, school: ['한빛중', '새솔중', '가람중'][(nm.charCodeAt(1) || 0) % 3], grade, att: att || '', memo: memo || '', mk: !!mk, lesson: date.slice(5) + ' ' + lesson, date, tch, mine, s: s0, e: s0 + len })); };
     add(h - 2.5, 1.5, '중2 수학 A반', T, '양선생', true, [['윤서진', '중2', '출석'], ['김하나', '중2', '출석'], ['박서준', '중2', '지각', '버스 늦음'], ['이도윤', '중2', '결석', '병결 연락 받음'], ['홍지민', '중3', '', '12월 3일 결석분', 1], ['고하준', '중2'], ['서시우', '중2', '출석'], ['김서연', '중2', '출석']]);
     add(h - 0.5, 1.5, '중1 영어 B반', T, '양선생', true, [['정예린', '중1', '출석'], ['최민호', '중1'], ['한소율', '중1'], ['오지후', '중1'], ['문채원', '중1']]);
     add(h + 2, 1, '중3 영어 C반', T, '양선생', true, [['강다은', '중3'], ['류태오', '중3'], ['신유나', '중3'], ['조하람', '중3']]);

@@ -1,12 +1,12 @@
   // ── 직원 화면 서버 모드(tools/srv-staff.js, db-specs staff x) — 보기 '직원목록'(이름 · 관 · 번호) ──
-  // 서버 모드: 표 끝에 '번호' 열, 보조창은 번호 · 관만 고침, 상태는 모두 재직(서버에 아직 재직 칸 없음). 직원 추가는 원장만(강사는 추가 단추를 숨김).
+  // 서버 모드: 표 끝에 '번호' 열, 보조창은 번호 · 관만 고침, 상태 = 서버 계산 칸 재직상태(재직 · 입사 예정 · 휴직 · 퇴사, 서버 판 39 — 없으면 재직, 대표 261209 "추천대로" 직원 탭 되살림). 직원 추가는 원장만(강사는 추가 단추를 숨김).
   srvSlice() { return '직원목록'; }
   srvBoss() { return this.srvMe().role === '원장'; }
   srvCssX() { return this.srvBoss() ? '' : '.addw,.lbadd{display:none!important}'; }
   static {
     this.srvWrap(Object.assign(this.srvCommon(), {
       stuData0() { return this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]);
-        return { k0: 'srv:' + x.row, sid: x.row, srv: C, name: T('이름'), status: '재직', school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0, f: { '관': T('관'), '번호': T('번호') } }; }); },
+        return { k0: 'srv:' + x.row, sid: x.row, srv: C, name: T('이름'), status: T('재직상태') || '재직', school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0, f: { '관': T('관'), '번호': T('번호') } }; }); },
       stuData(o) { return o.call(this).filter((r) => r.sid); },
       AT(o) { return o.call(this).concat(['번호']); },
       axAT() { return ['번호', '관']; },

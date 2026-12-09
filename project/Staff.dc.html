@@ -2672,7 +2672,7 @@ class Component extends DCLogic {
 
   AX() { return {"ro":{},"help":{"관":"주로 일하는 관입니다. 여러 관을 오가도 하나만 고릅니다."},"stWhy":""}; }
   // ── 직원 덮어쓰기 (tools/gen-db.cjs · db-specs.cjs "staff") ──
-  SP() { return {"id":"staff","x":["srv-rows.js","srv-staff.js"],"help":{"관":"주로 일하는 관입니다. 여러 관을 오가도 하나만 고릅니다."},"file":"Staff.dc.html","m":[5,0],"title":"직원","tn":"이름","noun":"직원","unit":"명","tabs":["재직","휴직","퇴사"],"cols":["역할","담당 교과","관","근무 형태","입사일"],"date":["입사일"],"sel":["역할","담당 교과","관","근무 형태"],"rows":[]}; }
+  SP() { return {"id":"staff","x":["srv-rows.js","srv-staff.js"],"help":{"관":"주로 일하는 관입니다. 여러 관을 오가도 하나만 고릅니다."},"file":"Staff.dc.html","m":[5,0],"title":"직원","tn":"이름","noun":"직원","unit":"명","tabs":["재직","입사 예정","휴직","퇴사"],"cols":["역할","담당 교과","관","근무 형태","입사일"],"date":["입사일"],"sel":["역할","담당 교과","관","근무 형태"],"rows":[]}; }
   TS() { return this.SP().tabs; }
   TL() { const T = this.SP().tabs; return T.map((t, i) => [t, i]).concat([['전체', T.length]]); }
   TLabel(i) { return (this.TL()[i] || [''])[0]; }
@@ -2795,7 +2795,7 @@ class Component extends DCLogic {
   static {
     this.srvWrap(Object.assign(this.srvCommon(), {
       stuData0() { return this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]);
-        return { k0: 'srv:' + x.row, sid: x.row, srv: C, name: T('이름'), status: '재직', school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0, f: { '관': T('관'), '번호': T('번호') } }; }); },
+        return { k0: 'srv:' + x.row, sid: x.row, srv: C, name: T('이름'), status: T('재직상태') || '재직', school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0, f: { '관': T('관'), '번호': T('번호') } }; }); },
       stuData(o) { return o.call(this).filter((r) => r.sid); },
       AT(o) { return o.call(this).concat(['번호']); },
       axAT() { return ['번호', '관']; },

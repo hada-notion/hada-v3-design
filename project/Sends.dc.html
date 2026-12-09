@@ -2672,7 +2672,7 @@ class Component extends DCLogic {
 
   AX() { return {"ro":{},"help":{},"stWhy":""}; }
   // ── 연락처·발송 이력 덮어쓰기 (tools/gen-db.cjs · db-specs.cjs "sends") ──
-  SP() { return {"id":"sends","file":"Sends.dc.html","m":[1,4],"title":"연락처·발송 이력","tn":"발송","noun":"발송 기록","unit":"건","tabs":["성공","실패"],"cols":["받는 사람","학생","종류","보낸 날","보낸 사람"],"date":["보낸 날"],"sel":["학생","종류","보낸 사람"],"rows":[]}; }
+  SP() { return {"id":"sends","file":"Sends.dc.html","m":[1,4],"title":"연락처·발송 이력","tn":"발송","noun":"발송 기록","unit":"건","tabs":["보냄","실패"],"cols":["받는 사람","학생","종류","보낸 날","보낸 사람"],"date":["보낸 날"],"sel":["학생","종류","보낸 사람"],"rows":[]}; }
   TS() { return this.SP().tabs; }
   TL() { const T = this.SP().tabs; return T.map((t, i) => [t, i]).concat([['전체', T.length]]); }
   TLabel(i) { return (this.TL()[i] || [''])[0]; }
