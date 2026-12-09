@@ -20,7 +20,7 @@ button{font-family:inherit}
 .ier[data-act="0"]:hover{background:#F4F3F0}
 .ier[data-hi="1"],.ier[data-hi="1"]:hover{background:#E8EDF8;box-shadow:inset 3px 0 0 #2F4FA8;transition:background .2s}
 .hlpt{display:none}.hlpw:hover .hlpt,.hlpb:focus-visible+.hlpt,.hlpt[data-o="1"]{display:block}.hlpb:hover,.hlpb[aria-expanded="true"]{color:#2F4FA8!important;background:#EEF2FB!important}
-.tbx-row[data-rn]>[data-colid]{align-self:stretch;box-sizing:border-box}.tbx-row[data-rn] [data-colid]:hover{box-shadow:inset 0 0 0 1px #CFCCC5}.tbx-row [data-cs="1"],.tbx-row [data-cs="1"]:hover{box-shadow:inset 0 0 0 2px #2F4FA8!important}input[data-ce]::-webkit-calendar-picker-indicator{display:none!important}
+.tbx-row[data-rn]>[data-colid]{align-self:stretch;box-sizing:border-box}.tbx-row[data-rn] [data-colid]:hover{box-shadow:inset 0 0 0 1px #CFCCC5}.tbx-row [data-cr^="x"]{background:#E8EEFB!important;box-shadow:var(--bt,0 0 0 0 #0000),var(--bb,0 0 0 0 #0000),var(--bl,0 0 0 0 #0000),var(--br,0 0 0 0 #0000)!important}.tbx-row [data-cr*="t"]{--bt:inset 0 2px 0 #2F4FA8}.tbx-row [data-cr*="b"]{--bb:inset 0 -2px 0 #2F4FA8}.tbx-row [data-cr*="l"]{--bl:inset 2px 0 0 #2F4FA8}.tbx-row [data-cr*="r"]{--br:inset -2px 0 0 #2F4FA8}.tbx-row [data-cr^="x"][data-cs="1"]{background:#fff!important}.tbx-row [data-cf="1"]::after{content:"";position:absolute;right:0;bottom:0;width:9px;height:9px;background:#2F4FA8;border:1.5px solid #fff;border-radius:1px;box-sizing:border-box;cursor:crosshair;z-index:4}.tbx-row [data-cs="1"],.tbx-row [data-cs="1"]:hover{box-shadow:inset 0 0 0 2px #2F4FA8!important}input[data-ce]::-webkit-calendar-picker-indicator{display:none!important}
 @keyframes nwflash{0%,100%{box-shadow:0 0 0 0 rgba(35,73,163,0)}30%,70%{box-shadow:0 0 0 4px rgba(35,73,163,0.35)}}.nwflash{animation:nwflash .5s ease-in-out 2}
 .tbx-rs{opacity:0;transition:opacity .12s}.tbx-hc:hover .tbx-rs{opacity:1}
 @media (prefers-reduced-motion:reduce){.tbx-rs{transition:none}}
@@ -680,7 +680,7 @@ main div[style*="gap:20px;padding:6px 0"] span{white-space:nowrap}
 <sc-for list="{{trows}}" as="r" hint-placeholder-count="8">
 <sc-if value="{{r.isRow}}" hint-placeholder-val="{{ true }}"><div class="tbx-row" data-rn="{{r.name}}" data-rsk="{{r.rsk}}" data-rk="{{r.name}}" data-fl="{{r.fl}}" data-dg="{{r.dg}}" data-dpos="{{r.dposT}}" onPointerDown="{{r.dn}}" onClick="{{r.pick}}" style="display:grid;grid-template-columns:{{gcols}};align-items:center;border-top:1px solid transparent;box-sizing:border-box;height:{{rowHs}};min-height:{{rowH}}px;line-height:20px;background-color:{{r.bgv}};background-image:{{r.bi}};background-repeat:{{r.br}};background-origin:border-box;background-size:{{r.bs}};background-position:{{r.bp}};box-shadow:{{r.bar}};cursor:pointer">
 <div class="tbx-cb" style="padding:{{rhPad}};position:relative;align-self:stretch;display:flex;align-items:center"><sc-if value="{{r.act}}" hint-placeholder-val="{{ false }}"><div data-tbxring="1" style="position:absolute;left:var(--tbxsl,0px);top:0;width:var(--tbxw,{{rowW}}px);height:100%;box-sizing:border-box;border:2px solid #2F4FA8;pointer-events:none;z-index:5"></div></sc-if><input type="checkbox" data-on="{{r.chk}}" onClick="{{r.tog}}" aria-label="{{r.name}} 선택"></div>
-<sc-for list="{{r.cells}}" as="c" hint-placeholder-count="4"><sc-if value="{{c.isN}}" hint-placeholder-val="{{ false }}"><div data-colid="{{c.id}}" data-cs="{{c.cs}}" data-gk="{{c.gk}}" data-gf="{{c.gf}}" data-gh="{{c.gh}}" data-gl="{{c.gl}}" data-gx="{{c.gx}}" onClick="{{c.pick}}" style="grid-column:{{c.gc}};position:relative;z-index:{{c.zi}};transform:translate({{c.tx}}px,{{c.ty}});transition:{{c.tr}};background:{{c.cbg}};padding:{{rhPad}};{{c.ms}};font-weight:500;color:{{c.nInk}};white-space:{{wrapWs}};overflow:hidden;text-overflow:ellipsis"><div style="{{c.ml}}"></div>{{c.name}}</div></sc-if><sc-if value="{{c.isG}}" hint-placeholder-val="{{ false }}"><div data-colid="{{c.id}}" data-cs="{{c.cs}}" data-gk="{{c.gk}}" data-gf="{{c.gf}}" data-gh="{{c.gh}}" data-gl="{{c.gl}}" data-gx="{{c.gx}}" onClick="{{c.pick}}" style="grid-column:{{c.gc}};position:relative;z-index:{{c.zi}};transform:translate({{c.tx}}px,{{c.ty}});transition:{{c.tr}};background:{{c.cbg}};padding:{{rhPad}};{{c.ms}}"><div style="{{c.ml}}"></div><span style="padding:3px 8px;border-radius:6px;font-size:12px;font-weight:500;background:{{c.gbg}};color:{{c.gink}}">{{c.text}}</span></div></sc-if><sc-if value="{{c.isB}}" hint-placeholder-val="{{ false }}"><div data-colid="{{c.id}}" data-cs="{{c.cs}}" data-gk="{{c.gk}}" data-gf="{{c.gf}}" data-gh="{{c.gh}}" data-gl="{{c.gl}}" data-gx="{{c.gx}}" onClick="{{c.pick}}" style="grid-column:{{c.gc}};position:relative;z-index:{{c.zi}};transform:translate({{c.tx}}px,{{c.ty}});transition:{{c.tr}};background:{{c.cbg}};padding:{{rhPad}};{{c.ms}}"><div style="{{c.ml}}"></div><span style="display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:500;color:{{c.sink}}"><span style="width:8px;height:8px;border-radius:50%;background:{{c.sink}}"></span>{{c.text}}</span></div></sc-if><sc-if value="{{c.isX}}" hint-placeholder-val="{{ true }}"><div data-colid="{{c.id}}" data-cs="{{c.cs}}" data-gk="{{c.gk}}" data-gf="{{c.gf}}" data-gh="{{c.gh}}" data-gl="{{c.gl}}" data-gx="{{c.gx}}" onClick="{{c.pick}}" style="grid-column:{{c.gc}};position:relative;z-index:{{c.zi}};transform:translate({{c.tx}}px,{{c.ty}});transition:{{c.tr}};background:{{c.cbg}};padding:{{rhPad}};color:#6B6962;{{c.ms}};white-space:{{wrapWs}};overflow:hidden;text-overflow:ellipsis"><div style="{{c.ml}}"></div>{{c.text}}</div></sc-if><sc-if value="{{c.isV}}" hint-placeholder-val="{{ false }}"><div data-colid="{{c.id}}" data-cs="{{c.cs}}" data-gk="{{c.gk}}" data-gf="{{c.gf}}" data-gh="{{c.gh}}" data-gl="{{c.gl}}" data-gx="{{c.gx}}" onClick="{{c.pick}}" style="grid-column:{{c.gc}};position:relative;z-index:{{c.zi}};transform:translate({{c.tx}}px,{{c.ty}});transition:{{c.tr}};background:{{c.cbg}};padding:{{rhPad}};{{c.ms}};overflow:hidden"><div style="{{c.ml}}"></div><span style="display:flex;align-items:center;gap:8px;min-width:0"><span style="flex:none;font-weight:{{c.vWt}};color:{{c.vInk}};white-space:nowrap">{{c.text}}</span><span class="tbx-nb" aria-hidden="true" style="flex:1;min-width:24px;height:6px;border-radius:3px;background:{{c.vTr}};overflow:hidden"><i style="display:block;height:100%;width:{{c.vW}}%;border-radius:3px;background:{{c.vBg}}"></i></span></span></div></sc-if></sc-for>
+<sc-for list="{{r.cells}}" as="c" hint-placeholder-count="4"><sc-if value="{{c.isN}}" hint-placeholder-val="{{ false }}"><div data-colid="{{c.id}}" data-cs="{{c.cs}}" data-cr="{{c.cr}}" data-cf="{{c.cf}}" data-gk="{{c.gk}}" data-gf="{{c.gf}}" data-gh="{{c.gh}}" data-gl="{{c.gl}}" data-gx="{{c.gx}}" onClick="{{c.pick}}" style="grid-column:{{c.gc}};position:relative;z-index:{{c.zi}};transform:translate({{c.tx}}px,{{c.ty}});transition:{{c.tr}};background:{{c.cbg}};padding:{{rhPad}};{{c.ms}};font-weight:500;color:{{c.nInk}};white-space:{{wrapWs}};overflow:hidden;text-overflow:ellipsis"><div style="{{c.ml}}"></div>{{c.name}}</div></sc-if><sc-if value="{{c.isG}}" hint-placeholder-val="{{ false }}"><div data-colid="{{c.id}}" data-cs="{{c.cs}}" data-cr="{{c.cr}}" data-cf="{{c.cf}}" data-gk="{{c.gk}}" data-gf="{{c.gf}}" data-gh="{{c.gh}}" data-gl="{{c.gl}}" data-gx="{{c.gx}}" onClick="{{c.pick}}" style="grid-column:{{c.gc}};position:relative;z-index:{{c.zi}};transform:translate({{c.tx}}px,{{c.ty}});transition:{{c.tr}};background:{{c.cbg}};padding:{{rhPad}};{{c.ms}}"><div style="{{c.ml}}"></div><span style="padding:3px 8px;border-radius:6px;font-size:12px;font-weight:500;background:{{c.gbg}};color:{{c.gink}}">{{c.text}}</span></div></sc-if><sc-if value="{{c.isB}}" hint-placeholder-val="{{ false }}"><div data-colid="{{c.id}}" data-cs="{{c.cs}}" data-cr="{{c.cr}}" data-cf="{{c.cf}}" data-gk="{{c.gk}}" data-gf="{{c.gf}}" data-gh="{{c.gh}}" data-gl="{{c.gl}}" data-gx="{{c.gx}}" onClick="{{c.pick}}" style="grid-column:{{c.gc}};position:relative;z-index:{{c.zi}};transform:translate({{c.tx}}px,{{c.ty}});transition:{{c.tr}};background:{{c.cbg}};padding:{{rhPad}};{{c.ms}}"><div style="{{c.ml}}"></div><span style="display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:500;color:{{c.sink}}"><span style="width:8px;height:8px;border-radius:50%;background:{{c.sink}}"></span>{{c.text}}</span></div></sc-if><sc-if value="{{c.isX}}" hint-placeholder-val="{{ true }}"><div data-colid="{{c.id}}" data-cs="{{c.cs}}" data-cr="{{c.cr}}" data-cf="{{c.cf}}" data-gk="{{c.gk}}" data-gf="{{c.gf}}" data-gh="{{c.gh}}" data-gl="{{c.gl}}" data-gx="{{c.gx}}" onClick="{{c.pick}}" style="grid-column:{{c.gc}};position:relative;z-index:{{c.zi}};transform:translate({{c.tx}}px,{{c.ty}});transition:{{c.tr}};background:{{c.cbg}};padding:{{rhPad}};color:#6B6962;{{c.ms}};white-space:{{wrapWs}};overflow:hidden;text-overflow:ellipsis"><div style="{{c.ml}}"></div>{{c.text}}</div></sc-if><sc-if value="{{c.isV}}" hint-placeholder-val="{{ false }}"><div data-colid="{{c.id}}" data-cs="{{c.cs}}" data-cr="{{c.cr}}" data-cf="{{c.cf}}" data-gk="{{c.gk}}" data-gf="{{c.gf}}" data-gh="{{c.gh}}" data-gl="{{c.gl}}" data-gx="{{c.gx}}" onClick="{{c.pick}}" style="grid-column:{{c.gc}};position:relative;z-index:{{c.zi}};transform:translate({{c.tx}}px,{{c.ty}});transition:{{c.tr}};background:{{c.cbg}};padding:{{rhPad}};{{c.ms}};overflow:hidden"><div style="{{c.ml}}"></div><span style="display:flex;align-items:center;gap:8px;min-width:0"><span style="flex:none;font-weight:{{c.vWt}};color:{{c.vInk}};white-space:nowrap">{{c.text}}</span><span class="tbx-nb" aria-hidden="true" style="flex:1;min-width:24px;height:6px;border-radius:3px;background:{{c.vTr}};overflow:hidden"><i style="display:block;height:100%;width:{{c.vW}}%;border-radius:3px;background:{{c.vBg}}"></i></span></span></div></sc-if></sc-for>
 <div data-mm="1" style="grid-column:-2;position:relative;align-self:stretch;display:flex;align-items:center;justify-content:center"><sc-if value="{{r.mShow}}" hint-placeholder-val="{{ true }}"><button type="button" class="lbm" data-on="{{r.mOnS}}" onClick="{{r.mTog}}" aria-label="{{r.name}} 메뉴" aria-haspopup="menu" aria-expanded="{{r.mOn}}" style="width:28px;height:28px;border:0;border-radius:6px;background:transparent;cursor:pointer;color:#6B6962;display:flex;align-items:center;justify-content:center;padding:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button></sc-if><sc-if value="{{r.mOn}}" hint-placeholder-val="{{ false }}"><div data-mm="1" role="menu" aria-label="{{noun}} 메뉴" style="position:absolute;right:8px;top:calc(100% - 2px);z-index:100;width:196px;box-sizing:border-box;background:#FFFFFF;border-radius:10px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;padding:6px;display:flex;flex-direction:column;cursor:default;text-align:left;line-height:normal"><sc-for list="{{r.mItems}}" as="m" hint-placeholder-count="4"><sc-if value="{{m.sep}}" hint-placeholder-val="{{ false }}"><div style="height:1px;background:#EFEEEB;margin:4px 2px"></div></sc-if><button type="button" role="menuitem" class="lbmi" onClick="{{m.pick}}" style="width:100%;height:36px;display:flex;align-items:center;gap:10px;padding:0 10px;border:0;border-radius:6px;background:transparent;cursor:pointer;font-family:inherit;font-size:14px;font-weight:400;color:{{m.ink}};text-align:left;white-space:nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{m.d}}"></path></svg><span style="flex:1">{{m.label}}</span><span style="font-size:12px;color:#6B6962">{{m.sub}}</span></button></sc-for></div></sc-if></div>
 </div></sc-if>
 </sc-for>
@@ -2460,7 +2460,7 @@ class Component extends DCLogic {
       if (typeof requestAnimationFrame !== 'undefined' && typeof document !== 'undefined' && document.querySelector) requestAnimationFrame(() => { const nm = fl[nx].name; this.rowShow('[data-rn="' + nm + '"]', (r) => r.name === nm); });
     };
     window.addEventListener('keydown', this._kd);
-    this._cnD = (e) => this.calNewDown(e); window.addEventListener('pointerdown', this._cnD); this._cmC = (e) => this.cmCtx(e); window.addEventListener('contextmenu', this._cmC); this._cmA = (e) => { const t = e && e.target; if (this.state.cm && !(t && t.closest && t.closest('[data-cm],[data-cmb]'))) this.setState({ cm: null }); }; window.addEventListener('pointerdown', this._cmA, true); this._cnB = (e) => this.calDbl(e); window.addEventListener('dblclick', this._cnB);   /* 캘린더 빈 곳 끌기 · 두 번 누르기 = 새 일정(대표 261209) */
+    this._cnD = (e) => this.calNewDown(e); window.addEventListener('pointerdown', this._cnD); this._csP = (e) => this.csPtr(e); window.addEventListener('pointerdown', this._csP, true); this._cmC = (e) => this.cmCtx(e); window.addEventListener('contextmenu', this._cmC); this._cmA = (e) => { const t = e && e.target; if (this.state.cm && !(t && t.closest && t.closest('[data-cm],[data-cmb]'))) this.setState({ cm: null }); }; window.addEventListener('pointerdown', this._cmA, true); this._cnB = (e) => this.calDbl(e); window.addEventListener('dblclick', this._cnB);   /* 캘린더 빈 곳 끌기 · 두 번 누르기 = 새 일정(대표 261209) */
     this._ctOv = (e) => this.calTipOn(e); window.addEventListener('pointerover', this._ctOv); window.addEventListener('scroll', () => this.calTipOff(), true);   /* 캘린더 일정에 마우스 올리면 정보(대표 261209) */
     this._cwh = (e) => this.calWheel(e); window.addEventListener('wheel', this._cwh, { passive: false });   /* 캘린더 Ctrl+스크롤 */
   }
@@ -2658,13 +2658,90 @@ class Component extends DCLogic {
   ghKey(e) {
     const K = e.key, mod = e.ctrlKey || e.metaKey;
     if (mod && /^[zZyY]$/.test(K)) { const redo = K === 'y' || K === 'Y' || e.shiftKey; if (this.undoRedo(redo) && e.preventDefault) e.preventDefault(); return; }
+    if (mod && !e.altKey && !e.shiftKey && /^[dDrR]$/.test(K)) { if (this.csFillKey(e) && e.stopPropagation) e.stopPropagation(); return; }
     if (mod || e.altKey) return;   // Ctrl+C · Ctrl+V는 복사 · 붙여넣기 이벤트로
     if (K === 'Delete' || K === 'Backspace') { if (e.preventDefault) e.preventDefault(); const c = this.state.cs, r = c && (this._flat || []).find((x) => x.name === c.rk); if (!r) return;
       if (K === 'Backspace') { const el = document.querySelector('[data-cs="1"]'); this.ceOpen({ target: el }, r, c.a, ''); return; }
-      this.csPut([['']], 1); return; }
+      const R = this.csRect(); this.csPut(R ? Array.from({ length: R.r1 - R.r0 + 1 }, () => Array(R.c1 - R.c0 + 1).fill('')) : [['']], 1, R ? { ri: R.r0, ci: R.c0 } : null); return; }
     if (this.csKey(e)) { if (e.stopPropagation) e.stopPropagation(); }
   }
-  csCopy(e) { const el = typeof document !== 'undefined' ? document.querySelector('[data-cs="1"]') : null; if (!el || !e || !e.clipboardData) return; e.clipboardData.setData('text/plain', String(el.innerText || el.textContent || '').trim()); if (e.preventDefault) e.preventDefault(); this.flash('칸을 복사했습니다'); }
+  // ── 범위 선택 · 모서리 끌어 채우기(대표 261210 "표 모서리 잡고 당기기 · 엑셀 일괄 적용")
+  // 범위 = 고른 칸(cs) + 끝 칸(cs.r2). 끌어 채우는 동안은 cs.fd(줄 · 열 번호 범위)가 미리 보기. 줄 · 열 번호는 지금 그려진 표(_flat · _csCols) 기준
+  csRectOf(c, fl, C) {
+    if (!c || typeof c !== 'object') return null;
+    if (c.fd) return Object.assign({ single: false }, c.fd);
+    const ix = (k, rk, a) => ({ ri: fl.findIndex((x) => (k ? this.sk(x) === k : x.name === rk)), ci: C.indexOf(a) });
+    const A = ix(c.key, c.rk, c.a); if (A.ri < 0 || A.ci < 0) return null; let B = A;
+    if (c.r2) { B = ix(c.r2.key, c.r2.rk, c.r2.a); if (B.ri < 0 || B.ci < 0) B = A; }
+    const o = { r0: Math.min(A.ri, B.ri), r1: Math.max(A.ri, B.ri), c0: Math.min(A.ci, B.ci), c1: Math.max(A.ci, B.ci) }; o.single = o.r0 === o.r1 && o.c0 === o.c1; return o;
+  }
+  csRect() { return this.csRectOf(this.state.cs, this._flat || [], this._csCols || []); }
+  csSetRange(a, b) {
+    const fl = this._flat || [], C = this._csCols || [], ra = fl[a.ri], rb = fl[b.ri]; if (!ra || !rb) return;
+    const cs = { rk: ra.name, a: C[a.ci], key: this.sk(ra) }; if (a.ri !== b.ri || a.ci !== b.ci) cs.r2 = { rk: rb.name, a: C[b.ci], key: this.sk(rb) }; this.setState({ cs });
+  }
+  csCellAt(x, y) {
+    if (typeof document === 'undefined' || !document.elementsFromPoint) return null;
+    for (const el of document.elementsFromPoint(x, y)) { const cell = el.closest && el.closest('[data-colid]'), row = cell && cell.closest('.tbx-row[data-rn]'); if (!row) continue;
+      const ci = (this._csIds || []).indexOf(Number(cell.getAttribute('data-colid'))), ri = (this._flat || []).findIndex((r) => r.name === row.dataset.rn); if (ci >= 0 && ri >= 0) return { ri, ci }; }
+    return null;
+  }
+  // 칸에 보이는 글(복사 · 채우기 원본). 화면 글을 그대로 쓰고, 붙여넣을 때 칸 규칙(ceCheck)이 꼴을 맞춤
+  csGrid() {
+    const rows = new Map(); if (typeof document !== 'undefined') document.querySelectorAll('.tbx-row[data-rn]').forEach((x) => rows.set(x.dataset.rn, x));
+    return (ri, ci) => { const r = (this._flat || [])[ri], row = r && rows.get(r.name), cell = row && row.querySelector('[data-colid="' + (this._csIds || [])[ci] + '"]'); return cell ? String(cell.innerText || cell.textContent || '').trim() : ''; };
+  }
+  csPtr(e) {
+    if (!e || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || typeof document === 'undefined') return;
+    const S = this.state, c = S.cs; if ((S.ce && !S.ce.ghost) || ((this.cfgOf().vw || {}).mode ?? 0) !== 0 || S.prOpen || S.mm || S.fm || S.am) return;
+    const x = e.clientX, y = e.clientY, hd = c && typeof c === 'object' ? document.querySelector('[data-cf="1"]') : null; let kind = null;
+    if (hd) { const b = hd.getBoundingClientRect(); if (x >= b.right - 12 && x <= b.right + 3 && y >= b.bottom - 12 && y <= b.bottom + 3) kind = 'fill'; }
+    const st = this.csCellAt(x, y); if (!kind && !st) return;
+    const R0 = this.csRect(); if (kind === 'fill' && !R0) return;
+    this._cd = { kind: kind || 'sel', st, R0, on: false, x, y, last: '' };
+    if (kind === 'fill') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); }
+    const mv = (ev) => {
+      const d = this._cd; if (!d) return; if (!d.on && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 4) return;
+      const h = this.csCellAt(ev.clientX, ev.clientY); if (!h) return;
+      if (d.kind === 'sel') { if (!d.on && h.ri === d.st.ri && h.ci === d.st.ci) return; d.on = true; const k = h.ri + ':' + h.ci; if (k !== d.last) { d.last = k; this.csSetRange(d.st, h); }
+        if (window.getSelection) window.getSelection().removeAllRanges(); return; }
+      const A = d.R0; let r0 = A.r0, r1 = A.r1, c0 = A.c0, c1 = A.c1;
+      if (h.ri > A.r1) r1 = h.ri; else if (h.ri < A.r0) r0 = h.ri;   // 손잡이는 위 · 아래로만(옆으로는 안 감, 대표 261210)
+      d.on = true; d.dst = { r0, r1, c0, c1 }; const k = JSON.stringify(d.dst); if (k !== d.last) { d.last = k; this.setState({ cs: Object.assign({}, this.state.cs, { fd: d.dst }) }); }
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      const d = this._cd; this._cd = null; if (!d || !d.on) return; this._noClick = true; if (typeof setTimeout !== 'undefined') setTimeout(() => { this._noClick = false; }, 0);
+      if (d.kind === 'sel') { this.ceGhost(); return; }
+      const cs = Object.assign({}, this.state.cs); delete cs.fd; this.setState({ cs });
+      if (d.dst) this.csFillRun(d.R0, d.dst, d.dst);
+    };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  }
+  // src 범위의 값을 dst 범위(src를 위·아래로 넓힌 것)까지 같은 값으로 되풀이해 채움(대표 261210 "같은 값으로"). sel = 끝난 뒤 고를 범위
+  csFillRun(src, dst, sel) {
+    const g = this.csGrid(), h = src.r1 - src.r0 + 1, w = src.c1 - src.c0 + 1; let b;
+    if (dst.r1 > src.r1) b = { r0: src.r1 + 1, r1: dst.r1, c0: src.c0, c1: src.c1, v: 1 }; else if (dst.r0 < src.r0) b = { r0: dst.r0, r1: src.r0 - 1, c0: src.c0, c1: src.c1, v: 1 };
+    else if (dst.c1 > src.c1) b = { r0: src.r0, r1: src.r1, c0: src.c1 + 1, c1: dst.c1, v: 0 }; else if (dst.c0 < src.c0) b = { r0: src.r0, r1: src.r1, c0: dst.c0, c1: src.c0 - 1, v: 0 }; else return;
+    const num = (s) => (/^-?\d+(\.\d+)?$/.test(s) ? parseFloat(s) : NaN), mod = (a, n) => ((a % n) + n) % n, M = [];
+    for (let ri = b.r0; ri <= b.r1; ri++) { const L = [];
+      for (let ci = b.c0; ci <= b.c1; ci++) {
+        const n = b.v ? h : w, vals = []; for (let k = 0; k < n; k++) vals.push(b.v ? g(src.r0 + k, ci) : g(ri, src.c0 + k));
+        const t = b.v ? ri - src.r0 : ci - src.c0; const out = vals[mod(t, n)];
+        L.push(out); }
+      M.push(L); }
+    this.csPut(M, false, { ri: b.r0, ci: b.c0 }, '채웠습니다');
+    if (sel) { this.csSetRange({ ri: sel.r0, ci: sel.c0 }, { ri: sel.r1, ci: sel.c1 }); this.ceGhost(); }
+  }
+  // Ctrl+D = 위 칸 값을 아래로, Ctrl+R = 왼쪽 칸 값을 오른쪽으로(한 칸만 골랐으면 바로 위 · 왼쪽 칸에서, 범위면 그 첫 줄 · 첫 열에서)
+  csFillKey(e) {
+    const R = this.csRect(); if (!R) return false; if (e.preventDefault) e.preventDefault(); const dn = String(e.key).toLowerCase() === 'd'; let src, dst;
+    if (dn) { if (R.r0 === R.r1) { if (R.r0 === 0) return true; src = { r0: R.r0 - 1, r1: R.r0 - 1, c0: R.c0, c1: R.c1 }; dst = { r0: R.r0 - 1, r1: R.r1, c0: R.c0, c1: R.c1 }; } else { src = { r0: R.r0, r1: R.r0, c0: R.c0, c1: R.c1 }; dst = R; } }
+    else { if (R.c0 === R.c1) { if (R.c0 === 0) return true; src = { r0: R.r0, r1: R.r1, c0: R.c0 - 1, c1: R.c0 - 1 }; dst = { r0: R.r0, r1: R.r1, c0: R.c0 - 1, c1: R.c1 }; } else { src = { r0: R.r0, r1: R.r1, c0: R.c0, c1: R.c0 }; dst = R; } }
+    this.csFillRun(src, { r0: dst.r0, r1: dst.r1, c0: dst.c0, c1: dst.c1 }, R); return true;
+  }
+  csCopy(e) { const R0 = this.csRect(); if (R0 && !R0.single && e && e.clipboardData) { const g = this.csGrid(), q = (v) => (/[\t\n\r"]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v), T = []; for (let ri = R0.r0; ri <= R0.r1; ri++) { const L = []; for (let ci = R0.c0; ci <= R0.c1; ci++) L.push(q(g(ri, ci))); T.push(L.join('\t')); } e.clipboardData.setData('text/plain', T.join('\n')); if (e.preventDefault) e.preventDefault(); this.flash((R0.r1 - R0.r0 + 1) * (R0.c1 - R0.c0 + 1) + '칸을 복사했습니다'); return; }
+    const el = typeof document !== 'undefined' ? document.querySelector('[data-cs="1"]') : null; if (!el || !e || !e.clipboardData) return; e.clipboardData.setData('text/plain', String(el.innerText || el.textContent || '').trim()); if (e.preventDefault) e.preventDefault(); this.flash('칸을 복사했습니다'); }
   // 엑셀 · 구글 시트에서 복사한 글(칸 = 탭, 줄 = 줄바꿈, 줄바꿈 · 탭이 든 칸은 " "로 묶임)을 표로 풀기
   tsvParse(t) {
     const R = []; let row = [], cur = '', q = false; t = String(t).replace(/\r\n?/g, '\n');
@@ -2675,11 +2752,16 @@ class Component extends DCLogic {
     if (cur !== '' || row.length) { row.push(cur); R.push(row); }
     return R;
   }
-  csPaste(t) { const M = this.tsvParse(t); if (!M.length) return; this.csPut(M); }
+  csPaste(t) {
+    let M = this.tsvParse(t); if (!M.length) return; const R = this.csRect(); if (!R) { this.csPut(M); return; }
+    if (M.length === 1 && M[0].length === 1 && !R.single) { const v = M[0][0]; M = Array.from({ length: R.r1 - R.r0 + 1 }, () => Array(R.c1 - R.c0 + 1).fill(v)); }
+    this.csPut(M, false, { ri: R.r0, ci: R.c0 }, M.length * M[0].length > 1 ? '붙여넣었습니다' : undefined);
+    if (M.length > 1 || M[0].length > 1) { const fl = this._flat || [], C = this._csCols || [], w = Math.max(...M.map((x) => x.length)); this.csSetRange({ ri: R.r0, ci: R.c0 }, { ri: Math.min(R.r0 + M.length - 1, fl.length - 1), ci: Math.min(R.c0 + w - 1, C.length - 1) }); this.ceGhost(); }
+  }
   // 고른 칸부터 오른쪽 · 아래로 채움(표 밖으로 넘치는 것 · 새 줄은 만들지 않음). 고칠 수 없는 칸 · 꼴이 틀린 값은 건너뛰고 알림. 한 번에 되돌리기
-  csPut(M, clear) {
+  csPut(M, clear, at, verb) {
     const S = this.state, c = S.cs, fl = this._flat || [], C = this._csCols || []; if (!c) return;
-    const ri0 = fl.findIndex((x) => x.name === c.rk), ci0 = C.indexOf(c.a); if (ri0 < 0 || ci0 < 0) return;
+    const ri0 = at ? at.ri : fl.findIndex((x) => x.name === c.rk), ci0 = at ? at.ci : C.indexOf(c.a); if (ri0 < 0 || ci0 < 0) return;
     if (S.ed && this.edDirty()) { this.notice('보조창에서 수정하던 것을 먼저 저장하거나 취소하세요'); return; }
     const srv = typeof this.srvOn === 'function' && this.srvOn(), before = JSON.parse(JSON.stringify(S.lx || {}));
     let ok = 0, skip = 0, bad = 0, over = 0, nm0 = null; const rows = [];
@@ -2695,7 +2777,7 @@ class Component extends DCLogic {
       if (ch) { this.setState({ ed, nwu: null }); this.HK().edCommit(); } });
     if (nm0) this.setState({ cs: { rk: nm0, a: c.a } });
     const tail = [skip ? skip + '칸은 보조창에서만 수정할 수 있어 건너뜀' : '', bad ? bad + '칸은 꼴이 맞지 않아 건너뜀' : '', over ? over + '칸은 표 밖이라 버림' : ''].filter(Boolean).join(' · ');
-    const msg = clear ? (ok ? '칸을 비웠습니다' : '이 칸은 비울 수 없습니다') : (ok ? ok + '칸에 붙여업로드했습니다' : '붙여넣은 칸이 없습니다') + (tail ? ' · ' + tail : '');
+    const msg = clear ? (ok ? '칸을 비웠습니다' : '이 칸은 비울 수 없습니다') : (ok ? ok + '칸에 ' + (verb || '붙여넣었습니다') : '붙여넣은 칸이 없습니다') + (tail ? ' · ' + tail : '');
     if (srv) { if (!ok || tail) this.notice(msg); } else this.notice(msg, ok ? before : null);
     this.ceGhost();
   }
@@ -2731,6 +2813,7 @@ class Component extends DCLogic {
   csKey(e) {
     const S = this.state, c = S.cs; if (!c || (S.ce && !S.ce.ghost) || !e) return false; const K = e.key;
     if (S.prOpen || S.mm || S.fm || S.am) return false;
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && /^[dDrR]$/.test(K)) return this.csFillKey(e);
     const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[K];
     if (mv && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) { if (e.preventDefault) e.preventDefault(); this.csMove(mv[0], mv[1]); return true; }
     if (K === 'Tab' && !e.ctrlKey && !e.metaKey && !e.altKey) { if (e.preventDefault) e.preventDefault(); this.csMove(e.shiftKey ? -1 : 1, 0, true); return true; }
@@ -2751,6 +2834,8 @@ class Component extends DCLogic {
     if (String(S.cv == null ? '' : S.cv).trim() === old.trim()) { this.setState({ ce: this.ceToGhost(), cv: '', cvErr: '', ceCal: null }); this.ceGhost(); return true; }   /* 안 변경했으면 검사 없이 닫음 */
     if (err) { this.setState({ cvErr: err }); return false; }
     this.setState({ ce: this.ceToGhost(), cv: '', cvErr: '', ceCal: null });
+    // 일괄 편집(대표 261210 "같은 속성이니까"): 같은 열을 범위로 잡고 값을 넣으면 범위 안 그 열 칸 전부에 적용(이름 칸 제외)
+    { const Rg = this.csRect(), Cc = this._csCols || [], cj = Cc.indexOf(c.a); if (Rg && !Rg.single && c.k !== 'name' && cj >= Rg.c0 && cj <= Rg.c1) { this.csPut(Array.from({ length: Rg.r1 - Rg.r0 + 1 }, () => [v]), false, { ri: Rg.r0, ci: cj }, '적용했습니다'); this.ceGhost(); return true; } }
     if (v === old) { this.ceGhost(); return true; }
     ed[c.k] = v; this.setState({ ed, nwu: null }); this.HK().edCommit();
     if (c.k === 'name') this.setState({ cs: { rk: v, a: c.a } });
@@ -3103,6 +3188,7 @@ class Component extends DCLogic {
   rowDrag(name) { return (e) => {
     if (typeof window === 'undefined' || !window.addEventListener || !e || (e.button != null && e.button > 0)) return;
     const t0 = e.target; if (t0 && t0.closest && t0.closest('input,button,[data-mm]')) return;
+    if (t0 && t0.closest && t0.closest('.tbx-row [data-colid]') && this.nvw(this.cfgOf().vw).mode === 0) return;   /* 표 보기: 칸에서 끌면 범위 선택 · 줄 옮기기는 칸 밖(왼쪽 여백)에서 */
     const x0 = e.clientX || 0, y0 = e.clientY || 0, card = this.nvw(this.cfgOf().vw).mode === 1; let on = false, warned = false, over = null, after = false;
     const mv = (ev) => {
       if (!on) { if (Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) < 6) return; if (!this.dragOk()) { if (!warned) { warned = true; this.notice('정렬을 끄면 순서를 바꿀 수 있습니다'); } return; } on = true; this.setState({ dg: name, dgO: null, mm: null }); }
@@ -3171,7 +3257,9 @@ class Component extends DCLogic {
     const fx = (id) => { const k = vis.indexOf(id), a = drag == null ? -1 : vis.indexOf(drag); if (a < 0) return { tx: 0, tr: 'none', zi: 0, cbg: 'transparent' }; const b = S.colB == null ? a : S.colB; if (k === a) return { tx: S.colDx || 0, tr: S.colSettle ? 'transform 160ms cubic-bezier(.2,.8,.2,1)' : 'none', zi: 3, cbg: '#F4F6FC' }; let tx = 0; if (b > a && k > a && k <= b) tx = -WD[a]; else if (b < a && k >= b && k < a) tx = WD[a]; return { tx, tr: 'transform 160ms cubic-bezier(.2,.8,.2,1)', zi: 0, cbg: 'transparent' }; };
     const NBM = {}, nbMx = (id) => (NBM[id] !== undefined ? NBM[id] : (NBM[id] = Math.max(0, ...items.filter((x) => x.r).map((x) => this.numVal(x.r, AT[id])))));   /* 숫자 열 막대: 이 탭에 보이는 줄 중 가장 큰 값 */
     const mkCell = (r, id) => { if (id === -1) return { id, isN: true, name: r.name || this.nwPh(), nInk: r.name ? '#1F1E1B' : '#9A978F' }; const text = this.attrText(r, AT[id]); const col = this.COLS()[id] || {}; if (col.chip && text) { const g = col.chip(r) || ['#EFEEEB', '#6B6962']; return { id, isG: true, text, gbg: g[0], gink: g[1] }; } if (col.badge && text) return { id, isB: true, text, sink: stC[r.status] || '#6B6962' }; if (col.type === 'img') return { id, isX: true, text: text ? '그림 있음' : '' }; const nb = col.type === 'num' && text !== '' ? this.nbMode(CF, col) : ''; if (nb) { const p = nb === 'p', x = p ? Number(r[col.key]) : this.numVal(r, AT[id]), mx = p ? 1 : nbMx(id); return { id, isV: true, text: p ? Math.round((isNaN(x) ? 0 : x) * 100) + '%' : text, vWt: p ? 700 : 500, vInk: p ? '#1F1E1B' : '#6B6962', vW: mx ? Math.max(0, Math.min(100, Math.round((isNaN(x) ? 0 : x) / mx * 100))) : 0, vTr: p ? '#EFEEEB' : 'transparent', vBg: (this.coverOf(r) || [])[1] || '#2F4FA8' }; } return { id, isX: true, text }; };   /* 숫자 열 막대 = 열마다(열 머리 메뉴 막대: 끔 · 숫자 · 퍼센트) — 목록 · 카드와 같은 규칙 */   /* 그림 칸 = '그림 있음' · 색 칩 열 = 명세 열 chip(r) · 상태 배지 열 = badge */
-    const mkCell0 = mkCell; let curIt = null, curFirst = null, curSpan = null, curBg = '#FFFFFF', curK = 0; const act = (!S.none && data[S.row]) ? this.sk(data[S.row]) : null; this._actName = act; const isSel = (nm) => !!(S.sel || {})[nm]; const mkCellX = (r, id) => { const L = CF.gr.indexOf(id); const gi = curIt; const expd = L >= 0 && gi && gi.gs && onGs[L] && onGs[L].has(gi.gs[L]), isAct = act === this.sk(r) || !!(S.sel || {})[this.sk(r)]; const ms = L < 0 ? '' : (expd ? (isAct ? 'color:#2E2D29;font-weight:600;' : 'opacity:.45;font-weight:400;') : ((curFirst && curFirst[L]) ? 'color:var(--gfc,#2E2D29);font-weight:600;' : 'color:var(--gtc,transparent);font-weight:600;')), ty = '0px', ml = 'display:none'; const o = Object.assign(mkCell0(r, id), fx(id), { ms, ml, ty, pick: (e) => this.cellPick(e, r, id === -1 ? this.SPEC().tn : AT[id]), cs: this.csOn(r, id === -1 ? this.SPEC().tn : AT[id]) ? '1' : '', gk: (L >= 0 && gi && gi.gs) ? L + ':' + gi.gs[L] : '', gf: (L >= 0 && curFirst && curFirst[L]) ? '1' : '', gh: (L >= 0 && !expd && curFirst && !curFirst[L]) ? '1' : '', gx: expd ? '1' : '', gl: (L >= 0 && gi && gi.last && gi.last[L]) ? '1' : '' }); return this.lnkCell(o, r, id === -1 ? this.SPEC().tn : AT[id]); };
+    const RCm = (() => { const c = S.cs; if (!c || typeof c !== 'object' || CF.vw.mode !== 0) return null; const C0 = vis.map((id) => (id === -1 ? this.SPEC().tn : AT[id])), o = this.csRectOf(c, items.map((it) => it.r), C0); if (!o) return null; o.ri = new Map(items.map((it, i) => [this.sk(it.r), i])); o.ci = new Map(vis.map((id, i) => [id, i])); return o; })();
+    const crOf = (r, id) => { const E = { cr: '', cf: '' }; if (!RCm) return E; const ri = RCm.ri.get(this.sk(r)), ci = RCm.ci.get(id); if (ri == null || ci == null || ri < RCm.r0 || ri > RCm.r1 || ci < RCm.c0 || ci > RCm.c1) return E; return { cr: RCm.single ? '' : 'x' + (ri === RCm.r0 ? 't' : '') + (ri === RCm.r1 ? 'b' : '') + (ci === RCm.c0 ? 'l' : '') + (ci === RCm.c1 ? 'r' : ''), cf: ri === RCm.r1 && ci === RCm.c1 ? '1' : '' }; };
+    const mkCell0 = mkCell; let curIt = null, curFirst = null, curSpan = null, curBg = '#FFFFFF', curK = 0; const act = (!S.none && data[S.row]) ? this.sk(data[S.row]) : null; this._actName = act; const isSel = (nm) => !!(S.sel || {})[nm]; const mkCellX = (r, id) => { const L = CF.gr.indexOf(id); const gi = curIt; const expd = L >= 0 && gi && gi.gs && onGs[L] && onGs[L].has(gi.gs[L]), isAct = act === this.sk(r) || !!(S.sel || {})[this.sk(r)]; const ms = L < 0 ? '' : (expd ? (isAct ? 'color:#2E2D29;font-weight:600;' : 'opacity:.45;font-weight:400;') : ((curFirst && curFirst[L]) ? 'color:var(--gfc,#2E2D29);font-weight:600;' : 'color:var(--gtc,transparent);font-weight:600;')), ty = '0px', ml = 'display:none'; const o = Object.assign(mkCell0(r, id), fx(id), crOf(r, id), { ms, ml, ty, pick: (e) => this.cellPick(e, r, id === -1 ? this.SPEC().tn : AT[id]), cs: this.csOn(r, id === -1 ? this.SPEC().tn : AT[id]) ? '1' : '', gk: (L >= 0 && gi && gi.gs) ? L + ':' + gi.gs[L] : '', gf: (L >= 0 && curFirst && curFirst[L]) ? '1' : '', gh: (L >= 0 && !expd && curFirst && !curFirst[L]) ? '1' : '', gx: expd ? '1' : '', gl: (L >= 0 && gi && gi.last && gi.last[L]) ? '1' : '' }); return this.lnkCell(o, r, id === -1 ? this.SPEC().tn : AT[id]); };
     const onIt = items.filter((x) => x.r && (this.sk(x.r) === act || (S.sel || {})[this.sk(x.r)])); const onGs = CF.gr.map((g, L) => new Set(onIt.map((x) => x.gs && x.gs[L])));
     const VW = this.vWin(items.length, rowH, !gl.length && CF.vw.wr !== 1 && CF.vw.mode === 0 && !chartTab);
     // 그릴 칸 = 보이는 칸 + 꼬리표·상태처럼 글자 칸보다 키가 큰 칸(줄 높이를 정하므로 늘 그림 — 가로 스크롤해도 글자 위치 그대로)
@@ -3179,7 +3267,7 @@ class Component extends DCLogic {
     const trows0 = items.map(it => { const r = it.r, idx = data.indexOf(r); curIt = it; curFirst = it.first; curSpan = it.span; curK = it.k; curBg = (gl.length && it.gIdx % 2 === 1) ? '#F7F9FD' : '#FFFFFF'; const nL = gl.length, bar = 'none'; const cells = (it.k < VW.s || it.k >= VW.e) ? [] : visW.map(id => ({ ...mkCellX(r, id), gc: GC[id] })); return { isRow: true, bar, lc: (nL && it !== items[0] && Array.isArray(it.first) && it.first.some(Boolean)) ? '#D3D1CA' : '#EFEEEB', ...(() => { const first0 = it === items[0]; const E = nL ? it.gs.filter((g, L) => onGs[L] && onGs[L].has(g)).length : 0; const dk = nL && !first0 ? it.first.findIndex(Boolean) : -1; let allx = 48, dx = 48; for (let L = 0; L < nL; L++) allx += WD[L]; if (dk >= 0) for (let L = 0; L < dk; L++) dx += WD[L]; const lx = E > 0 ? 48 : allx, lcol = '#EFEEEB'; const bi = [], bs = [], bp = []; const lay = (col, size, pos) => { bi.push('linear-gradient(' + col + ',' + col + ')'); bs.push(size); bp.push(pos); }; const st = (x) => (x <= 48 ? 0 : x); if (first0) lay(lcol, '100% 1px', '0 0'); else if (dk >= 0) { lay(['#D3D1CA', '#D3D1CA', '#D3D1CA'][dk] || '#D3D1CA', 'calc(100% - ' + st(dx) + 'px) 1px', st(dx) + 'px 0'); if (E > 0 && dx > 48) lay(lcol, dx + 'px 1px', '0 0'); } else lay(lcol, 'calc(100% - ' + st(lx) + 'px) 1px', st(lx) + 'px 0'); return { bi: bi.join(','), br: bi.map(() => 'no-repeat').join(','), bs: bs.join(','), bp: bp.join(',') }; })(), act: act === this.sk(r) && !S.cs, name: r.name, fl: r.nid && (r.nid === S.flashNid || (S.flashSet || {})[r.nid]) ? '1' : '0', bg: isSel(this.sk(r)) ? '#E8EDF8' : (nL && it.gIdx % 2 === 1 ? '#F7F9FD' : '#FFFFFF'), bgv: isSel(this.sk(r)) ? '#E8EDF8' : (r.nid && (r.nid === S.flashNid || (S.flashSet || {})[r.nid])) ? '#F1F4FB' : 'var(--hb,' + (nL && it.gIdx % 2 === 1 ? '#F7F9FD' : '#FFFFFF') + ')', pick: (e) => { if (this._noClick) return; if (this.state.nwId && r.nid !== this.state.nwId) this.HK().endNew(); let sel = this.state.sel || {}, anc = this.sk(r); const mod = !!(e && (e.shiftKey || e.ctrlKey || e.metaKey)); if (e && e.shiftKey && this.state.anc) { const fl = this._flat || [], a = fl.findIndex((x) => this.sk(x) === this.state.anc), b = fl.findIndex((x) => this.sk(x) === this.sk(r)); if (a >= 0 && b >= 0) { sel = {}; for (let j = Math.min(a, b); j <= Math.max(a, b); j++) sel[this.sk(fl[j])] = true; anc = this.state.anc; } } else if (e && (e.ctrlKey || e.metaKey)) { sel = Object.assign({}, sel); if (sel[this.sk(r)]) delete sel[this.sk(r)]; else sel[this.sk(r)] = true; } const keep = mod || this._csKeep; this._csKeep = false; this.setState({ row: idx, none: false, aside: keep ? (this.state.aside !== false && !this.state.none) : true, sel, anc, mm: null }); }, chk: !!(S.sel || {})[this.sk(r)], no: !(S.sel || {})[this.sk(r)], tog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const n = Object.assign({}, this.state.sel || {}); if (n[this.sk(r)]) delete n[this.sk(r)]; else n[this.sk(r)] = true; this.setState({ sel: n }); }, cells, ...this.rowExtra(r) }; });
     items.forEach((it, i) => { it.tr = trows0[i]; }); const trows = VW.on ? trows0.slice(VW.s, VW.e) : trows0;
     const tcols = visW.map(id => ({ id, gc: GC[id], label: id === -1 ? this.SPEC().tn : AT[id], ink: drag === id ? '#1F1E1B' : '#6B6962', bg: drag === id ? '#E8EDF8' : 'transparent', down: this.colDown(id), rsDown: this.colResize(id), rsBg: S.colRs === id ? '#2F4FA8' : '#CFCCC5', ...fx(id), zi: (S.hm === id && drag == null) ? 8 : fx(id).zi, menu: S.hm === id && drag == null, hmItems: this.hmItems(id), stop: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); } }));
-    this._flat = items.map((it) => it.r); this._data = data; this._csCols = vis.map((id) => (id === -1 ? this.SPEC().tn : AT[id])); { let x0 = 48; const M = {}; vis.forEach((id) => { const w = this.cw(CF, id); M[id === -1 ? this.SPEC().tn : AT[id]] = [x0, w]; x0 += w; }); this._csX = M; } this.initKeys();
+    this._flat = items.map((it) => it.r); this._data = data; this._csCols = vis.map((id) => (id === -1 ? this.SPEC().tn : AT[id])); this._csIds = vis; { let x0 = 48; const M = {}; vis.forEach((id) => { const w = this.cw(CF, id); M[id === -1 ? this.SPEC().tn : AT[id]] = [x0, w]; x0 += w; }); this._csX = M; } this.initKeys();
     const allOn = flat.length > 0 && flat.every(r => (S.sel || {})[this.sk(r)]), anyOn = flat.some(r => (S.sel || {})[this.sk(r)]);
     return { shown: flat, items, count: chartTab ? '' : flat.length + this.SPEC().unit, vals: { scrR: (e) => this.scrBy(e, 1), scrL: (e) => this.scrBy(e, -1), allChk: allOn, allMid: anyOn && !allOn, allInp: !(anyOn && !allOn), allNo: !anyOn, allTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const n = Object.assign({}, this.state.sel || {}); if (anyOn) flat.forEach(r => { delete n[this.sk(r)]; }); else flat.forEach(r => { n[this.sk(r)] = true; }); this.setState({ sel: n }); }, tcols, trows, vTop: VW.vTop, vBot: VW.vBot, tblOn: !chartTab && CF.vw.mode === 0, cardsOn: !chartTab && (CF.vw.mode === 1 || CF.vw.mode === 2),   /* 카드 · 목록은 같은 카드 자료 */ chartTab, rhPad: pad, rowH, rowW: 96 + vis.reduce((a, id) => a + (this.cw(CF, id)), 0), rowHs: CF.vw.wr === 1 ? "auto" : rowH + "px", wrapWs: ws, hrZ: this.state.hm != null ? 8 : 6, /* 열 머리 메뉴가 열려 있으면 머리 줄을 오른쪽 끝 흐림 층(7) 위로 — 메뉴가 흐려지지 않게(대표 261208) */ gcols: '48px' + vis.map(id => ' ' + (this.cw(CF, id)) + 'px').join('') + ' 48px', nameRsDown: this.colResize(-1), nameRsBg: S.colRs === -1 ? '#2F4FA8' : '#CFCCC5' } };
   }
@@ -3483,7 +3571,7 @@ class Component extends DCLogic {
   // ○학습기록 — 표준 표 페이지(261210 대표 "전부 옮기고"): 기본 틀 + 공용 표 + 메뉴 명세(tools/db-specs.cjs "slog"의 탭 · 열을 그대로). 데이터 = 예시 + 브라우저 저장(lx)
   //   tools/std/mkplain.cjs가 명세를 읽어 이 자리를 채움 — 명세를 고치면 다시 돌린다. 시제품은 줄이 비어 있고(서버에 연결하며 채움) 줄 추가 · 고치기 · 탭 옮기기 · 삭제 · 복제는 공용 표가 한다.
   PS() { return {"id":"slog","title":"학습기록","noun":"기록","unit":"건","tn":"기록","tabs":["이번 주","지난 기록"],"rows":[],"tabCols":null,"cols":[{"name":"학생","key":"c0","ro":false,"type":"sel"},{"name":"수업","key":"c1","ro":false,"type":"text"},{"name":"날짜","key":"c2","ro":false,"type":"date"},{"name":"과제","key":"c3","ro":false,"type":"sel"},{"name":"평가","key":"c4","ro":false,"type":"sel"}]}; }
-  SPEC() { return this._spec || (this._spec = (() => { const P = this.PS(), CS = (c) => Object.assign({ name: c.name, type: c.type, get: (r) => r[c.key], ph: c.name }, c.ro ? {} : { key: c.key }), C = ['#1E6B3A', '#2349A3', '#8A4A0B', '#6B6962', '#5B3499'];
+  SPEC() { return this._spec || (this._spec = (() => { const P = this.PS(), CS = (c) => { const o = Object.assign({ name: c.name, type: c.type, get: (r) => r[c.key], ph: c.name }, c.ro ? {} : { key: c.key }); if (this.plOpts) Object.defineProperty(o, 'opts', { enumerable: true, get: () => this.plOpts(c.name) || undefined }); return o; }, C = ['#1E6B3A', '#2349A3', '#8A4A0B', '#6B6962', '#5B3499'];
     return {
     noun: P.noun, unit: P.unit, tn: P.tn,
     aside: { label: P.noun + ' 상세 서랍', tabs: ['정보'], em: () => null, head: (r) => ({ info: [r.status].concat(P.cols.slice(0, 2).map((c) => r[c.key]).filter(Boolean)) }), blocks: (r, c) => this.plBlocks(r, c) },
@@ -3501,13 +3589,13 @@ class Component extends DCLogic {
     },
     print: { sens: /$^/, warn: '', sub: (d) => [d.status].concat(P.cols.slice(0, 2).map((c) => d[c.key]).filter(Boolean)), boxes: [['info', '기본 정보']],
       detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['상태', d.status]].concat(P.cols.map((c) => [c.name, d[c.key]])).map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] },
-    rowMenu: (r) => P.tabs.filter((t) => t !== r.status).map((t) => ({ label: t + '(으)로 옮기기', sub: '', d: 'M5 12h14M12 5l7 7-7 7', pick: () => this.plMove(r, t) })),
-    rowAct: () => {},
+    rowMenu: (r, go) => this.plRowMenu ? this.plRowMenu(r, go) : P.tabs.filter((t) => t !== r.status).map((t) => ({ label: t + '(으)로 옮기기', sub: '', d: 'M5 12h14M12 5l7 7-7 7', pick: () => this.plMove(r, t) })),
+    rowAct: (act, names, LX, D, who, R) => this.plRowAct ? this.plRowAct(act, names, LX, D, who, R) : null,
     cols: P.cols.map(CS),
     xcols: [],
     list: { pre: '', badge: () => null }
   }; })()); }
-  plData0() { const P = this.PS(); if (this.srcData0) return this.srcData0().map((x) => Object.assign({ k0: x.k0, name: x.name, status: x.status }, Object.fromEntries(P.cols.map((c) => [c.key, (x.f || {})[c.name] == null ? "" : (x.f || {})[c.name]])))); return (P.rows || []).map((a, i) => Object.assign({ k0: 'r' + i, name: a[0], status: a[1] }, Object.fromEntries(P.cols.map((c, j) => [c.key, a[j + 2] == null ? '' : a[j + 2]])))); }
+  plData0() { const P = this.PS(); if (this.srcData0) return this.srcData0().map((x) => Object.assign({ k0: x.k0, name: x.name, status: x.status }, x.x || {}, Object.fromEntries(P.cols.map((c) => [c.key, (x.f || {})[c.name] == null ? "" : (x.f || {})[c.name]])))); return (P.rows || []).map((a, i) => Object.assign({ k0: 'r' + i, name: a[0], status: a[1] }, Object.fromEntries(P.cols.map((c, j) => [c.key, a[j + 2] == null ? '' : a[j + 2]])))); }
   plData() {
     const X = this.state.lx || {}, del = X.del || {}, ED = X.ed || {}, MV = X.mv || {}, D = this.plData0(), P = this.PS();
     (X.add || []).forEach((a) => D.push(Object.assign({ status: P.tabs[0] }, a))); this.dupFix(D, X);
