@@ -1854,9 +1854,9 @@ class Component extends DCLogic {
     const t = e && e.target; if (!t || !t.closest || t.closest('input,textarea,[contenteditable]')) return; const ev = t.closest('.cal-ev[data-rk]'), rn = ev ? null : t.closest('[data-rsk],[data-rn]'); if (!ev && !rn) return; const D = this.rows(); let r = null;
     if (ev) { const rk = ev.getAttribute('data-rk'); r = D.find((x) => this.rowKey(x) === rk) || D.find((x) => x.name === rk); } else { const k = rn.getAttribute('data-rsk'); r = (k && D.find((x) => this.sk(x) === k)) || D.find((x) => x.name === rn.getAttribute('data-rn')); }   /* 줄 열쇠로(같은 이름 두 줄) */
     if (!r) return; if (e.preventDefault) e.preventDefault(); this.cmOpen(this.sk(r), e.clientX, e.clientY); }
-  delKey(e) {   /* Delete · Backspace = 보조창에 열린 줄(표에서 체크한 줄이 있으면 그 줄들) 휴지통으로, 알림에서 되돌리기(대표 261209) */
-    if (!e || (e.key !== 'Delete' && e.key !== 'Backspace') || e.ctrlKey || e.metaKey || e.altKey) return false; const t = e.target; if (t && t.closest && t.closest('input,textarea,select,[contenteditable]')) return false;
-    const S = this.state, D = this.rows(); if (S.none || S.aside === false || S.nwId) return false; const sel = Object.keys(S.sel || {}), names = sel.length ? D.filter((r) => (S.sel || {})[this.sk(r)]) : (D[S.row] ? [D[S.row]] : []); if (!names.length || !names[0].name) return false;
+  delKeyDown(e) {   /* (옛 이름 delKey가 줄 열쇠 함수와 겹쳐 눌러도 안 되던 것을 고침, 261210) Delete · Backspace = 보조창에 열린 줄(표에서 체크한 줄이 있으면 그 줄들 — 보조창이 닫혀 있어도, 대표 261210) 휴지통으로, 알림에서 되돌리기(대표 261209) */
+    if (!e || (e.key !== 'Delete' && e.key !== 'Backspace') || e.ctrlKey || e.metaKey || e.altKey) return false; const t = e.target; if (t && t.closest && t.closest('input,textarea,select,[contenteditable]') && !(e.key === 'Delete' && t.type === 'checkbox')) return false;
+    const S = this.state, D = this.rows(); const sel = Object.keys(S.sel || {}); if (S.nwId || (!sel.length && (S.none || S.aside === false))) return false; const names = sel.length ? D.filter((r) => (S.sel || {})[this.sk(r)]) : (D[S.row] ? [D[S.row]] : []); if (!names.length || !names[0].name) return false;
     if (this.trashNo()) { this.flash(this.trashNo()); return true; } this.setState({ cm: null }); this.libAct('del', names); return true; }
   calAddOk(quiet) {   /* 빈 곳에서 생성 규칙 = 표의 [+ 추가]와 같음(대표 261209): 메뉴가 추가 불가(명세 noAdd) → 안 생성하고 안내 · 추가 중 → 저장 먼저 · 이 탭만 불가 → 추가되는 탭으로 옮겨 생성하고 알림 */
     const P = this.SPEC(); if (P.noAdd || !this.HK().addRow) { if (!quiet) this.flash(P.noAdd || (P.noun + '은 여기서 생성하지 않습니다')); return false; }
@@ -2080,13 +2080,14 @@ class Component extends DCLogic {
     this._kd = (e) => {
       if (this.HK().amBkKd(e)) return;
       const t = e && e.target; if (t && t.closest && t.closest('[data-ddpop],[data-dd],[data-nw] [role=group]')) return; // 드롭다운·칩 줄 안의 키는 표로 발송하지 않음
-      if (t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]')) { if (e.key === 'Escape' && t.closest('[data-nw]') && this.state.aside !== false) this.HK().endNew({ aside: false }); return; }
+      if (t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]') && !(e.key === 'Delete' && t.type === 'checkbox')) { if (e.key === 'Escape' && t.closest('[data-nw]') && this.state.aside !== false) this.HK().endNew({ aside: false }); return; }
       if (e && (e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z' || e.key === 'y' || e.key === 'Y')) { const redo = e.key === 'y' || e.key === 'Y' || e.shiftKey; if (this.undoRedo(redo) && e.preventDefault) e.preventDefault(); return; }
       if (e && e.key === 'Escape' && this.state.cm) { this.setState({ cm: null }); return; }
       if (this.ckKey(e)) { if (e.preventDefault) e.preventDefault(); return; }   /* 체크 보기 ↑↓ · 숫자 · Enter — 표 칸 고르기(cs)보다 먼저 */
+      if (e && e.key === 'Delete' && Object.keys(this.state.sel || {}).length && this.delKeyDown(e)) { if (e.preventDefault) e.preventDefault(); return; }   /* 체크한 줄이 있으면 Delete = 그 줄 삭제(칸 비우기보다 먼저) */
       if (this.csKey(e)) return;
       if (this.calKey(e)) { if (e.preventDefault) e.preventDefault(); return; }   /* 캘린더 숫자 키 */
-      if (this.delKey(e)) { if (e.preventDefault) e.preventDefault(); return; }
+      if (this.delKeyDown(e)) { if (e.preventDefault) e.preventDefault(); return; }
       const K = e && e.key; if (!e || !['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Escape', 'Enter'].includes(K)) return;
       const S = this.state;
       // Esc 순서: 인쇄 미리보기 → 메뉴 → 체크 → 보조창
