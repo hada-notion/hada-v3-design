@@ -94,7 +94,7 @@
   mtInfo(d) { return [['이름', d.name], ['구분', d.kind], ['태그', d.tags], ['파일', d.fileT], ['꼴', d.typ], ['크기', d.size], ['업로드자', d.by], ['업로드일시', this.mtWhen(d.at)]]; }
   // 보조창 블록 = 기본 정보(누르면 칸 고치기 — 계산 칸은 읽기만)
   mtBlocks(r, c) { const P = this.SPEC();
-    return { secs: this.asSecs([{ title: '기본 정보', rows: P.cols.map((col) => ({ id: col.key || '', k: col.name, v: this.attrText(r, col.name) })) }], c, 1) }; }
+    return { secs: this.asSecs([{ title: '기본 정보', rows: P.cols.map((col) => ({ id: col.key || '', k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }; }
   // 보조창 '파일' = 이 자료의 파일(이력 — 고치지 않음, 새로 올리면 쌓임)
   mtEm(r) { const pk = this.rowKey(r), F = (r.files || []).slice().sort((a, b) => String(b.at).localeCompare(String(a.at)));
     return { id: 'mtfile', pk, t: (r.name || '자료') + ' 파일', unit: '개', kinds: ['list'], rows: () => F, key: (x) => x.id, none: '아직 업로드한 파일이 없습니다 — 줄 메뉴 [파일 업로드]',

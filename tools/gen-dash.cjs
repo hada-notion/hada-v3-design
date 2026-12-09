@@ -1,32 +1,23 @@
 // node tools/gen-dash.cjs — 대시보드 화면(project/Dash.dc.html): 운영 > 홈 · 재무 > 손익
-// 틀(사이드 메뉴·상단 바·채팅)은 Attendance.dc.html 그대로, 머리·본문·화면 값만 바꾼다(gen-settings.cjs와 같은 방식).
+// 틀(상단 바 · 사이드 메뉴 · 채팅 · 타이틀 · 본문 · 보조창)은 새 틀 원본 Full.dc.html 그대로 — 자리(타이틀 · 본문)와 화면 값만 바꾼다.
+// 틀 구역은 tools/frame-sync.cjs가 이 화면에도 복사한다(TARGETS에 Dash.dc.html) — 틀을 고치면 따라온다(대표 261210).
 // 홈 = 표 예시 데이터(db-specs·학생 표)와 같은 숫자, 칸을 누르면 그 메뉴로. 손익 = 기간 탭(이번 달·지난달·올해)으로 숫자가 바뀜.
 // 과제 261207-v3디자인캔버스 · 대표 261208 "홈이랑 손익도 만들어줘"
 const fs = require("fs"), path = require("path");
 const P = path.join(__dirname, "../project/");
-let s = fs.readFileSync(P + "Attendance.dc.html", "utf8");
-const cut = (a, b, rep) => { const i = s.indexOf(a), j = s.indexOf(b, i + 1); if (i < 0 || j < 0) throw new Error("못 찾음: " + a + " / " + b); s = s.slice(0, i) + rep + s.slice(j); };
+let s = fs.readFileSync(P + "Full.dc.html", "utf8");
+const cut = (a, b, rep) => { const i = s.indexOf(a), j = s.indexOf(b, i + 1); if (i < 0 || j < 0) throw new Error("못 찾음: " + a + " / " + b); const ia = s.indexOf("\n", i) + 1; s = s.slice(0, ia) + rep + "\n" + s.slice(j); };   // 자리 표시줄은 남기고 안쪽만 바꿈
 
 const CARD = "border:1px solid #E3E1DC;border-radius:12px;background:#FFFFFF;box-sizing:border-box";
 const H2 = "margin:0;font-size:15px;font-weight:700;flex:1";
 const MORE = "border:0;background:transparent;font-family:inherit;font-size:13px;color:#2F4FA8;cursor:pointer;padding:4px 6px;border-radius:6px";
 const ROWB = "width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border:0;border-radius:8px;background:transparent;font-family:inherit;color:inherit;cursor:pointer;text-align:left";
 
-/* 1) 머리: 아이콘 · 제목 · 메모 / 손익만 기간 탭 */
-cut("<!-- 4) 헤드", "<!-- 5) 본 + 보조 -->", `<!-- 4) 헤드 -->
-<div aria-label="화면 머리(제목·탭·도구)" style="grid-column:2;grid-row:2;box-sizing:border-box;padding:28px 28px {{dHeadPb}};display:flex;flex-direction:column;gap:20px;border-bottom:1px solid #E3E1DC">
-<div style="display:flex;align-items:center;gap:12px">
-<span style="width:40px;height:40px;flex:none;border-radius:10px;background:#E1EAFB;color:#2349A3;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{dIcon}}"></path></svg></span>
-<h1 style="margin:0;font-size:28px;line-height:1.3;font-weight:700">{{dTitle}}</h1>
-<sc-if value="{{dHlpOn}}" hint-placeholder-val="{{ false }}"><span class="hlpw" data-hlp="1" style="position:relative;display:inline-flex;vertical-align:middle"><button type="button" class="hlpb" aria-label="{{dTitle}} 도움말" style="width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:transparent;color:#9A978F;cursor:pointer;font-family:inherit"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"></path><circle cx="12" cy="17" r=".6" fill="currentColor"></circle></svg></button><span class="hlpt" role="tooltip" style="position:absolute;left:-8px;top:calc(100% + 4px);z-index:40;width:260px;padding:10px 12px;border-radius:8px;background:#1F1E1B;color:#FFFFFF;font-size:12px;font-weight:400;line-height:1.55;box-shadow:0 6px 18px rgba(0,0,0,.18);white-space:normal;text-align:left">{{dHlp}}</span></span></sc-if>
-<span style="padding:2px 10px;border-radius:12px;background:#EFEEEB;font-size:13px;color:#2E2D29">{{dNote}}</span>
-</div>
-<sc-if value="{{dTabsOn}}" hint-placeholder-val="{{ true }}"><div role="tablist" aria-label="기간" style="display:flex;gap:2px;min-height:44px">
-<sc-for list="{{dTabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="height:44px;box-sizing:border-box;padding:0 12px;border:0;border-bottom:2px solid {{t.line}};background:transparent;font-family:inherit;cursor:pointer;color:{{t.ink}};font-size:14px;font-weight:{{t.weight}};margin-bottom:-1px;white-space:nowrap">{{t.label}}</button></sc-for>
+/* 1) 머리: 제목 · 날짜 메모는 틀이 그림(page.title · page.count) — 자리에는 손익 기간 탭만 */
+cut("<!-- ○자리:타이틀", "<!-- ●자리:타이틀 -->", `<sc-if value="{{dTabsOn}}" hint-placeholder-val="{{ true }}"><div role="tablist" aria-label="기간" style="display:flex;gap:2px;min-height:44px">
+<sc-for list="{{dTabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="height:44px;box-sizing:border-box;padding:0 12px;border:0;border-bottom:2px solid {{t.line}};background:transparent;font-family:inherit;cursor:pointer;color:{{t.ink}};font-size:14px;font-weight:{{t.weight}};white-space:nowrap">{{t.label}}</button></sc-for>
 </div></sc-if>
-</div>
-
-`);
+<sc-if value="{{dHomeOn}}" hint-placeholder-val="{{ false }}"><div style="height:0"></div></sc-if>`);
 
 /* 2) 본문 */
 // 홈 = 공용 차트 카드(C-S09 · 손익)와 같은 꼴: 요약 숫자 카드(첫 칸 크게) · 카드 머리(제목 15 굵게 + 부제 12 · 오른쪽 도구) · 안쪽 여백 14 20 16
@@ -61,28 +52,28 @@ ${LIST("checks", "확인할 것", "goChecks", "확인할 것이 없습니다")}
 </div></sc-if>`;
 const PNLC = require("./pnl-charts.cjs");   // 손익 = 공용 차트 카드(C-S09 · C-P09 꼴)
 const PNL = PNLC.HTML;
-cut("<!-- 5) 본 + 보조 -->", "<!-- 6) 우: 채팅", `<!-- 5) 본 -->
-<div style="grid-column:2;grid-row:3;min-width:0;min-height:0;display:flex">
-<main style="position:relative;flex:1;min-width:0;display:flex;flex-direction:column;padding:20px 28px 28px;gap:16px;overflow:auto;background:#F7F7F5">
+cut("<!-- ○자리:본문", "<!-- ●자리:본문 -->", `<div style="flex:1;min-height:0;overflow:auto;margin:0 -28px;padding:4px 28px 28px;display:flex;flex-direction:column;gap:16px">
 ${HOME}
 ${PNL}
-</main>
-</div>
+<sc-if value="{{dHlpOn}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#6B6962;line-height:1.6">{{dHlp}}</div></sc-if>
+</div>`);
 
-`);
-
-/* 3) 화면 값 */
+/* 3) 화면 값: 홈 · 손익 값(gen-dash-vals.js)을 틀 renderVals 앞에 끼우고, renderVals는 틀 값 + 화면 값 + 제목(page)으로 */
 const DB = Object.fromEntries(require("./db-specs.cjs").map((d) => [d.id, { cols: d.cols, rows: d.rows }]));
-cut("  boardVals() {", "  frameInit(rs, ss) {", fs.readFileSync(path.join(__dirname, "gen-dash-vals.js"), "utf8").replace("__DB__", JSON.stringify(DB)).replace("__PNL__", JSON.stringify(PNLC.RUN)) + "\n");
-s = s.replace(/this\.state = Object\.assign\(\{ wide: true, rf: 0 \}, \{ lesson: 0[^;]*\);\s*this\.frameInit\(3, 3\);/, "this.state = Object.assign({ wide: true, rf: 0 }, { per: 0, hd: {} }); this.frameInit(0, 0);");
-s = s.replace(/\n    v\.crumbB = "출결";/, "");
-cut("  renderVals0() {", "\n}\n</script>", `  renderVals0() {
+{ const k = "  flash(t) {", i = s.indexOf(k); if (i < 0) throw new Error("flash 못 찾음");
+  s = s.slice(0, i) + fs.readFileSync(path.join(__dirname, "gen-dash-vals.js"), "utf8").replace("__DB__", JSON.stringify(DB)).replace("__PNL__", JSON.stringify(PNLC.RUN)) + "\n" + s.slice(i); }
+{ const a = "  renderVals() {", i = s.indexOf(a), j = s.indexOf("\n}\n</script>", i); if (i < 0 || j < 0) throw new Error("renderVals 못 찾음");
+  s = s.slice(0, i) + `  renderVals() {
     const v = Object.assign({}, this.shellVals());
     Object.assign(v, this.dashVals(v.accent));
+    v.dHomeOn = v.dTabsOn === false;
+    v.page = { title: v.dTitle, count: v.dNote, aside: { on: false } };   /* 제목 · 날짜 메모는 틀이 그림 */
+    this.frameApply(v);
     v.bgClick = () => {};
     return v;
-  }`);
-if (!/frameInit\(0, 0\)/.test(s)) throw new Error("처음 상태를 변경 불가");
+  }` + s.slice(j); }
+{ const a = "this.state = Object.assign({ wide: true, rf: 0 }, { fa: true });  this.frameInit(2, 0); }"; if (s.split(a).length !== 2) throw new Error("생성자 못 찾음");
+  s = s.replace(a, "this.state = Object.assign({ wide: true, rf: 0 }, { per: 0, hd: {} });  this.frameInit(0, 0); }"); }
 s = s.replace(/<title>[^<]*<\/title>/, "<title>홈 · 손익</title>");
 fs.writeFileSync(P + "Dash.dc.html", s);
 console.log("ok project/Dash.dc.html", s.length);

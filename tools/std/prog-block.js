@@ -69,7 +69,7 @@
     this.setState({ lx: LX, ed: null }); this.notice(String(e.name).trim() + ' 진도를 저장했습니다', before); }
   // 보조창 블록 = 공용 부품: 속성 묶음(기본 정보 — 열 전부, 누르면 표 칸 고치기)
   progBlocks(r, c) { const P = this.SPEC();
-    return { secs: this.asSecs([{ title: '기본 정보', rows: P.cols.filter((col) => col.name !== P.tn).map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 1) }; }
+    return { secs: this.asSecs([{ title: '기본 정보', rows: P.cols.filter((col) => col.name !== P.tn).map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }; }
   // 보조창 '이 학생 진도' = 진도 표를 이 학생으로 거른 끼워 넣는 보기(차트 = 진도율 · 목록)
   progEm(r) { const pk = this.rowKey(r), L = this.progData().filter((x) => x.stu === r.stu), pc = (x) => Math.round((x.rate || 0) * 100) + '%', SC = { '진행 중': '#1E6B3A', '다음': '#2349A3', '끝남': '#6B6962' };
     return { id: 'progstu', pk, t: (r.stu || '학생') + ' 진도', unit: '권', kinds: ['chart', 'list', 'table'], rows: () => L, key: (x) => this.rowKey(x), none: '진도가 없습니다',

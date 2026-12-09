@@ -81,7 +81,7 @@
     const chip = (text, bg, ink) => ({ t: 'C', text, bg, ink });
     const T = (text, o) => Object.assign({ t: 'T', text }, o || {});
     const v = {
-      setTitle: SET[ss][0], setIcon: SET[ss][1], crumbB: SET[ss][0],
+      setTitle: SET[ss - 1][0], setIcon: SET[ss - 1][1], crumbB: SET[ss - 1][0],   /* 칸 번호 ss(2~5)는 설정 메뉴 1~4 번째 + 1 */
       stabs: [], hbtns: [], noteOn: false, noteText: '', kvOn: false, kvTitle: '', kvSub: '', kv: [], invOn: false, invMail: '', invBr: [], invLk: [], invErrOn: false, invErr: '',
       cols: [], gcols: '1fr', srows: [], emptyOn: false, emptyText: '', addOn: false, addNew: () => {}, footOn: false, footText: '', headNote: '',
       toastOn: !!st.nt, toastText: st.nt || '', invType: () => {}, invCancel: () => {}, invSend: () => {}
