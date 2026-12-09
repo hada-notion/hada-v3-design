@@ -27,13 +27,13 @@
     print: { sens: /$^/, warn: '', sub: (d) => [d.level, d.useT, d.syncT], boxes: [['info', '기본 정보'], ['ev', '학사일정']],
       detail: (d, on) => [].concat(on.info ? [{ title: '기본 정보', rows: this.slInfo(d).map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [])
         .concat(on.ev ? [{ title: '학사일정', rows: (d.events.length ? d.events : [{ name: '-', on: '' }]).map((e) => ({ k: e.name, v: [this.slDay(e.on, e.end), e.kind].filter(Boolean).join(' · ') || '-' })) }] : []) },
-    rowMenu: (r) => (r.inUse ? [{ label: '학사일정 가져오기', sub: '나이스', d: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3', pick: () => this.slImport(r) }] : []),
+    rowMenu: () => [],
     rowAct: () => {},
     cols: [
       { name: '학교 구분', type: 'sel', get: (r) => r.level, chip: (r) => this.slC()[r.level] },
       { name: '주소', type: 'text', get: (r) => r.addr },
       { name: '학교 코드', type: 'text', get: (r) => r.codeT },
-      { name: '가져오기', type: 'sel', get: (r) => r.syncSt, chip: (r) => this.slSc()[r.syncSt] },
+      { name: '가져오기', type: 'sel', get: (r) => r.syncSt, chip: (r) => this.slSc()[r.syncSt], btn: (r) => (r.inUse && r.code ? { t: r.sync ? '다시 가져오기' : '가져오기', go: () => this.slImport(r) } : null) },   // 학사일정 가져오기 = 표 칸 단추(대표 261210 "표에 버튼 두는걸로")
       { name: '마지막 동기화', type: 'text', get: (r) => r.syncT },
       { name: '학사일정', type: 'text', get: (r) => r.evT },
       { name: '사용', type: 'sel', get: (r) => r.useT, chip: (r) => (r.inUse ? ['#DDF1E3', '#1E6B3A'] : ['#EFEEEB', '#6B6962']) }],
@@ -95,7 +95,7 @@
   // 보조창 '학사일정' = 그 학교 학사일정(날짜 순) — 고치기 · 숨김 · 학부모 공개는 일정 메뉴(학사일정 줄)에서
   slEm(r) { const pk = this.rowKey(r), L = (r.events || []).slice().sort((a, b) => String(a.on).localeCompare(String(b.on)));
     const K = { '시험': ['#FBE3E1', '#B4231F'], '방학': ['#DDF1E3', '#1E6B3A'], '학교 행사': ['#E1EAFB', '#2349A3'], '학교 휴업': ['#EFEEEB', '#6B6962'] };
-    return { id: 'slev', pk, t: (r.name || '학교') + ' 학사일정', unit: '개', kinds: ['cal', 'list'], rows: () => L, key: (x) => x.id, date: (x) => String(x.on || ''), dot: (x) => (K[x.kind] || K['학교 휴업'])[1], leg: Object.keys(K).map((t) => ({ t, c: K[t][1] })), note: '여러 날 일정은 시작 날에 점이 찍힙니다. 목록은 날짜 순.',   // 학사일정 = 달력 먼저(1년 수십~수백 개, 대표 261210 "캘린더로 두는건") none: r.code ? (r.inUse ? '가져온 학사일정이 없습니다 — 위 [학사일정 가져오기]' : '사용 중지된 학교 — 가져오지 않습니다') : '학교 코드가 없어 가져올 수 없습니다',
+    return { id: 'slev', pk, t: (r.name || '학교') + ' 학사일정', unit: '개', kinds: ['cal', 'list'], rows: () => L, key: (x) => x.id, date: (x) => String(x.on || ''), end: (x) => String(x.end || ''), dot: (x) => (K[x.kind] || K['학교 휴업'])[1], leg: Object.keys(K).map((t) => ({ t, c: K[t][1] })), note: '여러 날 일정은 막대로 이어집니다. 목록은 날짜 순.',   // 학사일정 = 달력 먼저(1년 수십~수백 개, 대표 261210 "캘린더로 두는건") none: r.code ? (r.inUse ? '가져온 학사일정이 없습니다 — 표의 [가져오기]' : '사용 중지된 학교 — 가져오지 않습니다') : '학교 코드가 없어 가져올 수 없습니다',
       line: (x) => { const C = K[x.kind] || K['학교 휴업']; return { t: x.name, s: [this.slDay(x.on, x.end), x.grade].filter(Boolean).join(' · '), b: x.kind, bBg: C[0], bInk: C[1], dot: C[1] }; },
-      detail: (x) => [['이름', x.name], ['세부 구분', x.kind], ['날짜', this.slDay(x.on, x.end)], ['학년', x.grade || '모든 학년'], ['출처', x.src || '-']], add: r.inUse && r.code ? { t: '학사일정 가져오기', go: () => this.slImport(r) } : null, perm: { add: !!(r.inUse && r.code), edit: false } }; }   // 가져오기 단추 = 학사일정 탭 위(보조창 ⋯ 없앤 뒤 자리, 대표 261210)
+      detail: (x) => [['이름', x.name], ['세부 구분', x.kind], ['날짜', this.slDay(x.on, x.end)], ['학년', x.grade || '모든 학년'], ['출처', x.src || '-']], perm: { add: false, edit: false } }; }
   // ●학교
