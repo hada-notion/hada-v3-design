@@ -16,7 +16,7 @@
     cover: (r) => (this.attSt().find((s) => s.v === r.att) || { c: ['#EFEEEB', '#4A4842'] }).c.slice(0, 2),
     check: { col: '출결', none: '미체크', states: this.attSt(), bulk: { label: '전원 출석', to: '출석' }, tag: (r) => (r.mk ? '보강' : ''), memo: '메모',
       can: (r) => (r.mine === false ? '배정 반 강사 · 조교만 고칩니다(' + r.tch + ' 반)' : true),
-      when: { day: (r) => r.date, s: (r) => r.s, e: (r) => r.e, today: () => this.attDay(0) } },   /* 시간 기준(대표 261209 "지금 체크할 학생 · 놓친 것을 시간으로 빠르게") — 수업 꼬리표 진행 중 · 끝남 · 놓침, 지금 시각 줄, [지금 수업] · [놓친 출결] */
+      when: { day: (r) => r.date, s: (r) => r.s, e: (r) => r.e, today: () => this.attDay(0) } },   /* 시간 기준(대표 261209 "지금 체크할 학생 · 놓친 것을 시간으로 빠르게") — 지금 수업 줄 = 옅은 파랑, 묶음 꼬리표 놓침 · 끝남 · 예정, 섞이면 줄마다 지남(day = YYYY.MM.DD 글자, s · e = 소수 시간 예: 13.5) */
     hooks: {
       addRow: () => this.flash('출결은 여기서 만들지 않습니다 · 수업 일정에서 학생을 넣으면 생깁니다'), newRow: () => ({}),
       endNew: (st) => { if (st) this.setState(st); }, edBuild: (r) => this.attEdBuild(r), edCommit: () => this.attEdCommit(),
