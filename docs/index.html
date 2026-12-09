@@ -35,27 +35,34 @@ button{font-family:inherit}
 .lbc[data-sq="1"] .lbc-tx{padding:10px 12px 12px}
 .lbc-li{display:none}
 [data-lst="1"]{grid-template-columns:1fr !important;gap:0 !important;padding-top:0 !important}
-[data-lst="1"] .lbc{flex-direction:row !important;align-items:center;gap:10px !important;height:40px;box-sizing:border-box;padding:0 40px 0 38px !important;border-radius:6px !important}
-[data-lst="1"] .lbc-cv{position:static !important;width:24px;height:24px !important;aspect-ratio:auto !important;flex:none !important;padding:0 !important;border-radius:6px !important;justify-content:center;box-shadow:none !important;overflow:hidden !important}
+[data-lst="1"] .lbc{flex-direction:row !important;align-items:center;gap:12px !important;height:44px;box-sizing:border-box;padding:0 40px 0 38px !important;border-radius:6px !important}
+[data-lst="1"] .lbc-cv{position:static !important;width:28px;height:28px !important;aspect-ratio:auto !important;flex:none !important;padding:0 !important;border-radius:8px !important;justify-content:center;box-shadow:none !important;overflow:hidden !important}
 [data-lst="1"] .lbc-top,[data-lst="1"] .lbc-book{display:none !important}
-[data-lst="1"] .lbc-li{display:block;font-size:12px;font-weight:700;line-height:1}
-[data-lst="1"] .lbc-cb{top:9px !important}
-[data-lst="1"] .lbc [data-mm]{top:9px !important}
-[data-lst="1"] .lbc [role="menu"][data-mm]{top:36px !important}
-[data-lst="1"] .lbc-tx{flex:1;flex-direction:row !important;align-items:baseline;gap:16px !important}
+.lbc-cv .lbc-bk-t{flex:none}
+.lbc-cv .lbc-bk-n{flex:0 1 auto;min-height:20px}
+.lbc-cv .lbc-bk-ln{flex:0 100 auto;min-height:0;flex-flow:column wrap !important;overflow:hidden;align-content:flex-start}
+.lbc-cv .lbc-bk-ln>span{width:100%}
+.lbc-cv .lbc-bk-ln~span{flex:none}
+[data-lst="1"] .lbc-li{display:block;font-size:13px;font-weight:700;line-height:1}
+[data-lst="1"] .lbc-cb{top:8px !important}
+[data-lst="1"] .lbc [data-mm]{top:8px !important}
+[data-lst="1"] .lbc [role="menu"][data-mm]{top:40px !important}
+[data-lst="1"] .lbc-tx{flex:1;flex-direction:row !important;align-items:baseline;gap:8px !important}
+[data-lst="1"] .lbc-tx>span:nth-child(n+3)::before{content:"·";margin-right:8px;color:#CFCCC5}
+[data-lst="1"] .lbc-tx>span:first-child{margin-right:4px}
 [data-lst="1"] .lbc-tx>span:first-child{flex:none;max-width:45%}
 [data-lst="1"] .lbc-tx>span{font-size:13px !important}
 [data-lst="1"] .lbc-tx>span:first-child{font-size:14px !important}
 [data-lst="1"] .lbc[data-dpos="l"]::before,[data-lst="1"] .lbc[data-dpos="r"]::before{left:6px;right:6px;width:auto;height:2px}
 [data-lst="1"] .lbc[data-dpos="l"]::before{top:-1px;bottom:auto}
 [data-lst="1"] .lbc[data-dpos="r"]::before{bottom:-1px;top:auto}
-[data-lst="1"] .lbadd{flex-direction:row !important;align-items:center;height:40px;box-sizing:border-box;padding:0 8px 0 38px !important;gap:10px !important}
-[data-lst="1"] .lbadd>div{width:24px;height:24px !important;border-radius:6px !important}
+[data-lst="1"] .lbadd{flex-direction:row !important;align-items:center;height:44px;box-sizing:border-box;padding:0 8px 0 38px !important;gap:10px !important}
+[data-lst="1"] .lbadd>div{width:28px;height:28px !important;border-radius:8px !important}
 [data-lst="1"] .lbadd>div svg{width:16px;height:16px}
 .lst-pre,.lst-vb,.lst-val,.lst-pct,.lst-bd,.lst-lc{display:none}
 .lbc[data-img="1"] .lbc-top,.lbc[data-img="1"] .lbc-book{display:none !important}
 .lbc[data-dov="1"],[data-dov="1"]{outline:2px dashed #2F4FA8;outline-offset:2px}
-[data-lst="1"] .lbc-img{position:static !important;width:24px !important;height:24px !important;object-fit:cover !important}
+[data-lst="1"] .lbc-img{position:static !important;width:28px !important;height:28px !important;border-radius:8px;object-fit:cover !important}
 [data-lst="1"] .lbc[data-img="1"] .lbc-li,[data-lst="1"] .lbc[data-mk="bar"] .lbc-img{display:none}
 [data-lst="1"] .lst-pre{display:block;width:96px;flex:none;font-size:13px;color:#6B6962;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 [data-lst="1"] .lbc[data-mk="bar"] .lbc-cv{width:3px;height:20px !important;border-radius:0 !important;background:var(--mk) !important}
@@ -71,8 +78,9 @@ button{font-family:inherit}
 [data-lc="1"]>[data-cgrid]{flex:1;min-width:0}
 .lst-lc{width:112px;flex:none;flex-direction:column;gap:2px;padding:9px 0 0 8px}
 [data-lc="1"] .lst-lc{display:flex}
-[data-lst="1"] .lbadd>span{font-size:14px !important;font-weight:500 !important;color:#6B6962 !important}.lbc .lbc-cb{opacity:0;transition:opacity .12s}.lbc:hover .lbc-cb,.lbc[data-chk="1"] .lbc-cb,.lbc-cb:focus-within{opacity:1}.lbc .lbc-top{transition:padding .12s}.lbc:hover .lbc-top,.lbc[data-chk="1"] .lbc-top{padding-left:16px}
-.lbc:hover .lbc-bk-t,.lbc[data-chk="1"] .lbc-bk-t{padding-left:24px}.lbc-cb input{width:13px;height:13px;margin:0;accent-color:#2F4FA8;cursor:pointer}
+[data-lst="1"] .lbadd>span{font-size:14px !important;font-weight:500 !important;color:#6B6962 !important}.lbc .lbc-cb{opacity:0;transition:opacity .12s}.lbc:hover .lbc-cb,.lbc[data-chk="1"] .lbc-cb,.lbc-cb:focus-within{opacity:1}
+.lbc-cb input{width:16px;height:16px;margin:0;accent-color:#2F4FA8;cursor:pointer}.lbc .lbc-glass{background:rgba(255,255,255,0.55) !important;-webkit-backdrop-filter:blur(8px) saturate(1.4);backdrop-filter:blur(8px) saturate(1.4);box-shadow:0 0 0 1px rgba(255,255,255,0.6),0 1px 2px rgba(31,30,27,0.10) !important}.lbc .lbm.lbc-glass:hover,.lbc .lbm.lbc-glass[data-on="1"]{background:rgba(255,255,255,0.85) !important}   /* 카드 위 고르기 · 메뉴 = 흐린 유리(대표 261209) · 글자는 움직이지 않고 그 위에 뜸 */
+[data-lst="1"] .lbc .lbc-glass{background:transparent !important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none !important}[data-lst="1"] .lbc .lbm.lbc-glass:hover,[data-lst="1"] .lbc .lbm.lbc-glass[data-on="1"]{background:#EFEEEB !important}
 @media (prefers-reduced-motion:reduce){.lbc .lbc-top,.lbc .lbc-cb,.lbm{transition:none}}
 .lbm{opacity:0;transition:opacity .12s}.tbx-row:hover .lbm,.lbc:hover .lbm,.lbm[data-on="1"],.lbm:focus-visible{opacity:1}.lbm:hover,.lbm[data-on="1"]{background:#EFEEEB !important}.lbmi:hover{background:#F1F4FB !important}.lbb:hover{background:#EFEEEB !important}.lbnew:hover,.lbadd:hover{background:#F1F4FB !important}
 .lbgo:hover{background:#F1F4FB !important}.lbc:hover .lbc-top{padding-right:22px}
@@ -81,6 +89,13 @@ button{font-family:inherit}
 .addtip{opacity:0;visibility:hidden;transition:opacity .12s}.addw:hover .addtip,.addw:focus-within .addtip{opacity:1;visibility:visible}
 [data-tabl][data-r="1"] [data-tabbar]{transition:transform .2s ease,width .2s ease}@media (prefers-reduced-motion:reduce){[data-tabl] [data-tabbar]{transition:none !important}}
 [data-recbox]:focus-within{border-color:#2F4FA8!important;box-shadow:0 0 0 3px #DCE5F8}[data-recbox] textarea::placeholder{color:#8A877F}
+[data-zone="list"] .cal-ev{position:relative}
+.cal-ev[data-act="1"]::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px #2F4FA8;pointer-events:none;z-index:3}   /* 고른 일정 테두리 = 띠 · 점 위 */
+.cal-ev[data-drag="1"]{opacity:.45}
+[data-cal] .cal-ev{user-select:none;-webkit-user-drag:none}
+[data-cal] .cal-ev [data-rz]:hover{background:rgba(47,79,168,0.25)}
+.cal-ev:hover{filter:brightness(0.97)}
+[data-zone="list"] .cal-ev:hover{background:#F7F7F5;filter:none}
 /* ▲표:css */
 </style>
 <style id="app-gate-css">
@@ -178,7 +193,7 @@ html,body{height:100%;margin:0;overflow:hidden}
 .g-side.g-tall{align-items:flex-start}
 .g-tall>.g-col{margin:0 auto}
 .g-read-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-</style></head><body><div id="out"><iframe id="f-stu" data-src="app/stu.html?v=a4e8918e" title="화면"></iframe><iframe id="f-enr" data-src="app/enr.html?v=0b4c7cc0" title="화면"></iframe><iframe id="f-dash" data-src="app/dash.html?v=c1af659b" title="화면"></iframe><iframe id="f-cls" data-src="app/cls.html?v=08e91929" title="화면"></iframe><iframe id="f-stats" data-src="app/stats.html?v=cc24a969" title="화면"></iframe><iframe id="f-frame" data-src="app/frame.html?v=03849fdf" title="화면"></iframe><iframe id="f-sched" data-src="app/sched.html?v=1ca0898b" title="화면"></iframe><iframe id="f-att" data-src="app/att.html?v=757699e1" title="화면"></iframe><iframe id="f-base" data-src="app/base.html?v=5fb125f3" title="화면"></iframe><iframe id="f-bitem" data-src="app/bitem.html?v=7091c4e4" title="화면"></iframe><iframe id="f-set" data-src="app/set.html?v=e650e0b3" title="화면"></iframe><iframe id="f-man" data-src="app/man.html?v=907955d0" title="화면"></iframe><iframe id="f-todo" data-src="app/todo.html?v=4fc2b1b2" title="화면"></iframe><iframe id="f-note" data-src="app/note.html?v=d1aaeda0" title="화면"></iframe><iframe id="f-files" data-src="app/files.html?v=80285a5a" title="화면"></iframe><iframe id="f-consult" data-src="app/consult.html?v=eb28adb9" title="화면"></iframe><iframe id="f-report" data-src="app/report.html?v=fb0bf8dd" title="화면"></iframe><iframe id="f-sends" data-src="app/sends.html?v=cdde936d" title="화면"></iframe><iframe id="f-lesson" data-src="app/lesson.html?v=cf2e0b5d" title="화면"></iframe><iframe id="f-makeup" data-src="app/makeup.html?v=100ba748" title="화면"></iframe><iframe id="f-tt" data-src="app/tt.html?v=94129f80" title="화면"></iframe><iframe id="f-lib" data-src="app/lib.html?v=15d7ffd4" title="화면"></iframe><iframe id="f-prog" data-src="app/prog.html?v=a71b83f5" title="화면"></iframe><iframe id="f-slog" data-src="app/slog.html?v=c80b138f" title="화면"></iframe><iframe id="f-routine" data-src="app/routine.html?v=c2ce4413" title="화면"></iframe><iframe id="f-exam" data-src="app/exam.html?v=7fbbda9a" title="화면"></iframe><iframe id="f-fee" data-src="app/fee.html?v=965b5fd6" title="화면"></iframe><iframe id="f-bill" data-src="app/bill.html?v=c7529954" title="화면"></iframe><iframe id="f-staff" data-src="app/staff.html?v=696ce5cd" title="화면"></iframe><iframe id="f-leave" data-src="app/leave.html?v=20c44ee7" title="화면"></iframe></div><script>// 서버 모드(입구 전용) — 로그인 · 처음 설정 · me · 창구 부르기를 실제 서버(academy-management)에 붙임.
+</style></head><body><div id="out"><iframe id="f-stu" data-src="app/stu.html?v=ab4a7e06" title="화면"></iframe><iframe id="f-enr" data-src="app/enr.html?v=79ac360a" title="화면"></iframe><iframe id="f-dash" data-src="app/dash.html?v=d44f2969" title="화면"></iframe><iframe id="f-cls" data-src="app/cls.html?v=df27343e" title="화면"></iframe><iframe id="f-stats" data-src="app/stats.html?v=c5f2f556" title="화면"></iframe><iframe id="f-cal" data-src="app/cal.html?v=72761d6a" title="화면"></iframe><iframe id="f-frame" data-src="app/frame.html?v=0ecc3478" title="화면"></iframe><iframe id="f-sched" data-src="app/sched.html?v=995d271b" title="화면"></iframe><iframe id="f-att" data-src="app/att.html?v=4807d3ea" title="화면"></iframe><iframe id="f-base" data-src="app/base.html?v=870ead01" title="화면"></iframe><iframe id="f-bitem" data-src="app/bitem.html?v=6f195bad" title="화면"></iframe><iframe id="f-set" data-src="app/set.html?v=7538a114" title="화면"></iframe><iframe id="f-man" data-src="app/man.html?v=ada8d61f" title="화면"></iframe><iframe id="f-todo" data-src="app/todo.html?v=574b9f11" title="화면"></iframe><iframe id="f-note" data-src="app/note.html?v=13419529" title="화면"></iframe><iframe id="f-files" data-src="app/files.html?v=b8b6a5eb" title="화면"></iframe><iframe id="f-consult" data-src="app/consult.html?v=9d228af4" title="화면"></iframe><iframe id="f-report" data-src="app/report.html?v=06711641" title="화면"></iframe><iframe id="f-sends" data-src="app/sends.html?v=98e1a5dd" title="화면"></iframe><iframe id="f-lesson" data-src="app/lesson.html?v=6bd2a737" title="화면"></iframe><iframe id="f-makeup" data-src="app/makeup.html?v=59b7b609" title="화면"></iframe><iframe id="f-tt" data-src="app/tt.html?v=9cb95f7f" title="화면"></iframe><iframe id="f-lib" data-src="app/lib.html?v=ab09ca64" title="화면"></iframe><iframe id="f-prog" data-src="app/prog.html?v=292c9d45" title="화면"></iframe><iframe id="f-slog" data-src="app/slog.html?v=137e299d" title="화면"></iframe><iframe id="f-routine" data-src="app/routine.html?v=73824183" title="화면"></iframe><iframe id="f-exam" data-src="app/exam.html?v=755adad9" title="화면"></iframe><iframe id="f-fee" data-src="app/fee.html?v=0b78a8a8" title="화면"></iframe><iframe id="f-bill" data-src="app/bill.html?v=dd336fc7" title="화면"></iframe><iframe id="f-staff" data-src="app/staff.html?v=8b294412" title="화면"></iframe><iframe id="f-leave" data-src="app/leave.html?v=e7630d49" title="화면"></iframe></div><script>// 서버 모드(입구 전용) — 로그인 · 처음 설정 · me · 창구 부르기를 실제 서버(academy-management)에 붙임.
 // 켜기: 주소에 ?srv=1 (이 브라우저에 기억), 끄기: ?srv=0(기억). 꺼져 있으면 window.hadaSrv = null → 입구는 시제품 그대로.
 // 배포 주소(hada-notion.github.io)는 기본 켬(261208 대표 "깃허브에 배포한 것과 서버 일치") — 로컬 · 시험 도구는 기본 끔 그대로.
 // 칸 · 문구 원본 = academy-management-v3 docs/화면-창구-연결.md. 키는 공개용(publishable) — 비밀값 아님.
@@ -258,7 +273,7 @@ window.hadaSrv = (function () {
 </script><div id="gate" hidden></div>
 <script>
 (function(){
-const KEY='hada-v3-app', CKEY='hada-v3-cur', IDS=["stu","enr","dash","cls","stats","frame","sched","att","base","bitem","set","man","todo","note","files","consult","report","sends","lesson","makeup","tt","lib","prog","slog","routine","exam","fee","bill","staff","leave"], MENU=[["운영",["홈","일정","할 일","기록장","자료실"]],["학생",["학생","등록","상담","보고·안내","연락처·발송 이력"]],["수업",["수업","출결","보강","클래스","시간표"]],["학습",["라이브러리","진도","학습기록","루틴","시험·성적"]],["재무",["수강료","청구·결제","손익"]],["직원",["직원","근무·휴가"]],["설정",["기준 정보","청구 항목","알림","권한","DB 관리","휴지통"]],["매뉴얼",["처음 쓰기","매일 하는 일","학부모 안내","관리자"]]], OWNER={"1,0":"stu","1,1":"enr","0,0":"dash","4,2":"dash","2,3":"cls","0,1":"sched","2,1":"att","6,0":"base","6,1":"bitem","6,2":"set","6,3":"set","6,4":"set","6,5":"set","7,0":"man","7,1":"man","7,2":"man","7,3":"man","0,2":"todo","0,3":"note","0,4":"files","1,2":"consult","1,3":"report","1,4":"sends","2,0":"lesson","2,2":"makeup","2,4":"tt","3,0":"lib","3,1":"prog","3,2":"slog","3,3":"routine","3,4":"exam","4,0":"fee","4,1":"bill","5,0":"staff","5,1":"leave"};
+const KEY='hada-v3-app', CKEY='hada-v3-cur', IDS=["stu","enr","dash","cls","stats","cal","frame","sched","att","base","bitem","set","man","todo","note","files","consult","report","sends","lesson","makeup","tt","lib","prog","slog","routine","exam","fee","bill","staff","leave"], MENU=[["운영",["홈","일정","할 일","기록장","자료실"]],["학생",["학생","등록","상담","보고·안내","연락처·발송 이력"]],["수업",["수업","출결","보강","클래스","시간표"]],["학습",["라이브러리","진도","학습기록","루틴","시험·성적"]],["재무",["수강료","청구·결제","손익"]],["직원",["직원","근무·휴가"]],["설정",["기준 정보","청구 항목","알림","권한","DB 관리","휴지통"]],["매뉴얼",["처음 쓰기","매일 하는 일","학부모 안내","관리자"]]], OWNER={"1,0":"stu","1,1":"enr","0,0":"dash","4,2":"dash","2,3":"cls","0,1":"sched","2,1":"att","6,0":"base","6,1":"bitem","6,2":"set","6,3":"set","6,4":"set","6,5":"set","7,0":"man","7,1":"man","7,2":"man","7,3":"man","0,2":"todo","0,3":"note","0,4":"files","1,2":"consult","1,3":"report","1,4":"sends","2,0":"lesson","2,2":"makeup","2,4":"tt","3,0":"lib","3,1":"prog","3,2":"slog","3,3":"routine","3,4":"exam","4,0":"fee","4,1":"bill","5,0":"staff","5,1":"leave"};
 let G={}; try{G=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){G={};}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G));}catch(e){}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -652,7 +667,7 @@ input[type=checkbox],input[type=radio]{transition:background-color .15s,border-c
 .g-aca,.g-btn,.g-pri,.g-card{transition:background-color .15s,border-color .15s,box-shadow .2s,transform .2s ${E_OUT}}
 .g-aca:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(31,30,27,.08)}
 .g-aca:active,.g-btn:active,.g-pri:active{transform:scale(.98)}
-#out>div:first-child{transition:grid-template-columns .22s ${E_STD}}
+html[data-mo-grid] #out>div:first-child{transition:grid-template-columns .22s ${E_STD}}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}
 `;
   (D.head || D.documentElement).appendChild(css);
@@ -665,6 +680,9 @@ input[type=checkbox],input[type=radio]{transition:background-color .15s,border-c
     const t = e && e.target && e.target.closest && e.target.closest('button,[role=button],[role=menuitem],[style*="cursor:pointer"]');
     lastLab = e && e.type === 'keydown' ? (e.key === 'Enter' ? '저장' : '') : t ? ((t.getAttribute('aria-label') || '') + ' ' + t.textContent).slice(0, 80) : ''; };
   D.addEventListener('pointerdown', act, true); D.addEventListener('keydown', act, true);
+  /* 틀 칸 폭(서브 메뉴 · 채팅)은 사람이 그 단추를 눌렀을 때만 미끄러짐 — 보조창이 열리며 저절로 접힐 때는 보조창과 한 번에(대표 261209 "보조창 켜질 때마다 튐") */
+  let gT = 0; const gridGo = (e) => { const t = e && e.target && e.target.closest && e.target.closest('[aria-label^="서브 메뉴"],[aria-label^="채팅"],[aria-label="전체 스레드 보기"],aside[aria-label*="채팅"]'); if (!t) return; D.documentElement.setAttribute('data-mo-grid', '1'); clearTimeout(gT); gT = setTimeout(() => D.documentElement.removeAttribute('data-mo-grid'), 600); };
+  D.addEventListener('pointerdown', gridGo, true); D.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') gridGo(e); }, true);
   W.addEventListener('message', (e) => { if (e.data && e.data.hada && (e.data.goto || e.data.act)) lastAct = performance.now(); });
   const fresh = () => performance.now() - lastAct < 900 && performance.now() - born > 500;
 

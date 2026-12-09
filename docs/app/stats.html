@@ -1048,7 +1048,7 @@ let active=false, lastKey=null, lastAt=null, atT=null, atMsg=null;
 const sendAt=()=>{ clearTimeout(atT); atT=null; if(atMsg){ const m=atMsg; atMsg=null; send(m); } };
 /* 학생 표의 [학생 현황] 탭(5) = 차트 화면 stats 로 넘김, 차트 화면의 다른 탭 = 학생 표로 돌아감 */
 const CH=(st)=>st.rs+','+st.ss==='1,0' && (ID==='stats' || st.stab===5);
-const mark=()=>{ if(ID==='frame'){ document.body.dataset.built='1'; return; } /* 기본 틀 표준 페이지: 메뉴와 상관없이 늘 보임 */ const st=comp.state, ch=CH(st), k=st.rs+','+st.ss+(ch?':c':''), own=ch?'stats':OWNER[st.rs+','+st.ss];
+const mark=()=>{ if(ID==='frame'||ID==='cal'){ document.body.dataset.built='1'; return; } /* 기본 틀 · 캘린더 표준 페이지: 메뉴와 상관없이 늘 보임(cal은 대표 확인 뒤 일정 메뉴로) */ const st=comp.state, ch=CH(st), k=st.rs+','+st.ss+(ch?':c':''), own=ch?'stats':OWNER[st.rs+','+st.ss];
   document.body.dataset.built = own===ID ? '1' : (own ? '2' : '0');
   if(active && own && own!==ID && k!==lastKey){ const sync={}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); if(own==='stats'){ try{ const L=[...document.querySelectorAll('[data-tabl] [role="tab"]')].map(t=>t.textContent.trim().split(' ').filter(Boolean).join(' ')); if(L.length===7) sync.stuTL=L; }catch(e){} } send({go:own, rs:st.rs, ss:st.ss, sync}); }
   if(active && own===ID){ const loc=locOf(), at=k+'?'+loc; if(at!==lastAt){ lastAt=at; atMsg={at:k, loc, rs:st.rs, ss:st.ss, stab:st.stab}; clearTimeout(atT); atT=setTimeout(sendAt,120); } }   /* 뒤로가기·주소용: 지금 메뉴와 '어디'를 틀에 알림 */
@@ -1160,7 +1160,7 @@ input[type=checkbox],input[type=radio]{transition:background-color .15s,border-c
 .g-aca,.g-btn,.g-pri,.g-card{transition:background-color .15s,border-color .15s,box-shadow .2s,transform .2s ${E_OUT}}
 .g-aca:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(31,30,27,.08)}
 .g-aca:active,.g-btn:active,.g-pri:active{transform:scale(.98)}
-#out>div:first-child{transition:grid-template-columns .22s ${E_STD}}
+html[data-mo-grid] #out>div:first-child{transition:grid-template-columns .22s ${E_STD}}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}
 `;
   (D.head || D.documentElement).appendChild(css);
@@ -1173,6 +1173,9 @@ input[type=checkbox],input[type=radio]{transition:background-color .15s,border-c
     const t = e && e.target && e.target.closest && e.target.closest('button,[role=button],[role=menuitem],[style*="cursor:pointer"]');
     lastLab = e && e.type === 'keydown' ? (e.key === 'Enter' ? '저장' : '') : t ? ((t.getAttribute('aria-label') || '') + ' ' + t.textContent).slice(0, 80) : ''; };
   D.addEventListener('pointerdown', act, true); D.addEventListener('keydown', act, true);
+  /* 틀 칸 폭(서브 메뉴 · 채팅)은 사람이 그 단추를 눌렀을 때만 미끄러짐 — 보조창이 열리며 저절로 접힐 때는 보조창과 한 번에(대표 261209 "보조창 켜질 때마다 튐") */
+  let gT = 0; const gridGo = (e) => { const t = e && e.target && e.target.closest && e.target.closest('[aria-label^="서브 메뉴"],[aria-label^="채팅"],[aria-label="전체 스레드 보기"],aside[aria-label*="채팅"]'); if (!t) return; D.documentElement.setAttribute('data-mo-grid', '1'); clearTimeout(gT); gT = setTimeout(() => D.documentElement.removeAttribute('data-mo-grid'), 600); };
+  D.addEventListener('pointerdown', gridGo, true); D.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') gridGo(e); }, true);
   W.addEventListener('message', (e) => { if (e.data && e.data.hada && (e.data.goto || e.data.act)) lastAct = performance.now(); });
   const fresh = () => performance.now() - lastAct < 900 && performance.now() - born > 500;
 
