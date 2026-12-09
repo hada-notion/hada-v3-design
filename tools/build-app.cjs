@@ -566,8 +566,9 @@ if(SRV){
 }
 window.hadaResetScreen=()=>{ Object.keys(localStorage).filter(k=>k.indexOf('hada-v3-screen')===0||k===CKEY||k==='hada-v3-enr').forEach(k=>localStorage.removeItem(k)); location.reload(); };
 gEl.addEventListener('click',e=>{const t=e.target.closest('[data-g]'); if(!t) return; const a=t.dataset.g;
-  if(a==='login'&&SRV){ if(S.busy) return; S.err=''; S.busy=true; paint(); SRV.login().then(r=>{ if(r&&r.error){ S.busy=false; S.err=LERR.net; paint(); } },()=>{ S.busy=false; S.err=LERR.net; paint(); }); return; }   // 구글로 넘어갔다가 이 주소로 돌아옴 → srvBoot
-  if(a==='login'){ if(S.busy) return; S.err=''; S.busy=true; paint(); setTimeout(()=>{S.busy=false; if(S.res!=='ok'){S.err=LERR[S.res]; paint(); return;} G.user='example@hada.test'; save(); phPause=Date.now()+4000; paint();},600); }
+  const busyUI=()=>{ const b=gEl.querySelector('[data-g=login] span'); if(b) b.textContent='로그인하는 중…'; const e=gEl.querySelector('.g-err'); if(e) e.remove(); };   /* 화면을 다시 그리지 않음 */
+  if(a==='login'&&SRV){ if(S.busy) return; S.err=''; S.busy=true; busyUI(); SRV.login().then(r=>{ if(r&&r.error){ S.busy=false; S.err=LERR.net; paint(); } },()=>{ S.busy=false; S.err=LERR.net; paint(); }); return; }   // 구글로 넘어갔다가 이 주소로 돌아옴 → srvBoot
+  if(a==='login'){ if(S.busy) return; S.err=''; S.busy=true; busyUI(); setTimeout(()=>{S.busy=false; if(S.res!=='ok'){S.err=LERR[S.res]; paint(); return;} G.user='example@hada.test'; save(); phPause=Date.now()+4000; paint();},600); }
   if(a==='logout') logout();
   if(a==='prof'){ S.prof=!S.prof; paint(); if(S.prof){ const f=gEl.querySelector('.g-mi'); if(f) f.focus(); } }
   if(a==='profx'){ S.prof=false; paint(); }
