@@ -898,10 +898,10 @@ main div[style*="gap:20px;padding:6px 0"] span{white-space:nowrap}
 <button type="button" class="aico" onClick="{{aIco.pick}}" aria-label="{{aIco.tip}}" title="{{aIco.tip}}" style="width:48px;height:48px;flex:none;box-sizing:border-box;border:0;border-radius:10px;background:{{aIco.bg}};color:{{aIco.ink}};display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;cursor:{{aIco.cur}};font-family:inherit"><sc-if value="{{aIco.imgOn}}" hint-placeholder-val="{{ false }}"><img src="{{aIco.img}}" alt="" style="width:100%;height:100%;object-fit:cover"></sc-if><sc-if value="{{aIco.dOn}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{aIco.d}}"></path></svg></sc-if><sc-if value="{{aIco.tOn}}" hint-placeholder-val="{{ true }}"><span style="font-size:18px;font-weight:700">{{aIco.t}}</span></sc-if></button>
 <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
 <div style="display:flex;align-items:flex-start;gap:8px;min-width:0;min-height:36px">
-<sc-if value="{{ah.tView}}" hint-placeholder-val="{{ true }}"><span class="ier" data-act="0" data-ierow="name" onClick="{{ah.tGo}}" title="{{ah.tTip}}" style="min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;font-size:20px;font-weight:700;line-height:1.4;cursor:{{ah.tCur}};border-radius:6px;padding:4px;margin:0 -4px">{{ah.title}}</span></sc-if>
+<sc-if value="{{ah.tView}}" hint-placeholder-val="{{ true }}"><span class="ier" data-act="0" data-ierow="name" onClick="{{ah.tGo}}" title="{{ah.tTip}}" style="flex:0 0 auto;max-width:calc(100% - 32px);min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;font-size:20px;font-weight:700;line-height:1.4;cursor:{{ah.tCur}};border-radius:6px;padding:4px;margin:0 -4px">{{ah.title}}</span></sc-if>
 <sc-if value="{{ah.tEdOn}}" hint-placeholder-val="{{ false }}"><input type="text" class="nwi" data-ierow="name" data-nwk="1" aria-label="이름" maxlength="20" value="{{ah.tV}}" onInput="{{ah.tIn}}" onKeyDown="{{ah.tKey}}" style="flex:1;font-size:20px;font-weight:700;line-height:1.4;height:36px;box-sizing:border-box;padding:0 6px;margin:0 -6px;border:1px solid #CFCCC5;border-radius:6px;font-family:inherit;color:#1F1E1B;outline:0;min-width:0"></sc-if>
 <sc-if value="{{ah.nwOn}}" hint-placeholder-val="{{ false }}"><span data-nw="1" style="flex:1;min-width:0;display:flex"><input type="text" class="nwn" data-nwname="1" data-err="{{ah.nwErr}}" aria-label="이름 (필수)" maxlength="20" value="{{ah.nwV}}" onInput="{{ah.nwIn}}" onBlur="{{ah.nwBlur}}" onKeyDown="{{ah.nwKey}}" placeholder="{{ah.nwPh}}" style="flex:1;min-width:0;box-sizing:border-box;border:0;outline:0;padding:0;margin:0;height:32px;font-size:20px;font-weight:700;line-height:28px;font-family:inherit;color:#1F1E1B;background:transparent;border-bottom:{{ah.nwLine}}"></span></sc-if>
-<sc-if value="{{ah.bOn}}" hint-placeholder-val="{{ true }}"><span title="{{ah.bTip}}" aria-label="상태 {{ah.bT}}" style="flex:none;margin-top:6px;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:12px;background:{{ah.bBg}};font-size:12px;font-weight:700;color:{{ah.bInk}};white-space:nowrap"><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:{{ah.bInk}}"></span>{{ah.bT}}</span></sc-if>
+<sc-if value="{{ah.bOn}}" hint-placeholder-val="{{ true }}"><span title="{{ah.bTip}}" aria-label="상태 {{ah.bT}}" data-abadge="1" style="flex:0 1000 auto;min-width:24px;box-sizing:border-box;overflow:hidden;margin-top:6px;display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:12px;background:{{ah.bBg}};font-size:12px;font-weight:700;color:{{ah.bInk}};white-space:nowrap"><span aria-hidden="true" style="flex:none;width:8px;height:8px;border-radius:50%;background:{{ah.bInk}}"></span><span style="min-width:0;overflow:hidden;margin-left:5px">{{ah.bT}}</span></span><!-- 보조창이 좁아지면 제목이 줄바꿈되기 전에 상태 배지가 먼저 줄어 원(점)만 남음 — 제목은 줄지 않고 최대 폭 = 칸 − 32(배지 원 24 + 간격 8), 배지만 shrink — 배지가 원이 된 뒤에야 제목이 줄바꿈, 배지 최소 24px(대표 261210) --></sc-if>
 </div>
 <div style="font-size:13px;line-height:20px;color:#6B6962;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ah.info}}</div>
 <sc-if value="{{ah.errOn}}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;color:#9B2C20"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3 2 21h20L12 3z"></path><path d="M12 10v5M12 18h.01"></path></svg>{{ah.errT}}</div></sc-if>
@@ -3482,8 +3482,8 @@ class Component extends DCLogic {
 
   // ○수강관리 — 표준 표 페이지(261210 대표 "전부 옮기고"): 기본 틀 + 공용 표 + 메뉴 명세(tools/db-specs.cjs "enr"의 탭 · 열을 그대로). 데이터 = 예시 + 브라우저 저장(lx)
   //   tools/std/mkplain.cjs가 명세를 읽어 이 자리를 채움 — 명세를 고치면 다시 돌린다. 시제품은 줄이 비어 있고(서버에 연결하며 채움) 줄 추가 · 고치기 · 탭 옮기기 · 삭제 · 복제는 공용 표가 한다.
-  PS() { return {"id":"enr","title":"수강관리","noun":"등록","unit":"건","tn":"학생","tabs":["수강 중","예정","보류","종료"],"rows":[],"tabCols":null,"cols":[{"name":"클래스","key":"c0","ro":false,"type":"sel"},{"name":"등록일","key":"c1","ro":false,"type":"date"},{"name":"종료일","key":"c2","ro":false,"type":"date"},{"name":"보류","key":"c3","ro":false,"type":"sel"}]}; }
-  SPEC() { return this._spec || (this._spec = (() => { const P = this.PS(), CS = (c) => Object.assign({ name: c.name, type: c.type, get: (r) => r[c.key], ph: c.name }, c.ro ? {} : { key: c.key }), C = ['#1E6B3A', '#2349A3', '#8A4A0B', '#6B6962', '#5B3499'];
+  PS() { return {"id":"enr","title":"수강관리","noun":"등록","unit":"건","tn":"학생","tabs":["수강 중","예정","보류","종료"],"rows":[],"tabCols":null,"cols":[{"name":"클래스","key":"c0","ro":false,"type":"sel"},{"name":"등록일","key":"c1","ro":false,"type":"date"},{"name":"종료일","key":"c2","ro":false,"type":"date"},{"name":"보류","key":"c3","ro":false,"type":"sel"},{"name":"수강 시간","key":"c4","ro":true,"type":"text"}]}; }
+  SPEC() { return this._spec || (this._spec = (() => { const P = this.PS(), CS = (c) => { const o = Object.assign({ name: c.name, type: c.type, get: (r) => r[c.key], ph: c.name }, c.ro ? {} : { key: c.key }); if (this.plOpts) Object.defineProperty(o, 'opts', { enumerable: true, get: () => this.plOpts(c.name) || undefined }); return o; }, C = ['#1E6B3A', '#2349A3', '#8A4A0B', '#6B6962', '#5B3499'];
     return {
     noun: P.noun, unit: P.unit, tn: P.tn,
     aside: { label: P.noun + ' 상세 서랍', tabs: ['정보'], em: () => null, head: (r) => ({ info: [r.status].concat(P.cols.slice(0, 2).map((c) => r[c.key]).filter(Boolean)) }), blocks: (r, c) => this.plBlocks(r, c) },
@@ -3501,13 +3501,13 @@ class Component extends DCLogic {
     },
     print: { sens: /$^/, warn: '', sub: (d) => [d.status].concat(P.cols.slice(0, 2).map((c) => d[c.key]).filter(Boolean)), boxes: [['info', '기본 정보']],
       detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['상태', d.status]].concat(P.cols.map((c) => [c.name, d[c.key]])).map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] },
-    rowMenu: (r) => P.tabs.filter((t) => t !== r.status).map((t) => ({ label: t + '(으)로 옮기기', sub: '', d: 'M5 12h14M12 5l7 7-7 7', pick: () => this.plMove(r, t) })),
-    rowAct: () => {},
+    rowMenu: (r, go) => this.plRowMenu ? this.plRowMenu(r, go) : P.tabs.filter((t) => t !== r.status).map((t) => ({ label: t + '(으)로 옮기기', sub: '', d: 'M5 12h14M12 5l7 7-7 7', pick: () => this.plMove(r, t) })),
+    rowAct: (act, names, LX, D, who, R) => this.plRowAct ? this.plRowAct(act, names, LX, D, who, R) : null,
     cols: P.cols.map(CS),
     xcols: [],
     list: { pre: '', badge: () => null }
   }; })()); }
-  plData0() { const P = this.PS(); if (this.srcData0) return this.srcData0().map((x) => Object.assign({ k0: x.k0, name: x.name, status: x.status }, Object.fromEntries(P.cols.map((c) => [c.key, (x.f || {})[c.name] == null ? "" : (x.f || {})[c.name]])))); return (P.rows || []).map((a, i) => Object.assign({ k0: 'r' + i, name: a[0], status: a[1] }, Object.fromEntries(P.cols.map((c, j) => [c.key, a[j + 2] == null ? '' : a[j + 2]])))); }
+  plData0() { const P = this.PS(); if (this.srcData0) return this.srcData0().map((x) => Object.assign({ k0: x.k0, name: x.name, status: x.status }, x.x || {}, Object.fromEntries(P.cols.map((c) => [c.key, (x.f || {})[c.name] == null ? "" : (x.f || {})[c.name]])))); return (P.rows || []).map((a, i) => Object.assign({ k0: 'r' + i, name: a[0], status: a[1] }, Object.fromEntries(P.cols.map((c, j) => [c.key, a[j + 2] == null ? '' : a[j + 2]])))); }
   plData() {
     const X = this.state.lx || {}, del = X.del || {}, ED = X.ed || {}, MV = X.mv || {}, D = this.plData0(), P = this.PS();
     (X.add || []).forEach((a) => D.push(Object.assign({ status: P.tabs[0] }, a))); this.dupFix(D, X);
@@ -3533,28 +3533,82 @@ class Component extends DCLogic {
     this.setState({ lx: LX, ed: null }); this.notice(o.name + ' 정보를 저장했습니다', before); }
   // 보조창 블록 = 공용 부품: 속성 묶음(기본 정보 — 열 전부, 누르면 표 칸 고치기)
   plBlocks(r, c) { const P = this.SPEC(), TC = (P.tabs.find((x) => x.status === r.status) || {}).cols || P.cols;
-    return { secs: this.asSecs([{ title: '기본 정보', rows: TC.filter((col) => col.name !== P.tn).map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 1) }; }
+    return { secs: this.asSecs([{ title: '기본 정보', rows: TC.filter((col) => col.name !== P.tn).map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }; }
   // ●수강관리
 
+  // ── 공용 시간표 저장 (tools/tt-store.js) — 수업 > 클래스(gen-class)와 수업 > 시간표(gen-db "tt")가 같이 씀 ──
+  // 대표 261208 "수업 > 시간표 표와 클래스 시간표가 같은 저장을 쓰게". 브라우저 저장 두 곳(같은 출처라 두 화면이 함께 읽음):
+  //  hada-v3-tt  = { v:1, L:[{ k, cls(클래스 처음 이름), day, s, e, room, from, to }] } — 시간표 줄 원본(한 줄 = 한 요일 수업)
+  //  hada-v3-cls = { 클래스 처음 이름: 지금 이름 } — 클래스 화면이 쓰고, 시간표·등록 화면이 이름을 따라 보여 줌
+  // 한 화면이 바꾸면 다른 화면은 storage 알림으로 다시 그림. 되돌리기는 바꾸기 전 줄 목록을 되돌리기 판(lx.__tt)에 실어 보냄.
+  ttDef() {
+    const L = [];
+    return L;
+  }
+  ttLS(k) { try { return typeof localStorage !== 'undefined' ? localStorage.getItem(k) : null; } catch (e) { return null; } }
+  ttListen() {
+    if (this._ttOn || typeof window === 'undefined' || !window.addEventListener) return; this._ttOn = true;
+    window.addEventListener('storage', (e) => { if (e.key === 'hada-v3-tt' || e.key === 'hada-v3-cls') this.setState({ ttRev: (this.state.ttRev || 0) + 1 }); });
+  }
+  ttL() {
+    this.ttListen(); const raw = this.ttLS('hada-v3-tt');
+    if (raw !== this._ttRaw) { this._ttRaw = raw; let o = null; try { o = JSON.parse(raw || 'null'); } catch (e) {} this._ttC = o && o.v === 1 && Array.isArray(o.L) ? o.L : this.ttDef(); }
+    return this._ttC.map((x) => Object.assign({}, x));
+  }
+  ttSave(L) { const raw = JSON.stringify({ v: 1, L }); try { localStorage.setItem('hada-v3-tt', raw); } catch (e) {} this._ttRaw = null; }
+  ttNewK() { this._ttSeq = (this._ttSeq || 0) + 1; return 'n' + Date.now().toString(36) + this._ttSeq; }
+  // 클래스 이름 표: 처음 이름 → 지금 이름(없으면 처음 이름 그대로)
+  clsNames() { let o = null; try { o = JSON.parse(this.ttLS('hada-v3-cls') || 'null'); } catch (e) {} return o && typeof o === 'object' ? o : {}; }
+  clsNm(k0) { const N = this.clsNames(); return N[k0] || k0; }
+  clsK0(name) { const N = this.clsNames(), k = Object.keys(N).find((x) => N[x] === name); return k || name; }
+  // 되돌리기로 돌아온 판에 실린 시간표(lx.__tt)를 저장에 되돌림 — 그리기 중이라 state를 바로 고침
+  ttUndoIn() { const X = this.state.lx; if (!X || !X.__tt) return; const L = X.__tt, lx = Object.assign({}, X); delete lx.__tt; this.state.lx = lx; this.ttSave(L); }
+  ttStatus(from, to) { const T = this.today(); if (from && from > T) return '예정'; if (to && to < T) return '끝남'; return '적용 중'; }
+
   // ── 수강관리 덧붙임: 줄 원본 = 등록 공용 저장(hada-v3-enr · 학생 보조창 등록 탭과 클래스 재원 명단이 같은 것을 읽음). 고치기 · 복제 · 삭제 · 추가는 이 화면 판(lx)에 얹혔다가 알림(notice) 때 공용 저장으로 옮겨짐 ──
-  //   줄 = 등록 한 건(학생 × 클래스 × 기간). 이름 칸 = 학생. 칸 키: c0 클래스 · c1 등록일 · c2 종료일 · c3 보류. 상태는 날짜로 저절로(보류 켬 → 보류 · 시작일 비움/오늘 뒤 → 예정 · 종료일 지남 → 종료)
+  //   줄 = 등록 한 건(학생 × 클래스 × 기간). 이름 칸 = 학생. 칸 키: c0 클래스 · c1 등록일 · c2 종료일 · c3 보류 · c4 수강 시간(계산, 읽기만). 상태는 날짜로 저절로(보류 켬 → 보류 · 시작일 비움/오늘 뒤 → 예정 · 종료일 지남 → 종료)
+  //   줄 열쇠 x.slots = 이 등록이 다니는 시간표 줄(저장 이름 enrollment_slots) — 비면 클래스 모든 시간. 클래스는 저장에 열쇠(clsK0)로, 화면에는 지금 이름(clsNm)으로
   enrSt2(s, e, hold) { const T = this.today(); if (hold) return '보류'; if (!s || s > T) return '예정'; if (e && e < T) return '종료'; return '수강 중'; }
   enrStore() { let X = {}; try { X = JSON.parse(localStorage.getItem('hada-v3-enr') || '{}') || {}; } catch (e) { X = {}; } return X; }
+  enrSlotsOf(cls) { const k0 = this.clsK0(cls || ''); return this.ttL().filter((x) => x.cls === k0 && !(x.to && x.to < this.today())); }
+  enrSlotText(r) { const L = this.enrSlotsOf(r.c0), sel = (r.slots || []).map((x) => x.timetable_id), got = L.filter((x) => sel.includes(x.k)), lab = (x) => x.day + ' ' + x.s;
+    if (!L.length) return ''; return got.length ? got.map(lab).join(' · ') : '클래스 모든 시간(' + L.map(lab).join(' · ') + ')'; }
+  plOpts(a) {
+    if (a === '클래스') return Object.values(this.clsNames());
+    if (a === '보류') return ['켬'];
+    if (a !== '학생') return null;
+    let add = []; try { const o = JSON.parse(localStorage.getItem('hada-v3-screen-stu') || 'null'); add = (((o || {}).s || {}).lx || {}).add || []; } catch (e) { add = []; }
+    return add.map((x) => String(x.name || '').trim()).concat(((this.enrStore().lx || {}).bx || []).map((a) => (a.f || {})['학생'])).filter(Boolean).filter((x, i, L) => L.indexOf(x) === i);
+  }
   srcData0() {
     const X = (this.enrStore().lx || {}), ED = X.ed || {}, del = X.del || {}, end = X.end || {}, R = (X.bx || []);
     return R.map((a) => { const o = ED[a.name], f = Object.assign({}, a.f || {}, (o && o.f) || {}); if (end[a.name]) f['종료일'] = end[a.name]; return { k0: a.name, f }; }).filter((r) => !del[r.k0])
-      .map((r) => ({ k0: r.k0, name: r.f['학생'] || '', status: this.enrSt2(r.f['등록일'], r.f['종료일'], r.f['보류'] === '켬'), f: { '클래스': r.f['클래스'] || '', '등록일': r.f['등록일'] || '', '종료일': r.f['종료일'] || '', '보류': r.f['보류'] || '' } }));
+      .map((r) => ({ k0: r.k0, name: r.f['학생'] || '', status: this.enrSt2(r.f['등록일'], r.f['종료일'], r.f['보류'] === '켬'), x: { slots: Array.isArray(r.f.enrollment_slots) ? r.f.enrollment_slots : [] }, f: { '클래스': r.f['클래스'] ? this.clsNm(r.f['클래스']) : '', '등록일': r.f['등록일'] || '', '종료일': r.f['종료일'] || '', '보류': r.f['보류'] || '' } }));
   }
-  plPost(r) { return Object.assign({}, r, { status: this.enrSt2(r.c1, r.c2, r.c3 === '켬') }); }
+  plPost(r) { const q = Object.assign({}, r, { status: this.enrSt2(r.c1, r.c2, r.c3 === '켬') }); q.c4 = this.enrSlotText(q); return q; }
+  // 줄 메뉴: 종료하기(오늘이 마지막 수업 날) · 보류 두기/풀기 · 수강 시간 고르기(클래스 시간표 줄 켜기/끄기, 모두 켜짐이면 '클래스 모든 시간')
+  plRowMenu(r, go) {
+    const stp = (e) => { if (e && e.stopPropagation) e.stopPropagation(); }, L = [], live = r.status === '수강 중' || r.status === '예정';
+    const setR = (patch, msg) => { const S = this.state, before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), k = this.rowKey(r);
+      LX.ed = Object.assign({}, LX.ed || {}, { [k]: Object.assign({}, (LX.ed || {})[k] || {}, { name: r.name }, patch) }); this.setState({ lx: LX, mm: null }); this.notice(msg, before); };
+    if (live) L.push({ label: '종료하기', sub: '오늘이 마지막 수업 날', d: 'M5 12h14M12 5l7 7-7 7', pick: (e) => { stp(e); setR({ c2: this.today() }, r.name + ' · 종료일을 오늘로 정했습니다'); } });
+    if (r.status !== '종료') L.push({ label: r.c3 === '켬' ? '보류 풀기' : '보류로 두기', sub: '', d: 'M10 4H6v16h4zM18 4h-4v16h4z', pick: (e) => { stp(e); setR({ c3: r.c3 === '켬' ? '' : '켬' }, r.name + (r.c3 === '켬' ? ' · 등록 보류를 풀었습니다' : ' · 등록 보류로 두었습니다')); } });
+    if (r.status !== '종료') this.enrSlotsOf(r.c0).forEach((x, i, A) => { const sel = (r.slots || []).map((s) => s.timetable_id), cur = sel.length ? sel : A.map((a) => a.k), on = cur.includes(x.k);
+      L.push({ label: (on ? '수강 시간 빼기 · ' : '수강 시간 넣기 · ') + x.day + ' ' + x.s + '–' + x.e, sub: (x.room || ''), d: 'M12 8v4l3 3M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0', pick: (e) => { stp(e);
+        const nx = on ? cur.filter((k) => k !== x.k) : cur.concat([x.k]); if (!nx.length) { this.flash('수강 시간은 하나 이상 남겨야 합니다'); return; }
+        setR({ slots: nx.length === A.length ? [] : nx.map((k) => ({ timetable_id: k, valid_from: '', valid_to: '' })) }, r.name + ' · 수강 시간을 ' + (nx.length === A.length ? '클래스 모든 시간' : nx.length + '개') + '으로 정했습니다'); } }); });
+    return L.map((m) => Object.assign({ sep: false, ink: '#1F1E1B' }, m));
+  }
   enrFlush() {
     const X = this.state.lx || {}; if (!Object.keys(X.ed || {}).length && !(X.dup || []).length && !(X.add || []).length && !Object.keys(X.del || {}).length) return;
     const S = this.enrStore(), SX = S.lx || {}, seen = {}, bx = this.plData().map((r) => { let k = r.k0 || ''; if (!k || seen[k]) k = (r.name || '학생') + ' · ' + (r.c0 || '클래스') + ' · ' + Math.random().toString(36).slice(2, 6); seen[k] = 1;
-      return { name: k, f: { '학생': r.name || '', '클래스': r.c0 || '', '등록일': r.c1 || '', '종료일': r.c2 || '', '보류': r.c3 || '' } }; });
+      return { name: k, f: { '학생': r.name || '', '클래스': r.c0 ? this.clsK0(r.c0) : '', '등록일': r.c1 || '', '종료일': r.c2 || '', '보류': r.c3 || '', enrollment_slots: r.slots || [] } }; });
     try { localStorage.setItem('hada-v3-enr', JSON.stringify({ lx: Object.assign({}, SX, { bx, ed: {}, del: {}, end: {}, dup: [] }) })); } catch (e) {}
     this.setState({ lx: Object.assign({}, X, { ed: {}, dup: [], add: [], del: {} }) });
   }
   notice(t, undo, ms) {
     this.enrFlush();
+    if (undo) { this._undo = this._undo || []; this._undo.push({ lx: undo }); this._redo = []; }   /* 공용 엔진 notice와 같이 Ctrl+Z 목록에 */
     this.setState({ nt: { t, undo: undo || null } }); if (typeof setTimeout === 'undefined') return; clearTimeout(this._ntT); this._ntT = setTimeout(() => this.setState({ nt: null }), ms || 5000); if (this._ntT && this._ntT.unref) this._ntT.unref();
   }
 
