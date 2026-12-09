@@ -451,6 +451,9 @@ window.addEventListener('message',e=>{ const m=e.data; if(!m||!m.hada||!m.from) 
 window.addEventListener('popstate',e=>{ const h=e.state; if(h&&h.hada&&IDS.indexOf(h.id)>=0){ goRoute({id:h.id, rs:h.rs, ss:h.ss, loc:h.loc!=null?h.loc:((h.k==='2,0'&&h.stab!=null)?'stab='+h.stab:'')}); return; } goRoute(routeOf(location.hash)||HOME()); });   // 주소 창을 직접 고쳐도 여기로(잘못되면 첫 화면)
 // 관 선택(C-S02): 로그인 뒤 관이 여러 개일 때만(하나면 paint에서 바로 들어감). 고른 관을 모든 화면 틀의 관 칸(cur)으로 넘김. -1 = 전체 관
 const PH={0:${JSON.stringify(PHOTOS.uri(PHOTOS.main))},1:${JSON.stringify(PHOTOS.uri(PHOTOS.second))}};   // 관 번호 → 외관 사진(없는 관은 파랑 바탕)
+/* 관 고르기 화면 깜빡임(대표 261210): 사진이 data 글 160KB로 들어 있어 화면을 그릴 때마다 풀리느라 잠깐 파랑 바탕만 보였음 → 처음에 한 번 blob 주소로 바꾸고 미리 풀어 둠(바뀐 사진은 새로 만듦). 아직 안 풀렸으면 data 글 그대로 */
+const PHB={}, phUrl=(k)=>{ const d=PH[k]; if(!d) return ''; const c=PHB[k]; if(c&&c.d===d) return c.u||d; if(!c||c.d!==d){ PHB[k]={d,u:''}; const im=new Image(); im.src=d; if(im.decode) im.decode().catch(()=>{}); try{ fetch(d).then(r=>r.blob()).then(b=>{ const u=URL.createObjectURL(b), i2=new Image(); i2.src=u; const ok=()=>{ if(PHB[k]&&PHB[k].d===d) PHB[k].u=u; }; if(i2.decode) i2.decode().then(ok,ok); else ok(); }).catch(()=>{}); }catch(x){} } return d; };
+Object.keys(PH).forEach(k=>phUrl(k));
 const PH0=Object.assign({},PH); Object.assign(PH,G.phOwn||{});   // 시제품: 올린 사진은 이 브라우저에만(실제: 서버 저장소 + 관 정보 '외관 사진' 칸)
 let BRS=[[0,'본관','','#E1EAFB','#2349A3'],[1,'2관','','#DDF1E3','#1E6B3A'],[-1,'전체 관','모든 관 합계','#EFEEEB','#2E2D29']];
 const d=new Date(), TODAY=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -515,7 +518,7 @@ function paint(){
   }
   const last=G.lastBr==null?0:G.lastBr; const list=BRS.slice().sort((a,b)=>(b[0]===last)-(a[0]===last));
   const phs=BRS.filter(b=>PH[b[0]]); if(phs.length&&!phs.some(b=>b[0]===S.ph)) S.ph=(phs.find(b=>b[0]===last)||phs[0])[0];
-  gEl.innerHTML='<div class="g-split"><aside class="g-hero'+(phs.length?' g-photo':'')+'">'+phs.map(b=>'<div class="g-ph'+(b[0]===S.ph?' on':'')+'" data-ph="'+b[0]+'" style="background-image:url(&quot;'+PH[b[0]]+'&quot;)"></div>').join('')+(phs.length?'<div class="g-shade"></div>':'')+phBtn()+'<div class="g-logo">'+LOGO+'</div><div class="g-pitch"><div class="g-hi">'+esc(G.name||'사용자')+'님, 어서 오세요</div><div class="g-h1">하다학원</div>'+
+  gEl.innerHTML='<div class="g-split"><aside class="g-hero'+(phs.length?' g-photo':'')+'">'+phs.map(b=>'<div class="g-ph'+(b[0]===S.ph?' on':'')+'" data-ph="'+b[0]+'" style="background-image:url(&quot;'+phUrl(b[0])+'&quot;)"></div>').join('')+(phs.length?'<div class="g-shade"></div>':'')+phBtn()+'<div class="g-logo">'+LOGO+'</div><div class="g-pitch"><div class="g-hi">'+esc(G.name||'사용자')+'님, 어서 오세요</div><div class="g-h1">하다학원</div>'+
   '<div class="g-stats"><div class="g-stat"><b>'+BRS.filter(b=>b[0]>=0).length+'</b><span>관</span></div>'+''+'</div></div><div class="g-bot"><div class="g-foot">하다랩 · 학원관리</div>'+(phs.length?'<div class="g-cap"><span class="g-capt">'+esc((BRS.find(b=>b[0]===S.ph)||[])[1]||'')+' 외관</span><span class="g-dots">'+phs.map(b=>'<i class="'+(b[0]===S.ph?'on':'')+'" data-ph="'+b[0]+'"></i>').join('')+'</span></div>':'')+'</div></aside>'+
   '<div class="g-side"><span class="g-tag">관 선택 · 관이 여러 개일 때만 (하나면 건너뜀)</span>'+
   '<div style="width:440px;display:flex;flex-direction:column;gap:16px"><div><div class="g-nar" style="font-size:13px;font-weight:500;color:#6B6962;margin-bottom:4px">하다학원</div><div style="font-size:22px;font-weight:700">어느 관으로 들어갈까요?</div><div style="font-size:13px;color:#6B6962;margin-top:4px">마지막으로 쓴 관이 맨 위에 옵니다.</div></div>'+
