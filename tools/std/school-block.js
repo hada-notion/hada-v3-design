@@ -12,7 +12,7 @@
       { label: '고등학교', status: '고등학교', color: '#1E6B3A', empty: { how: '고등학교가 없습니다 — 학교 등록은 관리자가 합니다', go: [] } }],
     perm: {
       make: { v: '불가', why: '학교 등록 · 학교 검색 연결은 관리자가 합니다(모든 관이 함께 쓰는 표)' },
-      edit: { v: '불가', why: "'학교'는 모든 관이 함께 쓰는 표 — 관리자만 고침" },
+      edit: { v: '불가', why: "'학교'는 모든 관이 함께 쓰는 표 — 관리자만 수정됨" },
       trash: { v: '불가', why: '사용 중지는 관리자만' }, trashKind: 'disable' },
     manual: { label: '학교 매뉴얼', at: [8, 1] },
     addTip: '학교 등록은 관리자가 합니다', mvText: '학교 등록은 관리자가 합니다', cardNote: '구분 색 표지',
@@ -72,7 +72,7 @@
   // 학사일정 가져오기 = importSchoolCalendar(이번 학년도 3/1 ~ 다음 해 2월 말) — 시안: 새 줄 몇 개 · 그대로 몇 개를 흉내
   slImport(r) { this.setState({ pop: null, mm: null });
     if (!r.code) { this.notice("'" + r.name + "'은(는) 학교 코드가 없어 가져올 수 없습니다 — 관리자가 학교 검색으로 연결합니다"); return; }
-    if (!this.slKey()) { this.slGoDlg('학사일정 키 없음 — 설정 › 연동에서 넣어 주세요', '설정 › 연동에서 키 넣기 →', ['설정', '연동']); return; }
+    if (!this.slKey()) { this.slGoDlg('학사일정 키 없음 — 설정 › 연동에서 입력해 주세요', '설정 › 연동에서 키 입력 →', ['설정', '연동']); return; }
     const L = this.slL(), x = L.find((y) => y.id === r.id); if (!x) return; const now = this.recNow(), ev = x.events || [], add = [];
     if (!ev.some((e) => e.kind === '시험')) add.push({ id: 'e' + Date.now().toString(36), name: '2학기 기말고사', kind: '시험', on: '2026-12-16', end: '2026-12-18', grade: '', src: '나이스' });
     if (!ev.some((e) => e.kind === '방학')) add.push({ id: 'e' + Date.now().toString(36) + 'b', name: '겨울방학', kind: '방학', on: '2026-12-31', end: '2027-02-28', grade: '', src: '나이스' });

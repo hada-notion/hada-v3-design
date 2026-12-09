@@ -22,7 +22,7 @@
         this.axAT(r).forEach((a, i) => { const k = 'c' + i; if (e[k] === O0[k]) return; const v = String(e[k] || '').trim();
           if (a === '관') brMv = true; else J.push({ c: C[a], col: a, val: v || null }); });
         this.setState({ ed: null, nwu: null });
-        const say = brMv ? '관 옮기기는 아직 여기서 하지 않습니다' : '';
+        const say = brMv ? '관 이동는 아직 여기서 하지 않습니다' : '';
         if (J.length) this.srvEdits(J, (nm || r.name) + ' · 저장했습니다' + (say ? ' · ' + say : '')); else if (say) this.notice(say);
       },
       // + 직원 추가: 원장만. '새 직원' 줄을 서버에 만들고 그 줄을 엶(이름 · 번호는 보조창에서 고침)
@@ -35,7 +35,7 @@
         this.srvCall({ op: 'create', items: [{ t: 'staff', values: { name: nm, branch_id: br.id } }] }).then((r) => {
           if (!r.ok) { this.notice(this.srvSay(r.why)); return; }
           const id = ((r.made || [])[0] || {}).id;
-          this.srvLoad().then(() => { const i = this.stuData().findIndex((x) => x.sid === id); if (i >= 0) this.setState({ stab: 0, row: i, none: false, aside: true, dtab: 0 }); this.notice("'" + nm + "' 줄을 만들었습니다 · 이름 · 번호를 눌러 고치세요"); });
+          this.srvLoad().then(() => { const i = this.stuData().findIndex((x) => x.sid === id); if (i >= 0) this.setState({ stab: 0, row: i, none: false, aside: true, dtab: 0 }); this.notice("'" + nm + "' 줄을 생성했습니다 · 이름 · 번호를 눌러 수정하세요"); });
         });
       },
       renderVals(o) { const v = this.srvEmpty(o.call(this)); if (!this.srvBoss() && String(v.emTitle || '').indexOf('아직') === 0) Object.assign(v, { emSub: '직원 추가는 원장이 합니다.', emBtn: '' }); return v; },

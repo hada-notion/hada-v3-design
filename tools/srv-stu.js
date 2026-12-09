@@ -34,7 +34,7 @@
         return;
       }
       if (!nv) return;
-      S.push(() => (ctx.gid ? Promise.resolve({ ok: true }) : !br ? Promise.resolve({ ok: false, why: '학생의 관을 알 수 없어 보호자를 만들지 못했습니다' })
+      S.push(() => (ctx.gid ? Promise.resolve({ ok: true }) : !br ? Promise.resolve({ ok: false, why: '학생의 관을 알 수 없어 보호자를 생성하지 못했습니다' })
         : call({ op: 'create', items: [{ t: 'guardians', values: { branch_id: br } }] }).then((x) => { if (!x.ok) return x; ctx.gid = ((x.made || [])[0] || {}).id;
           return call({ op: 'edit', src: { t: 'students', id: r.sid, c: 'guardian_id' }, value: ctx.gid, expect: null }); })));
       S.push(() => { const V = { guardian_id: ctx.gid, relation: relOf(K), phone: nv }; if (prK === K && (!old || prK !== prK0)) V.is_primary = 'true';
@@ -105,7 +105,7 @@
       edCommit(o) {
         const e = this.state.ed; if (!e) return o.call(this);
         const r = this.stuData().find((x) => this.rowKey(x) === e.key); if (!r || !r.sid) return o.call(this);
-        if (!this.edDirty()) { this.setState({ ed: null, nwu: null }); this.flash('바뀐 것이 없습니다'); return; }
+        if (!this.edDirty()) { this.setState({ ed: null, nwu: null }); this.flash('변경된 것이 없습니다'); return; }
         const O0 = JSON.parse(e.orig || '{}'), C = r.srv || {}, J = [], put = (col, val) => J.push({ c: C[col], col, val }), nm = String(e.name || '').trim();
         if (nm && nm !== O0.name) put('이름', nm);
         // 관 옮기기는 서버가 칸 고치기로 하지 않음(관 관리자 동작으로 따로) — 화면에서 미리 알림, 다른 칸은 저장
@@ -127,8 +127,8 @@
         // 화면 먼저: 고친 값을 원래 덧칠(lx.ed)로 바로 그리고, 서버 저장 · 다시 읽기가 끝나면 덧칠을 지움(서버 값이 원본)
         const key = e.key, clr = () => { const L = JSON.parse(JSON.stringify(this.state.lx || {})); if (L.ed) delete L.ed[key]; if (L.hold) delete L.hold[key]; if (L.sibP) L.sibP = L.sibP.filter((p) => !p.split('|').includes(key)); this.setState({ lx: L }); };
         if (J.length || GS.length) o.call(this); else this.setState({ ed: null, nwu: null });
-        const say = brMv ? ' · 관 옮기기는 아직 여기서 하지 않습니다' : '';
-        if (!J.length && !GS.length) { this.notice(gSay ? gSay.slice(3) : brMv ? '관 옮기기는 아직 여기서 하지 않습니다' : '이 칸은 아직 서버에 저장하지 않습니다'); return; }
+        const say = brMv ? ' · 관 이동는 아직 여기서 하지 않습니다' : '';
+        if (!J.length && !GS.length) { this.notice(gSay ? gSay.slice(3) : brMv ? '관 이동는 아직 여기서 하지 않습니다' : '이 칸은 아직 서버에 저장하지 않습니다'); return; }
         this.srvEdits(J, (nm || r.name) + ' 정보를 저장했습니다' + say + gSay, GS, clr);
       },
       // [저장]: 원래 확인(이름 · 번호 · 날짜 꼴)을 그대로 거친 뒤, 브라우저 줄 대신 create로 보냄. 거절되면 적은 것을 다시 열어 둠
@@ -168,13 +168,13 @@
           let bad = 0; Promise.all(lk).then((xs) => { bad = xs.some((x) => !x.ok); return this.srvLoad(); }).then(() => { this._srvBusy = 0; const i = this.stuData().findIndex((x) => x.sid === id); if (i >= 0) this.setState({ row: i, none: false, aside: true, dtab: 0 }); this.notice(b.name + this.josa(b.name, '을', '를') + ' 추가했습니다' + (bad ? ' · 형제 일부는 다른 보호자가 있어 잇지 못했습니다' : '')); });
         });
       },
-      holdSet(o, r, on) { if (!r || !r.sid) return o.call(this, r, on); this.setState({ mm: null }); this.srvEdits([{ c: (r.srv || {})['보류'], col: '보류', val: on ? 'true' : 'false' }], "'" + r.name + "' · " + (on ? '등록 보류로 옮겼습니다' : '신규문의로 되돌렸습니다')); },
+      holdSet(o, r, on) { if (!r || !r.sid) return o.call(this, r, on); this.setState({ mm: null }); this.srvEdits([{ c: (r.srv || {})['보류'], col: '보류', val: on ? 'true' : 'false' }], "'" + r.name + "' · " + (on ? '등록 보류로 이동했습니다' : '신규문의로 되돌렸습니다')); },
       libAct(o, act, names) {
         if (act === 'hold' || act === 'unhold') { const D = this.stuData(), J = [];
           names.forEach((nm) => { const r = D.find((x) => x.name === nm && x.sid && !(x.enr || []).length); if (r) J.push({ c: (r.srv || {})['보류'], col: '보류', val: act === 'hold' ? 'true' : 'false' }); });
-          this.setState({ mm: null }); if (J.length) this.srvEdits(J, (names.length === 1 ? "'" + names[0] + "'" : names.length + '명') + (act === 'hold' ? ' · 등록 보류로 옮겼습니다' : ' · 신규문의로 되돌렸습니다')); return; }
+          this.setState({ mm: null }); if (J.length) this.srvEdits(J, (names.length === 1 ? "'" + names[0] + "'" : names.length + '명') + (act === 'hold' ? ' · 등록 보류로 이동했습니다' : ' · 신규문의로 되돌렸습니다')); return; }
         if (act === 'del') { const D = this.stuData(), ids = names.map((nm) => (D.find((x) => x.name === nm && x.sid) || {}).sid).filter(Boolean), sel = Object.assign({}, this.state.sel || {}); names.forEach((nm) => { delete sel[nm]; });
-          this.setState({ mm: null, sel, row: -1, none: true, aside: false }); if (ids.length) this.srvTrash('students', ids, (names.length === 1 ? "'" + names[0] + "'" : names.length + '명') + ' · 휴지통으로 옮겼습니다'); return; }
+          this.setState({ mm: null, sel, row: -1, none: true, aside: false }); if (ids.length) this.srvTrash('students', ids, (names.length === 1 ? "'" + names[0] + "'" : names.length + '명') + ' · 휴지통으로 이동했습니다'); return; }
         if (act === 'dup') { this.setState({ mm: null }); this.notice('서버에 연결된 화면에서는 아직 복제를 하지 않습니다'); return; }
         return o.call(this, act, names);
       },
@@ -190,9 +190,9 @@
             hlpTog: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); this.hlpTog(rw.id); }, go: () => {} }); };
         const out = G.map((g) => Object.assign({}, g, { rows: g.rows.filter((rw) => !HIDE.includes(rw.id)) }));
         const g0 = out[0], t = g0 && g0.rows.find((rw) => rw.id === 'bd');
-        if (t && !isNw0) g0.rows.unshift(roRow(Object.assign({}, t, { id: 'br', k: '관', sub: '', ink: x ? '#1F1E1B' : '#A3A099' }), '관은 새 학생을 추가할 때만 고릅니다. 다른 관으로 옮기기는 아직 여기서 하지 않습니다.', x || '비어 있음'));
+        if (t && !isNw0) g0.rows.unshift(roRow(Object.assign({}, t, { id: 'br', k: '관', sub: '', ink: x ? '#1F1E1B' : '#A3A099' }), '관은 새 학생을 추가할 때만 고릅니다. 다른 관으로 이동는 아직 여기서 하지 않습니다.', x || '비어 있음'));
         else if (t) { const act = ie === 'br';
-          g0.rows.unshift(Object.assign({}, t, { id: 'br', k: '관', v: x || '비어 있음', sub: '', ink: x ? '#1F1E1B' : '#A3A099', view: !act, act, actS: act ? '1' : '0', fl: act ? ((this._ieF || {}).br || []) : [], cur: act ? 'default' : 'pointer', lpt: act ? '10px' : '0', tip: act ? '' : '눌러서 고치기',
+          g0.rows.unshift(Object.assign({}, t, { id: 'br', k: '관', v: x || '비어 있음', sub: '', ink: x ? '#1F1E1B' : '#A3A099', view: !act, act, actS: act ? '1' : '0', fl: act ? ((this._ieF || {}).br || []) : [], cur: act ? 'default' : 'pointer', lpt: act ? '10px' : '0', tip: act ? '' : '눌러서 수정',
             hlpOn: false, hlpT: '', errT: '', go: (ev) => { if (act) return; if (ev && ev.target && ev.target.closest && ev.target.closest('[data-ierow] [data-ddpop]')) return; this.ieGo('br'); } })); }
         return out.filter((g) => g.rows.length).map((g, gi) => Object.assign(g, { bt: gi ? '1px solid #DAD8D2' : '0', pt: gi ? '16px' : '0' }));
       },

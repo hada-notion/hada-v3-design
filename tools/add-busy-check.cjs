@@ -34,7 +34,7 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
     if (scr === "stu") await shot("add-busy-stu.png");
     await sleep(1200);
     const n = await D(`document.body.focus(); document.dispatchEvent(new KeyboardEvent('keydown',{key:'n',bubbles:true})); window.dispatchEvent(new KeyboardEvent('keydown',{key:'n',bubbles:true})); await sl(150); return { menu: !!document.querySelector('[data-am]'), t: B().textContent.trim(), nw: document.querySelectorAll('.nwft3').length };`);
-    ok(scr + ": N 키도 새 줄을 더 만들지 않음", !n.menu && n.t === lab + " 추가 중" && n.nw === 1, JSON.stringify(n));
+    ok(scr + ": N 키도 새 줄을 더 생성하지 않음", !n.menu && n.t === lab + " 추가 중" && n.nw === 1, JSON.stringify(n));
     const x = await D(`const b=[...document.querySelectorAll('[data-nwfoot] button')].find(e=>e.textContent.trim()==='취소'); if(!b) return 'no-cancel'; b.click(); await sl(600); return B().textContent.trim() + '|' + B().getAttribute('aria-disabled');`);
     ok(scr + ": 취소하면 '+ " + lab + " 추가'로 돌아옴", x === "+ " + lab + " 추가|false", x);
   }

@@ -36,7 +36,7 @@ const VALS = (sp) => `  // ── ${sp.title} 덮어쓰기 (tools/gen-db.cjs · 
     LX.bx = LX.bx || []; let k = 1, nm = '새 ' + SP.noun; const used = new Set(D.map((r) => r.name).concat(D.map((r) => r.k0 || ''), LX.bx.map((x) => x.name), Object.keys(LX.ed || {})));   // 이름을 바꾼 줄의 원래 이름(열쇠)도 피함 — 같으면 바꾼 이름이 새 줄에도 붙음
     while (used.has(nm)) { k++; nm = '새 ' + SP.noun + ' ' + k; }
     LX.bx.push({ name: nm, status: tab, f: {} });
-    this.setState({ lx: LX, am: false }); this.notice("'" + nm + "' 줄을 만들었습니다", S.lx || {});
+    this.setState({ lx: LX, am: false }); this.notice("'" + nm + "' 줄을 생성했습니다", S.lx || {});
   }
   menuItems(r) { const go = (act) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.libAct(act, [r.name]); };
     return [{ label: '복제', sub: '', d: 'M9 9h11v11H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1', pick: go('dup') },
@@ -44,12 +44,12 @@ const VALS = (sp) => `  // ── ${sp.title} 덮어쓰기 (tools/gen-db.cjs · 
   renderVals() {
     const v = this.renderValsS();
     v.asideDisp = 'none'; v.addTipOn = false;
-    if (Array.isArray(v.barActs)) v.barActs = v.barActs.filter((a) => a.label !== '메시지 보내기');
+    if (Array.isArray(v.barActs)) v.barActs = v.barActs.filter((a) => a.label !== '메시지 발송');
     return v;
   }
 `;
 
-for (const sp of SPECS) { if (sp.std) continue;   // 표준 페이지(틀 + 공용 표 + 명세, 손으로 만듦)는 만들지 않음
+for (const sp of SPECS) { if (sp.std) continue;   // 표준 페이지(틀 + 공용 표 + 명세, 손으로 만듦)는 생성하지 않음
   if (only.length && !only.includes(sp.id)) continue;
   let s = SRC;
   const must = (a, b, all) => { if (!s.includes(a)) throw new Error(sp.id + ": 학생 표가 바뀌어 못 찾음: " + a.slice(0, 80)); s = all ? s.split(a).join(b) : s.replace(a, b); };
@@ -68,9 +68,9 @@ for (const sp of SPECS) { if (sp.std) continue;   // 표준 페이지(틀 + 공�
   must("'새 학생'", `'새 ${sp.noun}'`, true);
   must("아직 학생이 없습니다", `아직 ${sp.noun}${eun} 없습니다`, true);
   must("조건에 맞는 학생이 없습니다", `조건에 맞는 ${sp.noun}${eun} 없습니다`, true);
-  must(" 탭에 학생이 없습니다. 첫 학생을 추가해 시작하세요.", ` 탭이 비어 있습니다. [${sp.noun} 추가]로 첫 줄을 만드세요.`, true);
+  must(" 탭에 학생이 없습니다. 첫 학생을 추가해 시작하세요.", ` 탭이 비어 있습니다. [${sp.noun} 추가]로 첫 줄을 생성하세요.`, true);
   s = s.split("'명'").join(`'${U}'`).split("'명 선택'").join(`'${U} 선택'`).split("'명 · 열 '").join(`'${U} · 열 '`).split("명 사본을").join(`${U} 사본을`).split("명을 모두 인쇄합니다").join(`${U}을 모두 인쇄합니다`);
-  s = s.split("명 메시지 보내기 · 실제로 보내지 않습니다").join(`${U} 선택됨`);
+  s = s.split("명 메시지 발송 · 실제로 발송하지 않습니다").join(`${U} 선택됨`);
   must("  renderVals() { const v = this.renderVals0();", "  renderValsS() { const v = this.renderVals0();");
   const end = s.lastIndexOf("\n}\n</script>");
   if (end < 0) throw new Error(sp.id + ": class 끝을 못 찾음");
@@ -79,7 +79,7 @@ for (const sp of SPECS) { if (sp.std) continue;   // 표준 페이지(틀 + 공�
   // sp.inj = 출결 공용 글(tools/att-inj.cjs: 학생 예시 등록 · 클래스 · 공용 시간표) — 수업 표가 출결과 같은 수업 목록을 씀
   // 학생 · 관련 학생 칸이 있는 표 = 학생 따라가기(tools/stu-pick.js: 고르기 목록이 학생 표를 따름) — attStu가 출결 공용 글에 있어 inj도 함께
   const stuX = sp.cols.some((c) => c === "학생" || c === "관련 학생");
-  const XV = (sp.inj || stuX ? "\n" + require("./att-inj.cjs")(P) : "") + (stuX ? "\n" + fs.readFileSync(path.join(__dirname, "stu-pick.js"), "utf8") : "") +(sp.x || []).map((f) => "\n" + (f.endsWith(".cjs") ? require("./" + f)(P) : fs.readFileSync(path.join(__dirname, f), "utf8"))).join("");   // .cjs = 빌드 때 글을 만드는 함수(예: mkup-inj.cjs = 출결 보강 계산)
+  const XV = (sp.inj || stuX ? "\n" + require("./att-inj.cjs")(P) : "") + (stuX ? "\n" + fs.readFileSync(path.join(__dirname, "stu-pick.js"), "utf8") : "") +(sp.x || []).map((f) => "\n" + (f.endsWith(".cjs") ? require("./" + f)(P) : fs.readFileSync(path.join(__dirname, f), "utf8"))).join("");   // .cjs = 빌드 때 글을 생성하는 함수(예: mkup-inj.cjs = 출결 보강 계산)
   const [s2, OV] = asideGen(s.slice(0, end), VALS(sp) + XV, { ro: sp.ro || {}, help: sp.help || {}, stWhy: sp.stWhy || '' });
   s = s2 + "\n" + OV + s.slice(end);
   s = s.replace(/<title>[^<]*<\/title>/, `<title>${sp.title}</title>`);

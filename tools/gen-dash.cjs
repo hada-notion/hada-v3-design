@@ -82,7 +82,7 @@ cut("  renderVals0() {", "\n}\n</script>", `  renderVals0() {
     v.bgClick = () => {};
     return v;
   }`);
-if (!/frameInit\(0, 0\)/.test(s)) throw new Error("처음 상태를 못 바꿈");
+if (!/frameInit\(0, 0\)/.test(s)) throw new Error("처음 상태를 변경 불가");
 s = s.replace(/<title>[^<]*<\/title>/, "<title>홈 · 손익</title>");
 fs.writeFileSync(P + "Dash.dc.html", s);
 console.log("ok project/Dash.dc.html", s.length);

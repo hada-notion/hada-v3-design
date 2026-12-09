@@ -39,7 +39,7 @@ window.__R = (async () => {
 const fr = () => new Promise(r => { let d = false; const go = () => { if (!d) { d = true; r(); } }; requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(() => { if (!d) window.__stall = (window.__stall || 0) + 1; go(); }, 300); });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const R = { title: '', tabs: [], issues: [], clicks: 0, pops: {}, saved: null, rows: [] };
-const DANGER = /삭제|휴지통|지우|비우|로그아웃|종료하기|종료 처리|퇴원 처리|보내기|발송|다시 보내|내보내|초기화|복제|나가기|병합|합치기/;
+const DANGER = /삭제|휴지통|지우|비우|로그아웃|종료하기|종료 처리|퇴원 처리|발송|발송|다시 보내|내보내|초기화|복제|나가기|병합|합치기/;
 const txt = e => ((e.getAttribute && (e.getAttribute('aria-label') || e.getAttribute('title'))) || e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40);
 const vis = e => { const r = e.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth)) return false; const cs = getComputedStyle(e); return cs.visibility !== 'hidden' && cs.opacity !== '0'; };
 for (let i = 0; i < 60 && !document.getElementById('out'); i++) await sleep(100); const out = document.getElementById('out');
@@ -112,10 +112,10 @@ for (let ti = 0; ti < Math.max(1, tabPaths.length); ti++) {
           (document.activeElement || c.ip).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await fr(); await sleep(250);
           shown = ((drawer() || out).innerText || '').includes(v);
           if (!shown) { const a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName) && a.isConnected) { k--; if (from > 17) break; continue; } fails.push(c.label); } } // 입력칸이 그대로면 칸이 글을 거부한 것(날짜·숫자 칸) — 실패로 세지 않고 다음 칸
-        if (c || fails.length) { if (!shown) { R.saved = '저장 안 됨'; issue('저장', wh, 'Enter 뒤 고친 값이 안 보임(글 칸 ' + fails.length + '개: ' + fails.join(' / ') + ')', rp2); }
+        if (c || fails.length) { if (!shown) { R.saved = '저장 안 됨'; issue('저장', wh, 'Enter 뒤 수정한 값이 안 보임(글 칸 ' + fails.length + '개: ' + fails.join(' / ') + ')', rp2); }
           else { const undo = [...document.querySelectorAll('button')].find(b => /되돌리기|실행 취소/.test(b.textContent) && vis(b));
             if (!undo) { R.saved = '되돌리기 없음'; issue('되돌리기', wh, '저장 뒤 되돌리기 버튼이 안 보임', rp2); }
-            else { undo.click(); await fr(); await sleep(250); const back = ((drawer() || out).innerText || '').includes(v); R.saved = back ? '되돌리기 안 됨' : 'ok'; if (back) issue('되돌리기', wh, '되돌리기 눌러도 고친 값이 남음', rp2); } }
+            else { undo.click(); await fr(); await sleep(250); const back = ((drawer() || out).innerText || '').includes(v); R.saved = back ? '되돌리기 안 됨' : 'ok'; if (back) issue('되돌리기', wh, '되돌리기 눌러도 수정한 값이 남음', rp2); } }
           check('저장·되돌리기', rp2); }
         await restore(sD); }
       for (const t of [...(drawer() || d).querySelectorAll('[role=tab]')].filter(vis)) { const tp = keyOf(t); const tn = txt(t); await press(t); check('탭 ' + tname + ' · 보조창 ' + tn, rep0.concat([rp, tp])); } }
@@ -148,9 +148,9 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
   // 가짜 input 이벤트로는 새 줄 이름이 안 들어가서 브라우저 입력(Input.insertText)을 씀
   const SEED_A = String.raw`(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms)); const out = document.getElementById('out'); if (!out) return { skip: 'out 없음' };
     const ROWSEL = '.tbx-row[data-rn] [data-colid], .lbc[data-chk]'; if (document.querySelector(ROWSEL)) return { skip: 'has rows' };
-    const DANGER = /삭제|휴지통|지우|비우|보내기|발송|내보내|초기화|복제/; const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.top < innerHeight && r.left < innerWidth; };
+    const DANGER = /삭제|휴지통|지우|비우|발송|발송|내보내|초기화|복제/; const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.top < innerHeight && r.left < innerWidth; };
     const txt = e => (e.textContent || '').replace(/\s+/g, ' ').trim();
-    const cand = [...out.querySelectorAll('button,[role=button]')].filter(e => vis(e) && /추가$|새로 만들기$/.test(txt(e)) && !DANGER.test(txt(e)));
+    const cand = [...out.querySelectorAll('button,[role=button]')].filter(e => vis(e) && /추가$|새로 생성$/.test(txt(e)) && !DANGER.test(txt(e)));
     const add = cand.find(e => !e.closest('[aria-label="화면 머리(제목·탭·도구)"]')) || cand[0]; if (!add) return { skip: '추가 버튼 없음' };
     add.click(); await sleep(400);
     const one = [...document.querySelectorAll('[role=menu] [role=menuitem],[role=menu] button')].filter(vis)[0]; if (one) { one.click(); await sleep(400); }
@@ -160,7 +160,7 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
     if (!ip) return { add: txt(add), skip: '입력칸 없음' }; ip.focus(); return { add: txt(add), ok: 1 }; })()`;
   const SEED_B = String.raw`(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms)); const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
     const d = [...document.querySelectorAll('aside')].find(a => /상세|서랍|보조/.test(a.getAttribute('aria-label') || '') && vis(a)) || document;
-    const sv = [...d.querySelectorAll('button')].filter(vis).find(b => /^(저장|추가|만들기)$/.test((b.textContent || '').trim()));
+    const sv = [...d.querySelectorAll('button')].filter(vis).find(b => /^(저장|추가|생성)$/.test((b.textContent || '').trim()));
     if (sv) sv.click(); else (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     await sleep(500); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(300);
     const all = [...document.querySelectorAll('[role=tab]')].map(t => +(((t.textContent || '').match(/(\d+)\s*$/) || [0, 0])[1])).reduce((a, b) => a + b, 0);

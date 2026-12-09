@@ -120,7 +120,7 @@ class Component extends DCLogic {
       cols, heads: colDefs.map(c => c[1]), trs: rowsSrc.map(r => ({ cells: colDefs.map(c => r[c[0]]) })),
       summary: isCard ? '선택한 1명(김서연)의 상세 카드로 인쇄합니다.' : (isTable ? '선택한 3명을 표로 인쇄합니다.' : '지금 화면에 보이는 내용을 인쇄합니다.'),
       summarySub: isCard ? '목록에서 한 명만 고르거나, 상세를 열어 둔 채 인쇄하면 이 모양입니다.' : (isTable ? '목록에서 여러 명을 고른 채 인쇄하면 이 모양입니다. 열은 아래에서 고릅니다.' : '선택이 없으면 필터·정렬이 걸린 화면 그대로, 스크롤 밖 행까지 전부 나옵니다. 화면 열은 눈(표시할 정보) 설정을 따릅니다.'),
-      optTitle: isCard ? '카드에 넣을 항목' : (isTable ? '표에 넣을 열' : '현재 화면 인쇄'),
+      optTitle: isCard ? '카드에 표시할 항목' : (isTable ? '표에 표시할 열' : '현재 화면 인쇄'),
       opts, showWarn: sens,
       pageOpts: [box('head', '머리글 (학원 · 날짜 · 인쇄한 사람)'), box('page', '쪽 번호')]
     };
