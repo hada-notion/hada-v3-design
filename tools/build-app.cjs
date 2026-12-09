@@ -25,6 +25,7 @@ const SCREENS = [
   ["attck", "AttStd.dc.html", [[3, 3]]],   // 수업 > 출결 = 표준 체크 페이지(대표 261209 "출결만 바꾸기")
   ["feestd", "FeeStd.dc.html", [[5, 0]]],   // 재무 › 수강료 = 표준 기간 페이지(기간 머리 ‹ 달 › · 261209 대표 "년도 월로 들어가야", tools/std/mkfee.cjs) — 옛 DB 화면 fee는 메뉴에서 뺌
   ["cnstd", "ConsultStd.dc.html", [[2, 2]]],   // 학생 › 상담 = 표준 표 페이지(공용 표 + 상담 명세, 데이터 = 공용 기록 저장 — 학생 보조창 기록 탭과 같은 줄, tools/std/mkconsult.cjs · 261209 대표 "추천순서로 진행해") — 옛 DB 화면 consult는 메뉴에서 뺌
+  ["snstd", "SendsStd.dc.html", [[2, 5]]],   // 학생 › 발송 기록 = 표준 표 페이지(고정 기록, 데이터 = 발송 기록 저장 hada-v3-sent, tools/std/mksends.cjs · 261209 대표 "다음 메뉴로") — 옛 DB 화면 sends는 메뉴에서 뺌
   ["tdck", "TodoStd.dc.html", []],   // 할 일 표준 체크 페이지(둘째 예시 — 같은 공용 표, 명세만 다름: 완료 하나 · 마감일 · 일괄 자동, tools/std/mktodo.cjs)   // 수업 > 출결 표준 체크 페이지(공용 표 체크 보기 + 출결 명세, tools/std/mkatt.cjs, 과제 261208-v3공통틀표) — 대표 확인 뒤 출결 메뉴로
   ["cal", "SchedStd.dc.html", [[0, 1]]],   // 운영 > 일정 = 표준 캘린더 페이지(공용 표 + 일정 명세, 과제 261208-v3공통틀표 · 대표 사용성 시험 261209 "막힘부터 고쳐"로 일정 메뉴가 됨)
   ["frame", "Full.dc.html", []],   // 기본 틀 표준 페이지(C-S03) — 메뉴 없음, 틀 원본(tools/frame-sync.cjs) 확인용   // 학생 > 학생 > 학생 현황 탭 (C-S09 공용 차트) — 메뉴는 stu가 맡고 탭 5만 이 화면
@@ -218,7 +219,8 @@ let chk=null; const runChk=(q)=>{ const as=[...document.querySelectorAll('aside'
 /* 할 일 배지(R14, 기준틀 261209): 지금 보이는 자기 칸이 명세 nav를 가지면 그 탭의 숫자(탭 배지와 같은 값) 또는 체크 놓침 수를 'hada-v3-nav'에 { "rs,ss": n } — 틀 서브 메뉴가 읽음. 탭을 못 보는 사람(권한)은 탭이 없어 안 적힘 */
 const NAV=${JSON.stringify(NAV)}; let lastNav=null;
 const navCnt=()=>{ const st=comp.state, k=st.rs+','+st.ss, nv=NAV[k]; if(!active||!nv||OWNER[k]!==ID) return; let n=null;
-  if(nv.tab){ const want=[].concat(nv.tab), tabs=[...document.querySelectorAll('[role="tab"]')].map(b=>{ const t=b.textContent.replace(/\\s+/g,' ').trim(), m=t.match(/^(.*?)\\s*(\\d+)$/); return m?{name:m[1].trim(), n:+m[2]}:{name:t, n:null}; });
+  if(nv.fn&&typeof comp[nv.fn]==='function'){ try{ n=+comp[nv.fn]()||0; }catch(e){ n=null; } }
+  else if(nv.tab){ const want=[].concat(nv.tab), tabs=[...document.querySelectorAll('[role="tab"]')].map(b=>{ const t=b.textContent.replace(/\\s+/g,' ').trim(), m=t.match(/^(.*?)\\s*(\\d+)$/); return m?{name:m[1].trim(), n:+m[2]}:{name:t, n:null}; });
     for(const w of want){ const t=tabs.find(x=>x.name===w); if(t){ n=t.n==null?0:t.n; break; } } }
   else if(nv.miss){ const b=[...document.querySelectorAll('button')].find(x=>/놓친/.test(x.textContent)); if(b){ const m=b.textContent.match(/(\\d+)/); n=m?+m[1]:0; } }
   if(n==null||lastNav===k+'='+n) return; lastNav=k+'='+n; try{ const m=JSON.parse(localStorage.getItem('hada-v3-nav')||'{}')||{}; if(m[k]!==n){ m[k]=n; localStorage.setItem('hada-v3-nav', JSON.stringify(m)); } }catch(e){} };

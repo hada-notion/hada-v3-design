@@ -2719,11 +2719,11 @@ class Component extends DCLogic {
   openMenu(nm) { this.setState({ mm: nm }); if (typeof window === 'undefined' || !window.addEventListener) return; if (this._mAway) { window.removeEventListener('pointerdown', this._mAway, true); this._mAway = null; } if (!nm) return;
     this._mAway = (ev) => { const t = ev && ev.target; if (t && t.closest && t.closest('[data-mm]')) return; window.removeEventListener('pointerdown', this._mAway, true); this._mAway = null; this.setState({ mm: null }); };
     if (typeof setTimeout !== 'undefined') setTimeout(() => { if (this._mAway) window.addEventListener('pointerdown', this._mAway, true); }, 0); }
-  menuItems(r) { const go = (act) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.libAct(act, [r]); }, P = this.SPEC();
+  menuItems(r) { const go = (act) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.libAct(act, [r]); }, P = this.SPEC(), Q = this.permOf();
     return [{ label: '열기', sub: '보조창', d: 'M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6', pick: go('open') },
       { label: '복제', sub: '', d: 'M9 9h11v11H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1', pick: go('dup') },
     ].concat(this.cfMenu(r), P.rowMenu ? P.rowMenu(r, go) : [], [   // 화면 전용 줄은 명세 rowMenu(줄, go(동작))
-      { label: '삭제', sub: '휴지통으로', sep: true, d: 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6', pick: go('del') }]).map((m) => Object.assign({ sep: false, ink: '#1F1E1B' }, m)); }
+      { label: '삭제', sub: '휴지통으로', sep: true, d: 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6', pick: go('del') }]).filter((m) => !((m.label === '복제' && Q.make.v === '불가') || (m.label === '삭제' && (Q.trash.v === '불가' || Q.trashKind === 'none')))).map((m) => Object.assign({ sep: false, ink: '#1F1E1B' }, m)); }   /* 만들기 불가면 복제 · 지우기 불가면 삭제를 뺌(고정 기록 · 수강료, 261209) */
   keepAct(fn) { const S0 = this.state, D0 = this.rows(), r0 = (!S0.none && D0[S0.row]) ? D0[S0.row] : null, an = r0 ? r0.name : null, ak = r0 ? this.rowKey(r0) : ''; fn(); const D1 = this.rows(); let ai = an ? D1.findIndex((r) => r.name === an) : -1; if (ai < 0 && ak) ai = D1.findIndex((r) => this.rowKey(r) === ak); if (an) this.setState(ai >= 0 ? { row: ai } : { none: true, aside: false }); }
   notice(t, undo, ms) { if (undo) { this._undo = this._undo || []; this._undo.push({ lx: undo }); this._redo = []; }   /* 값 고치기도 Ctrl+Z 목록에(보기 설정과 한 줄, 사용성 시험 261209) */
     this.setState({ nt: { t, undo: undo || null } }); if (typeof setTimeout === 'undefined') return; clearTimeout(this._ntT); this._ntT = setTimeout(() => this.setState({ nt: null }), ms || 5000); if (this._ntT && this._ntT.unref) this._ntT.unref(); }
@@ -3371,7 +3371,7 @@ class Component extends DCLogic {
   // 보조창 블록 = 기본 정보(누르면 칸 고치기) + 상담 내용(본문은 학생 보조창 기록 탭 편집기에서)
   cnBlocks(r, c) { const P = this.SPEC();
     return { secs: this.asSecs([{ title: '기본 정보', rows: P.cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) },
-      { title: '상담 내용', rows: [{ id: '', k: '내용', v: this.recPlain(r.md) || '아직 없음 — 학생 보조창 기록 탭에서 씁니다' }] }], c, 1) }; }
+      { title: '상담 내용', rows: [{ id: '', k: '내용', v: this.recPlain(r.md) || '아직 없음' }] }], c, 1) }; }
   // 보조창 '같은 학생' = 그 학생의 기록 전부(상담 · 메모) 목록
   cnEm(r) { const pk = this.rowKey(r), s0 = (r.stu || [])[0], L = s0 ? this.recL().filter((x) => (x.stu || []).includes(s0) && x.id !== r.id).sort((a, b) => b.at.localeCompare(a.at)) : [];
     return { id: 'cnstu', pk, t: (s0 || '학생 없음') + ' 기록', unit: '건', kinds: ['list'], rows: () => L, key: (x) => x.id, none: s0 ? '이 학생의 다른 기록이 없습니다' : '학생을 먼저 넣습니다',
