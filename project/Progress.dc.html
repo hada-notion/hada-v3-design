@@ -1447,8 +1447,8 @@ class Component extends DCLogic {
   lstBarDown(e) {   /* 목록 값 막대 왼쪽 끝을 끌면(오른쪽으로 = 막대 줄고 글자 자리 넓어짐) 모든 줄 막대 길이가 함께 바뀜(보기 설정 bw, 저장 전까지 바뀐 보기) */
     if (!e) return; e.stopPropagation(); if (e.type === 'click') { e.preventDefault(); return; } if (e.button > 0) return; e.preventDefault();
     const h = e.currentTarget, bar = h.nextElementSibling, root = h.closest('[data-lst]'), W = h.ownerDocument.defaultView; if (!bar || !root) return;
-    const w0 = bar.getBoundingClientRect().width, x0 = e.clientX; let w = Math.round(w0); h.setAttribute('data-on', '1');
-    const mv = (ev) => { w = Math.max(60, Math.min(900, Math.round(w0 - (ev.clientX - x0)))); root.style.setProperty('--vbw', w + 'px'); };
+    const roots = Array.from(h.ownerDocument.querySelectorAll('[data-lst="1"]')), w0 = bar.getBoundingClientRect().width, x0 = e.clientX; let w = Math.round(w0); h.setAttribute('data-on', '1');
+    const mv = (ev) => { w = Math.max(60, Math.min(900, Math.round(w0 - (ev.clientX - x0)))); roots.forEach((x) => x.style.setProperty('--vbw', w + 'px')); };   /* 묶음마다 목록 칸이 따로라 모든 칸에 같이 */
     const eat = (c) => { c.stopPropagation(); c.preventDefault(); };
     const up = () => { W.removeEventListener('pointermove', mv); W.removeEventListener('pointerup', up); h.removeAttribute('data-on'); W.addEventListener('click', eat, true); W.setTimeout(() => W.removeEventListener('click', eat, true), 0);
       if (w !== Math.round(w0)) this.setCfg({ vw: Object.assign({}, this.cfgOf().vw, { bw: w }) }); };
