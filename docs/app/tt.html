@@ -2928,7 +2928,11 @@ if(ID==='stats'){
     const st=comp.state, sync={stab:i}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); send({go:'stu', rs:2, ss:0, sync}); },true);
 }
 /* 아직 화면이 없는 칸(built 0): 화면이 붙이는 셋째 경로(탭 이름)를 떼고 '묶음 › 칸'만(대표 261209 범위 8) */
-if(ID!=='frame'&&ID!=='tdck'){ const o3=comp.renderVals.bind(comp); comp.renderVals=function(){ const v=o3(), st=comp.state; if(!CH(st)&&!OWNER[st.rs+','+st.ss]&&typeof v.crumbA==='string'&&v.crumbA.indexOf(' › ')>0){ const p=v.crumbA.split(' › '); v.crumbA=p[0]; v.crumbB=p[1]; v.cbBg='transparent'; } return v; }; }
+/* 채움 건수(범위 10): 지금 보이는 자기 칸의 머리 건수(headCount의 숫자)를 'hada-v3-count'에 { "rs,ss": n }로 — 기준정보 칸 초록 표시가 읽음 */
+const CKEY2='hada-v3-count'; let lastCnt=null;
+if(ID!=='frame'&&ID!=='tdck'){ const o3=comp.renderVals.bind(comp); comp.renderVals=function(){ const v=o3(), st=comp.state, k=st.rs+','+st.ss; if(!CH(st)&&!OWNER[k]&&typeof v.crumbA==='string'&&v.crumbA.indexOf(' › ')>0){ const p=v.crumbA.split(' › '); v.crumbA=p[0]; v.crumbB=p[1]; v.cbBg='transparent'; }
+  if(active&&OWNER[k]===ID&&v.headCount!=null&&v.headCount!==''){ const n=parseInt(String(v.headCount).replace(/[^0-9]/g,''),10); if(Number.isFinite(n)&&lastCnt!==k+'='+n){ lastCnt=k+'='+n; try{ const m=JSON.parse(localStorage.getItem(CKEY2)||'{}')||{}; if(m[k]!==n){ m[k]=n; localStorage.setItem(CKEY2, JSON.stringify(m)); } }catch(e){} } }
+  return v; }; }
 /* 좁은 폭 A안(대표 261208): 보조창(본문 안 aside)을 뺀 본문이 FITMIN보다 좁으면 채팅을 아이콘 줄로 접고(chatAuto),
    보조창이 닫히거나 넓어지면 다시 폄. 접힌 채팅을 사람이 다시 열면 보조창을 열고 닫기 전까지 그대로 둠. 모든 화면 같은 규칙 */
 const FITMIN=680; let fitT=null, userOpen=false, lastDw=false;
