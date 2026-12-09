@@ -3075,7 +3075,8 @@ class Component extends DCLogic {
       v.tsKey = (e) => { if (!e || e.key !== 'Escape') return; if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); if ((this.state.tsq || '').trim()) this.setState({ tsq: '' }); else this.tsClose(true); };
       { const H = (S.tHide || []).filter((j) => j !== cur); v.tmOn = H.length > 0; v.tmN = H.length; v.tmOpen = !!S.tmOpen && H.length > 0; v.tmExp = v.tmOpen ? 'true' : 'false'; v.tmTog = () => this.tmTog(); v.tmItems = H.map((j) => { const t = v.tabs[j]; return { label: t.label, ip: t.ip, pick: () => { this.setState({ tmOpen: false }); t.pick(); } }; }); }
       if (!this._tfQ && typeof setTimeout !== 'undefined') this._tfQ = setTimeout(() => { this._tfQ = 0; this.tabsFit(); }, 0);
-      if (!this._abQ && typeof setTimeout !== 'undefined') this._abQ = setTimeout(() => { this._abQ = 0; this.abFit(); }, 0);
+      if (typeof document !== 'undefined' && !document._noDblSel) { document._noDblSel = 1; document.addEventListener('mousedown', (e) => { if (e.detail > 1 && e.target && e.target.closest && !e.target.closest('input,textarea,[contenteditable=true]') && e.target.closest('.tbx-row,[data-ierow]')) e.preventDefault(); }, true); }   /* 칸 두 번 누름에 글자가 선택되지 않게(＋ 가져오기 · ＋ 키 입력, 대표 261210) — 입력 칸은 그대로 */
+    if (!this._abQ && typeof setTimeout !== 'undefined') this._abQ = setTimeout(() => { this._abQ = 0; this.abFit(); }, 0);
       v.crumbA = v.crumbA + ' › ' + v.crumbB; v.crumbB = TL[cur][0]; v.cbBg = S.cbFl ? '#E8EDF8' : 'transparent'; v.addTipOn = !this.canAdd(cur);
       const m = S.mv; v.mvOn = !!m; v.mvBack = () => this.mvBack(); v.mvBackT = m ? m.l + ' 탭으로 돌아가기' : ''; }
     v.addPick = () => this.addNew(); this.amVals(v); this.ceVals(v); this.HK().bkVals(v, accent);
