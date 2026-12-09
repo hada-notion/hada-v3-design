@@ -8,7 +8,7 @@
   // 열 기본 설정: 학생 표는 열 13개로 박혀 있음 → 이 탭 열 수만큼
   cfg0(tb) { const B = this.BT(), n = (B[tb] || B[0]).at.length; return { fl: { m: 0, rules: [] }, so: [], ordE: [-1].concat(Array.from({ length: n }, (x, i) => i)), onE: Array.from({ length: n }, () => true), colW: {}, vw: { mode: 0, rh: 1, wr: 0, cs: 1, ct: 0, cb: Math.min(1, n - 1) }, gr: [], ord: [] }; }
   svOf() { const T = this.state.cfgT || {}; return Object.assign(this.cfg0(this.state.stab || 0), (T[this.keyOf()] || {}).sv || {}); }
-  cfgOf(j) { const S = this.state, T = S.cfgT || {}, tb = j === undefined ? (S.stab || 0) : j; const key = (S.rs ?? 1) + '-' + (S.ss ?? 0) + '-' + tb; return Object.assign(this.cfg0(tb), T[key] || {}); }
+  cfgOf(j) { const S = this.state, T = S.cfgT || {}, tb = j === undefined ? (S.stab || 0) : j; const key = (S.rs ?? 2) + '-' + (S.ss ?? 0) + '-' + tb; return Object.assign(this.cfg0(tb), T[key] || {}); }
   gradeC() { return {}; }
   stC() { return {}; }
   stuEx() { return []; }

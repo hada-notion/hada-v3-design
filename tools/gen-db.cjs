@@ -54,9 +54,9 @@ for (const sp of SPECS) { if (sp.std) continue;   // 표준 페이지(틀 + 공�
   let s = SRC;
   const must = (a, b, all) => { if (!s.includes(a)) throw new Error(sp.id + ": 학생 표가 바뀌어 못 찾음: " + a.slice(0, 80)); s = all ? s.split(a).join(b) : s.replace(a, b); };
   const N = sp.tabs.length, U = sp.unit, eun = /[가-힣]/.test(sp.noun.slice(-1)) && (sp.noun.charCodeAt(sp.noun.length - 1) - 0xac00) % 28 ? "이" : "가";
-  must("this.frameInit(1, 0); }", `this.frameInit(${sp.m[0]}, ${sp.m[1]}); }`);
-  must("['재원생', '신규문의', '수강 예정', '등록 보류', '퇴원', '학생 현황', '전체'][stab]", "this.TLabel(stab)");
-  must("['재원생', '신규문의', '수강 예정', '등록 보류', '퇴원', '학생 현황', '전체'][S.stab || 0]", "this.TLabel(S.stab || 0)");
+  must("this.frameInit(2, 0); }", `this.frameInit(${sp.m[0]}, ${sp.m[1]}); }`);
+  must("['재원생', '신규문의', '수강 예정', '수강 보류', '퇴원', '학생 현황', '전체'][stab]", "this.TLabel(stab)");
+  must("['재원생', '신규문의', '수강 예정', '수강 보류', '퇴원', '학생 현황', '전체'][S.stab || 0]", "this.TLabel(S.stab || 0)");
   // 탭 자리 번호: 학생 표 5 = 차트 · 6 = 전체 → 차트 없이 N = 전체
   s = s.split("stab === 6").join("stab === " + N).split("stab: 6").join("stab: " + N);
   s = s.replace(/(stab \|\| 0\) [!=]== )5/g, "$1-1").split("stab === 5").join("stab === -1").split("cur !== 5").join("cur !== -1");

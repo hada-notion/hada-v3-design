@@ -68,7 +68,7 @@
   }
 
   setVals(accent) {
-    const st = this.state, ss = Math.min(5, Math.max(0, st.ss ?? 0));
+    const st = this.state, ss = [2, 2, 3, 4, 5][st.ss ?? 0] ?? 2;   /* 메뉴 3판(261209): 새 칸 번호 → 이 화면 칸 번호(옛 기준 정보 0 · 청구 항목 1은 학생 › 학교 · 재무 › 청구 항목으로) */
     const SET = __SET__;
     const sd = st.sd || this.setData();
     const put = (fn) => { const d = JSON.parse(JSON.stringify(sd)); fn(d); this.setState({ sd: d }); };

@@ -8,7 +8,7 @@
 // 표 코드는 화면을 명세로만 부른다: SPEC()(열 · 탭 · 말 · 인쇄 · 줄 메뉴) · rows()(= SPEC().rows) · HK()(= SPEC().hooks: 줄 고치기 · 새 줄 · 일괄 추가 · 고르기 목록)
 const path = require("path"), { run } = require("./sync-core.cjs");
 const SRC = "Screens.dc.html";
-const TARGETS = ["Library.dc.html"];   // 다음 표 화면부터 하나씩(대표 261208 "다른 화면은 건들지 말고" — 지금은 학생 표 하나)
+const TARGETS = ["Library.dc.html", "Progress.dc.html"];   // 다음 표 화면부터 하나씩(대표 261208 "다른 화면은 건들지 말고" — 지금은 학생 표 하나)
 const NOTE = "원본 학생 표(Screens.dc.html) · tools/table-sync.cjs가 복사 — 여기서 고치지 말 것";
 const R = [
   { k: "css", a: "/* ▼표:css " + NOTE + " */", b: "/* ▲표:css */" },

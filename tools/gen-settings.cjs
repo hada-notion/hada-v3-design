@@ -73,7 +73,7 @@ cut("<!-- 5) 본 + 보조 -->", "<!-- 6) 우: 채팅", `<!-- 5) 본 -->
 
 /* 3) 화면 값: 출결 전용 메서드(boardVals·lineVals) → 설정 값(setVals) */
 cut("  boardVals() {", "  frameInit(rs, ss) {", fs.readFileSync(path.join(__dirname, "gen-settings-vals.js"), "utf8").replace("__SET__", JSON.stringify(SET)).replace("__MENU__", JSON.stringify(MENU.map(([g, it]) => [g, it.map(([n]) => n)]))) + "\n");
-s = s.replace(/this\.state = Object\.assign\(\{ wide: true, rf: 0 \}, \{ lesson: 0[^;]*\);\s*this\.frameInit\(2, 1\);/, "this.state = Object.assign({ wide: true, rf: 0 }, { sTab: {}, sd: null }); this.frameInit(6, 0);");
+s = s.replace(/this\.state = Object\.assign\(\{ wide: true, rf: 0 \}, \{ lesson: 0[^;]*\);\s*this\.frameInit\(3, 3\);/, "this.state = Object.assign({ wide: true, rf: 0 }, { sTab: {}, sd: null }); this.frameInit(7, 1);");
 s = s.replace(/\n    v\.crumbB = "출결";/, "");
 cut("  renderVals0() {", "\n}\n</script>", `  renderVals0() {
     const v = Object.assign({}, this.shellVals());
@@ -81,7 +81,7 @@ cut("  renderVals0() {", "\n}\n</script>", `  renderVals0() {
     v.bgClick = () => {};
     return v;
   }`);
-if (!/frameInit\(6, 0\)/.test(s)) throw new Error("처음 상태를 못 바꿈");
+if (!/frameInit\(7, 1\)/.test(s)) throw new Error("처음 상태를 못 바꿈");
 s = s.replace(/<title>[^<]*<\/title>/, "<title>설정</title>");
 fs.writeFileSync(P + "Settings.dc.html", s);
 console.log("ok project/Settings.dc.html", s.length);

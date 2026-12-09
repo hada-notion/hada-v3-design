@@ -7,10 +7,10 @@ let s = fs.readFileSync(P + "Screens.dc.html", "utf8");
 const must = (a, b, all) => { if (!s.includes(a)) throw new Error("학생 표가 바뀌어 못 찾음: " + a.slice(0, 80)); s = all ? s.split(a).join(b) : s.replace(a, b); };
 
 /* 1) 처음 메뉴: 학생 > 학생 → 수업 > 클래스 */
-must("this.frameInit(1, 0); }", "this.frameInit(2, 3); }");
+must("this.frameInit(2, 0); }", "this.frameInit(3, 0); }");
 /* 2) 탭 이름 하드코딩 → 이 화면 탭 */
-must("['재원생', '신규문의', '수강 예정', '등록 보류', '퇴원', '학생 현황', '전체'][stab]", "this.TLabel(stab)");
-must("['재원생', '신규문의', '수강 예정', '등록 보류', '퇴원', '학생 현황', '전체'][S.stab || 0]", "this.TLabel(S.stab || 0)");
+must("['재원생', '신규문의', '수강 예정', '수강 보류', '퇴원', '학생 현황', '전체'][stab]", "this.TLabel(stab)");
+must("['재원생', '신규문의', '수강 예정', '수강 보류', '퇴원', '학생 현황', '전체'][S.stab || 0]", "this.TLabel(S.stab || 0)");
 /* 2-1) 탭 자리 번호: 학생 표 5 = 차트 · 6 = 전체 → 클래스는 차트 없이 3 = 전체 */
 s = s.split("stab === 6").join("stab === 3").split("stab: 6").join("stab: 3");
 s = s.replace(/(stab \|\| 0\) [!=]== )5/g, "$1-1").split("stab === 5").join("stab === -1").split("cur !== 5").join("cur !== -1");

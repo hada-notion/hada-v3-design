@@ -70,7 +70,7 @@ cut("<!-- 5) 본 + 보조 -->", "<!-- 6) 우: 채팅", `<!-- 5) 본 -->
 
 /* 3) 화면 값: 출결 전용 메서드 → 매뉴얼 값(manVals) + 마크다운 부품 */
 cut("  boardVals() {", "  frameInit(rs, ss) {", fs.readFileSync(path.join(__dirname, "gen-manual-vals.js"), "utf8").replace("__MI__", String(MI)).replace("/*__MD__*/", () => MD).replace("__MENU__", JSON.stringify(MENU[MI][1].map(([n, d]) => [n, d]))) + "\n");
-s = s.replace(/this\.state = Object\.assign\(\{ wide: true, rf: 0 \}, \{ lesson: 0[^;]*\);\s*this\.frameInit\(2, 1\);/, `this.state = Object.assign({ wide: true, rf: 0 }, { mTab: {}, mdT: 0 }); this.frameInit(${MI}, 3);`);
+s = s.replace(/this\.state = Object\.assign\(\{ wide: true, rf: 0 \}, \{ lesson: 0[^;]*\);\s*this\.frameInit\(3, 3\);/, `this.state = Object.assign({ wide: true, rf: 0 }, { mTab: {}, mdT: 0 }); this.frameInit(${MI}, 3);`);
 s = s.replace(/\n    v\.crumbB = "출결";/, "");
 cut("  renderVals0() {", "\n}\n</script>", `  renderVals0() {
     const v = Object.assign({}, this.shellVals());

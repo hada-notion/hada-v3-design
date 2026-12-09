@@ -16,20 +16,20 @@
     const mk = this.dbRows('makeup'), todo = this.dbRows('todo').filter((r) => r.status !== '완료');
     const v = {};
     v.stats = [
-      { label: '재원생', val: '0', unit: '명', sub: '신규문의 0 · 수강 예정 0', go: '학생 보기', pick: this.goTo(1, 0) },
-      { label: '예정 수업', val: String(lessons.length), unit: '회', sub: '휴강 ' + this.dbRows('lesson').filter((r) => r.status === '휴강').length + '회', go: '수업 보기', pick: this.goTo(2, 0) },
-      { label: '보강 배정 전', val: String(mk.filter((r) => r.status === '배정 전').length), unit: '건', sub: '배정됨 ' + mk.filter((r) => r.status === '배정됨').length + '건', go: '보강 보기', pick: this.goTo(2, 2), ink: '#8A4A0B' },
-      { label: '미납 수강료', val: (unpaidSum / 10000).toLocaleString(), unit: '만원', sub: unpaid.length + '건 · ' + unpaid.map((r) => r['학생']).join(', '), go: '수강료 보기', pick: this.goTo(4, 0), ink: '#9B2C20' }
+      { label: '재원생', val: '0', unit: '명', sub: '신규문의 0 · 수강 예정 0', go: '학생 보기', pick: this.goTo(2, 0) },
+      { label: '예정 수업', val: String(lessons.length), unit: '회', sub: '휴강 ' + this.dbRows('lesson').filter((r) => r.status === '휴강').length + '회', go: '수업 보기', pick: this.goTo(3, 2) },
+      { label: '보강 배정 전', val: String(mk.filter((r) => r.status === '배정 전').length), unit: '건', sub: '배정됨 ' + mk.filter((r) => r.status === '배정됨').length + '건', go: '보강 보기', pick: this.goTo(3, 4), ink: '#8A4A0B' },
+      { label: '미납 수강료', val: (unpaidSum / 10000).toLocaleString(), unit: '만원', sub: unpaid.length + '건 · ' + unpaid.map((r) => r['학생']).join(', '), go: '수강료 보기', pick: this.goTo(5, 0), ink: '#9B2C20' }
     ].map((c, i) => Object.assign({ ink: '#1F1E1B', cur: 'pointer', fs: i ? 32 : 48, us: i ? 14 : 18, dInk: '#6B6962' }, c));
-    v.lessonsToday = lessons.map((r) => this.row({ date: r['날짜'], short: String(r['시간'] || '').split('–')[0] + ' ' + r['클래스'], cells: [r['클래스'], r['시간'], r['강사'], '출석 미체크', this.dayTag(r['날짜'])], title: r['클래스'], sub: r['시간'] + ' · ' + r['강사'] + ' · 출석 미체크', tag: this.dayTag(r['날짜']), tagBg: r['날짜'] === T ? '#E1EAFB' : '#EFEEEB', tagInk: r['날짜'] === T ? '#2349A3' : '#2E2D29', pick: this.goTo(2, 1) }));
+    v.lessonsToday = lessons.map((r) => this.row({ date: r['날짜'], short: String(r['시간'] || '').split('–')[0] + ' ' + r['클래스'], cells: [r['클래스'], r['시간'], r['강사'], '출석 미체크', this.dayTag(r['날짜'])], title: r['클래스'], sub: r['시간'] + ' · ' + r['강사'] + ' · 출석 미체크', tag: this.dayTag(r['날짜']), tagBg: r['날짜'] === T ? '#E1EAFB' : '#EFEEEB', tagInk: r['날짜'] === T ? '#2349A3' : '#2E2D29', pick: this.goTo(3, 3) }));
     v.todos = todo.map((r) => { const done = !!hd[r.name]; return this.row({ date: r['마감일'], short: r.name, cells: [r.name, r['담당'], r['관련 학생'] || '', r.status, r['우선순위'] || '', this.dayTag(r['마감일'])], cbOn: true, done, title: r.name, sub: r['담당'] + (r['관련 학생'] ? ' · ' + r['관련 학생'] : '') + ' · ' + r.status, tag: '마감 ' + this.dayTag(r['마감일']), tagBg: r['우선순위'] === '높음' ? '#FDEBD9' : '#EFEEEB', tagInk: r['우선순위'] === '높음' ? '#8A4A0B' : '#2E2D29', dot: done ? '#C9C6BF' : (r['우선순위'] === '높음' ? '#C9721A' : '#2F4FA8'), strike: done ? 'line-through' : 'none', ink: done ? '#8A877F' : '#1F1E1B', cbLine: done ? '#2F4FA8' : '#8A877F', cbBg: done ? '#2F4FA8' : '#FFFFFF', cbTick: done ? 1 : 0,
       toggle: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const h = Object.assign({}, this.state.hd || {}); h[r.name] = !h[r.name]; this.setState({ hd: h }); }, pick: this.goTo(0, 2) }); });
-    v.consults = this.dbRows('consult').filter((r) => r.status !== '완료').sort((a, b) => a['날짜'].localeCompare(b['날짜'])).map((r) => this.row({ date: r['날짜'], short: r['학생'] + ' ' + r['방식'], cells: [r.name, r['학생'] + ' ' + r['대상'], r['방식'], r['상담자'], r.status, this.dayTag(r['날짜'])], title: r.name, sub: r['학생'] + ' ' + r['대상'] + ' · ' + r['방식'] + ' · ' + r['상담자'], tag: r.status === '후속 필요' ? '후속 필요' : this.dayTag(r['날짜']), tagBg: r.status === '후속 필요' ? '#FDEBD9' : '#EFEEEB', tagInk: r.status === '후속 필요' ? '#8A4A0B' : '#2E2D29', pick: this.goTo(1, 2) }));
+    v.consults = this.dbRows('consult').filter((r) => r.status !== '완료').sort((a, b) => a['날짜'].localeCompare(b['날짜'])).map((r) => this.row({ date: r['날짜'], short: r['학생'] + ' ' + r['방식'], cells: [r.name, r['학생'] + ' ' + r['대상'], r['방식'], r['상담자'], r.status, this.dayTag(r['날짜'])], title: r.name, sub: r['학생'] + ' ' + r['대상'] + ' · ' + r['방식'] + ' · ' + r['상담자'], tag: r.status === '후속 필요' ? '후속 필요' : this.dayTag(r['날짜']), tagBg: r.status === '후속 필요' ? '#FDEBD9' : '#EFEEEB', tagInk: r.status === '후속 필요' ? '#8A4A0B' : '#2E2D29', pick: this.goTo(2, 2) }));
     const C = [];
-    this.dbRows('sends').filter((r) => r.status === '실패').forEach((r) => C.push(this.row({ cells: ['발송 실패', r.name, r['받는 사람'] + ' · ' + r['종류'], this.md(r['보낸 날']), '다시 보내기'], title: '발송 실패 · ' + r.name, sub: r['받는 사람'] + ' · ' + r['종류'] + ' · ' + this.md(r['보낸 날']), tag: '다시 보내기', tagBg: '#FBE4E1', tagInk: '#9B2C20', dot: '#9B2C20', pick: this.goTo(1, 4) })));
-    this.dbRows('report').filter((r) => r.status === '확인 대기').forEach((r) => C.push(this.row({ cells: ['보고서 확인 대기', r.name, r['작성자'] + ' 작성', '', '확인'], title: '보고서 확인 대기 · ' + r.name, sub: r['작성자'] + ' 작성', tag: '확인', pick: this.goTo(1, 3) })));
-    this.dbRows('leave').filter((r) => r.status === '신청').forEach((r) => C.push(this.row({ cells: ['휴가 신청', r.name, r['종류'] + ' ' + r['일수'] + '일 · 결재 ' + r['결재자'], '', '결재'], title: '휴가 신청 · ' + r.name, sub: r['종류'] + ' ' + r['일수'] + '일 · 결재 ' + r['결재자'], tag: '결재', pick: this.goTo(5, 1) })));
-    this.dbRows('exam').filter((r) => r.status === '채점 중').forEach((r) => C.push(this.row({ cells: ['채점 중', r.name, r['대상 클래스'] + ' · 응시 ' + r['응시'], '', '성적 넣기'], title: '채점 중 · ' + r.name, sub: r['대상 클래스'] + ' · 응시 ' + r['응시'], tag: '성적 넣기', pick: this.goTo(3, 4) })));
+    this.dbRows('sends').filter((r) => r.status === '실패').forEach((r) => C.push(this.row({ cells: ['발송 실패', r.name, r['받는 사람'] + ' · ' + r['종류'], this.md(r['보낸 날']), '다시 보내기'], title: '발송 실패 · ' + r.name, sub: r['받는 사람'] + ' · ' + r['종류'] + ' · ' + this.md(r['보낸 날']), tag: '다시 보내기', tagBg: '#FBE4E1', tagInk: '#9B2C20', dot: '#9B2C20', pick: this.goTo(2, 5) })));
+    this.dbRows('report').filter((r) => r.status === '확인 대기').forEach((r) => C.push(this.row({ cells: ['보고서 확인 대기', r.name, r['작성자'] + ' 작성', '', '확인'], title: '보고서 확인 대기 · ' + r.name, sub: r['작성자'] + ' 작성', tag: '확인', pick: this.goTo(2, 3) })));
+    this.dbRows('leave').filter((r) => r.status === '신청').forEach((r) => C.push(this.row({ cells: ['휴가 신청', r.name, r['종류'] + ' ' + r['일수'] + '일 · 결재 ' + r['결재자'], '', '결재'], title: '휴가 신청 · ' + r.name, sub: r['종류'] + ' ' + r['일수'] + '일 · 결재 ' + r['결재자'], tag: '결재', pick: this.goTo(6, 2) })));
+    this.dbRows('exam').filter((r) => r.status === '채점 중').forEach((r) => C.push(this.row({ cells: ['채점 중', r.name, r['대상 클래스'] + ' · 응시 ' + r['응시'], '', '성적 넣기'], title: '채점 중 · ' + r.name, sub: r['대상 클래스'] + ' · 응시 ' + r['응시'], tag: '성적 넣기', pick: this.goTo(4, 4) })));
     v.checks = C;
     ['lessonsToday', 'todos', 'consults', 'checks'].forEach((k) => { v[k + 'Empty'] = !v[k].length; });
     // 목록 카드 보기 전환(대표 261208 "표는 다 빼고 그자리에 목록으로, 목록만 있는 거는 목록 단독으로 두던가 일정 캘린더 같은 걸로"):
@@ -51,7 +51,7 @@
       const out = rows.filter((r) => !inWk(r)).length; v[k + 'MoreOn'] = cur === 'cal' && out > 0; v[k + 'More'] = '이번 주 밖 ' + out + '건 — 목록에서 보기';
     });
     v.lessonsTodaySub = '예정 ' + v.lessonsToday.length + '회 · 가까운 순'; v.todosSub = '남은 ' + v.todos.filter((r) => !r.done).length + '건'; v.consultsSub = '잡힌 상담 ' + v.consults.length + '건'; v.checksSub = '발송 실패 · 확인 · 결재 ' + v.checks.length + '건';
-    v.goLesson = this.goTo(2, 0); v.goTodo = this.goTo(0, 2); v.goConsult = this.goTo(1, 2); v.goChecks = this.goTo(1, 4);
+    v.goLesson = this.goTo(3, 2); v.goTodo = this.goTo(0, 2); v.goConsult = this.goTo(2, 2); v.goChecks = this.goTo(2, 5);
     return v;
   }
   // 손익(예시 숫자, 만원) — 공용 차트 카드(C-S09 · C-P09 꼴). 그림은 tools/pnl-charts.cjs가 미리 그려 둠
@@ -62,10 +62,10 @@
     const P = K.prev, avg = (x) => '월평균 ' + n0(x / 12) + '만원';
     const mk = (label, val, d, extra) => Object.assign({ label, val: n0(val), fs: 32, us: 14, ink: '#1F1E1B', delta: d ? d.t : '', dInk: d ? d.ink : '#6B6962', go: '', pick: () => {}, cur: 'default', sp0: false, sp1: false, sp2: false }, extra);
     v.kpis = [
-      mk('매출', K.rev, P ? dl(K.rev, P.rev, true) : { t: avg(K.rev), ink: '#6B6962' }, { fs: 48, us: 18, sp0: per === 0, sp1: per === 1, sp2: per === 2, go: '수강료 보기', pick: this.goTo(4, 0), cur: 'pointer' }),
+      mk('매출', K.rev, P ? dl(K.rev, P.rev, true) : { t: avg(K.rev), ink: '#6B6962' }, { fs: 48, us: 18, sp0: per === 0, sp1: per === 1, sp2: per === 2, go: '수강료 보기', pick: this.goTo(5, 0), cur: 'pointer' }),
       mk('비용', K.cost, P ? dl(K.cost, P.cost, false) : { t: avg(K.cost), ink: '#6B6962' }),
       mk('이익', K.prof, P ? dl(K.prof, P.prof, true) : { t: '이익률 ' + (K.rev ? Math.round(K.prof / K.rev * 100) : 0) + '%', ink: '#6B6962' }, { ink: '#1E6B3A' }),
-      mk('미수금', K.due, { t: K.due ? '청구했지만 아직 안 들어온 돈' : '없음', ink: '#6B6962' }, { ink: K.due ? '#9B2C20' : '#1F1E1B', go: '청구·결제 보기', pick: this.goTo(4, 1), cur: 'pointer' })
+      mk('미수금', K.due, { t: K.due ? '청구했지만 아직 안 들어온 돈' : '없음', ink: '#6B6962' }, { ink: K.due ? '#9B2C20' : '#1F1E1B', go: '청구·결제 보기', pick: this.goTo(5, 1), cur: 'pointer' })
     ];
     // 차트 설정(C-S09 · C-P09와 같음): 색 방식 한 색 · 무작위 · 크기별(순위 끌기 · 순위 삭제 · 순위 추가) · 이익/손해, 값 표시
     const pv = S.pv || {}, pc = S.pc || {}, pl = S.pl || {}, pm = S.pm || {}, ps = S.ps || {};
@@ -130,12 +130,12 @@
       v[id + 'reset'] = () => { const o = {}; [['pc', pc], ['pl', pl], ['pm', pm], ['ps', ps]].forEach(([k, m]) => { o[k] = Object.assign({}, m); delete o[k][id]; }); o.psel = null; this.setState(o); };
     });
     v.chartClick = (e) => { const t = e && e.target; if (S.cpop && t && t.closest && !t.closest('[data-pop]') && !t.closest('[data-gear]')) this.setState({ cpop: null }); };
-    v.goFee = this.goTo(4, 0);
+    v.goFee = this.goTo(5, 0);
     v.pnlFoot = '학원 전체 규모로 그린 숫자입니다(학생 표의 줄 수와는 따로). 서버가 붙으면 수강료 · 청구 · 급여 표에서 셉니다.';
     return v;
   }
   dashVals(accent) {
-    const S = this.state, home = !(S.rs === 4 && S.ss === 2);
+    const S = this.state, home = !(S.rs === 5 && S.ss === 3);
     const v = home ? this.homeVals() : this.pnlVals();
     v.isHome = home; v.isPnl = !home;
     v.dTitle = home ? '홈' : '손익';
