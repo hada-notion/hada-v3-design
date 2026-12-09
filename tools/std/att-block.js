@@ -25,11 +25,12 @@
       amBkKd: () => false, bkOpen: () => this.flash('출결은 여러 줄 한 번에 추가를 쓰지 않습니다'), bkVals: () => {}, nwVals: () => ({})
     },
     print: { sens: /$^/, warn: '', sub: (d) => [d.lesson, d.date, d.att || '미체크'], boxes: [['info', '기본 정보']],
-      detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['수업', d.lesson], ['날짜', d.date], ['학년', d.grade], ['출결', d.att || '미체크'], ['메모', d.memo]].map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] },
+      detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['수업', d.lesson], ['날짜', d.date], ['학교', d.school], ['학년', d.grade], ['출결', d.att || '미체크'], ['메모', d.memo]].map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] },
     rowMenu: () => [],
     rowAct: () => {},
     cols: [
       { name: '수업', type: 'text', get: (r) => r.lesson },   /* 주 부모(수업)는 못 바꿈 — 저장 열쇠 없음 */
+      { name: '학교', type: 'text', get: (r) => r.school },
       { name: '학년', type: 'text', get: (r) => r.grade },
       { name: '출결', type: 'sel', get: (r) => r.att, key: 'att', ph: '출결', chip: (r) => (this.attSt().find((s) => s.v === r.att) || { c: ['#EFEEEB', '#4A4842'] }).c.slice(0, 2) },
       { name: '메모', type: 'text', get: (r) => r.memo, key: 'memo', ph: '예: 병결 연락 받음' }],
@@ -40,7 +41,7 @@
   attData0() {
     const T = this.attDay(0), Y = this.attDay(-1), L = [];
     const n0 = new Date(), h = Math.min(20, Math.max(12, n0.getHours())), hm = (x) => { const H = Math.floor(x), M = Math.round((x - H) * 60); return (H < 10 ? '0' : '') + H + ':' + (M < 10 ? '0' : '') + M; };   /* 예시 시각 = 지금 기준(끝난 수업 · 진행 중 · 예정이 늘 보이게) */
-    const add = (s0, len, name, date, tch, mine, list) => { const lesson = hm(s0) + ' · ' + name; list.forEach(([nm, grade, att, memo, mk]) => L.push({ k0: date + '|' + name + '|' + nm, name: nm, grade, att: att || '', memo: memo || '', mk: !!mk, lesson: date.slice(5) + ' ' + lesson, date, tch, mine, s: s0, e: s0 + len })); };
+    const add = (s0, len, name, date, tch, mine, list) => { const lesson = hm(s0) + ' · ' + name; list.forEach(([nm, grade, att, memo, mk]) => L.push({ k0: date + '|' + name + '|' + nm, name: nm, school: ['한빛중', '새솔중', '가람중'][(nm.charCodeAt(1) || 0) % 3], grade, att: att || '', memo: memo || '', mk: !!mk, lesson: date.slice(5) + ' ' + lesson, date, tch, mine, s: s0, e: s0 + len })); };
     add(h - 2.5, 1.5, '중2 수학 A반', T, '양선생', true, [['윤서진', '중2', '출석'], ['김하나', '중2', '출석'], ['박서준', '중2', '지각', '버스 늦음'], ['이도윤', '중2', '결석', '병결 연락 받음'], ['홍지민', '중3', '', '12월 3일 결석분', 1], ['고하준', '중2'], ['서시우', '중2', '출석'], ['김서연', '중2', '출석']]);
     add(h - 0.5, 1.5, '중1 영어 B반', T, '양선생', true, [['정예린', '중1', '출석'], ['최민호', '중1'], ['한소율', '중1'], ['오지후', '중1'], ['문채원', '중1']]);
     add(h + 2, 1, '중3 영어 C반', T, '양선생', true, [['강다은', '중3'], ['류태오', '중3'], ['신유나', '중3'], ['조하람', '중3']]);
