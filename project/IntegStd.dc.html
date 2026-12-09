@@ -3403,7 +3403,7 @@ class Component extends DCLogic {
       done: () => { const M = this.igL(); delete M[r.id]; this.igPut(M, r.name + '를 삭제했습니다 · 다시 쓰려면 [키 입력]'); } }); }
   igInfo(d) { return [['서비스', d.svc], ['상태', d.status], ['키', d.tailT], ['마지막 시험', d.testT || '-'], ['오류', d.err || '-'], ['등록한 사람', d.by || '-'], ['등록일시', this.igWhen(d.at) || '-'], ['쓰는 곳', d.use]]; }
   // 보조창 = 기본 정보(키 받는 곳은 탭)
-  igBlocks(r, c) { return { secs: this.asSecs([{ title: '기본 정보', rows: this.igInfo(r).map(([k, v]) => (k === '키' ? { id: 'key', k, v: r.keyT, go: () => this.igKey(r) } : { id: '', k, v: v || '-' }))   /* 키 줄 = 표 키 칸과 같은 글 · 눌러서 입력 */ }], c, 1) }; }
+  igBlocks(r, c) { return { secs: this.asSecs([{ title: '기본 정보', rows: this.igInfo(r).map(([k, v]) => (k === '키' ? { id: 'key', k, v: r.keyT, go: () => this.igKey(r) } : { id: '', k, v: v || '-' }))   /* 키 줄 = 표 키 칸과 같은 글 · 눌러서 입력 */ }], c, 0) }; }
   // 보조창 '키 받는 곳' = 순서 안내(줄마다 단계 · 할 일)
   igEm(r) { const pk = this.rowKey(r), L = r.how.map(([t, s, doc], i) => ({ id: 'h' + i, n: i + 1, t, s, doc: doc || [] }));   /* 안내 = 고정 문서(수정 불가) — 줄을 누르면 그 단계 상세(공용 편집기 꼴, 대표 261210 "편집기 결과물 · 클릭하면 상세 · 나중에 매뉴얼로") */
     return { id: 'ighow', pk, t: r.svc + ' 키 발급', unit: '단계', kinds: ['list'], rows: () => L, key: (x) => x.id, none: '안내가 없습니다',

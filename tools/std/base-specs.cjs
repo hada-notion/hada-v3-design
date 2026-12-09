@@ -2,6 +2,7 @@
 // tabCols: { 탭 이름: [그 탭 열 이름들] } · 줄 = [이름, 탭, ...합친 열 순서의 값] — mkplain이 이 순서로 채움(rowsBy: { 탭: [[이름, ...그 탭 열 값]] })
 const mk = (o) => { const cols = o.cols; o.rows = []; Object.entries(o.rowsBy).forEach(([tab, L]) => L.forEach((r) => { const v = cols.map(() => ''); o.tabCols[tab].forEach((c, j) => { v[cols.indexOf(c)] = r[j + 1]; }); o.rows.push([r[0], tab].concat(v)); })); return o; };
 module.exports = [
+  { id: 'enr', m: [2, 1], title: '수강관리', tn: '학생', noun: '등록', unit: '건', tabs: ['수강 중', '예정', '보류', '종료'], cols: ['클래스', '등록일', '종료일', '보류'], sel: ['클래스', '보류'], num: [], date: ['등록일', '종료일'], rows: [] },
   mk({ id: 'subj', m: [4, 5], title: '과목', tn: '이름', noun: '항목', unit: '개', tabs: ['교과', '과목', '학년'], cols: ['색', '교과', '학교 구분', '순서'], sel: ['색', '교과', '학교 구분'], num: ['순서'], date: [],
     tabCols: { '교과': ['색', '순서'], '과목': ['교과', '순서'], '학년': ['학교 구분', '순서'] },
     rowsBy: {

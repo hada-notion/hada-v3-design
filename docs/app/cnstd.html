@@ -3720,7 +3720,7 @@ class Component extends DCLogic {
   // 보조창 블록 = 기본 정보(누르면 칸 고치기) + 상담 내용(본문은 학생 보조창 기록 탭 편집기에서)
   cnBlocks(r, c) { const P = this.SPEC();
     return { secs: this.asSecs([{ title: '기본 정보', rows: P.cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) },
-      { title: '상담 내용', rows: [{ id: '', k: '내용', v: this.recPlain(r.md) || '아직 없음' }] }], c, 1) }; }
+      { title: '상담 내용', rows: [{ id: '', k: '내용', v: this.recPlain(r.md) || '아직 없음' }] }], c, 0) }; }
   // 보조창 '같은 학생' = 그 학생의 기록 전부(상담 · 메모) 목록
   cnEm(r) { const pk = this.rowKey(r), s0 = (r.stu || [])[0], L = s0 ? this.recL().filter((x) => (x.stu || []).includes(s0) && x.id !== r.id).sort((a, b) => b.at.localeCompare(a.at)) : [];
     return { id: 'cnstu', pk, t: (s0 || '학생 없음') + ' 기록', unit: '건', kinds: ['list'], rows: () => L, key: (x) => x.id, none: s0 ? '이 학생의 다른 기록이 없습니다' : '학생을 먼저 추가합니다',
@@ -3732,7 +3732,7 @@ class Component extends DCLogic {
 comp = new C({}); if (comp.componentDidMount) setTimeout(()=>comp.componentDidMount(),0); draw();
 </script><script>
 (function(){
-const ID="cnstd", SKEY='hada-v3-screen-'+ID, VER=2, OWNER={"2,0":"stu","2,1":"enr","0,0":"dash","5,3":"dash","3,0":"clsstd","3,3":"attck","5,0":"feestd","2,2":"cnstd","2,5":"snstd","0,4":"flstd","7,5":"igstd","4,3":"rtstd","0,3":"notestd","2,3":"reportstd","4,2":"slogstd","4,4":"examstd","5,1":"billstd","6,2":"leavestd","0,2":"todostd","3,1":"ttstd","3,2":"lessonstd","3,4":"makeupstd","2,6":"slstd","0,1":"cal","4,5":"base","6,3":"base","5,4":"bitem","7,1":"set","7,2":"set","7,3":"set","7,4":"set","8,0":"man","8,1":"man","8,2":"man","8,3":"man","4,0":"lib","4,1":"prog","6,0":"staff","1,1":"slstd","1,2":"staff","1,3":"clsstd","1,4":"lib","1,5":"stu","1,6":"base","1,7":"bitem","1,8":"base"};
+const ID="cnstd", SKEY='hada-v3-screen-'+ID, VER=2, OWNER={"2,0":"stu","0,0":"dash","5,3":"dash","3,0":"clsstd","3,3":"attck","5,0":"feestd","2,2":"cnstd","2,5":"snstd","0,4":"flstd","7,5":"igstd","4,3":"rtstd","0,3":"notestd","2,3":"reportstd","4,2":"slogstd","4,4":"examstd","5,1":"billstd","6,2":"leavestd","0,2":"todostd","3,1":"ttstd","3,2":"lessonstd","3,4":"makeupstd","4,5":"subjstd","6,3":"leavetypestd","5,4":"billitemstd","2,1":"enrstd","6,0":"staffstd","2,6":"slstd","0,1":"cal","7,1":"set","7,2":"set","7,3":"set","7,4":"set","8,0":"man","8,1":"man","8,2":"man","8,3":"man","4,0":"lib","4,1":"prog","1,1":"slstd","1,2":"staffstd","1,3":"clsstd","1,4":"lib","1,5":"stu","1,6":"subjstd","1,7":"billitemstd","1,8":"leavetypestd"};
 const TRANS=["pop","prof","bell","pres","open","search","searchOn","fsq","fsi","tsOn","tsq","prOpen","prShow","menu","hm","mm","fm","colDrag","colRs","colDx","colSettle","colB","eDrag","eDy","eSettle","eB","dg","dgA","dgO","ex","undo","adding","plus","selMsg","showRes","anc","nwId","replyTo","rpick","csOn","csq","csi","vw","none","sel","key","cfg","ask","stack","mode","f_open","f_adding","nwu","nt","svK","atT","mkPop","mkAsk","flashNid","mv","cbFl","am","bk","flashSet","popAt","tHide","tmOpen","tocAt","mdT","cpop","drag","over","pdrag","pover","psel","psnap","rkSnap","hday","vTk","mvMenu","mvOpen","mvDlg","mvFx","mvTr","mvSend","mvAsk","mkSel","mkNew","mkPick","mkT","enrGo","enrV","nd","em","ie","ed","srvInv","srvInvE","srvStaff","srvRows","srvTr","srvTrE","srvE"], SYNC=["wide","side","chat","chatAuto","ctab","openId","added","draft","cs","rres","rexp","resolved"];
 const send=(m)=>{ try{ parent.postMessage(Object.assign({hada:1,from:ID},m),'*'); }catch(e){} };
 /* 주소 바로가기: 화면 첫 값(BASE)을 저장값을 덮기 전에 잡아 둠 — 주소에 없는 키는 이 값, 있는 키는 주소 값 */

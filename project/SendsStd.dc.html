@@ -3365,7 +3365,7 @@ class Component extends DCLogic {
   snInfo(d) { return [['학생', d.stuT], ['받는 사람', d.to], ['구분', d.kind], ['발송일시', d.when], ['접수', d.ok + (d.fixed ? ' · 재발송' : '')], ['발송자', d.by]].concat(d.mon ? [['달', d.mon]] : []).concat(d.again ? [['재발송', '예']] : []); }
   // 보조창 = 기본 정보(읽기만) + 본문
   snBlocks(r, c) { return { secs: this.asSecs([{ title: '기본 정보', rows: this.snInfo(r).map(([k, v]) => ({ id: '', k, v: v || '-' })) },
-    { title: '본문', rows: [{ id: '', k: '본문', v: r.body || '본문 없음' }] }], c, 1) }; }
+    { title: '본문', rows: [{ id: '', k: '본문', v: r.body || '본문 없음' }] }], c, 0) }; }
   // 보조창 '같은 학생' = 그 학생에게 간 다른 발송
   snEm(r) { const pk = this.rowKey(r), s0 = (r.stu || [])[0], L = s0 ? this.snL().filter((x) => (x.stu || []).includes(s0) && x.id !== r.id).sort((a, b) => String(b.at).localeCompare(String(a.at))) : [];
     return { id: 'snstu', pk, t: (s0 || '학생 없음') + ' 발송', unit: '건', kinds: ['list'], rows: () => L, key: (x) => x.id, none: s0 ? '이 학생에게 간 다른 발송이 없습니다' : '학생이 없는 발송입니다',

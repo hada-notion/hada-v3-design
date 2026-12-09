@@ -3486,9 +3486,9 @@ class Component extends DCLogic {
     view: 1, cardAr: 2,   // 처음 보기 = 카드 · 표지 = 세로 3:4(책)
     tabs: [
       { label: '쓰는 중', status: '쓰는 중', color: '#1E6B3A', empty: { add: true } },
-      { label: '보관', status: '보관', color: '#6B6962', empty: { how: '쓰는 중 교재를 줄 메뉴 [보관으로 옮기기]로 옮기면 여기로 옵니다', go: [{ tab: '쓰는 중', label: '쓰는 중 교재 보러 가기' }] } }],
+      { label: '보관', status: '보관', color: '#6B6962', empty: { how: '쓰는 중 교재를 줄 메뉴 [보관으로 이동]로 이동하면 여기로 옵니다', go: [{ tab: '쓰는 중', label: '쓰는 중 교재 보러 가기' }] } }],
     manual: { label: '라이브러리 매뉴얼', at: [8, 1] },
-    addTip: '쓰는 중 탭에서 추가합니다', mvText: '쓰는 중 탭으로 옮겨 추가합니다', cardNote: '과목 색 표지 · 최소 폭을 지키며 열 수가 맞춰짐',
+    addTip: '쓰는 중 탭에서 추가합니다', mvText: '쓰는 중 탭으로 이동해 추가합니다', cardNote: '과목 색 표지 · 최소 폭을 지키며 열 수가 맞춰짐',
     rows: () => this.libData(),
     cover: (r) => this.subC()[r.subject],   // 카드 표지 색 = 과목 색
     hooks: {
@@ -3499,9 +3499,9 @@ class Component extends DCLogic {
     },
     print: { sens: /$^/, warn: '', sub: (d) => [d.subject, d.grade, d.status], boxes: [['info', '기본 정보']],
       detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['과목', d.subject], ['학년', d.grade], ['출판사', d.pub], ['단원 수', d.units], ['쓰는 클래스', d.cls]].map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] },
-    rowMenu: (r) => [{ label: r.img ? '표지 그림 바꾸기' : '표지 그림 넣기', sub: '', d: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M8.5 9.5h.01', pick: () => this.imgPick(r) }]
-      .concat(r.img ? [{ label: '표지 그림 빼기', sub: '', d: 'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14', pick: () => this.libImg(r, null) }] : [])
-      .concat([{ label: r.status === '보관' ? '쓰는 중으로 되돌리기' : '보관으로 옮기기', sub: '', d: 'M21 8v13H3V8M1 3h22v5H1zM10 12h4', pick: () => this.libMove(r) }]),
+    rowMenu: (r) => [{ label: r.img ? '표지 그림 변경' : '표지 그림 업로드', sub: '', d: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M8.5 9.5h.01', pick: () => this.imgPick(r) }]
+      .concat(r.img ? [{ label: '표지 그림 제거', sub: '', d: 'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14', pick: () => this.libImg(r, null) }] : [])
+      .concat([{ label: r.status === '보관' ? '쓰는 중으로 되돌리기' : '보관으로 이동', sub: '', d: 'M21 8v13H3V8M1 3h22v5H1zM10 12h4', pick: () => this.libMove(r) }]),
     rowAct: () => {},
     cols: [
       { name: '과목', type: 'sel', get: (r) => r.subject, key: 'subject', ph: '과목', chip: (r) => this.subC()[r.subject] },
@@ -3536,10 +3536,10 @@ class Component extends DCLogic {
   }
   // 아이콘 고르기(공용 표 hooks.icoSet — 'book' 같은 모양 이름 · 'img' 표지 그림 · '' 처음 모양) · 되돌리기 가능
   libIco(r, k) { const S = this.state, before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), key = this.rowKey(r); LX.ico = Object.assign({}, LX.ico || {});
-    if (k) LX.ico[key] = k; else delete LX.ico[key]; this.setState({ lx: LX }); this.notice((r.name || '교재') + ' 아이콘을 바꿨습니다', before); }
+    if (k) LX.ico[key] = k; else delete LX.ico[key]; this.setState({ lx: LX }); this.notice((r.name || '교재') + ' 아이콘을 변경했습니다', before); }
   // 표지 그림 넣기 · 빼기(공용 표 hooks.imgSet — 그림은 공용 표가 줄여서 넘김) · 되돌리기 가능
   libImg(r, u) { const S = this.state, before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), k = this.rowKey(r); LX.img = Object.assign({}, LX.img || {});
-    if (u) LX.img[k] = u; else delete LX.img[k]; this.setState({ lx: LX, mm: null }); this.notice((r.name || '교재') + ' 표지 그림을 ' + (u ? (r.img ? '바꿨습니다' : '넣었습니다') : '뺐습니다'), before); }
+    if (u) LX.img[k] = u; else delete LX.img[k]; this.setState({ lx: LX, mm: null }); this.notice((r.name || '교재') + ' 표지 그림을 ' + (u ? (r.img ? '변경했습니다' : '업로드했습니다') : '뺐습니다'), before); }
   // 추가 = 쓰는 중 탭에 '새 교재' 한 줄을 바로 넣고 보조창을 엶(새 줄 기본값 = 명세 newRow)
   libAdd() {
     const S = this.state, at = this.addAt(), LX = JSON.parse(JSON.stringify(S.lx || {})), before = JSON.parse(JSON.stringify(S.lx || {}));
@@ -3547,10 +3547,10 @@ class Component extends DCLogic {
     LX.add = (LX.add || []).concat([Object.assign(this.HK().newRow(), { nid, name: '새 교재 ' + n })]);
     this.setState({ lx: LX, stab: at, mm: null, pop: null });
     const D = this.rows(); this.setState({ row: D.findIndex((r) => r.nid === nid), none: false, aside: true, dtab: 0 });
-    this.notice('새 교재를 넣었습니다 · 표나 보조창에서 바로 고칩니다', before);
+    this.notice('새 교재를 추가했습니다 · 표나 보조창에서 바로 수정합니다', before);
   }
   libMove(r) { const S = this.state, before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), to = r.status === '보관' ? '쓰는 중' : '보관';
-    LX.mv = Object.assign({}, LX.mv || {}, { [this.rowKey(r)]: to }); this.setState({ lx: LX }); this.notice(r.name + this.josa(r.name, '을', '를') + ' ' + to + (to === '보관' ? '으로' : '으로') + ' 옮겼습니다', before); }
+    LX.mv = Object.assign({}, LX.mv || {}, { [this.rowKey(r)]: to }); this.setState({ lx: LX }); this.notice(r.name + this.josa(r.name, '을', '를') + ' ' + to + (to === '보관' ? '으로' : '으로') + ' 이동했습니다', before); }
   libEdBuild(r) { const ed = { key: this.rowKey(r), name: r.name || '', subject: r.subject || '', grade: r.grade || '', pub: r.pub || '', units: r.units == null ? '' : String(r.units), cls: r.cls || '' }; ed.orig = JSON.stringify(ed); return ed; }
   libEdCommit() { const S = this.state, e = S.ed; if (!e) return; if (!this.edDirty()) { this.setState({ ed: null }); return; }
     const before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), u = String(e.units || '').replace(/[^0-9]/g, '');
@@ -3559,7 +3559,7 @@ class Component extends DCLogic {
   // 보조창 블록 = 공용 부품: 그림(표지) + 속성 묶음(기본 정보 — 그림 아닌 열 전부, 누르면 표 칸 고치기)
   libBlocks(r, c) { const P = this.SPEC(), D = this.imgDrop(r);
     return { img: { title: '표지 그림', src: r.img || '', alt: (r.name || '') + ' 표지', pick: () => this.imgPick(r), del: () => this.libImg(r, null), drop: D },
-      secs: this.asSecs([{ title: '기본 정보', rows: P.cols.filter((col) => col.type !== 'img' && col.name !== P.tn).map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 1) }; }
+      secs: this.asSecs([{ title: '기본 정보', rows: P.cols.filter((col) => col.type !== 'img' && col.name !== P.tn).map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }; }
   // 보조창 '같은 과목' = 교재 표를 이 교재 과목으로 거른 끼워 넣는 보기(목록 · 표 · 차트 = 단원 수)
   libEm(r) { const pk = this.rowKey(r), L = this.libData().filter((x) => x.subject === r.subject && this.rowKey(x) !== pk), mx = Math.max(1, ...L.map((x) => +x.units || 0)), C = this.subC()[r.subject] || ['#EFEEEB', '#6B6962'];
     return { id: 'libsub', pk, t: (r.subject || '과목 없음') + ' 교재', unit: '권', kinds: ['list', 'table', 'chart'], rows: () => L, key: (x) => this.rowKey(x), none: '같은 과목 교재가 없습니다',
@@ -3574,7 +3574,7 @@ class Component extends DCLogic {
 comp = new C({}); if (comp.componentDidMount) setTimeout(()=>comp.componentDidMount(),0); draw();
 </script><script>
 (function(){
-const ID="lib", SKEY='hada-v3-screen-'+ID, VER=2, OWNER={"2,0":"stu","2,1":"enr","0,0":"dash","5,3":"dash","3,0":"clsstd","3,3":"attck","5,0":"feestd","2,2":"cnstd","2,5":"snstd","0,4":"flstd","7,5":"igstd","4,3":"rtstd","0,3":"notestd","2,3":"reportstd","4,2":"slogstd","4,4":"examstd","5,1":"billstd","6,2":"leavestd","0,2":"todostd","3,1":"ttstd","3,2":"lessonstd","3,4":"makeupstd","2,6":"slstd","0,1":"cal","4,5":"base","6,3":"base","5,4":"bitem","7,1":"set","7,2":"set","7,3":"set","7,4":"set","8,0":"man","8,1":"man","8,2":"man","8,3":"man","4,0":"lib","4,1":"prog","6,0":"staff","1,1":"slstd","1,2":"staff","1,3":"clsstd","1,4":"lib","1,5":"stu","1,6":"base","1,7":"bitem","1,8":"base"};
+const ID="lib", SKEY='hada-v3-screen-'+ID, VER=2, OWNER={"2,0":"stu","0,0":"dash","5,3":"dash","3,0":"clsstd","3,3":"attck","5,0":"feestd","2,2":"cnstd","2,5":"snstd","0,4":"flstd","7,5":"igstd","4,3":"rtstd","0,3":"notestd","2,3":"reportstd","4,2":"slogstd","4,4":"examstd","5,1":"billstd","6,2":"leavestd","0,2":"todostd","3,1":"ttstd","3,2":"lessonstd","3,4":"makeupstd","4,5":"subjstd","6,3":"leavetypestd","5,4":"billitemstd","2,1":"enrstd","6,0":"staffstd","2,6":"slstd","0,1":"cal","7,1":"set","7,2":"set","7,3":"set","7,4":"set","8,0":"man","8,1":"man","8,2":"man","8,3":"man","4,0":"lib","4,1":"prog","1,1":"slstd","1,2":"staffstd","1,3":"clsstd","1,4":"lib","1,5":"stu","1,6":"subjstd","1,7":"billitemstd","1,8":"leavetypestd"};
 const TRANS=["pop","prof","bell","pres","open","search","searchOn","fsq","fsi","tsOn","tsq","prOpen","prShow","menu","hm","mm","fm","colDrag","colRs","colDx","colSettle","colB","eDrag","eDy","eSettle","eB","dg","dgA","dgO","ex","undo","adding","plus","selMsg","showRes","anc","nwId","replyTo","rpick","csOn","csq","csi","vw","none","sel","key","cfg","ask","stack","mode","f_open","f_adding","nwu","nt","svK","atT","mkPop","mkAsk","flashNid","mv","cbFl","am","bk","flashSet","popAt","tHide","tmOpen","tocAt","mdT","cpop","drag","over","pdrag","pover","psel","psnap","rkSnap","hday","vTk","mvMenu","mvOpen","mvDlg","mvFx","mvTr","mvSend","mvAsk","mkSel","mkNew","mkPick","mkT","enrGo","enrV","nd","em","ie","ed","srvInv","srvInvE","srvStaff","srvRows","srvTr","srvTrE","srvE"], SYNC=["wide","side","chat","chatAuto","ctab","openId","added","draft","cs","rres","rexp","resolved"];
 const send=(m)=>{ try{ parent.postMessage(Object.assign({hada:1,from:ID},m),'*'); }catch(e){} };
 /* 주소 바로가기: 화면 첫 값(BASE)을 저장값을 덮기 전에 잡아 둠 — 주소에 없는 키는 이 값, 있는 키는 주소 값 */

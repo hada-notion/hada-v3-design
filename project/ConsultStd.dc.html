@@ -3372,7 +3372,7 @@ class Component extends DCLogic {
   // 보조창 블록 = 기본 정보(누르면 칸 고치기) + 상담 내용(본문은 학생 보조창 기록 탭 편집기에서)
   cnBlocks(r, c) { const P = this.SPEC();
     return { secs: this.asSecs([{ title: '기본 정보', rows: P.cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) },
-      { title: '상담 내용', rows: [{ id: '', k: '내용', v: this.recPlain(r.md) || '아직 없음' }] }], c, 1) }; }
+      { title: '상담 내용', rows: [{ id: '', k: '내용', v: this.recPlain(r.md) || '아직 없음' }] }], c, 0) }; }
   // 보조창 '같은 학생' = 그 학생의 기록 전부(상담 · 메모) 목록
   cnEm(r) { const pk = this.rowKey(r), s0 = (r.stu || [])[0], L = s0 ? this.recL().filter((x) => (x.stu || []).includes(s0) && x.id !== r.id).sort((a, b) => b.at.localeCompare(a.at)) : [];
     return { id: 'cnstu', pk, t: (s0 || '학생 없음') + ' 기록', unit: '건', kinds: ['list'], rows: () => L, key: (x) => x.id, none: s0 ? '이 학생의 다른 기록이 없습니다' : '학생을 먼저 추가합니다',

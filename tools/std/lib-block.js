@@ -77,7 +77,7 @@
   // 보조창 블록 = 공용 부품: 그림(표지) + 속성 묶음(기본 정보 — 그림 아닌 열 전부, 누르면 표 칸 고치기)
   libBlocks(r, c) { const P = this.SPEC(), D = this.imgDrop(r);
     return { img: { title: '표지 그림', src: r.img || '', alt: (r.name || '') + ' 표지', pick: () => this.imgPick(r), del: () => this.libImg(r, null), drop: D },
-      secs: this.asSecs([{ title: '기본 정보', rows: P.cols.filter((col) => col.type !== 'img' && col.name !== P.tn).map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 1) }; }
+      secs: this.asSecs([{ title: '기본 정보', rows: P.cols.filter((col) => col.type !== 'img' && col.name !== P.tn).map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }; }
   // 보조창 '같은 과목' = 교재 표를 이 교재 과목으로 거른 끼워 넣는 보기(목록 · 표 · 차트 = 단원 수)
   libEm(r) { const pk = this.rowKey(r), L = this.libData().filter((x) => x.subject === r.subject && this.rowKey(x) !== pk), mx = Math.max(1, ...L.map((x) => +x.units || 0)), C = this.subC()[r.subject] || ['#EFEEEB', '#6B6962'];
     return { id: 'libsub', pk, t: (r.subject || '과목 없음') + ' 교재', unit: '권', kinds: ['list', 'table', 'chart'], rows: () => L, key: (x) => this.rowKey(x), none: '같은 과목 교재가 없습니다',

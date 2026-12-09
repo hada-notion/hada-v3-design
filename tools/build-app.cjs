@@ -18,7 +18,7 @@ if (process.argv.includes("--gen")) for (const g of ["gen-db", "gen-base", "gen-
 const SCREENS = [
   // 메뉴 3판(대표 261209, 원본 과제\261209-메뉴DB대조\결과\sidebar-v3.html · tools/parts/p21-menu.json): 0 운영 · 1 기준정보(다른 메뉴 칸의 링크 모음 — 아래 BASE_LINK) · 2 학생 · 3 수업 · 4 학습 · 5 재무 · 6 직원 · 7 설정 · 8 매뉴얼
   ["stu", "Screens.dc.html", [[2, 0]]],   // 학생 > 학생 (C-S04 표)
-  ["enr", "Enroll.dc.html", [[2, 1]]],   // 학생 > 수강관리 (학생 표 엔진, 한 줄 = 수강 한 건, tools/gen-enroll.cjs)
+  ["enr", "Enroll.dc.html", []],   // 학생 > 수강관리 (학생 표 엔진, 한 줄 = 수강 한 건, tools/gen-enroll.cjs)
   ["dash", "Dash.dc.html", [[0, 0], [5, 3]]],   // 운영 > 홈 · 재무 > 손익 (대시보드, tools/gen-dash.cjs)
   ["clsstd", "ClassStd.dc.html", [[3, 0]]],   // 수업 > 클래스 = 표준 표 페이지(공용 표 + 클래스 명세, tools/std/mkclass.cjs · 261210 대표 "클래스부터 하나씩")
   ["cls", "Classes.dc.html", []],   // 수업 > 클래스 (학생 표 엔진, 한 줄 = 클래스 하나, tools/gen-class.cjs)
@@ -43,6 +43,8 @@ const SCREENS = [
   ["subjstd", "SubjStd.dc.html", [[4,5]]],   // 과목(교과 · 과목 · 학년 탭) = 탭마다 열이 다른 표 페이지(tools/std/base-specs.cjs · mkplain.cjs, 261210 대표 "전부 옮기고")
   ["leavetypestd", "LeaveTypeStd.dc.html", [[6,3]]],   // 휴가 종류(휴가 종류 · 연차 기준 탭) = 탭마다 열이 다른 표 페이지(tools/std/base-specs.cjs · mkplain.cjs, 261210 대표 "전부 옮기고")
   ["billitemstd", "BillItemStd.dc.html", [[5,4]]],   // 청구 항목(기타경비 · 청구서 종류 탭) = 탭마다 열이 다른 표 페이지(tools/std/base-specs.cjs · mkplain.cjs, 261210 대표 "전부 옮기고")
+  ["enrstd", "EnrStd.dc.html", [[2, 1]]],   // 수강관리 = 등록 공용 저장(hada-v3-enr)을 읽고 쓰는 표 페이지(tools/std/enr-extra.js, 261210 대표 "전부 옮기고")
+  ["staffstd", "StaffStd.dc.html", [[6, 0]]],   // 직원 = 표 페이지(서버 모드는 읽기만 · tools/std/staff-extra.js, 261210 대표 "전부 옮기고")
   ["slstd", "SchoolStd.dc.html", [[2, 6]]],   // 학생 › 학교(기준정보 › 학교 링크도) = 표준 표 페이지(학교 목록 · 보조창 학사일정 · 학사일정 가져오기 — 나이스 키 없으면 설정 › 연동으로, 데이터 = hada-v3-schools 예시 6곳, tools/std/mkschool.cjs · 261210 대표 "다음 메뉴로")
   ["tdck", "TodoStd.dc.html", []],   // 할 일 표준 체크 페이지(둘째 예시 — 같은 공용 표, 명세만 다름: 완료 하나 · 마감일 · 일괄 자동, tools/std/mktodo.cjs)   // 수업 > 출결 표준 체크 페이지(공용 표 체크 보기 + 출결 명세, tools/std/mkatt.cjs, 과제 261208-v3공통틀표) — 대표 확인 뒤 출결 메뉴로
   ["cal", "SchedStd.dc.html", [[0, 1]]],   // 운영 > 일정 = 표준 캘린더 페이지(공용 표 + 일정 명세, 과제 261208-v3공통틀표 · 대표 사용성 시험 261209 "막힘부터 고쳐"로 일정 메뉴가 됨)

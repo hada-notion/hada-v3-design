@@ -91,7 +91,7 @@
     d.addEventListener('click', (e) => { if (e.target === d) { close(); return; } const b = e.target.closest && e.target.closest('[data-b]'); if (!b) return; close(); if (b.getAttribute('data-b') !== '닫기') { const g = this.goMenu({ menu }); if (g) this.menuGo(g); } });
     setTimeout(() => { const b = d.querySelector('[data-b="' + label + '"]'); if (b) b.focus(); }, 0); }
   slInfo(d) { return [['학교 구분', d.level], ['주소', d.addr || '-'], ['학교 코드', d.codeT], ['가져오기', d.syncSt], ['마지막 동기화', d.syncT], ['가져온 기간', d.sync ? this.slWhen(d.sync.from) + '~' + this.slWhen(d.sync.to) : '-'], ['오류', (d.err || '').split(' — ')[0] || '-'], ['사용', d.useT]]; }   /* 오류 = 서버 문구 앞부분(한 줄 — 뒤 안내는 알림에) */
-  slBlocks(r, c) { return { secs: this.asSecs([{ title: '기본 정보', rows: this.slInfo(r).map(([k, v]) => ({ id: '', k, v: v || '-' })) }], c, 1) }; }
+  slBlocks(r, c) { return { secs: this.asSecs([{ title: '기본 정보', rows: this.slInfo(r).map(([k, v]) => ({ id: '', k, v: v || '-' })) }], c, 0) }; }
   // 보조창 '학사일정' = 그 학교 학사일정(날짜 순) — 고치기 · 숨김 · 학부모 공개는 일정 메뉴(학사일정 줄)에서
   slEm(r) { const pk = this.rowKey(r), L = (r.events || []).slice().sort((a, b) => String(a.on).localeCompare(String(b.on)));
     const K = { '시험': ['#FBE3E1', '#B4231F'], '방학': ['#DDF1E3', '#1E6B3A'], '학교 행사': ['#E1EAFB', '#2349A3'], '학교 휴업': ['#EFEEEB', '#6B6962'] };

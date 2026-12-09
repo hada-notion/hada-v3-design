@@ -3137,7 +3137,7 @@ class Component extends DCLogic {
   //   고치기 = 그 반 담당 강사 · 조교(실장 읽기) — 예시는 다른 선생님 반 한 줄을 읽기 전용으로 보여 줌. 출결 줄은 여기서 만들지 않음(수업에 학생이 들어오면 생김)
   SPEC() { return this._spec || (this._spec = {
     noun: '출결', unit: '명', tn: '학생',
-    aside: { label: '출결 상세 서랍', tabs: ['정보', '이 학생 출결'], em: (r, c, tab) => (tab === '이 학생 출결' ? this.attEm(r) : null), head: (r) => ({ info: [r.lesson, r.date, r.att || '미체크'] }), blocks: (r, c) => ({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 1) }) },
+    aside: { label: '출결 상세 서랍', tabs: ['정보', '이 학생 출결'], em: (r, c, tab) => (tab === '이 학생 출결' ? this.attEm(r) : null), head: (r) => ({ info: [r.lesson, r.date, r.att || '미체크'] }), blocks: (r, c) => ({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }) },
     view: 6,   // 처음 보기 = 체크
     group: ['수업'],   // 처음 묶음 = 수업별(묶음 제목 오른쪽에 그 수업 합계)
     noAll: true,

@@ -3386,7 +3386,7 @@ class Component extends DCLogic {
     this.rtPut(L, "'" + x.name + "' 루틴을 저장했습니다", { ed: null }); }
   rtInfo(d) { return [['클래스', d.cls], ['순서', d.ord], ['설명', d.note], ['상태', d.status], ['이번 주', d.week], ['체크 수', d.ckN + '번']]; }
   rtBlocks(r, c) { const P = this.SPEC();
-    return { secs: this.asSecs([{ title: '기본 정보', rows: P.cols.map((col) => ({ id: col.key || '', k: col.name, v: this.attrText(r, col.name) })) }], c, 1) }; }
+    return { secs: this.asSecs([{ title: '기본 정보', rows: P.cols.map((col) => ({ id: col.key || '', k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }; }
   // 보조창 '학생 체크' = 클래스 학생별 이번 주 한 횟수 / 해야 할 횟수(체크는 수업에서)
   rtEm(r) { const pk = this.rowKey(r), L = this.rtStu(r).map((s) => Object.assign({ id: s.stu }, s));
     return { id: 'rtstu', pk, t: r.cls + ' 이번 주', unit: '명', kinds: ['list'], rows: () => L, key: (x) => x.id, none: '이 클래스에 학생이 없습니다',

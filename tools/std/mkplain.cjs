@@ -16,7 +16,7 @@ const a = s.indexOf('  // ○학생 —'), b = s.indexOf('  // ●학생'), be =
 if (a < 0 || b < 0) throw new Error('학생 묶음 못 찾음');
 const block = fs.readFileSync(path.join(D, 'plain-block.js'), 'utf8').split('__TITLE__').join(sp.title).split('__ID__').join(sp.id).replace('__PS__', () => JSON.stringify(PS));
 const P0 = path.join(D, '../../project/'), NL = String.fromCharCode(10);
-const EX = { tt: { files: ['../tt-store.js', 'tt-extra.js'] }, lesson: { inj: true, files: ['../lesson-vals.js'], src: true }, makeup: { inj: true, files: ['../mkup-inj.cjs', '../mkup-vals.js'], src: true } }[ID];
+const EX = { staff: { files: ['../srv-rows.js', 'staff-extra.js'], src: false }, enr: { files: ['enr-extra.js'] }, tt: { files: ['../tt-store.js', 'tt-extra.js'] }, lesson: { inj: true, files: ['../lesson-vals.js'], src: true }, makeup: { inj: true, files: ['../mkup-inj.cjs', '../mkup-vals.js'], src: true } }[ID];
 let XV = '';
 if (EX) {
   if (EX.inj) XV += NL + require('../att-inj.cjs')(P0);

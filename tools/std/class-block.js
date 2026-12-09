@@ -97,7 +97,7 @@
     return { secs: this.asSecs([
       { title: '기본 정보', rows: P.cols.filter((col) => col.key && ['subj', 'grade', 'tch'].includes(col.key)).map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) },
       { title: '시간표', rows: tt.length ? tt : [{ id: undefined, k: '시간표', v: '', help: '시간표 줄은 수업 > 시간표에서 넣고 고칩니다' }] },
-      { title: '운영', rows: [{ id: 'cap', k: '정원', v: r.cap ? r.cap + '명' : '', sub: r.cap ? (r.n > r.cap ? '정원보다 ' + (r.n - r.cap) + '명 많음' : '재원 ' + r.n + '명') : '' }, { id: 'fee', k: '수강료(월)', v: r.fee === '' || r.fee == null ? '' : Number(r.fee).toLocaleString('ko-KR') + '원' }, { id: 'sd', k: '개강일', v: r.sd }, { id: 'edd', k: '종강일', v: r.edd }] }], c, 1) }; }
+      { title: '운영', rows: [{ id: 'cap', k: '정원', v: r.cap ? r.cap + '명' : '', sub: r.cap ? (r.n > r.cap ? '정원보다 ' + (r.n - r.cap) + '명 많음' : '재원 ' + r.n + '명') : '' }, { id: 'fee', k: '수강료(월)', v: r.fee === '' || r.fee == null ? '' : Number(r.fee).toLocaleString('ko-KR') + '원' }, { id: 'sd', k: '개강일', v: r.sd }, { id: 'edd', k: '종강일', v: r.edd }] }], c, 0) }; }
   // 보조창 '재원 명단' = 이 클래스 등록(학생 > 수강관리)을 끼워 넣는 보기(목록 · 표)
   clEm(r) { const pk = this.rowKey(r), T = this.today(), L = this.clEnr().filter((e) => e.cls === pk).map((e) => ({ name: e.stu, st: this.clEnSt([e.cls, e.s, e.e]), hold: e.hold, s: e.s, e: e.e }));
     const C = { '수강 중': ['#DDF1E3', '#1E6B3A'], '예정': ['#E1EAFB', '#2349A3'], '종료': ['#EFEEEB', '#6B6962'] };

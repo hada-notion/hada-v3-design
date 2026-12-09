@@ -3136,7 +3136,7 @@ class Component extends DCLogic {
   //   출결과 다른 점만 명세로: 상태 '완료' 하나(동그라미) · 일괄 단추는 명세에 안 적음(공용 표가 첫 상태로 [모두 완료]) · 시간 = 마감일(시각 없음) · 상담 준비처럼 마감 없는 묶음 = 보통 묶음
   SPEC() { return this._spec || (this._spec = {
     noun: '할 일', unit: '개', tn: '할 일',
-    aside: { label: '할 일 상세 서랍', tabs: ['정보', '같은 분류'], em: (r, c, tab) => (tab === '같은 분류' ? this.tdEm(r) : null), head: (r) => ({ info: [r.cat, r.due || '마감 없음', r.st || '할 일'] }), blocks: (r, c) => ({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 1) }) },
+    aside: { label: '할 일 상세 서랍', tabs: ['정보', '같은 분류'], em: (r, c, tab) => (tab === '같은 분류' ? this.tdEm(r) : null), head: (r) => ({ info: [r.cat, r.due || '마감 없음', r.st || '할 일'] }), blocks: (r, c) => ({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }) },
     view: 6, group: ['분류'], noAll: true,
     tabs: [
       { label: '할 일', status: '할 일', color: '#2F4FA8', empty: { how: '할 일이 없습니다', go: [] } },

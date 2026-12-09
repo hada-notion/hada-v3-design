@@ -3134,13 +3134,13 @@ class Component extends DCLogic {
 
   // ○보고·안내 — 표준 표 페이지(261210 대표 "전부 옮기고"): 기본 틀 + 공용 표 + 메뉴 명세(tools/db-specs.cjs "report"의 탭 · 열을 그대로). 데이터 = 예시 + 브라우저 저장(lx)
   //   tools/std/mkplain.cjs가 명세를 읽어 이 자리를 채움 — 명세를 고치면 다시 돌린다. 시제품은 줄이 비어 있고(서버에 연결하며 채움) 줄 추가 · 고치기 · 탭 옮기기 · 삭제 · 복제는 공용 표가 한다.
-  PS() { return {"id":"report","title":"보고·안내","noun":"보고서","unit":"건","tn":"보고·안내","tabs":["작성 중","확인 대기","발송됨"],"rows":[],"cols":[{"name":"종류","key":"c0","ro":false,"type":"sel"},{"name":"학생","key":"c1","ro":false,"type":"sel"},{"name":"기간","key":"c2","ro":false,"type":"text"},{"name":"작성자","key":"c3","ro":false,"type":"sel"},{"name":"발송일","key":"c4","ro":false,"type":"date"}]}; }
-  SPEC() { return this._spec || (this._spec = (() => { const P = this.PS(), C = ['#1E6B3A', '#2349A3', '#8A4A0B', '#6B6962', '#5B3499'];
+  PS() { return {"id":"report","title":"보고·안내","noun":"보고서","unit":"건","tn":"보고·안내","tabs":["작성 중","확인 대기","발송됨"],"rows":[],"tabCols":null,"cols":[{"name":"종류","key":"c0","ro":false,"type":"sel"},{"name":"학생","key":"c1","ro":false,"type":"sel"},{"name":"기간","key":"c2","ro":false,"type":"text"},{"name":"작성자","key":"c3","ro":false,"type":"sel"},{"name":"발송일","key":"c4","ro":false,"type":"date"}]}; }
+  SPEC() { return this._spec || (this._spec = (() => { const P = this.PS(), CS = (c) => Object.assign({ name: c.name, type: c.type, get: (r) => r[c.key], ph: c.name }, c.ro ? {} : { key: c.key }), C = ['#1E6B3A', '#2349A3', '#8A4A0B', '#6B6962', '#5B3499'];
     return {
     noun: P.noun, unit: P.unit, tn: P.tn,
     aside: { label: P.noun + ' 상세 서랍', tabs: ['정보'], em: () => null, head: (r) => ({ info: [r.status].concat(P.cols.slice(0, 2).map((c) => r[c.key]).filter(Boolean)) }), blocks: (r, c) => this.plBlocks(r, c) },
     view: 0,
-    tabs: P.tabs.map((t, i) => ({ label: t, status: t, color: C[i % C.length], empty: { add: true } })),
+    tabs: P.tabs.map((t, i) => Object.assign({ label: t, status: t, color: C[i % C.length], empty: { add: true } }, P.tabCols ? { cols: P.tabCols[t].map((n) => CS(P.cols.find((c) => c.name === n))) } : {})),
     manual: { label: P.title + ' 매뉴얼', at: [8, 1] },
     addTip: P.noun + ' 추가', mvText: '이 탭 상태로 추가합니다', cardNote: '상태 색 표지',
     rows: () => this.plData(),
@@ -3155,7 +3155,7 @@ class Component extends DCLogic {
       detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['상태', d.status]].concat(P.cols.map((c) => [c.name, d[c.key]])).map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] },
     rowMenu: (r) => P.tabs.filter((t) => t !== r.status).map((t) => ({ label: t + '(으)로 옮기기', sub: '', d: 'M5 12h14M12 5l7 7-7 7', pick: () => this.plMove(r, t) })),
     rowAct: () => {},
-    cols: P.cols.map((c) => Object.assign({ name: c.name, type: c.type, get: (r) => r[c.key], ph: c.name }, c.ro ? {} : { key: c.key })),
+    cols: P.cols.map(CS),
     xcols: [],
     list: { pre: '', badge: () => null }
   }; })()); }
@@ -3184,8 +3184,8 @@ class Component extends DCLogic {
     LX.ed = Object.assign({}, LX.ed || {}, { [e.key]: o });
     this.setState({ lx: LX, ed: null }); this.notice(o.name + ' 정보를 저장했습니다', before); }
   // 보조창 블록 = 공용 부품: 속성 묶음(기본 정보 — 열 전부, 누르면 표 칸 고치기)
-  plBlocks(r, c) { const P = this.SPEC();
-    return { secs: this.asSecs([{ title: '기본 정보', rows: P.cols.filter((col) => col.name !== P.tn).map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 1) }; }
+  plBlocks(r, c) { const P = this.SPEC(), TC = (P.tabs.find((x) => x.status === r.status) || {}).cols || P.cols;
+    return { secs: this.asSecs([{ title: '기본 정보', rows: TC.filter((col) => col.name !== P.tn).map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }; }
   // ●보고·안내
 
 }
