@@ -13,6 +13,8 @@
       make: { v: '불가', why: '수강료는 수강에서 달마다 저절로 생깁니다 — 수강등록하면 그 달부터 줄이 생깁니다', go: { label: '수강관리에서 만들기 →', menu: ['학생', '수강관리'] } },
       edit: { v: '가능' },
       trash: { v: '불가', why: '수강료 줄은 지우지 않습니다 — 할인을 넣거나 확정 전으로 되돌립니다' }, trashKind: 'none' },
+    confirm: { tab: '확정 전', label: '확정', hint: (n) => '이 달 수강료 ' + n + '건은 수강에서 계산된 줄입니다 — 금액 · 할인을 확인하고 확정하면 청구할 수 있습니다',
+      run: (list) => this.feeCfm(list), redo: () => this.feeRedo(), edited: (r) => (r.dcEd ? ['할인'] : []) },
     manual: { label: '수강료 매뉴얼', at: [8, 1] },
     addTip: '수강료', mvText: '수강료', cardNote: '수강료 상태 색 표지',
     rows: () => this.feeData(),
@@ -30,7 +32,7 @@
       { name: '클래스', type: 'sel', get: (r) => r.cls },
       { name: '달', type: 'sel', get: (r) => r.mon },
       { name: '수강료', type: 'num', get: (r) => this.won(r.fee) },
-      { name: '할인', type: 'num', get: (r) => (Number(r.dc) ? this.won(r.dc) : ''), key: 'dc', ph: '예: 20000' },
+      { name: '할인', type: 'num', get: (r) => (Number(r.dc) ? this.won(r.dc) : '') + (r.dcEd && r.st === '확정 전' ? ' · 고침' : ''), key: 'dc', ph: '예: 20000' },
       { name: '청구액', type: 'num', get: (r) => this.won(r.fee - (Number(r.dc) || 0)) },
       { name: '상태', type: 'sel', badge: true, get: (r) => r.st, chip: (r) => this.feeC()[r.st] },
       { name: '납부일', type: 'date', get: (r) => r.paid, key: 'paid', ph: '예: 2026.12.05' }],
@@ -41,7 +43,8 @@
   feeMon(o) { const d = new Date(), x = new Date(d.getFullYear(), d.getMonth() + o, 1); return x.getFullYear() + '.' + String(x.getMonth() + 1).padStart(2, '0'); }
   feeData0() {   /* 예시: 지난 두 달 + 이번 달. 지난달 이전 = 완납, 지난달 = 한 명 미납(확정), 이번 달 = 확정 전 */
     const S = [['홍지민', '중2 수학 A반', 320000], ['김서연', '중2 수학 A반', 320000], ['이도윤', '중1 영어 B반', 280000], ['박하은', '중1 영어 B반', 280000, 28000], ['최준우', '중3 영어 C반', 300000], ['정예린', '중3 영어 C반', 300000]], L = [];
-    [-2, -1, 0].forEach((o) => { const mon = this.feeMon(o); S.forEach(([name, cls, fee, dc], i) => {
+    const RC = (this.state.lx || {}).rc || {};   /* 다시 계산한 달 = 그 사이 수강등록한 예시 학생 한 명이 더해짐(계산이 원본을 다시 읽는 모습) */
+    [-2, -1, 0].forEach((o) => { const mon = this.feeMon(o), SS = RC[mon] ? S.concat([['윤서아', '중1 영어 B반', 280000]]) : S; SS.forEach(([name, cls, fee, dc], i) => {
       const st = o === 0 ? '확정 전' : (o === -1 && i === 4 ? '확정' : '완납'), paid = st === '완납' ? mon + '.0' + (3 + (i % 5)) : '';
       L.push({ k0: mon + '|' + name + '|' + cls, name, cls, mon, fee, dc: dc || '', st, paid }); }); });
     return L;
@@ -53,6 +56,15 @@
   feeEdBuild(r) { const ed = { key: this.rowKey(r), name: r.name || '', dc: r.dc || '', paid: r.paid || '' }; ed.orig = JSON.stringify(ed); return ed; }
   feeEdCommit() { const S = this.state, e = S.ed; if (!e) return; if (!this.edDirty()) { this.setState({ ed: null }); return; }
     const before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), dc = String(e.dc || '').replace(/[^0-9]/g, '');
-    LX.ed = Object.assign({}, LX.ed || {}, { [e.key]: Object.assign({}, (LX.ed || {})[e.key] || {}, { dc, paid: e.paid }) });
+    const o0 = JSON.parse(e.orig), dcEd = dc !== String(o0.dc || '').replace(/[^0-9]/g, '') ? { dcEd: true } : {};
+    LX.ed = Object.assign({}, LX.ed || {}, { [e.key]: Object.assign({}, (LX.ed || {})[e.key] || {}, { dc, paid: e.paid }, dcEd) });
     this.setState({ lx: LX, ed: null }); this.notice(String(e.name).trim() + ' 수강료를 저장했습니다', before); }
+  feeCfm(list) {   /* 확정 = 계산 줄을 저장 줄로(예시: 상태만 '확정') */
+    const LX = JSON.parse(JSON.stringify(this.state.lx || {})); LX.ed = Object.assign({}, LX.ed || {});
+    list.forEach((r) => { const k = this.rowKey(r); LX.ed[k] = Object.assign({}, LX.ed[k] || {}, { st: '확정' }); });
+    this.setState({ lx: LX }); }
+  feeRedo() {   /* 다시 계산 = 고른 달의 확정 전 줄을 원본에서 다시 — 손으로 고친 값(ed)은 그대로 둠 */
+    const LX = JSON.parse(JSON.stringify(this.state.lx || {})), mon = this.pmVal(), had = !!(LX.rc || {})[mon];
+    LX.rc = Object.assign({}, LX.rc || {}, { [mon]: true }); this.setState({ lx: LX });
+    return had ? '다시 계산했습니다 — 바뀐 줄 없음' : '다시 계산했습니다 — 새 수강 1건(윤서아)이 더해졌습니다 · 고친 값은 남김'; }
   // ●수강료

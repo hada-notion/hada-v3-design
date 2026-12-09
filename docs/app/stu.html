@@ -398,6 +398,7 @@ main div[style*="gap:20px;padding:6px 0"] span{white-space:nowrap}
 <main onClick="{{bgClick}}" style="position:relative;flex:1;min-width:0;display:flex;flex-direction:column;padding:16px 28px 0;gap:16px">
 <!-- ○자리:본문 — 본문 안 내용(표 · 캘린더 · 카드 · 차트)은 각 화면이 채움 -->
 <!-- ▼표:본문 원본 학생 표(Screens.dc.html) · tools/table-sync.cjs가 복사 — 여기서 고치지 말 것 -->
+<sc-if value="{{cfOn}}" hint-placeholder-val="{{ false }}"><div data-cf="1" role="status" style="flex:none;display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;border:1px dashed #9DB3E6;border-radius:10px;background:#F6F8FD;font-size:13px;color:#2E2D29"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2F4FA8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 7h6M9 11h6M9 15h4M5 3h14v18H5z"></path></svg><span style="flex:1;min-width:0">{{cfT}}<sc-if value="{{cfEdOn}}" hint-placeholder-val="{{ false }}"><span style="color:#8A4A0B"> · 손으로 고친 줄 {{cfEdN}}건(다시 계산해도 남음)</span></sc-if></span><sc-if value="{{cfRedoOn}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{cfRedo}}" title="{{cfRedoTip}}" style="height:32px;padding:0 12px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;font-family:inherit;font-size:13px;color:#2E2D29;cursor:pointer;white-space:nowrap">{{cfRedoT}}</button></sc-if><button type="button" data-cfall="1" onClick="{{cfAll}}" style="height:32px;padding:0 14px;border:0;border-radius:8px;background:#2F4FA8;font-family:inherit;font-size:13px;font-weight:600;color:#FFFFFF;cursor:pointer;white-space:nowrap">{{cfAllT}}</button></div></sc-if>
 
 
 
@@ -2014,6 +2015,7 @@ class Component extends DCLogic {
     // 빈 화면: 필터·검색 결과 0명 / 이 탭에 0줄 (C-S13 상태 부품 모양)
     const q = (S.tsq || '').trim(), nf = CF.fl.rules.length, TN = this.TLabel(stab);
     // 빈 탭 = 카드 없이 빈 표(머리 칸 + 회색 한 줄 + [+ 새로 만들기]) — 노션처럼(대표 261208). 검색·필터 0줄도 표 안 한 줄 + '전체 해제'(C-P13). 안내 카드는 카드 보기에서만
+    this.cfVals(v, shown, stab);
     const em0 = !chartTab && shown.length === 0 && VW.mode !== 3, emLine = em0 && !!v.tblOn;
     v.emLineOn = emLine; v.emptyOn = em0 && !emLine; if (v.emptyOn) { v.tblOn = false; v.cardsOn = false; }
     v.ckOn = false; this._ckOrder = []; if (VW.mode === 6 && !chartTab && this.SPEC().check && !v.emptyOn) Object.assign(v, this.ckView(TB, act, CF, visA, gl, base));   /* 체크 보기 = 같은 줄(탭 · 필터 · 검색 · 묶음)에 줄마다 상태 단추 */
@@ -3099,6 +3101,23 @@ class Component extends DCLogic {
       setTimeout(() => { if (this._pmAway) { window.addEventListener('pointerdown', this._pmAway, true); window.addEventListener('keydown', this._pmAway, true); } }, 0); };
     v.pmOpen = !!S.pmPop; v.pmExp = v.pmOpen ? 'true' : 'false'; v.pmY = y + '년'; v.pmYPrev = (e) => { e.stopPropagation(); this.setState({ pmPop: y - 1 }); }; v.pmYNext = (e) => { e.stopPropagation(); this.setState({ pmPop: y + 1 }); };
     v.pmMs = Array.from({ length: 12 }, (_, i) => { const mk = y + '-' + String(i + 1).padStart(2, '0'), on = mk === k; return { t: (i + 1) + '월', on: on ? 'true' : 'false', bg: on ? '#2F4FA8' : 'transparent', ink: on ? '#FFFFFF' : (mk === now ? '#2F4FA8' : '#1F1E1B'), wt: mk === now || on ? 700 : 400, pick: (e) => { e.stopPropagation(); this.pmGo(mk); } }; }); }
+  // ── 계산 줄 → 확정(대표 261209 "자동 생성되는 목록 — 수강료 · 보고서", 작업 순서 2): 명세 confirm{tab, label, unit?, hint?, can?(r), run(list), redo?(), redoLabel?, edited?(r)}
+  //   계산 줄 = 저장 전 줄(서버가 수강 · 수업에서 계산해 내줌). confirm.tab 탭에서 본문 위 띠 = "계산된 줄 n건 — 확인한 뒤 확정" + [다시 계산] · [n건 모두 확정], 줄 메뉴 '확정'.
+  //   확정 = 화면이 run(줄들)로 저장 줄을 만들게 하고 알림 [되돌리기] · Ctrl+Z(R12). 손으로 고친 값(edited(r))은 다시 계산해도 남김. 고치기 불가(perm.edit)면 띠 · 메뉴 없음(R4)
+  cfSpec() { const C = this.SPEC().confirm; return C && C.run ? C : null; }
+  cfOk(r) { const C = this.cfSpec(); if (!C || this.editNo()) return false; return r.status === C.tab && (!C.can || C.can(r) === true); }
+  cfDo(list, word) { const C = this.cfSpec(), L = list.filter((r) => this.cfOk(r)); if (!L.length) { this.flash('확정할 줄이 없습니다'); return; }
+    const before = JSON.parse(JSON.stringify(this.state.lx || {})); C.run(L); this.setState({ mm: null, sel: {} });
+    this.notice((word || (L.length === 1 ? String(L[0].name) + ' ' : L.length + (C.unit || this.SPEC().unit || '건') + ' ')) + (C.label || '확정') + '했습니다', before); }
+  cfMenu(r) { const C = this.cfSpec(); if (!C || !this.cfOk(r)) return [];
+    return [{ label: C.label || '확정', sub: '계산 줄 → 저장', d: 'M20 6 9 17l-5-5', pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.cfDo([r]); } }]; }
+  cfVals(v, shown, stab) { const C = this.cfSpec(); v.cfOn = false; if (!C || this.TLabel(stab) !== C.tab || this.editNo()) return;
+    const L = shown.filter((r) => this.cfOk(r)), n = L.length; if (!n) return; const U = C.unit || this.SPEC().unit || '건';
+    v.cfOn = true; v.cfT = (C.hint ? C.hint(n) : '계산된 줄 ' + n + U + ' — 확인한 뒤 ' + (C.label || '확정') + '하면 저장됩니다');
+    const ed = C.edited ? L.filter((r) => (C.edited(r) || []).length).length : 0; v.cfEdOn = ed > 0; v.cfEdN = ed;
+    v.cfAllT = n + U + ' 모두 ' + (C.label || '확정'); v.cfAll = () => this.cfDo(L, n + U + ' ');
+    v.cfRedoOn = !!C.redo; v.cfRedoT = C.redoLabel || '다시 계산'; v.cfRedoTip = '원본(수강 · 수업)에서 다시 계산합니다. 손으로 고친 값은 남깁니다';
+    v.cfRedo = () => { const before = JSON.parse(JSON.stringify(this.state.lx || {})); const m = C.redo(); this.notice(m || '다시 계산했습니다', before); }; }
   tabGo(j) { if (j !== (this.state.stab || 0)) this.cbFlash(); clearTimeout(this._mvT); this.HK().endNew(); this.setState({ mv: null, stab: j, row: 0, none: true, aside: false, sel: {}, anc: null, pop: null, hm: null, mm: null, fm: null }); }
   TL() { const P = this.SPEC(), L = P.tabs.map((t, i) => [t.label, i]); if (P.chartTab) L.push([P.chartTab, -1]); if (!P.noAll) L.push(['전체', P.tabs.length]); return L; }
   // C-P04c 09: 경로 줄 마지막 칸이 바뀌면 1초 옅은 파랑
@@ -3303,7 +3322,7 @@ class Component extends DCLogic {
   menuItems(r) { const go = (act) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.libAct(act, [r]); }, P = this.SPEC();
     return [{ label: '열기', sub: '보조창', d: 'M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6', pick: go('open') },
       { label: '복제', sub: '', d: 'M9 9h11v11H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1', pick: go('dup') },
-    ].concat(P.rowMenu ? P.rowMenu(r, go) : [], [   // 화면 전용 줄은 명세 rowMenu(줄, go(동작))
+    ].concat(this.cfMenu(r), P.rowMenu ? P.rowMenu(r, go) : [], [   // 화면 전용 줄은 명세 rowMenu(줄, go(동작))
       { label: '삭제', sub: '휴지통으로', sep: true, d: 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6', pick: go('del') }]).map((m) => Object.assign({ sep: false, ink: '#1F1E1B' }, m)); }
   keepAct(fn) { const S0 = this.state, D0 = this.rows(), r0 = (!S0.none && D0[S0.row]) ? D0[S0.row] : null, an = r0 ? r0.name : null, ak = r0 ? this.rowKey(r0) : ''; fn(); const D1 = this.rows(); let ai = an ? D1.findIndex((r) => r.name === an) : -1; if (ai < 0 && ak) ai = D1.findIndex((r) => this.rowKey(r) === ak); if (an) this.setState(ai >= 0 ? { row: ai } : { none: true, aside: false }); }
   notice(t, undo, ms) { if (undo) { this._undo = this._undo || []; this._undo.push({ lx: undo }); this._redo = []; }   /* 값 고치기도 Ctrl+Z 목록에(보기 설정과 한 줄, 사용성 시험 261209) */
