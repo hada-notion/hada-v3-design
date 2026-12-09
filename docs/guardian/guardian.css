@@ -170,14 +170,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .load{padding:60px 0;text-align:center;font-size:13px;color:var(--tx3)}
 .back{font-size:13px;color:var(--tx2);margin:-6px 0 10px;display:inline-flex;align-items:center;gap:2px}
 .fsum{border:1px solid var(--ln);border-radius:12px;padding:16px;margin-bottom:16px}
-.fsum .k{font-size:12px;color:var(--tx2)}.fsum .v{font-size:28px;font-weight:700;letter-spacing:-.5px;margin-top:2px}
+.fsum .k{font-size:12px;color:var(--tx2);margin-bottom:8px}.fsum .v{font-size:28px;font-weight:700;letter-spacing:-.5px;margin-top:0}
 .fsum .v.ok{font-size:22px;color:var(--okc)}.fsum .s{font-size:12px;color:var(--tx2);margin-top:4px}
 .fm{border:1px solid var(--ln);border-radius:12px;margin-bottom:8px;overflow:hidden}
 .fm .mh{display:flex;align-items:center;gap:8px;width:100%;padding:12px 14px;text-align:left}
 .fm .mh .t{flex:1;min-width:0}.fm .mh b{font-size:15px;display:block}.fm .mh .t div{font-size:12px;color:var(--tx2);margin-top:2px}
 .fm .fb{padding:0 14px 12px;border-top:1px solid var(--ln)}
-.kv{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0}.kv.mn{color:var(--tx2);font-size:12px}
-.fc{padding:10px 0;border-bottom:1px solid #F2F1EE}
+.kv{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0}.kv.mn{color:var(--tx2);font-size:12px}.kv.mn span:last-child{color:var(--tx)}.fc .kv:first-child{font-size:14px;padding-bottom:6px}
+.fc{padding:12px 0;border-bottom:1px solid var(--ln)}.fc:last-of-type{border-bottom:0}
 .fsh{font-size:12px;color:var(--tx2);margin:12px 0 2px;font-weight:700}
 .rcp{width:100%;border-collapse:collapse;font-size:13px}
 .rcp td{padding:8px 4px;border-bottom:1px solid var(--ln)}.rcp td:first-child{color:var(--tx2);width:96px}
@@ -200,4 +200,4 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .cal{border:0;border-radius:0;padding:0}
 .fsum{border:0;border-bottom:1px solid var(--ln);border-radius:0;padding:0 0 16px}
 .fm{border:0;border-bottom:1px solid var(--ln);border-radius:0;margin-bottom:0}
-.fm .mh{padding:12px 0}.fm .fb{padding:0 0 12px;border-top:0}
+.fm .mh{padding:12px 0;gap:12px}.fm .fb{padding:0 0 12px;border-top:0}
