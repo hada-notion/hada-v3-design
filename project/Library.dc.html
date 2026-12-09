@@ -117,6 +117,24 @@ button{font-family:inherit}
 [data-cal] .cal-ev [data-rz]:hover{background:rgba(47,79,168,0.25)}
 .cal-ev:hover{filter:brightness(0.97)}
 [data-zone="list"] .cal-ev:hover{background:#F7F7F5;filter:none}
+/* 체크 보기(보기 방식 6, 대표 261209 A안 단추 묶음) */
+.ck-pill{height:28px;padding:0 10px;border-radius:14px;border:1px solid transparent;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-family:inherit}
+.ck-pill b{font-weight:700}
+.ck-pill[aria-pressed="true"]{border-color:#1F1E1B}
+.ck-r{display:flex;align-items:center;gap:12px;height:44px;padding:0 8px 0 12px;border-top:1px solid #EFEEEB;font-size:14px;cursor:pointer;position:relative;box-sizing:border-box}
+.ck-r:hover{background:#F7F7F5}
+.ck-r[data-act="1"]{background:#F1F4FB;box-shadow:inset 3px 0 0 #2F4FA8}
+.ck-r[data-done="1"] .ck-nm{color:#8A877F;text-decoration:line-through}
+.ck-seg{display:inline-flex;border:1px solid #CFCCC5;border-radius:8px;overflow:hidden;flex:none;background:#FFFFFF}
+.ck-seg button{height:30px;min-width:60px;padding:0 10px;border:0;border-left:1px solid #E3E1DC;font-size:13px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.ck-seg button:first-child{border-left:0}
+.ck-seg button[aria-pressed="false"]:hover{background:#F7F7F5 !important}
+.ck-cir{width:32px;height:32px;flex:none;border:0;background:transparent;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ck-cir i{width:22px;height:22px;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:700;color:#FFFFFF}
+.ck-memo{flex:1;min-width:80px;height:30px;box-sizing:border-box;border:1px solid transparent;border-radius:6px;padding:0 8px;font-size:13px;font-family:inherit;background:transparent;color:#2E2D29}
+.ck-memo:hover{border-color:#E3E1DC}
+.ck-memo:focus{border-color:#2F4FA8;outline:none;background:#FFFFFF}
+.ck-memo::placeholder{color:#A8A59E}
 /* ▲표:css */
 </style>
 </helmet>
@@ -425,6 +443,27 @@ button{font-family:inherit}
 </div></sc-for>
 </div>
 </sc-if>
+<sc-if value="{{ckOn}}" hint-placeholder-val="{{ false }}"><div data-ck="1" class="dscroll" style="flex:1;min-height:0;overflow:hidden auto;display:flex;flex-direction:column;padding-bottom:{{cardsPb}}px">
+<div data-cksum="1" style="position:sticky;top:0;z-index:2;background:#FFFFFF;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 0 12px"><sc-for list="{{ckPills}}" as="p" hint-placeholder-count="4"><button type="button" class="ck-pill" aria-pressed="{{p.on}}" onClick="{{p.pick}}" title="{{p.tip}}" style="background:{{p.bg}};color:{{p.ink}}">{{p.label}} <b>{{p.n}}</b></button></sc-for><span style="flex:1"></span><span style="font-size:12px;color:#6B6962;white-space:nowrap">{{ckKeys}}</span><sc-if value="{{ckBulkOn}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ckBulk}}" disabled="{{ckBulkDis}}" title="{{ckBulkTip}}" style="height:32px;padding:0 12px;border-radius:6px;border:0;background:#2F4FA8;color:#FFFFFF;font-size:13px;font-weight:500;font-family:inherit;cursor:{{ckBulkCur}};opacity:{{ckBulkOp}}">{{ckBulkT}}</button></sc-if></div>
+<div role="list" aria-label="{{noun}} 체크" style="border-top:1px solid #E3E1DC;border-bottom:1px solid #E3E1DC">
+<sc-for list="{{ckSecs}}" as="g" hint-placeholder-count="1">
+<sc-for list="{{g.heads}}" as="h" hint-placeholder-count="1"><div role="heading" aria-level="2" style="display:flex;align-items:baseline;gap:8px;padding:14px 8px 6px {{h.ind}}px;border-top:1px solid #E3E1DC;color:#2E2D29"><span style="font-size:{{h.fs}}px;font-weight:700">{{h.label}}</span><span style="font-size:12px;color:#6B6962">{{h.n}}</span><span style="flex:1"></span><span style="font-size:12px;color:#6B6962;white-space:nowrap">{{h.sum}}</span></div></sc-for>
+<sc-for list="{{g.rows}}" as="r" hint-placeholder-count="6"><div class="ck-r" role="listitem" data-rsk="{{r.rsk}}" data-rn="{{r.name}}" data-act="{{r.actS}}" data-done="{{r.done}}" onClick="{{r.pick}}">
+<sc-if value="{{r.cirOn}}" hint-placeholder-val="{{ false }}"><button type="button" class="ck-cir" onClick="{{r.cir}}" aria-pressed="{{r.cirP}}" aria-label="{{r.nmT}} {{r.cirLab}}"><i style="background:{{r.cBg}};border:{{r.cBd}}">{{r.cSym}}</i></button></sc-if>
+<span style="width:170px;flex:none;display:flex;align-items:center;gap:6px;min-width:0"><span class="ck-nm" style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">{{r.nmT}}</span><sc-if value="{{r.tagOn}}" hint-placeholder-val="{{ false }}"><span style="height:20px;padding:0 6px;border-radius:5px;background:#EEE8FB;color:#5B3BB0;font-size:11px;font-weight:700;display:inline-flex;align-items:center;flex:none">{{r.tag}}</span></sc-if></span>
+<sc-for list="{{r.props}}" as="p" hint-placeholder-count="2"><span title="{{p.a}}" style="width:{{p.w}}px;flex:none;font-size:13px;color:#6B6962;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{p.t}}</span></sc-for>
+<sc-if value="{{r.segOn}}" hint-placeholder-val="{{ false }}"><span class="ck-seg" role="group" aria-label="{{r.nmT}} {{ckCol}}"><sc-for list="{{r.seg}}" as="s" hint-placeholder-count="3"><button type="button" aria-pressed="{{s.on}}" onClick="{{s.pick}}" title="{{s.tip}}" style="background:{{s.bg}};color:{{s.ink}};font-weight:{{s.wt}}">{{s.t}}</button></sc-for></span></sc-if>
+<sc-if value="{{r.roOn}}" hint-placeholder-val="{{ false }}"><span title="{{r.roWhy}}" style="display:inline-flex;align-items:center;gap:6px;flex:none"><span style="min-width:60px;height:24px;padding:0 8px;box-sizing:border-box;border-radius:6px;background:{{r.roBg}};color:{{r.roInk}};font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center">{{r.roT}}</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9A978F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="읽기 전용"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"></path></svg></span></sc-if>
+<sc-if value="{{r.memoEd}}" hint-placeholder-val="{{ false }}"><input class="ck-memo" data-ckmemo="{{r.rsk}}" aria-label="{{r.nmT}} {{ckMemoT}}" value="{{r.memo}}" placeholder="{{ckMemoT}}" onClick="{{r.stop}}" onInput="{{r.mIn}}" onKeyDown="{{r.mKey}}" onBlur="{{r.mBlur}}"></sc-if>
+<sc-if value="{{r.memoTx}}" hint-placeholder-val="{{ false }}"><span style="flex:1;min-width:0;font-size:13px;color:#6B6962;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 9px">{{r.memo}}</span></sc-if>
+<sc-if value="{{r.fill}}" hint-placeholder-val="{{ true }}"><span style="flex:1"></span></sc-if>
+<span role="status" style="width:44px;flex:none;font-size:12px;color:#1E6B3A;text-align:right">{{r.sv}}</span>
+<sc-if value="{{r.mShow}}" hint-placeholder-val="{{ true }}"><span data-mm="1" style="position:relative;flex:none"><button type="button" class="lbm" data-on="{{r.mOnS}}" onClick="{{r.mTog}}" aria-label="{{r.nmT}} 메뉴" aria-haspopup="menu" aria-expanded="{{r.mOn}}" style="width:28px;height:28px;border:0;border-radius:6px;background:transparent;cursor:pointer;color:#6B6962;display:flex;align-items:center;justify-content:center;padding:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button><sc-if value="{{r.mOn}}" hint-placeholder-val="{{ false }}"><div data-mm="1" role="menu" aria-label="{{noun}} 메뉴" style="position:absolute;right:0;top:32px;z-index:100;width:196px;box-sizing:border-box;background:#FFFFFF;border-radius:10px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;padding:6px;display:flex;flex-direction:column;cursor:default;text-align:left;line-height:normal"><sc-for list="{{r.mItems}}" as="m" hint-placeholder-count="4"><sc-if value="{{m.sep}}" hint-placeholder-val="{{ false }}"><div style="height:1px;background:#EFEEEB;margin:4px 2px"></div></sc-if><button type="button" role="menuitem" class="lbmi" onClick="{{m.pick}}" style="width:100%;height:36px;display:flex;align-items:center;gap:10px;padding:0 10px;border:0;border-radius:6px;background:transparent;cursor:pointer;font-family:inherit;font-size:14px;font-weight:400;color:{{m.ink}};text-align:left;white-space:nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{m.d}}"></path></svg><span style="flex:1">{{m.label}}</span><span style="font-size:12px;color:#6B6962">{{m.sub}}</span></button></sc-for></div></sc-if></span></sc-if>
+</div></sc-for>
+</sc-for>
+<sc-if value="{{rowAddOn}}" hint-placeholder-val="{{ false }}"><button type="button" class="lbnew" onClick="{{addNew}}" style="display:flex;align-items:center;gap:8px;width:100%;height:44px;box-sizing:border-box;padding:0 12px;border:0;border-top:1px solid #EFEEEB;background:#FFFFFF;color:#6B6962;font-size:14px;font-family:inherit;cursor:pointer;text-align:left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>새로 만들기</button></sc-if><sc-if value="{{rowGoOn}}" hint-placeholder-val="{{ false }}"><div data-rowgo="1" style="display:flex;align-items:center;gap:4px;height:44px;box-sizing:border-box;padding:0 6px;border-top:1px solid #EFEEEB"><sc-for list="{{rowGo}}" as="g" hint-placeholder-count="2"><button type="button" class="lbgo" onClick="{{g.pick}}" style="display:flex;align-items:center;gap:6px;height:28px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:#2F4FA8;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{g.d}}"></path></svg>{{g.t}}</button></sc-for></div></sc-if>
+</div>
+</div></sc-if>
 <sc-if value="{{chartTab}}" hint-placeholder-val="{{ false }}"><div style="flex:1;display:flex;align-items:center;justify-content:center;margin-bottom:24px;border:1px dashed #CFCCC5;border-radius:12px;color:#6B6962;font-size:14px">{{chartNote}}</div></sc-if>
 <sc-if value="{{emptyOn}}" hint-placeholder-val="{{ false }}"><div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding-bottom:96px">
 <div role="status" style="width:420px;box-sizing:border-box;border:1px solid #E3E1DC;border-radius:12px;background:#FFFFFF;padding:36px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center"><span style="width:44px;height:44px;flex:none;border-radius:50%;background:#EFEEEB;display:flex;align-items:center;justify-content:center;color:#6B6962"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{emIc}}"></path></svg></span><div style="font-size:15px;font-weight:700">{{emTitle}}</div><div style="font-size:13px;color:#6B6962;line-height:1.6">{{emSub}}</div><sc-if value="{{emBtnOn}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{emAct}}" style="height:44px;padding:0 16px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;border:{{emBd}};background:{{emBg}};color:{{emInk}}">{{emBtn}}</button></sc-if><sc-for list="{{emGo}}" as="g" hint-placeholder-count="0"><button type="button" class="lbgo" onClick="{{g.pick}}" style="display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:#2F4FA8;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{g.d}}"></path></svg>{{g.t}}</button></sc-for></div>
@@ -1265,6 +1304,7 @@ class Component extends DCLogic {
     // 빈 탭 = 카드 없이 빈 표(머리 칸 + 회색 한 줄 + [+ 새로 만들기]) — 노션처럼(대표 261208). 검색·필터 0줄도 표 안 한 줄 + '전체 해제'(C-P13). 안내 카드는 카드 보기에서만
     const em0 = !chartTab && shown.length === 0 && VW.mode !== 3, emLine = em0 && !!v.tblOn;
     v.emLineOn = emLine; v.emptyOn = em0 && !emLine; if (v.emptyOn) { v.tblOn = false; v.cardsOn = false; }
+    v.ckOn = false; if (VW.mode === 6 && !chartTab && this.SPEC().check && !v.emptyOn) Object.assign(v, this.ckView(TB, act, CF, visA, gl, base));   /* 체크 보기 = 같은 줄(탭 · 필터 · 검색 · 묶음)에 줄마다 상태 단추 */
     v.emLineT = (q || nf) ? '검색·필터에 맞는 줄이 없습니다' : TN + ' 탭이 비어 있습니다' + (this.emptyOf(stab).how ? ' · ' + this.emptyOf(stab).how : ''); v.emLineX = !!(q || nf);
     if (base.length === 0) Object.assign(v, { emIc: 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', emTitle: '아직 ' + this.SPEC().noun + this.josa(this.SPEC().noun, '이', '가') + ' 없습니다', emSub: TN + ' 탭에 ' + this.SPEC().noun + this.josa(this.SPEC().noun, '이', '가') + ' 없습니다. ' + (this.emptyOf(stab).add ? '첫 ' + this.SPEC().noun + this.josa(this.SPEC().noun, '을', '를') + ' 추가해 시작하세요.' : this.emptyOf(stab).how), emBtnOn: this.emptyOf(stab).add, emGo: this.emptyOf(stab).add ? [] : this.emptyOf(stab).go, emBtn: '+ ' + this.SPEC().noun + ' 추가', emBd: '0', emBg: accent, emInk: '#FFFFFF', emAct: () => this.addNew() });
     else Object.assign(v, { emIc: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35', emTitle: '조건에 맞는 ' + this.SPEC().noun + this.josa(this.SPEC().noun, '이', '가') + ' 없습니다', emSub: '걸린 조건: ' + [q ? "검색어 '" + q + "'" : '', nf ? '필터 ' + nf + '개' : ''].filter(Boolean).join(' · '), emBtn: '필터 지우기', emBd: '1px solid #CFCCC5', emBg: '#FFFFFF', emInk: '#1F1E1B', emAct: () => { this.setCfg({ fl: { m: CF.fl.m, rules: [] } }, { tsq: '' }); this.flash('검색·필터를 지웠습니다'); } });
@@ -1510,6 +1550,73 @@ class Component extends DCLogic {
       if (I.rows.length) { const g = mk('div', 'display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid #EFEEEB;font-size:12px'); I.rows.forEach(([k, v]) => { g.appendChild(mk('span', 'color:#6B6962;white-space:nowrap', k)); g.appendChild(mk('span', 'color:#1F1E1B;overflow-wrap:anywhere', v)); }); box.appendChild(g); }
       document.body.appendChild(box); const R = el.getBoundingClientRect(), B = box.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
       let x = R.right + 8, y = Math.max(8, Math.min(vh - B.height - 8, R.top)); if (x + B.width > vw - 8) x = R.left - B.width - 8; if (x < 8) x = Math.max(8, Math.min(vw - B.width - 8, R.left));   /* 오른쪽, 자리 없으면 왼쪽(대표 261209) · 위 끝 = 일정 위 끝 */ box.style.left = x + 'px'; box.style.top = y + 'px'; box.style.opacity = '1'; }, 350); }
+  // 체크 보기(보기 방식 6, 대표 261209 "체크 = 할일목록과 출결" · A안 단추 묶음): 명세 check { col, none, states[{v, sym, c:[바탕, 글자, 점]}], bulk{label, to}, tag(r), memo, can(r) }
+  //   줄 = [동그라미(상태 하나일 때)] 이름 · 꼬리표 · 속성 · [상태 단추 묶음] · 메모 · 저장됨 · ⋯. 누를 때마다 그 줄 한 칸만 저장(C-P18 03), 학부모 알림은 보내지 않음(보내기는 담당자가 따로 누름)
+  grDef() { const AT = this.AT(); return (this.SPEC().group || []).map((n) => AT.indexOf(n)).filter((i) => i >= 0); }   /* 처음 묶음 = 명세 group [칸 이름](출결 = 수업별) — 사용자가 그룹화를 바꾸면 그 값이 이김 */
+  ckRo2(w) { const c = String(w || '').charCodeAt(String(w || '').length - 1) - 0xAC00; if (!(c >= 0 && c <= 11171)) return '로'; const j = c % 28; return j === 0 || j === 8 ? '로' : '으로'; }   /* 조사 '(으)로' — 받침 없음 · ㄹ = 로 */
+  ckIcon() { return 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'; }   /* 체크 보기 모양(보기 방식 · 레이아웃 단추) */
+  ckRo(r) { const P = this.SPEC(), C = P.check || {}, col = (P.cols || []).concat(P.xcols || []).find((c) => c.name === C.col) || {}; if (P.noEdit) return P.noEdit === true ? '읽기 전용' : P.noEdit; if (!col.key) return '자동 칸이라 여기서 고치지 않습니다'; const w = C.can ? C.can(r) : true; return w === true || w == null || w === '' ? '' : (typeof w === 'string' ? w : '읽기 전용'); }   /* 고칠 수 없는 줄 = 칩만(R4 · 서버 권한 '고치기 불가 · 일부') */
+  ckView(TB, act, CF, visA, gl, base) {
+    const S = this.state, P = this.SPEC(), C = P.check, ST = C.states || [], NONE = ['#EFEEEB', '#4A4842'], nL = gl.length, one = ST.length === 1, noneT = C.none || '미체크';
+    const AC = (P.cols || []).concat(P.xcols || []), mc = C.memo ? AC.find((c) => c.name === C.memo) : null, valOf = (r) => this.attrText(r, C.col) || '', stOf = (v) => ST.find((x) => x.v === v);
+    const cnt = (L) => { const o = {}; L.forEach((r) => { const x = valOf(r); o[x] = (o[x] || 0) + 1; }); return o; };
+    const sumT = (o) => ST.map((x) => x.v + ' ' + (o[x.v] || 0)).concat([noneT + ' ' + (o[''] || 0)]).join(' · ');
+    const sv = S.ckSv || {}, dr = S.ckMemo || {}, order = [], secs = [], props = visA.filter((a) => a !== C.col && a !== C.memo && !gl.includes(a) && this.fType(a) !== 'img').slice(0, 3);   /* 속성 = 숨기기 순서대로 3개(묶은 칸은 묶음 제목에 있으니 뺌) */
+    let cur = null;
+    TB.items.forEach((it) => {
+      const r = it.r, sL = nL ? it.first.findIndex(Boolean) : -1;
+      if (!cur || sL >= 0) { const heads = []; for (let L = Math.max(0, sL); nL && L < nL; L++) heads.push({ label: this.attrText(r, gl[L]) || '(비어 있음)', n: it.gn[L] + P.unit, ind: 8 + L * 16, fs: [14, 13, 12][L] || 12, sum: '' }); cur = { heads, rows: [], list: [] }; secs.push(cur); }
+      const k = this.sk(r), v = valOf(r), x = stOf(v), ro = this.ckRo(r), tr = it.tr || {}, tag = C.tag ? C.tag(r) || '' : '', isAct = act === k, mOld = mc ? this.attrText(r, C.memo) : '';
+      order.push(k); cur.list.push(r);
+      const put = (nv) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.ckPut([r], nv); };
+      const mDone = () => { const t = (this.state.ckMemo || {})[k]; if (t == null) return; const n = Object.assign({}, this.state.ckMemo || {}); delete n[k]; this.setState({ ckMemo: n }); if (t !== mOld) this.ckPut([r], null, { [C.memo]: t }); };
+      cur.rows.push({ rsk: k, name: r.name, nmT: r.name || this.nwPh(), actS: isAct ? '1' : '0', done: one && v ? '1' : '0', pick: tr.pick || (() => {}), stop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
+        tag, tagOn: !!tag, props: props.map((a) => ({ a, t: this.attrText(r, a), w: this.fType(a) === 'date' ? 96 : 130 })),
+        segOn: !ro && !one, seg: ST.map((s, j) => { const on = v === s.v; return { t: (on ? s.sym + ' ' : '') + s.v, on: on ? 'true' : 'false', bg: on ? s.c[0] : '#FFFFFF', ink: on ? s.c[1] : '#4A4842', wt: on ? 700 : 500, tip: (on ? '다시 누르면 ' + noneT : s.v) + ' (' + (j + 1) + ')', pick: put(on ? '' : s.v) }; }),
+        cirOn: !ro && one, cirP: v ? 'true' : 'false', cirLab: one ? ST[0].v : '', cBg: x ? x.c[2] : 'transparent', cBd: x ? '0' : '2px solid #CFCCC5', cSym: x ? x.sym : '', cir: put(v ? '' : (ST[0] || {}).v),
+        roOn: !!ro, roWhy: ro, roT: v || noneT, roBg: x ? x.c[0] : NONE[0], roInk: x ? x.c[1] : NONE[1],
+        memoEd: !!mc && !ro && !!mc.key, memoTx: !!mc && !(!ro && !!mc.key), memo: dr[k] != null ? dr[k] : mOld, fill: !mc,
+        mIn: (e) => { const t = e && e.target ? e.target.value : ''; this.setState({ ckMemo: Object.assign({}, this.state.ckMemo || {}, { [k]: t }) }); },
+        mKey: (e) => { if (!e) return; if (e.key === 'Enter') { e.preventDefault(); mDone(); if (e.target && e.target.blur) e.target.blur(); } else if (e.key === 'Escape') { const n = Object.assign({}, this.state.ckMemo || {}); delete n[k]; this.setState({ ckMemo: n }); if (e.target && e.target.blur) setTimeout(() => e.target.blur(), 0); } },
+        mBlur: mDone, sv: sv[k] ? '저장됨' : '',
+        mShow: !!tr.mShow, mOn: !!tr.mOn, mOnS: tr.mOnS || '0', mTog: tr.mTog || (() => {}), mItems: tr.mItems || [] });
+    });
+    secs.forEach((g) => { if (g.heads.length) g.heads[g.heads.length - 1].sum = sumT(cnt(g.list)); });
+    this._ckOrder = order;
+    // 위 합계 줄: 상태마다 개수 알약(누르면 그 상태만 = 필터 '이다' 한 값, 다른 보기에도 같이 걸림 — R1). 개수는 이 탭에서 다른 필터만 건 줄 기준(알약 필터를 걸어도 다른 상태 개수가 0이 되지 않게)
+    const fl = CF.fl || { m: 0, rules: [] }, others = (fl.rules || []).filter((x) => x[0] !== C.col), fr = (fl.rules || []).find((x) => x[0] === C.col && x[1] === '이다'), fv = fr && Array.isArray(fr[2]) && fr[2].length === 1 ? fr[2][0] : (fr && !Array.isArray(fr[2]) ? fr[2] : null);
+    const pool = base.filter((r) => !others.length || (fl.m === 1 ? others.some((x) => this.fHit(r, x)) : others.every((x) => this.fHit(r, x)))), o = cnt(pool);
+    const setF = (val) => { const n = JSON.parse(JSON.stringify(fl)); n.rules = (n.rules || []).filter((x) => x[0] !== C.col); if (fv !== val) n.rules.push([C.col, '이다', [val]]); this.setCfg({ fl: n }, {}); };
+    const v = { ckOn: true, ckSecs: secs, ckCol: C.col, ckMemoT: C.memo || '메모' };
+    v.ckPills = ST.map((s) => ({ v: s.v, label: s.v, bg: s.c[0], ink: s.c[1] })).concat([{ v: '', label: noneT, bg: NONE[0], ink: NONE[1] }]).map((p) => ({ label: p.label, n: String(o[p.v] || 0), bg: p.bg, ink: p.ink, on: fv === p.v ? 'true' : 'false', tip: fv === p.v ? '다시 누르면 필터를 풉니다' : p.label + '만 보기', pick: () => setF(p.v) }));
+    v.ckKeys = '↑↓ 줄 · ' + (one ? '1 ' + ST[0].v : '1–' + ST.length + ' 상태') + ' · 0 ' + noneT + ' · Enter 열기';
+    const B = C.bulk, tg = B ? TB.items.map((it) => it.r).filter((r) => !valOf(r) && !this.ckRo(r)) : [];
+    v.ckBulkOn = !!B; v.ckBulkT = B ? B.label : ''; v.ckBulkDis = tg.length ? '' : 'true'; v.ckBulkOp = tg.length ? '1' : '0.4'; v.ckBulkCur = tg.length ? 'pointer' : 'default'; v.ckBulkTip = B ? (tg.length ? noneT + ' ' + tg.length + P.unit + '만 ' + B.to + this.ckRo2(B.to) + ' · 이미 고른 줄은 그대로' : noneT + '인 줄이 없습니다') : '';
+    v.ckBulk = () => { if (!tg.length) return; const before = this.ckPut(tg, B.to, null, true); this.notice(noneT + ' ' + tg.length + P.unit + this.josa(P.unit, '을', '를') + ' ' + B.to + this.ckRo2(B.to) + ' 체크했습니다', before); };
+    return v;
+  }
+  ckPut(list, val, extra, quiet) {   /* 값 넣기: 화면 hooks.ckSet(줄 목록, {칸 이름: 값})이 있으면 한 번에, 없으면 표 칸 고치기와 같은 길(edBuild · edCommit). 되돌리기 = 앞 저장 상태(lx) — Ctrl+Z · 알림 되돌리기 */
+    const S = this.state, C = this.SPEC().check || {}, Pm = extra || { [C.col]: val }; if (!list.length) return null;
+    const bad = list.map((r) => this.ckRo(r)).find(Boolean); if (bad) { this.flash(bad); return null; }
+    const before = JSON.parse(JSON.stringify(S.lx || {}));
+    if (this.HK().ckSet) this.HK().ckSet(list, Pm); else list.forEach((r) => this.calMove(r, Pm));
+    (this._ckU = this._ckU || []).push(before); if (this._ckU.length > 50) this._ckU.shift();
+    const sv = {}; list.forEach((r) => { sv[this.sk(r)] = 1; }); this.setState({ ckSv: sv }); clearTimeout(this._ckSvT); if (typeof setTimeout !== 'undefined') { this._ckSvT = setTimeout(() => this.setState({ ckSv: null }), 1500); if (this._ckSvT && this._ckSvT.unref) this._ckSvT.unref(); }   /* 저장됨 = 누른 직후 1.5초만(C-P18 03) */
+    return before;
+  }
+  ckUndo() { const VW = this.nvw(this.cfgOf().vw); if (VW.mode !== 6 || !this.SPEC().check || !(this._ckU || []).length) return false; this.setState({ lx: this._ckU.pop(), nt: null }); this.flash('실행 취소'); return true; }
+  ckKey(e) {   /* 체크 보기 키: ↑↓ 줄 · 1–n 상태(넣으면 다음 줄로, 같은 값이면 미체크) · 0 미체크 · Enter 보조창 */
+    if (!e || e.ctrlKey || e.metaKey || e.altKey) return false; const VW = this.nvw(this.cfgOf().vw), C = this.SPEC().check; if (VW.mode !== 6 || !C || this.isChart(this.state.stab || 0)) return false;
+    const t = e.target; if (t && t.closest && t.closest('input,textarea,select,[contenteditable="true"],[data-mm]')) return false;
+    const K = e.key, O = this._ckOrder || [], D = this.rows(), S = this.state, ST = C.states || []; if (!O.length) return false;
+    const ck = !S.none && D[S.row] ? this.sk(D[S.row]) : null, p = O.indexOf(ck);
+    const go = (k) => { const i = D.findIndex((r) => this.sk(r) === k); if (i < 0) return; this.setState({ row: i, none: false, aside: S.aside !== false && !S.none, mm: null }); if (typeof setTimeout !== 'undefined' && typeof document !== 'undefined') setTimeout(() => { const el = document.querySelector('[data-ck] .ck-r[data-act="1"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }, 0); };
+    if (K === 'ArrowDown' || K === 'ArrowUp') { go(O[p < 0 ? 0 : Math.max(0, Math.min(O.length - 1, p + (K === 'ArrowDown' ? 1 : -1)))]); return true; }
+    if (p < 0) return false; const r = D.find((x) => this.sk(x) === O[p]);
+    if (K === 'Enter') { if (t && t.closest && t.closest('button,a,[role=tab]')) return false; this.setState({ aside: true, none: false }); return true; }
+    if (/^[0-9]$/.test(K) && !e.shiftKey) { const n = +K; if (n > ST.length) return false; const cv = this.attrText(r, C.col) || '', nv = n === 0 ? '' : (cv === ST[n - 1].v ? '' : ST[n - 1].v); if (!this.ckPut([r], nv)) return true; if (n > 0 && nv && p + 1 < O.length) go(O[p + 1]); return true; }
+    return false;
+  }
   calKey(e) {   /* 캘린더 방향키 · 숫자 키: 주간 1 · 5 · 7 = 보이는 요일, 월간 5 · 7 = 평일만 · 한 주 */
     if (!e || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return false; const VW = this.nvw(this.cfgOf().vw); if (VW.mode !== 3 || this.isChart(this.state.stab || 0)) return false;
     if (e.key === 'Escape' && (this.state.calMore || this.state.calPick)) { this.setState({ calMore: null, calPick: null }); return true; }
@@ -1609,8 +1716,9 @@ class Component extends DCLogic {
       if (this.HK().amBkKd(e)) return;
       const t = e && e.target; if (t && t.closest && t.closest('[data-ddpop],[data-dd],[data-nw] [role=group]')) return; // 드롭다운·칩 줄 안의 키는 표로 보내지 않음
       if (t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]')) { if (e.key === 'Escape' && t.closest('[data-nw]') && this.state.aside !== false) this.HK().endNew({ aside: false }); return; }
-      if (e && (e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z' || e.key === 'y' || e.key === 'Y')) { const redo = e.key === 'y' || e.key === 'Y' || e.shiftKey; if (this.undoRedo(redo) && e.preventDefault) e.preventDefault(); return; }
+      if (e && (e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z' || e.key === 'y' || e.key === 'Y')) { const redo = e.key === 'y' || e.key === 'Y' || e.shiftKey; if (!redo && this.ckUndo()) { if (e.preventDefault) e.preventDefault(); return; } if (this.undoRedo(redo) && e.preventDefault) e.preventDefault(); return; }   /* 체크 보기 = 마지막 체크부터 되돌림 */
       if (e && e.key === 'Escape' && this.state.cm) { this.setState({ cm: null }); return; }
+      if (this.ckKey(e)) { if (e.preventDefault) e.preventDefault(); return; }   /* 체크 보기 ↑↓ · 숫자 · Enter — 표 칸 고르기(cs)보다 먼저 */
       if (this.csKey(e)) return;
       if (this.calKey(e)) { if (e.preventDefault) e.preventDefault(); return; }   /* 캘린더 숫자 키 */
       if (this.delKey(e)) { if (e.preventDefault) e.preventDefault(); return; }
@@ -1647,13 +1755,13 @@ class Component extends DCLogic {
     this._cwh = (e) => this.calWheel(e); window.addEventListener('wheel', this._cwh, { passive: false });   /* 캘린더 Ctrl+스크롤 */
   }
   visOf(C) { const g = (C.gr || []).filter((x) => x >= 0), rest = C.ordE.filter((x) => (x === -1 || C.onE[x]) && !g.includes(x)); return g.concat(rest); }
-  cfgOf(j) { const S = this.state, T = S.cfgT || {}; const key = (S.rs ?? 2) + '-' + (S.ss ?? 0) + '-' + (j === undefined ? (S.stab || 0) : j); return this.colFit(Object.assign({ fl: { m: 0, rules: [] }, so: [], colW: {}, vw: { mode: this.SPEC().view || 0, rh: 1, wr: 0, cs: 1, ct: 0, cb: 1 }, gr: [], ord: [] }, this.colDef(), T[key] || {})); }   /* 처음 보기 = 명세 view(0 표 · 1 카드) */
+  cfgOf(j) { const S = this.state, T = S.cfgT || {}; const key = (S.rs ?? 2) + '-' + (S.ss ?? 0) + '-' + (j === undefined ? (S.stab || 0) : j); return this.colFit(Object.assign({ fl: { m: 0, rules: [] }, so: [], colW: {}, vw: { mode: this.SPEC().view || 0, rh: 1, wr: 0, cs: 1, ct: 0, cb: 1 }, gr: this.grDef(), ord: [] }, this.colDef(), T[key] || {})); }   /* 처음 보기 = 명세 view(0 표 · 1 카드) */
   // 칸 목록 기본값은 이 화면 칸 수(AT)에서 — 학생 표를 본뜬 화면(등록·기준 정보)에 학생 표 13칸이 빈 줄로 남지 않게(대표 261208 "유령 속성")
   colDef() { const n = this.AT().length; return { ordE: [-1].concat(Array.from({ length: n }, (x, i) => i)), onE: Array.from({ length: n }, () => true) }; }
   colFit(C) { const n = this.AT().length, o = (C.ordE || []).filter((x) => x === -1 || (x >= 0 && x < n)); for (let i = 0; i < n; i++) if (!o.includes(i)) o.push(i); if (!o.includes(-1)) o.unshift(-1); const on = Array.from({ length: n }, (x, i) => (C.onE || [])[i] !== false); return Object.assign(C, { ordE: o, onE: on, gr: (C.gr || []).filter((x) => x < n) }); }
   setCfg(o, x) { const S = this.state, key = (S.rs ?? 2) + '-' + (S.ss ?? 0) + '-' + (S.stab || 0); const T = Object.assign({}, S.cfgT || {}); if (!('sv' in o) && !this._noUndo) { const now = Date.now(), only = Object.keys(o).join(','), merge = (only === 'colW' || (only === 'fl' && this._fIn)) && this._uK === only && now - (this._uT || 0) < 600; this._uT = now; this._uK = only; if (!merge) { (this._undo = this._undo || []).push({ key, stab: S.stab || 0, raw: T[key] }); if (this._undo.length > 50) this._undo.shift(); this._redo = []; } } T[key] = Object.assign({}, this.cfgOf(), o); this.setState(Object.assign({ cfgT: T }, x || {})); }
   keyOf() { const S = this.state; return (S.rs ?? 2) + '-' + (S.ss ?? 0) + '-' + (S.stab || 0); }
-  svOf() { const T = this.state.cfgT || {}; return this.colFit(Object.assign({ fl: { m: 0, rules: [] }, so: [], colW: {}, vw: { mode: this.SPEC().view || 0, rh: 1, wr: 0, cs: 1, ct: 0, cb: 1 }, gr: [], ord: [] }, this.colDef(), (T[this.keyOf()] || {}).sv || {})); }
+  svOf() { const T = this.state.cfgT || {}; return this.colFit(Object.assign({ fl: { m: 0, rules: [] }, so: [], colW: {}, vw: { mode: this.SPEC().view || 0, rh: 1, wr: 0, cs: 1, ct: 0, cb: 1 }, gr: this.grDef(), ord: [] }, this.colDef(), (T[this.keyOf()] || {}).sv || {})); }
   dirtyOf() { const c = this.cfgOf(), v = this.svOf(), J = JSON.stringify; return { t1: J(c.fl) !== J(v.fl), t2: J(c.so) !== J(v.so) || J(c.ord || []) !== J(v.ord || []), t6: J(c.gr) !== J(v.gr), t3: J(c.ordE) !== J(v.ordE) || J(c.onE) !== J(v.onE) || J(c.colW || {}) !== J(v.colW || {}), t4: J(this.nvw(c.vw)) !== J(this.nvw(v.vw)) }; }
   saveCfg(keys) { const c = this.cfgOf(), ks = keys || ['fl', 'so', 'ord', 'ordE', 'onE', 'colW', 'gr'], base = keys ? JSON.parse(JSON.stringify(this.svOf())) : {}; ks.forEach((k) => { base[k] = JSON.parse(JSON.stringify(k === 'colW' ? (c.colW || {}) : c[k])); }); this.setCfg({ sv: base }); this.flash('설정 저장'); }
   resetCfg(keys) { const v = JSON.parse(JSON.stringify(this.svOf())); if (!keys) { this.setCfg(v); } else { const o = {}; keys.forEach((k) => { o[k] = v[k] !== undefined ? v[k] : (k === 'colW' ? {} : undefined); }); this.setCfg(o); } this.flash('설정 초기화'); }
@@ -1668,7 +1776,7 @@ class Component extends DCLogic {
     ]; }
   // 설정 줄 버튼: 아이콘 + 글자, 바뀐 도구는 주황 + 개수. 누르면 그 도구 팝오버가 버튼 아래(오른쪽 끝 맞춤)
   sbTools(accent) { const st = this.state, CF = this.cfgOf(), D = this.dirtyOf();
-    return [{ label: '필터', i: 1, icon: 'M22 3H2l8 9.5V19l4 2v-8.5z' }, { label: '정렬', i: 2, icon: 'M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4' }, { label: '그룹화', i: 6, icon: 'M12 2 2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5' }, { label: '숨기기', i: 3, icon: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' }, { label: '레이아웃', i: 4, icon: [this.icn().tbl, this.icn().card, 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01', 'M3 4h18v18H3zM16 2v4M8 2v4M3 10h18'][this.nvw(CF.vw).mode] || this.icn().tbl }].filter((t) => !(t.i === 6 && this.nvw(CF.vw).mode === 3))   /* 캘린더 보기에는 그룹화 없음(대표 261209) · 레이아웃 단추 = 지금 보기 방식 모양(표 · 카드 · 목록) */
+    return [{ label: '필터', i: 1, icon: 'M22 3H2l8 9.5V19l4 2v-8.5z' }, { label: '정렬', i: 2, icon: 'M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4' }, { label: '그룹화', i: 6, icon: 'M12 2 2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5' }, { label: '숨기기', i: 3, icon: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' }, { label: '레이아웃', i: 4, icon: [this.icn().tbl, this.icn().card, 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01', 'M3 4h18v18H3zM16 2v4M8 2v4M3 10h18'][this.nvw(CF.vw).mode] || (this.nvw(CF.vw).mode === 6 ? this.ckIcon() : this.icn().tbl) }].filter((t) => !(t.i === 6 && this.nvw(CF.vw).mode === 3))   /* 캘린더 보기에는 그룹화 없음(대표 261209) · 레이아웃 단추 = 지금 보기 방식 모양(표 · 카드 · 목록) */
       .filter((b) => !this.isChart(st.stab || 0) || b.i === 1)
       .map((b) => { const i = b.i, cnt = i === 1 ? CF.fl.rules.length : (i === 2 ? CF.so.length : (i === 6 ? CF.gr.length : 0)), open = st.pop === 't' + i, dty = !!D['t' + i];
         return Object.assign({}, b, { k: 't' + i, on: open ? 'true' : 'false', dty: dty ? '1' : '0', bg: dty ? '#FDEBD9' : (open ? '#E8EDF8' : 'transparent'), ink: dty ? '#8A4A0B' : (open || cnt > 0 ? accent : '#2E2D29'), cOn: cnt > 0, cnt: String(cnt), pick: (e) => this.popFrom(e, 't' + i) }); }); }
@@ -2470,7 +2578,7 @@ class Component extends DCLogic {
       v.rstE = () => this.setCfg({ ...this.colDef() });
       const vw = CF.vw; const setV = (o) => this.setCfg({ vw: Object.assign({}, vw, o) }); const NV = this.nvw(vw);
       const D = [IC.tbl, IC.card, 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01', 'M3 4h18v18H3zM16 2v4M8 2v4M3 10h18'];
-      v.vModes = ['표', '카드', '목록'].concat(this.SPEC().cal ? ['캘린더'] : []).map((l, i) => ({ label: l, d: D[i], bw: i === NV.mode ? 2 : 1, line: i === NV.mode ? v.accent : '#CFCCC5', bg: i === NV.mode ? '#F4F6FC' : '#FFFFFF', ink: i === NV.mode ? v.accent : '#2E2D29', pick: () => setV({ mode: i }) }));
+      v.vModes = [[0, '표'], [1, '카드'], [2, '목록']].concat(this.SPEC().cal ? [[3, '캘린더']] : []).concat(this.SPEC().check ? [[6, '체크']] : []).map(([i, l]) => ({ label: l, d: D[i] || this.ckIcon(), bw: i === NV.mode ? 2 : 1, line: i === NV.mode ? v.accent : '#CFCCC5', bg: i === NV.mode ? '#F4F6FC' : '#FFFFFF', ink: i === NV.mode ? v.accent : '#2E2D29', pick: () => setV({ mode: i }) }));   /* 보기 번호 = 0 표 · 1 카드 · 2 목록 · 3 캘린더 · 4 차트 · 5 타임라인 · 6 체크(명세 check가 있을 때만 — R9) */
       const seg = (labels, cur, key) => labels.map((l, i) => ({ label: l, bg: i === cur ? '#E8EDF8' : '#FFFFFF', ink: i === cur ? v.accent : '#2E2D29', wt: i === cur ? 700 : 500, bd: i === cur ? 'none' : 'inset 0 0 0 1px #E3E1DC', pick: () => setV({ [key]: i }) }));
       v.vRh = seg(['좁게', '보통', '넓게'], NV.rh, 'rh'); v.vWr = seg(['한 줄로 자르기', '줄바꿈'], NV.wr, 'wr'); v.vCs = seg(['작게', '보통', '크게'], NV.cs, 'cs'); v.vAr = seg(['정사각 1:1', '가로 16:9', '세로 3:4'], NV.ar, 'ar'); v.vTp = seg(['표지에', '아래에', '둘 다'], NV.tp, 'tp'); v.vTpOn = NV.ar > 0;
       v.vIsTbl = NV.mode === 0; v.vIsCard = NV.mode === 1; v.vIsLst = NV.mode === 2; this.calSet(NV, v, setV);
