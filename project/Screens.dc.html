@@ -640,7 +640,7 @@ button{font-family:inherit}
 <sc-if value="{{ah.tView}}" hint-placeholder-val="{{ true }}"><span class="ier" data-act="0" data-ierow="name" onClick="{{ah.tGo}}" title="{{ah.tTip}}" style="flex:0 0 auto;max-width:calc(100% - 32px);min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;font-size:20px;font-weight:700;line-height:1.4;cursor:{{ah.tCur}};border-radius:6px;padding:4px;margin:0 -4px">{{ah.title}}</span></sc-if>
 <sc-if value="{{ah.tEdOn}}" hint-placeholder-val="{{ false }}"><input type="text" class="nwi" data-ierow="name" data-nwk="1" aria-label="이름" maxlength="20" value="{{ah.tV}}" onInput="{{ah.tIn}}" onKeyDown="{{ah.tKey}}" style="flex:1;font-size:20px;font-weight:700;line-height:1.4;height:36px;box-sizing:border-box;padding:0 6px;margin:0 -6px;border:1px solid #CFCCC5;border-radius:6px;font-family:inherit;color:#1F1E1B;outline:0;min-width:0"></sc-if>
 <sc-if value="{{ah.nwOn}}" hint-placeholder-val="{{ false }}"><span data-nw="1" style="flex:1;min-width:0;display:flex"><input type="text" class="nwn" data-nwname="1" data-err="{{ah.nwErr}}" aria-label="이름 (필수)" maxlength="20" value="{{ah.nwV}}" onInput="{{ah.nwIn}}" onBlur="{{ah.nwBlur}}" onKeyDown="{{ah.nwKey}}" placeholder="{{ah.nwPh}}" style="flex:1;min-width:0;box-sizing:border-box;border:0;outline:0;padding:0;margin:0;height:32px;font-size:20px;font-weight:700;line-height:28px;font-family:inherit;color:#1F1E1B;background:transparent;border-bottom:{{ah.nwLine}}"></span></sc-if>
-<sc-if value="{{ah.bOn}}" hint-placeholder-val="{{ true }}"><span title="{{ah.bTip}}" aria-label="상태 {{ah.bT}}" data-abadge="1" style="flex:0 1000 auto;min-width:24px;box-sizing:border-box;overflow:hidden;margin-top:6px;display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:12px;background:{{ah.bBg}};font-size:12px;font-weight:700;color:{{ah.bInk}};white-space:nowrap"><span aria-hidden="true" style="flex:none;width:8px;height:8px;border-radius:50%;background:{{ah.bInk}}"></span><span style="min-width:0;overflow:hidden;margin-left:5px">{{ah.bT}}</span></span><!-- 보조창이 좁아지면 제목이 줄바꿈되기 전에 상태 배지가 먼저 줄어 원(점)만 남음 — 제목은 줄지 않고 최대 폭 = 칸 − 32(배지 원 24 + 간격 8), 배지만 shrink — 배지가 원이 된 뒤에야 제목이 줄바꿈, 배지 최소 24px(대표 261210) --></sc-if>
+<sc-if value="{{ah.bOn}}" hint-placeholder-val="{{ true }}"><span title="{{ah.bTip}}" aria-label="상태 {{ah.bT}}" data-abadge="1" style="flex:none;box-sizing:border-box;overflow:hidden;margin-top:6px;display:inline-flex;align-items:center;justify-content:center;height:24px;min-width:24px;padding:0 8px;border-radius:12px;background:{{ah.bBg}};font-size:12px;font-weight:700;color:{{ah.bInk}};white-space:nowrap"><span aria-hidden="true" style="flex:none;width:8px;height:8px;border-radius:50%;background:{{ah.bInk}}"></span><span data-abt="1" style="margin-left:5px">{{ah.bT}}</span></span><!-- 보조창이 좁아지면 제목이 줄바꿈되기 전에 상태 배지가 원(점)으로 — 전체 아니면 원, 중간 없음(abFit이 폭을 재서 바꿈). 제목 최대 폭 = 칸 − 32(원 24 + 간격 8) — 대표 261210 --></sc-if>
 </div>
 <div style="font-size:13px;line-height:20px;color:#6B6962;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ah.info}}</div>
 <sc-if value="{{ah.errOn}}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;color:#9B2C20"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3 2 21h20L12 3z"></path><path d="M12 10v5M12 18h.01"></path></svg>{{ah.errT}}</div></sc-if>
@@ -2235,6 +2235,18 @@ class Component extends DCLogic {
     if (JSON.stringify(hide) !== JSON.stringify(this.state.tHide || [])) this.setState({ tHide: hide, tmOpen: hide.length ? this.state.tmOpen : false });
     if (!this._tfRO && typeof ResizeObserver !== 'undefined') { this._tfRO = new ResizeObserver(() => this.tabsFit()); this._tfRO.observe(tl); }
   }
+  // 보조창 머리 상태 배지: 제목 + 간격 + 배지 전체가 한 줄에 들어가면 전체, 아니면 원(점)만 — 중간 크기 없음(대표 261210)
+  abFit() {
+    if (typeof document === 'undefined') return;
+    document.querySelectorAll('[data-abadge]').forEach((b) => {
+      const row = b.parentNode, t = b.querySelector('[data-abt]'); if (!row || !t) return;
+      const ti = row.querySelector('[data-ierow=name],[data-nw]');
+      t.style.display = ''; b.style.padding = '0 8px'; b.style.width = '';
+      const need = b.offsetWidth, tw = ti ? ti.offsetWidth : 0;
+      if (tw + 8 + need > row.clientWidth) { t.style.display = 'none'; b.style.padding = '0'; b.style.width = '24px'; }
+      if (!b._abRO && typeof ResizeObserver !== 'undefined') { b._abRO = new ResizeObserver(() => this.abFit()); b._abRO.observe(row); }
+    });
+  }
   tmTog() { const on = !this.state.tmOpen; this.setState({ tmOpen: on }); if (typeof window === 'undefined' || !window.addEventListener) return; if (this._tmAway) { window.removeEventListener('pointerdown', this._tmAway, true); this._tmAway = null; } if (!on) return;
     this._tmAway = (ev) => { const t = ev && ev.target; if (t && t.closest && t.closest('[data-tmenu],[data-tmore]')) return; window.removeEventListener('pointerdown', this._tmAway, true); this._tmAway = null; this.setState({ tmOpen: false }); };
     setTimeout(() => { if (this._tmAway) window.addEventListener('pointerdown', this._tmAway, true); }, 0); }
@@ -3122,6 +3134,7 @@ class Component extends DCLogic {
       v.tsKey = (e) => { if (!e || e.key !== 'Escape') return; if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); if ((this.state.tsq || '').trim()) this.setState({ tsq: '' }); else this.tsClose(true); };
       { const H = (S.tHide || []).filter((j) => j !== cur); v.tmOn = H.length > 0; v.tmN = H.length; v.tmOpen = !!S.tmOpen && H.length > 0; v.tmExp = v.tmOpen ? 'true' : 'false'; v.tmTog = () => this.tmTog(); v.tmItems = H.map((j) => { const t = v.tabs[j]; return { label: t.label, ip: t.ip, pick: () => { this.setState({ tmOpen: false }); t.pick(); } }; }); }
       if (!this._tfQ && typeof setTimeout !== 'undefined') this._tfQ = setTimeout(() => { this._tfQ = 0; this.tabsFit(); }, 0);
+      if (!this._abQ && typeof setTimeout !== 'undefined') this._abQ = setTimeout(() => { this._abQ = 0; this.abFit(); }, 0);
       v.crumbA = v.crumbA + ' › ' + v.crumbB; v.crumbB = TL[cur][0]; v.cbBg = S.cbFl ? '#E8EDF8' : 'transparent'; v.addTipOn = !this.canAdd(cur);
       const m = S.mv; v.mvOn = !!m; v.mvBack = () => this.mvBack(); v.mvBackT = m ? m.l + ' 탭으로 돌아가기' : ''; }
     v.addPick = () => this.addNew(); this.amVals(v); this.ceVals(v); this.HK().bkVals(v, accent);
