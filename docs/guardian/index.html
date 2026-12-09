@@ -422,7 +422,7 @@
     var v = done ? 100 : prog ? num(prog.진도) : null, units = prog ? num(prog.units) : null, cur = prog ? num(prog.current) : null;
     var h = '<button class="back" data-a="view" data-v="book">‹ ' + esc(bookName(S.cls)) + '</button>';
     // 머리: 표지 · 이름 · 상태 · 진도
-    h += '<div class="cc bkc"><div class="bkt">' + coverHtml(title, kind, (prog && prog.cover) || (done && done.summary.cover), true) + '<div class="m"><b>' + esc(title) + '</b><div>' + noun + (units ? ' · 전체 ' + esc(units) + esc(un) : '') + '</div><div class="bdg">' +
+    h += '<div class="cc bkc flat"><div class="bkt">' + coverHtml(title, kind, (prog && prog.cover) || (done && done.summary.cover), true) + '<div class="m"><b>' + esc(title) + '</b><div>' + noun + (units ? ' · 전체 ' + esc(units) + esc(un) : '') + '</div><div class="bdg">' +
       (done ? '<span class="st-t ok">✓ 수료 ' + esc(dot(done.to)) + '</span>' : prog && prog.completed_on ? '<span class="st-t ok">✓ 완료 ' + esc(dot(prog.completed_on)) + '</span>' : '<span class="st-t nt">진행 중</span>') +
       (v != null ? '<span class="st-t nt">진도 ' + v + '%</span>' : '') + '</div></div></div>' +
       (v != null ? '<div class="vb" style="padding:0;border:0;margin-top:12px"><div class="m"><div class="tr" style="margin-top:0"><span class="tk"><i style="width:' + v + '%;' + (done ? 'background:var(--okc)' : '') + '"></i></span><span class="vv">' + (units ? (cur == null ? '—' : esc(cur)) + ' / ' + esc(units) + esc(un) : v + '%') + '</span></div></div></div>' : '') + '</div>';
