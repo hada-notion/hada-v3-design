@@ -671,7 +671,7 @@ main div[style*="gap:20px;padding:6px 0"] span{white-space:nowrap}
 <!-- ○자리:보조창-아래 — 몸통 아래(화면 몫: 탭마다 다른 블록 — 기록 · 등록 · 알림톡 등) -->
 <!-- ●자리:보조창-아래 -->
 </div>
-<sc-if value="{{ah.ftOn}}" hint-placeholder-val="{{ false }}"><div data-nw="1" data-nwfoot="1" onKeyDown="{{ah.ftKey}}" style="display:flex;align-items:center;gap:8px;padding:12px 24px;border-top:1px solid #E3E1DC;background:#FFFFFF"><span role="status" data-err="{{ah.ftErr}}" style="flex:1;min-width:0;font-size:12px;color:#9B2C20;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ah.ftMsg}}</span><button type="button" class="nwft" onClick="{{ah.ftCancel}}" style="height:36px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:#4A4842;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit">취소</button><sc-if value="{{ah.ftTempOn}}" hint-placeholder-val="{{ true }}"><button type="button" class="nwft2" onClick="{{ah.ftTemp}}" style="height:36px;padding:0 14px;box-sizing:border-box;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;color:#1F1E1B;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit">임시 저장</button></sc-if><button type="button" class="nwft3" onClick="{{ah.ftSave}}" title="저장 (Ctrl+Enter)" style="height:36px;padding:0 18px;border:0;border-radius:8px;background:{{accent}};color:#FFFFFF;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">저장</button></div></sc-if>
+<sc-if value="{{ah.ftOn}}" hint-placeholder-val="{{ false }}"><div data-nw="1" data-nwfoot="1" onKeyDown="{{ah.ftKey}}" style="display:flex;align-items:center;gap:8px;padding:12px 24px;border-top:1px solid #E3E1DC;background:#FFFFFF"><span role="status" data-err="{{ah.ftErr}}" style="flex:1;min-width:0;font-size:12px;color:#9B2C20;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ah.ftMsg}}</span><button type="button" class="nwft" onClick="{{ah.ftCancel}}" style="height:36px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:#4A4842;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit">취소</button><sc-if value="{{ah.ftTempOn}}" hint-placeholder-val="{{ true }}"><button type="button" class="nwft2" title="임시 저장 (Ctrl+S)" onClick="{{ah.ftTemp}}" style="height:36px;padding:0 14px;box-sizing:border-box;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;color:#1F1E1B;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit">임시 저장</button></sc-if><button type="button" class="nwft3" onClick="{{ah.ftSave}}" title="저장 (Ctrl+Enter) · 저장하고 이어서 새 줄 (Ctrl+Shift+Enter)" style="height:36px;padding:0 18px;border:0;border-radius:8px;background:{{accent}};color:#FFFFFF;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">저장</button></div></sc-if>
 </sc-if>
 <!-- ▲표:보조창 -->
 <!-- ●자리:보조창 -->
@@ -2373,6 +2373,7 @@ class Component extends DCLogic {
   }
   csRect() { return this.csRectOf(this.state.cs, this._flat || [], this._csCols || []); }
   csSetRange(a, b) {
+    b = { ri: b.ri, ci: a.ci };   /* 범위는 같은 열 안에서만(대표 261210 "같은 열끼리만" — 엔터 = 그 열 일괄 편집) */
     const fl = this._flat || [], C = this._csCols || [], ra = fl[a.ri], rb = fl[b.ri]; if (!ra || !rb) return;
     const cs = { rk: ra.name, a: C[a.ci], key: this.sk(ra) }; if (a.ri !== b.ri || a.ci !== b.ci) cs.r2 = { rk: rb.name, a: C[b.ci], key: this.sk(rb) }; this.setState({ cs });
   }
@@ -2671,10 +2672,16 @@ class Component extends DCLogic {
   }
   nwVal(a, key) { return key.indexOf('gp:') === 0 ? ((a.gp || {})[key.slice(3)] || '') : (a[key] || ''); }
   // 적은 것이 하나라도 있나(고르기 칩 ge는 빼고)
+  /* 새 줄 · 고치기 보조창 단축키(대표 261210): Ctrl+Enter = 저장 · Ctrl+Shift+Enter = 저장하고 이어서 새 줄 · Ctrl+S = 임시 저장(새 줄만). 처리했으면 true */
+  nwHot(e) {
+    if (!e || e.isComposing || !(e.ctrlKey || e.metaKey) || e.altKey) return false; const S = this.state; if (!S.nwId && !S.ed) return false; const k = e.key;
+    if (k === 'Enter') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); const more = e.shiftKey && !!S.nwId, hk = this.HK(); this.nwCommit(); if (more && typeof setTimeout !== 'undefined') setTimeout(() => { if (!this.state.nwId && !this.state.ed) this.addNew(); }, 80); return true; }
+    if ((k === 's' || k === 'S') && !e.shiftKey) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); if (S.nwId) this.nwTemp(); return true; }
+    return false; }
   nwHas(a) { return !!(String(a.name || '').trim() || a.school || a.grade || a.gender || a.bd || a.sp || a.rel || String(a.addr || '').trim() || a.src || a.want || (a.sib || []).length || Object.values(a.gp || {}).some(Boolean)); }
   // C-P14 03 칩 줄: ← → 로 옮기고(처음·끝 Home·End) Space로 고름, Tab은 줄 하나로 셈
   nwChipKey(e) {
-    if (!e) return; const k = e.key;
+    if (!e) return; if (this.nwHot(e)) return; const k = e.key;
     if (k === 'ArrowRight' || k === 'ArrowLeft' || k === 'Home' || k === 'End') { if (e.stopPropagation) e.stopPropagation();
       const g = e.target && e.target.closest && e.target.closest('[role=group]'); if (!g) return;
       const L = Array.from(g.querySelectorAll('button,input')).filter((el) => el.offsetParent !== null), i = L.indexOf(e.target);
