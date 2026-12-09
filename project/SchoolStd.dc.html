@@ -3462,7 +3462,7 @@ class Component extends DCLogic {
       { name: '주소', type: 'text', get: (r) => r.addr },
       { name: '학교 코드', type: 'text', get: (r) => r.codeT },
       { name: '동기화', type: 'text', key: 'sync', get: (r) => r.syncCT, act: (r) => this.slSyncGo(r) },   // 연동 '키' 칸과 같은 방식: 안 했으면 '＋ 가져오기', 하면 그 동기화 정보(시각 · 오류) — 누르면 가져오기(대표 261210)
-      { name: '학사일정', type: 'text', get: (r) => r.evT },
+      { name: '학사일정', type: 'text', get: (r) => r.evT, act: (r) => this.slEvTab(r) },
       { name: '사용', type: 'sel', get: (r) => r.useT, chip: (r) => (r.inUse ? ['#DDF1E3', '#1E6B3A'] : ['#EFEEEB', '#6B6962']) }],
     xcols: [],
     list: { pre: '', badge: (r) => (r.inUse ? null : ['사용 중지', '#EFEEEB']) }
@@ -3519,8 +3519,9 @@ class Component extends DCLogic {
     setTimeout(() => { const b = d.querySelector('[data-b="' + label + '"]'); if (b) b.focus(); }, 0); }
   slInfo(d) { return [['학교 구분', d.level], ['주소', d.addr || '-'], ['학교 코드', d.codeT], ['사용', d.useT]]; }
   slSyncInfo(d) { return [['동기화', d.syncCT], ['학사일정', d.evT]]; }
+  slEvTab(r) { const i = this.rows().findIndex((x) => this.sk(x) === this.sk(r)); this.setState(Object.assign({ aside: true, none: false, dtab: 1 }, i >= 0 ? { row: i } : {})); }   // 학사일정(개수) 누름 = 보조창 학사일정 탭(대표 261210)
   slSyncGo(r) { if (r.inUse && r.code) this.slImport(r); else this.notice(r.inUse ? '학교 코드가 없어 가져올 수 없습니다' : '사용 중지된 학교는 가져오지 않습니다'); }
-  slBlocks(r, c) { return { secs: this.asSecs([{ title: '기본 정보', rows: this.slInfo(r).map(([k, v]) => ({ id: '', k, v: v || '-' })) }, { title: '동기화', rows: this.slSyncInfo(r).map(([k, v]) => (k === '동기화' ? { id: 'sync', k, v, go: () => this.slSyncGo(r) } : { id: '', k, v: v || '-' })) }], c, 0) }; }   // 동기화 줄 = 표 동기화 칸과 같은 글 · 눌러서 가져오기(연동 키 줄과 같은 방식)
+  slBlocks(r, c) { return { secs: this.asSecs([{ title: '기본 정보', rows: this.slInfo(r).map(([k, v]) => ({ id: '', k, v: v || '-' })) }, { title: '동기화', rows: this.slSyncInfo(r).map(([k, v]) => (k === '동기화' ? { id: 'sync', k, v, go: () => this.slSyncGo(r) } : k === '학사일정' ? { id: 'ev', k, v: v || '-', go: () => this.slEvTab(r) } : { id: '', k, v: v || '-' })) }], c, 0) }; }   // 동기화 줄 = 표 동기화 칸과 같은 글 · 눌러서 가져오기(연동 키 줄과 같은 방식)
   // 보조창 '학사일정' = 그 학교 학사일정(날짜 순) — 고치기 · 숨김 · 학부모 공개는 일정 메뉴(학사일정 줄)에서
   slEm(r) { const pk = this.rowKey(r), L = (r.events || []).slice().sort((a, b) => String(a.on).localeCompare(String(b.on)));
     const K = { '시험': ['#FBE3E1', '#B4231F'], '방학': ['#DDF1E3', '#1E6B3A'], '학교 행사': ['#E1EAFB', '#2349A3'], '학교 휴업': ['#EFEEEB', '#6B6962'] };
