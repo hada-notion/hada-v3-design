@@ -51,7 +51,7 @@
   schData() {
     const X = this.state.lx || {}, del = X.del || {}, ED = X.ed || {}, D = this.schData0(), T = this.schToday();
     (X.add || []).forEach((a) => D.push(Object.assign({}, a)));
-    return D.filter((r) => (r.nid ? !del['nid:' + r.nid] : !del[r.name])).map((r) => { const o = ED[this.rowKey(r)], x = o ? Object.assign({}, r, o) : r; return Object.assign({}, x, { status: (x.end || x.date || T) < T ? '지난' : '다가오는' }); });
+    return D.filter((r) => !del[this.delKey(r)]).map((r) => { const o = ED[this.rowKey(r)], x = o ? Object.assign({}, r, o) : r; return Object.assign({}, x, { status: (x.end || x.date || T) < T ? '지난' : '다가오는' }); });
   }
   // 추가 = 다가오는 탭에 '새 일정' 한 줄(오늘)을 바로 넣고 보조창을 엶
   schAdd() {
