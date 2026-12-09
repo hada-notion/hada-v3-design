@@ -36,7 +36,8 @@ module.exports = [
     m: [3, 0], title: "라이브러리", tn: "교재", noun: "교재", unit: "권",
     tabs: ["쓰는 중", "보관"], cols: ["과목", "학년", "출판사", "단원 수", "쓰는 클래스"], num: ["단원 수"], sel: ["과목", "학년", "출판사"],
     rows: [] },
-  { id: "prog", file: "Progress.dc.html", m: [3, 1], title: "진도", tn: "진도", noun: "진도", unit: "건",
+  { id: "prog", std: 1, file: "Progress.dc.html",   // 표준 페이지(261209 공통틀표, tools/std/mkprog.cjs) — gen-db가 만들지 않음
+    m: [3, 1], title: "진도", tn: "진도", noun: "진도", unit: "건",
     tabs: ["진행 중", "다음", "끝남"], cols: ["학생", "클래스", "교재", "현재 단원", "진도율", "진도 방식"], num: ["진도율"], sel: ["학생", "클래스", "교재", "진도 방식"],
     rows: [] },
   { id: "slog", file: "StudyLogs.dc.html", m: [3, 2], title: "학습기록", tn: "기록", noun: "기록", unit: "건",
