@@ -20,9 +20,9 @@
     var sm = {
       출석률: 100, 출석: '1/1', 결과: late ? '지각' : mk ? '출석(보강)' : '출석',
       한마디: i % 3 === 2 ? '비 문제에서 닮음비를 바로 떠올리기 시작했어요. 서술형 풀이 쓰는 연습을 더 해 볼게요.' : (late ? '버스가 늦었다고 해요. 수업은 끝까지 잘 따라왔어요.' : null),
-      학습준비: [{ kind: '과제', name: BOOK + ' ' + (from - 6) + '-' + (from - 1) + '쪽', state: miss ? '미제출' : '제출' }].concat(d[0] === 11 ? [{ kind: '루틴', name: '오답 노트 정리', done: !miss }, { kind: '루틴', name: '단어 20개', done: true }] : []),
-      학습기록: [{ title: d[0] === 10 && i < 3 ? BOOK0 : BOOK, range: from + '-' + (from + 5) + '쪽', content: units[d[0] === 11 ? 1 : (i < 7 ? 0 : 1)] }],
-      학습결과: test ? [{ name: '2-4 단원 확인 테스트', score: 90, avg: 84, comment: '서술형 한 문제만 풀이가 짧았어요.' }] : [],
+      학습준비: [{ kind: '과제', title: BOOK, name: BOOK + ' ' + (from - 6) + '-' + (from - 1) + '쪽', state: miss ? '미제출' : '제출' }].concat(d[0] === 11 ? [{ kind: '루틴', name: '오답 노트 정리', done: !miss }, { kind: '루틴', name: '단어 20개', done: true }] : []),
+      학습기록: [{ title: d[0] === 10 && i < 3 ? BOOK0 : BOOK, range: from + '-' + (from + 5) + '쪽', content: d[0] === 10 && i < 3 ? ['3-2. 일차함수의 그래프', '3-3. 일차함수의 활용', '3-3. 일차함수의 활용'][i] : units[d[0] === 11 ? 1 : (i < 7 ? 0 : 1)] }],
+      학습결과: test ? [{ title: BOOK, name: '2-4 단원 확인 테스트', score: 90, avg: 84, comment: '서술형 한 문제만 풀이가 짧았어요.' }] : [],
       숨김: []
     };
     R.push({ id: id(), cycle: '일일', from: day, to: day, class: A, summary: sm, memo: null, class_memo: null, sent_at: sent(day, '19:12') });
@@ -75,11 +75,18 @@
   // 서버-요청 10(124b73c): 진도 줄 · 수료 요약 kind · unit — 영어 클리닉은 진도 프로그램(강) 예시
   var UNITS = {}; UNITS[BOOK] = 15; UNITS[BOOK0] = 12; UNITS['영어 말하기 프로그램 2단계'] = 12;
   var KIND = { '영어 말하기 프로그램 2단계': ['진도 프로그램', '강'] };
+  // 서버-요청 11(f11db17): 일일 학습결과 · 과제 줄 title, 진도 줄 · 수료 요약 unit_names · cover(짧은 서명 주소 — 예시는 그림 데이터)
+  var NAMES = {};
+  NAMES[BOOK] = ['1-1. 이등변삼각형의 성질', '1-2. 직각삼각형의 합동', '1-3. 삼각형의 외심', '1-4. 삼각형의 내심', '1-5. 평행사변형', '1-6. 여러 가지 사각형', '2-1. 닮은 도형', '2-2. 삼각형의 닮음 조건', '2-3. 닮음의 응용', '2-4. 평행선과 선분의 길이의 비', '2-5. 닮음의 활용', '3-1. 피타고라스 정리', '3-2. 피타고라스 정리의 활용', '4-1. 경우의 수', '4-2. 확률'];
+  NAMES[BOOK0] = ['1-1. 유리수와 순환소수', '1-2. 단항식의 계산', '1-3. 다항식의 계산', '2-1. 일차부등식', '2-2. 연립일차방정식', '2-3. 연립방정식의 활용', '3-1. 일차함수와 그래프', '3-2. 일차함수의 그래프', '3-3. 일차함수의 활용', '3-4. 일차함수와 일차방정식', '3-5. 연립방정식의 해와 그래프', '3-6. 총정리'];
+  NAMES['영어 말하기 프로그램 2단계'] = ['자기소개하기', '하루 일과 말하기', '좋아하는 것 말하기', '길 묻고 답하기', '주문하기', '경험 말하기', '계획 말하기', '의견 말하기', '비교해 말하기', '이유 말하기', '짧은 발표', '종합 말하기'];
+  var COVER = {};
+  COVER[BOOK] = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 80"><rect width="60" height="80" fill="#2349A3"/><rect y="56" width="60" height="24" fill="#F2B233"/><text x="8" y="22" font-size="14" font-weight="700" fill="#fff" font-family="sans-serif">쎈</text><text x="8" y="40" font-size="8" fill="#fff" font-family="sans-serif">중등 수학</text><text x="8" y="71" font-size="9" font-weight="700" fill="#2349A3" font-family="sans-serif">2-2</text></svg>');
   R.forEach(function (r) {
     if (r.cycle === '일일') return;
     r.summary.출결 = R.filter(function (d) { return d.cycle === '일일' && d.class === r.class && d.from >= r.from && d.from <= r.to; }).map(function (d) { return { date: d.from, 결과: d.summary.결과 }; });
-    r.summary.진도.forEach(function (x) { var u = UNITS[x.title]; if (u) { x.units = u; x.current = Math.round(x.진도 * u / 100); x.completed_on = x.진도 === 100 ? '2026-10-30' : null; } var k = KIND[x.title] || ['교재', '단원']; x.kind = k[0]; x.unit = k[1]; });
-    if (r.cycle === '수료') { r.summary.kind = '교재'; r.summary.unit = '단원'; }
+    r.summary.진도.forEach(function (x) { var u = UNITS[x.title]; if (u) { x.units = u; x.current = Math.round(x.진도 * u / 100); x.completed_on = x.진도 === 100 ? '2026-10-30' : null; } var k = KIND[x.title] || ['교재', '단원']; x.kind = k[0]; x.unit = k[1]; x.unit_names = NAMES[x.title] || null; x.cover = COVER[x.title] || null; });
+    if (r.cycle === '수료') { r.summary.kind = '교재'; r.summary.unit = '단원'; r.summary.unit_names = NAMES[r.summary.과정] || null; r.summary.cover = COVER[r.summary.과정] || null; }
   });
   function trendOf(r) { // 판 39 trend — 그 반 최근 6달(월간) · 4주(주간), 보낸 보고서 값만
     function cav(x) { var a = (x.summary.평가 || []).map(function (z) { return z.avg; }).filter(function (z) { return z != null; }); return a.length ? Math.round(a.reduce(function (s, z) { return s + z; }, 0) / a.length * 10) / 10 : null; }
@@ -91,7 +98,7 @@
       wk.push({ from: wf, to: add(wf, 6), report: w ? w.id : null, avg: w ? w.summary.평가평균 : null, class_avg: w ? cav(w) : null }); }
     return { 월: mo, 주: wk };
   }
-  function old(x) { var c = JSON.parse(JSON.stringify(x)); delete c.summary.출결; (c.summary.진도 || []).forEach(function (z) { delete z.units; delete z.current; delete z.completed_on; delete z.kind; delete z.unit; }); delete c.summary.kind; delete c.summary.unit; return c; }
+  function old(x) { var c = JSON.parse(JSON.stringify(x)); delete c.summary.출결; (c.summary.진도 || []).forEach(function (z) { delete z.units; delete z.current; delete z.completed_on; delete z.kind; delete z.unit; delete z.unit_names; delete z.cover; }); delete c.summary.kind; delete c.summary.unit; delete c.summary.unit_names; delete c.summary.cover; (c.summary.학습결과 || []).concat(c.summary.학습준비 || []).forEach(function (z) { delete z.title; }); return c; }
   // 수강료 · 영수증(5-15 feeView · receiptView)
   var RC = { a: '00000000-0000-4000-8000-00000000f001', b: '00000000-0000-4000-8000-00000000f002', c: '00000000-0000-4000-8000-00000000f003', x: '00000000-0000-4000-8000-00000000f004' };
   var MEMO = '입금 계좌: 예시은행 000-000000-00-000 (예금주 하다학원)\n학생 이름으로 넣어 주세요.';
