@@ -85,10 +85,10 @@ button{font-family:inherit}
 
 <!-- 3) 좌: 메인 메뉴 칸 + 서브 메뉴 칸 -->
 <aside aria-label="사이드 메뉴" style="grid-column:1;grid-row:2 / 4;box-sizing:border-box;display:flex;min-height:0;border-right:1px solid #E3E1DC;overflow:hidden">
-<nav aria-label="메인 메뉴" style="width:80px;flex:none;box-sizing:border-box;padding:8px 6px;display:flex;flex-direction:column;gap:4px;background:#FFFFFF;border-right:{{railLine}}">
+<nav aria-label="메인 메뉴" style="width:80px;flex:none;box-sizing:border-box;padding:12px 8px 8px;display:flex;flex-direction:column;gap:2px;background:#FFFFFF;border-right:{{railLine}};overflow-y:auto">
 <sc-for list="{{rail}}" as="m" hint-placeholder-count="7">
-<button type="button" onClick="{{m.pick}}" style="border:0;font-family:inherit;cursor:pointer;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:8px;font-size:12px;font-weight:{{m.weight}};color:{{m.ink}};background:{{m.bg}};white-space:nowrap">
-<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{m.icon}}"></path></svg>{{m.label}}</button>
+<button type="button" onClick="{{m.pick}}" style="position:relative;flex:none;border:0;font-family:inherit;cursor:pointer;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:8px;font-size:12px;font-weight:{{m.weight}};color:{{m.ink}};background:{{m.bg}};white-space:nowrap">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{m.icon}}"></path></svg>{{m.label}}<span aria-hidden="true" style="display:{{m.dot}};position:absolute;top:8px;right:12px;width:6px;height:6px;border-radius:50%;background:#2F4FA8"></span></button>
 </sc-for>
 <div style="flex:1"></div>
 <button type="button" onClick="{{outPick}}" style="border:0;background:transparent;font-family:inherit;cursor:pointer;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:8px;font-size:12px;font-weight:500;color:#6B6962">
@@ -658,7 +658,7 @@ class Component extends DCLogic {
       toggleSide: () => this.setState({ wide: !st.wide }),
       asideDisp: st.aside === false ? 'none' : 'flex', closeAside: () => this.setState({ aside: false, none: true }),
       profOpen: !!st.prof, profBg: st.prof ? '#EFEEEB' : 'transparent', toggleProf: () => this.setState({ prof: !st.prof }), closeProf: () => this.setState({ prof: false }),
-      rail: menu.map(([label, subs], i) => ({ label, icon: RI[i], weight: i === 2 ? 700 : 500, ink: i === 2 ? accent : '#2E2D29', bg: i === 2 ? '#E8EDF8' : 'transparent' })),
+      rail: menu.map(([label, subs], i) => ({ label, icon: RI[i], dot: i === 1 ? 'block' : 'none', weight: i === 2 ? 700 : 500, ink: i === 2 ? accent : '#2E2D29', bg: i === 2 ? '#E8EDF8' : 'transparent' })),
       subs: menu[2][1].map(([s, icon], j) => ({ label: s, icon, weight: j === 0 ? 700 : 500, bg: j === 0 ? '#E3E1DC' : 'transparent' })),
       people: [],
       tabs: ['전체', '재원', '등록 보류', '퇴원'].map((label, i) => ({ label, on: i === 0, line: i === 0 ? accent : 'transparent', ink: i === 0 ? '#1F1E1B' : '#6B6962', weight: i === 0 ? 700 : 500 })),
@@ -1174,7 +1174,7 @@ class Component extends DCLogic {
       toggleSide: () => this.setState({ wide: !st.wide }),
       asideDisp: st.aside === false ? 'none' : 'flex', closeAside: () => this.setState({ aside: false }),
       profOpen: !!st.prof, profBg: st.prof ? '#EFEEEB' : 'transparent', toggleProf: () => this.setState({ prof: !st.prof }), closeProf: () => this.setState({ prof: false }),
-      rail: menu.map(([label, subs], i) => ({ label, icon: RI[i], weight: (st.rs ?? 2) === i ? 700 : 500, ink: (st.rs ?? 2) === i ? accent : '#2E2D29', bg: (st.rs ?? 2) === i ? '#E8EDF8' : 'transparent', pick: () => this.setState({ rs: i, ss: 0 }) })),
+      rail: menu.map(([label, subs], i) => ({ label, icon: RI[i], dot: i === 1 ? 'block' : 'none', weight: (st.rs ?? 2) === i ? 700 : 500, ink: (st.rs ?? 2) === i ? accent : '#2E2D29', bg: (st.rs ?? 2) === i ? '#E8EDF8' : 'transparent', pick: () => this.setState({ rs: i, ss: 0 }) })),
       subHead: menu[st.rs ?? 2][0], titleText: menu[st.rs ?? 2][1][st.ss ?? 0][0], titleIcon: menu[st.rs ?? 2][1][st.ss ?? 0][1], crumbA: menu[st.rs ?? 2][0], crumbB: menu[st.rs ?? 2][1][st.ss ?? 0][0],
       subs: menu[st.rs ?? 2][1].map(([s, icon], j) => ({ label: s, icon, weight: (st.ss ?? 0) === j ? 700 : 500, bg: (st.ss ?? 0) === j ? '#E3E1DC' : 'transparent', pick: () => this.setState({ ss: j }) })),
       addPick: () => this.frFlash('+ 버튼'),
