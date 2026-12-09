@@ -1497,7 +1497,7 @@ class Component extends DCLogic {
       if (ch) { this.setState({ ed, nwu: null }); this.edCommit(); } });
     if (nm0) this.setState({ cs: { rk: nm0, a: c.a } });
     const tail = [skip ? skip + '칸은 보조창에서만 수정할 수 있어 건너뜀' : '', bad ? bad + '칸은 꼴이 맞지 않아 건너뜀' : '', over ? over + '칸은 표 밖이라 버림' : ''].filter(Boolean).join(' · ');
-    const msg = clear ? (ok ? '칸을 비웠습니다' : '이 칸은 비울 수 없습니다') : (ok ? ok + '칸에 붙여업로드했습니다' : '붙여넣은 칸이 없습니다') + (tail ? ' · ' + tail : '');
+    const msg = clear ? (ok ? '칸을 비웠습니다' : '이 칸은 비울 수 없습니다') : (ok ? ok + '칸에 붙여넣었습니다' : '붙여넣은 칸이 없습니다') + (tail ? ' · ' + tail : '');
     if (srv) { if (!ok || tail) this.notice(msg); } else this.notice(msg, ok ? before : null);
     this.ceGhost();
   }
@@ -2672,7 +2672,7 @@ class Component extends DCLogic {
 
   AX() { return {"ro":{},"help":{},"stWhy":""}; }
   // ── 자료실 덮어쓰기 (tools/gen-db.cjs · db-specs.cjs "files") ──
-  SP() { return {"id":"files","file":"Files.dc.html","m":[0,4],"title":"자료실","tn":"파일","noun":"자료","unit":"개","tabs":["운영 자료","학습 자료"],"cols":["교과","종류","크기","올린 사람","올린 날"],"date":["올린 날"],"sel":["교과","종류","올린 사람"],"rows":[]}; }
+  SP() { return {"id":"files","file":"Files.dc.html","m":[0,4],"title":"자료실","tn":"파일","noun":"자료","unit":"개","tabs":["운영 자료","학습 자료"],"cols":["교과","종류","크기","업로드자","올린 날"],"date":["올린 날"],"sel":["교과","종류","업로드자"],"rows":[]}; }
   TS() { return this.SP().tabs; }
   TL() { const T = this.SP().tabs; return T.map((t, i) => [t, i]).concat([['전체', T.length]]); }
   TLabel(i) { return (this.TL()[i] || [''])[0]; }

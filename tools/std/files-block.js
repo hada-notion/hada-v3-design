@@ -11,10 +11,10 @@
       { label: '학습 자료', status: '학습 자료', color: '#1E6B3A', empty: { add: true } }],
     perm: {
       make: { v: '가능' },
-      edit: { v: '일부', why: '자기가 올린 자료만 수정합니다' },
+      edit: { v: '일부', why: '자기가 업로드한 자료만 수정합니다' },
       trash: { v: '가능' }, trashKind: 'trash', cascade: ['material_files'] },
     manual: { label: '자료실 매뉴얼', at: [8, 1] },
-    addTip: '자료를 만든 뒤 줄 메뉴에서 파일을 업로드합니다', mvText: '이 탭 구분으로 추가합니다', cardNote: '구분 색 표지',
+    addTip: '자료를 생성한 뒤 줄 메뉴에서 파일을 업로드합니다', mvText: '이 탭 구분으로 추가합니다', cardNote: '구분 색 표지',
     rows: () => this.mtRows(),
     cover: (r) => this.mtC()[r.kind],
     hooks: {
@@ -26,7 +26,7 @@
     print: { sens: /$^/, warn: '', sub: (d) => [d.kind, '파일 ' + d.fileT, d.by], boxes: [['info', '기본 정보'], ['fl', '파일']],
       detail: (d, on) => [].concat(on.info ? [{ title: '기본 정보', rows: this.mtInfo(d).map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [])
         .concat(on.fl ? [{ title: '파일', rows: (d.files.length ? d.files : [{ name: '-', type: '', size: 0 }]).map((f) => ({ k: f.name, v: [f.type, this.mtSize(f.size)].filter(Boolean).join(' · ') || '-' })) }] : []) },
-    rowMenu: () => [],   // 파일 올리기 = 파일 칸 · 파일 탭 [파일 올리기](규칙 '메뉴 검토 판단 기준' 1, 261210)
+    rowMenu: () => [],   // 파일 업로드 = 파일 칸 · 파일 탭 [파일 업로드](규칙 '메뉴 검토 판단 기준' 1, 261210)
     rowAct: () => {},
     cols: [
       { name: '구분', type: 'sel', get: (r) => r.kind, key: 'kind', opts: ['운영 자료', '학습 자료'], ph: '운영 자료 · 학습 자료', chip: (r) => this.mtC()[r.kind] },
@@ -34,8 +34,8 @@
       { name: '파일', type: 'text', get: (r) => r.fileC, act: (r) => this.mtFileGo(r) },
       { name: '꼴', type: 'text', get: (r) => r.typ },
       { name: '크기', type: 'text', get: (r) => r.size },
-      { name: '올린 사람', type: 'text', get: (r) => r.by },
-      { name: '올린 때', type: 'date', get: (r) => r.day }],
+      { name: '업로드자', type: 'text', get: (r) => r.by },
+      { name: '업로드일시', type: 'date', get: (r) => r.day }],
     xcols: [],
     list: { pre: '', badge: (r) => (r.files.length ? null : ['파일 없음', '#EFEEEB']) }
   }); }
@@ -56,7 +56,7 @@
   mtWhen(at) { const s = String(at || ''); return s.length >= 16 ? s.slice(0, 10).replace(/-/g, '.') + ' ' + s.slice(11, 16) : s.slice(0, 10).replace(/-/g, '.'); }
   mtRow(x) { const F = x.files || [], last = F.reduce((m, f) => (String(f.at) > m ? String(f.at) : m), String(x.at || ''));
     return { k0: x.id, id: x.id, name: x.name || '', kind: x.kind || '운영 자료', status: x.kind || '운영 자료', tags: x.tags || '', by: x.by || '', at: last, day: last.slice(0, 10).replace(/-/g, '.'),
-      files: F, fileT: F.length ? F.length + '개' : '없음', fileC: F.length ? F.length + '개' : '＋ 파일 올리기', typ: Array.from(new Set(F.map((f) => f.type))).join(', '), size: this.mtSize(F.reduce((s, f) => s + (+f.size || 0), 0)), mine: (x.by || '') === this.mtMe() }; }
+      files: F, fileT: F.length ? F.length + '개' : '없음', fileC: F.length ? F.length + '개' : '＋ 파일 업로드', typ: Array.from(new Set(F.map((f) => f.type))).join(', '), size: this.mtSize(F.reduce((s, f) => s + (+f.size || 0), 0)), mine: (x.by || '') === this.mtMe() }; }
   mtRows() { this.mtUndoIn(); const X = this.state.lx || {}, del = X.del || {};
     const D = this.mtL().slice().sort((a, b) => String(b.at).localeCompare(String(a.at))).map((x) => this.mtRow(x));
     this.dupFix(D, X); return D.filter((r) => !this.isDel(r, del)); }
@@ -91,14 +91,14 @@
       x.files = (x.files || []).concat(ok.map((p, i) => ({ id: 'f' + Date.now().toString(36) + i, name: p.name, type: String(p.name.split('.').pop()).toLowerCase(), size: p.size, at: now })));
       this.mtPut(L, "'" + x.name + "'에 파일 " + ok.length + '개를 업로드했습니다' + (bad ? ' · ' + bad + '개는 못 업로드(20MB · 꼴)' : '')); };
     inp.click(); }
-  mtInfo(d) { return [['이름', d.name], ['구분', d.kind], ['태그', d.tags], ['파일', d.fileT], ['꼴', d.typ], ['크기', d.size], ['올린 사람', d.by], ['올린 때', this.mtWhen(d.at)]]; }
+  mtInfo(d) { return [['이름', d.name], ['구분', d.kind], ['태그', d.tags], ['파일', d.fileT], ['꼴', d.typ], ['크기', d.size], ['업로드자', d.by], ['업로드일시', this.mtWhen(d.at)]]; }
   // 보조창 블록 = 기본 정보(누르면 칸 고치기 — 계산 칸은 읽기만)
   mtBlocks(r, c) { const P = this.SPEC();
     return { secs: this.asSecs([{ title: '기본 정보', rows: P.cols.map((col) => (col.name === '파일' ? { id: 'file', k: col.name, v: r.fileC, go: () => this.mtFileGo(r) } : { id: col.key || '', k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }; }
-  mtFileGo(r) { if ((r.files || []).length) this.asideTab(r, 1); else this.mtUp(r); }   // 파일 칸 = 없으면 ＋ 파일 올리기, 있으면 파일 탭(규칙 '메뉴 검토 판단 기준' 1 · 4, 261210)
+  mtFileGo(r) { if ((r.files || []).length) this.asideTab(r, 1); else this.mtUp(r); }   // 파일 칸 = 없으면 ＋ 파일 업로드, 있으면 파일 탭(규칙 '메뉴 검토 판단 기준' 1 · 4, 261210)
   // 보조창 '파일' = 이 자료의 파일(이력 — 고치지 않음, 새로 올리면 쌓임)
   mtEm(r) { const pk = this.rowKey(r), F = (r.files || []).slice().sort((a, b) => String(b.at).localeCompare(String(a.at)));
-    return { id: 'mtfile', pk, t: (r.name || '자료') + ' 파일', unit: '개', kinds: ['list'], rows: () => F, key: (x) => x.id, none: '아직 올린 파일이 없습니다 — [＋ 파일 올리기]', add: { t: '파일 올리기', go: () => this.mtUp(r) },
+    return { id: 'mtfile', pk, t: (r.name || '자료') + ' 파일', unit: '개', kinds: ['list'], rows: () => F, key: (x) => x.id, none: '아직 업로드한 파일이 없습니다 — [＋ 파일 업로드]', add: { t: '파일 업로드', go: () => this.mtUp(r) },
       line: (x) => ({ t: x.name, s: [this.mtSize(x.size), this.mtWhen(x.at)].filter(Boolean).join(' · '), b: x.type, bBg: '#EFEEEB', bInk: '#2E2D29', dot: '#6B6962' }),
-      detail: (x) => [['파일 이름', x.name], ['꼴', x.type || '-'], ['크기', this.mtSize(x.size) || '-'], ['올린 때', this.mtWhen(x.at)]], perm: { add: true, edit: false } }; }
+      detail: (x) => [['파일 이름', x.name], ['꼴', x.type || '-'], ['크기', this.mtSize(x.size) || '-'], ['업로드일시', this.mtWhen(x.at)]], perm: { add: true, edit: false } }; }
   // ●자료실
