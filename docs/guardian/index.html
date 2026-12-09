@@ -103,6 +103,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln);align-items:flex-start}
 .chip{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none;background:#E6EDFB;color:var(--bd)}
 .li.rt .m b{font-weight:500}.ox{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;margin-left:auto}.ox.o{background:#E6EDFB}.ox.o::after{content:'';width:12px;height:12px;border:2.2px solid var(--bd);border-radius:50%}.ox.x{background:#FBE4E1;color:var(--abc)}.ox.x::after{content:'';width:12px;height:12px;background:linear-gradient(45deg,transparent 44%,currentColor 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,currentColor 44% 56%,transparent 56%)}
+.nxc{padding:14px 14px 4px}.nxc .wk{padding:0 0 12px;margin:0;border-bottom:1px solid var(--ln)}.nxc .ls{border-top:0;margin:0}.nxc .li{border-bottom:0;padding:12px 0;align-items:center}.nxc .li+.li{border-top:1px solid var(--ln)}.dd{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:#FCEBD7;color:#9A5B12;flex:none}.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:10px 4px 4px;margin-top:2px}.wk div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#8B8983}.wk b{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:var(--tx)}.wk .t b{border:1.5px solid var(--bd);color:var(--bd)}.wk .du b{background:#E8A33D;color:#fff}.wk .du{color:#9A5B12;font-weight:700}
+.sb{margin-top:8px;display:grid;grid-template-columns:auto 1fr auto;gap:5px 8px;align-items:center;font-size:11px;color:#8B8983}.sb i{display:block;height:8px;border-radius:4px;background:var(--hv);overflow:hidden}.sb i u{display:block;height:100%;border-radius:4px;text-decoration:none}.sb b{font-weight:500;color:var(--tx)}
 .kic{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;background:#E6EDFB;color:var(--bd)}.kic.o{background:#FCEBD7;color:#9A5B12}.kic.g{background:#E1F1E6;color:#1E6B3A}.kic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .chip.o{background:#FCEBD7;color:#9A5B12}.chip.g{background:#E1F1E6;color:#1E6B3A}.chip.p{background:var(--mkb);color:var(--mkc)}
 .li .m{flex:1;min-width:0}
@@ -277,6 +279,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     '루틴': ['g', '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>'],
     '평가': ['g', '<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.4 2.6a1 1 0 0 1 3 3L12.4 14.6a2 2 0 0 1-.9.5l-2.9.8a.5.5 0 0 1-.6-.6l.8-2.9a2 2 0 0 1 .5-.9z"/>']
   };
+  function addD(ymd, k) { var p = ymd.split('-'), t = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + k)); return t.getUTCFullYear() + '-' + ('0' + (t.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + t.getUTCDate()).slice(-2); }
+  function diffD(a, b) { var x = a.split('-'), y = b.split('-'); return Math.round((Date.UTC(+y[0], +y[1] - 1, +y[2]) - Date.UTC(+x[0], +x[1] - 1, +x[2])) / 864e5); }
+  function ddLabel(n) { return n === 0 ? '오늘까지' : n === 1 ? '내일까지' : n > 1 ? 'D-' + n : '마감 지남'; }
+  function weekStrip(base, dues) {
+    var W = ['일', '월', '화', '수', '목', '금', '토'];
+    return '<div class="wk">' + [0, 1, 2, 3, 4, 5, 6].map(function (k) { var d = addD(base, k), p = d.split('-'), w = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay(); return '<div class="' + (k === 0 ? 't ' : '') + (dues.indexOf(d) >= 0 ? 'du' : '') + '"><span>' + (k === 0 ? '오늘' : W[w]) + '</span><b>' + (+p[2]) + '</b></div>'; }).join('') + '</div>';
+  }
   function kic(t) { var k = KIC[t]; return '<span class="kic ' + k[0] + '"><svg viewBox="0 0 24 24">' + k[1] + '</svg></span>'; }
   function coverHtml(title, kind, cover, big) {
     var pg = kind === '진도 프로그램', ok = typeof cover === 'string' && /^(https:\/\/|data:image\/)/.test(cover);
@@ -459,13 +468,20 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       else h += '<div class="ls">' + recs.map(function (x) { return '<div class="li">' + kic('학습') + '<div class="m"><b>' + esc(x.title || '') + (x.range ? ' · ' + esc(x.range) : '') + '</b>' + (x.content ? '<div>' + esc(x.content) + '</div>' : '') + '</div></div>'; }).join('') +
         (s.한마디 ? '<div class="li" style="border-bottom:0;padding-top:4px"><div class="m"><div class="q"><span>선생님 한마디</span>' + esc(s.한마디) + '</div></div></div>' : '') + '</div>';
     } else if (s.한마디) h += '<div class="nc soft"><div class="who">선생님 한마디</div><p>' + esc(s.한마디) + '</p></div>';
-    if (!hidden(r, '학습') && nx.length) h += '<div class="sh">다음 과제<i>오늘 새로 나간 과제예요</i></div><div class="ls">' + nx.map(function (x) { return '<div class="li">' + kic('과제') + '<div class="m"><b>' + esc(x.name) + '</b>' + (x.due ? '<div>마감 ' + esc(md(x.due)) + '</div>' : '') + '</div></div>'; }).join('') + '</div>';
+    if (!hidden(r, '학습') && nx.length) {
+      var dues = nx.map(function (x) { return x.due; }).filter(Boolean);
+      h += '<div class="sh">다음 과제<i>오늘 새로 나간 과제예요</i></div><div class="cc nxc">' + (dues.length ? weekStrip(r.to, dues) : '') + '<div class="ls">' + nx.map(function (x) { return '<div class="li">' + kic('과제') + '<div class="m"><b>' + esc(x.name) + '</b>' + (x.due ? '<div>마감 ' + esc(md(x.due)) + '</div>' : '') + '</div>' + (x.due ? '<span class="dd">' + ddLabel(diffD(r.to, x.due)) + '</span>' : '') + '</div>'; }).join('') + '</div></div>';
+    }
     if (!hidden(r, '평가')) {
       h += '<div class="sh">평가결과<i>테스트</i></div>';
       if (!res.length) h += '<div class="emp">이날 본 테스트가 없어요</div>';
       else h += '<div class="ls">' + res.map(function (x) {
-        return '<div class="li">' + kic('평가') + '<div class="m"><b>' + esc(x.name) + '</b><div>' + (x.avg != null ? '반 평균 ' + esc(x.avg) + '점' : '&nbsp;') + '</div>' + (x.comment ? '<div class="q"><span>한마디</span>' + esc(x.comment) + '</div>' : '') + '</div><span class="sc">' + (x.score == null ? '—' : esc(x.score) + '<small>점</small>') + '</span></div>';
+        return '<div class="li">' + kic('평가') + '<div class="m"><b>' + esc(x.name) + '</b><div>' + (x.avg != null ? '반 평균 ' + esc(x.avg) + '점' : '&nbsp;') + '</div>' + (x.comment ? '<div class="q"><span>한마디</span>' + esc(x.comment) + '</div>' : '') +
+          (x.score != null && x.avg != null ? '<div class="sb"><span>내 점수</span><i><u style="width:' + num(x.score) + '%;background:var(--bl)"></u></i><b>' + esc(x.score) + '</b><span>반 평균</span><i><u style="width:' + num(x.avg) + '%;background:var(--gy)"></u></i><b>' + esc(x.avg) + '</b></div>' : '') +
+          '</div><span class="sc">' + (x.score == null ? '—' : esc(x.score) + '<small>점</small>') + '</span></div>';
       }).join('') + '</div>';
+      var tr = (S.trends[r.id] || {}).월, ser = tr && tr.length ? tr.map(function (z) { return { label: pd(z.from).m + '월', v: num(z.avg), a: num(z.class_avg) }; }) : null;
+      if (ser && ser.filter(function (z) { return z.v != null; }).length > 1) h += '<div style="margin-top:12px">' + chartHtml(ser, r) + '</div>';
     }
     return h;
   }

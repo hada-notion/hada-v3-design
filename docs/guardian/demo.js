@@ -20,7 +20,7 @@
     var sm = {
       출석률: 100, 출석: '1/1', 결과: late ? '지각' : mk ? '출석(보강)' : '출석',
       한마디: i % 3 === 2 ? '비 문제에서 닮음비를 바로 떠올리기 시작했어요. 서술형 풀이 쓰는 연습을 더 해 볼게요.' : (late ? '버스가 늦었다고 해요. 수업은 끝까지 잘 따라왔어요.' : null),
-      학습준비: [{ kind: '과제', title: BOOK, name: BOOK + ' ' + (from - 6) + '-' + (from - 1) + '쪽', state: miss ? '미제출' : '제출' }].concat(d[0] === 11 && d[1] === 4 ? [{ kind: '과제', when: '다음', title: BOOK, name: BOOK + ' ' + (from + 6) + '-' + (from + 11) + '쪽', due: '2026-11-06' }] : []).concat(d[0] === 11 ? [{ kind: '루틴', name: '오답 노트 정리', done: !miss }, { kind: '루틴', name: '단어 20개', done: true }] : []),
+      학습준비: [{ kind: '과제', title: BOOK, name: BOOK + ' ' + (from - 6) + '-' + (from - 1) + '쪽', state: miss ? '미제출' : '제출' }].concat(d[0] === 11 && d[1] === 4 ? [{ kind: '과제', when: '다음', title: BOOK, name: BOOK + ' ' + (from + 6) + '-' + (from + 11) + '쪽', due: '2026-11-06' }, { kind: '과제', when: '다음', name: '서술형 풀이 노트 정리 — 닮음의 활용 대표 문제 10개를 풀이 과정까지 꼼꼼히 써 오기', due: '2026-11-09' }, { kind: '과제', when: '다음', name: '단어장 암기' }] : []).concat(d[0] === 11 ? [{ kind: '루틴', name: '오답 노트 정리', done: !miss }, { kind: '루틴', name: '단어 20개', done: true }] : []),
       학습기록: [{ title: d[0] === 10 && i < 3 ? BOOK0 : BOOK, range: from + '-' + (from + 5) + '쪽', content: d[0] === 10 && i < 3 ? ['3-2. 일차함수의 그래프', '3-3. 일차함수의 활용', '3-3. 일차함수의 활용'][i] : units[d[0] === 11 ? 1 : (i < 7 ? 0 : 1)] }],
       학습결과: test ? [{ title: BOOK, name: '2-4 단원 확인 테스트', score: 90, avg: 84, comment: '서술형 한 문제만 풀이가 짧았어요.' }] : [],
       숨김: []
