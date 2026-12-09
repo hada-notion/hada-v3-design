@@ -2578,7 +2578,7 @@ class Component extends DCLogic {
     const nmAx = typeof this.axAT === 'function', X = nmAx && typeof this.AX === 'function' ? (this.AX() || {}) : {}; if ((X.opts || {})[a]) return X.opts[a]; if (this.isBadge(a) && typeof this.TS === 'function') return this.TS();   /* 상태 배지 열(명세 badge) = 탭 상태 값 */
     // 우선 연락 대상 = 보조창 '우선 연락'과 같은 칸(ed.pr) · 번호가 적힌 보호자만 목록에
     if (a === '우선 연락 대상' && r && !nmAx) { const e = this.HK().edBuild(r); return this.HK().GK().filter((g) => e.gp[g]).map((g) => (g === '기타' ? (e.rel || '기타') : g)); }
-    { const sc = typeof this.SPEC === 'function' ? ((this.SPEC() || {}).cols || []).find((c) => c.name === a) : null; if (sc && sc.opts) return sc.opts.slice(); }   /* 명세 열의 정해진 값 목록(opts) — 데이터에 아직 없는 값도 고름(상담 상태 취소 등, 261209) */
+    { const sc = typeof this.SPEC === 'function' ? ((this.SPEC() || {}).cols || []).find((c) => c.name === a) : null; if (sc && sc.opts) return typeof sc.opts === 'function' ? sc.opts(r) : sc.opts.slice(); }   /* 명세 열의 정해진 값 목록(opts) — 데이터에 아직 없는 값도 고름(상담 상태 취소 등, 261209) */
     const M = this.VLM ? this.VLM() : {}; return (M[a] || []).slice(0, 40); }
   ceRect(el) { if (el) this._ceEl = el; let x = 0, y = 0, w = 160, h = 40, pl = 16, fs = 14; if (el && el.getBoundingClientRect) { const b = el.getBoundingClientRect(), row = el.closest ? el.closest('.tbx-row') : null, rb = row ? row.getBoundingClientRect() : b; x = b.left; y = rb.top; w = Math.max(b.width, 160); h = rb.height;
       if (typeof getComputedStyle !== 'undefined') { const cs = getComputedStyle(el); pl = parseFloat(cs.paddingLeft) || 16; fs = parseFloat(cs.fontSize) || 14; } } return { x, y, w, h, pl, fs }; }   // 칸에 딱 맞춤(대표 261208 노션 참고 "사이즈만 잘 맞춰") — 바깥 3px 옅은 파랑이 칸보다 조금 크게 보이게 함
@@ -2618,8 +2618,9 @@ class Component extends DCLogic {
   ceNoList(k, a) { return !!this.ceCalKind(k, a) || k === 'sp' || String(k).indexOf('gp:') === 0; }   // 날짜 = 달력만, 연락처(학생 · 보호자 번호) = 목록 없음(대표 261208)
   // 고르기 목록 묶음 머리(대표 261208 "과목 고르기에 교과별로 묶어서"): 화면이 optGroup(열, 값)으로 묶음 이름을 주면 바뀌는 곳마다 머리 한 줄. 기본 = 묶지 않음
   optGroup(a, x) { return ''; }
-  ceListOf() { const S = this.state, c = S.ce; if (!c || c.ghost || !(c.opts || []).length || this.ceNoList(c.k, c.a)) return []; const q = String(S.cv || '').trim(); return (!q || q === c.v0) ? c.opts.slice() : c.opts.filter((o) => String(o).includes(q)); }
-  cePick(x) { this.setState({ cv: x, cvErr: '' }); if (this.ceCommit() !== false) this.ceGhost(); }
+  ceListOf() { const S = this.state, c = S.ce; if (!c || c.ghost || !(c.opts || []).length || this.ceNoList(c.k, c.a)) return []; const mc = this.ceMulti(c), cv = String(S.cv || ''), q = (mc ? cv.split(/[,·]/).pop() : cv).trim(), have = mc ? cv.split(/[,·]/).map((t) => t.trim()).filter(Boolean) : []; const L = mc ? c.opts.filter((o) => !have.includes(o) || o === q) : c.opts; return (!q || (!mc && q === c.v0)) ? L.slice() : L.filter((o) => String(o).includes(q)); }
+  ceMulti(c) { const col = c && (this.SPEC().cols || []).find((x) => x.key === c.k); return !!(col && col.multi); }   /* 여러 값 칸(명세 multi) = 쉼표 뒤 마지막 토막으로 찾고, 고르면 그 토막을 바꿈 */
+  cePick(x) { if (this.ceMulti(this.state.ce)) { const P = String(this.state.cv || '').split(/[,·]/).map((t) => t.trim()); P.pop(); x = P.filter(Boolean).concat([x]).join(', '); } this.setState({ cv: x, cvErr: '' }); if (this.ceCommit() !== false) this.ceGhost(); }
   /* 칸 따라가기(대표 261208 "밀릴 때 입력창도 같이"): 입력창이 열려 있는 동안 고른 칸의 자리를 매 프레임 재서, 보조창이 열려 표가 좁아지거나 스크롤로 칸이 움직이면 같이 옮김.
      칸이 표 보이는 곳 밖으로 나가면 입력창을 숨김(off) */
   ceTrack() {
@@ -3802,7 +3803,7 @@ class Component extends DCLogic {
         .concat(on.md ? [{ title: '상담 내용', rows: [{ k: '내용', v: this.recPlain(d.md) || '-' }] }] : []) },
     rowMenu: () => [], rowAct: () => {},
     cols: [
-      { name: '학생', type: 'text', get: (r) => r.stuT, key: 'stuT', ph: '예: 김서연, 이도윤' },
+      { name: '학생', type: 'text', get: (r) => r.stuT, key: 'stuT', ph: '이름을 치면 학생 목록에서 찾음 · 여럿은 쉼표', opts: () => { const S = this.stuNames(); this.recL().forEach((x) => (x.stu || []).forEach((n) => { if (n && !S.includes(n)) S.push(n); })); return S; }, multi: true },   // 학생 = 학생 표에서 찾아 고름(쉼표 뒤 이어서 한 명 더, 대표 261210)
       { name: '일시', type: 'date', get: (r) => r.day, key: 'day', ph: '예: 2026.12.09' },
       { name: '구분', type: 'sel', get: (r) => r.sub, key: 'sub', opts: ['학생 상담', '학부모 상담'], ph: '학생 상담 · 학부모 상담', chip: (r) => (r.sub === '학생 상담' ? ['#E1EAFB', '#2349A3'] : ['#FDEBD9', '#8A4A0B']) },
       { name: '상대', type: 'sel', get: (r) => r.who, key: 'who', opts: ['어머니', '아버지', '기타'], ph: '어머니 · 아버지 · 기타' },
@@ -3853,6 +3854,18 @@ class Component extends DCLogic {
       line: (x) => { const st = this.recSt(x), C = this.cnC()[st] || ['#EFEEEB', '#6B6962']; return { t: x.kind + ' · ' + x.sub, s: [this.recFmt(x.at), this.recPlain(x.md).slice(0, 40)].filter(Boolean).join(' · '), b: st, bBg: C[0], bInk: C[1], dot: C[1] }; },
       detail: (x) => [['종류', x.kind + ' · ' + x.sub], ['일시', this.recFmt(x.at)], ['상태', this.recSt(x) || '-'], ['내용', this.recPlain(x.md) || '-']], perm: { add: false, edit: false } }; }
   // ●상담
+  attStu() { return [
+    ]; }
+  stuNames() {
+    let X = {}; try { X = ((JSON.parse(localStorage.getItem('hada-v3-screen-stu') || '{}') || {}).s || {}).lx || {}; } catch (e) { X = {}; }
+    const del = X.del || {}, ED = X.ed || {}, nm = (k, n) => ((ED[k] && ED[k].name) || n), out = [];
+    this.attStu().forEach((r) => { if (!del[r.name]) out.push(nm(r.name, r.name)); });
+    (X.dup || []).forEach((d) => { if (!del[d.name]) out.push(nm('dup:' + d.name, d.name)); });
+    (X.add || []).forEach((a) => { if (!a.draft && a.name) out.push(nm(a.nid, a.name)); });
+    if (!this._stuOn && typeof window !== 'undefined' && window.addEventListener) { this._stuOn = true;
+      window.addEventListener('storage', (e) => { if (e.key === 'hada-v3-screen-stu') this.setState({ ttRev: (this.state.ttRev || 0) + 1 }); }); }
+    return out.map((t) => String(t).trim()).filter((t, i, L) => t && L.indexOf(t) === i);
+  }
 }
 ; return Component; })();
 comp = new C({}); if (comp.componentDidMount) setTimeout(()=>comp.componentDidMount(),0); draw();
