@@ -150,7 +150,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .bdg{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px!important}
 .vb .cv.big,.cv.big{width:56px;height:74px;font-size:11px;padding:6px;text-align:center;line-height:1.25}.cv.big.pg{width:56px;height:56px}.cv.big.pg svg{width:28px;height:28px}
 .bkt .cv{border-radius:5px;background:linear-gradient(160deg,#fff 40%,#DCE4F3);border:1px solid var(--ln);flex:none;display:flex;align-items:flex-end;justify-content:center;font-weight:700;color:var(--bd)}.bkt .cv.pg{background:linear-gradient(160deg,#fff 40%,#E4DBF7);color:var(--mkc);border-radius:12px;align-items:center}.bkt .cv.pg svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
-.ulc{padding:4px 14px}.ul{display:flex;justify-content:space-between;gap:8px;padding:9px 0;font-size:13px;border-bottom:1px solid var(--ln)}.ul:last-child{border-bottom:0}.ul .ck{color:var(--okc);font-weight:700}.ul.no span:first-child{color:#8B8983}.ul .now{color:var(--bd);font-size:11px;font-weight:700}
+.ulc{border-top:1px solid var(--ln)}.ulh{display:flex;align-items:center;width:100%;margin:24px 0 0;padding:0 0 8px;font-size:14px;font-weight:700;text-align:left}.ulh i{font-style:normal;font-weight:400;color:var(--tx3);font-size:12px;margin-left:6px}.ulh .cv2{margin-left:auto;width:20px;height:20px;color:var(--tx3);transition:transform .15s}.ulh .cv2 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ulh[aria-expanded=true] .cv2{transform:rotate(180deg)}.ul{display:flex;justify-content:space-between;gap:8px;padding:12px 0;font-size:13px;border-bottom:1px solid var(--ln)}.ul .ck{color:var(--okc);font-weight:700}.ul.no span:first-child{color:#8B8983}.ul .now{color:var(--bd);font-size:11px;font-weight:700}
 .cv.has{padding:0!important;overflow:hidden;background:#fff!important}.cv.has img{width:100%;height:100%;object-fit:cover;display:block}.cv.has .cf{display:none}
 .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mini div{background:var(--gy1,#F6F5F2);border-radius:8px;padding:8px 6px;text-align:center}.mini span{display:block;font-size:11px;color:var(--tx2)}.mini b{font-size:15px}.mini small{font-size:11px;font-weight:500;color:var(--tx2)}
 .hint{font-size:12px;color:var(--tx3);margin-top:-2px}.dl{font-size:12px;color:var(--tx3);font-weight:600;margin:16px 0 8px}
@@ -663,7 +663,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     var my = tick(); loading();
     var per = rows('주간', S.cls).concat(rows('월간', S.cls)).sort(function (a, b) { return a.to < b.to ? -1 : 1; }).slice(-1);
     getMany(part.concat(per, rows('수료', S.cls)).map(function (x) { return x.id; })).then(function () {
-      if (my === S.seq) paint(bookRecHtml(title, part.map(function (x) { return S.cache[x.id]; }).filter(Boolean), all.length > part.length));
+      if (my === S.seq) { var reps = part.map(function (x) { return S.cache[x.id]; }).filter(Boolean), more = all.length > part.length; S.bkRender = function () { return bookRecHtml(title, reps, more); }; paint(S.bkRender()); }
     });
   }
   // 예전 판(2.8 student_report 교재 상세)을 살림: 표지 · 상태 · 진도 / 단원 목록(배운 단원 ✓) / 수료 / 학습기록(전체 · 학습 · 과제 · 평가, 날짜별)
@@ -696,14 +696,21 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     // 단원 목록 — 서버-요청 11 unit_names(번호 순)가 있으면 전체 단원: 진도(current)까지 ✓, 학습기록에 나온 다음 단원은 '배우는 중'. 없으면 학습기록 내용에서 배운 단원(처음 배운 순서)
     var seen = {}, ul = [], names = (prog && prog.unit_names) || (done && done.summary.unit_names) || null;
     items.slice().reverse().forEach(function (e) { if (e.t === '학습' && e.d && !seen[e.d]) { seen[e.d] = 1; ul.push(e.d); } });
+    var ulHead = function (sum, fold) {
+      return '<button class="ulh" data-a="ulx" aria-expanded="' + (S.ulOpen ? 'true' : 'false') + '"' + (fold ? '' : ' disabled style="cursor:default"') + '><span>' + esc(un) + ' 목록</span><i>' + sum + '</i>' + (fold ? '<span class="cv2"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>' : '') + '</button>';
+    };
     if (Array.isArray(names) && names.length) {
       var hit = function (nm) { return !!nm && ul.some(function (u) { return u === nm || u.indexOf(nm) >= 0 || nm.indexOf(u) >= 0; }); };
       var ck = names.map(function (nm, i) { return done || (cur != null && i < cur) ? 2 : hit(String(nm || '')) ? 1 : 0; });
-      var nd = ck.filter(function (c) { return c === 2; }).length;
-      h += '<div class="sh">' + esc(un) + ' 목록<i>' + nd + ' / ' + names.length + esc(un) + ' 마침</i></div><div class="cc ulc">' + names.map(function (nm, i) {
-        return '<div class="ul' + (ck[i] ? '' : ' no') + '"><span>' + esc(nm || (i + 1) + un) + '</span>' + (ck[i] === 2 ? '<span class="ck">✓</span>' : ck[i] === 1 ? '<span class="now">배우는 중</span>' : '') + '</div>';
-      }).join('') + '</div>';
-    } else if (ul.length) h += '<div class="sh">' + esc(un) + ' 목록<i>배운 ' + esc(un) + ' ' + ul.length + '개</i></div><div class="cc ulc">' + ul.map(function (u) { return '<div class="ul"><span>' + esc(u) + '</span><span class="ck">✓</span></div>'; }).join('') + '</div>';
+      var nd = ck.filter(function (c) { return c === 2; }).length, fold = names.length > 3;
+      var row = function (i) { return '<div class="ul' + (ck[i] ? '' : ' no') + '"><span>' + esc(names[i] || (i + 1) + un) + '</span>' + (ck[i] === 2 ? '<span class="ck">✓</span>' : ck[i] === 1 ? '<span class="now">배우는 중</span>' : '') + '</div>'; };
+      var shown = names.map(function (nm, i) { return i; });
+      if (fold && !S.ulOpen) shown = ck.indexOf(1) >= 0 ? [ck.indexOf(1)] : [];
+      h += ulHead(nd + ' / ' + names.length + esc(un) + ' 마침', fold) + '<div class="ulc">' + shown.map(row).join('') + '</div>';
+    } else if (ul.length) {
+      var fold2 = ul.length > 3, sh2 = fold2 && !S.ulOpen ? ul.slice(-1) : ul;
+      h += ulHead('배운 ' + esc(un) + ' ' + ul.length + '개', fold2) + '<div class="ulc">' + sh2.map(function (u) { return '<div class="ul"><span>' + esc(u) + '</span><span class="ck">✓</span></div>'; }).join('') + '</div>';
+    }
     // 수료
     if (done) {
       var ds = done.summary || {};
@@ -924,7 +931,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     if (a === 'calm') { if (v) { S.calMonth = v; S.calDay = null; showCal(); } return; }
     if (a === 'day') { S.calDay = S.calDay === v ? null : v; showCal(); return; }
     if (a === 'booktab') { S.bookTab = v; showBook(); return; }
-    if (a === 'bk') { if (v) { S.bkF = '전체'; showBookRec(v); } return; }
+    if (a === 'bk') { if (v) { S.bkF = '전체'; S.ulOpen = false; showBookRec(v); } return; }
+    if (a === 'ulx') { S.ulOpen = !S.ulOpen; var y = window.scrollY; if (S.bkRender) paint(S.bkRender()); window.scrollTo(0, y); return; }
     if (a === 'bkf') { S.bkF = v; showBookRec(S.bookSel, true); return; }
     if (a === 'bkmore') { S.bkN += 20; showBookRec(S.bookSel, true); return; }
     if (a === 'let') { if (v) showLetter(v); return; }
@@ -962,7 +970,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
         if (q.get('m')) S.calMonth = q.get('m');
         if (q.get('day')) S.calDay = q.get('day');
         var v = q.get('v');
-        if (v === 'cal') showCal(); else if (v === 'book') showBook(); else if (v === 'bkrec') showBookRec(q.get('bk') || ''); else if (v === 'pop') { S.pop = 'cls'; showBook(); }
+        if (v === 'cal') showCal(); else if (v === 'book') showBook(); else if (v === 'bkrec') { S.ulOpen = q.get('ul') === '1'; showBookRec(q.get('bk') || ''); } else if (v === 'pop') { S.pop = 'cls'; showBook(); }
       });
     }
     else showReport(null); // 판 37: 가장 최근 보낸 보고서. 없으면 가정통신문
