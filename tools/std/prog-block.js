@@ -1,6 +1,6 @@
   // ○진도 — 표준 페이지(261209 공통틀표): 기본 틀 + 공용 표(처음 보기 = 목록, 값 막대 = 진도율 퍼센트) + 진도 명세. 데이터 = 예시 + 브라우저 저장(lx)
   SPEC() { return this._spec || (this._spec = {
-    noun: '진도', unit: '건', tn: '학생',   // 제목 열 = 학생(같은 학생이 교재마다 한 줄) aside: { label: '진도 상세 서랍', head: (r) => ({ info: [r.cls, r.book] }), blocks: (r, c) => this.progBlocks(r, c) },
+    noun: '진도', unit: '건', tn: '학생', aside: { label: '진도 상세 서랍', head: (r) => ({ info: [r.cls, r.book] }), blocks: (r, c) => this.progBlocks(r, c) },   // 제목 열 = 학생(같은 학생이 교재마다 한 줄)
     view: 2, cardAr: 1,   // 처음 보기 = 목록
     tabs: [
       { label: '진행 중', status: '진행 중', color: '#1E6B3A', empty: { add: true } },
