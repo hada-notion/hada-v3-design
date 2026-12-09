@@ -95,7 +95,7 @@
   // 보조창 '학사일정' = 그 학교 학사일정(날짜 순) — 고치기 · 숨김 · 학부모 공개는 일정 메뉴(학사일정 줄)에서
   slEm(r) { const pk = this.rowKey(r), L = (r.events || []).slice().sort((a, b) => String(a.on).localeCompare(String(b.on)));
     const K = { '시험': ['#FBE3E1', '#B4231F'], '방학': ['#DDF1E3', '#1E6B3A'], '학교 행사': ['#E1EAFB', '#2349A3'], '학교 휴업': ['#EFEEEB', '#6B6962'] };
-    return { id: 'slev', pk, t: (r.name || '학교') + ' 학사일정', unit: '개', kinds: ['list'], rows: () => L, key: (x) => x.id, none: r.code ? '가져온 학사일정이 없습니다 — 줄 메뉴 [학사일정 가져오기]' : '학교 코드가 없어 가져올 수 없습니다',
+    return { id: 'slev', pk, t: (r.name || '학교') + ' 학사일정', unit: '개', kinds: ['cal', 'list'], rows: () => L, key: (x) => x.id, date: (x) => String(x.on || ''), dot: (x) => (K[x.kind] || K['학교 휴업'])[1], leg: Object.keys(K).map((t) => ({ t, c: K[t][1] })), note: '여러 날 일정은 시작 날에 점이 찍힙니다. 목록은 날짜 순.',   // 학사일정 = 달력 먼저(1년 수십~수백 개, 대표 261210 "캘린더로 두는건") none: r.code ? (r.inUse ? '가져온 학사일정이 없습니다 — 위 [학사일정 가져오기]' : '사용 중지된 학교 — 가져오지 않습니다') : '학교 코드가 없어 가져올 수 없습니다',
       line: (x) => { const C = K[x.kind] || K['학교 휴업']; return { t: x.name, s: [this.slDay(x.on, x.end), x.grade].filter(Boolean).join(' · '), b: x.kind, bBg: C[0], bInk: C[1], dot: C[1] }; },
-      detail: (x) => [['이름', x.name], ['세부 구분', x.kind], ['날짜', this.slDay(x.on, x.end)], ['학년', x.grade || '모든 학년'], ['출처', x.src || '-']], perm: { add: false, edit: false } }; }
+      detail: (x) => [['이름', x.name], ['세부 구분', x.kind], ['날짜', this.slDay(x.on, x.end)], ['학년', x.grade || '모든 학년'], ['출처', x.src || '-']], add: r.inUse && r.code ? { t: '학사일정 가져오기', go: () => this.slImport(r) } : null, perm: { add: !!(r.inUse && r.code), edit: false } }; }   // 가져오기 단추 = 학사일정 탭 위(보조창 ⋯ 없앤 뒤 자리, 대표 261210)
   // ●학교
