@@ -146,7 +146,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .bdg{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px!important}
 .vb .cv.big,.cv.big{width:56px;height:74px;font-size:11px;padding:6px;text-align:center;line-height:1.25}.cv.big.pg{width:56px;height:56px}.cv.big.pg svg{width:28px;height:28px}
 .bkt .cv{border-radius:5px;background:linear-gradient(160deg,#fff 40%,#DCE4F3);border:1px solid var(--ln);flex:none;display:flex;align-items:flex-end;justify-content:center;font-weight:700;color:var(--bd)}.bkt .cv.pg{background:linear-gradient(160deg,#fff 40%,#E4DBF7);color:var(--mkc);border-radius:12px;align-items:center}.bkt .cv.pg svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
-.ulc{padding:4px 14px}.ul{display:flex;justify-content:space-between;gap:8px;padding:9px 0;font-size:13px;border-bottom:1px solid var(--ln)}.ul:last-child{border-bottom:0}.ul .ck{color:var(--okc);font-weight:700}
+.ulc{padding:4px 14px}.ul{display:flex;justify-content:space-between;gap:8px;padding:9px 0;font-size:13px;border-bottom:1px solid var(--ln)}.ul:last-child{border-bottom:0}.ul .ck{color:var(--okc);font-weight:700}.ul.no span:first-child{color:#8B8983}.ul .now{color:var(--bd);font-size:11px;font-weight:700}
+.cv.has{padding:0!important;overflow:hidden;background:#fff!important}.cv.has img{width:100%;height:100%;object-fit:cover;display:block}.cv.has .cf{display:none}
 .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mini div{background:var(--gy1,#F6F5F2);border-radius:8px;padding:8px 6px;text-align:center}.mini span{display:block;font-size:11px;color:var(--tx2)}.mini b{font-size:15px}.mini small{font-size:11px;font-weight:500;color:var(--tx2)}
 .hint{font-size:12px;color:var(--tx3);margin-top:-2px}.dl{font-size:12px;color:var(--tx3);font-weight:600;margin:12px 0 4px}
 .li.lb{width:100%;text-align:left;align-items:center}.li.lb:active{background:var(--hv)}
@@ -266,6 +267,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     return k;
   }
   function bookName(cls) { var k = kindsOf(cls), pg = k['진도 프로그램'], bk = k['교재']; return pg && bk ? '교재·프로그램' : pg ? '프로그램' : '교재'; }
+  // 표지(서버-요청 11 cover — 열 때 받은 짧은 서명 주소, 저장하지 않음). 없거나 못 읽으면 프로그램은 별 · 교재는 이름 글자
+  function coverHtml(title, kind, cover, big) {
+    var pg = kind === '진도 프로그램', ok = typeof cover === 'string' && /^(https:\/\/|data:image\/)/.test(cover);
+    return '<div class="cv' + (big ? ' big' : '') + (pg ? ' pg' : '') + (ok ? ' has' : '') + '">' +
+      (ok ? '<img src="' + esc(cover) + '" alt="" onerror="this.parentNode.classList.remove(\'has\');this.remove()">' : '') +
+      '<span class="cf">' + (pg ? '<svg viewBox="0 0 24 24">' + STAR + '</svg>' : esc(String(title || '').slice(0, big ? 4 : 2))) + '</span></div>';
+  }
   function navHtml2() {
     var on = S.view === 'rcp' ? 'fee' : S.view === 'bkrec' ? 'book' : S.view;
     return '<nav class="nav" aria-label="메뉴">' + NAV.map(function (x) {
@@ -647,7 +655,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       (s.학습준비 || []).forEach(function (x) {
         if (x.kind !== '과제') return;
         var nm = String(x.name || ''), mine = x.title ? x.title === title : nm.indexOf(title) === 0;
-        if (mine) items.push({ t: '과제', r: r, b: (x.title ? nm : nm.slice(title.length)).trim() || '과제', d: '', tag: hwTag(x.state) });
+        if (mine) items.push({ t: '과제', r: r, b: (nm.indexOf(title) === 0 ? nm.slice(title.length) : nm).trim() || '과제', d: '', tag: hwTag(x.state) });
       });
       (s.학습결과 || []).forEach(function (x) { if ((x.title || x.book) === title) items.push({ t: '평가', r: r, b: x.name, d: x.avg != null ? '반 평균 ' + x.avg + '점' : '', sc: x.score }); });
     });
@@ -655,14 +663,21 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     var v = done ? 100 : prog ? num(prog.진도) : null, units = prog ? num(prog.units) : null, cur = prog ? num(prog.current) : null;
     var h = '<button class="back" data-a="view" data-v="book">‹ ' + esc(bookName(S.cls)) + '</button>';
     // 머리: 표지 · 이름 · 상태 · 진도
-    h += '<div class="cc bkc"><div class="bkt"><div class="cv big' + (pg ? ' pg' : '') + '">' + (pg ? '<svg viewBox="0 0 24 24">' + STAR + '</svg>' : esc(String(title || '').slice(0, 4))) + '</div><div class="m"><b>' + esc(title) + '</b><div>' + noun + (units ? ' · 전체 ' + esc(units) + esc(un) : '') + '</div><div class="bdg">' +
+    h += '<div class="cc bkc"><div class="bkt">' + coverHtml(title, kind, (prog && prog.cover) || (done && done.summary.cover), true) + '<div class="m"><b>' + esc(title) + '</b><div>' + noun + (units ? ' · 전체 ' + esc(units) + esc(un) : '') + '</div><div class="bdg">' +
       (done ? '<span class="st-t ok">✓ 수료 ' + esc(dot(done.to)) + '</span>' : prog && prog.completed_on ? '<span class="st-t ok">✓ 완료 ' + esc(dot(prog.completed_on)) + '</span>' : '<span class="st-t nt">진행 중</span>') +
       (v != null ? '<span class="st-t nt">진도 ' + v + '%</span>' : '') + '</div></div></div>' +
       (v != null ? '<div class="vb" style="padding:0;border:0;margin-top:12px"><div class="m"><div class="tr" style="margin-top:0"><span class="tk"><i style="width:' + v + '%;' + (done ? 'background:var(--okc)' : '') + '"></i></span><span class="vv">' + (units ? (cur == null ? '—' : esc(cur)) + ' / ' + esc(units) + esc(un) : v + '%') + '</span></div></div></div>' : '') + '</div>';
-    // 단원 목록 — 학습기록 내용에서 배운 단원(처음 배운 순서)
-    var seen = {}, ul = [];
+    // 단원 목록 — 서버-요청 11 unit_names(번호 순)가 있으면 전체 단원: 진도(current)까지 ✓, 학습기록에 나온 다음 단원은 '배우는 중'. 없으면 학습기록 내용에서 배운 단원(처음 배운 순서)
+    var seen = {}, ul = [], names = (prog && prog.unit_names) || (done && done.summary.unit_names) || null;
     items.slice().reverse().forEach(function (e) { if (e.t === '학습' && e.d && !seen[e.d]) { seen[e.d] = 1; ul.push(e.d); } });
-    if (ul.length) h += '<div class="sh">' + esc(un) + ' 목록<i>배운 ' + esc(un) + ' ' + ul.length + '개</i></div><div class="cc ulc">' + ul.map(function (u) { return '<div class="ul"><span>' + esc(u) + '</span><span class="ck">✓</span></div>'; }).join('') + '</div>';
+    if (Array.isArray(names) && names.length) {
+      var hit = function (nm) { return !!nm && ul.some(function (u) { return u === nm || u.indexOf(nm) >= 0 || nm.indexOf(u) >= 0; }); };
+      var ck = names.map(function (nm, i) { return done || (cur != null && i < cur) ? 2 : hit(String(nm || '')) ? 1 : 0; });
+      var nd = ck.filter(function (c) { return c === 2; }).length;
+      h += '<div class="sh">' + esc(un) + ' 목록<i>' + nd + ' / ' + names.length + esc(un) + ' 마침</i></div><div class="cc ulc">' + names.map(function (nm, i) {
+        return '<div class="ul' + (ck[i] ? '' : ' no') + '"><span>' + esc(nm || (i + 1) + un) + '</span>' + (ck[i] === 2 ? '<span class="ck">✓</span>' : ck[i] === 1 ? '<span class="now">배우는 중</span>' : '') + '</div>';
+      }).join('') + '</div>';
+    } else if (ul.length) h += '<div class="sh">' + esc(un) + ' 목록<i>배운 ' + esc(un) + ' ' + ul.length + '개</i></div><div class="cc ulc">' + ul.map(function (u) { return '<div class="ul"><span>' + esc(u) + '</span><span class="ck">✓</span></div>'; }).join('') + '</div>';
     // 수료
     if (done) {
       var ds = done.summary || {};
@@ -695,8 +710,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   function bookHtml(last, done, wk) {
     var prog = (last && last.summary.진도) || [], doneTitles = {};
     done.forEach(function (r) { doneTitles[r.summary.과정] = r; });
-    var items = prog.filter(function (x) { return !doneTitles[x.title]; }).map(function (x) { return { title: x.title, kind: x.kind || '교재', unit: x.unit || '단원', v: num(x.진도), units: num(x.units), cur: num(x.current), on: x.completed_on || null, done: num(x.진도) === 100 || x.completed_on ? {} : null }; })
-      .concat(done.map(function (r) { return { title: r.summary.과정, kind: r.summary.kind || '교재', unit: r.summary.unit || '단원', v: 100, done: r }; }));
+    var items = prog.filter(function (x) { return !doneTitles[x.title]; }).map(function (x) { return { title: x.title, kind: x.kind || '교재', unit: x.unit || '단원', v: num(x.진도), units: num(x.units), cur: num(x.current), on: x.completed_on || null, cover: x.cover, done: num(x.진도) === 100 || x.completed_on ? {} : null }; })
+      .concat(done.map(function (r) { return { title: r.summary.과정, kind: r.summary.kind || '교재', unit: r.summary.unit || '단원', v: 100, cover: r.summary.cover, done: r }; }));
     var BN = bookName(S.cls), BW = BN === '프로그램' ? '프로그램' : BN === '교재' ? '교재' : '교재 · 프로그램';
     var ing = items.filter(function (x) { return !x.done; }), fin = items.filter(function (x) { return x.done; });
     var show = S.bookTab === '진행 중' ? ing : S.bookTab === '완료' ? fin : items;
@@ -707,7 +722,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     if (!show.length) h += '<div class="emp">' + (items.length ? '이 탭은 비어 있어요' : '아직 받은 진도가 없어요') + '<div>주간 · 월간 보고서를 받으면 진도가 여기에 나와요</div></div>';
     else h += '<div class="vbs" style="margin-bottom:16px">' + show.map(function (x) {
       var r = x.done && x.done.id ? x.done : null;
-      return '<div class="vb" data-a="bk" data-v="' + esc(x.title) + '"><div class="cv' + (x.kind === '진도 프로그램' ? ' pg' : '') + '">' + (x.kind === '진도 프로그램' ? '<svg viewBox="0 0 24 24">' + STAR + '</svg>' : esc(String(x.title || '').slice(0, 2))) + '</div><div class="m"><b>' + esc(x.title) + (x.done ? ' <span class="st-t ok" style="height:20px;font-size:11px">✓ ' + (r ? '수료' : '완료') + '</span>' : '') + '</b>' +
+      return '<div class="vb" data-a="bk" data-v="' + esc(x.title) + '">' + coverHtml(x.title, x.kind, x.cover, false) + '<div class="m"><b>' + esc(x.title) + (x.done ? ' <span class="st-t ok" style="height:20px;font-size:11px">✓ ' + (r ? '수료' : '완료') + '</span>' : '') + '</b>' +
         (r ? '<div>' + esc(dot(r.from)) + ' – ' + esc(dot(r.to)) + '</div>' : x.on ? '<div>' + esc(md(x.on)) + ' 마침</div>' : '') +
         (x.units ? '<div>' + (x.cur == null ? '—' : esc(x.cur)) + ' / ' + esc(x.units) + esc(x.unit) + '</div>' : '') +
         '<div class="tr"><span class="tk"><i style="width:' + (x.v || 0) + '%;' + (x.done ? 'background:var(--okc)' : '') + '"></i></span><span class="vv">' + (x.v == null ? '—' : x.v + '%') + '</span></div>' +
