@@ -246,6 +246,7 @@ button{font-family:inherit}
 <span style="padding:2px 10px;border-radius:12px;background:#EFEEEB;font-size:13px;color:#2E2D29">{{headCount}}</span>
 </div>
 <!-- ○자리:타이틀 — 탭 · 도구 줄은 각 화면이 채움 -->
+
 <!-- ▼표:타이틀 원본 학생 표(Screens.dc.html) · tools/table-sync.cjs가 복사 — 여기서 고치지 말 것 -->
 <div style="display:flex;align-items:flex-end;gap:8px">
 <div role="tablist" aria-label="보기 탭" data-tabl="1" style="position:relative;display:flex;gap:2px;flex:1;min-width:0;overflow:hidden"><span aria-hidden="true" data-tabbar="1" style="position:absolute;left:0;bottom:0;height:2px;width:var(--tabw,0px);transform:translateX(var(--tabx,0px));background:{{accent}};pointer-events:none"></span>
@@ -389,6 +390,7 @@ button{font-family:inherit}
 <div style="grid-column:2;grid-row:3;min-width:0;min-height:0;display:flex">
 <main onClick="{{bgClick}}" style="position:relative;flex:1;min-width:0;display:flex;flex-direction:column;padding:16px 28px 0;gap:16px">
 <!-- ○자리:본문 — 본문 안 내용(표 · 캘린더 · 카드 · 차트)은 각 화면이 채움 -->
+
 <!-- ▼표:본문 원본 학생 표(Screens.dc.html) · tools/table-sync.cjs가 복사 — 여기서 고치지 말 것 -->
 <sc-if value="{{cfOn}}" hint-placeholder-val="{{ false }}"><div data-cf="1" role="status" style="flex:none;display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;border:1px dashed #9DB3E6;border-radius:10px;background:#F6F8FD;font-size:13px;color:#2E2D29"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2F4FA8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 7h6M9 11h6M9 15h4M5 3h14v18H5z"></path></svg><span style="flex:1;min-width:0">{{cfT}}<sc-if value="{{cfEdOn}}" hint-placeholder-val="{{ false }}"><span style="color:#8A4A0B"> · 직접 수정한 줄 {{cfEdN}}건(다시 계산해도 남음)</span></sc-if></span><sc-if value="{{cfRedoOn}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{cfRedo}}" title="{{cfRedoTip}}" style="height:32px;padding:0 12px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;font-family:inherit;font-size:13px;color:#2E2D29;cursor:pointer;white-space:nowrap">{{cfRedoT}}</button></sc-if><button type="button" data-cfall="1" onClick="{{cfAll}}" style="height:32px;padding:0 14px;border:0;border-radius:8px;background:#2F4FA8;font-family:inherit;font-size:13px;font-weight:600;color:#FFFFFF;cursor:pointer;white-space:nowrap">{{cfAllT}}</button></div></sc-if>
 
@@ -622,6 +624,7 @@ button{font-family:inherit}
 <aside data-aside="1" aria-label="{{asideLabel}}" style="width:{{asideW}}px;flex:none;position:relative;z-index:20;box-sizing:border-box;display:{{asideDisp}};flex-direction:column;min-height:0;background:#FFFFFF;border-left:1px solid #E3E1DC">
 <div role="separator" class="awh" aria-orientation="vertical" aria-label="보조창 폭 조절 (끌거나 좌우 화살표 키, 두 번 누르면 기본 폭)" aria-valuemin="340" aria-valuemax="760" aria-valuenow="{{asideW}}" tabindex="0" onPointerDown="{{awDown}}" onKeyDown="{{awKey}}" style="position:absolute;left:-5px;top:0;bottom:0;width:10px;z-index:6;cursor:col-resize;touch-action:none;outline:0"></div>
 <!-- ○자리:보조창 — 보조창 안 내용(머리 · 탭 · 칸)은 각 화면이 채움 -->
+
 <!-- ▼표:보조창 원본 학생 표(Screens.dc.html) · tools/table-sync.cjs가 복사 — 여기서 고치지 말 것 -->
 <!-- 공용 보조창(대표 261209 카드 머리): 머리 [아이콘 | 제목 · 상태 배지 | 닫기] / [정보 줄] → 탭 → 몸통(위 자리 · 그림 · 속성 묶음 · 아래 자리) → 바닥(새 줄). 값 = 표 코드 asideMake가 명세 aside로 만든 ah -->
 <sc-if value="{{chgOn}}" hint-placeholder-val="{{ false }}"><!-- 차트에서 누른 묶음 = 줄 목록(대표 261209 A안): 머리 [차트 아이콘 | 묶음 이름 · n명 | 닫기] / [조건 줄] → 줄(누르면 그 줄 보조창, 위 ‹ 로 돌아옴) -->
@@ -741,7 +744,7 @@ button{font-family:inherit}
 </sc-if>
 <!-- ●자리:보조창-아래 -->
 </div>
-<sc-if value="{{ah.ftOn}}" hint-placeholder-val="{{ false }}"><div data-nw="1" data-nwfoot="1" onKeyDown="{{ah.ftKey}}" style="display:flex;align-items:center;gap:8px;padding:12px 24px;border-top:1px solid #E3E1DC;background:#FFFFFF"><span role="status" data-err="{{ah.ftErr}}" style="flex:1;min-width:0;font-size:12px;color:#9B2C20;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ah.ftMsg}}</span><button type="button" class="nwft" onClick="{{ah.ftCancel}}" style="height:36px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:#4A4842;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit">취소</button><sc-if value="{{ah.ftTempOn}}" hint-placeholder-val="{{ true }}"><button type="button" class="nwft2" onClick="{{ah.ftTemp}}" style="height:36px;padding:0 14px;box-sizing:border-box;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;color:#1F1E1B;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit">임시 저장</button></sc-if><button type="button" class="nwft3" onClick="{{ah.ftSave}}" title="저장 (Ctrl+Enter)" style="height:36px;padding:0 18px;border:0;border-radius:8px;background:{{accent}};color:#FFFFFF;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">저장</button></div></sc-if>
+<sc-if value="{{ah.ftOn}}" hint-placeholder-val="{{ false }}"><div data-nw="1" data-nwfoot="1" onKeyDown="{{ah.ftKey}}" style="display:flex;align-items:center;gap:8px;padding:12px 24px;border-top:1px solid #E3E1DC;background:#FFFFFF"><span role="status" data-err="{{ah.ftErr}}" style="flex:1;min-width:0;font-size:12px;color:#9B2C20;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ah.ftMsg}}</span><button type="button" class="nwft" onClick="{{ah.ftCancel}}" style="height:36px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:#4A4842;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit">취소</button><sc-if value="{{ah.ftTempOn}}" hint-placeholder-val="{{ true }}"><button type="button" class="nwft2" title="임시 저장 (Ctrl+S)" onClick="{{ah.ftTemp}}" style="height:36px;padding:0 14px;box-sizing:border-box;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;color:#1F1E1B;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit">임시 저장</button></sc-if><button type="button" class="nwft3" onClick="{{ah.ftSave}}" title="저장 (Ctrl+Enter) · 저장하고 이어서 새 줄 (Ctrl+Shift+Enter)" style="height:36px;padding:0 18px;border:0;border-radius:8px;background:{{accent}};color:#FFFFFF;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">저장</button></div></sc-if>
 </sc-if>
 <!-- ▲표:보조창 -->
 <!-- ●자리:보조창 -->
@@ -1926,9 +1929,9 @@ class Component extends DCLogic {
     const t = e && e.target; if (!t || !t.closest || t.closest('input,textarea,[contenteditable]')) return; const ev = t.closest('.cal-ev[data-rk]'), rn = ev ? null : t.closest('[data-rsk],[data-rn]'); if (!ev && !rn) return; const D = this.rows(); let r = null;
     if (ev) { const rk = ev.getAttribute('data-rk'); r = D.find((x) => this.rowKey(x) === rk) || D.find((x) => x.name === rk); } else { const k = rn.getAttribute('data-rsk'); r = (k && D.find((x) => this.sk(x) === k)) || D.find((x) => x.name === rn.getAttribute('data-rn')); }   /* 줄 열쇠로(같은 이름 두 줄) */
     if (!r) return; if (e.preventDefault) e.preventDefault(); this.cmOpen(this.sk(r), e.clientX, e.clientY); }
-  delKey(e) {   /* Delete · Backspace = 보조창에 열린 줄(표에서 체크한 줄이 있으면 그 줄들) 휴지통으로, 알림에서 되돌리기(대표 261209) */
-    if (!e || (e.key !== 'Delete' && e.key !== 'Backspace') || e.ctrlKey || e.metaKey || e.altKey) return false; const t = e.target; if (t && t.closest && t.closest('input,textarea,select,[contenteditable]')) return false;
-    const S = this.state, D = this.rows(); if (S.none || S.aside === false || S.nwId) return false; const sel = Object.keys(S.sel || {}), names = sel.length ? D.filter((r) => (S.sel || {})[this.sk(r)]) : (D[S.row] ? [D[S.row]] : []); if (!names.length || !names[0].name) return false;
+  delKeyDown(e) {   /* (옛 이름 delKey가 줄 열쇠 함수와 겹쳐 눌러도 안 되던 것을 고침, 261210) Delete · Backspace = 보조창에 열린 줄(표에서 체크한 줄이 있으면 그 줄들 — 보조창이 닫혀 있어도, 대표 261210) 휴지통으로, 알림에서 되돌리기(대표 261209) */
+    if (!e || (e.key !== 'Delete' && e.key !== 'Backspace') || e.ctrlKey || e.metaKey || e.altKey) return false; const t = e.target; if (t && t.closest && t.closest('input,textarea,select,[contenteditable]') && !(e.key === 'Delete' && t.type === 'checkbox')) return false;
+    const S = this.state, D = this.rows(); const sel = Object.keys(S.sel || {}); if (S.nwId || (!sel.length && (S.none || S.aside === false))) return false; const names = sel.length ? D.filter((r) => (S.sel || {})[this.sk(r)]) : (D[S.row] ? [D[S.row]] : []); if (!names.length || !names[0].name) return false;
     if (this.trashNo()) { this.flash(this.trashNo()); return true; } this.setState({ cm: null }); this.libAct('del', names); return true; }
   calAddOk(quiet) {   /* 빈 곳에서 생성 규칙 = 표의 [+ 추가]와 같음(대표 261209): 메뉴가 추가 불가(명세 noAdd) → 안 생성하고 안내 · 추가 중 → 저장 먼저 · 이 탭만 불가 → 추가되는 탭으로 옮겨 생성하고 알림 */
     const P = this.SPEC(); if (P.noAdd || !this.HK().addRow) { if (!quiet) this.flash(P.noAdd || (P.noun + '은 여기서 생성하지 않습니다')); return false; }
@@ -2152,13 +2155,14 @@ class Component extends DCLogic {
     this._kd = (e) => {
       if (this.HK().amBkKd(e)) return;
       const t = e && e.target; if (t && t.closest && t.closest('[data-ddpop],[data-dd],[data-nw] [role=group]')) return; // 드롭다운·칩 줄 안의 키는 표로 발송하지 않음
-      if (t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]')) { if (e.key === 'Escape' && t.closest('[data-nw]') && this.state.aside !== false) this.HK().endNew({ aside: false }); return; }
+      if (t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]') && !(e.key === 'Delete' && t.type === 'checkbox')) { if (e.key === 'Escape' && t.closest('[data-nw]') && this.state.aside !== false) this.HK().endNew({ aside: false }); return; }
       if (e && (e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z' || e.key === 'y' || e.key === 'Y')) { const redo = e.key === 'y' || e.key === 'Y' || e.shiftKey; if (this.undoRedo(redo) && e.preventDefault) e.preventDefault(); return; }
       if (e && e.key === 'Escape' && this.state.cm) { this.setState({ cm: null }); return; }
       if (this.ckKey(e)) { if (e.preventDefault) e.preventDefault(); return; }   /* 체크 보기 ↑↓ · 숫자 · Enter — 표 칸 고르기(cs)보다 먼저 */
+      if (e && e.key === 'Delete' && Object.keys(this.state.sel || {}).length && this.delKeyDown(e)) { if (e.preventDefault) e.preventDefault(); return; }   /* 체크한 줄이 있으면 Delete = 그 줄 삭제(칸 비우기보다 먼저) */
       if (this.csKey(e)) return;
       if (this.calKey(e)) { if (e.preventDefault) e.preventDefault(); return; }   /* 캘린더 숫자 키 */
-      if (this.delKey(e)) { if (e.preventDefault) e.preventDefault(); return; }
+      if (this.delKeyDown(e)) { if (e.preventDefault) e.preventDefault(); return; }
       const K = e && e.key; if (!e || !['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Escape', 'Enter'].includes(K)) return;
       const S = this.state;
       // Esc 순서: 인쇄 미리보기 → 메뉴 → 체크 → 보조창
@@ -2418,6 +2422,7 @@ class Component extends DCLogic {
   }
   csRect() { return this.csRectOf(this.state.cs, this._flat || [], this._csCols || []); }
   csSetRange(a, b) {
+    b = { ri: b.ri, ci: a.ci };   /* 범위는 같은 열 안에서만(대표 261210 "같은 열끼리만" — 엔터 = 그 열 일괄 편집) */
     const fl = this._flat || [], C = this._csCols || [], ra = fl[a.ri], rb = fl[b.ri]; if (!ra || !rb) return;
     const cs = { rk: ra.name, a: C[a.ci], key: this.sk(ra) }; if (a.ri !== b.ri || a.ci !== b.ci) cs.r2 = { rk: rb.name, a: C[b.ci], key: this.sk(rb) }; this.setState({ cs });
   }
@@ -2755,10 +2760,16 @@ class Component extends DCLogic {
   }
   nwVal(a, key) { return key.indexOf('gp:') === 0 ? ((a.gp || {})[key.slice(3)] || '') : (a[key] || ''); }
   // 적은 것이 하나라도 있나(고르기 칩 ge는 빼고)
+  /* 새 줄 · 고치기 보조창 단축키(대표 261210): Ctrl+Enter = 저장 · Ctrl+Shift+Enter = 저장하고 이어서 새 줄 · Ctrl+S = 임시 저장(새 줄만). 처리했으면 true */
+  nwHot(e) {
+    if (!e || e.isComposing || !(e.ctrlKey || e.metaKey) || e.altKey) return false; const S = this.state; if (!S.nwId && !S.ed) return false; const k = e.key;
+    if (k === 'Enter') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); const more = e.shiftKey && !!S.nwId, hk = this.HK(); this.nwCommit(); if (more && typeof setTimeout !== 'undefined') setTimeout(() => { if (!this.state.nwId && !this.state.ed) this.addNew(); }, 80); return true; }
+    if ((k === 's' || k === 'S') && !e.shiftKey) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); if (S.nwId) this.nwTemp(); return true; }
+    return false; }
   nwHas(a) { return !!(String(a.name || '').trim() || a.school || a.grade || a.gender || a.bd || a.sp || a.rel || String(a.addr || '').trim() || a.src || a.want || (a.sib || []).length || Object.values(a.gp || {}).some(Boolean)); }
   // C-P14 03 칩 줄: ← → 로 옮기고(처음·끝 Home·End) Space로 고름, Tab은 줄 하나로 셈
   nwChipKey(e) {
-    if (!e) return; const k = e.key;
+    if (!e) return; if (this.nwHot(e)) return; const k = e.key;
     if (k === 'ArrowRight' || k === 'ArrowLeft' || k === 'Home' || k === 'End') { if (e.stopPropagation) e.stopPropagation();
       const g = e.target && e.target.closest && e.target.closest('[role=group]'); if (!g) return;
       const L = Array.from(g.querySelectorAll('button,input')).filter((el) => el.offsetParent !== null), i = L.indexOf(e.target);
@@ -3965,7 +3976,7 @@ class Component extends DCLogic {
   nwPr(r) { const gp = (r && r.gp) || {}; if (r && r.pr && gp[r.pr]) return r.pr; const o = ((r && r.gpo) || []).filter((x) => gp[x]); return o[0] || this.GK().find((x) => gp[x]) || ''; }
   nwVals(r, accent) {
     const off = { nwInfoOn: false, nwDupOn: false, nwDupLineOn: false, nwNameErrOn: false, nwNameErr: '0', nwLine: '1px solid #E3E1DC', nwSvT: '', nwSvOk: false, nwSvInfo: false, nwDupL: [], nwDupT: '', nwDupLine: '', nwDupOne: false, nwFootErr: '0', nwCommit: () => {}, nwTemp: () => {}, nwCancel: () => {}, nwSaveKey: () => {} };
-    const K = (e) => { if (e && !e.isComposing && (e.key === 'Enter' || e.key === 'Escape') && (this.state.nwu || {}).cal) { this.nwUp({ cal: null }); if (e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); return; } }
+    const K = (e) => { if (this.nwHot(e)) return; if (e && !e.isComposing && (e.key === 'Enter' || e.key === 'Escape') && (this.state.nwu || {}).cal) { this.nwUp({ cal: null }); if (e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); return; } }
       if (e && this.state.ie && !e.isComposing && (e.key === 'Enter' || e.key === 'Escape')) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); if (e.key === 'Enter') this.ieCommit(); else this.ieCancel(); return; } if (!e || e.key !== 'Enter' || e.isComposing || typeof document === 'undefined') return; if (e.preventDefault) e.preventDefault(); const L = Array.from(document.querySelectorAll('[data-nwname],[data-nwk="1"]')).filter((el) => el.offsetParent !== null); const i = L.indexOf(e.target), n = L[(i + 1) % L.length]; if (n && n.focus) n.focus(); };
     off.nwKey = K; off.nwChipKey = (e) => this.nwChipKey(e); off.nwNameBlur = () => this.nwNameBlur(); off.nwDupNo = () => this.nwUp({ dupOpen: false });
     if (!r) return off;
@@ -3975,7 +3986,7 @@ class Component extends DCLogic {
     // 아래 줄: [취소] [임시 저장] [저장] — 저장을 눌러야 표에 들어감(대표 261208)
     const nErr = Object.keys(u.err || {}).length + (nameErr ? 1 : 0);
     let t = nErr ? '고칠 칸 ' + nErr + '개' : '', ok = false, info = false;
-    off.nwFootErr = nErr ? '1' : '0'; off.nwCommit = () => this.nwCommit(); off.nwTemp = () => this.nwTemp(); off.nwCancel = () => this.nwCancel(); off.nwSaveKey = (e) => { if (e && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { if (e.preventDefault) e.preventDefault(); this.nwCommit(); } };
+    off.nwFootErr = nErr ? '1' : '0'; off.nwCommit = () => this.nwCommit(); off.nwTemp = () => this.nwTemp(); off.nwCancel = () => this.nwCancel(); off.nwSaveKey = (e) => { this.nwHot(e); };
     return Object.assign(off, { nwInfoOn: !nm && !nameErr, nwNameErrOn: nameErr, nwNameErr: nameErr ? '1' : '0', nwLine: nameErr ? '2px solid #9B2C20' : '1px solid #E3E1DC', nwSvT: t, nwSvOk: ok, nwSvInfo: info,
       nwDupOn: dupOn, nwDupLineOn: lineOn, nwDupT: '같은 이름 학생이 ' + dl.length + '명 있습니다.', nwDupLine: '같은 이름 ' + dl.length + '명 있음 · 다른 학생으로 저장합니다', nwDupOne: dl.length === 1,
       nwDupOpen: () => { if (dl[0]) this.nwOpenDup(dl[0].i); },
