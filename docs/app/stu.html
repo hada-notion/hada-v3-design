@@ -1928,7 +1928,7 @@ class Component extends DCLogic {
     const EV = TB.items.map((it) => { const r = it.r, d0 = this.dParse(at(r, C['날짜'])); if (!d0) return null; const d1 = this.dParse(at(r, C['끝날'])), s = hm(at(r, C['시작'])), e0 = hm(at(r, C['끝'])), cv = this.coverOf(r), kd = at(r, C['종류']), multi = !!(d1 && d1 > d0), mk = multi || (s != null && e0 != null && e0 > s) ? '기간' : (s != null ? '시각' : '종일');
       return { r, t: r.name || this.nwPh(), d0, d1: d1 && d1 > d0 ? d1 : null, s, e: e0 != null && s != null && e0 > s ? e0 : (s != null ? s + 1 : null), bg: cv[0], ink: cv[1], mild: MILD[cv[1]] || cv[1], mk, kind: kd, act: act && act === this.sk(r) ? '1' : '0', drag: DG && DG.k === this.rowKey(r) ? '1' : '0', down: (ev) => this.calDown(ev, r), rz: (k) => (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); this.calDown(ev, r, k); }, pick: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); if (this._calNoClick) return; ((it.tr || {}).pick || (() => {}))(ev); } }; }).filter(Boolean);
     { const AT0 = this.AT(), CF0 = this.cfgOf(), oE = CF0.ordE || [], pk = (L) => oE.filter((id) => id !== -1 && L.includes(id)).map((id) => AT0[id]);   /* 숨기기 메뉴(대표 261209): 블록에 표시 = vw.cpb · 마우스 올리면 = vw.cph(없으면 날짜·시간 칸 빼고 모두) */
-      const DTc = [C['날짜'], C['끝날'], C['시작'], C['끝']].filter(Boolean), pkx = (L) => pk(L).filter((a) => !DTc.includes(a)); const bA = pkx(VW.cpb || []), hA = pkx(VW.cph || this.calHovDef()); this._calTip = {};
+      const DTc = [C['날짜'], C['끝날'], C['시작'], C['끝'], C['일시']].filter(Boolean), pkx = (L) => pk(L).filter((a) => !DTc.includes(a)); const bA = pkx(VW.cpb || []), hA = pkx(VW.cph || this.calHovDef()); this._calTip = {};
       EV.forEach((e) => { e.pL = bA.map((a) => this.attrText(e.r, a)).filter(Boolean).map((t) => ({ t })); e.pT = e.pL.map((x) => x.t).join(' · '); e.pD = e.pT ? 'inline' : 'none'; e.pB = e.pT ? 'block' : 'none'; e.rk = this.rowKey(e.r); this._calTip[e.rk] = { t: e.t, d0: e.d0, d1: e.d1, s: e.s, e: e.mk === '시각' ? null : e.e, rows: hA.map((a) => [a, this.attrText(e.r, a)]).filter((x) => x[1]) }; }); }
     if (DG && DG.mode !== 'time') { const src = EV.find((x) => x.drag === '1'); if (src) { const n0 = new Date(), dt = (o) => new Date(n0.getFullYear(), n0.getMonth(), n0.getDate() + o), nop = () => {}; EV.push(Object.assign({}, src, { d0: dt(DG.o0), d1: DG.o1 > DG.o0 ? dt(DG.o1) : null, s: DG.mode === 'allday' ? null : src.s, drag: '2', act: '0', down: nop, pick: nop, rz: () => nop })); } }   /* 끄는 중 = 놓을 곳에 잔상(점선 · 흐림) */
     const BY = {}; EV.forEach((e) => { const last = e.d1 || e.d0; for (let d = new Date(e.d0); d <= last; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) (BY[key(d)] = BY[key(d)] || []).push(e); });
@@ -2035,12 +2035,12 @@ class Component extends DCLogic {
       this.calMove(r, P); };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', cancel); window.addEventListener('keydown', esc); window.addEventListener('blur', cancel); }
   calMove(r, P) {   /* 칸 이름 → 값을 그 줄에 저장(표 칸 고치기와 같은 길 = 되돌리기 됨) */
-    const K = {}; (this.SPEC().cols || []).forEach((c) => { K[c.name] = c.key; }); const ed = this.HK().edBuild(r); let ch = false;
+    const K = {}; (this.SPEC().cols || []).concat(this.SPEC().xcols || []).forEach((c) => { K[c.name] = c.key; }); const ed = this.HK().edBuild(r); let ch = false;
     Object.keys(P).forEach((n) => { const k = K[n]; if (k && String(ed[k] == null ? '' : ed[k]) !== P[n]) { ed[k] = P[n]; ch = true; } }); if (!ch) return;
     this.setState({ ed, nwu: null }); this.HK().edCommit(); }
   calSetV(o) { this.setCfg({ vw: Object.assign({}, this.cfgOf().vw, o) }); }
-  calHovSkip() { const C = this.SPEC().cal || {}, A = this.AT(); return [C['날짜'], C['끝날'], C['시작'], C['끝']].map((a) => A.indexOf(a)).filter((i) => i >= 0); }   /* 캘린더 숨기기에서 빼는 칸: 날짜 · 시간(칸 위치와 레이아웃 '시간 표기'가 맡음) */
-  calHovDef() { const C = this.SPEC().cal || {}, skip = [C['날짜'], C['끝날'], C['시작'], C['끝']]; return this.AT().map((a, i) => (skip.includes(a) ? -1 : i)).filter((i) => i >= 0); }   /* 마우스 올리면 처음 값 = 날짜 · 시간 칸 빼고 모두(날짜 · 시간은 둘째 줄에 늘 나옴) */
+  calHovSkip() { const C = this.SPEC().cal || {}, A = this.AT(); return [C['날짜'], C['끝날'], C['시작'], C['끝'], C['일시']].map((a) => A.indexOf(a)).filter((i) => i >= 0); }   /* 캘린더 숨기기에서 빼는 칸: 날짜 · 시간(칸 위치와 레이아웃 '시간 표기'가 맡음) */
+  calHovDef() { const C = this.SPEC().cal || {}, skip = [C['날짜'], C['끝날'], C['시작'], C['끝'], C['일시']]; return this.AT().map((a, i) => (skip.includes(a) ? -1 : i)).filter((i) => i >= 0); }   /* 마우스 올리면 처음 값 = 날짜 · 시간 칸 빼고 모두(날짜 · 시간은 둘째 줄에 늘 나옴) */
   calTipOff() { if (typeof document === 'undefined') return; clearTimeout(this._ctT); this._ctEl = null; const o = document.querySelector('.cal-tip'); if (o) o.remove(); }
   calTipOn(e) { const t = e && e.target, el = t && t.closest ? t.closest('[data-cal] .cal-ev[data-rk]') : null; if (el === this._ctEl) return; this.calTipOff(); this._ctEl = el; if (!el || this.state.calDrag || e.buttons) return;
     this._ctT = setTimeout(() => { if (this._ctEl !== el || this.state.calDrag || !el.isConnected) return; const I = (this._calTip || {})[el.getAttribute('data-rk')]; if (!I) return;
@@ -2218,7 +2218,7 @@ class Component extends DCLogic {
   attrText(r, a) {
     if (!r) return '';
     const P = this.SPEC(); if (a === P.tn) return r.name == null ? '' : String(r.name);
-    const c = this.COLS().find((x) => x.name === a); if (!c || !c.get) return '';
+    const c = this.COLS().find((x) => x.name === a) || (P.xcols || []).find((x) => x.name === a); if (!c || !c.get) return '';   /* xcols = 표에 안 보이는 칸(캘린더가 읽고 씀, 예: 일정의 날짜 · 시간 → 표는 '일시' 한 칸) */
     const v = c.get(r, P.extra ? P.extra(r) : null); return v == null ? '' : String(v);
   }
   isNum(a) { const c = this.COLS().find((x) => x.name === a); return !!c && c.type === 'num'; }   /* 숫자 열 = 명세 열 type 'num' */

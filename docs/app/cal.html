@@ -1405,7 +1405,7 @@ class Component extends DCLogic {
     const EV = TB.items.map((it) => { const r = it.r, d0 = this.dParse(at(r, C['날짜'])); if (!d0) return null; const d1 = this.dParse(at(r, C['끝날'])), s = hm(at(r, C['시작'])), e0 = hm(at(r, C['끝'])), cv = this.coverOf(r), kd = at(r, C['종류']), multi = !!(d1 && d1 > d0), mk = multi || (s != null && e0 != null && e0 > s) ? '기간' : (s != null ? '시각' : '종일');
       return { r, t: r.name || this.nwPh(), d0, d1: d1 && d1 > d0 ? d1 : null, s, e: e0 != null && s != null && e0 > s ? e0 : (s != null ? s + 1 : null), bg: cv[0], ink: cv[1], mild: MILD[cv[1]] || cv[1], mk, kind: kd, act: act && act === this.sk(r) ? '1' : '0', drag: DG && DG.k === this.rowKey(r) ? '1' : '0', down: (ev) => this.calDown(ev, r), rz: (k) => (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); this.calDown(ev, r, k); }, pick: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); if (this._calNoClick) return; ((it.tr || {}).pick || (() => {}))(ev); } }; }).filter(Boolean);
     { const AT0 = this.AT(), CF0 = this.cfgOf(), oE = CF0.ordE || [], pk = (L) => oE.filter((id) => id !== -1 && L.includes(id)).map((id) => AT0[id]);   /* 숨기기 메뉴(대표 261209): 블록에 표시 = vw.cpb · 마우스 올리면 = vw.cph(없으면 날짜·시간 칸 빼고 모두) */
-      const DTc = [C['날짜'], C['끝날'], C['시작'], C['끝']].filter(Boolean), pkx = (L) => pk(L).filter((a) => !DTc.includes(a)); const bA = pkx(VW.cpb || []), hA = pkx(VW.cph || this.calHovDef()); this._calTip = {};
+      const DTc = [C['날짜'], C['끝날'], C['시작'], C['끝'], C['일시']].filter(Boolean), pkx = (L) => pk(L).filter((a) => !DTc.includes(a)); const bA = pkx(VW.cpb || []), hA = pkx(VW.cph || this.calHovDef()); this._calTip = {};
       EV.forEach((e) => { e.pL = bA.map((a) => this.attrText(e.r, a)).filter(Boolean).map((t) => ({ t })); e.pT = e.pL.map((x) => x.t).join(' · '); e.pD = e.pT ? 'inline' : 'none'; e.pB = e.pT ? 'block' : 'none'; e.rk = this.rowKey(e.r); this._calTip[e.rk] = { t: e.t, d0: e.d0, d1: e.d1, s: e.s, e: e.mk === '시각' ? null : e.e, rows: hA.map((a) => [a, this.attrText(e.r, a)]).filter((x) => x[1]) }; }); }
     if (DG && DG.mode !== 'time') { const src = EV.find((x) => x.drag === '1'); if (src) { const n0 = new Date(), dt = (o) => new Date(n0.getFullYear(), n0.getMonth(), n0.getDate() + o), nop = () => {}; EV.push(Object.assign({}, src, { d0: dt(DG.o0), d1: DG.o1 > DG.o0 ? dt(DG.o1) : null, s: DG.mode === 'allday' ? null : src.s, drag: '2', act: '0', down: nop, pick: nop, rz: () => nop })); } }   /* 끄는 중 = 놓을 곳에 잔상(점선 · 흐림) */
     const BY = {}; EV.forEach((e) => { const last = e.d1 || e.d0; for (let d = new Date(e.d0); d <= last; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) (BY[key(d)] = BY[key(d)] || []).push(e); });
@@ -1512,12 +1512,12 @@ class Component extends DCLogic {
       this.calMove(r, P); };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', cancel); window.addEventListener('keydown', esc); window.addEventListener('blur', cancel); }
   calMove(r, P) {   /* 칸 이름 → 값을 그 줄에 저장(표 칸 고치기와 같은 길 = 되돌리기 됨) */
-    const K = {}; (this.SPEC().cols || []).forEach((c) => { K[c.name] = c.key; }); const ed = this.HK().edBuild(r); let ch = false;
+    const K = {}; (this.SPEC().cols || []).concat(this.SPEC().xcols || []).forEach((c) => { K[c.name] = c.key; }); const ed = this.HK().edBuild(r); let ch = false;
     Object.keys(P).forEach((n) => { const k = K[n]; if (k && String(ed[k] == null ? '' : ed[k]) !== P[n]) { ed[k] = P[n]; ch = true; } }); if (!ch) return;
     this.setState({ ed, nwu: null }); this.HK().edCommit(); }
   calSetV(o) { this.setCfg({ vw: Object.assign({}, this.cfgOf().vw, o) }); }
-  calHovSkip() { const C = this.SPEC().cal || {}, A = this.AT(); return [C['날짜'], C['끝날'], C['시작'], C['끝']].map((a) => A.indexOf(a)).filter((i) => i >= 0); }   /* 캘린더 숨기기에서 빼는 칸: 날짜 · 시간(칸 위치와 레이아웃 '시간 표기'가 맡음) */
-  calHovDef() { const C = this.SPEC().cal || {}, skip = [C['날짜'], C['끝날'], C['시작'], C['끝']]; return this.AT().map((a, i) => (skip.includes(a) ? -1 : i)).filter((i) => i >= 0); }   /* 마우스 올리면 처음 값 = 날짜 · 시간 칸 빼고 모두(날짜 · 시간은 둘째 줄에 늘 나옴) */
+  calHovSkip() { const C = this.SPEC().cal || {}, A = this.AT(); return [C['날짜'], C['끝날'], C['시작'], C['끝'], C['일시']].map((a) => A.indexOf(a)).filter((i) => i >= 0); }   /* 캘린더 숨기기에서 빼는 칸: 날짜 · 시간(칸 위치와 레이아웃 '시간 표기'가 맡음) */
+  calHovDef() { const C = this.SPEC().cal || {}, skip = [C['날짜'], C['끝날'], C['시작'], C['끝'], C['일시']]; return this.AT().map((a, i) => (skip.includes(a) ? -1 : i)).filter((i) => i >= 0); }   /* 마우스 올리면 처음 값 = 날짜 · 시간 칸 빼고 모두(날짜 · 시간은 둘째 줄에 늘 나옴) */
   calTipOff() { if (typeof document === 'undefined') return; clearTimeout(this._ctT); this._ctEl = null; const o = document.querySelector('.cal-tip'); if (o) o.remove(); }
   calTipOn(e) { const t = e && e.target, el = t && t.closest ? t.closest('[data-cal] .cal-ev[data-rk]') : null; if (el === this._ctEl) return; this.calTipOff(); this._ctEl = el; if (!el || this.state.calDrag || e.buttons) return;
     this._ctT = setTimeout(() => { if (this._ctEl !== el || this.state.calDrag || !el.isConnected) return; const I = (this._calTip || {})[el.getAttribute('data-rk')]; if (!I) return;
@@ -1695,7 +1695,7 @@ class Component extends DCLogic {
   attrText(r, a) {
     if (!r) return '';
     const P = this.SPEC(); if (a === P.tn) return r.name == null ? '' : String(r.name);
-    const c = this.COLS().find((x) => x.name === a); if (!c || !c.get) return '';
+    const c = this.COLS().find((x) => x.name === a) || (P.xcols || []).find((x) => x.name === a); if (!c || !c.get) return '';   /* xcols = 표에 안 보이는 칸(캘린더가 읽고 씀, 예: 일정의 날짜 · 시간 → 표는 '일시' 한 칸) */
     const v = c.get(r, P.extra ? P.extra(r) : null); return v == null ? '' : String(v);
   }
   isNum(a) { const c = this.COLS().find((x) => x.name === a); return !!c && c.type === 'num'; }   /* 숫자 열 = 명세 열 type 'num' */
@@ -2539,7 +2539,7 @@ class Component extends DCLogic {
   SPEC() { return this._spec || (this._spec = {
     noun: '일정', unit: '개', tn: '일정', aside: { label: '일정 상세 서랍', head: (r) => ({ info: [r.kind, r.date + (r.end ? ' – ' + r.end : ''), r.st ? r.st + '–' + r.et : ''] }), blocks: (r, c) => ({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 1) }) },   // 보조창 = 공용 틀(그림 없음)
     view: 3,   // 처음 보기 = 캘린더
-    cal: { '날짜': '날짜', '끝날': '끝 날', '시작': '시작', '끝': '끝', '종류': '종류', view: 2 },   /* 캘린더: 날짜 칸(필수) · 끝 날(여러 날 = 막대) · 시작 · 끝(시간 칸) · 종류(범례) · 처음 모양 = 월간 */
+    cal: { '날짜': '날짜', '끝날': '끝 날', '시작': '시작', '끝': '끝', '일시': '일시', '종류': '종류', view: 2 },   /* 캘린더: 날짜 칸(필수) · 끝 날(여러 날 = 막대) · 시작 · 끝(시간 칸) · 종류(범례) · 처음 모양 = 월간 */
     noAll: true,   /* 처음 탭 = 전체(캘린더는 지난 일정도 같이 봄) */
     tabs: [
       { label: '전체', color: '#2F4FA8', empty: { add: true } },
@@ -2561,15 +2561,23 @@ class Component extends DCLogic {
     rowAct: () => {},
     cols: [
       { name: '종류', type: 'sel', get: (r) => r.kind, key: 'kind', ph: '종류', chip: (r) => this.kindC()[r.kind] },
-      { name: '날짜', type: 'date', get: (r) => r.date, key: 'date', ph: '예: 2026.12.12' },
-      { name: '끝 날', type: 'date', get: (r) => r.end, key: 'end', ph: '여러 날이면' },
-      { name: '시작', type: 'time', get: (r) => r.st, key: 'st', ph: '예: 14:00' },
-      { name: '끝', type: 'time', get: (r) => r.et, key: 'et', ph: '예: 15:30' },
+      { name: '일시', type: 'date', get: (r) => this.schWhen(r), key: 'when', ph: '예: 2026.12.12 14:00–15:30 · 여러 날 2026.12.07 – 12.11' },   /* 노션 날짜 속성 하나 = 시작 날 · 끝 날 · 시각(대표 261209) */
       { name: '장소', type: 'text', get: (r) => r.place, key: 'place', ph: '예: 본관 3층' },
       { name: '대상', type: 'text', get: (r) => r.who, key: 'who', ph: '예: 중등 전체' }],
     icon: { '성격': '자동', '근거': '종류', '값표': { '학원': { '모양': 'flag' }, '학사': { '모양': 'cap' }, '할 일': { '모양': 'pen' }, '수업': { '모양': 'book' } } },   /* 아이콘 = 자동(종류 → 모양) */
-    list: { pre: '날짜' }   /* 목록: 앞 칸 = 날짜 */
+    list: { pre: '일시' },   /* 목록: 앞 칸 = 일시 */
+    xcols: [   /* 표에 안 보이는 칸 — 캘린더가 읽고 씀(cal 명세 이름) */
+      { name: '날짜', type: 'date', get: (r) => r.date, key: 'date' }, { name: '끝 날', type: 'date', get: (r) => r.end, key: 'end' },
+      { name: '시작', type: 'time', get: (r) => r.st, key: 'st' }, { name: '끝', type: 'time', get: (r) => r.et, key: 'et' }]
   }); }
+  schWhen(r) {   /* 일시 글: 2026.12.09 · 2026.12.09 10:00–11:00 · 2026.12.07 – 12.11 · 2026.12.07 09:00 – 12.08 18:00 (해가 바뀌면 끝 날에 해 붙임) */
+    if (!r || !r.date) return ''; const d0 = r.date, d1 = r.end && r.end !== r.date ? r.end : '', sh = (d) => (d.slice(0, 4) === d0.slice(0, 4) ? d.slice(5) : d);
+    if (!d1) return d0 + (r.st ? ' ' + r.st + (r.et ? '–' + r.et : '') : ''); return d0 + (r.st ? ' ' + r.st : '') + ' – ' + sh(d1) + (r.et ? ' ' + r.et : ''); }
+  schParse(t, base) {   /* 일시 글 → {date, end, st, et}. 날짜가 없으면 null(고치지 않음) */
+    const s = String(t || ''), f2 = (n) => (+n < 10 ? '0' : '') + (+n), D = [], re = /(?:([0-9]{4})[./-])?([0-9]{1,2})[./-]([0-9]{1,2})(?![:0-9])/g; let m;
+    while ((m = re.exec(s))) { const y = m[1] || (D[0] ? D[0].slice(0, 4) : String(base && base.date ? base.date.slice(0, 4) : new Date().getFullYear())); let d = y + '.' + f2(m[2]) + '.' + f2(m[3]); if (!m[1] && D[0] && d < D[0]) d = (+y + 1) + d.slice(4); D.push(d); }
+    if (!D.length) return null; const T = (s.match(/[0-9]{1,2}:[0-9]{2}/g) || []).map((x) => { const [h, mi] = x.split(':'); return f2(h) + ':' + mi; });
+    return { date: D[0], end: D[1] && D[1] !== D[0] ? D[1] : '', st: T[0] || '', et: T[1] || '' }; }
   kindC() { return { '학원': ['#E1EAFB', '#2349A3'], '학사': ['#ECE3F8', '#5B3499'], '할 일': ['#FDEBD9', '#8A4A0B'], '수업': ['#DDF1E3', '#1E6B3A'] }; }
   schToday() { const d = new Date(), f = (n) => (n < 10 ? '0' : '') + n; return d.getFullYear() + '.' + f(d.getMonth() + 1) + '.' + f(d.getDate()); }
   schData0() {
@@ -2599,10 +2607,11 @@ class Component extends DCLogic {
     const D = this.rows(); this.setState({ row: D.findIndex((r) => r.nid === nid), none: false, aside: true, dtab: 0 });
     this.notice('새 일정을 넣었습니다 · 표나 보조창에서 바로 고칩니다', before);
   }
-  schEdBuild(r) { const ed = { key: this.rowKey(r), name: r.name || '', kind: r.kind || '', date: r.date || '', end: r.end || '', st: r.st || '', et: r.et || '', place: r.place || '', who: r.who || '' }; ed.orig = JSON.stringify(ed); return ed; }
+  schEdBuild(r) { const ed = { key: this.rowKey(r), name: r.name || '', kind: r.kind || '', when: this.schWhen(r), date: r.date || '', end: r.end || '', st: r.st || '', et: r.et || '', place: r.place || '', who: r.who || '' }; ed.orig = JSON.stringify(ed); return ed; }
   schEdCommit() { const S = this.state, e = S.ed; if (!e) return; if (!this.edDirty()) { this.setState({ ed: null }); return; }
-    const before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {}));
-    LX.ed = Object.assign({}, LX.ed || {}, { [e.key]: { name: String(e.name).trim(), kind: e.kind, date: e.date, end: e.end, st: e.st, et: e.et, place: e.place, who: e.who } });
+    const before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), o = JSON.parse(e.orig || '{}'), W = e.when !== o.when ? this.schParse(e.when, e) : null, dt = W || { date: e.date, end: e.end, st: e.st, et: e.et };   /* 일시를 고쳤으면 글을 풀어 날짜 · 시간으로 */
+    if (e.when !== o.when && !W) { this.setState({ ed: null }); this.flash('일시에 날짜가 없습니다 · 예: 2026.12.12 14:00–15:30'); return; }
+    LX.ed = Object.assign({}, LX.ed || {}, { [e.key]: { name: String(e.name).trim(), kind: e.kind, date: dt.date, end: dt.end, st: dt.st, et: dt.et, place: e.place, who: e.who } });
     this.setState({ lx: LX, ed: null }); this.notice(String(e.name).trim() + ' 일정을 저장했습니다', before); }
   // ●일정
 }
