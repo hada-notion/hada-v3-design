@@ -26,6 +26,7 @@ const CASES = [
   { name: '14-edge', q: 't=edge', has: ['! 지각', '<img src=x onerror=alert(1)> 꺾쇠 & "따옴표"', '학습준비'], not: ['학습결과', '테스트', 'undefined'], domNot: ['<img', 'class="pick'] },
   { name: '15-edge-letter', q: 't=edge&open=letter-2026-12', has: ['<img src=x onerror=alert(1)>특강', '중2 영어 클리닉 휴원'], not: ['undefined'], domNot: ['<img'], count: ['class="bar" style="top:', 5] },
   { name: '16-busy', q: `t=busy&open=report-${id(27)}`.replace('open=report-' + id(27), ''), has: ['일부를 못 불러왔어요'], not: ['undefined'] },
+  { name: '18-zero', q: `open=report-${id(28)}`, has: ['내준 과제 없음', '2026년 9월'], not: ['undefined', 'NaN'] },
   { name: '17-gone-open', q: 'open=report-' + id(999), has: ['이 보고서는 볼 수 없어요'], not: [] },
 ];
 function url(c) {

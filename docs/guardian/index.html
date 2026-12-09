@@ -281,7 +281,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     if (/^출석|^보강/.test(s)) return '<span class="st-t ok' + b + '">✓ 출석</span>' + (/보강/.test(s) ? ' <span class="mk">보강</span>' : '');
     if (/^지각/.test(s)) return '<span class="st-t late' + b + '">! 지각</span>';
     if (/^결석/.test(s)) return '<span class="st-t ab' + b + '">× 결석</span>';
-    return s ? '<span class="st-t nt' + b + '">' + esc(s) + '</span>' : '';
+    return '<span class="st-t nt' + b + '">' + (s ? esc(s) : '기록 없음') + '</span>';
   }
   function hwTag(state) {
     if (state === '제출') return '<span class="st-t ok">✓ 제출</span>';
@@ -336,10 +336,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     var s = r.summary || {}, next = prev && (r.cycle === '주간' ? prev.from === addD(r.from, -7) : r.cycle === '월간' ? prev.from.slice(0, 7) === addM(r.from.slice(0, 7), -1) : false);
     var p = r.cycle !== '수료' && prev && prev.summary || {}, noun = next ? NOUN[r.cycle] : '앞 보고서';
     var hA = hidden(r, '출결'), hL = hidden(r, '학습'), hT = hidden(r, '평가');
-    var dH = delta(num(s.과제이행률), num(p.과제이행률), '%p', noun), dT = delta(num(s.평가평균), num(p.평가평균), '점', noun);
+    // 서버는 분모가 0이어도 0%를 보냄(0/0) — 그때는 '없음'
+    function rate(v, frac) { return /^0\/0$/.test(String(frac || '')) ? null : num(v); }
+    var aR = rate(s.출석률, s.출석), hR = rate(s.과제이행률, s.과제), phR = rate(p.과제이행률, p.과제);
+    var dH = delta(hR, phR, '%p', noun), dT = delta(num(s.평가평균), num(p.평가평균), '점', noun);
     var cards = [];
-    var att = hA ? null : kc('출석률', num(s.출석률), '%', (s.출석 ? esc(s.출석) + '회' : ''));
-    var hw = hL ? null : kc('과제 이행률', num(s.과제이행률), '%', dH ? esc(dH.t) : (s.과제 ? esc(s.과제) + '건' : ''), dH ? dH.c : '');
+    var att = hA ? null : kc('출석률', aR, '%', aR == null ? '이 기간 수업 없음' : (s.출석 ? esc(s.출석) + '회' : ''));
+    var hw = hL ? null : kc('과제 이행률', hR, '%', hR == null ? '내준 과제 없음' : dH ? esc(dH.t) : (s.과제 ? esc(s.과제) + '건' : ''), dH ? dH.c : '');
     var ts = hT ? null : kc('테스트 평균', num(s.평가평균), '점', dT ? esc(dT.t) : ((s.평가 || []).length ? (s.평가.length) + '건' : '테스트 없음'), dT ? dT.c : '');
     cards = r.cycle === '월간' ? [ts, att, hw] : [att, hw, ts];
     cards = cards.filter(Boolean);
@@ -348,7 +351,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     h += notes(r);
     if (!hT && series && r.cycle === '월간') h += chartHtml(series, r);
     if (!hL && series && series.length > 1 && r.cycle === '월간') {
-      var last2 = series.filter(function (x) { return x.r && num(x.r.summary.과제이행률) != null; }).slice(-2);
+      var last2 = series.filter(function (x) { return x.r && num(x.r.summary.과제이행률) != null && x.r.summary.과제 !== '0/0'; }).slice(-2);
       if (last2.length) h += '<div class="cc"><div class="ch"><div class="t"><b>과제 이행</b><div class="s">달별 · 제출 / 내준 과제</div></div></div><div style="margin-top:12px">' + last2.map(function (x, i) {
         var v = num(x.r.summary.과제이행률), on = i === last2.length - 1;
         return '<div class="hrow"><span' + (on ? ' style="font-weight:700"' : '') + '>' + x.label + '</span><span>' + esc(x.r.summary.과제 || '') + '</span><span>' + v + '%</span></div><div class="hb"' + (on ? ' style="margin-bottom:0"' : '') + '><i style="width:' + v + '%;' + (on ? '' : 'background:var(--bl2)') + '"></i></div>';
