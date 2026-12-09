@@ -38,9 +38,18 @@ const c06 = card("06", "되돌리기 · 저장 장치", "화면 위 오른쪽(�
   "Ctrl+Z 되돌리기 · Ctrl+Shift+Z / Ctrl+Y 다시 하기 · Ctrl+S 전체 저장. 바뀐 칸은 점으로 표시, 개별 저장(칸 · 묶음별)과 전체 저장 둘 다. 저장 전에는 '저장 전 n곳'으로 보이고 저장하면 사라짐.",
   well(`<div style="display:flex;align-items:center;gap:12px;font-size:13px">${ic("undo", 18, G)}${ic("repeat", 18, "#BDBAB2")}<b>저장 전 1곳</b><span style="color:${A};text-decoration:underline">저장본으로 되돌리기</span><span style="height:36px;padding:0 14px;border-radius:8px;background:${INK};color:#fff;font-weight:700;display:inline-flex;align-items:center">전체 저장</span></div>`) + note("되돌리기 · 저장은 읽기 보기가 아니라 설정 화면 공통 장치."), false);
 
-const c07 = card("07", "원본 · 쓰는 곳", "목업 파일(261210-권한줄기설계 결과)의 v22~v37에서 대표가 정한 모양.",
+const c07 = card("09", "원본 · 쓰는 곳", "목업 파일(261210-권한줄기설계 결과)의 v22~v37에서 대표가 정한 모양.",
   "화면 코드는 서버 권한 판이 올 때 앱으로 옮김. 이 시트는 그때의 모양 기준.",
-  tbl(["부품", "목업 버전", "정한 날"], [["붙은 3칸 레벨", "v22", "261210"], ["위 일괄 · 줄 개별", "v24", "261210"], ["줄기 보기(이동)", "v31", "261210"], ["아이콘만 · + · 휴지통 · 마우스 카드", "v33", "261210"], ["흐르는 점선", "v36", "261210"], ["통로 · 설정 두 라인 · manual_docs", "v37", "261210"]], [300, 140, 120]), false);
+  tbl(["부품", "목업 버전", "정한 날"], [["붙은 3칸 레벨", "v22", "261210"], ["위 일괄 · 줄 개별", "v24", "261210"], ["줄기 보기(이동)", "v31", "261210"], ["아이콘만 · + · 휴지통 · 마우스 카드", "v33", "261210"], ["흐르는 점선", "v36", "261210"], ["통로 · 설정 두 라인 · manual_docs", "v37", "261210"], ["선택 옵션 · 읽기/편집 범위 · 표 종류 기본값", "v40~v43", "261210"]], [250, 140, 110]), false);
 
-L.fs.writeFileSync(process.argv[2], page("C-P38 · 권한 설정 보기", "C-P38 · 권한 설정 보기 부품", "권한 설정 화면에서 쓰는 공용 모양: 3칸 레벨 · 일괄/개별 · 아이콘 칸 · 줄기 보기 · 통로 · 저장 장치.", [c01, c02, c03, c04, c05, c06, c07].join("\n"), +process.argv[3] || 2400));
+const RC = { 원장: ["#5B3499", "#ECE3F8"], 실장: ["#2349A3", "#E1EAFB"], 강사: ["#1E6B3A", "#DDF1E3"], 조교: ["#8A4A0B", "#FDEBD9"] };
+const rch = (n) => `<span style="display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:5px;font-size:11px;font-weight:700;background:${RC[n][1]};color:${RC[n][0]}">${n}</span>`;
+const opt = (t, o = {}) => `<div style="height:36px;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:6px;font-size:14px;${o.on ? "background:#E8EDF8;color:#2F4FA8;font-weight:700;" : o.hi ? "background:#F7F7F5;" : ""}"><span style="width:14px;display:inline-flex">${o.on ? ic("check", 14, A, 1.8) : ""}</span><span style="flex:1">${t}</span>${o.chip ? rch(o.chip) : ""}</div>`;
+const c08 = card("07", "선택 옵션 — 단추 + 떠 있는 목록(직책 칩)", "직원 고르기 · 기본값 채우기처럼 브라우저 기본 select를 대신하는 곳.",
+  "목록: 흰 바탕 · 둥글기 10 · 그림자 0 8 28 rgba(31,30,27,.16) · 안쪽 4. 옵션 높이 36 · 글 14 · 둥글기 6. 고른 옵션은 연파랑 #E8EDF8 + 파랑 글 + 체크, 마우스/키 위치는 #F7F7F5. 직책 칩: 원장 보라 · 실장 파랑 · 강사 초록 · 조교 주황(높이 20 · 11/700). ↑↓ 이동 · Enter 고르기 · Esc 닫기 · 바깥 누르면 닫힘.",
+  well(st("직원 고르기", `<div style="width:220px;box-sizing:border-box;padding:4px;border-radius:10px;background:#fff;box-shadow:0 8px 28px rgba(31,30,27,.16),0 0 0 1px ${LBD}">${opt("예시 원장", { chip: "원장" })}${opt("예시 실장", { chip: "실장" })}${opt("예시 강사A", { chip: "강사", on: 1 })}${opt("예시 조교A", { chip: "조교", hi: 1 })}</div>`) + st("기본값 채우기", `<div style="width:200px;box-sizing:border-box;padding:4px;border-radius:10px;background:#fff;box-shadow:0 8px 28px rgba(31,30,27,.16),0 0 0 1px ${LBD}">${opt("원장 기본값", { hi: 1 })}${opt("실장 기본값")}${opt("강사 기본값")}${opt("조교 기본값")}${opt("모두 잠금")}</div>`)), false);
+const c09 = card("08", "직책 기본값 — 표 종류 × 직책 · 범위 읽기/편집", "채우기 단추가 만드는 값(설계 6-2 · 8-5). 표 66개를 종류로 나눠 직책마다 한 규칙으로 채움. 예외는 구조도에서 표마다 고침.",
+  "레벨 · 새 줄 · 지우기는 종류로, 범위는 읽기와 편집을 따로(편집은 읽기보다 넓을 수 없음). 기본값은 읽기 관 전체 · 편집 맡은 클래스(본인 것은 본인 줄, 원장 · 실장은 관 전체). 연락처 표만 읽기도 맡은 클래스.",
+  tbl(["종류", "원장", "실장", "강사", "조교"], [["명부", "편집 새 줄 지우기", "편집 새 줄", "읽기", "읽기"], ["활동 기록", "전부", "전부", "편집 새 줄", "편집(새 줄 일부)"], ["본인 것", "편집 새 줄 지우기", "같음", "같음", "같음"], ["돈 · 설정", "전부", "편집 새 줄", "잠김", "잠김"], ["이력 · 매뉴얼", "읽기", "읽기", "읽기", "읽기"], ["공통옵션 · 학사일정", "편집", "읽기", "읽기", "읽기"]], [96, 112, 100, 100, 130]), false);
+L.fs.writeFileSync(process.argv[2], page("C-P38 · 권한 설정 보기", "C-P38 · 권한 설정 보기 부품", "권한 설정 화면에서 쓰는 공용 모양: 3칸 레벨 · 일괄/개별 · 아이콘 칸 · 줄기 보기 · 통로 · 저장 장치.", [c01, c02, c03, c04, c05, c06, c08, c09, c07].join("\n"), +process.argv[3] || 2400));
 console.log("ok");
