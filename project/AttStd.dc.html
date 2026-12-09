@@ -136,8 +136,10 @@ button{font-family:inherit}
 .ck-memo:focus{border-color:#2F4FA8;outline:none;background:#FFFFFF}
 .ck-memo::placeholder{color:#A8A59E}
 [data-ck] [data-cknow="1"]{background:#F4F7FD;border-radius:8px;box-shadow:inset 0 0 0 1px #D5DFF5}   /* 지금 시간에 걸친 수업 = 옅은 파랑 바탕(대표 261209 시간선 대신) */
+[data-ck] .ck-r[data-ckn="1"]{background:#F4F7FD}   /* 지금 시간에 걸친 줄 = 옅은 파랑(그룹화와 상관없이) */
 [data-ck] [data-cknow="1"] .ck-r{border-top-color:#E3E9F7}
-[data-ck] [data-cknow="1"] .ck-r:hover{background:#EAF0FC}
+[data-ck] .ck-r[data-ckn="1"]:hover{background:#EAF0FC}
+.ck-r[data-act="1"][data-ckn="1"]{background:#EAF0FC}
 .chb{position:relative;cursor:pointer}.chb:hover{filter:brightness(0.94)}.chb:focus-visible,.chh:focus-visible,.chpi:focus-visible,.chgr:focus-visible{outline:2px solid #2F4FA8;outline-offset:2px}
 .chb:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#1F1E1B;color:#FFFFFF;font-size:12px;font-weight:500;line-height:1.4;padding:6px 9px;border-radius:6px;white-space:nowrap;z-index:30;pointer-events:none}   /* 차트 풍선(C-P29 "12월 매출 2,480만원") */
 .chh:hover .chtr{filter:brightness(0.94)}.chgr:hover,.chpi:hover{background:#F7F7F5}.chvs:last-child{border-right:0 !important}
@@ -454,9 +456,9 @@ button{font-family:inherit}
 <div role="list" aria-label="{{noun}} 체크" style="border-top:1px solid #E3E1DC;border-bottom:1px solid #E3E1DC">
 <sc-for list="{{ckSecs}}" as="g" hint-placeholder-count="1">
 <div data-ckg="{{g.gid}}" data-cknow="{{g.nowS}}" style="scroll-margin-top:56px"><sc-for list="{{g.heads}}" as="h" hint-placeholder-count="1"><div role="heading" aria-level="2" style="display:flex;align-items:baseline;gap:8px;padding:10px 8px 6px {{h.ind}}px;border-top:1px solid #E3E1DC;color:#2E2D29"><span style="font-size:{{h.fs}}px;font-weight:700">{{h.label}}</span><span style="font-size:12px;color:#6B6962">{{h.n}}</span><sc-if value="{{h.tOn}}" hint-placeholder-val="{{ false }}"><span style="height:22px;padding:0 8px;border-radius:11px;border:1px solid #E3E1DC;background:{{h.tBg}};color:{{h.tInk}};font-size:12px;font-weight:700;display:inline-flex;align-items:center;white-space:nowrap;align-self:center">{{h.tT}}</span></sc-if><span style="flex:1"></span><span style="font-size:12px;color:#6B6962;white-space:nowrap">{{h.sum}}</span><sc-if value="{{h.bkOn}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{h.bk}}" disabled="{{h.bkDis}}" title="{{h.bkTip}}" style="height:28px;padding:0 10px;margin-left:8px;border-radius:6px;border:1px solid #2F4FA8;background:#FFFFFF;color:#2F4FA8;font-size:13px;font-weight:500;font-family:inherit;cursor:{{h.bkCur}};opacity:{{h.bkOp}};white-space:nowrap;align-self:center">{{h.bkT}}</button></sc-if></div></sc-for>
-<sc-for list="{{g.rows}}" as="r" hint-placeholder-count="6"><div class="ck-r" role="listitem" data-rsk="{{r.rsk}}" data-rn="{{r.name}}" data-act="{{r.actS}}" data-done="{{r.done}}" onClick="{{r.pick}}">
+<sc-for list="{{g.rows}}" as="r" hint-placeholder-count="6"><div class="ck-r" role="listitem" data-ckn="{{r.nowR}}" data-rsk="{{r.rsk}}" data-rn="{{r.name}}" data-act="{{r.actS}}" data-done="{{r.done}}" onClick="{{r.pick}}">
 <sc-if value="{{r.cirOn}}" hint-placeholder-val="{{ false }}"><button type="button" class="ck-cir" onClick="{{r.cir}}" aria-pressed="{{r.cirP}}" aria-label="{{r.nmT}} {{r.cirLab}}"><i style="background:{{r.cBg}};border:{{r.cBd}}">{{r.cSym}}</i></button></sc-if>
-<span style="width:170px;flex:none;display:flex;align-items:center;gap:6px;min-width:0"><span class="ck-nm" style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">{{r.nmT}}</span><sc-if value="{{r.tagOn}}" hint-placeholder-val="{{ false }}"><span style="height:20px;padding:0 6px;border-radius:5px;background:#EEE8FB;color:#5B3BB0;font-size:11px;font-weight:700;display:inline-flex;align-items:center;flex:none">{{r.tag}}</span></sc-if></span>
+<span style="width:170px;flex:none;display:flex;align-items:center;gap:6px;min-width:0"><span class="ck-nm" style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">{{r.nmT}}</span><sc-if value="{{r.tagOn}}" hint-placeholder-val="{{ false }}"><span style="height:20px;padding:0 6px;border-radius:5px;background:#EEE8FB;color:#5B3BB0;font-size:11px;font-weight:700;display:inline-flex;align-items:center;flex:none">{{r.tag}}</span></sc-if><sc-if value="{{r.lateOn}}" hint-placeholder-val="{{ false }}"><span style="height:20px;padding:0 6px;border-radius:5px;background:#FBE4E1;color:#9B2C20;font-size:11px;font-weight:700;display:inline-flex;align-items:center;flex:none">지남</span></sc-if></span>
 <sc-for list="{{r.props}}" as="p" hint-placeholder-count="2"><span title="{{p.a}}" style="width:{{p.w}}px;flex:none;font-size:13px;color:#6B6962;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{p.t}}</span></sc-for>
 <sc-if value="{{r.segOn}}" hint-placeholder-val="{{ false }}"><span class="ck-seg" role="group" aria-label="{{r.nmT}} {{ckCol}}"><sc-for list="{{r.seg}}" as="s" hint-placeholder-count="3"><button type="button" aria-pressed="{{s.on}}" onClick="{{s.pick}}" title="{{s.tip}}" style="background:{{s.bg}};color:{{s.ink}};font-weight:{{s.wt}}">{{s.t}}</button></sc-for></span></sc-if>
 <sc-if value="{{r.roOn}}" hint-placeholder-val="{{ false }}"><span title="{{r.roWhy}}" style="display:inline-flex;align-items:center;gap:6px;flex:none"><span style="min-width:60px;height:24px;padding:0 8px;box-sizing:border-box;border-radius:6px;background:{{r.roBg}};color:{{r.roInk}};font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center">{{r.roT}}</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9A978F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="읽기 전용"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"></path></svg></span></sc-if>
@@ -1728,6 +1730,7 @@ class Component extends DCLogic {
   grDef() { const AT = this.AT(); return (this.SPEC().group || []).map((n) => AT.indexOf(n)).filter((i) => i >= 0); }   /* 처음 묶음 = 명세 group [칸 이름](출결 = 수업별) — 사용자가 그룹화를 바꾸면 그 값이 이김 */
   ckRo2(w) { const c = String(w || '').charCodeAt(String(w || '').length - 1) - 0xAC00; if (!(c >= 0 && c <= 11171)) return '로'; const j = c % 28; return j === 0 || j === 8 ? '로' : '으로'; }   /* 조사 '(으)로' — 받침 없음 · ㄹ = 로 */
   ckIcon() { return 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'; }   /* 체크 보기 모양(보기 방식 · 레이아웃 단추) */
+  ckBulk() { const C = this.SPEC().check || {}, ST = C.states || []; if (C.bulk === false) return null; if (C.bulk) return C.bulk; return ST[0] ? { label: '모두 ' + ST[0].v, to: ST[0].v } : null; }   /* 일괄 = 명세 bulk{label, to} · 없으면 첫 상태(목표 — 출결 출석 · 할 일 완료) · false면 없음(수납처럼 위험한 화면) */
   ckRo(r) { const P = this.SPEC(), C = P.check || {}, col = (P.cols || []).concat(P.xcols || []).find((c) => c.name === C.col) || {}; if (P.noEdit) return P.noEdit === true ? '읽기 전용' : P.noEdit; if (!col.key) return '자동 칸이라 여기서 고치지 않습니다'; const w = C.can ? C.can(r) : true; return w === true || w == null || w === '' ? '' : (typeof w === 'string' ? w : '읽기 전용'); }   /* 고칠 수 없는 줄 = 칩만(R4 · 서버 권한 '고치기 불가 · 일부') */
   ckView(TB, act, CF, visA, gl, base) {
     const S = this.state, P = this.SPEC(), C = P.check, ST = C.states || [], NONE = ['#EFEEEB', '#4A4842'], nL = gl.length, one = ST.length === 1, noneT = C.none || '미체크';
@@ -1735,8 +1738,9 @@ class Component extends DCLogic {
     const cnt = (L) => { const o = {}; L.forEach((r) => { const x = valOf(r); o[x] = (o[x] || 0) + 1; }); return o; };
     const sumT = (o) => ST.map((x) => x.v + ' ' + (o[x.v] || 0)).concat([noneT + ' ' + (o[''] || 0)]).join(' · ');
     const sv = S.ckSv || {}, dr = S.ckMemo || {}, order = [], secs = [], props = visA.filter((a) => a !== C.col && a !== C.memo && !gl.includes(a) && this.fType(a) !== 'img').slice(0, 3);   /* 속성 = 숨기기 순서대로 3개(묶은 칸은 묶음 제목에 있으니 뺌) */
-    const W = C.when, n0 = new Date(), NOW = n0.getHours() + n0.getMinutes() / 60, TD = W ? W.today() : '', hm = (x) => { const H = Math.floor(x), M = Math.round((x - H) * 60); return H + ':' + (M < 10 ? '0' : '') + M; };   /* 시간 기준(대표 261209 "지금 체크할 학생 · 놓친 것 없는지 시간으로 빠르게") — 명세 check.when{day, s, e, today} */
-    const tSt = (r) => { if (!W) return ''; const d = W.day(r); if (d < TD) return 'end'; if (d > TD) return 'next'; return W.e(r) <= NOW ? 'end' : (W.s(r) <= NOW ? 'now' : 'next'); }, missR = (r) => tSt(r) === 'end' && !valOf(r) && !this.ckRo(r), miss = !!W && !!S.ckMiss;
+    const W0 = C.when, W = W0 ? { day: W0.day || (() => ''), s: W0.s || (() => null), e: W0.e || (() => null), today: W0.today } : null, n0 = new Date(),   /* when 칸은 모두 골라 씀(day만 = 마감일 하루 단위) */
+      NOW = n0.getHours() + n0.getMinutes() / 60, TD = W ? (W.today ? W.today() : [n0.getFullYear(), n0.getMonth() + 1, n0.getDate()].map((x, i) => (i && x < 10 ? '0' : '') + x).join('.')) : '', hm = (x) => { const H = Math.floor(x), M = Math.round((x - H) * 60); return H + ':' + (M < 10 ? '0' : '') + M; };   /* 시간 기준(대표 261209 "지금 체크할 학생 · 놓친 것 없는지 시간으로 빠르게") — 명세 check.when{day, s, e, today} */
+    const tSt = (r) => { if (!W) return ''; const d = W.day ? W.day(r) : ''; if (!d) return ''; if (d < TD) return 'end'; if (d > TD) return 'next'; const a = W.s ? W.s(r) : null, b = W.e ? W.e(r) : null; if (a == null || a === '') return 'now'; return b != null && b !== '' && b <= NOW ? 'end' : (a <= NOW ? 'now' : 'next'); }   /* 시각 없는 날짜(마감일) = 그날 하루가 '지금' */, missR = (r) => tSt(r) === 'end' && !valOf(r) && !this.ckRo(r), miss = !!W && !!S.ckMiss;
     const gkOf = (r) => (W ? W.day(r) + '|' + W.s(r) + '|' : '') + (nL ? this.attrText(r, gl[0]) : ''); let cur = null;
     TB.items.forEach((it) => {
       const r = it.r; let sL = nL ? it.first.findIndex(Boolean) : -1; if (miss && !missR(r)) return; if (miss && cur && cur.gk !== gkOf(r)) sL = 0;   /* 놓친 것만 = 끝난 수업의 빈 상태 줄(고칠 수 있는 줄) */
@@ -1745,7 +1749,7 @@ class Component extends DCLogic {
       order.push(k); cur.list.push(r);
       const put = (nv) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.ckPut([r], nv); };
       const mDone = () => { const t = (this.state.ckMemo || {})[k]; if (t == null) return; const n = Object.assign({}, this.state.ckMemo || {}); delete n[k]; this.setState({ ckMemo: n }); if (t !== mOld) this.ckPut([r], null, { [C.memo]: t }); };
-      cur.rows.push({ rsk: k, name: r.name, nmT: r.name || this.nwPh(), actS: isAct ? '1' : '0', done: one && v ? '1' : '0', pick: tr.pick || (() => {}), stop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
+      cur.rows.push({ lateOn: false, nowR: tSt(r) === 'now' ? '1' : '0', rsk: k, name: r.name, nmT: r.name || this.nwPh(), actS: isAct ? '1' : '0', done: one && v ? '1' : '0', pick: tr.pick || (() => {}), stop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
         tag, tagOn: !!tag, props: props.map((a) => ({ a, t: this.attrText(r, a), w: this.fType(a) === 'date' ? 96 : 130 })),
         segOn: !ro && !one, seg: ST.map((s, j) => { const on = v === s.v; return { t: (on ? s.sym + ' ' : '') + s.v, on: on ? 'true' : 'false', bg: on ? s.c[0] : '#FFFFFF', ink: on ? s.c[1] : '#4A4842', wt: on ? 700 : 500, tip: (on ? '다시 누르면 ' + noneT : s.v) + ' (' + (j + 1) + ')', pick: put(on ? '' : s.v) }; }),
         cirOn: !ro && one, cirP: v ? 'true' : 'false', cirLab: one ? ST[0].v : '', cBg: x ? x.c[2] : 'transparent', cBd: x ? '0' : '2px solid #CFCCC5', cSym: x ? x.sym : '', cir: put(v ? '' : (ST[0] || {}).v),
@@ -1757,15 +1761,16 @@ class Component extends DCLogic {
         mShow: !!tr.mShow, mOn: !!tr.mOn, mOnS: tr.mOnS || '0', mTog: tr.mTog || (() => {}), mItems: tr.mItems || [] });
     });
     let nowSec = null;
-    const BK = C.bulk;
+    const BK = this.ckBulk();
     secs.forEach((g, gi) => { g.gid = 'ckg' + gi; g.nowS = '0'; g.heads.forEach((x) => { x.bkOn = false; }); if (g.heads.length) { const h = g.heads[g.heads.length - 1], o2 = cnt(g.list); h.sum = sumT(o2);
       if (BK) { const gt = g.list.filter((r) => !valOf(r) && !this.ckRo(r)); h.bkOn = true; h.bkT = BK.label; h.bkDis = gt.length ? '' : 'true'; h.bkOp = gt.length ? '1' : '0.4'; h.bkCur = gt.length ? 'pointer' : 'default'; h.bkTip = gt.length ? '이 묶음 ' + noneT + ' ' + gt.length + P.unit + '만 ' + BK.to + this.ckRo2(BK.to) : noneT + '인 줄이 없습니다';
         h.bk = () => { if (!gt.length) return; const before = this.ckPut(gt, BK.to, null, true); if (before) this.notice(h.label + ' ' + noneT + ' ' + gt.length + P.unit + this.josa(P.unit, '을', '를') + ' ' + BK.to + this.ckRo2(BK.to) + ' 체크했습니다', before); }; }   /* 묶음 일괄(대표 261209 "출석 버튼은 그룹화된 수업에") — 할 일이면 '모두 완료' */
-      h.tOn = false; const tk = (r) => { const a = W ? W.s(r) : null; return a == null || a === '' ? null : W.day(r) + '|' + a + '|' + W.e(r); }, same = W && g.r0 && tk(g.r0) != null && g.list.every((r) => tk(r) === tk(g.r0));   /* 시간 = 줄 값(명세 check.when). 묶음 줄이 모두 같은 시각일 때만 그 묶음에 시간 표시 */
+      h.tOn = false; const tk = (r) => { const d = W && W.day ? W.day(r) : ''; if (!d) return null; return d + '|' + (W.s ? W.s(r) : '') + '|' + (W.e ? W.e(r) : ''); }, same = W && g.r0 && tk(g.r0) != null && g.list.every((r) => tk(r) === tk(g.r0));   /* 시간 = 줄 값(명세 check.when). 묶음 줄이 모두 같은 시각일 때만 그 묶음에 시간 표시 */
+      if (!same) g.rows.forEach((x, i) => { x.lateOn = missR(g.list[i]); });   /* 시간이 섞인 묶음 = 지난 빈 줄마다 '지남' */
       if (same) { const t = tSt(g.r0), m = g.list.filter(missR).length; h.tOn = t !== 'now';
         if (t === 'now') { g.nowS = '1'; if (!nowSec) nowSec = { g, n: o2[''] || 0 }; }
         else if (t === 'end') { h.tT = m ? '놓침 ' + m + P.unit : '끝남'; h.tBg = m ? '#FBE4E1' : '#EFEEEB'; h.tInk = m ? '#9B2C20' : '#6B6962'; }
-        else { h.tT = '예정 · ' + hm(W.s(g.r0)); h.tBg = '#FFFFFF'; h.tInk = '#6B6962'; } } } });
+        else { const a0 = W.s ? W.s(g.r0) : null; h.tT = '예정 · ' + (a0 == null || a0 === '' ? String(W.day(g.r0)).slice(5) : hm(a0)); h.tBg = '#FFFFFF'; h.tInk = '#6B6962'; } } } });
     this._ckOrder = order;
     // 위 합계 줄: 상태마다 개수 알약(누르면 그 상태만 = 필터 '이다' 한 값, 다른 보기에도 같이 걸림 — R1). 개수는 이 탭에서 다른 필터만 건 줄 기준(알약 필터를 걸어도 다른 상태 개수가 0이 되지 않게)
     const fl = CF.fl || { m: 0, rules: [] }, others = (fl.rules || []).filter((x) => x[0] !== C.col), fr = (fl.rules || []).find((x) => x[0] === C.col && x[1] === '이다'), fv = fr && Array.isArray(fr[2]) && fr[2].length === 1 ? fr[2][0] : (fr && !Array.isArray(fr[2]) ? fr[2] : null);
@@ -1778,7 +1783,7 @@ class Component extends DCLogic {
     if (W && typeof document !== 'undefined' && nowSec && !miss) { const key = (this.state.stab || 0) + '|' + TD; if (this._ckAuto !== key) { this._ckAuto = key; setTimeout(() => { const el = document.querySelector('[data-ck] [data-cknow="1"]'); const box = document.querySelector('[data-ck]'); if (el && box) box.scrollTop = Math.max(0, el.offsetTop - box.offsetTop - 56); }, 80); } }   /* 처음 열면 지금 수업으로 */
     v.ckPills = ST.map((s) => ({ v: s.v, label: s.v, bg: s.c[0], ink: s.c[1] })).concat([{ v: '', label: noneT, bg: NONE[0], ink: NONE[1] }]).map((p) => ({ label: p.label, n: String(o[p.v] || 0), bg: p.bg, ink: p.ink, on: fv === p.v ? 'true' : 'false', tip: fv === p.v ? '다시 누르면 필터를 풉니다' : p.label + '만 보기', pick: () => setF(p.v) }));
     v.ckKeys = '↑↓ 줄 · ' + (one ? '1 ' + ST[0].v : '1–' + ST.length + ' 상태') + ' · 0 ' + noneT + ' · Enter 열기';
-    const B = C.bulk, tg = B ? TB.items.map((it) => it.r).filter((r) => !valOf(r) && !this.ckRo(r)) : [];
+    const B = this.ckBulk(), tg = B ? TB.items.map((it) => it.r).filter((r) => !valOf(r) && !this.ckRo(r)) : [];
     v.ckBulkOn = !!B && !nL; v.ckBulkT = B ? B.label : ''; v.ckBulkDis = tg.length ? '' : 'true'; v.ckBulkOp = tg.length ? '1' : '0.4'; v.ckBulkCur = tg.length ? 'pointer' : 'default'; v.ckBulkTip = B ? (tg.length ? noneT + ' ' + tg.length + P.unit + '만 ' + B.to + this.ckRo2(B.to) + ' · 이미 고른 줄은 그대로' : noneT + '인 줄이 없습니다') : '';
     v.ckBulk = () => { if (!tg.length) return; const before = this.ckPut(tg, B.to, null, true); this.notice(noneT + ' ' + tg.length + P.unit + this.josa(P.unit, '을', '를') + ' ' + B.to + this.ckRo2(B.to) + ' 체크했습니다', before); };
     return v;
