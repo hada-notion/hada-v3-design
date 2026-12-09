@@ -52,7 +52,7 @@
   });
   [[9, 91, 100], [10, 88, 100], [11, 93, 100]].forEach(function (m) {
     R.push({ id: id(), cycle: '월간', from: ds(2026, m[0], 1), to: add(ds(2026, m[0] + 1, 1), -1), class: B,
-      summary: { 출석률: 100, 출석: '8/8', 과제이행률: m[0] === 9 ? 0 : m[2], 과제: m[0] === 9 ? '0/0' : '8/8', 진도: [{ title: '중학 영문법 3800제 2', 진도: (m[0] - 8) * 30 }], 학습기록: [], 평가평균: m[1], 평가: [{ name: '단어 테스트', date: ds(2026, m[0], 25), score: m[1], avg: null }], 숨김: [] },
+      summary: { 출석률: 100, 출석: '8/8', 과제이행률: m[0] === 9 ? 0 : m[2], 과제: m[0] === 9 ? '0/0' : '8/8', 진도: [{ title: '영어 말하기 프로그램 2단계', 진도: (m[0] - 8) * 30 }], 학습기록: [], 평가평균: m[1], 평가: [{ name: '단어 테스트', date: ds(2026, m[0], 25), score: m[1], avg: null }], 숨김: [] },
       memo: null, class_memo: m[0] === 11 ? '관계대명사를 정리했어요.' : null, sent_at: sent(ds(2026, m[0] + 1, 1), '18:50') });
   });
   // 수료 — 수학 A반 개념원리 2-1
@@ -72,11 +72,14 @@
     '2026-11': [{ class: A, memo: '2-3 닮음의 응용 · 2-4 평행선과 선분의 길이의 비' }]
   };
   // 판 39 값(서버-요청 3 · 4): 날짜별 출결 · 진도 units/current/completed_on
-  var UNITS = {}; UNITS[BOOK] = 15; UNITS[BOOK0] = 12;
+  // 서버-요청 10(124b73c): 진도 줄 · 수료 요약 kind · unit — 영어 클리닉은 진도 프로그램(강) 예시
+  var UNITS = {}; UNITS[BOOK] = 15; UNITS[BOOK0] = 12; UNITS['영어 말하기 프로그램 2단계'] = 12;
+  var KIND = { '영어 말하기 프로그램 2단계': ['진도 프로그램', '강'] };
   R.forEach(function (r) {
     if (r.cycle === '일일') return;
     r.summary.출결 = R.filter(function (d) { return d.cycle === '일일' && d.class === r.class && d.from >= r.from && d.from <= r.to; }).map(function (d) { return { date: d.from, 결과: d.summary.결과 }; });
-    r.summary.진도.forEach(function (x) { var u = UNITS[x.title]; if (u) { x.units = u; x.current = Math.round(x.진도 * u / 100); x.completed_on = x.진도 === 100 ? '2026-10-30' : null; } });
+    r.summary.진도.forEach(function (x) { var u = UNITS[x.title]; if (u) { x.units = u; x.current = Math.round(x.진도 * u / 100); x.completed_on = x.진도 === 100 ? '2026-10-30' : null; } var k = KIND[x.title] || ['교재', '단원']; x.kind = k[0]; x.unit = k[1]; });
+    if (r.cycle === '수료') { r.summary.kind = '교재'; r.summary.unit = '단원'; }
   });
   function trendOf(r) { // 판 39 trend — 그 반 최근 6달(월간) · 4주(주간), 보낸 보고서 값만
     function cav(x) { var a = (x.summary.평가 || []).map(function (z) { return z.avg; }).filter(function (z) { return z != null; }); return a.length ? Math.round(a.reduce(function (s, z) { return s + z; }, 0) / a.length * 10) / 10 : null; }
@@ -88,7 +91,7 @@
       wk.push({ from: wf, to: add(wf, 6), report: w ? w.id : null, avg: w ? w.summary.평가평균 : null, class_avg: w ? cav(w) : null }); }
     return { 월: mo, 주: wk };
   }
-  function old(x) { var c = JSON.parse(JSON.stringify(x)); delete c.summary.출결; (c.summary.진도 || []).forEach(function (z) { delete z.units; delete z.current; delete z.completed_on; }); return c; }
+  function old(x) { var c = JSON.parse(JSON.stringify(x)); delete c.summary.출결; (c.summary.진도 || []).forEach(function (z) { delete z.units; delete z.current; delete z.completed_on; delete z.kind; delete z.unit; }); delete c.summary.kind; delete c.summary.unit; return c; }
   // 수강료 · 영수증(5-15 feeView · receiptView)
   var RC = { a: '00000000-0000-4000-8000-00000000f001', b: '00000000-0000-4000-8000-00000000f002', c: '00000000-0000-4000-8000-00000000f003', x: '00000000-0000-4000-8000-00000000f004' };
   var MEMO = '입금 계좌: 예시은행 000-000000-00-000 (예금주 하다학원)\n학생 이름으로 넣어 주세요.';
