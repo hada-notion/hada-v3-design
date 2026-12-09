@@ -102,6 +102,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .ls{border-top:1px solid var(--ln);margin-bottom:16px}
 .li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln);align-items:flex-start}
 .chip{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none;background:#E6EDFB;color:var(--bd)}
+.li.rt .m b{font-weight:500}.ox{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;margin-left:auto}.ox.o{background:#E6EDFB}.ox.o::after{content:'';width:12px;height:12px;border:2.2px solid var(--bd);border-radius:50%}.ox.x{background:#FBE4E1;color:var(--abc)}.ox.x::after{content:'';width:12px;height:12px;background:linear-gradient(45deg,transparent 44%,currentColor 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,currentColor 44% 56%,transparent 56%)}
 .kic{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;background:#E6EDFB;color:var(--bd)}.kic.o{background:#FCEBD7;color:#9A5B12}.kic.g{background:#E1F1E6;color:#1E6B3A}.kic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .chip.o{background:#FCEBD7;color:#9A5B12}.chip.g{background:#E1F1E6;color:#1E6B3A}.chip.p{background:var(--mkb);color:var(--mkc)}
 .li .m{flex:1;min-width:0}
@@ -441,7 +442,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   function sentHtml(r, extra) { return '<div class="sent"><b>✓ 보냄</b>' + esc(seoul(r.sent_at)) + (extra || '') + '</div>'; }
 
   function dailyHtml(r) {
-    var s = r.summary || {}, prep = s.학습준비 || [], hw = prep.filter(function (x) { return x.kind === '과제'; }), rt = prep.filter(function (x) { return x.kind === '루틴'; });
+    var s = r.summary || {}, prep = s.학습준비 || [], hw = prep.filter(function (x) { return x.kind === '과제' && x.when !== '다음'; }), nx = prep.filter(function (x) { return x.kind === '과제' && x.when === '다음'; }), rt = prep.filter(function (x) { return x.kind === '루틴'; });
     var res = s.학습결과 || [], recs = s.학습기록 || [];
     var hwOk = hw.filter(function (x) { return x.state === '제출'; }).length;
     var cards = [hidden(r, '출결') ? null : '<div class="kc"><div class="k">출결</div><div class="v" style="margin:6px 0">' + resTag(s.결과, true) + '</div><div class="d">' + esc(mdw(r.from)) + '</div></div>',
@@ -450,17 +451,17 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     var h = cards.length ? '<div class="kpi" style="grid-template-columns:' + (cards.length === 3 ? '1.3fr 1fr 1fr' : cards.length === 2 ? '1.2fr 1fr' : '1fr') + '">' + cards.join('') + '</div>' : '';
     h += notes(r);
     if (!hidden(r, '학습')) {
-      h += '<div class="sh">학습준비<i>과제 · 루틴</i></div>';
-      if (!prep.length) h += '<div class="emp">이날 확인한 과제 · 루틴이 없어요<div>마감인 과제나 루틴이 있으면 여기에 체크가 쌓여요</div></div>';
-      else h += '<div class="ls">' + hw.map(function (x) { return '<div class="li">' + kic('과제') + '<div class="m"><b>' + esc(x.name) + '</b><div>과제</div></div>' + hwTag(x.state) + '</div>'; }).join('') +
-        rt.map(function (x) { return '<div class="li">' + kic('루틴') + '<div class="m"><b>' + esc(x.name) + '</b><div>루틴</div></div>' + (x.done ? '<span class="st-t ok">✓ 함</span>' : '<span class="st-t nt">안 함</span>') + '</div>'; }).join('') + '</div>';
+      if (!hw.length && !rt.length) h += '<div class="sh">학습준비<i>과제 검사 · 루틴</i></div><div class="emp">이날 검사한 과제 · 루틴이 없어요<div>마감인 과제나 루틴이 있으면 여기에 체크가 쌓여요</div></div>';
+      if (hw.length) h += '<div class="sh">과제 검사<i>' + hwOk + ' / ' + hw.length + '건 제출</i></div><div class="ls">' + hw.map(function (x) { return '<div class="li">' + kic('과제') + '<div class="m"><b>' + esc(x.name) + '</b></div>' + hwTag(x.state) + '</div>'; }).join('') + '</div>';
+      if (rt.length) h += '<div class="sh">루틴<i>' + rt.filter(function (x) { return x.done; }).length + ' / ' + rt.length + '개 함</i></div><div class="ls">' + rt.map(function (x) { return '<div class="li rt"><div class="m"><b>' + esc(x.name) + '</b></div>' + (x.done ? '<span class="ox o" role="img" aria-label="했음"></span>' : '<span class="ox x" role="img" aria-label="안 함"></span>') + '</div>'; }).join('') + '</div>';
       h += '<div class="sh">학습기록</div>';
       if (!recs.length && !s.한마디) h += '<div class="emp">이날 학습 기록이 없어요</div>';
       else h += '<div class="ls">' + recs.map(function (x) { return '<div class="li">' + kic('학습') + '<div class="m"><b>' + esc(x.title || '') + (x.range ? ' · ' + esc(x.range) : '') + '</b>' + (x.content ? '<div>' + esc(x.content) + '</div>' : '') + '</div></div>'; }).join('') +
         (s.한마디 ? '<div class="li" style="border-bottom:0;padding-top:4px"><div class="m"><div class="q"><span>선생님 한마디</span>' + esc(s.한마디) + '</div></div></div>' : '') + '</div>';
     } else if (s.한마디) h += '<div class="nc soft"><div class="who">선생님 한마디</div><p>' + esc(s.한마디) + '</p></div>';
+    if (!hidden(r, '학습') && nx.length) h += '<div class="sh">다음 과제<i>오늘 새로 나간 과제예요</i></div><div class="ls">' + nx.map(function (x) { return '<div class="li">' + kic('과제') + '<div class="m"><b>' + esc(x.name) + '</b>' + (x.due ? '<div>마감 ' + esc(md(x.due)) + '</div>' : '') + '</div></div>'; }).join('') + '</div>';
     if (!hidden(r, '평가')) {
-      h += '<div class="sh">학습결과<i>테스트</i></div>';
+      h += '<div class="sh">평가결과<i>테스트</i></div>';
       if (!res.length) h += '<div class="emp">이날 본 테스트가 없어요</div>';
       else h += '<div class="ls">' + res.map(function (x) {
         return '<div class="li">' + kic('평가') + '<div class="m"><b>' + esc(x.name) + '</b><div>' + (x.avg != null ? '반 평균 ' + esc(x.avg) + '점' : '&nbsp;') + '</div>' + (x.comment ? '<div class="q"><span>한마디</span>' + esc(x.comment) + '</div>' : '') + '</div><span class="sc">' + (x.score == null ? '—' : esc(x.score) + '<small>점</small>') + '</span></div>';
@@ -662,7 +663,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       var s = r.summary || {};
       (s.학습기록 || []).forEach(function (x) { if (x.title === title) { items.push({ t: '학습', r: r, b: x.range, d: x.content }); if (!kind && x.kind) kind = x.kind; if (!unit && x.unit) unit = x.unit; } });
       (s.학습준비 || []).forEach(function (x) {
-        if (x.kind !== '과제') return;
+        if (x.kind !== '과제' || x.when === '다음') return;
         var nm = String(x.name || ''), mine = x.title ? x.title === title : nm.indexOf(title) === 0;
         if (mine) items.push({ t: '과제', r: r, b: (nm.indexOf(title) === 0 ? nm.slice(title.length) : nm).trim() || '과제', d: '', tag: hwTag(x.state) });
       });
