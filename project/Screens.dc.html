@@ -3425,17 +3425,20 @@ class Component extends DCLogic {
   // 학생 보조창 끼워 넣는 보기(공용 embedVals): 수강 = 목록 · 표, 출결 = 체크 · 캘린더, 진도 = 차트 · 목록 — 거르기 = 이 학생(부모 값). 출결 · 진도 예시는 이 학생 수강에서 만듦(최근 4주 · 반마다 교재 하나), 고친 값 = lx.emAtt · lx.emProg
   stuEm(r, tab) {
     if (!r || !r.name) return null;
-    const nm = r.name, pk = this.rowKey(r) || nm, T = this.today(), dt = (x) => String(x || '').replace(/-/g, '.'), SK = { '수강 중': '#1E6B3A', '예정': '#2349A3', '보류': '#8A4A0B', '종료': '#6B6962' };
+    const nm = r.name, pk = this.rowKey(r) || nm, T = this.today(), dt = (x) => String(x || '').replace(/-/g, '.'), SK = { '수강 중': '#1E6B3A', '예정': '#2349A3', '보류': '#8A4A0B', '휴원': '#5B3499', '퇴원': '#6B6962' };   /* 수강 상태 색·이름 = 상태 배지 정리 R-이름3(종료→퇴원), 휴원 보라 */
     let CN = {}; try { CN = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-cls')) || '{}') || {}; } catch (x) { CN = {}; }
-    const EN = (r.enr || []).map((e) => ({ cls: CN[e[0]] || e[0], st: e[1] || '', en: e[2] || '', state: e[3] ? '보류' : this.enrSt(e), nm: e[4] || (nm + ' · ' + e[0]) }));
+    const PZ = (this.state.lx || {}).pause || {}, inP = (p) => p.from <= T && (!p.to || p.to > T);   /* 휴원 기간(서버 enrollment_pauses): 시작 · 복귀 예정(비면 미정, 복귀일 당일부터 수강). 시제품은 이 화면 기억에만 */
+    const EN = (r.enr || []).map((e) => { const nm0 = e[4] || (nm + ' · ' + e[0]), ps = PZ[nm0] || [], s0 = e[3] ? '보류' : this.enrSt(e), s1 = s0 === '종료' ? '퇴원' : s0; return { cls: CN[e[0]] || e[0], st: e[1] || '', en: e[2] || '', ps, state: s1 === '수강 중' && ps.some(inP) ? '휴원' : s1, nm: nm0 }; });
     const sub = (cls) => (/영어/.test(cls) ? '영어' : /국어/.test(cls) ? '국어' : /과학/.test(cls) ? '과학' : '수학'), hs = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) % 9973; return h; };
     const LX = this.state.lx || {}, put = (f, k, v) => { const X = JSON.parse(JSON.stringify(this.state.lx || {})); X[f] = Object.assign({}, X[f] || {}); X[f][k] = v; this.setState({ lx: X }); };
     if (tab === '수강') return { id: 'enr', pk, t: '수강', unit: '건', kinds: ['list', 'table'], rows: () => EN, key: (x) => x.nm, none: '수강이 없습니다',
       line: (x) => ({ t: x.cls, s: x.st ? dt(x.st) + ' ~ ' + (x.en ? dt(x.en) : '진행 중') : '시작일 미정', b: x.state, bBg: SK[x.state] + '1F', bInk: SK[x.state], dot: SK[x.state] }),
-      cols: [{ h: '클래스', v: (x) => x.cls }, { h: '상태', v: (x) => x.state, w: '64px' }, { h: '수강 시작', v: (x) => dt(x.st), w: '88px', hide: 1 }, { h: '종료', v: (x) => dt(x.en), w: '88px', hide: 2 }],
-      detail: (x) => [['학생', nm], ['클래스', x.cls], ['상태', x.state], ['수강 시작일', dt(x.st)], ['종료일', x.en ? dt(x.en) : '진행 중']],
-      acts: (x) => [{ t: '수강관리에서 열기', go: () => this.enrGo({ name: x.nm }) }], add: { t: '수강 등록', go: () => this.enrGo({ nw: nm }) }, perm: { add: true, edit: true },
-      note: '새 수강 · 종료 · 반 이동는 수강관리에서 저장합니다(이 학생이 미리 채워짐).' };
+      cols: [{ h: '클래스', v: (x) => x.cls }, { h: '상태', v: (x) => x.state, w: '64px' }, { h: '수강 시작', v: (x) => dt(x.st), w: '88px', hide: 1 }, { h: '퇴원일', v: (x) => dt(x.en), w: '88px', hide: 2 }],
+      detail: (x) => [['학생', nm], ['클래스', x.cls], ['상태', x.state], ['수강 시작일', dt(x.st)], ['퇴원일', x.en ? dt(x.en) : '진행 중']].concat(x.ps.map((p, i) => ['휴원 ' + (i + 1), dt(p.from) + ' ~ ' + (p.to ? dt(p.to) : '복귀 미정')])),
+      acts: (x) => [{ t: '수강관리에서 열기', go: () => this.enrGo({ name: x.nm }) }].concat(
+        x.state === '수강 중' ? [{ t: '오늘부터 휴원', go: () => put('pause', x.nm, x.ps.concat([{ from: T, to: '' }])) }] : [],
+        x.state === '휴원' ? [{ t: '오늘 복귀', go: () => put('pause', x.nm, x.ps.map((p) => (inP(p) ? Object.assign({}, p, { to: T }) : p))) }] : []), add: { t: '수강 등록', go: () => this.enrGo({ nw: nm }) }, perm: { add: true, edit: true },
+      note: '새 수강 · 퇴원 · 반 이동은 수강관리에서 저장합니다(이 학생이 미리 채워짐). 휴원은 여기서 시작 · 복귀.' };
     if (tab === '출결') { const AC = { '출석': '#1E6B3A', '지각': '#8A4A0B', '결석': '#9B2C20' }, ED = LX.emAtt || {}, WD = ['일', '월', '화', '수', '목', '금', '토'], L = [];
       EN.filter((x) => x.st && x.st <= T).forEach((x) => { const wd = sub(x.cls) === '영어' ? [5] : [1, 3], tm = sub(x.cls) === '영어' ? '18:00' : '16:00';
         for (let i = 0; i < 35; i++) { const d = new Date(+T.slice(0, 4), +T.slice(5, 7) - 1, +T.slice(8, 10) - i), p = (q) => String(q).padStart(2, '0'), ds = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
