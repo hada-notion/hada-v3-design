@@ -140,6 +140,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .dr .m{flex:1;min-width:0}.dr .m b{font-size:13px;display:block}.dr .m div{font-size:12px;color:var(--tx2);margin-top:1px}
 .vb{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid var(--ln)}
 .vbs>.vb:first-child{border-top:1px solid var(--ln)}
+.vb .cv.pg{background:linear-gradient(160deg,#fff 40%,#E4DBF7);color:var(--mkc);border-radius:10px;height:44px;width:44px}
 .vb .cv{width:40px;height:52px;border-radius:4px;background:linear-gradient(160deg,#fff 40%,#DCE4F3);border:1px solid var(--ln);flex:none;display:flex;align-items:flex-end;justify-content:center;font-size:11px;font-weight:700;color:var(--bd);padding-bottom:4px}
 .vb .m{flex:1;min-width:0}.vb .m b{font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.vb .m div{font-size:12px;color:var(--tx2);margin-top:2px}
 .vb .tr{display:flex;align-items:center;gap:8px;margin-top:8px}
@@ -241,10 +242,20 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     ['book', '교재', '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/>'],
     ['letter', '가정통신문', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/>'],
     ['fee', '수강료', '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>']];
+  function kindsOf(cls) {
+    var k = {};
+    Object.keys(S.cache).forEach(function (id) {
+      var r = S.cache[id]; if (!r || (cls && r.class !== cls)) return;
+      (r.summary && r.summary.진도 || []).forEach(function (x) { if (x.kind) k[x.kind] = 1; });
+      if (r.cycle === '수료' && r.summary && r.summary.kind) k[r.summary.kind] = 1;
+    });
+    return k;
+  }
+  function bookName(cls) { var k = kindsOf(cls), pg = k['진도 프로그램'], bk = k['교재']; return pg && bk ? '교재·프로그램' : pg ? '프로그램' : '교재'; }
   function navHtml2() {
     var on = S.view === 'rcp' ? 'fee' : S.view;
     return '<nav class="nav" aria-label="메뉴">' + NAV.map(function (x) {
-      return '<button class="' + (on === x[0] ? 'on' : '') + '" data-a="view" data-v="' + x[0] + '"' + (on === x[0] ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24">' + x[2] + '</svg>' + x[1] + '</button>';
+      return '<button class="' + (on === x[0] ? 'on' : '') + '" data-a="view" data-v="' + x[0] + '"' + (on === x[0] ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24">' + x[2] + '</svg>' + (x[0] === 'book' ? bookName(S.cls) : x[1]) + '</button>';
     }).join('') + '</nav>';
   }
 
@@ -390,7 +401,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   }
   function tabsHtml(r) {
     var c = classes().filter(function (x) { return x.name === r.class; })[0] || { cycles: [] };
-    if (r.cycle === '수료') return '<button class="back" data-a="view" data-v="book">‹ 교재</button>';
+    if (r.cycle === '수료') return '<button class="back" data-a="view" data-v="book">‹ ' + bookName(r.class) + '</button>';
     return '<div class="tabs">' + ['일일', '주간', '월간'].map(function (k) {
       var has = c.cycles.indexOf(k) >= 0;
       return '<button class="tab' + (r.cycle === k ? ' on' : '') + '" data-a="cyc" data-v="' + k + '"' + (has ? '' : ' disabled') + '>' + CYC[k] + '</button>';
@@ -600,20 +611,21 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   function bookHtml(last, done, wk) {
     var prog = (last && last.summary.진도) || [], doneTitles = {};
     done.forEach(function (r) { doneTitles[r.summary.과정] = r; });
-    var items = prog.filter(function (x) { return !doneTitles[x.title]; }).map(function (x) { return { title: x.title, v: num(x.진도), units: num(x.units), cur: num(x.current), on: x.completed_on || null, done: num(x.진도) === 100 || x.completed_on ? {} : null }; })
-      .concat(done.map(function (r) { return { title: r.summary.과정, v: 100, done: r }; }));
+    var items = prog.filter(function (x) { return !doneTitles[x.title]; }).map(function (x) { return { title: x.title, kind: x.kind || '교재', unit: x.unit || '단원', v: num(x.진도), units: num(x.units), cur: num(x.current), on: x.completed_on || null, done: num(x.진도) === 100 || x.completed_on ? {} : null }; })
+      .concat(done.map(function (r) { return { title: r.summary.과정, kind: r.summary.kind || '교재', unit: r.summary.unit || '단원', v: 100, done: r }; }));
+    var BN = bookName(S.cls), BW = BN === '프로그램' ? '프로그램' : BN === '교재' ? '교재' : '교재 · 프로그램';
     var ing = items.filter(function (x) { return !x.done; }), fin = items.filter(function (x) { return x.done; });
     var show = S.bookTab === '진행 중' ? ing : S.bookTab === '완료' ? fin : items;
-    var h = '<div class="tt">교재</div><div class="st">진도와 마친 교재를 볼 수 있어요</div><div class="tabs">' + [['전체', items.length], ['진행 중', ing.length], ['완료', fin.length]].map(function (x) {
+    var h = '<div class="tt">' + esc(BN) + '</div><div class="st">' + esc(BW) + ' 진도와 수료를 볼 수 있어요</div><div class="tabs">' + [['전체', items.length], ['진행 중', ing.length], ['완료', fin.length]].map(function (x) {
       return '<button class="tab' + (S.bookTab === x[0] ? ' on' : '') + '" data-a="booktab" data-v="' + x[0] + '">' + x[0] + '<i>' + x[1] + '</i></button>';
     }).join('') + '</div>';
     if (last) h += '<div class="sent">' + esc(CYC[last.cycle]) + ' 보고서 ' + esc(periodLabel(last)) + ' 기준</div>'; else h += '<div class="gap"></div>';
-    if (!show.length) h += '<div class="emp">' + (items.length ? '이 탭에 교재가 없어요' : '아직 받은 진도가 없어요') + '<div>주간 · 월간 보고서를 받으면 진도가 여기에 나와요</div></div>';
+    if (!show.length) h += '<div class="emp">' + (items.length ? '이 탭은 비어 있어요' : '아직 받은 진도가 없어요') + '<div>주간 · 월간 보고서를 받으면 진도가 여기에 나와요</div></div>';
     else h += '<div class="vbs" style="margin-bottom:16px">' + show.map(function (x) {
       var r = x.done && x.done.id ? x.done : null;
-      return '<div class="vb"><div class="cv">' + esc(String(x.title || '').slice(0, 2)) + '</div><div class="m"><b>' + esc(x.title) + (x.done ? ' <span class="st-t ok" style="height:20px;font-size:11px">✓ ' + (r ? '수료' : '완료') + '</span>' : '') + '</b>' +
+      return '<div class="vb"><div class="cv' + (x.kind === '진도 프로그램' ? ' pg' : '') + '">' + esc(String(x.title || '').slice(0, 2)) + '</div><div class="m"><b>' + esc(x.title) + (x.done ? ' <span class="st-t ok" style="height:20px;font-size:11px">✓ ' + (r ? '수료' : '완료') + '</span>' : '') + '</b>' +
         (r ? '<div>' + esc(dot(r.from)) + ' – ' + esc(dot(r.to)) + '</div>' : x.on ? '<div>' + esc(md(x.on)) + ' 마침</div>' : '') +
-        (x.units ? '<div>' + (x.cur == null ? '—' : esc(x.cur)) + ' / ' + esc(x.units) + '단원</div>' : '') +
+        (x.units ? '<div>' + (x.cur == null ? '—' : esc(x.cur)) + ' / ' + esc(x.units) + esc(x.unit) + '</div>' : '') +
         '<div class="tr"><span class="tk"><i style="width:' + (x.v || 0) + '%;' + (x.done ? 'background:var(--okc)' : '') + '"></i></span><span class="vv">' + (x.v == null ? '—' : x.v + '%') + '</span></div>' +
         (r ? '<button class="lk" style="margin-top:6px" data-a="rep" data-v="' + esc(r.id) + '">수료 보고서 보기 ›</button>' : '') + '</div></div>';
     }).join('') + '</div>';
