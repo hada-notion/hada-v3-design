@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>C-P38 · 학부모 보고서 부품</title>
+<link rel="stylesheet" href="guardian.css">
+<style>
+body{background:#fff}
+.sheet{max-width:1240px;margin:0 auto;padding:32px 28px 64px;color:#1F1E1B}
+.sheet h1{font-size:22px;margin:0 0 4px}.sheet .sub{color:#6B6962;font-size:13px;margin:0 0 24px;line-height:1.6}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(390px,1fr));gap:20px;align-items:start}
+.pc{border:1px solid #E9E8E4;border-radius:16px;padding:20px 22px 24px;background:#fff}
+.pc .no{font-size:12px;font-weight:700;color:#2F4FA8;margin-right:8px}.pc h2{font-size:15px;margin:0;display:inline}
+.pc .key{font-size:12px;color:#6B6962;margin:8px 0 14px;line-height:1.6}.pc .key code{background:#F4F3EF;border-radius:4px;padding:1px 5px;font-size:11.5px}
+.phone{width:358px;max-width:100%;border:1px dashed #D9D7D0;border-radius:12px;padding:8px 16px 16px}
+.phone .ls,.phone .sh{max-width:100%}
+.rule{font-size:12.5px;line-height:1.8;color:#2E2D29;margin:12px 0 0;padding-left:18px}
+table.m{border-collapse:collapse;font-size:12.5px;width:100%}table.m th,table.m td{border-bottom:1px solid #E9E8E4;padding:8px 10px;text-align:left;vertical-align:top}table.m th{background:#F7F7F5;font-weight:700}
+.chips{display:flex;gap:16px;flex-wrap:wrap;align-items:center}.chips span.l{font-size:12px;color:#6B6962;margin-left:6px}
+.span{grid-column:1/-1}
+</style>
+</head>
+<body>
+<div class="sheet" id="sheet"></div>
+<script src="parts.js"></script>
+<script>
+(function () {
+  var GP = window.GP, D = window.HADA_GUARDIAN_DEMO, h = '';
+  // 예시 값(서버 reportView 모양)
+  var base = '2026-11-04';
+  var hw = { kind: '과제', when: '검사', name: '쎈 중등 수학 2-2 118-123쪽', state: '제출' };
+  var hw2 = { kind: '과제', when: '검사', name: '서술형 풀이 노트', state: '미제출' };
+  var rt = [{ kind: '루틴', name: '오답 노트 정리', done: true }, { kind: '루틴', name: '단어 20개', done: false }];
+  var rec = { title: '쎈 중등 수학 2-2', range: '124-129쪽', content: '2-4. 평행선과 선분의 길이의 비' };
+  var nx = [{ kind: '과제', when: '다음', name: '쎈 중등 수학 2-2 130-135쪽', due: '2026-11-06' }, { kind: '과제', when: '다음', name: '서술형 풀이 노트 — 닮음의 활용 대표 문제', due: '2026-11-09' }, { kind: '과제', when: '다음', name: '단어장 암기', due: null }];
+  var tst = { name: '2-4 단원 확인 테스트', score: 90, avg: 84, comment: '서술형 한 문제만 풀이가 짧았어요.' };
+  var series = [{ label: '6월', v: 78, a: 76 }, { label: '7월', v: 82, a: 79 }, { label: '8월', v: 88, a: 80 }, { label: '9월', v: 80, a: 81 }, { label: '10월', v: 85, a: 82 }, { label: '11월', v: 87.5, a: 84 }];
+  var names = ['1. 도형의 닮음', '2. 평행선과 선분의 길이의 비', '3. 삼각형의 무게중심', '4. 피타고라스 정리', '5. 확률'];
+  function card(no, title, key, body, rules) { return '<section class="pc"><span class="no">' + no + '</span><h2>' + title + '</h2><div class="key">' + key + '</div>' + body + (rules ? '<ul class="rule">' + rules.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul>' : '') + '</section>'; }
+  function ph(x) { return '<div class="phone">' + x + '</div>'; }
+
+  h += '<h1>C-P38 · 학부모 보고서 부품</h1><p class="sub">학부모 화면(docs/guardian/index.html)이 쓰는 부품과 같은 코드(parts.js)를 그대로 그린 시트. 부품은 서버 값 줄 하나를 받아 HTML을 돌려주는 함수라서, 서버(academy-guardian reportView)가 보내는 값 모양 그대로 꽂으면 됨. 값은 모두 예시. <a href="index.html?demo=1">전체 화면 보기(예시)</a></p><div class="grid2">';
+
+  h += card('01', '아이콘 칩 · 상태 꼬리표', '서버 <code>학습준비[].kind</code> · <code>state</code> · <code>summary.결과</code>',
+    ph('<div class="chips">' + ['학습', '과제', '루틴', '평가'].map(function (t) { return '<span>' + GP.kic(t) + '<span class="l">' + t + '</span></span>'; }).join('') + '</div><div style="height:16px"></div><div class="chips">' + GP.hwTag('제출') + GP.hwTag('미제출') + GP.resTag('출석', true) + GP.resTag('지각') + GP.resTag('결석') + '</div>'),
+    ['칩: 36px 원 · 선 아이콘 · 글자 없음. 학습 파랑 · 과제 주황 · 평가 초록(루틴은 칩 없이 O·X 배지).', '꼬리표: ✓ 초록(제출·출석) · ! 주황(지각) · × 빨강(미제출·결석) · 회색(그 밖).']);
+
+  h += card('02', '과제 검사 · 루틴(O·X 배지)', '서버 <code>학습준비[]</code> {when:\'검사\'|kind:\'루틴\', name, state|done}',
+    ph('<div class="sh">과제 검사<i>1 / 2건 제출</i></div><div class="ls">' + GP.hwRow(hw) + GP.hwRow(hw2) + '</div><div class="sh">루틴<i>1 / 2개 함</i></div><div class="ls">' + rt.map(GP.rtRow).join('') + '</div>'),
+    ['O·X 배지: 파랑 O = 했음, 빨강 X = 안 함. 과제는 아이콘 + 상태 꼬리표, 루틴은 이름 + 배지(서로 다르게 보이게).', '목록은 상자 없이 줄(선)만.']);
+
+  h += card('03', '학습기록 줄', '서버 <code>학습기록[]</code> {title, range, content}', ph('<div class="sh">학습기록</div><div class="ls">' + GP.recRow(rec) + '</div>'), ['선생님 한마디(.q)는 줄 아래 회색 말풍선.']);
+
+  h += card('04', '다음 과제 — 7일 달력 · D-day', '서버 <code>학습준비[]</code> {when:\'다음\', name, due(없을 수 있음)} · 기준일 <code>r.to</code>',
+    ph(GP.nextBlock(nx, base)),
+    ['달력: 오늘 파란 테두리, 마감일 주황 원. 마감이 하나도 없으면 달력은 빼고 줄만.', 'D-day 배지: D-n · 내일까지 · 오늘까지 · 마감 지남. 마감 없는 줄은 배지 없음.', '달력은 상자 없이 아래 구분선 하나.']);
+
+  h += card('05', '평가결과 줄 — 점수 · 반 평균 막대', '서버 <code>학습결과[]</code> {name, score, avg, comment}', ph('<div class="sh">평가결과<i>테스트</i></div><div class="ls">' + GP.testRow(tst) + '</div>'), ['점수와 반 평균이 둘 다 있을 때만 막대(0~100 기준). 반 평균이 없으면 막대 없음.']);
+
+  h += card('06', '테스트 점수 차트(막대 · 선 · 표)', '서버 <code>trend.월[]</code> {from, avg, class_avg}', ph(GP.chart(series, { mode: '막대', hide: {} })), ['범례 단추로 점수 · 반 평균 켜고 끔. 상자 없는 차트(플랫).', '선택된 막대(마지막 달)만 진한 색 + 값 표시.']);
+  h += card('07', '차트 — 선 · 표 모양', '같은 값, <code>mode</code>만 다름', ph(GP.chart(series, { mode: '선', hide: {} })) + '<div style="height:12px"></div>' + ph(GP.chart(series, { mode: '표', hide: {} })));
+
+  h += card('08', '숫자 카드', '서버 <code>summary</code> 값 하나(과제 건수 · 테스트 점수 · 출석률 …)',
+    ph('<div class="kpi" style="grid-template-columns:1.3fr 1fr 1fr;margin-top:8px">' + GP.kc('과제', 1, '건', '모두 제출', 'up') + GP.kc('테스트', 90, '점', '반 평균 84점') + GP.kc('출석률', null, '%', '이 기간 수업 없음') + '</div>'),
+    ['값이 없으면 "없음" 회색. 카드끼리 간격 8, 상자는 숫자 카드만.']);
+
+  var unitOpen = GP.unitList({ names: names, learned: ['2. 평행선과 선분의 길이의 비'], cur: 1, done: false, un: '단원', open: true });
+  var unitFold = GP.unitList({ names: names, learned: ['2. 평행선과 선분의 길이의 비'], cur: 1, done: false, un: '단원', open: false });
+  h += card('09', '단원 목록(접기 · 펼치기)', '서버 <code>unit_names[]</code> · <code>units</code> · <code>current</code>',
+    ph(unitFold) + '<div style="height:12px"></div>' + ph(unitOpen),
+    ['3개 이하는 접지 않음. 접으면 "배우는 중" 단원 하나만 보임. 서버가 단원 이름을 안 보내면 배운 단원만.']);
+
+  var open = GP.logRow({ t: '학습', head: '쎈 중등 수학 2-2 · 124-129쪽', sub: '11월 4일', key: 'k1', open: true, reportId: 'r1', ex: [['단원', '2-4. 평행선과 선분의 길이의 비'], ['범위', '124-129쪽'], ['선생님 한마디', '비 문제에서 닮음비를 바로 떠올리기 시작했어요.']] });
+  var shut = GP.logRow({ t: '평가', head: '2-4 단원 확인 테스트', sub: '11월 4일', key: 'k2', open: false, reportId: 'r1', score: 90 });
+  h += card('10', '기록 줄(펼치기)', '교재 상세 — 서버 <code>학습기록 · 학습준비 · 학습결과</code>를 교재 이름(<code>title</code>)으로 모은 줄 · 본문 <code>body</code>(나중)',
+    ph('<div class="ls">' + shut + open + '</div>'),
+    ['접힌 줄: 칩 + 제목 + 날짜(평가는 점수) + ⌄. 펼치면 세부 줄 + "그날 보고서 보기 ›".', '본문(body)은 서버가 보내면 펼친 곳 맨 아래에 글로 들어감(요청 예정).']);
+
+  h += card('11', '표지(교재 · 프로그램)', '서버 <code>cover</code>(짧은 서명 주소 — 열 때만 쓰고 저장 안 함) · <code>kind</code>',
+    ph('<div class="chips">' + GP.coverHtml('쎈 중등 수학', '교재', null, true) + GP.coverHtml('수학 프로그램', '진도 프로그램', null, true) + GP.coverHtml('쎈', '교재', null, false) + '</div>'),
+    ['이미지가 없거나 못 읽으면 교재는 이름 앞 글자, 프로그램은 별.']);
+
+  h += card('12', '간격 · 상자 규칙', '4 · 8 단위. CSS 값은 guardian.css',
+    '<table class="m"><tr><th>자리</th><th>값</th></tr><tr><td>화면 좌우</td><td>16</td></tr><tr><td>칸(섹션) 사이</td><td>24</td></tr><tr><td>제목 → 내용</td><td>8</td></tr><tr><td>줄 안쪽 위아래 · 칩과 글자</td><td>12</td></tr><tr><td>숫자 카드 사이</td><td>8</td></tr><tr><td>화면 아래 여백</td><td>32</td></tr></table>',
+    ['상자(둥근 테두리)는 머리 카드 · 안내 · 숫자 카드 · 영수증만. 차트 · 달력 · 줄 목록은 상자 없이 선만.', '같은 이름 CSS 충돌 주의: 달력 .wk(보고서에선 .dws), 달력 날짜 .dd(D-day는 .ddb).']);
+
+  h += '<section class="pc span"><span class="no">13</span><h2>서버 값 → 부품 연결표</h2><div class="key">서버가 값을 보내면 화면은 아래 부품만 바꿔 끼움(교체 자리 = parts.js 함수 이름)</div><table class="m"><tr><th>서버 값 (reportView)</th><th>부품</th><th>없을 때</th></tr>' +
+    [['summary.결과(출결)', 'GP.resTag', '기록 없음 회색'], ['학습준비[] when:검사', 'GP.hwRow', '“검사한 과제 없음” 안내'], ['학습준비[] kind:루틴', 'GP.rtRow', '칸 빠짐'], ['학습기록[]', 'GP.recRow', '“학습 기록 없음”'], ['학습준비[] when:다음 (due)', 'GP.nextBlock', '칸 빠짐 · due 없으면 달력 빠짐'], ['학습결과[]', 'GP.testRow', '“본 테스트 없음”'], ['trend.월[]', 'GP.chart', '두 달 미만이면 차트 빠짐'], ['unit_names · cover · kind', 'GP.unitList · GP.coverHtml', '배운 단원만 · 글자/별 표지'], ['summary 숫자', 'GP.kc', '“없음”'], ['(예정) 학습기록 body', 'GP.logRow bodyHtml', '본문 칸 빠짐']].map(function (r) { return '<tr><td>' + r[0] + '</td><td><code>' + r[1] + '</code></td><td>' + r[2] + '</td></tr>'; }).join('') +
+    '</table></section>';
+  h += '</div>';
+  document.getElementById('sheet').innerHTML = h;
+})();
+</script>
+</body>
+</html>
