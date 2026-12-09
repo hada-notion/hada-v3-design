@@ -2513,6 +2513,7 @@ class Component extends DCLogic {
     if (!this._tfRO && typeof ResizeObserver !== 'undefined') { this._tfRO = new ResizeObserver(() => this.tabsFit()); this._tfRO.observe(tl); }
   }
   // 보조창 머리 상태 배지: 제목 + 간격 + 배지 전체가 한 줄에 들어가면 전체, 아니면 원(점)만 — 중간 크기 없음(대표 261210)
+  asideTab(r, i) { const k = this.rows().findIndex((x) => this.sk(x) === this.sk(r)); this.setState(Object.assign({ aside: true, none: false, dtab: i }, k >= 0 ? { row: k } : {})); }   /* 개수 · 요약 칸 = 보조창 그 탭 입구(규칙 '메뉴 검토 판단 기준' 4) */
   abFit() {
     if (typeof document === 'undefined') return;
     document.querySelectorAll('[data-abadge]').forEach((b) => {
@@ -3812,7 +3813,7 @@ class Component extends DCLogic {
     print: { sens: /$^/, warn: '', sub: (d) => [d.cls, d.status, '이번 주 ' + d.week], boxes: [['info', '기본 정보'], ['ck', '학생 체크']],
       detail: (d, on) => [].concat(on.info ? [{ title: '기본 정보', rows: this.rtInfo(d).map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [])
         .concat(on.ck ? [{ title: '이번 주 학생 체크', rows: this.rtStu(d).map((s) => ({ k: s.stu, v: s.n + ' / ' + s.need })) }] : []) },
-    rowMenu: (r) => [r.paused ? { label: '다시 시작', sub: '진행 중으로', d: 'M5 3l14 9-14 9z', pick: () => this.rtPause(r, false) } : { label: '쉬기', sub: '체크 목록에서 빠짐', d: 'M6 4h4v16H6zM14 4h4v16h-4z', pick: () => this.rtPause(r, true) }],
+    rowMenu: () => [],   // 쉬기 · 다시 시작 = 상태 칸(진행 중 · 쉬기)에서 고름 — 줄 메뉴에 같은 일을 두지 않음(규칙 '메뉴 검토 판단 기준' 1, 261210)
     // 지우기 = 체크가 있는 루틴은 빼고(서버 거절) 알림을 바꿈 — 공용 표 libAct가 R(지울 줄)을 그대로 씀
     rowAct: (act, names, LX, D, who, R) => { if (act !== 'del') return null; const no = R.filter((r) => r.ckN > 0); this._rtNo = no.map((r) => r.name); for (let i = R.length - 1; i >= 0; i--) if (R[i].ckN > 0) R.splice(i, 1); this._rtGo = R.map((r) => r.name); return null; },
     cols: [
@@ -3820,7 +3821,7 @@ class Component extends DCLogic {
       { name: '순서', type: 'text', get: (r) => String(r.ord), key: 'ord', ph: '예: 1' },
       { name: '설명', type: 'text', get: (r) => r.note, key: 'note', ph: '예: 수업 전 10분' },
       { name: '상태', type: 'sel', get: (r) => r.status, key: 'st', opts: ['진행 중', '쉬기'], chip: (r) => this.rtC()[r.status] },
-      { name: '이번 주', type: 'text', get: (r) => r.week }],
+      { name: '이번 주', type: 'text', get: (r) => r.week, act: (r) => this.asideTab(r, 1) }],
     xcols: [],
     list: { pre: '', badge: (r) => (r.paused ? ['쉬기', '#EFEEEB'] : null) }
   }); }
@@ -3873,7 +3874,7 @@ class Component extends DCLogic {
     this.rtPut(L, "'" + x.name + "' 루틴을 저장했습니다", { ed: null }); }
   rtInfo(d) { return [['클래스', d.cls], ['순서', d.ord], ['설명', d.note], ['상태', d.status], ['이번 주', d.week], ['체크 수', d.ckN + '번']]; }
   rtBlocks(r, c) { const P = this.SPEC();
-    return { secs: this.asSecs([{ title: '기본 정보', rows: P.cols.map((col) => ({ id: col.key || '', k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }; }
+    return { secs: this.asSecs([{ title: '기본 정보', rows: P.cols.map((col) => (col.name === '이번 주' ? { id: 'wk', k: col.name, v: this.attrText(r, col.name), go: () => this.asideTab(r, 1) } : { id: col.key || '', k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }; }   // 이번 주 = 학생 체크 탭 입구
   // 보조창 '학생 체크' = 클래스 학생별 이번 주 한 횟수 / 해야 할 횟수(체크는 수업에서)
   rtEm(r) { const pk = this.rowKey(r), L = this.rtStu(r).map((s) => Object.assign({ id: s.stu }, s));
     return { id: 'rtstu', pk, t: r.cls + ' 이번 주', unit: '명', kinds: ['list'], rows: () => L, key: (x) => x.id, none: '이 클래스에 학생이 없습니다',

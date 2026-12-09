@@ -2240,6 +2240,7 @@ class Component extends DCLogic {
     if (!this._tfRO && typeof ResizeObserver !== 'undefined') { this._tfRO = new ResizeObserver(() => this.tabsFit()); this._tfRO.observe(tl); }
   }
   // 보조창 머리 상태 배지: 제목 + 간격 + 배지 전체가 한 줄에 들어가면 전체, 아니면 원(점)만 — 중간 크기 없음(대표 261210)
+  asideTab(r, i) { const k = this.rows().findIndex((x) => this.sk(x) === this.sk(r)); this.setState(Object.assign({ aside: true, none: false, dtab: i }, k >= 0 ? { row: k } : {})); }   /* 개수 · 요약 칸 = 보조창 그 탭 입구(규칙 '메뉴 검토 판단 기준' 4) */
   abFit() {
     if (typeof document === 'undefined') return;
     document.querySelectorAll('[data-abadge]').forEach((b) => {
