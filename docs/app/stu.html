@@ -4784,6 +4784,7 @@ html[data-mo-grid] #out>div:first-child{transition:grid-template-columns .22s ${
 
   /* ── 입구(로그인·관 고르기) 다시 그릴 때 카드가 차례로 ── */
   function gateEnter(root) {
+    root.querySelectorAll('.g-ph.on').forEach(n => n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: E_OUT }));   /* 파랑 바탕 → 사진이 딱 끊기지 않고 나타남(대표 261210 깜빡임) */
     const items = root.querySelectorAll('.g-col>*, .g-aca, .g-pitch>*, .g-stats>*');
     [...items].slice(0, 16).forEach((n, i) => n.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
       { duration: 260, delay: Math.min(i, 8) * 25, easing: E_OUT, fill: 'backwards' }));
