@@ -176,6 +176,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .rcp td{padding:8px 4px;border-bottom:1px solid var(--ln)}.rcp td:first-child{color:var(--tx2);width:96px}
 .btn{display:flex;align-items:center;justify-content:center;width:100%;height:44px;border:1px solid var(--ln2);border-radius:10px;font-size:14px;font-weight:700;margin-top:12px;color:var(--tx);text-decoration:none}
 @media print{.hd,.back,.noprint{display:none!important}#app{box-shadow:none!important;max-width:none}body{background:#fff}}
+.doc p{margin:0 0 4px}.doc p:last-child{margin-bottom:0}
+.doc .d1{font-size:15px;font-weight:700;margin:6px 0 4px}.doc .d2{font-size:14px;font-weight:700;margin:4px 0 2px}
+.doc ul,.doc ol{margin:0 0 4px;padding-left:20px}.doc li{font-size:13px;line-height:1.6}
+.doc .todo{display:flex;gap:6px}.doc .todo.c span{text-decoration:line-through;color:var(--tx3)}
+.doc blockquote{margin:4px 0;padding:2px 0 2px 10px;border-left:3px solid var(--ln2);color:var(--tx2)}
+.doc .call{background:var(--bg);border-radius:8px;padding:8px 10px;margin:4px 0}
+.doc hr{border:0;border-top:1px solid var(--ln);margin:8px 0}
+.doc a{color:var(--bd)}
 </style>
 </head>
 <body>
@@ -222,6 +230,62 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   var CHEV = '<svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3" fill="none" stroke="#6B6962" stroke-width="1.4" stroke-linecap="round"/></svg>';
   var CHEU = '<svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 6.5l3-3 3 3" fill="none" stroke="#6B6962" stroke-width="1.4" stroke-linecap="round"/></svg>';
   var MENU = '<svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 5h12M3 9h12M3 13h12" stroke="#6B6962" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+  // ---------- 글 칸(공용 편집기 hada-doc 값) 읽기 전용 — 블록 배열 [{t, h, c?}] 또는 마크다운 글(HadaDocMd와 같은 줄 머리) ----------
+  // 서버 글은 허용한 서식(굵게 · 기울임 · 밑줄 · 취소선 · https 링크 · 채움 칸 글자)만 남기고 모두 글자로.
+  var KEEP = { B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', S: 's', DEL: 's', STRIKE: 's', BR: 'br' };
+  function clean(html) {
+    var t = document.createElement('template'); t.innerHTML = String(html == null ? '' : html);
+    function walk(n) {
+      var o = '';
+      n.childNodes.forEach(function (c) {
+        if (c.nodeType === 3) { o += esc(c.nodeValue); return; }
+        if (c.nodeType !== 1) return;
+        var tag = c.tagName, k = KEEP[tag];
+        if (k === 'br') o += '<br>';
+        else if (k) o += '<' + k + '>' + walk(c) + '</' + k + '>';
+        else if (tag === 'A' && /^https:\/\//i.test(c.getAttribute('href') || '')) o += '<a href="' + esc(c.getAttribute('href')) + '" target="_blank" rel="noopener noreferrer">' + walk(c) + '</a>';
+        else if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEMPLATE') return;
+        else o += walk(c);
+      });
+      return o;
+    }
+    return walk(t.content);
+  }
+  function mdBlocks(md) {
+    var inl = function (x) { return esc(x).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>'); };
+    return String(md).split('\n').map(function (ln) {
+      var t = ln.replace(/\s+$/, ''), m;
+      if (/^---+$/.test(t.trim())) return { t: 'hr' };
+      if ((m = /^#{2,3} (.*)$/.exec(t))) return { t: 'h2', h: inl(m[1]) };
+      if ((m = /^# (.*)$/.exec(t))) return { t: 'h1', h: inl(m[1]) };
+      if ((m = /^[-*] (.*)$/.exec(t))) return { t: 'ul', h: inl(m[1]) };
+      if ((m = /^\d+[.)] (.*)$/.exec(t))) return { t: 'ol', h: inl(m[1]) };
+      if ((m = /^\[( |x|X)?\] (.*)$/.exec(t))) return { t: 'todo', h: inl(m[2]), c: !!(m[1] && m[1].trim()) };
+      if ((m = /^> (.*)$/.exec(t))) return { t: 'quote', h: inl(m[1]) };
+      return { t: 'p', h: inl(t) };
+    });
+  }
+  function docHtml(v) {
+    if (v == null || v === '') return '';
+    var B = Array.isArray(v) ? v : typeof v === 'string' ? mdBlocks(v) : [], o = '', list = '';
+    function close() { if (list) { o += '</' + list + '>'; list = ''; } }
+    B.forEach(function (b) {
+      if (!b || typeof b !== 'object') return;
+      var h = Array.isArray(v) ? clean(b.h) : (b.h || ''), t = b.t;
+      if (t === 'ul' || t === 'ol') { if (list !== t) { close(); o += '<' + t + '>'; list = t; } o += '<li>' + h + '</li>'; return; }
+      close();
+      if (t === 'h1') o += '<p class="d1">' + h + '</p>';
+      else if (t === 'h2') o += '<p class="d2">' + h + '</p>';
+      else if (t === 'todo') o += '<p class="todo' + (b.c ? ' c' : '') + '">' + (b.c ? '☑' : '☐') + '<span>' + h + '</span></p>';
+      else if (t === 'quote') o += '<blockquote>' + h + '</blockquote>';
+      else if (t === 'call') o += '<div class="call">' + h + '</div>';
+      else if (t === 'hr') o += '<hr>';
+      else o += '<p>' + (h || '&nbsp;') + '</p>';
+    });
+    close();
+    return '<div class="doc">' + o + '</div>';
+  }
 
   // ---------- 서버 ----------
   function call(body) {
@@ -289,8 +353,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   }
   function notes(r) {
     var h = '';
-    if (r.class_memo) h += '<div class="nc"><div class="who"><span class="mk g">반 전체</span>' + esc(r.class) + '</div><p>' + esc(r.class_memo) + '</p></div>';
-    if (r.memo) h += '<div class="nc"><div class="who"><span class="mk">' + esc(r.student || S.student) + ' 학생</span></div><p>' + esc(r.memo) + '</p></div>';
+    if (r.class_memo) h += '<div class="nc"><div class="who"><span class="mk g">반 전체</span>' + esc(r.class) + '</div>' + docHtml(r.class_memo) + '</div>';
+    if (r.memo) h += '<div class="nc"><div class="who"><span class="mk">' + esc(r.student || S.student) + ' 학생</span></div>' + docHtml(r.memo) + '</div>';
     return h ? h + '<div class="gap"></div>' : '';
   }
   function resTag(v, big) {
@@ -564,15 +628,15 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     if (!L) h += '<div class="emp" style="margin-top:12px">이 달 가정통신문은 아직 보내지 않았어요<div>보내면 알림톡으로 알려 드려요</div></div>';
     else {
       h += sentHtml(L);
-      if (L.memo || L.body) h += '<div class="nc"><div class="who"><span class="mk g">안내</span></div>' + (L.memo ? '<p class="h">' + esc(L.memo) + '</p>' : '') + (L.body ? '<p>' + esc(L.body) + '</p>' : '') + '</div><div class="gap"></div>';
+      if (L.memo || L.body) h += '<div class="nc"><div class="who"><span class="mk g">안내</span></div>' + (L.memo ? '<p class="h">' + esc(L.memo) + '</p>' : '') + (L.body ? docHtml(L.body) : '') + '</div><div class="gap"></div>';
       var ev = L.events || [], pa = L.pauses || [];
       h += '<div class="sh">' + (+p[1]) + '월 일정<i>' + (ev.length + pa.length) + '건</i></div>';
       if (!ev.length && !pa.length) h += '<div class="emp">이 달 일정이 없어요</div>';
       else h += letterCal(j.month, ev, pa) + '<div class="dgs" style="margin-bottom:16px">' + letterRows(ev, pa) + '</div>';
-      if (L.note) h += '<div class="nc"><div class="who"><span class="mk">' + esc(L.student || S.student) + ' 학생</span>학생 안내</div><p>' + esc(L.note) + '</p></div><div class="gap"></div>';
+      if (L.note) h += '<div class="nc"><div class="who"><span class="mk">' + esc(L.student || S.student) + ' 학생</span>학생 안내</div>' + docHtml(L.note) + '</div><div class="gap"></div>';
     }
     if ((j.plans || []).length) h += '<div class="sh">' + (+p[1]) + '월 학습계획<i>반마다</i></div><div class="ls">' + j.plans.map(function (x) {
-      return '<div class="li"><span class="chip">' + esc(String(x.class || '').replace(/^중\d\s*/, '').slice(0, 1)) + '</span><div class="m"><b>' + esc(x.class) + '</b><div style="white-space:pre-wrap">' + esc(x.memo) + '</div></div></div>';
+      return '<div class="li"><span class="chip">' + esc(String(x.class || '').replace(/^중\d\s*/, '').slice(0, 1)) + '</span><div class="m"><b>' + esc(x.class) + '</b><div>' + docHtml(x.memo) + '</div></div></div>';
     }).join('') + '</div>';
     return h;
   }
