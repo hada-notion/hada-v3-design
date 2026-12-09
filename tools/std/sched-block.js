@@ -1,6 +1,6 @@
   // ○일정 — 표준 캘린더 페이지(261209 공통틀표): 기본 틀 + 공용 표(처음 보기 = 캘린더 · 월간) + 일정 명세. 데이터 = 예시 + 브라우저 저장(lx)
   SPEC() { return this._spec || (this._spec = {
-    noun: '일정', unit: '개', tn: '일정', aside: { label: '일정 상세 서랍', head: (r) => ({ info: [r.kind, r.date + (r.end ? ' – ' + r.end : ''), r.st ? r.st + '–' + r.et : ''] }), blocks: (r, c) => ({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 1) }) },   // 보조창 = 공용 틀(그림 없음)
+    noun: '일정', unit: '개', tn: '일정', aside: { label: '일정 상세 서랍', tabs: ['정보', '같은 달'], em: (r, c, tab) => (tab === '같은 달' ? this.schEm(r) : null), head: (r) => ({ info: [r.kind, r.date + (r.end ? ' – ' + r.end : ''), r.st ? r.st + '–' + r.et : ''] }), blocks: (r, c) => ({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 1) }) },   // 보조창 = 공용 틀(그림 없음)
     view: 3,   // 처음 보기 = 캘린더
     cal: { '날짜': '날짜', '끝날': '끝 날', '시작': '시작', '끝': '끝', '일시': '일시', '종류': '종류', view: 2 },   /* 캘린더: 날짜 칸(필수) · 끝 날(여러 날 = 막대) · 시작 · 끝(시간 칸) · 종류(범례) · 처음 모양 = 월간 */
     noAll: true,   /* 처음 탭 = 전체(캘린더는 지난 일정도 같이 봄) */
@@ -77,4 +77,12 @@
     if (e.when !== o.when && !W) { this.setState({ ed: null }); this.flash('일시에 날짜가 없습니다 · 예: 2026.12.12 14:00–15:30'); return; }
     LX.ed = Object.assign({}, LX.ed || {}, { [e.key]: { name: String(e.name).trim(), kind: e.kind, date: dt.date, end: dt.end, st: dt.st, et: dt.et, place: e.place, who: e.who } });
     this.setState({ lx: LX, ed: null }); this.notice(String(e.name).trim() + ' 일정을 저장했습니다', before); }
+  // 보조창 '같은 달' = 일정 표를 이 일정의 달로 거른 끼워 넣는 보기(작은 캘린더 · 목록), 캘린더는 이 일정 날에서 엶
+  schEm(r) { const pk = this.rowKey(r), d0 = String(r.date || '').replace(/\./g, '-'), ym = d0.slice(0, 7), dd = (x) => String(x.date || '').replace(/\./g, '-'), KC = { '수업': '#2349A3', '학원': '#1E6B3A', '학사': '#8A4A0B', '할 일': '#6B6962' };
+    const L = this.schData().filter((x) => dd(x).slice(0, 7) === ym || (x.end && String(x.end || '').replace(/\./g, '-').slice(0, 7) >= ym && dd(x).slice(0, 7) <= ym)).sort((a, b) => (dd(a) < dd(b) ? -1 : 1));
+    return { id: 'schmon', pk, base: d0 || undefined, t: (+ym.slice(5, 7) || '') + '월 일정', unit: '개', kinds: ['cal', 'list'], rows: () => L, key: (x) => this.rowKey(x), none: '이달 일정이 없습니다',
+      line: (x) => ({ t: x.name, s: [x.kind, (+dd(x).slice(5, 7)) + '/' + (+dd(x).slice(8, 10)) + (x.end ? ' – ' + (+String(x.end || '').replace(/\./g, '-').slice(5, 7)) + '/' + (+String(x.end || '').replace(/\./g, '-').slice(8, 10)) : ''), x.st ? x.st + '–' + x.et : ''].filter(Boolean).join(' · '), dot: KC[x.kind] || '#6B6962' }),
+      date: (x) => dd(x), dot: (x) => KC[x.kind] || '#6B6962', leg: Object.keys(KC).map((t) => ({ t, c: KC[t] })),
+      detail: (x) => [['일정', x.name], ['종류', x.kind], ['날짜', x.date + (x.end ? ' – ' + x.end : ''), !!x.em], ['시간', x.st ? x.st + '–' + x.et : ''], ['장소', x.place], ['대상', x.who]],
+      add: { t: '일정 추가', go: () => this.emAdd('schmon', pk, { date: r.date, kind: r.kind }) }, perm: { add: true, edit: true }, note: '여러 날 일정은 시작 날에 점이 찍힙니다.' }; }
   // ●일정

@@ -1,6 +1,6 @@
   // ○진도 — 표준 페이지(261209 공통틀표): 기본 틀 + 공용 표(처음 보기 = 목록, 값 막대 = 진도율 퍼센트) + 진도 명세. 데이터 = 예시 + 브라우저 저장(lx)
   SPEC() { return this._spec || (this._spec = {
-    noun: '진도', unit: '건', tn: '학생', aside: { label: '진도 상세 서랍', head: (r) => ({ info: [r.cls, r.book] }), blocks: (r, c) => this.progBlocks(r, c) },   // 제목 열 = 학생(같은 학생이 교재마다 한 줄)
+    noun: '진도', unit: '건', tn: '학생', aside: { label: '진도 상세 서랍', tabs: ['정보', '이 학생 진도'], em: (r, c, tab) => (tab === '이 학생 진도' ? this.progEm(r) : null), head: (r) => ({ info: [r.cls, r.book] }), blocks: (r, c) => this.progBlocks(r, c) },   // 제목 열 = 학생(같은 학생이 교재마다 한 줄)
     view: 2, cardAr: 1,   // 처음 보기 = 목록
     tabs: [
       { label: '진행 중', status: '진행 중', color: '#1E6B3A', empty: { add: true } },
@@ -70,4 +70,12 @@
   // 보조창 블록 = 공용 부품: 속성 묶음(기본 정보 — 열 전부, 누르면 표 칸 고치기)
   progBlocks(r, c) { const P = this.SPEC();
     return { secs: this.asSecs([{ title: '기본 정보', rows: P.cols.filter((col) => col.name !== P.tn).map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 1) }; }
+  // 보조창 '이 학생 진도' = 진도 표를 이 학생으로 거른 끼워 넣는 보기(차트 = 진도율 · 목록)
+  progEm(r) { const pk = this.rowKey(r), L = this.progData().filter((x) => x.stu === r.stu), pc = (x) => Math.round((x.rate || 0) * 100) + '%', SC = { '진행 중': '#1E6B3A', '다음': '#2349A3', '끝남': '#6B6962' };
+    return { id: 'progstu', pk, t: (r.stu || '학생') + ' 진도', unit: '권', kinds: ['chart', 'list', 'table'], rows: () => L, key: (x) => this.rowKey(x), none: '진도가 없습니다',
+      line: (x) => ({ t: x.book || '교재 없음', s: [x.cls, x.unit].filter(Boolean).join(' · '), b: x.status, bBg: (SC[x.status] || '#6B6962') + '1F', bInk: SC[x.status] || '#6B6962', dot: SC[x.status] }),
+      bar: (x) => ({ t: x.book || '교재 없음', s: [x.cls, x.unit, x.status].filter(Boolean).join(' · '), v: x.rate || 0, lab: pc(x) }),
+      cols: [{ h: '교재', v: (x) => x.book }, { h: '진도율', v: pc, w: '64px' }, { h: '상태', v: (x) => x.status, w: '64px', hide: 1 }, { h: '클래스', v: (x) => x.cls, hide: 2 }],
+      detail: (x) => [['학생', x.stu, !!x.em], ['클래스', x.cls, !!x.em], ['교재', x.book], ['현재 단원', x.unit], ['진도율', pc(x)], ['진도 방식', x.how], ['상태', x.status]],
+      add: { t: '진도 추가', go: () => this.emAdd('progstu', pk, { stu: r.stu, name: r.stu, cls: r.cls }) }, perm: { add: true, edit: true } }; }
   // ●진도

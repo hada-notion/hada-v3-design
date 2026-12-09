@@ -3,7 +3,7 @@
   //   고치기 = 그 반 담당 강사 · 조교(실장 읽기) — 예시는 다른 선생님 반 한 줄을 읽기 전용으로 보여 줌. 출결 줄은 여기서 만들지 않음(수업에 학생이 들어오면 생김)
   SPEC() { return this._spec || (this._spec = {
     noun: '출결', unit: '명', tn: '학생',
-    aside: { label: '출결 상세 서랍', head: (r) => ({ info: [r.lesson, r.date, r.att || '미체크'] }), blocks: (r, c) => ({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 1) }) },
+    aside: { label: '출결 상세 서랍', tabs: ['정보', '이 학생 출결'], em: (r, c, tab) => (tab === '이 학생 출결' ? this.attEm(r) : null), head: (r) => ({ info: [r.lesson, r.date, r.att || '미체크'] }), blocks: (r, c) => ({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 1) }) },
     view: 6,   // 처음 보기 = 체크
     group: ['수업'],   // 처음 묶음 = 수업별(묶음 제목 오른쪽에 그 수업 합계)
     noAll: true,
@@ -65,4 +65,12 @@
     const before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), ok = ['', '출석', '지각', '결석'].includes(e.att) ? e.att : (r ? r.att : '');
     LX.ed = Object.assign({}, LX.ed || {}, { [e.key]: Object.assign({}, (LX.ed || {})[e.key] || {}, { att: ok, memo: e.memo }) });
     this.setState({ lx: LX, ed: null }); this.notice(String(e.name).trim() + ' 출결을 저장했습니다', before); }
+  // 보조창 '이 학생 출결' = 출결 표를 이 학생으로 거른 끼워 넣는 보기(체크 · 캘린더), 값 넣기 = 표와 같은 hooks.ckSet, 권한 = 줄의 mine(배정 반만)
+  attEm(r) { const pk = this.rowKey(r), dd = (x) => String(x.date || '').replace(/\./g, '-'), ST = this.attSt(), AC = {}; ST.forEach((s) => { AC[s.v] = s.c[1]; });
+    const L = this.attData().filter((x) => x.name === r.name).sort((a, b) => (dd(a) < dd(b) ? 1 : dd(a) > dd(b) ? -1 : (a.s || 0) - (b.s || 0)));
+    return { id: 'attstu', pk, base: dd(r) || undefined, t: (r.name || '학생') + ' 출결', unit: '회', kinds: ['check', 'cal'], rows: () => L, key: (x) => this.rowKey(x), none: '출결이 없습니다',
+      line: (x) => { const ls = String(x.lesson || '').replace(/^\S+\s/, '').split(' · '); return { t: (+dd(x).slice(5, 7)) + '/' + (+dd(x).slice(8, 10)) + ' ' + (ls[0] || ''), s: [ls.slice(1).join(' · '), x.mk ? '보강' : '', x.memo].filter(Boolean).join(' · '), dot: AC[x.att] || '#CFCCC5' }; },
+      check: { t: '출결', opts: ST.map((s) => [s.v, s.c[1]]), get: (x) => x.att, set: (x, v) => this.HK().ckSet([x], { '출결': v }), can: (x) => x.mine !== false },
+      date: (x) => dd(x), dot: (x) => AC[x.att] || '#CFCCC5', leg: ST.map((s) => ({ t: s.v, c: s.c[1] })).concat([{ t: '미체크', c: '#CFCCC5' }]),
+      detail: (x) => [['학생', x.name], ['수업', x.lesson], ['날짜', x.date], ['메모', x.memo]], perm: { add: false, edit: true }, note: '다른 강사 반 줄은 흐리게 — 배정 반 강사 · 조교만 고칩니다.' }; }
   // ●출결
