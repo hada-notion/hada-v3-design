@@ -25,6 +25,7 @@ const CASES = [
   // 다른 눈(checker) 지적 시험 — 숨김 · 반 하나 · 특수문자 · 겹치는 일정 · 요청 한도 · 꺼진 보고서 링크
   { name: '14-edge', q: 't=edge', has: ['! 지각', '<img src=x onerror=alert(1)> 꺾쇠 & "따옴표"', '학습준비'], not: ['학습결과', '테스트', 'undefined'], domNot: ['<img', 'class="pick'] },
   { name: '15-edge-letter', q: 't=edge&open=letter-2026-12', has: ['<img src=x onerror=alert(1)>특강', '중2 영어 클리닉 휴원'], not: ['undefined'], domNot: ['<img'], count: ['class="bar" style="top:', 5] },
+  { name: '25-doc', q: 't=edge&open=letter-2026-12', has: ['보충 수업 안내', '굵게 쓴 글', '좋은 링크', '나쁜 링크', '첫째 줄', '준비물 챙기기', '기말 총정리'], not: ['undefined'], domNot: ['<img', 'javascript:', 'alert(1)</'], count: ['<li>', 4] },
   { name: '16-busy', q: `t=busy&open=report-${id(27)}`.replace('open=report-' + id(27), ''), has: ['일부를 못 불러왔어요'], not: ['undefined'] },
   { name: '18-zero', q: `open=report-${id(28)}`, has: ['내준 과제 없음', '2026년 9월'], not: ['undefined', 'NaN'] },
   // 수강료 · 영수증(feeView · receiptView) · 판 39 값이 없는 옛 보고서
