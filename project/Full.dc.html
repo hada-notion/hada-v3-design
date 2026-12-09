@@ -705,7 +705,7 @@ class Component extends DCLogic {
 
   // 사이드 메뉴 값(메뉴 3판, 대표 261209 — 원본 = 과제 261209-메뉴DB대조 / 결과 / sidebar-v3.html): 레일 · 서브 메뉴 · 경로 · 제목.
   //   기준정보 묶음 = 다른 메뉴에 사는 칸의 링크 모음 — 아이콘 대신 번호, 오른쪽 회색 = 그 칸의 자리(묶음 이름), 아래 안내. 레일의 기준정보에 새 점
-  frSide(menu, RI, rs0, ss0, accent, live) {
+  frSide(menu, RI, rs0, ss0, accent, live) { this._frMenu = menu;   /* 메뉴 이름 → 자리(표가 서버 go.menu 이름을 찾을 때 menuGo) */
     const BI = menu.findIndex(([g]) => g === '기준정보'), rs = Math.min(Math.max(0, rs0), menu.length - 1), subs = menu[rs][1], ss = Math.min(Math.max(0, ss0), subs.length - 1), inBase = rs === BI;
     const home = (nm) => { const g = menu.find(([x, its], i) => i !== BI && its.some(([n]) => n === nm)); return g ? g[0] : ''; };
     return {

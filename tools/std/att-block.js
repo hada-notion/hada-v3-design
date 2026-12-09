@@ -11,7 +11,8 @@
       { label: '오늘', status: '오늘', color: '#2F4FA8', empty: { how: '오늘 수업에 학생이 들어오면 출결 줄이 생깁니다', go: [{ menu: [3, 2], label: '수업 일정에서 학생 넣기' }] } },
       { label: '지난', status: '지난', color: '#6B6962', empty: { how: '지난 수업 출결이 여기로 옵니다', go: [{ tab: '오늘', label: '오늘 출결 보러 가기' }] } }],
     manual: { label: '출결 매뉴얼', at: [8, 1] },
-    noAdd: '출결은 수업에서 생깁니다 — 수업에 학생을 넣으면 출결 줄이 생깁니다', addGo: { menu: [3, 2], label: '수업 일정에서 만들기' },   // 만들기 불가 메뉴(대표 261209 가는 곳 단추)
+    perm: { make: { v: '불가', why: '출결은 수업에서 생깁니다 — 수업에 학생을 넣으면 출결 줄이 생깁니다', go: { label: '수업 일정에서 만들기 →', menu: ['수업', '수업 일정'] } },   // 서버 32판 tables 답 꼴 그대로(예시 = 강사 · attendances) — 실제는 로그인한 사람마다 서버가 줌
+      edit: { v: '일부', why: '맡은 반 출결만 고칩니다' }, trash: { v: '불가', why: '출결은 지우지 않습니다 — 결석이나 미체크로 바꿉니다' }, trashKind: 'none' },
     addTip: '출결은 수업에서 생깁니다', mvText: '출결은 수업에서 생깁니다', cardNote: '출결 상태 색 표지',
     rows: () => this.attData(),
     cover: (r) => (this.attSt().find((s) => s.v === r.att) || { c: ['#EFEEEB', '#4A4842'] }).c.slice(0, 2),

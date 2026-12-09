@@ -1282,7 +1282,7 @@ class Component extends DCLogic {
 
   // 사이드 메뉴 값(메뉴 3판, 대표 261209 — 원본 = 과제 261209-메뉴DB대조 / 결과 / sidebar-v3.html): 레일 · 서브 메뉴 · 경로 · 제목.
   //   기준정보 묶음 = 다른 메뉴에 사는 칸의 링크 모음 — 아이콘 대신 번호, 오른쪽 회색 = 그 칸의 자리(묶음 이름), 아래 안내. 레일의 기준정보에 새 점
-  frSide(menu, RI, rs0, ss0, accent, live) {
+  frSide(menu, RI, rs0, ss0, accent, live) { this._frMenu = menu;   /* 메뉴 이름 → 자리(표가 서버 go.menu 이름을 찾을 때 menuGo) */
     const BI = menu.findIndex(([g]) => g === '기준정보'), rs = Math.min(Math.max(0, rs0), menu.length - 1), subs = menu[rs][1], ss = Math.min(Math.max(0, ss0), subs.length - 1), inBase = rs === BI;
     const home = (nm) => { const g = menu.find(([x, its], i) => i !== BI && its.some(([n]) => n === nm)); return g ? g[0] : ''; };
     return {
@@ -1660,7 +1660,7 @@ class Component extends DCLogic {
     const setV = (o) => this.setCfg({ vw: Object.assign({}, this.cfgOf().vw, o) });
     const sow = (d) => { const back = VW.cws === 1 ? (d.getDay() + 6) % 7 : d.getDay(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() - back); };
     const f2 = (n) => (n < 10 ? '0' : '') + n, ymd = (d) => d.getFullYear() + '.' + f2(d.getMonth() + 1) + '.' + f2(d.getDate());
-    const v = { calRo: this.SPEC().noEdit || C.move === false ? '1' : '0', calOn: true, calIsList: cv === 0, calIsWeek: cv === 1, calIsMonth: cv === 2, calIsYear: cv === 3 };
+    const v = { calRo: this.editNo() || C.move === false ? '1' : '0', calOn: true, calIsList: cv === 0, calIsWeek: cv === 1, calIsMonth: cv === 2, calIsYear: cv === 3 };
     v.calViews = ['목록', '주간', '월간', '연간'].map((l, i) => ({ label: l, on: i === cv, bg: i === cv ? '#E8EDF8' : '#FFFFFF', ink: i === cv ? accent : '#2E2D29', wt: i === cv ? 700 : 500, bd: i === cv ? 'none' : 'inset 0 0 0 1px #E3E1DC', pick: () => setV({ cv: i }) }));
     { const seen = {}; v.calLegend = EVall.filter((e) => e.kind && !seen[e.kind] && (seen[e.kind] = 1)).map((e) => { const off = HKd.includes(e.kind); return { t: e.kind, bg: e.bg, ink: e.ink, dot: e.ink, op: off ? 0.4 : 1, td: off ? 'line-through' : 'none', on: off ? 'false' : 'true', tip: e.kind + (off ? ' 보이기' : ' 숨기기'), pick: () => { const F = this.cfgOf(), L = this.nvw(F.vw).chk || []; this.setCfg({ vw: Object.assign({}, F.vw, { chk: L.includes(e.kind) ? L.filter((x) => x !== e.kind) : L.concat([e.kind]) }) }); } }; }); }
     /* 주간: 시간 칸(시간 단위 확대 = 60 · 30 · 15 · 10 · 5분), 보이는 요일 1 · 5 · 7 */
@@ -1722,7 +1722,7 @@ class Component extends DCLogic {
     for (const el of L) { const c = el && el.closest ? el.closest('[data-day]') : null; if (!c || c.getAttribute('data-day') === '') continue; const o = +c.getAttribute('data-day');
       if (c.getAttribute('data-tgrid')) { const rc = c.getBoundingClientRect(), h0 = +c.getAttribute('data-h0'), h1 = +c.getAttribute('data-h1'); return { o, t: h0 + (y - rc.top) / (rc.height || 1) * (h1 - h0) }; }
       return { o, ad: c.getAttribute('data-ad') === '1' }; } return null; }
-  calDown(e, r, kind) { if (this.SPEC().noEdit || (this.SPEC().cal || {}).move === false) return;   /* 고칠 수 없는 캘린더(명세 noEdit · cal.move false) = 끌기 · 늘리기 없음, 누르면 보조창만 */
+  calDown(e, r, kind) { if (this.editNo() || (this.SPEC().cal || {}).move === false) return;   /* 고칠 수 없는 캘린더(명세 noEdit · cal.move false) = 끌기 · 늘리기 없음, 누르면 보조창만 */
       /* kind: 없음 = 옮기기 · rs/re = 머리/끝 날 · ts/te = 시작/끝 시각 */   /* 일정 끌어 옮기기(대표 261209): 날짜 칸에 놓으면 날짜(여러 날은 길이 그대로), 주간 시간 칸에 놓으면 날짜 · 시간(시간 단위로 맞춤), 시간 없음 줄에 놓으면 하루 종일. 5px 넘게 움직여야 끌기(그냥 누르면 보조창) */
     if (!e || (e.button != null && e.button !== 0) || typeof window === 'undefined') return; const S = this.state; if (S.ed || S.nwId) return;
     const C = this.SPEC().cal || {}, at = (c) => (c ? this.attrText(r, c) : ''), d0 = this.dParse(at(C['날짜'])); if (!d0) return; const g = this.calHit(e.clientX, e.clientY); if (!g) return;
@@ -1767,7 +1767,7 @@ class Component extends DCLogic {
   delKey(e) {   /* Delete · Backspace = 보조창에 열린 줄(표에서 체크한 줄이 있으면 그 줄들) 휴지통으로, 알림에서 되돌리기(대표 261209) */
     if (!e || (e.key !== 'Delete' && e.key !== 'Backspace') || e.ctrlKey || e.metaKey || e.altKey) return false; const t = e.target; if (t && t.closest && t.closest('input,textarea,select,[contenteditable]')) return false;
     const S = this.state, D = this.rows(); if (S.none || S.aside === false || S.nwId) return false; const sel = Object.keys(S.sel || {}), names = sel.length ? D.filter((r) => (S.sel || {})[this.sk(r)]) : (D[S.row] ? [D[S.row]] : []); if (!names.length || !names[0].name) return false;
-    if (this.SPEC().noEdit) { this.flash(this.SPEC().noEdit === true ? '여기서는 지울 수 없습니다' : this.SPEC().noEdit); return true; } this.setState({ cm: null }); this.libAct('del', names); return true; }
+    if (this.trashNo()) { this.flash(this.trashNo()); return true; } this.setState({ cm: null }); this.libAct('del', names); return true; }
   calAddOk(quiet) {   /* 빈 곳에서 만들기 규칙 = 표의 [+ 추가]와 같음(대표 261209): 메뉴가 추가 불가(명세 noAdd) → 안 만들고 안내 · 추가 중 → 저장 먼저 · 이 탭만 불가 → 추가되는 탭으로 옮겨 만들고 알림 */
     const P = this.SPEC(); if (P.noAdd || !this.HK().addRow) { if (!quiet) this.flash(P.noAdd || (P.noun + '은 여기서 만들지 않습니다')); return false; }
     if (this.addBusy && this.addBusy()) { if (!quiet && this.nwFlash) this.nwFlash(); return false; } return true; }
@@ -1811,7 +1811,7 @@ class Component extends DCLogic {
   ckRo2(w) { const c = String(w || '').charCodeAt(String(w || '').length - 1) - 0xAC00; if (!(c >= 0 && c <= 11171)) return '로'; const j = c % 28; return j === 0 || j === 8 ? '로' : '으로'; }   /* 조사 '(으)로' — 받침 없음 · ㄹ = 로 */
   ckIcon() { return 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'; }   /* 체크 보기 모양(보기 방식 · 레이아웃 단추) */
   ckBulk() { const C = this.SPEC().check || {}, ST = C.states || []; if (C.bulk === false) return null; if (C.bulk) return C.bulk; return ST[0] ? { label: '모두 ' + ST[0].v, to: ST[0].v } : null; }   /* 일괄 = 명세 bulk{label, to} · 없으면 첫 상태(목표 — 출결 출석 · 할 일 완료) · false면 없음(수납처럼 위험한 화면) */
-  ckRo(r) { const P = this.SPEC(), C = P.check || {}, col = (P.cols || []).concat(P.xcols || []).find((c) => c.name === C.col) || {}; if (P.noEdit) return P.noEdit === true ? '읽기 전용' : P.noEdit; if (!col.key) return '자동 칸이라 여기서 고치지 않습니다'; const w = C.can ? C.can(r) : true; return w === true || w == null || w === '' ? '' : (typeof w === 'string' ? w : '읽기 전용'); }   /* 고칠 수 없는 줄 = 칩만(R4 · 서버 권한 '고치기 불가 · 일부') */
+  ckRo(r) { const P = this.SPEC(), C = P.check || {}, col = (P.cols || []).concat(P.xcols || []).find((c) => c.name === C.col) || {}; if (this.editNo()) return this.editNo(); if (!col.key) return '자동 칸이라 여기서 고치지 않습니다'; const w = C.can ? C.can(r) : true; return w === true || w == null || w === '' ? '' : (typeof w === 'string' ? w : '읽기 전용'); }   /* 고칠 수 없는 줄 = 칩만(R4 · 서버 권한 '고치기 불가 · 일부') */
   ckView(TB, act, CF, visA, gl, base) {
     const S = this.state, P = this.SPEC(), C = P.check, ST = C.states || [], NONE = ['#EFEEEB', '#4A4842'], nL = gl.length, one = ST.length === 1, noneT = C.none || '미체크';
     const AC = (P.cols || []).concat(P.xcols || []), mc = C.memo ? AC.find((c) => c.name === C.memo) : null, valOf = (r) => this.attrText(r, C.col) || '', stOf = (v) => ST.find((x) => x.v === v);
@@ -2143,6 +2143,7 @@ class Component extends DCLogic {
   ceOpen(e, r, a, init) {
     const S = this.state;
     if (r.draft || (S.nwId && r.nid === S.nwId)) return false;
+    if (this.editNo()) { this.flash(this.editNo()); return false; }   /* 고치기 불가(권한 edit 불가 · noEdit) = 칸 입력창 없음, 이유만 */
     if (this.fType(a) === 'img') { this.imgPick(r); return false; }   /* 그림 칸 = 그림 고르기 */
     const k = this.cellKey(r, a); if (!k) { this.notice("'" + a + "' 칸은 오른쪽 보조창에서 고칩니다"); return false; }
     if (S.ed && S.ed.key !== this.rowKey(r) && this.edDirty()) { this.notice('보조창에서 고치던 것을 먼저 저장하거나 취소하세요'); return false; }
@@ -2369,7 +2370,16 @@ class Component extends DCLogic {
   TLabel(i) { return (this.TL()[i] || [''])[0]; }
   // 빈 보기 약속(대표 261208 "각 메뉴페이지의 각 보기에서 데이터가 비어있을때 그런 정보를 양식에 맞게"): 명세 tabs[].empty = { add, how, go[] } 하나
   //   add = 이 탭에서 추가 됨([+ 새로 만들기]) · how = 이 탭에 줄이 생기는 법 · go = 하러 갈 일 단추 [{tab, label} | {menu:[rs,ss], label}] — 없으면 추가 되는 탭. 전체 탭은 늘 add. 표 · 카드 보기가 같은 값을 읽음
-  makeOf() { const P = this.SPEC(), no = P.noAdd; return { ok: !no, why: no ? (typeof no === 'string' ? no : P.noun + '은 여기서 만들지 않습니다') : '', go: (no && P.addGo) || null }; }   /* 이 메뉴에서 만들 수 있나(서버 make 값이 오면 여기로 · 대표 261209 "만들기 불가 = 가는 곳 단추") — noAdd = 이유 글, addGo = { menu: [rs, ss], label } */
+  permOf() {   /* 이 사람 · 이 표 권한(서버 32판 tables 답 꼴 {make, edit, trash, read: {v, why, go?}, trashKind, cascade} — 명세 perm에 그대로, 없으면 옛 noAdd · addGo · noEdit에서) · v = 가능 | 일부 | 불가. 일부 = 고치기 단추는 두고 서버 거절 문구를 그대로 보임 */
+    const P = this.SPEC(), Q = P.perm || {}, f = (x) => (x ? { v: x.v || '가능', why: x.why || '', go: x.go || null } : null), N = P.noun || '줄';
+    return { make: f(Q.make) || (P.noAdd ? { v: '불가', why: typeof P.noAdd === 'string' ? P.noAdd : N + this.josa(N, '은', '는') + ' 여기서 만들지 않습니다', go: P.addGo || null } : { v: '가능', why: '', go: null }),
+      edit: f(Q.edit) || (P.noEdit ? { v: '불가', why: P.noEdit === true ? '읽기 전용' : P.noEdit, go: null } : { v: '가능', why: '', go: null }),
+      trash: f(Q.trash) || (P.noEdit ? { v: '불가', why: P.noEdit === true ? '여기서는 지울 수 없습니다' : P.noEdit, go: null } : { v: '가능', why: '', go: null }),
+      trashKind: Q.trashKind || 'trash', cascade: Q.cascade || [] }; }
+  editNo() { const e = this.permOf().edit; return e.v === '불가' ? (e.why || '읽기 전용') : ''; }   /* 고치기 막힘 이유(없으면 빈 글) */
+  trashNo() { const t = this.permOf().trash; return t.v === '불가' ? (t.why || '여기서는 지울 수 없습니다') : ''; }
+  goMenu(g) { const m = g && g.menu; if (!m) return null; if (typeof m[0] === 'number') return m; const M = this._frMenu || [], rs = M.findIndex(([x]) => x === m[0]), ss = rs < 0 ? -1 : M[rs][1].findIndex(([x]) => x === m[1]); return rs >= 0 && ss >= 0 ? [rs, ss] : null; }   /* 서버 go.menu = [묶음 이름, 메뉴 이름] → 자리 */
+  makeOf() { const k = this.permOf().make, g = k.go && this.goMenu(k.go) ? { menu: this.goMenu(k.go), label: String(k.go.label || '').replace(/s*→s*$/, '') } : null; return { ok: k.v !== '불가', why: k.why, go: g }; }   /* 이 메뉴에서 만들 수 있나(서버 make 값이 오면 여기로 · 대표 261209 "만들기 불가 = 가는 곳 단추") — noAdd = 이유 글, addGo = { menu: [rs, ss], label } */
   emptyOf(j) { const P = this.SPEC(), T = P.tabs, L = this.TL(), k = (L[j] || [])[1], M = this.makeOf();
     if (!M.ok) { const e0 = (k >= 0 && k < T.length && T[k].empty) || {}, A = []; (e0.go || (M.go ? [M.go] : [])).forEach((g) => { if (g.tab) { const i = L.findIndex((x) => x[0] === g.tab); if (i >= 0) A.push({ t: g.label || (g.tab + ' 탭으로 이동'), d: 'M5 12h14M13 6l6 6-6 6', pick: () => this.tabGo(i) }); } else if (g.menu) A.push({ t: g.label || '메뉴로 이동', d: 'M4 6h16M4 12h16M4 18h10', pick: () => this.menuGo(g.menu) }); }); if (P.manual) A.push({ t: P.manual.label, d: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5V21h16', pick: () => this.menuGo(P.manual.at) }); return { add: false, how: e0.how || M.why, go: A }; }   /* 메뉴 전체가 만들기 불가: 어느 탭도 추가 안 됨 · 탭 안내가 없으면 이유 글 · 가는 곳 */
     if (k === T.length) return { add: true, how: '', go: [] };
@@ -2493,6 +2503,7 @@ class Component extends DCLogic {
   }
   ieGo(id, g) {
     const S = this.state; if (S.ie === id && !g) return;
+    if (!S.nwId && this.editNo()) { this.flash(this.editNo()); return; }   /* 고치기 불가 = 보조창 칸도 입력칸 없음 */
     if (S.ie && S.ie !== id && !this.ieCommit()) return;
     const st = { ie: id };
     if (!this.state.nwId) { const r = this.rows()[this.state.row] || this._sel0; if (!r || !r.name) return; if (!this.state.ed || this.state.ed.key !== this.rowKey(r)) { st.ed = this.HK().edBuild(r); st.nwu = null; } }
@@ -2523,7 +2534,7 @@ class Component extends DCLogic {
     return true;
   }
   ttlEd() {   /* 보조창 머리 제목 고치기(공용 — 명세 head.edit이 없으면): 누르면 입력칸, Enter 저장 · Esc 취소 · 바깥 누르면 저장(사용성 시험 261209 6) */
-    const S = this.state; if (this.SPEC().noEdit || !this.HK().edBuild) return null;
+    const S = this.state; if (this.editNo() || !this.HK().edBuild) return null;
     return { on: S.ie === 'name' && !!S.ed, v: S.ed ? S.ed.name : '', go: () => this.ieGo('name'), input: (e) => this.nwSet('name', e.target.value),
       key: (e) => { if (!e || e.isComposing) return; if (e.key === 'Enter') { e.preventDefault(); this.ieCommit(); } else if (e.key === 'Escape') { e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); this.ieCancel(); } } }; }
   ieCancel() { this.ieAwayOff(); if (this.state.nwu && this.state.nwu.sp) this.nwDdPop(false); if (this.state.nwId) this.setState({ ie: null }); else this.setState({ ed: null, nwu: null, ie: null }); }
