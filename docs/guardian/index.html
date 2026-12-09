@@ -360,7 +360,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     var cards = [];
     var att = hA ? null : kc('출석률', aR, '%', aR == null ? '이 기간 수업 없음' : (s.출석 ? esc(s.출석) + '회' : ''));
     var hw = hL ? null : kc('과제 이행률', hR, '%', hR == null ? '내준 과제 없음' : dH ? esc(dH.t) : (s.과제 ? esc(s.과제) + '건' : ''), dH ? dH.c : '');
-    var ts = hT ? null : kc('테스트 평균', num(s.평가평균), '점', dT ? esc(dT.t) : ((s.평가 || []).length ? (s.평가.length) + '건' : '테스트 없음'), dT ? dT.c : '');
+    var ts = hT ? null : kc('테스트 평균', num(s.평가평균), '점', dT ? esc(dT.t) : ((s.평가 || []).length ? (s.평가.length) + '건' : num(s.평가평균) != null ? '' : '테스트 없음'), dT ? dT.c : '');
     cards = r.cycle === '월간' ? [ts, att, hw] : [att, hw, ts];
     cards = cards.filter(Boolean);
     var h = cards.length ? '<div class="kpi" style="grid-template-columns:' + (cards.length === 3 ? '1.3fr 1fr 1fr' : cards.length === 2 ? '1.2fr 1fr' : '1fr') + '">' + cards.join('') + '</div>' : '';
@@ -679,7 +679,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   function fail(e, id) {
     e = e || {};
     if (e.status === 404 && S.view === 'report' && !id && !S.rep && !S.triedLetter) { S.triedLetter = true; showLetter(null); return; } // 보낸 보고서가 없으면 가정통신문으로
-    if (e.status === 404 && S.view === 'report' && id) { msg('이 보고서는 볼 수 없어요', '고쳐 다시 보낸 보고서면 지난 링크가 꺼져요 — 새 알림톡의 링크로 열어 주세요'); return; }
     msg(e.why || '링크가 꺼졌습니다 — 학원에 문의', e.net ? '' : '받으신 링크를 다시 눌러 보거나 학원에 문의해 주세요');
   }
 
