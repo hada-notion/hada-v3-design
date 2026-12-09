@@ -420,7 +420,7 @@ main div[style*="gap:20px;padding:6px 0"] span{white-space:nowrap}
 <sc-if value="{{b.vOn}}" hint-placeholder-val="{{ false }}"><span class="lst-vh" role="separator" aria-orientation="vertical" aria-label="막대 길이 (왼쪽 끝을 끌어 모든 줄 함께)" title="오른쪽으로 끌면 막대가 줄고 글자 자리가 넓어짐 · 모든 줄 함께" onPointerDown="{{lstBarDown}}" onClick="{{lstBarDown}}"></span><span class="lst-vb" aria-hidden="true" style="background:{{b.vTr}}"><i style="width:{{b.vW}}%;background:{{b.aBg}}"></i></span><span class="lst-val">{{b.val}}</span></sc-if><sc-if value="{{b.bdOn}}" hint-placeholder-val="{{ false }}"><span class="lst-bd" style="background:{{b.bdBg}}">{{b.bd}}</span></sc-if>
 </div>
 </sc-for>
-<sc-if value="{{g.addOn}}" hint-placeholder-val="{{ true }}"><div class="lbadd" data-sel="1" role="button" aria-label="{{addLabel}}" onClick="{{addNew}}" style="min-width:0;display:flex;flex-direction:column;gap:10px;padding:8px;border-radius:10px;cursor:pointer">
+<sc-if value="{{g.addOn}}" hint-placeholder-val="{{ true }}"><div class="lbadd" data-sel="1" role="button" aria-label="{{addLabel}}" onClick="{{g.add}}" style="min-width:0;display:flex;flex-direction:column;gap:10px;padding:8px;border-radius:10px;cursor:pointer">
 <div style="height:64px;box-sizing:border-box;border-radius:8px;border:1px dashed #CFCCC5;display:flex;align-items:center;justify-content:center;color:#6B6962"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></div>
 <span style="font-size:14px;font-weight:700;color:#1F1E1B">{{addTile}}</span>
 </div></sc-if>
@@ -545,7 +545,7 @@ main div[style*="gap:20px;padding:6px 0"] span{white-space:nowrap}
 <div style="font-size:13px;line-height:20px;color:#6B6962;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ah.info}}</div>
 <sc-if value="{{ah.errOn}}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;color:#9B2C20"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3 2 21h20L12 3z"></path><path d="M12 10v5M12 18h.01"></path></svg>{{ah.errT}}</div></sc-if>
 </div>
-<button type="button" onClick="{{closeAside}}" aria-label="보조창 닫기 (Esc)" style="width:44px;height:44px;flex:none;margin:-6px -10px 0 0;border:0;border-radius:8px;background:transparent;cursor:pointer;color:#6B6962"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+<sc-if value="{{ah.mOn}}" hint-placeholder-val="{{ true }}"><button type="button" data-cmb="1" onClick="{{ah.mTog}}" aria-label="{{ah.label}} 메뉴 (복제 · 삭제)" aria-haspopup="menu" aria-expanded="{{ah.cmX}}" title="메뉴 · 삭제는 Delete 키" style="width:44px;height:44px;flex:none;margin:-6px -6px 0 0;border:0;border-radius:8px;background:{{ah.cmBg}};cursor:pointer;color:#6B6962;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM19 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM5 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"></path></svg></button></sc-if><sc-if value="{{cmOn}}" hint-placeholder-val="{{ false }}"><div data-cm="1" role="menu" aria-label="{{cmT}} 메뉴" style="position:fixed;left:{{cmX}}px;top:{{cmY}}px;z-index:9990;width:196px;box-sizing:border-box;background:#FFFFFF;border-radius:10px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;padding:6px;display:flex;flex-direction:column;text-align:left;line-height:normal"><sc-for list="{{cmItems}}" as="m" hint-placeholder-count="3"><sc-if value="{{m.sep}}" hint-placeholder-val="{{ false }}"><div style="height:1px;background:#EFEEEB;margin:4px 2px"></div></sc-if><button type="button" role="menuitem" class="lbmi" onClick="{{m.pick}}" style="width:100%;height:36px;display:flex;align-items:center;gap:10px;padding:0 10px;border:0;border-radius:6px;background:transparent;cursor:pointer;font-family:inherit;font-size:14px;font-weight:400;color:{{m.ink}};text-align:left;white-space:nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{m.d}}"></path></svg><span style="flex:1">{{m.label}}</span><span style="font-size:12px;color:#6B6962">{{m.sub}}</span></button></sc-for></div></sc-if><button type="button" onClick="{{closeAside}}" aria-label="보조창 닫기 (Esc)" style="width:44px;height:44px;flex:none;margin:-6px -10px 0 0;border:0;border-radius:8px;background:transparent;cursor:pointer;color:#6B6962"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
 </div>
 <sc-if value="{{ah.tabsOn}}" hint-placeholder-val="{{ true }}"><div role="tablist" aria-label="{{ah.label}}" style="display:flex;gap:0;padding:0 16px;border-bottom:1px solid #E3E1DC">
 <sc-for list="{{ah.tabs}}" as="t" hint-placeholder-count="4">
@@ -1830,6 +1830,7 @@ class Component extends DCLogic {
         const v = Object.assign({ accent }, TB.vals);
     v.statusTabs = this.TL().filter(([, k]) => k >= 0).map(([label], j) => ({ label, count: this.tabCount(this.TL().findIndex((x) => x[0] === label)) }));
     v.addNew = () => this.addNew(); v.addPick = v.addNew;
+    { const CM = S.cm, rr = CM ? this.rows().find((x) => x.name === CM.nm) : null; v.cmOn = !!(CM && rr); v.cmT = CM ? CM.nm : ''; v.cmX = CM ? CM.x : 0; v.cmY = CM ? CM.y : 0; v.cmItems = rr ? this.menuItems(rr).filter((m) => m.label !== '열기').map((m) => Object.assign({}, m, { pick: (e) => { this.setState({ cm: null }); m.pick(e); } })) : []; }   /* 줄 메뉴 = 보조창 ⋯ · 일정 · 줄 오른쪽 누르기(대표 261209 "삭제가 없다") */
     { const E = this.emptyOf(stab); v.rowAddOn = E.add; v.rowGoOn = !E.add; v.rowGo = E.go; }   /* 표 끝 줄: 이 탭에서 추가 되면 [새로 만들기], 아니면 갈 곳 단추들(탭 · 메뉴 · 매뉴얼) */ v.addLabel = '+ ' + this.SPEC().noun + ' 추가'; v.addTile = '새 ' + this.SPEC().noun;
     // 카드 보기 (C-S08 카드 부품 · 띠 표지): 표와 같은 필터·정렬·묶음·표시할 정보로 그린다
     const AT = this.AT(), visA = this.visOf(CF).filter((id) => id !== -1).map((id) => AT[id]);
@@ -1844,7 +1845,8 @@ class Component extends DCLogic {
       if (!cur || sL >= 0) {
         const heads = [];
         for (let L = Math.max(0, sL); nL && L < nL; L++) { const lab = this.attrText(r, gl[L]) || '(비어 있음)'; heads.push({ label: lab, n: it.gn[L] + unit, lv: L + 2, ind: L * 16, fs: FS[L], fs2: FS[L] - 1, pb: L === 0 ? 8 : 2, line: L === 0 ? '1px solid #E3E1DC' : '0' }); }
-        cur = { heads, cards: [], addOn: false, gridOn: false, ind: nL ? (nL - 1) * 16 : 0, pt: sL === 0 ? 24 : 6, lcOn: false, lcS: '0' }; secs.push(cur);
+        const by = {}; for (let L = 0; L < nL; L++) by[gl[L]] = this.attrText(r, gl[L]);
+        cur = { heads, cards: [], add: () => this.addNew(null, by), addOn: !!nL, gridOn: false, ind: nL ? (nL - 1) * 16 : 0, pt: sL === 0 ? 24 : 6, lcOn: false, lcS: '0' }; secs.push(cur);
         if (LC && LC.gD && heads.length) { const d = this.dParse(this.attrText(r, LC.gD)); Object.assign(cur, { lcOn: true, lcS: '1', heads: [], pt: 0, ind: 0, lcT: d ? (d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() + '년 ' : '') + (d.getMonth() + 1) + '월 ' + d.getDate() + '일' : heads[0].label, lcSub: d ? '일월화수목금토'[d.getDay()] + '요일' : heads[0].n, lcInk: d && d.getDay() === 0 ? '#C2410C' : '#1F1E1B' }); }   /* D 날짜로 묶음 = 왼쪽 날짜 칸 */
       }
       const l0 = visA.filter((a) => this.fType(a) !== 'img').filter((a) => (LC ? ![LC.pre, LC.val, LC.gD, LC.badge ? '' : LC.badgeCol].includes(a) : (a !== coverTop && a !== coverBot))).map((a) => { const bdg = this.isBadge(a), nm = !LC && nMax[a] !== undefined, x = nm ? this.numVal(r, a) : 0; return { t: this.cardT(r, a), ink: bdg ? (stC[r.status] || '#6B6962') : '#6B6962', inkIn: bdg ? (stC[r.status] || 'inherit') : 'inherit', num: nm && this.attrText(r, a) !== '', ...this.cardBar(r, a, nm, x, nMax[a], VW) }; }).filter((l) => l.t);
@@ -1854,7 +1856,7 @@ class Component extends DCLogic {
       cur.cards.push({ name: r.name, nmT: r.name || this.nwPh(), nInk: r.name ? '#1F1E1B' : '#9A978F', bg: gc[0], ink: gc[1], ini: r.name ? Array.from(r.name)[0] : '새', aBg: r.name ? gc[1] : '#9A978F', showTop: !!top, top, showBot: !!bot, bot, lines, lnIn: lnIn && lines.length > 0 && lines.length <= (VW.ar === 1 ? [0, 1, 2][VW.cs] : 3), linesOut: lnIn && lines.length <= (VW.ar === 1 ? [0, 1, 2][VW.cs] : 3) ? [] : lines,   /* 16:9 표지는 낮아서 속성이 그 크기에 들어가는 만큼(작게 0 · 보통 1 · 크게 2줄)만 안에, 넘치면 모두 카드 아래 */ ck: isChk ? '1' : '0', chk: isChk, no: !isChk, ring: isChk ? '0 0 0 1px rgba(47,79,168,0.35)' : '0 1px 3px rgba(31,30,27,0.12)', ob: isAct ? 'inset 0 0 0 2px #2F4FA8' : 'none', pick: tr.pick || (() => {}), tog: tr.tog || (() => {}), mShow: !!tr.mShow, mOn: !!tr.mOn, mOnS: tr.mOnS || '0', mTog: tr.mTog || (() => {}), mItems: tr.mItems || [], dn: tr.dn || (() => {}), dg: tr.dg || '', dpos: tr.dposC || '', ...this.lstRow(LC, r, vMax, vSum, numOf, stC), ...CI });
     });
     secs = secs.filter((g) => g.heads.length || g.cards.length);
-    if (secs.length) { const last = secs[secs.length - 1]; if (last.cards.length || !nL) last.addOn = true; else secs.push({ heads: [], cards: [], addOn: true, gridOn: true, ind: 0, pt: 16, lcOn: false, lcS: '0' }); secs[0].pt = 0; }
+    if (secs.length) { const last = secs[secs.length - 1]; if (last.cards.length || !nL) last.addOn = true; else secs.push({ heads: [], cards: [], add: () => this.addNew(), addOn: true, gridOn: true, ind: 0, pt: 16, lcOn: false, lcS: '0' }); secs[0].pt = 0; }
     secs.forEach((g) => { g.gridOn = g.cards.length > 0 || g.addOn; });
     v.cardSecs = secs; v.cardMin = [150, 190, 250][VW.cs] || 190; v.cardBook = VW.ar > 0; v.cardBand = !v.cardBook; v.cardTpIn = v.cardBook && VW.tp !== 1; v.cardTpOut = !v.cardBook || VW.tp !== 0;   /* 제목 자리 */ v.cardLst = VW.mode === 2 ? '1' : '0'; v.lstBw = VW.bw; v.lstBarDown = (e) => this.lstBarDown(e); if (VW.mode === 2) { v.cardTpOut = true; } v.cardSqS = VW.ar || VW.mode === 2 ? '0' : '1'; v.cardCvH = 'auto'; v.cardCvAr = ['auto', '16 / 9', '3 / 4'][VW.ar] || 'auto'; v.cardFit = VW.fit === 1 ? 'contain' : 'cover';   /* 표지 모양: 정사각(카드 전체 1:1, 표지 + 글 한 상자) · 가로 16:9 · 세로 3:4 */ v.cardInd = nL ? (nL - 1) * 16 : 0;
     this._cgrid = secs.filter((g) => g.cards.length).map((g) => g.cards.map((c) => c.name));
@@ -2064,11 +2066,20 @@ class Component extends DCLogic {
     Object.keys(P).forEach((n) => { const k = K[n]; if (k && String(ed[k] == null ? '' : ed[k]) !== P[n]) { ed[k] = P[n]; ch = true; } }); if (!ch) return;
     this.setState({ ed, nwu: null }); this.HK().edCommit(); }
   calSetV(o) { this.setCfg({ vw: Object.assign({}, this.cfgOf().vw, o) }); }
+  cmOpen(nm, x, y) { const D = this.rows(), i = D.findIndex((r) => r.name === nm); if (i < 0) return; const W = typeof window !== 'undefined' ? window.innerWidth || 1440 : 1440, H = typeof window !== 'undefined' ? window.innerHeight || 900 : 900; this.calTipOff && this.calTipOff(); this.setState({ cm: { nm, x: Math.max(8, Math.min(x, W - 204)), y: Math.max(8, Math.min(y, H - 140)) }, row: i, none: false, aside: true, mm: null }); }
+  cmCtx(e) {   /* 오른쪽 누르기 = 줄 메뉴: 캘린더 일정(data-rk = 줄 열쇠) · 표 · 카드 · 목록 줄(data-rn = 이름) */
+    const t = e && e.target; if (!t || !t.closest || t.closest('input,textarea,[contenteditable]')) return; const ev = t.closest('.cal-ev[data-rk]'), rn = ev ? null : t.closest('[data-rn]'); if (!ev && !rn) return; let nm = null;
+    if (ev) { const rk = ev.getAttribute('data-rk'), r = this.rows().find((x) => this.rowKey(x) === rk || x.name === rk); nm = r ? r.name : null; } else nm = rn.getAttribute('data-rn');
+    if (!nm) return; if (e.preventDefault) e.preventDefault(); this.cmOpen(nm, e.clientX, e.clientY); }
+  delKey(e) {   /* Delete · Backspace = 보조창에 열린 줄(표에서 체크한 줄이 있으면 그 줄들) 휴지통으로, 알림에서 되돌리기(대표 261209) */
+    if (!e || (e.key !== 'Delete' && e.key !== 'Backspace') || e.ctrlKey || e.metaKey || e.altKey) return false; const t = e.target; if (t && t.closest && t.closest('input,textarea,select,[contenteditable]')) return false;
+    const S = this.state, D = this.rows(); if (S.none || S.aside === false || S.nwId) return false; const sel = Object.keys(S.sel || {}), names = sel.length ? D.filter((r) => (S.sel || {})[this.sk(r)]).map((r) => r.name) : (D[S.row] ? [D[S.row].name] : []); if (!names.length || !names[0]) return false;
+    if (this.SPEC().noEdit) { this.flash(this.SPEC().noEdit === true ? '여기서는 지울 수 없습니다' : this.SPEC().noEdit); return true; } this.setState({ cm: null }); this.libAct('del', names); return true; }
   calAddOk(quiet) {   /* 빈 곳에서 만들기 규칙 = 표의 [+ 추가]와 같음(대표 261209): 메뉴가 추가 불가(명세 noAdd) → 안 만들고 안내 · 추가 중 → 저장 먼저 · 이 탭만 불가 → 추가되는 탭으로 옮겨 만들고 알림 */
     const P = this.SPEC(); if (P.noAdd || !this.HK().addRow) { if (!quiet) this.flash(P.noAdd || (P.noun + '은 여기서 만들지 않습니다')); return false; }
     if (this.addBusy && this.addBusy()) { if (!quiet && this.nwFlash) this.nwFlash(); return false; } return true; }
   calNew(P) {   /* 칸 이름 → 값으로 새 줄(메뉴 hooks.addRow(init)) */
-    const K = {}; (this.SPEC().cols || []).concat(this.SPEC().xcols || []).forEach((c) => { K[c.name] = c.key; }); const init = {}; Object.keys(P).forEach((n) => { if (K[n]) init[K[n]] = P[n]; }); if (!this.calAddOk()) return; const tabOk = this.emptyOf(this.state.stab || 0).add; this.HK().addRow(init); if (!tabOk && this.SPEC().mvText) this.flash(this.SPEC().mvText); }
+    const K = {}; (this.SPEC().cols || []).concat(this.SPEC().xcols || []).forEach((c) => { K[c.name] = c.key; }); const init = {}; Object.keys(P).forEach((n) => { if (K[n]) init[K[n]] = P[n]; }); if (!this.calAddOk()) return; Object.keys(this.preOf()).forEach((k2) => { if (!(k2 in init)) init[k2] = this.preOf()[k2]; });   /* 필터 · 탭 값도(누른 날 · 시각이 이김) */ const tabOk = this.emptyOf(this.state.stab || 0).add; this.HK().addRow(init); if (!tabOk && this.SPEC().mvText) this.flash(this.SPEC().mvText); }
   calDd(o) { const n0 = new Date(), d = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate() + o), f2 = (n) => (n < 10 ? '0' : '') + n; return d.getFullYear() + '.' + f2(d.getMonth() + 1) + '.' + f2(d.getDate()); }
   calTm(h) { const m = Math.round(h * 60), f2 = (n) => (n < 10 ? '0' : '') + n; return f2(Math.floor(m / 60)) + ':' + f2(m % 60); }
   calNewDown(e) {   /* 빈 곳 끌기: 주간 시간 칸 = 그 시간, 날짜 칸 = 그 날(들) */
@@ -2198,12 +2209,14 @@ class Component extends DCLogic {
       const t = e && e.target; if (t && t.closest && t.closest('[data-ddpop],[data-dd],[data-nw] [role=group]')) return; // 드롭다운·칩 줄 안의 키는 표로 보내지 않음
       if (t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]')) { if (e.key === 'Escape' && t.closest('[data-nw]') && this.state.aside !== false) this.HK().endNew({ aside: false }); return; }
       if (e && (e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z' || e.key === 'y' || e.key === 'Y')) { const redo = e.key === 'y' || e.key === 'Y' || e.shiftKey; if (this.undoRedo(redo) && e.preventDefault) e.preventDefault(); return; }
+      if (e && e.key === 'Escape' && this.state.cm) { this.setState({ cm: null }); return; }
       if (this.csKey(e)) return;
       if (this.calKey(e)) { if (e.preventDefault) e.preventDefault(); return; }   /* 캘린더 숫자 키 */
+      if (this.delKey(e)) { if (e.preventDefault) e.preventDefault(); return; }
       const K = e && e.key; if (!e || !['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Escape', 'Enter'].includes(K)) return;
       const S = this.state;
       // Esc 순서: 인쇄 미리보기 → 메뉴 → 체크 → 보조창
-      if (K === 'Escape') { if (S.prOpen) { this.setState({ prOpen: false }); return; } if (S.mm || S.fm) { this.setState({ mm: null, fm: null }); return; } if (Object.keys(S.sel || {}).length) this.setState({ sel: {}, anc: null }); else if (S.aside !== false && !S.none) this.HK().endNew({ aside: false }); return; }
+      if (K === 'Escape') { if (S.cm) { this.setState({ cm: null }); return; } if (S.prOpen) { this.setState({ prOpen: false }); return; } if (S.mm || S.fm) { this.setState({ mm: null, fm: null }); return; } if (Object.keys(S.sel || {}).length) this.setState({ sel: {}, anc: null }); else if (S.aside !== false && !S.none) this.HK().endNew({ aside: false }); return; }
       if (S.prOpen) return;
       if (S.none || this.isChart(S.stab || 0) || S.row == null) return;
       const fl = this._flat || [], data = this._data || []; if (!fl.length) return;
@@ -2228,7 +2241,7 @@ class Component extends DCLogic {
       if (typeof requestAnimationFrame !== 'undefined' && typeof document !== 'undefined' && document.querySelector) requestAnimationFrame(() => { const nm = fl[nx].name; this.rowShow('[data-rn="' + nm + '"]', (r) => r.name === nm); });
     };
     window.addEventListener('keydown', this._kd);
-    this._cnD = (e) => this.calNewDown(e); window.addEventListener('pointerdown', this._cnD); this._cnB = (e) => this.calDbl(e); window.addEventListener('dblclick', this._cnB);   /* 캘린더 빈 곳 끌기 · 두 번 누르기 = 새 일정(대표 261209) */
+    this._cnD = (e) => this.calNewDown(e); window.addEventListener('pointerdown', this._cnD); this._cmC = (e) => this.cmCtx(e); window.addEventListener('contextmenu', this._cmC); this._cmA = (e) => { const t = e && e.target; if (this.state.cm && !(t && t.closest && t.closest('[data-cm],[data-cmb]'))) this.setState({ cm: null }); }; window.addEventListener('pointerdown', this._cmA, true); this._cnB = (e) => this.calDbl(e); window.addEventListener('dblclick', this._cnB);   /* 캘린더 빈 곳 끌기 · 두 번 누르기 = 새 일정(대표 261209) */
     this._ctOv = (e) => this.calTipOn(e); window.addEventListener('pointerover', this._ctOv); window.addEventListener('scroll', () => this.calTipOff(), true);   /* 캘린더 일정에 마우스 올리면 정보(대표 261209) */
     this._cwh = (e) => this.calWheel(e); window.addEventListener('wheel', this._cwh, { passive: false });   /* 캘린더 Ctrl+스크롤 */
   }
@@ -2541,8 +2554,15 @@ class Component extends DCLogic {
   // CSV: UTF-8이 아니면 한글 엑셀 기본(EUC-KR)으로 읽음
   csvText(buf) { let s; try { s = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { s = new TextDecoder('euc-kr').decode(buf); } return s.replace(/^﻿/, ''); }
   csvRows(s) { const R = []; let row = [], f = '', q = false; for (let i = 0; i < s.length; i++) { const ch = s[i]; if (q) { if (ch === '"') { if (s[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; } else if (ch === '"') q = true; else if (ch === ',') { row.push(f); f = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && s[i + 1] === '\n') i++; row.push(f); R.push(row); row = []; f = ''; } else f += ch; } if (f !== '' || row.length) { row.push(f); R.push(row); } return R; }
-  addNew(tk) {
-    if (this.HK().addRow) { this.HK().addRow(tk); return; }   /* 추가를 화면이 맡음(명세 hooks.addRow — 보조창 새 줄 입력이 없는 화면) */
+  preOf(by) {   /* 누른 자리 값(대표 261209 "표 아래 + = 캘린더 빈 칸"): 탭 상태 · 필터 '이다' 한 값 · 묶음 값(by = {칸 이름: 값}) → 새 줄 기본값(저장 열쇠 있는 칸만, 계산 칸은 안 채움) */
+    const C = (this.SPEC().cols || []).concat(this.SPEC().xcols || []), K = {}, pre = {}; C.forEach((c) => { if (c.key) K[c.name] = c.key; });
+    const put = (nm, v) => { if (K[nm] && v != null && String(v) !== '' && v !== '(비어 있음)') pre[K[nm]] = v; };
+    const T = this.SPEC().tabs || [], L = this.TL(), k = (L[this.state.stab || 0] || [])[1], tb = k >= 0 && k < T.length ? T[k] : null, bc = C.find((c) => c.badge);
+    if (tb && tb.status && bc && this.canAdd(this.state.stab || 0)) put(bc.name, tb.status);
+    ((this.cfgOf().fl || {}).rules || []).forEach((x) => { if (x[1] !== '이다') return; const v = Array.isArray(x[2]) ? (x[2].length === 1 ? x[2][0] : null) : x[2]; put(x[0], v); });
+    Object.keys(by || {}).forEach((nm) => put(nm, by[nm])); return pre; }
+  addNew(tk, by) {
+    if (this.HK().addRow) { this.HK().addRow(Object.assign({}, this.preOf(by))); return; }   /* 추가를 화면이 맡음(명세 hooks.addRow — 보조창 새 줄 입력이 없는 화면) */
     const S = this.state, cur = S.nwId;
     if (cur && tk == null) { const D0 = this.rows(), i0 = D0.findIndex((r) => r.nid === cur); if (i0 >= 0) { this.setState({ row: i0, none: false, aside: true, mm: null, pop: null }); this.nwFocus(); setTimeout(() => this.nwFlash(), 60); return; } }
     if (cur) this.HK().endNew();
@@ -2553,7 +2573,7 @@ class Component extends DCLogic {
     // 저장 전 새 줄(draft)은 add 맨 끝 하나. 임시 저장(tmp)에서 이어 쓰면 그 내용을 그대로 꺼냄
     const T = (LX.tmp || []).slice(), ti = tk == null ? -1 : T.findIndex((x) => x.nid === tk), from = ti >= 0 ? T.splice(ti, 1)[0] : null; LX.tmp = T;
     LX.add = LX.add.filter((x) => !x.draft);
-    LX.add.push(Object.assign({ name: '' }, this.HK().newRow ? this.HK().newRow() : {}, from || {}, { nid, draft: true }));   /* 새 줄 기본값 = 명세 hooks.newRow(대표 261208 "기본값은 각 DB나 메뉴 보기에서") */
+    LX.add.push(Object.assign({ name: '' }, this.HK().newRow ? this.HK().newRow() : {}, from ? {} : this.preOf(by), from || {}, { nid, draft: true }));   /* 누른 자리 값 = preOf */   /* 새 줄 기본값 = 명세 hooks.newRow(대표 261208 "기본값은 각 DB나 메뉴 보기에서") */
     this.setState({ lx: LX, nwId: nid, stab: tab, mm: null, pop: null, fm: null, prOpen: false, nwu: from ? { any: true } : null });
     const D = this.rows(); this.setState({ row: D.findIndex((r) => r.nid === nid), none: false, aside: true, dtab: 0 });
     this.nwFocus();
@@ -3113,6 +3133,7 @@ class Component extends DCLogic {
       tabs: tabs.map((label, i) => ({ label, on: ti === i, line: ti === i ? accent : 'transparent', ink: ti === i ? '#1F1E1B' : '#6B6962', weight: ti === i ? 700 : 500, pick: () => this.setState({ dtab: i }) })),
       imgOn: !!I, imgT: I ? I.title || '그림' : '', imgSrc: I ? I.src || '' : '', imgHas: !!(I && I.src), imgNo: !!(I && !I.src), imgAlt: I ? I.alt || '' : '', imgPick: (I && I.pick) || no, imgDel: (I && I.del) || no, imgDov: D.dov || no, imgDlv: D.dlv || no, imgDrop: D.drop || no,
       propsOn: !!(K.secs && K.secs.length), secs: K.secs || [],
+      mOn: !isNw && !!sel0 && !!r.name, cmX: S.cm ? 'true' : 'false', cmBg: S.cm ? '#F2F1EE' : 'transparent', mTog: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); if (this.state.cm) { this.setState({ cm: null }); return; } const R = ev && ev.currentTarget && ev.currentTarget.getBoundingClientRect ? ev.currentTarget.getBoundingClientRect() : { right: 0, bottom: 0 }; this.cmOpen(r.name, R.right - 196, R.bottom + 4); },
       ftOn: !!Fo, ftMsg: Fo ? Fo.msg || '' : '', ftErr: Fo ? Fo.err || '0' : '0', ftCancel: (Fo && Fo.cancel) || no, ftTempOn: !!(Fo && Fo.tempOn), ftTemp: (Fo && Fo.temp) || no, ftSave: (Fo && Fo.save) || no, ftKey: (Fo && Fo.key) || no };
   }
   // 속성 묶음 부품 값(보기 줄): G = [{ title, rows: [{ id, k(줄 이름), v, sub, help, go }] }], from = 앞에 블록이 있으면 1(첫 묶음 위에도 선). 줄을 누르면 go(없으면 ieGo(id)), 표 칸 입력창과 같은 줄은 파란 테두리
