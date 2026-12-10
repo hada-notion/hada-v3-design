@@ -2271,7 +2271,7 @@ class Component extends DCLogic {
   // 목록: 처음(원래 값 그대로)엔 전부, 치면 그 글자가 든 것만. 맞는 게 없고 새 값을 받는 칸이면 친 글자가 그대로 저장됨
   // 자리표시 글 · 달력 종류 = 보조창과 같게(부품관리 261208)
   cePhOf(k, a) { const c = this.COLS().find((x) => x.key === k); if (c && c.ph) return c.ph;   /* 입력 예시 = 명세 열 ph */ if (String(k).indexOf('gp:') === 0) return '예: 010-0000-0000'; if (typeof this.axKind === 'function' && this.axKind(a) === 'day') return '예: 2026.12.08'; return ''; }
-  ceCalKind(k, a) { if (k === 'bd') return 'bd'; if (k === 'iq') return 'dt'; if (k === 'want') return 'day'; if (typeof this.axKind === 'function' && String(k).charAt(0) === 'c' && this.axKind(a) === 'day') return 'day'; return null; }
+  ceCalKind(k, a) { if (k === 'bd') return 'bd'; if (k === 'iq') return 'dt'; if (k === 'want') return 'day'; if (typeof this.axKind === 'function' && String(k).charAt(0) === 'c' && this.axKind(a) === 'day') return 'day'; const dc = typeof this.SPEC === 'function' ? ((this.SPEC() || {}).cols || []).find((x) => x.name === a && x.key === k) : null; if (dc && dc.type === 'date' && !dc.calOwn) return 'day'; return null; }   /* 날짜 칸(type date · 고칠 수 있음)은 모두 달력으로 고름 — 기간 · 시간까지 쓰는 칸은 calOwn(일정 칸은 캘린더에서 고침, 261210 대표 '날짜는 캘린더로') */
   ceNoList(k, a) { return !!this.ceCalKind(k, a) || k === 'sp' || String(k).indexOf('gp:') === 0; }   // 날짜 = 달력만, 연락처(학생 · 보호자 번호) = 목록 없음(대표 261208)
   // 고르기 목록 묶음 머리(대표 261208 "과목 고르기에 교과별로 묶어서"): 화면이 optGroup(열, 값)으로 묶음 이름을 주면 바뀌는 곳마다 머리 한 줄. 기본 = 묶지 않음
   optGroup(a, x) { return ''; }
@@ -3298,7 +3298,7 @@ class Component extends DCLogic {
     rowAct: () => {},
     cols: [
       { name: '종류', type: 'sel', get: (r) => r.kind, key: 'kind', ph: '종류', chip: (r) => this.kindC()[r.kind] },
-      { name: '일시', type: 'date', get: (r) => this.schWhen(r), key: 'when', ph: '예: 2026.12.12 14:00–15:30 · 여러 날 2026.12.07 – 12.11' },   /* 노션 날짜 속성 하나 = 시작 날 · 끝 날 · 시각(대표 261209) */
+      { name: '일시', type: 'date', get: (r) => this.schWhen(r), key: 'when', calOwn: true, ph: '예: 2026.12.12 14:00–15:30 · 여러 날 2026.12.07 – 12.11' },   /* 노션 날짜 속성 하나 = 시작 날 · 끝 날 · 시각(대표 261209) */
       { name: '장소', type: 'text', get: (r) => r.place, key: 'place', ph: '예: 본관 3층' },
       { name: '대상', type: 'text', get: (r) => r.who, key: 'who', ph: '예: 중등 전체' }],
     icon: { '성격': '자동', '근거': '종류', '값표': { '학원': { '모양': 'flag' }, '학사': { '모양': 'cap' }, '할 일': { '모양': 'pen' }, '수업': { '모양': 'book' } } },   /* 아이콘 = 자동(종류 → 모양) */

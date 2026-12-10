@@ -24,7 +24,7 @@
     rowAct: () => {},
     cols: [
       { name: '종류', type: 'sel', get: (r) => r.kind, key: 'kind', ph: '종류', chip: (r) => this.kindC()[r.kind] },
-      { name: '일시', type: 'date', get: (r) => this.schWhen(r), key: 'when', ph: '예: 2026.12.12 14:00–15:30 · 여러 날 2026.12.07 – 12.11' },   /* 노션 날짜 속성 하나 = 시작 날 · 끝 날 · 시각(대표 261209) */
+      { name: '일시', type: 'date', get: (r) => this.schWhen(r), key: 'when', calOwn: true, ph: '예: 2026.12.12 14:00–15:30 · 여러 날 2026.12.07 – 12.11' },   /* 노션 날짜 속성 하나 = 시작 날 · 끝 날 · 시각(대표 261209) */
       { name: '장소', type: 'text', get: (r) => r.place, key: 'place', ph: '예: 본관 3층' },
       { name: '대상', type: 'text', get: (r) => r.who, key: 'who', ph: '예: 중등 전체' }],
     icon: { '성격': '자동', '근거': '종류', '값표': { '학원': { '모양': 'flag' }, '학사': { '모양': 'cap' }, '할 일': { '모양': 'pen' }, '수업': { '모양': 'book' } } },   /* 아이콘 = 자동(종류 → 모양) */
