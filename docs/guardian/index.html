@@ -198,14 +198,14 @@
     if (x === 0) return { t: '– ' + noun + '보다 0' + unit, c: '' };
     return { t: (x > 0 ? '▲ ' : '▼ ') + noun + '보다 ' + (x > 0 ? '+' : '') + x + unit, c: x > 0 ? 'up' : 'dn' };
   }
-  // 선생님 글: 개별(학생 한마디)을 먼저, 반 전체(공통)는 아래 — 길면 6줄쯤에서 접고 '더 보기'(대표 261210)
+  // 선생님 글: 반 전체(공통) 먼저, 학생 개별은 그 아래(대표 261210) — 한쪽만 있어도 됨. 공통이 길면 6줄쯤에서 접고 '더 보기'
   function notes(r) {
     var h = '';
-    if (r.memo) h += '<div class="nc"><div class="who"><span class="mk">' + esc(r.student || S.student) + ' 학생</span></div>' + docHtml(r.memo) + '</div>';
     if (r.class_memo) {
       var body = docHtml(r.class_memo), long = body.replace(/<[^>]*>/g, '').length > 150;
       h += '<div class="nc"><div class="who"><span class="mk g">반 전체</span>' + esc(r.class) + '</div><div class="cl' + (long ? ' clip' : '') + '">' + body + '</div>' + (long ? '<button class="lk" data-a="clx" aria-expanded="false">더 보기 ⌄</button>' : '') + '</div>';
     }
+    if (r.memo) h += '<div class="nc"><div class="who"><span class="mk">' + esc(r.student || S.student) + ' 학생</span></div>' + docHtml(r.memo) + '</div>';
     return h;
   }
   function navHtml(r) {
