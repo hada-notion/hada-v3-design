@@ -5,6 +5,8 @@
 const fs = require("fs"), path = require("path"), cp = require("child_process"), os = require("os");
 // 예시 데이터 시절에 브라우저에 저장된 표 · 화면 상태를 한 번 비움(261208 대표 "시제품 예시 데이터도 다 지워") — 로그인 · 서버 모드 스위치는 남김
 const DATA_RESET = "<script>(function(){try{var M='hada-v3-data',V='empty-261208';if(localStorage.getItem(M)===V)return;Object.keys(localStorage).forEach(function(k){if(k.indexOf('hada-v3')===0&&k!=='hada-v3-auth'&&k!=='hada-v3-srv'&&k!=='hada-v3-keep')localStorage.removeItem(k)});Object.keys(sessionStorage).forEach(function(k){if(k.indexOf('hada-v3')===0)sessionStorage.removeItem(k)});localStorage.setItem(M,V)}catch(e){}})()</script>";
+// 체험 데이터(261210 대표): 공개 웹 + 서버 연결 끔(?srv=0)일 때만 입구가 예시 학원 데이터를 채움 — 로컬 기본 · 서버 모드는 빈 데이터 그대로(tools/demo-seed.js, 로컬 시험 ?demo=1)
+const DEMO_SEED = "<script>" + fs.readFileSync(path.join(__dirname, "demo-seed.js"), "utf8") + "</script>";
 const P = path.join(__dirname, "../project/"), DOCS = path.join(__dirname, "../docs/"), OUT = DOCS + "index.html";
 // 복사본이 원본과 다르면 빌드하지 않음: 틀(Full → 표준 화면) · 표(학생 표 → 표 화면). 고치려면 원본에서 고치고 그 도구를 돌림
 for (const t of ["frame-sync", "table-sync"]) { const r = cp.spawnSync("node", [path.join(__dirname, t + ".cjs"), "--check"], { encoding: "utf8" });
@@ -655,7 +657,7 @@ setInterval(()=>{ if(phHold||Date.now()<phPause||gEl.querySelector('.g-phbtn:hov
 show(cur); if(SRV) srvBoot(); else paint();
 })();
 </script>`;
-const page = `<!doctype html><html lang="ko"><head><meta charset="utf-8">${DATA_RESET}<title>하다 학원관리 v3 · 프로토타입</title>${helm}${css}</head><body><div id="out">${frames}</div><script>${fs.readFileSync(path.join(__dirname, "server.js"), "utf8")}</script>${gate}${MOTION}</body></html>`;
+const page = `<!doctype html><html lang="ko"><head><meta charset="utf-8">${DATA_RESET}${DEMO_SEED}<title>하다 학원관리 v3 · 프로토타입</title>${helm}${css}</head><body><div id="out">${frames}</div><script>${fs.readFileSync(path.join(__dirname, "server.js"), "utf8")}</script>${gate}${MOTION}</body></html>`;
 fs.writeFileSync(OUT, page); console.log("ok", page.length, SCREENS.map(([id]) => id).join(","));
 // 모바일 1차(과제 261208-v3모바일1차): 좁은 폭(767 이하)에서만 하단 탭 층을 덧붙임 — 데스크톱 화면은 그대로(tools/mobile.cjs · mobile.js · mobile.css)
 require("./mobile.cjs")(OUT, MENU21);
