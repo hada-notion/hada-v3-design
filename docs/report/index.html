@@ -531,7 +531,7 @@
     var L = j.letter, ms = (j.months || []).slice().sort(), i = ms.indexOf(j.month);
     var pv = i > 0 ? ms[i - 1] : '', nx = i >= 0 && i < ms.length - 1 ? ms[i + 1] : '', p = j.month.split('-');
     var h = '<div class="tt">가정통신문</div><div class="st">학원에서 보낸 가정통신문을 달별로 볼 수 있어요</div>';
-    h += '<div class="tabs" style="height:auto;min-height:40px;padding-top:6px;padding-bottom:6px"><span style="flex:1;min-width:0;margin-right:8px;font-size:14px;line-height:1.45;color:var(--tx2);word-break:keep-all">' + esc(L ? (L.classes || []).join(' · ') : '') + '</span><div class="pm"><button data-a="let" data-v="' + pv + '"' + (pv ? '' : ' disabled') + ' aria-label="이전 달">‹</button>' + (+p[0]) + '년 ' + (+p[1]) + '월<button data-a="let" data-v="' + nx + '"' + (nx ? '' : ' disabled') + ' aria-label="다음 달">›</button></div></div>';
+    h += '<div class="tabs" style="height:auto;min-height:40px;padding-top:6px;padding-bottom:6px"><span style="flex:1;min-width:0;margin-right:8px;font-size:14px;line-height:1.45;color:var(--tx2);word-break:keep-all">' + esc(j.branch && j.branch.name ? j.branch.name : L ? (L.classes || []).join(' · ') : '') + '</span><div class="pm"><button data-a="let" data-v="' + pv + '"' + (pv ? '' : ' disabled') + ' aria-label="이전 달">‹</button>' + (+p[0]) + '년 ' + (+p[1]) + '월<button data-a="let" data-v="' + nx + '"' + (nx ? '' : ' disabled') + ' aria-label="다음 달">›</button></div></div>';
     if (!L) h += '<div class="emp" style="margin-top:12px">이 달 가정통신문은 아직 보내지 않았어요<div>보내면 알림톡으로 알려 드려요</div></div>' + planHtml(j, p);
     else {
       h += sentHtml(L);
