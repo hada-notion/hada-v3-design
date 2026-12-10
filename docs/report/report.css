@@ -153,9 +153,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .hb i{display:block;height:100%;background:var(--bl);border-radius:3px}
 .pop{position:absolute;top:48px;left:12px;width:260px;background:#fff;border:1px solid var(--ln2);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px;z-index:8;animation:pin .16s ease-out}
 .pop .ph2{font-size:13px;color:var(--tx3);padding:4px 8px 6px}
-.pop .it{display:flex;align-items:center;gap:8px;padding:9px 8px;border-radius:7px;font-size:15px;width:100%;text-align:left}
+.pop .it{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 8px;border-radius:7px;font-size:15px;width:100%;text-align:left}
 .pop .it.on{background:var(--hv);font-weight:700}
-.pop .it span{margin-left:auto;font-size:13px;color:var(--tx3);font-weight:400}
+.pop .it span{margin-left:0;font-size:13px;color:var(--tx3);font-weight:400}
 .dim{position:fixed;inset:0;z-index:7}
 .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1px solid var(--ln);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 .nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;font-size:13px;color:var(--tx3);white-space:nowrap;border-radius:8px}
