@@ -10,7 +10,7 @@
 //   (출결 · 수강료 · 수업은 화면이 오늘 기준 예시 · 시간표 × 등록으로 그림 — 같은 학생 · 클래스 이름을 씀)
 (function () {
   try {
-    var DEMO_V = 'demo-261210c', MK = 'hada-v3-demo', ON = 'hada-v3-demo-on', LS = localStorage;
+    var DEMO_V = 'demo-261210d', MK = 'hada-v3-demo', ON = 'hada-v3-demo-on', LS = localStorage;
     var q = new URLSearchParams(location.search);
     if (q.get('demo') === '1') LS.setItem(ON, '1');
     if (q.get('demo') === '0') LS.removeItem(ON);
@@ -150,6 +150,12 @@
     scr('cal', { add: ev });
     scr('todostd', { add: todo });
     scr('notestd', { add: note });
+    // 기록장 댓글 = 그 글의 채팅 스레드(화면 상태 added[글 제목], 채팅 send와 같은 꼴 — 261210)
+    (function () { var k = 'hada-v3-screen-notestd', o = JSON.parse(LS.getItem(k)); o.s.added = {
+      '겨울방학 운영 시간 안내': [{ day: '오늘', who: '김미소', at: '오전 9:12', text: '확인했습니다. 토요일 반 학부모님께는 제가 따로 안내할게요.' }, { day: '오늘', who: '양가윤', at: '오전 9:40', text: '중2 수학 A반 시간표 바뀐 것 반영해 두었습니다.' }, { day: '오늘', who: '나', at: '오전 10:02', text: '고마워요. 방학 첫 주는 출결 한 번 더 봐 주세요.', me: true }],
+      '오늘 마감 인수인계': [{ day: '오늘', who: '김미소', at: '오후 9:05', text: '토너는 내일 아침에 제가 교체할게요.' }],
+      '박서준 숙제 미제출 3회째': [{ day: '오늘', who: '나', at: '오후 2:20', text: '상담 때 숙제 양도 같이 조정해 봐요.', me: true }]
+    }; LS.setItem(k, JSON.stringify(o)); })();
     LS.setItem('hada-v3-cls', JSON.stringify(clsNames));
     LS.setItem('hada-v3-tt', JSON.stringify({ v: 1, L: tt }));
     LS.setItem('hada-v3-enr', JSON.stringify({ lx: { bx: bx } }));
