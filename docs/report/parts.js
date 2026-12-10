@@ -110,6 +110,27 @@
   // ---- 납부 확인서 안내 — 세금 증빙으로 오해하지 않게
   GP.rcpNote = function () { return '<div class="rcpn">이 화면은 결제한 금액을 확인하기 위한 용도입니다. 연말정산 등 세금 증빙은 현금영수증 또는 카드 결제 내역으로 확인해 주시기 바랍니다. 영수증 서류가 필요하신 경우 학원에 문의해 주세요.</div>'; };
 
+  // ---- 학습계획 주차 줄 — 서버 letterView plans[].weeks[] {from(월), to(일), no, topic, items[]}. 주차 기준 = 목요일(그 주 목요일이 속한 달, 번호 = 그 달의 몇째 목요일)
+  //      지난 주 초록 체크·연한 글 · 이번 주 파란 칩 + "이번 주" · 앞으로 회색 칩 · 비어 있는 주 "아직 정해지지 않았어요"
+  GP.planWeek = function (w, no, today) {
+    var f = pd(w.from), t = pd(w.to), items = (w.items || []).filter(function (x) { return String(x || '').trim(); });
+    var empty = !String(w.topic || '').trim() && !items.length;
+    var st = today > w.to ? 'done' : today >= w.from ? 'now' : '';
+    var chip = st === 'done' ? '<span class="chip g"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>' : '<span class="chip ' + (st === 'now' ? '' : 'n') + '">' + no + '주</span>';
+    return '<div class="li pw ' + st + '">' + chip + '<div class="m"><div class="pwh"><b>' + no + '주차</b>' + (st === 'now' ? '<span class="mk ac">이번 주</span>' : '') + '<span class="pwd">' + f.m + '.' + f.d + ' – ' + t.m + '.' + t.d + '</span></div>' +
+      (empty ? '<div class="pwe">아직 정해지지 않았어요</div>' : (String(w.topic || '').trim() ? '<div class="pwt">' + esc(w.topic) + '</div>' : '') + (items.length ? '<ul class="pwl">' + items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '')) + '</div></div>';
+  };
+  // 그 달의 주 칸(목요일 기준)을 달력으로 채움 — 서버가 안 보낸 주는 빈 줄
+  GP.planSlots = function (month) {
+    var p = month.split('-'), y = +p[0], m = +p[1], last = new Date(Date.UTC(y, m, 0)).getUTCDate(), out = [];
+    for (var d = 1; d <= last; d++) if (new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 4) { var s = addD(month + '-' + (d < 10 ? '0' : '') + d, -3); out.push({ from: s, to: addD(s, 6) }); }
+    return out;
+  };
+  GP.planList = function (weeks, month, today) {
+    var by = {}; (weeks || []).forEach(function (w) { by[w.from] = w; });
+    return '<div class="ls">' + GP.planSlots(month).map(function (sl, i) { return GP.planWeek(by[sl.from] || { from: sl.from, to: sl.to }, i + 1, today); }).join('') + '</div>';
+  };
+
   // ---- 단원 목록(접기 · 펼치기) — 서버: 진도 줄 · 수료 요약 unit_names(번호 순), units, current, unit. opts: {names, learned(학습기록에서 모은 배운 단원), cur, done, un, open}
   GP.unitList = function (o) {
     var un = o.un || '단원', names = o.names, ul = o.learned || [], open = !!o.open, cur = o.cur;

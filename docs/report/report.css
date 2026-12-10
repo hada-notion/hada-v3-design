@@ -217,3 +217,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .li,.nc,.cc,.kpi,.dlr,.xr{break-inside:avoid;page-break-inside:avoid}.sh,.dlr{break-after:avoid}
   .cl.clip{max-height:none!important}.cl.clip::after{display:none!important}
 }
+/* 학습계획 주차 줄(C-P39 18) */
+.pw .m{flex:1;min-width:0}.pwh{display:flex;align-items:center;gap:6px}.pwh b{font-weight:500;font-size:14px}.pwd{margin-left:auto;font-size:11px;color:var(--tx3);white-space:nowrap}
+.pwt{font-size:14px;margin-top:2px}.pwl{margin:4px 0 0;padding:0;list-style:none;font-size:13px;color:var(--tx2)}.pwl li{position:relative;padding-left:12px;margin:2px 0}.pwl li:before{content:"";position:absolute;left:2px;top:9px;width:4px;height:4px;border-radius:50%;background:#B4B2A9}
+.pwe{font-size:13px;color:var(--tx3);margin-top:2px}.pw.done .pwh b,.pw.done .pwt,.pw.done .pwl{color:var(--tx3)}.chip.n{background:var(--hv);color:var(--tx2)}
+.cps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.cps button{height:28px;padding:0 12px;border-radius:14px;border:0;background:var(--hv);color:var(--tx2);font:inherit;font-size:12px;cursor:pointer}.cps button.on{background:var(--tx);color:#fff}

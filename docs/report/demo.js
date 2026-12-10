@@ -68,8 +68,23 @@
     '2026-10': { student: S, classes: [A], memo: '10월 휴일 안내', body: '10.3 개천절 · 10.9 한글날은 쉽니다. 10.9 수업은 10.10(토) 13:00 보강으로 합니다.', events: [{ kind: '학원', title: '한글날 보강', from: '2026-10-10', to: null }], pauses: [], note: null, sent_at: '2026-10-01T17:00:00+09:00' }
   };
   var PLANS = {
-    '2026-12': [{ class: A, memo: '2-5 닮음의 활용 → 기말 범위 총정리(12.14–) → 서술형 모의 테스트' }, { class: B, memo: '관계대명사 정리 · 기말 서술형 대비 (12.18까지)' }],
-    '2026-11': [{ class: A, memo: '2-3 닮음의 응용 · 2-4 평행선과 선분의 길이의 비' }]
+    // 서버 판 55(서버-요청 15): 반 × 주(월요일 시작, 목요일이 속한 달) · 주제 + 내용 항목. 비운 주는 안 내려옴(화면이 달력으로 채움)
+    '2026-12': [
+      { class: A, memo: null, weeks: [
+        { from: '2026-11-30', to: '2026-12-06', no: 1, topic: '평행선과 선분의 길이의 비', items: ['2-3 닮음의 응용 마무리', '2-4 평행선과 선분의 길이의 비', '단원 확인 테스트'] },
+        { from: '2026-12-07', to: '2026-12-13', no: 2, topic: '삼각형의 무게중심, 닮음 시작', items: ['2-4 삼각형의 무게중심', '2-5 닮음의 활용 시작', '쪽지 시험 12.10 (수)'] },
+        { from: '2026-12-14', to: '2026-12-20', no: 3, topic: '닮음의 활용', items: ['2-5 닮음의 활용', '기말 대비 오답 정리'] },
+        { from: '2026-12-21', to: '2026-12-27', no: 4, topic: '기말 총정리', items: ['기말 범위 총정리 1회', '서술형 모의 테스트'] }] },
+      { class: B, memo: null, weeks: [
+        { from: '2026-12-07', to: '2026-12-13', no: 2, topic: '관계대명사', items: ['관계대명사 who · which · that', '문장 쓰기 연습'] },
+        { from: '2026-12-14', to: '2026-12-20', no: 3, topic: '기말 서술형 대비', items: ['기말 서술형 대비 (12.18까지)'] }] }],
+    '2026-11': [{ class: A, memo: null, weeks: [
+      { from: '2026-11-02', to: '2026-11-08', no: 1, topic: '닮은 도형', items: ['2-1 닮은 도형', '2-2 삼각형의 닮음 조건'] },
+      { from: '2026-11-09', to: '2026-11-15', no: 2, topic: '닮음의 응용', items: ['2-3 닮음의 응용'] },
+      { from: '2026-11-16', to: '2026-11-22', no: 3, topic: '평행선과 선분', items: ['2-4 평행선과 선분의 길이의 비'] },
+      { from: '2026-11-23', to: '2026-11-29', no: 4, topic: '단원 마무리', items: ['2단원 총정리', '단원 평가'] }] }],
+    // 옛 값(weeks 없이 memo만) — 화면이 글 한 줄로 견디는지
+    '2026-10': [{ class: A, memo: '2-1 닮은 도형 · 2-2 삼각형의 닮음 조건' }]
   };
   // 판 39 값(서버-요청 3 · 4): 날짜별 출결 · 진도 units/current/completed_on
   // 서버-요청 10(124b73c): 진도 줄 · 수료 요약 kind · unit — 영어 클리닉은 진도 프로그램(강) 예시
@@ -137,7 +152,7 @@
       L.events.push({ kind: '학원', title: '<img src=x onerror=alert(1)>특강', from: '2026-12-22', to: '2026-12-23' });
       // 공용 편집기 블록 값(글 칸) — 허용 서식만 남는지
       L.body = [{ t: 'h2', h: '보충 수업 안내' }, { t: 'p', h: '<b>굵게</b> 쓴 글 <script>alert(1)</script><a href="javascript:alert(1)">나쁜 링크</a> <a href="https://example.com">좋은 링크</a><img src=x onerror=alert(1)>' }, { t: 'ul', h: '첫째 줄' }, { t: 'ul', h: '둘째 줄' }, { t: 'todo', h: '준비물 챙기기', c: true }, { t: 'hr' }];
-      return { status: 200, body: { ok: true, month: '2026-12', letter: L, plans: [{ class: A, memo: '- 2-5 닮음의 활용' + String.fromCharCode(10) + '- **기말** 총정리' }], months: ['2026-12'] } };
+      return { status: 200, body: { ok: true, month: '2026-12', letter: L, plans: [{ class: A, memo: null, weeks: [{ from: '2026-12-07', to: '2026-12-13', no: 2, topic: '<img src=x onerror=alert(1)>주제', items: ['<b>항목</b> & "따옴표"', '기말 총정리'] }] }], months: ['2026-12'] } };
     }
     if (q.op === 'reportView') {
       var all = live(), r = q.report ? all.filter(function (x) { return x.id === q.report; })[0] : all.slice().sort(function (a, b) { return a.sent_at < b.sent_at ? 1 : -1; })[0];
