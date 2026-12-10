@@ -83,10 +83,10 @@
       COL = { '학생 상담': 'green', '학부모 상담': 'blue', '어머니': 'pink', '아버지': 'blue', '기타': 'gray', '방문': 'purple', '전화': 'blue', '문자': 'yellow' }, tg = (label, dot) => { const q = TC[COL[label] || 'gray']; return { label, bg: q[0], ink: q[1], dot: dot ? q[2] : '' }; };
     const set = (fn) => () => { const L = this.recL(), y = L.find((z) => z.id === id); if (!y) return; fn(y); this.recOne(y); this.cnPut(L, this.cnName(y.stu, y.sub) + ' 기록을 저장했습니다'); this.cnFollow(id); };
     const opt = (list, cur, key, dot, extra) => list.map((k) => Object.assign(tg(k, dot), { on: cur === k, go: set((y) => { y[key] = k; if (extra) extra(y, k); }) }));
-    const isP = x.sub === '학부모 상담', s0 = (x.stu || [])[0] || '';
+    const s0 =(x.stu || [])[0] || '';
     const top = [[{ key: 'kind', nm: '기록 종류', label: '상담', pill: true }].concat(s0 ? [{ key: 'stuN', nm: '학생', label: s0, chip: true }] : [],
         [{ key: 'stu', nm: '학생 바꾸기', label: s0 ? '학생 바꾸기' : '+ 학생', link: true, opts: this.cnStuList().filter((n) => n !== s0).map((n) => ({ label: n, go: set((y) => { y.stu = [n]; }) })) }]),
-      [Object.assign({ key: 'sub', nm: '구분', opts: opt(this.recSubs()['상담'], x.sub, 'sub', 0, (y, k) => { y.who = k === '학부모 상담' ? (y.who || '어머니') : ''; }) }, tg(x.sub))].concat(isP ? [Object.assign({ key: 'who', nm: '상대', opts: opt(['어머니', '아버지', '기타'], x.who || '어머니', 'who', 1) }, tg(x.who || '어머니', 1))] : [],
+      [Object.assign({ key: 'sub', nm: '구분', opts: opt(this.recSubs()['상담'], x.sub, 'sub', 0, (y, k) => { y.who = k === '학부모 상담' ? (y.who || '') : ''; }) }, tg(x.sub))].concat(
         [Object.assign({ key: 'how', nm: '방식', opts: opt(['방문', '전화', '문자'], x.how || '전화', 'how', 1) }, tg(x.how || '전화', 1)), { key: 'at', nm: '일시', label: this.recFmt(x.at), bg: '#F1F0ED', ink: '#4A4842', at: { v: String(x.at || '').slice(0, 16), input: (v) => set((y) => { y.at = v; })() } }])];
     return { doc: { v: this._cdJson, ph: '상담 내용을 적어 보세요 — / 블록 · **굵게** · - 목록', label: this.cnName(x.stu, x.sub) + ' 내용', top,
       change: (e) => { const B = e && e.detail && e.detail.value; if (!B || !HD) return; this._cdJson = JSON.stringify(B); const m = HD.toMd(B); this._cdOwn = m; clearTimeout(this._cdT); this._cdT = setTimeout(() => this.cnDocSave(id, m), 800); } } }; }
