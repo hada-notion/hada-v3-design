@@ -57,7 +57,7 @@ table.m{border-collapse:collapse;font-size:12.5px;width:100%}table.m th,table.m 
     ph(GP.nextBlock(nx, base)),
     ['달력: 오늘 파란 테두리, 마감일 주황 원. 마감이 하나도 없으면 달력은 빼고 줄만.', 'D-day 배지: D-n · 내일까지 · 오늘까지 · 마감 지남. 마감 없는 줄은 배지 없음.', '달력은 상자 없이 아래 구분선 하나.']);
 
-  h += card('05', '평가결과 줄 — 점수 · 반 평균 막대', '서버 <code>학습결과[]</code> {name, score, avg, comment}', ph('<div class="sh">평가결과<i>테스트</i></div><div class="ls">' + GP.testRow(tst) + '</div>'), ['점수와 반 평균이 둘 다 있을 때만 막대(0~100 기준). 반 평균이 없으면 막대 없음.']);
+  h += card('05', '평가결과 줄 — 점수 · 반 평균 막대', '서버 <code>학습결과[]</code> {name, score, avg, comment}', ph('<div class="sh">테스트 결과</div><div class="ls">' + GP.testRow(tst) + '</div>'), ['점수와 반 평균이 둘 다 있을 때만 막대(0~100 기준). 반 평균이 없으면 막대 없음.']);
 
   h += card('06', '테스트 점수 차트(막대 · 선)', '서버 <code>trend.월[]</code> {from, avg, class_avg}', ph(GP.chart(series, { mode: '막대', hide: {} })), ['범례 단추로 점수 · 반 평균 켜고 끔. 상자 없는 차트(플랫).', '선택된 막대(마지막 달)만 진한 색 + 값 표시.']);
   h += card('07', '차트 — 선 모양', '같은 값, <code>mode</code>만 다름(표 보기는 없음, C-P09 기준)', ph(GP.chart(series, { mode: '선', hide: {} })), ['선 차트: 세로 범위는 값에 맞춰 좁힘(10 단위 여유, 눈금 5칸). 마지막 점만 큰 점 + 값으로 강조(C-P09).', '막대 · 선 보기 전환 알약, 고른 칸 배경 #EFEEEB.']);

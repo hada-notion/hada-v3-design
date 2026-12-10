@@ -157,7 +157,7 @@
   // o: {t:'학습'|'과제'|'평가', head, sub, tag, score, ex:[[라벨,값]], bodyHtml, key, open, reportId}
   GP.logRow = function (o) {
     var ex = (o.ex || []).map(function (z) { return '<div class="xk"><span>' + esc(z[0]) + '</span><b>' + esc(z[1]) + '</b></div>'; }).join('') + (o.bodyHtml ? '<div class="xbody">' + o.bodyHtml + '</div>' : '');
-    return '<div class="xr' + (o.open ? ' open' : '') + '"><button class="li lb" data-a="bkx" data-v="' + esc(o.key) + '" aria-expanded="' + (o.open ? 'true' : 'false') + '">' + GP.kic(o.t) + '<div class="m"><b>' + esc(o.head) + '</b><div>' + esc(o.sub || o.t) + '</div></div>' +
+    return '<div class="xr' + (o.open ? ' open' : '') + '"><button class="li lb" data-a="bkx" data-v="' + esc(o.key) + '" aria-expanded="' + (o.open ? 'true' : 'false') + '">' + GP.kic(o.t) + '<div class="m"><b>' + esc(o.head) + '</b><div>' + esc(o.sub || (o.t === '평가' ? '테스트' : o.t)) + '</div></div>' +
       (o.tag || '') + (o.t === '평가' ? '<span class="sc">' + (o.score == null ? '—' : esc(o.score) + '<small>점</small>') + '</span>' : '') + '<span class="cv2"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></button>' +
       (o.open ? '<div class="xb">' + ex + '<button class="lk" data-a="rep" data-v="' + esc(o.reportId) + '">그날 보고서 보기 ›</button></div>' : '') + '</div>';
   };
