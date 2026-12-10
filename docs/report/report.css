@@ -223,3 +223,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .pwt{font-size:16px;margin-top:2px}.pwl{margin:4px 0 0;padding:0;list-style:none;font-size:15px;color:var(--tx2)}.pwl li{position:relative;padding-left:12px;margin:2px 0}.pwl li:before{content:"";position:absolute;left:2px;top:9px;width:4px;height:4px;border-radius:50%;background:#B4B2A9}
 .pwe{font-size:15px;color:var(--tx3);margin-top:2px}.pw.done .pwh b,.pw.done .pwt,.pw.done .pwl{color:var(--tx3)}.chip.n{background:var(--hv);color:var(--tx2)}
 .cps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.cps button{height:28px;padding:0 12px;border-radius:14px;border:0;background:var(--hv);color:var(--tx2);font:inherit;font-size:14px;cursor:pointer}.cps button.on{background:var(--tx);color:#fff}
+
+/* 캘린더 칩: 날짜 숫자 자체를 상태 색 원으로(위치 어긋남 없음) */
+.cd button:has(.dot) .n{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;margin-top:-5px;border-radius:50%;background:color-mix(in srgb,var(--c) 26%,transparent);font-weight:700}
+.cd .dot{display:none}
+.cd .today:has(.dot) span.n{background:var(--td);color:#fff}
+.wk .n{position:relative;z-index:1}
+.wk .one{top:-1px;bottom:auto;width:30px;height:30px;border-radius:50%;opacity:.28;margin-left:-12px}
