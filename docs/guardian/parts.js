@@ -86,6 +86,30 @@
       '</div><span class="sc">' + (x.score == null ? '—' : esc(x.score) + '<small>점</small>') + '</span></div>';
   };
 
+  // ---- 날짜 머리 — 주간 · 수료 기록 날짜마다 한 줄(왼쪽 날짜, 오른쪽 출결 꼬리표). 서버: 주간 출결[] {date, 결과}
+  GP.dayHead = function (label, tagHtml) { return '<div class="dlr"><span class="dl">' + esc(label) + '</span>' + (tagHtml || '') + '</div>'; };
+
+  // ---- 일정 줄(가정통신문) — 서버 letterView events[] {kind:'학원'|'학사', title, from, to} · pauses[](휴원). kind: 학원 파랑 · 학사 보라 · 휴원 회색
+  GP.evRow = function (kind, title, sub) {
+    var tag = kind === '휴원' ? '<span class="st-t nt">휴원</span>' : '<span class="mk ' + (kind === '학원' ? 'ac' : '') + '">' + esc(kind) + '</span>';
+    return '<div class="li"><span class="kic ' + (kind === '학사' ? 'ev2' : kind === '휴원' ? 'ev3' : '') + '"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><div class="m"><b>' + esc(title) + '</b><div>' + esc(sub) + '</div></div>' + tag + '</div>';
+  };
+
+  // ---- 월 줄(수강료) — 서버 feeView months[] {month, state, left, due, due_on}. 완납 초록 · 미납 / 부분 납부 주황 · 그 밖 파랑
+  GP.feeRow = function (o) {
+    var c = o.state === '완납' ? 'g' : o.state === '미납' || o.state === '부분 납부' ? 'o' : '';
+    return '<button class="mh" data-a="feem" data-v="' + esc(o.key) + '" aria-expanded="' + (o.open ? 'true' : 'false') + '"><span class="kic ' + c + '"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><span class="t"><b>' + esc(o.label) + '</b><div>' + o.sub + '</div></span><span class="st-t ' + (o.stCls || 'nt') + '">' + esc(o.state) + '</span>' + (o.chev || '') + '</button>';
+  };
+
+  // ---- 선생님 글 칸 — 서버 reportView class_memo(반 전체) · memo(학생 개별), 글 칸 값(HTML로 바꾼 것). 반 전체가 위, 길면(150자 넘음) 6줄쯤에서 접고 더 보기
+  GP.noteBlock = function (whoHtml, bodyHtml, foldable) {
+    var long = foldable && String(bodyHtml).replace(/<[^>]*>/g, '').length > 150;
+    return '<div class="nc"><div class="who">' + whoHtml + '</div><div class="cl' + (long ? ' clip' : '') + '">' + bodyHtml + '</div>' + (long ? '<button class="lk" data-a="clx" aria-expanded="false">더 보기 ⌄</button>' : '') + '</div>';
+  };
+
+  // ---- 납부 확인서 안내 — 세금 증빙으로 오해하지 않게
+  GP.rcpNote = function () { return '<div class="rcpn">이 화면은 결제한 금액을 확인하기 위한 용도입니다. 연말정산 등 세금 증빙은 현금영수증 또는 카드 결제 내역으로 확인해 주시기 바랍니다. 영수증 서류가 필요하신 경우 학원에 문의해 주세요.</div>'; };
+
   // ---- 단원 목록(접기 · 펼치기) — 서버: 진도 줄 · 수료 요약 unit_names(번호 순), units, current, unit. opts: {names, learned(학습기록에서 모은 배운 단원), cur, done, un, open}
   GP.unitList = function (o) {
     var un = o.un || '단원', names = o.names, ul = o.learned || [], open = !!o.open, cur = o.cur;
