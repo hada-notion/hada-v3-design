@@ -198,10 +198,14 @@
     if (x === 0) return { t: '– ' + noun + '보다 0' + unit, c: '' };
     return { t: (x > 0 ? '▲ ' : '▼ ') + noun + '보다 ' + (x > 0 ? '+' : '') + x + unit, c: x > 0 ? 'up' : 'dn' };
   }
+  // 선생님 글: 개별(학생 한마디)을 먼저, 반 전체(공통)는 아래 — 길면 6줄쯤에서 접고 '더 보기'(대표 261210)
   function notes(r) {
     var h = '';
-    if (r.class_memo) h += '<div class="nc"><div class="who"><span class="mk g">반 전체</span>' + esc(r.class) + '</div>' + docHtml(r.class_memo) + '</div>';
     if (r.memo) h += '<div class="nc"><div class="who"><span class="mk">' + esc(r.student || S.student) + ' 학생</span></div>' + docHtml(r.memo) + '</div>';
+    if (r.class_memo) {
+      var body = docHtml(r.class_memo), long = body.replace(/<[^>]*>/g, '').length > 150;
+      h += '<div class="nc"><div class="who"><span class="mk g">반 전체</span>' + esc(r.class) + '</div><div class="cl' + (long ? ' clip' : '') + '">' + body + '</div>' + (long ? '<button class="lk" data-a="clx" aria-expanded="false">더 보기 ⌄</button>' : '') + '</div>';
+    }
     return h;
   }
   function navHtml(r) {
@@ -250,7 +254,7 @@
     return h;
   }
   function prevOf(r) { var rs = rows(r.cycle, r.class), i = rs.map(function (x) { return x.id; }).indexOf(r.id); return i > 0 ? rs[i - 1].id : null; }
-  function periodHtml(r, prev, series) {
+  function periodHtml(r, prev, series, hwSer) {
     var s = r.summary || {}, next = prev && (r.cycle === '주간' ? prev.from === addD(r.from, -7) : r.cycle === '월간' ? prev.from.slice(0, 7) === addM(r.from.slice(0, 7), -1) : false);
     var p = r.cycle !== '수료' && prev && prev.summary || {}, noun = next ? NOUN[r.cycle] : '앞 보고서';
     var hA = hidden(r, '출결'), hL = hidden(r, '학습'), hT = hidden(r, '평가');
@@ -269,11 +273,7 @@
     h += notes(r);
     if (!hT && series && r.cycle === '월간') h += chartHtml(series, r);
     if (!hL && r.cycle === '월간') {
-      var last2 = [next ? prev : null, r].filter(function (x) { return x && num(x.summary.과제이행률) != null && x.summary.과제 !== '0/0'; });
-      if (last2.length) h += '<div class="cc flat"><div class="ch"><div class="t"><b>과제 이행</b><div class="s">달별 · 제출 / 내준 과제</div></div></div><div style="margin-top:12px">' + last2.map(function (x, i) {
-        var v = num(x.summary.과제이행률), on = i === last2.length - 1;
-        return '<div class="hrow"><span' + (on ? ' style="font-weight:700"' : '') + '>' + pd(x.from).m + '월</span><span>' + esc(x.summary.과제 || '') + '</span><span>' + v + '%</span></div><div class="hb"' + (on ? ' style="margin-bottom:0"' : '') + '><i style="width:' + v + '%;' + (on ? '' : 'background:var(--bl2)') + '"></i></div>';
-      }).join('') + '</div></div>';
+      if (hwSer && hwSer.filter(function (x) { return x.v != null; }).length > 1) h += GP.chart(hwSer.map(function (x) { return { label: x.label, v: x.v, a: null }; }), { mode: S.chartMode, hide: {}, title: '과제 이행', sub: '달별 · 최근 6개월 · 제출률(%)', meLabel: '이행률' });
     }
     // 이번 기간 기록(주간 · 수료 — 날짜로 묶음). 출결 꼬리표는 서버 값이 생기면(서버-요청 3)
     var recs = (s.학습기록 || []), tests = (s.평가 || []), by = {};
@@ -282,13 +282,13 @@
     var att = {}; if (!hA) (s.출결 || []).forEach(function (x) { att[x.date] = x.결과; if (!by[x.date]) by[x.date] = []; }); // 판 39 날짜별 출결
     var ds = Object.keys(by).sort();
     if (ds.length && r.cycle !== '월간') {
-      h += '<div class="sh">' + (r.cycle === '주간' ? '이번 주 기록' : '기록') + '<i>' + ds.length + '일</i></div><div class="dgs">' + ds.map(function (d) {
+      h += '<div class="sh">' + (r.cycle === '주간' ? '이번 주 기록' : '기록') + '<i>' + ds.length + '일</i></div>' + ds.map(function (d) {
         var x = pd(d);
-        return '<div class="dg"><div class="dd"><b>' + x.m + '월 ' + x.d + '일</b><span>' + WD[x.w] + '요일</span>' + (att[d] ? '<div style="margin-top:4px">' + resTag(att[d]).replace(/st-t /g, 'st-t sm ') + '</div>' : '') + '</div><div class="rs">' + (by[d].length ? '' : '<div class="dr"><div class="m"><div>이날 기록 없음</div></div></div>') + by[d].map(function (e) {
-          if (e.k === 'r') return '<div class="dr"><span class="bar" style="background:var(--bl)"></span><div class="m"><b>' + esc((e.x.content || e.x.title || '')) + (e.x.range ? ' · ' + esc(e.x.range) : '') + '</b><div>' + esc(e.x.title || '') + '</div></div></div>';
-          return '<div class="dr"><span class="bar" style="background:#E8A55C"></span><div class="m"><b>' + esc(e.x.name) + '</b><div>' + (e.x.avg != null ? '반 평균 ' + esc(e.x.avg) + '점' : '테스트') + '</div></div><span style="font-size:13px;font-weight:700">' + (e.x.score == null ? '—' : esc(e.x.score) + '점') + '</span></div>';
-        }).join('') + '</div></div>';
-      }).join('') + '</div>';
+        return '<div class="dlr"><span class="dl">' + x.m + '월 ' + x.d + '일 (' + WD[x.w] + ')</span>' + (att[d] ? resTag(att[d]) : '') + '</div><div class="ls">' + (by[d].length ? '' : '<div class="emp">이날 기록 없음</div>') + by[d].map(function (e) {
+          if (e.k === 'r') return '<div class="li">' + kic('학습') + '<div class="m"><b>' + esc((e.x.content || e.x.title || '')) + (e.x.range ? ' · ' + esc(e.x.range) : '') + '</b><div>' + esc(e.x.title || '') + '</div></div></div>';
+          return '<div class="li">' + kic('평가') + '<div class="m"><b>' + esc(e.x.name) + '</b><div>' + (e.x.avg != null ? '반 평균 ' + esc(e.x.avg) + '점' : '테스트') + '</div></div><span class="sc">' + (e.x.score == null ? '—' : esc(e.x.score) + '<small>점</small>') + '</span></div>';
+        }).join('') + '</div>';
+      }).join('');
     }
     if (r.cycle === '월간' && !hT && tests.length) h += '<div class="sh">이달 테스트<i>' + tests.length + '건</i></div><div class="ls">' + tests.map(function (x) {
       return '<div class="li">' + kic('평가') + '<div class="m"><b>' + esc(x.name) + '</b><div>' + esc(md(x.date)) + (x.avg != null ? ' · 반 평균 ' + esc(x.avg) + '점' : '') + '</div></div><span class="sc">' + (x.score == null ? '—' : esc(x.score) + '<small>점</small>') + '</span></div>';
@@ -312,18 +312,24 @@
     getReport(id).then(function (r) {
       if (my !== S.seq) return;
       S.rep = r; S.cls = r.class; S.cycle = r.cycle;
-      if (r.cycle === '일일') { paint(top(r) + dailyHtml(r)); return; }
+      if (r.cycle === '일일') { paint(printHead(r) + top(r) + dailyHtml(r) + printBtn()); return; }
       var need = [], pv = prevOf(r), tr = (S.trends[r.id] || {}).월, series = null;
       if (r.cycle === '월간') series = tr && tr.length ? tr.map(function (z) { return { label: pd(z.from).m + '월', v: num(z.avg), a: num(z.class_avg) }; }) : monthSeries(r); // 판 39 trend 아니면 지난 월간을 모음
+      var hwSer = r.cycle === '월간' ? monthSeries(r) : null; // 과제 이행 차트용 — 지난 월간 6달
       if (pv) need.push(pv);
       if (series && !(tr && tr.length)) series.forEach(function (x) { if (x.id && x.id !== r.id) need.push(x.id); });
+      if (hwSer) hwSer.forEach(function (x) { if (x.id && x.id !== r.id && need.indexOf(x.id) < 0) need.push(x.id); });
       return getMany(need).then(function () {
         if (my !== S.seq) return;
+        if (hwSer) hwSer.forEach(function (x) { var rr = x.id === r.id ? r : (x.id ? S.cache[x.id] : null); x.v = rr && rr.summary && !/^0\/0$/.test(String(rr.summary.과제 || '')) ? num(rr.summary.과제이행률) : null; });
         if (series && !(tr && tr.length)) series.forEach(function (x) { x.r = x.id ? S.cache[x.id] || null : null; x.v = x.r ? num(x.r.summary.평가평균) : null; x.a = x.r ? classAvg(x.r) : null; });
-        paint(top(r) + periodHtml(r, pv ? S.cache[pv] : null, series));
+        paint(printHead(r) + top(r) + periodHtml(r, pv ? S.cache[pv] : null, series, hwSer) + printBtn());
       });
     }).catch(function (e) { if (my === S.seq) fail(e, id); });
   }
+  // 인쇄 · PDF 저장 — 브라우저 인쇄 기능(대표 261210). 인쇄할 때만 보이는 머리(학생 · 반 · 기간 · 보낸 날짜)와 화면에서만 보이는 단추
+  function printHead(r) { return '<div class="phead"><b>학습 보고서</b><div>' + esc([S.student, r.class, CYC[r.cycle] + ' ' + periodLabel(r)].filter(Boolean).join(' · ')) + '</div><div>보낸 날짜 ' + esc(seoul(r.sent_at)) + '</div></div>'; }
+  function printBtn() { return '<button class="btn noprint" data-a="print">인쇄 · PDF 저장</button>'; }
   function top(r) {
     var title = r.cycle === '수료' ? '수료 보고서' : '보고서';
     return '<div class="tt">' + title + '</div><div class="st">선생님이 보낸 보고서를 볼 수 있어요</div>' + tabsHtml(r) + sentHtml(r);
@@ -596,22 +602,22 @@
   var FST = { 완납: 'ok', '부분 납부': 'late', 미납: 'ab', '돌려받을 돈': 'nt' };
   function feeHtml(F) {
     var ms = F.months || [], left = num(F.left), back = num(F.back);
-    var h = '<div class="tt">수강료</div><div class="st">청구된 수강료와 낸 기록을 볼 수 있어요</div>';
-    h += '<div class="fsum">' + (left > 0 ? '<div class="k">남은 금액</div><div class="v">' + won(left) + '</div>' : '<div class="v ok">✓ 모두 냈어요</div>') + (back > 0 ? '<div class="s">돌려받을 돈 ' + won(back) + '</div>' : '') + '</div>';
+    var h = '<div class="tt">수강료</div><div class="st">청구된 수강료와 납부 내역을 확인할 수 있습니다</div>';
+    h += '<div class="fsum">' + (left > 0 ? '<div class="k">납부할 금액</div><div class="v">' + won(left) + '</div>' : '<div class="v ok">✓ 모두 납부했습니다</div>') + (back > 0 ? '<div class="s">환불 예정 금액 ' + won(back) + '</div>' : '') + '</div>';
     if (!ms.length) return h + '<div class="emp">아직 청구된 수강료가 없어요</div>';
     h += '<div class="sh">달별 수강료<i>' + ms.length + '달</i></div>';
     h += ms.map(function (m) {
-      var op = !!S.feeOpen[m.month], st = m.state || '', sub = num(m.left) > 0 ? '남은 돈 ' + won(m.left) : num(m.back) > 0 ? '돌려받을 돈 ' + won(m.back) : '낼 금액 ' + won(m.due);
+      var op = !!S.feeOpen[m.month], st = m.state || '', sub = num(m.left) > 0 ? '미납 금액 ' + won(m.left) : num(m.back) > 0 ? '환불 예정 금액 ' + won(m.back) : '청구 금액 ' + won(m.due);
       if (m.note) sub += ' · ' + esc(m.note); else if (m.due_on && num(m.left) > 0) sub += ' · ' + esc(md(m.due_on)) + '까지';
       var b = '';
       if (op) {
         b += (m.classes || []).map(function (c) {
           return '<div class="fc"><div class="kv"><b>' + esc(c.class) + '</b><b>' + won(c.total) + '</b></div>' + (c.lines || []).map(function (l) { return '<div class="kv mn"><span>' + esc(l.what) + '</span><span>' + won(l.amount) + '</span></div>'; }).join('') +
-            (num(c.left) && num(c.left) !== num(c.total) ? '<div class="kv mn"><span>' + (num(c.left) > 0 ? '남은 돈' : '더 낸 돈') + '</span><span>' + won(Math.abs(num(c.left))) + '</span></div>' : '') + '</div>';
+            (num(c.left) && num(c.left) !== num(c.total) ? '<div class="kv mn"><span>' + (num(c.left) > 0 ? '미납 금액' : '초과 납부액') + '</span><span>' + won(Math.abs(num(c.left))) + '</span></div>' : '') + '</div>';
         }).join('');
-        if ((m.payments || []).length) b += '<div class="fsh">낸 기록</div>' + m.payments.map(function (x) {
+        if ((m.payments || []).length) b += '<div class="fsh">납부 내역</div>' + m.payments.map(function (x) {
           return '<div class="li" style="padding:8px 0"><div class="m"><b style="font-size:13px">' + esc(x.what) + (x.method ? ' <span style="font-weight:400;color:var(--tx2)">' + esc(x.method) + '</span>' : '') + '</b><div>' + esc(md(x.on)) + (x.class ? ' · ' + esc(x.class) : '') + '</div></div><div style="text-align:right"><div style="font-size:14px;font-weight:700;white-space:nowrap">' + won(x.amount) + '</div>' +
-            (x.canceled ? '<div style="font-size:11px;color:var(--tx3)">취소된 결제</div>' : x.receipt ? '<button class="lk" data-a="rcp" data-v="' + esc(x.receipt) + '">영수증 ›</button>' : '') + '</div></div>';
+            (x.canceled ? '<div style="font-size:11px;color:var(--tx3)">취소된 결제</div>' : x.receipt ? '<button class="lk" data-a="rcp" data-v="' + esc(x.receipt) + '">납부 확인서 ›</button>' : '') + '</div></div>';
         }).join('');
         if (m.memo) b += '<div class="nc soft" style="margin:10px 0 0"><div class="who">입금 안내</div><p>' + esc(m.memo) + '</p></div>';
         b = '<div class="fb">' + b + '</div>';
@@ -627,12 +633,12 @@
     call({ op: 'receiptView', receipt: id }).then(function (R) { if (my === S.seq) { S.rcp = R; paint(rcpHtml(R)); } }).catch(function (e) { if (my === S.seq) fail(e); });
   }
   function rcpHtml(R) {
-    var h = '<button class="back" data-a="view" data-v="fee">‹ 수강료</button><div class="tt">교습비 등 영수증</div>';
-    if (R.canceled) return h + '<div class="emp" style="margin-top:12px">' + esc(R.note || '취소된 결제') + (R.receipt_no ? ' · ' + esc(R.receipt_no) : '') + '<div>취소된 결제는 영수증을 볼 수 없어요</div></div>';
+    var h = '<button class="back" data-a="view" data-v="fee">‹ 수강료</button><div class="tt">교습비 납부 확인서</div>';
+    if (R.canceled) return h + '<div class="emp" style="margin-top:12px">' + esc(R.note || '취소된 결제') + (R.receipt_no ? ' · ' + esc(R.receipt_no) : '') + '<div>취소된 결제는 납부 확인서를 볼 수 없습니다</div></div>';
     var br = R.branch || {}, per = R.period_from ? dot(R.period_from) + ' – ' + dot(R.period_to || R.period_from) : (R.month ? ym(String(R.month).slice(0, 7) + '-01') : '');
     var rows = [['영수증 번호', R.receipt_no], ['받은 날', R.paid_on ? md(R.paid_on) : ''], ['학생', R.student], ['반', [R.subject, R.class].filter(Boolean).join(' · ')], ['교습 기간', per],
       ['교습비', won(R.tuition)], ['기타경비', won(R.others)], ['합계', won(R.total)], ['결제 수단', R.method]];
-    h += '<div class="st">학원에서 받은 교습비 영수증이에요</div><div class="cc"><table class="rcp">' + rows.filter(function (x) { return x[1]; }).map(function (x) {
+    h += '<div class="st">학원에서 받은 교습비 납부 내역입니다</div><div class="cc"><table class="rcp">' + rows.filter(function (x) { return x[1]; }).map(function (x) {
       return '<tr><td>' + esc(x[0]) + '</td><td>' + (x[0] === '합계' ? '<b>' + esc(x[1]) + '</b>' : esc(x[1])) + '</td></tr>';
     }).join('') + '</table>';
     if (R.outside) h += '<div style="font-size:12px;color:var(--tx2);margin-top:10px">' + esc(R.outside) + '</div>';
@@ -640,6 +646,7 @@
     h += '<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--ln);display:flex;align-items:center;gap:12px"><div style="flex:1;font-size:12px;color:var(--tx2);line-height:1.6">' + esc(who) +
       (br.owner_name ? '<br>대표 ' + esc(br.owner_name) : '') + (br.biz_no ? '<br>사업자 ' + esc(br.biz_no) : '') + (br.address ? '<br>' + esc(br.address) : '') + (br.phone ? '<br>' + esc(br.phone) : '') + '</div>' +
       (/^https:\/\//.test(R.seal_url || '') ? '<img src="' + esc(R.seal_url) + '" alt="도장" style="width:64px;height:64px;object-fit:contain">' : '') + '</div></div>';
+    h += '<div class="rcpn">이 화면은 결제한 금액을 확인하기 위한 용도입니다. 연말정산 등 세금 증빙은 현금영수증 또는 카드 결제 내역으로 확인해 주시기 바랍니다. 영수증 서류가 필요하신 경우 학원에 문의해 주세요.</div>';
     return h + '<button class="btn noprint" data-a="print">인쇄 · PDF 저장</button>';
   }
 
@@ -688,6 +695,7 @@
     if (a === 'let') { if (v) showLetter(v); return; }
     if (a === 'feem') { S.feeOpen[v] = !S.feeOpen[v]; paint(feeHtml(S.fee)); return; }
     if (a === 'rcp') { if (/^[0-9a-f-]{36}$/i.test(v)) showReceipt(v); return; }
+    if (a === 'clx') { var bx = el.previousElementSibling, op2 = bx.classList.toggle('open'); el.textContent = op2 ? '접기 ⌃' : '더 보기 ⌄'; el.setAttribute('aria-expanded', op2 ? 'true' : 'false'); return; }
     if (a === 'print') { window.print(); return; }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.pop) { S.pop = null; rerender(); } });
