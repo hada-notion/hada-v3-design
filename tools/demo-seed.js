@@ -10,7 +10,7 @@
 //   (출결 · 수강료 · 수업은 화면이 오늘 기준 예시 · 시간표 × 등록으로 그림 — 같은 학생 · 클래스 이름을 씀)
 (function () {
   try {
-    var DEMO_V = 'demo-261210a', MK = 'hada-v3-demo', ON = 'hada-v3-demo-on', LS = localStorage;
+    var DEMO_V = 'demo-261210b', MK = 'hada-v3-demo', ON = 'hada-v3-demo-on', LS = localStorage;
     var q = new URLSearchParams(location.search);
     if (q.get('demo') === '1') LS.setItem(ON, '1');
     if (q.get('demo') === '0') LS.removeItem(ON);
@@ -131,6 +131,15 @@
       ['지난달 출결 점검', '완료', '김미소', D(-2), '', '낮음']
     ].map(function (a, i) { return { nid: 'demo-td-' + (i + 1), name: a[0], status: a[1], c0: a[2], c1: a[3], c2: a[4], c3: a[5] }; });
 
+    // ── 기록장(피드 보기 예시, 261210) — [제목, 탭, 날짜, 작성자, 관련 학생, 내용] ──
+    var note = [
+      ['겨울방학 특강 교실 배정', '업무', D(0), '김미소', '', '1강의실은 수학 특강, 2강의실은 영어 특강으로 씁니다.\n시간표는 다음 주 월요일까지 확정합니다.'],
+      ['박서준 숙제 미제출 3회째', '학생', D(-1), '양가윤', '박서준', '이번 주 숙제를 세 번 연속 내지 않았습니다. 수업 태도는 좋아서 집에서 시간 관리가 문제로 보입니다. 학부모 상담 때 같이 이야기하기로 했습니다.'],
+      ['2강의실 에어컨 점검 요청', '시설', D(-2), '김미소', '', '찬 바람이 약하게 나옵니다. 관리 사무소에 점검을 요청해 두었습니다.'],
+      ['홍지민 오답 노트 습관 좋아짐', '학생', D(-3), '양가윤', '홍지민', '지난달부터 오답 노트를 꾸준히 씁니다. 단원 평가 점수도 올랐습니다.'],
+      ['12월 상담 주간 준비', '업무', D(-5), '강하다', '', '상담 일정표를 강사별로 나누어 이번 주 안에 학부모께 안내합니다.']
+    ].map(function (a, i) { return { nid: 'demo-nt-' + (i + 1), name: a[0], status: a[1], c0: a[2], c1: a[3], c2: a[4], c3: a[5] }; });
+
     // ── 저장 ──
     var scr = function (id, lx) { LS.setItem('hada-v3-screen-' + id, JSON.stringify({ v: 2, s: { lx: lx } })); };
     scr('stu', { add: stuAdd });
@@ -138,6 +147,7 @@
     scr('clsstd', { add: clsRows });
     scr('cal', { add: ev });
     scr('todostd', { add: todo });
+    scr('notestd', { add: note });
     LS.setItem('hada-v3-cls', JSON.stringify(clsNames));
     LS.setItem('hada-v3-tt', JSON.stringify({ v: 1, L: tt }));
     LS.setItem('hada-v3-enr', JSON.stringify({ lx: { bx: bx } }));
