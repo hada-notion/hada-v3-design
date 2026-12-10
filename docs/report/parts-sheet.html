@@ -63,7 +63,7 @@ table.m{border-collapse:collapse;font-size:12.5px;width:100%}table.m th,table.m 
   h += card('07', '차트 — 선 모양', '같은 값, <code>mode</code>만 다름(표 보기는 없음, C-P09 기준)', ph(GP.chart(series, { mode: '선', hide: {} })), ['선 차트: 세로 범위는 값에 맞춰 좁힘(10 단위 여유, 눈금 5칸). 마지막 점만 큰 점 + 값으로 강조(C-P09).', '막대 · 선 보기 전환 알약, 고른 칸 배경 #EFEEEB.']);
 
   h += card('08', '숫자 카드', '서버 <code>summary</code> 값 하나(과제 건수 · 테스트 점수 · 출석률 …)',
-    ph('<div class="kpi" style="grid-template-columns:1.3fr 1fr 1fr;margin-top:8px">' + GP.kc('과제', 1, '건', '모두 제출', 'up') + GP.kc('테스트', 90, '점', '반 평균 84점') + GP.kc('출석률', null, '%', '이 기간 수업 없음') + '</div>'),
+    ph('<div class="kpi" style="grid-template-columns:1fr 1fr 1fr;margin-top:8px">' + GP.kc('과제', 1, '건', '모두 제출', 'up') + GP.kc('테스트', 90, '점', '반 평균 84점') + GP.kc('출석률', null, '%', '이 기간 수업 없음') + '</div>'),
     ['값이 없으면 "없음" 회색. 위아래 선 + 칸 사이 세로선(상자 없음).']);
 
   var unitOpen = GP.unitList({ names: names, learned: ['2. 평행선과 선분의 길이의 비'], cur: 1, done: false, un: '단원', open: true });
