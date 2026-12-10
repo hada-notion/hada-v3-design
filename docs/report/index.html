@@ -195,8 +195,8 @@
   function delta(cur, prev, unit, noun) {
     if (cur == null || prev == null) return null;
     var x = f1(cur - prev);
-    if (x === 0) return { t: '– ' + noun + ' 0' + unit, c: '' };
-    return { t: (x > 0 ? '▲ ' : '▼ ') + noun + ' ' + (x > 0 ? '+' : '') + x + unit, c: x > 0 ? 'up' : 'dn' };
+    if (x === 0) return { t: noun + '\n– 0' + unit, c: '' };
+    return { t: noun + '\n' + (x > 0 ? '▲ ' : '▼ ') + (x > 0 ? '+' : '') + x + unit, c: x > 0 ? 'up' : 'dn' };
   }
   // 선생님 글: 반 전체(공통) 먼저, 학생 개별은 그 아래(대표 261210) — 한쪽만 있어도 됨. 공통이 길면 6줄쯤에서 접고 '더 보기'
   function notes(r) {
@@ -227,7 +227,7 @@
     var cards = [hidden(r, '출결') ? null : '<div class="kc"><div class="k">출결</div><div class="v" style="margin:6px 0">' + resTag(s.결과, true) + '</div><div class="d">' + esc(mdw(r.from)) + '</div></div>',
       hidden(r, '학습') ? null : kc('과제', hw.length, '건', hw.length ? (hwOk === hw.length ? '모두 제출' : hwOk + '건 제출') : '이날 마감 없음', hw.length && hwOk === hw.length ? 'up' : (hw.length ? 'dn' : '')),
       hidden(r, '평가') ? null : (res.length ? kc('테스트', num(res[0].score), '점', res.length > 1 ? res.length + '건 중 첫째' : (res[0].avg != null ? '반 평균 ' + esc(res[0].avg) + '점' : '1건')) : kc('테스트', null, '', '이날 테스트 없음'))].filter(Boolean);
-    var h = cards.length ? '<div class="kpi" style="grid-template-columns:' + (cards.length === 3 ? '1fr 1fr 1fr' : cards.length === 2 ? '1fr 1fr' : '1fr') + '">' + cards.join('') + '</div>' : '';
+    var h = cards.length ? '<div class="kpi" style="grid-template-columns:' + (cards.length === 3 ? 'repeat(3,minmax(0,1fr))' : cards.length === 2 ? 'repeat(2,minmax(0,1fr))' : '1fr') + '">' + cards.join('') + '</div>' : '';
     h += notes(r);
     if (!hidden(r, '학습')) {
       if (!hw.length && !rt.length) h += '<div class="sh">학습준비<i>과제 검사 · 루틴</i></div><div class="emp">이날 검사한 과제 · 루틴이 없어요<div>마감인 과제나 루틴이 있으면 여기에 체크가 쌓여요</div></div>';
@@ -261,11 +261,11 @@
     var dH = delta(hR, phR, '%p', noun), dT = delta(num(s.평가평균), num(p.평가평균), '점', noun);
     var cards = [];
     var att = hA ? null : kc('출석률', aR, '%', aR == null ? '이 기간 수업 없음' : (s.출석 ? esc(s.출석) + '회' : ''));
-    var hw = hL ? null : kc('과제 이행률', hR, '%', hR == null ? '내준 과제 없음' : dH ? esc(dH.t) : (s.과제 ? esc(s.과제) + '건' : ''), dH ? dH.c : '');
-    var ts = hT ? null : kc('테스트 평균', num(s.평가평균), '점', dT ? esc(dT.t) : ((s.평가 || []).length ? (s.평가.length) + '건' : num(s.평가평균) != null ? '' : '테스트 없음'), dT ? dT.c : '');
+    var hw = hL ? null : kc('과제 이행률', hR, '%', hR == null ? '내준 과제 없음' : dH ? esc(dH.t).replace('\n', '<br>') : (s.과제 ? esc(s.과제) + '건' : ''), dH ? dH.c : '');
+    var ts = hT ? null : kc('테스트 평균', num(s.평가평균), '점', dT ? esc(dT.t).replace('\n', '<br>') : ((s.평가 || []).length ? (s.평가.length) + '건' : num(s.평가평균) != null ? '' : '테스트 없음'), dT ? dT.c : '');
     cards = r.cycle === '월간' ? [ts, att, hw] : [att, hw, ts];
     cards = cards.filter(Boolean);
-    var h = cards.length ? '<div class="kpi" style="grid-template-columns:' + (cards.length === 3 ? '1fr 1fr 1fr' : cards.length === 2 ? '1fr 1fr' : '1fr') + '">' + cards.join('') + '</div>' : '';
+    var h = cards.length ? '<div class="kpi" style="grid-template-columns:' + (cards.length === 3 ? 'repeat(3,minmax(0,1fr))' : cards.length === 2 ? 'repeat(2,minmax(0,1fr))' : '1fr') + '">' + cards.join('') + '</div>' : '';
     if (r.cycle === '수료') h = '<div class="nc soft" style="margin-bottom:12px"><div class="who">수료 과정</div><p class="h">' + esc(s.과정 || '') + '</p><p>' + esc(dot(r.from)) + ' – ' + esc(dot(r.to)) + '</p></div>' + h;
     h += notes(r);
     if (!hT && series && r.cycle === '월간') h += chartHtml(series, r);

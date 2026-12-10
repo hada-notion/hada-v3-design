@@ -30,7 +30,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .sent .lk{margin-left:auto}
 .lk{color:var(--bd);font-size:14px}
 .ls+.nc,.dgs+.nc{margin-top:16px}.gap{height:16px}.nc+.gap{display:none}
-.kpi{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
 .kc{border:1px solid var(--ln);border-radius:12px;padding:12px;min-width:0}
 .kc .k{font-size:14px;color:var(--tx2);white-space:nowrap}
 .kc .v{font-size:24px;font-weight:700;letter-spacing:-.5px;margin:4px 0 2px;white-space:nowrap;line-height:1.2}
