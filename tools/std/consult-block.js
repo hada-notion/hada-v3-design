@@ -2,7 +2,8 @@
   //   학생 보조창 기록 탭 · 일정과 같은 줄 — 여기서 고치면 저장에 바로 씀(되돌리기 = 바꾸기 전 줄 목록을 알림에 실음, lx.__rec). 후속 필요는 저장하지 않고 계산(recSt)
   //   칸 이름 = 서버 이름(일시 · 구분 · 상대 · 방식 · 쓴 사람), 쓴 사람은 서버가 넣음(읽기만, 대표 261209 "추천대로")
   SPEC() { return this._spec || (this._spec = {
-    noun: '상담', unit: '건', tn: '상담', noBulk: true,
+    noun: '상담', unit: '건', tn: '상담', noBulk: true, nmAuto: true,   // 제목 = '<학생> 상담' · '<학생> 학부모 상담' 자동(cnName) — 사람이 고치지 않음, 같은 제목 줄은 열쇠(k0 = 기록 id)로 구분(대표 261210)
+    icon: { '성격': '고정', '경로': 'M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z' },   // 보조창 머리 = 메뉴 상담과 같은 말풍선 고정(icon.경로 = 모양표 밖 경로, 대표 261210)
     aside: { label: '상담 상세 서랍', tabs: ['정보', '같은 학생'], em: (r, c, tab) => (tab === '같은 학생' ? this.cnEm(r) : null), tabT: (r, t) => (t === '같은 학생' && (r.stu || [])[0] ? r.stu[0] + ' 학생의 이전 상담' : ''), head: (r) => ({ info: [r.sub, this.recFmt(r.at), r.status] }), blocks: (r, c) => this.cnBlocks(r, c) },
     view: 0,
     tabs: [
@@ -38,7 +39,8 @@
   }); }
   cnC() { return { '예정': ['#E1EAFB', '#2349A3'], '후속 필요': ['#FBE3E1', '#B4231F'], '완료': ['#DDF1E3', '#1E6B3A'], '취소': ['#EFEEEB', '#6B6962'] }; }
   cnRow(x) { const day = ((x.at || '').slice(0, 10).replace(/-/g, '.') + ' ' + (x.at || '').slice(11, 16)).trim(), stuT = (x.stu || []).join(', ');
-    return { k0: x.id, id: x.id, name: ((stuT || '학생 없음') + ' ' + this.recShort(x.at)).trim(), stuT, stu: x.stu || [], at: x.at, day, sub: x.sub || '학부모 상담', who: x.sub === '학부모 상담' ? (x.who || '') : '', how: x.how || '', by: x.by || '', st: x.st || '완료', md: x.md || '', mdC: this.cnMdC(x.md), status: this.recSt(x) }; }
+    return { k0: x.id, id: x.id, name: this.cnName(x.stu, x.sub || '학부모 상담'), stuT, stu: x.stu || [], at: x.at, day, sub: x.sub || '학부모 상담', who: x.sub === '학부모 상담' ? (x.who || '') : '', how: x.how || '', by: x.by || '', st: x.st || '완료', md: x.md || '', mdC: this.cnMdC(x.md), status: this.recSt(x) }; }
+  cnName(stu, sub) { const s = (stu || []).filter(Boolean).join(', ') || '학생 없음'; return s + (sub === '학부모 상담' ? ' 학부모 상담' : ' 상담'); }   // 강인희 상담 · 강인희 학부모 상담 · 강인희, 김하나 상담 · 학생 없음 상담
   cnMdC(md) { const t = String(this.recPlain(md || '') || '').trim().split(/\n/)[0].trim(); return t ? (t.length > 40 ? t.slice(0, 40) + '…' : t) : '＋ 내용 쓰기'; }   // 내용 칸 = 첫 줄(요약은 AI 연결 뒤) · 비면 ＋ 내용 쓰기(261210 대표)
   cnRows() {
     this.recUndoIn(); const X = this.state.lx || {}, del = X.del || {};
@@ -60,14 +62,14 @@
     L.push({ id, kind: '상담', sub: '학부모 상담', at, st: '예정', stu: [], who: '', how: '', by: '강하다', md: '' });
     this.cnPut(L, '새 상담을 추가했습니다 · 학생 · 일시를 표나 보조창에서 바로 수정합니다', { stab: 0, mm: null, pop: null });
     const R = this.rows(); this.setState({ row: R.findIndex((r) => r.id === id), none: false, aside: true, dtab: 0 }); }
-  cnEdBuild(r) { const ed = { key: this.rowKey(r), name: r.name || '', stuT: r.stuT || '', day: r.day || '', sub: r.sub || '', who: r.who || '', how: r.how || '', st: r.st || '' }; ed.orig = JSON.stringify(ed); return ed; }
+  cnEdBuild(r) { const ed = { key: this.rowKey(r), stuT: r.stuT || '', day: r.day || '', sub: r.sub || '', who: r.who || '', how: r.how || '', st: r.st || '' }; ed.orig = JSON.stringify(ed); return ed; }
   cnEdCommit() { const S = this.state, e = S.ed; if (!e) return; if (!this.edDirty()) { this.setState({ ed: null }); return; }
     const L = this.recL(), x = L.find((y) => y.id === e.key); if (!x) { this.setState({ ed: null }); return; }
     const stu = String(e.stuT || '').split(/[,·]\s*/).map((t) => t.trim()).filter(Boolean), d = /^(\d{4})[.-](\d{1,2})[.-](\d{1,2})/.exec(e.day || ''), p = (n) => String(n).padStart(2, '0');
     x.stu = stu; const tm = /(\d{1,2}):(\d{2})\s*$/.exec(e.day || ''); if (d) x.at = d[1] + '-' + p(d[2]) + '-' + p(d[3]) + (tm ? 'T' + p(tm[1]) + ':' + tm[2] : (x.at || 'T09:00').slice(10));   // 일시 = 날짜 + 시간(261210 대표 '상담은 시간까지')
     if (['학생 상담', '학부모 상담'].includes(e.sub)) x.sub = e.sub; x.who = x.sub === '학부모 상담' ? e.who : ''; x.how = e.how;
     if (['예정', '완료', '취소'].includes(e.st)) x.st = e.st; else if (e.st === '후속 필요') x.st = '예정';   /* 후속 필요는 계산 — 고르면 예정으로 */
-    this.cnPut(L, ((stu.join(', ') || '학생 없음') + ' 상담을 저장했습니다'), { ed: null }); }
+    this.cnPut(L, this.cnName(stu, x.sub) + '을 저장했습니다', { ed: null }); }
   // 보조창 블록 = 기본 정보(누르면 칸 고치기) + 상담 내용(본문은 학생 보조창 기록 탭 편집기에서)
   cnBlocks(r, c) { const P = this.SPEC();
     return { secs: this.asSecs([{ title: '기본 정보', rows: P.cols.map((col) => (col.name === '내용' ? { id: 'md', k: '내용', v: this.recPlain(r.md) || '＋ 내용 쓰기', go: () => this.cnRecGo(r) } : { id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }; }
