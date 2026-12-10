@@ -483,7 +483,7 @@
     if (!show.length) h += '<div class="emp">' + (items.length ? '이 탭은 비어 있어요' : '아직 받은 진도가 없어요') + '<div>주간 · 월간 보고서를 받으면 진도가 여기에 나와요</div></div>';
     else h += '<div class="vbs">' + show.map(function (x) {
       var r = x.done && x.done.id ? x.done : null;
-      return '<div class="vb" data-a="bk" data-v="' + esc(x.title) + '">' + coverHtml(x.title, x.kind, x.cover, false) + '<div class="m"><b>' + esc(x.title) + (x.done ? ' <span class="st-t ok" style="height:20px;font-size:11px">✓ ' + (r ? '수료' : '완료') + '</span>' : '') + '</b>' +
+      return '<div class="vb" data-a="bk" data-v="' + esc(x.title) + '">' + coverHtml(x.title, x.kind, x.cover, false) + '<div class="m"><b>' + esc(x.title) + (x.done ? ' <span class="st-t ok" style="height:20px;font-size:13px">✓ ' + (r ? '수료' : '완료') + '</span>' : '') + '</b>' +
         (r ? '<div>' + esc(dot(r.from)) + ' – ' + esc(dot(r.to)) + '</div>' : x.on ? '<div>' + esc(md(x.on)) + ' 마침</div>' : '') +
         (x.units ? '<div>' + (x.cur == null ? '—' : esc(x.cur)) + ' / ' + esc(x.units) + esc(x.unit) + '</div>' : '') +
         '<div class="tr"><span class="tk"><i style="width:' + (x.v || 0) + '%;' + (x.done ? 'background:var(--okc)' : '') + '"></i></span><span class="vv">' + (x.v == null ? '—' : x.v + '%') + '</span></div>' +
@@ -531,7 +531,7 @@
     var L = j.letter, ms = (j.months || []).slice().sort(), i = ms.indexOf(j.month);
     var pv = i > 0 ? ms[i - 1] : '', nx = i >= 0 && i < ms.length - 1 ? ms[i + 1] : '', p = j.month.split('-');
     var h = '<div class="tt">가정통신문</div><div class="st">학원에서 보낸 가정통신문을 달별로 볼 수 있어요</div>';
-    h += '<div class="tabs" style="height:32px"><span style="font-size:12px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(L ? (L.classes || []).join(' · ') : '') + '</span><div class="pm"><button data-a="let" data-v="' + pv + '"' + (pv ? '' : ' disabled') + ' aria-label="이전 달">‹</button>' + (+p[0]) + '년 ' + (+p[1]) + '월<button data-a="let" data-v="' + nx + '"' + (nx ? '' : ' disabled') + ' aria-label="다음 달">›</button></div></div>';
+    h += '<div class="tabs" style="height:32px"><span style="font-size:14px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(L ? (L.classes || []).join(' · ') : '') + '</span><div class="pm"><button data-a="let" data-v="' + pv + '"' + (pv ? '' : ' disabled') + ' aria-label="이전 달">‹</button>' + (+p[0]) + '년 ' + (+p[1]) + '월<button data-a="let" data-v="' + nx + '"' + (nx ? '' : ' disabled') + ' aria-label="다음 달">›</button></div></div>';
     if (!L) h += '<div class="emp" style="margin-top:12px">이 달 가정통신문은 아직 보내지 않았어요<div>보내면 알림톡으로 알려 드려요</div></div>' + planHtml(j, p);
     else {
       h += sentHtml(L);
@@ -619,8 +619,8 @@
             (num(c.left) && num(c.left) !== num(c.total) ? '<div class="kv mn"><span>' + (num(c.left) > 0 ? '미납 금액' : '초과 납부액') + '</span><span>' + won(Math.abs(num(c.left))) + '</span></div>' : '') + '</div>';
         }).join('');
         if ((m.payments || []).length) b += '<div class="fsh">납부 내역</div>' + m.payments.map(function (x) {
-          return '<div class="li" style="padding:8px 0"><div class="m"><b style="font-size:13px">' + esc(x.what) + (x.method ? ' <span style="font-weight:400;color:var(--tx2)">' + esc(x.method) + '</span>' : '') + '</b><div>' + esc(md(x.on)) + (x.class ? ' · ' + esc(x.class) : '') + '</div></div><div style="text-align:right"><div style="font-size:14px;font-weight:700;white-space:nowrap">' + won(x.amount) + '</div>' +
-            (x.canceled ? '<div style="font-size:11px;color:var(--tx3)">취소된 결제</div>' : x.receipt ? '<button class="lk" data-a="rcp" data-v="' + esc(x.receipt) + '">납부 확인서 ›</button>' : '') + '</div></div>';
+          return '<div class="li" style="padding:8px 0"><div class="m"><b style="font-size:15px">' + esc(x.what) + (x.method ? ' <span style="font-weight:400;color:var(--tx2)">' + esc(x.method) + '</span>' : '') + '</b><div>' + esc(md(x.on)) + (x.class ? ' · ' + esc(x.class) : '') + '</div></div><div style="text-align:right"><div style="font-size:16px;font-weight:700;white-space:nowrap">' + won(x.amount) + '</div>' +
+            (x.canceled ? '<div style="font-size:13px;color:var(--tx3)">취소된 결제</div>' : x.receipt ? '<button class="lk" data-a="rcp" data-v="' + esc(x.receipt) + '">납부 확인서 ›</button>' : '') + '</div></div>';
         }).join('');
         if (m.memo) b += '<div class="nc soft" style="margin:10px 0 0"><div class="who">입금 안내</div><p>' + esc(m.memo) + '</p></div>';
         b = '<div class="fb">' + b + '</div>';
@@ -644,9 +644,9 @@
     h += '<div class="st">학원에서 받은 교습비 납부 내역입니다</div><div class="cc"><table class="rcp">' + rows.filter(function (x) { return x[1]; }).map(function (x) {
       return '<tr><td>' + esc(x[0]) + '</td><td>' + (x[0] === '합계' ? '<b>' + esc(x[1]) + '</b>' : esc(x[1])) + '</td></tr>';
     }).join('') + '</table>';
-    if (R.outside) h += '<div style="font-size:12px;color:var(--tx2);margin-top:10px">' + esc(R.outside) + '</div>';
+    if (R.outside) h += '<div style="font-size:14px;color:var(--tx2);margin-top:10px">' + esc(R.outside) + '</div>';
     var who = [R.academy, br.name].filter(Boolean).join(' ');
-    h += '<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--ln);display:flex;align-items:center;gap:12px"><div style="flex:1;font-size:12px;color:var(--tx2);line-height:1.6">' + esc(who) +
+    h += '<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--ln);display:flex;align-items:center;gap:12px"><div style="flex:1;font-size:14px;color:var(--tx2);line-height:1.6">' + esc(who) +
       (br.owner_name ? '<br>대표 ' + esc(br.owner_name) : '') + (br.biz_no ? '<br>사업자 ' + esc(br.biz_no) : '') + (br.address ? '<br>' + esc(br.address) : '') + (br.phone ? '<br>' + esc(br.phone) : '') + '</div>' +
       (/^https:\/\//.test(R.seal_url || '') ? '<img src="' + esc(R.seal_url) + '" alt="도장" style="width:64px;height:64px;object-fit:contain">' : '') + '</div></div>';
     h += GP.rcpNote();
