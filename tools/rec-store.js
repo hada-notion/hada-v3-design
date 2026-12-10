@@ -16,8 +16,10 @@
   recL() {
     this.recListen(); const raw = this.recLS('hada-v3-rec');
     if (raw !== this._recRaw) { this._recRaw = raw; let o = null; try { o = JSON.parse(raw || 'null'); } catch (e) {} this._recC = o && o.v === 1 && Array.isArray(o.L) ? o.L : this.recDef(); }
-    return this._recC.map((x) => { const y = Object.assign({}, x, { stu: (x.stu || []).slice() }); if (y.kind === '학생 상담' || y.kind === '학부모 상담') { y.sub = y.kind; y.kind = '상담'; } if (!y.sub) y.sub = y.kind === '상담' ? '학부모 상담' : '연락'; return y; });
+    return this._recC.map((x) => { const y = Object.assign({}, x, { stu: (x.stu || []).slice() }); if (y.kind === '학생 상담' || y.kind === '학부모 상담') { y.sub = y.kind; y.kind = '상담'; } if (!y.sub) y.sub = y.kind === '상담' ? '학부모 상담' : '연락'; return this.recOne(y); });
   }
+  // 상담은 학생 한 명만(대표 261210): 여러 명이 든 상담은 첫 학생만 남기고 나머지 이름은 본문 맨 위 '함께: …' 한 줄로 — 읽을 때 정리(다음 저장 때 그대로 저장에 씀)
+  recOne(y) { if (y && y.kind === '상담' && (y.stu || []).length > 1) { const rest = y.stu.slice(1).filter(Boolean); y.stu = y.stu.slice(0, 1); if (rest.length) y.md = '함께: ' + rest.join(', ') + (String(y.md || '').trim() ? '\n' + y.md : ''); } return y; }
   recSave(L) { const raw = JSON.stringify({ v: 1, L }); try { localStorage.setItem('hada-v3-rec', raw); } catch (e) {} this._recRaw = null; }
   recNewId() { this._recSeq = (this._recSeq || 0) + 1; return 'n' + Date.now().toString(36) + this._recSeq; }
   recToday() { return '2026-12-09'; }
@@ -57,17 +59,10 @@
     this.setState({ recDraft: nv, recSl: null });
     if (typeof document !== 'undefined') setTimeout(() => { const t = document.querySelector('textarea[aria-label="기록 쓰기"]'); if (t) { t.focus(); try { t.setSelectionRange(caret, caret); } catch (e) {} } }, 40);
   }
-  // 상담 표에서 넘어옴(tools/build-app.cjs goto → sync.recGo = { id, name }): 그 학생 보조창 · 기록 탭 · 그 기록을 편집 상태로 열고 내용 칸에 커서
-  recGoTo(o) {
-    this.setState({ recGo: null }); if (!o || !o.id) return;
-    const x = this.recL().find((y) => y.id === o.id); if (!x) { this.recFlash('기록을 찾지 못했습니다'); return; }
-    const D = this.stuData ? this.stuData() : [], cur = D[this.state.row], r = cur && !cur.draft && (cur.name === o.name || cur.k0 === o.name) ? cur : D.find((z) => !z.draft && (z.name === o.name || z.k0 === o.name)), name = r ? r.name : o.name;
-    const st = { dtab: 1, aside: true, none: false, ie: null, ed: null, recW: true, recEd: x.id, recKind: x.kind, recSub: x.sub, recAt: x.at, recWho: x.who, recHow: x.how, recStu: x.stu.slice(), recStuFor: name, recDraft: x.md || '', recSl: null, recTab: '전체', recDd: null };
-    if (r) { st.row = D.indexOf(r); }
-    this.setState(st);
-    if (typeof document !== 'undefined') [60, 200, 450].forEach((ms) => setTimeout(() => { const h = document.querySelector('hada-doc[data-recdoc]'); if (h && h.$ed && h._caret && !(h.shadowRoot && h.shadowRoot.activeElement)) { try { h._caret(h.$ed, true); } catch (e) {} } }, ms));
-  }
-  // 보조창 기록 탭 값 — 이 화면이 학생 화면일 때만(recStuOn). 아니면 null(옛 메모 탭이 그대로)
+  // 학생 기록 탭 상담 카드 '상담에서 보기 →'(대표 261210): 틀(build-app goto → sync.cnGo)이 상담 화면을 열고, 상담 화면(consult-block cnGoTo)이 그 줄 보조창 · 기록 탭을 엶
+  recCnGo(x) { try { parent.postMessage({ hada: 1, from: 'stu', go: 'cnstd', rs: 2, ss: 2, sync: { cnGo: { id: x.id, t: Date.now() } } }, '*'); } catch (e) {} }
+  // 보조창 기록 탭 값 — 학생 화면(recStuOn)일 때만: 그 학생 기록 피드와 쓰기(학생 고정 · 상담 ↔ 메모 바꿀 수 있음). 아니면 null(옛 메모 탭이 그대로)
+  //   상담 화면 기록 탭은 여기서 안 만듦 — 공용 보조창 doc 편집기 칸(tools/std/consult-block.js cnDocBlock, 261210)
   recAsideVals(sel0, accent) {
     if (!this.recStuOn || !this.recStuOn()) return null;
     const S = this.state, me = '강하다', name = sel0.name, k0 = sel0.k0 || sel0.name, now = this.recNow();
@@ -122,6 +117,7 @@
         box: 'box-sizing:border-box;display:flex;flex-direction:column;gap:8px;' + (pend ? 'padding:12px 14px;border-radius:12px;background:#F1F4FB;border:1px solid #DCE5F8' : 'padding:12px 2px;border-bottom:1px solid #F1F0ED'), actOn: pend, edOn: S.recEd === x.id,
         toggle: () => this.setState({ recOpen: Object.assign({}, S.recOpen || {}, { [x.id]: !open }) }),
         write: (e) => { if (e && e.stopPropagation) e.stopPropagation(); openEd(x); },
+        cnOn: this.recIsC(x), cnGo: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.recCnGo(x); },   /* 상담 항목 = 상담 화면 그 줄 · 기록 탭으로 넘어가는 표시(누를 때만 넘어감) */
         cancel: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const Lx = this.recL(), y = Lx.find((z) => z.id === x.id); if (y) { y.st = '취소'; this.recSave(Lx); if (S.recEd === x.id) reset(); else this.setState({ recRev: (S.recRev || 0) + 1 }); this.recFlash('상담을 취소로 변경했습니다'); } } }; };
     const isPend = (x) => { const t = this.recSt(x); return t === '예정' || t === '후속 필요'; };
     const pin = L0.filter(isPend).sort((a, b) => (this.recSt(a) === '예정' ? 0 : 1) - (this.recSt(b) === '예정' ? 0 : 1) || a.at.localeCompare(b.at));
@@ -136,11 +132,12 @@
       recPh: wOn ? '기록을 적어 두세요 · / 로 블록 고르기' : '기록 남기기…',
       recHelpOn: !!S.recHelp, recHelpTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ recHelp: !this.state.recHelp, recW: true }); }, recHelpBg: S.recHelp ? '#E8EDF8' : 'transparent', recHelpInk: S.recHelp ? '#2F4FA8' : '#8A877F',
       recKinds: ['상담', '메모'].map((k) => chip(k, kind === k, () => { if (edx) return; this.setState({ recKind: k, recSub: null, recAt: k === '상담' ? (S.recAt || this.recNow()) : S.recAt, recSl: null }); })),
-      recSubs: SB.map((k) => chip(k, sub === k, () => { if (edx) return; this.setState({ recSub: k }); })), recIsC: isC, recEdOn: !!edx, recEdT: edx ? this.recShort(edx.at) + ' 예정 상담을 열었습니다' : '', recEdOff: reset,
+      recSubs: SB.map((k) => chip(k, sub === k, () => { if (edx) return; this.setState({ recSub: k }); })), recIsC: isC, recEdOn: !!edx, recFeedOn: true, recEdT: edx ? this.recShort(edx.at) + ' 예정 상담을 열었습니다' : '', recEdOff: reset,
       recAt: at, recAtIn: (e) => this.setState({ recAt: (e && e.target && e.target.value) || '' }),
       recWhos: ['어머니', '아버지', '기타'].map((k) => chip(k, who === k, () => this.setState({ recWho: k }))), recHows: ['방문', '전화', '문자'].map((k) => chip(k, how === k, () => this.setState({ recHow: k }))),
-      recStus: stu.map((n) => ({ n, rm: stu.length > 1, pr: stu.length > 1 ? '4px' : '10px', pick: () => stuP(stu.filter((x) => x !== n)) })), recPickOn: !!S.recPick, recPickTog: () => this.setState({ recPick: !S.recPick }),
-      recPickList: names.filter((n) => !stu.includes(n)).map((n) => ({ n, pick: () => { stuP(stu.concat([n])); this.setState({ recPick: false }); } })),
+      // 학생: 학생 화면에서 쓰면 그 학생 고정(빼기 · 더하기 없음), 상담 화면에서 쓰면 한 명을 바꿀 수 있음(대표 261210 '상담은 학생 한 명만')
+      recStus: stu.map((n) => ({ n, rm: false, pr: '10px', pick: () => {} })), recPickBtnOn: false, recPickT: '', recPickOn: false, recPickTog: () => this.setState({ recPick: !this.state.recPick }),
+      recPickList: names.filter((n) => !stu.includes(n)).map((n) => ({ n, pick: () => { stuP([n]); this.setState({ recPick: false }); } })),
       recDraft: md, recDraftIn: (e) => { const t = e && e.target, val = (t && t.value) || '', pos = t && t.selectionStart != null ? t.selectionStart : val.length; this.setState({ recDraft: val, recSl: this.recSlashOf(val, pos) }); },
       recKey: (e) => { const k = e && e.key, sl = this.state.recSl;
         if (k === 'Enter' && (e.ctrlKey || e.metaKey)) { if (e.preventDefault) e.preventDefault(); add(); return; }

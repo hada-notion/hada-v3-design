@@ -10,7 +10,7 @@
 //   (출결 · 수강료 · 수업은 화면이 오늘 기준 예시 · 시간표 × 등록으로 그림 — 같은 학생 · 클래스 이름을 씀)
 (function () {
   try {
-    var DEMO_V = 'demo-261210a', MK = 'hada-v3-demo', ON = 'hada-v3-demo-on', LS = localStorage;
+    var DEMO_V = 'demo-261210d', MK = 'hada-v3-demo', ON = 'hada-v3-demo-on', LS = localStorage;
     var q = new URLSearchParams(location.search);
     if (q.get('demo') === '1') LS.setItem(ON, '1');
     if (q.get('demo') === '0') LS.removeItem(ON);
@@ -131,6 +131,17 @@
       ['지난달 출결 점검', '완료', '김미소', D(-2), '', '낮음']
     ].map(function (a, i) { return { nid: 'demo-td-' + (i + 1), name: a[0], status: a[1], c0: a[2], c1: a[3], c2: a[4], c3: a[5] }; });
 
+    // ── 기록장(피드 보기 예시, 261210) — [제목, 탭, 날짜, 작성자, 관련 학생, 내용] ──
+    var note = [
+      ['겨울방학 운영 시간 안내', '공지', D(-4), '강하다', '', '12월 22일부터 방학 시간표로 운영합니다.\n- 평일 오전 10시 ~ 오후 9시\n- 토요일 오전 10시 ~ 오후 2시\n바뀐 시간표는 학생 안내 전에 담당 강사가 한 번 더 확인해 주세요.'],
+      ['오늘 마감 인수인계', '인수인계', D(0), '양가윤', '한소율', '- 한소율 신규 문의 학부모 회신 대기(내일 오전 전화 약속)\n- 2강의실 프린터 토너 교체 필요\n- 중2 수학 A반 학습지 20부 인쇄해 둠(교무실 왼쪽 선반)'],
+      ['겨울방학 특강 교실 배정', '업무', D(0), '김미소', '', '1강의실은 수학 특강, 2강의실은 영어 특강으로 씁니다.\n시간표는 다음 주 월요일까지 확정합니다.'],
+      ['박서준 숙제 미제출 3회째', '학생', D(-1), '양가윤', '박서준', '이번 주 숙제를 세 번 연속 내지 않았습니다. 수업 태도는 좋아서 집에서 시간 관리가 문제로 보입니다. 학부모 상담 때 같이 이야기하기로 했습니다.'],
+      ['2강의실 에어컨 점검 요청', '시설', D(-2), '김미소', '', '찬 바람이 약하게 나옵니다. 관리 사무소에 점검을 요청해 두었습니다.'],
+      ['홍지민 오답 노트 습관 좋아짐', '학생', D(-3), '양가윤', '홍지민', '지난달부터 오답 노트를 꾸준히 씁니다. 단원 평가 점수도 올랐습니다.'],
+      ['12월 상담 주간 준비', '업무', D(-5), '강하다', '', '상담 일정표를 강사별로 나누어 이번 주 안에 학부모께 안내합니다.']
+    ].map(function (a, i) { return { nid: 'demo-nt-' + (i + 1), name: a[0], status: a[1], c0: a[2], c1: a[3], c2: a[4], c3: a[5] }; });
+
     // ── 저장 ──
     var scr = function (id, lx) { LS.setItem('hada-v3-screen-' + id, JSON.stringify({ v: 2, s: { lx: lx } })); };
     scr('stu', { add: stuAdd });
@@ -138,6 +149,13 @@
     scr('clsstd', { add: clsRows });
     scr('cal', { add: ev });
     scr('todostd', { add: todo });
+    scr('notestd', { add: note });
+    // 기록장 댓글 = 그 글의 채팅 스레드(화면 상태 added[글 제목], 채팅 send와 같은 꼴 — 261210)
+    (function () { var k = 'hada-v3-screen-notestd', o = JSON.parse(LS.getItem(k)); o.s.added = {
+      '겨울방학 운영 시간 안내': [{ day: '오늘', who: '김미소', at: '오전 9:12', text: '확인했습니다. 토요일 반 학부모님께는 제가 따로 안내할게요.' }, { day: '오늘', who: '양가윤', at: '오전 9:40', text: '중2 수학 A반 시간표 바뀐 것 반영해 두었습니다.' }, { day: '오늘', who: '나', at: '오전 10:02', text: '고마워요. 방학 첫 주는 출결 한 번 더 봐 주세요.', me: true }],
+      '오늘 마감 인수인계': [{ day: '오늘', who: '김미소', at: '오후 9:05', text: '토너는 내일 아침에 제가 교체할게요.' }],
+      '박서준 숙제 미제출 3회째': [{ day: '오늘', who: '나', at: '오후 2:20', text: '상담 때 숙제 양도 같이 조정해 봐요.', me: true }]
+    }; LS.setItem(k, JSON.stringify(o)); })();
     LS.setItem('hada-v3-cls', JSON.stringify(clsNames));
     LS.setItem('hada-v3-tt', JSON.stringify({ v: 1, L: tt }));
     LS.setItem('hada-v3-enr', JSON.stringify({ lx: { bx: bx } }));
