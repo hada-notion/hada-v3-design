@@ -47,7 +47,7 @@
   function addM(ym, k) { var y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1 + k; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + '-' + ('0' + (m + 1)).slice(-2); }
   function tick() { return ++S.seq; }
   function won(n) { n = num(n); return n == null ? '—' : (n < 0 ? '−' : '') + Math.abs(n).toLocaleString('ko-KR') + '원'; }
-  function todayStr() { var k = new Date(Date.now() + 9 * 3600e3); return k.toISOString().slice(0, 10); }
+  function todayStr() { if (DEMO && q.get('today')) return q.get('today'); var k = new Date(Date.now() + 9 * 3600e3); return k.toISOString().slice(0, 10); }
   function num(v) { return v == null || v === '' || isNaN(+v) ? null : +v; }
   function f1(v) { return Math.round(v * 10) / 10; }
   function hidden(r, part) { return !!(r && r.summary && (r.summary.숨김 || []).indexOf(part) >= 0); }
@@ -532,20 +532,27 @@
     var pv = i > 0 ? ms[i - 1] : '', nx = i >= 0 && i < ms.length - 1 ? ms[i + 1] : '', p = j.month.split('-');
     var h = '<div class="tt">가정통신문</div><div class="st">학원에서 보낸 가정통신문을 달별로 볼 수 있어요</div>';
     h += '<div class="tabs" style="height:32px"><span style="font-size:12px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(L ? (L.classes || []).join(' · ') : '') + '</span><div class="pm"><button data-a="let" data-v="' + pv + '"' + (pv ? '' : ' disabled') + ' aria-label="이전 달">‹</button>' + (+p[0]) + '년 ' + (+p[1]) + '월<button data-a="let" data-v="' + nx + '"' + (nx ? '' : ' disabled') + ' aria-label="다음 달">›</button></div></div>';
-    if (!L) h += '<div class="emp" style="margin-top:12px">이 달 가정통신문은 아직 보내지 않았어요<div>보내면 알림톡으로 알려 드려요</div></div>';
+    if (!L) h += '<div class="emp" style="margin-top:12px">이 달 가정통신문은 아직 보내지 않았어요<div>보내면 알림톡으로 알려 드려요</div></div>' + planHtml(j, p);
     else {
       h += sentHtml(L);
       if (L.memo || L.body) h += '<div class="nc"><div class="who"><span class="mk g">안내</span></div>' + (L.memo ? '<p class="h">' + esc(L.memo) + '</p>' : '') + (L.body ? docHtml(L.body) : '') + '</div><div class="gap"></div>';
+      h += planHtml(j, p);
       var ev = L.events || [], pa = L.pauses || [];
       h += '<div class="sh">' + (+p[1]) + '월 일정<i>' + (ev.length + pa.length) + '건</i></div>';
       if (!ev.length && !pa.length) h += '<div class="emp">이 달 일정이 없어요</div>';
       else h += letterCal(j.month, ev, pa) + '<div class="ls" style="margin-top:8px">' + letterRows(ev, pa) + '</div>';
       if (L.note) h += '<div class="nc"><div class="who"><span class="mk">' + esc(L.student || S.student) + ' 학생</span>학생 안내</div>' + docHtml(L.note) + '</div><div class="gap"></div>';
     }
-    if ((j.plans || []).length) h += '<div class="sh">' + (+p[1]) + '월 학습계획<i>반마다</i></div><div class="ls">' + j.plans.map(function (x) {
-      return '<div class="li"><span class="chip">' + esc(String(x.class || '').replace(/^중\d\s*/, '').slice(0, 1)) + '</span><div class="m"><b>' + esc(x.class) + '</b><div>' + docHtml(x.memo) + '</div></div></div>';
-    }).join('') + '</div>';
     return h;
+  }
+  // 월별 학습계획 — 반마다 주차 줄(서버 plans[].weeks, 목요일 기준). weeks 없는 옛 값(memo만)은 글 한 줄로
+  function planHtml(j, p) {
+    var pl = j.plans || []; if (!pl.length) return '';
+    var ix = 0; pl.forEach(function (x, i) { if (x.class === S.planCls) ix = i; });
+    var x = pl[ix], h = '<div class="sh">' + (+p[1]) + '월 학습계획<i>' + (pl.length > 1 ? '반마다' : esc(x.class)) + '</i></div>';
+    if (pl.length > 1) h += '<div class="cps">' + pl.map(function (y, i) { return '<button data-a="pcls" data-v="' + esc(y.class) + '"' + (i === ix ? ' class="on"' : '') + '>' + esc(y.class) + '</button>'; }).join('') + '</div>';
+    if ((x.weeks || []).length) return h + GP.planList(x.weeks, j.month, todayStr());
+    return h + '<div class="ls"><div class="li"><span class="chip">' + esc(String(x.class || '').replace(/^중\d\s*/, '').slice(0, 1)) + '</span><div class="m"><b>' + esc(x.class) + '</b><div>' + docHtml(x.memo) + '</div></div></div></div>';
   }
   var EV = { 학원: ['var(--e-ac)', '#E6EDFB', '#2349A3'], 학사: ['var(--e-sc)', '#E4DBF7', '#5B3BB0'], 휴원: ['var(--e-pa)', '#ECEBE7', '#6B6962'] };
   function evKind(k) { return EV[k] ? k : '학원'; }
@@ -688,6 +695,7 @@
     if (a === 'ulx') { S.ulOpen = !S.ulOpen; var y = window.scrollY; if (S.bkRender) paint(S.bkRender()); window.scrollTo(0, y); return; }
     if (a === 'bkf') { S.bkF = v; showBookRec(S.bookSel, true); return; }
     if (a === 'bkmore') { S.bkN += 20; showBookRec(S.bookSel, true); return; }
+    if (a === 'pcls') { S.planCls = v; var y6 = window.scrollY; if (S.letter) paint(letterHtml(S.letter)); window.scrollTo(0, y6); return; }
     if (a === 'let') { if (v) showLetter(v); return; }
     if (a === 'feem') { S.feeOpen[v] = !S.feeOpen[v]; paint(feeHtml(S.fee)); return; }
     if (a === 'rcp') { if (/^[0-9a-f-]{36}$/i.test(v)) showReceipt(v); return; }

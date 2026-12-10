@@ -27,6 +27,8 @@ const CASES = [
   { name: '07b-book-default', q: `v=book&cls=${encodeURIComponent('중2 수학 A반')}`, has: ['쎈 중등 수학 2-2', '53%', '주별'], not: ['개념원리 중학 수학 2-1', '수료 보고서 보기', 'undefined', 'NaN'] },
   { name: '08-pop', q: `v=pop&cls=${encodeURIComponent('중2 수학 A반')}`, has: ['학생이 다니는 반', '일간 · 주간 · 월간 · 수료 보고서', '월간 보고서'], not: ['undefined'] },
   { name: '09-letter', q: 'open=letter-2026-12', has: ['가정통신문', '2026년 12월', '12월 기말 대비 보충 수업이 있어요', '12월 일정', '중2 영어 클리닉 휴원', '2학기 기말고사', '학생 안내', '12월 학습계획'], not: ['undefined', 'NaN'] },
+  { name: '09b-plan', q: 'open=letter-2026-12&today=2026-12-10', has: ['12월 학습계획', '1주차', '11.30 – 12.6', '2주차', '이번 주', '12.7 – 12.13', '삼각형의 무게중심', '쪽지 시험 12.10 (수)', '5주차', '12.28 – 1.3', '아직 정해지지 않았어요', '중2 영어 클리닉'], not: ['undefined', 'NaN'], count: ['class="li pw ', 5] },
+  { name: '10b-plan-legacy', q: 'open=letter-2026-10', has: ['10월 학습계획', '2-1 닮은 도형'], not: ['undefined', 'NaN', '주차'] },
   { name: '10-letter-old', q: 'open=letter-2026-10', has: ['2026년 10월', '한글날 보강'], not: ['undefined', 'NaN'] },
   { name: '11-completion', q: `open=report-${id(31)}`, has: ['수료 보고서', '‹ 교재', '개념원리 중학 수학 2-1', '87.1'], not: ['undefined', 'NaN'] },
   { name: '12-gone', q: 't=gone', has: ['링크가 꺼졌습니다'], not: [] },
