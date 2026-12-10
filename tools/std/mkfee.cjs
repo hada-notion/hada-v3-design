@@ -8,5 +8,5 @@ cut('<!-- ○자리:보조창-위', '<!-- ●자리:보조창-위 -->', ''); cut
 cut('<!-- ○자리:표-일괄', '<!-- ●자리:표-일괄 -->', '');
 const a = s.indexOf('  // ○학생 —'), b = s.indexOf('  // ●학생'), be = s.indexOf('\n', b) + 1;
 if (a < 0 || b < 0) throw new Error('학생 묶음 못 찾음');
-s = s.slice(0, a) + fs.readFileSync(path.join(D, 'fee-block.js'), 'utf8') + s.slice(be);
+s = s.slice(0, a) + fs.readFileSync(path.join(D, 'fee-block.js'), 'utf8') + fs.readFileSync(path.join(D, 'bill-note.js'), 'utf8') + s.slice(be);   /* + 청구 메모 칸(tools/std/bill-note.js · 261210) */
 fs.writeFileSync(OUT, s); console.log('ok', s.length);
