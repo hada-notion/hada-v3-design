@@ -2746,7 +2746,7 @@ class Component extends DCLogic {
     if (r.draft || (S.nwId && r.nid === S.nwId)) return false;
     { const cA = (this.SPEC().cols || []).find((x) => x.name === a); if (cA && cA.act) { if (!(typeof document !== 'undefined' && document.querySelector('[role=dialog][aria-modal=true]'))) cA.act(r); return false; } }   // 동작 칸(명세 act) = 한 번 누르면 칸 선택, 두 번 누름 · Enter면 그 동작(예: 연동 키 칸 = 키 입력 창, 대표 261210)
     const peek = () => { const i = this.rows().findIndex((x) => this.sk(x) === this.sk(r)); this.setState(Object.assign({ aside: true, none: false, dtab: 0 }, i >= 0 ? { row: i } : {})); return false; };   // 수정 못 하는 칸 = 보조창 정보에서 그 항목을 보여 줌
-    if (this.editNo()) { this.flash(this.editNo()); return peek(); }   /* 수정 불가(권한 edit 불가 · noEdit) = 칸 입력창 없음, 이유만 */
+    { const X = this.edXOf(r, a, null); if (typeof X === 'string') { this.flash(X); return peek(); } if (this.editNo() && X !== true) { this.flash(this.editNo()); return peek(); } }   /* 수정 불가(권한 edit 불가 · noEdit) = 칸 입력창 없음, 이유만 — 예외 칸(명세 칸 edX(r) = true)은 고정 기록에서도 고침, 글이면 그 이유로 막음(예: 청구 메모, 261210) */
     if (this.fType(a) === 'img') { this.imgPick(r); return false; }   /* 그림 칸 = 그림 고르기 */
     const k = this.cellKey(r, a); if (!k) return peek();
     if (S.ed && S.ed.key !== this.rowKey(r) && this.edDirty()) { this.notice('보조창에서 수정하던 것을 먼저 저장하거나 취소하세요'); return false; }
@@ -3088,6 +3088,7 @@ class Component extends DCLogic {
       trash: f(Q.trash) || (P.noEdit ? { v: '불가', why: P.noEdit === true ? '여기서는 삭제할 수 없습니다' : P.noEdit, go: null } : { v: '가능', why: '', go: null }),
       trashKind: Q.trashKind || 'trash', cascade: Q.cascade || [] }; }
   editNo() { const e = this.permOf().edit; return e.v === '불가' ? (e.why || '읽기 전용') : ''; }   /* 수정 막힘 이유(없으면 빈 글) */
+  edXOf(r, name, key) { const P = this.SPEC(), L = (P.cols || []).concat(P.xcols || [], ...(P.tabs || []).map((t) => t.cols || [])), c = L.find((x) => x.edX && (name ? x.name === name : x.key === key)); return c && r ? c.edX(r) : null; }   /* 예외 칸 판정(명세 칸 edX(r) → true 고침 · 글 = 막는 이유 · 없으면 null) — 고정 기록 안의 메모 칸(청구 메모, 261210) */
   trashNo() { const t = this.permOf().trash; return t.v === '불가' ? (t.why || '여기서는 삭제할 수 없습니다') : ''; }
   goMenu(g) { const m = g && g.menu; if (!m) return null; if (typeof m[0] === 'number') return m; const M = this._frMenu || [], rs = M.findIndex(([x]) => x === m[0]), ss = rs < 0 ? -1 : M[rs][1].findIndex(([x]) => x === m[1]); return rs >= 0 && ss >= 0 ? [rs, ss] : null; }   /* 서버 go.menu = [묶음 이름, 메뉴 이름] → 자리 */
   makeOf() { const k = this.permOf().make, g = k.go && this.goMenu(k.go) ? { menu: this.goMenu(k.go), label: String(k.go.label || '').replace(/s*→s*$/, '') } : null; return { ok: k.v !== '불가', why: k.why, go: g }; }   /* 이 메뉴에서 만들 수 있나(서버 make 값이 오면 여기로 · 대표 261209 "생성 불가 = 가는 곳 단추") — noAdd = 이유 글, addGo = { menu: [rs, ss], label } */
@@ -3259,7 +3260,7 @@ class Component extends DCLogic {
     { const now = Date.now(), dbl = !g && this._ieLast && this._ieLast.id === id && now - this._ieLast.t < 450; this._ieLast = { id, t: now };   /* 표 보기 = 보조창 칸 두 번 누름 → 표 칸 입력창(날짜는 달력까지) — 한 번 누름은 그 칸 고르기(261210 대표 '보조창에서는 날짜 입력이 막혀 있어') */
       if (dbl && !S.nwId && ((this.cfgOf().vw || {}).mode ?? 0) === 0 && typeof document !== 'undefined') { const r1 = this.rows()[S.row] || this._sel0, a1 = r1 ? this.lnkCol(r1, id) : null; if (r1 && a1 && (!S.ce || S.ce.ghost) && typeof setTimeout !== 'undefined') { if (S.ie) this.ieCancel(); this.setState({ cs: { rk: r1.name, a: a1, key: this.sk(r1) } }); setTimeout(() => { const el = document.querySelector('[data-cs="1"]'); if (!el) return; const el2 = document.querySelector('[data-cs="1"]') || el, ev = { currentTarget: el2, target: el2, stopPropagation() {}, preventDefault() {} }; if (this.ceOpen(ev, r1, a1)) { let m = 0; const up = () => { const i = document.querySelector('input[data-ce]'); if (i && this.state.ce && !this.state.ce.ghost) { i.focus(); if (i.select) i.select(); this.ceCalUp(i); } else if (m++ < 20) setTimeout(up, 25); }; setTimeout(up, 0); } }, 60); return; } } }   /* 누름 처리가 다 끝난 뒤 염(같은 누름의 바깥 누름 처리가 바로 닫지 않게) */
     if (S.ie === id && !g) return;
-    if (!S.nwId && this.editNo()) { this.flash(this.editNo()); return; }   /* 수정 불가 = 보조창 칸도 입력칸 없음 */
+    if (!S.nwId) { const X = this.edXOf(this.rows()[S.row] || this._sel0, null, id); if (typeof X === 'string') { this.flash(X); return; } if (this.editNo() && X !== true) { this.flash(this.editNo()); return; } }   /* 수정 불가 = 보조창 칸도 입력칸 없음(예외 칸 edX는 위 ceOpen과 같음) */
     if (S.ie && S.ie !== id && !this.ieCommit()) return;
     const st = { ie: id };
     if (!this.state.nwId) { const r = this.rows()[this.state.row] || this._sel0; if (!r || !r.name) return; if (!this.state.ed || this.state.ed.key !== this.rowKey(r)) { st.ed = this.HK().edBuild(r); st.nwu = null; } }
@@ -3820,11 +3821,11 @@ class Component extends DCLogic {
   SPEC() { return this._spec || (this._spec = {
     noun: '수강료', unit: '건', tn: '학생',
     period: { col: '달', unit: 'month', label: '수강료 달' },
-    aside: { label: '수강료 상세 서랍', head: (r) => ({ info: [r.cls, r.mon, r.st] }), blocks: (r, c) => ({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }) },
+    aside: { label: '수강료 상세 서랍', head: (r) => ({ info: [r.cls, r.mon, r.st] }), blocks: (r, c) => ({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })).concat(this.feeBid(r) && this.bnCan('read') ? [{ id: 'memo', k: '청구 메모', v: this.bnCell(this.feeBid(r)) }] : []) }], c, 0) }) },   /* 확정한 줄 = 정보에 '청구 메모' 줄(표 칸과 같은 값 · 같은 고치기) */
     view: 0, noAll: true,
     tabs: [
       { label: '확정 전', status: '확정 전', color: '#6B6962', empty: { how: '이 달 수강료가 모두 확정됐습니다', go: [{ tab: '확정', label: '확정된 수강료 보기' }] } },
-      { label: '확정', status: '확정', color: '#2F4FA8', empty: { how: '확정했지만 아직 안 낸 수강료가 없습니다', go: [{ tab: '완납', label: '완납 보기' }] } },
+      { label: '확정', status: '확정', color: '#2F4FA8', cols: this.feeCols().concat([this.feeMemoCol()]), empty: { how: '확정했지만 아직 안 낸 수강료가 없습니다', go: [{ tab: '완납', label: '완납 보기' }] } },
       { label: '완납', status: '완납', color: '#1E6B3A', empty: { how: '이 달에 낸 수강료가 아직 없습니다', go: [] } }],
     perm: {
       make: { v: '불가', why: '수강료는 수강에서 달마다 저절로 생깁니다 — 수강등록하면 그 달부터 줄이 생깁니다', go: { label: '수강관리에서 생성 →', menu: ['학생', '수강관리'] } },
@@ -3845,17 +3846,20 @@ class Component extends DCLogic {
     print: { sens: /$^/, warn: '', sub: (d) => [d.cls, d.mon, d.st], boxes: [['info', '기본 정보']],
       detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['클래스', d.cls], ['달', d.mon], ['수강료', this.won(d.fee)], ['할인', this.won(d.dc)], ['청구액', this.won(d.fee - (Number(d.dc) || 0))], ['상태', d.st], ['납부일', d.paid]].map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] },
     rowMenu: () => [], rowAct: () => {},
-    cols: [
-      { name: '클래스', type: 'sel', get: (r) => r.cls },
+    cols: this.feeCols(),
+    xcols: [this.feeMemoCol()]   /* 청구 메모 = '확정' 탭에만 열(그 밖 탭은 보조창 · 칸 찾기용으로 여기) */
+  }); }
+  feeCols() { return this._fc || (this._fc = [{ name: '클래스', type: 'sel', get: (r) => r.cls },
       { name: '달', type: 'sel', get: (r) => r.mon },
       { name: '수강료', type: 'num', get: (r) => this.won(r.fee) },
       { name: '할인', type: 'num', get: (r) => (Number(r.dc) ? this.won(r.dc) : '') + (r.dcEd && r.st === '확정 전' ? ' · 수정됨' : ''), key: 'dc', ph: '예: 20000' },
       { name: '청구액', type: 'num', get: (r) => this.won(r.fee - (Number(r.dc) || 0)) },
       { name: '상태', type: 'sel', badge: true, get: (r) => r.st, chip: (r) => this.feeC()[r.st] },
-      { name: '납부일', type: 'date', get: (r) => r.paid, key: 'paid', ph: '예: 2026.12.05' }],
-    xcols: []
-  }); }
+      { name: '납부일', type: 'date', get: (r) => r.paid, key: 'paid', ph: '예: 2026.12.05' }]); }
+  // 청구 메모 칸(tools/std/bill-note.js — 261210 대표 "메모는 텍스트 속성"): 확정했지만 안 낸 줄('확정' 탭)에서만 열, 칸에서 바로 쓰고 고침 · 비면 '＋ 메모'. 확정 전 = 청구 없음 · 완납 = 읽기만(명세 edX)
+  feeMemoCol() { return this._fm || (this._fm = { name: '청구 메모', type: 'text', key: 'memo', ph: '예: 12/25에 낸다고 함', get: (r) => this.bnCell(this.feeBid(r), r.st === '완납'), edX: (r) => this.bnEdX(this.feeBid(r), r.st === '완납') }); }
   feeC() { return { '확정 전': ['#EFEEEB', '#4A4842'], '확정': ['#E1EAFB', '#2349A3'], '완납': ['#DDF1E3', '#1E6B3A'] }; }
+  feeNow() { const d = new Date(), p = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()); }
   won(n) { const v = Number(n) || 0; return v ? v.toLocaleString('ko-KR') + '원' : ''; }
   feeMon(o) { const d = new Date(), x = new Date(d.getFullYear(), d.getMonth() + o, 1); return x.getFullYear() + '.' + String(x.getMonth() + 1).padStart(2, '0'); }
   feeData0() {   /* 예시: 지난 두 달 + 이번 달. 지난달 이전 = 완납, 지난달 = 한 명 미납(확정), 이번 달 = 확정 전 */
@@ -3868,23 +3872,56 @@ class Component extends DCLogic {
   }
   feeData() {
     const X = this.state.lx || {}, ED = X.ed || {}, D = this.feeData0();
-    return D.map((r) => { const o = ED[this.rowKey(r)], x = o ? Object.assign({}, r, o) : r; return Object.assign({}, x, { status: x.st }); });
+    const L = D.map((r) => { const o = ED[this.rowKey(r)], x = o ? Object.assign({}, r, o) : r; return Object.assign({}, x, { status: x.st }); });
+    this.feeBillSync(L); return L;
   }
-  feeEdBuild(r) { const ed = { key: this.rowKey(r), name: r.name || '', dc: r.dc || '', paid: r.paid || '' }; ed.orig = JSON.stringify(ed); return ed; }
+  // 확정 청구 = 확정 · 완납 줄(서버 bills 머리 줄). 청구 id = 'b:' + 줄 열쇠(달|학생|클래스). 청구·결제 화면이 읽도록 브라우저 hada-v3-bill에 비춤(바뀔 때만 씀) — 서버 연결 때 feeMonths.head
+  feeBid(r) { return r && r.st && r.st !== '확정 전' ? 'b:' + this.rowKey(r) : ''; }
+  feeBillSync(L) { const B = L.filter((r) => r.st !== '확정 전').map((r) => ({ id: this.feeBid(r), name: r.name, cls: r.cls, mon: r.mon, amt: (Number(r.fee) || 0) - (Number(r.dc) || 0), st: r.st, paid: r.paid || '', at: r.cfAt || r.mon + '.01' })), t = JSON.stringify({ v: 1, L: B });
+    if (t === this._fbs) return; this._fbs = t; try { if (typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-bill') !== t) localStorage.setItem('hada-v3-bill', t); } catch (e) {} }
+  feeEdBuild(r) { const ed = { key: this.rowKey(r), name: r.name || '', dc: r.dc || '', paid: r.paid || '', memo: this.bnGet(this.feeBid(r)), bid: this.feeBid(r) }; ed.orig = JSON.stringify(ed); return ed; }
   feeEdCommit() { const S = this.state, e = S.ed; if (!e) return; if (!this.edDirty()) { this.setState({ ed: null }); return; }
     const before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), dc = String(e.dc || '').replace(/[^0-9]/g, '');
-    const o0 = JSON.parse(e.orig), dcEd = dc !== String(o0.dc || '').replace(/[^0-9]/g, '') ? { dcEd: true } : {};
+    const o0 = JSON.parse(e.orig);
+    if (String(e.memo || '') !== String(o0.memo || '') && e.dc === o0.dc && e.paid === o0.paid) { const why = e.bid ? this.bnSave(e.bid, e.memo, before) : '확정한 뒤에 청구 메모를 적습니다'; if (why) this.flash(why); this.setState({ ed: null }); return; }   /* 청구 메모만 고침 = 공용 저장(bill-note.js) */
+    const dcEd = dc !== String(o0.dc || '').replace(/[^0-9]/g, '') ? { dcEd: true } : {};
     LX.ed = Object.assign({}, LX.ed || {}, { [e.key]: Object.assign({}, (LX.ed || {})[e.key] || {}, { dc, paid: e.paid }, dcEd) });
     this.setState({ lx: LX, ed: null }); this.notice(String(e.name).trim() + ' 수강료를 저장했습니다', before); }
   feeCfm(list) {   /* 확정 = 계산 줄을 저장 줄로(예시: 상태만 '확정') */
     const LX = JSON.parse(JSON.stringify(this.state.lx || {})); LX.ed = Object.assign({}, LX.ed || {});
-    list.forEach((r) => { const k = this.rowKey(r); LX.ed[k] = Object.assign({}, LX.ed[k] || {}, { st: '확정' }); });
+    list.forEach((r) => { const k = this.rowKey(r); LX.ed[k] = Object.assign({}, LX.ed[k] || {}, { st: '확정', cfAt: this.feeNow() }); });   /* 확정 시각 = 청구일 */
     this.setState({ lx: LX }); }
   feeRedo() {   /* 다시 계산 = 고른 달의 확정 전 줄을 원본에서 다시 — 직접 수정한 값(ed)은 그대로 둠 */
     const LX = JSON.parse(JSON.stringify(this.state.lx || {})), mon = this.pmVal(), had = !!(LX.rc || {})[mon];
     LX.rc = Object.assign({}, LX.rc || {}, { [mon]: true }); this.setState({ lx: LX });
     return had ? '다시 계산했습니다 — 변경된 줄 없음' : '다시 계산했습니다 — 새 수강 1건(윤서아)이 더해졌습니다 · 수정한 값은 남김'; }
   // ●수강료
+  // ○청구 메모 — 확정 청구(bills) 한 줄의 텍스트 속성 칸 하나(261210 대표 "기록은 노션의 본문이고, 메모는 텍스트 속성 정도" — 결석 사유와 같은 지위: 미납 사유 · 약속 · 다음 행동)
+  //   쓰는 곳 = 재무 › 수강료(feestd '확정' 탭 = 확정했지만 안 낸 줄) · 재무 › 청구·결제(billstd '결제 대기' 탭 · 전체). 같은 청구 id라 두 화면이 같은 값을 읽고 씀.
+  //   칸 = 표에서 바로 쓰고 고침(두 번 누름 · 바로 입력), 비면 '＋ 메모'. 보조창 정보에도 같은 '청구 메모' 줄(고칠 수 있음). 쓴 사람 · 시각 · 이력 · 댓글 부품은 쓰지 않음.
+  //   고정 기록 예외 칸(명세 edX): 확정 청구는 다른 칸을 못 고치지만(perm.edit 불가) 이 칸만 고침. 확정 전 줄 = 청구가 아직 없어 메모 없음 · 완납 줄 = 읽기만.
+  //   권한(명세 수강료.md bill_notes): 관리자 · 원장 = 고침 · 지움 / 실장 = 고침(지우기만 불가 — 칸에서는 빈 값으로 비우기도 지우기로 봄) / 강사 · 조교 = 안 보임.
+  //     시제품 역할 전환은 원장 ↔ 강사 둘뿐(hada-v3-role) — 실장 규칙은 bnCan의 '실장' 갈래로만 남김.
+  //   서버: bill_notes(청구 id + 본문, 한 청구에 여러 줄) 한 줄로 받을지 bills 칸으로 받을지는 서버 세션과 정할 일 — 여기서는 정하지 않음. 결제 때 남기는 memo(payments.memo)와 다른 칸.
+  //   저장 = 브라우저 hada-v3-bn {v:1, M:{청구 id: 글}}. 되돌리기 · Ctrl+Z = 공용 알림(notice)의 lx 되돌리기에 표지 bnUndo{bill, prev, n}를 실어 보냄 → 그 lx가 돌아오면 bnUndoChk가 메모를 앞 값으로
+  bnRole() { try { return localStorage.getItem('hada-v3-role') === '강사' ? '강사' : '원장'; } catch (e) { return '원장'; } }
+  bnCan(act) { const R = this.bnRole(); if (R === '강사' || R === '조교') return false; if (R === '실장') return act !== 'trash'; return true; }   /* act: read · edit · trash */
+  bnMap() { this.bnUndoChk(); try { const o = JSON.parse(localStorage.getItem('hada-v3-bn') || 'null'); return o && o.M && typeof o.M === 'object' ? o.M : {}; } catch (e) { return {}; } }
+  bnGet(bill) { return bill ? String(this.bnMap()[bill] || '') : ''; }
+  bnWrite(bill, t) { const M = this.bnMap(); if (t) M[bill] = t; else delete M[bill]; try { localStorage.setItem('hada-v3-bn', JSON.stringify({ v: 1, M })); } catch (e) {} }
+  bnUndoChk() { const u = ((this.state || {}).lx || {}).bnUndo; if (!u || (this._bnDone || {})[u.n]) return; this._bnDone = Object.assign({}, this._bnDone || {}, { [u.n]: 1 });
+    let M = {}; try { M = (JSON.parse(localStorage.getItem('hada-v3-bn') || 'null') || {}).M || {}; } catch (e) { M = {}; } if (u.prev) M[u.bill] = u.prev; else delete M[u.bill];
+    try { localStorage.setItem('hada-v3-bn', JSON.stringify({ v: 1, M })); } catch (e) {}
+    if (typeof setTimeout !== 'undefined') setTimeout(() => { const LX = JSON.parse(JSON.stringify(this.state.lx || {})); if (LX.bnUndo && LX.bnUndo.n === u.n) { delete LX.bnUndo; this.setState({ lx: LX }); } }, 0); }
+  // 칸 값 저장(표 칸 · 보조창 줄 → 화면 edCommit이 부름): before = 저장 전 lx(공용 알림 되돌리기용) — 표지를 실어 돌려줌. 고칠 수 없으면 이유 글
+  bnSave(bill, t, before) { t = String(t == null ? '' : t).replace(/\s+/g, ' ').trim(); const prev = this.bnGet(bill); if (t === prev) return null;
+    if (!this.bnCan('edit')) return '이 역할에는 청구 메모가 보이지 않습니다'; if (!t && !this.bnCan('trash')) return '청구 메모 지우기는 원장 · 관리자만 합니다';
+    this.bnWrite(bill, t); this.setState({ bnV: Date.now() }); this.notice(t ? '청구 메모를 저장했습니다' : '청구 메모를 비웠습니다', Object.assign({}, before || {}, { bnUndo: { bill, prev, n: Date.now() } })); return null; }
+  bnCell(bill, paid) { if (!bill || !this.bnCan('read')) return ''; return this.bnGet(bill) || (paid ? '' : '＋ 메모'); }   /* 표 · 보조창 글: 비면 '＋ 메모'(값 자리 = 동작 자리, 규칙 '메뉴 검토 판단 기준' 1) · 완납은 읽기만이라 빈칸 */
+  // 고정 기록 예외 칸 판정(명세 칸 edX): true = 고침 · 글 = 못 고치는 이유
+  bnEdX(bill, paid) { if (!this.bnCan('read')) return '이 역할에는 청구 메모가 보이지 않습니다'; if (!bill) return '확정한 뒤에 청구 메모를 적습니다 — 확정 전 줄은 아직 청구가 아닙니다';
+    if (paid) return '완납한 청구의 메모는 읽기만 합니다'; return true; }
+  // ●청구 메모
 }
 ; return Component; })();
 comp = new C({}); if (comp.componentDidMount) setTimeout(()=>comp.componentDidMount(),0); draw();

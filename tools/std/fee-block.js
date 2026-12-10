@@ -3,11 +3,11 @@
   SPEC() { return this._spec || (this._spec = {
     noun: '수강료', unit: '건', tn: '학생',
     period: { col: '달', unit: 'month', label: '수강료 달' },
-    aside: { label: '수강료 상세 서랍', head: (r) => ({ info: [r.cls, r.mon, r.st] }), blocks: (r, c) => ({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }) },
+    aside: { label: '수강료 상세 서랍', head: (r) => ({ info: [r.cls, r.mon, r.st] }), blocks: (r, c) => ({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })).concat(this.feeBid(r) && this.bnCan('read') ? [{ id: 'memo', k: '청구 메모', v: this.bnCell(this.feeBid(r)) }] : []) }], c, 0) }) },   /* 확정한 줄 = 정보에 '청구 메모' 줄(표 칸과 같은 값 · 같은 고치기) */
     view: 0, noAll: true,
     tabs: [
       { label: '확정 전', status: '확정 전', color: '#6B6962', empty: { how: '이 달 수강료가 모두 확정됐습니다', go: [{ tab: '확정', label: '확정된 수강료 보기' }] } },
-      { label: '확정', status: '확정', color: '#2F4FA8', empty: { how: '확정했지만 아직 안 낸 수강료가 없습니다', go: [{ tab: '완납', label: '완납 보기' }] } },
+      { label: '확정', status: '확정', color: '#2F4FA8', cols: this.feeCols().concat([this.feeMemoCol()]), empty: { how: '확정했지만 아직 안 낸 수강료가 없습니다', go: [{ tab: '완납', label: '완납 보기' }] } },
       { label: '완납', status: '완납', color: '#1E6B3A', empty: { how: '이 달에 낸 수강료가 아직 없습니다', go: [] } }],
     perm: {
       make: { v: '불가', why: '수강료는 수강에서 달마다 저절로 생깁니다 — 수강등록하면 그 달부터 줄이 생깁니다', go: { label: '수강관리에서 생성 →', menu: ['학생', '수강관리'] } },
@@ -28,17 +28,20 @@
     print: { sens: /$^/, warn: '', sub: (d) => [d.cls, d.mon, d.st], boxes: [['info', '기본 정보']],
       detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['클래스', d.cls], ['달', d.mon], ['수강료', this.won(d.fee)], ['할인', this.won(d.dc)], ['청구액', this.won(d.fee - (Number(d.dc) || 0))], ['상태', d.st], ['납부일', d.paid]].map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] },
     rowMenu: () => [], rowAct: () => {},
-    cols: [
-      { name: '클래스', type: 'sel', get: (r) => r.cls },
+    cols: this.feeCols(),
+    xcols: [this.feeMemoCol()]   /* 청구 메모 = '확정' 탭에만 열(그 밖 탭은 보조창 · 칸 찾기용으로 여기) */
+  }); }
+  feeCols() { return this._fc || (this._fc = [{ name: '클래스', type: 'sel', get: (r) => r.cls },
       { name: '달', type: 'sel', get: (r) => r.mon },
       { name: '수강료', type: 'num', get: (r) => this.won(r.fee) },
       { name: '할인', type: 'num', get: (r) => (Number(r.dc) ? this.won(r.dc) : '') + (r.dcEd && r.st === '확정 전' ? ' · 수정됨' : ''), key: 'dc', ph: '예: 20000' },
       { name: '청구액', type: 'num', get: (r) => this.won(r.fee - (Number(r.dc) || 0)) },
       { name: '상태', type: 'sel', badge: true, get: (r) => r.st, chip: (r) => this.feeC()[r.st] },
-      { name: '납부일', type: 'date', get: (r) => r.paid, key: 'paid', ph: '예: 2026.12.05' }],
-    xcols: []
-  }); }
+      { name: '납부일', type: 'date', get: (r) => r.paid, key: 'paid', ph: '예: 2026.12.05' }]); }
+  // 청구 메모 칸(tools/std/bill-note.js — 261210 대표 "메모는 텍스트 속성"): 확정했지만 안 낸 줄('확정' 탭)에서만 열, 칸에서 바로 쓰고 고침 · 비면 '＋ 메모'. 확정 전 = 청구 없음 · 완납 = 읽기만(명세 edX)
+  feeMemoCol() { return this._fm || (this._fm = { name: '청구 메모', type: 'text', key: 'memo', ph: '예: 12/25에 낸다고 함', get: (r) => this.bnCell(this.feeBid(r), r.st === '완납'), edX: (r) => this.bnEdX(this.feeBid(r), r.st === '완납') }); }
   feeC() { return { '확정 전': ['#EFEEEB', '#4A4842'], '확정': ['#E1EAFB', '#2349A3'], '완납': ['#DDF1E3', '#1E6B3A'] }; }
+  feeNow() { const d = new Date(), p = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()); }
   won(n) { const v = Number(n) || 0; return v ? v.toLocaleString('ko-KR') + '원' : ''; }
   feeMon(o) { const d = new Date(), x = new Date(d.getFullYear(), d.getMonth() + o, 1); return x.getFullYear() + '.' + String(x.getMonth() + 1).padStart(2, '0'); }
   feeData0() {   /* 예시: 지난 두 달 + 이번 달. 지난달 이전 = 완납, 지난달 = 한 명 미납(확정), 이번 달 = 확정 전 */
@@ -51,17 +54,24 @@
   }
   feeData() {
     const X = this.state.lx || {}, ED = X.ed || {}, D = this.feeData0();
-    return D.map((r) => { const o = ED[this.rowKey(r)], x = o ? Object.assign({}, r, o) : r; return Object.assign({}, x, { status: x.st }); });
+    const L = D.map((r) => { const o = ED[this.rowKey(r)], x = o ? Object.assign({}, r, o) : r; return Object.assign({}, x, { status: x.st }); });
+    this.feeBillSync(L); return L;
   }
-  feeEdBuild(r) { const ed = { key: this.rowKey(r), name: r.name || '', dc: r.dc || '', paid: r.paid || '' }; ed.orig = JSON.stringify(ed); return ed; }
+  // 확정 청구 = 확정 · 완납 줄(서버 bills 머리 줄). 청구 id = 'b:' + 줄 열쇠(달|학생|클래스). 청구·결제 화면이 읽도록 브라우저 hada-v3-bill에 비춤(바뀔 때만 씀) — 서버 연결 때 feeMonths.head
+  feeBid(r) { return r && r.st && r.st !== '확정 전' ? 'b:' + this.rowKey(r) : ''; }
+  feeBillSync(L) { const B = L.filter((r) => r.st !== '확정 전').map((r) => ({ id: this.feeBid(r), name: r.name, cls: r.cls, mon: r.mon, amt: (Number(r.fee) || 0) - (Number(r.dc) || 0), st: r.st, paid: r.paid || '', at: r.cfAt || r.mon + '.01' })), t = JSON.stringify({ v: 1, L: B });
+    if (t === this._fbs) return; this._fbs = t; try { if (typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-bill') !== t) localStorage.setItem('hada-v3-bill', t); } catch (e) {} }
+  feeEdBuild(r) { const ed = { key: this.rowKey(r), name: r.name || '', dc: r.dc || '', paid: r.paid || '', memo: this.bnGet(this.feeBid(r)), bid: this.feeBid(r) }; ed.orig = JSON.stringify(ed); return ed; }
   feeEdCommit() { const S = this.state, e = S.ed; if (!e) return; if (!this.edDirty()) { this.setState({ ed: null }); return; }
     const before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), dc = String(e.dc || '').replace(/[^0-9]/g, '');
-    const o0 = JSON.parse(e.orig), dcEd = dc !== String(o0.dc || '').replace(/[^0-9]/g, '') ? { dcEd: true } : {};
+    const o0 = JSON.parse(e.orig);
+    if (String(e.memo || '') !== String(o0.memo || '') && e.dc === o0.dc && e.paid === o0.paid) { const why = e.bid ? this.bnSave(e.bid, e.memo, before) : '확정한 뒤에 청구 메모를 적습니다'; if (why) this.flash(why); this.setState({ ed: null }); return; }   /* 청구 메모만 고침 = 공용 저장(bill-note.js) */
+    const dcEd = dc !== String(o0.dc || '').replace(/[^0-9]/g, '') ? { dcEd: true } : {};
     LX.ed = Object.assign({}, LX.ed || {}, { [e.key]: Object.assign({}, (LX.ed || {})[e.key] || {}, { dc, paid: e.paid }, dcEd) });
     this.setState({ lx: LX, ed: null }); this.notice(String(e.name).trim() + ' 수강료를 저장했습니다', before); }
   feeCfm(list) {   /* 확정 = 계산 줄을 저장 줄로(예시: 상태만 '확정') */
     const LX = JSON.parse(JSON.stringify(this.state.lx || {})); LX.ed = Object.assign({}, LX.ed || {});
-    list.forEach((r) => { const k = this.rowKey(r); LX.ed[k] = Object.assign({}, LX.ed[k] || {}, { st: '확정' }); });
+    list.forEach((r) => { const k = this.rowKey(r); LX.ed[k] = Object.assign({}, LX.ed[k] || {}, { st: '확정', cfAt: this.feeNow() }); });   /* 확정 시각 = 청구일 */
     this.setState({ lx: LX }); }
   feeRedo() {   /* 다시 계산 = 고른 달의 확정 전 줄을 원본에서 다시 — 직접 수정한 값(ed)은 그대로 둠 */
     const LX = JSON.parse(JSON.stringify(this.state.lx || {})), mon = this.pmVal(), had = !!(LX.rc || {})[mon];

@@ -2746,7 +2746,7 @@ class Component extends DCLogic {
     if (r.draft || (S.nwId && r.nid === S.nwId)) return false;
     { const cA = (this.SPEC().cols || []).find((x) => x.name === a); if (cA && cA.act) { if (!(typeof document !== 'undefined' && document.querySelector('[role=dialog][aria-modal=true]'))) cA.act(r); return false; } }   // 동작 칸(명세 act) = 한 번 누르면 칸 선택, 두 번 누름 · Enter면 그 동작(예: 연동 키 칸 = 키 입력 창, 대표 261210)
     const peek = () => { const i = this.rows().findIndex((x) => this.sk(x) === this.sk(r)); this.setState(Object.assign({ aside: true, none: false, dtab: 0 }, i >= 0 ? { row: i } : {})); return false; };   // 수정 못 하는 칸 = 보조창 정보에서 그 항목을 보여 줌
-    if (this.editNo()) { this.flash(this.editNo()); return peek(); }   /* 수정 불가(권한 edit 불가 · noEdit) = 칸 입력창 없음, 이유만 */
+    { const X = this.edXOf(r, a, null); if (typeof X === 'string') { this.flash(X); return peek(); } if (this.editNo() && X !== true) { this.flash(this.editNo()); return peek(); } }   /* 수정 불가(권한 edit 불가 · noEdit) = 칸 입력창 없음, 이유만 — 예외 칸(명세 칸 edX(r) = true)은 고정 기록에서도 고침, 글이면 그 이유로 막음(예: 청구 메모, 261210) */
     if (this.fType(a) === 'img') { this.imgPick(r); return false; }   /* 그림 칸 = 그림 고르기 */
     const k = this.cellKey(r, a); if (!k) return peek();
     if (S.ed && S.ed.key !== this.rowKey(r) && this.edDirty()) { this.notice('보조창에서 수정하던 것을 먼저 저장하거나 취소하세요'); return false; }
@@ -3088,6 +3088,7 @@ class Component extends DCLogic {
       trash: f(Q.trash) || (P.noEdit ? { v: '불가', why: P.noEdit === true ? '여기서는 삭제할 수 없습니다' : P.noEdit, go: null } : { v: '가능', why: '', go: null }),
       trashKind: Q.trashKind || 'trash', cascade: Q.cascade || [] }; }
   editNo() { const e = this.permOf().edit; return e.v === '불가' ? (e.why || '읽기 전용') : ''; }   /* 수정 막힘 이유(없으면 빈 글) */
+  edXOf(r, name, key) { const P = this.SPEC(), L = (P.cols || []).concat(P.xcols || [], ...(P.tabs || []).map((t) => t.cols || [])), c = L.find((x) => x.edX && (name ? x.name === name : x.key === key)); return c && r ? c.edX(r) : null; }   /* 예외 칸 판정(명세 칸 edX(r) → true 고침 · 글 = 막는 이유 · 없으면 null) — 고정 기록 안의 메모 칸(청구 메모, 261210) */
   trashNo() { const t = this.permOf().trash; return t.v === '불가' ? (t.why || '여기서는 삭제할 수 없습니다') : ''; }
   goMenu(g) { const m = g && g.menu; if (!m) return null; if (typeof m[0] === 'number') return m; const M = this._frMenu || [], rs = M.findIndex(([x]) => x === m[0]), ss = rs < 0 ? -1 : M[rs][1].findIndex(([x]) => x === m[1]); return rs >= 0 && ss >= 0 ? [rs, ss] : null; }   /* 서버 go.menu = [묶음 이름, 메뉴 이름] → 자리 */
   makeOf() { const k = this.permOf().make, g = k.go && this.goMenu(k.go) ? { menu: this.goMenu(k.go), label: String(k.go.label || '').replace(/s*→s*$/, '') } : null; return { ok: k.v !== '불가', why: k.why, go: g }; }   /* 이 메뉴에서 만들 수 있나(서버 make 값이 오면 여기로 · 대표 261209 "생성 불가 = 가는 곳 단추") — noAdd = 이유 글, addGo = { menu: [rs, ss], label } */
@@ -3259,7 +3260,7 @@ class Component extends DCLogic {
     { const now = Date.now(), dbl = !g && this._ieLast && this._ieLast.id === id && now - this._ieLast.t < 450; this._ieLast = { id, t: now };   /* 표 보기 = 보조창 칸 두 번 누름 → 표 칸 입력창(날짜는 달력까지) — 한 번 누름은 그 칸 고르기(261210 대표 '보조창에서는 날짜 입력이 막혀 있어') */
       if (dbl && !S.nwId && ((this.cfgOf().vw || {}).mode ?? 0) === 0 && typeof document !== 'undefined') { const r1 = this.rows()[S.row] || this._sel0, a1 = r1 ? this.lnkCol(r1, id) : null; if (r1 && a1 && (!S.ce || S.ce.ghost) && typeof setTimeout !== 'undefined') { if (S.ie) this.ieCancel(); this.setState({ cs: { rk: r1.name, a: a1, key: this.sk(r1) } }); setTimeout(() => { const el = document.querySelector('[data-cs="1"]'); if (!el) return; const el2 = document.querySelector('[data-cs="1"]') || el, ev = { currentTarget: el2, target: el2, stopPropagation() {}, preventDefault() {} }; if (this.ceOpen(ev, r1, a1)) { let m = 0; const up = () => { const i = document.querySelector('input[data-ce]'); if (i && this.state.ce && !this.state.ce.ghost) { i.focus(); if (i.select) i.select(); this.ceCalUp(i); } else if (m++ < 20) setTimeout(up, 25); }; setTimeout(up, 0); } }, 60); return; } } }   /* 누름 처리가 다 끝난 뒤 염(같은 누름의 바깥 누름 처리가 바로 닫지 않게) */
     if (S.ie === id && !g) return;
-    if (!S.nwId && this.editNo()) { this.flash(this.editNo()); return; }   /* 수정 불가 = 보조창 칸도 입력칸 없음 */
+    if (!S.nwId) { const X = this.edXOf(this.rows()[S.row] || this._sel0, null, id); if (typeof X === 'string') { this.flash(X); return; } if (this.editNo() && X !== true) { this.flash(this.editNo()); return; } }   /* 수정 불가 = 보조창 칸도 입력칸 없음(예외 칸 edX는 위 ceOpen과 같음) */
     if (S.ie && S.ie !== id && !this.ieCommit()) return;
     const st = { ie: id };
     if (!this.state.nwId) { const r = this.rows()[this.state.row] || this._sel0; if (!r || !r.name) return; if (!this.state.ed || this.state.ed.key !== this.rowKey(r)) { st.ed = this.HK().edBuild(r); st.nwu = null; } }
@@ -3818,7 +3819,7 @@ class Component extends DCLogic {
   // ○할 일 — 표준 표 페이지(261210 대표 "전부 옮기고"): 기본 틀 + 공용 표 + 메뉴 명세(tools/db-specs.cjs "todo"의 탭 · 열을 그대로). 데이터 = 예시 + 브라우저 저장(lx)
   //   tools/std/mkplain.cjs가 명세를 읽어 이 자리를 채움 — 명세를 고치면 다시 돌린다. 시제품은 줄이 비어 있고(서버에 연결하며 채움) 줄 추가 · 고치기 · 탭 옮기기 · 삭제 · 복제는 공용 표가 한다.
   PS() { return {"id":"todo","title":"할 일","noun":"할 일","unit":"개","tn":"할 일","tabs":["할 일","진행 중","완료"],"rows":[],"tabCols":null,"view":0,"feed":null,"icon":null,"rel":null,"cols":[{"name":"담당","key":"c0","ro":false,"type":"sel"},{"name":"마감일","key":"c1","ro":false,"type":"date"},{"name":"관련 학생","key":"c2","ro":false,"type":"sel"},{"name":"우선순위","key":"c3","ro":false,"type":"sel"}]}; }
-  SPEC() { return this._spec || (this._spec = (() => { const P = this.PS(), CS = (c) => { const o = Object.assign({ name: c.name, type: c.type, get: (r) => r[c.key], ph: c.name }, c.ro ? {} : { key: c.key }); if (this.plOpts) Object.defineProperty(o, 'opts', { enumerable: true, get: () => this.plOpts(c.name) || undefined }); return o; }, C = ['#1E6B3A', '#2349A3', '#8A4A0B', '#6B6962', '#5B3499'];
+  SPEC() { return this._spec || (this._spec = (() => { const P = this.PS(), CS = (c) => { const o = Object.assign({ name: c.name, type: c.type, get: (r) => r[c.key], ph: c.name }, c.ro ? {} : { key: c.key }); if (this.plOpts) Object.defineProperty(o, 'opts', { enumerable: true, get: () => this.plOpts(c.name) || undefined }); if (this.plColX) Object.assign(o, this.plColX(c.name) || {}); return o; }   /* plColX = 화면 덧붙임이 칸 하나를 바꿈(예: 청구 메모 칸 get · act) */, C = ['#1E6B3A', '#2349A3', '#8A4A0B', '#6B6962', '#5B3499'];
     return {
     noun: P.noun, unit: P.unit, tn: P.tn,
     /* 보조창 탭(대표 261210 "정보 · 기록 · 관련 기록 — 상담도 비슷, 피드 보기면 기록 탭만 제외"): 명세 feed.body가 있으면 기록(본문 편집기) · rel이 있으면 관련 기록. 피드 보기에서는 본문이 피드에 보이므로 기록 탭을 뺌 */
@@ -3826,6 +3827,7 @@ class Component extends DCLogic {
       tabs: P.feed && P.feed.body ? () => ['정보'].concat(this.plFeedOn() ? [] : ['기록'], P.rel ? ['관련 기록'] : []) : ['정보'],
       em: (r, c, tab) => (tab === '관련 기록' ? this.plRelEm(r) : null), tabT: (r, t) => (t === '관련 기록' && P.rel && r[(P.cols.find((x) => x.name === P.rel.by) || {}).key] ? r[(P.cols.find((x) => x.name === P.rel.by) || {}).key] + ' 관련 기록' : ''),
       head: (r) => ({ info: [r.status].concat(P.cols.slice(0, 2).map((c) => r[c.key]).filter(Boolean)) }), blocks: (r, c, tab) => (tab === '기록' ? this.plDocBlock(r) : this.plBlocks(r, c)) },
+    perm: this.plPerm ? this.plPerm() : undefined,   /* 화면 덧붙임 권한(예: 청구 = 고정 기록, 만들기는 수강료에서 확정) */
     view: P.view || 0, feed: P.feed || undefined,   /* 피드 보기(명세 feed = 쓴 사람 · 날짜 · 본문 칸) */
     icon: P.icon || undefined,   /* 줄 아이콘(명세 icon — 원본이면 사람이 고름, 저장 = lx.ico) */
     tabs: P.tabs.map((t, i) => Object.assign({ label: t, status: t, color: C[i % C.length], empty: { add: true } }, P.tabCols ? { cols: P.tabCols[t].map((n) => CS(P.cols.find((c) => c.name === n))) } : {})),
@@ -3872,6 +3874,7 @@ class Component extends DCLogic {
   plEdBuild(r) { const P = this.PS(), ed = Object.assign({ key: this.rowKey(r), name: r.name || '' }, Object.fromEntries(P.cols.map((c) => [c.key, r[c.key] == null ? '' : String(r[c.key])]))); ed.orig = JSON.stringify(ed); return ed; }
   plEdCommit() { const S = this.state, e = S.ed, P = this.PS(); if (!e) return; if (!this.edDirty()) { this.setState({ ed: null }); return; }
     const before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), o = { name: String(e.name).trim() };
+    if (this.plEdX && this.plEdX(e, before)) { this.setState({ ed: null }); return; }   /* 화면 덧붙임이 저장을 맡음(예: 청구 메모 = 공용 저장 hada-v3-bn) */
     P.cols.forEach((c) => { o[c.key] = c.type === 'num' ? (String(e[c.key] || '').replace(/[^0-9]/g, '') === '' ? '' : Number(String(e[c.key]).replace(/[^0-9]/g, ''))) : e[c.key]; });
     LX.ed = Object.assign({}, LX.ed || {}, { [e.key]: o });
     this.setState({ lx: LX, ed: null }); this.notice(o.name + ' 정보를 저장했습니다', before); }
@@ -3895,7 +3898,8 @@ class Component extends DCLogic {
       line: (x) => { const C = KC[x.kind] || ['#E1EAFB', '#2349A3']; return { t: x.t, s: [x.at, plain(x.md).slice(0, 40)].filter(Boolean).join(' · '), b: x.kind === '상담' ? x.sub : x.kind + ' · ' + x.sub, bBg: C[0], bInk: C[1], dot: C[1] }; },
       detail: (x) => [['종류', x.kind + ' · ' + x.sub], ['날짜', x.at || '-'], ['내용', plain(x.md) || '-']], perm: { add: false, edit: false } }; }
   plBlocks(r, c) { const P = this.SPEC(), TC = (P.tabs.find((x) => x.status === r.status) || {}).cols || P.cols, BD = (this.PS().feed || {}).body;   /* 본문 칸은 기록 탭(또는 피드)에 — 정보에서 뺌 */
-    return { secs: this.asSecs([{ title: '기본 정보', rows: TC.filter((col) => col.name !== P.tn && col.name !== BD).map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }; }
+    const XT = TC === P.cols ? [] : P.cols.filter((col) => col.asShow && col.asShow(r) && !TC.some((x) => x.name === col.name));   /* 그 탭 열에 없어도 줄마다 보이는 칸(명세 asShow — 예: 완납 청구의 청구 메모, 읽기만) */
+    return { secs: this.asSecs([{ title: '기본 정보', rows: TC.filter((col) => col.name !== P.tn && col.name !== BD).map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })).concat(XT.map((col) => ({ id: col.key, k: col.name, v: String(col.get(r) || '') }))) }], c, 0) }; }
   // ●할 일
 
 }
