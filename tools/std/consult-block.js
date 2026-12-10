@@ -4,9 +4,9 @@
   SPEC() { return this._spec || (this._spec = {
     noun: '상담', unit: '건', tn: '상담', noBulk: true, nmAuto: true,   // 제목 = '<학생> 상담' · '<학생> 학부모 상담' 자동(cnName) — 사람이 고치지 않음, 같은 제목 줄은 열쇠(k0 = 기록 id)로 구분(대표 261210)
     icon: { '성격': '고정', '경로': 'M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z' },   // 보조창 머리 = 메뉴 상담과 같은 말풍선 고정(icon.경로 = 모양표 밖 경로, 대표 261210)
-    // 보조창 탭 = 정보 · 기록 · 이전 상담(이름 고정, 대표 261210). 기록 = 이 상담의 내용 — 학생 보조창 기록 탭과 같은 편집기 · 같은 저장(rec-store recAsideVals cn)
-    aside: { label: '상담 상세 서랍', tabs: ['정보', '기록', '이전 상담'], em: (r, c, tab) => (tab === '이전 상담' ? this.cnEm(r) : null),
-      vals: (v, c) => { const r = c.sel0, RV = r && !c.isNw && !r.draft && r.id ? this.recAsideVals(r, c.accent, r.id) : null; if (RV) Object.assign(v, RV); else v.showRec = false; }, head: (r) => ({ info: [r.sub, this.recFmt(r.at), r.status] }), blocks: (r, c) => this.cnBlocks(r, c) },
+    // 보조창 탭 = 정보 · 기록 · 이전 상담(이름 고정, 대표 261210). 기록 = 이 상담의 내용 — 기록장과 같은 공용 장치(blocks → doc 편집기 칸, plain-block.js plDocBlock과 같은 방식) · 저장 = cnPut
+    aside: { label: '상담 상세 서랍', tabs: () => ['정보'].concat(this.cnFeedOn() ? [] : ['기록'], ['이전 상담']), em: (r, c, tab) => (tab === '이전 상담' ? this.cnEm(r) : null),
+      head: (r) => ({ info: [r.sub, this.recFmt(r.at), r.status] }), blocks: (r, c, tab) => (tab === '기록' ? this.cnDocBlock(r) : this.cnBlocks(r, c)) },
     view: 0,
     tabs: [
       { label: '예정', status: '예정', color: '#2F4FA8', empty: { add: true } },
@@ -29,7 +29,7 @@
         .concat(on.md ? [{ title: '상담 내용', rows: [{ k: '내용', v: this.recPlain(d.md) || '-' }] }] : []) },
     rowMenu: () => [], rowAct: () => {},
     cols: [
-      { name: '학생', type: 'text', get: (r) => r.stuT, key: 'stuT', ph: '이름을 치면 학생 목록에서 찾음', opts: () => { const S = this.stuNames(); this.recL().forEach((x) => (x.stu || []).forEach((n) => { if (n && !S.includes(n)) S.push(n); })); return S; } },   // 학생 = 학생 표에서 찾아 한 명 고름(상담은 학생 한 명만, 대표 261210)
+      { name: '학생', type: 'text', get: (r) => r.stuT, key: 'stuT', ph: '이름을 치면 학생 목록에서 찾음', opts: () => this.cnStuList() },   // 학생 = 학생 표에서 찾아 한 명 고름(상담은 학생 한 명만, 대표 261210)
       { name: '일시', type: 'date', get: (r) => r.day, key: 'day', calKind: 'dtf', ph: '예: 2026.12.09 15:00' },
       { name: '구분', type: 'sel', get: (r) => r.sub, key: 'sub', opts: ['학생 상담', '학부모 상담'], ph: '학생 상담 · 학부모 상담', chip: (r) => (r.sub === '학생 상담' ? ['#E1EAFB', '#2349A3'] : ['#FDEBD9', '#8A4A0B']) },
       { name: '방식', type: 'sel', get: (r) => r.how, key: 'how', opts: ['방문', '전화', '문자'], ph: '방문 · 전화 · 문자' },
@@ -73,11 +73,36 @@
     if (['예정', '완료', '취소'].includes(e.st)) x.st = e.st; else if (e.st === '후속 필요') x.st = '예정';   /* 후속 필요는 계산 — 고르면 예정으로 */
     this.cnPut(L, this.cnName(stu, x.sub) + '을 저장했습니다', { ed: null }); }
   // 보조창 블록 = 기본 정보(누르면 칸 고치기) + 상담 내용(본문은 학생 보조창 기록 탭 편집기에서)
-  cnBlocks(r, c) { const P = this.SPEC(); if ((c && c.dtab) === 1) return {};   /* 기록 탭 = 아래 자리의 편집기만 */
+  cnBlocks(r, c) { const P = this.SPEC();
     return { secs: this.asSecs([{ title: '기본 정보', rows: P.cols.map((col) => (col.name === '내용' ? { id: 'md', k: '내용', v: this.recPlain(r.md) || '＋ 내용 쓰기', go: (e) => { if (e && e.detail >= 2) this.cnRecOpen(r); else this.setState({ cs: { rk: r.name, a: '내용', key: this.sk(r) } }); } } :   /* 한 번 = 표 같은 칸 고르기(다른 줄과 같게), 두 번 = 기록 탭 */ { id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }; }
+  // 기록 탭 = 그 상담 본문을 공용 편집기(hada-doc)로 — 쓰는 대로 저장(0.8초 쉬면 cnPut). 예정 상담에 본문이 생기면 완료. 편집기 위 칸 줄: 종류 '상담' 고정 · 학생 한 명 바꾸기 · 구분 · 상대 · 방식 · 일시(고르면 바로 저장)
+  cnDocBlock(r) { const x = r && r.id && !r.draft ? this.recL().find((y) => y.id === r.id) : null; if (!x) return {};
+    const HD = typeof window !== 'undefined' && window.HadaDocMd, id = x.id, md = x.md || '';
+    if (this._cdId !== id || (md !== this._cdBase && md !== this._cdOwn)) { this._cdId = id; this._cdBase = this._cdOwn = md; this._cdJson = HD ? JSON.stringify(HD.fromMd(md)) : JSON.stringify([{ t: 'p', h: md }]); }   /* 같은 줄에서 쓰는 동안은 편집기 값을 그대로(커서 유지), 줄이 바뀌거나 되돌리기로 본문이 바뀌면 새로 채움 */
+    const TC = { gray: ['#EFEEEB', '#5F5E5A', '#A3A19B'], blue: ['#E3ECFA', '#2A55A8', '#4C7BD9'], green: ['#E2F2E7', '#22693B', '#3E9D5E'], purple: ['#EFE7FB', '#5B2FA0', '#8D63D2'], pink: ['#FBE6EF', '#A1305E', '#D35C8C'], yellow: ['#FBF0D6', '#8A5A0B', '#D9A31F'] },
+      COL = { '학생 상담': 'green', '학부모 상담': 'blue', '어머니': 'pink', '아버지': 'blue', '기타': 'gray', '방문': 'purple', '전화': 'blue', '문자': 'yellow' }, tg = (label, dot) => { const q = TC[COL[label] || 'gray']; return { label, bg: q[0], ink: q[1], dot: dot ? q[2] : '' }; };
+    const set = (fn) => () => { const L = this.recL(), y = L.find((z) => z.id === id); if (!y) return; fn(y); this.recOne(y); this.cnPut(L, this.cnName(y.stu, y.sub) + ' 기록을 저장했습니다'); this.cnFollow(id); };
+    const opt = (list, cur, key, dot, extra) => list.map((k) => Object.assign(tg(k, dot), { on: cur === k, go: set((y) => { y[key] = k; if (extra) extra(y, k); }) }));
+    const isP = x.sub === '학부모 상담', s0 = (x.stu || [])[0] || '';
+    const top = [[{ key: 'kind', nm: '기록 종류', label: '상담', pill: true }].concat(s0 ? [{ key: 'stuN', nm: '학생', label: s0, chip: true }] : [],
+        [{ key: 'stu', nm: '학생 바꾸기', label: s0 ? '학생 바꾸기' : '+ 학생', link: true, opts: this.cnStuList().filter((n) => n !== s0).map((n) => ({ label: n, go: set((y) => { y.stu = [n]; }) })) }]),
+      [Object.assign({ key: 'sub', nm: '구분', opts: opt(this.recSubs()['상담'], x.sub, 'sub', 0, (y, k) => { y.who = k === '학부모 상담' ? (y.who || '어머니') : ''; }) }, tg(x.sub))].concat(isP ? [Object.assign({ key: 'who', nm: '상대', opts: opt(['어머니', '아버지', '기타'], x.who || '어머니', 'who', 1) }, tg(x.who || '어머니', 1))] : [],
+        [Object.assign({ key: 'how', nm: '방식', opts: opt(['방문', '전화', '문자'], x.how || '전화', 'how', 1) }, tg(x.how || '전화', 1)), { key: 'at', nm: '일시', label: this.recFmt(x.at), bg: '#F1F0ED', ink: '#4A4842', at: { v: String(x.at || '').slice(0, 16), input: (v) => set((y) => { y.at = v; })() } }])];
+    return { doc: { v: this._cdJson, ph: '상담 내용을 적어 보세요 — / 블록 · **굵게** · - 목록', label: this.cnName(x.stu, x.sub) + ' 내용', top,
+      change: (e) => { const B = e && e.detail && e.detail.value; if (!B || !HD) return; this._cdJson = JSON.stringify(B); const m = HD.toMd(B); this._cdOwn = m; clearTimeout(this._cdT); this._cdT = setTimeout(() => this.cnDocSave(id, m), 800); } } }; }
+  cnFeedOn() { return !!(this.SPEC().feed && ((this.cfgOf && this.cfgOf().vw) || {}).mode === 5); }   /* 피드 보기면 기록 탭 뺌(기록장 plFeedOn과 같은 규칙, 대표 261210) — 상담은 지금 피드 보기가 없어 항상 false */
+  cnStuList() { const S = this.stuNames(); this.recL().forEach((x) => (x.stu || []).forEach((n) => { if (n && !S.includes(n)) S.push(n); })); return S; }   /* 학생 칸과 같은 목록: 학생 표 학생 + 상담에 이미 적힌 이름 */
+  cnDocSave(id, m) { const L = this.recL(), x = L.find((y) => y.id === id), t = String(m || '').trim(); if (!x || t === String(x.md || '').trim()) return;
+    x.md = t; if (t && x.st === '예정') x.st = '완료'; if (this._cdId === id) this._cdBase = t;
+    this.cnPut(L, this.cnName(x.stu, x.sub) + ' 기록을 저장했습니다'); this.cnFollow(id); }
+  // 저장으로 상태가 바뀌면(예정 → 완료 · 후속 필요) 그 줄이 다른 탭으로 가므로, 보고 있던 탭이 그 상태 탭이면 따라가고 보조창은 그 줄에 그대로(쓰는 도중 다른 줄로 바뀌지 않게)
+  cnFollow(id) { const x = this.recL().find((y) => y.id === id); if (!x) return;
+    const S = this.state, T = this.SPEC().tabs, st = this.recSt(x), ti = T.findIndex((t) => t.status === st), cur = S.stab || 0;
+    if (cur < T.length && ti >= 0 && T[cur].status !== st) this.setState({ stab: ti });
+    setTimeout(() => { const i = this.rows().findIndex((r) => r.id === id); if (i >= 0 && i !== this.state.row) this.setState({ row: i }); }, 30); }
   // 표 '내용' 칸 · 보조창 '내용' 줄 → 같은 화면 그 줄 보조창 '기록' 탭(대표 261210 — 학생 화면으로 넘어가지 않음)
-  cnRecOpen(r) { const i = this.rows().findIndex((x) => x.id === r.id); this.setState(Object.assign({ aside: true, none: false, dtab: 1, ie: null, ed: null, recW: true }, i >= 0 ? { row: i } : {}));
-    if (typeof document !== 'undefined') [80, 250, 500].forEach((ms) => setTimeout(() => { const h = document.querySelector('hada-doc[data-recdoc]'); if (h && h.$ed && h._caret && !(h.shadowRoot && h.shadowRoot.activeElement)) { try { h._caret(h.$ed, true); } catch (e) {} } }, ms)); }   /* 편집기 끝에 커서 */
+  cnRecOpen(r) { const i = this.rows().findIndex((x) => x.id === r.id); this.setState(Object.assign({ aside: true, none: false, dtab: this.cnFeedOn() ? 0 : 1, ie: null, ed: null }, i >= 0 ? { row: i } : {}));
+    if (typeof document !== 'undefined') [80, 250, 500].forEach((ms) => setTimeout(() => { const h = document.querySelector('[data-asdoc] hada-doc'); if (h && h.$ed && h._caret && !(h.shadowRoot && h.shadowRoot.activeElement)) { try { h._caret(h.$ed, true); } catch (e) {} } }, ms)); }   /* 편집기 끝에 커서 */
   // 학생 보조창 기록 탭 '상담에서 보기 →'로 넘어옴(틀 goto → sync.cnGo = { id }): 그 상담이 든 탭으로 가서 그 줄 보조창 · 기록 탭을 엶
   cnGoTo(o) { if (!o || !o.id) return; const x = this.recL().find((y) => y.id === o.id); if (!x) { this.notice('상담을 찾지 못했습니다'); return; }
     const T = this.SPEC().tabs, st = this.recSt(x), ti = T.findIndex((t) => t.status === st);
