@@ -3,7 +3,7 @@
   //   칸 이름 = 서버 이름(일시 · 구분 · 상대 · 방식 · 쓴 사람), 쓴 사람은 서버가 넣음(읽기만, 대표 261209 "추천대로")
   SPEC() { return this._spec || (this._spec = {
     noun: '상담', unit: '건', tn: '상담', noBulk: true,
-    aside: { label: '상담 상세 서랍', tabs: ['정보', '같은 학생'], em: (r, c, tab) => (tab === '같은 학생' ? this.cnEm(r) : null), head: (r) => ({ info: [r.sub, this.recFmt(r.at), r.status] }), blocks: (r, c) => this.cnBlocks(r, c) },
+    aside: { label: '상담 상세 서랍', tabs: ['정보', '같은 학생'], em: (r, c, tab) => (tab === '같은 학생' ? this.cnEm(r) : null), tabT: (r, t) => (t === '같은 학생' && (r.stu || [])[0] ? r.stu[0] + ' 학생의 이전 상담' : ''), head: (r) => ({ info: [r.sub, this.recFmt(r.at), r.status] }), blocks: (r, c) => this.cnBlocks(r, c) },
     view: 0,
     tabs: [
       { label: '예정', status: '예정', color: '#2F4FA8', empty: { add: true } },
@@ -27,7 +27,7 @@
     rowMenu: () => [], rowAct: () => {},
     cols: [
       { name: '학생', type: 'text', get: (r) => r.stuT, key: 'stuT', ph: '이름을 치면 학생 목록에서 찾음 · 여럿은 쉼표', opts: () => { const S = this.stuNames(); this.recL().forEach((x) => (x.stu || []).forEach((n) => { if (n && !S.includes(n)) S.push(n); })); return S; }, multi: true },   // 학생 = 학생 표에서 찾아 고름(쉼표 뒤 이어서 한 명 더, 대표 261210)
-      { name: '일시', type: 'date', get: (r) => r.day, key: 'day', ph: '예: 2026.12.09' },
+      { name: '일시', type: 'date', get: (r) => r.day, key: 'day', calKind: 'dtf', ph: '예: 2026.12.09 15:00' },
       { name: '구분', type: 'sel', get: (r) => r.sub, key: 'sub', opts: ['학생 상담', '학부모 상담'], ph: '학생 상담 · 학부모 상담', chip: (r) => (r.sub === '학생 상담' ? ['#E1EAFB', '#2349A3'] : ['#FDEBD9', '#8A4A0B']) },
       { name: '방식', type: 'sel', get: (r) => r.how, key: 'how', opts: ['방문', '전화', '문자'], ph: '방문 · 전화 · 문자' },
       { name: '내용', type: 'text', get: (r) => r.mdC, act: (r) => this.cnRecGo(r) },   // 비면 ＋ 내용 쓰기 · 있으면 첫 줄 — 누르면 학생 기록 탭의 이 상담으로(261210 대표)
@@ -37,7 +37,7 @@
     list: { pre: '', badge: (r) => (r.status === '후속 필요' ? ['후속 필요', '#FBE3E1'] : null) }
   }); }
   cnC() { return { '예정': ['#E1EAFB', '#2349A3'], '후속 필요': ['#FBE3E1', '#B4231F'], '완료': ['#DDF1E3', '#1E6B3A'], '취소': ['#EFEEEB', '#6B6962'] }; }
-  cnRow(x) { const day = (x.at || '').slice(0, 10).replace(/-/g, '.'), stuT = (x.stu || []).join(', ');
+  cnRow(x) { const day = ((x.at || '').slice(0, 10).replace(/-/g, '.') + ' ' + (x.at || '').slice(11, 16)).trim(), stuT = (x.stu || []).join(', ');
     return { k0: x.id, id: x.id, name: ((stuT || '학생 없음') + ' ' + this.recShort(x.at)).trim(), stuT, stu: x.stu || [], at: x.at, day, sub: x.sub || '학부모 상담', who: x.sub === '학부모 상담' ? (x.who || '') : '', how: x.how || '', by: x.by || '', st: x.st || '완료', md: x.md || '', mdC: this.cnMdC(x.md), status: this.recSt(x) }; }
   cnMdC(md) { const t = String(this.recPlain(md || '') || '').trim().split(/\n/)[0].trim(); return t ? (t.length > 40 ? t.slice(0, 40) + '…' : t) : '＋ 내용 쓰기'; }   // 내용 칸 = 첫 줄(요약은 AI 연결 뒤) · 비면 ＋ 내용 쓰기(261210 대표)
   cnRows() {
@@ -64,7 +64,7 @@
   cnEdCommit() { const S = this.state, e = S.ed; if (!e) return; if (!this.edDirty()) { this.setState({ ed: null }); return; }
     const L = this.recL(), x = L.find((y) => y.id === e.key); if (!x) { this.setState({ ed: null }); return; }
     const stu = String(e.stuT || '').split(/[,·]\s*/).map((t) => t.trim()).filter(Boolean), d = /^(\d{4})[.-](\d{1,2})[.-](\d{1,2})/.exec(e.day || ''), p = (n) => String(n).padStart(2, '0');
-    x.stu = stu; if (d) x.at = d[1] + '-' + p(d[2]) + '-' + p(d[3]) + (x.at || 'T09:00').slice(10);
+    x.stu = stu; const tm = /(\d{1,2}):(\d{2})\s*$/.exec(e.day || ''); if (d) x.at = d[1] + '-' + p(d[2]) + '-' + p(d[3]) + (tm ? 'T' + p(tm[1]) + ':' + tm[2] : (x.at || 'T09:00').slice(10));   // 일시 = 날짜 + 시간(261210 대표 '상담은 시간까지')
     if (['학생 상담', '학부모 상담'].includes(e.sub)) x.sub = e.sub; x.who = x.sub === '학부모 상담' ? e.who : ''; x.how = e.how;
     if (['예정', '완료', '취소'].includes(e.st)) x.st = e.st; else if (e.st === '후속 필요') x.st = '예정';   /* 후속 필요는 계산 — 고르면 예정으로 */
     this.cnPut(L, ((stu.join(', ') || '학생 없음') + ' 상담을 저장했습니다'), { ed: null }); }
@@ -76,7 +76,7 @@
     try { parent.postMessage({ hada: 1, from: 'cnstd', go: 'stu', rs: 2, ss: 0, open: nm, sync: { recGo: { id: r.id, name: nm, t: Date.now() } } }, '*'); } catch (e) {}
   }
   // 보조창 '같은 학생' = 그 학생의 기록 전부(상담 · 메모) 목록
-  cnEm(r) { const pk = this.rowKey(r), s0 = (r.stu || [])[0], L = s0 ? this.recL().filter((x) => (x.stu || []).includes(s0) && x.id !== r.id).sort((a, b) => b.at.localeCompare(a.at)) : [];
+  cnEm(r) { const pk = this.rowKey(r), s0 = (r.stu || [])[0], L = s0 ? this.recL().filter((x) => (x.stu || []).includes(s0) && x.id !== r.id && x.kind === '상담' && String(x.at || '') < String(r.at || ''))   /* 탭 이름 '<학생> 학생의 이전 상담' — 이 상담보다 앞선 상담만(261210 대표) */.sort((a, b) => b.at.localeCompare(a.at)) : [];
     return { id: 'cnstu', pk, t: (s0 || '학생 없음') + ' 기록', unit: '건', kinds: ['list'], rows: () => L, key: (x) => x.id, none: s0 ? '이 학생의 다른 기록이 없습니다' : '학생을 먼저 추가합니다',
       line: (x) => { const st = this.recSt(x), C = this.cnC()[st] || ['#EFEEEB', '#6B6962']; return { t: x.kind + ' · ' + x.sub, s: [this.recFmt(x.at), this.recPlain(x.md).slice(0, 40)].filter(Boolean).join(' · '), b: st, bBg: C[0], bInk: C[1], dot: C[1] }; },
       detail: (x) => [['종류', x.kind + ' · ' + x.sub], ['일시', this.recFmt(x.at)], ['상태', this.recSt(x) || '-'], ['내용', this.recPlain(x.md) || '-']], perm: { add: false, edit: false } }; }

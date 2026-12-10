@@ -3171,7 +3171,7 @@ class Component extends DCLogic {
   // 목록: 처음(원래 값 그대로)엔 전부, 치면 그 글자가 든 것만. 맞는 게 없고 새 값을 받는 칸이면 친 글자가 그대로 저장됨
   // 자리표시 글 · 달력 종류 = 보조창과 같게(부품관리 261208)
   cePhOf(k, a) { const c = this.COLS().find((x) => x.key === k); if (c && c.ph) return c.ph;   /* 입력 예시 = 명세 열 ph */ if (String(k).indexOf('gp:') === 0) return '예: 010-0000-0000'; if (typeof this.axKind === 'function' && this.axKind(a) === 'day') return '예: 2026.12.08'; return ''; }
-  ceCalKind(k, a) { if (k === 'bd') return 'bd'; if (k === 'iq') return 'dt'; if (k === 'want') return 'day'; if (typeof this.axKind === 'function' && String(k).charAt(0) === 'c' && this.axKind(a) === 'day') return 'day'; const dc = typeof this.SPEC === 'function' ? ((this.SPEC() || {}).cols || []).find((x) => x.name === a && x.key === k) : null; if (dc && dc.type === 'date' && !dc.calOwn) return 'day'; return null; }   /* 날짜 칸(type date · 고칠 수 있음)은 모두 달력으로 고름 — 기간 · 시간까지 쓰는 칸은 calOwn(일정 칸은 캘린더에서 고침, 261210 대표 '날짜는 캘린더로') */
+  ceCalKind(k, a) { if (k === 'bd') return 'bd'; if (k === 'iq') return 'dt'; if (k === 'want') return 'day'; if (typeof this.axKind === 'function' && String(k).charAt(0) === 'c' && this.axKind(a) === 'day') return 'day'; const dc = typeof this.SPEC === 'function' ? ((this.SPEC() || {}).cols || []).find((x) => x.name === a && x.key === k) : null; if (dc && dc.type === 'date' && !dc.calOwn) return dc.calKind || 'day'; return null; }   /* 날짜 칸(type date · 고칠 수 있음)은 모두 달력으로 고름 — 기간 · 시간까지 쓰는 칸은 calOwn(일정 칸은 캘린더에서 고침, 261210 대표 '날짜는 캘린더로') */
   ceNoList(k, a) { return !!this.ceCalKind(k, a) || k === 'sp' || String(k).indexOf('gp:') === 0; }   // 날짜 = 달력만, 연락처(학생 · 보호자 번호) = 목록 없음(대표 261208)
   // 고르기 목록 묶음 머리(대표 261208 "과목 고르기에 교과별로 묶어서"): 화면이 optGroup(열, 값)으로 묶음 이름을 주면 바뀌는 곳마다 머리 한 줄. 기본 = 묶지 않음
   optGroup(a, x) { return ''; }
@@ -3653,7 +3653,10 @@ class Component extends DCLogic {
     setTimeout(() => { window.addEventListener('pointerdown', this._hlpAway, true); window.addEventListener('keydown', this._hlpAway, true); }, 0);
   }
   ieGo(id, g) {
-    const S = this.state; if (S.ie === id && !g) return;
+    const S = this.state;
+    { const now = Date.now(), dbl = !g && this._ieLast && this._ieLast.id === id && now - this._ieLast.t < 450; this._ieLast = { id, t: now };   /* 표 보기 = 보조창 칸 두 번 누름 → 표 칸 입력창(날짜는 달력까지) — 한 번 누름은 그 칸 고르기(261210 대표 '보조창에서는 날짜 입력이 막혀 있어') */
+      if (dbl && !S.nwId && ((this.cfgOf().vw || {}).mode ?? 0) === 0 && typeof document !== 'undefined') { const r1 = this.rows()[S.row] || this._sel0, a1 = r1 ? this.lnkCol(r1, id) : null; if (r1 && a1 && (!S.ce || S.ce.ghost) && typeof setTimeout !== 'undefined') { if (S.ie) this.ieCancel(); this.setState({ cs: { rk: r1.name, a: a1, key: this.sk(r1) } }); setTimeout(() => { const el = document.querySelector('[data-cs="1"]'); if (!el) return; const el2 = document.querySelector('[data-cs="1"]') || el, ev = { currentTarget: el2, target: el2, stopPropagation() {}, preventDefault() {} }; if (this.ceOpen(ev, r1, a1)) { let m = 0; const up = () => { const i = document.querySelector('input[data-ce]'); if (i && this.state.ce && !this.state.ce.ghost) { i.focus(); if (i.select) i.select(); this.ceCalUp(i); } else if (m++ < 20) setTimeout(up, 25); }; setTimeout(up, 0); } }, 60); return; } } }   /* 누름 처리가 다 끝난 뒤 염(같은 누름의 바깥 누름 처리가 바로 닫지 않게) */
+    if (S.ie === id && !g) return;
     if (!S.nwId && this.editNo()) { this.flash(this.editNo()); return; }   /* 수정 불가 = 보조창 칸도 입력칸 없음 */
     if (S.ie && S.ie !== id && !this.ieCommit()) return;
     const st = { ie: id };
@@ -3704,10 +3707,10 @@ class Component extends DCLogic {
   nwCal(v, accent, key, kind, label, O) {
     const G = (O && O.G) || (() => this.state.nwu || {}), U = (O && O.U) || ((o) => this.nwUp(o)), SEL = (O && O.SEL) || '[data-cal]';
     const SET = (O && O.SET) || ((x) => { this.nwSet(key, x); const u2 = Object.assign({}, this.state.nwu || {}); u2.cal = null; if (u2.err) { u2.err = Object.assign({}, u2.err); delete u2.err[key]; } this.setState({ nwu: u2 }); });
-    key = key || 'bd'; kind = kind || 'bd';
+    key = key || 'bd'; kind = kind || 'bd'; const futOk = kind === 'dtf'; if (futOk) kind = 'dt';   /* dtf = 날짜+시간, 앞날도 고름(상담 일시 등) */
     const u0 = G(), u = u0, c = u0.cal && (u0.cal.k || 'bd') === key ? u0.cal : null, d = String(v || '').replace(/\D/g, ''), t = new Date();
     const vy = d.length >= 8 ? +d.slice(0, 4) : null, vm = d.length >= 8 ? +d.slice(4, 6) : null, vd = d.length >= 8 ? +d.slice(6, 8) : null, tm = kind === 'dt' && d.length >= 12 ? ' ' + d.slice(8, 10) + ':' + d.slice(10, 12) : '';
-    const noFut = kind !== 'day', y0 = kind === 'bd' ? t.getFullYear() - 12 : t.getFullYear(), yHi = kind === 'day' ? t.getFullYear() + 2 : t.getFullYear(), yN = kind === 'bd' ? 25 : 4;
+    const noFut = kind !== 'day' && !futOk, y0 = kind === 'bd' ? t.getFullYear() - 12 : t.getFullYear(), yHi = kind === 'day' || futOk ? t.getFullYear() + 2 : t.getFullYear(), yN = kind === 'bd' ? 25 : 4;
     // 대표 261208: 입력 칸을 누르면(포커스) 달력이 바로 펼쳐짐. 입력 칸·달력·달력 단추를 누를 때는 안 닫히고, 그 밖을 누르거나 Enter·Esc면 닫힘
     const open = (el) => { const ok = vy && vm >= 1 && vm <= 12; U({ cal: { k: key, y: ok ? vy : y0, m: ok ? vm : t.getMonth() + 1, yr: false, up: this.popUp(el, 320) } }); { let n = 0; const sv = () => { const el = typeof document !== 'undefined' && document.querySelector(SEL); if (el && el.scrollIntoView) { const cc = (G()).cal, up = this.popUp(el.parentElement && el.parentElement.querySelector('input'), el.offsetHeight + 8); if (cc && up !== !!cc.up) U({ cal: Object.assign({}, cc, { up }) }); el.scrollIntoView({ block: 'nearest' }); const ip = el.parentElement && el.parentElement.querySelector('input'); if (ip && ip.scrollIntoView) ip.scrollIntoView({ block: 'nearest' }); } else if (n++ < 20) setTimeout(sv, 100); }; setTimeout(sv, 30); } if (typeof window !== 'undefined' && window.addEventListener) { if (this._calAway) window.removeEventListener('pointerdown', this._calAway, true); this._calAway = (ev) => { const x = ev && ev.target, cal = typeof document !== 'undefined' && document.querySelector(SEL); if (x && x.closest && x.closest(SEL + ',[aria-label="달력에서 고르기"]')) return; if (cal && cal.parentElement && x && cal.parentElement.contains(x)) return; window.removeEventListener('pointerdown', this._calAway, true); this._calAway = null; if ((G()).cal) U({ cal: null }); }; window.addEventListener('pointerdown', this._calAway, true); } };
     const base = { calOn: true, calOpen: !!c, calAria: (label || '날짜') + ' 달력', calUp: !!(c && c.up), calTog: (ev) => { if ((G()).cal) { U({ cal: null }); return; } open(ev && ev.currentTarget); }, foc: (ev) => { const cc = (G()).cal; if (cc && (cc.k || 'bd') === key) return; open(ev && ev.currentTarget); } };
@@ -4104,7 +4107,7 @@ class Component extends DCLogic {
       bOn: !!B, bT: B ? B.t : '', bBg: B ? B.bg : '', bInk: B ? B.ink : '', bTip: B ? B.tip || '' : '',
       info: ((isNw ? H.nwInfo : H.info) || []).filter(Boolean).join(' · ') || ' ',
       tabsOn: !isNw && tabs.length > 1, lineOn: isNw || tabs.length < 2,
-      tabs: tabs.map((label, i) => ({ label, on: ti === i, line: ti === i ? accent : 'transparent', ink: ti === i ? '#1F1E1B' : '#6B6962', weight: ti === i ? 700 : 500, pick: () => this.setState({ dtab: i, emDr: null, emCd: null }) })),
+      tabs: tabs.map((label, i) => ({ label: (A.tabT && sel0 && !isNw ? A.tabT(r, label) : '') || label, on: ti === i,   /* 탭 이름을 줄에 맞게(예: 강인희 학생의 이전 상담, 대표 261210) — 탭 열쇠는 원래 이름 */ line: ti === i ? accent : 'transparent', ink: ti === i ? '#1F1E1B' : '#6B6962', weight: ti === i ? 700 : 500, pick: () => this.setState({ dtab: i, emDr: null, emCd: null }) })),
       imgOn: !!I, imgT: I ? I.title || '그림' : '', imgSrc: I ? I.src || '' : '', imgHas: !!(I && I.src), imgNo: !!(I && !I.src), imgAlt: I ? I.alt || '' : '', imgPick: (I && I.pick) || no, imgDel: (I && I.del) || no, imgDov: D.dov || no, imgDlv: D.dlv || no, imgDrop: D.drop || no,
       propsOn: !!(K.secs && K.secs.length), secs: K.secs || [],
       mOn: false,   /* 보조창 머리 ⋯ 없음 — 정보에서 바로 수정 · 줄 동작은 표의 줄 ⋯ · 우클릭(대표 261210 "모두 제거하자") */ cmX: S.cm ? 'true' : 'false', cmBg: S.cm ? '#F2F1EE' : 'transparent', mTog: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); if (this.state.cm) { this.setState({ cm: null }); return; } const R = ev && ev.currentTarget && ev.currentTarget.getBoundingClientRect ? ev.currentTarget.getBoundingClientRect() : { right: 0, bottom: 0 }; this.cmOpen(this.sk(r), R.right - 196, R.bottom + 4); },
