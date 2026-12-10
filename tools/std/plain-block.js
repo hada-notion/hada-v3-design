@@ -5,14 +5,15 @@
     return {
     noun: P.noun, unit: P.unit, tn: P.tn,
     aside: { label: P.noun + ' 상세 서랍', tabs: ['정보'], em: () => null, head: (r) => ({ info: [r.status].concat(P.cols.slice(0, 2).map((c) => r[c.key]).filter(Boolean)) }), blocks: (r, c) => this.plBlocks(r, c) },
-    view: 0,
+    view: P.view || 0, feed: P.feed || undefined,   /* 피드 보기(명세 feed = 쓴 사람 · 날짜 · 본문 칸) */
+    icon: P.icon || undefined,   /* 줄 아이콘(명세 icon — 원본이면 사람이 고름, 저장 = lx.ico) */
     tabs: P.tabs.map((t, i) => Object.assign({ label: t, status: t, color: C[i % C.length], empty: { add: true } }, P.tabCols ? { cols: P.tabCols[t].map((n) => CS(P.cols.find((c) => c.name === n))) } : {})),
     manual: { label: P.title + ' 매뉴얼', at: [8, 1] },
     addTip: P.noun + ' 추가', mvText: '이 탭 상태로 추가합니다', cardNote: '상태 색 표지',
     rows: () => this.plData(),
     cover: (r) => { const i = Math.max(0, P.tabs.indexOf(r.status)); return i % 2 ? ['#E1EAFB', '#2349A3'] : ['#DDF1E3', '#1E6B3A']; },
     hooks: {
-      addRow: () => this.plAdd(), newRow: () => ({}),
+      addRow: () => this.plAdd(), newRow: () => ({}), icoSet: P.icon && P.icon['성격'] === '원본' ? (r, k) => this.plIco(r, k) : undefined,
       endNew: (st) => { if (st) this.setState(st); }, edBuild: (r) => this.plEdBuild(r), edCommit: () => this.plEdCommit(),
       GK: () => [], relList: () => [], srcList: () => [], nwSchool: () => {}, sibL2: () => [], sibPick: () => {},
       amBkKd: () => false, bkOpen: () => this.flash(P.noun + '은(는) 한 개씩 추가합니다'), bkVals: () => {}, nwVals: () => ({})
@@ -29,8 +30,12 @@
   plData() {
     const X = this.state.lx || {}, del = X.del || {}, ED = X.ed || {}, MV = X.mv || {}, D = this.plData0(), P = this.PS();
     (X.add || []).forEach((a) => D.push(Object.assign({ status: P.tabs[0] }, a))); this.dupFix(D, X);
-    return D.filter((r) => !this.isDel(r, del)).map((r) => { const k = this.rowKey(r), o = ED[k], st = MV[k], q = (o || st) ? Object.assign({}, r, o || {}, st ? { status: st } : {}) : r; return this.plPost ? this.plPost(q) : q; });
+    const ICO = X.ico || {};
+    return D.filter((r) => !this.isDel(r, del)).map((r) => { const k = this.rowKey(r), o = ED[k], st = MV[k], ic = ICO[k], q = (o || st || ic) ? Object.assign({}, r, o || {}, st ? { status: st } : {}, ic ? { icon: ic } : {}) : r; return this.plPost ? this.plPost(q) : q; });
   }
+  // 아이콘 고르기(공용 표 hooks.icoSet — 모양 이름 · '' 처음 모양) · 되돌리기 가능
+  plIco(r, k) { const S = this.state, before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), key = this.rowKey(r); LX.ico = Object.assign({}, LX.ico || {});
+    if (k) LX.ico[key] = k; else LX.ico[key] = '-'; this.setState({ lx: LX }); this.notice((r.name || this.PS().noun) + ' 아이콘을 변경했습니다', before); }
   // 추가 = 지금 탭(없으면 첫 탭)에 '새 …' 한 줄을 바로 넣고 보조창을 엶
   plAdd() {
     const S = this.state, at = this.addAt(), P = this.PS(), LX = JSON.parse(JSON.stringify(S.lx || {})), before = JSON.parse(JSON.stringify(S.lx || {}));
