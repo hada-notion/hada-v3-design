@@ -58,7 +58,7 @@
     return dot(r.from) + ' – ' + dot(r.to || r.from);
   }
   var CYC = { 일일: '일간', 주간: '주간', 월간: '월간', 수료: '수료' };
-  var NOUN = { 일일: '오늘', 주간: '지난주', 월간: '지난달', 수료: '' };
+  var NOUN = { 일일: '전일대비', 주간: '전주대비', 월간: '전월대비', 수료: '' };
   var CHEV = '<svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3" fill="none" stroke="#6B6962" stroke-width="1.4" stroke-linecap="round"/></svg>';
   var CHEU = '<svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 6.5l3-3 3 3" fill="none" stroke="#6B6962" stroke-width="1.4" stroke-linecap="round"/></svg>';
   // 아래 탭(모바일 익숙한 탭 줄, 대표 261209) — 화면을 바꾸는 탭 5칸. 영수증은 수강료, 수료 보고서는 보고서 탭으로 켜짐
@@ -195,8 +195,8 @@
   function delta(cur, prev, unit, noun) {
     if (cur == null || prev == null) return null;
     var x = f1(cur - prev);
-    if (x === 0) return { t: '– ' + noun + '보다 0' + unit, c: '' };
-    return { t: (x > 0 ? '▲ ' : '▼ ') + noun + '보다 ' + (x > 0 ? '+' : '') + x + unit, c: x > 0 ? 'up' : 'dn' };
+    if (x === 0) return { t: '– ' + noun + ' 0' + unit, c: '' };
+    return { t: (x > 0 ? '▲ ' : '▼ ') + noun + ' ' + (x > 0 ? '+' : '') + x + unit, c: x > 0 ? 'up' : 'dn' };
   }
   // 선생님 글: 반 전체(공통) 먼저, 학생 개별은 그 아래(대표 261210) — 한쪽만 있어도 됨. 공통이 길면 6줄쯤에서 접고 '더 보기'
   function notes(r) {
@@ -253,7 +253,7 @@
   function prevOf(r) { var rs = rows(r.cycle, r.class), i = rs.map(function (x) { return x.id; }).indexOf(r.id); return i > 0 ? rs[i - 1].id : null; }
   function periodHtml(r, prev, series, hwSer) {
     var s = r.summary || {}, next = prev && (r.cycle === '주간' ? prev.from === addD(r.from, -7) : r.cycle === '월간' ? prev.from.slice(0, 7) === addM(r.from.slice(0, 7), -1) : false);
-    var p = r.cycle !== '수료' && prev && prev.summary || {}, noun = next ? NOUN[r.cycle] : '앞 보고서';
+    var p = r.cycle !== '수료' && prev && prev.summary || {}, noun = next ? NOUN[r.cycle] : '앞 보고서 대비';
     var hA = hidden(r, '출결'), hL = hidden(r, '학습'), hT = hidden(r, '평가');
     // 서버는 분모가 0이어도 0%를 보냄(0/0) — 그때는 '없음'
     function rate(v, frac) { return /^0\/0$/.test(String(frac || '')) ? null : num(v); }
