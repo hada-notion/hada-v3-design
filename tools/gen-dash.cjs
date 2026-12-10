@@ -6,7 +6,7 @@
 const fs = require("fs"), path = require("path");
 const P = path.join(__dirname, "../project/");
 let s = fs.readFileSync(P + "Full.dc.html", "utf8");
-const cut = (a, b, rep) => { const i = s.indexOf(a), j = s.indexOf(b, i + 1); if (i < 0 || j < 0) throw new Error("못 찾음: " + a + " / " + b); const ia = s.indexOf("\n", i) + 1; s = s.slice(0, ia) + rep + "\n" + s.slice(j); };   // 자리 표시줄은 남기고 안쪽만 바꿈
+const cut = (a, b, rep) => { const i = s.indexOf(a), j = s.indexOf(b, i + 1); if (i < 0 || j < 0) throw new Error("못 찾음: " + a + " / " + b); const ia = s.indexOf("\n", i) + 1; s = s.slice(0, ia) + rep + "\n" + s.slice(j); };   // 자리 표시줄은 남기고 안쪽만 변경
 
 const CARD = "border:1px solid #E3E1DC;border-radius:12px;background:#FFFFFF;box-sizing:border-box";
 const H2 = "margin:0;font-size:15px;font-weight:700;flex:1";

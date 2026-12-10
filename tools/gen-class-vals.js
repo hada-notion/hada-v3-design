@@ -68,7 +68,7 @@
     // 공용 시간표도 오늘로 끝냄(되돌리기에 함께 실음)
     const before = JSON.parse(JSON.stringify(S.lx || {})), L0 = this.ttL(), L = L0.map((x) => (ks.includes(x.cls) && (!x.to || x.to > T) ? Object.assign({}, x, { to: T }) : x));
     if (JSON.stringify(L) !== JSON.stringify(L0)) { this.ttSave(L); before.__tt = L0; }
-    this.setState({ lx: LX }); this.notice(names.length + '개 클래스의 종강일을 오늘(' + T + ')로 업로드했습니다', before);
+    this.setState({ lx: LX }); this.notice(names.length + '개 클래스의 종강일을 오늘(' + T + ')로 입력했습니다', before);
   }
   menuItems(r) { const go = (act) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.libAct(act, [r.name]); };
     const L = [{ label: '열기', sub: '보조창', d: 'M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6', pick: go('open') },

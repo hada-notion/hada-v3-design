@@ -8,5 +8,9 @@ cut('<!-- ○자리:보조창-위', '<!-- ●자리:보조창-위 -->', ''); cut
 cut('<!-- ○자리:표-일괄', '<!-- ●자리:표-일괄 -->', '');
 const a = s.indexOf('  // ○학생 —'), b = s.indexOf('  // ●학생'), be = s.indexOf('\n', b) + 1;
 if (a < 0 || b < 0) throw new Error('학생 묶음 못 찾음');
-s = s.slice(0, a) + fs.readFileSync(path.join(D, '../rec-store.js'), 'utf8') + fs.readFileSync(path.join(D, 'consult-block.js'), 'utf8') + s.slice(be);
+// 학생 칸 고르기 = 학생 표 학생(예시 + 학생 화면에서 더한 학생 · 고친 이름, stu-pick.js stuNames) — 대표 261210 '학생 검색이 안되는데'
+{ const SS = fs.readFileSync(SC, 'utf8'), i0 = SS.indexOf('  stuData0() {'), r0 = SS.indexOf('return [', i0) + 7, r1 = SS.indexOf('].map((r)', r0) + 1; if (i0 < 0 || r0 < 7 || r1 < 1) throw new Error('예시 학생 못 찾음');
+  const SP = fs.readFileSync(path.join(D, '../stu-pick.js'), 'utf8'), q0 = SP.indexOf('  stuNames() {'), q1 = SP.indexOf('  isStuCol('); if (q0 < 0 || q1 < 0) throw new Error('stuNames 못 찾음');
+  var STUJ = '  attStu() { return ' + SS.slice(r0, r1) + '; }\n' + SP.slice(q0, q1); }
+s = s.slice(0, a) + fs.readFileSync(path.join(D, '../rec-store.js'), 'utf8') + fs.readFileSync(path.join(D, 'consult-block.js'), 'utf8') + STUJ + s.slice(be);
 fs.writeFileSync(OUT, s); console.log('ok', s.length);

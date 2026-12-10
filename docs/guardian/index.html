@@ -221,7 +221,7 @@
       return '<button class="tab' + (r.cycle === k ? ' on' : '') + '" data-a="cyc" data-v="' + k + '"' + (has ? '' : ' disabled') + '>' + CYC[k] + '</button>';
     }).join('') + navHtml(r) + '</div>';
   }
-  function sentHtml(r, extra) { return '<div class="sent"><b>✓ 보냄</b>' + esc(seoul(r.sent_at)) + (extra || '') + '</div>'; }
+  function sentHtml(r, extra) { return '<div class="sent"><b>✓ 발송됨</b>' + esc(seoul(r.sent_at)) + (extra || '') + '</div>'; }
 
   function dailyHtml(r) {
     var s = r.summary || {}, prep = s.학습준비 || [], hw = prep.filter(function (x) { return x.kind === '과제' && x.when !== '다음'; }), nx = prep.filter(function (x) { return x.kind === '과제' && x.when === '다음'; }), rt = prep.filter(function (x) { return x.kind === '루틴'; });
