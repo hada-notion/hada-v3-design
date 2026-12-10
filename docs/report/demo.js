@@ -152,7 +152,7 @@
       L.events.push({ kind: '학원', title: '<img src=x onerror=alert(1)>특강', from: '2026-12-22', to: '2026-12-23' });
       // 공용 편집기 블록 값(글 칸) — 허용 서식만 남는지
       L.body = [{ t: 'h2', h: '보충 수업 안내' }, { t: 'p', h: '<b>굵게</b> 쓴 글 <script>alert(1)</script><a href="javascript:alert(1)">나쁜 링크</a> <a href="https://example.com">좋은 링크</a><img src=x onerror=alert(1)>' }, { t: 'ul', h: '첫째 줄' }, { t: 'ul', h: '둘째 줄' }, { t: 'todo', h: '준비물 챙기기', c: true }, { t: 'hr' }];
-      return { status: 200, body: { ok: true, branch: BR, month: '2026-12', letter: L, plans: [{ class: A, memo: null, weeks: [{ from: '2026-12-07', to: '2026-12-13', no: 2, topic: '<img src=x onerror=alert(1)>주제', items: ['<b>항목</b> & "따옴표"', '기말 총정리'] }] }], months: ['2026-12'] } };
+      return { status: 200, body: { ok: true, academy: '하다학원(예시)', branch: BR, month: '2026-12', letter: L, plans: [{ class: A, memo: null, weeks: [{ from: '2026-12-07', to: '2026-12-13', no: 2, topic: '<img src=x onerror=alert(1)>주제', items: ['<b>항목</b> & "따옴표"', '기말 총정리'] }] }], months: ['2026-12'] } };
     }
     if (q.op === 'reportView') {
       var all = live(), r = q.report ? all.filter(function (x) { return x.id === q.report; })[0] : all.slice().sort(function (a, b) { return a.sent_at < b.sent_at ? 1 : -1; })[0];
@@ -168,7 +168,7 @@
     if (q.op === 'letterView') {
       var months = Object.keys(LETTERS).sort().reverse(), mo = q.month || months[0];
       if (q.month && !LETTERS[mo] && !PLANS[mo]) return GONE;
-      return { status: 200, body: { ok: true, branch: BR, month: mo, letter: LETTERS[mo] || null, plans: PLANS[mo] || [], months: months } };
+      return { status: 200, body: { ok: true, academy: '하다학원(예시)', branch: BR, month: mo, letter: LETTERS[mo] || null, plans: PLANS[mo] || [], months: months } };
     }
     return GONE;
   };
