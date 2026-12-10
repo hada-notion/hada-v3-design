@@ -3371,6 +3371,7 @@ class Component extends DCLogic {
     const D = this.enrMix(this.stuData0());
     // 새 학생: 저장 전(draft)은 늘 맨 끝 하나 — 표·개수에는 안 들어가고 보조창에만 보임
     (X.add || []).forEach((a) => { D.push(Object.assign({}, a, { status: '신규문의', enr: [], reg: '수강 전', regCount: 0, att: '해당 없음', ex: [a.gender || '', this.bdInfo(a.bd).ymd || '', a.sp || '', a.pp || '', a.pr || '', this.dtShow(a.iq || ''), a.src || '', this.dtShow(a.want || ''), a.addr || '', ''] })); });
+    this.enrMix(D.filter((r) => r.nid && !r.draft));   /* 새 학생도 등록(hada-v3-enr)으로 상태 계산 — 수강관리에서 등록하면 재원 · 수강 예정으로(261210 체험 데이터) */
     this.dupFix(D, X, (o) => ({ ex: o.ex.slice(), reg: '수강 전', regCount: 0, att: '해당 없음', enr: [], hold: false }));   /* 사본 = 새 학생 다음에도, 열쇠로 */
     // 정보 고치기 덧씌움(LX.ed[열쇠]) — 예시 학생은 처음 이름, 새 학생은 nid가 열쇠
     const ED = X.ed || {};
