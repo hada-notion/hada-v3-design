@@ -86,8 +86,21 @@ table.m{border-collapse:collapse;font-size:12.5px;width:100%}table.m th,table.m 
     '<table class="m"><tr><th>자리</th><th>값</th></tr><tr><td>화면 좌우</td><td>16</td></tr><tr><td>칸(섹션) 사이</td><td>24</td></tr><tr><td>제목 → 내용</td><td>8</td></tr><tr><td>줄 안쪽 위아래 · 칩과 글자</td><td>12</td></tr><tr><td>숫자 카드 사이</td><td>8</td></tr><tr><td>화면 아래 여백</td><td>32</td></tr></table>',
     ['상자(둥근 테두리) 없음 — 숫자 카드 · 안내 · 차트 · 달력 · 캘린더 · 수강료 · 영수증 모두 선과 간격만(대표 261210). 남기는 둥근 것은 단추 · 꼬리표 · 칩 · 말풍선뿐.', '같은 이름 CSS 충돌 주의: 달력 .wk(보고서에선 .dws), 달력 날짜 .dd(D-day는 .ddb).']);
 
-  h += '<section class="pc span"><span class="no">13</span><h2>서버 값 → 부품 연결표</h2><div class="key">서버가 값을 보내면 화면은 아래 부품만 바꿔 끼움(교체 자리 = parts.js 함수 이름)</div><table class="m"><tr><th>서버 값 (reportView)</th><th>부품</th><th>없을 때</th></tr>' +
-    [['summary.결과(출결)', 'GP.resTag', '기록 없음 회색'], ['학습준비[] when:검사', 'GP.hwRow', '“검사한 과제 없음” 안내'], ['학습준비[] kind:루틴', 'GP.rtRow', '칸 빠짐'], ['학습기록[]', 'GP.recRow', '“학습 기록 없음”'], ['학습준비[] when:다음 (due)', 'GP.nextBlock', '칸 빠짐 · due 없으면 달력 빠짐'], ['학습결과[]', 'GP.testRow', '“본 테스트 없음”'], ['trend.월[]', 'GP.chart', '두 달 미만이면 차트 빠짐'], ['unit_names · cover · kind', 'GP.unitList · GP.coverHtml', '배운 단원만 · 글자/별 표지'], ['summary 숫자', 'GP.kc', '“없음”'], ['(예정) 학습기록 body', 'GP.logRow bodyHtml', '본문 칸 빠짐']].map(function (r) { return '<tr><td>' + r[0] + '</td><td><code>' + r[1] + '</code></td><td>' + r[2] + '</td></tr>'; }).join('') +
+  h += card('13', '날짜 머리 · 주간 기록', '서버 주간 <code>학습기록[] · 평가[] · 출결[]</code>를 날짜로 묶음',
+    ph('<div class="sh">이번 주 기록<i>2일</i></div>' + GP.dayHead('11월 2일 (월)', GP.resTag('출석')) + '<div class="ls">' + GP.recRow({ title: '쎈 중등 수학 2-2', range: '118-123쪽', content: '2-4. 평행선과 선분의 길이의 비' }) + '</div>' + GP.dayHead('11월 6일 (금)', GP.resTag('지각')) + '<div class="ls">' + GP.testRow({ name: '2-4 단원 확인 테스트', score: 90, avg: 84 }) + '</div>'),
+    ['날짜는 연한 회색 작은 글, 출결 꼬리표는 같은 줄 오른쪽. 기록이 없는 날은 "이날 기록 없음".']);
+  h += card('14', '일정 줄(가정통신문)', '서버 <code>letterView</code> events[] · pauses[] — kind 학원 · 학사 · 휴원',
+    ph('<div class="ls">' + GP.evRow('휴원', '중2 영어 클리닉 휴원', '12.21–31 · 11일') + GP.evRow('학원', '기말 대비 보충 수업', '12.14–18 · 5일') + GP.evRow('학사', '2학기 기말고사', '12.7–11 · 5일') + '</div>'),
+    ['달력 아이콘 칩 색: 학원 파랑 · 학사 보라 · 휴원 회색. 오른쪽에 종류 꼬리표. 제목 아래에 기간 · 일수.']);
+  h += card('15', '월 줄(수강료)', '서버 <code>feeView</code> months[] {month, state, left, due}',
+    ph('<div class="fm">' + GP.feeRow({ key: 'a', label: '2026년 12월', sub: '미납 금액 380,000원 · 12월 10일까지', state: '미납', stCls: 'ab', open: false, chev: '' }) + '</div><div class="fm">' + GP.feeRow({ key: 'b', label: '2026년 11월', sub: '청구 금액 380,000원', state: '완납', stCls: 'ok', open: false, chev: '' }) + '</div>'),
+    ['카드 아이콘 칩: 완납 초록 · 미납과 부분 납부 주황 · 그 밖 파랑. 금액 말은 미납 금액 · 청구 금액 · 환불 예정 금액 · 납부 내역 · 초과 납부액.', '돈 화면 안내는 "~합니다" 말투.']);
+  h += card('16', '선생님 글 칸(반 전체 · 학생 개별) · 납부 확인서 안내', '서버 <code>class_memo</code>(반 전체) · <code>memo</code>(학생 개별)',
+    ph(GP.noteBlock('<span class="mk g">반 전체</span>중2 수학 A반', '<p>이번 주는 평행선과 선분의 길이의 비를 마쳤어요. 다음 주부터 닮음의 활용에 들어갑니다. 쪽지 시험이 다음 주 수요일에 있으니 단원 정리 노트를 한 번 더 확인해 주세요. 문제집은 130쪽부터 풀어 오면 됩니다. 궁금한 점은 언제든 문의해 주세요.</p>', true) + GP.noteBlock('<span class="mk">윤서아 학생</span>', '<p>금요일 과제를 못 냈지만 수업 중 풀이는 아주 좋았어요.</p>', false)) + '<div style="height:12px"></div>' + ph(GP.rcpNote()),
+    ['순서: 반 전체 → 학생 개별(한쪽만 있어도 됨). 반 전체가 150자를 넘으면 6줄쯤에서 접고 더 보기. 인쇄할 때는 모두 펼침.', '납부 확인서 안내: 세금 증빙으로 쓰지 않는다는 말을 화면 아래에 항상 둠.']);
+
+  h += '<section class="pc span"><span class="no">17</span><h2>서버 값 → 부품 연결표</h2><div class="key">서버가 값을 보내면 화면은 아래 부품만 바꿔 끼움(교체 자리 = parts.js 함수 이름)</div><table class="m"><tr><th>서버 값 (reportView)</th><th>부품</th><th>없을 때</th></tr>' +
+    [['summary.결과(출결)', 'GP.resTag', '기록 없음 회색'], ['학습준비[] when:검사', 'GP.hwRow', '“검사한 과제 없음” 안내'], ['학습준비[] kind:루틴', 'GP.rtRow', '칸 빠짐'], ['학습기록[]', 'GP.recRow', '“학습 기록 없음”'], ['학습준비[] when:다음 (due)', 'GP.nextBlock', '칸 빠짐 · due 없으면 달력 빠짐'], ['학습결과[]', 'GP.testRow', '“본 테스트 없음”'], ['trend.월[]', 'GP.chart', '두 달 미만이면 차트 빠짐'], ['unit_names · cover · kind', 'GP.unitList · GP.coverHtml', '배운 단원만 · 글자/별 표지'], ['summary 숫자', 'GP.kc', '“없음”'], ['주간 학습기록 · 평가 · 출결', 'GP.dayHead + recRow · testRow', '“이날 기록 없음”'], ['letterView events · pauses', 'GP.evRow', '“이 달 일정 없음”'], ['feeView months', 'GP.feeRow', '“청구된 수강료 없음”'], ['class_memo · memo', 'GP.noteBlock', '칸 빠짐'], ['(예정) 학습기록 body', 'GP.logRow bodyHtml', '본문 칸 빠짐']].map(function (r) { return '<tr><td>' + r[0] + '</td><td><code>' + r[1] + '</code></td><td>' + r[2] + '</td></tr>'; }).join('') +
     '</table></section>';
   h += '</div>';
   document.getElementById('sheet').innerHTML = h;
