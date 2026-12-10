@@ -370,7 +370,7 @@
         else { var hw = (r0.summary.학습준비 || []).filter(function (z) { return z.kind === '과제'; }); if (hw.length) col = hw.every(function (z) { return z.state === '제출'; }) ? 'var(--d-ok)' : 'var(--d-ab)'; }
       }
       var cls = [w === 0 ? 'su' : w === 6 ? 'sa' : '', S.calDay === key ? 'sel' : '', key === td ? 'today' : ''].join(' ');
-      h += '<button class="' + cls + '" data-a="day" data-v="' + key + '"' + (rs.length ? '' : ' disabled') + '><span class="n">' + d + '</span>' + (col ? '<span class="dot" style="background:' + col + '"></span>' : '') + '</button>';
+      h += '<button class="' + cls + '" data-a="day" data-v="' + key + '"' + (col ? ' style="--c:' + col + '"' : '') + (rs.length ? '' : ' disabled') + '><span class="n">' + d + '</span>' + (col ? '<span class="dot" style="background:' + col + '"></span>' : '') + '</button>';
     }
     h += '</div></div>';
     var sel = S.calDay && byDay[S.calDay];
