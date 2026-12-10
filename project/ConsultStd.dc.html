@@ -3721,16 +3721,7 @@ class Component extends DCLogic {
   cnDocBlock(r) { const x = r && r.id && !r.draft ? this.recL().find((y) => y.id === r.id) : null; if (!x) return {};
     const HD = typeof window !== 'undefined' && window.HadaDocMd, id = x.id, md = x.md || '';
     if (this._cdId !== id || (md !== this._cdBase && md !== this._cdOwn)) { this._cdId = id; this._cdBase = this._cdOwn = md; this._cdJson = HD ? JSON.stringify(HD.fromMd(md)) : JSON.stringify([{ t: 'p', h: md }]); }   /* 같은 줄에서 쓰는 동안은 편집기 값을 그대로(커서 유지), 줄이 바뀌거나 되돌리기로 본문이 바뀌면 새로 채움 */
-    const TC = { gray: ['#EFEEEB', '#5F5E5A', '#A3A19B'], blue: ['#E3ECFA', '#2A55A8', '#4C7BD9'], green: ['#E2F2E7', '#22693B', '#3E9D5E'], purple: ['#EFE7FB', '#5B2FA0', '#8D63D2'], pink: ['#FBE6EF', '#A1305E', '#D35C8C'], yellow: ['#FBF0D6', '#8A5A0B', '#D9A31F'] },
-      COL = { '학생 상담': 'green', '학부모 상담': 'blue', '어머니': 'pink', '아버지': 'blue', '기타': 'gray', '방문': 'purple', '전화': 'blue', '문자': 'yellow' }, tg = (label, dot) => { const q = TC[COL[label] || 'gray']; return { label, bg: q[0], ink: q[1], dot: dot ? q[2] : '' }; };
-    const set = (fn) => () => { const L = this.recL(), y = L.find((z) => z.id === id); if (!y) return; fn(y); this.recOne(y); this.cnPut(L, this.cnName(y.stu, y.sub) + ' 기록을 저장했습니다'); this.cnFollow(id); };
-    const opt = (list, cur, key, dot, extra) => list.map((k) => Object.assign(tg(k, dot), { on: cur === k, go: set((y) => { y[key] = k; if (extra) extra(y, k); }) }));
-    const s0 =(x.stu || [])[0] || '';
-    const top = [[{ key: 'kind', nm: '기록 종류', label: '상담', pill: true }].concat(s0 ? [{ key: 'stuN', nm: '학생', label: s0, chip: true }] : [],
-        [{ key: 'stu', nm: '학생 바꾸기', label: s0 ? '학생 바꾸기' : '+ 학생', link: true, opts: this.cnStuList().filter((n) => n !== s0).map((n) => ({ label: n, go: set((y) => { y.stu = [n]; }) })) }]),
-      [Object.assign({ key: 'sub', nm: '구분', opts: opt(this.recSubs()['상담'], x.sub, 'sub', 0, (y, k) => { y.who = k === '학부모 상담' ? (y.who || '') : ''; }) }, tg(x.sub))].concat(
-        [Object.assign({ key: 'how', nm: '방식', opts: opt(['방문', '전화', '문자'], x.how || '전화', 'how', 1) }, tg(x.how || '전화', 1)), { key: 'at', nm: '일시', label: this.recFmt(x.at), bg: '#F1F0ED', ink: '#4A4842', at: { v: String(x.at || '').slice(0, 16), input: (v) => set((y) => { y.at = v; })() } }])];
-    return { doc: { v: this._cdJson, ph: '상담 내용을 적어 보세요 — / 블록 · **굵게** · - 목록', label: this.cnName(x.stu, x.sub) + ' 내용', top,
+    return { doc: { v: this._cdJson, ph: '상담 내용을 적어 보세요 — / 블록 · **굵게** · - 목록', label: this.cnName(x.stu, x.sub) + ' 내용',
       change: (e) => { const B = e && e.detail && e.detail.value; if (!B || !HD) return; this._cdJson = JSON.stringify(B); const m = HD.toMd(B); this._cdOwn = m; clearTimeout(this._cdT); this._cdT = setTimeout(() => this.cnDocSave(id, m), 800); } } }; }
   cnFeedOn() { return !!(this.SPEC().feed && ((this.cfgOf && this.cfgOf().vw) || {}).mode === 5); }   /* 피드 보기면 기록 탭 뺌(기록장 plFeedOn과 같은 규칙, 대표 261210) — 상담은 지금 피드 보기가 없어 항상 false */
   cnStuList() { const S = this.stuNames(); this.recL().forEach((x) => (x.stu || []).forEach((n) => { if (n && !S.includes(n)) S.push(n); })); return S; }   /* 학생 칸과 같은 목록: 학생 표 학생 + 상담에 이미 적힌 이름 */
