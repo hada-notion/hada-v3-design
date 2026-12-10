@@ -1,9 +1,9 @@
-// 학부모 화면(docs/guardian/index.html) 시험 — 예시 데이터(?demo=1)로 화면 상태마다 열어 글자를 확인하고, --shot이면 390 폭 캡처도.
-// 쓰는 법: node tools/guardian-test.cjs [--shot <폴더>]
+// 학부모 화면(docs/report/index.html) 시험 — 예시 데이터(?demo=1)로 화면 상태마다 열어 글자를 확인하고, --shot이면 390 폭 캡처도.
+// 쓰는 법: node tools/report-test.cjs [--shot <폴더>]
 // Chrome(또는 Edge) headless --dump-dom: 스크립트가 다 돈 뒤 DOM. 오류는 window.onerror가 body data-err에 남김(아래 주입).
 const { execFileSync } = require('child_process');
 const fs = require('fs'), path = require('path');
-const PAGE = path.join(__dirname, '..', 'docs', 'guardian', 'index.html');
+const PAGE = path.join(__dirname, '..', 'docs', 'report', 'index.html');
 const BROWSERS = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'];
 const BIN = BROWSERS.find((b) => fs.existsSync(b));
 const id = (n) => '00000000-0000-4000-8000-' + n.toString(16).padStart(12, '0');

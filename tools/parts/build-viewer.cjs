@@ -20,8 +20,8 @@ for (const it of list) {
   items.push({ id, name, src: out, file: it.file });
   console.log("ok", id, it.file);
 }
-// C-P39 학부모 보고서 부품: docs/guardian/parts-sheet.html 이 원본(화면과 같은 parts.js를 그대로 그림) — 묶지 않고 그 페이지를 가리킴
-items.push({ id: "C-P39", name: "학부모 보고서 부품 - 칩·꼬리표·달력·D-day·차트·단원·기록 줄·간격", src: "../guardian/parts-sheet.html", file: "parts-sheet.html" });
+// C-P39 학부모 보고서 부품: docs/report/parts-sheet.html 이 원본(화면과 같은 parts.js를 그대로 그림) — 묶지 않고 그 페이지를 가리킴
+items.push({ id: "C-P39", name: "학부모 보고서 부품 - 칩·꼬리표·달력·D-day·차트·단원·기록 줄·간격", src: "../report/parts-sheet.html", file: "parts-sheet.html" });
 const html = fs.readFileSync(path.join(__dirname, "viewer-tpl.html"), "utf8").replace("__ITEMS__", JSON.stringify(items));
 fs.writeFileSync(path.join(OUT, "index.html"), html);
 console.log("index", items.length);
