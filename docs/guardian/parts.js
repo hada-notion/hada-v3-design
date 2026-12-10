@@ -122,10 +122,10 @@
     o = o || {}; var mode = o.mode || '막대', hide = o.hide || {};
     var vals = series.map(function (x) { return x.v; }), avgs = series.map(function (x) { return x.a; });
     var hasAvg = avgs.some(function (x) { return x != null; }), showAvg = hasAvg && !hide.avg, showMe = !hide.me, last = series.length - 1;
-    var h = '<div class="cc flat"><div class="ch"><div class="t"><b>테스트 점수</b><div class="s">달별 · 최근 6개월 · 점</div></div><div class="seg">' + ['막대', '선'].map(function (k) {
+    var h = '<div class="cc flat"><div class="ch"><div class="t"><b>' + (o.title || '테스트 점수') + '</b><div class="s">' + (o.sub || '달별 · 최근 6개월 · 점') + '</div></div><div class="seg">' + ['막대', '선'].map(function (k) {
       return '<button class="' + (mode === k ? 'on' : '') + '" data-a="chart" data-v="' + k + '">' + k + '</button>';
     }).join('') + '</div></div>';
-    h += '<div class="legs"><button class="lg' + (showMe ? '' : ' off') + '" data-a="leg" data-v="me"><span class="sq" style="background:var(--bl)"></span>점수</button>' + (hasAvg ? '<button class="lg' + (showAvg ? '' : ' off') + '" data-a="leg" data-v="avg"><span class="sq" style="background:var(--gy)"></span>반 평균</button>' : '') + '</div>';
+    h += '<div class="legs"><button class="lg' + (showMe ? '' : ' off') + '" data-a="leg" data-v="me"><span class="sq" style="background:var(--bl)"></span>' + (o.meLabel || '점수') + '</button>' + (hasAvg ? '<button class="lg' + (showAvg ? '' : ' off') + '" data-a="leg" data-v="avg"><span class="sq" style="background:var(--gy)"></span>반 평균</button>' : '') + '</div>';
     if (mode === '표') {
       h += '<table class="tbl"><tr><th>달</th>' + (showMe ? '<th>점수</th>' : '') + (showAvg ? '<th>반 평균</th>' : '') + '</tr>' + series.map(function (x, i) {
         return '<tr><td>' + x.label + '</td>' + (showMe ? '<td>' + (vals[i] == null ? '—' : vals[i]) + '</td>' : '') + (showAvg ? '<td>' + (avgs[i] == null ? '—' : avgs[i]) + '</td>' : '') + '</tr>';
