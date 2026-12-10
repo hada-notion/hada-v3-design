@@ -4,7 +4,7 @@
 //   시간표 · 수업 · 보강은 화면별 덧붙임(EX)이 붙음: 공용 시간표 저장 · 출결 공용 글 · 원천 줄(옛 vals의 stuData0 → srcData0)
 const fs = require('fs'), path = require('path'), ID = process.argv[2], SC = process.argv[3], OUT = process.argv[4], D = __dirname;
 const sp = require('../db-specs.cjs').concat(require('./base-specs.cjs')).find((x) => x.id === ID); if (!sp) throw new Error('명세에 없는 id: ' + ID);
-const PS = { id: sp.id, title: sp.title, noun: sp.noun, unit: sp.unit, tn: sp.tn, tabs: sp.tabs, rows: sp.rows, tabCols: sp.tabCols || null, view: sp.view || 0, feed: sp.feed || null, icon: sp.icon || null,
+const PS = { id: sp.id, title: sp.title, noun: sp.noun, unit: sp.unit, tn: sp.tn, tabs: sp.tabs, rows: sp.rows, tabCols: sp.tabCols || null, view: sp.view || 0, feed: sp.feed || null, icon: sp.icon || null, rel: sp.rel || null,
   cols: sp.cols.map((c, i) => ({ name: c, key: 'c' + i, ro: Object.prototype.hasOwnProperty.call(sp.ro || {}, c) && ID !== 'tt', type: (sp.num || []).includes(c) ? 'num' : (sp.date || []).includes(c) ? 'date' : (sp.sel || []).includes(c) ? 'sel' : 'text' })) };
 let s = fs.readFileSync(SC, 'utf8');
 const cut = (a, b, rep, keepMarks = true) => { const i = s.indexOf(a), j = s.indexOf(b, i); if (i < 0 || j < 0) throw new Error('못 찾음 ' + a.slice(0, 40)); const ia = s.indexOf('\n', i) + 1; s = s.slice(0, keepMarks ? ia : i) + rep + (rep ? '\n' : '') + s.slice(j); };
