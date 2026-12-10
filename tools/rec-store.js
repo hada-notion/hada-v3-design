@@ -57,6 +57,16 @@
     this.setState({ recDraft: nv, recSl: null });
     if (typeof document !== 'undefined') setTimeout(() => { const t = document.querySelector('textarea[aria-label="기록 쓰기"]'); if (t) { t.focus(); try { t.setSelectionRange(caret, caret); } catch (e) {} } }, 40);
   }
+  // 상담 표에서 넘어옴(tools/build-app.cjs goto → sync.recGo = { id, name }): 그 학생 보조창 · 기록 탭 · 그 기록을 편집 상태로 열고 내용 칸에 커서
+  recGoTo(o) {
+    this.setState({ recGo: null }); if (!o || !o.id) return;
+    const x = this.recL().find((y) => y.id === o.id); if (!x) { this.recFlash('기록을 찾지 못했습니다'); return; }
+    const D = this.stuData ? this.stuData() : [], cur = D[this.state.row], r = cur && !cur.draft && (cur.name === o.name || cur.k0 === o.name) ? cur : D.find((z) => !z.draft && (z.name === o.name || z.k0 === o.name)), name = r ? r.name : o.name;
+    const st = { dtab: 1, aside: true, none: false, ie: null, ed: null, recW: true, recEd: x.id, recKind: x.kind, recSub: x.sub, recAt: x.at, recWho: x.who, recHow: x.how, recStu: x.stu.slice(), recStuFor: name, recDraft: x.md || '', recSl: null, recTab: '전체', recDd: null };
+    if (r) { st.row = D.indexOf(r); }
+    this.setState(st);
+    if (typeof document !== 'undefined') [60, 200, 450].forEach((ms) => setTimeout(() => { const h = document.querySelector('hada-doc[data-recdoc]'); if (h && h.$ed && h._caret && !(h.shadowRoot && h.shadowRoot.activeElement)) { try { h._caret(h.$ed, true); } catch (e) {} } }, ms));
+  }
   // 보조창 기록 탭 값 — 이 화면이 학생 화면일 때만(recStuOn). 아니면 null(옛 메모 탭이 그대로)
   recAsideVals(sel0, accent) {
     if (!this.recStuOn || !this.recStuOn()) return null;

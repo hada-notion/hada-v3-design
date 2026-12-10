@@ -71,7 +71,10 @@
   // 보조창 블록 = 기본 정보(누르면 칸 고치기) + 상담 내용(본문은 학생 보조창 기록 탭 편집기에서)
   cnBlocks(r, c) { const P = this.SPEC();
     return { secs: this.asSecs([{ title: '기본 정보', rows: P.cols.map((col) => (col.name === '내용' ? { id: 'md', k: '내용', v: this.recPlain(r.md) || '＋ 내용 쓰기', go: () => this.cnRecGo(r) } : { id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }; }
-  cnRecGo(r) { this.notice('학생 화면 기록 탭에서 이 상담 내용을 씁니다'); }   // 자리 — 학생 화면 기록 탭으로 넘어가기는 다음 판
+  cnRecGo(r) {   // 학생 메뉴로 넘어가 그 학생 보조창 · 기록 탭 · 이 상담을 편집 상태로(261210 대표) — 틀(parent)이 학생 화면을 열고 열쇠 open · sync.recGo로 알림(Classes goStu와 같은 길)
+    const nm = (r.stu || [])[0]; if (!nm) { this.notice('학생을 먼저 고르세요'); return; }
+    try { parent.postMessage({ hada: 1, from: 'cnstd', go: 'stu', rs: 2, ss: 0, open: nm, sync: { recGo: { id: r.id, name: nm, t: Date.now() } } }, '*'); } catch (e) {}
+  }
   // 보조창 '같은 학생' = 그 학생의 기록 전부(상담 · 메모) 목록
   cnEm(r) { const pk = this.rowKey(r), s0 = (r.stu || [])[0], L = s0 ? this.recL().filter((x) => (x.stu || []).includes(s0) && x.id !== r.id).sort((a, b) => b.at.localeCompare(a.at)) : [];
     return { id: 'cnstu', pk, t: (s0 || '학생 없음') + ' 기록', unit: '건', kinds: ['list'], rows: () => L, key: (x) => x.id, none: s0 ? '이 학생의 다른 기록이 없습니다' : '학생을 먼저 추가합니다',
