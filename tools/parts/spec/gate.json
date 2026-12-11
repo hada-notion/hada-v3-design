@@ -1,0 +1,18 @@
+{ "note": "입구는 docs/app/<id>.html 화면이 아니라 docs/index.html 한 쪽입니다(app.screen 자리에 'index' 로 적음 — 도구가 /index.html?srv=0 을 열게 확장 필요). 처음 열면 로그인 화면(로그아웃 상태: hada-v3-app 비움). 이어서 가는 길(steps)이 필요한 항목은 없음. 창 1440이면 왼쪽 소개 칸 폭 = 720.",
+  "items": [
+  { "sheet": "C-P01", "id": "로그인 기둥 폭 380",
+    "app": { "screen": "index", "url": "/index.html?srv=0", "pick": ".g-col" },
+    "expect": { "width": 380 } },
+  { "sheet": "C-P01", "id": "로그인 카드 모서리 12 · 안쪽 여백 24 · 칸 사이 14",
+    "app": { "screen": "index", "url": "/index.html?srv=0", "pick": ".g-card" },
+    "expect": { "width": 380, "borderRadius": "12px", "paddingTop": "24px", "paddingLeft": "24px", "rowGap": "14px" } },
+  { "sheet": "C-P01", "id": "Google 계속하기 단추 높이 48",
+    "app": { "screen": "index", "url": "/index.html?srv=0", "pick": ".g-card .g-btn" },
+    "expect": { "height": 48 } },
+  { "sheet": "C-P01", "id": "왼쪽 소개 칸 50% · 안쪽 여백 56/72",
+    "app": { "screen": "index", "url": "/index.html?srv=0", "pick": ".g-hero" },
+    "expect": { "width": 720, "paddingTop": "56px", "paddingLeft": "72px" } },
+  { "sheet": "C-P01", "id": "로그인 소개 칸 바탕 파랑",
+    "app": { "screen": "index", "url": "/index.html?srv=0", "pick": ".g-hero" },
+    "expect": { "backgroundColor": "rgb(47, 79, 168)" } }
+] }

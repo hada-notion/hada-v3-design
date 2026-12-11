@@ -1,0 +1,2897 @@
+{
+ "note": "조각 p37 → 앱에서 뜬 자리. steps = 눌러 간 길(label=눌린 것의 글/이름, k=같은 이름 중 몇 번째), pick = body부터 자식 번호 길. manual:true면 --learn이 안 덮음. score는 닮은 정도(1=같음).",
+ "recipes": {
+  "aside-icon-img": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "상담 주간",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    1,
+    1,
+    0
+   ],
+   "score": 0.738,
+   "size": "48x48"
+  },
+  "aside-icon-ini": {
+   "app": "lib",
+   "steps": [
+    {
+     "click": {
+      "label": "개 수학개념서 중등 수학 1-2봄내출판 가12단원중등 수학 A중1",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    1,
+    1,
+    0
+   ],
+   "score": 1,
+   "size": "48x48"
+  },
+  "aside-icon-star": {
+   "app": "lib",
+   "steps": [
+    {
+     "click": {
+      "label": "개 수학개념서 중등 수학 1-2봄내출판 가12단원중등 수학 A중1",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    1,
+    1,
+    0
+   ],
+   "score": 1,
+   "size": "48x48"
+  },
+  "card-11-a": {
+   "app": "lib",
+   "steps": [],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "score": 0.905,
+   "size": "190x258"
+  },
+  "card-11-b": {
+   "app": "lib",
+   "steps": [],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0,
+    0,
+    4
+   ],
+   "score": 0.9,
+   "size": "190x258"
+  },
+  "card-11-img": {
+   "app": "lib",
+   "steps": [],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "score": 0.843,
+   "size": "174x232"
+  },
+  "card-169-a": {
+   "app": "lib",
+   "steps": [],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "score": 0.957,
+   "size": "190x258"
+  },
+  "card-169-b": {
+   "app": "lib",
+   "steps": [],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0,
+    0,
+    4,
+    0,
+    3,
+    3
+   ],
+   "score": 0.599,
+   "size": "150x57"
+  },
+  "card-34-a": {
+   "app": "lib",
+   "steps": [],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "score": 0.962,
+   "size": "190x258"
+  },
+  "card-34-b": {
+   "app": "lib",
+   "steps": [],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0,
+    0,
+    4
+   ],
+   "score": 0.985,
+   "size": "190x258"
+  },
+  "card-34-drag": {
+   "app": "lib",
+   "steps": [],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "score": 0.962,
+   "size": "190x258"
+  },
+  "card-34-open-hover": {
+   "app": "lib",
+   "steps": [],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "score": 0.962,
+   "size": "190x258"
+  },
+  "list-A": {
+   "app": "lib",
+   "steps": [
+    {
+     "click": {
+      "label": "보기 설정"
+     }
+    },
+    {
+     "click": {
+      "has": "레이아웃",
+      "tag": "BUTTON"
+     }
+    },
+    {
+     "click": {
+      "label": "목록",
+      "k": 0
+     }
+    },
+    {
+     "key": "Escape"
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    6,
+    0,
+    0,
+    0
+   ],
+   "score": 0.873,
+   "size": "1039x440",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "list-B": {
+   "app": "lib",
+   "steps": [
+    {
+     "click": {
+      "label": "보기 설정"
+     }
+    },
+    {
+     "click": {
+      "has": "레이아웃",
+      "tag": "BUTTON"
+     }
+    },
+    {
+     "click": {
+      "label": "목록",
+      "k": 0
+     }
+    },
+    {
+     "key": "Escape"
+    },
+    {
+     "click": {
+      "has": "그룹화",
+      "tag": "BUTTON"
+     }
+    },
+    {
+     "click": {
+      "label": "과목"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    6,
+    0,
+    0
+   ],
+   "score": 0.873,
+   "size": "1067x660",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "list-BC": {
+   "app": "lib",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0
+   ],
+   "score": 0.902,
+   "size": "791x700"
+  },
+  "list-C": {
+   "app": "lib",
+   "steps": [
+    {
+     "click": {
+      "label": "보기 설정"
+     }
+    },
+    {
+     "click": {
+      "has": "레이아웃",
+      "tag": "BUTTON"
+     }
+    },
+    {
+     "click": {
+      "label": "목록",
+      "k": 0
+     }
+    },
+    {
+     "click": {
+      "label": "들인 날"
+     }
+    },
+    {
+     "key": "Escape"
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    6,
+    0,
+    0,
+    0
+   ],
+   "score": 0.867,
+   "size": "1039x440",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "list-E": {
+   "app": "lib",
+   "steps": [
+    {
+     "click": {
+      "label": "보기 설정"
+     }
+    },
+    {
+     "click": {
+      "has": "레이아웃",
+      "tag": "BUTTON"
+     }
+    },
+    {
+     "click": {
+      "label": "목록",
+      "k": 0
+     }
+    },
+    {
+     "click": {
+      "label": "단원 수"
+     }
+    },
+    {
+     "key": "Escape"
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    6,
+    0,
+    0,
+    0
+   ],
+   "score": 0.598,
+   "size": "1039x440",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "tab-cal": {
+   "app": "cal",
+   "steps": [],
+   "pick": [
+    1,
+    0,
+    3,
+    1,
+    0,
+    1
+   ],
+   "score": 1,
+   "size": "92x44"
+  },
+  "tab-card": {
+   "app": "lib",
+   "steps": [],
+   "pick": [
+    1,
+    0,
+    3,
+    1,
+    0,
+    1
+   ],
+   "score": 1,
+   "size": "101x44"
+  },
+  "tab-list": {
+   "app": "lib",
+   "steps": [],
+   "pick": [
+    1,
+    0,
+    3,
+    1,
+    0,
+    1
+   ],
+   "score": 1,
+   "size": "101x44"
+  },
+  "tab-table": {
+   "app": "lib",
+   "steps": [],
+   "pick": [
+    1,
+    0,
+    3,
+    1,
+    0,
+    1
+   ],
+   "score": 1,
+   "size": "101x44"
+  },
+  "btn-group-on": {
+   "app": "attck",
+   "steps": [
+    {
+     "click": {
+      "label": "보기 설정",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    3,
+    2,
+    2
+   ],
+   "score": 1,
+   "size": "92x32"
+  },
+  "btn-layout-cal": {
+   "app": "lib",
+   "steps": [
+    {
+     "click": {
+      "label": "보기 설정",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    3,
+    2,
+    4
+   ],
+   "score": 1,
+   "size": "90x32"
+  },
+  "btn-layout-card": {
+   "app": "lib",
+   "steps": [
+    {
+     "click": {
+      "label": "보기 설정",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    3,
+    2,
+    4
+   ],
+   "score": 1,
+   "size": "90x32"
+  },
+  "btn-layout-chart": {
+   "app": "lib",
+   "steps": [
+    {
+     "click": {
+      "label": "보기 설정",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    3,
+    2,
+    4
+   ],
+   "score": 1,
+   "size": "90x32"
+  },
+  "btn-layout-list": {
+   "app": "lib",
+   "steps": [
+    {
+     "click": {
+      "label": "보기 설정",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    3,
+    2,
+    4
+   ],
+   "score": 1,
+   "size": "90x32"
+  },
+  "btn-layout-table": {
+   "app": "lib",
+   "steps": [
+    {
+     "click": {
+      "label": "보기 설정",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    3,
+    2,
+    4
+   ],
+   "score": 1,
+   "size": "90x32"
+  },
+  "aside-head-img": {
+   "app": "lib",
+   "steps": [
+    {
+     "click": {
+      "label": "개 수학개념서 중등 수학 1-2봄내출판 가12단원중등 수학 A중1",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    1,
+    1
+   ],
+   "score": 0.695,
+   "size": "379x90"
+  },
+  "aside-head-ini": {
+   "app": "stu",
+   "steps": [
+    {
+     "js": "Array.from(document.querySelectorAll('[data-colid]')).filter(x=>x.getBoundingClientRect().width>0&&(x.textContent||'').includes('홍지민'))[0].click();"
+    },
+    {
+     "wait": 500
+    }
+   ],
+   "pick": {
+    "sel": "aside[aria-label*='상세'] > div:nth-child(2)"
+   },
+   "score": 0,
+   "size": "379x90",
+   "manual": true,
+   "ok": true,
+   "demo": true
+  },
+  "aside-head-star": {
+   "app": "lib",
+   "steps": [
+    {
+     "click": {
+      "label": "문 수학문제집 중등 수학 2-1봄내출판 나10단원중등 수학 B중2",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    1,
+    1
+   ],
+   "score": 0.759,
+   "size": "379x90"
+  },
+  "chart-dash-head": {
+   "app": "stu",
+   "steps": [
+    {
+     "click": {
+      "label": "학생 현황"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0
+   ],
+   "score": 0.77,
+   "size": "1029x38",
+   "manual": true,
+   "ok": true,
+   "demo": true
+  },
+  "chart-dash-kpi": {
+   "app": "stats",
+   "steps": [],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    1
+   ],
+   "score": 0.817,
+   "size": "753x122"
+  },
+  "chart-hbar": {
+   "app": "stu",
+   "steps": [
+    {
+     "click": {
+      "label": "학생 현황"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    1,
+    8
+   ],
+   "score": 0.706,
+   "size": "681x300",
+   "manual": true,
+   "ok": true,
+   "demo": true
+  },
+  "chart-pie": {
+   "app": "stu",
+   "steps": [
+    {
+     "click": {
+      "label": "학생 현황"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    1,
+    5
+   ],
+   "score": 0.646,
+   "size": "332x300",
+   "manual": true,
+   "ok": true,
+   "demo": true
+  },
+  "dash-ed-head": {
+   "app": "stu",
+   "steps": [
+    {
+     "click": {
+      "label": "학생 현황"
+     }
+    },
+    {
+     "click": {
+      "has": "편집",
+      "tag": "BUTTON"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0
+   ],
+   "score": 0.962,
+   "size": "1029x38",
+   "manual": true,
+   "ok": true,
+   "demo": true
+  },
+  "ck-att-ended": {
+   "app": "attck",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    1,
+    0
+   ],
+   "score": 0.831,
+   "size": "753x397",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "ck-att-next": {
+   "app": "attck",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    1,
+    2
+   ],
+   "score": 0.844,
+   "size": "753x221",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "ck-att-now": {
+   "app": "attck",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    1,
+    1
+   ],
+   "score": 0.805,
+   "size": "753x265",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "ck-sum": {
+   "app": "attck",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0
+   ],
+   "score": 0.973,
+   "size": "753x40",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "ck-att-readonly": {
+   "app": "attck",
+   "steps": [
+    {
+     "click": {
+      "label": "지난 11",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    1,
+    1
+   ],
+   "score": 0.851,
+   "size": "1039x221"
+  },
+  "ck-todo-sum": {
+   "app": "tdck",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0
+   ],
+   "score": 1,
+   "size": "763x40"
+  },
+  "tb-cell-hd": {
+   "app": "attck",
+   "steps": [
+    {
+     "click": {
+      "label": "오지후 하다초등학교초6 출석지각결석",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    1,
+    3,
+    0,
+    0,
+    3,
+    1
+   ],
+   "score": 0.876,
+   "size": "211x44"
+  },
+  "ck-todo-mixed": {
+   "app": "tdck",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    1,
+    2
+   ],
+   "score": 0.928,
+   "size": "763x177"
+  },
+  "ck-todo-none": {
+   "app": "tdck",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    1,
+    0
+   ],
+   "score": 1,
+   "size": "763x177"
+  },
+  "ck-todo-today": {
+   "app": "tdck",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    1,
+    1
+   ],
+   "score": 0.97,
+   "size": "763x177"
+  },
+  "tb-cell-ro": {
+   "app": "clsstd",
+   "steps": [],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    1,
+    0,
+    6
+   ],
+   "score": 0.705,
+   "size": "160x39"
+  },
+  "cal-bar-list": {
+   "app": "cal",
+   "steps": [],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0
+   ],
+   "score": 0.924,
+   "size": "1039x48"
+  },
+  "cal-bar-month": {
+   "app": "cal",
+   "steps": [],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0
+   ],
+   "score": 0.928,
+   "size": "1039x48"
+  },
+  "cal-bar-week": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "주간",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0
+   ],
+   "score": 0.928,
+   "size": "1039x48"
+  },
+  "cal-bar-year": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "연간",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0
+   ],
+   "score": 0.927,
+   "size": "1029x48"
+  },
+  "cal-drag-month-bar": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "상담 주간",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0
+   ],
+   "score": 0.806,
+   "size": "659x694"
+  },
+  "cal-drag-month": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "상담 주간",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0
+   ],
+   "score": 0.805,
+   "size": "659x694"
+  },
+  "cal-month-props": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "상담 주간",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0
+   ],
+   "score": 0.791,
+   "size": "659x694"
+  },
+  "cal-month": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0
+   ],
+   "score": 0.819,
+   "size": "763x694",
+   "manual": true,
+   "ok": true
+  },
+  "cal-resize-month": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "상담 주간",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0
+   ],
+   "score": 0.804,
+   "size": "659x694"
+  },
+  "cal-views-month": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0,
+    5
+   ],
+   "score": 1,
+   "size": "188x32",
+   "manual": true,
+   "ok": true
+  },
+  "cal-year": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기"
+     }
+    },
+    {
+     "click": {
+      "label": "연간"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0
+   ],
+   "score": 0.919,
+   "size": "763x694",
+   "manual": true,
+   "ok": true
+  },
+  "toolrow-cal": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기"
+     }
+    },
+    {
+     "click": {
+      "label": "보기 설정",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    3,
+    2
+   ],
+   "score": 0.933,
+   "size": "1095x42"
+  },
+  "cal-monthpick": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "달 골라 가기",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0,
+    2
+   ],
+   "score": 1,
+   "size": "248x166"
+  },
+  "period-head": {
+   "app": "feestd",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    3,
+    1,
+    2,
+    0
+   ],
+   "score": 1,
+   "size": "148x36",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "period-pick": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "달 골라 가기",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0,
+    2
+   ],
+   "score": 0.863,
+   "size": "248x166"
+  },
+  "cal-list": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기"
+     }
+    },
+    {
+     "click": {
+      "label": "목록"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0
+   ],
+   "score": 0.938,
+   "size": "763x694",
+   "manual": true,
+   "ok": true
+  },
+  "cal-create-week": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "주간",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0
+   ],
+   "score": 0.88,
+   "size": "1039x694"
+  },
+  "cal-drag-week": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "주간",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0
+   ],
+   "score": 0.902,
+   "size": "1039x694"
+  },
+  "cal-resize-week": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "주간",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0
+   ],
+   "score": 0.896,
+   "size": "1039x694"
+  },
+  "cal-week-props": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "주간",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0
+   ],
+   "score": 0.866,
+   "size": "1039x694"
+  },
+  "cal-week": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "주간",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0
+   ],
+   "score": 0.883,
+   "size": "1039x694"
+  },
+  "card-169-img": {
+   "app": "lib",
+   "steps": [],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "score": 0.972,
+   "size": "190x258"
+  },
+  "card-34-img-fit": {
+   "app": "lib",
+   "steps": [],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "score": 0.972,
+   "size": "190x258"
+  },
+  "card-34-img": {
+   "app": "lib",
+   "steps": [],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "score": 0.972,
+   "size": "190x258"
+  },
+  "list-D": {
+   "app": "lib",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0
+   ],
+   "score": 0.878,
+   "size": "791x700"
+  },
+  "empty-table-stu": {
+   "app": "stu",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0
+   ],
+   "score": 0.87,
+   "size": "763x670",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "hd-more": {
+   "app": "stu",
+   "steps": [],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    1,
+    0,
+    10
+   ],
+   "score": 1,
+   "size": "48x28"
+  },
+  "pop-layout-card-bar": {
+   "app": "prog",
+   "steps": [
+    {
+     "click": {
+      "label": "보기 설정"
+     }
+    },
+    {
+     "click": {
+      "has": "레이아웃",
+      "tag": "BUTTON"
+     }
+    },
+    {
+     "click": {
+      "label": "카드",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    5
+   ],
+   "score": 0.949,
+   "size": "428x618",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "pop-layout-card": {
+   "app": "lib",
+   "steps": [
+    {
+     "click": {
+      "label": "보기 설정",
+      "k": 0
+     }
+    },
+    {
+     "click": {
+      "label": "레이아웃",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    5
+   ],
+   "score": 0.904,
+   "size": "428x644"
+  },
+  "pop-layout-check": {
+   "app": "attck",
+   "steps": [
+    {
+     "click": {
+      "sel": "button[aria-label^='보기 설정']"
+     }
+    },
+    {
+     "click": {
+      "has": "레이아웃",
+      "tag": "BUTTON"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    5
+   ],
+   "score": 0.875,
+   "size": "428x121",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "cal-selected-bar": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "상담 주간",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    1,
+    2,
+    7
+   ],
+   "score": 0.947,
+   "size": "463x20"
+  },
+  "cal-selected-month": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "has": "강사 회의"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0
+   ],
+   "score": 0.82,
+   "size": "659x694",
+   "manual": true,
+   "ok": true
+  },
+  "empty-table-stu-add": {
+   "app": "stu",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기"
+     }
+    },
+    {
+     "click": {
+      "has": "신규문의",
+      "tag": "BUTTON"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0
+   ],
+   "score": 0.877,
+   "size": "763x670",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "cal-legend": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0,
+    4
+   ],
+   "score": 1,
+   "size": "223x22",
+   "manual": true,
+   "ok": true
+  },
+  "cal-empty-search": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기"
+     }
+    },
+    {
+     "click": {
+      "label": "검색 (Ctrl+F)"
+     }
+    },
+    {
+     "js": "const i=[...document.querySelectorAll(\"input\")].filter(e=>e.getBoundingClientRect().width>0).pop(); i.focus(); i.value=\"없는일정\"; i.dispatchEvent(new Event(\"input\",{bubbles:true}));"
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    1
+   ],
+   "score": 1,
+   "size": "753x41",
+   "manual": true,
+   "ok": true
+  },
+  "cal-hover-card": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기"
+     }
+    },
+    {
+     "js": "const e=[...document.querySelectorAll(\"*\")].filter(x=>x.children.length==0&&(x.textContent||\"\").includes(\"강사 회의\")&&x.getBoundingClientRect().width>0)[0]; const r=e.getBoundingClientRect(); for(const t of [\"pointerover\",\"mouseover\",\"pointerenter\",\"mouseenter\",\"pointermove\",\"mousemove\"]) e.dispatchEvent(new MouseEvent(t,{bubbles:true,clientX:r.left+10,clientY:r.top+8}));"
+    },
+    {
+     "wait": 400
+    }
+   ],
+   "pick": [
+    5
+   ],
+   "score": 1,
+   "size": "168x134",
+   "manual": true,
+   "ok": true
+  },
+  "pop-layout-chart": {
+   "app": "lib",
+   "steps": [
+    {
+     "click": {
+      "label": "보기 설정"
+     }
+    },
+    {
+     "click": {
+      "has": "레이아웃",
+      "tag": "BUTTON"
+     }
+    },
+    {
+     "click": {
+      "label": "차트"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    5
+   ],
+   "score": 0.895,
+   "size": "428x235",
+   "manual": true,
+   "ok": true
+  },
+  "pop-cal-month": {
+   "app": "lib",
+   "steps": [
+    {
+     "click": {
+      "label": "보기 설정"
+     }
+    },
+    {
+     "click": {
+      "has": "레이아웃",
+      "tag": "BUTTON"
+     }
+    },
+    {
+     "click": {
+      "label": "캘린더"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    5
+   ],
+   "score": 0.907,
+   "size": "428x632",
+   "manual": true,
+   "ok": true
+  },
+  "pop-layout-table": {
+   "app": "lib",
+   "steps": [
+    {
+     "click": {
+      "label": "보기 설정"
+     }
+    },
+    {
+     "click": {
+      "has": "레이아웃",
+      "tag": "BUTTON"
+     }
+    },
+    {
+     "click": {
+      "label": "표",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    5
+   ],
+   "score": 0.759,
+   "size": "428x309",
+   "manual": true,
+   "ok": true
+  },
+  "pop-layout-list": {
+   "app": "lib",
+   "steps": [
+    {
+     "click": {
+      "label": "보기 설정"
+     }
+    },
+    {
+     "click": {
+      "has": "레이아웃",
+      "tag": "BUTTON"
+     }
+    },
+    {
+     "click": {
+      "label": "목록",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    5
+   ],
+   "score": 0.809,
+   "size": "428x351",
+   "manual": true,
+   "ok": true
+  },
+  "pop-layout-list-C": {
+   "app": "lib",
+   "steps": [
+    {
+     "click": {
+      "label": "보기 설정"
+     }
+    },
+    {
+     "click": {
+      "has": "레이아웃",
+      "tag": "BUTTON"
+     }
+    },
+    {
+     "click": {
+      "label": "목록",
+      "k": 0
+     }
+    },
+    {
+     "click": {
+      "label": "들인 날"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    5
+   ],
+   "score": 0.809,
+   "size": "428x351",
+   "manual": true,
+   "ok": true
+  },
+  "pop-layout-list-E": {
+   "app": "lib",
+   "steps": [
+    {
+     "click": {
+      "label": "보기 설정"
+     }
+    },
+    {
+     "click": {
+      "has": "레이아웃",
+      "tag": "BUTTON"
+     }
+    },
+    {
+     "click": {
+      "label": "목록",
+      "k": 0
+     }
+    },
+    {
+     "click": {
+      "label": "단원 수"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    5
+   ],
+   "score": 0.736,
+   "size": "428x416",
+   "manual": true,
+   "ok": true
+  },
+  "chart-bar": {
+   "app": "stu",
+   "steps": [
+    {
+     "click": {
+      "label": "학생 현황"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    1,
+    7
+   ],
+   "score": 0.859,
+   "size": "332x300",
+   "manual": true,
+   "ok": true,
+   "demo": true
+  },
+  "chart-line": {
+   "app": "stu",
+   "steps": [
+    {
+     "click": {
+      "label": "학생 현황"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    1,
+    4
+   ],
+   "score": 0.94,
+   "size": "681x300",
+   "manual": true,
+   "ok": true,
+   "demo": true
+  },
+  "chart-pn": {
+   "app": "stu",
+   "steps": [
+    {
+     "click": {
+      "label": "학생 현황"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    1,
+    9
+   ],
+   "score": 0.788,
+   "size": "332x300",
+   "manual": true,
+   "ok": true,
+   "demo": true
+  },
+  "chart-series": {
+   "app": "stu",
+   "steps": [
+    {
+     "click": {
+      "label": "학생 현황"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    1,
+    6
+   ],
+   "score": 0.806,
+   "size": "681x300",
+   "manual": true,
+   "ok": true,
+   "demo": true
+  },
+  "dash-ed-add": {
+   "app": "stu",
+   "steps": [
+    {
+     "click": {
+      "label": "학생 현황"
+     }
+    },
+    {
+     "click": {
+      "has": "편집",
+      "tag": "BUTTON"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    1,
+    13
+   ],
+   "score": 0.962,
+   "size": "332x120",
+   "manual": true,
+   "ok": true,
+   "demo": true
+  },
+  "dash-ed-card": {
+   "app": "stu",
+   "steps": [
+    {
+     "click": {
+      "label": "학생 현황"
+     }
+    },
+    {
+     "click": {
+      "has": "편집",
+      "tag": "BUTTON"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    1,
+    4
+   ],
+   "score": 0.819,
+   "size": "681x300",
+   "manual": true,
+   "ok": true,
+   "demo": true
+  },
+  "emb-stu-enr": {
+   "app": "stu",
+   "steps": [
+    {
+     "js": "Array.from(document.querySelectorAll('[data-colid]')).filter(x=>x.getBoundingClientRect().width>0&&(x.textContent||'').includes('홍지민'))[0].click();"
+    },
+    {
+     "wait": 500
+    },
+    {
+     "click": {
+      "sel": "aside[aria-label*='상세'] button",
+      "has": "수강",
+      "tag": "BUTTON"
+     }
+    },
+    {
+     "wait": 300
+    }
+   ],
+   "pick": {
+    "sel": "aside[aria-label*='상세']"
+   },
+   "score": 0,
+   "size": "380x710",
+   "manual": true,
+   "ok": true,
+   "demo": true
+  },
+  "emb-stu-att": {
+   "app": "stu",
+   "steps": [
+    {
+     "js": "Array.from(document.querySelectorAll('[data-colid]')).filter(x=>x.getBoundingClientRect().width>0&&(x.textContent||'').includes('홍지민'))[0].click();"
+    },
+    {
+     "wait": 500
+    },
+    {
+     "click": {
+      "has": "출결",
+      "tag": "BUTTON"
+     }
+    },
+    {
+     "wait": 300
+    }
+   ],
+   "pick": {
+    "sel": "aside[aria-label*='상세']"
+   },
+   "score": 0,
+   "size": "380x710",
+   "manual": true,
+   "ok": true,
+   "demo": true
+  },
+  "emb-stu-prog": {
+   "app": "stu",
+   "steps": [
+    {
+     "js": "Array.from(document.querySelectorAll('[data-colid]')).filter(x=>x.getBoundingClientRect().width>0&&(x.textContent||'').includes('홍지민'))[0].click();"
+    },
+    {
+     "wait": 500
+    },
+    {
+     "click": {
+      "has": "진도",
+      "tag": "BUTTON"
+     }
+    },
+    {
+     "wait": 300
+    }
+   ],
+   "pick": {
+    "sel": "aside[aria-label*='상세']"
+   },
+   "score": 0,
+   "size": "380x710",
+   "manual": true,
+   "ok": true,
+   "demo": true
+  },
+  "pop-cal-week": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기"
+     }
+    },
+    {
+     "click": {
+      "label": "주간"
+     }
+    },
+    {
+     "click": {
+      "sel": "button[aria-label^='보기 설정']"
+     }
+    },
+    {
+     "click": {
+      "has": "레이아웃",
+      "tag": "BUTTON"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    5
+   ],
+   "score": 0.933,
+   "size": "428x630",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "pop-cal-year": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기"
+     }
+    },
+    {
+     "click": {
+      "label": "연간"
+     }
+    },
+    {
+     "click": {
+      "sel": "button[aria-label^='보기 설정']"
+     }
+    },
+    {
+     "click": {
+      "has": "레이아웃",
+      "tag": "BUTTON"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    5
+   ],
+   "score": 0.887,
+   "size": "428x332",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "pop-cal-list": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기"
+     }
+    },
+    {
+     "click": {
+      "label": "목록"
+     }
+    },
+    {
+     "click": {
+      "sel": "button[aria-label^='보기 설정']"
+     }
+    },
+    {
+     "click": {
+      "has": "레이아웃",
+      "tag": "BUTTON"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    5
+   ],
+   "score": 0.909,
+   "size": "428x407",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "pop-hide-cal": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기"
+     }
+    },
+    {
+     "click": {
+      "sel": "button[aria-label^=\"보기 설정\"]"
+     }
+    },
+    {
+     "click": {
+      "has": "숨기기",
+      "tag": "BUTTON"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    5
+   ],
+   "score": 0.982,
+   "size": "300x237",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "pop-icon": {
+   "app": "lib",
+   "steps": [
+    {
+     "click": {
+      "has": "개념서 중등 수학 1-2",
+      "tag": "DIV"
+     }
+    },
+    {
+     "click": {
+      "sel": "aside[aria-label*='상세'] > div:nth-child(2) > button"
+     }
+    }
+   ],
+   "pick": {
+    "sel": "[role=dialog]"
+   },
+   "score": 0,
+   "size": "332x418",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "list-bar-num": {
+   "app": "prog",
+   "steps": [],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0,
+    0
+   ],
+   "score": 0.832,
+   "size": "1055x396",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "tab-chart": {
+   "app": "prog",
+   "steps": [],
+   "pick": [
+    1,
+    0,
+    3,
+    1,
+    0,
+    1
+   ],
+   "score": 1,
+   "size": "101x44",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "pop-layout-bar": {
+   "app": "prog",
+   "steps": [
+    {
+     "click": {
+      "label": "보기 설정"
+     }
+    },
+    {
+     "click": {
+      "has": "레이아웃",
+      "tag": "BUTTON"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    5
+   ],
+   "score": 0.962,
+   "size": "428x257",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "list-bar-pct": {
+   "app": "prog",
+   "steps": [
+    {
+     "click": {
+      "label": "보기 설정"
+     }
+    },
+    {
+     "click": {
+      "has": "레이아웃",
+      "tag": "BUTTON"
+     }
+    },
+    {
+     "click": {
+      "label": "퍼센트"
+     }
+    },
+    {
+     "click": {
+      "has": "레이아웃",
+      "tag": "BUTTON"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0,
+    0
+   ],
+   "score": 0.832,
+   "size": "1055x396",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "card-bar-a": {
+   "app": "prog",
+   "steps": [
+    {
+     "click": {
+      "label": "보기 설정"
+     }
+    },
+    {
+     "click": {
+      "has": "레이아웃",
+      "tag": "BUTTON"
+     }
+    },
+    {
+     "click": {
+      "label": "카드",
+      "k": 0
+     }
+    },
+    {
+     "click": {
+      "has": "레이아웃",
+      "tag": "BUTTON"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "score": 0.824,
+   "size": "190x179",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "col-menu-bar": {
+   "app": "prog",
+   "steps": [
+    {
+     "click": {
+      "label": "보기 설정"
+     }
+    },
+    {
+     "click": {
+      "has": "레이아웃",
+      "tag": "BUTTON"
+     }
+    },
+    {
+     "click": {
+      "label": "표",
+      "k": 0
+     }
+    },
+    {
+     "key": "Escape"
+    },
+    {
+     "click": {
+      "has": "진도율",
+      "tag": "DIV",
+      "k": 0
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    6,
+    0,
+    0,
+    1,
+    0,
+    5,
+    0
+   ],
+   "score": 1,
+   "size": "200x192",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "tabrow-period": {
+   "app": "feestd",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기"
+     }
+    }
+   ],
+   "pick": {
+    "sel": "[aria-label^='화면 머리'] > div:nth-child(2)"
+   },
+   "score": 0,
+   "size": "763x43",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "sends-tabrow": {
+   "app": "snstd",
+   "steps": [],
+   "pick": {
+    "sel": "[aria-label^='화면 머리'] > div:nth-child(2)"
+   },
+   "score": 0,
+   "size": "1039x43",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "chart-legend-off": {
+   "app": "stu",
+   "steps": [
+    {
+     "click": {
+      "label": "학생 현황"
+     }
+    },
+    {
+     "click": {
+      "label": "신규문의 숨기기"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    1,
+    6
+   ],
+   "score": 0.892,
+   "size": "681x300",
+   "manual": true,
+   "ok": true,
+   "demo": true
+  },
+  "chart-pop-size": {
+   "app": "stu",
+   "steps": [
+    {
+     "click": {
+      "label": "학생 현황"
+     }
+    },
+    {
+     "click": {
+      "label": "차트 설정",
+      "k": 0
+     }
+    },
+    {
+     "click": {
+      "label": "크기별"
+     }
+    }
+   ],
+   "pick": {
+    "sel": "[role=dialog]"
+   },
+   "score": 0,
+   "size": "320x234",
+   "manual": true,
+   "ok": true,
+   "demo": true
+  },
+  "chart-aside-group": {
+   "app": "stu",
+   "steps": [
+    {
+     "click": {
+      "label": "학생 현황"
+     }
+    },
+    {
+     "click": {
+      "sel": "button[aria-label='중2 6명']"
+     }
+    }
+   ],
+   "pick": {
+    "sel": "aside[aria-label='학생 상세 서랍']"
+   },
+   "score": 0,
+   "size": "380x710",
+   "manual": true,
+   "ok": true,
+   "demo": true
+  },
+  "aside-embed-cal": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기"
+     }
+    },
+    {
+     "click": {
+      "has": "기말고사 기간"
+     }
+    },
+    {
+     "wait": 600
+    },
+    {
+     "click": {
+      "has": "같은 달",
+      "tag": "BUTTON"
+     }
+    },
+    {
+     "wait": 400
+    }
+   ],
+   "pick": {
+    "sel": "aside[aria-label='일정 상세 서랍']"
+   },
+   "score": 0,
+   "size": "380x710",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "aside-embed-list": {
+   "app": "cal",
+   "steps": [
+    {
+     "click": {
+      "label": "채팅 펴기"
+     }
+    },
+    {
+     "click": {
+      "has": "기말고사 기간"
+     }
+    },
+    {
+     "wait": 600
+    },
+    {
+     "click": {
+      "has": "같은 달",
+      "tag": "BUTTON"
+     }
+    },
+    {
+     "wait": 400
+    },
+    {
+     "click": {
+      "sel": "aside[aria-label='일정 상세 서랍'] button",
+      "has": "목록"
+     }
+    },
+    {
+     "wait": 400
+    }
+   ],
+   "pick": {
+    "sel": "aside[aria-label='일정 상세 서랍']"
+   },
+   "score": 0,
+   "size": "380x710",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "row-menu-full": {
+   "app": "lib",
+   "steps": [
+    {
+     "click": {
+      "sel": "button[aria-label='개념서 중등 수학 1-2 메뉴']"
+     }
+    },
+    {
+     "wait": 300
+    }
+   ],
+   "pick": {
+    "sel": "[role=menu]"
+   },
+   "score": 0,
+   "size": "196x237",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "card-bar-b": {
+   "app": "prog",
+   "steps": [
+    {
+     "click": {
+      "label": "보기 설정"
+     }
+    },
+    {
+     "click": {
+      "has": "레이아웃",
+      "tag": "BUTTON"
+     }
+    },
+    {
+     "click": {
+      "label": "카드",
+      "k": 0
+     }
+    },
+    {
+     "click": {
+      "has": "레이아웃",
+      "tag": "BUTTON"
+     }
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "score": 0,
+   "size": "190x179",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "table-bar-col": {
+   "app": "prog",
+   "steps": [
+    {
+     "click": {
+      "label": "보기 설정"
+     }
+    },
+    {
+     "click": {
+      "has": "레이아웃",
+      "tag": "BUTTON"
+     }
+    },
+    {
+     "click": {
+      "label": "표",
+      "k": 0
+     }
+    },
+    {
+     "key": "Escape"
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    6,
+    0,
+    0,
+    1
+   ],
+   "score": 0.772,
+   "size": "1128x445",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "emb-stu-att-cal": {
+   "app": "stu",
+   "steps": [
+    {
+     "js": "Array.from(document.querySelectorAll('[data-colid]')).filter(x=>x.getBoundingClientRect().width>0&&(x.textContent||'').includes('홍지민'))[0].click();"
+    },
+    {
+     "wait": 600
+    },
+    {
+     "click": {
+      "has": "출결",
+      "tag": "BUTTON"
+     }
+    },
+    {
+     "wait": 400
+    },
+    {
+     "click": {
+      "sel": "aside[aria-label='학생 상세 서랍'] button",
+      "has": "캘린더"
+     }
+    },
+    {
+     "wait": 500
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    1
+   ],
+   "score": 0.91,
+   "size": "380x710",
+   "manual": true,
+   "ok": true,
+   "demo": true
+  }
+ }
+}

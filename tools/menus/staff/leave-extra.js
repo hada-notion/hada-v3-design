@@ -1,0 +1,22 @@
+  // ── 휴가 대시보드(기획서 10-직원 1-2 · 대표 261211): 탭 = 대시보드 · 신청(표, 신청 · 승인 · 반려는 상태 칩). 캘린더 탭은 공용 캘린더 '기간 막대 + 반일' 뒤 ──
+  //   원천 leave = 표 줄 그대로 + 오늘 · 이번 주 · 이번 달 판정. 연차 사용/잔여 막대는 연차 기준(설정 › 옵션)과 서버 계산 칸이 붙은 뒤(여기서는 승인 휴가 일수 합).
+  lvDay(x) { const m = String(x || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3]).getTime() : null; }
+  lvRows(data) { const K = {}; this.PS().cols.forEach((c) => { K[c.name] = c.key; }); const n = new Date(), t0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime(), t7 = t0 + 7 * 86400000, mo = n.getFullYear() * 12 + n.getMonth();
+    return (data || []).filter((r) => r && !r.draft && r[K['직원']]).map((r) => { const g = (c) => String(r[K[c]] == null ? '' : r[K[c]]), s = this.lvDay(g('시작일')), e0 = this.lvDay(g('끝일')), e = e0 != null ? e0 : s, ok = r.status === '승인';
+      const sd = s != null ? new Date(s) : null;
+      return { 직원: g('직원'), 종류: g('종류') || '-', 상태: r.status || '신청', 일수: Number(g('일수')) || 0, 결재자: g('결재자') || '-', 시작: g('시작일'), 기간: g('시작일').slice(5) + (g('끝일') && g('끝일') !== g('시작일') ? ' ~ ' + g('끝일').slice(5) : ''),
+        오늘: ok && s != null && s <= t0 && t0 <= e ? '오늘 휴가' : '-', 이번주: ok && s != null && e >= t0 && s < t7 ? '이번 주' : '-', 이번달: ok && sd && sd.getFullYear() * 12 + sd.getMonth() === mo ? '이번 달' : '-' }; }); }
+  lvDash() {
+    const src = { leave: { t: '휴가 신청', unit: '건', rows: (data) => this.lvRows(data), cols: [{ n: '직원', k: 'text', get: (o) => o.직원 }, { n: '종류', k: 'opt', get: (o) => o.종류 }, { n: '상태', k: 'opt', get: (o) => o.상태 }, { n: '일수', k: 'num', u: '일', get: (o) => o.일수 }, { n: '시작', k: 'text', get: (o) => o.시작 }, { n: '기간', k: 'text', get: (o) => o.기간 }, { n: '결재자', k: 'text', get: (o) => o.결재자 }, { n: '오늘', k: 'opt', get: (o) => o.오늘 }, { n: '이번주', k: 'opt', get: (o) => o.이번주 }, { n: '이번달', k: 'opt', get: (o) => o.이번달 }],
+      line: { t: '{직원}', s: '{기간} · {일수}일', b: '{종류}', dot: '#C9831A', bBg: '#FBEFD7', bInk: '#8A4A0B' } } };
+    const cnt = (where) => Object.assign({ src: 'leave', agg: 'count' }, where ? { where } : {});
+    return { periods: [], grid: { gap: 16, cardH: 300 }, months: 6, groups: [], tabL: '대시보드', unit: '건', src,
+      kpi: [{ t: '오늘 휴가', span: 6, u: '명', drill: true, now: cnt({ 오늘: '오늘 휴가' }), sub: '승인된 휴가' },
+        { t: '결재 대기', u: '건', ink: '#8A4A0B', drill: true, now: cnt({ 상태: '신청' }), sub: '승인 · 반려를 기다림', subZero: '대기 중인 신청이 없습니다' },
+        { t: '이번 달 휴가', u: '일', drill: true, now: { src: 'leave', where: { 이번달: '이번 달' }, agg: 'sum', col: '일수' }, sub: '승인된 휴가 일수' }],
+      cards: [
+        { id: 'l1', type: 'list', grp: 0, span: 4, t: '결재 대기', sub: '{n}건 · 오래된 순', max: 8, src: 'leave', where: { 상태: '신청' }, sort: ['시작'], none: '결재를 기다리는 신청이 없습니다' },
+        { id: 'wk2', type: 'cal', grp: 0, span: 4, t: '이번 주 휴가', sub: '승인된 휴가 · 이번 주', view: '주간', src: ['휴가'], max: 4, go: [10, 1], none: '이번 주 휴가가 없습니다' },
+        { id: 'c1', grp: 0, span: 2, u: '일', t: '직원별 휴가 일수', sub: '일 · 승인', x: '직원', src: 'leave', where: { 상태: '승인' }, kinds: ['hbar', 'bar'], kind: 'hbar', pts: { x: '직원', w: '일수' } },
+        { id: 'c2', grp: 0, span: 2, u: '일', t: '종류별 휴가 일수', sub: '일 · 승인', x: '종류', src: 'leave', where: { 상태: '승인' }, kinds: ['pie', 'hbar'], kind: 'pie', pts: { x: '종류', w: '일수' } }] }; }
+  SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(); s.stChips = { vals: ['신청', '승인', '반려'], now: ['신청', '승인'], view: '신청', label: '상태' }; s.chartTab = '대시보드'; s.noAll = true; s.dash = this.lvDash(); return (this._spX = s); }

@@ -1,0 +1,122 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>C-S13 공용 상태</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0;overflow-x:hidden}
+html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
+*:hover{scrollbar-color:#CFCCC5 transparent}
+*::-webkit-scrollbar{width:8px;height:8px;background:transparent}
+*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent}
+*::-webkit-scrollbar-thumb{background:transparent;border-radius:4px}
+*:hover::-webkit-scrollbar-thumb{background:#CFCCC5}
+button,select{font-family:inherit}
+@keyframes skp{0%{opacity:1}50%{opacity:0.45}100%{opacity:1}}
+</style>
+</head><body style="margin:0"><template id="tpl">
+<div style="position:relative;width:100%;max-width:1920px;height:1080px;overflow:hidden;font-family:'Noto Sans KR',system-ui,sans-serif;color:#1F1E1B">
+<dc-import name="Shell" main="1" sub="0" crumb-main="학생" crumb-sub="학생" room-name="김서연" room-sub="학생 · 서현중 · 중2" hint-size="1920px,1080px"></dc-import>
+<div style="position:absolute;left:281px;right:340px;top:56px;bottom:0;display:flex;flex-direction:column;background:#FFFFFF">
+<div aria-label="화면 머리(제목·탭·도구)" style="height:134px;flex:none;box-sizing:border-box;padding:28px 28px 0;display:flex;flex-direction:column;gap:20px;border-bottom:1px solid #E3E1DC">
+<div style="display:flex;align-items:center;gap:12px"><span style="width:40px;height:40px;flex:none;border-radius:10px;background:#E1EAFB;color:#2349A3;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg></span><h1 style="margin:0;font-size:28px;line-height:1.3;font-weight:700">학생</h1><span style="flex:1"></span>
+<label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#6B6962;padding:6px 10px;border:1px dashed #CFCCC5;border-radius:10px;background:#FFFFFF">시험용 상태<select aria-label="화면 상태 보기" value="{{st}}" onChange="{{setSt}}" style="height:32px;border:1px solid #CFCCC5;border-radius:8px;padding:0 8px;font-size:13px;background:#FFFFFF"><option value="empty">빈 화면 · 데이터 없음</option><option value="search">빈 화면 · 검색 결과 없음</option><option value="loading">불러오는 중</option><option value="error">오류</option><option value="noperm">권한 없음</option><option value="offline">연결 끊김</option></select></label></div>
+<div role="tablist" aria-label="학생 보기" style="display:flex;gap:2px"><button type="button" role="tab" aria-selected="true" style="height:44px;box-sizing:border-box;padding:0 12px;border:0;border-bottom:2px solid #2F4FA8;background:transparent;color:#1F1E1B;font-size:14px;font-weight:700;margin-bottom:-1px">재원</button><button type="button" role="tab" aria-selected="false" style="height:44px;box-sizing:border-box;padding:0 12px;border:0;border-bottom:2px solid transparent;background:transparent;color:#6B6962;font-size:14px;font-weight:500;margin-bottom:-1px">전체</button></div>
+</div>
+<sc-if value="{{isEmpty}}" hint-placeholder-val="{{ true }}"><div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center"><div style="display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;max-width:420px"><span style="width:64px;height:64px;flex:none;border-radius:50%;background:#EFEEEB;display:flex;align-items:center;justify-content:center;color:#6B6962"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg></span><div style="font-size:18px;font-weight:700">아직 등록한 학생이 없습니다</div><div style="font-size:14px;color:#6B6962;line-height:1.7">첫 학생을 추가해 시작하세요.</div><div style="display:flex;gap:8px;margin-top:4px"><button type="button" style="height:40px;padding:0 16px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;border:0;background:#2F4FA8;color:#FFFFFF">학생 추가</button></div></div></div></sc-if>
+<sc-if value="{{isSearch}}" hint-placeholder-val="{{ false }}"><div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center"><div style="display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;max-width:420px"><span style="width:64px;height:64px;flex:none;border-radius:50%;background:#EFEEEB;display:flex;align-items:center;justify-content:center;color:#6B6962"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35"></path></svg></span><div style="font-size:18px;font-weight:700">&#39;김서&#39;에 맞는 학생이 없습니다</div><div style="font-size:14px;color:#6B6962;line-height:1.7">철자를 확인하거나 다른 말로 찾아 보세요.</div><div style="display:flex;gap:8px;margin-top:4px"><button type="button" style="height:40px;padding:0 16px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;border:1px solid #CFCCC5;background:#FFFFFF;color:#1F1E1B">검색 지우기</button></div></div></div></sc-if>
+<sc-if value="{{isLoading}}" hint-placeholder-val="{{ false }}"><div role="status" aria-label="불러오는 중" style="flex:1;min-height:0;display:flex;flex-direction:column"><div style="display:flex;align-items:center;height:40px;padding:0 20px;border-bottom:1px solid #E3E1DC;font-size:12px;font-weight:500;color:#6B6962;gap:16px"><span style="width:32px"></span><span style="width:140px">이름</span><span style="flex:1">학교·학년</span><span style="width:120px">연락처</span><span style="width:90px">등록일</span><span style="width:64px">상태</span></div><div style="display:flex;align-items:center;gap:16px;height:56px;padding:0 20px;border-bottom:1px solid #E3E1DC"><span style="width:32px;height:32px;border-radius:50%;background:#EFEEEB;animation:skp 1.4s ease-in-out infinite"></span><div style="height:14px;width:140px;background:#EFEEEB;border-radius:6px;animation:skp 1.4s ease-in-out infinite"></div><span style="flex:1"></span><div style="height:14px;width:120px;background:#EFEEEB;border-radius:6px;animation:skp 1.4s ease-in-out infinite"></div><div style="height:14px;width:90px;background:#EFEEEB;border-radius:6px;animation:skp 1.4s ease-in-out infinite"></div><div style="height:22px;width:64px;background:#EFEEEB;border-radius:11px;animation:skp 1.4s ease-in-out infinite"></div></div><div style="display:flex;align-items:center;gap:16px;height:56px;padding:0 20px;border-bottom:1px solid #E3E1DC"><span style="width:32px;height:32px;border-radius:50%;background:#EFEEEB;animation:skp 1.4s ease-in-out infinite"></span><div style="height:14px;width:140px;background:#EFEEEB;border-radius:6px;animation:skp 1.4s ease-in-out infinite"></div><span style="flex:1"></span><div style="height:14px;width:120px;background:#EFEEEB;border-radius:6px;animation:skp 1.4s ease-in-out infinite"></div><div style="height:14px;width:90px;background:#EFEEEB;border-radius:6px;animation:skp 1.4s ease-in-out infinite"></div><div style="height:22px;width:64px;background:#EFEEEB;border-radius:11px;animation:skp 1.4s ease-in-out infinite"></div></div><div style="display:flex;align-items:center;gap:16px;height:56px;padding:0 20px;border-bottom:1px solid #E3E1DC"><span style="width:32px;height:32px;border-radius:50%;background:#EFEEEB;animation:skp 1.4s ease-in-out infinite"></span><div style="height:14px;width:140px;background:#EFEEEB;border-radius:6px;animation:skp 1.4s ease-in-out infinite"></div><span style="flex:1"></span><div style="height:14px;width:120px;background:#EFEEEB;border-radius:6px;animation:skp 1.4s ease-in-out infinite"></div><div style="height:14px;width:90px;background:#EFEEEB;border-radius:6px;animation:skp 1.4s ease-in-out infinite"></div><div style="height:22px;width:64px;background:#EFEEEB;border-radius:11px;animation:skp 1.4s ease-in-out infinite"></div></div><div style="display:flex;align-items:center;gap:16px;height:56px;padding:0 20px;border-bottom:1px solid #E3E1DC"><span style="width:32px;height:32px;border-radius:50%;background:#EFEEEB;animation:skp 1.4s ease-in-out infinite"></span><div style="height:14px;width:140px;background:#EFEEEB;border-radius:6px;animation:skp 1.4s ease-in-out infinite"></div><span style="flex:1"></span><div style="height:14px;width:120px;background:#EFEEEB;border-radius:6px;animation:skp 1.4s ease-in-out infinite"></div><div style="height:14px;width:90px;background:#EFEEEB;border-radius:6px;animation:skp 1.4s ease-in-out infinite"></div><div style="height:22px;width:64px;background:#EFEEEB;border-radius:11px;animation:skp 1.4s ease-in-out infinite"></div></div><div style="display:flex;align-items:center;gap:16px;height:56px;padding:0 20px;border-bottom:1px solid #E3E1DC"><span style="width:32px;height:32px;border-radius:50%;background:#EFEEEB;animation:skp 1.4s ease-in-out infinite"></span><div style="height:14px;width:140px;background:#EFEEEB;border-radius:6px;animation:skp 1.4s ease-in-out infinite"></div><span style="flex:1"></span><div style="height:14px;width:120px;background:#EFEEEB;border-radius:6px;animation:skp 1.4s ease-in-out infinite"></div><div style="height:14px;width:90px;background:#EFEEEB;border-radius:6px;animation:skp 1.4s ease-in-out infinite"></div><div style="height:22px;width:64px;background:#EFEEEB;border-radius:11px;animation:skp 1.4s ease-in-out infinite"></div></div><div style="display:flex;align-items:center;gap:16px;height:56px;padding:0 20px;border-bottom:1px solid #E3E1DC"><span style="width:32px;height:32px;border-radius:50%;background:#EFEEEB;animation:skp 1.4s ease-in-out infinite"></span><div style="height:14px;width:140px;background:#EFEEEB;border-radius:6px;animation:skp 1.4s ease-in-out infinite"></div><span style="flex:1"></span><div style="height:14px;width:120px;background:#EFEEEB;border-radius:6px;animation:skp 1.4s ease-in-out infinite"></div><div style="height:14px;width:90px;background:#EFEEEB;border-radius:6px;animation:skp 1.4s ease-in-out infinite"></div><div style="height:22px;width:64px;background:#EFEEEB;border-radius:11px;animation:skp 1.4s ease-in-out infinite"></div></div><div style="display:flex;align-items:center;gap:16px;height:56px;padding:0 20px;border-bottom:1px solid #E3E1DC"><span style="width:32px;height:32px;border-radius:50%;background:#EFEEEB;animation:skp 1.4s ease-in-out infinite"></span><div style="height:14px;width:140px;background:#EFEEEB;border-radius:6px;animation:skp 1.4s ease-in-out infinite"></div><span style="flex:1"></span><div style="height:14px;width:120px;background:#EFEEEB;border-radius:6px;animation:skp 1.4s ease-in-out infinite"></div><div style="height:14px;width:90px;background:#EFEEEB;border-radius:6px;animation:skp 1.4s ease-in-out infinite"></div><div style="height:22px;width:64px;background:#EFEEEB;border-radius:11px;animation:skp 1.4s ease-in-out infinite"></div></div><div style="display:flex;align-items:center;gap:16px;height:56px;padding:0 20px;border-bottom:1px solid #E3E1DC"><span style="width:32px;height:32px;border-radius:50%;background:#EFEEEB;animation:skp 1.4s ease-in-out infinite"></span><div style="height:14px;width:140px;background:#EFEEEB;border-radius:6px;animation:skp 1.4s ease-in-out infinite"></div><span style="flex:1"></span><div style="height:14px;width:120px;background:#EFEEEB;border-radius:6px;animation:skp 1.4s ease-in-out infinite"></div><div style="height:14px;width:90px;background:#EFEEEB;border-radius:6px;animation:skp 1.4s ease-in-out infinite"></div><div style="height:22px;width:64px;background:#EFEEEB;border-radius:11px;animation:skp 1.4s ease-in-out infinite"></div></div></div></sc-if>
+<sc-if value="{{isError}}" hint-placeholder-val="{{ false }}"><div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center"><div style="display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;max-width:420px"><span style="width:64px;height:64px;flex:none;border-radius:50%;background:#FBE4E1;display:flex;align-items:center;justify-content:center;color:#9B2C20"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg></span><div style="font-size:18px;font-weight:700">학생 목록을 불러오지 못했습니다</div><div style="font-size:14px;color:#6B6962;line-height:1.7">잠시 뒤 다시 시도해 주세요.</div><div style="display:flex;gap:8px;margin-top:4px"><button type="button" style="height:40px;padding:0 16px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;border:0;background:#2F4FA8;color:#FFFFFF">다시 시도</button></div><div style="font-size:12px;color:#6B6962">오류 코드 E-LIST-504</div></div></div></sc-if>
+<sc-if value="{{isNoperm}}" hint-placeholder-val="{{ false }}"><div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center"><div style="display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;max-width:420px"><span style="width:64px;height:64px;flex:none;border-radius:50%;background:#EFEEEB;display:flex;align-items:center;justify-content:center;color:#6B6962"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"></path></svg></span><div style="font-size:18px;font-weight:700">이 화면을 볼 권한이 없습니다</div><div style="font-size:14px;color:#6B6962;line-height:1.7">학생 목록은 강사와 관리자만 볼 수 있습니다.<br>필요하면 대표에게 요청하세요.</div></div></div></sc-if>
+<sc-if value="{{isOffline}}" hint-placeholder-val="{{ false }}"><div style="flex:1;min-height:0;display:flex;flex-direction:column"><div style="padding:12px 20px 0"><div role="status" style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:#FDEBD9;color:#8A4A0B;font-size:13px;font-weight:500"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l22 22M16.7 11a11 11 0 0 1 4.8 2.3M5 12.5a11 11 0 0 1 5.2-2.4M12 20h.01"></path></svg>연결이 끊어졌습니다. 복구되면 자동으로 저장합니다.</div></div><div style="display:flex;align-items:center;height:40px;padding:0 20px;border-bottom:1px solid #E3E1DC;font-size:12px;font-weight:500;color:#6B6962;gap:16px"><span style="width:32px"></span><span style="width:140px">이름</span><span style="flex:1">학교·학년</span><span style="width:120px">연락처</span><span style="width:90px">등록일</span><span style="width:64px">상태</span></div><div style="display:flex;align-items:center;gap:16px;height:56px;padding:0 20px;border-bottom:1px solid #E3E1DC;font-size:14px"><span style="width:32px;height:32px;border-radius:50%;background:#E1EAFB;color:#2349A3;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">김</span><span style="width:140px;font-weight:500">김서연</span><span style="flex:1;color:#6B6962">서현중 · 중2</span><span style="width:120px;color:#6B6962">010-0000-0001</span><span style="width:90px;color:#6B6962">2026.03.02</span><span style="width:64px;font-size:12px;font-weight:500;color:#1E6B3A">재원</span></div><div style="display:flex;align-items:center;gap:16px;height:56px;padding:0 20px;border-bottom:1px solid #E3E1DC;font-size:14px"><span style="width:32px;height:32px;border-radius:50%;background:#E1EAFB;color:#2349A3;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">박</span><span style="width:140px;font-weight:500">박지호</span><span style="flex:1;color:#6B6962">서현중 · 중3</span><span style="width:120px;color:#6B6962">010-0000-0002</span><span style="width:90px;color:#6B6962">2026.03.02</span><span style="width:64px;font-size:12px;font-weight:500;color:#1E6B3A">재원</span></div><div style="display:flex;align-items:center;gap:16px;height:56px;padding:0 20px;border-bottom:1px solid #E3E1DC;font-size:14px"><span style="width:32px;height:32px;border-radius:50%;background:#E1EAFB;color:#2349A3;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">이</span><span style="width:140px;font-weight:500">이도윤</span><span style="flex:1;color:#6B6962">한빛중 · 중1</span><span style="width:120px;color:#6B6962">010-0000-0003</span><span style="width:90px;color:#6B6962">2026.04.13</span><span style="width:64px;font-size:12px;font-weight:500;color:#1E6B3A">재원</span></div><div style="display:flex;align-items:center;gap:16px;height:56px;padding:0 20px;border-bottom:1px solid #E3E1DC;font-size:14px"><span style="width:32px;height:32px;border-radius:50%;background:#E1EAFB;color:#2349A3;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">최</span><span style="width:140px;font-weight:500">최하린</span><span style="flex:1;color:#6B6962">한빛중 · 중2</span><span style="width:120px;color:#6B6962">010-0000-0004</span><span style="width:90px;color:#6B6962">2026.09.01</span><span style="width:64px;font-size:12px;font-weight:500;color:#1E6B3A">재원</span></div></div></sc-if>
+</div>
+</div>
+</template><div id="out"></div><script>
+class DCLogic { constructor(p){ this.props = p || {}; this.state = {}; } setState(o, cb){ this.state = Object.assign({}, this.state, typeof o === 'function' ? o(this.state) : o); schedule(); if (cb) setTimeout(cb, 0); } }
+let C = null, comp = null, pend = false;
+let composing = false;
+document.addEventListener('compositionstart', () => { composing = true; }, true);
+document.addEventListener('compositionend', () => { composing = false; schedule(); }, true);
+function schedule(){ if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; if (composing) return; draw(); }); }
+function get(sc, p){ p=p.trim(); if(p==='false')return false; if(p==='true')return true; if(p==='null')return null; const parts=p.split('.'); let cur; const first=parts[0]; for(let i=sc.length-1;i>=0;i--){ if(sc[i]&&Object.prototype.hasOwnProperty.call(sc[i],first)){cur=sc[i][first];break;} } for(let i=1;i<parts.length&&cur!=null;i++)cur=cur[parts[i]]; return cur; }
+function sub(str, sc){ if(str.indexOf('{{')<0) return str; return str.replace(/\{\{([^}]*)\}\}/g,(a,p)=>{const x=get(sc,p);return x==null?'':String(x);}); }
+// light copy (vnode) first; real elements only where something changed
+function expand(node, sc, out){
+  if(node.nodeType===3){ out.push({t:3, src:node, x:sub(node.nodeValue,sc)}); return; }
+  if(node.nodeType!==1) return;
+  const tag=node.__tag||(node.__tag=node.tagName.toLowerCase());
+  if(tag==='sc-if'){ const x=get(sc,(node.getAttribute('value')||'').replace(/[{}]/g,'')); if(x) for(const ch of node.childNodes) expand(ch,sc,out); return; }
+  if(tag==='sc-for'){ const list=get(sc,(node.getAttribute('list')||'').replace(/[{}]/g,''))||[]; const as=node.getAttribute('as'); for(const it of list){ const n={}; n[as]=it; for(const ch of node.childNodes) expand(ch,sc.concat([n]),out); } return; }
+  const v={t:1, src:node, tag, svg:node.namespaceURI==='http://www.w3.org/2000/svg', a:{}, h:null, k:[]};
+  for(const a of node.attributes){
+    if(a.name.indexOf('hint-')===0) continue;
+    if(a.name.charCodeAt(0)===111 && a.name.charCodeAt(1)===110){ const fn=get(sc,a.value.replace(/[{}]/g,'')); if(typeof fn==='function') (v.h||(v.h={}))[a.name.slice(2).toLowerCase()]=fn; continue; }
+    const val=sub(a.value,sc);
+    if(a.name==='checked'||a.name==='disabled'||a.name==='selected'){ if(val==='false'||val==='') continue; }
+    v.a[a.name]=val;
+  }
+  if('data-rk' in v.a) v.key=v.a['data-rk'];
+  for(const ch of node.childNodes) expand(ch,sc,v.k);
+  out.push(v);
+}
+function listen(el, ev){ if(!el.__ev) el.__ev={}; if(el.__ev[ev]) return; el.__ev[ev]=1; el.addEventListener(ev, function(e){ const f=el.__h&&el.__h[ev]; if(f) f(e); }); }
+function create(v){
+  if(v.t===3){ const n=document.createTextNode(v.x); n.__src=v.src; return n; }
+  const e=v.svg?document.createElementNS('http://www.w3.org/2000/svg', v.tag):document.createElement(v.tag);
+  for(const n in v.a){ try{ e.setAttribute(n, v.a[n]); }catch(x){} }
+  e.__a=v.a; e.__h=v.h; e.__key=v.key; if(v.h) for(const ev in v.h) listen(e,ev);
+  for(const k of v.k) e.appendChild(create(k));
+  setVal(e, v); e.__src=v.src; return e;
+}
+function textOf(v){ let s=''; for(const k of v.k) if(k.t===3) s+=k.x; return s; }
+function setVal(o, v){
+  const t=v.tag;
+  if(t==='textarea'){ const x=('value' in v.a)?v.a.value:textOf(v); if(o.value!==x) o.value=x; }
+  else if(t==='select'){ let x=null; if('value' in v.a) x=v.a.value; else { for(const k of v.k) if(k.t===1&&('selected' in k.a)){ x=('value' in k.a)?k.a.value:textOf(k); break; } } if(x!=null&&o.value!==x) o.value=x; }
+  else if(t==='input'){ if('value' in v.a&&o.value!==v.a.value) o.value=v.a.value; const c=('checked' in v.a); if(o.checked!==c) o.checked=c; }
+}
+// match children by template origin (src): a node shown/hidden by sc-if no longer shifts its siblings
+// data-rk="<key>" on list rows: also match by key, so a sliding list (scrolling a big table) keeps each row's element
+function morphKids(o, vk){ let j=0;
+  for(const v of vk){ const oc=o.childNodes; let k=j;
+    while(k<oc.length && (oc[k].__src!==v.src || oc[k].__key!==v.key)) k++;
+    if(k>=oc.length){ o.insertBefore(create(v), oc[j]||null); j++; continue; }
+    while(k>j){ o.removeChild(oc[j]); k--; }
+    const a=oc[j]; j++;
+    if(v.t===3){ if(a.nodeValue!==v.x) a.nodeValue=v.x; }
+    else morphEl(a,v); }
+  while(o.childNodes.length>j) o.removeChild(o.lastChild); }
+// attributes are compared with what the template set last time, so direct style/class changes made by code (fade, hover marks) survive
+function morphEl(o, v){
+  const pa=o.__a||{};
+  for(const n in pa) if(!(n in v.a)) o.removeAttribute(n);
+  for(const n in v.a) if(pa[n]!==v.a[n]){ try{ o.setAttribute(n, v.a[n]); }catch(x){} }
+  o.__a=v.a; o.__h=v.h; if(v.h) for(const ev in v.h) listen(o,ev);
+  morphKids(o, v.k); setVal(o, v);
+}
+function pathOf(el, root){ const p=[]; while(el && el!==root){ const par=el.parentNode; if(!par) return null; p.unshift([].indexOf.call(par.childNodes, el)); el=par; } return el===root ? p : null; }
+function byPath(root, p){ let el=root; for(const i of p){ if(!el||!el.childNodes[i]) return null; el=el.childNodes[i]; } return el; }
+function draw(){
+  const holder=document.getElementById('out');
+  const ae=document.activeElement, ap=ae&&ae!==document.body?pathOf(ae,holder):null; let sel=null; try{ if(ap&&ae.selectionStart!=null) sel=[ae.selectionStart,ae.selectionEnd]; }catch(e){}
+  const scr=[]; holder.querySelectorAll('*').forEach(n=>{ if(n.scrollTop||n.scrollLeft){ const p=pathOf(n,holder); if(p) scr.push([p,n.scrollTop,n.scrollLeft,n]); } });
+  const v=comp.renderVals(); const vk=[];
+  const root=document.getElementById('tpl'); for(const ch of root.content.childNodes) expand(ch,[v],vk);
+  morphKids(holder, vk);
+  for(const [p,t,l,was] of scr){ if(was.isConnected) continue; const n=byPath(holder,p); if(n){ n.scrollTop=t; n.scrollLeft=l; } }
+  if(ap && !ae.isConnected){ const n=byPath(holder,ap); if(n&&n.focus){ n.focus(); if(sel&&n.setSelectionRange) try{ n.setSelectionRange(sel[0],sel[1]); }catch(e){} } }
+}
+
+C = (function(){ 
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { st: 'empty' }; }
+  renderVals() {
+    const st = this.state.st;
+    return {
+      st,
+      isEmpty: st === 'empty', isSearch: st === 'search', isLoading: st === 'loading', isError: st === 'error', isNoperm: st === 'noperm', isOffline: st === 'offline',
+      setSt: (e) => this.setState({ st: (e && e.target && e.target.value) || 'empty' })
+    };
+  }
+}
+; return Component; })();
+comp = new C({}); if (comp.componentDidMount) setTimeout(()=>comp.componentDidMount(),0); draw();
+</script></body></html>

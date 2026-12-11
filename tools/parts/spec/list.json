@@ -1,0 +1,17 @@
+{ "items": [
+  { "sheet": "C-P37", "id": "목록 줄 높이 44 · 간격 12 · 앞 여백 38 · 모서리 6",
+    "app": { "screen": "prog", "steps": [{ "click": { "has": "진도 9", "tag": "BUTTON", "k": 0 } }, { "wait": 800 }], "pick": ".lbc" },
+    "expect": { "height": 44, "gap": "12px", "paddingLeft": "38px", "borderRadius": "6px" } },
+  { "sheet": "C-P37", "id": "목록 왼쪽 네모 28 · 모서리 8",
+    "app": { "screen": "prog", "steps": [{ "click": { "has": "진도 9", "tag": "BUTTON", "k": 0 } }, { "wait": 800 }], "pick": ".lbc-cv" },
+    "expect": { "width": 28, "height": 28, "borderRadius": "8px" } },
+  { "sheet": "C-P37", "id": "목록 값 막대 높이 10 · 바탕 회색",
+    "app": { "screen": "prog", "steps": [{ "click": { "has": "진도 9", "tag": "BUTTON", "k": 0 } }, { "wait": 800 }], "pick": ".lst-vb" },
+    "expect": { "height": 10, "borderRadius": "5px", "backgroundColor": "rgb(239, 238, 235)" } },
+  { "sheet": "C-P37", "id": "목록 값 글 폭 72 · 14px 굵게",
+    "app": { "screen": "prog", "steps": [{ "click": { "has": "진도 9", "tag": "BUTTON", "k": 0 } }, { "wait": 800 }], "pick": ".lst-val" },
+    "expect": { "width": 72, "fontSize": "14px", "fontWeight": "700" } },
+  { "sheet": "C-P37", "id": "목록 칩·배지 S20 높이 20 · 모서리 6 · 12px",
+    "app": { "screen": "prog", "steps": [{ "click": { "has": "진도 9", "tag": "BUTTON", "k": 0 } }, { "wait": 800 }], "pick": ".lst-bd" },
+    "expect": { "height": 20, "borderRadius": "6px", "fontSize": "12px", "fontWeight": "500", "paddingLeft": "8px" } }
+] }

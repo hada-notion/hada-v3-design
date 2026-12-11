@@ -1,0 +1,501 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Prototype.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "prototype",
+      "title": "0 프로토타입 · 기본 틀 (C-S03 복사본)",
+      "w": 1920,
+      "x": 720,
+      "y": 0
+    },
+    "Attendance.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "common-screens",
+      "title": "C-S07 · 공용 체크 타임라인 (예시: 출결)",
+      "w": 1920,
+      "x": 12000,
+      "y": 0
+    },
+    "AuxFlow.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "archive",
+      "title": "보조창 이동·머리 상태",
+      "w": 1920,
+      "x": 4000,
+      "y": 0
+    },
+    "C-P01-login-parts.dc.html": {
+      "h": 2500,
+      "is_interactive": true,
+      "page": "common-parts",
+      "title": "C-P01 · 로그인 부품",
+      "w": 1920,
+      "x": 0,
+      "y": 3477
+    },
+    "C-P02-academy-parts.dc.html": {
+      "h": 3300,
+      "is_interactive": true,
+      "page": "common-parts",
+      "title": "C-P02 · 관 선택 부품",
+      "w": 1920,
+      "x": 2000,
+      "y": 3477
+    },
+    "C-P03b-aux-parts.dc.html": {
+      "h": 2620,
+      "is_interactive": true,
+      "page": "common-parts",
+      "title": "C-P03b · 틀 부품 - 헤드·보조창",
+      "w": 1920,
+      "x": 4000,
+      "y": 4677
+    },
+    "C-P03c-frame-parts.dc.html": {
+      "h": 1760,
+      "is_interactive": true,
+      "page": "common-parts",
+      "title": "C-P03c · 틀 부품 - 학원 칸·사이드·상단 바",
+      "w": 1920,
+      "x": 4000,
+      "y": 7417
+    },
+    "C-P03d-chat-parts.dc.html": {
+      "h": 6100,
+      "is_interactive": true,
+      "page": "common-parts",
+      "title": "C-P03d · 틀 부품 - 채팅",
+      "w": 1920,
+      "x": 4000,
+      "y": 9297
+    },
+    "C-P08-gallery-parts.dc.html": {
+      "h": 2900,
+      "is_interactive": true,
+      "page": "common-parts",
+      "title": "C-P08 · 카드 부품",
+      "w": 1920,
+      "x": 14000,
+      "y": 3477
+    },
+    "C-P10-record-parts.dc.html": {
+      "h": 1673,
+      "is_interactive": true,
+      "page": "common-parts",
+      "title": "C-P10 · 개별 페이지 부품",
+      "w": 1920,
+      "x": 18000,
+      "y": 3477
+    },
+    "C-P11-editor-parts.dc.html": {
+      "h": 1340,
+      "is_interactive": true,
+      "page": "common-parts",
+      "title": "C-P11 · 글쓰기 부품",
+      "w": 1920,
+      "x": 20000,
+      "y": 3477
+    },
+    "C-P12-print-parts.dc.html": {
+      "h": 2240,
+      "is_interactive": true,
+      "page": "common-parts",
+      "title": "C-P12 · 인쇄 부품",
+      "w": 1920,
+      "x": 22000,
+      "y": 3477
+    },
+    "C-P13-states-parts.dc.html": {
+      "h": 1850,
+      "is_interactive": true,
+      "page": "common-parts",
+      "title": "C-P13 · 상태 부품 - 빈 화면·불러오는 중·오류 (모달·팝오버·토스트는 C-P0B)",
+      "w": 1920,
+      "x": 24000,
+      "y": 3477
+    },
+    "C-S01-login.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "common-screens",
+      "title": "C-S01 · 로그인",
+      "w": 1920,
+      "x": 0,
+      "y": 0
+    },
+    "C-S02-academy.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "common-screens",
+      "title": "C-S02 · 관 선택",
+      "w": 1920,
+      "x": 2000,
+      "y": 0
+    },
+    "C-S10-record.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "common-screens",
+      "title": "C-S10 · 공용 개별 페이지",
+      "w": 1920,
+      "x": 18000,
+      "y": 0
+    },
+    "C-S13-states.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "common-screens",
+      "title": "C-S13 · 공용 상태",
+      "w": 1920,
+      "x": 24000,
+      "y": 0
+    },
+    "CalParts.dc.html": {
+      "h": 1500,
+      "is_interactive": true,
+      "page": "common-parts",
+      "title": "C-P05 · 캘린더 부품",
+      "w": 1920,
+      "x": 8000,
+      "y": 3477
+    },
+    "CardParts.dc.html": {
+      "h": 2322,
+      "is_interactive": true,
+      "page": "common-parts",
+      "title": "C-P07 · 정보 카드 부품",
+      "w": 1920,
+      "x": 12000,
+      "y": 3477
+    },
+    "Components.dc.html": {
+      "h": 3097,
+      "is_interactive": true,
+      "page": "common-parts",
+      "title": "C-P0A · 공통 부품 - 배지·아이콘·알약·단추",
+      "w": 1280,
+      "x": 1360,
+      "y": 0
+    },
+    "FeedParts.dc.html": {
+      "h": 2047,
+      "is_interactive": true,
+      "page": "common-parts",
+      "title": "C-P06 · 피드 부품 - 피드·댓글",
+      "w": 1920,
+      "x": 10000,
+      "y": 3477
+    },
+    "FormParts.dc.html": {
+      "h": 2150,
+      "is_interactive": true,
+      "page": "common-parts",
+      "title": "C-P04a · 입력·표 부품 - 버튼·입력·선택·칩·표",
+      "w": 1920,
+      "x": 6000,
+      "y": 3477
+    },
+    "Full.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "common-screens",
+      "title": "C-S03 · 기본 틀(사이드·상단 바·헤드·보조창·채팅)",
+      "w": 1920,
+      "x": 4000,
+      "y": 0
+    },
+    "Library.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "common-screens",
+      "title": "C-S08 · 공용 카드 (예시: 라이브러리 교재·프로그램)",
+      "w": 1920,
+      "x": 14000,
+      "y": 0
+    },
+    "Login.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "archive",
+      "title": "로그인·학원 선택(나누기 전 원본)",
+      "w": 1920,
+      "x": 14000,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 1760,
+      "is_interactive": true,
+      "page": "common-parts",
+      "title": "C-P00 · 기본 값 - 색·글자·간격",
+      "w": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "Notice.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "archive",
+      "title": "공지 목록(시안 A)",
+      "w": 1920,
+      "x": 2000,
+      "y": 0
+    },
+    "NoticeNew.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "common-screens",
+      "title": "C-S06 · 공용 피드 (예시: 공지 목록)",
+      "w": 1920,
+      "x": 10000,
+      "y": 0
+    },
+    "NoticeWrite.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "common-screens",
+      "title": "C-S11 · 공용 글쓰기 (예시: 공지 글쓰기)",
+      "w": 1920,
+      "x": 20000,
+      "y": 0
+    },
+    "P01.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "archive",
+      "title": "학생 목록 P01",
+      "w": 1920,
+      "x": 12000,
+      "y": 0
+    },
+    "Print.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "common-screens",
+      "title": "C-S12 · 인쇄 미리보기",
+      "w": 1920,
+      "x": 22000,
+      "y": 0
+    },
+    "Sched.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "common-screens",
+      "title": "C-S05 · 공용 캘린더 (예시: 일정)",
+      "w": 1920,
+      "x": 8000,
+      "y": 0
+    },
+    "SchedNew.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "archive",
+      "title": "일정(새 판)",
+      "w": 1920,
+      "x": 10000,
+      "y": 0
+    },
+    "Screens.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "common-screens",
+      "title": "C-S04 · 공용 표 (예시: 학생 목록)",
+      "w": 1920,
+      "x": 6000,
+      "y": 0
+    },
+    "Shell.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "common-parts",
+      "title": "C-P03a · 틀 부품 - 실제 틀(화면에서 불러 쓰는 틀)",
+      "w": 1920,
+      "x": 4000,
+      "y": 3477
+    },
+    "States.dc.html": {
+      "h": 800,
+      "is_interactive": true,
+      "page": "common-parts",
+      "title": "C-P0B · 모달·팝오버 부품 - 확인·입력·메뉴·토스트 (빈 화면·불러오기·오류·권한은 C-P13)",
+      "w": 1920,
+      "x": 2720,
+      "y": 0
+    },
+    "Stats.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "common-screens",
+      "title": "C-S09 · 공용 차트 (예시: 학생 현황)",
+      "w": 1920,
+      "x": 16000,
+      "y": 0
+    },
+    "Tools.dc.html": {
+      "h": 3720,
+      "is_interactive": true,
+      "page": "common-parts",
+      "title": "C-P04b · 도구 팝오버 부품 - 검색·필터·정렬·묶음·눈·보기 + 저장·초기화",
+      "w": 1920,
+      "x": 6000,
+      "y": 5747
+    },
+    "TableParts.dc.html": {
+      "h": 1920,
+      "is_interactive": true,
+      "page": "common-parts",
+      "title": "C-P04c · 공용 표 부품 - 열·체크박스·너비·순서",
+      "w": 1920,
+      "x": 6000,
+      "y": 9547
+    },
+    "WorkParts1.dc.html": {
+      "h": 5101,
+      "is_interactive": true,
+      "page": "common-parts",
+      "title": "C-P09 · 차트 부품 - 요약 수치·차트·설정 팝오버 (발송·선택·권한은 메뉴 단계에서 이동 예정)",
+      "w": 1920,
+      "x": 16000,
+      "y": 3477
+    },
+    "WorkParts2.dc.html": {
+      "h": 1500,
+      "is_interactive": true,
+      "page": "menu-todo",
+      "title": "부품 · 학습·수업·재무 줄",
+      "w": 1920,
+      "x": 0,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-06T10:30:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "page": "common-screens",
+    "view": "canvas"
+  },
+  "notes": {
+    "np": {
+      "fill": "blue",
+      "page": "prototype",
+      "size": "l",
+      "text": "0 프로토타입 — 메뉴 화면을 다 만든 뒤 여기서 하나로 조립합니다. 지금은 기본 틀(C-S03) 복사본이 옆에 놓여 있습니다. 모든 기능이 동적으로 작동하고, 바꾼 내용은 브라우저 저장소에 남습니다.",
+      "w": 640,
+      "x": 0,
+      "y": 0
+    },
+    "t2": {
+      "kind": "title1",
+      "maxW": 13920,
+      "page": "archive",
+      "text": "보관 — 지난 시안",
+      "x": 0,
+      "y": -260
+    },
+    "tm": {
+      "kind": "title1",
+      "maxW": 1920,
+      "page": "menu-todo",
+      "text": "메뉴 (정리 전) — 메뉴 페이지 설계 뒤 각 메뉴로 옮깁니다",
+      "x": 0,
+      "y": -260
+    },
+    "tp1": {
+      "kind": "title1",
+      "maxW": 4640,
+      "page": "common-parts",
+      "text": "기본 값·공통 부품",
+      "x": 0,
+      "y": -260
+    },
+    "tp2": {
+      "kind": "title1",
+      "maxW": 25920,
+      "page": "common-parts",
+      "text": "화면 짝 부품 — 위 번호가 1-1 공용 화면의 같은 번호",
+      "x": 0,
+      "y": 3217
+    },
+    "ts": {
+      "kind": "title1",
+      "maxW": 25920,
+      "page": "common-screens",
+      "text": "1-1 공용 화면 — 번호가 같은 부품이 1-2 공용 부품의 같은 세로줄에 있습니다",
+      "x": 0,
+      "y": -260
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "C-S01-login.dc.html",
+    "C-S02-academy.dc.html",
+    "Full.dc.html",
+    "Screens.dc.html",
+    "Sched.dc.html",
+    "NoticeNew.dc.html",
+    "Attendance.dc.html",
+    "Library.dc.html",
+    "Stats.dc.html",
+    "C-S10-record.dc.html",
+    "NoticeWrite.dc.html",
+    "Print.dc.html",
+    "C-S13-states.dc.html",
+    "C-P01-login-parts.dc.html",
+    "Components.dc.html",
+    "C-P02-academy-parts.dc.html",
+    "States.dc.html",
+    "Shell.dc.html",
+    "C-P03b-aux-parts.dc.html",
+    "FormParts.dc.html",
+    "Tools.dc.html",
+    "TableParts.dc.html",
+    "CalParts.dc.html",
+    "FeedParts.dc.html",
+    "CardParts.dc.html",
+    "C-P08-gallery-parts.dc.html",
+    "WorkParts1.dc.html",
+    "C-P10-record-parts.dc.html",
+    "C-P11-editor-parts.dc.html",
+    "C-P12-print-parts.dc.html",
+    "C-P13-states-parts.dc.html",
+    "WorkParts2.dc.html",
+    "Notice.dc.html",
+    "AuxFlow.dc.html",
+    "SchedNew.dc.html",
+    "P01.dc.html",
+    "Login.dc.html",
+    "C-P03c-frame-parts.dc.html",
+    "C-P03d-chat-parts.dc.html",
+    "Prototype.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "prototype",
+      "name": "0 프로토타입"
+    },
+    {
+      "id": "common-screens",
+      "name": "1-1 공용 화면"
+    },
+    {
+      "id": "common-parts",
+      "name": "1-2 공용 부품"
+    },
+    {
+      "id": "menu-todo",
+      "name": "메뉴 (정리 전)"
+    },
+    {
+      "id": "archive",
+      "name": "보관"
+    }
+  ],
+  "title": "하다 학원관리 v3 디자인 체계"
+}

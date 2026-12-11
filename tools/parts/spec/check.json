@@ -1,0 +1,20 @@
+{ "items": [
+  { "sheet": "C-P37", "id": "체크 합계 알약 높이 28 · 모서리 14 · 글자 13",
+    "app": { "screen": "attck", "pick": ".ck-pill:nth-of-type(1)" },
+    "expect": { "height": 28, "borderRadius": "14px", "fontSize": "13px", "paddingLeft": "10px" } },
+  { "sheet": "C-P37", "id": "체크 알약 출석 색(초록)",
+    "app": { "screen": "attck", "pick": ".ck-pill:nth-of-type(1)" },
+    "expect": { "backgroundColor": "rgb(221, 241, 227)", "color": "rgb(30, 107, 58)" } },
+  { "sheet": "C-P37", "id": "체크 알약 지각 색(주황)",
+    "app": { "screen": "attck", "pick": ".ck-pill:nth-of-type(2)" },
+    "expect": { "backgroundColor": "rgb(250, 222, 201)", "color": "rgb(138, 74, 11)" } },
+  { "sheet": "C-P37", "id": "체크 알약 결석 색(빨강)",
+    "app": { "screen": "attck", "pick": ".ck-pill:nth-of-type(3)" },
+    "expect": { "backgroundColor": "rgb(251, 227, 225)", "color": "rgb(180, 35, 31)" } },
+  { "sheet": "C-P37", "id": "체크 알약 미체크 색(회색)",
+    "app": { "screen": "attck", "pick": ".ck-pill:nth-of-type(4)" },
+    "expect": { "backgroundColor": "rgb(239, 238, 235)", "color": "rgb(74, 72, 66)" } },
+  { "sheet": "C-P37", "id": "체크 합계 줄 간격 8 · 아래 여백 12",
+    "app": { "screen": "attck", "pick": "[data-cksum]" },
+    "expect": { "columnGap": "8px", "paddingBottom": "12px" } }
+] }

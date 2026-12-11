@@ -1,0 +1,68 @@
+{
+ "note": "시트(C-P*)가 말하는 핵심 치수를 앱 계산값과 비교. node tools/parts-check.cjs --spec. 값은 시트 쪽 약속(기본틀 규칙 2~3), pick은 앱 화면의 CSS 선택자, steps는 눌러 가는 길(label=눌린 것의 이름).",
+ "items": [
+  {
+   "sheet": "C-P03c",
+   "id": "상단 바 높이 56",
+   "app": {
+    "screen": "lib",
+    "pick": "[aria-label=\"상단 바 · 이동 경로\"]"
+   },
+   "expect": {
+    "height": 56
+   }
+  },
+  {
+   "sheet": "C-P03a",
+   "id": "사이드 메뉴 폭 281",
+   "app": {
+    "screen": "lib",
+    "pick": "aside[aria-label=\"사이드 메뉴\"]"
+   },
+   "expect": {
+    "width": 281
+   }
+  },
+  {
+   "sheet": "C-P03b",
+   "id": "화면 머리(제목·탭·도구) 134",
+   "app": {
+    "screen": "lib",
+    "pick": "[aria-label=\"화면 머리(제목·탭·도구)\"]"
+   },
+   "expect": {
+    "height": 134
+   }
+  },
+  {
+   "sheet": "C-P03d",
+   "id": "채팅 접힘 폭 64",
+   "app": {
+    "screen": "lib",
+    "pick": "aside[aria-label=\"채팅 스레드 목록 (접힘)\"]"
+   },
+   "expect": {
+    "width": 64
+   }
+  },
+  {
+   "sheet": "C-P03b",
+   "id": "보조창 폭 380",
+   "app": {
+    "screen": "stu",
+    "steps": [
+     {
+      "js": "window.postMessage({hada:1, goto:1, rs:3, ss:2, sync:{}, open:'한소율'}, '*'); 1"
+     },
+     {
+      "wait": 1500
+     }
+    ],
+    "pick": "aside[data-aside]"
+   },
+   "expect": {
+    "width": 380
+   }
+  }
+ ]
+}

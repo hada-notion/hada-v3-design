@@ -1,0 +1,6 @@
+// 부품 폴더 — 공용 부품 함수의 소스 파일 모음(메뉴가 아님). 규칙: 결과\입력칸-공용부품-설계-261211.md 4장 · 합치는 곳: tools/menus/load.cjs → assemble.cjs(Screens 의 마커 구간에 조립)
+// 이 폴더 파일: field-lib.js(입력 칸 부품 fieldMake) · opt-lib.js(옵션 칩 한 벌 optChipCss). 종류가 늘면 파일을 더 쪼개고 마커를 더한다.
+module.exports = {
+  menu: "parts",
+  blocks: [{ marker: "입력칸", file: "field-lib.js" }, { marker: "옵션칩", file: "opt-lib.js" }, { marker: "값표시", file: "val-lib.js" }],
+};

@@ -1,0 +1,54 @@
+// 운영 메뉴 폴더 — 운영(레일 2) 아래 6칸: 공지사항 2,0 · 일정 2,1 · 할 일 2,2 · 기록장 2,3 · 자료 2,4 · 법정 서류 2,5 (+ 메뉴 없는 체크 예시 tdck)
+// 규칙: 과제 261208-v3공통틀표\결과\메뉴폴더-규칙-261211.md · 합치는 곳: tools/menus/load.cjs · 생성기 mksched·mktodo·mkfiles·mkplain은 tools/std
+module.exports = {
+  menu: "ops",
+  screens: [
+    { id: "flstd", file: "FilesStd.dc.html", menus: [[2,4]], after: "snstd" },   // 운영 › 자료실 = 표준 표 페이지(데이터 = 자료 저장 hada-v3-files · 예시 6개, tools/std/mkfiles.cjs · 261209 대표 "다음 메뉴로") — 옛 DB 화면 files는 메뉴에서 뺌
+    { id: "notestd", file: "NoteStd.dc.html", menus: [[2,3]], after: "rtstd" },   // 기록장 = 일반 표 페이지(명세 db-specs 그대로, tools/std/mkplain.cjs · 261210 대표 "전부 옮기고")
+    { id: "noticestd", file: "NoticeStd.dc.html", menus: [[2,0]], after: "notestd", store: "notestd" },   // 운영 › 공지사항 = 기록장의 공지 줄만 따로 뺀 읽기 표 페이지(공지중 · 이전공지, tools/std/notice-extra.js · 261211 대표)
+    { id: "legalstd", file: "LegalStd.dc.html", menus: [[2,5]], after: "menustd" },   // 운영 › 법정 서류 = 4개 서류 탭 + 기간 머리 미리보기 표(tools/std/legal-extra.cjs · 261211 대표)
+    { id: "todostd", file: "TodoPlainStd.dc.html", menus: [[2,2]], after: "billstd" },   // 할 일 = 일반 표 페이지(명세 db-specs 그대로, tools/std/mkplain.cjs · 261210 대표 "전부 옮기고")
+    { id: "tdck", file: "TodoStd.dc.html", menus: [], after: "slstd" },   // 할 일 표준 체크 페이지(둘째 예시 — 같은 공용 표, 명세만 다름: 완료 하나 · 마감일 · 일괄 자동, tools/std/mktodo.cjs)   // 수업 > 출결 표준 체크 페이지(공용 표 체크 보기 + 출결 명세, tools/std/mkatt.cjs, 과제 261208-v3공통틀표) — 대표 확인 뒤 출결 메뉴로
+    { id: "cal", file: "SchedStd.dc.html", menus: [[2,1]], after: "tdck" },   // 운영 > 일정 = 표준 캘린더 페이지(공용 표 + 일정 명세, 과제 261208-v3공통틀표 · 대표 사용성 시험 261209 "막힘부터 고쳐"로 일정 메뉴가 됨)
+  ],
+  specs: [
+  { id: "todo", file: "Todo.dc.html", m: [2, 2], nav: { tab: '할 일' }, title: "할 일", tn: "할 일", noun: "할 일", unit: "개",
+    tabs: ["할 일", "진행 중", "완료"], cols: ["담당", "마감일", "관련 학생", "우선순위", "내용"], date: ["마감일"], sel: ["담당", "관련 학생", "우선순위"],
+    doc: "내용",   // 보조창 기록 탭 = 읽기 · 편집 · 저장 · 취소 편집기(대표 261211)
+    rows: [] },
+  { id: "note", after: "todo", file: "Notebook.dc.html", m: [2, 3], title: "운영 기록", tn: "제목", noun: "기록", unit: "건",
+    // 탭 = 노션 "v3 메뉴 정리 메모"의 기록장 쓰임(공지·인수인계·회의록·수업계획·홍보 …) 중 대표 261210 "공지사항이 필요해 · 인수인계" 먼저. 공지는 피드 맨 위 고정
+    // 대표 261211: 기록장 → 운영 기록 · 구분(탭) = 업무 · 시설 · 업무 아래 종류 = 공지 · 인수인계 · 회의록 · '학생' 구분은 빠짐(학생 글은 학생 기록 메모로)
+    tabs: ["업무", "시설"], cols: ["종류", "날짜", "작성자", "관련 학생", "내용"], date: ["날짜"], sel: ["종류", "작성자", "관련 학생"],
+    view: 5, feed: { by: "작성자", at: "날짜", body: "내용", pin: ["공지"], pinBy: "종류" }, rel: { by: "관련 학생" },   // 보조창 관련 기록 = 같은 학생의 다른 기록 + 상담(대표 261210) icon: { "성격": "원본", "모양": "pen" },   // 줄 아이콘 = 페이지 아이콘(사람이 고름, 처음 = 연필 · 대표 261210)   // 처음 보기 = 피드(261210 대표 "운영의 기록장을 예시로 공용 피드 보기") · 내용 = 글 본문
+    rows: [] },
+  // 운영 › 공지사항(대표 261211): 기록장(운영 기록)에서 종류가 '공지'인 줄만 직관적으로 따로 뺀 읽기 화면 — 쓰기 · 고치기는 기록장. 탭 = 공지중(날짜가 지난 30일 안) · 이전공지(그보다 오래), 화면 덧붙임 tools/std/notice-extra.js
+  { id: "notice", after: "note", std: true, file: "NoticeStd.dc.html", m: [2, 0], title: "공지사항", tn: "제목", noun: "공지", unit: "건",
+    tabs: ["공지중", "이전공지"], cols: ["종류", "날짜", "작성자", "관련 학생", "내용"], date: ["날짜"], sel: ["종류", "작성자", "관련 학생"],
+    view: 5, feed: { by: "작성자", at: "날짜", body: "내용" },
+    rows: [] },
+  // 운영 › 법정 서류(대표 261211): 원본(project1 legal_documents) 4개 서류를 탭으로 — 출석부 · 수강생 대장 · 영수증 원부 · 금전출납부. 기간 머리로 조회, 미리보기 표는 읽기만. 화면 덧붙임 tools/std/legal-extra.cjs
+  { id: "legal", after: "menu", std: true, menuLinks: [{ label: "결제 · 영수증", menu: [9, 2] }, { label: "비용 · 출납", menu: [9, 3] }], file: "LegalStd.dc.html", m: [2, 5], title: "법정 서류", tn: "서류", noun: "서류", unit: "건",
+    tabs: ["출석부", "수강생 대장", "영수증 원부", "금전출납부"], cols: ["학생", "클래스", "기간", "출석", "지각", "결석", "입원일", "퇴원일", "교습비", "결제일", "금액", "결제 방법", "적요", "입금", "출금"], num: ["출석", "지각", "결석", "교습비", "금액", "입금", "출금"], date: ["입원일", "퇴원일", "결제일"], sel: ["학생", "클래스", "결제 방법"],
+    tabCols: { "출석부": ["학생", "클래스", "기간", "출석", "지각", "결석"], "수강생 대장": ["학생", "클래스", "기간", "입원일", "퇴원일", "교습비"], "영수증 원부": ["학생", "기간", "결제일", "금액", "결제 방법"], "금전출납부": ["기간", "결제일", "적요", "입금", "출금"] },
+    rows: [] },
+  { id: "files", after: "legal", file: "Files.dc.html", m: [2, 4], title: "자료실", tn: "파일", noun: "자료", unit: "개",
+    tabs: ["운영 자료", "학습 자료"], cols: ["교과", "종류", "크기", "업로드자", "올린 날"], date: ["올린 날"], sel: ["교과", "종류", "업로드자"],
+    rows: [] },
+  ],
+  gens: [
+    { out: "FilesStd", gen: "mkfiles", args: [], after: "FeeStd" },
+    { out: "SchedStd", gen: "mksched", args: [], after: "RoutineStd" },
+    { out: "TodoStd", gen: "mktodo", args: [], after: "SendsStd" },
+    { out: "NoteStd", gen: "mkplain", args: ["note"], after: "MakeupStd" },
+    { out: "NoticeStd", gen: "mkplain", args: ["notice"], after: "NoteStd" },
+    { out: "LegalStd", gen: "mkplain", args: ["legal"], after: "TodayStd" },
+    { out: "TodoPlainStd", gen: "mkplain", args: ["todo"], after: "MenuStd" },
+  ],
+  extra: {
+    note: { wrap: true, files: ["../menus/ops/note-extra.js"] },
+    todo: { wrap: true, files: ["../menus/ops/todo-mirror.js"] },
+    notice: { wrap: true, files: ["../menus/ops/notice-extra.js"] },
+    legal: { wrap: true, files: ["../menus/ops/legal-extra.cjs"] },
+  },
+};

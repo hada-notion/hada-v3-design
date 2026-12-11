@@ -1,0 +1,197 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>인쇄 미리보기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0;overflow-x:hidden}
+html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
+*:hover{scrollbar-color:#CFCCC5 transparent}
+*::-webkit-scrollbar{width:8px;height:8px;background:transparent}
+*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent}
+*::-webkit-scrollbar-thumb{background:transparent;border-radius:4px}
+*:hover::-webkit-scrollbar-thumb{background:#CFCCC5}
+button,select{font-family:inherit}
+</style>
+</head><body style="margin:0"><template id="tpl">
+<div style="width:100%;max-width:1920px;height:1080px;box-sizing:border-box;position:relative;background:#8B8A84;color:#1F1E1B;font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden">
+<div role="dialog" aria-label="인쇄 미리보기" style="width:1560px;height:960px;box-sizing:border-box;background:#FFFFFF;border-radius:16px;box-shadow:0 24px 64px rgba(31,30,27,0.32);display:flex;flex-direction:column;overflow:hidden">
+
+<div style="height:68px;flex:none;box-sizing:border-box;padding:0 24px 0 28px;display:flex;align-items:center;gap:16px;border-bottom:1px solid #E3E1DC">
+<span style="font-size:18px;font-weight:700">인쇄 미리보기</span>
+<div role="tablist" aria-label="인쇄 내용" style="display:flex;gap:2px;margin-left:12px">
+<sc-for list="{{modes}}" as="m" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{m.on}}" onClick="{{m.pick}}" style="height:36px;padding:0 14px;border:0;border-radius:8px;background:{{m.bg}};color:{{m.ink}};font-size:13px;font-weight:{{m.weight}};cursor:pointer">{{m.label}}</button></sc-for>
+</div>
+<span style="flex:1"></span>
+<button type="button" aria-label="닫기" style="width:36px;height:36px;border:0;border-radius:8px;background:transparent;cursor:pointer;color:#6B6962;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+</div>
+
+<div style="flex:1;min-height:0;display:flex">
+
+<section aria-label="미리보기" style="flex:1;min-width:0;background:#EFEEEB;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;box-sizing:border-box;overflow:hidden">
+<div style="width:{{pw}}px;height:{{ph}}px;box-sizing:border-box;background:#FFFFFF;box-shadow:0 2px 12px rgba(31,30,27,0.18);padding:36px 40px;display:flex;flex-direction:column;gap:14px;overflow:hidden;position:relative">
+<sc-if value="{{headOn}}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:baseline;gap:8px;font-size:10px;color:#6B6962;border-bottom:1px solid #CFCCC5;padding-bottom:8px"><span style="font-weight:700;color:#1F1E1B">하다학원 본관</span><span style="flex:1"></span><span>2026.12.07 · 강하다</span></div></sc-if>
+
+<sc-if value="{{isCard}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;align-items:center;gap:12px"><span style="width:44px;height:44px;border-radius:50%;background:#E1EAFB;color:#2349A3;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700">김</span><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:20px;font-weight:700">김서연</span><span style="font-size:11px;color:#6B6962">서현중 · 중2 · 재원</span></div></div>
+<sc-for list="{{cardSecs}}" as="s" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:700;border-left:3px solid #2F4FA8;padding-left:8px">{{s.title}}</span><sc-for list="{{s.rows}}" as="r" hint-placeholder-count="3"><div style="display:flex;gap:10px;font-size:11px;line-height:1.5;padding:0 0 0 11px"><span style="width:64px;flex:none;color:#6B6962">{{r.k}}</span><span style="flex:1">{{r.v}}</span></div></sc-for></div></sc-for>
+</sc-if>
+
+<sc-if value="{{isTable}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:{{tt}}px;font-weight:700">{{tableTitle}}</span><span style="font-size:11px;color:#6B6962">{{tableSub}}</span></div>
+<div style="border:1px solid #CFCCC5">
+<div style="display:grid;grid-template-columns:{{cols}};background:#F7F7F5;border-bottom:1px solid #CFCCC5"><sc-for list="{{heads}}" as="h" hint-placeholder-count="5"><span style="padding:6px 8px;font-size:10px;font-weight:700">{{h}}</span></sc-for></div>
+<sc-for list="{{trs}}" as="tr" hint-placeholder-count="4"><div style="display:grid;grid-template-columns:{{cols}};border-bottom:1px solid #EFEEEB"><sc-for list="{{tr.cells}}" as="c" hint-placeholder-count="5"><span style="padding:6px 8px;font-size:10px;white-space:nowrap">{{c}}</span></sc-for></div></sc-for>
+</div>
+</sc-if>
+
+<span style="position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:9px;color:#9A978F;display:{{pageDisp}}">1 / 1</span>
+</div>
+<span style="font-size:12px;color:#6B6962">{{paperLabel}}</span>
+</section>
+
+<aside aria-label="인쇄 설정" style="width:400px;flex:none;box-sizing:border-box;border-left:1px solid #E3E1DC;padding:20px 24px;display:flex;flex-direction:column;gap:20px;overflow:auto">
+<div style="padding:12px 14px;border-radius:10px;background:#F4F6FC;font-size:13px;line-height:1.6"><span style="font-weight:700">{{summary}}</span><br><span style="color:#6B6962">{{summarySub}}</span></div>
+
+<div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:13px;font-weight:700">{{optTitle}}</span>
+<sc-for list="{{opts}}" as="o" hint-placeholder-count="6"><button type="button" role="checkbox" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="display:flex;align-items:center;gap:10px;padding:2px 0;border:0;background:transparent;cursor:pointer;text-align:left;font-size:14px;color:#1F1E1B"><span style="width:20px;height:20px;flex:none;box-sizing:border-box;border-radius:5px;border:1.5px solid {{o.line}};background:{{o.bg}};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1">{{o.mark}}</span><span style="flex:1">{{o.label}}</span><span style="font-size:11px;font-weight:500;padding:1px 7px;border-radius:6px;background:#FDEBD9;color:#8A4A0B;display:{{o.tagDisp}}">개인정보</span></button></sc-for>
+<sc-if value="{{showWarn}}" hint-placeholder-val="{{ false }}"><div style="padding:10px 12px;border-radius:8px;background:#FDEBD9;color:#8A4A0B;font-size:12px;line-height:1.6">연락처·학부모 정보가 종이에 그대로 찍힙니다. 인쇄한 종이는 보관·폐기에 주의하세요.</div></sc-if>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:13px;font-weight:700">페이지</span>
+<sc-for list="{{pageOpts}}" as="o" hint-placeholder-count="2"><button type="button" role="checkbox" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="display:flex;align-items:center;gap:10px;padding:2px 0;border:0;background:transparent;cursor:pointer;text-align:left;font-size:14px;color:#1F1E1B"><span style="width:20px;height:20px;flex:none;box-sizing:border-box;border-radius:5px;border:1.5px solid {{o.line}};background:{{o.bg}};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1">{{o.mark}}</span><span style="flex:1">{{o.label}}</span></button></sc-for>
+<div style="display:flex;align-items:center;gap:8px;font-size:13px"><span style="color:#6B6962;width:56px">용지</span><span style="padding:6px 12px;border-radius:8px;background:#EFEEEB">{{paperName}}</span><span style="font-size:12px;color:#6B6962">내용에 맞춰 자동</span></div>
+</div>
+
+<span style="flex:1"></span>
+<div style="font-size:12px;color:#6B6962;line-height:1.6">미리보기는 실제 인쇄와 같은 인쇄 전용 배치입니다. 화면의 버튼·메뉴·채팅은 찍히지 않습니다.</div>
+</aside>
+</div>
+
+<div style="height:72px;flex:none;box-sizing:border-box;padding:0 28px;display:flex;align-items:center;gap:8px;border-top:1px solid #E3E1DC;justify-content:flex-end">
+<button type="button" style="height:40px;padding:0 18px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;font-size:14px;cursor:pointer">취소</button>
+<button type="button" style="height:40px;padding:0 18px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;font-size:14px;cursor:pointer">PDF로 저장</button>
+<button type="button" style="height:40px;padding:0 22px;border:0;border-radius:8px;background:{{accent}};color:#FFFFFF;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"></path></svg>인쇄</button>
+</div>
+</div>
+</div>
+</template><div id="out"></div><script>
+class DCLogic { constructor(p){ this.props = p || {}; this.state = {}; } setState(o, cb){ this.state = Object.assign({}, this.state, typeof o === 'function' ? o(this.state) : o); schedule(); if (cb) setTimeout(cb, 0); } }
+let C = null, comp = null, pend = false;
+let composing = false;
+document.addEventListener('compositionstart', () => { composing = true; }, true);
+document.addEventListener('compositionend', () => { composing = false; schedule(); }, true);
+function schedule(){ if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; if (composing) return; draw(); }); }
+function get(sc, p){ p=p.trim(); if(p==='false')return false; if(p==='true')return true; if(p==='null')return null; const parts=p.split('.'); let cur; const first=parts[0]; for(let i=sc.length-1;i>=0;i--){ if(sc[i]&&Object.prototype.hasOwnProperty.call(sc[i],first)){cur=sc[i][first];break;} } for(let i=1;i<parts.length&&cur!=null;i++)cur=cur[parts[i]]; return cur; }
+function sub(str, sc){ if(str.indexOf('{{')<0) return str; return str.replace(/\{\{([^}]*)\}\}/g,(a,p)=>{const x=get(sc,p);return x==null?'':String(x);}); }
+// light copy (vnode) first; real elements only where something changed
+function expand(node, sc, out){
+  if(node.nodeType===3){ out.push({t:3, src:node, x:sub(node.nodeValue,sc)}); return; }
+  if(node.nodeType!==1) return;
+  const tag=node.__tag||(node.__tag=node.tagName.toLowerCase());
+  if(tag==='sc-if'){ const x=get(sc,(node.getAttribute('value')||'').replace(/[{}]/g,'')); if(x) for(const ch of node.childNodes) expand(ch,sc,out); return; }
+  if(tag==='sc-for'){ const list=get(sc,(node.getAttribute('list')||'').replace(/[{}]/g,''))||[]; const as=node.getAttribute('as'); for(const it of list){ const n={}; n[as]=it; for(const ch of node.childNodes) expand(ch,sc.concat([n]),out); } return; }
+  const v={t:1, src:node, tag, svg:node.namespaceURI==='http://www.w3.org/2000/svg', a:{}, h:null, k:[]};
+  for(const a of node.attributes){
+    if(a.name.indexOf('hint-')===0) continue;
+    if(a.name.charCodeAt(0)===111 && a.name.charCodeAt(1)===110){ const fn=get(sc,a.value.replace(/[{}]/g,'')); if(typeof fn==='function') (v.h||(v.h={}))[a.name.slice(2).toLowerCase()]=fn; continue; }
+    const val=sub(a.value,sc);
+    if(a.name==='checked'||a.name==='disabled'||a.name==='selected'){ if(val==='false'||val==='') continue; }
+    v.a[a.name]=val;
+  }
+  if('data-rk' in v.a) v.key=v.a['data-rk'];
+  for(const ch of node.childNodes) expand(ch,sc,v.k);
+  out.push(v);
+}
+function listen(el, ev){ if(!el.__ev) el.__ev={}; if(el.__ev[ev]) return; el.__ev[ev]=1; el.addEventListener(ev, function(e){ const f=el.__h&&el.__h[ev]; if(f) f(e); }); }
+function create(v){
+  if(v.t===3){ const n=document.createTextNode(v.x); n.__src=v.src; return n; }
+  const e=v.svg?document.createElementNS('http://www.w3.org/2000/svg', v.tag):document.createElement(v.tag);
+  for(const n in v.a){ try{ e.setAttribute(n, v.a[n]); }catch(x){} }
+  e.__a=v.a; e.__h=v.h; e.__key=v.key; if(v.h) for(const ev in v.h) listen(e,ev);
+  for(const k of v.k) e.appendChild(create(k));
+  setVal(e, v); e.__src=v.src; return e;
+}
+function textOf(v){ let s=''; for(const k of v.k) if(k.t===3) s+=k.x; return s; }
+function setVal(o, v){
+  const t=v.tag;
+  if(t==='textarea'){ const x=('value' in v.a)?v.a.value:textOf(v); if(o.value!==x) o.value=x; }
+  else if(t==='select'){ let x=null; if('value' in v.a) x=v.a.value; else { for(const k of v.k) if(k.t===1&&('selected' in k.a)){ x=('value' in k.a)?k.a.value:textOf(k); break; } } if(x!=null&&o.value!==x) o.value=x; }
+  else if(t==='input'){ if('value' in v.a&&o.value!==v.a.value) o.value=v.a.value; const c=('checked' in v.a); if(o.checked!==c) o.checked=c; }
+}
+// match children by template origin (src): a node shown/hidden by sc-if no longer shifts its siblings
+// data-rk="<key>" on list rows: also match by key, so a sliding list (scrolling a big table) keeps each row's element
+function morphKids(o, vk){ let j=0;
+  for(const v of vk){ const oc=o.childNodes; let k=j;
+    while(k<oc.length && (oc[k].__src!==v.src || oc[k].__key!==v.key)) k++;
+    if(k>=oc.length){ o.insertBefore(create(v), oc[j]||null); j++; continue; }
+    while(k>j){ o.removeChild(oc[j]); k--; }
+    const a=oc[j]; j++;
+    if(v.t===3){ if(a.nodeValue!==v.x) a.nodeValue=v.x; }
+    else morphEl(a,v); }
+  while(o.childNodes.length>j) o.removeChild(o.lastChild); }
+// attributes are compared with what the template set last time, so direct style/class changes made by code (fade, hover marks) survive
+function morphEl(o, v){
+  const pa=o.__a||{};
+  for(const n in pa) if(!(n in v.a)) o.removeAttribute(n);
+  for(const n in v.a) if(pa[n]!==v.a[n]){ try{ o.setAttribute(n, v.a[n]); }catch(x){} }
+  o.__a=v.a; o.__h=v.h; if(v.h) for(const ev in v.h) listen(o,ev);
+  morphKids(o, v.k); setVal(o, v);
+}
+function pathOf(el, root){ const p=[]; while(el && el!==root){ const par=el.parentNode; if(!par) return null; p.unshift([].indexOf.call(par.childNodes, el)); el=par; } return el===root ? p : null; }
+function byPath(root, p){ let el=root; for(const i of p){ if(!el||!el.childNodes[i]) return null; el=el.childNodes[i]; } return el; }
+function draw(){
+  const holder=document.getElementById('out');
+  const ae=document.activeElement, ap=ae&&ae!==document.body?pathOf(ae,holder):null; let sel=null; try{ if(ap&&ae.selectionStart!=null) sel=[ae.selectionStart,ae.selectionEnd]; }catch(e){}
+  const scr=[]; holder.querySelectorAll('*').forEach(n=>{ if(n.scrollTop||n.scrollLeft){ const p=pathOf(n,holder); if(p) scr.push([p,n.scrollTop,n.scrollLeft,n]); } });
+  const v=comp.renderVals(); const vk=[];
+  const root=document.getElementById('tpl'); for(const ch of root.content.childNodes) expand(ch,[v],vk);
+  morphKids(holder, vk);
+  for(const [p,t,l,was] of scr){ if(was.isConnected) continue; const n=byPath(holder,p); if(n){ n.scrollTop=t; n.scrollLeft=l; } }
+  if(ap && !ae.isConnected){ const n=byPath(holder,ap); if(n&&n.focus){ n.focus(); if(sel&&n.setSelectionRange) try{ n.setSelectionRange(sel[0],sel[1]); }catch(e){} } }
+}
+
+C = (function(){ 
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { mode: 'card', on: { info: true, att: true, score: true, counsel: true, memo: true, contact: false, c_name: true, c_school: true, c_reg: true, c_att: true, c_status: true, c_contact: false, s_filter: true, head: true, page: true } }; }
+  renderVals() {
+    const st = this.state, accent = this.props.accent ?? '#2F4FA8', on = st.on, mode = st.mode;
+    const flip = (k) => () => this.setState({ on: { ...on, [k]: !on[k] } });
+    const box = (k, label, sens) => ({ label, on: !!on[k], pick: flip(k), line: on[k] ? accent : '#9A978F', bg: on[k] ? accent : '#FFFFFF', mark: on[k] ? '✓' : '', tagDisp: sens ? 'inline-block' : 'none' });
+    const mk = (m, label) => ({ label, on: mode === m, bg: mode === m ? '#E8EDF8' : 'transparent', ink: mode === m ? accent : '#2E2D29', weight: mode === m ? 700 : 500, pick: () => this.setState({ mode: m }) });
+    const S = [['김서연', '서현중 · 중2', '수학 · 영어', '출석 3/3', '재원', '010-0000-0001'], ['윤민준', '서현중 · 중3', '수학', '출석 2/3', '재원', '010-0000-0002'], ['고하준', '서현중 · 중2', '영어', '결석 1', '재원', '010-0000-0004'], ['서시우', '서현중 · 중2', '수학', '출석 3/3', '재원', '010-0000-0008']];
+    const isCard = mode === 'card', isTable = mode === 'table', isScreen = mode === 'screen';
+    // 상세 카드
+    const secs = [];
+    if (on.info) secs.push({ title: '기본 정보', rows: [{ k: '학교·학년', v: '서현중 · 중2' }, { k: '등록 수업', v: '중2 수학 A반(월·수 16:00–17:30) · 중2 영어 B반' }, { k: '입학일', v: '2026.03.02' }] });
+    if (on.contact) secs.push({ title: '연락처 · 학부모', rows: [{ k: '학생', v: '010-0000-0001' }, { k: '학부모', v: '안수현 · 010-0000-0101' }] });
+    if (on.att) secs.push({ title: '출결 (최근 4주)', rows: [{ k: '이번 주', v: '출석 3 / 3' }, { k: '이번 달', v: '출석 11 · 결석 1 · 지각 0' }] });
+    if (on.score) secs.push({ title: '성적', rows: [{ k: '최근 시험', v: '서현중 중간고사 · 수학 88 · 영어 91' }, { k: '변화', v: '지난 시험보다 수학 +4' }] });
+    if (on.counsel) secs.push({ title: '상담 이력', rows: [{ k: '11.18', v: '진로 상담 — 영어 심화반 검토' }, { k: '10.07', v: '학부모 상담 — 시험 대비 일정 조율' }] });
+    if (on.memo) secs.push({ title: '메모', rows: [{ k: '', v: '시험 주간에는 수업을 하루 앞당기는 방안 협의 중' }] });
+    // 선택 표 / 현재 화면
+    const colDefs = isScreen ? [[0, '이름'], [1, '학교 · 학년'], [2, '등록'], [3, '이번 주 출석'], [4, '상태']] : [[0, '이름', 'c_name'], [1, '학교 · 학년', 'c_school'], [2, '등록', 'c_reg'], [3, '이번 주 출석', 'c_att'], [4, '상태', 'c_status'], [5, '연락처', 'c_contact']].filter(c => on[c[2]]);
+    const rowsSrc = isScreen ? S : S.slice(0, 3);
+    const cols = colDefs.map(c => (c[0] === 0 ? '1.3fr' : '1fr')).join(' ');
+    const optsCard = [box('info', '기본 정보'), box('contact', '연락처 · 학부모', true), box('att', '출결'), box('score', '성적'), box('counsel', '상담 이력'), box('memo', '메모')];
+    const optsTable = [box('c_name', '이름'), box('c_school', '학교 · 학년'), box('c_reg', '등록'), box('c_att', '이번 주 출석'), box('c_status', '상태'), box('c_contact', '연락처', true)];
+    const optsScreen = [box('s_filter', '필터·정렬 조건을 머리에 적기')];
+    const opts = isCard ? optsCard : (isTable ? optsTable : optsScreen);
+    const sens = (isCard && on.contact) || (isTable && on.c_contact);
+    return {
+      accent, isCard, isTable: isTable || isScreen, modes: [mk('card', '상세 카드 · 1명'), mk('table', '선택 표 · 3명'), mk('screen', '현재 화면')],
+      headOn: !!on.head, pageDisp: on.page ? 'block' : 'none',
+      pw: isScreen ? 760 : 520, ph: isScreen ? 537 : 735, paperName: isScreen ? 'A4 가로' : 'A4 세로', paperLabel: (isScreen ? 'A4 가로' : 'A4 세로') + ' · 1쪽',
+      cardSecs: secs, tt: isScreen ? 15 : 16,
+      tableTitle: isScreen ? '학생 · 재원 4명' : '학생 목록',
+      tableSub: isScreen ? (on.s_filter ? '필터: 재원 · 정렬: 이름 오름차순' : '') : '선택한 3명',
+      cols, heads: colDefs.map(c => c[1]), trs: rowsSrc.map(r => ({ cells: colDefs.map(c => r[c[0]]) })),
+      summary: isCard ? '선택한 1명(김서연)의 상세 카드로 인쇄합니다.' : (isTable ? '선택한 3명을 표로 인쇄합니다.' : '지금 화면에 보이는 내용을 인쇄합니다.'),
+      summarySub: isCard ? '목록에서 한 명만 고르거나, 상세를 열어 둔 채 인쇄하면 이 모양입니다.' : (isTable ? '목록에서 여러 명을 고른 채 인쇄하면 이 모양입니다. 열은 아래에서 고릅니다.' : '선택이 없으면 필터·정렬이 걸린 화면 그대로, 스크롤 밖 행까지 전부 나옵니다. 화면 열은 눈(표시할 정보) 설정을 따릅니다.'),
+      optTitle: isCard ? '카드에 넣을 항목' : (isTable ? '표에 넣을 열' : '현재 화면 인쇄'),
+      opts, showWarn: sens,
+      pageOpts: [box('head', '머리글 (학원 · 날짜 · 인쇄한 사람)'), box('page', '쪽 번호')]
+    };
+  }
+}
+; return Component; })();
+comp = new C({}); if (comp.componentDidMount) setTimeout(()=>comp.componentDidMount(),0); draw();
+</script></body></html>

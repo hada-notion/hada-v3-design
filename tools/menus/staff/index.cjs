@@ -1,0 +1,32 @@
+// 직원 메뉴 폴더 — 직원(staffstd) · 휴가(leavestd).
+// 규칙: 과제 261208-v3공통틀표\결과\메뉴폴더-규칙-261211.md · 합치는 곳: tools/menus/load.cjs
+module.exports = {
+  menu: "staff",
+  // build-app SCREENS 한 줄 (앞 화면 id 뒤에 끼움 — 옛 자리 그대로)
+  screens: [
+    { id: "staffstd", file: "StaffStd.dc.html", menus: [[10,0]], after: "enrstd" },   // 직원 = 표 페이지(서버 모드는 읽기만 · staff-extra.js, 261210 대표 "전부 옮기고")
+    { id: "shiftstd", file: "ShiftStd.dc.html", menus: [[10, 2]], after: "leavestd" },   // 근무일정 = 직원 근무 시간표(요일 반복 줄 · 저장 hada-v3-shift, 261211 대표)
+    { id: "leavestd", file: "LeaveStd.dc.html", menus: [[10, 1]], after: "billstd" },   // 휴가 = 일반 표 페이지(명세 이 폴더, tools/std/mkplain.cjs · 261210 대표 "전부 옮기고")
+  ],
+  // tools/db-specs.cjs 항목 그대로
+  specs: [
+    { id: "staff", ro: { '근무 요일': '근무일정에서 정해집니다. 보조창 근무 탭이나 직원 › 근무일정에서 고치세요.', '출근': '근무일정에서 정해집니다(가장 이른 출근).', '퇴근': '근무일정에서 정해집니다(가장 늦은 퇴근).' }, cal: { views: ["근무표"] }, cardOn: ["역할", "담당 교과", "근무 요일", "근무 형태"], listOn: ["역할", "담당 교과", "근무 요일"], x: ["srv-rows.js", "srv-staff.js"], file: "Staff.dc.html", m: [10, 0], title: "직원", tn: "이름", noun: "직원", unit: "명",
+      tabs: ["재직", "입사 예정", "휴직", "퇴사"], cols: ["역할", "담당 교과", "근무 형태", "입사일", "근무 요일", "출근", "퇴근"], date: ["입사일"],   /* 근무 요일 · 출근 · 퇴근 = 상담 캘린더 잡을 수 있는 시간(대표 261211, 서버 staff.work_days 판 확인 전) */ sel: ["역할", "담당 교과", "근무 형태"],
+      rows: [] },
+    { id: "leave", file: "Leaves.dc.html", m: [10, 1], nav: { tab: '신청' }, cal: { "날짜": "시작일", "끝날": "끝일", "종류": "종류", view: 2, views: ["월간", "주간"] }, title: "휴가", tn: "항목", noun: "신청", unit: "건",
+      tabs: ["신청", "승인", "반려"], cols: ["직원", "종류", "시작일", "끝일", "일수", "결재자"], num: ["일수"], date: ["시작일", "끝일"], sel: ["직원", "종류", "결재자"],
+      rows: [] },
+    { id: "shift", std: true, view: 3, m: [10, 2], title: "근무일정", tn: "항목", noun: "근무", unit: "줄", help: { '적용 끝': '이 날까지 이 근무 시간표로 일합니다. 비워 두면 계속 적용합니다.' },
+      cal: { '날짜': '적용 시작', '끝날': '적용 끝', view: 2, views: ['주간', '월간'], merge: [{ id: '근무', name: '근무', c: ['#E1EAFB', '#2349A3'], go: '근무일정', menu: ['직원', '근무일정'] }] },
+      tabs: ["적용 중", "예정", "끝남"], stChips: { vals: ["적용 중", "예정", "끝남"], now: ["적용 중", "예정"], view: "근무", label: "상태" }, cols: ["직원", "요일", "출근", "퇴근", "적용 시작", "적용 끝"], date: ["적용 시작", "적용 끝"], sel: ["직원", "요일"],
+      rows: [] },
+  ],
+  // tools/parts/std-gens.json 항목 그대로
+  gens: [
+    { out: "StaffStd", gen: "mkplain", args: ["staff"], after: "SlogStd" },
+    { out: "ShiftStd", gen: "mkplain", args: ["shift"], after: "LeaveStd" },
+    { out: "LeaveStd", gen: "mkplain", args: ["leave"], after: "TaskStd" },
+  ],
+  // mkplain 덧붙임(휴가는 없음). 있으면: extra: { leave: { files: ["../menus/staff/leave-extra.js"] } }
+  extra: { staff: { wrap: true, files: ["../srv-rows.js", "../menus/staff/staff-extra.js"], src: false }, leave: { wrap: true, files: ["../menus/staff/leave-mirror.js", "../menus/staff/leave-extra.js"] }, shift: { files: ["../menus/staff/shift-extra.js"] } },   // 직원 덧붙임(서버 모드 읽기)
+};

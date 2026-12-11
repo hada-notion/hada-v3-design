@@ -1,0 +1,74 @@
+// node tools/gen-settings.cjs — 설정 화면(project/Settings.dc.html)을 새 틀 원본(Full.dc.html)에서 만든다
+// 틀(상단 바 · 사이드 메뉴 · 채팅 · 타이틀 · 본문 · 보조창)은 Full 그대로 — 자리(타이틀 = 탭 · 머리 단추, 본문)와 화면 값만 바꾼다. 틀 구역은 tools/frame-sync.cjs가 복사(대표 261210).
+// 구성: 과제 261208-v3설정페이지 결과\설정-구성안.md (대표 "추천안대로" 261208)
+const fs = require("fs"), path = require("path");
+const P = path.join(__dirname, "../project/");
+let s = fs.readFileSync(P + "Full.dc.html", "utf8");
+const MENU = require("./parts/p21-menu.json").menu;
+const SET = MENU.find(([g]) => g === "설정")[1];
+
+const cut = (a, b, rep) => { const i = s.indexOf(a), j = s.indexOf(b, i + 1); if (i < 0 || j < 0) throw new Error("못 찾음: " + a + " / " + b); const ia = s.indexOf("\n", i) + 1; s = s.slice(0, ia) + rep + "\n" + s.slice(j); };   // 자리 표시줄은 남김
+
+/* 1) 머리: 아이콘 · 제목 · 개수 / 탭 · 머리 단추 */
+const BTN = "height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap";
+cut("<!-- ○자리:타이틀", "<!-- ●자리:타이틀 -->", `<div style="display:{{tabRowD}};align-items:flex-end;gap:8px">
+<div role="tablist" aria-label="설정 탭" style="display:flex;gap:2px;flex:1;min-width:0;overflow:hidden">
+<sc-for list="{{stabs}}" as="t" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="height:44px;box-sizing:border-box;display:flex;align-items:center;gap:6px;padding:0 12px;border:0;border-bottom:2px solid {{t.line}};background:transparent;font-family:inherit;cursor:pointer;color:{{t.ink}};font-size:14px;font-weight:{{t.weight}};margin-bottom:-1px;white-space:nowrap">{{t.label}}<span style="font-size:12px;color:#6B6962;font-weight:500">{{t.n}}</span></button></sc-for>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding-bottom:6px;flex:none">
+<sc-for list="{{hbtns}}" as="b" hint-placeholder-count="1"><button type="button" onClick="{{b.pick}}" aria-expanded="{{b.exp}}" style="${BTN};border:1px solid {{b.line}};background:{{b.bg}};color:{{b.ink}};font-weight:{{b.fw}}">{{b.label}}</button></sc-for>
+</div>
+</div>
+`);
+
+/* 2) 본문: 안내 줄 · 한 줄 설정 · 초대 칸 · 표 · 알림 */
+const CELL = "padding:10px 16px;min-width:0;display:flex;align-items:center;gap:6px;overflow:hidden";
+cut("<!-- ○자리:본문", "<!-- ●자리:본문 -->", `<div style="flex:1;min-height:0;overflow:auto;margin:0 -28px;padding:0 28px 24px;display:flex;flex-direction:column;gap:16px">
+<sc-if value="{{kvOn}}" hint-placeholder-val="{{ false }}"><section aria-label="{{kvTitle}}" style="border:1px solid #E3E1DC;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;max-width:880px">
+<div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:14px;font-weight:700">{{kvTitle}}</span><span style="font-size:12px;color:#6B6962">{{kvSub}}</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px 24px"><sc-for list="{{kv}}" as="k" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:13px;color:#6B6962">{{k.label}}</span><button type="button" onClick="{{k.pick}}" aria-label="{{k.label}} 수정" style="${BTN};border:1px solid #CFCCC5;background:#FFFFFF;color:#1F1E1B">{{k.val}}</button></div></sc-for></div>
+</section></sc-if>
+${fs.readFileSync(path.join(__dirname, 'parts/form-tpl.html'), 'utf8').replace(/\n$/, '')}
+<sc-if value="{{invOn}}" hint-placeholder-val="{{ false }}"><section role="dialog" aria-label="직원 초대" style="border:1px solid #CFCCC5;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px;max-width:560px;box-shadow:0 4px 16px rgba(31,30,27,0.08)">
+<div style="font-size:16px;font-weight:700">직원 초대</div>
+<div style="display:flex;flex-direction:column;gap:6px"><label for="inv-mail" style="font-size:13px;font-weight:500">메일</label><input id="inv-mail" type="email" value="{{invMail}}" onInput="{{invType}}" placeholder="teacher@example.com" style="height:40px;box-sizing:border-box;border:1px solid #CFCCC5;border-radius:8px;padding:0 12px;font-size:14px;font-family:inherit"></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:500">역할</span><span style="font-size:13px;color:#2E2D29">강사 <span style="color:#6B6962">· 원장은 한 명이라 초대로는 강사만 들어옵니다</span></span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:500">볼 수 있는 관</span><div role="group" aria-label="볼 수 있는 관" style="display:flex;gap:8px"><sc-for list="{{invBr}}" as="o" hint-placeholder-count="2"><button type="button" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="${BTN};border:1px solid {{o.line}};background:{{o.bg}};color:{{o.ink}}">{{o.label}}</button></sc-for></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:500">연결할 직원 줄</span><div role="group" aria-label="연결할 직원 줄" style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{invLk}}" as="o" hint-placeholder-count="2"><button type="button" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="${BTN};border:1px solid {{o.line}};background:{{o.bg}};color:{{o.ink}}">{{o.label}}</button></sc-for></div><span style="font-size:12px;color:#6B6962">미리 생성해 둔 직원 줄을 고르면, 이 메일로 처음 들어올 때 그 설정 그대로 씁니다.</span></div>
+<sc-if value="{{invErrOn}}" hint-placeholder-val="{{ false }}"><div role="alert" style="padding:8px 12px;border-radius:8px;background:#FBE4E1;color:#9B2C20;font-size:13px">{{invErr}}</div></sc-if>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" onClick="{{invCancel}}" style="${BTN};border:1px solid #CFCCC5;background:#FFFFFF;color:#1F1E1B">취소</button><button type="button" onClick="{{invSend}}" style="${BTN};border:1px solid {{accent}};background:{{accent}};color:#FFFFFF;font-weight:700"><!-- 대표 261208 부품 결정 5-1 -->초대 발송</button></div>
+</section></sc-if>
+<div style="border-top:1px solid #E3E1DC;font-size:14px;width:fit-content;min-width:min(100%,720px);max-width:100%">
+<div style="display:grid;grid-template-columns:{{gcols}};background:#F7F7F5;position:sticky;top:0;z-index:2"><sc-for list="{{cols}}" as="c" hint-placeholder-count="4"><div style="padding:10px 16px;font-size:13px;font-weight:500;color:#6B6962;white-space:nowrap">{{c.label}}</div></sc-for></div>
+<sc-for list="{{srows}}" as="r" hint-placeholder-count="5"><div data-row="{{r.key}}" style="display:grid;grid-template-columns:{{gcols}};align-items:center;border-top:1px solid #EFEEEB;min-height:44px;background:{{r.bg}}">
+<sc-for list="{{r.cells}}" as="c" hint-placeholder-count="4"><div style="${CELL}">
+<sc-if value="{{c.isT}}" hint-placeholder-val="{{ true }}"><span style="font-weight:{{c.fw}};color:{{c.ink}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{c.text}}</span></sc-if>
+<sc-if value="{{c.isChip}}" hint-placeholder-val="{{ false }}"><span style="padding:2px 8px;border-radius:6px;font-size:13px;font-weight:500;background:{{c.bg}};color:{{c.ink}};white-space:nowrap">{{c.text}}</span></sc-if>
+<sc-if value="{{c.isTog}}" hint-placeholder-val="{{ false }}"><button type="button" role="switch" aria-checked="{{c.on}}" aria-label="{{c.aria}}" onClick="{{c.pick}}" style="width:36px;height:20px;flex:none;border:0;border-radius:999px;padding:0;position:relative;cursor:pointer;background:{{c.bg}}"><span style="position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(31,30,27,0.25);transform:translateX({{c.x}}px);transition:transform .15s"></span></button></sc-if>
+<sc-if value="{{c.isBtns}}" hint-placeholder-val="{{ false }}"><sc-for list="{{c.btns}}" as="b" hint-placeholder-count="2"><button type="button" onClick="{{b.pick}}" aria-label="{{b.aria}}" style="height:28px;box-sizing:border-box;padding:0 10px;border:1px solid {{b.line}};border-radius:6px;background:{{b.bg}};color:{{b.ink}};font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap">{{b.label}}</button></sc-for></sc-if>
+</div></sc-for>
+</div></sc-for>
+<sc-if value="{{emptyOn}}" hint-placeholder-val="{{ false }}"><div style="padding:24px 16px;border-top:1px solid #EFEEEB;color:#6B6962;font-size:13px">{{emptyText}}</div></sc-if>
+<sc-if value="{{addOn}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{addNew}}" style="display:flex;align-items:center;gap:8px;width:100%;height:44px;box-sizing:border-box;padding:0 16px;border:0;border-top:1px solid #EFEEEB;background:#FFFFFF;color:#6B6962;font-size:14px;font-family:inherit;cursor:pointer;text-align:left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>새로 생성</button></sc-if>
+</div>
+<sc-if value="{{toastOn}}" hint-placeholder-val="{{ false }}"><div role="status" style="position:sticky;bottom:0;align-self:center;margin-top:auto;padding:10px 16px;border-radius:10px;background:#2E2D29;color:#FFFFFF;font-size:13px;box-shadow:0 8px 28px rgba(31,30,27,0.2)">{{toastText}}</div></sc-if>
+<sc-if value="{{hlpOn}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#6B6962;line-height:1.6;max-width:880px">{{hlpText}}</div></sc-if>
+</div>`);
+
+/* 3) 화면 값: 출결 전용 메서드(boardVals·lineVals) → 설정 값(setVals) */
+{ const k = "  flash(t) {", i = s.indexOf(k); if (i < 0) throw new Error("flash 못 찾음");
+  s = s.slice(0, i) + fs.readFileSync(path.join(__dirname, "parts/form-methods.js"), "utf8") + "\n" + fs.readFileSync(path.join(__dirname, "gen-settings-vals.js"), "utf8").replace("__SET__", JSON.stringify(SET)).split("__MENU__").join(JSON.stringify(MENU.map(([g, it]) => [g, it.map(([n]) => n)]))) + "\n" + s.slice(i); }
+s = s.replace("this.state = Object.assign({ wide: true, rf: 0 }, { fa: true });  this.frameInit(1, 0); }", "this.state = Object.assign({ wide: true, rf: 0 }, { sTab: {}, sd: null });  this.frameInit(12, 4); }");
+{ const a = "  renderVals() {", i = s.indexOf(a), j = s.indexOf("\n}\n</script>", i); if (i < 0 || j < 0) throw new Error("renderVals 못 찾음");
+  s = s.slice(0, i) + `  renderVals() {
+    const v = Object.assign({}, this.shellVals());
+    Object.assign(v, this.setVals(v.accent));
+    v.page = { title: v.setTitle, count: v.headNote, aside: { on: false } };   /* 제목 · 개수는 틀이 그림 */
+    this.frameApply(v);
+    v.bgClick = () => {};
+    return v;
+  }` + s.slice(j); }
+if (!/frameInit\(12, 4\)/.test(s)) throw new Error("처음 상태를 변경 불가");
+s = s.replace(/<title>[^<]*<\/title>/, "<title>설정</title>");
+fs.writeFileSync(P + "Settings.dc.html", s);
+console.log("ok project/Settings.dc.html", s.length);

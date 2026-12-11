@@ -1,0 +1,50 @@
+// 수업 메뉴 폴더(상위 메뉴 7) — 수업 · 출결 · 보강 · 수업 기록 · 과제 · 루틴 · 시험의 화면 등록 · 명세 · 생성기 · 전용 파일.
+// 규칙: 과제 261208-v3공통틀표\결과\메뉴폴더-규칙-261211.md · 합치는 곳: tools/menus/load.cjs
+// 공용 위치 그대로(안 옮김): att-inj.cjs · lesson-vals.js · std/att-rows.js(홈 오늘 수업과 공유) · rec-store.js · tt-store.js · std/school-data.js · std/exam-extra.js(학교 시험 표 것)
+const DASH = require("./dash.cjs");
+module.exports = {
+  menu: "lesson",
+  screens: [
+    { id: "attck", file: "AttStd.dc.html", menus: [[7,1]], after: "stats" },   // 수업 > 출결 = 표준 체크 페이지(대표 261209 "출결만 변경")
+    { id: "rtstd", file: "RoutineStd.dc.html", menus: [[7,5]], after: "igstd" },   // 학습 › 루틴 = 표준 표 페이지(한 줄 = 클래스 아래 루틴, 학생 체크는 보조창, 데이터 = hada-v3-routine 예시 5개, tools/std/mkroutine.cjs · 261210 대표 "다음 메뉴로") — 옛 DB 화면 routine은 메뉴에서 뺌
+    { id: "slogstd", file: "SlogStd.dc.html", menus: [[7,3]], after: "reportstd" },   // 학습 기록 = 일반 표 페이지(명세 db-specs 그대로, tools/std/mkplain.cjs · 261210 대표 "전부 옮기고")
+    { id: "examstd", file: "ExamStd.dc.html", menus: [[7,6]], after: "slogstd" },   // 시험 = 일반 표 페이지(명세 db-specs 그대로, tools/std/mkplain.cjs · 261210 대표 "전부 옮기고")
+    { id: "taskstd", file: "TaskStd.dc.html", menus: [[7,4]], after: "currstd" },   // 수업 › 과제 = 일반 표 페이지(클래스에 낸 과제, 명세 db-specs task · 261211 대표 "학습활동 중 과제")
+    { id: "lessonstd", file: "LessonStd.dc.html", menus: [[7,0]], after: "ttstd" },   // 수업 = 일반 표 페이지(tools/std/mkplain.cjs · 261210 대표 "전부 옮기고")
+    { id: "makeupstd", file: "MakeupStd.dc.html", menus: [[7,2]], after: "lessonstd" },   // 보강 = 일반 표 페이지(tools/std/mkplain.cjs · 261210 대표 "전부 옮기고")
+  ],
+  specs: [
+  { id: "lesson", dash: DASH.lesson, after: "sends", inj: true, x: ["lesson-vals.js", "menus/lesson/lesson-open.js"], ro: { '출석 수': '출결 줄에서 센 수로 저절로 채워집니다(출석·지각 / 그 날 수강 중인 학생).', '클래스': '수업은 시간표에서 저절로 생깁니다. 시간표·클래스 화면에서 수정하세요.', '날짜': '시간표의 요일·적용 기간으로 저절로 정해집니다.', '시간': '시간표의 시작·끝 시각입니다.' }, help: { '기록': '수업이 끝나면 학습기록을 썼는지 표시합니다.' }, file: "Lessons.dc.html", m: [7, 0], title: "수업", tn: "수업", noun: "수업", unit: "회",
+    tabs: ["예정", "끝남", "휴강"], stChips: { vals: ["예정", "끝남", "휴강"], now: ["예정"], view: "전체", label: "상태" }, cols: ["클래스", "날짜", "시간", "강사", "출석 수", "기록"], date: ["날짜"], sel: ["클래스", "강사", "기록"],
+    rows: [] },
+  { id: "makeup", dash: DASH.makeup, after: "lesson", inj: true, x: ["menus/lesson/mkup-inj.cjs", "menus/lesson/mkup-vals.js"], ro: { '학생': '출결에서 결석으로 체크하면 저절로 생깁니다. 배정 · 보강 안 함은 출결 > 보강에서 합니다.', '보강 날짜': '출결 > 보강에서 배정한 보강 시간입니다.', '시간': '출결 > 보강에서 배정한 보강 시간입니다.' }, help: { '원래 수업': '빠진 수업입니다. 결석·휴강한 그 날 수업을 적습니다.' }, file: "Makeups.dc.html", m: [7, 2], nav: { tab: '배정 전' }, title: "보강", tn: "보강", noun: "보강", unit: "건",
+    tabs: ["배정 전", "배정됨", "끝남"], stChips: { vals: ["배정 전", "배정됨", "끝남"], now: ["배정 전", "배정됨"], view: "전체", label: "상태" }, cols: ["학생", "원래 수업", "보강 날짜", "시간", "강사", "강의실", "사유"], cal: { "날짜": "보강 날짜", "일시": "시간", "종류": "상태", view: 1, views: ["주간", "월간"], ov: { who: "강사", room: true } }, date: ["보강 날짜"], sel: ["학생", "강사", "사유"],
+    rows: [] },
+  { id: "slog", dash: DASH.slog, after: "prog", file: "StudyLogs.dc.html", m: [7, 3], title: "수업 기록", tn: "기록", noun: "기록", unit: "건",
+    tabs: ["이번 주", "지난 기록"], stChips: { vals: ["이번 주", "지난 기록"], now: ["이번 주"], view: "전체", label: "기간" }, cols: ["학생", "수업", "날짜", "교재", "나간 단원", "과제", "평가", "학부모에게 보임", "내용"], date: ["날짜"], sel: ["학생", "과제", "평가", "학부모에게 보임"],
+    doc: "내용",   // 기록 탭 편집기(대표 261211)
+    rows: [] },
+  { id: "exam", dash: DASH.exam, after: "routine", file: "Exams.dc.html", m: [7, 6], title: "학원 테스트", tn: "테스트", noun: "테스트", unit: "개",
+    tabs: ["예정", "채점 중", "끝남"], stChips: { vals: ["예정", "채점 중", "끝남"], now: ["예정", "채점 중"], view: "전체", label: "상태" }, cols: ["종류", "교과", "날짜", "대상 클래스", "응시", "평균"], date: ["날짜"], num: ["평균"], sel: ["종류", "교과", "대상 클래스"],
+    rows: [] },
+  { id: "task", dash: DASH.task, after: "curr", std: true, file: "Tasks.dc.html", m: [7, 4], title: "과제", tn: "과제", noun: "과제", unit: "개",   // 수업 › 과제 = 학습활동 중 과제(대표 261211) — 줄 하나 = 클래스에 낸 과제, 학생별 제출은 보조창에서(다음 단계)
+    tabs: ["진행 중", "채점 대기", "끝남"], stChips: { vals: ["진행 중", "채점 대기", "끝남"], now: ["진행 중", "채점 대기"], view: "전체", label: "상태" }, cols: ["클래스", "교재", "범위", "내준 날", "마감일", "제출"], date: ["내준 날", "마감일"], sel: ["클래스", "교재"],
+    rows: [] },
+  ],
+  gens: [
+    { "out": "AttStd", "gen": "mkatt", "args": [] },
+    { "out": "RoutineStd", "gen": "mkroutine", "args": [], after: "Progress" },
+    { "out": "ExamStd", "gen": "mkplain", "args": ["exam"], after: "EnrStd" },
+    { "out": "TaskStd", "gen": "mkplain", "args": ["task"], after: "CurriculumStd" },
+    { "out": "LessonStd", "gen": "mkplain", "args": ["lesson"], after: "OptStd" },
+    { "out": "MakeupStd", "gen": "mkplain", "args": ["makeup"], after: "LessonStd" },
+    { "out": "SlogStd", "gen": "mkplain", "args": ["slog"], after: "ReportStd" },
+  ],
+  extra: {
+    task: { inj: true, wrap: true, files: ["../menus/lesson/sub-store.js", "../menus/lesson/task-aside.js"] },
+    exam: { inj: true, wrap: true, files: ["../menus/lesson/sub-store.js", "../menus/lesson/exam-aside.js"] },
+    slog: { wrap: true, files: ["../menus/lesson/sub-store.js", "../menus/lesson/slog-extra.js"] },
+    lesson: { inj: true, wrap: true, files: ["att-rows.js", "../lesson-vals.js", "../menus/lesson/lesson-open.js", "../menus/lesson/lesson-aside.js"], src: true },
+    makeup: { inj: true, wrap: true, files: ["att-rows.js", "../menus/lesson/mkup-inj.cjs", "../menus/lesson/mkup-vals.js", "../menus/lesson/mkup-cal.js"], src: true },
+  },
+};

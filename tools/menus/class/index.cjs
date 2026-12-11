@@ -1,0 +1,33 @@
+// 클래스 메뉴 폴더 — 클래스 · 수강관리 · 시간표(레일 6). 규칙: 과제 261208-v3공통틀표\결과\메뉴폴더-규칙-261211.md · 합치는 곳: tools/menus/load.cjs
+// 공용으로 남긴 것: tools/tt-store.js(공용 시간표 저장 — 출결·수업·보강·오늘도 씀) · tools/std/mkclass.cjs(Std 생성기는 tools/std/<gen>.cjs에서 찾음, class-block.js를 이 폴더에서 읽음)
+module.exports = {
+  menu: "class",
+  screens: [
+    { id: "clsstd", file: "ClassStd.dc.html", menus: [[6,0]], after: "dash" },   // 수업 > 클래스 = 표준 표 페이지(공용 표 + 클래스 명세, tools/std/mkclass.cjs · 261210 대표 "클래스부터 하나씩")
+    { id: "enrstd", file: "EnrStd.dc.html", menus: [[6,1]], after: "gradestd" },   // 수강관리 = 등록 공용 저장(hada-v3-enr)을 읽고 쓰는 표 페이지(tools/std/enr-extra.js, 261210 대표 "전부 옮기고")
+    { id: "ttstd", file: "TimeStd.dc.html", menus: [[6,2]], after: "todostd" },   // 시간표 = 일반 표 페이지(tools/std/mkplain.cjs · 261210 대표 "전부 옮기고")
+    { id: "seasonstd", file: "SeasonStd.dc.html", menus: [[6,3]], after: "ttstd" },   // 시즌 = 시간표를 저장하는 판(대표 261211 "클래스 하위 메뉴에 시즌 추가" · 서버 v3.seasons)
+    { id: "roomstd", file: "RoomStd.dc.html", menus: [[6,4]], after: "seasonstd" },   // 강의실 = 시간표 줄이 고르는 방 목록(대표 261211)
+  ],
+  specs: [
+    { id: "tt", x: ["tt-store.js", "menus/class/tt-db-vals.js"], help: { '적용 끝': '이 날까지 이 시간표로 수업합니다. 비워 두면 계속 적용합니다.' }, file: "Timetables.dc.html", m: [6, 2], view: 3,   /* 처음 보기 = 캘린더(주간) — 표는 전체 찾고 고치는 곳 */ title: "시간표", tn: "시간표", noun: "시간표", unit: "개",
+      tabs: ["적용 중", "예정", "끝남"], stChips: { vals: ["적용 중", "예정", "끝남"], now: ["적용 중", "예정"], view: "시간표", label: "상태" }, cal: { '날짜': '적용 시작', '끝날': '적용 끝', view: 2, views: ['주간'], ov: { who: '담당자', room: true }, merge: [{ id: '수업', name: '수업', c: ['#FBE6D2', '#9A4A0A'], go: '시간표', menu: ['클래스', '시간표'] }] },   /* 캘린더 탭: 주간 + 점유 표시(강의실·강사 줄무늬, hada-v3-tt room · 클래스 담당 사용) */ cols: ["클래스", "시즌", "요일", "시작", "끝", "강의실", "적용 시작", "적용 끝"], date: ["적용 시작", "적용 끝"], sel: ["클래스", "시즌", "요일", "강의실"],
+      rows: [], after: "makeup" },
+    { id: 'enr', std: true, m: [6, 1], title: '수강관리', tn: '학생', noun: '등록', unit: '건', tabs: ['수강 중', '예정', '보류', '종료'], stChips: { vals: ['수강 중', '예정', '보류', '종료'], now: ['수강 중', '예정', '보류'], view: '수강', label: '상태' }, cols: ['클래스', '등록일', '종료일', '보류', '보류 시작일', '재개일', '수강 시간'], sel: ['클래스', '보류'], num: [], date: ['등록일', '종료일', '보류 시작일', '재개일'], ro: { '수강 시간': 1 }, rows: [], after: "makeup" },
+    { id: 'season', std: true, m: [6, 3], title: '시즌', tn: '시즌', noun: '시즌', unit: '개', help: { '시작일': '시즌 기간 시작(비우면 시작 제한 없음)', '끝일': '시즌 기간 끝(비우면 계속)', '색': '시간표·캘린더에서 구분하는 색(보기용)' }, tabs: ['준비 중', '운영 중', '끝남'], cols: ['시작일', '끝일', '시간표', '색'], sel: ['색'], num: [], date: ['시작일', '끝일'], view: 3, cal: { '날짜': '시작일', '끝날': '끝일', view: 3, views: ['연간', '월간', '목록'], allTabs: true },   /* 처음 보기 = 캘린더 연간(대표 261211) — 시즌 기간이 막대로 */ ro: { '시간표': '시간표 줄이 시즌을 고릅니다(수업 > 시간표)' }, defaults: {}, rows: [], after: "tt" },
+    { id: 'room', std: true, m: [6, 4], title: '강의실', tn: '강의실', noun: '강의실', unit: '개', help: { '정원': '이 방에 앉을 수 있는 인원(비워도 됨)', '층': '선택 — 건물 층·위치 메모', '색': '시간표·캘린더에서 구분하는 색(보기용)' }, tabs: ['사용 중', '사용 안 함'], cols: ['정원', '층', '색'], sel: ['색'], num: ['정원'], date: [], rows: [], after: "season" },
+  ],
+  gens: [
+    { "out": "ClassStd", "gen": "mkclass", "args": [], after: "AttStd" },
+    { "out": "EnrStd", "gen": "mkplain", "args": ["enr"], after: "BillStd" },
+    { "out": "TimeStd", "gen": "mkplain", "args": ["tt"], after: "StaffStd" },
+    { "out": "SeasonStd", "gen": "mkplain", "args": ["season"], after: "TimeStd" },
+    { "out": "RoomStd", "gen": "mkplain", "args": ["room"], after: "SeasonStd" },
+  ],
+  extra: {
+    enr: { files: ["../tt-store.js", "../menus/class/enr-extra.js"] },
+    tt: { files: ["../tt-store.js", "../menus/class/tt-extra.js"] },
+    season: { files: ["../menus/class/season-extra.js"] },
+    room: { files: ["../menus/class/room-extra.js"] },
+  },
+};
