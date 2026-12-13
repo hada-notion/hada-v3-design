@@ -4,8 +4,8 @@
     s.tabs = s.tabs.map((t, i) => Object.assign({}, t, { empty: i ? { how: '끝낸 지 일주일 지난 할 일이 여기로 옵니다', go: [{ tab: '할 일', label: '할 일 보러 가기' }] } : { how: '할 일이 없습니다', go: [] } }));
     return (this._spX = s); }
   tcSet(x, v) { const K = this.rowKey(x), LX = JSON.parse(JSON.stringify(this.state.lx || {})), P = this.PS(), c = P.cols.find((q) => q.name === '상태').key; LX.ed = Object.assign({}, LX.ed || {}); LX.ed[K] = Object.assign({}, LX.ed[K] || {}, { [c]: v }); this.setState({ lx: LX }); }
-  tcEm(r) { const P = this.PS(), K = (n) => P.cols.find((c) => c.name === n).key, pk = this.rowKey(r), L = this.plData().filter((x) => x[K('분류')] === r[K('분류')] && x.status === '할 일'), G = this.optClr('초록') || ['#DDF1E3', '#1E6B3A'], dn = (x) => x[K('상태')] === '완료';
+  tcEm(r) { const P = this.PS(), K = (n) => P.cols.find((c) => c.name === n).key, pk = this.rowKey(r), L = this.plData().filter((x) => x[K('분류')] === r[K('분류')] && x.status === '할 일'), G = this.optClr('초록') || ['⟦값:초록-2⟧', '⟦값:초록-6⟧'], dn = (x) => x[K('상태')] === '완료';
     return { id: 'tdcat', pk, t: r[K('분류')] || '분류 없음', unit: '개', kinds: ['check', 'list'], rows: () => L, key: (x) => this.rowKey(x), none: '이 분류 할 일이 없습니다',
-      line: (x) => ({ t: x.name, s: [x[K('담당')], x[K('마감일')] ? '마감 ' + x[K('마감일')] : '마감 없음', x[K('메모')]].filter(Boolean).join(' · '), b: dn(x) ? '완료' : '', bBg: G[0], bInk: G[1], dot: dn(x) ? '#1E6B3A' : '#CFCCC5' }),
-      check: { t: '상태', opts: [['완료', '#1E6B3A']], get: (x) => x[K('상태')], set: (x, v) => this.tcSet(x, v) },
+      line: (x) => ({ t: x.name, s: [x[K('담당')], x[K('마감일')] ? '마감 ' + x[K('마감일')] : '마감 없음', x[K('메모')]].filter(Boolean).join(' · '), b: dn(x) ? '완료' : '', bBg: G[0], bInk: G[1], dot: dn(x) ? '⟦값:초록-6⟧' : '⟦값:회색-3⟧' }),
+      check: { t: '상태', opts: [['완료', '⟦값:초록-6⟧']], get: (x) => x[K('상태')], set: (x, v) => this.tcSet(x, v) },
       detail: (x) => [['할 일', x.name], ['분류', x[K('분류')]], ['맡은 사람', x[K('담당')]], ['마감', x[K('마감일')] || '마감 없음'], ['메모', x[K('메모')]]], perm: { add: false, edit: true } }; }
