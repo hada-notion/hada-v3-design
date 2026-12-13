@@ -60,5 +60,23 @@ const c07 = card("07", "쓰는 곳 · 아직 코드에 안 들어간 것", "이 
   "칩 M/S · 청록 11색은 코드에 있음(9725b01b). 아직 코드에 없음: 점(넷째 값) · 목록 창 한 벌 · 메타 줄 한 단계 · 명세 hex → 이름 · 색 창 껍데기 통일 — 코드 단계는 공용 표 구역 직렬 순서로.",
   tbl(["부품", "코드 지금", "상태"], [["옵션 칩 M · S", "있음(9725b01b)", "시트 = 코드"], ["팔레트 11색", "있음(OPTPAL)", "시트가 코드를 읽음"], ["옵션 색 창", "폭 200 · z 1200", "껍데기 · z 통일 대기"], ["옵션 목록 창", "세 벌(320 · 280 · 240)", "한 벌 대기"], ["메타 줄", "회색 4가지", "한 단계 대기"], ["점(넷째 값)", "없음", "체크 세 값만 확정"]], [180, 220, 240]), true);
 
-L.fs.writeFileSync(process.argv[2], page("C-P40 · 옵션 칩 · 색 창 · 목록 창 · 메타 줄", "C-P40 · 옵션 부품", "표 · 체크 · 카드 · 차트 · 캘린더가 같이 쓰는 옵션 값 모양: 팔레트 · 칩 크기 · 색 창 · 목록 창 · 메타 줄. 값은 코드와 같음.", [c01, c02, c03, c04, c05, c06, c07].join("")));
+// ---------- 08 · 09 쓰는 곳 · 입력 값 규격 (sheet-tail.cjs) ----------
+const T = require("./sheet-tail.cjs");
+const tl = T.tail({ id: "C-P40", no: ["08", "09"], title: "옵션 칩 · 팔레트 · 색 창 · 메타 줄",
+  sources: ["tools/menus/parts/opt-lib.js — optChipCss(sz) (칩 모양 M · S)", "tools/menus/parts/val-lib.js — valChip · valOpt · valDot · valTag (칩 · 상태 점 · 꼬리표)", "tools/menus/parts/core/04-js.txt — OPTPAL0 · OPTPAL(옵션 색 팔레트) · optChip(색을 얻는 한 길)", "tools/menus/parts/core/05-js.txt — optClr(이름 → [바탕, 글자]) · optBy", "tools/menus/parts/chartfeed-lib.js — chPAL(차트 막대 색 짝)", "tools/menus/parts/aside-lib.js · core/02-markup.txt — 하단 메타 ah.mt1 · ah.mt2 (meta(r))"],
+  check: ["menus/parts/opt-lib.js", "menus/parts/val-lib.js", "menus/parts/chartfeed-lib.js", "menus/parts/aside-lib.js", "menus/parts/core/04-js.txt", "menus/parts/core/05-js.txt", "menus/parts/core/02-markup.txt"].map((f) => ({ file: "tools/" + f })),
+  note: "그림의 색 · 크기는 optChipCss가 정함(시트가 lib-bridge로 그 함수를 그대로 부름). 팔레트 값 원본 = 엔진 OPTPAL0(서버 고정 10색 + 청록) — 시트는 project/Screens.dc.html에서 읽어 옴. 점 색(6번째 칸)은 이제 코드에 모든 색이 있음(시트 카드 01 · 07 '점은 세 색만 확정'과 다름 — 특이점).",
+  vals: [
+    ["sz", "글", "\"M\" | \"S\"", "optChipCss(sz) — M(기본) 높이 24 · 좌우 8 · 모서리 6 · 12px/600 · S 높이 20 · 좌우 6 · 모서리 5 · 11px/600. 템플릿은 chipM · chipS(optMVals가 넣음)를 style 앞에 붙임"],
+    ["OPTPAL0 줄", "목록", "[\"orange\", \"주황색\", 바탕, 글자, \"주황\", 점]", "팔레트 한 줄 6칸 = [저장 키, 색 창 이름, 바탕, 글자, 명세 짧은 이름, 점 색]. 명세는 hex가 아니라 짧은 이름으로 적고 optClr(이름)이 [바탕, 글자]를 줌"],
+    ["n", "글", "\"주황\"", "optClr(n) — 색 이름 하나 → [바탕, 글자] (없으면 null)"],
+    ["col · v · orig", "글 · 글 · 쌍", "\"상태\" · \"재원\" · [바탕, 글자]", "optChip(col, v, orig) — 칩 색을 얻는 한 길: ⋯에서 고른 색(hada-v3-optc) → 데이터 색(hada-v3-opt) → 열 명세 색 orig → 기본 회색"],
+    ["text · c", "글 · 쌍", "\"재원\" · [바탕, 글자]", "valChip(text, c) — 값 칩. c 없으면 기본 회색 쌍"],
+    ["a · t · r", "글 · 글 · 줄", "\"상태\" · \"재원\"", "valOpt(a, t, r) — 옵션 칸 값 칩(색이 없으면 null = 글자로 그림)"],
+    ["text · color", "글", "\"진행\"", "valDot(text, color) — 상태 점. color가 뜻(진행 · 대기 · 문제 · 끝)이면 고정 4색, 아니면 그 색 점"],
+    ["text · tone", "글", "\"주의\"", "valTag(text, tone) — 꼬리표. tone = 보통 · 강조(학원 색) · 주의 · 문제"],
+    ["chPAL 줄", "목록", "[\"파랑\", 막대 색]", "차트 막대 색 10개 [이름, 막대 색] — 같은 이름의 칩 계열과 짝(저장 번호 0~9 순서 고정)"],
+    ["meta(r)", "묶음", "{ cb, ca, ub, ua }", "하단 메타 줄 — 생성자 · 생성일시 · 최종 편집자 · 최종 편집일시. 있으면 모든 탭 아래 고정(ah.mt1 · ah.mt2), 없으면 줄 없음. 글 꼴은 부품이 아니라 보내는 쪽이 만듦"],
+  ] });
+L.fs.writeFileSync(process.argv[2], page("C-P40 · 옵션 칩 · 색 창 · 목록 창 · 메타 줄", "C-P40 · 옵션 부품", "표 · 체크 · 카드 · 차트 · 캘린더가 같이 쓰는 옵션 값 모양: 팔레트 · 칩 크기 · 색 창 · 목록 창 · 메타 줄. 값은 코드와 같음.", [c01, c02, c03, c04, c05, c06, c07, tl].join("\n")));
 console.log("ok");

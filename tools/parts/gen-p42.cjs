@@ -44,5 +44,24 @@ const c03 = card("03", "규칙 · 명세 칸 · 쓰는 곳", "코드는 공용 �
     ["루틴 체크 · 선택지 목록 — 같은 줄 모양으로", "후보(대표 261212 \"루틴 체크에서도 활용\") — 쓸 때 명세에 pill 한 줄"],
   ], [420, 300]));
 
-L.fs.writeFileSync(process.argv[2], page("C-P42 · 값 목록 줄", "C-P42 · 값 목록 줄", "손잡이 · 색 칩 · 이름 · 체크(사용) · ×(삭제) · 기본값 잠금 · 아래 추가 줄. 옵션 값 보조창에서 시작해 루틴 체크 등에서 다시 씀.", [c01, c02, c03].join("")));
+// ---------- 04 · 05 쓰는 곳 · 입력 값 규격 (sheet-tail.cjs) ----------
+const T = require("./sheet-tail.cjs");
+const tl = T.tail({ id: "C-P42", no: ["04", "05"], title: "값 목록 줄 — 공용 반복행 edit 명세의 pill 옵션",
+  sources: ["tools/menus/parts/card-lib.js — 공용 반복행 em.edit 구역(pill · drag · reorder · blank)", "tools/parts/tpl/aside-embed.html — 줄 마크업({{r.pillOn}} · {{r.lockOn}} · {{r.plDg}} …, table-sync로 모든 화면에 복사)", "tools/menus/parts/chartfeed-lib.js — 줄 끌어 옮기기 chRanks 재사용"],
+  check: ["menus/parts/card-lib.js", "menus/parts/chartfeed-lib.js", "parts/tpl/aside-embed.html"].map((f) => ({ file: "tools/" + f })),
+  note: "화면은 명세 edit 한 줄(옵션 플래그 pill)로 값 목록 줄을 켬 — 새 부품이 아니라 공용 반복행의 한 모드. pill이 없는 다른 줄 편집(클래스 시간표 · 상담 반복행)은 기존 동작 그대로.",
+  vals: [
+    ["pill.on", "함수", "(줄) => true", "사용 중 여부 — 거짓이면 칩이 흐리고 ✓가 회색(올릴 때만 보임)"],
+    ["pill.clr", "함수", "(줄) => [바탕, 글자]", "칩 색 [바탕, 글자]. 없으면 기본 회색 칩"],
+    ["pill.clrName", "함수", "(줄) => \"주황\"", "색 창에서 체크할 색 이름"],
+    ["pill.delAsk", "함수", "(줄, 번호) => …", "× 누름 — 삭제 확인 창을 띄움"],
+    ["pill.lock", "함수", "(줄) => true", "기본값 줄이면 true — × 대신 잠금 표시(삭제 불가)"],
+    ["pill.label", "글", "\"색\"", "색 창 위에 보일 글"],
+    ["pill.cfix", "함수", "(줄) => \"…\"", "글자를 돌려주면 색을 다른 곳이 정함 — 색 창이 팔레트 대신 '이 색은 …이 정합니다'를 보임"],
+    ["pill.noAdd · pill.noName", "참 · 거짓", "true", "noAdd = 맨 아래 ＋ 값 추가 줄 숨김, noName = … 창에 이름 칸 없음(색만) — 값이 서버 고정인 옵션(성별)에 lock과 함께"],
+    ["drag", "참 · 거짓", "true", "줄 끌어 옮기기 — pill이면 줄 전체가 손잡이(4px 넘게 움직이면 끌림), 아니면 왼쪽 ⋮⋮. 고정 값은 자동으로 꺼짐"],
+    ["reorder", "함수", "(줄 목록) => …", "끌어 옮긴 뒤 저장(없으면 set) — 놓는 자리에서 순번을 1..n으로 다시 매김. 이름 변경 감지 같은 부작용을 피할 때 씀"],
+    ["blank", "함수", "(줄들) => ({ … })", "새 줄 기본값. 추가 줄에서 쓴 이름 · 색 · 사용이 덮어씀"],
+  ] });
+L.fs.writeFileSync(process.argv[2], page("C-P42 · 값 목록 줄", "C-P42 · 값 목록 줄", "손잡이 · 색 칩 · 이름 · 체크(사용) · ×(삭제) · 기본값 잠금 · 아래 추가 줄. 옵션 값 보조창에서 시작해 루틴 체크 등에서 다시 씀.", [c01, c02, c03, tl].join("\n")));
 console.log("ok");

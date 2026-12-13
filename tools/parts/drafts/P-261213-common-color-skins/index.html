@@ -1,0 +1,164 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>학원 색 스킨 시안</title><style>
+:root{--bg:#F6F7F9;--ink:#1F2328;--mute:#6B7280;--line:#E3E6EA}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 16px}
+h1{font-size:20px;margin:0 0 4px} .lead{color:var(--mute);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}
+.card header{display:flex;gap:8px;align-items:center;margin-bottom:8px} .note{color:var(--mute);font-size:12px}
+.pass{margin-left:auto;font-size:12px;padding:1px 8px;border-radius:6px} .ok{background:#E7F5EC;color:#1E6B3A} .no{background:#FDECEC;color:#A12A2A}
+.sw{font-size:12px;color:var(--mute);display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-bottom:10px}
+.sw i{width:14px;height:14px;border-radius:3px;display:inline-block;border:1px solid rgba(0,0,0,.08)}
+.app{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+nav{width:72px;background:#FAFBFC;border-right:1px solid var(--line);padding:8px 6px}
+.mi{padding:6px 8px;border-radius:6px;font-size:13px;margin-bottom:2px} .mi.sel{background:var(--soft);color:var(--acc);font-weight:600}
+main{flex:1;padding:10px;min-width:0}
+.tabs{display:flex;gap:14px;border-bottom:1px solid var(--line);margin-bottom:8px;font-size:13px}
+.tab{padding:4px 0;color:var(--mute)} .tab.on{color:var(--acc);border-bottom:2px solid var(--acc);font-weight:600}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+input{width:80px;font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--line);border-radius:6px}
+input.focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--soft);outline:none}
+.b{font:inherit;font-size:13px;padding:4px 10px;border-radius:6px;cursor:pointer}
+.fill{background:var(--acc);color:var(--on);border:1px solid var(--acc)} .fill:hover{background:var(--press)}
+.line{background:#fff;color:var(--acc);border:1px solid var(--acc)} .text{background:none;border:0;color:var(--acc);padding:4px 2px}
+table{width:100%;border-collapse:collapse;font-size:13px} th{text-align:left;color:var(--mute);font-weight:500;border-bottom:1px solid var(--line);padding:4px}
+td{padding:5px 4px;border-bottom:1px solid #F0F2F4} tr.row-sel td{background:var(--soft)}
+.ck{display:inline-block;width:14px;height:14px;border:1px solid #C4C9D0;border-radius:3px;font-size:10px;line-height:14px;text-align:center;color:#fff}
+.ck.on{background:var(--acc);border-color:var(--acc)}
+.chip{font-size:12px;padding:1px 6px;border-radius:4px} .chip.opt{background:#E1EAFB;color:#2349A3} .chip.st{background:#FDECEC;color:#A12A2A}
+.lk{font-size:12px;margin:8px 0 0;color:var(--mute)} .lk a{color:var(--acc);text-decoration:underline}
+.nums{font-size:11px;color:var(--mute);margin-top:8px}
+@media (max-width:420px){.grid{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>학원 색 스킨 시안 · 후보 8벌</h1>
+<p class="lead">학원이 하나를 고르면 단추·선택·포커스·링크가 같이 바뀝니다. 오른쪽 칩 '확정'(옵션 파랑)·'미납'(상태)은 스킨에서 빠지는 색이라 모든 시안에서 그대로입니다. 대비 기준: 네 쌍 모두 4.5 이상. 기획 시안이며 최종 값은 2-1 값·부품이 정합니다.</p>
+<div class="grid">
+<section class="card" style="--acc:#2F4FA8;--soft:#E6EAF5;--press:#27418A;--on:#FFFFFF">
+ <header><b>하다 파랑</b><span class="note">지금 기본</span><span class="pass ok">대비 통과</span></header>
+ <div class="sw"><i style="background:#2F4FA8"></i>강조 #2F4FA8<i style="background:#E6EAF5"></i>연함 #E6EAF5<i style="background:#27418A"></i>누름 #27418A</div>
+ <div class="app">
+  <nav><div class="mi">홈</div><div class="mi sel">학생</div><div class="mi">클래스</div><div class="mi">수업</div></nav>
+  <main>
+   <div class="tabs"><span class="tab on">재원생</span><span class="tab">퇴원생</span><span class="tab">학생현황</span></div>
+   <div class="tools"><input value="김하나" class="focus"><button class="b fill">추가</button><button class="b line">내보내기</button><button class="b text">필터 초기화</button></div>
+   <table><tr><th></th><th>이름</th><th>클래스</th><th>상태</th></tr>
+    <tr><td><span class="ck on">✓</span></td><td>예시학생1</td><td>중2 수학 A</td><td><span class="chip opt">확정</span></td></tr>
+    <tr class="row-sel"><td><span class="ck on">✓</span></td><td>예시학생2</td><td>중3 영어 B</td><td><span class="chip st">미납</span></td></tr>
+    <tr><td><span class="ck"></span></td><td>예시학생3</td><td>고1 국어</td><td><span class="chip opt">확정</span></td></tr></table>
+   <p class="lk">자세히 보기는 <a>학생 보조창</a>에서</p>
+  </main></div>
+ <div class="nums">흰 바탕 7.5 · 연함 위 6.2 · 흰 글자 7.5 · 누름+흰 글자 9.5</div>
+</section>
+<section class="card" style="--acc:#2F5FD0;--soft:#E6ECF9;--press:#274EAB;--on:#FFFFFF">
+ <header><b>하늘</b><span class="note">틀 후보</span><span class="pass ok">대비 통과</span></header>
+ <div class="sw"><i style="background:#2F5FD0"></i>강조 #2F5FD0<i style="background:#E6ECF9"></i>연함 #E6ECF9<i style="background:#274EAB"></i>누름 #274EAB</div>
+ <div class="app">
+  <nav><div class="mi">홈</div><div class="mi sel">학생</div><div class="mi">클래스</div><div class="mi">수업</div></nav>
+  <main>
+   <div class="tabs"><span class="tab on">재원생</span><span class="tab">퇴원생</span><span class="tab">학생현황</span></div>
+   <div class="tools"><input value="김하나" class="focus"><button class="b fill">추가</button><button class="b line">내보내기</button><button class="b text">필터 초기화</button></div>
+   <table><tr><th></th><th>이름</th><th>클래스</th><th>상태</th></tr>
+    <tr><td><span class="ck on">✓</span></td><td>예시학생1</td><td>중2 수학 A</td><td><span class="chip opt">확정</span></td></tr>
+    <tr class="row-sel"><td><span class="ck on">✓</span></td><td>예시학생2</td><td>중3 영어 B</td><td><span class="chip st">미납</span></td></tr>
+    <tr><td><span class="ck"></span></td><td>예시학생3</td><td>고1 국어</td><td><span class="chip opt">확정</span></td></tr></table>
+   <p class="lk">자세히 보기는 <a>학생 보조창</a>에서</p>
+  </main></div>
+ <div class="nums">흰 바탕 5.7 · 연함 위 4.8 · 흰 글자 5.7 · 누름+흰 글자 7.6</div>
+</section>
+<section class="card" style="--acc:#1F6F6A;--soft:#E4EEED;--press:#195B57;--on:#FFFFFF">
+ <header><b>청록</b><span class="note">틀 후보</span><span class="pass ok">대비 통과</span></header>
+ <div class="sw"><i style="background:#1F6F6A"></i>강조 #1F6F6A<i style="background:#E4EEED"></i>연함 #E4EEED<i style="background:#195B57"></i>누름 #195B57</div>
+ <div class="app">
+  <nav><div class="mi">홈</div><div class="mi sel">학생</div><div class="mi">클래스</div><div class="mi">수업</div></nav>
+  <main>
+   <div class="tabs"><span class="tab on">재원생</span><span class="tab">퇴원생</span><span class="tab">학생현황</span></div>
+   <div class="tools"><input value="김하나" class="focus"><button class="b fill">추가</button><button class="b line">내보내기</button><button class="b text">필터 초기화</button></div>
+   <table><tr><th></th><th>이름</th><th>클래스</th><th>상태</th></tr>
+    <tr><td><span class="ck on">✓</span></td><td>예시학생1</td><td>중2 수학 A</td><td><span class="chip opt">확정</span></td></tr>
+    <tr class="row-sel"><td><span class="ck on">✓</span></td><td>예시학생2</td><td>중3 영어 B</td><td><span class="chip st">미납</span></td></tr>
+    <tr><td><span class="ck"></span></td><td>예시학생3</td><td>고1 국어</td><td><span class="chip opt">확정</span></td></tr></table>
+   <p class="lk">자세히 보기는 <a>학생 보조창</a>에서</p>
+  </main></div>
+ <div class="nums">흰 바탕 5.9 · 연함 위 5.0 · 흰 글자 5.9 · 누름+흰 글자 7.8</div>
+</section>
+<section class="card" style="--acc:#2E6B3A;--soft:#E6EDE7;--press:#265830;--on:#FFFFFF">
+ <header><b>숲</b><span class="pass ok">대비 통과</span></header>
+ <div class="sw"><i style="background:#2E6B3A"></i>강조 #2E6B3A<i style="background:#E6EDE7"></i>연함 #E6EDE7<i style="background:#265830"></i>누름 #265830</div>
+ <div class="app">
+  <nav><div class="mi">홈</div><div class="mi sel">학생</div><div class="mi">클래스</div><div class="mi">수업</div></nav>
+  <main>
+   <div class="tabs"><span class="tab on">재원생</span><span class="tab">퇴원생</span><span class="tab">학생현황</span></div>
+   <div class="tools"><input value="김하나" class="focus"><button class="b fill">추가</button><button class="b line">내보내기</button><button class="b text">필터 초기화</button></div>
+   <table><tr><th></th><th>이름</th><th>클래스</th><th>상태</th></tr>
+    <tr><td><span class="ck on">✓</span></td><td>예시학생1</td><td>중2 수학 A</td><td><span class="chip opt">확정</span></td></tr>
+    <tr class="row-sel"><td><span class="ck on">✓</span></td><td>예시학생2</td><td>중3 영어 B</td><td><span class="chip st">미납</span></td></tr>
+    <tr><td><span class="ck"></span></td><td>예시학생3</td><td>고1 국어</td><td><span class="chip opt">확정</span></td></tr></table>
+   <p class="lk">자세히 보기는 <a>학생 보조창</a>에서</p>
+  </main></div>
+ <div class="nums">흰 바탕 6.4 · 연함 위 5.4 · 흰 글자 6.4 · 누름+흰 글자 8.3</div>
+</section>
+<section class="card" style="--acc:#7A3FB0;--soft:#EFE8F6;--press:#643490;--on:#FFFFFF">
+ <header><b>보라</b><span class="note">틀 후보</span><span class="pass ok">대비 통과</span></header>
+ <div class="sw"><i style="background:#7A3FB0"></i>강조 #7A3FB0<i style="background:#EFE8F6"></i>연함 #EFE8F6<i style="background:#643490"></i>누름 #643490</div>
+ <div class="app">
+  <nav><div class="mi">홈</div><div class="mi sel">학생</div><div class="mi">클래스</div><div class="mi">수업</div></nav>
+  <main>
+   <div class="tabs"><span class="tab on">재원생</span><span class="tab">퇴원생</span><span class="tab">학생현황</span></div>
+   <div class="tools"><input value="김하나" class="focus"><button class="b fill">추가</button><button class="b line">내보내기</button><button class="b text">필터 초기화</button></div>
+   <table><tr><th></th><th>이름</th><th>클래스</th><th>상태</th></tr>
+    <tr><td><span class="ck on">✓</span></td><td>예시학생1</td><td>중2 수학 A</td><td><span class="chip opt">확정</span></td></tr>
+    <tr class="row-sel"><td><span class="ck on">✓</span></td><td>예시학생2</td><td>중3 영어 B</td><td><span class="chip st">미납</span></td></tr>
+    <tr><td><span class="ck"></span></td><td>예시학생3</td><td>고1 국어</td><td><span class="chip opt">확정</span></td></tr></table>
+   <p class="lk">자세히 보기는 <a>학생 보조창</a>에서</p>
+  </main></div>
+ <div class="nums">흰 바탕 6.6 · 연함 위 5.5 · 흰 글자 6.6 · 누름+흰 글자 8.6</div>
+</section>
+<section class="card" style="--acc:#9B2F6B;--soft:#F3E6ED;--press:#7F2758;--on:#FFFFFF">
+ <header><b>자주</b><span class="pass ok">대비 통과</span></header>
+ <div class="sw"><i style="background:#9B2F6B"></i>강조 #9B2F6B<i style="background:#F3E6ED"></i>연함 #F3E6ED<i style="background:#7F2758"></i>누름 #7F2758</div>
+ <div class="app">
+  <nav><div class="mi">홈</div><div class="mi sel">학생</div><div class="mi">클래스</div><div class="mi">수업</div></nav>
+  <main>
+   <div class="tabs"><span class="tab on">재원생</span><span class="tab">퇴원생</span><span class="tab">학생현황</span></div>
+   <div class="tools"><input value="김하나" class="focus"><button class="b fill">추가</button><button class="b line">내보내기</button><button class="b text">필터 초기화</button></div>
+   <table><tr><th></th><th>이름</th><th>클래스</th><th>상태</th></tr>
+    <tr><td><span class="ck on">✓</span></td><td>예시학생1</td><td>중2 수학 A</td><td><span class="chip opt">확정</span></td></tr>
+    <tr class="row-sel"><td><span class="ck on">✓</span></td><td>예시학생2</td><td>중3 영어 B</td><td><span class="chip st">미납</span></td></tr>
+    <tr><td><span class="ck"></span></td><td>예시학생3</td><td>고1 국어</td><td><span class="chip opt">확정</span></td></tr></table>
+   <p class="lk">자세히 보기는 <a>학생 보조창</a>에서</p>
+  </main></div>
+ <div class="nums">흰 바탕 7.0 · 연함 위 5.8 · 흰 글자 7.0 · 누름+흰 글자 9.0</div>
+</section>
+<section class="card" style="--acc:#283A6E;--soft:#E5E7EE;--press:#21305A;--on:#FFFFFF">
+ <header><b>남색</b><span class="pass ok">대비 통과</span></header>
+ <div class="sw"><i style="background:#283A6E"></i>강조 #283A6E<i style="background:#E5E7EE"></i>연함 #E5E7EE<i style="background:#21305A"></i>누름 #21305A</div>
+ <div class="app">
+  <nav><div class="mi">홈</div><div class="mi sel">학생</div><div class="mi">클래스</div><div class="mi">수업</div></nav>
+  <main>
+   <div class="tabs"><span class="tab on">재원생</span><span class="tab">퇴원생</span><span class="tab">학생현황</span></div>
+   <div class="tools"><input value="김하나" class="focus"><button class="b fill">추가</button><button class="b line">내보내기</button><button class="b text">필터 초기화</button></div>
+   <table><tr><th></th><th>이름</th><th>클래스</th><th>상태</th></tr>
+    <tr><td><span class="ck on">✓</span></td><td>예시학생1</td><td>중2 수학 A</td><td><span class="chip opt">확정</span></td></tr>
+    <tr class="row-sel"><td><span class="ck on">✓</span></td><td>예시학생2</td><td>중3 영어 B</td><td><span class="chip st">미납</span></td></tr>
+    <tr><td><span class="ck"></span></td><td>예시학생3</td><td>고1 국어</td><td><span class="chip opt">확정</span></td></tr></table>
+   <p class="lk">자세히 보기는 <a>학생 보조창</a>에서</p>
+  </main></div>
+ <div class="nums">흰 바탕 10.9 · 연함 위 8.8 · 흰 글자 10.9 · 누름+흰 글자 12.8</div>
+</section>
+<section class="card" style="--acc:#3A3F47;--soft:#E7E8E9;--press:#30343A;--on:#FFFFFF">
+ <header><b>먹색</b><span class="pass ok">대비 통과</span></header>
+ <div class="sw"><i style="background:#3A3F47"></i>강조 #3A3F47<i style="background:#E7E8E9"></i>연함 #E7E8E9<i style="background:#30343A"></i>누름 #30343A</div>
+ <div class="app">
+  <nav><div class="mi">홈</div><div class="mi sel">학생</div><div class="mi">클래스</div><div class="mi">수업</div></nav>
+  <main>
+   <div class="tabs"><span class="tab on">재원생</span><span class="tab">퇴원생</span><span class="tab">학생현황</span></div>
+   <div class="tools"><input value="김하나" class="focus"><button class="b fill">추가</button><button class="b line">내보내기</button><button class="b text">필터 초기화</button></div>
+   <table><tr><th></th><th>이름</th><th>클래스</th><th>상태</th></tr>
+    <tr><td><span class="ck on">✓</span></td><td>예시학생1</td><td>중2 수학 A</td><td><span class="chip opt">확정</span></td></tr>
+    <tr class="row-sel"><td><span class="ck on">✓</span></td><td>예시학생2</td><td>중3 영어 B</td><td><span class="chip st">미납</span></td></tr>
+    <tr><td><span class="ck"></span></td><td>예시학생3</td><td>고1 국어</td><td><span class="chip opt">확정</span></td></tr></table>
+   <p class="lk">자세히 보기는 <a>학생 보조창</a>에서</p>
+  </main></div>
+ <div class="nums">흰 바탕 10.6 · 연함 위 8.6 · 흰 글자 10.6 · 누름+흰 글자 12.5</div>
+</section></div></div></body></html>

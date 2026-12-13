@@ -99,5 +99,24 @@ const c06 = card("06", "어디서 뗐나", "정리 기록.", "WorkParts1(C-P09) 
     ["발송 버튼", "없음", "버튼 + 현황 줄 4상태(관리 앱 수업 안내 그대로)"],
   ], [90, 180, 260]));
 
-L.fs.writeFileSync(process.argv[2], page("C-P23 · 알림톡 미리보기 · 발송 결과", "C-P23 · 알림톡 — 미리보기 · 발송 확인 · 결과 줄", "학부모 알림톡을 보내는 모든 곳의 공용 부품. 대상 고르기는 C-P22, 토스트는 C-P0B. 발송은 담당자가 확인 창 버튼을 눌러야만(예약·자동 없음). 예시 이름·번호만 사용.", [c01, c02, c03, c04, c05, c06].join("\n"), process.argv[3] || 3000));
+const T = require("./sheet-tail.cjs");
+const tl = T.tail({ id: "C-P23", no: ["07", "08"], title: "asSendBtn(s) — 발송 확인 창 · 결과",
+  sources: ["tools/menus/parts/aside-lib.js — asSendBtn(s): 발송 확인 창 선언(받는 사람 · 경고 줄 · 보내기 · 이력 쓰기)", "tools/menus/report/send-lib.js — rpBulk · rpSendWrap(줄 · 일괄 막대에 붙이기) · rpNotifOn(설정 알림 스위치 읽기)", "tools/menus/parts/core/03-js.txt — sendLogRead · sendLogAdd(발송 이력 hada-v3-sendlog)", "tools/menus/settings/notif-extra.cjs — 알림톡 템플릿 목록(이름 · 구분 · 코드 · 본문 첫 줄)"],
+  check: [{ file: "tools/menus/parts/aside-lib.js" }, { file: "tools/menus/report/send-lib.js" }, { file: "tools/menus/parts/core/03-js.txt" }],
+  notAvail: ["01 카카오 말풍선 미리보기(채워진 값 파랑 바탕 · 빈 값 '값 없음') · 03 결과 줄 6상태(보내는 중 · 결과 미확인 …) · 04 '실패만 재발송' 팝오버 · 05 현황 줄 — 앱에 이 모양을 그리는 부품 없음. 앱의 발송 확인 창은 받는 사람 목록 + 보낼 내용 글 + 경고 줄만(시험 모드: 실제로 안 보냄). 결과 6상태 이름은 이 장 규칙이고 앱 근거 없음"],
+  note: "그림 중 앱에 있는 것은 02 발송 확인 창의 뼈대. 값은 asSendBtn의 인자 s와 받는 사람 한 줄 to[] 항목.",
+  vals: [
+    ["kind", "글", "\"알림톡\"", "발송 구분. 확인 창 제목 '‹kind› 게시' · 발송 이력 거르기에 씀"],
+    ["to", "목록", "[{ name:\"예시 학생\", tel:\"010-0000-0021\", body:\"…\" }]", "받는 사람들. name 이름 · tel 연락처(없으면 '연락처 없음' 경고 · 실패로 표시) · body 그 사람 글 · source 보낸 곳 이름 · warn 부르는 쪽 경고 글 · block 막음 사유(보내지 않음)"],
+    ["body", "글", "\"보낼 내용\"", "모두에게 같은 글(받는 사람 body가 있으면 그 사람 글이 먼저). 둘 다 비면 '보낼 내용이 아직 비어 있습니다'로 막힘"],
+    ["max", "숫자", "100", "한 번에 보낼 최대 건수(기본 50). 넘으면 '나머지 ○건은 한 번 더' 경고 줄"],
+    ["label · off · enabled", "글 · 참거짓", "label \"알림톡 발송\" · enabled false", "단추 글 · 막는 이유 글(있으면 단추 막힘) · false면 '알림톡 설정이 꺼져 있음…'으로 막힘(설정 알림 스위치 rpNotifOn)"],
+    ["test", "참거짓", "true", "시험 모드(기본 참): 실제로 안 보내고 이력에 '시험'으로 남김"],
+    ["source", "글", "\"리포트\"", "보낸 곳 이름(받는 사람마다 다르면 to[].source). 같은 곳 · 같은 사람에게 이미 보낸 기록이 있으면 '이미 발송' 경고"],
+    ["sendOne(x, ctx)", "함수", "(x, ctx) => ({ ok:true } | { ok:false, why:'받는 번호 오류' })", "서버 연결 때 한 사람 보내기. 없으면 tel 있으면 성공 · 없으면 '연락처 없음' 실패. 결과 { ok, why, res }"],
+    ["onSent(res)", "함수", "(res) => … res.sent", "끝난 뒤 부르는 쪽 저장(성공한 받는 사람 목록 res.sent). 일괄 막대는 rpBulk(label, can, mk, done)가 이 값을 만듦"],
+    ["발송 이력 한 줄", "묶음", "{ at, kind, to, source, state:'발송 완료', test, by, req }", "sendLogAdd가 hada-v3-sendlog에 씀(최근 500건). 발송 이력 화면이 같이 읽음"],
+  ] });
+
+L.fs.writeFileSync(process.argv[2], page("C-P23 · 알림톡 미리보기 · 발송 결과", "C-P23 · 알림톡 — 미리보기 · 발송 확인 · 결과 줄", "학부모 알림톡을 보내는 모든 곳의 공용 부품. 대상 고르기는 C-P22, 토스트는 C-P0B. 발송은 담당자가 확인 창 버튼을 눌러야만(예약·자동 없음). 예시 이름·번호만 사용.", [c01, c02, c03, c04, c05, c06, tl].join("\n"), process.argv[3] || 3000));
 console.log("ok");

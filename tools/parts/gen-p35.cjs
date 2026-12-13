@@ -107,5 +107,23 @@ const c07 = card("07", "원본 · 쓰는 곳", "저장소 hada-notion/hada-v3-de
     ["b7c4530", "숫자 오르기 중 앱이 값을 바꾸면 앱 값 그대로, 떠나는 화면 움직임 끝냄", "tools/motion.js"],
   ], [90, 820, 500])}</div>` + note("값은 모두 예시 없이 코드 값 그대로(길이 ms · 이징 · 거리 px · 크기 배율)."), true);
 
-L.fs.writeFileSync(process.argv[2], page("C-P35 · 움직임 - 길이·세기", "C-P35 · 움직임 - 길이 · 세기", "앱 움직임 층(tools/motion.js)을 한눈에: 움직임 종류마다 이름 · 쓰는 곳 · 길이(ms) · 세기(이징 · 거리 · 크기). 사람이 눌렀을 때만 움직이고, 줄이기 설정이면 모두 끔.", [c01, c02, c03, c04, c05, c06, c07].join("\n"), process.argv[3] || 4000));
+const TL = require("./sheet-tail.cjs");
+const tl = TL.tail({ id: "C-P35", no: ["08", "09"], title: "움직임 층(motion.js)이 읽는 값 — 스위치 · 이름표 · 이징",
+  sources: ["tools/motion.js — 앱 움직임 층(화면마다 · 입구에 build-app.cjs가 한 번 끼워 넣음)"],
+  check: [{ file: "tools/motion.js" }],
+  note: "움직임 층은 함수를 부르는 부품이 아니라 화면 바깥에서 붙는 한 덩이 — 받는 '입력'은 끄는 스위치 · 요소에 붙이는 표시(data-…) · 맨 위에서 한 번 정한 이징 이름뿐. 화면 코드는 값을 넘기지 않음.",
+  vals: [
+    ["prefers-reduced-motion", "브라우저 설정", "reduce", "켜져 있으면 움직임 층 전체를 끔(아무것도 붙이지 않음). Web Animations(Element.animate)를 못 쓰는 브라우저도 끔"],
+    ["hada-v3-motion", "저장소 값", "\"off\"", "브라우저 저장소 localStorage 키. 값이 off면 전체 끔"],
+    ["data-nomotion", "요소 표시", "<div data-nomotion>", "이 표시가 붙은 요소 안은 건드리지 않음. 로그인 전 문 안쪽(#gate)도 같음"],
+    ["data-press", "요소 표시", "data-press=\"1\"", "손가락 커서만 있는 요소(button · a 아님)에 마우스가 올라올 때 층이 붙임 — 누르기 · 호버 전환을 탐. 직접 붙이면 같은 효과"],
+    ["data-on", "요소 표시", "data-on=\"true\"", "켜짐 표시. 켜질 때 '체크 톡' 움직임. aria-checked · checked도 같음"],
+    ["aria-selected", "요소 표시", "aria-selected=\"true\"", "탭이 켜지면 탭 줄 아래 본문이 올라오며 나타남"],
+    ["data-tabl", "요소 표시", "data-tabl", "표 칸 영역 표시 — 탭 안 넓은 블록 갈음 움직임에서 제외됨"],
+    ["data-pgwrap", "요소 표시", "data-pgwrap", "메뉴 옮김 · 탭 바꿈 때 올라오는 본문 영역 표시(없으면 화면 root 전체)"],
+    ["data-mo-grid", "문서 표시", "html[data-mo-grid]", "사이드 열 폭 접힘 · 펴짐 전환 켜기(층이 서브 메뉴 · 채팅 단추를 누를 때 붙임)"],
+    ["E_OUT · E_IN · E_STD", "이징", "cubic-bezier(.16,1,.3,1)", "맨 위에서 한 번 정한 이징 이름: 들어올 때 · 나갈 때 · 고른 속도(누르기 · 열 폭 · 선). 값은 시트 06 표"],
+    ["lastAct", "내부 시각", "performance.now()", "사람이 마지막으로 누르거나 친 때. 900ms 안 · 화면이 뜬 지 500ms 뒤부터만 움직임(토스트 제외)"],
+  ] });
+L.fs.writeFileSync(process.argv[2], page("C-P35 · 움직임 - 길이·세기", "C-P35 · 움직임 - 길이 · 세기", "앱 움직임 층(tools/motion.js)을 한눈에: 움직임 종류마다 이름 · 쓰는 곳 · 길이(ms) · 세기(이징 · 거리 · 크기). 사람이 눌렀을 때만 움직이고, 줄이기 설정이면 모두 끔.", [c01, c02, c03, c04, c05, c06, c07, tl].join("\n"), process.argv[3] || 4000));
 console.log("ok");

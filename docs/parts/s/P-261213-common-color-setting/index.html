@@ -1,0 +1,74 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>학원 색 설정 시안</title><style>
+:root{--bg:#F6F7F9;--ink:#1F2328;--mute:#6B7280;--line:#E3E6EA;--acc:#2F4FA8;--soft:#E6EAF5;--press:#27418A;--on:#FFFFFF}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px;display:grid;grid-template-columns:360px 1fr;gap:16px}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}}
+h1{font-size:20px;margin:0 0 4px;grid-column:1/-1} .lead{grid-column:1/-1;color:var(--mute);margin:0 0 4px}
+.panel,.app{background:#fff;border:1px solid var(--line);border-radius:10px}
+.panel{padding:16px} .crumb{font-size:12px;color:var(--mute)} .panel h2{font-size:16px;margin:2px 0 12px}
+.lbl{font-size:13px;font-weight:600;margin:12px 0 6px}
+.sws{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sw{border:1px solid var(--line);border-radius:8px;padding:6px;cursor:pointer;text-align:center;font-size:12px;background:#fff}
+.sw i{display:block;height:22px;border-radius:5px;margin-bottom:4px}
+.sw.on{outline:2px solid var(--ink);outline-offset:1px}
+.custom{display:flex;gap:8px;align-items:center;margin-top:6px}
+.custom input[type=color]{width:40px;height:32px;border:1px solid var(--line);border-radius:6px;padding:2px;background:#fff}
+.custom input[type=text]{width:90px;font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px}
+.info{font-size:12px;color:var(--mute);margin-top:10px} .warn{font-size:12px;color:#8A4A0B;background:#FEF4E8;border-radius:6px;padding:6px 8px;margin-top:8px;display:none}
+.vals{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:10px} .vals i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:3px;border:1px solid rgba(0,0,0,.08)}
+.app{display:flex;overflow:hidden;min-height:360px}
+nav{width:110px;background:#FAFBFC;border-right:1px solid var(--line);padding:10px 8px}
+.mi{padding:7px 10px;border-radius:6px;margin-bottom:2px} .mi.sel{background:var(--soft);color:var(--acc);font-weight:600}
+main{flex:1;padding:14px;min-width:0}
+.tabs{display:flex;gap:16px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.tab{padding:6px 0;color:var(--mute)} .tab.on{color:var(--acc);border-bottom:2px solid var(--acc);font-weight:600}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tools input{width:120px;font:inherit;padding:5px 8px;border:1px solid var(--acc);border-radius:6px;box-shadow:0 0 0 3px var(--soft);outline:none}
+.b{font:inherit;padding:5px 12px;border-radius:6px;cursor:pointer}
+.fill{background:var(--acc);color:var(--on);border:1px solid var(--acc)} .fill:hover{background:var(--press);border-color:var(--press)}
+.line{background:#fff;color:var(--acc);border:1px solid var(--acc)} .text{background:none;border:0;color:var(--acc)}
+table{width:100%;border-collapse:collapse} th{text-align:left;color:var(--mute);font-weight:500;border-bottom:1px solid var(--line);padding:6px}
+td{padding:7px 6px;border-bottom:1px solid #F0F2F4} tr.sel td{background:var(--soft)}
+.ck{display:inline-block;width:15px;height:15px;border:1px solid #C4C9D0;border-radius:3px;font-size:11px;line-height:15px;text-align:center;color:var(--on)} .ck.on{background:var(--acc);border-color:var(--acc)}
+.chip{font-size:12px;padding:1px 7px;border-radius:4px} .opt{background:#E1EAFB;color:#2349A3} .st{background:#FBE3E1;color:#B4231F}
+.lk{font-size:13px;color:var(--mute);margin-top:10px} .lk a{color:var(--acc);text-decoration:underline;cursor:pointer}
+</style></head><body><div class="hb-band" style="font:13px/1.4 -apple-system,'Malgun Gothic',sans-serif;padding:8px 14px;background:#E6EAF5;border-bottom:1px solid #C9D1EA"><a href="../../#draft:P-261213-common-color-setting" target="_top" style="color:#2F4FA8;text-decoration:none;font-weight:700">← 부품 페이지 · 시안</a></div><script>if(window.parent!==window)document.querySelector(".hb-band").style.display="none"</script><div class="wrap">
+<h1>학원 색 설정 시안</h1>
+<p class="lead">왼쪽에서 고르면 오른쪽 화면 전체의 강조 자리가 같이 바뀝니다. 오른쪽 칩 '확정'(옵션 파랑)·'미납'(상태)은 학원 색과 상관없이 그대로입니다. 기획 시안입니다.</p>
+<section class="panel"><div class="crumb">설정 › 환경 설정</div><h2>학원 색</h2>
+ <div class="lbl">기본 색</div><div class="sws" id="sws"></div>
+ <div class="lbl">직접 고르기</div>
+ <div class="custom"><input type="color" id="pick" value="#2F4FA8"><input type="text" id="hex" value="#2F4FA8" maxlength="7"><span class="crumb">RGB · #코드</span></div>
+ <div class="warn" id="warn"></div>
+ <div class="vals" id="vals"></div>
+ <div class="info">단추·선택·포커스·링크가 이 색을 씁니다. 연한 바탕·누름 색은 고른 색에서 자동으로 만듭니다.</div>
+</section>
+<section class="app"><nav><div class="mi">홈</div><div class="mi sel">학생</div><div class="mi">클래스</div><div class="mi">수업</div><div class="mi">재무</div></nav>
+<main><div class="tabs"><span class="tab on">재원생</span><span class="tab">퇴원생</span><span class="tab">학생현황</span></div>
+<div class="tools"><input value="김하나"><button class="b fill">추가</button><button class="b line">내보내기</button><button class="b text">필터 초기화</button></div>
+<table><tr><th></th><th>이름</th><th>클래스</th><th>상태</th></tr>
+<tr><td><span class="ck on">✓</span></td><td>예시학생1</td><td>중2 수학 A</td><td><span class="chip opt">확정</span></td></tr>
+<tr class="sel"><td><span class="ck on">✓</span></td><td>예시학생2</td><td>중3 영어 B</td><td><span class="chip st">미납</span></td></tr>
+<tr><td><span class="ck"></span></td><td>예시학생3</td><td>고1 국어</td><td><span class="chip opt">확정</span></td></tr></table>
+<p class="lk">자세히 보기는 <a>학생 보조창</a>에서</p></main></section></div>
+<script>
+const SK=[{"n": "하다 파랑(지금)", "acc": "#2F4FA8", "soft": "#E6EAF5", "press": "#27418A"}, {"n": "기본", "acc": "#4A4842", "soft": "#EFEEEB", "press": "#3D3B36"}, {"n": "회색", "acc": "#5A5955", "soft": "#E3E2E0", "press": "#4A4946"}, {"n": "갈색", "acc": "#6B4A3A", "soft": "#EEE0DA", "press": "#583D30"}, {"n": "주황", "acc": "#8A4A0B", "soft": "#FADEC9", "press": "#713D09"}, {"n": "노랑", "acc": "#7A5A10", "soft": "#FBEFC6", "press": "#644A0D"}, {"n": "초록", "acc": "#1E6B3A", "soft": "#DDF1E3", "press": "#195830"}, {"n": "파랑", "acc": "#2349A3", "soft": "#E1EAFB", "press": "#1D3C86"}, {"n": "보라", "acc": "#5B2FA0", "soft": "#EBE2F7", "press": "#4B2783"}, {"n": "분홍", "acc": "#8A2D5C", "soft": "#F8E1EC", "press": "#71254B"}, {"n": "빨강", "acc": "#B4231F", "soft": "#FBE3E1", "press": "#941D19"}];
+const h2r=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), r2h=r=>'#'+r.map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('').toUpperCase();
+const mix=(a,b,t)=>{const A=h2r(a),B=h2r(b);return r2h(A.map((x,i)=>x*(1-t)+B[i]*t))};
+const lum=h=>{const c=h2r(h).map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const cr=(a,b)=>{const[x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05)};
+function apply(acc,soft,press,note){const R=document.documentElement.style;R.setProperty('--acc',acc);R.setProperty('--soft',soft);R.setProperty('--press',press);
+ const w=document.getElementById('warn');w.style.display=note?'block':'none';w.textContent=note||'';
+ document.getElementById('vals').innerHTML=`<span><i style="background:${acc}"></i>강조 ${acc}</span><span><i style="background:${soft}"></i>연함 ${soft}</span><span><i style="background:${press}"></i>누름 ${press}</span><span>흰 글자 대비 ${cr(acc,'#FFFFFF').toFixed(1)}</span>`;}
+function fromRGB(h){let acc=h.toUpperCase(),n=0;while(cr(acc,'#FFFFFF')<4.5&&n<40){acc=mix(acc,'#000000',.05);n++}
+ const soft=mix(acc,'#FFFFFF',.88);let note=n?`고른 색(${h.toUpperCase()})은 흰 글자가 잘 안 읽혀서 조금 진하게 맞췄습니다(${acc}).`:'';
+ apply(acc,soft,mix(acc,'#000000',.18),note);}
+const box=document.getElementById('sws');
+SK.forEach((s,i)=>{const d=document.createElement('div');d.className='sw'+(i?'':' on');d.innerHTML=`<i style="background:${s.acc}"></i>${s.n.replace('(지금)','')}`;
+ d.onclick=()=>{document.querySelectorAll('.sw').forEach(x=>x.classList.remove('on'));d.classList.add('on');apply(s.acc,s.soft,s.press,'');pick.value=s.acc.toLowerCase();hex.value=s.acc};box.appendChild(d)});
+const pick=document.getElementById('pick'),hex=document.getElementById('hex');
+pick.oninput=()=>{hex.value=pick.value.toUpperCase();document.querySelectorAll('.sw').forEach(x=>x.classList.remove('on'));fromRGB(pick.value)};
+hex.oninput=()=>{if(/^#[0-9a-fA-F]{6}$/.test(hex.value)){pick.value=hex.value.toLowerCase();document.querySelectorAll('.sw').forEach(x=>x.classList.remove('on'));fromRGB(hex.value)}};
+apply(SK[0].acc,SK[0].soft,SK[0].press,'');
+</script></body></html>
