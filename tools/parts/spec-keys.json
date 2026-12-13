@@ -71,7 +71,17 @@
   "tn",
   "unit",
   "view",
-  "xcols"
+  "xcols",
+  "note",
+  "rowsFrom",
+  "readOnly",
+  "nameAv",
+  "sumTop",
+  "variant",
+  "consultWin",
+  "enrollWin",
+  "makeupWin",
+  "sendCheckWin"
  ],
  "addConfirm": [
   "decl",
@@ -211,7 +221,18 @@
   "from",
   "to",
   "st",
-  "et"
+  "et",
+  "readOnly",
+  "norm",
+  "alias",
+  "posOnly",
+  "rule",
+  "fmt",
+  "upload",
+  "calc",
+  "roll",
+  "via",
+  "sum"
  ],
  "condChips[]": [
   "id",
@@ -309,7 +330,15 @@
   "period",
   "row",
   "set",
-  "val"
+  "val",
+  "bulk",
+  "hint",
+  "label",
+  "past",
+  "rows",
+  "states",
+  "today",
+  "w"
  ],
  "menuLinks[]": [
   "label",
@@ -376,7 +405,8 @@
   "rows",
   "status",
   "store",
-  "view"
+  "view",
+  "groupBy"
  ],
  "xcols[]": [
   "chip",
@@ -420,5 +450,104 @@
   "cols",
   "msg",
   "validate"
+ ],
+ "note": [
+  "key",
+  "noun",
+  "ph",
+  "deny",
+  "msg"
+ ],
+ "rowsFrom": [
+  "days",
+  "extra",
+  "from",
+  "join",
+  "key",
+  "row",
+  "sort"
+ ],
+ "readOnly": [
+  "go",
+  "why"
+ ],
+ "calc": [
+  "bands",
+  "below",
+  "empty",
+  "min",
+  "of",
+  "op",
+  "pct",
+  "round",
+  "unit",
+  "w"
+ ],
+ "roll": [
+  "agg",
+  "empty",
+  "fmt",
+  "from",
+  "key",
+  "unit"
+ ],
+ "via": [
+  "empty",
+  "from",
+  "key",
+  "opt"
+ ],
+ "variant[]": [
+  "chart",
+  "cols",
+  "dash",
+  "name",
+  "newRow",
+  "noun",
+  "rowsWhere",
+  "tabs",
+  "unit",
+  "view",
+  "when"
+ ],
+ "consultWin": [
+  "at0",
+  "can",
+  "kd",
+  "nm",
+  "ok",
+  "pend"
+ ],
+ "enrollWin": [
+  "can",
+  "cap",
+  "classes",
+  "mine",
+  "nm",
+  "save",
+  "slots",
+  "today"
+ ],
+ "makeupWin": [
+  "can",
+  "need",
+  "rooms",
+  "save",
+  "slots",
+  "today",
+  "tomorrow"
+ ],
+ "sendCheckWin": [
+  "body",
+  "enabled",
+  "kind",
+  "label",
+  "max",
+  "off",
+  "onSent",
+  "sendOne",
+  "source",
+  "test",
+  "to"
  ]
 }

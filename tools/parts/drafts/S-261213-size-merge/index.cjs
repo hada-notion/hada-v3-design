@@ -26,7 +26,7 @@ section{background:var(--card);border:1px solid var(--line);border-radius:8px;pa
 .row{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.row h3{font-size:14px;margin:0 0 2px}.pair{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;margin-top:8px}
 figure{margin:0}figcaption{font-size:12px;color:var(--sub);margin-bottom:4px}figure img{display:block;max-width:100%;border:1px solid var(--line)}.z img{image-rendering:pixelated}
 </style></head><body><div class="w"><h1>크기 값 묶음 — 앞/뒤 시안</h1>
-<p class="s">대표 눈 확인용. 값 줄이기(value-step3)에서 모양이 바뀌어 미룬 ±0.5~1px 묶음 11개. <b>앞</b> = 지금(docs/app 그대로), <b>뒤</b> = 임시 사본에서만 값을 묶은 값으로 바꾼 것(원본 · 생성물은 그대로). 1440 폭 · 같은 화면 · 같은 눌림 · 같은 자리. 쓰인 곳 = 코드 곳 수(decide.txt) / 화면에 그려진 칸 수. 만든 법: <code>node tools/parts/drafts/S-261213-size-merge/make.cjs</code></p>
+<p class="s">대표 눈 확인용. 값 줄이기(value-step3)에서 모양이 바뀌어 미룬 ±0.5~1px 묶음 11개. <b>앞</b> = 지금(docs/app 그대로), <b>뒤</b> = 임시 사본에서만 값을 묶은 값으로 바꾼 것(원본 · 생성물은 그대로). 1440 폭 · 같은 화면 · 같은 눌림 · 같은 자리. 쓰인 곳 = 코드 곳 수(decide.txt) / 화면에 그려진 칸 수. 만든 법: <code>node tools/parts/drafts/S-261213-size-merge/make.cjs</code><br><b>정정(적용 096c004 뒤 실측)</b>: 앞/뒤 빌드를 1440 첫 화면 61장에서 견주면 보이는 칸이 직접 바뀐 곳 7종 + 밀린 화면 1장(관 현황 87칸) = 8곳, 눌러야 보이는 곳 9종 더(모두 약 12~17곳) — '모양 바뀐 화면 3'보다 많음. 자세히 = 시안 S-261213-size-apply.</p>
 <div class="tags">${S.map((v) => `<a href="#${v.id}">${esc(v.name.split(" (")[0])}</a>`).join("")}</div>`;
 for (const v of S) {
   const [rec, why] = REC[v.id] || ["", ""];
