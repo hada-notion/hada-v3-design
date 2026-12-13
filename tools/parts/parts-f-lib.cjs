@@ -21,7 +21,7 @@ function usedBy(id) {
     for (const l of r.stdout.split("\n")) { const m = l.match(/^\s*\d+줄\s+\d+자\s+(.+?)\s*$/); if (!m) continue; const k = m[1].replace(/^(블록|부품|틀 원본) /, "").replace(/\s*\[.*\]$/, ""); if (k === "core/01-markup.txt" && !engine.includes(mid)) engine.push(mid); (uses[k] = uses[k] || new Set()).add(mid); }
   }
   const ids = new Set(), notes = [];
-  for (const k of SP) { if (k === "*전부") all.forEach((x) => ids.add(x)); else if (k === "*엔진") engine.forEach((x) => ids.add(x)); else if (k.startsWith("=")) notes.push(k.slice(1)); else if (uses[k]) uses[k].forEach((x) => ids.add(x)); else notes.push(k + " — 출처 표에 없음"); }
+  { const Rz = require("./screen-views.cjs").resolve(SP, { all, engine, uses: uses }); Rz.ids.forEach((x) => ids.add(x)); Rz.notes.forEach((n) => notes.push(n)); }   /* 키 뒤 ":cal" 등 = 그 보기 종류가 켜지는 화면만(screen-views.cjs) */
   const list = all.filter((x) => ids.has(x));
   return { keys: SP.filter((k) => !k.startsWith("=")), list, notes, scope: list.length === all.length ? "전부" : (list.length && list.length === engine.length && list.every((x) => engine.includes(x)) ? "엔진" : "") };
 }
