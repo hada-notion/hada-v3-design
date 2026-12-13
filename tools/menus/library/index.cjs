@@ -1,5 +1,5 @@
 // 라이브러리 메뉴 폴더(5): 교재 lib · 프로그램 pgm · 커리큘럼 curr(옮기기만, 기능은 클래스와 함께 나중) · 진도 prog. 규칙: 261208-v3공통틀표\결과\메뉴폴더-규칙-261211.md
-// 화면은 tools/std/build-std.cjs가 매니페스트(tools/std/manifest)와 이 폴더의 lib-block.js · prog-block.js 등 부품으로 조립함(옛 mklib · mkprog 생성기는 261213 지움). lib-seed.js는 학교 화면도 쓰므로 tools/std 공용.
+// 화면은 tools/std/build-std.cjs가 매니페스트(tools/std/manifest)와 이 폴더의 lib-block.js 등 부품으로 조립함(옛 mklib · mkprog 생성기는 261213 지움). lib-seed.js는 학교 화면도 쓰므로 tools/std 공용.
 module.exports = {
   menu: "library",
   screens: [
@@ -19,7 +19,18 @@ module.exports = {
     rows: [] },
   { id: "prog", after: "textbook", std: 1, file: "Progress.dc.html",   // 표준 페이지(261209 공통틀표, tools/std/build-std.cjs) — gen-db가 생성하지 않음
     m: [5, 3], title: "진도", tn: "클래스", noun: "진도", unit: "건",
-    tabs: ["진행 중", "다음", "완료"], cols: ["교재", "현재 단원", "진도율", "개별 학생"], num: ["진도율"], sel: ["교재"],
+    // 옛 손글 블록 prog-block.js를 명세로 옮김(261213): 단계 칩(stChips) + 현황(dash) + 목록 처음 보기(view 2). 덧붙임 tools/menus/library/prog-extra.js(단계 색 · 빈 화면 안내 · 진도 기록 탭 · 줄 메뉴 · 값 막대 · 진도 계산 연결)
+    tabs: ["진행 중", "다음", "사용 안 함", "완료"], stChips: { vals: ["다음", "진행 중", "완료", "사용 안 함"], now: ["다음", "진행 중"], view: "진도", label: "단계" }, view: 2,
+    cols: ["교재", "현재 단원", "진도율", "개별 학생"], num: ["진도율"], sel: ["교재"],
+    dash: { first: true, t: "현황", line: { t: "{클래스}", s: "{교재} · {현재 단원}", b: "{진도율}", rules: [{ when: { "현재 단원": "" }, set: { s: "{교재} · 단원 전" } }] },
+      kpi: [
+        { t: "진행 중", u: "건", now: { src: "self", where: { 상태: "진행 중" }, agg: "count" }, sub: "학습기록으로 올라가는 중", drill: true },
+        { t: "다음", u: "건", now: { src: "self", where: { 상태: "다음" }, agg: "count" }, sub: "곧 시작할 교재", subZero: "대기 중인 진도가 없습니다", drill: true },
+        { t: "진도 목록", u: "건", span: 6, now: { src: "self", where: { 상태: ["다음", "진행 중"] }, agg: "count" }, sub: "다음 · 진행 중 · 완료 {n}건은 단계 칩에서 켭니다", vals: { n: { src: "self", where: { 상태: "완료" }, agg: "count" } }, drill: true }],
+      cards: [
+        { id: "lb-p1", type: "list", grp: 0, span: 2, t: "클래스별 진도율", sub: "{n}건 · 진행 중", max: 12, none: "진행 중인 진도가 없습니다", src: "self", where: { 상태: "진행 중" } },
+        { id: "lb-p2", type: "chart", grp: 0, span: 1, t: "영역별 진도", x: "영역", src: "self", where: { 상태: ["다음", "진행 중"] }, kinds: ["hbar", "pie"], kind: "hbar" },
+        { id: "lb-p3", type: "list", grp: 0, span: 1, t: "진도가 더딘 반", sub: "{n}건 · 진도율 30% 미만", max: 8, none: "더딘 진도가 없습니다", src: "slow" }] },
     rows: [] },
   { id: "pgm", after: "textbook", std: 1, file: "ProgramStd.dc.html",   // 프로그램(옛 과정) = 교재 저장(lib)에서 종류='프로그램'만 보는 카드 페이지(변형 lib-block.variants.json "과정" · 대표 261213 안 A, 이름은 '프로그램'에서 '과정'으로 — 서버 값 books.kind '프로그램'(판 69))
     m: [5, 1], title: "프로그램", tn: "교재", noun: "프로그램", unit: "개",
@@ -38,5 +49,5 @@ module.exports = {
     { out: "ProgramStd", gen: "build-std", args: ["std-pgm"], after: "MaterialStd" },
     { out: "CurriculumStd", gen: "build-std", args: ["curr"], after: "ProgramStd" },
   ],
-  extra: {},
+  extra: { prog: { wrap: true, files: ["lib-seed.js", "../menus/library/subj-pick.cjs", "../menus/library/prog-extra.js"] } },
 };
