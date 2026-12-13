@@ -127,6 +127,8 @@
  ],
  "cols[]": [
   "calc",
+  "roll",
+  "via",
   "act",
   "kind",
   "note",
@@ -363,5 +365,19 @@
   "round",
   "unit",
   "w"
+ ],
+ "roll": [
+  "agg",
+  "empty",
+  "fmt",
+  "from",
+  "key",
+  "unit"
+ ],
+ "via": [
+  "empty",
+  "from",
+  "key",
+  "opt"
  ]
 }

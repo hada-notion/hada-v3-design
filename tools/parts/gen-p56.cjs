@@ -31,7 +31,20 @@ const c02 = card("02", "점수 입력 격자에도 — cxFn", "공용 점수 입
     [m("cxNum(값)"), "숫자 읽기('88점' → 88, 빈 글 · 글 → null)"],
   ], [160, 460]));
 
-const c03 = card("03", "명세 예 · 쓰는 곳", "학교 › 시험성적 등 점수 · 등급 · 비율이 나오는 표.",
+const c03 = card("03", "하위 배열 모으기 roll · 옵션 건너 읽기 via", "한 줄 안의 하위 배열을 한 칸 값으로(<code>roll</code>), 칸 값을 옵션 목록의 다른 칸으로 한 번 건너(<code>via</code>) — 둘 다 <code>cxCols</code>가 읽기 전용 계산 칸으로.",
+  "저장하지 않고 읽을 때 계산. <code>roll.fmt</code>는 roll 안에 둔다(칸 맨 위 <code>fmt</code>는 칸 보조 키 몫과 이름이 겹치지 않게).",
+  tbl(["선언", "뜻 · 값 꼴", "없으면"], [
+    [m("roll.from"), "줄 안 배열 칸 이름(예 <code>'files'</code>)", "필수"],
+    [m("roll.agg"), "<code>count</code> 원소 수(0도 0) · <code>sum</code> 합 · <code>max</code> · <code>min</code> · <code>last</code> 마지막 원소. key가 있으면 그 칸 값, 숫자 글이면 숫자로 · 아니면 글로 견줌(날짜 글 max = 가장 늦은 날)", "필수"],
+    [m("roll.key"), "원소 안 칸 이름(예 <code>'size'</code> · <code>'at'</code>)", "원소 자체"],
+    [m("roll.fmt"), "<code>'size'</code> 바이트 → 48KB · 1.2MB(자료실 mtSize와 같은 글) · <code>'date'</code> → 2026.12.08", "그대로"],
+    [m("roll.unit · empty"), "뒤에 붙일 글 · 빈 배열일 때 글", "없음 · 빈 글"],
+    [m("via.from"), "같은 표 칸 이름(그 칸의 값을 옵션 이름으로 찾음)", "필수"],
+    [m("via.opt · key"), "옵션 탭 이름(예 <code>'과목'</code>) · 돌려줄 칸(기본 <code>'p'</code> = 소속, 예 과목 → 영역). 옵션 줄(optRows) → 없으면 옵션 처음 값(OPTD)", "opt 필수 · p"],
+    [m("via.empty"), "못 찾을 때 글", "빈 글"],
+  ], [130, 400, 90]) + `<div style="height:8px"></div>` + note("예: <code>{ name: '파일 수', roll: { from: 'files', agg: 'count' } }</code> · <code>{ name: '총 크기', roll: { from: 'files', agg: 'sum', key: 'size', fmt: 'size' } }</code> · <code>{ name: '영역', via: { from: '과목', opt: '과목', key: 'p' } }</code>. 쓰는 곳 = 운영 › 자료실 · 라이브러리 › 자료(files-block 파일 수 · 크기 · 마지막 올린 때), 라이브러리 › 진도(영역 = 과목의 소속 영역, 손글 progArea)."));
+
+const c04 = card("04", "명세 예 · 쓰는 곳", "학교 › 시험성적 등 점수 · 등급 · 비율이 나오는 표.",
   "예 셋(한 칸에 한 줄):<br><code>{ name: '평균 %', type: 'text', calc: { op: 'ratio', of: ['평균', '만점'], pct: true, round: 0, unit: '%' } }</code><br><code>{ name: '평균 구간', type: 'text', calc: { op: 'band', of: ['평균'], bands: [[90, '1등급'], [80, '2등급'], [0, '5등급']] } }</code><br><code>{ name: '합', type: 'text', calc: { op: 'sum', of: ['국어', '영어'], empty: '-' } }</code>",
   tbl(["메뉴", "지금", "옮길 때"], [
     ["학교 › 시험성적", "exam-extra 손글 평균(<code>avg</code> 함수 · exList · 격자 calc fn)", "칸 계산 = <code>calc</code>, 격자 = <code>cxFn</code>"],
@@ -39,5 +52,5 @@ const c03 = card("03", "명세 예 · 쓰는 곳", "학교 › 시험성적 등 
     ["서버 전환", "서버 <code>school_scores</code> 값 읽기", "서버가 주는 칸은 그대로 읽고, 서버가 계산하는 <code>percent</code>는 화면 계산과 같은 식(ratio + pct)이라 값이 같음"],
   ], [150, 250, 220]) + `<div style="height:8px"></div>` + note("서버 이름 확인(기록 저장소 읽기만): <b>school_scores</b> 칸 <code>score · rank · takers · percent(계산) · grade_rank('N등급') · grade_name · event_id · school_id · student_id · area_id</code>. 이 부품은 서버 이름 · 값을 바꾸지 않고, 계산은 화면 값(?srv=0)에서만 — 서버 모드(?srv=1)는 서버가 준 값을 읽는 칸이 먼저."));
 
-L.fs.writeFileSync(process.argv[2], page("C-P56 · 계산 칸", "C-P56 · 계산 칸", "명세 칸 한 줄로 평균 · 합계 · 등급 · 백분률 — 저장하지 않고 읽을 때 계산한다.", [c01, c02, c03].join(""), +process.argv[3] || undefined));
+L.fs.writeFileSync(process.argv[2], page("C-P56 · 계산 칸", "C-P56 · 계산 칸", "명세 칸 한 줄로 평균 · 합계 · 등급 · 백분률 — 저장하지 않고 읽을 때 계산한다.", [c01, c02, c03, c04].join(""), +process.argv[3] || undefined));
 console.log("ok");

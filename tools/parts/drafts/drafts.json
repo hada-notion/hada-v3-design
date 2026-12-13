@@ -6,5 +6,13 @@
   "누가": "2-1-62 calc-col",
   "상태": "시안",
   "메모": "시험성적(schexamstd)을 불러올 때만 SPEC() 끝에 계산 칸 셋(ratio · band · sum)을 끼움. 캡처 261213-calc-1-table.png · 261213-calc-2-mock-tab.png. 메뉴 파일 안 건드림"
+ },
+ {
+  "id": "261213-roll-via-test",
+  "이름": "roll · via 계산 칸 시험 캡처 — 라이브러리 › 자료 · 진도",
+  "날짜": "2026-12-13",
+  "누가": "2-1-62 col-roll-via",
+  "상태": "시안",
+  "메모": "화면이 열린 뒤 SPEC() 객체에 임시로 roll 셋 · via 한 칸을 끼움. 캡처 261213-roll-1-files.png · 261213-via-2-prog.png. 메뉴 파일 안 건드림"
  }
 ]
