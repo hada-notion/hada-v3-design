@@ -5562,7 +5562,7 @@ class Component extends DCLogic {
     return { kind: '가정통신문 안내', source: '통신문:' + this.rowKey(r), to: names.map((n) => ({ name: n + ' 학부모', tel: this.rpTel(n) })), body: (r.name || '') + '\n\n' + (r[this.rpK('내용')] || ''), enabled: this.rpNotifOn('월간 일정 안내'), label: '알림톡 발송', max: 100 }; }
   // 공개와 발송은 따로(대표 261212): 「공개」는 학부모 화면에 보이게만(알림톡 없음), 「알림톡 발송」는 담당자가 확인 창에서 보내야만 나감. 상태가 바뀌어도 메시지는 자동으로 나가지 않음
   rpLetterPub(r) { if (r.status === '공개') return [];
-    return [{ id: 'pub', t: '학부모 화면에 공개', tone: 'plain', confirm: { title: '학부모 화면에 공개', bodyT: '공개하는 글', body: (r.name || '') + '\n\n' + (r[this.rpK('내용')] || ''), lnT: '이 일이 일으키는 것', lines: [{ t: '학부모 화면 가정통신문 탭에 표시됩니다', dot: '#8DABE8' }, { t: '알림톡은 발송하지 않습니다 — 발송하려면 「알림톡 발송」을 따로 누르세요', dot: '#C9831A' }], okT: '공개', ok: () => { this.rpSet(r, { [this.rpK('공개일')]: this.rpToday() }, '공개'); return { ok: 1, fail: [] }; } } }]; }
+    return [{ id: 'pub', t: '학부모 화면에 공개', tone: 'plain', confirm: { title: '학부모 화면에 공개', bodyT: '공개하는 글', body: (r.name || '') + '\n\n' + (r[this.rpK('내용')] || ''), lnT: '이 일이 일으키는 것', lines: [{ t: '학부모 화면 가정통신문 탭에 표시됩니다', dot: '#8DABE8' }, { t: '알림톡은 발송하지 않습니다 — 발송하려면 「알림톡 발송」을 따로 누르세요', dot: this.optBy('주황').dot }], okT: '공개', ok: () => { this.rpSet(r, { [this.rpK('공개일')]: this.rpToday() }, '공개'); return { ok: 1, fail: [] }; } } }]; }
 
 }
 </script>

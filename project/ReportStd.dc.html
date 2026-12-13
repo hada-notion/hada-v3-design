@@ -5578,7 +5578,7 @@ class Component extends DCLogic {
       cards: [
         { id: 'r1', grp: 0, span: 2, t: '진행 단계별', sub: '건', x: '진행', src: 'rp', kinds: ['hbar', 'pie'], kind: 'hbar' },
         { id: 'r2', grp: 0, span: 2, t: '작성자별', sub: '건', x: '작성자', src: 'rp', kinds: ['bar', 'hbar'], kind: 'bar' },
-        Object.assign(ln('#C9831A', '확인 대기'), { id: 'r3', span: 2, t: '보낼 차례', sub: '{n}건 · 확인 대기', none: '보낼 차례인 보고서가 없습니다' }),
+        Object.assign(ln(this.optBy('주황').dot, '확인 대기'), { id: 'r3', span: 2, t: '보낼 차례', sub: '{n}건 · 확인 대기', none: '보낼 차례인 보고서가 없습니다' }),
         Object.assign(ln('#9A978F', '작성 중'), { id: 'r4', span: 2, t: '작성 중', sub: '{n}건', none: '작성 중인 보고서가 없습니다' })] }); }
   // 서버 알림 구분(일간 → 일일 보고서 · 주간 → 주간 보고서 · 월간 → 월간 보고서)
   rpRepKind(r) { const u = { '일간': '일일', '주간': '주간', '월간': '월간' }[r.status]; return u ? u + ' 보고서' : '보고서'; }
