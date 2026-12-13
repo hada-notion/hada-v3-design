@@ -101,6 +101,7 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 [data-lst="1"] .lbc[data-dpos="l"]::before,[data-lst="1"] .lbc[data-dpos="r"]::before{left:6px;right:6px;width:auto;height:2px}
 [data-lst="1"] .lbc[data-dpos="l"]::before{top:-1px;bottom:auto}
 [data-lst="1"] .lbc[data-dpos="r"]::before{bottom:-1px;top:auto}
+[data-cgrid]:not([data-lst="1"]) .lbadd{align-self:stretch;justify-content:center;align-items:center;gap:6px !important;min-height:120px;box-sizing:border-box;border:1px dashed #CFCCC5;border-radius:10px}[data-cgrid]:not([data-lst="1"]) .lbadd>div{border:0 !important;height:auto !important;flex:none}   /* 새 카드 '＋' 칸 = 이웃 카드와 같은 격자 칸 크기 점선 카드 */
 [data-lst="1"] .lbadd{flex-direction:row !important;align-items:center;height:44px;box-sizing:border-box;padding:0 8px 0 24px !important;gap:12px !important}[data-lst="1"] .lbadd>div{aspect-ratio:auto !important;flex:none}
 [data-lst="1"] .lbadd>div{width:28px;height:28px !important;border-radius:8px !important}
 [data-lst="1"] .lbadd>div svg{width:16px;height:16px}
@@ -596,7 +597,7 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 </div>
 </sc-for>
 <sc-if value="{{g.addOn}}" hint-placeholder-val="{{ true }}"><div class="lbadd" data-sel="1" role="button" aria-label="{{addLabel}}" onClick="{{g.add}}" style="min-width:0;display:flex;flex-direction:column;gap:10px;padding:8px;border-radius:10px;cursor:pointer">
-<div style="height:{{cardCvH}};aspect-ratio:{{cardCvAr}};box-sizing:border-box;border-radius:8px;border:1px dashed #CFCCC5;display:flex;align-items:center;justify-content:center;color:#6B6962"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></div>
+<div style="height:64px;box-sizing:border-box;border-radius:8px;border:1px dashed #CFCCC5;display:flex;align-items:center;justify-content:center;color:#6B6962"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></div>
 <span style="font-size:14px;font-weight:700;color:#1F1E1B">{{addTile}}</span>
 </div></sc-if>
 </div></sc-if>
