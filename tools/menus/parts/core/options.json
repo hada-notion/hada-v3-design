@@ -114,14 +114,6 @@
     "file": "menus/class/class-block.js"
    }
   ],
-  "routine": [
-   {
-    "file": "rec-store.js"
-   },
-   {
-    "file": "menus/lesson/routine-block.js"
-   }
-  ],
   "sched": [
    {
     "file": "menus/ops/sched-block.js"
