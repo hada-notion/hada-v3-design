@@ -26,8 +26,6 @@ html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
 *::-webkit-scrollbar-thumb{background:transparent;border-radius:4px}
 *:hover::-webkit-scrollbar-thumb{background:#CFCCC5}
 button{font-family:inherit}
-@keyframes chatfade{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.chatfade{animation:none!important}}
 .awh::after{content:"";position:absolute;left:4px;top:0;bottom:0;width:2px;background:transparent;transition:background .15s}.awh:hover::after,.awh:focus-visible::after{background:var(--강조)}
 .ticw .tibd{position:absolute;right:-6px;bottom:-6px;width:18px;height:18px;border-radius:50%;background:#FFFFFF;color:#2E2D29;box-shadow:0 0 0 1px #CFCCC5,0 1px 3px rgba(31,30,27,0.18);display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.8);transition:opacity .12s,transform .12s;pointer-events:none}
 .ticw.can:hover .tibd,.ticw.can:focus-within .tibd{opacity:1;transform:scale(1)}
@@ -36,16 +34,9 @@ button{font-family:inherit}
 [data-root]{transition:grid-template-columns .15s cubic-bezier(.2,.7,.3,1)}
 aside[data-aside][data-pg="1"]{width:auto!important;flex:1 1 0!important;min-width:0;border-left:0!important;animation:none}aside[data-aside][data-pg="1"] .awh{display:none}main[data-pgmain="1"],[data-pghead="1"]{display:none!important}[data-pgwrap="1"]{grid-row:2 / 4!important}.crl:hover{background:#EFEEEB}aside[data-pg="1"] .asph,aside[data-pg="1"] .aspb{padding-left:28px!important;padding-right:28px!important}aside[data-pg="1"] .astl{padding-left:32px!important;padding-right:28px!important}aside[data-pg="1"][data-pgdr="1"] .aspb{padding-right:488px!important}aside[data-pg="1"] [data-emdr]{position:absolute;z-index:3;right:0;bottom:0;top:var(--pgt,130px);width:460px;box-sizing:border-box;overflow:auto;padding:16px 20px;background:#FFFFFF;border-left:1px solid #E3E1DC}aside[data-pg="1"] .aspb:has([data-pgemb]){padding:0!important;overflow:hidden!important}aside[data-pg="1"]:has([data-pgemb]) .astl{position:relative;z-index:4;pointer-events:none;background:transparent!important}aside[data-pg="1"]:has([data-pgemb]) .astl>*{pointer-events:auto}aside[data-pg="1"] [data-pgemb]{position:absolute;z-index:3;left:0;right:0;top:var(--pgtl,114px);height:calc(100% - var(--pgtl,114px))!important;width:100%!important}aside[data-pg="1"] [data-pgemb]:not([data-ok]){visibility:hidden}aside[data-pg="1"] [data-pgemb][data-zm="true"]{top:calc(var(--pgtl,114px) + var(--pgth,44px));height:calc(100% - var(--pgtl,114px) - var(--pgth,44px))!important}aside[data-pg="1"] [data-pgz]{position:absolute;z-index:4;left:32px;top:calc(var(--pgtl,114px) + var(--pgth,44px));height:var(--pgth,44px)}aside[data-aside]{animation:asin .15s cubic-bezier(.2,.7,.3,1)}@keyframes asin{from{width:0;opacity:0}}@keyframes asout{to{width:0;opacity:0}}aside[data-aside].asout{animation:asout .13s cubic-bezier(.4,0,.8,.4) forwards;pointer-events:none;overflow:hidden}
 @media (prefers-reduced-motion:reduce){[data-root]{transition:none!important}aside[data-aside],aside[data-aside].asout{animation:none!important}}
-/* 움직임(261211 대표): 채팅 «/» — 누르면 화살표가 사라졌다가 칸이 다 펴지거나 접힌 뒤(.3초) 다시 나타남(대표 261212 — 회전 뺌) · 보조창 닫기 X — 닫히는 동안 90° 돎. 동작 줄이기면 끔 */
-@keyframes chshow{0%,82%{opacity:0}100%{opacity:1}}
-[data-chrot] button[aria-label="채팅 접기"] svg,[data-chrot] button[aria-label="채팅 펴기"] svg{animation:chshow .3s ease-out}
+/* 움직임(261211 대표): 보조창 닫기 X — 닫히는 동안 90° 돎. 동작 줄이기면 끔 */
 aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(360deg);transition:transform .14s cubic-bezier(.2,.7,.3,1)}
-@media (prefers-reduced-motion:reduce){[data-chrot] button[aria-label="채팅 접기"] svg,[data-chrot] button[aria-label="채팅 펴기"] svg{animation:none!important}aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transition:none;transform:none}}
-/* 채팅 접기 · 펴기 단추(« »): 평소엔 숨기고 채팅 칸에 마우스를 올릴 때만 보임(대표 261212) — 키보드로 닿으면(focus) · 터치 화면(hover 없음)은 항상 보임 */
-aside[aria-label^="채팅 ·"] button[aria-label="채팅 접기"],aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]{opacity:0;transition:opacity .15s}
-aside[aria-label^="채팅 ·"]:hover button[aria-label="채팅 접기"],aside[aria-label^="채팅 스레드 목록"]:hover button[aria-label="채팅 펴기"],aside[aria-label^="채팅 ·"] button[aria-label="채팅 접기"]:focus-visible,aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]:focus-visible{opacity:1}
-@media (hover:none){aside[aria-label^="채팅 ·"] button[aria-label="채팅 접기"],aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]{opacity:1}}
-@media (prefers-reduced-motion:reduce){aside[aria-label^="채팅 ·"] button[aria-label="채팅 접기"],aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]{transition:none}}
+@media (prefers-reduced-motion:reduce){aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transition:none;transform:none}}
 /* 움직이는 동안(.24초) 칸이 좁아지며 글이 줄바꿈 · 깨졌다 돌아오는 것 막음 — 줄바꿈 끄고 넘친 곳은 자름 */
 [data-root].moving *{white-space:nowrap!important;flex-wrap:nowrap!important}
 [data-root].moving main,[data-root].moving [aria-label^="화면 머리"],[data-root].moving aside[data-aside]{overflow:hidden}
@@ -53,7 +44,7 @@ aside[aria-label^="채팅 ·"]:hover button[aria-label="채팅 접기"],aside[ar
 </style>
 </helmet>
 <!-- ▼틀:위 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것 -->
-<div data-root="1" style="width:100%;max-width:1920px;height:1080px;box-sizing:border-box;display:grid;grid-template-columns:{{sideW}}px 1fr {{chatW}}px;grid-template-rows:56px minmax(134px,auto) minmax(0,1fr);position:relative;position:relative;background:#FFFFFF;color:#1F1E1B;font-family:'Noto Sans KR',system-ui,sans-serif;overflow:hidden">
+<div data-root="1" style="width:100%;max-width:1920px;height:1080px;box-sizing:border-box;display:grid;grid-template-columns:{{sideW}}px 1fr;grid-template-rows:56px minmax(134px,auto) minmax(0,1fr);position:relative;position:relative;background:#FFFFFF;color:#1F1E1B;font-family:'Noto Sans KR',system-ui,sans-serif;overflow:hidden">
 
 <!-- 1) 왼쪽 위 칸: 학원 칸 (메인 메뉴 칸 + 서브 메뉴 칸 위를 덮음) -->
 <button type="button" data-part="학원 칸" onClick="{{toggleOpen}}" aria-haspopup="menu" aria-expanded="{{open}}" aria-label="학원·관 전환" style="border:0;font-family:inherit;text-align:left;cursor:pointer;background:{{switcherBg}};grid-column:1;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:0 {{headPad}}px;background:#FFFFFF;border-right:1px solid #E3E1DC;border-bottom:1px solid #E3E1DC;justify-content:{{headJustify}}">
@@ -63,13 +54,11 @@ aside[aria-label^="채팅 ·"]:hover button[aria-label="채팅 접기"],aside[ar
 </button>
 
 <!-- 2) 상단 바: 이동 경로 (오른쪽 끝까지) -->
-<header data-part="상단 바" aria-label="상단 바 · 이동 경로" style="grid-column:2 / 4;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 20px 0 12px;border-bottom:1px solid #E3E1DC;background:#FFFFFF">
+<header data-part="상단 바" aria-label="상단 바 · 이동 경로" style="grid-column:2 / 3;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 20px 0 12px;border-bottom:1px solid #E3E1DC;background:#FFFFFF">
 <button type="button" onClick="{{toggleSide}}" aria-label="{{sideLabel}}" aria-pressed="{{panelOn}}" style="width:40px;height:40px;flex:none;border:0;border-radius:8px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#2E2D29"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v18H3zM9 3v18"></path></svg></button>
 <nav aria-label="이동 경로" style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:14px;color:#6B6962;white-space:nowrap;overflow:hidden">
 <sc-if value="{{crumbTOn}}" hint-placeholder-val="{{ false }}"><button type="button" class="crl" onClick="{{crumbPickA}}" style="border:0;background:transparent;padding:2px 6px;margin:0 -6px;border-radius:4px;font:inherit;color:inherit;cursor:pointer">{{crumbA}}</button><span aria-hidden="true">›</span><button type="button" class="crl" onClick="{{crumbPickB}}" style="border:0;background:transparent;padding:2px 6px;margin:0 -6px;border-radius:4px;font:inherit;color:inherit;cursor:pointer">{{crumbB}}</button><span aria-hidden="true">›</span><span aria-current="page" style="color:#1F1E1B;font-weight:700">{{crumbT}}</span></sc-if><sc-if value="{{crumbTOff}}" hint-placeholder-val="{{ true }}"><span>{{crumbA}}</span><span aria-hidden="true">›</span><span style="color:#1F1E1B;font-weight:700;padding:2px 6px;margin:0 -6px;border-radius:4px;background:{{cbBg}};transition:background .3s">{{crumbB}}</span></sc-if>
 </nav>
-<button type="button" onClick="{{toggleSearch}}" aria-haspopup="dialog" aria-expanded="{{searchOn}}" aria-label="검색 (Ctrl+K)" style="cursor:pointer;font-family:inherit;text-align:left;width:260px;height:36px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 8px 0 10px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;color:#6B6962"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35"></path></svg><span style="flex:1;font-size:13px">검색</span><span style="padding:2px 6px;border-radius:6px;background:#EFEEEB;color:#4A4842;font-size:12px;font-weight:500;white-space:nowrap">Ctrl K</span></button>
-<button type="button" onClick="{{toggleBell}}" aria-haspopup="dialog" aria-expanded="{{bellOn}}" aria-label="알림" style="width:40px;height:40px;border:0;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#2E2D29;background:{{bellBg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"></path><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg></button>
 <button type="button" onClick="{{togglePres}}" aria-haspopup="dialog" aria-expanded="{{presOpen}}" aria-label="지금 작업 중인 사람 보기" style="height:44px;display:{{presD}};align-items:center;gap:10px;padding:0 10px;border:0;border-radius:8px;background:{{presBg}};cursor:pointer;font-family:inherit"><span style="display:flex;align-items:center">
 <sc-for list="{{people}}" as="a" hint-placeholder-count="3"><span style="position:relative;width:32px;height:32px;box-sizing:border-box;border-radius:50%;border:2px solid #FFFFFF;margin-left:{{a.ml}}px;background:{{a.bg}};color:{{a.ink}};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">{{a.ini}}<span style="position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:#1E6B3A;border:2px solid #FFFFFF"></span></span></sc-for>
 </span><span style="font-size:13px;color:#2E2D29;white-space:nowrap">{{peopleCount}}명 작업 중</span></button>
@@ -123,25 +112,6 @@ aside[aria-label^="채팅 ·"]:hover button[aria-label="채팅 접기"],aside[ar
 <sc-if value="{{anyPop}}" hint-placeholder-val="{{ false }}">
 <button type="button" onClick="{{closePop}}" aria-label="팝오버 닫기" style="position:absolute;inset:0;z-index:99;border:0;background:transparent;cursor:default"></button>
 </sc-if>
-<sc-if value="{{bellOn}}" hint-placeholder-val="{{ false }}">
-<div role="dialog" aria-label="알림" style="position:absolute;z-index:100;right:16px;top:56px;width:320px;box-sizing:border-box;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;padding:12px;display:flex;flex-direction:column;gap:4px">
-<div style="display:flex;align-items:center;padding:2px 4px 6px"><span style="flex:1;font-size:14px;font-weight:700">알림</span><button type="button" onClick="{{bellRead}}" style="height:32px;padding:0 8px;border:0;border-radius:6px;background:transparent;font-family:inherit;font-size:13px;color:{{accent}};cursor:pointer">모두 읽음</button></div>
-<sc-if value="{{bellEmpty}}" hint-placeholder-val="{{ false }}"><div style="padding:20px 8px;text-align:center;font-size:13px;line-height:1.7;color:#6B6962"><div style="font-size:14px;font-weight:700;color:#1F1E1B;margin-bottom:4px">새 알림이 없습니다</div>수납 · 결석 · 상담 접수 같은 알림이 여기 옵니다.<br>나를 부른 댓글(@)은 채팅 › 내 멘션에 있습니다.</div></sc-if>
-<sc-for list="{{bellList}}" as="n" hint-placeholder-count="3">
-<button type="button" onClick="{{n.pick}}" style="width:100%;min-height:56px;display:flex;align-items:center;gap:10px;padding:8px;border:0;border-radius:8px;background:transparent;font-family:inherit;cursor:pointer;text-align:left;color:#1F1E1B"><span style="width:8px;height:8px;border-radius:50%;background:{{accent}};flex:none"></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.4"><span style="font-size:14px">{{n.text}}</span><span style="font-size:12px;color:#6B6962">{{n.at}}</span></span></button>
-</sc-for>
-</div>
-</sc-if>
-<sc-if value="{{searchOn}}" hint-placeholder-val="{{ false }}">
-<div role="dialog" aria-label="검색" style="position:absolute;z-index:100;left:50%;top:72px;transform:translateX(-50%);width:560px;max-width:calc(100% - 32px);box-sizing:border-box;background:#FFFFFF;border-radius:12px;box-shadow:0 12px 40px rgba(31,30,27,0.20),0 0 0 1px #E3E1DC;display:flex;flex-direction:column;overflow:hidden">
-<div style="display:flex;align-items:center;gap:10px;height:52px;padding:0 12px 0 16px;border-bottom:1px solid #EFEEEB"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B6962" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35"></path></svg><input id="frSearch" type="text" aria-label="이름으로 찾기" autocomplete="off" value="{{fsq}}" onInput="{{fsType}}" onKeyDown="{{fsKey}}" placeholder="이름으로 찾기 (예: 학생 · 클래스 이름, 출결, 청구)" style="flex:1;min-width:0;height:40px;border:0;outline:none;background:transparent;font-family:inherit;font-size:15px;color:#1F1E1B"><span style="flex:none;padding:2px 6px;border-radius:6px;background:#EFEEEB;color:#4A4842;font-size:12px;font-weight:500">Esc</span></div>
-<div style="padding:8px;display:flex;flex-direction:column;gap:2px;max-height:360px;overflow-y:auto">
-<sc-for list="{{fsRes}}" as="fsr" hint-placeholder-count="5"><div style="display:flex;flex-direction:column;gap:2px;flex:none"><sc-if value="{{fsr.hd}}" hint-placeholder-val="{{ false }}"><div style="padding:8px 10px 4px;font-size:12px;font-weight:500;color:#6B6962">{{fsr.hdText}} <span style="color:#9A978F">{{fsr.hdN}}</span></div></sc-if><button type="button" onClick="{{fsr.pick}}" aria-current="{{fsr.cur}}" style="width:100%;height:44px;flex:none;display:flex;align-items:center;gap:10px;padding:0 10px;border:0;border-radius:8px;background:{{fsr.bg}};font-family:inherit;cursor:pointer;text-align:left;color:#1F1E1B"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;color:#4A4842"><path d="{{fsr.icon}}"></path></svg><span style="flex:1;min-width:0;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{fsr.label}}</span><span style="flex:none;font-size:12px;color:#6B6962">{{fsr.group}}</span></button></div></sc-for>
-<sc-if value="{{fsEmpty}}" hint-placeholder-val="{{ false }}"><div style="padding:20px 10px;text-align:center;font-size:13px;color:#6B6962">{{fsEmptyTxt}}</div></sc-if>
-</div>
-<div style="display:flex;align-items:center;gap:14px;padding:8px 16px;border-top:1px solid #EFEEEB;background:#FAFAF9;font-size:12px;color:#6B6962"><span>↑↓ 고르기</span><span>Enter 열기</span><span>Ctrl+Enter 보조창</span><span>Tab 묶음</span><span>Esc 닫기</span><span style="flex:1"></span><span>학생 · 클래스는 열어 본 화면에서 찾음</span></div>
-</div>
-</sc-if>
 
 <!-- ▲틀:위 -->
 <!-- ▼틀:타이틀 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것 -->
@@ -183,128 +153,6 @@ aside[aria-label^="채팅 ·"]:hover button[aria-label="채팅 접기"],aside[ar
 <!-- ▲틀:본문 -->
 
 <!-- ▼틀:채팅 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것 -->
-<!-- 6) 우: 채팅 (펼침 340 / 접힘 64) -->
-<div data-part="채팅 칸" style="grid-column:3;grid-row:2 / 4;display:flex;min-height:0;min-width:0">
-<sc-if value="{{chatOn}}" hint-placeholder-val="{{ true }}">
-<aside class="chatfade" aria-label="채팅 · 항목별 스레드" style="animation:chatfade .15s ease-out;position:relative;width:100%;flex:none;box-sizing:border-box;display:flex;flex-direction:column;min-height:0;background:#FFFFFF;border-left:1px solid #E3E1DC">
-<div role="separator" aria-orientation="vertical" aria-label="채팅 폭 조절 (끌거나 좌우 화살표 키, 두 번 누르면 기본 폭)" aria-valuemin="300" aria-valuemax="560" aria-valuenow="{{cwNow}}" tabindex="0" onPointerDown="{{cwDown}}" onKeyDown="{{cwKey}}" style="position:absolute;left:-6px;top:0;bottom:0;width:12px;z-index:5;cursor:col-resize;touch-action:none"></div>
-<sc-if value="{{plusOpen}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" onClick="{{plusToggle}}" style="position:absolute;inset:0;z-index:3;background:transparent"></div></sc-if>
-<sc-if value="{{showChatHead}}" hint-placeholder-val="{{ true }}"><div style="padding:12px 20px 0;display:flex;flex-direction:column;gap:6px">
-<div style="display:flex;align-items:center"><div style="font-size:16px;font-weight:700;flex:1">채팅</div><button type="button" onClick="{{closeChat}}" aria-label="채팅 접기" style="margin-right:-6px;width:36px;height:36px;border:0;border-radius:8px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#2E2D29"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 17 5-5-5-5"></path><path d="M13 17l5-5-5-5"></path></svg></button></div>
-<div role="tablist" aria-label="채팅 보기" style="display:flex;gap:4px;border-bottom:1px solid #E3E1DC">
-<sc-for list="{{chatTabs}}" as="t" hint-placeholder-count="3">
-<button type="button" role="tab" onClick="{{t.pick}}" aria-selected="{{t.on}}" style="height:40px;padding:0 12px;border:0;border-bottom:2px solid {{t.line}};background:transparent;color:{{t.ink}};font-size:13px;font-weight:{{t.weight}};cursor:pointer;margin-bottom:-1px;white-space:nowrap">{{t.label}}</button>
-</sc-for>
-</div>
-</div></sc-if>
-
-<sc-if value="{{offline}}" hint-placeholder-val="{{ false }}"><div role="status" style="display:flex;align-items:center;gap:8px;padding:8px 20px;background:#FDEBD9;color:#8A4A0B;font-size:13px;line-height:1.5"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M1 1l22 22M16.7 11.1A10.9 10.9 0 0 1 20 13M5 12.9a10.9 10.9 0 0 1 5.2-2.6M8.5 16.4a5.5 5.5 0 0 1 7 0M12 20h.01"></path></svg>연결이 끊겼습니다. 다시 연결되면 보냅니다.</div></sc-if>
-<sc-if value="{{showThread}}" hint-placeholder-val="{{ true }}">
-<div style="position:relative;z-index:3;padding:12px 20px 8px;background:#FFFFFF;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid #E3E1DC">
-<div style="display:flex;align-items:center;justify-content:space-between;height:36px"><sc-if value="{{chatBack}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{backToList}}" style="height:36px;padding:0 8px 0 0;border:0;border-radius:8px;background:transparent;cursor:pointer;font-family:inherit;font-size:14px;font-weight:500;color:#2E2D29;display:flex;align-items:center;gap:2px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>채팅 목록</button></sc-if><button type="button" onClick="{{closeChat}}" aria-label="채팅 접기" title="채팅 접기" style="margin-right:-6px;width:36px;height:36px;flex:none;border:0;border-radius:8px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#2E2D29"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 17 5-5-5-5"></path><path d="M13 17l5-5-5-5"></path></svg></button></div>
-<div style="display:flex;align-items:center;gap:10px">
-<span style="width:36px;height:36px;flex:none;border-radius:10px;background:{{th.bg}};color:{{th.ink}};display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{th.icon}}"></path></svg></span>
-<span style="flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35"><button type="button" onClick="{{th.go}}" aria-label="{{th.name}} 열기" style="align-self:flex-start;max-width:100%;min-width:0;display:inline-flex;align-items:center;gap:4px;padding:0;border:0;background:transparent;font-family:inherit;font-size:14px;font-weight:700;color:#1F1E1B;cursor:pointer;text-align:left"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{th.name}}</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6B6962" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M7 17 17 7M8 7h9v9"></path></svg></button><span style="font-size:12px;color:#6B6962;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><sc-if value="{{th.hasParent}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{th.goParent}}" aria-label="{{th.parent}} 열기" style="padding:0;border:0;background:transparent;font-family:inherit;font-size:12px;color:#6B6962;text-decoration:underline;text-underline-offset:2px;cursor:pointer">{{th.parent}}</button> · </sc-if>{{th.line}}</span></span>
-<button type="button" onClick="{{csToggle}}" aria-pressed="{{csOn}}" aria-label="대화 안 검색" title="대화 안 검색" style="width:36px;height:36px;flex:none;border:0;border-radius:8px;background:{{csBg}};cursor:pointer;color:#2E2D29;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3"></path></svg></button>
-<button type="button" onClick="{{toggleMuteTh}}" aria-pressed="{{thMuted}}" aria-label="{{muteAria}}" style="position:relative;width:36px;height:36px;flex:none;border:0;border-radius:8px;background:transparent;cursor:pointer;color:{{muteInk}};display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" stroke-opacity="{{waveOp}}"></path><path d="M16 9l6 6M22 9l-6 6" stroke-opacity="{{slashOp}}"></path></svg></button>
-</div>
-<sc-if value="{{csOn}}" hint-placeholder-val="{{ false }}"><div role="search" style="display:flex;align-items:center;gap:2px;height:40px;padding:0 4px 0 12px;border-radius:10px;background:#F4F3F0"><input id="csInput" aria-label="대화 안 검색어" value="{{csq}}" onInput="{{csType}}" onKeyDown="{{csKey}}" placeholder="이 대화에서 찾기" style="flex:1;min-width:0;height:32px;border:0;outline:none;background:transparent;font-family:inherit;font-size:14px;color:#1F1E1B"><span aria-live="polite" style="flex:none;font-size:12px;color:#6B6962;white-space:nowrap;padding:0 4px">{{csLabel}}</span><button type="button" onClick="{{csPrev}}" aria-label="이전 결과" title="이전 결과" style="width:32px;height:32px;flex:none;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:8px;background:transparent;cursor:pointer;color:#2E2D29"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg></button><button type="button" onClick="{{csNext}}" aria-label="다음 결과" title="다음 결과" style="width:32px;height:32px;flex:none;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:8px;background:transparent;cursor:pointer;color:#2E2D29"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button type="button" onClick="{{csClose}}" aria-label="검색 닫기" title="검색 닫기" style="width:32px;height:32px;flex:none;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:8px;background:transparent;cursor:pointer;color:#2E2D29"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div></sc-if>
-<sc-if value="{{pinOn}}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:2px;height:36px;padding:0 4px 0 10px;border-radius:10px;background:#F4F3F0"><button type="button" onClick="{{pinGo}}" aria-label="고정한 글로 이동" title="고정한 글로 이동" style="flex:1;min-width:0;height:36px;display:flex;align-items:center;gap:8px;padding:0;border:0;background:transparent;font-family:inherit;font-size:13px;color:#2E2D29;text-align:left;cursor:pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg><span style="flex:none;font-weight:700">고정</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6B6962">{{pinTxt}}</span></button><button type="button" onClick="{{pinOff}}" aria-label="고정 해제" title="고정 해제" style="width:28px;height:28px;flex:none;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:8px;background:transparent;color:#2E2D29;cursor:pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div></sc-if>
-</div>
-<div id="chatScroll" style="flex:1;min-height:0;overflow:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px">
-<sc-if value="{{loadingOn}}" hint-placeholder-val="{{ false }}"><div aria-busy="true" aria-label="불러오는 중" style="display:flex;flex-direction:column;gap:18px"><div style="display:flex;gap:10px"><span style="width:32px;height:32px;flex:none;border-radius:50%;background:#E3E1DC"></span><div style="flex:1;display:flex;flex-direction:column;gap:8px"><span style="width:90px;height:12px;border-radius:6px;background:#E3E1DC"></span><span style="height:40px;border-radius:12px;background:#EFEEEB"></span></div></div><div style="display:flex;gap:10px"><span style="width:32px;height:32px;flex:none;border-radius:50%;background:#E3E1DC"></span><div style="flex:1;display:flex;flex-direction:column;gap:8px"><span style="width:90px;height:12px;border-radius:6px;background:#E3E1DC"></span><span style="height:40px;border-radius:12px;background:#EFEEEB"></span></div></div><div style="display:flex;gap:10px"><span style="width:32px;height:32px;flex:none;border-radius:50%;background:#E3E1DC"></span><div style="flex:1;display:flex;flex-direction:column;gap:8px"><span style="width:90px;height:12px;border-radius:6px;background:#E3E1DC"></span><span style="height:40px;border-radius:12px;background:#EFEEEB"></span></div></div></div></sc-if>
-<sc-if value="{{noMsgs}}" hint-placeholder-val="{{ false }}"><div style="border:1px dashed #CFCCC5;border-radius:12px;padding:24px 16px;text-align:center;font-size:13px;line-height:1.7;color:#6B6962"><div style="font-size:14px;font-weight:700;color:#1F1E1B;margin-bottom:4px">아직 대화가 없습니다</div>첫 댓글을 남겨 보세요.<br>@로 사람이나 정보를 연결할 수 있습니다.</div></sc-if>
-<sc-for list="{{messages}}" as="m" hint-placeholder-count="3">
-<div data-cscur="{{m.csCur}}" data-mk="{{m.mk}}" style="display:flex;flex-direction:column;gap:10px">
-<sc-if value="{{m.divider}}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:10px;font-size:12px;color:#6B6962"><span style="flex:1;height:1px;background:#E3E1DC"></span>{{m.divider}}<span style="flex:1;height:1px;background:#E3E1DC"></span></div></sc-if>
-<sc-if value="{{m.unreadMark}}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:center"><span style="padding:3px 10px;border-radius:999px;background:#E8EDF8;color:{{accent}};font-size:12px;font-weight:700">{{m.unreadMark}}</span></div></sc-if>
-<sc-if value="{{m.full}}" hint-placeholder-val="{{ true }}"><div style="display:flex;gap:8px;align-items:flex-start;margin-top:{{m.pull}};margin-left:{{m.indent}};border-left:{{m.rail}};padding-left:{{m.railPad}}">
-<span style="position:relative;width:28px;height:28px;flex:none;border-radius:50%;background:{{m.abg}};color:{{m.aink}};display:{{m.avDisp}};align-items:center;justify-content:center;box-sizing:border-box;padding-bottom:1px;line-height:1;font-size:11px;font-weight:700;visibility:{{m.avVis}}">{{m.ini}}<span style="position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:#1E6B3A;border:2px solid #FFFFFF;display:{{m.dot}}"></span></span>
-<div style="position:relative;flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;align-items:flex-start">
-<sc-if value="{{m.head}}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#6B6962"><span style="font-size:13px;font-weight:700;color:#1F1E1B">{{m.who}}</span><sc-if value="{{m.role}}" hint-placeholder-val="{{ false }}"><span style="padding:0 6px;border-radius:6px;background:#EFEEEB;color:#2E2D29">{{m.role}}</span></sc-if>{{m.at}}<sc-if value="{{m.pinned}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" aria-label="고정된 글"><path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg></sc-if><sc-if value="{{m.resChip}}" hint-placeholder-val="{{ false }}"><span style="padding:0 6px;border-radius:6px;background:#DDF1E3;color:#1E6B3A;font-weight:500">✓ 해결됨</span></sc-if></div></sc-if>
-<div style="position:relative;align-self:stretch;display:flex;flex-direction:column;align-items:flex-start"><sc-if value="{{m.tbOn}}" hint-placeholder-val="{{ false }}"><div role="toolbar" aria-label="대화 도구" data-chatsel="1" style="position:absolute;right:0;top:calc(100% + 2px);z-index:2;display:flex;gap:2px;padding:2px;border-radius:10px;background:#FFFFFF;box-shadow:0 2px 8px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC"><button type="button" onClick="{{m.doRx}}" aria-haspopup="menu" aria-expanded="{{m.rpickOn}}" aria-label="리액션" title="리액션" style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:8px;background:transparent;font-family:inherit;color:#2E2D29;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"></path></svg></button><button type="button" onClick="{{m.doRes}}" aria-label="{{m.resLabel}}" title="{{m.resLabel}}" style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:8px;background:transparent;font-family:inherit;color:{{m.resInk}};cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{m.resIcon}}"></path></svg></button><sc-if value="{{m.canReply}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{m.doPin}}" aria-label="{{m.pinLabel}}" title="{{m.pinLabel}}" style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:8px;background:transparent;font-family:inherit;color:{{m.pinInk}};cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg></button><button type="button" onClick="{{m.doReply}}" aria-label="답글" title="답글" style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:8px;background:transparent;font-family:inherit;color:#2E2D29;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg></button></sc-if></div></sc-if><sc-if value="{{m.rpickOn}}" hint-placeholder-val="{{ false }}"><div role="menu" aria-label="리액션 고르기" data-chatsel="1" style="position:absolute;right:0;top:calc(100% + 42px);z-index:100;display:flex;gap:2px;padding:2px;border-radius:10px;background:#FFFFFF;box-shadow:0 2px 8px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC"><sc-for list="{{m.rpick}}" as="r" hint-placeholder-count="3"><button type="button" role="menuitem" onClick="{{r.pick}}" aria-label="{{r.label}}" title="{{r.label}}" style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:8px;background:{{r.bg}};font-family:inherit;color:{{r.ink}};cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icon}}"></path></svg></button></sc-for></div></sc-if><div data-chatsel="1" onClick="{{m.toggle}}" role="button" tabindex="0" aria-expanded="{{m.sel}}" style="max-width:100%;box-sizing:border-box;padding:8px 12px;border-radius:8px;font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word;position:relative;overflow:hidden;cursor:{{m.cur}};background:{{m.bg}};color:#1F1E1B;box-shadow:{{m.shadow}}"><span style="display:{{m.stripe}};position:absolute;left:0;top:0;bottom:0;width:4px;background:#8DABE8"></span><sc-if value="{{m.hasAtt}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:6px;margin-bottom:{{m.attGap}}"><sc-for list="{{m.atts}}" as="a" hint-placeholder-count="1"><div style="display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 10px;border-radius:8px;background:#FFFFFF;color:#2E2D29;font-size:13px;line-height:1.4;box-shadow:0 0 0 1px #E3E1DC"><span style="width:{{a.tw}};height:{{a.th}};flex:none;border-radius:6px;background:{{a.tbg}};color:#2349A3;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M8.5 9.5h.01"></path></svg></span><span style="min-width:0;display:flex;flex-direction:column"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500">{{a.name}}</span><span style="font-size:12px;color:#6B6962">{{a.meta}}</span></span></div></sc-for></div></sc-if><sc-for list="{{m.parts}}" as="p" hint-placeholder-count="2"><span style="{{p.style}}" onClick="{{p.pick}}"><sc-if value="{{p.icon}}" hint-placeholder-val="{{ false }}"><svg width="13" height="16" viewBox="4 2 16 20" fill="none" stroke="#1F1E1B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px;margin-right:2px"><path d="M14 3v4a1 1 0 0 0 1 1h4"></path><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"></path><path d="M9 9h1M9 13h6M9 17h6"></path></svg></sc-if>{{p.text}}</span></sc-for></div></div>
-<sc-if value="{{m.hasRx}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;gap:4px;align-self:stretch;align-items:center"><sc-for list="{{m.rxs}}" as="r" hint-placeholder-count="2"><button type="button" onClick="{{r.tog}}" aria-pressed="{{r.mine}}" aria-label="{{r.label}}" title="{{r.label}}" style="height:26px;display:inline-flex;align-items:center;gap:3px;padding:0 8px;border:0;border-radius:13px;background:#F7F7F5;font-family:inherit;font-size:13px;font-weight:500;color:{{r.ink}};cursor:pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:{{r.ic}}"><path d="{{r.icon}}"></path></svg>{{r.n}}</button></sc-for><sc-if value="{{m.readIn}}" hint-placeholder-val="{{ false }}"><span style="margin-left:auto"><span style="font-size:12px;color:#6B6962">{{m.readTxt}}</span></span></sc-if></div></sc-if>
-<sc-if value="{{m.readAlone}}" hint-placeholder-val="{{ false }}"><div style="align-self:flex-end"><span style="font-size:12px;color:#6B6962">{{m.readTxt}}</span></div></sc-if>
-<sc-if value="{{m.link}}" hint-placeholder-val="{{ false }}"><span style="padding:0 12px;font-size:12px;font-weight:500;color:{{accent}}">{{m.link}}</span></sc-if>
-<sc-if value="{{m.failed}}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:12px;color:#B3261E"><span>⚠ 발송하지 못했습니다</span><button type="button" onClick="{{retry}}" style="height:32px;padding:0 8px;border:0;border-radius:6px;background:transparent;cursor:pointer;font-size:12px;font-weight:700;color:#B3261E;text-decoration:underline">재발송</button><button type="button" onClick="{{dropFailed}}" style="height:32px;padding:0 8px;border:0;border-radius:6px;background:transparent;cursor:pointer;font-size:12px;color:#6B6962">삭제</button></div></sc-if>
-</div>
-</div>
-</sc-if>
-<sc-if value="{{m.collapsed}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{m.expand}}" aria-label="해결된 대화 펼치기" style="width:100%;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;border:0;border-radius:8px;background:#F4F3F0;cursor:pointer;font-family:inherit;font-size:13px;color:#6B6962;text-align:left;box-sizing:border-box"><span style="flex:none;padding:0 6px;border-radius:6px;background:#DDF1E3;color:#1E6B3A;font-weight:500">✓ 해결됨</span><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{m.colTxt}}</span><span style="flex:none">{{m.colN}}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m6 9 6 6 6-6"></path></svg></button></sc-if>
-</div>
-</sc-for>
-</div>
-<sc-if value="{{composerOn}}" hint-placeholder-val="{{ true }}">
-<div style="position:relative;z-index:4;padding:12px 16px 16px;border-top:1px solid #E3E1DC;background:#FFFFFF;display:flex;flex-direction:column;gap:8px">
-<sc-if value="{{sugOn}}" hint-placeholder-val="{{ false }}">
-<div role="listbox" aria-label="멘션 후보" style="position:absolute;left:16px;right:16px;bottom:116px;max-height:232px;overflow:auto;box-sizing:border-box;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;padding:6px">
-<sc-for list="{{sug}}" as="g" hint-placeholder-count="5">
-<button type="button" role="option" onClick="{{g.pick}}" style="width:100%;min-height:44px;display:flex;align-items:center;gap:10px;padding:0 10px;border:0;border-radius:8px;background:transparent;cursor:pointer;text-align:left;font-size:14px;color:#1F1E1B"><span style="width:28px;height:28px;flex:none;border-radius:{{g.radius}};background:{{g.bg}};color:{{g.ink}};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">{{g.mark}}</span><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{g.name}}</span><span style="font-size:12px;color:#6B6962">{{g.kind}}</span></button>
-</sc-for>
-</div>
-</sc-if>
-<sc-if value="{{replyOn}}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:6px;min-height:36px;padding:0 4px 0 10px;border-radius:8px;background:#E8EDF8;font-size:13px;color:#1F1E1B"><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><svg width="14" height="14" style="vertical-align:-2px;margin-right:6px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg>{{replyWho}}의 대화에 답글</span><button type="button" onClick="{{cancelReply}}" style="height:32px;padding:0 10px;border:0;border-radius:6px;background:transparent;font-family:inherit;font-size:13px;color:#6B6962;cursor:pointer">취소</button></div></sc-if>
-<div style="position:relative;box-sizing:border-box;border:1px solid {{boxLine}};border-radius:12px;background:#FFFFFF;display:flex;flex-direction:column">
-<sc-if value="{{plusOpen}}" hint-placeholder-val="{{ false }}">
-<div role="menu" aria-label="입력 도구" style="position:absolute;z-index:100;left:0;bottom:100%;margin-bottom:6px;width:220px;box-sizing:border-box;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;padding:6px">
-<button type="button" role="menuitem" onClick="{{menuPhoto}}" style="width:100%;height:44px;display:flex;align-items:center;gap:10px;padding:0 10px;border:0;border-radius:8px;background:transparent;cursor:pointer;text-align:left;font-family:inherit;font-size:14px;color:#1F1E1B"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M8.5 9.5h.01"></path></svg>사진 추가</button>
-<button type="button" role="menuitem" onClick="{{menuFile}}" style="width:100%;height:44px;display:flex;align-items:center;gap:10px;padding:0 10px;border:0;border-radius:8px;background:transparent;cursor:pointer;text-align:left;font-family:inherit;font-size:14px;color:#1F1E1B"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"></path></svg>파일 추가</button>
-<button type="button" role="menuitem" onClick="{{menuAt}}" style="width:100%;height:44px;display:flex;align-items:center;gap:10px;padding:0 10px;border:0;border-radius:8px;background:transparent;cursor:pointer;text-align:left;font-family:inherit;font-size:14px;color:#1F1E1B"><span style="width:18px;text-align:center;font-size:16px;line-height:1">@</span>사람·정보 멘션</button>
-</div>
-</sc-if>
-<sc-if value="{{attOn}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;gap:6px;padding:8px 8px 0"><sc-for list="{{attList}}" as="a" hint-placeholder-count="1"><span style="max-width:100%;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 4px 0 8px;border-radius:8px;background:#F4F3F0;font-size:13px;color:#2E2D29"><span style="color:#2349A3;display:flex"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M8.5 9.5h.01"></path></svg></span><span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{a.name}}</span><button type="button" onClick="{{a.remove}}" aria-label="{{a.name}} 제거" style="width:24px;height:24px;flex:none;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:6px;background:transparent;cursor:pointer;color:#6B6962"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></span></sc-for></div></sc-if>
-<textarea aria-label="댓글 입력" value="{{draft}}" onInput="{{typeDraft}}" onKeyDown="{{keyDraft}}" onFocus="{{focusOn}}" onBlur="{{focusOff}}" placeholder="댓글 작성…" style="width:100%;height:{{taH}}px;box-sizing:border-box;border:0;outline:none;background:transparent;border-radius:12px 12px 0 0;padding:10px 12px 8px;font-size:14px;line-height:21px;font-family:inherit;resize:none;overflow-y:auto;display:block"></textarea>
-<div style="display:flex;align-items:center;gap:2px;padding:0 8px 8px 3px">
-<button type="button" onClick="{{plusToggle}}" aria-haspopup="menu" aria-expanded="{{plusOpen}}" aria-label="입력 도구 (사진·파일·멘션)" style="width:36px;height:36px;flex:none;border:0;border-radius:8px;background:{{plusBg}};cursor:pointer;color:#2E2D29;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
-<button type="button" onClick="{{menuPoint}}" style="white-space:nowrap;flex:none;height:28px;display:flex;align-items:center;gap:4px;padding:0 9px 0 7px;border:0;border-radius:14px;background:#E8EDF8;color:{{accent}};font-family:inherit;font-size:12px;font-weight:500;cursor:pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none;position:relative;top:1px"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle></svg>화면 가리키기</button>
-<span style="flex:1"></span>
-<button type="button" onClick="{{send}}" disabled="{{sendOff}}" aria-label="발송" style="flex:none;width:40px;height:40px;border:0;border-radius:50%;background:{{sendBg}};color:{{sendInk}};cursor:{{sendCur}};display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button>
-</div>
-</div>
-</div>
-</sc-if>
-</sc-if>
-
-<sc-if value="{{showDenied}}" hint-placeholder-val="{{ false }}">
-<div role="alert" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center">
-<span style="width:48px;height:48px;border-radius:50%;background:#EFEEEB;color:#2E2D29;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
-<div style="font-size:16px;font-weight:700">이 스레드를 볼 권한이 없습니다</div>
-<div style="font-size:13px;line-height:1.7;color:#6B6962">이 항목의 대화는 담당자와 관리자만 볼 수 있습니다.<br>필요하면 관리자에게 권한을 요청하세요.</div>
-<button type="button" style="height:44px;padding:0 20px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;font-size:14px;font-weight:500;cursor:pointer;color:#1F1E1B">권한 요청</button>
-</div>
-</sc-if>
-
-<sc-if value="{{showList}}" hint-placeholder-val="{{ false }}">
-<sc-if value="{{resBar}}" hint-placeholder-val="{{ false }}"><div style="padding:10px 20px 0"><div role="group" aria-label="스레드 상태" style="display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:#EFEEEB"><button type="button" onClick="{{setO}}" aria-pressed="{{onO}}" style="height:28px;padding:0 12px;border:0;border-radius:999px;background:{{bgO}};color:{{inkO}};font-size:13px;font-weight:{{fwO}};cursor:pointer;box-shadow:{{shO}}">{{lbO}}</button><button type="button" onClick="{{setR}}" aria-pressed="{{onR}}" style="height:28px;padding:0 12px;border:0;border-radius:999px;background:{{bgR}};color:{{inkR}};font-size:13px;font-weight:{{fwR}};cursor:pointer;box-shadow:{{shR}}">{{lbR}}</button></div></div></sc-if>
-<sc-if value="{{loadingOn}}" hint-placeholder-val="{{ false }}"><div aria-busy="true" aria-label="불러오는 중" style="padding:8px 12px;display:flex;flex-direction:column;gap:2px"><div style="height:56px;display:flex;align-items:center;gap:10px;padding:0 8px"><span style="width:36px;height:36px;flex:none;border-radius:10px;background:#E3E1DC"></span><div style="flex:1;display:flex;flex-direction:column;gap:8px"><span style="width:120px;height:12px;border-radius:6px;background:#E3E1DC"></span><span style="height:10px;border-radius:5px;background:#EFEEEB"></span></div></div><div style="height:56px;display:flex;align-items:center;gap:10px;padding:0 8px"><span style="width:36px;height:36px;flex:none;border-radius:10px;background:#E3E1DC"></span><div style="flex:1;display:flex;flex-direction:column;gap:8px"><span style="width:120px;height:12px;border-radius:6px;background:#E3E1DC"></span><span style="height:10px;border-radius:5px;background:#EFEEEB"></span></div></div><div style="height:56px;display:flex;align-items:center;gap:10px;padding:0 8px"><span style="width:36px;height:36px;flex:none;border-radius:10px;background:#E3E1DC"></span><div style="flex:1;display:flex;flex-direction:column;gap:8px"><span style="width:120px;height:12px;border-radius:6px;background:#E3E1DC"></span><span style="height:10px;border-radius:5px;background:#EFEEEB"></span></div></div><div style="height:56px;display:flex;align-items:center;gap:10px;padding:0 8px"><span style="width:36px;height:36px;flex:none;border-radius:10px;background:#E3E1DC"></span><div style="flex:1;display:flex;flex-direction:column;gap:8px"><span style="width:120px;height:12px;border-radius:6px;background:#E3E1DC"></span><span style="height:10px;border-radius:5px;background:#EFEEEB"></span></div></div></div></sc-if>
-<sc-if value="{{listEmpty}}" hint-placeholder-val="{{ false }}"><div style="margin:16px;border:1px dashed #CFCCC5;border-radius:12px;padding:32px 16px;text-align:center;font-size:13px;line-height:1.7;color:#6B6962"><div style="font-size:14px;font-weight:700;color:#1F1E1B;margin-bottom:4px">아직 대화가 없습니다</div>화면이나 항목에 댓글을 남기면<br>여기에 모입니다.</div></sc-if>
-<sc-if value="{{listOn}}" hint-placeholder-val="{{ true }}">
-<div style="flex:1;min-height:0;overflow:auto;padding:8px 12px;display:flex;flex-direction:column;gap:2px">
-<sc-for list="{{list}}" as="r" hint-placeholder-count="5">
-<button type="button" onClick="{{r.pick}}" style="min-height:64px;width:100%;display:flex;align-items:center;gap:10px;padding:8px;border:0;border-radius:8px;background:transparent;cursor:pointer;text-align:left;color:#1F1E1B;opacity:{{r.op}}">
-<span style="width:36px;height:36px;flex:none;border-radius:10px;background:{{r.bg}};color:{{r.ink}};display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icon}}"></path></svg></span>
-<span style="flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.4"><span style="display:flex;align-items:center;gap:6px"><span style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.name}}</span><span style="flex:none;padding:1px 6px;border-radius:6px;background:#EFEEEB;font-size:12px;color:#2E2D29">{{r.type}}</span><sc-if value="{{r.resolved}}" hint-placeholder-val="{{ false }}"><span style="flex:none;padding:1px 6px;border-radius:6px;background:#DDF1E3;font-size:12px;color:#1E6B3A">✓ 해결됨</span></sc-if></span><span style="font-size:13px;color:#6B6962;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.last}}</span></span>
-<span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span style="font-size:12px;color:#6B6962">{{r.at}}</span><sc-if value="{{r.unread}}" hint-placeholder-val="{{ false }}"><span style="min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border-radius:9px;background:#B3261E;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">{{r.unread}}</span></sc-if></span>
-</button>
-</sc-for>
-</div>
-</sc-if>
-</sc-if>
-</aside>
-</sc-if>
-
-<sc-if value="{{railOn}}" hint-placeholder-val="{{ false }}">
-<aside class="chatfade" aria-label="채팅 스레드 목록 (접힘)" style="animation:chatfade .15s ease-out;width:64px;flex:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 0;background:#FFFFFF;border-left:1px solid #E3E1DC;overflow:hidden">
-<button type="button" onClick="{{openChat}}" aria-label="채팅 펴기" title="채팅 펴기" style="align-self:center;flex:none;width:36px;height:36px;border:0;border-radius:8px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#2E2D29"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 17-5-5 5-5"></path><path d="M11 17l-5-5 5-5"></path></svg></button>
-<sc-if value="{{loadingOn}}" hint-placeholder-val="{{ false }}"><div aria-busy="true" style="display:flex;flex-direction:column;gap:10px"><span style="width:40px;height:40px;border-radius:12px;background:#E3E1DC"></span><span style="width:40px;height:40px;border-radius:12px;background:#E3E1DC"></span><span style="width:40px;height:40px;border-radius:12px;background:#E3E1DC"></span></div></sc-if>
-<sc-for list="{{crail}}" as="c" hint-placeholder-count="6">
-<button type="button" onClick="{{c.pick}}" aria-label="{{c.name}} ({{c.type}}) 스레드{{c.unreadLabel}}" title="{{c.name}}" style="position:relative;width:44px;height:44px;border:0;padding:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center"><span style="width:40px;height:40px;box-sizing:border-box;border-radius:12px;background:{{c.bg}};color:{{c.ink}};border:{{c.ring}};display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{c.icon}}"></path></svg></span><sc-if value="{{c.unread}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;right:0;top:0;min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border-radius:9px;background:#B3261E;color:#FFFFFF;border:2px solid #FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">{{c.unread}}</span></sc-if></button>
-</sc-for>
-<button type="button" onClick="{{openList}}" aria-label="전체 스레드 보기" style="width:40px;height:40px;border:1px dashed #CFCCC5;border-radius:12px;background:transparent;cursor:pointer;color:#6B6962;font-size:13px;line-height:1">전체</button>
-</aside>
-</sc-if>
-</div>
-
 <sc-if value="{{presOpen}}" hint-placeholder-val="{{ false }}">
 <button type="button" onClick="{{togglePres}}" aria-label="닫기" style="position:absolute;inset:0;z-index:99;border:0;background:transparent;cursor:default"></button>
 <div role="dialog" aria-label="지금 작업 중인 사람" style="position:absolute;z-index:100;right:{{popRight}}px;top:60px;width:320px;box-sizing:border-box;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;padding:8px">
@@ -315,10 +163,8 @@ aside[aria-label^="채팅 ·"]:hover button[aria-label="채팅 접기"],aside[ar
 <span style="flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35"><span style="font-size:14px;font-weight:500">{{p.name}}</span><span style="font-size:12px;color:#6B6962">{{p.role}} · {{p.where}}</span></span>
 </div>
 </sc-for>
-<div style="padding:8px 10px 4px;font-size:12px;color:#6B6962;line-height:1.5">같은 화면을 보는 사람은 이름을 눌러 바로 채팅을 열 수 있습니다.</div>
 </div>
 </sc-if>
-<div data-part="채팅 시험 제어" style="position:absolute;left:{{ctrlLeft}}px;bottom:10px;z-index:3;padding:4px 8px;border:1px dashed #CFCCC5;border-radius:10px;background:#FFFFFF"><label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#6B6962;white-space:nowrap">채팅 상태(시험용)<select aria-label="채팅 상태 보기" value="{{cs}}" onChange="{{setCs}}" style="height:36px;border:1px solid #CFCCC5;border-radius:8px;padding:0 8px;font-size:13px;font-family:inherit;background:#FFFFFF"><option value="ok">정상</option><option value="loading">불러오는 중</option><option value="fail">발송 실패</option><option value="denied">권한 없음</option><option value="empty">비어 있음</option><option value="offline">연결 끊김</option></select></label></div>
 
 <sc-if value="{{open}}" hint-placeholder-val="{{ false }}">
 <button type="button" onClick="{{closeAll}}" aria-label="메뉴 닫기" style="position:absolute;inset:0;z-index:99;border:0;background:transparent;cursor:default"></button>
@@ -355,7 +201,7 @@ aside[aria-label^="채팅 ·"]:hover button[aria-label="채팅 접기"],aside[ar
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2F4FA8","options":["#2F4FA8","#2F5FD0","#1F6F6A","#7A3FB0"]},"$preview":{"width":1920,"height":1080}}'>
 class Component extends DCLogic {
-  // 기본 틀 표준 페이지(C-S03): 상단 · 사이드바 · 우측 채팅바 · 타이틀 · 본문 · 보조창 — 틀 원본. 표준 화면은 tools/frame-sync.cjs로 이 틀을 받는다.
+  // 기본 틀 표준 페이지(C-S03): 상단 · 사이드바 · 타이틀 · 본문 · 보조창 — 틀 원본(우측 채팅바 · 알림 · Ctrl K 검색은 뗌, 대표 261213). 표준 화면은 tools/frame-sync.cjs로 이 틀을 받는다.
   constructor(props) { super(props); this.state = Object.assign({ wide: true, rf: 0 }, { fa: true });  this.frameInit(1, 0); }
   // ▼틀:메뉴 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것
   shellVals() {
@@ -430,10 +276,8 @@ class Component extends DCLogic {
 
   // ▼틀:코드 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것
   frameInit(rs, ss) {
-    if (typeof document !== 'undefined') document.addEventListener('click', (e) => { if (!this.state || !this.state.selMsg) return; const t = e.target; if (t && t.closest && t.closest('[data-chatsel]')) return; this.setState({ selMsg: null }); });
     if (typeof window !== 'undefined') window.addEventListener('resize', () => this.setState({ vw: window.innerWidth }));
     try { if (typeof parent !== 'undefined' && parent !== window) parent.addEventListener('hada-online', () => this.setState({ onl: Date.now() })); } catch (e) {}
-    if (typeof window !== 'undefined') window.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && !e.altKey && String(e.key).toLowerCase() === 'k') { e.preventDefault(); this.frSearchOpen(!(this.state && this.state.search)); } else if (e.key === 'Escape' && this.state && this.state.search) this.frSearchOpen(false); });   /* Ctrl K = 검색 창 */
     this.state = Object.assign({ wide: true, rf: 0 }, { side: true, aside: true, none: true, chat: false, row: 0, ctab: 0, pres: false, openId: null, draft: '', added: {}, cs: 'ok', rres: {}, rexp: {}, selMsg: null, replyTo: null, showRes: false, menu: false }, { open: false, adding: false, cur: 0, tbDraft: "", extra: [] }, this.state);
     if (this.state.rs == null) this.state.rs = rs;
     if (this.state.ss == null) this.state.ss = ss;
@@ -442,43 +286,14 @@ class Component extends DCLogic {
   frameVals(sel) {
     const v = Object.assign({}, this.frShellVals());
     const S = this.state, k = S.pop;
-    v.popRightX = (S.chat ? 340 : 64) + 20; v.popTopY = 196; if (S.popAt && /^t/.test(S.pop || '')) { v.popRightX = S.popAt.r; v.popTopY = S.popAt.t; }
-      v.closePop = () => this.setState({ pop: null, bell: false, search: false, help: false });
-      v.anyPop = !!(k || S.bell || S.search || S.help);
-      v.bellOn = !!S.bell; v.bellBg = S.bell ? '#EFEEEB' : 'transparent'; v.searchOn = !!S.search;
-      v.toggleBell = () => this.setState({ bell: !S.bell, pop: null, search: false });
-      v.toggleSearch = () => this.frSearchOpen(!S.search);
-      Object.assign(v, this.frSearchVals());
-      const readAll = S.nread; const BL = [];
-      const gone = S.ngone || [];
-      v.bellList = readAll ? [] : BL.map((n, i) => ({ ...n, i })).filter(n => !gone.includes(n.i) && !(this.envGet && n.kind && this.envGet('nt:' + n.kind) === false)).map(n => ({ ...n, pick: () => { this.setState({ ngone: gone.concat(n.i) }); this.flash('알림 읽음'); } }));
-      v.bellEmpty = v.bellList.length === 0;
-      v.bellRead = () => this.setState({ nread: true });
+    v.popRightX = 20; v.popTopY = 196; if (S.popAt && /^t/.test(S.pop || '')) { v.popRightX = S.popAt.r; v.popTopY = S.popAt.t; }
+      v.closePop = () => this.setState({ pop: null, help: false });
+      v.anyPop = !!(k || S.help);
     v.exOn = !!this.state.ex; { const ex = this.state.ex || ''; v.exText = /다$/.test(ex) ? ex : ex + ' 눌림'; } v.exB = v.barOn ? 84 : 24;   /* 알림 자리 · 글 = 틀 공통 기본값 하나(261213 대표 작업: Full · Manual · 설정이 비어 위 가운데에 뜨고 '…했습니다 눌림'이 붙던 것) — 표 화면은 core/06 renderVals가 같은 값으로 다시 씀 */
-    { const d = this.state.draft || ''; const ln = d.split('\n').reduce((a, x) => a + Math.max(1, Math.ceil(x.length / 22)), 0); const k = Math.min(5, Math.max(1, ln)); v.taH = 20 + 21 * k + 3; v.keyDraft = (e) => { if (e && e.key === 'Enter' && !e.shiftKey) { if (e.preventDefault) e.preventDefault(); v.send(); } }; }
-    { // 채팅 '이 화면' = 보조창에 연 줄의 스레드, 연 줄이 없으면 지금 메뉴의 스레드(화면검사 묶음 바, 대표 261208)
-      // 아이콘 = 지금 메뉴 아이콘(타이틀과 같음), 경로 = 큰 메뉴 › 메뉴 (A2: 메뉴 묶음을 학생 · 일정 아이콘으로 바꾸던 표를 없앰)
-      const row = this._page ? this._page.chat.row : null, path = [v.crumbA, v.titleText].filter(Boolean).join(' › ');
-      const cs = row ? { name: row, school: '', grade: '', type: '메뉴', icon: v.titleIcon, path: path + ' · 줄' } : { name: v.titleText || '이 화면', school: '', grade: '', type: '메뉴', icon: v.titleIcon, path };
-      Object.assign(v, this.frChatVals(v.accent, cs)); }
     { const on = this.frOnline(); v.people = on; v.peopleCount = on.length; } this.frPresOn(); v.popRight = 20; v.presD = v.peopleCount ? 'flex' : 'none';   /* 아무도 없으면 '0명 작업 중'을 숨김(대표 261209 범위 7) */
     v.goBr = () => { const M = this._frMenu || [], i = M.findIndex(([g]) => g === '시작하기'); this.setState(i < 0 ? { open: false } : { open: false, rs: i, ss: 0 }); };   /* 학원 전환 메뉴 › 관 정보 = 기준정보 1번(범위 5) */
     { const t = this.frTbVals(); ['open','adding','count','current','switcherBg','toggleOpen','closeAll','startAdd','cancelAdd','typeName','confirmAdd','branches'].forEach(k => { v[k] = t[k]; }); }
-    const W = Math.min(this.state.vw || (typeof window !== 'undefined' && window.innerWidth) || 1920, 1920), avail = W - (this.state.wide ? 281 : 81), cw0 = this.state.cw || 340;
-    const cw1 = avail - cw0 < 640 ? Math.min(cw0, 340) : cw0, autoRail = this.frFit().chat;
-    v.chatW = this.state.chat && !autoRail ? cw1 : 64; v.cwNow = cw0;
-    v.cwDown = (e) => {
-      if (e && e.preventDefault) e.preventDefault();
-      const nowT = Date.now(); if (this._cwT && nowT - this._cwT < 350) { this._cwT = 0; this.setState({ cw: 340 }); return; } this._cwT = nowT;
-      const el = e && e.currentTarget && e.currentTarget.parentElement, r = el ? el.getBoundingClientRect().width / (el.offsetWidth || 1) : 1;
-      const x0 = e.clientX, w0 = this.state.cw || 340;
-      const mv = (ev) => this.setState({ cw: Math.max(300, Math.min(560, Math.round(w0 + (x0 - ev.clientX) / (r || 1)))) });
-      const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
-      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
-    };
-    v.cwKey = (e) => { const k = e && e.key; if (k !== 'ArrowLeft' && k !== 'ArrowRight') return; if (e.preventDefault) e.preventDefault(); const w = this.state.cw || 340; this.setState({ cw: Math.max(300, Math.min(560, w + (k === 'ArrowLeft' ? 16 : -16))) }); };
-    v.cwReset = () => this.setState({ cw: 340 }); v.chatOn = !!this.state.chat && !autoRail; v.railOn = !v.chatOn; v.closeChat = () => (document.documentElement.dataset.chrot = '2', this.setState({ chat: false, cuser: true }));
-    v.ctrlLeft = (this.state.wide ? 281 : 81) + 16;
+    v.chatW = '0';   /* 채팅 칸 뗌(대표 261213) — core/06 카드 칸 수 식이 `v.chatW || 340`이라 숫자 0이면 340을 뺌 → 글자 '0'(빼기에선 0). 보기가 식을 고치면 이 줄을 지움 */
     v.presOpen = this.state.pres; v.presBg = this.state.pres ? '#EFEEEB' : 'transparent';
     v.togglePres = () => this.setState({ pres: !this.state.pres });
     return v;
@@ -540,13 +355,7 @@ class Component extends DCLogic {
     } catch (e) { /* 이동 못 하면 가만히 */ }
   }
 
-  frChatData() {
-    const P = { 가정통신문: ['#EFEEEB', '#2E2D29', 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8'], 학생: ['#E1EAFB', '#2349A3', 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'], 수업: ['#DDF1E3', '#1E6B3A', 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V4.5A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5z'], 일정: ['#FDEBD9', '#8A4A0B', 'M3 4h18v18H3zM16 2v4M8 2v4M3 10h18'], 재무: ['#ECE3F8', '#5B3499', 'M1 4h22v16H1zM1 10h22'] };
-    const threads = [];
-    return { threads, P };
-  }
-
-  /* 스레드 공용 — 채팅창과 피드 댓글이 같이 씀(261210 대표 "피드 댓글 = 채팅과 같은 로직 · 같은 저장"). 저장: added[방] = [{who, at, text, me, re, att}] · rx[방:k] = {종류: [사람]} · rres[방:뿌리 k] */
+  /* 스레드 공용 — 피드 댓글이 씀(채팅창은 뗌 261213, 저장 꼴은 그대로)(261210 대표 "피드 댓글 = 채팅과 같은 로직 · 같은 저장"). 저장: added[방] = [{who, at, text, me, re, att}] · rx[방:k] = {종류: [사람]} · rres[방:뿌리 k] */
   frPeople() {   /* 멘션 후보 사람 = 직원 화면 저장의 재직 · 입사 예정 직원(없으면 빈 목록) */
     let a = []; try { const o = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-screen-staffstd')) || 'null'); a = (((o || {}).s || {}).lx || {}).add || []; } catch (e) { a = []; }
     return a.filter((x) => x && x.name && x.status !== '퇴사').map((x) => String(x.name)).filter((n, i, L) => L.indexOf(n) === i);
@@ -581,163 +390,6 @@ class Component extends DCLogic {
     }
     if (last < text.length) out.push({ text: text.slice(last), style: '' });
     return out;
-  }
-
-  frChatVals(accent, sel) {
-    const { threads, P } = this.frChatData();
-    const st = this.state;
-    const ico = (t, icon) => P[t] ? ({ bg: P[t][0], ink: P[t][1], icon: P[t][2] }) : ({ bg: '#E1EAFB', ink: '#2349A3', icon: icon || P.학생[2] });   // '메뉴' = 그 메뉴 아이콘(타이틀 아이콘과 같은 색)
-    const curT = threads.find(t => t.name === sel.name) || { id: -1, type: sel.type === '메뉴' || P[sel.type] ? sel.type : '학생', icon: sel.icon, path: sel.path, name: sel.name, sub: sel.path || (sel.school + ' · ' + sel.grade), unread: 0, mention: false, at: '', msgs: [] };
-    const openT = st.openId != null ? threads.find(t => t.id === st.openId) : null;
-    const shown = openT || (st.ctab === 0 ? curT : null);
-    const tabs = ['이 화면', '전체', '내 멘션'];
-    const cs = st.cs, loading = cs === 'loading', offline = cs === 'offline', denied = cs === 'denied';
-    const rres = st.rres || {}, rexp = st.rexp || {};
-    const isRes = t => { const all = [...t.msgs, ...(st.added[t.name] || [])]; const roots = all.map((m, k) => [m, k]).filter(([m]) => m.re == null && !m.sys); return roots.length > 0 && roots.every(([, k]) => rres[t.name + ':' + k]); };
-    let msgsAll = shown && !loading && cs !== 'empty' ? [...shown.msgs, ...(st.added[shown.name] || [])] : [];
-    if (shown && cs === 'fail') msgsAll = [...msgsAll, { day: '오늘', who: '나', at: '지금', text: '확인했어요. 내일 오전에 전화드릴게요.', me: true, failed: true }];
-    const tail = (t) => { const all = [...t.msgs, ...(st.added[t.name] || [])]; const l = all[all.length - 1]; return l ? (l.text ? l.text.replace(/@/g, '') : (l.att && l.att[0] && l.att[0].kind === 'photo' ? '사진을 전송했습니다' : '파일을 전송했습니다')) : '아직 대화가 없습니다'; };
-    const canSend = !!((st.draft || '').trim() || (st.att || []).length);
-    const csQ = st.csOn ? (st.csq || '').trim().toLowerCase() : '';
-    const csKeys = !shown || !csQ ? [] : msgsAll.map((m, k) => ({ m, k })).filter(x => (x.m.text || '').toLowerCase().indexOf(csQ) >= 0 && !(x.m.sys || x.m.failed ? false : (rres[shown.name + ':' + (x.m.re != null ? x.m.re : x.k)] && !rexp[shown.name + ':' + (x.m.re != null ? x.m.re : x.k)]))).map(x => x.k);
-    const csIdx = csKeys.length ? Math.min(st.csi || 0, csKeys.length - 1) : 0;
-    const csCurKey = csKeys.length ? csKeys[csIdx] : -1;
-    const csLabel = !csQ ? '' : (csKeys.length ? (csIdx + 1) + '/' + csKeys.length : '결과 없음');
-    const hl = (parts, cur) => { if (!csQ) return parts; const out = []; parts.forEach(p => { const t = p.text, low = t.toLowerCase(); let i = 0, j; const col = cur ? '#FFC83D' : '#FFE9A8'; while ((j = low.indexOf(csQ, i)) >= 0) { if (j > i) out.push({ ...p, text: t.slice(i, j) }); out.push({ ...p, text: t.slice(j, j + csQ.length), style: (p.style ? p.style + ';' : '') + 'background:' + col + ';border-radius:2px' }); i = j + csQ.length; } if (i < t.length) out.push({ ...p, text: t.slice(i) }); }); return out; };
-    const goto = (id, tab) => () => { this.setState({ chat: true, cuser: true, openId: id, ctab: tab }); this.frChatToBottom(); };
-    const refs = this.frRefs(), infoNames = refs.map(r => r.name);
-    const personNames = this.frPeople();
-    const mm = /@([^@]*)$/.exec(st.draft);
-    let sug = [];
-    if (mm) {
-      const q = mm[1];
-      const done = [...personNames, ...infoNames].some(n => q.startsWith(n));
-      if (!done && q.length < 14) {
-        const pick = (n) => () => this.setState({ draft: st.draft.replace(/@([^@]*)$/, '@' + n + ' ') });
-        const mk = (n, kind, isP) => ({ name: n, kind, mark: isP ? n.slice(-1) : (kind === '학생' ? '학' : kind === '수업' ? '수' : kind === '재무' ? '재' : '일'), bg: isP ? '#E8EDF8' : '#EFEEEB', ink: isP ? accent : '#2E2D29', radius: isP ? '50%' : '8px', pick: pick(n) });
-        sug = [
-          ...personNames.filter(n => n.includes(q.trim())).map(n => mk(n, '사람', true)),
-          ...(q.trim() ? refs.filter(r => r.name.includes(q.trim()) && !personNames.includes(r.name)).map(r => ({ name: r.name, kind: r.type + (r.sub ? ' · ' + r.sub : ''), mark: r.type.slice(0, 1), bg: '#EFEEEB', ink: '#2E2D29', radius: '8px', pick: () => this.frRefNote(r, { draft: st.draft.replace(/@([^@]*)$/, '@' + r.name + ' ') }) })) : [])
-        ].slice(0, 6);
-      }
-    }
-    return {
-      chatTabs: tabs.map((label, i) => ({ label, on: st.ctab === i, line: st.ctab === i ? accent : 'transparent', ink: st.ctab === i ? '#1F1E1B' : '#6B6962', weight: st.ctab === i ? 700 : 500, pick: () => { this.setState({ ctab: i, openId: null }); this.frChatToBottom(); } })),
-      showChatHead: !shown, showThread: !!shown && !denied, showDenied: !!shown && denied, showList: !shown,
-      cs, setCs: (e) => this.setState({ cs: (e && e.target && e.target.value) || 'ok', menu: false }),
-      loadingOn: loading, msgsOn: !loading, offline, sendOp: offline ? 0.4 : 1,
-      composerOn: true, resolvedOn: false,
-      menuOpen: st.menu, toggleMenu: () => this.setState({ menu: !st.menu }),
-      thMuted: !!(shown && (st.tmute || {})[shown.name]), muteAria: shown && (st.tmute || {})[shown.name] ? '이 스레드 알림 꺼짐 (누르면 켜기)' : '이 스레드 알림 켜짐 (누르면 끄기)',
-      muteInk: shown && (st.tmute || {})[shown.name] ? '#A8A59D' : '#2E2D29', slashOp: shown && (st.tmute || {})[shown.name] ? 1 : 0, waveOp: shown && (st.tmute || {})[shown.name] ? 0 : 1,
-      muteLabel: shown && (st.tmute || {})[shown.name] ? '알림 켜기' : '알림 끄기', menuSlash: shown && (st.tmute || {})[shown.name] ? 0 : 1,
-      toggleMuteTh: () => { if (!shown) return; const was = !!(st.tmute || {})[shown.name]; this.setState({ tmute: { ...(st.tmute || {}), [shown.name]: !was }, menu: false }); this.frFlash(was ? '이 스레드 알림을 켰습니다' : '이 스레드 알림을 껐습니다'); },
-      retry: () => { const arr = [...(st.added[shown.name] || []), { who: '나', at: '지금', text: '확인했어요. 내일 오전에 전화드릴게요.', me: true }]; this.setState({ added: { ...st.added, [shown.name]: arr }, cs: 'ok' }); this.frChatToBottom(); },
-      dropFailed: () => this.setState({ cs: 'ok' }),
-      pinOn: !!(shown && !loading && st.pins && st.pins[shown.name] != null && msgsAll[st.pins[shown.name]] && !msgsAll[st.pins[shown.name]].failed), pinTxt: (shown && st.pins && msgsAll[st.pins[shown.name]]) ? msgsAll[st.pins[shown.name]].who + ' · ' + (msgsAll[st.pins[shown.name]].text || '첨부').replace(/@/g, '') : '',
-      pinGo: () => { if (typeof document === 'undefined' || !shown) return; const e = document.querySelector('[data-mk="' + (st.pins || {})[shown.name] + '"]'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); },
-      pinOff: () => { const np = { ...(st.pins || {}) }; delete np[shown.name]; this.setState({ pins: np }); this.frFlash('고정을 풀었습니다'); },
-      chatBack: !!shown,
-      backToList: () => this.setState({ openId: null, ctab: st.ctab === 2 ? 2 : 1 }),
-      th: shown ? { resolved: false, name: shown.name, status: shown.status || '재원', type: shown.type, sub: shown.sub, parent: shown.parent || '', hasParent: !!shown.parent, line: shown.type === '메뉴' ? shown.sub : (shown.parent ? '' : shown.type + ' · ') + shown.sub + ' · ' + (shown.status || '재원'), go: () => this.frFlash(shown.name + ' 열기'), goParent: () => this.frFlash((shown.parent || '') + ' 열기'), ...ico(shown.type, shown.icon) } : { resolved: false, name: '', status: '', type: '', sub: '', bg: '#EFEEEB', ink: '#2E2D29', icon: '', parent: '', hasParent: false, line: '', go: () => {}, goParent: () => {} },
-      noMsgs: shown && !loading ? msgsAll.length === 0 : false,
-      messages: (() => {
-        if (!shown) return [];
-        const items = msgsAll.map((m, k) => ({ m, k, rk: m.re != null ? m.re : k }));
-        const order = [];
-        items.filter(x => x.m.re == null).forEach(x => { order.push(x); items.filter(y => y.m.re === x.k).forEach(y => order.push(y)); });
-        const RXT = this.frRxT(accent);   /* 리액션 종류 = 스레드 공용(피드 댓글과 같음) */
-        const RXSEED = {};
-        const PR0 = { '나': [accent, '#FFFFFF', '', true], '시스템': ['#EFEEEB', '#2E2D29', '', false] };
-        const rows = [];
-        order.forEach(x => {
-          const rkey = shown.name + ':' + x.rk, done = !!rres[rkey], open = !!rexp[rkey];
-          const canAct = !x.m.sys && !x.m.failed;
-          if (done && canAct && x.m.re != null && !open) return;
-          rows.push({ x, rkey, done, open, canAct, col: done && canAct && x.m.re == null && !open });
-        });
-        return rows.map((r, i) => {
-          const { x, rkey, done, open, canAct, col } = r, m = x.m, k = x.k, prev = rows[i - 1];
-          const day = m.day || '오늘';
-          const newDay = i === 0 || day !== (prev.x.m.day || '오늘');
-          const isReply = m.re != null;
-          const same = !newDay && prev && !prev.col && prev.x.m.who === m.who && (prev.x.m.re != null) === isReply;
-          const PR = PR0[m.who] || ['#EFEEEB', '#2E2D29', '', false];
-          const mentionsMe = !m.me && (m.text || '').indexOf('@나') >= 0;
-          const sel = !!(st.selMsg && st.selMsg.room === shown.name && st.selMsg.key === k) && canAct && !col;
-          const replies = items.filter(y => y.m.re === x.k).length;
-          const rk2 = shown.name + ':' + k, rcur = (st.rx && st.rx[rk2]) || RXSEED[rk2] || {};
-          const rtog = (id) => () => this.frRxTog(shown.name, k, id);
-          const rpickOn = !!(sel && st.rpick && st.rpick.room === shown.name && st.rpick.key === k);
-          const rxs = RXT.filter(t => (rcur[t.id] || []).length).map(t => { const a = rcur[t.id], mine = a.includes('나'); return { icon: t.d, ic: mine ? t.ic : '#6B6962', n: a.length, mine, bg: '#F7F7F5', ink: '#2E2D29', ring: 'none', label: t.label + ' ' + a.length + '명' + (mine ? ' (나 포함, 누르면 취소)' : ''), tog: rtog(t.id) }; });
-          const resolveIt = () => this.frResTog(shown.name, x.rk);
-          return {
-            divider: newDay ? day : '',
-            unreadMark: shown.unreadFrom === k ? '안 읽은 메시지 ' + (shown.unread || 0) + '개' : '',
-            who: m.who, at: m.at, link: m.link || '', role: PR[2], failed: !!m.failed,
-            ini: m.who === '시스템' ? '시' : (m.who === '나' ? '나' : m.who.slice(-1)), abg: PR[0], aink: PR[1], dot: PR[3] ? 'block' : 'none',
-            head: !same, avVis: same ? 'hidden' : 'visible', pull: same ? '-8px' : '0',
-            bg: m.me ? '#E8EDF8' : (m.sys ? '#F4F3F0' : '#ECEEF2'), stripe: mentionsMe && !m.failed ? 'block' : 'none',
-            shadow: m.failed ? '0 0 0 1px #B3261E' : (sel ? '0 6px 16px rgba(31,30,27,0.16)' : 'none'),
-            parts: hl(this.frParts(m.text || '', accent), k === csCurKey), csCur: k === csCurKey ? '1' : '0',
-            hasAtt: !!(m.att && m.att.length), attGap: m.text ? '6px' : '0', atts: (m.att || []).map(a => ({ name: a.name, meta: a.meta, tw: a.kind === 'photo' ? '40px' : '28px', th: a.kind === 'photo' ? '40px' : '28px', tbg: a.kind === 'photo' ? '#DCE3F2' : '#EFEEEB' })),
-            readOn: !!(m.me && m.read && !m.failed), readAlone: false, readIn: false, readTxt: '읽음 ' + (m.read || 0),
-            tbTop: !same ? '-12px' : '-30px', full: !col, collapsed: col, indent: isReply ? '16px' : '0', rail: isReply ? '2px solid #E3E1DC' : 'none', railPad: isReply ? '10px' : '0', avDisp: isReply ? 'none' : 'flex', cur: canAct ? 'pointer' : 'default',
-            sel, tbOn: sel, canReply: !done, resLabel: done ? '다시 열기' : '해결', resIcon: done ? 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5' : 'M20 6 9 17l-5-5',
-            resChip: done && open && !isReply, resInk: done ? '#2E2D29' : '#1E6B3A',
-            toggle: () => { if (canAct) this.setState({ selMsg: sel ? null : { room: shown.name, key: k }, rpick: null }); },
-            mk: k, pinned: !!(st.pins && st.pins[shown.name] === k), pinLabel: (st.pins && st.pins[shown.name] === k) ? '고정 해제' : '글 고정', pinInk: (st.pins && st.pins[shown.name] === k) ? accent : '#2E2D29',
-            doPin: () => { const was = !!(st.pins && st.pins[shown.name] === k); const np = { ...(st.pins || {}) }; if (was) delete np[shown.name]; else np[shown.name] = k; this.setState({ pins: np, selMsg: null, rpick: null }); this.frFlash(was ? '고정을 풀었습니다' : '글을 고정했습니다'); },
-            doRes: resolveIt,
-            doRx: () => this.setState({ rpick: rpickOn ? null : { room: shown.name, key: k } }),
-            rxs, hasRx: rxs.length > 0 && !m.sys && !m.failed, rpickOn, rpick: RXT.map(t => ({ icon: t.d, label: t.label, ink: t.ic, bg: (rcur[t.id] || []).includes('나') ? '#F4F3F0' : 'transparent', pick: rtog(t.id) })),
-            doReply: () => this.setState({ replyTo: { room: shown.name, key: x.rk, who: msgsAll[x.rk].who }, selMsg: null }),
-            expand: () => this.setState({ rexp: { ...rexp, [rkey]: true } }),
-            colTxt: m.who + ' · ' + (m.text || '첨부').replace(/@/g, ''), colN: replies ? '답글 ' + replies + '개' : ''
-          };
-        });
-      })(),
-      list: (cs === 'empty' ? [] : threads.filter(t => (st.ctab !== 2 || t.mention) && (isRes(t) === !!st.showRes))).map(t => ({ name: t.name, type: t.type, at: t.at, unread: t.unread, resolved: isRes(t), op: isRes(t) ? 0.6 : 1, last: tail(t), ...ico(t.type, t.icon), pick: goto(t.id, st.ctab === 2 ? 2 : 1) })),
-      listOn: !loading && cs !== 'empty', listEmpty: !loading && (cs === 'empty' || threads.filter(t => (st.ctab !== 2 || t.mention) && (isRes(t) === !!st.showRes)).length === 0),
-      resBar: cs !== 'empty' && !loading,
-      lbO: '열림 ' + threads.filter(t => (st.ctab !== 2 || t.mention) && !isRes(t)).length, lbR: '해결됨 ' + threads.filter(t => (st.ctab !== 2 || t.mention) && isRes(t)).length,
-      onO: !st.showRes, onR: !!st.showRes,
-      bgO: st.showRes ? 'transparent' : '#FFFFFF', bgR: st.showRes ? '#FFFFFF' : 'transparent',
-      inkO: st.showRes ? '#6B6962' : '#1F1E1B', inkR: st.showRes ? '#1F1E1B' : '#6B6962',
-      fwO: st.showRes ? 400 : 700, fwR: st.showRes ? 700 : 400,
-      shO: st.showRes ? 'none' : '0 1px 2px rgba(31,30,27,0.18)', shR: st.showRes ? '0 1px 2px rgba(31,30,27,0.18)' : 'none',
-      setO: () => this.setState({ showRes: false }), setR: () => this.setState({ showRes: true }),
-      crail: loading ? [] : [...(threads.find(t => t.name === sel.name && !isRes(t)) ? [{ ...threads.find(t => t.name === sel.name), cur: true }] : []), ...threads.filter(t => t.name !== sel.name && !isRes(t)).slice(0, 4)].map(t => ({ name: t.name, type: t.type, unread: t.unread, unreadLabel: t.unread ? ', 안 읽은 메시지 ' + t.unread + '개' : '', ring: t.cur ? '2px solid ' + accent : '1px solid transparent', ...ico(t.type, t.icon), pick: t.cur ? () => this.setState({ chat: true, cuser: true, openId: null, ctab: 0 }) : goto(t.id, 1) })),
-      openChat: () => (document.documentElement.dataset.chrot = '1', this.setState({ chat: true, cuser: true })),
-      openList: () => this.setState({ chat: true, cuser: true, openId: null, ctab: 1 }),
-      draft: st.draft, sugOn: sug.length > 0, sug,
-      atBtn: () => this.setState({ draft: (st.draft || '') + '@' }),
-      plusOpen: !!st.plus, plusBg: st.plus ? '#EFEEEB' : 'transparent', plusToggle: () => this.setState({ plus: !st.plus }),
-      menuAt: () => this.setState({ draft: (st.draft || '') + '@', plus: false }),
-      menuPhoto: () => { const n = (st.att || []).length + 1; this.setState({ plus: false, att: [...(st.att || []), { kind: 'photo', name: '사진-' + n + '.jpg', meta: '사진 · 1.2MB' }] }); },
-      menuFile: () => { const n = (st.att || []).length + 1; this.setState({ plus: false, att: [...(st.att || []), { kind: 'file', name: '자료-' + n + '.pdf', meta: '파일 · 240KB' }] }); },
-      attOn: (st.att || []).length > 0, attList: (st.att || []).map((a, i) => ({ name: a.name, remove: () => this.setState({ att: (st.att || []).filter((_, j) => j !== i) }) })),
-      csOn: !!st.csOn, csBg: st.csOn ? '#E8EDF8' : 'transparent', csq: st.csq || '', csLabel,
-      csToggle: () => { const on = !st.csOn; this.setState({ csOn: on, csq: '', csi: 0 }); if (on && typeof document !== 'undefined') setTimeout(() => { const e = document.getElementById('csInput'); if (e && e.focus) e.focus(); }, 60); },
-      csClose: () => this.setState({ csOn: false, csq: '', csi: 0 }),
-      csType: (e) => { this.setState({ csq: (e && e.target && e.target.value) || '', csi: 0 }); this.frCsScroll(); },
-      csNext: () => { if (csKeys.length) { this.setState({ csi: (csIdx + 1) % csKeys.length }); this.frCsScroll(); } },
-      csPrev: () => { if (csKeys.length) { this.setState({ csi: (csIdx + csKeys.length - 1) % csKeys.length }); this.frCsScroll(); } },
-      csKey: (e) => { if (!e) return; if (e.key === 'Enter') { if (e.preventDefault) e.preventDefault(); if (e.shiftKey) { if (csKeys.length) { this.setState({ csi: (csIdx + csKeys.length - 1) % csKeys.length }); this.frCsScroll(); } } else if (csKeys.length) { this.setState({ csi: (csIdx + 1) % csKeys.length }); this.frCsScroll(); } } else if (e.key === 'Escape') this.setState({ csOn: false, csq: '', csi: 0 }); },
-      menuPoint: () => { this.setState({ plus: false }); this.frFlash('화면에서 가리킬 곳을 고르세요'); },
-      boxLine: st.cf ? accent : '#CFCCC5', focusOn: () => this.setState({ cf: true }), focusOff: () => this.setState({ cf: false }),
-      sendOff: !canSend, sendBg: !canSend ? '#E3E1DC' : accent, sendInk: !canSend ? '#A8A59D' : '#FFFFFF', sendCur: !canSend ? 'default' : 'pointer',
-      typeDraft: (e) => this.setState({ draft: (e && e.target && e.target.value) || '' }),
-      replyOn: !!(shown && st.replyTo && st.replyTo.room === shown.name), replyWho: st.replyTo ? st.replyTo.who : '',
-      cancelReply: () => this.setState({ replyTo: null }),
-      send: () => {
-        const text = (st.draft || '').trim();
-        if ((!text && !(st.att || []).length) || !shown || offline) return;
-        const re = st.replyTo && st.replyTo.room === shown.name ? st.replyTo.key : undefined;
-        this.frSendTo(shown.name, text, st.att, re);   /* 보내기 = 스레드 공용(피드 댓글과 같은 저장) */
-        this.setState({ draft: '', replyTo: null, att: [] }); this.frChatToBottom();
-      }
-    };
   }
 
   frTbVals() {
@@ -782,12 +434,10 @@ class Component extends DCLogic {
         { title: '3. 관 추가', body: '목록 아래 "관 추가" → 이름, 로고(선택), 현재 관 설정 복사 여부. 추가하면 새 관으로 바로 이동.' },
         { title: '4. 설정 바로가기', body: '"관 정보"(학원명·관·로고·주소 = 시작하기 1번으로 감), "관 순서·숨김 관리". 권한이 없는 사람에게는 보이지 않거나 흐리게.' },
         { title: '5. 관이 하나뿐이면', body: '관 이름 줄 대신 학원명만 한 줄로 보이고, 메뉴에는 "관 추가"와 설정만 나옵니다.' },
-        { title: '6. 메뉴 두 줄 + 상단 바', body: '왼쪽 좁은 칸(80px)은 메인 메뉴 9개(아이콘+글자 — 로그아웃은 오른쪽 위 내 프로필 메뉴에만), 그 옆 넓은 칸(220px)은 하위 메뉴. 상단 바는 사이드 오른쪽에서 시작해 위치 표시·검색·사용자만 둡니다.' }
+        { title: '6. 메뉴 두 줄 + 상단 바', body: '왼쪽 좁은 칸(80px)은 메인 메뉴 9개(아이콘+글자 — 로그아웃은 오른쪽 위 내 프로필 메뉴에만), 그 옆 넓은 칸(220px)은 하위 메뉴. 상단 바는 사이드 오른쪽에서 시작해 위치 표시·사용자만 둡니다(검색·알림·채팅은 뗌, 대표 261213).' }
       ]
     };
   }
-
-  frCsScroll() { if (typeof document === 'undefined') return; setTimeout(() => { const e = document.querySelector('[data-cscur="1"]'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'center' }); }, 80); }
 
   frChatToBottom() { if (typeof document === 'undefined') return; setTimeout(() => { const e = document.getElementById('chatScroll'); if (e) e.scrollTop = e.scrollHeight; }, 60); }
 
@@ -845,40 +495,6 @@ class Component extends DCLogic {
   }
 
   frFlash(t) { this.setState({ ex: t }); clearTimeout(this._ft); this._ft = setTimeout(() => this.setState({ ex: '' }), 3000); }
-
-  // 검색 창(대표 261209 범위 6): Ctrl K · 위 막대 검색 → 가운데 창. 메뉴 이름(묶음 이름 포함)으로 찾아 바로 감, 빈 칸이면 최근 간 곳.
-  //   기준정보 칸은 자기 메뉴 쪽 칸으로만 나옴(같은 칸 두 번 X). 학생 · 직원 이름 찾기는 서버 연결 뒤
-  frSearchOpen(on) { this.setState({ search: !!on, fsq: '', fsi: 0, pop: null, bell: false, prof: false, open: false, pres: false });
-    if (on && typeof document !== 'undefined') setTimeout(() => { const e = document.getElementById('frSearch'); if (e) e.focus(); }, 30); }
-  frRecent() { try { const r = JSON.parse(localStorage.getItem('hada-v3-recent') || '[]'); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
-  frSearchList() {   /* 묶음 목록: [{ head, list }] — 메뉴 → 학생 → 클래스(대표 261212 ②). 줄은 화면이 내놓은 v.page.refs(hada-v3-refs)에서 — 한 번 열어 본 화면만 */
-    const M = this._frMenu || [], BI = M.findIndex(([g]) => g === '시작하기'), S = this.state || {}, q = String(S.fsq || '').trim().replace(/\s+/g, '');
-    const all = []; M.forEach(([g, its], i) => { if (i === BI) return; this.frSubOrder(its, g).forEach(({ it: [label, icon], j }) => all.push({ label, icon, group: g, rs: i, ss: j })); });
-    const IC = { 학생: 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 클래스: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V4.5A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5z' };
-    const KIND = { 재원생: '학생', 클래스: '클래스' };   /* 줄 종류(refs의 메뉴 이름) → 묶음. 학생 목록은 재원생 화면 것만(퇴원생 · 다른 화면도 같은 학생 전체를 내놓아 겹침 — 퇴원 줄은 hadaPage가 퇴원생 경로로 보냄). 클래스 줄은 클래스 화면이 refs를 내놓아야 나옴 */
-    const refItem = (r) => ({ ref: true, type: r.type, id: r.id, rs: r.rs, ss: r.ss, label: r.name, icon: IC[KIND[r.type]], group: r.type + (r.sub ? ' · ' + r.sub : ''), paths: [] });   /* paths = 딸린 페이지 경로 줄 자리(첫 판은 비움, 서버 이후) */
-    if (q) { const hit = (x) => x.label.replace(/\s+/g, '').includes(q), gh = (x) => x.group.includes(q), groups = [];
-      const ms = all.filter(hit).concat(all.filter(x => !hit(x) && gh(x))).slice(0, 8); if (ms.length) groups.push({ head: '메뉴', list: ms });
-      const rs = this.frRefs().filter(r => KIND[r.type] && r.name.replace(/\s+/g, '').includes(q));
-      ['학생', '클래스'].forEach(k => { const l = rs.filter(r => KIND[r.type] === k).slice(0, 5).map(refItem); if (l.length) groups.push({ head: k, list: l }); });
-      return groups.length ? groups : [{ head: '', list: [] }]; }
-    const refs = this.frRefs(), rec = this.frRecent().map(k => { if (k.indexOf('ref|') === 0) { const p = k.split('|'), r = refs.find(y => y.type === p[1] && String(y.id) === p[2]); return r ? refItem(r) : null; } return all.find(x => x.group + '›' + x.label === k); }).filter(Boolean);
-    if (rec.length) return [{ head: '최근 간 곳', list: rec.slice(0, 6) }];
-    return [{ head: '바로 가기', list: M.map((x, i) => i === BI ? null : all.find(y => y.rs === i)).filter(Boolean) }]; }
-  frSearchGo(x, aside) { if (!x) return; try { const k = x.ref ? 'ref|' + x.type + '|' + x.id + '|' + x.label : x.group + '›' + x.label, r = [k].concat(this.frRecent().filter(y => y !== k)).slice(0, 6); localStorage.setItem('hada-v3-recent', JSON.stringify(r)); } catch (e) {}
-    this.setState({ search: false, fsq: '', fsi: 0, rs: x.rs, ss: x.ss });
-    if (x.ref) setTimeout(() => this.frRefGo(x.type, x.id, !!aside), 0); }   /* 줄 = 곧바로 개별 페이지(대표 261212 ③), Ctrl+Enter = 그 줄 보조창 */
-
-  frSearchVals() { const S = this.state || {}, groups = this.frSearchList(), flat = [], starts = [];
-    groups.forEach(g => { if (g.list.length) starts.push(flat.length); g.list.forEach((x, k) => flat.push({ ...x, hd: k === 0 && !!g.head, hdText: g.head, hdN: g.list.length })); });
-    const n = flat.length, si = n ? Math.min(Math.max(0, S.fsi || 0), n - 1) : 0;
-    return { fsq: S.fsq || '', fsEmpty: n === 0, fsEmptyTxt: '‘' + String(S.fsq || '').trim() + '’와 맞는 메뉴 · 학생 · 클래스가 없습니다',
-      fsRes: flat.map((x, i) => ({ ...x, cur: i === si ? 'true' : 'false', bg: i === si ? '#EFEEEB' : 'transparent', pick: (e) => this.frSearchGo(x, !!(e && (e.ctrlKey || e.metaKey))) })),
-      fsType: (e) => this.setState({ fsq: (e && e.target && e.target.value) || '', fsi: 0 }),
-      fsKey: (e) => { const k = e && e.key; if (k === 'Escape') { if (e.preventDefault) e.preventDefault(); if (S.fsq) this.setState({ fsq: '', fsi: 0 }); else this.frSearchOpen(false); return; }   /* Esc: 글이 있으면 먼저 지움 */
-        if (k === 'ArrowDown' || k === 'ArrowUp') { if (e.preventDefault) e.preventDefault(); if (n) this.setState({ fsi: (si + (k === 'ArrowDown' ? 1 : n - 1)) % n }); return; }
-        if (k === 'Tab' && n && starts.length > 1) { if (e.preventDefault) e.preventDefault(); const c = starts.filter(s => s <= si).length - 1, t = e.shiftKey ? (c - 1 + starts.length) % starts.length : (c + 1) % starts.length; this.setState({ fsi: starts[t] }); return; }   /* Tab: 묶음 건너뛰기 */
-        if (k === 'Enter') { if (e.preventDefault) e.preventDefault(); this.frSearchGo(flat[si], !!(e.ctrlKey || e.metaKey)); } } }; }
 
   frShellVals() {
     const accent = this.props.accent ?? '#2F4FA8';
@@ -953,8 +569,8 @@ class Component extends DCLogic {
     const mv = (ev) => this.setState({ aw: this.awClamp(w0 + (x0 - ev.clientX) / sc) }); const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); this.awKeep(); };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); }
   awKeyH(e) { const k = e && e.key; if (k !== 'ArrowLeft' && k !== 'ArrowRight') return; if (e.preventDefault) e.preventDefault(); this.setState({ aw: this.awClamp(this.awNow() + (k === 'ArrowLeft' ? 24 : -24)) }); this.awKeep(); }
-  // 좁은 폭 규칙(대표 261208 A안 → 기본 틀): 본문(보조창 뺀 폭)이 680보다 좁으면 ① 채팅을 아이콘 줄로 ② 그래도 좁으면 서브 메뉴를 접음.
-  // 사람이 직접 편 채팅(cuser) · 메뉴(suser)는 보조창을 열거나 닫기 전까지 그대로. 화면 폭은 1920까지만 봄(넘으면 바탕 격자가 1920에서 멈춤)
+  // 좁은 폭 규칙(대표 261208 A안 → 기본 틀): 본문(보조창 뺀 폭)이 680보다 좁으면 서브 메뉴를 접음(채팅 칸은 뗌 261213 — o.chat은 늘 false).
+  // 사람이 직접 편 메뉴(suser)는 보조창을 열거나 닫기 전까지 그대로. 화면 폭은 1920까지만 봄(넘으면 바탕 격자가 1920에서 멈춤)
   /* 내 프로필(이름 · 사진 · 역할 · 메일): 서버 모드로 로그인했으면 입구가 가진 로그인한 사람(parent.hadaMe — 구글 이름 · 사진 · 역할), 아니면 시제품 그대로('사용자' · 관리자) */
   frProf() { let m = null; try { m = (typeof parent !== 'undefined' && parent !== window && parent.hadaSrv && parent.hadaMe) || null; } catch (e) { m = null; }
     if (!m) return { profName: '사용자', profInit: '사', profImg: 'none', profRole: '관리자', profMail: '' };
@@ -988,9 +604,8 @@ class Component extends DCLogic {
       try { H.set(br.id, 'students', { row: key, col, mode }); } catch (e) {} }, 1500);
   }
   frFit() { const S = this.state || {}, W = Math.min(S.vw || (typeof window !== 'undefined' && window.innerWidth) || 1920, 1920), aw = this._asOn ? (this._asW || 0) : 0, MIN = 680;
-    let side = S.wide ? 281 : 81, chat = S.chat ? Math.min(S.cw || 340, 340) : 64; const o = { chat: false, side: false };
-    if (S.chat && (!S.cuser || this._asFlip) && W - side - chat - aw < MIN) { chat = 64; o.chat = true; }
-    if (S.wide && (!S.suser || this._asFlip) && W - side - chat - aw < MIN) o.side = true;
+    const side = S.wide ? 281 : 81, o = { chat: false, side: false };
+    if (S.wide && (!S.suser || this._asFlip) && W - side - aw < MIN) o.side = true;
     return o; }
   frAside(v, on, close, label) { const flip = this._asFlip, init = this._asInit; this._asFlip = false; this._asInit = false;
     if (flip || init) { const go = () => this.setState(init ? {} : { cuser: false, suser: false }); if (flip && typeof queueMicrotask === 'function') queueMicrotask(go); else setTimeout(go, 0); }   /* 열고 닫을 때는 화면에 그리기 전에 다시 맞춤(한 장면 어긋나 튀던 것) */   /* 사람이 편 채팅 · 메뉴 표시를 삭제(화면은 이미 맞춰 그림) */   // 보조창이 열리고 닫히면 좁은 폭 규칙을 다시 맞춤
