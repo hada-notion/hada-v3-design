@@ -495,7 +495,7 @@
   stuApplyOpen() { if (typeof this.openConfirm === 'function') this.openConfirm(this.stuApplyDecl(), '상담 신청서 폼'); }
   stuCnOpen(nm, kd) { if (typeof this.openConfirm === 'function') this.openConfirm(this.stuCnDecl(nm, kd)); else this.stuCnNew(nm, kd); }
   stuEnrOpen(nm) { if (typeof this.openConfirm === 'function') this.openConfirm(this.stuEnrDecl(nm)); else this.enrGo({ nw: nm }); }
-  enrGo(o) { if (typeof window !== 'undefined' && window.hadaGo) window.hadaGo('enr', 1, 1, { enrGo: Object.assign({ t: Date.now() }, o) }); else this.flash('학생 > 수강학생 화면에서 엽니다'); }
+  enrGo(o) { if (typeof window !== 'undefined' && window.hadaGo) window.hadaGo('enrstd', 6, 1, { enrGo: Object.assign({ t: Date.now() }, o) }); else this.flash('학생 > 수강학생 화면에서 엽니다'); }
   // 학생 상태 = 공용 판정 stuState(val-lib [학생상태] — 서버 student_status와 같은 7상태, 대표 261213)에 이 학생의 수강 · 휴원을 넘기기만(판정 없음 — 학생 줄 enr 꼴을 stuState 꼴로 바꾸는 어댑터, 고를 수 없음)
   stOf(enr, hold, day) { const R = this.stuRole(); return this.stuState(hold, (enr || []).map((e) => ({ s: e[1], e: e[2], pz: this.stuPz(e) })), { mgr: R === '원장' || R === '실장', day }); }   /* ‹관› 재원 = 원장 · 실장만(서버 status 식 — 관리자 아님) */
   // 등록 보류 = 신규문의를 비우는 손 표시(등록이 없을 때만 뜻이 있음, 대표 261208). LX.hold[열쇠]가 예시 값을 덮음
