@@ -74,7 +74,10 @@
   "xcols",
   "note",
   "rowsFrom",
-  "readOnly"
+  "readOnly",
+  "nameAv",
+  "sumTop",
+  "variant"
  ],
  "addConfirm": [
   "decl",
@@ -224,7 +227,8 @@
   "upload",
   "calc",
   "roll",
-  "via"
+  "via",
+  "sum"
  ],
  "condChips[]": [
   "id",
@@ -322,7 +326,15 @@
   "period",
   "row",
   "set",
-  "val"
+  "val",
+  "bulk",
+  "hint",
+  "label",
+  "past",
+  "rows",
+  "states",
+  "today",
+  "w"
  ],
  "menuLinks[]": [
   "label",
@@ -480,5 +492,18 @@
   "from",
   "key",
   "opt"
+ ],
+ "variant[]": [
+  "chart",
+  "cols",
+  "dash",
+  "name",
+  "newRow",
+  "noun",
+  "rowsWhere",
+  "tabs",
+  "unit",
+  "view",
+  "when"
  ]
 }
