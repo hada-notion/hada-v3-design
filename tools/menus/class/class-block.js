@@ -276,7 +276,8 @@
           kpi: (r) => [{ t: '운영 기간', u: '개월', now: () => mon(r.sd, r.edd) + 1 }, { t: '수강했던 학생', u: '명', now: { src: 'oEnr', agg: 'uniq', col: '학생' } }, { t: '과제', u: '건', now: cnt('oTask') }, { t: '테스트 평균', u: '점', now: () => avg(r) }],
           cards: [L('o-enr', '수강 이력', 'oEnr', 2, '수강 기록이 없습니다'), L('o-exam', '테스트', 'oExam', 2, '테스트가 없습니다')] } } }; }
   clAsEm(r, c, tab) { return tab === '개요' ? this.clOvEm(r) : tab === '수강학생' ? this.clStuEm(r) : tab === '시간표' ? this.clTtEm(r) : tab === '수업' ? this.clLessonEm(r) : null; }
-  clRecEm(r) { return { t: '기록', id: 'cl-rec', kinds: ['list'], kind: 'list', rows: () => [], key: (x) => x.k, line: (x) => ({ t: x.t }), none: '기록 화면은 준비 중입니다', perm: { add: false, edit: false } }; }   /* 기록 탭 자리(공용 기록 부품이 생기면 연결) */
+  clRecEm(r) { return { t: '기록', id: 'cl-rec', kinds: ['list'], kind: 'list', rows: () => [], key: (x) => x.k, line: (x) => ({ t: x.t }), perm: { add: false, edit: false },
+    rec: { rows: () => [], opt: { t: '기록', none: '이 클래스에 남긴 기록이 없습니다', addT: '기록 남기기', add: () => this.recFlash('클래스 기록 저장은 아직 서버 항목이 없어 열리지 않았습니다') } } }; }   /* 기록 탭 = 공용 기록 부품(rec-list, 대표 261213). 클래스에는 아직 기록 원천이 없어 줄은 비어 있음 — 원천(서버 항목)이 생기면 rows에 연결 */
   clOvEm(r) { return { t: '개요', id: 'cl-ov', kinds: ['list'], kind: 'list', rows: () => [{ k: 's', t: '상태', s: r.status || '' }, { k: 'n', t: '재원 / 정원', s: (Number(r.n) || 0) + ' / ' + (Number(r.cap) || 0) + '명' }, { k: 'tch', t: '담당 강사', s: r.tch || '없음' }], key: (x) => x.k, line: (x) => ({ t: x.t, s: x.s }), none: '', perm: { add: false, edit: false }, menu: { at: '#/클래스/클래스', f: [['클래스', '이다', r.name || '']], tab: '현황', pd: '개요' } }; }
   clLessonEm(r) { const nm = r.name || '', SC = (s) => ((this.optClr && this.optClr({ '예정': '파랑', '진행 중': '노랑', '채점 중': '주황', '완료': '초록' }[s] || '기본')) || this.OPTPAL0()[0].slice(2, 4));
     const B = (s) => { const q = SC(s); return { b: s || '', bBg: q[0], bInk: q[1], dot: q[1] }; };
