@@ -79,6 +79,16 @@
    "items": [
     { "id": "C-P07", "name": "정보 카드 부품 (손으로 그린 판)", "file": "CardParts.dc.html" }
    ]
+  },
+  {
+   "ver": "12-13 실제 부품 전 b",
+   "dir": "old-1213b/p",
+   "sha": "7a995b3",
+   "items": [
+    { "id": "C-P01", "name": "로그인 부품 (손으로 그린 판)", "file": "C-P01-login-parts.dc.html" },
+    { "id": "C-P02", "name": "관 선택 부품 (손으로 그린 판)", "file": "C-P02-academy-parts.dc.html" },
+    { "id": "C-P03a", "name": "틀 부품 - 실제 틀 (손으로 그린 판)", "file": "Shell.dc.html" }
+   ]
   }
  ]
 }

@@ -19,11 +19,11 @@ const fpOf = (a, b) => { const cnt = (s) => { const m = new Map(); norm(s).split
   return require("crypto").createHash("sha1").update(only(A, B, "-").concat(only(B, A, "+")).join("\n")).digest("hex").slice(0, 12); };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "gen-p-check-"));
 const P = fs.readdirSync(PROJ).filter((f) => /^C-P\d+[a-z]?-.*\.dc\.html$/.test(f));
-const GENS = fs.readdirSync(HERE).filter((f) => /^gen-p\d+\.cjs$/.test(f)).sort();
+const GENS = fs.readdirSync(HERE).filter((f) => /^gen-p\d+[a-z]?\.cjs$/.test(f)).sort();
 let bad = 0, warn = 0, wrote = 0, n = 0; const out = [];
 try {
   for (const g of GENS) {
-    const src = fs.readFileSync(path.join(HERE, g), "utf8"), dirMode = /path\.join\(OUT,/.test(src), nn = g.match(/\d+/)[0];
+    const src = fs.readFileSync(path.join(HERE, g), "utf8"), dirMode = /path\.join\(OUT,/.test(src), nn = g.match(/\d+[a-z]?/)[0];
     const td = path.join(tmp, g.replace(/\.cjs$/, "")); fs.mkdirSync(td);
     const tf = dirMode ? td : path.join(td, "out.html");
     const r = cp.spawnSync(process.execPath, [path.join(HERE, g), tf], { cwd: HERE, encoding: "utf8" });
