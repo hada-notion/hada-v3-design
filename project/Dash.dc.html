@@ -4113,14 +4113,17 @@ class Component extends DCLogic {
       return { W, fix: true, K: { xs: [], ys: [], ss: [] }, x: CD.x || '', y: '', s: CD.ss ? '계열' : '', dX: !!CD.dX, yR: false, ag: CD.vals || CD.side ? 1 : 0, kinds, kind, unit: 2, mode, modes, cols: Array.isArray(W.gc) ? W.gc : (CD.cols || []), seed: W.gsd || 0, lab: W.gv ?? (CD.lab ?? 0) }; }
     if (CD && CD.custom) VW = Object.assign({}, CD.init || {}, ((VW.dc || {})[CD.id]) || {});   /* 커스텀 카드(대시보드, 대표 261211): 보기 설정 vw 하나가 아니라 카드마다 vw.dc[uid]의 g* 값 */
     const K = CD && CD.csrc ? this.chCandSrc(CD.csrc) : this.chCand(), P = (CD && CD.csrc ? null : this.SPEC().chart) || {};   /* CD.csrc = 원천(대시보드 src)에서 만든 직접 차트: 칸 후보를 표가 아니라 원천 cols에서 */
-    const x = K.xs.includes(VW.gx) ? VW.gx : (K.xs.includes(P.x) ? P.x : (K.xs.find((n) => !K.isDate(n)) || K.xs[0] || ''));
+    const per = VW.gk === 'period' && !(CD && (CD.csrc || CD.custom)) && K.xs.some((n) => K.isDate(n));   /* 요약 · 기간(대표 261213): 날짜 칸 기준 일 · 주 · 달 · 해별 흐름 */
+    const x = per ? (K.xs.includes(VW.gx) && K.isDate(VW.gx) ? VW.gx : K.xs.find((n) => K.isDate(n))) : (K.xs.includes(VW.gx) ? VW.gx : (K.xs.includes(P.x) ? P.x : (K.xs.find((n) => !K.isDate(n)) || K.xs[0] || '')));
     const y0 = VW.gy !== undefined && VW.gy !== null ? VW.gy : (P.y || ''), y = K.ys.includes(y0) ? y0 : '';
     const s0 = VW.gs !== undefined && VW.gs !== null ? VW.gs : (P.split || ''), s = K.ss.includes(s0) && s0 !== x ? s0 : '';
     const dX = K.isDate(x), yR = !!y && K.ratio(y), ag = y ? (yR ? 1 : (VW.ga ?? (P.agg === 'avg' ? 1 : 0))) : 0;
     const kinds = dX ? ['bar', 'line'] : (s ? (ag ? ['bar'] : ['bar', 'hbar']) : (ag ? ['bar', 'hbar'] : ['bar', 'hbar', 'pie']));
     let kind = VW.gk || P.kind || 'bar'; if (!kinds.includes(kind)) kind = kinds[0];
-    return { W: VW, fix: false, K, x, y, s, dX, yR, ag, kinds, kind, unit: VW.gu ?? (P.unit ?? 2), mode: s ? 'ser' : (dX ? 'one' : (['attr', 'size'].includes(VW.gm) ? VW.gm : 'attr')), modes: s ? ['ser'] : (dX ? ['one'] : ['attr', 'size']), cols: Array.isArray(VW.gc) ? VW.gc : [], seed: VW.gsd || 0, lab: VW.gv ?? 0 };
+    return { W: VW, fix: false, per, K, x, y, s, dX, yR, ag, kinds, kind, unit: VW.gu ?? (P.unit ?? 2), mode: s ? 'ser' : (dX ? 'one' : (['attr', 'size'].includes(VW.gm) ? VW.gm : 'attr')), modes: s ? ['ser'] : (dX ? ['one'] : ['attr', 'size']), cols: Array.isArray(VW.gc) ? VW.gc : [], seed: VW.gsd || 0, lab: VW.gv ?? 0 };
   }
+  chKpiOn() { return this.chCand().ys.length > 0; }   /* 요약 · 숫자 카드 = 숫자 칸이 하나라도 있을 때(2-2-4 팝오버가 읽음) */
+  chPeriodOn() { const K = this.chCand(); return K.xs.some((n) => K.isDate(n)); }   /* 요약 · 기간 = 날짜 칸이 있을 때 */
   // 달 열쇠(YYYY-MM): 최근 n달(이번 달까지) · 날짜 글자 → 달 · 달 끝 날
   chMonths(n) { const t = new Date(), L = []; for (let i = n - 1; i >= 0; i--) { const d = new Date(t.getFullYear(), t.getMonth() - i, 1); L.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')); } return L; }
   chMk(t) { const d = this.dParse(t); return d ? d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') : null; }
@@ -4137,6 +4140,12 @@ class Component extends DCLogic {
     const xOf = (r) => { const t = AT(r, G.x); if (!G.dX) return t === '' || t == null ? EMP : String(t); const d = this.dParse(t); return d ? dKey(d) : null; };
     const sOf = (r) => { const t = AT(r, G.s); return t === '' || t == null ? EMP : String(t); };
     const yOk = (r) => { const t = AT(r, G.y); return t !== '' && t != null && t !== '숨김'; };   /* 숨김 · 빈 값은 합계 · 평균에서 빠짐 */
+    if (VW.gk === 'kpi' && !CD.fix && !CD.custom && !CD.csrc && this.chKpiOn()) {   /* 요약 · 숫자 카드(대표 261213): 같은 줄 묶음의 개수 + 숫자 칸마다 합계(퍼센트 칸은 평균) — 현황 숫자 카드(card-num)와 같은 모양 */
+      const K = G.K, mk = (id, t, v, u, d) => Object.assign({ id: cid + '-' + id, cs: '', numOn: true, numOff: false, nT: t, nV: v, nU: u, nD: d || '', nDc: '#6B6962', nInk: '#1F1E1B', nCur: 'default', nPick: () => {}, nGear: false, nOpen: false, chGearOn: false, chPop: false, chIsCol: false, chIsH: false, chIsP: false, chNone: false }, this.numFit(v, u, false));
+      const L = [mk('n', P.noun + ' 수', fmtN(rows.length), unit, (ctx && ctx.tabL) || '')];
+      K.ys.forEach((n, i) => { const M = rows.filter((r) => { const t = AT(r, n); return t !== '' && t != null && t !== '숨김'; }), sm = M.reduce((a, r) => a + NV(r, n), 0), rt = K.ratio(n); L.push(mk('y' + i, n + (rt ? ' 평균' : ' 합계'), fmtN(rt ? (M.length ? sm / M.length : 0) : sm), rt ? '%' : '', M.length + unit + ' 기준')); });
+      return Object.assign(out, { _kpi: L, chNone: false });
+    }
     // 몫(contribution) = { r, s, w } — 보통은 줄 하나가 X 한 칸에 1, 현황 카드는 명세 pts가 정함(여러 반 = 칸마다, 사건 = 달마다, 순증 = 등록 +1 · 종료 −1)
     const val = (L) => { if (!G.y) { const t = L.reduce((a, c) => a + c.w, 0); return CD.agg === 'avg' ? (L.length ? t / L.length : 0) : t; } const M = L.filter((c) => yOk(c.r)); if (!M.length) return 0; const sm = M.reduce((a, c) => a + NV(c.r, G.y), 0); return G.ag ? sm / M.length : sm; };
     const optOrd = (a) => { if (csrc) return []; try { return (this.ceOptsOf(a, {}) || []).map((z) => (typeof z === 'string' ? z : (z && (z.label || z.v || z.name || z.t)) || '')).filter(Boolean); } catch (e) { return []; } };
@@ -4216,6 +4225,7 @@ class Component extends DCLogic {
     const legB = (c, t, pick, off) => ({ c, t, on: off ? 'false' : 'true', op: off ? 0.4 : 1, td: off ? 'line-through' : 'none', cur: pick ? 'pointer' : 'default', tip: pick ? t + (off ? ' 보이기' : ' 숨기기') : t, pick: pick || (() => {}) });
     out.chLeg = ser && ssAll.length > 1 && kind !== 'pie' ? ssAll.map((q) => { const j = (CD.ss ? CD.ss : ssAll).indexOf(q), off = HS.includes(q); return legB(sCol(q, j), q, (e) => { if (e && e.stopPropagation) e.stopPropagation(); setV({ gh: off ? HS.filter((x) => x !== q) : HS.concat([q]) }); }, off); }) : (G.mode === 'pn' && kind === 'bar' ? [legB(PAL[pi(0, 0)][1], '증가'), legB(PAL[pi(1, 7)][1], '감소')] : []);
     out.chVs = G.kinds.length > 1 ? G.kinds.map((k) => ({ label: KN[k], on: k === kind ? 'true' : 'false', bg: k === kind ? '#EFEEEB' : '#FFFFFF', ink: k === kind ? '#1F1E1B' : '#2E2D29', pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); setV({ gk: k }); } })) : [];
+    if (G.per) out.chVs = [['일', 0], ['주', 1], ['달', 2], ['해', 3]].map(([label, u]) => ({ label, on: u === G.unit ? 'true' : 'false', bg: u === G.unit ? '#EFEEEB' : '#FFFFFF', ink: u === G.unit ? '#1F1E1B' : '#2E2D29', pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); setV({ gu: u }); } }));   /* 기간 = 막대 · 선 대신 일 · 주 · 달 · 해 */
     out.chVsOn = out.chVs.length > 0;
     // 설정 팝오버(C-P29 02 + 공용 표 몫 X · Y · 나누기)
     const sg = (opts, cur, key, x2) => opts.map(([label, x, dis, why]) => ({ label, on: x === cur ? 'true' : 'false', dis: dis ? 'true' : 'false', bg: x === cur ? '#EFEEEB' : '#FFFFFF', ink: dis ? '#B7B5AE' : (x === cur ? '#1F1E1B' : '#2E2D29'), bd: dis ? '#E3E1DC' : '#CFCCC5', cur: dis ? 'default' : 'pointer', tip: why || label, pick: dis ? () => {} : () => setV(Object.assign({ [key]: x }, x2 || {})) }));
@@ -4281,6 +4291,7 @@ class Component extends DCLogic {
   // 공용 표 차트 보기 = 카드 한 장(같은 줄)
   chartView(TB, VW, accent, stC) {
     const card = this.chartCard(TB.shown, VW, accent, stC, { id: 'v' }, { live: VW.mode === 4, tabL: this.TLabel(this.state.stab || 0) });
+    if (card._kpi) { const o = this.chWrap(card._kpi, false); o.chGrid = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;align-items:start;flex:none'; o.chOuter = 'flex:1;min-height:0;overflow:auto;padding-bottom:24px'; return o; }   /* 숫자 카드 여러 장 = 격자 */
     return this.chWrap([card], false);
   }
   chWrap(cards, dash, G) {
