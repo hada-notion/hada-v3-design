@@ -18,6 +18,15 @@
    "status": "시안",
    "file": "S-261213-size-merge/index.html",
    "note": "대표 눈 확인용: 미룬 묶음 11개 앞/뒤 캡처(뒤 = 임시 사본에서만 값 바꿈). 추천 묶음 9 · 보류 2(글자 9→10 · 18→17). 캡처 그림은 tools/parts/drafts/S-261213-size-merge/ (보기 탭은 index.html만 실어 그림은 원본 폴더에서)"
+  },
+  {
+   "id": "S-261213-color-shift",
+   "name": "색 바뀜 앞뒤 - 값 층 2단계가 바꾼 색 23쌍 · 화면 4곳",
+   "date": "2026-12-13",
+   "by": "2-1 값·부품",
+   "status": "시안",
+   "file": "S-261213-color-shift/index.html",
+   "note": "대표 색 확인용(병합 길목): 옛 빌드 acbf374 vs value-step3 — 옛/새 견본 23쌍(전체 6,626곳) + 입구 · 재원생 · 운영일정 1440 앞/뒤"
   }
  ]
 }
