@@ -49,7 +49,7 @@ h = h.slice(0, first) + ADD + h.slice(first);
         empty: f({ op: "avg", empty: "-" }, [null, null]), min2: f({ op: "avg", min: 2, empty: "x" }, [80, null]), wavg: f({ op: "wavg", w: [1, 3], round: 1 }, [80, 100]), diff: f({ op: "diff" }, [90, 70]), diffN: f({ op: "diff", empty: "?" }, [90, null]),
         pct: f({ op: "ratio", pct: true }, [12, 240]), pct0: f({ op: "ratio", pct: true, empty: "" }, [12, 0]), ratio: f({ op: "ratio", round: 2 }, [1, 3]), band: f({ op: "band", bands: [[96, "1등급"], [89, "2등급"], [0, "5등급"]] }, [92]), bandLow: f({ op: "band", bands: [[60, "통과"]], below: "미달" }, [30]),
         unit: f({ op: "avg", round: 0, unit: "점" }, [88, 89]), n1: n("88점"), n2: n("2등급"), n3: n(""), n4: n("가나"), n5: n(null),
-        e1: bad([{ name: "a", calc: { op: "foo", of: ["b"] } }, { name: "b" }]), e2: bad([{ name: "a", calc: { op: "sum", of: ["없음"] } }]), e3: bad([{ name: "a", calc: { op: "ratio", of: ["b"] } }, { name: "b" }]), e4: bad([{ name: "a", calc: { op: "sum", of: ["a"] } }]),
+        e1: bad([{ name: "a", calc: { op: "foo", of: ["b"] } }, { name: "b" }]), e2: bad([{ name: "a", calc: { op: "sum", of: [3] } }]), e3: bad([{ name: "a", calc: { op: "ratio", of: ["b"] } }, { name: "b" }]), e4: bad([{ name: "a", calc: { op: "sum", of: ["a"] } }]),
         fn: comp.cxFn({ op: "avg", round: 1, empty: "-" })(["2", "3", "", "1"]), fnE: comp.cxFn({ op: "avg", round: 1, empty: "-" })([]) }; });
     const want = { sum: 4, avg: "86.0", avg0: "83", min: 2, max: 4, cnt: 2, cnt0: "", empty: "-", min2: "x", wavg: "95.0", diff: 20, diffN: "?", pct: "5.0", pct0: "", ratio: "0.33", band: "2등급", bandLow: "미달", unit: "88점", n1: 88, n2: 2, n3: null, n4: null, n5: null, fn: "2.0", fnE: "-" };
     // avg0: 82.5 → Math.round = 83 · unit: 88.5 → 89점(반올림)
