@@ -363,7 +363,9 @@
   }
   stuMemoEm(r) {
     const nm = this.stuN(r.name), n = (v) => String(v || '').split('\u2063')[0].trim(), dts = (x) => String(x.at || '').slice(0, 16).replace('T', ' ').replace(/-/g, '.'), P = this.recPal('파랑');
-    return this.stuZ(r, 'z-mm', '메모', this.recL().filter((x) => !this.recIsC(x) && x.st !== '취소' && n((x.stu || [])[0]) === nm).sort((a, b) => String(b.at).localeCompare(String(a.at))), { none: '메모가 없습니다', note: '메모의 원본은 학생 › 기록입니다(보조창 기록 탭에서 작성).', line: (x) => ({ t: String(x.md || x.sub || '메모').trim().slice(0, 40), s: dts(x) + (x.by ? ' · ' + x.by : ''), b: '메모', bBg: P[0], bInk: P[1], dot: P[2] || P[1] }), detail: (x) => [['일시', dts(x)], ['작성자', x.by || '—'], ['내용', String(x.md || '').trim() || '—']] });
+    const L = this.recL().filter((x) => !this.recIsC(x) && x.st !== '취소' && n((x.stu || [])[0]) === nm).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    return this.stuZ(r, 'z-mm', '메모', L, { none: '메모가 없습니다', note: '메모의 원본은 학생 › 기록입니다(보조창 기록 탭에서 작성).', line: (x) => ({ t: String(x.md || x.sub || '메모').trim().slice(0, 40), s: dts(x) + (x.by ? ' · ' + x.by : ''), b: '메모', bBg: P[0], bInk: P[1], dot: P[2] || P[1] }), detail: (x) => [['일시', dts(x)], ['작성자', x.by || '—'], ['내용', String(x.md || '').trim() || '—']],
+      rec: { rows: () => L.map((x) => ({ id: x.id, who: x.by || '', at: x.at, kind: '메모', txt: this.recPlain(x.md) || String(x.sub || '메모') })), opt: { t: '메모', dateFmt: 'Y.M.D', note: '메모의 원본은 학생 › 기록입니다(보조창 기록 탭에서 작성).', kindBadge: '파랑', none: '메모가 없습니다', addT: '기록 남기기', add: () => this.recFlash('메모는 학생 보조창의 기록 탭에서 남깁니다') } } });   /* 기록 탭 메모 구역 = 공용 기록 부품(rec-list, 대표 261213) — 줄 원천(recL · 같은 거름)은 그대로 */
   }
   // 수강 이력 타임라인 = hada-v3-enr(수강 시작일·수강 종료일 + 휴원 기간 lx.pause) 줄에서 계산: 반 이동 = 한 반 종료 ↔ 다른 반 등록이 3일 이내. 수강 줄 보류는 없음(서버에 없음 — 261213 클래스 bdb1aa65b에서 걷음)
   stuTimeline(r) {
@@ -853,7 +855,7 @@
     const GK = this.GK(), ge = r.ge || '어머니', gp = r.gp || {}, epr = this.nwPr(r), gl = (x) => (x === '기타' && r.rel ? r.rel : x);
     const hasN = !!gp[ge], isPr = hasN && ge === epr;
     const ppC = Object.assign({}, base, { label: '보호자 연락처', lc: err['gp:' + ge] ? '#9B2C20' : '#6B6962', hasPre: true, pre: GK.map((x) => Object.assign(opt(gl(x), x === ge, () => this.nwSet('ge', x), gp[x] ? (x === epr ? '⟦값:강조|글자⟧' : '#9A978F') : null, false), { prT: false })),
-      prBtnOn: true, prP: isPr ? 'true' : 'false', prBg: isPr ? '⟦값:옵션-파랑-바탕⟧' : '#FFFFFF', prInk: isPr ? '⟦값:옵션-파랑-글자⟧' : (hasN ? '#2E2D29' : '#B7B4AD'), prBd: isPr ? '#A9BEEA' : '#CFCCC5', prWt: isPr ? 700 : 500, prCur: hasN ? 'pointer' : 'default',
+      prBtnOn: true, prP: isPr ? 'true' : 'false', prBg: isPr ? '⟦값:옵션-파랑-바탕⟧' : '#FFFFFF', prInk: isPr ? '⟦값:옵션-파랑-글자⟧' : (hasN ? '#2E2D29' : this.dotPal()['회색']), prBd: isPr ? '#A9BEEA' : '#CFCCC5', prWt: isPr ? 700 : 500, prCur: hasN ? 'pointer' : 'default',
       prTip: isPr ? gl(ge) + ' 번호로 먼저 연락합니다(우선 연락처)' : (hasN ? gl(ge) + ' 번호를 우선 연락처로' : '번호를 적으면 우선 연락처로 정할 수 있습니다'), prPick: () => { if (hasN) this.nwSet('pr', ge); } });
     const ppI = Object.assign(tx('보호자 연락처', 'gp:' + ge, '예: 010-0000-0000', 'ph'), { v: gp[ge] || '', labD: 'none' });
     const out = [ppC];

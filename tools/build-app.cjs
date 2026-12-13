@@ -351,7 +351,7 @@ html,body{height:100%;margin:0;overflow:hidden}
 .g-hero.g-photo .g-hi,.g-hero.g-photo .g-h1,.g-hero.g-photo .g-foot,.g-hero.g-photo .g-stat{text-shadow:0 1px 3px rgba(0,0,0,0.35)}
 .g-hero.g-photo .g-logo svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,0.35))}
 ${TOAST_CSS}
-.g-shade{position:absolute;inset:0;background:linear-gradient(90deg,⟦값:오버레이-남색-90⟧ 0%,⟦값:남색-그라데-2-60⟧ 30%,⟦값:남색-그라데-3-12⟧ 55%,⟦값:남색-그라데-3-0⟧ 100%)}
+.g-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,28,70,0.9) 0%,rgba(20,34,84,0.6) 30%,rgba(24,40,96,0.12) 55%,rgba(24,40,96,0) 100%)}
 .g-hero.g-photo::after{display:none}
 .g-hero.g-photo>*:not(.g-ph):not(.g-shade):not(.g-phbtn){position:relative}
 .g-bot{display:flex;align-items:center;justify-content:space-between;gap:16px}
@@ -360,26 +360,26 @@ ${TOAST_CSS}
 .g-dots i{width:6px;height:6px;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,0.45);background:rgba(255,255,255,0.45);transition:width .3s,background .3s}
 .g-dots i.on{width:18px;background:${HV("회색-1")}}
 @media (prefers-reduced-motion:reduce){.g-ph,.g-dots i{transition:none}}
-.g-hero::after{content:"";position:absolute;right:-180px;bottom:-180px;width:520px;height:520px;border-radius:50%;border:72px solid ⟦값:흰-반투명-06⟧;pointer-events:none}
+.g-hero::after{content:"";position:absolute;right:-180px;bottom:-180px;width:520px;height:520px;border-radius:50%;border:72px solid rgba(255,255,255,0.06);pointer-events:none}
 .g-logo svg{width:120px;height:auto;display:block}
 .g-pitch{display:flex;flex-direction:column;gap:16px;max-width:460px}
 .g-h1{font-size:40px;font-weight:700;line-height:1.3;letter-spacing:-0.01em}
-.g-sub{font-size:16px;line-height:1.6;color:⟦값:흰-반투명-80⟧}
+.g-sub{font-size:16px;line-height:1.6;color:rgba(255,255,255,0.8)}
 .g-feat{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-direction:column;gap:20px}
 .g-feat li{display:flex;align-items:center;gap:14px}
 .g-feat li>span:last-child{display:flex;flex-direction:column;gap:2px}
 .g-feat b{font-size:15px;font-weight:700}
-.g-feat b+span{font-size:13px;color:⟦값:흰-반투명-75⟧}
+.g-feat b+span{font-size:13px;color:rgba(255,255,255,0.75)}
 .g-fi{width:40px;height:40px;flex:none;border-radius:10px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center}
-.g-foot{font-size:12px;color:⟦값:흰-반투명-60⟧}
+.g-foot{font-size:12px;color:rgba(255,255,255,0.6)}
 .g-side{position:relative;flex:1;display:flex;align-items:center;justify-content:center;overflow:auto}
 .g-rlogo{display:none;color:${HV("회색-9")}}
 .g-hi{font-size:16px;color:rgba(255,255,255,0.8)}
 .g-bcnt{margin-top:6px;font-size:14px;font-weight:500;color:rgba(255,255,255,0.8)}   /* 학원 이름 아래 '관 N곳'(대표 261213 — 관 수 상자 뺌) */
 .g-stats{display:flex;gap:12px;margin-top:28px}
-.g-stat{flex:1;box-sizing:border-box;padding:16px 18px;border-radius:12px;background:⟦값:흰-반투명-10⟧;display:flex;flex-direction:column;gap:2px}
+.g-stat{flex:1;box-sizing:border-box;padding:16px 18px;border-radius:12px;background:rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:2px}
 .g-stat b{font-size:28px;font-weight:700;line-height:1.2}
-.g-stat span{font-size:13px;color:⟦값:흰-반투명-75⟧}
+.g-stat span{font-size:13px;color:rgba(255,255,255,0.75)}
 .g-nar{display:none}
 @media (max-width:900px){.g-hero{display:none}.g-rlogo{display:block}.g-nar{display:block}}
 .g-top{position:absolute;top:0;right:20px;height:55px;display:flex;align-items:center;z-index:6}

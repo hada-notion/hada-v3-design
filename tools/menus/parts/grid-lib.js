@@ -3,7 +3,7 @@
   // 탭 두 갈래: 같은 데이터를 상태로 나눔(tabs[].status — 학생) / 데이터 · 열이 다른 묶음(tabs[].rows · cols — 라이브러리 교재 · 프로그램). TL 칸 k: 차트 -1 · 전체 tabs.length(명세 noAll이면 없음)
   tabK(j) { return (this.TL()[j === undefined ? (this.state.stab || 0) : j] || [])[1]; }
   tabOf(j) { const T = this.SPEC().tabs, k = this.tabK(j); return (k >= 0 && k < T.length) ? T[k] : null; }
-  tabRows(data, j) { const t = this.tabOf(j), R = this.tabRows0(data, j); return !t || (t.status == null && !t.rows) ? this.ccApply(R) : R; }   /* 조건 칩은 상태 고르기와 같은 탭(상태 없는 탭)에서만 */
+  tabRows(data, j) { const t = this.tabOf(j), R = t && t.groupBy && this.rgGroup ? this.rgGroup(this.tabRows0(data, j), t.groupBy) : this.tabRows0(data, j); return !t || (t.status == null && !t.rows) ? this.ccApply(R) : R; }   /* 조건 칩은 상태 고르기와 같은 탭(상태 없는 탭)에서만 */
   tabRows0(data, j) { const t = this.tabOf(j); if (this.isChart(j)) return []; data = this.pmRows(data, j); if (!t || t.rows || t.status == null) return this.scView(j) ? data.filter((d) => this.scSet().has(d.status)) : data.slice(); return data.filter((d) => d.status === t.status); }
   // 보기 거름(필터 규칙 — 끼움 주소 f= 포함 · 검색어)만 적용한 줄: 탭 개수 · 상태 칩 개수가 같이 씀(대표 작업 261213 — 끼운 수강학생 표 칩이 화면 전체 수를 세던 것)
   flRows(L, j) { const F = (this.cfgOf(j) || {}).fl, AT = this.AT(); if (F && F.rules && F.rules.length) L = L.filter((r) => F.m === 0 ? F.rules.every((x) => this.fHit(r, x)) : F.rules.some((x) => this.fHit(r, x))); const q = j === (this.state.stab || 0) ? (this.state.tsq || '').trim() : ''; if (q) L = L.filter((r) => (r.name + ' ' + AT.map((a) => this.attrText(r, a)).join(' ')).includes(q)); return L; }
@@ -61,7 +61,7 @@
       const P = document.createElement('div'); P.id = 'cl-pk'; P.setAttribute('role', 'dialog'); P.setAttribute('aria-label', '색 고르기');
       P.setAttribute('style', 'position:fixed;left:' + Math.round(r.left) + 'px;top:' + Math.round(r.bottom + 6) + 'px;width:260px;box-sizing:border-box;padding:12px;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;z-index:2000;display:flex;flex-direction:column;gap:12px;font-family:inherit;color:#1F1E1B;user-select:none');
       const sv = '<div data-sv style="position:relative;height:140px;border-radius:8px;cursor:crosshair;touch-action:none;overflow:hidden"><div data-svk style="position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #FFFFFF;box-shadow:0 0 0 1px rgba(31,30,27,0.35),0 1px 4px rgba(31,30,27,0.3);pointer-events:none"></div></div>';
-      const hue = '<div style="display:flex;align-items:center;gap:10px"><div data-sw style="flex:none;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(31,30,27,0.12)"></div><div data-hu style="position:relative;flex:1;height:12px;border-radius:6px;cursor:pointer;touch-action:none;background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)"><div data-huk style="position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid #FFFFFF;box-shadow:0 0 0 1px rgba(31,30,27,0.35),0 1px 4px rgba(31,30,27,0.3);pointer-events:none"></div></div></div>';
+      const hue = '<div style="display:flex;align-items:center;gap:10px"><div data-sw style="flex:none;width:30px;height:30px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(31,30,27,0.12)"></div><div data-hu style="position:relative;flex:1;height:12px;border-radius:4px;cursor:pointer;touch-action:none;background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)"><div data-huk style="position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid #FFFFFF;box-shadow:0 0 0 1px rgba(31,30,27,0.35),0 1px 4px rgba(31,30,27,0.3);pointer-events:none"></div></div></div>';
       const box = (k) => '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div data-n="' + k + '" style="width:100%;height:30px;box-sizing:border-box;border:1px solid #E3E1DC;border-radius:8px;background:#F7F6F3;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500"></div><span style="font-size:11px;color:#6B6962">' + k + '</span></div>';
       P.innerHTML = sv + hue + '<div style="display:flex;gap:8px">' + box('R') + box('G') + box('B') + '</div><div style="display:flex;justify-content:flex-end"><button type="button" data-ok style="height:32px;padding:0 20px;border:0;border-radius:8px;background:⟦값:강조⟧;color:#FFFFFF;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer">선택</button></div>';
       const q = (a) => P.querySelector('[' + a + ']');
@@ -91,7 +91,7 @@
   //   next = 바뀐 뒤 줄 값(편집 기록 키 → 값). 직원 근무 편집 창처럼 다른 입구도 rowCheck를 부르면 같은 규칙
   cellRule(r, k, a, v, ed, cellOnly) { let e = typeof this.ceRule === 'function' ? this.ceRule(r, k, a, v) || '' : ''; if (!e && !cellOnly) e = this.rowRule(r, Object.assign({}, ed || {}, k ? { [k]: v } : {}), { k, a, v }); return e; }
   // 줄 규칙만: 줄 값이 다 바뀐 뒤 한 번(붙여넣기 · 복제 · 끌어 옮기기 · 보조창 입력이 부름). rowCheck 훅이 없으면 ''
-  rowRule(r, next, at) { return typeof this.rowCheck === 'function' ? this.rowCheck(r, next, at || {}) || '' : ''; }
+  rowRule(r, next, at) { return (typeof this.rowCheck === 'function' ? this.rowCheck(r, next, at || {}) || '' : '') || this.decValidate(r, next, at); }
   // 묶음 규칙: 한 번에 바뀌는 줄 여럿(붙여넣기 · 채우기 · 일괄 편집)을 함께 — 화면 훅 rowsCheck([{ r, next }]) → 막는 글 | ''. 걸리면 그 동작 전체를 저장하지 않음(새 줄끼리 겹침 등)
   // 줄 하나 저장 한 곳(캘린더 끌어 옮기기 · 칸반 끌기 · 보조창 입력 · 카드 글 고치기): 줄 규칙을 거친 뒤 edCommit. 걸리면 알림만 하고 저장하지 않음(false)
   edPut(r, ed, at) { const e = r ? this.rowRule(r, ed, at) : ''; if (e) { this.notice('저장하지 않았습니다 — ' + e); return false; } this.setState({ ed, nwu: null }); this.HK().edCommit(); return true; }
@@ -121,7 +121,7 @@
   // 목록: 처음(원래 값 그대로)엔 전부, 치면 그 글자가 든 것만. 맞는 게 없고 새 값을 받는 칸이면 친 글자가 그대로 저장됨
   // 자리표시 글 · 달력 종류 = 보조창과 같게(부품관리 261208)
   cePhOf(k, a) { const c = this.COLS().find((x) => x.key === k); if (c && c.ph) return c.ph;   /* 입력 예시 = 명세 열 ph */ if (String(k).indexOf('gp:') === 0) return '예: 010-0000-0000'; if (typeof this.axKind === 'function' && this.axKind(a) === 'day') return '예: 2026.12.08'; return ''; }
-  ceCalKind(k, a) { if (k === 'bd') return 'bd'; if (k === 'iq') return 'dt'; if (k === 'want') return 'day'; if (typeof this.axKind === 'function' && String(k).charAt(0) === 'c' && this.axKind(a) === 'day') return 'day'; const dc = typeof this.SPEC === 'function' ? ((this.SPEC() || {}).cols || []).find((x) => x.name === a && x.key === k) : null; if (dc && dc.type === 'date' && !dc.calOwn) return dc.calKind || 'day'; return null; }   /* 날짜 칸(type date · 고칠 수 있음)은 모두 달력으로 고름 — 기간 · 시간까지 쓰는 칸은 calOwn(일정 칸은 캘린더에서 고침, 261210 대표 '날짜는 캘린더로') */
+  ceCalKind(k, a) { if (this.rngCol(a)) return 'range'; if (k === 'bd') return 'bd'; if (k === 'iq') return 'dt'; if (k === 'want') return 'day'; if (typeof this.axKind === 'function' && String(k).charAt(0) === 'c' && this.axKind(a) === 'day') return 'day'; const dc = typeof this.SPEC === 'function' ? ((this.SPEC() || {}).cols || []).find((x) => x.name === a && x.key === k) : null; if (dc && dc.type === 'date' && !dc.calOwn) return dc.calKind || 'day'; return null; }   /* 날짜 칸(type date · 고칠 수 있음)은 모두 달력으로 고름 — 기간 · 시간까지 쓰는 칸은 calOwn(일정 칸은 캘린더에서 고침, 261210 대표 '날짜는 캘린더로') */
   ceNoList(k, a) { return !!this.ceCalKind(k, a) || k === 'sp' || String(k).indexOf('gp:') === 0; }   // 날짜 = 달력만, 연락처(학생 · 보호자 번호) = 목록 없음(대표 261208)
   ceListOf() { const S = this.state, c = S.ce; if (!c || c.ghost || !(c.opts || []).length || this.ceNoList(c.k, c.a)) return []; const mc = this.ceMulti(c), cv = String(S.cv || ''), q = (mc ? cv.split(/[,·]/).pop() : cv).trim(), have = mc ? cv.split(/[,·]/).map((t) => t.trim()).filter(Boolean) : []; if (mc && q && have.includes(q)) return c.opts.filter((o) => !have.includes(o));   /* 이미 고른 이름 뒤에서 열면 아직 안 고른 것 전부(눈검수 261212) */ const L = mc ? c.opts.filter((o) => !have.includes(o) || o === q) : c.opts; return (!q || (!mc && q === c.v0)) ? L.slice() : L.filter((o) => String(o).includes(q)); }
   ceMulti(c) { const col = c && (this.SPEC().cols || []).find((x) => x.key === c.k); return !!(col && (col.multi || col.type === 'msel')); }   /* 여러 값 칸(명세 multi) = 쉼표 뒤 마지막 토막으로 찾고, 고르면 그 토막을 변경 */
@@ -142,12 +142,12 @@
     this.ceTrack();
     { const z0 = c.as ? 30 : 10; [0, 1, 2, 3, 4].forEach((i) => { v['ceZ' + i] = z0 + i; }); }   /* 보조창 줄 위에 연 입력창 = 보조창(20)보다 위 층 */
     const gh = !!c.ghost || !!c.off; v.ceOp = gh ? '0' : '1'; v.cePe = gh ? 'none' : 'auto'; v.cePh = gh ? '' : this.cePhOf(c.k, c.a); v.cePd = (e) => { if (e && e.preventDefault) e.preventDefault(); }; v.ceStopClk = (e) => { if (e) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); } };   /* 목록 줄 ⋯ 를 마우스로 누르면 클릭이 줄로 올라가 보조창이 열리던 것 막음(대표 261213) */
-    const ck = gh ? null : this.ceCalKind(c.k, c.a), rgOn = !!ck && typeof customElements !== 'undefined', K = ck && !rgOn ? this.nwCal(S.cv, '⟦값:강조|글자⟧', 'ce', ck, c.a, { G: () => ({ cal: this.state.ceCal || null }), U: (o) => this.setState({ ceCal: o.cal || null }), SET: (x) => { this.setState({ cv: x, cvErr: '', ceCal: null }); this.ceCommit(); }, PUT: (x) => this.setState({ cv: x, cvErr: '' }), CUR: () => this.state.cv, SEL: '[data-cecal]', RANGE: () => (typeof this.ceRange === 'function' ? this.ceRange(c.key, c.k, c.a) : null) }) : null;   /* PUT = 날짜+시간 칸: 값만 바꾸고 창 그대로(저장은 Enter · 바깥 · 확인) */
+    const ck0 = gh ? null : this.ceCalKind(c.k, c.a), rgR = ck0 === 'range' ? this.rngCol(c.a) : null, ck = ck0 === 'range' && typeof customElements === 'undefined' ? null : ck0, rgOn = !!ck && typeof customElements !== 'undefined', K = ck && !rgOn ? this.nwCal(S.cv, '⟦값:강조|글자⟧', 'ce', ck, c.a, { G: () => ({ cal: this.state.ceCal || null }), U: (o) => this.setState({ ceCal: o.cal || null }), SET: (x) => { this.setState({ cv: x, cvErr: '', ceCal: null }); this.ceCommit(); }, PUT: (x) => this.setState({ cv: x, cvErr: '' }), CUR: () => this.state.cv, SEL: '[data-cecal]', RANGE: () => (typeof this.ceRange === 'function' ? this.ceRange(c.key, c.k, c.a) : null) }) : null;   /* PUT = 날짜+시간 칸: 값만 바꾸고 창 그대로(저장은 Enter · 바깥 · 확인) */
     /* 날짜 칸 = 공용 기간 입력 부품 <hada-range>(대표 261212: 입력 모드 · 선택 모드 · 5분 시각). 값 글('2026.12.12 15:00' · '2026.12.12')과 부품 값({s,ts}) 사이만 바꿔 줌 — 저장은 입력 완료(Enter) · 밖 누름, Esc 두 번 = 취소 */
-    { const d0 = String(S.cv || '').replace(/\D/g, ''), rg = { s: d0.length >= 8 ? d0.slice(0, 4) + '-' + d0.slice(4, 6) + '-' + d0.slice(6, 8) : '', ts: ck === 'dt' && d0.length >= 12 ? d0.slice(8, 10) + ':' + d0.slice(10, 12) : '', e: '', te: '' }, fromRg = (o) => (o && o.s ? o.s.replace(/-/g, '.') + (ck === 'dt' && o.ts ? ' ' + o.ts : '') : '');
-      v.ceRgOn = rgOn; v.ceInD = rgOn ? 'none' : ''; v.ceRgV = JSON.stringify(rg); v.ceRgNt = ck === 'dt' ? '0' : '1'; v.ceRgW = Math.max(220, Math.round(c.w));
+    { const rO = rgR ? this.rngParse(S.cv) : null, d0 = String(S.cv || '').replace(/\D/g, ''), rg = rgR ? { s: (rO.s || '').replace(/\./g, '-'), ts: rO.ts, e: (rO.e || '').replace(/\./g, '-'), te: rO.te } : { s: d0.length >= 8 ? d0.slice(0, 4) + '-' + d0.slice(4, 6) + '-' + d0.slice(6, 8) : '', ts: ck === 'dt' && d0.length >= 12 ? d0.slice(8, 10) + ':' + d0.slice(10, 12) : '', e: '', te: '' }, fromRg = (o) => (rgR ? (o && o.s ? this.rngJoin({ s: o.s.replace(/-/g, '.'), ts: rgR._rg.st ? o.ts || '' : '', e: (o.e || '').replace(/-/g, '.'), te: rgR._rg.et ? o.te || '' : '' }) : '') : (o && o.s ? o.s.replace(/-/g, '.') + (ck === 'dt' && o.ts ? ' ' + o.ts : '') : ''));
+      v.ceRgOn = rgOn && !rgR; v.ceRg2On = rgOn && !!rgR; v.ceInD = rgOn ? 'none' : ''; v.ceRgV = JSON.stringify(rg); v.ceRgNt = ck === 'dt' || (rgR && (rgR._rg.st || rgR._rg.et)) ? '0' : '1'; v.ceRgW = Math.max(220, Math.round(c.w));
       v.ceRgChg = (e) => { const o = e && e.detail && e.detail.value; if (o) this.setState({ cv: fromRg(o), cvErr: '' }); };
-      v.ceRgDone = (e) => { const d = e && e.detail; if (!d || !this.state.ce) return; if (d.kind === 'cancel') { this.ceCancel(); return; } this.setState({ cv: fromRg(d.value), cvErr: '' }); if (ck === 'dt' && d.kind === 'enter' && d.part === 'd') return; /* 날짜+시각 칸 = 날짜에서 Enter는 시각으로 이어 가고, 시각에서 Enter(또는 밖 누르기)가 저장 */ this.ceCommit(); }; }
+      v.ceRgDone = (e) => { const d = e && e.detail; if (!d || !this.state.ce) return; if (d.kind === 'cancel') { this.ceCancel(); return; } this.setState({ cv: fromRg(d.value), cvErr: '' }); if ((ck === 'dt' || (rgR && v.ceRgNt === '0')) && d.kind === 'enter' && d.part === 'd') return; /* 날짜+시각 칸 = 날짜에서 Enter는 시각으로 이어 가고, 시각에서 Enter(또는 밖 누르기)가 저장 */ this.ceCommit(); }; }
     this._ceCalFoc = K ? K.foc : null; v.ceCal = K || {}; v.ceCalOn = !!(K && K.calOpen); const up = !!(K && K.calUp), vh = typeof window !== 'undefined' ? window.innerHeight : 800;
     { let rx = typeof window !== 'undefined' ? window.innerWidth : 1280; const as = typeof document !== 'undefined' && document.querySelector && document.querySelector('aside[data-aside]'); if (as && as.getBoundingClientRect) { const b = as.getBoundingClientRect(); if (b.width > 0 && b.left > c.x) rx = Math.min(rx, b.left); }   /* 넓은 달력(날짜+시간)이 보조창 밑으로 들어가지 않게 — 오른쪽 끝을 보조창 왼쪽까지 */
       v.ceCalX = Math.round(Math.max(8, Math.min(c.x, rx - ((K && K.calW) || (rgOn ? 300 : 260)) - 8))); v.ceRgPx = rgOn ? v.ceCalX - Math.round(c.x) : 0; } v.ceCalTop = up ? 'auto' : Math.round(c.y + c.h + 6) + 'px'; v.ceCalBot = up ? Math.round(vh - c.y + 6) + 'px' : 'auto';
@@ -322,7 +322,9 @@
   }
   // 칸 값 확인(입력창 · 붙여넣기 같은 규칙): 이름 비움 금지, 생년월일 · 연락처 꼴, 날짜는 점으로, 고르기만 되는 칸은 목록 안 값만
   ceCheck(k, a, v, opts) {
+    { const R = this.rngCol(a); if (R) return this.rngCheck(R._rg, v); }
     v = String(v == null ? '' : v).trim(); let err = '';
+    { const X = this.auxCheck(k, a, v, opts); if (X) { if (X.err) return X; v = X.v; } }   /* 칸 보조 키(norm · alias · posOnly · rule) = col-aux-lib */
     if (k === 'name' && !v) err = '이름은 비울 수 없습니다';
     else if (k === 'bd') { v = this.fmtBd(v); err = (this.bdInfo(v) || {}).err || ''; }
     else if (k === 'sp') { v = this.fmtPh(v); err = this.phErr(v); }
@@ -673,4 +675,113 @@
       window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
     };
   }
+  // ── 저장 선언 store · 상태 규칙 derive / status (2-1-35, 대표 261213 "부품에 집중") — 규격 = 장 C-P46 ──
+  /* 명세 store = { key, wrap?, seed?, undoKey?, readAlso?, mask?, srv? } — 화면 몫 저장(localStorage 줄 배열) 한 길. 명세 rows: () => this.stoRows() 한 줄로 읽고,
+     알림(notice)은 noticeHook이 없는 화면이면 자동으로 stoNotice를 거쳐 휴지통 · 복제 · 고침 · 추가 대기분을 저장에 옮기고 되돌리기 꾸러미(undoKey)에 바뀌기 전 목록을 실음.
+     key = 저장 열쇠(글) · wrap = 저장이 { L: […] } 꼴이면 'L'(다른 칸은 그대로 둠) · seed = 열쇠가 비었을 때 처음 채울 예시 줄(배열 | 함수) — 서버(?srv=1)에서는 안 씀
+     undoKey = 되돌리기 꾸러미 열쇠 '__' + 두 글자 · readAlso = 열쇠가 비었을 때 한 번 이어받을 옛 열쇠 글 배열 | 줄 배열을 돌려주는 함수(그 뒤엔 새 열쇠만 읽음)
+     mask = 읽을 때 가림 — { fields: ['칸', …], roles: ['강사', …], keep: 4 }(그 역할이면 글 끝 keep자만 남기고 *로) | (줄, 맥락) => 줄. 저장은 원본 그대로
+     srv = { row: (서버 줄, 맥락, i) => 줄, slice?, watch?, ro?: '글' } — 서버 모드(srvOn)면 서버 보기에서 읽은 줄을 줄 모양으로 바꿔 씀(저장 · 예시 안 읽음). 읽기 전용 이유 글 ro는 명세 perm: this.stoPerm()
+     저장 줄 = 표 줄 모양 그대로(칸 이름은 줄 칸 — 계산 값은 cols[].derive · status가 맡음). 줄 열쇠 = nid | k0 | id */
+  stoSpec() { const P = this.SPEC(); return (P && P.store) || null; }
+  stoRole() { try { if (typeof this.role === 'function') return String(this.role() || ''); return (localStorage.getItem('hada-v3-role') || '').trim() || '원장'; } catch (e) { return '원장'; } }
+  stoDate(v) { const m = /(\d{4})\D(\d{1,2})\D(\d{1,2})/.exec(String(v == null ? '' : v)); return m ? m[1] + '-' + String(+m[2]).padStart(2, '0') + '-' + String(+m[3]).padStart(2, '0') : ''; }   /* 2026.12.9 · 2026-12-09 · 2026-12-09T10:00 → 2026-12-09(못 읽으면 빈 글) */
+  stoCtx() { return { today: this.today(), role: this.stoRole(), date: (v) => this.stoDate(v), days: (a, b) => { const p = (v) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(this.stoDate(v)); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000 : null; }, x = p(a), y = p(b); return x == null || y == null ? null : Math.round(y - x); }, ls: (k) => { try { const a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }, scr: (id) => this.scrRows(id), rows: () => this.rows(this.state.stab || 0) }; }
+  stoKey(x) { return String((x && (x.nid || x.k0 || x.id)) || ''); }
+  stoRow(x, i) { return x && (x.nid || x.k0) ? x : Object.assign({}, x, { k0: String(x && x.id != null ? x.id : 'i' + i) }); }
+  stoParse(t, W) { let v = null; try { v = JSON.parse(t); } catch (e) { return null; } if (W) v = v && v[W]; return Array.isArray(v) ? v : null; }
+  stoL(S) {
+    S = S || this.stoSpec(); if (!S || !S.key) return [];
+    let t = null; try { t = localStorage.getItem(S.key); } catch (e) { t = null; }
+    if (t != null) return this.stoParse(t, S.wrap) || [];
+    let L = null; const RA = typeof S.readAlso === 'function' ? S.readAlso.call(this) : S.readAlso;   /* 열쇠가 비었음 → 옛 열쇠 한 번 이어받기 → 없으면 예시 */
+    if (Array.isArray(RA) && RA.length && typeof RA[0] === 'object') L = RA.slice(); else [].concat(RA || []).forEach((k) => { if (!L && typeof k === 'string') { let u = null; try { u = localStorage.getItem(k); } catch (e) { u = null; } const g = u == null ? null : this.stoParse(u, S.wrap); if (g && g.length) L = g.slice(); } });
+    if (!L) { const s = typeof S.seed === 'function' ? S.seed.call(this) : S.seed; L = Array.isArray(s) ? JSON.parse(JSON.stringify(s)) : []; }
+    this.stoSave(L, S); return L;
+  }
+  stoSave(L, S) { S = S || this.stoSpec(); if (!S || !S.key) return false; try { let o = L; if (S.wrap) { try { o = JSON.parse(localStorage.getItem(S.key) || '{}') || {}; } catch (e) { o = {}; } if (Array.isArray(o) || typeof o !== 'object') o = {}; o[S.wrap] = L; } localStorage.setItem(S.key, JSON.stringify(o)); } catch (e) { return false; } return true; }
+  stoMask(r, M) {
+    if (!M) return r; const T = this.stoCtx(); if (typeof M === 'function') return M.call(this, r, T) || r;
+    if (M.roles && M.roles.indexOf(T.role) < 0) return r;
+    const keep = M.keep == null ? 4 : +M.keep, o = Object.assign({}, r); (M.fields || []).forEach((k) => { const v = o[k]; if (v == null || v === '') return; const s = String(v), n = (s.match(/[0-9A-Za-z가-힣]/g) || []).length; let i = 0; o[k] = s.replace(/[0-9A-Za-z가-힣]/g, (c) => (++i > n - keep ? c : '*')); });
+    return o;
+  }
+  stoSrv(S) { S = S || this.stoSpec(); return !!(S && S.srv && typeof this.srvOn === 'function' && this.srvOn()); }
+  stoPerm() { const S = this.stoSpec(); if (!this.stoSrv(S)) return undefined; const why = S.srv.ro || '서버에 연결된 화면은 아직 읽기만 합니다', f = { v: '불가', why, go: null }; return { make: f, edit: f, trash: f }; }   /* 명세 perm: this.stoPerm() — 서버 모드에서만 읽기 전용(서버 32판 perm 꼴 그대로) */
+  stoMerge(S) {   /* 저장 줄 + 아직 저장에 안 옮긴 대기분(추가 · 복제 · 고침 · 지움) — 마스크 전 */
+    const X = this.state.lx || {}, del = X.del || {}, ED = X.ed || {};
+    let D = this.stoL(S).map((x, i) => this.stoRow(x, i)); (X.add || []).forEach((a) => D.push(Object.assign({}, a))); this.dupFix(D, X);
+    return D.filter((r) => !this.isDel(r, del)).map((r) => { const o = ED[this.rowKey(r)]; return o ? Object.assign({}, r, o) : r; });
+  }
+  stoRows() {
+    const S = this.stoSpec(); if (!S) return [];
+    if (this.stoSrv(S)) { const T = this.stoCtx(); return this.srvRows0().map((x, i) => S.srv.row.call(this, x, T, i)).filter(Boolean).map((r) => this.stoMask(r, S.mask)); }
+    const U = S.undoKey ? this.undoTake(S.undoKey) : null; if (U) this.stoSave(U, S);   /* 되돌린 꾸러미 = 저장 전 목록을 그대로 다시 씀 */
+    const D = this.stoMerge(S); return S.mask ? D.map((r) => this.stoMask(r, S.mask)) : D;
+  }
+  stoFlush(S) {   /* 대기분을 저장으로 옮김 → 바뀌기 전 목록(없으면 null). 작성 중(draft) 줄은 대기에 남김 */
+    S = S || this.stoSpec(); if (!S || this.stoSrv(S)) return null;
+    const X = this.state.lx || {}, add = X.add || [], dup = X.dup || [], del = X.del || {}, ED = X.ed || {};
+    if (!add.length && !dup.length && !Object.keys(del).length && !Object.keys(ED).length) return null;
+    const L0 = this.stoL(S); let D = L0.map((x, i) => this.stoRow(x, i)); add.forEach((a) => D.push(Object.assign({}, a))); this.dupFix(D, X);
+    const out = [], keepAdd = [], keepEd = {}, seen = {}, now = Date.now().toString(36); let seq = 0;
+    D.forEach((r) => { const k = this.rowKey(r); seen[k] = 1; if (this.isDel(r, del)) return; const o = ED[k]; let x = o ? Object.assign({}, r, o) : r;
+      if (r.draft) { keepAdd.push(r); if (o) keepEd[k] = o; return; }
+      if (String(r.k0 || '').indexOf('dup:') === 0) { const id = 'n-' + now + '-' + (++seq); x = Object.assign({}, x); delete x.k0; x.nid = id; if ('id' in x) x.id = id; }
+      out.push(x); });
+    Object.keys(ED).forEach((k) => { if (!seen[k]) keepEd[k] = ED[k]; });
+    this.stoSave(out, S); this.state.lx = Object.assign({}, X, { add: keepAdd, dup: [], del: {}, ed: keepEd }); return L0;
+  }
+  stoNotice(t, undo) { const S = this.stoSpec(); if (!S || !S.undoKey) return null; return this.undoPut(undo, S.undoKey, this.stoFlush(S)); }   /* core notice가 noticeHook 없는 화면에서 부름 */
+  stoPut(L, t, after) { const S = this.stoSpec(); if (!S) return; const before = this.undoPut(JSON.parse(JSON.stringify(this.state.lx || {})), S.undoKey || '__st', this.stoL(S)); this.stoSave(L, S); this.setState(Object.assign({ stoRev: (this.state.stoRev || 0) + 1 }, after || {})); this.notice(t, before ? before.undo : null); }   /* 화면이 저장을 바로 바꿀 때: 바뀌기 전 목록을 꾸러미에 싣고 알림 */
+  /* 칸 계산 derive(cols[].derive) — 칸 명세에 get이 없고 derive: (줄, 맥락) => 값이면 get으로 만들고(오류 = 빈 글) 읽기 전용(ro)으로. 맥락 = stoCtx() { today · role · date(글) · days(a, b) · ls(열쇠) · scr(메뉴 id) · rows() } */
+  drvCols(C) { if (!C || !C.forEach) return C; this.decCols(C); C.forEach((c) => { if (c && typeof c.derive === 'function' && !c.get) { const f = c.derive; c.get = (r) => { let v; try { v = f.call(this, r, this.stoCtx()); } catch (e) { v = ''; } return v == null ? '' : v; }; if (c.ro === undefined) c.ro = true; } }); return C; }
+  /* 상태 규칙 status(명세 맨 위): byDate = { from, to?, single?, before, during, after, none? } — 날짜로 줄 status를 정함(from > 오늘 = before · 끝 < 오늘 = after · 그 밖 during, 끝 = to, 없고 single이면 from, 둘 다 비면 none ?? during)
+     map = { from?: '칸' | 줄=>값(기본 status), to: { 원래값: 화면 값 }, other?: 글 } — 값 이름 바꾸기(서버 값 → 화면 값). byDate 뒤에 map. 규칙이 없는 화면은 줄 그대로 */
+  stApply(R) {
+    const P = this.SPEC(), st = P && P.status; if (!st || !R || !R.map || !(st.byDate || st.map)) return R;
+    const B = st.byDate, M = st.map, T = this.today(), get = (r, f) => { if (typeof f === 'function') { try { return f.call(this, r); } catch (e) { return ''; } } if (r[f] != null) return r[f]; try { return this.attrText ? this.attrText(r, f) : ''; } catch (e) { return ''; } };
+    return R.map((r) => { if (!r || r.draft) return r; let s = r.status;
+      if (B) { const a = this.stoDate(get(r, B.from)), b = B.to ? this.stoDate(get(r, B.to)) : '', e = b || (B.single ? a : ''); s = a && a > T ? B.before : (e && e < T ? B.after : (!a && !b && B.none != null ? B.none : B.during)); }
+      if (M) { const v = M.from ? get(r, M.from) : s; s = Object.prototype.hasOwnProperty.call(M.to || {}, v) ? M.to[v] : (M.other != null ? M.other : v); }
+      return s === r.status ? r : Object.assign({}, r, { status: s }); });
+  }
+  /* ── 명세 선언 부품 (2-1-37, 대표 261213 "부품에 집중") ──
+     ⑤ add:{ defaults, open, msg } · edit:{ cols, validate, msg }  ⑥ cols[].opts = { list?, refSrc, group, other? }  ⑦ cols[].type:'range' { from, to, st, et }
+     새 키가 없는 화면은 동작 그대로. 코어는 훅 몇 줄(addNew · edXOf · addTip · optGroup)만 이 이름들을 부름. */
+  /* ⑤ 추가 — defaults: 객체 | () => 객체(새 줄 처음 값, 칸 키 → 값. 명세 hooks.newRow와 합침) · open: 함수 (처음 값) => 화면이 추가를 맡음(hooks.addRow와 같은 자리) | 'aside'(기본, 보조창 새 줄) · msg: 글 = [+ 추가] 단추 설명(addTip와 같은 자리) */
+  decAdd() { const P = this.SPEC(); return (P && P.add) || null; }
+  decDefs() { const A = this.decAdd(), H = this.HK() || {}, d = A && A.defaults; let x = {}; try { x = typeof d === 'function' ? d.call(this) : d; } catch (e) { x = {}; } return Object.assign({}, H.newRow ? H.newRow() : {}, x || {}); }
+  decOpen() { const A = this.decAdd(), H = this.HK() || {}; return H.addRow || (A && typeof A.open === 'function' ? A.open.bind(this) : null); }
+  /* 고침 — cols: 이 표에서 고칠 수 있는 칸 이름 목록(없으면 전부, 목록 밖 칸은 읽기 전용) · validate: (줄, 바뀐 값, { k, a, v, by }) => 막는 글 | '' (rowCheck와 같은 자리, 화면 rowCheck 뒤) · msg: 글 = 목록 밖 칸을 눌렀을 때 이유(기본 '이 칸은 여기서 고치지 않습니다') */
+  decEdit() { const P = this.SPEC(); return (P && P.edit) || null; }
+  decEditNo(name) { const E = this.decEdit(); if (!E || !Array.isArray(E.cols) || !name || E.cols.indexOf(name) >= 0) return null; return typeof E.msg === 'string' && E.msg ? E.msg : '이 칸은 여기서 고치지 않습니다'; }
+  decValidate(r, next, at) { const E = this.decEdit(); if (!E || typeof E.validate !== 'function') return ''; try { return E.validate.call(this, r, next, at || {}) || ''; } catch (e) { return ''; } }
+  /* ⑥ 옵션 목록 읽기 — cols[].opts 가 배열 · 함수가 아니라 객체면: { list?: [값…] | () => […], refSrc?: { scr: '메뉴 id', col: '칸 이름', group?: '칸 이름', on?: (줄) => 참거짓 } | { rows: () => [[값, 묶음]…] }, group?: '칸 이름' | (값) => 묶음 이름, other?: '묶음 없는 값의 머리(기본 그 밖)' }
+     = 다른 화면 목록(scrRows)이나 화면이 준 줄에서 값을 읽어 고르기 목록으로 · 묶음 머리 한 줄(core optGroup) · 겹친 값은 한 번 · 표에 이미 적힌 값(목록 밖)은 끝에 '그 밖'은 안 더함(고른 값 보존은 칸 입력창 몫) */
+  decRef(D) { const R = D.refSrc; if (!R) return []; const t = Date.now(), C = this._decRC || (this._decRC = {}), id = R.scr ? 's:' + R.scr + ':' + R.col + ':' + (R.group || '') : null; if (id && C[id] && t - C[id].t < 400) return C[id].v;
+    let L = []; try { if (R.scr) L = this.scrRows(R.scr).filter((x) => (typeof R.on === 'function' ? R.on.call(this, x) : true)).map((x) => [String(x[R.col] == null ? '' : x[R.col]), R.group ? String(x[R.group] == null ? '' : x[R.group]) : '']); else if (typeof R.rows === 'function') L = (R.rows.call(this) || []).map((x) => (Array.isArray(x) ? [String(x[0]), x[1] == null ? '' : String(x[1])] : [String(x), ''])); } catch (e) { L = []; }
+    const seen = {}; L = L.filter((x) => x[0] && !seen[x[0]] && (seen[x[0]] = 1)); if (id) C[id] = { t, v: L }; return L; }
+  decOptList(D) { const a = D.list == null ? [] : (typeof D.list === 'function' ? D.list.call(this) : D.list); return (a || []).map(String).concat(this.decRef(D).map((x) => x[0]).filter((v) => (a || []).map(String).indexOf(v) < 0)); }
+  optGrpDecl(a, x) { const c = (this.COLS() || []).find((q) => q && q.name === a && q._optsDecl); if (!c) return ''; const D = c._optsDecl, g = D.group; if (!g) { const r = this.decRef(D).find((q) => q[0] === String(x)); return r && r[1] ? r[1] : (r ? '' : ''); }
+    if (typeof g === 'function') { let v = ''; try { v = g.call(this, x) || ''; } catch (e) { v = ''; } return v; }
+    const r = this.decRef(D).find((q) => q[0] === String(x)); return r ? (r[1] || '') : (D.other != null ? D.other : '그 밖'); }
+  /* ⑦ 기간 칸 — { name, type: 'range', from: '시작 칸 이름', to: '끝 칸 이름', st?: '시작 시각 칸', et?: '끝 시각 칸' } = 날짜 입력 부품 <hada-range> 한 칸으로 시작 ~ 끝(+시각)을 같이 고침. 값 글 '2026.12.12 15:00 ~ 2026.12.14 18:00'(끝이 없거나 같으면 앞 하나). 저장 = 각 칸의 set(줄, 글) 또는 편집 기록(ed[칸 key]) → edCommit 한 번 */
+  rngCol(a) { return a ? (this.COLS() || []).find((c) => c && c.name === a && c.type === 'range' && c._rg) || null : null; }
+  rngPart(r, nm) { if (!nm) return ''; const c = (this.COLS() || []).concat((this.SPEC().xcols || [])).find((q) => q && q.name === nm); if (!c) return ''; let v = ''; try { v = typeof c.get === 'function' ? c.get(r) : (c.key ? r[c.key] : ''); } catch (e) { v = ''; } return v == null ? '' : String(v).trim(); }
+  rngDay(t) { const d = String(t || '').replace(/\D/g, ''); return d.length >= 8 ? d.slice(0, 4) + '.' + d.slice(4, 6) + '.' + d.slice(6, 8) : ''; }
+  rngTime(t) { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : ''; }
+  rngText(R, r) { const s = this.rngDay(this.rngPart(r, R.from)), e = this.rngDay(this.rngPart(r, R.to)); if (!s) return ''; return this.rngJoin({ s, ts: R.st ? this.rngTime(this.rngPart(r, R.st)) : '', e, te: R.et ? this.rngTime(this.rngPart(r, R.et)) : '' }); }
+  rngParse(t) { const p = String(t || '').split('~'), one = (x) => { const d = this.rngDay(x), m = String(x || '').match(/(\d{1,2}):(\d{2})/); return { d, t: m ? this.rngTime(x) : '' }; }, a = one(p[0]), b = p.length > 1 ? one(p[1]) : { d: '', t: '' }; return { s: a.d, ts: a.t, e: b.d || (a.d && b.t ? a.d : ''), te: b.t }; }
+  rngCheck(R, v) { v = String(v == null ? '' : v).trim(); if (!v) return { v: '', err: '' }; const o = this.rngParse(v); if (!o.s) return { v, err: '시작 날짜를 적어 주세요 (예 2026.12.12)' }; const a = o.s + ' ' + (o.ts || '00:00'), b = (o.e || o.s) + ' ' + (o.te || (o.e ? '23:59' : o.ts || '23:59')); if (b < a) return { v, err: '끝이 시작보다 앞입니다' }; return { v: this.rngJoin(o), err: '' }; }
+  rngJoin(o) { const e = o.e && o.e !== o.s ? o.e : '', a = o.s + (o.ts ? ' ' + o.ts : ''), b = (e ? e + (o.te ? ' ' + o.te : '') : (o.te || '')); return !b || b === a ? a : a + ' ~ ' + b; }
+  rngSet(R, r, v) { const o = this.rngParse(v), L = (this.COLS() || []).concat(this.SPEC().xcols || []), by = (nm) => L.find((q) => q && q.name === nm), ed = this.HK().edBuild(r) || {}; let dirty = false;
+    const put = (nm, val) => { const c = nm && by(nm); if (!c) return; if (typeof c.set === 'function') c.set(r, val); else if (c.key) { ed[c.key] = val; dirty = true; } };
+    put(R.from, o.s); put(R.to, o.e && o.e !== o.s ? o.e : (o.e ? o.e : '')); if (R.st) put(R.st, o.ts); if (R.et) put(R.et, o.te);
+    if (dirty) { this.setState({ ed, nwu: null }); this.HK().edCommit(); } }
+  /* 칸 정리 한 곳 — COLS(j)가 부름(drvCols 뒤). 두 번 돌려도 같음 */
+  decCols(C) { if (!C || !C.forEach) return C; C.forEach((c) => { if (!c) return;
+    if (c.opts && typeof c.opts === 'object' && !Array.isArray(c.opts) && !c._optsDecl) { const D = c.opts; c._optsDecl = D; c.opts = () => this.decOptList(D); }
+    if (c.type === 'range' && !c._rg && c.from) { const R = { from: c.from, to: c.to, st: c.st, et: c.et }; c._rg = R; if (!c.get) c.get = (r) => this.rngText(R, r); if (typeof c.set !== 'function') c.set = (r, v) => this.rngSet(R, r, v); if (!c.ph) c.ph = '예: 2026.12.12 15:00 ~ 2026.12.14 18:00'; } });
+    return C; }
   // ●표 칸

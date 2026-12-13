@@ -1,6 +1,7 @@
 {
  "_설명": "화면 명세(SPEC()) 칸 이름 등록표 — tools/spec-keys-check.cjs가 대조. 새 칸은 엔진이 읽게 한 뒤 --learn 으로 등록.",
  "": [
+  "add",
   "addConfirm",
   "addTip",
   "aside",
@@ -9,6 +10,7 @@
   "baseTab",
   "baseView",
   "bulk",
+  "bulkAdd",
   "cal",
   "cardAr",
   "cardImg",
@@ -27,9 +29,11 @@
   "confirm",
   "cover",
   "dash",
+  "edit",
   "extra",
   "feed",
   "feedOn",
+  "findAdd",
   "group",
   "hooks",
   "icon",
@@ -41,7 +45,6 @@
   "menuLinks",
   "meta",
   "mvText",
-  "nameAv",
   "nmAuto",
   "noAdd",
   "noAll",
@@ -61,14 +64,20 @@
   "slots",
   "stChips",
   "stDot",
+  "status",
+  "store",
   "strip",
-  "sumTop",
   "tabs",
   "tn",
   "unit",
-  "variant",
   "view",
-  "xcols"
+  "xcols",
+  "note",
+  "rowsFrom",
+  "readOnly",
+  "nameAv",
+  "sumTop",
+  "variant"
  ],
  "addConfirm": [
   "decl",
@@ -76,20 +85,18 @@
  ],
  "aside": [
   "blocks",
+  "doc",
   "em",
+  "embed",
   "foot",
   "head",
   "label",
   "noPage",
   "page",
+  "rel",
   "tabT",
   "tabs",
   "vals"
- ],
- "baseAlt": [
-  "first",
-  "label",
-  "to"
  ],
  "bulk[]": [
   "can",
@@ -97,6 +104,34 @@
   "d",
   "id",
   "label",
+  "unit"
+ ],
+ "bulkAdd": [
+  "add",
+  "check",
+  "cols",
+  "have",
+  "id",
+  "key",
+  "max",
+  "sample",
+  "title",
+  "tplName",
+  "unit"
+ ],
+ "findAdd": [
+  "add",
+  "assign",
+  "have",
+  "id",
+  "impact",
+  "key",
+  "line",
+  "noun",
+  "pick",
+  "search",
+  "src",
+  "title",
   "unit"
  ],
  "cal": [
@@ -178,6 +213,21 @@
   "toHex",
   "fromHex",
   "numUnit",
+  "derive",
+  "from",
+  "to",
+  "st",
+  "et",
+  "readOnly",
+  "norm",
+  "alias",
+  "posOnly",
+  "rule",
+  "fmt",
+  "upload",
+  "calc",
+  "roll",
+  "via",
   "sum"
  ],
  "condChips[]": [
@@ -269,33 +319,27 @@
   "label"
  ],
  "matrix": [
-  "bulk",
   "cols",
   "get",
-  "hint",
-  "label",
   "max",
   "min",
-  "past",
   "period",
   "row",
-  "rows",
   "set",
+  "val",
+  "bulk",
+  "hint",
+  "label",
+  "past",
+  "rows",
   "states",
   "today",
-  "val",
   "w"
  ],
  "menuLinks[]": [
   "label",
   "menu",
   "tab"
- ],
- "overview": [
-  "byState",
-  "color",
-  "src",
-  "state"
  ],
  "period": [
   "col",
@@ -357,7 +401,97 @@
   "rows",
   "status",
   "store",
-  "view"
+  "view",
+  "groupBy"
+ ],
+ "xcols[]": [
+  "chip",
+  "edX",
+  "get",
+  "key",
+  "name",
+  "ph",
+  "type"
+ ],
+ "baseAlt": [
+  "first",
+  "label",
+  "to"
+ ],
+ "overview": [
+  "byState",
+  "color",
+  "src",
+  "state"
+ ],
+ "store": [
+  "key",
+  "mask",
+  "readAlso",
+  "seed",
+  "srv",
+  "undoKey",
+  "wrap"
+ ],
+ "status": [
+  "byDate",
+  "map"
+ ],
+ "add": [
+  "defaults",
+  "msg",
+  "open"
+ ],
+ "edit": [
+  "cols",
+  "msg",
+  "validate"
+ ],
+ "note": [
+  "key",
+  "noun",
+  "ph",
+  "deny",
+  "msg"
+ ],
+ "rowsFrom": [
+  "days",
+  "extra",
+  "from",
+  "join",
+  "key",
+  "row",
+  "sort"
+ ],
+ "readOnly": [
+  "go",
+  "why"
+ ],
+ "calc": [
+  "bands",
+  "below",
+  "empty",
+  "min",
+  "of",
+  "op",
+  "pct",
+  "round",
+  "unit",
+  "w"
+ ],
+ "roll": [
+  "agg",
+  "empty",
+  "fmt",
+  "from",
+  "key",
+  "unit"
+ ],
+ "via": [
+  "empty",
+  "from",
+  "key",
+  "opt"
  ],
  "variant[]": [
   "chart",
@@ -371,14 +505,5 @@
   "unit",
   "view",
   "when"
- ],
- "xcols[]": [
-  "chip",
-  "edX",
-  "get",
-  "key",
-  "name",
-  "ph",
-  "type"
  ]
 }

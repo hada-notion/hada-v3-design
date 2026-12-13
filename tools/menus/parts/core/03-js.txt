@@ -25,9 +25,9 @@ class Component extends DCLogic {
 
   // ▼표:코드 원본 학생 표(Screens.dc.html) · tools/table-sync.cjs가 복사 — 여기서 고치지 말 것
   // 표 ↔ 화면 연결(공용 표): 줄 데이터는 rows(), 화면 전용 동작은 명세 hooks 한 곳으로만 부름(표가 화면 함수를 직접 부르지 않음)
-  rows(j) { const t = this.tabOf(j); return t && t.rows ? t.rows() : this.SPEC().rows(); }
+  rows(j) { const t = this.tabOf(j), R = t && t.rows ? t.rows() : this.SPEC().rows(); return this.stApply ? this.stApply(R) : R; }   /* 명세 status(상태 규칙)가 있으면 줄 status를 정함 — 없으면 줄 그대로 */
   isChart(j) { return this.tabK(j) === -1; }
-  COLS(j) { const t = this.tabOf(j); return this.colsWrap((t && t.cols) || this.SPEC().cols); }
+  COLS(j) { const t = this.tabOf(j); return this.colsWrap(this.drvCols((t && t.cols) || this.SPEC().cols)); }   /* cols[].derive → get */
   /* 옵션 색(노션처럼 옵션마다 색 고르기, 대표 261211): 고르기 칸(sel · 배지 아님)은 모두 칩 — 정한 색이 없으면 명세 색, 그것도 없으면 기본 회색. 고른 색은 이 기기에 표 이름 · 칸 · 값으로 저장 */
   /* 학생 칸 = 이름 뒤 학교 · 학년(동명이인 구분, 대표 261211 — 모든 표 · 보조창 공통) */
   stuColQ(a) { return a === '학생' || a === '관련 학생' || !!(this.isStuCol && this.isStuCol(a)); }

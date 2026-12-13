@@ -1,7 +1,7 @@
   // ○입력칸
   // ── 입력 칸 공용 부품(대표 261211 "추천대로 진행", 설계 결과\입력칸-공용부품-설계-261211.md): 이 파일이 원본, Screens 의 이 구간은 assemble 이 만든 결과 ──
-  //   fieldMake(q, o): q = { id, label, kind('text'|'long'|'num'|'date'|'time'|'datetime'|'sel'|'chip'), v?, ph?, opts?(sel · chip), suggest?[글](누르면 채움), req?, unit?, err? }
-  //   칸 종류 목록(한 원천 — tools/slots-check.cjs가 이 줄을 읽고, fieldMake 안 k === '…'와 대조): text · long · num · date · time · datetime · sel · check · money · multi · secret · chip
+  //   fieldMake(q, o): q = { id, label, kind('text'|'long'|'num'|'date'|'time'|'datetime'|'sel'|'chip'|'rel'), v?, ph?, opts?(sel · chip), suggest?[글](누르면 채움), req?, unit?, err? }
+  //   칸 종류 목록(한 원천 — tools/slots-check.cjs가 이 줄을 읽고, fieldMake 안 k === '…'와 대조): text · long · num · date · time · datetime · sel · check · money · multi · secret · chip · rel
   //   o = { vals: {id: 값}, set(id, 값) } → 템플릿 한 칸 값(label · selOn · longOn · inOn · type · v · ph · opts · bd · errOn · err · unitOn · unit · sgOn · sg[{t,bg,ink,pick}] · chg)
   //   호스트(확인 창 · 새 줄 폼 · 보조창 · 칸 편집기)는 줄 값만 다르고 칸 코드는 이 함수 하나. 모양 한 벌: 높이 36 · 테두리 1px #CFCCC5(오류 #9B2C20) · 모서리 8 · 14px.
   // 한 줄 입력 칸의 겉모양 한 벌(테두리 색만 칸마다 달라 템플릿에서 `border:1px solid {{f.bd}}`를 뒤에 붙임): M = 확인 창 · 보조창(높이 36 · 좌우 10) / L = 새 줄 폼(높이 44 · 좌우 12). 모서리 8 · 14px · 파란 포커스 선은 공통.
@@ -26,13 +26,14 @@
       try { u = c.toDataURL('image/jpeg', (o && o.q) || 0.82); if (o && o.maxKB) { let q = (o.q || 0.82), w = c.width, h = c.height; for (let n = 0; n < 8 && u.length * 0.75 > o.maxKB * 1024; n++) { if (q > 0.5) q -= 0.1; else { w = Math.max(1, Math.round(w * 0.8)); h = Math.max(1, Math.round(h * 0.8)); const d = document.createElement('canvas'); d.width = w; d.height = h; const dg = d.getContext('2d'); dg.fillStyle = '#FFFFFF'; dg.fillRect(0, 0, w, h); dg.drawImage(c, 0, 0, w, h); c.width = w; c.height = h; g.drawImage(d, 0, 0); } u = c.toDataURL('image/jpeg', q); } } } catch (e) { u = String(fr.result || ''); } done(u); };   /* maxKB = 바이트 한도까지 품질 → 크기 순으로 줄임(설정 폼 그림 300KB, 261213) */ im.onerror = () => say('그림을 읽지 못했습니다'); im.src = String(fr.result || ''); }; fr.readAsDataURL(fl); }
   //   kind 'chip' = 여러 값을 칩으로 고름(옵션 칩 한 벌 optChipCss · 값은 쉼표로 이음 — multi와 같은 꼴). opts가 없으면 suggest가 후보. one: true = 하나만, add: true = 후보 밖 값 직접 입력(Enter), col = 옵션 색을 따를 열 이름(optChip). 켠 칩 = 색, 끈 칩 = 흰 바탕 · 회색 테두리(대표 작업 261213, 라이브러리 학년)
   fieldMake(q, o) {
+    if (this.relField) q = this.relField(q);   /* kind 'rel' = 관계 칸(rel-lib) — 후보를 opts로 채워 칩 칸으로 */
     const k = q.kind || 'text', sel = k === 'sel', lg = k === 'long', val = String((o.vals || {})[q.id] == null ? '' : o.vals[q.id]), err = q.err ? String(q.err) : '';
     const O = (q.opts || []).map((x) => (typeof x === 'object' ? { v: String(x.v), t: x.t == null ? String(x.v) : x.t } : { v: String(x), t: String(x) }));
     const SG = (q.suggest || []).map((t) => { const on = val === String(t); return { t: String(t), bg: on ? '⟦값:강조-연한바탕⟧' : '#EFEEEB', ink: on ? '#2349A3' : '#4A4842', pick: (e) => { if (e && e.preventDefault) e.preventDefault(); o.set(q.id, String(t)); } }; });
     const ck = k === 'check', mn = k === 'money', mu = k === 'multi', yes = (t) => t === '1' || t === 'true' || t === 'on';
     const picked = mu ? val.split(',').filter((t) => t !== '') : [];
     const MU = mu ? O.map((x) => ({ t: x.t, on: picked.includes(x.v), tog: (e) => { if (e && e.preventDefault) e.preventDefault(); if (e && e.stopPropagation) e.stopPropagation(); const nx = picked.includes(x.v) ? picked.filter((t) => t !== x.v) : picked.concat([x.v]); o.set(q.id, O.map((y) => y.v).filter((v) => nx.includes(v)).join(',')); } })) : [];
-    const chp = k === 'chip', chV = chp ? val.split(',').map((t) => t.trim()).filter((t) => t !== '') : [], chO = chp ? (O.length ? O : (q.suggest || []).map((t) => ({ v: String(t), t: String(t) }))) : [], chAll = chO.concat(chV.filter((v) => !chO.some((x) => x.v === v)).map((v) => ({ v, t: v })));
+    const chp = k === 'chip' || k === 'rel', chV = chp ? val.split(',').map((t) => t.trim()).filter((t) => t !== '') : [], chO = chp ? (O.length ? O : (q.suggest || []).map((t) => ({ v: String(t), t: String(t) }))) : [], chAll = chO.concat(chV.filter((v) => !chO.some((x) => x.v === v)).map((v) => ({ v, t: v })));
     const chPut = (nx) => o.set(q.id, chAll.map((y) => y.v).concat(nx.filter((v) => !chAll.some((y) => y.v === v))).filter((v) => nx.includes(v)).join(','));
     const chCss = (this.optChipCss ? this.optChipCss('M') : 'display:inline-flex;align-items:center;box-sizing:border-box;height:24px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:600;line-height:1;white-space:nowrap;') + 'border:0;font-family:inherit;cursor:pointer;';
     const CH = chAll.map((x) => { const on = chV.includes(x.v), cc = on ? ((q.col && this.optChip) ? this.optChip(q.col, x.v, ['⟦값:옵션-기본-바탕|글자⟧', '⟦값:옵션-파랑-글자⟧']) : ['⟦값:옵션-기본-바탕|글자⟧', '⟦값:옵션-파랑-글자⟧']) : ['#FFFFFF', '#6B6962'];
