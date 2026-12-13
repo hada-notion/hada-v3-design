@@ -7313,13 +7313,13 @@ if(sv&&sv.v===3&&sv.s){ const r0=sv.s.rs, s0=sv.s.ss; if(r0===5){ if(s0===0){ de
 if(sv&&sv.v===4&&sv.s){ const r1=sv.s.rs, s1=sv.s.ss; if(r1===11){ if(s1===8){ sv.s.rs=11; sv.s.ss=0; } else sv.s.rs=12; } delete sv.s.cfgT; sv.v=5; }   /* 메뉴 6판(261211): 메뉴얼 = 상위 메뉴 11(설정 › 메뉴얼 11,8 → 11,0) · 설정 = 12(11,x → 12,x) — 메뉴얼 먼저, 나머지 설정 */
 if(sv&&sv.v===5&&sv.s){ const r2=sv.s.rs; if(r2===11){ sv.s.rs=11; sv.s.ss=9; } else if(r2===12) sv.s.rs=11; delete sv.s.cfgT; sv.v=6; }   /* 메뉴 7판(261213): 메뉴얼 큰 메뉴 폐지 → 설정 맨 끝 칸(11,9)으로 · 설정 = 11(12,x → 11,x) — 메뉴얼(옛 11) 먼저 */
 if(sv&&sv.v===VER&&sv.s){ TRANS.forEach(k=>delete sv.s[k]); if(typeof comp.oldFix==='function') sv.s=comp.oldFix(sv.s);   /* 옛 저장값(줄 · 칩 선택 · 필터 · 탭) → 새 값, 표 = val-lib OLDV */ if(SHARED){ delete sv.s.rs; delete sv.s.ss; } if(sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.filter(x=>String(x.name||'').trim()); if(ID==='letterstd'&&sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.map(x=>('c5' in x&&['안내','일정','행사'].indexOf(x.c1)>=0)?{nid:x.nid,name:x.name,status:x.status,c0:x.c0,c1:x.c2,c2:x.c3,c3:x.c4,c4:x.c5}:x); Object.assign(comp.state, sv.s); } }catch(e){}
-/* 등록 저장은 하나(대표 261208): 클래스 > 수강학생(enr)의 lx = 브라우저 저장 hada-v3-enr — 등록 화면이 쓰고, 학생 표가 읽음 */
-const EKEY='hada-v3-enr'; let lastEnr=null; let curSt='', ownLx=null;
-try{ if(ID==='enr'){ const t=localStorage.getItem(EKEY); if(t){ const o=JSON.parse(t); if(o&&o.lx){ comp.state.lx=o.lx; lastEnr=t; } } } }catch(e){}
+/* 등록 저장은 하나(대표 261208): 수강 저장 hada-v3-enr = 클래스 › 수강학생(enrstd)이 쓰고(메뉴 enr-extra.js enrFlush가 lx.bx 꼴로), 학생 표 · 출결 · 수강료가 읽음.
+   껍데기는 다른 탭에서 바뀌면 읽는 화면을 다시 그리게만 함 — 수강학생 화면 lx를 이 저장으로 덮거나 쓰지 않음(꼴이 달라 줄이 사라짐, 261213 enr-id-fix에서 확인) */
+const EKEY='hada-v3-enr'; let curSt='', ownLx=null;
 window.hadaGo=(id,rs,ss,sync,open)=>send({go:id, rs, ss, sync:sync||{}, open});
 /* 설정 > 휴지통에서 되살리면 그 화면 저장(lx.del)이 바뀜 — 열려 있는 화면도 바로 다시 읽음(대표 261208 휴지통) */
 window.addEventListener('storage',e=>{ if(curSt&&e.key==='hada-v3-screen-'+curSt&&e.newValue){ try{ const o=JSON.parse(e.newValue); const lx=o&&o.s&&o.s.lx; if(lx&&JSON.stringify(lx)!==JSON.stringify(comp.state.lx||{})) oSet({lx}); }catch(x){} return; } if(curSt||e.key!==SKEY||!e.newValue) return; try{ const o=JSON.parse(e.newValue); const lx=o&&o.s&&o.s.lx; if(lx&&JSON.stringify(lx)!==JSON.stringify(comp.state.lx||{})) comp.setState({lx}); }catch(x){} });
-window.addEventListener('storage',e=>{ if(e.key==='hada-v3-cls'&&ID==='stu'){ comp.setState({enrV:Date.now()}); return; } if(e.key!==EKEY) return; if(ID==='enr'){ try{ lastEnr=e.newValue; const o=JSON.parse(e.newValue||'{}')||{}; comp.setState({lx:o.lx||{}}); }catch(x){} } else if(ID==='stu'||ID==='att'||ID==='fee') comp.setState({enrV:Date.now()}); });   /* 학생 표 · 출결 명단(시간표) · 수강료(등록 금액)도 다시 그림 */
+window.addEventListener('storage',e=>{ if(e.key==='hada-v3-cls'&&ID==='stu'){ comp.setState({enrV:Date.now()}); return; } if(e.key!==EKEY) return; if(ID==='stu'||ID==='att'||ID==='fee') comp.setState({enrV:Date.now()}); });   /* 학생 표 · 출결 명단(시간표) · 수강료(등록 금액)도 다시 그림 */
 let active=false, lastKey=null, lastAt=null, atT=null, atMsg=null;
 /* 뒤로가기 한 단계씩: 한 번 누름에 여러 번 그려져도 120ms 안의 것은 한 칸으로 묶어 틀에 알림 */
 const sendAt=()=>{ clearTimeout(atT); atT=null; if(atMsg){ const m=atMsg; atMsg=null; send(m); } };
@@ -7372,7 +7372,7 @@ const navCnt=()=>{ const st=comp.state, k=st.rs+','+st.ss, nv=NAV[k]; if(!active
   else if(nv.miss){ const b=[...document.querySelectorAll('button')].find(x=>/놓친/.test(x.textContent)); if(b){ const m=b.textContent.match(/(\d+)/); n=m?+m[1]:0; } }
   if(n==null||lastNav===k+'='+n) return; lastNav=k+'='+n; try{ const m=JSON.parse(localStorage.getItem('hada-v3-nav')||'{}')||{}; if(m[k]!==n){ m[k]=n; localStorage.setItem('hada-v3-nav', JSON.stringify(m)); } }catch(e){} };
 const oDraw=draw; draw=function(){ oDraw(); mark(); fitChat(); fitAll(); setTimeout(navCnt,0); if(chk){ const c=chk; chk=null; setTimeout(()=>runChk(c),30); } };
-let svT=null; const persist=()=>{ if(ID==='enr'){ try{ const t=JSON.stringify({lx:comp.state.lx||{}}); if(t!==lastEnr){ lastEnr=t; localStorage.setItem(EKEY,t); } }catch(e){} } clearTimeout(svT); svT=setTimeout(()=>{ try{ const o={}; Object.keys(comp.state).forEach(k=>{ if(SHARED&&(k==='rs'||k==='ss')) return; if(!TRANS.includes(k)) o[k]=(k==='lx'&&curSt)?ownLx:comp.state[k]; }); localStorage.setItem(SKEY, JSON.stringify({v:VER,s:o})); }catch(e){} },300); };
+let svT=null; const persist=()=>{ clearTimeout(svT); svT=setTimeout(()=>{ try{ const o={}; Object.keys(comp.state).forEach(k=>{ if(SHARED&&(k==='rs'||k==='ss')) return; if(!TRANS.includes(k)) o[k]=(k==='lx'&&curSt)?ownLx:comp.state[k]; }); localStorage.setItem(SKEY, JSON.stringify({v:VER,s:o})); }catch(e){} },300); };
 /* 탭별 원본 저장 열쇠(대표 261212 기준정보): 탭 선언 store:'<화면 id>' = 그 탭에 있는 동안 lx(줄 추가·고침·삭제)를 그 화면의 저장(hada-v3-screen-<id>.s.lx)에서 읽고 거기에 씀. 이 화면 자기 저장에는 자기 lx(ownLx)만 남김 */
 const oSet=comp.setState.bind(comp); const kOf=(id)=>'hada-v3-screen-'+id;
 const stOf=()=>{ try{ const t=typeof comp.tabOf==='function'?comp.tabOf(comp.state.stab||0):null; return (t&&t.store)||''; }catch(e){ return ''; } };
