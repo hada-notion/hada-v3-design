@@ -77,7 +77,10 @@
    "dir": "old-1213b/p",
    "sha": "acbf374",
    "items": [
-    { "id": "C-P07", "name": "정보 카드 부품 (손으로 그린 판)", "file": "CardParts.dc.html" }
+    { "id": "C-P07", "name": "정보 카드 부품 (손으로 그린 판)", "file": "CardParts.dc.html" },
+    { "id": "C-P11", "name": "글쓰기 부품 (손으로 그린 판)", "file": "C-P11-editor-parts.dc.html" },
+    { "id": "C-P12", "name": "인쇄 부품 (손으로 그린 판)", "file": "C-P12-print-parts.dc.html" },
+    { "id": "C-P13", "name": "상태 부품 - 빈 화면·불러오는 중·오류 (손으로 그린 판)", "file": "C-P13-states-parts.dc.html" }
    ]
   },
   {
