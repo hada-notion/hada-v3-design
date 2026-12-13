@@ -2945,7 +2945,7 @@ class Component extends DCLogic {
     if (E && E.menu && c && c.pg && typeof window !== 'undefined' && window.hadaPage && window.hadaPage.embSrc) { const src = window.hadaPage.embSrc(E.menu.at, E.menu.f, E.menu.tab, E.menu.pd); if (src) { const Z = E.zones || [], stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
       /* 칩 + 끼움(대표 261213 B안): 칩 줄 = 끼운 메뉴의 보기 탭 자리(왼쪽), 그 메뉴 도구 줄은 같은 줄 오른쪽. 칩마다 menu가 다름(한눈에 = 페이지 대시보드). 끼운 대시보드 카드 → hadaPageZone(at) = 같은 탭의 그 칩으로 */
       if (Z.length) window.hadaPageZone = (at) => { const z = Z.find((q) => q.at === at); if (!z) return false; z.pick(); return true; };
-      return { on: true, id: E.id || E.t, t: E.t, mOn: true, mSrc: src, mainOn: false, drOn: false, mzOn: Z.length ? 'true' : 'false', zOn: Z.length > 0, zPg: '1', zs: this.embZs(Z) }; } }
+      return { on: true, id: E.id || E.t, t: E.t, mOn: true, mSrc: src, mainOn: false, drOn: false, mzOn: Z.length ? 'true' : 'false', zOn: Z.length > 0, zPg: '1', zSt: '', zs: this.embZs(Z) }; } }
     if (E && E.zones && E.zones.some((z) => z.pgOnly)) { const Z = E.zones.filter((z) => !z.pgOnly), on = Z.some((z) => z.on); E = Object.assign({}, E, { zones: Z.map((z, i) => (on || i ? z : Object.assign({}, z, { on: true }))) }); }   /* 페이지에만 있는 칩(한눈에)은 보조창 요약에서 뺌 — 규칙 3-5 */   /* 규칙 3-2(대표 261213): 개별 페이지 탭 = 그 메뉴 화면 그대로 + 대상 필터 — 명세 menu = { at: '#/큰/하위', f: [칸 이름, 조건, 값] } (보조창에서는 아래 축약판 그대로) */
     if (!E || !(c && c.pg)) return this.embedVals0(E, c);
     const o = this.embedVals0(E, c, true);
@@ -3000,7 +3000,7 @@ class Component extends DCLogic {
         drLinesOn: !!E.detailLines, drLines: (E.detailLines ? E.detailLines(dr) : []).map((z) => Object.assign(sq(z), { t: z.t, s: z.s || '', b: z.b || '', bOn: !!z.b, bBg: z.bBg || '#EFEEEB', bInk: z.bInk || '#2E2D29', dot: z.dot || '#8DABE8', pick: (e) => stop(e) })), /* 명세 detailLines(줄) = 상세 안 목록 줄(대표 261211 '목록 보기 UI로') */
         drRows: DR.map(([k, v, pre]) => ({ k, v: v == null || v === '' ? '—' : String(v), preOn: !!pre })), drRowsOn: !(DR.length > 0 && DR.length <= 2 && !DR.some((x) => x[2])), drMetaOn: DR.length > 0 && DR.length <= 2 && !DR.some((x) => x[2]) && DR.some((x) => x[1] != null && x[1] !== ''), drMeta: DR.map((x) => x[1]).filter((v) => v != null && v !== '').join(' · '),
         drCkOn: !!E.check, drCkO: E.check ? opts(dr) : [], drActOn: A.length > 0, drActs: A.map((a) => ({ t: a.t, go: (e) => { stop(e); a.go(); } })) }); }
-    Object.assign(o, { zOn: !!(E.zones && E.zones.length), zPg: '0', zs: this.embZs(E.zones || []), drOn: false, mainOn: true, kOn: K.length > 1, addOn: !!(E.add && P.add !== false), addT: E.add ? E.add.t : '', add: (e) => { stop(e); if (E.add) { if (E.add.confirm) this.openConfirm(E.add.confirm); else E.add.go(); } },
+    Object.assign(o, { zOn: !!(E.zones && E.zones.length), zPg: '0', zSt: 'position:static;height:auto', zs: this.embZs(E.zones || []), drOn: false, mainOn: true, kOn: K.length > 1, addOn: !!(E.add && P.add !== false), addT: E.add ? E.add.t : '', add: (e) => { stop(e); if (E.add) { if (E.add.confirm) this.openConfirm(E.add.confirm); else E.add.go(); } },
       ks: K.map((k) => ({ label: KN[k], on: k === kind ? 'true' : 'false', bg: k === kind ? '#EFEEEB' : '#FFFFFF', ink: k === kind ? '#1F1E1B' : '#2E2D29', pick: (e) => { stop(e); this.setState({ emK: Object.assign({}, this.state.emK || {}, { [ek]: k }), emCd: null }); } })),
       noneOn: !n, noneT: E.none || '없습니다', noteOn: !!E.note && !!n, note: E.note || '' });
     const R = all.slice(0, E.max || 60);
