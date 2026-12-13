@@ -5776,8 +5776,8 @@ class Component extends DCLogic {
     stChips: { vals: ['사용 중', '보관'], now: ['사용 중'], view: '프로그램', label: '상태' },   /* 상태는 탭이 아니라 칩(결정 R1) */
     view: 1, baseView: 0, baseTab: '프로그램', baseAlt: { label: '교재', to: 'lib', first: true }, cardAr: 2, cardLnOut: true,   // 처음 보기 = 카드(시작하기 › 교재로 들어오면 표 — 대표 261212 "시작하기 8칸은 전부 표") · 표지 = 세로 3:4(책)
     tabs: [
-      { label: '사용 중', status: '사용 중', color: '#1E6B3A', empty: { add: true } },
-      { label: '보관', status: '보관', color: '#6B6962', empty: { how: '사용 중 교재를 줄 메뉴 [보관으로 이동]로 이동하면 여기로 옵니다', go: [{ tab: '사용 중', label: '사용 중 교재 보러 가기' }] } }],
+      { label: '사용 중', status: '사용 중', color: this.optBy('초록').ink, empty: { add: true } },
+      { label: '보관', status: '보관', color: this.optBy('회색').ink, empty: { how: '사용 중 교재를 줄 메뉴 [보관으로 이동]로 이동하면 여기로 옵니다', go: [{ tab: '사용 중', label: '사용 중 교재 보러 가기' }] } }],
     manual: { label: '라이브러리 매뉴얼', at: [8, 1] },
     addTip: '사용 중 탭에서 추가합니다', mvText: '사용 중 탭으로 이동해 추가합니다', cardNote: '과목 색 표지 · 최소 폭을 지키며 열 수가 맞춰짐',
     rows: () => { this.libCbUndo(); return this.libData(); },
@@ -5807,13 +5807,13 @@ class Component extends DCLogic {
     cardImg: '표지',   /* 카드 표지 그림 = 표지 칸(없으면 과목 색 표지) */
     icon: { '성격': '원본', '모양': 'star', '그림': '표지' },   /* 아이콘 = 원본(사람이 고름) · 처음 모양 책 · 눌러서 다른 모양이나 표지 그림으로 */
     chart: { x: '과목' },   /* 차트 보기 처음 값: 과목별 교재 수 */
-  list: { pre: '', badge: (r) => (r.status === '보관' ? ['보관', (this.optClr('기본') || ['#EFEEEB'])[0]] : null) }   /* 목록: 처음엔 앞 칸 없음(A) · 보관 교재만 배지 */
+  list: { pre: '', badge: (r) => (r.status === '보관' ? ['보관', (this.optClr('기본') || [''])[0]] : null) }   /* 목록: 처음엔 앞 칸 없음(A) · 보관 교재만 배지 */
   }, this.libDashOn(), this.libDashM())); }
   // 현황(총괄 261211): 사용 중·보관 + 유형별·과목별. 교과서 화면도 같은 블록에서 만들어져 같은 모양(줄 = 그 화면 줄)
   libDashOn() { return null; }   /* 교재 화면은 현황 탭 없음(대표 261212) — 교과서 화면은 부품 변형(lib-block.variants.json)이 libDash 로 되돌려 그대로 둠 */
   libDash() { return { first: true, t: '현황', line: { t: '{교재}', s: '{과목} · {교재 유형}', b: '{상태}' },
     kpi: [
-      { t: '사용 중', u: '권', ink: '#1E6B3A', now: { src: 'self', where: { 상태: '사용 중' }, agg: 'count' }, sub: '지금 수업에 쓰는 것', drill: true },
+      { t: '사용 중', u: '권', ink: this.optBy('초록').ink, now: { src: 'self', where: { 상태: '사용 중' }, agg: 'count' }, sub: '지금 수업에 쓰는 것', drill: true },
       { t: '보관', u: '권', now: { src: 'self', where: { 상태: '보관' }, agg: 'count' }, sub: '지금은 안 쓰는 것', subZero: '보관한 것이 없습니다', drill: true },
       { t: '전체', u: '권', span: 6, now: { src: 'self', agg: 'count' } }],
     cards: [
@@ -5855,7 +5855,7 @@ class Component extends DCLogic {
     return s; }
   // 쓰는 클래스 = 클래스 연결 칸: 값은 클래스 이름 목록, 칩 색 = 그 클래스 색(clsColor · 클래스 화면과 같은 한 길), 순서 = 클래스 순서(옵션 순번 아님)
   libClsIds(v) { return (Array.isArray(v) ? v : String(v == null ? '' : v).split(/\s*,\s*/)).map((x) => String(x).trim()).filter(Boolean); }
-  libClsOpts() { return this.libClsL().map((n) => { const ink = this.clsColor(n), m = /^#([0-9a-f]{6})$/i.exec(ink), f = (c) => Math.round(c + (255 - c) * 0.88).toString(16).padStart(2, '0'), v = m ? parseInt(m[1], 16) : 0; return { id: n, name: n, ink, bg: m ? '#' + f(v >> 16) + f((v >> 8) & 255) + f(v & 255) : '#E8EDF8' }; }); }
+  libClsOpts() { return this.libClsL().map((n) => { const ink = this.clsColor(n), m = /^#([0-9a-f]{6})$/i.exec(ink), f = (c) => Math.round(c + (255 - c) * 0.88).toString(16).padStart(2, '0'), v = m ? parseInt(m[1], 16) : 0; return { id: n, name: n, ink, bg: m ? '#' + f(v >> 16) + f((v >> 8) & 255) + f(v & 255) : this.optBy('파랑').bg }; }); }
   libAdd() { this.setState({ wz: { id: 'lib', step: 0, q: '', ran: false, src: '', vals: {}, cls: [] }, mm: null, pop: null }); }
   libWzAt() { const c = this.state.stab || 0; return c > 0 ? c : (this.SPEC().chartFirst ? 1 : 0); }   /* 현황 탭이 맨 앞(0)이라 줄 탭은 1부터 — 지금 줄 탭에 있으면 그대로 */
   libWzOpen(nid) { const at = this.libWzAt(); this.setState({ wz: null, stab: at, mm: null, pop: null }); const i = this.rows().findIndex((r) => r.nid === nid); if (i >= 0) this.setState({ row: i, none: false, aside: true, dtab: 0 }); }
@@ -5870,10 +5870,10 @@ class Component extends DCLogic {
     return {}; }
   libWizard(W, ctl) {
     const D = this.libData(), set = ctl.set, steps = ['찾기', '확인'], won = (n) => Number(n).toLocaleString('ko-KR') + '원';
-    if (W.step === 'done') { const R = W.res || {}, ln = [{ t: R.name + ' — 라이브러리 › ' + (this.SPEC().noun || '교재') + ' 사용 중에 들어갔습니다', dot: '#2E9E57' }];
-      if (R.units) ln.push({ t: '단원 이름 ' + R.units + '줄 · 전체 분량 ' + this.unitText(R.units, R.unit), dot: '#8DABE8' });
-      ln.push({ t: R.charge ? '교재비 항목 ' + won(R.charge) + ' 하나를 생성했습니다' : '교재비는 받지 않습니다(청구 항목 없음)', dot: '#8DABE8' });
-      ln.push({ t: R.cls.length ? R.cls.length + '개 반에 배정 — 그 반 수강생마다 진도가 \'다음\'으로 생성됩니다' : '반 배정은 건너뛰었습니다 — 나중에 클래스의 교재 칸에서 정합니다', dot: R.cls.length ? '#2E9E57' : this.OPTPAL0()[4][5] });
+    if (W.step === 'done') { const R = W.res || {}, ln = [{ t: R.name + ' — 라이브러리 › ' + (this.SPEC().noun || '교재') + ' 사용 중에 들어갔습니다', dot: this.optBy('초록').dot }];
+      if (R.units) ln.push({ t: '단원 이름 ' + R.units + '줄 · 전체 분량 ' + this.unitText(R.units, R.unit), dot: this.optBy('파랑').dot });
+      ln.push({ t: R.charge ? '교재비 항목 ' + won(R.charge) + ' 하나를 생성했습니다' : '교재비는 받지 않습니다(청구 항목 없음)', dot: this.optBy('파랑').dot });
+      ln.push({ t: R.cls.length ? R.cls.length + '개 반에 배정 — 그 반 수강생마다 진도가 \'다음\'으로 생성됩니다' : '반 배정은 건너뛰었습니다 — 나중에 클래스의 교재 칸에서 정합니다', dot: R.cls.length ? this.optBy('초록').dot : this.OPTPAL0()[4][5] });
       return { title: '등록했습니다', lines: { t: '이 등록이 일으킨 것', list: ln }, warn: R.cls.length ? '수업 첫날 진도를 \'진행 중\'으로 바꿔야 교재비가 청구에 붙습니다(진도 › 다음 줄 → 진행 중으로 시작)' : '', btns: [
         { t: '닫기', tone: 'plain', go: () => ctl.close() },
         { t: '교재 보기', tone: R.cls.length ? 'plain' : 'primary', go: () => this.libWzOpen(R.nid) }].concat(R.cls.length ? [{ t: '진도 보기', go: () => { ctl.close(); if (typeof window !== 'undefined' && window.hadaGo) window.hadaGo('prog', 5, 3); else ctl.flash('라이브러리 › 진도에서 봅니다'); } }] : []) }; }
@@ -5890,7 +5890,7 @@ class Component extends DCLogic {
     const L = this.libClsL(), on = String((W.vals || {}).clsP || '').split(',').map((x) => x.trim()).filter((x) => x && L.indexOf(x) >= 0);   /* 반 고르기 = 공용 칸 종류 multi(값 = 이름을 쉼표로 이은 글, vals.clsP) */
     return { title: '교재 추가', steps, step: 1, vals: v, fields: [Q('name', '교재 이름', 'text', { req: true }), Q('pub', '출판사', 'text'), Q('subject', '과목', 'sel', { opts: [{ v: '', t: '고르세요' }].concat(this.subjNames().concat(v.subject && !this.subjNames().includes(v.subject) ? [v.subject] : []).map((x) => ({ v: x, t: x }))) }), Q('grade', '학년', 'chip', { one: true, add: true, col: '학년', ph: '예: 중2', suggest: D.map((b) => String(b.grade || '').trim()).filter((g, i, A) => g && A.indexOf(g) === i).sort((x, y) => x.localeCompare(y, 'ko')).slice(0, 8) }), Q('isbn', 'ISBN13', 'text', { ph: '978 · 979로 시작하는 13자리', err: E.isbn }), Q('price', '정가', 'num', { unit: '원' }), Q('charge', '교재비 받기', 'sel', { opts: ['받음', '안 받음'] }), Q('amount', '교재비 금액', 'num', { unit: '원', ph: '정가가 기본', err: E.amount }), Q('unitsT', '목차(한 줄에 한 단원)', 'long', { ph: '줄 수가 전체 분량이 됩니다' })].concat(L.length ? [{ id: 'clsP', label: '반 배정(여러 개 고를 수 있습니다 · 체크하면 그 반 수강생마다 진도가 \'다음\'으로 생성됩니다)', kind: 'multi', v: on.join(','), opts: L.map((n) => ({ v: n, t: n })) }] : []),
       warn: L.length ? '' : '아직 클래스가 없습니다 — 교재만 등록하고 나중에 클래스의 교재 칸에서 정합니다', off: E.off || '',
-      lines: { t: '등록하면', list: [{ t: String(v.name || '').trim() + this.josa(String(v.name || '').trim(), '이', '가') + ' 라이브러리 › ' + (this.SPEC().noun || '교재') + ' 사용 중에 들어갑니다' + (units.length ? ' · 전체 분량 ' + this.unitText(units.length, 'n단원') : ''), dot: '#2E9E57' }, { t: v.charge === '받음' && Number(v.amount) > 0 ? '교재비 항목 ' + won(v.amount) + ' 하나를 생성합니다' : '교재비 항목은 생성하지 않습니다', dot: '#8DABE8' }, { t: on.length ? on.length + '개 반에 반 교재로 배정됩니다' : '반 배정 없이 교재만 등록합니다', dot: on.length ? '#2E9E57' : this.OPTPAL0()[4][5] }] },
+      lines: { t: '등록하면', list: [{ t: String(v.name || '').trim() + this.josa(String(v.name || '').trim(), '이', '가') + ' 라이브러리 › ' + (this.SPEC().noun || '교재') + ' 사용 중에 들어갑니다' + (units.length ? ' · 전체 분량 ' + this.unitText(units.length, 'n단원') : ''), dot: this.optBy('초록').dot }, { t: v.charge === '받음' && Number(v.amount) > 0 ? '교재비 항목 ' + won(v.amount) + ' 하나를 생성합니다' : '교재비 항목은 생성하지 않습니다', dot: this.optBy('파랑').dot }, { t: on.length ? on.length + '개 반에 반 교재로 배정됩니다' : '반 배정 없이 교재만 등록합니다', dot: on.length ? this.optBy('초록').dot : this.OPTPAL0()[4][5] }] },
       btns: [{ t: '취소', tone: 'plain', go: () => ctl.close() }, { t: '뒤로', tone: 'plain', go: () => set({ step: 0 }) }, { t: on.length ? '등록하고 ' + on.length + '개 반에 배정' : '등록', off: E.off || '', go: () => { if (!E.off) this.libWzRegister(W, v, units, on); } }] };
   }
   libWzRegister(W, v, units, cls) { const nm = String(v.name).trim(), u = units.length ? units.length : (Number(v.units) || ''), amt = v.charge === '받음' ? Number(v.amount) || 0 : 0, wz0 = this.state.wz;
@@ -5931,7 +5931,7 @@ class Component extends DCLogic {
   libUnitSet(pk, L) { const S = this.state, LX = JSON.parse(JSON.stringify(this.tbLx())), names = L.map((x) => String(x.name || '').trim()); LX.ed = Object.assign({}, LX.ed || {}, { [pk]: Object.assign({}, (LX.ed || {})[pk] || {}, { units: names.length, unitNames: names }) }); this.setState({ lx: LX }); }
   libUnitEm(r) { const pk = this.rowKey(r), me = this, one = ['단원', '단계'].includes(String(r.unit || 'n단원').replace(/n/g, '')), uw = String(r.unit || 'n단원').replace(/n/g, '') === '단계' ? '단계' : '단원', cur = () => { const x = me.libData().find((y) => me.rowKey(y) === pk); return x ? me.libUnitRows(x) : []; };
     return { id: 'libunits', pk, t: uw + ' 목록', unit: uw, kinds: ['list'], rows: () => (one ? cur() : []), key: (x) => x.no, none: one ? uw + '이 없습니다 — [' + uw + ' 추가]로 넣습니다' : '진도 단위가 \'' + (r.unit || '') + '\'라 ' + uw + ' 이름을 두지 않습니다',
-      line: (x) => ({ t: x.name || x.no + uw, s: x.no + '번', dot: '#8DABE8' }),
+      line: (x) => ({ t: x.name || x.no + uw, s: x.no + '번', dot: this.optBy('파랑').dot }),
       edit: one ? { fresh: cur, cols: [{ h: '번호', f: 'no', k: 'ro', w: '44px' }, { h: uw + ' 이름', f: 'name', k: 'text', ph: uw === '단계' ? '예: 기본 동작' : '예: 다항식의 연산' }], drag: true, reorder: (L) => me.libUnitSet(pk, L), set: (L) => me.libUnitSet(pk, L), blank: (L) => ({ no: L.length + 1, name: '' }), max: 200, addT: uw + ' 추가' } : undefined,
       perm: { add: one, edit: one }, note: one ? '줄 수 = 전체 분량(' + this.unitText(Number(r.units) || 0, r.unit || 'n단원') + ') · 줄을 끌어 순서를 바꾸면 이름이 같이 움직입니다' : '' }; }
   // 정보 탭 '관련 자료' 묶음 = 자료(라이브러리 › 자료 · 자료실 저장 hada-v3-files) 중 태그에 이 교재 이름을 적은 것(읽기만 — 연결은 자료의 태그 칸에서)
