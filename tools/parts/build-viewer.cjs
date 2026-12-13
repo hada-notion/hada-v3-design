@@ -5,7 +5,7 @@ const fs = require("fs"), path = require("path"), cp = require("child_process");
 const DEV = path.join(__dirname, "../..");
 const REAL = path.join(__dirname, "../../docs/parts");
 // --dry: docs/parts에 쓰지 않고 임시 폴더에 만든 뒤 추적된 파일과 대조(rebuild --check 가드, 2-1-65) — 이전 판 보관 장은 REAL에서 읽음
-const DRY = process.argv.includes("--dry");
+const DRY = process.argv.includes("--dry"), DEPLOY = process.argv.includes("--deploy");   /* --dry = 작업 트리(docs/parts) 대조(rebuild 뒤 통과) · --dry --deploy = 커밋본(git index) 대조 */
 const OUT = DRY ? fs.mkdtempSync(path.join(require("os").tmpdir(), "parts-dry-")) : REAL;
 fs.mkdirSync(path.join(OUT, "p"), { recursive: true }); fs.mkdirSync(path.join(OUT, "old"), { recursive: true });
 const c = require(DEV + "/project/canvas.json");
@@ -162,19 +162,25 @@ fs.writeFileSync(path.join(OUT, "old/index.html"), '<!doctype html>\n<meta chars
 const nn = items.filter((x) => x.tab === "new").length, no = items.filter((x) => x.tab === "old").length, nd = items.filter((x) => x.tab === "draft").length;
 console.log("index 최신 " + nn + " · 이전 " + no + " · 시안 " + nd + " · 값 " + items.filter((x) => x.tab === "val").length + " · 쓰는 화면 " + all.length + "개 출처 표");
 
-if (DRY) {   // 만든 것(OUT) = 커밋된 것(git index)? 없음/다름을 한 줄씩, 하나라도 있으면 종료 1
+if (DRY) {   // 만든 것(OUT) = 작업 트리 docs/parts(기본) 또는 커밋된 것(git index, --deploy)? 없음/다름을 한 줄씩, 하나라도 있으면 종료 1
   const gen = []; (function walk(d, rel) { for (const f of fs.readdirSync(d, { withFileTypes: true })) f.isDirectory() ? walk(path.join(d, f.name), rel + f.name + "/") : gen.push(rel + f.name); })(OUT, "");
-  const tracked = new Set(cp.execFileSync("git", ["ls-files", "-z", "docs/parts"], { cwd: DEV, encoding: "utf8", maxBuffer: 1 << 26 }).split("\0").filter(Boolean).map((x) => x.slice("docs/parts/".length)));
-  const miss = [], diff = [];
+  const tracked = DEPLOY ? new Set(cp.execFileSync("git", ["ls-files", "-z", "docs/parts"], { cwd: DEV, encoding: "utf8", maxBuffer: 1 << 26 }).split("\0").filter(Boolean).map((x) => x.slice("docs/parts/".length))) : null;
+  const miss = [], diff = [], where = DEPLOY ? "커밋본" : "작업 트리";
   for (const f of gen.sort()) {
-    if (!tracked.has(f)) { miss.push(f); continue; }
-    const r = cp.spawnSync("git", ["show", ":docs/parts/" + f], { cwd: DEV, maxBuffer: 1 << 28 });
-    if (r.status !== 0 || !r.stdout.equals(fs.readFileSync(path.join(OUT, f)))) diff.push(f);
+    if (DEPLOY) {
+      if (!tracked.has(f)) { miss.push(f); continue; }
+      const r = cp.spawnSync("git", ["show", ":docs/parts/" + f], { cwd: DEV, maxBuffer: 1 << 28 });
+      if (r.status !== 0 || !r.stdout.equals(fs.readFileSync(path.join(OUT, f)))) diff.push(f);
+    } else {
+      const w = path.join(REAL, f);
+      if (!fs.existsSync(w)) { miss.push(f); continue; }
+      if (!fs.readFileSync(w).equals(fs.readFileSync(path.join(OUT, f)))) diff.push(f);
+    }
   }
   fs.rmSync(OUT, { recursive: true, force: true });
   const sheet = (f) => { const it = items.find((x) => x.src === f); return it ? " (장 " + it.id + ")" : ""; };
-  miss.forEach((f) => console.log("  빠짐(추적 안 됨): docs/parts/" + f + sheet(f)));
-  diff.forEach((f) => console.log("  다름(커밋본이 낡음): docs/parts/" + f + sheet(f)));
-  if (miss.length || diff.length) { console.log("  → node tools/parts/build-viewer.cjs 돌리고 docs/parts 넣기(git add docs/parts)"); process.exit(1); }
-  console.log("부품표 생성물 " + gen.length + "개 모두 커밋본과 같음");
+  miss.forEach((f) => console.log("  빠짐(" + (DEPLOY ? "추적 안 됨" : "작업 트리에 없음") + "): docs/parts/" + f + sheet(f)));
+  diff.forEach((f) => console.log("  다름(" + where + "이 낡음): docs/parts/" + f + sheet(f)));
+  if (miss.length || diff.length) { console.log("  → node tools/rebuild.cjs" + (DEPLOY ? " 돌리고 docs/parts 넣기(git add docs/parts)" : " 다시 돌리기")); process.exit(1); }
+  console.log("부품표 생성물 " + gen.length + "개 모두 " + where + "과 같음");
 }
