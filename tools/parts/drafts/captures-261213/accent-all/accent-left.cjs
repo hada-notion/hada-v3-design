@@ -8,7 +8,7 @@ const { chromium } = require("playwright");
 const ROOT = path.resolve(process.argv[2] || "docs"), TAG = process.argv[3] || "뒤", SHOT = process.argv.includes("--shot");
 const OUT = __dirname, SHOTS = ["stu", "cal", "dash", "set"], ALL = process.argv.includes("--all"), SCREENS = ALL ? fs.readdirSync(path.join(ROOT, "app")).filter((f) => f.endsWith(".html")).map((f) => f.slice(0, -5)) : SHOTS;
 const SK = require(path.join(__dirname, "../../../values/skin-lib.js")).make("#1E7B3C", "#E3F3E8");
-const GREEN = { "--강조": SK.강조, "--강조-연한바탕": SK.연한바탕, "--강조-누름": SK.누름, "--강조-위글자": "#FFFFFF", "--강조-진함": SK.진함, "--강조-중간": SK.중간 };   /* 학원 색 = 초록, 나머지는 skin-lib 계산 */
+const GREEN = { "--강조": SK.강조, "--강조-연한바탕": SK.연한바탕, "--강조-누름": SK.누름, "--강조-위글자": "#FFFFFF", "--강조-진함": SK.진함, "--강조-중간": SK.중간, "--강조-연함": SK.연함 };   /* 학원 색 = 초록, 나머지는 skin-lib 계산 */
 const KNOWN = { "47,79,168": "#2F4FA8(강조)", "232,237,248": "#E8EDF8(강조-연한바탕)", "8,61,146": "#083D92(강조-누름)", "35,73,163": "#2349A3(진함)", "141,171,232": "#8DABE8(중간)", "220,228,247": "#DCE4F7(중간 연함)", "225,234,251": "#E1EAFB(연함)", "244,246,252": "#F4F6FC(아주 연함)" };
 function isBlue(r, g, b) { return b > r + 25 && b >= g + 15 && b > 120 && !(r > 240 && g > 240); }
 const mime = { ".html": "text/html;charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png" };
@@ -18,7 +18,7 @@ const mime = { ".html": "text/html;charset=utf-8", ".js": "text/javascript", ".c
   const br = await chromium.launch(); const res = {}; /* 화면별 요소 목록 */
   for (const sc of SCREENS) {
     const pg = await br.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
-    await pg.addInitScript((G) => { const put = () => { const s = document.createElement("style"); s.id = "__green"; s.textContent = ":root{" + Object.entries(G).map(([k, v]) => k + ":" + v + " !important").join(";") + "}"; (document.head || document.documentElement).appendChild(s); }; put(); }, GREEN);   /* 렌더 전에 덮음 — 학원 스킨은 틀 시작 때 정해지므로(accent를 hex로 한 번 푸는 자리도 따라감) */
+    await pg.route("**/app/*.html*", async (route) => { const r = await route.fetch(); let b = await r.text(); const st = '<style id="__green">:root{' + Object.entries(GREEN).map(([k, v]) => k + ":" + v + " !important").join(";") + "}</style>"; b = b.includes("<head>") ? b.replace("<head>", "<head>" + st) : st + b; await route.fulfill({ response: r, body: b }); });   /* 렌더 전에 덮음 — 학원 스킨은 틀 시작 때 정해지므로(accent를 hex로 한 번 푸는 자리도 따라감) */
     await pg.goto(base + "/app/" + sc + ".html?srv=0"); await pg.waitForTimeout(1800);
     await pg.evaluate((G) => { const s = document.createElement("style"); s.id = "__green"; s.textContent = ":root{" + Object.entries(G).map(([k, v]) => k + ":" + v).join(";") + "}"; document.head.appendChild(s); }, GREEN);
     await pg.waitForTimeout(300);

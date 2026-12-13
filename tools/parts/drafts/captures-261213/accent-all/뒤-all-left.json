@@ -1920,7 +1920,7 @@
    "part": "",
    "text": "",
    "vis": false,
-   "style": "width:6px;height:6px;border-radius:2px;background:#8DABE8;flex:none;margin-top:7px"
+   "style": "width:6px;height:6px;border-radius:3px;background:#8DABE8;flex:none;margin-top:7px"
   },
   {
    "prop": "backgroundColor",
@@ -1932,7 +1932,7 @@
    "part": "",
    "text": "",
    "vis": false,
-   "style": "width:6px;height:6px;border-radius:2px;background:#8DABE8;flex:none;margin-top:7px"
+   "style": "width:6px;height:6px;border-radius:3px;background:#8DABE8;flex:none;margin-top:7px"
   }
  ],
  "examstd": [
@@ -4113,6 +4113,18 @@
    "style": "width:28px;height:28px;flex:none;border-radius:8px;background:#8DABE833;color:#2E2D29;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700"
   },
   {
+   "prop": "backgroundColor",
+   "rgb": "141,171,232",
+   "name": "#8DABE8(중간)",
+   "tag": "span",
+   "cls": "",
+   "id": "",
+   "part": "",
+   "text": "",
+   "vis": true,
+   "style": "height:8px;width:100.000%;background:#8DABE8;flex:none"
+  },
+  {
    "prop": "borderBottomColor",
    "rgb": "47,79,168",
    "name": "#2F4FA8(강조)",
@@ -4550,7 +4562,7 @@
    "part": "",
    "text": "",
    "vis": false,
-   "style": "width:6px;height:6px;border-radius:2px;background:#8DABE8;flex:none;margin-top:7px"
+   "style": "width:6px;height:6px;border-radius:3px;background:#8DABE8;flex:none;margin-top:7px"
   },
   {
    "prop": "backgroundColor",
@@ -4562,7 +4574,7 @@
    "part": "",
    "text": "",
    "vis": false,
-   "style": "width:6px;height:6px;border-radius:2px;background:#8DABE8;flex:none;margin-top:7px"
+   "style": "width:6px;height:6px;border-radius:3px;background:#8DABE8;flex:none;margin-top:7px"
   },
   {
    "prop": "backgroundColor",
@@ -4574,7 +4586,19 @@
    "part": "",
    "text": "",
    "vis": false,
-   "style": "width:6px;height:6px;border-radius:2px;background:#8DABE8;flex:none;margin-top:7px"
+   "style": "width:6px;height:6px;border-radius:3px;background:#8DABE8;flex:none;margin-top:7px"
+  },
+  {
+   "prop": "backgroundColor",
+   "rgb": "141,171,232",
+   "name": "#8DABE8(중간)",
+   "tag": "span",
+   "cls": "",
+   "id": "",
+   "part": "",
+   "text": "",
+   "vis": false,
+   "style": "width:6px;height:6px;border-radius:3px;background:#8DABE8;flex:none;margin-top:7px"
   }
  ],
  "optstd": [
@@ -4828,7 +4852,7 @@
    "part": "",
    "text": "",
    "vis": false,
-   "style": "width:42px;height:42px;flex:none;box-sizing:border-box;border:0;border-radius:9px;background:#E1EAFB;color:#2349A3;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;cursor:default;font-family:inherit"
+   "style": "width:42px;height:42px;flex:none;box-sizing:border-box;border:0;border-radius:8px;background:#E1EAFB;color:#2349A3;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;cursor:default;font-family:inherit"
   },
   {
    "prop": "backgroundColor",
@@ -4840,7 +4864,7 @@
    "part": "",
    "text": "",
    "vis": false,
-   "style": "width:42px;height:42px;flex:none;box-sizing:border-box;border:0;border-radius:9px;background:#E1EAFB;color:#2349A3;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;cursor:default;font-family:inherit"
+   "style": "width:42px;height:42px;flex:none;box-sizing:border-box;border:0;border-radius:8px;background:#E1EAFB;color:#2349A3;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;cursor:default;font-family:inherit"
   },
   {
    "prop": "color",
@@ -4924,7 +4948,7 @@
    "part": "",
    "text": "",
    "vis": false,
-   "style": "flex:none;position:relative;top:1px;width:8px;height:8px;border-radius:2px;background:#2349A3"
+   "style": "flex:none;position:relative;top:1px;width:8px;height:8px;border-radius:3px;background:#2349A3"
   },
   {
    "prop": "backgroundColor",
@@ -4936,7 +4960,7 @@
    "part": "",
    "text": "",
    "vis": false,
-   "style": "flex:none;position:relative;top:1px;width:8px;height:8px;border-radius:2px;background:#2349A3"
+   "style": "flex:none;position:relative;top:1px;width:8px;height:8px;border-radius:3px;background:#2349A3"
   },
   {
    "prop": "color",
@@ -5168,7 +5192,7 @@
    "part": "",
    "text": "",
    "vis": false,
-   "style": "width:42px;height:42px;flex:none;box-sizing:border-box;border:0;border-radius:9px;background:#E1EAFB;color:#2349A3;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;cursor:default;font-family:inherit"
+   "style": "width:42px;height:42px;flex:none;box-sizing:border-box;border:0;border-radius:8px;background:#E1EAFB;color:#2349A3;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;cursor:default;font-family:inherit"
   },
   {
    "prop": "backgroundColor",
@@ -5180,7 +5204,7 @@
    "part": "",
    "text": "",
    "vis": false,
-   "style": "width:42px;height:42px;flex:none;box-sizing:border-box;border:0;border-radius:9px;background:#E1EAFB;color:#2349A3;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;cursor:default;font-family:inherit"
+   "style": "width:42px;height:42px;flex:none;box-sizing:border-box;border:0;border-radius:8px;background:#E1EAFB;color:#2349A3;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;cursor:default;font-family:inherit"
   },
   {
    "prop": "color",
@@ -5264,7 +5288,7 @@
    "part": "",
    "text": "",
    "vis": false,
-   "style": "flex:none;position:relative;top:1px;width:8px;height:8px;border-radius:2px;background:#2349A3"
+   "style": "flex:none;position:relative;top:1px;width:8px;height:8px;border-radius:3px;background:#2349A3"
   },
   {
    "prop": "backgroundColor",
@@ -5276,7 +5300,7 @@
    "part": "",
    "text": "",
    "vis": false,
-   "style": "flex:none;position:relative;top:1px;width:8px;height:8px;border-radius:2px;background:#2349A3"
+   "style": "flex:none;position:relative;top:1px;width:8px;height:8px;border-radius:3px;background:#2349A3"
   },
   {
    "prop": "color",
@@ -5924,7 +5948,7 @@
    "part": "",
    "text": "",
    "vis": false,
-   "style": "width:6px;height:6px;border-radius:2px;background:#8DABE8;flex:none;margin-top:7px"
+   "style": "width:6px;height:6px;border-radius:3px;background:#8DABE8;flex:none;margin-top:7px"
   }
  ],
  "rtstd": [
@@ -6023,6 +6047,18 @@
    "text": "",
    "vis": true,
    "style": "font-size:clamp(16px, 89.93cqw, 32px);font-weight:700;line-height:1;white-space:nowrap;min-width:0;color:#2F4FA8"
+  },
+  {
+   "prop": "backgroundColor",
+   "rgb": "141,171,232",
+   "name": "#8DABE8(중간)",
+   "tag": "span",
+   "cls": "",
+   "id": "",
+   "part": "",
+   "text": "",
+   "vis": true,
+   "style": "height:8px;width:100.000%;background:#8DABE8;flex:none"
   },
   {
    "prop": "borderBottomColor",
@@ -6374,7 +6410,7 @@
    "part": "",
    "text": "",
    "vis": false,
-   "style": "width:42px;height:42px;flex:none;box-sizing:border-box;border:0;border-radius:9px;background:#E1EAFB;color:#2349A3;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;cursor:default;font-family:inherit"
+   "style": "width:42px;height:42px;flex:none;box-sizing:border-box;border:0;border-radius:8px;background:#E1EAFB;color:#2349A3;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;cursor:default;font-family:inherit"
   },
   {
    "prop": "backgroundColor",
@@ -6386,7 +6422,7 @@
    "part": "",
    "text": "",
    "vis": false,
-   "style": "width:42px;height:42px;flex:none;box-sizing:border-box;border:0;border-radius:9px;background:#E1EAFB;color:#2349A3;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;cursor:default;font-family:inherit"
+   "style": "width:42px;height:42px;flex:none;box-sizing:border-box;border:0;border-radius:8px;background:#E1EAFB;color:#2349A3;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;cursor:default;font-family:inherit"
   },
   {
    "prop": "color",
@@ -6470,7 +6506,7 @@
    "part": "",
    "text": "",
    "vis": false,
-   "style": "flex:none;position:relative;top:1px;width:8px;height:8px;border-radius:2px;background:#2349A3"
+   "style": "flex:none;position:relative;top:1px;width:8px;height:8px;border-radius:3px;background:#2349A3"
   },
   {
    "prop": "backgroundColor",
@@ -6482,7 +6518,7 @@
    "part": "",
    "text": "",
    "vis": false,
-   "style": "flex:none;position:relative;top:1px;width:8px;height:8px;border-radius:2px;background:#2349A3"
+   "style": "flex:none;position:relative;top:1px;width:8px;height:8px;border-radius:3px;background:#2349A3"
   },
   {
    "prop": "borderBottomColor",
@@ -6640,7 +6676,7 @@
    "part": "",
    "text": "",
    "vis": false,
-   "style": "width:6px;height:6px;border-radius:2px;background:#8DABE8;flex:none;margin-top:7px"
+   "style": "width:6px;height:6px;border-radius:3px;background:#8DABE8;flex:none;margin-top:7px"
   },
   {
    "prop": "backgroundColor",
@@ -6652,7 +6688,7 @@
    "part": "",
    "text": "",
    "vis": false,
-   "style": "width:6px;height:6px;border-radius:2px;background:#8DABE8;flex:none;margin-top:7px"
+   "style": "width:6px;height:6px;border-radius:3px;background:#8DABE8;flex:none;margin-top:7px"
   },
   {
    "prop": "backgroundColor",
@@ -6664,7 +6700,7 @@
    "part": "",
    "text": "",
    "vis": false,
-   "style": "width:6px;height:6px;border-radius:2px;background:#8DABE8;flex:none;margin-top:7px"
+   "style": "width:6px;height:6px;border-radius:3px;background:#8DABE8;flex:none;margin-top:7px"
   }
  ],
  "set": [],
@@ -7115,7 +7151,7 @@
    "part": "",
    "text": "",
    "vis": false,
-   "style": "width:42px;height:42px;flex:none;box-sizing:border-box;border:0;border-radius:9px;background:#EBE2F7;color:#5B2FA0;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;cursor:default;font-family:inherit"
+   "style": "width:42px;height:42px;flex:none;box-sizing:border-box;border:0;border-radius:8px;background:#EBE2F7;color:#5B2FA0;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;cursor:default;font-family:inherit"
   },
   {
    "prop": "color",
@@ -7776,54 +7812,6 @@
    "style": ""
   },
   {
-   "prop": "color",
-   "rgb": "47,79,168",
-   "name": "#2F4FA8(강조)",
-   "tag": "span",
-   "cls": "",
-   "id": "",
-   "part": "",
-   "text": "",
-   "vis": false,
-   "style": "flex: 0 0 auto; box-sizing: border-box; overflow: hidden; margin-top: 6px; display: inline-flex; align-items: center; justify-content: center; height: 24px; min-width: 24px; padding: 0px; border-radius: 4px; background: rgba(47, 79, 168, 0.12); font-size: 12px; font-weight: 700; color: rgb(47, 79, 168); white-space: nowrap; width: 24px;"
-  },
-  {
-   "prop": "backgroundColor",
-   "rgb": "47,79,168",
-   "name": "#2F4FA8(강조)",
-   "tag": "span",
-   "cls": "",
-   "id": "",
-   "part": "",
-   "text": "",
-   "vis": false,
-   "style": "flex: 0 0 auto; box-sizing: border-box; overflow: hidden; margin-top: 6px; display: inline-flex; align-items: center; justify-content: center; height: 24px; min-width: 24px; padding: 0px; border-radius: 4px; background: rgba(47, 79, 168, 0.12); font-size: 12px; font-weight: 700; color: rgb(47, 79, 168); white-space: nowrap; width: 24px;"
-  },
-  {
-   "prop": "color",
-   "rgb": "47,79,168",
-   "name": "#2F4FA8(강조)",
-   "tag": "span",
-   "cls": "",
-   "id": "",
-   "part": "",
-   "text": "",
-   "vis": false,
-   "style": "flex:none;position:relative;top:1px;width:8px;height:8px;border-radius:2px;background:#2F4FA8"
-  },
-  {
-   "prop": "backgroundColor",
-   "rgb": "47,79,168",
-   "name": "#2F4FA8(강조)",
-   "tag": "span",
-   "cls": "",
-   "id": "",
-   "part": "",
-   "text": "",
-   "vis": false,
-   "style": "flex:none;position:relative;top:1px;width:8px;height:8px;border-radius:2px;background:#2F4FA8"
-  },
-  {
    "prop": "borderBottomColor",
    "rgb": "47,79,168",
    "name": "#2F4FA8(강조)",
@@ -7846,30 +7834,6 @@
    "text": "기본 정보",
    "vis": false,
    "style": "font-size:13px;font-weight:700;color:#2F4FA8;padding-bottom:6px"
-  },
-  {
-   "prop": "color",
-   "rgb": "35,73,163",
-   "name": "#2349A3(진함)",
-   "tag": "span",
-   "cls": "",
-   "id": "",
-   "part": "",
-   "text": "양",
-   "vis": false,
-   "style": "width:22px;height:22px;flex:none;border-radius:4px;background:#E1EAFB;background-image:none;background-size:cover;background-position:center;color:#2349A3;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;line-height:1;padding-bottom:1px;box-sizing:border-box"
-  },
-  {
-   "prop": "backgroundColor",
-   "rgb": "225,234,251",
-   "name": "#E1EAFB(연함)",
-   "tag": "span",
-   "cls": "",
-   "id": "",
-   "part": "",
-   "text": "양",
-   "vis": false,
-   "style": "width:22px;height:22px;flex:none;border-radius:4px;background:#E1EAFB;background-image:none;background-size:cover;background-position:center;color:#2349A3;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;line-height:1;padding-bottom:1px;box-sizing:border-box"
   }
  ],
  "textbook": [
@@ -8250,6 +8214,7 @@
    "style": "font-size:13px;font-weight:700;color:#2F4FA8;padding-bottom:6px"
   }
  ],
+ "tperfstd": [],
  "trashstd": [
   {
    "prop": "color",

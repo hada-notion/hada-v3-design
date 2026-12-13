@@ -1,5 +1,5 @@
 // 학원 스킨 계산 — 값 층 함수 한 곳(대표 261213: 설정 › 환경 설정이 부름 · 값 탭 시험도 같은 함수)
-//   SKIN.make(색, 연한?) → { 강조, 연한바탕, 누름, 진함, 중간, 위글자, 대비, 메모 }
+//   SKIN.make(색, 연한?) → { 강조, 연한바탕, 누름, 진함, 중간, 연함, 위글자, 대비, 메모 }
 //     색 = 고른 강조 색(#RRGGBB). 연한 = 바탕 색을 주면 그대로(옵션 10색은 OPTPAL0 바탕), 없으면 같은 색상에서 만듦
 //   규칙(한 줄씩):
 //     ① 위글자 = 흰색. 강조와 흰 글자 대비 · 연한바탕 위 강조 글자 대비가 4.5 미만이면 같은 색상 · 채도로 Lab 밝기를 1씩 내려 둘 다 4.5가 될 때까지 진하게 + 메모 한 줄
@@ -25,10 +25,10 @@
     }
     return "#000000";
   }
-  const ON = "#FFFFFF", MIN = 4.5, BASE = "#2F4FA8", DARK0 = "#2349A3", MID0 = "#8DABE8";
-  function derive(c, T, soft) {   /* 기본색(BASE) → T 의 Lab 밝기 차 · 채도 비 · 색상 차를 c에 옮김. soft를 주면 soft 위 글자 대비 4.5 보장 */
+  const ON = "#FFFFFF", MIN = 4.5, BASE = "#2F4FA8", DARK0 = "#2349A3", MID0 = "#8DABE8", PALE0 = "#E1EAFB";
+  function derive(c, T, soft, minL) {   /* 기본색(BASE) → T 의 Lab 밝기 차 · 채도 비 · 색상 차를 c에 옮김. soft를 주면 soft 위 글자 대비 4.5 보장 */
     const [Lb, Cb, Hb] = lch(BASE), [Lt, Ct, Ht] = lch(T), [L, C, H] = lch(c);
-    let l = L + (Lt - Lb), out = toHex(l, Cb ? C * (Ct / Cb) : C, H + (Ht - Hb));
+    let l = Math.max(minL || 0, Math.min(97, L + (Lt - Lb))), out = toHex(l, Cb ? C * (Ct / Cb) : C, H + (Ht - Hb));
     while (soft && contrast(out, soft) < MIN && l > 5) { l -= 1; out = toHex(l, Cb ? C * (Ct / Cb) : C, H + (Ht - Hb)); }
     return out;
   }
@@ -38,8 +38,8 @@
     while ((contrast(ON, c) < MIN || contrast(c, 연한바탕) < MIN) && L > 5) { L -= 1; c = toHex(L, C, H); }
     const 누름 = toHex(Math.max(0, lch(c)[0] - 8), C, H);
     const 메모 = c !== was ? "글자가 잘 안 읽혀(흰 글자 대비 " + c0.toFixed(1) + ") " + was + " → " + c + "로 진하게 했습니다(대비 " + contrast(ON, c).toFixed(1) + ")" : "";
-    const 진함 = derive(c, DARK0, 연한바탕), 중간 = derive(c, MID0);
-    return { 강조: c, 연한바탕, 누름, 진함, 중간, 위글자: ON, 대비: { 흰글자_강조: +contrast(ON, c).toFixed(2), 흰글자_누름: +contrast(ON, 누름).toFixed(2), 강조_on_연한바탕: +contrast(c, 연한바탕).toFixed(2) }, 메모 };
+    const 진함 = derive(c, DARK0, 연한바탕), 중간 = derive(c, MID0, null, 60), 연함 = derive(c, PALE0, null, 88);
+    return { 강조: c, 연한바탕, 누름, 진함, 중간, 연함, 위글자: ON, 대비: { 흰글자_강조: +contrast(ON, c).toFixed(2), 흰글자_누름: +contrast(ON, 누름).toFixed(2), 강조_on_연한바탕: +contrast(c, 연한바탕).toFixed(2) }, 메모 };
   }
   const SKIN = { make, contrast, MIN, RULE: "위글자 = 흰색, 흰 글자 · 선택 줄 글자 대비가 4.5 미만이면 같은 색상에서 진하게 · 누름 = 강조의 Lab 밝기 −8 · 연한바탕 = 옵션 바탕(직접 고르면 같은 색상 밝기 96 · 채도 6)" };
   if (typeof module !== "undefined" && module.exports) module.exports = SKIN; else root.SKIN = SKIN;

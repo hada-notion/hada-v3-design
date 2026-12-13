@@ -83,54 +83,6 @@
    "text": "",
    "vis": false,
    "style": ""
-  },
-  {
-   "prop": "borderBottomColor",
-   "rgb": "47,79,168",
-   "name": "#2F4FA8(강조)",
-   "tag": "button",
-   "cls": "",
-   "id": "",
-   "part": "",
-   "text": "정보",
-   "vis": false,
-   "style": "height:44px;padding:0 8px;border:0;border-bottom:2px solid #2F4FA8;background:transparent;color:#1F1E1B;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:-1px;white-space:nowrap;font-family:inherit"
-  },
-  {
-   "prop": "color",
-   "rgb": "47,79,168",
-   "name": "#2F4FA8(강조)",
-   "tag": "div",
-   "cls": "",
-   "id": "",
-   "part": "",
-   "text": "기본",
-   "vis": false,
-   "style": "font-size:13px;font-weight:700;color:#2F4FA8;padding-bottom:6px"
-  },
-  {
-   "prop": "color",
-   "rgb": "47,79,168",
-   "name": "#2F4FA8(강조)",
-   "tag": "div",
-   "cls": "",
-   "id": "",
-   "part": "",
-   "text": "연락처",
-   "vis": false,
-   "style": "font-size:13px;font-weight:700;color:#2F4FA8;padding-bottom:6px"
-  },
-  {
-   "prop": "color",
-   "rgb": "47,79,168",
-   "name": "#2F4FA8(강조)",
-   "tag": "div",
-   "cls": "",
-   "id": "",
-   "part": "",
-   "text": "문의",
-   "vis": false,
-   "style": "font-size:13px;font-weight:700;color:#2F4FA8;padding-bottom:6px"
   }
  ],
  "cal": [
@@ -217,18 +169,6 @@
    "text": "",
    "vis": false,
    "style": ""
-  },
-  {
-   "prop": "color",
-   "rgb": "47,79,168",
-   "name": "#2F4FA8(강조)",
-   "tag": "button",
-   "cls": "",
-   "id": "",
-   "part": "",
-   "text": "월간",
-   "vis": true,
-   "style": "height:32px;min-width:44px;padding:0 10px;border:0;border-radius:8px;box-shadow:none;background:var(--강조-연한바탕, #E8EDF8);color:#2F4FA8;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer"
   },
   {
    "prop": "color",
@@ -364,18 +304,6 @@
   },
   {
    "prop": "backgroundColor",
-   "rgb": "47,79,168",
-   "name": "#2F4FA8(강조)",
-   "tag": "span",
-   "cls": "",
-   "id": "",
-   "part": "",
-   "text": "13",
-   "vis": true,
-   "style": "width:24px;height:24px;flex:none;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:#2F4FA8;color:#FFFFFF"
-  },
-  {
-   "prop": "backgroundColor",
    "rgb": "140,155,224",
    "name": "기타",
    "tag": "span",
@@ -505,30 +433,6 @@
    "text": "",
    "vis": true,
    "style": "display:block;position:absolute;left:0;top:0;bottom:0;width:3px;background:#8C9BE0"
-  },
-  {
-   "prop": "borderBottomColor",
-   "rgb": "47,79,168",
-   "name": "#2F4FA8(강조)",
-   "tag": "button",
-   "cls": "",
-   "id": "",
-   "part": "",
-   "text": "정보",
-   "vis": false,
-   "style": "height:44px;padding:0 8px;border:0;border-bottom:2px solid #2F4FA8;background:transparent;color:#1F1E1B;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:-1px;white-space:nowrap;font-family:inherit"
-  },
-  {
-   "prop": "color",
-   "rgb": "47,79,168",
-   "name": "#2F4FA8(강조)",
-   "tag": "div",
-   "cls": "",
-   "id": "",
-   "part": "",
-   "text": "기본 정보",
-   "vis": false,
-   "style": "font-size:13px;font-weight:700;color:#2F4FA8;padding-bottom:6px"
   }
  ],
  "dash": [
@@ -617,18 +521,5 @@
    "style": ""
   }
  ],
- "set": [
-  {
-   "prop": "color",
-   "rgb": "35,73,163",
-   "name": "#2349A3(진함)",
-   "tag": "span",
-   "cls": "",
-   "id": "",
-   "part": "",
-   "text": "강",
-   "vis": false,
-   "style": "width:22px;height:22px;flex:none;border-radius:4px;background:var(--강조-연한바탕, #E8EDF8);color:#2349A3;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center"
-  }
- ]
+ "set": []
 }

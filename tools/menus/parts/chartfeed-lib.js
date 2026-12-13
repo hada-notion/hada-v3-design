@@ -225,7 +225,7 @@
   ckBulk(C0) { const C = C0 || this.ckSpec() || {}, ST = C.states || []; if (C.bulk === false) return null; if (C.bulk) return C.bulk; return ST[0] ? { label: '모두 ' + ST[0].v, to: ST[0].v } : null; }   /* 일괄 = 명세 bulk{label, to} · 없으면 첫 상태(목표 — 출결 출석 · 할 일 완료) · false면 없음(수납처럼 위험한 화면) */
   ckRo(r, cn) { const P = this.SPEC(), C = P.check && (cn ? cn === P.check.col : this.ckPick() === P.check.col) ? P.check : { col: cn || this.ckPick() }, col = (P.cols || []).concat(P.xcols || []).find((c) => c.name === C.col) || {}; if (this.editNo()) return this.editNo(); if (!col.key) return '자동 계산 칸이라 여기서 수정하지 않습니다'; const w = C.can ? C.can(r) : true; return w === true || w == null || w === '' ? '' : (typeof w === 'string' ? w : '읽기 전용'); }   /* 수정할 수 없는 줄 = 칩만(R4 · 서버 권한 '수정 불가 · 일부') */
   fdCmVals(r, k, tr) {
-    const S = this.state, room = r.name || '', A0 = (S.added || {})[room] || [], acc = '⟦값:강조|글자⟧';
+    const S = this.state, room = r.name || '', A0 = (S.added || {})[room] || [], acc = this.accRes('⟦값:강조⟧');
     const AV = this.avPal(), hs = (s) => { let h = 0; String(s || '').split('').forEach((c) => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return h; };
     const nm = (m) => (m.me || m.who === '나' ? this.meName() : m.who || ''), open = S.fdCm === k, stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
     const ok = (m) => m && !m.sys && !m.failed, all = A0.filter(ok), roots = A0.map((m, i) => ({ m, i })).filter((x) => ok(x.m) && x.m.re == null);
