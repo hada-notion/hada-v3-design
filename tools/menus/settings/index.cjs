@@ -55,5 +55,5 @@ module.exports = {
     { out: "PermStd", gen: "build-std", args: ["perm"] },
     { out: "DbmStd", gen: "build-std", args: ["dbm"] },
   ],
-  extra: { optlist: { wrap: true, files: ["../menus/settings/opt-extra.cjs"] }, menu: { files: ["../menus/settings/menu-extra.cjs"] }, notif: { files: ["../menus/settings/notif-extra.cjs"] }, trash: { files: ["../menus/settings/me-extra.cjs", "../menus/settings/trash-extra.cjs"] }, perm: { wrap: true, files: ["../menus/settings/me-extra.cjs", "../menus/settings/perm-extra.cjs"] }, dbm: { files: ["../menus/settings/dbm-extra.cjs"] } },
+  extra: { optlist: { wrap: true, files: ["../menus/settings/opt-extra.cjs"] }, menu: { files: ["../menus/settings/menu-extra.cjs"] }, notif: { files: ["../menus/settings/notif-extra.cjs"] }, trash: { files: ["../srv-rows.js", "../menus/settings/me-extra.cjs", "../menus/settings/trash-extra.cjs"] }, perm: { wrap: true, files: ["../srv-rows.js", "../menus/settings/me-extra.cjs", "../menus/settings/perm-extra.cjs"] }, dbm: { files: ["../menus/settings/dbm-extra.cjs"] } },
 };
