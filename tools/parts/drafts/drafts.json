@@ -6,5 +6,13 @@
   "누가": "2-1-35 store-derive",
   "상태": "시안",
   "메모": "일정(cal) ?srv=0 복사본에 임시 store · status.byDate · cols[].derive. 캡처 261213-derive-status.png · 261213-store-undo.png. 메뉴 파일 안 건드림"
+ },
+ {
+  "id": "261213-add-opts-range-test",
+  "이름": "추가·고침(add·edit) · 옵션 읽기(opts.refSrc·group) · 기간 칸(type:range) 시험 캡처",
+  "날짜": "2026-12-13",
+  "누가": "2-1-37 add-opts-range",
+  "상태": "시안",
+  "메모": "일정(cal) ?srv=0 복사본에 임시 선언. 캡처 aor-1-range-editor · aor-2-opts-group · aor-3-add-edit. 메뉴 파일 안 건드림"
  }
 ]
