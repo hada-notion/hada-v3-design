@@ -11,8 +11,9 @@ const INK = C("회색-9"), SUB = C("회색-6"), LINE = C("회색-2"), WHITE = C(
 const tpl = (name) => fs.readFileSync(path.join(__dirname, "tpl", name + ".html"), "utf8").replace(/\n$/, "").replace(/⟦값:([^⟧]+)⟧/g, (m, n) => C(n));
 // 엔진 부품: tools/menus/parts/*-lib.js 메서드를 한 클래스로 묶어 실제 인스턴스(state 가진)로 — 엔진 함수를 그대로 부름
 const OPTPAL0 = (() => { const m = fs.readFileSync(path.join(ROOT, "tools/menus/parts/core/04-js.txt"), "utf8").match(/OPTPAL0\(\) \{ return (\[\[[\s\S]*?\]\]); \}/); return m[1]; })();
+const ACCRES = (() => { const m = fs.readFileSync(path.join(ROOT, "tools/menus/parts/core/04-js.txt"), "utf8").match(/^  (accRes\(c\) \{.*\})[ \t]*(?:\/\*.*)?$/m); return m ? m[1] : ""; })();   /* 엔진 원본 accRes(학원 색 변수 → hex) 그대로 — 엔진 core에 있어 lib만 묶으면 빠짐(DOM 없으면 var의 기본 hex) */
 const engine = (libs, extra) => {
-  const src = libs.map((f) => fs.readFileSync(path.join(ROOT, "tools/menus/parts", f + ".js"), "utf8")).join("\n") + "\nOPTPAL0() { return " + OPTPAL0 + "; }\n" + (extra || "");
+  const src = libs.map((f) => fs.readFileSync(path.join(ROOT, "tools/menus/parts", f + ".js"), "utf8")).join("\n") + "\nOPTPAL0() { return " + OPTPAL0 + "; }\n" + ACCRES + "\n" + (extra || "");
   const K = new Function("return (class {" + src + "\n})")();
   const e = new K(); e.state = { cf: null, bto: null }; e.props = { accent: VAL.강조.강조 }; e.setState = (o) => Object.assign(e.state, o); e.rowKey = () => "k"; e.notice = () => {};
   return e;

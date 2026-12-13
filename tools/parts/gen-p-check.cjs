@@ -10,7 +10,7 @@ const fs = require("fs"), path = require("path"), os = require("os"), cp = requi
 const HERE = __dirname, PROJ = path.join(HERE, "..", "..", "project"), WI = process.argv.indexOf("--write");
 const ALL = process.argv.includes("--all"), IDX = process.argv.includes("--index");
 const idxOf = (name) => { const r = cp.spawnSync("git", ["show", ":project/" + name], { cwd: PROJ, encoding: "utf8", maxBuffer: 1 << 28 }); return r.status === 0 ? r.stdout : null; };   /* 인덱스에 없으면 null */
-const NAMES = [...fs.readFileSync(path.join(HERE, "build-viewer.cjs"), "utf8").matchAll(/"(C-P\d+[a-z]?-[^"]+\.dc\.html)"/g)].map((m) => m[1]);   /* 산출물이 아직 없을 때 파일 이름을 아는 곳(부품 시트 목록) */
+const NAMES = [...new Set([...fs.readFileSync(path.join(HERE, "build-viewer.cjs"), "utf8").matchAll(/"(C-P[0-9A-Za-z]+-[^"]+\.dc\.html)"/g)].map((m) => m[1]).concat(Object.keys(require(path.join(PROJ, "canvas.json")).boards).filter((k) => /^C-P[0-9A-Za-z]+-/.test(k))))];   /* 산출물이 아직 없을 때 파일 이름을 아는 곳(부품 시트 목록) */
 const ONLY = WI >= 0 ? String(process.argv[WI + 1] || "").split(",").filter(Boolean).map((x) => "C-P" + x.trim().replace(/^p/i, "") + "-") : [];
 if (WI >= 0 && !ONLY.length) { console.error("--write 뒤에 산출물을 고르세요(예: --write P24,P25) — 어긋남이 어느 쪽이 늦은 것인지 먼저 보고"); process.exit(2); }
 // 알려진 어긋남(맡은 세션이 정리할 때까지 경고만): 산출물 앞 글 → { 까닭 · 맡은 곳, fp = 그 차이의 지문 }. 정리되면 지울 것(같아지면 '지워도 됨'으로 알림)
