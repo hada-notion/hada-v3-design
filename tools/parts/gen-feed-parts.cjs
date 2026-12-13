@@ -113,4 +113,4 @@ class Component extends DCLogic { renderVals() { return {}; } }
 </html>
 `;
 if (CHECK) { const same = have === out; console.log((same ? "✓ " : "✗ ") + "FeedParts 장 = 앱 피드 부품 원본" + (same ? " 같음" : " — 어긋남: node tools/parts/gen-feed-parts.cjs project/FeedParts.dc.html 로 다시 만들 것")); process.exit(same ? 0 : 1); }
-fs.writeFileSync(process.argv[2] || DEST, out);
+fs.writeFileSync(process.argv[2] || DEST, out);   // 인자 없으면 project/FeedParts.dc.html(생성물 — rebuild가 만듦, 커밋 안 함)
