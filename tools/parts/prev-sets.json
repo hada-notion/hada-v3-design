@@ -63,6 +63,14 @@
    "items": [
     { "id": "C-P0A", "name": "공통 부품 - 배지·아이콘·알약·단추 (칩·배지 3가지 정리 전)", "file": "Components.dc.html" }
    ]
+  },
+  {
+   "ver": "12-13 기록 부품 전",
+   "dir": "old-1213c/p",
+   "sha": "ce65978",
+   "items": [
+    { "id": "C-P10", "name": "개별 페이지 부품 (손으로 그린 판)", "file": "C-P10-record-parts.dc.html" }
+   ]
   }
  ]
 }
