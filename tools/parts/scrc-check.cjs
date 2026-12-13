@@ -2,7 +2,7 @@
 //   SCRC는 db-specs를 손으로 옮긴 사본이라, 명세 칸 순서가 바뀌면 요약이 엉뚱한 칸을 읽음. 전엔 regress emb에서만 봄 → rebuild --check · merge-in 검사로(261213 대표 작업)
 //   require("./scrc-check.cjs").check() = 어긋남 글 목록(regress emb도 이것을 씀)
 const fs = require("fs"), path = require("path");
-const ID = { examstd: "exam", taskstd: "task", slogstd: "slog", paystd: "pay", staffstd: "staff", leavestd: "leave", todostd: "todo", planstd: "plan" };
+const ID = { examstd: "exam", taskstd: "task", slogstd: "slog", paystd: "pay", staffstd: "staff", leavestd: "leave", todostd: "todo", planstd: "plan", coststd: "cost" };
 function check() {
   const src = fs.readFileSync(path.join(__dirname, "..", "menus", "parts", "card-lib.js"), "utf8"), m = src.match(/SCRC\(\) \{ return (\{.*?\}); \}/), DS = require("../db-specs.cjs"), bad = [];
   if (!m) return ["card-lib SCRC: 표를 못 읽음(SCRC() { return {…}; } 꼴이 바뀜)"];
