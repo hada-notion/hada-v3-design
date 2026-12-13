@@ -363,7 +363,9 @@
   }
   stuMemoEm(r) {
     const nm = this.stuN(r.name), n = (v) => String(v || '').split('\u2063')[0].trim(), dts = (x) => String(x.at || '').slice(0, 16).replace('T', ' ').replace(/-/g, '.'), P = this.recPal('파랑');
-    return this.stuZ(r, 'z-mm', '메모', this.recL().filter((x) => !this.recIsC(x) && x.st !== '취소' && n((x.stu || [])[0]) === nm).sort((a, b) => String(b.at).localeCompare(String(a.at))), { none: '메모가 없습니다', note: '메모의 원본은 학생 › 기록입니다(보조창 기록 탭에서 작성).', line: (x) => ({ t: String(x.md || x.sub || '메모').trim().slice(0, 40), s: dts(x) + (x.by ? ' · ' + x.by : ''), b: '메모', bBg: P[0], bInk: P[1], dot: P[2] || P[1] }), detail: (x) => [['일시', dts(x)], ['작성자', x.by || '—'], ['내용', String(x.md || '').trim() || '—']] });
+    const L = this.recL().filter((x) => !this.recIsC(x) && x.st !== '취소' && n((x.stu || [])[0]) === nm).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    return this.stuZ(r, 'z-mm', '메모', L, { none: '메모가 없습니다', note: '메모의 원본은 학생 › 기록입니다(보조창 기록 탭에서 작성).', line: (x) => ({ t: String(x.md || x.sub || '메모').trim().slice(0, 40), s: dts(x) + (x.by ? ' · ' + x.by : ''), b: '메모', bBg: P[0], bInk: P[1], dot: P[2] || P[1] }), detail: (x) => [['일시', dts(x)], ['작성자', x.by || '—'], ['내용', String(x.md || '').trim() || '—']],
+      rec: { rows: () => L.map((x) => ({ id: x.id, who: x.by || '', at: x.at, kind: x.sub || '메모', txt: this.recPlain(x.md) || String(x.sub || '메모') })), opt: { t: '메모', none: '메모가 없습니다', addT: '기록 남기기', add: () => this.recFlash('메모는 학생 보조창의 기록 탭에서 남깁니다') } } });   /* 기록 탭 메모 구역 = 공용 기록 부품(rec-list, 대표 261213) — 줄 원천(recL · 같은 거름)은 그대로 */
   }
   // 수강 이력 타임라인 = hada-v3-enr(수강 시작일·수강 종료일 + 휴원 기간 lx.pause) 줄에서 계산: 반 이동 = 한 반 종료 ↔ 다른 반 등록이 3일 이내. 수강 줄 보류는 없음(서버에 없음 — 261213 클래스 bdb1aa65b에서 걷음)
   stuTimeline(r) {

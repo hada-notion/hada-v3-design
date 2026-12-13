@@ -100,7 +100,7 @@
     const bcN = this.statusBadgeCol(), bK = B1 && bcN ? this.optCS()[this.optKey(bcN, B1.t)] : undefined, bP = bK !== undefined ? this.OPTPAL().find((x) => x[0] === bK) : null, B = bP ? Object.assign({}, B1, { bg: bP[2], ink: bP[3] }) : B1;   /* 상태 배지 색 = ⋯ 로 고른 색이 먼저(대표 261212) */
     const te = isNw ? null : (H.edit || this.ttlEd()), nw = isNw ? (H.nw || {}) : null, tabs = (typeof A.tabs === 'function' ? A.tabs(r, c) : A.tabs) || [], ti = Math.min(c.dtab || 0, Math.max(tabs.length - 1, 0));   /* 탭이 함수면 보기에 따라(피드 보기 = 기록 탭 없음, 대표 261210) */
     this._dtabs = tabs.slice(); if (c.S.dtabL !== undefined) { const L0 = c.S.dtabL, k0 = tabs.indexOf(L0); setTimeout(() => { if (this.state.dtabL === L0) this.setState({ dtab: k0 >= 0 ? k0 : 0, dtabL: undefined }); }, 0); }
-    v.em = this.embedVals(!isNw && sel0 && A.em ? A.em(r, c, tabs[ti]) || null : null, c);   // 끼워 넣는 보기(대시보드 카드와 같은 명세 꼴)
+    v.em = this.embedVals(!isNw && sel0 && A.em ? A.em(r, c, tabs[ti]) || null : null, c); v.rc = v.em.rc || { on: false };   // 끼워 넣는 보기(대시보드 카드와 같은 명세 꼴) · 기록 부품 값(명세 em.rec → 틀 아래 ▼부품:rec-list)
     const K = A.blocks && !v.em.on ? A.blocks(r, c, isNw ? tabs[0] : tabs[ti]) || {} : {}, DC = K.doc || null, I = K.img || null, D = (I && I.drop) || {}, Fo = isNw && A.foot ? A.foot(c) || null : null, no = () => {};
     /* 개별 페이지(대표 261211): 보조창과 한 선언 — 보조창을 넓은 전체 페이지로 보임(표 자리를 덮음). aside.page로 탭 · 머리 · 칸 · 보기를 페이지용으로 덮어씀, 주소 #/큰메뉴/메뉴/<id> */
     if (pgOn) { const M = this._frMenu || [], grp = M[this.state.rs], list = () => this.setState({ pg: false, aside: false, none: true });

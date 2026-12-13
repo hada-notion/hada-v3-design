@@ -9,6 +9,8 @@
       if (Z.length) window.hadaPageZone = (at) => { const z = Z.find((q) => q.at === at); if (!z) return false; z.pick(); return true; };
       return { on: true, id: E.id || E.t, t: E.t, mOn: true, mSrc: src, mainOn: false, drOn: false, mzOn: Z.length ? 'true' : 'false', zOn: Z.length > 0, zPg: '1', zs: this.embZs(Z) }; } }
     if (E && E.zones && E.zones.some((z) => z.pgOnly)) { const Z = E.zones.filter((z) => !z.pgOnly), on = Z.some((z) => z.on); E = Object.assign({}, E, { zones: Z.map((z, i) => (on || i ? z : Object.assign({}, z, { on: true }))) }); }   /* 페이지에만 있는 칩(한눈에)은 보조창 요약에서 뺌 — 규칙 3-5 */   /* 규칙 3-2(대표 261213): 개별 페이지 탭 = 그 메뉴 화면 그대로 + 대상 필터 — 명세 menu = { at: '#/큰/하위', f: [칸 이름, 조건, 값] } (보조창에서는 아래 축약판 그대로) */
+    if (E && E.rec) { const R = E.rec, base = this.embedVals0(Object.assign({}, E, { rec: undefined, rows: () => [], none: '', note: '', add: undefined, kinds: ['list'], kind: 'list' }), c, !!(c && c.pg)), more = () => this.setState({ recAll: Object.assign({}, this.state.recAll || {}, { [E.id]: true }) });
+      return Object.assign(base, { mainOn: false, drOn: false, noneOn: false, noteOn: false, addOn: false, kOn: false, rc: this.recMake(R.rows(), Object.assign({ t: E.t, showAll: !!(this.state.recAll || {})[E.id], more }, R.opt || {})) }); }   /* 기록 부품(대표 261213): 명세 rec = { rows(): 줄들, opt: recMake 옵션 } — 틀은 그대로(구역 칩 · 머리), 본문만 공용 기록 부품(▼부품:rec-list) */
     if (!E || !(c && c.pg)) return this.embedVals0(E, c);
     const o = this.embedVals0(E, c, true);
     if (!o.on) return o;
