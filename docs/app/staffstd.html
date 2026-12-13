@@ -6423,6 +6423,38 @@ class Component extends DCLogic {
     };
   }
 
+  // ── 청구 상태 · 미납 판정 공용 길(대표 작업 261213 "같은 이름 = 같은 계산") ── 메뉴 폴더 밖 공용 lib: 수강료 · 청구서 · 홈 대시 · 홈 › 관 현황이 같이 부름(따로 세지 않음)
+  // 청구 상태 이름 창구(대표 261211): 저장 값은 서버 모양 그대로 확정 · 완납 · 취소, 화면 이름(서버 6값 중 청구 전 · 미납 · 완납 · 취소, 대표 261212)은 이 한 곳에서만 바꿈
+  billStView(st) { return ({ '확정 전': '청구 전', '확정': '미납', '완납': '완납', '취소': '취소' })[st] || st; }
+  // 확정 청구 저장(hada-v3-bill, 수강료 확정이 채움 — 서버 연결 때 = bills) 전체. 저장이 없으면 빈 목록
+  billAll() { let o = null; try { o = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-bill')) || 'null'); } catch (e) { o = null; } return o && Array.isArray(o.L) ? o.L.slice() : []; }
+  // 미납 = 화면 이름(billStView)이 '미납'인 청구(받은 돈이 모자란 부분 납부 포함 — 확정 그대로). 완납 · 취소는 뺌
+  billUnpaidList() { return this.billAll().filter((b) => this.billStView(b.st) === '미납'); }
+  billUnpaidCount() { return this.billUnpaidList().length; }
+  // 남은 금액 = 청구액 − 받은 돈(0 아래로 안 감). 미납 합계 · 수강료 탭이 같이 씀
+  billLeft(b) { return Math.max((Number(b && b.amt) || 0) - (Number(b && b.got) || 0), 0); }
+
+  // ── 설정 공용: 나의 권한(tools/menus/settings/me-extra.cjs) ──
+  meSrv() { try { return typeof parent !== 'undefined' && parent !== window && parent.hadaSrv && parent.hadaMe ? { srv: parent.hadaSrv, me: parent.hadaMe } : null; } catch (e) { return null; } }
+  meAcc() { const S = this.meSrv(), W = window; if (!S) return null; if (W.__meA !== undefined) return W.__meA;
+    if (!W.__meAP) W.__meAP = Promise.resolve().then(() => S.srv.call({ op: 'myAccess' })).then((r) => (r && r.ok ? r : null), () => null).then((a) => { W.__meA = a; return a; });
+    if (!this._meW) { this._meW = 1; W.__meAP.then(() => this.setState({ meV: (this.state.meV || 0) + 1 })); }
+    return null; }
+  meIsBoss(roleOf) { return roleOf === '원장' || (Array.isArray(roleOf) && roleOf.includes('원장')); }
+  meBoss() { const S = this.meSrv(); if (!S) return true; const A = this.meAcc();
+    if (A) return !!A.admin || (A.branches || []).some((b) => this.meIsBoss(b.roles) || this.meIsBoss(b.role));
+    const m = S.me; return !!m.admin || m.role === '원장' || (m.roles || []).some((x) => x && x.role === '원장'); }
+  meCan(key) { const S = this.meSrv(); if (!S) return true; const A = this.meAcc(); if (!A) return key === 'purge' ? this.meBoss() : false;
+    if (A.admin) return true; if (A.actions && typeof A.actions === 'object') return Object.values(A.actions).some((l) => Array.isArray(l) && l.includes(key));
+    return key === 'purge' && this.meBoss(); }   /* legacy: 영구 삭제 = 직책 원장(서버 design access.purge) */
+  meScope(key) { const S = this.meSrv(); const L = ['모두', '자기 것만', '없음'];   /* 세 값 권한(강사 성과 보기 등) 한 곳: 서버 = 행동 키 key(모두) · key + '_own'(자기 것만) / 시제품 = 원장 모두 · 그 밖 설정 › 권한 표 'key|강사'(기본 없음) */
+    if (S) return this.meCan(key) ? '모두' : this.meCan(key + '_own') ? '자기 것만' : '없음';
+    let r = '원장', v = ''; try { r = window.hadaRole ? window.hadaRole.role() : '원장'; if (r !== '원장') v = (JSON.parse(localStorage.getItem('hada-v3-perm') || '{}') || {})[key + '|강사']; } catch (e) { /* 기본 */ }
+    return r === '원장' ? '모두' : L.includes(v) ? v : '없음'; }
+  meGrant(proto) { const S = this.meSrv(); if (!S) { const o = {}; (proto || []).forEach((id) => { o[id] = ['실장', '강사', '조교']; }); return o; }
+    const A = this.meAcc(), G = A && A.grant && typeof A.grant === 'object' ? A.grant : {}, o = {};
+    Object.keys(G).forEach((id) => { const l = Array.isArray(G[id]) ? G[id].filter(Boolean) : []; if (l.length) o[id] = l.slice(); }); return o; }   /* 원본 = 서버 myAccess.grant(판 69) 그대로 */
+
   // ── 근무 줄 검사 하나(서버 판 68 staff_hours 줄 검사와 같은 기준 · 같은 문구 — 마이그레이션 20261211100000 146~153행). 근무 줄을 저장하는 모든 입구가 이 함수만 부름: 직원 › 근무 탭 편집 창 · 직원 매트릭스 칸 · 근무일정 표(저장 직전) ──
   //   x = { k, who, day, s, e, from, to } · all = 같은 저장(hada-v3-shift)의 줄 목록. 돌려줌 = 서버 거절 문구('' = 됨). 끝 = 다음 시작은 됨 · 기간 비움 = 처음부터 · 계속. 화면 줄에는 관이 없어 '모든 관 줄 · 관별 줄' 규칙은 해당 없음
   // 근무 저장 하나(hada-v3-shift { v:1, L }) — 읽기 shL · 쓰기 shSave(저장 뒤 'hada-shift' 알림으로 열린 캘린더 등이 다시 읽음). 근무일정 · 직원 화면 모든 쓰기가 이 shSave 하나를 부름
@@ -6448,6 +6480,58 @@ class Component extends DCLogic {
   // 줄 목록 L 중 L0(바꾸기 전)과 달라진 줄만 검사 → 처음 걸린 { x, t } 또는 null(이미 있던 줄은 다시 막지 않음 — 서버도 넣거나 고칠 때만 검사)
   shRuleAll(L, L0) { const F = ['who', 'day', 's', 'e', 'from', 'to'], B = {}; (L0 || []).forEach((y) => { if (y && y.k) B[y.k] = y; });
     for (const x of L || []) { const o = x && B[x.k]; if (!x || (o && F.every((f) => String(o[f] || '') === String(x[f] || '')))) continue; const t = this.shRule(x, L); if (t) return { x, t }; } return null; }
+
+  // ── 강사 성과 계산 어댑터(대표 261213 · 2-3-6) — 이 파일이 '데이터 길' 한 곳 ──
+  //   teacherStats({ from, to, staff_id? }) = 서버 판 teacherStats와 같은 이름 · 같은 식(강사별 학생 수 · 수업 수 · 매출 + 월별). 서버 판이 오면 이 함수 몸통만 서버 호출(srvCall)로 바꿈 — 화면(perf-extra.js)은 안 바뀜.
+  //   지금(예시 데이터)은 공용 함수로 계산: 담당 반 = clsOfTch · 수강 줄 = enrAll · 수강 판정 = enrOnAt(서버 식) · 청구 = billAll · 시간표 = ttRows. 저장 없음.
+  //   값이 없는 묶음(기록 · 출결 · 학부모 안내 · 상담)은 공용 집계 함수가 아직 없어 null → 화면은 '—'.
+  //   매출 나누기: 한 반 여러 강사면 기간 수업 수 비율, 한 명이면 100%(tsShare). 예시 데이터는 반마다 담당 강사 한 명이라 100%.
+  tsIso(d) { const f = (n) => (n < 10 ? '0' : '') + n; return d.getFullYear() + '-' + f(d.getMonth() + 1) + '-' + f(d.getDate()); }
+  tsAdd(iso, n) { const a = String(iso).split('-').map(Number), d = new Date(a[0], a[1] - 1, a[2] + n); return this.tsIso(d); }
+  tsNorm(v) { return String(v || '').replace(/[./]/g, '-').slice(0, 10); }
+  tsTeachers() { return (this.calLxRows('staffstd') || []).filter((r) => r && !r.draft && r.name && r.c0 === '강사' && (r.status || '재직') === '재직').map((r) => ({ id: this.rowKey(r), name: r.name, subj: r.c1 || '' })).sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko')); }
+  tsLessonN(cls, from, to) { let n = 0; const D = '일월화수목금토'; this.ttRows((y) => y.cls === cls).forEach((y) => { const a = this.tsNorm(y.from) > from ? this.tsNorm(y.from) : from, b = y.to && this.tsNorm(y.to) < to ? this.tsNorm(y.to) : to; for (let d = a; d <= b; d = this.tsAdd(d, 1)) { const p = d.split('-').map(Number); if (D[new Date(p[0], p[1] - 1, p[2]).getDay()] === String(y.day).slice(0, 1)) n++; } }); return n; }
+  tsShare(cls, who, from, to) { const T = this.clsTchMap().M[cls]; if (T && T !== who) return 0; return 1; }   /* 담당 강사 한 명 = 100%. 여러 강사 = 기간 수업 수 비율(서버 teacherStats가 같은 식) */
+  tsMonths(from, to) { const o = [], a = from.split('-').map(Number), b = to.split('-').map(Number), f = (n) => (n < 10 ? '0' : '') + n; let y = a[0], m = a[1]; while (y < b[0] || (y === b[0] && m <= b[1])) { o.push(y + '.' + f(m)); m++; if (m > 12) { m = 1; y++; } } return o; }
+  tsOne(t, from, to, money) {
+    const CL = this.clsOfTch(t.name), SM = this.stuStMap(), hold = (x) => SM[String(x.stu == null ? '' : x.stu).split('⁣')[0].trim()] === '등록 보류', E = this.enrAll().filter((x) => CL.indexOf(x.cls) >= 0);
+    const on = (d) => { const S = {}; E.forEach((x) => { if (this.enrOnAt(x.s, x.e, x.pz, hold(x), d)) S[x.stu] = 1; }); return S; };
+    const s0 = on(this.tsAdd(from, -1)), s1 = on(to), inR = (v) => { const d = this.tsNorm(v); return d && d >= from && d <= to; };
+    const nw = {}, gone = {}; E.forEach((x) => { if (inR(x.s)) nw[x.stu] = 1; if (inR(x.e)) gone[x.stu] = 1; });
+    Object.keys(gone).forEach((k) => { if (s1[k]) delete gone[k]; });   /* 반 이동 = 같은 강사 다른 반에 남아 있으면 퇴원 아님 */
+    const n0 = Object.keys(s0).length, keep = Object.keys(s0).filter((k) => s1[k]).length;
+    let billed = 0, paid = 0, unpaid = 0, unN = 0; const M = this.tsMonths(from, to);
+    this.billAll().forEach((b) => { if (CL.indexOf(b.cls) < 0 || M.indexOf(String(b.mon || '').replace(/-/g, '.').slice(0, 7)) < 0) return; const v = this.billStView(b.st); if (v === '청구 전' || v === '취소') return; const sh = this.tsShare(b.cls, t.name, from, to), amt = Number(b.amt) || 0; billed += amt * sh; paid += (v === '완납' ? amt : Number(b.got) || 0) * sh; if (v === '미납') { unpaid += this.billLeft(b) * sh; unN++; } });
+    const out = { staff_id: t.id, name: t.name, subj: t.subj, classes: CL, students: { start: n0, end: Object.keys(s1).length, added: Object.keys(nw).length, left: Object.keys(gone).length, keepPct: n0 ? Math.round(keep * 100 / n0) : null }, lessons: CL.reduce((a, c) => a + this.tsLessonN(c, from, to), 0), records: null, attend: null, notify: null, consult: null };
+    out.sales = money ? { billed: Math.round(billed), paid: Math.round(paid), perStu: out.students.end ? Math.round(billed / out.students.end) : 0, unpaid: Math.round(unpaid), unpaidN: unN } : null;   /* 매출은 원장 이상만 답에 넣음(서버와 같게) */
+    return out;
+  }
+  // 입력 { from, to, staff_id? } (YYYY-MM-DD) · 출력 { rows: 강사별 줄, months: 월별(6 · 12개월 추이용) } — 서버 판이 오면 이 함수만 서버 호출로
+  teacherStats(q) {
+    const money = this.tsMoney(), T = this.tsTeachers().filter((t) => !q.staff_id || t.id === q.staff_id);
+    return { rows: T.map((t) => this.tsOne(t, q.from, q.to, money)) };
+  }
+  tsMoney() { return this.meName() === '강하다' || !!(this.srvOn && this.srvOn() && this.srvMe().master); }   /* 원장(마스터)만 매출 숫자 — 예시 데이터는 지금 사용자(원장 강하다) */
+  tsTrend(t, n) { const T0 = new Date(this.today() + 'T00:00:00'), money = this.tsMoney(), o = [], f2 = (x) => (x < 10 ? '0' : '') + x; for (let i = n - 1; i >= 0; i--) { const a = new Date(T0.getFullYear(), T0.getMonth() - i, 1), b = new Date(a.getFullYear(), a.getMonth() + 1, 0), r = this.teacherStats({ from: this.tsIso(a), to: this.tsIso(b), staff_id: t.id }).rows[0]; o.push({ 월: (a.getMonth() + 1) + '월', 학생: r ? r.students.end : 0, 매출: r && r.sales ? r.sales.billed : 0 }); } return o; }
+  tsMonthP(ym) { const a = String(ym).replace(/[./]/g, '-').split('-').map(Number), f = (n) => (n < 10 ? '0' : '') + n, from = a[0] + '-' + f(a[1]) + '-01', last = new Date(a[0], a[1], 0).getDate(), pa = new Date(a[0], a[1] - 2, 1);   /* 달 → 기간(이번 · 지난달) */
+    return { from, to: a[0] + '-' + f(a[1]) + '-' + f(last), pFrom: this.tsIso(pa), pTo: this.tsIso(new Date(pa.getFullYear(), pa.getMonth() + 1, 0)) }; }
+  tpFmt(n) { return n == null ? '—' : (this.numUnit ? this.numUnit(n, '원') : Number(n).toLocaleString('ko-KR') + '원'); }
+  tpCard(name, P, c) {   /* 강사 성과 카드(묶음 7개) 한 곳 — 강사 성과 보조창(tpBlocks)과 직원 보조창 · 개별 페이지 '성과' 탭(stPerfBlocks)이 같이 부름 */
+    const me = this.tsTeachers().find((t) => t.name === name); if (!me) return { secs: [] };
+    const A = this.teacherStats({ from: P.from, to: P.to, staff_id: me.id }).rows[0], B = this.teacherStats({ from: P.pFrom, to: P.pTo, staff_id: me.id }).rows[0];
+    const n = (v, u) => (v == null ? '—' : v + (u || '')), pv = (a, b, u) => ({ sub: b == null || b === undefined ? '' : '지난달 ' + n(b, u) });
+    const row = (k, a, b, u, extra) => Object.assign({ k, v: n(a, u) }, pv(a, b, u), extra || {});
+    const money = !!A.sales, mr = (k, key, u) => (money ? { k, v: this.tpFmt(A.sales[key]), sub: '지난달 ' + this.tpFmt(B.sales[key]) } : { k, v: '원장만 볼 수 있습니다' });
+    const S = A.students, Sb = B.students;
+    return { secs: this.asSecs([
+      { title: '학생 수', rows: [row('기간 초', S.start, Sb.start, '명'), row('기간 말', S.end, Sb.end, '명'), row('신규 등록', S.added, Sb.added, '명'), row('퇴원', S.left, Sb.left, '명'), row('남은 비율', S.keepPct, Sb.keepPct, '%')] },
+      { title: '매출', rows: [mr('청구 합', 'billed'), mr('수납 합', 'paid'), mr('1인당 청구', 'perStu'), mr('미납', 'unpaid')] },
+      { title: '맡은 일', rows: [row('맡은 반', A.classes.length, B.classes.length, '개'), row('기간 수업 수', A.lessons, B.lessons, '회')] },
+      { title: '기록', rows: [{ k: '수업 기록 입력률', v: '—' }, { k: '과제 피드백 입력률', v: '—' }] },
+      { title: '출결 · 보강', rows: [{ k: '출결 입력률', v: '—' }, { k: '결석 중 보강 처리율', v: '—' }] },
+      { title: '학부모 안내', rows: [{ k: '보고서 발송', v: '—' }, { k: '알림톡 발송', v: '—' }] },
+      { title: '상담 · 등록', rows: [{ k: '맡은 상담', v: '—' }, { k: '신규문의 → 등록', v: '—' }] }], c) };
+  }
 
   // ── 직원 덧붙임(서버 모드 읽기): 입구가 서버 모드로 로그인했으면 줄을 서버 보기('직원목록')에서 읽어 표에 보임(tools/srv-rows.js · 읽기 전용 — 수정 · 추가는 서버 연결 판에서 따로). 서버 모드가 꺼져 있으면 표시 줄만(원래 시제품과 같음) ──
   srvSlice() { return '직원목록'; }
@@ -6522,7 +6606,7 @@ class Component extends DCLogic {
       color: { '재직': ['#DDF1E3', '#1E6B3A'], '입사 예정': ['#E1EAFB', '#2349A3'], '휴직': ['#FBEEDB', '#8A4A0B'], '퇴사': ['#EFEEEB', '#6B6962'] },
       byState: {
         '재직': { head: (r) => head(r, (R, CL) => (CL.length ? {} : { warn: '담당 반 없음' })),
-          kpi: (r) => { const CL = CLx(r), F = flow(CL, ym), net = F.in - F.out; return [{ t: '담당 반 수강 중', u: '명', ink: '#1E6B3A', now: cnt('oStu'), sub: '담당 반 ' + CL.length + '개' }, { t: '이번 달 순증', u: '명', ink: net > 0 ? '#1E6B3A' : net < 0 ? '#9B2C20' : '#1F1E1B', now: () => net, sub: '시작 ' + F.in + ' · 종료 ' + F.out }, { t: '이번 주 수업', u: '회', now: cnt('oLs') }, { t: '빈자리', u: '명', now: () => src(r).oCls.rows().reduce((a, x) => a + Math.max(0, x.cap - x.n), 0), sub: '담당 반마다 정원 − 수강 중' }]; },
+          kpi: (r) => { const CL = CLx(r), F = flow(CL, ym), net = F.in - F.out; return [{ t: '담당 반 수강 중', u: '명', ink: '#1E6B3A', now: cnt('oStu'), sub: '담당 반 ' + CL.length + '개' }, { t: '이번 달 순증', u: '명', now: () => net, sub: '시작 ' + F.in + ' · 종료 ' + F.out }, { t: '이번 주 수업', u: '회', now: cnt('oLs') }, { t: '빈자리', u: '명', now: () => src(r).oCls.rows().reduce((a, x) => a + Math.max(0, x.cap - x.n), 0), sub: '담당 반마다 정원 − 수강 중' }]; },
           cards: [{ id: 'o-tr', type: 'chart', span: 2, t: '담당 학생 추이', sub: '월말 수강 중 · 최근 6개월', src: 'oTr', x: '월', ord: months(6).map((m) => m.월), val: '수강 중', kinds: ['line', 'bar'], kind: 'line' }, { id: 'o-io', type: 'chart', span: 2, t: '달별 시작 · 종료', sub: '담당 반 수강', src: 'oTr', x: '월', ord: months(6).map((m) => m.월), vals: ['시작', '종료'], kinds: ['bar'], kind: 'bar' }, L('o-cls', '담당 반', 'oCls', 2, '담당 반이 없습니다', '개'), L('o-ls', '이번 주 수업', 'oLs', 1, '이번 주 수업이 없습니다', '회'), L('o-stu', '수강 중 학생', 'oStu', 1, '담당 반에 수강 중인 학생이 없습니다', '명')] },
         '입사 예정': { head: (r) => head(r, (R) => { const d = dd(R.입사); return { date: '입사 ' + (d == null ? '' : 'D-' + d + ' · ') + dt(R.입사) }; }),
           kpi: (r) => [{ t: '입사까지', u: '일', ink: '#2349A3', now: () => Math.max(0, dd(((this.stRows([r]) || [])[0] || {}).입사) || 0) }, { t: '배정 반', u: '개', now: cnt('oCls') }, { t: '이번 주 수업', u: '회', now: cnt('oLs') }, { t: '배정 반 학생', u: '명', now: cnt('oStu') }],
@@ -6534,7 +6618,14 @@ class Component extends DCLogic {
           kpi: () => [{ t: '넘길 반', u: '개', ink: '#9B2C20', now: cnt('oCls') }, { t: '담당 반 학생', u: '명', now: cnt('oStu') }, { t: '이번 주 수업', u: '회', now: cnt('oLs') }],
           cards: [L('o-cls', '넘겨야 할 반', 'oCls', 2, '넘길 반이 없습니다', '개'), L('o-stu', '담당 반 학생', 'oStu', 2, '학생이 없습니다', '명')] } } }; }
   stOvEm(r) { const CL = this.stMineCls(r.name || ''); return { t: '개요', id: 'st-ov', kinds: ['list'], kind: 'list', rows: () => [{ k: 's', t: '상태', s: r.status || '재직' }, { k: 'c', t: '담당 반', s: CL.length + '개' }], key: (x) => x.k, line: (x) => ({ t: x.t, s: x.s }), none: '', perm: { add: false, edit: false }, menu: { at: '#/직원/직원', f: [['이름', '이다', r.name || '']], tab: '현황', pd: '개요' } }; }
-  SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(); s.stChips = { vals: ['재직', '입사 예정', '휴직', '퇴사'], now: ['재직', '휴직'], view: '직원', label: '상태' }; s.chartTab = '현황'; s.noAll = true; { const X = ['근무 요일', '출근', '퇴근']; s.xcols = (s.xcols || []).concat((s.cols || []).filter((c) => X.includes(c.name))); s.cols = (s.cols || []).filter((c) => !X.includes(c.name)); (s.cols || []).forEach((c) => { if (c.name === '근무 시간') c.act = (r) => { const kk = (this.PS().cols.find((y) => y.name === '근무 시간') || {}).key, v = String((this.plPost(r) || {})[kk] || ''); this.asideTab(r, /^\+/.test(v) ? 2 : 0); }; }); }   /* 근무 시간 칸 누르기(대표 261213): 비어 있으면('+ 근무 시간 입력') 보조창 근무 탭으로, 값이 있으면 정보 탭 — 기존 act · asideTab 장치만 씀 */   /* 표 칸은 '근무 시간' 읽기 요약 한 칸(대표 261212) — 요일 · 출근 · 퇴근 원값은 표에 안 보이는 칸(캘린더 · 매트릭스가 읽음) */ s.baseTab = '직원 목록'; s.dash = this.stDash(); s.overview = this.stOverview(); const A0 = s.aside || {}; s.aside = Object.assign({}, A0, { tabs: ['정보', '개요', '근무', '담당'], tabT: (r, label) => { if (label !== '근무') return ''; const n = r && r.name ? this.stOutN(r.name) : 0; return n ? '근무 · 근무 밖 ' + n : ''; }, em: (r, c, tab) => (tab === '개요' ? this.stOvEm(r) : tab === '근무' ? this.stEm(r) : tab === '담당' ? this.stMineEm(r) : (A0.em ? A0.em(r, c, tab) : null)) });   /* 담당 = 뒤에 붙임(근무 시간 칸 act가 탭 번호 1 = 근무를 씀) */ s.matrix = this.stMatrix(); return (this._spX = s); }
+  /* '성과' 탭(대표 261213 강사 성과 기획) — 강사 줄에만 · 권한 '강사 성과 보기'(meScope): 모두 = 모든 강사 줄 · 자기 것만 = 내 줄 · 없음 = 탭 숨김. 카드 = 강사 성과 화면과 같은 함수(tpCard · teacher-stats.js), 기간 = 이번 달 */
+  stPerfOn(r) { if (!r || r.draft || r.c0 !== '강사') return false; const sc = this.meScope('teacher_stats.view'); return sc === '모두' || (sc === '자기 것만' && r.name === this.meName()); }
+  stPerfTabs(T, r) { if (!this.stPerfOn(r)) return T; const o = T.slice(), i = o.indexOf('기록'); o.splice(i < 0 ? o.length : i, 0, '성과'); return o; }
+  stPerfBlocks(r, c) { return this.stPerfOn(r) ? this.tpCard(r.name, this.tsMonthP(this.today().slice(0, 7)), c) : { secs: [] }; }
+  stRecEm(r) { return { t: '기록', id: 'st-rec', kinds: ['list'], kind: 'list', rows: () => [], key: (x) => x.k, line: (x) => ({ t: x.t }), none: '기록 화면은 준비 중입니다', perm: { add: false, edit: false } }; }   /* 기록 탭 자리(공용 기록 부품이 생기면 연결) */
+  SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(); s.stChips = { vals: ['재직', '입사 예정', '휴직', '퇴사'], now: ['재직', '휴직'], view: '직원', label: '상태' }; s.chartTab = '현황'; s.noAll = true; { const X = ['근무 요일', '출근', '퇴근']; s.xcols = (s.xcols || []).concat((s.cols || []).filter((c) => X.includes(c.name))); s.cols = (s.cols || []).filter((c) => !X.includes(c.name)); (s.cols || []).forEach((c) => { if (c.name === '근무 시간') c.act = (r) => { const kk = (this.PS().cols.find((y) => y.name === '근무 시간') || {}).key, v = String((this.plPost(r) || {})[kk] || ''); this.asideTab(r, /^\+/.test(v) ? 2 : 0); }; }); }   /* 근무 시간 칸 누르기(대표 261213): 비어 있으면('+ 근무 시간 입력') 보조창 근무 탭으로, 값이 있으면 정보 탭 — 기존 act · asideTab 장치만 씀 */   /* 표 칸은 '근무 시간' 읽기 요약 한 칸(대표 261212) — 요일 · 출근 · 퇴근 원값은 표에 안 보이는 칸(캘린더 · 매트릭스가 읽음) */ s.baseTab = '직원 목록'; s.dash = this.stDash(); s.overview = this.stOverview(); const A0 = s.aside || {}; s.aside = Object.assign({}, A0, { tabs: (r) => this.stPerfTabs(['정보', '개요', '근무', '담당'], r), tabT: (r, label) => { if (label !== '근무') return ''; const n = r && r.name ? this.stOutN(r.name) : 0; return n ? '근무 · 근무 밖 ' + n : ''; }, em: (r, c, tab) => (tab === '개요' ? this.stOvEm(r) : tab === '근무' ? this.stEm(r) : tab === '담당' ? this.stMineEm(r) : (A0.em ? A0.em(r, c, tab) : null)),
+    blocks: (r, c, tab) => (tab === '성과' ? this.stPerfBlocks(r, c) : (A0.blocks ? A0.blocks(r, c, tab) : {})),
+    page: { tabs: (r) => this.stPerfTabs(['정보', '개요', '근무', '담당', '기록'], r), em: (r, c, tab) => (tab === '기록' ? this.stRecEm(r) : this.SPEC().aside.em(r, c, tab)) } });   /* 개별 페이지(대표 261213): 정보 · 개요 · 연결 탭(근무 · 담당) · 기록 */   /* 담당 = 뒤에 붙임(근무 시간 칸 act가 탭 번호 1 = 근무를 씀) */ s.matrix = this.stMatrix(); return (this._spX = s); }
   /* 보조창 '담당' 탭(타고다니기 지도 261213 — 강사 → 반 → 수업 · 학생 길): 칩 클래스 · 수업 · 학생 = 각 메뉴를 이 강사로 거른 것(페이지 = 끼움, 보조창 = 요약). 담당 = 클래스 담당 강사 칸 */
   stMineCls(name) { return this.clsOfTch(name); }   /* 담당 반 = 공용 clsOfTch 하나(수업 287ebc95d — 원천 calLxRows('clsstd') tch → hada-v3-clscap, 열쇠 이름 · k0 · nid) */
   stMineEm(r) { const nm = r.name || '', CL = this.stMineCls(nm), CLF = CL.length ? CL : ['—'], T = this.today ? this.today() : '';   /* 담당 = 클래스 담당 강사 하나(다른 눈 ②) — 칩 페이지 거르기 · 보조창 요약 모두 '클래스 ∈ 담당 반' */

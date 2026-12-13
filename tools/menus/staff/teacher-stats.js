@@ -30,3 +30,22 @@
   }
   tsMoney() { return this.meName() === '강하다' || !!(this.srvOn && this.srvOn() && this.srvMe().master); }   /* 원장(마스터)만 매출 숫자 — 예시 데이터는 지금 사용자(원장 강하다) */
   tsTrend(t, n) { const T0 = new Date(this.today() + 'T00:00:00'), money = this.tsMoney(), o = [], f2 = (x) => (x < 10 ? '0' : '') + x; for (let i = n - 1; i >= 0; i--) { const a = new Date(T0.getFullYear(), T0.getMonth() - i, 1), b = new Date(a.getFullYear(), a.getMonth() + 1, 0), r = this.teacherStats({ from: this.tsIso(a), to: this.tsIso(b), staff_id: t.id }).rows[0]; o.push({ 월: (a.getMonth() + 1) + '월', 학생: r ? r.students.end : 0, 매출: r && r.sales ? r.sales.billed : 0 }); } return o; }
+  tsMonthP(ym) { const a = String(ym).replace(/[./]/g, '-').split('-').map(Number), f = (n) => (n < 10 ? '0' : '') + n, from = a[0] + '-' + f(a[1]) + '-01', last = new Date(a[0], a[1], 0).getDate(), pa = new Date(a[0], a[1] - 2, 1);   /* 달 → 기간(이번 · 지난달) */
+    return { from, to: a[0] + '-' + f(a[1]) + '-' + f(last), pFrom: this.tsIso(pa), pTo: this.tsIso(new Date(pa.getFullYear(), pa.getMonth() + 1, 0)) }; }
+  tpFmt(n) { return n == null ? '—' : (this.numUnit ? this.numUnit(n, '원') : Number(n).toLocaleString('ko-KR') + '원'); }
+  tpCard(name, P, c) {   /* 강사 성과 카드(묶음 7개) 한 곳 — 강사 성과 보조창(tpBlocks)과 직원 보조창 · 개별 페이지 '성과' 탭(stPerfBlocks)이 같이 부름 */
+    const me = this.tsTeachers().find((t) => t.name === name); if (!me) return { secs: [] };
+    const A = this.teacherStats({ from: P.from, to: P.to, staff_id: me.id }).rows[0], B = this.teacherStats({ from: P.pFrom, to: P.pTo, staff_id: me.id }).rows[0];
+    const n = (v, u) => (v == null ? '—' : v + (u || '')), pv = (a, b, u) => ({ sub: b == null || b === undefined ? '' : '지난달 ' + n(b, u) });
+    const row = (k, a, b, u, extra) => Object.assign({ k, v: n(a, u) }, pv(a, b, u), extra || {});
+    const money = !!A.sales, mr = (k, key, u) => (money ? { k, v: this.tpFmt(A.sales[key]), sub: '지난달 ' + this.tpFmt(B.sales[key]) } : { k, v: '원장만 볼 수 있습니다' });
+    const S = A.students, Sb = B.students;
+    return { secs: this.asSecs([
+      { title: '학생 수', rows: [row('기간 초', S.start, Sb.start, '명'), row('기간 말', S.end, Sb.end, '명'), row('신규 등록', S.added, Sb.added, '명'), row('퇴원', S.left, Sb.left, '명'), row('남은 비율', S.keepPct, Sb.keepPct, '%')] },
+      { title: '매출', rows: [mr('청구 합', 'billed'), mr('수납 합', 'paid'), mr('1인당 청구', 'perStu'), mr('미납', 'unpaid')] },
+      { title: '맡은 일', rows: [row('맡은 반', A.classes.length, B.classes.length, '개'), row('기간 수업 수', A.lessons, B.lessons, '회')] },
+      { title: '기록', rows: [{ k: '수업 기록 입력률', v: '—' }, { k: '과제 피드백 입력률', v: '—' }] },
+      { title: '출결 · 보강', rows: [{ k: '출결 입력률', v: '—' }, { k: '결석 중 보강 처리율', v: '—' }] },
+      { title: '학부모 안내', rows: [{ k: '보고서 발송', v: '—' }, { k: '알림톡 발송', v: '—' }] },
+      { title: '상담 · 등록', rows: [{ k: '맡은 상담', v: '—' }, { k: '신규문의 → 등록', v: '—' }] }], c) };
+  }

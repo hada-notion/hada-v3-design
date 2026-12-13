@@ -6403,18 +6403,11 @@ class Component extends DCLogic {
   }
   tsMoney() { return this.meName() === '강하다' || !!(this.srvOn && this.srvOn() && this.srvMe().master); }   /* 원장(마스터)만 매출 숫자 — 예시 데이터는 지금 사용자(원장 강하다) */
   tsTrend(t, n) { const T0 = new Date(this.today() + 'T00:00:00'), money = this.tsMoney(), o = [], f2 = (x) => (x < 10 ? '0' : '') + x; for (let i = n - 1; i >= 0; i--) { const a = new Date(T0.getFullYear(), T0.getMonth() - i, 1), b = new Date(a.getFullYear(), a.getMonth() + 1, 0), r = this.teacherStats({ from: this.tsIso(a), to: this.tsIso(b), staff_id: t.id }).rows[0]; o.push({ 월: (a.getMonth() + 1) + '월', 학생: r ? r.students.end : 0, 매출: r && r.sales ? r.sales.billed : 0 }); } return o; }
-
-  // ── 직원 › 강사 성과(대표 261213, 기획서 10-직원-강사성과) — 읽기만 · 숫자는 계산(저장 없음). 계산 = teacher-stats.js(teacherStats 한 길) ──
-  //   왼쪽 = 강사 목록(이름순, 숫자 없음) · 오른쪽 = 줄을 누르면 보조창에 그 강사 카드(묶음 7개) · 위 기간 머리(‹ 달 ›)가 기간 · 추이 탭은 학생 수 · 매출 월별 선(6개월)
-  //   순위 · 정렬 · 좋음/나쁨 색 없음 — 상태 색은 '챙길 것'(미납)만. 각 숫자 옆 회색 글 = 그 사람 지난 기간 값(보조 글).
-  tpPeriod() { const ym = this.pmCur(), a = ym.split('-').map(Number), f = (n) => (n < 10 ? '0' : '') + n, from = a[0] + '-' + f(a[1]) + '-01', last = new Date(a[0], a[1], 0).getDate(), pa = new Date(a[0], a[1] - 2, 1);
+  tsMonthP(ym) { const a = String(ym).replace(/[./]/g, '-').split('-').map(Number), f = (n) => (n < 10 ? '0' : '') + n, from = a[0] + '-' + f(a[1]) + '-01', last = new Date(a[0], a[1], 0).getDate(), pa = new Date(a[0], a[1] - 2, 1);   /* 달 → 기간(이번 · 지난달) */
     return { from, to: a[0] + '-' + f(a[1]) + '-' + f(last), pFrom: this.tsIso(pa), pTo: this.tsIso(new Date(pa.getFullYear(), pa.getMonth() + 1, 0)) }; }
-  tpScope() { return this.meScope('teacher_stats.view'); }   /* 판단 한 곳 = me-extra.cjs meScope(모두 · 자기 것만 · 없음) */
-  tpTeachers() { const sc = this.tpScope(), me = this.meName(); return sc === '모두' ? this.tsTeachers() : sc === '자기 것만' ? this.tsTeachers().filter((t) => t.name === me) : []; }
-  srcData0() { const P = this.pmCur(); return this.tpTeachers().map((t) => ({ k0: t.id, name: t.name, status: '강사', f: { '과목': t.subj || '', '담당 반': this.clsOfTch(t.name).join(' · ') || '—', '달': P } })); }
   tpFmt(n) { return n == null ? '—' : (this.numUnit ? this.numUnit(n, '원') : Number(n).toLocaleString('ko-KR') + '원'); }
-  tpBlocks(r, c) {
-    const P = this.tpPeriod(), me = this.tsTeachers().find((t) => t.name === r.name); if (!me) return { secs: [] };
+  tpCard(name, P, c) {   /* 강사 성과 카드(묶음 7개) 한 곳 — 강사 성과 보조창(tpBlocks)과 직원 보조창 · 개별 페이지 '성과' 탭(stPerfBlocks)이 같이 부름 */
+    const me = this.tsTeachers().find((t) => t.name === name); if (!me) return { secs: [] };
     const A = this.teacherStats({ from: P.from, to: P.to, staff_id: me.id }).rows[0], B = this.teacherStats({ from: P.pFrom, to: P.pTo, staff_id: me.id }).rows[0];
     const n = (v, u) => (v == null ? '—' : v + (u || '')), pv = (a, b, u) => ({ sub: b == null || b === undefined ? '' : '지난달 ' + n(b, u) });
     const row = (k, a, b, u, extra) => Object.assign({ k, v: n(a, u) }, pv(a, b, u), extra || {});
@@ -6429,6 +6422,15 @@ class Component extends DCLogic {
       { title: '학부모 안내', rows: [{ k: '보고서 발송', v: '—' }, { k: '알림톡 발송', v: '—' }] },
       { title: '상담 · 등록', rows: [{ k: '맡은 상담', v: '—' }, { k: '신규문의 → 등록', v: '—' }] }], c) };
   }
+
+  // ── 직원 › 강사 성과(대표 261213, 기획서 10-직원-강사성과) — 읽기만 · 숫자는 계산(저장 없음). 계산 = teacher-stats.js(teacherStats 한 길) ──
+  //   왼쪽 = 강사 목록(이름순, 숫자 없음) · 오른쪽 = 줄을 누르면 보조창에 그 강사 카드(묶음 7개) · 위 기간 머리(‹ 달 ›)가 기간 · 추이 탭은 학생 수 · 매출 월별 선(6개월)
+  //   순위 · 정렬 · 좋음/나쁨 색 없음 — 상태 색은 '챙길 것'(미납)만. 각 숫자 옆 회색 글 = 그 사람 지난 기간 값(보조 글).
+  tpPeriod() { return this.tsMonthP(this.pmCur()); }
+  tpScope() { return this.meScope('teacher_stats.view'); }   /* 판단 한 곳 = me-extra.cjs meScope(모두 · 자기 것만 · 없음) */
+  tpTeachers() { const sc = this.tpScope(), me = this.meName(); return sc === '모두' ? this.tsTeachers() : sc === '자기 것만' ? this.tsTeachers().filter((t) => t.name === me) : []; }
+  srcData0() { const P = this.pmCur(); return this.tpTeachers().map((t) => ({ k0: t.id, name: t.name, status: '강사', f: { '과목': t.subj || '', '담당 반': this.clsOfTch(t.name).join(' · ') || '—', '달': P } })); }
+  tpBlocks(r, c) { return this.tpCard(r.name, this.tpPeriod(), c); }
   tpDash() {
     const T = this.tpTeachers(), M = 6, mons = (() => { const t = this.tsTrend(T[0] || { id: '', name: '' }, M); return t.map((x) => x.월); })();
     const rows = () => { const o = []; T.forEach((t) => this.tsTrend(t, M).forEach((x) => o.push({ 강사: t.name, 월: x.월, 학생: x.학생, 매출: x.매출 }))); return o; };
