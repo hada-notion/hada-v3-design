@@ -104,17 +104,30 @@ function screenCell(sid) {
   return { head, mid: `<code>${esc(mid)}</code>${dom}${M.ok ? "" : '<span class="bad">출처 검사 실패</span>'}`, view, parts: parts || '<span class="no">—</span>', hand: hand || '<span class="no">없음</span>', handN: c.hand.length };
 }
 
+// 보조창(대표 261213 "같은 학생이라도 신규문의·재원생·퇴원생이면 보조창이 다를 수 있음") — 메뉴 칸마다 따로: 명세 aside 선언 · 없으면 엔진 기본(명세 칸에서 자동) · 손글이면 블록 안
+const SHARE = {}; MENU.forEach(([, its], gi) => { if (gi) its.forEach((_, ii) => { const s = OWNER[gi + "," + ii]; if (s) SHARE[s] = (SHARE[s] || 0) + 1; }); });
+const ASW = chips(SHEETS["parts/aside-lib.js"] || []);
+function asideCell(sid) {
+  const file = FILE[sid], mid = file && MANOF[file], M = mid && MAN[mid], sp = M && M.sp, n = SHARE[sid] || 1;
+  const share = n > 1 ? `<span class="bad">메뉴별 선언 없음 — 같은 화면 ${n}칸이 한 보조창</span>` : "";
+  if (sp && sp.aside) { const a = sp.aside, ks = Object.keys(a).filter((k) => a[k] != null); return `<span class="vw">선언</span>${ASW}<span class="dm">${esc(ks.join(" · "))}</span>`; }
+  if (sp) return `<span class="lb">기본(명세 칸 ${(sp.cols || []).length}개에서 자동)</span>${ASW}${(sp.tabs || []).length ? '<span class="dm">탭 ' + esc(sp.tabs.join(" · ")) + "</span>" : ""}`;
+  const bl = (BLOCKOF[file] || []).concat(M ? classify(mid).hand.filter((x) => x.f.startsWith("menus/")).map((x) => x.f) : []);
+  if (bl.length) return `<span class="tag">손글</span><span class="dm">${esc(bl.join(" · "))} 안</span>${share}`;
+  if (M && M.man.base) return `<span class="lb">틀 ${esc(M.man.base)}의 보조창 자리</span>`;
+  return '<span class="no">—</span>';
+}
 let rows = "", nav = "", nHand = 0, nScreens = new Set();
 MENU.forEach(([g, its], gi) => {
   nav += `<a href="#m${gi}">${esc(g)}</a>`;
-  rows += `<tr class="g" id="m${gi}"><th colspan="6">${gi} · ${esc(g)}${gi === 0 ? ' <span class="sub">기준정보 — 칸마다 원래 자리 화면으로 가는 링크</span>' : ""}</th></tr>`;
+  rows += `<tr class="g" id="m${gi}"><th colspan="7">${gi} · ${esc(g)}${gi === 0 ? ' <span class="sub">기준정보 — 칸마다 원래 자리 화면으로 가는 링크</span>' : ""}</th></tr>`;
   its.forEach((it, ii) => {
     const sid = OWNER[gi + "," + ii], hide = it[2] && it[2].hide;
     const lab = `<td class="mn${hide ? " hid" : ""}">${esc(it[0])}${hide ? '<span class="sub">숨김</span>' : ""}</td>`;
-    if (!sid) { rows += `<tr>${lab}<td colspan="5" class="no">화면 없음</td></tr>`; return; }
-    if (gi === 0) { rows += `<tr class="lk">${lab}<td colspan="5"><span class="sub">링크 →</span> <a href="../app/${esc(sid)}.html">${esc(sid)}</a></td></tr>`; return; }
+    if (!sid) { rows += `<tr>${lab}<td colspan="6" class="no">화면 없음</td></tr>`; return; }
+    if (gi === 0) { rows += `<tr class="lk">${lab}<td colspan="6"><span class="sub">링크 →</span> <a href="../app/${esc(sid)}.html">${esc(sid)}</a></td></tr>`; return; }
     const c = screenCell(sid); nScreens.add(sid); if (c.handN) nHand++;
-    rows += `<tr${c.handN ? ' class="h"' : ""}>${lab}<td>${c.head}</td><td>${c.mid}</td><td>${c.view}</td><td>${c.parts}</td><td>${c.hand}</td></tr>`;
+    rows += `<tr${c.handN ? ' class="h"' : ""}>${lab}<td>${c.head}</td><td>${c.mid}</td><td>${c.view}</td><td>${asideCell(sid)}</td><td>${c.parts}</td><td>${c.hand}</td></tr>`;
   });
 });
 const orphan = Object.keys(MAN).filter((id) => !Object.values(MANOF).includes(id));
@@ -129,7 +142,7 @@ const html = `<!doctype html>
 body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.5 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 header{padding:16px;border-bottom:1px solid var(--ln)}h1{font-size:18px;margin:0 0 4px}p{margin:4px 0;color:var(--mut)}
 nav{position:sticky;top:0;background:var(--bg);padding:8px 16px;border-bottom:1px solid var(--ln);display:flex;flex-wrap:wrap;gap:4px 12px;z-index:2}nav a{color:var(--fg)}
-.wrap{overflow-x:auto;padding:0 16px 32px}table{border-collapse:collapse;width:100%;min-width:980px}
+.wrap{overflow-x:auto;padding:0 16px 32px}table{border-collapse:collapse;width:100%;min-width:1180px}
 td,th{border-bottom:1px solid var(--ln);padding:6px 8px;vertical-align:top;text-align:left}
 thead th{background:var(--g);font-weight:600}
 tr.g{scroll-margin-top:40px}tr.g th{background:var(--g);font-size:14px;padding-top:14px}
@@ -152,7 +165,7 @@ tr.h td:last-child{background:var(--hd)}
 ${orphan.length ? `<p>칸에 안 붙은 매니페스트: ${orphan.map((x) => "<code>" + esc(x) + "</code>").join(" ")}</p>` : ""}
 </header>
 <nav>${nav}</nav>
-<div class="wrap"><table><thead><tr><th>메뉴 칸</th><th>화면</th><th>매니페스트</th><th>보기(명세 값)</th><th>덧붙임 부품</th><th>손글</th></tr></thead><tbody>
+<div class="wrap"><table><thead><tr><th>메뉴 칸</th><th>화면</th><th>매니페스트</th><th>보기(명세 값)</th><th>보조창(이 메뉴)</th><th>덧붙임 부품</th><th>손글</th></tr></thead><tbody>
 ${rows}
 </tbody></table></div>
 </body></html>
