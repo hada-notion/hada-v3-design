@@ -12,8 +12,8 @@
   //   BR_FN = 지금 공용 함수가 있는 숫자만. 없는 숫자는 '—'(그 메뉴 세션이 계산을 공용 lib로 꺼내면 여기에 한 줄 더함).
   //   기록에 관 칸이 없으면 첫 운영 관 몫(2관 0 = 셀 기록이 없음). 서버 연결 때는 서버의 관 칸으로 셈.
   //   재원생 · 문의 = 공용 stuNamesBy('재원', { br }) · inquiryCount({ br }) — 빈 관 칸 = 첫 운영 관 몫 · 관 이름 = 약칭 규칙은 공용 안(학생 e91ee055f). 여기서 거르지 않음.
-  //   미납은 재무 함수(billUnpaidCount)에 관 인자가 없어 첫 운영 관 몫.
-  BR_FN() { return { '재원생': (r) => this.stuNamesBy('재원', { br: r.name }).length, '오늘 수업': (r) => this.todayLessonCount(r.name), '출결 이상': (r) => this.attIssueCount(r.name), '미납': (r, first) => (first ? this.billUnpaidCount() : 0), '문의': (r) => this.inquiryCount({ br: r.name }), '결재 대기': (r, first) => (first ? this.approvalPendingCount() : 0) }; }   /* 결재 대기 = leave-lib(휴가 신청에 관 칸이 없어 첫 관에만) */   /* 오늘 수업 · 출결 이상 = 공용 lesson-count.js(수업 화면과 같은 함수) — 관 = 그 클래스의 관(서버 classes.branch_id), 클래스에 관 값이 없으면 첫 운영 관 */
+  //   미납 = 재무 함수 billUnpaidCount(관) — 청구의 클래스가 속한 관. 결재 대기 = approvalPendingCount(관) — 휴가에 관 칸이 없어 첫 운영 관 몫(함수 안).
+  BR_FN() { return { '재원생': (r) => this.stuNamesBy('재원', { br: r.name }).length, '오늘 수업': (r) => this.todayLessonCount(r.name), '출결 이상': (r) => this.attIssueCount(r.name), '미납': (r) => this.billUnpaidCount(r.name), '문의': (r) => this.inquiryCount({ br: r.name }), '결재 대기': (r) => this.approvalPendingCount(r.name) }; }   /* 결재 대기 = leave-lib(휴가 신청에 관 칸이 없어 첫 관에만) */   /* 오늘 수업 · 출결 이상 = 공용 lesson-count.js(수업 화면과 같은 함수) — 관 = 그 클래스의 관(서버 classes.branch_id), 클래스에 관 값이 없으면 첫 운영 관 */
   brFirst() { return this.stuBrMain().k; }   /* 첫 운영 관 = 공용 정의 한 곳(val-lib stuBrMain, 261213 다른 눈) */
   brVal(r, m) { const F = this.BR_FN()[m]; if (!F) return '—'; return r ? F(r, (r.nid || r.name) === this.brFirst()) : 0; }
   brRows(data) { this.brSync(); const K = {}; this.PS().cols.forEach((c) => { K[c.name] = c.key; }); const f = (r) => { const o = { '관': r.name, '약칭': r[K['약칭']], '상태': r.status || '운영 중' }; ['오늘 수업', '재원생', '출결 이상', '미납', '결재 대기', '문의'].forEach((m) => { o[m] = this.brVal(r, m); }); return o; };

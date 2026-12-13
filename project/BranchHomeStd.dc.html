@@ -5647,8 +5647,8 @@ class Component extends DCLogic {
   // 확정 청구 저장(hada-v3-bill, 수강료 확정이 채움 — 서버 연결 때 = bills) 전체. 저장이 없으면 빈 목록
   billAll() { let o = null; try { o = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-bill')) || 'null'); } catch (e) { o = null; } return o && Array.isArray(o.L) ? o.L.slice() : []; }
   // 미납 = 화면 이름(billStView)이 '미납'인 청구(받은 돈이 모자란 부분 납부 포함 — 확정 그대로). 완납 · 취소는 뺌
-  billUnpaidList() { return this.billAll().filter((b) => this.billStView(b.st) === '미납'); }
-  billUnpaidCount() { return this.billUnpaidList().length; }
+  billUnpaidList(br) { const inBr = br && this.lcBrIs ? this.lcBrIs(br) : null; return this.billAll().filter((b) => this.billStView(b.st) === '미납' && (!inBr || inBr(b.cls))); }   /* br 주면 그 관 몫 = 청구의 클래스(cls)가 속한 관(lesson-count lcBrOf와 같은 규칙 — 클래스에 관 값이 없으면 첫 운영 관) */
+  billUnpaidCount(br) { return this.billUnpaidList(br).length; }
   // 남은 금액 = 청구액 − 받은 돈(0 아래로 안 감). 미납 합계 · 수강료 탭이 같이 씀
   billLeft(b) { return Math.max((Number(b && b.amt) || 0) - (Number(b && b.got) || 0), 0); }
 
@@ -5660,7 +5660,8 @@ class Component extends DCLogic {
     const ED = X.ed || {}, MV = X.mv || {}, del = X.del || {};
     return (X.add || []).filter((a) => a && !a.draft && !del[a.nid] && !del[a.name]).map((a) => { const k = a.nid || a.k0 || '', q = Object.assign({}, a, ED[k] || {}); if (MV[k]) q.status = MV[k]; return q; }); }
   // 결재 대기 건수 — 휴가 화면 안이면 지금 화면 줄(plData), 밖이면 저장(leaveAll). 운영 쪽 결재가 생기면 여기에 더함(같은 이름 하나)
-  approvalPendingCount() { const R = this.PS && this.PS().id === 'leave' && this.plData ? this.plData() : this.leaveAll(); return R.filter((x) => x && !x.draft && this.leavePending(x.status)).length; }
+  approvalPendingCount(br) { if (br && this.stuBrMain && String(br).trim() !== this.stuBrMain().name && (this.stuBrMain().of[String(br).trim()] || String(br).trim()) !== this.stuBrMain().name) return 0;   /* 휴가 신청 · 직원에 관 칸이 없어(서버 연결 때 관 칸으로) br 주면 첫 운영 관에만 셈 — 홈 관 현황이 하던 규칙을 이 한 곳으로 */
+    const R = this.PS && this.PS().id === 'leave' && this.plData ? this.plData() : this.leaveAll(); return R.filter((x) => x && !x.draft && this.leavePending(x.status)).length; }
 
   // ── 홈 › 관 현황 덧붙임(대표 261211 "관 전체로 고르면 종합 현황만") ──
   //   맨 위 = 관 전체 합계 숫자 6개, 아래 = 관마다 한 줄(관 이름 + 핵심 숫자). 줄을 누르면 보조창: 숫자마다 '그 관으로 전환 + 해당 화면' 이동. 관 추가(+) · 휴관(운영 중/휴관 탭) · 순서는 이 화면에서 받음(설정 › 학원정보는 지금 고른 관 한 곳의 입력 폼).
@@ -5676,8 +5677,8 @@ class Component extends DCLogic {
   //   BR_FN = 지금 공용 함수가 있는 숫자만. 없는 숫자는 '—'(그 메뉴 세션이 계산을 공용 lib로 꺼내면 여기에 한 줄 더함).
   //   기록에 관 칸이 없으면 첫 운영 관 몫(2관 0 = 셀 기록이 없음). 서버 연결 때는 서버의 관 칸으로 셈.
   //   재원생 · 문의 = 공용 stuNamesBy('재원', { br }) · inquiryCount({ br }) — 빈 관 칸 = 첫 운영 관 몫 · 관 이름 = 약칭 규칙은 공용 안(학생 e91ee055f). 여기서 거르지 않음.
-  //   미납은 재무 함수(billUnpaidCount)에 관 인자가 없어 첫 운영 관 몫.
-  BR_FN() { return { '재원생': (r) => this.stuNamesBy('재원', { br: r.name }).length, '오늘 수업': (r) => this.todayLessonCount(r.name), '출결 이상': (r) => this.attIssueCount(r.name), '미납': (r, first) => (first ? this.billUnpaidCount() : 0), '문의': (r) => this.inquiryCount({ br: r.name }), '결재 대기': (r, first) => (first ? this.approvalPendingCount() : 0) }; }   /* 결재 대기 = leave-lib(휴가 신청에 관 칸이 없어 첫 관에만) */   /* 오늘 수업 · 출결 이상 = 공용 lesson-count.js(수업 화면과 같은 함수) — 관 = 그 클래스의 관(서버 classes.branch_id), 클래스에 관 값이 없으면 첫 운영 관 */
+  //   미납 = 재무 함수 billUnpaidCount(관) — 청구의 클래스가 속한 관. 결재 대기 = approvalPendingCount(관) — 휴가에 관 칸이 없어 첫 운영 관 몫(함수 안).
+  BR_FN() { return { '재원생': (r) => this.stuNamesBy('재원', { br: r.name }).length, '오늘 수업': (r) => this.todayLessonCount(r.name), '출결 이상': (r) => this.attIssueCount(r.name), '미납': (r) => this.billUnpaidCount(r.name), '문의': (r) => this.inquiryCount({ br: r.name }), '결재 대기': (r) => this.approvalPendingCount(r.name) }; }   /* 결재 대기 = leave-lib(휴가 신청에 관 칸이 없어 첫 관에만) */   /* 오늘 수업 · 출결 이상 = 공용 lesson-count.js(수업 화면과 같은 함수) — 관 = 그 클래스의 관(서버 classes.branch_id), 클래스에 관 값이 없으면 첫 운영 관 */
   brFirst() { return this.stuBrMain().k; }   /* 첫 운영 관 = 공용 정의 한 곳(val-lib stuBrMain, 261213 다른 눈) */
   brVal(r, m) { const F = this.BR_FN()[m]; if (!F) return '—'; return r ? F(r, (r.nid || r.name) === this.brFirst()) : 0; }
   brRows(data) { this.brSync(); const K = {}; this.PS().cols.forEach((c) => { K[c.name] = c.key; }); const f = (r) => { const o = { '관': r.name, '약칭': r[K['약칭']], '상태': r.status || '운영 중' }; ['오늘 수업', '재원생', '출결 이상', '미납', '결재 대기', '문의'].forEach((m) => { o[m] = this.brVal(r, m); }); return o; };
