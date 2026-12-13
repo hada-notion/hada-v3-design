@@ -1,6 +1,6 @@
 {
  "note": "MaterialStd 화면 소스 = 값만. 부품 변형은 부품 쪽(<부품>.variants.json)이 선언. 조립기 tools/std/build-std.cjs · 선언 tools/menus/parts/core/options.json",
- "title": "자료 — 표준 표 페이지",
+ "title": "학습자료 — 표준 표 페이지",
  "menu": [
   5,
   5
