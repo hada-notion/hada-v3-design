@@ -75,7 +75,7 @@ function decideText(G) {
   }
   return L.join("\n") + "\n";
 }
-module.exports = { draft };
+module.exports = { draft, dE };
 if (require.main === module) {
   const { values, groups } = draft();
   for (const k of ["색", "글자", "굵기", "간격", "모서리"]) {
@@ -84,8 +84,8 @@ if (require.main === module) {
   }
   console.log(Object.entries(values.색).map(([n, v]) => n + " " + v).join(" | "));
   console.log(groups.색기둥끼리.map((c) => c.a + "~" + c.b + " ΔE" + c.d).join(" | "));
-  if (!process.argv.includes("--print")) { { const VP = path.join(__dirname, "values.json"); let keep = null; try { keep = JSON.parse(fs.readFileSync(VP, "utf8")).강조; } catch (e) {}   /* 강조 묶음(스킨)은 손으로 두는 칸 — 다시 만들어도 그대로 */
-      fs.writeFileSync(VP, JSON.stringify(Object.assign({ _설명: values._설명 }, keep ? { 강조: keep } : {}, values), null, 1) + "\n"); }
+  if (!process.argv.includes("--print")) { { const VP = path.join(__dirname, "values.json"); let keep = null, keepT = null; try { const J = JSON.parse(fs.readFileSync(VP, "utf8")); keep = J.강조; keepT = J.투명; } catch (e) {}   /* 강조(스킨) · 투명(오버레이 · 그림자) 묶음은 손으로 두는 칸 — 다시 만들어도 그대로 */
+      fs.writeFileSync(VP, JSON.stringify(Object.assign({ _설명: values._설명 }, keep ? { 강조: keep } : {}, keepT ? { 투명: keepT } : {}, values), null, 1) + "\n"); }
     const D = path.join(__dirname, "decide.txt");
     if (fs.existsSync(D) && !process.argv.includes("--decide")) console.log("decide.txt 있음 — 대표가 고치는 파일이라 덮지 않음(새로 만들려면 --decide)"); else { fs.writeFileSync(D, decideText(groups)); console.log("decide.txt 씀"); } }
 }

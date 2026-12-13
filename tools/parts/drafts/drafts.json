@@ -1,6 +1,32 @@
 {
  "_설명": "시안 목록(대표 261213 \"부품표에 최신 · 이전 · 시안 — 시안도 모아 놓으면 다 자산\") — 대표 확인 전 시안 HTML을 지우지 않고 모음. 줄 하나 = 시안 하나. 상태: 시안 · 채택 · 안 씀(정해지면 표지만 바꿈). 파일 = 이 폴더의 <날짜>-<이름>.html. build-viewer가 docs/parts/s/로 옮겨 시안 탭에 싣음",
  "items": [
-  { "id": "S-261213-badge-3kinds", "name": "칩·배지 목적별 3가지 - 옵션 칩 · 상태 표시 · 꼬리표", "date": "2026-12-13", "by": "화면 작업", "status": "채택", "file": "261213-badge-3kinds.html", "note": "대표 261213 '3가지로 확정, 상태 점은 사각으로' — 칩·배지 정리의 기준. 원래 자리: 가지 claude/funny-fermi-wdvfuf 140b06f drafts-inbox/" }
+  {
+   "id": "S-261213-badge-3kinds",
+   "name": "칩·배지 목적별 3가지 - 옵션 칩 · 상태 표시 · 꼬리표",
+   "date": "2026-12-13",
+   "by": "화면 작업",
+   "status": "채택",
+   "file": "261213-badge-3kinds.html",
+   "note": "대표 261213 '3가지로 확정, 상태 점은 사각으로' — 칩·배지 정리의 기준. 원래 자리: 가지 claude/funny-fermi-wdvfuf 140b06f drafts-inbox/"
+  },
+  {
+   "id": "S-261213-size-merge",
+   "name": "크기 값 묶음 앞뒤 - 글자 · 간격 · 모서리 ±0.5~1px 11개",
+   "date": "2026-12-13",
+   "by": "2-1 값·부품",
+   "status": "시안",
+   "file": "S-261213-size-merge/index.html",
+   "note": "대표 눈 확인용: 미룬 묶음 11개 앞/뒤 캡처(뒤 = 임시 사본에서만 값 바꿈). 추천 묶음 9 · 보류 2(글자 9→10 · 18→17). 캡처 그림은 tools/parts/drafts/S-261213-size-merge/ (보기 탭은 index.html만 실어 그림은 원본 폴더에서)"
+  },
+  {
+   "id": "S-261213-color-shift",
+   "name": "색 바뀜 앞뒤 - 값 층 2단계가 바꾼 색 23쌍 · 화면 4곳",
+   "date": "2026-12-13",
+   "by": "2-1 값·부품",
+   "status": "시안",
+   "file": "S-261213-color-shift/index.html",
+   "note": "대표 색 확인용(병합 길목): 옛 빌드 acbf374 vs value-step3 — 옛/새 견본 23쌍(전체 6,626곳) + 입구 · 재원생 · 운영일정 1440 앞/뒤"
+  }
  ]
 }

@@ -8,7 +8,8 @@
   "Library.dc.html": ["optGroup"],
   "TextbookStd.dc.html": ["optGroup"],
   "ProgramStd.dc.html": ["optGroup"],
-  "Progress.dc.html": ["optGroup"]
+  "Progress.dc.html": ["optGroup"],
+  "BaseColor.dc.html": ["colorPickInit"]
  },
  "why": {
   "Dash.dc.html renderVals": "틀 Full 기본 renderVals를 대시 render(dash-render.js)가 덮음",

@@ -13,7 +13,7 @@
 <style>
 /* ▼틀:css 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것 */
 /* ▼값:강조 원본 tools/parts/values/values.json 강조 · skin-css.cjs가 채움 — 여기서 고치지 말 것 */
-:root{--강조:#2F4FA8;--강조-연한바탕:#E8EDF8;--강조-누름:#2349A3;--강조-위글자:#FFFFFF}
+:root{--강조:#2F4FA8;--강조-연한바탕:#E8EDF8;--강조-누름:#083D92;--강조-위글자:#FFFFFF}
 /* ▲값:강조 */
 body{margin:0;overflow-x:hidden}
 html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
@@ -133,7 +133,7 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 </div>
 <div data-step="1" title="{{stepT}}" style="display:{{stepD}};margin-top:-8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#6B6962">{{stepT}}</div>
 <!-- ○자리:타이틀 — 탭 · 도구 줄은 각 화면이 채움 -->
-<style>.amr:hover,.amr:focus-visible{background:#F1F4FB!important;outline:none}</style><div style="display:flex;align-items:flex-end;gap:8px"><span style="flex:1;min-width:0"></span><div style="display:flex;align-items:center;padding-bottom:6px;flex:none"><!-- ▼부품:lk-btns 원본 tools/parts/lk-btns.html · tools/rebuild.cjs가 복사 — 여기서 고치지 말 것 -->
+<style>.amr:hover,.amr:focus-visible{background:var(--강조-연한바탕, #E8EDF8)!important;outline:none}</style><div style="display:flex;align-items:flex-end;gap:8px"><span style="flex:1;min-width:0"></span><div style="display:flex;align-items:center;padding-bottom:6px;flex:none"><!-- ▼부품:lk-btns 원본 tools/parts/lk-btns.html · tools/rebuild.cjs가 복사 — 여기서 고치지 말 것 -->
 <sc-for list="{{lkBtns}}" as="l" hint-placeholder-count="0"><button type="button" data-lk="{{l.label}}" class="amr" onClick="{{l.pick}}" title="{{l.tip}}" style="height:32px;box-sizing:border-box;margin-left:6px;padding:0 10px;border:0;border-radius:8px;background:transparent;font-family:inherit;font-size:13px;font-weight:500;color:#4A4842;cursor:pointer;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px">{{l.label}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;color:#6B6962"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button></sc-for>
 <!-- ▲부품:lk-btns --></div></div>
 <!-- ●자리:타이틀 -->
