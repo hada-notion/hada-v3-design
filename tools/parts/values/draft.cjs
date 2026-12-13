@@ -75,7 +75,7 @@ function decideText(G) {
   }
   return L.join("\n") + "\n";
 }
-module.exports = { draft };
+module.exports = { draft, dE };
 if (require.main === module) {
   const { values, groups } = draft();
   for (const k of ["색", "글자", "굵기", "간격", "모서리"]) {
