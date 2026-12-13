@@ -370,7 +370,7 @@
   vWin(n, rowH, ok) {
     const VO = 12;
     if (!ok || n <= 40 || typeof document === 'undefined' || !document.querySelector) { this._vw = null; return { on: false, s: 0, e: n, vTop: 0, vBot: 0 }; }
-    const b = document.querySelector('[data-tbxbox]'), hr = b && b.querySelector('.tbx-row'), hh = (hr && hr.offsetHeight) || 41;
+    const b = document.querySelector('[data-tbxbox]'), hr = b && b.querySelector('.tbx-row'), sm = b && b.querySelector('[data-sumtop]'), hh = ((hr && hr.offsetHeight) || 41) + ((sm && sm.offsetHeight) || 0);
     const top = b ? b.scrollTop : 0, h = (b && b.clientHeight) || (typeof window !== 'undefined' && window.innerHeight) || 900;
     const s = Math.max(0, Math.floor((top - hh) / rowH) - VO), e = Math.min(n, Math.max(s + 1, Math.ceil((top + h - hh) / rowH) + VO));
     this._vw = { s, e, n, rowH, hh, VO }; this.vListen();

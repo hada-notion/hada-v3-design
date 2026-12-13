@@ -29,7 +29,7 @@
     const sum = (m) => ({ src: 'br', agg: 'sum', col: m, where: { 상태: '운영 중' } });   /* 휴관 관은 합계에서 뺌 */
     return { periods: [], grid: { cols: 4, gap: 16, cardH: 'auto', max: 12 }, months: 6, groups: [], tabL: '한눈에', first: true, unit: '곳', src,
       kpi: KP.map((m) => ({ t: lb(m), u: U[m], now: m === '결재 대기' ? { src: 'ap', agg: 'sum', col: '결재 대기' } : sum(m), sub: '모든 관 합계', ink: undefined })),   /* 상태 색 = '챙길 것'(0 아닌 출결 · 미납 · 결재)만 — 겨루기 없음(순위 · 정렬 · 좋음/나쁨 색 없음) */
-      cards: [Object.assign({ id: 'b1', type: 'list', grp: 0, span: 4, t: '관별 현황', sub: '{n}곳 · 줄을 누르면 그 관의 화면으로 이동합니다', max: 12, none: '등록된 관이 없습니다', src: 'br' },
+      cards: [Object.assign({ id: 'b1', type: 'list', grp: 0, span: 4, viewAt: { n: 5, mode: 0 }, sumTop: true, t: '관별 현황', sub: '{n}곳 · 줄을 누르면 그 관의 화면으로 이동합니다', max: 12, none: '등록된 관이 없습니다', src: 'br' },
         { cols: [{ h: '관', w: 160, col: '관' }].concat(M.map((m) => ({ h: lb(m), w: 96, col: m }))) })   /* 목록 ↔ 표 전환(공용 목록 카드). 관 5개부터 표를 처음 보기로(기획서 1-4)는 목록 카드에 '처음 보기' 값이 생기면 — 보기 몫 */
         ] }; }
   brBlocks(r, c) { const K = {}; this.PS().cols.forEach((x) => { K[x.name] = x.key; }); const all = this.brRows(this.rows ? this.rows() : []), h = all.find((x) => this.rowKey(x) === this.rowKey(r)), bi = h ? h.i : 0;

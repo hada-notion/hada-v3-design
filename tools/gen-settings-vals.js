@@ -61,7 +61,7 @@
       v.frmOn = ci >= 0;
       v.headNote = ci < 0 ? '' : F.filter((f) => f[0] !== 'H' && f[6] !== 'tog' && f[0] !== 'kind' && f[0] !== 'photo' && String(saved[f[0]] || '').trim()).length + '개 채움';
       v.emptyOn = ci < 0; v.emptyText = '전체 관을 보고 있습니다. 위쪽 관 선택에서 관 하나를 고르면 그 관의 정보를 적습니다. 관 추가 · 순서 · 휴관은 전체 관 › 관 관리에서 합니다.';
-      v.footOn = true; v.footText = '고른 관 한 곳의 정보입니다. 다른 관은 위쪽 관 선택에서 바꿉니다. 관 추가 · 순서 · 휴관 처리는 전체 관 › 관 관리에서 합니다.';
+      v.footOn = ci >= 0; v.footText = '고른 관 한 곳의 정보입니다. 다른 관은 위쪽 관 선택에서 바꿉니다. 관 추가 · 순서 · 휴관 처리는 전체 관 › 관 관리에서 합니다.';
       v.setTitle = '학원정보'; v.crumbB = '학원정보';
     }
 
@@ -91,7 +91,7 @@
       Object.assign(v, this.frmVals({ title: (nm || '전체 관') + ' 환경 설정', sections: secs }, accent));
       v.frmOn = ci >= 0;
       v.emptyOn = ci < 0; v.emptyText = '전체 관을 보고 있습니다. 위쪽 관 선택에서 관 하나를 고르면 그 관의 환경 설정을 정합니다.';
-      v.footOn = true; v.footText = '고른 관 한 곳의 설정입니다. 바꾸면 바로 저장되고, 캘린더와 알림이 그 값을 따릅니다. 다른 관은 위쪽 관 선택에서 바꿉니다.';
+      v.footOn = ci >= 0; v.footText = '고른 관 한 곳의 설정입니다. 바꾸면 바로 저장되고, 캘린더와 알림이 그 값을 따릅니다. 다른 관은 위쪽 관 선택에서 바꿉니다.';
     }
 
     // 설정 › 알림톡은 공용 표 화면(NotifStd, tools/menus/settings/notif-extra.cjs)으로 옮김(대표 261213 직접 그린 곳 교체 3)

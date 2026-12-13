@@ -58,10 +58,13 @@
   "sections",
   "stChips",
   "strip",
+  "sumTop",
   "tabs",
   "tn",
   "unit",
   "view",
+  "viewAt",
+  "viewCols",
   "xcols"
  ],
  "addConfirm": [
@@ -350,5 +353,16 @@
   "color",
   "src",
   "state"
+ ],
+ "viewAt": [
+  "mode",
+  "n"
+ ],
+ "viewCols[]": [
+  "get",
+  "key",
+  "name",
+  "ph",
+  "type"
  ]
 }
