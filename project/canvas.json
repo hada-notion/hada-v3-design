@@ -164,7 +164,7 @@
       "x": 10000,
       "y": 3477
     },
-    "FormParts.dc.html": {
+    "C-P04a-form-parts.dc.html": {
       "h": 2150,
       "is_interactive": true,
       "page": "common-parts",
@@ -227,7 +227,7 @@
       "x": 2720,
       "y": 0
     },
-    "Tools.dc.html": {
+    "C-P04b-tools-parts.dc.html": {
       "h": 3720,
       "is_interactive": true,
       "page": "common-parts",
@@ -236,7 +236,7 @@
       "x": 6000,
       "y": 5747
     },
-    "TableParts.dc.html": {
+    "C-P04c-table-parts.dc.html": {
       "h": 1920,
       "is_interactive": true,
       "page": "common-parts",
@@ -339,9 +339,9 @@
     "States.dc.html",
     "Shell.dc.html",
     "C-P03b-aux-parts.dc.html",
-    "FormParts.dc.html",
-    "Tools.dc.html",
-    "TableParts.dc.html",
+    "C-P04a-form-parts.dc.html",
+    "C-P04b-tools-parts.dc.html",
+    "C-P04c-table-parts.dc.html",
     "CalParts.dc.html",
     "FeedParts.dc.html",
     "CardParts.dc.html",
