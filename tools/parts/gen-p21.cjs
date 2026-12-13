@@ -98,8 +98,9 @@ const rows = [
   ["manual[k][0]", "글", "'처음 쓰기'", "설정 › 매뉴얼 갈래 이름"],
   ["manual[k][1]", "글", "'M15 3h4a2 2 0…'", "매뉴얼 갈래 아이콘 path"],
 ];
-const s06 = specCard("06", `부품 원본 <code>tools/parts/p21-menu.json</code>(손으로 고침 · 고친 뒤 <code>node tools/rebuild.cjs</code>) 한 파일의 칸입니다. 이 장은 읽기만 하고 고치지 않음. 지금 판: 큰 메뉴 ${RAIL.length} · 칸 ${total - RAIL.length - MANUAL.length} · 매뉴얼 갈래 ${MANUAL.length}. 아이콘은 Feather 선만 · 색은 곁 글자색(이름으로).`, rows);
-const s07 = usesCard("07", "C-P21", "메뉴 이름 · 아이콘 한 곳 = p21-menu.json. 사이드(틀 원본 project/Full.dc.html 의 frSide) · 화면 이름표(build-app MENU21) · 설정 › 메뉴 · 권한 · 매뉴얼 · 모바일 메뉴 자리 검사가 이 파일을 읽음.");
+const tag = (k, h) => h.replace(/^<section /, `<section data-tail="${k}" `);   // 끝 카드 표지(tail-check.cjs가 셈 — sheet-tail.cjs와 같은 꼴)
+const s06 = tag("입력 값 규격", specCard("06", `부품 원본 <code>tools/parts/p21-menu.json</code>(손으로 고침 · 고친 뒤 <code>node tools/rebuild.cjs</code>) 한 파일의 칸입니다. 이 장은 읽기만 하고 고치지 않음. 지금 판: 큰 메뉴 ${RAIL.length} · 칸 ${total - RAIL.length - MANUAL.length} · 매뉴얼 갈래 ${MANUAL.length}. 아이콘은 Feather 선만 · 색은 곁 글자색(이름으로).`, rows));
+const s07 = tag("쓰는 곳", usesCard("07", "C-P21", "메뉴 이름 · 아이콘 한 곳 = p21-menu.json. 사이드(틀 원본 project/Full.dc.html 의 frSide) · 화면 이름표(build-app MENU21) · 설정 › 메뉴 · 권한 · 매뉴얼 · 모바일 메뉴 자리 검사가 이 파일을 읽음."));
 
 const H = parseInt(process.argv[3]) || 8000;
 fs.writeFileSync(process.argv[2], page({ title: "메뉴 아이콘 (실제 레일)", H,

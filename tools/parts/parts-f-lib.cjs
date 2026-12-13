@@ -60,12 +60,12 @@ ${o.css || ""}
 </style>
 ${o.helmet || ""}
 </helmet>
-<div style="width:1920px;box-sizing:border-box;padding:48px 60px 64px;background:${BG};color:${INK};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
+<div style="width:1440px;box-sizing:border-box;padding:48px 60px 64px;background:${BG};color:${INK};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:700">${esc(o.head)}</span><span style="font-size:14px;color:${SUB};line-height:1.7">${o.lead}</span></div>
 ${o.body}
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"${VAL.강조.강조}","options":["${VAL.강조.강조}"]},"$preview":{"width":1920,"height":${o.H}}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"${VAL.강조.강조}","options":["${VAL.강조.강조}"]},"$preview":{"width":1440,"height":${o.H}}}'>
 const VALS = ${JSON.stringify(o.vals).replace(/<\//g, "<\\/")};
 class Component extends DCLogic {
   renderVals() { return VALS; }

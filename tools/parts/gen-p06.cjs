@@ -174,12 +174,12 @@ ${CSS}
 </style>
 <script>${HADADOC}</script>
 </helmet>
-<div style="width:1920px;box-sizing:border-box;padding:48px 60px 64px;background:${C("회색-2")};color:${INK};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
+<div style="width:1440px;box-sizing:border-box;padding:48px 60px 64px;background:${C("회색-2")};color:${INK};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:700">C-P06 · 차트 · 피드 부품 (실제 부품 템플릿)</span><span style="font-size:14px;color:${SUB};line-height:1.7">앱이 피드 · 차트를 그리는 부품 원본 tools/parts/tpl/feed-view · chart-note · card-chart 를 생성기(gen-p06.cjs)가 읽어 예시 값으로 그린 장입니다 — 값은 엔진 feedView · fdCmVals · chartCard(chartfeed-lib.js)가 만드는 꼴 그대로. 손으로 그린 옛 판(피드 · 댓글)은 부품 보기 '이전' 탭. 템플릿이 바뀌면 생성기를 다시 돌리면 이 장이 따라옵니다.</span></div>
 ${cards.join("\n")}
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"${ACC}","options":["${ACC}"]},"$preview":{"width":1920,"height":${H}}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"${ACC}","options":["${ACC}"]},"$preview":{"width":1440,"height":${H}}}'>
 const VALS = ${JSON.stringify(VALS).replace(/<\//g, "<\\/")};
 class Component extends DCLogic {
   renderVals() { return VALS; }

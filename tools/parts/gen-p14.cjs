@@ -16,7 +16,7 @@ const P = {
 const ic = (d, s = 16, c = "currentColor", w = 1.8) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="${P[d]}"></path></svg>`;
 
 // 카드(TableParts 꼴)
-const card = (no, title, where, rule, body, span) => `<section style="${span ? "grid-column:1 / -1;" : "width:580px;"}box-sizing:border-box;background:#FFFFFF;border:1px solid ${LBD};border-radius:16px;padding:22px 24px 24px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:12px;font-weight:700;color:${A}">${no}</span><span style="font-size:17px;font-weight:700">${title}</span></div><div style="display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.7;color:#2E2D29"><div style="display:flex;gap:10px"><span style="width:44px;flex:none;font-weight:700;color:${G}">쓰는 곳</span><span style="flex:1">${where}</span></div><div style="display:flex;gap:10px"><span style="width:44px;flex:none;font-weight:700;color:${G}">규칙</span><span style="flex:1">${rule}</span></div></div>${body}</section>`;
+const card = (no, title, where, rule, body, span) => `<section style="${span ? "grid-column:1 / -1;" : "width:auto;"}box-sizing:border-box;background:#FFFFFF;border:1px solid ${LBD};border-radius:16px;padding:22px 24px 24px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:12px;font-weight:700;color:${A}">${no}</span><span style="font-size:17px;font-weight:700">${title}</span></div><div style="display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.7;color:#2E2D29"><div style="display:flex;gap:10px"><span style="width:44px;flex:none;font-weight:700;color:${G}">쓰는 곳</span><span style="flex:1">${where}</span></div><div style="display:flex;gap:10px"><span style="width:44px;flex:none;font-weight:700;color:${G}">규칙</span><span style="flex:1">${rule}</span></div></div>${body}</section>`;
 const ul = (items) => `<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.75;color:#2E2D29">${items.map((x) => `<li>${x}</li>`).join("")}</ul>`;
 const well = (inner, col) => `<div style="margin-top:4px;background:${BG};border-radius:12px;padding:16px;display:flex;${col ? "flex-direction:column;" : "flex-wrap:wrap;"}gap:16px;align-items:flex-start">${inner}</div>`;
 const st = (name, inner, w) => `<div style="display:flex;flex-direction:column;gap:6px;${w ? `width:${w}px;` : ""}min-width:0"><span style="font-size:12px;font-weight:700;color:#2E2D29">${name}</span>${inner}</div>`;
@@ -298,9 +298,9 @@ const tl = T.tail({ id: "C-P14", no: ["13", "14"], title: "학생 추가 보조�
     ["errOn · errT · hintOn · hintT", "참거짓 · 글", "errT: '날짜 모양이 아닙니다'", "칸 아래 빨강 오류 글 · 파랑 안내 글(문의 일시 기본 안내). 판정은 nwBlur → errOf(kind, 값)"],
   ] });
 
-const body = `<div style="width:1920px;box-sizing:border-box;padding:48px 60px 64px;background:${BG};color:${INK};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
+const body = `<div style="width:1440px;box-sizing:border-box;padding:48px 60px 64px;background:${BG};color:${INK};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:700">C-P14 · 학생 추가 부품 — 이름 · 칩 · 연락처 · 생년월일 · 저장</span><span style="font-size:14px;color:${G};line-height:1.7">학생 > 학생 > "+ 학생 추가"의 오른쪽 보조창과 표의 새 줄에 쓰는 부품. 입력 기본 모양은 C-P04a(FormParts), 보조창 틀은 C-P03b, 표 규칙은 C-P04(TableParts), 토스트·연결 끊김은 C-P13. 팝오버·메뉴는 z-index 100, 전체 덮개는 200. 예시 데이터만 씁니다.</span></div>
-<div style="display:grid;grid-template-columns:repeat(3,580px);gap:30px;align-items:start">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;align-items:start">
 ${[c01, c02, c03, c04, c05, c06, c07, c08, c09, c10, c11].join("\n")}
 ${c12}
 ${tl}
@@ -324,7 +324,7 @@ ${PL_CSS}</style>
 </helmet>
 ${body}
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2F4FA8","options":["#2F4FA8"]},"$preview":{"width":1920,"height":${process.argv[3] || 4200}}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2F4FA8","options":["#2F4FA8"]},"$preview":{"width":1440,"height":${process.argv[3] || 4200}}}'>
 class Component extends DCLogic {
   renderVals() { return {}; }
 }

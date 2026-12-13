@@ -73,12 +73,12 @@ ${frameCss().replace(/body\{margin:0;overflow-x:hidden\}\n?/, "body{margin:0}\n"
 button,input,select,textarea{font-family:inherit}
 </style>
 </helmet>
-<div style="width:1920px;box-sizing:border-box;padding:48px 60px 64px;background:${C("회색-1.2")};color:${C("회색-9")};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
+<div style="width:1440px;box-sizing:border-box;padding:48px 60px 64px;background:${C("회색-1.2")};color:${C("회색-9")};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:700">${o.head}</span><span style="font-size:14px;color:${SUB};line-height:1.7">${o.sub}</span></div>
 ${o.secs.join("\n")}
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":${H}}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":${H}}}'>
 const VALS = ${JSON.stringify(o.vals || {}).replace(/<\//g, "<\\/")};
 class Component extends DCLogic {
   renderVals() { return VALS; }

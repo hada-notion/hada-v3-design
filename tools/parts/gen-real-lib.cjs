@@ -54,12 +54,12 @@ button,input,select,textarea{font-family:inherit}
 ${o.css || ""}
 </style>
 </helmet>
-<div style="width:1920px;box-sizing:border-box;padding:48px 60px 64px;background:${OFFW};color:${INK};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
+<div style="width:1440px;box-sizing:border-box;padding:48px 60px 64px;background:${OFFW};color:${INK};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:700">${esc(o.title)}</span><span style="font-size:14px;color:${SUB};line-height:1.7">${o.lead}</span></div>
 ${o.body}
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":${o.H}}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":${o.H}}}'>
 class Component extends DCLogic {
   renderVals() { return {}; }
 }

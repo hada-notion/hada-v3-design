@@ -284,7 +284,7 @@ const where = (() => {
   const groups = []; for (const k of Object.keys(SRC)) { const key = SRC[k].join(","); const g = groups.find((x) => x.key === key); if (g) g.libs.push(k); else groups.push({ key, libs: [k], ids: SRC[k] }); }
   const rowsHtml = groups.map((g) => `<div style="display:flex;gap:12px;padding:8px 0;border-top:1px solid ${C("회색-2")}"><span style="width:230px;flex:none;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:${C("회색-7")};line-height:1.8">${g.libs.map((k) => "parts/" + k).join("<br>")}</span><span style="width:60px;flex:none;font-size:12px;color:${C("회색-6")}">${g.ids.length}개 화면</span><span style="flex:1;line-height:1.9">${chips(g.ids)}</span></div>`).join("");
   const perCard = CARDS.map((c) => `<div style="display:flex;gap:12px;padding:6px 0;border-top:1px solid ${C("회색-2")};font-size:12px;line-height:1.6"><span style="width:26px;flex:none;font-weight:700;color:${ACC}">${c.no}</span><span style="width:210px;flex:none;font-weight:700">${c.title.replace(/\s*\(.*$/, "")}</span><span style="flex:1;font-family:ui-monospace,Consolas,monospace;color:${C("회색-7")};word-break:break-all">${c.src}</span><span style="width:84px;flex:none;color:${c.meta === "옛그림" ? C("주황-7") : C("초록-6")};font-weight:700">${c.meta === "옛그림" ? "앱에 아직 없음" : "앱 부품"}</span></div>`).join("");
-  return card("15", "쓰는 곳", 1800, "sheet-parts.json C-P04a 줄 = " + SP.map((x) => `<b>${x}</b>`).join(" · ") + " — 부품 보기가 rebuild --where 출처 표로 화면 이름을 붙임", "화면이 이 부품을 부르는 줄 수는 화면마다 다름. 아래 화면 목록은 이 장을 만들 때 rebuild --where 출처 표에서 센 것(블록 줄이 있는 화면).", "tools/parts/sheet-parts.json · tools/rebuild.cjs --where <화면>",
+  return card("15", "쓰는 곳", 1320, "sheet-parts.json C-P04a 줄 = " + SP.map((x) => `<b>${x}</b>`).join(" · ") + " — 부품 보기가 rebuild --where 출처 표로 화면 이름을 붙임", "화면이 이 부품을 부르는 줄 수는 화면마다 다름. 아래 화면 목록은 이 장을 만들 때 rebuild --where 출처 표에서 센 것(블록 줄이 있는 화면).", "tools/parts/sheet-parts.json · tools/rebuild.cjs --where <화면>",
     `<div style="display:flex;flex-direction:column;margin-top:4px"><span style="font-size:13px;font-weight:700;margin:4px 0">이 부품을 품은 화면(매니페스트 ${MAN.length}개 가운데)</span>${rowsHtml}<span style="font-size:13px;font-weight:700;margin:14px 0 4px">이 장의 카드별 부품 원본</span>${perCard}</div>`, "끝");
 })();
 
@@ -319,7 +319,7 @@ const specCard = (() => {
     const samples = USED.filter(([k]) => keys.includes(k)).map(([, v]) => v);
     const rows = names.map((n) => { let ex; for (const s of samples) { const x = getPath(s, n); if (x !== undefined && (ex === undefined || ex === "" || ex === false || (Array.isArray(ex) && !ex.length))) ex = x; if (ex !== undefined && ex !== "" && ex !== false) break; } const last = n.split(".").pop().replace("[]", ""); return [mono(n), typeOf(ex) || "—", esc(prevOf(ex)), MEAN[last] || "엔진이 채우는 모양 · 눌림 값"]; });
     return T2(title + " · 값 " + names.length + "개", rows); });
-  return card("16", "입력 값 규격", 1800, "이 장의 모든 카드 — 부품 함수가 받는 값 + 템플릿이 읽는 값 이름(템플릿에서 {{이름}}을 읽어 표를 채움)", "표 = 이름 · 형 · 예 · 뜻. 이름의 [] 는 목록 한 칸, 점은 그 안의 값. '예'는 이 장이 넣은 예시, 비어 있으면 이 장의 예시에서 안 쓴 값(다른 상태에서 켜짐). 색은 값 이름(values.json)으로 넣고 장에는 hex를 새로 쓰지 않음.", "tools/menus/parts/field-lib.js · val-lib.js · opt-lib.js · tools/parts/form-methods.js · tools/parts/tpl/*.html",
+  return card("16", "입력 값 규격", 1320, "이 장의 모든 카드 — 부품 함수가 받는 값 + 템플릿이 읽는 값 이름(템플릿에서 {{이름}}을 읽어 표를 채움)", "표 = 이름 · 형 · 예 · 뜻. 이름의 [] 는 목록 한 칸, 점은 그 안의 값. '예'는 이 장이 넣은 예시, 비어 있으면 이 장의 예시에서 안 쓴 값(다른 상태에서 켜짐). 색은 값 이름(values.json)으로 넣고 장에는 hex를 새로 쓰지 않음.", "tools/menus/parts/field-lib.js · val-lib.js · opt-lib.js · tools/parts/form-methods.js · tools/parts/tpl/*.html",
     `<div style="display:flex;flex-direction:column;gap:18px;margin-top:4px"><span style="font-size:14px;font-weight:700">부품 함수가 받는 값</span><div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">${fnTables.join("")}</div><span style="font-size:14px;font-weight:700;margin-top:6px">템플릿이 읽는 값 이름(자동)</span><div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">${tplTables.join("")}</div></div>`, "끝");
 })();
 
@@ -347,14 +347,14 @@ button,input,select,textarea{font-family:inherit}
 ${cbCss}
 </style>
 </helmet>
-<div style="width:1920px;box-sizing:border-box;padding:48px 60px 64px;background:${C("회색-1.2")};color:${C("회색-9")};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
+<div style="width:1440px;box-sizing:border-box;padding:48px 60px 64px;background:${C("회색-1.2")};color:${C("회색-9")};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:700">C-P04a · 입력 · 표 부품 (실제 부품)</span><span style="font-size:14px;color:${C("회색-6")};line-height:1.7">앱이 입력 칸 · 단추 · 칩 · 표를 그리는 부품 원본(확인 창 · 표 · 보조창 템플릿과 엔진 fieldMake · valMake)을 생성기(gen-p04a.cjs)가 읽어 예시 값으로 그린 장입니다. 앱에 아직 없는 그림은 '앱에 아직 없음' 표지를 달고 옛 손그림 그대로 싣습니다 — 손으로 그린 옛 판은 부품 보기 '이전' 탭(project/FormParts.dc.html). 템플릿이 바뀌면 생성기를 다시 돌리면 이 장이 따라옵니다.</span></div>
 <div style="display:flex;flex-wrap:wrap;gap:30px;align-items:flex-start">
 ${cardsHtml}
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"${ACC}","options":["${ACC}"]},"$preview":{"width":1920,"height":${H}}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"${ACC}","options":["${ACC}"]},"$preview":{"width":1440,"height":${H}}}'>
 const VALS = ${JSON.stringify(VALS).replace(/<\//g, "<\\/")};
 class Component extends DCLogic {
   renderVals() { return VALS; }

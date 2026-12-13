@@ -448,14 +448,14 @@ ${APPCSS}
 ${FORCE}
 </style>
 </helmet>
-<div style="width:1920px;box-sizing:border-box;padding:48px 60px 64px;background:${BG};color:${INK};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
+<div style="width:1440px;box-sizing:border-box;padding:48px 60px 64px;background:${BG};color:${INK};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:700">C-P04c · 공용 표 부품 — 열 · 체크박스 · 너비 · 순서 (실제 부품)</span><span style="font-size:14px;color:${G};line-height:1.7">앱 표를 그리는 부품 원본 tools/parts/tpl/table-grid.html 과 표 엔진(tools/menus/parts/grid-lib.js)이 만드는 값 그대로 생성기(gen-p04c.cjs)가 그린 장입니다 — 손으로 그린 옛 판은 부품 보기 '이전' 탭. 모든 공용 표가 같은 규칙을 씁니다. 도구 줄 팝오버와 저장·초기화 규칙은 C-P04b, 입력·표 기본 모양은 C-P04a, 표 보기(카드 · 캘린더 · 체크)는 C-P37. 예시 학생 이름은 모두 예시입니다.</span></div>
-<div style="display:grid;grid-template-columns:repeat(3,580px);gap:30px;align-items:start">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;align-items:start">
 ${cards}
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2F4FA8","options":["#2F4FA8"]},"$preview":{"width":1920,"height":${H}}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2F4FA8","options":["#2F4FA8"]},"$preview":{"width":1440,"height":${H}}}'>
 const VALS = ${JSON.stringify(VALS).replace(/<\//g, "<\\/")};
 class Component extends DCLogic {
   renderVals() { return VALS; }

@@ -34,7 +34,7 @@ const usesOf = (id) => {
 const tbl = (head, rows, w0 = 190) => `<div style="border:1px solid ${LINE};border-radius:8px;overflow:hidden;background:${WHITE}"><div style="display:flex;background:${WELL};font-size:12px;font-weight:700;color:${BODY}">${head.map((h, i) => `<span style="${i ? "flex:1" : "width:" + w0 + "px;flex:none"};padding:6px 10px">${esc(h)}</span>`).join("")}</div>${rows.map((r) => `<div style="display:flex;border-top:1px solid ${LINE};font-size:12px">${r.map((c, i) => `<span style="${i ? "flex:1;color:" + SUB : "width:" + w0 + "px;flex:none;font-family:ui-monospace,Consolas,monospace;color:" + C("회색-8")};padding:5px 10px;word-break:break-all;line-height:1.55">${esc(c)}</span>`).join("")}</div>`).join("")}</div>`;
 const NA = `<span style="display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:4px;background:${C("주황-2")};color:${C("주황-7")};font-size:11px;font-weight:700">앱에 아직 없음</span>`;
 const section = (no, title, body, where, extra, flag) => `<section style="width:100%;box-sizing:border-box;background:${WHITE};border:1px solid ${LINE};border-radius:16px;padding:24px 28px;display:flex;flex-direction:column;gap:16px"><div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:13px;font-weight:700;color:${ACC}">${no}</span><span style="font-size:17px;font-weight:700">${title}</span>${flag ? NA : ""}</div>
-<div style="display:flex;gap:32px;align-items:flex-start"><div style="flex:none;background:${WELL};border-radius:12px;padding:16px;box-sizing:border-box;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;max-width:1120px">${body}</div>
+<div style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start"><div style="flex:none;max-width:100%;background:${WELL};border-radius:12px;padding:16px;box-sizing:border-box;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;max-width:1120px">${body}</div>
 <div style="flex:1;min-width:340px;display:flex;flex-direction:column;gap:12px"><div style="font-size:13px;line-height:1.7;color:${C("회색-8")}"><b>쓰는 곳</b> · ${where}</div>${extra || ""}</div></div></section>`;
 // 입력 값 규격 표는 칸 4개(이름 · 형 · 예 · 뜻) — 이름 칸만 고정 폭
 const spec4 = (rows) => { const w = [190, 70, 210]; return `<div style="border:1px solid ${LINE};border-radius:8px;overflow:hidden;background:${WHITE}"><div style="display:flex;background:${WELL};font-size:12px;font-weight:700;color:${BODY}">${["이름", "형", "예", "뜻"].map((h, i) => `<span style="${i < 3 ? "width:" + w[i] + "px;flex:none" : "flex:1"};padding:6px 10px">${h}</span>`).join("")}</div>${rows.map((r) => `<div style="display:flex;border-top:1px solid ${LINE};font-size:12px">${r.map((c, i) => `<span style="${i < 3 ? "width:" + w[i] + "px;flex:none" : "flex:1"};padding:5px 10px;word-break:break-all;line-height:1.55;${i === 0 ? "font-family:ui-monospace,Consolas,monospace;color:" + C("회색-8") : "color:" + SUB}">${esc(c)}</span>`).join("")}</div>`).join("")}</div>`; };
@@ -61,12 +61,12 @@ html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
 button,input,select,textarea{font-family:inherit}
 </style>
 </helmet>
-<div style="width:${o.w || 1920}px;box-sizing:border-box;padding:48px 60px 64px;background:${WHITE};color:${INK};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
+<div style="width:${o.w || 1440}px;box-sizing:border-box;padding:48px 60px 64px;background:${WHITE};color:${INK};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:700">${o.head}</span><span style="font-size:14px;color:${SUB};line-height:1.7">${o.sub}</span></div>
 ${o.body}
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":${o.w || 1920},"height":${o.h}}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":${o.w || 1440},"height":${o.h}}}'>
 const VALS = ${JSON.stringify(o.vals || {}).replace(/<\//g, "<\\/")};
 class Component extends DCLogic {
   renderVals() { return VALS; }

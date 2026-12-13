@@ -139,7 +139,7 @@ const tag = (t, bg, ink) => `<span style="display:inline-flex;align-items:center
 const noApp = (what, n) => { NOAPP += n; return `<div style="display:flex;align-items:center;gap:8px">${tag("앱에 아직 없음 · 옛 그림 그대로", C("주황-2"), C("주황-7"))}<span style="font-size:12px;color:${SUB};line-height:1.6">${what}</span></div>`; };
 const ul = (items) => `<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.75;color:${C("회색-8")}">${items.map((x) => `<li>${x}</li>`).join("")}</ul>`;
 const stage = (items, o = {}) => `<div style="background:${C("회색-1.2")};border-radius:12px;padding:16px;display:flex;flex-wrap:wrap;gap:${o.gap || 24}px;align-items:flex-start;min-width:0;${o.col ? "flex-direction:column;" : ""}">${items.map(([label, html, w]) => `<div style="display:flex;flex-direction:column;gap:6px;min-width:0;${w ? `width:${w}px;` : ""}"><span style="font-size:12px;font-weight:700;color:${C("회색-8")}">${label}</span>${html}</div>`).join("")}</div>`;
-const section = (no, title, bullets, body, o = {}) => `<section style="width:100%;box-sizing:border-box;background:${WHITE};border:1px solid ${C("회색-2.2")};border-radius:16px;padding:24px 28px;display:flex;flex-direction:column;gap:16px"><div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:13px;font-weight:700;color:${ACC}">${no}</span><span style="font-size:17px;font-weight:700">${title}</span></div><div style="display:flex;gap:32px;align-items:flex-start"><div style="width:${o.lw || 460}px;flex:none;display:flex;flex-direction:column;gap:10px">${ul(bullets)}${o.src ? `<div style="font-size:12px;line-height:1.7;color:${SUB}"><b>그리는 원본</b> · ${o.src}</div>` : ""}</div><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">${body}</div></div></section>`;
+const section = (no, title, bullets, body, o = {}) => `<section style="width:100%;box-sizing:border-box;background:${WHITE};border:1px solid ${C("회색-2.2")};border-radius:16px;padding:24px 28px;display:flex;flex-direction:column;gap:16px"><div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:13px;font-weight:700;color:${ACC}">${no}</span><span style="font-size:17px;font-weight:700">${title}</span></div><div style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start"><div style="width:${o.lw || 460}px;flex:none;display:flex;flex-direction:column;gap:10px">${ul(bullets)}${o.src ? `<div style="font-size:12px;line-height:1.7;color:${SUB}"><b>그리는 원본</b> · ${o.src}</div>` : ""}</div><div style="flex:1 1 100%;min-width:0;display:flex;flex-direction:column;gap:12px">${body}</div></div></section>`;
 
 // ── 카드 01 검색 ──
 const c01 = section("01", "검색 — 돋보기가 그 자리에서 칸으로 펼쳐진다", [
@@ -324,12 +324,12 @@ html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
 button,input,select,textarea{font-family:inherit}
 </style>
 </helmet>
-<div style="width:1920px;box-sizing:border-box;padding:48px 60px 64px;background:${C("회색-1.2")};color:${INK};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
+<div style="width:1440px;box-sizing:border-box;padding:48px 60px 64px;background:${C("회색-1.2")};color:${INK};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:700">C-P04b · 도구 팝오버 부품 — 검색 · 필터 · 정렬 · 눈 · 묶음 · 보기 + 저장 · 초기화 (실제 부품)</span><span style="font-size:14px;color:${SUB};line-height:1.7">헤드 오른쪽 도구 줄과 설정 줄을 눌렀을 때 열리는 모양. 앱 마크업(엔진 core/02-markup · title-row.html)을 생성기(gen-p04b.cjs)가 읽어 예시 값으로 그린 장입니다 — 값은 엔진 core/06-js 가 만듭니다. 모든 화면이 같은 순서 · 같은 규칙을 씁니다.<br>필터 · 정렬 · 묶음 · 눈은 바꾼 뒤 저장하지 않으면 해당 도구 단추가 주황으로 바뀌고 설정 줄 맨 앞에 [초기화] [저장]이 나옵니다. 보기 방식 팝오버는 C-P43, 앱에 아직 없는 그림 ${NOAPP}칸(검색 2 · 필터 2 · 캘린더 눈 1)은 '앱에 아직 없음' 표지를 달고 옛 손그림 그대로 싣습니다(손으로 그린 옛 판은 부품 보기 '이전' 탭). 템플릿이 바뀌면 생성기를 다시 돌릴 것.</span></div>
 ${cardsHtml}
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"${ACC}","options":["${ACC}"]},"$preview":{"width":1920,"height":${H}}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"${ACC}","options":["${ACC}"]},"$preview":{"width":1440,"height":${H}}}'>
 const VALS = ${JSON.stringify(VALS).replace(/<\//g, "<\\/")};
 class Component extends DCLogic {
   renderVals() { return VALS; }
