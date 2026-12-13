@@ -1,6 +1,6 @@
   // ── 재무 › 재무일정 덧붙임(대표 261213 "메뉴마다 캘린더 하나") — 보기 전용 캘린더 · 바탕 = 운영 › 운영일정과 같은 캘린더 부품(ops/sched-block.js) + 합치기(cal.merge) 출처 셋.
   //   이 화면은 자기 줄이 없음(schData 비움). 출처 = 이미 있는 재무 저장을 읽기만: 청구서(hada-v3-bill) · 결제(화면 저장 paystd) · 비용(화면 저장 coststd). 새 저장 키 없음.
-  //   칩 = 결제일(청구서: 완납 = 결제 받은 날 · 미납 = 청구일 — 청구서에 납부 기한 칸이 없음) / 수입(결제 줄: 결제 완료 · 환불, 취소는 뺌) / 지출(비용 줄: 지출 · 정기 비용).
+  //   칩 = 결제일(청구서: 미납 = 청구일에 '납부 전' — 청구서에 납부 기한 칸이 없음) / 수입(결제 줄: 결제 완료 · 환불, 취소는 뺌) / 지출(비용 줄: 지출 · 정기 비용).
   //   금액 = 재무 메뉴와 같은 권한 키(hadaRole.perm('재무', 청구서 · 결제 · 비용)): 보기 이상이면 줄 글에 금액 · 안 보임이면 그 출처 줄을 안 줌(새 권한 키 없음). 합 · 이익 집계는 공용 함수가 없어 '—'(손익은 재무 › 손익).
   //   줄을 누르면 안내창 → 원본 메뉴(청구서 · 결제 · 비용)로 가는 단추(기존 go · menu 꼴). 손익(dash) · 수강료(fee)는 건드리지 않음.
   fsPerm(menu) { try { return window.hadaRole ? window.hadaRole.perm('재무', menu) : 2; } catch (e) { return 2; } }
@@ -8,10 +8,10 @@
   fsPd(t) { const m = /^(\d{4})[.-](\d{1,2})[.-](\d{1,2})/.exec(t || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
   fsNum(v) { return Number(String(v == null ? '' : v).replace(/[^0-9-]/g, '')) || 0; }
   schData() { return []; }   /* 이 화면은 자기 일정 줄이 없음 — 보이는 줄은 모두 합치기 출처 */
-  calSrc_결제일() {   /* 청구서(저장 hada-v3-bill의 줄: name · cls · mon · amt · st · paid · at) — 완납 = 결제 받은 날(paid) · 미납(확정) = 청구일(at) · 취소 · 확정 전은 뺌 · 원본 = 재무 › 청구서 */
+  calSrc_결제일() {   /* 청구서(저장 hada-v3-bill의 줄: name · cls · mon · amt · st · at) — 아직 안 낸 청구(미납 = 확정)만, 청구일에 '납부 전'(청구서에 납부 기한 칸이 없음). 결제 받은 날은 수입 칩(결제 줄) 한 곳 — 줄 하나는 한 칩 · 원본 = 재무 › 청구서 */
     if (this.fsPerm('청구서') < 1) return []; const out = [];
-    this.billAll().forEach((b) => { if (!b || !b.name) return; const paid = b.st === '완납', d0 = this.fsPd(paid ? b.paid : b.at); if (!d0 || (!paid && b.st !== '확정')) return;
-      out.push({ t: b.name + (paid ? ' 결제 · ' : ' 납부 전 · ') + this.fsW(b.amt), d0, d1: null, s: null, e: null, key: b.id, who: '', scope: { 학생: [b.name] }, imp: !paid, sb: paid ? '결제 받음' : '납부 전' }); });
+    this.billAll().forEach((b) => { if (!b || !b.name || b.st !== '확정') return; const d0 = this.fsPd(b.at); if (!d0) return;
+      out.push({ t: b.name + ' 납부 전 · ' + this.fsW(b.amt), d0, d1: null, s: null, e: null, key: b.id, who: '', scope: { 학생: [b.name] }, imp: true, sb: '납부 전' }); });
     return out; }
   calSrc_수입() {   /* 결제 줄(화면 저장 paystd — 종류 결제 완료 · 환불 · 취소) — 결제일 기준 · 취소는 뺌 · 환불은 음수 금액 · 원본 = 재무 › 결제 */
     if (this.fsPerm('결제') < 1) return []; const out = [];
