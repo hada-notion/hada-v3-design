@@ -7004,7 +7004,7 @@ class Component extends DCLogic {
     if (!line || !line.k || !line.tch) return undefined; const tm = (v) => { const a = String(v || '').split(':'); return (parseInt(a[0], 10) || 0) * 60 + (parseInt(a[1], 10) || 0); }, dt = (v) => String(v || '').replace(/\./g, '-');
     const same = this.ttL().filter((y) => y.k !== line.k && y.day === line.day && y.tch === line.tch && tm(y.s) < tm(line.e) && tm(line.s) < tm(y.e) && (!y.to || !line.from || dt(y.to) >= dt(line.from)) && (!line.to || !y.from || dt(line.to) >= dt(y.from)));
     if (!same.length) return undefined;
-    return { t: '강사가 겹칩니다', lines: same.map((y) => ({ t: this.clsNm(y.cls) + ' · ' + y.day + ' ' + y.s + '–' + y.e, s: '같은 시간 같은 강사(' + line.tch + ')', dot: '#9B2C20' })), note: '막지는 않습니다 — 한 쪽의 강사나 시간을 바꾸세요' }; }
+    return { t: '강사가 겹칩니다', lines: same.map((y) => ({ t: this.clsNm(y.cls) + ' · ' + y.day + ' ' + y.s + '–' + y.e, s: '같은 시간 같은 강사(' + line.tch + ')', dot: this.optBy('빨강').dot })), note: '막지는 않습니다 — 한 쪽의 강사나 시간을 바꾸세요' }; }
   // 적용 기간이 거꾸로면 저장 전에 막음 — 서버 거절(판 68 timetables 끝 < 시작)과 같은 규칙 · 같은 문구
   ttBackward(from, to) { const d = (v) => { const x = String(v || '').replace(/[^0-9]/g, ''); return x.length === 8 ? x : ''; };   /* 2026-03-01 · 2026.03.01 · 20260301 모두 같은 꼴로 */ return !!(d(from) && d(to) && d(to) < d(from)); }
   ceRule(r, k, a, v) { if (a !== '적용 시작' && a !== '적용 끝') return ''; const C = {}; this.PS().cols.forEach((c) => { C[c.name] = c.key; }); const fr = a === '적용 시작' ? v : (r && r[C['적용 시작']]), to = a === '적용 끝' ? v : (r && r[C['적용 끝']]); return this.ttBackward(fr, to) ? '적용 기간이 거꾸로' : ''; }
@@ -7051,7 +7051,7 @@ class Component extends DCLogic {
     if (!line || !line.k || !line.room) return undefined; const tm = (v) => { const a = String(v || '').split(':'); return (parseInt(a[0], 10) || 0) * 60 + (parseInt(a[1], 10) || 0); }, dt = (v) => String(v || '').replace(/\./g, '-');
     const same = this.ttL().filter((y) => y.k !== line.k && y.day === line.day && (y.rid && line.rid ? y.rid === line.rid : y.room === line.room) && tm(y.s) < tm(line.e) && tm(line.s) < tm(y.e) && (!y.to || !line.from || dt(y.to) >= dt(line.from)) && (!line.to || !y.from || dt(line.to) >= dt(y.from)));
     if (!same.length) return undefined;
-    return { t: '강의실이 겹칩니다', lines: same.map((y) => ({ t: this.clsNm(y.cls) + ' · ' + y.day + ' ' + y.s + '–' + y.e, s: '같은 시간 같은 강의실(' + line.room + ')', dot: '#9B2C20' })), note: '막지는 않습니다 — 한 쪽의 강의실이나 시간을 바꾸세요' }; }
+    return { t: '강의실이 겹칩니다', lines: same.map((y) => ({ t: this.clsNm(y.cls) + ' · ' + y.day + ' ' + y.s + '–' + y.e, s: '같은 시간 같은 강의실(' + line.room + ')', dot: this.optBy('빨강').dot })), note: '막지는 않습니다 — 한 쪽의 강의실이나 시간을 바꾸세요' }; }
   // ── 시간표 복사(대표 261212 · 구현계획 6단계): 체크한 시간표 줄을 새 시즌 · 새 시작일로 복사. 일괄 막대 `n줄 시간표 복사` → 확인 창(대상 시즌 · 새 적용 시작). 날짜는 맨 앞 줄의 적용 시작을 새 시작일로 옮긴 만큼 모든 줄이 같이 이동.
   //   서버 `create`가 한 번에 1~10줄(한 거래)이라 10줄씩 한 묶음 = 확인 창 한 항목. 같은 반 · 요일 · 시간 · 시즌 · 시작일이 이미 있으면 건너뜀(서버에 중복 막이 없어 화면이 먼저 비교). 묶음 하나가 실패하면 '실패만 다시'가 그 묶음부터 다시.
   ttCpDate(s, d) { const a = String(s || '').split(/[.-]/).map(Number); if (a.length < 3 || !a[0]) return ''; const t = new Date(a[0], a[1] - 1, a[2] + d), p = (n) => String(n).padStart(2, '0'), sep = String(s).includes('.') ? '.' : '-'; return t.getFullYear() + sep + p(t.getMonth() + 1) + sep + p(t.getDate()); }
@@ -7068,7 +7068,7 @@ class Component extends DCLogic {
       const nm = (x) => this.clsNm(x.cls) + ' ' + x.day + ' ' + x.s + '–' + x.e;
       return { title: '시간표 복사', okT: P.rows.length ? P.rows.length + '줄 복사' : '복사', okOff: P.rows.length ? undefined : '복사할 줄이 없습니다 — 이미 같은 시간표가 있습니다',
         fields: [{ id: 'sea', label: '복사해 넣을 시즌', kind: 'sel', v: sea, opts: [{ v: '', t: '시즌 없음' }].concat(this.seaNames().map((n) => ({ v: n, t: n }))) }, { id: 'st', label: '새 적용 시작일', kind: 'date', v: st }],
-        lnT: '이 일이 일으키는 것', lines: [{ t: src.length + '줄을 ' + (sea || '시즌 없음') + '에 복사 · 적용 시작 ' + st.replace(/-/g, '.') + (P.sh ? ' (' + (P.sh > 0 ? '+' : '') + P.sh + '일 이동)' : '') }, { t: P.rows.length ? '새로 ' + P.rows.length + '줄 · 서버에는 10줄씩 ' + B.length + '묶음으로 저장' : '새로 만들 줄 없음' }].concat(P.skip ? [{ t: '이미 있는 ' + P.skip + '줄은 건너뜀', s: '같은 반 · 요일 · 시간 · 시즌 · 시작일', dot: '#8A4A0B' }] : []).concat(P.rows.slice(0, 4).map((x) => ({ t: nm(x), s: '적용 ' + x.from.replace(/-/g, '.') + (x.to ? ' ~ ' + x.to.replace(/-/g, '.') : ' 부터') }))),
+        lnT: '이 일이 일으키는 것', lines: [{ t: src.length + '줄을 ' + (sea || '시즌 없음') + '에 복사 · 적용 시작 ' + st.replace(/-/g, '.') + (P.sh ? ' (' + (P.sh > 0 ? '+' : '') + P.sh + '일 이동)' : '') }, { t: P.rows.length ? '새로 ' + P.rows.length + '줄 · 서버에는 10줄씩 ' + B.length + '묶음으로 저장' : '새로 만들 줄 없음' }].concat(P.skip ? [{ t: '이미 있는 ' + P.skip + '줄은 건너뜀', s: '같은 반 · 요일 · 시간 · 시즌 · 시작일', dot: this.optBy('주황').dot }] : []).concat(P.rows.slice(0, 4).map((x) => ({ t: nm(x), s: '적용 ' + x.from.replace(/-/g, '.') + (x.to ? ' ~ ' + x.to.replace(/-/g, '.') : ' 부터') }))),
         warn: P.rows.length > 4 ? '위는 앞 4줄만 보입니다' : '',
         items: B.map((b, i) => ({ key: 'b' + i, name: (i * 10 + 1) + '–' + (i * 10 + b.length) + '번째 줄', b })),
         each: (it) => { const L0 = this.ttL(), have = {}, k2 = (x) => [x.cls, x.day, x.s, x.e, x.season || '', String(x.from || '').replace(/-/g, '.')].join('|'); L0.forEach((x) => { have[k2(x)] = 1; });
