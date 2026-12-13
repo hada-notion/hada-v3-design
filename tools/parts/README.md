@@ -3,6 +3,7 @@
 - 부품 시트 원본: `project/C-P*.dc.html` 등 (canvas.json의 common-parts + C-P14 이후 새 시트)
 - 넘겨 보기 페이지: `docs/parts/index.html` → https://hada-notion.github.io/hada-v3-design/parts/ (← → 넘기기, F 크기)
 - 다시 묶기: `node tools/parts/build-viewer.cjs` (시트를 단독 HTML로 바꿔 docs/parts/p/에 넣음 — 261213부터 docs/parts · docs/range · docs/editor는 추적하지 않는 만들어지는 폴더)
+- 최신/이전 한 벌 (대표 261213 "지우지 말고 이전으로"): `build-viewer` 한 번으로 `docs/parts/index.html`에 최신 탭 + 이전 탭. **낡음 판정(자동)** = 보관 판(`prev-sets.json`, 지금 12-12 = `docs/parts/old/p/`, 원본 b4cf64c)의 장을 지금 `project/` 원본으로 방금 그린 장과 바이트 비교 — 같으면 최신만, 다르면 이전 탭에 싣고 다른 글 한 줄(글이 같으면 '모양만 다름'), 원본이 지워졌으면(C-P18) '지금 원본 없음'. 최신 탭 = 지금 원본으로 그린 장 전부(생성기 있는 장은 rebuild --check의 gen-p-check 통과분). 보관 장은 지우지 않음 · 다시 꺼내기 = 장에 적힌 `git show <sha>:project/<파일>`. 옛 주소 `parts/old/`는 이전 탭으로 넘김. 장마다 번호 복사 단추 · 쓰는 화면 = `sheet-parts.json`(시트 → 부품 원본, 손으로 적음) × `rebuild --where` 출처 표.
 - 새 시트 생성기: `gen-p14.cjs`·`gen-p15.cjs`·`gen-p16.cjs` (공통 모양 `parts-lib.cjs`) — `node tools/parts/gen-p15.cjs project/C-P15-live-edit-parts.dc.html <높이>`
 - 로컬 보기: `node tools/parts/serve.cjs docs 5177` → http://localhost:5177/parts/
 - 디자인은 클로드 디자인 캔버스에 올리지 않고 여기서 HTML로 관리한다(261208).
