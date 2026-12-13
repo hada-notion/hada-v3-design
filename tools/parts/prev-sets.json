@@ -79,6 +79,41 @@
    "items": [
     { "id": "C-P10", "name": "개별 페이지 부품 (손으로 그린 판)", "file": "C-P10-record-parts.dc.html" }
    ]
+  },
+  {
+   "ver": "12-13 실제 부품 전",
+   "dir": "old-1213b/p",
+   "sha": "acbf374",
+   "items": [
+    { "id": "C-P07", "name": "정보 카드 부품 (손으로 그린 판)", "file": "CardParts.dc.html" },
+    { "id": "C-P11", "name": "글쓰기 부품 (손으로 그린 판)", "file": "C-P11-editor-parts.dc.html" },
+    { "id": "C-P12", "name": "인쇄 부품 (손으로 그린 판)", "file": "C-P12-print-parts.dc.html" },
+    { "id": "C-P13", "name": "상태 부품 - 빈 화면·불러오는 중·오류 (손으로 그린 판)", "file": "C-P13-states-parts.dc.html" }
+   ]
+  },
+  {
+   "ver": "12-13 실제 부품 전 b",
+   "dir": "old-1213b/p",
+   "sha": "7a995b3",
+   "items": [
+    { "id": "C-P01", "name": "로그인 부품 (손으로 그린 판)", "file": "C-P01-login-parts.dc.html" },
+    { "id": "C-P02", "name": "관 선택 부품 (손으로 그린 판)", "file": "C-P02-academy-parts.dc.html" },
+    { "id": "C-P03a", "name": "틀 부품 - 실제 틀 (손으로 그린 판)", "file": "Shell.dc.html" },
+    { "id": "C-P00", "name": "기본 값 - 색·글자·간격 (손으로 그린 판)", "file": "Main.dc.html" },
+    { "id": "C-P0A", "name": "공통 부품 - 배지·아이콘·알약·단추 (손으로 그린 판)", "file": "Components.dc.html" },
+    { "id": "C-P0B", "name": "모달·팝오버 부품 - 확인·입력·메뉴·토스트 (손으로 그린 판)", "file": "States.dc.html" },
+    { "id": "C-P03b", "name": "틀 부품 - 헤드·보조창 (손으로 그린 판)", "file": "C-P03b-aux-parts.dc.html" },
+    { "id": "C-P03c", "name": "틀 부품 - 학원 칸·사이드·상단 바 (손으로 그린 판)", "file": "C-P03c-frame-parts.dc.html" },
+    { "id": "C-P03d", "name": "틀 부품 - 채팅 (손으로 그린 판)", "file": "C-P03d-chat-parts.dc.html" },
+    { "id": "C-P04a", "name": "입력·표 부품 - 버튼·입력·선택·칩·표 (손으로 그린 판)", "file": "FormParts.dc.html" },
+    { "id": "C-P04b", "name": "도구 팝오버 부품 - 검색·필터·정렬·묶음·눈·보기 + 저장·초기화 (손으로 그린 판)", "file": "Tools.dc.html" },
+    { "id": "C-P04c", "name": "공용 표 부품 - 열·체크박스·너비·순서 (손으로 그린 판)", "file": "TableParts.dc.html" },
+    { "id": "C-P21", "name": "메뉴 아이콘 - 큰 메뉴 8개·하위 메뉴 34개·강사로 보기 (손으로 그린 판)", "file": "C-P21-menu-icons-parts.dc.html" },
+    { "id": "C-P05", "name": "캘린더 부품 (손으로 그린 판)", "file": "CalParts.dc.html" },
+    { "id": "C-P06", "name": "피드 부품 - 피드·댓글 (손으로 그린 판)", "file": "FeedParts.dc.html" },
+    { "id": "C-P08", "name": "카드 부품 (손으로 그린 판)", "file": "C-P08-gallery-parts.dc.html" },
+    { "id": "C-P09", "name": "차트 부품 (손으로 그린 판)", "file": "WorkParts1.dc.html" }
+   ]
   }
  ]
 }

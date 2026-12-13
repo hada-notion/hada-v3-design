@@ -30,6 +30,9 @@ li.new .nm::after{content:" 새";font-size:11px;color:var(--ok);font-weight:700}
 .tg.old{color:var(--g);background:var(--bg)}
 .tg.val{color:var(--a);background:var(--sel)}
 .tg.draft{color:var(--ink);background:var(--bg)}
+li.gh{font-size:11px;font-weight:700;color:var(--g);padding:10px 12px 2px;letter-spacing:.02em}
+.bd{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 5px;margin-right:6px;border:1px solid var(--bd);color:var(--g);background:var(--bg)}
+.bd.s-확정{color:var(--ok);background:var(--card)}.bd.s-초안{color:var(--a);background:var(--sel)}
 li .sub{display:block;font-size:11px;color:var(--g);font-weight:400;margin-top:2px}
 .info{flex:none;background:var(--card);border-bottom:1px solid var(--bd);padding:8px 16px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--g)}
 .info .row{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
@@ -91,14 +94,16 @@ function setTab(t, keep) {
   const v = vis(); if (!keep) go(v.length ? v[0] : -1); else drawList();
 }
 function drawList() {
-  const v = vis(); $("list").innerHTML = "";
+  const v = vis(); $("list").innerHTML = ""; let lastGrp = null;
   v.forEach((i) => {
     const it = ITEMS[i], li = el("li"), b = el("button");
+    if (it.tab === "draft" && it.grp !== lastGrp) { lastGrp = it.grp; const gh = el("li", "gh", it.grp); $("list").appendChild(gh); }
     if (/새로 만듦/.test(it.name)) li.className = "new";
     b.appendChild(el("span", "id", it.lid || it.id));
     const nm = el("span", "nm", it.name.replace(/\s*\(새로 만듦\)/, ""));
     if (it.tab === "old") nm.appendChild(el("span", "sub", it.ver + " 판"));
-    else if (it.tab === "val" || it.tab === "draft") nm.appendChild(el("span", "sub", it.sub));
+    else if (it.tab === "draft") { const sb = el("span", "sub"); sb.appendChild(el("span", "bd s-" + it.status, it.status)); sb.appendChild(document.createTextNode(it.by + " · " + it.date)); nm.appendChild(sb); }
+    else if (it.tab === "val") nm.appendChild(el("span", "sub", it.sub));
     else if (it.changed) nm.appendChild(el("span", "sub", it.changed.join("·") + " 뒤 바뀜"));
     b.appendChild(nm);
     if (i === cur) b.setAttribute("aria-current", "true");
@@ -121,7 +126,7 @@ function row(k, v) { const r = el("div", "row"); r.appendChild(el("span", "k", k
 function drawInfo(it) {
   const box = $("info"); box.innerHTML = "";
   if (it.tab === "val") { box.appendChild(row("무엇", it.about)); box.appendChild(row("정하기", it.decide)); return; }
-  if (it.tab === "draft") { box.appendChild(row("상태", it.status + " · " + it.date + " · " + it.by)); if (it.note) box.appendChild(row("메모", it.note)); const w = el("span"); w.appendChild(el("code", "", it.path)); w.appendChild(document.createTextNode(" ")); w.appendChild(copyBtn(it.path, "경로 복사")); box.appendChild(row("원본", w)); return; }
+  if (it.tab === "draft") { box.appendChild(row("묶음", it.grp)); box.appendChild(row("상태", it.status)); box.appendChild(row("출처", it.by + " · " + it.date)); if (it.note) box.appendChild(row("메모", it.note)); const w = el("span"); w.appendChild(el("code", "", it.path)); w.appendChild(document.createTextNode(" ")); w.appendChild(copyBtn(it.path, "경로 복사")); box.appendChild(row("원본", w)); return; }
   if (it.tab === "old") {
     box.appendChild(row("무엇이 다름", it.note));
     const f = document.createDocumentFragment(); f.appendChild(el("code", "", it.restore)); f.appendChild(document.createTextNode(" ")); f.appendChild(copyBtn(it.restore, "명령 복사"));

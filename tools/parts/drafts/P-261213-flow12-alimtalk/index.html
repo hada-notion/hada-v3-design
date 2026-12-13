@@ -1,0 +1,99 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>알림톡 발송 선</title><style>
+:root{--bg:#F6F7F9;--ink:#1F2328;--mute:#6B7280;--line:#E3E6EA;--acc:#2F4FA8;--soft:#E6EAF5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.w{max-width:1100px;margin:0 auto;padding:20px 16px}h1{font-size:20px;margin:0}.lead{color:var(--mute);margin:4px 0 14px}
+.chip{display:inline-block;font-size:12px;padding:1px 7px;border-radius:4px;white-space:nowrap}.new{background:#FBEFC6;color:#7A5A10}.ok{background:#DDF1E3;color:#1E6B3A}.done{background:#E1EAFB;color:#2349A3}.wr{background:#FADEC9;color:#8A4A0B}.end{background:#F8D7D5;color:#9B2C24}.off{background:#ECEEF1;color:#5B616B}.tag{background:#EBE3F7;color:#5B3A99}
+.tl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.s{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}.s b{display:block;font-size:13px}.s small{color:var(--mute);font-size:12px;display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}.card h3{margin:0 0 2px;font-size:15px}.card .sub{color:var(--mute);font-size:12px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #EEF0F2;font-size:13px}.row span:first-child{color:var(--mute)}
+.band{background:#FADEC9;color:#8A4A0B;border-radius:6px;padding:6px 8px;font-size:12px;margin-bottom:8px}
+.pv{background:#F7F8FA;border-radius:6px;padding:8px;font-size:12px;margin-top:8px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.sum div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px;color:var(--mute)}.sum b{display:block;font-size:18px;color:var(--ink)}
+.fl{display:flex;justify-content:flex-end;gap:6px;margin-top:12px;flex-wrap:wrap}
+.btn{font:inherit;font-size:13px;padding:5px 12px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}.btn[disabled]{opacity:.45;cursor:default}
+.ghost{font:inherit;font-size:13px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}.ghost[disabled]{opacity:.45;cursor:default}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 8px;border-bottom:1px solid #EEF0F2;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:500;background:#FAFBFC}
+small.m{color:var(--mute);font-size:12px}
+.sw{display:inline-flex;align-items:center;gap:6px}.sw i{width:34px;height:18px;border-radius:9px;background:#C4C9D0;position:relative;display:inline-block;cursor:pointer}.sw i:after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.15s}.sw i.on{background:#2E9A57}.sw i.on:after{left:18px}.sw i.lock{opacity:.4;cursor:default}
+.note{font-size:12px;color:var(--mute);background:#fff;border:1px dashed var(--line);border-radius:8px;padding:8px 10px;margin-top:10px}
+.full{margin-top:14px}
+@media(max-width:780px){.tl{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style></head><body><div class="w">
+<h1>흐름 12 · 알림톡 발송 선(공통)</h1><p class="lead">보고서·수료·가정통신문·청구 안내가 모두 같은 창 · 같은 결과 줄 · 같은 기록으로 나갑니다. 단추를 눌러 보세요. 예시 데이터.</p>
+<div class="tl">
+ <div class="s"><b>① 입구 단추</b><small>알림 켬을 읽음</small><span class="chip ok">보낼 수 있음</span> <span class="chip off">회색</span></div>
+ <div class="s"><b>② 확인 창</b><small>창 열 때 번호 1개</small><span class="chip new">발송 전</span></div>
+ <div class="s"><b>③ 보내기</b><small>담당자 클릭만</small><span class="chip done">발송됨</span></div>
+ <div class="s"><b>④ 결과 줄</b><small>사람별 한 줄</small><span class="chip done">발송됨</span> <span class="chip wr">일부 발송</span> <span class="chip wr">오류</span> <span class="chip off">건너뜀</span></div>
+ <div class="s"><b>⑤ 다시 보내기</b><small>오류만 · 새 번호</small><span class="chip wr">오류</span></div>
+ <div class="s"><b>⑥ 발송 기록</b><small>한 곳 · 고정</small><span class="chip done">발송됨</span> <span class="chip wr">실패</span></div>
+</div>
+<div class="note">자동·예약 발송 없음. 켜도 자동으로 나가지 않고, 단계가 바뀌어도 저절로 나가지 않습니다. 이 흐름에서 끝 빨강은 쓰지 않음(오류·실패는 다시 보내면 되는 경고 주황).</div>
+
+<div class="grid">
+ <div class="card"><h3>발송 확인 창 (공용 한 벌)</h3><div class="sub">수강료 · 보고서 · 가정통신문 모두 이 모양 — 제목과 글만 다름</div>
+  <div id="win">
+   <div style="font-weight:600;margin-bottom:4px">보고서 안내 보내기 <span class="tag chip">주간 보고서</span></div>
+   <div class="row"><span>받는 사람</span><b>3명 · 학부모(예시학생1) …0001 · 학부모(예시학생2) …0002 · 학부모(예시학생3) …0003</b></div>
+   <div class="pv">[예시학원] 예시학생1 학생의 12월 2주차 학습보고서가 도착했습니다. (학부모 링크) <br><small class="m">다음 사람 › (줄별 미리 보기)</small></div>
+   <div class="sum"><div><b>3</b>보냄</div><div><b>1</b>건너뜀 <span class="chip tag">이미 보냄</span></div><div><b>1</b>막음 <span class="chip tag">연락처 없음</span></div></div>
+   <div class="row" style="margin-top:8px"><span>경고 줄</span><span><span class="chip wr">한마디 없음</span> 예시학생3</span></div>
+   <div class="row"><span>보내는 사람</span><b>예시실장 · 오늘 14:05</b></div>
+   <div class="fl"><button class="ghost" id="cancel">취소</button><button class="ghost" id="inc">경고 줄 포함해 보내기</button><button class="btn" id="go">경고 줄 빼고 보내기</button></div>
+  </div>
+  <div id="res" style="display:none">
+   <div style="font-weight:600;margin-bottom:4px">보고서 안내 보내기 · 결과</div>
+   <div class="row"><span>요약</span><b>발송됨 2 · 일부 발송 0 · 오류 1 · 건너뜀 1</b></div>
+   <div class="row"><span>예시학생1 …0001</span><span class="chip done">발송됨</span></div>
+   <div class="row"><span>예시학생2 …0002</span><span class="chip done">발송됨</span></div>
+   <div class="row"><span>예시학생4 …0004</span><span><span class="chip wr">오류</span> <span class="chip tag">연락처 없음</span></span></div>
+   <div class="row"><span>예시학생5 …0005</span><span><span class="chip off">건너뜀</span> <span class="chip tag">이미 보냄</span></span></div>
+   <div class="fl"><button class="ghost" id="back">처음 모양으로</button><button class="ghost">발송 기록 보기</button><button class="btn" id="again">오류 1명 다시 보내기</button></div>
+   <div class="pv" id="again-msg" style="display:none">같은 창이 오류였던 사람만 채워서 다시 열립니다 — 새 요청 번호 · 새 기록 줄, 옛 줄은 그대로.</div>
+  </div>
+  <div class="note">요청 전체가 막히면(예: <span class="band" style="display:inline;padding:1px 6px;margin:0">관 알림톡 발신 번호가 없음 — 관 정보에서</span>) 창 맨 위에 이 띠가 나오고 보내기는 회색입니다. 같은 창에서 보내기를 두 번 눌러도 번호가 같아 한 번만 나갑니다. 100명이 넘으면 "1/3" 묶음마다 다시 눌러야 다음이 나갑니다. 전체 번호는 화면에 없고 끝 4자리만.</div>
+ </div>
+
+ <div class="card"><h3>템플릿별 입구 목록</h3><div class="sub">알림톡 서버 구분 12종 기준 · 서버 구분 없는 안내는 숨기지 않고 회색 + 사유</div>
+  <table><tr><th>입구</th><th>서버 구분</th><th>지금</th></tr>
+   <tr><td>학습보고서 줄·일괄 막대 <small class="m">흐름 10</small></td><td>일일·주간·월간(활동) 보고서 · 보고서</td><td><span class="chip ok">켜짐</span></td></tr>
+   <tr><td>수료보고서 줄 <small class="m">흐름 10</small></td><td>교재·프로그램 수료 보고서</td><td><span class="chip ok">켜짐</span></td></tr>
+   <tr><td>가정통신문 학생 줄 <small class="m">흐름 11</small></td><td>월간 일정 안내(반 없음) → 월간 일정 안내</td><td><span class="chip ok">켜짐</span></td></tr>
+   <tr><td>미납 학생 줄 `안내 보내기` <small class="m">흐름 08</small></td><td rowspan="2">수강료 안내</td><td><span class="chip ok">켜짐</span></td></tr>
+   <tr><td>발송 기록 머리 `수강료 안내 보내기`</td><td><span class="chip ok">켜짐</span></td></tr>
+   <tr><td>수업 일정 안내 · 휴강 · 보강 안내 <small class="m">흐름 04</small></td><td>없음</td><td><span class="chip off">회색</span> <small class="m">발송 종류가 아직 없어요</small></td></tr>
+   <tr><td>수강 안내(02) · 승급 알리기(07) · 접수 안내(01)</td><td>없음</td><td><span class="chip off">회색</span></td></tr>
+   <tr><td>(예외) 상담 신청서 접수 안내 · 키오스크 등·하원</td><td>없음</td><td><small class="m">화면 없음 — 근거 없음</small></td></tr>
+  </table>
+  <div class="note">알림이 꺼진 구분의 단추: 회색 + "설정 › 알림톡에서 <b>보낼 수 있음</b>을 켜세요"(원장에게만 링크, 그 밖은 "원장이 켜야 보낼 수 있어요").</div>
+ </div>
+</div>
+
+<div class="grid">
+ <div class="card"><h3>설정 › 알림톡 (원장만 켬)</h3><div class="sub">줄 = 서버 구분 12종 중 일부 · 켜도 자동으로 나가지 않아요 · 채널·템플릿 번호가 있어야 켜짐</div>
+  <table><tr><th>구분</th><th>템플릿</th><th>보낼 수 있음</th></tr>
+   <tr><td>수강료 안내</td><td>있음</td><td><span class="sw"><i class="on" data-sw></i><span class="chip ok">보낼 수 있음</span></span></td></tr>
+   <tr><td>주간 보고서</td><td>있음</td><td><span class="sw"><i data-sw></i><span class="chip off">보낼 수 없음</span></span></td></tr>
+   <tr><td>월간 일정 안내</td><td><span class="chip off">템플릿 없음</span></td><td><span class="sw"><i class="lock"></i><small class="m">번호를 먼저 넣으세요</small></span></td></tr>
+  </table>
+  <div class="pv" id="swmsg">스위치를 눌러 보세요(예시). 켜면 확인 창: "이 구분의 알림톡을 보낼 수 있게 합니다 · 자동으로 나가지 않아요".</div>
+ </div>
+ <div class="card"><h3>보고안내 › 발송 기록 (한 곳)</h3><div class="sub">줄 = 발송 한 건 · 고정(수정·삭제 없음) · 거름 3묶음</div>
+  <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap"><span class="chip done">전체</span><span class="chip off">수강료 안내</span><span class="chip off">보고서 계열</span><span class="chip off">월간 일정 안내</span><span style="flex:1"></span><button class="ghost">수강료 안내 보내기</button></div>
+  <table><tr><th>구분</th><th>학생</th><th>보낸 사람</th><th>상태</th><th></th></tr>
+   <tr><td>주간 보고서</td><td>예시학생1 외 1</td><td>예시실장</td><td><span class="chip done">발송됨</span></td><td></td></tr>
+   <tr><td>수강료 안내</td><td>예시학생2</td><td>예시원장</td><td><span class="chip wr">실패</span></td><td><button class="ghost">다시 보내기</button></td></tr>
+   <tr><td>월간 일정 안내</td><td>예시학생3 외 11</td><td>예시원장</td><td><span class="chip done">발송됨</span></td><td></td></tr>
+  </table>
+  <div class="note">줄 보조창: 받는 사람별 접수·사유 · 보낸 글(학부모 링크는 가림) · 보낸 사람 · 단추 `실패 n명 다시 보내기`. 다시 보내면 새 줄이 쌓이고 옛 줄은 안 바뀝니다. 강사·조교는 배정 반 보고서 줄만 보입니다.</div>
+ </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+$('go').onclick=$('inc').onclick=()=>{$('win').style.display='none';$('res').style.display='block'};
+$('back').onclick=$('cancel').onclick=()=>{$('res').style.display='none';$('win').style.display='block';$('again-msg').style.display='none'};
+$('again').onclick=()=>{$('again-msg').style.display='block'};
+document.querySelectorAll('[data-sw]').forEach(i=>i.onclick=()=>{i.classList.toggle('on');const c=i.nextElementSibling;const on=i.classList.contains('on');c.className='chip '+(on?'ok':'off');c.textContent=on?'보낼 수 있음':'보낼 수 없음';$('swmsg').textContent=on?'켰습니다 — 자동으로 나가지 않고, 담당자가 보내기를 누를 때만 나갑니다.':'껐습니다 — 이미 나간 것에는 영향이 없고, 다시 켜면 되돌아옵니다.'});
+</script>
+</div></body></html>

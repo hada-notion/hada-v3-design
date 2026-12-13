@@ -42,5 +42,26 @@ const c05 = card("05", "쓰는 곳 · 아직 코드에 안 들어간 것", "이 
   "코드는 공용 표 구역(Screens.dc.html)이라 table-sync로 30화면에 같이 퍼짐 — 단계 4(직렬)에서 한 번에 한 곳씩, 값은 이 시트가 기준. 색 값(#CFCCC5 등)은 옵션 팔레트 합치기가 끝나 확정됨.",
   tbl(["부품", "코드 지금", "상태"], [["빈 상태 E1~E3", "13곳 이상 인라인", "클래스 대기"], ["안내 상자 N1~N3", "3~4벌 인라인", "클래스 대기"], ["팝오버 P1~P3", "그림자 30곳+ · z 4가지", "클래스 · z 100 통일 대기"], ["층 표", "9990 · 1200 · 301 · 100", "100 통일 대기"], ["대화 창 · 알림 · 말풍선", "기본틀 별도", "값만 표에 적음"]], [220, 240, 200]), true);
 
-L.fs.writeFileSync(process.argv[2], page("C-P41 · 빈 상태 · 안내 상자 · 팝오버", "C-P41 · 빈 상태 · 안내 · 팝오버", "표 · 카드 · 캘린더 · 체크 · 차트 · 보조창이 같이 쓰는 빈 상태 세 단계 · 안내 상자 세 가지 · 팝오버 껍데기 · 층 표.", [c01, c02, c03, c04, c05].join("")));
+// ---------- 06 · 07 쓰는 곳 · 입력 값 규격 (sheet-tail.cjs) ----------
+const T = require("./sheet-tail.cjs");
+const tl = T.tail({ id: "C-P41", no: ["06", "07"], title: "빈 상태 · 안내 상자 · 팝오버 껍데기",
+  sources: ["tools/menus/parts/core/02-markup.txt — 빈 상태 E3(emptyOn 블록) · E1 띠(emLineOn)·카드 안 한 줄(chNone)", "tools/menus/parts/core/04-js.txt — emTitle · emSub · emBtn · emGo · emLineT 값을 채우는 곳", "tools/menus/parts/chartfeed-lib.js · cal-lib.js — chNone · chNoneT(카드 안 빈 줄)", "tools/parts/gen-p41.cjs — 이 장 안 그림 함수 e1 · e2 · nbox · menuRow (안내 상자 · 팝오버는 앱 클래스가 아직 없어 시트 값이 기준)"],
+  check: [{ file: "tools/parts/gen-p41.cjs" }].concat(["menus/parts/core/02-markup.txt", "menus/parts/core/04-js.txt", "menus/parts/chartfeed-lib.js", "menus/parts/cal-lib.js"].map((f) => ({ file: "tools/" + f }))),
+  notAvail: ["안내 상자 N1~N3 · 팝오버 P1~P3 · 층 표 · E2(칸 안)는 앱에 아직 없음 — 클래스 .hp-empty · .hp-note · .hp-pop · .hp-menu 이름은 제안뿐이고 코드는 공용 표 구역 직렬 단계에서 옮김(카드 05 표). 이 값들은 그 전까지 시트 그림 함수의 인자"],
+  note: "빈 상태 E3 · E1은 앱 엔진이 지금 이 값 이름으로 그림(탭 상태에 따라 엔진이 채움). 시트의 E1 · E2 · N · P 그림 인자는 시트 안 함수(e1 · e2 · nbox · menuRow)가 받는 값 — 앱 부품 값 이름이 아님.",
+  vals: [
+    ["emptyOn", "참 · 거짓", "true", "E3 본문 전체 빈 상태를 띄움(줄이 없고 표 보기가 아닐 때 — 표 보기는 emLineOn 띠)"],
+    ["emIc", "글", "\"M11 19a8 8 0 1 0 …\"", "E3 아이콘 path(Feather 꼴) — 빈 탭은 사람, 조건 불일치는 돋보기"],
+    ["emTitle · emSub", "글", "\"조건에 맞는 학생이 없습니다\"", "E3 제목 · 설명(화면 noun · 탭 이름으로 만들어 넘김. 조건이 걸렸으면 '걸린 조건: …')"],
+    ["emBtnOn · emBtn · emAct", "참 · 글 · 함수", "true · \"+ 학생 추가\"", "E3 단추 — 이 탭에서 줄을 더할 수 있을 때만(또는 조건 불일치면 '필터 초기화'), 누름 동작"],
+    ["emBg · emBd · emInk", "글", "accent · \"0\"", "E3 단추 색 — 화면 accent 바탕(강조)과 글자, 테두리"],
+    ["emGo", "목록", "[{ t, pick }]", "E3 가는 곳 단추들 — 줄 추가가 안 되는 탭에서 대신 보임"],
+    ["emLineOn · emLineT · emLineX", "참 · 글", "true · \"검색·필터에 맞는 줄이 없습니다\"", "E1 띠(표 보기 빈 줄 한 줄) — 켬 · 글 · 검색/필터가 걸려 '전체 해제'를 보일지"],
+    ["chNone · chNoneT", "참 · 글", "true · \"그릴 줄이 없습니다\"", "E1 카드 안 한 줄(차트 · 현황 카드 · 캘린더) — 점선 상자 없이 가운데 13px 회색 글"],
+    ["e1(t, go)", "글 · 글", "\"이 달에는 일정이 없습니다\" · \"일정 있는 달로\"", "시트 E1 한 줄 띠 — 글 · 가는 곳 단추 글(선택)"],
+    ["e2(title, t)", "글 · 글", "\"이 날 기록이 없습니다\"", "시트 E2 칸 안 — 제목(선택) · 설명"],
+    ["nbox(bg, ink, ic_, t, bd)", "글 · 글 · 마크업 · 글 · 글", "N1 정보 · N2 주의 · N3 오류", "시트 안내 상자 — 바탕 · 글자색 · 아이콘 · 글 · 점선 테두리(확정 띠 예외만). 바탕 · 글자는 정보 · 주의 · 오류 세 벌"],
+    ["menuRow(t, on)", "글 · 참", "\"보관으로 옮기기\" · true", "시트 P1 메뉴 한 줄 — 줄 글 · 마우스 위 줄(바탕). 줄 높이 36, 팝오버 안 여백 6"],
+  ] });
+L.fs.writeFileSync(process.argv[2], page("C-P41 · 빈 상태 · 안내 상자 · 팝오버", "C-P41 · 빈 상태 · 안내 · 팝오버", "표 · 카드 · 캘린더 · 체크 · 차트 · 보조창이 같이 쓰는 빈 상태 세 단계 · 안내 상자 세 가지 · 팝오버 껍데기 · 층 표.", [c01, c02, c03, c04, c05, tl].join("\n")));
 console.log("ok");

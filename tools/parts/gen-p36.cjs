@@ -240,5 +240,42 @@ const c12 = card("12", "어디서 왔나", "앱에 먼저 만들어진 것을 �
     ["B30", "인쇄 \"카드 격자\"", "project/Screens.dc.html 150-200 · 2261-2300 · 835", "11"],
   ], [90, 200, 620, 100]) + note("같은 틀 · 같은 값은 project/Dash.dc.html 등 다른 화면 원본에도 복사되어 있음(생성기 tools/gen-*.cjs). 기준은 Screens.dc.html(학생 표 · 틀) · Settings.dc.html · Dash.dc.html."), true);
 
-L.fs.writeFileSync(process.argv[2], page("C-P36 · 앱에서 온 부품", "C-P36 · 앱에서 온 부품 — 선택 막대 · 관 전환 · 동시 접속 · 메뉴 편집 · 탭 더보기 · 홈 숫자 · 인쇄 카드 격자 외", "앱에는 있는데 공용 부품 시트에 없던 11가지를 앱 원본(project/Screens · Settings · Dash)의 값 그대로 옮김. 예시 데이터만 사용(이름 · 번호는 예시).", [c01, c02, c03, c04, c05, c06, c07, c08, c09, c10, c11, c12].join("\n"), process.argv[3] || 5200));
+// ---------- 13 · 14 쓰는 곳 · 입력 값 규격 (sheet-tail.cjs) ----------
+const T = require("./sheet-tail.cjs");
+const tl = T.tail({ id: "C-P36", no: ["13", "14"], title: "앱에서 온 11부품 — 앱 값 이름 기준",
+  sources: ["tools/menus/parts/core/02-markup.txt · 06-js.txt — 선택 막대(01) · 인쇄 카드 격자(11) · 탭 더보기(05)", "project/Screens.dc.html — 관 전환 · 관 추가(02 · 03) · 동시 접속(04) · 추가 호버 안내(06) · 보조창 머리(08)", "project/Dash.dc.html — 홈 숫자 카드(09, 명세 숫자 카드 선언)", "tools/menus/settings/perm-extra.cjs — 직원 초대 창 '연결할 직원 줄'(07)", "tools/menus/settings/menu-extra.cjs · tools/parts/p21-menu.json — 메뉴 구성 표(10, 옛 메뉴 편집 탭 자리)"],
+  check: ["menus/parts/core/02-markup.txt", "menus/parts/core/06-js.txt", "menus/settings/perm-extra.cjs", "menus/settings/menu-extra.cjs"].map((f) => ({ file: "tools/" + f })).concat(["Screens", "Dash"].map((f) => ({ file: "project/" + f + ".dc.html" }))),
+  note: "11부품은 앱에 먼저 있던 것을 값 그대로 옮긴 그림이라, 받는 값 = 앱 엔진이 그 자리에 넘기는 값 이름(카드 번호 순). 모양 값(크기 · 색)은 값 이름이 아니라 그림에 고정. 08 연락처 줄은 코드가 따로 받는 값이 없어 보조창 머리 info 한 목록으로 감(특이점).",
+  vals: [
+    ["barOn", "참 · 거짓", "true", "01 선택 막대 — 체크한 줄이 있으면 뜸"],
+    ["barText · noun", "글", "\"2명 선택\" · \"명\"", "막대 글(n + 단위 + 선택) · 화면의 세는 말(명세 noun)"],
+    ["barActs", "목록", "[{ label, d, pick, tip }]", "막대 동작 단추들 — 이름 · 아이콘 path(d) · 누름 콜백 · 마우스 안내"],
+    ["barClear", "함수", "() => …", "맨 끝 X(선택 해제, Esc도 같음)"],
+    ["b.name · b.meta", "글", "\"본관\" · \"…\"", "02 관 전환 — 관 줄의 이름 · 아래 보조 글('전체 관' 줄은 관 이름을 ' + '로 이음)"],
+    ["b.on · b.pick", "참 · 함수", "true", "고른 관(바탕 + 체크 + 굵게) · 누르면 그 관으로 전환(frBrPick)"],
+    ["b.initial · b.logo", "글 · 참", "\"본\" · false", "로고 칸 — 로고가 없으면 이름 첫 글자로 채움"],
+    ["startAdd · adding", "함수 · 참", "false", "03 관 추가 — '관 추가' 줄 누름(모달 열기) · 열림 상태"],
+    ["typeName · addNew", "함수", "(e) => …", "관 이름 입력(자리 글 \"예: 3관\") · 추가 확정 단추"],
+    ["presOpen · togglePres", "참 · 함수", "false", "04 동시 접속 팝오버 열림 · 상단 바 단추 누름"],
+    ["peopleCount", "숫자", "3", "단추 글 \"n명 작업 중\"과 팝오버 머리 \"n명\" — 접속자 수(값 원본 = 접속 상태, 앱에서 못 찾음)"],
+    ["people", "목록", "[{ ini, bg, ink }]", "접속자 줄 — 이니셜 · 바탕색 · 글자색"],
+    ["tmOn · tmN", "참 · 숫자", "true · 2", "05 탭 더보기 — 도구 줄에 다 안 들어갈 때 뜸 · 단추 글 \"n개 더\""],
+    ["tmTog · tmOpen · tmExp", "함수 · 참", "false", "메뉴 열고 닫기 · 열림 · 접근성 펼침 값"],
+    ["tmItems", "목록", "[{ label, pick }]", "넘친 탭들 — 이름 · 누르면 그 탭으로"],
+    ["addTipOn · addTip", "참 · 글", "true · \"신규문의 탭에서 추가합니다\"", "06 추가 단추 호버 안내 — 이 탭에서 줄을 못 만들 때(canAdd 거짓) 검정 말풍선 글"],
+    ["id · label · kind", "글", "\"lk\" · \"연결할 직원 줄\" · \"sel\"", "07 직원 초대 창 입력칸 하나의 틀"],
+    ["v · opts", "글 · 목록", "\"새 직원 줄\" · [\"…(로그인 없음)\", \"새 직원 줄\"]", "고른 값(기본 '새 직원 줄') · 고를 수 있는 줄들(로그인 없는 직원 줄 + 새 줄)"],
+    ["info", "목록", "[학교, 학년, 연락처]", "08 보조창 머리 한 줄 — 빈 값은 빼고 ' · '로 이음(aside-lib). 연락처는 '-'면 뺌 — 시트의 따로 줄(\"연락처 번호\")과 다름"],
+    ["t · u · go", "글 · 글 · 목록", "\"미납 수강료\" · \"만원\" · [\"재무\", \"수강료\"]", "09 홈 숫자 카드 — 이름 · 단위 · 누르면 갈 화면 [큰메뉴, 메뉴]"],
+    ["now · prev", "계산", "{ src, where, agg, col, div }", "숫자 계산 선언(셈 · 합 · 평균 …) · 비교 값"],
+    ["sub · subAlt · subZero · vals", "글틀 · 묶음", "\"{n}건{names}\" · { n: 계산 }", "숫자 아래 글틀({이름}) + 이름 → 계산 묶음. subZero = 0일 때 글"],
+    ["ink · drill · good", "글 · 참", "색 이름 · true · \"down\"", "숫자 색(주의 숫자만) · 누르면 이동 · 줄어들수록 좋음"],
+    ["name · status", "글", "\"학생\" · \"표시 중\"", "10 메뉴 구성 표 줄 — 메뉴 이름(읽기 전용) · 표시 중 / 숨김"],
+    ["ord · hide", "숫자 · 참", "1 · true", "메뉴 정의 p21-menu.json의 순서 · 숨김 — 순서는 사이드 메뉴(frSubOrder)와 같은 규칙"],
+    ["prM", "글", "\"card\"", "11 인쇄 미리보기 모드 — table 표 · card 카드 격자 · detail 상세 카드"],
+    ["prChk.cover · prChk.lines", "참 · 거짓", "true", "카드 격자의 띠 표지 색 · 정보 줄(표시할 정보 앞 2칸) 켜고 끔"],
+    ["prChk.head · prChk.page", "참 · 거짓", "true", "미리보기 머리 · 쪽 표시 켜고 끔"],
+    ["cards", "목록", "[{ name, ini, bg, ink, top, lines }]", "카드 한 장 — 이름 · 이니셜 · 띠 바탕 · 글자색 · 위 칸 글 · 정보 줄 2칸. 한 쪽 24명(per)"],
+  ] });
+L.fs.writeFileSync(process.argv[2], page("C-P36 · 앱에서 온 부품", "C-P36 · 앱에서 온 부품 — 선택 막대 · 관 전환 · 동시 접속 · 메뉴 편집 · 탭 더보기 · 홈 숫자 · 인쇄 카드 격자 외", "앱에는 있는데 공용 부품 시트에 없던 11가지를 앱 원본(project/Screens · Settings · Dash)의 값 그대로 옮김. 예시 데이터만 사용(이름 · 번호는 예시).", [c01, c02, c03, c04, c05, c06, c07, c08, c09, c10, c11, c12, tl].join("\n"), process.argv[3] || 5200));
 console.log("ok");
