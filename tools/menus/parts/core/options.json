@@ -148,14 +148,6 @@
     "inj": "menus/library/subj-pick.cjs"
    }
   ],
-  "routine": [
-   {
-    "file": "rec-store.js"
-   },
-   {
-    "file": "menus/lesson/routine-block.js"
-   }
-  ],
   "sched": [
    {
     "file": "menus/ops/sched-block.js"
