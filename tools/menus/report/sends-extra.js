@@ -23,7 +23,7 @@
     return null; }
   snGrp(k) { k = String(k || ''); return /수강료|청구/.test(k) ? '수강료 안내' : /보고서|리포트/.test(k) ? '보고서 계열' : /일정 안내|가정통신문/.test(k) ? '월간 일정 안내' : '기타'; }   /* 서버 알림 구분 12종을 3묶음으로 거름 — 서버에 거르기 인자가 없어 구분 이름 글자 비교(서버 답 #79) */
   snC() { return { '발송 완료': this.optClr('초록'), '실패': this.optClr('빨강') }; }
-  snKc(k) { return k === '수강료 안내' ? this.optClr('보라') : /보고서|리포트/.test(k || '') ? this.optClr('파랑') : this.optClr('기본'); }
+  snKc(k) { const g = this.snGrp(k); return this.optClr(g === '수강료 안내' ? '보라' : g === '보고서 계열' ? '파랑' : g === '월간 일정 안내' ? '주황' : '기본'); }   /* 같은 값 = 같은 색: 표 칩 · 현황 차트 막대가 이 한 길(차트는 칩 색을 읽고, '기본' 회색은 속성색으로 안 쳐서 월간 일정 안내가 칩은 회색 · 막대는 팔레트색으로 갈렸음) */
   // 저장 = [{ id, at:'YYYY-MM-DDTHH:MM', stu:[이름], to, kind, ok:true|false, by, body, mon, again }] — 보내기 흐름이 여기에 덧쌓음
   snL() { try { const L = JSON.parse(localStorage.getItem('hada-v3-sent') || '[]'); return Array.isArray(L) ? L : []; } catch (e) { return []; } }
   snSave(L) { try { localStorage.setItem('hada-v3-sent', JSON.stringify(L)); } catch (e) {} }
