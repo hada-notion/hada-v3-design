@@ -484,7 +484,7 @@ const frames = SCREENS.map(([id]) => `<iframe id="f-${id}" data-src="app/${id}.h
 const gate = `<div id="gate">${GPN.loading("불러오는 중…", 1)}</div>
 <script>
 (function(){
-const KEY='hada-v3-app', CKEY='hada-v3-cur', IDS=${JSON.stringify(SCREENS.map(([id]) => id))}, MENU=${JSON.stringify(MENU)}, OWNER=${JSON.stringify(OWNER)};
+const KEY='hada-v3-app', CKEY='hada-v3-cur', IDS=${JSON.stringify(SCREENS.map(([id]) => id))}, MENU=${JSON.stringify(MENU)}, MFLAG=${JSON.stringify(MENU21.map(([g, its]) => its.map((x) => x[2] || 0)))}, OWNER=${JSON.stringify(OWNER)};   // MFLAG = 칸의 세 번째 값({hide} · {only:'all'}) — 주소 막기 판정(seeRoute)에 씀
 let G={}; try{G=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){G={};}
 // 대문(관 고르기)은 열 때마다 거침(대표 261211): 고른 관은 이 탭이 살아 있는 동안만(같은 탭 새로고침은 그대로, 탭을 닫았다 다시 열면 대문). 마지막 관(lastBr)은 대문 맨 위 표시용으로 남김
 const INK='hada-v3-in'; try{ if(!sessionStorage.getItem(INK)) G.br=null; }catch(e){}
@@ -559,8 +559,18 @@ const routeOf=(hash)=>{ const s=String(hash||'').split('#').join(''), qi=s.index
 window.hadaRouteOf=routeOf;   /* 개별 페이지 탭 끼움(hadaPage.embSrc, 규칙 3-2): 메뉴 주소 → 그 메뉴의 앱 · 자리 */
 // 잘못된 주소 = 첫 화면(홈 › 오늘 수업)
 const HOME=()=>{ const g=MENU.find(x=>x[0]==='홈')||MENU[0]; return routeOf('#/'+encodeURIComponent(g[0])+'/'+encodeURIComponent(g[1][0])); };
+/* 숨긴 메뉴 주소 막기(261213 틀 점검): 사이드에서 안 보이는 칸은 주소(첫 주소 · 뒤로 가기 · 주소 직접 수정 · 역할 바꿈)로도 못 엶 — 판정 한 곳.
+   역할 = hadaRole.hides(큰 메뉴, 칸) · 관 = 전체 관이면 {only:'all'} 칸과 설정만, 관 하나면 {only:'all'} 칸 숨김(틀 frBrShow와 같은 규칙) · {hide:1}은 사이드에서만 숨김이라 주소로는 열림 */
+const seeRoute=(R)=>{ if(!R) return false; const g=(MENU[R.rs]||[])[0], n=((MENU[R.rs]||[])[1]||[])[R.ss], f=(MFLAG[R.rs]||[])[R.ss]||0, only=!!(f&&f.only==='all');
+  try{ if(window.hadaRole&&hadaRole.hides(g,n)) return false; }catch(e){}
+  let all=false; try{ all=!!(window.hadaBranch&&hadaBranch.isAll()&&hadaBranch.list().length!==1); }catch(e){}
+  if(only) return all; return !all||g==='설정'; };
+const homeOf=()=>{ let all=false; try{ all=!!(window.hadaBranch&&hadaBranch.isAll()&&hadaBranch.list().length!==1); }catch(e){} if(all){ for(let r=0;r<MENU.length;r++){ const s=(MFLAG[r]||[]).findIndex(f=>f&&f.only==='all'); if(s>=0) return routeOf('#/'+encodeURIComponent(MENU[r][0])+'/'+encodeURIComponent(MENU[r][1][s])); } } return HOME(); };
+const guardRoute=(R,quiet)=>{ if(!R||seeRoute(R)) return R; if(!quiet) setTimeout(()=>toast('이 메뉴는 볼 수 없습니다.'),300); return homeOf(); };   // 막히면 그 역할 · 관의 첫 화면 + 알림 한 줄(관을 바꿔 숨은 것은 알림 없이)
 const goRoute=(R)=>{ NAV=true; clearTimeout(NAVT); NAVT=setTimeout(()=>{ NAV=false; },1500); const g={goto:1, rs:R.rs, ss:R.ss, sync:{}, loc:R.loc||''}; if(READY[R.id]) post(R.id,g); else PEND[R.id]=g; show(R.id); };
 { const h0=String(location.hash||'').replace(/^#\\/?/,''), R0=h0?(routeOf(location.hash)||HOME()):null; if(R0){ cur=R0.id; PEND[R0.id]={goto:1, rs:R0.rs, ss:R0.ss, sync:{}, loc:R0.loc||''}; NAV=true; } }   // 주소로 열면 그 자리부터(아직 안 불러온 화면은 ready가 오면 발송됨)
+{ const recheck=(quiet)=>{ const R=routeOf(location.hash); if(R&&!seeRoute(R)) goRoute(guardRoute(R,quiet)); };   // role.js · branch.js는 이 글 뒤에 실림 → 다 읽힌 뒤 첫 주소 다시 판정
+  document.addEventListener('DOMContentLoaded',()=>recheck()); window.addEventListener('hada-role',()=>recheck()); window.addEventListener('hada-branch',()=>setTimeout(()=>recheck(true),0)); }
 // 주소 복사(보조창 메뉴): 틀 주소가 지금 자리로 바뀐 뒤 복사
 function copyUrl(){ const u=location.href, ok=()=>toast('주소를 복사했습니다. 붙여넣으면 이 자리로 바로 열립니다.'), old=()=>{ const t=document.createElement('textarea'); t.value=u; t.style.cssText='position:fixed;opacity:0'; document.body.appendChild(t); t.select(); let r=false; try{ r=document.execCommand('copy'); }catch(e){} t.remove(); if(r) ok(); else toast('복사하지 못했습니다. 주소 창에서 복사해 주세요.'); };
   try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, old); else old(); }catch(e){ old(); } }
@@ -582,7 +592,7 @@ window.addEventListener('message',e=>{ const m=e.data; if(!m||!m.hada||!m.from) 
     if(!h||!h.hada||NAV) { history.replaceState(st,'',urlOf(st)); NAV=false; } else if(h.k!==st.k||h.id!==st.id||(h.loc||'')!==st.loc) history.pushState(st,'',urlOf(st)); return; }
   if(m.go && IDS.indexOf(m.go)>=0 && m.from===cur){ const g={goto:1, rs:m.rs, ss:m.ss, sync:m.sync, open:m.open}; if(READY[m.go]) post(m.go,g); else PEND[m.go]=g; show(m.go); }
 });
-window.addEventListener('popstate',e=>{ const h=e.state; if(h&&h.hada&&IDS.indexOf(h.id)>=0){ { const hl=h.loc!=null?h.loc:((h.k==='3,2'&&h.stab!=null)?'stab='+h.stab:''), AI=altIn(h.rs+','+h.ss,h.id,hl); goRoute({id:AI.id, rs:h.rs, ss:h.ss, loc:AI.loc}); } return; } goRoute(routeOf(location.hash)||HOME()); });   // 주소 창을 직접 고쳐도 여기로(잘못되면 첫 화면)
+window.addEventListener('popstate',e=>{ const h=e.state; if(h&&h.hada&&IDS.indexOf(h.id)>=0){ { const hl=h.loc!=null?h.loc:((h.k==='3,2'&&h.stab!=null)?'stab='+h.stab:''), AI=altIn(h.rs+','+h.ss,h.id,hl); goRoute(guardRoute({id:AI.id, rs:h.rs, ss:h.ss, loc:AI.loc})); } return; } goRoute(guardRoute(routeOf(location.hash))||HOME()); });   // 주소 창을 직접 고쳐도 여기로(잘못되면 첫 화면)
 // 관 선택(C-S02): 로그인 뒤 관이 여러 개일 때만(하나면 paint에서 바로 들어감). 고른 관을 모든 화면 틀의 관 칸(cur)으로 넘김. -1 = 전체 관
 const PH={0:[${JSON.stringify(PHOTOS.uri(PHOTOS.main))}],1:[${JSON.stringify(PHOTOS.uri(PHOTOS.second))}]};   // 관 번호 → 외관 사진 목록(최대 3장, 대표 261213 · 없는 관은 파랑 바탕)
 /* 관 고르기 화면 깜빡임(대표 261210): 사진이 data 글 160KB로 들어 있어 화면을 그릴 때마다 풀리느라 잠깐 파랑 바탕만 보였음 → 처음에 한 번 blob 주소로 바꾸고 미리 풀어 둠(바뀐 사진은 새로 만듦). 아직 안 풀렸으면 data 글 그대로 */
