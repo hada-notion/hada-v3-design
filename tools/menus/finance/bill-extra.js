@@ -21,8 +21,8 @@
     return { periods: [], grid: { cols: 4, gap: 16, cardH: 'auto', max: 8 }, months: 6, groups: [], tabL: '청구', unit: '원', src, fmt: {}, tok: {},
       kpi: [
         { t: '청구 총액', u: '원', now: sum(), sub: '{n}건', vals: { n: cnt() } },
-        { t: '완납', u: '원', ink: '#1E6B3A', now: sum('완납'), sub: '{n}건', vals: { n: cnt('완납') } },
-        { t: '미납', u: '원', ink: '#9B2C20', now: sum('미납'), sub: '{n}건 · 학생 {m}명', subZero: '미납 없음', vals: { n: cnt('미납'), m: { src: 'bill', where: { 상태: '미납' }, agg: 'uniq', col: '학생' } } },
+        { t: '완납', u: '원', ink: '⟦값:초록-6⟧', now: sum('완납'), sub: '{n}건', vals: { n: cnt('완납') } },
+        { t: '미납', u: '원', ink: '⟦값:빨강-7⟧', now: sum('미납'), sub: '{n}건 · 학생 {m}명', subZero: '미납 없음', vals: { n: cnt('미납'), m: { src: 'bill', where: { 상태: '미납' }, agg: 'uniq', col: '학생' } } },
         { t: '결제율', u: '%', now: { op: 'pct', a: sum('완납'), b: sum() }, sub: '{n}건 중 {p}건 결제', subZero: '결제된 청구 없음', vals: { p: cnt('완납'), n: cnt() } }],
       cards: [] }; }
   // 결제 받기(대표 261212 "결제는 청구서에서만 받는다" — 서버 payments는 직접 생성 거절, op pay가 청구 하나를 가리켜야 만듦): 미납 줄의 보조창 단추 → 확인 창 → 청구 완납 + 결제 줄 한 줄(결제 메뉴).

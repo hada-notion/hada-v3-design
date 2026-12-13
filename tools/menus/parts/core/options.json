@@ -80,23 +80,6 @@
   "tpl": "  SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(); s.period = {json}; return (this._spX = s); }"
  },
  "domains": {
-  "att": [
-   {
-    "file": "menus/lesson/att-block.js"
-   },
-   {
-    "file": "std/att-rows.js"
-   },
-   {
-    "nl": 1
-   },
-   {
-    "inj": "att-inj.cjs"
-   },
-   {
-    "nl": 1
-   }
-  ],
   "class": [
    {
     "file": "srv-rows.js"
@@ -114,97 +97,9 @@
     "file": "menus/class/class-block.js"
    }
   ],
-  "fee": [
-   {
-    "file": "menus/finance/fee-block.js"
-   },
-   {
-    "file": "menus/finance/bill-note.js"
-   },
-   {
-    "file": "menus/finance/bill-st.js"
-   },
-   {
-    "file": "bill-lib.js"
-   }
-  ],
-  "files": [
-   {
-    "file": "rec-store.js"
-   },
-   {
-    "file": "menus/ops/files-block.js"
-   }
-  ],
-  "integ": [
-   {
-    "file": "rec-store.js"
-   },
-   {
-    "file": "menus/settings/integ-block.js"
-   }
-  ],
-  "lib": [
-   {
-    "file": "std/lib-seed.js"
-   },
-   {
-    "file": "menus/library/lib-block.js"
-   },
-   {
-    "inj": "menus/library/subj-pick.cjs"
-   }
-  ],
-  "prog": [
-   {
-    "file": "std/lib-seed.js"
-   },
-   {
-    "file": "menus/library/prog-block.js"
-   },
-   {
-    "inj": "menus/library/subj-pick.cjs"
-   }
-  ],
-  "routine": [
-   {
-    "file": "rec-store.js"
-   },
-   {
-    "file": "menus/lesson/routine-block.js"
-   }
-  ],
   "sched": [
    {
     "file": "menus/ops/sched-block.js"
-   }
-  ],
-  "school": [
-   {
-    "file": "srv-rows.js"
-   },
-   {
-    "nl": 1
-   },
-   {
-    "file": "rec-store.js"
-   },
-   {
-    "file": "std/lib-seed.js"
-   },
-   {
-    "file": "menus/school/school-data.js"
-   },
-   {
-    "file": "menus/school/school-block.js"
-   }
-  ],
-  "sends": [
-   {
-    "file": "rec-store.js"
-   },
-   {
-    "file": "menus/report/sends-block.js"
    }
   ],
   "todo": [
@@ -219,39 +114,6 @@
    },
    {
     "file": "menus/home/homecal-extra.js"
-   }
-  ],
-  "textbook": [
-   {
-    "file": "std/lib-seed.js"
-   },
-   {
-    "file": "menus/library/lib-block.js",
-    "variant": "교과서"
-   },
-   {
-    "inj": "menus/library/subj-pick.cjs"
-   }
-  ],
-  "pgm": [
-   {
-    "file": "std/lib-seed.js"
-   },
-   {
-    "file": "menus/library/lib-block.js",
-    "variant": "과정"
-   },
-   {
-    "inj": "menus/library/subj-pick.cjs"
-   }
-  ],
-  "material": [
-   {
-    "file": "rec-store.js"
-   },
-   {
-    "file": "menus/ops/files-block.js",
-    "variant": "학습자료"
    }
   ]
  },

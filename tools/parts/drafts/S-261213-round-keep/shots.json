@@ -1,12 +1,18 @@
 [
  {
-  "id": "p36",
-  "label": "부품 장 C-P36 · 프로필 아바타(44px)",
-  "crops": [
-   {
-    "id": "avatar",
-    "label": "프로필 아바타 44px: 둥근 사각 → 원"
-   }
-  ]
+  "id": "stu",
+  "label": "재원생"
+ },
+ {
+  "id": "attck",
+  "label": "출결"
+ },
+ {
+  "id": "feestd",
+  "label": "수강료"
+ },
+ {
+  "id": "dash",
+  "label": "대시(학원 현황)"
  }
 ]
