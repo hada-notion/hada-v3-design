@@ -375,7 +375,8 @@ ${TOAST_CSS}
 .g-side{position:relative;flex:1;display:flex;align-items:center;justify-content:center;overflow:auto}
 .g-rlogo{display:none;color:${HV("회색-9")}}
 .g-hi{font-size:16px;color:rgba(255,255,255,0.8)}
-.g-bcnt{margin-top:6px;font-size:14px;font-weight:500;color:rgba(255,255,255,0.8)}   /* 학원 이름 아래 '관 N곳'(대표 261213 — 관 수 상자 뺌) */
+.g-greet{align-self:flex-start;max-width:100%;box-sizing:border-box;padding:20px 28px;border-radius:16px;background:rgba(16,28,70,0.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}   /* 인사 글 뒤 반투명 판(대표 261213) — 값 이름 오면 바꿈(2-1-13 value-alpha-names) */
+.g-greet .g-hi{color:${HV("회색-1")}}
 .g-stats{display:flex;gap:12px;margin-top:28px}
 .g-stat{flex:1;box-sizing:border-box;padding:16px 18px;border-radius:12px;background:rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:2px}
 .g-stat b{font-size:28px;font-weight:700;line-height:1.2}

@@ -5,7 +5,7 @@
     gEl.innerHTML=GP.page(heroB(),GP.col(GP.head('전체 관 보기는 준비 중입니다','관 하나를 고르면 그 관의 화면으로 들어갑니다.',1)+GP.pri('관 고르기',{g:'allback'})))+profHtml();
     if(!gEl.contains(document.activeElement)){ gEl.tabIndex=-1; gEl.focus({preventScroll:true}); } return; }
   gEl.innerHTML=GP.page(heroB(),
-  GP.bcol(GP.bhead('하다학원','어느 관으로 들어가시겠습니까?','마지막으로 쓴 관이 맨 위에 옵니다.')+bList()+
+  GP.bcol(GP.bhead('하다학원','어느 관으로 들어가시겠습니까?','마지막으로 쓴 관이 맨 위에 옵니다.',BRS.filter(x=>x[0]>=0).length)+bList()+
   GP.bnote('고르면 그 관으로 열립니다. 들어간 뒤에는 왼쪽 위 학원 칸에서 관을 바꿀 수 있습니다.')))+
   phDlg()+profHtml();
   if(!gEl.contains(document.activeElement)){ gEl.tabIndex=-1; gEl.focus({preventScroll:true}); }   // 뒤에 숨은 앱 화면(iframe)이 포커스를 쥐고 있으면 ←/→ · Esc가 입구에 안 옴
