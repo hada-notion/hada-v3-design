@@ -29,6 +29,8 @@ try {
     const E = t2.c.embedDecl({ src: "own:목록", line: { t: "{name}" }, add: { label: "항목 추가", go: "zzGo" } }, { nid: "z1", 목록: [{ name: "나" }, { name: "다" }] }); let hit = null; t2.c.zzGo = (r) => { hit = r.nid; };
     ok(E.add && E.add.t === "항목 추가" && E.perm.add === true && E.perm.edit === false && E.rows().length === 2 && E.rows()[0].name === "나", "끼워 보기 own:<칸> = 줄 자기 목록 · add 단추 선언"); E.add.go(); ok(hit === "z1", "add.go 이름의 엔진 메서드를 (이 줄)로 부름");
     let msg = null; t2.c.flash = (m) => { msg = m; }; t2.c.embedDecl({ src: "own:목록", add: { go: "없는메서드" } }, { nid: "z1", 목록: [] }).add.go(); ok(/없는메서드/.test(msg || ""), "없는 이름 = 안내 글(조용히 안 넘어감)"); }
+  { const r3 = run("S.colX={'정원':{readOnly:{why:'서버 값 — 고칠 수 없음'}}}", path.join(OUTD, "d.html")), t3 = spec(path.join(OUTD, "d.html")), c3 = t3.sp.cols.find((c) => c.name === "정원");
+    ok(r3.status === 0 && c3.readOnly && c3.readOnly.why === "서버 값 — 고칠 수 없음" && t3.c.roColNo(c3) === "서버 값 — 고칠 수 없음", "열 readOnly{why} 값이 SPEC 열까지 · 이유 글로 막음(roColNo)"); }
   ok(t0.sp.aside.label !== "방 서랍" && !!t0.sp.aside.label, "값 없는 화면의 aside 머리는 기본(" + t0.sp.aside.label + ")");
   for (const [p, re, t] of [["S.aside={em:()=>1}", /aside\.em/, "함수 꼴 aside"], ["S.perm={make:()=>1}", /perm\.make/, "함수 꼴 perm"], ["S.colX={'정원':{act:()=>1}}", /colX\.정원\.act/, "함수 꼴 열 act"], ["S.overview={state:()=>1}", /overview\.state/, "함수 꼴 overview"], ["S.findAdd={src:'screen:x'}", /findAdd/, "findAdd"], ["S.store={key:'k',srv:{row:()=>1}}", /store\.srv\.row/, "함수 꼴 store(srv.row)"], ["S.colX={'정원':{derive:()=>1}}", /colX\.정원\.derive/, "함수 꼴 열 derive"]]) {
     r = run(p, path.join(OUTD, "n.html")); ok(r.status !== 0 && re.test(r.stderr), t + " = 조립이 멈추고 어디가 문제인지 알림");
