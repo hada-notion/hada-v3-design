@@ -50,6 +50,8 @@ const GP={
   // 관 줄 하나: 머리글자(관 색) + 이름 · 설명 + › . 데이터 값(관 색)만 CSS 변수로 넘김
   aca:(o)=>'<button type="button" class="g-aca'+(o.on?' on':'')+'" data-g="br" data-v="'+o.v+'"><span class="g-ini" style="--bg:'+o.bg+';--ink:'+o.ink+'">'+esc(o.name.slice(0,1))+'</span><span class="g-am"><span class="g-an">'+esc(o.name)+'</span><span class="g-ad">'+o.meta+'</span></span><span class="g-ac" aria-hidden="true">›</span></button>',
   bnote:(t)=>'<div class="g-bn">'+t+'</div>',
+  // '전체 관 보기' 단추(대표 261213): 관 카드와 다른 단추 — 연한 바탕 · 테두리 없음 · 낮게, 왼쪽 grid 아이콘 + 글 + 오른쪽 작은 글. 늘 목록 맨 아래(쪽 점 아래) 고정
+  allbr:(meta)=>'<button type="button" class="g-allbr" data-g="all">'+SI('M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z')+'<span class="g-allt">전체 관 보기</span><span class="g-allm">'+meta+'</span></button>',
   // 관 목록 칸(대표 261213): 줄 자리(.g-brows) + 아래 덧(찾기 · 쪽 점 · 전체 관 줄). 찾기 · 쪽을 바꾸면 줄 자리와 쪽 점만 다시 그림
   blist:(rows,extra)=>'<div class="g-blist"><div class="g-brows">'+rows+'</div>'+(extra||'')+'</div>',
   // 쪽 넘기기: ‹ · 점(사진 점과 같은 모양, 누르면 그 쪽) · ›  — ←/→ 키는 입구 스크립트가 받음

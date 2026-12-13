@@ -5,7 +5,7 @@
   srcData0() { const L = this.billAll();   /* 공용 tools/bill-lib.js */
     L.sort((a, b) => String(b.mon).localeCompare(String(a.mon)) || String(a.name).localeCompare(String(b.name), 'ko'));
     return L.map((b) => ({ k0: b.id, name: b.mon + ' 수강료 · ' + b.cls, status: this.billStView(b.st), got: Number(b.got) || 0, x: { bid: b.id },
-      f: { '학생': b.name, '청구일': String(b.at || '').slice(0, 10), '항목 수': 1, '금액': (Number(b.amt) || 0).toLocaleString('ko-KR') + '원', '결제 방법': b.st === '완납' ? '계좌이체' : '', '결제일': b.paid || '', '청구 메모': this.bnGet(b.id) } })); }
+      f: { '학생': b.name, '청구일': String(b.at || '').slice(0, 10), '항목 수': 1, '금액': Number(b.amt) || 0, '결제 방법': b.st === '완납' ? '계좌이체' : '', '결제일': b.paid || '', '청구 메모': this.bnGet(b.id) } })); }
   /* 보조창 '결제' 탭(타고다니기 지도 261213 — 청구 → 결제): 결제 메뉴를 이 청구의 학생 · 달로 거른 것 */
   plZT() { return [{ tab: '결제', em: (r) => { const stu = String((r.f || {})['학생'] || this.attrText(r, '학생') || ''), mon = String(r.name || '').split(' ')[0];
     return this.zoneEm(r, 'emBlP', [{ t: '결제', at: '#/재무/결제', f: [['학생', '이다', stu], ['달', '이다', mon]], rows: () => this.scrRows('paystd').filter((x) => x.name === stu && x['달'] === mon), line: (x) => ({ t: x['청구서'] || '결제', s: [x['결제일'], x['결제 방법'], x['금액'] ? Number(x['금액']).toLocaleString('ko-KR') + '원' : ''].filter(Boolean).join(' · '), b: x['종류'] || '' }), none: '이 청구의 결제가 없습니다' }]); } }]; }

@@ -23,12 +23,13 @@
   }
   // 보조창 머리 상태 배지: 제목 + 간격 + 배지 전체가 한 줄에 들어가면 전체, 아니면 원(점)만 — 중간 크기 없음(대표 261210)
   asideTab(r, i) { const k = this.rows().findIndex((x) => this.sk(x) === this.sk(r)); this.setState(Object.assign({ aside: true, none: false, dtab: i }, k >= 0 ? { row: k } : {})); }   /* 개수 · 요약 칸 = 보조창 그 탭 입구(규칙 '메뉴 검토 판단 기준' 4) */
+  dotForm(v) { return v && !Array.isArray(v) && typeof v === 'object' && v.isC && v.cdot && !v.cbg ? v : null; }   /* 값 꼴 판정(화면 · 메뉴 id 아님): 점 꼴 = valMake('dot') { isC, text, cdot, cink } — 칩 꼴 [바탕, 글자] · { t, bg, ink }는 null */
   abFit() {
     if (typeof document === 'undefined') return;
     document.querySelectorAll('[data-abadge]').forEach((b) => {
       const row = b.parentNode, t = b.querySelector('[data-abt]'); if (!row || !t) return;
       const ti = row.querySelector('[data-ierow=name],[data-nw]');
-      t.style.display = ''; b.style.padding = '0 8px'; b.style.width = '';
+      const pd = b.hasAttribute('data-abdot') ? '0' : '0 8px'; t.style.display = ''; b.style.padding = pd; b.style.width = '';
       const need = b.offsetWidth, tw = ti ? ti.offsetWidth : 0;
       if (tw + 8 + need > row.clientWidth) { t.style.display = 'none'; b.style.padding = '0'; b.style.width = '24px'; }
       if (!b._abRO && typeof ResizeObserver !== 'undefined') { b._abRO = new ResizeObserver(() => requestAnimationFrame(() => this.abFit())); b._abRO.observe(row); }
@@ -96,8 +97,8 @@
     const tk = (this.COLS().find((x) => x.name === this.SPEC().tn) || {}).key || 'name';
     const ceNm = S.ce && !S.ce.ghost && S.ce.k === tk && S.ce.key === this.rowKey(r) ? String(S.cv || '') : null;   // 표 제목 칸에서 치는 동안 머리 제목도 같이
     const st = r.status, ink0 = stC[st];   // 배지 기본 = 줄 상태가 탭 상태(tabs[].status · color)에 있으면 그 색, 바탕은 같은 색 옅게
-    const B1 = H.badge !== undefined ? H.badge : (st && ink0 ? { t: st, ink: ink0, bg: ink0 + '1F', tip: '' } : null);
-    const bcN = this.statusBadgeCol(), bK = B1 && bcN ? this.optCS()[this.optKey(bcN, B1.t)] : undefined, bP = bK !== undefined ? this.OPTPAL().find((x) => x[0] === bK) : null, B = bP ? Object.assign({}, B1, { bg: bP[2], ink: bP[3] }) : B1;   /* 상태 배지 색 = ⋯ 로 고른 색이 먼저(대표 261212) */
+    const B0 = H.badge !== undefined ? H.badge : (st && ink0 ? { t: st, ink: ink0, bg: ink0 + '1F', tip: '' } : null), B1 = B0 && B0.isC && B0.cdot && !B0.t ? { t: B0.text, dot: B0.cdot, ink: B0.cink || '#1F1E1B', bg: 'transparent', tip: B0.tip || '' } : B0;   /* 배지 값이 점 꼴(valMake('dot') = { isC, text, cdot, cink })이면 바탕 없는 점 + 글자, 옛 칩 꼴({ t, bg, ink })이면 칩 */
+    const bcN = this.statusBadgeCol(), bK = B1 && bcN ? this.optCS()[this.optKey(bcN, B1.t)] : undefined, bP = bK !== undefined ? this.OPTPAL().find((x) => x[0] === bK) : null, B = bP && !B1.dot ? Object.assign({}, B1, { bg: bP[2], ink: bP[3] }) : B1;   /* 상태 배지 색 = ⋯ 로 고른 색이 먼저(대표 261212) */
     const te = isNw ? null : (H.edit || this.ttlEd()), nw = isNw ? (H.nw || {}) : null, tabs = (typeof A.tabs === 'function' ? A.tabs(r, c) : A.tabs) || [], ti = Math.min(c.dtab || 0, Math.max(tabs.length - 1, 0));   /* 탭이 함수면 보기에 따라(피드 보기 = 기록 탭 없음, 대표 261210) */
     this._dtabs = tabs.slice(); if (c.S.dtabL !== undefined) { const L0 = c.S.dtabL, k0 = tabs.indexOf(L0); setTimeout(() => { if (this.state.dtabL === L0) this.setState({ dtab: k0 >= 0 ? k0 : 0, dtabL: undefined }); }, 0); }
     v.em = this.embedVals(!isNw && sel0 && A.em ? A.em(r, c, tabs[ti]) || null : null, c);   // 끼워 넣는 보기(대시보드 카드와 같은 명세 꼴)
@@ -117,7 +118,7 @@
       tView: !isNw && !(te && te.on), tEdOn: !!(te && te.on), tV: te ? te.v : '', tIn: (te && te.input) || no, tKey: (te && te.key) || no, tGo: (te && te.go) || no, tCur: te ? 'text' : 'default', tTip: te ? '눌러서 이름 수정' : '',
       nwOn: !!nw, nwV: nw ? nw.v || '' : '', nwPh: nw ? nw.ph || this.nwPh() : '', nwIn: (nw && nw.input) || no, nwBlur: (nw && nw.blur) || no, nwKey: (nw && nw.key) || no, nwErr: nw ? nw.err || '0' : '0', nwLine: nw ? nw.line || '1px solid #E3E1DC' : '0',
       errOn: !!(nw && nw.errOn), errT: nw ? nw.errT || '' : '',
-      bOn: !!B, bT: B ? B.t : '', bBg: B ? B.bg : '', bInk: B ? B.ink : '', bTip: B ? B.tip || '' : '',      info: ((isNw ? H.nwInfo : H.info) || []).filter(Boolean).join(' · ') || ' ',
+      bOn: !!B, bT: B ? B.t : '', bBg: B ? B.bg : '', bInk: B ? B.ink : '', bTip: B ? B.tip || '' : '', bChipOn: !!B && !B.dot, bDotOn: !!B && !!B.dot,      info: ((isNw ? H.nwInfo : H.info) || []).filter(Boolean).join(' · ') || ' ',
       tabsOn: !isNw && tabs.length > 1, lineOn: isNw || tabs.length < 2,
       tabs: tabs.map((label, i) => ({ label: (A.tabT && sel0 && !isNw ? A.tabT(r, label) : '') || label, on: ti === i,   /* 탭 이름을 줄에 맞게(예: 강인희 학생의 이전 상담, 대표 261210) — 탭 열쇠는 원래 이름 */ line: ti === i ? accent : 'transparent', ink: ti === i ? '#1F1E1B' : '#6B6962', weight: ti === i ? 700 : 500, pick: () => { const g = this.state.ce && this.state.ce.ghost; this.setState(Object.assign({ dtab: i, emDr: null, emCd: null, cs: null }, g ? { ce: null } : {})); if (g && typeof document !== 'undefined' && document.activeElement && document.activeElement.matches && document.activeElement.matches('input[data-ce]')) document.activeElement.blur(); } })),   /* 보조창 탭으로 오면 표 칸 고르기 풂 — 키가 칸으로 가지 않게 */
       imgOn: !!I, imgT: I ? I.title || '그림' : '', imgSrc: I ? I.src || '' : '', imgHas: !!(I && I.src), imgNo: !!(I && !I.src), imgAlt: I ? I.alt || '' : '', imgPick: (I && I.pick) || no, imgDel: (I && I.del) || no, imgDov: D.dov || no, imgDlv: D.dlv || no, imgDrop: D.drop || no,
