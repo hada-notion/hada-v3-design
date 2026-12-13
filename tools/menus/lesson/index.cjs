@@ -24,7 +24,7 @@ module.exports = {
     tabs: ["이번 주", "지난 기록"], stChips: { vals: ["이번 주", "지난 기록"], now: ["이번 주"], view: "전체", label: "기간" }, cols: ["학생", "수업", "날짜", "교재", "나간 단원", "과제", "평가", "학부모에게 보임", "내용"], date: ["날짜"], sel: ["학생", "과제", "평가", "학부모에게 보임"],
     doc: "내용",   // 기록 탭 편집기(대표 261211)
     rows: [] },
-  { id: "exam", noScreen: true, dash: DASH.exam, after: "routine", file: "Exams.dc.html", m: [7, 6], title: "학원 테스트", tn: "테스트", noun: "테스트", unit: "개",
+  { id: "exam", noScreen: true, dash: DASH.exam, after: "routine", file: "Exams.dc.html", m: [7, 6], title: "테스트", tn: "테스트", noun: "테스트", unit: "개",
     tabs: ["예정", "채점 중", "완료"], stChips: { vals: ["예정", "채점 중", "완료"], now: ["예정", "채점 중"], view: "전체", label: "상태" }, cols: ["종류", "과목", "영역", "날짜", "대상 클래스", "응시", "평균"], date: ["날짜"], num: ["평균"], sel: ["종류", "과목", "영역", "대상 클래스"], ro: { "영역": "과목을 따라 저절로 정해집니다(옵션 > 과목의 영역)." },
     rows: [] },
   { id: "task", dash: DASH.task, after: "curr", std: true, file: "Tasks.dc.html", m: [7, 4], title: "과제", tn: "과제", noun: "과제", unit: "개",   // 수업 › 과제 = 학습활동 중 과제(대표 261211) — 줄 하나 = 클래스에 낸 과제, 학생별 제출은 보조창에서(다음 단계)
