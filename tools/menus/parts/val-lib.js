@@ -1,11 +1,11 @@
   // ○값표시
   // ── 값 표시 공통(총괄 261212 직렬 1 · 설계 입력칸-공용부품-설계 2~3장): 칩 · 색 점 · 아바타 · 여러 값 칩을 한 함수에서 만든다. 이 파일이 원본, Screens 의 이 구간은 assemble 이 만든 결과 ──
-  //   valMake(kind, …) → 표 칸 템플릿이 받는 값 한 조각. kind = 'chip'(text, [바탕,글자]) · 'opt'(칸 이름, text, 줄 — 옵션 색 한 길) · 'dot'(text, 색 또는 상태 뜻 진행·대기·문제·끝) · 'tag'(text, 톤 보통·강조·주의·문제) · 'av'(이름들, 크기, 옵션) · 'msel'(옵션목록, 고른 id들).
+  //   valMake(kind, …) → 표 칸 템플릿이 받는 값 한 조각. kind = 'chip'(text, [바탕,글자]) · 'opt'(칸 이름, text, 줄 — 옵션 색 한 길) · 'dot'(text, 색 또는 상태 뜻 새로움·정상·완료·경고·끝·비활성 — 옛 이름 진행·대기·문제도 읽음) · 'tag'(text, 톤 보통·강조·주의·문제) · 'av'(이름들, 크기, 옵션) · 'msel'(옵션목록, 고른 id들).
   //   표 칸(mkCell) · 보조창 값 줄 · 목록/카드 줄 · 피드 속성 줄 · 캘린더(강사 아바타 · 클래스 점) · 칸 편집기 옵션 목록이 이 함수를 부른다(261213 표). 같은 함수를 부르면 모양이 한 곳에서만 바뀐다. 모양(높이 24 · 점 9px · 아바타 크기)은 템플릿 쪽에서 그대로.
   valChip(text, c) { const g = c || ['#EFEEEB', '#6B6962']; return { isG: true, text, gbg: g[0], gink: g[1] }; }
-  /* 칩·배지 3가지(대표 261213 확정, 시안 S-261213-badge-3kinds 채택): ① 옵션 칩 = valMake('opt') 그대로(높이 24 · 모서리 4) · ② 상태 표시 = valMake('dot', 글, 뜻) — 점 8 · 모서리 2 사각 + 글 13/600 · 바탕 없음 · 뜻 고정 4색 · ③ 꼬리표 = valMake('tag', 글, 톤) — 높이 18 · 모서리 4 · 11/700.
-     상태 뜻 4개 = 진행(초록) · 대기(주황) · 문제(빨강) · 끝(회색) — 색은 서버 고정 OPTPAL0(학원이 옵션 색을 바꿔도 안 따라감). 뜻이 아닌 색(클래스 점 등)을 주면 예전처럼 그 색 점 */
-  STONE() { const P = this.OPTPAL0(), f = (k) => P.find((x) => x[0] === k) || P[0]; return { 진행: f('green'), 대기: f('orange'), 문제: f('red'), 끝: f('gray') }; }
+  /* 칩·배지 3가지(대표 261213 확정, 시안 S-261213-badge-3kinds 채택): ① 옵션 칩 = valMake('opt') 그대로(높이 24 · 모서리 4) · ② 상태 표시 = valMake('dot', 글, 뜻) — 점 8 · 모서리 2 사각 + 글 13/600 · 바탕 없음 · 뜻 고정 6색 · ③ 꼬리표 = valMake('tag', 글, 톤) — 높이 18 · 모서리 4 · 11/700.
+     상태 뜻 6개(대표 261213) = 새로움(노랑) · 정상(초록) · 완료(파랑) · 경고(노랑) · 끝(빨강) · 비활성(회색) — 새로움 · 경고는 같은 노랑이라 점 색은 같고 글자로 가름. 옛 이름 진행 → 정상 · 대기 → 새로움 · 문제 → 경고로 읽음. 색은 서버 고정 OPTPAL0(학원이 옵션 색을 바꿔도 안 따라감). 뜻이 아닌 색(클래스 점 등)을 주면 예전처럼 그 색 점 */
+  STONE() { const P = this.OPTPAL0(), f = (k) => P.find((x) => x[0] === k) || P[0]; const O = { 새로움: f('yellow'), 정상: f('green'), 완료: f('blue'), 경고: f('yellow'), 끝: f('red'), 비활성: f('gray') }; return Object.assign({}, O, { 진행: O.정상, 대기: O.새로움, 문제: O.경고 }); }   /* 옛 이름 3개 = 읽기 호환 */
   valDot(text, color) { const T = this.STONE()[color]; if (T) return { isC: true, isSt: true, text, cdot: T[5], cink: T[3] }; return { isC: true, text, cdot: color || this.clsColor(text) }; }
   valTag(text, tone) { const P = this.OPTPAL0(), f = (k) => P.find((x) => x[0] === k) || P[0], T = { 보통: ['#F7F7F5', '#6B6962', '#E3E1DC'], 강조: ['var(--강조)', 'var(--강조-위글자)', 'transparent'], 주의: [f('orange')[2], f('orange')[3], 'transparent'], 문제: [f('red')[2], f('red')[3], 'transparent'] }[tone || '보통'] || null; return T ? { isT: true, text: String(text), tbg: T[0], tink: T[1], tbd: T[2] } : null; }   /* 꼬리표 톤 = 보통 · 강조(학원 색 — 강조 묶음 변수) · 주의 · 문제 */
   valOpt(a, t, r) { const o = this.optCur(a, t, r), c = t ? this.optChip(a, t, Array.isArray(o) ? o : undefined) : null; return c ? this.valChip(t, c) : null; }   /* 옵션 칸 색 칩 = 고른 색(⋯ 색 바꾸기) → 데이터 색 → 명세 색 한 길(optCur · optChip). 색이 없으면 null(글자로) — 목록 · 피드 · 카드가 부름 */
@@ -31,7 +31,7 @@
     const ob = O.mgr ? L.filter((x) => !here(x) && on(x)).map((x) => x.br).filter((b, i, a) => a.indexOf(b) === i).sort() : []; if (ob.length) return ob.join('·') + ' 재원';
     return H.length ? '퇴원' : '신규문의'; }
   stuStKind(s) { return /^.+ 재원$/.test(String(s || '')) ? '‹관› 재원' : String(s || ''); }   /* 상태 → 종류(‹관› 재원은 관 이름이 붙어 글자가 여럿 — 색 · 탭 규칙은 종류로) */
-  STUK() { return { '재원': '진행', '‹관› 재원': '진행', '수강 예정': '대기', '신규문의': '대기', '휴원': '대기', '등록 보류': '대기', '퇴원': '끝' }; }   /* 학생 상태 → 뜻(대표 261213 확정: 진행 · 대기 · 문제 · 끝 — 문제 상태(미납 등)는 학생 상태에 아직 없음). 표시 = valStu */
+  STUK() { return { '신규문의': '새로움', '수강 예정': '새로움', '재원': '정상', '‹관› 재원': '정상', '휴원': '비활성', '등록 보류': '비활성', '퇴원': '끝', '미납': '경고' }; }   /* 학생 상태 → 뜻(대표 261213 확정: 새로움 · 정상 · 완료 · 경고 · 끝 · 비활성 — 미납(경고)은 학생 상태에 아직 없어 표에만 둠). 표시 = valStu */
   valStu(st) { const k = this.STUK()[this.stuStKind(st)]; return k ? this.valMake('dot', st, k) : null; }   /* 학생 상태 표시 = 바탕 없는 점 + 글자(칩 아님). 표에 없는 글자는 null → 부르는 쪽이 예전 모양 */
   STUC() { return { '재원': ['#DDF1E3', '#1E6B3A'], '휴원': ['#ECE4F7', '#5B3499'], '수강 예정': ['#E1EAFB', '#2349A3'], '신규문의': ['#E1EAFB', '#2349A3'], '등록 보류': ['#FADEC9', '#8A4A0B'], '‹관› 재원': ['#D8F0EE', '#14625D'], '퇴원': ['#E3E2E0', '#5A5955'] }; }   /* 학생 상태 칩 색 [바탕, 글자] — ‹관› 재원 청록 = 부품 P16 */
   /* 학생 화면 밖에서 학생 상태 세기(홈 대시 · 관 현황 · 직원 등 — 판정은 위 stuState 하나, 여기는 저장을 모으기만): 이름 → 상태.
