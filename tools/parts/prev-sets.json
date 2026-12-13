@@ -99,7 +99,8 @@
     { "id": "C-P03d", "name": "틀 부품 - 채팅 (손으로 그린 판)", "file": "C-P03d-chat-parts.dc.html" },
     { "id": "C-P04a", "name": "입력·표 부품 - 버튼·입력·선택·칩·표 (손으로 그린 판)", "file": "FormParts.dc.html" },
     { "id": "C-P04b", "name": "도구 팝오버 부품 - 검색·필터·정렬·묶음·눈·보기 + 저장·초기화 (손으로 그린 판)", "file": "Tools.dc.html" },
-    { "id": "C-P04c", "name": "공용 표 부품 - 열·체크박스·너비·순서 (손으로 그린 판)", "file": "TableParts.dc.html" }
+    { "id": "C-P04c", "name": "공용 표 부품 - 열·체크박스·너비·순서 (손으로 그린 판)", "file": "TableParts.dc.html" },
+    { "id": "C-P21", "name": "메뉴 아이콘 - 큰 메뉴 8개·하위 메뉴 34개·강사로 보기 (손으로 그린 판)", "file": "C-P21-menu-icons-parts.dc.html" }
    ]
   }
  ]
