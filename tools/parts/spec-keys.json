@@ -66,6 +66,7 @@
   "tabs",
   "tn",
   "unit",
+  "variant",
   "view",
   "xcols"
  ],
@@ -84,6 +85,11 @@
   "tabT",
   "tabs",
   "vals"
+ ],
+ "baseAlt": [
+  "first",
+  "label",
+  "to"
  ],
  "bulk[]": [
   "can",
@@ -285,6 +291,12 @@
   "menu",
   "tab"
  ],
+ "overview": [
+  "byState",
+  "color",
+  "src",
+  "state"
+ ],
  "period": [
   "col",
   "label",
@@ -347,6 +359,17 @@
   "store",
   "view"
  ],
+ "variant[]": [
+  "chart",
+  "cols",
+  "dash",
+  "name",
+  "newRow",
+  "noun",
+  "tabs",
+  "unit",
+  "when"
+ ],
  "xcols[]": [
   "chip",
   "edX",
@@ -355,16 +378,5 @@
   "name",
   "ph",
   "type"
- ],
- "baseAlt": [
-  "first",
-  "label",
-  "to"
- ],
- "overview": [
-  "byState",
-  "color",
-  "src",
-  "state"
  ]
 }

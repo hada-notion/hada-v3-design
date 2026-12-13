@@ -51,5 +51,6 @@
  "C-P40": ["parts/opt-lib.js", "parts/val-lib.js"],
  "C-P42": ["menus/settings/opt-extra.cjs"],
  "C-P44": ["=부품 tools/parts/color-pick-lib.js — 부르는 곳 2(시작하기 › 색 설정 · 설정 › 환경 설정 학원 색)는 메뉴가 연결 전"],
+ "C-P57": ["=부품 tools/parts/variant-lib.js — 명세 `variant` 한 칸 + SPEC() 끝에서 VARIANT.resolve 호출, 지금 쓰는 화면 없음(메뉴가 연결 전)"],
  "C-P43": ["=부품 tools/parts/view-pop-lib.js — 엔진 연결 전(보기 몫 다음 일), 지금 쓰는 화면 없음"]
 }
