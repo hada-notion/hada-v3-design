@@ -5,10 +5,10 @@ const SRC = fs.readFileSync(path.join(__dirname, "..", "..", "menus", "parts", "
 const K = /⟦값:[^|⟧]*\|[^⟧]*⟧/g;   // 값 이름 표시는 시험에서 글자로만 취급
 const Cls = new Function("return class T {\n" + SRC.replace(K, "#888888") + "\n}")();
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log("✗ " + m); } else console.log("✓ " + m); };
-function run(merge, ctop, rows, sel) {
+function run(merge, ctop, rows, sel, order) {
   const caps = {}; const T0 = new Date(), ymd = T0.getFullYear() + "." + String(T0.getMonth() + 1).padStart(2, "0") + "." + String(T0.getDate()).padStart(2, "0");
   const o = new Cls();
-  const base = { state: { calPick: null }, SPEC: () => ({ noun: "일정", cols: [] }), calCfg: () => ({ '날짜': 'd', '종류': 'k', merge, top: ctop, views: ["월간"] }), OPTPAL: () => [], dotPal: () => new Proxy({}, { get: () => "#888888" }),
+  const base = { state: { calPick: null }, SPEC: () => ({ noun: "일정", cols: [] }), calCfg: () => ({ '날짜': 'd', '종류': 'k', merge, top: ctop, topOrder: order, views: ["월간"] }), OPTPAL: () => [], dotPal: () => new Proxy({}, { get: () => "#888888" }),
     attrText: (r, c) => String(r[c] == null ? "" : r[c]), dParse: (s) => { const m = /(\d+)\.(\d+)\.(\d+)/.exec(s); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }, optListMake: (a) => { caps[a.id] = a; return a; },
     rows: () => rows, rowKey: (r) => r.id, sk: (r) => r.id, coverOf: () => ["#EEEEEE", "#333333"], goMenu: () => null, calLxRows: () => [], scrRows: () => [], scrLxRows: () => [], envGet: () => null, nwPh: () => "새", AT: () => ({}), cfgOf: () => ({}), calOrd: () => [], calHovDef: () => [] };
   merge.forEach((d) => { base["calSrc_" + d.id] = () => d.lines.map((l) => Object.assign({ d0: new Date(T0.getFullYear(), T0.getMonth(), T0.getDate()) }, l)); });
@@ -21,7 +21,7 @@ const names = (caps) => (caps.top ? caps.top.items.map((i) => i.t || i.name || i
 const nm = (caps) => names(caps).filter((n) => n !== "전체");
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // 고른 분류로 보이는 줄 제목(월간 칸 안 줄) — calView 가 돌려주는 값에서 문자열 모으기
-const shown = (merge, ctop, rows, ctps) => { const S = new Set(); const P = run(merge, ctop, rows, { ctps }); const w = (v, d) => { if (d > 9 || v == null) return; if (typeof v === "string") { S.add(v); return; } if (typeof v === "object") Object.keys(v).forEach((k) => w(v[k], d + 1)); }; w(P.__out, 0); return S; };
+const shown = (merge, ctop, rows, ctps, order) => { const S = new Set(); const P = run(merge, ctop, rows, { ctps }, order); const w = (v, d) => { if (d > 9 || v == null) return; if (typeof v === "string") { S.add(v); return; } if (typeof v === "object") Object.keys(v).forEach((k) => w(v[k], d + 1)); }; w(P.__out, 0); return S; };
 try {
   const A = [mk("a", "학사", [{ t: "학사줄" }]), mk("b", "근무", [{ t: "근무줄" }])];
   const a = run(A, null, own); ok(same(nm(a), ["일정", "학사", "근무"]), "top 없음: 출처 이름 그대로(예전 동작) " + JSON.stringify(nm(a)));
@@ -46,5 +46,18 @@ try {
   ok(x1.has("수업줄") && x1.has("상담줄") && x1.has("테스트줄"), "분류 칩을 고르면 묶음의 출처 전체가 켜짐 " + [...x1].filter((q) => /줄$/.test(q)));
   const y0 = shown([mk("s1", "수업", [{ t: "수업줄" }], { top: M, off: true }), mk("s2", "상담", [{ t: "상담줄", sb: "상담" }], { top: M })], null, [], []);
   ok(!y0.has("수업줄") && y0.has("상담줄"), "{by,map,else} 꼴도 출처 단위 off");
+  // 배열 꼴 · 한 줄이 두 분류 · 칩 순서
+  const MA = { by: "kind", map: { "상담": ["운영일정", "학생일정"], "할일": "운영일정" }, else: ["학원일정"] };
+  const Z = [mk("z", "운영", [{ t: "상담줄", sb: "상담" }, { t: "할일줄", sb: "할일" }, { t: "그외줄", sb: "행사" }], { top: MA })];
+  ok(same(nm(run(Z, null, own)), ["일정", "운영일정", "학생일정", "학원일정"]), "배열 꼴 map · else: 분류 모두 칩에 " + JSON.stringify(nm(run(Z, null, own))));
+  ok(same(nm(run([mk("q", "상담", [{ t: "t" }], { top: ["운영일정", "학생일정"] })], null, own)), ["일정", "운영일정", "학생일정"]), "top 배열 꼴");
+  const z1 = shown(Z, null, [], ["학생일정"]), z2 = shown(Z, null, [], ["운영일정"]), z3 = shown(Z, null, [], ["학원일정"]), z4 = shown(Z, null, [], ["학생일정", "학원일정"]);
+  ok(z1.has("상담줄") && !z1.has("할일줄") && !z1.has("그외줄"), "두 분류 줄: 학생일정 칩만 켜도 보임 " + [...z1].filter((q) => /줄$/.test(q)));
+  ok(z2.has("상담줄") && z2.has("할일줄") && !z2.has("그외줄"), "두 분류 줄: 운영일정 칩만 켜도 보임");
+  ok(z3.has("그외줄") && !z3.has("상담줄"), "다른 칩만 켜면 안 보임");
+  ok(z4.has("상담줄") && z4.has("그외줄") && !z4.has("할일줄"), "둘 중 하나라도 켜져 있으면 보임(칩 둘 켬)");
+  const X2 = [mk("s1", "근무", [{ t: "근무줄" }], { top: ["운영일정"], off: true }), mk("s2", "상담", [{ t: "상담줄2" }], { top: ["운영일정", "학생일정"] })];
+  const w0 = shown(X2, null, [], []), w1 = shown(X2, null, [], ["운영일정"]);
+  ok(!w0.has("근무줄") && w0.has("상담줄2") && w1.has("근무줄"), "출처별 기본 off 유지(배열 꼴) · 칩 고르면 켜짐");
 } catch (e) { bad++; console.log("✗ 시험 실행 오류", e.stack.split("\n").slice(0, 4).join("\n")); }
 process.exit(bad ? 1 : 0);
