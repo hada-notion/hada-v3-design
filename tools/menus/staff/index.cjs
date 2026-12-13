@@ -21,7 +21,7 @@ module.exports = {
       dateDecl: { '시작일': { kind: 'date', pair: 'pair-start → 끝일', src: 'input' }, '끝일': { kind: 'date', pair: 'pair-end', src: 'input' }, '결재한 때': { kind: 'date', pair: 'single', src: 'calc', note: '승인 · 반려 단추가 채움(서버 decided_at)' } },
       rows: [] },
     { id: "shift", std: true, view: 3, m: [10, 2], title: "근무일정", tn: "항목", noun: "근무", unit: "줄", help: { '적용 끝': '이 날까지 이 근무 시간표로 일합니다. 비워 두면 계속 적용합니다.' },
-      cal: { '날짜': '적용 시작', '끝날': '적용 끝', view: 4, views: ['근무표', '월간'], merge: [{ id: '근무', name: '근무', c: ['#E1EAFB', '#2349A3'], go: '근무일정', menu: ['직원', '근무일정'] }, { id: '휴가', name: '직원 휴가', go: '휴가', menu: ['직원', '휴가'] }, { id: '휴직', name: '직원 휴직', off: true, go: '직원', menu: ['직원', '직원'] }], roster: { status: ['재직', '휴직'] } },
+      cal: { '날짜': '적용 시작', '끝날': '적용 끝', view: 4, views: ['근무표', '월간'], merge: [{ id: '근무', name: '근무', c: ['#E1EAFB', '#2349A3'], go: '근무일정', menu: ['직원', '근무일정'] }, { id: '휴가', name: '직원 휴가', go: '휴가', menu: ['직원', '휴가'] }, { id: '휴직', name: '직원 휴직', off: true, go: '직원', menu: ['직원', '직원'] }], roster: { status: ['재직', '휴직'], go: 'staffShiftGo' } },
       tabs: ["적용 중", "예정", "완료"], stChips: { vals: ["적용 중", "예정", "완료"], now: ["적용 중", "예정"], view: "근무", label: "상태" }, cols: ["직원", "요일", "출근", "퇴근", "적용 시작", "적용 끝"], date: ["적용 시작", "적용 끝"], sel: ["직원", "요일"],
       dateDecl: { '출근': { kind: 'time', pair: 'pair-start → 퇴근', src: 'input' }, '퇴근': { kind: 'time', pair: 'pair-end', src: 'input' }, '적용 시작': { kind: 'date', pair: 'pair-start → 적용 끝', src: 'input', note: '결정3: 서버 칸 2개 추가(적용 시작 · 끝)' }, '적용 끝': { kind: 'date', pair: 'pair-end', src: 'input', note: '비우면 계속 적용' } },
       rows: [] },
