@@ -26,7 +26,7 @@ module.exports = {
     { "out": "RoomStd", "gen": "build-std", "args": ["room"], after: "SeasonStd" },
   ],
   extra: {
-    enr: { files: ["../tt-store.js", "../bill-lib.js", "../menus/class/enr-extra.js"] },
+    enr: { files: ["../srv-rows.js", "../tt-store.js", "../bill-lib.js", "../menus/class/enr-extra.js"] },
     tt: { wrap: true, files: ["../srv-rows.js", "../tt-store.js", "../menus/class/tt-extra.js"] },
     season: { wrap: true, files: ["../srv-rows.js", "../menus/class/season-extra.js"] },
     room: { files: ["../srv-rows.js", "../menus/class/room-extra.js"] },
