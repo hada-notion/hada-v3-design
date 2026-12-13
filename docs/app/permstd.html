@@ -7018,8 +7018,8 @@ class Component extends DCLogic {
     this.pmLSput((d) => { d.staff = d.staff.filter((x) => x.mail !== r['_mail']); d.unlinked.push(r.name); }); this.notice(r.name + ' 초대를 취소했습니다'); }
   plPost(r) { const K = {}; this.PS().cols.forEach((c) => { K[c.name] = c.key; }); return Object.assign({}, r, { _mail: r[K['메일']], _st: r[K['상태']], _role: r[K['역할']] }); }
   plColX(name) {
-    if (name === '역할' || name === '원장 권한') return { chip: (r) => ((name === '원장 권한' || r._role === '원장') ? ['#E1EAFB', '#2349A3'] : ['#EFEEEB', '#2E2D29']) };
-    if (name === '상태') return { chip: (r) => (r._st === '초대 대기' ? ['#FDEBD9', '#8A4A0B'] : ['#DDF1E3', '#1E6B3A']) };
+    if (name === '역할' || name === '원장 권한') return { chip: (r) => ((name === '원장 권한' || r._role === '원장') ? this.optClr('파랑') : this.optClr('기본')) };
+    if (name === '상태') return { chip: (r) => (r._st === '초대 대기' ? this.optClr('주황') : this.optClr('초록')) };
     if (name === '관리') return { acts: (r) => (r._st !== '초대 대기' ? [] : [{ t: '재발송', go: (x) => this.pmResend(x), aria: r.name + ' 초대 재발송' }, { t: '초대 취소', go: (x) => this.pmCancel(x), aria: r.name + ' 초대 취소', tone: 'danger' }]) };
     if (name === '강사 권한') return { type: 'sel', opts: (r) => (r && r.pmP ? ['모두', '자기 것만', '없음'] : ['안 보임', '보기', '수정']), get: (r) => (r.pmP ? this.pmPv() : r.pmLv < 0 ? '섞여 있음' : ['안 보임', '보기', '수정'][r.pmLv]), set: (r, v) => { if (r.pmP) { if (!['모두', '자기 것만', '없음'].includes(v)) return; this.pmSet(r.pmKeys, v); this.notice(r.name + ' 강사 권한 → ' + v, (this._pmU || {}).undo); return; } const i = ['안 보임', '보기', '수정'].indexOf(v); if (i < 0 || !r.pmKeys) return; this.pmSet(r.pmKeys, i); this.notice(r.name + ' 강사 권한 → ' + v + (r.pmKeys.length > 1 ? ' (하위 ' + r.pmKeys.length + '개 같이)' : ''), (this._pmU || {}).undo); } };   /* 칸 종류 sel + set(표 부품 f55f46b34) — 묶음 줄은 하위 전체 */
     return null; }

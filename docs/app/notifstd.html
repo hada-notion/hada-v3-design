@@ -6966,8 +6966,8 @@ class Component extends DCLogic {
   ntBoss() { try { return this.srvMe().role === '원장'; } catch (e) { return false; } }
   plColX(name) {
     if (name === '보낼 수 있음') return { type: 'toggle', get: (r) => r.status === '보낼 수 있음', set: (r, on) => { if (on && this.ntWhy(r)) { this.notice(this.ntWhy(r)); return; } this.ntPut(r, on); }, ro: (r) => !!this.ntWhy(r) && r.status !== '보낼 수 있음', tgText: (r, on) => (this.ntSv(r) ? (on ? '' : (this.ntWhy(r) || '보내지 않음')) : '시안만') };
-    if (name === '템플릿 ID') return { chip: (r) => (/^비어 있음/.test(String(r[this.PS().cols.find((c) => c.name === '템플릿 ID').key] || '')) ? ['#FDEBD9', '#8A4A0B'] : false) };
-    if (name === '서버 저장') return { chip: (r) => (this.ntSv(r) ? false : ['#EEF0F3', '#5B6470']) };
+    if (name === '템플릿 ID') return { chip: (r) => (/^비어 있음/.test(String(r[this.PS().cols.find((c) => c.name === '템플릿 ID').key] || '')) ? this.optClr('주황') : false) };
+    if (name === '서버 저장') return { chip: (r) => (this.ntSv(r) ? false : this.optClr('회색')) };
     return null; }
   /* 켜고 끄기: 예시 길 = 탭 이동(되돌리기 알림), 서버 길 = op edit(아래 srvWrap) */
   ntPut(r, on) { this.plMove(r, on ? '보낼 수 있음' : '보내지 않음'); }
