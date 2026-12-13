@@ -50,10 +50,10 @@ h = h.slice(0, first) + ADD + h.slice(first);
         pct: f({ op: "ratio", pct: true }, [12, 240]), pct0: f({ op: "ratio", pct: true, empty: "" }, [12, 0]), ratio: f({ op: "ratio", round: 2 }, [1, 3]), band: f({ op: "band", bands: [[96, "1등급"], [89, "2등급"], [0, "5등급"]] }, [92]), bandLow: f({ op: "band", bands: [[60, "통과"]], below: "미달" }, [30]),
         unit: f({ op: "avg", round: 0, unit: "점" }, [88, 89]), n1: n("88점"), n2: n("2등급"), n3: n(""), n4: n("가나"), n5: n(null),
         e1: bad([{ name: "a", calc: { op: "foo", of: ["b"] } }, { name: "b" }]), e2: bad([{ name: "a", calc: { op: "sum", of: ["없음"] } }]), e3: bad([{ name: "a", calc: { op: "ratio", of: ["b"] } }, { name: "b" }]), e4: bad([{ name: "a", calc: { op: "sum", of: ["a"] } }]),
-        fn: comp.cxFn({ op: "avg", round: 1, empty: "-" })(["2", "3", "", "1"]), fnE: comp.cxFn({ op: "avg", round: 1, empty: "-" })([]) }; });
+        sumF: f({ op: "sum" }, [33.3, 66.6]), sumF2: f({ op: "sum" }, [0.1, 0.2]), diffF: f({ op: "diff" }, [0.3, 0.1]), sumR: f({ op: "sum", round: 3 }, [33.3, 66.6]), avgN: f({ op: "avg" }, [0.1, 0.2]), n6: n("1,234"), n7: n("1e3"), n8: n("１２"), n9: n("2026-03-01"), n10: n("-5.5점"), fn: comp.cxFn({ op: "avg", round: 1, empty: "-" })(["2", "3", "", "1"]), fnE: comp.cxFn({ op: "avg", round: 1, empty: "-" })([]) }; });
     const want = { sum: 4, avg: "86.0", avg0: "83", min: 2, max: 4, cnt: 2, cnt0: "", empty: "-", min2: "x", wavg: "95.0", diff: 20, diffN: "?", pct: "5.0", pct0: "", ratio: "0.33", band: "2등급", bandLow: "미달", unit: "88점", n1: 88, n2: 2, n3: null, n4: null, n5: null, fn: "2.0", fnE: "-" };
     // avg0: 82.5 → Math.round = 83 · unit: 88.5 → 89점(반올림)
-    want.unit = "89점"; Object.keys(want).forEach((k) => ok(u[k] === want[k], "단독 " + k + " = " + JSON.stringify(u[k]) + (u[k] === want[k] ? "" : " (기대 " + JSON.stringify(want[k]) + ")")));
+    want.unit = "89점"; Object.assign(want, { sumF: 99.9, sumF2: 0.3, diffF: 0.2, sumR: "99.900", avgN: 0.15, n6: 1234, n7: 13, n8: null, n9: null, n10: -5.5 }); Object.keys(want).forEach((k) => ok(u[k] === want[k], "단독 " + k + " = " + JSON.stringify(u[k]) + (u[k] === want[k] ? "" : " (기대 " + JSON.stringify(want[k]) + ")")));
     ["e1", "e2", "e3", "e4"].forEach((k) => ok(/계산 칸 a: /.test(u[k]), "명세 오류 " + k + ": " + u[k]));
     // ③ 다른 탭(모의고사)에서도 같은 칸 · 줄 수는 부모(계산 칸 없는 판)와 같음
     await ev(() => { const T = comp.SPEC().tabs; return T && T.length; });
