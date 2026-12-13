@@ -1,14 +1,18 @@
 {
- "note": "MaterialStd 화면 소스 = 값만. 부품 변형은 부품 쪽(<부품>.variants.json)이 선언. 조립기 tools/std/build-std.cjs · 선언 tools/menus/parts/core/options.json",
- "title": "자료 — 표준 표 페이지",
- "menu": [
-  5,
-  5
- ],
+ "note": "MaterialStd 화면 소스 = 값만. 부품 변형은 부품 쪽(<부품>.variants.json)이 선언. 조립기 tools/std/build-std.cjs · 선언 tools/menus/parts/core/options.json 화면 소스 = 값만(명세 materialstd · 일반 표). 덧붙임 = 부품 파일 경로. 조립기 tools/std/build-std.cjs · 선언 tools/menus/parts/core/options.json",
+ "spec": "materialstd",
+ "variant": "학습자료",
+ "title": "@title — 표준 표 페이지",
+ "menu": "@m",
  "slots": {
   "보조창-위": "none",
   "보조창-아래": "none",
   "표-일괄": "none"
  },
- "domain": "material"
+ "domain": "plain",
+ "wrap": true,
+ "extras": [
+  "rec-store.js",
+  "menus/ops/files-extra.js"
+ ]
 }

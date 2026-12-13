@@ -128,14 +128,6 @@
     "file": "bill-lib.js"
    }
   ],
-  "files": [
-   {
-    "file": "rec-store.js"
-   },
-   {
-    "file": "menus/ops/files-block.js"
-   }
-  ],
   "integ": [
    {
     "file": "rec-store.js"
@@ -243,15 +235,6 @@
    },
    {
     "inj": "menus/library/subj-pick.cjs"
-   }
-  ],
-  "material": [
-   {
-    "file": "rec-store.js"
-   },
-   {
-    "file": "menus/ops/files-block.js",
-    "variant": "학습자료"
    }
   ],
   "consult": [
