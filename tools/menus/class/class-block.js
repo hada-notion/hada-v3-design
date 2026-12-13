@@ -293,11 +293,61 @@
   srvWatch() { return /^(classes|timetables|enrollments)/; }
   clData0() { return []; }   // 예시 길: 서버 줄 없음 — 서버 길은 아래 srvWrap(데이터 길 한 곳)
   clDataSrv() {
-    const M = {}, rows = this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]), NM = (k) => { const v = C[k] && C[k].v; return v == null || v === '' || isNaN(Number(v)) ? '' : Number(v); };   /* 판 67 칸: 정원 · 학년ids · 색 · 개강일 · 종강일 · 재원수 · 담당 */
-      M['srv:' + x.row] = { st: T('운영상태'), n: NM('재원수') };
+    const M = {}, CC = {}, rows = this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]), NM = (k) => { const v = C[k] && C[k].v; return v == null || v === '' || isNaN(Number(v)) ? '' : Number(v); };   /* 판 67 칸: 정원 · 학년ids · 색 · 개강일 · 종강일 · 재원수 · 담당 */
+      M['srv:' + x.row] = { st: T('운영상태'), n: NM('재원수') }; CC['srv:' + x.row] = C;
       return { k0: 'srv:' + x.row, name: T('이름'), subj: T('교습과목'), grade: T('학년ids'), tch: T('담당'), cap: NM('정원'), fee: T('수강료'), colorN: T('색'), sd: this.clDot(T('개강일')), edd: this.clDot(T('종강일')) }; });
-    this._srvCS = M; return rows;
+    this._srvCS = M; this._srvCC = CC; return rows;
+  }
+  // ── 서버 쓰기 길(대표 261213 "다 추천대로"): op마다 어댑터 하나 — srvCall은 이 안에서만. 인자 · 답 꼴은 서버 문서(docs/화면-창구-연결.md)가 오면 이 몸통만 고침 ──
+  // 열린 것 = 만들기 · 고치기(칸 edit) · 종강하기. 막은 것 = 휴지통 · 복제(libAct)
+  clSrvPerm() { const why = '서버에 연결된 화면에서는 아직 휴지통 · 복제를 하지 않습니다'; return { trash: { v: '불가', why }, trashKind: 'none' }; }
+  // op create · 표 classes. 인자 확인 필요(docs/화면-창구-연결.md): 칸 이름(name · branch_id만 확실, 정원 · 수강료 · 개강일 · 종강일 · 교습과목 · 학년은 만든 뒤 칸 edit으로)
+  clSrvCreate(v) { return this.srvCall({ op: 'create', items: [{ t: 'classes', values: { name: v.name, branch_id: v.brId } }] }); }
+  // op assign · 표 class_staff(담당 강사 잇기). 인자 확인 필요(docs/화면-창구-연결.md): 칸 이름 class_id · staff_id · 직원 id를 받을 보기
+  clSrvAssign(classId, staffId) { return this.srvCall({ op: 'assign', t: 'class_staff', values: { class_id: classId, staff_id: staffId } }); }
+  // op unassign · 표 class_staff(담당 강사 풀기). 인자 확인 필요(docs/화면-창구-연결.md)
+  clSrvUnassign(classId, staffId) { return this.srvCall({ op: 'unassign', t: 'class_staff', values: { class_id: classId, staff_id: staffId } }); }
+  // op assign · unassign · 표 class_books(반 교재). 인자 확인 필요(docs/화면-창구-연결.md): 칸 이름 class_id · book_id · 교재 id를 받을 보기
+  clSrvBook(classId, bookId, on) { return this.srvCall({ op: on ? 'assign' : 'unassign', t: 'class_books', values: { class_id: classId, book_id: bookId } }); }
+  // 칸 edit 일감(srvEdits 꼴): 서버가 준 칸(src)이 있는 것만
+  clSrvJobs(cells, e, O0) {
+    const C = cells || {}, J = [], put = (col, val) => { if (C[col]) J.push({ c: C[col], col, val }); }, tx = (x) => String(x == null ? '' : x).trim(), dg = (x) => String(x == null ? '' : x).replace(/[^0-9]/g, '');
+    if (tx(e.name) && tx(e.name) !== tx(O0.name)) put('이름', tx(e.name));
+    if (dg(e.cap) !== dg(O0.cap)) put('정원', dg(e.cap) || null);
+    if (dg(e.fee) !== dg(O0.fee)) put('수강료', dg(e.fee) || null);
+    if (tx(e.sd) !== tx(O0.sd)) put('개강일', this.srvYmd(e.sd));
+    if (tx(e.edd) !== tx(O0.edd)) put('종강일', this.srvYmd(e.edd));
+    return J;
+  }
+  // 서버에 아직 안 보내는 칸을 고쳤으면 그 이름들(알림용)
+  clSrvSkip(e, O0) { const L = [['subj', '영역'], ['grade', '학년'], ['tch', '담당'], ['seaN', '시즌'], ['br', '관']].filter((p) => String(e[p[0]] || '') !== String(O0[p[0]] || '')).map((p) => p[1]); if (JSON.stringify(e.bk || []) !== JSON.stringify(O0.bk || [])) L.push('교재'); return L; }
+  clSrvCommit(o) {
+    const e = this.state.ed; if (!e) return o.call(this);
+    const k = e.key, LX = this.state.lx || {}, nw = (LX.add || []).find((a) => a && a.nid === k), isSrv = String(k).indexOf('srv:') === 0;
+    if (!isSrv && !nw) return o.call(this);
+    if (!this.edDirty() && !(nw && nw.tmp)) { this.setState({ ed: null }); return; }
+    if (this._srvBusy) { this.notice('저장하는 중입니다 · 잠시만 기다려 주세요'); return; }
+    const nm = String(e.name || '').trim(); if (!nm) { this.flash('이름을 적어 주세요'); return; }
+    const O0 = JSON.parse(e.orig || '{}'), skip = this.clSrvSkip(e, O0), say = skip.length ? ' · ' + skip.join(' · ') + ' 칸은 아직 서버에 저장하지 않습니다' : '';
+    if (isSrv) { const J = this.clSrvJobs((this._srvCC || {})[k], e, O0); this.setState({ ed: null });
+      if (!J.length) { this.notice(skip.length ? skip.join(' · ') + ' 칸은 아직 서버에 저장하지 않습니다' : '이 칸은 아직 서버에 저장하지 않습니다'); return; }
+      this.srvEdits(J, nm + ' 정보를 저장했습니다' + say); return; }
+    const br = this.srvBrs().find((x) => x.name === e.br) || this.srvBrDef(); if (!br) { this.notice('볼 수 있는 관이 없어 추가하지 못했습니다'); return; }
+    this._srvBusy = 1; this.notice('저장하는 중…');
+    this.clSrvCreate({ name: nm, brId: br.id }).then((r) => {
+      if (!r.ok) { this._srvBusy = 0; this.notice('저장하지 못했습니다 · ' + this.srvSay(r.why)); return; }
+      const id = ((r.made || []).find((m) => m.t === 'classes') || (r.made || [])[0] || {}).id, L2 = JSON.parse(JSON.stringify(this.state.lx || {}));
+      L2.add = (L2.add || []).filter((a) => a.nid !== k); this.setState({ lx: L2, ed: null, clTmp: null, row: -1, none: true, aside: false });
+      this.srvLoad().then(() => { this._srvBusy = 0; const x = (this.state.srvRows || []).find((q) => q.row === id), J = x ? this.clSrvJobs(x.cells, e, { name: nm }) .filter((j) => j.col !== '이름') : [];
+        if (J.length) this.srvEdits(J, nm + ' 클래스를 만들었습니다' + say); else this.notice(nm + ' 클래스를 만들었습니다' + say); });
+    });
+  }
+  // 종강하기: 서버 줄은 종강일 칸 edit(오늘). 시간표 줄 정리는 서버 판에서 아직 안 함
+  clSrvEnd(o, r) {
+    const k = this.rowKey(r), c = ((this._srvCC || {})[k] || {})['종강일']; if (String(k).indexOf('srv:') !== 0) return o.call(this, r);
+    if (!c) { this.notice('종강일 칸을 서버에서 받지 못해 종강하지 못했습니다'); return; }
+    this.srvEdits([{ c, col: '종강일', val: this.today() }], (r.name || '클래스') + '의 종강일을 오늘(' + this.today() + ')로 입력했습니다');
   }
   plPerm() { return undefined; }
-  static { this.srvWrap({ clData0() { return this.clDataSrv(); }, plPerm() { return this.srvReadOnly('클래스'); }, clData(o) { const R = o.call(this), M = this._srvCS || {}; return R.map((r) => (M[r.k0] ? Object.assign({}, r, { status: M[r.k0].st, n: M[r.k0].n === '' ? r.n : M[r.k0].n }) : r)); }, renderVals(o) { return this.srvEmpty(o.call(this)); } }); }
+  static { this.srvWrap({ clData0() { return this.clDataSrv(); }, plPerm() { return this.clSrvPerm(); }, libAct(o, act, names) { return this.constructor.srvCommon().libAct.call(this, o, act, names); }, clEdCommit(o) { return this.clSrvCommit(o); }, clEnd(o, r) { return this.clSrvEnd(o, r); }, clData(o) { const R = o.call(this), M = this._srvCS || {}; return R.map((r) => (M[r.k0] ? Object.assign({}, r, { status: M[r.k0].st, n: M[r.k0].n === '' ? r.n : M[r.k0].n }) : r)); }, renderVals(o) { return this.srvEmpty(o.call(this)); } }); }
   // ●클래스

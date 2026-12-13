@@ -171,11 +171,28 @@
         okOff: !stu ? '학생을 골라 주세요' : !cls ? '클래스를 골라 주세요' : busy ? stu + '은(는) 이미 ' + this.clsNm(cls) + '에 ' + busy.status + '입니다' : tt.length && !sel.length ? '수강 시간을 하나 이상 골라 주세요' : !full && !day ? '수강 시작일을 정해 주세요' : '',
         fields: [{ id: 'stu', label: '학생', kind: 'sel', v: stu, opts: SL.map((n) => ({ v: n, t: n })) }, { id: 'cls', label: '클래스', kind: 'sel', v: cls, opts: CL.map((k) => ({ v: k, t: this.clsNm(k) })) }, { id: 'day', label: '수강 시작일', kind: 'date', v: day }]
           .concat(tt.length > 1 ? [{ id: 'slots', label: '수강 시간(기본 전체)', kind: 'multi', v: pickK.join(','), opts: tt.map((x) => ({ v: x.k, t: lab(x) })) }] : []),
-        lnT: '이 일이 일으키는 것', lines, warn: clash.length ? '시간이 겹치는 수업이 있습니다 — 그래도 등록할 수 있습니다' : '', resultT: stu + ' · ' + (full ? '대기로 저장했습니다' : '수강등록했습니다'),
+        lnT: '이 일이 일으키는 것', lines, warn: clash.length ? '시간이 겹치는 수업이 있습니다 — 그래도 등록할 수 있습니다' : (stu && cls && !busy && this.srvOn && this.srvOn() && this.enrSrvDup(stu, cls, day, '').length ? '같은 반에 기간이 겹치는 수강이 이미 있습니다 — 그래도 등록할 수 있습니다' : ''), resultT: stu + ' · ' + (full ? '대기로 저장했습니다' : '수강등록했습니다'),
         ok: () => { const before = JSON.parse(JSON.stringify(this.state.lx || {})), LX = JSON.parse(JSON.stringify(this.state.lx || {})); LX.bx = LX.bx || []; let nm = stu + ' · ' + cls, k = 1; while (this.plData().some((r) => r.k0 === nm) || LX.bx.some((a) => a.name === nm)) { k++; nm = stu + ' · ' + cls + ' (' + k + ')'; }
           LX.bx.push({ name: nm, f: { '학생': stu, '클래스': cls, '수강 시작일': full ? '' : day, '퇴원일': '', fee: '', enrollment_slots: tt.length > 1 && sel.length < tt.length ? sel.map((x) => ({ timetable_id: x.k, valid_from: full ? '' : day, valid_to: '' })) : [] } });
           this.setState({ lx: LX }); this.notice(stu + ' · ' + this.clsNm(cls) + (full ? ' 대기로 저장했습니다' : ' 등록을 저장했습니다'), before); return { ok: 1, fail: [] }; } };
     };
+  }
+  // ── 서버 쓰기 길(대표 261213 "다 추천대로"): op마다 어댑터 하나 — srvCall은 이 안에서만(tools/srv-rows.js). 인자 · 답 꼴은 서버 문서(docs/화면-창구-연결.md)가 오면 이 몸통만 고침.
+  //   화면은 아직 수강목록(slice)을 읽지 않아 이 어댑터를 부르는 곳(등록 · 반 이동 · 고치기 단추)은 읽기 길과 함께 붙임 — 지금은 길과 중복 경고만 ──
+  // op create · 표 enrollments(+ enrollment_slots: 시간표를 고른 것만, 안 고르면 저장 안 함). 인자 확인 필요(docs/화면-창구-연결.md): 칸 이름 student_id · class_id · start_date, 슬롯 칸 timetable_id · valid_from · valid_to
+  enrSrvCreate(v) {
+    const IT = [{ t: 'enrollments', as: 'e', values: { student_id: v.sid, class_id: v.cid, start_date: v.from } }];
+    (v.slots || []).forEach((x) => IT.push({ t: 'enrollment_slots', values: { enrollment_id: '$e', timetable_id: x.tid, valid_from: v.from } }));
+    return this.srvCall({ op: 'create', items: IT });
+  }
+  // op moveClass · 표 enrollments(옛 수강 닫고 새로). 인자 확인 필요(docs/화면-창구-연결.md): 칸 이름 enrollment_id · class_id · 옮긴 날
+  enrSrvMove(v) { return this.srvCall({ op: 'moveClass', enrollment_id: v.eid, class_id: v.cid, on: v.day }); }
+  // op edit · 표 enrollments(칸 고치기). 일감 = srvEdits 꼴 { c: 칸(src 있는), col, val }. 인자 확인 필요(docs/화면-창구-연결.md): 수강 줄 칸 src를 받을 보기(수강목록)
+  enrSrvEdit(J, msg) { return this.srvEdits(J, msg); }
+  // 중복 수강: 같은 학생 · 같은 반 · 기간이 겹치는 수강 줄(서버가 안 막아서 화면이 경고). from · to = 'YYYY-MM-DD'(to 비면 열려 있음)
+  enrSrvDup(stu, cls, from, to) {
+    const dd = (x) => String(x || '').replace(/\./g, '-'), a = dd(from), b = dd(to);
+    return this.plData().filter((x) => !x.draft && x.name === stu && this.clsK0(x.c0) === cls && (!b || !dd(x.c1) || dd(x.c1) <= b) && (!a || !dd(x.c2) || dd(x.c2) >= a));
   }
   plExtra(r) { return { pv: { t: '이 등록이 일으키는 것', lines: this.enrImpact(r).map((x) => ({ t: x.k + ' · ' + x.v, s: x.sub })), note: '저장 전에 바뀌는 것을 미리 보여 줍니다' }, btns: this.enrBtns(r) }; }   // 공용 plBlocks 훅(기본 정보는 공용이 만듦)
   enrFlush() {
