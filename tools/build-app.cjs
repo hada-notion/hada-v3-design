@@ -308,7 +308,7 @@ const PROF = (() => {
   let menu = cut("<!-- prof-menu", "<!-- /prof-menu -->");
   menu = must(menu, /onClick="\{\{closeProf\}\}"/, 'data-g="profx"');
   menu = must(menu, /<sc-if value="\{\{roleTogOn\}\}"[\s\S]*?<\/sc-if>/, "");
-  menu = must(menu, /하다학원 · 본관<br>/, "하다학원 · 관을 고르기 전<br>");
+  menu = must(menu, /하다학원 · \{\{current\.name\}\}<br>/, "하다학원 · 관을 고르기 전<br>");
   menu = menu.replace(/<button type="button" role="menuitem"([^>]*)>([\s\S]*?)<\/button>/g, (m, at, inner) => '<button type="button" role="menuitem" data-g="' + (/로그아웃/.test(inner) ? "logout" : "profx") + '"' + at + ">" + inner + "</button>");
   const OK = ["accent", "profImg", "profInit", "profName", "profMail", "profRole", "profRoleBg", "profRoleInk", "profOpen", "profBg"];
   const js = (s) => "'" + s.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!OK.includes(k)) throw new Error("입구가 모르는 틀 값 {{" + k + "}} — build-app PROF 에 값을 더하세요"); return "'+V." + k + "+'"; }) + "'";
@@ -457,6 +457,9 @@ ${TOAST_CSS}
 .g-bfind{box-sizing:border-box;width:100%;height:40px;padding:0 12px;border:1px solid ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};font:inherit;font-size:14px;color:${HV("회색-9")}}
 .g-bfind:focus{outline:none;border-color:${HV("파랑-7")}}
 .g-bnone{padding:16px 4px;font-size:13px;color:${HV("회색-6")}}
+.g-allbr{box-sizing:border-box;width:100%;height:48px;padding:0 16px;border:0;border-radius:10px;background:${HV("회색-2")};color:${HV("회색-8")};display:flex;align-items:center;gap:10px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;text-align:left}
+.g-allbr:hover{background:${HV("회색-2.2")}}.g-allbr:focus-visible{outline:2px solid ${HV("파랑-7")};outline-offset:2px}
+.g-allbr .g-si{width:18px;height:18px;flex:none;color:${HV("회색-6")}}.g-allt{flex:1}.g-allm{font-size:12px;font-weight:400;color:${HV("회색-6")}}
 .g-dlg{position:fixed;inset:0;z-index:300;background:rgba(31,30,27,0.32);display:flex;align-items:center;justify-content:center}
 .g-dlgb{box-sizing:border-box;width:520px;max-width:calc(100% - 32px);background:${HV("회색-1")};border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px ${HV("회색-2.2")};padding:24px;display:flex;flex-direction:column;gap:16px;color:${HV("회색-9")}}
 .g-dlgt{font-size:16px;font-weight:700}.g-dlgs{font-size:13px;color:${HV("회색-6")};margin-top:-10px}
@@ -483,6 +486,8 @@ const KEY='hada-v3-app', CKEY='hada-v3-cur', IDS=${JSON.stringify(SCREENS.map(([
 let G={}; try{G=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){G={};}
 // 대문(관 고르기)은 열 때마다 거침(대표 261211): 고른 관은 이 탭이 살아 있는 동안만(같은 탭 새로고침은 그대로, 탭을 닫았다 다시 열면 대문). 마지막 관(lastBr)은 대문 맨 위 표시용으로 남김
 const INK='hada-v3-in'; try{ if(!sessionStorage.getItem(INK)) G.br=null; }catch(e){}
+/* 전체 관 보기는 준비 중(대표 261213 — 전체 관 페이지는 기획 중): 합계 모드로 들어가는 길을 막음. 페이지가 합쳐지면 ALL_READY를 true로 + pickAll 한 줄만 바꿈. 이미 '전체 관'으로 저장돼 있으면(G.br · lastBr = -1) 마지막으로 쓴 관(G.lastOne, 없으면 첫 관)으로 엶 */
+const ALL_READY=false; if(!ALL_READY){ const one=(G.lastOne!=null&&G.lastOne>=0)?G.lastOne:0; if(G.br===-1) G.br=one; if(G.lastBr===-1) G.lastBr=one; document.addEventListener('DOMContentLoaded',()=>{ try{ save(); if(window.hadaBranch&&hadaBranch.isAll()) hadaBranch.set(G.br!=null&&G.br>=0?G.br:one); }catch(e){} }); }   // branch.js는 입구 글 뒤에 실림 → 다 읽힌 뒤 고침
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G));}catch(e){}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LOGO=${JSON.stringify(logo)}, GICON=${JSON.stringify(gicon)};
@@ -595,7 +600,7 @@ function profHtml(){ const n=G.name||'사용자';
   const V={accent:'${HV("파랑-7")}',profImg:'none',profInit:esc(n.slice(0,1)),profName:esc(n),profMail:esc(G.user||''),profRole:rl,profRoleBg:RB[rl].bg,profRoleInk:RB[rl].ink,profOpen:S.prof?'true':'false',profBg:S.prof?'${HV("회색-2")}':'transparent'};
   return GP.top(${PROF.btn})+(S.prof?${PROF.menu}:'');
 }
-function enterBr(v){ try{ sessionStorage.setItem(INK,'1'); }catch(e){} S.prof=false; G.br=v; G.lastBr=v; G.seenBr=G.seenBr||{}; G.seenBr[v]=TODAY; save(); try{ if(window.hadaBranch) hadaBranch.set(v); }catch(e){} IDS.forEach(x=>post(x,{setCur:v})); paint(); }
+function enterBr(v){ try{ sessionStorage.setItem(INK,'1'); }catch(e){} S.prof=false; S.view=''; G.br=v; G.lastBr=v; if(v>=0) G.lastOne=v; G.seenBr=G.seenBr||{}; G.seenBr[v]=TODAY; save(); try{ if(window.hadaBranch) hadaBranch.set(v); }catch(e){} IDS.forEach(x=>post(x,{setCur:v})); paint(); }
 /* 관 사진 공용 키(설정 학원정보 '학원 사진'과 같은 사진): hada-v3-branch-photo = { "<관 이름>": dataURL } (사진 없음 = 키 없음). 대문은 이 값을 먼저, 없으면 이 화면에서 올린 값(phOwn), 그것도 없으면 기본 사진 */
 const BPK='hada-v3-branch-photo', BPS='hada-v3-branch-photos';   // 옛 키 = 첫 장 한 장(설정 학원정보 · 앱 관 메뉴가 읽음) · 새 키 = 관 이름 → 사진 목록(최대 3장)
 /* 관 사진 데이터 길(어댑터, 대표 261213): 지금은 기기 저장(localStorage)만. 서버에 관 사진 칸이 생기면 이 둘(bpList · bpSave)만 서버로 바꿈 */
@@ -646,7 +651,7 @@ function paint(){
   }
 ${GATE_BRANCH}
 }
-function logout(){ try{ sessionStorage.removeItem(INK); }catch(e){} if(SRV) try{ SRV.live.stop(); SRV.presence.stop(); }catch(e){} S.prof=false; G.user=null; G.br=null; save(); if(SRV){ SRV.logout(); window.hadaMe=null; } paint(); }
+function logout(){ try{ sessionStorage.removeItem(INK); }catch(e){} S.view=''; if(SRV) try{ SRV.live.stop(); SRV.presence.stop(); }catch(e){} S.prof=false; G.user=null; G.br=null; save(); if(SRV){ SRV.logout(); window.hadaMe=null; } paint(); }
 // 서버 모드 시작: 돌아온 주소 처리 → 세션 있으면 me(첫 me에 초대를 받아 직원이 됨) → 관 목록을 서버 관 이름으로
 function srvBoot(){
   G.user=null; S.busy=true; S.boot=true; paint();
@@ -686,6 +691,8 @@ gEl.addEventListener('click',e=>{const t=e.target.closest('[data-g]'); if(!t) re
   if(a==='prof'){ S.prof=!S.prof; paint(); if(S.prof){ const f=gEl.querySelector('[data-part="프로필 메뉴"] [role="menuitem"]'); if(f) f.focus(); } }
   if(a==='profx'){ S.prof=false; paint(); }
   if(a==='br') enterBr(+t.dataset.v);
+  if(a==='all') pickAll();
+  if(a==='allback'){ S.view=''; paint(); }
   if(a==='phup'){ if(!phBoss()) return; S.dlg=phTarget(); paint(); const f=gEl.querySelector('.g-dlg [data-g="phadd"],.g-dlg [data-g="phx"]'); if(f) f.focus(); }   // 사진 변경 창(원장 · 실장)
   if(a==='phadd'){ if(S.dlg==null||(PH[S.dlg]||[]).length>=3) return; S.phFor=S.dlg; S.phAdd=true; phPick(); }
   if(a==='phmv') phMove(+t.dataset.i,+t.dataset.d);
@@ -719,15 +726,18 @@ document.addEventListener('keydown',e=>{ if(gEl.hidden) return; if(e.key==='Esca
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S.prof){ e.preventDefault(); S.prof=false; paint(); const b=gEl.querySelector('[data-part="프로필 단추"]'); if(b) b.focus(); } });
 // 외관 사진 넘김: 관 줄에 마우스·초점이면 그 관, 아니면 5초마다 다음 관(움직임 줄이기 설정이면 자동 넘김 없음)
 /* 왼쪽 사진(대표 261213): '지금 가리키는 관'(S.pb — 처음 = 마지막으로 쓴 관, 관 카드에 마우스 · 포커스 = 그 관)의 사진만 돎. 점 = 그 관 장 수, 글 = '2관 · 1/3' */
-function phTarget(){ const r=BRS.filter(b=>b[0]>=0); if(S.pb!=null&&r.some(b=>b[0]===S.pb)) return S.pb; const l=G.lastBr==null?0:G.lastBr; return ((r.find(b=>b[0]===l)||r[0])||[0])[0]; }
+function phTarget(){ const r=BRS.filter(b=>b[0]>=0); if(S.pb!=null&&r.some(b=>b[0]===S.pb)) return S.pb; const l=lastOne(); return ((r.find(b=>b[0]===l)||r[0])||[0])[0]; }
 function phBoss(){ let r=''; try{ r=window.hadaRole?hadaRole.role():(localStorage.getItem('hada-v3-role')||'').trim(); }catch(e){} return !r||r==='원장'||r==='실장'; }   // 사진 변경 = 원장 · 실장만(입구엔 role.js가 없을 수 있어 같은 저장을 직접 읽음 — 없으면 원장)
 function heroB(){ const v=phTarget(), b=BRS.find(x=>x[0]===v)||[v,''], a=PH[v]||[], i=Math.min(S.pi||0,Math.max(a.length-1,0)); S.pb=v; S.pi=i;
   return GP.bhero({phs:a.map((d,j)=>[j,phUrl(d)]),cur:i,btn:phBoss()?GP.phbtn(b[1],a.length>0):'',hi:esc(G.name||'사용자')+'님, 어서 오세요',aca:'하다학원',n:BRS.filter(x=>x[0]>=0).length,capt:esc(b[1])+(a.length>1?' · '+(i+1)+'/'+a.length:'')}); }
 /* 관 목록(대표 261213): 한 쪽 5개(첫 쪽 맨 위 = 마지막으로 쓴 관) · 6개부터 쪽 점 + ‹ › + ←/→ · 16개부터 점 위에 이름 찾기 · '전체 관' 줄은 넘기는 쪽 밖, 점 아래 고정 */
 const BPN=5;
-function bCalc(){ const last=G.lastBr==null?0:G.lastBr, all=BRS.filter(b=>b[0]>=0).sort((a,b)=>(b[0]===last)-(a[0]===last)), tot=BRS.find(b=>b[0]<0), many=all.length>=16, q=many?(S.bq||'').trim():'', L=q?all.filter(b=>b[1].indexOf(q)>=0):all, n=Math.max(1,Math.ceil(L.length/BPN)), cur=Math.min(Math.max(S.bpg||0,0),n-1); S.bpg=cur;
+/* '전체 관 보기' 누름 = 이 한 함수(대표 261213). 지금은 준비 중 화면 — 전체 관 페이지가 합쳐지면 enterBr(-1)(또는 그 페이지 주소)로 바꿈 */
+function pickAll(){ if(ALL_READY) return enterBr(-1); S.view='allsoon'; paint(); const f=gEl.querySelector('[data-g="allback"]'); if(f) f.focus(); }
+function lastOne(){ const l=G.lastBr; return l==null||l<0?((G.lastOne!=null&&G.lastOne>=0)?G.lastOne:0):l; }   // 마지막으로 쓴 관(전체 관 제외)
+function bCalc(){ const last=lastOne(), all=BRS.filter(b=>b[0]>=0).sort((a,b)=>(b[0]===last)-(a[0]===last)), tot=BRS.find(b=>b[0]<0), many=all.length>=16, q=many?(S.bq||'').trim():'', L=q?all.filter(b=>b[1].indexOf(q)>=0):all, n=Math.max(1,Math.ceil(L.length/BPN)), cur=Math.min(Math.max(S.bpg||0,0),n-1); S.bpg=cur;
   const row=([v,name,meta,bg,ink])=>GP.aca({v,name,bg,ink,on:v===last,meta:[esc(meta),seenTxt((G.seenBr||{})[v])].filter(Boolean).join(' · ')});   // 설명이 있을 때만 ' · '
-  return { rows:L.slice(cur*BPN,cur*BPN+BPN).map(row).join('')+(L.length?'':GP.bnone('이름에 “'+esc(q)+'”가 든 관이 없습니다.')), paged:all.length>BPN, many, n, cur, tot:tot?row(tot):'' }; }
+  return { rows:L.slice(cur*BPN,cur*BPN+BPN).map(row).join('')+(L.length?'':GP.bnone('이름에 “'+esc(q)+'”가 든 관이 없습니다.')), paged:all.length>BPN, many, n, cur, tot:tot?GP.allbr('모든 관 합계'):'' }; }
 function bList(){ const c=bCalc(); return GP.blist(c.rows,(c.paged?(c.many?GP.bfind(S.bq||''):'')+GP.pager(c.n,c.cur):'')+c.tot); }
 function bRefresh(focusG){ const c=bCalc(), r=gEl.querySelector('.g-brows'), w=gEl.querySelector('.g-bpgw'); if(r) r.innerHTML=c.rows; if(w) w.outerHTML=GP.pager(c.n,c.cur); if(focusG){ const f=gEl.querySelector('[data-g="'+focusG+'"]'); if(f&&!f.disabled) f.focus(); else { const r1=gEl.querySelector('.g-brows .g-aca'); if(r1) r1.focus(); } } }
 function bGo(d,focusG){ const c=bCalc(), k=Math.min(Math.max(c.cur+d,0),c.n-1); if(k===c.cur) return; S.bpg=k; bRefresh(focusG); }
