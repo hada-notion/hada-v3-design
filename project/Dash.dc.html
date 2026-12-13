@@ -73,7 +73,7 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 .lbc[data-bn="1"] .lbc-cv{display:contents !important}.lbc[data-bn="1"] .lbc-top,.lbc[data-bn="1"] .lbc-li,.lbc[data-bn="1"] .lbc-img{display:none !important}.lbc[data-bn="1"][data-sq="2"] .lbc-tx{padding-top:34px}
 .lbc-li{display:none}
 [data-lst="1"]{grid-template-columns:1fr !important;gap:0 !important;padding-top:0 !important}
-[data-lst="1"] .lbc{flex-direction:row !important;align-items:center;gap:12px !important;height:44px;box-sizing:border-box;padding:0 40px 0 38px !important;border-radius:6px !important}
+[data-lst="1"] .lbc{flex-direction:row !important;align-items:center;gap:12px !important;height:44px;box-sizing:border-box;padding:0 40px 0 24px !important;border-radius:6px !important}   /* 줄 안쪽 여백 24 = 이니셜 칸이 앞 28 · 글자는 64에서 시작(표 글자 시작과 같음, 대표 261213) */
 [data-lst="1"] .lbc-cv{position:static !important;width:28px;height:28px !important;aspect-ratio:auto !important;flex:none !important;padding:0 !important;border-radius:8px !important;justify-content:center;box-shadow:none !important;overflow:hidden !important}
 [data-lst="1"] .lbc-top,[data-lst="1"] .lbc-book{display:none !important}
 .lbc-cv .lbc-bk-t{flex:none}
@@ -87,7 +87,8 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 .lbc-cv .lbc-bk-ln>span{width:100%}
 .lbc-cv .lbc-bk-ln~span{flex:none}
 [data-lst="1"] .lbc-li{display:block;font-size:13px;font-weight:700;line-height:1}
-[data-lst="1"] .lbc-cb{top:8px !important}
+[data-lst="1"] .lbc-cb{top:8px !important;left:24px !important}[data-lst="1"] .lbc:hover .lbc-cv,[data-lst="1"] .lbc[data-chk="1"] .lbc-cv,[data-lst="1"] .lbc:focus-within .lbc-cv{visibility:hidden}   /* 줄 앞: 마우스를 올리거나 고르면 이니셜 자리에 체크 칸(자리는 그대로) */
+[data-lst="1"] .lbc[data-mk="none"]{padding-left:64px !important}[data-lst="1"] .lbc[data-mk="none"] .lbc-cb{left:24px !important}[data-lst="1"] .lbc[data-mk="bar"] .lbc-cv{margin-right:25px}
 [data-lst="1"] .lbc [data-mm]{top:8px !important}
 [data-lst="1"] .lbc [role="menu"][data-mm]{top:40px !important}
 [data-lst="1"] .lbc-tx{flex:1;flex-direction:row !important;flex-wrap:wrap;align-content:flex-start;align-items:baseline;gap:8px !important;max-height:20px;overflow:hidden}   /* 폭 기준 속성(대표 261212): 줄이 좁으면 뒤 속성부터 통째로 다음 줄로 밀려 가려짐(개수 상한 대신) */
@@ -100,7 +101,7 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 [data-lst="1"] .lbc[data-dpos="l"]::before,[data-lst="1"] .lbc[data-dpos="r"]::before{left:6px;right:6px;width:auto;height:2px}
 [data-lst="1"] .lbc[data-dpos="l"]::before{top:-1px;bottom:auto}
 [data-lst="1"] .lbc[data-dpos="r"]::before{bottom:-1px;top:auto}
-[data-lst="1"] .lbadd{flex-direction:row !important;align-items:center;height:44px;box-sizing:border-box;padding:0 8px 0 38px !important;gap:10px !important}
+[data-lst="1"] .lbadd{flex-direction:row !important;align-items:center;height:44px;box-sizing:border-box;padding:0 8px 0 24px !important;gap:12px !important}[data-lst="1"] .lbadd>div{aspect-ratio:auto !important;flex:none}
 [data-lst="1"] .lbadd>div{width:28px;height:28px !important;border-radius:8px !important}
 [data-lst="1"] .lbadd>div svg{width:16px;height:16px}
 .lst-pre,.lst-vb,.lst-val,.lst-pct,.lst-bd,.lst-lc{display:none}
@@ -426,7 +427,7 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 </div>
 </sc-for>
 <sc-if value="{{g.addOn}}" hint-placeholder-val="{{ true }}"><div class="lbadd" data-sel="1" role="button" aria-label="{{addLabel}}" onClick="{{g.add}}" style="min-width:0;display:flex;flex-direction:column;gap:10px;padding:8px;border-radius:10px;cursor:pointer">
-<div style="height:64px;box-sizing:border-box;border-radius:8px;border:1px dashed #CFCCC5;display:flex;align-items:center;justify-content:center;color:#6B6962"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></div>
+<div style="height:{{cardCvH}};aspect-ratio:{{cardCvAr}};box-sizing:border-box;border-radius:8px;border:1px dashed #CFCCC5;display:flex;align-items:center;justify-content:center;color:#6B6962"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></div>
 <span style="font-size:14px;font-weight:700;color:#1F1E1B">{{addTile}}</span>
 </div></sc-if>
 </div></sc-if>
