@@ -124,7 +124,7 @@
 .cal-ev:hover{filter:brightness(0.97)}
 [data-zone="list"] .cal-ev:hover{background:#F7F7F5;filter:none}
 /* 체크 보기(보기 방식 6, 대표 261209 A안 단추 묶음) */
-.ck-pill{height:28px;padding:0 10px;border-radius:6px;border:1px solid transparent;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-family:inherit}
+.ck-pill{height:28px;padding:0 10px;border-radius:⟦값:모서리-단추⟧px;border:1px solid transparent;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-family:inherit}
 .ck-pill b{font-weight:700}
 .ck-pill[aria-pressed="true"]{border-color:#1F1E1B}
 .ck-r{display:flex;align-items:center;gap:12px;height:44px;padding:0 8px 0 12px;border-top:1px solid #EFEEEB;font-size:14px;cursor:pointer;position:relative;box-sizing:border-box}
@@ -141,18 +141,18 @@
 .fd-ic[data-can="1"]:hover,.fd-ic[data-can="true"]:hover{box-shadow:0 0 0 2px #C9D6F2}
 .fd-me{display:inline-flex;align-items:center;gap:6px;flex:none;font-size:13px;color:#6B6962;white-space:nowrap}
 .fd-me i{width:22px;height:22px;border-radius:⟦값:모서리-원⟧px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:700}
-.fd-btn{height:36px;padding:0 18px;border:0;border-radius:8px;background:var(--fd-acc,#2F4FA8);color:#FFFFFF;font:inherit;font-size:14px;font-weight:500;cursor:pointer;flex:none}
+.fd-btn{height:36px;padding:0 18px;border:0;border-radius:⟦값:모서리-단추⟧px;background:var(--fd-acc,#2F4FA8);color:#FFFFFF;font:inherit;font-size:14px;font-weight:500;cursor:pointer;flex:none}
 .fd-btn[disabled]{background:#EFEEEB;color:#6B6962;cursor:not-allowed}
 .fd-ti{width:100%;box-sizing:border-box;border:0;outline:0;padding:0;background:transparent;font:inherit;font-size:24px;font-weight:700;line-height:1.4;color:#1F1E1B}
 .fd-ti::placeholder{color:#B7B5AE}
 .fd-acts{display:flex;align-items:center;gap:4px;margin:8px 0 0 -8px}
-.fd-act{height:32px;display:inline-flex;align-items:center;gap:6px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:#6B6962;font:inherit;font-size:13px;cursor:pointer}
+.fd-act{height:32px;display:inline-flex;align-items:center;gap:6px;padding:0 8px;border:0;border-radius:⟦값:모서리-단추⟧px;background:transparent;color:#6B6962;font:inherit;font-size:13px;cursor:pointer}
 .fd-act:hover{background:#EFEEEB;color:#1F1E1B}
 .fd-act[data-on="true"]{color:var(--fd-acc,#2F4FA8)}
 .fd-ppl{display:inline-flex;margin-left:2px;transition:opacity .12s}
 .fd-ppl[data-open="true"]{opacity:0;pointer-events:none}   /* 댓글 접힘 줄 = 펼친 댓글의 요약 — 펼치면 같은 자리에서 사라지고(자리는 그대로) 댓글이 보임(대표 261212) */
 /* 칩 S(20 · 안 여백 6 · 둥글기 5 · 11/600)와 메타 줄(12/18 · #8A877F 하나) — C-P40 규격(대표 261211 추천대로). 피드 카드와 학생 기록 탭 카드가 같이 씀 */
-.fd-tag{display:inline-flex;align-items:center;gap:5px;box-sizing:border-box;height:20px;padding:0 6px;border-radius:5px;font-size:11px;font-weight:600;line-height:20px;white-space:nowrap}
+.fd-tag{display:inline-flex;align-items:center;gap:5px;box-sizing:border-box;height:20px;padding:0 6px;border-radius:⟦값:모서리-칩⟧px;font-size:11px;font-weight:600;line-height:20px;white-space:nowrap}
 .fd-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:12px;line-height:18px;color:#8A877F}
 .fd-ppl i,.fd-cm>i,.fd-cmw>i{width:22px;height:22px;flex:none;border-radius:⟦값:모서리-원⟧px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:700}
 .fd-ppl i{box-shadow:0 0 0 2px #FFFFFF;margin-left:-6px}
@@ -168,7 +168,7 @@
 .fd-cmin:focus-within{background:#FFFFFF;border-color:var(--fd-acc,#2F4FA8);box-shadow:0 0 0 3px #E8EDF8}
 .fd-cmin>i,.fd-sug i{width:22px;height:22px;flex:none;border-radius:⟦값:모서리-원⟧px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:700}
 .fd-cma{display:flex;align-items:center;flex-wrap:wrap;gap:2px 4px;margin:2px 0 0 -6px}
-.fd-lk{height:26px;display:inline-flex;align-items:center;gap:4px;padding:0 6px;border:0;border-radius:6px;background:transparent;color:#6B6962;font:inherit;font-size:12px;cursor:pointer}
+.fd-lk{height:26px;display:inline-flex;align-items:center;gap:4px;padding:0 6px;border:0;border-radius:⟦값:모서리-단추⟧px;background:transparent;color:#6B6962;font:inherit;font-size:12px;cursor:pointer}
 .fd-lk:hover{background:#EFEEEB;color:#1F1E1B}
 .fd-rx{height:24px;display:inline-flex;align-items:center;gap:4px;padding:0 8px;border:0;border-radius:6px;font:inherit;font-size:12px;color:#2E2D29;cursor:pointer}
 .fd-rx:hover{box-shadow:inset 0 0 0 1px #CFCCC5}
@@ -179,7 +179,7 @@
 .fd-col{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;height:32px;padding:0 10px;border:0;border-radius:8px;background:#F4F3F0;font:inherit;font-size:13px;color:#4A4842;text-align:left;cursor:pointer}
 .fd-col:hover{background:#EFEEEB}
 .fd-att{display:inline-flex;align-items:center;gap:8px;max-width:220px;padding:4px 8px 4px 4px;border:1px solid #E3E1DC;border-radius:8px;background:#FFFFFF}
-.fd-chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 4px 0 10px;border-radius:8px;background:#E8EDF8;color:#2F4FA8;font-size:12px}
+.fd-chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 4px 0 10px;border-radius:⟦값:모서리-칩⟧px;background:#E8EDF8;color:#2F4FA8;font-size:12px}
 .fd-chip button{width:22px;height:22px;border:0;border-radius:6px;background:transparent;color:inherit;font:inherit;font-size:15px;cursor:pointer}
 .fd-chip button:hover{background:rgba(31,30,27,0.08)}
 .fd-menu{position:absolute;left:0;bottom:38px;z-index:6;min-width:140px;display:flex;flex-direction:column;padding:4px;background:#FFFFFF;border-radius:10px;box-shadow:0 6px 18px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC}
