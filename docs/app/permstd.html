@@ -6352,6 +6352,10 @@ class Component extends DCLogic {
   meCan(key) { const S = this.meSrv(); if (!S) return true; const A = this.meAcc(); if (!A) return key === 'purge' ? this.meBoss() : false;
     if (A.admin) return true; if (A.actions && typeof A.actions === 'object') return Object.values(A.actions).some((l) => Array.isArray(l) && l.includes(key));
     return key === 'purge' && this.meBoss(); }   /* legacy: 영구 삭제 = 직책 원장(서버 design access.purge) */
+  meScope(key) { const S = this.meSrv(); const L = ['모두', '자기 것만', '없음'];   /* 세 값 권한(강사 성과 보기 등) 한 곳: 서버 = 행동 키 key(모두) · key + '_own'(자기 것만) / 시제품 = 원장 모두 · 그 밖 설정 › 권한 표 'key|강사'(기본 없음) */
+    if (S) return this.meCan(key) ? '모두' : this.meCan(key + '_own') ? '자기 것만' : '없음';
+    let r = '원장', v = ''; try { r = window.hadaRole ? window.hadaRole.role() : '원장'; if (r !== '원장') v = (JSON.parse(localStorage.getItem('hada-v3-perm') || '{}') || {})[key + '|강사']; } catch (e) { /* 기본 */ }
+    return r === '원장' ? '모두' : L.includes(v) ? v : '없음'; }
   meGrant(proto) { const S = this.meSrv(); if (!S) { const o = {}; (proto || []).forEach((id) => { o[id] = ['실장', '강사', '조교']; }); return o; }
     const A = this.meAcc(), G = A && A.grant && typeof A.grant === 'object' ? A.grant : {}, o = {};
     Object.keys(G).forEach((id) => { const l = Array.isArray(G[id]) ? G[id].filter(Boolean) : []; if (l.length) o[id] = l.slice(); }); return o; }   /* 원본 = 서버 myAccess.grant(판 69) 그대로 */
@@ -6392,8 +6396,10 @@ class Component extends DCLogic {
     const lv = this.pmLv(), LV = ['안 보임', '보기', '수정'];
     this.pmMENU().forEach(([g, items]) => { const vals = items.map((n) => lv(g, n)), same = vals.every((x) => x === vals[0]);
       mk('g|' + g, g + ' 전체', '역할 권한', { '묶음': g, '원장 권한': '수정', '강사 권한': same ? LV[vals[0]] : '섞여 있음' }, { pmG: g, pmKeys: items.map((n) => g + '|' + n), pmLv: same ? vals[0] : -1 });
-      items.forEach((n) => mk('m|' + g + '|' + n, n, '역할 권한', { '묶음': g, '원장 권한': '수정', '강사 권한': LV[lv(g, n)] }, { pmKeys: [g + '|' + n], pmLv: lv(g, n) })); });
+      items.forEach((n) => mk('m|' + g + '|' + n, n, '역할 권한', { '묶음': g, '원장 권한': '수정', '강사 권한': LV[lv(g, n)] }, { pmKeys: [g + '|' + n], pmLv: lv(g, n) }));
+      if (g === '직원') mk('p|teacher_stats.view', '강사 성과 보기', '역할 권한', { '묶음': '직원', '원장 권한': '모두', '강사 권한': this.pmPv() }, { pmP: 'teacher_stats.view', pmKeys: ['teacher_stats.view|강사'], pmLv: 0 });   /* 세 값 칸(모두 · 자기 것만 · 없음, 강사 성과 보기 — 서버 키 teacher_stats.view · _own), 원장 = 모두 · 그 밖 기본 없음 */ });
     return out; }
+  pmPv() { const v = this.pmPerm()['teacher_stats.view|강사']; return ['모두', '자기 것만', '없음'].includes(v) ? v : '없음'; }
   SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(), self = this;
     Object.defineProperty(s, 'perm', { configurable: true, enumerable: true, get() { const tab0 = (self.tabK ? self.tabK(self.state.stab || 0) : 0) === 0, why = tab0 ? '관리자 · 원장만 직원을 초대합니다' : '역할 권한 줄은 메뉴에서 정해집니다 — 강사 권한 칸에서 고릅니다';
       return { make: tab0 && self.pmInv() ? { v: '가능' } : { v: '불가', why }, edit: tab0 ? { v: '불가', why: '직원 줄은 초대 · 취소로만 바꿉니다' } : { v: '가능' }, trash: { v: '불가', why: '여기서는 삭제하지 않습니다 — 초대는 [초대 취소]' }, trashKind: 'none' }; } });
@@ -6421,7 +6427,7 @@ class Component extends DCLogic {
     if (name === '역할' || name === '원장 권한') return { chip: (r) => ((name === '원장 권한' || r._role === '원장') ? ['#E1EAFB', '#2349A3'] : ['#EFEEEB', '#2E2D29']) };
     if (name === '상태') return { chip: (r) => (r._st === '초대 대기' ? ['#FDEBD9', '#8A4A0B'] : ['#DDF1E3', '#1E6B3A']) };
     if (name === '관리') return { acts: (r) => (r._st !== '초대 대기' ? [] : [{ t: '재발송', go: (x) => this.pmResend(x), aria: r.name + ' 초대 재발송' }, { t: '초대 취소', go: (x) => this.pmCancel(x), aria: r.name + ' 초대 취소', tone: 'danger' }]) };
-    if (name === '강사 권한') return { type: 'sel', opts: ['안 보임', '보기', '수정'], get: (r) => (r.pmLv < 0 ? '섞여 있음' : ['안 보임', '보기', '수정'][r.pmLv]), set: (r, v) => { const i = ['안 보임', '보기', '수정'].indexOf(v); if (i < 0 || !r.pmKeys) return; this.pmSet(r.pmKeys, i); this.notice(r.name + ' 강사 권한 → ' + v + (r.pmKeys.length > 1 ? ' (하위 ' + r.pmKeys.length + '개 같이)' : ''), (this._pmU || {}).undo); } };   /* 칸 종류 sel + set(표 부품 f55f46b34) — 묶음 줄은 하위 전체 */
+    if (name === '강사 권한') return { type: 'sel', opts: (r) => (r && r.pmP ? ['모두', '자기 것만', '없음'] : ['안 보임', '보기', '수정']), get: (r) => (r.pmP ? this.pmPv() : r.pmLv < 0 ? '섞여 있음' : ['안 보임', '보기', '수정'][r.pmLv]), set: (r, v) => { if (r.pmP) { if (!['모두', '자기 것만', '없음'].includes(v)) return; this.pmSet(r.pmKeys, v); this.notice(r.name + ' 강사 권한 → ' + v, (this._pmU || {}).undo); return; } const i = ['안 보임', '보기', '수정'].indexOf(v); if (i < 0 || !r.pmKeys) return; this.pmSet(r.pmKeys, i); this.notice(r.name + ' 강사 권한 → ' + v + (r.pmKeys.length > 1 ? ' (하위 ' + r.pmKeys.length + '개 같이)' : ''), (this._pmU || {}).undo); } };   /* 칸 종류 sel + set(표 부품 f55f46b34) — 묶음 줄은 하위 전체 */
     return null; }
 }
 ; return Component; })();

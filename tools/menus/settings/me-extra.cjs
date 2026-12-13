@@ -18,6 +18,10 @@ module.exports = () => `  // ── 설정 공용: 나의 권한(tools/menus/set
   meCan(key) { const S = this.meSrv(); if (!S) return true; const A = this.meAcc(); if (!A) return key === 'purge' ? this.meBoss() : false;
     if (A.admin) return true; if (A.actions && typeof A.actions === 'object') return Object.values(A.actions).some((l) => Array.isArray(l) && l.includes(key));
     return key === 'purge' && this.meBoss(); }   /* legacy: 영구 삭제 = 직책 원장(서버 design access.purge) */
+  meScope(key) { const S = this.meSrv(); const L = ['모두', '자기 것만', '없음'];   /* 세 값 권한(강사 성과 보기 등) 한 곳: 서버 = 행동 키 key(모두) · key + '_own'(자기 것만) / 시제품 = 원장 모두 · 그 밖 설정 › 권한 표 'key|강사'(기본 없음) */
+    if (S) return this.meCan(key) ? '모두' : this.meCan(key + '_own') ? '자기 것만' : '없음';
+    let r = '원장', v = ''; try { r = window.hadaRole ? window.hadaRole.role() : '원장'; if (r !== '원장') v = (JSON.parse(localStorage.getItem('hada-v3-perm') || '{}') || {})[key + '|강사']; } catch (e) { /* 기본 */ }
+    return r === '원장' ? '모두' : L.includes(v) ? v : '없음'; }
   meGrant(proto) { const S = this.meSrv(); if (!S) { const o = {}; (proto || []).forEach((id) => { o[id] = ['실장', '강사', '조교']; }); return o; }
     const A = this.meAcc(), G = A && A.grant && typeof A.grant === 'object' ? A.grant : {}, o = {};
     Object.keys(G).forEach((id) => { const l = Array.isArray(G[id]) ? G[id].filter(Boolean) : []; if (l.length) o[id] = l.slice(); }); return o; }   /* 원본 = 서버 myAccess.grant(판 69) 그대로 */
