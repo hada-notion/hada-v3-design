@@ -1192,8 +1192,8 @@ class Component extends DCLogic {
         warn: miss.length ? '비어 있으면 곤란한 칸: ' + miss.join(' · ') + ' — 알림톡 · 법정 서류가 읽습니다.' : '', sections: secs }, accent));
       v.frmOn = ci >= 0;
       v.headNote = ci < 0 ? '' : F.filter((f) => f[0] !== 'H' && f[6] !== 'tog' && f[0] !== 'kind' && f[0] !== 'photo' && String(saved[f[0]] || '').trim()).length + '개 채움';
-      v.emptyOn = ci < 0; v.emptyText = '전체 관을 보고 있습니다. 위쪽 관 선택에서 관 하나를 고르면 그 관의 정보를 적습니다. 관 추가 · 순서 · 휴관은 홈 › 관 현황에서 합니다.';
-      v.footOn = true; v.footText = '고른 관 한 곳의 정보입니다. 다른 관은 위쪽 관 선택에서 바꿉니다. 관 추가 · 순서 · 휴관 처리는 홈 › 관 현황에서 합니다.';
+      v.emptyOn = ci < 0; v.emptyText = '전체 관을 보고 있습니다. 위쪽 관 선택에서 관 하나를 고르면 그 관의 정보를 적습니다. 관 추가 · 순서 · 휴관은 전체 관 › 관 관리에서 합니다.';
+      v.footOn = true; v.footText = '고른 관 한 곳의 정보입니다. 다른 관은 위쪽 관 선택에서 바꿉니다. 관 추가 · 순서 · 휴관 처리는 전체 관 › 관 관리에서 합니다.';
       v.setTitle = '학원정보'; v.crumbB = '학원정보';
     }
 
