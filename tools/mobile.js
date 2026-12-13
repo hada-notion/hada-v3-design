@@ -1,5 +1,5 @@
 /* 하다 v3 관리 앱 · 모바일 1차 (tools/mobile.cjs가 docs/index.html에 덧붙임 — 과제 261208-v3모바일1차, 대표 261208 "1안으로 시작해")
- * 좁은 폭(767 이하)일 때만 켜지는 층: 하단 탭 1안(오늘 · 수업 · 학생 · 보강 · 메뉴) + 알림(오늘 머리 줄 종).
+ * 좁은 폭(767 이하)일 때만 켜지는 층: 하단 탭 1안(오늘 · 수업 · 학생 · 보강 · 메뉴). 알림(오늘 머리 줄 종)은 데스크톱 알림 벨과 함께 뗌(대표 261213).
  * 데이터·규칙은 새로 만들지 않는다 — 데스크톱 화면(iframe)의 엔진(comp)을 그대로 읽고, 바꿀 때도 그 엔진 함수를 부른다. 바뀐 값은 그 화면 저장으로 들어가 데스크톱 폭에서도 같은 값.
  * 규칙(공통틀표-규칙 5-14, 261213): 엔진은 E로만 · 마크업은 모바일 부품 MP(tools/app/mobile-parts.js)로만 · 모양은 공용 원본(체크 부품 CSS · 엔진 팔레트 색 토큰)과 mobile.css 클래스로만.
  *   이 파일에는 색 값과 style 글을 쓰지 않는다(색은 E가 돌려준 색 열쇠). 시험 = node tools/mobile-check.cjs
@@ -19,7 +19,6 @@
     user: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0',
     mk: 'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',
     menu: 'M3 12h18M3 6h18M3 18h18',
-    bell: 'M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0',
     ref: 'M23 4v6h-6M20.49 15a9 9 0 1 1-2.12-9.36L23 10',
     back: 'M15 18l-6-6 6-6', x: 'M18 6 6 18M6 6l12 12', right: 'M9 18l6-6-6-6', left: 'M15 18l-6-6 6-6',
     find: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35',
@@ -39,7 +38,7 @@
    * E 바깥은 E가 돌려준 모바일 모양만 씀. 코어에 '공개 메서드 이름표'가 생기면(분담표 19번, 표 세션) E만 고친다. tools/mobile-check.cjs가 여기 이름들을 켜서 확인.
    *   출결 = 출결 표(attck) attData · attCkSet(체크 · 메모 = 사유) · attSt(상태 3개 · 색) / 보강 = 보강 표(makeupstd) rows + 보강 저장 hada-v3-screen-att 의 mk(보강 캘린더와 같은 저장)
    *   학생 = 학생 표(stu) stuData · AT · attrText · enrState · ENR / 시간표 = 클래스 표(clsstd) ttL · rows / 학습기록 = slogstd rows / 확인할 것 = 홈(dash) homeChecks
-   *   알림(종) = 학생 표(stu) renderVals().bellList / 발송 = 발송 기록 표(snstd) rows / 색 = 엔진 옵션 팔레트 OPTPAL(서버 10색) · 옵션 칩 색 optChip */
+   *   발송 = 발송 기록 표(snstd) rows / 색 = 엔진 옵션 팔레트 OPTPAL(서버 10색) · 옵션 칩 색 optChip */
   const E = (function () {
     let PAL = [];
     const hexRgb = (s) => { const m = /^#?([0-9a-f]{6})$/i.exec(String(s || '').trim()); if (!m) return null; const n = parseInt(m[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
@@ -91,10 +90,7 @@
       /* 발송 기록 [{ id, student, to, kind, status, statusC, day, by }] */
       sends: (c) => live(c.rows()).map((r) => ({ id: c.rowKey(r), student: r.stuT || r.name || '', to: r.to || '', kind: r.kind || '', status: r.status, statusC: statusC(c, r.status), day: r.day || '', by: r.by || '' })),
       /* 확인할 것 [{ title, sub, tag, tagC, dotC }] */
-      checks: (d) => (d.homeChecks ? d.homeChecks() : []).map((r) => ({ title: r.t || '', sub: r.s || '', tag: r.b || '', tagC: r.bBg ? near(r.bBg, 'bg') : 'base', dotC: r.dot ? near(r.dot, 'dot') : 'orange' })),
-      /* 알림(종) [{ text, at, read() }] · 모두 읽음 */
-      bells: (c) => (c.renderVals().bellList || []).map((n) => ({ text: n.text, at: n.at, read: () => n.pick() })),
-      bellReadAll: (c) => c.renderVals().bellRead()
+      checks: (d) => (d.homeChecks ? d.homeChecks() : []).map((r) => ({ title: r.t || '', sub: r.s || '', tag: r.b || '', tagC: r.bBg ? near(r.bBg, 'bg') : 'base', dotC: r.dot ? near(r.dot, 'dot') : 'orange' }))
     };
   })();
 
@@ -185,10 +181,9 @@
   const VIEWS = {};
   VIEWS.today = function () {
     const d = dOf(TODAY), title = p2(d.getMonth() + 1) + '.' + p2(d.getDate()) + ' (' + DK[d.getDay()] + ')';
-    const H = need(['attck', 'makeupstd', 'dash', 'stu']), icons = [{ a: 'alim', label: '알림', d: P.bell }, { a: 'reload', label: '새로고침', d: P.ref }];
+    const H = need(['attck', 'makeupstd', 'dash']), icons = [{ a: 'reload', label: '새로고침', d: P.ref }];
     if (!H) return { title, icons, body: SKEL };
     const S = stOf(H.attck), all = attDay(H.attck, 0), L = all.filter((l) => !l.ghost), ck = E.checks(H.dash);
-    if (E.bells(H.stu).length) icons[0].dot = true;
     const todo = L.reduce((a, l) => a + (l.n - l.done), 0), wait = E.makeups(H.makeupstd).filter((r) => r.status === '배정 전').length;
     let body = MP.sum([{ a: 'tab', v: 'cls', label: '오늘 수업', n: L.length, unit: '회' }, { a: 'tab', v: 'cls', label: '출결 안 찍음', n: todo, unit: '명', c: todo ? S.L.c : S.A.c }, { a: 'tab', v: 'mk', label: '보강 대기', n: wait, unit: '건', c: wait ? S.L.c : '' }]);
     body += MP.sec('오늘 수업', '지금 ' + hm(NOW)) + (all.length ? all.map((l) => lessonRow(l, S, 0)).join('') : MP.note('오늘 수업이 없습니다.'));   /* 빈 구역 = 확인할 것과 같은 안내 부품 */
@@ -331,10 +326,9 @@
 
   /* ── 알림 — 가이드 8-5: 알림(종) + 다시 보낼 알림톡 → 미리보기 → 노랑 단추(관리 앱은 보내지 않음, 확인 창까지) ── */
   VIEWS.alim = function () {
-    const H = need(['stu', 'snstd']); if (!H) return { title: '알림', back: true, body: SKEL };
-    const B = E.bells(H.stu), F = E.sends(H.snstd).filter((r) => r.status === '실패');
+    const H = need(['snstd']); if (!H) return { title: '알림', back: true, body: SKEL };
+    const F = E.sends(H.snstd).filter((r) => r.status === '실패');
     let body = MP.sec('보낼 알림톡', '발송 실패 ' + F.length + '건') + (F.length ? F.map((r) => MP.row({ a: 'kk', v: r.id, left: MP.dot(r.statusC), name: snT(r), sub: r.kind + ' · 받는 사람 1명 · ' + r.to, right: pill('재발송', r.statusC) + IC(P.right, 16) })).join('') : MP.note('다시 보낼 알림톡이 없습니다.'));
-    body += MP.sec('알림', null, B.length ? MP.btn({ a: 'bellAll', kind: 'tx', label: '모두 읽음' }) : '') + (B.length ? B.map((n, i) => MP.row({ a: 'bell', v: i, left: MP.dot('acc', true), name: n.text, nameV: 'wrap', sub: n.at })).join('') : MP.note('새 알림이 없습니다.'));
     return { title: '알림', back: true, body };
   };
   VIEWS.kk = function (t) {
@@ -418,8 +412,6 @@
     if (a === 'dlb') { const d = DLG, x = d && d.btns[+v]; back(); if (x && x.go) setTimeout(x.go, 0); return; }
     if (a === 'undo') { const u = toUndo; TO.hidden = true; toUndo = null; if (typeof u === 'function') u(); else if (u && u.go) u.go(); return; }
     if (a === 'check') { const H = need(['dash']); if (!H) return; const r = E.checks(H.dash)[+v]; if (!r) return; if (/발송 실패/.test(r.title)) return go({ v: 'alim' }); return sheet({ k: 'pc', title: r.title, text: '이 일은 PC에서 합니다. PC 주소를 복사해 두고 PC에서 여세요.', url: pcUrl(r.title) }); }
-    if (a === 'bell') { const H = need(['stu']); if (!H) return; const n = E.bells(H.stu)[+v]; if (n) { n.read(); render(); toast('알림 읽음'); } return; }
-    if (a === 'bellAll') { const H = need(['stu']); if (!H) return; E.bellReadAll(H.stu); render(); return; }
     if (a === 'kk') return go({ v: 'kk', id: v });
     if (a === 'kkGo') { const H = need(['snstd']); const r = H && E.sends(H.snstd).find((x) => x.id === v);
       return dialog({ title: '알림톡을 다시 발송하시겠습니까?', text: (r ? r.to + ' · ' + snT(r) + '. ' : '') + '관리 앱에서는 알림톡을 발송하지 않습니다(지금 규칙). PC [보고안내 › 발송 기록]에서 담당자가 확인하고 발송합니다.', btns: [{ label: '닫기', kind: 'tx' }, { label: 'PC 주소 복사', go: () => copy(menuUrl('보고안내', '발송 기록')) }] }); }
