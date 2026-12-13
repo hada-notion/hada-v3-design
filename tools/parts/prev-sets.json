@@ -96,7 +96,10 @@
     { "id": "C-P0B", "name": "모달·팝오버 부품 - 확인·입력·메뉴·토스트 (손으로 그린 판)", "file": "States.dc.html" },
     { "id": "C-P03b", "name": "틀 부품 - 헤드·보조창 (손으로 그린 판)", "file": "C-P03b-aux-parts.dc.html" },
     { "id": "C-P03c", "name": "틀 부품 - 학원 칸·사이드·상단 바 (손으로 그린 판)", "file": "C-P03c-frame-parts.dc.html" },
-    { "id": "C-P03d", "name": "틀 부품 - 채팅 (손으로 그린 판)", "file": "C-P03d-chat-parts.dc.html" }
+    { "id": "C-P03d", "name": "틀 부품 - 채팅 (손으로 그린 판)", "file": "C-P03d-chat-parts.dc.html" },
+    { "id": "C-P04a", "name": "입력·표 부품 - 버튼·입력·선택·칩·표 (손으로 그린 판)", "file": "FormParts.dc.html" },
+    { "id": "C-P04b", "name": "도구 팝오버 부품 - 검색·필터·정렬·묶음·눈·보기 + 저장·초기화 (손으로 그린 판)", "file": "Tools.dc.html" },
+    { "id": "C-P04c", "name": "공용 표 부품 - 열·체크박스·너비·순서 (손으로 그린 판)", "file": "TableParts.dc.html" }
    ]
   }
  ]
