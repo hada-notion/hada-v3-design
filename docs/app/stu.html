@@ -1296,7 +1296,7 @@ window.HADA_FEATHER = {"activity":["M22 12L18 12L15 21L9 3L6 12L2 12","활동 �
 <sc-if value="{{wzMiniOn}}" hint-placeholder-val="{{ false }}"><button type="button" data-wz-mini="1" onClick="{{wzShow}}" aria-label="{{wzMiniL}}" style="position:fixed;right:24px;bottom:24px;z-index:150;height:40px;padding:0 16px;border:0;border-radius:4px;background:#1F1E1B;color:#FFFFFF;font-size:13px;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(31,30,27,0.2)"><span style="width:60px;height:4px;border-radius:2px;background:rgba(255,255,255,0.2);overflow:hidden;display:block"><span style="display:block;height:100%;width:{{wzPct}}%;background:#FFFFFF"></span></span>{{wzMiniT}}</button></sc-if>
 <sc-if value="{{wzOn}}" hint-placeholder-val="{{ false }}"><div data-wz="1" style="position:fixed;inset:0;z-index:270;background:rgba(31,30,27,.32);display:flex;align-items:center;justify-content:center;padding:32px 16px;box-sizing:border-box"><div role="dialog" aria-modal="true" aria-label="{{wzT}}" onClick="{{wzStop}}" style="width:{{wzW}}px;max-width:100%;max-height:100%;box-sizing:border-box;background:#FFFFFF;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.22);display:flex;flex-direction:column;overflow:hidden"><div style="display:flex;align-items:center;gap:12px;padding:20px 24px 0"><span style="flex:1;min-width:0;font-size:16px;font-weight:700;color:#1F1E1B">{{wzT}}</span><button type="button" class="wzb" data-wz-x="1" onClick="{{wzClose}}" aria-label="닫기" style="flex:none;width:32px;height:32px;border:0;border-radius:6px;background:transparent;cursor:pointer;color:#6B6962;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
 <sc-if value="{{wzStepsOn}}" hint-placeholder-val="{{ true }}"><div data-wz-steps="1" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 24px 0"><sc-for list="{{wzSteps}}" as="s" hint-placeholder-count="3"><span style="display:flex;align-items:center;gap:8px"><span style="width:22px;height:22px;border-radius:4px;background:{{s.bg}};color:{{s.ink}};font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none"><sc-if value="{{s.done}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if>{{s.n}}</span><span style="font-size:13px;font-weight:{{s.wt}};color:{{s.tc}};white-space:nowrap">{{s.t}}</span><sc-if value="{{s.lnOn}}" hint-placeholder-val="{{ true }}"><span style="width:28px;height:1px;background:#CFCCC5;margin:0 4px"></span></sc-if></span></sc-for></div></sc-if>
-<div data-wz-body="1" style="flex:1;min-height:0;overflow:auto;margin-top:16px;padding:16px 24px 20px;border-top:1px solid #E3E1DC;display:flex;flex-direction:column;gap:14px">
+<div data-wz-body="1" style="flex:1;min-height:0;overflow:auto;margin-top:16px;padding:16px 24px 20px;border-top:1px solid #E3E1DC;display:flex;flex-direction:row;align-items:flex-start;gap:20px"><div data-wz-main="1" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:14px">
 <sc-if value="{{wzSrOn}}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:8px"><input data-wz-q="1" type="search" aria-label="{{wzQLabel}}" placeholder="{{wzQPh}}" value="{{wzQ}}" onChange="{{wzQChg}}" style="{{fdInM}}flex:1;min-width:0;border:1px solid #CFCCC5"><button type="button" onClick="{{wzQGo}}" style="height:36px;padding:0 16px;border-radius:8px;border:1px solid {{accent}};background:{{accent}};color:#FFFFFF;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer">찾기</button></div>
 <sc-if value="{{wzSrNoteOn}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#6B6962;line-height:1.5">{{wzSrNote}}</div></sc-if>
 <sc-if value="{{wzHitsOn}}" hint-placeholder-val="{{ true }}"><div data-wz-hits="1" style="display:flex;flex-direction:column;gap:6px;max-height:280px;overflow:auto"><sc-for list="{{wzHits}}" as="h" hint-placeholder-count="3"><button type="button" onClick="{{h.pick}}" style="display:flex;align-items:center;gap:10px;text-align:left;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid #E3E1DC;background:#FFFFFF;font-family:inherit;cursor:pointer"><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600;color:#1F1E1B">{{h.t}}</span><span style="font-size:12px;color:#6B6962">{{h.s}}</span></span><sc-if value="{{h.bOn}}" hint-placeholder-val="{{ false }}"><span style="flex:none;height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:6px;font-size:12px;font-weight:600;background:{{h.bBg}};color:{{h.bInk}}">{{h.b}}</span></sc-if></button></sc-for></div></sc-if>
@@ -1313,6 +1313,7 @@ window.HADA_FEATHER = {"activity":["M22 12L18 12L15 21L9 3L6 12L2 12","활동 �
 <sc-if value="{{wzChkNoneOn}}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#6B6962;line-height:1.5">{{wzChkNone}}</div></sc-if>
 <sc-if value="{{wzLnOn}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:6px;padding:10px 12px;background:#F7F6F3;border-radius:10px"><div style="font-size:12px;font-weight:700;color:#6B6962">{{wzLnT}}</div><sc-for list="{{wzLn}}" as="l" hint-placeholder-count="2"><div style="display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.5;color:#1F1E1B"><span style="flex:none;width:6px;height:6px;border-radius:3px;margin-top:7px;background:{{l.dot}}"></span><span>{{l.t}}<sc-if value="{{l.sOn}}" hint-placeholder-val="{{ false }}"><span style="color:#6B6962"> · {{l.s}}</span></sc-if></span></div></sc-for></div></sc-if>
 <sc-if value="{{wzWarnOn}}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:{{wzWarnInk}};background:{{wzWarnBg}};border-radius:8px;padding:8px 10px;line-height:1.5">{{wzWarn}}</div></sc-if>
+</div><sc-if value="{{wzSdOn}}" hint-placeholder-val="{{ false }}"><div data-wz-side="1" style="flex:none;width:250px;position:sticky;top:0;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:#F7F6F3;border-radius:10px"><div style="font-size:12px;font-weight:700;color:#6B6962">{{wzSd.t}}</div><sc-if value="{{wzSd.noneOn}}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;line-height:1.5;color:#6B6962">{{wzSd.none}}</div></sc-if><sc-for list="{{wzSd.list}}" as="l" hint-placeholder-count="3"><div style="display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.5;color:#1F1E1B"><span style="flex:none;width:6px;height:6px;border-radius:3px;margin-top:7px;background:{{l.dot}}"></span><span style="min-width:0">{{l.t}}<sc-if value="{{l.sOn}}" hint-placeholder-val="{{ false }}"><span style="color:#6B6962"> · {{l.s}}</span></sc-if></span></div></sc-for></div></sc-if>
 </div>
 <sc-if value="{{wzBtnOn}}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 24px;border-top:1px solid #E3E1DC"><span style="flex:1;min-width:0;font-size:12px;line-height:1.5;color:{{wzFootC}}">{{wzFoot}}</span><sc-for list="{{wzBtns}}" as="b" hint-placeholder-count="3"><button type="button" aria-disabled="{{b.dis}}" onClick="{{b.go}}" style="height:36px;padding:0 16px;border-radius:8px;border:1px solid {{b.bd}};background:{{b.bg}};color:{{b.ink}};font-size:14px;font-weight:600;font-family:inherit;cursor:{{b.cur}};white-space:nowrap">{{b.t}}</button></sc-for></div></sc-if></div></div></sc-if>
 <!-- ▲표:창 -->
@@ -3340,9 +3341,9 @@ class Component extends DCLogic {
   wzCellKey(ri, ci, c) { const k = ri + '-' + ci; if (c && typeof c.esc === 'function') this._wzCellEsc[k] = c.esc; return k; }   /* 칸 key + Esc 할 일 등록 */
   wzVals(accent) {
     const A = accent || '#2F4FA8';   /* 강조색 = 화면 accent(예전 학생 추가 창과 같음) */
-    const S = this.state, W = S.wz, HK = this.HK ? this.HK() : null; if (!W || !HK || !HK.wizard) { this._wzCloseF = null; return { wzOn: false, wzMiniOn: false }; }
+    const S = this.state, W = S.wz, HK = this.HK ? this.HK() : null, BX = !!(W && W.id === 'bkx' && this.bulkD && this.bulkD()), FX = !!(W && W.id === 'fnd' && this.findD && this.findD()); if (!W || !HK || (!HK.wizard && !BX && !FX)) { this._wzCloseF = null; return { wzOn: false, wzMiniOn: false }; }
     const stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); }, ctl = { set: (p) => this.setState({ wz: Object.assign({}, this.state.wz, p) }), close: () => this.setState({ wz: null }), flash: (m) => this.flash(m) };
-    const M = HK.wizard(W, ctl); if (!M) { this._wzCloseF = null; return { wzOn: false, wzMiniOn: false }; } const PB = (M.btns || []).filter((b) => b.tone !== 'plain' && !b.off).pop(); this._wzPrim = PB ? PB.go : null; this._wzCloseF = typeof M.close === 'function' ? M.close : null; this.wzArm();   /* 중형 창 키: Esc = 닫기(M.close가 있으면 그것) · Enter = 으뜸 단추(막힌 단추면 아무 일 없음) */
+    const M = BX ? this.bulkWizard(W, ctl) : FX ? this.findWizard(W, ctl) : HK.wizard(W, ctl); if (!M) { this._wzCloseF = null; return { wzOn: false, wzMiniOn: false }; } const PB = (M.btns || []).filter((b) => b.tone !== 'plain' && !b.off).pop(); this._wzPrim = PB ? PB.go : null; this._wzCloseF = typeof M.close === 'function' ? M.close : null; this.wzArm();   /* 중형 창 키: Esc = 닫기(M.close가 있으면 그것) · Enter = 으뜸 단추(막힌 단추면 아무 일 없음) */
     const pg = M.prog || null, pct = pg && pg.total ? Math.round((pg.done || 0) / pg.total * 100) : 0;
     if (W.hide) return { wzOn: false, wzMiniOn: !!pg, wzPct: pct, wzMiniT: pg ? (pg.mini || M.title) + ' ' + (pg.done || 0) + ' / ' + (pg.total || 0) : '', wzMiniL: (M.title || '') + ' 진행 보기', wzShow: (e) => { stop(e); ctl.set({ hide: false }); } };
     const st = M.steps || [], sr = M.search || null, ck = M.checks || null, ln = M.lines || null, vals = M.vals || W.vals || {}, hits = sr && sr.hits ? sr.hits : [], bx = { green: ['#DDF1E3', '#1E6B3A'], gray: ['#EFEEEB', '#4A4842'], blue: ['#E1EAFB', '#2349A3'] };
@@ -3374,7 +3375,7 @@ class Component extends DCLogic {
       wzFdOn: !!(M.fields && M.fields.length), wzFd: (M.fields || []).map((q) => this.fieldMake(q, { vals, set: (id, t) => ctl.set({ vals: Object.assign({}, this.state.wz.vals || {}, { [id]: t }) }) })),
       wzChkOn: !!(ck && ck.list && ck.list.length), wzChkT: ck ? ck.t || '' : '', wzChk: ck && ck.list ? ck.list.map((c) => ({ t: c.t, s: c.s || '', ariaOn: c.on ? 'true' : 'false', mark: c.on ? '✓' : '', bd: c.on ? A : '#E3E1DC', bg: c.on ? this.acTint(A, 0.05) : '#FFFFFF', boxBd: c.on ? A : '#A9A69E', boxBg: c.on ? A : '#FFFFFF', tog: (e) => { stop(e); c.tog(); } })) : [], wzChkNoneOn: !!(ck && ck.none && !(ck.list && ck.list.length)), wzChkNone: ck && ck.none ? ck.none : '',
       wzLnOn: !!(ln && ln.list && ln.list.length), wzLnT: ln ? ln.t || '' : '', wzLn: ln && ln.list ? ln.list.map((l) => ({ t: l.t, s: l.s || '', sOn: !!l.s, dot: l.dot || this.acTint(A, 0.5) })) : [],   /* 점 기본 = accent 반 옅게 */
-      wzWarnOn: !!M.warn, wzWarn: M.warn || '', wzBtnOn: !!(M.btns && M.btns.length),
+      wzSdOn: !!M.side, wzSd: M.side ? { t: M.side.t || '이 일이 일으키는 것', noneOn: !(M.side.list || []).length, none: M.side.none || '', list: (M.side.list || []).map((l) => ({ t: l.t, s: l.s || '', sOn: !!l.s, dot: l.dot || (this.optClr('주황') || [0, '#8A4A0B'])[1] })) } : {}, wzWarnOn: !!M.warn, wzWarn: M.warn || '', wzBtnOn: !!(M.btns && M.btns.length),
       wzBtns: (M.btns || []).map((b) => { const prim = b.tone !== 'plain', dis = !!b.off; return { t: b.t, dis: dis ? 'true' : 'false', bg: dis ? '#F2F1EE' : prim ? A : '#FFFFFF', ink: dis ? '#9A978F' : prim ? '#FFFFFF' : '#2E2D29', bd: dis ? '#E3E1DC' : prim ? A : '#CFCCC5', cur: dis ? 'not-allowed' : 'pointer', go: (e) => { stop(e); if (dis) { ctl.set({ offShow: b.off }); return; } b.go(); } }; }) };
   }
   // ●단계 창
@@ -6192,6 +6193,259 @@ class Component extends DCLogic {
     const mv = (d) => () => { const t = P.y * 12 + (P.m - 1) + d; this.setState({ mxP: { y: Math.floor(t / 12), m: t % 12 + 1 } }); };   /* 월 머리(period) — 명세 matrix.period:true면 ‹ 달 › 로 달을 옮기고 cols(P)·get/set(…, P)에 {y, m}을 넘김(대표 261213, 설계안 '월 머리 = period') */
     return { pn: this.pnMake(PE ? { t: P.y + '년 ' + P.m + '월', prev: mv(-1), next: mv(1), today: () => this.setState({ mxP: 0 }), unit: '달' } : null), mxOn: true, mxCols: R.grCols, mxRowH: R.grRowH, mxH: R.grH, mxR: R.grR, mxNoneOn: R.grNoneOn, mxHint: R.grHint }; }
   // ●차트 피드
+  // ○엑셀CSV
+  // ── 엑셀 · CSV 읽기/내보내기 한 벌(C-P49 · 대표 261213 "부품 작업 쭉 진행"): 이 파일이 원본(tools/parts/xlsx-lib.js → 마커 구간은 assemble 이 만든 결과) ──
+  //   전부 '순수 함수'(this 상태 · 화면 값을 안 읽음) · 외부 라이브러리 없음. .xlsx 읽기 · 쓰기도 브라우저 내장(DecompressionStream)만 — 그래서 엔진 큰 일 아님.
+  //   줄 = 글 배열의 배열 rows[y][x]. 붙여넣기/CSV 글 → 줄(xlTable) → 머리 · 몸통(xlGrid) → 칸 맞춤(xlAuto · xlRow) → 줄 → CSV 글(xlOut) · 엑셀 파일(xlBook).
+  //   시험: node tools/parts/xlsx-lib-test.cjs (이 파일을 class 안에 넣어 불러 같은 함수를 그대로 부름)
+  // CSV 파일 바이트 → 글: UTF-8이 아니면 한글 엑셀 기본(EUC-KR)으로 읽고 맨 앞 BOM은 뗌
+  xlText(buf) { let s; try { s = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { s = new TextDecoder('euc-kr').decode(buf); } return s.replace(/^﻿/, ''); }
+  // 구분 글자 d(기본 ',')로 나눈 줄 배열 — 큰따옴표 안 줄바꿈 · "" 처리
+  xlCsv(s, d) { const D = d || ',', R = []; let row = [], f = '', q = false; for (let i = 0; i < s.length; i++) { const ch = s[i]; if (q) { if (ch === '"') { if (s[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; } else if (ch === '"') q = true; else if (ch === D) { row.push(f); f = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && s[i + 1] === '\n') i++; row.push(f); R.push(row); row = []; f = ''; } else f += ch; } if (f !== '' || row.length) { row.push(f); R.push(row); } return R; }
+  // 붙여넣은 글 · CSV 글 → 줄: 첫 줄에서 탭 · 세미콜론 · 쉼표 중 가장 많은 것으로 나눔(엑셀에서 복사 = 탭)
+  xlTable(text) { const s = String(text == null ? '' : text).replace(/^﻿/, ''), first = s.split(/\r?\n/)[0] || '', n = (c) => first.split(c).length - 1, d = n('\t') ? '\t' : (n(';') > n(',') ? ';' : ','); return this.xlCsv(s, d); }
+  // 줄 → { head(첫 줄), body(나머지) } — 완전히 빈 줄은 빼고, 몸통은 머리 칸 수에 맞춰 글로 다듬음
+  xlGrid(rows) { const str = (c) => String(c == null ? '' : c).trim(), R = (rows || []).filter((r) => r && r.some((c) => str(c) !== '')), head = (R[0] || []).map(str); return { head, body: R.slice(1).map((r) => head.map((_, c) => str(r[c]))) }; }
+  xlNz(s) { return String(s || '').replace(/[\s_\-·()]/g, '').toLowerCase(); }
+  // 머리(파일의 열 이름) → 칸 맞춤. cols = [{ k, t(보이는 이름), syn?:[비슷한 이름] }], mem = { 정리한 이름: 칸 k } 지난번 맞춤. map[열] = 칸 k · how[열] = 지난번대로 | 자동 | 비슷한 이름
+  xlAuto(head, cols, mem) { const M = mem || {}, map = [], how = [], used = {};
+    head.forEach((h) => { const z = this.xlNz(h); let k = '', w = '';
+      if (z && Object.prototype.hasOwnProperty.call(M, z)) { k = M[z]; w = k ? '지난번대로' : ''; }
+      else { const f = cols.find((c) => this.xlNz(c.t) === z || this.xlNz(c.k) === z); if (f) { k = f.k; w = '자동'; } else { const s = cols.find((c) => (c.syn || []).some((x) => this.xlNz(x) === z)); if (s) { k = s.k; w = '비슷한 이름'; } } }
+      if (k && (used[k] || !cols.some((c) => c.k === k))) { k = ''; w = ''; } if (k) used[k] = true; map.push(k); how.push(w); });
+    return { map, how }; }
+  // 몸통 한 줄 → { 칸 k: 글 } (고친 값 edits 우선)
+  xlRow(r, map, cols, edits) { const o = {}, E = edits || {}; cols.forEach((c) => { const x = map.indexOf(c.k); o[c.k] = E[c.k] !== undefined ? String(E[c.k]) : (x >= 0 ? String((r || [])[x] == null ? '' : r[x]) : ''); }); return o; }
+  // 한 줄 검사 · 다듬기: cols[].req → 비면 '비어 있음' · check[k](값, 줄) → '' | 글(고칠 것 이유) | { v(다듬은 값), note? }. → { n(다듬은 줄), e({k:이유}), note({k:글}) }
+  xlCheck(o, cols, check) { const n = {}, e = {}, note = {}, C = check || {}; cols.forEach((c) => { let v = String(o[c.k] == null ? '' : o[c.k]).trim(); const f = C[c.k];
+      if (f && v !== '') { const x = f.call(this, v, o); if (typeof x === 'string' && x) e[c.k] = x; else if (x && typeof x === 'object') { if (x.v !== undefined) v = String(x.v); if (x.note) note[c.k] = x.note; } }
+      else if (f && v === '' && typeof f.empty === 'function') { const x = f.empty.call(this, o); if (x && typeof x === 'object') { v = String(x.v == null ? '' : x.v); if (x.note) note[c.k] = x.note; } }
+      if (c.req && v === '' && !e[c.k]) e[c.k] = '비어 있음'; n[c.k] = v; }); return { n, e, note }; }
+  // 줄 → 글 한 덩이(CSV d=',' · 엑셀 붙여넣기 d='\t'). 구분 글자 · 큰따옴표 · 줄바꿈이 든 칸은 따옴표로 감쌈. bom = 한글 엑셀이 UTF-8로 열도록 맨 앞에 BOM
+  xlOut(rows, d, bom) { const D = d || ',', q = (c) => { const s = String(c == null ? '' : c); return s.indexOf(D) >= 0 || /["\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }; return (bom ? '﻿' : '') + rows.map((r) => r.map(q).join(D)).join('\r\n') + '\r\n'; }
+  // 열 번호 → A · B … AA (엑셀 주소)
+  xlCol(i) { let s = ''; for (let n = i + 1; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + ((n - 1) % 26)) + s; return s; }
+  // .xlsx 바이트 → [{ name, rows }] (시트마다 줄). 시트 · 공유 문자열만 읽음(수식 결과 글 · 날짜는 엑셀 일련번호 그대로)
+  async xlRead(buf) {
+    const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength), dec = new TextDecoder('utf-8'); let eo = -1;
+    for (let i = buf.length - 22; i >= Math.max(0, buf.length - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eo = i; break; }
+    if (eo < 0) throw new Error('zip');
+    const cnt = dv.getUint16(eo + 10, true), ent = {}; let p = dv.getUint32(eo + 16, true);
+    for (let k = 0; k < cnt; k++) { if (dv.getUint32(p, true) !== 0x02014b50) break; const nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true); ent[dec.decode(buf.subarray(p + 46, p + 46 + nl)).replace(/^\//, '')] = { meth: dv.getUint16(p + 10, true), csz: dv.getUint32(p + 20, true), lo: dv.getUint32(p + 42, true) }; p += 46 + nl + el + cl; }
+    const read = async (nm) => { const e = ent[nm]; if (!e) return ''; const st = e.lo + 30 + dv.getUint16(e.lo + 26, true) + dv.getUint16(e.lo + 28, true), raw = buf.subarray(st, st + e.csz); if (e.meth === 0) return dec.decode(raw); if (e.meth !== 8) throw new Error('meth'); return dec.decode(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); };
+    const un = (s) => String(s).replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d)).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+    const at = (a, n) => { const m = new RegExp('(?:^|[\\s:])' + n + '="([^"]*)"').exec(a); return m ? un(m[1]) : ''; }, tx = (s) => { let o = ''; s.replace(/<rPh\b[\s\S]*?<\/rPh>/g, '').replace(/<t\b[^>]*>([\s\S]*?)<\/t>/g, (_, t) => { o += un(t); return ''; }); return o; };
+    const wb = await read('xl/workbook.xml'), rl = await read('xl/_rels/workbook.xml.rels'), tg = {};
+    rl.replace(/<Relationship\b([^>]*?)\/?>/g, (_, a) => { const t = at(a, 'Target'); tg[at(a, 'Id')] = t.charAt(0) === '/' ? t.slice(1) : 'xl/' + t.replace(/^\.\//, ''); return ''; });
+    const ssx = await read('xl/sharedStrings.xml'), ss = []; ssx.replace(/<si\b[^>]*>([\s\S]*?)<\/si>/g, (_, b) => { ss.push(tx(b)); return ''; });
+    const names = []; wb.replace(/<sheet\b([^>]*?)\/?>/g, (_, a) => { names.push({ name: at(a, 'name') || '시트', id: at(a, 'r:id') || at(a, 'id') }); return ''; });
+    const sheets = [];
+    for (const sh of names) {
+      const path = tg[sh.id]; if (!path || !ent[path]) continue; const d = await read(path), rows = [];
+      d.replace(/<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g, (_, ra, rb) => { const y = (+at(ra, 'r') || rows.length + 1) - 1, line = []; let auto = 0;
+        (rb || '').replace(/<c\b([^>]*?)\/>|<c\b([^>]*)>([\s\S]*?)<\/c>/g, (_2, a1, a2, b2) => { const a = a1 != null ? a1 : a2, m = at(a, 'r').match(/^[A-Z]+/); let x = auto; if (m) { x = 0; for (const ch of m[0]) x = x * 26 + ch.charCodeAt(0) - 64; x--; } auto = x + 1;
+          if (a1 != null) return ''; const t = at(a, 't'), vm = /<v>([\s\S]*?)<\/v>/.exec(b2 || ''), v0 = vm ? un(vm[1]) : ''; line[x] = t === 's' ? (ss[+v0] || '') : (t === 'inlineStr' ? tx(b2 || '') : v0); return ''; });
+        for (let i = 0; i < line.length; i++) if (line[i] == null) line[i] = ''; rows[y] = line; return ''; });
+      for (let i = 0; i < rows.length; i++) if (!rows[i]) rows[i] = [];
+      sheets.push({ name: sh.name, rows });
+    }
+    if (!sheets.length) throw new Error('sheet'); return sheets;
+  }
+  // 파일 글 모음 [[이름, 글]] → 압축 없는 zip 바이트
+  xlZip(files) {
+    const enc = new TextEncoder(), T = this._crcT || (this._crcT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })());
+    const crc = (b) => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+    const parts = [], cen = []; let off = 0;
+    files.forEach(([name, text]) => { const nb = enc.encode(name), db = enc.encode(text), c = crc(db);
+      const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(12, 0x21, true); h.setUint32(14, c, true); h.setUint32(18, db.length, true); h.setUint32(22, db.length, true); h.setUint16(26, nb.length, true);
+      parts.push(new Uint8Array(h.buffer), nb, db);
+      const d = new DataView(new ArrayBuffer(46)); d.setUint32(0, 0x02014b50, true); d.setUint16(4, 20, true); d.setUint16(6, 20, true); d.setUint16(8, 0x0800, true); d.setUint16(14, 0x21, true); d.setUint32(16, c, true); d.setUint32(20, db.length, true); d.setUint32(24, db.length, true); d.setUint16(28, nb.length, true); d.setUint32(42, off, true);
+      cen.push(new Uint8Array(d.buffer), nb); off += 30 + nb.length + db.length; });
+    const cs = cen.reduce((s, b) => s + b.length, 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+    const all = parts.concat(cen, [new Uint8Array(e.buffer)]), out = new Uint8Array(all.reduce((s, b) => s + b.length, 0)); let o = 0; all.forEach((b) => { out.set(b, o); o += b.length; }); return out;
+  }
+  // 줄(글) → 엑셀 파일 바이트(시트 하나, 글 칸만)
+  xlBook(rows, name) {
+    const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', NS = 'http://schemas.openxmlformats.org/', RT = NS + 'officeDocument/2006/relationships/', nc = Math.max(1, ...rows.map((r) => r.length));
+    const sheet = X + '<worksheet xmlns="' + NS + 'spreadsheetml/2006/main"><cols><col min="1" max="' + nc + '" width="16" customWidth="1"/></cols><sheetData>' + rows.map((r, y) => '<row r="' + (y + 1) + '">' + r.map((c, x) => '<c r="' + this.xlCol(x) + (y + 1) + '" t="inlineStr"><is><t>' + esc(c) + '</t></is></c>').join('') + '</row>').join('') + '</sheetData></worksheet>';
+    return this.xlZip([
+      ['[Content_Types].xml', X + '<Types xmlns="' + NS + 'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
+      ['_rels/.rels', X + '<Relationships xmlns="' + NS + 'package/2006/relationships"><Relationship Id="rId1" Type="' + RT + 'officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ['xl/workbook.xml', X + '<workbook xmlns="' + NS + 'spreadsheetml/2006/main" xmlns:r="' + NS + 'officeDocument/2006/relationships"><sheets><sheet name="' + esc(name || '시트1') + '" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+      ['xl/_rels/workbook.xml.rels', X + '<Relationships xmlns="' + NS + 'package/2006/relationships"><Relationship Id="rId1" Type="' + RT + 'worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
+      ['xl/worksheets/sheet1.xml', sheet]
+    ]);
+  }
+  // 파일 하나 읽기(브라우저 File) → [{ name, rows }]: .csv · .txt = 글, .xlsx = 압축 풀기. 못 읽으면 Error('type' | 'zip' | …)
+  async xlFile(f) { const nm = f.name || '파일', ext = (nm.split('.').pop() || '').toLowerCase(), buf = new Uint8Array(await f.arrayBuffer());
+    if (ext === 'csv' || ext === 'txt' || ext === 'tsv') return [{ name: nm, rows: this.xlTable(this.xlText(buf)) }];
+    if (ext === 'xlsx' && buf[0] === 0x50 && buf[1] === 0x4B) return this.xlRead(buf); throw new Error('type'); }
+  // 내려받기(브라우저 전용) — data = 글 또는 바이트
+  xlSave(name, data, mime) { if (typeof document === 'undefined') return; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: mime || 'application/octet-stream' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+  // ●엑셀CSV
+  // ○여러줄
+  // ── 여러 줄 한 번에 넣기 한 벌(C-P49 · 대표 261213): 명세 bulkAdd 한 칸 → 공용 단계 창(파일/붙여넣기 → 칸 맞추기 → 확인 → 넣기). 읽기 · 쓰기 함수는 xlsx-lib(xl*) ──
+  //   명세 bulkAdd = { id?(지난 맞춤 기억 열쇠), title?, cols:[{ k, t, req?, syn?:[비슷한 이름], w?(확인 표 칸 너비) }], check?:{ k: (값, 줄)=>''|이유|{ v, note? } , 빈 값 기본 = check[k].empty(줄)=>{ v, note? } },
+  //             key?:(다듬은 줄)=>같은 줄 판별 글(같은 파일 안 · have와 같으면 '같은 줄' → 기본 건너뜀), have?:()=>이미 있는 key 배열, add:(다듬은 줄 배열, ctx)=>void(저장은 메뉴 몫), max?(기본 500), sample?:[줄 글 배열](양식 아래 예시), tplName?, unit? }
+  //   없는 화면은 그대로: '여러 … 추가' 메뉴는 (손글 · 학생은 hooks.bkOpen 그대로)  — 명세에 bulkAdd가 있으면 hooks.bkOpen보다 먼저 이 창. 손글 hooks.wizard가 있어도 W.id === 'bkx' 단계는 이 창이 그림.
+  bulkD() { return (this.SPEC && this.SPEC().bulkAdd) || null; }
+  bulkW() { const w = this.state.wz; return w && w.id === 'bkx' ? w : null; }
+  bulkSet(o) { const b = this.bulkW(); if (!b) return; this.setState({ wz: Object.assign({}, b, o) }); }
+  bulkOpen() { this.endNew && this.endNew(); this.setState({ wz: { id: 'bkx', step: 1 }, am: false }); this.bulkArm(); }
+  bulkClose() { this.setState({ wz: null }); }
+  // 엑셀에서 복사한 칸을 창 안에서 붙여넣기(Ctrl+V) — 1단계에서만, 입력 칸 안 붙여넣기는 그대로
+  bulkArm() { if (this._bkxArm || typeof document === 'undefined') return; this._bkxArm = true; document.addEventListener('paste', (e) => { const b = this.bulkW(); if (!b || b.step !== 1 || (e.target && e.target.closest && e.target.closest('input,textarea,select'))) return; const t = e.clipboardData && e.clipboardData.getData('text'); if (!t || !String(t).trim()) return; e.preventDefault(); this.bulkText(t, '붙여넣은 글'); }, true); }
+  bulkText(t, nm) { this.bulkLoad([{ name: nm || '붙여넣기', rows: this.xlTable(t) }], 0, nm || '붙여넣기'); }
+  async bulkFile(f) { if (!f) return; const nm = f.name || '파일'; this.bulkSet({ st: 'reading', fname: nm, err: '' }); try { this.bulkLoad(await this.xlFile(f), 0, nm); } catch (x) { this.bulkSet({ st: 'err', err: 'read', fname: nm, sheets: null }); } }
+  bulkLoad(sheets, si, nm) {
+    const D = this.bulkD(), G = this.xlGrid((sheets[si] || {}).rows), base = { sheets, si, fname: nm }, mx = D.max || 500;
+    if (!G.body.length) { this.bulkSet(Object.assign(base, { st: 'err', err: 'empty' })); return; }
+    if (G.body.length > mx) { this.bulkSet(Object.assign(base, { st: 'err', err: 'many', n: G.body.length })); return; }
+    let mem = {}; try { mem = JSON.parse(localStorage.getItem(this.bulkMemKey()) || '{}') || {}; } catch (e) { mem = {}; }
+    const m = this.xlAuto(G.head, D.cols, mem);
+    this.bulkSet(Object.assign(base, { st: 'ok', err: '', head: G.head, body: G.body, map: m.map, how: m.how, edits: {}, rm: {}, dupAdd: {}, only: false }));
+  }
+  bulkMemKey() { return 'hada-v3-bulkmap-' + ((this.bulkD() || {}).id || 'x'); }
+  bulkMemSave(b) { try { const k = this.bulkMemKey(), mem = JSON.parse(localStorage.getItem(k) || '{}') || {}; b.head.forEach((h, c) => { const z = this.xlNz(h); if (z) mem[z] = b.map[c] || ''; }); localStorage.setItem(k, JSON.stringify(mem)); } catch (e) {} }
+  // 줄마다 판정: add 넣기 · fix 고칠 것 · dup 같은 줄(건너뜀) · rm 뺌
+  bulkJudge(b) {
+    const D = this.bulkD(), seen = new Set(D.have ? D.have().map(String) : []);
+    return b.body.map((r, i) => {
+      const o = this.xlCheck(this.xlRow(r, b.map, D.cols, (b.edits || {})[i]), D.cols, D.check), key = D.key && !Object.keys(o.e).length ? String(D.key(o.n)) : '';
+      let kind = Object.keys(o.e).length ? 'fix' : 'add', dup = false;
+      if (key && seen.has(key)) { dup = true; if (!(b.dupAdd || {})[i]) kind = 'dup'; }
+      if ((b.rm || {})[i]) kind = 'rm';
+      if (key && kind === 'add') seen.add(key);
+      return Object.assign(o, { i, kind, dup });
+    });
+  }
+  bulkRun() {
+    const b = this.bulkW(), D = this.bulkD(); if (!b || !D) return; const J = this.bulkJudge(b), list = J.filter((x) => x.kind === 'add'); if (!list.length) return;
+    const prev = this.state.lx || {}, nOut = J.filter((x) => x.kind === 'fix' || x.kind === 'rm').length, nSkip = J.filter((x) => x.kind === 'dup').length, U = D.unit || this.SPEC().unit || '건';
+    this.bulkMemSave(b); D.add(list.map((x) => x.n), { head: b.head, file: b.fname });
+    this.setState({ wz: null }); this.notice(list.length + U + ' 추가했습니다' + (nOut || nSkip ? ' · ' + (nOut ? nOut + U + ' 제외' : '') + (nOut && nSkip ? ' · ' : '') + (nSkip ? nSkip + U + ' 건너뜀' : '') : ''), prev, 10000);
+  }
+  // 양식 내려받기: 열 이름 + 예시 줄(.xlsx) — 예시 데이터만
+  bulkTpl() { const D = this.bulkD(); this.xlSave((D.tplName || 'template') + '.xlsx', this.xlBook([D.cols.map((c) => c.t)].concat(D.sample || []), '양식'), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); }
+  bulkSamples() { const D = this.bulkD(), head = D.cols.map((c) => c.t), body = (D.sample || [D.cols.map(() => '')]).concat(), m = this.xlAuto(head, D.cols, {}), base = { id: 'bkx', st: 'ok', fname: 'sample.csv', head, body, map: m.map, how: m.how, edits: {}, rm: {}, dupAdd: {} }; return [Object.assign({}, base, { step: 1 }), Object.assign({}, base, { step: 2 }), Object.assign({}, base, { step: 3 })]; }
+  // 단계 창 모델(엔진 wzVals가 그림): 1 파일 · 붙여넣기(drop) → 2 칸 맞추기(map) → 3 확인(grid)
+  bulkWizard(W, ctl) {
+    const D = this.bulkD(), b = W && W.id === 'bkx' ? W : { id: 'bkx', step: 1 }, st = b.step >= 1 && b.step <= 3 ? b.step : 1, ready = !!(b.head && b.body && b.map), U = D.unit || this.SPEC().unit || '건', mx = D.max || 500, req = D.cols.filter((c) => c.req);
+    const M = { title: D.title || '여러 ' + U + ' 추가', wide: true, steps: ['파일 · 붙여넣기', '칸 맞추기', '확인'], step: st - 1, close: () => this.bulkClose() };
+    const prev = { t: '이전', tone: 'plain', go: () => this.bulkSet({ step: st - 1 }) };
+    if (st === 1 || !ready) {
+      const s = b.st || '', E = { read: '이 파일은 읽을 수 없습니다. .xlsx 또는 .csv로 저장해 다시 올려 주세요.', many: (b.n || 0) + U + '이 있습니다. 한 번에 ' + mx + U + '까지 — 나누어 올려 주세요.', empty: '줄이 없습니다. 첫 줄은 열 이름, 둘째 줄부터 내용입니다.' }, SH = b.sheets || [];
+      M.drop = { t: '엑셀(.xlsx)·CSV 파일을 여기에 끌어 놓거나', busy: s === 'reading' ? b.fname + ' 읽는 중…' : '', file: s === 'ok' ? b.fname : '', ok: s === 'ok' ? b.body.length + U + ' · 열 ' + b.head.length + '개' : '', err: s === 'err' ? E[b.err] || E.read : '',
+        sheets: SH.map((x, j) => ({ t: x.name, on: j === b.si, pick: () => this.bulkLoad(SH, j, b.fname) })), accept: '.xlsx,.csv', onFile: (f) => this.bulkFile(f),
+        tpl: { t: '처음이면 양식을 받아 채워 주세요 — 열: ' + D.cols.map((c) => c.t).join(' · '), b: '양식 다운로드 (.xlsx)', go: () => this.bulkTpl() },
+        note: '엑셀에서 칸을 복사해 이 창에서 Ctrl+V로 붙여넣어도 됩니다. 파일은 이 브라우저에서만 읽고, "추가"를 누르기 전에는 아무것도 저장되지 않습니다.' };
+      M.foot = { t: '받는 파일 .xlsx · .csv · 붙여넣기 · ' + mx + U + '까지 · 첫 줄은 열 이름' };
+      M.btns = [{ t: '다음', off: s === 'ok' ? '' : '파일을 먼저 올려 주세요', go: () => { const x = this.bulkW(); if (x && x.st === 'ok') this.bulkSet({ step: 2 }); } }];
+      return M;
+    }
+    if (st === 2) {
+      const used = {}; b.map.forEach((k) => { if (k) used[k] = true; }); const miss = req.filter((c) => !used[c.k]).map((c) => c.t);
+      M.map = { t: '파일의 열 이름을 칸에 맞춥니다. 같은·비슷한 이름은 자동으로 맞춰 두었습니다.', head: ['파일의 열', '첫 줄 값', '들어갈 칸'],
+        rows: b.head.map((h, c) => { const k = b.map[c] || '', w = b.how[c] || '', f0 = (b.body.find((r) => r[c]) || [])[c] || '';
+          return { h: h || '(빈 열 이름)', first: f0, v: k, lab: (h || '(빈 열 이름)') + ' 열을 넣을 칸', tag: k ? w : '칸 없음', tone: w === '비슷한 이름' ? 'warn' : undefined,
+            opts: [{ v: '', t: '가져오지 않음' }].concat(D.cols.map((x) => ({ v: x.k, t: x.t + (x.req ? ' (꼭)' : ''), dis: !!used[x.k] && x.k !== k }))),
+            ch: (val) => { const x = this.bulkW(); if (!x) return; const Mp = x.map.slice(), H = x.how.slice(); Mp[c] = val || ''; H[c] = val ? '직접 고름' : ''; this.bulkSet({ map: Mp, how: H, edits: {}, rm: {}, dupAdd: {} }); } }; }) };
+      M.foot = miss.length ? { t: miss.join(' · ') + ' 열을 골라 주세요', tone: 'bad' } : { t: b.body.length + U + ' · 열 ' + b.head.length + '개 중 ' + b.map.filter(Boolean).length + '개 맞춤' };
+      M.btns = [prev, { t: '다음', off: miss.length ? miss.join(' · ') + ' 열을 골라 주세요' : '', go: () => { const x = this.bulkW(); if (x) { this.bulkMemSave(x); this.bulkSet({ step: 3 }); } } }];
+      return M;
+    }
+    const J = this.bulkJudge(b), cnt = { add: 0, fix: 0, dup: 0, rm: 0 }; J.forEach((x) => { cnt[x.kind]++; });
+    const JT = { add: '추가', fix: '수정할 것', dup: '같은 줄', rm: '뺌' }, cols = D.cols.filter((c) => c.req || b.map.includes(c.k));
+    M.grid = { lead: '판정', cols: cols.map((c) => ({ t: c.t, w: c.w || 120 })), cnt: ['add', 'fix', 'dup', 'rm'].filter((k) => k === 'add' || cnt[k]).map((k) => ({ t: JT[k], n: cnt[k], tone: k })),
+      only: cnt.fix > 0 || b.only ? { on: !!b.only, t: '수정할 것만 보기', tog: () => { const x = this.bulkW(); if (x) this.bulkSet({ only: !x.only }); } } : null, empty: '수정할 줄이 없습니다',
+      rows: J.filter((x) => !b.only || x.kind === 'fix' || (b.edits || {})[x.i]).map((x) => { const i = x.i, E = (b.edits || {})[i] || {}, rm = x.kind === 'rm';
+        return { j: JT[x.kind], tone: x.kind, dim: rm,
+          dup: x.dup && !rm && x.kind !== 'fix' ? { v: (b.dupAdd || {})[i] ? 'add' : 'skip', lab: '같은 줄 처리', opts: [{ v: 'skip', t: '건너뛰기' }, { v: 'add', t: '그래도 추가' }], ch: (val) => { const y = this.bulkW(); if (!y) return; const Dd = Object.assign({}, y.dupAdd || {}); if (val === 'add') Dd[i] = true; else delete Dd[i]; this.bulkSet({ dupAdd: Dd }); } } : null,
+          act: { t: rm ? '다시 입력' : '이 줄 제거', undo: rm, go: () => { const y = this.bulkW(); if (!y) return; const R = Object.assign({}, y.rm || {}); if (R[i]) delete R[i]; else R[i] = true; this.bulkSet({ rm: R }); } },
+          cells: cols.map((c) => { const err = rm ? '' : x.e[c.k] || '', edit = !rm && (!!x.e[c.k] || E[c.k] !== undefined);
+            return { lab: c.t + ' 수정', edit, val: this.xlRow(b.body[i], b.map, D.cols, E)[c.k], t: x.n[c.k] || '', err, note: !err && !rm ? x.note[c.k] || '' : '',
+              inp: (val) => { const y = this.bulkW(); if (!y) return; const ED = Object.assign({}, y.edits || {}); ED[i] = Object.assign({}, ED[i] || {}, { [c.k]: val || '' }); this.bulkSet({ edits: ED }); },
+              esc: () => { const y = this.bulkW(); if (!y || !(y.edits || {})[i]) return; const ED = Object.assign({}, y.edits), R = Object.assign({}, ED[i]); delete R[c.k]; if (Object.keys(R).length) ED[i] = R; else delete ED[i]; this.bulkSet({ edits: ED }); } }; }) }; }) };
+    M.foot = cnt.fix ? { t: '수정할 것 ' + cnt.fix + '줄은 수정하거나 제거해야 추가됩니다', tone: 'warn' } : { t: cnt.dup ? '같은 줄 ' + cnt.dup + '줄은 건너뜁니다' : '모두 추가할 수 있습니다' };
+    M.btns = [prev, { t: cnt.add + U + ' 추가', off: cnt.add ? '' : '추가할 줄이 없습니다', go: () => this.bulkRun() }];
+    return M;
+  }
+  // ●여러줄
+  // ○찾아추가
+  // ── 찾아 추가하기 한 벌(C-P50 · 대표 261213): 명세 findAdd 한 칸 → 공용 단계 창(찾기 → 확인 → 반 배정). 오른쪽 '이 일이 일으키는 것' 칸(확인창 impact와 같은 꼴). 단계 창 틀은 bulk-lib(bkx)와 같은 공용 단계 창 — 여기는 단계 정의만 ──
+  //   명세 findAdd = { id?, title?, noun?('교재' — 창 글에 씀), unit?('개'),
+  //     src: 'screen:<메뉴 id>' | 'ls:<저장 열쇠>' | () => 줄[](찾을 목록 · screen이면 줄마다 { 칸 이름: 값 }),
+  //     key?:(줄)=>고유 글(기본 nid · id · 이름), line?:{ t:'{칸}', s:'{칸}', b:'{칸}' } | (줄)=>{ t, s?, b? }(찾은 줄 모양 · 기본 t:'{이름}'),
+  //     search?:{ label?, ph?, by?:['칸',…] | (줄)=>찾는 글, note?, none?, max?(보일 개수 기본 30) },
+  //     pick?:false | true(여러 개 고르기 · 기본 한 개), have?:()=>이미 들어 있는 key 배열(고를 수 없음 '이미 있음'),
+  //     assign?:{ to:'반', label?, opts:()=>[{ v, t }] | [글…], req?(기본 참), none?('배정 안 함' 글 — 주면 비움 가능) },
+  //     impact?:[{ t:'{n}{unit}을 {to}에 배정', s? }] | (고른 줄[], 배정 값, ctx)=>[{ t, n?, unit?, s? }],
+  //     add:(고른 줄[], { to, toT }, ctx)=>void(저장은 메뉴 몫), okT?('○개 추가') }
+  //   없는 화면은 그대로 — 열기는 this.findOpen() (명세 findAdd가 있을 때만 · 메뉴 단추 · 흐름 어디서나)
+  findD() { return (this.SPEC && this.SPEC().findAdd) || null; }
+  findW() { const w = this.state.wz; return w && w.id === 'fnd' ? w : null; }
+  findSet(o) { const b = this.findW(); if (!b) return; this.setState({ wz: Object.assign({}, b, o) }); }
+  findOpen() { if (!this.findD()) return; this.endNew && this.endNew(); this.setState({ wz: { id: 'fnd', step: 1, q: '', sel: [], vals: {} }, am: false }); }
+  findClose() { this.setState({ wz: null }); }
+  findGet(x, k) { if (x == null) return ''; if (x[k] != null) return x[k]; let v; try { v = this.attrText ? this.attrText(x, k) : ''; } catch (e) { v = ''; } return v == null ? '' : v; }
+  findFill(t, x) { return String(t == null ? '' : t).replace(/\{([^{}]+)\}/g, (m, k) => { const v = this.findGet(x, k); return Array.isArray(v) ? v.join(', ') : v == null ? '' : String(v); }); }
+  findRows() {
+    const D = this.findD(); if (!D) return []; let L;
+    if (typeof D.src === 'function') L = D.src(); else { const sm = String(D.src || '').split(':'), kind = sm.shift(), id = sm.join(':');
+      if (kind === 'screen') L = this.scrRows(id); else if (kind === 'ls') { try { const a = JSON.parse(localStorage.getItem(id) || '[]'); L = Array.isArray(a) ? a : []; } catch (e) { L = []; } } else throw new Error('찾아 추가하기 src 꼴 아님: ' + D.src); }
+    return (L || []).map((x, i) => { const k = D.key ? String(D.key(x)) : String(x.nid || x.id || x.name || 'i' + i); return { x, k }; });
+  }
+  findLine(D, x) { if (typeof D.line === 'function') return D.line(x) || {}; const ln = D.line || {}; return { t: this.findFill(ln.t || '{이름}', x), s: ln.s ? this.findFill(ln.s, x) : '', b: ln.b ? this.findFill(ln.b, x) : '' }; }
+  // 찾는 글에 맞는 줄(글이 비면 앞에서부터 max개)
+  findHits(b) {
+    const D = this.findD(), S = D.search || {}, q = String(b.q || '').trim().toLowerCase(), by = S.by, mx = S.max || 30;
+    const text = (x) => (typeof by === 'function' ? by(x) : (by || ['이름']).map((k) => this.findGet(x, k)).join(' ')).toLowerCase();
+    const all = this.findRows(), L = q ? all.filter((r) => text(r.x).includes(q)) : all; return { list: L.slice(0, mx), total: L.length, all: all.length };
+  }
+  findOpts(D) { const A = D.assign || {}, o = typeof A.opts === 'function' ? A.opts() : A.opts || []; return o.map((x) => (typeof x === 'object' ? { v: String(x.v), t: x.t == null ? String(x.v) : x.t } : { v: String(x), t: String(x) })); }
+  // 오른쪽 칸 줄: 선언이면 {n} {unit} {to} {noun} {names} 자리 채움, 함수면 그대로
+  findImpact(D, sel, to) {
+    const A = D.assign || {}, O = this.findOpts(D), toT = (O.find((o) => o.v === to) || {}).t || '', U = D.unit || '개', n = sel.length, names = sel.map((r) => this.findLine(D, r.x).t).join(', ');
+    const rep = (t) => String(t == null ? '' : t).replace(/\{n\}/g, n).replace(/\{unit\}/g, U).replace(/\{to\}/g, toT || '(' + (A.to || '반') + ' 고른 뒤)').replace(/\{noun\}/g, D.noun || '').replace(/\{names\}/g, names);
+    const I = typeof D.impact === 'function' ? D.impact(sel.map((r) => r.x), to, { to, toT, n }) : D.impact || [{ t: (D.noun || '항목') + ' {n}{unit}이 목록에 추가됩니다' }].concat(A.opts ? [{ t: '{to}에 배정됩니다' }] : []);
+    return (I || []).map((q) => ({ t: rep(q.t), s: q.n != null ? q.n + (q.unit || '건') : rep(q.s) }));
+  }
+  findRun() {
+    const b = this.findW(), D = this.findD(); if (!b || !D) return; const sel = this.findPicked(b); if (!sel.length) return;
+    const O = this.findOpts(D), to = (b.vals || {}).to || '', prev = this.state.lx || {}, U = D.unit || this.SPEC().unit || '개';
+    D.add(sel.map((r) => r.x), { to, toT: (O.find((o) => o.v === to) || {}).t || '' }, { file: 'find' });
+    this.setState({ wz: null }); this.notice(sel.length + U + ' 추가했습니다' + (to ? ' · ' + ((O.find((o) => o.v === to) || {}).t || to) : ''), prev, 10000);
+  }
+  findPicked(b) { const m = {}; this.findRows().forEach((r) => { m[r.k] = r; }); return (b.sel || []).map((k) => m[k]).filter(Boolean); }
+  // 단계 창 모델(엔진 wzVals가 그림): 1 찾기(search + checks) → 2 확인(lines 고른 것 + 오른쪽 side) → 3 반 배정(fields + side)
+  findWizard(W, ctl) {
+    const D = this.findD(), b = W && W.id === 'fnd' ? W : { id: 'fnd', step: 1, q: '', sel: [], vals: {} }, st = b.step >= 1 && b.step <= 3 ? b.step : 1, S = D.search || {}, A = D.assign || null, N = D.noun || '항목', U = D.unit || this.SPEC().unit || '개';
+    const sel = this.findPicked(b), to = (b.vals || {}).to || '', many = !!D.pick, need = A && A.req !== false && !A.none;
+    const M = { title: D.title || N + ' 찾아 추가', wide: true, steps: ['찾기', '확인', ((A && A.to) || '반') + ' 배정'], step: st - 1, close: () => this.findClose() };
+    const prev = { t: '이전', tone: 'plain', go: () => this.findSet({ step: st - 1 }) }, side = { t: '이 일이 일으키는 것', list: this.findImpact(D, sel, to), none: '' };
+    if (st === 1) {
+      const H = this.findHits(b), have = new Set(D.have ? D.have().map(String) : []), on = new Set(b.sel || []);
+      M.search = { label: S.label || N + ' 찾기', ph: S.ph || N + ' 이름을 입력하세요', q: b.q || '', run: (v) => this.findSet({ q: v }), note: S.note || (b.q ? H.total + U + ' 찾음' + (H.total > H.list.length ? ' · 앞 ' + H.list.length + U + '만 보임 — 더 입력해 좁혀 주세요' : '') : H.all + U + ' 중 앞 ' + H.list.length + U + ' · 이름 일부를 입력하면 좁혀집니다') };
+      M.checks = { t: many ? '여러 개 고를 수 있습니다' : '하나를 고르세요', none: S.none || '찾는 ' + N + '이 없습니다',
+        list: H.list.map((r) => { const ln = this.findLine(D, r.x), dup = have.has(r.k); return { t: ln.t, s: dup ? '이미 있음' : ln.s || '', on: on.has(r.k), tog: () => { if (dup) return; const x = this.findW(); if (!x) return; const cur = x.sel || [], nx = many ? (cur.includes(r.k) ? cur.filter((k) => k !== r.k) : cur.concat([r.k])) : (cur.includes(r.k) ? [] : [r.k]); this.findSet({ sel: nx }); } }; }) };
+      M.foot = { t: sel.length ? sel.length + U + ' 골랐습니다' : N + '을 찾아 고르세요' };
+      M.btns = [{ t: '다음', off: sel.length ? '' : N + '을 먼저 고르세요', go: () => { const x = this.findW(); if (x && (x.sel || []).length) this.findSet({ step: 2 }); } }];
+      return M;
+    }
+    if (st === 2) {
+      M.lines = { t: '추가할 ' + N + ' ' + sel.length + U, list: sel.map((r) => { const ln = this.findLine(D, r.x); return { t: ln.t, s: ln.s || '' }; }) };
+      M.side = side; M.foot = { t: '맞으면 다음 — 아직 아무것도 저장하지 않았습니다' };
+      M.btns = [prev, { t: '다음', go: () => this.findSet({ step: A ? 3 : 2 }), off: '' }]; if (!A) M.btns[1] = { t: sel.length + U + ' 추가', go: () => this.findRun() };
+      return M;
+    }
+    const O = this.findOpts(D);
+    M.fields = [{ id: 'to', label: (A.label || A.to || '반') + (need ? '' : ' (선택)'), kind: 'sel', req: need, opts: [{ v: '', t: A.none || (A.to || '반') + ' 고르기' }].concat(O) }];
+    M.vals = Object.assign({ to: '' }, b.vals || {}); M.side = side;
+    M.foot = need && !to ? { t: (A.to || '반') + '을 골라 주세요', tone: 'warn' } : { t: sel.length + U + '을 ' + ((O.find((o) => o.v === to) || {}).t || (A.none ? '배정 없이' : '')) + ' 추가합니다' };
+    M.btns = [prev, { t: sel.length + U + ' 추가', off: need && !to ? (A.to || '반') + '을 골라 주세요' : '', go: () => this.findRun() }];
+    return M;
+  }
+  // ●찾아추가
   /* 옵션 색 메뉴 값(표 입력창 ⋯ · 보조창 ⋯ 공용, 대표 261211) */
   optMVals(v) { const S = this.state; v.fdInM = this.fieldInCss('M'); v.fdInL = this.fieldInCss('L'); v.fdInE = this.fieldEditCss(); v.fdInC = this.fieldCellCss(); v.fdBare = this.fieldBareCss(); v.fdBox = this.fieldBoxCss(); v.chipM = this.optChipCss('M'); v.chipS = this.optChipCss('S');
     { const M = S.optM; v.optMOn = !!M && (!!S.ce || !!M.as || !!M.ol); if (v.optMOn) { const u = this.optCS()[this.optKey(M.a, M.x)], col = (this.COLS() || []).find((y) => y.name === M.a) || {}, fx = M.ol ? (M.fix ? String(M.fix) : '') : (col.cfix ? String(col.cfix) : ''), cur = M.ol && M.cur !== undefined ? M.cur : (u !== undefined && !M.ol) ? u : this.optNear((M.cc && M.cc[0]) || ((this.optCur(M.a, M.x) || [])[0]) || '#EFEEEB'); v.optMT = M.x + ' 색'; v.optMX = M.X; v.optMY = M.Y;
@@ -6233,7 +6487,7 @@ class Component extends DCLogic {
     { const AC = this.SPEC().addConfirm; if (AC && AC.decl && this.makeOf().ok) { v.addBtnT = AC.t || v.addBtnT; v.addPick = () => { if (this.addBusy()) { this.nwFlash(); return; } this.openConfirm(AC.decl, AC.t); }; } }   /* 명세 addConfirm = { t(단추 글), decl(확인 창 선언) } — 표 머리 `+ 추가`가 메뉴 대신 확인 창을 바로 엶(수강학생 `+ 수강등록`, 수업 세션 요청 261212) */
     v.amItems = [
       { i: '0', t: '한 ' + (this.SPEC().unit || '개') + ' 추가', s: this.HK().addSub || (this.HK().addRow ? (this.HK().wizard ? '단계 창에서 찾아 추가' : '추가 창에서 입력') : '오른쪽 보조창에서 바로 입력'), g: '0', ib: '#F4F3F0', ic: '#2E2D29', d: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6', kOn: true, pick: () => { this.amOpen(false); this.addNew(); } },
-      { i: '1', t: '여러 ' + (this.SPEC().unit || '개') + ' 추가', s: this.HK().bulkSub || '엑셀(.xlsx)·CSV 파일로 한 번에', d: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8v6H8zM12 12v6M8 15h8', g: '1', ib: '#E3F1E8', ic: '#1D6F42', kOn: false, pick: () => { this.amOpen(false); this.HK().bkOpen(); } }
+      { i: '1', t: '여러 ' + (this.SPEC().unit || '개') + ' 추가', s: this.HK().bulkSub || '엑셀(.xlsx)·CSV 파일로 한 번에', d: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8v6H8zM12 12v6M8 15h8', g: '1', ib: '#E3F1E8', ic: '#1D6F42', kOn: false, pick: () => { this.amOpen(false); if (this.SPEC().bulkAdd) this.bulkOpen(); else this.HK().bkOpen(); } }
     ].filter((x) => !(x.i === '1' && this.SPEC().noBulk));   /* 메뉴 아래 설명 = 명세 hooks.addSub · bulkSub(화면이 글 하나만 줌 — 예: 라이브러리 '이름·ISBN13으로 찾아 추가'), 없으면 그 항목이 실제로 여는 것 기준 — hooks.addRow(화면이 추가를 맡음)면 단계 창 유무로, 아니면 보조창(대표 작업 261213) */   /* 추가 메뉴 말 = 명세 unit(한 명 · 한 건 · 한 권) · noBulk면 여러 줄 추가를 뺌(상담 — 한 건씩, 261209) */
     /* 만들 수 있어도 서버가 가는 곳(make.go)을 주면 추가 메뉴 끝에 그 길 하나 더(서버 goAlways — 출결 '수업에서 추가 →', 261209) */
     { const M2 = this.makeOf(); if (M2.ok && M2.go) v.amItems.push({ i: '2', t: M2.go.label, s: (((this.permOf().make.go || {}).menu || []).filter((x) => typeof x === 'string').join(' › ') || '그 메뉴') + '에서 만듭니다', g: '2', ib: '#E8EDF8', ic: '#2F4FA8', kOn: false, d: 'M5 12h14M13 6l6 6-6 6', pick: () => { this.amOpen(false); this.menuGo(M2.go.menu); } }); }
@@ -6248,8 +6502,8 @@ class Component extends DCLogic {
       else if (k === 'Escape') { e.preventDefault(); this.amOpen(false); const b = document.querySelector('[data-addbtn]'); if (b) b.focus(); } };
   }
   // CSV: UTF-8이 아니면 한글 엑셀 기본(EUC-KR)으로 읽음
-  csvText(buf) { let s; try { s = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { s = new TextDecoder('euc-kr').decode(buf); } return s.replace(/^﻿/, ''); }
-  csvRows(s) { const R = []; let row = [], f = '', q = false; for (let i = 0; i < s.length; i++) { const ch = s[i]; if (q) { if (ch === '"') { if (s[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; } else if (ch === '"') q = true; else if (ch === ',') { row.push(f); f = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && s[i + 1] === '\n') i++; row.push(f); R.push(row); row = []; f = ''; } else f += ch; } if (f !== '' || row.length) { row.push(f); R.push(row); } return R; }
+  csvText(buf) { return this.xlText(buf); }   /* 원본 = xlsx-lib(xlText · xlCsv) — 예전 이름 그대로 */
+  csvRows(s) { return this.xlCsv(s); }
   preOf(by) {   /* 누른 자리 값(대표 261209 "표 아래 + = 캘린더 빈 칸"): 탭 상태 · 필터 '이다' 한 값 · 묶음 값(by = {칸 이름: 값}) → 새 줄 기본값(저장 열쇠 있는 칸만, 계산 칸은 안 채움) */
     const C = (this.SPEC().cols || []).concat(this.SPEC().xcols || []), K = {}, pre = {}; C.forEach((c) => { if (c.key) K[c.name] = c.key; });
     const put = (nm, v) => { if (K[nm] && v != null && String(v) !== '' && v !== '(비어 있음)') pre[K[nm]] = v; };

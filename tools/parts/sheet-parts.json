@@ -55,5 +55,7 @@
  "C-P45": ["parts/aside-lib.js", "parts/confirm-lib.js"],
  "C-P46": ["parts/grid-lib.js"],
  "C-P47": ["parts/grid-lib.js"],
- "C-P48": ["parts/aside-lib.js"]
+ "C-P48": ["parts/aside-lib.js"],
+ "C-P49": ["parts/bulk-lib.js", "../parts/xlsx-lib.js"],
+ "C-P50": ["parts/find-add-lib.js"]
 }

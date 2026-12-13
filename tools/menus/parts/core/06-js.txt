@@ -39,7 +39,7 @@
     { const AC = this.SPEC().addConfirm; if (AC && AC.decl && this.makeOf().ok) { v.addBtnT = AC.t || v.addBtnT; v.addPick = () => { if (this.addBusy()) { this.nwFlash(); return; } this.openConfirm(AC.decl, AC.t); }; } }   /* 명세 addConfirm = { t(단추 글), decl(확인 창 선언) } — 표 머리 `+ 추가`가 메뉴 대신 확인 창을 바로 엶(수강학생 `+ 수강등록`, 수업 세션 요청 261212) */
     v.amItems = [
       { i: '0', t: '한 ' + (this.SPEC().unit || '개') + ' 추가', s: this.HK().addSub || (this.HK().addRow ? (this.HK().wizard ? '단계 창에서 찾아 추가' : '추가 창에서 입력') : '오른쪽 보조창에서 바로 입력'), g: '0', ib: '#F4F3F0', ic: '#2E2D29', d: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6', kOn: true, pick: () => { this.amOpen(false); this.addNew(); } },
-      { i: '1', t: '여러 ' + (this.SPEC().unit || '개') + ' 추가', s: this.HK().bulkSub || '엑셀(.xlsx)·CSV 파일로 한 번에', d: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8v6H8zM12 12v6M8 15h8', g: '1', ib: '#E3F1E8', ic: '#1D6F42', kOn: false, pick: () => { this.amOpen(false); this.HK().bkOpen(); } }
+      { i: '1', t: '여러 ' + (this.SPEC().unit || '개') + ' 추가', s: this.HK().bulkSub || '엑셀(.xlsx)·CSV 파일로 한 번에', d: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8v6H8zM12 12v6M8 15h8', g: '1', ib: '#E3F1E8', ic: '#1D6F42', kOn: false, pick: () => { this.amOpen(false); if (this.SPEC().bulkAdd) this.bulkOpen(); else this.HK().bkOpen(); } }
     ].filter((x) => !(x.i === '1' && this.SPEC().noBulk));   /* 메뉴 아래 설명 = 명세 hooks.addSub · bulkSub(화면이 글 하나만 줌 — 예: 라이브러리 '이름·ISBN13으로 찾아 추가'), 없으면 그 항목이 실제로 여는 것 기준 — hooks.addRow(화면이 추가를 맡음)면 단계 창 유무로, 아니면 보조창(대표 작업 261213) */   /* 추가 메뉴 말 = 명세 unit(한 명 · 한 건 · 한 권) · noBulk면 여러 줄 추가를 뺌(상담 — 한 건씩, 261209) */
     /* 만들 수 있어도 서버가 가는 곳(make.go)을 주면 추가 메뉴 끝에 그 길 하나 더(서버 goAlways — 출결 '수업에서 추가 →', 261209) */
     { const M2 = this.makeOf(); if (M2.ok && M2.go) v.amItems.push({ i: '2', t: M2.go.label, s: (((this.permOf().make.go || {}).menu || []).filter((x) => typeof x === 'string').join(' › ') || '그 메뉴') + '에서 만듭니다', g: '2', ib: '#E8EDF8', ic: '#2F4FA8', kOn: false, d: 'M5 12h14M13 6l6 6-6 6', pick: () => { this.amOpen(false); this.menuGo(M2.go.menu); } }); }
@@ -54,8 +54,8 @@
       else if (k === 'Escape') { e.preventDefault(); this.amOpen(false); const b = document.querySelector('[data-addbtn]'); if (b) b.focus(); } };
   }
   // CSV: UTF-8이 아니면 한글 엑셀 기본(EUC-KR)으로 읽음
-  csvText(buf) { let s; try { s = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { s = new TextDecoder('euc-kr').decode(buf); } return s.replace(/^﻿/, ''); }
-  csvRows(s) { const R = []; let row = [], f = '', q = false; for (let i = 0; i < s.length; i++) { const ch = s[i]; if (q) { if (ch === '"') { if (s[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; } else if (ch === '"') q = true; else if (ch === ',') { row.push(f); f = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && s[i + 1] === '\n') i++; row.push(f); R.push(row); row = []; f = ''; } else f += ch; } if (f !== '' || row.length) { row.push(f); R.push(row); } return R; }
+  csvText(buf) { return this.xlText(buf); }   /* 원본 = xlsx-lib(xlText · xlCsv) — 예전 이름 그대로 */
+  csvRows(s) { return this.xlCsv(s); }
   preOf(by) {   /* 누른 자리 값(대표 261209 "표 아래 + = 캘린더 빈 칸"): 탭 상태 · 필터 '이다' 한 값 · 묶음 값(by = {칸 이름: 값}) → 새 줄 기본값(저장 열쇠 있는 칸만, 계산 칸은 안 채움) */
     const C = (this.SPEC().cols || []).concat(this.SPEC().xcols || []), K = {}, pre = {}; C.forEach((c) => { if (c.key) K[c.name] = c.key; });
     const put = (nm, v) => { if (K[nm] && v != null && String(v) !== '' && v !== '(비어 있음)') pre[K[nm]] = v; };
