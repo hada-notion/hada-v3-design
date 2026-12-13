@@ -545,7 +545,7 @@
     }
     return h;
   }
-  // 월별 학습계획 — 반마다 주차 줄(서버 plans[].weeks, 목요일 기준). weeks 없는 옛 값(memo만)은 글 한 줄로
+  // 학습계획 — 반마다 주차 줄(서버 plans[].weeks, 목요일 기준). weeks 없는 옛 값(memo만)은 글 한 줄로
   function planHtml(j, p) {
     var pl = j.plans || []; if (!pl.length) return '';
     var ix = 0; pl.forEach(function (x, i) { if (x.class === S.planCls) ix = i; });

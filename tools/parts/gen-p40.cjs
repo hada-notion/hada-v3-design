@@ -5,12 +5,13 @@ const { INK, G, BD, LBD, LN, BG, SEL, PH, A, ic, card, ul, st, note, well, tbl, 
 const path = require("path");
 const src = L.fs.readFileSync(path.join(__dirname, "../../project/Screens.dc.html"), "utf8");
 const grab = (name) => { const m = new RegExp(name + "\\(\\) \\{ return (\\[\\[[\\s\\S]*?\\]\\]); \\}").exec(src); if (!m) throw new Error(name + " 못 찾음"); return eval(m[1]); };
-const PAL = grab("OPTPAL"), CH = grab("chPAL");   // PAL 칸 = [키, 이름, 바탕, 글자, 짧은 이름] · CH 칸 = [이름, 막대 색]
+const PAL = grab("OPTPAL0"), CH = grab("chPAL");   // PAL 칸 = [키, 이름, 바탕, 글자, 짧은 이름] · CH 칸 = [이름, 막대 색]
 const DOT = { green: "#2E9E57", orange: "#C9721A", red: "#D8483A" };   // 점 색(체크가 지금 쓰는 세 값 · 나머지는 코드 단계에서 확정)
 const shadow = "0 8px 28px rgba(31,30,27,.16),0 0 0 1px #E3E1DC";
 
 // 옵션 칩 M(24) · S(20) — 표 칸 · 보조창 값 · 목록 창 줄 = M, 카드 · 목록 · 피드 · 이름 옆 종류 · 범례 = S
-const chip = (t, p, size = "M") => { const [bg, ink] = p ? [p[2], p[3]] : ["#EFEEEB", "#4A4842"], M = size === "M"; return `<span style="display:inline-flex;align-items:center;box-sizing:border-box;height:${M ? 24 : 20}px;padding:0 ${M ? 8 : 6}px;border-radius:${M ? 6 : 5}px;background:${bg};color:${ink};font-size:${M ? 12 : 11}px;font-weight:600;line-height:1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis">${t}</span>`; };
+const LB = require("./lib-bridge.cjs");   // 칩 모양 = 엔진 부품 소스 opt-lib.js 의 optChipCss (시트가 코드를 따름)
+const chip = (t, p, size = "M") => { const [bg, ink] = p ? [p[2], p[3]] : ["#EFEEEB", "#4A4842"]; return `<span style="${LB.optChipCss(size)}background:${bg};color:${ink}">${t}</span>`; };
 const P = (k) => PAL.find((x) => x[0] === k);
 const mono = (t) => `<span style="font-family:ui-monospace,Consolas,monospace;font-size:11px;color:${G}">${t}</span>`;
 
@@ -40,8 +41,8 @@ const c03 = card("03", "옵션 색 창 — 열 값 ⋯ 에서 열림", "표 입�
 const lrow = (p, t, on, act) => `<div style="height:32px;display:flex;align-items:center;gap:8px;padding:0 8px;border-radius:6px;${act ? `background:${BG};` : ""}"><span style="flex:1;min-width:0">${p ? chip(t, p) : `<span style="font-size:13px;color:${INK}">${t}</span>`}</span>${on ? ic("check", 14, A) : ""}</div>`;
 const lwin = (inner, w) => `<div role="listbox" style="width:${w}px;box-sizing:border-box;padding:6px;border-radius:12px;background:#FFFFFF;box-shadow:${shadow}">${inner}</div>`;
 const c04 = card("04", "옵션 목록 창 — 한 벌", "표 칸 입력(`data-cedd` 320 · 줄 34) · 보조창 드롭다운(`data-ddpop` 280 · 줄 32) · 기록 `data-rdd` 240을 하나로.",
-  "폭 = 기준 칸 폭에 맞추되 최소 240 · 최대 320. 줄 높이 32 · 줄 안 = 옵션 칩 M 하나(왼쪽 정렬) + 현재 값 ✓. 맨 아래 '지우기'(필수 칸 제외). 긴 목록은 안에서만 스크롤(최대 8줄). 칩을 못 그리는 목록(학교 · 학년 같은 글 목록)은 글 줄. ↑↓ 고르기 · Enter 확정 · Esc 닫기(표 키 규칙). 보조창 '직접 입력' 줄과 학생 고르기(C-P32)는 다른 부품.",
-  well(st("칩 목록(240)", lwin(lrow(P("green"), "재원", true) + lrow(P("orange"), "대기", false, true) + lrow(P("gray"), "퇴원", false) + `<div style="height:1px;background:${LN};margin:4px 0"></div>` + `<div style="height:32px;display:flex;align-items:center;padding:0 8px;font-size:13px;color:${G}">지우기</div>`, 240)) + st("글 목록(320)", lwin(lrow(null, "중1", false) + lrow(null, "중2", true, true) + lrow(null, "중3", false), 320))));
+  "폭 = 기준 칸 폭에 맞추되 최소 240 · 최대 320. 줄 높이 32 · 줄 안 = 옵션 칩 M 하나(왼쪽 정렬) + 현재 값 ✓. 맨 아래 '초기화'(필수 칸 제외). 긴 목록은 안에서만 스크롤(최대 8줄). 칩을 못 그리는 목록(학교 · 학년 같은 글 목록)은 글 줄. ↑↓ 고르기 · Enter 확정 · Esc 닫기(표 키 규칙). 보조창 '직접 입력' 줄과 학생 고르기(C-P32)는 다른 부품.",
+  well(st("칩 목록(240)", lwin(lrow(P("green"), "재원", true) + lrow(P("orange"), "대기", false, true) + lrow(P("gray"), "퇴원", false) + `<div style="height:1px;background:${LN};margin:4px 0"></div>` + `<div style="height:32px;display:flex;align-items:center;padding:0 8px;font-size:13px;color:${G}">초기화</div>`, 240)) + st("글 목록(320)", lwin(lrow(null, "중1", false) + lrow(null, "중2", true, true) + lrow(null, "중3", false), 320))));
 
 // 05 메타 줄
 const c05 = card("05", "메타 줄 — 글쓴이 · 시간 · 이력", "기록 · 댓글 · 상담 피드 · 보조창 맨 아래. 지금 회색이 4가지(#6B6962 · #8A877F · #8F8C85 · #9A978F) · 11/12px가 섞여 있음.",

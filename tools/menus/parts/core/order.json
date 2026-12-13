@@ -1,0 +1,73 @@
+{
+ "note": "Screens.dc.html 조립 순서. core = 이 폴더 조각 파일, block = 메뉴/부품 폴더 블록(마커). 이 순서대로 이으면 Screens와 바이트 같음(assemble --check).",
+ "order": [
+  {
+   "core": "01-markup.txt",
+   "label": "머리 · 스타일",
+   "lines": 260
+  },
+  {
+   "core": "02-markup.txt",
+   "label": "본문 마크업",
+   "lines": 938
+  },
+  {
+   "core": "03-js.txt",
+   "label": "스크립트 머리 · 기초 메서드",
+   "lines": 699
+  },
+  {
+   "block": "입력칸"
+  },
+  {
+   "core": "04-js.txt",
+   "label": "블록 '입력칸' 뒤 · 핵심 메서드",
+   "lines": 250
+  },
+  {
+   "block": "대시"
+  },
+  {
+   "core": "05-js.txt",
+   "label": "블록 '대시' 뒤 · 핵심 메서드",
+   "lines": 369
+  },
+  {
+   "block": "옵션칩"
+  },
+  {
+   "block": "값표시"
+  },
+  {
+   "block": "보조창"
+  },
+  {
+   "block": "확인창"
+  },
+  {
+   "block": "캘린더"
+  },
+  {
+   "block": "카드"
+  },
+  {
+   "block": "표 칸"
+  },
+  {
+   "block": "차트 피드"
+  },
+  {
+   "core": "06-js.txt",
+   "label": "블록 '차트 피드' 뒤 · 핵심 메서드",
+   "lines": 618
+  },
+  {
+   "block": "학생"
+  },
+  {
+   "core": "07-js.txt",
+   "label": "블록 '학생' 뒤 · 핵심 메서드",
+   "lines": 4
+  }
+ ]
+}

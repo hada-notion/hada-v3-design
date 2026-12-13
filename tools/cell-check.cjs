@@ -1,4 +1,4 @@
-// node tools/cell-check.cjs [캡처 폴더] — 표 칸 고르기 · 칸에서 고치기(대표 261208 "엑셀처럼" 1·2) · 바로 입력 · 붙여넣기 · Delete: 한 번 누름 = 칸 선택, 두 번 누름 = 칸 입력창 → Enter 저장 · Esc 취소 · 못 고치는 칸은 보조창 안내 — 할 일 · 학생
+// node tools/cell-check.cjs [캡처 폴더] — 표 칸 고르기 · 칸에서 수정(대표 261208 "엑셀처럼" 1·2) · 바로 입력 · 붙여넣기 · Delete: 한 번 누름 = 칸 선택, 두 번 누름 = 칸 입력창 → Enter 저장 · Esc 취소 · 못 고치는 칸은 보조창 안내 — 할 일 · 학생
 const fs = require("fs"), path = require("path"), http = require("http"), cp = require("child_process"), os = require("os");
 const ROOT = path.join(__dirname, "..", "docs"), OUT = path.resolve(process.argv[2] || path.join(os.tmpdir(), "cell-check"));
 const EDGE = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe"].find((p) => fs.existsSync(p));
@@ -80,7 +80,7 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
   ok("날짜 칸: 열면 보조창 달력이 칸 아래 바로 펼침 · 자리표시 '예: 2026.12.08' · 날을 누르면 저장하고 닫힘", c1.cal && c1.ph === '예: 2026.12.08' && c1.rad === '12px' && /17/.test(c1.t) && c1.closed, JSON.stringify(c1));
   const hv = await D(`const row=document.querySelector('.tbx-row[data-rn]'); row.dispatchEvent(new MouseEvent('mouseover',{bubbles:true})); await sl(300); return getComputedStyle(row).backgroundColor;`);
   ok("줄에 마우스를 올려도 줄 바탕은 그대로(흰색)", /255, 255, 255/.test(hv), hv);
-  // 학생 표: 새 학생 저장 뒤 학교 칸 고치기 · 상태 칸은 보조창 안내
+  // 학생 표: 새 학생 저장 뒤 학교 칸 수정 · 상태 칸은 보조창 안내
   await go("stu");
   await D(`B().click(); await sl(1300); const m=document.querySelector('[data-ami="0"]'); if(m) m.click(); await sl(700); const i=document.querySelector('[data-nw] input'); const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; set.call(i,'김하나'); i.dispatchEvent(new Event('input',{bubbles:true})); await sl(1300); document.querySelector('.nwft3').click(); await sl(700); return 1;`);
   const t0 = await D(`const tabs=[...document.querySelectorAll('[role=tab],button')].filter(b=>/^전체/.test(b.textContent.trim())); if(tabs[0]) tabs[0].click(); await sl(500); return !!document.querySelector('.tbx-row[data-rn="김하나"]');`);

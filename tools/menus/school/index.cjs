@@ -1,6 +1,6 @@
 // 학교 메뉴 폴더(레일 4) — 학교 · 학년 · 학사일정 · 시험·성적. 틀 규칙: 과제 261208-v3공통틀표\결과\메뉴폴더-규칙-261211.md · 합치는 곳 tools/menus/load.cjs
-// 같이 있는 전용 코드: school-block.js · school-data.js · schcal-extra.js · exam-extra.js (mkschool.cjs 생성기는 parts-check가 tools/std 에서만 찾아 그 자리에 둠)
-// 학년(grade) 명세는 tools/std/base-specs.cjs 에 남김 — mkplain 의 '기준정보 줄(master)' 판정이 그 파일 기준이라서(옮기면 화면이 달라짐)
+// 같이 있는 전용 코드: school-block.js · school-data.js · schcal-extra.js · exam-extra.js (학교 화면은 build-std 매니페스트 school 로 조립)
+// 학년(grade) 명세는 tools/std/base-specs.cjs 에 남김 — build-std 의 '기준정보 줄(master)' 판정이 그 파일 기준이라서(옮기면 화면이 달라짐)
 module.exports = {
   menu: "school",
   // build-app SCREENS 줄(앞 화면 id 뒤에 끼움 — 옛 자리 그대로)
@@ -8,7 +8,7 @@ module.exports = {
     { id: "schcalstd", file: "SchCalStd.dc.html", menus: [[4, 2]], after: "examstd" },   // 학교 › 학사일정 = 일반 표 페이지(캘린더 + 표, 줄 = 학교 저장 학사일정, tools/std/schcal-extra.js · 261211 대표)
     { id: "schexamstd", file: "SchExamStd.dc.html", menus: [[4, 3]], after: "taskstd" },   // 시험·성적(학교 시험 = 학년도 × 회차 × 학교 × 학년) = 일반 표 페이지 + 학교 시험 계산(tools/std/exam-extra.js · 261211 대표 "학원 테스트는 학원 시험, 학교는 시험")
     { id: "gradestd", file: "GradeStd.dc.html", menus: [[4, 1]], after: "optstd" },   // 학년 = 학교 > 학년(옵션이 아니라 정보, 대표 261211)
-    { id: "slstd", file: "SchoolStd.dc.html", menus: [[4, 0]], after: "staffstd" },   // 학생 › 학교(기준정보 › 학교 링크도) = 표준 표 페이지(학교 목록 · 보조창 학사일정 · 학사일정 가져오기 — 나이스 키 없으면 설정 › 연동으로, 데이터 = hada-v3-schools 예시 6곳, tools/std/mkschool.cjs · 261210 대표 "다음 메뉴로")
+    { id: "slstd", file: "SchoolStd.dc.html", menus: [[4, 0]], after: "staffstd" },   // 학생 › 학교(기준정보 › 학교 링크도) = 표준 표 페이지(학교 목록 · 보조창 학사일정 · 학사일정 가져오기 — 나이스 키 없으면 설정 › 연동으로, 데이터 = hada-v3-schools 예시 6곳, tools/std/build-std.cjs · 261210 대표 "다음 메뉴로")
   ],
   // tools/db-specs.cjs 항목 그대로
   specs: [
@@ -22,12 +22,12 @@ module.exports = {
   ],
   // tools/parts/std-gens.json 항목 그대로
   gens: [
-    { "out": "SchoolStd", "gen": "mkschool", "args": [], after: "SchedStd" },
-    { "out": "SchExamStd", "gen": "mkplain", "args": ["schexam"], after: "ExamStd" },
-    { "out": "SchCalStd", "gen": "mkplain", "args": ["schcal"], after: "SchExamStd" },
-    { "out": "GradeStd", "gen": "mkplain", "args": ["grade"], after: "TaskStd" },
+    { "out": "SchoolStd", "gen": "build-std", "args": ["std-school"], after: "SchedStd" },
+    { "out": "SchExamStd", "gen": "build-std", "args": ["schexam"], after: "ExamStd" },
+    { "out": "SchCalStd", "gen": "build-std", "args": ["schcal"], after: "SchExamStd" },
+    { "out": "GradeStd", "gen": "build-std", "args": ["grade"], after: "TaskStd" },
   ],
-  // mkplain 덧붙임(tools/std 기준 경로)
+  // build-std 덧붙임(tools/std 기준 경로)
   extra: {
     schexam: { inj: true, wrap: true, files: ["../menus/school/school-data.js", "../menus/school/exam-extra.js"] },
     grade: { wrap: true, files: ["../menus/school/grade-extra.js"] },

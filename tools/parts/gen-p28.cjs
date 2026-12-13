@@ -24,7 +24,7 @@ const lcard = (inner, w = 380) => `<div style="box-sizing:border-box;width:${w}p
 
 // 반반 나눔(C-P01 화면 나눔과 같은 두 칸, 줄여 보임)
 const feat = (iconName, t, s) => `<div style="display:flex;align-items:center;gap:14px"><span style="width:40px;height:40px;flex:none;border-radius:10px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center">${ic(iconName, 20, "#FFFFFF")}</span><div><div style="font-size:15px;font-weight:700">${t}</div><div style="font-size:13px;color:rgba(255,255,255,0.75)">${s}</div></div></div>`;
-const left = `<div style="position:relative;overflow:hidden;flex:0 0 50%;box-sizing:border-box;padding:56px 72px;display:flex;flex-direction:column;justify-content:space-between;background:${A};color:#FFFFFF"><span aria-hidden="true" style="position:absolute;right:-180px;bottom:-180px;width:520px;height:520px;box-sizing:border-box;border-radius:50%;border:72px solid rgba(255,255,255,0.06)"></span><div>${LOGO.replace(/width:120px/, "width:120px")}</div><div style="position:relative;display:flex;flex-direction:column;gap:24px"><div style="display:flex;flex-direction:column;gap:16px;max-width:460px"><div style="font-size:40px;font-weight:700;line-height:1.3">학원의 하루를<br>한 화면에서.</div><div style="font-size:16px;line-height:1.6;color:rgba(255,255,255,0.8)">수업 · 출결 · 학부모 안내를 하나로 관리합니다.</div></div><div style="display:flex;flex-direction:column;gap:20px">${feat("check", "출결 · 보강", "등원 확인부터 보강 배정까지 한 번에")}${feat("cal", "수업 · 학습", "클래스별 시간표와 진도 · 학습 기록")}${feat("send", "학부모 안내", "알림톡 · 리포트는 담당자가 확인하고 보냅니다")}</div></div><div style="position:relative;font-size:12px;color:rgba(255,255,255,0.6)">하다랩 · 학원관리</div></div>`;
+const left = `<div style="position:relative;overflow:hidden;flex:0 0 50%;box-sizing:border-box;padding:56px 72px;display:flex;flex-direction:column;justify-content:space-between;background:${A};color:#FFFFFF"><span aria-hidden="true" style="position:absolute;right:-180px;bottom:-180px;width:520px;height:520px;box-sizing:border-box;border-radius:50%;border:72px solid rgba(255,255,255,0.06)"></span><div>${LOGO.replace(/width:120px/, "width:120px")}</div><div style="position:relative;display:flex;flex-direction:column;gap:24px"><div style="display:flex;flex-direction:column;gap:16px;max-width:460px"><div style="font-size:40px;font-weight:700;line-height:1.3">학원의 하루를<br>한 화면에서.</div><div style="font-size:16px;line-height:1.6;color:rgba(255,255,255,0.8)">수업 · 출결 · 학부모 안내를 하나로 관리합니다.</div></div><div style="display:flex;flex-direction:column;gap:20px">${feat("check", "출결 · 보강", "등원 확인부터 보강 배정까지 한 번에")}${feat("cal", "수업 · 학습", "클래스별 시간표와 진도 · 학습기록")}${feat("send", "학부모 안내", "알림톡 · 리포트는 담당자가 확인하고 보냅니다")}</div></div><div style="position:relative;font-size:12px;color:rgba(255,255,255,0.6)">하다랩 · 학원관리</div></div>`;
 const split = (rightInner, name, sc = 0.45) => `<div style="display:flex;flex-direction:column;gap:6px">${name ? `<span style="font-size:12px;font-weight:700;color:#2E2D29">${name}</span>` : ""}<div style="width:${Math.round(1920 * sc)}px;height:${Math.round(900 * sc)}px;flex:none;overflow:hidden;border-radius:10px;border:1px solid ${LBD};position:relative;background:#FFFFFF"><div style="width:1920px;height:900px;transform:scale(${sc});transform-origin:0 0;display:flex">${left}<div style="flex:0 0 50%;box-sizing:border-box;background:${BG};display:flex;align-items:center;justify-content:center"><div style="width:380px;display:flex;flex-direction:column;align-items:stretch;gap:28px">${rightInner}</div></div></div></div></div>`;
 const welcome = `<div style="display:flex;flex-direction:column;gap:6px;text-align:center"><div style="font-size:22px;font-weight:700">학원 관리를 시작하세요</div><div style="font-size:14px;color:${G}">학원에서 초대받은 Google 계정으로 로그인합니다.</div></div>`;
 const loginSide = (o = {}) => welcome + lcard(gbtn() + (o.alert ? alertBox(o.alert) : "") + hint) + (o.admin ? `<div style="display:flex;justify-content:center;margin-top:-8px">${adminBtn()}</div>` : "");
@@ -56,7 +56,7 @@ const c02 = card("02", "로그인 거절 — 초대받지 않은 계정", "구�
     st("카드 안에서", rej(REJECT)),
     st("다시 시도", `<div style="width:380px;display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;line-height:1.7">구글 버튼이 그대로 살아 있어 다른 계정으로 다시 누를 수 있음. 알림은 버튼을 다시 누르면 지워짐.</span></div>`),
   ].join("")) + ul([
-    "서버가 막는 곳: 계정 만들기 문(before_user_created). 초대 목록에 없는 메일은 구글 로그인 자체가 끝나지 않아 앱은 이 문구를 보여 주고 로그인 칸으로 돌아옴.",
+    "서버가 막는 곳: 계정 생성 문(before_user_created). 초대 목록에 없는 메일은 구글 로그인 자체가 끝나지 않아 앱은 이 문구를 보여 주고 로그인 칸으로 돌아옴.",
     "원장 연락 수단은 문구에 넣지 않음(학원마다 다름). \"원장님께\"는 직원이 읽는 문구라 그대로 둠.",
     "알림은 role=alert, 한 줄로 안 맞으면 두 줄까지(\"…계정입니다.\" / \"원장님께 초대를 요청하세요.\").",
     "C-P01 오류 알림 \"초대받지 않은 계정\"도 이 문구로 맞춤(261208).",
@@ -121,18 +121,18 @@ const inv = (o) => panel(
   (o.banner || "") +
   `<div style="display:flex;align-items:center;justify-content:flex-end;gap:8px">${btn("닫기", "line")}${o.send}</div>`);
 const m = (v, mode) => box(v, mode, { w: 520, ph: "예: teacher@example.com" });
-const i1 = inv({ mail: m("", "focus"), br: brChips(false, false), send: btn("초대 보내기", "off") });
-const i2 = inv({ mail: m("seoyeon@example.com", "focus"), br: brChips(true, false), send: btn("초대 보내기", "pri") });
-const i3 = inv({ mail: m("seoyeon@example", "err"), mailErr: "메일 주소 꼴이 아닙니다.", br: brChips(true, true), send: btn("초대 보내기", "pri") });
+const i1 = inv({ mail: m("", "focus"), br: brChips(false, false), send: btn("초대 발송", "off") });
+const i2 = inv({ mail: m("seoyeon@example.com", "focus"), br: brChips(true, false), send: btn("초대 발송", "pri") });
+const i3 = inv({ mail: m("seoyeon@example", "err"), mailErr: "메일 주소 꼴이 아닙니다.", br: brChips(true, true), send: btn("초대 발송", "pri") });
 const i4 = inv({ mail: m("seoyeon@example.com", "lock"), br: brChips(true, false), send: btn("보내는 중", "off", { icon: "spin" }) });
-const i5 = inv({ mail: m("", "rest"), br: brChips(true, false), banner: bannerTop("seoyeon@example.com에 초대 메일을 보냈습니다. 본관 강사로 받습니다.", "ok"), send: btn("초대 보내기", "off") });
-const i6 = inv({ mail: m("seoyeon@example.com", "err"), br: brChips(true, false), banner: bannerTop("초대는 만들었지만 메일을 보내지 못했습니다. 목록에서 다시 보내기를 눌러 보세요."), send: btn("초대 보내기", "pri") });
+const i5 = inv({ mail: m("", "rest"), br: brChips(true, false), banner: bannerTop("seoyeon@example.com에 초대 메일을 보냈습니다. 본관 강사로 받습니다.", "ok"), send: btn("초대 발송", "off") });
+const i6 = inv({ mail: m("seoyeon@example.com", "err"), br: brChips(true, false), banner: bannerTop("초대는 만들었지만 메일을 보내지 못했습니다. 목록에서 재발송을 눌러 보세요."), send: btn("초대 발송", "pri") });
 const rejRow = (reason, where, shown) => [reason, where, shown];
 const c04 = card("04", "직원 초대 — 입력과 거절", "직원 화면 보조창. 원장만 열 수 있음(다른 역할은 단추가 없음).",
   "받을 메일 + 역할(강사 고정, 잠금 칸) + 들어갈 관(칩, 하나 이상). 원장은 초대로 줄 수 없어 역할 고르기가 없음. 보내면 서버가 대기 초대 줄을 만들고 메일을 보냄.",
   well([
     st("1 빈칸", i1, IPW), st("2 입력 중", i2, IPW), st("3 메일 꼴 오류", i3, IPW),
-    st("4 보내는 중", i4, IPW), st("5 끝 — 메일 보냄", i5, IPW), st("6 줄은 만들었고 메일은 못 보냄", i6, IPW),
+    st("4 보내는 중", i4, IPW), st("5 끝 — 메일 발송 완료", i5, IPW), st("6 줄은 만들었고 메일은 못 보냄", i6, IPW),
   ].join("")) +
   `<div style="margin-top:4px;font-size:13px;font-weight:700">서버가 거절하는 이유 4가지 → 보여 줄 줄</div>` +
   tbl(["서버 거절(why)", "어디에 보임", "화면 문구"], [
@@ -143,7 +143,7 @@ const c04 = card("04", "직원 초대 — 입력과 거절", "직원 화면 보�
   ], [190, 160, 430]) + ul([
     "\"초대로 줄 수 없는 역할\"은 화면이 역할을 강사로 고정하므로 보통 안 나옴 — 서버가 막는 마지막 문이라 문구만 정해 둠.",
     "초대 메일은 구글 로그인 앱의 이름(학원 이름)으로 감. 받은 사람이 같은 구글 메일로 로그인하면 바로 강사로 들어옴(accept).",
-    "서버가 돌려주는 메일 결과: 보냄 / \"메일 보내기 연결 없음\" / \"메일을 보내지 못함\". 둘째 · 셋째는 6번처럼 줄은 있고 메일만 못 간 경우.",
+    "서버가 돌려주는 메일 결과: 보냄 / \"메일 발송 연결 없음\" / \"메일을 보내지 못함\". 둘째 · 셋째는 6번처럼 줄은 있고 메일만 못 간 경우.",
   ]), true);
 
 // ── 05 초대 목록
@@ -151,7 +151,7 @@ const sdot = { 대기: dot2(WARN, "대기"), 수락: dot2(OK, "수락"), 취소�
 function dot2(c, t) { return L.dot(c, t, 70); }
 const brT = (t) => tag(t, GRAY, "#EFEEEB");
 const lrow = (mail, br, state, when, acts, o = {}) => `<div style="display:flex;align-items:center;gap:12px;padding:0 16px;height:48px;box-sizing:border-box;border-top:1px solid ${LN};${o.hv ? "background:#F1F4FB;" : ""}${o.dim ? "opacity:.6;" : ""}"><span style="width:250px;flex:none;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${mail}</span><span style="width:56px;flex:none">${tag("강사", INFO, INFOB)}</span><span style="width:110px;flex:none;display:flex;gap:4px">${br.map(brT).join("")}</span><span style="width:80px;flex:none">${sdot[state]}</span><span style="width:96px;flex:none;font-size:12px;color:${G}">${when}</span><span style="flex:1;display:flex;justify-content:flex-end;gap:4px">${acts}</span></div>`;
-const act = (resend, cancel, o = {}) => (resend ? btn("다시 보내기", o.busy ? "off" : "line", { icon: o.busy ? "spin" : "repeat" }) : "") + (cancel ? btn("취소", "line") : "");
+const act = (resend, cancel, o = {}) => (resend ? btn("재발송", o.busy ? "off" : "line", { icon: o.busy ? "spin" : "repeat" }) : "") + (cancel ? btn("취소", "line") : "");
 const lhead = `<div style="display:flex;align-items:center;gap:12px;padding:0 16px;height:36px;box-sizing:border-box;background:${BG};font-size:12px;color:${G}"><span style="width:250px;flex:none">구글 메일</span><span style="width:56px;flex:none">역할</span><span style="width:110px;flex:none">관</span><span style="width:80px;flex:none">상태</span><span style="width:96px;flex:none">보낸 날</span><span style="flex:1;text-align:right">동작</span></div>`;
 const listBox = (rows, w = 1000) => `<div style="box-sizing:border-box;width:${w}px;border:1px solid ${LBD};border-radius:12px;background:#FFFFFF;overflow:hidden"><div style="display:flex;align-items:center;gap:8px;padding:12px 16px"><span style="font-size:15px;font-weight:700;flex:1">초대 목록</span>${btn("직원 초대", "pri", { icon: "plus" })}</div>${lhead}${rows}</div>`;
 const lAll = listBox(
@@ -163,17 +163,17 @@ const lBusy = listBox(lrow("seoyeon@example.com", ["본관"], "대기", "12월 8
 const lEmpty = `<div style="box-sizing:border-box;width:1000px;border:1px solid ${LBD};border-radius:12px;background:#FFFFFF;overflow:hidden"><div style="display:flex;align-items:center;gap:8px;padding:12px 16px"><span style="font-size:15px;font-weight:700;flex:1">초대 목록</span>${btn("직원 초대", "pri", { icon: "plus" })}</div><div style="border-top:1px solid ${LN};padding:28px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">${ic("users", 20, G)}<span style="font-size:13px;font-weight:500">대기 중인 초대가 없습니다</span><span style="font-size:12px;color:${G}">[직원 초대]로 강사를 초대하세요.</span></div></div>`;
 const toastCancel = L.toast("seoyeon@example.com 초대를 취소했습니다.", "되돌릴 수 없음", "#1F1E1B", "#F4B2AA");
 const dBtn = (t, kind) => `<span style="height:36px;box-sizing:border-box;padding:0 16px;border-radius:8px;display:inline-flex;align-items:center;font-size:14px;white-space:nowrap;${kind === "danger" ? "background:#9B2C20;color:#FFFFFF;font-weight:700" : "border:1px solid #CFCCC5;background:#FFFFFF;color:#1F1E1B;font-weight:500"}">${t}</span>`;
-const confirmCancel = `<div role="alertdialog" style="width:420px;max-width:100%;box-sizing:border-box;background:#FFFFFF;border-radius:12px;box-shadow:0 24px 64px rgba(31,30,27,.24);padding:24px;display:flex;flex-direction:column;gap:12px;position:relative;z-index:100"><div style="font-size:18px;font-weight:700">초대를 취소할까요?</div><div style="font-size:14px;color:${G};line-height:1.6">seoyeon@example.com이 구글로 로그인해도 들어오지 못합니다. 필요하면 다시 초대할 수 있습니다.</div><div style="display:flex;justify-content:flex-end;gap:8px">${dBtn("그대로 두기")}${dBtn("초대 취소", "danger")}</div></div>`;
-const c05 = card("05", "직원 초대 목록 — 상태 · 다시 보내기 · 취소", "직원 화면 안 [초대 목록]. 원장만 봄.",
-  "한 줄 = 메일 · 역할(강사) · 관 · 상태 · 보낸 날 · 동작. 대기 줄에만 [다시 보내기] · [취소]. 수락 · 취소됨 줄은 단추 없이 옅게(60%).",
+const confirmCancel = `<div role="alertdialog" style="width:420px;max-width:100%;box-sizing:border-box;background:#FFFFFF;border-radius:12px;box-shadow:0 24px 64px rgba(31,30,27,.24);padding:24px;display:flex;flex-direction:column;gap:12px;position:relative;z-index:100"><div style="font-size:18px;font-weight:700">초대를 취소하시겠습니까?</div><div style="font-size:14px;color:${G};line-height:1.6">seoyeon@example.com이 구글로 로그인해도 들어오지 못합니다. 필요하면 다시 초대할 수 있습니다.</div><div style="display:flex;justify-content:flex-end;gap:8px">${dBtn("그대로 두기")}${dBtn("초대 취소", "danger")}</div></div>`;
+const c05 = card("05", "직원 초대 목록 — 상태 · 재발송 · 취소", "직원 화면 안 [초대 목록]. 원장만 봄.",
+  "한 줄 = 메일 · 역할(강사) · 관 · 상태 · 보낸 날 · 동작. 대기 줄에만 [재발송] · [취소]. 수락 · 취소됨 줄은 단추 없이 옅게(60%).",
   well([st("여러 상태", lAll, 1000), st("다시 보내는 중 — 그 줄만 단추가 돈다", lBusy, 1000), st("대기 없음", lEmpty, 1000)].join(""), true) + well([
     st("상태 꼬리표", `<div style="display:flex;gap:16px">${sdot.대기}${sdot.수락}${sdot.취소됨}</div>`),
     st("[취소] 누르면 — 확인창(한 모양: 폭 420 · 여백 24 · 위험은 빨강 #9B2C20, 주황 없음)", confirmCancel),
-    st("다시 보내기 끝 — 알림", L.toast("seoyeon@example.com에 초대 메일을 다시 보냈습니다.")),
-    st("다시 보내기 실패", L.toast("메일을 보내지 못했습니다. 잠시 뒤 다시 눌러 보세요.", "", ERR)),
+    st("재발송 끝 — 알림", L.toast("seoyeon@example.com에 초대 메일을 다시 보냈습니다.")),
+    st("재발송 실패", L.toast("메일을 보내지 못했습니다. 잠시 뒤 다시 눌러 보세요.", "", ERR)),
   ].join("")) + ul([
     "대기 = 주황 점, 수락 = 초록 점, 취소됨 = 회색 점(글자 12px 500, 점 7). 점만으로 알리지 않고 늘 글자를 같이 씀.",
-    "[다시 보내기]는 메일 링크가 만료됐을 때. 누르면 같은 메일로 새 링크를 보냄(초대 줄은 그대로, 보낸 날도 그대로). 보내는 동안 그 줄 단추만 막힘.",
+    "[재발송]은 메일 링크가 만료됐을 때. 누르면 같은 메일로 새 링크를 보냄(초대 줄은 그대로, 보낸 날도 그대로). 보내는 동안 그 줄 단추만 막힘.",
     "[취소]는 되돌릴 수 있게 확인 한 번 — 취소해도 같은 메일을 다시 초대할 수 있으므로 \"영구 삭제\"가 아님. 취소된 줄은 목록에서 옅어졌다가 새로 읽으면 빠짐.",
     "서버의 초대 목록(op: invites)은 대기 중인 것만 돌려줌. 수락 · 취소됨 줄은 방금 바뀐 줄을 화면이 잠깐 남길 때만 보임 — 지난 초대까지 보이려면 서버에 목록 조건을 더해야 함(미정).",
   ]), true);
@@ -185,7 +185,7 @@ const c06 = card("06", "서버 값 대조표", "서버 저장소 hada-notion/aca
     ["로그인", "구글 버튼 하나. 초대받은 메일만 계정이 생김", "버튼 하나(01 · 02). 비밀번호 로그인 없음"],
     ["로그인 거절", "이 학원에 초대받지 않은 계정입니다. 원장님께 초대를 요청하세요.", "로그인 칸 알림 그대로(02)"],
     ["처음 설정 읽기", "GET academy-setup → {ok, needed}", "needed가 true일 때만 \"관리자 전용\"(01)"],
-    ["처음 설정 보내기", "POST {code, name, owner, branches[]} → {ok}", "폼(03). 저장하는 중… · 끝"],
+    ["처음 설정 발송", "POST {code, name, owner, branches[]} → {ok}", "폼(03). 저장하는 중… · 끝"],
     ["이유 · 설정 코드", "설정 코드가 다름", "저장 단추 위 알림 한 줄(03-3)"],
     ["이유 · 이미 설정됨", "이미 설정됨", "폼 위 알림 + 돌아가기(03-6)"],
     ["이유 · 학원 이름", "학원 이름(1~60자)", "저장 단추 위 알림 한 줄"],
@@ -193,11 +193,11 @@ const c06 = card("06", "서버 값 대조표", "서버 저장소 hada-notion/aca
     ["이유 · 관 이름", "관 이름(1~30자, 20개까지)", "저장 단추 위 알림 한 줄(앱은 20개에서 단추를 막지 않음)"],
     ["서버 안내 이유", "서버에 설정 코드가 없음 — 납품 지침 2단계", "폼 위 알림(납품 담당자용 문구, 원장은 보통 안 봄)"],
     ["역할", "첫 원장 한 명. 초대로는 강사만. 학원 하나에 관 여러 개", "역할 칸 강사 고정(04). 관은 칩"],
-    ["초대 · 보내기", "invite {email, role, branches, staff?} → {ok, mailed}", "초대 보조창(04). 직원 줄 연결(staff)은 07"],
+    ["초대 · 발송", "invite {email, role, branches, staff?} → {ok, mailed}", "초대 보조창(04). 직원 줄 연결(staff)은 07"],
     ["이유 · 초대", "초대로 줄 수 없는 역할 / 이미 초대 대기 중 / 이미 직원 / 메일 꼴", "04 아래 표"],
     ["초대 목록", "invites → 대기 중인 초대(메일 · 역할 · 관 · 보낸 날)", "목록(05)"],
-    ["다시 보내기 · 취소", "resend {id} · revoke {id}", "줄 단추(05). 없는 초대면 \"없는 초대\""],
-    ["메일 결과", "mailed · mail_why(메일 보내기 연결 없음 / 메일을 보내지 못함)", "04-6 알림"],
+    ["재발송 · 취소", "resend {id} · revoke {id}", "줄 단추(05). 없는 초대면 \"없는 초대\""],
+    ["메일 결과", "mailed · mail_why(메일 발송 연결 없음 / 메일을 보내지 못함)", "04-6 알림"],
   ], [150, 350, 300]) + ul([
     "예시 값만: 하다학원 · 본관 · 2관 · example.com 메일. 설정 코드는 어디에도 적지 않음(\"••••••\").",
     "매뉴얼 메뉴 · 읽기 화면은 다른 세션 몫이라 이 시트에 없음.",
@@ -213,7 +213,7 @@ const c07 = card("07", "직원 줄 연결 — 초대 보조창의 칩 줄", "직
     st("미리 만든 줄이 없을 때", lkBox(lkChip("새 직원 줄", true)), IPW),
   ].join("")) + ul([
     "칩 32px · 모서리 8px · 13px 500, 고른 칩 = 파랑 테두리 + 연한 파랑 바탕(" + SEL + ") + 파랑 글자, 안 고른 칩 = " + BD + " 테두리 + 흰 바탕. 칩이 길면 다음 줄로 넘어감, 간격 8px. 줄 제목 13px 500, 도움말 12px 회색.",
-    "[초대 보내기] 뒤: 새 직원 줄이면 메일 앞부분이 이름이 된 줄이 \"초대 대기\"로 생기고, 미리 만든 줄이면 그 줄이 초대 대기로 바뀌며 로그인 없음 목록에서 빠짐. 초대를 취소하면 그 줄은 다시 로그인 없음으로 돌아옴.",
+    "[초대 발송] 뒤: 새 직원 줄이면 메일 앞부분이 이름이 된 줄이 \"초대 대기\"로 생기고, 미리 만든 줄이면 그 줄이 초대 대기로 바뀌며 로그인 없음 목록에서 빠짐. 초대를 취소하면 그 줄은 다시 로그인 없음으로 돌아옴.",
     "서버 invite {email, role, branches, staff?}의 staff가 이 칩의 값(06 대조표). 앱의 같은 칸은 docs/app/set.html 직원 초대 칸.",
   ]), true);
 

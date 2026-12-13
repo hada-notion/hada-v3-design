@@ -1,0 +1,31 @@
+{
+ "note": "매뉴얼 화면 소스 = 값만. 틀 원본 Full + 공용 머리 단추 줄(parts/head-links.html) · 공용 읽기 화면 부품(parts/read-tpl.html · read-vals.cjs) + 글 목록 값(menus/man/man-vals.cjs). 글은 docs/manual/*.md 를 실행 때 읽음. 조립기 tools/std/build-std.cjs · 선언 tools/menus/parts/core/options.json (bases.Full)",
+ "base": "Full",
+ "title": "매뉴얼",
+ "menu": [
+  11,
+  9
+ ],
+ "state": "{ mTab: {}, rdT: 0, rdAt: null, mdi: 0 }",
+ "slots": {
+  "타이틀": [
+   {
+    "file": "parts/head-links.html"
+   }
+  ],
+  "본문": [
+   {
+    "file": "parts/read-tpl.html"
+   }
+  ]
+ },
+ "methods": [
+  {
+   "gen": "parts/read-vals.cjs"
+  },
+  {
+   "gen": "menus/man/man-vals.cjs"
+  }
+ ],
+ "render": "menus/man/man-render.js"
+}

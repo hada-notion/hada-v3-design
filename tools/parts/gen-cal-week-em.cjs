@@ -1,0 +1,32 @@
+// 캘린더 주간 마크업(cal-week) → 보조창 끼워 넣는 보기용 사본(대표 261213 '개별 페이지 = 레이아웃의 필터된 버전')
+//   원본 = tools/parts/tpl/cal-week.html. 사본 = tools/parts/tpl/aside-embed.html 의 <!--cw:start-->…<!--cw:end--> 사이(변수 이름만 em.cw.* 로 바꿈 · 고정 머리 해제). 여기서 손으로 고치지 않는다.
+//   기간 넘김 머리(이전 · 제목 · 다음 · 오늘)는 공용 부품 tools/parts/tpl/period-nav.html 의 사본: 보조창 주간 = em.cw.pn.* · 캘린더 막대(cal-bar.html <!--pn:start-->) = calPn.*
+//   쓰는 법: node tools/parts/gen-cal-week-em.cjs (쓰기) · --check (다르면 종료 1). tpl-sync 가 먼저 부름. 02-markup.txt 의 aside-embed 복사본도 같이 맞춤.
+const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..', '..'), TPL = path.join(__dirname, 'tpl'), check = process.argv.includes('--check');
+const src = fs.readFileSync(path.join(TPL, 'cal-week.html'), 'utf8').replace(/\n+$/, '');
+const NAMES = ['calNcols', 'calWcols', 'calAdPadD', 'calAdPadH', 'calAdBars', 'calHours', 'calHourH', 'calTotalH', 'calH0', 'calH1'];
+let body = src.replace(/^<sc-if value="\{\{calIsWeek\}\}"[^>]*>\n/, '').replace(/\n<\/sc-if>$/, '');
+if (body === src) { console.error('✗ cal-week.html 꼴이 달라 사본을 못 만듦'); process.exit(1); }
+NAMES.forEach((n) => { body = body.split('{{' + n + '}}').join('{{em.cw.' + n + '}}'); });
+body = body.replace('position:sticky;top:var(--calbar-h,48px);z-index:6;', '');
+const PN = fs.readFileSync(path.join(TPL, 'period-nav.html'), 'utf8').replace(/\n+$/, ''), pnCopy = (pre, pad) => PN.split('{{pn.').join('{{' + pre + '.').replace('padding:0 0 8px', pad);   /* 기간 넘김 머리 = 공용 부품 period-nav 사본(대표 261213 원본 하나) */
+const NAV = pnCopy('em.cw.pn', 'padding:0 0 8px');
+const block = '<!--cw:start-->\n<sc-if value="{{em.cwOn}}" hint-placeholder-val="{{ false }}"><div data-emcw="1" style="display:flex;flex-direction:column">' + NAV + '\n' + body + '\n</div></sc-if>\n<!--cw:end-->';
+function put(file, label, k, blk) {
+  k = k || 'cw'; blk = blk || block; const S0 = '<!--' + k + ':start-->', E0 = '<!--' + k + ':end-->';
+  let s = fs.readFileSync(file, 'utf8'); const a = s.indexOf(S0), b = s.indexOf(E0);
+  if (a < 0 || b < a) return null;
+  const next = s.slice(0, a) + S0 + (k === 'cw' ? blk.slice(S0.length, -E0.length) : blk) + E0 + s.slice(b + E0.length); return { s, next };
+}
+let bad = 0;
+const T1 = path.join(TPL, 'aside-embed.html'), r1 = put(T1);
+if (!r1) { console.error('✗ aside-embed.html 에 <!--cw:start--> 자리가 없음'); process.exit(1); }
+if (r1.next !== r1.s) { if (check) { console.error('✗ 다름 aside-embed.html (캘린더 주간 사본)'); bad++; } else { fs.writeFileSync(T1, r1.next); console.log('썼음 aside-embed.html'); } }
+const M = path.join(ROOT, 'tools', 'menus', 'parts', 'core', '02-markup.txt'), r2 = put(M);
+if (r2 && r2.next !== r2.s) { if (check) { console.error('✗ 다름 02-markup.txt (캘린더 주간 사본)'); bad++; } else { fs.writeFileSync(M, r2.next); console.log('썼음 02-markup.txt'); } }
+// 보조창 월 달력(em.cal — 기록 탭 달력 보기)의 이전 · 제목 · 다음 · 이번 달 = 같은 공용 부품 사본(값 em.calPn, 대표 작업 261213)
+for (const F2 of [T1, M]) { const r = put(F2, '', 'pnc', pnCopy('em.calPn', 'padding:0')); if (!r) { console.error('✗ <!--pnc:start--> 자리가 없음: ' + F2); bad++; continue; } if (r.next !== r.s) { if (check) { console.error('✗ 다름 ' + path.basename(F2) + ' (보조창 월 달력 기간 넘김 사본)'); bad++; } else { fs.writeFileSync(F2, r.next); console.log('썼음 ' + path.basename(F2) + ' (pnc)'); } } }
+// 캘린더 막대(cal-bar)의 이전 · 제목 · 다음 · 오늘 = 같은 공용 부품 사본(값 calPn)
+for (const F2 of [path.join(TPL, 'cal-bar.html'), M]) { const r = put(F2, '', 'pn', pnCopy('calPn', 'padding:0')); if (!r) { console.error('✗ <!--pn:start--> 자리가 없음: ' + F2); bad++; continue; } if (r.next !== r.s) { if (check) { console.error('✗ 다름 ' + path.basename(F2) + ' (기간 넘김 사본)'); bad++; } else { fs.writeFileSync(F2, r.next); console.log('썼음 ' + path.basename(F2) + ' (기간 넘김)'); } } }
+process.exit(bad ? 1 : 0);

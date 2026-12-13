@@ -16,20 +16,20 @@ const need = (n, sub, on) => `<div style="display:flex;align-items:center;gap:10
 // 01 보강 시간 — 여러 반 · 선착순
 const left = box2(`<div style="padding:10px 12px;font-size:13px;font-weight:700;background:${BG}">보강 필요 4명</div>${need("고하준", "12월 3일 중2 수학 A반 결석", true)}${need("권지우", "12월 4일 중3 영어 결석")}${need("노서윤", "12월 5일 고1 과학 결석")}${need("서시우", "12월 3일 중2 수학 A반 결석")}`, 300);
 const right = `<div style="display:flex;flex-direction:column;gap:10px">${slot({ d: "12월 12일 (토) 10:00–12:00", n: 2, max: 4, sub: "보강 시간 · 담당 양가윤 · 클래스 없음(여러 반)", list: stu("김서연", "중2 수학 A반", "green") + stu("윤민준", "중3 영어", "purple"), act: btn("고하준 배정", "pri"), on: true })}${slot({ d: "12월 12일 (토) 13:00–14:00", n: 3, max: 3, sub: "보강 시간 · 담당 윤세아", list: stu("남궁도윤", "고1 과학", "blue") + stu("강하은", "중3 영어", "purple") + stu("서지안", "중2 수학 A반", "green") })}${slot({ d: "12월 5일 (금) 18:00–19:00", n: 2, max: 4, sub: "지난 보강 시간", past: true })}</div>`;
-const c01 = card("01", "보강 시간 — 여러 반 학생 · 선착순", "수업 > 출결·보강 > 보강 탭 · 출결 보조창 \"보강 배정\"(C-P18 06) 팝오버의 \"보강 시간\" 묶음.",
+const c01 = card("01", "보강 시간 — 여러 반 학생 · 선착순", "수업 > 출결·보강 > 보강 탭 · 출결 보조창 \"보강 배정\"(출결) 팝오버의 \"보강 시간\" 묶음.",
   "보강 시간 = 클래스를 비운 수업(매뉴얼 6-7-2). 반이 달라도 같은 시간에 들어오고, 정원까지 먼저 배정한 순서로 참. 왼쪽에서 보강 필요 학생을 고르고 오른쪽 보강 시간 카드의 \"배정\"을 누름.",
   well(`<div style="display:flex;gap:16px;align-items:flex-start">${left}${right}</div>`, true) + ul([
     "자리 표시: 정원만큼 네모(10px), 찬 자리 보라 채움 + \"2/4\". 가득 차면 빨강 \"가득 참\", 배정 버튼 없음. 지난 보강 시간은 옅게(60%) 맨 아래.",
     "카드 안 학생 칩에 그 학생의 반(작은 색 네모 + 반 이름) — 여러 반이 섞인 것을 한눈에.",
-    "배정하면 학생이 그 보강 시간 출결에 보강 꼬리표(C-P18 05)와 함께 들어가고, 왼쪽 줄은 \"예정\"으로 바뀌어 목록 아래로 내려감. 토스트 \"고하준을 12월 12일 10:00 보강에 배정했습니다 · 되돌리기\".",
+    "배정하면 학생이 그 보강 시간 출결에 보강 꼬리표(출결)와 함께 들어가고, 왼쪽 줄은 \"예정\"으로 바뀌어 목록 아래로 내려감. 토스트 \"고하준을 12월 12일 10:00 보강에 배정했습니다 · 되돌리기\".",
     "두 사람이 같은 마지막 자리를 동시에 누르면 먼저 저장된 쪽만 들어가고, 나중 쪽은 \"방금 자리가 찼습니다\" + 다른 보강 시간을 보여 줌(C-P15 먼저 고침 규칙).",
   ]), true);
 
-// 02 배정 팝오버 — C-P18 06에 보강 시간 묶음 더함
+// 02 배정 팝오버 — 출결 배정 팝오버에 보강 시간 묶음 더함
 const opt = (t, sub, on, extra) => `<div style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;border:1px solid ${on ? A : LBD};background:${on ? SEL : "#FFFFFF"}">${radio(on)}<div style="flex:1;line-height:1.4"><div style="font-size:13px;font-weight:${on ? 700 : 500};color:${on ? A : INK}">${t}</div><div style="font-size:12px;color:${G}">${sub}</div></div>${extra || ""}</div>`;
 const grp = (t) => `<div style="font-size:11px;font-weight:700;color:${G};margin-top:2px">${t}</div>`;
 const c02 = card("03", "보강 배정 팝오버 — 고를 곳 세 묶음", "출결 보조창 \"보강 배정\" · 보강 필요 줄 \"배정\".",
-  "C-P18 06 팝오버를 묶음으로 나눔: 같은 진도 정규 수업 · 보강 시간(여러 반) · 따로 시간 잡기. 보강 시간은 자리 수를 같이 보여 줌.",
+  "출결 배정 팝오버를 묶음으로 나눔: 같은 진도 정규 수업 · 보강 시간(여러 반) · 따로 시간 잡기. 보강 시간은 자리 수를 같이 보여 줌.",
   well(pop(`<div style="font-size:14px;font-weight:700">고하준 보강 배정</div><div style="font-size:12px;color:${G};margin-top:-6px">12월 3일 중2 수학 A반 결석분</div>${grp("같은 진도 정규 수업")}${opt("12월 8일 (월) 16:00 중2 수학 A반", "정규 수업에 함께 · 자리 2")}${grp("보강 시간 · 여러 반")}${opt("12월 12일 (토) 10:00 보강 시간", "양가윤 · 2/4", true, seats(2, 4))}${opt("12월 12일 (토) 13:00 보강 시간", "윤세아 · 가득 참", false, `<span style="font-size:12px;color:${ERR}">가득 참</span>`).replace("border-radius:8px;border:1px", "border-radius:8px;opacity:.5;border:1px")}${grp("없으면")}${opt("따로 시간 잡기", "새 보강 시간을 만들고 배정(04)")}<div style="display:flex;justify-content:flex-end;gap:8px">${L.textBtn("취소", G)}${btn("배정", "pri")}</div>`, 380)) + ul([
     "묶음 머리 11px·700 회색. 가득 찬 보강 시간은 흐리게 두고 고를 수 없음(왜 없는지 보이게).",
     "보강 시간이 하나도 없으면 그 묶음째 숨기고 \"따로 시간 잡기\"만.",
@@ -38,21 +38,21 @@ const c02 = card("03", "보강 배정 팝오버 — 고를 곳 세 묶음", "출
 // 03 이 주만 옮기기 — 흐름
 const menu = pop(`<div style="display:flex;flex-direction:column;gap:2px;margin:-8px">${[["move", "이 주만 옮기기", "이번 수업만 다른 날·시간으로", true], ["ban", "휴강", "이번 수업 쉼"], ["repeat", "매주 바꾸기", "클래스 시간표에서 — 다음 주부터 모두"]].map(([i, t, s, hv]) => `<div style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;${hv ? "background:#F1F4FB;" : ""}">${ic(i, 16, hv ? A : G)}<div style="flex:1;line-height:1.4"><div style="font-size:13px;font-weight:500">${t}</div><div style="font-size:11px;color:${G}">${s}</div></div></div>`).join("")}</div>`, 260);
 const movePop = pop(`<div style="font-size:14px;font-weight:700">이 주만 옮기기</div><div style="font-size:12px;color:${G};margin-top:-6px">중2 수학 A반 · 원래 12월 7일 (월) 16:00–17:30</div><div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:500;color:${G}">새 날짜 · 시간</span><div style="display:flex;align-items:center;gap:6px">${dateIn("12월 8일 (화)", { w: 150, focus: true })}${dateIn("17:00", { w: 84 }).replace(/<svg[\s\S]*?<\/svg>/, ic("clock", 14, G))}<span style="color:${G}">-</span>${dateIn("18:30", { w: 84 }).replace(/<svg[\s\S]*?<\/svg>/, ic("clock", 14, G))}</div><span style="font-size:11px;color:${G}">길이는 원래대로 1시간 30분 · 날짜 칸에서 ${KS("Tab")} = 시간</span></div><div style="display:flex;align-items:center;gap:6px;font-size:12px;color:${OK}">${ic("check", 14, OK, 2)}담당·학생 모두 이 시간 비어 있음</div><div style="display:flex;justify-content:flex-end;gap:8px">${L.textBtn("취소", G)}${btn("옮기기", "pri")}</div>`, 380);
-const askBand = `<div style="width:420px;box-sizing:border-box;border:1px solid ${LBD};border-radius:10px;background:#FFFFFF;padding:12px 14px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;gap:8px;font-size:13px"><span style="width:8px;height:8px;border-radius:50%;background:${OK}"></span><b style="font-weight:500;flex:1">12월 8일 (화) 17:00으로 옮겼습니다</b>${mv}</div><div style="font-size:12px;color:${G};line-height:1.6">학부모에게 수업 일정 안내를 보낼까요? 원래 시간은 전달 사항에 들어갑니다.</div><div style="display:flex;justify-content:flex-end;gap:8px">${L.textBtn("나중에", G)}${btn("안내 미리보기 · 6명", "pri", { icon: "send" })}</div></div>`;
+const askBand = `<div style="width:420px;box-sizing:border-box;border:1px solid ${LBD};border-radius:10px;background:#FFFFFF;padding:12px 14px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;gap:8px;font-size:13px"><span style="width:8px;height:8px;border-radius:50%;background:${OK}"></span><b style="font-weight:500;flex:1">12월 8일 (화) 17:00으로 옮겼습니다</b>${mv}</div><div style="font-size:12px;color:${G};line-height:1.6">학부모에게 수업 일정 안내를 발송하시겠습니까? 원래 시간은 전달 사항에 들어갑니다.</div><div style="display:flex;justify-content:flex-end;gap:8px">${L.textBtn("나중에", G)}${btn("안내 미리보기 · 6명", "pri", { icon: "send" })}</div></div>`;
 const arrow = `<span style="align-self:center;color:${PH};font-size:20px">→</span>`;
 const c03 = card("02", "정규 수업 이 주만 옮기기", "캘린더 수업 블록 오른쪽 누름·보조창 \"일정 바꾸기\" · 목록 줄 메뉴.",
-  "한 번에 한 수업만. 옮겨도 같은 수업(출석·진도·리포트가 그대로 이어짐) — 휴강 + 보강으로 나눠 만들지 않음. 저장한 뒤에 알림톡을 물음(보내기는 담당자가 확인 창에서만).",
+  "한 번에 한 수업만. 옮겨도 같은 수업(출석·진도·리포트가 그대로 이어짐) — 휴강 + 보강으로 나눠 만들지 않음. 저장한 뒤에 알림톡을 물음(발송은 담당자가 확인 창에서만).",
   well(`<div style="display:flex;gap:14px;align-items:flex-start">${st("1 메뉴", menu, 260)}${arrow}${st("2 새 날짜·시간", movePop, 380)}${arrow}${st("3 저장 뒤 — 알림톡 물음", askBand, 420)}</div>`, true) + well(`<div style="display:flex;gap:14px;align-items:flex-start">${st("4 \"안내 미리보기\" → C-P23 02 확인 창(메모 미리 채움)", `<div style="width:420px;box-sizing:border-box;border:1px solid ${LBD};border-radius:10px;background:#FFFFFF;padding:12px 14px;display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:500;color:${G}">수업 안내 메모 → 전달 사항</span><div style="border:1px solid ${A};box-shadow:0 0 0 3px ${RING};border-radius:8px;padding:10px 12px;font-size:13px">이번 주만 월 16:00에서 화 17:00으로 옮깁니다.</div><span style="font-size:11px;color:${G}">템플릿: 수업 일정 안내(원래 템플릿 그대로) · 담당자가 고칠 수 있음</span></div>`, 420)}${arrow}${st("5 캘린더 — 계획과 비교 켰을 때(C-P24 02)", `<div style="display:flex;gap:8px">${["월 7", "화 8"].map((d, i) => `<div style="width:150px;display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:500;text-align:center">${d}</span>${i ? `<div style="height:22px"></div><div style="height:70px;box-sizing:border-box;background:${CL.green[0]};border-radius:6px;position:relative;padding:6px 8px 6px 11px;display:flex;flex-direction:column;gap:2px"><span style="position:absolute;left:0;top:0;bottom:0;width:3px;background:${CL.green[1]}"></span><span style="font-size:12px;font-weight:700">중2 수학 A반</span><span style="font-size:11px;color:${G}">17:00–18:30</span><div>${mv}</div></div>` : `<div style="height:70px;box-sizing:border-box;border:1.5px dashed ${BD};border-radius:6px;padding:6px 8px"><div style="font-size:12px;color:${G}">중2 수학 A반</div><div style="font-size:11px;color:${G}">화 17:00로 옮김</div></div>`}</div>`).join("")}</div>`)}</div>`, true) + ul([
-    "메뉴 세 줄만: 이 주만 옮기기 · 휴강 · 매주 바꾸기(클래스 시간표로 감). \"보강 만들기\"는 이 메뉴에 두지 않음 — 보강은 결석한 학생에서 시작(01·03).",
+    "메뉴 세 줄만: 이 주만 옮기기 · 휴강 · 매주 바꾸기(클래스 시간표로 감). \"보강 추가\"는 이 메뉴에 두지 않음 — 보강은 결석한 학생에서 시작(01·03).",
     "새 날짜는 C-P19 한 날짜 팝오버, " + KS("Tab") + "으로 시간 칸. 시작을 바꾸면 끝은 원래 길이만큼 따라감(끝을 직접 바꾸면 그대로).",
     "옮긴 뒤 3의 줄은 보조창 맨 위에 남음(닫기 전까지). \"나중에\"를 눌러도 보조창 수업 안내 줄(C-P23 05)에서 언제든 보냄.",
     "알림톡 템플릿은 수업 일정 안내 — 휴강 안내·보강 수업 안내를 보내지 않음. 메모는 \"이번 주만 {원래 요일 시각}에서 {새 요일 시각}으로 옮깁니다.\"로 미리 채움.",
   ]), true);
 
-// 04 따로 시간 잡기 — 보강 시간 만들기
+// 04 따로 시간 잡기 — 보강 시간 추가
 const fieldRow = (lab, inner) => `<div style="display:flex;align-items:center;gap:10px"><span style="width:52px;flex:none;font-size:12px;font-weight:500;color:${G}">${lab}</span>${inner}</div>`;
 const sel = (t, w = 150) => `<span style="height:36px;width:${w}px;box-sizing:border-box;padding:0 10px;border:1px solid ${BD};border-radius:8px;display:inline-flex;align-items:center;justify-content:space-between;font-size:13px;background:#FFFFFF">${t}<span style="font-size:10px;color:${G}">▾</span></span>`;
-const c04 = card("04", "보강 시간 만들기", "03 \"따로 시간 잡기\" · 보강 탭 \"+ 보강 시간\".", "클래스 칸 없음(비움 = 여러 반). 날짜·시작·끝·담당·정원 다섯 칸만. 만들면서 고른 학생이 있으면 바로 첫 자리에 배정.",
+const c04 = card("04", "보강 시간 추가", "03 \"따로 시간 잡기\" · 보강 탭 \"+ 보강 시간\".", "클래스 칸 없음(비움 = 여러 반). 날짜·시작·끝·담당·정원 다섯 칸만. 만들면서 고른 학생이 있으면 바로 첫 자리에 배정.",
   well(pop(`<div style="font-size:14px;font-weight:700">새 보강 시간</div>${fieldRow("날짜", dateIn("12월 13일 (일)", { w: 160 }))}${fieldRow("시간", `<span style="display:inline-flex;align-items:center;gap:6px">${dateIn("10:00", { w: 84 }).replace(/<svg[\s\S]*?<\/svg>/, ic("clock", 14, G))}<span style="color:${G}">-</span>${dateIn("11:00", { w: 84 }).replace(/<svg[\s\S]*?<\/svg>/, ic("clock", 14, G))}</span>`)}${fieldRow("담당", sel("양가윤"))}${fieldRow("정원", `<span style="display:inline-flex;align-items:center;gap:6px">${btn("", "line", { icon: "minus", px: 8 })}<span style="width:28px;text-align:center;font-size:14px;font-weight:700">4</span>${btn("", "line", { icon: "plus", px: 8 })}</span>`)}<div style="display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px;background:${PURB};color:${PUR};font-size:12px">${ic("users", 14, PUR, 2)}클래스 없음 · 여러 반 학생이 들어옵니다</div><div style="display:flex;justify-content:flex-end;gap:8px">${L.textBtn("취소", G)}${btn("만들고 고하준 배정", "pri")}</div>`, 340)) + ul([
     "정원 기본 4, 1~20. 담당 기본 = 결석한 수업의 담당.",
     "같은 담당이 그 시간에 다른 수업이 있으면 시간 칸 아래 주황 한 줄(05). 저장은 됨.",
@@ -69,7 +69,7 @@ const c05 = card("05", "겹침 · 막힘", "02 새 날짜·시간 칸 아래 · 
   ].join(""), true) + ul([
     "경고 줄의 \"보기\" = 겹치는 학생 이름과 그 수업을 작은 팝오버로.",
     "출결 체크는 경고만 하고 넘기지 않음 — \"옮기기\"를 누르는 순간 06 창으로 한 번 잡음(대표 261208).",
-    "이미 수업 일정 안내를 보낸 수업을 다시 옮기면 02-3의 줄이 \"다시 안내할까요?\"로 바뀜(현황은 0부터 — C-P23 05).",
+    "이미 수업 일정 안내를 보낸 수업을 다시 옮기면 02-3의 줄이 \"다시 안내하시겠습니까?\"로 바뀜(현황은 0부터 — C-P23 05).",
   ]));
 
 // 06 출결 체크된 수업 옮기기 — 그 자리에서 세 갈래 (대표 261208)
@@ -84,7 +84,7 @@ const choice = (n, t, sub, picHtml, o = {}) => `<div style="flex:1;min-width:0;b
 const pic1 = pic(mb("중2 수학 A반", "옮겨 감", { ghost: true }), mb("중2 수학 A반", "8명 · 체크 3", { tag: tag("이 주만 옮김", INFO, INFOB), h: 62 }));
 const pic2 = pic(mb("중2 수학 A반", "3명 · 남음", { drop: true, h: 52 }), mb("중2 수학 A반", "5명", { tag: tag("이 주만 옮김", INFO, INFOB), h: 62 }));
 const pic3 = pic(mb("중2 수학 A반", "옮겨 감", { ghost: true }), mb("중2 수학 A반", "5명 · 3명 뺌", { tag: tag("이 주만 옮김", INFO, INFOB), h: 62 }));
-const splitDlg = dialog("출결이 체크된 수업입니다", `<div style="font-size:13px;line-height:1.6">중2 수학 A반 · 12월 7일 (월) 16:00 → <b>12월 8일 (화) 17:00</b><br><span style="color:${G}">8명 중 3명은 이미 출결이 체크되어 있습니다. 어떻게 옮길까요?</span></div><div style="display:flex;flex-wrap:wrap;gap:6px">${checked3}</div><div style="display:flex;gap:10px;align-items:stretch">${choice(1, "학생과 같이 옮기기", "8명 모두 새 시간으로. 체크한 출결도 새 시간 수업의 기록으로 같이 갑니다.", pic1)}${choice(2, "체크된 학생은 남기고 옮기기", "체크된 3명은 원래 시간에 남는 수업으로 나뉘고(새로 생김), 나머지 5명만 옮깁니다. 출결은 그대로.", pic2, { on: true })}${choice(3, "체크된 학생 빼고 옮기기", "체크된 3명을 이 수업에서 빼고 출결 3건을 지웁니다. 나머지 5명만 옮깁니다.", pic3, { warn: `<div style="display:flex;align-items:center;gap:6px;font-size:12px;color:${ERR}">${ic("alert", 13, ERR, 2)}출결 3건이 지워집니다</div>` })}</div>`,
+const splitDlg = dialog("출결이 체크된 수업입니다", `<div style="font-size:13px;line-height:1.6">중2 수학 A반 · 12월 7일 (월) 16:00 → <b>12월 8일 (화) 17:00</b><br><span style="color:${G}">8명 중 3명은 이미 출결이 체크되어 있습니다. 어떻게 옮기시겠습니까?</span></div><div style="display:flex;flex-wrap:wrap;gap:6px">${checked3}</div><div style="display:flex;gap:10px;align-items:stretch">${choice(1, "학생과 같이 옮기기", "8명 모두 새 시간으로. 체크한 출결도 새 시간 수업의 기록으로 같이 갑니다.", pic1)}${choice(2, "체크된 학생은 남기고 옮기기", "체크된 3명은 원래 시간에 남는 수업으로 나뉘고(새로 생김), 나머지 5명만 옮깁니다. 출결은 그대로.", pic2, { on: true })}${choice(3, "체크된 학생 빼고 옮기기", "체크된 3명을 이 수업에서 빼고 출결 3건을 지웁니다. 나머지 5명만 옮깁니다.", pic3, { warn: `<div style="display:flex;align-items:center;gap:6px;font-size:12px;color:${ERR}">${ic("alert", 13, ERR, 2)}출결 3건이 지워집니다</div>` })}</div>`,
   `<span style="flex:1;font-size:12px;color:${G}">${KS("1")} ${KS("2")} ${KS("3")} 으로 고름 · ${KS("Esc")} 취소(옮기지 않음)</span>${L.textBtn("취소", G)}${btn("남기고 옮기기", "pri", { h: 40, fs: 14 })}`, 900);
 // 물방울 — 2번 움직임 세 장면
 const scene = (t, inner) => st(t, `<div style="width:250px;height:150px;box-sizing:border-box;border-radius:10px;background:#FFFFFF;border:1px solid ${LBD};position:relative">${inner}</div>`, 250);
@@ -104,5 +104,5 @@ const c06 = card("06", "출결 체크된 수업 옮기기 — 그 자리에서 �
     "취소·Esc = 아무것도 안 바뀜, 02 새 날짜 팝오버로 돌아감.",
   ]), true);
 
-L.fs.writeFileSync(process.argv[2], page("C-P25 · 보강 배정 · 이 주만 옮기기", "C-P25 · 보강 배정 흐름 · 정규 수업 이 주만 옮기기", "이미 있는 기능(매뉴얼 6-7-2 여러 반 보강 시간, 6-7-4 보강 배정, 이 주만 옮김 = 수업 일정 안내)을 v3 부품으로. 출결·꼬리표는 C-P18, 블록·차이 표시는 C-P24, 알림톡은 C-P23, 날짜는 C-P19. 예시 데이터만 사용.", [c01, c03, c06, c02, c04, c05].join("\n"), process.argv[3] || 2600));
+L.fs.writeFileSync(process.argv[2], page("C-P25 · 보강 배정 · 이 주만 옮기기", "C-P25 · 보강 배정 흐름 · 정규 수업 이 주만 옮기기", "이미 있는 기능(매뉴얼 6-7-2 여러 반 보강 시간, 6-7-4 보강 배정, 이 주만 옮김 = 수업 일정 안내)을 v3 부품으로. 출결·꼬리표는 출결 화면, 블록·차이 표시는 C-P24, 알림톡은 C-P23, 날짜는 C-P19. 예시 데이터만 사용.", [c01, c03, c06, c02, c04, c05].join("\n"), process.argv[3] || 2600));
 console.log("ok");

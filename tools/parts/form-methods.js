@@ -14,15 +14,11 @@
       rows.push({ isH: true, isF: false, label: sec.title, tc: accentC, bt: si ? '1px solid #DAD8D2' : '0', pt: si ? '16px' : '0', mt: si ? '18px' : '0' });
       (sec.rows || []).forEach((r) => {
         const typ = r.type || 'text', editing = E === r.id, val = cur(r);
-        const base = { isH: false, isF: true, bt: '0', pt: '0', mt: '0', id: r.id, label: r.label, req: !!r.req, hintOn: !!r.hint, hint: r.hint || '', helpOn: !!r.help, help: r.help || '', ph: r.ph || '', isView: false, isEdit: false, isSel: false, isTog: false, isImg: false, hasImg: false, noImg: false, src: '', imgBtn: '', imgOpen: () => {}, imgFile: () => {}, imgDel: () => {}, imgId: '', accent: accentC, show: '', ink: '#1F1E1B', val: '', opts: [], act: '1', hi: editing ? '1' : '0', type: () => {}, key: () => {}, change: () => {}, pick: () => {}, save: () => {}, on: false, bg: '#CFCCC5', x: 0 };
-        if (typ === 'image') {   /* 사진 줄: 미리보기 + 올리기/바꾸기 + 지우기. 값 = 데이터 URL(없으면 빈 값). 올린 파일은 300KB 안으로 자동 축소해 save(값) */
+        const base = { isH: false, isF: true, bt: '0', pt: '0', mt: '0', id: r.id, label: r.label, req: !!r.req, hintOn: !!r.hint, hint: r.hint || '', helpOn: !!r.help, help: r.help || '', ph: r.ph || '', isView: false, isEdit: false, isSel: false, isTog: false, isImg: false, hasImg: false, noImg: false, src: '', imgBtn: '', imgOpen: () => {}, imgDel: () => {}, accent: accentC, show: '', ink: '#1F1E1B', val: '', opts: [], act: '1', hi: editing ? '1' : '0', type: () => {}, key: () => {}, change: () => {}, pick: () => {}, save: () => {}, on: false, bg: '#CFCCC5', x: 0 };
+        if (typ === 'image') {   /* 사진 줄: 미리보기 + 업로드/바꾸기 + 삭제. 값 = 데이터 URL(없으면 빈 값). 올린 파일은 300KB 안으로 자동 축소해 save(값) */
           const has = String(r.value || '').indexOf('data:image/') === 0;
-          rows.push(Object.assign(base, { isImg: true, hasImg: has, noImg: !has, src: has ? r.value : '', imgBtn: has ? '사진 바꾸기' : '사진 올리기', imgId: r.id + '-file',
-            imgOpen: () => { const el = typeof document !== 'undefined' && document.getElementById(r.id + '-file'); if (el) el.click(); },
-            imgFile: (e) => { const f = e && e.target && e.target.files && e.target.files[0]; if (!f) return; if (String(f.type || '').indexOf('image/') !== 0) { if (this.flash) this.flash('이미지 파일만 올릴 수 있습니다'); return; }
-              const rd = new FileReader(); rd.onload = () => { const im = new Image(); im.onload = () => { const MAX = 300 * 1024; let w = im.width, h = im.height, sc = Math.min(1, 1280 / Math.max(w, h)), q = 0.85, out = '';
-                for (let n = 0; n < 8; n++) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * sc)); c.height = Math.max(1, Math.round(h * sc)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); out = c.toDataURL('image/jpeg', q); if (out.length * 0.75 <= MAX) break; if (q > 0.5) q -= 0.1; else sc *= 0.8; }
-                if (r.save) r.save(out); }; im.onerror = () => { if (this.flash) this.flash('사진을 읽지 못했습니다'); }; im.src = rd.result; }; rd.readAsDataURL(f); try { e.target.value = ''; } catch (x) {} },
+          rows.push(Object.assign(base, { isImg: true, hasImg: has, noImg: !has, src: has ? r.value : '', imgBtn: has ? '사진 바꾸기' : '사진 업로드',
+            imgOpen: () => this.filePick({ accept: 'image/*' }, (P, rej) => { if (!P.length) { if (rej && this.flash) this.flash('이미지 파일만 올릴 수 있습니다'); return; } this.imgShrink(P[0], { max: 1280, q: 0.85, maxKB: 300 }, (u) => { if (r.save) r.save(u); }); }),   /* 그림 고르기 · 줄이기 = 공용 filePick · imgShrink(field-lib, 대표 작업 261213 ①) */
             imgDel: () => { if (r.save) r.save(''); } }));
           return; }
         if (typ === 'toggle') { const on = !!r.value; rows.push(Object.assign(base, { isTog: true, on, bg: on ? accentC : '#CFCCC5', x: on ? 14 : 0, pick: () => { if (r.save) r.save(!on); } })); return; }

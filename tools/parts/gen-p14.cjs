@@ -1,6 +1,9 @@
 // node gen-p14.cjs <out.dc.html>  — C-P14 학생 추가 부품 시트 생성
 const fs = require("fs");
 const { KS } = require("./kbd.cjs");
+/* 시트 공용 바탕 글(스크롤 줄 · 흔들림 막기) = parts-lib.cjs page()의 <style> 그대로(사본 없음, 261213 — 산출물만 손으로 받고 생성기는 빠져 있던 것) */
+const PL_CSS = (fs.readFileSync(require("path").join(__dirname, "parts-lib.cjs"), "utf8").replace(/\r/g, "").match(/<style>\n([\s\S]*?)<\/style>/) || [, ""])[1];
+if (!PL_CSS.includes("scrollbar-gutter")) throw new Error("parts-lib.cjs page() <style>을 못 찾음 — gen-p14 PL_CSS도 맞출 것");
 const A = "#2F4FA8", INK = "#1F1E1B", G = "#6B6962", BD = "#CFCCC5", LBD = "#E3E1DC", LN = "#EFEEEB", BG = "#F7F7F5", SEL = "#E8EDF8", PH = "#9A978F", RING = "#DCE5F8";
 const ERR = "#9B2C20", ERRB = "#FBE4E1", OK = "#1E6B3A", OKB = "#DDF1E3", WARN = "#8A4A0B", WARNB = "#FDEBD9", INFO = "#2349A3", INFOB = "#E1EAFB";
 const P = {
@@ -161,7 +164,7 @@ const c06 = card("06", "생년월일 입력", "학생 추가 · 학생 정보 �
     st("비어 있음", box("", "rest", { ph: "예: 2012.03.14", right: calIc })),
     st("입력 중 (점 자동)", box("2012.03", "focus", { right: calIc })),
     st("채움 · 나이 표시", box("2012.03.14", "rest", { right: `<span style="font-size:12px;color:${G};white-space:nowrap">만 14세</span>${calIc}` })),
-    st("없는 날짜", `<div style="display:flex;flex-direction:column;gap:6px;width:240px">${box("2012.02.30", "err", { right: calIc })}${errLine("없는 날짜입니다. 2월은 29일까지예요.")}</div>`),
+    st("없는 날짜", `<div style="display:flex;flex-direction:column;gap:6px;width:240px">${box("2012.02.30", "err", { right: calIc })}${errLine("없는 날짜입니다. 2월은 29일까지입니다.")}</div>`),
     st("달력 팝오버", calPop),
   ].join("")) + ul([
     "학생 생년월일은 달력보다 입력이 빠르므로 <b>입력칸이 기본</b>, 달력은 보조입니다. 달력 머리(\"2012년 3월 ▾\")를 누르면 연도 목록부터 고릅니다.",
@@ -239,7 +242,7 @@ const c11 = card("11", "칸 순서 · 키보드", "학생 추가 보조창 전�
     [KS("Ctrl", "Enter"), "[저장]"],
     [KS("Ctrl", "Z"), "입력 중인 칸 하나 되돌리기(추가 전체 취소는 토스트)", 1],
   ].map((r) => keyRow(r[0], r[1], r[2])).join("")}</div>` + ul([
-    "새 학생의 상태는 칩이 아니라 읽기 전용 \"신규문의 · 자동\"(등록일·종료일이 생기면 계산, 등록 없는 학생은 C-P27 스위치로 등록 보류). 학년은 학교를 고른 뒤 그 학교급만.",
+    "새 학생의 상태는 칩이 아니라 읽기 전용 \"신규문의 · 자동\"(수강 시작일·수강 종료일이 생기면 계산, 등록 없는 학생은 C-P27 스위치로 등록 보류). 학년은 학교를 고른 뒤 그 학교급만.",
     "보조창 폭 380px, 칸 사이 16px, 라벨 12px + 칸(입력 44px / 칩 32px). 머리·안 여백은 C-P03b 보조창 틀 그대로.",
   ]));
 
@@ -263,7 +266,7 @@ const fsA = [
 ].join("");
 const fsB = [
   band(INFOB, INFO, "info", "같은 이름 학생이 1명 있습니다.", sameRow("김", "김서연", "서현중 · 중2", OK, "재원") + `<div style="display:flex;gap:6px;justify-content:flex-end">${textBtn("다른 학생입니다", G)}${smallBtn("그 학생 열기")}</div>`),
-  fRows([prow("학교", "서현중"), prow("학년", "중2"), prow("성별", "", { node: chips([chip("여학생", "rest"), chip("남학생", "hover")]) }), prow("생년월일", "", { edit: 1, err: "없는 날짜입니다. 2월은 29일까지예요.", node: inp("2012.02.30", { err: 1 }) }), prow("상태", "", { node: roState() }), prow("학생 연락처", "", { edit: 1, node: inp("010-0000-00", { caret: 1 }) })]),
+  fRows([prow("학교", "서현중"), prow("학년", "중2"), prow("성별", "", { node: chips([chip("여학생", "rest"), chip("남학생", "hover")]) }), prow("생년월일", "", { edit: 1, err: "없는 날짜입니다. 2월은 29일까지입니다.", node: inp("2012.02.30", { err: 1 }) }), prow("상태", "", { node: roState() }), prow("학생 연락처", "", { edit: 1, node: inp("010-0000-00", { caret: 1 }) })]),
 ].join("");
 const fsC = [
   fRows([prow("학교", "서현중"), prow("학년", "중2"), prow("성별", "여학생"), prow("생년월일", "2012.03.14 · 만 14세"), prow("상태", "", { node: roState() }), prow("학생 연락처", "010-0000-0012"), prow("보호자 · 어머니", "010-0000-0013 · 우선")]),
@@ -296,10 +299,7 @@ const out = `<!doctype html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
-body{margin:0}
-html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
-*:hover{scrollbar-color:#CFCCC5 transparent}
-</style>
+${PL_CSS}</style>
 </helmet>
 ${body}
 </x-dc>

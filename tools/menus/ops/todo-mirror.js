@@ -9,15 +9,19 @@
   //   단계(할 일 → 진행 중 → 완료)는 탭이 아니라 카드 묶음 열 — 카드를 끌어 옮기면 단계가 바뀜(공용 카드 묶음 끌기). 값 = 줄 상태(status) 그대로라 서버 연결 · 사이드 배지(tab '할 일')는 변함없음.
   plMe() { return this.meName(); }   /* 내 이름 = 공용 meName() */
   // 카드 끌어 단계 옮기기(대표 261211 R1): 공용 끌기는 편집 버퍼에 그 칸 열쇠가 있어야 허용 → 버퍼에 단계(status)를 넣고, 저장할 때 단계는 줄 상태 이동(lx.mv)으로 남김
-  plEdBuild(r) { const P = this.PS(), ed = Object.assign({ key: this.rowKey(r), name: r.name || '' }, Object.fromEntries(P.cols.map((c) => [c.key, r[c.key] == null ? '' : String(r[c.key])])), { status: r.status || '' }); ed.orig = JSON.stringify(ed); return ed; }
+  plEdSpec(r) { return { cols: this.PS().cols, extra: { status: r.status || '' } }; }   // 공용 plEdBuild 훅 — 고치는 칸 = 전체 열 + 상태
   plEdX(e, before) { const r0 = this.plData().find((x) => this.rowKey(x) === e.key); if (!r0 || !e.status || e.status === r0.status) return false;
     const P = this.PS(), LX = JSON.parse(JSON.stringify(this.state.lx || {})), o = { name: String(e.name).trim() }; P.cols.forEach((c) => { o[c.key] = e[c.key]; });
     LX.ed = Object.assign({}, LX.ed || {}, { [e.key]: o }); LX.mv = Object.assign({}, LX.mv || {}, { [e.key]: e.status }); this.setState({ lx: LX, ed: null }); this.notice(o.name + ' 단계를 ' + e.status + '(으)로 옮겼습니다', before); return true; }
+  plPost(q) {   /* 보류(할 일만, 판 67): 켜면 마감일 · 완료(달성)를 비움 — 줄은 보드 · 목록에 남고 달력에서는 빠짐(달력은 마감일 있는 줄만 읽음). 값은 저장하지 않고 읽을 때만 비움 */
+    const P = this.PS(), K = (n) => (P.cols.find((c) => c.name === n) || {}).key; if (P.id !== 'todo' || !K('보류') || String(q[K('보류')] || '') !== '보류') return q;
+    const o = Object.assign({}, q); o[K('마감일')] = ''; if (o.status === '완료') o.status = P.tabs[0]; return o; }
   SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(), P = this.PS(), K = (n) => (P.cols.find((c) => c.name === n) || {}).key, who = K('담당');
     const stC = (v) => (v === '완료' ? (this.optClr('초록') || ['#DDF1E3', '#1E6B3A']) : v === '진행 중' ? (this.optClr('노랑') || ['#FCF0BD', '#8A6A00']) : (this.optClr('파랑') || ['#E1EAFB', '#2349A3']));
     s.cols = [{ name: '단계', type: 'sel', key: 'status', get: (r) => r.status, opts: P.tabs.slice(), ph: '단계', chip: (r) => stC(r.status), optChip: (x) => stC(x) }].concat(s.cols);
     { const ORD = ['담당', '마감일', '우선순위', '관련 학생', '내용', '단계'], ix = (c) => { const i = ORD.indexOf(c.name); return i < 0 ? 99 : i; }; s.cols = s.cols.slice().sort((a, b) => ix(a) - ix(b)); }   /* 카드 속성 상한 4(대표 261211): 단계는 카드 묶음 열이라 맨 뒤 → 먼저 보일 것 = 담당 · 마감일 · 우선순위 · 관련 학생 */
-    s.cols = s.cols.map((c) => (c.name === '우선순위' ? Object.assign({}, c, { opts: () => { const n = this.optNames('우선순위'); return n.length ? n : ['높음', '보통', '낮음']; }, chip: (r) => this.optColOf('우선순위', r[c.key]) || ['#EFEEEB', '#4A4842'] }) : c));   /* 우선순위 = 설정 › 옵션 '우선순위'(값 원본 한 곳) */
+    s.cols = s.cols.map((c) => (c.name === '우선순위' ? Object.assign({}, c, { opts: () => { const n = this.optNames('우선순위').filter((v) => v === '높음' || v === '낮음'); return n.length ? n : ['높음', '낮음']; }, chip: (r) => this.optColOf('우선순위', r[c.key]) || ['#EFEEEB', '#4A4842'] }) : c));   /* 우선순위 = 설정 › 옵션 '우선순위'(값 원본 한 곳) */
+    s.cols = s.cols.map((c) => (c.name === '보류' ? Object.assign({}, c, { opts: () => ['보류'], chip: () => (this.optClr('회색') || ['#EFEEEB', '#6B6962']) }) : c));   /* 보류 = 켜기 · 끄기 한 칸(서버 on_hold, 할 일만) */
     s.group = ['단계']; s.view = 1; s.noAll = true;
     s.tabs = [{ label: '내 것', color: '#2F4FA8', rows: () => this.plData().filter((r) => String(r[who] || '') === this.plMe()), empty: { how: '내게 맡겨진 할 일이 없습니다', go: [{ tab: '전체', label: '전체 보기' }] } },
       { label: '전체', color: '#2F4FA8', rows: () => this.plData(), empty: { add: true } }];

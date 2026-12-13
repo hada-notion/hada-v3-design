@@ -21,7 +21,7 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
   const res = []; const ok = (name, cond, note) => { res.push([name, !!cond, note || ""]); console.log((cond ? "통과 " : "실패 ") + name + (note ? " — " + note : "")); };
   const go = async (scr) => { await send("Page.navigate", { url: base + "/app/" + scr + ".html" }); await sleep(1200); for (let i = 0; i < 60 && !(await ev("document.body && document.body.innerText.length > 300")); i++) await sleep(100); await sleep(800); };
   const D = (js) => ev(`(async()=>{ const sl=(m)=>new Promise(r=>setTimeout(r,m)); const B=()=>document.querySelector('[data-addbtn]'); ${js} })()`);
-  for (const [scr, lab] of [["stu", "학생"], ["cls", "클래스"], ["consult", "상담"], ["todo", "할 일"]]) {
+  for (const [scr, lab] of [["stu", "학생"], ["clsstd", "클래스"], ["cnstd", "상담"], ["todostd", "할 일"]]) {
     await go(scr);
     if (scr !== "stu") { const t0 = await D(`return B().textContent.trim();`); await D(`B().click(); await sl(300); const m=document.querySelector('[data-ami="0"]'); if (m) m.click(); await sl(900); return 1;`); const r = await D(`return B().textContent.trim() + '|' + B().getAttribute('aria-disabled');`); ok(scr + ": 바로 줄이 생기는 표 — 버튼은 막지 않음", t0 === "+ " + lab + " 추가" && r === "+ " + lab + " 추가|false", t0 + " → " + r); continue; }
     const t0 = await D(`return B().textContent.trim();`);

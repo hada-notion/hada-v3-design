@@ -76,6 +76,8 @@ const page = (title, head, sub, cardsHtml, height) => `<!doctype html>
 <style>
 body{margin:0}
 html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
+/* 스크롤이 생겼다 없어져도 안 흔들리게: 스크롤 되는 칸(overflow auto·scroll)만 자리를 비워 둠 — 가려 두는 칸(hidden)에 걸면 오른쪽이 비어 정렬이 어긋남(261211) */
+[style*="overflow:auto"],[style*="overflow-y:auto"],[style*="overflow: auto"],[style*="overflow-y: auto"],[style*="overflow:scroll"],[style*="overflow-y:scroll"]{scrollbar-gutter:stable}
 *:hover{scrollbar-color:#CFCCC5 transparent}
 </style>
 </helmet>

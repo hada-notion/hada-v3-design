@@ -8,19 +8,27 @@
     if (seen) { let ch = false; Object.keys(seen).forEach((id) => { const o = seen[id], n = cur[id]; if (n === o) return; if (n == null) { if (P[o] !== undefined) { delete P[o]; ch = true; } } else if (P[o] !== undefined && P[n] === undefined) { P[n] = P[o]; delete P[o]; ch = true; } });
       if (ch) localStorage.setItem('hada-v3-branch-photo', JSON.stringify(P)); }
     localStorage.setItem('hada-v3-branch-seen', JSON.stringify(cur)); } catch (e) { /* 저장 못 하면 사진은 그대로 */ } }
-  brRows(data) { this.brSync(); const K = {}; this.PS().cols.forEach((c) => { K[c.name] = c.key; }); const n = (r, k) => Number(r[K[k]]) || 0;
-    return (data || []).filter((r) => r && !r.draft && r.name).map((r, i) => Object.assign({}, r, { f: { '관': r.name, '약칭': r[K['약칭']], '상태': r.status || '운영 중', '오늘 수업': n(r, '오늘 수업'), '재원생': n(r, '재원생'), '출결 이상': n(r, '출결 이상'), '미납': n(r, '미납'), '결재 대기': n(r, '결재 대기'), '문의': n(r, '문의') }, i })); }
+  // 관별 숫자(대표 작업 261213 "같은 이름 = 같은 계산", 고정 예시 숫자 없앰): 숫자마다 메뉴 화면과 같은 공용 판정 함수를 부름 — 게시판 · 저장 숫자 없음.
+  //   BR_FN = 지금 공용 함수가 있는 숫자만. 없는 숫자는 '—'(그 메뉴 세션이 계산을 공용 lib로 꺼내면 여기에 한 줄 더함).
+  //   기록에 관 칸이 없으면 첫 운영 관 몫(2관 0 = 셀 기록이 없음). 서버 연결 때는 서버의 관 칸으로 셈.
+  //   재원생 · 문의 = 공용 stuNamesBy('재원', { br }) · inquiryCount({ br }) — 빈 관 칸 = 첫 운영 관 몫 · 관 이름 = 약칭 규칙은 공용 안(학생 e91ee055f). 여기서 거르지 않음.
+  //   미납은 재무 함수(billUnpaidCount)에 관 인자가 없어 첫 운영 관 몫.
+  BR_FN() { return { '재원생': (r) => this.stuNamesBy('재원', { br: r.name }).length, '오늘 수업': (r) => this.todayLessonCount(r.name), '출결 이상': (r) => this.attIssueCount(r.name), '미납': (r, first) => (first ? this.billUnpaidCount() : 0), '문의': (r) => this.inquiryCount({ br: r.name }) }; }   /* 오늘 수업 · 출결 이상 = 공용 lesson-count.js(수업 화면과 같은 함수) — 관 = 그 클래스의 관(서버 classes.branch_id), 클래스에 관 값이 없으면 첫 운영 관 */
+  brFirst() { return this.stuBrMain().k; }   /* 첫 운영 관 = 공용 정의 한 곳(val-lib stuBrMain, 261213 다른 눈) */
+  brVal(r, m) { const F = this.BR_FN()[m]; if (!F) return '—'; return r ? F(r, (r.nid || r.name) === this.brFirst()) : 0; }
+  brRows(data) { this.brSync(); const K = {}; this.PS().cols.forEach((c) => { K[c.name] = c.key; }); const f = (r) => { const o = { '관': r.name, '약칭': r[K['약칭']], '상태': r.status || '운영 중' }; ['오늘 수업', '재원생', '출결 이상', '미납', '결재 대기', '문의'].forEach((m) => { o[m] = this.brVal(r, m); }); return o; };
+    return (data || []).filter((r) => r && !r.draft && r.name).map((r, i) => Object.assign({}, r, { f: f(r), i })); }
   brGo(i, rail, menu, open, nm, arg) { try { if (open) sessionStorage.setItem('hada-v3-lesson-open', 'today'); } catch (e) { } if (window.hadaBranch && window.hadaBranch.go && nm) window.hadaBranch.go(i, nm[0], nm[1], arg); else this.menuGo([rail, menu]); }   /* hadaBranch.go(관 번호, '큰 메뉴', '메뉴') — 기본틀이 관 전환 + 주소 이동 */
   brDash() {
-    const M = ['오늘 수업', '재원생', '출결 이상', '미납', '결재 대기', '문의'], U = { '오늘 수업': '회', '재원생': '명', '출결 이상': '건', '미납': '건', '결재 대기': '건', '문의': '건' };
-    const src = { br: { t: '관', unit: '곳', tbl: true, rows: (data) => this.brRows(data), cols: [{ n: '관', k: 'text', get: (o) => o.f['관'] }, { n: '상태', k: 'opt', get: (o) => o.f['상태'] }].concat(M.map((m) => ({ n: m, k: 'num', get: (o) => o.f[m] }))),
+    const FN = this.BR_FN(), M = ['오늘 수업', '재원생', '출결 이상', '미납', '결재 대기', '문의'], U ={ '오늘 수업': '회', '재원생': '명', '출결 이상': '건', '미납': '건', '결재 대기': '건', '문의': '건' };
+    const src = { br: { t: '관', unit: '곳', tbl: true, rows: (data) => this.brRows(data), cols: [{ n: '관', k: 'text', get: (o) => o.f['관'] }, { n: '상태', k: 'opt', get: (o) => o.f['상태'] }].concat(M.map((m) => ({ n: m, k: FN[m] ? 'num' : 'text', get: (o) => o.f[m] }))),
       line: { t: '{관}', s: '오늘 수업 {오늘 수업} · 재원생 {재원생} · 출결 이상 {출결 이상} · 미납 {미납} · 결재 대기 {결재 대기} · 문의 {문의}', b: '{상태}', dot: '#1E6B3A', bBg: '#EFEEEB', bInk: '#2E2D29', rules: [{ when: { 상태: '휴관' }, set: { dot: '#B9B6AC', t: '{관} (휴관)', bBg: '#F7F6F3', bInk: '#8A877D' } }] } } };
     const sum = (m) => ({ src: 'br', agg: 'sum', col: m, where: { 상태: '운영 중' } });   /* 휴관 관은 합계에서 뺌 */
     return { periods: [], grid: { cols: 4, gap: 16, cardH: 'auto', max: 12 }, months: 6, groups: [], tabL: '관 현황', unit: '곳', src,
-      kpi: M.map((m) => ({ t: '관 전체 · ' + m, u: U[m], now: sum(m), sub: '모든 관 합계', ink: m === '미납' || m === '출결 이상' ? '#8A4A0B' : undefined })),
+      kpi: M.filter((m) => FN[m]).map((m) => ({ t: '관 전체 · ' + m, u: U[m], now: sum(m), sub: '모든 관 합계', ink: m === '미납' || m === '출결 이상' ? '#8A4A0B' : undefined })),
       cards: [{ id: 'b1', type: 'list', grp: 0, span: 4, t: '관별 현황', sub: '{n}곳 · 줄을 누르면 그 관의 화면으로 이동합니다', max: 12, none: '등록된 관이 없습니다', src: 'br' },
         ] }; }
   brBlocks(r, c) { const K = {}; this.PS().cols.forEach((x) => { K[x.name] = x.key; }); const all = this.brRows(this.rows ? this.rows() : []), h = all.find((x) => this.rowKey(x) === this.rowKey(r)), bi = h ? h.i : 0;
-    const go = (m, rail, menu, open, nm, arg) => ({ k: m, v: (Number(r[K[m]]) || 0) + ' ›', go: () => this.brGo(bi, rail, menu, open, nm, arg) });
-    return { secs: this.asSecs([{ title: (r.name || '관') + ' 으로 이동', rows: [go('오늘 수업', 7, 0, 1, ['수업', '수업']), go('재원생', 3, 2, 0, ['학생', '재원생']), go('출결 이상', 7, 1, 0, ['수업', '출결']), go('미납', 9, 1, 0, ['재무', '청구서'], 'sc=' + encodeURIComponent('결제 대기')), go('결재 대기', 10, 1, 0, ['직원', '휴가'], 'sc=' + encodeURIComponent('신청')), go('문의', 3, 1, 0, ['학생', '신규문의'])] }, { title: '관 설정', rows: [{ k: '학원정보', v: '이 관의 학원정보 입력 ›', go: () => this.brGo(bi, 12, 0, 0, ['설정', '학원정보']) }, { k: '운영 상태', v: String(r.status || '운영 중') + ' (탭 · 상태 칸에서 휴관 · 재개)' }] }], c, 0) }; }
-  SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(); s.chartTab = '관 현황'; s.noAll = true; s.dash = this.brDash(); s.aside = Object.assign({}, s.aside, { blocks: (r, c) => this.brBlocks(r, c) }); return (this._spX = s); }
+    const go = (m, rail, menu, open, nm, arg) => ({ k: m, v: this.brVal(r, m) + ' ›', go: () => this.brGo(bi, rail, menu, open, nm, arg) });
+    return { secs: this.asSecs([{ title: (r.name || '관') + ' 으로 이동', rows: [go('오늘 수업', 7, 0, 1, ['수업', '수업']), go('재원생', 3, 2, 0, ['학생', '재원생']), go('출결 이상', 7, 1, 0, ['수업', '출결']), go('미납', 9, 1, 0, ['재무', '청구서'], 'sc=' + encodeURIComponent('미납')), go('결재 대기', 10, 1, 0, ['직원', '휴가'], 'sc=' + encodeURIComponent('신청')), go('문의', 3, 1, 0, ['학생', '신규문의'])] }, { title: '관 설정', rows: [{ k: '학원정보', v: '이 관의 학원정보 입력 ›', go: () => this.brGo(bi, 12, 0, 0, ['설정', '학원정보']) }, { k: '운영 상태', v: String(r.status || '운영 중') + ' (탭 · 상태 칸에서 휴관 · 재개)' }] }], c, 0) }; }
+  SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(); s.chartTab = '관 현황'; s.noAll = true; s.dash = this.brDash(); s.cols = s.cols.map((c) => (['오늘 수업', '재원생', '출결 이상', '미납', '결재 대기', '문의'].includes(c.name) ? Object.assign({}, c, { get: (r) => this.brVal(r, c.name) }) : c));   /* 표 칸도 같은 계산(저장 숫자 안 읽음) */ s.aside = Object.assign({}, s.aside, { blocks: (r, c) => this.brBlocks(r, c) }); return (this._spX = s); }

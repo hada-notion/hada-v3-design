@@ -16,7 +16,7 @@ const has = (k) => process.argv.includes(k);
 const OUT = path.resolve(arg("--out", path.join(os.tmpdir(), "hada-parts")));
 const ONLY = (arg("--only", "") || "").split(",").filter(Boolean);
 const LEARN = has("--learn"), SPECMODE = has("--spec");
-const APPS = (arg("--apps", "lib,cal,stu,attck,dash,sends,stats") || "").split(",").filter(Boolean);
+const APPS = (arg("--apps", "lib,cal,stu,attck,dash,sends") || "").split(",").filter(Boolean);
 const DEPTH = +arg("--depth", 1);
 const LIMIT = 1000 * +arg("--limit", 420); // 배우기 한도(초) — 넘으면 거기까지 찾은 것만 적음
 const EDGE = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe"].find((p) => fs.existsSync(p));
@@ -251,12 +251,22 @@ async function spec() {
 }
 
 /* ───── Std 복사본 ↔ Screens (260211 총괄 요청) — 브라우저 없이, 생성기를 임시 폴더에 돌려 지금 파일과 비교 ───── */
-function std() {
+/* 생성기를 동시에 돌림(261213 병합 속도: 54개를 한 줄로 돌리면 12~22초, 병합 한 번에 다섯 번) — 화면마다 출력 파일이 따로라 순서와 상관없음, 결과 줄 순서는 목록 그대로 */
+async function stdRun(items, SC, tmp) {
+  const res = new Array(items.length), N = Math.max(2, Math.min(8, os.cpus().length - 1)); let k = 0;
+  const one = (i) => new Promise((done) => { const it = items[i], o = path.join(tmp, it.out + ".html"); let err = "";
+    const c = cp.spawn("node", [path.join(__dirname, "std", it.gen + ".cjs"), ...it.args, SC, o], { stdio: ["ignore", "ignore", "pipe"] });
+    c.stderr.on("data", (d) => { err += d; }); c.on("close", (status) => { res[i] = { status, stderr: err }; done(); }); c.on("error", (e) => { res[i] = { status: 1, stderr: String(e.message) }; done(); }); });
+  await Promise.all(Array.from({ length: Math.min(N, items.length) }, async () => { while (k < items.length) await one(k++); }));
+  return res;
+}
+async function std() {
   const items = require("./menus/load.cjs").gens(JSON.parse(fs.readFileSync(path.join(__dirname, "parts", "std-gens.json"), "utf8")).items);   // 중앙 + 메뉴 폴더 gens
   const P = path.join(__dirname, "..", "project"), tmp = T.dir("hada-std-"), SC = path.join(P, "Screens.dc.html"), rows = [];
-  for (const it of items) {
+  const RUN = await stdRun(items, SC, tmp);
+  for (const [ix, it] of items.entries()) {
     const o = path.join(tmp, it.out + ".html"), cur = path.join(P, it.out + ".dc.html");
-    const r = cp.spawnSync("node", [path.join(__dirname, "std", it.gen + ".cjs"), ...it.args, SC, o], { encoding: "utf8" });
+    const r = RUN[ix];
     if (r.status !== 0 || !fs.existsSync(o)) { rows.push({ it, st: "생성기 실패 " + ((r.stderr || "").split("\n")[0] || "").slice(0, 80), bad: true }); continue; }
     if (has("--write")) fs.copyFileSync(o, cur); // --std --write: 다시 만든 것으로 덮음(그 뒤 build-app 필요)
     if (!fs.existsSync(cur)) { rows.push({ it, st: "파일 없음", bad: true }); continue; }
@@ -265,6 +275,9 @@ function std() {
     rows.push({ it, st: na || nb ? "어긋남 — 지금 파일에만 " + na + "줄 · 다시 만들면 새로 " + nb + "줄" : "같음", bad: !!(na || nb) });
   }
   for (const bf of ["std/plain-block.js", "menus/class/class-block.js"]) { try { if (!fs.existsSync(path.join(__dirname, bf))) continue; const dup = require("./dupkeys.cjs")(path.join(__dirname, bf)); if (dup.length) rows.push({ it: { out: bf }, st: "어긋남 — 같은 객체에 같은 키 두 번(뒤 것이 이김): " + dup.join(", "), bad: true }); } catch (e) { console.log("dupkeys 오류", e.message); } }   /* 중복 키 검사(dash-mixed 261211 strip 회귀) */
+  { const SCt = fs.readFileSync(SC, "utf8"), core = ["menus/parts/core/02-markup.txt", "menus/parts/core/05-js.txt"].map((f) => fs.readFileSync(path.join(__dirname, f), "utf8")).join("\n"), W = [["표 끝 흰 덮개(오른쪽)", "linear-gradient(to left,#FFFFFF 30%,rgba(255,255,255,0))"], ["표 끝 흰 덮개(왼쪽)", "linear-gradient(to right,#FFFFFF 30%,rgba(255,255,255,0))"], ["덮개 폭 = 상자 안쪽 폭(offsetWidth 금지 — 스크롤마다 상자가 넓어짐)", "fw = (f.style.width = b.clientWidth + 'px')"], ["스크롤 자리 덮개(그림자)", "data-' + k + ']"], ["호버 칸 테두리 위로", "[data-colid]:hover{box-shadow:inset 0 0 0 1px #CFCCC5;z-index:1!important}"]];   /* 표 끝 흐림·호버 테두리 고정 검사(대표 261213 "성공한 상태 유지") — 고치려면 Screens 와 tools/menus/parts/core 둘 다, 규칙은 결과\공통틀표-규칙.md */
+    for (const [nm, f] of W) { const ok = SCt.includes(f) && (/호버/.test(nm) ? true : core.includes(f)); if (!ok) rows.push({ it: { out: "Screens", gen: "표 고정 검사", args: [] }, st: "고정 항목 빠짐 — " + nm, bad: true }); } }
+  /* 공용 머리 줄 부품(menus/parts/title-row.html) = 코어 02-markup의 ▼부품:title-row 구역 원본(rebuild가 복사, 261213 표 세션) — 따로 맞대지 않음 */
   const bad = rows.filter((r) => r.bad); const md = ["# Std 복사본 ↔ Screens 일치 검사", "", `대상 ${rows.length} · 어긋남 ${bad.length}`, "", "| 화면 파일 | 생성기 | 결과 |", "|-|-|-|", ...rows.map((r) => `| ${r.it.out}.dc.html | ${r.it.gen} ${r.it.args.join(" ")} | ${r.st} |`)].join("\n");
   fs.writeFileSync(path.join(OUT, "std-report.md"), md);
   console.log(`Std 대상 ${rows.length} · 어긋남 ${bad.length}` + (bad.length ? "\n" + bad.slice(0, 8).map((r) => "  " + r.it.out + ": " + r.st).join("\n") + (bad.length > 8 ? "\n  … 외 " + (bad.length - 8) : "") + "\n→ Screens를 고쳤으면 tools/std/mk*.cjs로 다시 만들고 build-app까지 (" + path.join(OUT, "std-report.md") + ")" : ""));
@@ -308,4 +321,4 @@ async function tryBatch() {
 }
 
 if (has("--slots")) { const rs = require("child_process").spawnSync(process.execPath, [require("path").join(__dirname, "slots-check.cjs")].concat(process.argv.slice(2).filter((x) => x !== "--slots")), { stdio: "inherit" }); process.exit(rs.status == null ? 2 : rs.status); }   /* 보조창 슬롯(pv · btns · send) 명세 형식 검사 = tools/slots-check.cjs */
-(async () => { try { if (has("--batch")) { await tryBatch(); process.exit(0); } if (has("--try")) { await tryScene(); process.exit(0); } if (has("--std")) { std(); process.exit(process.exitCode || 0); } if (LEARN) await learn(); else if (SPECMODE) await spec(); else await check(); } catch (e) { console.error(e); process.exitCode = 2; } process.exit(process.exitCode || 0); })();
+(async () => { try { if (has("--batch")) { await tryBatch(); process.exit(0); } if (has("--try")) { await tryScene(); process.exit(0); } if (has("--std")) { await std(); process.exit(process.exitCode || 0); } if (LEARN) await learn(); else if (SPECMODE) await spec(); else await check(); } catch (e) { console.error(e); process.exitCode = 2; } process.exit(process.exitCode || 0); })();

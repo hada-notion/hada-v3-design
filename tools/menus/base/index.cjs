@@ -3,28 +3,19 @@
 module.exports = {
   menu: "base",
   screens: [
-    { id: "basecolor", file: "BaseColor.dc.html", menus: [[0, 1]], after: "optstd" },   // 색 = 색 DB 입력(저장 hada-v3-colors)
-    { id: "baseschool", file: "BaseSchool.dc.html", menus: [[0, 2]], after: "optstd" },   // 학교 = 학교(학교 저장 어댑터) · 학년(학년 화면 저장 탭 선언)
-    { id: "basestaff", file: "BaseStaff.dc.html", menus: [[0, 3]], after: "optstd", store: "staffstd" },   // 직원 = 직원 화면 저장 공유 · 직원 한 보기(상태는 칩)
-    { id: "baseclass", file: "BaseClass.dc.html", menus: [[0, 5]], after: "optstd", store: "clsstd" },   // 클래스 = 클래스 화면 저장 공유 · 클래스 한 보기(상태는 칩)
-    { id: "basestu", file: "BaseStu.dc.html", menus: [[0, 6]], after: "optstd", store: "stu" },   // 학생 = 학생(stu) 저장 공유 · 전체 한 보기
+    { id: "basecolor", file: "BaseColor.dc.html", menus: [[0, 1]], after: "optstd" },   // (아래 baseopt 옵션 = 설정 › 옵션과 같은 화면 · 저장 공유)
+    // 옵션 칸([0,2])은 자기 화면 없음 — 설정 › 옵션(optstd)을 링크로 엶(tools/base-links.cjs · 대표 261212 "설정에서 옵션 만들고 시작하기는 링크로만")
     { id: "basebranch", file: "BaseBranch.dc.html", menus: [[0, 0]], after: "optstd", store: "set" },   // 학원정보 = 설정 › 학원정보와 같은 폼(설정 저장 공유)
-    { id: "basebook", file: "BaseBook.dc.html", menus: [[0, 4]], after: "optstd", store: "lib" },   // 교재 = 교재(lib) 저장을 그대로 · 표
   ],
   specs: [
-    Object.assign({}, require('../staff/index.cjs').specs.find((x) => x.id === 'staff'), { id: 'basestaff', std: true, file: 'BaseStaffs.dc.html', m: [0, 3], title: '직원' }),
     { id: "color", std: true, file: "Colors.dc.html", m: [0, 1], title: "색 설정", tn: "이름", noun: "색", unit: "개",
-      tabs: ["색"], cols: ["색"], sel: ["색"],
+      // 처음 보기 = 표(대표 261212 "시작하기 8칸은 전부 표") — 카드 보기 코드(color-extra cover)는 레이아웃 선택으로 남김
+      tabs: ["사용", "사용 중지"], cols: ["색", "기본 색"], ro: { "기본 색": "기본 색은 정해져 있습니다(체크 = 서버 고정 10색, 삭제하거나 수정할 수 없음)." },
       rows: [] },
   ],
   gens: [
-    { out: "BaseColor", gen: "mkplain", args: ["color"], after: "BaseStu" },
-    { out: "BaseSchool", gen: "mkplain", args: ["basesch"], after: "BaseColor" },
-    { out: "BaseStaff", gen: "mkplain", args: ["basestaff"], after: "BaseSchool" },
-    { out: "BaseClass", gen: "mkbaseclass", args: [], after: "BaseStaff" },
-    { out: "BaseStu", gen: "mkbasestu", args: [], after: "BaseBranch" },
-    { out: "BaseBranch", gen: "mkbasebranch", args: [], after: "BaseBook" },
-    { out: "BaseBook", gen: "mkbasebook", args: [], after: "Library" },
+    { out: "BaseColor", gen: "build-std", args: ["color"], after: "BaseBranch" },
+    { out: "BaseBranch", gen: "build-std", args: ["std-basebranch"], after: "Library" },
   ],
-  extra: { basestaff: { wrap: true, files: ["../menus/base/staff-view.cjs"], src: false }, basesch: { files: ["../menus/base/school-extra.js"], src: false }, color: { wrap: true, files: ["../menus/base/color-extra.js"], src: false } },
+  extra: { color: { wrap: true, files: ["../menus/base/color-extra.js"], src: false } },
 };

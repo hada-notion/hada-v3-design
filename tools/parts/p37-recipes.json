@@ -662,20 +662,6 @@
    "ok": true,
    "demo": true
   },
-  "chart-dash-kpi": {
-   "app": "stats",
-   "steps": [],
-   "pick": [
-    1,
-    0,
-    4,
-    0,
-    0,
-    1
-   ],
-   "score": 0.817,
-   "size": "753x122"
-  },
   "chart-hbar": {
    "app": "stu",
    "steps": [

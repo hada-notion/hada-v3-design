@@ -4,10 +4,13 @@
 //   → 조립 맞추기(assemble) → table/dash-sync → build-app → 검사(sync --check · parts-check --std 어긋남 0) → 병합 커밋.
 // 만든 파일은 .gitattributes 의 merge=regen 으로 충돌이 나지 않고(우리 쪽을 두고 다시 만듦), 손으로 쓴 파일 충돌만 사람이 풂.
 // 검사가 하나라도 걸리면 병합을 되돌리고(merge --abort) 이유를 출력한 뒤 멈춘다 — cal-std 는 병합 전 그대로.
+// 옵션(261213): --sync = 병합 직전 내 worktree 에서 cal-std 합치기 · 다시 만들기(고정점까지) 자동 · --wait = 큐(공용 git 폴더 merge-queue.txt)에 스스로 올리고 내 차례(+잠금 풀림)까지 기다렸다 진행(앞 차례가 30분 넘게 안 움직이면 알림) · --last = 큐 맨 끝(!last) · --no-queue = 큐 무시.
+//   기본(옵션 없음)은 큐에 줄이 있고 내 차례가 아니면 거절. 어느 세션이든 `node tools/merge-in.cjs <가지> --sync --wait` 한 줄(오래 걸리니 백그라운드)로 준비되면 스스로 병합.
+//   실패 정리: abort 가 만든 파일의 변경에 막히면 그것만 되돌리고 다시 abort · SIGINT/SIGTERM 에도 병합 되돌림과 잠금 해제.
 // 하지 않는 것: push · 서버 · 다른 세션 가지. 병합 뒤 자기 정리(worktree·가지·시험 폴더)는 메뉴폴더-규칙 '병합 뒤 청소' 절.
 const cp = require("child_process"), fs = require("fs"), path = require("path");
 
-const branch = process.argv[2];
+const branch = process.argv[2], T0 = Date.now(); let TL = 0;   /* 걸린 시간(전체 · 잠금 쥔 동안) — 끝 줄에 찍음 */
 if (!branch) { console.error("사용: node tools/merge-in.cjs <가지>"); process.exit(1); }
 
 const git = (cwd, a) => cp.spawnSync("git", a, { cwd, encoding: "utf8", timeout: 280000 });
@@ -22,10 +25,76 @@ if (!mainBlock) { console.error("cal-std 를 체크아웃한 작업 폴더를 �
 const R = mainBlock[0].replace(/^worktree /, "");
 const common = path.resolve(R, git(R, ["rev-parse", "--git-common-dir"]).stdout.trim());
 
+/* 대기열(261213): 공용 파일 merge-queue.txt = 줄마다 가지(끝에 '!last' 붙은 가지는 모든 보통 가지 뒤 — 용어 일괄 변경처럼 모든 가지와 충돌하는 넓은 판). 첫째 = 지금 차례. # 줄은 주석.
+ *   기본: 큐에 줄이 있고 첫째가 내 가지가 아니면 거절(종료 4). --wait: 큐에 내 가지를 스스로 올리고 내 차례(+잠금이 풀림)가 될 때까지 기다렸다 진행, 병합이 끝나거나 멈추면 큐에서 내 가지를 뺌. --last: 내 가지를 '!last'로 올림(끝에). --no-queue: 큐 무시.
+ *   앞 차례가 병합 안 하고 30분 넘게 앞에 있으면 알림을 찍음(없는 가지 · 이미 병합된 가지는 자동으로 큐에서 뺌). */
+const QF = path.join(common, "merge-queue.txt");
+const ARG = (f) => process.argv.includes(f), WAIT = ARG("--wait"), LAST = ARG("--last"), SYNC = ARG("--sync"), NOQ = ARG("--no-queue");
+const readQ = () => { try { return fs.readFileSync(QF, "utf8").split("\n").map((x) => x.trim()).filter((x) => x && !x.startsWith("#")).map((x) => ({ name: x.replace(/\s*!last$/, ""), last: /!last$/.test(x) })); } catch (e) { return []; } };
+const writeQ = (q) => { try { fs.writeFileSync(QF, q.map((x) => x.name + (x.last ? " !last" : "")).join("\n") + (q.length ? "\n" : "")); } catch (e) { /* 큐를 못 써도 병합은 진행 */ } };
+const order = (q) => q.filter((x) => !x.last).concat(q.filter((x) => x.last)).map((x) => x.name);
+let queued = false;
+const regQ = () => { const q = readQ().filter((x) => x.name !== branch); q.push({ name: branch, last: LAST }); writeQ(q); queued = true; };
+const unregQ = () => { if (queued) { queued = false; writeQ(readQ().filter((x) => x.name !== branch)); } };
+process.on("exit", unregQ);
+const sleepMs = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+const lockFree = () => { const lk = path.join(common, "merge-in.lock"); try { const age = Date.now() - fs.statSync(lk).mtimeMs, pid = parseInt(fs.readFileSync(lk, "utf8"), 10); let dead = false; if (pid) { try { process.kill(pid, 0); } catch (e) { dead = e.code === "ESRCH"; } } return age > 20 * 60 * 1000 || dead; } catch (e) { return true; } };
+const waitTurn = () => {
+  regQ(); let frontName = "", frontSince = Date.now(), alerted = 0, lastMsg = 0, firstMsg = true;
+  for (;;) {
+    let q = readQ();
+    for (const x of q) { if (x.name === branch) continue; if (git(R, ["rev-parse", "--verify", "-q", x.name]).status !== 0 || git(R, ["merge-base", "--is-ancestor", x.name, "HEAD"]).status === 0) { writeQ(readQ().filter((y) => y.name !== x.name)); } }   /* 없는 가지 · 이미 병합된 가지는 큐에서 뺌 */
+    q = readQ(); if (!q.some((x) => x.name === branch)) { regQ(); q = readQ(); }   /* 누가 큐 파일을 지웠으면 다시 올림 */
+    const o = order(q), front = o[0];
+    if (front === branch && lockFree()) return;
+    const now = Date.now();
+    if (front !== frontName) { frontName = front; frontSince = now; alerted = 0; }
+    if (firstMsg || now - lastMsg > 5 * 60 * 1000) { console.error("기다리는 중 — 내 순서 " + (o.indexOf(branch) + 1) + "/" + o.length + " · 앞 차례 " + front + (front === branch ? "(잠금이 풀리길 기다림)" : "") + " · 큐: " + o.join(" → ")); lastMsg = now; firstMsg = false; }
+    if (front !== branch && now - frontSince > (alerted + 1) * 30 * 60 * 1000) { alerted++; console.error("알림: 앞 차례 '" + front + "' 가 " + (alerted * 30) + "분 넘게 병합하지 않음 — 그 세션에 확인(내 가지 " + branch + ")"); }
+    sleepMs(15000);
+  }
+};
+if (!NOQ && !WAIT) { const o = order(readQ()); if (o.length && o[0] !== branch) { console.error("차례가 아닙니다 — 큐 첫째: " + o[0] + " (내 가지 " + branch + "). 큐: " + o.join(" → ") + "\n  (기다렸다 하려면 --wait · 건너뛰려면 --no-queue · 큐 파일 " + QF + ")"); process.exit(4); } }
+
+const steps = [
+  ["조립(assemble --write)", ["tools/menus/assemble.cjs", "--write"]],
+  ["Std 다시 만들기", ["tools/parts-check.cjs", "--std", "--write"]],
+  ["gen-dash", ["tools/gen-dash.cjs"]],   /* 대시보드 화면 = 명세(db-specs) · gen-dash-vals에서 만든 파일 — 명세가 바뀌면 옛 예시 줄이 남으므로 table-sync 앞에서 다시 만듦(261211) */
+  ["form-sync", ["tools/form-sync.cjs"]],   /* 공용 폼 부품 → 표 원본 복사(261212 빠져 있던 단계) */
+  ["tpl-sync", ["tools/tpl-sync.cjs"]],   /* 마크업 부품(tools/parts/tpl/*.html) → 표 원본 복사(261212 블록 조립) */
+  ["frame-sync", ["tools/frame-sync.cjs"]],
+  ["table-sync", ["tools/table-sync.cjs"]],
+  ["dash-sync", ["tools/dash-sync.cjs"]],
+  ["gen-settings", ["tools/gen-settings.cjs"]],   /* 설정 화면 생성(261212 빠져 있던 단계) */
+  ["Std 다시 만들기(뒤)", ["tools/parts-check.cjs", "--std", "--write"]],   /* 261212: Std 복사본이 읽는 원본(Settings.dc.html · frame-sync 뒤의 틀 영역)이 위 단계에서 바뀌므로, 그 뒤에 한 번 더 — 없으면 menu-base-1 · icon-bell 병합이 마지막 검사에서 어긋남으로 실패 */
+  ["build-app", ["tools/build-app.cjs"]],
+];
+
+/* --sync(261213): 병합 직전 합치기 · 다시 만들기를 내가 한다 — 내 worktree(가지 'branch')에서 cal-std 를 합치고, 아래 단계를 변화가 없을 때까지(최대 3번) 돌려 커밋. 합침 충돌이면 되돌리고 멈춤. 메인 폴더는 건드리지 않음(잠금 전에 함) */
+const doSync = () => {
+  const cur = git(here, ["branch", "--show-current"]).stdout.trim();
+  if (cur !== branch) { console.error("STOP --sync 는 가지 '" + branch + "' 를 체크아웃한 작업 폴더에서만(지금 '" + cur + "')"); process.exit(5); }
+  if (git(here, ["status", "--porcelain"]).stdout.trim()) { console.error("STOP --sync: 작업 폴더에 커밋 안 된 변경이 있음 — 먼저 커밋"); process.exit(5); }
+  const mg = git(here, ["merge", "cal-std", "-m", "Merge branch 'cal-std' into " + branch]);
+  if (mg.status !== 0) { git(here, ["merge", "--abort"]); console.error("STOP --sync: cal-std 합침 충돌 — 손으로 풀고 다시: " + lastLine(mg)); process.exit(5); }
+  let stable = false;
+  for (let k = 0; k < 3 && !stable; k++) {
+    for (const [name, a] of steps) { const r = node(here, a); if (r.status !== 0 && !/parts-check/.test(a[0])) { console.error("STOP --sync " + name + " 실패: " + lastLine(r)); process.exit(5); } }
+    const ch = git(here, ["status", "--porcelain"]).stdout.trim();
+    if (!ch) { stable = true; break; }
+    git(here, ["add", "-A"]); git(here, ["commit", "-q", "-m", "다시 만들기(merge-in --sync " + (k + 1) + "번째)\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"]);
+  }
+  console.log("--sync: cal-std 합침 · 다시 만들기 " + (stable ? "고정점 도달" : "3번 돌려도 계속 달라짐(그대로 병합 시도)"));
+};
+if (SYNC) doSync();
+if (WAIT && !NOQ) { waitTurn(); if (SYNC) doSync(); }   /* 기다린 사이 cal-std 가 움직였으니 내 차례가 되면 한 번 더 */
+
 // 잠금: 한 번에 하나만 병합(오래된 잠금 20분 뒤 풀림)
 const lock = path.join(common, "merge-in.lock");
 const take = () => { try { fs.writeFileSync(lock, process.pid + " " + branch + " " + here, { flag: "wx" }); return true; } catch (e) { return false; } };
-if (!take()) {
+/* --wait: 차례가 된 순간 큐 밖 병합이 먼저 잠금을 잡았으면 포기하지 않고 풀릴 때까지 다시 시도(261213) */
+const acquireWait = () => { for (;;) { if (lockFree()) { try { if (fs.existsSync(lock)) fs.unlinkSync(lock); } catch (e) {} if (take()) return true; } sleepMs(5000); } };
+if (!take() && !(WAIT && !NOQ && acquireWait())) {
   let age = 0, txt = "";
   try { age = Date.now() - fs.statSync(lock).mtimeMs; txt = fs.readFileSync(lock, "utf8"); } catch (e) { console.error("잠금이 막 풀렸거나 바뀜 — 잠시 뒤 다시 실행하세요."); process.exit(3); }
   let dead = false;   /* 잠금에 적힌 PID가 이미 없으면(병합 도중 죽음) 20분 기다리지 않고 바로 풂 */
@@ -37,12 +106,14 @@ if (!take()) {
   }
   else { let who = ""; try { who = " — " + fs.readFileSync(lock, "utf8").trim().split(" ").slice(1).join(" "); } catch (e) {} console.error("다른 병합이 진행 중입니다(" + Math.round(age / 1000) + "초 전 시작" + who + "). 잠시 뒤 다시 실행하세요."); process.exit(3); }
 }
-let held = true;
+let held = true; TL = Date.now();
 const release = () => { if (held) { held = false; try { if (parseInt(fs.readFileSync(lock, "utf8"), 10) === process.pid) fs.unlinkSync(lock); } catch (e) {} } };   /* 내 잠금일 때만 지움 */
 process.on("exit", release);
+let merging = false;   /* 병합을 시작해 아직 커밋 전 */
+for (const sg of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(sg, () => { try { if (merging) git(R, ["merge", "--abort"]); } catch (e) {} try { verifyBack(); } catch (e) {} release(); process.exit(130); });   /* 중간에 끊겨도 병합 · 잠금 정리 */
 
 /* 되돌림이 끝까지 됐는지 확인(261211 표 세션 메인 폴더 사고: 도중 실패 뒤 파일이 남음) — 진행 중 병합 표시 · 남은 변경 파일 · 끝 커밋이 병합 전과 같은지. 어긋나면 크게 알림(자동으로 지우지는 않음 — 남의 작업일 수 있어 사람이 보고 정리) */
-const GEN = [/^docs\/app\//, /^docs\/index\.html$/, /^project\/(.+Std|Library|Progress|Dash)\.dc\.html$/];
+const GEN = [/^docs\/app\//, /^docs\/index\.html$/, /^project\/(?!Full\.dc\.html$)[^/]+\.dc\.html$/];   /* 261213: 만든 파일 = project 화면 파일 전부(원본은 Full 하나) — 예전 목록(Std·Library·Progress·Dash)은 BaseBranch · BaseColor · Settings · Manual 복사본을 '남의 파일'로 봐 되돌림이 멈췄음 */
 const isGen = (f) => GEN.some((r) => r.test(f));
 let prevSha = "";
 const verifyBack = () => {
@@ -74,9 +145,18 @@ const hardBack = () => {
   console.error("abort 실패 → 범위 확인(가지 파일 + 산출물뿐) 뒤 reset --hard HEAD: " + (r.status === 0 ? "됨" : "실패 — " + lastLine(r)));
   return r.status === 0;
 };
+/* abort 가 '병합이 안 건드린 만든 파일의 변경'에 막혔을 때: 스테이지 안 된 변경이 전부 만든 파일이면 그것만 HEAD로 되돌리고 abort 다시(261213 Dash not uptodate 사고) */
+const retryAbort = () => {
+  const un = git(R, ["diff", "--name-only"]).stdout.split("\n").filter(Boolean);
+  if (!un.length || !un.every(isGen)) return false;
+  for (let i = 0; i < un.length; i += 40) git(R, ["checkout", "--", ...un.slice(i, i + 40)]);
+  const a2 = git(R, ["merge", "--abort"]);
+  console.error("abort 실패 → 만든 파일 " + un.length + "개 변경만 되돌리고 다시 abort: " + (a2.status === 0 ? "됨" : "실패 — " + lastLine(a2)));
+  return a2.status === 0;
+};
 const fail = (msg, abort) => {
   console.error("STOP " + msg);
-  if (abort) { const a = git(R, ["merge", "--abort"]); console.error("병합 되돌림: " + (a.status === 0 ? "됨(cal-std 는 병합 전 그대로)" : "실패 — " + lastLine(a))); if (a.status !== 0) hardBack(); verifyBack(); }
+  if (abort) { const a = git(R, ["merge", "--abort"]); console.error("병합 되돌림: " + (a.status === 0 ? "됨(cal-std 는 병합 전 그대로)" : "실패 — " + lastLine(a))); if (a.status !== 0 && !retryAbort()) hardBack(); verifyBack(); }
   process.exit(2);
 };
 process.on("uncaughtException", (e) => { console.error("STOP 예상 못 한 오류: " + (e && e.message)); try { git(R, ["merge", "--abort"]); } catch (x) {} verifyBack(); process.exit(2); });
@@ -95,6 +175,7 @@ if (git(R, ["merge-base", "--is-ancestor", branch, "HEAD"]).status === 0) { cons
 
 // 만든 파일(=병합 때 우리 쪽을 두고 다시 만듦) 판별: .gitattributes 와 같은 목록
 
+merging = true;
 const m = git(R, ["merge", "--no-commit", "--no-ff", "-X", "ignore-cr-at-eol", branch]);
 const unmerged = git(R, ["diff", "--name-only", "--diff-filter=U"]).stdout.split("\n").filter(Boolean);
 const real = unmerged.filter((f) => !isGen(f));
@@ -104,18 +185,6 @@ for (const f of unmerged) { // 만든 파일의 충돌(한쪽 삭제 등): 우�
   if (git(R, ["checkout", "--ours", "--", f]).status === 0) git(R, ["add", "--", f]); else git(R, ["rm", "-q", "-f", "--", f]);
 }
 
-const steps = [
-  ["조립(assemble --write)", ["tools/menus/assemble.cjs", "--write"]],
-  ["Std 다시 만들기", ["tools/parts-check.cjs", "--std", "--write"]],
-  ["gen-dash", ["tools/gen-dash.cjs"]],   /* 대시보드 화면 = 명세(db-specs) · gen-dash-vals에서 만든 파일 — 명세가 바뀌면 옛 예시 줄이 남으므로 table-sync 앞에서 다시 만듦(261211) */
-  ["form-sync", ["tools/form-sync.cjs"]],   /* 공용 폼 부품 → 표 원본 복사(261212 빠져 있던 단계) */
-  ["frame-sync", ["tools/frame-sync.cjs"]],
-  ["table-sync", ["tools/table-sync.cjs"]],
-  ["dash-sync", ["tools/dash-sync.cjs"]],
-  ["gen-settings", ["tools/gen-settings.cjs"]],   /* 설정 화면 생성(261212 빠져 있던 단계) */
-  ["Std 다시 만들기(뒤)", ["tools/parts-check.cjs", "--std", "--write"]],   /* 261212: Std 복사본이 읽는 원본(Settings.dc.html · frame-sync 뒤의 틀 영역)이 위 단계에서 바뀌므로, 그 뒤에 한 번 더 — 없으면 menu-base-1 · icon-bell 병합이 마지막 검사에서 어긋남으로 실패 */
-  ["build-app", ["tools/build-app.cjs"]],
-];
 for (const [name, a] of steps) {
   const r = node(R, a);
   if (r.status !== 0 && !/parts-check/.test(a[0])) fail(name + " 실패: " + lastLine(r), true);
@@ -134,6 +203,13 @@ console.log("검사: " + pcl);
 const sl = node(R, ["tools/slots-check.cjs"]);   // 보조창 슬롯(pv · btns · send) 명세 형식 · 쓰는 곳 표 대조
 if (sl.status !== 0) fail("slots-check 걸림: " + (sl.stdout || "").split("\n").filter((x) => /✗|^\s{6}/.test(x)).slice(0, 6).join(" | "), true);
 console.log("검사: " + lastLine(sl));
+for (const [nm, f] of [["엔진 이름표", "tools/engine-api-check.cjs"], ["메서드 겹침", "tools/dup-methods-check.cjs"], ["뽑은 조각 같음", "tools/extract-same-check.cjs"], ["부품 생성기 ↔ 산출물", "tools/parts/gen-p-check.cjs"], ["받침 계산 사본", "tools/josa-copy-check.cjs"], ["학생 상태 판정 = 서버 식", "tools/stu-state-check.cjs"], ["조립 조각 빠짐", "tools/parts/frag-check.cjs"]]) {   /* 261213 대표 작업: 이름표 · 같은 이름 메서드 · 뽑은 부품 조각 · 생성기만 고치고 C-P* 산출물을 안 만든 판 · 선언했는데 조립 안 된 조각 — 걸리면 병합 멈춤 */
+  if (!fs.existsSync(path.join(R, f))) fail(nm + " 검사 파일 없음: " + f + " (지우거나 옮겼으면 merge-in 검사 목록도 같이)", true); const r = node(R, [f]);   /* 없으면 조용히 넘기지 않음(대표 작업 261213 ⑤) */
+  if (r.status !== 0) fail(nm + " 걸림: " + ((r.stderr || "") + (r.stdout || "")).split("\n").filter((x) => /✗/.test(x)).slice(0, 4).join(" | "), true);
+  console.log("검사: " + lastLine(r)); }
+const sk = node(R, ["tools/spec-keys-check.cjs"]);   // 명세(SPEC) 칸 이름 등록표 대조(261212 블록 조립 8단계) — 지금은 경고만(대표가 켜라 하면 fail 로)
+if (sk.status !== 0) console.log("경고: spec-keys-check 등록 안 된 명세 칸 — 새 칸이면 node tools/spec-keys-check.cjs --learn 뒤 영역-부품정리 2-3장에 한 줄 · " + (sk.stdout || "").split("\n").filter((x) => /✗/.test(x)).slice(0, 3).join(" | "));
+else console.log("검사: " + lastLine(sk));
 
 /* 소스와 생성물 일치 검사(261212): 위 단계를 한 번 더 돌려 생성물이 그대로인지. 달라지면 = 결과가 불안정(단계 순서 · 동시에 다른 곳이 같은 파일을 씀) → 병합을 되돌림 */
 {
@@ -163,7 +239,11 @@ git(R, ["add", "-A", "docs", "project", "tools"]);
 }
 const c = git(R, ["commit", "-q", "-m", "병합: " + branch + "\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"]);
 if (c.status !== 0) fail("커밋 실패: " + lastLine(c), true);
+merging = false;
 const end = git(R, ["rev-parse", "--short", "HEAD"]).stdout.trim();
 const dirty = git(R, ["status", "--porcelain"]).stdout.split("\n").filter(Boolean).length;
+const LOCKS = (Date.now() - TL) / 1000; release(); unregQ();   /* 261213 병합 속도: 커밋이 끝났으니 잠금 · 큐 자리를 먼저 놓음 — 아래 보기 산출물(추적 안 함, 약 20초)은 다음 차례 병합과 같이 돌아도 됨(git 상태 · 검사와 무관, 마지막에 만든 것이 남음) */
+if (fs.existsSync(path.join(R, "tools/ignored-out.cjs"))) { const io = node(R, ["tools/ignored-out.cjs"]); if (io.status !== 0) console.error("경고: 보기 산출물(docs/range · editor · parts) 못 만듦 — " + lastLine(io)); }   /* 추적 안 하는 보기 산출물은 병합으로 안 오므로 메인 폴더에서 만듦(5192 /parts/, 261213) — git 상태는 안 바뀜 */
 console.log("병합됨: " + branch + " → cal-std " + prev + " → " + end + " (push 없음, dirty " + dirty + ")");
+console.log("시간: 잠금 " + Math.round(LOCKS) + "초 · 전체 " + Math.round((Date.now() - T0) / 1000) + "초(기다림 포함)");
 console.log("다음: 5192 는 그대로 새 화면을 보여 줌. 자기 정리(worktree · 병합된 가지 · 시험 폴더)를 하세요.");

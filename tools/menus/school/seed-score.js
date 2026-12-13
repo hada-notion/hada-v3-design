@@ -4,6 +4,6 @@ var G = {}, SYr = SY;
 [['홍지민',1,[['2', '1', '3'], ['1', '2', '3']]], ['김서연',2, [['3', '4', '2'], ['2', '3', '2']]], ['윤서진',4, [['4', '5', '3'], ['3', '4', '4']]], ['정예린',8, [['1', '2', '1'], ['2', '1', '1']]]].forEach(function (s) {
   NM('학생', s[0]);
   var key = 'demo-stu-' + s[1];
-  s[2].forEach(function (g, ri) { ['국어', '영어', '수학'].forEach(function (sub, si) { if (!(ri === 1 && s[0] === '정예린' && si === 2)) G[key + '|' + SYr + '|' + (ri + 1) + '|' + sub] = g[si]; }); });
+  s[2].forEach(function (g, ri) { ['문학', '영어1', '공통수학'].forEach(function (sub, si) { if (!(ri === 1 && s[0] === '정예린' && si === 2)) G[key + '|' + SYr + '|' + (ri + 1) + '|' + sub] = g[si]; }); });
 });
 LS.setItem('hada-v3-exgrade', JSON.stringify(G));

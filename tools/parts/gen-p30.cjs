@@ -81,7 +81,7 @@ const c01 = card("01", "읽기 블록 종류 — 마크다운 → 화면", "앱 
   ]), true);
 
 // ── 02 문서 목차 넓은/좁은
-const MD2 = ["# 학원 서버 납품 지침 (예시)", "", "본문 첫 줄입니다.", "", "## 0. 준비물", "- 원장 구글 계정", "", "## 1. 서버 만들기", "1. 프로젝트를 만듭니다.", "", "### 1-1. 코드 올리기", "- 저장소를 가져옵니다.", "", "## 2. 구글 로그인 앱", "- 앱 이름은 학원 이름.", "", "### 2-1. 앱 게시", "- 상태가 프로덕션 단계인지 봅니다."].join("\n");
+const MD2 = ["# 학원 서버 납품 지침 (예시)", "", "본문 첫 줄입니다.", "", "## 0. 준비물", "- 원장 구글 계정", "", "## 1. 서버 생성", "1. 프로젝트를 만듭니다.", "", "### 1-1. 코드 업로드", "- 저장소를 가져옵니다.", "", "## 2. 구글 로그인 앱", "- 앱 이름은 학원 이름.", "", "### 2-1. 앱 게시", "- 상태가 프로덕션 단계인지 봅니다."].join("\n");
 const B2 = mdBlocks(MD2), T2 = tocList(B2);
 const AT = 3; // 현재 절(눌러서 고른 것) = 1-1이 아니라 세 번째 항목
 const tocBtn = (t, i, o) => `<span style="padding:${o.pv}px 0 ${o.pv}px ${t.lv === 3 ? 12 : 0}px;font-size:13px;line-height:1.5;color:${i === AT ? ACC : "#2E2D29"};font-weight:${i === AT ? 700 : 500}">${t.text}</span>`;
@@ -101,7 +101,7 @@ const roomRows = [
 const c02 = card("02", "문서 목차 — 넓은 꼴 · 좁은 꼴 · 현재 절", "읽기 화면 글 칸 옆(넓을 때) 또는 글 맨 위(좁을 때). 글의 2단(##) · 3단(###) 제목으로 만듦. 1단(#)은 목차에 안 넣음.",
   "글 칸이 넓으면 오른쪽에 붙박이 220(스크롤해도 안 움직임), 좁으면 제목 바로 아래 상자로 바뀜. 항목을 누르면 그 제목으로 부드럽게 스크롤하고 그 항목만 강조색 · 굵게. 제목이 둘 미만이면 목차를 그리지 않음.",
   `<div style="display:flex;gap:16px;align-items:flex-start;margin-top:4px">${st("넓은 꼴 — 오른쪽 붙박이 220", wideFrame, 1040)}${st("좁은 꼴 — 제목 아래 상자", narrowFrame, 600)}</div>` +
-  `<div style="display:flex;gap:24px;align-items:flex-start">${st("어느 꼴이 되나(글 칸 너비 = 창 - 메뉴 - 채팅)", tbl(["창 · 메뉴 · 채팅", "계산", "글 칸", "목차"], roomRows, [260, 190, 70, 130]))}<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">${st("항목 글꼴", `<div style="display:flex;gap:28px;font-size:13px;line-height:1.5"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:${G}">평소</span><span style="font-weight:500;color:#2E2D29">1. 서버 만들기</span><span style="font-weight:500;color:#2E2D29;padding-left:12px">1-1. 코드 올리기</span></div><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:${G}">현재 절(누른 것)</span><span style="font-weight:700;color:${ACC}">1. 서버 만들기</span><span style="font-weight:700;color:${ACC};padding-left:12px">1-1. 코드 올리기</span></div></div>`)}</div></div>` + ul([
+  `<div style="display:flex;gap:24px;align-items:flex-start">${st("어느 꼴이 되나(글 칸 너비 = 창 - 메뉴 - 채팅)", tbl(["창 · 메뉴 · 채팅", "계산", "글 칸", "목차"], roomRows, [260, 190, 70, 130]))}<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">${st("항목 글꼴", `<div style="display:flex;gap:28px;font-size:13px;line-height:1.5"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:${G}">평소</span><span style="font-weight:500;color:#2E2D29">1. 서버 생성</span><span style="font-weight:500;color:#2E2D29;padding-left:12px">1-1. 코드 업로드</span></div><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:${G}">현재 절(누른 것)</span><span style="font-weight:700;color:${ACC}">1. 서버 생성</span><span style="font-weight:700;color:${ACC};padding-left:12px">1-1. 코드 업로드</span></div></div>`)}</div></div>` + ul([
     "붙박이 기준 = 글 칸이 1060 이상이고 제목이 둘 이상. 그 미만이면 위 상자. 채팅을 펼치거나 메뉴를 펼치면 글 칸이 줄어 자동으로 바뀜.",
     "붙박이: 폭 220 · 왼쪽 선 1px #EFEEEB · 안쪽 왼쪽 16 · 머리 \"이 문서 목차\"(12px 500 #6B6962) · 항목 위아래 5 · 3단 제목은 12 들여씀. 위 상자: 안쪽 10 14 · 모서리 8 · 테두리 1px #EFEEEB · 머리 \"목차\" · 항목 위아래 3.",
     "현재 절 표시는 눌렀을 때만 바뀜(스크롤 따라 바뀌는 건 아님). 문서를 바꾸면 표시가 지워짐.",
@@ -149,7 +149,7 @@ const c05 = card("05", "원본 · 쓰는 곳", "저장소 hada-notion/hada-v3-de
   ], [90, 520, 960])}${tbl(["부품", "쓰는 곳", "비고"], [
     ["글 블록 모양(MDS) · mdBlocks · mdToc · mdHtml · mdIndex", "앱 매뉴얼 화면(Manual.dc.html은 실행 때 글을 읽어 그림) · 로그인 전 배포 매뉴얼 읽기(docs/index.html)", "tools/parts/md-blocks.js 한 파일 — 화면에는 내용을 적지 않음"],
     ["문서 목차(넓은 · 좁은)", "앱 매뉴얼 화면 글 칸", "tools/gen-manual-vals.js manVals() — 글 칸 1060 기준"],
-    ["큰 메뉴 매뉴얼 · 하위 4개", "사이드 메뉴 · 상단 메뉴 편집", "tools/parts/p21-menu.json · apply-p21.cjs"],
+    ["큰 메뉴 매뉴얼 · 하위 4개", "사이드 메뉴 · 상단 메뉴 편집", "tools/parts/p21-menu.json"],
     ["준비 중 · 읽는 중 · 못 읽음 카드", "앱 매뉴얼 화면 글 칸", "gen-manual.cjs 본문 stOn 칸"],
     ["목차 표(갈래 · 매뉴얼 · 파일 · 보는 사람)", "docs/manual/README.md — 앱이 실행 때 읽음", "새 매뉴얼은 파일을 두고 표에 한 줄 더함"],
   ], [380, 520, 670])}</div>` + note("예시 글(새 학원 시작하기 · 하다학원 · example.com)은 모양을 보여 주려고 만든 것. 앱의 실제 매뉴얼은 docs/manual/ 의 파일들."), true);

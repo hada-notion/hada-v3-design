@@ -1,0 +1,44 @@
+{
+ "note": "엔진 공개 메서드 이름표(대표 261213 직접 그린 곳 교체 19): 엔진 밖(모바일 tools/mobile.js의 E 어댑터)이 엔진 화면 comp에서 직접 부르는 이름은 여기 적힌 것만. 이름을 바꾸거나 지우려면 이 표와 부르는 쪽을 같이 고친다. 검사: node tools/engine-api-check.cjs",
+ "callers": [
+  "tools/mobile.js"
+ ],
+ "names": {
+  "rows": "표 줄 목록(명세 rows)",
+  "rowKey": "줄 열쇠",
+  "stuData": "학생 줄(학생 표)",
+  "stC": "상태 → 색",
+  "setState": "상태 바꾸기(그리기)",
+  "renderVals": "화면 값 한 벌",
+  "optChip": "옵션 값 → 칩 색",
+  "enrState": "수강 상태",
+  "stuEnrSt": "수강 한 건 상태(학생 표 stu-block — 공용 enrState + 휴원 stuPz)",
+  "attSt": "출결 상태 목록(출결 화면)",
+  "attCkSet": "출결 체크 쓰기(출결 화면)",
+  "attData": "출결 줄(출결 화면)",
+  "attDay": "그날 수업(출결 · 수업 · 보강)",
+  "ttL": "시간표 줄(출결 · 클래스 · 관 홈)",
+  "SPEC": "화면 명세",
+  "PS": "plain 화면 명세",
+  "OPTPAL": "색 팔레트",
+  "COLS": "열 명세",
+  "AT": "열 이름 목록",
+  "attrText": "줄 · 열 → 보이는 글",
+  "ENR": "수강 줄",
+  "josa": "조사 한 곳 josa(낱말, 받침 있을 때, 없을 때)(core 06-js · 모바일 PC 안내 시트)",
+  "frSubOrder": "하위 메뉴 숨김 · 순서(틀 Full · 설정 › 메뉴를 따름, 모바일 메뉴)"
+ },
+ "hooks": {
+  "note": "빌드 때 이름으로 잡는 엔진 메서드(대표 261213 분담표 15 · 16). 덧붙임 부품이 이 이름을 부르거나 빌드 도구가 이 이름으로 글을 찾는다 — 이름을 바꾸면 options.json · 부르는 쪽 · 이 표를 같이. 검사가 매니페스트마다 덧붙임 부품과 선언(wrap · period · src)이 맞는지 본다.",
+  "SPEC0": {
+   "def": "tools/std/plain-block.js",
+   "decl": "options.json wrap(SPEC → SPEC0)",
+   "use": "덧붙임 부품의 감싸는 SPEC()이 this.SPEC0()을 부름 — 그 매니페스트는 wrap 또는 period가 켜져 있어야 함"
+  },
+  "stuData0": {
+   "def": "tools/menus/students/stu-block.js",
+   "decl": "options.json src(stuData0 → srcData0 · srcData00)",
+   "use": "예시 학생 원본. 빌드 도구는 tools/stu-seed.cjs 로만 읽음(Screens를 글자로 자르지 않음)"
+  }
+ }
+}

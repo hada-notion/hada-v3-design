@@ -1,4 +1,9 @@
 node_modules/
+# 만들어지는 폴더(261213 추적 해제): tools/parts/build-viewer.cjs · tools/build-app.cjs가 만듦
+docs/parts/p/
+docs/parts/index.html
+docs/range/
+docs/editor/
 *.png
 *.tmp
 probe-*.html

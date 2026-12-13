@@ -1,0 +1,23 @@
+{
+ "note": "조립 화면에서 일부러 같은 이름 메서드를 덮는 곳(허용 목록) — tools/dup-methods-check.cjs가 읽음. 엔진 기본 훅을 화면 부품이 덮는 경우만 적는다. 새로 더할 땐 왜 덮는지 why에 한 줄.",
+ "screens": {
+  "Dash.dc.html": ["renderVals"],
+  "HomeCalStd.dc.html": ["schData"],
+  "PermStd.dc.html": ["plAdd"],
+  "ConsultStd.dc.html": ["optGroup"],
+  "Library.dc.html": ["optGroup"],
+  "TextbookStd.dc.html": ["optGroup"],
+  "ProgramStd.dc.html": ["optGroup"],
+  "Progress.dc.html": ["optGroup"]
+ },
+ "why": {
+  "Dash.dc.html renderVals": "틀 Full 기본 renderVals를 대시 render(dash-render.js)가 덮음",
+  "HomeCalStd.dc.html schData": "엔진 기본 schData를 홈 캘린더가 덮음",
+  "PermStd.dc.html plAdd": "일반 표 줄 더하기를 권한 화면이 덮음",
+  "ConsultStd.dc.html optGroup": "엔진 빈 훅 optGroup을 상담이 채움",
+  "Library.dc.html optGroup": "엔진 빈 훅 optGroup을 과목 목록 부품(menus/library/subj-pick.cjs)이 채움 — 과목을 영역별로 묶어 보임",
+  "TextbookStd.dc.html optGroup": "엔진 빈 훅 optGroup을 과목 목록 부품(subj-pick.cjs)이 채움",
+  "ProgramStd.dc.html optGroup": "엔진 빈 훅 optGroup을 과목 목록 부품(subj-pick.cjs)이 채움",
+  "Progress.dc.html optGroup": "엔진 빈 훅 optGroup을 과목 목록 부품(subj-pick.cjs)이 채움 — 진도 영역별 묶음이 optSubjInfo를 씀"
+ }
+}

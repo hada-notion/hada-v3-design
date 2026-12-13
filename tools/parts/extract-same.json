@@ -1,0 +1,4 @@
+{
+ "note": "코어(또는 다른 원본)에서 글자 그대로 뽑은 부품 조각 동기 검사(대표 작업 261213). 한 원본으로 묶지 못한 조각만 여기 올린다 — 어긋나면 rebuild가 멈춤. 검사: node tools/extract-same-check.cjs. 코어에서 부품을 뽑는 세션은 묶거나(▼부품 표지 + 원본 경로) 여기 등록한다. 261213: lkBtns는 ▼부품:lk-btns(원본 tools/parts/lk-btns.html)로 묶어 목록에서 뺌 — 지금 0개.",
+ "items": []
+}

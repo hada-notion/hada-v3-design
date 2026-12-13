@@ -1,0 +1,14 @@
+{
+ "note": "SendsStd 화면 소스 = 값만(제목 · 처음 메뉴 · 비울 자리 · 데이터 블록 부품 목록 이름). 조립기 tools/std/build-std.cjs · 선언 tools/menus/parts/core/options.json",
+ "title": "발송 기록 — 표준 표 페이지",
+ "menu": [
+  8,
+  4
+ ],
+ "slots": {
+  "보조창-위": "none",
+  "보조창-아래": "none",
+  "표-일괄": "none"
+ },
+ "domain": "sends"
+}

@@ -2,33 +2,6 @@
   "v": 3,
   "attachments": {},
   "boards": {
-    "Prototype.dc.html": {
-      "h": 1080,
-      "is_interactive": true,
-      "page": "prototype",
-      "title": "0 프로토타입 · 기본 틀 (C-S03 복사본)",
-      "w": 1920,
-      "x": 720,
-      "y": 0
-    },
-    "Attendance.dc.html": {
-      "h": 1080,
-      "is_interactive": true,
-      "page": "common-screens",
-      "title": "C-S07 · 공용 체크 타임라인 (예시: 출결)",
-      "w": 1920,
-      "x": 12000,
-      "y": 0
-    },
-    "AuxFlow.dc.html": {
-      "h": 1080,
-      "is_interactive": true,
-      "page": "archive",
-      "title": "보조창 이동·머리 상태",
-      "w": 1920,
-      "x": 4000,
-      "y": 0
-    },
     "C-P01-login-parts.dc.html": {
       "h": 2500,
       "is_interactive": true,
@@ -96,7 +69,7 @@
       "h": 1340,
       "is_interactive": true,
       "page": "common-parts",
-      "title": "C-P11 · 글쓰기 부품",
+      "title": "C-P11 · 글 작성 부품",
       "w": 1920,
       "x": 20000,
       "y": 3477
@@ -218,15 +191,6 @@
       "x": 14000,
       "y": 0
     },
-    "Login.dc.html": {
-      "h": 900,
-      "is_interactive": true,
-      "page": "archive",
-      "title": "로그인·학원 선택(나누기 전 원본)",
-      "w": 1920,
-      "x": 14000,
-      "y": 0
-    },
     "Main.dc.html": {
       "h": 1760,
       "is_interactive": true,
@@ -234,69 +198,6 @@
       "title": "C-P00 · 기본 값 - 색·글자·간격",
       "w": 1280,
       "x": 0,
-      "y": 0
-    },
-    "Notice.dc.html": {
-      "h": 1080,
-      "is_interactive": true,
-      "page": "archive",
-      "title": "공지 목록(시안 A)",
-      "w": 1920,
-      "x": 2000,
-      "y": 0
-    },
-    "NoticeNew.dc.html": {
-      "h": 1080,
-      "is_interactive": true,
-      "page": "common-screens",
-      "title": "C-S06 · 공용 피드 (예시: 공지 목록)",
-      "w": 1920,
-      "x": 10000,
-      "y": 0
-    },
-    "NoticeWrite.dc.html": {
-      "h": 1080,
-      "is_interactive": true,
-      "page": "common-screens",
-      "title": "C-S11 · 공용 글쓰기 (예시: 공지 글쓰기)",
-      "w": 1920,
-      "x": 20000,
-      "y": 0
-    },
-    "P01.dc.html": {
-      "h": 1080,
-      "is_interactive": true,
-      "page": "archive",
-      "title": "학생 목록 P01",
-      "w": 1920,
-      "x": 12000,
-      "y": 0
-    },
-    "Print.dc.html": {
-      "h": 1080,
-      "is_interactive": true,
-      "page": "common-screens",
-      "title": "C-S12 · 인쇄 미리보기",
-      "w": 1920,
-      "x": 22000,
-      "y": 0
-    },
-    "Sched.dc.html": {
-      "h": 1080,
-      "is_interactive": true,
-      "page": "common-screens",
-      "title": "C-S05 · 공용 캘린더 (예시: 일정)",
-      "w": 1920,
-      "x": 8000,
-      "y": 0
-    },
-    "SchedNew.dc.html": {
-      "h": 1080,
-      "is_interactive": true,
-      "page": "archive",
-      "title": "일정(새 판)",
-      "w": 1920,
-      "x": 10000,
       "y": 0
     },
     "Screens.dc.html": {
@@ -324,15 +225,6 @@
       "title": "C-P0B · 모달·팝오버 부품 - 확인·입력·메뉴·토스트 (빈 화면·불러오기·오류·권한은 C-P13)",
       "w": 1920,
       "x": 2720,
-      "y": 0
-    },
-    "Stats.dc.html": {
-      "h": 1080,
-      "is_interactive": true,
-      "page": "common-screens",
-      "title": "C-S09 · 공용 차트 (예시: 학생 현황)",
-      "w": 1920,
-      "x": 16000,
       "y": 0
     },
     "Tools.dc.html": {
@@ -438,14 +330,8 @@
     "C-S02-academy.dc.html",
     "Full.dc.html",
     "Screens.dc.html",
-    "Sched.dc.html",
-    "NoticeNew.dc.html",
-    "Attendance.dc.html",
     "Library.dc.html",
-    "Stats.dc.html",
     "C-S10-record.dc.html",
-    "NoticeWrite.dc.html",
-    "Print.dc.html",
     "C-S13-states.dc.html",
     "C-P01-login-parts.dc.html",
     "Components.dc.html",
@@ -466,14 +352,8 @@
     "C-P12-print-parts.dc.html",
     "C-P13-states-parts.dc.html",
     "WorkParts2.dc.html",
-    "Notice.dc.html",
-    "AuxFlow.dc.html",
-    "SchedNew.dc.html",
-    "P01.dc.html",
-    "Login.dc.html",
     "C-P03c-frame-parts.dc.html",
-    "C-P03d-chat-parts.dc.html",
-    "Prototype.dc.html"
+    "C-P03d-chat-parts.dc.html"
   ],
   "pages": [
     {

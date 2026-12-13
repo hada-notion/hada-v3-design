@@ -10,13 +10,25 @@
     const src = { leave: { t: '휴가 신청', unit: '건', rows: (data) => this.lvRows(data), cols: [{ n: '직원', k: 'text', get: (o) => o.직원 }, { n: '종류', k: 'opt', get: (o) => o.종류 }, { n: '상태', k: 'opt', get: (o) => o.상태 }, { n: '일수', k: 'num', u: '일', get: (o) => o.일수 }, { n: '시작', k: 'text', get: (o) => o.시작 }, { n: '기간', k: 'text', get: (o) => o.기간 }, { n: '결재자', k: 'text', get: (o) => o.결재자 }, { n: '오늘', k: 'opt', get: (o) => o.오늘 }, { n: '이번주', k: 'opt', get: (o) => o.이번주 }, { n: '이번달', k: 'opt', get: (o) => o.이번달 }],
       line: { t: '{직원}', s: '{기간} · {일수}일', b: '{종류}', dot: '#C9831A', bBg: '#FBEFD7', bInk: '#8A4A0B' } } };
     const cnt = (where) => Object.assign({ src: 'leave', agg: 'count' }, where ? { where } : {});
-    return { periods: [], grid: { gap: 16, cardH: 300 }, months: 6, groups: [], tabL: '대시보드', unit: '건', src,
-      kpi: [{ t: '오늘 휴가', span: 6, u: '명', drill: true, now: cnt({ 오늘: '오늘 휴가' }), sub: '승인된 휴가' },
+    return { periods: [], grid: { gap: 16, cardH: 300 }, months: 6, groups: [], tabL: '현황', unit: '건', src,
+      kpi: [{ t: '오늘 휴가', u: '명', drill: true, now: cnt({ 오늘: '오늘 휴가' }), sub: '승인된 휴가' },
         { t: '결재 대기', u: '건', ink: '#8A4A0B', drill: true, now: cnt({ 상태: '신청' }), sub: '승인 · 반려를 기다림', subZero: '대기 중인 신청이 없습니다' },
+        { t: '이번 주 휴가', u: '건', drill: true, now: cnt({ 이번주: '이번 주' }), sub: '승인된 휴가' },
         { t: '이번 달 휴가', u: '일', drill: true, now: { src: 'leave', where: { 이번달: '이번 달' }, agg: 'sum', col: '일수' }, sub: '승인된 휴가 일수' }],
       cards: [
         { id: 'l1', type: 'list', grp: 0, span: 4, t: '결재 대기', sub: '{n}건 · 오래된 순', max: 8, src: 'leave', where: { 상태: '신청' }, sort: ['시작'], none: '결재를 기다리는 신청이 없습니다' },
-        { id: 'wk2', type: 'cal', grp: 0, span: 4, t: '이번 주 휴가', sub: '승인된 휴가 · 이번 주', view: '주간', src: ['휴가'], max: 4, go: [10, 1], none: '이번 주 휴가가 없습니다' },
+        { id: 'wk2', type: 'cal', grp: 0, span: 4, t: '이번 주 휴가', sub: '승인된 휴가 · 이번 주', view: '주간', src: ['휴가'], max: 4, go: ['직원', '휴가'], none: '이번 주 휴가가 없습니다' },
         { id: 'c1', grp: 0, span: 2, u: '일', t: '직원별 휴가 일수', sub: '일 · 승인', x: '직원', src: 'leave', where: { 상태: '승인' }, kinds: ['hbar', 'bar'], kind: 'hbar', pts: { x: '직원', w: '일수' } },
         { id: 'c2', grp: 0, span: 2, u: '일', t: '종류별 휴가 일수', sub: '일 · 승인', x: '종류', src: 'leave', where: { 상태: '승인' }, kinds: ['pie', 'hbar'], kind: 'pie', pts: { x: '종류', w: '일수' } }] }; }
-  SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(); s.stChips = { vals: ['신청', '승인', '반려'], now: ['신청', '승인'], view: '신청', label: '상태' }; s.chartTab = '대시보드'; s.noAll = true; s.dash = this.lvDash(); return (this._spX = s); }
+  // ── 일수 = 서버 계산 칸(읽기 전용) — 줄마다 lvDays(shift-rule.js) 하나로 다시 셈(손으로 넣은 값 · 예시 값은 쓰지 않음) ──
+  lvK() { const K = {}; this.PS().cols.forEach((c) => { K[c.name] = c.key; }); return K; }
+  plPost(r) { const K = this.lvK(); if (!K['일수'] || r.draft) return r; return Object.assign({}, r, { [K['일수']]: String(this.lvDays(r[K['직원']], r[K['종류']], r[K['시작일']], r[K['끝일']])) }); }
+  // ── 결재(서버 칸: 상태 · 결재자 · 결재한 때 · 반려 사유): 신청 줄 보조창에 승인 · 반려 단추. 반려는 사유를 꼭 받음. 되돌리기 = 알림의 되돌리기 ──
+  lvNow() { const d = new Date(), f = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + f(d.getMonth() + 1) + '-' + f(d.getDate()); }
+  lvDecide(r, to, why) { const K = this.lvK(), key = this.rowKey(r), before = JSON.parse(JSON.stringify(this.state.lx || {})), LX = JSON.parse(JSON.stringify(this.state.lx || {}));
+    LX.mv = Object.assign({}, LX.mv || {}, { [key]: to }); LX.ed = Object.assign({}, LX.ed || {}); LX.ed[key] = Object.assign({ name: r.name }, LX.ed[key] || {}, { [K['결재한 때']]: this.lvNow(), [K['반려 사유']]: to === '반려' ? why : '' });
+    this.setState({ lx: LX }); this.notice(String(r[K['직원']] || r.name || '') + ' ' + String(r[K['종류']] || '휴가') + ' 신청을 ' + (to === '승인' ? '승인했습니다' : '반려했습니다'), before); return { ok: 1, fail: [] }; }
+  plBtns(r) { if (r.status !== '신청') return []; const K = this.lvK(), who = String(r[K['직원']] || ''), body = String(r[K['종류']] || '') + ' · ' + String(r[K['시작일']] || '') + (r[K['끝일']] && r[K['끝일']] !== r[K['시작일']] ? ' ~ ' + r[K['끝일']] : '') + ' · ' + String(r[K['일수']] || 0) + '일' + (r[K['사유']] ? ' · 사유 ' + r[K['사유']] : '');
+    return [{ id: 'lvOk', t: '승인', confirm: () => ({ title: '휴가 승인', whoT: '직원', who: [who], bodyT: '신청', body, lnT: '이 일이 일으키는 것', lines: [{ t: '상태가 승인으로 바뀌고 결재한 때가 오늘로 남습니다' }, { t: '그 기간이 직원 근무 탭 · 캘린더에서 휴가(비활성)로 보입니다' }], okT: '승인', resultT: (X) => (X.ok ? '승인함' : '승인하지 못함'), ok: () => this.lvDecide(r, '승인', '') }) },
+      { id: 'lvNo', t: '반려', confirm: (v) => { const why = String((v && v.why) || '').trim(); return { title: '휴가 반려', whoT: '직원', who: [who], bodyT: '신청', body, fields: [{ id: 'why', label: '반려 사유 (필수)', kind: 'text', v: '' }], okOff: !why ? '반려 사유를 적어 주세요' : '', lnT: '이 일이 일으키는 것', lines: [{ t: '상태가 반려로 바뀌고 반려 사유 · 결재한 때가 남습니다' }], okT: '반려', resultT: (X) => (X.ok ? '반려함' : '반려하지 못함'), ok: () => this.lvDecide(r, '반려', why) }; } }]; }
+  SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(); s.stChips = { vals: ['신청', '승인', '반려'], now: ['신청', '승인'], view: '신청', label: '상태' }; s.chartTab = '현황'; s.noAll = true; s.dash = this.lvDash(); return (this._spX = s); }

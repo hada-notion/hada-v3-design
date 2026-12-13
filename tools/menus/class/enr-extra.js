@@ -1,83 +1,188 @@
-  // ── 수강관리 덧붙임: 줄 원본 = 등록 공용 저장(hada-v3-enr · 학생 보조창 등록 탭과 클래스 재원 명단이 같은 것을 읽음). 고치기 · 복제 · 삭제 · 추가는 이 화면 판(lx)에 얹혔다가 알림(notice) 때 공용 저장으로 옮겨짐 ──
-  //   줄 = 등록 한 건(학생 × 클래스 × 기간). 이름 칸 = 학생. 칸 키: c0 클래스 · c1 등록일 · c2 종료일 · c3 보류 · c4 보류 시작일 · c5 재개일(보류를 켜면 시작일 = 오늘, 풀면 재개일 = 오늘 — 학생 수강 이력 타임라인이 읽음) · c6 수강 시간(계산, 읽기만). 상태는 날짜로 저절로(보류 켬 → 보류 · 시작일 비움/오늘 뒤 → 예정 · 종료일 지남 → 종료)
+  // ── 수강학생 덧붙임: 줄 원본 = 등록 공용 저장(hada-v3-enr · 학생 보조창 수강 탭과 클래스 재원 명단이 같은 것을 읽음). 수정 · 복제 · 삭제 · 추가는 이 화면 판(lx)에 얹혔다가 알림(notice) 때 공용 저장으로 옮겨짐 ──
+  //   줄 = 등록 한 건(학생 × 클래스 × 기간). 이름 칸 = 학생. 칸 키: c0 클래스 · c1 수강 시작일 · c2 수강 종료일(저장 열쇠 '퇴원일') · c3 수강 시간(계산, 읽기만) · c4 수강 종료 사유(저장 열쇠 '퇴원 사유'). 상태는 날짜로 저절로(시작일 비움/오늘 뒤 → 예정 · 수강 종료일 지남 → 수강 종료). 수강 줄에는 보류가 없음(서버 판 68 — 보류는 학생 '등록 보류'만, 수강은 휴원 enrollment_pauses)
   //   줄 열쇠 x.slots = 이 등록이 다니는 시간표 줄(저장 이름 enrollment_slots) — 비면 클래스 모든 시간. 클래스는 저장에 열쇠(clsK0)로, 화면에는 지금 이름(clsNm)으로
-  enrSt2(s, e, hold) { const T = this.today(); if (hold) return '보류'; if (!s || s > T) return '예정'; if (e && e < T) return '종료'; return '수강 중'; }
   enrStore() { let X = {}; try { X = JSON.parse(localStorage.getItem('hada-v3-enr') || '{}') || {}; } catch (e) { X = {}; } return X; }
   enrSlotsOf(cls) { const k0 = this.clsK0(cls || ''); return this.ttL().filter((x) => x.cls === k0 && !(x.to && x.to < this.today())); }
   enrSlotText(r) { const L = this.enrSlotsOf(r.c0), sel = (r.slots || []).map((x) => x.timetable_id), got = L.filter((x) => sel.includes(x.k)), lab = (x) => x.day + ' ' + x.s;
     if (!L.length) return ''; return got.length ? got.map(lab).join(' · ') : '클래스 모든 시간(' + L.map(lab).join(' · ') + ')'; }
   plOpts(a) {
     if (a === '클래스') return Object.values(this.clsNames());
-    if (a === '보류') return ['켬'];
+    if (a === '수강 종료 사유') return this.optNames('수강 종료 사유');   /* 닫힌 목록 withdraw_reason의 사용 중인 값만(판 67) */
     if (a !== '학생') return null;
     let add = []; try { const o = JSON.parse(localStorage.getItem('hada-v3-screen-stu') || 'null'); add = (((o || {}).s || {}).lx || {}).add || []; } catch (e) { add = []; }
     return add.map((x) => String(x.name || '').trim()).concat(((this.enrStore().lx || {}).bx || []).map((a) => (a.f || {})['학생'])).filter(Boolean).filter((x, i, L) => L.indexOf(x) === i);
   }
   srcData0() {
-    const X = (this.enrStore().lx || {}), ED = X.ed || {}, del = X.del || {}, end = X.end || {}, R = (X.bx || []);
-    return R.map((a) => { const o = ED[a.name], f = Object.assign({}, a.f || {}, (o && o.f) || {}); if (end[a.name]) f['종료일'] = end[a.name]; return { k0: a.name, f }; }).filter((r) => !del[r.k0])
-      .map((r) => ({ k0: r.k0, name: r.f['학생'] || '', status: this.enrSt2(r.f['등록일'], r.f['종료일'], r.f['보류'] === '켬'), x: { slots: Array.isArray(r.f.enrollment_slots) ? r.f.enrollment_slots : [] }, f: { '클래스': r.f['클래스'] ? this.clsNm(r.f['클래스']) : '', '등록일': r.f['등록일'] || '', '종료일': r.f['종료일'] || '', '보류': r.f['보류'] || '', '보류 시작일': r.f['보류 시작일'] || '', '재개일': r.f['재개일'] || '' } }));
+    return this.enrAll({ all: true })   /* 공용 수강 줄 조립(card-lib, 261213 다른 눈) — 편집 화면이라 학생 · 클래스가 빈 줄도 */
+      .map((r) => ({ k0: r.k0, name: r.f['학생'] || '', status: this.enrState(r.s, r.e, r.pz), x: { slots: Array.isArray(r.f.enrollment_slots) ? r.f.enrollment_slots : [] }, f: { '클래스': r.f['클래스'] ? this.clsNm(r.f['클래스']) : '', '수강 시작일': r.f['수강 시작일'] || '', '수강 종료일': r.f['퇴원일'] || '', '수강 종료 사유': r.f['퇴원일'] ? (r.f['퇴원 사유'] || '') : '' } }));
   }
-  plPost(r) { const q = Object.assign({}, r, { status: this.enrSt2(r.c1, r.c2, r.c3 === '켬') }); q.c6 = this.enrSlotText(q); q.wait = q.status === '예정' && !r.c1; if (q.wait) q.c6 = '대기' + (q.c6 ? ' · ' + q.c6 : ''); return q; }
-  // 줄 메뉴: 종료하기(오늘이 마지막 수업 날) · 보류 두기/풀기 · 수강 시간 고르기(클래스 시간표 줄 켜기/끄기, 모두 켜짐이면 '클래스 모든 시간')
+  plColX(a) { if (a !== '수강 종료 사유') return null; let ro = '원장'; try { ro = window.hadaRole ? window.hadaRole.role() : ((localStorage.getItem('hada-v3-role') || '').trim() || '원장'); } catch (x) { ro = '원장'; } return Object.assign({ edX: (r) => (r && r.c2 ? true : '수강 종료일이 있어야 수강 종료 사유를 고를 수 있습니다') }, ro === '강사' || ro === '조교' ? { hide: true } : {}); }   /* 강사·조교에게는 기본 숨김(판 67 hideFor) · 수강 종료일이 없으면 읽기(서버가 '수강 종료일이 있을 때만'으로 거절) */
+  plPost(r) { const q = Object.assign({}, r, { status: this.enrState(r.c1, r.c2, this.enrPauseList(r)) }); q.c3 = this.enrSlotText(q); if (!q.c2) q.c4 = '';   /* 수강 종료 사유는 수강 종료일이 있을 때만(판 67) — 수강 종료일을 비우면 사유도 같이 비움 */ q.wait = q.status === '예정' && !r.c1; if (q.wait) q.c3 = '대기' + (q.c3 ? ' · ' + q.c3 : ''); return q; }
+  // 줄 메뉴: 수강 종료(오늘이 마지막 수업 날) · 수강 시간 고르기(클래스 시간표 줄 켜기/끄기, 모두 켜짐이면 '클래스 모든 시간')
   plRowMenu(r, go) {
-    const stp = (e) => { if (e && e.stopPropagation) e.stopPropagation(); }, L = [], live = r.status === '수강 중' || r.status === '예정';
+    const stp = (e) => { if (e && e.stopPropagation) e.stopPropagation(); }, L = [], live = r.status === '수강 중' || r.status === '예정' || r.status === this.ENR().pause;
     const setR = (patch, msg) => this.enrPatch(r, patch, msg);
-    if (r.wait) { const cp = this.enrCap(r.c0), full = cp && cp.cap && cp.n >= cp.cap; L.push({ label: '등록하기', sub: full ? '정원이 찼습니다(' + cp.n + '/' + cp.cap + '명)' : '오늘부터 수강 시작', d: 'M5 12l5 5L20 7', pick: (e) => { stp(e); if (full) { this.flash('정원이 찼습니다 — 자리가 나면 등록하세요'); return; } setR({ c1: this.today() }, r.name + ' · 오늘 등록했습니다(수강 중)'); } }); }
-    else if (r.status === '예정' || r.status === '수강 중') L.push({ label: '대기로 두기', sub: '등록일을 비워 자리 날 때까지 기다림', d: 'M12 8v4l3 3M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0', pick: (e) => { stp(e); setR({ c1: '' }, r.name + ' · 대기로 뒀습니다(등록일 비움)'); } });
-    if (live) L.push({ label: '종료하기', sub: '오늘이 마지막 수업 날', d: 'M5 12h14M12 5l7 7-7 7', pick: (e) => { stp(e); setR({ c2: this.today() }, r.name + ' · 종료일을 오늘로 정했습니다'); } });
-    if (r.status !== '종료') L.push({ label: r.c3 === '켬' ? '보류 풀기' : '보류로 두기', sub: '', d: 'M10 4H6v16h4zM18 4h-4v16h4z', pick: (e) => { stp(e); setR(r.c3 === '켬' ? { c3: '', c5: this.today() } : { c3: '켬', c4: this.today(), c5: '' }, r.name + (r.c3 === '켬' ? ' · 등록 보류를 풀었습니다' : ' · 등록 보류로 두었습니다')); } });
-    if (r.status !== '종료') this.enrSlotsOf(r.c0).forEach((x, i, A) => { const sel = (r.slots || []).map((s) => s.timetable_id), cur = sel.length ? sel : A.map((a) => a.k), on = cur.includes(x.k);
+    if (r.wait) { const cp = this.enrCap(r.c0), full = cp && cp.cap && cp.n >= cp.cap; L.push({ label: '수강 시작', sub: full ? '정원이 찼습니다(' + cp.n + '/' + cp.cap + '명)' : '오늘부터 수강 시작', d: 'M5 12l5 5L20 7', pick: (e) => { stp(e); if (full) { this.flash('정원이 찼습니다 — 자리가 나면 등록하세요'); return; } setR({ c1: this.today() }, r.name + ' · 오늘 수강등록했습니다(수강 중)'); } }); }
+    else if (r.status === '예정' || r.status === '수강 중') L.push({ label: '대기로 두기', sub: '수강 시작일을 비워 자리 날 때까지 기다림', d: 'M12 8v4l3 3M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0', pick: (e) => { stp(e); setR({ c1: '' }, r.name + ' · 대기로 뒀습니다(수강 시작일 비움)'); } });
+    if (live) L.push({ label: this.ENR().end, sub: '오늘이 마지막 수업 날', d: 'M5 12h14M12 5l7 7-7 7', pick: (e) => { stp(e); setR({ c2: this.today() }, r.name + ' · 수강 종료일을 오늘로 정했습니다'); } });
+    if (r.status !== this.ENR().end) this.enrSlotsOf(r.c0).forEach((x, i, A) => { const sel = (r.slots || []).map((s) => s.timetable_id), cur = sel.length ? sel : A.map((a) => a.k), on = cur.includes(x.k);
       L.push({ label: (on ? '수강 시간 빼기 · ' : '수강 시간 넣기 · ') + x.day + ' ' + x.s + '–' + x.e, sub: (x.room || ''), d: 'M12 8v4l3 3M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0', pick: (e) => { stp(e);
-        const nx = on ? cur.filter((k) => k !== x.k) : cur.concat([x.k]); if (!nx.length) { this.flash('수강 시간은 하나 이상 남겨야 합니다'); return; }
+        const nx = on ? cur.filter((k) => k !== x.k) : cur.concat([x.k]); if (!nx.length) { this.flash('마지막 수강 시간을 빼면 클래스의 모든 시간으로 바뀝니다 — 하나 이상 남겨 주세요'); return; }
         setR({ slots: nx.length === A.length ? [] : nx.map((k) => ({ timetable_id: k, valid_from: '', valid_to: '' })) }, r.name + ' · 수강 시간을 ' + (nx.length === A.length ? '클래스 모든 시간' : nx.length + '개') + '으로 정했습니다'); } }); });
     return L.map((m) => Object.assign({ sep: false, ink: '#1F1E1B' }, m));
   }
   // ── 클래스 정원·수강료(클래스 화면이 공용 저장 hada-v3-clscap에 남김: { 클래스 열쇠: { cap, fee, n(수강 중 수) } }) ──
   enrCap(cls) { let o = {}; try { o = JSON.parse(localStorage.getItem('hada-v3-clscap') || '{}') || {}; } catch (e) { o = {}; } return o[this.clsK0(cls || '')] || null; }
   // ── 등록을 공용 저장 hada-v3-enrrows에 남김(일정 통합 출처, 캘린더용 · 줄이 변할 때만 씀) ──
-  //   { v:1, L:[{ id(줄 열쇠), who(학생), cls(클래스 지금 이름), s(등록일 YYYY.MM.DD · 대기면 ''), e(종료일 · 없으면 ''), st(수강 중 · 예정 · 보류 · 종료), wait(대기면 1) }] } · 새로 만드는 중인 줄은 뺌
+  //   { v:1, L:[{ id(줄 열쇠), who(학생), cls(클래스 지금 이름), s(수강 시작일 YYYY.MM.DD · 대기면 ''), e(수강 종료일 · 없으면 ''), st(수강 중 · 예정 · 수강 종료), wait(대기면 1) }] } · 새로 만드는 중인 줄은 뺌
   plMirror(D) {
     if (typeof localStorage === 'undefined') return; const dd = (v) => String(v || '').replace(/[-\/]/g, '.');
-    const L = (D || []).filter((r) => r && !r.draft && r.name && r.c0).map((r) => ({ id: String(this.rowKey(r)), who: String(r.name), cls: String(r.c0), s: dd(r.c1), e: dd(r.c2), st: r.status, wait: r.status === '예정' && !r.c1 ? 1 : 0, hs: dd(r.c4), hr: dd(r.c5) }));
+    const L = (D || []).filter((r) => r && !r.draft && r.name && r.c0).map((r) => ({ id: String(this.rowKey(r)), who: String(r.name), cls: String(r.c0), s: dd(r.c1), e: dd(r.c2), st: r.status, wait: r.status === '예정' && !r.c1 ? 1 : 0 }));
     const j = JSON.stringify({ v: 1, L }); if (j === this._enrMirJ) return; this._enrMirJ = j;
     try { if (localStorage.getItem('hada-v3-enrrows') !== j) localStorage.setItem('hada-v3-enrrows', j); } catch (e) {} }
   // ── 보조창 정보 = 기본 정보 + '이 등록이 일으키는 것'(영향 미리보기: 정원 · 학생 상태 · 출결 명단 · 수강료 첫 달) ──
   //   plBlocks는 plain-block의 것과 같은 기본 정보 + 영향 구역(공용 기능 요구: 보조창 '영향 미리보기' 블록이 생기면 이 구역을 그리로)
   enrImpact(r) {
-    const T = this.today(), cp = this.enrCap(r.c0), rows = [], fmt = (x) => String(x || '').replace(/-/g, '.'), hold = r.c3 === '켬';
+    const T = this.today(), cp = this.enrCap(r.c0), rows = [], fmt = (x) => String(x || '').replace(/-/g, '.');
     if (cp && cp.cap) { const after = cp.n + (r.status === '수강 중' ? 0 : 0); rows.push({ k: '정원', v: after + ' / ' + cp.cap + '명', sub: after > cp.cap ? '정원보다 ' + (after - cp.cap) + '명 많음 — 대기로 두면 자리가 날 때 등록' : (cp.cap - after) + '자리 남음' }); }
-    const st = r.wait ? '대기 — 등록일을 정하면 시작합니다' : hold ? '보류 — 보류를 풀 때까지 출결 명단에서 빠집니다' : r.status === '예정' ? '등록일(' + fmt(r.c1) + ')부터 출결 명단에 들어갑니다' : r.status === '종료' ? fmt(r.c2) + ' 이후 출결 명단에서 빠졌습니다' : '지금 출결 명단에 있습니다';
+    const st = r.wait ? '대기 — 수강 시작일을 정하면 시작합니다' : r.status === this.ENR().pause ? '휴원 — 복귀일까지 출결 명단에서 빠집니다(휴원 탭)' : r.status === '예정' ? '수강 시작일(' + fmt(r.c1) + ')부터 출결 명단에 들어갑니다' : r.status === this.ENR().end ? fmt(r.c2) + ' 이후 출결 명단에서 빠졌습니다' : '지금 출결 명단에 있습니다';
     rows.push({ k: '출결 명단', v: st });
-    rows.push({ k: '학생 상태', v: r.wait || r.status === '예정' ? '신규문의(오리엔테이션) 그대로 → 등록일에 재원생' : r.status === '종료' ? '다른 수강 중 등록이 없으면 퇴원 후보로 안내' : '재원생' });
+    rows.push({ k: '학생 상태', v: r.wait || r.status === '예정' ? '신규문의(오리엔테이션) 그대로 → 수강 시작일에 재원생' : r.status === this.ENR().end ? '다른 수강 중 등록이 없으면 퇴원 후보로 안내' : '재원생' });
     if (cp && cp.fee && r.c1 && !r.wait) { const d = String(r.c1).replace(/[^0-9-]/g, '').split('-').map(Number); if (d.length === 3) { const dim = new Date(d[0], d[1], 0).getDate(), left = dim - d[2] + 1, amt = Math.round(cp.fee * left / dim / 100) * 100; rows.push({ k: '수강료 첫 달', v: d[2] === 1 ? '월 ' + Number(cp.fee).toLocaleString('ko-KR') + '원' : '약 ' + amt.toLocaleString('ko-KR') + '원', sub: d[2] === 1 ? '' : '월 ' + Number(cp.fee).toLocaleString('ko-KR') + '원을 ' + left + '/' + dim + '일 일할(담당자가 수강료에서 고침)' }); } }
     return rows; }
   // 등록 줄 한 군데 고침(되돌리기 가능) — 줄 메뉴 · 보조창 단추가 같이 씀
   enrPatch(r, patch, msg) { const S = this.state, before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), k = this.rowKey(r);
     LX.ed = Object.assign({}, LX.ed || {}, { [k]: Object.assign({}, (LX.ed || {})[k] || {}, { name: r.name }, patch) }); this.setState({ lx: LX, mm: null }); this.notice(msg, before); return { ok: 1, fail: [] }; }
-  // 보조창 단추 줄(공용 슬롯 btns): 대기 → 등록하기 · 수강 중/예정 → 종료하기. 단추 → 확인 창 → 저장
+  // 보조창 단추 줄(공용 슬롯 btns): 대기 → 수강 시작 · 수강 중/예정 → 수강 종료. 단추 → 확인 창 → 저장
   enrBtns(r) {
     const cp = this.enrCap(r.c0), full = !!(cp && cp.cap && cp.n >= cp.cap), T = this.today(), L = [];
-    if (r.wait) L.push({ id: 'reg', t: '등록하기', tone: 'primary', off: full ? '정원이 찼습니다(' + cp.n + '/' + cp.cap + '명) — 자리가 나면 등록하세요' : undefined, msg: '오늘 등록',
+    if (r.wait) L.push({ id: 'reg', t: '수강 시작', tone: 'primary', off: full ? '정원이 찼습니다(' + cp.n + '/' + cp.cap + '명) — 자리가 나면 등록하세요' : undefined, msg: '오늘 등록',
       confirm: (v) => { const day = v.day === undefined ? T : v.day;
-        return { title: '수강 등록 · ' + r.name, okT: '등록', okOff: day ? '' : '등록일을 골라 주세요', fields: [{ id: 'day', label: '등록일', kind: 'date', v: day }],
-          lnT: '이 일이 일으키는 것', lines: [{ t: (day || '').replace(/-/g, '.') + (day > T ? '부터 수강(그 전까지 예정)' : '부터 수강 중') }, { t: '출결 명단에 ' + (day > T ? '그 날부터 ' : '') + '들어갑니다' }, { t: '학생 상태: ' + (day > T ? '신규문의 → 등록일에 재원생' : '신규문의 → 재원생') }],
-          ok: (w) => this.enrPatch(r, { c1: w.day === undefined ? day : w.day }, r.name + ' · 등록했습니다') }; } });
-    if (r.status === '수강 중' || r.status === '예정') L.push({ id: 'end', t: '종료하기', tone: 'plain', msg: '종료일 오늘',
-      confirm: { title: '수강 종료', whoT: '종료할 등록', who: [r.name + ' · ' + r.c0], lnT: '이 일이 일으키는 것', lines: [{ t: '오늘(' + T.replace(/-/g, '.') + ')이 마지막 수업 날' }, { t: '내일부터 출결 명단에서 빠집니다' }, { t: '다른 수강 중 등록이 없으면 퇴원 후보로 안내' }], warn: '이미 쌓인 출결·수강료 기록은 그대로 남습니다', okT: '종료', ok: () => this.enrPatch(r, { c2: T }, r.name + ' · 종료일을 오늘로 정했습니다') } });
+        return { title: '수강등록 · ' + r.name, okT: '수강등록', okOff: day ? '' : '수강 시작일을 골라 주세요', fields: [{ id: 'day', label: '수강 시작일', kind: 'date', pair: 'pair-start → 수강 종료일', src: 'input', v: day }],
+          lnT: '이 일이 일으키는 것', lines: [{ t: (day || '').replace(/-/g, '.') + (day > T ? '부터 수강(그 전까지 예정)' : '부터 수강 중') }, { t: '출결 명단에 ' + (day > T ? '그 날부터 ' : '') + '들어갑니다' }, { t: '학생 상태: ' + (day > T ? '신규문의 → 수강 시작일에 재원생' : '신규문의 → 재원생') }],
+          ok: (w) => this.enrPatch(r, { c1: w.day === undefined ? day : w.day }, r.name + ' · 수강등록했습니다') }; } });
+    if (r.status === '수강 중' || r.status === '예정' || r.status === this.ENR().pause) L.push({ id: 'end', t: this.ENR().end, tone: 'plain', msg: '수강 종료일 오늘',
+      confirm: { title: this.ENR().end, whoT: '종료할 수강', who: [r.name + ' · ' + r.c0], lnT: '이 일이 일으키는 것', lines: [{ t: '오늘(' + T.replace(/-/g, '.') + ')이 마지막 수업 날' }, { t: '내일부터 출결 명단에서 빠집니다' }, { t: '다른 수강 중 등록이 없으면 퇴원 후보로 안내' }], warn: '이미 쌓인 출결·수강료 기록은 그대로 남습니다', okT: this.ENR().end, ok: () => this.enrPatch(r, { c2: T }, r.name + ' · 수강 종료일을 오늘로 정했습니다') } });
     return L; }
-  plBlocks(r, c) { const P = this.SPEC(), TC = (P.tabs.find((x) => x.status === r.status) || {}).cols || P.cols;
-    return { secs: this.asSecs([{ title: '기본 정보', rows: TC.filter((col) => col.name !== P.tn).map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 0),
-      pv: { t: '이 등록이 일으키는 것', lines: this.enrImpact(r).map((x) => ({ t: x.k + ' · ' + x.v, s: x.sub })), note: '저장 전에 바뀌는 것을 미리 보여 줍니다' }, btns: this.enrBtns(r) }; }
+  // ── 수강학생 개별 페이지(대표 261212 "등록은 반드시 개별 페이지"): 탭 = 내용 구분. 공용 plain-block이 aside.page = plPage()를 읽음(page 선언 — 개별 페이지 틀 4장). 보조창은 '정보' 한 탭 그대로(축약판).
+  //   지금 있는 자료로 채우는 탭: 정보 · 수업 시간 · 휴원 · 이력. 출석 · 진도/학습 · 수강료 탭은 그 자료의 원본(출결 · 진도 · 수강료 화면)이 이 화면에 없어 서버 연결 뒤에 더함(기획 플로우 4-5). 탭 안 줄을 누르면 그 줄의 자세히(detail)가 열림.
+  plPage() { const TB = ['정보', '수업 시간', '휴원', '진도/학습', '수강료', '이력']; return { tabs: TB, head: (r, c) => ({ info: [r.status].concat((this.SPEC().cols || []).slice(0, 2).map((x) => r[x.key]).filter(Boolean)), actions: TB[Math.min((c && c.dtab) || 0, TB.length - 1)] === '수강료' ? this.enrFeeActs(r) : [] }), blocks: (r, c, tab) => (tab === '정보' ? this.plBlocks(r, c) : { secs: null }), em: (r, c, tab) => (tab === '수업 시간' ? this.enrSlotEm(r) : tab === '휴원' ? this.enrPauseEm(r) : tab === '진도/학습' ? this.enrProgEm(r) : tab === '수강료' ? this.enrFeeEm(r) : tab === '이력' ? this.enrHistEm(r) : null) }; }
+  enrDot(s) { return String(s || '').replace(/-/g, '.'); }
+  enrPal(n) { return this.optClr(n) || ['#EFEEEB', '#4A4842']; }
+  // 수업 시간 = 이 수강이 다니는 시간표 줄(수강 시간이 비면 클래스 모든 시간) + 줄마다 앞으로 수업 날짜 3개
+  enrSlotEm(r) {
+    const L = this.enrSlotsOf(r.c0), sel = (r.slots || []).map((x) => x.timetable_id), all = !sel.length, D = ['일', '월', '화', '수', '목', '금', '토'], T = this.today(), pk = this.rowKey(r);
+    const next = (x) => { const di = D.indexOf(x.day); if (di < 0) return []; const o = [], d = new Date(T + 'T00:00:00'); for (let i = 0; i < 60 && o.length < 3; i++) { if (d.getDay() === di) { const s = d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0'); if (!x.to || s.replace(/\./g, '-') <= String(x.to).replace(/\./g, '-')) o.push(s); } d.setDate(d.getDate() + 1); } return o; };
+    const rows = L.map((x) => ({ k: x.k, t: x.day + ' ' + (x.s || '') + '–' + (x.e || ''), room: x.room || '', on: all || sel.includes(x.k), nx: next(x) }));
+    return { id: 'enrslot', pk, t: '수업 시간', unit: '줄', kinds: ['list'], rows: () => rows, key: (x) => x.k, none: '이 클래스에는 아직 시간표가 없습니다', note: '수강 시간을 바꾸는 곳 = 수강학생 표의 줄 메뉴(수강 시간 고르기). 비어 있으면 클래스의 모든 시간입니다.',
+      line: (x) => { const C = x.on ? this.enrPal('초록') : this.enrPal('회색'); return { t: x.t, s: (x.room || '강의실 미정') + (x.nx.length ? ' · 다음 ' + x.nx[0].slice(5) : ''), b: x.on ? '다님' : '다니지 않음', bBg: C[0], bInk: C[1], dot: C[1] }; },
+      detail: (x) => [['클래스', r.c0], ['시간', x.t], ['강의실', x.room || '미정'], ['이 수강', x.on ? (all ? '다님(클래스 모든 시간)' : '다님(고른 시간)') : '다니지 않음'], ['앞으로 수업', x.nx.length ? x.nx.join(' · ') : '없음']], perm: { add: false, edit: false } };
+  }
+  // 휴원 = 수강 단위 기간 여러 건(서버 enrollment_pauses — 수강 줄 보류는 없음, 판 68). 휴원 추가 · 삭제 = 원장·실장(서버 답 #4), 겹침 · 거꾸로는 서버 문구 그대로 거절
+  enrCanWrite() { let ro = '원장'; try { ro = window.hadaRole ? window.hadaRole.role() : ((localStorage.getItem('hada-v3-role') || '').trim() || '원장'); } catch (e) { ro = '원장'; } return ['원장', '실장', '관리자'].indexOf(ro) >= 0; }
+  enrPauseList(r) { const k = this.rowKey(r), P = ((this.enrStore().lx || {}).pause || {})[k] || ((this.state.lx || {}).pause || {})[k] || []; return Array.isArray(P) ? P : []; }   /* 휴원 원본 = 공용 저장 hada-v3-enr lx.pause[수강 열쇠](enrAll · 학생 화면 · 클래스 재원이 같은 것을 읽음) — 옛 화면 판 lx.pause는 읽기만 */
+  enrPauseSave(r, L) { const S = this.enrStore(), X = Object.assign({}, S.lx || {}); X.pause = Object.assign({}, X.pause || {}); if (L.length) X.pause[this.rowKey(r)] = L; else delete X.pause[this.rowKey(r)]; try { localStorage.setItem('hada-v3-enr', JSON.stringify(Object.assign({}, S, { lx: X }))); } catch (e) { } this.setState({ pzRev: (this.state.pzRev || 0) + 1 }); }
+  enrPauseAddDecl(r) {
+    const T = this.today(), dd = (x) => String(x || '').replace(/\./g, '-');
+    return (v) => {
+      const from = v.from === undefined ? T : v.from, to = v.to === undefined ? '' : v.to, why = v.why === undefined ? '' : v.why, L = this.enrPauseList(r),
+        rev = from && to && to < from, ov = from && L.find((p) => dd(p.from) <= (to || '9999-12-31') && (!p.to || dd(p.to) > from));
+      return { title: '휴원 시작 · ' + r.name, okT: '휴원 시작', okOff: !from ? '시작일을 정해 주세요' : rev ? '휴원 기간이 거꾸로입니다' : ov ? '같은 수강의 휴원 기간이 겹칩니다' : '',
+        fields: [{ id: 'from', label: '휴원 시작', kind: 'date', pair: 'pair-start → 복귀 예정', src: 'input', v: from }, { id: 'to', label: '복귀 예정(비우면 미정)', kind: 'date', pair: 'pair-end', src: 'input', v: to }, { id: 'why', label: '이유(선택)', kind: 'text', v: why }],
+        lnT: '이 일이 일으키는 것', lines: [{ t: r.c0 + ' 수강은 그대로 두고 ' + this.enrDot(from) + '부터 쉽니다', dot: '#8DABE8' }, { t: to ? this.enrDot(to) + ' 복귀 — 그날부터 다시 수강' : '복귀일 미정 — 돌아오면 복귀일을 넣습니다', dot: '#8DABE8' }, { t: '휴원 중에는 이 수업 출결 명단에서 빠집니다', dot: '#C9A21A' }], resultT: '휴원을 시작했습니다',
+        ok: () => { this.enrPauseSave(r, L.concat([{ k: 'p' + Date.now().toString(36), from, to, why }])); return { ok: 1, fail: [] }; } };
+    };
+  }
+  enrPauseDelDecl(r, p) {
+    return (v) => ({ title: '휴원 삭제 · ' + r.name, okT: '삭제', okOff: '', fields: [{ id: 'why', label: '이유(선택)', kind: 'text', v: v.why === undefined ? '' : v.why }],
+      lnT: '이 일이 일으키는 것', lines: [{ t: this.enrDot(p.from) + ' ~ ' + (p.to ? this.enrDot(p.to) : '복귀 미정') + ' 휴원 줄이 휴지통으로 갑니다', dot: '#D8483A' }, { t: '휴지통에서 되살릴 수 있고 영구 삭제는 원장만 합니다', dot: '#8DABE8' }, { t: '그 기간은 다시 정상 수강으로 봅니다', dot: '#8DABE8' }], resultT: '휴원을 삭제했습니다',
+      ok: () => { this.enrPauseSave(r, this.enrPauseList(r).filter((x) => x.k !== p.k)); return { ok: 1, fail: [] }; } });
+  }
+  enrPauseEm(r) {
+    const can = this.enrCanWrite(), rows = this.enrPauseList(r).map((p) => Object.assign({}, p, { now: p.from <= this.today() && (!p.to || p.to > this.today()) }));
+    return { id: 'enrpause', pk: this.rowKey(r), t: '휴원', unit: '건', kinds: ['list'], rows: () => rows, key: (x) => x.k, none: '휴원 기록이 없습니다', note: '휴원은 아래 + 휴원 시작에서 만듭니다. 휴원 추가·삭제는 원장·실장만 합니다.',
+      line: (x) => { const C = x.now ? this.enrPal('주황') : this.enrPal('회색'); return { t: (x.from ? this.enrDot(x.from) : '시작일 미정') + ' ~ ' + (x.to ? this.enrDot(x.to) : '복귀 미정'), s: '휴원' + (x.why ? ' · ' + x.why : ''), b: x.now ? '지금 휴원 중' : '종료', bBg: C[0], bInk: C[1], dot: C[1] }; },
+      detail: (x) => [['학생', r.name], ['클래스', r.c0], ['시작', x.from ? this.enrDot(x.from) : '미정'], ['복귀', x.to ? this.enrDot(x.to) : '미정'], ['이유', x.why || '-']],
+      acts: (x) => (!can ? [] : [{ t: '휴원 삭제', go: () => this.openConfirm(this.enrPauseDelDecl(r, x), '휴원 삭제') }]),
+      add: can ? { t: '휴원 시작', confirm: this.enrPauseAddDecl(r) } : undefined, perm: { add: can, edit: false } };
+  }
+  // 진도/학습 = 이 수강(학생 × 클래스)의 진도 줄: 그 클래스의 반 교재마다 하나(서버 class_books → progresses 자동 생성, 옛 진도 값은 안 따라옴) + 이 학생만의 예외 줄. 줄을 누르면 최근 학습기록(학습기록의 나간 단원). 위치 수정·상태 바꾸기는 진도 화면(읽기 전용 탭)
+  enrProgEm(r) {
+    const P = this.cbProgRows().filter((x) => x.name === r.c0 && (!x.stu || x.stu === r.name)), g = (a, n) => this.calCol('slogstd', a, n), RC = this.calLxRows('slogstd').filter((a) => g(a, '학생') === r.name && g(a, '수업') === r.c0);   /* 학습기록 줄은 칸 이름으로(card-lib SCRC slogstd) */
+    const CL = { '진행 중': '초록', '다음': '파랑', '종료': '회색', '완료': '회색', '사용 안 함': '노랑' }, pct = (x) => Math.round((Number(x.rate) || 0) * 100) + '%';
+    const recs = (x) => RC.filter((a) => g(a, '교재') === x.book).sort((a, b) => String(g(b, '날짜')).localeCompare(String(g(a, '날짜'))));
+    return { id: 'enrprog', pk: this.rowKey(r), t: '진도/학습', unit: '건', kinds: ['list'], rows: () => P, key: (x) => x.book + '|' + (x.stu || ''), none: '이 클래스에는 반 교재가 없습니다 — 클래스의 교재 칸에서 정합니다', note: '반 교재마다 진도가 \'다음\'으로 저절로 생깁니다(이 등록 이전의 진도 값은 따라오지 않습니다). 위치 · 상태는 진도 화면에서 고칩니다.',
+      line: (x) => { const C = this.enrPal(CL[x.status] || '회색'), n = recs(x).length; return { t: x.book + (x.stu ? ' (이 학생만)' : ''), s: (x.unit ? x.unit + ' · ' : '') + pct(x) + (n ? ' · 학습기록 ' + n : ''), b: x.status, bBg: C[0], bInk: C[1], dot: C[1] }; },
+      detail: (x) => [['학생', r.name], ['클래스', r.c0], ['교재', x.book], ['상태', x.status], ['지금 위치', x.unit || '시작 전'], ['진도율', pct(x)]].concat(recs(x).slice(0, 3).map((a, i) => ['학습기록 ' + (i + 1), this.enrDot(g(a, '날짜')) + ' · ' + (g(a, '나간 단원') || '위치 없음')])), perm: { add: false, edit: false } };
+  }
+  // 이력 = 같은 학생의 수강 줄들을 날짜순으로(등록 · 종료 · 대기), 한 반을 끝내고 3일 안에 다른 반을 시작하면 '반 이동'
+  // 수강료 탭(재무 부록 B · 총괄 261212): 이 수강(학생 + 클래스)의 달별 청구 줄을 읽기만 함 — 원본은 재무 › 청구서(hada-v3-bill). 서버 연결 때 = feeMonths 줄(수강id|달). 머리 단추 = 재무 화면 이동만(발송 없음)
+  enrFeeEm(r) {
+    const mine = (x) => x.name === r.name && x.cls === r.c0, L = this.billAll().filter(mine).sort((a, b) => String(b.mon).localeCompare(String(a.mon)));   /* 청구 읽기 · 상태 이름 · 미납 = 공용 bill-lib(재무 · 홈과 같은 계산) */
+    const W = (v) => Number(v || 0).toLocaleString('ko-KR') + '원', LB = (b) => this.billStView(b.st), due = this.billUnpaidList().filter(mine).reduce((a, x) => a + this.billLeft(x), 0);
+    return { id: 'enrfee', pk: this.rowKey(r), t: '수강료', unit: '건', kinds: ['list'], rows: () => L, key: (x) => x.id || x.mon, none: '이 수강의 수강료 청구가 없습니다', note: '달별 청구를 읽는 창입니다 — 미납 ' + W(due) + ' · 원본 = 재무 › 청구서.',
+      line: (x) => { const C = this.enrPal(LB(x) === '완납' ? '초록' : LB(x) === '미납' ? '노랑' : '회색'); return { t: x.mon, s: W(x.amt) + (x.paid ? ' · 결제 ' + x.paid : ''), b: LB(x), bBg: C[0], bInk: C[1], dot: C[1] }; },
+      detail: (x) => [['달', x.mon], ['클래스', x.cls], ['청구액', W(x.amt)], ['상태', LB(x)], ['결제일', x.paid || '—']], perm: { add: false, edit: false } };
+  }
+  enrFeeActs(r) { const SF = ['원장', '실장'], go = (id, ss) => () => { if (typeof window !== 'undefined' && window.hadaGo) window.hadaGo(id, 9, ss, {}, r.name || ''); else this.flash('재무 화면에서 엽니다'); };
+    return [{ id: 'fin-fee', label: '수강료 보기', tier: 'primary', when: true, who: SF, at: 'page', go: go('feestd', 0) }, { id: 'fin-pay', label: '결제 보기', tier: 'secondary', when: true, who: SF, at: 'page', go: go('paystd', 2) }]; }
+  enrHistEm(r) {
+    const R = this.plData().filter((x) => x.name === r.name), E = [], used = {}, gap = (a, b) => Math.abs((new Date(String(b).replace(/\./g, '-')) - new Date(String(a).replace(/\./g, '-'))) / 86400000);
+    R.forEach((a, i) => { if (!a.c2 || !a.c1) return; R.forEach((b, j) => { if (i !== j && b.c1 && b.c0 !== a.c0 && !used['e' + i] && !used['s' + j] && gap(a.c2, b.c1) <= 3) { used['e' + i] = 1; used['s' + j] = 1; E.push({ k: 'mv' + i + '-' + j, at: this.enrDot(b.c1), kind: '반 이동', t: a.c0 + ' → ' + b.c0 + '(반 이동으로 보임)' }); } }); });
+    R.forEach((a, i) => { if (!a.c1) E.push({ k: 'w' + i, at: '', kind: '대기', t: a.c0 }); else if (!used['s' + i]) E.push({ k: 's' + i, at: this.enrDot(a.c1), kind: '등록', t: a.c0 }); if (a.c2 && !used['e' + i]) E.push({ k: 'e' + i, at: this.enrDot(a.c2), kind: this.ENR().end, t: a.c0 }); });
+    E.sort((x, y) => (y.at || '9999').localeCompare(x.at || '9999'));
+    const CL = { '등록': '초록', [this.ENR().end]: '회색', '반 이동': '파랑', '대기': '노랑' };
+    return { id: 'enrhist', pk: this.rowKey(r), t: '수강 이력', unit: '건', kinds: ['list'], rows: () => E, key: (x) => x.k, none: '수강 이력이 없습니다', note: '이 학생의 모든 수강 줄에서 계산합니다. 이력의 원본은 이 표(수강 시작일 · 수강 종료일)입니다.',
+      line: (x) => { const C = this.enrPal(CL[x.kind] || '회색'); return { t: x.t, s: x.at || '날짜 미정', b: x.kind, bBg: C[0], bInk: C[1], dot: C[1] }; },
+      detail: (x) => [['학생', r.name], ['종류', x.kind], ['클래스', x.t], ['날짜', x.at || '미정']], perm: { add: false, edit: false } };
+  }
+  // ── 수강학생 표 머리 `+ 추가` = 수강등록 중형 창(대표 261212 J8). 명세 addConfirm이 부름. 학생 · 클래스 · 수강 시작일 · 수강 시간 + 정원 n/m · 클래스 시간표 · 학생 기존 수업 겹침 미리보기. 저장은 ndSave와 같은 줄(lx.bx)을 씀
+  // ── 일괄 이월(대표 261212 · 구현계획 7단계): 체크한 수강 중 줄 = 지금 반을 마치고 같은 반에 새 시작일로 이어 감(옛 수강 종료일 = 새 시작일 하루 앞 · 새 수강 = 새 시작일부터). 서버는 일괄 이월이 없고 create가 1~10줄이라 10줄씩 한 묶음. 같은 반에 이미 이어진 수강이 있으면 건너뜀(서버에 중복 막이 없어 화면이 비교). 수강 시간 줄은 새 수강으로 복사
+  plBulk() { return [{ id: 'enrcarry', label: '이월', unit: '건', d: 'M5 12h14M12 5l7 7-7 7',
+    can: (r) => !r.draft && r.status === '수강 중',
+    confirm: (rows) => (v) => { const T = this.today(), st = (v && v.st) || T, B = [], prevDay = this.ttCpPrev(st);
+      const have = {}; this.plData().forEach((x) => { if (!x.draft && x.status !== this.ENR().end && ((x.c1 || '') >= st || x.status === '예정')) have[x.name + '|' + this.clsK0(x.c0)] = 1; });
+      const todo = [], skip = []; rows.forEach((r) => { if (have[r.name + '|' + this.clsK0(r.c0)]) skip.push(r); else todo.push(r); });
+      for (let i = 0; i < todo.length; i += 10) B.push(todo.slice(i, i + 10));
+      return { title: '수강 이월', okT: todo.length ? todo.length + '건 이월' : '이월', okOff: !st ? '새 시작일을 정해 주세요' : st <= T ? '새 시작일은 오늘 뒤여야 합니다' : todo.length ? undefined : '이월할 건이 없습니다 — 이미 이어진 수강입니다',
+        fields: [{ id: 'st', label: '새 시작일', kind: 'date', v: st }],
+        lnT: '이 일이 일으키는 것', lines: [{ t: todo.length + '건을 같은 반에 ' + st.replace(/-/g, '.') + '부터 이어 감' }, { t: '지금 수강은 ' + prevDay.replace(/-/g, '.') + '에 ' + this.ENR().end + '(수강 종료일 기록)', s: '출석 · 기록은 그대로' }, { t: '서버에는 10줄씩 ' + B.length + '묶음으로 저장' }].concat(skip.length ? [{ t: '이미 이어진 ' + skip.length + '건은 건너뜀', dot: '#8A4A0B' }] : []).concat(todo.slice(0, 4).map((r) => ({ t: r.name + ' · ' + this.clsNm(this.clsK0(r.c0)) }))),
+        warn: todo.length > 4 ? '위는 앞 4건만 보입니다' : '',
+        items: B.map((b, i) => ({ key: 'b' + i, name: (i * 10 + 1) + '–' + (i * 10 + b.length) + '번째 건', b })),
+        each: (it) => { const S = this.enrStore(), X = S.lx || {}; X.bx = X.bx || []; X.end = X.end || {}; let n = 0;
+          it.b.forEach((r) => { const cls = this.clsK0(r.c0); if (X.bx.some((a) => (a.f || {})['학생'] === r.name && (a.f || {})['클래스'] === cls && String((a.f || {})['수강 시작일'] || '') >= st)) return;
+            let nm = r.name + ' · ' + cls + ' · ' + st, k = 1; while (X.bx.some((a) => a.name === nm)) { k++; nm = r.name + ' · ' + cls + ' · ' + st + ' (' + k + ')'; }
+            X.bx.push({ name: nm, f: { '학생': r.name, '클래스': cls, '수강 시작일': st, '퇴원일': '', fee: '', enrollment_slots: (r.slots || []).map((s) => Object.assign({}, s, { valid_from: st, valid_to: '' })) } }); X.end[r.k0] = prevDay; n++; });
+          try { localStorage.setItem('hada-v3-enr', JSON.stringify(Object.assign({}, S, { lx: X }))); } catch (e) { return { ok: false, why: '저장하지 못했습니다' }; } return { ok: true, res: n + '건 이월' }; },
+        done: () => { this.setState({ lx: Object.assign({}, this.state.lx || {}) }); } }; } }]; }
+  ttCpPrev(st) { const a = String(st || '').split('-').map(Number); if (a.length < 3 || !a[0]) return ''; const t = new Date(a[0], a[1] - 1, a[2] - 1), p = (n) => String(n).padStart(2, '0'); return t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate()); }
+  plAddConfirm() { return { t: '수강등록', decl: this.enrAddDecl() }; }
+  enrAddDecl() {
+    const T = this.today(), hm = (t) => String(t || '').slice(0, 5), stus = () => this.stuIdx().map((x) => x.v), clss = () => Object.keys(this.clsNames());
+    return (v) => {
+      const SL = stus(), CL = clss(), stu = v.stu === undefined ? (SL[0] || '') : v.stu, cls = v.cls === undefined ? (CL[0] || '') : v.cls, cp = cls ? this.enrCap(cls) : null, full = !!(cp && cp.cap && cp.n >= cp.cap), day = v.day === undefined ? T : v.day,
+        tt = cls ? this.enrSlotsOf(cls) : [], allK = tt.map((x) => x.k), pickK = v.slots === undefined ? allK : String(v.slots).split(',').filter((k) => allK.includes(k)), sel = tt.filter((x) => pickK.includes(x.k)),
+        lab = (x) => (x.day || '') + ' ' + hm(x.s) + '–' + hm(x.e) + (x.room ? ' · ' + x.room : ''), busy = stu && cls ? this.plData().find((x) => !x.draft && x.name === stu && this.clsK0(x.c0) === cls && x.status !== this.ENR().end) : null, clash = [];
+      if (stu && cls) this.plData().filter((x) => !x.draft && x.name === stu && this.clsK0(x.c0) !== cls && x.status !== this.ENR().end).forEach((e) => this.enrSlotsOf(e.c0).forEach((y) => sel.forEach((x) => { if (y.day === x.day && hm(x.s) < hm(y.e) && hm(y.s) < hm(x.e)) clash.push(x.day + ' ' + hm(x.s) + '–' + hm(x.e) + ' · 지금 다니는 ' + this.clsNm(this.clsK0(e.c0)) + ' ' + hm(y.s) + '–' + hm(y.e) + '와 겹침'); } )));
+      const lines = [{ t: cls ? (full ? '정원이 찼습니다(' + cp.n + '/' + cp.cap + '명) — 대기로 저장, 자리가 나면 수강 시작' : '정원 ' + (cp ? cp.n : 0) + ' → ' + ((cp ? cp.n : 0) + 1) + (cp && cp.cap ? ' / ' + cp.cap + '명' : '')) : '클래스를 고르면 정원이 보입니다', dot: full ? '#D8483A' : '#2F8F5B' }]
+        .concat(sel.length ? sel.map((x) => ({ t: lab(x), s: '이 클래스 시간표', dot: '#8DABE8' })) : (cls ? [{ t: '이 클래스에는 아직 시간표가 없습니다', dot: '#C9A21A' }] : [])).concat(clash.map((t) => ({ t, dot: '#D8483A' })))
+        .concat([{ t: full ? '수강 시작일 비움 · 대기' : (day || T).replace(/-/g, '.') + '부터 수강 중' }]);
+      return { title: '수강등록', okT: full ? '대기로 저장' : '등록',
+        okOff: !stu ? '학생을 골라 주세요' : !cls ? '클래스를 골라 주세요' : busy ? stu + '은(는) 이미 ' + this.clsNm(cls) + '에 ' + busy.status + '입니다' : tt.length && !sel.length ? '수강 시간을 하나 이상 골라 주세요' : !full && !day ? '수강 시작일을 정해 주세요' : '',
+        fields: [{ id: 'stu', label: '학생', kind: 'sel', v: stu, opts: SL.map((n) => ({ v: n, t: n })) }, { id: 'cls', label: '클래스', kind: 'sel', v: cls, opts: CL.map((k) => ({ v: k, t: this.clsNm(k) })) }, { id: 'day', label: '수강 시작일', kind: 'date', v: day }]
+          .concat(tt.length > 1 ? [{ id: 'slots', label: '수강 시간(기본 전체)', kind: 'multi', v: pickK.join(','), opts: tt.map((x) => ({ v: x.k, t: lab(x) })) }] : []),
+        lnT: '이 일이 일으키는 것', lines, warn: clash.length ? '시간이 겹치는 수업이 있습니다 — 그래도 등록할 수 있습니다' : '', resultT: stu + ' · ' + (full ? '대기로 저장했습니다' : '수강등록했습니다'),
+        ok: () => { const before = JSON.parse(JSON.stringify(this.state.lx || {})), LX = JSON.parse(JSON.stringify(this.state.lx || {})); LX.bx = LX.bx || []; let nm = stu + ' · ' + cls, k = 1; while (this.plData().some((r) => r.k0 === nm) || LX.bx.some((a) => a.name === nm)) { k++; nm = stu + ' · ' + cls + ' (' + k + ')'; }
+          LX.bx.push({ name: nm, f: { '학생': stu, '클래스': cls, '수강 시작일': full ? '' : day, '퇴원일': '', fee: '', enrollment_slots: tt.length > 1 && sel.length < tt.length ? sel.map((x) => ({ timetable_id: x.k, valid_from: full ? '' : day, valid_to: '' })) : [] } });
+          this.setState({ lx: LX }); this.notice(stu + ' · ' + this.clsNm(cls) + (full ? ' 대기로 저장했습니다' : ' 등록을 저장했습니다'), before); return { ok: 1, fail: [] }; } };
+    };
+  }
+  plExtra(r) { return { pv: { t: '이 등록이 일으키는 것', lines: this.enrImpact(r).map((x) => ({ t: x.k + ' · ' + x.v, s: x.sub })), note: '저장 전에 바뀌는 것을 미리 보여 줍니다' }, btns: this.enrBtns(r) }; }   // 공용 plBlocks 훅(기본 정보는 공용이 만듦)
   enrFlush() {
     const X = this.state.lx || {}; if (!Object.keys(X.ed || {}).length && !(X.dup || []).length && !(X.add || []).length && !Object.keys(X.del || {}).length) return;
     const S = this.enrStore(), SX = S.lx || {}, seen = {}, bx = this.plData().map((r) => { let k = r.k0 || ''; if (!k || seen[k]) k = (r.name || '학생') + ' · ' + (r.c0 || '클래스') + ' · ' + Math.random().toString(36).slice(2, 6); seen[k] = 1;
-      return { name: k, f: { '학생': r.name || '', '클래스': r.c0 ? this.clsK0(r.c0) : '', '등록일': r.c1 || '', '종료일': r.c2 || '', '보류': r.c3 || '', '보류 시작일': r.c3 === '켬' && !r.c4 ? this.today() : (r.c4 || ''), '재개일': r.c3 !== '켬' && r.c4 && !r.c5 ? this.today() : (r.c3 === '켬' ? '' : (r.c5 || '')), enrollment_slots: r.slots || [] } }; });
+      return { name: k, f: { '학생': r.name || '', '클래스': r.c0 ? this.clsK0(r.c0) : '', '수강 시작일': r.c1 || '', '퇴원일': r.c2 || '', '퇴원 사유': r.c2 ? (r.c4 || '') : '', enrollment_slots: r.slots || [] } }; });
     try { localStorage.setItem('hada-v3-enr', JSON.stringify({ lx: Object.assign({}, SX, { bx, ed: {}, del: {}, end: {}, dup: [] }) })); } catch (e) {}
     this.setState({ lx: Object.assign({}, X, { ed: {}, dup: [], add: [], del: {} }) });
   }
-  notice(t, undo, ms) {
-    this.enrFlush();
-    if (undo) { this._undo = this._undo || []; this._undo.push({ lx: undo }); this._redo = []; }   /* 공용 엔진 notice와 같이 Ctrl+Z 목록에 */
-    this.setState({ nt: { t, undo: undo || null } }); if (typeof setTimeout === 'undefined') return; clearTimeout(this._ntT); this._ntT = setTimeout(() => this.setState({ nt: null }), ms || 5000); if (this._ntT && this._ntT.unref) this._ntT.unref();
-  }
+  noticeHook() { this.enrFlush(); return null; }   // 알림 직전 대기 저장 비움(공용 notice 훅)

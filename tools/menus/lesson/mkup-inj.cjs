@@ -1,12 +1,4 @@
-// 수업 > 보강 표 덧붙임: 출결 화면(Attendance.dc.html)의 보강 계산 함수를 빌드 때 그대로 떼어 옴 — 출결 · 보강 표가 같은 목록을 씀
-// 뗄 함수: mvFmt · mkSeed (보강 필요 줄 mkNeeds는 menus/lesson/mkup-vals.js 가 출결 표 저장에서 직접 만듦 · attDay는 att-rows.js 것)
-const fs = require("fs");
-module.exports = (P) => {
-  const L = fs.readFileSync(P + "Attendance.dc.html", "utf8").split("\n"), isM = (s) => /^  [A-Za-z_$][\w$]*\(.*\{\s*(\/\/.*)?$|^  [A-Za-z_$][\w$]*\(.*\}\s*$/.test(s);
-  return ["mvFmt", "mkSeed"].map((nm) => {
-    const i = L.findIndex((s) => s.startsWith("  " + nm + "("));
-    if (i < 0) throw new Error("보강 덧붙임: 출결 화면에 " + nm + " 없음");
-    let j = i + 1; while (j < L.length && !isM(L[j]) && !/^  \/\/ /.test(L[j])) j++;
-    return L.slice(i, j).join("\n");
-  }).join("\n");
-};
+// 수업 > 보강 표 덧붙임: 보강 표가 쓰는 날짜 글 함수 mvFmt · 빈 보강 시드 mkSeed (옛 출결 화면 Attendance.dc.html 에서 떼어 와 이 파일 것으로 고정 — 이제 그 화면을 읽지 않음, 261212)
+// 보강 필요 줄 mkNeeds는 menus/lesson/mkup-vals.js 가 출결 표 저장에서 직접 만듦 · attDay는 att-rows.js 것
+const TXT = "  mvFmt() {\n    const DK = ['일', '월', '화', '수', '목', '금', '토'], D = (off) => new Date(2026, 11, 9 + off);\n    const hm = (h) => { const H = Math.floor(h + 1e-6), M = Math.round((h - H) * 60); return H + ':' + String(M).padStart(2, '0'); };\n    const dLab = (off) => { const d = D(off); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DK[d.getDay()] + ')'; };\n    const dS = (off) => DK[D(off).getDay()];\n    const lenL = (h) => { const m = Math.round(h * 60); if (m <= 0) return '0분'; const H = Math.floor(m / 60), N = m % 60; return ((H ? H + '시간' : '') + (N ? ' ' + N + '분' : '')).trim(); };\n    return { hm, dLab, dS, lenL };\n  }\n  mkSeed() {\n    return [];\n  }";
+module.exports = () => TXT;

@@ -20,6 +20,7 @@
     return { ok: ok, g: K.g, sub: sub, id: id, hash: sub ? mk(K.g, sub, id) : '' };
   }
   function routeByMenu(g, sub, id) {
+    if (g === '시작하기') return null;   /* 기준정보(시작하기) 입구는 경로 단일화 · MECE 판단에서 뺌(대표 261212) — 입구로 열린 페이지의 원래 경로 표기는 build-app ENTRY_REAL */
     var M = read(), id2 = String(id == null ? '' : id);
     for (var k in M) { var K = M[k]; if (K && K.g === g && K.rows && K.rows[id2]) { var s = K.rows[id2]; return { kind: k, g: g, sub: s, id: id2, hash: mk(g, s, id2), moved: s !== sub }; } }
     return null;
@@ -42,5 +43,84 @@
     K.rows = all; M[kind] = K;
     try { localStorage.setItem(KEY, JSON.stringify(M)); } catch (e) { /* 저장 못 하면 그대로 */ }
   }
-  window.hadaPage = { route: route, routeByMenu: routeByMenu, go: go, publish: publish };
+  /* 끼움(대표 261213 규칙 3-2 "정보가 아닌 탭은 메뉴 페이지와 같은 레이아웃"): 개별 페이지 탭 = 그 줄을 가진 메뉴 화면 그대로 + 대상 필터 한 줄.
+   *   hadaPage.embSrc(메뉴 주소 '#/큰/하위', 필터 [칸 이름, 조건, 값]) → 탭 본문 iframe 주소(그 메뉴의 앱 + ?emb=1) — 모르는 메뉴면 ''
+   *   끼운 앱(?emb=1): 틀(관 · 윗줄 · 사이드 · 채팅 · 화면 제목 줄)만 숨기고 보기 탭 · 도구 줄 · 표 · 보조창은 메뉴와 한 벌.
+   *   필터는 그 화면의 보기 탭마다 같은 규칙(사람이 필터 창에서 보고 고칠 수 있음 — 메뉴에서 거른 것과 같은 모양).
+   *   저장: 화면 저장(hada-v3-screen-*)에는 데이터(s.lx)만 합쳐 쓰고 '어디'(rs · ss · 탭 · 필터 · 보조창)는 쓰지 않음 — 메뉴 화면 상태를 오염시키지 않게. */
+  function embSrc(at, rule, tab, pd) {   /* rule = 한 줄 [칸, 조건, 값] 또는 여러 줄 [[...], [...]](모두 맞음) · tab = 끼울 보기 탭 이름(없으면 첫 탭 — 캘린더 같은 다른 레이아웃을 고를 때) · pd = 페이지 대시보드 이름(그 메뉴 현황 탭이 이 대상 몫 대시보드를 그림) */
+    try {
+      var T = window.top, R = T && T.hadaRouteOf ? T.hadaRouteOf(at) : null; if (!R || !R.id) return '';
+      return R.id + '.html?emb=1&rs=' + R.rs + '&ss=' + R.ss + '&at=' + enc(at) + '&f=' + enc(JSON.stringify(rule || [])) + (tab ? '&vt=' + enc(tab) : '') + (pd ? '&pd=' + enc(pd) : '');
+    } catch (e) { return ''; }
+  }
+  /* 거른 메뉴로 가기(대표 261213 개별 페이지 대시보드 카드): 틀 주소를 그 메뉴로 옮기고, 그 화면이 자리에 오면 보기 탭마다 같은 필터를 건다(사람이 필터 창에서 보고 지울 수 있음 — 메뉴에서 직접 거른 것과 같은 모양) */
+  var PGF = 'hada-v3-pgf';
+  function rulesOf(rule) { return !Array.isArray(rule) || !rule.length ? [] : Array.isArray(rule[0]) ? rule : [rule]; }
+  function pickTab(C, vt) { var TT = C.TL() || [], fi = function (f) { for (var j = 0; j < TT.length; j++) if (TT[j] && f(TT[j][0])) return j; return -1; }, p = vt ? fi(function (t) { return t === vt; }) : -1; if (p < 0) p = fi(function (t) { return t === '전체'; }); if (p < 0) p = fi(function (t) { return t !== '현황'; }); return p < 0 ? 0 : p; }   /* 보기 탭: 선언(vt) → '전체' → '현황'(요약판)이 아닌 첫 탭 — 상태별 탭은 숨김일 뿐이라 대상의 줄을 모두 보이게 */
+  function putRules(C, rules) { var T = Object.assign({}, C.state.cfgT || {}), n = (C.TL() || []).length || 1; for (var j = 0; j < n; j++) { var key = C.cfgKeyOf(j), base = T[key] || (C.cfgKeyBase ? T[C.cfgKeyBase(j)] : null) || {}; T[key] = Object.assign({}, base, { fl: { m: 0, rules: rules } }); } var o = { cfgT: T };
+    try { var SC = C.SPEC().stChips; if (SC && SC.vals && typeof C.keyOf === 'function') { o.scOn = Object.assign({}, C.state.scOn || {}); o.scOn[C.keyOf()] = SC.vals.slice(); } } catch (e) { /* 상태 칩 없는 화면 */ }   /* 상태 칩도 모두 켬 — 상태별은 숨김일 뿐이라 대상의 줄을 모두 보이게(완납 청구 · 보류 학생 등) */
+    C.setState(o); }
+  function goF(at, rule, tab) {
+    try { if (EMB && window.parent !== window && window.parent.hadaPageZone && window.parent.hadaPageZone(at)) return true; } catch (e) { /* 다른 출처면 아래 길 */ }   /* 개별 페이지 칩 안 대시보드 = 같은 탭의 그 칩으로(페이지를 떠나지 않음, B안) */
+    try { var T = window.top, R = T && T.hadaRouteOf ? T.hadaRouteOf(at) : null; if (!R || !R.id) return false;
+      var SI0 = Storage.prototype.setItem; SI0.call(localStorage, PGF, JSON.stringify({ id: R.id, rs: R.rs, ss: R.ss, rules: rulesOf(rule), tab: tab || '', t: Date.now() }));
+      T.location.hash = at; return true; } catch (e) { return false; }
+  }
+  function takeF() {   /* 이 화면 몫으로 남은 '거른 메뉴로 가기'가 있으면 자리(rs · ss)가 맞을 때 건다 — 10초 지나면 버림 */
+    var o = null; try { o = JSON.parse(localStorage.getItem(PGF) || 'null'); } catch (e) { o = null; } if (!o || Date.now() - o.t > 10000 || !new RegExp('/' + o.id + '\\.html$').test(location.pathname)) return;
+    var C; try { C = comp; } catch (e) { C = null; } if (!C || typeof C.TL !== 'function' || typeof C.cfgKeyOf !== 'function') return;
+    var n = 0, tick = function () { if (++n > 50) return; if (C.state.rs !== o.rs || C.state.ss !== o.ss) { setTimeout(tick, 100); return; }
+      try { localStorage.removeItem(PGF); } catch (e) { /* 그대로 */ } C.setState({ stab: pickTab(C, o.tab) }); setTimeout(function () { putRules(C, o.rules); }, 0); };
+    tick();
+  }
+  var Q = String(location.search || ''), EMB = /[?&]emb=1(&|$)/.test(Q);
+  if (EMB) {
+    var qv = function (k) { var m = Q.match(new RegExp('[?&]' + k + '=([^&]*)')); try { return m ? decodeURIComponent(m[1]) : ''; } catch (e) { return ''; } };
+    document.documentElement.setAttribute('data-emb', '1');
+    try { if (window.frameElement) window.frameElement.removeAttribute('data-ok'); } catch (e) { /* 다른 출처면 그대로 */ }   /* 같은 iframe이 다른 탭 주소로 바뀌어도 새 화면이 다 될 때까지 숨김 */
+    setTimeout(function () { try { if (window.frameElement && !window.frameElement.hasAttribute('data-ok')) window.frameElement.setAttribute('data-ok', '1'); } catch (e) { /* 그대로 */ } }, 5000);   /* 안전판: 엔진이 못 떠도 5초 뒤엔 보임(영영 빈 자리 방지) */
+    var st = document.createElement('style');
+    st.textContent = 'html[data-emb] [data-root]{grid-template-columns:0 1fr 0!important;grid-template-rows:0 auto 1fr!important;height:100vh!important;max-width:none!important;transition:none!important}'
+      + 'html[data-emb] [data-part="상단 바"],html[data-emb] [data-part="학원 칸"],html[data-emb] [data-part="사이드 칸"],html[data-emb] [data-part="채팅 칸"]{display:none!important}'   /* 틀 이름표(기본틀) */
+      + 'html[data-emb] [data-pghead]>div:first-child,html[data-emb] [data-pghead]>[data-step]{display:none!important}'
+      + 'html[data-emb] [data-pghead]{padding-top:0!important}html[data-emb] [role=tablist][data-tabl="1"]{visibility:hidden!important}';   /* 탭은 한 줄만(대표 261213 "탭이 2번 나올 필요 없어"): 끼운 화면의 보기 탭은 숨기고, 그 줄을 페이지 탭 줄과 겹쳐 도구 줄이 페이지 탭 줄 오른쪽에 오게 함(겹침 CSS = Full 개별 페이지 줄) */
+    document.head.appendChild(st);
+    var SI = Storage.prototype.setItem, mine = function (k) { return /^hada-v3-(screen-|count$|nav$)/.test(k); };
+    localStorage.setItem = function (k, v) {
+      if (!mine(String(k))) return SI.call(this, k, v);
+      if (!/^hada-v3-screen-/.test(k)) return;
+      try { var nw = JSON.parse(v), od = JSON.parse(localStorage.getItem(k) || 'null'); if (!nw || !nw.s || !('lx' in nw.s)) return; if (!od) return; od.s = od.s || {}; if (JSON.stringify(od.s.lx) === JSON.stringify(nw.s.lx)) return; od.s.lx = nw.s.lx; return SI.call(this, k, JSON.stringify(od)); } catch (e) { /* 못 합치면 쓰지 않음 */ }
+    };
+    var rs = +qv('rs'), ss = +qv('ss'), vt = qv('vt'), pd = qv('pd'), rule = null; try { rule = JSON.parse(qv('f') || 'null'); } catch (e) { rule = null; }
+    var rules = rulesOf(rule);
+    var apply = function () {
+      var C; try { C = comp; } catch (e) { C = null; } if (!C || typeof C.setState !== 'function') return;   /* comp = 화면 엔진(build-app 앞 스크립트) */
+      if (pd) { C._spec = null; C._spec1 = null; C._spX = null; }   /* 명세는 이 글보다 먼저 만들어져 캐시됨 — 페이지 대시보드(hadaPage.pd)를 읽게 다시 만듦 */
+      var tb = 0; if (typeof C.TL === 'function') { C.state.rs = rs; C.state.ss = ss; tb = pickTab(C, vt); }
+      C.setState({ rs: rs, ss: ss, stab: tb, aside: false, none: true, pg: false, row: null, tsq: '', tsOn: false });
+      /* 끼운 화면의 보조창 [확대] = 그 줄의 개별 페이지로(틀 주소를 옮김 — 탭 안에 페이지를 겹치지 않음) */
+      var at = qv('at'), set0 = C.setState.bind(C);
+      C.setState = function (o, cb) {
+        if (o && o.pg === true && at) {
+          try { var R = typeof C.rows === 'function' ? C.rows() : (typeof C.stuData === 'function' ? C.stuData() : []), i = 'row' in o ? o.row : C.state.row, key = R && R[i] && C.rowKey ? C.rowKey(R[i]) : ''; if (key) { window.top.location.hash = at + '/' + enc(key); return; } } catch (e) { /* 못 찾으면 그대로 */ }
+        }
+        return set0(o, cb);
+      };
+      if (pd || !rules.length || typeof C.cfgKeyOf !== 'function' || typeof C.TL !== 'function') { try { if (window.frameElement) window.frameElement.setAttribute('data-ok', '1'); } catch (e) { /* 그대로 */ } return; }   /* 페이지 대시보드(pd)는 화면이 규칙을 읽어 스스로 거름(hadaPage.rules) — 표 필터를 걸지 않음 */
+      setTimeout(function () {
+        putRules(C, rules);
+        setTimeout(function () { try { if (window.frameElement) window.frameElement.setAttribute('data-ok', '1'); } catch (e) { /* 다른 출처면 그대로 */ } }, 30);   /* 틀을 숨기고 필터까지 건 뒤에 보임(불러오는 동안 메뉴 틀이 비치지 않게) */
+      }, 0);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else setTimeout(apply, 0);
+  } else {
+    /* 끼움 첫 그리기 가리기(대표 작업 261213 교차 검수 — 칩을 누르면 1초쯤 앱 틀 · 거르지 않은 목록이 비침): 끼운 화면이 틀을 숨기고 필터를 건 뒤 data-ok를 달 때까지 자리만 보임. 주소(src)가 바뀌면 바로 data-ok를 떼어 옛 표시가 남지 않게 */
+    var est = document.createElement('style'); est.textContent = 'iframe[data-pgemb]:not([data-ok]){visibility:hidden}'; (document.head || document.documentElement).appendChild(est);
+    try { new MutationObserver(function (L) { L.forEach(function (m) { var t = m.target; if (t && t.tagName === 'IFRAME' && t.hasAttribute('data-pgemb') && m.attributeName === 'src') t.removeAttribute('data-ok'); }); }).observe(document.documentElement, { attributes: true, attributeFilter: ['src'], subtree: true }); } catch (e) { /* 그대로 */ }
+    var onF = function () { setTimeout(takeF, 0); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onF); else onF();
+    window.addEventListener('storage', function (e) { if (e.key === PGF && e.newValue) takeF(); });   /* 이미 불러 둔 화면 = 다른 창의 저장 알림으로 받음 */
+  }
+  window.hadaPage = { route: route, routeByMenu: routeByMenu, go: go, goF: goF, publish: publish, embSrc: embSrc, emb: EMB, pd: EMB ? pd : '', rules: EMB ? rules : [] };
 })();

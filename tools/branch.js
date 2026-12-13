@@ -44,7 +44,7 @@
     fire();
   }
   function onChange(fn) { if (typeof fn !== 'function') return function () {}; var h = function () { fn(cur()); }; window.addEventListener('hada-branch', h); return function () { window.removeEventListener('hada-branch', h); }; }
-  function go(i, g, n, id) {   /* 관 바꾸고 그 관의 큰 메뉴/메뉴(/줄)로 — 입구 주소와 같은 꼴 #/큰메뉴/메뉴?id= · id에 'sc=값' 같은 주소 글(= 포함)을 주면 그대로 ? 뒤에 붙임(예 'sc=' + encodeURIComponent('결제 대기')) */
+  function go(i, g, n, id) {   /* 관 바꾸고 그 관의 큰 메뉴/메뉴(/줄)로 — 입구 주소와 같은 꼴 #/큰메뉴/메뉴?id= · id에 'sc=값' 같은 주소 글(= 포함)을 주면 그대로 ? 뒤에 붙임(예 'sc=' + encodeURIComponent('미납')) */
     set(i);
     if (!g) return;
     var w = window.parent && window.parent !== window ? window.parent : window;

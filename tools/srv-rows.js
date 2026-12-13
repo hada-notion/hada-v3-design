@@ -1,5 +1,5 @@
-  // ── 서버 모드 표 줄(tools/srv-rows.js) — 학생(srv-stu.js) · 직원(srv-staff.js) 화면이 같이 씀 ──
-  // 입구가 서버 모드로 로그인했으면(parent.hadaSrv · parent.hadaMe) 줄을 서버 보기(slice)에서 읽고, 고치기 · 추가를 edit · create로 보낸다.
+  // ── 서버 모드 표 줄(tools/srv-rows.js) — 학생(srv-stu.js) · 직원(menus/staff/staff-extra.js) 화면이 같이 씀 ──
+  // 입구가 서버 모드로 로그인했으면(parent.hadaSrv · parent.hadaMe) 줄을 서버 보기(slice)에서 읽고, 수정 · 추가를 edit · create로 보낸다.
   // 읽은 줄은 state.srvRows · srvE(브라우저에 남기지 않음 — build-app TRANS). 서버 모드가 꺼져 있으면 원래 함수 그대로(srvWrap).
   // 창구 원본: academy-management-v3 docs/화면-창구-연결.md 0 · 5-4 · 5-5
   srvOn() { try { return !!(typeof parent !== 'undefined' && parent !== window && parent.hadaSrv && parent.hadaMe); } catch (e) { return false; } }
@@ -27,8 +27,14 @@
     const S = new Set(ids); this.setState({ srvRows: (this.state.srvRows || []).filter((x) => !S.has(x.row)) });
     return this.srvSeq([() => this.srvCall({ op: 'trash', items: ids.map((id) => ({ t, id })) })], okMsg);
   }
-  srvRows0() { if (this.state.srvRows === undefined && !this._srvL) this.srvLoad(); return this.state.srvRows || []; }
-  // 칸 고치기 여럿을 차례로: job = { c: 칸, col, val }. 화면은 먼저 바꾸고(칸 값을 바로 고쳐 그림) 서버는 뒤에서 — 거절되면 목록을 다시 읽어 되돌리고 그 문구
+  srvRows0() { if (this.state.srvRows === undefined && !this._srvL) this.srvLoad(); this.srvWatchOn(); return this.state.srvRows || []; }
+  // 실시간(읽기): 입구가 받은 바뀜 알림(parent 'hada-srv-change' · 값 없음)이 이 화면 표(srvWatch 정규식)면 목록을 다시 읽음. 내 저장이 진행 중이면 건너뜀(저장 끝에 읽음). 한 번만 달고, 바쁘면 0.4초 모아서
+  srvWatchOn() {
+    if (this._srvW || typeof parent === 'undefined' || parent === window || !this.srvWatch) return; this._srvW = 1;
+    const re = this.srvWatch(); parent.addEventListener('hada-srv-change', (e) => { const t = String(((e && e.detail) || {}).t || '');
+      if (!re.test(t) || this._srvN) return; clearTimeout(this._srvWt); this._srvWt = setTimeout(() => { if (!this._srvN && this.srvOn()) this.srvLoad(); }, 400); });
+  }
+  // 칸 수정 여럿을 차례로: job = { c: 칸, col, val }. 화면은 먼저 바꾸고(칸 값을 바로 고쳐 그림) 서버는 뒤에서 — 거절되면 목록을 다시 읽어 되돌리고 그 문구
   srvEdits(jobs, okMsg, more, after) {
     jobs.forEach((j) => { if (j.c && j.c.src) { j.old = j.c.v === undefined ? null : j.c.v; j.c.v = j.val == null ? null : String(j.val); delete j.c.text; } });
     if (jobs.length) this.setState({ srvRows: (this.state.srvRows || []).slice() });
@@ -37,7 +43,7 @@
     return this.srvSeq(steps.concat(more || []), okMsg, after);
   }
   // 서버 일 여럿을 차례로(steps = 약속을 돌려주는 함수들). 화면은 기다리지 않음: 바로 "저장했습니다", 뒤에서 차례로 보내고
-  // 앞 저장이 끝나기 전에 또 저장하면 줄을 세움(막지 않음). 거절 · 연결 문제면 목록을 다시 읽어(되돌림) 그 문구. after = 끝나면 부름(덧칠 지우기)
+  // 앞 저장이 끝나기 전에 또 저장하면 줄을 세움(막지 않음). 거절 · 연결 문제면 목록을 다시 읽어(되돌림) 그 문구. after = 끝나면 부름(덧칠 삭제)
   srvSeq(steps, okMsg, after) {
     this.notice(okMsg);
     const go = (i) => (i >= steps.length ? Promise.resolve({ ok: true }) : Promise.resolve(steps[i]()).then((r) => (r && r.ok ? go(i + 1) : r || { ok: false })));

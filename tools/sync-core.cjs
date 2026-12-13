@@ -18,4 +18,4 @@ function run(o) {
   }
   return bad;
 }
-module.exports = { run, holes, HOLE };
+module.exports = { run, holes, HOLE, fill, get };

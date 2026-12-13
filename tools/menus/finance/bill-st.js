@@ -1,2 +1,3 @@
-  // 청구 상태 이름 창구(대표 261211): 저장 값은 서버 모양 그대로 확정 · 완납, 화면 이름(결제 대기 · 결제됨)은 이 한 곳에서만 바꿈 — 수강료 feeData()와 홈 '미납 수강료' 원천이 같이 읽음
-  billStView(st) { return ({ '확정': '결제 대기', '완납': '결제됨' })[st] || st; }
+  // (billStView = 공용 tools/bill-lib.js로 옮김 261213) 청구 상태 이름 창구(대표 261211): 저장 값은 서버 모양 그대로 확정 · 완납, 화면 이름(서버 6값 중 청구 전 · 미납 · 완납, 대표 261212)은 이 한 곳에서만 바꿈 — 수강료 feeData()와 홈 '미납 수강료' 원천이 같이 읽음
+  // 수강료 줄의 화면 상태(6값): 저장 확정·완납 + 받은 돈(got) — 확정인데 받은 돈이 있으면 부분 납부, 완납인데 청구액보다 많이 받았으면 과오납(재무 부록 B 4단계). 취소는 정정·취소 단계(6)에서
+  feeStView(r) { const amt = (Number(r.fee) || 0) - (Number(r.dc) || 0), got = Number(r.got) || 0; if (r.st === '확정' && got > 0 && got < amt) return '부분 납부'; if (r.st === '확정' && got > 0 && got === amt) return '완납'; if (r.st === '확정' && got > amt) return '과오납'; if (r.st === '완납' && got > amt) return '과오납'; return this.billStView(r.st); }

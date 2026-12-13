@@ -1,6 +1,6 @@
   // ○출결 — 표준 체크 페이지(261209 공통틀표): 기본 틀 + 공용 표(처음 보기 = 체크 · 수업별 묶음) + 출결 명세. 데이터 = 예시 + 브라우저 저장(lx)
   //   규칙 = C-P18: 상태 미체크 · 출석 · 지각 · 결석 4가지, 보강은 상태가 아니라 꼬리표, 누를 때마다 그 학생 한 칸만 저장, 학부모 알림은 보내지 않음(알림톡은 담당자가 따로 누름)
-  //   고치기 = 그 반 담당 강사 · 조교(실장 읽기) — 예시는 다른 선생님 반 한 줄을 읽기 전용으로 보여 줌. 출결 줄은 여기서 만들지 않음(수업에 학생이 들어오면 생김)
+  //   수정 = 그 반 담당 강사 · 조교(실장 읽기) — 예시는 다른 선생님 반 한 줄을 읽기 전용으로 보여 줌. 출결 줄은 여기서 만들지 않음(수업에 학생이 들어오면 생김)
   SPEC() { return this._spec || (this._spec = this.dashOn({
     noun: '출결', unit: '명', tn: '학생',
     aside: { label: '출결 상세 서랍', tabs: ['정보', '이 학생 출결'], em: (r, c, tab) => (tab === '이 학생 출결' ? this.attEm(r) : null), head: (r) => ({ info: [r.lesson, r.date, r.att || '미체크'] }), blocks: (r, c) => ({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }) },
@@ -12,20 +12,20 @@
       { label: '출결', color: '#2F4FA8', empty: { how: '이 날 수업에 학생이 들어오면 출결 줄이 생깁니다', go: [{ menu: [7, 0], label: '수업 보러 가기' }] } }],
     manual: { label: '출결 매뉴얼', at: [8, 1] },
     // 서버 tables 답 그대로(서버 124b73c · 대표 확정 261209 — 예시 = 강사 · attendances, 원장 · 실장은 make · trash 가능) — 실제는 로그인한 사람마다 서버가 줌. make go는 모든 역할이 받음(goAlways)
-    perm: { make: { v: '일부', why: '생성할 수 없는 줄 — 맡은 가지가 아님 — 읽기만', go: { label: '수업에서 생성 →', menu: ['수업', '수업 일정'] } },
-      edit: { v: '일부', why: '맡은 가지가 아님 — 읽기만' }, trash: { v: '일부', why: '삭제할 수 없는 줄이에요(이미 삭제했거나 권한 없음).' }, trashKind: 'trash', cascade: ['learning_records', 'test_scores', 'homework_checks', 'routine_checks'] },
+    perm: { make: { v: '불가', why: '출결은 수업에서 생깁니다 — 수업에 학생이 들어오면 줄이 생깁니다', go: { label: '수업에서 생성 →', menu: ['수업', '수업'] } },   /* R3 출석(수업에서): 직접 생성 없음 — [+ 출결 추가] 대신 가는 곳 단추(261213 교차 검수 ⑦) */
+      edit: { v: '일부', why: '맡은 가지가 아님 — 읽기만' }, trash: { v: '일부', why: '삭제할 수 없는 줄입니다(이미 삭제했거나 권한 없음).' }, trashKind: 'trash', cascade: ['learning_records', 'test_scores', 'homework_checks', 'routine_checks'] },
     addTip: '출결은 수업에서 생깁니다', mvText: '출결은 수업에서 생깁니다', cardNote: '출결 상태 색 표지',
     rows: () => this.attData(),
     cover: (r) => (this.attSt().find((s) => s.v === r.att) || { c: (this.optClr('기본') || ['#EFEEEB', '#4A4842']) }).c.slice(0, 2),
     check: { col: '출결', none: '미체크', states: this.attSt(), bulk: { label: '전원 출석', to: '출석' }, tag: (r) => (r.mk ? '보강' : ''), memo: '메모',
       can: (r) => (r.mine === false ? '배정 반 강사 · 조교만 수정합니다(' + r.tch + ' 반)' : true),
-      when: { day: (r) => r.date, s: (r) => r.s, e: (r) => r.e, today: () => this.attDay(0) } },   /* 시간 기준(대표 261209 "지금 체크할 학생 · 놓친 것을 시간으로 빠르게") — 지금 수업 줄 = 옅은 파랑, 묶음 꼬리표 놓침 · 끝남 · 예정, 섞이면 줄마다 지남(day = YYYY.MM.DD 글자, s · e = 소수 시간 예: 13.5) */
+      when: { day: (r) => r.date, s: (r) => r.s, e: (r) => r.e, today: () => this.attDay(0) } },   /* 시간 기준(대표 261209 "지금 체크할 학생 · 놓친 것을 시간으로 빠르게") — 지금 수업 줄 = 옅은 파랑, 묶음 꼬리표 놓침 · 완료 · 예정, 섞이면 줄마다 지남(day = YYYY.MM.DD 글자, s · e = 소수 시간 예: 13.5) */
     hooks: {
       addRow: () => this.flash('출결은 여기서 생성하지 않습니다 · 수업 일정에서 학생을 추가하면 생깁니다'), newRow: () => ({}),
       endNew: (st) => { if (st) this.setState(st); }, edBuild: (r) => this.attEdBuild(r), edCommit: () => this.attEdCommit(),
       ckSet: (list, P) => this.attCkSet(list, P),   /* 체크 보기 값 넣기 — 알림 없이 한 번에 저장(저장됨 표시는 공용 표) */
       GK: () => [], relList: () => [], srcList: () => [], nwSchool: () => {}, sibL2: () => [], sibPick: () => {},
-      amBkKd: () => false, bkOpen: () => this.flash('출결은 여러 줄 한 번에 추가를 쓰지 않습니다'), bkVals: () => {}, nwVals: () => ({})
+      amBkKd: () => false, bkOpen: () => this.flash('출결은 여러 줄 한 번에 추가를 쓰지 않습니다'), nwVals: () => ({})
     },
     print: { sens: /$^/, warn: '', sub: (d) => [d.lesson, d.date, d.att || '미체크'], boxes: [['info', '기본 정보']],
       detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['수업', d.lesson], ['날짜', d.date], ['학교', d.school], ['학년', d.grade], ['출결', d.att || '미체크'], ['메모', d.memo]].map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] },

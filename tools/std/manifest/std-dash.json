@@ -1,0 +1,55 @@
+{
+ "note": "대시(홈 · 손익) 화면 소스 = 값만. 틀 원본 Full + 부품(menus/home/dash-*, std/lib-seed.js). 표 구역(▼표)은 table-sync 가 채움. 조립기 tools/std/build-std.cjs · 선언 tools/menus/parts/core/options.json (bases.Full)",
+ "base": "Full",
+ "title": "홈 · 손익",
+ "menu": [
+  1,
+  1
+ ],
+ "state": "{ per: 0, hd: {} }",
+ "vals": {
+  "tools": [],
+  "lkBtns": [],
+  "addDisp": "none"
+ },
+ "slots": {
+  "타이틀": [
+   {
+    "file": "menus/parts/title-row.html"
+   }
+  ],
+  "본문": [
+   {
+    "file": "menus/home/dash-body.html"
+   }
+  ],
+  "보조창": [
+   {
+    "gen": "menus/home/dash-aside.cjs"
+   }
+  ]
+ },
+ "css": [
+  {
+   "file": "menus/home/dash-css.html"
+  }
+ ],
+ "methods": [
+  {
+   "file": "menus/home/dash-code.js"
+  },
+  {
+   "file": "std/lib-seed.js"
+  },
+  {
+   "file": "menus/home/stu-on.js"
+  },
+  {
+   "nl": 1
+  },
+  {
+   "gen": "menus/home/dash-vals.cjs"
+  }
+ ],
+ "render": "menus/home/dash-render.js"
+}

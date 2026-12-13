@@ -1,8 +1,9 @@
   // ── 학생 화면 서버 모드(tools/srv-stu.js, build-app INJ stu) — 보기 '학생목록' ──
   // 맡는 칸: 이름 · 학교 · 학년(생년월일 계산 + 보정, 생년월일 없으면 고른 학년 기준 해) · 생년월일 · 문의 일시 · 학생번호(학생 연락처) · 보류 · 보호자 번호(어머니 · 아버지 · 기타) · 우선 연락, 상태는 서버 계산 그대로.
-  // 관은 새 학생일 때만 고름(옮기기는 서버가 따로). 기록 · 등록 탭은 여기서 다루지 않음.
+  // 관은 새 학생일 때만 고름(옮기기는 서버가 따로). 기록 · 수강 탭은 여기서 다루지 않음.
   // 서버에 없는 칸(성별 · 주소 · 형제/자매 · 문의 경로 · 희망 시작일)은 서버 모드 보조창에서 숨김.
   srvSlice() { return '학생목록'; }
+  srvWatch() { return /^(students|guardians|guardian_contacts|student_)/; }   // 실시간: 이 표들이 바뀌면 목록을 다시 읽음
   // 서버 줄 → 학생 표 줄. ex = [성별, 생년월일, 학생 연락처, 보호자 연락처, 우선 연락, 문의일, 문의 경로, 희망 시작일, 주소, 형제/자매]
   srvStu(x) {
     const C = x.cells || {}, T = (k) => this.srvT(C[k]), ds = (k) => { const y = this.srvYmd(T(k)); return y ? y.replace(/-/g, '/') : ''; }, h = C['보류'] ? C['보류'].v : false;
@@ -15,7 +16,7 @@
     return { k0: 'srv:' + x.row, sid: x.row, srv: C, st0: T('상태'), name: T('이름'), school: T('학교'), grade: T('학년'), reg: '', att: '', enr: [], regCount: 0, hold: h === true || h === 'true',
       gid, gc: G, gp, rel, pr, f: { '관': T('관') }, ex: [({ 남: '남학생', 여: '여학생' })[T('성별')] || T('성별'), ds('생년월일'), T('학생번호'), pp, pr === '기타' ? rel : pr, this.srvDt(T('문의일')), T('문의경로'), ds('희망시작일'), T('주소'), ''] };
   }
-  // 보호자 번호 · 우선 연락 고치기 → 서버 일(차례대로). 보호자가 없으면 보호자를 만들고 학생에 이음(창구 문서 5-4)
+  // 보호자 번호 · 우선 연락 수정 → 서버 일(차례대로). 보호자가 없으면 보호자를 만들고 학생에 이음(창구 문서 5-4)
   srvGpSteps(r, e, O0, ctx0) {
     const GK = this.GK(), G = r.gc || {}, gp = e.gp || {}, gp0 = O0.gp || {}, S = [], ctx = ctx0 || { gid: r.gid }, br = this.srvBrId((r.f || {})['관']);
     const call = (op) => this.srvCall(op), tx = (v) => String(v || '').trim();
@@ -97,9 +98,8 @@
         return this.srvRows0().map((x) => this.srvStu(x));
       },
       // 브라우저에만 있던 학생(시제품 때 추가 · 복제)은 서버 모드에서 빼고, 상태는 서버가 계산한 값
-      // 서버 상태 → 탭: 재원 · (다른 관) 재원 · 휴원 = 재원, 재원 아님(다니는 등록 없음) = 신규문의, 등록 보류 그대로
-      stuData(o) { const tab = (s) => (s === '등록 보류' ? s : s === '휴원' || /재원$/.test(s) && s !== '재원 아님' ? '재원' : '신규문의');
-        return o.call(this).filter((r) => r.sid || r.draft).map((r) => (r.sid && r.st0 ? Object.assign({}, r, { status: tab(r.st0) }) : r)); },
+      // 상태 = 서버 student_status 글자 그대로(7상태 — 재원 · 휴원 · 수강 예정 · 신규문의 · 등록 보류 · ‹관› 재원 · 퇴원, 대표 261213). 화면 판정(val-lib stuState)과 같은 규칙이라 탭 · 칩 · 보조창 탭이 그대로 맞음
+      stuData(o) { return o.call(this).filter((r) => r.sid || r.draft).map((r) => (r.sid && r.st0 ? Object.assign({}, r, { status: r.st0 }) : r)); },
       edBuild(o, r) { const ed = o.call(this, r); if (!r || !r.sid) return ed; delete ed.orig; ed.br = (r.f || {})['관'] || ''; ed.orig = JSON.stringify(ed); return ed; },
       // 고친 칸만 edit으로(값은 글자 또는 null, 참/거짓은 'true' · 'false')
       edCommit(o) {
@@ -108,7 +108,7 @@
         if (!this.edDirty()) { this.setState({ ed: null, nwu: null }); this.flash('변경된 것이 없습니다'); return; }
         const O0 = JSON.parse(e.orig || '{}'), C = r.srv || {}, J = [], put = (col, val) => J.push({ c: C[col], col, val }), nm = String(e.name || '').trim();
         if (nm && nm !== O0.name) put('이름', nm);
-        // 관 옮기기는 서버가 칸 고치기로 하지 않음(관 관리자 동작으로 따로) — 화면에서 미리 알림, 다른 칸은 저장
+        // 관 옮기기는 서버가 칸 수정으로 하지 않음(관 관리자 동작으로 따로) — 화면에서 미리 알림, 다른 칸은 저장
         const brMv = e.br !== O0.br;
         if (e.bd !== O0.bd) put('생년월일', this.srvYmd(e.bd));
         if (String(e.school || '').trim() !== String(O0.school || '').trim()) put('학교', String(e.school || '').trim() || null);

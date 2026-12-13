@@ -13,7 +13,7 @@ const CASES = [
   { name: '02-daily-late', q: `open=report-${id(16)}`, has: ['! 지각', '× 미제출', '오답 노트 정리'], not: ['undefined', 'NaN'] },
   { name: '03-weekly', q: `open=report-${id(21)}`, has: ['주간', '11.2 – 11.8', '출석률', '과제 이행률', '▼ 전주대비 -33%p', '반 전체', '윤서아 학생', '이번 주 기록', '! 지각'], not: ['undefined', 'NaN'] },
   { name: '04-monthly', q: `open=report-${id(27)}`, has: ['2026년 11월', '테스트 평균', '87.5', '▼ 전월대비 -0.2점', '테스트 점수', '6월', '11월', '반 평균', '과제 이행', '이달 테스트'], not: ['undefined', 'NaN'] },
-  { name: '26-program', q: `v=book&cls=${encodeURIComponent('중2 영어 클리닉')}`, has: ['프로그램 진도와 수료를 볼 수 있어요', '영어 말하기 프로그램 2단계', '11 / 12강'], not: ['undefined', 'NaN', '교재 진도와', '/ 12단원'] },
+  { name: '26-program', q: `v=book&cls=${encodeURIComponent('중2 영어 클리닉')}`, has: ['프로그램 진도와 수료를 볼 수 있습니다', '영어 말하기 프로그램 2단계', '11 / 12강'], not: ['undefined', 'NaN', '교재 진도와', '/ 12단원'] },
   { name: '27-bookrec', q: `v=bkrec&cls=${encodeURIComponent('중2 수학 A반')}&bk=${encodeURIComponent('쎈 중등 수학 2-2')}`, has: ['‹ 교재', '쎈 중등 수학 2-2', '8 / 15단원', '진행 중', '단원 목록', '8 / 15단원 마침', '2-3. 닮음의 응용', '배우는 중', '학습 13', '과제 16', '테스트 1', '2-4 단원 확인 테스트', '11월 4일 (수)', '124-129쪽', '✓ 제출'], not: ['undefined', 'NaN', '개념원리', '수료 보고서 보기', '1-1. 이등변삼각형의 성질', '4-2. 확률'], count: ['class="cv big has"><img src="data:image/svg+xml', 1] },
   { name: '27c-bookrec-rows', q: `v=bkrec&xa=1&cls=${encodeURIComponent('중2 수학 A반')}&bk=${encodeURIComponent('쎈 중등 수학 2-2')}`, has: ['단원', '범위', '상태', '그날 보고서 보기 ›', '선생님 한마디', '반 평균', '비례식 세우기', '기본 유형 6문제 모두 정답'], not: ['undefined', 'NaN'] },
   { name: '27b-bookrec-open', q: `v=bkrec&ul=1&cls=${encodeURIComponent('중2 수학 A반')}&bk=${encodeURIComponent('쎈 중등 수학 2-2')}`, has: ['8 / 15단원 마침', '1-1. 이등변삼각형의 성질', '2-3. 닮음의 응용', '배우는 중', '4-2. 확률'], not: ['undefined', 'NaN'] },
@@ -46,7 +46,7 @@ const CASES = [
   { name: '22-receipt-canceled', q: 'v=rcp&id=00000000-0000-4000-8000-00000000f004', has: ['취소된 결제', '2026-0030'], not: ['undefined'] },
   { name: '23-old-monthly', q: `t=old&open=report-${id(27)}`, has: ['테스트 점수', '87.5', '반 평균', '과제 이행', '▼ 전월대비 -0.2점'], not: ['undefined', 'NaN'] },
   { name: '24-old-cal', q: `t=old&v=cal&cls=${encodeURIComponent('중2 수학 A반')}&m=2026-10`, has: ['2026년 10월', '보강'], not: ['undefined', 'NaN'] },
-  { name: '17-gone-open', q: 'open=report-' + id(999), has: ['링크가 꺼졌습니다'], not: ['이 보고서는 볼 수 없어요'] },
+  { name: '17-gone-open', q: 'open=report-' + id(999), has: ['링크가 꺼졌습니다'], not: ['이 보고서는 볼 수 없습니다'] },
 ];
 function url(c) {
   const base = 'file:///' + PAGE.replace(/\\/g, '/');

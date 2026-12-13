@@ -1,0 +1,61 @@
+// node tools/rebuild.cjs            — 부품을 고친 뒤 화면을 전부 다시 만든다(정해진 순서 한 번에, 대표 261213 "한 명령")
+// node tools/rebuild.cjs --check    — 아무것도 쓰지 않고 같은지만 검사(어긋나면 종료 1)
+// node tools/rebuild.cjs --where <매니페스트 id>   — 그 화면이 어느 부품에서 몇 줄씩 왔는지(출처 표). id 없이 부르면 id 목록
+// 순서(틀리면 화면이 비거나 검사가 깨짐 — 그래서 이 파일이 한 곳):
+//   ① 주별 캘린더 부품 생성 ② 엔진 조각 안 부품 구역(▼부품:…) 갱신 — 원본 파일 내용을 그대로 복사 ③ assemble --write(조각 + 블록 + 틀 Full → Screens)
+//   ④ 표준 화면 다시 추가(parts-check --std --write) ⑤ 설정 · 매뉴얼 · 대시 생성기 ⑥ 표 구역 복사(table-sync) ⑦ 틀 구역 복사(frame-sync) ⑧ 앱 추가(build-app) ⑨ 보기 산출물(ignored-out → docs/range · editor · parts, 추적 안 함 — merge-in도 병합 뒤 메인 폴더에서 같은 것을 부름)
+//   끝에 같음 검사(assemble · tpl-sync · form-sync · frame-sync · table-sync · 부품 생성기 gen-p* ↔ project/C-P* · 출처 검사)를 한 번 더 돌림.
+//   부품 생성기(gen-p*)는 다시 만들기에서 돌리지 않음(산출물에 손으로 준 높이 · 손 고침이 섞여 있어) — 검사만, 고치는 법은 tools/parts/gen-p-check.cjs 머리
+const fs = require("fs"), path = require("path"), cp = require("child_process");
+const ROOT = path.join(__dirname, ".."), T = (f) => path.join(__dirname, f), argv = process.argv.slice(2);
+const MAN = T("std/manifest");
+if (argv[0] === "--where") {
+  const ids = fs.readdirSync(MAN).filter((f) => f.endsWith(".json")).map((f) => f.replace(/\.json$/, ""));
+  if (!argv[1]) { console.log("매니페스트 " + ids.length + "개:\n  " + ids.join(" ")); process.exit(0); }
+  if (!ids.includes(argv[1])) { console.error("없는 매니페스트: " + argv[1] + " (id 목록: node tools/rebuild.cjs --where)"); process.exit(1); }
+  process.exit(cp.spawnSync(process.execPath, [T("std/build-std.cjs"), "--origin", argv[1]], { stdio: "inherit" }).status || 0);
+}
+const CHECK = argv.includes("--check"); let bad = 0;
+const run = (label, file, args, soft) => { const t0 = Date.now(), r = cp.spawnSync(process.execPath, [T(file)].concat(args || []), { cwd: ROOT, encoding: "utf8" }), ok = r.status === 0;
+  console.log((ok ? "✓ " : "✗ ") + label + " (" + ((Date.now() - t0) / 1000).toFixed(1) + "초)");
+  if (!ok) { bad++; const tail = ((r.stdout || "") + (r.stderr || "")).trim().split("\n").slice(-6).join("\n"); console.log(tail.replace(/^/gm, "    ")); if (!soft) process.exit(1); } return r; };
+// ② 엔진 조각 안 부품 구역 갱신: 표지 ▼부품:<이름> 원본 <경로> · … ~ ▲부품:<이름> 사이를 원본 파일 내용으로 덮음
+function coreParts(dry) {   /* dry = 쓰지 않고 다른 곳만 셈(--check, 대표 작업 261213 ①) */
+  const CD = T("menus/parts/core/"); let n = 0;
+  /* 부품 파일 안의 표지도 같은 방법으로 먼저 채움(원본 하나: lk-btns → title-row · head-links, 대표 작업 261213 ④). 그 뒤 코어 조각 */
+  const PF = ["menus/parts/title-row.html", "parts/head-links.html", "parts/tpl/confirm-box.html"].map((x) => T(x)), FL = PF.concat(fs.readdirSync(CD).filter((x) => x.endsWith(".txt")).map((x) => CD + x));
+  for (const F of FL) { const f = path.relative(ROOT, F);
+    let s = fs.readFileSync(F, "utf8"), t = s;
+    const RE = /(?:<!--|\/\*) ▼부품:(\S+) 원본 (\S+)(?: 값 (\S+))? ·[^\n]*?(?:-->|\*\/)/g; let m; const hits = [];   /* "값 <이름>" = 같은 부품을 다른 값 이름으로(pn → recPn) 붙임 */
+    while ((m = RE.exec(s))) hits.push({ name: m[1], src: m[2], pre: m[3], end: m.index + m[0].length });
+    for (const h of hits.reverse()) {
+      const srcF = path.join(ROOT, h.src); if (!fs.existsSync(srcF)) { console.log("✗ 부품 원본 없음: " + h.src + " (" + f + ")"); bad++; process.exit(1); }
+      const raw = fs.readFileSync(srcF, "utf8").replace(/\n$/, ""), body = h.pre ? raw.split("{{pn.").join("{{" + h.pre + ".") : raw, close = t.indexOf("▲부품:" + h.name + " ", h.end) >= 0 ? t.indexOf("▲부품:" + h.name + " ", h.end) : t.indexOf("▲부품:" + h.name, h.end);
+      if (close < 0) { console.log("✗ 끝 표지 없음: ▲부품:" + h.name + " (" + f + ")"); bad++; process.exit(1); }
+      const a = t.lastIndexOf("\n", close) + 1 === 0 ? close : (t.lastIndexOf("<!--", close) >= 0 && t.lastIndexOf("<!--", close) >= h.end ? t.lastIndexOf("<!--", close) : t.lastIndexOf("/*", close));
+      const next = t.slice(0, h.end) + "\n" + body + "\n" + t.slice(a); if (next !== t) { t = next; n++; } }
+    if (t !== s && !dry) fs.writeFileSync(F, t); }
+  if (dry) { console.log((n ? "✗ " : "✓ ") + "엔진 조각 부품 구역 " + (n ? n + "곳이 원본과 다름(▼부품 원본 파일을 고친 뒤 rebuild를 안 돌림)" : "원본과 같음")); if (n) bad++; return; }
+  console.log("✓ 엔진 조각 부품 구역 " + (n ? n + "곳 갱신" : "이미 같음")); }
+if (!CHECK) {
+  run("주별 캘린더 부품", "parts/gen-cal-week-em.cjs");
+  coreParts();
+  run("엔진 조립 (조각 + 블록 + 틀 Full → Screens)", "menus/assemble.cjs", ["--write"]);
+  run("표준 화면 다시 추가", "parts-check.cjs", ["--std", "--write"]);
+  run("설정 생성", "gen-settings.cjs"); run("매뉴얼 생성", "menus/man/gen-manual.cjs"); run("대시 생성", "gen-dash.cjs");
+  run("표 구역 복사", "table-sync.cjs"); run("틀 구역 복사", "frame-sync.cjs");
+  run("앱 추가", "build-app.cjs");
+  run("부품 넘겨 보기", "ignored-out.cjs", ["--viewer-only"]);   /* docs/parts/(.gitignore) — 대표가 보는 부품 넘겨 보기 페이지, 5192 /parts/ (261213). range · editor는 build-app이 --no-viewer로 */
+}
+console.log(CHECK ? "— 같음 검사 —" : "— 마무리 검사 —");
+if (CHECK) coreParts(true);
+run("엔진 조립 같음", "menus/assemble.cjs", ["--check"], true); run("마크업 부품 같음", "tpl-sync.cjs", ["--check"], true); run("설정 폼 부품 같음", "form-sync.cjs", ["--check"], true);
+run("틀 구역 같음", "frame-sync.cjs", ["--check"], true); run("표 구역 같음", "table-sync.cjs", ["--check"], true); run("뽑은 조각 같음", "extract-same-check.cjs", [], true); run("엔진 이름표", "engine-api-check.cjs", [], true); run("표준 화면 어긋남 0", "parts-check.cjs", ["--std"], true); run("부품 생성기 ↔ 산출물 같음", "parts/gen-p-check.cjs", [], true); run("조립 조각 빠짐 없음", "parts/frag-check.cjs", [], true);   /* 261213 x: 칸 · 아무도 안 부르는 조각 = 조용히 빠짐 */
+{ const ids = fs.readdirSync(MAN).filter((f) => f.endsWith(".json")).map((f) => f.replace(/\.json$/, "")); let o = 0;
+  for (const id of ids) { const r = cp.spawnSync(process.execPath, [T("std/build-std.cjs"), "--origin", id], { encoding: "utf8" }); if (r.status) { o++; console.log("  ✗ 출처 검사 실패: " + id); } }
+  console.log((o ? "✗ " : "✓ ") + "출처 검사 " + ids.length + "개 " + (o ? o + "개 실패" : "모두 통과")); bad += o; }
+run("메서드 겹침 0", "dup-methods-check.cjs", [], true);
+run("받침 계산 사본 0", "josa-copy-check.cjs", [], true);
+run("학생 상태 판정 = 서버 식", "stu-state-check.cjs", [], true);   /* val-lib [학생상태] 사례표 + 판정 사본 0(261213) */   /* 조사 원본 = core josa(261213) */   /* 조립 화면 같은 이름 메서드(261213) */
+console.log(bad ? "✗ 문제 " + bad + "건" : "✓ 모두 맞음");
+process.exitCode = bad ? 1 : 0;

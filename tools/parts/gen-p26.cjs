@@ -21,7 +21,7 @@ const names = [["서현중학교", "중학교", "예시시 하다구 1"], ["한�
 const toastEl = (txt) => `<div role="status" style="display:inline-flex;align-items:center;gap:10px;height:40px;box-sizing:border-box;padding:0 6px 0 16px;border-radius:8px;background:#1F1E1B;color:#FFFFFF;font-size:13px;white-space:nowrap"><span style="padding-right:10px">${txt}</span><span style="height:28px;padding:0 10px;border-radius:6px;background:rgba(255,255,255,.12);font-weight:700;display:inline-flex;align-items:center">되돌리기</span></div>`;
 
 // 01 줄 끝 휴지통
-const c01 = card("01", "줄 끝 휴지통", "설정 > 기준 정보 · 설정 > 청구 항목 표의 줄 맨 끝.", "⋯ 메뉴 자리를 휴지통으로 바꿈. 평소엔 안 보이고, 줄에 마우스를 올리면 나타남. 누르면 확인 없이 바로 휴지통 + 되돌리기 알림.",
+const c01 = card("01", "줄 끝 휴지통", "설정 > 청구 항목 표의 줄 맨 끝.", "⋯ 메뉴 자리를 휴지통으로 바꿈. 평소엔 안 보이고, 줄에 마우스를 올리면 나타남. 누르면 확인 없이 바로 휴지통 + 되돌리기 알림.",
   well([
     st("평소 — 안 보임", mini([R(...names[0], binBtn("hid")), R(...names[1], binBtn("hid"))], 500)),
     st("마우스를 줄에 올림 — 회색 휴지통", mini([R(...names[0], binBtn("hid")), R(...names[1], binBtn("row"), { bg: "#F7F9FD" })], 500)),
@@ -39,7 +39,7 @@ const colDemo = (w, label, o = {}) => {
   const rows = ["예시시 하다구 1", "예시시 하다구 5"].map((t) => `<div style="width:${w}px;flex:none;height:36px;box-sizing:border-box;padding:0 12px;border-top:1px solid ${LN};display:flex;align-items:center;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t}</div>`).join("");
   return `<div style="display:flex;flex-direction:column;gap:6px">${st(label, `<div style="border:1px solid ${LBD};border-radius:8px;background:#FFFFFF;display:inline-flex;flex-direction:column">${hd}${rows}</div>`)}<span style="font-size:12px;color:${o.stop ? ORANGE : G};font-weight:${o.stop ? 700 : 400}">${o.cap}</span></div>`;
 };
-const c02 = card("02", "열 최소 폭", "모든 표 화면의 열 머리 오른쪽 끝을 끌 때(표 · 기준 정보 · 청구 항목 · 수강 · 반 등).", "열은 그 열에서 가장 긴 글보다 좁아지지 않음. 끌어 줄여도 …로 잘리지 않고 거기서 멈춤.",
+const c02 = card("02", "열 최소 폭", "모든 표 화면의 열 머리 오른쪽 끝을 끌 때(표 · 청구 항목 · 수강 · 반 등).", "열은 그 열에서 가장 긴 글보다 좁아지지 않음. 끌어 줄여도 …로 잘리지 않고 거기서 멈춤.",
   well([
     colDemo(200, "끌기 전", { cap: "저장 너비 200" }),
     colDemo(170, "끌어서 줄임", { cap: "170 — 글이 다 보임" }),
@@ -59,15 +59,15 @@ const aside = (o) => {
   const saved = o.saved ? `<span style="display:inline-flex;align-items:center;gap:5px;height:44px;font-size:12px;font-weight:500;color:${OK}"><span style="width:8px;height:8px;border-radius:50%;background:${OK}"></span>저장됨</span>` : "";
   return `<div style="width:380px;box-sizing:border-box;border:1px solid ${LBD};border-radius:12px;overflow:hidden;background:#FFFFFF;display:flex;flex-direction:column"><div style="padding:20px 24px 14px;display:flex;align-items:flex-start;gap:12px;border-bottom:1px solid ${LBD}"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:20px;font-weight:700;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${o.title}</span><span style="font-size:13px;color:${G}">설정 › 기준 정보 › 학교</span></div>${saved}<span style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:${G}">${ic("x", 20, "currentColor", 2)}</span></div><div style="padding:16px 24px 24px;display:flex;flex-direction:column;gap:16px">${f("이름", inp(o.name, nameLine, { caret: o.caret, ring: o.ring }), o.err)}${f("구분", `<div style="display:flex;flex-wrap:wrap;gap:6px">${ch("고등학교")}${ch("유치원")}${ch("중학교", true)}${ch("초등학교")}</div>${inp("", BD, { ph: "직접 입력" })}`)}${f("주소", inp("예시시 하다구 1", BD))}<div style="font-size:12px;color:${G};line-height:1.7">고친 값은 칸을 벗어나거나 Enter를 누르면 바로 저장됩니다. 줄을 지우려면 줄 끝 휴지통.</div></div></div>`;
 };
-const c03 = card("03", "줄 보조창 — 네 가지 상태", "기준 정보 · 청구 항목에서 줄을 누르면 표 오른쪽에 열림(폭 380).", "표 옆에 붙어서 열림. 이름·칸을 그 자리에서 고치고 저장 단추 없음 — Enter 또는 칸을 벗어나면 바로 저장.",
+const c03 = card("03", "줄 보조창 — 네 가지 상태", "청구 항목에서 줄을 누르면 표 오른쪽에 열림(폭 380).", "표 옆에 붙어서 열림. 이름·칸을 그 자리에서 고치고 저장 단추 없음 — Enter 또는 칸을 벗어나면 바로 저장.",
   well([
     st("평소 — 줄을 누르면 열림", aside({ title: "서현중학교", name: "서현중학교" }), 380),
     st("고치는 중 — 아직 저장 전", aside({ title: "서현중학교", name: "서현중학교 본관", nameLine: ORANGE, ring: "#F8E4CC", caret: 1 }) + note("저장 전 칸 테두리 주황 #C9721A. 칸을 벗어나거나 Enter."), 380),
     st("저장됨 — 1.5초 보임", aside({ title: "서현중학교 본관", name: "서현중학교 본관", saved: 1 }) + note("머리 오른쪽에 초록 점 + \"저장됨\", 1.5초 뒤 사라짐. 제목도 새 이름으로 바뀜."), 380),
-    st("경고 — 이름을 비움", aside({ title: "서현중학교", name: "", nameLine: RED, err: "이름은 비울 수 없습니다" }) + note("저장하지 않음. 고치기 전 값은 그대로 두고, 칸 아래 빨강 12px 글."), 380),
+    st("경고 — 이름을 비움", aside({ title: "서현중학교", name: "", nameLine: RED, err: "이름은 비울 수 없습니다" }) + note("저장하지 않음. 수정 전 값은 그대로 두고, 칸 아래 빨강 12px 글."), 380),
   ].join("")) + ul([
     "보조창이 열려도 표는 그대로(가로 스크롤 유지). 열린 줄은 표에서 선택 색. 닫기 = 오른쪽 위 X.",
-    "새로 만들기를 누르면 \"새 학교\" 줄이 생기고 보조창이 바로 열려서 이름부터 적게 함.",
+    "[+ 추가]를 누르면 \"새 학교\" 줄이 생기고 보조창이 바로 열려서 이름부터 적게 함.",
   ]), true);
 
 // 04 칸 종류
@@ -83,13 +83,13 @@ const c04 = card("04", "보조창 칸 — 글 · 고르기 · 경고", "보조�
   ]));
 
 // 05 어디서 쓰나
-const c05 = card("05", "어디서 쓰나", "세 조각이 닿는 화면.", "휴지통은 기준 정보·청구 항목만. 나머지 표 화면은 ⋯ 메뉴 그대로(복제 · 삭제 · 보류 등 할 일이 여럿이라서).",
-  tbl(["조각", "기준 정보", "청구 항목", "학생 표 · 나머지 표"], [
-    ["줄 끝 휴지통", "쓰임", "쓰임", "쓰지 않음 — ⋯ 메뉴"],
-    ["줄 보조창(폭 380)", "쓰임", "쓰임", "학생 상세 서랍 따로"],
-    ["열 최소 폭", "쓰임", "쓰임", "쓰임(모든 표)"],
-  ], [120, 90, 90, 200]) + well(`<div style="display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.7"><span style="font-weight:700">탭</span><span style="color:${G}">기준 정보 = 학교 · 학년 · 과목 · 과목 영역 · 휴가 종류 · 연차 기준</span><span style="color:${G}">청구 항목 = 기타경비 · 청구서 종류</span></div>`, true) + ul([
-    "기준 정보·청구 항목은 학생 표와 같은 표 엔진 — 검색 · 필터 · 정렬 · 묶음 · 열 순서/너비 · 인쇄 · 복제 · 휴지통이 그대로 됨. 이 시트는 그 위에서 줄을 고치는 세 조각만 다룸.",
+const c05 = card("05", "어디서 쓰나", "세 조각이 닿는 화면.", "휴지통은 청구 항목만. 나머지 표 화면은 ⋯ 메뉴 그대로(복제 · 삭제 · 보류 등 할 일이 여럿이라서).",
+  tbl(["조각", "청구 항목", "학생 표 · 나머지 표"], [
+    ["줄 끝 휴지통", "쓰임", "쓰지 않음 — ⋯ 메뉴"],
+    ["줄 보조창(폭 380)", "쓰임", "학생 상세 서랍 따로"],
+    ["열 최소 폭", "쓰임", "쓰임(모든 표)"],
+  ], [120, 90, 200]) + well(`<div style="display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.7"><span style="font-weight:700">탭</span><span style="color:${G}">청구 항목 = 기타경비 · 청구서 종류</span></div>`, true) + ul([
+    "청구 항목은 학생 표와 같은 표 엔진 — 검색 · 필터 · 정렬 · 묶음 · 열 순서/너비 · 인쇄 · 복제 · 휴지통이 그대로 됨. 이 시트는 그 위에서 줄을 고치는 세 조각만 다룸.",
     "표 위 선택 막대의 [휴지통]은 여러 줄을 한꺼번에 보낼 때(같은 되돌리기 알림).",
     "겹침 순서: 팝오버 z-index 100 · 덮개 200 · 알림 150.",
   ]));
@@ -99,10 +99,10 @@ const c06 = card("06", "어디서 왔나", "앱에 먼저 만들어진 것을 �
   tbl(["커밋", "무엇", "앱 화면"], [
     ["06f7bfe", "기준 정보를 학생 표 엔진으로(필터·정렬·묶음·열 순서·인쇄·휴지통 등)", "docs/app/base.html"],
     ["3ebab6a", "청구 항목도 학생 표 엔진으로 + 줄 끝 휴지통(마우스 올릴 때만, 누르면 바로 휴지통 · 되돌리기)", "docs/app/bitem.html · base.html"],
-    ["75a30df", "기준 정보 줄 보조창 — 이름·칸 고치기, 칩 + 직접 입력, 바로 저장, 빈 이름·같은 이름 경고", "docs/app/base.html"],
+    ["75a30df", "기준 정보 줄 보조창 — 이름·칸 수정, 칩 + 직접 입력, 바로 저장, 빈 이름·같은 이름 경고", "docs/app/base.html"],
     ["0bd80d8", "모든 표 화면 열 너비 — 저장 너비와 내용 너비 중 큰 쪽(cw), 끌어 줄이기는 내용까지만", "표 화면 전부"],
     ["17be768", "기준 정보·청구 항목 열 너비 — 이미 좁게 저장된 열도 내용 너비로 그림", "base.html · bitem.html"],
-  ], [80, 600, 260]) + note("원본 파일: project/Base.dc.html · project/BillItems.dc.html (생성 tools/gen-base.cjs)"), true);
+  ], [80, 600, 260]) + note("위 기록의 base.html · bitem.html은 옛 기준 정보 · 청구 항목 화면(261212 삭제) — 지금은 표준 표 페이지(BaseBranch · BaseColor · LeaveStd · Library · 청구 항목 명세 tools/std/base-specs.cjs)에서 다룸."), true);
 
 // 07 표 칸 입력창(앱 2110db4) — 보조창 입력창과 한 부품·한 꼴
 const RG = "#DCE5F8", ERRBG = "#F6DCD8";
@@ -111,7 +111,7 @@ const cin = (v, o = {}) => `<div style="position:absolute;left:0;top:0;width:${o
 const gtbl = (cells2, o = {}) => `<div style="width:440px;box-sizing:border-box;border:1px solid ${LBD};border-radius:10px;background:#FFFFFF;position:relative;${o.h ? `height:${o.h}px;` : ""}"><div style="display:flex;height:34px;align-items:center;background:${BG};border-radius:10px 10px 0 0">${["이름", "연락처", "학년"].map((t, i) => `<div style="width:${[130, 170, 140][i]}px;padding:0 12px;box-sizing:border-box;font-size:13px;font-weight:500;color:${G}">${t}</div>`).join("")}</div><div style="display:flex;border-top:1px solid ${LN}">${gcell("예시학생", 130)}${cells2}</div>${o.after || ""}</div>`;
 const ddList = (items, on, kb) => `<div style="position:absolute;left:130px;top:82px;width:200px;box-sizing:border-box;padding:4px;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,.16),0 0 0 1px ${LBD};display:flex;flex-direction:column;z-index:3">${items.map((t) => `<div style="height:36px;box-sizing:border-box;border-radius:8px;padding:0 10px;display:flex;align-items:center;font-size:14px;${t === on ? `background:#E8EDF8;color:${A};font-weight:700;` : t === kb ? "background:#F1F4FB;" : ""}">${t}</div>`).join("")}</div>`;
 const errUnder = (t, left) => `<div style="position:absolute;left:${left}px;top:84px;display:flex;align-items:center;gap:4px;font-size:12px;color:${RED};white-space:nowrap;z-index:3"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="${RED}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"></path></svg>${t}</div>`;
-const c07 = card("07", "표 칸 입력창 — 보조창 입력창과 같은 꼴", "모든 표 화면의 칸(학생 표 · 기준 정보 · 청구 항목 등). 한 번 누름 = 칸 선택, 두 번 누름 · Enter · F2 · 글자 치기 = 입력창.", "보조창 줄 입력창(C-P27 01)과 한 부품. 칸 위에 딱 맞게(줄 높이, 글자 시작 = 칸 글자 자리) 뜨고, 테두리·둥글기·바깥 고리·자리표시 글·오류 글이 보조창과 같음. 고르기 칸은 칸 아래 드롭다운, 날짜 칸은 보조창 달력 그대로.",
+const c07 = card("07", "표 칸 입력창 — 보조창 입력창과 같은 꼴", "모든 표 화면의 칸(학생 표 · 청구 항목 등). 한 번 누름 = 칸 선택, 두 번 누름 · Enter · F2 · 글자 치기 = 입력창.", "보조창 줄 입력창(C-P27 01)과 한 부품. 칸 위에 딱 맞게(줄 높이, 글자 시작 = 칸 글자 자리) 뜨고, 테두리·둥글기·바깥 고리·자리표시 글·오류 글이 보조창과 같음. 고르기 칸은 칸 아래 드롭다운, 날짜 칸은 보조창 달력 그대로.",
   well([
     st("칸 선택 — 테두리 2px 주 색", gtbl(gcell("010-0000-0001", 170, { sel: 1 }) + gcell("중2", 140))),
     st("입력 중 — 1px 주 색 · 둥글기 6 · 바깥 3px " + RG, gtbl(`<div style="position:relative">${gcell("", 170)}${cin("010-0000-00", { w: 170, caret: 1 })}</div>` + gcell("중2", 140))),
@@ -127,7 +127,7 @@ const c07 = card("07", "표 칸 입력창 — 보조창 입력창과 같은 꼴"
     "날짜 칸: 보조창 달력(C-P27 09)을 그대로 씀 — 열면 바로 펼침, 날을 누르면 저장하고 닫힘, 아래가 모자라면 위로. 날짜 칸에는 값 목록 · 꺾쇠를 띄우지 않음(달력과 겹쳐 창이 2개로 보임, 대표 261208). 계산 칸(상태 등)은 입력창 대신 보조창 안내.",
     "연락처 칸(학생 · 보호자 번호): 목록 없이 글자 입력만(다른 학생 번호를 권하지 않음, 대표 261208).",
     "치는 동안 열린 보조창의 같은 칸에 그 글자가 바로 보임(이름 칸이면 보조창 머리 제목도). 보이기만 하고 저장은 " + KS("Enter") + " · 바깥 때 한 번, " + KS("Esc") + "면 두 곳 다 원래 값(43379e5 edView). 줄 켜기 · 스크롤은 08.",
-    "근거 커밋: 66e25c1(칸 고르기 · 칸에서 고치기) · 83defe9 · b46272f(칸 선택 · 키) · f4bc239(바로 입력 · 붙여넣기) · 2110db4(보조창 꼴로 맞춤) · 7c5cad0(날짜 칸 달력만). 시험 tools/cell-check.cjs.",
+    "근거 커밋: 66e25c1(칸 고르기 · 칸에서 수정) · 83defe9 · b46272f(칸 선택 · 키) · f4bc239(바로 입력 · 붙여넣기) · 2110db4(보조창 꼴로 맞춤) · 7c5cad0(날짜 칸 달력만). 시험 tools/cell-check.cjs.",
   ]));
 
 // 08 표 칸 ↔ 보조창 줄 잇기(대표 261208)
@@ -148,5 +148,5 @@ const c08 = card("08", "표 칸 ↔ 보조창 줄 잇기", "학생 표처럼 줄
     "근거 커밋: ace2cc7(표 칸 ↔ 보조창 줄 잇기) · 43379e5(표에서 치는 값을 보조창에 보이기 edView).",
   ]));
 
-L.fs.writeFileSync(process.argv[2], page("C-P26 · 표 줄 편집", "C-P26 · 표 줄 편집 — 줄 끝 휴지통 · 열 최소 폭 · 줄 보조창", "기준 정보·청구 항목 표에서 줄을 지우고 · 열 폭을 지키고 · 줄을 그 자리에서 고치는 공용 조각. 앱 원본(커밋 3ebab6a · 75a30df · 17be768 · 0bd80d8 · 06f7bfe)을 그대로 옮김. 예시 데이터만 사용.", [c01, c02, c03, c04, c07, c08, c05, c06].join("\n"), process.argv[3] || 3400));
+L.fs.writeFileSync(process.argv[2], page("C-P26 · 표 줄 편집", "C-P26 · 표 줄 편집 — 줄 끝 휴지통 · 열 최소 폭 · 줄 보조창", "청구 항목 표에서 줄을 지우고 · 열 폭을 지키고 · 줄을 그 자리에서 고치는 공용 조각. 앱 원본(커밋 3ebab6a · 75a30df · 17be768 · 0bd80d8 · 06f7bfe)을 그대로 옮김. 예시 데이터만 사용.", [c01, c02, c03, c04, c07, c08, c05, c06].join("\n"), process.argv[3] || 3400));
 console.log("ok");

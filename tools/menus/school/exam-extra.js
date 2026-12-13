@@ -1,7 +1,9 @@
   // ── 시험·성적 덧붙임(대표 261211 "시험 표를 따로 — 학교가 섞여도 학년끼리 묶어 보기", 탭 = 지필고사 / 모의고사): 줄 = 학년도 × 회차 × 학교 × 학년
   //   지필고사 = 학교 시험(저장하지 않고 계산, 과제 261209-학교시험설계): 학교 저장(hada-v3-schools)의 학사일정 시험 줄 × 학생 표의 학교 · 학년. 줄은 고치지 않고(읽기 전용) 묶기 · 거르기 · 정렬만 — 점수 입력은 2단계
   //   모의고사 = 고등학교 학생이 보는 학년 모의고사(3 · 6 · 9 · 11월 기본, 학사일정에 '모의고사' 시험 줄이 있으면 그 날짜 · 이름). 점수 · 평균은 예시 값
-  //   계산 = school-data.js(학교 보조창 '시험' 탭과 같은 글) · 줄을 누르면 보조창 '응시 학생' 탭 = 학생 목록 줄(이름 · 학년 / 교과 점수 / 평균)
+  //   계산 = school-data.js(학교 보조창 '시험' 탭과 같은 글) · 줄을 누르면 보조창 '응시 학생' 탭 = 학생 목록 줄(이름 · 학년 / 영역 점수 / 평균)
+  /* 날짜 칸 선언(규칙 5-10, 대표 261213) — 새 키만 더함: kind · pair · src · note */
+  plColX(n) { return n === '시험일' ? { kind: 'date', pair: 'single', src: 'input', note: '서버 exam_notes.exam_on · 화면은 학사일정 시험 줄에서 저절로(읽기 칸 ro) — 서버가 직접 받으면 입력' } : null; }
   exGr(g) { const m = String(g || '').match(/(\d)/); return m ? +m[1] : 0; }
   exYears() { const y = this.slYear(); return [y, y - 1]; }   // 올해 + 지난해(예시 — 성적이 저장되면 성적 있는 해만, 대표 261211 연도 필터)
   exMock() { return [['3월 모의고사', '03-26'], ['6월 모의고사', '06-04'], ['9월 모의고사', '09-02'], ['11월 모의고사', '11-12']]; }
@@ -21,14 +23,14 @@
         const R = S.filter((x) => x.grade === g), av = R.map((x) => avg(sub.map((b) => this.slScore(x.k, y, q.sk, b))));
         out.push({ k0: 'ex:' + s.id + ':' + y + ':' + q.sk + ':' + g, name: y + '학년도 ' + q.rd, status: kind,
           x: { exSid: s.id, exSn: s.name, exY: y, exSk: q.sk, exG: g, exP: q.past, exK: kind },
-          f: { '회차': q.rd, '학교': s.name, '학년': g, '시험일': q.on, '진행': q.past ? '끝남' : '예정', '학년도': y + '학년도', '응시': R.length, '평균': q.past ? avg(av) : '' } });
+          f: { '회차': q.rd, '학교': s.name, '학년': g, '시험일': q.on, '진행': q.past ? '완료' : '예정', '학년도': y + '학년도', '응시': R.length, '평균': q.past ? avg(av) : '' } });
       });
     }))));
     return out.sort((a, b) => String(b.f['학년도']).localeCompare(String(a.f['학년도'])) || String(a.f['시험일']).localeCompare(String(b.f['시험일'])) || a.f['학교'].localeCompare(b.f['학교']) || this.exGr(a.f['학년']) - this.exGr(b.f['학년']));
   }
   plPerm() { const why = '시험은 학사일정(시험 줄)과 학생의 학교 · 학년으로 저절로 만들어집니다 — 일정은 일정 메뉴, 학교 · 학년은 학생에서 고칩니다';
     return { make: { v: '불가', why }, edit: { v: '불가', why }, trash: { v: '불가', why }, trashKind: 'none' }; }
-  plAdd() { this.notice('시험은 학사일정과 학생의 학교 · 학년으로 저절로 만들어집니다'); }
+  plAddOff() { return '시험은 학사일정과 학생의 학교 · 학년으로 저절로 만들어집니다'; }
   // 응시 학생 = 그 줄의 학교 · 학년 학생(이름 순) + 점수(끝난 회차만 · 예시 값, 2단계에서 저장 값이 먼저)
   exList(r) { const sub = this.slSubjs();
     return this.slExStu({ name: r.exSn }).filter((x) => x.grade === r.exG).sort((a, b) => a.name.localeCompare(b.name)).map((x) => {

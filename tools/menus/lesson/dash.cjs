@@ -8,21 +8,21 @@ const chart = (id, t, x, kinds, kind, extra) => Object.assign({ id, grp: 0, t, s
 module.exports = {
   lesson: Object.assign({}, g, { t: '현황', first: true, unit: '회',
     kpi: [
-      { t: '오늘 수업', u: '회', now: cnt('self', { 날짜: '$today' }, { 상태: '휴강' }), sub: '예정 {a}회 · 끝남 {b}회', subZero: '오늘은 수업이 없습니다', vals: { a: cnt('self', { 날짜: '$today', 상태: '예정' }), b: cnt('self', { 날짜: '$today', 상태: '끝남' }) } },
+      { t: '오늘 수업', u: '회', now: cnt('self', { 날짜: '$today' }, { 상태: '휴강' }), sub: '예정 {a}회 · 완료 {b}회', subZero: '오늘은 수업이 없습니다', vals: { a: cnt('self', { 날짜: '$today', 상태: '예정' }), b: cnt('self', { 날짜: '$today', 상태: '완료' }) } },
       { t: '오늘 출석률', u: '%', ink: '#1E6B3A', now: { op: 'pct', a: cnt('att', { 날짜: '$today', 출결: ['출석', '지각'] }), b: cnt('att', { 날짜: '$today' }, { 출결: '미체크' }) }, sub: '체크한 {n}명 중 {p}명 출석 · 지각 포함', subZero: '아직 체크한 출결이 없습니다', vals: { n: cnt('att', { 날짜: '$today' }, { 출결: '미체크' }), p: cnt('att', { 날짜: '$today', 출결: ['출석', '지각'] }) } },
-      { t: '오늘 미체크', u: '명', ink: '#9B2C20', now: cnt('att', { 날짜: '$today', 출결: '미체크' }), sub: '출결에서 체크', subZero: '모두 체크했습니다', go: [7, 1] },
-      { t: '기록 쓰기 전', u: '회', drill: true, ink: '#8A4A0B', now: cnt('self', { 상태: '끝남', 기록: '쓰기 전' }), sub: '끝난 수업 중', subZero: '모두 기록했습니다', go: [7, 3] }],
+      { t: '오늘 미체크', u: '명', ink: '#9B2C20', now: cnt('att', { 날짜: '$today', 출결: '미체크' }), sub: '출결에서 체크', subZero: '모두 체크했습니다', go: ['수업', '출결'] },
+      { t: '기록 작성 전', u: '회', drill: true, ink: '#8A4A0B', now: cnt('self', { 상태: '완료', 기록: '작성 전' }), sub: '끝난 수업 중', subZero: '모두 기록했습니다', go: ['수업', '학습기록'] }],
     cards: [
       chart('l1', '클래스별 수업', '클래스', ['hbar', 'pie'], 'hbar'),
       chart('l2', '강사별 수업', '강사', ['hbar', 'pie'], 'hbar'),
       chart('l4', '상태별 수업', '상태', ['pie', 'bar'], 'pie'),
-      list('l3', '기록 쓰기 전 수업', '{n}회 · 수업 기록에서 씁니다', '쓰기 전인 수업이 없습니다', { 상태: '끝남', 기록: '쓰기 전' }, { t: '{클래스} · {날짜}', s: '{시간} · {강사}', b: '쓰기 전', dot: '#8A4A0B', go: [7, 3] }, [{ h: '클래스', col: '클래스' }, { h: '날짜', col: '날짜' }, { h: '강사', col: '강사' }])] }),
+      list('l3', '기록 작성 전 수업', '{n}회 · 학습기록에서 씁니다', '작성 전인 수업이 없습니다', { 상태: '완료', 기록: '작성 전' }, { t: '{클래스} · {날짜}', s: '{시간} · {강사}', b: '작성 전', dot: '#8A4A0B', go: ['수업', '학습기록'] }, [{ h: '클래스', col: '클래스' }, { h: '날짜', col: '날짜' }, { h: '강사', col: '강사' }])] }),
   makeup: Object.assign({}, g, { t: '현황', first: true, unit: '건',
     kpi: [
       { t: '배정 전', u: '건', drill: true, ink: '#9B2C20', now: cnt('self', { 상태: '배정 전' }), sub: '캘린더에서 끌어 배정', subZero: '배정할 보강이 없습니다' },
       { t: '배정됨', u: '건', drill: true, ink: '#5B3499', now: cnt('self', { 상태: '배정됨' }), sub: '앞으로 올 보강', subZero: '예정된 보강 없음' },
-      { t: '끝남', u: '건', drill: true, now: cnt('self', { 상태: '끝남' }) },
-      { t: '배정률', u: '%', now: { op: 'pct', a: cnt('self', { 상태: ['배정됨', '끝남'] }), b: cnt('self') }, sub: '{n}건 중 {p}건 배정', subZero: '보강 줄이 없습니다', vals: { n: cnt('self'), p: cnt('self', { 상태: ['배정됨', '끝남'] }) } }],
+      { t: '완료', u: '건', drill: true, now: cnt('self', { 상태: '완료' }) },
+      { t: '배정률', u: '%', now: { op: 'pct', a: cnt('self', { 상태: ['배정됨', '완료'] }), b: cnt('self') }, sub: '{n}건 중 {p}건 배정', subZero: '보강 줄이 없습니다', vals: { n: cnt('self'), p: cnt('self', { 상태: ['배정됨', '완료'] }) } }],
     cards: [
       chart('m1', '수업별 보강 필요', '원래 수업', ['hbar', 'pie'], 'hbar'),
       chart('m4', '상태별 보강', '상태', ['pie', 'bar'], 'pie'),
@@ -33,7 +33,7 @@ module.exports = {
       { t: '이번 주 기록', u: '건', now: cnt('self', { 상태: '이번 주' }) },
       { t: '학부모에게 보임', u: '%', ink: '#1E6B3A', now: { op: 'pct', a: cnt('self', { '학부모에게 보임': '예' }), b: cnt('self') }, sub: '{n}건 중 {p}건 공개', subZero: '기록이 없습니다', vals: { n: cnt('self'), p: cnt('self', { '학부모에게 보임': '예' }) } },
       { t: '공개 전', u: '건', drill: true, ink: '#8A4A0B', now: cnt('self', { '학부모에게 보임': '아니오' }), sub: '보조창에서 공개', subZero: '모두 공개했습니다' },
-      { t: '과제 미제출', u: '건', ink: '#9B2C20', now: cnt('sub', { 상태: '미제출' }), sub: '학생별 제출에서 체크', subZero: '미제출 없음', go: [7, 4] }],
+      { t: '과제 미제출', u: '건', ink: '#9B2C20', now: cnt('sub', { 상태: '미제출' }), sub: '학생별 제출에서 체크', subZero: '미제출 없음', go: ['수업', '과제'] }],
     cards: [
       chart('s1', '평가별 기록', '평가', ['pie', 'bar'], 'pie'),
       chart('s2', '수업별 기록', '수업', ['hbar', 'pie'], 'hbar'),
@@ -41,8 +41,8 @@ module.exports = {
   task: Object.assign({}, g, { t: '현황', unit: '건',
     kpi: [
       { t: '진행 중', u: '건', drill: true, now: cnt('self', { 상태: '진행 중' }) },
-      { t: '채점 대기', u: '건', drill: true, ink: '#9B2C20', now: cnt('self', { 상태: '채점 대기' }), sub: '채점해야 끝남', subZero: '채점할 과제 없음' },
-      { t: '끝남', u: '건', drill: true, now: cnt('self', { 상태: '끝남' }) },
+      { t: '채점 대기', u: '건', drill: true, ink: '#9B2C20', now: cnt('self', { 상태: '채점 대기' }), sub: '채점해야 완료', subZero: '채점할 과제 없음' },
+      { t: '완료', u: '건', drill: true, now: cnt('self', { 상태: '완료' }) },
       { t: '전체 과제', u: '건', now: cnt('self') }],
     cards: [
       chart('t1', '교재별 과제', '교재', ['hbar', 'pie'], 'hbar'),
@@ -54,15 +54,18 @@ module.exports = {
     kpi: [
       { t: '예정', u: '건', drill: true, now: cnt('self', { 상태: '예정' }) },
       { t: '채점 중', u: '건', drill: true, ink: '#8A4A0B', now: cnt('self', { 상태: '채점 중' }), sub: '점수 입력 필요', subZero: '채점할 테스트 없음' },
-      { t: '끝남', u: '건', drill: true, now: cnt('self', { 상태: '끝남' }) },
-      { t: '평균 점수', u: '점', ink: '#1E6B3A', now: { src: 'self', agg: 'avg', col: '평균', where: { 상태: '끝남' }, round: 1 }, sub: '끝난 테스트 평균', subZero: '점수가 없습니다' }],
+      { t: '완료', u: '건', drill: true, now: cnt('self', { 상태: '완료' }) },
+      { t: '평균 점수', u: '점', ink: '#1E6B3A', now: { src: 'self', agg: 'avg', col: '평균', where: { 상태: '완료' }, round: 1 }, sub: '끝난 테스트 평균', subZero: '점수가 없습니다' }],
     cards: [
       chart('e1', '종류별 테스트', '종류', ['pie', 'bar'], 'pie'),
-      chart('e2', '교과별 테스트', '교과', ['hbar', 'pie'], 'hbar'),
-      list('e3', '채점 중 테스트', '{n}건', '채점 중인 테스트가 없습니다', { 상태: '채점 중' }, { t: '{종류} · {교과}', s: '{대상 클래스} · 응시 {응시}', b: '채점 중', dot: '#8A4A0B' }, [{ h: '종류', col: '종류' }, { h: '대상 클래스', col: '대상 클래스' }, { h: '날짜', col: '날짜' }]),
-      list('e4', '예정된 테스트', '{n}건', '예정된 테스트가 없습니다', { 상태: '예정' }, { t: '{종류} · {교과}', s: '{대상 클래스}', b: '{날짜}', dot: '#2F4FA8' }, [{ h: '종류', col: '종류' }, { h: '대상 클래스', col: '대상 클래스' }, { h: '날짜', col: '날짜' }], { sort: ['날짜'] })] })
+      chart('e2', '영역별 테스트', '영역', ['hbar', 'pie'], 'hbar'),
+      list('e3', '채점 중 테스트', '{n}건', '채점 중인 테스트가 없습니다', { 상태: '채점 중' }, { t: '{종류} · {영역}', s: '{대상 클래스} · 응시 {응시}', b: '채점 중', dot: '#8A4A0B' }, [{ h: '종류', col: '종류' }, { h: '대상 클래스', col: '대상 클래스' }, { h: '날짜', col: '날짜' }]),
+      list('e4', '예정된 테스트', '{n}건', '예정된 테스트가 없습니다', { 상태: '예정' }, { t: '{종류} · {영역}', s: '{대상 클래스}', b: '{날짜}', dot: '#2F4FA8' }, [{ h: '종류', col: '종류' }, { h: '대상 클래스', col: '대상 클래스' }, { h: '날짜', col: '날짜' }], { sort: ['날짜'] })] })
 };
 
 // 격자 = 한 줄 4칸(대표 261211): 한 줄 span 합이 4가 되게 — 차트 2 · 목록 2, 또는 차트 2+1+1 · 목록 4
 const SP = { lesson: { l1: 2, l2: 1, l4: 1, l3: 4 }, makeup: { m1: 2, m4: 2, m2: 2, m3: 2 }, slog: { s1: 2, s2: 2, s3: 4 }, task: { t1: 2, t5: 1, t2: 1, t3: 2, t4: 2 }, exam: { e1: 2, e2: 2, e3: 2, e4: 2 } };
 Object.keys(SP).forEach((k) => (module.exports[k].cards || []).forEach((c) => { if (SP[k][c.id]) c.span = SP[k][c.id]; }));
+const NONE = { lesson: '아직 수업이 없습니다', makeup: '아직 보강이 없습니다', slog: '아직 기록이 없습니다', task: '아직 과제가 없습니다', exam: '아직 테스트가 없습니다' };
+// 차트 부제 단위 = 값 단위 = 그 현황의 단위(수업 회 · 나머지 건, KPI와 같음 — 261213 교차 검수 ⑩) · 빈 차트 글(⑪)
+Object.keys(module.exports).forEach((k) => { const D = module.exports[k]; (D.cards || []).forEach((c) => { if (c.type === 'list') return; c.sub = D.unit; c.u = D.unit; if (!c.none) c.none = NONE[k]; }); });

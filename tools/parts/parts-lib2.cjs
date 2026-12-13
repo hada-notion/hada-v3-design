@@ -1,4 +1,4 @@
-// C-P22~ 공용 모양 더하기 — parts-lib.cjs 위에 얹음(parts-lib는 고치지 않음)
+// C-P22~ 공용 모양 추가 — parts-lib.cjs 위에 얹음(parts-lib는 고치지 않음)
 const L = require("./parts-lib.cjs");
 const { A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ERRB, OK, OKB, WARN, WARNB, INFO, INFOB } = L;
 const GRAY = "#4A4842", PUR = "#5B3499", PURB = "#ECE3F8";

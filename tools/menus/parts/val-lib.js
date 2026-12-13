@@ -6,7 +6,46 @@
   valDot(text, color) { return { isC: true, text, cdot: color || this.clsColor(text) }; }
   valAvatars(t, sz, opt) { return { isP: true, pp: this.staffPp(t, sz, opt) }; }
   /* 여러 개 선택(msel): opts = [{id,name,inUse,c?}] · ids = 고른 id 배열(없으면 빈 칸). 사용 중지·없어진 옵션은 이미 고른 값이면 회색 칩으로 남김 */
-  valMsel(opts, ids) { const L = Array.isArray(opts) ? opts : [], I = (Array.isArray(ids) ? ids : String(ids == null ? '' : ids).split(/\s*,\s*/)).filter((x) => x !== '' && x != null); const chips = I.map((id) => { const o = L.find((x) => String(x.id) === String(id)) || L.find((x) => String(x.name) === String(id)), c = o && o.inUse !== false ? (o.c ? this.optClr(o.c) : null) : null, g = c || (o && o.inUse !== false ? ['#E8EDF8', '#2F4FA8'] : ['#EFEEEB', '#9A978F']); return { t: o ? String(o.name) : String(id), bg: g[0], ink: g[1], gone: !o || o.inUse === false }; }); return { isM: true, chips, text: chips.map((x) => x.t).join(', ') }; }
+  valMsel(opts, ids) { const L = Array.isArray(opts) ? opts : [], I = (Array.isArray(ids) ? ids : String(ids == null ? '' : ids).split(/\s*,\s*/)).filter((x) => x !== '' && x != null); const chips = I.map((id) => { const o = L.find((x) => String(x.id) === String(id)) || L.find((x) => String(x.name) === String(id)), c = o && o.inUse !== false ? (o.bg ? [o.bg, o.ink || '#2F4FA8'] : (o.c ? this.optClr(o.c) : null)) : null, g = c || (o && o.inUse !== false ? ['#E8EDF8', '#2F4FA8'] : ['#EFEEEB', '#9A978F']); return { t: o ? String(o.name) : String(id), bg: g[0], ink: g[1], gone: !o || o.inUse === false }; }); return { isM: true, chips, text: chips.map((x) => x.t).join(', ') }; }
   valMselPick(opts, ids) { const sel = new Set((Array.isArray(ids) ? ids : []).map(String)); return (Array.isArray(opts) ? opts : []).filter((o) => o.inUse !== false || sel.has(String(o.id))); }   /* 고르는 목록 = 사용 중지는 숨김(이미 고른 것만 남김) */
+  /* [학생상태] — 상태 판정은 이 묶음 두 함수뿐(대표 261213 "서버 7상태로 맞추고"): 수강 줄 = enrState, 학생 = stuState(enrState 위에). enrOnNow는 enrState의 한 줄 줄임. 홈 대시도 이 부품(val-lib)이 들어 있어 같은 함수를 부름(사본 없음).
+     수강 상태 이름 = ENR(아래 한 줄이 원본 — 노드 쪽 화면 설정 · 부품 견본은 tools/menus/parts/enr-terms.cjs 가 이 줄을 읽음) · 옛 이름 enrOld. 수강 상태 글자는 여기서만 바꾼다(판 69 뒤도) */
+  ENR() { return {"on":"수강 중","plan":"예정","hold":"보류","pause":"휴원","end":"수강 종료","old":{"종료":"수강 종료","퇴원":"수강 종료","끝남":"수강 종료"}}; }
+  /* 수강 줄 하나의 상태(서버 academy.student_status의 등록 조건 그대로 — migrations 20261210120000): 시작일 비었거나 앞날 → 예정 · 종료일 < 그날 → 수강 종료 · 그날 휴원 기간 안 → 휴원 · 그 밖 → 수강 중(종료일 당일 포함).
+     pz = 휴원 [{ from, to }](enrollment_pauses, to 비면 미정 · to 당일까지 휴원). 수강 줄 보류는 없음(서버에 없음 — 클래스 bdb1aa65b에서 걷음, ENR.hold는 부품 견본 gen-p31만 씀). day = 기준일(비면 오늘). 날짜는 . / - 어느 꼴이든 */
+  enrState(s, e, pz, day) { const N = this.ENR(), d = (v) => String(v || '').replace(/[./]/g, '-').slice(0, 10), T = d(day || this.today()); if (!d(s) || d(s) > T) return N.plan; if (d(e) && d(e) < T) return N.end; if (Array.isArray(pz) && pz.some((p) => p && !!d(p.from) && d(p.from) <= T && (!d(p.to) || d(p.to) >= T))) return N.pause; return N.on; }
+  /* 등록 하나가 오늘 '수강 중'으로 세지는가(대시보드 · 칩 · 같은 반 인원): 학생 등록 보류(on_hold) 아님 · enrState가 수강 중. 학생 메뉴 '재원'(stuState)과 같은 등록 조건 */
+  enrOnNow(s, e, pz, stuHold) { return this.enrOnAt(s, e, pz, stuHold, this.today()); }
+  enrOnAt(s, e, pz, stuHold, day) { const d = (v) => String(v || '').replace(/[./]/g, '-').slice(0, 10), D = d(day || this.today()); if (stuHold && D === this.today()) return false; return this.enrState(s, e, pz, D) === this.ENR().on; }   /* 그날 수강 중(개요 추이 · 지난 달 셈) — 학생 등록 보류는 오늘만 뺌(지난날 보류 기록은 없음) */
+  /* 학생 상태 = 서버 academy.student_status와 같은 순서 · 조건 · 글자(창구 문서 664행). 학생 메뉴 · 보조창 · 페이지 · 학생 현황 · 홈이 모두 이것만 부름.
+     hold = 학생 등록 보류(students.on_hold) · E = 수강 [{ s 수강 시작일, e 수강 종료일, pz 휴원(enrState와 같음), br 관(비면 이 관) }] · o = { br 지금 관, mgr 원장 · 실장, day 기준일(비면 오늘) }.
+     순서: 등록 보류 → 재원(수강 중 하나라도) → 휴원(다니는 수강이 모두 휴원) → 수강 예정 → ‹관› 재원(원장 · 실장만, 다른 관에 다님) → 신규문의(이 관 수강 0) → 퇴원 */
+  stuState(hold, E, o) { const O = o || {}, N = this.ENR(), L = E || [], here = (x) => !x.br || !O.br || x.br === O.br, H = L.filter(here), st = (x) => this.enrState(x.s, x.e, x.pz, O.day),
+      on = (x) => st(x) === N.on, cur = (x) => st(x) === N.on || st(x) === N.pause;
+    if (hold) return '등록 보류'; if (H.some(on)) return '재원'; if (H.some(cur)) return '휴원'; if (H.some((x) => st(x) === N.plan)) return '수강 예정';
+    const ob = O.mgr ? L.filter((x) => !here(x) && on(x)).map((x) => x.br).filter((b, i, a) => a.indexOf(b) === i).sort() : []; if (ob.length) return ob.join('·') + ' 재원';
+    return H.length ? '퇴원' : '신규문의'; }
+  stuStKind(s) { return /^.+ 재원$/.test(String(s || '')) ? '‹관› 재원' : String(s || ''); }   /* 상태 → 종류(‹관› 재원은 관 이름이 붙어 글자가 여럿 — 색 · 탭 규칙은 종류로) */
+  STUC() { return { '재원': ['#DDF1E3', '#1E6B3A'], '휴원': ['#ECE4F7', '#5B3499'], '수강 예정': ['#E1EAFB', '#2349A3'], '신규문의': ['#E1EAFB', '#2349A3'], '등록 보류': ['#FADEC9', '#8A4A0B'], '‹관› 재원': ['#D8F0EE', '#14625D'], '퇴원': ['#E3E2E0', '#5A5955'] }; }   /* 학생 상태 칩 색 [바탕, 글자] — ‹관› 재원 청록 = 부품 P16 */
+  /* 학생 화면 밖에서 학생 상태 세기(홈 대시 · 관 현황 · 직원 등 — 판정은 위 stuState 하나, 여기는 저장을 모으기만): 이름 → 상태.
+     학생 = 등록 줄 학생(card-lib enrAll) + 학생 표 열쇠 목록(stuIdx) + 학생 화면이 내보낸 문의 목록(hada-v3-inq) + 보류를 켠 학생. 등록 보류 = 학생 화면 저장 hold(열쇠 = 예시는 이름 · 새 학생은 nid) · 새 학생 hold · o = { br 지금 관 } — 등록 줄 관(enrAll br = 수강 줄 '관' 칸)이 다르면 이 관 재원에 안 셈(‹관› 재원은 원장 · 실장만 = 서버 status 식) */
+  stuStMap(o) { const O = o || {}; const n = (v) => String(v == null ? '' : v).split('⁣')[0].trim(), J = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, X = (((J('hada-v3-screen-stu') || {}).s || {}).lx) || {}, HK = X.hold || {}, H = {}, E = {}, N = {}, M = {};
+    let R = '원장'; try { R = (localStorage.getItem('hada-v3-role') || '').trim() || '원장'; } catch (e) { R = '원장'; }
+    const nid = {}; (X.add || []).forEach((a) => { if (a && !a.draft && a.name) { nid[a.nid] = n(a.name); H[n(a.name)] = a.nid in HK ? !!HK[a.nid] : !!a.hold; N[n(a.name)] = 1; } });
+    Object.keys(HK).forEach((k) => { const nm = nid[k] || n(k); if (!(nm in H)) H[nm] = !!HK[k]; N[nm] = 1; });
+    const BM = this.stuBrMain(), cb = (b) => { const s = String(b == null ? '' : b).trim(); return !s ? BM.name : (BM.of[s] || s); }, here = O.br ? cb(O.br) : '', sub = !!here && !!BM.name && here !== BM.name, mine = {};   /* 빈 관 칸 = 첫 운영 관 몫(대표 작업 261213 — 두 관에 두 번 세지 않음), 관 이름 · 약칭 둘 다 같은 관 */
+    (this.enrAll ? this.enrAll() : []).forEach((x) => { const k = n(x.stu); if (k) { const b = cb(x.br); (E[k] = E[k] || []).push({ s: x.s, e: x.e, pz: x.pz, br: b }); if (b === here) mine[k] = 1; N[k] = 1; } });
+    (this.stuIdx ? this.stuIdx() : []).forEach((x) => { if (x && x.name) N[n(x.name)] = 1; }); (((J('hada-v3-inq') || {}).L) || []).forEach((x) => { if (x && x.name) N[n(x.name)] = 1; });
+    Object.keys(N).forEach((k) => { if (sub && !mine[k]) return; M[k] = this.stuState(!!H[k], E[k] || [], { mgr: R === '원장' || R === '실장', br: here }); }); return M; }   /* 첫 운영 관이 아닌 관 = 그 관 칸이 붙은 수강이 있는 학생만(학생 · 문의 기록은 관 칸이 없어 첫 운영 관 몫) */
+  /* 관 표(관 현황 저장 hada-v3-screen-brhomestd): { name 첫 운영 관(휴관 아닌 첫 줄) 이름, of { 관을 가리키는 글자(관 이름 · 약칭 등 줄의 글자 칸) → 관 이름 } }. 관 표가 비면 이름 없음 = 빈 관 칸 수강은 어느 관이든 이 관 */
+  stuBrMain() { const L = (this.calLxRows ? this.calLxRows('brhomestd') || [] : []).filter((a) => a && a.name), r = L.find((a) => !/휴관/.test(String(a.status || ''))), of = {};   /* 첫 운영 관 정의 한 곳(261213 다른 눈 — 홈 brFirst도 이것): 관 표 줄(calLxRows = 상태 이동 · 고친 값 · 지움까지) 중 휴관 아닌 첫 줄 */
+    L.forEach((a) => { const nm = String(a.name).trim(); Object.keys(a).filter((k) => k === 'name' || /^c\d+$/.test(k)).forEach((k) => { const v = String(a[k] == null ? '' : a[k]).trim(); if (v && !(v in of)) of[v] = nm; }); });
+    return { name: r ? String(r.name).trim() : '', k: r ? (r.nid || r.name) : null, of }; }   /* k = 그 줄 열쇠(nid · 없으면 이름) */
+  stuNamesBy(st, o) { const M = this.stuStMap(o); return Object.keys(M).filter((k) => M[k] === st); }   /* 그 상태 학생 이름들 — 재원생 = stuNamesBy('재원') */
+  inquiryCount(o) { return this.stuNamesBy('신규문의', o).length; }   /* 신규문의 수(관 현황 '문의' · 홈) */
+  // [학생상태] 끝
+  OLDV() { return { '쓰는 중': '사용 중', '발송됨': '발송 완료' }; }   /* 옛 저장값 → 새 값(값 이름이 바뀐 것만 · 정확히 그 값인 칸만, 261213 용어표). 화면 저장 · 보기 설정을 읽을 때 oldFix로 */
+  oldFix(x) { if (x == null) return x; const M = this.OLDV(); let j = JSON.stringify(x); Object.keys(M).forEach((a) => { j = j.split(JSON.stringify(a)).join(JSON.stringify(M[a])); }); return JSON.parse(j); }
+  enrOld(v, vals) { const n = this.ENR().old[v]; return n && (vals || []).includes(n) && !(vals || []).includes(v) ? n : v; }   /* 저장된 옛 상태 이름(칩 고르기 · 주소) → 지금 이름 — 그 화면 칩 목록에 새 이름만 있을 때(시즌 · 클래스 '종료'는 그대로) */
   valMake(kind, a, b, c) { if (kind === 'chip') return this.valChip(a, b); if (kind === 'dot') return this.valDot(a, b); if (kind === 'av') return this.valAvatars(a, b, c); if (kind === 'msel') return this.valMsel(a, b); return null; }
   // ●값표시

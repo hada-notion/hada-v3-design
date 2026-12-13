@@ -1,0 +1,46 @@
+{
+ "note": "files-block.js 의 변형(부품이 스스로 선언) — 화면이 부품 글을 직접 고치지 않고 domains 의 variant 이름으로 고름. 순서대로 적용, 찾는 글이 부품에 없으면(optional 제외) 조립 실패.",
+ "학습자료": {
+  "note": "학습 자료만 보는 화면(라이브러리 › 학습자료) — 탭 하나 · 칸 순서 · 현황 탭",
+  "ops": [
+   {
+    "regex": "    tabs: \\[[\\s\\S]*?\\],\\n    perm:",
+    "to": "    tabs: [\n      { label: '학습 자료', status: '학습 자료', color: '#1E6B3A', empty: { add: true } }],\n    perm:"
+   },
+   {
+    "find": "opts: ['운영 자료', '학습 자료'], ph: '운영 자료 · 학습 자료'",
+    "to": "opts: ['학습 자료'], ph: '학습 자료'",
+    "optional": true
+   },
+   {
+    "find": "    view: 1,   /* 처음 보기 = 카드",
+    "to": "    view: 1, cardAr: 2, cardLnOut: true,   /* 카드 모양 = 라이브러리 교재 · 교과서 · 프로그램과 같은 세로 표지(제목은 표지 안, 속성은 카드 아래) */   /* 처음 보기 = 카드",
+    "all": false
+   },
+   {
+    "find": "manual: { label: '자료실 매뉴얼'",
+    "to": "manual: { label: '자료 매뉴얼'",
+    "all": false
+   },
+   {
+    "find": "  mtRows() { this.mtUndoIn();",
+    "to": "  mtRows() { if (!this._mtL) { this._mtL = 1; window.addEventListener('storage', (e) => { if (e.key === 'hada-v3-files') this.setState({ mtv: Date.now() }); }); } this.mtUndoIn();",
+    "all": false
+   },
+   {
+    "move": "{ name: '구분'",
+    "after": "{ name: '업로드자'"
+   },
+   {
+    "find": "SPEC() { return this._spec || (this._spec = {",
+    "to": "SPEC() { return this._spec || (this._spec = this.dashOn({",
+    "all": false
+   },
+   {
+    "find": "    list: { pre: '', badge: (r) => (r.files.length ? null : ['파일 없음', (this.optClr('기본') || ['#EFEEEB'])[0]]) }\n  }); }",
+    "to": "    list: { pre: '', badge: (r) => (r.files.length ? null : ['파일 없음', (this.optClr('기본') || ['#EFEEEB'])[0]]) }\n  }, this.mtDash(), { rows: () => this.mtRows().filter((r) => !r.draft && r.kind === '학습 자료'), t: '자료', unit: '건' })); }\n  mtDash() { return { first: true, t: '현황', line: { t: '{name}', s: '{태그} · {업로드자}', b: '{파일}' },\n    kpi: [\n      { t: '자료', u: '건', ink: '#1E6B3A', now: { src: 'self', agg: 'count' }, sub: '올려 둔 학습 자료' },\n      { t: '파일 없음', u: '건', ink: '#8A4A0B', now: { src: 'self', agg: 'count', where: { 파일: '' } }, sub: '파일을 올려야 합니다', subZero: '모두 파일이 있습니다' }],\n    cards: [\n      { id: 'lb-m1', type: 'list', grp: 0, span: 2, t: '최근 올린 자료', sub: '{n}건', max: 8, none: '올린 자료가 없습니다', src: 'self', sort: ['-업로드일시'] },\n      { id: 'lb-m2', type: 'chart', grp: 0, span: 2, t: '올린 사람별', x: '업로드자', src: 'self', kinds: ['hbar', 'pie'], kind: 'hbar' }] }; }\n",
+    "all": false
+   }
+  ]
+ }
+}

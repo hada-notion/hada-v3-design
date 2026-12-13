@@ -1,0 +1,50 @@
+{
+ "note": "설정 화면 소스 = 값만. 틀 원본 Full + 부품(menus/settings/set-*, parts/form-*). 조립기 tools/std/build-std.cjs · 선언 tools/menus/parts/core/options.json (bases.Full)",
+ "base": "Full",
+ "title": "시작하기 › 학원정보",
+ "menu": [
+  0,
+  0
+ ],
+ "state": "{ sTab: {}, sd: null }",
+ "slots": {
+  "타이틀": [
+   {
+    "file": "menus/settings/set-head.html"
+   }
+  ],
+  "본문": [
+   {
+    "file": "menus/settings/set-body-a.html"
+   },
+   {
+    "file": "parts/form-tpl.html",
+    "chomp": true
+   },
+   {
+    "file": "menus/settings/set-body-b.html"
+   }
+  ]
+ },
+ "methods": [
+  {
+   "file": "parts/form-methods.js"
+  },
+  {
+   "nl": 1
+  },
+  {
+   "file": "menus/parts/field-lib.js"
+  },
+  {
+   "nl": 1
+  },
+  {
+   "gen": "menus/settings/set-vals.cjs"
+  },
+  {
+   "nl": 1
+  }
+ ],
+ "render": "menus/settings/set-render.js"
+}

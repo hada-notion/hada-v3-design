@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>하다 학원관리 v3 · 서버 연결 확인</title>
+<style>
+body{margin:0;font:14px/1.5 system-ui,"Malgun Gothic",sans-serif;color:#1F1E1B;background:#F7F6F3}
+main{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
+h1{font-size:20px;margin:0 0 4px}.sub{color:#6B6962;margin:0 0 16px}
+.card{background:#fff;border:1px solid #E4E2DC;border-radius:10px;padding:16px;margin:0 0 14px}
+.card h2{font-size:15px;margin:0 0 8px}
+button{font:inherit;padding:7px 14px;border-radius:8px;border:1px solid #C9C6BD;background:#fff;cursor:pointer}
+button.p{background:#2B4C9B;color:#fff;border-color:#2B4C9B}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;background:#EFEEEB}
+.on{background:#DDF1E3;color:#1E6B3A}.bad{background:#FBE3E0;color:#9A2A1E}.mid{background:#FDEBD9;color:#8A4A0B}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid #EFEEEB;padding:4px 8px;text-align:left;vertical-align:top;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+th{color:#6B6962;font-weight:500}
+pre{margin:0;font-size:12px;max-height:200px;overflow:auto;background:#F7F6F3;padding:8px;border-radius:6px}
+.note{color:#6B6962;font-size:13px}.err{color:#9A2A1E}
+</style></head><body><main>
+<h1>서버 연결 확인 <span class="pill mid">읽기 전용 · 개발 서버</span></h1>
+<p class="sub">로그인 · 내 정보 · 보기 목록 · 실시간 알림을 눈으로 확인하는 페이지입니다. 이 페이지는 아무것도 저장하거나 고치지 않습니다.</p>
+<div id="out"></div>
+</main>
+<script>window.__HADA_SRV_FORCE = 1;</script>
+<script>// 서버 모드(입구 전용) — 로그인 · 처음 설정 · me · 창구 부르기를 실제 서버(academy-management)에 붙임.
+// 켜기: 주소에 ?srv=1 (이 브라우저에 기억), 끄기: ?srv=0(기억). 꺼져 있으면 window.hadaSrv = null → 입구는 시제품 그대로.
+// 배포 주소(hada-notion.github.io)는 기본 켬(261208 대표 "깃허브에 배포한 것과 서버 일치") — 로컬 · 시험 도구는 기본 끔 그대로.
+// 칸 · 문구 원본 = academy-management-v3 docs/화면-창구-연결.md. 키는 공개용(publishable) — 비밀값 아님.
+// 화면(iframe, 같은 주소)은 parent.hadaSrv.call({op:…})로 부름.
+window.hadaSrv = (function () {
+  var FLAG = 'hada-v3-srv';
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.get('srv') === '1') localStorage.setItem(FLAG, '1');
+    if (q.get('srv') === '0') localStorage.setItem(FLAG, '0');
+    var f = localStorage.getItem(FLAG), dep = /(^|\.)hada-notion\.github\.io$/.test(location.hostname);
+    if (!window.__HADA_SRV_FORCE && (f === '0' || (f !== '1' && !dep))) return null;   // __HADA_SRV_FORCE = 서버 연결 확인 페이지(docs/server-check.html)가 기억 없이 켬
+  } catch (e) { return null; }
+  var BASE = 'https://twczhsxybkcvjkdfdxvs.supabase.co', KEY = 'sb_publishable_Ha19iV4Th5SNRkKZSNtLdw_QBjIHU49';
+  var sb = null, ready = null;
+  // 로그인 유지(261208 대표): 켜면 이 브라우저에 기억(localStorage), 끄면 브라우저를 닫으면 사라짐(sessionStorage). 기본 켬
+  var KEEP = 'hada-v3-keep';
+  function keepOn() { try { return localStorage.getItem(KEEP) !== '0'; } catch (e) { return true; } }
+  var store = {
+    getItem: function (k) { try { return sessionStorage.getItem(k) || localStorage.getItem(k); } catch (e) { return null; } },
+    setItem: function (k, v) { try { var a = keepOn() ? localStorage : sessionStorage, b = a === localStorage ? sessionStorage : localStorage; a.setItem(k, v); b.removeItem(k); } catch (e) {} },
+    removeItem: function (k) { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) {} },
+  };
+  function load() {
+    if (!ready) ready = new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js';
+      s.onload = function () {
+        sb = window.supabase.createClient(BASE, KEY, { auth: { flowType: 'pkce', persistSession: true, detectSessionInUrl: true, storageKey: 'hada-v3-auth', storage: store }, realtime: { heartbeatIntervalMs: 20000 } });   // 실시간 연결은 1분 안에 끊기므로 heartbeat 20초(서버 15~25초 요구)
+        // 세션이 완료(갱신 실패 · 다른 탭에서 로그아웃) → 입구가 로그인 화면으로
+        sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') lost(); });
+        res(sb);
+      };
+      s.onerror = function () { ready = null; rej(new Error('net')); };
+      document.head.appendChild(s);
+    });
+    return ready;
+  }
+  // 로그인이 끊김(261208 대표 "로그인 끊기면 로그인 화면으로") — 입구(build-app)가 받아 로그인 화면을 띄움
+  function lost() { try { window.dispatchEvent(new Event('hada-srv-lost')); } catch (e) {} }
+  function j(r) { if (r.status === 401) lost(); return r.json().catch(function () { return { ok: false, why: '확인하지 못함' }; }); }
+  // 구글에서 돌아온 주소의 거절 문구(초대 안 된 계정 등) — 읽고 주소에서 지움
+  // keys: 지울 칸(code는 supabase-js가 세션으로 바꾼 뒤에만 지움)
+  function takeUrlError(keys) {
+    var h = new URLSearchParams(String(location.hash).replace(/^#/, '')), q = new URLSearchParams(location.search);
+    var msg = q.get('error_description') || h.get('error_description');
+    if (keys.some(function (k) { return q.has(k); }) || h.get('error_description')) {
+      keys.forEach(function (k) { q.delete(k); });
+      var qs = q.toString();
+      history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + (h.get('error_description') ? '' : location.hash));
+    }
+    return msg ? msg.replace(/\+/g, ' ') : '';
+  }
+
+  // ── 실시간(읽기 전용): 비공개 통로 slice:<관 id>:<로그인 id> 를 관마다 구독 → 바뀜 알림이 오면 window 'hada-srv-change'(detail = {t,id,c,by,by_user,seq}) ──
+  // 알림에는 값이 없음(refetch:true) → 받은 화면이 그 표를 다시 읽는다. 첫 입장 MissingPartition 같은 일시 오류는 잠시 뒤 다시 입장(최대 6번). 같은 알림은 seq로 한 번만.
+  // 상태는 window 'hada-srv-live'(detail = {state:'off'|'connecting'|'on'|'retry'|'fail', n:입장한 통로 수, of:전체})로 알림. 서버는 바꾸지 않음 — 구독만.
+  var L = { ch: {}, seen: {}, on: 0, of: 0, state: 'off', gen: 0, tm: {}, log: [] };
+  function lstate(st) { L.state = st; try { window.dispatchEvent(new CustomEvent('hada-srv-live', { detail: { state: st, n: L.on, of: L.of, err: L.err || '' } })); } catch (e) {} }
+  function lstop() {
+    L.gen++; Object.keys(L.tm).forEach(function (k) { clearTimeout(L.tm[k]); }); L.tm = {};
+    Object.keys(L.ch).forEach(function (k) { try { sb.removeChannel(L.ch[k]); } catch (e) {} }); L.ch = {}; L.seen = {}; L.on = 0; L.of = 0; lstate('off');
+  }
+  function lopen(topic, gen, tries) {
+    if (gen !== L.gen) return;
+    var ch = sb.channel(topic, { config: { private: true } }), done = false, dead = false;
+    ch.on('broadcast', { event: 'change' }, function (m) {
+      var p = (m && m.payload) || {}, k = topic + '|' + p.seq;
+      if (p.seq != null) { if (L.seen[k]) return; L.seen[k] = 1; }
+      try { window.dispatchEvent(new CustomEvent('hada-srv-change', { detail: p })); } catch (e) {}
+    });
+    L.ch[topic] = ch;
+    ch.subscribe(function (st, err) {
+      if (gen !== L.gen || dead) return;   // 이 시도가 이미 끝났으면(removeChannel이 부르는 CLOSED 포함) 무시 — 재입장이 겹쳐 도는 것을 막음
+      if (st === 'SUBSCRIBED') { if (!done) { done = true; L.on++; } L.err = ''; lstate(L.on >= L.of ? 'on' : 'connecting'); return; }
+      if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') {
+        dead = true; if (done) { done = false; L.on = Math.max(0, L.on - 1); }
+        L.err = st + (err && err.message ? ' · ' + err.message : '');
+        try { sb.removeChannel(ch); } catch (e) {} if (L.ch[topic] === ch) delete L.ch[topic];
+        if (tries >= 6) { lstate('fail'); return; }
+        lstate('retry'); clearTimeout(L.tm[topic]);
+        L.tm[topic] = setTimeout(function () { lopen(topic, gen, tries + 1); }, Math.min(1500 * (tries + 1), 10000));
+      }
+    });
+  }
+  function lstart(me) {
+    return load().then(function () { return sb.auth.getSession(); }).then(function (r) {
+      var s = r.data.session; if (!s || !me || !(me.branchIds || []).length) return false;
+      lstop(); var gen = L.gen; L.of = me.branchIds.length; lstate('connecting');
+      try { sb.realtime.setAuth(s.access_token); } catch (e) {}   // 비공개 통로는 로그인 토큰이 필요 — 명시로 설정
+      me.branchIds.forEach(function (b) { lopen('slice:' + b + ':' + s.user.id, gen, 0); });
+      return true;
+    }, function () { lstate('fail'); return false; });
+  }
+  // ── 접속자 표시(프레즌스, 판 66): 통로 presence:<관 id>:<표 이름>(비공개). 표시용 — 저장·권한 판단에는 쓰지 않음(저장은 edit 기대값 비교).
+  // join(관id, 표, 나{name,color}) → 입장 · set(표,{row,col,mode:'select'|'edit'}) → 내 위치 알림(track) · clear(표) → untrack · leave(표) · stop().
+  // 바뀌면 window 'hada-srv-presence'(detail = {table, branch, state, peers:[{key,name,color,mode,row,col,at,me}]}). 읽기 권한 없는 표는 서버가 거절 → state 'denied'.
+  var P = { ch: {}, who: {}, pos: {}, gen: 0 };
+  function pkey(b, t) { return b + '|' + t; }
+  function pfire(b, t, st, ch) {
+    var peers = [];
+    try { var ps = ch ? ch.presenceState() : {}; Object.keys(ps).forEach(function (k) { var v = (ps[k] || [])[0] || {}; peers.push({ key: k, name: v.name || '', role: v.role || '', where: v.where || '', color: v.color || '', mode: v.mode || 'select', row: v.row == null ? '' : v.row, col: v.col || '', at: v.at || 0, me: k === P.me }); }); } catch (e) {}
+    try { window.dispatchEvent(new CustomEvent('hada-srv-presence', { detail: { table: t, branch: b, state: st, peers: peers } })); } catch (e) {}
+  }
+  function pjoin(b, t, who, tries) {
+    var k = pkey(b, t), gen = P.gen; tries = tries || 0; if (who) P.who[k] = Object.assign(P.who[k] || {}, who);
+    if (P.ch[k]) return;
+    sb.auth.getSession().then(function (r) {
+      var s = r.data.session; if (!s || gen !== P.gen || P.ch[k]) return;
+      P.me = s.user.id; try { sb.realtime.setAuth(s.access_token); } catch (e) {}
+      var ch = sb.channel('presence:' + b + ':' + t, { config: { private: true, presence: { key: s.user.id } } }), dead = false;
+      ch.on('presence', { event: 'sync' }, function () { pfire(b, t, 'on', ch); });
+      P.ch[k] = ch;
+      ch.subscribe(function (st, err) {
+        if (gen !== P.gen || dead) return;
+        if (st === 'SUBSCRIBED') { var w = P.who[k] || {}, o = P.pos[k] || {}; ch.track({ name: w.name || '', role: w.role || '', where: P.where || '', color: w.color || '', mode: o.mode || 'select', row: o.row == null ? '' : o.row, col: o.col || '', at: Date.now() }); pfire(b, t, 'on', ch); return; }
+        if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') {
+          dead = true; try { sb.removeChannel(ch); } catch (e) {} if (P.ch[k] === ch) delete P.ch[k];
+          if (tries >= 3) { pfire(b, t, 'denied', null); return; }
+          pfire(b, t, 'retry', null); setTimeout(function () { pjoin(b, t, null, tries + 1); }, 1500 * (tries + 1));
+        }
+      });
+    });
+  }
+  function pset(b, t, o) { var k = pkey(b, t), ch = P.ch[k]; P.pos[k] = o || {}; if (!ch) return; var w = P.who[k] || {}; try { ch.track({ name: w.name || '', role: w.role || '', where: P.where || '', color: w.color || '', mode: (o && o.mode) || 'select', row: o && o.row != null ? o.row : '', col: (o && o.col) || '', at: Date.now() }); } catch (e) {} }
+  function pclear(b, t) { var k = pkey(b, t); delete P.pos[k]; if (P.ch[k]) { try { P.ch[k].untrack(); } catch (e) {} } }
+  function pleave(b, t) { var k = pkey(b, t); delete P.pos[k]; delete P.who[k]; if (P.ch[k]) { try { P.ch[k].untrack(); sb.removeChannel(P.ch[k]); } catch (e) {} delete P.ch[k]; } }
+  function pwhere(w) { P.where = String(w || ''); Object.keys(P.ch).forEach(function (k) { var i = k.indexOf('|'); pset(k.slice(0, i), k.slice(i + 1), P.pos[k]); }); }
+  function pstop() { P.gen++; Object.keys(P.ch).forEach(function (k) { try { sb.removeChannel(P.ch[k]); } catch (e) {} }); P.ch = {}; P.pos = {}; P.who = {}; }
+  return {
+    on: true,
+    presence: { join: function (b, t, who) { return load().then(function () { pjoin(b, t, who); }); }, set: pset, clear: pclear, leave: pleave, where: pwhere, stop: pstop },
+    live: { start: lstart, stop: lstop, state: function () { return { state: L.state, n: L.on, of: L.of, err: L.err || '' }; } },
+    setupNeeded: function () { return fetch(BASE + '/functions/v1/academy-setup', { headers: { apikey: KEY } }).then(j).then(function (x) { return !!(x && x.ok && x.needed); }); },
+    setup: function (body) { return fetch(BASE + '/functions/v1/academy-setup', { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(j); },
+    // 구글 계정 고르기 화면을 늘 띄움(prompt=select_account, 261208 대표 "로그아웃 후 로그인할 때 계정 인증 절차가 없네") — 학원 공용 PC에서 앞 사람 구글 계정으로 바로 들어가지 않게
+    login: function () { return load().then(function () { return sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } }); }); },
+    // 세션 준비(돌아온 주소의 code 교환 포함) → 세션 또는 null
+    session: function () {
+      var err = takeUrlError(['error', 'error_code', 'error_description']);
+      return load().then(function () { return sb.auth.getSession(); }).then(function (r) { takeUrlError(['code']); return { s: r.data.session, err: err }; }, function () { return { s: null, err: err || 'net' }; });
+    },
+    call: function (op) {
+      return load().then(function () { return sb.auth.getSession(); }).then(function (r) {
+        var s = r.data.session; if (!s) { lost(); return { ok: false, why: '로그인 정보 없음' }; }
+        return fetch(BASE + '/functions/v1/academy-window', { method: 'POST', headers: { authorization: 'Bearer ' + s.access_token, apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify(op) }).then(j);
+      }, function () { return { ok: false, why: 'net' }; });
+    },
+    // 탭으로 돌아올 때 세션 확인(만료면 supabase-js가 갱신, 못 하면 끊김)
+    check: function () { return load().then(function () { return sb.auth.getSession(); }).then(function (r) { if (!r.data.session) lost(); }, function () {}); },
+    keep: function (on) { if (on === undefined) return keepOn(); try { localStorage.setItem(KEEP, on ? '1' : '0'); } catch (e) {} return !!on; },
+    logout: function () { return load().then(function () { return sb.auth.signOut(); }).catch(function () {}); },
+  };
+})();
+</script>
+<script>
+(function () {
+  var SRV = window.hadaSrv, out = document.getElementById('out');
+  var SLICES = ['학생목록', '직원목록', '클래스목록', '강의실목록', '시즌목록', '시간표목록', '수업목록', '출석목록', '발송기록'];
+  var S = { phase: 'boot', me: null, email: '', err: '', data: {}, open: '학생목록', live: { state: 'off', n: 0, of: 0 }, log: [], pr: { state: 'off', peers: [] } };
+  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function T(c) { if (!c) return ''; if (c.many) return (c.items || []).map(function (x) { return x.text != null ? x.text : x.v; }).filter(function (x) { return x != null && x !== ''; }).join(', '); return c.text != null ? String(c.text) : (c.v == null ? '' : String(c.v)); }
+  var LV = { off: ['꺼짐', ''], connecting: ['연결하는 중', 'mid'], on: ['연결됨', 'on'], retry: ['다시 입장하는 중', 'mid'], fail: ['연결하지 못함', 'bad'] };
+  function ts() { var d = new Date(); return [d.getHours(), d.getMinutes(), d.getSeconds()].map(function (n) { return (n < 10 ? '0' : '') + n; }).join(':'); }
+  function paint() {
+    var h = '';
+    if (!SRV) { out.innerHTML = '<div class="card err">서버 연결을 켤 수 없습니다.</div>'; return; }
+    if (S.phase === 'boot') h = '<div class="card">확인하는 중…</div>';
+    else if (S.phase === 'login') {
+      h = '<div class="card"><h2>로그인</h2><p class="note">구글 계정 고르기 화면이 뜹니다. 초대받은 계정으로 로그인하세요.</p>' + (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '') + '<button class="p" data-a="login">구글로 로그인</button></div>';
+    } else {
+      var m = S.me || {}, L = LV[S.live.state] || LV.off;
+      h = '<div class="card"><div class="row"><b>' + esc(S.email) + '</b><span class="pill">' + esc(m.role || '') + '</span><span class="pill">관 ' + ((m.branch_names || []).length) + '개: ' + esc((m.branch_names || []).map(function (b) { return b.name; }).join(', ')) + '</span>'
+        + '<span class="pill ' + L[1] + '">실시간 ' + L[0] + (S.live.of ? ' ' + S.live.n + '/' + S.live.of : '') + '</span><span style="flex:1"></span><button data-a="reload">다시 읽기</button><button data-a="logout">로그아웃</button></div></div>';
+      h += '<div class="card"><div class="row" style="margin-bottom:10px">' + SLICES.map(function (n) { var d = S.data[n]; return '<button data-a="open" data-n="' + n + '"' + (n === S.open ? ' class="p"' : '') + '>' + n + (d ? (d.ok ? ' · ' + (d.rows || []).length : ' · 오류') : '') + '</button>'; }).join('') + '</div>' + tbl(S.data[S.open], S.open) + '</div>';
+      h += '<div class="card"><h2>접속자(프레즌스) 시험</h2><p class="note">같은 관 직원이 이 표를 열면 여기 보입니다. 다른 브라우저에서 같은 계정이 아닌 직원 계정으로 열어 확인하세요(같은 계정은 한 사람으로 셉니다). [표시용 — 저장 · 권한에는 쓰이지 않음]</p><div class="row"><span class="pill ' + (S.pr.state === 'on' ? 'on' : S.pr.state === 'denied' ? 'bad' : 'mid') + '">학생 표 통로 ' + ({ on: '연결됨', retry: '다시 입장하는 중', denied: '입장 거절', off: '꺼짐' }[S.pr.state] || S.pr.state) + '</span><button data-a="pres-sel">학생 1번 줄 이름 칸 선택</button><button data-a="pres-edit">편집 중으로</button><button data-a="pres-clear">벗어남</button></div><pre>' + esc(S.pr.peers.map(function (p) { return (p.me ? '(나) ' : '') + (p.name || p.key.slice(0, 6)) + '  ' + (p.mode === 'edit' ? '편집 중' : '보는 중') + (p.row !== '' ? '  줄=' + p.row + ' 칸=' + p.col : ''); }).join('\n') || '아직 없음') + '</pre></div>';
+      h += '<div class="card"><h2>실시간 알림 기록</h2><p class="note">다른 사람이 고치면 여기에 한 줄이 생기고, 열려 있는 목록이 저절로 다시 읽힙니다. (값은 오지 않고 "바뀜"만 옵니다.)</p><pre>' + esc(S.log.slice(-30).join('\n') || '아직 없음') + '</pre></div>';
+    }
+    out.innerHTML = h;
+  }
+  function tbl(d, name) {
+    if (!d) return '<p class="note">읽는 중…</p>';
+    if (!d.ok) return '<p class="err">' + esc(name) + ': ' + esc(d.why || '읽지 못함') + '</p>';
+    var rows = d.rows || []; if (!rows.length) return '<p class="note">' + esc(name) + ': 줄이 없습니다(서버에 아직 입력된 데이터가 없음).</p>';
+    var cols = []; rows.forEach(function (r) { Object.keys(r.cells || {}).forEach(function (k) { if (cols.indexOf(k) < 0) cols.push(k); }); });
+    return '<div style="overflow:auto"><table><tr>' + cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>' + rows.slice(0, 50).map(function (r) { return '<tr>' + cols.map(function (c) { return '<td>' + esc(T((r.cells || {})[c])) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>' + (rows.length > 50 ? '<p class="note">앞 50줄만 보입니다(전체 ' + rows.length + '줄).</p>' : '');
+  }
+  function load(n) { return SRV.call({ op: 'slice', name: n }).then(function (r) { S.data[n] = r || { ok: false, why: '확인하지 못함' }; paint(); }); }
+  function loadAll() { SLICES.reduce(function (p, n) { return p.then(function () { return load(n); }); }, Promise.resolve()); }
+  function boot() {
+    SRV.session().then(function (x) {
+      if (x.err) { S.phase = 'login'; S.err = x.err === 'net' ? '연결에 문제가 있습니다.' : x.err; paint(); return; }
+      if (!x.s) { S.phase = 'login'; paint(); return; }
+      S.email = x.s.user.email;
+      return SRV.call({ op: 'me' }).then(function (m) {
+        if (!m || !m.ok) { S.phase = 'login'; S.err = '로그인을 확인하지 못했습니다(' + ((m && m.why) || '') + ').'; SRV.logout(); paint(); return; }
+        S.me = m; S.phase = 'in'; paint(); loadAll();
+        SRV.live.start({ branchIds: (m.branch_names || []).map(function (b) { return b.id; }) });
+        var b0 = (m.branch_names || [])[0]; if (b0) { S.b0 = b0.id; SRV.presence.join(b0.id, 'students', { name: (m.name || S.email.split('@')[0]), color: '#2f6fed' }); }
+      });
+    });
+  }
+  window.addEventListener('hada-srv-live', function (e) { S.live = e.detail; var l = ts() + '  실시간 ' + (LV[e.detail.state] || LV.off)[0] + ' ' + e.detail.n + '/' + e.detail.of + (e.detail.err ? '  [' + e.detail.err + ']' : ''); if (S.log[S.log.length - 1] !== l) S.log.push(l); paint(); });
+  var tm; window.addEventListener('hada-srv-change', function (e) { var p = e.detail || {}; S.log.push(ts() + '  바뀜  표=' + p.t + '  줄=' + p.id + (p.c ? '  칸=' + p.c : '') + '  seq=' + p.seq); clearTimeout(tm); tm = setTimeout(function () { load(S.open); }, 400); paint(); });
+  window.addEventListener('hada-srv-presence', function (e) { S.pr = { state: e.detail.state, peers: e.detail.peers }; paint(); });
+  window.addEventListener('hada-srv-lost', function () { S.phase = 'login'; S.err = '로그인이 끝났습니다. 다시 로그인해 주세요.'; SRV.live.stop(); paint(); });
+  out.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (!b) return; var a = b.dataset.a;
+    if (a === 'login') SRV.login();
+    if (a === 'logout') { SRV.live.stop(); SRV.presence.stop(); SRV.logout().then(function () { S.phase = 'login'; S.data = {}; paint(); }); }
+    if (a === 'reload') { S.data = {}; paint(); loadAll(); }
+    if (a === 'pres-sel') SRV.presence.set(S.b0, 'students', { row: '1', col: '이름', mode: 'select' });
+    if (a === 'pres-edit') SRV.presence.set(S.b0, 'students', { row: '1', col: '이름', mode: 'edit' });
+    if (a === 'pres-clear') SRV.presence.clear(S.b0, 'students');
+    if (a === 'open') { S.open = b.dataset.n; paint(); }
+  });
+  if (SRV) { paint(); boot(); } else paint();
+})();
+</script></body></html>

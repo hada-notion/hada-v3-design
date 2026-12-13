@@ -12,7 +12,7 @@ const DAYS = ["일", "월", "화", "수", "목", "금", "토"];
 const shell = (inner, w = 252, extra = "") => `<div role="dialog" aria-label="날짜 고르기" style="position:relative;z-index:100;width:${w}px;box-sizing:border-box;background:#FFFFFF;border-radius:10px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px ${LBD};padding:10px;${extra}">${inner}</div>`;
 const navBtn = (d, dim) => `<span style="width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:${dim ? PH : G}">${ic(d, 16)}</span>`;
 const head = (label, open) => `<div style="display:flex;align-items:center;gap:4px;margin-bottom:6px"><span style="flex:1;display:flex;align-items:center;gap:4px;font-size:14px;font-weight:700;padding:4px 6px;border-radius:6px;${open ? `background:${SEL};color:${A}` : ""}">${label}<span style="font-size:10px;color:${open ? A : G}">${open ? "▴" : "▾"}</span></span>${navBtn("left")}${navBtn("right")}</div>`;
-const foot = (left = "오늘", right = "지우기") => `<div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;padding-top:6px;border-top:1px solid ${LN}">${textBtn(left)}${right ? textBtn(right, G) : ""}</div>`;
+const foot = (left = "오늘", right = "초기화") => `<div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;padding-top:6px;border-top:1px solid ${LN}">${textBtn(left)}${right ? textBtn(right, G) : ""}</div>`;
 
 // 한 달 격자. o: sel(일), range [a,b](일), hover(일), off(일=>bool), focus(일), other(앞뒤 달 날짜 보이기)
 const grid = (y, m, o = {}) => {
@@ -79,7 +79,7 @@ const variants = [
   ["다른 달", cell("1", `color:${PH}`)],
   ["고를 수 없음", cell("20", `color:${PH};text-decoration:line-through;text-decoration-color:#CFCCC5`)],
 ];
-const c01 = card("01", "날짜 고르기 팝오버 — 생김새와 날짜 칸", "날짜를 받는 모든 칸(생년월일·수강 시작일·상담일·보강 날짜·휴원 기간 등)과 화면 머리의 날짜 이동. C-P14 06 생년월일 달력을 공용으로 뗀 것.", "폭 252px · 안쪽 10px · 모서리 10px · 그림자 + 1px 테두리 · z-index 100. 머리(연월 ▾ · ← →) · 요일 줄 · 날짜 칸 30px · 아래 줄(오늘 · 지우기).",
+const c01 = card("01", "날짜 고르기 팝오버 — 생김새와 날짜 칸", "날짜를 받는 모든 칸(생년월일·수강 시작일·상담일·보강 날짜·휴원 기간 등)과 화면 머리의 날짜 이동. C-P14 06 생년월일 달력을 공용으로 뗀 것.", "폭 252px · 안쪽 10px · 모서리 10px · 그림자 + 1px 테두리 · z-index 100. 머리(연월 ▾ · ← →) · 요일 줄 · 날짜 칸 30px · 아래 줄(오늘 · 초기화).",
   well([
     st("기본 — 12월, 오늘 8일, 고른 날 14일", cal(2026, 11, { sel: 14 })),
     st("날짜 칸 변형 11가지", `<div style="display:grid;grid-template-columns:repeat(4,30px 110px);gap:10px 10px;align-items:center;background:#FFFFFF;border:1px solid ${LBD};border-radius:10px;padding:12px 14px">${variants.map(([n, c]) => `${c}<span style="font-size:12px;color:#2E2D29;align-self:center">${n}</span>`).join("")}</div>`),
@@ -109,11 +109,11 @@ const c03 = card("03", "연도 · 월 고르기", "머리 \"2026년 12월 ▾\"�
   well([
     st("연도 목록", yearList(2008, 2027, 2012, 2026)),
     st("월 목록", monthList(2012, 2, 11)),
-    st("날짜 (생년월일)", cal(2012, 2, { sel: 14, label: "2012년 3월", footL: "", footR: "지우기" })),
+    st("날짜 (생년월일)", cal(2012, 2, { sel: 14, label: "2012년 3월", footL: "", footR: "초기화" })),
   ].join("")) + ul([
     "생년월일처럼 몇 해 전 날짜는 연도부터, 그 밖(수강 시작일·상담일·보강 날짜)은 날짜부터 엽니다 — 칸마다 \"시작 보기\"만 다르고 부품은 하나.",
     "연도 목록은 고른 해(없으면 올해)가 가운데 오게 스크롤. 위아래 끝은 흐리게 잘림 표시.",
-    "생년월일은 오늘 뒤 날짜를 고를 수 없고 \"오늘\" 단추가 없습니다(아래 줄은 지우기만).",
+    "생년월일은 오늘 뒤 날짜를 고를 수 없고 \"오늘\" 단추가 없습니다(아래 줄은 삭제만).",
   ]));
 
 // 04 기간 고르기
@@ -125,7 +125,7 @@ const pair = (a, b, ma = "rest", mb = "rest", errA, errB) => `<div style="displa
 // 시작일 칸이 열림: 시작 = 채움, 종료 = 테두리 표시, 종료 뒤는 고를 수 없음
 const popFor = (which, s, e, focus) => {
   const o = which === "s" ? { sel: s, mark: e, band: s && e ? [s, e] : null, off: e ? (d) => d > e : null } : { sel: e, mark: s, band: s && e ? [s, e] : null, off: s ? (d) => d < s : null };
-  o.focus = focus; o.footR = "지우기";
+  o.focus = focus; o.footR = "초기화";
   return cal(2026, 11, o);
 };
 const openPair = (which, s, e) => col(pair(s ? `2026.12.${String(s).padStart(2, "0")}` : "", e ? `2026.12.${String(e).padStart(2, "0")}` : "", which === "s" ? "focus" : "rest", which === "e" ? "focus" : "rest") + `<div style="padding-left:${which === "s" ? 0 : DW + 24}px">${popFor(which, s, e)}</div>`, 4);
@@ -168,7 +168,7 @@ const c06 = card("06", "입력칸 짝 · 오류", "날짜 입력칸 전부(모�
     st("비어 있음", box("", "rest", { ph: "예: 2026.12.14", right: calIc })),
     st("입력 중 (점 자동)", box("2026.12", "focus", { right: calIcOn })),
     st("채움 · 요일 함께", box("2026.12.14", "rest", { right: `<span style="font-size:12px;color:${G};white-space:nowrap">월</span>${calIc}` })),
-    st("없는 날짜", col(box("2026.02.30", "err", { right: calIc }) + errLine("없는 날짜입니다. 2월은 28일까지예요."), 6)),
+    st("없는 날짜", col(box("2026.02.30", "err", { right: calIc }) + errLine("없는 날짜입니다. 2월은 28일까지입니다."), 6)),
     st("고를 수 없는 범위", col(box("2026.12.03", "err", { right: calIc }) + errLine("시작일(12.07)보다 앞입니다."), 6)),
     st("잠김 (고칠 수 없음)", box("2026.12.07", "lock", { right: `<span style="color:${PH};display:flex">${ic("cal", 18)}</span>` })),
   ].join("")) + ul([
@@ -188,56 +188,71 @@ const c07 = card("07", "키보드 · 읽기 프로그램", "팝오버가 열려 
     [`${kbd("Enter")} ${kbd("Space")}`, "포커스 날 고름 → 닫힘(기간은 시작·끝 차례)"],
     [`${kbd("Esc")}`, "닫고 입력칸으로, 값은 그대로"],
     [`${kbd("T")}`, "오늘로"],
-    [`${kbd("Shift")} <span style="font-size:11px;color:#A3A099">+</span> ${kbd("←")} ${kbd("→")} ${kbd("↑")} ${kbd("↓")}`, "일정 칸: 고른 날부터 기간으로 늘림 (09)"],
-    [`${kbd("Tab")}`, "일정 칸: 날짜 뒤에 시각 칸 생김 (09)"],
+    [`${kbd("Tab")}`, "날짜 입력창 안에서는 시작일 → 시각 → 종료일 → 종료 시각 순서(09)"],
   ], [150, 360])) + ul([
     "포커스 링 = 칸 안쪽 2px 파랑(고른 날 채움과 겹쳐도 보임). 고를 수 없는 날은 방향키로 건너뜁니다.",
     "role=dialog · 날짜 칸 role=gridcell, aria-selected·aria-disabled. 공휴일 이름은 읽기 글에 함께.",
   ]));
 
 // 08 쓰는 곳
-const c08 = card("08", "쓰는 곳 · 칸마다 다른 것", "앱 화면을 만들 때 이 표대로 고름. 부품은 하나, 칸마다 다른 건 아래 넷뿐.", "고를 것 = 한 날짜 / 기간(칸 둘) · 시작 보기 = 날짜 / 연도 / 월 · 고를 수 없는 날 · 아래 줄(오늘 · 지우기 · 적용).",
+const c08 = card("08", "쓰는 곳 · 칸마다 다른 것", "앱 화면을 만들 때 이 표대로 고름. 부품은 하나, 칸마다 다른 건 아래 넷뿐.", "고를 것 = 한 날짜 / 기간(칸 둘) · 시작 보기 = 날짜 / 연도 / 월 · 고를 수 없는 날 · 아래 줄(오늘 · 초기화 · 적용).",
   well(tbl(["쓰는 곳", "고를 것", "시작 보기", "고를 수 없는 날", "아래 줄"], [
-    ["학생 생년월일 (C-P14 06)", "한 날짜", "연도", "오늘 뒤", "지우기"],
-    ["수강 시작일 · 퇴원일", "한 날짜", "날짜", "없음", "오늘 · 지우기"],
-    ["상담일 · 상담 예약", "한 날짜", "날짜", "없음", "오늘 · 지우기"],
-    ["보강 날짜 (C-P18 06 배정)", "한 날짜", "날짜", "오늘 앞", "오늘"],
+    ["학생 생년월일 (C-P14 06)", "한 날짜", "연도", "오늘 뒤", "초기화"],
+    ["수강 시작일 · 수강 종료일", "한 날짜", "날짜", "없음", "오늘 · 초기화"],
+    ["상담일 · 상담 예약", "한 날짜", "날짜", "없음", "오늘 · 초기화"],
+    ["보강 날짜 (출결 보강 배정)", "한 날짜", "날짜", "오늘 앞", "오늘"],
     ["수업 일정 옮기기(이번 주만)", "한 날짜", "날짜", "그 주 밖", "오늘"],
-    ["휴원 · 방학 기간", "시작일 · 종료일 칸 둘", "날짜", "다른 칸 날짜 너머", "오늘 · 지우기"],
-    ["수강료 · 리포트 기간", "시작일 · 종료일 칸 둘", "날짜", "다른 칸 날짜 너머", "오늘 · 지우기"],
-    ["일정 · 할 일 (09)", "날짜 한 칸 → 시각 · 기간", "날짜", "없음", "오늘 · 지우기"],
+    ["휴원 · 방학 기간", "시작일 · 종료일 칸 둘", "날짜", "다른 칸 날짜 너머", "오늘 · 초기화"],
+    ["수강료 · 리포트 기간", "시작일 · 종료일 칸 둘", "날짜", "다른 칸 날짜 너머", "오늘 · 초기화"],
+    ["일정 · 할 일 (09)", "날짜 입력창: 날짜 · 끝 날 · 시작 · 끝 시각", "날짜", "없음", "오늘 · 초기화"],
     ["출결 · 일정 머리 날짜 이동 (05)", "한 날짜 / 주", "보기 단위", "없음", "오늘 / 이번 주"],
   ], [240, 120, 110, 130, 140])) + ul([
     "<b>261208 대표 결정</b> ① 기간은 [시작일] - [종료일] 독립된 두 칸(표는 두 열) — 시작일만·종료일만 있는 기간이 있어, 날짜 하나만 적어도 어느 쪽인지 바로 보이게. 빠른 고르기 칩 없음. ② 화면 머리 주 보기는 주 줄 전체를 고름. ③ 기간 글자는 물결(~) 대신 대시(-): \"12월 6일 - 12일\".",
     "앱에는 이미 학생 추가 생년월일 달력(층 100, 연도 목록, 바깥 누름 닫힘)이 있음 — 이 시트대로 공용 하나로 바꿔 다른 칸에 그대로 씀.",
   ]), true);
 
-// 09 일정 날짜 칸 — 날짜 한 칸에서 Tab = 시각, Shift = 기간
-const SW = 332;
-// 마디: { t, ph, on } / 사이 글자: "|" 시각, "-" 기간
-const seg = (p) => `<span style="padding:1px 2px;border-radius:3px;${p.on ? `background:${SEL};box-shadow:0 -2px 0 ${A} inset;` : ""}color:${p.t ? INK : PH}">${p.t || p.ph}${p.caret ? `<span style="display:inline-block;width:1.5px;height:16px;background:${INK};margin-left:1px;vertical-align:middle"></span>` : ""}</span>`;
-const sep = (c) => `<span style="color:${c === "|" ? BD : G};padding:0 2px">${c}</span>`;
-const evBox = (parts, focus = true) => `<div style="width:${SW}px;height:44px;box-sizing:border-box;border:1px solid ${focus ? A : BD};${focus ? `box-shadow:0 0 0 3px ${RING};` : ""}background:#FFFFFF;border-radius:8px;padding:0 12px;display:flex;align-items:center;gap:4px;font-size:14px;white-space:nowrap"><span style="flex:1;min-width:0;display:flex;align-items:center;gap:2px;overflow:hidden">${parts.map((x) => (typeof x === "string" ? sep(x) : seg(x))).join("")}</span>${focus ? calIcOn : calIc}</div>`;
-const hint = (t) => `<div style="display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:${G};line-height:1.6">${t}</div>`;
-const D = (t, on, caret) => ({ t, on, caret }), TM = (t, on, caret) => ({ t, on, caret, ph: "HH:mm" });
-const timeList = (sel) => shell(`<div style="display:flex;align-items:center;margin-bottom:6px;padding:4px 6px"><span style="flex:1;font-size:14px;font-weight:700">12월 8일 (화) 시각</span><span style="font-size:12px;color:${G}">24시간</span></div><div style="display:flex;flex-direction:column;gap:2px;max-height:196px;overflow:hidden;position:relative">${["14:00", "14:30", "15:00", "15:30", "16:00", "16:30"].map((t) => `<span style="height:30px;display:flex;align-items:center;padding:0 10px;border-radius:6px;font-size:13px;${t === sel ? `background:${A};color:#FFFFFF;font-weight:700` : `color:${INK}`}">${t}</span>`).join("")}<span style="position:absolute;left:0;right:0;bottom:0;height:18px;background:linear-gradient(rgba(255,255,255,0),#FFFFFF)"></span></div>` + foot("지금", "시각 빼기"));
-const c09 = card("09", "일정 날짜 칸 — 날짜 하나에서 시각 · 기간으로 늘리기", "일정 · 할 일처럼 \"하루, 시각, 기간\" 어느 것이든 될 수 있는 칸. 꼭 기간인 것(휴원·수강료 기간)은 04 두 칸.", "기본은 날짜만 고르는 칸 하나. " + K("Enter") + " = 날짜만으로 끝. " + K("Tab") + " = 날짜 뒤에 시각 마디 \"| HH:mm\"가 생김. " + K("Shift") + " + 클릭 / " + K("Shift") + " + 방향키 = 고른 날부터 기간으로 늘어남(\"시작 - 종료\"). 칸 하나 안에서 마디로 나뉘어 시작·종료가 늘 구분됨.",
-  well([
-    st("1 날짜만 — Enter로 끝", col(evBox([D("2026.12.08", true, true)]) + hint("Enter 날짜만 · Tab 시각 넣기 · Shift+클릭 기간") + cal(2026, 11, { sel: 8 }), 6), SW),
-    st("2 Tab — 시각 마디가 생기고 커서가 그리로", col(evBox([D("2026.12.08"), "|", TM("", true, true)]) + hint("숫자 4개만 쳐도 됨(1500 → 15:00) · 다시 Tab = 칸을 떠남 · 빈 시각에서 Backspace = 시각 마디 없앰") + timeList("15:00"), 6), SW),
-    st("3 날짜 + 시각", col(evBox([D("2026.12.08"), "|", TM("15:00")], false) + note("캘린더에는 \"시각 — 점 + 색\"(CalParts)으로 놓임"), 6), SW),
-    st("4 Shift + 클릭 — 기간", col(evBox([D("2026.12.08"), "-", D("2026.12.10", true)]) + hint("시작은 처음 고른 날 · Shift+클릭한 날이 종료 · Shift+방향키로 하루씩 늘이고 줄임") + cal(2026, 11, { range: [8, 10] }), 6), SW),
-    st("5 시각이 있을 때 Shift + 클릭 — 종료도 같은 시각", col(evBox([D("2026.12.08"), "|", TM("15:00"), "-", D("2026.12.10", true), "|", TM("15:00")]) + note("시작에 시각이 있으면 종료는 <b>시작과 같은 시각</b>으로 들어옴(12.10 15:00). 시각이 없던 날짜면 종료도 날짜만(4번)."), 6), SW),
-    st("5-1 기간을 고른 뒤 고치기", col(evBox([D("2026.12.08"), "|", TM("15:00"), "-", D("2026.12.10"), "|", TM("17:00", true, true)]) + note("기간을 고른 뒤에도 어느 마디든 고치거나 지울 수 있음. Tab 순서: 시작 날짜 → 시작 시각 → 종료 날짜 → 종료 시각 → 칸을 떠남. 종료 날짜를 지우면 다시 하루."), 6), SW),
-    st("6 오류 — 종료가 시작보다 앞", col(`<div style="width:${SW}px;height:44px;box-sizing:border-box;border:1px solid ${ERR};background:#FFFFFF;border-radius:8px;padding:0 12px;display:flex;align-items:center;gap:2px;font-size:14px;white-space:nowrap">${seg(D("2026.12.10"))}${sep("-")}${seg(D("2026.12.08"))}<span style="flex:1"></span>${calIc}</div>` + errLine("종료(12.08)가 시작(12.10)보다 앞입니다."), 6), SW),
-  ].join("")) + ul([
-    "왜: 일정은 \"시작일 또는 기간\", 때로는 시각까지 — 칸을 처음부터 넷(시작 날짜·시각·종료 날짜·시각)으로 두면 하루짜리 일정에 빈 칸이 많아짐. 날짜 하나로 시작해 필요할 때만 Tab·Shift로 늘림(261208 대표 제안). 노션 날짜 칸의 \"종료일·시간 포함\" 토글을 키 하나로 대신함.",
-    "마디: 지금 고치는 마디는 옅은 파랑 바탕 + 아래 2px 파랑. 날짜와 시각 사이는 회색 \"|\", 시작과 종료 사이는 대시 \"-\"(물결 쓰지 않음). 마디를 누르면 그 마디만 고침.",
-    "Tab이 시각을 넣는 것은 일정 칸에서만. 다른 날짜 칸(생년월일 등)은 Tab = 다음 칸. 시각 마디 없애기: 빈 시각에서 Backspace, 또는 시각 목록 아래 \"시각 빼기\".",
-    "Shift로 기간을 고를 때 종료의 시각: 시작에 시각을 넣었으면 종료도 <b>시작과 같은 시각</b>, 시작이 날짜만이면 종료도 날짜만(261208 대표). 고른 뒤에는 종료 날짜·시각을 마음대로 바꾸거나 지울 수 있음.",
-    "기간 줄이기: 종료 마디를 지우면 다시 하루. 시각은 24시간 · 목록은 30분 간격, 직접 치면 1분 단위.",
-    "표에서는 일정 날짜 한 열(\"12.08 15:00 - 12.10 17:00\"). 꼭 기간인 것만 시작일 열 · 종료일 열 따로(04).",
+// 09 날짜 입력창 <hada-range> — 앱이 쓰는 공용 입력창 (261213: 옛 Tab=시각·Shift=기간 방식을 대체)
+const kb = K;
+const c09 = card("09", "날짜 입력창 (hada-range) — 앱 표 칸 · 보조창 · 새 줄 폼 공통", "날짜 · 시각 · 기간을 받는 모든 칸이 쓰는 입력창 하나. 앱 코드 tools/range/hada-range.js, 시험 페이지 docs/range/.", "입력 모드 ⇄ 선택 모드. 치는 동안은 입력 모드(아래에 달력 보조창), Enter로 입력을 마치면 선택 모드. 옛 \"Tab으로 시각 마디 · Shift로 기간\" 방식은 쓰지 않음(대표 261213).",
+  well(tbl(["모양", "속성", "쓰는 곳"], [
+    ["날짜 · 끝 날 · 시작 · 끝 시각 (네 칸)", "기본", "일정 · 근무일정 · 수강 시간 기간(시각이 필요한 기간)"],
+    ["한 줄(날짜 한 칸 + 선택 시각 칸)", `single`, "생년월일 · 문의 일시 · 상담 일시 · 결제일 등 짝이 필요 없는 날짜"],
+    ["날짜만(시각 칸 없음)", `notime`, "수강 기간 · 휴원 기간 · 보고서 기간"],
+    ["라벨 없는 한 줄", `nolabel boxed`, "표 칸 편집기 · 보조창 속성 줄 · 새 줄 폼(칸 안에 꼭 맞게)"],
+  ], [250, 150, 330])) + well(tbl(["키", "하는 일"], [
+    [`${kb("Enter")}`, "입력 완료 → 선택 모드. 날짜에서 Enter = 같은 묶음의 시각으로(시각은 시 → 분 차례). 빈 날짜 Enter = 시작일은 오늘 · 종료일은 시작일, 빈 시각 Enter = 지금 시각"],
+    [`${kb("Esc")}`, "선택 모드로(보조창 닫힘). 선택 모드에서 Esc = 입력창을 떠남. 값 저장 없이 취소는 표 칸 편집에서 Esc"],
+    [`${kb("Tab")}`, "시작일 → 시작 시각 → 종료일 → 종료 시각 → 다음 항목. 일반 입력창처럼"],
+    [`${kb("↑")} ${kb("↓")} ${kb("←")} ${kb("→")}`, "선택 모드에서 시작 ⇄ 종료, 날짜 ⇄ 시각 칸 이동"],
+    [`${kb("Delete")}`, "선택한 칸 비움"],
+    [`${kb("Shift")} <span style=\"font-size:11px;color:#A3A099\">+</span> ${kb("Enter")}`, "한 칸만 뒤집어 고침(시작 ⇄ 종료)"],
+  ], [150, 580])) + ul([
+    "시각은 5분 단위로 맞춤: 10:32를 치면 10:30. 숫자 네 자리만 쳐도 됨(1500 → 15:00).",
+    "시각 둘 다 비움 = 종일, 시작 시각만 = 한 시각짜리(띠 + '16:00 제목'), 끝 시각만 = 종료 글(CalParts 일정 표시 규칙).",
+    "종일로 두면 시각 칸은 비어 있음. 날짜를 치면 종료 날은 시작과 같은 날로 자동 채움(고칠 수 있음).",
+    "보조창(달력)은 칸 아래에 뜨고, 화면 아래가 모자라면 위로 뒤집힘. 옆으로 잘리지 않게 안쪽으로 밀어 넣음(보조창 오른쪽 끝에서도 보임).",
+    "범위 밖(종료가 시작보다 앞) 오류는 06 줄 오류와 같은 규칙. 이 입력창의 키는 칸 이동 키(표 키)로 새지 않음.",
+    "표 칸 · 보조창 · 새 줄 폼은 모두 같은 입력창 — 한 곳에서 고치면 모두 바뀜(같은 정체성 · 모든 입구). 시간표 매트릭스의 시각만 입력(15분 칸)은 캘린더 몫으로 따로.",
   ]), true);
 
-L.fs.writeFileSync(process.argv[2], page("C-P19 · 날짜 고르기 팝오버", "C-P19 · 날짜 고르기 팝오버 — 한 날짜 · 연도/월 · 기간 · 날짜 이동", "날짜를 받는 모든 칸과 화면 머리 날짜 이동이 함께 쓰는 공용 팝오버(C-P14 06 생년월일 달력에서 뗌). 날짜 칸 색 규칙은 CalParts, 입력칸은 C-P04a, 선은 C-P17, 팝오버 층 z-index 100. 예시 데이터만 사용(기준일 2026.12.08).", [c01, c02, c03, c04, c09, c05, c06, c07, c08].join("\n"), process.argv[3] || 3200));
+// 10 월 선택기 <hada-month> — 달만 고르는 칸 (날짜 결정 5번, 대표 261213)
+const c10 = card("10", "월 선택기 (hada-month) — 달만 고르는 칸", "청구 달 · 안내 달 · 통신문 달처럼 일이 필요 없는 칸. 코드 tools/range/hada-month.js, 시험 페이지 docs/range/month.html.", "날짜 입력창과 같은 틀(36px 칸, 파랑 포커스 링, 아래 보조창 232px). 값은 \"YYYY-MM\", 일은 없음.",
+  well(tbl(["모양", "하는 일"], [
+    ["입력칸 \"2026.12\"", "숫자만 쳐도 점 자동(202612 → 2026.12). 13월 같은 없는 달은 받지 않음"],
+    ["보조창 머리 \"2026년\" ‹ ›", "한 해 앞뒤. 12개 달을 3열로 보여 주고 고른 달은 파랑 채움, 이번 달은 옅은 파랑 바탕"],
+    ["아래 줄 [이번 달] [초기화]", "누르면 고르고 닫힘"],
+  ], [250, 480])) + well(tbl(["키", "하는 일"], [
+    [`${kb("Enter")}`, "입력 완료(보조창 닫힘)"],
+    [`${kb("Esc")}`, "취소 — 값을 원래대로"],
+    [`${kb("↑")} ${kb("↓")}`, "한 달 앞뒤"],
+    [`${kb("PgUp")} ${kb("PgDn")}`, "한 해 앞뒤"],
+    [`${kb("T")}`, "빈 칸에서 이번 달"],
+    [`${kb("Backspace")}`, "빈 입력에서 값 지움"],
+  ], [150, 580])) + ul([
+    "쓰는 곳: 달 하나를 고르는 칸(청구 달 · 안내 달 · 통신문 달). 시작 달~끝 달 짝(수강료 기간 등)은 칸 둘로 두거나 기간 칸 하나로 묶음 — 짝 선언이 정해지면 반영.",
+    "표 칸 · 보조창에 붙이는 일은 월 단위 칸이 서버에 연결될 때(결정 5, 261213). 지금은 부품과 시험 페이지까지.",
+    "화면 아래가 모자라면 위로 뒤집히고, 옆이 잘리면 안쪽으로 밀어 넣음(날짜 입력창과 같음). 이벤트 month-change · month-done(enter · cancel · blur).",
+  ]), true);
+
+L.fs.writeFileSync(process.argv[2], page("C-P19 · 날짜 고르기 팝오버", "C-P19 · 날짜 고르기 팝오버 — 한 날짜 · 연도/월 · 기간 · 날짜 이동", "날짜를 받는 모든 칸과 화면 머리 날짜 이동이 함께 쓰는 공용 팝오버(C-P14 06 생년월일 달력에서 뗌). 날짜 칸 색 규칙은 CalParts, 입력칸은 C-P04a, 선은 C-P17, 팝오버 층 z-index 100. 예시 데이터만 사용(기준일 2026.12.08).", [c01, c02, c03, c04, c09, c10, c05, c06, c07, c08].join("\n"), process.argv[3] || 3200));
 console.log("ok");

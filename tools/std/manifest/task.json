@@ -1,0 +1,18 @@
+{
+ "note": "과제 화면 소스 = 값만. 코드 문자열 없음. 덧붙임 = 부품 파일 경로. 조립기 tools/std/build-std.cjs · 선언된 자리 tools/menus/parts/core/options.json",
+ "spec": "task",
+ "title": "@title — 표준 표 페이지",
+ "menu": "@m",
+ "slots": {
+  "보조창-위": "none",
+  "보조창-아래": "none",
+  "표-일괄": "none"
+ },
+ "domain": "plain",
+ "wrap": true,
+ "inj": true,
+ "extras": [
+  "menus/lesson/sub-store.js",
+  "menus/lesson/task-aside.js"
+ ]
+}

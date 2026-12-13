@@ -18,7 +18,7 @@
       endNew: (st) => { if (st) this.setState(st); }, edBuild: (r) => this.tdEdBuild(r), edCommit: () => this.tdEdCommit(),
       ckSet: (list, P) => this.tdCkSet(list, P),
       GK: () => [], relList: () => [], srcList: () => [], nwSchool: () => {}, sibL2: () => [], sibPick: () => {},
-      amBkKd: () => false, bkOpen: () => this.flash('예시 페이지 — 여러 줄 추가는 할 일 메뉴에서 합니다'), bkVals: () => {}, nwVals: () => ({})
+      amBkKd: () => false, bkOpen: () => this.flash('예시 페이지 — 여러 줄 추가는 할 일 메뉴에서 합니다'), nwVals: () => ({})
     },
     print: { sens: /$^/, warn: '', sub: (d) => [d.cat, d.due || '마감 없음', d.st || '할 일'], boxes: [['info', '기본 정보']],
       detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['분류', d.cat], ['담당', d.who], ['마감일', d.due], ['상태', d.st || '할 일'], ['메모', d.memo]].map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] },

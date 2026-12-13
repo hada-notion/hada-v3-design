@@ -123,7 +123,7 @@ class Component extends DCLogic {
     super(props);
     this.state = {
       te: {}, ce: {}, sz: 0,
-      ordTe: ['학교 · 학년', '등록 수업', '이번 주 출석', '상태', '연락처', '입학일'],
+      ordTe: ['학교 · 학년', '수강 클래스', '이번 주 출석', '상태', '연락처', '입학일'],
       ordCe: ['시간', '강사', '장소', '인원'],
       q1: '고1', o1: true, c1f: null,
       o2: true, f2: { m: 0, rules: [['학년', '이다', '고1'], ['상태', '이다', '재원']], g: { m: 1, rules: [['학교', '포함', '서현고'], ['학교', '포함', '한빛고']] } },
@@ -217,12 +217,12 @@ class Component extends DCLogic {
       h3: mkHeads(h3cols, s3, quick), r3: mkRows(sorted.slice(0, 6), h3cols, [], 8), cnt3: s3.length ? s3.map((s) => s[0] + (s[1] === 'asc' ? '▲' : '▼')).join(' → ') : '기본 순서' };
 
     // ── 4 눈(표)
-    const TEC = { '학교 · 학년': { key: 'a', label: '학교 · 학년', w: 100, get: (r) => r[1] + ' · ' + r[2] }, '등록 수업': { key: 'b', label: '등록 수업', w: 90, get: (r) => r[3] }, '이번 주 출석': { key: 'c', label: '이번 주 출석', w: 80, get: (r, i) => ['3/3회', '2/3회', '2/2회'][i % 3] }, '상태': { key: 'd', label: '상태', w: 64, get: (r) => r[4] }, '연락처': { key: 'e', label: '연락처', w: 104, get: (r, i) => '010-0000-000' + (i + 1) }, '입학일': { key: 'f', label: '입학일', w: 84, get: (r, i) => '2026.03.0' + (i + 1) } };
+    const TEC = { '학교 · 학년': { key: 'a', label: '학교 · 학년', w: 100, get: (r) => r[1] + ' · ' + r[2] }, '수강 클래스': { key: 'b', label: '수강 클래스', w: 90, get: (r) => r[3] }, '이번 주 출석': { key: 'c', label: '이번 주 출석', w: 80, get: (r, i) => ['3/3회', '2/3회', '2/2회'][i % 3] }, '상태': { key: 'd', label: '상태', w: 64, get: (r) => r[4] }, '연락처': { key: 'e', label: '연락처', w: 104, get: (r, i) => '010-0000-000' + (i + 1) }, '입학일': { key: 'f', label: '입학일', w: 84, get: (r, i) => '2026.03.0' + (i + 1) } };
     const teOn = (k) => (st.te[k] === undefined ? k !== '연락처' && k !== '입학일' : st.te[k]);
     const moveUp = (list, k, key) => () => { const i = list.indexOf(k); if (i > 0) { const n = list.slice(); n.splice(i - 1, 0, n.splice(i, 1)[0]); this.setState({ [key]: n }); } };
     const teRows = st.ordTe.filter(teOn).concat(st.ordTe.filter((k) => !teOn(k))).map((k) => ({ label: k, on: teOn(k), ink: teOn(k) ? '#1F1E1B' : '#9A978F', eye: teOn(k) ? '#1F1E1B' : '#9A978F', d: teOn(k) ? 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' : 'M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49M14.084 14.158a3 3 0 0 1-4.242-4.242M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143M2 2l20 20', tip: k + (teOn(k) ? ' 숨기기' : ' 표시'), pick: () => this.setState({ te: { ...st.te, [k]: !teOn(k) } }), up: moveUp(st.ordTe, k, 'ordTe') }));
     const h4cols = [COLS.n].concat(st.ordTe.filter(teOn).map((k) => TEC[k]));
-    const v4 = { ...tool(4, st.o4, 0), teRows, allShow4: () => this.setState({ te: Object.fromEntries(st.ordTe.map((k) => [k, true])) }), allHide4: () => this.setState({ te: Object.fromEntries(st.ordTe.map((k) => [k, false])) }), rst4: () => this.setState({ te: {}, ordTe: ['학교 · 학년', '등록 수업', '이번 주 출석', '상태', '연락처', '입학일'] }), h4: mkHeads(h4cols), r4: mkRows(R.slice(0, 4), h4cols, [], 8) };
+    const v4 = { ...tool(4, st.o4, 0), teRows, allShow4: () => this.setState({ te: Object.fromEntries(st.ordTe.map((k) => [k, true])) }), allHide4: () => this.setState({ te: Object.fromEntries(st.ordTe.map((k) => [k, false])) }), rst4: () => this.setState({ te: {}, ordTe: ['학교 · 학년', '수강 클래스', '이번 주 출석', '상태', '연락처', '입학일'] }), h4: mkHeads(h4cols), r4: mkRows(R.slice(0, 4), h4cols, [], 8) };
 
     // ── 5 눈(캘린더)
     const CE = st.ordCe, ceOn = (k) => st.ce[k] !== false;

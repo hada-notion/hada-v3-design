@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>하다 학원관리 v3 · 서버 연결 확인</title>
+<style>
+body{margin:0;font:14px/1.5 system-ui,"Malgun Gothic",sans-serif;color:#1F1E1B;background:#F7F6F3}
+main{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
+h1{font-size:20px;margin:0 0 4px}.sub{color:#6B6962;margin:0 0 16px}
+.card{background:#fff;border:1px solid #E4E2DC;border-radius:10px;padding:16px;margin:0 0 14px}
+.card h2{font-size:15px;margin:0 0 8px}
+button{font:inherit;padding:7px 14px;border-radius:8px;border:1px solid #C9C6BD;background:#fff;cursor:pointer}
+button.p{background:#2B4C9B;color:#fff;border-color:#2B4C9B}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;background:#EFEEEB}
+.on{background:#DDF1E3;color:#1E6B3A}.bad{background:#FBE3E0;color:#9A2A1E}.mid{background:#FDEBD9;color:#8A4A0B}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid #EFEEEB;padding:4px 8px;text-align:left;vertical-align:top;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+th{color:#6B6962;font-weight:500}
+pre{margin:0;font-size:12px;max-height:200px;overflow:auto;background:#F7F6F3;padding:8px;border-radius:6px}
+.note{color:#6B6962;font-size:13px}.err{color:#9A2A1E}
+</style></head><body><main>
+<h1>서버 연결 확인 <span class="pill mid">읽기 전용 · 개발 서버</span></h1>
+<p class="sub">로그인 · 내 정보 · 보기 목록 · 실시간 알림을 눈으로 확인하는 페이지입니다. 이 페이지는 아무것도 저장하거나 고치지 않습니다.</p>
+<div id="out"></div>
+</main>
+<script>window.__HADA_SRV_FORCE = 1;</script>
+<script>/*@@SERVER_JS@@*/</script>
+<script>
+(function () {
+  var SRV = window.hadaSrv, out = document.getElementById('out');
+  var SLICES = ['학생목록', '직원목록', '클래스목록', '강의실목록', '시즌목록', '시간표목록', '수업목록', '출석목록', '발송기록'];
+  var S = { phase: 'boot', me: null, email: '', err: '', data: {}, open: '학생목록', live: { state: 'off', n: 0, of: 0 }, log: [], pr: { state: 'off', peers: [] } };
+  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function T(c) { if (!c) return ''; if (c.many) return (c.items || []).map(function (x) { return x.text != null ? x.text : x.v; }).filter(function (x) { return x != null && x !== ''; }).join(', '); return c.text != null ? String(c.text) : (c.v == null ? '' : String(c.v)); }
+  var LV = { off: ['꺼짐', ''], connecting: ['연결하는 중', 'mid'], on: ['연결됨', 'on'], retry: ['다시 입장하는 중', 'mid'], fail: ['연결하지 못함', 'bad'] };
+  function ts() { var d = new Date(); return [d.getHours(), d.getMinutes(), d.getSeconds()].map(function (n) { return (n < 10 ? '0' : '') + n; }).join(':'); }
+  function paint() {
+    var h = '';
+    if (!SRV) { out.innerHTML = '<div class="card err">서버 연결을 켤 수 없습니다.</div>'; return; }
+    if (S.phase === 'boot') h = '<div class="card">확인하는 중…</div>';
+    else if (S.phase === 'login') {
+      h = '<div class="card"><h2>로그인</h2><p class="note">구글 계정 고르기 화면이 뜹니다. 초대받은 계정으로 로그인하세요.</p>' + (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '') + '<button class="p" data-a="login">구글로 로그인</button></div>';
+    } else {
+      var m = S.me || {}, L = LV[S.live.state] || LV.off;
+      h = '<div class="card"><div class="row"><b>' + esc(S.email) + '</b><span class="pill">' + esc(m.role || '') + '</span><span class="pill">관 ' + ((m.branch_names || []).length) + '개: ' + esc((m.branch_names || []).map(function (b) { return b.name; }).join(', ')) + '</span>'
+        + '<span class="pill ' + L[1] + '">실시간 ' + L[0] + (S.live.of ? ' ' + S.live.n + '/' + S.live.of : '') + '</span><span style="flex:1"></span><button data-a="reload">다시 읽기</button><button data-a="logout">로그아웃</button></div></div>';
+      h += '<div class="card"><div class="row" style="margin-bottom:10px">' + SLICES.map(function (n) { var d = S.data[n]; return '<button data-a="open" data-n="' + n + '"' + (n === S.open ? ' class="p"' : '') + '>' + n + (d ? (d.ok ? ' · ' + (d.rows || []).length : ' · 오류') : '') + '</button>'; }).join('') + '</div>' + tbl(S.data[S.open], S.open) + '</div>';
+      h += '<div class="card"><h2>접속자(프레즌스) 시험</h2><p class="note">같은 관 직원이 이 표를 열면 여기 보입니다. 다른 브라우저에서 같은 계정이 아닌 직원 계정으로 열어 확인하세요(같은 계정은 한 사람으로 셉니다). [표시용 — 저장 · 권한에는 쓰이지 않음]</p><div class="row"><span class="pill ' + (S.pr.state === 'on' ? 'on' : S.pr.state === 'denied' ? 'bad' : 'mid') + '">학생 표 통로 ' + ({ on: '연결됨', retry: '다시 입장하는 중', denied: '입장 거절', off: '꺼짐' }[S.pr.state] || S.pr.state) + '</span><button data-a="pres-sel">학생 1번 줄 이름 칸 선택</button><button data-a="pres-edit">편집 중으로</button><button data-a="pres-clear">벗어남</button></div><pre>' + esc(S.pr.peers.map(function (p) { return (p.me ? '(나) ' : '') + (p.name || p.key.slice(0, 6)) + '  ' + (p.mode === 'edit' ? '편집 중' : '보는 중') + (p.row !== '' ? '  줄=' + p.row + ' 칸=' + p.col : ''); }).join('\n') || '아직 없음') + '</pre></div>';
+      h += '<div class="card"><h2>실시간 알림 기록</h2><p class="note">다른 사람이 고치면 여기에 한 줄이 생기고, 열려 있는 목록이 저절로 다시 읽힙니다. (값은 오지 않고 "바뀜"만 옵니다.)</p><pre>' + esc(S.log.slice(-30).join('\n') || '아직 없음') + '</pre></div>';
+    }
+    out.innerHTML = h;
+  }
+  function tbl(d, name) {
+    if (!d) return '<p class="note">읽는 중…</p>';
+    if (!d.ok) return '<p class="err">' + esc(name) + ': ' + esc(d.why || '읽지 못함') + '</p>';
+    var rows = d.rows || []; if (!rows.length) return '<p class="note">' + esc(name) + ': 줄이 없습니다(서버에 아직 입력된 데이터가 없음).</p>';
+    var cols = []; rows.forEach(function (r) { Object.keys(r.cells || {}).forEach(function (k) { if (cols.indexOf(k) < 0) cols.push(k); }); });
+    return '<div style="overflow:auto"><table><tr>' + cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>' + rows.slice(0, 50).map(function (r) { return '<tr>' + cols.map(function (c) { return '<td>' + esc(T((r.cells || {})[c])) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>' + (rows.length > 50 ? '<p class="note">앞 50줄만 보입니다(전체 ' + rows.length + '줄).</p>' : '');
+  }
+  function load(n) { return SRV.call({ op: 'slice', name: n }).then(function (r) { S.data[n] = r || { ok: false, why: '확인하지 못함' }; paint(); }); }
+  function loadAll() { SLICES.reduce(function (p, n) { return p.then(function () { return load(n); }); }, Promise.resolve()); }
+  function boot() {
+    SRV.session().then(function (x) {
+      if (x.err) { S.phase = 'login'; S.err = x.err === 'net' ? '연결에 문제가 있습니다.' : x.err; paint(); return; }
+      if (!x.s) { S.phase = 'login'; paint(); return; }
+      S.email = x.s.user.email;
+      return SRV.call({ op: 'me' }).then(function (m) {
+        if (!m || !m.ok) { S.phase = 'login'; S.err = '로그인을 확인하지 못했습니다(' + ((m && m.why) || '') + ').'; SRV.logout(); paint(); return; }
+        S.me = m; S.phase = 'in'; paint(); loadAll();
+        SRV.live.start({ branchIds: (m.branch_names || []).map(function (b) { return b.id; }) });
+        var b0 = (m.branch_names || [])[0]; if (b0) { S.b0 = b0.id; SRV.presence.join(b0.id, 'students', { name: (m.name || S.email.split('@')[0]), color: '#2f6fed' }); }
+      });
+    });
+  }
+  window.addEventListener('hada-srv-live', function (e) { S.live = e.detail; var l = ts() + '  실시간 ' + (LV[e.detail.state] || LV.off)[0] + ' ' + e.detail.n + '/' + e.detail.of + (e.detail.err ? '  [' + e.detail.err + ']' : ''); if (S.log[S.log.length - 1] !== l) S.log.push(l); paint(); });
+  var tm; window.addEventListener('hada-srv-change', function (e) { var p = e.detail || {}; S.log.push(ts() + '  바뀜  표=' + p.t + '  줄=' + p.id + (p.c ? '  칸=' + p.c : '') + '  seq=' + p.seq); clearTimeout(tm); tm = setTimeout(function () { load(S.open); }, 400); paint(); });
+  window.addEventListener('hada-srv-presence', function (e) { S.pr = { state: e.detail.state, peers: e.detail.peers }; paint(); });
+  window.addEventListener('hada-srv-lost', function () { S.phase = 'login'; S.err = '로그인이 끝났습니다. 다시 로그인해 주세요.'; SRV.live.stop(); paint(); });
+  out.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (!b) return; var a = b.dataset.a;
+    if (a === 'login') SRV.login();
+    if (a === 'logout') { SRV.live.stop(); SRV.presence.stop(); SRV.logout().then(function () { S.phase = 'login'; S.data = {}; paint(); }); }
+    if (a === 'reload') { S.data = {}; paint(); loadAll(); }
+    if (a === 'pres-sel') SRV.presence.set(S.b0, 'students', { row: '1', col: '이름', mode: 'select' });
+    if (a === 'pres-edit') SRV.presence.set(S.b0, 'students', { row: '1', col: '이름', mode: 'edit' });
+    if (a === 'pres-clear') SRV.presence.clear(S.b0, 'students');
+    if (a === 'open') { S.open = b.dataset.n; paint(); }
+  });
+  if (SRV) { paint(); boot(); } else paint();
+})();
+</script></body></html>

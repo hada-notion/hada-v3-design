@@ -1,5 +1,5 @@
 // node tools/same-check.cjs save <파일.json> [id ...]  — 앱 화면마다 그려진 결과(DOM)를 떠 둠
-// node tools/same-check.cjs cmp  <파일.json> [id ...]  — 지금 빌드를 떠서 떠 둔 것과 견줌(다르면 첫 다른 곳을 보여 주고 1로 끝남)
+// node tools/same-check.cjs cmp  <파일.json> [id ...]  — 지금 빌드를 떠서 떠 둔 것과 견줌(다르면 첫 다른 곳을 보여 주고 1로 완료)
 // 구조 공사(틀 · 표 엔진 한 벌로 묶기) 전후에 "화면이 하나도 안 바뀌었나"를 재는 도구. 과제 261208-v3공통틀표
 // 화면마다 두 장면: 처음 열었을 때 · 첫 줄 보조창을 열었을 때(표 화면만). 폭 1440 · 1024.
 const fs = require("fs"), path = require("path"), http = require("http"), cp = require("child_process"), os = require("os");
@@ -43,7 +43,7 @@ const SIZES = [[1440, 900], [1024, 768]];
     const DANGER = /삭제|휴지통|지우|비우|발송|발송|내보내|초기화|복제/; const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.top < innerHeight && r.left < innerWidth; };
     const txt = e => (e.textContent || '').replace(/\s+/g, ' ').trim();
     if (!document.querySelector('.tbx-hc')) return { skip: '표 아님' };
-    const cand = [...out.querySelectorAll('button,[role=button]')].filter(e => vis(e) && /추가$|새로 생성$/.test(txt(e)) && !DANGER.test(txt(e)));
+    const cand = [...out.querySelectorAll('button,[role=button]')].filter(e => vis(e) && /추가$/.test(txt(e)) && !DANGER.test(txt(e)));
     const add = cand.find(e => !e.closest('[aria-label="화면 머리(제목·탭·도구)"]')) || cand[0]; if (!add) return { skip: '추가 버튼 없음' };
     add.click(); await sleep(500);
     const one = [...document.querySelectorAll('[role=menu] [role=menuitem],[role=menu] button')].filter(vis)[0]; if (one) { one.click(); await sleep(500); }

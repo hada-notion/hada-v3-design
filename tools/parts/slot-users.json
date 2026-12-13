@@ -1,14 +1,23 @@
 {
-  "_설명": "보조창 슬롯(pv · btns · send · go) 쓰는 곳 표 — tools/slots-check.cjs가 대조. 새로 쓰는 화면은 여기와 영역-부품정리-261211.md 2-3장에 더한다. go = 다른 화면으로 가는 단추(이동만).",
+  "_설명": "보조창 슬롯(pv · btns · send · go) · 단계 창(wizard = 명세 hooks.wizard) 쓰는 곳 표 — tools/slots-check.cjs가 대조. 새로 쓰는 화면은 여기와 영역-부품정리-261211.md 2-3장에 더한다. go = 다른 화면으로 가는 단추(이동만).",
+  "Library": ["wizard"],
+  "ProgramStd": ["wizard"],
+  "TextbookStd": ["wizard"],
+  "Screens": ["wizard"],
   "ClassStd": ["btns"],
   "BaseClass": ["btns"],
   "EnrStd": ["btns", "pv"],
   "SlogStd": ["btns"],
+  "LeaveStd": ["btns"],
   "TimeStd": ["btns"],
+  "BillStd": ["btns"],
+  "FeeStd": ["btns"],
   "SeasonStd": ["pv"],
   "RoomStd": ["pv"],
   "LessonStd": ["btns", "go"],
+  "MakeupStd": ["btns", "go"],
   "ReportStd": ["send"],
   "CertStd": ["send"],
-  "LetterStd": ["send"]
+  "LetterStd": ["btns", "send"],
+  "NotifStd": ["pv"]
 }

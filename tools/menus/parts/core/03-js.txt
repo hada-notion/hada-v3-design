@@ -1,0 +1,51 @@
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2F4FA8","options":["#2F4FA8","#2F5FD0","#1F6F6A","#7A3FB0"]},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = Object.assign({ wide: true, rf: 0 }, { tab: 0, row: 0, dtab: 0 });  this.frameInit(3, 2); }
+  // ▼틀:메뉴 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것
+  // ▲틀:메뉴
+
+  // ▼틀:코드 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것
+  // ▲틀:코드
+
+  // ▼표:코드 원본 학생 표(Screens.dc.html) · tools/table-sync.cjs가 복사 — 여기서 고치지 말 것
+  // 표 ↔ 화면 연결(공용 표): 줄 데이터는 rows(), 화면 전용 동작은 명세 hooks 한 곳으로만 부름(표가 화면 함수를 직접 부르지 않음)
+  rows(j) { const t = this.tabOf(j); return t && t.rows ? t.rows() : this.SPEC().rows(); }
+  isChart(j) { return this.tabK(j) === -1; }
+  COLS(j) { const t = this.tabOf(j); return this.colsWrap((t && t.cols) || this.SPEC().cols); }
+  /* 옵션 색(노션처럼 옵션마다 색 고르기, 대표 261211): 고르기 칸(sel · 배지 아님)은 모두 칩 — 정한 색이 없으면 명세 색, 그것도 없으면 기본 회색. 고른 색은 이 기기에 표 이름 · 칸 · 값으로 저장 */
+  /* 학생 칸 = 이름 뒤 학교 · 학년(동명이인 구분, 대표 261211 — 모든 표 · 보조창 공통) */
+  stuColQ(a) { return a === '학생' || a === '관련 학생' || !!(this.isStuCol && this.isStuCol(a)); }
+  /* 학생 열쇠 목록(동명이인 ID 연결, 대표 261211): 열쇠 = 학생 표 줄 열쇠(예시 = 처음 이름 · 사본 = 'dup:' + 이름 · 새 학생 = nid). 이름이 겹치는 학생만 값 v = 이름 + U+2063 + 열쇠, 아니면 이름 그대로 */
+  stuIdx() { const T = Math.floor(Date.now() / 2000); if (this._stuIxM && this._stuIxT === T) return this._stuIxM;
+    let X = {}; try { X = ((JSON.parse(localStorage.getItem('hada-v3-screen-stu') || '{}') || {}).s || {}).lx || {}; } catch (e) { X = {}; }
+    const ED = X.ed || {}, del = X.del || {}, L = [], sh = (t) => String(t || '').replace(/초등학교$/, '초').replace(/중학교$/, '중').replace(/고등학교$/, '고').replace(/학교$/, ''),
+      put = (k, r) => { const e = Object.assign({}, r, ED[k] || {}); if (!e.name || del[k] || del[r.name]) return; L.push({ k, name: String(e.name).trim(), meta: [sh(e.school), e.grade].filter(Boolean).join(' '), school: String(e.school || '').trim(), grade: String(e.grade || '').trim() }); };
+    (this.attStu ? this.attStu() : []).forEach((r) => put(r.name, r)); (X.dup || []).forEach((d) => put('dup:' + d.name, d)); (X.add || []).forEach((a) => { if (!a.draft) put(a.nid, a); });
+    const cnt = {}; L.forEach((x) => { cnt[x.name] = (cnt[x.name] || 0) + 1; }); L.forEach((x) => { x.same = cnt[x.name] > 1; x.v = x.same ? x.name + '\u2063' + x.k : x.name; });
+    this._stuIxT = T; this._stuIxM = L; return L; }
+  stuSplit(v) { const t = String(v == null ? '' : v), i = t.indexOf('\u2063'); return i < 0 ? { name: t.trim(), k: '' } : { name: t.slice(0, i).trim(), k: t.slice(i + 1) }; }
+  stuValOf(k, name) { const x = this.stuIdx().find((y) => y.k === k); return x ? x.v : name; }   /* 학생 줄 열쇠 → 저장 값(겹치면 열쇠 붙음) */
+  stuMeta(v) { const p = this.stuSplit(v); if (!p.name) return ''; const L = this.stuIdx(), x = (p.k && L.find((y) => y.k === p.k)) || L.find((y) => y.name === p.name); return x ? x.meta : ''; }
+  stuMetaMap() { const M = {}; this.stuIdx().forEach((x) => { if (x.meta && !M[x.name]) M[x.name] = x.meta; }); return M; }
+  /* 학생 목록 부품(공용 보조창 끼움, 대표 261211 — 학교·클래스·수업 보조창이 같은 부품): 학생 저장 원본(stuIdx)을 읽기만 하고 새 값은 만들지 않음.
+     쓰는 법 = 화면 명세 aside.em(r, c, tab)에서 `return this.stuListEm({ id, pk: this.rowKey(r), school: r.name, grade: '중2' })` (school · grade · names[] · filter(x) 중 필요한 것만, t = 탭 이름, none = 빈 안내).
+     줄을 누르면 학생 메뉴로 가서 그 학생 보조창이 열림(stuOpenGo). 목록 · 표 두 보기. */
+  stuListEm(o) {
+    o = o || {}; const lc = (t) => String(t || '').replace(/\s/g, ''), nm = Array.isArray(o.names) ? o.names.map(String) : null;
+    const rows = () => this.stuIdx().filter((x) => (!o.school || lc(x.school) === lc(o.school) || lc(x.meta.split(' ')[0]) === lc(o.school)) && (!o.grade || x.grade === o.grade) && (!nm || nm.indexOf(x.name) >= 0 || nm.indexOf(x.v) >= 0) && (!o.filter || o.filter(x)));
+    return { id: o.id || 'stulist', pk: o.pk || '', t: o.t || '학생', unit: '명', kinds: ['list', 'table'], rows, key: (x) => x.k, none: o.none || '해당하는 학생이 없습니다', max: o.max || 200,
+      line: (x) => ({ t: x.name, s: x.meta || '', dot: '#8DABE8' }),
+      cols: [{ h: '학생', v: (x) => x.name }, { h: '학교', v: (x) => x.school, w: '112px' }, { h: '학년', v: (x) => x.grade, w: '56px', hide: 1 }],
+      go: (x) => this.stuOpenGo(x.k, x.name), perm: { add: false, edit: false } };
+  }
+  /* ── 보조창 단추 줄 + 확인 창 + 영향 미리보기 (공용 보조창 슬롯, 대표 261211 · 보고안내 발송 확인 · 수강등록 확인이 같은 부품) ──
+     명세 aside.blocks(r, c, tab)가 돌려주는 값에 더하는 칸:
+       pv   = { t, lines: [{ t, s, dot }], note }                    영향 미리보기(저장 전 변화 줄 목록, 읽기)
+       btns = [{ id, t, tone: 'primary' | 'plain', off: '비활성 이유 한 줄(있으면 회색, 눌러 보면 이유)', msg: '단추 아래 한 줄(예: 5월 3일 발송 완료)',
+                 confirm: { title, whoT, who: [이름…], bodyT, body, lnT, lines: [{ t, s, dot }], warn, okT, test: true(시험 모드 안내 줄),
+                            ok: () => 아무것(= 모두 성공) | { ok: n, fail: [{ who, why }] } } }]      단추 → 확인 창 → ok() → 결과 창
+       send = { kind, to: [{ name, tel }], body, source, onSent(결과), label, off, test }               발송 확인 단추(위 btns 한 줄로 바뀜): 확인 → 보내기(시험 모드는 안 보냄) → 발송 이력 줄 남김 → onSent
+     확인 창 하나로 발송 · 등록 · 공개가 모두 씀. 이력 = 브라우저 저장 hada-v3-sendlog(다른 화면이 읽음). 연락처는 화면에 끝 4자리만. */
+  sendLogRead() { try { return JSON.parse(localStorage.getItem('hada-v3-sendlog') || '[]') || []; } catch (e) { return []; } }
+  sendLogAdd(L) { try { localStorage.setItem('hada-v3-sendlog', JSON.stringify(this.sendLogRead().concat(L).slice(-500))); } catch (e) { /* 저장 불가 */ } }
+  /* 건별 발송 실행기: 목록 keys만 하나씩 처리하며 발송 완료 · 실패 · 남음을 보여 줌(확인 창 step 'run' → 'done'). prev = 앞 결과(실패만 다시 보낼 때 나머지 유지) */

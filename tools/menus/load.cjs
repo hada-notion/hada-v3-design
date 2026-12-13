@@ -7,10 +7,10 @@
 //     screens: [{ id, file, menus: [[큰메뉴, 칸]], after?: "앞 화면 id", store?: "원본 화면 id" }],   // store = 저장 열쇠를 그 화면과 같게(hada-v3-screen-<원본 id>, 복사 없음)   // build-app SCREENS 한 줄씩
 //     specs:   [{ ...db-specs 항목, after?: "앞 명세 id" }],                // tools/db-specs.cjs 항목 그대로
 //     gens:    [{ out, gen, args }],                                       // tools/parts/std-gens.json 항목 그대로
-//     extra:   { <명세 id>: { files: ["menus/<메뉴>/x.js", ...], inj?, src? } }   // mkplain 덧붙임(tools/std 기준 상대 경로, 폴더 안 파일은 "../menus/<메뉴>/x.js")
+//     extra:   { <명세 id>: { files: ["menus/<메뉴>/x.js", ...], inj?, src? } }   // build-std 덧붙임(tools/std 기준 상대 경로, 폴더 안 파일은 "../menus/<메뉴>/x.js")
 //   };
 //   (선택) blocks: [{ marker: "학생", file: "stu-block.js" }]   // Screens 마커 자리 조립 — tools/menus/assemble.cjs
-//   (선택) extra 항목의 wrap: true → mkplain 이 SPEC() 감싸기로 만듦(중앙 WRAP 표 대신) · specs 항목의 std: 1 → build-app 이 화면을 자동 추가(SCREENS 줄 불필요)
+//   (선택) extra 항목의 wrap: true → build-std 이 SPEC() 감싸기로 만듦(중앙 WRAP 표 대신) · specs 항목의 std: 1 → build-app 이 화면을 자동 추가(SCREENS 줄 불필요)
 // after 가 없으면 중앙 목록 맨 뒤에 붙는다. 같은 id 가 중앙에도 있으면 오류(옮길 때 중앙 줄을 지움).
 const fs = require("fs"), path = require("path");
 
@@ -66,6 +66,6 @@ module.exports = {
   stores: () => { const o = {}; for (const s of all().screens) if (s.store) o[s.id] = s.store; return o; },
   // std-gens items + 메뉴 gens
   gens: (central) => merge(central, all().gens, (x) => x.out, "gens"),
-  // mkplain EX 맵 + 메뉴 덧붙임
-  extra: (central) => { const r = { ...central }; for (const k of Object.keys(all().extra)) { if (r[k]) throw new Error("mkplain 덧붙임 중복: " + k); r[k] = all().extra[k]; } return r; },
+  // build-std EX 맵 + 메뉴 덧붙임
+  extra: (central) => { const r = { ...central }; for (const k of Object.keys(all().extra)) { if (r[k]) throw new Error("표 화면 덧붙임 중복: " + k); r[k] = all().extra[k]; } return r; },
 };

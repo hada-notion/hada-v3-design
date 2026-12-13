@@ -1,19 +1,19 @@
   // ○학교 자료 — 학교 표 · 시험 표가 같이 쓰는 저장 · 시험 계산(대표 261211): 학교 저장(hada-v3-schools) · 학년도 · 회차 · 응시 학생 · 성적. 학교 표(school-block.js)와 시험·성적 표(exam-extra.js)가 이 글을 같이 넣음
-  // 저장 = [{ id, name, level, addr, office, code, inUse, sync:{ st, at, from, to, err }, events:[{ id, name, kind, on, end, grade, src }] }] — 예시 학교 · 학사일정(실제 학교 아님)
+  // 저장 = [{ id, name, level, addr, url, office, code, inUse, sync:{ st, at, from, to, err }, events:[{ id, name, kind, on, end, grade, src }] }] — 예시 학교 · 학사일정(실제 학교 아님)
   slSeed() { const e = (id, name, kind, on, end, grade) => ({ id, name, kind, on, end: end || '', grade: grade || '', src: '나이스' });
     return [
-      { id: 's1', name: '하다초등학교', level: '초등학교', addr: '예시시 하다로 12', office: 'X10', code: '7000101', inUse: true, sync: null, events: [] },
-      { id: 's2', name: '하다중학교', level: '중학교', addr: '예시시 하다로 40', office: 'X10', code: '7000201', inUse: true,
+      { id: 's1', name: '하다초등학교', level: '초등학교', addr: '예시시 하다로 12', url: 'https://hadacho.example.com', office: 'X10', code: '7000101', inUse: true, sync: null, events: [] },
+      { id: 's2', name: '하다중학교', level: '중학교', addr: '예시시 하다로 40', url: 'https://hadajung.example.com', office: 'X10', code: '7000201', inUse: true,
         sync: { st: '완료', at: '2026-12-01T09:10', from: '2026-03-01', to: '2027-02-28', err: '' },
         events: [e('e1', '2학기 기말고사', '시험', '2026-12-14', '2026-12-16', '1~3학년'), e('e2', '겨울방학', '방학', '2026-12-31', '2027-02-28'), e('e3', '학교 축제', '학교 행사', '2026-12-23')].concat(this.slSeedX('s2')) },
-      { id: 's3', name: '새봄중학교', level: '중학교', addr: '예시시 새봄길 7', office: 'X10', code: '7000202', inUse: true,
+      { id: 's3', name: '새봄중학교', level: '중학교', addr: '예시시 새봄길 7', url: 'https://saebomjung.example.com', office: 'X10', code: '7000202', inUse: true,
         sync: { st: '오류', at: '2026-12-08T18:30', from: '2026-03-01', to: '2027-02-28', err: '나이스에 닿지 못함 — 잠시 뒤 다시' },
         events: [e('e4', '2학기 기말고사', '시험', '2026-12-10', '2026-12-12', '1~3학년')].concat(this.slSeedX('s3')) },
-      { id: 's4', name: '하다고등학교', level: '고등학교', addr: '예시시 하다로 88', office: 'X10', code: '7000301', inUse: true,
+      { id: 's4', name: '하다고등학교', level: '고등학교', addr: '예시시 하다로 88', url: 'https://hadago.example.com', office: 'X10', code: '7000301', inUse: true,
         sync: { st: '완료', at: '2026-12-02T10:00', from: '2026-03-01', to: '2027-02-28', err: '' },
         events: [e('e5', '2학기 기말고사', '시험', '2026-12-15', '2026-12-18', '1~2학년'), e('e6', '12월 모의고사', '시험', '2026-12-03', '', '1~2학년'), e('e7', '겨울방학', '방학', '2027-01-02', '2027-02-28')].concat(this.slSeedX('s4')) },
-      { id: 's5', name: '새봄고등학교', level: '고등학교', addr: '', office: '', code: '', inUse: true, sync: null, events: [] },
-      { id: 's6', name: '푸른숲중학교', level: '중학교', addr: '예시시 숲길 3', office: 'X10', code: '7000203', inUse: false, sync: null, events: [] }]; }
+      { id: 's5', name: '새봄고등학교', level: '고등학교', addr: '', url: '', office: '', code: '', inUse: true, sync: null, events: [] },
+      { id: 's6', name: '푸른숲중학교', level: '중학교', addr: '예시시 숲길 3', url: 'https://purunsup.example.com', office: 'X10', code: '7000203', inUse: false, sync: null, events: [] }]; }
   slL() { try { const v = localStorage.getItem('hada-v3-schools'); if (v == null) { const L = this.slSeed(); this.slSave(L); return L; } const L = JSON.parse(v); if (!Array.isArray(L)) return []; if (localStorage.getItem('hada-v3-schools-sv') !== '2') { L.forEach((r) => { const X = this.slSeedX(r.id); if (X.length && r.name === this.slSeed().find((q) => q.id === r.id).name) { r.events = (r.events || []).concat(X.filter((x) => !(r.events || []).some((y) => y.id === x.id))); } }); this.slSave(L); localStorage.setItem('hada-v3-schools-sv', '2'); } return L; } catch (e) { return this.slSeed(); } }
   slSave(L) { try { localStorage.setItem('hada-v3-schools', JSON.stringify(L)); } catch (e) {} }
   // 예시 학사일정(실제 학교 아님) — 한 학년도 흐름(개학 · 시험 · 방학 · 행사). 처음 만들 때 넣고, 이미 저장된 예시 학교에는 없는 줄만 더함(slL의 slSv)
@@ -26,7 +26,7 @@
   // ── 시험 탭(대표 261211): 학년도마다 지필고사 4회차 자동 → 누르면 응시 학생 + 성적. 1단계 = 보기(점수는 예시, 입력 · 등급은 2단계)
   //   설계 원본 = 과제 261209-학교시험설계(학교 시험은 저장하지 않고 계산, 성적 school_scores는 학생 따라감). 학년도 = 3월 1일 ~ 다음 해 2월 말
   slRounds() { return ['1학기 중간고사', '1학기 기말고사', '2학기 중간고사', '2학기 기말고사']; }
-  slSubjs() { return ['국어', '영어', '수학', '과학']; }
+  slSubjs() { return ['문학', '영어1', '공통수학', '물리'];   /* 시험 과목 = 옵션 사용 중 과목(대표 261213: 국어→문학 · 영어→영어1 · 수학→공통수학 · 과학→물리) */ }
   slYear(d) { d = d || new Date(); return d.getMonth() >= 2 ? d.getFullYear() : d.getFullYear() - 1; }
   slYears() { return [this.slYear()]; }   // 2단계: 성적이 저장된 해를 더함(대표 261211 — 성적 있는 해만 + 올해)
   // 학생 = 학생 표(브라우저 저장 hada-v3-screen-stu)의 지금 값 — 학교 이름이 같은 학생이 그 학교 응시 학생

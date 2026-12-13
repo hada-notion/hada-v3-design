@@ -1,0 +1,673 @@
+  // ○표 칸
+  // ── 표 칸 · 표 보기 부품 — 표 값(tblVals) · 칸 편집기(ce*) · 범위 선택/채우기(cs*) · 열 폭(col*) · 줄(row*) · 탭(tab*) · 새 줄(nw*) · 사용자 보기(uv*)(대표 261212 블록 조립): 이 파일이 원본, Screens 의 이 구간은 assemble 이 만든 결과 ──
+  // 탭 두 갈래: 같은 데이터를 상태로 나눔(tabs[].status — 학생) / 데이터 · 열이 다른 묶음(tabs[].rows · cols — 라이브러리 교재 · 프로그램). TL 칸 k: 차트 -1 · 전체 tabs.length(명세 noAll이면 없음)
+  tabK(j) { return (this.TL()[j === undefined ? (this.state.stab || 0) : j] || [])[1]; }
+  tabOf(j) { const T = this.SPEC().tabs, k = this.tabK(j); return (k >= 0 && k < T.length) ? T[k] : null; }
+  tabRows(data, j) { const t = this.tabOf(j), R = this.tabRows0(data, j); return !t || (t.status == null && !t.rows) ? this.ccApply(R) : R; }   /* 조건 칩은 상태 고르기와 같은 탭(상태 없는 탭)에서만 */
+  tabRows0(data, j) { const t = this.tabOf(j); if (this.isChart(j)) return []; data = this.pmRows(data, j); if (!t || t.rows || t.status == null) return this.scView(j) ? data.filter((d) => this.scSet().has(d.status)) : data.slice(); return data.filter((d) => d.status === t.status); }
+  // 보기 거름(필터 규칙 — 끼움 주소 f= 포함 · 검색어)만 적용한 줄: 탭 개수 · 상태 칩 개수가 같이 씀(대표 작업 261213 — 끼운 수강학생 표 칩이 화면 전체 수를 세던 것)
+  flRows(L, j) { const F = (this.cfgOf(j) || {}).fl, AT = this.AT(); if (F && F.rules && F.rules.length) L = L.filter((r) => F.m === 0 ? F.rules.every((x) => this.fHit(r, x)) : F.rules.some((x) => this.fHit(r, x))); const q = j === (this.state.stab || 0) ? (this.state.tsq || '').trim() : ''; if (q) L = L.filter((r) => (r.name + ' ' + AT.map((a) => this.attrText(r, a)).join(' ')).includes(q)); return L; }
+  tabCount(j) { return this.flRows(this.tabRows(this.rows(j).filter((r) => !r.draft && this.brOk(r)), j), j).length; }   /* 탭 숫자 = 그 탭 보기의 결과(탭마다 필터 · 지금 탭은 검색도) — 제목 수와 같게(261209-7) */
+  tabView(j) {   /* 처음 보기(대표 261211 "탭마다"): 명세 tabs[].view(0 표 · 1 카드 · 2 목록 · 3 캘린더 · 5 피드 · 6 체크) → 없거나 그 메뉴에 없는 보기면 명세 view → 0. 사용자가 고른 값(저장된 cfgT)은 늘 이김 */
+    const P = this.SPEC(), t = this.tabOf(j === undefined ? (this.state.stab || 0) : j), v = t && t.view, ok = (m) => m === 3 ? !!this.calCfg() : m === 5 ? !!P.feed : m === 6 ? !!P.check : m === 7 ? !!P.matrix : m === 4 ? false : (m === 0 || m === 1 || m === 2);
+    return (v != null && ok(v)) ? v : ((this.state.rs === 0 && P.baseView != null) ? P.baseView : (P.view || 0)); }   /* 시작하기(rs 0) 입구 전용 처음 보기 = 명세 baseView(대표 261212 시작하기 8칸은 전부 표) */
+  // 칸 목록 기본값은 이 화면 칸 수(AT)에서 — 학생 표를 본뜬 화면(등록·기준 정보)에 학생 표 13칸이 빈 줄로 남지 않게(대표 261208 "유령 속성")
+  colDef() { const n = this.AT().length; return { ordE: [-1].concat(Array.from({ length: n }, (x, i) => i)), onE: Array.from({ length: n }, (x, i) => !this.colHide(i)) }; }
+  colHide(i) { const c = (this.COLS() || [])[i]; return !!(c && c.hide); }   /* 칸 명세 `hide:true` = 처음엔 보기에서 가림(정보는 그대로) — 저장된 보기 설정이 있으면 그것이 우선, 보기 초기화하면 다시 숨김(대표 261213) */
+  colFit(C) { const n = this.AT().length, o = (C.ordE || []).filter((x) => x === -1 || (x >= 0 && x < n)); for (let i = 0; i < n; i++) if (!o.includes(i)) o.push(i); if (!o.includes(-1)) o.unshift(-1); const on = Array.from({ length: n }, (x, i) => { const w = (C.onE || [])[i]; return w === undefined ? !this.colHide(i) : w !== false; }); return Object.assign(C, { ordE: o, onE: on, gr: (C.gr || []).filter((x) => x < n) }); }
+  // 추가 = 보조창 '새 줄' (빈 학생 만들고 활성 + 서랍 열기, 입력하면 바로 반영)
+  nwPh() { return '새 ' + this.SPEC().noun; }
+  nwFlash() { if (typeof document === 'undefined') return; const b = document.querySelector('.nwft3'); if (!b) return; b.classList.remove('nwflash'); void b.offsetWidth; b.classList.add('nwflash'); if (b.focus) b.focus(); clearTimeout(this._nwFl); this._nwFl = setTimeout(() => b.classList.remove('nwflash'), 1100); }
+  // 칸 고르기 · 칸에서 수정(대표 261208 "엑셀처럼" 1·2): 한 번 누름 = 칸 선택(파란 테두리, 줄 보조창은 지금처럼), 두 번 누름 = 그 칸 위 입력창.
+  // 저장은 보조창 저장과 같은 길(edBuild → edCommit) — 서버 모드 · 되돌리기도 그대로. 여기서 못 고치는 칸(계산 · 여러 값)은 보조창으로 안내.
+  csOn(r, a) { const c = this.state.cs; return !!(c && r && c.rk === r.name && c.a === a && (!c.key || c.key === this.sk(r))); }
+  ceIsSel(a) { if (typeof this.axKind === 'function') return this.axKind(a) === 'sel'; return this.isBadge(a) || (typeof this.fType === 'function' && this.fType(a) === 'sel'); }
+  ceMselCol(a) { return (this.COLS() || []).find((x) => x.name === a && x.type === 'msel') || null; }
+  ceMselTxt(col, raw) { const L = typeof col.opts === 'function' ? (col.opts() || []) : [], I = Array.isArray(raw) ? raw : String(raw == null ? '' : raw).split(/\s*,\s*/); return I.filter((x) => x !== '').map((x) => { const o = L.find((q) => String(q.id) === String(x)) || L.find((q) => String(q.name) === String(x)); return o ? String(o.name) : String(x); }).join(', '); }
+  ceOptsOf(a, r) { { const cm = this.ceMselCol(a); if (cm) { const raw = this.HK().edBuild(r)[cm.key], L = typeof cm.opts === 'function' ? (cm.opts() || []) : [], ids = (Array.isArray(raw) ? raw : String(raw == null ? '' : raw).split(/\s*,\s*/)).map((x) => { const o = L.find((q) => String(q.id) === String(x)) || L.find((q) => String(q.name) === String(x)); return o ? o.id : x; }); return this.valMselPick(L, ids).map((o) => String(o.name)); } } if (typeof this.axOpts === 'function' && typeof this.axKind === 'function') return this.axKind(a) === 'sel' ? this.axOpts(a, r) : [];   // 보조창 드롭다운과 같은 목록
+    if ((a === '학교' || a === '학년') && this.schOptsOf) { const z = this.schOptsOf(a, r); if (z) return z; }   /* ⑦ 학교 = 학교 메뉴 · 학년 = 그 학교급(대표 261211) */
+    const nmAx = typeof this.axAT === 'function', X = nmAx && typeof this.AX === 'function' ? (this.AX() || {}) : {}; if ((X.opts || {})[a]) return X.opts[a]; if (this.isBadge(a) && typeof this.TS === 'function') return this.TS();   /* 상태 배지 열(명세 badge) = 탭 상태 값 */
+    // 우선 연락 대상 = 보조창 '우선 연락'과 같은 칸(ed.pr) · 번호가 적힌 보호자만 목록에
+    if (a === '우선 연락 대상' && r && !nmAx) { const e = this.HK().edBuild(r); return this.HK().GK().filter((g) => e.gp[g]).map((g) => (g === '기타' ? (e.rel || '기타') : g)); }
+    { const sc = typeof this.SPEC === 'function' ? ((this.SPEC() || {}).cols || []).find((c) => c.name === a) : null; if (sc && sc.opts) return typeof sc.opts === 'function' ? sc.opts(r) : sc.opts.slice(); }   /* 명세 열의 정해진 값 목록(opts) — 데이터에 아직 없는 값도 고름(상담 상태 취소 등, 261209) */
+    const M = this.VLM ? this.VLM() : {}; if (this.stuColQ && this.stuColQ(a) && this.stuIdx) { const S = this.stuIdx().map((x) => x.v); const I = this.stuIdx(); return S.concat((M[a] || []).filter((t) => !S.includes(t) && !I.some((y) => y.name === this.stuSplit(t).name))); }   /* 학생 칸 = 학생 표 전체(동명이인은 열쇠 붙은 값, 대표 261211) + 표에만 있는 이름 */ return (M[a] || []).slice(0, 40); }
+  ceRect(el) { if (el) this._ceEl = el; let x = 0, y = 0, w = 160, h = 40, pl = 16, fs = 14; if (el && el.getBoundingClientRect) { const b = el.getBoundingClientRect(), row = el.closest ? el.closest('.tbx-row') : null, rb = row ? row.getBoundingClientRect() : b; x = b.left; y = rb.top; w = Math.max(b.width, 160); h = rb.height;
+      if (typeof getComputedStyle !== 'undefined') { const cs = getComputedStyle(el); pl = parseFloat(cs.paddingLeft) || 16; fs = parseFloat(cs.fontSize) || 14; } } return { x, y, w, h, pl, fs }; }   // 칸에 딱 맞춤(대표 261208 노션 참고 "사이즈만 잘 맞춰") — 바깥 3px 옅은 파랑이 칸보다 조금 크게 보이게 함
+  // 칸 입력창 ↔ 보조창(대표 261208 "셀의 입력창이 열리면 보조창도 열어서 같은 정보 하이라이트"): 그 줄로 보조창을 열고(정보 탭)
+  // 같은 칸 줄(data-ierow = 칸 열쇠)을 보이게 굴림. 강조는 보조창 쪽이 state.ce(k · key)를 보고 그림(data-hi)
+  ceAside(r, k) { const D = this.rows(), i = D.findIndex((x) => this.rowKey(x) === this.rowKey(r)); if (i < 0) return;
+    const S = this.state, o = {}; if (S.row !== i || S.none || S.aside === false) Object.assign(o, { row: i, none: false, aside: true }); if ((S.dtab || 0) !== 0) o.dtab = 0;
+    if (Object.keys(o).length) this.setState(o);
+    if (typeof document === 'undefined' || typeof setTimeout === 'undefined') return;
+    let n = 0; const go = () => { const el = document.querySelector('aside[data-aside] [data-ierow="' + k + '"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); else if (n++ < 20) setTimeout(go, 30); }; setTimeout(go, 40); }
+  ceRoOk(a, r) { try { return this.ceIsSel(a) && !this.ceMselCol(a) && (this.ceOptsOf(a, r) || []).length > 0; } catch (x) { return false; } }   /* 값 목록을 열어 볼 수 있는 옵션 칸(수정 칸이 아님) */
+  ceOpenRo(e, r, a) {   /* 자동 계산 · 고정 값 옵션 칸: 값 목록 + 값마다 색 보기 · ⋯ 색 바꾸기만(고르기 · 바꾸기는 막음) */
+    if (this.state.ed && this.state.ed.key !== this.rowKey(r) && this.edDirty()) { this.notice('보조창에서 수정하던 것을 먼저 저장하거나 취소하세요'); return false; }
+    if (this.state.ie) this.ieCancel();
+    const el = (e && e.anchor) || (e && e.target && e.target.closest ? e.target.closest('[data-colid]') : null), R = this.ceRect(el), opts = (this.ceOptsOf(a, r) || []).map(String), v0 = String(this.attrText(r, a) || '');
+    this.setState({ ce: { rk: r.name, key: this.rowKey(r), a, k: 'ro', x: R.x, y: R.y, w: R.w, h: R.h, pl: R.pl, fs: R.fs, opts, v0, sel: true, ro: true, as: !!(e && e.anchor) }, cv: v0, cvErr: '', ceA: Math.max(0, opts.indexOf(v0)) });
+    if (typeof setTimeout !== 'undefined' && typeof document !== 'undefined') { let n = 0; const go = () => { const i = document.querySelector('input[data-ce]'); if (i) { i.focus(); this.cellFit(document.querySelector('[data-cs="1"]'), 240); } else if (n++ < 40 && this.state.ce) setTimeout(go, 25); }; setTimeout(go, 0); }
+    return true;
+  }
+  // 색 고르기 부품(대표 261213 직접 그린 곳 교체 6 — 기준정보 › 색에서 옮김): 표 열 명세 picker:'color' → 그 칸을 고치면 목록 없이 색 고르기 창(색 영역 · 색상 막대 · R G B · [선택])이 칸 아래에 뜸.
+  //   열 키: picker:'color' · toHex?(칸 값) => '#RRGGBB'(기본: 값 안의 #코드) · fromHex?('#RRGGBB') => 칸에 넣을 글(기본: 코드 그대로). 글로 칠 때는 칸 입력이 맡고, 창은 입력의 포커스를 빼앗지 않음
+  colPick(a) { const c = a ? (this.COLS() || []).find((x) => x.name === a) : null; if (!c || c.picker !== 'color') return null; const hx = (v) => { const m = /#[0-9a-fA-F]{6}/.exec(String(v == null ? '' : v)); return m ? m[0].toUpperCase() : ''; }; return { toHex: c.toHex || hx, fromHex: c.fromHex || ((h) => h) }; }
+  colorPickInit() { if (this._clPk || typeof document === 'undefined') return; this._clPk = 1; let last = null, drag = 0; const CP = () => this.colPick(this.state && this.state.ce && this.state.ce.a), TH = (v) => { const c = CP(); return c ? c.toHex(v) : ''; }, FH = (h) => { const c = CP(); return c ? c.fromHex(h) : h; };
+    const h2r = (h, s, v) => { const c = v * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = v - c; const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x]; return [r, g, b].map((q) => Math.round((q + m) * 255)); };
+    const hex = (rgb) => '#' + rgb.map((q) => q.toString(16).padStart(2, '0')).join('').toUpperCase();
+    const r2h = (r, g, b) => { r /= 255; g /= 255; b /= 255; const M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m; let H = 0; if (d) { H = M === r ? ((g - b) / d) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; H = (H * 60 + 360) % 360; } return [H, M ? d / M : 0, M]; };
+    const rm = () => { const e = document.getElementById('cl-pk'); if (e) e.remove(); };
+    const build = (i) => { const r = i.getBoundingClientRect(); let [H, S, V] = r2h(...[1, 3, 5].map((k) => parseInt((TH(this.state.cv) || '#EFEEEB').slice(k, k + 2), 16)));
+      const P = document.createElement('div'); P.id = 'cl-pk'; P.setAttribute('role', 'dialog'); P.setAttribute('aria-label', '색 고르기');
+      P.setAttribute('style', 'position:fixed;left:' + Math.round(r.left) + 'px;top:' + Math.round(r.bottom + 6) + 'px;width:260px;box-sizing:border-box;padding:12px;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;z-index:2000;display:flex;flex-direction:column;gap:12px;font-family:inherit;color:#1F1E1B;user-select:none');
+      const sv = '<div data-sv style="position:relative;height:140px;border-radius:8px;cursor:crosshair;touch-action:none;overflow:hidden"><div data-svk style="position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #FFFFFF;box-shadow:0 0 0 1px rgba(31,30,27,0.35),0 1px 4px rgba(31,30,27,0.3);pointer-events:none"></div></div>';
+      const hue = '<div style="display:flex;align-items:center;gap:10px"><div data-sw style="flex:none;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(31,30,27,0.12)"></div><div data-hu style="position:relative;flex:1;height:12px;border-radius:6px;cursor:pointer;touch-action:none;background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)"><div data-huk style="position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid #FFFFFF;box-shadow:0 0 0 1px rgba(31,30,27,0.35),0 1px 4px rgba(31,30,27,0.3);pointer-events:none"></div></div></div>';
+      const box = (k) => '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div data-n="' + k + '" style="width:100%;height:30px;box-sizing:border-box;border:1px solid #E3E1DC;border-radius:8px;background:#F7F6F3;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500"></div><span style="font-size:11px;color:#6B6962">' + k + '</span></div>';
+      P.innerHTML = sv + hue + '<div style="display:flex;gap:8px">' + box('R') + box('G') + box('B') + '</div><div style="display:flex;justify-content:flex-end"><button type="button" data-ok style="height:32px;padding:0 20px;border:0;border-radius:8px;background:#2F4FA8;color:#FFFFFF;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer">선택</button></div>';
+      const q = (a) => P.querySelector('[' + a + ']');
+      const paint = (push) => { const rgb = h2r(H, S, V), hx = hex(rgb), sv0 = q('data-sv'); sv0.style.background = 'linear-gradient(to top,#000,rgba(0,0,0,0)),linear-gradient(to right,#fff,' + hex(h2r(H, 1, 1)) + ')'; q('data-svk').style.left = (S * 100) + '%'; q('data-svk').style.top = ((1 - V) * 100) + '%'; q('data-huk').style.left = (H / 360 * 100) + '%'; q('data-sw').style.background = hx; ['R', 'G', 'B'].forEach((k, n) => { q('data-n="' + k + '"').textContent = rgb[n]; }); P._hx = hx; if (push) { cancelAnimationFrame(P._raf); P._raf = requestAnimationFrame(() => this.setState({ cv: FH(hx), cvErr: '' })); } };
+      const track = (el, fn) => { el.addEventListener('pointerdown', (e) => { e.preventDefault(); drag = 1; el.setPointerCapture(e.pointerId); fn(e); const mv = (e2) => fn(e2), up = () => { drag = 0; el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); }; el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); }); };
+      const clamp = (x) => Math.max(0, Math.min(1, x));
+      track(q('data-sv'), (e) => { const b = q('data-sv').getBoundingClientRect(); S = clamp((e.clientX - b.left) / b.width); V = 1 - clamp((e.clientY - b.top) / b.height); paint(1); });
+      track(q('data-hu'), (e) => { const b = q('data-hu').getBoundingClientRect(); H = clamp((e.clientX - b.left) / b.width) * 359.99; paint(1); });
+      P.setAttribute('data-cedd', '1'); P.addEventListener('mousedown', (e) => e.preventDefault());   /* 입력 칸의 포커스를 지킴(빼앗기면 입력 칸이 닫힘) */
+      q('data-ok').addEventListener('click', () => { const v = FH(P._hx); rm(); this.setState({ cv: v, cvErr: '' }); setTimeout(() => this.ceCommit(), 80); });
+      P._set = (hx) => { [H, S, V] = r2h(...[1, 3, 5].map((k) => parseInt(hx.slice(k, k + 2), 16))); paint(0); };
+      document.body.appendChild(P); paint(0);
+      const b = P.getBoundingClientRect(); if (b.bottom > innerHeight - 8 && r.top - 6 - b.height > 8) P.style.top = Math.round(r.top - 6 - b.height) + 'px';   /* 아래 자리가 모자라면 입력 칸 위로 */
+      return P; };
+    const tick = () => { const c = this.state && this.state.ce, i = document.querySelector('input[data-ce]'), pk = document.getElementById('cl-pk');
+      if (!c || c.ghost || !this.colPick(c.a) || !i) { rm(); last = null; return; }
+      if (last === i && pk) { const hx = TH(this.state.cv); if (!drag && hx && pk._hx !== hx) pk._set(hx); return; }   /* 입력 칸에 코드를 치면 창도 따라감 */
+      last = i; rm(); build(i); };
+    const hid = () => { try { return !!(window.frameElement && window.frameElement.offsetParent === null); } catch (e) { return false; } };   /* 화면이 숨은 동안(미리 불러온 뒤·다른 메뉴에 있을 때)은 멈춤 — 다시 보이면 이어짐 */
+    let lt = null; const later = () => { clearTimeout(lt); lt = setTimeout(() => { if (!hid()) tick(); }, 150); };   /* 입력 칸이 상태보다 먼저 그려지는 경우: 바뀐 직후 한 번만 다시 봄(쉬지 않고 도는 반복 없음) */
+    new MutationObserver(() => { if (!hid()) tick(); later(); }).observe(document.body, { childList: true, subtree: true });
+    document.addEventListener('input', later, true); document.addEventListener('focusin', later, true); }   /* 색 코드를 치면 창이 따라감 = 입력 이벤트로 */
+  // 칸이 직접 저장하는 열(명세 열 set(r, 값), 토글 빼고 — 대표 작업 261213 ③ 모든 입구): 칸 입력창 · 붙여넣기 · 채우기 · 일괄 편집이 모두 set으로 저장(편집 기록 ed를 거치지 않음)
+  colSet(a) { const c = (this.COLS() || []).find((x) => x.name === a); return c && typeof c.set === 'function' && c.type !== 'toggle' ? c : null; }
+  colSetGet(c, r) { const v = c && typeof c.get === 'function' ? c.get(r) : ''; return String(v == null ? '' : v); }
+  // 저장 전 규칙 한 곳(칸 입력창 · 붙여넣기 · 채우기 · 일괄 편집이 같이 씀): 화면 칸 규칙 ceRule(r, k, a, v) → 줄 규칙 rowCheck(r, next, { k, a, v }) — 글이면 막고 그 글을 보임, ''이면 통과
+  //   next = 바뀐 뒤 줄 값(편집 기록 키 → 값). 직원 근무 편집 창처럼 다른 입구도 rowCheck를 부르면 같은 규칙
+  cellRule(r, k, a, v, ed, cellOnly) { let e = typeof this.ceRule === 'function' ? this.ceRule(r, k, a, v) || '' : ''; if (!e && !cellOnly) e = this.rowRule(r, Object.assign({}, ed || {}, k ? { [k]: v } : {}), { k, a, v }); return e; }
+  // 줄 규칙만: 줄 값이 다 바뀐 뒤 한 번(붙여넣기 · 복제 · 끌어 옮기기 · 보조창 입력이 부름). rowCheck 훅이 없으면 ''
+  rowRule(r, next, at) { return typeof this.rowCheck === 'function' ? this.rowCheck(r, next, at || {}) || '' : ''; }
+  // 묶음 규칙: 한 번에 바뀌는 줄 여럿(붙여넣기 · 채우기 · 일괄 편집)을 함께 — 화면 훅 rowsCheck([{ r, next }]) → 막는 글 | ''. 걸리면 그 동작 전체를 저장하지 않음(새 줄끼리 겹침 등)
+  // 줄 하나 저장 한 곳(캘린더 끌어 옮기기 · 칸반 끌기 · 보조창 입력 · 카드 글 고치기): 줄 규칙을 거친 뒤 edCommit. 걸리면 알림만 하고 저장하지 않음(false)
+  edPut(r, ed, at) { const e = r ? this.rowRule(r, ed, at) : ''; if (e) { this.notice('저장하지 않았습니다 — ' + e); return false; } this.setState({ ed, nwu: null }); this.HK().edCommit(); return true; }
+  rowsRule(L) { return L.length > 1 && typeof this.rowsCheck === 'function' ? this.rowsCheck(L) || '' : ''; }
+  ceOpen(e, r, a, init) { if (this.colPick(a)) this.colorPickInit();
+    const S = this.state;
+    if (r.draft || (S.nwId && r.nid === S.nwId)) return false;
+    { const cA = (this.SPEC().cols || []).find((x) => x.name === a); if (cA && cA.act) { if (!(typeof document !== 'undefined' && document.querySelector('[role=dialog][aria-modal=true]'))) cA.act(r); return false; } }   // 동작 칸(명세 act) = 한 번 누르면 칸 선택, 두 번 누름 · Enter면 그 동작(예: 연동 키 칸 = 키 입력 창, 대표 261210)
+    const peek = () => { const i = this.rows().findIndex((x) => this.sk(x) === this.sk(r)); this.setState(Object.assign({ aside: true, none: false, dtab: 0 }, i >= 0 ? { row: i } : {})); return false; };   // 수정 못 하는 칸 = 보조창 정보에서 그 항목을 보여 줌
+    { const X = this.edXOf(r, a, null); if (typeof X === 'string') { this.flash(X); return peek(); } if (this.editNo() && X !== true) { this.flash(this.editNo()); return peek(); } }   /* 수정 불가(권한 edit 불가 · noEdit) = 칸 입력창 없음, 이유만 — 예외 칸(명세 칸 edX(r) = true)은 고정 기록에서도 고침, 글이면 그 이유로 막음(예: 청구 메모, 261210) */
+    if (this.fType(a) === 'img') { this.imgPick(r); return false; }   /* 그림 칸 = 그림 고르기 */
+    const SC = this.colSet(a), k = SC ? (SC.key || this.cellKey(r, a) || 'set:' + a) : this.cellKey(r, a); if (!k) return (init == null && this.ceRoOk(a, r)) ? this.ceOpenRo(e, r, a) : peek();   /* 자동 계산 · 고정 값 옵션 칸 = 값 목록 열어 보기 + 색만 고침(선택 · 바꾸기 불가, 대표 261212) */
+    if (S.ed && S.ed.key !== this.rowKey(r) && this.edDirty()) { this.notice('보조창에서 수정하던 것을 먼저 저장하거나 취소하세요'); return false; }
+    if (S.ie) this.ieCancel();
+    const ed = this.HK().edBuild(r); if (!SC && (!ed || !(k in ed))) return (init == null && this.ceRoOk(a, r)) ? this.ceOpenRo(e, r, a) : peek();
+    const el = (e && e.anchor) || (e && e.target && e.target.closest ? e.target.closest('[data-colid]') : null), R = this.ceRect(el), x = R.x, y = R.y, w = R.w, h = R.h, pl = R.pl, fs = R.fs;
+    if (typeof clearTimeout !== 'undefined') clearTimeout(this._cgT);   // 기다리던 숨은 입력창이 방금 연 입력창을 덮지 않게
+    const opts = SC && SC.opts ? (typeof SC.opts === 'function' ? SC.opts(r) : SC.opts).map(String) : this.ceOptsOf(a, r), typed = init != null, sel = SC ? SC.type === 'sel' || this.ceIsSel(a) : this.ceIsSel(a);   /* set 열 = 그 열의 opts · get(sel + set, 설정 권한 261213) */
+    { const c0 = this.COLS().find((x) => x.key === k); if (c0 && c0.noOpts && !opts.length) { this.notice(c0.noOpts); return false; } }   /* 고를 값이 없으면 빈 목록을 열지 않음(대표 261208 "안 닫아져") */
+    const cmS = this.ceMselCol(a), v0 = SC ? this.colSetGet(SC, r) : cmS ? this.ceMselTxt(cmS, ed[k]) : String(ed[k] == null ? '' : ed[k]);
+    this.setState({ ce: { rk: r.name, key: this.rowKey(r), a, k, x, y, w, h, pl, fs, opts, v0, sel, as: !!(e && e.anchor) }, cv: typed ? String(init) : v0, cvErr: '', ceA: typed ? 0 : Math.max(0, opts.indexOf(v0)) });
+    this.ceAside(r, k);
+    if (typed) { if (typeof setTimeout !== 'undefined') setTimeout(() => { const i = typeof document !== 'undefined' && document.querySelector('input[data-ce]'); if (i) this.ceCalUp(i); }, 30); return true; }   // 숨은 입력창에서 치기 시작함 — 같은 입력창이 그대로 보이게 되므로 포커스 · 선택을 건드리지 않음(한글 조합이 이어짐)
+    if (typeof setTimeout !== 'undefined' && typeof document !== 'undefined') { let n = 0; const go = () => { const i = document.querySelector('input[data-ce]'); if (i) { i.focus(); if (i.select) i.select(); this.cellFit(document.querySelector('[data-cs="1"]'), 240); setTimeout(() => { if (this.state.ce && !this.state.ce.ghost) this.cellFit(document.querySelector('[data-cs="1"]'), 240); }, 320); this.ceCalUp(i); }   /* 보조창이 함께 열려 표가 좁아진 뒤 한 번 더 밀기 */ else if (n++ < 40 && this.state.ce) setTimeout(go, 25); }; setTimeout(go, 0); }   // 보조창이 같이 열려 그리기가 늦어도 입력창이 생기면 바로 포커스
+    return true;
+  }
+  // 목록: 처음(원래 값 그대로)엔 전부, 치면 그 글자가 든 것만. 맞는 게 없고 새 값을 받는 칸이면 친 글자가 그대로 저장됨
+  // 자리표시 글 · 달력 종류 = 보조창과 같게(부품관리 261208)
+  cePhOf(k, a) { const c = this.COLS().find((x) => x.key === k); if (c && c.ph) return c.ph;   /* 입력 예시 = 명세 열 ph */ if (String(k).indexOf('gp:') === 0) return '예: 010-0000-0000'; if (typeof this.axKind === 'function' && this.axKind(a) === 'day') return '예: 2026.12.08'; return ''; }
+  ceCalKind(k, a) { if (k === 'bd') return 'bd'; if (k === 'iq') return 'dt'; if (k === 'want') return 'day'; if (typeof this.axKind === 'function' && String(k).charAt(0) === 'c' && this.axKind(a) === 'day') return 'day'; const dc = typeof this.SPEC === 'function' ? ((this.SPEC() || {}).cols || []).find((x) => x.name === a && x.key === k) : null; if (dc && dc.type === 'date' && !dc.calOwn) return dc.calKind || 'day'; return null; }   /* 날짜 칸(type date · 고칠 수 있음)은 모두 달력으로 고름 — 기간 · 시간까지 쓰는 칸은 calOwn(일정 칸은 캘린더에서 고침, 261210 대표 '날짜는 캘린더로') */
+  ceNoList(k, a) { return !!this.ceCalKind(k, a) || k === 'sp' || String(k).indexOf('gp:') === 0; }   // 날짜 = 달력만, 연락처(학생 · 보호자 번호) = 목록 없음(대표 261208)
+  ceListOf() { const S = this.state, c = S.ce; if (!c || c.ghost || !(c.opts || []).length || this.ceNoList(c.k, c.a)) return []; const mc = this.ceMulti(c), cv = String(S.cv || ''), q = (mc ? cv.split(/[,·]/).pop() : cv).trim(), have = mc ? cv.split(/[,·]/).map((t) => t.trim()).filter(Boolean) : []; if (mc && q && have.includes(q)) return c.opts.filter((o) => !have.includes(o));   /* 이미 고른 이름 뒤에서 열면 아직 안 고른 것 전부(눈검수 261212) */ const L = mc ? c.opts.filter((o) => !have.includes(o) || o === q) : c.opts; return (!q || (!mc && q === c.v0)) ? L.slice() : L.filter((o) => String(o).includes(q)); }
+  ceMulti(c) { const col = c && (this.SPEC().cols || []).find((x) => x.key === c.k); return !!(col && (col.multi || col.type === 'msel')); }   /* 여러 값 칸(명세 multi) = 쉼표 뒤 마지막 토막으로 찾고, 고르면 그 토막을 변경 */
+  cePick(x) { if (this.state.ce && this.state.ce.ro) { this.notice('자동으로 정해지는 값이라 바꿀 수 없습니다 · ⋯ 에서 색은 바꿀 수 있습니다'); return; } if (this.ceMulti(this.state.ce)) { const P = String(this.state.cv || '').split(/[,·]/).map((t) => t.trim()); if (!((this.state.ce.opts || []).includes(P[P.length - 1]))) P.pop(); x = P.filter(Boolean).concat([x]).join(', '); } this.setState({ cv: x, cvErr: '' }); if (this.ceCommit() !== false) this.ceGhost(); }
+  ceTrack() {
+    if (this._ceTr || typeof requestAnimationFrame === 'undefined' || typeof document === 'undefined') return;
+    const tick = () => { const c = this.state.ce; if (!c) { this._ceTr = 0; return; }
+      const e0 = this._ceEl, el = e0 && e0.isConnected ? e0 : c.as ? document.querySelector('aside [data-ierow="' + (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(String(c.k)) : c.k) + '"] > div > span') : (() => { const rw = [...document.querySelectorAll('.tbx-row')].find((x) => (c.key ? x.dataset.rsk === c.key : x.dataset.rn === c.rk)); return rw ? rw.querySelector('[data-cs="1"]') : null; })();   /* 연 칸 그대로(다른 표 · 고정 열의 선택 칸을 잡지 않게) */
+      if (el) { const R = this.ceRect(el), b = el.getBoundingClientRect(); let off = false;
+        for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) { const cs = getComputedStyle(p), sx = /auto|scroll/.test(cs.overflowX), sy = /auto|scroll/.test(cs.overflowY); if (sx || sy) { const q = p.getBoundingClientRect(); off = b.right <= q.left || b.left >= q.right || b.bottom <= q.top || b.top >= q.bottom; break; }   /* 굴리는 표 상자 밖으로 칸이 다 나갔을 때만 */ }
+        const asE = this.state.ceCal ? document.querySelector('aside[data-aside]') : null, asL = asE ? Math.round(asE.getBoundingClientRect().left) : -1, asM = asL !== this._ceAsL; this._ceAsL = asL;   /* 보조창이 늦게 열려도 넓은 달력 자리를 바로 다시 잼(누르는 사이 달력이 옆으로 밀리지 않게) */
+        if (asM || Math.abs(R.x - c.x) > 0.5 || Math.abs(R.y - c.y) > 0.5 || Math.abs(R.w - c.w) > 0.5 || Math.abs(R.h - c.h) > 0.5 || !!c.off !== off) this.setState({ ce: Object.assign({}, c, { x: R.x, y: R.y, w: R.w, h: R.h, off }) }); }
+      this._ceTr = requestAnimationFrame(tick); };
+    this._ceTr = requestAnimationFrame(tick);
+  }
+  ceVals(v) {
+    const S = this.state, c = S.ce; v.ceOn = !!c; if (!c) { Object.assign(v, { ceErrOn: false, ceOpts: [] }); this.optMVals(v); return; }
+    this.ceTrack();
+    { const z0 = c.as ? 30 : 10; [0, 1, 2, 3, 4].forEach((i) => { v['ceZ' + i] = z0 + i; }); }   /* 보조창 줄 위에 연 입력창 = 보조창(20)보다 위 층 */
+    const gh = !!c.ghost || !!c.off; v.ceOp = gh ? '0' : '1'; v.cePe = gh ? 'none' : 'auto'; v.cePh = gh ? '' : this.cePhOf(c.k, c.a); v.cePd = (e) => { if (e && e.preventDefault) e.preventDefault(); }; v.ceStopClk = (e) => { if (e) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); } };   /* 목록 줄 ⋯ 를 마우스로 누르면 클릭이 줄로 올라가 보조창이 열리던 것 막음(대표 261213) */
+    const ck = gh ? null : this.ceCalKind(c.k, c.a), rgOn = !!ck && typeof customElements !== 'undefined', K = ck && !rgOn ? this.nwCal(S.cv, '#2F4FA8', 'ce', ck, c.a, { G: () => ({ cal: this.state.ceCal || null }), U: (o) => this.setState({ ceCal: o.cal || null }), SET: (x) => { this.setState({ cv: x, cvErr: '', ceCal: null }); this.ceCommit(); }, PUT: (x) => this.setState({ cv: x, cvErr: '' }), CUR: () => this.state.cv, SEL: '[data-cecal]', RANGE: () => (typeof this.ceRange === 'function' ? this.ceRange(c.key, c.k, c.a) : null) }) : null;   /* PUT = 날짜+시간 칸: 값만 바꾸고 창 그대로(저장은 Enter · 바깥 · 확인) */
+    /* 날짜 칸 = 공용 기간 입력 부품 <hada-range>(대표 261212: 입력 모드 · 선택 모드 · 5분 시각). 값 글('2026.12.12 15:00' · '2026.12.12')과 부품 값({s,ts}) 사이만 바꿔 줌 — 저장은 입력 완료(Enter) · 밖 누름, Esc 두 번 = 취소 */
+    { const d0 = String(S.cv || '').replace(/\D/g, ''), rg = { s: d0.length >= 8 ? d0.slice(0, 4) + '-' + d0.slice(4, 6) + '-' + d0.slice(6, 8) : '', ts: ck === 'dt' && d0.length >= 12 ? d0.slice(8, 10) + ':' + d0.slice(10, 12) : '', e: '', te: '' }, fromRg = (o) => (o && o.s ? o.s.replace(/-/g, '.') + (ck === 'dt' && o.ts ? ' ' + o.ts : '') : '');
+      v.ceRgOn = rgOn; v.ceInD = rgOn ? 'none' : ''; v.ceRgV = JSON.stringify(rg); v.ceRgNt = ck === 'dt' ? '0' : '1'; v.ceRgW = Math.max(220, Math.round(c.w));
+      v.ceRgChg = (e) => { const o = e && e.detail && e.detail.value; if (o) this.setState({ cv: fromRg(o), cvErr: '' }); };
+      v.ceRgDone = (e) => { const d = e && e.detail; if (!d || !this.state.ce) return; if (d.kind === 'cancel') { this.ceCancel(); return; } this.setState({ cv: fromRg(d.value), cvErr: '' }); if (ck === 'dt' && d.kind === 'enter' && d.part === 'd') return; /* 날짜+시각 칸 = 날짜에서 Enter는 시각으로 이어 가고, 시각에서 Enter(또는 밖 누르기)가 저장 */ this.ceCommit(); }; }
+    this._ceCalFoc = K ? K.foc : null; v.ceCal = K || {}; v.ceCalOn = !!(K && K.calOpen); const up = !!(K && K.calUp), vh = typeof window !== 'undefined' ? window.innerHeight : 800;
+    { let rx = typeof window !== 'undefined' ? window.innerWidth : 1280; const as = typeof document !== 'undefined' && document.querySelector && document.querySelector('aside[data-aside]'); if (as && as.getBoundingClientRect) { const b = as.getBoundingClientRect(); if (b.width > 0 && b.left > c.x) rx = Math.min(rx, b.left); }   /* 넓은 달력(날짜+시간)이 보조창 밑으로 들어가지 않게 — 오른쪽 끝을 보조창 왼쪽까지 */
+      v.ceCalX = Math.round(Math.max(8, Math.min(c.x, rx - ((K && K.calW) || (rgOn ? 300 : 260)) - 8))); v.ceRgPx = rgOn ? v.ceCalX - Math.round(c.x) : 0; } v.ceCalTop = up ? 'auto' : Math.round(c.y + c.h + 6) + 'px'; v.ceCalBot = up ? Math.round(vh - c.y + 6) + 'px' : 'auto';
+    const L = this.ceListOf(), A = Math.min(S.ceA || 0, L.length - 1), X0 = typeof this.AX === 'function' ? (this.AX() || {}) : {}, fixed = !!(X0.newOk && X0.newOk[c.a] === false);
+    v.ceDdOn = !gh && !S.cvErr && !this.ceNoList(c.k, c.a) && (c.sel || (c.opts || []).length > 0);   /* 경고 한 줄이 떠 있는 동안은 목록을 접어 경고가 가리지 않게 */ v.ceChX = Math.round(c.x + c.w - 28); v.ceChY = Math.round(c.y + c.h / 2 - 8); { const vh = (typeof window !== 'undefined' && window.innerHeight) || 800, H = Math.min(260, Math.min(L.length || 8, 8) * 36 + 10), below = vh - (c.y + c.h + 6) - 8, above = c.y - 6 - 8, up = below < H && above > below; v.ceDdT = up ? 'auto' : Math.round(c.y + c.h + 6) + 'px'; v.ceDdBt = up ? Math.round(vh - c.y + 6) + 'px' : 'auto'; v.ceDdMax = Math.round(Math.max(120, Math.min(260, up ? above : below))); }   /* 아래 자리가 모자라면 입력창 위로 올려 띄움(대표 261212 "자리 없을 때는 입력창 위로") */
+    this.optMVals(v);
+    v.ceList = L.map((x, i) => { const on = x === c.v0, act = i === A, g = this.optGroup(c.a, x), g0 = i > 0 ? this.optGroup(c.a, L[i - 1]) : null; const colA = (this.COLS().find((q) => q.name === c.a) || {}), isPp = this.staffCol(c.a), isSt = colA.type === 'sel' && !!colA.badge, cg = isPp ? ((p0) => [p0.bg, p0.ink])(this.staffPp(x, 20)[0] || { bg: '#EFEEEB', ink: '#4A4842' }) : isSt ? this.statusChip(x) : (colA.type === 'sel' && !this.refColQ(colA) ? (this.optCur(c.a, x) || this.optChip(c.a, x, null)) : ['transparent', 'inherit']);   /* 상태 칩 · 사람 칩도 같은 ⋯ (대표 261212) */
+      const cmC = this.ceMselCol(c.a), moC = cmC && typeof cmC.opts === 'function' ? (cmC.opts() || []).find((q) => String(q.name) === String(x)) : null, dotC = cg[0] === 'transparent' ? ((moC && moC.ink) || (this.clsCol(c.a) ? this.clsColor(x) : '')) : '', clsMore = dotC && (this.clsCol(c.a) || (cmC && cmC.clsChip)) ? ((e) => { if (e) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); } const R = e && e.currentTarget && e.currentTarget.getBoundingClientRect ? e.currentTarget.getBoundingClientRect() : { right: 300, top: 200 }; const vw = typeof window !== 'undefined' ? window.innerWidth : 1200, vh = typeof window !== 'undefined' ? window.innerHeight : 800, P0 = this.OPTPAL().find((q) => q[4] === this.clsColorN(x)); this.optMArm(); this.setState({ optM: { ol: 1, a: c.a, x, cc: [dotC], cur: P0 ? P0[0] : undefined, set: (k) => this.clsColorPut(x, k), X: Math.max(8, Math.min(vw - 208, R.right + 6)), Y: Math.max(8, Math.min(vh - 380, R.top - 8)) } }); }) : null;   /* 클래스 값 줄 = 색 점 + ⋯ 로 그 클래스 색 바꿈(대표 261213 "클래스 기준") */ return { dotD: dotC ? 'inline-block' : 'none', dotC: dotC || 'transparent', hdOn: !!g && g !== g0, hd: g, x, xs: this.stuSplit ? this.stuSplit(x).name : x, i: String(i), cbg: cg[0], cink: cg[1], cx: cg[0] === 'transparent' ? 'font-size:13px;font-weight:600;' : '',   /* 칩이 아닌 글 목록(학교 · 학생 이름 등)은 13px 글 그대로 */  meta: (this.stuColQ(c.a) || c.k === 'stuT') ? this.stuMeta(x) : (c.a === '학교' && this.SCH0.length ? this.schMeta(x) : ''), mOn: colA.type === 'sel' || isPp || !!clsMore,   /* 옵션 값 목록 칸은 모두 ⋯ 색 메뉴(대표 261212 — 데이터 색 있어도 ⋯로 바로 바꿈) */ more: clsMore ? clsMore : (e) => { if (e) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); } const R = e && e.currentTarget && e.currentTarget.getBoundingClientRect ? e.currentTarget.getBoundingClientRect() : { right: 300, top: 200 }; const vw = typeof window !== 'undefined' ? window.innerWidth : 1200, vh = typeof window !== 'undefined' ? window.innerHeight : 800; this.optMArm(); this.setState({ optM: { a: isPp ? '사람' : (isSt ? this.statusBadgeCol() : c.a), x, cc: isPp ? [(this.staffPp(x, 20)[0] || {}).bg || '#EFEEEB'] : cg, X: Math.max(8, Math.min(vw - 208, R.right + 6)), Y: Math.max(8, Math.min(vh - 380, R.top - 8)) } }); }, on: on ? 'true' : 'false', bg: on ? '#E8EDF8' : (act ? '#F1F4FB' : 'transparent'), ink: on ? '#2F4FA8' : '#1F1E1B', wt: on ? 700 : 400, pick: (e) => { if (e && e.preventDefault) e.preventDefault(); this.cePick(x); } }; });
+    const q0 = String(S.cv || '').trim(); v.ceEmpty = v.ceDdOn && !L.length; v.ceEmptyT = fixed ? '맞는 값이 없습니다' : (q0 ? 'Enter = "' + q0 + '" 새로 입력' : '아직 값이 없습니다 · 쳐서 새로 입력');
+    Object.assign(v, { ceX: Math.round(c.x), ceY: Math.round(c.y), ceW: Math.round(c.w), ceH: Math.round(c.h), ceEY: Math.round(c.y + c.h + 6), ceVal: S.cv || '', ceLab: c.a + (c.ro ? ' 값 목록' : ' 수정'), ceBd: S.cvErr ? '#9B2C20' : '#2F4FA8', ceHalo: S.cvErr ? '#F6DCD8' : '#DCE5F8', cePl: Math.max(4, Math.round((c.pl || 16) - 1)), ceFs: Math.round(c.fs || 14), ceErrOn: !!S.cvErr && !c.off, ceErr: S.cvErr || '', ceOpts: (c.opts || []).map((o) => ({ v: o })),
+      ceIn: (e) => { const t = (e && e.target && e.target.value) || '', c2 = this.state.ce; if (c2 && c2.ro) return; if (c2 && c2.ghost) { this.ceType(t, e); return; } this.setState({ cv: t, cvErr: '', ceA: 0 }); },
+      ceKey: (e) => { const K = e && e.key; if (e && (e.isComposing || e.keyCode === 229)) return; if (this.state.ce && this.state.ce.ghost) { this.ghKey(e); return; }
+        if (this.state.ce && this.state.ce.ro) { if (K === 'ArrowDown' || K === 'ArrowUp') { const n = (this.state.ce.opts || []).length; if (n) { if (e.preventDefault) e.preventDefault(); this.setState({ ceA: ((this.state.ceA || 0) + (K === 'ArrowDown' ? 1 : -1) + n) % n }); } return; } if (K === 'Enter' || K === 'Tab' || K === 'Escape') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); this.ceCommit(); return; } if (K && K.length === 1 && !(e.ctrlKey || e.metaKey)) { if (e.preventDefault) e.preventDefault(); } return; }   /* 값 목록 열어 보기: 글자는 안 들어감 */
+        const L = this.ceListOf(); if (L.length && (K === 'ArrowDown' || K === 'ArrowUp')) { if (e.preventDefault) e.preventDefault(); const n = L.length, a = Math.min(this.state.ceA || 0, n - 1); this.setState({ ceA: (a + (K === 'ArrowDown' ? 1 : -1) + n) % n }); return; }
+        if (L.length && K === 'Enter') { const q = String(this.state.cv || '').trim(), a = Math.min(this.state.ceA || 0, L.length - 1); if (q !== L[a]) this.setState({ cv: L[a] }); } if (K === 'Enter' || K === 'Tab') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); if (this.ceCommit() !== false) { if (K === 'Enter' && e.shiftKey && this.csAddRow()) return; this.csMove(K === 'Enter' ? 0 : (e.shiftKey ? -1 : 1), K === 'Enter' ? 1 : 0, K === 'Tab'); this.ceGhost(); } } else if (K === 'Escape') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); this.ceCancel(); } },
+      ceBlur: () => { if (this.state.ce && !this.state.ce.ghost) setTimeout(() => this.ceAway(), 0); } });   /* 밖을 누르면 맞지 않는 값은 버리고 닫음 — 입력창이 남아 갇히지 않게 */
+  }
+  // 칸 입력창에서 포커스가 나갔을 때: 달력 창 안(시 · 분 목록을 화살표로 고르는 중)으로 갔으면 그대로, 밖이면 저장하고 닫음
+  ceAway() {
+    { const ae = typeof document !== 'undefined' && document.activeElement; if (ae && ae.closest && (ae.closest('[data-cecal]') || ae.matches('input[data-ce]'))) return; }
+    { const S2 = this.state; if (!S2.ce || S2.ce.ghost) return; if (S2.cvErr || this.ceCommit() === false) { const m = this.state.cvErr; this.setState({ ce: null, cv: '', cvErr: '', ceCal: null }); if (m) this.notice('저장 안 함 · ' + m); } }
+  }
+  // 바로 입력(대표 261208 "바로 입력 + 붙여넣기"): 칸을 고르면 그 칸 위에 보이지 않는 입력창을 두고 포커스 — 글자를 치면 그 입력창이 그대로 보이며 편집이 됨
+  // (한글은 첫 자모부터 조합이 이어짐). 엑셀처럼 친 글자가 원래 값을 덮어씀. 화살표 · Tab · Enter · Esc는 칸 이동 그대로, Delete = 칸 비우기, Backspace = 비우고 입력.
+  ceGhost() {
+    if (typeof document === 'undefined' || typeof setTimeout === 'undefined') return;
+    clearTimeout(this._cgT); let n = 0;
+    const go = () => { const S = this.state, c = S.cs; if (!c || (S.ce && !S.ce.ghost)) return; if (this._docShown && S.aside !== false) { if (S.ce) this.setState({ ce: null }); return; }   /* 보조창 기록 탭이 열려 있으면 숨은 칸 입력창을 켜지 않음(대표 261211) */ if (((this.cfgOf().vw || {}).mode ?? 0) !== 0) { if (S.ce) this.setState({ ce: null }); return; }   /* 숨은 표 칸 입력창은 표 보기에서만 — 카드 · 목록 · 캘린더에서 켜지면 보조창 입력 키를 가져감(사용성 시험 261209) */
+      const el = document.querySelector('[data-cs="1"]'); if (!el) { if (n++ < 40) this._cgT = setTimeout(go, 25); return; }
+      const r = (this._flat || []).find((x) => (c.key ? this.sk(x) === c.key : x.name === c.rk)); if (!r || r.draft || (S.nwId && r.nid === S.nwId)) { if (S.ce) this.setState({ ce: null }); return; }
+      const ae = document.activeElement; if (ae && ae !== document.body && !(ae.closest && ae.closest('.tbx-row,input[data-ce]'))) return;   // 보조창 입력 중이면 포커스를 뺏지 않음
+      const R = this.ceRect(el); this.setState({ ce: Object.assign({ ghost: true, rk: r.name, key: this.rowKey(r), a: c.a, k: this.cellKey(r, c.a), opts: [] }, R), cv: '', cvErr: '' });
+      let m = 0; const fo = () => { const i = document.querySelector('input[data-ce]'); if (i) { if (document.activeElement !== i) i.focus({ preventScroll: true }); } else if (m++ < 40 && this.state.ce) setTimeout(fo, 25); }; setTimeout(fo, 0); };
+    this._cgT = setTimeout(go, 0);
+  }
+  ceType(t, e) {
+    const c = this.state.ce, r = (this._flat || []).find((x) => (c.key ? this.sk(x) === c.key : x.name === c.rk));
+    const el = typeof document !== 'undefined' ? document.querySelector('[data-cs="1"]') : null;
+    if (!r || this.ceOpen({ target: el }, r, c.a, t) !== true) { if (e && e.target) e.target.value = ''; this.setState({ cv: '' }); }
+  }
+  // ── 범위 선택 · 모서리 끌어 채우기(대표 261210 "표 모서리 잡고 당기기 · 엑셀 일괄 적용")
+  // 범위 = 고른 칸(cs) + 끝 칸(cs.r2). 끌어 채우는 동안은 cs.fd(줄 · 열 번호 범위)가 미리 보기. 줄 · 열 번호는 지금 그려진 표(_flat · _csCols) 기준
+  csRectOf(c, fl, C) {
+    if (!c || typeof c !== 'object') return null;
+    if (c.fd) return Object.assign({ single: false }, c.fd);
+    const ix = (k, rk, a) => ({ ri: fl.findIndex((x) => (k ? this.sk(x) === k : x.name === rk)), ci: C.indexOf(a) });
+    const A = ix(c.key, c.rk, c.a); if (A.ri < 0 || A.ci < 0) return null; let B = A;
+    if (c.r2) { B = ix(c.r2.key, c.r2.rk, c.r2.a); if (B.ri < 0 || B.ci < 0) B = A; }
+    const o = { r0: Math.min(A.ri, B.ri), r1: Math.max(A.ri, B.ri), c0: Math.min(A.ci, B.ci), c1: Math.max(A.ci, B.ci) }; o.single = o.r0 === o.r1 && o.c0 === o.c1; return o;
+  }
+  csRect() { return this.csRectOf(this.state.cs, this._flat || [], this._csCols || []); }
+  csSetRange(a, b) {
+    b = { ri: b.ri, ci: a.ci };   /* 범위는 같은 열 안에서만(대표 261210 "같은 열끼리만" — 엔터 = 그 열 일괄 편집) */
+    const fl = this._flat || [], C = this._csCols || [], ra = fl[a.ri], rb = fl[b.ri]; if (!ra || !rb) return;
+    const cs = { rk: ra.name, a: C[a.ci], key: this.sk(ra) }; if (a.ri !== b.ri || a.ci !== b.ci) cs.r2 = { rk: rb.name, a: C[b.ci], key: this.sk(rb) }; this.setState({ cs });
+  }
+  csCellAt(x, y) {
+    if (typeof document === 'undefined' || !document.elementsFromPoint) return null;
+    for (const el of document.elementsFromPoint(x, y)) { const cell = el.closest && el.closest('[data-colid]'), row = cell && cell.closest('.tbx-row[data-rn]'); if (!row) continue;
+      const ci = (this._csIds || []).indexOf(Number(cell.getAttribute('data-colid'))), ri = (this._flat || []).findIndex((r) => (row.dataset.rsk ? this.sk(r) === row.dataset.rsk : r.name === row.dataset.rn)); if (ci >= 0 && ri >= 0) return { ri, ci }; }
+    return null;
+  }
+  // 칸에 보이는 글(복사 · 채우기 원본). 화면 글을 그대로 쓰고, 붙여넣을 때 칸 규칙(ceCheck)이 꼴을 맞춤
+  csGrid() {
+    const rows = new Map(); if (typeof document !== 'undefined') document.querySelectorAll('.tbx-row[data-rn]').forEach((x) => rows.set(x.dataset.rsk || x.dataset.rn, x));
+    return (ri, ci) => { const r = (this._flat || [])[ri], row = r && (rows.get(this.sk(r)) || rows.get(r.name)), cell = row && row.querySelector('[data-colid="' + (this._csIds || [])[ci] + '"]'); return cell ? String(cell.innerText || cell.textContent || '').trim() : ''; };
+  }
+  csPtr(e) {
+    if (!e || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || typeof document === 'undefined') return;
+    const S = this.state, c = S.cs; if ((S.ce && !S.ce.ghost) || ((this.cfgOf().vw || {}).mode ?? 0) !== 0 || S.prOpen || S.mm || S.fm || S.am) return;
+    const x = e.clientX, y = e.clientY, hd = c && typeof c === 'object' ? document.querySelector('[data-cf="1"]') : null; let kind = null;
+    if (hd) { const b = hd.getBoundingClientRect(); if (x >= b.right - 8 && x <= b.right + 8 && y >= b.bottom - 8 && y <= b.bottom + 8) kind = 'fill'; }
+    const st = this.csCellAt(x, y);
+    if (!kind && !st) { if (c && typeof c === 'object' && c.r2 && !(e.target && e.target.closest && e.target.closest('button,input,textarea,select,a,[role=menu],[role=dialog],[data-pop],[data-hmore]'))) this.setState({ cs: { rk: c.rk, a: c.a, key: c.key } }); return; }   /* 칸 범위 상태에서 빈 곳을 누르면 시작 칸 하나로 풀림(대표 261210) */
+    const R0 = this.csRect(); if (kind === 'fill' && !R0) return;
+    this._cd = { kind: kind || 'sel', st, R0, on: false, x, y, last: '' };
+    if (kind === 'fill') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); }
+    const mv = (ev) => {
+      const d = this._cd; if (!d) return; if (!d.on && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 4) return;
+      const h = this.csCellAt(ev.clientX, ev.clientY); if (!h) return;
+      if (d.kind === 'sel') { if (!d.on && h.ri === d.st.ri && h.ci === d.st.ci) return; d.on = true; const k = h.ri + ':' + h.ci; if (k !== d.last) { d.last = k; this.csSetRange(d.st, h); }
+        if (window.getSelection) window.getSelection().removeAllRanges(); return; }
+      const A = d.R0; let r0 = A.r0, r1 = A.r1, c0 = A.c0, c1 = A.c1;
+      if (h.ri < A.r0) r0 = h.ri; else r1 = h.ri;   // 손잡이는 위 · 아래로만(옆으로는 안 감, 대표 261210). 범위 안쪽으로 끌면 범위를 줄임
+      d.on = true; d.dst = { r0, r1, c0, c1 }; const k = JSON.stringify(d.dst); if (k !== d.last) { d.last = k; this.setState({ cs: Object.assign({}, this.state.cs, { fd: d.dst }) }); }
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      const d = this._cd; this._cd = null; if (!d || !d.on) return; this._noClick = true; if (typeof setTimeout !== 'undefined') setTimeout(() => { this._noClick = false; }, 0);
+      if (d.kind === 'sel') { this.ceGhost(); return; }
+      const cs = Object.assign({}, this.state.cs); delete cs.fd; this.setState({ cs });
+      if (d.dst) { if (d.dst.r1 < d.R0.r1) { this.csSetRange({ ri: d.dst.r0, ci: d.dst.c0 }, { ri: d.dst.r1, ci: d.dst.c1 }); this.ceGhost(); } else this.csFillRun(d.R0, d.dst, d.dst); }   // 줄이기 = 선택만 줄임(값은 안 건드림)
+    };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  }
+  // src 범위의 값을 dst 범위(src를 위·아래로 넓힌 것)까지 같은 값으로 되풀이해 채움(대표 261210 "같은 값으로"). sel = 끝난 뒤 고를 범위
+  csFillRun(src, dst, sel) {
+    const g = this.csGrid(), h = src.r1 - src.r0 + 1, w = src.c1 - src.c0 + 1; let b;
+    if (dst.r1 > src.r1) b = { r0: src.r1 + 1, r1: dst.r1, c0: src.c0, c1: src.c1, v: 1 }; else if (dst.r0 < src.r0) b = { r0: dst.r0, r1: src.r0 - 1, c0: src.c0, c1: src.c1, v: 1 };
+    else if (dst.c1 > src.c1) b = { r0: src.r0, r1: src.r1, c0: src.c1 + 1, c1: dst.c1, v: 0 }; else if (dst.c0 < src.c0) b = { r0: src.r0, r1: src.r1, c0: dst.c0, c1: src.c0 - 1, v: 0 }; else return;
+    const num = (s) => (/^-?\d+(\.\d+)?$/.test(s) ? parseFloat(s) : NaN), mod = (a, n) => ((a % n) + n) % n, M = [];
+    for (let ri = b.r0; ri <= b.r1; ri++) { const L = [];
+      for (let ci = b.c0; ci <= b.c1; ci++) {
+        const n = b.v ? h : w, vals = []; for (let k = 0; k < n; k++) vals.push(b.v ? g(src.r0 + k, ci) : g(ri, src.c0 + k));
+        const t = b.v ? ri - src.r0 : ci - src.c0; const out = vals[mod(t, n)];
+        L.push(out); }
+      M.push(L); }
+    this.csPut(M, false, { ri: b.r0, ci: b.c0 }, '채웠습니다');
+    if (sel) { this.csSetRange({ ri: sel.r0, ci: sel.c0 }, { ri: sel.r1, ci: sel.c1 }); this.ceGhost(); }
+  }
+  // Shift+방향키: 고른 칸(기준)은 그대로 두고 끝 칸만 한 칸씩 옮겨 범위를 넓히거나 줄임(대표 261210)
+  csExtend(dx, dy) {
+    const c = this.state.cs, fl = this._flat || [], C = this._csCols || []; if (!c || typeof c !== 'object') return;
+    const ix = (k, rk, a) => ({ ri: fl.findIndex((x) => (k ? this.sk(x) === k : x.name === rk)), ci: C.indexOf(a) });
+    const A = ix(c.key, c.rk, c.a); if (A.ri < 0 || A.ci < 0) return; let B = c.r2 ? ix(c.r2.key, c.r2.rk, c.r2.a) : A; if (B.ri < 0 || B.ci < 0) B = A;
+    B = { ri: Math.max(0, Math.min(fl.length - 1, B.ri + dy)), ci: Math.max(0, Math.min(C.length - 1, B.ci + dx)) };
+    this.csSetRange(A, B);
+    if (typeof requestAnimationFrame !== 'undefined' && typeof document !== 'undefined') requestAnimationFrame(() => { const rw = [...document.querySelectorAll('.tbx-row[data-rn]')].find((x) => x.dataset.rsk === this.sk(fl[B.ri] || {})), el = rw && rw.querySelector('[data-colid="' + (this._csIds || [])[B.ci] + '"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+  }
+  // Ctrl+D = 위 칸 값을 아래로, Ctrl+R = 왼쪽 칸 값을 오른쪽으로(한 칸만 골랐으면 바로 위 · 왼쪽 칸에서, 범위면 그 첫 줄 · 첫 열에서)
+  csFillKey(e) {
+    const R = this.csRect(); if (!R) return false; if (e.preventDefault) e.preventDefault(); const dn = String(e.key).toLowerCase() === 'd'; let src, dst;
+    if (dn) { if (R.r0 === R.r1) { if (R.r0 === 0) return true; src = { r0: R.r0 - 1, r1: R.r0 - 1, c0: R.c0, c1: R.c1 }; dst = { r0: R.r0 - 1, r1: R.r1, c0: R.c0, c1: R.c1 }; } else { src = { r0: R.r0, r1: R.r0, c0: R.c0, c1: R.c1 }; dst = R; } }
+    else { if (R.c0 === R.c1) { if (R.c0 === 0) return true; src = { r0: R.r0, r1: R.r1, c0: R.c0 - 1, c1: R.c0 - 1 }; dst = { r0: R.r0, r1: R.r1, c0: R.c0 - 1, c1: R.c1 }; } else { src = { r0: R.r0, r1: R.r1, c0: R.c0, c1: R.c0 }; dst = R; } }
+    this.csFillRun(src, { r0: dst.r0, r1: dst.r1, c0: dst.c0, c1: dst.c1 }, R); return true;
+  }
+  csCopy(e) { const R0 = this.csRect(); if (R0 && !R0.single && e && e.clipboardData) { const g = this.csGrid(), q = (v) => (/[\t\n\r"]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v), T = []; for (let ri = R0.r0; ri <= R0.r1; ri++) { const L = []; for (let ci = R0.c0; ci <= R0.c1; ci++) L.push(q(g(ri, ci))); T.push(L.join('\t')); } e.clipboardData.setData('text/plain', T.join('\n')); if (e.preventDefault) e.preventDefault(); this.flash((R0.r1 - R0.r0 + 1) * (R0.c1 - R0.c0 + 1) + '칸을 복사했습니다'); return; }
+    const el = typeof document !== 'undefined' ? document.querySelector('[data-cs="1"]') : null; if (!el || !e || !e.clipboardData) return; e.clipboardData.setData('text/plain', String(el.innerText || el.textContent || '').trim()); if (e.preventDefault) e.preventDefault(); this.flash('칸을 복사했습니다'); }
+  csPaste(t) {
+    let M = this.tsvParse(t); if (!M.length) return; const R = this.csRect(); if (!R) { this.csPut(M); return; }
+    if (M.length === 1 && M[0].length === 1 && !R.single) { const v = M[0][0]; M = Array.from({ length: R.r1 - R.r0 + 1 }, () => Array(R.c1 - R.c0 + 1).fill(v)); }
+    this.csPut(M, false, { ri: R.r0, ci: R.c0 }, M.length * M[0].length > 1 ? '붙여넣었습니다' : undefined);
+    if (M.length > 1 || M[0].length > 1) { const fl = this._flat || [], C = this._csCols || [], w = Math.max(...M.map((x) => x.length)); this.csSetRange({ ri: R.r0, ci: R.c0 }, { ri: Math.min(R.r0 + M.length - 1, fl.length - 1), ci: Math.min(R.c0 + w - 1, C.length - 1) }); this.ceGhost(); }
+  }
+  // 고른 칸부터 오른쪽 · 아래로 채움(표 밖으로 넘치는 것 · 새 줄은 만들지 않음). 고칠 수 없는 칸 · 꼴이 틀린 값은 건너뛰고 알림. 한 번에 되돌리기
+  csPut(M, clear, at, verb) {
+    const S = this.state, c = S.cs, fl = this._flat || [], C = this._csCols || []; if (!c) return;
+    const ri0 = at ? at.ri : fl.findIndex((x) => (c.key ? this.sk(x) === c.key : x.name === c.rk)), ci0 = at ? at.ci : C.indexOf(c.a); if (ri0 < 0 || ci0 < 0) return;
+    if (S.ed && this.edDirty()) { this.notice('보조창에서 수정하던 것을 먼저 저장하거나 취소하세요'); return; }
+    const srv = typeof this.srvOn === 'function' && this.srvOn(), before = JSON.parse(JSON.stringify(S.lx || {}));
+    let ok = 0, skip = 0, bad = 0, over = 0, nm0 = null, rule = '', setN = 0; const rows = [];
+    M.forEach((line, i) => { const r = fl[ri0 + i]; if (!r) { over += line.length; return; } rows.push([r, line]); });
+    this.setState({ ce: null, cv: '', cvErr: '' });
+    // ① 칸마다 꼴(ceCheck) · 칸 규칙(ceRule) → ② 줄마다 그 줄의 바뀐 값을 다 모아 rowCheck 한 번(중간 상태로 검사하지 않음) → ③ 바뀐 줄 전체를 rowsCheck 한 번(새 줄끼리 비교) → ④ 저장. 대표 작업 261213
+    const plan = [];
+    rows.forEach(([r, line]) => {
+      if (r.draft || (S.nwId && r.nid === S.nwId)) { skip += line.length; return; }
+      const key = this.rowKey(r), r2 = this.rows().find((x) => this.rowKey(x) === key); if (!r2) { skip += line.length; return; }
+      const ed = this.HK().edBuild(r2); if (!ed) { skip += line.length; return; }
+      const P = { r, r2, ed, sets: [], eds: [], n: 0 }, next = {};
+      line.forEach((val, j) => { const a = C[ci0 + j]; if (a == null) { over++; return; } const SC = this.colSet(a);
+        if (SC) { const z = this.ceCheck(SC.key || '', a, val, SC.opts ? (typeof SC.opts === 'function' ? SC.opts(r2) : SC.opts).map(String) : []); if (z.err) { bad++; return; } const ru = this.cellRule(r2, SC.key || '', a, z.v, null, true); if (ru) { bad++; rule = rule || ru; return; }
+          P.n++; if (this.colSetGet(SC, r2) !== z.v) { P.sets.push([SC, z.v]); if (SC.key) next[SC.key] = z.v; } return; }   /* set 열 = set으로 저장(③ 모든 입구) */
+        const k = this.cellKey(r2, a); if (!k || !(k in ed)) { skip++; return; }
+        const z = this.ceCheck(k, a, val, this.ceOptsOf(a, r2)); if (z.err) { bad++; return; } { const ru = this.cellRule(r2, k, a, z.v, null, true); if (ru) { bad++; rule = rule || ru; return; } }
+        P.n++; if (String(ed[k] == null ? '' : ed[k]) !== z.v) { P.eds.push([k, z.v]); next[k] = z.v; } });
+      if (!P.sets.length && !P.eds.length) { ok += P.n; return; }
+      P.next = Object.assign({}, ed, next); { const ru = this.rowRule(r2, P.next); if (ru) { bad += P.n; rule = rule || ru; return; } }
+      plan.push(P); });
+    { const ru = this.rowsRule(plan.map((P) => ({ r: P.r2, next: P.next }))); if (ru) { bad += plan.reduce((t, P) => t + P.n, 0); rule = rule || ru; plan.length = 0; } }
+    plan.forEach((P, i) => { const { r, r2, ed } = P;
+      if (i) { const ru = this.rowRule(r2, P.next); if (ru) { bad += P.n; rule = rule || ru; return; } }   /* 공용 기본 묶음 검사: 앞 줄을 저장한 뒤 다음 줄 규칙을 다시 봄 — 붙여넣은 줄끼리 겹침(rowsCheck 훅이 없어도, 대표 작업 261213 A) */
+      ok += P.n;
+      P.sets.forEach(([SC, v]) => { SC.set(r2, v); setN++; });
+      if (P.eds.length) { P.eds.forEach(([k, v]) => { ed[k] = v; if (k === 'name' && r.name === c.rk) nm0 = v; }); this.setState({ ed, nwu: null }); this.HK().edCommit(); } });
+    if (nm0) this.setState({ cs: { rk: nm0, a: c.a } });
+    const tail = [skip ? skip + '칸은 보조창에서만 수정할 수 있어 건너뜀' : '', bad ? bad + '칸은 꼴 · 규칙에 맞지 않아 건너뜀' + (rule ? '(' + rule + ')' : '') : '', over ? over + '칸은 표 밖이라 버림' : ''].filter(Boolean).join(' · ');
+    const msg = clear ? (ok ? '칸을 비웠습니다' : '이 칸은 비울 수 없습니다') : rule ? '저장하지 않은 칸이 있습니다 — ' + rule + ' · ' + [ok ? ok + '칸 ' + (verb || '붙여넣었습니다') : '', tail.replace(/\(.*?\)$/, '')].filter(Boolean).join(' · ') : (ok ? ok + '칸에 ' + (verb || '붙여넣었습니다') : '붙여넣은 칸이 없습니다') + (tail ? ' · ' + tail : '');   /* 막힌 줄이 있으면 막힌 글이 앞(성공 글이 덮지 않게) */
+    if (setN) this.setState({});
+    if (srv) { if (!ok || tail) this.notice(msg); } else this.notice(msg, ok && !setN ? before : null);   /* set 열이 섞이면 되돌리기는 set 쪽 몫(표 기록 되돌리기로는 못 되돌림) */
+    this.ceGhost();
+  }
+  // 칸 값 확인(입력창 · 붙여넣기 같은 규칙): 이름 비움 금지, 생년월일 · 연락처 꼴, 날짜는 점으로, 고르기만 되는 칸은 목록 안 값만
+  ceCheck(k, a, v, opts) {
+    v = String(v == null ? '' : v).trim(); let err = '';
+    if (k === 'name' && !v) err = '이름은 비울 수 없습니다';
+    else if (k === 'bd') { v = this.fmtBd(v); err = (this.bdInfo(v) || {}).err || ''; }
+    else if (k === 'sp') { v = this.fmtPh(v); err = this.phErr(v); }
+    else if (k === 'iq' || k === 'want') v = v.replace(/[-/]/g, '.');
+    else if (k === 'pr') { if (!(opts || []).length) err = (this.COLS().find((x) => x.key === 'pr') || {}).noOpts || ''; else if (!opts.includes(v)) err = '고를 수 있는 값: ' + opts.join(' · '); else if (!this.HK().GK().includes(v)) v = '기타'; }
+    else if (k.charAt(0) === 'c' && typeof this.axKind === 'function') { const kd = this.axKind(a), X = typeof this.AX === 'function' ? (this.AX() || {}) : {};
+      if (kd === 'day') v = v.replace(/[-/]/g, '.');
+      if (v && X.newOk && X.newOk[a] === false && (opts || []).length && !opts.includes(v)) err = '고를 수 있는 값: ' + opts.slice(0, 6).join(' · '); }
+    return { v, err };
+  }
+  // 칸 옮기기(예전 관리 앱 기준 "표 편집 칸 이동"과 같게): ←→↑↓ 한 칸, Tab = 오른쪽(줄 끝이면 다음 줄 첫 칸) · Shift+Tab = 왼쪽, Enter · F2 = 입력창, Esc = 선택 풀기
+  csMove(dx, dy, wrap) {
+    const c = this.state.cs, fl = this._flat || [], C = this._csCols || []; if (!c || !fl.length || !C.length) return false;
+    let ri = fl.findIndex((x) => (c.key ? this.sk(x) === c.key : x.name === c.rk)), ci = C.indexOf(c.a); if (ri < 0 || ci < 0) return false;
+    ci += dx; ri += dy;
+    if (wrap) { if (ci >= C.length) { ci = 0; ri++; } else if (ci < 0) { ci = C.length - 1; ri--; } }
+    ci = Math.max(0, Math.min(C.length - 1, ci)); ri = Math.max(0, Math.min(fl.length - 1, ri));
+    const r = fl[ri], st = { cs: { rk: r.name, a: C[ci], key: this.sk(r) } };
+    if (this.state.aside !== false && !this.state.none && this._data) { const i = this._data.indexOf(r); if (i >= 0) st.row = i; }   // 열린 보조창은 그 줄로
+    this.setState(st); this.csShow(); this.ceGhost(); return true;
+  }
+  // 마지막 줄에서 Shift+Enter = 새 줄(대표 261211 "노션처럼"): 이 탭에서 줄 추가가 되는 곳(표 끝 [추가]과 같은 판단 emptyOf.add)에서만.
+  //   추가 불가(읽기 전용 · 고정 기록 · 서버 모드)면 아무 일 없음. 새 줄 = [추가]과 같은 길(addNew): 보조창 새 줄 입력이면 그 첫 칸에, 표에 바로 생기면 그 줄 첫 칸 입력창에 포커스
+  csAddRow() {
+    const S = this.state, c = S.cs, fl = this._flat || [], C = this._csCols || []; if (!c || !fl.length || !C.length) return false;
+    const ri = fl.findIndex((x) => (c.key ? this.sk(x) === c.key : x.name === c.rk)); if (ri !== fl.length - 1) return false;
+    if (((this.cfgOf().vw || {}).mode ?? 0) !== 0 || !this.emptyOf(S.stab || 0).add || this.addBusy()) return true;
+    const n0 = this.rows().length; this.setState({ cs: null, ce: null }); this.addNew();   /* 숨은 표 칸 입력창이 포커스를 붙잡지 않게 먼저 풀기 */
+    if (typeof setTimeout === 'undefined') return true;
+    if (this.state.nwId) { let k = 0; const fo = () => { const el = document.querySelector('[data-nwname]'); if (el && el.focus) el.focus(); if ((!el || document.activeElement !== el) && k++ < 20) setTimeout(fo, 40); }; setTimeout(fo, 60); return true; }   /* 보조창 새 줄 입력(학생 등) = 그 이름 칸에(보조창이 그려질 때까지 다시 해 봄) */
+    let n = 0; const go = () => { const S2 = this.state, D = this.rows(), r = D.length > n0 ? D[S2.row] : null, C2 = this._csCols || [], f2 = this._flat || [];
+      if (!r || !f2.some((x) => this.sk(x) === this.sk(r))) { if (n++ < 30) setTimeout(go, 30); return; }
+      const okA = (x) => { const cA = (this.SPEC().cols || []).find((y) => y.name === x); return !!this.cellKey(r, x) && !(cA && (cA.act || cA.ro)) && typeof this.edXOf(r, x, null) !== 'string' && !(this.fType && this.fType(x) === 'img'); }, L = C2.filter(okA);   /* 고칠 수 있는 칸만 — 첫 칸부터 열어 보고 안 열리면(저절로 만들어지는 상담 이름 등) 다음 칸 */
+      let j = 0, m = 0; const pick = () => { this.setState({ cs: { rk: r.name, a: L[j] || C2[0], key: this.sk(r) } }); this.csShow(); m = 0; setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(op)), 30); };   /* 고른 칸이 다 그려진 뒤 자리를 잼 */
+      const op = () => { const rw = document.querySelector('.tbx-row[data-rsk="' + this.sk(r) + '"]'), el = rw && rw.querySelector('[data-cs="1"]'); if (!el) { if (m++ < 30) setTimeout(op, 30); return; }   /* 새 줄의 그 칸이 그려진 뒤에 엶(옛 선택 칸에 붙지 않게) */
+        if (!L[j]) { this.ceGhost(); return; } if (!this.ceOpen({ target: el }, r, L[j])) { j++; if (j < Math.min(L.length, 4)) pick(); else this.ceGhost(); return; }
+        setTimeout(() => { const i = document.querySelector('input[data-ce]'); if (i) { i.focus(); if (i.select) i.select(); } }, 0); };
+      pick(); };
+    setTimeout(go, 30); return true;
+  }
+  // mid = 보조창에서 온 이동: 칸을 가장 잘 보이는 곳(가운데)으로(대표 261208), 아니면 가장 가까운 끝으로
+  cellFit(el, minW) {   /* 선택·편집하는 칸이 표 오른쪽 끝 흐림·보조창에 가려지면 표를 옆으로 밀어 칸(과 값 목록 폭 minW)이 다 보이게(대표 261213 '가려지는 부분은 밀어주기') */
+    if (!el || !el.closest || typeof el.getBoundingClientRect !== 'function') return; const sc = el.closest('[data-tbxbox]'); if (!sc) return; const b = el.getBoundingClientRect(), q = sc.getBoundingClientRect(), need = Math.max(b.width, minW || 0), over = b.left + need - (q.right - 16);
+    if (over > 0) { const room = Math.max(0, b.left - (q.left + 140)); const d = Math.min(over, room); if (d > 0) { this._fitAt = Date.now(); sc.scrollLeft += d; if (sc.dispatchEvent && typeof Event !== 'undefined') sc.dispatchEvent(new Event('scroll')); } } }
+  csShow(n, mid) { if (typeof requestAnimationFrame === 'undefined' || typeof document === 'undefined') return; requestAnimationFrame(() => { this._fitAt = Date.now(); const el = document.querySelector('[data-cs="1"]'); const P = mid ? 'center' : 'nearest'; if (el && el.scrollIntoView) el.scrollIntoView({ block: P, inline: P }); else {
+      // 가로로 안 그려진 열(화면 밖)이면 그 열 자리로 가로 스크롤한 뒤 한 번 더(대표 261208 "셀이 안 보이는 위치면 화면 이동")
+      const c0 = this.state.cs, X = (this._csX || {})[c0 && c0.a], row = document.querySelector('.tbx-row[data-rn]'); let sc = row && row.parentElement; while (sc && !(sc.scrollWidth > sc.clientWidth + 4)) sc = sc.parentElement;
+      if (X && sc && !n) { const sl = sc.scrollLeft, cw = sc.clientWidth; if (X[0] + X[1] > sl + cw || X[0] < sl) { sc.scrollLeft = Math.max(0, mid ? X[0] + X[1] / 2 - cw / 2 : X[0] + X[1] - cw + 48); setTimeout(() => this.csShow(1, mid), 60); return; } } const c = this.state.cs; if (c) this.rowShow(c.key ? '.tbx-row[data-rsk="' + c.key + '"]' : '[data-rn="' + c.rk + '"]', (r) => (c.key ? this.sk(r) === c.key : r.name === c.rk), mid); } }); }
+  csKey(e) {
+    const S = this.state, c = S.cs; if (!c || (S.ce && !S.ce.ghost) || !e) return false; const K = e.key;
+    if (S.prOpen || S.mm || S.fm || S.am) return false;
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && /^[dDrR]$/.test(K)) return this.csFillKey(e);
+    if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && ((this.cfgOf().vw || {}).mode ?? 0) === 0) { const sv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[K]; if (sv) { if (e.preventDefault) e.preventDefault(); this.csExtend(sv[0], sv[1]); return true; } }
+    const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[K];
+    if (mv && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) { if (e.preventDefault) e.preventDefault(); this.csMove(mv[0], mv[1]); return true; }
+    if (K === 'Tab' && !e.ctrlKey && !e.metaKey && !e.altKey) { if (e.preventDefault) e.preventDefault(); this.csMove(e.shiftKey ? -1 : 1, 0, true); return true; }
+    if (K === 'Enter' && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) { if (e.preventDefault) e.preventDefault(); this.csAddRow(); return true; }   /* 마지막 줄 = 새 줄, 다른 줄은 아무 일 없음 */
+    if ((K === 'Enter' || K === 'F2') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) { const r = (this._flat || []).find((x) => (c.key ? this.sk(x) === c.key : x.name === c.rk)); if (!r) return false; if (e.preventDefault) e.preventDefault();
+      const el = typeof document !== 'undefined' ? document.querySelector('[data-cs="1"]') : null; this.ceOpen({ target: el }, r, c.a); return true; }
+    if (K === 'Escape') { if (S.pop || S.scMenu) return false; if (c.r2) { this.setState({ cs: { rk: c.rk, a: c.a, key: c.key } }); return true; } this.setState({ cs: null, ce: null }); return false; }   /* 규칙 5-9: 열린 메뉴 · 필터가 먼저, 범위 선택 해제는 한 겹, 칸 하나 고른 것은 겹이 아님 — 지우고 다음 겹(보조창 닫기)으로 이어 감(261213 교차 검수 '빈 동작') */
+    if (K && K.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.isComposing || e.keyCode === 229)) { const r = (this._flat || []).find((x) => (c.key ? this.sk(x) === c.key : x.name === c.rk)); if (!r) return false; if (e.preventDefault) e.preventDefault();
+      const el = typeof document !== 'undefined' ? document.querySelector('[data-cs="1"]') : null; if (this.ceOpen({ target: el }, r, c.a, K) && typeof setTimeout !== 'undefined') setTimeout(() => { const i = document.querySelector('input[data-ce]'); if (i) { i.focus(); const n = i.value.length; if (i.setSelectionRange) i.setSelectionRange(n, n); } }, 0); return true; }
+    return false;
+  }
+  ceCalUp(i) { let n = 0; const t = () => { const c = this.state.ce; if (!c || c.ghost) return; if (this._ceCalFoc) this._ceCalFoc({ currentTarget: i }); else if (n++ < 20) setTimeout(t, 30); }; t(); }
+  ceToGhost() { const c = this.state.ce; return c ? Object.assign({}, c, { ghost: true, opts: [] }) : null; }   // 입력창을 삭제하지 않고 숨은 입력창으로 — 포커스가 그대로라 바로 다음 글자를 받음
+  ceCancel() { this.setState({ ce: this.ceToGhost(), cv: '', cvErr: '', ceCal: null }); this.ceGhost(); }
+  ceCommit() {
+    const S = this.state, c = S.ce; if (!c) return true; if (c.ghost) { this.setState({ ce: null }); return true; }
+    if (c.ro) { this.setState({ ce: null, cv: '', cvErr: '', ceCal: null }); return true; }   /* 값 목록 열어 보기 = 저장할 것 없음, 닫기만 */
+    const r = this.rows().find((x) => this.rowKey(x) === c.key); if (!r) { this.ceCancel(); return true; }
+    const SC = this.colSet(c.a), ed = this.HK().edBuild(r) || {}, cmS = this.ceMselCol(c.a), old = SC ? this.colSetGet(SC, r) : cmS ? this.ceMselTxt(cmS, ed[c.k]) : String(ed[c.k] == null ? '' : ed[c.k]), z = this.ceCheck(c.k, c.a, S.cv, c.opts), v = z.v; let err = z.err; if (!err) err = this.cellRule(r, c.k, c.a, v, ed);   /* 화면별 칸 규칙(시즌 기간 안 날짜 등) — 한 줄 경고 */
+    
+    if (String(S.cv == null ? '' : S.cv).trim() === old.trim()) { this.setState({ ce: this.ceToGhost(), cv: '', cvErr: '', ceCal: null }); this.ceGhost(); return true; }   /* 안 변경했으면 검사 없이 닫음 */
+    if (err) { this.setState({ cvErr: err }); return false; }
+    this.setState({ ce: this.ceToGhost(), cv: '', cvErr: '', ceCal: null });
+    // 일괄 편집(대표 261210 "같은 속성이니까"): 같은 열을 범위로 잡고 값을 넣으면 범위 안 그 열 칸 전부에 적용(이름 칸 제외)
+    { const Rg = this.csRect(), Cc = this._csCols || [], cj = Cc.indexOf(c.a); if (Rg && !Rg.single && c.k !== 'name' && cj >= Rg.c0 && cj <= Rg.c1) { this.csPut(Array.from({ length: Rg.r1 - Rg.r0 + 1 }, () => [v]), false, { ri: Rg.r0, ci: cj }, '적용했습니다'); this.ceGhost(); return true; } }
+    if (v === old) { this.ceGhost(); return true; }
+    if (SC) { SC.set(r, v); this.ceGhost(); this.setState({}); return true; }   /* 칸이 직접 저장(명세 열 set(r, 값) — sel 등, 대표 261213 설정 요청): 편집 기록(ed) 대신 set이 저장 · 되돌리기 알림은 set 쪽 몫 */
+    ed[c.k] = v; if (c.k === 'school' && ed.grade && this.gradesOf && !this.gradesOf(v).includes(ed.grade)) ed.grade = '';   /* ⑦ 학교를 바꾸면 다른 학교급 학년은 비움(대표 261211) */
+    this.setState({ ed, nwu: null }); this.HK().edCommit();
+    if (c.k === 'name') this.setState({ cs: { rk: v, a: c.a } });
+    this.ceGhost(); return true;
+  }
+  tabGo(j) { if (j !== (this.state.stab || 0)) this.cbFlash(); clearTimeout(this._mvT); this.HK().endNew(); this.setState({ uvPlus: true, mv: null, stab: j, row: 0, none: true, aside: false, sel: {}, anc: null, pop: null, hm: null, mm: null, fm: null }); }
+  // ── 사용자 보기(대표 261211): 개인 보기가 기본 · 관에 공유 · 명세 탭은 잠금. 저장 hada-v3-views = { v:2, L:[{id, src(메뉴 rs-ss), br(관 이름), owner, shared, name, base(바탕 명세 탭 번호), at}], hide:{사용자:[공유 보기 id]} } · 보기 설정은 cfgT['메뉴-u:id'] ──
+  uvAll() { let raw = ''; try { raw = localStorage.getItem('hada-v3-views') || ''; } catch (e) { raw = ''; } if (raw === this._uvRaw && this._uvO) return this._uvO; let o = null; try { o = raw ? JSON.parse(raw) : null; } catch (e) { o = null; } if (o && this.oldFix) o = this.oldFix(o);   /* 저장한 보기의 필터 값도 옛 값 → 새 값 */ if (!o || o.v !== 2 || !Array.isArray(o.L)) o = { v: 2, L: [], hide: {} }; if (!o.hide) o.hide = {}; this._uvRaw = raw; this._uvO = o; return o; }
+  uvPut(o) { try { localStorage.setItem('hada-v3-views', JSON.stringify(o)); } catch (e) { /* 저장 못 해도 화면은 계속 */ } this._uvRaw = null; this.setState({ uvT: Date.now() }); }
+  uvMenuK() { const S = this.state; return (S.rs ?? 2) + '-' + (S.ss ?? 0); }
+  uvBr() { const c = this.state ? this.state.cur : -1; return c == null || c < 0 ? '' : String(this.brName(c) || ''); }
+  uvMine() { if (!this.state) return []; const A = this.uvAll(), me = this.meName(), m = this.uvMenuK(), br = this.uvBr(), hide = A.hide[me] || []; return A.L.filter((x) => x.src === m && x.br === br && (x.owner === me || (x.shared && !hide.includes(x.id)))); }
+  uvShared(id) { const u = this.uvAll().L.find((x) => x.id === id); return !!(u && u.shared); }
+  uvCur() { const e = this.TL()[(this.state && this.state.stab) || 0]; return e && e[2] ? this.uvAll().L.find((x) => x.id === e[2]) || null : null; }
+  uvNameOk(n) { const used = this.TL().map((x) => x[0]); let m = n, i = 2; while (used.includes(m)) m = n + ' ' + (i++); return m; }
+  uvMake(name, cfg, base) { name = (name || '').trim(); if (!name) return; const A = JSON.parse(JSON.stringify(this.uvAll())), S = this.state, id = 'v' + Date.now().toString(36), c = JSON.parse(JSON.stringify(cfg)); delete c.sv; A.L.push({ id, src: this.uvMenuK(), br: this.uvBr(), owner: this.meName(), shared: false, name: this.uvNameOk(name), base, at: Date.now() }); const T = Object.assign({}, S.cfgT || {}); T[this.uvMenuK() + '-u:' + id] = c; this.uvPut(A); this.setState({ cfgT: T, uvP: null, uvN: '' }); const j = this.TL().findIndex((x) => x[2] === id); if (j >= 0) this.tabGo(j); this.flash('보기로 저장'); }
+  uvSaveNow(name) { const cur = this.state.stab || 0, k = this.tabK(cur); if (k == null) return; this.uvMake(name, this.cfgOf(), k); }
+  uvBaseGo(k) { const j = this.TL().findIndex((x) => !x[2] && x[1] === k); this.tabGo(j >= 0 ? j : 0); }
+  uvEdit(fn) { const A = JSON.parse(JSON.stringify(this.uvAll())); fn(A); this.uvPut(A); }
+  uvRename(name) { const u = this.uvCur(); name = (name || '').trim(); if (!u || !name || u.owner !== this.meName()) return; if (name !== u.name) name = this.uvNameOk(name); this.uvEdit((A) => { A.L.find((x) => x.id === u.id).name = name; }); this.setState({ uvP: null, uvN: '' }); }
+  uvDel() { const u = this.uvCur(); if (!u || u.owner !== this.meName()) return; const key = this.uvMenuK() + '-u:' + u.id, T = Object.assign({}, this.state.cfgT || {}); delete T[key]; this.uvBaseGo(u.base); this.uvEdit((A) => { A.L = A.L.filter((x) => x.id !== u.id); Object.keys(A.hide).forEach((k) => { A.hide[k] = A.hide[k].filter((i) => i !== u.id); }); }); this.setState({ cfgT: T, uvP: null }); this.flash('보기를 지웠습니다'); }
+  uvShare(on) { const u = this.uvCur(); if (!u || u.owner !== this.meName()) return; this.uvEdit((A) => { A.L.find((x) => x.id === u.id).shared = !!on; }); this.setState({ uvP: null }); this.flash(on ? '관에 공유했습니다' : '공유를 껐습니다'); }
+  uvHide() { const u = this.uvCur(), me = this.meName(); if (!u || u.owner === me) return; this.uvBaseGo(u.base); this.uvEdit((A) => { A.hide[me] = (A.hide[me] || []).concat([u.id]); }); this.setState({ uvP: null }); this.flash('이 보기를 숨겼습니다'); }
+  uvUnhide(id) { const me = this.meName(); this.uvEdit((A) => { A.hide[me] = (A.hide[me] || []).filter((i) => i !== id); }); this.setState({ uvP: null }); }
+  uvHidden() { const A = this.uvAll(), me = this.meName(), m = this.uvMenuK(), br = this.uvBr(), hide = A.hide[me] || []; return A.L.filter((x) => x.src === m && x.br === br && x.owner !== me && x.shared && hide.includes(x.id)); }
+  uvCopy() { const u = this.uvCur(); if (!u) return; this.uvMake(u.name + ' 복사', this.cfgOf(), u.base); }
+  uvOpenP(mode) { const U = this.uvCur(), cur = this.state.stab || 0; this.setState({ uvP: mode, uvN: mode === 'rename' && U ? U.name : (mode === 'new' ? this.uvNameOk(this.TLabel(cur) + ' 보기') : '') });
+    if (typeof window === 'undefined' || !window.addEventListener) return; if (this._uvAway) { window.removeEventListener('pointerdown', this._uvAway, true); this._uvAway = null; }
+    this._uvAway = (ev) => { const t = ev && ev.target; if (t && t.closest && t.closest('[data-uv]')) return; window.removeEventListener('pointerdown', this._uvAway, true); this._uvAway = null; this.setState({ uvP: null }); };
+    setTimeout(() => { if (this._uvAway) window.addEventListener('pointerdown', this._uvAway, true); if (typeof document !== 'undefined') { const i = document.querySelector('[data-uvin]'); if (i && i.focus) { i.focus(); if (i.select) i.select(); } } }, 0); }
+  uvSubmit() { const S = this.state; if (S.uvP === 'rename') this.uvRename(S.uvN); else this.uvSaveNow(S.uvN); }
+  uvVals(v, S, cur) { const U = this.uvCur(), P = S.uvP || null, me = this.meName(), I = { ren: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z', cp: 'M8 8h12v12H8zM4 16V4h12', sh: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75', del: 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6', hd: 'M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M1 1l22 22' };
+    v.uvIs = !!U; v.uvPlusOn = !!S.uvPlus || !!P;   /* 보기 추가 +는 보기(탭)를 누르면 나옴(대표 261211) */ v.uvOpen = !!P; v.uvIsForm = P === 'new' || P === 'rename'; v.uvIsMenu = P === 'menu'; v.uvName = S.uvN || '';
+    v.uvFormT = P === 'rename' ? '이름 바꾸기' : '보기로 저장'; v.uvFormB = P === 'rename' ? '바꾸기' : '추가'; v.uvFormS = P === 'rename' ? '' : '지금 필터 · 정렬 · 열 · 모양을 새 보기로 저장합니다. 명세 탭은 그대로 남습니다.';
+    v.uvPlusTog = () => (P === 'new' ? this.setState({ uvP: null }) : this.uvOpenP('new')); v.uvMoreTog = () => (P === 'menu' ? this.setState({ uvP: null }) : this.uvOpenP('menu'));
+    v.uvType = (e) => this.setState({ uvN: e && e.target ? e.target.value : '' }); v.uvGo = () => this.uvSubmit(); v.uvCancel = () => this.setState({ uvP: null });
+    v.uvKey = (e) => { if (!e) return; if (e.key === 'Enter' && !(e.nativeEvent && e.nativeEvent.isComposing) && !e.isComposing) { if (e.preventDefault) e.preventDefault(); this.uvSubmit(); } else if (e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); this.setState({ uvP: null }); } };
+    v.uvOwnerT = U ? (U.owner === me ? (U.shared ? '내 보기 · 관에 공유 중' : '내 보기 · 나만 보임') : '공유 받은 보기 · 만든 사람 ' + U.owner) : '';
+    v.uvItems = !U ? [] : U.owner === me ? [{ label: '이름 바꾸기', ip: I.ren, pick: () => this.uvOpenP('rename') }, { label: '복제', ip: I.cp, pick: () => this.uvCopy() }, { label: U.shared ? '공유 끄기' : '관에 공유', ip: I.sh, pick: () => this.uvShare(!U.shared) }, { label: '삭제', ip: I.del, pick: () => this.uvDel() }] : [{ label: '내 보기로 복사', ip: I.cp, pick: () => this.uvCopy() }, { label: '숨기기', ip: I.hd, pick: () => this.uvHide() }];
+    const H = this.uvHidden(); v.uvHidOn = H.length > 0 && P === 'new'; v.uvHid = H.map((u) => ({ label: u.name, sub: u.owner, pick: () => this.uvUnhide(u.id) })); }
+  tabFit() {
+    if (typeof document === 'undefined') return;
+    const fit = () => document.querySelectorAll('[data-tabl]').forEach((b) => { const t = b.querySelector('[aria-selected="true"]'); if (!t) return; const x = t.offsetLeft + 'px', w = t.offsetWidth + 'px'; if (b.style.getPropertyValue('--tabx') !== x) b.style.setProperty('--tabx', x); if (b.style.getPropertyValue('--tabw') !== w) b.style.setProperty('--tabw', w); if (!b.dataset.r) requestAnimationFrame(() => { b.dataset.r = '1'; }); });
+    if (!window.__tabFit) { window.__tabFit = true; window.addEventListener('resize', fit); }
+    setTimeout(fit, 0);
+  }
+  nwFocus() { if (typeof document === 'undefined' || !document.querySelector || typeof setTimeout === 'undefined') return; setTimeout(() => { const el = document.querySelector('[data-nwname]'); if (el && el.focus) el.focus(); }, 30); }
+  nwCur() { const S = this.state; if (S.ed && !S.nwId) return S.ed; return ((S.lx || {}).add || []).find((x) => x.nid === S.nwId) || null; }
+  // 한 줄의 고정 열쇠: 새로 추가한 줄은 nid, 예시 줄은 처음 이름(k0) — 고친 값(LX.ed)이 여기에 붙음
+  rowKey(r) { return (r && (r.nid || r.k0)) || ''; }
+  nwUp(o) { this.setState({ nwu: Object.assign({}, this.state.nwu || {}, o) }); }
+  nwSet(k, val) {
+    const S = this.state; const edM = !S.nwId && !!S.ed; if (!S.nwId && !edM) return; const LX = edM ? null : JSON.parse(JSON.stringify(S.lx || {})), a = edM ? Object.assign({}, S.ed) : (LX.add || []).find((x) => x.nid === S.nwId); if (!a) return;
+    if (k.indexOf('gp:') === 0) { const g = k.slice(3); a.gp = Object.assign({}, a.gp || {}, { [g]: val }); a.gpo = (a.gpo || []).filter((x) => x !== g); if (val) a.gpo.push(g); } else a[k] = val;
+    const u = Object.assign({}, S.nwu || {}); if (k !== 'ge') u.any = true; if (k === 'name' && String(val).trim()) u.nameErr = false; if (u.err && u.err[k]) { u.err = Object.assign({}, u.err); delete u.err[k]; }
+    // 달력이 열린 날짜 칸에 연·월까지 쳐 넣으면 달력도 그 달로(대표 261208)
+    if (u.cal && (u.cal.k || 'bd') === k) { const dd = String(val || '').replace(/\D/g, ''), yy = +dd.slice(0, 4), mm = +dd.slice(4, 6); if (dd.length >= 6 && yy > 1900 && mm >= 1 && mm <= 12) u.cal = Object.assign({}, u.cal, { y: yy, m: mm, yr: false }); }
+    // 저장은 아래 [저장] 버튼으로만(대표 261208) — 입력만으로는 표에 들어가지 않음
+    if (edM) this.setState({ ed: a, nwu: u }); else this.setState({ lx: LX, nwu: u });
+  }
+  nwVal(a, key) { return key.indexOf('gp:') === 0 ? ((a.gp || {})[key.slice(3)] || '') : (a[key] || ''); }
+  nwHot(e) {
+    if (!e || e.isComposing || !(e.ctrlKey || e.metaKey) || e.altKey) return false; const S = this.state; if (!S.nwId && !S.ed) return false; const k = e.key;
+    if (k === 'Enter') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); const more = e.shiftKey && !!S.nwId, hk = this.HK(); this.nwCommit(); if (more && typeof setTimeout !== 'undefined') setTimeout(() => { if (!this.state.nwId && !this.state.ed) this.addNew(); }, 80); return true; }
+    if ((k === 's' || k === 'S') && !e.shiftKey) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); if (S.nwId) this.nwTemp(); return true; }
+    return false; }
+  nwHas(a) { return !!(String(a.name || '').trim() || a.school || a.grade || a.gender || a.bd || a.sp || a.rel || String(a.addr || '').trim() || a.src || a.want || (a.sib || []).length || Object.values(a.gp || {}).some(Boolean)); }
+  // C-P14 03 칩 줄: ← → 로 옮기고(처음·끝 Home·End) Space로 고름, Tab은 줄 하나로 셈
+  nwChipKey(e) {
+    if (!e) return; if (this.nwHot(e)) return; const k = e.key;
+    if (k === 'ArrowRight' || k === 'ArrowLeft' || k === 'Home' || k === 'End') { if (e.stopPropagation) e.stopPropagation();
+      const g = e.target && e.target.closest && e.target.closest('[role=group]'); if (!g) return;
+      const L = Array.from(g.querySelectorAll('button,input')).filter((el) => el.offsetParent !== null), i = L.indexOf(e.target);
+      const j = k === 'Home' ? 0 : k === 'End' ? L.length - 1 : Math.max(0, Math.min(L.length - 1, i + (k === 'ArrowRight' ? 1 : -1)));
+      if (e.preventDefault) e.preventDefault(); if (L[j] && L[j].focus) L[j].focus(); return;
+    }
+    if (k === 'Enter') { const K = this.HK().nwVals(null).nwKey; K(e); }
+  }
+  // 드롭다운 팝오버(z-index 100): 열린 것 하나만(nwu.sp = 'school' | 'grade'), 바깥 누르면 닫힘
+  nwDdPop(key) {
+    this.nwUp({ sp: key || false, spq: '', spi: -1, spUp: !!key && typeof document !== 'undefined' && this.popUp(document.querySelector('[data-dd="' + key + '"]'), 300) }); if (typeof window === 'undefined' || !window.addEventListener) return;
+    if (this._spAway) { window.removeEventListener('pointerdown', this._spAway, true); this._spAway = null; } if (!key) return;
+    this._spAway = (ev) => { const x = ev && ev.target; if (x && x.closest && x.closest('[data-ddpop],[data-dd]')) return; window.removeEventListener('pointerdown', this._spAway, true); this._spAway = null; if ((this.state.nwu || {}).sp) this.nwUp({ sp: false, spq: '' }); };
+    setTimeout(() => { window.addEventListener('pointerdown', this._spAway, true); { const dd = document.querySelector('[data-dd="' + key + '"]'), pop = document.querySelector('[data-ddpop]'), up = this.popUp(dd, pop ? pop.offsetHeight + 8 : 300); if (up !== !!(this.state.nwu || {}).spUp) this.nwUp({ spUp: up }); } const el =document.querySelector('[data-ddpop] [data-ddq]') || document.querySelector('[data-ddpop]'); if (el && el.focus) el.focus(); }, 30);
+  }
+  // 고르면 닫고 다음 칸으로(학교 → 학년 → 성별 …)
+  nwDdPick(key, val) {
+    if (key === 'pr') { const a = this.nwCur() || {}; val = this.HK().GK().find((g) => (g === '기타' && a.rel ? a.rel : g) === val) || val; }
+    if (this._spAway && typeof window !== 'undefined') { window.removeEventListener('pointerdown', this._spAway, true); this._spAway = null; }
+    if (key === 'school') this.HK().nwSchool(val); else { if (key === 'rel' && val && !this.HK().relList().includes(val)) { const LX = JSON.parse(JSON.stringify(this.state.lx || {})); LX.rel = (LX.rel || []).concat([val]); this.setState({ lx: LX }); } if (key === 'src' && val && !this.HK().srcList().includes(val)) { const LX = JSON.parse(JSON.stringify(this.state.lx || {})); LX.src = (LX.src || []).concat([val]); this.setState({ lx: LX }); } this.nwSet(key, val); }
+    this.nwUp({ sp: false, spq: '' }); if (this.state.ie === key) { this.ieCommit(); return; }
+    if (typeof setTimeout !== 'undefined' && typeof document !== 'undefined') setTimeout(() => { const L = Array.from(document.querySelectorAll('[data-nwname],[data-nwk="1"]')).filter((el) => el.offsetParent !== null), t = document.querySelector('[data-dd="' + key + '"]'), n = L[L.indexOf(t) + 1] || t; if (n && n.focus) n.focus(); }, 30);
+  }
+  nwDd(key, label, list, cur, o, accent) {
+    const u = this.state.nwu || {}, open = u.sp === key, q = open ? String(u.spq || '').trim() : '';
+    const hits = q ? list.filter((it) => it.x.includes(q)) : list, newOn = !!o.allowNew && !!q && !list.some((it) => it.x === q);
+    const items = hits.map((it) => it.x).concat(newOn ? [q] : []);
+    const ai = Math.max(0, Math.min(items.length - 1, u.spi < 0 || u.spi == null ? hits.findIndex((it) => it.x === cur) : u.spi));
+    const close = () => { this.nwDdPop(false); setTimeout(() => { const b = document.querySelector('[data-dd="' + key + '"]'); if (b && b.focus) b.focus(); }, 30); };
+    return { key, label, ldD: 'block', pos: o.right ? 'right:0' : 'left:0', popV: open && u.spUp ? 'bottom:calc(100% + 4px)' : 'top:calc(100% + 4px)', open, qOn: !!o.search, ph: o.ph || '', spq: open ? (u.spq || '') : '', hintOn: !!o.hint, hint: o.hint || '',
+      ddT: cur || o.empty, ddInk: cur ? '#1F1E1B' : '#9A978F', ddChOn: !!(o.chip && cur), ddTxOn: !(o.chip && cur), ddCbg: (o.chip && cur && (this.optCur(label, cur) || this.optChip(label, cur, null)) || ['#EFEEEB', '#4A4842'])[0], ddCink: (o.chip && cur && (this.optCur(label, cur) || this.optChip(label, cur, null)) || ['#EFEEEB', '#4A4842'])[1], ddLv: cur ? o.lv : '', ddAria: label + (cur ? ': ' + cur + ' (변경)' : ' 고르기'),
+      tog: () => this.nwDdPop(open ? false : key),
+      ddKey: (e) => { if (!e) return; if (['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key) && !e.isComposing) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); if (!open) this.nwDdPop(key); } },
+      spIn: (e) => this.nwUp({ spq: (e && e.target && e.target.value) || '', spi: 0 }),
+      popKey: (e) => { if (!e) return; const k = e.key; if (['ArrowDown', 'ArrowUp', 'Enter', 'Escape', 'Home', 'End', 'PageUp', 'PageDown'].includes(k) && e.stopPropagation) e.stopPropagation();
+        if (k === 'Escape') { if (e.stopPropagation) e.stopPropagation(); close(); }
+        else if (k === 'Tab') close();
+        else if (k === 'ArrowDown' || k === 'ArrowUp') { if (e.preventDefault) e.preventDefault(); this.nwUp({ spi: Math.max(0, Math.min(items.length - 1, ai + (k === 'ArrowDown' ? 1 : -1))) }); setTimeout(() => { const el = document.querySelector('[data-ddpop] [data-spa="1"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }, 30); }
+        else if (k === 'Enter' && !e.isComposing) { if (e.preventDefault) e.preventDefault(); if (items[ai] != null) this.nwDdPick(key, items[ai]); } },
+      spList: hits.map((it, i) => { const on = it.x === cur, act = i === ai, g = this.optGroup(label, it.x), g0 = i > 0 ? this.optGroup(label, hits[i - 1].x) : null; return { hdOn: !!g && g !== g0, hd: g, x: it.x, lv: it.lv, aria: it.x + (it.lv ? ' · ' + it.lv : ''), on, a: act ? '1' : '0', bg: act ? '#F1F4FB' : 'transparent', ink: on ? accent : it.off ? '#9A978F' : '#1F1E1B', wt: on ? 700 : 400, pick: () => this.nwDdPick(key, it.x), cOn: !!o.chip, cOff: !o.chip, mOn: !!o.chip, more: (e) => { if (e) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); } const el0 = e && ((e.currentTarget && e.currentTarget.getBoundingClientRect && e.currentTarget.getBoundingClientRect().width > 0) ? e.currentTarget : (e.target && e.target.closest ? e.target.closest('button') : null)), R = el0 ? el0.getBoundingClientRect() : { right: 300, top: 200 }, vw = typeof window !== 'undefined' ? window.innerWidth : 1200, vh = typeof window !== 'undefined' ? window.innerHeight : 800; this.optMArm(); this.setState({ optM: { a: label, x: it.x, as: true, cc: (this.optCur(label, it.x) || this.optChip(label, it.x, null)), X: Math.max(8, Math.min(vw - 208, R.right + 6)), Y: Math.max(8, Math.min(vh - 380, R.top - 8)) } }); }, cbg: (o.chip && (this.optCur(label, it.x) || this.optChip(label, it.x, null)) || ['#EFEEEB', '#4A4842'])[0], cink: (o.chip && (this.optCur(label, it.x) || this.optChip(label, it.x, null)) || ['#EFEEEB', '#4A4842'])[1] }; }),
+      spEmpty: hits.length === 0 && !newOn, spNewOn: newOn, spNewT: "'" + q + "' 새로 추가", spNewA: newOn && ai === items.length - 1 ? '1' : '0', spNewBg: newOn && ai === items.length - 1 ? '#F1F4FB' : 'transparent', spNew: () => this.nwDdPick(key, q) };
+  }
+  // O(표 칸 입력창 등): { G: () => cal이 든 상태, U: (o) => 그 상태 고침, SET: (값) => 고른 날 넣기, SEL: 달력 선택자 } — 없으면 보조창(nwu · nwSet · [data-cal]) 그대로
+  nwCal(v, accent, key, kind, label, O) {
+    const G = (O && O.G) || (() => this.state.nwu || {}), U = (O && O.U) || ((o) => this.nwUp(o)), SEL = (O && O.SEL) || '[data-cal]';
+    const SET = (O && O.SET) || ((x) => { this.nwSet(key, x); const u2 = Object.assign({}, this.state.nwu || {}); u2.cal = null; if (u2.err) { u2.err = Object.assign({}, u2.err); delete u2.err[key]; } this.setState({ nwu: u2 }); });
+    key = key || 'bd'; kind = kind || 'bd'; const futOk = kind === 'dtf'; if (futOk) kind = 'dt';   /* dtf = 날짜+시간, 앞날도 고름(상담 일시 등) */
+    const u0 = G(), u = u0, c = u0.cal && (u0.cal.k || 'bd') === key ? u0.cal : null, d = String(v || '').replace(/\D/g, ''), t = new Date();
+    const vy = d.length >= 8 ? +d.slice(0, 4) : null, vm = d.length >= 8 ? +d.slice(4, 6) : null, vd = d.length >= 8 ? +d.slice(6, 8) : null, tm = kind === 'dt' && d.length >= 12 ? ' ' + d.slice(8, 10) + ':' + d.slice(10, 12) : '';
+    const noFut = kind !== 'day' && !futOk, y0 = kind === 'bd' ? t.getFullYear() - 12 : t.getFullYear(), yHi = kind === 'day' || futOk ? t.getFullYear() + 2 : t.getFullYear(), yN = kind === 'bd' ? 25 : 4;
+    // 대표 261208: 입력 칸을 누르면(포커스) 달력이 바로 펼쳐짐. 입력 칸·달력·달력 단추를 누를 때는 안 닫히고, 그 밖을 누르거나 Enter·Esc면 닫힘
+    const open = (el) => { const ok = vy && vm >= 1 && vm <= 12; U({ cal: { k: key, y: ok ? vy : y0, m: ok ? vm : t.getMonth() + 1, yr: false, up: this.popUp(el, 320) } }); { let n = 0; const sv = () => { const el = typeof document !== 'undefined' && document.querySelector(SEL); if (el && el.scrollIntoView) { const cc = (G()).cal, up = this.popUp(el.parentElement && el.parentElement.querySelector('input'), el.offsetHeight + 8); if (cc && up !== !!cc.up) U({ cal: Object.assign({}, cc, { up }) }); el.scrollIntoView({ block: 'nearest' }); el.querySelectorAll('[data-tmcol]').forEach((L) => this.tmScroll(L, L.querySelector('[aria-selected="true"]') || L.querySelector('[data-tmd="1"]'), true)); const ip = el.parentElement && el.parentElement.querySelector('input'); if (ip && ip.scrollIntoView) ip.scrollIntoView({ block: 'nearest' }); } else if (n++ < 20) setTimeout(sv, 100); }; setTimeout(sv, 30); } if (typeof window !== 'undefined' && window.addEventListener) { if (this._calAway) window.removeEventListener('pointerdown', this._calAway, true); this._calAway = (ev) => { const x = ev && ev.target, cal = typeof document !== 'undefined' && document.querySelector(SEL); if (x && x.closest && x.closest(SEL + ',[aria-label="달력에서 고르기"]')) return; if (cal && cal.parentElement && x && cal.parentElement.contains(x)) return; window.removeEventListener('pointerdown', this._calAway, true); this._calAway = null; if ((G()).cal) U({ cal: null }); }; window.addEventListener('pointerdown', this._calAway, true); } };
+    const base = { calOn: true, calOpen: !!c, calAria: (label || '날짜') + ' 달력', calUp: !!(c && c.up), calTog: (ev) => { if ((G()).cal) { U({ cal: null }); return; } open(ev && ev.currentTarget); }, foc: (ev) => { const cc = (G()).cal; if (cc && (cc.k || 'bd') === key) return; open(ev && ev.currentTarget); } };
+    if (!c) return base;
+    const go = (y, m, yr) => { if (m < 1) { y--; m = 12; } if (m > 12) { y++; m = 1; } U({ cal: { k: key, y, m, yr: !!yr, up: !!c.up } }); };
+    /* 시간 고르기(대표 261210 '날짜와 시간을 한 창에서'): dt 계열 + 값만 바꾸는 길(O.PUT, 표 칸 입력창)일 때 달력 오른쪽에 오전/오후 · 시 1–12 · 분 5분 단위.
+       날짜 · 시간을 누르면 값만 바로 바뀌고 창은 그대로 — Enter · 바깥 누름 · [확인]으로 저장. 처음 시간이 없으면 오후 3:00 */
+    const TM = kind === 'dt' && !!(O && O.PUT), PUT = TM ? O.PUT : null, p2 = (x) => String(x).padStart(2, '0');
+    const hh = d.length >= 12 ? +d.slice(8, 10) : null, mi = d.length >= 12 ? +d.slice(10, 12) : null, h0 = hh == null ? 15 : hh, m0 = mi == null ? 0 : mi;
+    const ds0 = vy ? vy + '.' + p2(vm) + '.' + p2(vd) : t.getFullYear() + '.' + p2(t.getMonth() + 1) + '.' + p2(t.getDate());
+    const now = () => { const q = String((O && O.CUR ? O.CUR() : v) || '').replace(/\D/g, ''), dd = q.length >= 8 ? q.slice(0, 4) + '.' + q.slice(4, 6) + '.' + q.slice(6, 8) : ds0; return { dd, h: q.length >= 12 ? +q.slice(8, 10) : 15, m: q.length >= 12 ? +q.slice(10, 12) : 0 }; };   /* 누를 때의 값으로 계산(빨리 여러 번 눌러도 앞 고름이 덮이지 않게) */
+    const putT = (f) => { const o = now(), x = f(o); PUT(o.dd + ' ' + p2(x[0]) + ':' + p2(x[1])); };
+    const tb = (on) => ({ on: on ? 'true' : 'false', bg: on ? accent : 'transparent', ink: on ? '#FFFFFF' : '#1F1E1B', wt: on ? 700 : 400 });
+    /* 대표 261210 '날짜 / AM PM / 시간 / 분': 달력 옆 세 칸(오전·오후 · 시 1–12 · 분 5분 단위)을 세로 목록으로. 높이는 달력에 맞추고 넘치면 칸 안에서 스크롤.
+       dflt = 시간이 아직 없을 때 처음 보여 줄 줄(오후 3:00) — 열 때 고른 줄(없으면 dflt)이 보이게 스크롤 */
+    const it = (on, df, i, o) => Object.assign({ i: String(i), dflt: df ? '1' : '0' }, tb(on), o);
+    const tmX = TM ? {
+      tmCols: [
+        { k: 'ap', hd: '오전/오후', w: 64, items: ['오전', '오후'].map((x, i) => it(hh != null && (hh >= 12) === !!i, hh == null && i === 1, i, { t: x, aria: x, pick: () => putT((o) => [(o.h % 12) + (i ? 12 : 0), o.m]) })) },
+        { k: 'h', hd: '시', w: 52, items: Array.from({ length: 12 }, (_, i) => i + 1).map((x, i) => it(hh != null && (hh % 12 || 12) === x, hh == null && x === 3, i, { t: x, aria: x + '시', pick: () => putT((o) => [(x % 12) + (o.h >= 12 ? 12 : 0), o.m]) })) },
+        { k: 'm', hd: '분', w: 52, items: Array.from({ length: 12 }, (_, i) => i * 5).map((x, i) => it(mi === x, mi == null ? x === 0 : (mi % 5 !== 0 && x === Math.floor(mi / 5) * 5), i, { t: p2(x), aria: x + '분', pick: () => putT((o) => [o.h, x]) })) }],
+      tmSum: vy ? vm + '월 ' + vd + '일 ' + (hh != null ? (hh >= 12 ? '오후 ' : '오전 ') + (hh % 12 || 12) + ':' + p2(mi) : '· 시간 고르기') : '날짜를 고르세요',
+      calOk: () => { const o = now(); SET(o.dd + ' ' + p2(o.h) + ':' + p2(o.m)); } } : {};
+    const first = new Date(c.y, c.m - 1, 1).getDay(), n = new Date(c.y, c.m, 0).getDate(), days = [];
+    for (let i = 0; i < first; i++) days.push({ t: '', vis: 'hidden', bg: 'transparent', ink: '#1F1E1B', wt: 400, on: false, aria: '', pick: () => {} });
+    const RG = O && O.RANGE ? O.RANGE() : null;   /* 고를 수 있는 날짜 범위(시즌 기간 등): [시작 'YYYY.MM.DD' | '', 끝 | ''] — 밖은 흐리게 · 눌러도 안 고름 */
+    for (let k = 1; k <= n; k++) { const dk = c.y + '.' + p2(c.m) + '.' + p2(k), on = c.y === vy && c.m === vm && k === vd, fut = (noFut && new Date(c.y, c.m - 1, k) > t) || (!!RG && ((!!RG[0] && dk < RG[0]) || (!!RG[1] && dk > RG[1]))); days.push({ t: k, vis: 'visible', on, aria: c.y + '년 ' + c.m + '월 ' + k + '일', bg: on ? accent : 'transparent', ink: on ? '#FFFFFF' : (fut ? '#B7B4AD' : '#1F1E1B'), wt: on ? 700 : 400, pick: () => { if (fut) return; const p = (x) => String(x).padStart(2, '0'); if (TM) { const o = now(); PUT(c.y + '.' + p(c.m) + '.' + p(k) + ' ' + p(o.h) + ':' + p(o.m)); return; } SET(c.y + '.' + p(c.m) + '.' + p(k) + tm); } }); }
+    const years = []; for (let y = yHi; y >= yHi - yN; y--) years.push({ t: y, on: y === c.y, bg: y === c.y ? '#E8EDF8' : 'transparent', ink: y === c.y ? accent : '#1F1E1B', wt: y === c.y ? 700 : 400, pick: () => go(y, c.m, false) });
+    return Object.assign(base, tmX, { calTm: TM, calW: TM ? 438 : 260, calT: c.y + '년 ' + c.m + '월', calYr: !!c.yr, calDayOn: !c.yr, calDays: days, calYears: years, calHead: () => go(c.y, c.m, !c.yr), calPrev: () => go(c.y, c.m - 1, false), calNext: () => go(c.y, c.m + 1, false), calTop: c.up ? 'auto' : '48px', calBot: c.up ? '48px' : 'auto', calKey: (e) => { const tg = e && e.target, li = tg && tg.closest && tg.closest('[data-tmcol]'); if (li && e.key === 'Enter' && tmX.calOk) { if (e.preventDefault) e.preventDefault(); tmX.calOk(); return; } if (li && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { const dlg = li.closest(SEL); if (dlg && !dlg._tmFo) { dlg._tmFo = 1; dlg.addEventListener('focusout', (ev) => { const n = ev.relatedTarget; if (n && (dlg.contains(n) || (n.matches && n.matches('input[data-ce]')))) return; setTimeout(() => { if (typeof this.ceAway === 'function') this.ceAway(); }, 0); }); }   /* 목록에서 화살표로 고르다 바깥으로 나가면 입력창과 같게 저장하고 닫음 */ const bs = Array.from(li.querySelectorAll('[data-tmo]')), j = bs.indexOf(tg) + (e.key === 'ArrowDown' ? 1 : -1); if (e.preventDefault) e.preventDefault(); if (j >= 0 && j < bs.length) { const k = li.getAttribute('data-tmcol'); bs[j].click(); setTimeout(() => { const L2 = document.querySelector(SEL + ' [data-tmcol="' + k + '"]'), b2 = L2 && L2.querySelectorAll('[data-tmo]')[j]; if (b2) { b2.focus({ preventScroll: true }); this.tmScroll(L2, b2, false); } }, 0); } return; } if (e && e.key === 'Escape') { if (li) { const ip = typeof document !== 'undefined' && document.querySelector('input[data-ce]'); if (ip) ip.focus(); } if (e.stopPropagation) e.stopPropagation(); U({ cal: null }); } } });
+  }
+  // ⋯ 메뉴 · 끌어서 순서 · 알림(되돌리기) · 동작(예시: 로컬 상태만, 실제 삭제·발송 없음)
+  rowExtra(r) { const S = this.state, on = S.mm === this.sk(r), o = S.dgO === r.name;
+    return { rsk: this.sk(r), mShow: !this.SPEC().noMenu && this.menuItems(r).length > 1,   /* 열기 하나뿐이면 ⋯ 숨김 — 눌러도 할 일 없는 단추 없음(대표 261210) */   /* 명세 noMenu = ⋯ 줄 메뉴 없음(할 일이 칸 · 창에 다 있을 때, 대표 261210) */ mOn: on, mOnS: on ? '1' : '0', mTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.openMenu(on ? null : this.sk(r)); }, mItems: on ? this.menuItems(r) : [], dn: this.rowDrag(r.name), dg: S.dg === r.name ? '1' : '', dposT: o ? (S.dgA ? 'b' : 't') : '', dposC: o ? (S.dgA ? 'r' : 'l') : '' }; }
+  rowDrag(name) { return (e) => {
+    if (typeof window === 'undefined' || !window.addEventListener || !e || (e.button != null && e.button > 0)) return;
+    const t0 = e.target; if (t0 && t0.closest && t0.closest('input,button,[data-mm]')) return;
+    if (t0 && t0.closest && t0.closest('.tbx-row [data-colid]') && this.nvw(this.cfgOf().vw).mode === 0) return;   /* 표 보기: 칸에서 끌면 범위 선택 · 줄 이동는 칸 밖(왼쪽 여백)에서 */
+    const x0 = e.clientX || 0, y0 = e.clientY || 0, vm = this.nvw(this.cfgOf().vw).mode, card = vm === 1; let on = false, warned = false, over = null, after = false, gTo = null, gLast = '', gWhy = '';
+    const src = t0 && t0.closest ? t0.closest('[data-gby]') : null, srcBy = src ? src.getAttribute('data-gby') : '', rsk = (t0 && t0.closest && t0.closest('[data-rsk]')) ? t0.closest('[data-rsk]').getAttribute('data-rsk') : '', gcap = !!(srcBy && rsk && (vm === 1 || vm === 2));   /* 묶음으로 묶은 카드 · 목록: 다른 묶음으로 끌어 놓으면 그 묶음 값으로 바뀜(칸반, 대표 261211) */
+    const mv = (ev) => {
+      if (!on) { if (Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) < 6) return; if (!this.dragOk() && !gcap) { if (!warned) { warned = true; this.notice('정렬을 끄면 순서를 바꿀 수 있습니다'); } return; } on = true; if (typeof document !== 'undefined') { try { const sl = window.getSelection && window.getSelection(); if (sl && sl.removeAllRanges) sl.removeAllRanges(); } catch (x) { } if (document.body) document.body.style.userSelect = 'none'; }   /* 끄는 동안 글자 선택 안 됨(선택된 글을 잡으면 브라우저 글 끌기가 가로채 끌기가 끊김) */ this.setState({ dg: name, dgO: null, mm: null }); }
+      const el = typeof document !== 'undefined' && document.elementFromPoint ? document.elementFromPoint(ev.clientX, ev.clientY) : null, tg = el && el.closest ? el.closest('[data-rn]') : null, nm = tg ? tg.getAttribute('data-rn') : '';
+      if (gcap) { const sec = el && el.closest ? el.closest('[data-gby]') : null, by = sec ? sec.getAttribute('data-gby') : ''; gTo = by && by !== srcBy ? by : null; if (gTo !== gLast) { gLast = gTo; gWhy = gTo ? this.groupBlock(rsk, JSON.parse(gTo)) : ''; if (typeof document !== 'undefined' && document.body) document.body.style.cursor = gWhy ? 'not-allowed' : ''; } const gOk = gTo && !gWhy ? gTo : null, gNo = gTo && gWhy ? gTo : null; if ((this.state.dgG || null) !== gOk || (this.state.dgX || null) !== gNo) this.setState({ dgG: gOk, dgX: gNo, dgO: null }); if (gTo) { over = null; return; } }
+      if (!this.dragOk()) { over = null; return; }
+      if (!nm || nm === name) { over = null; if (this.state.dgO) this.setState({ dgO: null }); return; }
+      const b = tg.getBoundingClientRect(); after = card ? ev.clientX > b.left + b.width / 2 : ev.clientY > b.top + b.height / 2; over = nm;
+      if (this.state.dgO !== nm || this.state.dgA !== after) this.setState({ dgO: nm, dgA: after });
+    };
+    const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); if (typeof document !== 'undefined' && document.body) { document.body.style.userSelect = ''; document.body.style.cursor = ''; } if (!on) return; this._noClick = true; if (typeof setTimeout !== 'undefined') setTimeout(() => { this._noClick = false; }, 0); this.setState({ dg: null, dgO: null, dgG: null, dgX: null }); if (gTo) this.groupMove(rsk, JSON.parse(gTo)); else if (over) this.moveItem(name, over, after); };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  }; }
+  tblVals(data, stC) {
+    const S = this.state, CF = this.cfgOf(), AT = this.AT(), TS = this.TS();
+    const stab = S.stab || 0, chartTab = this.isChart(stab);
+    let rows = this.tabRows(data, stab);
+    const q = (S.tsq || '').trim(); if (q) rows = rows.filter(r => (r.name + ' ' + AT.map(a => this.attrText(r, a)).join(' ')).includes(q));
+    const hit = (r, rule) => this.fHit(r, rule);
+    if (CF.fl.rules.length) rows = rows.filter(r => CF.fl.m === 0 ? CF.fl.rules.every(x => hit(r, x)) : CF.fl.rules.some(x => hit(r, x)));
+    { const nw = S.nwId ? data.find((r) => r.nid === S.nwId) : null; this._nwOut = false; if (nw && !chartTab && !rows.includes(nw)) { rows = rows.concat([nw]); this._nwOut = this.tabRows([nw], stab).length > 0; } }
+    if (CF.so.length) rows = this.ooRun(() => rows.slice().sort((a, b) => { for (const [at, dir] of CF.so) { const c = this.cmpA(a, b, at); if (c) return dir === 'asc' ? c : -c; } return 0; }));
+    else if (this.SPEC().orderCol) { const oc = this.SPEC().orderCol, nv = (r) => { const q = parseFloat(this.attrText(r, oc)); return isNaN(q) ? 1e9 : q; }; rows = rows.slice().sort((a, b) => nv(a) - nv(b)); }   /* 순서 칸(명세 orderCol)이 있으면 그 번호 순서가 기본 — 끌기는 번호를 다시 매김(총괄 261212) */
+    else if ((CF.ord || []).length) { const P = {}; this.orderNames().forEach((n, i) => { P[n] = i; }); rows = rows.slice().sort((a, b) => P[a.name] - P[b.name]); }
+    const gl = CF.gr.map((i) => AT[i]); const items = []; let flat = [];
+    if (gl.length) rows = this.ooRun(() => rows.slice().sort((x, y) => { for (const at of gl) { const c = this.cmpA(x, y, at); if (c) return c; } return 0; }));
+    // C-P14 05: 보조창이 열려 있는 동안 새 줄 줄은 정렬·필터와 상관없이 맨 위(묶음 보기에서는 제 묶음 안 맨 위)
+    if (S.nwId) { const i = rows.findIndex((r) => r.nid === S.nwId); if (i > 0) { const nw = rows[i], rest = rows.slice(0, i).concat(rows.slice(i + 1));
+      if (!gl.length) rows = [nw].concat(rest); else { const k = (r) => gl.map((at) => this.attrText(r, at)).join('\u0001'), j = rest.findIndex((r) => k(r) === k(nw)); rest.splice(j < 0 ? rest.length : j, 0, nw); rows = rest; } } }
+    const keyOf = (r, L) => gl.slice(0, L + 1).map((at) => this.attrText(r, at)).join('\u0001');
+    let gIdx = -1; rows.forEach((r, k) => { const first = gl.map((at, L) => k === 0 || keyOf(r, L) !== keyOf(rows[k - 1], L)); if (gl.length && first[0]) gIdx++; items.push({ r, first, gIdx, k }); flat.push(r); });
+    items.forEach((it) => { it.span = gl.map((at, L) => { if (!it.first[L]) return 0; let n = 0; for (let j = it.k; j < rows.length && keyOf(rows[j], L) === keyOf(it.r, L); j++) n++; return n; }); });
+    items.forEach((it) => { it.gs = gl.map((at, L) => { let j = it.k; while (j > 0 && keyOf(rows[j - 1], L) === keyOf(it.r, L)) j--; return j; }); it.gn = gl.map((at, L) => { let n = 0; for (let j = it.gs[L]; j < rows.length && keyOf(rows[j], L) === keyOf(it.r, L); j++) n++; return n; }); it.last = gl.map((at, L) => it.k === rows.length - 1 || keyOf(rows[it.k + 1], L) !== keyOf(it.r, L)); });
+    const vis = this.visOf(CF);
+    const pad = ['8px 16px', '12px 16px', '18px 16px'][CF.vw.rh]; const rowH = 2 * [8, 12, 18][CF.vw.rh] + 21; const ws = CF.vw.wr === 1 ? 'normal' : 'nowrap';
+    const drag = S.colDrag;
+    const WD = vis.map((x) => this.cw(CF, x));
+    const CWn = this.cWin(WD, !gl.length && CF.vw.mode === 0 && !chartTab && drag == null), GC = {}; vis.forEach((id, k) => { GC[id] = k + 2; });
+    const fx = (id) => { const k = vis.indexOf(id), a = drag == null ? -1 : vis.indexOf(drag); if (a < 0) return { tx: 0, tr: 'none', zi: 0, cbg: 'transparent' }; const b = S.colB == null ? a : S.colB; if (k === a) return { tx: S.colDx || 0, tr: S.colSettle ? 'transform 160ms cubic-bezier(.2,.8,.2,1)' : 'none', zi: 3, cbg: '#F4F6FC' }; let tx = 0; if (b > a && k > a && k <= b) tx = -WD[a]; else if (b < a && k >= b && k < a) tx = WD[a]; return { tx, tr: 'transform 160ms cubic-bezier(.2,.8,.2,1)', zi: 0, cbg: 'transparent' }; };
+    const NBM = {}, nbMx = (id) => (NBM[id] !== undefined ? NBM[id] : (NBM[id] = Math.max(0, ...items.filter((x) => x.r).map((x) => this.numVal(x.r, AT[id])))));   /* 숫자 열 막대: 이 탭에 보이는 줄 중 가장 큰 값 */
+    const mkCell = (r, id) => { if (id === -1 && (this.PS ? this.PS().id : this.SPEC().id) === 'staff' && r.name) return { id, ...this.valMake('av', r.name, 20, { edit: !(this.srvOn && this.srvOn()) }) }; if (id !== -1 && this.staffCol(AT[id])) { const A = this.valMake('av', this.attrText(r, AT[id])); if (A.pp.length) return { id, ...A }; } if (id !== -1 && this.clsCol(AT[id])) { const ct = this.attrText(r, AT[id]); if (ct) return { id, ...this.valMake('dot', ct) }; } if (id === -1) return Object.assign({ id, isN: true, name: r.name || this.nwPh(), nInk: r.name ? '#1F1E1B' : '#9A978F' }, this.nameIc(r)); const text = this.attrText(r, AT[id]); const col = this.COLS()[id] || {}; if (col.type === 'toggle') { const on = !!(col.get && col.get(r)), ro = typeof col.ro === 'function' ? !!col.ro(r) : !!col.ro; return { id, isTg: true, text: col.tgText ? (col.tgText(r, on) || '') : '', tgOn: on ? 'true' : 'false', tgAria: col.name + (on ? ' 켜짐' : ' 꺼짐'), tgBg: on ? '#2F4FA8' : '#CFCCC5', tgX: on ? 16 : 0, tgCur: ro ? 'default' : 'pointer', tgOp: ro ? '0.5' : '1', tgDis: ro, tgAd: ro ? 'true' : 'false', tgGo: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (ro || !col.set) return; col.set(r, !on); this.setState({}); } }; }   /* 칸 종류 toggle(대표 261213 직접 그린 곳 교체 1): get(r) 참/거짓 · set(r, 켜짐) · ro(읽기만, 흐리게) · tgText(r, 켜짐) 옆 글 */ if (col.acts) { const L = (col.acts(r) || []); if (L.length) return { id, isAc: true, text, acs: L.map((b) => { const dg = b.tone === 'danger'; return { label: b.t, aria: b.aria || b.t, go: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (b.go) b.go(r); }, line: dg ? this.toneDanger().line : '#CFCCC5', bg: dg ? this.toneDanger().bg : '#FFFFFF', ink: dg ? this.toneDanger().ink : '#2E2D29' }; }) }; }   /* 칸 키 acts(r) = 줄 안 작은 단추 묶음 [{ t, go:(r)=>, aria?, tone?:'danger' }] — 보조창 목록 acts와 같은 꼴(대표 261213 이름 하나). 위험 색 = confirm-lib toneDanger() 한 원본. 옛 배열 꼴 [글, fn, aria, 위험]은 설정이 바꿀 때까지만 읽음 */ if (col.btn) { const B = col.btn(r); if (B) return { id, isK: true, text, kt: B.t, kgo: (e) => { if (e && e.stopPropagation) e.stopPropagation(); B.go(); } }; } if (col.chip && text && col.chip(r, text) !== false) { const g = col.chip(r, text) || ['#EFEEEB', '#6B6962']; return { id, ...this.valMake('chip', text, g) }; }   /* chip이 false면 그 줄은 글자로 */ if (col.type === 'msel') { const M = this.valMake('msel', col.opts ? col.opts(r) : [], col.get ? col.get(r) : []); if (M.chips.length) return { id, ...M }; } if (col.badge && text) return { id, isB: true, text, sink: stC[r.status] || '#6B6962' }; if (col.type === 'img') return { id, isX: true, text: text ? '그림 있음' : '', meta: '' }; const nb = col.type === 'num' && text !== '' ? this.nbMode(CF, col) : ''; if (nb) { const p = nb === 'p', x = p ? Number(r[col.key]) : this.numVal(r, AT[id]), mx = p ? 1 : nbMx(id); return { id, isV: true, text: p ? Math.round((isNaN(x) ? 0 : x) * 100) + '%' : text, vWt: p ? 700 : 500, vInk: p ? '#1F1E1B' : '#6B6962', vW: mx ? Math.max(0, Math.min(100, Math.round((isNaN(x) ? 0 : x) / mx * 100))) : 0, vTr: p ? '#EFEEEB' : 'transparent', vBg: (this.coverOf(r) || [])[1] || '#2F4FA8' }; } return { id, isX: true, text: (this.stuColQ(AT[id]) || col.key === 'stuT') && this.stuSplit ? this.stuSplit(text).name : text, meta: text && (this.stuColQ(AT[id]) || col.key === 'stuT') ? this.stuMeta(text) : '' }; };   /* 학생 칸 = 이름 뒤 학교 · 학년(대표 261211) */   /* 숫자 열 막대 = 열마다(열 머리 메뉴 막대: 끔 · 숫자 · 퍼센트) — 목록 · 카드와 같은 규칙 */   /* 그림 칸 = '그림 있음' · 색 칩 열 = 명세 열 chip(r) · 상태 배지 열 = badge */
+    const RCm = (() => { const c = S.cs; if (!c || typeof c !== 'object' || CF.vw.mode !== 0) return null; const C0 = vis.map((id) => (id === -1 ? this.SPEC().tn : AT[id])), o = this.csRectOf(c, items.map((it) => it.r), C0); if (!o) return null; o.ri = new Map(items.map((it, i) => [this.sk(it.r), i])); o.ci = new Map(vis.map((id, i) => [id, i])); return o; })();
+    const crOf = (r, id) => { const E = { cr: '', cf: '' }; if (!RCm) return E; const ri = RCm.ri.get(this.sk(r)), ci = RCm.ci.get(id); if (ri == null || ci == null || ri < RCm.r0 || ri > RCm.r1 || ci < RCm.c0 || ci > RCm.c1) return E; return { cr: RCm.single ? '' : 'x' + (ri === RCm.r0 ? 't' : '') + (ri === RCm.r1 ? 'b' : '') + (ci === RCm.c0 ? 'l' : '') + (ci === RCm.c1 ? 'r' : ''), cf: ri === RCm.r1 && ci === RCm.c1 && !r.draft && this.cellKey(r, id === -1 ? this.SPEC().tn : AT[id]) && (!RCm.single || this.csOn(r, id === -1 ? this.SPEC().tn : AT[id])) ? '1' : '' }; };   /* 한 칸일 때 손잡이 = 칸 상자(data-cs)가 그려지는 칸에만 — 상자 없이 손잡이만 남지 않게(대표 261210) */   /* 손잡이는 수정할 수 있는 열의 끝 칸에만 — 못 고치는 열은 네모 테두리만 */
+    const mkCell0 = mkCell; let curIt = null, curFirst = null, curSpan = null, curBg = '#FFFFFF', curK = 0; const act = (!S.none && this.rows()[S.row]) ? this.sk(this.rows()[S.row]) : null;   /* 보조창 줄 = rows()[S.row](보조창 · edPut과 같은 기준) */ this._actName = act; const isSel = (nm) => !!(S.sel || {})[nm]; const mkCellX = (r, id) => { const L = CF.gr.indexOf(id); const gi = curIt; const expd = L >= 0 && gi && gi.gs && onGs[L] && onGs[L].has(gi.gs[L]), isAct = act === this.sk(r) || !!(S.sel || {})[this.sk(r)]; const ms = L < 0 ? '' : (expd ? (isAct ? 'color:#2E2D29;font-weight:600;' : 'opacity:.45;font-weight:400;') : ((curFirst && curFirst[L]) ? 'color:var(--gfc,#2E2D29);font-weight:600;' : 'color:var(--gtc,transparent);font-weight:600;')), ty = '0px', ml = 'display:none'; const o = Object.assign(mkCell0(r, id), fx(id), crOf(r, id), { ms, ml, ty, pick: (e) => this.cellPick(e, r, id === -1 ? this.SPEC().tn : AT[id]), cs: this.csOn(r, id === -1 ? this.SPEC().tn : AT[id]) ? '1' : '', gk: (L >= 0 && gi && gi.gs) ? L + ':' + gi.gs[L] : '', gf: (L >= 0 && curFirst && curFirst[L]) ? '1' : '', gh: (L >= 0 && !expd && curFirst && !curFirst[L]) ? '1' : '', gx: expd ? '1' : '', gl: (L >= 0 && gi && gi.last && gi.last[L]) ? '1' : '' }); return this.lnkCell(o, r, id === -1 ? this.SPEC().tn : AT[id]); };
+    const onIt = items.filter((x) => x.r && (this.sk(x.r) === act || (S.sel || {})[this.sk(x.r)])); const onGs = CF.gr.map((g, L) => new Set(onIt.map((x) => x.gs && x.gs[L])));
+    const VW = this.vWin(items.length, rowH, !gl.length && CF.vw.wr !== 1 && CF.vw.mode === 0 && !chartTab);
+    // 그릴 칸 = 보이는 칸 + 꼬리표·상태처럼 글자 칸보다 키가 큰 칸(줄 높이를 정하므로 늘 그림 — 가로 스크롤해도 글자 위치 그대로)
+    const r0 = items.length ? items[0].r : null, visW = !CWn.on ? vis : vis.filter((id, k) => (k >= CWn.a && k < CWn.b) || (r0 && (() => { const c = mkCell0(r0, id); return !c.isX && !c.isN; })()));
+    const trows0 = items.map(it => { const r = it.r, idx = data.indexOf(r); curIt = it; curFirst = it.first; curSpan = it.span; curK = it.k; curBg = (gl.length && it.gIdx % 2 === 1) ? '#F7F9FD' : '#FFFFFF'; const nL = gl.length, bar = 'none'; const cells = (it.k < VW.s || it.k >= VW.e) ? [] : visW.map(id => ({ ...mkCellX(r, id), gc: GC[id] })); return { isRow: true, bar, lc: (nL && it !== items[0] && Array.isArray(it.first) && it.first.some(Boolean)) ? '#D3D1CA' : '#EFEEEB', ...(() => { const first0 = it === items[0]; const E = nL ? it.gs.filter((g, L) => onGs[L] && onGs[L].has(g)).length : 0; const dk = nL && !first0 ? it.first.findIndex(Boolean) : -1; let allx = 48, dx = 48; for (let L = 0; L < nL; L++) allx += WD[L]; if (dk >= 0) for (let L = 0; L < dk; L++) dx += WD[L]; const lx = E > 0 ? 48 : allx, lcol = '#EFEEEB'; const bi = [], bs = [], bp = []; const lay = (col, size, pos) => { bi.push('linear-gradient(' + col + ',' + col + ')'); bs.push(size); bp.push(pos); }; const st = (x) => (x <= 48 ? 0 : x); if (first0) lay(lcol, '100% 1px', '0 0'); else if (dk >= 0) { lay(['#D3D1CA', '#D3D1CA', '#D3D1CA'][dk] || '#D3D1CA', 'calc(100% - ' + st(dx) + 'px) 1px', st(dx) + 'px 0'); if (E > 0 && dx > 48) lay(lcol, dx + 'px 1px', '0 0'); } else lay(lcol, 'calc(100% - ' + st(lx) + 'px) 1px', st(lx) + 'px 0'); return { bi: bi.join(','), br: bi.map(() => 'no-repeat').join(','), bs: bs.join(','), bp: bp.join(',') }; })(), act: act === this.sk(r) && !S.cs, name: r.name, fl: r.nid && (r.nid === S.flashNid || (S.flashSet || {})[r.nid]) ? '1' : '0', bg: isSel(this.sk(r)) ? '#E8EDF8' : (nL && it.gIdx % 2 === 1 ? '#F7F9FD' : '#FFFFFF'), bgv: isSel(this.sk(r)) ? '#E8EDF8' : (r.nid && (r.nid === S.flashNid || (S.flashSet || {})[r.nid])) ? '#F1F4FB' : 'var(--hb,' + (nL && it.gIdx % 2 === 1 ? '#F7F9FD' : '#FFFFFF') + ')', pick: (e) => { if (this._noClick) return; if (this.state.nwId && r.nid !== this.state.nwId) this.HK().endNew(); let sel = this.state.sel || {}, anc = this.sk(r); const mod = !!(e && (e.shiftKey || e.ctrlKey || e.metaKey)); if (e && e.shiftKey && this.state.anc) { const fl = this._flat || [], a = fl.findIndex((x) => this.sk(x) === this.state.anc), b = fl.findIndex((x) => this.sk(x) === this.sk(r)); if (a >= 0 && b >= 0) { sel = {}; for (let j = Math.min(a, b); j <= Math.max(a, b); j++) sel[this.sk(fl[j])] = true; anc = this.state.anc; } } else if (e && (e.ctrlKey || e.metaKey)) { sel = Object.assign({}, sel); if (sel[this.sk(r)]) delete sel[this.sk(r)]; else sel[this.sk(r)] = true; } const keep = mod || this._csKeep; this._csKeep = false; this.setState({ row: idx, none: false, aside: keep ? (this.state.aside !== false && !this.state.none) : true, sel, anc, mm: null }); }, chk: !!(S.sel || {})[this.sk(r)], no: !(S.sel || {})[this.sk(r)], tog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const n = Object.assign({}, this.state.sel || {}); if (n[this.sk(r)]) delete n[this.sk(r)]; else n[this.sk(r)] = true; this.setState({ sel: n }); }, cells, ...this.rowExtra(r) }; });
+    items.forEach((it, i) => { it.tr = trows0[i]; }); const trows = VW.on ? trows0.slice(VW.s, VW.e) : trows0;
+    const tcols = visW.map(id => ({ id, gc: GC[id], label: id === -1 ? this.SPEC().tn : AT[id], ink: drag === id ? '#1F1E1B' : '#6B6962', bg: drag === id ? '#E8EDF8' : 'transparent', down: this.colDown(id), rsDown: this.colResize(id), rsBg: S.colRs === id ? '#2F4FA8' : '#CFCCC5', ...fx(id), zi: (S.hm === id && drag == null) ? 8 : fx(id).zi, menu: S.hm === id && drag == null, hmItems: this.hmItems(id), stop: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); } }));
+    this._flat = items.map((it) => it.r); this._data = data; this._csCols = vis.map((id) => (id === -1 ? this.SPEC().tn : AT[id])); this._csIds = vis; { let x0 = 48; const M = {}; vis.forEach((id) => { const w = this.cw(CF, id); M[id === -1 ? this.SPEC().tn : AT[id]] = [x0, w]; x0 += w; }); this._csX = M; } this.initKeys();
+    const allOn = flat.length > 0 && flat.every(r => (S.sel || {})[this.sk(r)]), anyOn = flat.some(r => (S.sel || {})[this.sk(r)]);
+    return { shown: flat, items, count: chartTab ? '' : (this.cntNote() ? '전체 ' : '') + flat.length + this.SPEC().unit + this.cntNote(), vals: { colsOn: !!S.chm, colsOnS: S.chm ? '1' : '0', colsStop: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); },
+      colsTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const o = !this.state.chm; this.setState({ chm: o, hm: null });
+        if (o && typeof window !== 'undefined') { if (this._away2) window.removeEventListener('pointerdown', this._away2, true); this._away2 = (ev) => { const t = ev && ev.target; if (t && t.closest && t.closest('[data-hm]')) return; window.removeEventListener('pointerdown', this._away2, true); this._away2 = null; this.setState({ chm: false }); }; window.addEventListener('pointerdown', this._away2, true); } },
+      colsHideAll: () => this.setCfg({ onE: CF.onE.map(() => false) }, {}), colsShowAll: () => this.setCfg({ onE: CF.onE.map(() => true) }, {}),
+      colsList: (CF.ordE || []).map((id) => { const on = id === -1 || !!CF.onE[id], lock = id === -1; return { label: id === -1 ? this.SPEC().tn : AT[id], sub: lock ? '항상 표시' : '', ink: on ? '#1F1E1B' : '#9A978F', d: on ? 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' : 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 3l18 18', pick: () => { if (lock) return; const onE = CF.onE.slice(); onE[id] = !on; this.setCfg({ onE }, {}); } }; }),
+      scrR: (e) => this.scrBy(e, 1), scrL: (e) => this.scrBy(e, -1), allChk: allOn, allMid: anyOn && !allOn, allInp: !(anyOn && !allOn), allNo: !anyOn, allTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const n = Object.assign({}, this.state.sel || {}); if (anyOn) flat.forEach(r => { delete n[this.sk(r)]; }); else flat.forEach(r => { n[this.sk(r)] = true; }); this.setState({ sel: n }); }, tcols, trows, vTop: VW.vTop, vBot: VW.vBot, tblOn: !chartTab && CF.vw.mode === 0, cardsOn: !chartTab && (CF.vw.mode === 1 || CF.vw.mode === 2),   /* 카드 · 목록은 같은 카드 자료 */ chartTab, rhPad: pad, rhCS: CF.vw.wr === 1 ? '' : 'padding-top:0;padding-bottom:0;align-self:stretch;display:flex;align-items:center;', rhCL: CF.vw.wr === 1 ? '' : 'padding-top:0;padding-bottom:0;align-self:stretch;line-height:' + (rowH - 1) + 'px;',   /* 줄 높이에 맞춘 칸(선택 상자 = 줄 높이): 칩·점 칸 = 세로 가운데 맞춤, 글 칸 = 줄 높이 한 줄(말줄임 유지) */ rowH, rowW: 96 + vis.reduce((a, id) => a + (this.cw(CF, id)), 0), rowHs: CF.vw.wr === 1 ? "auto" : rowH + "px", wrapWs: ws, hrZ: this.state.hm != null ? 8 : 6, /* 열 머리 메뉴가 열려 있으면 머리 줄을 오른쪽 끝 흐림 층(7) 위로 — 메뉴가 흐려지지 않게(대표 261208) */ gcols: '48px' + vis.map(id => ' ' + (this.cw(CF, id)) + 'px').join('') + ' 48px', nameRsDown: this.colResize(-1), nameRsBg: S.colRs === -1 ? '#2F4FA8' : '#CFCCC5' } };
+  }
+  // 줄을 화면에 보이게: 그려져 있으면 그 줄로, 아직 안 그린 줄(큰 표)이면 그 자리로 스크롤 → 다음 프레임에 그려짐
+  rowShow(sel, find, mid) {
+    if (typeof document === 'undefined' || !document.querySelector) return; const el = document.querySelector(sel);
+    if (el) { if (el.scrollIntoView) el.scrollIntoView({ block: mid ? 'center' : 'nearest' }); return; }
+    const w = this._vw, b = document.querySelector('[data-tbxbox]'), i = (this._flat || []).findIndex(find); if (!w || !b || i < 0) return;
+    const y = w.hh + i * w.rowH; if (y < b.scrollTop + w.hh) b.scrollTop = y - w.hh; else if (y + w.rowH > b.scrollTop + b.clientHeight) b.scrollTop = y + w.rowH - b.clientHeight;
+  }
+  colResize(id) {
+    return (e) => {
+      if (typeof window === 'undefined' || typeof document === 'undefined') return;
+      if (e && e.stopPropagation) e.stopPropagation(); if (e && e.preventDefault) e.preventDefault();
+      const nowT = Date.now(), last = this._lastRs;
+      this._lastRs = { id, t: nowT };
+      if (last && last.id === id && nowT - last.t < 450) { this._lastRs = null; this.setCfg({ colW: Object.assign({}, this.cfgOf().colW || {}, { [id]: this.fitW(id) }) }); return; }
+      const th = e && e.currentTarget && e.currentTarget.parentElement; const x0 = e ? e.clientX : 0;
+      const w0 = (this.cfgOf().colW || {})[id] || (id === -1 ? 180 : 0) || (th && th.getBoundingClientRect ? Math.round(th.getBoundingClientRect().width) : 160);
+      this.setState({ colRs: id });
+      const mv = (ev) => { const w = Math.max(this.fitW(id), Math.min(520, Math.round(w0 + ev.clientX - x0))); this.setCfg({ colW: Object.assign({}, this.cfgOf().colW || {}, { [id]: w }) }); };
+      const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); this.setState({ colRs: null }); };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+    };
+  }
+  colDown(id) {
+    return (e) => {
+      if (typeof window === 'undefined' || typeof document === 'undefined') return;
+      if (e && e.preventDefault) e.preventDefault();
+      const C = this.cfgOf(), vis = this.visOf(C), a = vis.indexOf(id); if (a < 0) return;
+      const WD = vis.map((x) => this.cw(C, x)), pre = []; let acc = 0; WD.forEach((w) => { pre.push(acc); acc += w; });
+      const total = acc, x0 = e ? e.clientX : 0, sc = this.scrollerOf(e && e.currentTarget), sc0 = sc ? sc.scrollLeft : 0;
+      let lastX = x0, live = true, b = a;
+      const calc = () => { const sh = sc ? sc.scrollLeft - sc0 : 0, dx = Math.max(-pre[a], Math.min(total - pre[a] - WD[a], lastX - x0 + sh)), c0 = pre[a] + dx + WD[a] / 2; b = vis.length - 1; for (let k = 0; k < vis.length; k++) if (c0 < pre[k] + WD[k]) { b = k; break; } this.setState({ colDx: dx, colB: b }); };
+      this.setState({ colDrag: id, colDx: 0, colB: a, colSettle: false });
+      let moved = false; const mv = (ev) => { lastX = ev.clientX; if (Math.abs(lastX - x0) > 3) moved = true; if (moved) calc(); };
+      const tick = () => { if (!live) return; if (sc && sc.getBoundingClientRect) { const r = sc.getBoundingClientRect(), E = 56; let d = 0; if (lastX < r.left + E) d = -Math.ceil(18 * Math.min(1, (r.left + E - lastX) / E)); else if (lastX > r.right - E) d = Math.ceil(18 * Math.min(1, (lastX - (r.right - E)) / E)); if (d) { const b0 = sc.scrollLeft; sc.scrollLeft = b0 + d; if (sc.scrollLeft !== b0) calc(); } } if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(tick); };
+      if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(tick);
+      const up = () => {
+        live = false; window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up);
+        if (!moved) { this.setState({ colDrag: null, colSettle: false, colDx: 0, colB: 0, hm: this.state.hm === id ? null : id }); if (this._away) window.removeEventListener('pointerdown', this._away, true); this._away = (ev) => { const t = ev && ev.target; if (t && t.closest && t.closest('[data-hm],.tbx-hc')) return; window.removeEventListener('pointerdown', this._away, true); this._away = null; this.setState({ hm: null }); }; setTimeout(() => window.addEventListener('pointerdown', this._away, true), 0); return; }
+        const left = b > a ? pre[b] + WD[b] - WD[a] : pre[b], fin = b === a ? 0 : left - pre[a];
+        this.setState({ colSettle: true, colDx: fin });
+        setTimeout(() => {
+          const Cn = this.cfgOf(), ord = Cn.ordE.slice(), aa = ord.indexOf(id), bb = ord.indexOf(vis[b]);
+          const clr = { colDrag: null, colSettle: false, colDx: 0, colB: 0 };
+          if (b !== a) { ord.splice(aa, 1); ord.splice(bb, 0, id); this.setCfg({ ordE: ord }, clr); } else this.setState(clr);
+        }, 170);
+      };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+    };
+  }
+  // ●표 칸

@@ -1,4 +1,4 @@
-// node gen-p20.cjs <out> [height] — C-P20 학생 추가 고르기 · 여러 명 추가(엑셀 올리기)
+// node gen-p20.cjs <out> [height] — C-P20 학생 추가 고르기 · 여러 명 추가(엑셀 업로드)
 const L = require("./parts-lib.cjs");
 const { KS } = require("./kbd.cjs");
 const { A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ERRB, OK, OKB, WARN, WARNB, INFO, INFOB, ic, card, ul, well, st, note, errLine, toast, smallBtn, textBtn, chip, page } = L;
@@ -13,7 +13,7 @@ const menu = (hv) => pop(mItem("user", "한 명 추가", "오른쪽 보조창에
 const anchored = (hv, tabNote) => `<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;width:300px">${plusBtn(true)}${menu(hv)}${tabNote ? note(tabNote) : ""}</div>`;
 
 // 큰 창(가운데, 덮개 200) — 여러 명 추가
-const steps = (n) => `<div style="display:flex;align-items:center;gap:6px;font-size:12px">${["파일 올리기", "칸 맞추기", "확인", "추가"].map((t, i) => { const k = i + 1, on = k === n, done = k < n; return `<span style="display:inline-flex;align-items:center;gap:6px;color:${on ? A : done ? INK : PH};font-weight:${on ? 700 : 500}"><span style="width:20px;height:20px;border-radius:50%;box-sizing:border-box;${on ? `background:${A};color:#FFFFFF;` : done ? `background:${SEL};color:${A};` : `border:1px solid ${BD};color:${PH};`}display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700">${done ? "✓" : k}</span>${t}</span>`; }).join(`<span style="width:18px;height:1px;background:${BD}"></span>`)}</div>`;
+const steps = (n) => `<div style="display:flex;align-items:center;gap:6px;font-size:12px">${["파일 업로드", "칸 맞추기", "확인", "추가"].map((t, i) => { const k = i + 1, on = k === n, done = k < n; return `<span style="display:inline-flex;align-items:center;gap:6px;color:${on ? A : done ? INK : PH};font-weight:${on ? 700 : 500}"><span style="width:20px;height:20px;border-radius:50%;box-sizing:border-box;${on ? `background:${A};color:#FFFFFF;` : done ? `background:${SEL};color:${A};` : `border:1px solid ${BD};color:${PH};`}display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700">${done ? "✓" : k}</span>${t}</span>`; }).join(`<span style="width:18px;height:1px;background:${BD}"></span>`)}</div>`;
 const modal = (n, body, foot, w = 820) => `<div role="dialog" aria-label="학생 여러 명 추가" style="width:${w}px;box-sizing:border-box;background:#FFFFFF;border-radius:14px;box-shadow:0 18px 48px rgba(31,30,27,.22),0 0 0 1px ${LBD};display:flex;flex-direction:column;position:relative;z-index:200"><div style="display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid ${LBD}"><span style="font-size:17px;font-weight:700;flex:1;white-space:nowrap">학생 여러 명 추가</span>${steps(n)}<span style="color:${G};display:flex;margin-left:8px">${ic("x", 18)}</span></div><div style="padding:18px 20px;display:flex;flex-direction:column;gap:12px">${body}</div><div style="display:flex;align-items:center;gap:8px;padding:12px 20px;border-top:1px solid ${LN}">${foot}</div></div>`;
 const footBtns = (left, back, next, nextOff) => `<span style="flex:1;font-size:12px;color:${G}">${left || ""}</span>${back ? textBtn(back, G) : ""}<span style="height:32px;box-sizing:border-box;padding:0 14px;border-radius:6px;background:${nextOff ? LN : A};color:${nextOff ? G : "#FFFFFF"};font-size:13px;font-weight:700;display:inline-flex;align-items:center;white-space:nowrap">${next}</span>`;
 const tbl = (hd, rows, ws, o = {}) => `<div style="background:#FFFFFF;border:1px solid ${LBD};border-radius:10px;overflow:hidden;display:flex;flex-direction:column"><div style="display:flex;background:${BG}">${hd.map((h, i) => `<div style="width:${ws[i]}px;flex:none;box-sizing:border-box;padding:8px 10px;font-size:12px;font-weight:500;color:${G};white-space:nowrap">${h}</div>`).join("")}</div>${rows.map((r) => { const bg = r._bg || "#FFFFFF"; const cells = r.c || r; return `<div style="display:flex;align-items:center;border-top:1px solid ${LN};background:${bg}">${cells.map((c, i) => `<div style="width:${ws[i]}px;flex:none;box-sizing:border-box;padding:8px 10px;font-size:13px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c}</div>`).join("")}</div>`; }).join("")}</div>`;
@@ -24,7 +24,7 @@ const errCell = (v, why) => `<span style="display:inline-flex;align-items:center
 
 // 01
 const c01 = card("01", "학생 추가 — 한 명 / 여러 명 고르기", "학생 화면 도구 줄 맨 오른쪽 \"+ 학생 추가\"(모든 탭 같은 자리 — C-P04c 09).",
-  "누르면 바로 보조창이 아니라 <b>버튼 아래 메뉴</b>(폭 300, z-index 100)에서 고름. 한 명 추가 = 신규문의 탭으로 옮겨 보조창(C-P14). 여러 명 추가 = 가운데 큰 창에서 엑셀·CSV 올리기(02~05).",
+  "누르면 바로 보조창이 아니라 <b>버튼 아래 메뉴</b>(폭 300, z-index 100)에서 고름. 한 명 추가 = 신규문의 탭으로 옮겨 보조창(C-P14). 여러 명 추가 = 가운데 큰 창에서 엑셀·CSV 업로드(02~05).",
   well([
     st("메뉴 열림 — 한 명 추가에 마우스", anchored(1)),
     st("여러 명 추가에 마우스", anchored(2)),
@@ -35,7 +35,7 @@ const c01 = card("01", "학생 추가 — 한 명 / 여러 명 고르기", "학�
     "권한이 없으면 버튼 자체가 비활성(C-P04c 09) — 메뉴는 열리지 않음.",
   ]), true);
 
-// 02 파일 올리기
+// 02 파일 업로드
 const drop = (state) => {
   const m = {
     rest: [BD, "#FFFFFF", G, "엑셀(.xlsx)·CSV 파일을 여기에 끌어 놓거나", "파일 고르기"],
@@ -45,7 +45,7 @@ const drop = (state) => {
   return `<div style="height:150px;box-sizing:border-box;border:1.5px dashed ${m[0]};border-radius:12px;background:${m[1]};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:${m[2]};font-size:14px">${ic(state === "read" ? "spin" : "plus", 22, m[2], 2)}<span>${m[3]}</span>${m[4] ? smallBtn(m[4]) : ""}</div>`;
 };
 const tplLine = `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;background:${BG};font-size:13px"><span style="flex:1;color:#2E2D29">처음이면 <b>학생 양식</b>을 받아 채워 주세요 — 열: 이름 · 학교 · 학년 · 성별 · 생년월일 · 상태 · 학생 연락처 · 보호자 연락처 · 우선 연락 대상</span>${textBtn("양식 내려받기 (.xlsx)")}</div>`;
-const c02 = card("02", "1 파일 올리기", "여러 명 추가 창 첫 단계.", "가운데 큰 창(폭 820, 덮개 200). 끌어 놓기 또는 파일 고르기. 받는 파일 .xlsx · .csv, 한 번에 500명까지. 첫 줄은 열 이름.",
+const c02 = card("02", "1 파일 업로드", "여러 명 추가 창 첫 단계.", "가운데 큰 창(폭 820, 덮개 200). 끌어 놓기 또는 파일 고르기. 받는 파일 .xlsx · .csv, 한 번에 500명까지. 첫 줄은 열 이름.",
   well([
     st("기본", modal(1, drop("rest") + tplLine, footBtns("받는 파일 .xlsx · .csv · 500명까지", "", "다음", true), 820)),
   ].join("")) + well([
@@ -101,8 +101,8 @@ const c05 = card("05", "4 추가 중 · 결과", "\"17명 추가\"를 누른 뒤
     st("일부만 저장됨 — 연결 끊김", `<div style="display:flex;flex-direction:column;gap:10px">${toast("12명 추가 · 5명은 연결이 끊겨 저장 못 함", "남은 5명 다시", "#9B2C20", "#FFFFFF").replace("width:340px", "width:460px")}${note("저장된 12명은 그대로. 다시 누르면 남은 5명만 이어서.")}</div>`),
   ].join("")) + ul([
     "추가는 한 명씩 서버에 저장(동시 편집 C-P15 규칙 그대로) — 다른 사람 화면에도 줄이 하나씩 생김.",
-    "되돌리기는 이번 올리기에서 생긴 학생만 지움(휴지통으로). 10초가 지나면 각 학생 페이지에서 따로 지움.",
+    "되돌리기는 이번 업로드에서 생긴 학생만 지움(휴지통으로). 10초가 지나면 각 학생 페이지에서 따로 지움.",
   ]), true);
 
-L.fs.writeFileSync(process.argv[2], page("C-P20 · 학생 추가 고르기 · 여러 명 추가", "C-P20 · 학생 추가 — 한 명 / 여러 명(엑셀 올리기)", "\"+ 학생 추가\"를 누르면 한 명 / 여러 명을 먼저 고름. 한 명은 보조창(C-P14), 여러 명은 엑셀·CSV 올리기 창. 버튼 자리·탭 옮기기는 C-P04c 09, 토스트는 C-P0B, 입력 규칙은 C-P14. 메뉴 z-index 100, 큰 창 덮개 200. 예시 데이터만 사용.", [c01, c02, c03, c04, c05].join("\n"), process.argv[3] || 3600));
+L.fs.writeFileSync(process.argv[2], page("C-P20 · 학생 추가 고르기 · 여러 명 추가", "C-P20 · 학생 추가 — 한 명 / 여러 명(엑셀 업로드)", "\"+ 학생 추가\"를 누르면 한 명 / 여러 명을 먼저 고름. 한 명은 보조창(C-P14), 여러 명은 엑셀·CSV 업로드 창. 버튼 자리·탭 옮기기는 C-P04c 09, 토스트는 C-P0B, 입력 규칙은 C-P14. 메뉴 z-index 100, 큰 창 덮개 200. 예시 데이터만 사용.", [c01, c02, c03, c04, c05].join("\n"), process.argv[3] || 3600));
 console.log("ok");

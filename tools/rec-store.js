@@ -5,7 +5,8 @@
   // '후속 필요'는 저장하지 않고 계산: 상담 · 예정 · 일시가 지금보다 앞 · 본문이 빔(recSt). 예정 상담에 본문을 쓰고 남기면 같은 줄이 '완료'(새 줄 없음).
   // '오늘' = 2026-12-09 고정(시제품 · tools/gen-dash-vals.js와 같음). 본문 = 노션 같은 마크다운(C-P11 블록 규칙): 줄 머리 # ## ### - 1. [] > --- · **굵게** · / 블록 고르기.
   // 종류 → 구분 목록(한 곳): 상담 = 학생 상담 · 학부모 상담(학부모면 상대 who), 메모 = 학습 · 생활 · 연락 · 행정(대표 확정 261208)
-  recSubs() { return { '상담': ['학생 상담', '학부모 상담'], '메모': ['학습', '생활', '연락', '행정'] }; }
+  recSubs() { return { '상담': ['학생 상담', '학부모 상담'], '메모': this.optNames('학생 메모 구분') }; }
+  recKindOf(sub) { return this.recSubs()['상담'].includes(sub) ? '상담' : '메모'; }   /* 상담 · 메모 스위치(체크박스)는 없음 — 구분 한 칸이 종류까지 정함(대표 261213): 값이 상담 구분이면 상담 기록 */
   // 처음에는 빈 목록(대표 261208 "시제품 예시 데이터도 다 지워") — 기록은 화면에서 직접 만듦
   recDef() { return []; }
   recLS(k) { try { return typeof localStorage !== 'undefined' ? localStorage.getItem(k) : null; } catch (e) { return null; } }
@@ -57,14 +58,14 @@
   }
   recPlain(md) { return String(md || '').replace(/<\/?(?:i|u|s)>|<span data-[fb]c="\w+"(?: data-bc="\w+")?>|<\/span>/g, '').split('\n').map((l) => l.replace(/^(#{1,3} |[-*] |\d+\. |> )/, '').replace(/^\[!\w*\|[^\]]*\] ?/, '').replace(/^\[( |x|X)?\] ?/, '').replace(/^---+$/, '').replace(/\*\*([^*]+)\*\*/g, '$1').trim()).filter(Boolean).join(' · '); }
   // / 블록 고르기 (C-P11)
-  recSlashItems() { return [['본문', '글자만 쓰기', 'Aa', ''], ['제목 1', '큰 제목', 'H1', '# '], ['제목 2', '중간 제목', 'H2', '## '], ['제목 3', '작은 제목', 'H3', '### '], ['목록', '글머리 기호', '•', '- '], ['번호 목록', '1, 2, 3', '1.', '1. '], ['할 일', '체크 칸', '[]', '[] '], ['인용', '따옴표 줄', '>', '> '], ['구분선', '가로줄', '---', '---']]; }
+  recSlashItems() { return [['본문', '글자만 작성', 'Aa', ''], ['제목 1', '큰 제목', 'H1', '# '], ['제목 2', '중간 제목', 'H2', '## '], ['제목 3', '작은 제목', 'H3', '### '], ['목록', '글머리 기호', '•', '- '], ['번호 목록', '1, 2, 3', '1.', '1. '], ['할 일', '체크 칸', '[]', '[] '], ['인용', '따옴표 줄', '>', '> '], ['구분선', '가로줄', '---', '---']]; }
   recSlashOf(val, pos) { const ls = val.lastIndexOf('\n', pos - 1) + 1, m = /^\/(\S{0,8})$/.exec(val.slice(ls, pos)); return m ? { q: m[1], ls, pos, i: 0 } : null; }
   recSlashList(sl) { const q = (sl && sl.q) || ''; return this.recSlashItems().filter((x) => !q || x[0].includes(q) || x[3].trim().startsWith(q)); }
   recSlashPick(it) {
     const S = this.state, sl = S.recSl, val = S.recDraft || ''; if (!sl || !it) { this.setState({ recSl: null }); return; }
     const nv = val.slice(0, sl.ls) + it[3] + val.slice(sl.pos), caret = sl.ls + it[3].length;
     this.setState({ recDraft: nv, recSl: null });
-    if (typeof document !== 'undefined') setTimeout(() => { const t = document.querySelector('textarea[aria-label="기록 쓰기"]'); if (t) { t.focus(); try { t.setSelectionRange(caret, caret); } catch (e) {} } }, 40);
+    if (typeof document !== 'undefined') setTimeout(() => { const t = document.querySelector('textarea[aria-label="기록 작성"]'); if (t) { t.focus(); try { t.setSelectionRange(caret, caret); } catch (e) {} } }, 40);
   }
   // 학생 기록 탭 상담 카드 '상담에서 보기 →'(대표 261210): 틀(build-app goto → sync.cnGo)이 상담 화면을 열고, 상담 화면(consult-block cnGoTo)이 그 줄 보조창 · 기록 탭을 엶
   recCnGo(x) { try { parent.postMessage({ hada: 1, from: 'stu', go: 'cnstd', rs: 3, ss: 5, sync: { cnGo: { id: x.id, t: Date.now() } } }, '*'); } catch (e) {} }
@@ -76,7 +77,7 @@
     const mine = (x) => x.stu.includes(name) || x.stu.includes(k0) || x.stu.includes(meV), all = this.recL(), L0 = all.filter(mine);
     const edx = S.recEd ? L0.find((x) => x.id === S.recEd) : null;
     // 대표 261208 "기록 탭 세련되게" — 1안: 피드 맨 위 입력칸 하나(누르면 펼침) · 보기는 밑줄 탭(전체 · 상담 · 메모) · 예정 · 후속 필요는 목록 맨 위
-    const kind = edx ? edx.kind : (S.recKind || '메모'), isC = kind === '상담', SB = this.recSubs()[kind], sub = edx ? edx.sub : (SB.includes(S.recSub) ? S.recSub : SB[0]), isP = isC && sub === '학부모 상담', tab = ['전체', '상담', '메모'].includes(S.recTab) ? S.recTab : '전체';
+    const kind = edx ? edx.kind : this.recKindOf(S.recSub), isC = kind === '상담', SB = this.recSubs()[kind], sub = edx ? edx.sub : (SB.includes(S.recSub) ? S.recSub : SB[0]), isP = isC && sub === '학부모 상담', tab = ['전체', '상담', '메모'].includes(S.recTab) ? S.recTab : '전체';
     const at = S.recAt || (edx && edx.at) || now, who = S.recWho || (edx && edx.who) || '어머니', how = S.recHow || (edx && edx.how) || '전화';
     const stu = S.recStuFor === name && S.recStu ? S.recStu : [meV], md = S.recDraft || '', can = !!md.trim() || (isC && !edx && at > now);
     const sig = this.recSlashList(S.recSl);
@@ -95,9 +96,9 @@
     const ddPick = (fn) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); fn(); ddClose(); };
     const tagOf = (key, nm, label, dot) => Object.assign(tg(label, dot), { key, nm, open: dd && dd.k === key ? 'true' : 'false', ring: dd && dd.k === key ? '0 0 0 2px #C9D6F2' : 'none', cur: 'pointer', tog: ddOpen(key) });
     const atT = this.recFmt(at), recTags = isC ? [tagOf('sub', '구분', sub)].concat(isP ? [tagOf('who', '상대', who, 1)] : [], [tagOf('how', '방식', how, 1), Object.assign(tagOf('at', '일시', atT), { bg: '#F1F0ED', ink: '#4A4842', dotOn: false })]) : [tagOf('sub', '구분', sub)];
-    const ddOpts = !dd ? [] : dd.k === 'sub' ? SB.map((k) => [k, sub === k, () => this.setState({ recSub: k }), 0]) : dd.k === 'who' ? ['어머니', '아버지', '기타'].map((k) => [k, who === k, () => this.setState({ recWho: k }), 1]) : dd.k === 'how' ? ['방문', '전화', '문자'].map((k) => [k, how === k, () => this.setState({ recHow: k }), 1]) : [];
+    const ddOpts = !dd ? [] : dd.k === 'sub' ? [['상담', this.recSubs()['상담']], ['메모', this.recSubs()['메모']]].reduce((o, [g, L]) => o.concat(L.map((k, i) => [k, sub === k, () => this.setState({ recSub: k, recAt: g === '상담' ? (S.recAt || this.recNow()) : S.recAt, recSl: null }), 0, i ? '' : g])), []) : dd.k === 'who' ? ['어머니', '아버지', '기타'].map((k) => [k, who === k, () => this.setState({ recWho: k }), 1]) : dd.k === 'how' ? ['방문', '전화', '문자'].map((k) => [k, how === k, () => this.setState({ recHow: k }), 1]) : [];
     const ddVals = { recTags, recDdOn: !!dd, recDdNm: dd ? ({ sub: '구분', who: '상대', how: '방식', at: '일시' })[dd.k] + ' 고르기' : '', recDdX: dd ? dd.x : 0, recDdY: dd ? dd.y : 0, recDdAtOn: !!dd && dd.k === 'at',
-      recDdItems: ddOpts.map(([k, on, fn, dot]) => Object.assign(tg(k, dot), { on: on ? 'true' : 'false', sel: on, rbg: on ? '#F1F4FB' : 'transparent', pick: ddPick(fn) })),
+      recDdItems: ddOpts.map(([k, on, fn, dot, hd]) => Object.assign(tg(k, dot), { hd: hd || '', hdOn: !!hd, on: on ? 'true' : 'false', sel: on, rbg: on ? '#F1F4FB' : 'transparent', pick: ddPick(fn) })),
       recDayT: isC ? '' : this.recFmt(now).replace(/ 오[전후].*$/, '') };
     // ── 공용 편집기(tools/editor/hada-doc.js) — 본문은 그대로 마크다운 글로 저장, 편집기에는 블록으로(같은 글이면 같은 블록을 돌려줘 커서 유지) ──
     const HD = typeof window !== 'undefined' && window.HadaDocMd, dc = this._recDoc || {};
@@ -110,7 +111,7 @@
     const add = () => {
       { const de = typeof document !== 'undefined' && document.querySelector('[data-recdoc]'); if (de && de.flush) de.flush(); }   /* 편집기에 남은 글을 먼저 받음 */
       const s2 = this.state, text = String(s2.recDraft || '').trim(), Lx = this.recL(), e2 = s2.recEd ? Lx.find((x) => x.id === s2.recEd) : null, nw = this.recNow();
-      const k2 = e2 ? e2.kind : (s2.recKind || '메모'), SB2 = this.recSubs()[k2], b2 = e2 ? e2.sub : (SB2.includes(s2.recSub) ? s2.recSub : SB2[0]), c2 = k2 === '상담', a2 = s2.recAt || (e2 && e2.at) || nw, w2 = s2.recWho || (e2 && e2.who) || '어머니', h2 = s2.recHow || (e2 && e2.how) || '전화', st2 = s2.recStuFor === name && s2.recStu ? s2.recStu : [name];
+      const k2 = e2 ? e2.kind : this.recKindOf(s2.recSub), SB2 = this.recSubs()[k2], b2 = e2 ? e2.sub : (SB2.includes(s2.recSub) ? s2.recSub : SB2[0]), c2 = k2 === '상담', a2 = s2.recAt || (e2 && e2.at) || nw, w2 = s2.recWho || (e2 && e2.who) || '어머니', h2 = s2.recHow || (e2 && e2.how) || '전화', st2 = s2.recStuFor === name && s2.recStu ? s2.recStu : [name];
       if (e2) { if (!text) return; Object.assign(e2, { md: text, st: '완료', at: a2, who: b2 === '학부모 상담' ? w2 : '', how: h2, stu: st2 }); }
       else { if (!text && !(c2 && a2 > nw)) return; Lx.push({ id: this.recNewId(), kind: k2, sub: b2, at: c2 ? a2 : nw, st: c2 ? (a2 > nw ? '예정' : '완료') : '', stu: st2, who: b2 === '학부모 상담' ? w2 : '', how: c2 ? h2 : '', by: me, md: text }); }
       this.recSave(Lx); reset(); this.recFlash(e2 ? '상담을 완료로 남겼습니다' : '기록을 남겼습니다');
@@ -149,7 +150,7 @@
     const cdRows = cd ? (byDay[cd] || []).map(rowOf) : feedL.filter((x) => String(x.at || '').slice(0, 7) === cm).map(rowOf);
     const viewVals = { recViewL: ['피드', '목록', '캘린더'].map((t) => ({ t, on: V === t ? 'true' : 'false', bg: V === t ? '#FFFFFF' : 'transparent', ink: V === t ? '#1F1E1B' : '#6B6962', wt: V === t ? 700 : 500, sh: V === t ? '0 1px 2px rgba(31,30,27,.10)' : 'none', pick: () => this.setState({ recV: t }) })),
       recVFeed: V === '피드', recVList: V === '목록', recVCal: V === '캘린더', recRows: rows, recRowsNone: rows.length === 0,
-      recCmT: cy + '년 ' + cmo + '월', recCmPrev: mv(-1), recCmNext: mv(1), recCmHead: '일월화수목금토'.split('').map((t, i) => ({ t, ink: i === 0 ? '#C0392B' : i === 6 ? '#2F4FA8' : '#8F8C85' })), recCmCells: cells,
+      recCmT: cy + '년 ' + cmo + '월', recPn: this.pnMake({ t: cy + '년 ' + cmo + '월', prev: mv(-1), next: mv(1), size: 'mini' }),   /* 머리 = 공용 기간 넘김 부품 작은 크기(대표 작업 261213) */ recCmHead: '일월화수목금토'.split('').map((t, i) => ({ t, ink: i === 0 ? '#C0392B' : i === 6 ? '#2F4FA8' : '#8F8C85' })), recCmCells: cells,
       recCdT: cd ? (+cd.slice(5, 7)) + '월 ' + (+cd.slice(8, 10)) + '일 기록 ' + cdRows.length + '건' : cmo + '월 기록 ' + cdRows.length + '건 · 날짜를 누르면 그날만', recCdRows: cdRows, recCdNone: cdRows.length === 0 };
     const nOf = (t) => L0.filter(inTab(t)).length;
     return Object.assign(ddVals, viewVals, { recDocV: docV, recDocIn: docIn }, {
@@ -158,12 +159,10 @@
       recWOn: wOn, recWOpen: () => { if (!this.state.recW) this.setState({ recW: true }); }, recBoxPad: wOn ? '10px 12px' : '6px 12px', recBoxBd: wOn ? '#C9D6F2' : '#E3E1DC', recTaH: wOn ? Math.min(320, Math.max(76, md.split('\n').length * 22 + 8)) + 'px' : '24px',
       recPh: wOn ? '기록을 적어 두세요 · / 로 블록 고르기' : '기록을 적어 두세요…',
       recHelpOn: !!S.recHelp, recHelpTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ recHelp: !this.state.recHelp, recW: true }); }, recHelpBg: S.recHelp ? '#E8EDF8' : 'transparent', recHelpInk: S.recHelp ? '#2F4FA8' : '#8A877F',
-      recCk: { on: isC ? 'true' : 'false', mk: isC ? '✓' : '', bg: isC ? '#2F4FA8' : '#FFFFFF', bd: isC ? '#2F4FA8' : '#B5B2AB', ink: isC ? '#2F4FA8' : '#2E2D29', cur: edx ? 'default' : 'pointer', go: () => { if (edx) return; const k = isC ? '메모' : '상담'; this.setState({ recKind: k, recSub: null, recAt: k === '상담' ? (S.recAt || this.recNow()) : S.recAt, recSl: null }); } },   /* 상담 체크(대표 261211): 체크 = 상담 · 풀면 메모(저장 값 kind 그대로) */
-      recKinds: ['상담', '메모'].map((k) => chip(k, kind === k, () => { if (edx) return; this.setState({ recKind: k, recSub: null, recAt: k === '상담' ? (S.recAt || this.recNow()) : S.recAt, recSl: null }); })),
-      recSubs: SB.map((k) => chip(k, sub === k, () => { if (edx) return; this.setState({ recSub: k }); })), recIsC: isC, recEdOn: !!edx, recFeedOn: V === '피드', recEdT: edx ? this.recShort(edx.at) + ' 예정 상담을 열었습니다' : '', recEdOff: reset, recCancel: (e) => { if (e && e.stopPropagation) e.stopPropagation(); reset(); },
+      recSubs: SB.map((k) => chip(k, sub === k, () => { if (edx) return; this.setState({ recSub: k }); })), recDayOn: !isC, recIsC: isC, recEdOn: !!edx, recFeedOn: V === '피드', recEdT: edx ? this.recShort(edx.at) + ' 예정 상담을 열었습니다' : '', recEdOff: reset, recCancel: (e) => { if (e && e.stopPropagation) e.stopPropagation(); reset(); },
       recAt: at, recAtIn: (e) => this.setState({ recAt: (e && e.target && e.target.value) || '' }),
       recWhos: ['어머니', '아버지', '기타'].map((k) => chip(k, who === k, () => this.setState({ recWho: k }))), recHows: ['방문', '전화', '문자'].map((k) => chip(k, how === k, () => this.setState({ recHow: k }))),
-      // 학생: 학생 화면에서 쓰면 그 학생 고정(빼기 · 더하기 없음), 상담 화면에서 쓰면 한 명을 바꿀 수 있음(대표 261210 '상담은 학생 한 명만')
+      // 학생: 학생 화면에서 쓰면 그 학생 고정(빼기 · 추가 없음), 상담 화면에서 쓰면 한 명을 바꿀 수 있음(대표 261210 '상담은 학생 한 명만')
       recStus: [], recPickBtnOn: false, recPickT: '', recPickOn: false, recPickTog: () => this.setState({ recPick: !this.state.recPick }),
       recPickList: names.filter((n) => !stu.includes(n)).map((n) => ({ n, pick: () => { stuP([n]); this.setState({ recPick: false }); } })),
       recDraft: md, recDraftIn: (e) => { const t = e && e.target, val = (t && t.value) || '', pos = t && t.selectionStart != null ? t.selectionStart : val.length; this.setState({ recDraft: val, recSl: this.recSlashOf(val, pos) }); },
@@ -176,7 +175,7 @@
       recNone: cards.length === 0, recNoneT: L0.length ? '이 보기에 맞는 기록이 없습니다' : '아직 기록이 없습니다 · 위 칸에 첫 기록을 남겨 보세요', recCards: cards
     });
   }
-  // ── 일정(Sched.dc.html) ──
+  // ── 일정(옛 Sched는 261212 은퇴 — 홈 전체 캘린더가 이어받을 때 쓸 상담 블록 표시) ──
   // 시간 칸에 상담 표시: TIMED['월-일'] = [[시작 시, 끝 시, 글, 색, 기록 id]…] — 2026년 · 취소 아님 · 한 시간
   recAddTimed(T) {
     this.recL().forEach((x) => { const m = /^2026-(\d+)-(\d+)T(\d+):(\d+)$/.exec(x.at || ''); if (!this.recIsC(x) || x.st === '취소' || !m) return;

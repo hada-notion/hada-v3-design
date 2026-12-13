@@ -27,11 +27,11 @@ const toast = (txt, undo) => `<div role="status" style="display:inline-flex;alig
 
 // ---------- 01 선택 막대 (점검 B15) ----------
 const barBtn = (d, t, hov) => `<span style="height:32px;padding:0 10px;display:flex;align-items:center;gap:6px;border-radius:6px;background:${hov ? "#EFEEEB" : "transparent"};font-size:13px;color:#2E2D29">${svg(d, 16, 1.8)}${t}</span>`;
-const selBar = (n, hov) => `<div role="toolbar" aria-label="선택한 학생 동작" style="display:flex;align-items:center;gap:2px;height:44px;box-sizing:border-box;padding:0 6px 0 16px;border-radius:10px;background:#FFFFFF;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;white-space:nowrap"><span style="font-size:13px;font-weight:700;color:${A};padding-right:12px;margin-right:4px;border-right:1px solid #E3E1DC;line-height:24px">${n}명 선택</span>${barBtn(D.print, "인쇄", hov === 0)}${barBtn(D.send, "메시지 보내기", hov === 1)}${barBtn(D.bin, "휴지통", hov === 2)}<span style="width:1px;height:20px;background:#E3E1DC;margin:0 4px"></span><span style="width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#6B6962;background:${hov === 3 ? "#EFEEEB" : "transparent"}">${svg(D.x, 16, 2)}</span></div>`;
+const selBar = (n, hov) => `<div role="toolbar" aria-label="선택한 학생 동작" style="display:flex;align-items:center;gap:2px;height:44px;box-sizing:border-box;padding:0 6px 0 16px;border-radius:10px;background:#FFFFFF;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;white-space:nowrap"><span style="font-size:13px;font-weight:700;color:${A};padding-right:12px;margin-right:4px;border-right:1px solid #E3E1DC;line-height:24px">${n}명 선택</span>${barBtn(D.print, "인쇄", hov === 0)}${barBtn(D.send, "메시지 발송", hov === 1)}${barBtn(D.bin, "휴지통", hov === 2)}<span style="width:1px;height:20px;background:#E3E1DC;margin:0 4px"></span><span style="width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#6B6962;background:${hov === 3 ? "#EFEEEB" : "transparent"}">${svg(D.x, 16, 2)}</span></div>`;
 const faintRows = (n) => Array.from({ length: n }, (_, i) => `<div style="height:36px;display:flex;align-items:center;gap:10px;padding:0 14px;border-top:1px solid ${LN};font-size:13px;color:${PH}"><span style="width:16px;height:16px;border-radius:4px;background:${i < 2 ? A : "#FFFFFF"};border:1.5px solid ${i < 2 ? A : BD};box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center">${i < 2 ? svg(D.check, 12, 3, "#FFFFFF") : ""}</span>예시 학생 ${i + 1}</div>`).join("");
 const barStage = (n, hov, withToast) => stage(500, withToast ? 190 : 130, `<div style="position:absolute;left:0;right:0;top:0">${faintRows(withToast ? 4 : 2)}</div>${withToast ? `<div style="position:absolute;left:0;right:0;bottom:84px;display:flex;justify-content:center">${toast("예시 학생 1명을 휴지통으로 보냈습니다", true)}</div>` : ""}<div style="position:absolute;left:0;right:0;bottom:24px;display:flex;justify-content:center">${selBar(n, hov)}</div>`);
 const c01 = card("01", "선택 막대", "학생 표(재원생 · 신규문의 · 수강 예정 · 등록 보류 · 퇴원 · 전체 탭)에서 줄 맨 앞 체크 칸을 하나 이상 켰을 때. 표 아래 가운데.",
-  "체크한 줄이 있으면 뜨고 없으면 사라짐. 글은 \"n명 선택\" + 인쇄 · 메시지 보내기 · 휴지통, 맨 끝 X로 선택 해제(Esc도 같음).",
+  "체크한 줄이 있으면 뜨고 없으면 사라짐. 글은 \"n명 선택\" + 인쇄 · 메시지 발송 · 휴지통, 맨 끝 X로 선택 해제(Esc도 같음).",
   well([
     st("2명 선택", barStage(2)),
     st("단추에 마우스를 올림 — 바탕 #EFEEEB", barStage(2, 1)),
@@ -39,7 +39,7 @@ const c01 = card("01", "선택 막대", "학생 표(재원생 · 신규문의 ·
   ].join(""), true) + ul([
     "막대: 높이 44 · 모서리 10 · 바탕 #FFFFFF · 그림자 0 8px 28px rgba(31,30,27,0.16) + 1px #E3E1DC · 표 영역 아래에서 24px 띄워 가운데(왼쪽 50% · 겹침 8). 안쪽 왼쪽 16 · 오른쪽 6 · 단추 사이 2.",
     "\"n명 선택\": 13px · 700 · 주 색 " + A + " · 오른쪽에 1px #E3E1DC 선(안쪽 12 · 바깥 4). 단추: 높이 32 · 안쪽 좌우 10 · 모서리 6 · 아이콘 16(선 1.8) + 글 13px #2E2D29 · 올리면 #EFEEEB.",
-    "단추 세 개 = 인쇄(인쇄 미리보기 열기) · 메시지 보내기(예시 알림만, 앱에서는 실제 발송 없음) · 휴지통(체크한 줄 모두, 되돌리기 알림). 선 1×20 뒤 X 단추 32×32(모서리 6 · 아이콘 16 · 선 2 · 글 #6B6962, 이름표 \"선택 해제\").",
+    "단추 세 개 = 인쇄(인쇄 미리보기 열기) · 메시지 발송(예시 알림만, 앱에서는 실제 발송 없음) · 휴지통(체크한 줄 모두, 되돌리기 알림). 선 1×20 뒤 X 단추 32×32(모서리 6 · 아이콘 16 · 선 2 · 글 #6B6962, 이름표 \"선택 해제\").",
     "막대가 떠 있는 동안 표 아래 여백이 24 → 84로 늘고, 알림(되돌리기)도 바닥에서 84 위로 올라가 막대를 가리지 않음. 가로 폭은 내용 폭(글에 따라 달라짐, 점검 기록 398).",
     "근거: project/Screens.dc.html 327-336(막대 틀) · 730-733(글 \"n명 선택\" · 단추 목록) · 2520-2521(알림 위치 84). 찾은 글자 \"명 선택\".",
   ]));
@@ -58,7 +58,7 @@ const c02 = card("02", "관 전환 팝오버", "틀 왼쪽 위 \"하다학원 / 
   ].join(""), true) + ul([
     "폭 340 · 안쪽 8 · 모서리 12 · 그림자 0 8px 28px rgba(31,30,27,0.16) + 1px #E3E1DC · 줄 사이 2 · 틀 왼쪽에서 12, 위에서 60(틀 머리 높이) · 겹침 100. 머리 글 \"하다학원 · 관 n개\" 12px · 500 · #6B6962(안쪽 8 10 6).",
     "관 줄: 높이 48 · 안쪽 좌우 10 · 모서리 8 · 이니셜 칸 28×28 · 모서리 8 · 13px · 700(관마다 반 색 팔레트 5색 돌려 씀: " + PAL.map((p) => p[0] + "/" + p[1]).join(" · ") + ") · 이름 14px(현재 관 700 · 그 밖 500) + 아래 보조 줄 12px #6B6962 · 현재 관 바탕 #E8EDF8 + 오른쪽 체크 18(선 2.5, 주 색).",
-    "\"전체 관\" 줄은 학원 로고(잎 그림, 칸 바탕 흰색 + 안쪽 1px #E3E1DC) · 보조 줄 \"<관 이름들> 합계\". 관 줄은 왼쪽 36 들여 쓰고 세로선 1px #D3D1CA(left 23)에 가지선 10px(top 24)로 \"전체 관\" 아래에 달림. 마지막 관은 세로선이 24px에서 끝남.",
+    "\"전체 관\" 줄은 학원 로고(잎 그림, 칸 바탕 흰색 + 안쪽 1px #E3E1DC) · 보조 줄 \"<관 이름들> 합계\". 관 줄은 왼쪽 36 들여 쓰고 세로선 1px #D3D1CA(left 23)에 가지선 10px(top 24)로 \"전체 관\" 아래에 달림. 마지막 관은 세로선이 24px에서 완료.",
     "아래 단추: 높이 44 · 14px · 500 · 아이콘 18. \"관 추가\"만 주 색 글, 나머지 #1F1E1B · 보조 글 12px · 400 · 구분선 1px #EFEEEB(위아래 6 · 좌우 4). \"<현재 관> 설정\" 오른쪽 \"이름 · 로고 · 주소\", \"학원 정보\" 오른쪽 \"학원명 · 대표 로고\", \"관 순서 · 숨김 관리\".",
     "관이 하나뿐이면 관 이름 줄 대신 학원명만, 메뉴에는 \"관 추가\"만 남음(앱 안 도움말 5번). 단추: 틀 왼쪽 위 \"하다학원\" 14px · 700 + 현재 관 12px #6B6962 + 위아래 화살표 16(로고 32).",
     "근거: project/Screens.dc.html 47-52(단추) · 585-603(팝오버 틀) · 1083-1111(관 목록 · 팔레트 · 전환) · 1123-1125(도움말 글). 찾은 글자 \"관 추가\" · \"관 순서 · 숨김 관리\".",
@@ -238,7 +238,7 @@ const c12 = card("12", "어디서 왔나", "앱에 먼저 만들어진 것을 �
     ["C22", "홈 숫자 카드", "project/Dash.dc.html 143 · 545-551 · 218 · 591-595 (28 값 못 찾음, 지금은 48/32)", "09"],
     ["A20", "메뉴 편집 화면", "project/Settings.dc.html 125-176 · 422 · 493-507 · 633-647", "10"],
     ["B30", "인쇄 \"카드 격자\"", "project/Screens.dc.html 150-200 · 2261-2300 · 835", "11"],
-  ], [90, 200, 620, 100]) + note("같은 틀 · 같은 값은 project/Dash.dc.html · Base.dc.html 등 다른 화면 원본에도 복사되어 있음(생성기 tools/gen-*.cjs). 기준은 Screens.dc.html(학생 표 · 틀) · Settings.dc.html · Dash.dc.html."), true);
+  ], [90, 200, 620, 100]) + note("같은 틀 · 같은 값은 project/Dash.dc.html 등 다른 화면 원본에도 복사되어 있음(생성기 tools/gen-*.cjs). 기준은 Screens.dc.html(학생 표 · 틀) · Settings.dc.html · Dash.dc.html."), true);
 
 L.fs.writeFileSync(process.argv[2], page("C-P36 · 앱에서 온 부품", "C-P36 · 앱에서 온 부품 — 선택 막대 · 관 전환 · 동시 접속 · 메뉴 편집 · 탭 더보기 · 홈 숫자 · 인쇄 카드 격자 외", "앱에는 있는데 공용 부품 시트에 없던 11가지를 앱 원본(project/Screens · Settings · Dash)의 값 그대로 옮김. 예시 데이터만 사용(이름 · 번호는 예시).", [c01, c02, c03, c04, c05, c06, c07, c08, c09, c10, c11, c12].join("\n"), process.argv[3] || 5200));
 console.log("ok");

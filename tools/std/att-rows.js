@@ -9,18 +9,18 @@
   // 출결 줄 = 시간표 × 등록(예시 데이터 규칙 "출결·수업은 시간표×등록으로 그림", 대표 261211): 오늘 · 어제 그 요일에 도는 수업마다 그 날 수강 중인 학생이 한 줄씩.
   //   예시 상태: 오늘 수업이 둘 이상이면 마지막 수업 = 전부 미체크, 나머지 수업 = 출석 · 지각 · 결석이 섞이고 한 명은 미체크. 담당 강사가 '박도현'인 반은 내 반이 아님(수정 막힘 예시).
   attData0() {
-    const L = [], TT = this.ttL(), C = this.attCLS(), E = this.attEnr(), DN = ['일', '월', '화', '수', '목', '금', '토'], p2 = (n) => (n < 10 ? '0' : '') + n;
+    const L = [], TT = this.ttL(), E = this.attEnr(), DN = ['일', '월', '화', '수', '목', '금', '토'], p2 = (n) => (n < 10 ? '0' : '') + n;
     const hn = (t) => { const q = String(t || '0:0').split(':'); return +q[0] + (+q[1] || 0) / 60; }, PAT = ['출석', '결석', '지각', '출석', '출석', '출석'], MEMO = { '지각': '버스 늦음', '결석': '병결 연락 받음' };
     [0, -1].forEach((off) => {
       const d = new Date(); d.setDate(d.getDate() + off); const iso = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()), date = this.attDay(off), dn = DN[d.getDay()];
       const day = TT.filter((x) => x.cls && x.day === dn && !(x.from && x.from > iso) && !(x.to && x.to < iso) && (x.skip || []).indexOf(date) < 0).sort((x, y) => hn(x.s) - hn(y.s));
       day.forEach((x, li) => {
-        const name = this.clsNm(x.cls), s0 = hn(x.s), len = hn(x.e) - s0, tch = (C[x.cls] || [])[1] || '', mine = tch !== '박도현', last = off === 0 && day.length > 1 && li === day.length - 1, who = [];
-        E.forEach((r) => { if (r.f['클래스'] === x.cls && this.attOnDay(r.f, iso) && who.indexOf(r.f['학생']) < 0) who.push(r.f['학생']); });
+        const name = this.clsNm(x.cls), s0 = hn(x.s), len = hn(x.e) - s0, tch = this.clsTch(x.cls), mine = tch !== '박도현', last = off === 0 && day.length > 1 && li === day.length - 1, who = [];
+        E.forEach((r) => { if (r.f['클래스'] === x.cls && this.attOnDay(r.f, iso, r.pz) && who.indexOf(r.f['학생']) < 0) who.push(r.f['학생']); });
         const lesson = x.s + ' · ' + name, info = this.attStuInfo();
         const push = (nm, att, memo, mk) => L.push({ k0: date + '|' + name + '|' + nm, name: nm, school: (info[nm] || {}).school || '', grade: (info[nm] || {}).grade || this.attGrade(nm) || '', att: att || '', memo: memo || '', mk: !!mk, lesson: date.slice(5) + ' ' + lesson, date, tch, mine, s: s0, e: s0 + len });
         who.forEach((nm, i) => { const a = last || (off === 0 && i === who.length - 1 && who.length > 3) ? '' : PAT[i % PAT.length]; push(nm, a, MEMO[a] || '', false); });
-        if (off === 0 && li === 0) { const o = E.find((r) => r.f['클래스'] !== x.cls && this.attOnDay(r.f, iso) && who.indexOf(r.f['학생']) < 0); if (o) push(o.f['학생'], '', '12월 3일 결석분', true); }
+        if (off === 0 && li === 0) { const o = E.find((r) => r.f['클래스'] !== x.cls && this.attOnDay(r.f, iso, r.pz) && who.indexOf(r.f['학생']) < 0); if (o) push(o.f['학생'], '', '12월 3일 결석분', true); }
       });
     });
     return L;

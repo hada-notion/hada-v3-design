@@ -8,28 +8,28 @@
   SPEC() { return this._spec || (this._spec = {
     noun: '일정', unit: '개', tn: '일정', aside: { label: '일정 상세 서랍', tabs: ['정보', '기록', '같은 달'], em: (r, c, tab) => (tab === '같은 달' ? this.schEm(r) : null), head: (r) => ({ info: [r.kind, r.date + (r.end ? ' – ' + r.end : ''), r.st ? r.st + '–' + r.et : ''] }), blocks: (r, c, tab) => tab === '기록' ? this.schDocBlock(r) : ({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }) },   // 보조창 = 공용 틀(그림 없음)
     view: 3,   // 처음 보기 = 캘린더
-    cal: { '날짜': '날짜', '끝날': '끝 날', '시작': '시작', '끝': '끝', '일시': '일시', '종류': '종류', view: 2, views: ['월간', '주간'], ov: { who: '담당자', room: true }, top: { name: '학원 일정', c: ['#E4E8F7', '#2F3F8F', '#8C9BE0'] }, merge: [{ id: '상담', name: '상담', c: ['#D8F0EE', '#0F6B66'], go: '상담', menu: ['학생', '상담'] }, { id: '학사', name: '학교 학사', c: (this.optClr('보라') || ['#ECE3F8', '#5B3499']), go: '학교', menu: ['기준정보', '학교'] }, { id: '수업', name: '수업', c: (this.optClr('주황') || ['#FBE6D2', '#9A4A0A']), off: true, go: '시간표', menu: ['클래스', '시간표'] }, { id: '할일', name: '할 일', c: (this.optClr('분홍') || ['#FADCE8', '#A3265E']), off: true, go: '할 일', menu: ['운영', '할 일'] }, { id: '휴가', name: '직원 휴가', c: (this.optClr('갈색') || ['#EEE0DA', '#6B4A3A']), off: true, go: '근무/휴가', menu: ['직원', '근무/휴가'] }, { id: '등록', name: '수강 등록·종료', c: (this.optClr('초록') || ['#DDF1E3', '#1E6B3A']), off: true, go: '등록', menu: ['클래스', '등록'] }, { id: '문의', name: '신규 문의', c: (this.optClr('청록') || ['#D9F0EE', '#1B6B66']), off: true, go: '문의', menu: ['학생', '신규문의'] }] },   /* 캘린더: 날짜 칸(필수) · 끝 날(여러 날 = 막대) · 시작 · 끝(시간 칸) · 종류(범례) · 처음 모양 = 월간 */
+    cal: { '날짜': '날짜', '끝날': '끝 날', '시작': '시작', '끝': '끝', '일시': '일시', '종류': '종류', view: 2, views: ['월간', '주간'], ov: { who: '담당자', room: true }, top: { name: '학원 일정', c: ['#E4E8F7', '#2F3F8F', '#8C9BE0'] }, merge: [{ id: '상담', name: '상담', c: ['#D8F0EE', '#0F6B66'], go: '상담', menu: ['학생', '상담'] }, { id: '테스트', name: '테스트', c: (this.optClr('보라') || ['#EEE6F7', '#5B3A8C']), go: '테스트', menu: ['수업', '테스트'] }, { id: '학사', name: '학교 학사', c: (this.optClr('보라') || ['#ECE3F8', '#5B3499']), go: '학교', menu: ['시작하기', '학교'] }, { id: '수업', name: '수업', c: (this.optClr('주황') || ['#FBE6D2', '#9A4A0A']), off: true, go: '시간표', menu: ['클래스', '시간표'] }, { id: '할일', name: '할 일', c: (this.optClr('분홍') || ['#FADCE8', '#A3265E']), off: true, go: '할 일', menu: ['운영', '할 일'] }, { id: '휴가', name: '직원 휴가', c: (this.optClr('갈색') || ['#EEE0DA', '#6B4A3A']), off: true, go: '근무/휴가', menu: ['직원', '근무/휴가'] }, { id: '수강학생', name: '수강등록·종료', c: (this.optClr('초록') || ['#DDF1E3', '#1E6B3A']), off: true, go: '수강학생', menu: ['클래스','수강학생'] }, { id: '문의', name: '신규 문의', c: (this.optClr('초록') || ['#DDF0DD', '#2F6B2F']), off: true, go: '문의', menu: ['학생', '신규문의'] }] },   /* 캘린더: 날짜 칸(필수) · 끝 날(여러 날 = 막대) · 시작 · 끝(시간 칸) · 종류(범례) · 처음 모양 = 월간 */
     noAll: false, tabs: [],   /* 탭 없음(대표 261211 · 운영 기획서) — 전체 한 칸, 지난 일정은 달 넘기기 · 필터로(캘린더는 지난 일정도 같이 봄) */
     manual: { label: '일정 매뉴얼', at: [8, 1] },
     addTip: '일정 추가', mvText: '일정을 추가합니다', cardNote: '종류 색 표지 · 최소 폭을 지키며 열 수가 맞춰짐',
     rows: () => this.schData(),
     cover: (r) => this.kindC()[r.kind],   // 색 = 종류 색(캘린더 칩 · 카드 표지 · 범례)
     hooks: {
-      addRow: (init) => this.schAdd(init), newRow: () => ({ kind: '행사', date: this.schToday(), end: '', st: '', et: '', place: '', who: '', status: '다가오는' }),
+      addRow: (init) => this.schAdd(init), newRow: () => ({ kind: '학원 행사', date: this.schToday(), end: '', st: '', et: '', place: '', who: '', status: '다가오는' }),
       endNew: (st) => { if (st) this.setState(st); }, edBuild: (r) => this.schEdBuild(r), edCommit: () => this.schEdCommit(),
       GK: () => [], relList: () => [], srcList: () => [], nwSchool: () => {}, sibL2: () => [], sibPick: () => {},
-      amBkKd: () => false, bkOpen: () => this.flash('일정은 여러 개 한 번에 추가를 아직 쓰지 않습니다'), bkVals: () => {}, nwVals: () => ({})
+      amBkKd: () => false, bkOpen: () => this.flash('일정은 여러 개 한 번에 추가를 아직 쓰지 않습니다'), nwVals: () => ({})
     },
     print: { sens: /$^/, warn: '', sub: (d) => [d.kind, d.date, d.status], boxes: [['info', '기본 정보']],
       detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['종류', d.kind], ['날짜', d.date], ['끝 날', d.end], ['시간', d.st ? d.st + '–' + d.et : ''], ['장소', d.place], ['대상', d.who]].map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] },
     rowMenu: () => [],
     rowAct: () => {},
     cols: [
-      { name: '종류', type: 'sel', get: (r) => r.kind, key: 'kind', ph: '종류', opts: () => { const n = this.optNames('일정 종류'); return n.length ? n : ['행사', '휴원', '회의', '기타']; }, chip: (r) => this.kindC()[r.kind] },
+      { name: '종류', type: 'sel', get: (r) => r.kind, key: 'kind', ph: '종류', opts: () => { const n = this.optNames('일정 종류'); return (n.length ? n : ['학원 행사', '학원 휴원', '직원 회의', '할일']).filter((v) => v !== '상담' && v !== '테스트'); }, chip: (r) => this.kindC()[r.kind] },
       { name: '일시', type: 'date', get: (r) => this.schWhen(r), key: 'when', calOwn: true, ph: '예: 2026.12.12 14:00–15:30 · 여러 날 2026.12.07 – 12.11' },   /* 노션 날짜 속성 하나 = 시작 날 · 끝 날 · 시각(대표 261209) */
       { name: '장소', type: 'text', get: (r) => r.place, key: 'place', ph: '예: 본관 3층' },
       { name: '대상', type: 'text', get: (r) => r.who, key: 'who', ph: '예: 중등 전체' }],
-    icon: { '성격': '자동', '근거': '종류', '값표': { '행사': { '모양': 'flag' }, '휴원': { '모양': 'book' }, '회의': { '모양': 'pen' }, '기타': { '모양': 'cap' } } },   /* 아이콘 = 자동(종류 → 모양) */
+    icon: { '성격': '자동', '근거': '종류', '값표': { '학원 행사': { '모양': 'flag' }, '학원 휴원': { '모양': 'book' }, '직원 회의': { '모양': 'pen' }, '할일': { '모양': 'cap' }, '상담': { '모양': 'pen' }, '테스트': { '모양': 'book' } } },   /* 아이콘 = 자동(종류 → 모양) */
     chart: { x: '일시', split: '종류', unit: 2 },   /* 차트 보기 처음 값: 달별 일정 수 · 종류로 나눔 */
   list: { pre: '일시' },   /* 목록: 앞 칸 = 일시 */
     xcols: [   /* 표에 안 보이는 칸 — 캘린더가 읽고 씀(cal 명세 이름) */
@@ -44,8 +44,8 @@
     while ((m = re.exec(s))) { const y = m[1] || (D[0] ? D[0].slice(0, 4) : String(base && base.date ? base.date.slice(0, 4) : new Date().getFullYear())); let d = y + '.' + f2(m[2]) + '.' + f2(m[3]); if (!m[1] && D[0] && d < D[0]) d = (+y + 1) + d.slice(4); D.push(d); }
     if (!D.length) return null; const T = (s.match(/[0-9]{1,2}:[0-9]{2}/g) || []).map((x) => { const [h, mi] = x.split(':'); return f2(h) + ':' + mi; });
     return { date: D[0], end: D[1] && D[1] !== D[0] ? D[1] : '', st: T[0] || '', et: T[1] || '' }; }
-  kindC() { const o = { '행사': (this.optClr('파랑') || ['#E1EAFB', '#2349A3']), '휴원': (this.optClr('빨강') || ['#FBE4E1', '#B3382B']), '회의': (this.optClr('노랑') || ['#FBF0CC', '#7A5B00']), '기타': (this.optClr('기본') || ['#F4F3F0', '#4A4842']) }; this.optRows('일정 종류').forEach((x) => { const c = x.c && this.optClr(x.c); if (c) o[String(x.n)] = c; }); return o; }   /* 색 = 설정 › 옵션 '일정 종류'(값 원본 한 곳, 대표 261211) — 옵션이 비어 있으면 처음 값 */
-  kindNew(k, name) { const m = { '학원': '행사', '학사': '기타', '할 일': '기타', '수업': '기타' }, n = String(name || ''); if (['행사', '휴원', '회의', '기타'].includes(k)) return k; if (/휴원|휴무/.test(n)) return '휴원'; if (/회의/.test(n)) return '회의'; return m[k] || (k ? '기타' : k); }   /* 일정 종류 4값 이전(대표 261211): 학원 → 행사 · 학사/할 일/수업 → 기타(학사·수업은 출처로 겹쳐 봄), 이름에 휴원 · 회의가 있으면 그 종류 */
+  kindC() { const o = { '학원 행사': (this.optClr('파랑') || ['#E1EAFB', '#2349A3']), '학원 휴원': (this.optClr('빨강') || ['#FBE4E1', '#B3382B']), '직원 회의': (this.optClr('노랑') || ['#FBF0CC', '#7A5B00']), '할일': (this.optClr('기본') || ['#F4F3F0', '#4A4842']), '상담': (this.optClr('초록') || ['#E2F1E7', '#1E6B3A']), '테스트': (this.optClr('보라') || ['#EEE6F7', '#5B3A8C']) }; this.optRows('일정 종류').forEach((x) => { const c = x.c && this.optClr(x.c); if (c) o[String(x.n)] = c; }); return o; }   /* 색 = 설정 › 옵션 '일정 종류'(값 원본 한 곳, 대표 261211) — 옵션이 비어 있으면 처음 값. 값 = 서버 학원 일정 글자(대표 261212: 학원 행사 · 학원 휴원 · 직원 회의 · 할일 · 상담 · 테스트, '기타' 없음) */
+  kindNew(k, name) { const m = { '행사': '학원 행사', '학원': '학원 행사', '휴원': '학원 휴원', '회의': '직원 회의', '할 일': '할일', '기타': '할일', '학사': '학원 행사', '수업': '학원 행사' }, n = String(name || ''), A = ['학원 행사', '학원 휴원', '직원 회의', '할일', '상담', '테스트']; if (A.includes(k)) return k; if (/휴원|휴무/.test(n)) return '학원 휴원'; if (/회의/.test(n)) return '직원 회의'; return m[k] || (k ? '할일' : k); }   /* 옛 값(행사 · 휴원 · 회의 · 기타 · 학원 · 학사 · 할 일 · 수업) → 서버 6값. 학사 · 수업은 종류가 아니라 출처 표시(범례)로만 보임 */
   schToday() { const d = new Date(), f = (n) => (n < 10 ? '0' : '') + n; return d.getFullYear() + '.' + f(d.getMonth() + 1) + '.' + f(d.getDate()); }
   schData0() {
     return [

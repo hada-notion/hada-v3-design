@@ -1,0 +1,8 @@
+{
+ "note": "커리큘럼(라이브러리 › 커리큘럼) 화면 소스 = 값만. 코드 문자열 없음. 조립기 tools/std/build-std.cjs · 선언된 자리 tools/menus/parts/core/options.json · 명세 tools/db-specs.cjs 'curr'",
+ "spec": "curr",
+ "title": "@title — 표준 표 페이지",
+ "menu": "@m",
+ "slots": { "보조창-위": "none", "보조창-아래": "none", "표-일괄": "none" },
+ "domain": "plain"
+}

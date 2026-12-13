@@ -1,0 +1,5 @@
+  // ── 과정 = 교재 저장(lib)의 한 부분 보기: 읽기 · 쓰기 모두 lib 화면 저장 한 곳 ──
+  tbLx() { let raw = ''; try { raw = localStorage.getItem('hada-v3-screen-lib') || ''; } catch (e) { } if (this._tbRaw !== raw || !this._tbObj) { this._tbRaw = raw; this._tbObj = this.calLx('lib'); } return this._tbObj; }   /* 같은 저장이면 같은 값(그리기마다 새로 풀지 않음) */
+  tbRows() { if (!this._tbL) { this._tbL = 1; window.addEventListener('storage', (e) => { if (e.key === 'hada-v3-screen-lib') this.setState({ tbv: Date.now() }); }); } const X = this.tbLx(); if (this._tbRowsX !== X) { this._tbRowsX = X; this._tbRows = this.libDataX(X).filter((r) => r.bk === '프로그램'); } return this._tbRows; }
+  tbSet(LX) { try { const k = 'hada-v3-screen-lib', o = JSON.parse(localStorage.getItem(k) || '{}') || {}; o.v = o.v || 2; o.s = Object.assign({}, o.s || {}, { lx: LX }); localStorage.setItem(k, JSON.stringify(o)); this._tbRaw = null; } catch (e) { } }
+  setState(o, ...a) { if (o && o.lx !== undefined) this.tbSet(o.lx); return super.setState(o, ...a); }

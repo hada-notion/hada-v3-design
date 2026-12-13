@@ -1,0 +1,27 @@
+  // ── 홈 › 캘린더 덧붙임(대표 261212 "전체 공용 캘린더, 보기 전용 — 사실상 이전 운영 일정 캘린더를 그대로 넘겨받음") ──
+  //   바탕 = 운영 › 운영일정(SchedStd = ops/sched-block.js)과 같은 캘린더 · 합치기(cal.merge) 한 벌. 이 화면은 보기만: 추가 · 수정 · 삭제 · 끌기 · 빈 곳 추가 없음(perm 불가 · noAdd · cal.move false).
+  //   일정 줄은 운영일정의 저장(hada-v3-screen-cal)을 읽기만 함. 다른 출처(수업 · 상담 · 시험 · 학사일정 · 근무 · 할 일 · 휴가 · 문의)는 어댑터 calSrc_*(공용 cal-lib)가 줌. 누르면 안내창 → 원래 메뉴로 가는 단추.
+  schData() {   /* 운영일정 저장을 읽기만 함(이 화면에서는 줄을 만들 · 고치지 않으므로 이 화면 자기 저장은 쓰지 않음) */
+    const X = this.calLx('cal') || {}, del = X.del || {}, ED = X.ed || {}, D = this.schData0(), T = this.schToday();
+    (X.add || []).forEach((a) => D.push(Object.assign({}, a))); this.dupFix(D, X);
+    return D.filter((r) => !this.isDel(r, del)).map((r) => { const o = ED[this.rowKey(r)], x = o ? Object.assign({}, r, o) : r; return Object.assign({}, x, { kind: this.kindNew(x.kind, x.name), status: (x.end || x.date || T) < T ? '지난' : '다가오는' }); });
+  }
+  hcMerge() {
+    const C = (n, f) => this.optClr(n) || f, why = '홈 캘린더는 보기만 합니다';
+    return [
+      { id: '수업', name: '수업', c: C('주황', ['#FBE6D2', '#9A4A0A']), go: '수업', menu: ['수업', '수업'] },
+      { id: '상담', name: '상담', c: ['#D8F0EE', '#0F6B66'], go: '상담', menu: ['학생', '상담'] },
+      { id: '테스트', name: '테스트', c: C('보라', ['#EEE6F7', '#5B3A8C']), go: '테스트', menu: ['수업', '테스트'] },
+      { id: '시험', name: '시험', c: C('빨강', ['#FBE3E0', '#9B2C20']), go: '시험성적', menu: ['학교', '시험성적'] },
+      { id: '학사일정', name: '학사일정', c: C('보라', ['#ECE3F8', '#5B3499']), go: '학사일정', menu: ['학교', '학사일정'] },
+      { id: '할일', name: '할 일', c: C('분홍', ['#FADCE8', '#A3265E']), off: true, go: '할 일', menu: ['운영', '할 일'] },
+      { id: '근무', name: '직원 근무', c: C('파랑', ['#E1EAFB', '#2349A3']), off: true, go: '근무일정', menu: ['직원', '근무일정'] },
+      { id: '휴가', name: '직원 휴가', c: C('갈색', ['#EEE0DA', '#6B4A3A']), off: true, go: '휴가', menu: ['직원', '휴가'] },
+      { id: '문의', name: '신규 문의', c: C('초록', ['#DDF0DD', '#2F6B2F']), off: true, go: '신규문의', menu: ['학생', '신규문의'] }];
+  }
+  SPEC() { if (this._spH) return this._spH; const s = this.SPEC0(), why = '홈 캘린더는 보기만 합니다 — 일정은 운영 › 운영일정에서 추가하고 수정합니다', go = { label: '운영일정으로 가기', menu: ['운영', '운영일정'] };
+    s.perm = { make: { v: '불가', why, go }, edit: { v: '불가', why, go }, trash: { v: '불가', why, go }, trashKind: 'none' };
+    s.noAdd = why; s.addTip = ''; s.mvText = '';
+    s.cal = Object.assign({}, s.cal, { move: false, view: 2, views: ['월간', '주간'], top: { name: '운영일정', c: ['#E4E8F7', '#2F3F8F', '#8C9BE0'] }, merge: this.hcMerge() });
+    s.manual = null; s.rowMenu = () => []; s.rowAct = () => {};
+    return (this._spH = s); }
