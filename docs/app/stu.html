@@ -959,9 +959,9 @@ function hopTo(id,part){if(!SR.getElementById(id).offsetParent)return;npart=part
 SR.addEventListener('keydown',function(e){var a=SR.activeElement,id=a&&a.id;if(IDS.indexOf(id)<0)return;
   if(e.key==='Enter'&&e.shiftKey){e.preventDefault();e.stopImmediatePropagation();a.dispatchEvent(new Event('change'));delete a.dataset.d;flipOne(id);return}   /* Shift+Enter: 시작만 있으면 종료로, 종료만 있으면 시작으로 */
   if(e.key==='Delete'&&e.shiftKey){e.preventDefault();e.stopImmediatePropagation();delete a.dataset.d;clearRow(id==='i1'||id==='t1'?1:2);return}   /* Shift+Delete: 그 줄(날짜+시각) 비우기 */
-  if(!nav){if(e.key==='Escape'&&st.open){e.preventDefault();e.stopImmediatePropagation();var tp=st.tpart;a.dispatchEvent(new Event('change'));setOpen(false);setNav(true,id);npart=tp==='m'?'m':'h';showPart(a);setTimeout(function(){if(nav&&SR.activeElement===a)showPart(a)},0)}return}
+  if(!nav){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();var tp=st.tpart;a.dispatchEvent(new Event('change'));setOpen(false);setNav(true,id);npart=tp==='m'?'m':'h';showPart(a);setTimeout(function(){if(nav&&SR.activeElement===a)showPart(a)},0)}return}
   var T={ArrowDown:{i1:'i2',t1:'t2'},ArrowUp:{i2:'i1',t2:'t1'},ArrowRight:{i1:'t1',i2:'t2'},ArrowLeft:{t1:'i1',t2:'i2'},Tab:null};
-  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();setNav(false);a.blur();setOpen(false);done('cancel')}
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();setNav(false);a.blur();setOpen(false);done('cancel');if(window.hadaFieldEsc2)window.hadaFieldEsc2(host)}   /* 선택 모드 Esc = 나감(대표 261213 '한번 선택, 두번 닫기'): 값은 그대로 두고, 보조창 안 칸이면 화면(field-lib fkRangeEsc2)이 이어서 보조창을 닫음 */
   else if(e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();var pp=npart;setNav(false);a.blur();a.focus();if(id.charAt(0)==='t')setTimeout(function(){if(SR.activeElement!==a)return;st.tpart=pp;renderPop();selPart(a)},0)}   /* 다시 입력: 시각이면 보던 시/분 그대로 */
   else if(/^[0-9]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){setNav(false);a.blur();a.focus();a.select()}   /* 선택 모드에서 숫자 = 바로 입력 모드로 바꿔 그 칸을 덮어씀(keydown을 막지 않아 숫자가 그대로 들어감) */
   else if(e.key==='Backspace'){e.preventDefault();e.stopImmediatePropagation();a.value='';delete a.dataset.d;a.dispatchEvent(new Event('change'))}   /* 선택 모드 Backspace: 그 칸 비우기 */
@@ -976,6 +976,7 @@ IDS.forEach(function(id){SR.getElementById(id).addEventListener('mousedown',func
 document.addEventListener('mousedown',function(e){if(e.composedPath().indexOf(host)>=0)return;if(st.open)setOpen(false);setNav(false)});   /* 부품 밖을 누르면 닫힘 */
 SR.addEventListener('keydown',function(e){if(e.key==='Escape'&&st.open)setOpen(false)});
       host._st = st;
+      host._nav = () => nav;   /* 선택 모드인가(화면의 공통 키보드가 Esc를 가를 때 읽음) */
       host.addEventListener('keydown', (e) => { e.stopPropagation(); });   /* 입력 중인 키는 바깥(표 키 처리 등)으로 안 나감 */
       host.addEventListener('focusout', () => { setTimeout(() => { if (!SR.activeElement && !host.matches(':focus-within')) done('blur'); }, 0); });
       if (host.hasAttribute('autofocus')) setTimeout(() => { const f = SR.getElementById('i1'); if (f && f.offsetParent) { f.focus(); f.select(); } }, 0);
@@ -3112,6 +3113,100 @@ class Component extends DCLogic {
       ckOn: ck, ckV: ck && yes(val), ckTog: (e) => { if (e && e.preventDefault) e.preventDefault(); o.set(q.id, yes(val) ? '' : '1'); }, muOn: mu, mu: MU, mode: mn ? 'numeric' : 'text',
       chg: (e) => { const t = e && e.target ? (ck ? (e.target.checked ? '1' : '') : e.target.value) : ''; o.set(q.id, mn ? String(t).replace(/[^0-9]/g, '') : t); } };
   }
+  // ── 보조창 칸 공통 키보드(대표 261213 "한번 선택, 두번 닫기로 모두 적용", 규칙 6-3 A1~A7 · 5-9) — 글 · 선택 · 칩 · 날짜 칸 모두 같은 몸짓 한 벌, 칸마다 따로 짜지 않음 ──
+  //   입력 모드 = 칸에 커서 · 날짜 보드(값 목록은 안쪽 겹 — Esc 1번은 목록만 닫음, 5-9) / 선택 모드 = 칸에 파란 틀(입력 틀과 같음, 커서만 없음 · 값 그대로). Esc 1번 = 입력 → 선택(값 유지), 선택에서 Esc = 보조창 닫기(규칙 5-9 '칸 고름은 겹 아님').
+  //   안쪽 겹(확인 창 · 값 목록 · 달력 · 칸 편집)이 떠 있으면 그 겹이 먼저 닫힘 — 여기는 안 건드림. 선택 모드 몸짓: ↑↓←→ · Tab = 줄 옮김 · Enter = 다시 입력 · Backspace · Delete = 비우기 · 글자 · 숫자 = 바로 입력으로 덮어씀(A3).
+  //   fkArm(): 보조창 그릴 때(asideMake) 한 번 켬(문서 keydown 앞단 한 개) · fkSlots(): 보조창 안 칸(줄 · 새 줄 폼 입력) 순서 목록 · fkApply(): 선택 틀 표시(data-fksel, 날짜 칸 선택 틀과 같은 색 · 크기) · fkRangeEsc2(host): 날짜 칸(hada-range) 선택 모드의 둘째 Esc
+  fkArm() {
+    if (this._fk || typeof document === 'undefined' || !document.addEventListener) return;
+    this._fk = (e) => this.fkKey(e);
+    document.addEventListener('keydown', this._fk, true);
+    document.addEventListener('pointerdown', () => { if (this._fkSel) { this._fkSel = null; this.fkApply(); } }, true);   /* 어디든 누르면 선택 모드 끝(누른 칸이 새로 입력 · 고름을 정함) */
+    document.addEventListener('range-done', (e) => { const d = e && e.detail, h = e && e.target; if (!d || d.kind !== 'enter' || !h || !h.closest) return; const rw = h.closest('aside[data-aside] [data-ierow]'); if (!rw || (h.getAttribute('notime') !== '1' && d.part !== 't')) return; const id = rw.dataset.ierow;   /* A1 날짜 칸 Enter(마지막 부분) = 완료 + 선택 모드 */
+      setTimeout(() => { if (this.state.ie === id) this.fkToSel(id, h); }, 60); });
+    if (typeof window !== 'undefined') window.hadaFieldEsc2 = (host) => this.fkRangeEsc2(host);
+    if (!document.getElementById('fk-style')) { const st = document.createElement('style'); st.id = 'fk-style';
+      st.textContent = '[data-fksel="1"]{border-color:var(--강조, #2F4FA8) !important;box-shadow:0 0 0 3px var(--강조-연한바탕, #E8EDF8) !important;background:var(--강조-연한바탕, #E8EDF8) !important;caret-color:transparent;outline:0 !important}.ier[data-fksel="1"]{border-radius:8px;box-shadow:inset 0 0 0 1px var(--강조, #2F4FA8),0 0 0 3px var(--강조-연한바탕, #E8EDF8) !important}aside input::placeholder{color:#6B6962}aside [data-ierow] [style*="#A3A099" i]{color:#6B6962 !important}';   /* A7: 빈 값 안내 = 회색-6 · 선택 틀 = 강조(학원 색 따라감). [style*="#A3A099"] 덮기 규칙 = 메뉴가 stu 값 줄 인라인색을 이름으로 바꾸면 지울 규칙 */
+      document.head.appendChild(st); }
+  }
+  fkSlots() {
+    const A = typeof document !== 'undefined' ? document.querySelector('aside[data-aside]') : null; if (!A) return [];
+    const vis = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+    const out = [];
+    A.querySelectorAll('[data-ierow]').forEach((row) => { if (!vis(row) || row.closest('[role=tablist],[role=menu],[role=dialog]')) return; const cs = getComputedStyle(row); if (cs.cursor !== 'pointer' && !row.querySelector('input,button[data-dd],hada-range')) return; out.push({ key: 'r:' + row.dataset.ierow, el: row, id: row.dataset.ierow, row }); });
+    let n = 0; A.querySelectorAll('[data-nw] input.nwi:not([data-ddq]):not([type=checkbox]),[data-nw] input.nwn,[data-nw] textarea,[data-nw] button[data-dd],[data-nw] hada-range,[data-nw] [role=group]').forEach((el) => { if (!vis(el) || el.closest('[data-ierow]')) return; out.push({ key: 'n:' + (n++), el, id: null, row: null }); });
+    return out.sort((a, b) => (a.el.compareDocumentPosition(b.el) & 4 ? -1 : 1));
+  }
+  fkApply() {
+    if (typeof document === 'undefined') return;
+    document.querySelectorAll('[data-fksel]').forEach((n) => n.removeAttribute('data-fksel'));
+    if (!this._fkSel) return;
+    if (this.state.ie || this.state.aside === false || this.state.none) { this._fkSel = null; return; }
+    const s = this.fkSlots().find((x) => x.key === this._fkSel); if (!s) { this._fkSel = null; return; }
+    s.el.setAttribute('data-fksel', '1'); if (s.el.scrollIntoView) s.el.scrollIntoView({ block: 'nearest' });
+  }
+  fkInput(slot) { return slot.row ? slot.row.querySelector('input:not([type=checkbox]),textarea,[data-iein]') : (slot.el.matches('input,textarea') ? slot.el : null); }
+  fkType(el, text) { if (!el) return; el.focus(); if (el.select) el.select(); const set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value'); if (set && set.set) set.set.call(el, text); else el.value = text; el.dispatchEvent(new Event('input', { bubbles: true })); if (el.setSelectionRange) el.setSelectionRange(text.length, text.length); }
+  fkOpen(slot, text) {
+    this._fkBuf = text == null ? null : text;   /* 입력창이 뜨기 전에 이어 친 글자도 놓치지 않게 모음 */   /* Enter = 다시 입력(A1) · 글자 = 덮어씀(A3) · 빈 날짜 · 시각 칸은 보드가 합리적 값을 채움(A5) */
+    this._fkSel = null; this.fkApply();
+    if (slot.row) slot.row.click(); else if (slot.el.tagName === 'HADA-RANGE') { const i = slot.el.shadowRoot && slot.el.shadowRoot.getElementById('i1'); if (i) i.focus(); } else if (slot.el.getAttribute && slot.el.getAttribute('role') === 'group') { const c = slot.el.querySelector('button.nwc'); if (c) c.focus(); } else slot.el.focus();
+    let n = 0; const go = () => {
+      const rg = slot.row ? slot.row.querySelector('hada-range') || document.querySelector('hada-range[data-cerg]') : (slot.el.tagName === 'HADA-RANGE' ? slot.el : null), el = rg ? null : this.fkInput(slot) || document.querySelector('input[data-ce]:not([data-ddq])');
+      if (rg && rg.shadowRoot) { const i1 = rg.shadowRoot.getElementById('i1'); if (!i1 || !i1.offsetParent) { if (n++ < 12) setTimeout(go, 40); return; } i1.focus();
+        if (text != null && /^[0-9]$/.test(text)) { const tx = this._fkBuf != null ? this._fkBuf : text; this._fkBuf = null; i1.select(); this.fkType(i1, tx); } else if (text == null && !i1.value) i1.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, composed: true, cancelable: true })); return; }
+      if (!el && n++ < 12) { setTimeout(go, 40); return; }
+      const tx = this._fkBuf != null ? this._fkBuf : text; this._fkBuf = null;
+      if (el && tx != null) this.fkType(el, tx); else if (el) { el.focus(); if (el.select) el.select(); };
+      if (tx != null && !el) { const q = document.querySelector('input[data-ddq]'); if (q) this.fkType(q, tx); }
+    }; setTimeout(go, 30);
+  }
+  fkClear(slot) {   /* Backspace · Delete = 선택한 칸 비우기(A2) */
+    if (slot.row && slot.id) { this.ieGo(slot.id); this.nwSet(slot.id, ''); this.ieCommit(); } else if (slot.el.matches && slot.el.matches('input,textarea')) this.fkType(slot.el, ''), slot.el.blur();
+    else if (slot.el.tagName === 'HADA-RANGE' && slot.el.shadowRoot) { const i = slot.el.shadowRoot.getElementById('i1'); if (i) { i.value = ''; i.dispatchEvent(new Event('change')); } }
+    this._fkSel = slot.key; setTimeout(() => this.fkApply(), 0);
+  }
+  fkLayer() { const S = this.state; return !!(document.querySelector('[data-ddpop],[data-cal]') || (S.ce && !S.ce.ghost) || S.pop || S.mm || S.fm || S.scMenu || S.prOpen || S.help || S.bell || S.search || S.am || S.emDr); }
+  fkToSel(id, el) {   /* 입력 → 선택(값 유지): 친 글은 그대로 저장 · 값 목록은 닫힌 채 · 커서 뺌 */
+    const S = this.state; if (S.ie && this.ieCommit && this.ieCommit() === false) return;
+    if (el && el.blur) el.blur(); if (document.activeElement && document.activeElement.blur && document.activeElement !== document.body) document.activeElement.blur();
+    const slots = this.fkSlots(), s = id ? slots.find((x) => x.id === id) : slots.find((x) => x.el === el || x.el.contains(el));
+    this._fkSel = s ? s.key : null; setTimeout(() => this.fkApply(), 0); this.fkApply();
+  }
+  fkRangeEsc2(host) {   /* 날짜 칸 선택 모드의 둘째 Esc = 보조창 닫기(옛 '편집 취소'는 그 칸 값을 그대로 두는 것까지만 하고 이어 닫음) */
+    const A = typeof document !== 'undefined' ? document.querySelector('aside[data-aside]') : null; if (!A || this.state.aside === false) return;
+    const r = host && host.getBoundingClientRect ? host.getBoundingClientRect() : null, R = A.getBoundingClientRect();
+    if (!(host.closest && host.closest('aside[data-aside]')) && !(r && r.left + r.width / 2 >= R.left && r.left + r.width / 2 <= R.right && r.top + r.height / 2 >= R.top && r.top + r.height / 2 <= R.bottom)) return;
+    setTimeout(() => { if (this.state.aside === false) return; if (this.state.ie && this.ieCommit) this.ieCommit(); this.HK().endNew({ aside: false }); }, 0);
+  }
+  fkKey(e) {
+    const K = e && e.key, S = this.state; if (!K || e.isComposing || e.keyCode === 229) return;
+    if (S.aside === false || S.none || S.cm || (S.wz && !S.wz.hide)) { if (this._fkSel) { this._fkSel = null; this.fkApply(); } return; }
+    const A = document.querySelector('aside[data-aside]'); if (!A) return;
+    const t = e.target, mod = e.ctrlKey || e.metaKey || e.altKey, inA = !!(t && t.closest && t.closest('aside[data-aside]'));
+    const ctl = inA && t.closest ? t.closest('input,textarea,select,button[data-dd],button.nwc,hada-range') : null;
+    if (this._fkBuf != null && K.length === 1 && !mod && !ctl) { e.preventDefault(); e.stopImmediatePropagation(); this._fkBuf += K; return; }
+    if (this.fkLayer()) return;   /* 안쪽 겹이 먼저(5-9) */
+    if (ctl && !this._fkSel) {   // ── 입력 모드 ──
+      if (K === 'Enter' && !mod && !e.shiftKey && ctl.tagName !== 'HADA-RANGE' && ctl.tagName !== 'TEXTAREA' && !ctl.hasAttribute('data-ddq') && !ctl.closest('[role=dialog]')) { const rw = ctl.closest('[data-ierow]'), id0 = rw && rw.dataset.ierow; if (id0) setTimeout(() => { if (this.state.ie !== id0 && this.state.aside !== false) { this._fkSel = 'r:' + id0; this.fkApply(); } }, 80); return; }   /* A1 Enter = 완료(저장은 기존 칸 몫) + 선택 모드 */
+      if (K !== 'Escape' || mod || e.shiftKey) return;
+      if (ctl.tagName === 'HADA-RANGE') return;   /* 날짜 칸은 제 안에서 Esc 1번 = 선택 모드, 둘째 Esc = fkRangeEsc2 */
+      if (ctl.closest('[role=dialog]') || ctl.hasAttribute('data-ddq')) return;
+      const row = ctl.closest('[data-ierow]'); e.preventDefault(); e.stopImmediatePropagation(); this.fkToSel(row ? row.dataset.ierow : null, ctl); return;
+    }
+    if (!this._fkSel) return;
+    // ── 선택 모드 ──
+    if (ctl) { this._fkSel = null; this.fkApply(); return; }   /* 커서가 칸에 있으면 입력 모드 */
+    if (K === 'Escape') { this._fkSel = null; this.fkApply(); return; }   /* 선택 모드 Esc = 닫기: 아래 표 키 처리(_kd)가 보조창을 닫음 */
+    const slots = this.fkSlots(), i = slots.findIndex((x) => x.key === this._fkSel), cur = slots[i]; if (!cur) { this._fkSel = null; this.fkApply(); return; }
+    const stop = () => { e.preventDefault(); e.stopImmediatePropagation(); }, go = (k) => { stop(); this._fkSel = slots[k].key; this.fkApply(); };
+    if (!mod && !e.shiftKey && (K === 'ArrowDown' || K === 'ArrowRight')) { if (i + 1 < slots.length) go(i + 1); else stop(); return; }
+    if (!mod && !e.shiftKey && (K === 'ArrowUp' || K === 'ArrowLeft')) { if (i > 0) go(i - 1); else stop(); return; }
+    if (K === 'Tab' && !mod) { const k = i + (e.shiftKey ? -1 : 1); if (k >= 0 && k < slots.length) go(k); else { this._fkSel = null; this.fkApply(); } return; }
+    if (K === 'Enter' && !mod && !e.shiftKey) { stop(); this.fkOpen(cur); return; }
+    if ((K === 'Backspace' || K === 'Delete') && !mod) { stop(); this.fkClear(cur); return; }
+    if (K.length === 1 && !mod) { stop(); this.fkOpen(cur, K); return; }
+  }
   // ●입력칸
   // 구역 보기(P11, 261212): 명세 sections: [{kind:'text'|'read'|'group'|'table', id, t, …}] — 선언한 순서대로 위→아래. table = 이 화면 표 자리(표 위 구역만 그림, 표는 마지막). 쓰는법 → 보조창-단추줄-확인창-쓰는법 4장.
   secVals(isChart) {
@@ -4221,6 +4316,7 @@ class Component extends DCLogic {
     const B0 = H.badge !== undefined ? H.badge : (st && ink0 ? { t: st, ink: ink0, bg: ink0 + '1F', tip: '' } : null), Bs = this.SPEC().stDot && B0 && B0.t && !B0.isC ? this.dotForm(this.statusChip(B0.t)) : null, B1 = Bs ? { t: B0.t, dot: Bs.cdot, ink: Bs.cink || '#1F1E1B', bg: 'transparent', tip: B0.tip || '' } : B0 && B0.isC && B0.cdot && !B0.t ? { t: B0.text, dot: B0.cdot, ink: B0.cink || '#1F1E1B', bg: 'transparent', tip: B0.tip || '' } : B0;   /* 배지 값이 점 꼴(valMake('dot') = { isC, text, cdot, cink })이면 바탕 없는 점 + 글자, 옛 칩 꼴({ t, bg, ink })이면 칩 */
     const bcN = this.statusBadgeCol(), bK = B1 && bcN ? this.optCS()[this.optKey(bcN, B1.t)] : undefined, bP = bK !== undefined ? this.OPTPAL().find((x) => x[0] === bK) : null, B = bP && !B1.dot ? Object.assign({}, B1, { bg: bP[2], ink: bP[3] }) : B1;   /* 상태 배지 색 = ⋯ 로 고른 색이 먼저(대표 261212) */
     const te = isNw ? null : (H.edit || this.ttlEd()), nw = isNw ? (H.nw || {}) : null, tabs = (typeof A.tabs === 'function' ? A.tabs(r, c) : A.tabs) || [], ti = Math.min(c.dtab || 0, Math.max(tabs.length - 1, 0));   /* 탭이 함수면 보기에 따라(피드 보기 = 기록 탭 없음, 대표 261210) */
+    if (this.fkArm && typeof setTimeout !== 'undefined') { this.fkArm(); setTimeout(() => this.fkApply(), 0); }   /* 보조창 칸 공통 키보드(field-lib fk*, 대표 261213 '한번 선택, 두번 닫기') */
     this._dtabs = tabs.slice(); if (c.S.dtabL !== undefined) { const L0 = c.S.dtabL, k0 = tabs.indexOf(L0); setTimeout(() => { if (this.state.dtabL === L0) this.setState({ dtab: k0 >= 0 ? k0 : 0, dtabL: undefined }); }, 0); }
     v.em = this.embedVals(!isNw && sel0 ? (A.em ? A.em(r, c, tabs[ti]) || null : null) || (A.embed ? this.embedDecl(A.embed[tabs[ti]], r) : null) : null, c); v.rc = v.em.rc || { on: false };   // 끼워 넣는 보기(대시보드 카드와 같은 명세 꼴) · 기록 부품 값(명세 em.rec → 틀 아래 ▼부품:rec-list)
     const K = this.asDeclBlocks(A, r, c, tabs[ti], isNw, v.em.on, sel0, tabs[0]), DC = K.doc || null, I = K.img || null, D = (I && I.drop) || {}, Fo = isNw && A.foot ? A.foot(c) || null : null, no = () => {};
@@ -4336,7 +4432,7 @@ class Component extends DCLogic {
       if (inl && this._inFoc !== x.id && typeof requestAnimationFrame !== 'undefined' && typeof document !== 'undefined') { this._inFoc = x.id; requestAnimationFrame(() => { const el = document.querySelector('[data-iein]'); if (el) { el.focus(); const ii = this._grAct && this._grAct.init; if (el.type === 'time') { /* 시각 칸: 선택 없음 */ } else if (el.select && !ii) el.select(); else if (el.setSelectionRange) { const n = String(el.value).length; el.setSelectionRange(n, n); } } }); } else if (!inl && this._inFoc === x.id) this._inFoc = null;
       const cN = (x.id != null && this.lnkCol(r0, x.id)) || x.k, cC = (this.COLS() || []).concat(this.SPEC().cols || []).find((c) => c.name === cN), cg = x.v && cC && cC.chip && sel0 ? cC.chip(r0, x.v) : (x.v && cC && cC.type === 'sel' && !cC.badge && !this.refColQ(cC) && !!cC.get && !this.stuColQ(cN) && !cC.staff && !cC.person && !/^(작성자|담당|담당자|담당 강사|강사|직원|발송자|쓴 사람|보낸 사람)$/.test(cN || '') && x.id != null ? (this.optCur(cN, x.v) || this.optChip(cN, x.v, null) || ['#EFEEEB', '#4A4842']) : false), cgOn = !!(x.v && cC && ((cC.chip && sel0) || (cg !== false))) && cg !== false, pp = x.v && this.staffCol(cN) ? this.valMake('av', x.v, 22).pp.map((p) => Object.assign(p, { mOn: true, more: (e) => this.asOmOpen('사람', p.t, [p.bg, p.ink], e) })) : (x.v && cC && cC.clsChip && cC.type === 'msel' ? this.valMake('msel', cC.opts ? cC.opts(r0) : [], cC.get ? cC.get(r0) : []).chips.map((m) => ({ t: m.t, bg: m.ink, ink: m.ink, sz: 10, fs: 0, ini: '', bgi: 'none', mOn: false, more: () => {} })) : []);   /* 클래스 연결 칸(clsChip) = 클래스 색 점 + 이름을 칸 값 수만큼(대표 261212) */   /* 표 칸과 같은 모양(대표 261211): 칩 칸 = 같은 색 칩 · 직원 칸 = 아바타 + 이름 */
       if (on && !(S.ce && !S.ce.ghost) && x.id != null && typeof document !== 'undefined') { const hk = this.rowKey(r0) + '|' + x.id; if (this._hiK !== hk) { this._hiK = hk; setTimeout(() => { const el = document.querySelector('.ier[data-ierow="' + x.id + '"]'); if (el && el.dataset.hi === '2') el.dataset.hi = '3'; }, 1200); } }   /* 셀을 고르면 같은 속성 줄이 켜졌다(2) 1.2초 뒤 꺼짐(3) — 대표 261211 */
-      return { id: x.id, k: x.k, v: pp.length ? '' : (x.v ? ((this.stuColQ(x.k) || x.id === 'stuT') && this.stuSplit ? this.stuSplit(x.v).name : x.v) : (x.btn ? '' : '비어 있음')), pp, vS: cgOn ? 'display:inline-block;box-sizing:border-box;height:24px;margin:-1px 0;padding:0 8px;border-radius:6px;font-size:12px;font-weight:500;line-height:24px;vertical-align:top;background:' + (cg || ['#EFEEEB'])[0] + ';color:' + (cg || [0, '#6B6962'])[1] : 'display:inline-block;max-width:100%;min-width:0;vertical-align:top;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', sub: x.sub || (x.v && (this.stuColQ(x.k) || x.id === 'stuT') ? this.stuMeta(x.v) : ''), omOn: !!cgOn && !!x.v, om: (e) => { if (e) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); } const R = e && e.currentTarget && e.currentTarget.getBoundingClientRect ? e.currentTarget.getBoundingClientRect() : { left: 300, bottom: 200 }; const vw = typeof window !== 'undefined' ? window.innerWidth : 1200, vh = typeof window !== 'undefined' ? window.innerHeight : 800; this.optMArm(); this.setState({ optM: { a: x.k, x: x.v, as: true, cc: cg || null, X: Math.max(8, Math.min(vw - 208, R.left - 90)), Y: Math.max(8, Math.min(vh - 380, R.bottom + 4)) } }); },   /* 보조창 ⋯ = 표와 같은 색 메뉴(데이터 색 있으면 없음, 대표 261211) */   /* 학생 = 이름 뒤 학교 · 학년(대표 261211) */ ink: x.v ? '#1F1E1B' : '#A3A099', lkS: 'outline:0', view: !inl, inOn: inl, inV: inl ? String(((S.ed || {})[x.id]) ?? '') : '', inKey: (ev) => { const k = ev && ev.key; if (k === 'Enter') { if (ev.preventDefault) ev.preventDefault(); this.asInSave(x.id, ev.target.value); } else if (k === 'Escape') { if (ev.preventDefault) ev.preventDefault(); this._inFoc = null; this.ieAwayOff && this.ieAwayOff(); this.setState({ ie: null, ed: null }); } }, inBlur: (ev) => this.asInSave(x.id, ev && ev.target ? ev.target.value : ''), act: false, actS: '0', hiS: on ? (S.ce && !S.ce.ghost ? '1' : '2') : '0', fl: [], cur: 'pointer', lpt: '0', tip: '눌러서 수정',
+      return { id: x.id, k: x.k, v: pp.length ? '' : (x.v ? ((this.stuColQ(x.k) || x.id === 'stuT') && this.stuSplit ? this.stuSplit(x.v).name : x.v) : (x.btn ? '' : '비어 있음')), pp, vS: cgOn ? 'display:inline-block;box-sizing:border-box;height:24px;margin:-1px 0;padding:0 8px;border-radius:6px;font-size:12px;font-weight:500;line-height:24px;vertical-align:top;background:' + (cg || ['#EFEEEB'])[0] + ';color:' + (cg || [0, '#6B6962'])[1] : 'display:inline-block;max-width:100%;min-width:0;vertical-align:top;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', sub: x.sub || (x.v && (this.stuColQ(x.k) || x.id === 'stuT') ? this.stuMeta(x.v) : ''), omOn: !!cgOn && !!x.v, om: (e) => { if (e) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); } const R = e && e.currentTarget && e.currentTarget.getBoundingClientRect ? e.currentTarget.getBoundingClientRect() : { left: 300, bottom: 200 }; const vw = typeof window !== 'undefined' ? window.innerWidth : 1200, vh = typeof window !== 'undefined' ? window.innerHeight : 800; this.optMArm(); this.setState({ optM: { a: x.k, x: x.v, as: true, cc: cg || null, X: Math.max(8, Math.min(vw - 208, R.left - 90)), Y: Math.max(8, Math.min(vh - 380, R.bottom + 4)) } }); },   /* 보조창 ⋯ = 표와 같은 색 메뉴(데이터 색 있으면 없음, 대표 261211) */   /* 학생 = 이름 뒤 학교 · 학년(대표 261211) */ ink: x.v ? '#1F1E1B' : '#6B6962', lkS: 'outline:0', view: !inl, inOn: inl, inV: inl ? String(((S.ed || {})[x.id]) ?? '') : '', inKey: (ev) => { const k = ev && ev.key; if (k === 'Enter') { if (ev.preventDefault) ev.preventDefault(); this.asInSave(x.id, ev.target.value); } else if (k === 'Escape') { if (ev.preventDefault) ev.preventDefault(); this._inFoc = null; this.ieAwayOff && this.ieAwayOff(); this.setState({ ie: null, ed: null }); } }, inBlur: (ev) => this.asInSave(x.id, ev && ev.target ? ev.target.value : ''), act: false, actS: '0', hiS: on ? (S.ce && !S.ce.ghost ? '1' : '2') : '0', fl: [], cur: 'pointer', lpt: '0', tip: '눌러서 수정',
         hlpOn: !!x.help, hlpT: x.help || '', hlpO: hp ? '1' : '0', hlpX: hp ? 'true' : 'false', hlpTog: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); this.hlpTog(x.id); },
         errOn: false, errT: '', hdOn: false, hdP: 'false', hdBg: '', hdX: '0', hdSub: '', hdTog: () => {}, go: x.go || (() => this.ieGo(x.id)), btnOn: !!x.btn, btnT: x.btn ? x.btn.t : '', btnGo: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); if (x.btn) x.btn.go(); } }; }) }));
   }

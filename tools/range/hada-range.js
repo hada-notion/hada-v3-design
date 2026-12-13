@@ -295,9 +295,9 @@ function hopTo(id,part){if(!SR.getElementById(id).offsetParent)return;npart=part
 SR.addEventListener('keydown',function(e){var a=SR.activeElement,id=a&&a.id;if(IDS.indexOf(id)<0)return;
   if(e.key==='Enter'&&e.shiftKey){e.preventDefault();e.stopImmediatePropagation();a.dispatchEvent(new Event('change'));delete a.dataset.d;flipOne(id);return}   /* Shift+Enter: 시작만 있으면 종료로, 종료만 있으면 시작으로 */
   if(e.key==='Delete'&&e.shiftKey){e.preventDefault();e.stopImmediatePropagation();delete a.dataset.d;clearRow(id==='i1'||id==='t1'?1:2);return}   /* Shift+Delete: 그 줄(날짜+시각) 비우기 */
-  if(!nav){if(e.key==='Escape'&&st.open){e.preventDefault();e.stopImmediatePropagation();var tp=st.tpart;a.dispatchEvent(new Event('change'));setOpen(false);setNav(true,id);npart=tp==='m'?'m':'h';showPart(a);setTimeout(function(){if(nav&&SR.activeElement===a)showPart(a)},0)}return}
+  if(!nav){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();var tp=st.tpart;a.dispatchEvent(new Event('change'));setOpen(false);setNav(true,id);npart=tp==='m'?'m':'h';showPart(a);setTimeout(function(){if(nav&&SR.activeElement===a)showPart(a)},0)}return}
   var T={ArrowDown:{i1:'i2',t1:'t2'},ArrowUp:{i2:'i1',t2:'t1'},ArrowRight:{i1:'t1',i2:'t2'},ArrowLeft:{t1:'i1',t2:'i2'},Tab:null};
-  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();setNav(false);a.blur();setOpen(false);done('cancel')}
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();setNav(false);a.blur();setOpen(false);done('cancel');if(window.hadaFieldEsc2)window.hadaFieldEsc2(host)}   /* 선택 모드 Esc = 나감(대표 261213 '한번 선택, 두번 닫기'): 값은 그대로 두고, 보조창 안 칸이면 화면(field-lib fkRangeEsc2)이 이어서 보조창을 닫음 */
   else if(e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();var pp=npart;setNav(false);a.blur();a.focus();if(id.charAt(0)==='t')setTimeout(function(){if(SR.activeElement!==a)return;st.tpart=pp;renderPop();selPart(a)},0)}   /* 다시 입력: 시각이면 보던 시/분 그대로 */
   else if(/^[0-9]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){setNav(false);a.blur();a.focus();a.select()}   /* 선택 모드에서 숫자 = 바로 입력 모드로 바꿔 그 칸을 덮어씀(keydown을 막지 않아 숫자가 그대로 들어감) */
   else if(e.key==='Backspace'){e.preventDefault();e.stopImmediatePropagation();a.value='';delete a.dataset.d;a.dispatchEvent(new Event('change'))}   /* 선택 모드 Backspace: 그 칸 비우기 */
@@ -312,6 +312,7 @@ IDS.forEach(function(id){SR.getElementById(id).addEventListener('mousedown',func
 document.addEventListener('mousedown',function(e){if(e.composedPath().indexOf(host)>=0)return;if(st.open)setOpen(false);setNav(false)});   /* 부품 밖을 누르면 닫힘 */
 SR.addEventListener('keydown',function(e){if(e.key==='Escape'&&st.open)setOpen(false)});
       host._st = st;
+      host._nav = () => nav;   /* 선택 모드인가(화면의 공통 키보드가 Esc를 가를 때 읽음) */
       host.addEventListener('keydown', (e) => { e.stopPropagation(); });   /* 입력 중인 키는 바깥(표 키 처리 등)으로 안 나감 */
       host.addEventListener('focusout', () => { setTimeout(() => { if (!SR.activeElement && !host.matches(':focus-within')) done('blur'); }, 0); });
       if (host.hasAttribute('autofocus')) setTimeout(() => { const f = SR.getElementById('i1'); if (f && f.offsetParent) { f.focus(); f.select(); } }, 0);
