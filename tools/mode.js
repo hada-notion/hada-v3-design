@@ -6,7 +6,8 @@
 //   768 이상: 상단 막대 오른쪽, 프로필 단추 · '○명 작업 중' 단추(서버 모드, 최대 약 170px) 자리를 비우고 그 왼쪽(right 340px) — 검색창 · 알림 벨은 틀에서 뗌(261213).
 //     1280 이상 전체 글 · 768~1279 '예시'/'서버'(이동 경로 글과 안 겹치게 짧게) · 768~1023은 이동 경로 글이 닿아 프로필 바로 왼쪽(right 160px) —
 //     이 폭에서 '○명 작업 중' 단추가 뜨면(서버 모드 · 다른 사람 있음) 표지가 그 위를 덮음.
-//   768 미만(휴대폰): 아래 탭 막대 위 오른쪽에 '작업화면'/'시험화면'. 틀 단추 자리와 겹치면 여기 자리만 고친다.
+//   768 미만(휴대폰): 앱 화면(#m)이 떠 있으면 맨 위 24px 띠(전체 글)로 두고 #m을 24px 내림 — 목록 줄을 덮지 않음(대표 검수 261213: 오른쪽 아래 표지가 '재원'·화살표를 덮음).
+//     입구(로그인 · 관 선택, #m 없음)에서는 오른쪽 아래 '작업화면'/'시험화면'. 틀 단추 자리와 겹치면 여기 자리만 고친다.
 (function () {
   try {
     var test = !!window.hadaSrv, me = test ? '1' : '0';
@@ -20,7 +21,9 @@
       '#hada-mode .s,#hada-mode .t{display:none}' +
       '@media (max-width:1279px){#hada-mode .l{display:none}#hada-mode .t{display:inline}}' +
       '@media (max-width:1023px){#hada-mode{right:160px}}' +
-      '@media (max-width:767px){#hada-mode{top:auto;right:8px;bottom:72px}#hada-mode .t{display:none}#hada-mode .s{display:inline}}';
+      '@media (max-width:767px){#hada-mode{top:auto;right:8px;bottom:72px}#hada-mode .t{display:none}#hada-mode .s{display:inline}' +
+      'body:has(#m:not([hidden])) #hada-mode{top:0;left:0;right:0;bottom:auto;height:24px;padding:0;border:0;border-bottom:1px solid rgba(0,0,0,.08);border-radius:0;font-size:11px;opacity:1}' +
+      'body:has(#m:not([hidden])) #hada-mode .l{display:inline}body:has(#m:not([hidden])) #hada-mode .s{display:none}#m:not([hidden]){top:24px!important}}';
     function put() {
       var s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
       var b = document.createElement('button'); b.id = 'hada-mode'; b.type = 'button'; b.className = test ? 't' : 'w';

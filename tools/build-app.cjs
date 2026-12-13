@@ -431,6 +431,7 @@ ${TOAST_CSS}
 .g-load-t{font-size:13px;color:#6B6962}
 .g-blogo{color:#1F1E1B}
 .g-bcol{width:440px;display:flex;flex-direction:column;gap:16px}
+@media (max-width:767px){.g-col,.g-bcol{max-width:calc(100% - 32px)}}   /* 휴대폰 폭: 입구 칸(로그인 380 · 관 선택 440)이 화면 끝에 붙던 것 → 양옆 16px(대표 검수 261213) */
 .g-bk{font-size:13px;font-weight:500;color:#6B6962;margin-bottom:4px}
 .g-bs{font-size:13px;color:#6B6962;margin-top:4px}
 .g-ph{background-image:var(--ph)}
