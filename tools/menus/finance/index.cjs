@@ -7,6 +7,7 @@ module.exports = {
     { id: "paystd", file: "PayStd.dc.html", menus: [[9,2]], after: "certstd" },   // 재무 › 결제 = 일반 표 페이지 + 달 기간 머리(명세 db-specs 그대로, tools/std/build-std.cjs(일반 표) · 261211 대표 메뉴 구조)
     { id: "coststd", file: "CostStd.dc.html", menus: [[9,3]], after: "paystd" },   // 재무 › 비용(학원이 쓴 비용) = 일반 표 페이지 + 달 기간 머리(명세 db-specs 그대로, tools/std/build-std.cjs(일반 표) · 261211 대표 메뉴 구조)
     { id: "billstd", file: "BillStd.dc.html", menus: [[9,1]], after: "coststd" },   // 청구 = 일반 표 페이지(명세 db-specs 그대로, tools/std/build-std.cjs(일반 표) · 261210 대표 "전부 옮기고")
+    { id: "finschedstd", file: "FinSchedStd.dc.html", menus: [[9,5]], after: "billstd" },   // 재무 › 재무일정 = 보기 전용 캘린더(청구서 결제일 · 결제 수입 · 비용 지출을 합치기로 겹쳐 봄, tools/menus/finance/finsched-extra.js · 대표 261213)
   ],
   specs: [
   { id: "fee", noScreen: true, after: "task", help: { '금액': '클래스 > 수강학생에서 이 학생만 수강료를 적었으면 그 값을 먼저 씁니다(청구 전·미납 줄). 비어 있으면 클래스 수강료입니다.', '청구액': '금액에서 할인을 뺀 값입니다.', '달': '어느 달 수강료인지 적습니다. 예: 2026-12' }, file: "Tuition.dc.html", m: [9, 0], nav: { tab: ['확정 전', '청구 전'] }, title: "수강료", period: { col: "달", fmt: "dash", label: "수강료 달" }, tn: "수강료", noun: "수강료", unit: "건",
@@ -37,6 +38,7 @@ module.exports = {
   gens: [
     { out: "FeeStd", gen: "build-std", args: ["std-fee"], after: "ConsultStd" },
     { out: "BillStd", gen: "build-std", args: ["bill"], after: "TodoStd" },
+    { out: "FinSchedStd", gen: "build-std", args: ["std-finsched"], after: "BillStd" },
     { out: "PayStd", gen: "build-std", args: ["pay"], after: "CertStd" },
     { out: "CostStd", gen: "build-std", args: ["cost"], after: "PayStd" },
   ],
