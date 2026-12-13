@@ -335,45 +335,45 @@ html,body{height:100%;margin:0;overflow:hidden}
 #out iframe.on{display:block;visibility:visible}
 #gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:#F7F7F5;color:#1F1E1B;font-family:'Noto Sans KR',system-ui,sans-serif;overflow:auto}
 #gate[hidden]{display:none}
-.g-tag{position:absolute;left:32px;top:28px;padding:3px 10px;border-radius:999px;background:#EFEEEB;font-size:12px;font-weight:500;color:#2E2D29}
+.g-tag{position:absolute;left:32px;top:28px;padding:3px 10px;border-radius:⟦값:모서리-4⟧px;background:#EFEEEB;font-size:12px;font-weight:500;color:#2E2D29}
 .g-split{position:absolute;inset:0;display:flex}
 .g-hero{position:relative;overflow:hidden;flex:0 0 50%;box-sizing:border-box;padding:56px 72px;display:flex;flex-direction:column;justify-content:space-between;background:#2F4FA8;color:#FFFFFF}
 .g-ph{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity .7s ease}
 .g-ph.on{opacity:1}
-.g-phbtn{position:absolute;top:56px;right:72px;z-index:2;display:flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid rgba(255,255,255,0.4);border-radius:8px;background:rgba(16,28,70,0.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#FFFFFF;font:inherit;font-size:13px;font-weight:500;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,0.4)}
-.g-phbtn:hover{background:rgba(16,28,70,0.7)}
+.g-phbtn{position:absolute;top:56px;right:72px;z-index:2;display:flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid ⟦값:흰-반투명-40⟧;border-radius:8px;background:⟦값:오버레이-남색-45⟧;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#FFFFFF;font:inherit;font-size:13px;font-weight:500;cursor:pointer;text-shadow:0 1px 2px ⟦값:그림자-검정-40⟧}
+.g-phbtn:hover{background:⟦값:오버레이-남색-70⟧}
 .g-phbtn:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
-.g-hero.g-photo .g-hi,.g-hero.g-photo .g-h1,.g-hero.g-photo .g-foot,.g-hero.g-photo .g-stat{text-shadow:0 1px 3px rgba(0,0,0,0.35)}
-.g-hero.g-photo .g-logo svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,0.35))}
+.g-hero.g-photo .g-hi,.g-hero.g-photo .g-h1,.g-hero.g-photo .g-foot,.g-hero.g-photo .g-stat{text-shadow:0 1px 3px ⟦값:그림자-검정-35⟧}
+.g-hero.g-photo .g-logo svg{filter:drop-shadow(0 1px 3px ⟦값:그림자-검정-35⟧)}
 ${TOAST_CSS}
-.g-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,28,70,0.9) 0%,rgba(20,34,84,0.6) 30%,rgba(24,40,96,0.12) 55%,rgba(24,40,96,0) 100%)}
+.g-shade{position:absolute;inset:0;background:linear-gradient(90deg,⟦값:오버레이-남색-90⟧ 0%,⟦값:남색-그라데-2-60⟧ 30%,⟦값:남색-그라데-3-12⟧ 55%,⟦값:남색-그라데-3-0⟧ 100%)}
 .g-hero.g-photo::after{display:none}
 .g-hero.g-photo>*:not(.g-ph):not(.g-shade):not(.g-phbtn){position:relative}
 .g-bot{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.g-cap{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:500;color:#FFFFFF;text-shadow:0 1px 2px rgba(0,0,0,0.6),0 0 8px rgba(0,0,0,0.45)}
+.g-cap{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:500;color:#FFFFFF;text-shadow:0 1px 2px ⟦값:그림자-검정-60⟧,0 0 8px ⟦값:그림자-검정-45⟧}
 .g-dots{display:flex;gap:6px}
-.g-dots i{width:6px;height:6px;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,0.45);background:rgba(255,255,255,0.45);transition:width .3s,background .3s}
+.g-dots i{width:6px;height:6px;border-radius:2px;box-shadow:0 1px 3px ⟦값:그림자-검정-45⟧;background:⟦값:흰-반투명-45⟧;transition:width .3s,background .3s}
 .g-dots i.on{width:18px;background:#FFFFFF}
 @media (prefers-reduced-motion:reduce){.g-ph,.g-dots i{transition:none}}
-.g-hero::after{content:"";position:absolute;right:-180px;bottom:-180px;width:520px;height:520px;border-radius:50%;border:72px solid rgba(255,255,255,0.06);pointer-events:none}
+.g-hero::after{content:"";position:absolute;right:-180px;bottom:-180px;width:520px;height:520px;border-radius:50%;border:72px solid ⟦값:흰-반투명-06⟧;pointer-events:none}
 .g-logo svg{width:120px;height:auto;display:block}
 .g-pitch{display:flex;flex-direction:column;gap:16px;max-width:460px}
 .g-h1{font-size:40px;font-weight:700;line-height:1.3;letter-spacing:-0.01em}
-.g-sub{font-size:16px;line-height:1.6;color:rgba(255,255,255,0.8)}
+.g-sub{font-size:16px;line-height:1.6;color:⟦값:흰-반투명-80⟧}
 .g-feat{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-direction:column;gap:20px}
 .g-feat li{display:flex;align-items:center;gap:14px}
 .g-feat li>span:last-child{display:flex;flex-direction:column;gap:2px}
 .g-feat b{font-size:15px;font-weight:700}
-.g-feat b+span{font-size:13px;color:rgba(255,255,255,0.75)}
-.g-fi{width:40px;height:40px;flex:none;border-radius:10px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center}
-.g-foot{font-size:12px;color:rgba(255,255,255,0.6)}
+.g-feat b+span{font-size:13px;color:⟦값:흰-반투명-75⟧}
+.g-fi{width:40px;height:40px;flex:none;border-radius:10px;background:⟦값:흰-반투명-10⟧;display:flex;align-items:center;justify-content:center}
+.g-foot{font-size:12px;color:⟦값:흰-반투명-60⟧}
 .g-side{position:relative;flex:1;display:flex;align-items:center;justify-content:center;overflow:auto}
 .g-rlogo{display:none;color:#1F1E1B}
-.g-hi{font-size:16px;color:rgba(255,255,255,0.8)}
+.g-hi{font-size:16px;color:⟦값:흰-반투명-80⟧}
 .g-stats{display:flex;gap:12px;margin-top:28px}
-.g-stat{flex:1;box-sizing:border-box;padding:16px 18px;border-radius:12px;background:rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:2px}
+.g-stat{flex:1;box-sizing:border-box;padding:16px 18px;border-radius:12px;background:⟦값:흰-반투명-10⟧;display:flex;flex-direction:column;gap:2px}
 .g-stat b{font-size:28px;font-weight:700;line-height:1.2}
-.g-stat span{font-size:13px;color:rgba(255,255,255,0.75)}
+.g-stat span{font-size:13px;color:⟦값:흰-반투명-75⟧}
 .g-nar{display:none}
 @media (max-width:900px){.g-hero{display:none}.g-rlogo{display:block}.g-nar{display:block}}
 .g-top{position:absolute;top:0;right:20px;height:55px;display:flex;align-items:center;z-index:6}
@@ -389,10 +389,10 @@ ${TOAST_CSS}
 /* 관리자 전용 · 처음 설정(원장이 없는 새 서버에서만) */
 .g-link{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:0;border-radius:8px;background:transparent;font-family:inherit;font-size:13px;font-weight:500;color:#6B6962;cursor:pointer;text-decoration:none}
 .g-link:hover,.g-link:focus-visible{background:#EFEEEB;color:#1F1E1B;outline:none}
-.g-proto{align-self:center;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 10px;border-radius:999px;background:#EFEEEB;font-size:12px;color:#2E2D29}
+.g-proto{align-self:center;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 10px;border-radius:⟦값:모서리-4⟧px;background:#EFEEEB;font-size:12px;color:#2E2D29}
 .g-sw{width:36px;height:20px;flex:none;border:0;border-radius:999px;padding:0;position:relative;cursor:pointer;background:#CFCCC5}
 .g-sw[aria-checked="true"]{background:#2F4FA8}
-.g-sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(31,30,27,0.25);transition:transform .15s}
+.g-sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px ⟦값:그림자-회색9-25⟧;transition:transform .15s}
 .g-sw[aria-checked="true"]::after{transform:translateX(16px)}
 .g-fld{display:flex;flex-direction:column;gap:6px}
 .g-fld label,.g-fld>span{font-size:13px;font-weight:500}
