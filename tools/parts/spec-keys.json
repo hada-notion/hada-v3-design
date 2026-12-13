@@ -126,6 +126,7 @@
   "when"
  ],
  "cols[]": [
+  "calc",
   "act",
   "kind",
   "note",
@@ -350,5 +351,17 @@
   "color",
   "src",
   "state"
+ ],
+ "calc": [
+  "bands",
+  "below",
+  "empty",
+  "min",
+  "of",
+  "op",
+  "pct",
+  "round",
+  "unit",
+  "w"
  ]
 }

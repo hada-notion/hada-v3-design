@@ -4908,6 +4908,44 @@ class Component extends DCLogic {
     };
   }
   // ●표 칸
+  // ○계산 칸
+  // ── 계산 칸 부품(2-3-22 ⑱ calc, 대표 261213 "부품에 집중") — 명세 cols[].calc 한 줄로 평균 · 합계 · 등급 · 백분률 같은 계산 칸. 규격 = 장 C-P56 ──
+  /* 칸 명세에 get이 없고 calc: { op, of, … }가 있으면 cxCols가 get을 만들고 읽기 전용(ro)으로 — 화면은 cols: this.cxCols([…]) 한 번만 감쌈(코어는 안 바뀜).
+     저장하지 않고 줄을 읽을 때마다 계산(학교 시험은 계산, 사람이 적은 점수만 저장 — 서버 school_scores 원칙). of = 같은 cols 안 칸 이름 배열(그 칸의 get 값을 읽음). 없는 칸 이름 · 모르는 op = 명세를 만들 때 오류
+     op: sum 합 · avg 평균 · min · max · count(숫자가 든 칸 수) · wavg 가중 평균(w = of와 같은 길이 가중치) · diff of[0] − of[1] · ratio of[0] ÷ of[1](pct: true면 ×100 — 서버 school_scores.percent = round(rank ÷ takers × 100, 1)와 같은 식) · band 구간 글(bands: [[최소, '글'], …] 큰 최소부터 첫 맞음 · 등급 = '1등급' 꼴, 서버 grade_rank 규칙 ^[1-5]등급$ 그대로)
+     옵션: round = 소수 자릿수(없으면 avg · wavg · ratio · diff는 그대로, ratio+pct는 1) · min = 숫자가 든 칸이 이만큼 이상일 때만(기본 1, ratio · diff · band는 모든 입력) · empty = 못 셀 때 글(기본 빈 글) · unit = 뒤에 붙일 글('점' · '%') · below = band에서 어느 구간에도 안 맞을 때 글 */
+  cxNum(v) { if (v == null || v === '') return null; if (typeof v === 'number') return isFinite(v) ? v : null; const m = /^\s*(-?\d+(?:\.\d+)?)/.exec(String(v)); return m ? +m[1] : null; }   /* 숫자 읽기 — '88점' · '2등급' · 88 모두 숫자, 빈 글 · 글 = null */
+  cxOps() { return { sum: 1, avg: 1, min: 1, max: 1, count: 1, wavg: 1, diff: 1, ratio: 1, band: 1 }; }
+  cxCalc(S, v) {   /* 입력 숫자 배열(비면 null) → 값. 칸 계산 · 입력 격자 calc fn이 같이 씀 */
+    const op = S.op, N = v.filter((x) => x != null), n = N.length, need = op === 'ratio' || op === 'diff' || op === 'band' ? v.length : (S.min == null ? 1 : +S.min), E = S.empty == null ? '' : S.empty;
+    if (n < need || (op !== 'count' && !n)) return E;
+    let x;
+    if (op === 'sum') x = N.reduce((p, q) => p + q, 0); else if (op === 'avg') x = N.reduce((p, q) => p + q, 0) / n; else if (op === 'min') x = Math.min.apply(null, N); else if (op === 'max') x = Math.max.apply(null, N); else if (op === 'count') x = n;
+    else if (op === 'wavg') { const W = S.w || []; let a = 0, b = 0; v.forEach((q, i) => { if (q != null && +W[i] > 0) { a += q * W[i]; b += +W[i]; } }); if (!b) return E; x = a / b; }
+    else if (op === 'diff') x = v[0] - v[1];
+    else if (op === 'ratio') { if (!v[1]) return E; x = v[0] / v[1] * (S.pct ? 100 : 1); }
+    else if (op === 'band') { const B = (S.bands || []).slice().sort((p, q) => q[0] - p[0]).find((q) => v[0] >= q[0]); return B ? String(B[1]) : (S.below == null ? '' : S.below); }
+    const d = S.round != null ? +S.round : (op === 'ratio' && S.pct ? 1 : null), u = S.unit || '';
+    if (d == null) return u ? x + u : x;
+    const f = Math.round(x * Math.pow(10, d)) / Math.pow(10, d); return d > 0 ? f.toFixed(d) + u : f + u;
+  }
+  cxFn(S) { return (vals) => this.cxCalc(S, [].concat(vals || []).map((q) => this.cxNum(q))); }   /* 숫자 배열 → 값 — 공용 점수 입력 격자(명세 grid.calc[].fn)에 그대로: calc: [{ h: '평균 등급', fn: this.cxFn({ op: 'avg', round: 1, empty: '-' }) }] */
+  cxCols(C) {
+    if (!C || !C.map) return C; const ops = this.cxOps(), names = {}; C.forEach((c) => { if (c && c.name) names[c.name] = c; });
+    const out = C.map((c) => {
+      if (!c || !c.calc || c.get) return c; const S = c.calc;
+      if (!ops[S.op]) throw new Error('계산 칸 ' + c.name + ': 모르는 op ' + S.op);
+      if (!Array.isArray(S.of) || !S.of.length) throw new Error('계산 칸 ' + c.name + ': of(칸 이름 배열)가 필요');
+      S.of.forEach((n) => { if (!names[n] || names[n] === c) throw new Error('계산 칸 ' + c.name + ': of에 없는 칸 이름 ' + n); });
+      if (S.op === 'wavg' && (!Array.isArray(S.w) || S.w.length !== S.of.length)) throw new Error('계산 칸 ' + c.name + ': wavg는 w가 of와 같은 길이');
+      if ((S.op === 'ratio' || S.op === 'diff') && S.of.length !== 2) throw new Error('계산 칸 ' + c.name + ': ' + S.op + '는 of가 둘');
+      if (S.op === 'band' && (S.of.length !== 1 || !Array.isArray(S.bands) || !S.bands.length)) throw new Error('계산 칸 ' + c.name + ': band는 of 하나 + bands');
+      let busy = false;
+      return Object.assign({}, c, { ro: c.ro === undefined ? true : c.ro, get: (r) => { if (busy) return ''; busy = true; try { return this.cxCalc(S, S.of.map((n) => { const q = out.find((x) => x && x.name === n); let v; try { v = q && q.get ? q.get(r) : undefined; } catch (e) { v = undefined; } if (v === undefined) v = r && r.f ? r.f[n] : undefined; return this.cxNum(v); })); } catch (e) { return ''; } finally { busy = false; } } });
+    });
+    return out;
+  }
+  // ●계산 칸
   // ○차트 피드
   // ── 차트 · 기록 피드 부품 — 차트 카드/보기(chartCard · chartView · ch*) · 기록 피드(feedOf · feedOn · feedView · fdCmVals) · 체크(ck*) · 매트릭스(mxView)(대표 261212 블록 조립): 이 파일이 원본, Screens 의 이 구간은 assemble 이 만든 결과 ──
   // ── 차트 보기(보기 방식 5 = vw.mode 4, 대표 261209 "차트로 넘어가자") — 부품 C-P29 차트 카드 · 차트 설정 팝오버 그대로, 공용 표 몫은 X · Y · 나누기만 더함 ──

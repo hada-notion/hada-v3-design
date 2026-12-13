@@ -42,5 +42,6 @@
  "C-P38": ["menus/settings/perm-extra.cjs"],
  "C-P39": ["=학부모 보고서(docs/report) — 매니페스트 화면 아님"],
  "C-P40": ["parts/opt-lib.js", "parts/val-lib.js"],
- "C-P42": ["menus/settings/opt-extra.cjs"]
+ "C-P42": ["menus/settings/opt-extra.cjs"],
+ "C-P56": ["parts/calc-lib.js"]
 }
