@@ -15,7 +15,7 @@ const serve = (dir, port) => cp.spawn(process.execPath, [path.join(ROOT, "tools/
   try {
     sh(`git worktree add --detach "${wb}" ${BASE}`, { cwd: ROOT }); sh(`git worktree add --detach "${wc}" HEAD`, { cwd: ROOT });
     // ② 값 바꿈 — 임시 폴더에서 values.json 강조를 후보 스킨으로 바꾸고 rebuild
-    const SK = JSON.parse(fs.readFileSync(path.join(ROOT, "tools/parts/values/skins.json"), "utf8")), alt = SK.후보.find((x) => x.id === "쪽빛") || SK.후보[0];
+    const SK = JSON.parse(fs.readFileSync(path.join(ROOT, "tools/parts/values/skins.json"), "utf8")), alt = SK.후보.find((x) => x.id === "초록") || SK.후보[0];
     const VP = path.join(wc, "tools/parts/values/values.json"), V = JSON.parse(fs.readFileSync(VP, "utf8"));
     Object.assign(V.강조, { 강조: alt.강조, 연한바탕: alt.연한바탕, 누름: alt.누름, 위글자: alt.그위글자 }); fs.writeFileSync(VP, JSON.stringify(V, null, 1) + "\n");
     const rb = cp.spawnSync(process.execPath, ["tools/rebuild.cjs"], { cwd: wc, encoding: "utf8", maxBuffer: 1 << 26 });

@@ -66,6 +66,9 @@ details summary{cursor:pointer;color:var(--a);font-size:12px}
 <body>
 <div class="wrap" id="root"></div>
 <script>
+/*__SKINLIB__*/
+</script>
+<script>
 const D = __VALS__;
 const KINDS = ["색", "글자", "굵기", "간격", "모서리"];
 const $r = document.getElementById("root");
@@ -118,25 +121,34 @@ function section(k) {
 function skinsSec() {
   const K = D.skins; if (!K) return;
   const h = el("h2", "", "스킨 — 학원마다 하나 고르는 '강조' 묶음"); h.id = "스킨"; $r.appendChild(h);
-  $r.appendChild(el("p", "lead", "강조(단추 · 링크 · 선택 글자) · 연한 바탕(선택 줄 · 탭 바탕) · 누름(단추 누름/올림) · 그 위 글자, 넷을 한 묶음으로 바꿉니다. 아래에서 고르면 견본 전체가 한 번에 바뀝니다(실행 중 바꿈 — 대표 261213 섞은 안). 후보는 자동 검수를 통과한 것만: 흰 글자 대비 4.5 이상 · 선택 줄 글자 대비 4.5 이상 · 옵션 " + K.옵션.length + "색과 ΔE 15 이상(바탕은 6) · 누름이 강조와 갈림 · 후보끼리 ΔE 20 이상. 만드는 곳 node tools/parts/values/skins.cjs"));
-  const all = [K.기본].concat(K.후보), bar = el("div", "skins"), demo = el("div", "demo"), info = el("div", "ckt");
-  const set = (sk) => { ["강조", "연한바탕", "누름", "그위글자"].forEach((k) => demo.style.setProperty("--" + k, sk[k]));
-    [...bar.children].forEach((b) => b.setAttribute("aria-pressed", b.dataset.id === sk.id)); info.innerHTML = "";
-    const c = sk.check, ln = (k, v) => { const d = el("div"); d.appendChild(el("b", "", k + " ")); d.appendChild(document.createTextNode(v)); info.appendChild(d); };
-    ln(sk.id + (sk === K.기본 ? " (기본 · 지금 코드)" : " (후보)"), "강조 " + sk.강조 + " · 연한 바탕 " + sk.연한바탕 + " · 누름 " + sk.누름 + " · 그 위 글자 " + sk.그위글자);
-    ln("대비", "흰 글자/강조 " + c.n.흰글자_강조 + " · 흰 글자/누름 " + c.n.흰글자_누름 + " · 선택 줄 글자 " + c.n.강조_on_연한바탕);
-    ln("옵션과 가장 가까움", "강조 ΔE " + c.n.옵션과_강조.d + " (" + c.n.옵션과_강조.to + ") · 누름 ΔE " + c.n.옵션과_누름.d + " · 연한 바탕 ΔE " + c.n.옵션과_연한바탕.d + " (" + c.n.옵션과_연한바탕.to + ")");
-    ln("검수", c.pass ? "통과" : "걸림 — " + c.fails.join(" / ")); };
-  all.forEach((sk) => { const b = el("button", "skb"); b.type = "button"; b.dataset.id = sk.id; const w = el("span", "sw"), i = el("i"); i.style.background = sk.강조; w.appendChild(i); b.appendChild(w); b.appendChild(document.createTextNode(sk.id + (sk === K.기본 ? " · 기본" : "") + (sk.check.pass ? "" : " ⚠"))); b.onclick = () => set(sk); bar.appendChild(b); });
+  $r.appendChild(el("p", "lead", "강조(단추 · 링크 · 선택 글자) · 연한 바탕(선택 줄 · 탭 바탕) · 누름(단추 누름/올림) · 그 위 글자, 넷을 한 묶음으로 바꿉니다. 고르면 견본 전체가 한 번에 바뀝니다(실행 중 바꿈 — 대표 261213 섞은 안). 후보 = 기본 하다 파랑 + 옵션 " + K.후보.length + "색(글자색 = 강조 · 바탕색 = 연한 바탕) + RGB 직접 고르기. 규칙: " + K.규칙 + ". 계산 함수 tools/parts/values/skin-lib.js(설정 › 환경 설정이 부를 것)."));
+  const bar = el("div", "skins"), demo = el("div", "demo"), info = el("div", "ckt"), btns = [];
+  const set = (sk, kind) => { ["강조", "연한바탕", "누름"].forEach((k) => demo.style.setProperty("--" + k, sk[k])); demo.style.setProperty("--그위글자", sk.그위글자 || sk.위글자);
+    btns.forEach((b) => b.setAttribute("aria-pressed", b._sk === sk)); info.innerHTML = "";
+    const ln = (k, v) => { const d = el("div"); d.appendChild(el("b", "", k + " ")); d.appendChild(document.createTextNode(v)); info.appendChild(d); };
+    ln(sk.id + " (" + kind + ")", "강조 " + sk.강조 + " · 연한 바탕 " + sk.연한바탕 + " · 누름 " + sk.누름 + " · 그 위 글자 " + (sk.그위글자 || sk.위글자) + (sk.from ? " · " + sk.from : ""));
+    const c = sk.대비 || (sk.check && { 흰글자_강조: sk.check.n.흰글자_강조, 흰글자_누름: sk.check.n.흰글자_누름, 강조_on_연한바탕: sk.check.n.강조_on_연한바탕 });
+    if (c) ln("대비", "흰 글자/강조 " + c.흰글자_강조 + " · 흰 글자/누름 " + c.흰글자_누름 + " · 선택 줄 글자 " + c.강조_on_연한바탕 + (c.흰글자_강조 >= 4.5 ? " · 흰 글자 읽힘" : " · 흰 글자 안 읽힘"));
+    if (sk.메모) ln("안내", sk.메모);
+    if (sk === K.기본) ln("결정 거리", "하다 파랑 #2F4FA8이 옵션 파랑 글자 #2349A3과 ΔE 2.8로 거의 같음 — decide.txt '기둥끼리 가까움'에서 대표가 정함");
+    if (kind === "이전") ln("이전", "처음 자동 검수로 찾은 8벌(옵션과 안 겹치게) — 대표 261213 후보를 옵션 10색으로 바꿔 버림 후보, 재료 창고"); };
+  const btn = (sk, label, kind, parent) => { const b = el("button", "skb"); b.type = "button"; b._sk = sk; const w = el("span", "sw"), i = el("i"); i.style.background = sk.강조; w.appendChild(i); b.appendChild(w); b.appendChild(document.createTextNode(label)); b.onclick = () => set(sk, kind); (parent || bar).appendChild(b); btns.push(b); return b; };
+  btn(K.기본, "하다 · 기본", "기본");
+  K.후보.forEach((sk) => btn(sk, sk.id, "옵션 색"));
+  const pk = el("label", "skb"), inp = el("input"); inp.type = "color"; inp.value = "#FFD700"; inp.style.width = "28px"; inp.style.height = "28px"; inp.style.border = "0"; inp.style.padding = "0"; inp.style.background = "transparent";
+  const tx = el("input"); tx.type = "text"; tx.value = "#FFD700"; tx.size = 8; tx.setAttribute("aria-label", "RGB 직접 입력(#RRGGBB)"); tx.style.font = "inherit"; tx.style.fontSize = "12px"; tx.style.border = "1px solid var(--line)"; tx.style.borderRadius = "6px"; tx.style.padding = "2px 6px";
+  pk.appendChild(inp); pk.appendChild(document.createTextNode("RGB 고르기")); pk.appendChild(tx); bar.appendChild(pk);
+  const custom = (v) => { const m = SKIN.make(v); if (!m) return; const sk = Object.assign({ id: "직접 " + String(v).toUpperCase() }, m, { 그위글자: m.위글자 }); set(sk, "RGB 직접"); pk.setAttribute("aria-pressed", "true"); };
+  inp.oninput = () => { tx.value = inp.value.toUpperCase(); custom(inp.value); }; tx.onchange = () => { if (/^#?[0-9a-f]{6}$/i.test(tx.value.trim())) { const v = "#" + tx.value.trim().replace("#", ""); inp.value = v.toLowerCase(); custom(v); } };
   $r.appendChild(bar);
   const L = el("div"), R = el("div"), row = () => el("div", "row");
   const r1 = row(); const b1 = el("button", "d-btn", "저장"); const b2 = el("button", "d-btn press", "누른 모양"); const b3 = el("button", "d-btn2", "+ 추가"); [b1, b2, b3].forEach((x) => (x.type = "button", r1.appendChild(x))); const a = el("a", "d-link", "매뉴얼에서 보기 →"); a.href = "#스킨"; r1.appendChild(a); L.appendChild(r1);
   const tb = el("div", "d-tabs"); ["표", "카드", "캘린더"].forEach((t, i) => tb.appendChild(el("span", i === 0 ? "on" : "", t))); tb.style.marginTop = "16px"; L.appendChild(tb);
   const r2 = row(); r2.style.marginTop = "16px"; const ck = el("span", "d-ck"); ck.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>'; r2.appendChild(ck); r2.appendChild(el("span", "", "선택됨")); r2.appendChild(el("span", "d-chip", "필터 2개")); L.appendChild(r2);
   const li = el("div", "d-list"); ["예시학생 가", "예시학생 나", "예시학생 다"].forEach((t, i) => li.appendChild(el("div", i === 1 ? "on" : "", t))); R.appendChild(li);
-  const op = row(); op.style.marginTop = "12px"; K.옵션.forEach((o) => { const c = el("span", "d-opt", o.name); c.style.background = o.bg; c.style.color = o.ink; op.appendChild(c); }); R.appendChild(el("div", "ar", "옵션 색(스킨에서 뺌 — 바뀌지 않음):")); R.appendChild(op);
   demo.appendChild(L); demo.appendChild(R); $r.appendChild(demo); $r.appendChild(info); info.style.marginTop = "8px";
-  set(K.기본);
+  if (K.이전 && K.이전.length) { const d = el("details"); d.style.marginTop = "12px"; d.appendChild(el("summary", "", "이전 — 처음 자동 검수 8벌(버림 후보 · 재료 창고)")); const b2w = el("div", "skins"); K.이전.forEach((sk) => btn(sk, sk.id, "이전", b2w)); d.appendChild(b2w); $r.appendChild(d); }
+  set(K.기본, "기본");
 }
 function overview() {
   const h = el("h1", "", "값 — 색 · 글자 · 굵기 · 간격 · 모서리"); h.id = "개요"; $r.appendChild(h);

@@ -1,4 +1,6 @@
-// 학원 색 스킨 — '강조' 묶음 후보 만들기 + 검수 (대표 261213 기획 경유 "학원마다 하나 고르게 · 일괄 적용되는 스킨")
+// 학원 색 스킨 — '강조' 묶음 후보 (대표 261213 기획 경유 "학원마다 하나 고르게 · 일괄 적용되는 스킨")
+// 후보(대표 261213 고침) = 기본 하다 파랑 + 옵션 10색(OPTPAL0: 글자색 = 강조 · 바탕색 = 연한바탕, 누름은 skin-lib.js 규칙) + RGB 직접 고르기(skin-lib.js make)
+// '이전' = 처음 만든 자동 검수 8벌(옵션과 안 겹치게 찾은 것) — 버림 후보, 재료 창고로 값 탭 '이전'에 둠. 아래 검수 ①~⑤는 그 8벌의 기준
 //   node tools/parts/values/skins.cjs          — 후보를 찾고 검수해 skins.json에 씀(기본 = 하다 색은 values.json에서)
 //   node tools/parts/values/skins.cjs --print  — 쓰지 않고 표만
 // 묶음 = 강조(단추 바탕 · 링크 · 선택 글자) · 연한바탕(선택 줄 · 선택 탭 바탕) · 누름(단추 누름/올림) · 그위글자(강조 위 글자)
@@ -66,13 +68,17 @@ function skins() {
   const P = optPal(), V = JSON.parse(fs.readFileSync(path.join(__dirname, "values.json"), "utf8"));
   const A = V.강조, base = { id: "하다", 강조: A.강조, 연한바탕: A.연한바탕, 누름: A.누름, 그위글자: A.위글자 };   /* 기본 = values.json 강조 묶음(틀 머리 :root에 들어가는 값) */
   base.check = check(base, P);
-  return { _설명: "skins.cjs가 만듦 — 손으로 고치지 말 것. 강조 묶음(강조 · 연한바탕 · 누름 · 그위글자) 후보와 검수 결과. 기본 = 하다(지금 코드 값). 옵션 색 = 엔진 OPTPAL0(" + P.length + "색)", 옵션: P, 기본: base, 후보: search(P) };
+  const SKIN = require("./skin-lib.js");
+  const 후보 = P.map((p) => { const m = SKIN.make(p.ink, p.bg); return Object.assign({ id: p.name, from: "옵션 " + p.name + " 글자 " + p.ink + " · 바탕 " + p.bg, 강조: m.강조, 연한바탕: m.연한바탕, 누름: m.누름, 그위글자: m.위글자 }, { 대비: m.대비, 메모: m.메모 }); });
+  base.대비 = { 흰글자_강조: +contrast(ON, base.강조).toFixed(2), 흰글자_누름: +contrast(ON, base.누름).toFixed(2), 강조_on_연한바탕: +contrast(base.강조, base.연한바탕).toFixed(2) };
+  return { _설명: "skins.cjs가 만듦 — 손으로 고치지 말 것. 강조 묶음(강조 · 연한바탕 · 누름 · 그위글자). 기본 = 하다(values.json 강조) · 후보 = 옵션 " + P.length + "색(엔진 OPTPAL0) · 직접 고르기 = skin-lib.js · 이전 = 처음 자동 검수 8벌(버림 후보)", 규칙: SKIN.RULE, 옵션: P, 기본: base, 후보, 이전: search(P) };
 }
 module.exports = { skins, check, contrast, dE };
 if (require.main === module) {
   const S = skins();
   const line = (s) => s.id.padEnd(5) + " " + s.강조 + " " + s.연한바탕 + " " + s.누름 + " · 흰글자 " + s.check.n.흰글자_강조 + "/" + s.check.n.흰글자_누름 + " · 선택글자 " + s.check.n.강조_on_연한바탕 + " · 옵션과 ΔE " + s.check.n.옵션과_강조.d + "(" + s.check.n.옵션과_강조.to + ")" + (s.check.pass ? " · 통과" : " · ✗ " + s.check.fails.join(" / "));
   console.log("옵션 " + S.옵션.length + "색: " + S.옵션.map((p) => p.name).join(" "));
-  console.log("기본 " + line(S.기본)); S.후보.forEach((s) => console.log("후보 " + line(s)));
+  console.log("기본 " + line(S.기본)); S.후보.forEach((s) => console.log("후보 " + s.id.padEnd(4) + " " + s.강조 + " " + s.연한바탕 + " " + s.누름 + " · 흰글자 " + s.대비.흰글자_강조 + "/" + s.대비.흰글자_누름 + " · 선택글자 " + s.대비.강조_on_연한바탕 + (s.메모 ? " · " + s.메모 : "")));
+  S.이전.forEach((s) => console.log("이전 " + line(s))); console.log("규칙: " + S.규칙);
   if (!process.argv.includes("--print")) fs.writeFileSync(path.join(__dirname, "skins.json"), JSON.stringify(S, null, 1) + "\n");
 }
