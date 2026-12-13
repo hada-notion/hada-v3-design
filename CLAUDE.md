@@ -3,7 +3,7 @@
 > 대표 결정 261213. 이 저장소에서 일하는 모든 세션(로컬·클라우드)이 따른다.
 
 ## 가지·커밋
-- 새 일은 `cal-std`에서 자기 가지를 따서 한다(가지 이름 = 일 이름, 영문). `main` · `cal-std` · `preview-*`에 직접 커밋하지 않는다.
+- 새 일은 `cal-std`에서(클라우드 세션은 `preview-cal-std`에서) 자기 가지를 따서 한다(가지 이름 = 일 이름, 영문). `main` · `cal-std` · `preview-*`에 직접 커밋하지 않는다.
 - 판 하나 = 커밋 하나. 메시지 첫 줄은 무엇을 했는지(한국어).
 - 생성물(`docs/app/*.html`, `project/*.dc.html`)은 `node tools/rebuild.cjs`로 다시 만든 것만 넣는다. 손으로 고치지 않는다.
 
@@ -13,7 +13,9 @@
 - 전체 regress는 약 17분 걸린다. 꼭 필요할 때만, 백그라운드로 돌린다.
 
 ## 합치기
-- 자기 가지를 cal-std에 합칠 때: `node tools/merge-in.cjs <가지> --sync --wait`(오래 걸리니 백그라운드).
+- 로컬 세션: 자기 가지를 cal-std에 합칠 때 `node tools/merge-in.cjs <가지> --sync --wait`(오래 걸리니 백그라운드).
+- 클라우드 세션: 병합하지 않는다. `preview-cal-std`에서 자기 가지를 따서 그 가지에 push까지만 하고, 병합은 로컬 총괄이 한다.
+  (`merge-in.cjs`는 환경변수 `HADA_BASE_BRANCH=preview-cal-std` 또는 `--base`로 기준 가지를 바꿀 수 있고, 기준 가지를 체크아웃한 폴더가 없으면 임시 가지·임시 폴더에서 병합한다 — 큐·잠금 없이, push 없이. 시험은 임시 가지끼리만.)
 - 다른 세션의 가지·작업 폴더·커밋 안 한 파일은 건드리지 않는다.
 
 ## push

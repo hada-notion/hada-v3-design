@@ -20,16 +20,31 @@ const lastLine = (r) => ((r.stdout || "") + (r.stderr || "")).trim().split("\n")
 // 이 도구가 있는 폴더(어느 worktree 든)로 cal-std 를 체크아웃한 메인 폴더를 찾는다
 const here = path.resolve(__dirname, "..");
 const wt = git(here, ["worktree", "list", "--porcelain"]).stdout.split("\n\n").map((b) => b.split("\n"));
-const mainBlock = wt.find((b) => b.includes("branch refs/heads/cal-std"));
-if (!mainBlock) { console.error("cal-std 를 체크아웃한 작업 폴더를 못 찾음"); process.exit(1); }
-const R = mainBlock[0].replace(/^worktree /, "");
+/* 기준 가지(261213 클라우드): 기본 cal-std · 환경변수 HADA_BASE_BRANCH 또는 --base <가지>로 바꿈(클라우드 = preview-cal-std).
+ *   기준 가지를 체크아웃한 폴더가 없으면(클라우드 clone) 기준 가지에서 임시 가지 merge-tmp-<가지>-<시각>을 따 임시 worktree에 만들고 거기서 병합한다
+ *   — 이 경우를 클라우드 모드로 보아 큐 · 잠금은 쓰지 않는다. 어느 쪽이든 push는 하지 않는다. */
+const bi = process.argv.indexOf("--base");
+const BASE = (bi > 0 && process.argv[bi + 1]) || process.env.HADA_BASE_BRANCH || "cal-std";
+const hasRef = (r) => git(here, ["rev-parse", "--verify", "-q", r]).status === 0;
+const BASEREF = hasRef("refs/heads/" + BASE) ? BASE : (hasRef("refs/remotes/origin/" + BASE) ? "origin/" + BASE : null);
+const mainBlock = wt.find((b) => b.includes("branch refs/heads/" + BASE));
+let R, CLOUD = false;
+if (mainBlock) R = mainBlock[0].replace(/^worktree /, "");
+else {
+  if (!BASEREF) { console.error("기준 가지 '" + BASE + "' 를 못 찾음(체크아웃한 폴더도, 가지도 없음) — git fetch origin " + BASE + " 뒤 다시"); process.exit(1); }
+  const tmpBranch = "merge-tmp-" + (process.argv[2] || "x").replace(/[^A-Za-z0-9_.-]/g, "_") + "-" + Date.now(), dir = path.join(require("os").tmpdir(), tmpBranch);
+  const a = git(here, ["worktree", "add", "-q", "-b", tmpBranch, dir, BASEREF]);
+  if (a.status !== 0) { console.error("임시 worktree 못 만듦: " + lastLine(a)); process.exit(1); }
+  R = dir; CLOUD = true;
+  console.error("클라우드 모드: '" + BASE + "' 체크아웃 폴더 없음 → 임시 가지 " + tmpBranch + " (" + dir + ")에서 병합 · 큐 · 잠금 끔 · push 안 함");
+}
 const common = path.resolve(R, git(R, ["rev-parse", "--git-common-dir"]).stdout.trim());
 
 /* 대기열(261213): 공용 파일 merge-queue.txt = 줄마다 가지(끝에 '!last' 붙은 가지는 모든 보통 가지 뒤 — 용어 일괄 변경처럼 모든 가지와 충돌하는 넓은 판). 첫째 = 지금 차례. # 줄은 주석.
  *   기본: 큐에 줄이 있고 첫째가 내 가지가 아니면 거절(종료 4). --wait: 큐에 내 가지를 스스로 올리고 내 차례(+잠금이 풀림)가 될 때까지 기다렸다 진행, 병합이 끝나거나 멈추면 큐에서 내 가지를 뺌. --last: 내 가지를 '!last'로 올림(끝에). --no-queue: 큐 무시.
  *   앞 차례가 병합 안 하고 30분 넘게 앞에 있으면 알림을 찍음(없는 가지 · 이미 병합된 가지는 자동으로 큐에서 뺌). */
 const QF = path.join(common, "merge-queue.txt");
-const ARG = (f) => process.argv.includes(f), WAIT = ARG("--wait"), LAST = ARG("--last"), SYNC = ARG("--sync"), NOQ = ARG("--no-queue");
+const ARG = (f) => process.argv.includes(f), WAIT = ARG("--wait") && !CLOUD, LAST = ARG("--last"), SYNC = ARG("--sync"), NOQ = ARG("--no-queue") || CLOUD;
 const readQ = () => { try { return fs.readFileSync(QF, "utf8").split("\n").map((x) => x.trim()).filter((x) => x && !x.startsWith("#")).map((x) => ({ name: x.replace(/\s*!last$/, ""), last: /!last$/.test(x) })); } catch (e) { return []; } };
 const writeQ = (q) => { try { fs.writeFileSync(QF, q.map((x) => x.name + (x.last ? " !last" : "")).join("\n") + (q.length ? "\n" : "")); } catch (e) { /* 큐를 못 써도 병합은 진행 */ } };
 const order = (q) => q.filter((x) => !x.last).concat(q.filter((x) => x.last)).map((x) => x.name);
@@ -75,8 +90,8 @@ const doSync = () => {
   const cur = git(here, ["branch", "--show-current"]).stdout.trim();
   if (cur !== branch) { console.error("STOP --sync 는 가지 '" + branch + "' 를 체크아웃한 작업 폴더에서만(지금 '" + cur + "')"); process.exit(5); }
   if (git(here, ["status", "--porcelain"]).stdout.trim()) { console.error("STOP --sync: 작업 폴더에 커밋 안 된 변경이 있음 — 먼저 커밋"); process.exit(5); }
-  const mg = git(here, ["merge", "cal-std", "-m", "Merge branch 'cal-std' into " + branch]);
-  if (mg.status !== 0) { git(here, ["merge", "--abort"]); console.error("STOP --sync: cal-std 합침 충돌 — 손으로 풀고 다시: " + lastLine(mg)); process.exit(5); }
+  const mg = git(here, ["merge", BASEREF || BASE, "-m", "Merge branch '" + BASE + "' into " + branch]);
+  if (mg.status !== 0) { git(here, ["merge", "--abort"]); console.error("STOP --sync: " + BASE + " 합침 충돌 — 손으로 풀고 다시: " + lastLine(mg)); process.exit(5); }
   let stable = false;
   for (let k = 0; k < 3 && !stable; k++) {
     for (const [name, a] of steps) { const r = node(here, a); if (r.status !== 0 && !/parts-check/.test(a[0])) { console.error("STOP --sync " + name + " 실패: " + lastLine(r)); process.exit(5); } }
@@ -84,7 +99,7 @@ const doSync = () => {
     if (!ch) { stable = true; break; }
     git(here, ["add", "-A"]); git(here, ["commit", "-q", "-m", "다시 만들기(merge-in --sync " + (k + 1) + "번째)\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"]);
   }
-  console.log("--sync: cal-std 합침 · 다시 만들기 " + (stable ? "고정점 도달" : "3번 돌려도 계속 달라짐(그대로 병합 시도)"));
+  console.log("--sync: " + BASE + " 합침 · 다시 만들기 " + (stable ? "고정점 도달" : "3번 돌려도 계속 달라짐(그대로 병합 시도)"));
 };
 if (SYNC) doSync();
 if (WAIT && !NOQ) { waitTurn(); if (SYNC) doSync(); }   /* 기다린 사이 cal-std 가 움직였으니 내 차례가 되면 한 번 더 */
@@ -94,7 +109,7 @@ const lock = path.join(common, "merge-in.lock");
 const take = () => { try { fs.writeFileSync(lock, process.pid + " " + branch + " " + here, { flag: "wx" }); return true; } catch (e) { return false; } };
 /* --wait: 차례가 된 순간 큐 밖 병합이 먼저 잠금을 잡았으면 포기하지 않고 풀릴 때까지 다시 시도(261213) */
 const acquireWait = () => { for (;;) { if (lockFree()) { try { if (fs.existsSync(lock)) fs.unlinkSync(lock); } catch (e) {} if (take()) return true; } sleepMs(5000); } };
-if (!take() && !(WAIT && !NOQ && acquireWait())) {
+if (!CLOUD && !take() && !(WAIT && !NOQ && acquireWait())) {
   let age = 0, txt = "";
   try { age = Date.now() - fs.statSync(lock).mtimeMs; txt = fs.readFileSync(lock, "utf8"); } catch (e) { console.error("잠금이 막 풀렸거나 바뀜 — 잠시 뒤 다시 실행하세요."); process.exit(3); }
   let dead = false;   /* 잠금에 적힌 PID가 이미 없으면(병합 도중 죽음) 20분 기다리지 않고 바로 풂 */
@@ -156,7 +171,7 @@ const retryAbort = () => {
 };
 const fail = (msg, abort) => {
   console.error("STOP " + msg);
-  if (abort) { const a = git(R, ["merge", "--abort"]); console.error("병합 되돌림: " + (a.status === 0 ? "됨(cal-std 는 병합 전 그대로)" : "실패 — " + lastLine(a))); if (a.status !== 0 && !retryAbort()) hardBack(); verifyBack(); }
+  if (abort) { const a = git(R, ["merge", "--abort"]); console.error("병합 되돌림: " + (a.status === 0 ? "됨(" + BASE + " 는 병합 전 그대로)" : "실패 — " + lastLine(a))); if (a.status !== 0 && !retryAbort()) hardBack(); verifyBack(); }
   process.exit(2);
 };
 process.on("uncaughtException", (e) => { console.error("STOP 예상 못 한 오류: " + (e && e.message)); try { git(R, ["merge", "--abort"]); } catch (x) {} verifyBack(); process.exit(2); });
@@ -167,7 +182,7 @@ if (st.length) {
   /* 멈춘 이유를 알아보게: 변경 파일(최대 12) · 마지막 수정 시각 · 경로로 본 추정 소유(추정일 뿐 — 확인은 해당 세션에) */
   const own = (f) => /^docs\/app\/|^docs\/index\.html|^project\/.+\.dc\.html$/.test(f) ? "만든 파일(재생성 잔여) — 누가 메인 폴더에서 build-app · sync · assemble을 돌린 흔적" : (/^tools\/menus\/([^/]+)\//.exec(f) ? "메뉴 " + /^tools\/menus\/([^/]+)\//.exec(f)[1] + " 세션" : /^tools\/(parts|form|frame|table|page)/.test(f) ? "기본틀 세션" : "알 수 없음");
   const lines = st.slice(0, 12).map((l) => { const f = l.slice(3).replace(/^"|"$/g, ""); let t = "?"; try { t = new Date(fs.statSync(path.join(R, f)).mtimeMs).toLocaleString("ko-KR", { hour12: false }); } catch (e) { t = "(삭제됨)"; } return "   " + l.slice(0, 2) + " " + f + "  · 수정 " + t + "  · 추정: " + own(f); });
-  fail("메인 폴더(cal-std)에 커밋 안 된 변경 " + st.length + "개 — 먼저 정리해야 함(작업은 자기 worktree에서, 메인 폴더 직접 작업 금지)\n" + lines.join("\n") + (st.length > 12 ? "\n   … 외 " + (st.length - 12) + "개" : ""), false);
+  fail("메인 폴더(" + BASE + ")에 커밋 안 된 변경 " + st.length + "개 — 먼저 정리해야 함(작업은 자기 worktree에서, 메인 폴더 직접 작업 금지)\n" + lines.join("\n") + (st.length > 12 ? "\n   … 외 " + (st.length - 12) + "개" : ""), false);
 }
 const prev = git(R, ["rev-parse", "--short", "HEAD"]).stdout.trim();
 prevSha = prev;
@@ -179,7 +194,7 @@ merging = true;
 const m = git(R, ["merge", "--no-commit", "--no-ff", "-X", "ignore-cr-at-eol", branch]);
 const unmerged = git(R, ["diff", "--name-only", "--diff-filter=U"]).stdout.split("\n").filter(Boolean);
 const real = unmerged.filter((f) => !isGen(f));
-if (real.length) fail("직접 풀어야 할 충돌 " + real.length + "개: " + real.join(" ") + "\n  (손으로 쓴 파일입니다 — 총괄에게 알리거나 가지를 cal-std 쪽에서 먼저 합쳐 보세요)", true);
+if (real.length) fail("직접 풀어야 할 충돌 " + real.length + "개: " + real.join(" ") + "\n  (손으로 쓴 파일입니다 — 총괄에게 알리거나 가지를 " + BASE + " 쪽에서 먼저 합쳐 보세요)", true);
 if (m.status !== 0 && !unmerged.length) fail("병합 실패: " + lastLine(m), true);
 for (const f of unmerged) { // 만든 파일의 충돌(한쪽 삭제 등): 우리 쪽을 두거나 지우고 아래에서 다시 만듦
   if (git(R, ["checkout", "--ours", "--", f]).status === 0) git(R, ["add", "--", f]); else git(R, ["rm", "-q", "-f", "--", f]);
@@ -244,6 +259,6 @@ const end = git(R, ["rev-parse", "--short", "HEAD"]).stdout.trim();
 const dirty = git(R, ["status", "--porcelain"]).stdout.split("\n").filter(Boolean).length;
 const LOCKS = (Date.now() - TL) / 1000; release(); unregQ();   /* 261213 병합 속도: 커밋이 끝났으니 잠금 · 큐 자리를 먼저 놓음 — 아래 보기 산출물(추적 안 함, 약 20초)은 다음 차례 병합과 같이 돌아도 됨(git 상태 · 검사와 무관, 마지막에 만든 것이 남음) */
 if (fs.existsSync(path.join(R, "tools/ignored-out.cjs"))) { const io = node(R, ["tools/ignored-out.cjs"]); if (io.status !== 0) console.error("경고: 보기 산출물(docs/range · editor · parts) 못 만듦 — " + lastLine(io)); }   /* 추적 안 하는 보기 산출물은 병합으로 안 오므로 메인 폴더에서 만듦(5192 /parts/, 261213) — git 상태는 안 바뀜 */
-console.log("병합됨: " + branch + " → cal-std " + prev + " → " + end + " (push 없음, dirty " + dirty + ")");
+console.log("병합됨: " + branch + " → " + BASE + (CLOUD ? "(임시 폴더 " + R + ")" : "") + " " + prev + " → " + end + " (push 없음, dirty " + dirty + ")");
 console.log("시간: 잠금 " + Math.round(LOCKS) + "초 · 전체 " + Math.round((Date.now() - T0) / 1000) + "초(기다림 포함)");
 console.log("다음: 5192 는 그대로 새 화면을 보여 줌. 자기 정리(worktree · 병합된 가지 · 시험 폴더)를 하세요.");
