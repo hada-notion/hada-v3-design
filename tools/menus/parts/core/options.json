@@ -199,14 +199,6 @@
     "file": "menus/school/school-block.js"
    }
   ],
-  "sends": [
-   {
-    "file": "rec-store.js"
-   },
-   {
-    "file": "menus/report/sends-block.js"
-   }
-  ],
   "todo": [
    {
     "file": "menus/ops/todo-block.js"
