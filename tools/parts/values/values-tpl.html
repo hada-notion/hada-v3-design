@@ -118,7 +118,7 @@ function section(k) {
 function skinsSec() {
   const K = D.skins; if (!K) return;
   const h = el("h2", "", "스킨 — 학원마다 하나 고르는 '강조' 묶음"); h.id = "스킨"; $r.appendChild(h);
-  $r.appendChild(el("p", "lead", "강조(단추 · 링크 · 선택 글자) · 연한 바탕(선택 줄 · 탭 바탕) · 누름(단추 누름/올림) · 그 위 글자, 넷을 한 묶음으로 바꿉니다. 아래에서 고르면 견본 전체가 한 번에 바뀝니다(실행 중 바꿈 — 넣는 길 C안). 후보는 자동 검수를 통과한 것만: 흰 글자 대비 4.5 이상 · 선택 줄 글자 대비 4.5 이상 · 옵션 " + K.옵션.length + "색과 ΔE 15 이상(바탕은 6) · 누름이 강조와 갈림 · 후보끼리 ΔE 20 이상. 만드는 곳 node tools/parts/values/skins.cjs"));
+  $r.appendChild(el("p", "lead", "강조(단추 · 링크 · 선택 글자) · 연한 바탕(선택 줄 · 탭 바탕) · 누름(단추 누름/올림) · 그 위 글자, 넷을 한 묶음으로 바꿉니다. 아래에서 고르면 견본 전체가 한 번에 바뀝니다(실행 중 바꿈 — 대표 261213 섞은 안). 후보는 자동 검수를 통과한 것만: 흰 글자 대비 4.5 이상 · 선택 줄 글자 대비 4.5 이상 · 옵션 " + K.옵션.length + "색과 ΔE 15 이상(바탕은 6) · 누름이 강조와 갈림 · 후보끼리 ΔE 20 이상. 만드는 곳 node tools/parts/values/skins.cjs"));
   const all = [K.기본].concat(K.후보), bar = el("div", "skins"), demo = el("div", "demo"), info = el("div", "ckt");
   const set = (sk) => { ["강조", "연한바탕", "누름", "그위글자"].forEach((k) => demo.style.setProperty("--" + k, sk[k]));
     [...bar.children].forEach((b) => b.setAttribute("aria-pressed", b.dataset.id === sk.id)); info.innerHTML = "";
@@ -155,10 +155,13 @@ function routes() {
   const R = D.routes || {}, w = el("div", "grid2");
   const box = (title, lines) => { const b = el("div", "kpi"); b.appendChild(el("b", "", title)); lines.forEach((l) => b.appendChild(el("div", "ar", l))); return b; };
   if (R.A) w.appendChild(box("A안 · 조립 때 글자로", ["원본에 이름표 ⟦값:이름⟧ → 읽을 때 한 곳에서 값으로 바꿈", "시험: 원본 " + R.A.파일 + "개 파일 " + R.A.이름표 + "곳을 이름표로 바꾸고 rebuild 전체 → " + R.A.rebuild, "결과(docs/app · docs/index.html · project 화면) 바뀐 파일 " + R.A.결과_바뀐_파일.length + " · 이름표 샘 " + R.A.결과에_이름표_샘.length + " · check " + R.A.check_감싸기, "대조(바꿔 넣기 없이 check): " + R.A.대조_감싸기없이]));
-  if (R.C) w.appendChild(box("C안 · A + 강조 묶음만 CSS 변수 (고름)", R.C.map((x) => x.화면 + ": 강조 " + x.바꾼곳 + "곳 var · 기본 스킨 다른 픽셀 " + x.기본스킨_다른픽셀 + " · 실행 중 " + x.다른스킨 + "로 바꿈 → " + x.실행중_바꿈_픽셀 + "픽셀 바뀜 · 바이트 +" + (x.바이트.C - x.바이트.지금) + " · var가 안 먹을 수 있는 꼴 " + (x.꼴.svg속성 + x.꼴.이어붙임 + x.꼴.함수인자)).concat(["나머지 값은 A처럼 글자로 박힘 · 강조 묶음 기본값은 조립 때 :root에"])));
+  if (R.C) w.appendChild(box("섞은 안(C) · A + 강조 묶음만 CSS 변수 — 대표 261213 섞은 안", R.C.map((x) => x.화면 + ": 강조 " + x.바꾼곳 + "곳 var · 기본 스킨 다른 픽셀 " + x.기본스킨_다른픽셀 + " · 실행 중 " + x.다른스킨 + "로 바꿈 → " + x.실행중_바꿈_픽셀 + "픽셀 바뀜 · 바이트 +" + (x.바이트.C - x.바이트.지금) + " · var가 안 먹을 수 있는 꼴 " + (x.꼴.svg속성 + x.꼴.이어붙임 + x.꼴.함수인자)).concat(["나머지 값은 A처럼 글자로 박힘 · 강조 묶음 기본값은 조립 때 :root에"])));
   if (R.B) w.appendChild(box("B안 · CSS 변수 var(--이름)", R.B.map((x) => x.화면 + ": " + x.바꾼곳 + "곳 바꿈 · 다른 픽셀 " + x.다른_픽셀 + " · 바이트 +" + (x.바이트.B - x.바이트.지금) + " · var가 안 먹을 수 있는 꼴(SVG 속성 " + x.꼴.svg속성 + " · 이어붙임 " + x.꼴.이어붙임 + " · 함수 인자 " + x.꼴.함수인자 + ")").concat(["화면 파일 바이트가 바뀌고 실행 때 변수 층이 생김"])));
+  const X = D.connect; if (X) { const L = []; if (X.보이는모양) L.push("보이는 모양: 기준 " + X.보이는모양.기준 + "과 화면 " + X.보이는모양.화면 + "개 픽셀 비교 → 다른 화면 " + X.보이는모양.다른화면.length + (X.보이는모양.다른화면.length ? " (" + X.보이는모양.다른화면.join(", ") + ")" : "") + " · 오류 " + X.보이는모양.오류난화면.length);
+    if (X.값바꿈) L.push("값 바꿈: 임시 폴더에서 values.json 강조를 '" + X.값바꿈.스킨 + "'(" + X.값바꿈.강조 + ")로 바꾸고 rebuild " + X.값바꿈.rebuild + " → 결과 파일 " + X.값바꿈.바뀐_결과파일 + "개 바뀜 · 틀 변수 --강조 " + (X.값바꿈.지금 || {}).v + " → " + (X.값바꿈.바꾼뒤 || {}).v + " · 폭 끌기 선 " + (X.값바꿈.지금 || {}).bg + " → " + (X.값바꿈.바꾼뒤 || {}).bg + " · 다른 픽셀 " + X.값바꿈.다른픽셀);
+    w.appendChild(box("연결 확인 — node tools/parts/values/connect-check.cjs", L)); }
   $r.appendChild(w);
-  $r.appendChild(el("p", "lead", "기준: ① 결과 바이트(세 판 코드 동일 · 조립 때만 합침) ② JS · SVG 안 값까지 덮음 ③ 실행 중 스킨 바꿈. A = ①② 되고 ③ 안 됨(값이 글자로 박혀 다시 조립해야 바뀜) · B = ③ 되고 화면마다 2만 바이트 넘게 늘고 모든 값이 실행 때 층 · C = 강조 묶음 넷만 실행 때 바뀌고 나머지는 A — 고름: C(값 대부분은 조립 때 글자, 학원 스킨만 변수). 다시 시험: node tools/parts/values/try-routes.cjs"));
+  $r.appendChild(el("p", "lead", "기준: ① 결과 바이트(세 판 코드 동일 · 조립 때만 합침) ② JS · SVG 안 값까지 덮음 ③ 실행 중 스킨 바꿈. A = ①② 되고 ③ 안 됨(값이 글자로 박혀 다시 조립해야 바뀜) · B = ③ 되고 화면마다 2만 바이트 넘게 늘고 모든 값이 실행 때 층 · C = 강조 묶음 넷만 실행 때 바뀌고 나머지는 A — 대표 261213 섞은 안: 값 대부분은 조립 때 글자(A), 강조 묶음 넷만 CSS 변수로 틀 머리(Full.dc.html ▼값:강조)에 두고 학원 설정으로 덮음. 다시 시험: node tools/parts/values/try-routes.cjs"));
 }
 overview(); skinsSec(); KINDS.forEach(section); routes();
 if (location.hash) { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); }
