@@ -19,14 +19,14 @@
 :host([nolabel]) .pop{left:var(--pop-x,0px)}
 .pop.up{top:auto;bottom:100%;margin:0 0 4px}
 :host([nolabel]) .hint{margin-left:0}
-:host([boxed]) .ig{background:#fff;border-color:#2F4FA8;box-shadow:0 0 0 3px rgba(47,79,168,.16),0 6px 16px rgba(31,30,27,.10)}
+:host([boxed]) .ig{background:#fff;border-color:var(--강조, #2F4FA8);box-shadow:0 0 0 3px rgba(47,79,168,.16),0 6px 16px rgba(31,30,27,.10)}
 .hint{margin:2px 0 0 88px}
 .hint:empty{display:none}
 .row{display:flex;align-items:center;min-height:44px;gap:12px;position:relative}
 .lb{width:76px;flex:none;font-size:13px;color:#6B6962}
 .field{flex:1;min-width:0;height:36px;border:1px solid #E3E1DC;border-radius:8px;background:#fff;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:14px;text-align:left;color:#1F1E1B}
 .field:hover{border-color:#CFCCC5}
-.field.open{border-color:#2F4FA8;box-shadow:0 0 0 3px rgba(47,79,168,.12)}
+.field.open{border-color:var(--강조, #2F4FA8);box-shadow:0 0 0 3px rgba(47,79,168,.12)}
 .field .ph{color:#A3A09A}
 .field svg{flex:none;color:#6B6962}
 .field .x{margin-left:auto;width:22px;height:22px;border-radius:6px;border:0;background:transparent;color:#A3A09A;display:flex;align-items:center;justify-content:center;padding:0}
@@ -36,7 +36,7 @@
 .pin{display:flex;gap:8px;margin-bottom:10px}
 .pin label{flex:1;font-size:11px;color:#6B6962;display:flex;flex-direction:column;gap:4px}
 .pin input{height:32px;border:1px solid #E3E1DC;border-radius:8px;padding:0 8px;font-family:inherit;font-size:13px;color:#1F1E1B;width:100%}
-.pin input:focus{outline:0;border-color:#2F4FA8}
+.pin input:focus{outline:0;border-color:var(--강조, #2F4FA8)}
 .pin input.er{border-color:#C8452F}
 .ph2{display:flex;align-items:center;margin-bottom:6px}
 .ph2 b{flex:1;text-align:center;font-size:14px}
@@ -47,26 +47,26 @@
 .pd button{height:34px;border:0;background:transparent;font-size:13px;position:relative;color:#1F1E1B;padding:0}
 .pd button span{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:15px}
 .pd button.o{color:#A3A09A}
-.pd button.t span{box-shadow:inset 0 0 0 1px #2F4FA8}
+.pd button.t span{box-shadow:inset 0 0 0 1px var(--강조, #2F4FA8)}
 .pd button.rg::before{content:"";position:absolute;left:0;right:0;top:2px;bottom:2px;background:#E8EEFB}
 .pd button.rs::before{left:50%}
 .pd button.re::before{right:50%}
 .pd button.rs.re::before{display:none}
-.pd button.ed span{background:#2F4FA8;color:#fff;font-weight:700}
+.pd button.ed span{background:var(--강조, #2F4FA8);color:#fff;font-weight:700}
 .pd button:hover:not(.ed) span{background:#F0EFEC}
 .tp{display:none;gap:8px;height:240px}
 .tp.on{display:flex}
 .tc{flex:1;overflow-y:auto;border:1px solid #EFEEEB;border-radius:8px;padding:4px}
-.tc.act{border-color:#2F4FA8}
+.tc.act{border-color:var(--강조, #2F4FA8)}
 .tc button{display:block;width:100%;height:32px;border:0;border-radius:6px;background:transparent;font-size:13px;color:#1F1E1B;text-align:center}
 .tc button:hover{background:#F0EFEC}
-.tc button.on{background:#2F4FA8;color:#fff;font-weight:700}
-.pin input.fc{border-color:#2F4FA8;box-shadow:0 0 0 3px rgba(47,79,168,.12)}
+.tc button.on{background:var(--강조, #2F4FA8);color:#fff;font-weight:700}
+.pin input.fc{border-color:var(--강조, #2F4FA8);box-shadow:0 0 0 3px rgba(47,79,168,.12)}
 .field{height:auto;min-height:36px;padding-top:6px;padding-bottom:6px}
 .sec{position:relative}
 .ig{flex:1;min-width:0;display:flex;height:36px;border:1px solid transparent;border-radius:8px;background:transparent;overflow:hidden}
 .ig:hover{background:#F7F7F5}
-.ig:focus-within{background:#fff;border-color:#2F4FA8;box-shadow:0 0 0 3px rgba(47,79,168,.12)}
+.ig:focus-within{background:#fff;border-color:var(--강조, #2F4FA8);box-shadow:0 0 0 3px rgba(47,79,168,.12)}
 .fi{flex:1;min-width:0;height:100%;border:0;border-radius:0;padding:0 10px;font-family:inherit;font-size:14px;color:#1F1E1B;background:transparent;outline:0}
 .fi.tm{flex:0 0 76px;text-align:center;border-left:1px solid transparent}
 .ig:hover .fi.tm,.ig:focus-within .fi.tm{border-left-color:#EEECE8}
@@ -88,7 +88,7 @@
 .pf .sp{flex:1}
 .tx{border:0;background:transparent;color:#6B6962;font-size:12px;padding:4px 6px;border-radius:6px}
 .tx:hover{background:#F0EFEC}
-.tx.pri{background:#2F4FA8;color:#fff;font-weight:600;padding:6px 12px}
+.tx.pri{background:var(--강조, #2F4FA8);color:#fff;font-weight:600;padding:6px 12px}
 .hint{font-size:12px;color:#6B6962;margin:-4px 0 0 88px;min-height:18px}
 `;
   class HadaRange extends HTMLElement {

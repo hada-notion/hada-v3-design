@@ -1,11 +1,11 @@
 const fs = require("fs");
 const P = require("path").join(__dirname, "../project/").split(String.fromCharCode(92)).join("/");
 const H = 1920;
-const sec = (n, title, body) => `<section style="width:580px;box-sizing:border-box;background:#fff;border:1px solid #E3E1DC;border-radius:16px;padding:22px 24px 24px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:12px;font-weight:700;color:#2F4FA8">${n}</span><span style="font-size:17px;font-weight:700">${title}</span></div>${body}</section>`;
+const sec = (n, title, body) => `<section style="width:580px;box-sizing:border-box;background:#fff;border:1px solid #E3E1DC;border-radius:16px;padding:22px 24px 24px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:12px;font-weight:700;color:⟦값:강조⟧">${n}</span><span style="font-size:17px;font-weight:700">${title}</span></div>${body}</section>`;
 const ul = (items) => `<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.75;color:#2E2D29">${items.map((x) => `<li>${x}</li>`).join("")}</ul>`;
 const stage = (inner) => `<div style="margin-top:4px;background:#F7F7F5;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px">${inner}</div>`;
 const cap = (t) => `<span style="font-size:12px;color:#6B6962">${t}</span>`;
-const cb = (on) => `<span style="width:16px;height:16px;box-sizing:border-box;border:1.5px solid ${on ? "#2F4FA8" : "#8A877F"};border-radius:3px;background:${on ? "#2F4FA8" : "#fff"};display:inline-block;flex:none"></span>`;
+const cb = (on) => `<span style="width:16px;height:16px;box-sizing:border-box;border:1.5px solid ${on ? "⟦값:강조⟧" : "#8A877F"};border-radius:3px;background:${on ? "⟦값:강조⟧" : "#fff"};display:inline-block;flex:none"></span>`;
 const grip = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01"></path></svg>`;
 const cell = (w, t, o = {}) => `<div style="width:${w}px;flex:none;box-sizing:border-box;padding:9px 14px;font-size:${o.fs || 13}px;color:${o.c || "#6B6962"};font-weight:${o.fw || 500};position:relative;white-space:nowrap;${o.bg ? "background:" + o.bg + ";" : ""}${o.extra || ""}">${t}</div>`;
 const handle = (vis) => `<div style="position:absolute;top:0;right:0;width:9px;height:100%;display:flex;justify-content:center;opacity:${vis ? 1 : 0}"><div style="width:2px;height:16px;margin-top:11px;border-radius:1px;background:#CFCCC5"></div></div>`;
@@ -24,7 +24,7 @@ const s2 = sec("02", "열 순서 — 열 머리를 끌어서 바꾼다", ul([
   "<b>앞 체크박스 칸과 끝 여백 칸 위로는 나가지 않습니다.</b> 첫 열 왼쪽 끝 ~ 마지막 열 오른쪽 끝 사이에서만 움직입니다.",
   "끌다가 표 가장자리 56px 안으로 가면 <b>자동 가로 스크롤</b>(가까울수록 빠름, 프레임당 최대 18px).",
   "놓으면 끄는 열이 제 자리로 0.16초 미끄러진 뒤 순서가 확정됩니다. 시스템 \"동작 줄이기\"에서는 전환을 끕니다. 눈동자 팝오버 목록도 같은 방식(줄 38px)."
-]) + stage(`<div style="display:flex;border:1px solid #E3E1DC;border-radius:10px;background:#fff;overflow:hidden"><div style="width:48px;flex:none"></div>${cell(100, "이름")}${cell(90, "학교", { bg: "#E8EDF8", c: "#1F1E1B", extra: "transform:translateX(70px);box-shadow:0 2px 8px rgba(31,30,27,0.18);z-index:2;" })}${cell(70, "학년", { extra: "transform:translateX(-90px);" })}${cell(90, "성별")}<div style="flex:1"></div></div>${cap("끄는 열(파랑)은 포인터를 따라오고, 지나간 열이 비켜 간 모습")}`));
+]) + stage(`<div style="display:flex;border:1px solid #E3E1DC;border-radius:10px;background:#fff;overflow:hidden"><div style="width:48px;flex:none"></div>${cell(100, "이름")}${cell(90, "학교", { bg: "⟦값:강조-연한바탕⟧", c: "#1F1E1B", extra: "transform:translateX(70px);box-shadow:0 2px 8px rgba(31,30,27,0.18);z-index:2;" })}${cell(70, "학년", { extra: "transform:translateX(-90px);" })}${cell(90, "성별")}<div style="flex:1"></div></div>${cap("끄는 열(파랑)은 포인터를 따라오고, 지나간 열이 비켜 간 모습")}`));
 
 const s3 = sec("03", "열 너비 — 핸들로 조절, 두 번 누르면 자동", ul([
   "열 머리 오른쪽 가장자리에 9px 핸들(세로 막대 2×16px, #CFCCC5). <b>그 열 머리에 마우스를 올릴 때만</b> 보이고, 끄는 동안은 파랑(#2F4FA8).",
@@ -33,7 +33,7 @@ const s3 = sec("03", "열 너비 — 핸들로 조절, 두 번 누르면 자동"
   "너비는 탭마다 따로, 순서·숨김과 함께 저장·초기화됩니다(저장 안내는 C-P04b).",
   "바깥 테두리는 표 너비에 맞춰 닫힙니다(앞 48px 칸과 같은 폭의 끝 여백 칸).",
   "<b>가로로 더 있을 때</b>(열이 표 폭을 넘침): 보이는 쪽 끝 72px를 흰색으로 옅게 삭제하고(노션과 같은 방식, 머리줄은 흰색이 아니라 <b>머리줄 회색(#F7F7F5)으로</b> 덮어 화살표 밑 글자가 비치지 않게) 머리줄 높이에 작은 화살표(› / ‹, #6B6962)를 둡니다. 오른쪽에 더 있으면 오른쪽에만, 넘긴 뒤 왼쪽에도 남아 있으면 왼쪽에도 나타나고, 끝까지 가면 사라집니다. 화살표를 누르면 표 폭의 60%만큼 부드럽게 넘어갑니다."
-]) + stage(`<div style="display:flex;border:1px solid #E3E1DC;border-radius:10px;background:#fff;overflow:hidden"><div style="width:48px;flex:none"></div>${cell(100, "이름")}${cell(110, "학교", { bg: "#fff", extra: "" })}${cell(110, "학년")}<div style="width:48px;flex:none"></div></div><div style="display:flex;border:1px solid #E3E1DC;border-radius:10px;background:#fff;overflow:hidden;margin-top:-2px"><div style="width:48px;flex:none"></div>${cell(100, "이름")}<div style="width:110px;flex:none;box-sizing:border-box;padding:9px 14px;font-size:13px;color:#1F1E1B;font-weight:500;position:relative;white-space:nowrap">학교${handle(true).replace("#CFCCC5", "#2F4FA8")}</div>${cell(110, "학년")}<div style="width:48px;flex:none"></div></div>${cap("위: 보통 / 아래: 마우스를 올린 열의 핸들(파랑은 끄는 중)")}`));
+]) + stage(`<div style="display:flex;border:1px solid #E3E1DC;border-radius:10px;background:#fff;overflow:hidden"><div style="width:48px;flex:none"></div>${cell(100, "이름")}${cell(110, "학교", { bg: "#fff", extra: "" })}${cell(110, "학년")}<div style="width:48px;flex:none"></div></div><div style="display:flex;border:1px solid #E3E1DC;border-radius:10px;background:#fff;overflow:hidden;margin-top:-2px"><div style="width:48px;flex:none"></div>${cell(100, "이름")}<div style="width:110px;flex:none;box-sizing:border-box;padding:9px 14px;font-size:13px;color:#1F1E1B;font-weight:500;position:relative;white-space:nowrap">학교${handle(true).replace("#CFCCC5", "⟦값:강조⟧")}</div>${cell(110, "학년")}<div style="width:48px;flex:none"></div></div>${cap("위: 보통 / 아래: 마우스를 올린 열의 핸들(파랑은 끄는 중)")}`));
 
 const rowCb = (vis, on, nm) => `<div style="display:flex;align-items:center;border-top:1px solid #EFEEEB;background:#fff"><div style="width:48px;flex:none;box-sizing:border-box;padding:12px 16px;opacity:${vis ? 1 : 0};display:flex">${cb(on)}</div>${cell(120, nm, { c: "#1F1E1B" })}${cell(100, "서현중")}</div>`;
 const s4 = sec("04", "선택 — 체크박스, 활성 줄, 키보드", ul([
@@ -71,7 +71,7 @@ const s8 = sec("08", "열 머리 메뉴 — 열 머리를 누르면", ul([
   "<b>필터</b>: 그 열로 새 조건 한 줄을 생성하고 필터 팝오버를 엽니다. <b>정렬</b>: 누를 때마다 오름차순 → 내림차순 → 해제(지금 상태는 오른쪽 글자로 표시).",
   "<b>숨기기</b>: 그 열을 끕니다(눈동자에서 다시 켬). 이름 열은 항상 표시라 숨기기가 회색. <b>그룹화</b>: 묶음 단계에 추가·제거(최대 3단계, 오른쪽에 단계 표시).",
   "항목을 눌러도 메뉴는 닫히지 않고(정렬을 돌려 보거나 필터·그룹화를 켜고 끄기 쉽게), 바깥을 누르거나 다른 열 머리를 누르면 닫힙니다. 필터는 다시 누르면 그 열의 조건이 지워집니다. 이름 열 메뉴에는 정렬·숨기기(회색)만 보입니다. 메뉴 폭 200px, 줄 높이 34px."
-]) + stage('<div style="width:200px;background:#fff;border-radius:10px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;padding:6px;font-size:14px">' + ["필터|", "정렬|오름차순", "숨기기|", "그룹화|1단계"].map((x) => { const p = x.split("|"); return '<div style="height:34px;display:flex;align-items:center;gap:10px;padding:0 10px;color:' + (p[1] ? "#2F4FA8" : "#1F1E1B") + '"><span style="width:16px;height:16px;border:1.5px solid currentColor;border-radius:4px;box-sizing:border-box"></span><span style="flex:1">' + p[0] + '</span><span style="font-size:12px;color:#6B6962">' + p[1] + '</span></div>'; }).join("") + '</div>' + cap("열 머리 메뉴(아이콘은 필터·정렬·눈 꺼짐·층 모양)")));
+]) + stage('<div style="width:200px;background:#fff;border-radius:10px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;padding:6px;font-size:14px">' + ["필터|", "정렬|오름차순", "숨기기|", "그룹화|1단계"].map((x) => { const p = x.split("|"); return '<div style="height:34px;display:flex;align-items:center;gap:10px;padding:0 10px;color:' + (p[1] ? "⟦값:강조⟧" : "#1F1E1B") + '"><span style="width:16px;height:16px;border:1.5px solid currentColor;border-radius:4px;box-sizing:border-box"></span><span style="flex:1">' + p[0] + '</span><span style="font-size:12px;color:#6B6962">' + p[1] + '</span></div>'; }).join("") + '</div>' + cap("열 머리 메뉴(아이콘은 필터·정렬·눈 꺼짐·층 모양)")));
 const html = `<!doctype html>
 <html lang="ko">
 <head>
@@ -95,7 +95,7 @@ html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
 <div style="display:grid;grid-template-columns:repeat(3,580px);gap:30px;align-items:stretch">${s1}${s2}${s3}${s4}${s5}${s6}${s7}${s8}</div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2F4FA8","options":["#2F4FA8"]},"$preview":{"width":1920,"height":${H}}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"⟦값:강조|글자⟧","options":["⟦값:강조|글자⟧"]},"$preview":{"width":1920,"height":${H}}}'>
 class Component extends DCLogic {
   renderVals() { return {}; }
 }
