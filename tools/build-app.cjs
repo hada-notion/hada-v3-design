@@ -570,8 +570,9 @@ const seeRoute=(R)=>{ if(!R) return false; const g=(MENU[R.rs]||[])[0], n=((MENU
 const homeOf=()=>{ let all=false; try{ all=!!(window.hadaBranch&&hadaBranch.isAll()&&hadaBranch.list().length!==1); }catch(e){} if(all){ for(let r=0;r<MENU.length;r++){ const s=(MFLAG[r]||[]).findIndex(f=>f&&f.only==='all'); if(s>=0) return routeOf('#/'+encodeURIComponent(MENU[r][0])+'/'+encodeURIComponent(MENU[r][1][s])); } } return HOME(); };
 const guardRoute=(R,quiet)=>{ if(!R||seeRoute(R)) return R; if(!quiet) setTimeout(()=>toast('이 메뉴는 볼 수 없습니다.'),300); return homeOf(); };   // 막히면 그 역할 · 관의 첫 화면 + 알림 한 줄(관을 바꿔 숨은 것은 알림 없이)
 const goRoute=(R)=>{ NAV=true; clearTimeout(NAVT); NAVT=setTimeout(()=>{ NAV=false; },1500); const g={goto:1, rs:R.rs, ss:R.ss, sync:{}, loc:R.loc||''}; if(READY[R.id]) post(R.id,g); else PEND[R.id]=g; show(R.id); };
-{ const h0=String(location.hash||'').replace(/^#\\/?/,''), R0=h0?(routeOf(location.hash)||HOME()):null; if(R0){ cur=R0.id; PEND[R0.id]={goto:1, rs:R0.rs, ss:R0.ss, sync:{}, loc:R0.loc||''}; NAV=true; } }   // 주소로 열면 그 자리부터(아직 안 불러온 화면은 ready가 오면 발송됨)
-{ const recheck=(quiet)=>{ const R=routeOf(location.hash); if(R&&!seeRoute(R)) goRoute(guardRoute(R,quiet)); };   // role.js · branch.js는 이 글 뒤에 실림 → 다 읽힌 뒤 첫 주소 다시 판정
+{ const h0=String(location.hash||'').replace(/^#\\/?/,''), R0=h0?guardRoute(routeOf(location.hash)||HOME()):null;   /* 첫 주소도 그리기 전에 막기(261213 재무 권한): role.js를 이 글 앞에 실어 역할을 바로 앎 — 막힌 칸 화면이 잠깐 뜨지 않게 */ if(R0){ cur=R0.id; PEND[R0.id]={goto:1, rs:R0.rs, ss:R0.ss, sync:{}, loc:R0.loc||''}; NAV=true; }
+  else if(!Object.keys(OWNER).some(k=>OWNER[k]===cur&&seeRoute({rs:+k.split(',')[0], ss:+k.split(',')[1]}))){ const H=homeOf(); cur=H.id; PEND[H.id]={goto:1, rs:H.rs, ss:H.ss, sync:{}, loc:H.loc||''}; NAV=true; } }   // 주소 없이 열면 지난 화면(hada-v3-cur) — 그 화면 칸이 하나도 안 보이는 역할이면 첫 화면으로(261213)   // 주소로 열면 그 자리부터(아직 안 불러온 화면은 ready가 오면 발송됨)
+{ const recheck=(quiet)=>{ const R=routeOf(location.hash); if(R&&!seeRoute(R)) goRoute(guardRoute(R,quiet)); };   // role.js는 입구 앞에 한 번 더 실려 첫 주소부터 막음(위) · branch.js는 이 글 뒤에 실림 → 다 읽힌 뒤 첫 주소 다시 판정
   document.addEventListener('DOMContentLoaded',()=>recheck()); window.addEventListener('hada-role',()=>recheck()); window.addEventListener('hada-branch',()=>setTimeout(()=>recheck(true),0)); }
 // 주소 복사(보조창 메뉴): 틀 주소가 지금 자리로 바뀐 뒤 복사
 function copyUrl(){ const u=location.href, ok=()=>toast('주소를 복사했습니다. 붙여넣으면 이 자리로 바로 열립니다.'), old=()=>{ const t=document.createElement('textarea'); t.value=u; t.style.cssText='position:fixed;opacity:0'; document.body.appendChild(t); t.select(); let r=false; try{ r=document.execCommand('copy'); }catch(e){} t.remove(); if(r) ok(); else toast('복사하지 못했습니다. 주소 창에서 복사해 주세요.'); };
@@ -590,6 +591,7 @@ window.addEventListener('message',e=>{ const m=e.data; if(!m||!m.hada||!m.from) 
   // 뒤로가기·앞으로가기(대표 261208 "홈에서 클릭해서 이동했을 때 뒤로가기 하면 다시 홈으로 안 가네"): 메뉴가 바뀔 때마다 브라우저 기록에 한 칸
   if(m.bad && m.from===cur){ const R=HOME(); NAV=true; goRoute(R); return; }   // 주소 값이 화면에 맞지 않음 → 첫 화면(그 칸은 기록을 바꿔 씀)
   if(m.copy && m.from===cur){ copyUrl(); return; }
+  if(m.at && m.from===cur && !seeRoute({rs:m.rs, ss:m.ss})){ goRoute(guardRoute({id:m.from, rs:m.rs, ss:m.ss})); return; }   // 화면이 막힌 칸에 섰다고 알리면 기록에 남기지 않고 첫 화면으로(마지막 그물, 261213)
   if(m.at && m.from===cur){ const st={hada:1, id:m.from, k:m.at, loc:altOut(m.at,m.from,m.loc||''), rs:m.rs, ss:m.ss, stab:m.stab}, h=history.state;
     if(!h||!h.hada||NAV) { history.replaceState(st,'',urlOf(st)); NAV=false; } else if(h.k!==st.k||h.id!==st.id||(h.loc||'')!==st.loc) history.pushState(st,'',urlOf(st)); return; }
   if(m.go && IDS.indexOf(m.go)>=0 && m.from===cur){ const g={goto:1, rs:m.rs, ss:m.ss, sync:m.sync, open:m.open}; if(READY[m.go]) post(m.go,g); else PEND[m.go]=g; show(m.go); }
@@ -797,7 +799,7 @@ setInterval(()=>{ if(phHold||S.dlg!=null||Date.now()<phPause||gEl.querySelector(
 show(cur); if(SRV) srvBoot(); else paint();
 })();
 </script>`;
-const page = `<!doctype html><html lang="ko"><head><meta charset="utf-8">${DATA_RESET}${DEMO_SEED}<title>하다 학원관리 v3 · 프로토타입</title>${helm}${css}</head><body><div id="out">${frames}</div><script>${fs.readFileSync(path.join(__dirname, "server.js"), "utf8")}</script><script>${fs.readFileSync(path.join(__dirname, "mode.js"), "utf8")}</script>${gate}${MOTION}</body></html>`;
+const page = `<!doctype html><html lang="ko"><head><meta charset="utf-8">${DATA_RESET}${DEMO_SEED}<title>하다 학원관리 v3 · 프로토타입</title>${helm}${css}</head><body><div id="out">${frames}</div><script>${fs.readFileSync(path.join(__dirname, "server.js"), "utf8")}</script><script>${fs.readFileSync(path.join(__dirname, "mode.js"), "utf8")}</script><script>${fs.readFileSync(path.join(__dirname, "role.js"), "utf8")}</script>${gate}${MOTION}</body></html>`;
 fs.writeFileSync(OUT, page); console.log("ok", page.length, SCREENS.map(([id]) => id).join(","));
 // 모바일 1차(과제 261208-v3모바일1차): 좁은 폭(767 이하)에서만 하단 탭 층을 덧붙임 — 데스크톱 화면은 그대로(tools/mobile.cjs · mobile.js · mobile.css)
 require("./mobile.cjs")(OUT, MENU21);

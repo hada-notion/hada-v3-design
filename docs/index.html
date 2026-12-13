@@ -1261,6 +1261,32 @@ window.hadaSrv = (function () {
     if (document.body) put(); else document.addEventListener('DOMContentLoaded', put);
   } catch (e) {}
 })();
+</script><script>/* 역할 한 곳(대표 261211 총괄 지시 "역할 한 값 + 그 값에서 파생") — build-app이 화면마다 · 입구에 같이 넣음(motion.js와 같은 길).
+ * 모든 화면 · 입구는 역할을 이 길로만 읽는다: window.hadaRole.role() / scope() / perm(큰 메뉴, 칸) / hides(큰 메뉴, 칸).
+ * 저장은 하나: 'hada-v3-role' = 원장 | 실장 | 강사 | 조교 (없거나 모르는 값이면 원장). 임시 — 서버 연결 때는 아래 me() 한 곳만 서버 권한(parent.hadaMe.role)으로 읽음.
+ * 갈래 값은 이 값에서 계산: 범위 scope() = 강사 · 조교만 'mine', 나머지 'all' · 메뉴 보임 = perm()(설정 › 권한 표가 쓴 'hada-v3-perm'이 있으면 그 값, 없으면 기본 P0) · 원장 · 실장은 모두 수정.
+ * 바꾸기: hadaRole.set('강사') — 같은 창은 'hada-role' 알림, 다른 창은 storage 알림으로 화면이 다시 그려짐.
+ */
+(function () {
+  if (window.hadaRole) return;
+  var KEY = 'hada-v3-role', PERM = 'hada-v3-perm', ROLES = ['원장', '실장', '강사', '조교'];
+  function me() { try { var m = (window.parent && window.parent.hadaMe) || window.hadaMe; return m && m.role ? String(m.role) : ''; } catch (e) { return ''; } }
+  function role() { var r = me(); if (!r) { try { r = (localStorage.getItem(KEY) || '').trim(); } catch (e) { r = ''; } } return ROLES.indexOf(r) >= 0 ? r : '원장'; }
+  function boss() { var r = role(); return r === '원장' || r === '실장'; }
+  function scope() { return role() === '강사' || role() === '조교' ? 'mine' : 'all'; }
+  function P0(g, n) { if (g === '설정' && n === '매뉴얼') return 1; return g === '재무' || g === '설정' ? 0 : g === '직원' ? 1 : 2; }   /* 매뉴얼 = 설정의 한 칸(대표 261213 B안) — 강사에게도 보이고 원장 전용 글 3편은 칸 안 목록이 뺌 */   /* 설정 › 권한 표의 기본(강사 열) */
+  function perm(g, n) {   /* 0 안 보임 · 1 보기 · 2 수정 */
+    if (boss()) return 2;
+    try { var o = JSON.parse(localStorage.getItem(PERM) || 'null'), v = o && o[g + '|' + n]; if (v != null) return Number(v); } catch (e) { /* 기본값 */ }
+    return P0(g, n);
+  }
+  function hides(g, n) { return perm(g, n) === 0; }
+  function fire() { try { window.dispatchEvent(new Event('hada-role')); } catch (e) { /* 알림 못 보내도 저장은 됨 */ } }
+  function set(r) { if (ROLES.indexOf(r) < 0) return; try { localStorage.setItem(KEY, r); } catch (e) { /* 저장 못 하면 그대로 */ } fire(); }
+  function setPerm(o) { try { localStorage.setItem(PERM, JSON.stringify(o || {})); } catch (e) { /* 그대로 */ } fire(); }   /* 설정 › 권한 표가 부름 */
+  window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === PERM) fire(); });
+  window.hadaRole = { ROLES: ROLES, role: role, boss: boss, scope: scope, perm: perm, hides: hides, set: set, setPerm: setPerm };
+})();
 </script><div id="gate"><div class="g-load"><div class="g-blogo"><svg width="217" height="64" viewBox="37 77 129 38" fill="currentColor" role="img" aria-label="HADA" style="display:block;width:120px;height:auto"><path transform="matrix(1,0,0,-1,37.8652,78.1803)" d="M0 0H6.753V-13.368H19.527V0H26.234V-33.808H19.527V-19.208H6.753V-33.808H0Z"/><path transform="matrix(1,0,0,-1,106.6166,106.5135)" d="M0 0C6.342 0 10.265 3.376 10.265 11.59 10.265 19.802 6.342 22.905 0 22.905H-2.053V0ZM-8.806 28.333H.456C10.813 28.333 17.155 22.95 17.155 11.59 17.155 .183 10.813-5.475 .821-5.475H-8.806Z"/><path transform="matrix(1,0,0,-1,88.0584,94.7988)" d="M0 0C-3.47-1.838-6.485-4.884-7.301-7.849-7.77-9.553-7.431-12.46-6.278-13.799-5.819-14.334-5.329-14.521-4.595-14.424-3.017-14.235-1.994-11.693-1.718-10.919-.704-8.072-.165-4.846-.021-.767-.013-.508-.005-.252 0 0M-4.909-19.497C-6.937-19.497-8.757-18.663-10.107-17.097-12.557-14.251-13.001-9.518-12.174-6.51-10.724-1.24-5.511 3.264-.202 5.42-.35 6.82-.577 8.137-.883 9.38-1.13 10.389-1.507 11.627-2.231 12.267-3.387 13.292-5.669 12.902-7.074 11.902-9.829 9.938-12.343 5.575-13.798 .232-15.36-5.516-15.607-11.693-15.642-16.976L-20.695-16.943C-20.657-11.333-20.389-4.749-18.673 1.558-17.833 4.647-15.306 12.239-10.007 16.018-7.01 18.153-2.094 18.892 1.117 16.053 2.889 14.487 3.603 12.308 4.025 10.584 4.328 9.349 4.565 8.061 4.736 6.709 4.958 6.732 5.179 6.75 5.397 6.761 5.71 6.778 6.027 6.786 6.347 6.786H7.936V1.732H6.347C6.12 1.732 5.894 1.727 5.669 1.714 5.468 1.704 5.266 1.686 5.063 1.663 5.072 .818 5.06-.051 5.029-.944 4.866-5.557 4.236-9.265 3.043-12.615 1.605-16.647-.893-19.072-3.994-19.442-4.304-19.479-4.608-19.497-4.909-19.497"/><path transform="matrix(1,0,0,-1,145.5242,94.7988)" d="M0 0C-3.469-1.838-6.485-4.884-7.301-7.849-7.77-9.553-7.431-12.46-6.277-13.799-5.817-14.334-5.327-14.521-4.595-14.424-3.017-14.235-1.994-11.693-1.717-10.919-.704-8.072-.164-4.846-.021-.767-.013-.508-.005-.252 0 0M-4.909-19.497C-6.936-19.497-8.757-18.663-10.106-17.097-12.557-14.251-13.001-9.518-12.174-6.51-10.724-1.24-5.511 3.264-.202 5.42-.35 6.82-.577 8.137-.883 9.38-1.13 10.389-1.507 11.627-2.231 12.267-3.387 13.292-5.669 12.902-7.074 11.902-9.829 9.938-12.343 5.575-13.797 .232-15.36-5.516-15.607-11.693-15.641-16.976L-20.695-16.943C-20.657-11.333-20.389-4.749-18.673 1.558-17.833 4.647-15.306 12.239-10.007 16.018-7.01 18.153-2.092 18.892 1.117 16.053 2.889 14.487 3.603 12.308 4.026 10.584 4.328 9.349 4.565 8.061 4.736 6.709 4.958 6.732 5.179 6.75 5.398 6.761 5.71 6.778 6.028 6.786 6.347 6.786H7.936V1.732H6.347C6.12 1.732 5.895 1.727 5.669 1.714 5.468 1.704 5.266 1.686 5.064 1.663 5.072 .818 5.061-.051 5.029-.944 4.866-5.557 4.236-9.265 3.044-12.615 1.606-16.647-.893-19.072-3.994-19.442-4.303-19.479-4.608-19.497-4.909-19.497"/><path transform="matrix(1,0,0,-1,162.1348,90.3785)" d="M0 0C0-1.628-1.32-2.948-2.948-2.948-4.576-2.948-5.896-1.628-5.896 0-5.896 1.628-4.576 2.948-2.948 2.948-1.32 2.948 0 1.628 0 0"/></svg></div><div role="status" class="g-load-t">불러오는 중…</div></div></div>
 <script>
 (function(){
@@ -1544,8 +1570,9 @@ const seeRoute=(R)=>{ if(!R) return false; const g=(MENU[R.rs]||[])[0], n=((MENU
 const homeOf=()=>{ let all=false; try{ all=!!(window.hadaBranch&&hadaBranch.isAll()&&hadaBranch.list().length!==1); }catch(e){} if(all){ for(let r=0;r<MENU.length;r++){ const s=(MFLAG[r]||[]).findIndex(f=>f&&f.only==='all'); if(s>=0) return routeOf('#/'+encodeURIComponent(MENU[r][0])+'/'+encodeURIComponent(MENU[r][1][s])); } } return HOME(); };
 const guardRoute=(R,quiet)=>{ if(!R||seeRoute(R)) return R; if(!quiet) setTimeout(()=>toast('이 메뉴는 볼 수 없습니다.'),300); return homeOf(); };   // 막히면 그 역할 · 관의 첫 화면 + 알림 한 줄(관을 바꿔 숨은 것은 알림 없이)
 const goRoute=(R)=>{ NAV=true; clearTimeout(NAVT); NAVT=setTimeout(()=>{ NAV=false; },1500); const g={goto:1, rs:R.rs, ss:R.ss, sync:{}, loc:R.loc||''}; if(READY[R.id]) post(R.id,g); else PEND[R.id]=g; show(R.id); };
-{ const h0=String(location.hash||'').replace(/^#\/?/,''), R0=h0?(routeOf(location.hash)||HOME()):null; if(R0){ cur=R0.id; PEND[R0.id]={goto:1, rs:R0.rs, ss:R0.ss, sync:{}, loc:R0.loc||''}; NAV=true; } }   // 주소로 열면 그 자리부터(아직 안 불러온 화면은 ready가 오면 발송됨)
-{ const recheck=(quiet)=>{ const R=routeOf(location.hash); if(R&&!seeRoute(R)) goRoute(guardRoute(R,quiet)); };   // role.js · branch.js는 이 글 뒤에 실림 → 다 읽힌 뒤 첫 주소 다시 판정
+{ const h0=String(location.hash||'').replace(/^#\/?/,''), R0=h0?guardRoute(routeOf(location.hash)||HOME()):null;   /* 첫 주소도 그리기 전에 막기(261213 재무 권한): role.js를 이 글 앞에 실어 역할을 바로 앎 — 막힌 칸 화면이 잠깐 뜨지 않게 */ if(R0){ cur=R0.id; PEND[R0.id]={goto:1, rs:R0.rs, ss:R0.ss, sync:{}, loc:R0.loc||''}; NAV=true; }
+  else if(!Object.keys(OWNER).some(k=>OWNER[k]===cur&&seeRoute({rs:+k.split(',')[0], ss:+k.split(',')[1]}))){ const H=homeOf(); cur=H.id; PEND[H.id]={goto:1, rs:H.rs, ss:H.ss, sync:{}, loc:H.loc||''}; NAV=true; } }   // 주소 없이 열면 지난 화면(hada-v3-cur) — 그 화면 칸이 하나도 안 보이는 역할이면 첫 화면으로(261213)   // 주소로 열면 그 자리부터(아직 안 불러온 화면은 ready가 오면 발송됨)
+{ const recheck=(quiet)=>{ const R=routeOf(location.hash); if(R&&!seeRoute(R)) goRoute(guardRoute(R,quiet)); };   // role.js는 입구 앞에 한 번 더 실려 첫 주소부터 막음(위) · branch.js는 이 글 뒤에 실림 → 다 읽힌 뒤 첫 주소 다시 판정
   document.addEventListener('DOMContentLoaded',()=>recheck()); window.addEventListener('hada-role',()=>recheck()); window.addEventListener('hada-branch',()=>setTimeout(()=>recheck(true),0)); }
 // 주소 복사(보조창 메뉴): 틀 주소가 지금 자리로 바뀐 뒤 복사
 function copyUrl(){ const u=location.href, ok=()=>toast('주소를 복사했습니다. 붙여넣으면 이 자리로 바로 열립니다.'), old=()=>{ const t=document.createElement('textarea'); t.value=u; t.style.cssText='position:fixed;opacity:0'; document.body.appendChild(t); t.select(); let r=false; try{ r=document.execCommand('copy'); }catch(e){} t.remove(); if(r) ok(); else toast('복사하지 못했습니다. 주소 창에서 복사해 주세요.'); };
@@ -1564,6 +1591,7 @@ window.addEventListener('message',e=>{ const m=e.data; if(!m||!m.hada||!m.from) 
   // 뒤로가기·앞으로가기(대표 261208 "홈에서 클릭해서 이동했을 때 뒤로가기 하면 다시 홈으로 안 가네"): 메뉴가 바뀔 때마다 브라우저 기록에 한 칸
   if(m.bad && m.from===cur){ const R=HOME(); NAV=true; goRoute(R); return; }   // 주소 값이 화면에 맞지 않음 → 첫 화면(그 칸은 기록을 바꿔 씀)
   if(m.copy && m.from===cur){ copyUrl(); return; }
+  if(m.at && m.from===cur && !seeRoute({rs:m.rs, ss:m.ss})){ goRoute(guardRoute({id:m.from, rs:m.rs, ss:m.ss})); return; }   // 화면이 막힌 칸에 섰다고 알리면 기록에 남기지 않고 첫 화면으로(마지막 그물, 261213)
   if(m.at && m.from===cur){ const st={hada:1, id:m.from, k:m.at, loc:altOut(m.at,m.from,m.loc||''), rs:m.rs, ss:m.ss, stab:m.stab}, h=history.state;
     if(!h||!h.hada||NAV) { history.replaceState(st,'',urlOf(st)); NAV=false; } else if(h.k!==st.k||h.id!==st.id||(h.loc||'')!==st.loc) history.pushState(st,'',urlOf(st)); return; }
   if(m.go && IDS.indexOf(m.go)>=0 && m.from===cur){ const g={goto:1, rs:m.rs, ss:m.ss, sync:m.sync, open:m.open}; if(READY[m.go]) post(m.go,g); else PEND[m.go]=g; show(m.go); }
