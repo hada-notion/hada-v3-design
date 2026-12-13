@@ -3597,7 +3597,7 @@ class Component extends DCLogic {
     return { title: D.title || '관련 항목', rows: L.length ? L : [{ id: 'rel-none', k: D.noneK || '연결된 항목', v: D.none || '없음', go: () => {} }] };
   }
   /* 끼워 보기 선언(대표 261213 2-1-31): 명세 aside.embed = { '<탭 이름>': 선언 } — 손글 em 함수 없이 "다른 화면 저장 · 이 사람(반)으로 거른 읽기 목록"을 보조창 탭에 끼움.
-     선언 = { src: 'screen:<메뉴 id>' | 'ls:<저장 열쇠>', where: { 칸 이름: '$row.칸' | 글 }(모두 같아야 함 · 값이 비면 줄 없음), t, unit, kinds, sort: '칸' | '-칸', max, none, id,
+     선언 = { src: 'screen:<메뉴 id>' | 'ls:<저장 열쇠>' | 'own:<칸 이름>'(이 줄 자기 목록), add?: { label, go: '엔진 메서드 이름' }, where: { 칸 이름: '$row.칸' | 글 }(모두 같아야 함 · 값이 비면 줄 없음), t, unit, kinds, sort: '칸' | '-칸', max, none, id,
        line: { t, s, b, tone: { 배지글: 옵션 색 이름 } }('{칸}' 자리 채움), detail: ['칸', …], menu: { at, f, tab }('$row.칸' 채움) } → 공용 embedVals가 읽는 꼴(E)로 바꿔 줌. 없는 탭 이름이면 null */
   embedDecl(D, r) {
     if (!D || !(D.src || (D.edit && D.edit.field))) return null;
@@ -3607,15 +3607,17 @@ class Component extends DCLogic {
     const W = Object.keys(D.where || {}).map((k) => [k, row$(D.where[k])]);
     const ED0 = D.edit && D.edit.field ? D.edit : null, pk0 = this.rowKey(r);
     /* 반복 행 편집 선언(embed.<탭>.edit = { field, cols, blank, max, addT, drag }, 대표 261213 2-3-22 ⑧): 줄 자기 칸 field(줄 목록)를 보조창에서 더하고 · 고치고 · 끌어 순서 바꿈 — 저장은 lx.ed[줄][field](공용 반복 행 em.edit). src 없이 쓰면 이 줄 자기 목록 */
-    const own = () => { const S0 = this.SPEC(), L0 = (S0.rows ? S0.rows() : this.rows()) || [], x = L0.find((y) => this.rowKey(y) === pk0) || r, a = x[ED0.field]; return (Array.isArray(a) ? a : []).map((q, i) => Object.assign({}, typeof q === 'object' && q ? q : { name: q }, { _ek: String(i) })); };
+    const own = () => { const S0 = this.SPEC(), L0 = (S0.rows ? S0.rows() : this.rows()) || [], x = L0.find((y) => this.rowKey(y) === pk0) || r, a = x[ED0 ? ED0.field : id]; return (Array.isArray(a) ? a : []).map((q, i) => Object.assign({}, typeof q === 'object' && q ? q : { name: q }, { _ek: String(i) })); };
     const own$ = (L) => L.map((q) => { const o = Object.assign({}, q); delete o._ek; return o; }), put = (L) => { const LX = JSON.parse(JSON.stringify(this.state.lx || {})); LX.ed = Object.assign({}, LX.ed || {}, { [pk0]: Object.assign({}, (LX.ed || {})[pk0] || {}, { [ED0.field]: own$(L) }) }); this.setState({ lx: LX }); };
-    const sm = String(D.src || 'own:').split(':'), kind = sm.shift(), id = sm.join(':');
+    const sm = String(D.src || 'own:').split(':'), kind = sm.shift(), id = sm.join(':');   /* src 'own:<칸 이름>' = 이 줄 자기 목록(읽기 · edit 선언이 있으면 편집) */
+    if (kind === 'own' && !ED0 && !id) throw new Error('끼워 보기 src own: 에는 칸 이름이 필요(own:<칸>)');
     const src = () => { if (kind === 'own') return own(); if (kind === 'screen') return this.scrRows(id); if (kind === 'ls') { try { const a = JSON.parse(localStorage.getItem(id) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } } throw new Error('끼워 보기 src 꼴 아님: ' + D.src); };
     const HS = [].concat(D.has || []), hit = (x) => W.every(([k, t]) => { if (t == null || t === '') return false; let f = get(x, k); if (HS.indexOf(k) >= 0 && !Array.isArray(f)) f = String(f).split(/\s*[,·]\s*/).filter(Boolean); return Array.isArray(f) ? f.map(String).indexOf(String(t)) >= 0 : String(f) === String(t); });
     const rows = () => { let L = src().filter(hit).map((x, i) => (x._ek != null ? x : Object.assign({}, x, { _ek: String(x.nid || x.k0 || x.id || 'i' + i) }))); if (D.sort) { const d = D.sort.charAt(0) === '-' ? -1 : 1, k = D.sort.replace(/^-/, ''); L = L.slice().sort((a, b) => d * String(get(a, k)).localeCompare(String(get(b, k)))); } return L; };
     const ln = D.line || {}, tone = ln.tone || {}, dt = D.detail ? [].concat(D.detail) : null, M = D.menu, EC = ED0 ? ED0.cols || [{ h: '이름', f: 'name', k: 'text' }] : null;
     const edit = ED0 ? { fresh: own, cols: EC, drag: ED0.drag !== false, reorder: put, set: put, blank: ED0.blank || (() => EC.reduce((o, q) => { o[q.f] = ''; return o; }, {})), max: ED0.max || 50, addT: ED0.addT || '추가' } : undefined;
-    return { id: D.id || ('emb:' + (D.src || ED0.field)), pk: this.rowKey(r) || r.name, t: D.t || '', unit: D.unit || '건', kinds: D.kinds || ['list'], max: D.max, rows, key: (x) => x._ek, none: D.none || '없습니다', perm: ED0 ? { add: true, edit: true } : { add: false, edit: false }, edit, note: D.note,
+    return { id: D.id || ('emb:' + (D.src || ED0.field)), pk: this.rowKey(r) || r.name, t: D.t || '', unit: D.unit || '건', kinds: D.kinds || ['list'], max: D.max, rows, key: (x) => x._ek, none: D.none || '없습니다', perm: ED0 ? { add: true, edit: true } : { add: !!D.add, edit: false }, edit, note: D.note,
+      add: D.add ? { t: D.add.label || '추가', go: () => { const fn = this[D.add.go]; if (typeof fn !== 'function') { this.flash('연결된 동작이 없습니다: ' + D.add.go); return; } fn.call(this, r); } } : undefined,   /* 추가 단추 선언 add = { label, go: '엔진 메서드 이름' } — 누르면 그 메서드를 (이 줄)로 부름 */
       line: (x) => { const b = fill(ln.b, x), C = b && tone[b] ? this.optClr(tone[b]) : null; return { t: fill(ln.t || (EC ? '{' + EC[0].f + '}' : '{이름}'), x), s: fill(ln.s, x), b, bBg: C ? C[0] : undefined, bInk: C ? C[1] : undefined, dot: C ? C[1] : undefined }; },
       detail: dt ? (x) => dt.map((k) => [k, get(x, k)]) : undefined,
       menu: M ? { at: M.at, f: Array.isArray(M.f) ? M.f.map((q) => (Array.isArray(q) ? q.map(row$) : row$(q))) : M.f, tab: M.tab } : undefined };
@@ -6691,7 +6693,7 @@ class Component extends DCLogic {
   // ○알림톡 — 표준 표 페이지(261210 대표 "전부 옮기고"): 기본 틀 + 공용 표 + 메뉴 명세(tools/db-specs.cjs "notif"의 탭 · 열을 그대로). 데이터 = 예시 + 브라우저 저장(lx)
   //   tools/std/build-std.cjs(일반 표)가 명세를 읽어 이 자리를 채움 — 명세를 고치면 다시 돌린다. 시제품은 줄이 비어 있고(서버에 연결하며 채움) 줄 추가 · 수정 · 탭 옮기기 · 삭제 · 복제는 공용 표가 한다.
   PS() { return {"id":"notif","title":"알림톡","noun":"알림톡","unit":"개","tn":"알림톡","tabs":["보낼 수 있음","보내지 않음"],"slots":null,"tabStore":null,"tabKeys":null,"rows":[],"tabCols":null,"view":0,"stChips":null,"tabColor":null,"cardOn":null,"listOn":null,"feedOn":null,"checkOn":null,"dash":null,"cal":null,"menuLinks":null,"feed":null,"doc":null,"icon":null,"rel":null,"check":null,"cols":[{"name":"보낼 수 있음","key":"c0","ro":false,"type":"text"},{"name":"서버 저장","key":"c1","ro":true,"type":"text"},{"name":"받는 사람","key":"c2","ro":true,"type":"text"},{"name":"템플릿 ID","key":"c3","ro":true,"type":"text"},{"name":"안내멘트","key":"c4","ro":true,"type":"text"}],"links":{},"optDef":{},"master":false}; }
-  SPEC() { return this.slotSpec(this._spec || (this._spec = (() => { const P = this.PS(), CS = (c) => { const o = Object.assign({ name: c.name, type: c.type, get: (r) => r[c.key], ph: c.name }, (c.ro && !(this.plInputCols && (this.plInputCols() || {})[c.name])) ? {} : { key: c.key }); if (c.calNo) o.calNo = true; if (c.numUnit !== undefined) o.numUnit = c.numUnit;   /* 숫자 열 표시(명세 numUnit → attrShow) */   ['kind', 'pair', 'src', 'note', 'chip', 'act'].forEach((k) => { if (c[k] != null) o[k] = c[k]; });   /* 날짜 칸 선언(규칙 5-10, 대표 261213): 명세 dateDecl → 칸에 kind · pair · src · note */   /* 캘린더 날짜 후보에서 뺌(명세 calNo:[열 이름]) */ const OX = this.plOptX(c.name, c); if (OX) Object.assign(o, OX); if ((!OX || !OX.opts) && this.plOpts) Object.defineProperty(o, 'opts', { enumerable: true, get: () => this.plOpts(c.name) || undefined }); if (this.plColX) Object.assign(o, this.plColX(c.name) || {}); return o; }   /* plColX = 화면 덧붙임이 칸 하나를 바꿈(예: 청구 메모 칸 get · act) */, C = ['#1E6B3A', '#2349A3', '#8A4A0B', '#6B6962', '#5B3499'];
+  SPEC() { return this.slotSpec(this._spec || (this._spec = (() => { const P = this.PS(), CS = (c) => { const o = Object.assign({ name: c.name, type: c.type, get: (r) => r[c.key], ph: c.name }, (c.ro && !(this.plInputCols && (this.plInputCols() || {})[c.name])) ? {} : { key: c.key }); if (c.calNo) o.calNo = true; if (c.numUnit !== undefined) o.numUnit = c.numUnit;   /* 숫자 열 표시(명세 numUnit → attrShow) */   ['kind', 'pair', 'src', 'note', 'chip', 'act', 'roll', 'upload', 'readOnly'].forEach((k) => { if (c[k] != null) o[k] = c[k]; });   /* 날짜 칸 선언(규칙 5-10, 대표 261213): 명세 dateDecl → 칸에 kind · pair · src · note */   /* 캘린더 날짜 후보에서 뺌(명세 calNo:[열 이름]) */ const OX = this.plOptX(c.name, c); if (OX) Object.assign(o, OX); if ((!OX || !OX.opts) && this.plOpts) Object.defineProperty(o, 'opts', { enumerable: true, get: () => this.plOpts(c.name) || undefined }); if (this.plColX) Object.assign(o, this.plColX(c.name) || {}); return o; }   /* plColX = 화면 덧붙임이 칸 하나를 바꿈(예: 청구 메모 칸 get · act) */, C = ['#1E6B3A', '#2349A3', '#8A4A0B', '#6B6962', '#5B3499'];
     return {
     noun: P.noun, unit: P.unit, tn: P.tn, slots: P.slots || undefined,   /* 공유 화면 + 칸별 차이(2-2-17): 명세 slots = { 메뉴 칸 이름: { tabs | tab | cols | filter | title … } } — 엔진 slotSpec이 얹음 */
     inputCols: this.plInputCols ? this.plInputCols() : undefined,   /* 입력 칸(P3): 화면 덧붙임 plInputCols() = { '열 이름': { set: (줄, 값) => 저장 } } */
@@ -6705,7 +6707,7 @@ class Component extends DCLogic {
     bulk: this.plBulk ? this.plBulk() : undefined,   /* 일괄 막대 선언(공용 bulk — 화면 extra의 plBulk, 예: 시간표 = 시간표 복사) */
     perm: this.plPerm ? Object.assign({}, P.perm || {}, this.plPerm()) : (P.perm || undefined),   /* 명세 perm(JSON 값) 위에 화면 덧붙임 권한(예: 청구 = 고정 기록, 추가는 수강료에서 확정) */
     menuLinks: P.menuLinks || undefined,   /* 다른 메뉴 바로가기(명세 menuLinks) */
-    noBulk: P.noBulk || undefined, baseOnly: P.baseOnly || undefined, overview: P.overview || undefined,   /* 명세 값 그대로(JSON 값만 — 메뉴 4차): 여러 건 추가 없음 · 시작하기 전용 탭 · 개요 선언 */
+    noBulk: P.noBulk || undefined, baseOnly: P.baseOnly || undefined, overview: P.overview || undefined, store: P.store || undefined,   /* 명세 값 그대로(JSON 값만 — 메뉴 4차): 여러 건 추가 없음 · 시작하기 전용 탭 · 개요 선언 */
     cardOn: P.cardOn || undefined, listOn: P.listOn || undefined, feedOn: P.feedOn || undefined, checkOn: P.checkOn || undefined,   /* 처음 켤 속성(보기별, 상한 안에서 앞에서부터) */
     baseTab: P.baseTab || undefined, baseAlt: P.baseAlt || undefined, baseView: P.baseView != null ? P.baseView : undefined,   /* 시작하기(rs 0) 전용: 첫 탭 이름 · 다른 화면 탭 · 처음 보기 */
     group: P.group || undefined, noAll: P.noAll || undefined,   /* 처음 묶음 칸 · '전체' 탭 없음(명세 group · noAll — 메뉴 덧붙임 없이 값만) */
@@ -6717,7 +6719,7 @@ class Component extends DCLogic {
     tabs: P.tabs.map((t, i) => Object.assign({ label: t, status: t, color: (P.tabColor || {})[t] || C[i % C.length], empty: { add: true } }, (P.tabStore || {})[t] ? { store: P.tabStore[t] } : {}, P.tabCols ? { cols: (P.tabKeys && P.tabKeys[t] ? this.plTC(t) : P.tabCols[t].map((n) => P.cols.find((c) => c.name === n))).map(CS) } : {})),
     manual: { label: P.title + ' 매뉴얼', at: [8, 1] },
     addTip: P.noun + ' 추가', mvText: '이 탭 상태로 추가합니다', cardNote: '상태 색 표지',
-    rows: () => this.plData(),
+    rows: P.store ? () => this.stoRows() : () => this.plData(),   /* 명세 store(JSON 값만)가 있으면 화면 몫 저장 한 길(grid-lib sto*) */
     cover: (r) => { const i = Math.max(0, P.tabs.indexOf(r.status)); return i % 2 ? (this.optClr('파랑') || ['#E1EAFB', '#2349A3']) : (this.optClr('초록') || ['#DDF1E3', '#1E6B3A']); },
     hooks: {
       addRow: () => this.plAdd(), newRow: () => ({}), icoSet: P.icon && P.icon['성격'] === '원본' ? (r, k) => this.plIco(r, k) : undefined,
