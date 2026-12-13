@@ -3787,7 +3787,7 @@ class Component extends DCLogic {
   // 탭 두 갈래: 같은 데이터를 상태로 나눔(tabs[].status — 학생) / 데이터 · 열이 다른 묶음(tabs[].rows · cols — 라이브러리 교재 · 프로그램). TL 칸 k: 차트 -1 · 전체 tabs.length(명세 noAll이면 없음)
   tabK(j) { return (this.TL()[j === undefined ? (this.state.stab || 0) : j] || [])[1]; }
   tabOf(j) { const T = this.SPEC().tabs, k = this.tabK(j); return (k >= 0 && k < T.length) ? T[k] : null; }
-  tabRows(data, j) { const t = this.tabOf(j), R = this.tabRows0(data, j); return !t || (t.status == null && !t.rows) ? this.ccApply(R) : R; }   /* 조건 칩은 상태 고르기와 같은 탭(상태 없는 탭)에서만 */
+  tabRows(data, j) { const t = this.tabOf(j), R = t && t.groupBy && this.rgGroup ? this.rgGroup(this.tabRows0(data, j), t.groupBy) : this.tabRows0(data, j); return !t || (t.status == null && !t.rows) ? this.ccApply(R) : R; }   /* 조건 칩은 상태 고르기와 같은 탭(상태 없는 탭)에서만 */
   tabRows0(data, j) { const t = this.tabOf(j); if (this.isChart(j)) return []; data = this.pmRows(data, j); if (!t || t.rows || t.status == null) return this.scView(j) ? data.filter((d) => this.scSet().has(d.status)) : data.slice(); return data.filter((d) => d.status === t.status); }
   // 보기 거름(필터 규칙 — 끼움 주소 f= 포함 · 검색어)만 적용한 줄: 탭 개수 · 상태 칩 개수가 같이 씀(대표 작업 261213 — 끼운 수강학생 표 칩이 화면 전체 수를 세던 것)
   flRows(L, j) { const F = (this.cfgOf(j) || {}).fl, AT = this.AT(); if (F && F.rules && F.rules.length) L = L.filter((r) => F.m === 0 ? F.rules.every((x) => this.fHit(r, x)) : F.rules.some((x) => this.fHit(r, x))); const q = j === (this.state.stab || 0) ? (this.state.tsq || '').trim() : ''; if (q) L = L.filter((r) => (r.name + ' ' + AT.map((a) => this.attrText(r, a)).join(' ')).includes(q)); return L; }
@@ -4829,6 +4829,22 @@ class Component extends DCLogic {
     const mv = (d) => () => { const t = P.y * 12 + (P.m - 1) + d; this.setState({ mxP: { y: Math.floor(t / 12), m: t % 12 + 1 } }); };   /* 월 머리(period) — 명세 matrix.period:true면 ‹ 달 › 로 달을 옮기고 cols(P)·get/set(…, P)에 {y, m}을 넘김(대표 261213, 설계안 '월 머리 = period') */
     return { pn: this.pnMake(PE ? { t: P.y + '년 ' + P.m + '월', prev: mv(-1), next: mv(1), today: () => this.setState({ mxP: 0 }), unit: '달' } : null), mxOn: true, mxCols: R.grCols, mxRowH: R.grRowH, mxH: R.grH, mxR: R.grR, mxNoneOn: R.grNoneOn, mxHint: R.grHint }; }
   // ●차트 피드
+  // ○읽기묶음
+  // ── 읽기 전용 선언(readOnly) · 탭 줄 묶음(tabs[].groupBy) 부품 (2-1-60, 대표 261213 "부품 작업 쭉") — 메뉴가 손으로 쓰던 noAdd · noEdit · addGo · groupRows 를 선언 하나로 ──
+  //   ⑩ 명세 맨 위 readOnly: { why, go?: { menu: [묶음 이름, 메뉴 이름], label } } — 화면 전체가 읽기 전용. 이유 글(why)은 [+ 추가] 자리 · 막힌 칸 · 삭제 막힘에 그대로 나오고,
+  //      go가 있으면 [+ 추가] 자리가 '어디서 고치나' 단추(label →)가 됨. 칸 하나만이면 cols[].readOnly: { why } (칸 입력 · 붙여넣기 · 채우기 · 일괄 편집이 이 이유 글로 막음).
+  //      perm · noAdd · noEdit 를 이미 쓴 화면은 그것이 이김(명세에 readOnly만 더해도 옛 동작 그대로).
+  //   ⑰ 탭 tabs[].groupBy: '줄 키' | (줄) => 묶음 열쇠 | { by, make?, t?, line?, count? } — 그 탭의 줄을 열쇠로 묶어 한 줄로 보이는 읽기 보기(묶음 줄은 ro, 보조창에 묶인 원래 줄이 접혀 나옴 = 코어 groupRows).
+  //      make 없으면 묶음 첫 줄을 그대로 쓰고, count: '줄 키'를 주면 그 칸에 묶인 줄 수를 넣음. 상태(status) 탭이면 상태로 거른 뒤 묶음.
+  //   메서드: roSpec(P) · roColNo(c) · rgGroup(줄들, 선언). 기대는 것 = 코어 groupRows · permOf · edXOf · tabRows(훅 한 줄씩).
+  roSpec(P) { const R = P && P.readOnly; if (!R) return P; const why = typeof R === 'string' ? R : (R.why || '읽기 전용'), go = R.go || null, A = {};
+    if (P.noEdit == null && !(P.perm && (P.perm.edit || P.perm.trash))) A.noEdit = why;
+    if (P.noAdd == null && !(P.perm && P.perm.make)) { A.noAdd = why; if (go && P.addGo == null) A.addGo = go; }
+    return Object.keys(A).length ? Object.assign({}, P, A) : P; }
+  roColNo(c) { const R = c && c.readOnly; return R ? (typeof R === 'string' ? R : (R.why || '읽기 전용')) : null; }
+  rgGroup(L, G) { if (!G) return L; const D = typeof G === 'string' || typeof G === 'function' ? { by: G } : G, by = typeof D.by === 'function' ? D.by : (r) => r[D.by];
+    return this.groupRows(L, { by: by, t: D.t, line: D.line, make: (rs, k) => { const m = typeof D.make === 'function' ? D.make(rs, k) : Object.assign({}, rs[0]); if (D.count) m[D.count] = rs.length; return m; } }); }
+  // ●읽기묶음
   /* 옵션 색 메뉴 값(표 입력창 ⋯ · 보조창 ⋯ 공용, 대표 261211) */
   optMVals(v) { const S = this.state; v.fdInM = this.fieldInCss('M'); v.fdInL = this.fieldInCss('L'); v.fdInE = this.fieldEditCss(); v.fdInC = this.fieldCellCss(); v.fdBare = this.fieldBareCss(); v.fdBox = this.fieldBoxCss(); v.chipM = this.optChipCss('M'); v.chipS = this.optChipCss('S');
     { const M = S.optM; v.optMOn = !!M && (!!S.ce || !!M.as || !!M.ol); if (v.optMOn) { const u = this.optCS()[this.optKey(M.a, M.x)], col = (this.COLS() || []).find((y) => y.name === M.a) || {}, fx = M.ol ? (M.fix ? String(M.fix) : '') : (col.cfix ? String(col.cfix) : ''), cur = M.ol && M.cur !== undefined ? M.cur : (u !== undefined && !M.ol) ? u : this.optNear((M.cc && M.cc[0]) || ((this.optCur(M.a, M.x) || [])[0]) || '#EFEEEB'); v.optMT = M.x + ' 색'; v.optMX = M.X; v.optMY = M.Y;
@@ -4916,13 +4932,13 @@ class Component extends DCLogic {
   // 빈 보기 약속(대표 261208 "각 메뉴페이지의 각 보기에서 데이터가 비어있을때 그런 정보를 양식에 맞게"): 명세 tabs[].empty = { add, how, go[] } 하나
   //   add = 이 탭에서 추가 됨([+ 추가]) · how = 이 탭에 줄이 생기는 법 · go = 하러 갈 일 단추 [{tab, label} | {menu:[rs,ss], label}] — 없으면 추가 되는 탭. 전체 탭은 늘 add. 표 · 카드 보기가 같은 값을 읽음
   permOf() {   /* 이 사람 · 이 표 권한(서버 32판 tables 답 꼴 {make, edit, trash, read: {v, why, go?}, trashKind, cascade} — 명세 perm에 그대로, 없으면 옛 noAdd · addGo · noEdit에서) · v = 가능 | 일부 | 불가. 일부 = 수정 단추는 두고 서버 거절 문구를 그대로 보임 */
-    const P = this.SPEC(), Q = P.perm || {}, f = (x) => (x ? { v: x.v || '가능', why: x.why || '', go: x.go || null } : null), N = P.noun || '줄';
+    const P = this.roSpec ? this.roSpec(this.SPEC()) : this.SPEC(), Q = P.perm || {}, f = (x) => (x ? { v: x.v || '가능', why: x.why || '', go: x.go || null } : null), N = P.noun || '줄';
     return { make: f(Q.make) || (P.noAdd ? { v: '불가', why: typeof P.noAdd === 'string' ? P.noAdd : N + this.josa(N, '은', '는') + ' 여기서 생성하지 않습니다', go: P.addGo || null } : { v: '가능', why: '', go: null }),
       edit: f(Q.edit) || (P.noEdit ? { v: '불가', why: P.noEdit === true ? '읽기 전용' : P.noEdit, go: null } : { v: '가능', why: '', go: null }),
       trash: f(Q.trash) || (P.noEdit ? { v: '불가', why: P.noEdit === true ? '여기서는 삭제할 수 없습니다' : P.noEdit, go: null } : { v: '가능', why: '', go: null }),
       trashKind: Q.trashKind || 'trash', cascade: Q.cascade || [] }; }
   editNo() { const e = this.permOf().edit; return e.v === '불가' ? (e.why || '읽기 전용') : ''; }   /* 수정 막힘 이유(없으면 빈 글) */
-  edXOf(r, name, key) { const P = this.SPEC(); if (r && name && P.tn && name === P.tn && this.plNameLock) { const m = this.plNameLock(r); if (m) return m; } if (r && name && P.inputCols && P.inputCols[name]) return true; const L = (P.cols || []).concat(P.xcols || [], ...(P.tabs || []).map((t) => t.cols || [])), c = L.find((x) => x.edX && (name ? x.name === name : x.key === key)); return c && r ? c.edX(r) : null; }   /* 예외 칸 판정(명세 칸 edX(r) → true 고침 · 글 = 막는 이유 · 없으면 null) — 고정 기록 안의 메모 칸(청구 메모, 261210) */
+  edXOf(r, name, key) { const P = this.SPEC(); if (r && name && P.tn && name === P.tn && this.plNameLock) { const m = this.plNameLock(r); if (m) return m; } if (r && name && P.inputCols && P.inputCols[name]) return true; const L = (P.cols || []).concat(P.xcols || [], ...(P.tabs || []).map((t) => t.cols || [])), c = L.find((x) => (x.edX || x.readOnly) && (name ? x.name === name : x.key === key)); return c && r ? (c.edX ? c.edX(r) : this.roColNo(c)) : null; }   /* 칸 readOnly { why } = 이유 글로 막음(ro-group-lib) */   /* 예외 칸 판정(명세 칸 edX(r) → true 고침 · 글 = 막는 이유 · 없으면 null) — 고정 기록 안의 메모 칸(청구 메모, 261210) */
   trashNo() { const t = this.permOf().trash; return t.v === '불가' ? (t.why || '여기서는 삭제할 수 없습니다') : ''; }
   goMenu(g) { const m = g && g.menu; if (!m) return null; if (typeof m[0] === 'number') return m; const M = this._frMenu || [], rs = M.findIndex(([x]) => x === m[0]), ss = rs < 0 ? -1 : M[rs][1].findIndex(([x]) => x === m[1]); return rs >= 0 && ss >= 0 ? [rs, ss] : null; }   /* 서버 go.menu = [묶음 이름, 메뉴 이름] → 자리 */
   makeOf() { const k = this.permOf().make, g = k.go && this.goMenu(k.go) ? { menu: this.goMenu(k.go), label: String(k.go.label || '').replace(/s*→s*$/, '') } : null; return { ok: k.v !== '불가', why: k.why, go: g }; }   /* 이 메뉴에서 만들 수 있나(서버 make 값이 오면 여기로 · 대표 261209 "생성 불가 = 가는 곳 단추") — noAdd = 이유 글, addGo = { menu: [rs, ss], label } */

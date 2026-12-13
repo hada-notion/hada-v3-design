@@ -52,6 +52,7 @@
   "period",
   "perm",
   "print",
+  "readOnly",
   "rowAct",
   "rowMenu",
   "rows",
@@ -165,7 +166,8 @@
   "tgText",
   "picker",
   "toHex",
-  "fromHex"
+  "fromHex",
+  "readOnly"
  ],
  "condChips[]": [
   "id",
@@ -329,7 +331,8 @@
   "rows",
   "status",
   "store",
-  "view"
+  "view",
+  "groupBy"
  ],
  "xcols[]": [
   "chip",
@@ -350,5 +353,9 @@
   "color",
   "src",
   "state"
+ ],
+ "readOnly": [
+  "go",
+  "why"
  ]
 }

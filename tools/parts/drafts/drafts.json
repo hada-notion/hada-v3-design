@@ -1,0 +1,10 @@
+[
+ {
+  "id": "261213-ro-groupby-test",
+  "이름": "읽기 전용(readOnly) · 탭 줄 묶음(groupBy) 시험 캡처",
+  "날짜": "2026-12-13",
+  "누가": "2-1-60 ro-groupby",
+  "상태": "시안",
+  "메모": "설정 › 옵션(optstd) ?srv=0에 브라우저 안에서만 명세 readOnly { why, go } · cols[].readOnly · tabs[].groupBy를 덧씌움. 캡처 261213-ro-0-before.png · 261213-ro-1-readonly-groupby.png. 메뉴 파일 안 건드림"
+ }
+]
