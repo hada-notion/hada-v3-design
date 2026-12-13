@@ -146,7 +146,10 @@
   "merge",
   "move",
   "ov",
+  "ownOff",
+  "roster",
   "top",
+  "topOrder",
   "tray",
   "view",
   "views",
@@ -157,6 +160,26 @@
   "시작",
   "일시",
   "종류"
+ ],
+ "cal.merge[]": [
+  "c",
+  "go",
+  "id",
+  "menu",
+  "name",
+  "off",
+  "split",
+  "top",
+  "vals"
+ ],
+ "cal.roster": [
+  "go",
+  "status"
+ ],
+ "cal.top": [
+  "c",
+  "name",
+  "top"
  ],
  "chart": [
   "kind",
