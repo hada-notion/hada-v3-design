@@ -5,7 +5,7 @@
     aside: { label: '할 일 상세 서랍', tabs: ['정보', '같은 분류'], em: (r, c, tab) => (tab === '같은 분류' ? this.tdEm(r) : null), head: (r) => ({ info: [r.cat, r.due || '마감 없음', r.st || '할 일'] }), blocks: (r, c) => ({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }) },
     view: 6, group: ['분류'], noAll: true,
     tabs: [
-      { label: '할 일', status: '할 일', color: '#2F4FA8', empty: { how: '할 일이 없습니다', go: [] } },
+      { label: '할 일', status: '할 일', color: '⟦값:파랑-7|글자⟧', empty: { how: '할 일이 없습니다', go: [] } },
       { label: '보관', status: '보관', color: '#6B6962', empty: { how: '끝낸 지 일주일 지난 할 일이 여기로 옵니다', go: [{ tab: '할 일', label: '할 일 보러 가기' }] } }],
     manual: { label: '할 일 매뉴얼', at: [8, 1] },
     addTip: '할 일 추가', mvText: '할 일', cardNote: '할 일 상태 색 표지',
