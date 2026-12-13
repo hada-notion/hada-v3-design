@@ -3,12 +3,61 @@ require("./values/inject-hook.cjs");   /* 부품 원본의 ⟦값:이름⟧을 �
 //   한 벌: 최신 탭(지금 project/ 원본으로 그린 장) + 이전 탭(prev-sets.json에 적은 보관 판 중 지금과 다른 장) · 장마다 번호 복사 · 쓰는 화면(sheet-parts.json + rebuild --where)
 const fs = require("fs"), path = require("path"), cp = require("child_process");
 const DEV = path.join(__dirname, "../..");
-const OUT = path.join(__dirname, "../../docs/parts");
+const REAL = path.join(__dirname, "../../docs/parts");
+// --dry: docs/parts에 쓰지 않고 임시 폴더에 만든 뒤 추적된 파일과 대조(rebuild --check 가드, 2-1-65) — 이전 판 보관 장은 REAL에서 읽음
+const DRY = process.argv.includes("--dry");
+const OUT = DRY ? fs.mkdtempSync(path.join(require("os").tmpdir(), "parts-dry-")) : REAL;
 fs.mkdirSync(path.join(OUT, "p"), { recursive: true }); fs.mkdirSync(path.join(OUT, "old"), { recursive: true });
 const c = require(DEV + "/project/canvas.json");
 let list = Object.keys(c.boards).filter((k) => c.boards[k].page === "common-parts").map((k) => ({ file: k, title: c.boards[k].title, h: c.boards[k].h }));
 list = list.filter((x) => x.file !== "CardParts.dc.html");   // C-P07은 손그림 판(CardParts)을 이전 탭으로 보내고 실제 부품 템플릿 장(gen-p07)을 씀(대표 261213)
-for (const [f, t] of [["C-P07-info-card-parts.dc.html", "C-P07 · 정보 카드 부품 - 카드 머리·숫자·줄 목록·차트·편집·끝 상태 (실제 부품 템플릿)"], ["C-P14-student-add-parts.dc.html", "C-P14 · 학생 추가 부품 - 이름·칩·연락처·생년월일·저장"], ["C-P15-live-edit-parts.dc.html", "C-P15 · 동시 편집 부품 - 칸 저장·먼저 고침·방금 바뀜"], ["C-P16-branch-parts.dc.html", "C-P16 · 여러 관 부품 - 수강 상태·다른 관 학생·다른 관 수업"], ["C-P17-lines.dc.html", "C-P17 · 선 위계 - 영역·묶음·행·칸 + 상태 선"], ["C-P19-date-picker-parts.dc.html", "C-P19 · 날짜 고르기 팝오버 - 한 날짜·연도/월·기간·날짜 이동"], ["C-P20-student-add-many-parts.dc.html", "C-P20 · 학생 추가 - 한 명/여러 명(엑셀 업로드)"], ["C-P21-menu-icons-parts.dc.html", "C-P21 · 메뉴 아이콘 - 큰 메뉴 8개·하위 메뉴 34개·강사로 보기"], ["C-P22-target-picker-parts.dc.html", "C-P22 · 대상 고르기 - 기간·묶음·개인 넣고 빼기"], ["C-P23-notify-parts.dc.html", "C-P23 · 알림톡 - 미리보기·발송 확인·결과 줄"], ["C-P24-class-block-parts.dc.html", "C-P24 · 수업 블록 - 계획 vs 실제·일정 출처 칩"], ["C-P25-makeup-move-parts.dc.html", "C-P25 · 보강 배정·이 주만 옮기기"], ["C-P26-table-row-edit-parts.dc.html", "C-P26 · 표 줄 편집 - 줄 끝 휴지통·열 최소 폭·줄 보조창"], ["C-P27-aside-inline-edit-parts.dc.html", "C-P27 · 보조창 칸 바로 수정 - 묶음·스위치·찾기·새 학생 저장"], ["C-P28-setup-invite-parts.dc.html", "C-P28 · 처음 설정·직원 초대·로그인 거절"], ["C-P29-chart-home-cards-parts.dc.html", "C-P29 · 차트 카드·요약 숫자·홈 목록 카드"], ["C-P30-manual-read-parts.dc.html", "C-P30 · 매뉴얼 읽기 블록·문서 목차·준비 중"], ["C-P31-enroll-aside-parts.dc.html", "C-P31 · 등록 보조창 - 고르기·기간·저장·상태 4색"], ["C-P32-enroll-pickers-parts.dc.html", "C-P32 · 학생 고르기·클래스 고르기 팝오버"], ["C-P33-enroll-end-parts.dc.html", "C-P33 · 수강 종료하기 확인 - 마지막 수업 날"], ["C-P34-enroll-move-parts.dc.html", "C-P34 · 다른 반으로 옮기기 - 날짜 하나"], ["C-P35-motion-parts.dc.html", "C-P35 · 움직임 - 길이·세기"], ["C-P36-app-parts.dc.html", "C-P36 · 앱에서 온 부품 - 선택 막대·관 전환·동시 접속·메뉴 편집 등 11"], ["C-P37-table-views-parts.dc.html", "C-P37 · 공용 표 보기 · 캘린더 · 체크 - 카드 표지·그림·목록 다섯 모양·아이콘 고르기·캘린더 네 모양·체크"], ["C-P38-perm-parts.dc.html", "C-P38 · 권한 설정 보기 - 3칸 · 일괄 · 아이콘 칸 · 줄기 · 통로"], ["C-P40-option-parts.dc.html", "C-P40 · 옵션 부품 - 팔레트 11색 · 칩 M/S · 색 창 · 목록 창 · 메타 줄 · 차트 색 짝"], ["C-P41-empty-pop-parts.dc.html", "C-P41 · 빈 상태 · 안내 상자 · 팝오버 - 3단계 · 3종 · 껍데기 · 층 표"], ["C-P42-value-list-parts.dc.html", "C-P42 · 값 목록 줄 - 손잡이 · 색 칩 · 이름 · 체크 · × · 기본값 잠금 · 아래 추가 줄"], ["C-P43-view-pop-parts.dc.html", "C-P43 · 보기 방식 팝오버 - 6묶음 · 세부 · 옵션 자리 (새로 만듦)"], ["C-P44-color-pick-parts.dc.html", "C-P44 · 색 고르기 - 옵션 10색 · #코드 · RGB · 학원 색 견본 (새로 만듦)"], ["C-P45-embed-confirm-parts.dc.html", "C-P45 · 끼워 보기 · 확인창 확장 - aside.embed · impact · goMenu"], ["C-P46-store-derive-parts.dc.html", "C-P46 · 저장 선언 · 상태 규칙 - store · derive · status"], ["C-P47-add-opts-range-parts.dc.html", "C-P47 · 추가 · 고침 · 옵션 · 기간 선언 - add · edit · opts · range"], ["C-P48-aside-em-rel-parts.dc.html", "C-P48 · 보조창 목록 편집 · 관계 · 문서 - embed.edit · rel · doc"], ["C-P49-bulk-xlsx-parts.dc.html", "C-P49 · 여러 줄 넣기 · 엑셀/CSV - bulkAdd 단계 창 · xlsx-lib 순수 함수"], ["C-P50-find-add-parts.dc.html", "C-P50 · 찾아 추가하기 - findAdd 단계 창 · 오른쪽 일으키는 것 칸 · 공용 창 5개 현황"], ["C-P53-rel-note-parts.dc.html", "C-P53 · 관계 칸 · 덧붙임 메모 - rel · note"], ["C-P52-rows-from-parts.dc.html", "C-P52 · 행 합치기 - rowsFrom · 날짜 펼치기 · 붙이기 · 열쇠"], ["C-P54-ro-group-parts.dc.html", "C-P54 · 읽기 전용 · 탭 줄 묶음 - readOnly · groupBy"], ["C-P55-col-aux-parts.dc.html", "C-P55 · 칸 보조 키 - 값 정리(norm · alias) · 값 막기(posOnly · rule) · 보이는 꼴(fmt) · 파일 칸(upload) (새로 만듦)"], ["C-P56-calc-col-parts.dc.html", "C-P56 · 계산 칸 - 평균 · 합계 · 등급 · 백분률(cols[].calc)"], ["C-P57-variant-parts.dc.html", "C-P57 · 갈래(variant) - 낱말 · 단위 · 새 줄 기본값 · 그래프 · 열 · 탭 · 대시 덮어쓰기 (새로 만듦)"], ["C-P51-shared-win-parts.dc.html", "C-P51 · 공용 창 넷 - 상담 잡기 · 수강등록 · 보강 잡기 · 발송 확인"]]) if (!list.some((x) => x.file === f)) list.push({ file: f, title: t, h: 0 });
+// 장 목록(project/canvas.json에 없는 장): 한 줄 = 한 장 · 끝 쉼표 유지 · 새 장은 번호 자리에 줄만 더함(가지끼리 한 줄에서 안 겹치게)
+const EXTRA_SHEETS = [
+ ["C-P07-info-card-parts.dc.html", "C-P07 · 정보 카드 부품 - 카드 머리·숫자·줄 목록·차트·편집·끝 상태 (실제 부품 템플릿)"],
+ ["C-P14-student-add-parts.dc.html", "C-P14 · 학생 추가 부품 - 이름·칩·연락처·생년월일·저장"],
+ ["C-P15-live-edit-parts.dc.html", "C-P15 · 동시 편집 부품 - 칸 저장·먼저 고침·방금 바뀜"],
+ ["C-P16-branch-parts.dc.html", "C-P16 · 여러 관 부품 - 수강 상태·다른 관 학생·다른 관 수업"],
+ ["C-P17-lines.dc.html", "C-P17 · 선 위계 - 영역·묶음·행·칸 + 상태 선"],
+ ["C-P19-date-picker-parts.dc.html", "C-P19 · 날짜 고르기 팝오버 - 한 날짜·연도/월·기간·날짜 이동"],
+ ["C-P20-student-add-many-parts.dc.html", "C-P20 · 학생 추가 - 한 명/여러 명(엑셀 업로드)"],
+ ["C-P21-menu-icons-parts.dc.html", "C-P21 · 메뉴 아이콘 - 큰 메뉴 8개·하위 메뉴 34개·강사로 보기"],
+ ["C-P22-target-picker-parts.dc.html", "C-P22 · 대상 고르기 - 기간·묶음·개인 넣고 빼기"],
+ ["C-P23-notify-parts.dc.html", "C-P23 · 알림톡 - 미리보기·발송 확인·결과 줄"],
+ ["C-P24-class-block-parts.dc.html", "C-P24 · 수업 블록 - 계획 vs 실제·일정 출처 칩"],
+ ["C-P25-makeup-move-parts.dc.html", "C-P25 · 보강 배정·이 주만 옮기기"],
+ ["C-P26-table-row-edit-parts.dc.html", "C-P26 · 표 줄 편집 - 줄 끝 휴지통·열 최소 폭·줄 보조창"],
+ ["C-P27-aside-inline-edit-parts.dc.html", "C-P27 · 보조창 칸 바로 수정 - 묶음·스위치·찾기·새 학생 저장"],
+ ["C-P28-setup-invite-parts.dc.html", "C-P28 · 처음 설정·직원 초대·로그인 거절"],
+ ["C-P29-chart-home-cards-parts.dc.html", "C-P29 · 차트 카드·요약 숫자·홈 목록 카드"],
+ ["C-P30-manual-read-parts.dc.html", "C-P30 · 매뉴얼 읽기 블록·문서 목차·준비 중"],
+ ["C-P31-enroll-aside-parts.dc.html", "C-P31 · 등록 보조창 - 고르기·기간·저장·상태 4색"],
+ ["C-P32-enroll-pickers-parts.dc.html", "C-P32 · 학생 고르기·클래스 고르기 팝오버"],
+ ["C-P33-enroll-end-parts.dc.html", "C-P33 · 수강 종료하기 확인 - 마지막 수업 날"],
+ ["C-P34-enroll-move-parts.dc.html", "C-P34 · 다른 반으로 옮기기 - 날짜 하나"],
+ ["C-P35-motion-parts.dc.html", "C-P35 · 움직임 - 길이·세기"],
+ ["C-P36-app-parts.dc.html", "C-P36 · 앱에서 온 부품 - 선택 막대·관 전환·동시 접속·메뉴 편집 등 11"],
+ ["C-P37-table-views-parts.dc.html", "C-P37 · 공용 표 보기 · 캘린더 · 체크 - 카드 표지·그림·목록 다섯 모양·아이콘 고르기·캘린더 네 모양·체크"],
+ ["C-P38-perm-parts.dc.html", "C-P38 · 권한 설정 보기 - 3칸 · 일괄 · 아이콘 칸 · 줄기 · 통로"],
+ ["C-P40-option-parts.dc.html", "C-P40 · 옵션 부품 - 팔레트 11색 · 칩 M/S · 색 창 · 목록 창 · 메타 줄 · 차트 색 짝"],
+ ["C-P41-empty-pop-parts.dc.html", "C-P41 · 빈 상태 · 안내 상자 · 팝오버 - 3단계 · 3종 · 껍데기 · 층 표"],
+ ["C-P42-value-list-parts.dc.html", "C-P42 · 값 목록 줄 - 손잡이 · 색 칩 · 이름 · 체크 · × · 기본값 잠금 · 아래 추가 줄"],
+ ["C-P43-view-pop-parts.dc.html", "C-P43 · 보기 방식 팝오버 - 6묶음 · 세부 · 옵션 자리 (새로 만듦)"],
+ ["C-P44-color-pick-parts.dc.html", "C-P44 · 색 고르기 - 옵션 10색 · #코드 · RGB · 학원 색 견본 (새로 만듦)"],
+ ["C-P45-embed-confirm-parts.dc.html", "C-P45 · 끼워 보기 · 확인창 확장 - aside.embed · impact · goMenu"],
+ ["C-P46-store-derive-parts.dc.html", "C-P46 · 저장 선언 · 상태 규칙 - store · derive · status"],
+ ["C-P47-add-opts-range-parts.dc.html", "C-P47 · 추가 · 고침 · 옵션 · 기간 선언 - add · edit · opts · range"],
+ ["C-P48-aside-em-rel-parts.dc.html", "C-P48 · 보조창 목록 편집 · 관계 · 문서 - embed.edit · rel · doc"],
+ ["C-P49-bulk-xlsx-parts.dc.html", "C-P49 · 여러 줄 넣기 · 엑셀/CSV - bulkAdd 단계 창 · xlsx-lib 순수 함수"],
+ ["C-P50-find-add-parts.dc.html", "C-P50 · 찾아 추가하기 - findAdd 단계 창 · 오른쪽 일으키는 것 칸 · 공용 창 5개 현황"],
+ ["C-P53-rel-note-parts.dc.html", "C-P53 · 관계 칸 · 덧붙임 메모 - rel · note"],
+ ["C-P52-rows-from-parts.dc.html", "C-P52 · 행 합치기 - rowsFrom · 날짜 펼치기 · 붙이기 · 열쇠"],
+ ["C-P54-ro-group-parts.dc.html", "C-P54 · 읽기 전용 · 탭 줄 묶음 - readOnly · groupBy"],
+ ["C-P55-col-aux-parts.dc.html", "C-P55 · 칸 보조 키 - 값 정리(norm · alias) · 값 막기(posOnly · rule) · 보이는 꼴(fmt) · 파일 칸(upload) (새로 만듦)"],
+ ["C-P56-calc-col-parts.dc.html", "C-P56 · 계산 칸 - 평균 · 합계 · 등급 · 백분률(cols[].calc)"],
+ ["C-P57-variant-parts.dc.html", "C-P57 · 갈래(variant) - 낱말 · 단위 · 새 줄 기본값 · 그래프 · 열 · 탭 · 대시 덮어쓰기 (새로 만듦)"],
+ ["C-P51-shared-win-parts.dc.html", "C-P51 · 공용 창 넷 - 상담 잡기 · 수강등록 · 보강 잡기 · 발송 확인"],
+];
+for (const [f, t] of EXTRA_SHEETS) if (!list.some((x) => x.file === f)) list.push({ file: f, title: t, h: 0 });
 const key = (t) => { const m = t.match(/^C-P(\w+)/); const id = m ? m[1] : "zz"; return id.replace(/^0A/, "00A").replace(/^0B/, "00B"); };
 list.sort((a, b) => key(a.title).localeCompare(key(b.title)));
 const items = [];
@@ -48,7 +97,7 @@ const PREV = require("./prev-sets.json");
 const byFile = new Map(items.map((x) => [x.file, x]));
 for (const set of PREV.sets) {
   for (const p of set.items) {
-    const base = p.file.replace(/\.dc\.html$/, ".html"), old = path.join(OUT, set.dir, base), cur = byFile.get(p.file);
+    const base = p.file.replace(/\.dc\.html$/, ".html"), old = path.join(REAL, set.dir, base), cur = byFile.get(p.file);
     if (!fs.existsSync(old)) { console.log("보관 장 없음", set.dir, base); continue; }
     const o = fs.readFileSync(old, "utf8");
     if (cur && fs.readFileSync(path.join(OUT, cur.src), "utf8") === o) { cur.same = set.ver; continue; }
@@ -112,3 +161,22 @@ fs.writeFileSync(path.join(OUT, "index.html"), html);
 fs.writeFileSync(path.join(OUT, "old/index.html"), '<!doctype html>\n<meta charset="utf-8">\n<title>공용 부품 보기 — 이전</title>\n<script>location.replace("../#old" + (location.hash ? ":" + location.hash.slice(1) : ""));</script>\n<p><a href="../#old">공용 부품 보기 › 이전 탭으로</a></p>\n');
 const nn = items.filter((x) => x.tab === "new").length, no = items.filter((x) => x.tab === "old").length, nd = items.filter((x) => x.tab === "draft").length;
 console.log("index 최신 " + nn + " · 이전 " + no + " · 시안 " + nd + " · 값 " + items.filter((x) => x.tab === "val").length + " · 쓰는 화면 " + all.length + "개 출처 표");
+
+if (DRY) {   // 만든 것(OUT) = 비교 대상? 없음/다름을 한 줄씩, 하나라도 있으면 종료 1
+  // 기본 = 작업 트리의 docs/parts(방금 원본으로 rebuild·build-viewer를 돌려 만든 결과가 남아 있어야 함) · --deploy = 커밋된 것(git index, 배포가 병합·rebuild 뒤 돌림)
+  const DEPLOY = process.argv.includes("--deploy");
+  const gen = []; (function walk(d, rel) { for (const f of fs.readdirSync(d, { withFileTypes: true })) f.isDirectory() ? walk(path.join(d, f.name), rel + f.name + "/") : gen.push(rel + f.name); })(OUT, "");
+  const tracked = DEPLOY ? new Set(cp.execFileSync("git", ["ls-files", "-z", "docs/parts"], { cwd: DEV, encoding: "utf8", maxBuffer: 1 << 26 }).split("\0").filter(Boolean).map((x) => x.slice("docs/parts/".length))) : null;
+  const miss = [], diff = [];
+  for (const f of gen.sort()) {
+    if (DEPLOY ? !tracked.has(f) : !fs.existsSync(path.join(REAL, f))) { miss.push(f); continue; }
+    const cur = DEPLOY ? cp.spawnSync("git", ["show", ":docs/parts/" + f], { cwd: DEV, maxBuffer: 1 << 28 }) : { status: 0, stdout: fs.readFileSync(path.join(REAL, f)) };
+    if (cur.status !== 0 || !cur.stdout.equals(fs.readFileSync(path.join(OUT, f)))) diff.push(f);
+  }
+  fs.rmSync(OUT, { recursive: true, force: true });
+  const sheet = (f) => { const it = items.find((x) => x.src === f); return it ? " (장 " + it.id + ")" : ""; };
+  miss.forEach((f) => console.log("  빠짐(" + (DEPLOY ? "추적 안 됨" : "파일 없음") + "): docs/parts/" + f + sheet(f)));
+  diff.forEach((f) => console.log("  다름(" + (DEPLOY ? "커밋본이 낡음" : "작업 트리 결과가 낡음") + "): docs/parts/" + f + sheet(f)));
+  if (miss.length || diff.length) { console.log(DEPLOY ? "  → 배포: 병합 → node tools/rebuild.cjs + node tools/parts/build-viewer.cjs → docs/parts · project/*.dc.html add 뒤 다시 --check --deploy" : "  → node tools/rebuild.cjs 와 node tools/parts/build-viewer.cjs 를 돌린 뒤 다시(생성물은 가지에 add하지 않음 — 배포가 묶음 병합 뒤 만들어 추적)"); process.exit(1); }
+  console.log("부품표 생성물 " + gen.length + "개 모두 " + (DEPLOY ? "커밋본" : "지금 원본으로 만든 결과") + "과 같음");
+}

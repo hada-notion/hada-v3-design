@@ -1,10 +1,10 @@
 node_modules/
-# 만들어지는 폴더(261213 추적 해제): tools/parts/build-viewer.cjs · tools/build-app.cjs가 만듦
-docs/parts/p/
-docs/parts/index.html
+node_modules
+# 만들어지는 폴더(추적 안 함): tools/build-app.cjs가 만듦. docs/parts/(부품표)는 작업 가지엔 add하지 않고 배포가 묶음 병합 뒤 rebuild로 만들어 추적(Pages가 커밋된 docs/ 그대로 내보냄)
 docs/range/
 docs/editor/
 *.png
+!docs/parts/s/**/*.png
 !tools/parts/drafts/**/*.png
 !docs/parts/s/**/*.png
 *.tmp

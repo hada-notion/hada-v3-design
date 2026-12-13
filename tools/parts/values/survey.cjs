@@ -28,7 +28,7 @@ const areaOf = (f) => { if (SHEETS.includes(f.replace(/^project\//, ""))) return
 const GEN = [/^docs\/(app|parts|range|editor)\//, /^docs\/index\.html$/, /^project\/(?!Full\.dc\.html$|C-P)[^/]+\.dc\.html$/];
 
 function files() {
-  const all = cp.execSync("git ls-files", { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 26 }).split("\n").filter(Boolean);
+  const all = cp.execSync("git ls-files --cached --others --exclude-standard", { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 26 }).split("\n").filter(Boolean).sort();
   return all.filter((f) => /\.(js|cjs|html|css|txt|json)$/.test(f) && !GEN.some((re) => re.test(f)) && !(SHEETS.includes(f.replace(/^project\//, "")) ? false : false));
 }
 // 부품 시트(Main · Components …)는 GEN 규칙에 걸리지만 시트로 셈

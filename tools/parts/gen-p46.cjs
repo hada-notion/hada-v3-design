@@ -35,7 +35,7 @@ const c03 = card("03", "상태 규칙 — cols[].derive · status.byDate · stat
     [m("condChips · stChips"), "이미 있음(core 04-js ccApply · stChips) — 거르기 칩은 줄 status · test를 읽으므로 위 규칙 결과를 그대로 거름", "—"],
   ], [150, 380, 90]) + `<div style="height:8px"></div>` + note("규칙은 <code>rows(j)</code> 한 곳(core 03-js)에서 줄 status를 정하고 <code>COLS(j)</code>에서 derive를 get으로 만든다 — 탭 · 칩 · 표 · 카드 · 캘린더가 같은 값을 봄."));
 
-const c04 = card("04", "키 표 — 이미 됨 · 부품에 더함 · 엔진 큰 일", "요청 원문 키(메뉴 2-3-22 필요 부품 2 · 3순위)를 앱 코드와 대조한 결과.",
+const c04 = card("04", "키 표 — 이미 됨 · 부품에 더함 · 엔진 큰 일", "요청 원문 키(메뉴 요청 필요 부품 2 · 3순위)를 앱 코드와 대조한 결과.",
   "엔진 큰 일 = 이번에 안 함(서버 쓰기 · 휴지통 · 칸 이름 바뀜 등 값 · 부품 밖).",
   tbl(["키", "판정", "근거"], [
     [m("store.key · seed · undoKey"), "더함", "files-block mtL · mtSave · mtUndoIn · mtPut, sub-store sbRead · sbSave · sbPut가 화면마다 같은 일을 따로(seed를 처음 저장 · __xx 꾸러미)"],

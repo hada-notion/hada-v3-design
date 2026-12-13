@@ -15,7 +15,7 @@ const c01 = card("01", "입력 값 규격 — cols[] 보조 키", "칸 명세에
     [m("upload"), "<code>{ accept: ['pdf', …] | 'image/*', maxMB, multiple? }</code> — 파일 칸. <code>auxUpload(칸 이름, (파일들, 못 쓴 개수) =&gt; …)</code>가 파일 고르기(<code>filePick</code> — 입력칸 부품)를 같은 선언으로 부름. 안내 글 <code>auxUploadTip(칸 이름)</code> = 'pdf · hwp · 20MB까지'", "파일 칸 아님"],
   ], [90, 460, 70]) + `<div style="height:8px"></div>` + note("부름 길: 코어는 두 이름만 앎 — <code>colsWrap</code> → <code>auxCols</code>(fmt → numUnit) · 표 칸 <code>ceCheck</code> 맨 앞 → <code>auxCheck</code>(붙여넣기 · 채우기도 같은 ceCheck 한 길). 메뉴가 같은 이름을 못 가로채게 접두 aux."));
 
-const c02 = card("02", "키 표 — 이미 됨 · 더함 · 엔진 큰 일", "요청 키(메뉴 2-3-22 필요 부품 ⑭)를 앱 코드와 대조한 결과.",
+const c02 = card("02", "키 표 — 이미 됨 · 더함 · 엔진 큰 일", "요청 키(메뉴 요청 필요 부품 ⑭)를 앱 코드와 대조한 결과.",
   "엔진 큰 일 = 이번에 안 함. 뜻이 적히지 않은 키(roll · via)는 값을 읽지 않고 spec-keys에도 등록하지 않음.",
   tbl(["키", "판정", "근거"], [
     [m("norm"), "더함", "손글: <code>ceCheck</code>의 <code>k === 'bd' | 'sp' | 'iq' | 'want'</code> 분기 · 날짜 점 꼴(<code>c*</code> 열) — 칸 이름이 아니라 key로 박혀 있어 새 칸마다 분기를 더해야 했음. <code>fmtPh</code> · <code>fmtBd</code>는 그대로 불러 씀"],
