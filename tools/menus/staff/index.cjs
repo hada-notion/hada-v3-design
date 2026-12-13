@@ -7,6 +7,7 @@ module.exports = {
     { id: "staffstd", file: "StaffStd.dc.html", menus: [[10,0]], after: "enrstd" },   // 직원 = 표 페이지(서버 모드는 읽기만 · staff-extra.js, 261210 대표 "전부 옮기고")
     { id: "shiftstd", file: "ShiftStd.dc.html", menus: [[10, 2]], after: "leavestd" },   // 근무일정 = 직원 근무 시간표(요일 반복 줄 · 저장 hada-v3-shift, 261211 대표)
     { id: "leavestd", file: "LeaveStd.dc.html", menus: [[10, 1]], after: "billstd" },   // 휴가 = 일반 표 페이지(명세 이 폴더, tools/std/build-std.cjs(일반 표) · 261210 대표 "전부 옮기고")
+    { id: "tperfstd", file: "TeacherPerfStd.dc.html", menus: [[10, 3]], after: "shiftstd" },   // 직원 › 강사 성과(읽기만 · 계산 teacher-stats.js · 화면 perf-extra.js, 대표 261213)
   ],
   // tools/db-specs.cjs 항목 그대로
   specs: [
@@ -24,13 +25,17 @@ module.exports = {
       tabs: ["적용 중", "예정", "완료"], stChips: { vals: ["적용 중", "예정", "완료"], now: ["적용 중", "예정"], view: "근무", label: "상태" }, cols: ["직원", "요일", "출근", "퇴근", "적용 시작", "적용 끝"], date: ["적용 시작", "적용 끝"], sel: ["직원", "요일"],
       dateDecl: { '출근': { kind: 'time', pair: 'pair-start → 퇴근', src: 'input' }, '퇴근': { kind: 'time', pair: 'pair-end', src: 'input' }, '적용 시작': { kind: 'date', pair: 'pair-start → 적용 끝', src: 'input', note: '결정3: 서버 칸 2개 추가(적용 시작 · 끝)' }, '적용 끝': { kind: 'date', pair: 'pair-end', src: 'input', note: '비우면 계속 적용' } },
       rows: [] },
+    { id: "tperf", std: true, view: 0, m: [10, 3], title: "강사 성과", tn: "강사", noun: "강사", unit: "명",
+      ro: { '과목': '직원의 담당 영역입니다.', '담당 반': '클래스의 담당 강사 칸에서 옵니다.', '달': '위 달 머리가 고른 달입니다.' },
+      tabs: ["강사"], cols: ["과목", "담당 반", "달"], sel: ["과목"], rows: [] },
   ],
   // tools/parts/std-gens.json 항목 그대로
   gens: [
     { out: "StaffStd", gen: "build-std", args: ["staff"], after: "SlogStd" },
     { out: "ShiftStd", gen: "build-std", args: ["shift"], after: "LeaveStd" },
     { out: "LeaveStd", gen: "build-std", args: ["leave"], after: "TaskStd" },
+    { out: "TeacherPerfStd", gen: "build-std", args: ["tperf"], after: "ShiftStd" },
   ],
   // build-std 덧붙임(휴가는 없음). 있으면: extra: { leave: { files: ["../menus/staff/leave-extra.js"] } }
-  extra: { staff: { wrap: true, files: ["../srv-rows.js", "../menus/staff/shift-rule.js", "../menus/staff/staff-extra.js"], src: false }, leave: { wrap: true, files: ["../leave-lib.js", "../menus/staff/shift-rule.js", "../menus/staff/leave-extra.js"] }, shift: { files: ["../menus/staff/shift-rule.js", "../menus/staff/shift-extra.js"] } },   // 직원 덧붙임(서버 모드 읽기)
+  extra: { staff: { wrap: true, files: ["../srv-rows.js", "../menus/staff/shift-rule.js", "../menus/staff/staff-extra.js"], src: false }, leave: { wrap: true, files: ["../leave-lib.js", "../menus/staff/shift-rule.js", "../menus/staff/leave-extra.js"] }, shift: { files: ["../menus/staff/shift-rule.js", "../menus/staff/shift-extra.js"] }, tperf: { wrap: true, files: ["../bill-lib.js", "../menus/staff/teacher-stats.js", "../menus/staff/perf-extra.js"], src: true } },   // 직원 덧붙임(서버 모드 읽기)
 };
