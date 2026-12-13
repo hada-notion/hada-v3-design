@@ -40,4 +40,9 @@ function mkv2(merge, ctps) { const base = { state: {}, SPEC: () => ({ noun: "일
 const b1 = shownOf(["방문"]), b0 = shownOf([]);
 ok(b1.has("나 방문") && !b1.has("가 문의") && !b1.has("다 오리엔테이션"), "'방문' 칩만 켜면 방문 줄만 보임 " + [...b1].filter((x) => /^[가-라] /.test(x)));
 ok(b0.has("나 방문") && b0.has("가 문의"), "아무 칩도 안 고르면 모두 보임");
+// 출처 색 c 를 이름('휴가')으로 · 합치기 전용 탭 숫자
+D = dflt({ merge: [{ id: "상담", name: "상담", c: "휴가" }, { id: "휴원", name: "휴원", c: ["#111111", "#222222"] }, { id: "문의", name: "신규 문의" }] });
+ok(D[0].c.join() === o.calSrcC().join() && D[1].c[0] === "#111111" && D[2].c.join() === o.calSrcC().join(), "c:'휴가'(문자열) = 기본 이름 짝 calSrcC() · 배열은 그대로 · c 없으면 기본 짝");
+o.calCfg = () => ({ ownOff: true, merge: [{ id: "상담", name: "상담" }, { id: "휴원", name: "휴원", off: true }] }); ok(o.calOwnCount() === 4, "ownOff:true 탭 숫자 = 처음 켜진 출처 줄 수(꺼진 출처 뺌) " + o.calOwnCount());
+o.calCfg = () => ({ merge: [{ id: "상담", name: "상담" }] }); ok(o.calOwnCount() === 0, "ownOff 선언 없으면 0(기존 화면 숫자 그대로)");
 process.exit(bad ? 1 : 0);

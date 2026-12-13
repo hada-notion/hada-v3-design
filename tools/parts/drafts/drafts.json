@@ -72,6 +72,15 @@
    "status": "시안",
    "file": "S-261213-col-aux/index.html",
    "note": "일정(cal) ?srv=0 복사본에 임시 칸 선언 — 호실 칸 정리(' main ' → 본관) · 금액 칸 음수 막음. 메뉴 파일 안 건드림"
+  },
+  {
+   "id": "S-261213-leave-color",
+   "name": "직원 휴가 칸 색 하나로 - 근무표 휴가·휴직 칸 앞뒤",
+   "date": "2026-12-13",
+   "by": "부품",
+   "status": "시안",
+   "file": "S-261213-leave-color/index.html",
+   "note": "직원 › 현황 '이번 주 근무' 칸의 휴가·휴직 색을 월간 캘린더 휴가 색과 같은 회색 짝으로 맞춘 앞뒤 화면(1440). 그림은 tools/parts/drafts/S-261213-leave-color/"
   }
  ]
 }

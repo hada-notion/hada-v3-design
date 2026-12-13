@@ -62,10 +62,10 @@ try {
   const o1 = run(Z, null, own, null, ["학원일정", "운영일정", "학생일정"]);
   ok(same(nm(o1), ["학원일정", "운영일정", "학생일정", "일정"]), "cal.topOrder: 칩 순서 따름(적히지 않은 것은 뒤 · 지금 순서) " + JSON.stringify(nm(o1)));
   ok(same(nm(run(Z, null, own, null, [])), ["일정", "운영일정", "학생일정", "학원일정"]), "topOrder 없음 = 지금 순서");
-  // cal.ownOff: 자기 분류 칩 감춤(true · 자기 줄 0개면 자동 · false 면 그대로)
+  // cal.ownOff: 자기 분류 칩 감춤(true 를 선언한 화면만)
   const SRCS = [mk("a", "학사", [{ t: "x" }]), mk("b", "근무", [{ t: "y" }])], dr = [{ id: 9, d: "2026.12.14", k: "행사" }];
-  ok(same(nm(run(SRCS, null, [])), ["학사", "근무"]), "자기 줄 0개(합치기 전용) = 자기 분류 칩 자동 감춤 " + JSON.stringify(nm(run(SRCS, null, []))));
-  ok(same(nm(run(SRCS, null, [], null, null, { ownOff: false })), ["일정", "학사", "근무"]), "ownOff:false = 자동 감춤 끔");
+  ok(same(nm(run(SRCS, null, [])), ["일정", "학사", "근무"]), "ownOff 선언 없으면 자기 줄 0개여도 칩 그대로(선언한 화면만 바뀜)");
+  ok(same(nm(run(SRCS, null, [], null, null, { ownOff: true })), ["학사", "근무"]), "ownOff:true + 자기 줄 0개 = 자기 분류 칩 감춤");
   ok(same(nm(run(SRCS, null, dr)), ["일정", "학사", "근무"]), "자기 줄이 있으면 칩 그대로");
   ok(same(nm(run(SRCS, null, dr, null, null, { ownOff: true })), ["학사", "근무"]), "ownOff:true = 자기 줄이 있어도 자기 분류 칩만 감춤");
   ok(same(nm(run([mk("a", "학사", [{ t: "x" }], { top: "일정" })], null, [], null, null, { ownOff: true })), ["일정"]), "다른 출처가 같은 분류 이름을 쓰면 그 칩은 그대로");
