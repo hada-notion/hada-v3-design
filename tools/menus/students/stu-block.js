@@ -958,4 +958,66 @@
       nwDupOpen: () => { if (dl[0]) this.nwOpenDup(dl[0].i); },
       nwDupL: dl.map((o) => ({ name: o.x.name, ini: String(o.x.name).slice(0, 1), sub: [o.x.school, o.x.grade].filter(Boolean).join(' · ') || '-', st: o.x.status, sc: stC[o.x.status] || '⟦값:회색-6⟧', open: () => this.nwOpenDup(o.i) })) });
   }
+  // ── 학생 서버 쓰기 길(2-3-25, 대표 261213 "다 추천대로") — 학부모 링크 · 사진 동의 · 학교(school_id). 서버 모드(?srv=1)에서만 바뀜(srvWrap), 예시 데이터(?srv=0)는 원래 그대로 ──
+  //   op 이름만 약속표(hada-system 50405d1)대로 짠 길: 정확한 인자 · 답 꼴은 서버 문서(docs/화면-창구-연결.md)가 오면 '확인 필요' 줄만 고침. 서버에 실제로 부르는 시험은 아직 안 함.
+  // 인자 확인 필요(docs/화면-창구-연결.md): student · branch 칸 이름, 답에서 주소를 담은 칸(open = 주소 → r.open)
+  //   renew = false → op guardianLink(있는 링크 보기 · 없으면 서버 규칙대로), true → op newGuardianLink(다시 만들기). 표 guardian_links(열쇠 = 학생 × 관)
+  stuSrvGuardianLink(r, renew) {
+    if (!r || !r.sid) return Promise.resolve({ ok: false, why: '서버에 있는 학생만 링크를 만듭니다' });
+    return this.srvCall({ op: renew ? 'newGuardianLink' : 'guardianLink', student: r.sid, branch: this.srvBrId((r.f || {})['관']) }).then((x) => {
+      const url = x.ok ? String(x.open || (x.link || {}).open || '') : '';   // 확인 필요: 답 칸 이름(open = 주소)
+      if (x.ok && url) { try { if (navigator.clipboard) navigator.clipboard.writeText(url); } catch (e) { /* 복사 불가 */ } }
+      this.notice(x.ok ? (url ? '학부모 링크를 ' + (renew ? '다시 만들어 ' : '') + '복사했습니다' : '학부모 링크를 처리했습니다 · 주소를 받지 못했습니다') : '학부모 링크 · ' + this.srvSay(x.why));
+      return x; });
+  }
+  // 인자 확인 필요(docs/화면-창구-연결.md): 사진 동의 칸 이름(슬라이스 칸 '사진동의'가 없으면 표 열 students.photo_consent로 바로 edit), 이력 칸(photo_consent_at · _by)은 서버가 채우는지
+  //   op edit로 켜고 끔(실장 이상). 끄면 서버가 사진을 지움 → 화면은 확인창에서 먼저 알리고, 저장 뒤 목록을 다시 읽어 사진 칸도 서버 값으로 맞춤
+  stuSrvPhotoConsent(r, on) {
+    if (!r || !r.sid) return Promise.resolve({ ok: false, why: '서버에 있는 학생만 바꿉니다' });
+    const c = (r.srv || {})['사진동의'], src = (c && c.src) || { t: 'students', id: r.sid, c: 'photo_consent' }, was = c && c.v != null ? String(c.v) : 'false';
+    return this.srvSeq([() => this.srvCall({ op: 'edit', src, value: on ? 'true' : 'false', expect: was })], "'" + r.name + "' · 사진 동의를 " + (on ? '켰습니다' : '껐습니다 · 사진을 지웠습니다'));
+  }
+  // 학교 읽기: 서버 학교목록(op slice '학교목록') 처음 한 번 → { id: { name, level } }. 인자 확인 필요: 칸 이름 '이름' · '학교구분'
+  srvSchools() {
+    if (this._srvSc === undefined) { this._srvSc = null; this.srvCall({ op: 'slice', name: '학교목록' }).then((x) => { if (!x.ok) { this._srvSc = undefined; return; }
+      const m = {}; (x.rows || []).forEach((w) => { const c = w.cells || {}; m[w.row] = { id: w.row, name: this.srvT(c['이름']), level: this.srvT(c['학교구분']) }; }); this._srvSc = m; this.setState({ srvScT: Date.now() }); }); }
+    return this._srvSc || null;
+  }
+  // 학교 줄 → 화면 학교 이름: school_id → 학교목록 이름, 없으면 students.school(글)로 대체 읽기(서버가 글 칸을 지울 때까지만). 인자 확인 필요: 학생목록의 학교 id 칸 이름('학교id'는 가칭)
+  srvSchoolName(C) {
+    const M = this.srvSchools(), id = this.srvT(C['학교id']), nm = M && id && M[id] ? M[id].name : '';
+    return nm || this.srvT(C['학교']);
+  }
+  // 학교 쓰기: 이름 → 학교목록에서 찾아 linkSchool, 없으면 registerSchool 뒤 linkSchool. 칸 고르는 규칙(추천): 지금 다니는 학교 = school_id 항상, 학년이 중 · 고면 middle_school_id · high_school_id도 같이(올라가도 이력이 남음)
+  //   인자 확인 필요(docs/화면-창구-연결.md): student · school · level · name · branch 칸 이름, 답에서 새 학교 id 칸(r.id)
+  stuSrvSchool(r, name, grade) {
+    const nm = String(name || '').trim(); if (!r || !r.sid || !nm) return Promise.resolve({ ok: true });
+    const M = this.srvSchools() || {}, hit = Object.values(M).find((w) => w.name === nm), g = String(grade || '').slice(0, 1), level = g === '중' ? 'middle' : g === '고' ? 'high' : 'school';
+    const link = (school) => this.srvCall({ op: 'linkSchool', student: r.sid, school, level });
+    return this.srvSeq([() => (hit ? link(hit.id) : this.srvCall({ op: 'registerSchool', name: nm, branch: this.srvBrId((r.f || {})['관']) }).then((x) => (x.ok ? link(((x.made || [])[0] || x).id) : x)))], "'" + r.name + "' · 학교를 '" + nm + "'(으)로 이었습니다");
+  }
+  static {
+    const SF = ['원장', '실장'];
+    this.srvWrap({
+      // 학교 칸 = school_id → 학교목록 이름(글은 대체)
+      srvStu(o, x) { const r = o.call(this, x); r.school = this.srvSchoolName(x.cells || {}); return r; },
+      // 보조창 머리 '더보기': 학부모 링크 · 사진 동의(서버에 있는 학생만, 원장 · 실장). 확인창 = 공용 openConfirm
+      stuActions(o, s) {
+        const A = o.call(this, s); if (!s || !s.sid) return A;
+        const on = String(((s.srv || {})['사진동의'] || {}).v) === 'true', nm = s.name || '학생';
+        const ask = (title, body, okT, ok, warn) => () => this.openConfirm({ title, bodyT: '', body, okT, warn: warn || '', lines: [], ok: () => { ok(); return true; } }, title);
+        return A.concat([
+          { id: 'glink', label: '학부모 링크 복사', tier: 'more', when: true, who: SF, flow: 'confirm', at: 'both', kd: '', go: ask('학부모 링크 복사', nm + ' 학생의 학부모 화면 링크를 복사합니다.', '링크 복사', () => this.stuSrvGuardianLink(s, false)) },
+          { id: 'glink-new', label: '학부모 링크 다시 만들기', tier: 'more', when: true, who: SF, flow: 'confirm', at: 'both', kd: '', go: ask('학부모 링크 다시 만들기', nm + ' 학생의 학부모 링크를 새로 만들어 복사합니다.', '다시 만들기', () => this.stuSrvGuardianLink(s, true)) },
+          on ? { id: 'photo-off', label: '사진 동의 끄기', tier: 'more', when: true, who: SF, flow: 'confirm', at: 'both', kd: '', go: ask('사진 동의 끄기', nm + ' 학생의 사진 동의를 끕니다.', '동의 끄기', () => this.stuSrvPhotoConsent(s, false), '끄면 등록된 사진이 지워집니다.') }
+            : { id: 'photo-on', label: '사진 동의 켜기', tier: 'more', when: true, who: SF, flow: 'confirm', at: 'both', kd: '', go: ask('사진 동의 켜기', nm + ' 학생의 사진 동의를 켭니다.', '동의 켜기', () => this.stuSrvPhotoConsent(s, true)) },
+        ]);
+      },
+      // 학교를 고쳐 저장하면(원래 저장은 그대로 — 글 칸 대체) school_id도 잇기
+      edCommit(o) {
+        const e = this.state.ed, r = e && this.stuData().find((x) => this.rowKey(x) === e.key), nm = e ? String(e.school || '').trim() : '', ch = !!(r && r.sid && e && this.edDirty() && nm !== String(JSON.parse(e.orig || '{}').school || '').trim());
+        const res = o.call(this); if (ch) this.stuSrvSchool(r, nm, e.grade); return res;
+      },
+    });
+  }
   // ●학생
