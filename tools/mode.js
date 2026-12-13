@@ -9,7 +9,7 @@
     var name = test ? '시험화면 · 서버 데이터' : '작업화면 · 예시 데이터';
     var other = test ? '작업화면' : '시험화면';
     function url(v) { var u = new URL(location.href); u.searchParams.set('srv', v); u.hash = ''; return u.toString(); }
-    var css = '#hada-mode{position:fixed;left:12px;bottom:12px;z-index:2147483000;font:600 12px/1 system-ui,sans-serif;padding:7px 10px;border-radius:⟦값:모서리-4⟧px;border:1px solid rgba(0,0,0,.12);cursor:pointer;opacity:.85}' +
+    var css = '#hada-mode{position:fixed;left:12px;bottom:12px;z-index:2147483000;font:600 12px/1 system-ui,sans-serif;padding:7px 10px;border-radius:999px;border:1px solid rgba(0,0,0,.12);cursor:pointer;opacity:.85}' +
       '#hada-mode:hover{opacity:1}#hada-mode.w{background:#fff;color:#37352f}#hada-mode.t{background:#37352f;color:#fff}' +
       '#hada-mode-stop{position:fixed;inset:0;z-index:2147483001;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font:14px/1.6 system-ui,sans-serif;color:#37352f;text-align:center}' +
       '#hada-mode-stop button{margin-top:12px;font:600 14px system-ui,sans-serif;padding:8px 16px;border-radius:8px;border:1px solid #d3d1cb;background:#fff;cursor:pointer}' +
