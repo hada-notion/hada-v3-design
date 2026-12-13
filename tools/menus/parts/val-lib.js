@@ -1,9 +1,10 @@
   // ○값표시
   // ── 값 표시 공통(총괄 261212 직렬 1 · 설계 입력칸-공용부품-설계 2~3장): 칩 · 색 점 · 아바타 · 여러 값 칩을 한 함수에서 만든다. 이 파일이 원본, Screens 의 이 구간은 assemble 이 만든 결과 ──
-  //   valMake(kind, …) → 표 칸 템플릿이 받는 값 한 조각. kind = 'chip'(text, [바탕,글자]) · 'dot'(text, 색) · 'av'(이름들, 크기, 옵션) · 'msel'(옵션목록, 고른 id들).
-  //   표 칸(mkCell) · 보조창 · 카드가 같은 함수를 부르면 모양이 한 곳에서만 바뀐다. 모양(높이 24 · 점 9px · 아바타 크기)은 템플릿 쪽에서 그대로.
+  //   valMake(kind, …) → 표 칸 템플릿이 받는 값 한 조각. kind = 'chip'(text, [바탕,글자]) · 'opt'(칸 이름, text, 줄 — 옵션 색 한 길) · 'dot'(text, 색) · 'av'(이름들, 크기, 옵션) · 'msel'(옵션목록, 고른 id들).
+  //   표 칸(mkCell) · 보조창 값 줄 · 목록/카드 줄 · 피드 속성 줄 · 캘린더(강사 아바타 · 클래스 점) · 칸 편집기 옵션 목록이 이 함수를 부른다(261213 표). 같은 함수를 부르면 모양이 한 곳에서만 바뀐다. 모양(높이 24 · 점 9px · 아바타 크기)은 템플릿 쪽에서 그대로.
   valChip(text, c) { const g = c || ['#EFEEEB', '#6B6962']; return { isG: true, text, gbg: g[0], gink: g[1] }; }
   valDot(text, color) { return { isC: true, text, cdot: color || this.clsColor(text) }; }
+  valOpt(a, t, r) { const o = this.optCur(a, t, r), c = t ? this.optChip(a, t, Array.isArray(o) ? o : undefined) : null; return c ? this.valChip(t, c) : null; }   /* 옵션 칸 색 칩 = 고른 색(⋯ 색 바꾸기) → 데이터 색 → 명세 색 한 길(optCur · optChip). 색이 없으면 null(글자로) — 목록 · 피드 · 카드가 부름 */
   valAvatars(t, sz, opt) { return { isP: true, pp: this.staffPp(t, sz, opt) }; }
   /* 여러 개 선택(msel): opts = [{id,name,inUse,c?}] · ids = 고른 id 배열(없으면 빈 칸). 사용 중지·없어진 옵션은 이미 고른 값이면 회색 칩으로 남김 */
   valMsel(opts, ids) { const L = Array.isArray(opts) ? opts : [], I = (Array.isArray(ids) ? ids : String(ids == null ? '' : ids).split(/\s*,\s*/)).filter((x) => x !== '' && x != null); const chips = I.map((id) => { const o = L.find((x) => String(x.id) === String(id)) || L.find((x) => String(x.name) === String(id)), c = o && o.inUse !== false ? (o.bg ? [o.bg, o.ink || '#2F4FA8'] : (o.c ? this.optClr(o.c) : null)) : null, g = c || (o && o.inUse !== false ? ['#E8EDF8', '#2F4FA8'] : ['#EFEEEB', '#9A978F']); return { t: o ? String(o.name) : String(id), bg: g[0], ink: g[1], gone: !o || o.inUse === false }; }); return { isM: true, chips, text: chips.map((x) => x.t).join(', ') }; }
@@ -47,5 +48,5 @@
   OLDV() { return { '쓰는 중': '사용 중', '발송됨': '발송 완료' }; }   /* 옛 저장값 → 새 값(값 이름이 바뀐 것만 · 정확히 그 값인 칸만, 261213 용어표). 화면 저장 · 보기 설정을 읽을 때 oldFix로 */
   oldFix(x) { if (x == null) return x; const M = this.OLDV(); let j = JSON.stringify(x); Object.keys(M).forEach((a) => { j = j.split(JSON.stringify(a)).join(JSON.stringify(M[a])); }); return JSON.parse(j); }
   enrOld(v, vals) { const n = this.ENR().old[v]; return n && (vals || []).includes(n) && !(vals || []).includes(v) ? n : v; }   /* 저장된 옛 상태 이름(칩 고르기 · 주소) → 지금 이름 — 그 화면 칩 목록에 새 이름만 있을 때(시즌 · 클래스 '종료'는 그대로) */
-  valMake(kind, a, b, c) { if (kind === 'chip') return this.valChip(a, b); if (kind === 'dot') return this.valDot(a, b); if (kind === 'av') return this.valAvatars(a, b, c); if (kind === 'msel') return this.valMsel(a, b); return null; }
+  valMake(kind, a, b, c) { if (kind === 'chip') return this.valChip(a, b); if (kind === 'dot') return this.valDot(a, b); if (kind === 'av') return this.valAvatars(a, b, c); if (kind === 'msel') return this.valMsel(a, b); if (kind === 'opt') return this.valOpt(a, b, c); return null; }
   // ●값표시
