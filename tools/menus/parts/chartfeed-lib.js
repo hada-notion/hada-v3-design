@@ -3,7 +3,7 @@
   // ── 차트 보기(보기 방식 5 = vw.mode 4, 대표 261209 "차트로 넘어가자") — 부품 C-P29 차트 카드 · 차트 설정 팝오버 그대로, 공용 표 몫은 X · Y · 나누기만 더함 ──
   // 같은 줄(탭 · 필터 · 검색 = TB.shown), 그룹화 없음(R10), 막대 · 점 · 조각을 누르면 보조창에 그 묶음 줄 목록(A안), 숨김 · 빈 값은 합계 · 평균에서 빠짐, 퍼센트 = ratio 칸 평균만
   // 현황(차트 탭, 대표 261209 "공용 차트로 다시") = 같은 카드 여러 장 + 지표 줄. 카드 명세(SPEC().dash.cards)는 칸이 정해져 있고(X · Y · 나누기 줄 없음) 모양 · 색 · 값 표시만 고름
-  chPAL() { return [['파랑', '#8DABE8'], ['주황', '#E9A663'], ['초록', '#7BC495'], ['보라', '#B79BE2'], ['분홍', '#E58AB0'], ['노랑', '#E3C65C'], ['빨강', '#E58C82'], ['갈색', '#B79A7C'], ['회색', '#B7B5AE'], ['기본', '#D2D0CA']]; }   /* C-P29 색 10개(학생 현황 · 손익과 같은 값) */
+  chPAL() { const D = this.dotPal(); return ['파랑', '주황', '초록', '보라', '분홍', '노랑', '빨강', '갈색', '회색', '기본'].map((n) => [n, D[n]]); }   /* C-P40 색 10개(저장 번호 0~9 순서) — 값 원본 = dotPal(opt-lib) */
   chCand() { const C = this.COLS().filter((c) => !c.hidden && c.type !== 'img'); const f = (n) => C.find((c) => c.name === n) || {}; return { xs: C.filter((c) => c.type === 'sel' || c.type === 'date').map((c) => c.name), ys: C.filter((c) => c.type === 'num').map((c) => c.name), ss: C.filter((c) => c.type === 'sel').map((c) => c.name), ratio: (n) => !!f(n).ratio, isDate: (n) => f(n).type === 'date' }; }   /* X = 고르기 · 날짜 칸, Y = 숫자 칸, 나누기 = 고르기 칸 (R9) */
   chCandSrc(s) { const C = (s && s.cols) || [], f = (n) => C.find((c) => c.n === n) || {}; return { xs: C.filter((c) => c.k === 'opt' || c.k === 'date').map((c) => c.n), ys: C.filter((c) => c.k === 'num').map((c) => c.n), ss: C.filter((c) => c.k === 'opt').map((c) => c.n), ratio: () => false, isDate: (n) => f(n).k === 'date' }; }   /* 원천 cols → 차트 칸 후보(X = 고르기 · 날짜, Y = 숫자, 나누기 = 고르기) */
   chCfg(VW, CD) {   /* 차트 설정 = 보기 설정 vw의 g* 값(사용자, 현황 카드는 vw.dc[카드]) → 명세 chart{x, y, split, kind, agg}(처음 값) → 첫 고르기 칸 · 개수 · 막대 */
@@ -118,7 +118,7 @@
     out.chVs = G.kinds.length > 1 ? G.kinds.map((k) => ({ label: KN[k], on: k === kind ? 'true' : 'false', bg: k === kind ? '#EFEEEB' : '#FFFFFF', ink: k === kind ? '#1F1E1B' : '#2E2D29', pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); setV({ gk: k }); } })) : [];
     out.chVsOn = out.chVs.length > 0;
     // 설정 팝오버(C-P29 02 + 공용 표 몫 X · Y · 나누기)
-    const sg = (opts, cur, key, x2) => opts.map(([label, x, dis, why]) => ({ label, on: x === cur ? 'true' : 'false', dis: dis ? 'true' : 'false', bg: x === cur ? '#EFEEEB' : '#FFFFFF', ink: dis ? '#B7B5AE' : (x === cur ? '#1F1E1B' : '#2E2D29'), bd: dis ? '#E3E1DC' : '#CFCCC5', cur: dis ? 'default' : 'pointer', tip: why || label, pick: dis ? () => {} : () => setV(Object.assign({ [key]: x }, x2 || {})) }));
+    const sg = (opts, cur, key, x2) => opts.map(([label, x, dis, why]) => ({ label, on: x === cur ? 'true' : 'false', dis: dis ? 'true' : 'false', bg: x === cur ? '#EFEEEB' : '#FFFFFF', ink: dis ? this.dotPal().회색 : (x === cur ? '#1F1E1B' : '#2E2D29'), bd: dis ? '#E3E1DC' : '#CFCCC5', cur: dis ? 'default' : 'pointer', tip: why || label, pick: dis ? () => {} : () => setV(Object.assign({ [key]: x }, x2 || {})) }));
     const popOn = S.chPop === cid || (S.chPop === true && cid === 'v');
     out.chPop = popOn; out.chGearBg = popOn ? '#EFEEEB' : '#FFFFFF';
     out.chPopTop = S.chPopTop && S.chPopTop.cid === cid ? S.chPopTop.v : 52;   /* 설정창 세로 자리: 기본은 톱니 아래(52), 화면 아래로 넘치면 톱니 위로 뒤집거나 위로 밀어 올림(대표 261212 눈검수 걸림) */
@@ -149,7 +149,7 @@
     else if (G.mode === 'one') out.chpSlots = [slot('색', 'o', pi(0, 0), (y) => putC(0, y))];
     else out.chpSlots = [];
     out.chpAddOn = !ser && G.mode === 'size' && SL.length < 6; out.chpAdd = () => { let p = 0; while (p < 9 && SL.slice(0, -1).includes(p)) p++; setV({ gc: SL.slice(0, -1).concat([p, SL[SL.length - 1]]) }); };
-    { const dg = S.chDrag && S.chDrag.cid === cid ? S.chDrag : null, tz = !!(dg && dg.over === 'trash'); out.chpTrashOn = !!dg && G.mode === 'size' && SL.length > 2; out.chpTrashLine = tz ? '#9B2C20' : '#E58C82'; out.chpTrashBg = tz ? '#FBE3DF' : '#FFFFFF'; out.chpTrashTf = tz ? 'scale(1.05)' : 'none'; if (dg) out.chpAddOn = false; }
+    { const dg = S.chDrag && S.chDrag.cid === cid ? S.chDrag : null, tz = !!(dg && dg.over === 'trash'); out.chpTrashOn = !!dg && G.mode === 'size' && SL.length > 2; out.chpTrashLine = tz ? '#9B2C20' : this.dotPal().빨강; out.chpTrashBg = tz ? '#FBE3DF' : '#FFFFFF'; out.chpTrashTf = tz ? 'scale(1.05)' : 'none'; if (dg) out.chpAddOn = false; }
     out.chpLab = sg([['기본', 0], ['없음', 1], ['모두', 2]], G.lab, 'gv');
     out.chpReset = G.fix || CD.custom ? () => { const F = this.cfgOf(), dc = Object.assign({}, F.vw.dc || {}); delete dc[cid]; this.setState({ chSel: null }); this.setCfg({ vw: Object.assign({}, F.vw, { dc }) }); }
       : () => { const F = this.cfgOf(), w = Object.assign({}, F.vw); ['gx', 'gy', 'gs', 'gk', 'gu', 'ga', 'gm', 'gc', 'gsd', 'gv', 'gh'].forEach((k) => { delete w[k]; }); this.setState({ chSel: null }); this.setCfg({ vw: w }); };
