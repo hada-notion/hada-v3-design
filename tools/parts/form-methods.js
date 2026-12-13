@@ -6,7 +6,7 @@
      · 몸짓: Enter · 칸 밖 누름 = 저장, Esc = 취소. 값이 그대로면 save를 부르지 않음. 값이 비면 '비어 있음'(회색). 토글 · 드롭다운은 바꾸는 즉시 save. readonly는 보기만.
      · 수정 중인 줄 = this.state.frmE(줄 id), 입력 중인 글 = this.state.frmV, 열린 고르기 창 = this.state.frmO(줄 id). 입력 줄 종류는 글(text)뿐 — 날짜 · 시간 · 전화도 같은 글 입력(보조창 입력 줄과 같은 모양). */
   frmVals(spec, accent) {
-    const st = this.state || {}, E = st.frmE, accentC = accent || '#2F4FA8', empty = spec.empty || '비어 있음';
+    const st = this.state || {}, E = st.frmE, accentC = accent || '⟦값:강조|글자⟧', empty = spec.empty || '비어 있음';
     const cur = (r) => (r.value == null ? '' : r.value), has0 = (x) => String(x == null ? '' : x).trim() !== '';
     const leave = () => this.setState({ frmE: null, frmV: null });
     const rows = [];

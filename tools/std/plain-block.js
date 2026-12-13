@@ -1,7 +1,7 @@
   // ○__TITLE__ — 표준 표 페이지(261210 대표 "전부 옮기고"): 기본 틀 + 공용 표 + 메뉴 명세(tools/db-specs.cjs "__ID__"의 탭 · 열을 그대로). 데이터 = 예시 + 브라우저 저장(lx)
   //   tools/std/build-std.cjs(일반 표)가 명세를 읽어 이 자리를 채움 — 명세를 고치면 다시 돌린다. 시제품은 줄이 비어 있고(서버에 연결하며 채움) 줄 추가 · 수정 · 탭 옮기기 · 삭제 · 복제는 공용 표가 한다.
   PS() { return __PS__; }
-  SPEC() { return this.slotSpec(this._spec || (this._spec = (() => { const P = this.PS(), CS = (c) => { const o = Object.assign({ name: c.name, type: c.type, get: (r) => r[c.key], ph: c.name }, (c.ro && !(this.plInputCols && (this.plInputCols() || {})[c.name])) ? {} : { key: c.key }); if (c.calNo) o.calNo = true; if (c.numUnit !== undefined) o.numUnit = c.numUnit;   /* 숫자 열 표시(명세 numUnit → attrShow) */   ['kind', 'pair', 'src', 'note', 'chip', 'act'].forEach((k) => { if (c[k] != null) o[k] = c[k]; });   /* 날짜 칸 선언(규칙 5-10, 대표 261213): 명세 dateDecl → 칸에 kind · pair · src · note */   /* 캘린더 날짜 후보에서 뺌(명세 calNo:[열 이름]) */ const OX = this.plOptX(c.name, c); if (OX) Object.assign(o, OX); if ((!OX || !OX.opts) && this.plOpts) Object.defineProperty(o, 'opts', { enumerable: true, get: () => this.plOpts(c.name) || undefined }); if (this.plColX) Object.assign(o, this.plColX(c.name) || {}); return o; }   /* plColX = 화면 덧붙임이 칸 하나를 바꿈(예: 청구 메모 칸 get · act) */, C = ['#1E6B3A', '#2349A3', '#8A4A0B', '#6B6962', '#5B3499'];
+  SPEC() { return this.slotSpec(this._spec || (this._spec = (() => { const P = this.PS(), CS = (c) => { const o = Object.assign({ name: c.name, type: c.type, get: (r) => r[c.key], ph: c.name }, (c.ro && !(this.plInputCols && (this.plInputCols() || {})[c.name])) ? {} : { key: c.key }); if (c.calNo) o.calNo = true; if (c.numUnit !== undefined) o.numUnit = c.numUnit;   /* 숫자 열 표시(명세 numUnit → attrShow) */   ['kind', 'pair', 'src', 'note', 'chip', 'act'].forEach((k) => { if (c[k] != null) o[k] = c[k]; });   /* 날짜 칸 선언(규칙 5-10, 대표 261213): 명세 dateDecl → 칸에 kind · pair · src · note */   /* 캘린더 날짜 후보에서 뺌(명세 calNo:[열 이름]) */ const OX = this.plOptX(c.name, c); if (OX) Object.assign(o, OX); if ((!OX || !OX.opts) && this.plOpts) Object.defineProperty(o, 'opts', { enumerable: true, get: () => this.plOpts(c.name) || undefined }); if (this.plColX) Object.assign(o, this.plColX(c.name) || {}); return o; }   /* plColX = 화면 덧붙임이 칸 하나를 바꿈(예: 청구 메모 칸 get · act) */, C = ['#1E6B3A', '⟦값:옵션-파랑-글자⟧', '#8A4A0B', '#6B6962', '#5B3499'];
     return {
     noun: P.noun, unit: P.unit, tn: P.tn, slots: P.slots || undefined,   /* 공유 화면 + 칸별 차이(2-2-17): 명세 slots = { 메뉴 칸 이름: { tabs | tab | cols | filter | title … } } — 엔진 slotSpec이 얹음 */
     inputCols: this.plInputCols ? this.plInputCols() : undefined,   /* 입력 칸(P3): 화면 덧붙임 plInputCols() = { '열 이름': { set: (줄, 값) => 저장 } } */
@@ -28,7 +28,7 @@
     manual: { label: P.title + ' 매뉴얼', at: [8, 1] },
     addTip: P.noun + ' 추가', mvText: '이 탭 상태로 추가합니다', cardNote: '상태 색 표지',
     rows: () => this.plData(),
-    cover: (r) => { const i = Math.max(0, P.tabs.indexOf(r.status)); return i % 2 ? (this.optClr('파랑') || ['#E1EAFB', '#2349A3']) : (this.optClr('초록') || ['#DDF1E3', '#1E6B3A']); },
+    cover: (r) => { const i = Math.max(0, P.tabs.indexOf(r.status)); return i % 2 ? (this.optClr('파랑') || ['⟦값:옵션-파랑-바탕⟧', '⟦값:옵션-파랑-글자⟧']) : (this.optClr('초록') || ['#DDF1E3', '#1E6B3A']); },
     hooks: {
       addRow: () => this.plAdd(), newRow: () => ({}), icoSet: P.icon && P.icon['성격'] === '원본' ? (r, k) => this.plIco(r, k) : undefined,
       endNew: (st) => { if (st) this.setState(st); }, edBuild: (r) => this.plEdBuild(r), edCommit: () => this.plEdCommit(),
@@ -142,7 +142,7 @@
       L.sort((a, b) => String(b.at).localeCompare(String(a.at))); }
     const KC = { 상담: (this.optClr('주황') || ['#FDEBD9', '#8A4A0B']) };
     return { id: 'plrel', pk, t: (v || R.by) + ' 관련 기록', unit: '건', kinds: ['list'], rows: () => L, key: (x) => x.id, none: v ? '이 ' + R.by + '의 다른 기록이 없습니다' : R.by + '을(를) 먼저 정하면 같은 ' + R.by + '의 기록과 상담이 모입니다',
-      line: (x) => { const C = KC[x.kind] || (this.optClr('파랑') || ['#E1EAFB', '#2349A3']); return { t: x.t, s: [x.at, plain(x.md).slice(0, 40)].filter(Boolean).join(' · '), b: x.kind === '상담' ? x.sub : x.kind + ' · ' + x.sub, bBg: C[0], bInk: C[1], dot: C[1] }; },
+      line: (x) => { const C = KC[x.kind] || (this.optClr('파랑') || ['⟦값:옵션-파랑-바탕⟧', '⟦값:옵션-파랑-글자⟧']); return { t: x.t, s: [x.at, plain(x.md).slice(0, 40)].filter(Boolean).join(' · '), b: x.kind === '상담' ? x.sub : x.kind + ' · ' + x.sub, bBg: C[0], bInk: C[1], dot: C[1] }; },
       detail: (x) => [['종류', x.kind + ' · ' + x.sub], ['날짜', x.at || '-'], ['내용', plain(x.md) || '-']], perm: { add: false, edit: false } }; }
   plBlocks(r, c) { const P = this.SPEC(), TC = (P.tabs.find((x) => x.status === r.status) || {}).cols || P.cols, BD = (this.PS().feed || {}).body;   /* 본문 칸은 기록 탭(또는 피드)에 — 정보에서 뺌 */
     const XT = TC === P.cols ? [] : P.cols.filter((col) => col.asShow && col.asShow(r) && !TC.some((x) => x.name === col.name));   /* 그 탭 열에 없어도 줄마다 보이는 칸(명세 asShow — 예: 완납 청구의 청구 메모, 읽기만) */
