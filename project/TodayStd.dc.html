@@ -5670,10 +5670,10 @@ class Component extends DCLogic {
       lesson: { t: '수업', unit: '회', tbl: true, own: '강사', rows: (data) => this.tdRows(data), cols: [
         { n: '클래스', k: 'opt', get: (r) => r.f['클래스'] }, { n: '강사', k: 'opt', get: (r) => r.f['강사'] }, { n: '시간', k: 'text', get: (r) => r.f['시간'] }, { n: '시작', k: 'text', get: get('s') }, st,
         { n: '출석', k: 'num', u: '명', get: get('came') }, { n: '정원', k: 'num', u: '명', get: get('tot') }, { n: '출석 수', k: 'text', get: (r) => r.f['출석 수'] }, { n: '기록', k: 'opt', get: (r) => r.f['기록'] }],
-        line: { t: '{클래스}', s: '{시간} · {강사}', b: '학생 {정원}명', dot: '#B9B6AC', bBg: '#EFEEEB', bInk: '#2E2D29',
+        line: { t: '{클래스}', s: '{시간} · {강사}', b: '학생 {정원}명', dot: this.STONE().비활성[5], bBg: '#EFEEEB', bInk: '#2E2D29',
           rules: [{ when: { 강사: '' }, set: { s: '{시간}' } }, { when: { 단계: '진행 중' }, set: { dot: '#2349A3', b: '진행 중 · 출석 {출석 수}', bBg: '#E1EAFB', bInk: '#2349A3' } }, { when: { 단계: '완료' }, set: { dot: '#1E6B3A', b: '출석 {출석 수}', bBg: '#DDF1E3', bInk: '#1E6B3A' } }] } },
       todo: { t: '기록 작성 전', unit: '건', tbl: true, own: '강사', rows: (data) => this.tdRows(data).filter((r) => r.td.ph === '완료' && r.f['기록'] !== '씀'), cols: [{ n: '클래스', k: 'opt', get: (r) => r.f['클래스'] }, { n: '강사', k: 'opt', get: (r) => r.f['강사'] }, { n: '시간', k: 'text', get: (r) => r.f['시간'] }],
-        line: { t: '{클래스}', s: '{시간} · {강사}', b: '기록 작성', dot: '#C9831A', bBg: '#FBEFD7', bInk: '#8A4A0B', rules: [{ when: { 강사: '' }, set: { s: '{시간}' } }] } },
+        line: { t: '{클래스}', s: '{시간} · {강사}', b: '기록 작성', dot: this.STONE().경고[5], bBg: '#FBEFD7', bInk: '#8A4A0B', rules: [{ when: { 강사: '' }, set: { s: '{시간}' } }] } },
       staff: { t: '강사', unit: '명', own: '강사', rows: (data) => { const M = {}; this.tdRows(data).forEach((r) => { const k = r.f['강사'] || '미정', o = M[k] || (M[k] = { name: k, n: 0, c: 0, t: 0 }); o.n += 1; if (r.td.ph === '완료') { o.c += r.td.came; o.t += r.td.tot; } }); return Object.keys(M).sort().map((k) => M[k]); },
         cols: [{ n: '강사', k: 'text', get: (o) => o.name }, { n: '수업', k: 'num', u: '회', get: (o) => o.n }, { n: '출석률', k: 'text', get: (o) => (o.t ? Math.round(o.c / o.t * 100) + '%' : '-') }], line: { t: '{강사}', s: '오늘 {수업}회', b: '출석 {출석률}', dot: '#8DABE8', bBg: '#EFEEEB', bInk: '#2E2D29' } } };
     const cnt = (where, not) => Object.assign({ src: 'lesson', agg: 'count', scope: 'auto' }, where ? { where } : {}, not ? { not } : {});
