@@ -6154,7 +6154,7 @@ class Component extends DCLogic {
     s.clsOf = (r) => { const c = this.PS().cols.find((y) => y.name === '클래스'); return (r.f && r.f['클래스']) || (c && r[c.key]) || r.name; };   /* 줄 앞 점 = 그 수업의 클래스 색(클래스 칩과 같은 clsColor, 261213 교차 검수 ④) */
     a.tabs = ['정보', '학생', '출결']; a.tabT = (r, t) => (t === '학생' ? '수강 학생 ' + this.lsWho(r).length + '명' : '');
     a.em = (r, c, tab) => (tab === '학생' ? this.stuListEm({ id: 'lsstu', pk: this.rowKey(r), names: this.lsWho(r), none: '이 수업에 수강 중인 학생이 없습니다' }) : tab === '출결' ? this.lsAttEm(r) : (em0 ? em0(r, c, tab) : null));
-    const b0 = a.blocks; a.blocks = (r, c, tab) => { const o = b0(r, c, tab); if (tab === '정보') o.btns = (o.btns || []).concat([{ id: 'cal', t: '운영일정에서 보기', tone: 'plain', go: () => this.menuGo([2, 1]) }]); return o; };   /* 일정(운영)의 수업 출처로 가는 바로가기(S1, 대표 261211) */
+    const b0 = a.blocks; a.blocks = (r, c, tab) => { const o = b0(r, c, tab); if (tab === '정보') o.btns = (o.btns || []).concat([{ id: 'cal', t: '일정에서 보기', tone: 'plain', go: () => this.menuGo([2, 1]) }]); return o; };   /* 일정(운영)의 수업 출처로 가는 바로가기(S1, 대표 261211) */
     return (this._spL = s); }
   // 현황(대시보드) 원천 att = 출결 줄(오늘 출석률 · 미체크) — 출결 화면과 같은 줄 + 고친 값(hada-v3-screen-attck의 ed · del)
   attSrc() { return { t: '출결', unit: '명', rows: () => this.attRowsNow().map((x) => { const r = x; return { 학생: x.name, 클래스: String(r.k0 || '').split('|')[1] || '', 날짜: String(x.date || '').replace(/\./g, '-'), 출결: x.att || '미체크' }; }),
