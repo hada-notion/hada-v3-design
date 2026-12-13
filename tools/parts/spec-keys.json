@@ -74,7 +74,9 @@
   "xcols",
   "note",
   "rowsFrom",
-  "readOnly"
+  "readOnly",
+  "nameAv",
+  "sumTop"
  ],
  "addConfirm": [
   "decl",
@@ -224,7 +226,8 @@
   "upload",
   "calc",
   "roll",
-  "via"
+  "via",
+  "sum"
  ],
  "condChips[]": [
   "id",
@@ -322,7 +325,15 @@
   "period",
   "row",
   "set",
-  "val"
+  "val",
+  "bulk",
+  "hint",
+  "label",
+  "past",
+  "rows",
+  "states",
+  "today",
+  "w"
  ],
  "menuLinks[]": [
   "label",
