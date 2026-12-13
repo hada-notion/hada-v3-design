@@ -9,6 +9,7 @@
   "baseTab",
   "baseView",
   "bulk",
+  "bulkAdd",
   "cal",
   "cardAr",
   "cardImg",
@@ -86,6 +87,19 @@
   "d",
   "id",
   "label",
+  "unit"
+ ],
+ "bulkAdd": [
+  "add",
+  "check",
+  "cols",
+  "have",
+  "id",
+  "key",
+  "max",
+  "sample",
+  "title",
+  "tplName",
   "unit"
  ],
  "cal": [

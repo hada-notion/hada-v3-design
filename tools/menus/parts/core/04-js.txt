@@ -231,9 +231,9 @@
   wzCellKey(ri, ci, c) { const k = ri + '-' + ci; if (c && typeof c.esc === 'function') this._wzCellEsc[k] = c.esc; return k; }   /* 칸 key + Esc 할 일 등록 */
   wzVals(accent) {
     const A = accent || '#2F4FA8';   /* 강조색 = 화면 accent(예전 학생 추가 창과 같음) */
-    const S = this.state, W = S.wz, HK = this.HK ? this.HK() : null; if (!W || !HK || !HK.wizard) { this._wzCloseF = null; return { wzOn: false, wzMiniOn: false }; }
+    const S = this.state, W = S.wz, HK = this.HK ? this.HK() : null, BX = !!(W && W.id === 'bkx' && this.bulkD && this.bulkD()); if (!W || !HK || (!HK.wizard && !BX)) { this._wzCloseF = null; return { wzOn: false, wzMiniOn: false }; }
     const stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); }, ctl = { set: (p) => this.setState({ wz: Object.assign({}, this.state.wz, p) }), close: () => this.setState({ wz: null }), flash: (m) => this.flash(m) };
-    const M = HK.wizard(W, ctl); if (!M) { this._wzCloseF = null; return { wzOn: false, wzMiniOn: false }; } const PB = (M.btns || []).filter((b) => b.tone !== 'plain' && !b.off).pop(); this._wzPrim = PB ? PB.go : null; this._wzCloseF = typeof M.close === 'function' ? M.close : null; this.wzArm();   /* 중형 창 키: Esc = 닫기(M.close가 있으면 그것) · Enter = 으뜸 단추(막힌 단추면 아무 일 없음) */
+    const M = BX ? this.bulkWizard(W, ctl) : HK.wizard(W, ctl); if (!M) { this._wzCloseF = null; return { wzOn: false, wzMiniOn: false }; } const PB = (M.btns || []).filter((b) => b.tone !== 'plain' && !b.off).pop(); this._wzPrim = PB ? PB.go : null; this._wzCloseF = typeof M.close === 'function' ? M.close : null; this.wzArm();   /* 중형 창 키: Esc = 닫기(M.close가 있으면 그것) · Enter = 으뜸 단추(막힌 단추면 아무 일 없음) */
     const pg = M.prog || null, pct = pg && pg.total ? Math.round((pg.done || 0) / pg.total * 100) : 0;
     if (W.hide) return { wzOn: false, wzMiniOn: !!pg, wzPct: pct, wzMiniT: pg ? (pg.mini || M.title) + ' ' + (pg.done || 0) + ' / ' + (pg.total || 0) : '', wzMiniL: (M.title || '') + ' 진행 보기', wzShow: (e) => { stop(e); ctl.set({ hide: false }); } };
     const st = M.steps || [], sr = M.search || null, ck = M.checks || null, ln = M.lines || null, vals = M.vals || W.vals || {}, hits = sr && sr.hits ? sr.hits : [], bx = { green: ['#DDF1E3', '#1E6B3A'], gray: ['#EFEEEB', '#4A4842'], blue: ['#E1EAFB', '#2349A3'] };
