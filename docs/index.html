@@ -1554,7 +1554,7 @@ function paint(){
     GP.card(GP.google(GICON,S.busy?'로그인하는 중…':'Google 계정으로 계속하기')+
     // 로그인 유지(261208 대표, 기본 켬): 끄면 브라우저를 닫을 때 로그아웃 — tools/server.js keep
     (SRV?GP.keep(SRV.keep(),'이 PC에서 로그인 유지'):'')+(S.err?GP.err(esc(S.err)):'')+
-    GP.note((SRV?'여럿이 쓰는 PC에서는 로그인 유지를 끄세요.<br>':'')+'비밀번호는 생성하지 않습니다.<br>계정 보안은 Google이 관리합니다.',1))+
+    GP.note((SRV?'여럿이 쓰는 PC에서는 로그인 유지를 끄세요.<br>':'')+'비밀번호 없이 Google 계정으로만 로그인합니다.',1))+
     (need?GP.link(I_LOCK,'관리자 전용 · 처음 설정','setup'):'')));
     return;
   }
