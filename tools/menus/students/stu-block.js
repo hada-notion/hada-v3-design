@@ -853,7 +853,7 @@
     const GK = this.GK(), ge = r.ge || '어머니', gp = r.gp || {}, epr = this.nwPr(r), gl = (x) => (x === '기타' && r.rel ? r.rel : x);
     const hasN = !!gp[ge], isPr = hasN && ge === epr;
     const ppC = Object.assign({}, base, { label: '보호자 연락처', lc: err['gp:' + ge] ? '#9B2C20' : '#6B6962', hasPre: true, pre: GK.map((x) => Object.assign(opt(gl(x), x === ge, () => this.nwSet('ge', x), gp[x] ? (x === epr ? '#2F4FA8' : '#9A978F') : null, false), { prT: false })),
-      prBtnOn: true, prP: isPr ? 'true' : 'false', prBg: isPr ? '#E1EAFB' : '#FFFFFF', prInk: isPr ? '#2349A3' : (hasN ? '#2E2D29' : '#B7B4AD'), prBd: isPr ? '#A9BEEA' : '#CFCCC5', prWt: isPr ? 700 : 500, prCur: hasN ? 'pointer' : 'default',
+      prBtnOn: true, prP: isPr ? 'true' : 'false', prBg: isPr ? '#E1EAFB' : '#FFFFFF', prInk: isPr ? '#2349A3' : (hasN ? '#2E2D29' : this.dotPal()['회색']), prBd: isPr ? '#A9BEEA' : '#CFCCC5', prWt: isPr ? 700 : 500, prCur: hasN ? 'pointer' : 'default',
       prTip: isPr ? gl(ge) + ' 번호로 먼저 연락합니다(우선 연락처)' : (hasN ? gl(ge) + ' 번호를 우선 연락처로' : '번호를 적으면 우선 연락처로 정할 수 있습니다'), prPick: () => { if (hasN) this.nwSet('pr', ge); } });
     const ppI = Object.assign(tx('보호자 연락처', 'gp:' + ge, '예: 010-0000-0000', 'ph'), { v: gp[ge] || '', labD: 'none' });
     const out = [ppC];

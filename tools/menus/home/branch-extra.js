@@ -22,7 +22,7 @@
   brDash() {
     const FN = this.BR_FN(), M = ['오늘 수업', '재원생', '출결 이상', '미납', '결재 대기', '문의'], U ={ '오늘 수업': '회', '재원생': '명', '출결 이상': '건', '미납': '건', '결재 대기': '건', '문의': '건' };
     const src = { br: { t: '관', unit: '곳', tbl: true, rows: (data) => this.brRows(data), cols: [{ n: '관', k: 'text', get: (o) => o.f['관'] }, { n: '상태', k: 'opt', get: (o) => o.f['상태'] }].concat(M.map((m) => ({ n: m, k: FN[m] ? 'num' : 'text', get: (o) => o.f[m] }))),
-      line: { t: '{관}', s: '오늘 수업 {오늘 수업} · 재원생 {재원생} · 출결 이상 {출결 이상} · 미납 {미납} · 결재 대기 {결재 대기} · 문의 {문의}', b: '{상태}', dot: '#1E6B3A', bBg: '#EFEEEB', bInk: '#2E2D29', rules: [{ when: { 상태: '휴관' }, set: { dot: '#B9B6AC', t: '{관} (휴관)', bBg: '#F7F6F3', bInk: '#8A877D' } }] } } };
+      line: { t: '{관}', s: '오늘 수업 {오늘 수업} · 재원생 {재원생} · 출결 이상 {출결 이상} · 미납 {미납} · 결재 대기 {결재 대기} · 문의 {문의}', b: '{상태}', dot: '#1E6B3A', bBg: '#EFEEEB', bInk: '#2E2D29', rules: [{ when: { 상태: '휴관' }, set: { dot: this.dotPal()['회색'], t: '{관} (휴관)', bBg: '#F7F6F3', bInk: '#8A877D' } }] } } };
     const sum = (m) => ({ src: 'br', agg: 'sum', col: m, where: { 상태: '운영 중' } });   /* 휴관 관은 합계에서 뺌 */
     return { periods: [], grid: { cols: 4, gap: 16, cardH: 'auto', max: 12 }, months: 6, groups: [], tabL: '관 현황', unit: '곳', src,
       kpi: M.filter((m) => FN[m]).map((m) => ({ t: '관 전체 · ' + m, u: U[m], now: sum(m), sub: '모든 관 합계', ink: m === '미납' || m === '출결 이상' ? '#8A4A0B' : undefined })),
