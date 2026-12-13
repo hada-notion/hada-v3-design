@@ -8,11 +8,11 @@
         오늘: ok && s != null && s <= t0 && t0 <= e ? '오늘 휴가' : '-', 이번주: ok && s != null && e >= t0 && s < t7 ? '이번 주' : '-', 이번달: ok && sd && sd.getFullYear() * 12 + sd.getMonth() === mo ? '이번 달' : '-' }; }); }
   lvDash() {
     const src = { leave: { t: '휴가 신청', unit: '건', rows: (data) => this.lvRows(data), cols: [{ n: '직원', k: 'text', get: (o) => o.직원 }, { n: '종류', k: 'opt', get: (o) => o.종류 }, { n: '상태', k: 'opt', get: (o) => o.상태 }, { n: '결재', k: 'opt', get: (o) => o.결재 }, { n: '일수', k: 'num', u: '일', get: (o) => o.일수 }, { n: '시작', k: 'text', get: (o) => o.시작 }, { n: '기간', k: 'text', get: (o) => o.기간 }, { n: '결재자', k: 'text', get: (o) => o.결재자 }, { n: '오늘', k: 'opt', get: (o) => o.오늘 }, { n: '이번주', k: 'opt', get: (o) => o.이번주 }, { n: '이번달', k: 'opt', get: (o) => o.이번달 }],
-      line: { t: '{직원}', s: '{기간} · {일수}일', b: '{종류}', dot: this.dotPal()['주황-진함'], bBg: '#FBEFD7', bInk: '#8A4A0B' } } };
+      line: { t: '{직원}', s: '{기간} · {일수}일', b: '{종류}', dot: this.dotPal()['주황-진함'], bBg: this.optClr('노랑')[0], bInk: this.optClr('노랑')[1] } } };
     const cnt = (where) => Object.assign({ src: 'leave', agg: 'count' }, where ? { where } : {});
     return { periods: [], grid: { gap: 16, cardH: 300 }, months: 6, groups: [], tabL: '현황', unit: '건', src,
       kpi: [{ t: '오늘 휴가', u: '명', drill: true, now: cnt({ 오늘: '오늘 휴가' }), sub: '승인된 휴가' },
-        { t: '결재 대기', u: '건', ink: '#8A4A0B', drill: true, now: cnt({ 결재: '결재 대기' }), sub: '승인 · 반려를 기다림', subZero: '대기 중인 신청이 없습니다' },
+        { t: '결재 대기', u: '건', ink: this.optClr('주황')[1], drill: true, now: cnt({ 결재: '결재 대기' }), sub: '승인 · 반려를 기다림', subZero: '대기 중인 신청이 없습니다' },
         { t: '이번 주 휴가', u: '건', drill: true, now: cnt({ 이번주: '이번 주' }), sub: '승인된 휴가' },
         { t: '이번 달 휴가', u: '일', drill: true, now: { src: 'leave', where: { 이번달: '이번 달' }, agg: 'sum', col: '일수' }, sub: '승인된 휴가 일수' }],
       cards: [
