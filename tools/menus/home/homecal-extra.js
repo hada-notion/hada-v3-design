@@ -19,7 +19,7 @@
       { id: '휴가', name: '직원 휴가', c: C('갈색', this.OPTPAL0()[2].slice(2, 4)), off: true, go: '휴가', menu: ['직원', '휴가'] },
       { id: '문의', name: '신규 문의', c: C('초록', ['#DDF0DD', '#2F6B2F']), off: true, go: '신규문의', menu: ['학생', '신규문의'] }];
   }
-  SPEC() { if (this._spH) return this._spH; const s = this.SPEC0(), why = '홈 캘린더는 보기만 합니다 — 일정은 운영 › 운영일정에서 추가하고 수정합니다', go = { label: '운영일정으로 가기', menu: ['운영', '운영일정'] };
+  SPEC() { if (this._spH) return this._spH; const s = this.SPEC0(), why = '홈 캘린더는 보기만 합니다 — 일정은 운영 › 운영일정에서 추가하고 수정합니다', go = { label: '일정으로 가기', menu: ['운영', '운영일정'] };
     s.perm = { make: { v: '불가', why, go }, edit: { v: '불가', why, go }, trash: { v: '불가', why, go }, trashKind: 'none' };
     s.noAdd = why; s.addTip = ''; s.mvText = '';
     s.cal = Object.assign({}, s.cal, { move: false, view: 2, views: ['월간', '주간'], top: { name: '운영일정', c: ['#E4E8F7', '#2F3F8F', this.dotPal()['파랑-분류']] }, merge: this.hcMerge() });
