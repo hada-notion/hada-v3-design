@@ -36,7 +36,7 @@
     const t = (n, k) => ({ n, k: k || 'text' });
     const src = {
       staff: { t: '직원', unit: '명', rows: (data) => this.stRows(data), cols: [{ n: '직원', k: 'text', get: (o) => o.name }, { n: '상태', k: 'opt', get: (o) => o.상태 }, { n: '역할', k: 'opt', get: (o) => o.역할 }, { n: '관', k: 'opt', get: (o) => o.관 }, { n: '오늘', k: 'opt', get: (o) => o.오늘 }, { n: '근무 요일', k: 'text', get: (o) => o.요일 }, { n: '출근', k: 'text', get: (o) => o.출근 }, { n: '퇴근', k: 'text', get: (o) => o.퇴근 }, { n: '입사일', k: 'text', get: (o) => o.입사 }],
-        line: { t: '{직원}', s: '{역할} · {근무 요일} {출근}–{퇴근}', b: '{오늘}', dot: '#8DABE8', bBg: '#EFEEEB', bInk: '#2E2D29',
+        line: { t: '{직원}', s: '{역할} · {근무 요일} {출근}–{퇴근}', b: '{오늘}', dot: '⟦값:강조-중간|글자⟧', bBg: '#EFEEEB', bInk: '#2E2D29',
           rules: [{ when: { 오늘: '근무' }, set: { dot: '#1E6B3A', bBg: '#DDF1E3', bInk: '#1E6B3A' } }, { when: { 오늘: '휴가' }, set: { dot: '#C9831A', bBg: '#FBEFD7', bInk: '#8A4A0B' } }] } },
       leaveNow: { t: '오늘 휴가', unit: '명', rows: () => { const now = new Date(); return this.stRows(this.rows()).map((o) => ({ o, lv: this.stOnLeave(o.name, now) })).filter((x) => x.lv).map((x) => ({ name: x.o.name, 종류: x.lv.kind, 기간: String(x.lv.s || '').slice(5) + (x.lv.e && x.lv.e !== x.lv.s ? ' ~ ' + String(x.lv.e).slice(5) : '') })); },
         cols: [{ n: '직원', k: 'text', get: (o) => o.name }, { n: '종류', k: 'opt', get: (o) => o.종류 }, { n: '기간', k: 'text', get: (o) => o.기간 }], line: { t: '{직원}', s: '{기간}', b: '{종류}', dot: '#C9831A', bBg: '#FBEFD7', bInk: '#8A4A0B' } } };
@@ -51,7 +51,7 @@
         { id: 'w2', type: 'list', grp: 0, span: 1, t: '오늘 휴가', sub: '{n}명', max: 6, src: 'leaveNow', none: '오늘 휴가인 직원이 없습니다', go: ['직원', '휴가'] },
         { id: 'c1', grp: 0, span: 2, t: '역할별 인원', sub: '명 · 재직', x: '역할', src: 'staff', where: { 상태: '재직' }, kinds: ['hbar', 'pie'], kind: 'hbar', pts: { x: '역할' } },
         { id: 'w3', type: 'list', grp: 0, span: 2, t: '곧 입사', sub: '{n}명', max: 6, src: 'staff', where: { 상태: '입사 예정' }, sort: ['직원'], none: '입사 예정인 직원이 없습니다',
-          line: { t: '{직원}', s: '{역할} · {입사일}', b: '입사 예정', dot: '#8DABE8', bBg: '#E1EAFB', bInk: '#2349A3' } }] }; }
+          line: { t: '{직원}', s: '{역할} · {입사일}', b: '입사 예정', dot: '⟦값:강조-중간|글자⟧', bBg: '⟦값:옵션-파랑-바탕⟧', bInk: '⟦값:옵션-파랑-글자⟧' } }] }; }
   /* 직원 개요(대표 261213 · 개요-탭-설계 3장 + 대표 "직원이 담당하는 학생 증감 추세 → 강사 퍼포먼스"): 상태 = 직원 재직 상태(서버 재직상태 칸). 담당 = 클래스 담당 강사(stMineCls) · 수강 중 = 공용 enrOnAt(서버 재원 등록 조건) */
   stOverview() { const T = this.today(), dt = (s) => String(s || '').replace(/-/g, '.'), dd = (s) => { const a = String(s || '').replace(/[./]/g, '-').split('-').map(Number); return a.length === 3 && a[0] ? Math.round((new Date(a[0], a[1] - 1, a[2]) - new Date(T + 'T00:00:00')) / 864e5) : null; };
     const CLx = (r) => this.stMineCls(r.name || ''), f2 = (n) => (n < 10 ? '0' : '') + n, SM = this.stuStMap(), hold = (x) => SM[String(x.stu == null ? '' : x.stu).split('⁣')[0].trim()] === '등록 보류';   /* 등록 보류 = 공용 학생 상태(stuStMap → stuState) — 서버 재원 등록 조건과 같은 수 */
@@ -68,13 +68,13 @@
     const head = (r, extra) => { const R = (this.stRows([r]) || [])[0] || {}, CL = CLx(r); return Object.assign({ date: (R.입사 && R.입사 !== '-' ? '입사 ' + dt(R.입사) : ''), next: [R.역할, '담당 반 ' + CL.length + '개', R.오늘 && R.오늘 !== '-' ? '오늘 ' + R.오늘 : ''].filter(Boolean).join(' · '), acts: [{ t: '담당 반', go: go('#/클래스/클래스', [['담당 강사', '이다', r.name]]) }, { t: '수업', go: go('#/수업/수업', [['클래스', '이다', CL.length ? CL : ['—']]]) }] }, extra ? extra(R, CL) : {}); };
     const ym = T.slice(0, 7);
     return { state: (r) => r.status || '재직', src,
-      color: { '재직': ['#DDF1E3', '#1E6B3A'], '입사 예정': ['#E1EAFB', '#2349A3'], '휴직': ['#FBEEDB', '#8A4A0B'], '퇴사': ['#EFEEEB', '#6B6962'] },
+      color: { '재직': ['#DDF1E3', '#1E6B3A'], '입사 예정': ['⟦값:옵션-파랑-바탕⟧', '⟦값:옵션-파랑-글자⟧'], '휴직': ['#FBEEDB', '#8A4A0B'], '퇴사': ['#EFEEEB', '#6B6962'] },
       byState: {
         '재직': { head: (r) => head(r, (R, CL) => (CL.length ? {} : { warn: '담당 반 없음' })),
           kpi: (r) => { const CL = CLx(r), F = flow(CL, ym), net = F.in - F.out; return [{ t: '담당 반 수강 중', u: '명', ink: '#1E6B3A', now: cnt('oStu'), sub: '담당 반 ' + CL.length + '개' }, { t: '이번 달 순증', u: '명', ink: net > 0 ? '#1E6B3A' : net < 0 ? '#9B2C20' : '#1F1E1B', now: () => net, sub: '시작 ' + F.in + ' · 종료 ' + F.out }, { t: '이번 주 수업', u: '회', now: cnt('oLs') }, { t: '빈자리', u: '명', now: () => src(r).oCls.rows().reduce((a, x) => a + Math.max(0, x.cap - x.n), 0), sub: '담당 반마다 정원 − 수강 중' }]; },
           cards: [{ id: 'o-tr', type: 'chart', span: 2, t: '담당 학생 추이', sub: '월말 수강 중 · 최근 6개월', src: 'oTr', x: '월', ord: months(6).map((m) => m.월), val: '수강 중', kinds: ['line', 'bar'], kind: 'line' }, { id: 'o-io', type: 'chart', span: 2, t: '달별 시작 · 종료', sub: '담당 반 수강', src: 'oTr', x: '월', ord: months(6).map((m) => m.월), vals: ['시작', '종료'], kinds: ['bar'], kind: 'bar' }, L('o-cls', '담당 반', 'oCls', 2, '담당 반이 없습니다', '개'), L('o-ls', '이번 주 수업', 'oLs', 1, '이번 주 수업이 없습니다', '회'), L('o-stu', '수강 중 학생', 'oStu', 1, '담당 반에 수강 중인 학생이 없습니다', '명')] },
         '입사 예정': { head: (r) => head(r, (R) => { const d = dd(R.입사); return { date: '입사 ' + (d == null ? '' : 'D-' + d + ' · ') + dt(R.입사) }; }),
-          kpi: (r) => [{ t: '입사까지', u: '일', ink: '#2349A3', now: () => Math.max(0, dd(((this.stRows([r]) || [])[0] || {}).입사) || 0) }, { t: '배정 반', u: '개', now: cnt('oCls') }, { t: '이번 주 수업', u: '회', now: cnt('oLs') }, { t: '배정 반 학생', u: '명', now: cnt('oStu') }],
+          kpi: (r) => [{ t: '입사까지', u: '일', ink: '⟦값:옵션-파랑-글자⟧', now: () => Math.max(0, dd(((this.stRows([r]) || [])[0] || {}).입사) || 0) }, { t: '배정 반', u: '개', now: cnt('oCls') }, { t: '이번 주 수업', u: '회', now: cnt('oLs') }, { t: '배정 반 학생', u: '명', now: cnt('oStu') }],
           cards: [L('o-cls', '배정 반', 'oCls', 2, '배정된 반이 없습니다', '개'), L('o-ls', '이번 주 수업', 'oLs', 2, '이번 주 수업이 없습니다', '회')] },
         '휴직': { head: (r) => head(r, (R, CL) => ({ next: '휴직 중 · 담당 반 ' + CL.length + '개 — 이번 주 수업은 대신 맡을 강사가 필요합니다' })),
           kpi: () => [{ t: '대신 맡을 수업', u: '회', ink: '#8A4A0B', now: cnt('oLs'), sub: '이번 주' }, { t: '담당 반', u: '개', now: cnt('oCls') }, { t: '담당 반 학생', u: '명', now: cnt('oStu') }],
@@ -123,7 +123,7 @@
   stEm(r) { const em = this.stEm0(r); if (em && em.edit) { em.cw = { who: r.name, timeOnly: true, act: {}, ovName: '수업', overlay: () => this.stOvLines(r.name), note: this.stOutN(r.name) ? '근무 시간 밖 수업 ' + this.stOutN(r.name) + '건 — 근무 시간을 조정할 수 있습니다(막지는 않습니다).' : '', addOn: true, addT: '근무 추가', add: () => this.openConfirm(this.stShDecl(r, null), '근무 추가'), pick: (x) => this.openConfirm(this.stShDecl(r, x && x.key), '근무 수정') }; } return em; }   /* 근무 탭 = 캘린더 주간 부품 + 이 직원 필터(대표 261213 — 근무일정과 같은 모습). 블록 누르기 = 근무 줄 편집 창, + 근무 추가 = 새 줄 창. 끌어 추가 격자(wk)는 쓰지 않음 */
   // 이 직원의 수업(담당 클래스 × 시간표)을 날짜 줄로 펼친 읽기 전용 겹침(오늘 -60 ~ +120일) — 근무 밖은 주황(부품 기본색), 근무 안은 파랑. 직원 필터는 부품이 안 거니 여기서 이 직원 것만
   stOvLines(name) { const B = this.stClsBg(name); if (!B.length) return []; const DW = '일월화수목금토', n0 = new Date(), T = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate()), hm = (t) => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); return m ? +m[1] + (+m[2]) / 60 : null; }, out = [];
-    for (let o = -60; o <= 120; o++) { const d = new Date(T.getFullYear(), T.getMonth(), T.getDate() + o); B.forEach((x) => { if (x.d !== DW[d.getDay()]) return; const s = hm(x.s), e = hm(x.e); if (s == null || e == null || e <= s) return; out.push(x.out ? { t: '근무 밖 · ' + x.t, d0: d, s, e } : { t: x.t, d0: d, s, e, c: ['⟦값:강조-연한바탕|글자⟧', '#2349A3'] }); }); }
+    for (let o = -60; o <= 120; o++) { const d = new Date(T.getFullYear(), T.getMonth(), T.getDate() + o); B.forEach((x) => { if (x.d !== DW[d.getDay()]) return; const s = hm(x.s), e = hm(x.e); if (s == null || e == null || e <= s) return; out.push(x.out ? { t: '근무 밖 · ' + x.t, d0: d, s, e } : { t: x.t, d0: d, s, e, c: ['⟦값:강조-연한바탕|글자⟧', '⟦값:옵션-파랑-글자⟧'] }); }); }
     return out; }
   // 근무 줄 검사 = 공용 shRule(shift-rule.js — 근무일정 화면과 같은 함수 · 서버 판 68과 같은 문구)
   // 오늘 적용 중인 이 직원의 그 요일 첫 구간(시작 순) — 매트릭스 칸이 보이고 고치는 줄. 지난 · 앞으로 올 구간은 칸에 안 나옴(보조창 근무 탭에서)
@@ -151,7 +151,7 @@
     if (!L.length) L = this.stClsHrs(r.name);
     L.sort((a, b) => D.indexOf(a.d) - D.indexOf(b.d));
     return { id: 'sthours', pk: this.rowKey(r), t: '근무 시각', unit: '개', kinds: ['list', 'table'], rows: () => L, key: (x) => x.d, none: '아직 정한 근무 시각이 없습니다 — 표의 근무 요일 · 출근 · 퇴근을 채우면 보입니다',
-      line: (x) => ({ t: x.d + '요일', s: x.br, b: x.s + '–' + x.e, bBg: '#E1EAFB', bInk: '#2349A3', dot: '#8DABE8' }),
+      line: (x) => ({ t: x.d + '요일', s: x.br, b: x.s + '–' + x.e, bBg: '⟦값:옵션-파랑-바탕⟧', bInk: '⟦값:옵션-파랑-글자⟧', dot: '⟦값:강조-중간|글자⟧' }),
       cols: [{ h: '요일', v: (x) => x.d + '요일', w: '72px' }, { h: '시작', v: (x) => x.s, w: '72px' }, { h: '끝', v: (x) => x.e, w: '72px' }],
       detail: (x) => [['요일', x.d + '요일'], ['시작', x.s], ['끝', x.e]], perm: { add: false, edit: false },
       edit: sx ? undefined : { cols: [{ h: '요일', f: 'd', k: 'sel', opts: D.split('').map((d) => [d, d + '요일']), w: '96px' }, { h: '시작', f: 's', k: 'time', w: '112px' }, { h: '끝', f: 'e', k: 'time', w: '112px' }], set: (lines) => this.stHrsSet(r, lines),

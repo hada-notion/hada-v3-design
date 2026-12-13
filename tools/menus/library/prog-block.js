@@ -5,7 +5,7 @@
     view: 2, cardAr: 1,   // 처음 보기 = 목록
     tabs: [
       { label: '진행 중', status: '진행 중', color: (this.optColOf('진도 단계', '진행 중') || ['', '#1E6B3A'])[1], empty: { add: true } },
-      { label: '다음', status: '다음', color: (this.optColOf('진도 단계', '다음') || ['', '#2349A3'])[1], empty: { add: true } },
+      { label: '다음', status: '다음', color: (this.optColOf('진도 단계', '다음') || ['', '⟦값:옵션-파랑-글자⟧'])[1], empty: { add: true } },
       { label: '사용 안 함', status: '사용 안 함', color: (this.optColOf('진도 단계', '사용 안 함') || ['', '#8A6D00'])[1], empty: { how: '이 학생이 안 쓰는 교재는 줄 메뉴 [사용 안 함으로 표시]로 여기에 둡니다(교재비에서 빠집니다)', go: [{ tab: '진행 중', label: '진행 중 진도 보러 가기' }] } },
       { label: '완료', status: '완료', color: (this.optColOf('진도 단계', '완료') || ['', '#6B6962'])[1], empty: { how: '진행 중 진도를 줄 메뉴 [완료로 이동]로 이동하면 여기로 옵니다', go: [{ tab: '진행 중', label: '진행 중 진도 보러 가기' }] } }],
     manual: { label: '진도 매뉴얼', at: [8, 1] },
@@ -34,7 +34,7 @@
   progDash() { return { first: true, t: '현황', line: { t: '{클래스}', s: '{교재} · {현재 단원}', b: '{진도율}', rules: [{ when: { '현재 단원': '' }, set: { s: '{교재} · 단원 전' } }] },   /* 단원이 비면 '단원 전'(더딘 반 카드 · 드릴과 같은 글) */
     kpi: [
       { t: '진행 중', u: '건', ink: '#1E6B3A', now: { src: 'self', where: { 상태: '진행 중' }, agg: 'count' }, sub: '학습기록으로 올라가는 중', drill: true },
-      { t: '다음', u: '건', ink: '#2349A3', now: { src: 'self', where: { 상태: '다음' }, agg: 'count' }, sub: '곧 시작할 교재', subZero: '대기 중인 진도가 없습니다', drill: true },
+      { t: '다음', u: '건', ink: '⟦값:옵션-파랑-글자⟧', now: { src: 'self', where: { 상태: '다음' }, agg: 'count' }, sub: '곧 시작할 교재', subZero: '대기 중인 진도가 없습니다', drill: true },
       { t: '진도 목록', u: '건', span: 6, now: { src: 'self', where: { 상태: this.progNow() }, agg: 'count' }, sub: '다음 · 진행 중 · 완료 {n}건은 단계 칩에서 켭니다', vals: { n: { src: 'self', where: { 상태: '완료' }, agg: 'count' } }, drill: true }],   /* 진도 탭 수와 같은 줄(단계 칩 처음 값 progNow) */
     cards: [
       { id: 'lb-p1', type: 'list', grp: 0, span: 2, t: '클래스별 진도율', sub: '{n}건 · 진행 중', max: 12, none: '진행 중인 진도가 없습니다', src: 'self', where: { 상태: '진행 중' } },

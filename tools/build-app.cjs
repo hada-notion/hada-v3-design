@@ -408,7 +408,7 @@ ${TOAST_CSS}
 .g-br button:hover{color:#9B2C20}
 .g-add{height:32px;box-sizing:border-box;padding:0 10px;border:1px dashed #CFCCC5;border-radius:8px;background:#FFFFFF;font-size:13px;font-family:inherit;color:#6B6962;cursor:pointer}
 .g-pri{height:44px;border:0;border-radius:8px;background:⟦값:브랜드⟧;color:#FFFFFF;font-size:15px;font-weight:500;font-family:inherit;cursor:pointer}
-.g-pri:hover{background:#2349A3}
+.g-pri:hover{background:⟦값:브랜드-진함⟧}
 .g-pri[disabled]{opacity:.6;cursor:default}
 .g-ok{padding:12px 14px;border-radius:8px;background:#DDF1E3;color:#1E6B3A;font-size:13px;font-weight:500;line-height:1.7}
 .g-read{align-self:flex-start;box-sizing:border-box;width:100%;max-width:820px;padding:72px 48px 64px;display:flex;flex-direction:column;gap:14px}

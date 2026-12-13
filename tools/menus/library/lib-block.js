@@ -105,8 +105,8 @@
   libWizard(W, ctl) {
     const D = this.libData(), set = ctl.set, steps = ['찾기', '확인'], won = (n) => Number(n).toLocaleString('ko-KR') + '원';
     if (W.step === 'done') { const R = W.res || {}, ln = [{ t: R.name + ' — 라이브러리 › ' + (this.SPEC().noun || '교재') + ' 사용 중에 들어갔습니다', dot: '#2E9E57' }];
-      if (R.units) ln.push({ t: '단원 이름 ' + R.units + '줄 · 전체 분량 ' + this.unitText(R.units, R.unit), dot: '#8DABE8' });
-      ln.push({ t: R.charge ? '교재비 항목 ' + won(R.charge) + ' 하나를 생성했습니다' : '교재비는 받지 않습니다(청구 항목 없음)', dot: '#8DABE8' });
+      if (R.units) ln.push({ t: '단원 이름 ' + R.units + '줄 · 전체 분량 ' + this.unitText(R.units, R.unit), dot: '⟦값:강조-중간|글자⟧' });
+      ln.push({ t: R.charge ? '교재비 항목 ' + won(R.charge) + ' 하나를 생성했습니다' : '교재비는 받지 않습니다(청구 항목 없음)', dot: '⟦값:강조-중간|글자⟧' });
       ln.push({ t: R.cls.length ? R.cls.length + '개 반에 배정 — 그 반 수강생마다 진도가 \'다음\'으로 생성됩니다' : '반 배정은 건너뛰었습니다 — 나중에 클래스의 교재 칸에서 정합니다', dot: R.cls.length ? '#2E9E57' : '#C9A21A' });
       return { title: '등록했습니다', lines: { t: '이 등록이 일으킨 것', list: ln }, warn: R.cls.length ? '수업 첫날 진도를 \'진행 중\'으로 바꿔야 교재비가 청구에 붙습니다(진도 › 다음 줄 → 진행 중으로 시작)' : '', btns: [
         { t: '닫기', tone: 'plain', go: () => ctl.close() },
@@ -124,7 +124,7 @@
     const L = this.libClsL(), on = String((W.vals || {}).clsP || '').split(',').map((x) => x.trim()).filter((x) => x && L.indexOf(x) >= 0);   /* 반 고르기 = 공용 칸 종류 multi(값 = 이름을 쉼표로 이은 글, vals.clsP) */
     return { title: '교재 추가', steps, step: 1, vals: v, fields: [Q('name', '교재 이름', 'text', { req: true }), Q('pub', '출판사', 'text'), Q('subject', '과목', 'sel', { opts: [{ v: '', t: '고르세요' }].concat(this.subjNames().concat(v.subject && !this.subjNames().includes(v.subject) ? [v.subject] : []).map((x) => ({ v: x, t: x }))) }), Q('grade', '학년', 'chip', { one: true, add: true, col: '학년', ph: '예: 중2', suggest: D.map((b) => String(b.grade || '').trim()).filter((g, i, A) => g && A.indexOf(g) === i).sort((x, y) => x.localeCompare(y, 'ko')).slice(0, 8) }), Q('isbn', 'ISBN13', 'text', { ph: '978 · 979로 시작하는 13자리', err: E.isbn }), Q('price', '정가', 'num', { unit: '원' }), Q('charge', '교재비 받기', 'sel', { opts: ['받음', '안 받음'] }), Q('amount', '교재비 금액', 'num', { unit: '원', ph: '정가가 기본', err: E.amount }), Q('unitsT', '목차(한 줄에 한 단원)', 'long', { ph: '줄 수가 전체 분량이 됩니다' })].concat(L.length ? [{ id: 'clsP', label: '반 배정(여러 개 고를 수 있습니다 · 체크하면 그 반 수강생마다 진도가 \'다음\'으로 생성됩니다)', kind: 'multi', v: on.join(','), opts: L.map((n) => ({ v: n, t: n })) }] : []),
       warn: L.length ? '' : '아직 클래스가 없습니다 — 교재만 등록하고 나중에 클래스의 교재 칸에서 정합니다', off: E.off || '',
-      lines: { t: '등록하면', list: [{ t: String(v.name || '').trim() + this.josa(String(v.name || '').trim(), '이', '가') + ' 라이브러리 › ' + (this.SPEC().noun || '교재') + ' 사용 중에 들어갑니다' + (units.length ? ' · 전체 분량 ' + this.unitText(units.length, 'n단원') : ''), dot: '#2E9E57' }, { t: v.charge === '받음' && Number(v.amount) > 0 ? '교재비 항목 ' + won(v.amount) + ' 하나를 생성합니다' : '교재비 항목은 생성하지 않습니다', dot: '#8DABE8' }, { t: on.length ? on.length + '개 반에 반 교재로 배정됩니다' : '반 배정 없이 교재만 등록합니다', dot: on.length ? '#2E9E57' : '#C9A21A' }] },
+      lines: { t: '등록하면', list: [{ t: String(v.name || '').trim() + this.josa(String(v.name || '').trim(), '이', '가') + ' 라이브러리 › ' + (this.SPEC().noun || '교재') + ' 사용 중에 들어갑니다' + (units.length ? ' · 전체 분량 ' + this.unitText(units.length, 'n단원') : ''), dot: '#2E9E57' }, { t: v.charge === '받음' && Number(v.amount) > 0 ? '교재비 항목 ' + won(v.amount) + ' 하나를 생성합니다' : '교재비 항목은 생성하지 않습니다', dot: '⟦값:강조-중간|글자⟧' }, { t: on.length ? on.length + '개 반에 반 교재로 배정됩니다' : '반 배정 없이 교재만 등록합니다', dot: on.length ? '#2E9E57' : '#C9A21A' }] },
       btns: [{ t: '취소', tone: 'plain', go: () => ctl.close() }, { t: '뒤로', tone: 'plain', go: () => set({ step: 0 }) }, { t: on.length ? '등록하고 ' + on.length + '개 반에 배정' : '등록', off: E.off || '', go: () => { if (!E.off) this.libWzRegister(W, v, units, on); } }] };
   }
   libWzRegister(W, v, units, cls) { const nm = String(v.name).trim(), u = units.length ? units.length : (Number(v.units) || ''), amt = v.charge === '받음' ? Number(v.amount) || 0 : 0, wz0 = this.state.wz;
@@ -165,7 +165,7 @@
   libUnitSet(pk, L) { const S = this.state, LX = JSON.parse(JSON.stringify(S.lx || {})), names = L.map((x) => String(x.name || '').trim()); LX.ed = Object.assign({}, LX.ed || {}, { [pk]: Object.assign({}, (LX.ed || {})[pk] || {}, { units: names.length, unitNames: names }) }); this.setState({ lx: LX }); }
   libUnitEm(r) { const pk = this.rowKey(r), me = this, one = ['단원', '단계'].includes(String(r.unit || 'n단원').replace(/n/g, '')), uw = String(r.unit || 'n단원').replace(/n/g, '') === '단계' ? '단계' : '단원', cur = () => { const x = me.libData().find((y) => me.rowKey(y) === pk); return x ? me.libUnitRows(x) : []; };
     return { id: 'libunits', pk, t: uw + ' 목록', unit: uw, kinds: ['list'], rows: () => (one ? cur() : []), key: (x) => x.no, none: one ? uw + '이 없습니다 — [' + uw + ' 추가]로 넣습니다' : '진도 단위가 \'' + (r.unit || '') + '\'라 ' + uw + ' 이름을 두지 않습니다',
-      line: (x) => ({ t: x.name || x.no + uw, s: x.no + '번', dot: '#8DABE8' }),
+      line: (x) => ({ t: x.name || x.no + uw, s: x.no + '번', dot: '⟦값:강조-중간|글자⟧' }),
       edit: one ? { fresh: cur, cols: [{ h: '번호', f: 'no', k: 'ro', w: '44px' }, { h: uw + ' 이름', f: 'name', k: 'text', ph: uw === '단계' ? '예: 기본 동작' : '예: 다항식의 연산' }], drag: true, reorder: (L) => me.libUnitSet(pk, L), set: (L) => me.libUnitSet(pk, L), blank: (L) => ({ no: L.length + 1, name: '' }), max: 200, addT: uw + ' 추가' } : undefined,
       perm: { add: one, edit: one }, note: one ? '줄 수 = 전체 분량(' + this.unitText(Number(r.units) || 0, r.unit || 'n단원') + ') · 줄을 끌어 순서를 바꾸면 이름이 같이 움직입니다' : '' }; }
   // 정보 탭 '관련 자료' 묶음 = 자료(라이브러리 › 자료 · 자료실 저장 hada-v3-files) 중 태그에 이 교재 이름을 적은 것(읽기만 — 연결은 자료의 태그 칸에서)

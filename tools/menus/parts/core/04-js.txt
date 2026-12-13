@@ -6,7 +6,7 @@
     return { secOn: true, secList: L.map((x) => {
       const fk = key + '|' + x.id, open = isOpen(fk, true), o = { id: x.id, t: x.t || '', exp: open ? 'true' : 'false', arrow: open ? '▾' : '▸', tog: tgl(fk, true), openOn: open, txtOn: false, v: '', ph: x.ph || '', dis: false, offOn: false, offT: '', chg: () => {}, ln: [], noneOn: false, none: x.none || '없습니다', sub: '' };
       if (x.kind === 'text') { const off = x.off ? x.off() : ''; o.txtOn = true; o.v = String((x.get ? x.get() : '') || ''); o.dis = !!off; o.offOn = !!off; o.offT = off || ''; o.chg = (e) => { if (x.set && e && e.target) x.set(e.target.value); this.setState({ secT: Date.now() }); }; o.sub = o.v.trim() ? '' : '비어 있음'; }
-      else if (x.kind === 'read') { const R = (x.rows ? x.rows() : []) || []; o.ln = R.map((r) => ({ t: r.t, s: r.s || '', sOn: !!r.s, dot: r.dot || '#8DABE8', pad: 0, fw: 500, cur: 'default', go: () => {} })); o.noneOn = !R.length; o.sub = R.length ? R.length + '건' : ''; }
+      else if (x.kind === 'read') { const R = (x.rows ? x.rows() : []) || []; o.ln = R.map((r) => ({ t: r.t, s: r.s || '', sOn: !!r.s, dot: r.dot || '⟦값:강조-중간|글자⟧', pad: 0, fw: 500, cur: 'default', go: () => {} })); o.noneOn = !R.length; o.sub = R.length ? R.length + '건' : ''; }
       else if (x.kind === 'group') { const G = (x.groups ? x.groups() : []) || []; o.noneOn = !G.length; o.sub = G.length ? G.length + '개' : ''; G.forEach((g) => { const gk = fk + '|' + g.name, go = isOpen(gk, false); o.ln.push({ t: (go ? '▾ ' : '▸ ') + g.name, s: (g.rows || []).length + '줄', sOn: true, dot: '⟦값:강조⟧', pad: 0, fw: 700, cur: 'pointer', go: tgl(gk, false) }); if (go) (g.rows || []).forEach((r) => o.ln.push({ t: r.t, s: r.s || '', sOn: !!r.s, dot: '#CFCCC5', pad: 14, fw: 400, cur: 'default', go: () => {} })); }); }
       return o; }) };
   }
@@ -68,7 +68,7 @@
   iconColor(r) { const I = this.SPEC().icon || {}, f = I['색']; if (typeof f === 'function') { const c = f(r); if (c && c.length >= 2) return c; } return this.coverOf(r); }   /* 아이콘 색 공용 훅(대표 261212): 줄의 색만 넘기면 됨 — 명세 icon.색(r) 또는 cover(r) = [연한 바탕, 진한 선]. 없으면 회색 */
   HK() { return this.SPEC().hooks; }
   boardVals() {
-    const accent = this.props.accent ?? '⟦값:강조|글자⟧', S = this.state;
+    const accent = this.accRes(this.props.accent ?? '⟦값:강조⟧'), S = this.state;
     const stC = this.stC(), TS = this.TS();
     { let K = ''; try { K = sessionStorage.getItem('hada-v3-openreq') || ''; } catch (e) { } if (K && !this._openBusy) { this._openBusy = 1; setTimeout(() => { this._openBusy = 0; const D = this.rows(), i = D.findIndex((x) => this.sk(x) === K || x.id === K || x.nid === K || x.k0 === K); if (i < 0) return; try { sessionStorage.removeItem('hada-v3-openreq'); } catch (e) { } this.setState({ row: i, none: false, aside: true, dtab: 0 }); }, 60); } }   /* 다른 메뉴에서 '원본에서 열기'로 온 줄 열기 */
     const all = this.rows(), data = all.filter((r) => !r.draft && this.brOk(r)), stab = S.stab || 0, chartTab = this.isChart(stab);
@@ -218,6 +218,7 @@
   //     · grid:{ lead, cols:[{ t, w }], cnt:[{ t, n, tone }], only?:{ on, t, tog }, rows:[{ j, tone('add'|'fix'|'dup'|'rm'), dim?, dup?:{ v, opts, ch(v), lab }, cells:[{ t, edit, val, err?, note?, lab, inp(v) }], act:{ t, undo?, go } }], empty } · prog:{ t, done, total, note?, mini?, lab? } · foot:{ t, tone?('warn'|'bad') } · close()(Esc · X · 숨기기 대신 할 일, 없으면 닫기)
   //   창 바깥을 눌러도 닫지 않음(단계 창은 입력이 쌓이므로 Esc · X · 취소로만). W.hide = 창을 접고 오른쪽 아래 진행 표시(prog)만 — 누르면 다시 펼침
   /* 강조색 옅게(261213): accent를 흰 바탕에 k만큼 섞은 색 — 파랑이 아닌 accent에서도 같은 결. al=1이면 rgba(투명도 k) */
+  accRes(c) { const m = /^var\((--[^,)]+)(?:,\s*(#[0-9a-f]{6}))?\)$/i.exec(String(c || '').trim()); if (!m) return c; let v = ''; try { v = getComputedStyle(document.documentElement).getPropertyValue(m[1]).trim(); } catch (e) { } return /^#[0-9a-f]{6}$/i.test(v) ? v.toUpperCase() : (m[2] || c); }   /* 학원 색(스킨) 변수 → 지금 hex: 색 섞기(acTint) · 차트 계산이 var()를 못 읽어서 그릴 때 한 번 풀어 줌. 변수가 없거나 DOM이 없으면 var의 기본 hex */
   acTint(c, k, al) { const m = /^#?([0-9a-f]{6})$/i.exec(String(c || '')), h = m ? m[1] : '2F4FA8', p = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); if (al) return 'rgba(' + p.join(',') + ',' + k + ')'; return '#' + p.map((x) => Math.round(255 - (255 - x) * k).toString(16).padStart(2, '0')).join('').toUpperCase(); }
   wzArm() { if (this._wzArm || typeof document === 'undefined') return; this._wzArm = true; document.addEventListener('keydown', (e) => { if (!this.state.wz || !document.querySelector('[data-wz="1"]')) return; const t = e.target, tg = t && t.tagName; if (e.key === 'Escape') { if (e.defaultPrevented) return; e.preventDefault(); e.stopPropagation();   /* Esc = 가장 안쪽 겹 하나만(규칙 5-9): 위에 뜬 확인 창 → 창 안 입력 칸(확인 표 줄 편집 칸 = 고친 값 되돌림) → 단계 창. 브라우저 날짜 달력이 열려 있으면 브라우저가 먼저 닫음 */
       if (this.state.cm) { this.setState({ cm: null }); return; }

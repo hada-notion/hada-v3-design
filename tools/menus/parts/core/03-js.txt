@@ -34,7 +34,7 @@ class Component extends DCLogic {
     o = o || {}; const lc = (t) => String(t || '').replace(/\s/g, ''), nm = Array.isArray(o.names) ? o.names.map(String) : null;
     const rows = () => this.stuIdx().filter((x) => (!o.school || lc(x.school) === lc(o.school) || lc(x.meta.split(' ')[0]) === lc(o.school)) && (!o.grade || x.grade === o.grade) && (!nm || nm.indexOf(x.name) >= 0 || nm.indexOf(x.v) >= 0) && (!o.filter || o.filter(x)));
     return { id: o.id || 'stulist', pk: o.pk || '', t: o.t || '학생', unit: '명', kinds: ['list', 'table'], rows, key: (x) => x.k, none: o.none || '해당하는 학생이 없습니다', max: o.max || 200,
-      line: (x) => ({ t: x.name, s: x.meta || '', dot: '#8DABE8' }),
+      line: (x) => ({ t: x.name, s: x.meta || '', dot: '⟦값:강조-중간|글자⟧' }),
       cols: [{ h: '학생', v: (x) => x.name }, { h: '학교', v: (x) => x.school, w: '112px' }, { h: '학년', v: (x) => x.grade, w: '56px', hide: 1 }],
       go: (x) => this.stuOpenGo(x.k, x.name), perm: { add: false, edit: false } };
   }

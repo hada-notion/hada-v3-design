@@ -89,13 +89,13 @@
         rev = from && to && to < from, ov = from && L.find((p) => dd(p.from) <= (to || '9999-12-31') && (!p.to || dd(p.to) > from));
       return { title: '휴원 시작 · ' + r.name, okT: '휴원 시작', okOff: !from ? '시작일을 정해 주세요' : rev ? '휴원 기간이 거꾸로입니다' : ov ? '같은 수강의 휴원 기간이 겹칩니다' : '',
         fields: [{ id: 'from', label: '휴원 시작', kind: 'date', pair: 'pair-start → 복귀 예정', src: 'input', v: from }, { id: 'to', label: '복귀 예정(비우면 미정)', kind: 'date', pair: 'pair-end', src: 'input', v: to }, { id: 'why', label: '이유(선택)', kind: 'text', v: why }],
-        lnT: '이 일이 일으키는 것', lines: [{ t: r.c0 + ' 수강은 그대로 두고 ' + this.enrDot(from) + '부터 쉽니다', dot: '#8DABE8' }, { t: to ? this.enrDot(to) + ' 복귀 — 그날부터 다시 수강' : '복귀일 미정 — 돌아오면 복귀일을 넣습니다', dot: '#8DABE8' }, { t: '휴원 중에는 이 수업 출결 명단에서 빠집니다', dot: '#C9A21A' }], resultT: '휴원을 시작했습니다',
+        lnT: '이 일이 일으키는 것', lines: [{ t: r.c0 + ' 수강은 그대로 두고 ' + this.enrDot(from) + '부터 쉽니다', dot: '⟦값:강조-중간|글자⟧' }, { t: to ? this.enrDot(to) + ' 복귀 — 그날부터 다시 수강' : '복귀일 미정 — 돌아오면 복귀일을 넣습니다', dot: '⟦값:강조-중간|글자⟧' }, { t: '휴원 중에는 이 수업 출결 명단에서 빠집니다', dot: '#C9A21A' }], resultT: '휴원을 시작했습니다',
         ok: () => { this.enrPauseSave(r, L.concat([{ k: 'p' + Date.now().toString(36), from, to, why }])); return { ok: 1, fail: [] }; } };
     };
   }
   enrPauseDelDecl(r, p) {
     return (v) => ({ title: '휴원 삭제 · ' + r.name, okT: '삭제', okOff: '', fields: [{ id: 'why', label: '이유(선택)', kind: 'text', v: v.why === undefined ? '' : v.why }],
-      lnT: '이 일이 일으키는 것', lines: [{ t: this.enrDot(p.from) + ' ~ ' + (p.to ? this.enrDot(p.to) : '복귀 미정') + ' 휴원 줄이 휴지통으로 갑니다', dot: '#D8483A' }, { t: '휴지통에서 되살릴 수 있고 영구 삭제는 원장만 합니다', dot: '#8DABE8' }, { t: '그 기간은 다시 정상 수강으로 봅니다', dot: '#8DABE8' }], resultT: '휴원을 삭제했습니다',
+      lnT: '이 일이 일으키는 것', lines: [{ t: this.enrDot(p.from) + ' ~ ' + (p.to ? this.enrDot(p.to) : '복귀 미정') + ' 휴원 줄이 휴지통으로 갑니다', dot: '#D8483A' }, { t: '휴지통에서 되살릴 수 있고 영구 삭제는 원장만 합니다', dot: '⟦값:강조-중간|글자⟧' }, { t: '그 기간은 다시 정상 수강으로 봅니다', dot: '⟦값:강조-중간|글자⟧' }], resultT: '휴원을 삭제했습니다',
       ok: () => { this.enrPauseSave(r, this.enrPauseList(r).filter((x) => x.k !== p.k)); return { ok: 1, fail: [] }; } });
   }
   enrPauseEm(r) {
@@ -165,7 +165,7 @@
         lab = (x) => (x.day || '') + ' ' + hm(x.s) + '–' + hm(x.e) + (x.room ? ' · ' + x.room : ''), busy = stu && cls ? this.plData().find((x) => !x.draft && x.name === stu && this.clsK0(x.c0) === cls && x.status !== this.ENR().end) : null, clash = [];
       if (stu && cls) this.plData().filter((x) => !x.draft && x.name === stu && this.clsK0(x.c0) !== cls && x.status !== this.ENR().end).forEach((e) => this.enrSlotsOf(e.c0).forEach((y) => sel.forEach((x) => { if (y.day === x.day && hm(x.s) < hm(y.e) && hm(y.s) < hm(x.e)) clash.push(x.day + ' ' + hm(x.s) + '–' + hm(x.e) + ' · 지금 다니는 ' + this.clsNm(this.clsK0(e.c0)) + ' ' + hm(y.s) + '–' + hm(y.e) + '와 겹침'); } )));
       const lines = [{ t: cls ? (full ? '정원이 찼습니다(' + cp.n + '/' + cp.cap + '명) — 대기로 저장, 자리가 나면 수강 시작' : '정원 ' + (cp ? cp.n : 0) + ' → ' + ((cp ? cp.n : 0) + 1) + (cp && cp.cap ? ' / ' + cp.cap + '명' : '')) : '클래스를 고르면 정원이 보입니다', dot: full ? '#D8483A' : '#2F8F5B' }]
-        .concat(sel.length ? sel.map((x) => ({ t: lab(x), s: '이 클래스 시간표', dot: '#8DABE8' })) : (cls ? [{ t: '이 클래스에는 아직 시간표가 없습니다', dot: '#C9A21A' }] : [])).concat(clash.map((t) => ({ t, dot: '#D8483A' })))
+        .concat(sel.length ? sel.map((x) => ({ t: lab(x), s: '이 클래스 시간표', dot: '⟦값:강조-중간|글자⟧' })) : (cls ? [{ t: '이 클래스에는 아직 시간표가 없습니다', dot: '#C9A21A' }] : [])).concat(clash.map((t) => ({ t, dot: '#D8483A' })))
         .concat([{ t: full ? '수강 시작일 비움 · 대기' : (day || T).replace(/-/g, '.') + '부터 수강 중' }]);
       return { title: '수강등록', okT: full ? '대기로 저장' : '등록',
         okOff: !stu ? '학생을 골라 주세요' : !cls ? '클래스를 골라 주세요' : busy ? stu + '은(는) 이미 ' + this.clsNm(cls) + '에 ' + busy.status + '입니다' : tt.length && !sel.length ? '수강 시간을 하나 이상 골라 주세요' : !full && !day ? '수강 시작일을 정해 주세요' : '',

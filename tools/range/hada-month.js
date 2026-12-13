@@ -11,7 +11,7 @@
     '*{box-sizing:border-box}' +
     '.f{display:flex;align-items:center;height:36px;padding:0 10px;border:1px solid #D3D1CA;border-radius:8px;background:#fff;gap:6px}' +
     ':host([boxed]) .f{height:100%;min-height:28px;border:0;border-radius:0;padding:0 6px;background:transparent}' +
-    '.f:focus-within{border-color:#2349A3;box-shadow:0 0 0 3px rgba(35,73,163,.16)}' +
+    '.f:focus-within{border-color:⟦값:강조-진함⟧;box-shadow:0 0 0 3px rgba(35,73,163,.16)}' +
     ':host([boxed]) .f:focus-within{box-shadow:none;border:0}' +
     'input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;color:inherit;padding:0}input::placeholder{color:#A3A099}' +
     '.ic{color:#6B6962;font-size:13px;line-height:1;user-select:none}' +
@@ -21,9 +21,9 @@
     '.nb{width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:#6B6962;cursor:pointer;font-size:16px}.nb:hover{background:#F1F4FB}' +
     '.g{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}' +
     '.m{height:34px;border:0;border-radius:6px;background:transparent;font:inherit;color:#1F1E1B;cursor:pointer}.m:hover{background:#F1F4FB}' +
-    '.m.t{background:⟦값:강조-연한바탕⟧;color:#2349A3;font-weight:700}.m.s{background:#2349A3;color:#fff;font-weight:700}' +
+    '.m.t{background:⟦값:강조-연한바탕⟧;color:⟦값:강조-진함⟧;font-weight:700}.m.s{background:⟦값:강조-진함⟧;color:#fff;font-weight:700}' +
     '.ft{display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid #EFEEEB}' +
-    '.tb{border:0;background:transparent;color:#2349A3;font:inherit;font-size:13px;cursor:pointer;padding:2px 4px;border-radius:4px}.tb:hover{background:#F1F4FB}';
+    '.tb{border:0;background:transparent;color:⟦값:강조-진함⟧;font:inherit;font-size:13px;cursor:pointer;padding:2px 4px;border-radius:4px}.tb:hover{background:#F1F4FB}';
   var NOW = new Date(), CY = NOW.getFullYear(), CM = NOW.getMonth() + 1;
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function parse(v) { var m = /^(\d{4})-(\d{2})$/.exec(v || ''); if (!m) return null; var mo = +m[2]; return mo >= 1 && mo <= 12 ? { y: +m[1], m: mo } : null; }
