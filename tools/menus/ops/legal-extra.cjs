@@ -16,6 +16,6 @@ module.exports = () => {
   plStrip() { const K = (n) => (this.PS().cols.find((c) => c.name === n) || {}).key, src = { lg: { t: '서류', unit: '건', rows: () => this.plData(), tbl: true, cols: [{ n: '기간', k: 'opt', get: (r) => r[K('기간')] }, { n: '서류', k: 'opt', get: (r) => r.status }], line: 'row' } };
     const cnt = (t) => ({ src: 'lg', where: { 기간: '$pm', 서류: t }, agg: 'count' });
     return { periods: [], grid: { cols: 4, gap: 16, cardH: 'auto', max: 8 }, months: 6, groups: [], tabL: '서류', unit: '건', src, fmt: {}, tok: { pm: () => this.pmVal() },
-      kpi: ['출석부', '수강생 대장', '영수증 원부', '금전출납부'].map((t) => ({ t, u: '건', ink: '#1E6B3A', now: cnt(t), sub: '이 기간 준비됨', subZero: '이 기간 줄 없음' })), cards: [] }; }
+      kpi: ['출석부', '수강생 대장', '영수증 원부', '금전출납부'].map((t) => ({ t, u: '건', ink: '⟦값:초록-6⟧', now: cnt(t), sub: '이 기간 준비됨', subZero: '이 기간 줄 없음' })), cards: [] }; }
   SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(); s.period = { col: '기간', unit: 'month', units: { '출석부': 'month', '수강생 대장': 'month', '영수증 원부': 'month', '금전출납부': 'month' }, label: '조회 기간' }; return (this._spX = s); }`;
 };
