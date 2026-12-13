@@ -12,7 +12,7 @@ module.exports = () => {
   srcData0() { return ${JSON.stringify(L)}; }
   plPerm() { const why = 'DB 관리는 보기만 합니다 — 표 구성은 정해져 있습니다'; return { make: { v: '불가', why }, edit: { v: '불가', why }, trash: { v: '불가', why }, trashKind: 'none' }; }
   plColX(name) {
-    if (name === '한 일') return { chip: (r) => (r['_act'] === '삭제' ? ['#FBE4E1', '#B4231F'] : ['#EFEEEB', '#2E2D29']) };
+    if (name === '한 일') return { chip: (r) => (r['_act'] === '삭제' ? this.optClr('빨강') : this.optClr('기본')) };
     return null; }
   plPost(r) { const K = {}; this.PS().cols.forEach((c) => { K[c.name] = c.key; }); return Object.assign({}, r, { _act: r[K['한 일']] }); }`;
 };
