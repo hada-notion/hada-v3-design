@@ -3151,7 +3151,7 @@ class Component extends DCLogic {
     const te = isNw ? null : (H.edit || this.ttlEd()), nw = isNw ? (H.nw || {}) : null, tabs = (typeof A.tabs === 'function' ? A.tabs(r, c) : A.tabs) || [], ti = Math.min(c.dtab || 0, Math.max(tabs.length - 1, 0));   /* 탭이 함수면 보기에 따라(피드 보기 = 기록 탭 없음, 대표 261210) */
     this._dtabs = tabs.slice(); if (c.S.dtabL !== undefined) { const L0 = c.S.dtabL, k0 = tabs.indexOf(L0); setTimeout(() => { if (this.state.dtabL === L0) this.setState({ dtab: k0 >= 0 ? k0 : 0, dtabL: undefined }); }, 0); }
     v.em = this.embedVals(!isNw && sel0 ? (A.em ? A.em(r, c, tabs[ti]) || null : null) || (A.embed ? this.embedDecl(A.embed[tabs[ti]], r) : null) : null, c); v.rc = v.em.rc || { on: false };   // 끼워 넣는 보기(대시보드 카드와 같은 명세 꼴) · 기록 부품 값(명세 em.rec → 틀 아래 ▼부품:rec-list)
-    const K = A.blocks && !v.em.on ? A.blocks(r, c, isNw ? tabs[0] : tabs[ti]) || {} : {}, DC = K.doc || null, I = K.img || null, D = (I && I.drop) || {}, Fo = isNw && A.foot ? A.foot(c) || null : null, no = () => {};
+    const K = this.asDeclBlocks(A, r, c, tabs[ti], isNw, v.em.on, sel0, tabs[0]), DC = K.doc || null, I = K.img || null, D = (I && I.drop) || {}, Fo = isNw && A.foot ? A.foot(c) || null : null, no = () => {};
     /* 개별 페이지(대표 261211): 보조창과 한 선언 — 보조창을 넓은 전체 페이지로 보임(표 자리를 덮음). aside.page로 탭 · 머리 · 칸 · 보기를 페이지용으로 덮어씀, 주소 #/큰메뉴/메뉴/<id> */
     if (pgOn) { const M = this._frMenu || [], grp = M[this.state.rs], list = () => this.setState({ pg: false, aside: false, none: true });
       v.crumbTOn = true; v.crumbTOff = false; v.crumbT = r.name || ''; v.crumbPickB = list;
@@ -3201,22 +3201,54 @@ class Component extends DCLogic {
   }
   // 속성 묶음 부품 값(보기 줄): G = [{ title, rows: [{ id, k(줄 이름), v, sub, help, go }] }], from = 앞에 블록이 있으면 1(첫 묶음 위에도 선). 줄을 누르면 go(없으면 ieGo(id)), 표 칸 입력창과 같은 줄은 파란 테두리
   asInSave(id, v) { const S = this.state; if (S.ie !== id || !S.ed) return; this._inFoc = null; this.ieAwayOff && this.ieAwayOff(); const ed = Object.assign({}, S.ed, { [id]: v }); this.setState({ ie: null }); this.edPut(this.rows()[S.row], ed, { k: id, v, by: 'aside' }); }   /* 줄 규칙을 거쳐 저장 */
+  /* 선언형 doc · rel(대표 261213 2-3-22 ⑮): 손글 blocks가 있으면 그것이 먼저, doc이 비면 명세 aside.doc[탭] · 관계 묶음은 aside.rel[탭]을 blocks.secs 뒤에 이음. 둘 다 없으면 blocks 그대로 */
+  asDeclBlocks(A, r, c, tab, isNw, emOn, sel0, tabs0) {
+    const K0 = A.blocks && !emOn ? A.blocks(r, c, isNw ? tabs0 : tab) || {} : {};
+    if (isNw || emOn || !sel0 || (!A.doc && !A.rel)) return K0;
+    const K = Object.assign({}, K0), DD = !K.doc && A.doc && A.doc[tab] ? this.docDecl(A.doc[tab], r) : null, RD = A.rel && A.rel[tab] ? this.relDecl(A.rel[tab], r) : null;
+    if (DD) K.doc = DD;
+    if (RD) K.secs = (K0.secs || []).concat(this.asSecs([RD], c, (K0.secs || []).length ? 1 : 0));
+    return K;
+  }
+  /* 문서 칸 선언(aside.doc = { '<탭>': { field, ph, label } }): 공용 편집기 블록(blocks.doc)을 손글 없이 — 본문은 줄의 field 칸(마크다운 글)에 저장(lx.ed[줄][field], 읽기 · 편집 · 저장 · 취소는 asDocMode가 함) */
+  docDecl(D, r) {
+    if (!D || !D.field) return null;
+    const HD = typeof window !== 'undefined' && window.HadaDocMd, pk = this.rowKey(r), fld = D.field, key = pk + ':' + fld, md = String(r[fld] == null ? '' : r[fld]);
+    if (this._ddKey !== key) { this._ddKey = key; this._ddJson = HD ? JSON.stringify(HD.fromMd(md)) : JSON.stringify([{ t: 'p', h: md }]); }
+    const save = (m) => { const LX = JSON.parse(JSON.stringify(this.state.lx || {})); LX.ed = Object.assign({}, LX.ed || {}); LX.ed[pk] = Object.assign({}, LX.ed[pk] || {}, { [fld]: m }); this.setState({ lx: LX }); };
+    return { v: this._ddJson, ph: D.ph || '글을 적어 보세요 — / 블록 · **굵게** · - 목록', label: D.label || (r.name || '') + ' 기록',
+      change: (e) => { const B = e && e.detail && e.detail.value; if (!B || !HD) return; this._ddJson = JSON.stringify(B); const m = HD.toMd(B); clearTimeout(this._ddT); this._ddT = setTimeout(() => { if (m !== String(r[fld] == null ? '' : r[fld])) save(m); }, 600); } };
+  }
+  /* 관계 칸 선언(aside.rel = { '<탭>': { title, src, where, has, k, v, none, noneK, menu } }): 다른 화면 저장 중 이 줄과 이어진 것을 속성 묶음 한 칸(읽기)으로 — embed와 같은 src · where · has · sort · max. k · v = 줄 글('{칸}' 채움 · '{칸#}' = 그 칸 배열의 개수), menu = { at } 누르면 그 메뉴로 */
+  relDecl(D, r) {
+    const E = D && D.src ? this.embedDecl(D, r) : null;
+    if (!E) return null;
+    const get = (x, k) => { if (x == null) return ''; if (/#$/.test(k)) { const q = x[k.slice(0, -1)]; return Array.isArray(q) ? q.length : 0; } return x[k] != null ? x[k] : x.f && x.f[k] != null ? x.f[k] : ''; }, fill = (t, x) => String(t == null ? '' : t).replace(/\{([^{}]+)\}/g, (m, k) => { const q = get(x, k); return Array.isArray(q) ? q.join(', ') : q == null ? '' : String(q); }), M = D.menu;
+    const go = M && M.at ? () => { try { const w = window.parent && window.parent !== window ? window.parent : window; w.location.hash = M.at; } catch (e) { /* 못 옮기면 그대로 */ } } : () => {};
+    const L = E.rows().slice(0, D.max || 20).map((x, i) => ({ id: 'rel-' + i, k: fill(D.k || '{이름}', x), v: fill(D.v, x), go }));
+    return { title: D.title || '관련 항목', rows: L.length ? L : [{ id: 'rel-none', k: D.noneK || '연결된 항목', v: D.none || '없음', go: () => {} }] };
+  }
   /* 끼워 보기 선언(대표 261213 2-1-31): 명세 aside.embed = { '<탭 이름>': 선언 } — 손글 em 함수 없이 "다른 화면 저장 · 이 사람(반)으로 거른 읽기 목록"을 보조창 탭에 끼움.
      선언 = { src: 'screen:<메뉴 id>' | 'ls:<저장 열쇠>', where: { 칸 이름: '$row.칸' | 글 }(모두 같아야 함 · 값이 비면 줄 없음), t, unit, kinds, sort: '칸' | '-칸', max, none, id,
        line: { t, s, b, tone: { 배지글: 옵션 색 이름 } }('{칸}' 자리 채움), detail: ['칸', …], menu: { at, f, tab }('$row.칸' 채움) } → 공용 embedVals가 읽는 꼴(E)로 바꿔 줌. 없는 탭 이름이면 null */
   embedDecl(D, r) {
-    if (!D || !D.src) return null;
+    if (!D || !(D.src || (D.edit && D.edit.field))) return null;
     const get = (x, k) => { if (x == null) return ''; if (x[k] != null) return x[k]; if (x.f && x.f[k] != null) return x.f[k]; let v; try { v = this.attrText ? this.attrText(x, k) : ''; } catch (e) { v = ''; } return v == null ? '' : v; };
     const fill = (t, x) => String(t == null ? '' : t).replace(/\{([^{}]+)\}/g, (m, k) => { const v = get(x, k); return Array.isArray(v) ? v.join(', ') : v == null ? '' : String(v); });
     const row$ = (t) => (typeof t === 'string' && t.indexOf('$row.') === 0 ? get(r, t.slice(5)) : t);
     const W = Object.keys(D.where || {}).map((k) => [k, row$(D.where[k])]);
-    const sm = String(D.src).split(':'), kind = sm.shift(), id = sm.join(':');
-    const src = () => { if (kind === 'screen') return this.scrRows(id); if (kind === 'ls') { try { const a = JSON.parse(localStorage.getItem(id) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } } throw new Error('끼워 보기 src 꼴 아님: ' + D.src); };
-    const hit = (x) => W.every(([k, t]) => { if (t == null || t === '') return false; const f = get(x, k); return Array.isArray(f) ? f.map(String).indexOf(String(t)) >= 0 : String(f) === String(t); });
+    const ED0 = D.edit && D.edit.field ? D.edit : null, pk0 = this.rowKey(r);
+    /* 반복 행 편집 선언(embed.<탭>.edit = { field, cols, blank, max, addT, drag }, 대표 261213 2-3-22 ⑧): 줄 자기 칸 field(줄 목록)를 보조창에서 더하고 · 고치고 · 끌어 순서 바꿈 — 저장은 lx.ed[줄][field](공용 반복 행 em.edit). src 없이 쓰면 이 줄 자기 목록 */
+    const own = () => { const S0 = this.SPEC(), L0 = (S0.rows ? S0.rows() : this.rows()) || [], x = L0.find((y) => this.rowKey(y) === pk0) || r, a = x[ED0.field]; return (Array.isArray(a) ? a : []).map((q, i) => Object.assign({}, typeof q === 'object' && q ? q : { name: q }, { _ek: String(i) })); };
+    const own$ = (L) => L.map((q) => { const o = Object.assign({}, q); delete o._ek; return o; }), put = (L) => { const LX = JSON.parse(JSON.stringify(this.state.lx || {})); LX.ed = Object.assign({}, LX.ed || {}, { [pk0]: Object.assign({}, (LX.ed || {})[pk0] || {}, { [ED0.field]: own$(L) }) }); this.setState({ lx: LX }); };
+    const sm = String(D.src || 'own:').split(':'), kind = sm.shift(), id = sm.join(':');
+    const src = () => { if (kind === 'own') return own(); if (kind === 'screen') return this.scrRows(id); if (kind === 'ls') { try { const a = JSON.parse(localStorage.getItem(id) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } } throw new Error('끼워 보기 src 꼴 아님: ' + D.src); };
+    const HS = [].concat(D.has || []), hit = (x) => W.every(([k, t]) => { if (t == null || t === '') return false; let f = get(x, k); if (HS.indexOf(k) >= 0 && !Array.isArray(f)) f = String(f).split(/\s*[,·]\s*/).filter(Boolean); return Array.isArray(f) ? f.map(String).indexOf(String(t)) >= 0 : String(f) === String(t); });
     const rows = () => { let L = src().filter(hit).map((x, i) => (x._ek != null ? x : Object.assign({}, x, { _ek: String(x.nid || x.k0 || x.id || 'i' + i) }))); if (D.sort) { const d = D.sort.charAt(0) === '-' ? -1 : 1, k = D.sort.replace(/^-/, ''); L = L.slice().sort((a, b) => d * String(get(a, k)).localeCompare(String(get(b, k)))); } return L; };
-    const ln = D.line || {}, tone = ln.tone || {}, dt = D.detail ? [].concat(D.detail) : null, M = D.menu;
-    return { id: D.id || ('emb:' + D.src), pk: this.rowKey(r) || r.name, t: D.t || '', unit: D.unit || '건', kinds: D.kinds || ['list'], max: D.max, rows, key: (x) => x._ek, none: D.none || '없습니다', perm: { add: false, edit: false },
-      line: (x) => { const b = fill(ln.b, x), C = b && tone[b] ? this.optClr(tone[b]) : null; return { t: fill(ln.t || '{이름}', x), s: fill(ln.s, x), b, bBg: C ? C[0] : undefined, bInk: C ? C[1] : undefined, dot: C ? C[1] : undefined }; },
+    const ln = D.line || {}, tone = ln.tone || {}, dt = D.detail ? [].concat(D.detail) : null, M = D.menu, EC = ED0 ? ED0.cols || [{ h: '이름', f: 'name', k: 'text' }] : null;
+    const edit = ED0 ? { fresh: own, cols: EC, drag: ED0.drag !== false, reorder: put, set: put, blank: ED0.blank || (() => EC.reduce((o, q) => { o[q.f] = ''; return o; }, {})), max: ED0.max || 50, addT: ED0.addT || '추가' } : undefined;
+    return { id: D.id || ('emb:' + (D.src || ED0.field)), pk: this.rowKey(r) || r.name, t: D.t || '', unit: D.unit || '건', kinds: D.kinds || ['list'], max: D.max, rows, key: (x) => x._ek, none: D.none || '없습니다', perm: ED0 ? { add: true, edit: true } : { add: false, edit: false }, edit, note: D.note,
+      line: (x) => { const b = fill(ln.b, x), C = b && tone[b] ? this.optClr(tone[b]) : null; return { t: fill(ln.t || (EC ? '{' + EC[0].f + '}' : '{이름}'), x), s: fill(ln.s, x), b, bBg: C ? C[0] : undefined, bInk: C ? C[1] : undefined, dot: C ? C[1] : undefined }; },
       detail: dt ? (x) => dt.map((k) => [k, get(x, k)]) : undefined,
       menu: M ? { at: M.at, f: Array.isArray(M.f) ? M.f.map((q) => (Array.isArray(q) ? q.map(row$) : row$(q))) : M.f, tab: M.tab } : undefined };
   }
