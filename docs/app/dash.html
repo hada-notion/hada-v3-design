@@ -4813,13 +4813,14 @@ class Component extends DCLogic {
     if (S.agg === 'count') { const c = this.cxFmt(A.length, S.fmt); return u ? c + u : c; }
     const V = A.map(pick).filter((x) => x != null && x !== ''); if (!V.length) return E;
     let x; const N = V.map((q) => this.cxNum(q)), allN = V.every((q) => typeof q === 'number' || /^\s*-?\d+(\.\d+)?\s*$/.test(String(q)));   /* 견줄 때 숫자로 읽는 건 순수 숫자 글뿐('2026-03-01' 같은 날짜 글을 2026으로 읽지 않게) */
-    if (S.agg === 'sum') { x = N.filter((q) => q != null).reduce((p, q) => p + q, 0); }
+    if (S.agg === 'sum') { x = N.filter((q) => q != null).reduce((p, q) => p + q, 0); x = Number(x.toFixed(this.cxDec(N))); }
     else if (S.agg === 'last') x = V[V.length - 1];
     else { const W = allN ? N : V.map(String); x = W.reduce((p, q) => (S.agg === 'max' ? (q > p ? q : p) : (q < p ? q : p))); }
     const f = this.cxFmt(x, S.fmt); return u ? f + u : f;
   }
   cxVia(S, v) { if (v == null || v === '') return S.empty == null ? '' : S.empty; const k = S.key || 'p', n = String(v); let m = null; try { m = (this.optRows(S.opt) || []).find((q) => q && String(q.n) === n); } catch (e) { m = null; } if (!m) { try { m = ((this.OPTD() || {})[S.opt] || []).find((q) => q && String(q.n) === n); } catch (e) { m = null; } } const o = m && m[k]; return o == null || o === '' ? (S.empty == null ? '' : S.empty) : o; }
-  cxNum(v) { if (v == null || v === '') return null; if (typeof v === 'number') return isFinite(v) ? v : null; const m = /^\s*(-?\d+(?:\.\d+)?)/.exec(String(v)); return m ? +m[1] : null; }   /* 숫자 읽기 — '88점' · '2등급' · 88 모두 숫자, 빈 글 · 글 = null */
+  cxNum(v) { if (v == null || v === '') return null; if (typeof v === 'number') return isFinite(v) ? v : null; const t = String(v).replace(/[^0-9.-]/g, ''); if (t === '') return null; const n = Number(t); return isFinite(n) ? n : null; }   /* 숫자 읽기 — 공용 표 숫자 칸 판정(cmpA · 거르기)과 같은 규칙: 글에서 0-9 . - 만 남겨 Number로('88점' · '2등급' · '1,234' 모두 숫자, 글자만 · 빈 글 = null, 남은 꼴이 숫자가 아니면 null) */
+  cxDec(A) { let d = 0; A.forEach((q) => { if (q == null) return; const m = /\.(\d+)/.exec(String(q)); if (m) d = Math.max(d, Math.min(10, m[1].length)); }); return d; }   /* 들어온 수의 소수 자리 최대값 — 합 · 차 · 최소 · 최대의 기본 반올림 자리(33.3 + 66.6 = 99.9, 부동소수 꼬리 없앰) */
   cxOps() { return { sum: 1, avg: 1, min: 1, max: 1, count: 1, wavg: 1, diff: 1, ratio: 1, band: 1 }; }
   cxCalc(S, v) {   /* 입력 숫자 배열(비면 null) → 값. 칸 계산 · 입력 격자 calc fn이 같이 씀 */
     const op = S.op, N = v.filter((x) => x != null), n = N.length, need = op === 'ratio' || op === 'diff' || op === 'band' ? v.length : (S.min == null ? 1 : +S.min), E = S.empty == null ? '' : S.empty;
@@ -4830,8 +4831,9 @@ class Component extends DCLogic {
     else if (op === 'diff') x = v[0] - v[1];
     else if (op === 'ratio') { if (!v[1]) return E; x = v[0] / v[1] * (S.pct ? 100 : 1); }
     else if (op === 'band') { const B = (S.bands || []).slice().sort((p, q) => q[0] - p[0]).find((q) => v[0] >= q[0]); return B ? String(B[1]) : (S.below == null ? '' : S.below); }
-    const d = S.round != null ? +S.round : (op === 'ratio' && S.pct ? 1 : null), u = S.unit || '';
-    if (d == null) return u ? x + u : x;
+    const add = op === 'sum' || op === 'diff' || op === 'min' || op === 'max', d = S.round != null ? +S.round : (op === 'ratio' && S.pct ? 1 : (add ? this.cxDec(v) : null)), u = S.unit || '';
+    if (d == null) { x = Number(x.toPrecision(12)); return u ? x + u : x; }   /* 평균 · 가중 평균 · 비율은 round를 안 주면 그대로(꼬리만 정리) */
+    if (S.round == null && add) { x = Number(x.toFixed(d)); return u ? x + u : x; }   /* 기본 자리 반올림은 숫자로(소수 꼬리 0 없음) */
     const f = Math.round(x * Math.pow(10, d)) / Math.pow(10, d); return d > 0 ? f.toFixed(d) + u : f + u;
   }
   cxFn(S) { return (vals) => this.cxCalc(S, [].concat(vals || []).map((q) => this.cxNum(q))); }   /* 숫자 배열 → 값 — 공용 점수 입력 격자(명세 grid.calc[].fn)에 그대로: calc: [{ h: '평균 등급', fn: this.cxFn({ op: 'avg', round: 1, empty: '-' }) }] */
