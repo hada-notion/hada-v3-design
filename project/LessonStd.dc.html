@@ -5718,10 +5718,10 @@ class Component extends DCLogic {
     const can = this.lsCanWrite(), off = can ? undefined : '예정 수업을 바꾸는 일은 강사 이상만 합니다', md = String(r.c1 || '').slice(5).replace('-', '/'), cnt = String(r.c4 || ''), n = parseInt(cnt, 10) || 0;
     if (r.status === '예정') return [{ id: 'cancel', t: '휴강', tone: 'plain', off,
       confirm: { title: '이 날 휴강', whoT: '휴강할 수업', who: [r.c0 + ' · ' + md + ' ' + r.c2], lnT: '이 일이 일으키는 것', okT: '휴강',
-        lines: [{ t: '캘린더에 휴강 줄무늬로 표시' }, { t: '수업 목록 · 출결에서 그 날 수업이 쉬는 날로 바뀜' }, { t: n ? '이미 입력된 출석 ' + n + '건은 그대로 남음' : '입력된 출석이 없습니다', dot: n ? '#8A4A0B' : undefined }, { t: '시간표 줄은 그대로(그 날 한 번만 쉼)' }, { t: '학부모 휴강 안내는 담당자가 직접 보냅니다', s: '자동으로 보내지 않음' }],
+        lines: [{ t: '캘린더에 휴강 줄무늬로 표시' }, { t: '수업 목록 · 출결에서 그 날 수업이 쉬는 날로 바뀜' }, { t: n ? '이미 입력된 출석 ' + n + '건은 그대로 남음' : '입력된 출석이 없습니다', dot: n ? this.optBy('주황').dot : undefined }, { t: '시간표 줄은 그대로(그 날 한 번만 쉼)' }, { t: '학부모 휴강 안내는 담당자가 직접 보냅니다', s: '자동으로 보내지 않음' }],
         ok: () => this.lsSkipSet(r, true), resultT: r.c0 + ' ' + md + ' 휴강' } }];
     if (r.status === '휴강') return [{ id: 'uncancel', t: '휴강 취소', tone: 'plain', off,
-      confirm: { title: '휴강 취소', whoT: '수업', who: [r.c0 + ' · ' + md + ' ' + r.c2], lnT: '이 일이 일으키는 것', okT: '휴강 취소', lines: [{ t: '그 날 정상 수업으로 돌아갑니다' }, { t: '학부모에게 이미 보낸 휴강 안내는 되돌려지지 않습니다', s: '필요하면 직접 알려 주세요', dot: '#8A4A0B' }], ok: () => this.lsSkipSet(r, false), resultT: r.c0 + ' ' + md + ' 정상 수업' } }];
+      confirm: { title: '휴강 취소', whoT: '수업', who: [r.c0 + ' · ' + md + ' ' + r.c2], lnT: '이 일이 일으키는 것', okT: '휴강 취소', lines: [{ t: '그 날 정상 수업으로 돌아갑니다' }, { t: '학부모에게 이미 보낸 휴강 안내는 되돌려지지 않습니다', s: '필요하면 직접 알려 주세요', dot: this.optBy('주황').dot }], ok: () => this.lsSkipSet(r, false), resultT: r.c0 + ' ' + md + ' 정상 수업' } }];
     return []; }
 
 }

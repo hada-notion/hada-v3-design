@@ -5627,8 +5627,8 @@ class Component extends DCLogic {
     if (n === '영역') return { opts: () => this.optNames('영역'), chip: (r) => this.exChip(this.exCat(r[sk])), optChip: (x) => this.exChip(x) };
   }
   SPEC() { if (this._spE) return this._spE; const s = this.SPEC0(), a = s.aside, em0 = a.em;
-    const O = { id: 'examscore', t: '학생별 점수', clsCol: '대상 클래스', store: 'hada-v3-exam-score', idF: 'eid', ct: '결과', val: (x) => x.res, opts: [['통과', '#1E6B3A'], ['재시험', '#8A4A0B'], ['결시', '#6B6962']],
-      sub: (x) => (x ? (x.res === '결시' ? '결시' : x.score + '점') : '입력 전'), dot: (x) => (!x ? '#CFCCC5' : x.res === '통과' ? '#1E6B3A' : x.res === '재시험' ? '#8A4A0B' : '#9A978F'),
+    const O = { id: 'examscore', t: '학생별 점수', clsCol: '대상 클래스', store: 'hada-v3-exam-score', idF: 'eid', ct: '결과', val: (x) => x.res, opts: [['통과', this.optBy('초록').dot], ['재시험', this.optBy('주황').dot], ['결시', this.optBy('기본').dot]],
+      sub: (x) => (x ? (x.res === '결시' ? '결시' : x.score + '점') : '입력 전'), dot: (x) => (!x ? this.optBy('회색').dot : x.res === '통과' ? this.optBy('초록').dot : x.res === '재시험' ? this.optBy('주황').dot : this.optBy('기본').dot),
       set: (key, n, v) => { if (!v) return this.sbPut('hada-v3-exam-score', 'eid', key, n, null); if (v === '결시') return this.sbPut('hada-v3-exam-score', 'eid', key, n, { score: null, res: '결시' });
         const old = this.sbGet('hada-v3-exam-score', 'eid', key, n), t = typeof window !== 'undefined' && window.prompt ? window.prompt(n + ' 점수 (0~100)', old && old.score != null ? String(old.score) : '') : null, sc = t == null ? NaN : parseFloat(t);
         if (isNaN(sc) || sc < 0 || sc > 100) return this.flash ? this.flash('0~100 사이 숫자를 입력해 주세요') : undefined; this.sbPut('hada-v3-exam-score', 'eid', key, n, { score: sc, res: sc >= 70 ? '통과' : '재시험' }); } };

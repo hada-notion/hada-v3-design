@@ -6522,7 +6522,7 @@ class Component extends DCLogic {
       const SL = N ? this.mkSlotsOf(N.cls) : [], pick = v.slot === undefined ? '' : v.slot, ex = SL.find((x) => x.k === pick), isNew = !ex,
         date = ex ? ex.date : (v.date === undefined ? tom : v.date), s0 = ex ? ex.s0 : (v.s0 === undefined ? '16:00' : v.s0), e0 = ex ? ex.e0 : (v.e0 === undefined ? '17:30' : v.e0), room = ex ? ex.room : (v.room || ''), past = !!date && date < T;
       const lines = [{ t: ex ? '기존 보강 수업에 배정 · 명단 ' + ex.n + ' → ' + (ex.n + 1) + '명' : '새 보강 수업 추가 · 명단 0 → 1명' }, { t: (date ? md(date) : '날짜 없음') + ' ' + s0 + '–' + e0 + (room ? ' · ' + room : '') }]
-        .concat(past ? [{ t: '지난 날짜입니다 — 배정하면 바로 「완료」으로 가서 이 표의 배정 전 · 배정됨에서 사라집니다', dot: '#D8483A' }] : [])
+        .concat(past ? [{ t: '지난 날짜입니다 — 배정하면 바로 「완료」으로 가서 이 표의 배정 전 · 배정됨에서 사라집니다', dot: this.optBy('빨강').dot }] : [])
         .concat([{ t: '결석 줄은 「배정됨」으로 바뀜', s: '학부모 보강 안내는 담당자가 직접 보냅니다(자동 발송 없음)' }]);
       return { title: '보강 잡기', whoT: '보강이 필요한 학생', who: N ? [N.n + ' · ' + N.cls + ' ' + N.when + ' 결석'] : [], okT: '배정', doneW: '완료', runW: '처리 중',
         okOff: !N ? '이미 배정됐거나 없는 줄입니다' : !this.mkCanAssign() ? '보강을 잡는 일은 원장·실장만 합니다' : isNew && (!date || !s0 || !e0) ? '날짜와 시간을 정해 주세요' : isNew && e0 <= s0 ? '끝나는 시각이 시작보다 늦어야 합니다' : '',
