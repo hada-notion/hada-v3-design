@@ -327,22 +327,24 @@ const logo = fs.readFileSync(path.join(__dirname, "app", "gate-logo.svg"), "utf8
 const gicon = fs.readFileSync(path.join(__dirname, "app", "gate-google.svg"), "utf8").trim();
 // 빌드 때 쓰는 입구 부품(첫 껍데기 #gate 를 같은 GP.loading 으로 찍음 — 사본 없음)
 const GPN = new Function("LOGO", "esc", "SI", GATE_PARTS + "\nreturn GP;")(logo, (s) => String(s), () => "");
+/* 입구 색 = 값 파일(tools/parts/values/values.json 색 묶음) 이름으로 — 조립 때 글자로 굽힘(로그인 전엔 학원을 모르니 학원 스킨 변수가 아니라 하다 파랑 고정, 대표 261213). 없는 이름이면 멈춤 */
+const HV = (() => { const C = require("./parts/values/values.json").색; return (n) => { if (!(n in C)) throw new Error("값 이름 없음: " + n); return C[n]; }; })();
 const css = `<style id="app-gate-css">
 html,body{height:100%;margin:0;overflow:hidden}
 #out{position:fixed;inset:0}
-#out iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#FFFFFF}
+#out iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:${HV("회색-1")}}
 #out iframe.pre{display:block;visibility:hidden}
 #out iframe.on{display:block;visibility:visible}
-#gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:#F7F7F5;color:#1F1E1B;font-family:'Noto Sans KR',system-ui,sans-serif;overflow:auto}
+#gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:${HV("회색-1.2")};color:${HV("회색-9")};font-family:'Noto Sans KR',system-ui,sans-serif;overflow:auto}
 #gate[hidden]{display:none}
-.g-tag{position:absolute;left:32px;top:28px;padding:3px 10px;border-radius:999px;background:#EFEEEB;font-size:12px;font-weight:500;color:#2E2D29}
+.g-tag{position:absolute;left:32px;top:28px;padding:3px 10px;border-radius:999px;background:${HV("회색-2")};font-size:12px;font-weight:500;color:${HV("회색-8")}}
 .g-split{position:absolute;inset:0;display:flex}
-.g-hero{position:relative;overflow:hidden;flex:0 0 50%;box-sizing:border-box;padding:56px 72px;display:flex;flex-direction:column;justify-content:space-between;background:#2F4FA8;color:#FFFFFF}
+.g-hero{position:relative;overflow:hidden;flex:0 0 50%;box-sizing:border-box;padding:56px 72px;display:flex;flex-direction:column;justify-content:space-between;background:${HV("파랑-7")};color:${HV("회색-1")}}
 .g-ph{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity .7s ease}
 .g-ph.on{opacity:1}
-.g-phbtn{position:absolute;top:56px;right:72px;z-index:2;display:flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid rgba(255,255,255,0.4);border-radius:8px;background:rgba(16,28,70,0.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#FFFFFF;font:inherit;font-size:13px;font-weight:500;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,0.4)}
+.g-phbtn{position:absolute;top:56px;right:72px;z-index:2;display:flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid rgba(255,255,255,0.4);border-radius:8px;background:rgba(16,28,70,0.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:${HV("회색-1")};font:inherit;font-size:13px;font-weight:500;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,0.4)}
 .g-phbtn:hover{background:rgba(16,28,70,0.7)}
-.g-phbtn:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
+.g-phbtn:focus-visible{outline:2px solid ${HV("회색-1")};outline-offset:2px}
 .g-hero.g-photo .g-hi,.g-hero.g-photo .g-h1,.g-hero.g-photo .g-foot,.g-hero.g-photo .g-stat{text-shadow:0 1px 3px rgba(0,0,0,0.35)}
 .g-hero.g-photo .g-logo svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,0.35))}
 ${TOAST_CSS}
@@ -350,10 +352,10 @@ ${TOAST_CSS}
 .g-hero.g-photo::after{display:none}
 .g-hero.g-photo>*:not(.g-ph):not(.g-shade):not(.g-phbtn){position:relative}
 .g-bot{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.g-cap{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:500;color:#FFFFFF;text-shadow:0 1px 2px rgba(0,0,0,0.6),0 0 8px rgba(0,0,0,0.45)}
+.g-cap{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:500;color:${HV("회색-1")};text-shadow:0 1px 2px rgba(0,0,0,0.6),0 0 8px rgba(0,0,0,0.45)}
 .g-dots{display:flex;gap:6px}
 .g-dots i{width:6px;height:6px;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,0.45);background:rgba(255,255,255,0.45);transition:width .3s,background .3s}
-.g-dots i.on{width:18px;background:#FFFFFF}
+.g-dots i.on{width:18px;background:${HV("회색-1")}}
 @media (prefers-reduced-motion:reduce){.g-ph,.g-dots i{transition:none}}
 .g-hero::after{content:"";position:absolute;right:-180px;bottom:-180px;width:520px;height:520px;border-radius:50%;border:72px solid rgba(255,255,255,0.06);pointer-events:none}
 .g-logo svg{width:120px;height:auto;display:block}
@@ -368,7 +370,7 @@ ${TOAST_CSS}
 .g-fi{width:40px;height:40px;flex:none;border-radius:10px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center}
 .g-foot{font-size:12px;color:rgba(255,255,255,0.6)}
 .g-side{position:relative;flex:1;display:flex;align-items:center;justify-content:center;overflow:auto}
-.g-rlogo{display:none;color:#1F1E1B}
+.g-rlogo{display:none;color:${HV("회색-9")}}
 .g-hi{font-size:16px;color:rgba(255,255,255,0.8)}
 .g-stats{display:flex;gap:12px;margin-top:28px}
 .g-stat{flex:1;box-sizing:border-box;padding:16px 18px;border-radius:12px;background:rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:2px}
@@ -377,40 +379,40 @@ ${TOAST_CSS}
 .g-nar{display:none}
 @media (max-width:900px){.g-hero{display:none}.g-rlogo{display:block}.g-nar{display:block}}
 .g-top{position:absolute;top:0;right:20px;height:55px;display:flex;align-items:center;z-index:6}
-.g-aca{box-sizing:border-box;border:1px solid #E3E1DC;border-radius:12px;background:#FFFFFF;width:100%;min-height:72px;padding:12px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;text-align:left;font-family:inherit;color:inherit}
-.g-aca:hover{background:#F1F4FB}
-.g-aca.on{border-color:#2F4FA8;background:#F4F6FC}
+.g-aca{box-sizing:border-box;border:1px solid ${HV("회색-2.2")};border-radius:12px;background:${HV("회색-1")};width:100%;min-height:72px;padding:12px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;text-align:left;font-family:inherit;color:inherit}
+.g-aca:hover{background:${HV("회색-1.3")}}
+.g-aca.on{border-color:${HV("파랑-7")};background:${HV("회색-1.6")}}
 .g-ini{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex:none}
 .g-col{width:380px;display:flex;flex-direction:column;align-items:center;gap:28px}
-.g-card{box-sizing:border-box;border:1px solid #E3E1DC;border-radius:12px;background:#FFFFFF;width:100%;padding:24px;display:flex;flex-direction:column;gap:14px}
-.g-btn{height:48px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:12px;font-size:15px;font-weight:500;color:#1F1E1B;cursor:pointer;font-family:inherit}
-.g-btn:hover{background:#F1F4FB}
-.g-err{padding:10px 12px;border-radius:8px;background:#FBE4E1;color:#9B2C20;font-size:13px;font-weight:500;line-height:1.6}
+.g-card{box-sizing:border-box;border:1px solid ${HV("회색-2.2")};border-radius:12px;background:${HV("회색-1")};width:100%;padding:24px;display:flex;flex-direction:column;gap:14px}
+.g-btn{height:48px;border:1px solid ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};display:flex;align-items:center;justify-content:center;gap:12px;font-size:15px;font-weight:500;color:${HV("회색-9")};cursor:pointer;font-family:inherit}
+.g-btn:hover{background:${HV("회색-1.3")}}
+.g-err{padding:10px 12px;border-radius:8px;background:${HV("빨강-2")};color:${HV("빨강-7")};font-size:13px;font-weight:500;line-height:1.6}
 /* 관리자 전용 · 처음 설정(원장이 없는 새 서버에서만) */
-.g-link{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:0;border-radius:8px;background:transparent;font-family:inherit;font-size:13px;font-weight:500;color:#6B6962;cursor:pointer;text-decoration:none}
-.g-link:hover,.g-link:focus-visible{background:#EFEEEB;color:#1F1E1B;outline:none}
-.g-proto{align-self:center;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 10px;border-radius:999px;background:#EFEEEB;font-size:12px;color:#2E2D29}
-.g-sw{width:36px;height:20px;flex:none;border:0;border-radius:999px;padding:0;position:relative;cursor:pointer;background:#CFCCC5}
-.g-sw[aria-checked="true"]{background:#2F4FA8}
-.g-sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(31,30,27,0.25);transition:transform .15s}
+.g-link{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:0;border-radius:8px;background:transparent;font-family:inherit;font-size:13px;font-weight:500;color:${HV("회색-6")};cursor:pointer;text-decoration:none}
+.g-link:hover,.g-link:focus-visible{background:${HV("회색-2")};color:${HV("회색-9")};outline:none}
+.g-proto{align-self:center;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 10px;border-radius:999px;background:${HV("회색-2")};font-size:12px;color:${HV("회색-8")}}
+.g-sw{width:36px;height:20px;flex:none;border:0;border-radius:999px;padding:0;position:relative;cursor:pointer;background:${HV("회색-3")}}
+.g-sw[aria-checked="true"]{background:${HV("파랑-7")}}
+.g-sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:${HV("회색-1")};box-shadow:0 1px 2px rgba(31,30,27,0.25);transition:transform .15s}
 .g-sw[aria-checked="true"]::after{transform:translateX(16px)}
 .g-fld{display:flex;flex-direction:column;gap:6px}
 .g-fld label,.g-fld>span{font-size:13px;font-weight:500}
-.g-in{height:40px;box-sizing:border-box;border:1px solid #CFCCC5;border-radius:8px;padding:0 12px;font-size:14px;font-family:inherit;color:#1F1E1B;background:#FFFFFF;width:100%}
-.g-in:focus{outline:2px solid #2F4FA8;outline-offset:-1px;border-color:#2F4FA8}
-.g-help{font-size:12px;color:#6B6962;line-height:1.6}
+.g-in{height:40px;box-sizing:border-box;border:1px solid ${HV("회색-3")};border-radius:8px;padding:0 12px;font-size:14px;font-family:inherit;color:${HV("회색-9")};background:${HV("회색-1")};width:100%}
+.g-in:focus{outline:2px solid ${HV("파랑-7")};outline-offset:-1px;border-color:${HV("파랑-7")}}
+.g-help{font-size:12px;color:${HV("회색-6")};line-height:1.6}
 .g-brs{display:flex;flex-wrap:wrap;gap:8px}
-.g-br{display:flex;align-items:center;height:32px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;overflow:hidden}
+.g-br{display:flex;align-items:center;height:32px;border:1px solid ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};overflow:hidden}
 .g-br input{border:0;height:30px;width:96px;padding:0 4px 0 10px;font-size:13px;font-family:inherit;background:transparent}
 .g-br input:focus{outline:none}
-.g-br:focus-within{border-color:#2F4FA8}
-.g-br button{border:0;background:transparent;width:28px;height:30px;cursor:pointer;color:#6B6962;font-size:16px;font-family:inherit}
-.g-br button:hover{color:#9B2C20}
-.g-add{height:32px;box-sizing:border-box;padding:0 10px;border:1px dashed #CFCCC5;border-radius:8px;background:#FFFFFF;font-size:13px;font-family:inherit;color:#6B6962;cursor:pointer}
-.g-pri{height:44px;border:0;border-radius:8px;background:#2F4FA8;color:#FFFFFF;font-size:15px;font-weight:500;font-family:inherit;cursor:pointer}
-.g-pri:hover{background:#2349A3}
+.g-br:focus-within{border-color:${HV("파랑-7")}}
+.g-br button{border:0;background:transparent;width:28px;height:30px;cursor:pointer;color:${HV("회색-6")};font-size:16px;font-family:inherit}
+.g-br button:hover{color:${HV("빨강-7")}}
+.g-add{height:32px;box-sizing:border-box;padding:0 10px;border:1px dashed ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};font-size:13px;font-family:inherit;color:${HV("회색-6")};cursor:pointer}
+.g-pri{height:44px;border:0;border-radius:8px;background:${HV("파랑-7")};color:${HV("회색-1")};font-size:15px;font-weight:500;font-family:inherit;cursor:pointer}
+.g-pri:hover{background:${HV("파랑-7.2")}}
 .g-pri[disabled]{opacity:.6;cursor:default}
-.g-ok{padding:12px 14px;border-radius:8px;background:#DDF1E3;color:#1E6B3A;font-size:13px;font-weight:500;line-height:1.7}
+.g-ok{padding:12px 14px;border-radius:8px;background:${HV("초록-2")};color:${HV("초록-6")};font-size:13px;font-weight:500;line-height:1.7}
 .g-read{align-self:flex-start;box-sizing:border-box;width:100%;max-width:820px;padding:72px 48px 64px;display:flex;flex-direction:column;gap:14px}
 .g-side.g-tall{align-items:flex-start}
 .g-tall>.g-col{margin:0 auto}
@@ -420,28 +422,28 @@ ${TOAST_CSS}
 .g-hd{align-self:stretch;display:flex;flex-direction:column;gap:6px}
 .g-hd.g-c{align-self:auto;text-align:center}
 .g-hd-t{font-size:22px;font-weight:700}
-.g-hd-s{font-size:14px;color:#6B6962;line-height:1.6}
-.g-note{font-size:13px;color:#2E2D29;line-height:1.7}
-.g-note.g-c{font-size:12px;color:#6B6962;text-align:center;white-space:nowrap}
-.g-keep{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:#1F1E1B;cursor:pointer;min-height:32px}
+.g-hd-s{font-size:14px;color:${HV("회색-6")};line-height:1.6}
+.g-note{font-size:13px;color:${HV("회색-8")};line-height:1.7}
+.g-note.g-c{font-size:12px;color:${HV("회색-6")};text-align:center;white-space:nowrap}
+.g-keep{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:${HV("회색-9")};cursor:pointer;min-height:32px}
 .g-keep input{width:16px;height:16px;margin:0;accent-color:#2B4C9B;cursor:pointer;flex:none}
 .g-fbar{align-self:stretch;display:flex;align-items:center;justify-content:space-between}
 .g-grow{flex:1}
 .g-si{flex:none}
-.g-wait{color:#6B6962;font-size:14px}
-.g-load{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#F7F6F3}
-.g-load-t{font-size:13px;color:#6B6962}
-.g-blogo{color:#1F1E1B}
+.g-wait{color:${HV("회색-6")};font-size:14px}
+.g-load{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:${HV("회색-1.7")}}
+.g-load-t{font-size:13px;color:${HV("회색-6")}}
+.g-blogo{color:${HV("회색-9")}}
 .g-bcol{width:440px;display:flex;flex-direction:column;gap:16px}
-.g-bk{font-size:13px;font-weight:500;color:#6B6962;margin-bottom:4px}
-.g-bs{font-size:13px;color:#6B6962;margin-top:4px}
+.g-bk{font-size:13px;font-weight:500;color:${HV("회색-6")};margin-bottom:4px}
+.g-bs{font-size:13px;color:${HV("회색-6")};margin-top:4px}
 .g-ph{background-image:var(--ph)}
 .g-ini{background:var(--bg);color:var(--ink)}
 .g-am{flex:1;display:flex;flex-direction:column;line-height:1.4}
 .g-an{font-size:15px;font-weight:700}
-.g-ad{font-size:13px;color:#6B6962}
-.g-ac{color:#6B6962}
-.g-bn{font-size:12px;color:#6B6962;line-height:1.6}
+.g-ad{font-size:13px;color:${HV("회색-6")}}
+.g-ac{color:${HV("회색-6")}}
+.g-bn{font-size:12px;color:${HV("회색-6")};line-height:1.6}
 </style>`;
 const MD = fs.readFileSync(path.join(__dirname, "parts/md-blocks.js"), "utf8").replace(/^﻿/, "").replace(/\nif \(typeof module[^\n]*\n?$/, "\n");
 // 화면은 처음 열 때 불러옴(data-src → src) — 화면이 많아져도 첫 화면이 가볍게
@@ -554,16 +556,16 @@ const PH={0:${JSON.stringify(PHOTOS.uri(PHOTOS.main))},1:${JSON.stringify(PHOTOS
 const PHB={}, phUrl=(k)=>{ const d=PH[k]; if(!d) return ''; const c=PHB[k]; if(c&&c.d===d) return c.u||d; if(!c||c.d!==d){ const c2=PHB[k]={d,u:'',p:Promise.resolve()}; try{ c2.p=fetch(d).then(r=>r.blob()).then(b=>{ const u=URL.createObjectURL(b), i2=new Image(); i2.src=u; const ok=()=>{ if(PHB[k]&&PHB[k].d===d) PHB[k].u=u; }; return i2.decode?i2.decode().then(ok,ok):ok(); }).catch(()=>{}); }catch(x){} } return d; };
 Object.keys(PH).forEach(k=>phUrl(k));
 const PH0=Object.assign({},PH); Object.assign(PH,G.phOwn||{});   // 시제품: 올린 사진은 이 브라우저에만(실제: 서버 저장소 + 관 정보 '외관 사진' 칸)
-let BRS=[[0,'본관','','#E1EAFB','#2349A3'],[1,'2관','','#DDF1E3','#1E6B3A'],[-1,'전체 관','모든 관 합계','#EFEEEB','#2E2D29']];
+let BRS=[[0,'본관','','${HV("파랑-2.2")}','${HV("파랑-7.2")}'],[1,'2관','','${HV("초록-2")}','${HV("초록-6")}'],[-1,'전체 관','모든 관 합계','${HV("회색-2")}','${HV("회색-8")}']];
 /* 관 목록 원본 = 홈 › 관 현황 저장(hadaBranch.list, 줄 순서 = 관 번호). 시제품(서버 없음)에서만 — 휴관 관은 고르기 목록에서 뺌(번호는 그대로). 서버 모드는 서버 관 목록(m.branch_names) 그대로 */
-const PAL0=[['#E1EAFB','#2349A3'],['#DDF1E3','#1E6B3A'],['#FDEBD9','#8A4A0B'],['#F0E6F7','#6B3A8A']];
-function syncBrs(){ try{ if(SRV||!window.hadaBranch) return; const L=hadaBranch.list(); if(!L.length) return; const r=L.filter(b=>!b.closed).map(b=>[b.i,b.name,'',PAL0[b.i%PAL0.length][0],PAL0[b.i%PAL0.length][1]]); if(r.length>1) r.push([-1,'전체 관','모든 관 합계','#EFEEEB','#2E2D29']); if(r.length) BRS=r; }catch(e){} }
+const PAL0=[['${HV("파랑-2.2")}','${HV("파랑-7.2")}'],['${HV("초록-2")}','${HV("초록-6")}'],['${HV("주황-2")}','${HV("주황-7")}'],['#F0E6F7','#6B3A8A']];
+function syncBrs(){ try{ if(SRV||!window.hadaBranch) return; const L=hadaBranch.list(); if(!L.length) return; const r=L.filter(b=>!b.closed).map(b=>[b.i,b.name,'',PAL0[b.i%PAL0.length][0],PAL0[b.i%PAL0.length][1]]); if(r.length>1) r.push([-1,'전체 관','모든 관 합계','${HV("회색-2")}','${HV("회색-8")}']); if(r.length) BRS=r; }catch(e){} }
 const d=new Date(), TODAY=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function seenTxt(v){ if(!v) return ''; if(v===TODAY) return ' · 최근 접속 오늘'; const p=v.split('-'); return ' · 최근 접속 '+(+p[1])+'월 '+(+p[2])+'일'; }
 // 프로필: 틀 원본(Full.dc.html prof-btn · prof-menu)을 그대로 — 위 PROF. 자리만 입구 머리줄(.g-top)
 function profHtml(){ const n=G.name||'사용자';
   const RB=${JSON.stringify(ROLE_BADGE)}, rl=(()=>{ try{ return (window.hadaRole?hadaRole.role():localStorage.getItem('hada-v3-role'))==='강사'?'강사':'관리자'; }catch(e){ return '관리자'; } })();   /* 입구 머리줄 배지도 화면 틀과 같은 역할(강사로 보기) — 색은 위 ROLE_BADGE 한 곳 */
-  const V={accent:'#2F4FA8',profImg:'none',profInit:esc(n.slice(0,1)),profName:esc(n),profMail:esc(G.user||''),profRole:rl,profRoleBg:RB[rl].bg,profRoleInk:RB[rl].ink,profOpen:S.prof?'true':'false',profBg:S.prof?'#EFEEEB':'transparent'};
+  const V={accent:'${HV("파랑-7")}',profImg:'none',profInit:esc(n.slice(0,1)),profName:esc(n),profMail:esc(G.user||''),profRole:rl,profRoleBg:RB[rl].bg,profRoleInk:RB[rl].ink,profOpen:S.prof?'true':'false',profBg:S.prof?'${HV("회색-2")}':'transparent'};
   return GP.top(${PROF.btn})+(S.prof?${PROF.menu}:'');
 }
 function enterBr(v){ try{ sessionStorage.setItem(INK,'1'); }catch(e){} S.prof=false; G.br=v; G.lastBr=v; G.seenBr=G.seenBr||{}; G.seenBr[v]=TODAY; save(); try{ if(window.hadaBranch) hadaBranch.set(v); }catch(e){} IDS.forEach(x=>post(x,{setCur:v})); paint(); }
@@ -624,10 +626,10 @@ function srvBoot(){
     if(!s){ S.busy=false; S.boot=false; paint(); return; }
     return SRV.call({op:'me'}).then(m=>{ S.busy=false; S.boot=false;
       if(!m||!m.ok){ const w=m&&m.why; if(w!=='로그인 정보 없음') S.err=MEERR[w]||'로그인을 확인하지 못했습니다. 다시 시도해 주세요.'; SRV.logout(); paint(); return; }
-      const PAL=[['#E1EAFB','#2349A3'],['#DDF1E3','#1E6B3A'],['#FDEBD9','#8A4A0B'],['#F0E6F7','#6B3A8A']];
+      const PAL=[['${HV("파랑-2.2")}','${HV("파랑-7.2")}'],['${HV("초록-2")}','${HV("초록-6")}'],['${HV("주황-2")}','${HV("주황-7")}'],['#F0E6F7','#6B3A8A']];
       const names=m.branch_names||[];
       BRS=names.map((b,i)=>[i,b.name,'',PAL[i%PAL.length][0],PAL[i%PAL.length][1]]);
-      if(names.length>1) BRS.push([-1,'전체 관','모든 관 합계','#EFEEEB','#2E2D29']);
+      if(names.length>1) BRS.push([-1,'전체 관','모든 관 합계','${HV("회색-2")}','${HV("회색-8")}']);
       if(G.br!=null&&!BRS.some(b=>b[0]===G.br)) G.br=null;
       const md=s.user.user_metadata||{};
       G.user=s.user.email; G.name=md.full_name||md.name||String(s.user.email).split('@')[0]; G.role=m.role;
