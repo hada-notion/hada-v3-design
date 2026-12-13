@@ -253,17 +253,6 @@
     "file": "menus/ops/files-block.js",
     "variant": "학습자료"
    }
-  ],
-  "consult": [
-   {
-    "file": "rec-store.js"
-   },
-   {
-    "file": "menus/students/consult-block.js"
-   },
-   {
-    "inj": "menus/students/consult-stu.cjs"
-   }
   ]
  },
  "domains_note": "이름 붙은 데이터 블록 부품 목록(학생 묶음 자리에 이어 붙음). file = tools/ 아래 부품, nl = 줄바꿈 이음, inj = 주입 부품, wrap = 그 부품의 SPEC 을 SPEC0 으로.",
