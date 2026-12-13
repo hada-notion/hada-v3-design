@@ -7793,7 +7793,7 @@ class Component extends DCLogic {
       line: (x) => ({ t: x.cls, s: x.st ? dt(x.st) + ' ~ ' + (x.en ? dt(x.en) : '진행 중') : '시작일 미정', b: x.state, bBg: SK[x.state] + '1F', bInk: SK[x.state], dot: SK[x.state] }),
       cols: [{ h: '클래스', v: (x) => x.cls }, { h: '상태', v: (x) => x.state, w: '64px' }, { h: '수강 시작', v: (x) => dt(x.st), w: '88px', hide: 1 }, { h: '수강 종료일', v: (x) => dt(x.en), w: '88px', hide: 2 }],
       detail: (x) => [['학생', nm], ['클래스', x.cls], ['상태', x.state], ['수강 시작일', dt(x.st)], ['수강 종료일', x.en ? dt(x.en) : '진행 중']].concat(x.en && this.stuRole() !== '강사' && this.stuRole() !== '조교' ? [['수강 종료 사유', x.why || '—']] : []).concat(x.ps.map((p, i) => ['휴원 ' + (i + 1), dt(p.from) + ' ~ ' + (p.to ? dt(p.to) : '복귀 미정')])),
-      acts: (x) => [{ t: '수강학생에서 열기', go: () => this.enrGo({ name: x.nm }) }].concat(
+      acts: (x) => [{ t: '수강학생에서 열기', go: () => this.enrGo({ name: nm, cls: x.cls }) }].concat(
         x.state === '수강 중' ? [{ t: '오늘부터 휴원', go: () => put('pause', x.nm, x.own.concat([{ from: T, to: '' }])) }] : [],
         x.state === '휴원' && x.own.some(inP) ? [{ t: '오늘 복귀', go: () => put('pause', x.nm, x.own.map((p) => (inP(p) ? Object.assign({}, p, { to: YD }) : p))) }] : []), add: { t: '수강등록', confirm: this.stuEnrDecl(nm) }, perm: { add: true, edit: true },
       note: '새 수강 · 퇴원 · 반 이동은 수강학생에서 저장합니다(이 학생이 미리 채워짐). 휴원은 여기서 시작 · 복귀.' };
@@ -7892,7 +7892,7 @@ class Component extends DCLogic {
   stuApplyOpen() { if (typeof this.openConfirm === 'function') this.openConfirm(this.stuApplyDecl(), '상담 신청서 폼'); }
   stuCnOpen(nm, kd) { if (typeof this.openConfirm === 'function') this.openConfirm(this.stuCnDecl(nm, kd)); else this.stuCnNew(nm, kd); }
   stuEnrOpen(nm) { if (typeof this.openConfirm === 'function') this.openConfirm(this.stuEnrDecl(nm)); else this.enrGo({ nw: nm }); }
-  enrGo(o) { if (typeof window !== 'undefined' && window.hadaGo) window.hadaGo('enr', 1, 1, { enrGo: Object.assign({ t: Date.now() }, o) }); else this.flash('학생 > 수강학생 화면에서 엽니다'); }
+  enrGo(o) { if (typeof window !== 'undefined' && window.hadaGo) window.hadaGo('enrstd', 6, 1, { enrGo: Object.assign({ t: Date.now() }, o) }); else this.flash('학생 > 수강학생 화면에서 엽니다'); }
   // 학생 상태 = 공용 판정 stuState(val-lib [학생상태] — 서버 student_status와 같은 7상태, 대표 261213)에 이 학생의 수강 · 휴원을 넘기기만(판정 없음 — 학생 줄 enr 꼴을 stuState 꼴로 바꾸는 어댑터, 고를 수 없음)
   stOf(enr, hold, day) { const R = this.stuRole(); return this.stuState(hold, (enr || []).map((e) => ({ s: e[1], e: e[2], pz: this.stuPz(e) })), { mgr: R === '원장' || R === '실장', day }); }   /* ‹관› 재원 = 원장 · 실장만(서버 status 식 — 관리자 아님) */
   // 등록 보류 = 신규문의를 비우는 손 표시(등록이 없을 때만 뜻이 있음, 대표 261208). LX.hold[열쇠]가 예시 값을 덮음
