@@ -1,13 +1,14 @@
 // node gen-p30.cjs <out> [height] — C-P30 매뉴얼 읽기 블록 · 문서 목차 · 준비 중
 // 원본: 커밋 8634cb6(매뉴얼 큰 메뉴 · 읽기 화면) · 5225964(배포 매뉴얼 복사본 출처 줄). 값은 그 커밋의 tools/parts/md-blocks.js · gen-manual.cjs · gen-manual-vals.js 그대로.
-// 글 모양(MDS)은 커밋에서 직접 읽어 와 그린다 — 앱과 같은 부품이라 값을 옮겨 적지 않는다(git 읽기만).
+// 글 모양(MDS)은 그 커밋 시점의 사본(fixtures-p30/md-blocks.js)에서 읽어 그린다 — 앱과 같은 부품이라 값을 옮겨 적지 않는다.
 const L = require("./parts-lib2.cjs");
 const cp = require("child_process"), path = require("path");
 const { A, INK, G, BD, LBD, LN, BG, SEL, PH, ERR, ERRB, OK, OKB, WARN, WARNB, INFO, INFOB, ic, card, ul, well, st, note, tbl, page } = L;
 
-const DEV = path.join(__dirname, "../..");
-const REV = "8634cb6";
-const show = (p) => cp.execFileSync("git", ["show", REV + ":" + p], { cwd: DEV, encoding: "utf8", maxBuffer: 1 << 26 });
+// 값 파일 3개는 커밋 8634cb6 시점의 사본(fixtures-p30/) — git 이력이 없는 곳(클라우드 clone)에서도 같은 결과가 나오게 저장소 안에 둔다(261213 대표 승인).
+// 사본 3개: md-blocks.js(tools/parts/md-blocks.js) · p21-menu.json(tools/parts/p21-menu.json) · README.md(docs/manual/README.md). 고치지 않는다.
+const FX = path.join(__dirname, "fixtures-p30");
+const show = (p) => require("fs").readFileSync(path.join(FX, path.basename(p)), "utf8");
 const MDm = { exports: {} };
 new Function("module", show("tools/parts/md-blocks.js").replace(/^﻿/, ""))(MDm);
 const { MDS, mdBlocks, mdToc, mdHtml, mdIndex } = MDm.exports;
