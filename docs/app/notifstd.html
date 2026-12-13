@@ -6354,7 +6354,7 @@ class Component extends DCLogic {
   plPerm() { const why = '알림톡 종류는 정해져 있습니다 — 보낼 수 있음 · 보내지 않음만 바꿉니다'; return { make: { v: '불가', why }, edit: { v: '불가', why }, trash: { v: '불가', why }, trashKind: 'none' }; }
   plColX(name) {
     if (name === '보낼 수 있음') return { type: 'toggle', get: (r) => r.status === '보낼 수 있음', set: (r, on) => this.plMove(r, on ? '보낼 수 있음' : '보내지 않음'), tgText: (r, on) => (on ? '' : '보내지 않음') };
-    if (name === '템플릿 ID') return { chip: (r) => (/^비어 있음/.test(String(r[this.PS().cols.find((c) => c.name === '템플릿 ID').key] || '')) ? ['#FDEBD9', '#8A4A0B'] : false) };
+    if (name === '템플릿 ID') return { chip: (r) => (/^비어 있음/.test(String(r[this.PS().cols.find((c) => c.name === '템플릿 ID').key] || '')) ? this.optClr('주황') : false) };
     return null; }
   /* 보고안내가 읽는 공용 저장(바뀔 때만 씀) */
   plMirror(D) { try { const on = {}; D.forEach((r) => { on[r.name] = r.status === '보낼 수 있음' ? 1 : 0; }); const j = JSON.stringify({ v: 2, on }); if (this._notifJ === j) return; this._notifJ = j; if (typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-notif') !== j) localStorage.setItem('hada-v3-notif', j); } catch (e) { /* 못 쓰면 읽는 쪽이 켜짐으로 봄 */ } }

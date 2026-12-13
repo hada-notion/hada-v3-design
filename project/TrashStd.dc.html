@@ -5583,7 +5583,7 @@ class Component extends DCLogic {
         return { ok: 1, fail: [] }; } }, '영구 삭제'); }
   plPost(r) { const K = {}; this.PS().cols.forEach((c) => { K[c.name] = c.key; }); return Object.assign({}, r, { _tb: r[K['표']] }); }
   plColX(name) {
-    if (name === '남은 날') return { chip: (r) => (r.trLeft <= 7 ? ['#FBE4E1', '#9B2C20'] : false) };
+    if (name === '남은 날') return { chip: (r) => (r.trLeft <= 7 ? this.optClr('빨강') : false) };
     if (name === '관리') return { acts: (r) => [{ t: '복원', go: (x) => this.trBack(x), aria: r.name + ' 복원' }].concat(r.trK !== 'sv' || this.meCan('purge') ? [{ t: '영구 삭제', go: (x) => this.trKill(x), aria: r.name + ' 영구 삭제', tone: 'danger' }] : []) };
     return null; }
 }
