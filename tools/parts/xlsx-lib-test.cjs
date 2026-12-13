@@ -5,6 +5,8 @@ const X = new (new Function("return class { " + src + " }")())();
 (async () => {
   // CSV: 따옴표 · 줄바꿈 · "" · CRLF · BOM
   assert.deepStrictEqual(X.xlCsv('a,b\r\n"x,1","y ""q""\nz"\r\n'), [["a", "b"], ["x,1", 'y "q"\nz']]);
+  // 닫히지 않은 따옴표: 읽기는 그대로 · 경고 한 줄(rows.warn = [{ line, msg }], 열거 안 됨 — 줄 배열 비교에 안 섞임)
+  { const W = X.xlCsv('a,b\n1,"x\ny,z\n'); assert.deepStrictEqual(W, [['a', 'b'], ['1', 'x\ny,z\n']]); assert.strictEqual(W.warn.length, 1); assert.strictEqual(W.warn[0].line, 2); assert.ok(!X.xlCsv('a,b\n1,"ok"\n').warn); }
   // 붙여넣기(탭) · 세미콜론 · 쉼표 자동
   assert.deepStrictEqual(X.xlTable("이름\t학교\n가\t나"), [["이름", "학교"], ["가", "나"]]);
   assert.deepStrictEqual(X.xlTable("a;b\n1;2"), [["a", "b"], ["1", "2"]]);

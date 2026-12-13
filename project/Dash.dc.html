@@ -4478,7 +4478,9 @@ class Component extends DCLogic {
   // CSV 파일 바이트 → 글: UTF-8이 아니면 한글 엑셀 기본(EUC-KR)으로 읽고 맨 앞 BOM은 뗌
   xlText(buf) { let s; try { s = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { s = new TextDecoder('euc-kr').decode(buf); } return s.replace(/^﻿/, ''); }
   // 구분 글자 d(기본 ',')로 나눈 줄 배열 — 큰따옴표 안 줄바꿈 · "" 처리
-  xlCsv(s, d) { const D = d || ',', R = []; let row = [], f = '', q = false; for (let i = 0; i < s.length; i++) { const ch = s[i]; if (q) { if (ch === '"') { if (s[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; } else if (ch === '"') q = true; else if (ch === D) { row.push(f); f = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && s[i + 1] === '\n') i++; row.push(f); R.push(row); row = []; f = ''; } else f += ch; } if (f !== '' || row.length) { row.push(f); R.push(row); } return R; }
+  xlCsv(s, d) { const D = d || ',', R = []; let row = [], f = '', q = false, qAt = 0; for (let i = 0; i < s.length; i++) { const ch = s[i]; if (q) { if (ch === '"') { if (s[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; } else if (ch === '"') { q = true; qAt = i; } else if (ch === D) { row.push(f); f = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && s[i + 1] === '\n') i++; row.push(f); R.push(row); row = []; f = ''; } else f += ch; } if (f !== '' || row.length) { row.push(f); R.push(row); }
+    if (q) { const line = s.slice(0, qAt).split(/\r\n|\r|\n/).length; Object.defineProperty(R, 'warn', { value: [{ line, msg: '닫히지 않은 따옴표(' + line + '째 줄) — 그 뒤 글이 한 칸으로 읽혔을 수 있어요. 읽기는 그대로 했습니다' }], enumerable: false }); }   /* 경고만(읽기는 그대로): rows.warn = [{ line, msg }] — 열거되지 않는 칸이라 줄 배열 비교 · 복사에 안 섞임 */
+    return R; }
   // 붙여넣은 글 · CSV 글 → 줄: 첫 줄에서 탭 · 세미콜론 · 쉼표 중 가장 많은 것으로 나눔(엑셀에서 복사 = 탭)
   xlTable(text) { const s = String(text == null ? '' : text).replace(/^﻿/, ''), first = s.split(/\r?\n/)[0] || '', n = (c) => first.split(c).length - 1, d = n('\t') ? '\t' : (n(';') > n(',') ? ';' : ','); return this.xlCsv(s, d); }
   // 줄 → { head(첫 줄), body(나머지) } — 완전히 빈 줄은 빼고, 몸통은 머리 칸 수에 맞춰 글로 다듬음
@@ -4555,7 +4557,7 @@ class Component extends DCLogic {
   }
   // 파일 하나 읽기(브라우저 File) → [{ name, rows }]: .csv · .txt = 글, .xlsx = 압축 풀기. 못 읽으면 Error('type' | 'zip' | …)
   async xlFile(f) { const nm = f.name || '파일', ext = (nm.split('.').pop() || '').toLowerCase(), buf = new Uint8Array(await f.arrayBuffer());
-    if (ext === 'csv' || ext === 'txt' || ext === 'tsv') return [{ name: nm, rows: this.xlTable(this.xlText(buf)) }];
+    if (ext === 'csv' || ext === 'txt' || ext === 'tsv') { const rows = this.xlTable(this.xlText(buf)); return [{ name: nm, rows, warn: rows.warn || [] }]; }
     if (ext === 'xlsx' && buf[0] === 0x50 && buf[1] === 0x4B) return this.xlRead(buf); throw new Error('type'); }
   // 내려받기(브라우저 전용) — data = 글 또는 바이트
   xlSave(name, data, mime) { if (typeof document === 'undefined') return; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: mime || 'application/octet-stream' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
@@ -4580,7 +4582,7 @@ class Component extends DCLogic {
     if (G.body.length > mx) { this.bulkSet(Object.assign(base, { st: 'err', err: 'many', n: G.body.length })); return; }
     let mem = {}; try { mem = JSON.parse(localStorage.getItem(this.bulkMemKey()) || '{}') || {}; } catch (e) { mem = {}; }
     const m = this.xlAuto(G.head, D.cols, mem);
-    this.bulkSet(Object.assign(base, { st: 'ok', err: '', head: G.head, body: G.body, map: m.map, how: m.how, edits: {}, rm: {}, dupAdd: {}, only: false }));
+    this.bulkSet(Object.assign(base, { st: 'ok', err: '', warn: (sheets[si] && (sheets[si].warn || (sheets[si].rows && sheets[si].rows.warn))) || [], head: G.head, body: G.body, map: m.map, how: m.how, edits: {}, rm: {}, dupAdd: {}, only: false }));
   }
   bulkMemKey() { return 'hada-v3-bulkmap-' + ((this.bulkD() || {}).id || 'x'); }
   bulkMemSave(b) { try { const k = this.bulkMemKey(), mem = JSON.parse(localStorage.getItem(k) || '{}') || {}; b.head.forEach((h, c) => { const z = this.xlNz(h); if (z) mem[z] = b.map[c] || ''; }); localStorage.setItem(k, JSON.stringify(mem)); } catch (e) {} }
@@ -4615,7 +4617,7 @@ class Component extends DCLogic {
       M.drop = { t: '엑셀(.xlsx)·CSV 파일을 여기에 끌어 놓거나', busy: s === 'reading' ? b.fname + ' 읽는 중…' : '', file: s === 'ok' ? b.fname : '', ok: s === 'ok' ? b.body.length + U + ' · 열 ' + b.head.length + '개' : '', err: s === 'err' ? E[b.err] || E.read : '',
         sheets: SH.map((x, j) => ({ t: x.name, on: j === b.si, pick: () => this.bulkLoad(SH, j, b.fname) })), accept: '.xlsx,.csv', onFile: (f) => this.bulkFile(f),
         tpl: { t: '처음이면 양식을 받아 채워 주세요 — 열: ' + D.cols.map((c) => c.t).join(' · '), b: '양식 다운로드 (.xlsx)', go: () => this.bulkTpl() },
-        note: '엑셀에서 칸을 복사해 이 창에서 Ctrl+V로 붙여넣어도 됩니다. 파일은 이 브라우저에서만 읽고, "추가"를 누르기 전에는 아무것도 저장되지 않습니다.' };
+        note: (s === 'ok' && b.warn && b.warn.length ? b.warn.map((w) => w.msg).join(' · ') + ' — ' : '') + '엑셀에서 칸을 복사해 이 창에서 Ctrl+V로 붙여넣어도 됩니다. 파일은 이 브라우저에서만 읽고, "추가"를 누르기 전에는 아무것도 저장되지 않습니다.' };
       M.foot = { t: '받는 파일 .xlsx · .csv · 붙여넣기 · ' + mx + U + '까지 · 첫 줄은 열 이름' };
       M.btns = [{ t: '다음', off: s === 'ok' ? '' : '파일을 먼저 올려 주세요', go: () => { const x = this.bulkW(); if (x && x.st === 'ok') this.bulkSet({ step: 2 }); } }];
       return M;

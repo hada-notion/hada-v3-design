@@ -21,6 +21,8 @@ const ROOT = path.join(__dirname, "..", "..", ".."), OUT = path.resolve(process.
       slots: (k) => (k === "c1" ? [{ k: "s1", day: "월", s: "16:00", e: "17:30", room: "1강의실" }, { k: "s2", day: "수", s: "16:00", e: "17:30", room: "1강의실" }] : [{ k: "s3", day: "월", s: "17:00", e: "18:00" }]), cap: (k) => (k === "c1" ? { n: 11, cap: 12 } : { n: 8, cap: 8 }), mine: [{ k: "c9", name: "초등 과학C", slots: [{ day: "월", s: "17:00", e: "18:00" }] }] });
     await shot("win-3-makeup.png", "makeup", { need: { n: "예시 학생 A", cls: "초등 수학A", when: "12/10" }, today: "2026-12-13", tomorrow: "2026-12-14", can: true, rooms: ["1강의실", "2강의실"], slots: [{ k: "2026-12-15|16:00|17:30", date: "2026-12-15", s0: "16:00", e0: "17:30", n: 2, room: "1강의실" }] });
     const SC = { kind: "수업 안내", label: "발송", body: "내일 수업은 16시에 시작합니다.", source: "시험", test: true, by: "예시실장 · 오늘 14:05", to: [{ name: "예시 학생 A", tel: "010-0000-0001" }, { name: "예시 학생 B", tel: "" }, { name: "예시 학생 C", tel: "010-0000-0003", warn: "두 반 학생" }, { name: "예시 학생 D", tel: "010-0000-0004", block: "이미 보냄" }] };
+    // 앞(옛 꼴 = asSendBtn 그대로) · 뒤(흐름 12 꼴 = winSendCheck) 한 쌍
+    await F().evaluate((c) => { comp.openConfirm(comp.asSendBtn(c).confirm); }, SC); await sleep(600); await pg.screenshot({ path: path.join(OUT, "win-4a-sendcheck-before.png") }); await F().evaluate(() => comp.setState({ cf: null })); await sleep(200);
     await shot("win-4-sendcheck.png", "sendCheck", SC);
     await shot("win-5-sendcheck-off.png", "sendCheck", Object.assign({}, SC, { noKind: "발송 종류가 아직 없어요" }));
     // 결과 줄 4종: 확인 창을 열고 '경고 줄 포함해 보내기'를 눌러 끝까지 돌림
