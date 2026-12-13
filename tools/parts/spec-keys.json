@@ -26,8 +26,10 @@
   "cols",
   "condChips",
   "confirm",
+  "consultWin",
   "cover",
   "dash",
+  "enrollWin",
   "extra",
   "feed",
   "feedOn",
@@ -37,6 +39,7 @@
   "inputCols",
   "list",
   "listOn",
+  "makeupWin",
   "manual",
   "matrix",
   "menuLinks",
@@ -57,6 +60,7 @@
   "rowMenu",
   "rows",
   "sections",
+  "sendCheckWin",
   "stChips",
   "strip",
   "tabs",
@@ -364,5 +368,45 @@
   "color",
   "src",
   "state"
+ ],
+ "consultWin": [
+  "at0",
+  "can",
+  "kd",
+  "nm",
+  "ok",
+  "pend"
+ ],
+ "enrollWin": [
+  "can",
+  "cap",
+  "classes",
+  "mine",
+  "nm",
+  "save",
+  "slots",
+  "today"
+ ],
+ "makeupWin": [
+  "can",
+  "need",
+  "rooms",
+  "save",
+  "slots",
+  "today",
+  "tomorrow"
+ ],
+ "sendCheckWin": [
+  "body",
+  "enabled",
+  "kind",
+  "label",
+  "max",
+  "off",
+  "onSent",
+  "sendOne",
+  "source",
+  "test",
+  "to"
  ]
 }

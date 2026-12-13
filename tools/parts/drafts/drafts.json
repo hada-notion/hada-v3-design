@@ -1,3 +1,18 @@
 [
- { "id": "261213-bulk-xlsx-test", "이름": "여러 줄 넣기(bulkAdd) · 엑셀/CSV 시험 캡처", "날짜": "2026-12-13", "누가": "2-1-42 bulk-xlsx", "상태": "시안", "메모": "slogstd ?srv=0 복사본에 임시 bulkAdd(붙여넣은 글 4줄: 추가 2 · 수정할 것 1 · 같은 줄 1). 캡처 261213-bulk-map.png · 261213-bulk-check.png. 메뉴 파일 안 건드림" }
+ {
+  "id": "261213-bulk-xlsx-test",
+  "이름": "여러 줄 넣기(bulkAdd) · 엑셀/CSV 시험 캡처",
+  "날짜": "2026-12-13",
+  "누가": "2-1-42 bulk-xlsx",
+  "상태": "시안",
+  "메모": "slogstd ?srv=0 복사본에 임시 bulkAdd(붙여넣은 글 4줄: 추가 2 · 수정할 것 1 · 같은 줄 1). 캡처 261213-bulk-map.png · 261213-bulk-check.png. 메뉴 파일 안 건드림"
+ },
+ {
+  "id": "261213-shared-win-test",
+  "이름": "공용 창 넷(상담 잡기 · 수강등록 · 보강 잡기 · 발송 확인) 시험 캡처",
+  "날짜": "2026-12-13",
+  "누가": "2-1-53 shared-windows",
+  "상태": "시안",
+  "메모": "slogstd ?srv=0 엔진에서 comp.winOpen(종류, 그때 값)으로 연 확인 창 4장(win-1-consult · win-2-enroll · win-3-makeup · win-4-sendcheck). 메뉴 파일 안 건드림"
+ }
 ]
