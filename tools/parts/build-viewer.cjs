@@ -80,6 +80,14 @@ for (const it of items) {
   const list = all.filter((x) => ids.has(x));
   it.uses = { parts: keys.filter((k) => !k.startsWith("=")), list, notes, scope: list.length === all.length ? "전부" : list.length && list.every((x) => engine.includes(x)) && list.length === engine.length ? "엔진" : "" };
 }
+// ── 시안 탭(대표 261213 "최신 · 이전 · 시안"): tools/parts/drafts/drafts.json 한 줄 = 시안 하나 → docs/parts/s/<파일>로 옮겨 싣음(지우지 않음, 상태 표지만)
+{
+  const DD = path.join(__dirname, "drafts"), DL = JSON.parse(fs.readFileSync(path.join(DD, "drafts.json"), "utf8")).items || [];
+  fs.mkdirSync(path.join(OUT, "s"), { recursive: true });
+  for (const d of DL) { const f = path.join(DD, d.file); if (!fs.existsSync(f)) { console.log("시안 파일 없음", d.file); continue; }
+    fs.copyFileSync(f, path.join(OUT, "s", d.file));
+    items.push({ id: d.id, lid: String(d.date || "").slice(5), name: d.name, src: "s/" + d.file, file: d.file, tab: "draft", sub: d.status + " · " + d.date + " · " + d.by, status: d.status, date: d.date, by: d.by, note: d.note || "", path: "tools/parts/drafts/" + d.file }); }
+}
 // ── 값 탭(값 층 1단계 ④): 조사·초안을 그릴 때마다 다시 셈 → docs/parts/values.html 한 장, 탭 칸은 그 장의 구역
 {
   const { draft } = require("./values/draft.cjs"), { groups } = draft(), TPL = fs.readFileSync(path.join(__dirname, "viewer-tpl.html"), "utf8");
@@ -98,5 +106,5 @@ const html = fs.readFileSync(path.join(__dirname, "viewer-tpl.html"), "utf8").re
 fs.writeFileSync(path.join(OUT, "index.html"), html);
 // 옛 주소 docs/parts/old/ → 한 벌 보기의 이전 탭으로
 fs.writeFileSync(path.join(OUT, "old/index.html"), '<!doctype html>\n<meta charset="utf-8">\n<title>공용 부품 보기 — 이전</title>\n<script>location.replace("../#old" + (location.hash ? ":" + location.hash.slice(1) : ""));</script>\n<p><a href="../#old">공용 부품 보기 › 이전 탭으로</a></p>\n');
-const nn = items.filter((x) => x.tab === "new").length, no = items.filter((x) => x.tab === "old").length;
-console.log("index 최신 " + nn + " · 이전 " + no + " · 값 " + items.filter((x) => x.tab === "val").length + " · 쓰는 화면 " + all.length + "개 출처 표");
+const nn = items.filter((x) => x.tab === "new").length, no = items.filter((x) => x.tab === "old").length, nd = items.filter((x) => x.tab === "draft").length;
+console.log("index 최신 " + nn + " · 이전 " + no + " · 시안 " + nd + " · 값 " + items.filter((x) => x.tab === "val").length + " · 쓰는 화면 " + all.length + "개 출처 표");

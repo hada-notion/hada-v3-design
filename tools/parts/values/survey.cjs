@@ -13,6 +13,7 @@ const SHEETS = (() => { try { const c = require(ROOT + "/project/canvas.json"); 
 // 영역 나누기(작업구조 영역 이름) — 위에서부터 첫 맞는 것
 const AREA = [
   ["값·부품", /^tools\/parts\/values\//, "skip"],
+  ["시안", /^tools\/parts\/drafts\//, "skip"],   /* 시안은 화면 코드 아님 — 대표 확인 전 그림 */
   ["시트", /^project\/C-P|^tools\/parts\/(gen-p|parts-lib|p37|p21-|fixtures)|^tools\/parts\/spec\//],
   ["휴대폰", /^tools\/(mobile|app\/mobile-)/],
   ["보고서 HTML", /^docs\/report\//],
