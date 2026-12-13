@@ -83,6 +83,7 @@ const APPINJ = require("./app-inject.cjs");
   const r = cp.spawnSync("node", [path.join(__dirname, "par-spawn.cjs"), jf], { encoding: "utf8" });
   fs.unlinkSync(jf); injs.forEach((f) => fs.unlinkSync(f));
   if (r.status !== 0) { console.error(r.stderr); process.exit(1); } }
+const HV = (() => { const J = require("./parts/values/values.json"), C = Object.assign({}, J.색); Object.keys(J.투명 || {}).forEach((k) => { if (k === "_설명" || k === "묶음") return; if (k in C) throw new Error("값 이름이 색 · 투명 둘에 있음: " + k); C[k] = J.투명[k]; }); return (n) => { if (!(n in C)) throw new Error("값 이름 없음: " + n); return C[n]; }; })();
 for (const [id, file] of SCREENS) {
   const tmp = path.join(os.tmpdir(), "app-" + process.pid + "-" + id + ".html");   /* 작업 폴더 여럿이 같이 돌려도 섞이지 않게 pid를 붙임 */
   let html = fs.readFileSync(tmp, "utf8"); fs.unlinkSync(tmp);   /* 이 실행이 만든 임시 글 — 읽고 지움 */
@@ -94,7 +95,7 @@ html,body{height:100%;overflow:hidden}
 [data-part="채팅 시험 제어"]{display:none!important}
 body[data-built="0"] [data-pghead]>div:nth-child(2),body[data-built="0"] [data-pghead]>div:first-child>span:last-child,body[data-built="2"] [data-pghead]{visibility:hidden}
 body[data-built="0"] #out>div:first-child>[data-pgwrap]>*,body[data-built="2"] #out>div:first-child>[data-pgwrap]>*{display:none!important}
-body[data-built="0"] #out>div:first-child>[data-pgwrap]::before{content:"준비 중입니다";margin:48px auto;color:#6B6962;font-size:14px}
+body[data-built="0"] #out>div:first-child>[data-pgwrap]::before{content:"준비 중입니다";margin:48px auto;color:${HV("회색-6")};font-size:14px}
 /* 차트(640×168 그림)가 카드를 채우고 글자는 폭과 상관없이 11px: 그림만 늘리고 글자·점은 되돌려 줄임(대표 261208 화면검사 5번) */
 svg.cfit{overflow:visible}
 svg.cfit text,svg.cfit circle{transform-box:fill-box;transform-origin:center;transform:scale(var(--ix,1),var(--iy,1))}
@@ -242,7 +243,7 @@ document.addEventListener('click',e=>{ const m=e.target.closest('[role="menuitem
 const RKEY='hada-v3-role', MAN=${MAN_I}, ADM=${ADM_I};
 const isT=()=>{ try{ return window.hadaRole?hadaRole.role()==='강사':localStorage.getItem(RKEY)==='강사'; }catch(e){ return false; } };
 const o3=comp.renderVals.bind(comp); comp.renderVals=function(){ const t=isT(), st=comp.state; if(t && MAN>=0 && (st.rs??1)===MAN && (st.ss??0)===ADM) comp.state=Object.assign({}, st, {ss:0});
-  const v=o3(); Object.assign(v, { roleTogOn:true, roleOn:t?'true':'false', roleSw:t?'#2F4FA8':'#CFCCC5', roleX:t?'14':'0' }); if(t) Object.assign(v, { profRole:'강사', profRoleBg:${JSON.stringify(ROLE_BADGE["강사"].bg)}, profRoleInk:${JSON.stringify(ROLE_BADGE["강사"].ink)} });   /* 강사로 보기 = 배지도 강사(초록) — 배지 자리는 틀 {{profRole}}·{{profRoleBg}}·{{profRoleInk}} */
+  const v=o3(); Object.assign(v, { roleTogOn:true, roleOn:t?'true':'false', roleSw:t?'${HV("파랑-7")}':'${HV("회색-3")}', roleX:t?'14':'0' }); if(t) Object.assign(v, { profRole:'강사', profRoleBg:${JSON.stringify(ROLE_BADGE["강사"].bg)}, profRoleInk:${JSON.stringify(ROLE_BADGE["강사"].ink)} });   /* 강사로 보기 = 배지도 강사(초록) — 배지 자리는 틀 {{profRole}}·{{profRoleBg}}·{{profRoleInk}} */
   if(t && MAN>=0 && (comp.state.rs??1)===MAN && Array.isArray(v.subs)) v.subs=v.subs.filter(x=>x.label!=='관리자'); return v; };
 document.addEventListener('click',e=>{ if(!e.target.closest('[data-roletog]')) return; e.stopPropagation(); try{ if(window.hadaRole) hadaRole.set(isT()?'원장':'강사'); else localStorage.setItem(RKEY, isT()?'원장':'강사'); }catch(x){} draw(); },true);
 window.addEventListener('storage',e=>{ if(e.key===RKEY||e.key==='hada-v3-perm') draw(); }); window.addEventListener('hada-role',()=>draw());
@@ -328,7 +329,6 @@ const gicon = fs.readFileSync(path.join(__dirname, "app", "gate-google.svg"), "u
 // 빌드 때 쓰는 입구 부품(첫 껍데기 #gate 를 같은 GP.loading 으로 찍음 — 사본 없음)
 const GPN = new Function("LOGO", "esc", "SI", GATE_PARTS + "\nreturn GP;")(logo, (s) => String(s), () => "");
 /* 입구 색 = 값 파일(tools/parts/values/values.json 색 묶음) 이름으로 — 조립 때 글자로 굽힘(로그인 전엔 학원을 모르니 학원 스킨 변수가 아니라 하다 파랑 고정, 대표 261213). 없는 이름이면 멈춤 */
-const HV = (() => { const C = require("./parts/values/values.json").색; return (n) => { if (!(n in C)) throw new Error("값 이름 없음: " + n); return C[n]; }; })();
 const css = `<style id="app-gate-css">
 html,body{height:100%;margin:0;overflow:hidden}
 #out{position:fixed;inset:0}
@@ -343,44 +343,44 @@ html,body{height:100%;margin:0;overflow:hidden}
 .g-hero{position:relative;overflow:hidden;flex:0 0 50%;box-sizing:border-box;padding:56px 72px;display:flex;flex-direction:column;justify-content:space-between;background:${HV("파랑-7")};color:${HV("회색-1")}}
 .g-ph{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity .7s ease}
 .g-ph.on{opacity:1}
-.g-phbtn{position:absolute;top:56px;right:72px;z-index:2;display:flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid rgba(255,255,255,0.4);border-radius:8px;background:rgba(16,28,70,0.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:${HV("회색-1")};font:inherit;font-size:13px;font-weight:500;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,0.4)}
-.g-phbtn:hover{background:rgba(16,28,70,0.7)}
+.g-phbtn{position:absolute;top:56px;right:72px;z-index:2;display:flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid ${HV("흰-반투명-40")};border-radius:8px;background:${HV("오버레이-남색-45")};-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:${HV("회색-1")};font:inherit;font-size:13px;font-weight:500;cursor:pointer;text-shadow:0 1px 2px ${HV("그림자-검정-40")}}
+.g-phbtn:hover{background:${HV("오버레이-남색-70")}}
 .g-phbtn:focus-visible{outline:2px solid ${HV("회색-1")};outline-offset:2px}
 .g-phbtn{opacity:0;pointer-events:none;transition:opacity .15s}.g-hero:hover .g-phbtn,.g-phbtn:focus-visible{opacity:1;pointer-events:auto}   /* 사진 변경 = 원장·실장만(부품이 역할 보고 넣음), 사진 위에 마우스 · 키보드 포커스일 때만(대표 261213) */
 @media (prefers-reduced-motion:reduce){.g-phbtn{transition:none}}
-.g-hero.g-photo .g-hi,.g-hero.g-photo .g-h1,.g-hero.g-photo .g-foot,.g-hero.g-photo .g-stat{text-shadow:0 1px 3px rgba(0,0,0,0.35)}
-.g-hero.g-photo .g-logo svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,0.35))}
+.g-hero.g-photo .g-hi,.g-hero.g-photo .g-h1,.g-hero.g-photo .g-foot,.g-hero.g-photo .g-stat{text-shadow:0 1px 3px ${HV("그림자-검정-35")}}
+.g-hero.g-photo .g-logo svg{filter:drop-shadow(0 1px 3px ${HV("그림자-검정-35")})}
 ${TOAST_CSS}
-.g-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,28,70,0.9) 0%,rgba(20,34,84,0.6) 30%,rgba(24,40,96,0.12) 55%,rgba(24,40,96,0) 100%)}
+.g-shade{position:absolute;inset:0;background:linear-gradient(90deg,${HV("오버레이-남색-90")} 0%,${HV("남색-그라데-2-60")} 30%,${HV("남색-그라데-3-12")} 55%,${HV("남색-그라데-3-0")} 100%)}
 .g-hero.g-photo::after{display:none}
 .g-hero.g-photo>*:not(.g-ph):not(.g-shade):not(.g-phbtn){position:relative}
 .g-bot{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.g-cap{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:500;color:${HV("회색-1")};text-shadow:0 1px 2px rgba(0,0,0,0.6),0 0 8px rgba(0,0,0,0.45)}
+.g-cap{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:500;color:${HV("회색-1")};text-shadow:0 1px 2px ${HV("그림자-검정-60")},0 0 8px ${HV("그림자-검정-45")}}
 .g-dots{display:flex;gap:6px}
-.g-dots i{width:6px;height:6px;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,0.45);background:rgba(255,255,255,0.45);transition:width .3s,background .3s}
+.g-dots i{width:6px;height:6px;border-radius:3px;box-shadow:0 1px 3px ${HV("그림자-검정-45")};background:${HV("흰-반투명-45")};transition:width .3s,background .3s}
 .g-dots i.on{width:18px;background:${HV("회색-1")}}
 @media (prefers-reduced-motion:reduce){.g-ph,.g-dots i{transition:none}}
-.g-hero::after{content:"";position:absolute;right:-180px;bottom:-180px;width:520px;height:520px;border-radius:50%;border:72px solid rgba(255,255,255,0.06);pointer-events:none}
+.g-hero::after{content:"";position:absolute;right:-180px;bottom:-180px;width:520px;height:520px;border-radius:50%;border:72px solid ${HV("흰-반투명-06")};pointer-events:none}
 .g-logo svg{width:120px;height:auto;display:block}
 .g-pitch{display:flex;flex-direction:column;gap:16px;max-width:460px}
 .g-h1{font-size:40px;font-weight:700;line-height:1.3;letter-spacing:-0.01em}
-.g-sub{font-size:16px;line-height:1.6;color:rgba(255,255,255,0.8)}
+.g-sub{font-size:16px;line-height:1.6;color:${HV("흰-반투명-80")}}
 .g-feat{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-direction:column;gap:20px}
 .g-feat li{display:flex;align-items:center;gap:14px}
 .g-feat li>span:last-child{display:flex;flex-direction:column;gap:2px}
 .g-feat b{font-size:15px;font-weight:700}
-.g-feat b+span{font-size:13px;color:rgba(255,255,255,0.75)}
-.g-fi{width:40px;height:40px;flex:none;border-radius:10px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center}
-.g-foot{font-size:12px;color:rgba(255,255,255,0.6)}
+.g-feat b+span{font-size:13px;color:${HV("흰-반투명-75")}}
+.g-fi{width:40px;height:40px;flex:none;border-radius:10px;background:${HV("흰-반투명-10")};display:flex;align-items:center;justify-content:center}
+.g-foot{font-size:12px;color:${HV("흰-반투명-60")}}
 .g-side{position:relative;flex:1;display:flex;align-items:center;justify-content:center;overflow:auto}
 .g-rlogo{display:none;color:${HV("회색-9")}}
-.g-hi{font-size:16px;color:rgba(255,255,255,0.8)}
-.g-greet{align-self:flex-start;max-width:100%;box-sizing:border-box;padding:20px 28px;border-radius:16px;background:rgba(16,28,70,0.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}   /* 인사 글 뒤 반투명 판(대표 261213) — 값 이름 오면 바꿈(2-1-13 value-alpha-names) */
+.g-hi{font-size:16px;color:${HV("흰-반투명-80")}}
+.g-greet{align-self:flex-start;max-width:100%;box-sizing:border-box;padding:20px 28px;border-radius:16px;background:${HV("오버레이-남색-70")};-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}   /* 인사 글 뒤 반투명 판(대표 261213) — 값 이름 오면 바꿈(2-1-13 value-alpha-names) */
 .g-greet .g-hi{color:${HV("회색-1")}}
 .g-stats{display:flex;gap:12px;margin-top:28px}
-.g-stat{flex:1;box-sizing:border-box;padding:16px 18px;border-radius:12px;background:rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:2px}
+.g-stat{flex:1;box-sizing:border-box;padding:16px 18px;border-radius:12px;background:${HV("흰-반투명-10")};display:flex;flex-direction:column;gap:2px}
 .g-stat b{font-size:28px;font-weight:700;line-height:1.2}
-.g-stat span{font-size:13px;color:rgba(255,255,255,0.75)}
+.g-stat span{font-size:13px;color:${HV("흰-반투명-75")}}
 .g-nar{display:none}
 @media (max-width:900px){.g-hero{display:none}.g-rlogo{display:block}.g-nar{display:block}}
 .g-top{position:absolute;top:0;right:20px;height:55px;display:flex;align-items:center;z-index:6}
@@ -399,7 +399,7 @@ ${TOAST_CSS}
 .g-proto{align-self:center;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 10px;border-radius:999px;background:${HV("회색-2")};font-size:12px;color:${HV("회색-8")}}
 .g-sw{width:36px;height:20px;flex:none;border:0;border-radius:999px;padding:0;position:relative;cursor:pointer;background:${HV("회색-3")}}
 .g-sw[aria-checked="true"]{background:${HV("파랑-7")}}
-.g-sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:${HV("회색-1")};box-shadow:0 1px 2px rgba(31,30,27,0.25);transition:transform .15s}
+.g-sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:${HV("회색-1")};box-shadow:0 1px 2px ${HV("그림자-회색9-25")};transition:transform .15s}
 .g-sw[aria-checked="true"]::after{transform:translateX(16px)}
 .g-fld{display:flex;flex-direction:column;gap:6px}
 .g-fld label,.g-fld>span{font-size:13px;font-weight:500}
@@ -462,11 +462,11 @@ ${TOAST_CSS}
 .g-allbr{box-sizing:border-box;width:100%;height:48px;padding:0 16px;border:0;border-radius:10px;background:${HV("회색-2")};color:${HV("회색-8")};display:flex;align-items:center;gap:10px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;text-align:left}
 .g-allbr:hover{background:${HV("회색-2.2")}}.g-allbr:focus-visible{outline:2px solid ${HV("파랑-7")};outline-offset:2px}
 .g-allbr .g-si{width:18px;height:18px;flex:none;color:${HV("회색-6")}}.g-allt{flex:1}.g-allm{font-size:12px;font-weight:400;color:${HV("회색-6")}}
-.g-dlg{position:fixed;inset:0;z-index:300;background:rgba(31,30,27,0.32);display:flex;align-items:center;justify-content:center}
-.g-dlgb{box-sizing:border-box;width:520px;max-width:calc(100% - 32px);background:${HV("회색-1")};border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px ${HV("회색-2.2")};padding:24px;display:flex;flex-direction:column;gap:16px;color:${HV("회색-9")}}
+.g-dlg{position:fixed;inset:0;z-index:300;background:${HV("그림자-회색9-32")};display:flex;align-items:center;justify-content:center}
+.g-dlgb{box-sizing:border-box;width:520px;max-width:calc(100% - 32px);background:${HV("회색-1")};border-radius:12px;box-shadow:0 8px 28px ${HV("그림자-회색9-16")},0 0 0 1px ${HV("회색-2.2")};padding:24px;display:flex;flex-direction:column;gap:16px;color:${HV("회색-9")}}
 .g-dlgt{font-size:16px;font-weight:700}.g-dlgs{font-size:13px;color:${HV("회색-6")};margin-top:-10px}
 .g-ths{display:flex;gap:12px}
-.g-th{position:relative;flex:0 0 140px;height:100px;border-radius:8px;background:center/cover no-repeat ${HV("회색-2")};background-image:var(--ph);box-shadow:inset 0 0 0 1px rgba(0,0,0,0.08)}
+.g-th{position:relative;flex:0 0 140px;height:100px;border-radius:8px;background:center/cover no-repeat ${HV("회색-2")};background-image:var(--ph);box-shadow:inset 0 0 0 1px ${HV("그림자-검정-08")}}
 .g-thn{position:absolute;left:6px;top:6px;padding:1px 6px;border-radius:4px;background:rgba(16,28,70,0.6);color:${HV("회색-1")};font-size:11px;font-weight:600}
 .g-thb{position:absolute;right:4px;bottom:4px;display:flex;gap:2px}
 .g-thb button{width:26px;height:26px;border:0;border-radius:6px;background:rgba(255,255,255,0.92);color:${HV("회색-8")};font:inherit;font-size:13px;cursor:pointer}
