@@ -33,6 +33,6 @@
   SPEC() { if (this._spF) return this._spF; const s = this.SPEC0(), why = '재무일정은 보기만 합니다 — 청구서 · 결제 · 비용은 각 메뉴에서 만들고 고칩니다', go = { label: '청구서로 가기', menu: ['재무', '청구서'] };
     s.perm = { make: { v: '불가', why, go }, edit: { v: '불가', why, go }, trash: { v: '불가', why, go }, trashKind: 'none' };
     s.noAdd = why; s.addTip = ''; s.mvText = '';
-    s.cal = Object.assign({}, s.cal, { move: false, view: 2, views: ['월간', '주간'], top: { name: '재무일정', c: ['#E4E8F7', '#2F3F8F', this.dotPal()['파랑-분류']] }, merge: this.fsMerge() });
+    s.cal = Object.assign({}, s.cal, { move: false, ownOff: true, view: 2, views: ['월간', '주간'], top: { name: '재무일정', c: ['#E4E8F7', '#2F3F8F', this.dotPal()['파랑-분류']] }, merge: this.fsMerge() });
     s.manual = null; s.rowMenu = () => []; s.rowAct = () => {};
     return (this._spF = s); }
