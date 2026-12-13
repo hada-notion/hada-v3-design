@@ -118,14 +118,6 @@
     "file": "menus/ops/files-block.js"
    }
   ],
-  "integ": [
-   {
-    "file": "rec-store.js"
-   },
-   {
-    "file": "menus/settings/integ-block.js"
-   }
-  ],
   "lib": [
    {
     "file": "std/lib-seed.js"
