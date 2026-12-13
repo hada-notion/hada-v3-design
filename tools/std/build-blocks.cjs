@@ -77,7 +77,7 @@ function classify(id) {
 
 // 표 엔진 화면이면 모두 들어가는 엔진 부품(입력칸·확인창·옵션·값) — 줄마다 되풀이하지 않고 머리에 한 번
 const ENGLIBS = (() => { let a = null; for (const M of Object.values(MAN)) { const c = classify(M.id); if (!c.engine) continue; const l = c.libs.filter((k) => !VIEWLIB.has(k)); a = a ? a.filter((k) => l.includes(k)) : l; } return a || []; })();
-// ── HTML ──
+// ── HTML ── 색은 새 hex 없이 앱 색 값만(값 층 이름: 회색-1 · 회색-9 · 회색-6 · 회색-2.2 · 회색-1.2 · 파랑-2 · 파랑-7 · 주황-2 · 주황-7 · 초록-2 · 초록-6 · 빨강-6) — 부품 보기(docs/parts)처럼 밝은 판 하나
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const chip = (id) => `<a class="cp" href="../parts/#${esc(id)}" title="${esc(NAME[id] || "부품 화면에 장 없음")}">${esc(id)}</a>`;
 const chips = (ids) => [...new Set(ids)].sort().map(chip).join("");
@@ -136,9 +136,7 @@ const html = `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>블록표</title>
 <style>
-:root{--bg:#fff;--fg:#1f2328;--mut:#6e7781;--ln:#d8dee4;--g:#f6f8fa;--cp:#eef2ff;--cpf:#3b4bbf;--hd:#fff4e5;--hdf:#9a4a0a;--vw:#e7f5ec;--vwf:#1a6b3c}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--fg:#e6edf3;--mut:#8b949e;--ln:#30363d;--g:#161b22;--cp:#1c2240;--cpf:#a5b4ff;--hd:#3a2610;--hdf:#ffb86b;--vw:#12301f;--vwf:#7ee2a8}}
-:root[data-theme="dark"]{--bg:#0d1117;--fg:#e6edf3;--mut:#8b949e;--ln:#30363d;--g:#161b22;--cp:#1c2240;--cpf:#a5b4ff;--hd:#3a2610;--hdf:#ffb86b;--vw:#12301f;--vwf:#7ee2a8}
+:root{--bg:#FFFFFF;--fg:#1F1E1B;--mut:#6B6962;--ln:#E3E1DC;--g:#F7F7F5;--cp:#E8EDF8;--cpf:#2F4FA8;--hd:#FDEBD9;--hdf:#8A4A0B;--vw:#DDF1E3;--vwf:#1E6B3A;--bad:#B4231F}
 body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.5 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 header{padding:16px;border-bottom:1px solid var(--ln)}h1{font-size:18px;margin:0 0 4px}p{margin:4px 0;color:var(--mut)}
 nav{position:sticky;top:0;background:var(--bg);padding:8px 16px;border-bottom:1px solid var(--ln);display:flex;flex-wrap:wrap;gap:4px 12px;z-index:2}nav a{color:var(--fg)}
@@ -154,7 +152,7 @@ tr.h td:last-child{background:var(--hd)}
 .vw{display:inline-block;padding:0 6px;border-radius:4px;background:var(--vw);color:var(--vwf);font-size:12px;margin-right:2px}
 .sep{display:block;height:2px}
 .tag{display:inline-block;padding:0 6px;border-radius:4px;background:var(--hdf);color:var(--bg);font-size:11px;margin-left:4px}
-.dm{display:block;font-size:12px;color:var(--mut)}.dm.sp{color:var(--vwf)}.bad{color:#cf222e;display:block}
+.dm{display:block;font-size:12px;color:var(--mut)}.dm.sp{color:var(--vwf)}.bad{color:var(--bad);display:block}
 .fr{margin:1px 0}.fr code{margin-right:4px}.fr .n{margin-right:4px}.lb{margin-right:4px}
 .all{margin-top:6px}
 </style></head><body>
