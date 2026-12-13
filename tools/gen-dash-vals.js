@@ -54,7 +54,7 @@
       lesson: { t: '수업', unit: '회', go: ['수업', '수업'], own: '강사', rows: () => this.dbRows('lesson'), cols: [{ n: '클래스', k: 'opt' }, { n: '강사', k: 'opt' }, { n: '날짜', k: 'date' }, { n: '시간', k: 'text' }, st],
         line: { t: '{클래스}', s: '{시간} · {강사} · {상태}', b: '{날짜|tag}', bBg: BG, bInk: INK, go: ['수업', '수업'], rules: [{ when: { 날짜: '$today' }, set: { bBg: '#E1EAFB', bInk: '#2349A3' } }] } },
       todo: { t: '할 일', unit: '건', go: ['운영', '할 일'], own: '담당', rows: () => this.dbRows('todo'), toggle, cols: [{ n: '담당', k: 'opt' }, { n: '우선순위', k: 'opt' }, { n: '마감일', k: 'date' }, st, { n: '완료', k: 'flag', get: (r) => !!hd()[r.name] }],
-        line: { t: '{name}', s: '{담당}{관련 학생|dot} · {상태}', b: '마감 {마감일|tag}', bBg: BG, bInk: INK, dot: '⟦값:파랑-7⟧', strike: 'none', ink: '#1F1E1B',
+        line: { t: '{name}', s: '{담당}{관련 학생|dot} · {상태}', b: '마감 {마감일|tag}', bBg: BG, bInk: INK, dot: '⟦값:강조⟧', strike: 'none', ink: '#1F1E1B',
           rules: [{ when: { 우선순위: '높음' }, set: { bBg: '#FDEBD9', bInk: '#8A4A0B', dot: '#C9721A' } }, { when: { 완료: true }, set: { dot: '#C9C6BF', strike: 'line-through', ink: '#8A877F' } }] } },
       consult: { t: '상담', unit: '건', go: ['학생', '상담'], own: '작성자', rows: () => this.dbRows('consult'), cols: [{ n: '대상', k: 'opt' }, { n: '방식', k: 'opt' }, { n: '날짜', k: 'date' }, st],
         line: { t: '{name}', s: '{학생} {대상} · {방식} · {작성자}', b: '{날짜|tag}', bBg: BG, bInk: INK, rules: [{ when: { 상태: '후속 필요' }, set: { b: '후속 필요', bBg: '#FDEBD9', bInk: '#8A4A0B' } }] } },
