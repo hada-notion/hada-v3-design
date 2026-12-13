@@ -1,3 +1,4 @@
+require("./values/inject-hook.cjs");   /* 부품 원본의 ⟦값:이름⟧을 읽을 때 값으로(rebuild 밖에서 혼자 돌아도 안 샘 — 값 층 2단계) */
 const fs = require("fs");
 const A = "#2F4FA8", INK = "#1F1E1B", G = "#6B6962", BD = "#CFCCC5", LBD = "#E3E1DC", LN = "#EFEEEB", BG = "#F7F7F5", SEL = "#E8EDF8", PH = "#9A978F", RING = "#DCE5F8";
 const ERR = "#9B2C20", ERRB = "#FBE4E1", OK = "#1E6B3A", OKB = "#DDF1E3", WARN = "#8A4A0B", WARNB = "#FDEBD9", INFO = "#2349A3", INFOB = "#E1EAFB";

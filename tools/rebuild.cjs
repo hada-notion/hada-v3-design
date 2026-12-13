@@ -13,10 +13,12 @@ if (argv[0] === "--where") {
   const ids = fs.readdirSync(MAN).filter((f) => f.endsWith(".json")).map((f) => f.replace(/\.json$/, ""));
   if (!argv[1]) { console.log("매니페스트 " + ids.length + "개:\n  " + ids.join(" ")); process.exit(0); }
   if (!ids.includes(argv[1])) { console.error("없는 매니페스트: " + argv[1] + " (id 목록: node tools/rebuild.cjs --where)"); process.exit(1); }
-  process.exit(cp.spawnSync(process.execPath, [T("std/build-std.cjs"), "--origin", argv[1]], { stdio: "inherit" }).status || 0);
+  process.exit(cp.spawnSync(process.execPath, [T("std/build-std.cjs"), "--origin", argv[1]], { stdio: "inherit", env: Object.assign({}, process.env, { NODE_OPTIONS: ((process.env.NODE_OPTIONS || "") + " --require " + T("parts/values/inject-hook.cjs")).trim() }) }).status || 0);
 }
 const CHECK = argv.includes("--check"); let bad = 0;
-const run = (label, file, args, soft) => { const t0 = Date.now(), r = cp.spawnSync(process.execPath, [T(file)].concat(args || []), { cwd: ROOT, encoding: "utf8" }), ok = r.status === 0;
+/* 값 층 2단계: 자식 프로세스가 원본을 읽을 때 한 곳(inject-hook)에서 ⟦값:이름⟧ → 값. 수정 원본을 다시 쓰는 rebuild 자신에는 안 건다 */
+const CENV = Object.assign({}, process.env, { NODE_OPTIONS: ((process.env.NODE_OPTIONS || "") + " --require " + T("parts/values/inject-hook.cjs")).trim() });
+const run = (label, file, args, soft) => { const t0 = Date.now(), r = cp.spawnSync(process.execPath, [T(file)].concat(args || []), { cwd: ROOT, encoding: "utf8", env: CENV }), ok = r.status === 0;
   console.log((ok ? "✓ " : "✗ ") + label + " (" + ((Date.now() - t0) / 1000).toFixed(1) + "초)");
   if (!ok) { bad++; const tail = ((r.stdout || "") + (r.stderr || "")).trim().split("\n").slice(-6).join("\n"); console.log(tail.replace(/^/gm, "    ")); if (!soft) process.exit(1); } return r; };
 // ② 엔진 조각 안 부품 구역 갱신: 표지 ▼부품:<이름> 원본 <경로> · … ~ ▲부품:<이름> 사이를 원본 파일 내용으로 덮음
@@ -56,8 +58,14 @@ run("옵션 처음 값 같음", "menus/settings/gen-optd.cjs", ["--check"], true
 run("엔진 조립 같음", "menus/assemble.cjs", ["--check"], true); run("마크업 부품 같음", "tpl-sync.cjs", ["--check"], true); run("설정 폼 부품 같음", "form-sync.cjs", ["--check"], true);
 run("틀 구역 같음", "frame-sync.cjs", ["--check"], true); run("표 구역 같음", "table-sync.cjs", ["--check"], true); run("뽑은 조각 같음", "extract-same-check.cjs", [], true); run("엔진 이름표", "engine-api-check.cjs", [], true); run("표준 화면 어긋남 0", "parts-check.cjs", ["--std"], true); run("부품 생성기 ↔ 산출물 같음", "parts/gen-p-check.cjs", [], true); run("조립 조각 빠짐 없음", "parts/frag-check.cjs", [], true); run("요약 칸 사본 = 명세", "parts/scrc-check.cjs", [], true);   /* 261213 x: 칸 · 아무도 안 부르는 조각 = 조용히 빠짐 */
 { const ids = fs.readdirSync(MAN).filter((f) => f.endsWith(".json")).map((f) => f.replace(/\.json$/, "")); let o = 0;
-  for (const id of ids) { const r = cp.spawnSync(process.execPath, [T("std/build-std.cjs"), "--origin", id], { encoding: "utf8" }); if (r.status) { o++; console.log("  ✗ 출처 검사 실패: " + id); } }
+  for (const id of ids) { const r = cp.spawnSync(process.execPath, [T("std/build-std.cjs"), "--origin", id], { encoding: "utf8", env: CENV }); if (r.status) { o++; console.log("  ✗ 출처 검사 실패: " + id); } }
   console.log((o ? "✗ " : "✓ ") + "출처 검사 " + ids.length + "개 " + (o ? o + "개 실패" : "모두 통과")); bad += o; }
+{ /* 이름표 샘 0(값 층 2단계): 결과 파일에 ⟦값:이름⟧이 남으면 ✗ — 한 곳(inject-hook)을 안 거친 것 */
+  const leak = [], walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name);
+      if (e.isDirectory()) { if (e.name !== "node_modules") walk(f); } else if (/\.html$/.test(e.name) && !/^Full\.dc\.html$/.test(e.name) && fs.readFileSync(f, "utf8").includes("⟦값:")) leak.push(path.relative(ROOT, f)); } };
+  for (const d of ["docs/app", "project"]) if (fs.existsSync(path.join(ROOT, d))) walk(path.join(ROOT, d));
+  if (fs.existsSync(path.join(ROOT, "docs/index.html")) && fs.readFileSync(path.join(ROOT, "docs/index.html"), "utf8").includes("⟦값:")) leak.push("docs/index.html");
+  console.log((leak.length ? "✗ " : "✓ ") + "이름표 샘 0" + (leak.length ? " — ⟦값:이 남은 결과 파일 " + leak.length + "개: " + leak.slice(0, 6).join(" ") : "")); bad += leak.length ? 1 : 0; }
 run("메서드 겹침 0", "dup-methods-check.cjs", [], true);
 run("받침 계산 사본 0", "josa-copy-check.cjs", [], true);
 run("학생 상태 판정 = 서버 식", "stu-state-check.cjs", [], true);   /* val-lib [학생상태] 사례표 + 판정 사본 0(261213) */   /* 조사 원본 = core josa(261213) */   /* 조립 화면 같은 이름 메서드(261213) */
