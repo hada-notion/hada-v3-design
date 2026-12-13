@@ -11,7 +11,7 @@
     return [
       { id: '수업', name: '수업', c: C('주황', ['#FBE6D2', '#9A4A0A']), go: '수업', menu: ['수업', '수업'] },
       { id: '상담', name: '상담', c: ['#D8F0EE', '#0F6B66'], go: '상담', menu: ['학생', '상담'] },
-      { id: '테스트', name: '테스트', c: C('보라', ['#EEE6F7', '#5B3A8C']), go: '테스트', menu: ['수업', '테스트'] },
+      { id: '테스트', name: '테스트', c: C('보라', ['#EEE6F7', this.dotPal()['보라-진함']]), go: '테스트', menu: ['수업', '테스트'] },
       { id: '시험', name: '시험', c: C('빨강', ['#FBE3E0', '#9B2C20']), go: '시험성적', menu: ['학교', '시험성적'] },
       { id: '학사일정', name: '학사일정', c: C('보라', ['#ECE3F8', '#5B3499']), go: '학사일정', menu: ['학교', '학사일정'] },
       { id: '할일', name: '할 일', c: C('분홍', ['#FADCE8', '#A3265E']), off: true, go: '할 일', menu: ['운영', '할 일'] },
@@ -22,6 +22,6 @@
   SPEC() { if (this._spH) return this._spH; const s = this.SPEC0(), why = '홈 캘린더는 보기만 합니다 — 일정은 운영 › 운영일정에서 추가하고 수정합니다', go = { label: '운영일정으로 가기', menu: ['운영', '운영일정'] };
     s.perm = { make: { v: '불가', why, go }, edit: { v: '불가', why, go }, trash: { v: '불가', why, go }, trashKind: 'none' };
     s.noAdd = why; s.addTip = ''; s.mvText = '';
-    s.cal = Object.assign({}, s.cal, { move: false, view: 2, views: ['월간', '주간'], top: { name: '운영일정', c: ['#E4E8F7', '#2F3F8F', '#8C9BE0'] }, merge: this.hcMerge() });
+    s.cal = Object.assign({}, s.cal, { move: false, view: 2, views: ['월간', '주간'], top: { name: '운영일정', c: ['#E4E8F7', '#2F3F8F', this.dotPal()['파랑-분류']] }, merge: this.hcMerge() });
     s.manual = null; s.rowMenu = () => []; s.rowAct = () => {};
     return (this._spH = s); }
