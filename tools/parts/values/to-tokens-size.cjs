@@ -10,10 +10,15 @@ const R = { 글자: rev("글자"), 굵기: rev("굵기"), 간격: rev("간격"),
 const ZONE = /(?:<!--|\/\*) ▼부품:(\S+) 원본[\s\S]*?(?:<!--|\/\*) ▲부품:\1 ?(?:-->|\*\/)/g;
 const SKIP = /^tools\/parts\/tpl\/card-|^tools\/menus\/parts\/val-lib\.js$|^tools\/parts\/(build-viewer\.cjs|viewer-tpl\.html)$|^tools\/menus\/parts\/core\/|prev-sets\.json$/;
 const TARGET = /^tools\/parts\/tpl\/[^/]+\.html$|^tools\/menus\/parts\/opt-lib\.js$|^tools\/parts\/[^/]+\.html$/;
+// 묶음 표(대표 261213 추천 9개): 기둥이 아닌 값 → 가까운 기둥 값. --merge 일 때만 적용. 보류(글자 9→10 · 18→17)와 기둥 없는 값은 넣지 않음.
+// 모서리 2→3 은 '원래 2px(숫자 그대로)'만 — 동그란 면 규칙으로 이미 ⟦값:모서리-2⟧가 된 자리는 이름표라 건드리지 않음.
+const MERGE = process.argv.includes("--merge") ? { 글자: { "11.5": 12, "12.5": 13 }, 간격: { 11: 10, 13: 12 }, 모서리: { 2: 3, 7: 8, 9: 8, 11: 10, 13: 12 } } : { 글자: {}, 간격: {}, 모서리: {} };
+const mcnt = {};
+const mapv = (kind, n) => { const to = MERGE[kind] && MERGE[kind][n]; if (to === undefined) return n; mcnt[kind + " " + n + "→" + to] = (mcnt[kind + " " + n + "→" + to] || 0) + 1; return String(to); };
 const WRITE = process.argv.includes("--write"), cnt = { 글자: 0, 굵기: 0, 간격: 0, 모서리: 0 }, miss = { 글자: {}, 굵기: {}, 간격: {}, 모서리: {} };
-const tokPx = (kind, list) => list.replace(/(^|[^\w.\-⟦:])(\d+)(px)(?![\w-])/g, (m, pre, n, u) => { const t = R[kind][n]; if (t) { cnt[kind]++; return pre + "⟦값:" + t + "⟧px"; } miss[kind][n] = (miss[kind][n] || 0) + 1; return m; });
+const tokPx = (kind, list) => list.replace(/(^|[^\w.\-⟦:])(\d+)(px)(?![\w-])/g, (m, pre, n0, u) => { const n = mapv(kind, n0); const t = R[kind][n]; if (t) { cnt[kind]++; return pre + "⟦값:" + t + "⟧px"; } miss[kind][n0] = (miss[kind][n0] || 0) + 1; return m; });
 const conv = (s) => s
-  .replace(/(font-size\s*:\s*)(\d+)px(?![\w.])/g, (m, a, n) => { const t = R.글자[n]; if (t) { cnt.글자++; return a + "⟦값:" + t + "⟧px"; } miss.글자[n] = (miss.글자[n] || 0) + 1; return m; })
+  .replace(/(font-size\s*:\s*)(\d+(?:\.5)?)px(?![\w.])/g, (m, a, n0) => { const n = mapv("글자", n0); const t = R.글자[n]; if (t) { cnt.글자++; return a + "⟦값:" + t + "⟧px"; } miss.글자[n0] = (miss.글자[n0] || 0) + 1; return m; })
   .replace(/(font-weight\s*:\s*)(\d{3})(?![\w.])/g, (m, a, n) => { const t = R.굵기[n]; if (t) { cnt.굵기++; return a + "⟦값:" + t + "⟧"; } return m; })
   .replace(/((?:^|[^-\w])(?:padding|margin|gap|row-gap|column-gap)(?:-(?:top|right|bottom|left|inline|block))?\s*:\s*)([^;"'}<>]+)/g, (m, a, v) => /var\(|calc\(|⟦/.test(v) ? m : a + tokPx("간격", v))
   .replace(/(border(?:-(?:top|bottom)-(?:left|right))?-radius\s*:\s*)([^;"'}<>]+)/g, (m, a, v) => /var\(|calc\(|⟦/.test(v) ? m : a + tokPx("모서리", v));
@@ -27,3 +32,4 @@ for (const f of cp.execSync("git ls-files", { cwd: ROOT, encoding: "utf8" }).spl
 }
 console.log((WRITE ? "바꿈" : "바꿀 곳") + " 파일 " + nf + " · 글자 " + cnt.글자 + " · 굵기 " + cnt.굵기 + " · 간격 " + cnt.간격 + " · 모서리 " + cnt.모서리);
 for (const k of Object.keys(miss)) console.log("  기둥 아니라 그대로 둔 " + k + ": " + JSON.stringify(miss[k]));
+if (Object.keys(mcnt).length) console.log("묶음으로 바꾼 곳: " + JSON.stringify(mcnt));
