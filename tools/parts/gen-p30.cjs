@@ -7,14 +7,16 @@ const { A, INK, G, BD, LBD, LN, BG, SEL, PH, ERR, ERRB, OK, OKB, WARN, WARNB, IN
 
 const DEV = path.join(__dirname, "../..");
 const REV = "8634cb6";
-const show = (p) => cp.execFileSync("git", ["show", REV + ":" + p], { cwd: DEV, encoding: "utf8", maxBuffer: 1 << 26 });
+// 작업 폴더의 같은 파일을 먼저 읽는다(261213 — 클라우드 clone은 이력이 없어 옛 커밋 8634cb6을 못 읽음). 없으면 커밋에서.
+const show = (p) => { try { return require("fs").readFileSync(path.join(DEV, p), "utf8"); } catch (e) { return cp.execFileSync("git", ["show", REV + ":" + p], { cwd: DEV, encoding: "utf8", maxBuffer: 1 << 26 }); } };
 const MDm = { exports: {} };
 new Function("module", show("tools/parts/md-blocks.js").replace(/^﻿/, ""))(MDm);
 const { MDS, mdBlocks, mdToc, mdHtml, mdIndex } = MDm.exports;
 const MENU = JSON.parse(show("tools/parts/p21-menu.json"));
-const MM = MENU.menu.findIndex(([g]) => g === "매뉴얼");
-if (MM < 0) throw new Error("매뉴얼 묶음 없음");
-const SUBS = MENU.menu[MM][1];
+let MM = MENU.menu.findIndex(([g]) => g === "매뉴얼"), SUBS;
+if (MM >= 0) SUBS = MENU.menu[MM][1];
+else if (MENU.manual) { MM = MENU.rail.length - 1; SUBS = MENU.manual; }   /* 지금 메뉴 파일은 매뉴얼 하위를 manual 에 따로 둠(261213) */
+else throw new Error("매뉴얼 묶음 없음");
 const README = show("docs/manual/README.md");
 const GROUPS = mdIndex(README);
 
