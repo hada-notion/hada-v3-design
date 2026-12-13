@@ -426,7 +426,7 @@ ${TOAST_CSS}
 .g-note{font-size:13px;color:${HV("회색-8")};line-height:1.7}
 .g-note.g-c{font-size:12px;color:${HV("회색-6")};text-align:center;white-space:nowrap}
 .g-keep{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:${HV("회색-9")};cursor:pointer;min-height:32px}
-.g-keep input{width:16px;height:16px;margin:0;accent-color:#2B4C9B;cursor:pointer;flex:none}
+.g-keep input{width:16px;height:16px;margin:0;accent-color:${HV("파랑-7")};cursor:pointer;flex:none}
 .g-fbar{align-self:stretch;display:flex;align-items:center;justify-content:space-between}
 .g-grow{flex:1}
 .g-si{flex:none}
@@ -558,7 +558,7 @@ Object.keys(PH).forEach(k=>phUrl(k));
 const PH0=Object.assign({},PH); Object.assign(PH,G.phOwn||{});   // 시제품: 올린 사진은 이 브라우저에만(실제: 서버 저장소 + 관 정보 '외관 사진' 칸)
 let BRS=[[0,'본관','','${HV("파랑-2.2")}','${HV("파랑-7.2")}'],[1,'2관','','${HV("초록-2")}','${HV("초록-6")}'],[-1,'전체 관','모든 관 합계','${HV("회색-2")}','${HV("회색-8")}']];
 /* 관 목록 원본 = 홈 › 관 현황 저장(hadaBranch.list, 줄 순서 = 관 번호). 시제품(서버 없음)에서만 — 휴관 관은 고르기 목록에서 뺌(번호는 그대로). 서버 모드는 서버 관 목록(m.branch_names) 그대로 */
-const PAL0=[['${HV("파랑-2.2")}','${HV("파랑-7.2")}'],['${HV("초록-2")}','${HV("초록-6")}'],['${HV("주황-2")}','${HV("주황-7")}'],['#F0E6F7','#6B3A8A']];
+const PAL0=[['${HV("파랑-2.2")}','${HV("파랑-7.2")}'],['${HV("초록-2")}','${HV("초록-6")}'],['${HV("주황-2")}','${HV("주황-7")}'],['${HV("보라-2")}','${HV("보라-7")}']];
 function syncBrs(){ try{ if(SRV||!window.hadaBranch) return; const L=hadaBranch.list(); if(!L.length) return; const r=L.filter(b=>!b.closed).map(b=>[b.i,b.name,'',PAL0[b.i%PAL0.length][0],PAL0[b.i%PAL0.length][1]]); if(r.length>1) r.push([-1,'전체 관','모든 관 합계','${HV("회색-2")}','${HV("회색-8")}']); if(r.length) BRS=r; }catch(e){} }
 const d=new Date(), TODAY=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function seenTxt(v){ if(!v) return ''; if(v===TODAY) return ' · 최근 접속 오늘'; const p=v.split('-'); return ' · 최근 접속 '+(+p[1])+'월 '+(+p[2])+'일'; }
@@ -626,7 +626,7 @@ function srvBoot(){
     if(!s){ S.busy=false; S.boot=false; paint(); return; }
     return SRV.call({op:'me'}).then(m=>{ S.busy=false; S.boot=false;
       if(!m||!m.ok){ const w=m&&m.why; if(w!=='로그인 정보 없음') S.err=MEERR[w]||'로그인을 확인하지 못했습니다. 다시 시도해 주세요.'; SRV.logout(); paint(); return; }
-      const PAL=[['${HV("파랑-2.2")}','${HV("파랑-7.2")}'],['${HV("초록-2")}','${HV("초록-6")}'],['${HV("주황-2")}','${HV("주황-7")}'],['#F0E6F7','#6B3A8A']];
+      const PAL=[['${HV("파랑-2.2")}','${HV("파랑-7.2")}'],['${HV("초록-2")}','${HV("초록-6")}'],['${HV("주황-2")}','${HV("주황-7")}'],['${HV("보라-2")}','${HV("보라-7")}']];
       const names=m.branch_names||[];
       BRS=names.map((b,i)=>[i,b.name,'',PAL[i%PAL.length][0],PAL[i%PAL.length][1]]);
       if(names.length>1) BRS.push([-1,'전체 관','모든 관 합계','${HV("회색-2")}','${HV("회색-8")}']);
