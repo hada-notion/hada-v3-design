@@ -21,7 +21,7 @@
     '.nb{width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:#6B6962;cursor:pointer;font-size:16px}.nb:hover{background:#F1F4FB}' +
     '.g{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}' +
     '.m{height:34px;border:0;border-radius:6px;background:transparent;font:inherit;color:#1F1E1B;cursor:pointer}.m:hover{background:#F1F4FB}' +
-    '.m.t{background:#E8EDF8;color:#2349A3;font-weight:700}.m.s{background:#2349A3;color:#fff;font-weight:700}' +
+    '.m.t{background:⟦값:파랑-2⟧;color:#2349A3;font-weight:700}.m.s{background:#2349A3;color:#fff;font-weight:700}' +
     '.ft{display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid #EFEEEB}' +
     '.tb{border:0;background:transparent;color:#2349A3;font:inherit;font-size:13px;cursor:pointer;padding:2px 4px;border-radius:4px}.tb:hover{background:#F1F4FB}';
   var NOW = new Date(), CY = NOW.getFullYear(), CM = NOW.getMonth() + 1;

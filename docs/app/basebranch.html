@@ -1482,7 +1482,7 @@ document.addEventListener('click',e=>{ const m=e.target.closest('[role="menuitem
 const RKEY='hada-v3-role', MAN=-1, ADM=-1;
 const isT=()=>{ try{ return window.hadaRole?hadaRole.role()==='강사':localStorage.getItem(RKEY)==='강사'; }catch(e){ return false; } };
 const o3=comp.renderVals.bind(comp); comp.renderVals=function(){ const t=isT(), st=comp.state; if(t && MAN>=0 && (st.rs??1)===MAN && (st.ss??0)===ADM) comp.state=Object.assign({}, st, {ss:0});
-  const v=o3(); Object.assign(v, { roleTogOn:true, roleOn:t?'true':'false', roleSw:t?'#2F4FA8':'#CFCCC5', roleX:t?'14':'0' }); if(t) Object.assign(v, { profRole:'강사', profRoleBg:"#DDF1E3", profRoleInk:"#1E6B3A" });   /* 강사로 보기 = 배지도 강사(초록) — 배지 자리는 틀 {{profRole}}·{{profRoleBg}}·{{profRoleInk}} */
+  const v=o3(); Object.assign(v, { roleTogOn:true, roleOn:t?'true':'false', roleSw:t?'var(--강조, #2F4FA8)':'#CFCCC5', roleX:t?'14':'0' }); if(t) Object.assign(v, { profRole:'강사', profRoleBg:"#DDF1E3", profRoleInk:"#1E6B3A" });   /* 강사로 보기 = 배지도 강사(초록) — 배지 자리는 틀 {{profRole}}·{{profRoleBg}}·{{profRoleInk}} */
   if(t && MAN>=0 && (comp.state.rs??1)===MAN && Array.isArray(v.subs)) v.subs=v.subs.filter(x=>x.label!=='관리자'); return v; };
 document.addEventListener('click',e=>{ if(!e.target.closest('[data-roletog]')) return; e.stopPropagation(); try{ if(window.hadaRole) hadaRole.set(isT()?'원장':'강사'); else localStorage.setItem(RKEY, isT()?'원장':'강사'); }catch(x){} draw(); },true);
 window.addEventListener('storage',e=>{ if(e.key===RKEY||e.key==='hada-v3-perm') draw(); }); window.addEventListener('hada-role',()=>draw());
