@@ -5212,7 +5212,7 @@ class Component extends DCLogic {
   /* 체크 명세 한 줄(공용 체크 · 대표 261211 재무 정기 비용): 명세 check = { col: 체크 칸 이름, none: 미체크 말, states: [{v, color, sym}] 또는 ['냈음'], memo: 메모 칸 이름, day: 날짜 칸 이름(지난 빈 줄 '지남' · 놓침), bulk: false | {label, to} }.
      값은 그 칸(col)에 저장 — 표 칸 수정과 같은 길(lx), 되돌리기 공용. 색 = 옵션 이름(초록 · 주황 · 빨강 · 파랑 · 회색)으로 찾음 */
   plCheck(P) {
-    const C = P.check, K = (n) => { const c = P.cols.find((x) => x.name === n); return c ? c.key : null; }, FB = { '초록': ((p) => [p[2], p[3], p[5]])(this.OPTPAL0()[5]), '주황': ['#FDEBD9', '#8A4A0B', '#C9721A'], '빨강': ['#FBE4E1', '#9B2C20', '#D8483A'], '파랑': ['#E1EAFB', '#2349A3', '#2F4FA8'], '회색': ['#EFEEEB', '#4A4842', '#6B6962'] },
+    const C = P.check, K = (n) => { const c = P.cols.find((x) => x.name === n); return c ? c.key : null; }, OP = this.OPTPAL0(), FB = { '초록': [OP[5][2], OP[5][3], OP[5][5]], '주황': ['#FDEBD9', '#8A4A0B', OP[3][5]], '빨강': ['#FBE4E1', '#9B2C20', '#D8483A'], '파랑': ['#E1EAFB', '#2349A3', '#2F4FA8'], '회색': ['#EFEEEB', '#4A4842', '#6B6962'] },
       col = (n) => { const x = this.optBy ? this.optBy(n) : null; return x ? [x.bg, x.ink, x.dot] : (FB[n] || FB['초록']); }, SY = ['\u2713', '!', '\u00d7'];
     const st = (C.states || []).map((x, i) => { const o = typeof x === 'string' ? { v: x } : x; return { v: o.v, sym: o.sym || SY[i] || '\u2713', c: col(o.color || ['초록', '주황', '빨강'][i] || '초록') }; });
     const dk = C.day ? K(C.day) : null, d10 = (r) => String(r[dk] || '').replace(/[-/]/g, '.').slice(0, 10);
