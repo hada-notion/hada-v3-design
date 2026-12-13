@@ -3,6 +3,7 @@
  "screens": {
   "Dash.dc.html": ["renderVals"],
   "HomeCalStd.dc.html": ["schData"],
+  "SendCalStd.dc.html": ["schData"],
   "PermStd.dc.html": ["plAdd"],
   "ConsultStd.dc.html": ["optGroup"],
   "Library.dc.html": ["optGroup"],
@@ -14,6 +15,7 @@
  "why": {
   "Dash.dc.html renderVals": "틀 Full 기본 renderVals를 대시 render(dash-render.js)가 덮음",
   "HomeCalStd.dc.html schData": "엔진 기본 schData를 홈 캘린더가 덮음",
+  "SendCalStd.dc.html schData": "운영일정 schData를 발송일정이 빈 목록으로 덮음 — 자기 줄 없이 겹쳐 보기만",
   "PermStd.dc.html plAdd": "일반 표 줄 더하기를 권한 화면이 덮음",
   "ConsultStd.dc.html optGroup": "엔진 빈 훅 optGroup을 상담이 채움",
   "Library.dc.html optGroup": "엔진 빈 훅 optGroup을 과목 목록 부품(menus/library/subj-pick.cjs)이 채움 — 과목을 영역별로 묶어 보임",
