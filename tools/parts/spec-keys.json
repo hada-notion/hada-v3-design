@@ -76,7 +76,8 @@
   "rowsFrom",
   "readOnly",
   "nameAv",
-  "sumTop"
+  "sumTop",
+  "variant"
  ],
  "addConfirm": [
   "decl",
@@ -491,5 +492,18 @@
   "from",
   "key",
   "opt"
+ ],
+ "variant[]": [
+  "chart",
+  "cols",
+  "dash",
+  "name",
+  "newRow",
+  "noun",
+  "rowsWhere",
+  "tabs",
+  "unit",
+  "view",
+  "when"
  ]
 }
