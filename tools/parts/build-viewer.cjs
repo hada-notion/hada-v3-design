@@ -26,6 +26,10 @@ for (const it of list) {
 // C-P39 학부모 보고서 부품: docs/report/parts-sheet.html 이 원본(화면과 같은 parts.js를 그대로 그림) — 묶지 않고 그 페이지를 가리킴
 items.push({ id: "C-P39", name: "학부모 보고서 부품 - 칩·꼬리표·달력·D-day·차트·단원·기록 줄·간격", src: "../report/parts-sheet.html", file: "parts-sheet.html", tab: "new", ext: 1 });
 
+// 장 번호순(숫자 → 글자: 0A · 03 · 03a · 42 · 46 · 39 가 아니라 0A · 03 · 03a · … · 39 · 42 · 46) — C-P39처럼 따로 끼운 장도 제자리로
+{ const nk = (id) => { const m = String(id).match(/^C-P(\d+)([A-Za-z]*)/); return m ? [parseInt(m[1], 10), m[2].toLowerCase()] : [1e9, String(id)]; };
+  items.sort((a, b) => { const x = nk(a.id), y = nk(b.id); return x[0] - y[0] || x[1].localeCompare(y[1]); }); }
+
 // ── 이전 판(지우지 않고 보관, 대표 261213 "지우지 말고 이전으로") ──
 // 낡음 판정(자동): 보관한 장(docs/parts/<dir>/X.html)을 지금 원본으로 방금 그린 장(docs/parts/p/X.html)과 바이트로 비교 —
 //   같으면 최신 장에 "<판>과 같음"만 적고 이전 탭에는 싣지 않음 · 다르면 이전 탭에 싣고 다른 글 한 줄 · 원본이 project/에 없으면 "지금 원본 없음"
@@ -99,7 +103,7 @@ for (const it of items) {
   it.uses = { parts: keys.filter((k) => !k.startsWith("=")), list, notes, before: R.before, scope: list.length === all.length ? "전부" : list.length && list.every((x) => engine.includes(x)) && list.length === engine.length ? "엔진" : "" };
 }
 // ── 시안 탭(대표 261213 "최신 · 이전 · 시안"): ① 낱장 = drafts.json 한 줄 → docs/parts/s/<파일> ② 폴더 = drafts/<id>/index.html(+ 쓰는 그림) + meta.json → docs/parts/s/<id>/ (지우지 않음, 상태 표지만)
-// 폴더 이름 규칙: P-<날짜>-common-<이름> (공통·값) · P-<날짜>-flowNN-<이름> (업무 흐름, NN 순) · P-<날짜>-menu-<이름> (메뉴·페이지). S-<날짜>-… 폴더 = 공통·값. meta.json = {name,status 확정|초안|참고,by,date,note}
+// 폴더 이름 규칙: P-<날짜>-common-<이름> (공통·값) · P-<날짜>-flowNN-<이름> (업무 흐름, NN 순) · P-<날짜>-menu-<이름> (메뉴·페이지). S-<날짜>-… 폴더 = 공통·값. meta.json = {name,status 확정|초안|참고,by,date,note,order(선택: 묶음 안 앞뒤, 작을수록 앞 · 기본 50)}
 // 옮길 때 각 시안 맨 위에 '← 부품 페이지 · 시안' 띠를 끼움(원본 파일은 안 고침). 부품 보기 안(iframe)에서는 숨김.
 {
   const DD = path.join(__dirname, "drafts"), DL = JSON.parse(fs.readFileSync(path.join(DD, "drafts.json"), "utf8")).items || [];
@@ -111,7 +115,7 @@ for (const it of items) {
   for (const d of DL) { const f = path.join(DD, d.file); if (!fs.existsSync(f)) { console.log("시안 파일 없음", d.file); continue; }
     fs.writeFileSync(path.join(OUT, "s", d.file), wrap(fs.readFileSync(f, "utf8"), d.id, 1));
     const st = STA[d.status] || d.status;
-    rows.push({ g: "c", n: 0, o: String(d.date), it: { id: d.id, lid: String(d.date || "").slice(5), name: d.name, src: "s/" + d.file, file: d.file, tab: "draft", grp: GRP.c, sub: st + " · " + d.date + " · " + d.by, status: st, date: d.date, by: d.by, note: d.note || "", path: "tools/parts/drafts/" + d.file } }); }
+    rows.push({ g: "c", k: 50, n: 0, o: String(d.date), it: { id: d.id, lid: String(d.date || "").slice(5), name: d.name, src: "s/" + d.file, file: d.file, tab: "draft", grp: GRP.c, sub: st + " · " + d.date + " · " + d.by, status: st, date: d.date, by: d.by, note: d.note || "", path: "tools/parts/drafts/" + d.file } }); }
   for (const e of fs.readdirSync(DD, { withFileTypes: true })) {
     if (!e.isDirectory()) continue;
     const m = e.name.match(/^([PS])-(\d{6})-(common|flow(\d\d)|menu)-/); if (!m) { console.log("시안 폴더 이름 규칙 아님(건너뜀):", e.name); continue; }
@@ -121,10 +125,10 @@ for (const it of items) {
     const out = path.join(OUT, "s", e.name); fs.rmSync(out, { recursive: true, force: true });
     (function cp(a, b) { fs.mkdirSync(b, { recursive: true }); for (const x of fs.readdirSync(a, { withFileTypes: true })) { const A = path.join(a, x.name), B = path.join(b, x.name); if (x.isDirectory()) cp(A, B); else if (x.name === "meta.json") continue; else if (A === path.join(dir, "index.html")) fs.writeFileSync(B, wrap(fs.readFileSync(A, "utf8"), e.name, 2)); else fs.copyFileSync(A, B); } })(dir, out);
     const title = (fs.readFileSync(path.join(dir, "index.html"), "utf8").match(/<title>([^<]*)/) || [])[1];
-    rows.push({ g, n: no, o: e.name, it: { id: e.name, lid: no || date.slice(5), name: meta.name || title || e.name, src: "s/" + e.name + "/index.html", file: e.name + "/", tab: "draft", grp: GRP[g], sub: st + " · " + date + " · " + by, status: st, date, by, note: meta.note || "", path: "tools/parts/drafts/" + e.name + "/" } });
+    rows.push({ g, k: meta.order == null ? 50 : meta.order, n: no, o: e.name, it: { id: e.name, lid: no || date.slice(5), name: meta.name || title || e.name, src: "s/" + e.name + "/index.html", file: e.name + "/", tab: "draft", grp: GRP[g], sub: st + " · " + date + " · " + by, status: st, date, by, note: meta.note || "", path: "tools/parts/drafts/" + e.name + "/" } });
   }
   const ORD = { c: 0, f: 1, m: 2 };
-  rows.sort((a, b) => ORD[a.g] - ORD[b.g] || String(a.n).localeCompare(String(b.n)) || String(a.o).localeCompare(String(b.o)));
+  rows.sort((a, b) => ORD[a.g] - ORD[b.g] || a.k - b.k || String(a.n).localeCompare(String(b.n)) || String(a.o).localeCompare(String(b.o)));
   for (const r of rows) items.push(r.it);
 }
 // ── 값 탭(값 층 1단계 ④): 조사·초안을 그릴 때마다 다시 셈 → docs/parts/values.html 한 장, 탭 칸은 그 장의 구역
