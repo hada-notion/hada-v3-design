@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), F = path.join(ROOT, 'project', 'Screens.dc.html'), D = path.join(__dirname, 'parts', 'tpl');
 const check = process.argv.includes('--check');
 { const g = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'parts', 'gen-cal-week-em.cjs')].concat(check ? ['--check'] : []), { stdio: 'inherit' }); if (g.status) process.exit(1); }   /* 캘린더 주간 마크업 → 보조창 끼워 넣는 사본(aside-embed.html) */
-const PENDING = new Set(['rec-list']);   /* 아직 엔진에 안 끼운 부품(표지 없음이 정상) — 메뉴가 연결할 때 표지를 넣고 여기서 뺌(261213 rec-list: 기록 목록, 부품 시트 C-P10) */
+const PENDING = new Set(['rec-list', 'dash-tool']);   /* 아직 엔진에 안 끼운 부품(표지 없음이 정상) — 메뉴가 연결할 때 표지를 넣고 여기서 뺌(261213 rec-list: 기록 목록, 부품 시트 C-P10) */
 let s = fs.readFileSync(F, 'utf8'), n = 0, bad = 0;
 for (const f of fs.readdirSync(D).filter((x) => x.endsWith('.html')).sort()) {
   const name = f.replace(/\.html$/, ''), body = fs.readFileSync(path.join(D, f), 'utf8').replace(/\n$/, '');
