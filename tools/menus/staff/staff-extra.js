@@ -2,15 +2,15 @@
   srvSlice() { return '직원목록'; }
   srvWatch() { return /^staff/; }   // 실시간: 직원 표가 바뀌면 목록을 다시 읽음(staff_hours 포함)
   // 서버 판 61 · 68 근무 시각(읽기, 옛 tools/srv-staff.js에서 옮김 261213): 목록을 읽은 뒤 보기 '직원근무시각'(직원id · 요일 0~6 · 시작 · 끝 · 관 · 적용시작 · 적용끝)을 직원 줄마다 x.hrs로 붙임 — 오늘 적용되는 구간만(한 요일 여러 구간 가능). 서버에 그 보기가 없으면(옛 판) 조용히 건너뜀. 서버 모드가 꺼져 있으면 원래 srvLoad 그대로(srvWrap)
-  static { this.srvWrap({ srvLoad(o) {
+  static { this.srvWrap({ srcData0() { return this.srcDataSrv(); }, srvLoad(o) {
     return o.call(this).then((r) => { if (!r || !r.ok) return r;
       return this.srvCall({ op: 'slice', name: '직원근무시각' }).then((h) => { if (!h || !h.ok) return r;
         const now = new Date(), td = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0'), M = {};
         (h.rows || []).forEach((x) => { const C = x.cells || {}, id = this.srvT(C['직원id']), a0 = this.srvT(C['적용시작']), a1 = this.srvT(C['적용끝']); if (id && !(a0 && a0 > td) && !(a1 && a1 < td)) (M[id] = M[id] || []).push({ d: Number(this.srvT(C['요일'])), s: this.srvT(C['시작']), e: this.srvT(C['끝']), br: this.srvT(C['관']) }); });
         this.setState({ srvRows: (this.state.srvRows || []).map((x) => Object.assign({}, x, { hrs: (M[x.row] || []).sort((a, b) => a.d - b.d || String(a.s).localeCompare(String(b.s))) })) });
         return r; }, () => r); }); } }); }
-  srcData0() {
-    if (!this.srvOn()) return [];
+  srcData0() { return []; }   // 예시 길: 계산 줄 없음 — 서버 길은 위 srvWrap
+  srcDataSrv() {
     return this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]);
       return { k0: 'srv:' + x.row, name: T('이름'), status: T('재직상태') || '재직', f: { '역할': T('역할'), '담당 영역': T('담당 영역') || T('담당 영역'), '관': T('관'), '근무 형태': T('근무 형태'), '입사일': this.srvYmd(T('입사일')), ...this.hrsCells(x.hrs) } }; });
   }
@@ -142,7 +142,7 @@
           if (cur && del) L = L.filter((x) => x.k !== key); else if (cur) L = L.map((x) => (x.k === key ? Object.assign({}, x, { day: f.d, s: f.s, e: f.e, from: f.from || '', to: f.to || '' }) : x)); else L.push({ k: 'sh' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), who: r.name, day: f.d, s: f.s, e: f.e, from: f.from || '', to: f.to || '' });
           this.shSave(L); this.setState({ stRev: (this.state.stRev || 0) + 1 }); this.notice((r.name || '직원') + ' 근무 줄을 ' + (cur && del ? '삭제했습니다' : cur ? '수정했습니다' : '추가했습니다'), before); return { ok: 1, fail: [] }; } }; }; }
   stEm0(r) { const K = {}; this.PS().cols.forEach((c) => { K[c.name] = c.key; }); const D = this.stDays(); let L = [];
-    const sx = this.srvOn && this.srvOn() ? (this.state.srvRows || []).find((x) => 'srv:' + x.row === r.k0) : null;
+    const sx = (this.state.srvRows || []).find((x) => 'srv:' + x.row === r.k0) || null;   /* 서버 줄(srv:) 은 서버 길에서만 생김 */
     const SH = sx ? [] : this.stShOf(r.name);
     if (SH.length) L = SH.map((x) => ({ d: x.day, s: x.s, e: x.e, br: '' }));
     else if (sx && sx.hrs && sx.hrs.length) L = sx.hrs.map((h) => ({ d: D[h.d] || '', s: String(h.s || '').slice(0, 5), e: String(h.e || '').slice(0, 5), br: h.br || '' }));

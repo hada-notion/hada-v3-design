@@ -286,14 +286,13 @@
   // ── 서버 모드(읽기 전용, 입구 ?srv=1 로그인): 줄을 서버 보기 '클래스목록'(이름 · 관 · 교습과목 · 수강료 · 운영상태)에서 읽어 표에 보임(tools/srv-rows.js). 학년 · 정원 · 담당 · 개강 · 종강은 서버 보기에 아직 없어 비어 있음, 상태는 서버 계산(운영상태). 시간표 · 재원 칸은 서버 연결 다음 판. 추가 · 수정은 막음 ──
   srvSlice() { return '클래스목록'; }
   srvWatch() { return /^(classes|timetables|enrollments)/; }
-  clData0() {
-    if (!this.srvOn()) return [];
+  clData0() { return []; }   // 예시 길: 서버 줄 없음 — 서버 길은 아래 srvWrap(데이터 길 한 곳)
+  clDataSrv() {
     const M = {}, rows = this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]), NM = (k) => { const v = C[k] && C[k].v; return v == null || v === '' || isNaN(Number(v)) ? '' : Number(v); };   /* 판 67 칸: 정원 · 학년ids · 색 · 개강일 · 종강일 · 재원수 · 담당 */
       M['srv:' + x.row] = { st: T('운영상태'), n: NM('재원수') };
       return { k0: 'srv:' + x.row, name: T('이름'), subj: T('교습과목'), grade: T('학년ids'), tch: T('담당'), cap: NM('정원'), fee: T('수강료'), colorN: T('색'), sd: this.clDot(T('개강일')), edd: this.clDot(T('종강일')) }; });
     this._srvCS = M; return rows;
   }
-  plPerm() { if (!this.srvOn()) return undefined; const why = '서버에 연결된 화면은 아직 읽기만 합니다(클래스 추가 · 수정은 다음 판)';
-    return { make: { v: '불가', why }, edit: { v: '불가', why }, trash: { v: '불가', why }, trashKind: 'none' }; }
-  static { this.srvWrap({ clData(o) { const R = o.call(this), M = this._srvCS || {}; return R.map((r) => (M[r.k0] ? Object.assign({}, r, { status: M[r.k0].st, n: M[r.k0].n === '' ? r.n : M[r.k0].n }) : r)); }, renderVals(o) { return this.srvEmpty(o.call(this)); } }); }
+  plPerm() { return undefined; }
+  static { this.srvWrap({ clData0() { return this.clDataSrv(); }, plPerm() { return this.srvReadOnly('클래스'); }, clData(o) { const R = o.call(this), M = this._srvCS || {}; return R.map((r) => (M[r.k0] ? Object.assign({}, r, { status: M[r.k0].st, n: M[r.k0].n === '' ? r.n : M[r.k0].n }) : r)); }, renderVals(o) { return this.srvEmpty(o.call(this)); } }); }
   // ●클래스

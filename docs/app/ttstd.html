@@ -6606,15 +6606,14 @@ class Component extends DCLogic {
       const from = this.srvYmd(T('적용시작')) || '', to = this.srvYmd(T('적용끝')) || '';
       return { k0: 'srv:' + x.row, name: nm, status: this.ttStatus(from, to), f: { '클래스': cn, '시즌': T('시즌'), '요일': day, '시작': hm(T('시작')), '끝': hm(T('끝')), '강의실': T('강의실'), '강사': T('강사'), '적용 시작': from, '적용 끝': to } }; });
   }
-  plPerm() { if (!this.srvOn()) return undefined; const why = '서버에 연결된 화면은 아직 읽기만 합니다(시간표 추가 · 수정은 다음 판)';
-    return { make: { v: '불가', why }, edit: { v: '불가', why }, trash: { v: '불가', why }, trashKind: 'none' }; }
+  plPerm() { return undefined; }
   // 시간표 줄 원본(ttL)도 서버 줄로 — 주간 캘린더 · 겹침 계산이 이 줄을 읽음. 클래스 칸 = 클래스 이름(이름 표에 없으면 이름 그대로 나옴)
   ttSrvL() {
     const D = '월화수목금토일', hm = (v) => String(v || '').slice(0, 5);
     return this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]);
       return { k: 'srv:' + x.row, cls: T('클래스'), season: T('시즌'), day: D[(Number(T('요일')) || 0) - 1] || '', s: hm(T('시작')), e: hm(T('끝')), room: T('강의실'), rid: T('강의실') ? 'srv-room:' + T('강의실') : '', tch: T('강사'), from: this.srvYmd(T('적용시작')) || '', to: this.srvYmd(T('적용끝')) || '' }; });
   }
-  static { this.srvWrap({ srcData0(o) { return this.ttSrv(); }, ttL(o) { return this.ttSrvL(); }, renderVals(o) { return this.srvEmpty(o.call(this)); } }); }
+  static { this.srvWrap({ plPerm() { return this.srvReadOnly('시간표'); }, srcData0(o) { return this.ttSrv(); }, ttL(o) { return this.ttSrvL(); }, renderVals(o) { return this.srvEmpty(o.call(this)); } }); }
 
 }
 ; return Component; })();

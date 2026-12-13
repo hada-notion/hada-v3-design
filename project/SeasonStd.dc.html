@@ -5639,14 +5639,13 @@ class Component extends DCLogic {
   // ── 서버 모드(읽기 전용, 입구 ?srv=1 로그인): 줄을 서버 보기 '시즌목록'(이름 · 관 · 시작 · 끝 · 상태 · 시간표수 · 색)에서 읽어 표에 보임(tools/srv-rows.js). 상태 · 시간표 수는 서버 계산 그대로. 추가 · 수정 · 삭제는 다음 판 — 지금은 막고 이유를 알림 ──
   srvSlice() { return '시즌목록'; }
   srvWatch() { return /^(seasons|timetables)/; }   // 실시간: 시즌 · 시간표가 바뀌면(시간표 수가 달라짐) 목록을 다시 읽음
-  srcData0() {
-    if (!this.srvOn()) return [];
+  srcData0() { return []; }   // 예시 길: 계산 줄 없음 — 서버 길은 아래 srvWrap
+  srcDataSrv() {
     return this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]), n = Number(T('시간표수')) || 0;
       return { k0: 'srv:' + x.row, name: T('이름'), status: T('상태') || this.PS().tabs[1], f: { '시작일': this.srvYmd(T('시작')) || '', '끝일': this.srvYmd(T('끝')) || '', '시간표': n ? n + '줄' : '', '색': T('색') } }; });
   }
-  plPerm() { if (!this.srvOn()) return undefined; const why = '서버에 연결된 화면은 아직 읽기만 합니다(시즌 추가 · 수정은 다음 판)';
-    return { make: { v: '불가', why }, edit: { v: '불가', why }, trash: { v: '불가', why }, trashKind: 'none' }; }
-  static { this.srvWrap({ plPost(o, r) { return r; }, renderVals(o) { return this.srvEmpty(o.call(this)); } }); }
+  plPerm() { return undefined; }
+  static { this.srvWrap({ srcData0() { return this.srcDataSrv(); }, plPerm() { return this.srvReadOnly('시즌'); }, plPost(o, r) { return r; }, renderVals(o) { return this.srvEmpty(o.call(this)); } }); }
 
 }
 </script>

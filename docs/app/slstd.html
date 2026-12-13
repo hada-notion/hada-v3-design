@@ -6649,7 +6649,7 @@ class Component extends DCLogic {
   srvWatch() { return /^schools/; }
   slSrvL() { return this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]), st = T('가져오기상태');
     return { id: 'srv:' + x.row, name: T('이름'), level: T('학교구분') || '중학교', addr: T('주소'), url: T('URL'), office: T('교육청코드'), code: T('학교코드'), inUse: T('사용') !== 'false', sync: st ? { st, at: T('마지막동기화'), from: T('가져온시작'), to: T('가져온끝'), err: T('오류') } : null, events: [] }; }); }
-  static { this.srvWrap({ slL(o) { return this.srvOn() ? this.slSrvL() : o.call(this); }, renderVals(o) { return this.srvEmpty(o.call(this)); } }); }
+  static { this.srvWrap({ slL() { return this.slSrvL(); }, renderVals(o) { return this.srvEmpty(o.call(this)); } }); }
   slRows() { this.slUndoIn(); return this.slL().slice().sort((a, b) => (a.inUse === false) - (b.inUse === false) || String(a.name).localeCompare(String(b.name))).map((x) => this.slRow(x)); }
   // 아이콘 · 로고 = 관리자만 고침(대표 261211) — 원장 보기엔 hooks.icoSet · imgSet을 두지 않아 고르는 창이 안 열림. 저장된 icon · img(관리자 값)는 그대로 그려짐. 관리자 보기에서 hooks에 icoSet(r,k)·imgSet(r,u)로 slL 저장 + slPut(되돌리기)을 연결
   // 되돌리기 = 공용 꾸러미(코어 undoPut · undoTake, 열쇠 '__sl')

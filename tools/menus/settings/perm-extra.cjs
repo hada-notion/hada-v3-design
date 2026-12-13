@@ -5,9 +5,9 @@ module.exports = () => {
   const MENU = require('../../parts/p21-menu.json').menu.map(([g, it]) => [g, it.map(([n]) => n)]);
   return `  // ── 설정 › 권한 덧붙임(tools/menus/settings/perm-extra.cjs) ──
   pmMENU() { return ${JSON.stringify(MENU)}; }
-  pmSV() { try { return typeof parent !== 'undefined' && parent !== window && parent.hadaSrv && parent.hadaMe ? { srv: parent.hadaSrv, me: parent.hadaMe } : null; } catch (e) { return null; } }
+  pmSV() { return this.meSrv(); }   // 서버 길 판정 = me-extra meSrv 한 곳
   pmSay(w) { const E = { '메일 꼴': '메일 주소를 확인해 주세요.', '이미 직원': '이미 들어와 있는 직원입니다.', '이미 초대 대기 중': '이미 초대해 둔 메일입니다.', '내 관이 아님': '고를 수 있는 관이 아닙니다.', '초대할 수 없는 역할': '이 역할을 초대할 권한이 없습니다.', '초대로 줄 수 없는 역할': '그 역할은 초대로 줄 수 없습니다.', '없는 역할': '없는 역할입니다.', '그 관의 직원 줄이 아님': '고른 관의 직원 줄이 아닙니다.', '없는 초대': '이미 취소됐거나 받은 초대입니다.', net: '연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.' }; return E[w] || (w ? '처리하지 못했습니다(' + w + ').' : '처리하지 못했습니다.'); }
-  pmCall(op) { const S = this.pmSV(); let p = null; try { p = S ? S.srv.call(op) : null; } catch (e) { p = null; } return Promise.resolve(p).then((r) => r || { ok: false, why: '확인하지 못함' }, () => ({ ok: false, why: 'net' })); }
+  pmCall(op) { return this.srvCall(op); }
   pmBoss() { return this.meBoss(); }   /* 직원 목록 읽기 기준 한 곳 = me-extra.cjs(서버 canAct: 관리자 · 원장) */
   pmGrant() { return this.meGrant(this.pmBrs().map((b) => b.id)); }   /* 초대 = 서버 myAccess.grant { 관 id: [역할…] } 한 원본 */
   pmInv() { return Object.keys(this.pmGrant()).length > 0; }
