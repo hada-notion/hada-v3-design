@@ -323,6 +323,7 @@
   // 칸 값 확인(입력창 · 붙여넣기 같은 규칙): 이름 비움 금지, 생년월일 · 연락처 꼴, 날짜는 점으로, 고르기만 되는 칸은 목록 안 값만
   ceCheck(k, a, v, opts) {
     v = String(v == null ? '' : v).trim(); let err = '';
+    { const X = this.auxCheck(k, a, v, opts); if (X) { if (X.err) return X; v = X.v; } }   /* 칸 보조 키(norm · alias · posOnly · rule) = col-aux-lib */
     if (k === 'name' && !v) err = '이름은 비울 수 없습니다';
     else if (k === 'bd') { v = this.fmtBd(v); err = (this.bdInfo(v) || {}).err || ''; }
     else if (k === 'sp') { v = this.fmtPh(v); err = this.phErr(v); }

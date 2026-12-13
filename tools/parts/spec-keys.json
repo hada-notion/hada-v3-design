@@ -169,7 +169,13 @@
   "picker",
   "toHex",
   "fromHex",
-  "numUnit"
+  "numUnit",
+  "norm",
+  "alias",
+  "posOnly",
+  "rule",
+  "fmt",
+  "upload"
  ],
  "condChips[]": [
   "id",

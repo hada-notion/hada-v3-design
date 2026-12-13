@@ -1558,7 +1558,7 @@ class Component extends DCLogic {
   groupRows(rows, o) { const M = {}, order = []; (rows || []).forEach((r) => { const k = String(o.by(r)); if (!M[k]) { M[k] = []; order.push(k); } M[k].push(r); }); return order.map((k) => { const L = M[k]; return Object.assign({ k0: 'grp|' + k, ro: true, grp: { t: (o.t || '묶인 줄') + ' ' + L.length + '개', lines: L.map((r) => (o.line ? o.line(r) : { t: String(r.name || r.k0 || '') })), items: L } }, o.make(L, k)); }); }
   stuOpenGo(k, name) { if (typeof window !== 'undefined' && window.hadaGo) window.hadaGo('stu', 3, 0, {}, k || name); else this.flash('학생 메뉴에서 엽니다'); }
   colsWrap(C) { if (!C || !C.map) return C; const W = this._colsWM || (this._colsWM = new WeakMap()); let X = W.get(C); if (X) return X;
-    X = C.map((c) => (c.type !== 'sel' || c.badge || this.refColQ(c) || !c.get || this.stuColQ(c.name) || c.staff || c.person || /^(작성자|담당|담당자|담당 강사|강사|직원|발송자|쓴 사람|보낸 사람)$/.test(c.name || '')) ? c :   /* 학생 칸 = 이름 + 학교 · 학년, 직원 칸 = 아바타(옵션 칩 아님, 대표 261211) */ Object.assign({}, c, { chip: (r, t) => { const o = c.chip ? c.chip(r) : null; if (o === false) return false; let v = t; if (v === undefined) { try { v = c.get(r); } catch (e) { v = ''; } } return this.optChip(c.name, v, o || null); }   /* t = 이미 계산된 칸 글자 — get(r, e)처럼 인자가 더 필요한 칸도 터지지 않게(261211) */ })); W.set(C, X); return X; }
+    X = C.map((c) => (c.type !== 'sel' || c.badge || this.refColQ(c) || !c.get || this.stuColQ(c.name) || c.staff || c.person || /^(작성자|담당|담당자|담당 강사|강사|직원|발송자|쓴 사람|보낸 사람)$/.test(c.name || '')) ? c :   /* 학생 칸 = 이름 + 학교 · 학년, 직원 칸 = 아바타(옵션 칩 아님, 대표 261211) */ Object.assign({}, c, { chip: (r, t) => { const o = c.chip ? c.chip(r) : null; if (o === false) return false; let v = t; if (v === undefined) { try { v = c.get(r); } catch (e) { v = ''; } } return this.optChip(c.name, v, o || null); }   /* t = 이미 계산된 칸 글자 — get(r, e)처럼 인자가 더 필요한 칸도 터지지 않게(261211) */ })); X = this.auxCols(X); W.set(C, X); return X; }
   /* 옵션 색 팔레트 — 이 한 벌만(261211): [저장 키, 색 창 이름, 바탕, 글자, 명세 이름]. 명세 chip optClr · 색 창 · 표 칸 모두 여기서 */
   clHsx(H, S, L) { const c = (1 - Math.abs(2 * L - 1)) * S, x = c * (1 - Math.abs(((H / 60) % 2) - 1)), m = L - c / 2, q = H < 60 ? [c, x, 0] : H < 120 ? [x, c, 0] : H < 180 ? [0, c, x] : H < 240 ? [0, x, c] : H < 300 ? [x, 0, c] : [c, 0, x]; return '#' + q.map((v) => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join('').toUpperCase(); }
   /* 색 하나(기준 색 #코드)만 정하면 칩 바탕(흰색 85% 섞음) · 글자(같은 색상 짙게) · 점(기준 색)이 같은 계열로 자동(대표 261213) */
@@ -3714,6 +3714,7 @@ class Component extends DCLogic {
   // 칸 값 확인(입력창 · 붙여넣기 같은 규칙): 이름 비움 금지, 생년월일 · 연락처 꼴, 날짜는 점으로, 고르기만 되는 칸은 목록 안 값만
   ceCheck(k, a, v, opts) {
     v = String(v == null ? '' : v).trim(); let err = '';
+    { const X = this.auxCheck(k, a, v, opts); if (X) { if (X.err) return X; v = X.v; } }   /* 칸 보조 키(norm · alias · posOnly · rule) = col-aux-lib */
     if (k === 'name' && !v) err = '이름은 비울 수 없습니다';
     else if (k === 'bd') { v = this.fmtBd(v); err = (this.bdInfo(v) || {}).err || ''; }
     else if (k === 'sp') { v = this.fmtPh(v); err = this.phErr(v); }
@@ -4063,6 +4064,68 @@ class Component extends DCLogic {
     };
   }
   // ●표 칸
+  // ○칸 보조
+  // ── 칸 보조 키 부품(2-1-61, 대표 261213 "부품 작업 쭉 진행") — cols[] 선언 키: norm · alias · posOnly · rule · fmt · upload ──
+  //   "입력 값 규격"을 칸 명세에 선언하면 입력창 · 붙여넣기 · 채우기가 같은 규칙으로 정리·검사(손글 ceCheck 분기 대신). 키가 없는 칸은 동작 그대로.
+  //   norm: 'digits' | 'phone' | 'bd' | 'day' | 'int' | 'num' | 'trim' | 'nospace' | 'upper' | 'lower' | (v) => v | [위 것들을 차례로]  = 저장 전 값 정리
+  //   alias: { 입력 글: 정규 값 } | { 정규 값: [입력 글…] }  = 같은 뜻 다른 글을 한 값으로(대소문자 · 앞뒤 공백 무시). norm 뒤에 적용
+  //   posOnly: true = 숫자 0 이상만(음수 막음) | 'strict' = 0보다 커야 함. 숫자 아니면 막음
+  //   rule: (값, 줄 없음 → { k, a }) => 막는 글 | '' | { re: /정규식/, msg } | { min, max, len, oneOf: […], msg }  = 칸 규칙(맨 뒤, 막으면 저장 안 함)
+  //   fmt: type:'num' 칸 = 'won' | 'cnt' | 'person' | 'num' | { unit } → numUnit(쉼표 + 단위, 표시 전용) 으로 읽음(colsWrap이 auxCols로) · 그 밖은 auxFmt(칸 이름, 값)로 보이는 글을 만듦(보기가 부름)
+  //   upload: { accept: ['pdf', …] | 'image/*', maxMB, multiple? }  = 파일 칸. auxUpload(칸 이름, (파일들, 못 쓴 개수) => …)가 filePick(입력칸 블록)을 같은 선언으로 부름. 서버로 올리기 · 저장 = 엔진 큰 일(이 부품은 고르기 · 검사까지)
+  //   여기 안 한 것: roll(역할 — 엔진에 역할 상태가 아직 없음) · via(뜻 확인 필요). 값은 읽지 않음.
+  //   부르는 곳: core colsWrap(auxCols 한 줄) · 표 칸 ceCheck(auxCheck 한 줄). 코어는 이 두 이름만 앎.
+  auxKeys() { return ['norm', 'alias', 'posOnly', 'rule', 'fmt', 'upload']; }
+  auxCol(a) { return a ? (this.COLS() || []).concat(this.SPEC().xcols || []).find((c) => c && c.name === a && this.auxKeys().some((x) => c[x] != null)) || null : null; }
+  auxNormV(n, v) { v = String(v == null ? '' : v);
+    if (Array.isArray(n)) return n.reduce((s, x) => this.auxNormV(x, s), v);
+    if (typeof n === 'function') { let o = v; try { o = n.call(this, v); } catch (e) { o = v; } return o == null ? '' : String(o); }
+    const t = v.trim();
+    switch (n) {
+      case 'trim': return t;
+      case 'nospace': return t.replace(/\s+/g, '');
+      case 'digits': return t.replace(/\D/g, '');
+      case 'int': { const m = t.replace(/[,\s]/g, '').match(/^-?\d+/); return m ? m[0] : t.replace(/[,\s]/g, ''); }
+      case 'num': { const s = t.replace(/[,\s]/g, ''); return /^-?\d*\.?\d+$/.test(s) ? String(Number(s)) : s; }
+      case 'phone': return this.fmtPh(t);
+      case 'bd': return this.fmtBd(t);
+      case 'day': return t.replace(/[-/]/g, '.');
+      case 'upper': return t.toUpperCase();
+      case 'lower': return t.toLowerCase();
+      default: return t; } }
+  auxAlias(A, v) { if (!A || typeof A !== 'object') return v; const k = String(v).trim().toLowerCase(); let o = v;
+    Object.keys(A).forEach((x) => { const w = A[x]; if (Array.isArray(w)) { if (x.toLowerCase() === k || w.some((q) => String(q).trim().toLowerCase() === k)) o = x; } else if (x.trim().toLowerCase() === k) o = w; });
+    return o; }
+  auxRuleErr(R, v, at) { if (!R) return ''; if (typeof R === 'function') { try { return R.call(this, v, at || {}) || ''; } catch (e) { return ''; } }
+    const m = R.msg || '', n = String(v).length;
+    if (R.re && !R.re.test(v)) return m || '꼴이 맞지 않습니다';
+    if (R.len != null && n !== R.len) return m || R.len + '자로 적어 주세요';
+    if (R.min != null && n < R.min) return m || R.min + '자 이상 적어 주세요';
+    if (R.max != null && n > R.max) return m || R.max + '자까지 적을 수 있습니다';
+    if (Array.isArray(R.oneOf) && R.oneOf.map(String).indexOf(v) < 0) return m || '고를 수 있는 값: ' + R.oneOf.join(' · ');
+    return ''; }
+  /* 입력 한 칸 정리 · 검사 → { v, err } | null(보조 키 없는 칸). ceCheck 맨 앞에서 부름 — 돌려준 v로 기존 분기가 이어짐 */
+  auxCheck(k, a, v, opts) { const c = this.auxCol(a); if (!c || (c.norm == null && c.alias == null && c.posOnly == null && c.rule == null)) return null;
+    v = String(v == null ? '' : v).trim(); if (c.norm != null) v = this.auxNormV(c.norm, v); if (c.alias != null) v = this.auxAlias(c.alias, v);
+    if (v === '') return { v, err: '' };
+    if (c.posOnly) { const n = Number(String(v).replace(/,/g, '')); if (isNaN(n)) return { v, err: '숫자로 적어 주세요' }; if (n < 0) return { v, err: '0 이상의 숫자만 적을 수 있습니다' }; if (c.posOnly === 'strict' && n === 0) return { v, err: '0보다 큰 숫자를 적어 주세요' }; }
+    const e = this.auxRuleErr(c.rule, v, { k, a }); return { v, err: e }; }
+  /* 보이는 글 — fmt 'won' | 'cnt' | 'person' | 'num' | 'phone' | 'bd' | 'day' | 'pct' | (값, 칸) => 글 | { unit } */
+  auxFmt(a, v) { const c = (this.COLS() || []).concat(this.SPEC().xcols || []).find((x) => x && x.name === a), f = c && c.fmt; if (!f || v == null || v === '') return v == null ? '' : String(v);
+    const n = Number(String(v).replace(/,/g, '')), cm = (x) => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    if (typeof f === 'function') { try { return String(f.call(this, v, c)); } catch (e) { return String(v); } }
+    if (f === 'phone') return this.fmtPh(v); if (f === 'bd') return this.fmtBd(v); if (f === 'day') return String(v).replace(/[-/]/g, '.');
+    if (isNaN(n)) return String(v);
+    if (f === 'pct') return (Math.abs(n) <= 1 ? Math.round(n * 100) : n) + '%';
+    const u = this.auxUnit(f); return u == null ? String(v) : cm(n) + u; }
+  auxUnit(f) { return f === 'won' ? '원' : f === 'cnt' ? '개' : f === 'person' ? '명' : f === 'num' ? '' : f && typeof f === 'object' && typeof f.unit === 'string' ? f.unit : null; }
+  /* colsWrap가 부름 — fmt 이름이 단위꼴인 숫자 칸에 numUnit(표 그리기가 이미 읽는 키)을 이어 줌. 보조 키가 없으면 같은 배열 */
+  auxCols(C) { if (!C || !C.map || !C.some((c) => c && c.fmt != null && c.type === 'num' && c.numUnit === undefined && this.auxUnit(c.fmt) != null)) return C;
+    return C.map((c) => (c && c.fmt != null && c.type === 'num' && c.numUnit === undefined && this.auxUnit(c.fmt) != null ? Object.assign({}, c, { numUnit: this.auxUnit(c.fmt) }) : c)); }
+  /* 파일 칸 — 선언한 꼴 · 크기로 파일 고르기. done(고른 파일들, 못 쓴 개수). 선언이 없으면 false */
+  auxUpload(a, done) { const c = this.auxCol(a), U = c && c.upload; if (!U || typeof this.filePick !== 'function') return false; this.filePick({ accept: U.accept, multiple: !!U.multiple, maxMB: U.maxMB }, done); return true; }
+  auxUploadTip(a) { const c = this.auxCol(a), U = c && c.upload; if (!U) return ''; const A = U.accept, t = Array.isArray(A) ? A.join(' · ') : A === 'image/*' ? '그림' : String(A || ''); return (t ? t + ' · ' : '') + (U.maxMB ? U.maxMB + 'MB까지' : '크기 제한 없음'); }
+  // ●칸 보조
   // ○차트 피드
   // ── 차트 · 기록 피드 부품 — 차트 카드/보기(chartCard · chartView · ch*) · 기록 피드(feedOf · feedOn · feedView · fdCmVals) · 체크(ck*) · 매트릭스(mxView)(대표 261212 블록 조립): 이 파일이 원본, Screens 의 이 구간은 assemble 이 만든 결과 ──
   // ── 차트 보기(보기 방식 5 = vw.mode 4, 대표 261209 "차트로 넘어가자") — 부품 C-P29 차트 카드 · 차트 설정 팝오버 그대로, 공용 표 몫은 X · Y · 나누기만 더함 ──
