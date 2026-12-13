@@ -59,5 +59,8 @@ try {
   const X2 = [mk("s1", "근무", [{ t: "근무줄" }], { top: ["운영일정"], off: true }), mk("s2", "상담", [{ t: "상담줄2" }], { top: ["운영일정", "학생일정"] })];
   const w0 = shown(X2, null, [], []), w1 = shown(X2, null, [], ["운영일정"]);
   ok(!w0.has("근무줄") && w0.has("상담줄2") && w1.has("근무줄"), "출처별 기본 off 유지(배열 꼴) · 칩 고르면 켜짐");
+  const o1 = run(Z, null, own, null, ["학원일정", "운영일정", "학생일정"]);
+  ok(same(nm(o1), ["학원일정", "운영일정", "학생일정", "일정"]), "cal.topOrder: 칩 순서 따름(적히지 않은 것은 뒤 · 지금 순서) " + JSON.stringify(nm(o1)));
+  ok(same(nm(run(Z, null, own, null, [])), ["일정", "운영일정", "학생일정", "학원일정"]), "topOrder 없음 = 지금 순서");
 } catch (e) { bad++; console.log("✗ 시험 실행 오류", e.stack.split("\n").slice(0, 4).join("\n")); }
 process.exit(bad ? 1 : 0);
