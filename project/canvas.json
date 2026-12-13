@@ -209,7 +209,7 @@
       "x": 6000,
       "y": 0
     },
-    "Shell.dc.html": {
+    "C-P03a-shell-parts.dc.html": {
       "h": 1080,
       "is_interactive": true,
       "page": "common-parts",
@@ -337,7 +337,7 @@
     "Components.dc.html",
     "C-P02-academy-parts.dc.html",
     "States.dc.html",
-    "Shell.dc.html",
+    "C-P03a-shell-parts.dc.html",
     "C-P03b-aux-parts.dc.html",
     "FormParts.dc.html",
     "Tools.dc.html",
