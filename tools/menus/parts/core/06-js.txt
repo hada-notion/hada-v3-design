@@ -461,6 +461,7 @@
       v.pG = k === 't6'; v.gOpts = [{ label: '묶음 없음', on: CF.gr.length === 0, lv: '', pick: () => this.setCfg({ gr: [] }) }].concat(AT.map((n, i) => i).filter((i) => { const c = (this.COLS() || [])[i]; return c && c.type === 'sel' && !c.noOpts && !c.noGroup; }).map((i) => { const p = CF.gr.indexOf(i), on = p >= 0; return { label: AT[i], on, lv: on ? (p + 1) + '단계' : '', pick: () => { const g = CF.gr.slice(); if (on) g.splice(p, 1); else if (g.length < 3) g.push(i); this.setCfg({ gr: g }); } }; })).map((o) => Object.assign(o, { bg: o.on ? '#F4F6FC' : 'transparent', line: o.on ? v.accent : '#CFCCC5', fill: o.on ? v.accent : '#FFFFFF' })); v.pF = k === 't1'; v.pS = k === 't2'; v.pE = k === 't3'; v.pV = k === 't4';
       v.fMode = fl.m === 0 ? '모두 만족' : '하나라도 만족'; v.cycM = () => setF((n) => { n.m = 1 - n.m; });
       v.fmClose = () => { if (this.state.fm) this.setState({ fm: null }); };
+      v.fOvY = S.fm ? 'visible' : 'auto';   /* 칸·값 고르기 목록이 열린 동안은 팝업이 목록을 안 자름(바깥 스크롤 칸이 목록 아래를 잘라 값이 안 보이던 것) */
       v.fRules = fl.rules.map((r, i) => {
         const t = this.fType(r[0]), ops = this.fOps(t), op = ops.includes(r[1]) ? r[1] : ops[0], vals = Array.isArray(r[2]) ? r[2] : (r[2] ? [r[2]] : []), fm = S.fm || '';
         const mA = fm === 'a' + i, mO = fm === 'o' + i, mV = fm === 'v' + i, two = (t === 'num' && op === '사이') || (t === 'date' && op === '기간');
