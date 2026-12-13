@@ -25,4 +25,10 @@ o = mk({ go: "없는메서드" }); R = o.calRoster(rs); ok(R.rows[0].cells[0].cu
 // calSrc_휴직
 const L = mk(null).calSrc_휴직();
 ok(L.length === 1 && L[0].who === "나" && L[0].sb === "휴직" && L[0].d0 && L[0].d1 >= L[0].d0 && ["t", "d0", "d1", "s", "e", "key", "who", "scope", "imp", "sb"].every((k) => k in L[0]), "calSrc_휴직: 휴가 출처와 같은 줄 꼴 · 휴직 직원만");
+// 휴가 색 하나: 근무표 휴가 칸 = 겹쳐 보기 휴가 출처 색(선언하면 그 짝 · 안 하면 기본 이름 짝)
+{ const p = mk({ status: ["재직", "휴직"] }); p.calLeaveL = () => [{ who: "가", kind: "연차", s: "2026.12.13", e: "2026.12.13" }]; p.calCfg = () => ({ roster: { status: ["재직", "휴직"] }, merge: [{ id: "휴가", name: "휴가", c: ["#123456", "#654321"] }] });
+  const c1 = p.calRoster(rs).rows[0].cells[0], c2 = p.calRoster(rs).rows[1].cells[0];
+  ok(c1.bg === "#123456" && c1.ink === "#654321" && c2.bg === "#123456", "휴가 · 휴직 칸 색 = merge 휴가 출처 색(한 곳)");
+  const q = mk({}); q.calLeaveL = p.calLeaveL; const d1 = q.calRoster(rs).rows[0].cells[0], pair = q.calSrcC();
+  ok(d1.bg === pair[0] && d1.ink === pair[1] && !/EADFD3/i.test(d1.bg), "출처 선언이 없으면 기본 이름 짝(calSrcC) — 갈색 손 hex 0"); }
 process.exit(bad ? 1 : 0);

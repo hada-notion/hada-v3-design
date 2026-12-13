@@ -311,7 +311,7 @@
     const j = (k) => { try { const o = JSON.parse(localStorage.getItem(k) || 'null'); return (o && o.L) || []; } catch (e) { return []; } }, DW = '일월화수목금토', f2 = (n) => (n < 10 ? '0' : '') + n, ymd = (d) => d.getFullYear() + '.' + f2(d.getMonth() + 1) + '.' + f2(d.getDate()), n0 = new Date(), T = ymd(n0);
     const pd = (t) => { const m = /^(\d{4})[.-](\d{1,2})[.-](\d{1,2})/.exec(t || ''); return m ? ymd(new Date(+m[1], +m[2] - 1, +m[3])) : ''; };
     const SHL = (() => { try { return ((JSON.parse(localStorage.getItem('hada-v3-shift') || '{}') || {}).L) || []; } catch (e) { return []; } })();
-    const RO = (this.calCfg() || {}).roster || {}, RST = Array.isArray(RO.status) && RO.status.length ? RO.status : ['재직'], LVC = ['#EADFD3', '#6B4A2B'], GO = RO.go && typeof this[RO.go] === 'function' ? RO.go : '';   /* 명세 cal.roster = { status: 읽을 직원 상태 목록(기본 ['재직']), go: 칸을 누르면 부를 엔진 메서드 이름(직원 줄, 날짜) } */
+    const RO = (this.calCfg() || {}).roster || {}, RST = Array.isArray(RO.status) && RO.status.length ? RO.status : ['재직'], LVC = (this.calSrcDefs(this.calCfg()).find((d) => d.id === '휴가') || { c: this.calSrcC() }).c, GO = RO.go && typeof this[RO.go] === 'function' ? RO.go : '';   /* 명세 cal.roster = { status: 읽을 직원 상태 목록(기본 ['재직']), go: 칸을 누르면 부를 엔진 메서드 이름(직원 줄, 날짜) } */
     const ST = j('hada-v3-staff').filter((x) => x && x.name && RST.includes(x.status)), LV = this.calLeaveL().filter((x) => pd(x.s)), days = Array.from({ length: 7 }, (_, i) => new Date(rs.getFullYear(), rs.getMonth(), rs.getDate() + i));
     const cols = days.map((d) => ({ t: DW[d.getDay()], sub: f2(d.getMonth() + 1) + '.' + f2(d.getDate()), bg: ymd(d) === T ? '⟦값:파랑-2|글자⟧' : '#FAFAF8', ink: d.getDay() === 0 ? '⟦값:빨강-7|글자⟧' : d.getDay() === 6 ? '⟦값:파랑-7.2|글자⟧' : '⟦값:회색-8|글자⟧' }));
     const rows = ST.map((x) => ({ name: x.name, role: x.role || '', cells: days.map((d) => ({ d, x })).map((q) => ({ ...q, c: ((d, x) => { const k = ymd(d), lv = LV.find((l) => l.who === x.name && pd(l.s) <= k && k <= (pd(l.e) || pd(l.s)));
@@ -372,7 +372,8 @@
     const L = this.COLS(); if (!L || !L.filter) return null; const M = this._calCfgM || (this._calCfgM = new WeakMap()); if (!M.has(L)) M.set(L, this.calCfgOf(P, L)); const b = M.get(L); if (!b || !b.dates || b.dates.length < 2) return b;
     const k = (((this.state.cfgT || {})[this.cfgKeyOf()] || {}).vw || {}).cdc; if (!k || k === b['날짜'] || !b.dates.includes(k)) return b; const o = Object.assign({}, b, { '날짜': k }); if (o['끝날'] === k) delete o['끝날']; return o; }
   calSrcDefs(C) {   /* 일정 통합 출처(명세 cal.merge = [{ id, name, c: [바탕, 글자], off, go }]) — 어댑터는 calSrc_<id>() 가 공통 줄 [{ t, d0, d1, s, e, key, who, scope, imp }]을 돌려줌. 어댑터가 없는 출처는 건너뜀 */
-    return ((C && C.merge) || []).filter((d) => d && d.id && d.name && typeof this['calSrc_' + d.id] === 'function').map((d) => Object.assign({ c: ['⟦값:회색-2|글자⟧', '⟦값:회색-7|글자⟧'] }, d)); }
+    return ((C && C.merge) || []).filter((d) => d && d.id && d.name && typeof this['calSrc_' + d.id] === 'function').map((d) => Object.assign({ c: this.calSrcC() }, d)); }
+  calSrcC() { return ['⟦값:회색-2|글자⟧', '⟦값:회색-7|글자⟧']; }   /* 겹쳐 보기 출처 기본 색 짝(이름 있는 값) — 휴가 칸(근무표)도 휴가 출처 색을 이 짝에서 읽음: 같은 '직원 휴가'가 보기마다 같은 색(대표 261213) */
   calSrcLines(d) { try { return (this['calSrc_' + d.id]() || []).filter((x) => x && x.d0); } catch (e) { return []; } }
   calSrc_학사() {   /* 학교 학사일정(저장 hada-v3-schools의 각 학교 events) — 등원 스케줄이 흔들리는 종류는 imp(먼저 · 접히지 않음) */
     let L = []; try { L = JSON.parse(localStorage.getItem('hada-v3-schools') || '[]') || []; } catch (e) { L = []; } const out = [], IMP = /시험|방학|소풍|휴무|축제|학교 행사|단축|개교기념/;
