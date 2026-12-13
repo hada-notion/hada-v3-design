@@ -85,12 +85,13 @@ for (const it of items) {
   const { draft } = require("./values/draft.cjs"), { groups } = draft(), TPL = fs.readFileSync(path.join(__dirname, "viewer-tpl.html"), "utf8");
   const root = (TPL.match(/:root\{[^}]*\}/) || [""])[0];   /* 부품 보기와 같은 색 이름(원본 한 곳 = viewer-tpl) */
   let routes = null; try { routes = JSON.parse(fs.readFileSync(path.join(__dirname, "values/routes.json"), "utf8")); } catch (e) {}
-  const VD = { groups, routes };
+  const VD = { groups, routes, skins: require("./values/skins.cjs").skins() };   /* 스킨 후보 · 검수도 그릴 때마다 다시(옵션 색 = 엔진 OPTPAL0) */
   fs.writeFileSync(path.join(OUT, "values.html"), fs.readFileSync(path.join(__dirname, "values/values-tpl.html"), "utf8").replace("/*__ROOT__*/", root).replace("__VALS__", JSON.stringify(VD).replace(/</g, "\\u003c")));
   const J = groups._기준.조사, DEC = "tools/parts/values/decide.txt — 줄 끝 ? 를 쓸/버림으로(나노로 고침)";
   items.push({ id: "V-개요", name: "값 개요 - 영역별 곳 수", src: "values.html#개요", file: "values.html", tab: "val", sub: "손으로 쓴 원본 전수 조사", about: "지금 코드(시트 뺌)에 쓰인 색·글자·굵기·간격·모서리 값을 영역별로 셈 — node tools/parts/values/survey.cjs", decide: DEC });
+  items.push({ id: "V-스킨", name: "스킨 - 학원 강조 묶음 고르기 · 후보 시안", src: "values.html#스킨", file: "values.html", tab: "val", sub: "기본 하다 + 검수 통과 후보 " + VD.skins.후보.length, about: "강조 · 연한 바탕 · 누름 · 그 위 글자를 한 묶음으로 — 고르면 단추 · 선택 · 링크 견본이 한 번에 바뀜. node tools/parts/values/skins.cjs", decide: "학원 기본으로 쓸 스킨 후보(대표) — 기본 하다 색은 옵션 '파랑'과 겹쳐 검수에 걸림" });
   for (const k of ["색", "글자", "굵기", "간격", "모서리"]) items.push({ id: "V-" + k, name: k + " - 이름 · 견본 · 쓰는 곳 · 묶음 후보", src: "values.html#" + encodeURIComponent(k), file: "values.html", tab: "val", sub: "서로 다른 값 " + J[k] + " → 이름 " + groups[k].length, about: "기둥(많이 쓰는 값)에 임시 이름 · 같은 뜻 다른 값은 묶음 후보 · 가까운 기둥 없는 값은 쓸까/버릴까 — 초안 tools/parts/values/values.json", decide: DEC });
-  items.push({ id: "V-넣는길", name: "값을 화면에 넣는 길 - A안 · B안 시험", src: "values.html#넣는길", file: "values.html", tab: "val", sub: "A안 고름(조립 때 글자로)", about: "node tools/parts/values/try-routes.cjs — A = 임시 폴더에서 rebuild 전체 바이트 비교 · B = 화면 3개 픽셀 비교", decide: "값 이름·묶음이 정해진 뒤 2단계(자기 영역 hex → 이름표)" });
+  items.push({ id: "V-넣는길", name: "값을 화면에 넣는 길 - A · B · C안 시험", src: "values.html#넣는길", file: "values.html", tab: "val", sub: "C안 고름(조립 때 글자 + 강조 묶음만 변수)", about: "node tools/parts/values/try-routes.cjs — A = 임시 폴더에서 rebuild 전체 바이트 비교 · B = 전부 CSS 변수 · C = 강조 묶음만 변수, 실행 중 스킨 바꿈 확인", decide: "값 이름·묶음이 정해진 뒤 2단계(자기 영역 hex → 이름표)" });
 }
 const html = fs.readFileSync(path.join(__dirname, "viewer-tpl.html"), "utf8").replace("__ITEMS__", JSON.stringify(items).replace(/</g, "\\u003c")).replace("__META__", JSON.stringify({ all: all.length, engine: engine.length }));
 fs.writeFileSync(path.join(OUT, "index.html"), html);

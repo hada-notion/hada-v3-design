@@ -37,6 +37,30 @@ code{font-size:12px;font-family:ui-monospace,Menlo,monospace}
 .kpi span{font-size:12px;color:var(--g)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 details summary{cursor:pointer;color:var(--a);font-size:12px}
+.skins{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.skb{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px 0 6px;border:1px solid var(--line);border-radius:8px;background:var(--card);font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.skb[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:700}
+.skb .sw{width:28px;height:28px}
+.demo{border:1px solid var(--bd);border-radius:8px;padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.demo .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.d-btn{height:36px;padding:0 16px;border:0;border-radius:8px;background:var(--강조);color:var(--그위글자);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.d-btn:hover,.d-btn.press{background:var(--누름)}
+.d-btn2{height:36px;padding:0 14px;border:1px solid var(--강조);border-radius:8px;background:var(--card);color:var(--강조);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.d-link{color:var(--강조);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.d-tabs{display:flex;gap:4px;border-bottom:1px solid var(--bd)}
+.d-tabs span{padding:8px 12px;font-size:13px;color:var(--g)}
+.d-tabs span.on{color:var(--강조);font-weight:700;box-shadow:inset 0 -2px 0 var(--강조)}
+.d-list{border:1px solid var(--bd);border-radius:8px;overflow:hidden}
+.d-list div{padding:9px 12px;font-size:13px;border-bottom:1px solid var(--bd)}
+.d-list div:last-child{border-bottom:0}
+.d-list div.on{background:var(--연한바탕);color:var(--강조);font-weight:700;box-shadow:inset 3px 0 0 var(--강조)}
+.d-ck{width:18px;height:18px;border-radius:4px;background:var(--강조);color:var(--그위글자);display:inline-flex;align-items:center;justify-content:center}
+.d-ck svg{width:12px;height:12px}
+.d-chip{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:6px;background:var(--연한바탕);color:var(--강조);font-size:12px;font-weight:700;border:1px solid var(--강조)}
+.d-opt{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:4px;font-size:12px;font-weight:600}
+.ckt{font-size:12px;color:var(--g);line-height:1.7}
+.ckt b{color:var(--ink)}
+
 </style>
 </head>
 <body>
@@ -90,6 +114,30 @@ function section(k) {
     const w = el("div", "cands"); hol.forEach((x) => { const c = cand(k, x, x.to ? "가까운 " + x.to + " " + (k === "색" ? "ΔE " + x.d : "±" + x.d) : ""); if (x.tag) { const g2 = el("span", "tag warn", x.tag); c.appendChild(g2); } w.appendChild(c); }); $r.appendChild(w);
   }
 }
+
+function skinsSec() {
+  const K = D.skins; if (!K) return;
+  const h = el("h2", "", "스킨 — 학원마다 하나 고르는 '강조' 묶음"); h.id = "스킨"; $r.appendChild(h);
+  $r.appendChild(el("p", "lead", "강조(단추 · 링크 · 선택 글자) · 연한 바탕(선택 줄 · 탭 바탕) · 누름(단추 누름/올림) · 그 위 글자, 넷을 한 묶음으로 바꿉니다. 아래에서 고르면 견본 전체가 한 번에 바뀝니다(실행 중 바꿈 — 넣는 길 C안). 후보는 자동 검수를 통과한 것만: 흰 글자 대비 4.5 이상 · 선택 줄 글자 대비 4.5 이상 · 옵션 " + K.옵션.length + "색과 ΔE 15 이상(바탕은 6) · 누름이 강조와 갈림 · 후보끼리 ΔE 20 이상. 만드는 곳 node tools/parts/values/skins.cjs"));
+  const all = [K.기본].concat(K.후보), bar = el("div", "skins"), demo = el("div", "demo"), info = el("div", "ckt");
+  const set = (sk) => { ["강조", "연한바탕", "누름", "그위글자"].forEach((k) => demo.style.setProperty("--" + k, sk[k]));
+    [...bar.children].forEach((b) => b.setAttribute("aria-pressed", b.dataset.id === sk.id)); info.innerHTML = "";
+    const c = sk.check, ln = (k, v) => { const d = el("div"); d.appendChild(el("b", "", k + " ")); d.appendChild(document.createTextNode(v)); info.appendChild(d); };
+    ln(sk.id + (sk === K.기본 ? " (기본 · 지금 코드)" : " (후보)"), "강조 " + sk.강조 + " · 연한 바탕 " + sk.연한바탕 + " · 누름 " + sk.누름 + " · 그 위 글자 " + sk.그위글자);
+    ln("대비", "흰 글자/강조 " + c.n.흰글자_강조 + " · 흰 글자/누름 " + c.n.흰글자_누름 + " · 선택 줄 글자 " + c.n.강조_on_연한바탕);
+    ln("옵션과 가장 가까움", "강조 ΔE " + c.n.옵션과_강조.d + " (" + c.n.옵션과_강조.to + ") · 누름 ΔE " + c.n.옵션과_누름.d + " · 연한 바탕 ΔE " + c.n.옵션과_연한바탕.d + " (" + c.n.옵션과_연한바탕.to + ")");
+    ln("검수", c.pass ? "통과" : "걸림 — " + c.fails.join(" / ")); };
+  all.forEach((sk) => { const b = el("button", "skb"); b.type = "button"; b.dataset.id = sk.id; const w = el("span", "sw"), i = el("i"); i.style.background = sk.강조; w.appendChild(i); b.appendChild(w); b.appendChild(document.createTextNode(sk.id + (sk === K.기본 ? " · 기본" : "") + (sk.check.pass ? "" : " ⚠"))); b.onclick = () => set(sk); bar.appendChild(b); });
+  $r.appendChild(bar);
+  const L = el("div"), R = el("div"), row = () => el("div", "row");
+  const r1 = row(); const b1 = el("button", "d-btn", "저장"); const b2 = el("button", "d-btn press", "누른 모양"); const b3 = el("button", "d-btn2", "+ 추가"); [b1, b2, b3].forEach((x) => (x.type = "button", r1.appendChild(x))); const a = el("a", "d-link", "매뉴얼에서 보기 →"); a.href = "#스킨"; r1.appendChild(a); L.appendChild(r1);
+  const tb = el("div", "d-tabs"); ["표", "카드", "캘린더"].forEach((t, i) => tb.appendChild(el("span", i === 0 ? "on" : "", t))); tb.style.marginTop = "16px"; L.appendChild(tb);
+  const r2 = row(); r2.style.marginTop = "16px"; const ck = el("span", "d-ck"); ck.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>'; r2.appendChild(ck); r2.appendChild(el("span", "", "선택됨")); r2.appendChild(el("span", "d-chip", "필터 2개")); L.appendChild(r2);
+  const li = el("div", "d-list"); ["예시학생 가", "예시학생 나", "예시학생 다"].forEach((t, i) => li.appendChild(el("div", i === 1 ? "on" : "", t))); R.appendChild(li);
+  const op = row(); op.style.marginTop = "12px"; K.옵션.forEach((o) => { const c = el("span", "d-opt", o.name); c.style.background = o.bg; c.style.color = o.ink; op.appendChild(c); }); R.appendChild(el("div", "ar", "옵션 색(스킨에서 뺌 — 바뀌지 않음):")); R.appendChild(op);
+  demo.appendChild(L); demo.appendChild(R); $r.appendChild(demo); $r.appendChild(info); info.style.marginTop = "8px";
+  set(K.기본);
+}
 function overview() {
   const h = el("h1", "", "값 — 색 · 글자 · 굵기 · 간격 · 모서리"); h.id = "개요"; $r.appendChild(h);
   $r.appendChild(el("p", "lead", "값 층 1단계 초안. 지금 코드에 손으로 쓴 값을 모두 세어 많이 쓰는 값에 임시 이름을 붙이고, 같은 뜻인데 값이 조금 다른 것을 묶음 후보로 모았습니다. 이름·묶음은 대표가 정합니다(decide.txt). 앱 화면은 아직 바꾸지 않았습니다."));
@@ -106,12 +154,13 @@ function routes() {
   const h = el("h2", "", "값을 화면에 넣는 길 — 시험 결과"); h.id = "넣는길"; $r.appendChild(h);
   const R = D.routes || {}, w = el("div", "grid2");
   const box = (title, lines) => { const b = el("div", "kpi"); b.appendChild(el("b", "", title)); lines.forEach((l) => b.appendChild(el("div", "ar", l))); return b; };
-  if (R.A) w.appendChild(box("A안 · 조립 때 글자로 (고름)", ["원본에 이름표 ⟦값:이름⟧ → 읽을 때 한 곳에서 값으로 바꿈", "시험: 원본 " + R.A.파일 + "개 파일 " + R.A.이름표 + "곳을 이름표로 바꾸고 rebuild 전체 → " + R.A.rebuild, "결과(docs/app · docs/index.html · project 화면) 바뀐 파일 " + R.A.결과_바뀐_파일.length + " · 이름표 샘 " + R.A.결과에_이름표_샘.length + " · check " + R.A.check_감싸기, "대조(바꿔 넣기 없이 check): " + R.A.대조_감싸기없이]));
+  if (R.A) w.appendChild(box("A안 · 조립 때 글자로", ["원본에 이름표 ⟦값:이름⟧ → 읽을 때 한 곳에서 값으로 바꿈", "시험: 원본 " + R.A.파일 + "개 파일 " + R.A.이름표 + "곳을 이름표로 바꾸고 rebuild 전체 → " + R.A.rebuild, "결과(docs/app · docs/index.html · project 화면) 바뀐 파일 " + R.A.결과_바뀐_파일.length + " · 이름표 샘 " + R.A.결과에_이름표_샘.length + " · check " + R.A.check_감싸기, "대조(바꿔 넣기 없이 check): " + R.A.대조_감싸기없이]));
+  if (R.C) w.appendChild(box("C안 · A + 강조 묶음만 CSS 변수 (고름)", R.C.map((x) => x.화면 + ": 강조 " + x.바꾼곳 + "곳 var · 기본 스킨 다른 픽셀 " + x.기본스킨_다른픽셀 + " · 실행 중 " + x.다른스킨 + "로 바꿈 → " + x.실행중_바꿈_픽셀 + "픽셀 바뀜 · 바이트 +" + (x.바이트.C - x.바이트.지금) + " · var가 안 먹을 수 있는 꼴 " + (x.꼴.svg속성 + x.꼴.이어붙임 + x.꼴.함수인자)).concat(["나머지 값은 A처럼 글자로 박힘 · 강조 묶음 기본값은 조립 때 :root에"])));
   if (R.B) w.appendChild(box("B안 · CSS 변수 var(--이름)", R.B.map((x) => x.화면 + ": " + x.바꾼곳 + "곳 바꿈 · 다른 픽셀 " + x.다른_픽셀 + " · 바이트 +" + (x.바이트.B - x.바이트.지금) + " · var가 안 먹을 수 있는 꼴(SVG 속성 " + x.꼴.svg속성 + " · 이어붙임 " + x.꼴.이어붙임 + " · 함수 인자 " + x.꼴.함수인자 + ")").concat(["화면 파일 바이트가 바뀌고 실행 때 변수 층이 생김"])));
   $r.appendChild(w);
-  $r.appendChild(el("p", "lead", "고른 이유: A는 결과 파일이 지금과 바이트까지 같아 '세 판 코드 동일 · 조립 때만 합침'을 그대로 지키고, JS · SVG · 캔버스 안 색까지 한 길로 덮습니다. B는 화면 파일마다 바이트가 늘고 실행 때 층이 생깁니다. 다시 시험: node tools/parts/values/try-routes.cjs"));
+  $r.appendChild(el("p", "lead", "기준: ① 결과 바이트(세 판 코드 동일 · 조립 때만 합침) ② JS · SVG 안 값까지 덮음 ③ 실행 중 스킨 바꿈. A = ①② 되고 ③ 안 됨(값이 글자로 박혀 다시 조립해야 바뀜) · B = ③ 되고 화면마다 2만 바이트 넘게 늘고 모든 값이 실행 때 층 · C = 강조 묶음 넷만 실행 때 바뀌고 나머지는 A — 고름: C(값 대부분은 조립 때 글자, 학원 스킨만 변수). 다시 시험: node tools/parts/values/try-routes.cjs"));
 }
-overview(); KINDS.forEach(section); routes();
+overview(); skinsSec(); KINDS.forEach(section); routes();
 if (location.hash) { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); }
 window.addEventListener("hashchange", () => { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); });
 </script>
