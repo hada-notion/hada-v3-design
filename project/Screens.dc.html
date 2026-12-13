@@ -2542,6 +2542,8 @@ class Component extends DCLogic {
     const ob = O.mgr ? L.filter((x) => !here(x) && on(x)).map((x) => x.br).filter((b, i, a) => a.indexOf(b) === i).sort() : []; if (ob.length) return ob.join('·') + ' 재원';
     return H.length ? '퇴원' : '신규문의'; }
   stuStKind(s) { return /^.+ 재원$/.test(String(s || '')) ? '‹관› 재원' : String(s || ''); }   /* 상태 → 종류(‹관› 재원은 관 이름이 붙어 글자가 여럿 — 색 · 탭 규칙은 종류로) */
+  STUK() { return { '재원': '진행', '‹관› 재원': '진행', '수강 예정': '대기', '신규문의': '대기', '휴원': '대기', '등록 보류': '대기', '퇴원': '끝' }; }   /* 학생 상태 → 뜻(대표 261213 확정: 진행 · 대기 · 문제 · 끝 — 문제 상태(미납 등)는 학생 상태에 아직 없음). 표시 = valStu */
+  valStu(st) { const k = this.STUK()[this.stuStKind(st)]; return k ? this.valMake('dot', st, k) : null; }   /* 학생 상태 표시 = 바탕 없는 점 + 글자(칩 아님). 표에 없는 글자는 null → 부르는 쪽이 예전 모양 */
   STUC() { return { '재원': ['#DDF1E3', '#1E6B3A'], '휴원': ['#ECE4F7', '#5B3499'], '수강 예정': ['#E1EAFB', '#2349A3'], '신규문의': ['#E1EAFB', '#2349A3'], '등록 보류': ['#FADEC9', '#8A4A0B'], '‹관› 재원': ['#D8F0EE', '#14625D'], '퇴원': ['#E3E2E0', '#5A5955'] }; }   /* 학생 상태 칩 색 [바탕, 글자] — ‹관› 재원 청록 = 부품 P16 */
   /* 학생 화면 밖에서 학생 상태 세기(홈 대시 · 관 현황 · 직원 등 — 판정은 위 stuState 하나, 여기는 저장을 모으기만): 이름 → 상태.
      학생 = 등록 줄 학생(card-lib enrAll) + 학생 표 열쇠 목록(stuIdx) + 학생 화면이 내보낸 문의 목록(hada-v3-inq) + 보류를 켠 학생. 등록 보류 = 학생 화면 저장 hold(열쇠 = 예시는 이름 · 새 학생은 nid) · 새 학생 hold · o = { br 지금 관 } — 등록 줄 관(enrAll br = 수강 줄 '관' 칸)이 다르면 이 관 재원에 안 셈(‹관› 재원은 원장 · 실장만 = 서버 status 식) */
