@@ -1,0 +1,12 @@
+{
+ "note": "학생일정 화면 소스 = 값만(명세 stusched · 일반 표 + 캘린더 합치기). 코드 문자열 없음. 조립기 tools/std/build-std.cjs · 선언된 자리 tools/menus/parts/core/options.json",
+ "spec": "stusched",
+ "title": "@title — 표준 표 페이지",
+ "menu": "@m",
+ "slots": {
+  "보조창-위": "none",
+  "보조창-아래": "none",
+  "표-일괄": "none"
+ },
+ "domain": "plain"
+}
