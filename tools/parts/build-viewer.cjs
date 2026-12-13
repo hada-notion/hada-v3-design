@@ -44,6 +44,29 @@ function diffLine(oldHtml, newHtml) {
   const n = Math.max(gone.length, added.length);
   return "지금과 글 " + n + "곳 다름 · 예: " + parts[0];
 }
+// ── 이전 판 쌓기: node build-viewer.cjs --keep "<판 이름>" (대표 261213) ──
+//   지금 project/ 원본으로 방금 그린 장 전부(최신 탭 · 바깥 장 C-P39 뺌)를 docs/parts/old-<날짜+순번>/p/ 에 보관하고 prev-sets.json에 묶음(ver · dir · sha = 지금 HEAD) 추가.
+//   같은 판을 두 번 넣지 않음: 기존 묶음 가운데 이번 장과 바이트가 모두 같은 것이 있으면 건너뜀. 장이 바뀌기 전에 한 번 돌리면 이전 탭에 쌓임.
+const KI = process.argv.indexOf("--keep");
+if (KI > 0) {
+  const ver = process.argv[KI + 1];
+  if (!ver || ver.startsWith("--")) { console.log('--keep 에는 판 이름이 필요함: --keep "12-14 ○○ 전"'); process.exit(2); }
+  const PS0 = JSON.parse(fs.readFileSync(path.join(__dirname, "prev-sets.json"), "utf8")), cur = items.filter((x) => x.tab === "new" && !x.ext);
+  const same = PS0.sets.find((st) => st.items.length >= cur.length && cur.every((x) => { const o = path.join(OUT, st.dir, path.basename(x.src)); return fs.existsSync(o) && fs.readFileSync(o).equals(fs.readFileSync(path.join(OUT, x.src))); }));
+  if (same) console.log("--keep 건너뜀 — 지금 장이 보관 판 '" + same.ver + "'(" + same.dir + ")과 바이트가 모두 같음");
+  else if (PS0.sets.some((st) => st.ver === ver)) { console.log("--keep 판 이름 '" + ver + "'이 이미 있음 — 다른 이름으로"); process.exit(2); }
+  else {
+    const ymd = new Date().toISOString().slice(2, 10).replace(/-/g, ""); let n = 1; while (fs.existsSync(path.join(OUT, "old-" + ymd + "-" + n))) n++;
+    const dir = "old-" + ymd + "-" + n + "/p", sha = cp.spawnSync("git", ["rev-parse", "--short", "HEAD"], { cwd: DEV, encoding: "utf8" }).stdout.trim();
+    fs.mkdirSync(path.join(OUT, dir), { recursive: true });
+    for (const x of cur) fs.copyFileSync(path.join(OUT, x.src), path.join(OUT, dir, path.basename(x.src)));
+    PS0.sets.push({ ver, dir, sha, items: cur.map((x) => ({ id: x.id, name: x.name, file: x.file })) });
+    const row = (i) => "    { \"id\": " + JSON.stringify(i.id) + ", \"name\": " + JSON.stringify(i.name) + ", \"file\": " + JSON.stringify(i.file) + " }";
+    const out = '{\n "_설명": ' + JSON.stringify(PS0._설명) + ',\n "sets": [\n' + PS0.sets.map((st) => '  {\n   "ver": ' + JSON.stringify(st.ver) + ',\n   "dir": ' + JSON.stringify(st.dir) + ',\n   "sha": ' + JSON.stringify(st.sha) + ',\n   "items": [\n' + st.items.map(row).join(",\n") + "\n   ]\n  }").join(",\n") + "\n ]\n}\n";
+    fs.writeFileSync(path.join(__dirname, "prev-sets.json"), out);
+    console.log("--keep '" + ver + "' → docs/parts/" + dir + " · 장 " + cur.length + "개 · sha " + sha + " · prev-sets.json 묶음 추가");
+  }
+}
 const PREV = require("./prev-sets.json");
 const byFile = new Map(items.map((x) => [x.file, x]));
 for (const set of PREV.sets) {
@@ -71,16 +94,9 @@ for (const f of fs.readdirSync(MAN).filter((f) => f.endsWith(".json")).sort()) {
 }
 const SP = require("./sheet-parts.json");
 for (const it of items) {
-  const keys = SP[it.id] || [], ids = new Set(), notes = [];
-  for (const k of keys) {
-    if (k === "*전부") all.forEach((x) => ids.add(x));
-    else if (k === "*엔진") engine.forEach((x) => ids.add(x));
-    else if (k.startsWith("=")) notes.push(k.slice(1));
-    else if (uses[k]) uses[k].forEach((x) => ids.add(x));
-    else notes.push(k + " — 출처 표에 없음");
-  }
+  const keys = SP[it.id] || [], R = require("./screen-views.cjs").resolve(keys, { all, engine, uses }), ids = R.ids, notes = R.notes;   // 키 뒤 ":cal" 등 = 그 보기 종류가 켜지는 화면만(screen-views.cjs)
   const list = all.filter((x) => ids.has(x));
-  it.uses = { parts: keys.filter((k) => !k.startsWith("=")), list, notes, scope: list.length === all.length ? "전부" : list.length && list.every((x) => engine.includes(x)) && list.length === engine.length ? "엔진" : "" };
+  it.uses = { parts: keys.filter((k) => !k.startsWith("=")), list, notes, before: R.before, scope: list.length === all.length ? "전부" : list.length && list.every((x) => engine.includes(x)) && list.length === engine.length ? "엔진" : "" };
 }
 // ── 시안 탭(대표 261213 "최신 · 이전 · 시안"): tools/parts/drafts/drafts.json 한 줄 = 시안 하나 → docs/parts/s/<파일>로 옮겨 싣음(지우지 않음, 상태 표지만)
 {
