@@ -55,7 +55,10 @@ for (const it of (man.base ? [] : order)) {
       if (!opt.domain.values.includes(man.domain)) throw new Error('domain 값이 선언에 없음: ' + man.domain);
       let bt = require('./plain-spec.cjs').block(sp, PS);
       if (man.period || man.wrap) { once(bt, opt.wrap.from, 'plain-block wrap'); bt = bt.replace(opt.wrap.from, opt.wrap.to); }   // 선언된 감싸기 자리
-      push('tools/std/plain-block.js + 명세 ' + man.spec, bt);
+      if (man.variant) { const vo = opt.variant; if (!vo) throw new Error('options.json 에 variant 선언이 없음'); if (!sp.variant || !Object.prototype.hasOwnProperty.call(sp.variant, man.variant)) throw new Error(man.spec + ': 명세 variant 에 갈래 ' + man.variant + ' 이 없음');   /* 갈래(메뉴 요청 ⑨): 선언된 세 자리 바꿈 + 갈래 부품 싣기 */
+        for (const e of vo.edits) { once(bt, e.find, 'plain-block variant'); bt = bt.replace(e.find, () => e.to.replace('{name}', JSON.stringify(man.variant))); } }
+      push('tools/std/plain-block.js + 명세 ' + man.spec + (man.variant ? ' [갈래 ' + man.variant + ']' : ''), bt);
+      if (man.variant) push('부품 ' + opt.variant.lib, '\n' + fs.readFileSync(path.join(ROOT, 'tools', opt.variant.lib), 'utf8'));
       const srcRen = (t) => { if (!man.src) return t; const to = opt.src.values[man.src]; if (!to) throw new Error('src 값이 선언에 없음: ' + man.src); return t.split(opt.src.find).join(to); };   // 선언된 원본 이름 바꿈
       if (man.inj) push('부품 ' + opt.inj.file, srcRen('\n' + require(path.join(ROOT, 'tools', opt.inj.file))(path.join(ROOT, 'project') + '/')));
       exFiles.forEach((f, i) => push('부품 ' + man.extras[i], srcRen('\n' + (f.endsWith('.cjs') ? require(f)(path.join(ROOT, 'project') + '/') : fs.readFileSync(f, 'utf8')))));

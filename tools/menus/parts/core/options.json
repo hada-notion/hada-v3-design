@@ -36,6 +36,24 @@
   "from": "  SPEC() {",
   "to": "  SPEC0() {"
  },
+ "variant": {
+  "note": "갈래(variant, 메뉴 요청 ⑨) 연결 — 매니페스트 variant(갈래 이름)가 있는 일반 표 화면만: 일반 표 블록 SPEC() 끝에서 variantSpec(명세, 이름)을 한 번 부르고(갈래가 없는 화면은 이 바꿈이 없어 글자 그대로) 갈래 부품(lib)을 싣는다. 명세 variant 칸은 화면 값 PS에서 옴.",
+  "lib": "menus/parts/variant-lib.js",
+  "edits": [
+   {
+    "find": "this._spec = (() => {",
+    "to": "this._spec = this.variantSpec((() => {"
+   },
+   {
+    "find": "  }; })())); }",
+    "to": "  }; })(), {name}))); }"
+   },
+   {
+    "find": "list: Object.assign({ pre: '', badge: () => null }, P.list || {})",
+    "to": "list: Object.assign({ pre: '', badge: () => null }, P.list || {}), variant: P.variant"
+   }
+  ]
+ },
  "extras": {
   "note": "화면 덧붙임 부품(js 조각 파일) — 데이터 블록 뒤에 줄바꿈과 함께 이어 붙음. 매니페스트 extras 에 tools/ 아래 경로로 적음. 아직 단순 js 조각만(.cjs 실행 · 주입 · 원본 이름 바꿈은 옵션으로 올린 뒤).",
   "root": "tools",
