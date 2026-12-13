@@ -41,6 +41,7 @@
   "menuLinks",
   "meta",
   "mvText",
+  "nameAv",
   "nmAuto",
   "noAdd",
   "noAll",
@@ -61,6 +62,7 @@
   "stChips",
   "stDot",
   "strip",
+  "sumTop",
   "tabs",
   "tn",
   "unit",
@@ -169,7 +171,8 @@
   "picker",
   "toHex",
   "fromHex",
-  "numUnit"
+  "numUnit",
+  "sum"
  ],
  "condChips[]": [
   "id",
