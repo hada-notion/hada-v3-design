@@ -80,9 +80,23 @@ for (const it of items) {
   const list = all.filter((x) => ids.has(x));
   it.uses = { parts: keys.filter((k) => !k.startsWith("=")), list, notes, scope: list.length === all.length ? "전부" : list.length && list.every((x) => engine.includes(x)) && list.length === engine.length ? "엔진" : "" };
 }
+// ── 값 탭(값 층 1단계 ④): 조사·초안을 그릴 때마다 다시 셈 → docs/parts/values.html 한 장, 탭 칸은 그 장의 구역
+{
+  const { draft } = require("./values/draft.cjs"), { groups } = draft(), TPL = fs.readFileSync(path.join(__dirname, "viewer-tpl.html"), "utf8");
+  const root = (TPL.match(/:root\{[^}]*\}/) || [""])[0];   /* 부품 보기와 같은 색 이름(원본 한 곳 = viewer-tpl) */
+  let routes = null; try { routes = JSON.parse(fs.readFileSync(path.join(__dirname, "values/routes.json"), "utf8")); } catch (e) {}
+  let connect = null; try { connect = JSON.parse(fs.readFileSync(path.join(__dirname, "values/connect.json"), "utf8")); } catch (e) {}
+  const VD = { groups, routes, connect, skins: require("./values/skins.cjs").skins() };   /* 스킨 후보 · 검수도 그릴 때마다 다시(옵션 색 = 엔진 OPTPAL0) */
+  fs.writeFileSync(path.join(OUT, "values.html"), fs.readFileSync(path.join(__dirname, "values/values-tpl.html"), "utf8").replace("/*__ROOT__*/", root).replace("/*__SKINLIB__*/", () => fs.readFileSync(path.join(__dirname, "values/skin-lib.js"), "utf8")).replace("__VALS__", JSON.stringify(VD).replace(/</g, "\\u003c")));
+  const J = groups._기준.조사, DEC = "tools/parts/values/decide.txt — 줄 끝 ? 를 쓸/버림으로(나노로 고침)";
+  items.push({ id: "V-개요", name: "값 개요 - 영역별 곳 수", src: "values.html#개요", file: "values.html", tab: "val", sub: "손으로 쓴 원본 전수 조사", about: "지금 코드(시트 뺌)에 쓰인 색·글자·굵기·간격·모서리 값을 영역별로 셈 — node tools/parts/values/survey.cjs", decide: DEC });
+  items.push({ id: "V-스킨", name: "스킨 - 학원 강조 묶음 고르기 · 후보 시안", src: "values.html#스킨", file: "values.html", tab: "val", sub: "하다 + 옵션 " + VD.skins.후보.length + "색 + RGB 고르기 · 이전 " + VD.skins.이전.length, about: "강조 · 연한 바탕 · 누름 · 그 위 글자를 한 묶음으로 — 고르면 단추 · 선택 · 링크 견본이 한 번에 바뀜. 후보 node tools/parts/values/skins.cjs · 계산 skin-lib.js", decide: "하다 파랑 #2F4FA8 ↔ 옵션 파랑 #2349A3(ΔE 2.8) 겹침은 decide.txt에서 대표가 정함" });
+  for (const k of ["색", "글자", "굵기", "간격", "모서리"]) items.push({ id: "V-" + k, name: k + " - 이름 · 견본 · 쓰는 곳 · 묶음 후보", src: "values.html#" + encodeURIComponent(k), file: "values.html", tab: "val", sub: "서로 다른 값 " + J[k] + " → 이름 " + groups[k].length, about: "기둥(많이 쓰는 값)에 임시 이름 · 같은 뜻 다른 값은 묶음 후보 · 가까운 기둥 없는 값은 쓸까/버릴까 — 초안 tools/parts/values/values.json", decide: DEC });
+  items.push({ id: "V-넣는길", name: "값을 화면에 넣는 길 - 대표 261213 섞은 안 · 시험 · 연결 확인", src: "values.html#넣는길", file: "values.html", tab: "val", sub: "대표 261213 섞은 안(조립 때 글자 + 강조 묶음만 변수)", about: "node tools/parts/values/try-routes.cjs — A = 임시 폴더에서 rebuild 전체 바이트 비교 · B = 전부 CSS 변수 · C = 강조 묶음만 변수, 실행 중 스킨 바꿈 확인", decide: "값 이름·묶음이 정해진 뒤 2단계(자기 영역 hex → 이름표)" });
+}
 const html = fs.readFileSync(path.join(__dirname, "viewer-tpl.html"), "utf8").replace("__ITEMS__", JSON.stringify(items).replace(/</g, "\\u003c")).replace("__META__", JSON.stringify({ all: all.length, engine: engine.length }));
 fs.writeFileSync(path.join(OUT, "index.html"), html);
 // 옛 주소 docs/parts/old/ → 한 벌 보기의 이전 탭으로
 fs.writeFileSync(path.join(OUT, "old/index.html"), '<!doctype html>\n<meta charset="utf-8">\n<title>공용 부품 보기 — 이전</title>\n<script>location.replace("../#old" + (location.hash ? ":" + location.hash.slice(1) : ""));</script>\n<p><a href="../#old">공용 부품 보기 › 이전 탭으로</a></p>\n');
-const nn = items.filter((x) => x.tab === "new").length, no = items.length - nn;
-console.log("index 최신 " + nn + " · 이전 " + no + " · 쓰는 화면 " + all.length + "개 출처 표");
+const nn = items.filter((x) => x.tab === "new").length, no = items.filter((x) => x.tab === "old").length;
+console.log("index 최신 " + nn + " · 이전 " + no + " · 값 " + items.filter((x) => x.tab === "val").length + " · 쓰는 화면 " + all.length + "개 출처 표");
