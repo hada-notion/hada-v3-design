@@ -1,5 +1,6 @@
 // 보기 방식 팝오버 — 공용 부품(대표 261213 "6묶음으로 확정, 각각 아이콘 정해서 팝오버 부품")
 //   VIEWPOP.render(입력, 값) → 팝오버 마크업 한 덩이(글). 시트 C-P43이 이 함수로 그림 — 엔진 연결은 보기 몫(다음)
+//   VIEWPOP.vals(입력, 값) → 엔진 템플릿 tpl/view-pop.html이 받을 평평한 값 { vp } (같은 모양 · 아래 vals 주석)
 //   위 줄 = 묶음(아이콘 + 글) · 아래 = 고른 묶음의 세부(둘 이상일 때만) + 그 묶음 옵션 자리
 // 입력 약속(엔진이 채워 넘김 — 판정 · 기억은 엔진 몫):
 //   groups: [{ k, show, details: [{ k, show }] , opts? }]   k = GROUPS 열쇠. show = 보임(엔진이 명세 칸으로 판정). opts = 그 묶음 옵션 자리에 넣을 마크업(없으면 빈 자리)
@@ -32,6 +33,20 @@
     return `<div role="dialog" aria-label="보기" style="width:428px;box-sizing:border-box;background:${c("회색-1")};border-radius:12px;box-shadow:0 8px 28px ${V.ca("회색-9", 0.16)},0 0 0 1px ${c("회색-2.2")};padding:14px 16px;display:flex;flex-direction:column;gap:10px">`
       + `<div style="font-size:13px;font-weight:700;color:${c("회색-9")}">보기 방식</div><div role="radiogroup" aria-label="보기 묶음" style="display:flex;gap:8px">${tops}</div>${sub}${opt}</div>`;
   }
-  const VIEWPOP = { GROUPS, render };
+  // 엔진 템플릿 꼴(tools/parts/tpl/view-pop.html) — 템플릿은 계산을 못 하므로 평평한 값 `{ vp: {…} }`을 미리 계산해 돌려줌(render와 같은 모양 · 같은 입력 약속)
+  //   입력 = render와 같음. 다른 점 하나: pick은 글(메서드 이름)이 아니라 **함수** pick(g, d) → 그 단추의 onClick 핸들러(묶음 단추는 d 없이 pick(g)). 없으면 null
+  //   값(V) = render와 같음(c · ca · icon · acc). 색은 값 이름에서 글자로, 고름 색은 var(--강조 …) 글
+  //   돌려줌: vp = { on, bg, shadow, titleInk, tops[{k,t,on,bd,bg,ink,fw,path,pick}], subOn, subLabel, subs[{k,t,on,bg,sh,ink,fw,path,pick}], optK, optBd, phOn, ph, phInk }
+  //   옵션 자리: 템플릿 안 `data-vp-opts` 칸에 엔진 조각이 sc-if 블록을 끼움(글 마크업 opts는 템플릿에 못 넣음) — 끼운 게 없으면 phOn(자리 안내 글)을 켬. 엔진은 phOn을 자기 판정으로 끌 수 있음
+  function vals(inp, V) {
+    const c = V.c, A = "var(--강조, " + V.acc.강조 + ")", AS = "var(--강조-연한바탕, " + V.acc.연한바탕 + ")";
+    const on = (inp.groups || []).filter((g) => g.show), G = (k) => GROUPS.find((x) => x.k === k), cur = inp.cur || {}, pick = typeof inp.pick === "function" ? inp.pick : null;
+    const curG = on.find((g) => g.k === cur.g) || on[0]; if (!curG) return { vp: { on: false, tops: [], subs: [] } };
+    const ds = (curG.details || []).filter((d) => d.show), curD = ds.find((d) => d.k === cur.d) || ds[0];
+    const tops = on.map((g) => { const s = g === curG; return { k: g.k, t: g.k, on: s, bd: (s ? 2 : 1) + "px solid " + (s ? A : c("회색-3")), bg: s ? AS : c("회색-1"), ink: s ? A : c("회색-8"), fw: s ? 700 : 500, path: V.icon(G(g.k).icon), pick: pick ? pick(g.k) : null }; });
+    const subs = ds.length > 1 ? ds.map((d) => { const s = d === curD, m = (G(curG.k).details || []).find((x) => x.k === d.k) || {}; return { k: d.k, t: d.k, on: s, bg: s ? AS : c("회색-1"), sh: s ? "none" : "inset 0 0 0 1px " + c("회색-2.2"), ink: s ? A : c("회색-8"), fw: s ? 700 : 500, path: V.icon(m.icon), pick: pick ? pick(curG.k, d.k) : null }; }) : [];
+    return { vp: { on: true, bg: c("회색-1"), shadow: "0 8px 28px " + V.ca("회색-9", 0.16) + ",0 0 0 1px " + c("회색-2.2"), titleInk: c("회색-9"), tops, subOn: subs.length > 0, subLabel: curG.k + " 세부", subs, optK: curG.k, optBd: c("회색-2"), phOn: !curG.opts, ph: curG.k + (curD ? " · " + curD.k : "") + " 옵션 자리", phInk: c("회색-6") } };
+  }
+  const VIEWPOP = { GROUPS, render, vals };
   if (typeof module !== "undefined" && module.exports) module.exports = VIEWPOP; else root.VIEWPOP = VIEWPOP;
 })(typeof window !== "undefined" ? window : globalThis);
