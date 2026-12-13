@@ -716,7 +716,7 @@ setInterval(()=>{ if(phHold||Date.now()<phPause||gEl.querySelector('.g-phbtn:hov
 show(cur); if(SRV) srvBoot(); else paint();
 })();
 </script>`;
-const page = `<!doctype html><html lang="ko"><head><meta charset="utf-8">${DATA_RESET}${DEMO_SEED}<title>하다 학원관리 v3 · 프로토타입</title>${helm}${css}</head><body><div id="out">${frames}</div><script>${fs.readFileSync(path.join(__dirname, "server.js"), "utf8")}</script>${gate}${MOTION}</body></html>`;
+const page = `<!doctype html><html lang="ko"><head><meta charset="utf-8">${DATA_RESET}${DEMO_SEED}<title>하다 학원관리 v3 · 프로토타입</title>${helm}${css}</head><body><div id="out">${frames}</div><script>${fs.readFileSync(path.join(__dirname, "server.js"), "utf8")}</script><script>${fs.readFileSync(path.join(__dirname, "mode.js"), "utf8")}</script>${gate}${MOTION}</body></html>`;
 fs.writeFileSync(OUT, page); console.log("ok", page.length, SCREENS.map(([id]) => id).join(","));
 // 모바일 1차(과제 261208-v3모바일1차): 좁은 폭(767 이하)에서만 하단 탭 층을 덧붙임 — 데스크톱 화면은 그대로(tools/mobile.cjs · mobile.js · mobile.css)
 require("./mobile.cjs")(OUT, MENU21);
