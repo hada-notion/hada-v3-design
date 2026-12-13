@@ -341,7 +341,7 @@
   };
 
   /* ── 메뉴 — PC 사이드 메뉴와 같은 순서·이름. 폰에 있는 화면은 그 탭으로, 나머지는 PC 안내 ── */
-  const MOB = { '홈/오늘 수업': ['tab', 'today'], '수업/출결': ['tab', 'cls'], '수업/수업': ['tab', 'cls'], '수업/보강': ['tab', 'mk'], '학생/학생현황': ['tab', 'stu'], '보고안내/발송 기록': ['alim'] };   /* 메뉴 이름 = 지금 메뉴(p21-menu.json) */
+  const MOB = { '홈/오늘 수업': ['tab', 'today'], '수업/출결': ['tab', 'cls'], '수업/수업일정': ['tab', 'cls'], '수업/보강': ['tab', 'mk'], '학생/학생현황': ['tab', 'stu'], '보고안내/발송 기록': ['alim'] };   /* 메뉴 이름 = 지금 메뉴(p21-menu.json) */
   VIEWS.menu = function () {
     const H = need(['dash']); if (!H) return { title: '메뉴', body: SKEL };   /* 칸 보이기 · 순서는 화면 틀(PC 레일)에서 — 설정 › 메뉴 숨김 · 순서 그대로 */
     let G = {}; try { G = JSON.parse(localStorage.getItem('hada-v3-app') || '{}') || {}; } catch (e) {}
