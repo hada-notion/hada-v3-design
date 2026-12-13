@@ -1,0 +1,10 @@
+[
+ {
+  "id": "261213-store-derive-test",
+  "이름": "저장(store) · 계산 칸(derive) · 상태 규칙(status) 시험 캡처",
+  "날짜": "2026-12-13",
+  "누가": "2-1-35 store-derive",
+  "상태": "시안",
+  "메모": "일정(cal) ?srv=0 복사본에 임시 store · status.byDate · cols[].derive. 캡처 261213-derive-status.png · 261213-store-undo.png. 메뉴 파일 안 건드림"
+ }
+]

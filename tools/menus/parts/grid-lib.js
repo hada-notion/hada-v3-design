@@ -670,4 +670,75 @@
       window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
     };
   }
+  // ── 저장 선언 store · 상태 규칙 derive / status (2-1-35, 대표 261213 "부품에 집중") — 규격 = 장 C-P46 ──
+  /* 명세 store = { key, wrap?, seed?, undoKey?, readAlso?, mask?, srv? } — 화면 몫 저장(localStorage 줄 배열) 한 길. 명세 rows: () => this.stoRows() 한 줄로 읽고,
+     알림(notice)은 noticeHook이 없는 화면이면 자동으로 stoNotice를 거쳐 휴지통 · 복제 · 고침 · 추가 대기분을 저장에 옮기고 되돌리기 꾸러미(undoKey)에 바뀌기 전 목록을 실음.
+     key = 저장 열쇠(글) · wrap = 저장이 { L: […] } 꼴이면 'L'(다른 칸은 그대로 둠) · seed = 열쇠가 비었을 때 처음 채울 예시 줄(배열 | 함수) — 서버(?srv=1)에서는 안 씀
+     undoKey = 되돌리기 꾸러미 열쇠 '__' + 두 글자 · readAlso = 열쇠가 비었을 때 한 번 이어받을 옛 열쇠 글 배열 | 줄 배열을 돌려주는 함수(그 뒤엔 새 열쇠만 읽음)
+     mask = 읽을 때 가림 — { fields: ['칸', …], roles: ['강사', …], keep: 4 }(그 역할이면 글 끝 keep자만 남기고 *로) | (줄, 맥락) => 줄. 저장은 원본 그대로
+     srv = { row: (서버 줄, 맥락, i) => 줄, slice?, watch?, ro?: '글' } — 서버 모드(srvOn)면 서버 보기에서 읽은 줄을 줄 모양으로 바꿔 씀(저장 · 예시 안 읽음). 읽기 전용 이유 글 ro는 명세 perm: this.stoPerm()
+     저장 줄 = 표 줄 모양 그대로(칸 이름은 줄 칸 — 계산 값은 cols[].derive · status가 맡음). 줄 열쇠 = nid | k0 | id */
+  stoSpec() { const P = this.SPEC(); return (P && P.store) || null; }
+  stoRole() { try { if (typeof this.role === 'function') return String(this.role() || ''); return (localStorage.getItem('hada-v3-role') || '').trim() || '원장'; } catch (e) { return '원장'; } }
+  stoDate(v) { const m = /(\d{4})\D(\d{1,2})\D(\d{1,2})/.exec(String(v == null ? '' : v)); return m ? m[1] + '-' + String(+m[2]).padStart(2, '0') + '-' + String(+m[3]).padStart(2, '0') : ''; }   /* 2026.12.9 · 2026-12-09 · 2026-12-09T10:00 → 2026-12-09(못 읽으면 빈 글) */
+  stoCtx() { return { today: this.today(), role: this.stoRole(), date: (v) => this.stoDate(v), days: (a, b) => { const p = (v) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(this.stoDate(v)); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000 : null; }, x = p(a), y = p(b); return x == null || y == null ? null : Math.round(y - x); }, ls: (k) => { try { const a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }, scr: (id) => this.scrRows(id), rows: () => this.rows(this.state.stab || 0) }; }
+  stoKey(x) { return String((x && (x.nid || x.k0 || x.id)) || ''); }
+  stoRow(x, i) { return x && (x.nid || x.k0) ? x : Object.assign({}, x, { k0: String(x && x.id != null ? x.id : 'i' + i) }); }
+  stoParse(t, W) { let v = null; try { v = JSON.parse(t); } catch (e) { return null; } if (W) v = v && v[W]; return Array.isArray(v) ? v : null; }
+  stoL(S) {
+    S = S || this.stoSpec(); if (!S || !S.key) return [];
+    let t = null; try { t = localStorage.getItem(S.key); } catch (e) { t = null; }
+    if (t != null) return this.stoParse(t, S.wrap) || [];
+    let L = null; const RA = typeof S.readAlso === 'function' ? S.readAlso.call(this) : S.readAlso;   /* 열쇠가 비었음 → 옛 열쇠 한 번 이어받기 → 없으면 예시 */
+    if (Array.isArray(RA) && RA.length && typeof RA[0] === 'object') L = RA.slice(); else [].concat(RA || []).forEach((k) => { if (!L && typeof k === 'string') { let u = null; try { u = localStorage.getItem(k); } catch (e) { u = null; } const g = u == null ? null : this.stoParse(u, S.wrap); if (g && g.length) L = g.slice(); } });
+    if (!L) { const s = typeof S.seed === 'function' ? S.seed.call(this) : S.seed; L = Array.isArray(s) ? JSON.parse(JSON.stringify(s)) : []; }
+    this.stoSave(L, S); return L;
+  }
+  stoSave(L, S) { S = S || this.stoSpec(); if (!S || !S.key) return false; try { let o = L; if (S.wrap) { try { o = JSON.parse(localStorage.getItem(S.key) || '{}') || {}; } catch (e) { o = {}; } if (Array.isArray(o) || typeof o !== 'object') o = {}; o[S.wrap] = L; } localStorage.setItem(S.key, JSON.stringify(o)); } catch (e) { return false; } return true; }
+  stoMask(r, M) {
+    if (!M) return r; const T = this.stoCtx(); if (typeof M === 'function') return M.call(this, r, T) || r;
+    if (M.roles && M.roles.indexOf(T.role) < 0) return r;
+    const keep = M.keep == null ? 4 : +M.keep, o = Object.assign({}, r); (M.fields || []).forEach((k) => { const v = o[k]; if (v == null || v === '') return; const s = String(v), n = (s.match(/[0-9A-Za-z가-힣]/g) || []).length; let i = 0; o[k] = s.replace(/[0-9A-Za-z가-힣]/g, (c) => (++i > n - keep ? c : '*')); });
+    return o;
+  }
+  stoSrv(S) { S = S || this.stoSpec(); return !!(S && S.srv && typeof this.srvOn === 'function' && this.srvOn()); }
+  stoPerm() { const S = this.stoSpec(); if (!this.stoSrv(S)) return undefined; const why = S.srv.ro || '서버에 연결된 화면은 아직 읽기만 합니다', f = { v: '불가', why, go: null }; return { make: f, edit: f, trash: f }; }   /* 명세 perm: this.stoPerm() — 서버 모드에서만 읽기 전용(서버 32판 perm 꼴 그대로) */
+  stoMerge(S) {   /* 저장 줄 + 아직 저장에 안 옮긴 대기분(추가 · 복제 · 고침 · 지움) — 마스크 전 */
+    const X = this.state.lx || {}, del = X.del || {}, ED = X.ed || {};
+    let D = this.stoL(S).map((x, i) => this.stoRow(x, i)); (X.add || []).forEach((a) => D.push(Object.assign({}, a))); this.dupFix(D, X);
+    return D.filter((r) => !this.isDel(r, del)).map((r) => { const o = ED[this.rowKey(r)]; return o ? Object.assign({}, r, o) : r; });
+  }
+  stoRows() {
+    const S = this.stoSpec(); if (!S) return [];
+    if (this.stoSrv(S)) { const T = this.stoCtx(); return this.srvRows0().map((x, i) => S.srv.row.call(this, x, T, i)).filter(Boolean).map((r) => this.stoMask(r, S.mask)); }
+    const U = S.undoKey ? this.undoTake(S.undoKey) : null; if (U) this.stoSave(U, S);   /* 되돌린 꾸러미 = 저장 전 목록을 그대로 다시 씀 */
+    const D = this.stoMerge(S); return S.mask ? D.map((r) => this.stoMask(r, S.mask)) : D;
+  }
+  stoFlush(S) {   /* 대기분을 저장으로 옮김 → 바뀌기 전 목록(없으면 null). 작성 중(draft) 줄은 대기에 남김 */
+    S = S || this.stoSpec(); if (!S || this.stoSrv(S)) return null;
+    const X = this.state.lx || {}, add = X.add || [], dup = X.dup || [], del = X.del || {}, ED = X.ed || {};
+    if (!add.length && !dup.length && !Object.keys(del).length && !Object.keys(ED).length) return null;
+    const L0 = this.stoL(S); let D = L0.map((x, i) => this.stoRow(x, i)); add.forEach((a) => D.push(Object.assign({}, a))); this.dupFix(D, X);
+    const out = [], keepAdd = [], keepEd = {}, seen = {}, now = Date.now().toString(36); let seq = 0;
+    D.forEach((r) => { const k = this.rowKey(r); seen[k] = 1; if (this.isDel(r, del)) return; const o = ED[k]; let x = o ? Object.assign({}, r, o) : r;
+      if (r.draft) { keepAdd.push(r); if (o) keepEd[k] = o; return; }
+      if (String(r.k0 || '').indexOf('dup:') === 0) { const id = 'n-' + now + '-' + (++seq); x = Object.assign({}, x); delete x.k0; x.nid = id; if ('id' in x) x.id = id; }
+      out.push(x); });
+    Object.keys(ED).forEach((k) => { if (!seen[k]) keepEd[k] = ED[k]; });
+    this.stoSave(out, S); this.state.lx = Object.assign({}, X, { add: keepAdd, dup: [], del: {}, ed: keepEd }); return L0;
+  }
+  stoNotice(t, undo) { const S = this.stoSpec(); if (!S || !S.undoKey) return null; return this.undoPut(undo, S.undoKey, this.stoFlush(S)); }   /* core notice가 noticeHook 없는 화면에서 부름 */
+  stoPut(L, t, after) { const S = this.stoSpec(); if (!S) return; const before = this.undoPut(JSON.parse(JSON.stringify(this.state.lx || {})), S.undoKey || '__st', this.stoL(S)); this.stoSave(L, S); this.setState(Object.assign({ stoRev: (this.state.stoRev || 0) + 1 }, after || {})); this.notice(t, before ? before.undo : null); }   /* 화면이 저장을 바로 바꿀 때: 바뀌기 전 목록을 꾸러미에 싣고 알림 */
+  /* 칸 계산 derive(cols[].derive) — 칸 명세에 get이 없고 derive: (줄, 맥락) => 값이면 get으로 만들고(오류 = 빈 글) 읽기 전용(ro)으로. 맥락 = stoCtx() { today · role · date(글) · days(a, b) · ls(열쇠) · scr(메뉴 id) · rows() } */
+  drvCols(C) { if (!C || !C.forEach) return C; C.forEach((c) => { if (c && typeof c.derive === 'function' && !c.get) { const f = c.derive; c.get = (r) => { let v; try { v = f.call(this, r, this.stoCtx()); } catch (e) { v = ''; } return v == null ? '' : v; }; if (c.ro === undefined) c.ro = true; } }); return C; }
+  /* 상태 규칙 status(명세 맨 위): byDate = { from, to?, single?, before, during, after, none? } — 날짜로 줄 status를 정함(from > 오늘 = before · 끝 < 오늘 = after · 그 밖 during, 끝 = to, 없고 single이면 from, 둘 다 비면 none ?? during)
+     map = { from?: '칸' | 줄=>값(기본 status), to: { 원래값: 화면 값 }, other?: 글 } — 값 이름 바꾸기(서버 값 → 화면 값). byDate 뒤에 map. 규칙이 없는 화면은 줄 그대로 */
+  stApply(R) {
+    const P = this.SPEC(), st = P && P.status; if (!st || !R || !R.map || !(st.byDate || st.map)) return R;
+    const B = st.byDate, M = st.map, T = this.today(), get = (r, f) => { if (typeof f === 'function') { try { return f.call(this, r); } catch (e) { return ''; } } if (r[f] != null) return r[f]; try { return this.attrText ? this.attrText(r, f) : ''; } catch (e) { return ''; } };
+    return R.map((r) => { if (!r || r.draft) return r; let s = r.status;
+      if (B) { const a = this.stoDate(get(r, B.from)), b = B.to ? this.stoDate(get(r, B.to)) : '', e = b || (B.single ? a : ''); s = a && a > T ? B.before : (e && e < T ? B.after : (!a && !b && B.none != null ? B.none : B.during)); }
+      if (M) { const v = M.from ? get(r, M.from) : s; s = Object.prototype.hasOwnProperty.call(M.to || {}, v) ? M.to[v] : (M.other != null ? M.other : v); }
+      return s === r.status ? r : Object.assign({}, r, { status: s }); });
+  }
   // ●표 칸
