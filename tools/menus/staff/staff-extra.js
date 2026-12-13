@@ -24,6 +24,9 @@
 
   // ── 직원 대시보드(기획서 10-직원 1-1 · 대표 261211): 탭 = 대시보드 · 직원(표, 상태는 칩). 원천 staff = 표 줄 + 오늘 근무 · 휴가 판정, leaveNow = 승인 휴가(저장 hada-v3-leave, 휴가 화면이 남김) ──
   //   주간 근무표 카드는 공용 캘린더 '직원 × 요일 근무표'가 생기기 전까지 임시 목록(근무 요일 · 시각 글). 범위 scope는 쓰지 않음(직원 대시보드는 원장 · 실장 몫, 강사는 권한 쪽에서 메뉴 자체가 막힘)
+  staffGoTo(o) { o = o || {}; const T = this.TL ? this.TL() : [], ti = (T.find((x) => x[0] === '직원') || [])[1]; const find = () => this.rows().findIndex((x) => (o.key && this.sk(x) === o.key) || (o.name && x.name === o.name));   /* staffOpenGo(core 04) 받는 쪽: 직원 표 → 그 줄 → 보조창 → 탭 이름(없으면 첫 탭) */
+    if (ti != null && this.state.stab !== ti) this.setState({ stab: ti }); let i = find(); if (i < 0) { const SC = this.SPEC().stChips; if (SC) { const S = Object.assign({}, this.state.scOn || {}); S[this.keyOf()] = (SC.vals || []).slice(); this.setState({ scOn: S }); i = find(); } } if (i < 0) { this.notice((o.name || '직원') + ' 줄을 찾지 못했습니다'); return; }
+    this.setState({ row: i, aside: true, none: false, dtab: 0, ie: null, ed: null, dtabL: o.tab || undefined }); }
   stDays() { return '일월화수목금토'; }
   stLv() { return this.calLeaveL ? this.calLeaveL().map((x) => Object.assign({ st: '승인' }, x)) : []; }   /* 승인된 휴가 = 캘린더 calLeaveL 하나(휴가 화면 저장, mv → ed → 원래) — 미러 hada-v3-leave 안 씀 */
   stOnLeave(who, d) { const dd = (x) => { const m = String(x || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3]).getTime() : null; }, t = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
