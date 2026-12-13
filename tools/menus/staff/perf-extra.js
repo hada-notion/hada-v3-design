@@ -2,7 +2,7 @@
   //   왼쪽 = 강사 목록(이름순, 숫자 없음) · 오른쪽 = 줄을 누르면 보조창에 그 강사 카드(묶음 7개) · 위 기간 머리(‹ 달 ›)가 기간 · 추이 탭은 학생 수 · 매출 월별 선(6개월)
   //   순위 · 정렬 · 좋음/나쁨 색 없음 — 상태 색은 '챙길 것'(미납)만. 각 숫자 옆 회색 글 = 그 사람 지난 기간 값(보조 글).
   tpPeriod() { return this.tsMonthP(this.pmCur()); }
-  tpScope() { return this.meScope('teacher_stats.view'); }   /* 판단 한 곳 = me-extra.cjs meScope(모두 · 자기 것만 · 없음) */
+  tpScope() { return this.meScope('teacher_stats_view', 'teacher_stats_own'); }   /* 판단 한 곳 = me-extra.cjs meScope(모두 · 자기 것만 · 없음) */
   tpTeachers() { const sc = this.tpScope(), me = this.meName(); return sc === '모두' ? this.tsTeachers() : sc === '자기 것만' ? this.tsTeachers().filter((t) => t.name === me) : []; }
   srcData0() { const P = this.pmCur(); return this.tpTeachers().map((t) => ({ k0: t.id, name: t.name, status: '강사', f: { '과목': t.subj || '', '담당 반': this.clsOfTch(t.name).join(' · ') || '—', '달': P } })); }
   tpBlocks(r, c) { return this.tpCard(r.name, this.tpPeriod(), c); }

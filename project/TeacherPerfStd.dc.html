@@ -5550,9 +5550,9 @@ class Component extends DCLogic {
   meCan(key) { const S = this.meSrv(); if (!S) return true; const A = this.meAcc(); if (!A) return key === 'purge' ? this.meBoss() : false;
     if (A.admin) return true; if (A.actions && typeof A.actions === 'object') return Object.values(A.actions).some((l) => Array.isArray(l) && l.includes(key));
     return key === 'purge' && this.meBoss(); }   /* legacy: 영구 삭제 = 직책 원장(서버 design access.purge) */
-  meScope(key) { const S = this.meSrv(); const L = ['모두', '자기 것만', '없음'];   /* 세 값 권한(강사 성과 보기 등) 한 곳: 서버 = 행동 키 key(모두) · key + '_own'(자기 것만) / 시제품 = 원장 모두 · 그 밖 설정 › 권한 표 'key|강사'(기본 없음) */
-    if (S) return this.meCan(key) ? '모두' : this.meCan(key + '_own') ? '자기 것만' : '없음';
-    let r = '원장', v = ''; try { r = window.hadaRole ? window.hadaRole.role() : '원장'; if (r !== '원장') v = (JSON.parse(localStorage.getItem('hada-v3-perm') || '{}') || {})[key + '|강사']; } catch (e) { /* 기본 */ }
+  meScope(key, own) { const S = this.meSrv(); const L = ['모두', '자기 것만', '없음'];   /* 세 값 권한(강사 성과 보기 등) 한 곳: 서버 = 행동 키 key(모두) · own(자기 것만, 없으면 key + '_own') / 시제품 = 원장 모두 · 그 밖 설정 › 권한 표 'key|강사'(기본 없음) */
+    if (S) return this.meCan(key) ? '모두' : this.meCan(own || key + '_own') ? '자기 것만' : '없음';
+    let r = '원장', v = ''; try { r = window.hadaRole ? window.hadaRole.role() : '원장'; if (r !== '원장') v = (() => { const m = JSON.parse(localStorage.getItem('hada-v3-perm') || '{}') || {}; return m[key + '|강사'] !== undefined ? m[key + '|강사'] : m[key.replace(/_view$/, '.view') + '|강사']; })();   /* 옛 키(teacher_stats.view|강사)도 읽음 */ } catch (e) { /* 기본 */ }
     return r === '원장' ? '모두' : L.includes(v) ? v : '없음'; }
   meGrant(proto) { const S = this.meSrv(); if (!S) { const o = {}; (proto || []).forEach((id) => { o[id] = ['실장', '강사', '조교']; }); return o; }
     const A = this.meAcc(), G = A && A.grant && typeof A.grant === 'object' ? A.grant : {}, o = {};
@@ -5614,7 +5614,7 @@ class Component extends DCLogic {
   //   왼쪽 = 강사 목록(이름순, 숫자 없음) · 오른쪽 = 줄을 누르면 보조창에 그 강사 카드(묶음 7개) · 위 기간 머리(‹ 달 ›)가 기간 · 추이 탭은 학생 수 · 매출 월별 선(6개월)
   //   순위 · 정렬 · 좋음/나쁨 색 없음 — 상태 색은 '챙길 것'(미납)만. 각 숫자 옆 회색 글 = 그 사람 지난 기간 값(보조 글).
   tpPeriod() { return this.tsMonthP(this.pmCur()); }
-  tpScope() { return this.meScope('teacher_stats.view'); }   /* 판단 한 곳 = me-extra.cjs meScope(모두 · 자기 것만 · 없음) */
+  tpScope() { return this.meScope('teacher_stats_view', 'teacher_stats_own'); }   /* 판단 한 곳 = me-extra.cjs meScope(모두 · 자기 것만 · 없음) */
   tpTeachers() { const sc = this.tpScope(), me = this.meName(); return sc === '모두' ? this.tsTeachers() : sc === '자기 것만' ? this.tsTeachers().filter((t) => t.name === me) : []; }
   srcData0() { const P = this.pmCur(); return this.tpTeachers().map((t) => ({ k0: t.id, name: t.name, status: '강사', f: { '과목': t.subj || '', '담당 반': this.clsOfTch(t.name).join(' · ') || '—', '달': P } })); }
   tpBlocks(r, c) { return this.tpCard(r.name, this.tpPeriod(), c); }

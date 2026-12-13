@@ -40,9 +40,9 @@ module.exports = () => {
     this.pmMENU().forEach(([g, items]) => { const vals = items.map((n) => lv(g, n)), same = vals.every((x) => x === vals[0]);
       mk('g|' + g, g + ' 전체', '역할 권한', { '묶음': g, '원장 권한': '수정', '강사 권한': same ? LV[vals[0]] : '섞여 있음' }, { pmG: g, pmKeys: items.map((n) => g + '|' + n), pmLv: same ? vals[0] : -1 });
       items.forEach((n) => mk('m|' + g + '|' + n, n, '역할 권한', { '묶음': g, '원장 권한': '수정', '강사 권한': LV[lv(g, n)] }, { pmKeys: [g + '|' + n], pmLv: lv(g, n) }));
-      if (g === '직원') mk('p|teacher_stats.view', '강사 성과 보기', '역할 권한', { '묶음': '직원', '원장 권한': '모두', '강사 권한': this.pmPv() }, { pmP: 'teacher_stats.view', pmKeys: ['teacher_stats.view|강사'], pmLv: 0 });   /* 세 값 칸(모두 · 자기 것만 · 없음, 강사 성과 보기 — 서버 키 teacher_stats.view · _own), 원장 = 모두 · 그 밖 기본 없음 */ });
+      if (g === '직원') mk('p|teacher_stats_view', '강사 성과 보기', '역할 권한', { '묶음': '직원', '원장 권한': '모두', '강사 권한': this.pmPv() }, { pmP: 'teacher_stats_view', pmKeys: ['teacher_stats_view|강사'], pmLv: 0 });   /* 세 값 칸(모두 · 자기 것만 · 없음, 강사 성과 보기 — 서버 키 teacher_stats_view · teacher_stats_own), 원장 = 모두 · 그 밖 기본 없음 */ });
     return out; }
-  pmPv() { const v = this.pmPerm()['teacher_stats.view|강사']; return ['모두', '자기 것만', '없음'].includes(v) ? v : '없음'; }
+  pmPv() { const P = this.pmPerm(), v = P['teacher_stats_view|강사'] !== undefined ? P['teacher_stats_view|강사'] : P['teacher_stats.view|강사'];   /* 옛 키도 읽음 */ return ['모두', '자기 것만', '없음'].includes(v) ? v : '없음'; }
   SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(), self = this;
     Object.defineProperty(s, 'perm', { configurable: true, enumerable: true, get() { const tab0 = (self.tabK ? self.tabK(self.state.stab || 0) : 0) === 0, why = tab0 ? '관리자 · 원장만 직원을 초대합니다' : '역할 권한 줄은 메뉴에서 정해집니다 — 강사 권한 칸에서 고릅니다';
       return { make: tab0 && self.pmInv() ? { v: '가능' } : { v: '불가', why }, edit: tab0 ? { v: '불가', why: '직원 줄은 초대 · 취소로만 바꿉니다' } : { v: '가능' }, trash: { v: '불가', why: '여기서는 삭제하지 않습니다 — 초대는 [초대 취소]' }, trashKind: 'none' }; } });
