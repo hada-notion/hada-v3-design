@@ -42,7 +42,7 @@
     const sOf = (r) => { const t = AT(r, G.s); return t === '' || t == null ? EMP : String(t); };
     const yOk = (r) => { const t = AT(r, G.y); return t !== '' && t != null && t !== '숨김'; };   /* 숨김 · 빈 값은 합계 · 평균에서 빠짐 */
     if (VW.gk === 'kpi' && !CD.fix && !CD.custom && !CD.csrc && this.chKpiOn()) {   /* 요약 · 숫자 카드(대표 261213): 같은 줄 묶음의 개수 + 숫자 칸마다 합계(퍼센트 칸은 평균) — 현황 숫자 카드(card-num)와 같은 모양 */
-      const K = G.K, mk = (id, t, v, u, d) => Object.assign({ id: cid + '-' + id, cs: '', numOn: true, numOff: false, nT: t, nV: v, nU: u, nD: d || '', nDc: '#6B6962', nInk: '#1F1E1B', nCur: 'default', nPick: () => {}, nGear: false, nOpen: false, chGearOn: false, chPop: false, chIsCol: false, chIsH: false, chIsP: false, chNone: false }, this.numFit(v, u, false));
+      const K = G.K, mk = (id, t, v, u, d) => Object.assign(this.numFace(cid + '-' + id, '', this.numCalc({ t, u, now: () => v, sub: d || '' }, null, { id: cid + '-' + id }, {}, { unit: u }), false), { chGearOn: false, chPop: false, chIsCol: false, chIsH: false, chIsP: false, chNone: false });
       const L = [mk('n', P.noun + ' 수', fmtN(rows.length), unit, (ctx && ctx.tabL) || '')];
       K.ys.forEach((n, i) => { const M = rows.filter((r) => { const t = AT(r, n); return t !== '' && t != null && t !== '숨김'; }), sm = M.reduce((a, r) => a + NV(r, n), 0), rt = K.ratio(n); L.push(mk('y' + i, n + (rt ? ' 평균' : ' 합계'), fmtN(rt ? (M.length ? sm / M.length : 0) : sm), rt ? '%' : '', M.length + unit + ' 기준')); });
       return Object.assign(out, { _kpi: L, chNone: false });
