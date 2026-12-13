@@ -2993,6 +2993,22 @@ class Component extends DCLogic {
     v.titleIcPick = (e) => { if (!can) return; const b = e && e.currentTarget && e.currentTarget.getBoundingClientRect ? e.currentTarget.getBoundingClientRect() : { left: 200, bottom: 100 }; this.setState({ icoP: { key: '__menu', x: Math.round(b.left), y: Math.round(b.bottom + 8) } }); }; }
   // ▲틀:코드
 
+  /* 공유 화면 + 칸별 차이(2-2-17, 대표 261213 "부품 집중"): 한 화면을 메뉴 칸 여럿이 나눠 쓸 때, 명세 slots = { '<메뉴 칸 이름>': { tabs | tab | cols | filter | title … } }를 기본 명세 위에 얹음.
+     칸 이름 = 틀 메뉴(_frMenu)의 지금 칸 이름(또는 'rs,ss' 글자) — 화면 · 메뉴 id로 가르는 줄 없음. 얹는 규칙 = 있으면 덮고 없으면 그대로(slots가 없거나 지금 칸 선언이 없으면 B 그대로). 칸마다 처음 탭으로 돌아가려고 칸이 바뀌면 stab 0. */
+  slotName() { const st = this.state || {}, M = this._frMenu || [], g = M[st.rs], u = g && g[1] && g[1][st.ss]; return u ? u[0] : ''; }
+  slotSpec(B) { const SL = B && B.slots; if (!SL) return B; const st = this.state || {}, k = st.rs + ',' + st.ss, nm = this.slotName(), D = SL[nm] || SL[k]; if (this._slk !== undefined && this._slk !== k && st.stab) st.stab = 0; this._slk = k;
+    if (!D) return B; const C = this._slc; if (C && C.b === B && C.k === k) return C.r;
+    const all = (B.cols || []).concat(B.xcols || []), nameC = (n) => all.find((c) => c.name === n), F = D.filter || {}, R = Object.assign({}, B);
+    let T = (B.tabs || []).slice(); const pick = D.tabs || (D.tab != null ? [D.tab] : null);
+    if (pick) T = pick.map((x) => { const f = (n) => T.find((t) => t.label === n || t.status === n); if (typeof x !== 'object') return f(x); if (x.tab == null) return x; const b = f(x.tab), o = Object.assign({}, x); delete o.tab; return b ? Object.assign({}, b, o) : null; }).filter(Boolean);   /* tabs: 이름 목록(적은 순서대로) · { tab: 기본 탭 이름, label: '새 이름', … }(그 탭 위에 덮음) · 완성 탭 객체 — 없는 이름은 무시 */
+    if (D.cols) { const by = Array.isArray(D.cols) ? null : D.cols, set = (t) => { const L = by ? by[t.label] || by[t.status] : D.cols; return L ? Object.assign({}, t, { cols: L.map((n) => (typeof n === 'object' ? n : nameC(n))).filter(Boolean) }) : t; }; T = T.map(set); }   /* cols: 열 이름 목록(모든 탭) 또는 { 탭 이름: [열 이름] }(기존 tabCols 꼴) — 열은 기본 명세 cols · xcols에서 이름으로 찾음 */
+    R.tabs = T;
+    ['stChips', 'condChips', 'group', 'groupDays'].forEach((q) => { if (F[q] !== undefined) R[q] = F[q]; });   /* filter: 기존 필터 칸 꼴 그대로(stChips · condChips · group · groupDays) */
+    ['view', 'noAll', 'noAdd', 'feed', 'cal', 'menuLinks', 'chartTab', 'chartNote'].forEach((q) => { if (D[q] !== undefined) R[q] = D[q]; });
+    if (D.dash === false) { R.dash = undefined; R.chartTab = undefined; R.strip = undefined; } else if (D.dash) R.dash = D.dash;   /* dash: false = 이 칸엔 현황 탭 없음 */
+    if (D.title) R.noun = D.title;
+    return ((this._slc = { b: B, k, r: R }).r); }
+
   // ▼표:코드 원본 학생 표(Screens.dc.html) · tools/table-sync.cjs가 복사 — 여기서 고치지 말 것
   // 표 ↔ 화면 연결(공용 표): 줄 데이터는 rows(), 화면 전용 동작은 명세 hooks 한 곳으로만 부름(표가 화면 함수를 직접 부르지 않음)
   rows(j) { const t = this.tabOf(j); return t && t.rows ? t.rows() : this.SPEC().rows(); }
