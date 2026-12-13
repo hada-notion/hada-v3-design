@@ -85,6 +85,7 @@ for (const it of items) {
   const DD = path.join(__dirname, "drafts"), DL = JSON.parse(fs.readFileSync(path.join(DD, "drafts.json"), "utf8")).items || [];
   fs.mkdirSync(path.join(OUT, "s"), { recursive: true });
   for (const d of DL) { const f = path.join(DD, d.file); if (!fs.existsSync(f)) { console.log("시안 파일 없음", d.file); continue; }
+    if (d.file.includes("/")) { const sub = path.dirname(d.file); fs.mkdirSync(path.join(OUT, "s", sub), { recursive: true }); for (const g of fs.readdirSync(path.join(DD, sub)).filter((x) => /\.(html|png)$/.test(x))) fs.copyFileSync(path.join(DD, sub, g), path.join(OUT, "s", sub, g)); } else   /* 폴더 시안(그림 딸림): html · png만 옮김 */
     fs.copyFileSync(f, path.join(OUT, "s", d.file));
     items.push({ id: d.id, lid: String(d.date || "").slice(5), name: d.name, src: "s/" + d.file, file: d.file, tab: "draft", sub: d.status + " · " + d.date + " · " + d.by, status: d.status, date: d.date, by: d.by, note: d.note || "", path: "tools/parts/drafts/" + d.file }); }
 }
