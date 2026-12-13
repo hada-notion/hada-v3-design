@@ -96,20 +96,6 @@
     "file": "menus/class/class-block.js"
    }
   ],
-  "fee": [
-   {
-    "file": "menus/finance/fee-block.js"
-   },
-   {
-    "file": "menus/finance/bill-note.js"
-   },
-   {
-    "file": "menus/finance/bill-st.js"
-   },
-   {
-    "file": "bill-lib.js"
-   }
-  ],
   "files": [
    {
     "file": "rec-store.js"
