@@ -39,5 +39,12 @@ try {
   ok(s1.has("줄휴원") && !s1.has("줄할일") && !s1.has("줄그외"), "줄 분류: 학원일정만 고르면 map 에 든 줄(휴원)만 " + [...s1].filter((x) => /^줄/.test(x)));
   ok(s2.has("줄할일") && s2.has("줄그외") && !s2.has("줄휴원"), "줄 분류: 운영일정 = map(할일) + else(없는 값) " + [...s2].filter((x) => /^줄/.test(x)));
   ok(s0.has("줄할일") && s0.has("줄휴원") && s0.has("줄그외"), "분류 안 고르면 모두 보임");
+  // 섞인 묶음에서 하나만 off: 켜짐/꺼짐은 출처 단위 · 분류 칩을 고르면 묶음의 출처 전체 · 하나라도 켜져 있으면 칩은 켜짐
+  const X = [mk("s1", "수업", [{ t: "수업줄" }], { top: "운영일정", off: true }), mk("s2", "상담", [{ t: "상담줄" }], { top: "운영일정" }), mk("s3", "테스트", [{ t: "테스트줄" }], { top: "운영일정" })];
+  const x0 = shown(X, null, [], []), x1 = shown(X, null, [], ["운영일정"]);
+  ok(!x0.has("수업줄") && x0.has("상담줄") && x0.has("테스트줄"), "섞인 묶음: 처음엔 off 출처(수업)만 빠지고 나머지는 보임 " + [...x0].filter((q) => /줄$/.test(q)));
+  ok(x1.has("수업줄") && x1.has("상담줄") && x1.has("테스트줄"), "분류 칩을 고르면 묶음의 출처 전체가 켜짐 " + [...x1].filter((q) => /줄$/.test(q)));
+  const y0 = shown([mk("s1", "수업", [{ t: "수업줄" }], { top: M, off: true }), mk("s2", "상담", [{ t: "상담줄", sb: "상담" }], { top: M })], null, [], []);
+  ok(!y0.has("수업줄") && y0.has("상담줄"), "{by,map,else} 꼴도 출처 단위 off");
 } catch (e) { bad++; console.log("✗ 시험 실행 오류", e.stack.split("\n").slice(0, 4).join("\n")); }
 process.exit(bad ? 1 : 0);
