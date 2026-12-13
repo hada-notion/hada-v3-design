@@ -41,7 +41,7 @@
     xcols: [],
     list: { pre: '', badge: (r) => (r.status === '시험 실패' ? ['시험 실패', (this.optClr('빨강') || ['#FBE3E1'])[0]] : null) }
   }); }
-  igC() { return { '입력됨': (this.optClr('초록') || ['#DDF1E3', '#1E6B3A']), '서버 키 사용 중': (this.optClr('파랑') || ['#E1EAFB', '#2349A3']), '미입력': (this.optClr('기본') || ['#EFEEEB', '#6B6962']), '시험 실패': (this.optClr('빨강') || ['#FBE3E1', '#B4231F']) }; }
+  igC() { return { '입력됨': (this.optClr('초록') || ['#DDF1E3', '#1E6B3A']), '서버 키 사용 중': (this.optClr('파랑') || ['⟦값:옵션-파랑-바탕⟧', '⟦값:옵션-파랑-글자⟧']), '미입력': (this.optClr('기본') || ['#EFEEEB', '#6B6962']), '시험 실패': (this.optClr('빨강') || ['#FBE3E1', '#B4231F']) }; }
   igMe() { return '강하다'; }
   // 연동 종류(정해져 있음) — 키 받는 곳 안내 자리
   igKinds() { return [

@@ -39,7 +39,7 @@
     xcols: [],
     list: { pre: '', badge: (r) => (r.files.length ? null : ['파일 없음', (this.optClr('기본') || ['#EFEEEB'])[0]]) }
   }); }
-  mtC() { const o = { '운영 자료': (this.optClr('파랑') || ['#E1EAFB', '#2349A3']), '학습 자료': (this.optClr('초록') || ['#DDF1E3', '#1E6B3A']) }; [['운영', '운영 자료'], ['학습', '학습 자료']].forEach(([n, k]) => { const c = this.optColOf('자료 구분', n); if (c) o[k] = c; }); return o; }   /* 색 = 설정 › 옵션 '자료 구분'(운영 · 학습) */
+  mtC() { const o = { '운영 자료': (this.optClr('파랑') || ['⟦값:옵션-파랑-바탕⟧', '⟦값:옵션-파랑-글자⟧']), '학습 자료': (this.optClr('초록') || ['#DDF1E3', '#1E6B3A']) }; [['운영', '운영 자료'], ['학습', '학습 자료']].forEach(([n, k]) => { const c = this.optColOf('자료 구분', n); if (c) o[k] = c; }); return o; }   /* 색 = 설정 › 옵션 '자료 구분'(운영 · 학습) */
   mtMe() { return '강하다'; }
   // 저장 = [{ id, name, kind, tags, by, at:'YYYY-MM-DDTHH:MM', files:[{ id, name, type, size, at }] }] — 처음 읽을 때 예시를 한 번 씀
   mtSeed() { const f = (id, name, size, at) => ({ id, name, type: name.split('.').pop(), size, at });

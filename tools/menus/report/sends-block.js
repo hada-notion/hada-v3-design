@@ -52,7 +52,7 @@
         { id: 's3', type: 'list', grp: 0, span: 4, t: '실패한 발송', sub: '{n}건 · 줄 메뉴에서 다시 발송', none: '실패한 발송이 없습니다', src: 'sn', where: { 접수: '실패' }, line: { t: '{받는 사람}', s: '{구분} · {발송일시}', b: '실패', dot: '#B4231F' }, cols: [{ h: '받는 사람', col: '받는 사람' }, { h: '구분', col: '구분' }, { h: '발송일시', col: '발송일시' }] }] }; }
   snGrp(k) { k = String(k || ''); return /수강료|청구/.test(k) ? '수강료 안내' : /보고서|리포트/.test(k) ? '보고서 계열' : /일정 안내|가정통신문/.test(k) ? '월간 일정 안내' : '기타'; }
   snC() { return { '발송 완료': (this.optClr('초록') || ['#DDF1E3', '#1E6B3A']), '실패': (this.optClr('빨강') || ['#FBE3E1', '#B4231F']) }; }
-  snKc(k) { return k === '수강료 안내' ? (this.optClr('보라') || ['#ECE3F8', '#5B3499']) : /보고서|리포트/.test(k || '') ? (this.optClr('파랑') || ['#E1EAFB', '#2349A3']) : (this.optClr('기본') || ['#EFEEEB', '#2E2D29']); }
+  snKc(k) { return k === '수강료 안내' ? (this.optClr('보라') || ['#ECE3F8', '#5B3499']) : /보고서|리포트/.test(k || '') ? (this.optClr('파랑') || ['⟦값:옵션-파랑-바탕⟧', '⟦값:옵션-파랑-글자⟧']) : (this.optClr('기본') || ['#EFEEEB', '#2E2D29']); }
   // 저장 = [{ id, at:'YYYY-MM-DDTHH:MM', stu:[이름], to, kind, ok:true|false, by, body, mon, again }] — 보내기 흐름(작업 순서 4)이 여기에 덧쌓음
   snL() { try { const L = JSON.parse(localStorage.getItem('hada-v3-sent') || '[]'); return Array.isArray(L) ? L : []; } catch (e) { return []; } }
   snSave(L) { try { localStorage.setItem('hada-v3-sent', JSON.stringify(L)); } catch (e) {} }

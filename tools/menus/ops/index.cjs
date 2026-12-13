@@ -16,7 +16,13 @@ module.exports = {
     tabs: ["할 일", "진행 중", "완료"], cols: ["담당", "마감일", "관련 학생", "우선순위", "내용", "보류"], date: ["마감일"], sel: ["담당", "관련 학생", "우선순위", "보류"],
     doc: "내용",   // 보조창 기록 탭 = 읽기 · 편집 · 저장 · 취소 편집기(대표 261211)
     rows: [] },
-  { id: "note", noScreen: true, after: "todo", file: "Notebook.dc.html", m: [2, 3], title: "운영 기록", tn: "제목", noun: "기록", unit: "건",
+  // 운영 › 할 일(체크 판, tdck) — 옛 손글 블록 todo-block.js를 명세로 옮김(261213): 일반 표 + 체크(완료 하나 · 마감일 · 일괄 자동) + 분류로 묶음. 덧붙임 tools/menus/ops/todo-check-extra.js(묶음 · 같은 분류 보조창 탭 · 메모)
+  { id: "tdck", noScreen: true, after: "todo", file: "TodoStd.dc.html", m: [2, 2], title: "할 일", tn: "할 일", noun: "할 일", unit: "개",
+    tabs: ["할 일", "보관"], cols: ["분류", "담당", "마감일", "상태", "메모"], date: ["마감일"], sel: ["분류", "담당", "상태"],
+    view: 6, check: { col: "상태", none: "할 일", states: [{ v: "완료", sym: "\u2713", color: "초록" }], memo: "메모", day: "마감일", bulk: { label: "모두 완료", to: "완료" } },
+    group: ["분류"], noAll: true, list: { noIni: true },   // 분류로 묶음 · 전체 탭 없음 · 줄 앞 이니셜 칩 없음(체크 동그라미와 겹침)
+    rows: [] },   // 예시 줄은 tools/menus/ops/seed.js(체험 데이터)
+  { id: "note", noScreen: true, after: "todo", file: "Notebook.dc.html", m: [2, 3], title: "기록장", tn: "제목", noun: "기록", unit: "건",
     // 탭 = 노션 "v3 메뉴 정리 메모"의 기록장 쓰임(공지·인수인계·회의록·수업계획·홍보 …) 중 대표 261210 "공지사항이 필요해 · 인수인계" 먼저. 공지는 피드 맨 위 고정
     // 대표 261211: 기록장 → 운영 기록 · 구분(탭) = 업무 · 시설 · 업무 아래 종류 = 공지 · 인수인계 · 회의록 · '학생' 구분은 빠짐(학생 글은 학생 기록 메모로)
     tabs: ["업무", "시설"], cols: ["종류", "날짜", "작성자", "관련 학생", "내용"], date: ["날짜"], sel: ["종류", "작성자", "관련 학생"],
@@ -32,7 +38,7 @@ module.exports = {
     tabs: ["출석부", "수강생 대장", "영수증 원부", "금전출납부"], cols: ["학생", "클래스", "기간", "출석", "지각", "결석", "입원일", "퇴원일", "교습비", "결제일", "금액", "결제 방법", "적요", "입금", "출금"], num: ["출석", "지각", "결석", "교습비", "금액", "입금", "출금"], date: ["입원일", "퇴원일", "결제일"], dateDecl: { "기간": { kind: "month", pair: "single", src: "fixed", note: "35 receipts.month(결정5: hada-month) · 조회 기간 머리" }, "결제일": { kind: "date", pair: "single", src: "fixed", note: "33 receipts.paid_on · 39 cash_entries.paid_on — 영수증 원부·금전출납부 두 탭이 같은 칸을 씀, 미리보기는 읽기" } }, sel: ["학생", "클래스", "결제 방법"],
     tabCols: { "출석부": ["학생", "클래스", "기간", "출석", "지각", "결석"], "수강생 대장": ["학생", "클래스", "기간", "입원일", "퇴원일", "교습비"], "영수증 원부": ["학생", "기간", "결제일", "금액", "결제 방법"], "금전출납부": ["기간", "결제일", "적요", "입금", "출금"] },
     rows: [] },
-  { id: "files", noScreen: true, after: "legal", file: "Files.dc.html", m: [2, 4], title: "자료실", tn: "파일", noun: "자료", unit: "개",
+  { id: "files", noScreen: true, after: "legal", file: "Files.dc.html", m: [2, 4], title: "자료", tn: "파일", noun: "자료", unit: "개",
     tabs: ["운영 자료", "학습 자료"], cols: ["영역", "종류", "크기", "업로드자", "올린 날"], date: ["올린 날"], sel: ["영역", "종류", "업로드자"],
     rows: [] },
   ],
@@ -48,6 +54,7 @@ module.exports = {
   extra: {
     note: { wrap: true, files: ["../menus/ops/note-extra.js"] },
     todo: { wrap: true, files: ["../menus/ops/todo-mirror.js"] },
+    tdck: { wrap: true, files: ["../menus/ops/todo-check-extra.js"] },
     notice: { wrap: true, files: ["../menus/ops/notice-extra.js"] },
     legal: { wrap: true, files: ["../menus/ops/legal-extra.cjs"] },
   },

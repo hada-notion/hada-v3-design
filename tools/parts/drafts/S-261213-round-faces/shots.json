@@ -1,0 +1,51 @@
+[
+ {
+  "id": "stu",
+  "label": "재원생 표 · 위 줄(아바타 · 점)",
+  "crops": [
+   {
+    "id": "avatar",
+    "label": "아바타 원 → 둥근 사각(32px)"
+   },
+   {
+    "id": "dot",
+    "label": "점 원 → 2px(6px)"
+   }
+  ]
+ },
+ {
+  "id": "notif",
+  "label": "알림 설정 · 토글",
+  "crops": [
+   {
+    "id": "toggle",
+    "label": "토글 알약 → 4px 트랙 · 사각 손잡이"
+   }
+  ]
+ },
+ {
+  "id": "cal",
+  "label": "운영일정 · 날짜 원",
+  "crops": [
+   {
+    "id": "day",
+    "label": "날짜 원 → 둥근 사각(24px)"
+   }
+  ]
+ },
+ {
+  "id": "notice",
+  "label": "공지 · 작성자 표시",
+  "crops": [
+   {
+    "id": "badge",
+    "label": "작은 원형 표시(22px) → 둥근 사각"
+   }
+  ]
+ },
+ {
+  "id": "set",
+  "label": "학원 설정 · 위 줄(아바타)",
+  "crops": []
+ }
+]

@@ -10,6 +10,8 @@
  },
  "domain": "plain",
  "extras": [
+  "srv-rows.js",
+  "menus/settings/me-extra.cjs",
   "menus/settings/notif-extra.cjs"
  ]
 }

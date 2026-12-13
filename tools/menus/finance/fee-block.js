@@ -57,7 +57,7 @@
         { t: '수납', hit: { col: '상태', val: ['미납', '부분 납부'] }, u: '원', ink: '#9B2C20', now: sum('잔액', '확정'), sub: '미납 {n}건 (부분 납부 {p}건 포함) · 잔액', subZero: '받을 돈 없음', vals: { n: cnt('확정'), p: { src: 'fee', where: Object.assign({}, pm, { '화면 상태': '부분 납부' }), agg: 'count' } } },
         { t: '완납', hit: { col: '상태', val: ['완납', '과오납'] }, u: '원', ink: '#1E6B3A', now: sum('입금액'), sub: '완납 {n}건', vals: { n: cnt('완납') } }],
       cards: [] }; }
-  feeC() { return { '확정 전': (this.optClr('기본') || ['#EFEEEB', '#4A4842']), '확정': (this.optClr('파랑') || ['#E1EAFB', '#2349A3']), '완납': (this.optClr('초록') || ['#DDF1E3', '#1E6B3A']), '부분 납부': (this.optClr('주황') || ['#FBE3CF', '#9A4A0B']), '과오납': (this.optClr('빨강') || ['#FBDDDD', '#9B2C2C']) }; }
+  feeC() { return { '확정 전': (this.optClr('기본') || ['#EFEEEB', '#4A4842']), '확정': (this.optClr('파랑') || ['⟦값:옵션-파랑-바탕⟧', '⟦값:옵션-파랑-글자⟧']), '완납': (this.optClr('초록') || ['#DDF1E3', '#1E6B3A']), '부분 납부': (this.optClr('주황') || ['#FBE3CF', '#9A4A0B']), '과오납': (this.optClr('빨강') || ['#FBDDDD', '#9B2C2C']) }; }
   // 확인 필요 줄(대표 J1 · 부록 B 1단계): 계산에 사람이 한 번 봐야 할 사유가 있는 청구 전 줄(일할 · 월 조정 · 정정안). 확인하기 전에는 일괄 확정에서 빠짐 — 확인은 줄 보조창 단추(확인 창 · 체크 칸)
   //   사유는 예시 값(줄 chk). 서버 연결 때 = feeMonths 줄의 prorated · month_adj · draft
   feeChkOpen(r) { return !!(r && r.st === '확정 전' && r.chk && !r.ckd); }

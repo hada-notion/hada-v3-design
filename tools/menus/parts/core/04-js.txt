@@ -35,7 +35,7 @@
   optCS() { if (!this._optc) { try { this._optc = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-optc')) || '{}') || {}; } catch (e) { this._optc = {}; } } return this._optc; }
   optKey(col, v) { if (col === '사람') return '사람|' + v; return (this.SPEC().tn || '') + '|' + col + '|' + v; }   /* '사람' = 사람 칩 색(담당자 · 강사 · 작성자 …) — 화면과 상관없이 한 사람 한 색(대표 261212) */
   statusBadgeCol() { return (this.COLS().find((c) => c.badge) || {}).name || ''; }   /* 상태 배지 열 이름(⋯ 색 편집이 붙는 열) */
-  statusChip(v) { const bc = this.statusBadgeCol(); if (!bc) return ['#EFEEEB', '#4A4842']; const stc = this.stC()[v]; return this.optCur(bc, v) || (stc ? [stc + '1F', stc] : ['#EFEEEB', '#4A4842']); }
+  statusChip(v) { const bc = this.statusBadgeCol(); if (bc && this.SPEC().stDot && this.valStu) { const D = this.valStu(v); if (D) return D; } if (!bc) return ['#EFEEEB', '#4A4842']; const stc = this.stC()[v]; return this.optCur(bc, v) || (stc ? [stc + '1F', stc] : ['#EFEEEB', '#4A4842']); }
   optChip(col, v, orig) {   /* 옵션 색 하나로(261211) · 261212 대표 '어떤 옵션이든 즉시 색 편집': ⋯ 메뉴로 고른 색(hada-v3-optc)이 먼저 → 데이터 색(hada-v3-opt 색 칸 · 연동 줄) → 열 명세 색 → 회색 */
     const k = this.optCS()[this.optKey(col, v)]; if (k !== undefined) { const p = this.OPTPAL().find((x) => x[0] === k); if (p) return [p[2], p[3]]; } const d = this.optChipOf ? this.optChipOf(col, v) : null; if (d) return d; return orig || ['#EFEEEB', '#4A4842']; }
   /* 옵션 색 창 = 바깥 아무 곳 누르거나 Esc면 고르지 않고 닫힘(대표 261211) */
@@ -157,6 +157,7 @@
     v.emLineT = (q || nf) ?'검색·필터에 맞는 줄이 없습니다' : scHid ? '켜 둔 상태에 맞는 줄이 없습니다 · 위 상태 칩을 켜 보세요' : TN + ' 탭이 비어 있습니다' + (this.emptyOf(stab).how ? ' · ' + this.emptyOf(stab).how : ''); v.emLineX = !!(q || nf);
     if (base.length === 0) Object.assign(v, { emIc: 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', emTitle: '아직 ' + this.SPEC().noun + this.josa(this.SPEC().noun, '이', '가') + ' 없습니다', emSub: TN + ' 탭에 ' + this.SPEC().noun + this.josa(this.SPEC().noun, '이', '가') + ' 없습니다. ' + (this.emptyOf(stab).add ? '첫 ' + this.SPEC().noun + this.josa(this.SPEC().noun, '을', '를') + ' 추가해 시작하세요.' : this.emptyOf(stab).how), emBtnOn: this.emptyOf(stab).add, emGo: this.emptyOf(stab).add ? [] : this.emptyOf(stab).go, emBtn: '+ ' + this.SPEC().noun + ' 추가', emBd: '0', emBg: accent, emInk: '#FFFFFF', emAct: () => this.addNew() });
     else Object.assign(v, { emIc: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35', emTitle: '조건에 맞는 ' + this.SPEC().noun + this.josa(this.SPEC().noun, '이', '가') + ' 없습니다', emSub: '걸린 조건: ' + [q ? "검색어 '" + q + "'" : '', nf ? '필터 ' + nf + '개' : ''].filter(Boolean).join(' · '), emBtn: '필터 초기화', emBd: '1px solid #CFCCC5', emBg: '#FFFFFF', emInk: '#1F1E1B', emAct: () => { this.setCfg({ fl: { m: CF.fl.m, rules: [] } }, { tsq: '' }); this.flash('검색·필터를 초기화했습니다'); } });
+    if (this.dataLoading()) { v.emLineT = '불러오는 중…'; v.emLineX = false; Object.assign(v, { emIc: 'M12 3a9 9 0 1 0 9 9', emTitle: '불러오는 중…', emSub: '목록을 읽고 있습니다.', emBtnOn: false, emGo: [], emBtn: '' }); }   /* 공용 불러오는 중(2-2-14): 같은 빈 자리·같은 높이에 글만 */
     // 선택 막대: 하나 이상 체크하면 아래 가운데에 뜸 (메시지 발송은 예시 알림만, 실제 발송 없음)
     { const pk = data.filter((r) => sel[this.sk(r)]), names = pk.map((r) => r.name), keys = pk.map((r) => this.sk(r)), n = names.length;
       v.barOn = n > 0 && !chartTab; v.barText = n + this.SPEC().unit + ' 선택'; v.cardsPb = n ? 84 : 24; v.tblMb = n ? 84 : 24;
@@ -175,7 +176,7 @@
     { const cg = S.chg; v.chgBack = !!(v.chOn && cg && !cg.list && asideOn); v.chgBackT = cg ? '‹ ' + (v.chgT || '') + ' · ' + (v.chgN || '') : ''; v.chgBackGo = () => this.setState({ chg: Object.assign({}, this.state.chg, { list: true }), none: true }); v.chgClose = () => this.setState({ chg: null, dDrill: null }); }   /* 차트 묶음 목록 ↔ 줄 보조창 */
     v.aIco = this.icoVals(sel0); Object.assign(v, this.icoPop(accent)); Object.assign(v, this.wzVals(accent));   /* 보조창 머리 아이콘(명세 icon) */
     { const A = this.SPEC().aside || {}, c = { S, all, sel0, isNw0, isNw, isEd, fr, edOn, ie, dtab, pg: !!S.pg && !!asideOn && !isNw0 && !!sel0, accent, stC, v }; if (A.vals) A.vals(v, c); this.asideMake(v, c); }   // 보조창: 화면 자리 값(명세 aside.vals) → 공용 머리 · 탭 · 블록 · 바닥(asideMake)
-    { const P = this.SPEC(); Object.assign(v, { noun: P.noun, addTip: P.addTip || '', mvText: P.mvText || '', cardNote: P.cardNote || '', chartNote: P.chartNote || '', prWarn: (P.print || {}).warn || '' }); }   // 표 마크업에 들어가는 화면 말(명세)
+    { const P = this.SPEC(); Object.assign(v, { noun: P.noun, addTip: P.addTip || (P.add && typeof P.add.msg === 'string' ? P.add.msg : ''), mvText: P.mvText || '', cardNote: P.cardNote || '', chartNote: P.chartNote || '', prWarn: (P.print || {}).warn || '' }); }   // 표 마크업에 들어가는 화면 말(명세)
     v.bgClick = (e) => { if (this._calNoClick) return; const t = e && e.target; if (t && t.closest && t.closest('button,a,input,textarea,select,label,tr,article,[role=tab],[data-sel],[data-rn],.tbx-row,.tbx-hc,[data-hm],[data-mm]')) return; this.HK().endNew({ none: true, aside: false, mm: null, clsSel: null, scell: null, hl: null, anc: null }); };
     return v;
   }
@@ -232,9 +233,9 @@
   wzCellKey(ri, ci, c) { const k = ri + '-' + ci; if (c && typeof c.esc === 'function') this._wzCellEsc[k] = c.esc; return k; }   /* 칸 key + Esc 할 일 등록 */
   wzVals(accent) {
     const A = accent || '⟦값:강조|글자⟧';   /* 강조색 = 화면 accent(예전 학생 추가 창과 같음) */
-    const S = this.state, W = S.wz, HK = this.HK ? this.HK() : null; if (!W || !HK || !HK.wizard) { this._wzCloseF = null; return { wzOn: false, wzMiniOn: false }; }
+    const S = this.state, W = S.wz, HK = this.HK ? this.HK() : null, BX = !!(W && W.id === 'bkx' && this.bulkD && this.bulkD()), FX = !!(W && W.id === 'fnd' && this.findD && this.findD()); if (!W || !HK || (!HK.wizard && !BX && !FX)) { this._wzCloseF = null; return { wzOn: false, wzMiniOn: false }; }
     const stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); }, ctl = { set: (p) => this.setState({ wz: Object.assign({}, this.state.wz, p) }), close: () => this.setState({ wz: null }), flash: (m) => this.flash(m) };
-    const M = HK.wizard(W, ctl); if (!M) { this._wzCloseF = null; return { wzOn: false, wzMiniOn: false }; } const PB = (M.btns || []).filter((b) => b.tone !== 'plain' && !b.off).pop(); this._wzPrim = PB ? PB.go : null; this._wzCloseF = typeof M.close === 'function' ? M.close : null; this.wzArm();   /* 중형 창 키: Esc = 닫기(M.close가 있으면 그것) · Enter = 으뜸 단추(막힌 단추면 아무 일 없음) */
+    const M = BX ? this.bulkWizard(W, ctl) : FX ? this.findWizard(W, ctl) : HK.wizard(W, ctl); if (!M) { this._wzCloseF = null; return { wzOn: false, wzMiniOn: false }; } const PB = (M.btns || []).filter((b) => b.tone !== 'plain' && !b.off).pop(); this._wzPrim = PB ? PB.go : null; this._wzCloseF = typeof M.close === 'function' ? M.close : null; this.wzArm();   /* 중형 창 키: Esc = 닫기(M.close가 있으면 그것) · Enter = 으뜸 단추(막힌 단추면 아무 일 없음) */
     const pg = M.prog || null, pct = pg && pg.total ? Math.round((pg.done || 0) / pg.total * 100) : 0;
     if (W.hide) return { wzOn: false, wzMiniOn: !!pg, wzPct: pct, wzMiniT: pg ? (pg.mini || M.title) + ' ' + (pg.done || 0) + ' / ' + (pg.total || 0) : '', wzMiniL: (M.title || '') + ' 진행 보기', wzShow: (e) => { stop(e); ctl.set({ hide: false }); } };
     const st = M.steps || [], sr = M.search || null, ck = M.checks || null, ln = M.lines || null, vals = M.vals || W.vals || {}, hits = sr && sr.hits ? sr.hits : [], bx = { green: ['#DDF1E3', '#1E6B3A'], gray: ['#EFEEEB', '#4A4842'], blue: ['#E1EAFB', '#2349A3'] };
@@ -266,7 +267,7 @@
       wzFdOn: !!(M.fields && M.fields.length), wzFd: (M.fields || []).map((q) => this.fieldMake(q, { vals, set: (id, t) => ctl.set({ vals: Object.assign({}, this.state.wz.vals || {}, { [id]: t }) }) })),
       wzChkOn: !!(ck && ck.list && ck.list.length), wzChkT: ck ? ck.t || '' : '', wzChk: ck && ck.list ? ck.list.map((c) => ({ t: c.t, s: c.s || '', ariaOn: c.on ? 'true' : 'false', mark: c.on ? '✓' : '', bd: c.on ? A : '#E3E1DC', bg: c.on ? this.acTint(A, 0.05) : '#FFFFFF', boxBd: c.on ? A : '#A9A69E', boxBg: c.on ? A : '#FFFFFF', tog: (e) => { stop(e); c.tog(); } })) : [], wzChkNoneOn: !!(ck && ck.none && !(ck.list && ck.list.length)), wzChkNone: ck && ck.none ? ck.none : '',
       wzLnOn: !!(ln && ln.list && ln.list.length), wzLnT: ln ? ln.t || '' : '', wzLn: ln && ln.list ? ln.list.map((l) => ({ t: l.t, s: l.s || '', sOn: !!l.s, dot: l.dot || this.acTint(A, 0.5) })) : [],   /* 점 기본 = accent 반 옅게 */
-      wzWarnOn: !!M.warn, wzWarn: M.warn || '', wzBtnOn: !!(M.btns && M.btns.length),
+      wzSdOn: !!M.side, wzSd: M.side ? { t: M.side.t || '이 일이 일으키는 것', noneOn: !(M.side.list || []).length, none: M.side.none || '', list: (M.side.list || []).map((l) => ({ t: l.t, s: l.s || '', sOn: !!l.s, dot: l.dot || (this.optClr('주황') || [0, '#8A4A0B'])[1] })) } : {}, wzWarnOn: !!M.warn, wzWarn: M.warn || '', wzBtnOn: !!(M.btns && M.btns.length),
       wzBtns: (M.btns || []).map((b) => { const prim = b.tone !== 'plain', dis = !!b.off; return { t: b.t, dis: dis ? 'true' : 'false', bg: dis ? '#F2F1EE' : prim ? A : '#FFFFFF', ink: dis ? '#9A978F' : prim ? '#FFFFFF' : '#2E2D29', bd: dis ? '#E3E1DC' : prim ? A : '#CFCCC5', cur: dis ? 'not-allowed' : 'pointer', go: (e) => { stop(e); if (dis) { ctl.set({ offShow: b.off }); return; } b.go(); } }; }) };
   }
   // ●단계 창

@@ -28,7 +28,7 @@
   fieldMake(q, o) {
     const k = q.kind || 'text', sel = k === 'sel', lg = k === 'long', val = String((o.vals || {})[q.id] == null ? '' : o.vals[q.id]), err = q.err ? String(q.err) : '';
     const O = (q.opts || []).map((x) => (typeof x === 'object' ? { v: String(x.v), t: x.t == null ? String(x.v) : x.t } : { v: String(x), t: String(x) }));
-    const SG = (q.suggest || []).map((t) => { const on = val === String(t); return { t: String(t), bg: on ? '⟦값:강조-연한바탕⟧' : '#EFEEEB', ink: on ? '#2349A3' : '#4A4842', pick: (e) => { if (e && e.preventDefault) e.preventDefault(); o.set(q.id, String(t)); } }; });
+    const SG = (q.suggest || []).map((t) => { const on = val === String(t); return { t: String(t), bg: on ? '⟦값:강조-연한바탕⟧' : '#EFEEEB', ink: on ? '⟦값:강조-진함⟧' : '#4A4842', pick: (e) => { if (e && e.preventDefault) e.preventDefault(); o.set(q.id, String(t)); } }; });
     const ck = k === 'check', mn = k === 'money', mu = k === 'multi', yes = (t) => t === '1' || t === 'true' || t === 'on';
     const picked = mu ? val.split(',').filter((t) => t !== '') : [];
     const MU = mu ? O.map((x) => ({ t: x.t, on: picked.includes(x.v), tog: (e) => { if (e && e.preventDefault) e.preventDefault(); if (e && e.stopPropagation) e.stopPropagation(); const nx = picked.includes(x.v) ? picked.filter((t) => t !== x.v) : picked.concat([x.v]); o.set(q.id, O.map((y) => y.v).filter((v) => nx.includes(v)).join(',')); } })) : [];

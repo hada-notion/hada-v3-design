@@ -1,6 +1,7 @@
 {
  "_설명": "화면 명세(SPEC()) 칸 이름 등록표 — tools/spec-keys-check.cjs가 대조. 새 칸은 엔진이 읽게 한 뒤 --learn 으로 등록.",
  "": [
+  "add",
   "addConfirm",
   "addTip",
   "aside",
@@ -9,6 +10,7 @@
   "baseTab",
   "baseView",
   "bulk",
+  "bulkAdd",
   "cal",
   "cardAr",
   "cardImg",
@@ -27,9 +29,11 @@
   "confirm",
   "cover",
   "dash",
+  "edit",
   "extra",
   "feed",
   "feedOn",
+  "findAdd",
   "group",
   "hooks",
   "icon",
@@ -47,6 +51,7 @@
   "noBulk",
   "noMenu",
   "noun",
+  "numUnit",
   "orderCol",
   "overview",
   "period",
@@ -56,7 +61,11 @@
   "rowMenu",
   "rows",
   "sections",
+  "slots",
   "stChips",
+  "stDot",
+  "status",
+  "store",
   "strip",
   "tabs",
   "tn",
@@ -70,12 +79,15 @@
  ],
  "aside": [
   "blocks",
+  "doc",
   "em",
+  "embed",
   "foot",
   "head",
   "label",
   "noPage",
   "page",
+  "rel",
   "tabT",
   "tabs",
   "vals"
@@ -86,6 +98,34 @@
   "d",
   "id",
   "label",
+  "unit"
+ ],
+ "bulkAdd": [
+  "add",
+  "check",
+  "cols",
+  "have",
+  "id",
+  "key",
+  "max",
+  "sample",
+  "title",
+  "tplName",
+  "unit"
+ ],
+ "findAdd": [
+  "add",
+  "assign",
+  "have",
+  "id",
+  "impact",
+  "key",
+  "line",
+  "noun",
+  "pick",
+  "search",
+  "src",
+  "title",
   "unit"
  ],
  "cal": [
@@ -165,7 +205,13 @@
   "tgText",
   "picker",
   "toHex",
-  "fromHex"
+  "fromHex",
+  "numUnit",
+  "derive",
+  "from",
+  "to",
+  "st",
+  "et"
  ],
  "condChips[]": [
   "id",
@@ -247,6 +293,7 @@
  "list": [
   "badge",
   "lm",
+  "noIni",
   "pre",
   "val"
  ],
@@ -350,5 +397,28 @@
   "color",
   "src",
   "state"
+ ],
+ "store": [
+  "key",
+  "mask",
+  "readAlso",
+  "seed",
+  "srv",
+  "undoKey",
+  "wrap"
+ ],
+ "status": [
+  "byDate",
+  "map"
+ ],
+ "add": [
+  "defaults",
+  "msg",
+  "open"
+ ],
+ "edit": [
+  "cols",
+  "msg",
+  "validate"
  ]
 }
