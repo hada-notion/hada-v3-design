@@ -3,7 +3,7 @@
   SPEC() { return this._spec || (this._spec = {
     noun: '수강료', unit: '건', tn: '학생',
     period: { col: '달', unit: 'month', label: '수강료 달' },
-    aside: { label: '수강료 상세 서랍', head: (r) => ({ info: [r.cls, r.mon, this.billStView(r.st)] }), blocks: (r, c) => r.stu ? { secs: this.asSecs([{ title: '이 달 수강료 합계', rows: [['달', r.mon], ['수강 반', r.cls], ['청구 합계', this.won(r.total)], ['입금 합계', this.won(r.gotSum)], ['미납 합계', r.dueSum ? this.won(r.dueSum) : '없음'], ['확인 필요', r.ckN ? r.ckN + '건' : '없음']].map(([k, v]) => ({ id: 'st' + k, k, v })) }], c) } : Object.assign({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })).concat(this.feeBid(r) && this.bnCan('read') ? [{ id: 'memo', k: '청구 메모', v: this.bnCell(this.feeBid(r)) }] : []) }], c, 0) }, this.feeBtns(r)) },   /* 확정한 줄 = 정보에 '청구 메모' 줄(표 칸과 같은 값 · 같은 수정) */
+    aside: { label: '수강료 상세 서랍', head: (r) => ({ info: [r.cls, r.mon, this.billStView(r.st)] }), blocks: (r, c) => r.stu ? { secs: this.asSecs([{ title: '이 달 수강료 합계', rows: [['달', r.mon], ['수강 반', r.cls], ['청구 합계', this.won(r.total)], ['입금 합계', this.won(r.gotSum)], ['미납 합계', r.dueSum ? this.won(r.dueSum) : '없음'], ['확인 필요', r.ckN ? r.ckN + '건' : '없음']].map(([k, v]) => ({ id: 'st' + k, k, v })) }], c) } : Object.assign({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })).concat(this.feeBid(r) && this.rnCan(this.billNoteDecl(), 'read') ? [{ id: 'memo', k: '청구 메모', v: this.rnCell(this.billNoteDecl(), this.feeBid(r)) }] : []) }], c, 0) }, this.feeBtns(r)) },   /* 확정한 줄 = 정보에 '청구 메모' 줄(표 칸과 같은 값 · 같은 수정) */
     view: 0, noAll: true, stChips: { vals: ['청구 전', '미납', '부분 납부', '완납', '과오납', '취소'], now: ['청구 전', '미납'], view: '수강료', label: '상태' },   /* 상태는 탭이 아니라 칩(대표 261211 R1) — 처음에는 지금 할 것(확정 전 · 결제 대기)만 켬 */
     tabs: [
       { label: '청구 전', status: '청구 전', color: '#6B6962', empty: { how: '이 달 수강료가 모두 확정됐습니다', go: [{ tab: '미납', label: '미납 보기' }] } },
@@ -41,8 +41,8 @@
       { name: '납부일', type: 'date', get: (r) => r.paid, key: 'paid', ph: '예: 2026.12.05', kind: 'date', pair: 'single', src: 'input', note: '30 payments.paid_on(결정8: 날짜만)' },
       { name: '수강료', type: 'num', get: (r) => this.won(r.fee) },
       { name: '할인', type: 'num', get: (r) => (Number(r.dc) ? this.won(r.dc) : '') + (r.dcEd && r.st === '확정 전' ? ' · 수정됨' : ''), key: 'dc', ph: '예: 20000' }]); }
-  // 청구 메모 칸(tools/std/bill-note.js — 261210 대표 "메모는 텍스트 속성"): 확정했지만 안 낸 줄('확정' 탭)에서만 열, 칸에서 바로 쓰고 고침 · 비면 '＋ 메모'. 확정 전 = 청구 없음 · 완납 = 읽기만(명세 edX)
-  feeMemoCol() { return this._fm || (this._fm = { name: '청구 메모', type: 'text', key: 'memo', ph: '예: 12/25에 낸다고 함', get: (r) => this.bnCell(this.feeBid(r), r.st === '완납'), edX: (r) => this.bnEdX(this.feeBid(r), r.st === '완납') }); }
+  // 청구 메모 칸(rel-lib rn*(billNoteDecl) — 261210 대표 "메모는 텍스트 속성"): 확정했지만 안 낸 줄('확정' 탭)에서만 열, 칸에서 바로 쓰고 고침 · 비면 '＋ 메모'. 확정 전 = 청구 없음 · 완납 = 읽기만(명세 edX)
+  feeMemoCol() { return this._fm || (this._fm = { name: '청구 메모', type: 'text', key: 'memo', ph: '예: 12/25에 낸다고 함', get: (r) => this.rnCell(this.billNoteDecl(), this.feeBid(r), r.st === '완납'), edX: (r) => this.rnEdX(this.billNoteDecl(), this.feeBid(r), r.st === '완납') }); }
   // 숫자 줄(대표 261211 "수강료도 대시보드로 — 위에 이번 달 숫자, 아래 표"): 표 위 대시보드 숫자 카드 4장. 원천 fee = 이 화면의 줄(달 · 학생 · 청구액 · 입금액 · 상태), 달 = 위 ‹ 달 › 로 고른 달($pm)
   //   청구 총액 = 이 달 모든 줄(확정 전 포함) · 입금 = 완납 줄 · 미납 = 확정했지만 아직 안 낸 줄(확정 전은 청구 전이라 미납 아님 — 글로 따로 보여줌)
   feeStrip() {
@@ -74,7 +74,7 @@
         resultT: (R) => R.ok + '건 확인함', ok: () => this.feeChkDo(r) }) }] }; }
   // 정정 · 취소(부록 B 6단계 · 서버 답 #28·#35): 확정한 줄에만, 원장만, 이유 글 필수. 정정 = 줄 금액 다시(0 이상 정수, 받은 돈보다 작아지면 과오납으로 보임 — 거절 아님) · 취소 = 받은 돈이 없을 때만(받은 돈은 결제 화면에서 환불 먼저). 서버 연결 때 = correctBill(set, reason) · cancelBill(reason) 뒤 feeMonth를 다시 읽어 서버 state를 그대로 표시
   feeFixBtns(r) {
-    const W = (n) => Number(n || 0).toLocaleString('ko-KR') + '원', amt = (Number(r.fee) || 0) - (Number(r.dc) || 0), got = Number(r.got) || 0, boss = (() => { const R = this.bnRole(); return R === '원장' || R === '관리자'; })(), no = boss ? '' : '정정 · 취소는 원장만 할 수 있습니다';
+    const W = (n) => Number(n || 0).toLocaleString('ko-KR') + '원', amt = (Number(r.fee) || 0) - (Number(r.dc) || 0), got = Number(r.got) || 0, boss = (() => { const R = this.rnRole(); return R === '원장' || R === '관리자'; })(), no = boss ? '' : '정정 · 취소는 원장만 할 수 있습니다';
     return [{ id: 'fix', t: '청구 정정', tone: 'plain', off: no,
       confirm: (v) => { const a = String((v && v.amt) != null ? v.amt : amt).replace(/[^0-9]/g, ''), n = a === '' ? NaN : Number(a), why = String((v && v.why) || '').trim(), kind = n >= 0 ? (n < got ? '과오납' : n === got ? '완납' : '미납') : '';
         return { title: '청구 정정', whoT: '학생', who: [String(r.name || '')], bodyT: '지금 청구', body: String(r.mon) + ' ' + String(r.cls) + ' · 청구 ' + W(amt) + (got ? ' · 받은 돈 ' + W(got) : ''),
@@ -122,11 +122,11 @@
   feeBid(r) { return r && !r.stu && r.st && r.st !== '확정 전' ? 'b:' + this.rowKey(r) : ''; }
   feeBillSync(L) { const B = L.filter((r) => r.st !== '확정 전' && r.st !== '취소').map((r) => ({ id: this.feeBid(r), name: r.name, cls: r.cls, mon: r.mon, amt: (Number(r.fee) || 0) - (Number(r.dc) || 0), st: r.st, paid: r.paid || '', got: r.got || 0, at: r.cfAt || r.mon + '.01' })), t = JSON.stringify({ v: 1, L: B });
     if (t === this._fbs) return; this._fbs = t; try { if (typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-bill') !== t) localStorage.setItem('hada-v3-bill', t); } catch (e) {} }
-  feeEdBuild(r) { const ed = { key: this.rowKey(r), name: r.name || '', dc: r.dc || '', paid: r.paid || '', memo: this.bnGet(this.feeBid(r)), bid: this.feeBid(r) }; ed.orig = JSON.stringify(ed); return ed; }
+  feeEdBuild(r) { const ed = { key: this.rowKey(r), name: r.name || '', dc: r.dc || '', paid: r.paid || '', memo: this.rnGet(this.billNoteDecl(), this.feeBid(r)), bid: this.feeBid(r) }; ed.orig = JSON.stringify(ed); return ed; }
   feeEdCommit() { const S = this.state, e = S.ed; if (!e) return; if (!this.edDirty()) { this.setState({ ed: null }); return; }
     const before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), dc = String(e.dc || '').replace(/[^0-9]/g, '');
     const o0 = JSON.parse(e.orig);
-    if (String(e.memo || '') !== String(o0.memo || '') && e.dc === o0.dc && e.paid === o0.paid) { const why = e.bid ? this.bnSave(e.bid, e.memo, before) : '확정한 뒤에 청구 메모를 적습니다'; if (why) this.flash(why); this.setState({ ed: null }); return; }   /* 청구 메모만 고침 = 공용 저장(bill-note.js) */
+    if (String(e.memo || '') !== String(o0.memo || '') && e.dc === o0.dc && e.paid === o0.paid) { const why = e.bid ? this.rnSave(this.billNoteDecl(), e.bid, e.memo, before) : '확정한 뒤에 청구 메모를 적습니다'; if (why) this.flash(why); this.setState({ ed: null }); return; }   /* 청구 메모만 고침 = 공용 저장(rel-lib rn*) */
     const dcEd = dc !== String(o0.dc || '').replace(/[^0-9]/g, '') ? { dcEd: true } : {};
     LX.ed = Object.assign({}, LX.ed || {}, { [e.key]: Object.assign({}, (LX.ed || {})[e.key] || {}, { dc, paid: e.paid }, dcEd) });
     this.setState({ lx: LX, ed: null }); this.notice(String(e.name).trim() + ' 수강료를 저장했습니다', before); }

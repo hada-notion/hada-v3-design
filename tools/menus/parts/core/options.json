@@ -101,9 +101,6 @@
     "file": "menus/finance/fee-block.js"
    },
    {
-    "file": "menus/finance/bill-note.js"
-   },
-   {
     "file": "menus/finance/bill-st.js"
    },
    {
