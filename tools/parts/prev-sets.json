@@ -55,6 +55,14 @@
     { "id": "C-P40", "name": "옵션 부품 - 팔레트 11색 · 칩 M/S · 색 창 · 목록 창 · 메타 줄 · 차트 색 짝", "file": "C-P40-option-parts.dc.html" },
     { "id": "C-P41", "name": "빈 상태 · 안내 상자 · 팝오버 - 3단계 · 3종 · 껍데기 · 층 표", "file": "C-P41-empty-pop-parts.dc.html" }
    ]
+  },
+  {
+   "ver": "12-13 칩 정리 전",
+   "dir": "old-1213/p",
+   "sha": "823d57c",
+   "items": [
+    { "id": "C-P0A", "name": "공통 부품 - 배지·아이콘·알약·단추 (칩·배지 3가지 정리 전)", "file": "Components.dc.html" }
+   ]
   }
  ]
 }

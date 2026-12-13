@@ -32,7 +32,7 @@
    "알약": 7
   },
   "값·부품": {
-   "둥근 점": 31,
+   "둥근 점": 1,
    "칩": 25,
    "꼬리표": 7,
    "알약": 3
@@ -94,11 +94,6 @@
     "n": 14
    },
    {
-    "f": "tools/parts/tpl/aside-embed.html",
-    "a": "값·부품",
-    "n": 10
-   },
-   {
     "f": "project/Full.dc.html",
     "a": "기본틀",
     "n": 5
@@ -109,28 +104,8 @@
     "n": 4
    },
    {
-    "f": "tools/parts/tpl/aside-props.html",
-    "a": "값·부품",
-    "n": 4
-   },
-   {
-    "f": "tools/parts/tpl/card-rows.html",
-    "a": "값·부품",
-    "n": 4
-   },
-   {
-    "f": "tools/parts/tpl/cal-week.html",
-    "a": "값·부품",
-    "n": 3
-   },
-   {
     "f": "tools/gen-table.cjs",
     "a": "보기",
-    "n": 2
-   },
-   {
-    "f": "tools/parts/tpl/aside-media.html",
-    "a": "값·부품",
     "n": 2
    },
    {
@@ -141,41 +116,6 @@
    {
     "f": "tools/menus/parts/title-row.html",
     "a": "기본틀",
-    "n": 1
-   },
-   {
-    "f": "tools/parts/tpl/aside-head.html",
-    "a": "값·부품",
-    "n": 1
-   },
-   {
-    "f": "tools/parts/tpl/cal-bar.html",
-    "a": "값·부품",
-    "n": 1
-   },
-   {
-    "f": "tools/parts/tpl/cal-list.html",
-    "a": "값·부품",
-    "n": 1
-   },
-   {
-    "f": "tools/parts/tpl/cal-month.html",
-    "a": "값·부품",
-    "n": 1
-   },
-   {
-    "f": "tools/parts/tpl/cal-year.html",
-    "a": "값·부품",
-    "n": 1
-   },
-   {
-    "f": "tools/parts/tpl/confirm-box.html",
-    "a": "값·부품",
-    "n": 1
-   },
-   {
-    "f": "tools/parts/tpl/table-grid.html",
-    "a": "값·부품",
     "n": 1
    }
   ],
