@@ -114,17 +114,6 @@
     "file": "menus/class/class-block.js"
    }
   ],
-  "lib": [
-   {
-    "file": "std/lib-seed.js"
-   },
-   {
-    "file": "menus/library/lib-block.js"
-   },
-   {
-    "inj": "menus/library/subj-pick.cjs"
-   }
-  ],
   "routine": [
    {
     "file": "rec-store.js"
@@ -150,30 +139,6 @@
    },
    {
     "file": "menus/home/homecal-extra.js"
-   }
-  ],
-  "textbook": [
-   {
-    "file": "std/lib-seed.js"
-   },
-   {
-    "file": "menus/library/lib-block.js",
-    "variant": "교과서"
-   },
-   {
-    "inj": "menus/library/subj-pick.cjs"
-   }
-  ],
-  "pgm": [
-   {
-    "file": "std/lib-seed.js"
-   },
-   {
-    "file": "menus/library/lib-block.js",
-    "variant": "과정"
-   },
-   {
-    "inj": "menus/library/subj-pick.cjs"
    }
   ]
  },
