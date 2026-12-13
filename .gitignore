@@ -5,6 +5,7 @@ docs/parts/index.html
 docs/range/
 docs/editor/
 *.png
+!tools/parts/drafts/**/*.png
 *.tmp
 probe-*.html
 _*

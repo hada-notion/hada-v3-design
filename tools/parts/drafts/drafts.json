@@ -36,6 +36,15 @@
    "status": "시안",
    "file": "261213-value-merge-visible.html",
    "note": "ΔE 3 이상으로 바뀌는 9색(원본 395곳) 견본과 stu·dash·set 앞뒤 — 대표 눈 확인용"
+  },
+  {
+   "id": "S-261213-round-faces",
+   "name": "동그란 면 → 둥근 사각 앞뒤 - 아바타 · 토글 · 점 · 날짜 원 · 회색 견본 + 남은 원형 표",
+   "date": "2026-12-13",
+   "by": "2-1 값·부품",
+   "status": "시안",
+   "file": "S-261213-round-faces/index.html",
+   "note": "대표 눈 확인용: round-faces · engine-values 모양 앞뒤(앞 = 옛 main 699ad160 · 뒤 = engine-values2, 1440 · 같은 자리) + 확대 조각 + 소스에 남은 radius 50%/999 표. 그림은 tools/parts/drafts/S-261213-round-faces/"
   }
  ]
 }
