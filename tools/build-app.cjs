@@ -337,7 +337,7 @@ html,body{height:100%;margin:0;overflow:hidden}
 #gate[hidden]{display:none}
 .g-tag{position:absolute;left:32px;top:28px;padding:3px 10px;border-radius:999px;background:#EFEEEB;font-size:12px;font-weight:500;color:#2E2D29}
 .g-split{position:absolute;inset:0;display:flex}
-.g-hero{position:relative;overflow:hidden;flex:0 0 50%;box-sizing:border-box;padding:56px 72px;display:flex;flex-direction:column;justify-content:space-between;background:⟦값:강조⟧;color:#FFFFFF}
+.g-hero{position:relative;overflow:hidden;flex:0 0 50%;box-sizing:border-box;padding:56px 72px;display:flex;flex-direction:column;justify-content:space-between;background:⟦값:브랜드⟧;color:#FFFFFF}
 .g-ph{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity .7s ease}
 .g-ph.on{opacity:1}
 .g-phbtn{position:absolute;top:56px;right:72px;z-index:2;display:flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid ⟦값:흰-반투명-40⟧;border-radius:8px;background:⟦값:오버레이-남색-45⟧;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#FFFFFF;font:inherit;font-size:13px;font-weight:500;cursor:pointer;text-shadow:0 1px 2px ⟦값:그림자-검정-40⟧}
@@ -379,7 +379,7 @@ ${TOAST_CSS}
 .g-top{position:absolute;top:0;right:20px;height:55px;display:flex;align-items:center;z-index:6}
 .g-aca{box-sizing:border-box;border:1px solid #E3E1DC;border-radius:12px;background:#FFFFFF;width:100%;min-height:72px;padding:12px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;text-align:left;font-family:inherit;color:inherit}
 .g-aca:hover{background:#F1F4FB}
-.g-aca.on{border-color:⟦값:강조⟧;background:#F4F6FC}
+.g-aca.on{border-color:⟦값:브랜드⟧;background:#F4F6FC}
 .g-ini{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex:none}
 .g-col{width:380px;display:flex;flex-direction:column;align-items:center;gap:28px}
 .g-card{box-sizing:border-box;border:1px solid #E3E1DC;border-radius:12px;background:#FFFFFF;width:100%;padding:24px;display:flex;flex-direction:column;gap:14px}
@@ -391,23 +391,23 @@ ${TOAST_CSS}
 .g-link:hover,.g-link:focus-visible{background:#EFEEEB;color:#1F1E1B;outline:none}
 .g-proto{align-self:center;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 10px;border-radius:999px;background:#EFEEEB;font-size:12px;color:#2E2D29}
 .g-sw{width:36px;height:20px;flex:none;border:0;border-radius:999px;padding:0;position:relative;cursor:pointer;background:#CFCCC5}
-.g-sw[aria-checked="true"]{background:⟦값:강조⟧}
+.g-sw[aria-checked="true"]{background:⟦값:브랜드⟧}
 .g-sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px ⟦값:그림자-회색9-25⟧;transition:transform .15s}
 .g-sw[aria-checked="true"]::after{transform:translateX(16px)}
 .g-fld{display:flex;flex-direction:column;gap:6px}
 .g-fld label,.g-fld>span{font-size:13px;font-weight:500}
 .g-in{height:40px;box-sizing:border-box;border:1px solid #CFCCC5;border-radius:8px;padding:0 12px;font-size:14px;font-family:inherit;color:#1F1E1B;background:#FFFFFF;width:100%}
-.g-in:focus{outline:2px solid ⟦값:강조⟧;outline-offset:-1px;border-color:⟦값:강조⟧}
+.g-in:focus{outline:2px solid ⟦값:브랜드⟧;outline-offset:-1px;border-color:⟦값:브랜드⟧}
 .g-help{font-size:12px;color:#6B6962;line-height:1.6}
 .g-brs{display:flex;flex-wrap:wrap;gap:8px}
 .g-br{display:flex;align-items:center;height:32px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;overflow:hidden}
 .g-br input{border:0;height:30px;width:96px;padding:0 4px 0 10px;font-size:13px;font-family:inherit;background:transparent}
 .g-br input:focus{outline:none}
-.g-br:focus-within{border-color:⟦값:강조⟧}
+.g-br:focus-within{border-color:⟦값:브랜드⟧}
 .g-br button{border:0;background:transparent;width:28px;height:30px;cursor:pointer;color:#6B6962;font-size:16px;font-family:inherit}
 .g-br button:hover{color:#9B2C20}
 .g-add{height:32px;box-sizing:border-box;padding:0 10px;border:1px dashed #CFCCC5;border-radius:8px;background:#FFFFFF;font-size:13px;font-family:inherit;color:#6B6962;cursor:pointer}
-.g-pri{height:44px;border:0;border-radius:8px;background:⟦값:강조⟧;color:#FFFFFF;font-size:15px;font-weight:500;font-family:inherit;cursor:pointer}
+.g-pri{height:44px;border:0;border-radius:8px;background:⟦값:브랜드⟧;color:#FFFFFF;font-size:15px;font-weight:500;font-family:inherit;cursor:pointer}
 .g-pri:hover{background:#2349A3}
 .g-pri[disabled]{opacity:.6;cursor:default}
 .g-ok{padding:12px 14px;border-radius:8px;background:#DDF1E3;color:#1E6B3A;font-size:13px;font-weight:500;line-height:1.7}

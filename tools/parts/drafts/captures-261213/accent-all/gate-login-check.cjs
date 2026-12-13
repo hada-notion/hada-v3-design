@@ -1,0 +1,11 @@
+const fs=require('fs'),path=require('path'),http=require('http');const {chromium}=require('playwright');
+const ROOT=path.resolve('docs'),OUT=process.argv[2];
+const mime={'.html':'text/html;charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png'};
+(async()=>{const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';const f=path.join(ROOT,p);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':mime[path.extname(f)]||'application/octet-stream'});r.end(fs.readFileSync(f))});
+await new Promise(r=>srv.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+srv.address().port;
+const br=await chromium.launch();const pg=await br.newPage({viewport:{width:1440,height:900}});
+await pg.goto(base+'/index.html?srv=0');await pg.waitForTimeout(1500);
+await pg.evaluate(()=>{const s=document.createElement('style');s.textContent=':root{--강조:#1E7B3C;--강조-연한바탕:#E3F3E8;--강조-누름:#0F5A28}';document.head.appendChild(s)});await pg.waitForTimeout(300);
+await pg.screenshot({path:OUT+'/뒤-gate-login.png'});
+const r=await pg.evaluate(()=>{const o={};for(const sel of ['.g-pri','.g-hero','.g-in']){const e=document.querySelector(sel);o[sel]=e?getComputedStyle(e).backgroundColor:null}return o});console.log(JSON.stringify(r));
+await br.close();srv.close()})();
