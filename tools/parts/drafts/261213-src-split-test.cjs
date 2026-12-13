@@ -20,7 +20,7 @@ ok(["t", "d0", "d1", "s", "e", "key", "who", "scope", "imp", "sb"].every((k) => 
 // split
 const dflt = (C) => (o.calCfg = () => C, o.calSrcDefs(C));
 let D = dflt({ merge: [{ id: "상담", name: "상담", split: "stage", off: false }] });
-ok(D.map((d) => d.name).join("|") === "상담|상담 · 문의|상담 · 방문|상담 · 오리엔테이션", "split 'stage': 줄에서 읽은 단계마다 출처 하나 " + D.map((d) => d.name));
+ok(D.map((d) => d.name).join("|") === "상담|문의|방문|오리엔테이션", "split 'stage': 줄에서 읽은 단계마다 출처 하나 " + D.map((d) => d.name));
 const nm = (d) => o.calSrcLines(d).map((x) => x.t).join();
 ok(nm(D[1]) === "가 문의" && nm(D[2]) === "나 방문" && nm(D[3]) === "다 오리엔테이션" && nm(D[0]) === "라 학부모 상담", "단계 줄은 그 단계 출처로 · 나머지(학부모 상담)는 원래 출처에 남음 " + [0, 1, 2, 3].map((i) => nm(D[i])));
 D = dflt({ merge: [{ id: "상담", name: "상담", split: "stage", vals: ["문의", "방문", "오리엔테이션"], top: "학생일정" }] });
@@ -31,5 +31,13 @@ const mkv = (merge) => { const caps = {}, base = { state: {}, SPEC: () => ({ nou
   const P = new Proxy(new Cls(), { get: (t, k) => (k in base ? base[k] : (k in t ? t[k] : (typeof k === "string" ? () => ({}) : undefined))), set: (t, k, v) => { base[k] = v; return true; } }); const out = P.calView({ items: [] }, { cv: 0, ctps: [] }, "", "#000"); return { caps, out }; };
 const V = mkv([{ id: "상담", name: "상담", split: "stage", vals: ["문의", "방문", "오리엔테이션"] }]);
 const names = V.caps.top.items.map((i) => i.t || i.name || i.label);
-ok(["상담 · 문의", "상담 · 방문", "상담 · 오리엔테이션"].every((n) => names.includes(n)), "분류 칩에 단계별 출처가 따로 " + names);
+ok(["문의", "방문", "오리엔테이션"].every((n) => names.includes(n)), "분류 칩에 단계별 출처가 따로 " + names);
+ok(!names.some((n) => /상담 · /.test(n)), "단계 칩 이름 = 단계 값만(묶음 이름 앞붙임 없음)");
+// 단계 칩 하나만 켜도 그 단계 줄이 보임(상담 줄의 tp '신규 문의' 가 나뉜 출처에는 안 걸림)
+const shownOf = (ctps) => { const out = mkv2([{ id: "상담", name: "상담", split: "stage", vals: ["문의", "방문", "오리엔테이션"] }, { id: "문의", name: "신규 문의" }], ctps), S = new Set(); const w = (v, d) => { if (d > 9 || v == null) return; if (typeof v === "string") { S.add(v); return; } if (typeof v === "object") Object.keys(v).forEach((k) => w(v[k], d + 1)); }; w(out, 0); return S; };
+function mkv2(merge, ctps) { const base = { state: {}, SPEC: () => ({ noun: "일정", cols: [] }), calCfg: () => ({ '날짜': 'd', '종류': 'k', merge, views: ["월간"] }), OPTPAL: () => [], dotPal: () => new Proxy({}, { get: () => "#888888" }), attrText: () => "", dParse: () => null, optListMake: (a) => a, rows: () => [], rowKey: () => "", sk: () => "", coverOf: () => ["#EEE", "#333"], goMenu: () => null, envGet: () => null, calLxRows: () => [], scrRows: () => [], scrLxRows: () => [], AT: () => ({}), cfgOf: () => ({}), calOrd: () => [], calHovDef: () => [], calSrc_문의: () => [] };
+  const P = new Proxy(new Cls(), { get: (t, k) => (k in base ? base[k] : (k in t ? t[k] : (typeof k === "string" ? () => ({}) : undefined))), set: (t, k, v) => { base[k] = v; return true; } }); return P.calView({ items: [] }, { cv: 0, ctps }, "", "#000"); }
+const b1 = shownOf(["방문"]), b0 = shownOf([]);
+ok(b1.has("나 방문") && !b1.has("가 문의") && !b1.has("다 오리엔테이션"), "'방문' 칩만 켜면 방문 줄만 보임 " + [...b1].filter((x) => /^[가-라] /.test(x)));
+ok(b0.has("나 방문") && b0.has("가 문의"), "아무 칩도 안 고르면 모두 보임");
 process.exit(bad ? 1 : 0);
