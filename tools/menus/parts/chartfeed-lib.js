@@ -60,16 +60,18 @@
     const HS = Array.isArray(G.W.gh) ? G.W.gh : [], ssAll = ss.slice(); if (G.s) ss = ss.filter((q) => !HS.includes(q)); if (G.s && !ss.length) ss = [''];   /* 범례에서 끈 값(캘린더 범례와 같은 몸짓) */
     const ser = !!G.s;
     /* 색 통일(대표 261211): 옵션 칸(속성색이 하나라도 있는 값)으로 X · 나누기를 하면 속성색만 · 아니면 무작위(날짜 축은 한 색). 저장된 색 방식(gm)은 그대로 존중 */
-    const attrC = G.dX ? '' : (ser ? (CD.ss ? '' : G.s) : (G.x || CD.ax || '')), attrAv = !!attrC && (ser ? ssAll : xs).some((v) => v !== EMP && v !== OTH && v !== '' && this.chipFill(attrC, v));
+    /* 261213 검수: 색을 안 고른 옵션('기본' 칩)도 chipFill이 회색을 돌려줘 상태별 원 그래프가 한 회색이었음 → '기본' 회색은 속성색으로 치지 않고, 속성색 없는 값은 팔레트 색을 차례로 */
+    const baseF = (this.optBy('기본') || {}).fill, aF = (c, v) => { const f = this.chipFill(c, v); return f && f !== baseF ? f : null; };
+    const attrC = G.dX ? '' : (ser ? (CD.ss ? '' : G.s) : (G.x || CD.ax || '')), attrAv = !!attrC && (ser ? ssAll : xs).some((v) => v !== EMP && v !== OTH && v !== '' && aF(attrC, v));
     G.attrOk = attrAv; if (ser) { if (attrAv) G.mode = 'attr'; } else if (G.mode === 'attr' && !attrAv) G.mode = 'size'; const attr = ser ? attrAv : G.mode === 'attr';   /* 속성색을 고르거나 처음인데 이 칸에 옵션 색이 없으면 크기순 */
     const vis = (L) => (ser ? L.filter((c) => !HS.includes(sm[c.s])) : L), cell = (xk, sk) => (ser ? rowsOf(xk).filter((c) => sm[c.s] === sk) : rowsOf(xk));
     const curY = new Date().getFullYear(), xLab = (k) => { if (!G.dX) return k; if (G.unit === 3) return k + '년'; const p = k.split('-').map(Number), yy = p[0] !== curY ? String(p[0]).slice(2) + '년 ' : ''; return G.unit === 2 ? yy + p[1] + '월' : yy + p[1] + '/' + p[2] + (G.unit === 1 ? '주' : ''); };
     const tot = xs.map((k) => val(vis(rowsOf(k)))), cv = xs.map((k) => ss.map((q) => val(cell(k, q))));
     // 색(C-P29 팝오버): 나누기 = 값마다 색 칸 · 없으면 한 색 · 무작위 · 크기별 · 양수 · 음수
     const C = G.cols, pi = (i, d) => { const x = C[i]; return x == null || x < 0 || x > 9 ? d : x; };
-    const sCol = (q, j) => { if (q === EMP || q === OTH) return gray; if (attr && ser) return this.chipFill(G.s, q) || gray; return PAL[pi(j, j % 9)][1]; };
+    const sCol = (q, j) => { if (q === EMP || q === OTH) return gray; if (attr && ser) return aF(G.s, q) || PAL[j % 9][1]; return PAL[pi(j, j % 9)][1]; };
     const rk = xs.map((_, i) => i).sort((a, b) => tot[b] - tot[a]), SL = C.length >= 2 ? C : [0, 9];
-    const xCol = (k, i) => { if (k === OTH || k === EMP) return gray; if (G.mode === 'attr') return this.chipFill(attrC, k) || gray; if (G.mode === 'pn') return PAL[tot[i] < 0 ? pi(1, 7) : pi(0, 0)][1]; if (G.mode === 'size') { const p = rk.indexOf(i); return PAL[p < SL.length - 1 ? SL[p] : SL[SL.length - 1]][1]; } return PAL[pi(0, 0)][1]; };
+    const xCol = (k, i) => { if (k === OTH || k === EMP) return gray; if (G.mode === 'attr') return aF(attrC, k) || PAL[i % 9][1]; if (G.mode === 'pn') return PAL[tot[i] < 0 ? pi(1, 7) : pi(0, 0)][1]; if (G.mode === 'size') { const p = rk.indexOf(i); if (G.kind === 'pie' && C.length < 2) return PAL[p % 9][1];   /* 원은 조각마다 다른 색(크기순 팔레트) — 큰 것 하나만 색 · 나머지 회색이면 조각이 안 갈림(261213 검수) */ return PAL[p < SL.length - 1 ? SL[p] : SL[SL.length - 1]][1]; } return PAL[pi(0, 0)][1]; };
     // 강조(C-P29): 날짜 축 = 마지막 칸만 진하게 · 나머지 45%, 누른 묶음이 있으면 그것만 진하게 / 값 글자 기본 = 날짜 축 마지막 칸만 · 그 밖 축은 모두
     const cg = S.chg && S.chg.cid === cid && (ctx && ctx.live) ? S.chg : null, nX = xs.length;
     const opOf = (k, i) => (cg ? (k === cg.x ? 1 : 0.45) : (G.dX && nX > 1 ? (i === nX - 1 ? 1 : 0.45) : 1));
@@ -86,7 +88,7 @@
     Object.assign(out, { chIsCol: kind === 'bar' || kind === 'line', chIsH: kind === 'hbar', chIsP: kind === 'pie', chNone: nX === 0 || (CD.months && !rows.length), chNoneT: CD.none ? CD.none : CD.months ? '아직 데이터가 없습니다' : (G.dX ? G.x + '이(가) 있는 줄이 없습니다' : '그릴 줄이 없습니다'), chTicks: ticks, chCols: [], chLines: [], chDots: [], chLabs: [], chH: [], chPl: [], chBw: nB > 1 ? 'min(24px, calc(80% / ' + nB + '))' : 'min(24px, 70%)' });
     if (out.chNone) Object.assign(out, { chIsCol: false, chIsH: false, chIsP: false });
     const mxL = G.fix ? ((CD.span || 1) >= 3 ? 16 : (CD.span || 1) >= 2 ? 12 : 4) : 16, stL = Math.ceil(nX / mxL);   /* 좁은 카드는 X 글을 건너뛰어 겹치지 않게(끝 칸 기준 같은 간격) */
-    out.chX = xs.map((k, i) => ({ l: (cw * (i + 0.5)).toFixed(3), t: xLab(k), on: nX <= mxL || (nX - 1 - i) % stL === 0 }));
+    out.chX = xs.map((k, i) => ({ l: (cw * (i + 0.5)).toFixed(3), w: (cw * (nX <= mxL ? 1 : stL)).toFixed(3), t: xLab(k), on: nX <= mxL || (nX - 1 - i) % stL === 0 }));   /* 이름이 칸보다 길면 겹치지 않게 칸 너비에서 … (261213 검수 '정원 대비 재원' 이름 겹침) */
     const hIn = (v) => (v >= 0 ? (100 - z > 0 ? (pos(v) - z) / (100 - z) * 100 : 0) : (z > 0 ? (z - pos(v)) / z * 100 : 0));   /* 칸(0선 위 · 아래) 안 높이 % */
     if (kind === 'bar') out.chCols = xs.map((k, i) => {
       const op = opOf(k, i), neg = tot[i] < 0 && !ser, L = { x0: (cw * i).toFixed(3), w: cw.toFixed(3), ct: neg ? (100 - z).toFixed(3) : '0', cb: neg ? '0' : z.toFixed(3), al: neg ? 'flex-start' : 'flex-end', lbs: '0', lab: '', labOn: false };
@@ -103,6 +105,19 @@
     });
     const sum = tot.reduce((a, b) => a + b, 0), share = (x) => (sum > 0 && !G.ag ? Math.round(x / sum * 100) + '%' : '');
     if (kind === 'hbar') { const mH = G.yR ? 100 : Math.max(1e-9, ...tot); out.chH = xs.map((k, i) => ({ t: xLab(k), v: fmtN(tot[i]) + yU, p: share(tot[i]), op: opOf(k, i), tip: tipOf(k, null, tot[i]), pick: pk(k, null), segs: (ser ? ss.map((q, j) => ({ w: (cv[i][j] / mH * 100).toFixed(3), c: sCol(q, ssAll.indexOf(q)), x: cv[i][j] })) : [{ w: (tot[i] / mH * 100).toFixed(3), c: xCol(k, i), x: tot[i] }]).filter((o) => o.x > 0) })); }
+    if (kind === 'hbar') {   /* 261213 검수 '강사별 수업' 4번째 줄 잘림: 카드에 들어가는 줄 수(cap)를 그린 뒤 재서, 넘치면 그만큼만 + '더 보기' · 펼치면 모두(스크롤) + '접기' */
+      const HX = (S.chHx || {})[cid] || {}, nH = out.chH.length, setHX = (o) => { const A = this.state.chHx || {}; this.setState({ chHx: Object.assign({}, A, { [cid]: Object.assign({}, A[cid] || {}, o) }) }); };
+      out.chHid = cid; out.chHMore = false; out.chHMoreT = ''; out.chHMoreAct = (e) => { if (e && e.stopPropagation) e.stopPropagation(); setHX({ all: !HX.all }); };
+      if (HX.all) { if (HX.cap && nH > HX.cap) Object.assign(out, { chHMore: true, chHMoreT: '접기' }); }
+      else {
+        if (HX.cap && nH > HX.cap) { out.chH = out.chH.slice(0, HX.cap); Object.assign(out, { chHMore: true, chHMoreT: '+' + (nH - HX.cap) + ' 더 보기' }); }
+        if (ctx && ctx.live !== false && typeof requestAnimationFrame !== 'undefined' && typeof document !== 'undefined') requestAnimationFrame(() => { try {
+          const el = document.querySelector('[data-chh="' + cid + '"]'), r = el && el.querySelector('.chh'); if (!r || !el.clientHeight) return;
+          const cap = Math.max(1, Math.floor((el.clientHeight - 16 + 10) / (r.offsetHeight + 10))), c0 = ((this.state.chHx || {})[cid] || {}).cap;
+          if (cap !== c0 && !(c0 && c0 >= nH && cap >= nH)) setHX({ cap });
+        } catch (x) {} });
+      }
+    }
     if (kind === 'pie') {
       let acc = 0; const st = xs.map((k, i) => { const a0 = sum ? acc / sum * 360 : 0; acc += tot[i]; const a1 = sum ? acc / sum * 360 : 0; const c0 = xCol(k, i), cc = opOf(k, i) < 1 ? 'color-mix(in srgb, ' + c0 + ' 45%, #FFFFFF)' : c0; return cc + ' ' + a0.toFixed(2) + 'deg ' + a1.toFixed(2) + 'deg'; });
       out.chPieBg = sum ? 'conic-gradient(' + st.join(', ') + ')' : '#EFEEEB'; out.chPieT = fmtN(sum); out.chPieU = yU;
