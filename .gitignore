@@ -8,3 +8,5 @@ docs/editor/
 *.tmp
 probe-*.html
 _*
+!tools/parts/drafts/**/*.png
+!docs/parts/s/**/*.png
