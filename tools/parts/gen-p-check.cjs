@@ -18,12 +18,12 @@ const norm = (s) => s.replace(H, "$1#").replace(/\r\n/g, "\n");
 const fpOf = (a, b) => { const cnt = (s) => { const m = new Map(); norm(s).split("\n").forEach((l) => m.set(l, (m.get(l) || 0) + 1)); return m; }, A = cnt(a), B = cnt(b), only = (X, Y, t) => [...X].flatMap(([l, c]) => Array(Math.max(0, c - (Y.get(l) || 0))).fill(t + l)).sort();
   return require("crypto").createHash("sha1").update(only(A, B, "-").concat(only(B, A, "+")).join("\n")).digest("hex").slice(0, 12); };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "gen-p-check-"));
-const P = fs.readdirSync(PROJ).filter((f) => /^C-P\d+[a-z]?-.*\.dc\.html$/.test(f));
-const GENS = fs.readdirSync(HERE).filter((f) => /^gen-p\d+[a-z]?\.cjs$/.test(f)).sort();
+const P = fs.readdirSync(PROJ).filter((f) => /^C-P\d+[A-Za-z]?-.*\.dc\.html$/.test(f));
+const GENS = fs.readdirSync(HERE).filter((f) => /^gen-p\d+[A-Za-z]?\.cjs$/.test(f)).sort();
 let bad = 0, warn = 0, wrote = 0, n = 0; const out = [];
 try {
   for (const g of GENS) {
-    const src = fs.readFileSync(path.join(HERE, g), "utf8"), dirMode = /path\.join\(OUT,/.test(src), nn = g.match(/\d+[a-z]?/)[0];
+    const src = fs.readFileSync(path.join(HERE, g), "utf8"), dirMode = /path\.join\(OUT,/.test(src), nn = g.match(/^gen-p(\d+[A-Za-z]?)\.cjs$/)[1];
     const td = path.join(tmp, g.replace(/\.cjs$/, "")); fs.mkdirSync(td);
     const tf = dirMode ? td : path.join(td, "out.html");
     const r = cp.spawnSync(process.execPath, [path.join(HERE, g), tf], { cwd: HERE, encoding: "utf8" });
