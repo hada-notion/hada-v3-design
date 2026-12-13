@@ -54,10 +54,10 @@ function card(t){const p=t.pv;const row=(l,v,pv,u,a,f)=>{f=f||(x=>x+(u||''));ret
  <div class="box"><h4>학부모 안내 · 상담</h4>${row('보고서·알림톡 발송',t.send,p.send,'건')}${row('맡은 상담',t.con,p.con,'건')}${row('문의 → 등록',t.reg,p.reg,'명')}</div>
  <div class="box wide"><h4>추이 <span class="sp"><button data-s="6" class="${span==6?'on':''}">6개월</button><button data-s="12" class="${span==12?'on':''}">12개월</button></span></h4><div class="trs">${line(t.tr.st,'학생 수',x=>x+'명')}${line(t.tr.rv,'매출(청구) <span class="own">원장만</span>',won)}</div></div></div></div>`;}
 function render(){let h,n;if(plan==="ga"){h='<div class="split"><div class="list">'+T.map((t,i)=>`<div class="p ${i===sel?'sel':''}" data-i="${i}">${t.n}<small>${t.g}</small></div>`).join('')+'</div>'+card(T[sel])+'</div>';
- n="가안: 학생 수·매출을 맨 앞에. 왼쪽 목록은 이름순·숫자 없음. 옆 회색 글자와 추이 선은 그 사람 자기 값만(다른 강사와 겹쳐 그리지 않음). 매출 묶음·매출 선은 원장만(대표 확인). 한 반을 여러 강사가 맡으면 수업 시수 비율로 나눈 값. '챙길 것'(작은 주황 표시)만 상태 색.";}
+ n="";}
  else{const C=[["학생(말)",t=>t.s1],["신규",t=>t.nw],["퇴원",t=>t.out],["청구",t=>won(t.bill)],["수납",t=>won(t.paid)],["미납",t=>t.unp],["반",t=>t.ban],["수업",t=>t.su],["기록%",t=>t.rec],["출결%",t=>t.att],["발송",t=>t.send]];
  h='<table><thead><tr><th>강사 ↕</th>'+C.map(c=>`<th>${c[0]} ↕</th>`).join('')+'</tr></thead><tbody>'+T.map((t,i)=>'<tr data-i="'+i+'"><td>'+t.n+'</td>'+C.map(c=>`<td>${c[1](t)}</td>`).join('')+'</tr>').join('')+'</tbody></table><div class="sub2">줄을 누르면 그 강사 추이(자기 선만)</div>';
- n="나안: 강사가 줄로 나란히(학생 수·매출 맨 앞), 열 머리를 눌러 정렬. 정렬하면 곧 순위표로 읽힘. 반 구성이 달라 같은 자로 재기 어려움.";}
+ n="";}
  document.getElementById('body').innerHTML=h;document.getElementById('note').textContent=n;
  document.querySelectorAll('.p').forEach(x=>x.onclick=()=>{sel=+x.dataset.i;render()});
  document.querySelectorAll('.sp button').forEach(x=>x.onclick=()=>{span=+x.dataset.s;render()});
