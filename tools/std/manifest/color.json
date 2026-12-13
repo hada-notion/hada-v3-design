@@ -11,6 +11,7 @@
  "domain": "plain",
  "wrap": true,
  "extras": [
-  "menus/base/color-extra.js"
+  "menus/base/color-extra.js",
+  "menus/base/color-pick-glue.cjs"
  ]
 }

@@ -76,7 +76,10 @@
       const sel = (k, lb, opts, hint, num) => ({ id: 'env-' + k, label: lb, type: 'select', value: num ? hr(cur[k]) : cur[k], options: opts, hint: hint || '', save: (x) => setK(k, num ? parseInt(x, 10) : x, lb) });
       const tg = (k, lb, hint) => ({ id: 'env-' + k, label: lb, type: 'toggle', value: !!cur[k], hint: hint || '', save: (x) => setK(k, !!x, lb) });
       const ZK = 'hada-v3-zoom', zcur = (() => { try { return localStorage.getItem(ZK) || '보통'; } catch (e) { return '보통'; } })();
+      const AC0 = this.accentGet() || this.accLib().def.toUpperCase();   // 학원 색 = 학원 전체 값 하나(관별 아님) · 읽기는 accentGet 한 곳
       const secs = [
+        { title: '학원 색 (학원 전체 · 이 기기에 저장)', rows: [
+          { id: 'env-accent', label: '학원 색', type: 'readonly', value: this.accLabel(AC0), hint: '앱 전체의 강조 색(단추 · 선택 줄 · 링크)이 한 번에 바뀝니다. 관마다 따로 정하지 않고 학원에 하나입니다. 글자가 잘 안 읽히는 밝은 색은 자동으로 진하게 맞춥니다.' }] },
         { title: '화면 (이 기기에만 적용)', rows: [
           { id: 'env-zoom', label: '화면 크기', type: 'select', value: zcur, options: ['작게', '보통', '크게', '아주 크게'], hint: '화면 전체(사이드바 · 표 · 보조창)가 함께 커지고 작아집니다. 관과 상관없이 이 기기의 브라우저에만 저장됩니다.', save: (x) => { try { localStorage.setItem(ZK, x); } catch (e) { this.flash('저장하지 못했습니다'); return; } if (window.__hzoom) window.__hzoom(); this.setState({ envV: (st.envV || 0) + 1 }); this.flash('화면 크기를 ' + x + '(으)로 저장했습니다'); } }] },
         { title: '캘린더', rows: [
@@ -88,7 +91,8 @@
           tg('calHol', '공휴일 표시', '날짜 칸의 빨간 공휴일 표시와 목록의 공휴일 줄입니다.')] },
         { title: '알림 (앱 안)', rows: ['수납', '결석', '상담', '할 일', '보강'].map((n, i) => tg('nt:' + n, n + ' 알림', i ? '' : '끄면 위쪽 알림 종에 그 종류가 나오지 않습니다. 학부모 알림톡은 설정 › 알림톡에서 따로 정합니다.')) }
       ];
-      Object.assign(v, this.frmVals({ title: (nm || '전체 관') + ' 환경 설정', sections: secs }, accent));
+      Object.assign(v, this.frmVals({ title: (nm || '전체 관') + ' 환경 설정', sections: secs }, 'var(--강조, ' + accent + ')'));   // 이 화면의 강조(구역 제목 · 토글 · 고른 줄)는 강조 변수를 따라 학원 색이 바뀌면 바로 바뀜
+      const acR = (v.frm || []).find((x) => x.id === 'env-accent'); if (acR) { acR.act = '0'; acR.pick = (e) => this.accOpen(e); }   // 학원 색 줄 = 누르면 공용 색 고르기(COLORPICK)
       v.frmOn = ci >= 0;
       v.emptyOn = ci < 0; v.emptyText = '전체 관을 보고 있습니다. 위쪽 관 선택에서 관 하나를 고르면 그 관의 환경 설정을 정합니다.';
       v.footOn = true; v.footText = '고른 관 한 곳의 설정입니다. 바꾸면 바로 저장되고, 캘린더와 알림이 그 값을 따릅니다. 다른 관은 위쪽 관 선택에서 바꿉니다.';
