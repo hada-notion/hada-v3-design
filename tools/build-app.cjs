@@ -250,18 +250,16 @@ window.addEventListener('storage',e=>{ if(e.key===RKEY||e.key==='hada-v3-perm') 
 (()=>{ let q=0; const fit=()=>{ q=0; const vw=innerWidth, vh=innerHeight; document.querySelectorAll('[style*="position:fixed"][style*="box-shadow:0 8px 28px"]').forEach(el=>{ el.style.translate=''; const r=el.getBoundingClientRect(); if(!r.width||!r.height||(r.width>vw*0.9&&r.height>vh*0.9)) return; let dx=0, dy=0; if(r.bottom>vh-8) dy=(vh-8)-r.bottom; if(r.top+dy<8) dy=8-r.top; if(r.right>vw-8) dx=(vw-8)-r.right; if(r.left+dx<8) dx=8-r.left; if(dx||dy) el.style.translate=Math.round(dx)+'px '+Math.round(dy)+'px'; }); };
   const go=()=>{ if(!q){ q=1; requestAnimationFrame(fit); } };
   new MutationObserver(go).observe(document.body,{childList:true,subtree:true}); addEventListener('resize',go); addEventListener('scroll',go,true); addEventListener('input',go,true); })();
-/* 단축키(대표 261208): [ = 왼쪽 사이드 메뉴 열고 닫기 · ] = 오른쪽 채팅 열고 닫기. 글 쓰는 칸·조합 중·Ctrl/Alt/⌘ 함께면 무시 */
-document.addEventListener('keydown',e=>{ if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing) return; const k=e.code==='BracketLeft'?'[':e.code==='BracketRight'?']':e.key; if(k!=='['&&k!==']') return;
+/* 단축키(대표 261208): [ = 왼쪽 사이드 메뉴 열고 닫기(] = 채팅은 채팅 칸과 함께 뗌, 대표 261213). 글 쓰는 칸·조합 중·Ctrl/Alt/⌘ 함께면 무시 */
+document.addEventListener('keydown',e=>{ if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing) return; const k=e.code==='BracketLeft'?'[':e.key; if(k!=='[') return;
   const t=(e.composedPath&&e.composedPath()[0])||e.target; if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||(t.closest&&t.closest('hada-doc')))) return; const st=comp.state;   /* 그림자 안 편집기(hada-doc)에서 친 [ ]는 글자(대표 261211) */
-  if(k==='['){ if(!('wide' in st)) return; e.preventDefault(); comp.setState({wide:!st.wide}); }
-  else { if(!('chat' in st)) return; e.preventDefault(); comp.setState(st.chat?{chat:false, cuser:true}:{chat:true, cuser:true}); } });
+  if(!('wide' in st)) return; e.preventDefault(); comp.setState({wide:!st.wide}); });
 /* 사이드 메뉴 아래 [메뉴 편집] = 설정 > 메뉴(menustd, 대표 261208 — DB 관리의 메뉴 편집 탭은 261213 설정 › 메뉴 한 곳으로 모음) */
 document.addEventListener('click',e=>{ const b=e.target.closest('aside[aria-label="사이드 메뉴"] button'); if(!b || b.textContent.trim()!=='메뉴 편집') return; e.stopPropagation();
   const st=comp.state; if(ID==='menustd') return;
   const sync={}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); lastKey='11,3'; send({go:'menustd', rs:11, ss:3, sync}); },true);
 window.addEventListener('message',e=>{ const d=e.data; if(!d||!d.hada||d.from) return;
   if(d.key==='esc'){ try{ window.focus(); }catch(e){} (document.activeElement||document.body).dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true})); return; }   /* 껍데기에서 누른 Esc — 화면 안에서 누른 것과 같은 길, 다음 Esc부터는 화면이 바로 받음 */
-  if(d.key==='search'){ if(typeof comp.frSearchOpen==='function') comp.frSearchOpen(true); return; }   /* 껍데기에서 누른 Ctrl K(초점이 화면 밖일 때) */
   if('act' in d){ active=!!d.act; if(active){ lastAt=null; mark(); } }
   if('setCur' in d) comp.setState('f_cur' in comp.state ? {f_cur:d.setCur, f_open:false} : {cur:d.setCur, open:false});   // 관 칸: 틀 공용 화면은 f_cur, 학생 표 계열은 cur
   if(d.goto){ let o={}; if(typeof d.loc==='string'&&/(^|&)id=/.test(d.loc)&&(comp.state.rs!==d.rs||comp.state.ss!==d.ss)) comp.setState({rs:d.rs, ss:d.ss});   /* 열쇠(id=) → 줄 순번은 가는 메뉴의 rows() 기준이라 메뉴를 먼저 옮김(신규문의 = 그 메뉴 줄만, 261213) */ if(typeof d.loc==='string'){ const q=locParse(d.loc); if(!q){ send({bad:1}); return; } LOC.forEach(k=>{ o[k]=k in BASE?JSON.parse(JSON.stringify(BASE[k])):undefined; }); Object.assign(o,q); }   /* 주소로 오면 '어디'는 주소 값만으로(저장값 무시) */
@@ -287,6 +285,8 @@ draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
   // 날짜·시각 기간 입력 부품(<hada-range>)을 쓰는 화면은 부품 글을 머리에 넣음(261212 대표 — 입력 모드 · 선택 모드 공통 부품)
   if (html.includes("<hada-range")) html = html.replace("</head>", () => "<script>" + fs.readFileSync(path.join(__dirname, "range", "hada-range.js"), "utf8") + "</script></head>");
   // 아이콘 고르기 창(공용 표 icoPop)이 있는 화면은 Feather 전체(MIT, tools/icons-feather.js)를 머리에 넣음(261210 대표 "feathericon 다 사용 가능 · 검색도")
+  // 보기 방식 팝오버(공용 부품 view-pop)가 있는 화면은 부품 함수 VIEWPOP(tools/parts/view-pop-lib.js)을 머리에 넣음(Feather와 같은 길)
+  if (html.includes("data-viewpop")) html = html.replace("</head>", () => "<script>" + fs.readFileSync(path.join(__dirname, "parts", "view-pop-lib.js"), "utf8") + "</script></head>");
   if (html.includes("{{icoPList}}") || html.includes("icoPList")) html = html.replace("</head>", () => "<script>" + fs.readFileSync(path.join(__dirname, "icons-feather.js"), "utf8") + "</script></head>");
   fs.writeFileSync(DOCS + "app/" + id + ".html", html);
 }
@@ -310,7 +310,7 @@ const PROF = (() => {
   let menu = cut("<!-- prof-menu", "<!-- /prof-menu -->");
   menu = must(menu, /onClick="\{\{closeProf\}\}"/, 'data-g="profx"');
   menu = must(menu, /<sc-if value="\{\{roleTogOn\}\}"[\s\S]*?<\/sc-if>/, "");
-  menu = must(menu, /하다학원 · 본관<br>/, "하다학원 · 관을 고르기 전<br>");
+  menu = must(menu, /하다학원 · \{\{current\.name\}\}<br>/, "하다학원 · 관을 고르기 전<br>");
   menu = menu.replace(/<button type="button" role="menuitem"([^>]*)>([\s\S]*?)<\/button>/g, (m, at, inner) => '<button type="button" role="menuitem" data-g="' + (/로그아웃/.test(inner) ? "logout" : "profx") + '"' + at + ">" + inner + "</button>");
   const OK = ["accent", "profImg", "profInit", "profName", "profMail", "profRole", "profRoleBg", "profRoleInk", "profOpen", "profBg"];
   const js = (s) => "'" + s.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!OK.includes(k)) throw new Error("입구가 모르는 틀 값 {{" + k + "}} — build-app PROF 에 값을 더하세요"); return "'+V." + k + "+'"; }) + "'";
@@ -327,33 +327,38 @@ const logo = fs.readFileSync(path.join(__dirname, "app", "gate-logo.svg"), "utf8
 const gicon = fs.readFileSync(path.join(__dirname, "app", "gate-google.svg"), "utf8").trim();
 // 빌드 때 쓰는 입구 부품(첫 껍데기 #gate 를 같은 GP.loading 으로 찍음 — 사본 없음)
 const GPN = new Function("LOGO", "esc", "SI", GATE_PARTS + "\nreturn GP;")(logo, (s) => String(s), () => "");
+/* 입구 색 = 값 파일(tools/parts/values/values.json 색 묶음) 이름으로 — 조립 때 글자로 굽힘(로그인 전엔 학원을 모르니 학원 스킨 변수가 아니라 하다 파랑 고정, 대표 261213). 없는 이름이면 멈춤 */
+const HV = (() => { const C = require("./parts/values/values.json").색; return (n) => { if (!(n in C)) throw new Error("값 이름 없음: " + n); return C[n]; }; })();
 const css = `<style id="app-gate-css">
 html,body{height:100%;margin:0;overflow:hidden}
 #out{position:fixed;inset:0}
-#out iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#FFFFFF}
+#out iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:${HV("회색-1")}}
 #out iframe.pre{display:block;visibility:hidden}
 #out iframe.on{display:block;visibility:visible}
-#gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:#F7F7F5;color:#1F1E1B;font-family:'Noto Sans KR',system-ui,sans-serif;overflow:auto}
+#gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:${HV("회색-1.2")};color:${HV("회색-9")};font-family:'Noto Sans KR',system-ui,sans-serif;overflow:auto}
 #gate[hidden]{display:none}
-.g-tag{position:absolute;left:32px;top:28px;padding:3px 10px;border-radius:999px;background:#EFEEEB;font-size:12px;font-weight:500;color:#2E2D29}
+#gate:focus{outline:none}
+.g-tag{position:absolute;left:32px;top:28px;padding:3px 10px;border-radius:999px;background:${HV("회색-2")};font-size:12px;font-weight:500;color:${HV("회색-8")}}
 .g-split{position:absolute;inset:0;display:flex}
-.g-hero{position:relative;overflow:hidden;flex:0 0 50%;box-sizing:border-box;padding:56px 72px;display:flex;flex-direction:column;justify-content:space-between;background:⟦값:브랜드⟧;color:#FFFFFF}
+.g-hero{position:relative;overflow:hidden;flex:0 0 50%;box-sizing:border-box;padding:56px 72px;display:flex;flex-direction:column;justify-content:space-between;background:${HV("파랑-7")};color:${HV("회색-1")}}
 .g-ph{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity .7s ease}
 .g-ph.on{opacity:1}
-.g-phbtn{position:absolute;top:56px;right:72px;z-index:2;display:flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid ⟦값:흰-반투명-40⟧;border-radius:8px;background:⟦값:오버레이-남색-45⟧;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#FFFFFF;font:inherit;font-size:13px;font-weight:500;cursor:pointer;text-shadow:0 1px 2px ⟦값:그림자-검정-40⟧}
-.g-phbtn:hover{background:⟦값:오버레이-남색-70⟧}
-.g-phbtn:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
-.g-hero.g-photo .g-hi,.g-hero.g-photo .g-h1,.g-hero.g-photo .g-foot,.g-hero.g-photo .g-stat{text-shadow:0 1px 3px ⟦값:그림자-검정-35⟧}
-.g-hero.g-photo .g-logo svg{filter:drop-shadow(0 1px 3px ⟦값:그림자-검정-35⟧)}
+.g-phbtn{position:absolute;top:56px;right:72px;z-index:2;display:flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid rgba(255,255,255,0.4);border-radius:8px;background:rgba(16,28,70,0.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:${HV("회색-1")};font:inherit;font-size:13px;font-weight:500;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,0.4)}
+.g-phbtn:hover{background:rgba(16,28,70,0.7)}
+.g-phbtn:focus-visible{outline:2px solid ${HV("회색-1")};outline-offset:2px}
+.g-phbtn{opacity:0;pointer-events:none;transition:opacity .15s}.g-hero:hover .g-phbtn,.g-phbtn:focus-visible{opacity:1;pointer-events:auto}   /* 사진 변경 = 원장·실장만(부품이 역할 보고 넣음), 사진 위에 마우스 · 키보드 포커스일 때만(대표 261213) */
+@media (prefers-reduced-motion:reduce){.g-phbtn{transition:none}}
+.g-hero.g-photo .g-hi,.g-hero.g-photo .g-h1,.g-hero.g-photo .g-foot,.g-hero.g-photo .g-stat{text-shadow:0 1px 3px rgba(0,0,0,0.35)}
+.g-hero.g-photo .g-logo svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,0.35))}
 ${TOAST_CSS}
 .g-shade{position:absolute;inset:0;background:linear-gradient(90deg,⟦값:오버레이-남색-90⟧ 0%,⟦값:남색-그라데-2-60⟧ 30%,⟦값:남색-그라데-3-12⟧ 55%,⟦값:남색-그라데-3-0⟧ 100%)}
 .g-hero.g-photo::after{display:none}
 .g-hero.g-photo>*:not(.g-ph):not(.g-shade):not(.g-phbtn){position:relative}
 .g-bot{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.g-cap{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:500;color:#FFFFFF;text-shadow:0 1px 2px ⟦값:그림자-검정-60⟧,0 0 8px ⟦값:그림자-검정-45⟧}
+.g-cap{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:500;color:${HV("회색-1")};text-shadow:0 1px 2px rgba(0,0,0,0.6),0 0 8px rgba(0,0,0,0.45)}
 .g-dots{display:flex;gap:6px}
-.g-dots i{width:6px;height:6px;border-radius:3px;box-shadow:0 1px 3px ⟦값:그림자-검정-45⟧;background:⟦값:흰-반투명-45⟧;transition:width .3s,background .3s}
-.g-dots i.on{width:18px;background:#FFFFFF}
+.g-dots i{width:6px;height:6px;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,0.45);background:rgba(255,255,255,0.45);transition:width .3s,background .3s}
+.g-dots i.on{width:18px;background:${HV("회색-1")}}
 @media (prefers-reduced-motion:reduce){.g-ph,.g-dots i{transition:none}}
 .g-hero::after{content:"";position:absolute;right:-180px;bottom:-180px;width:520px;height:520px;border-radius:50%;border:72px solid ⟦값:흰-반투명-06⟧;pointer-events:none}
 .g-logo svg{width:120px;height:auto;display:block}
@@ -368,8 +373,9 @@ ${TOAST_CSS}
 .g-fi{width:40px;height:40px;flex:none;border-radius:10px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center}
 .g-foot{font-size:12px;color:⟦값:흰-반투명-60⟧}
 .g-side{position:relative;flex:1;display:flex;align-items:center;justify-content:center;overflow:auto}
-.g-rlogo{display:none;color:#1F1E1B}
-.g-hi{font-size:16px;color:⟦값:흰-반투명-80⟧}
+.g-rlogo{display:none;color:${HV("회색-9")}}
+.g-hi{font-size:16px;color:rgba(255,255,255,0.8)}
+.g-bcnt{margin-top:6px;font-size:14px;font-weight:500;color:rgba(255,255,255,0.8)}   /* 학원 이름 아래 '관 N곳'(대표 261213 — 관 수 상자 뺌) */
 .g-stats{display:flex;gap:12px;margin-top:28px}
 .g-stat{flex:1;box-sizing:border-box;padding:16px 18px;border-radius:12px;background:⟦값:흰-반투명-10⟧;display:flex;flex-direction:column;gap:2px}
 .g-stat b{font-size:28px;font-weight:700;line-height:1.2}
@@ -377,40 +383,40 @@ ${TOAST_CSS}
 .g-nar{display:none}
 @media (max-width:900px){.g-hero{display:none}.g-rlogo{display:block}.g-nar{display:block}}
 .g-top{position:absolute;top:0;right:20px;height:55px;display:flex;align-items:center;z-index:6}
-.g-aca{box-sizing:border-box;border:1px solid #E3E1DC;border-radius:12px;background:#FFFFFF;width:100%;min-height:72px;padding:12px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;text-align:left;font-family:inherit;color:inherit}
-.g-aca:hover{background:#F1F4FB}
-.g-aca.on{border-color:⟦값:브랜드⟧;background:#F4F6FC}
+.g-aca{box-sizing:border-box;border:1px solid ${HV("회색-2.2")};border-radius:12px;background:${HV("회색-1")};width:100%;min-height:72px;padding:12px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;text-align:left;font-family:inherit;color:inherit}
+.g-aca:hover{background:${HV("회색-1.3")}}
+.g-aca.on{border-color:${HV("파랑-7")};background:${HV("회색-1.6")}}
 .g-ini{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex:none}
 .g-col{width:380px;display:flex;flex-direction:column;align-items:center;gap:28px}
-.g-card{box-sizing:border-box;border:1px solid #E3E1DC;border-radius:12px;background:#FFFFFF;width:100%;padding:24px;display:flex;flex-direction:column;gap:14px}
-.g-btn{height:48px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:12px;font-size:15px;font-weight:500;color:#1F1E1B;cursor:pointer;font-family:inherit}
-.g-btn:hover{background:#F1F4FB}
-.g-err{padding:10px 12px;border-radius:8px;background:#FBE4E1;color:#9B2C20;font-size:13px;font-weight:500;line-height:1.6}
+.g-card{box-sizing:border-box;border:1px solid ${HV("회색-2.2")};border-radius:12px;background:${HV("회색-1")};width:100%;padding:24px;display:flex;flex-direction:column;gap:14px}
+.g-btn{height:48px;border:1px solid ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};display:flex;align-items:center;justify-content:center;gap:12px;font-size:15px;font-weight:500;color:${HV("회색-9")};cursor:pointer;font-family:inherit}
+.g-btn:hover{background:${HV("회색-1.3")}}
+.g-err{padding:10px 12px;border-radius:8px;background:${HV("빨강-2")};color:${HV("빨강-7")};font-size:13px;font-weight:500;line-height:1.6}
 /* 관리자 전용 · 처음 설정(원장이 없는 새 서버에서만) */
-.g-link{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:0;border-radius:8px;background:transparent;font-family:inherit;font-size:13px;font-weight:500;color:#6B6962;cursor:pointer;text-decoration:none}
-.g-link:hover,.g-link:focus-visible{background:#EFEEEB;color:#1F1E1B;outline:none}
-.g-proto{align-self:center;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 10px;border-radius:999px;background:#EFEEEB;font-size:12px;color:#2E2D29}
-.g-sw{width:36px;height:20px;flex:none;border:0;border-radius:999px;padding:0;position:relative;cursor:pointer;background:#CFCCC5}
-.g-sw[aria-checked="true"]{background:⟦값:브랜드⟧}
-.g-sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px ⟦값:그림자-회색9-25⟧;transition:transform .15s}
+.g-link{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:0;border-radius:8px;background:transparent;font-family:inherit;font-size:13px;font-weight:500;color:${HV("회색-6")};cursor:pointer;text-decoration:none}
+.g-link:hover,.g-link:focus-visible{background:${HV("회색-2")};color:${HV("회색-9")};outline:none}
+.g-proto{align-self:center;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 10px;border-radius:999px;background:${HV("회색-2")};font-size:12px;color:${HV("회색-8")}}
+.g-sw{width:36px;height:20px;flex:none;border:0;border-radius:999px;padding:0;position:relative;cursor:pointer;background:${HV("회색-3")}}
+.g-sw[aria-checked="true"]{background:${HV("파랑-7")}}
+.g-sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:${HV("회색-1")};box-shadow:0 1px 2px rgba(31,30,27,0.25);transition:transform .15s}
 .g-sw[aria-checked="true"]::after{transform:translateX(16px)}
 .g-fld{display:flex;flex-direction:column;gap:6px}
 .g-fld label,.g-fld>span{font-size:13px;font-weight:500}
-.g-in{height:40px;box-sizing:border-box;border:1px solid #CFCCC5;border-radius:8px;padding:0 12px;font-size:14px;font-family:inherit;color:#1F1E1B;background:#FFFFFF;width:100%}
-.g-in:focus{outline:2px solid ⟦값:브랜드⟧;outline-offset:-1px;border-color:⟦값:브랜드⟧}
-.g-help{font-size:12px;color:#6B6962;line-height:1.6}
+.g-in{height:40px;box-sizing:border-box;border:1px solid ${HV("회색-3")};border-radius:8px;padding:0 12px;font-size:14px;font-family:inherit;color:${HV("회색-9")};background:${HV("회색-1")};width:100%}
+.g-in:focus{outline:2px solid ${HV("파랑-7")};outline-offset:-1px;border-color:${HV("파랑-7")}}
+.g-help{font-size:12px;color:${HV("회색-6")};line-height:1.6}
 .g-brs{display:flex;flex-wrap:wrap;gap:8px}
-.g-br{display:flex;align-items:center;height:32px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;overflow:hidden}
+.g-br{display:flex;align-items:center;height:32px;border:1px solid ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};overflow:hidden}
 .g-br input{border:0;height:30px;width:96px;padding:0 4px 0 10px;font-size:13px;font-family:inherit;background:transparent}
 .g-br input:focus{outline:none}
-.g-br:focus-within{border-color:⟦값:브랜드⟧}
-.g-br button{border:0;background:transparent;width:28px;height:30px;cursor:pointer;color:#6B6962;font-size:16px;font-family:inherit}
-.g-br button:hover{color:#9B2C20}
-.g-add{height:32px;box-sizing:border-box;padding:0 10px;border:1px dashed #CFCCC5;border-radius:8px;background:#FFFFFF;font-size:13px;font-family:inherit;color:#6B6962;cursor:pointer}
-.g-pri{height:44px;border:0;border-radius:8px;background:⟦값:브랜드⟧;color:#FFFFFF;font-size:15px;font-weight:500;font-family:inherit;cursor:pointer}
-.g-pri:hover{background:⟦값:브랜드-진함⟧}
+.g-br:focus-within{border-color:${HV("파랑-7")}}
+.g-br button{border:0;background:transparent;width:28px;height:30px;cursor:pointer;color:${HV("회색-6")};font-size:16px;font-family:inherit}
+.g-br button:hover{color:${HV("빨강-7")}}
+.g-add{height:32px;box-sizing:border-box;padding:0 10px;border:1px dashed ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};font-size:13px;font-family:inherit;color:${HV("회색-6")};cursor:pointer}
+.g-pri{height:44px;border:0;border-radius:8px;background:${HV("파랑-7")};color:${HV("회색-1")};font-size:15px;font-weight:500;font-family:inherit;cursor:pointer}
+.g-pri:hover{background:${HV("파랑-7.2")}}
 .g-pri[disabled]{opacity:.6;cursor:default}
-.g-ok{padding:12px 14px;border-radius:8px;background:#DDF1E3;color:#1E6B3A;font-size:13px;font-weight:500;line-height:1.7}
+.g-ok{padding:12px 14px;border-radius:8px;background:${HV("초록-2")};color:${HV("초록-6")};font-size:13px;font-weight:500;line-height:1.7}
 .g-read{align-self:flex-start;box-sizing:border-box;width:100%;max-width:820px;padding:72px 48px 64px;display:flex;flex-direction:column;gap:14px}
 .g-side.g-tall{align-items:flex-start}
 .g-tall>.g-col{margin:0 auto}
@@ -420,28 +426,55 @@ ${TOAST_CSS}
 .g-hd{align-self:stretch;display:flex;flex-direction:column;gap:6px}
 .g-hd.g-c{align-self:auto;text-align:center}
 .g-hd-t{font-size:22px;font-weight:700}
-.g-hd-s{font-size:14px;color:#6B6962;line-height:1.6}
-.g-note{font-size:13px;color:#2E2D29;line-height:1.7}
-.g-note.g-c{font-size:12px;color:#6B6962;text-align:center;white-space:nowrap}
-.g-keep{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:#1F1E1B;cursor:pointer;min-height:32px}
-.g-keep input{width:16px;height:16px;margin:0;accent-color:#2B4C9B;cursor:pointer;flex:none}
+.g-hd-s{font-size:14px;color:${HV("회색-6")};line-height:1.6}
+.g-note{font-size:13px;color:${HV("회색-8")};line-height:1.7}
+.g-note.g-c{font-size:12px;color:${HV("회색-6")};text-align:center;white-space:nowrap}
+.g-keep{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:${HV("회색-9")};cursor:pointer;min-height:32px}
+.g-keep input{width:16px;height:16px;margin:0;accent-color:${HV("파랑-7")};cursor:pointer;flex:none}
 .g-fbar{align-self:stretch;display:flex;align-items:center;justify-content:space-between}
 .g-grow{flex:1}
 .g-si{flex:none}
-.g-wait{color:#6B6962;font-size:14px}
-.g-load{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#F7F6F3}
-.g-load-t{font-size:13px;color:#6B6962}
-.g-blogo{color:#1F1E1B}
+.g-wait{color:${HV("회색-6")};font-size:14px}
+.g-load{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:${HV("회색-1.7")}}
+.g-load-t{font-size:13px;color:${HV("회색-6")}}
+.g-blogo{color:${HV("회색-9")}}
 .g-bcol{width:440px;display:flex;flex-direction:column;gap:16px}
-.g-bk{font-size:13px;font-weight:500;color:#6B6962;margin-bottom:4px}
-.g-bs{font-size:13px;color:#6B6962;margin-top:4px}
+@media (max-width:767px){.g-col,.g-bcol{max-width:calc(100% - 32px)}}   /* 휴대폰 폭: 입구 칸(로그인 380 · 관 선택 440)이 화면 끝에 붙던 것 → 양옆 16px(대표 검수 261213) */
+.g-bk{font-size:13px;font-weight:500;color:${HV("회색-6")};margin-bottom:4px}
+.g-bs{font-size:13px;color:${HV("회색-6")};margin-top:4px}
 .g-ph{background-image:var(--ph)}
 .g-ini{background:var(--bg);color:var(--ink)}
 .g-am{flex:1;display:flex;flex-direction:column;line-height:1.4}
 .g-an{font-size:15px;font-weight:700}
-.g-ad{font-size:13px;color:#6B6962}
-.g-ac{color:#6B6962}
-.g-bn{font-size:12px;color:#6B6962;line-height:1.6}
+.g-ad{font-size:13px;color:${HV("회색-6")}}
+.g-ac{color:${HV("회색-6")}}
+.g-bn{font-size:12px;color:${HV("회색-6")};line-height:1.6}
+/* 관이 많을 때(대표 261213): 한 쪽 5개 · 점(사진 점과 같은 모양) + 좌우 화살표 + ←/→ · 관 16개부터 점 위에 이름 찾기 · 전체 관 줄은 점 아래 고정 */
+.g-blist{display:flex;flex-direction:column;gap:16px}
+.g-pg{display:flex;align-items:center;justify-content:center;gap:12px}
+.g-pg button{width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:${HV("회색-6")};font:inherit;font-size:18px;line-height:1;cursor:pointer}
+.g-pg button:hover{background:${HV("회색-2")}}.g-pg button[disabled]{opacity:.35;cursor:default;background:transparent}
+.g-pg button:focus-visible{outline:2px solid ${HV("파랑-7")};outline-offset:2px}
+.g-pg .g-dots i{box-shadow:none;background:${HV("회색-3")};cursor:pointer}.g-pg .g-dots i.on{background:${HV("파랑-7")}}
+.g-bfind{box-sizing:border-box;width:100%;height:40px;padding:0 12px;border:1px solid ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};font:inherit;font-size:14px;color:${HV("회색-9")}}
+.g-bfind:focus{outline:none;border-color:${HV("파랑-7")}}
+.g-bnone{padding:16px 4px;font-size:13px;color:${HV("회색-6")}}
+.g-allbr{box-sizing:border-box;width:100%;height:48px;padding:0 16px;border:0;border-radius:10px;background:${HV("회색-2")};color:${HV("회색-8")};display:flex;align-items:center;gap:10px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;text-align:left}
+.g-allbr:hover{background:${HV("회색-2.2")}}.g-allbr:focus-visible{outline:2px solid ${HV("파랑-7")};outline-offset:2px}
+.g-allbr .g-si{width:18px;height:18px;flex:none;color:${HV("회색-6")}}.g-allt{flex:1}.g-allm{font-size:12px;font-weight:400;color:${HV("회색-6")}}
+.g-dlg{position:fixed;inset:0;z-index:300;background:rgba(31,30,27,0.32);display:flex;align-items:center;justify-content:center}
+.g-dlgb{box-sizing:border-box;width:520px;max-width:calc(100% - 32px);background:${HV("회색-1")};border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px ${HV("회색-2.2")};padding:24px;display:flex;flex-direction:column;gap:16px;color:${HV("회색-9")}}
+.g-dlgt{font-size:16px;font-weight:700}.g-dlgs{font-size:13px;color:${HV("회색-6")};margin-top:-10px}
+.g-ths{display:flex;gap:12px}
+.g-th{position:relative;flex:0 0 140px;height:100px;border-radius:8px;background:center/cover no-repeat ${HV("회색-2")};background-image:var(--ph);box-shadow:inset 0 0 0 1px rgba(0,0,0,0.08)}
+.g-thn{position:absolute;left:6px;top:6px;padding:1px 6px;border-radius:4px;background:rgba(16,28,70,0.6);color:${HV("회색-1")};font-size:11px;font-weight:600}
+.g-thb{position:absolute;right:4px;bottom:4px;display:flex;gap:2px}
+.g-thb button{width:26px;height:26px;border:0;border-radius:6px;background:rgba(255,255,255,0.92);color:${HV("회색-8")};font:inherit;font-size:13px;cursor:pointer}
+.g-thb button[disabled]{opacity:.4;cursor:default}.g-thb button:focus-visible{outline:2px solid ${HV("파랑-7")}}
+.g-thadd{flex:0 0 140px;height:100px;box-sizing:border-box;border:1px dashed ${HV("회색-3")};border-radius:8px;background:transparent;color:${HV("회색-6")};font:inherit;font-size:13px;cursor:pointer}
+.g-thadd:hover{background:${HV("회색-1.2")}}
+.g-dlgf{display:flex;justify-content:flex-end}
+.g-dlgf button{height:40px;padding:0 18px;border:1px solid ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};font:inherit;font-size:14px;cursor:pointer}
 </style>`;
 const MD = fs.readFileSync(path.join(__dirname, "parts/md-blocks.js"), "utf8").replace(/^﻿/, "").replace(/\nif \(typeof module[^\n]*\n?$/, "\n");
 // 화면은 처음 열 때 불러옴(data-src → src) — 화면이 많아져도 첫 화면이 가볍게
@@ -455,6 +488,8 @@ const KEY='hada-v3-app', CKEY='hada-v3-cur', IDS=${JSON.stringify(SCREENS.map(([
 let G={}; try{G=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){G={};}
 // 대문(관 고르기)은 열 때마다 거침(대표 261211): 고른 관은 이 탭이 살아 있는 동안만(같은 탭 새로고침은 그대로, 탭을 닫았다 다시 열면 대문). 마지막 관(lastBr)은 대문 맨 위 표시용으로 남김
 const INK='hada-v3-in'; try{ if(!sessionStorage.getItem(INK)) G.br=null; }catch(e){}
+/* 전체 관 보기는 준비 중(대표 261213 — 전체 관 페이지는 기획 중): 합계 모드로 들어가는 길을 막음. 페이지가 합쳐지면 ALL_READY를 true로 + pickAll 한 줄만 바꿈. 이미 '전체 관'으로 저장돼 있으면(G.br · lastBr = -1) 마지막으로 쓴 관(G.lastOne, 없으면 첫 관)으로 엶 */
+const ALL_READY=false; if(!ALL_READY){ const one=(G.lastOne!=null&&G.lastOne>=0)?G.lastOne:0; if(G.br===-1) G.br=one; if(G.lastBr===-1) G.lastBr=one; document.addEventListener('DOMContentLoaded',()=>{ try{ save(); if(window.hadaBranch&&hadaBranch.isAll()) hadaBranch.set(G.br!=null&&G.br>=0?G.br:one); }catch(e){} }); }   // branch.js는 입구 글 뒤에 실림 → 다 읽힌 뒤 고침
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G));}catch(e){}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LOGO=${JSON.stringify(logo)}, GICON=${JSON.stringify(gicon)};
@@ -513,7 +548,7 @@ const urlOf=(st)=>{ const g=MENU[st.rs]; if(!g||!g[1][st.ss]) return location.pa
   return '#/'+[gn, sub].concat(/:c$/.test(st.k)?[CHART]:pgid!=null?(pgdt!=null?[pgid,pgdt]:[pgid]):[]).map(encodeURIComponent).join('/')+(loc?'?'+loc:''); };
 const routeOf=(hash)=>{ const s=String(hash||'').split('#').join(''), qi=s.indexOf('?'), loc=qi<0?'':s.slice(qi+1);
   const p=(qi<0?s:s.slice(0,qi)).split('/').filter(Boolean).map(x=>{ try{ return decodeURIComponent(x); }catch(e){ return x; } }); if(p.length<2||p.length>4) return null; if(p.length>=3){ const e=ENTRY_REAL(p[0],p[1]); if(e) p[0]=e; }   /* 입구(시작하기) 주소로 들어와도 원래 경로로 */
-  const AL={'설정/메뉴얼':'매뉴얼','라이브러리/과정':'프로그램','수업/수업 기록':'학습기록','클래스/수강관리':'수강학생','클래스/등록':'수강학생','보고안내/월별 학습계획':'학습계획','직원/근무/휴가':'휴가','운영/일정':'운영일정'}; if(p[1]!=null&&AL[p[0]+'/'+p[1]]) p[1]=AL[p[0]+'/'+p[1]]; /* 이름만 바뀐 칸의 옛 주소 */
+  const AL={'설정/메뉴얼':'매뉴얼','라이브러리/과정':'프로그램','수업/수업 기록':'학습기록','클래스/수강관리':'수강학생','클래스/등록':'수강학생','보고안내/학습계획':'월별 학습계획','보고안내/학습보고서':'주간/월간 보고서','직원/근무/휴가':'휴가','운영/운영일정':'일정'}; if(p[1]!=null&&AL[p[0]+'/'+p[1]]) p[1]=AL[p[0]+'/'+p[1]]; /* 이름만 바뀐 칸의 옛 주소 */
   /* 한 대상 = 경로 하나(대표 261211): 개별 페이지 · ?id= 주소가 그 대상의 지금 분류(하위 메뉴)와 다르면 canonical로 자동 이동(tools/page-route.js) */
   { const q0=loc.split('&').filter(Boolean).find(x=>x.indexOf('id=')===0), pid=p.length>=3&&p[2]!==CHART?p[2]:(q0?(()=>{ try{ return decodeURIComponent(q0.slice(3)); }catch(e){ return ''; } })():''); if(pid&&window.hadaPage){ const c=window.hadaPage.routeByMenu(p[0],p[1],pid); if(c&&c.moved) p[1]=c.sub; } }
   const rs=MENU.findIndex(g=>g[0]===p[0]); if(rs<0) return null; const ss=MENU[rs][1].indexOf(p[1]); if(ss<0) return null;
@@ -534,7 +569,7 @@ const load=id=>{ const f=fr(id); if(f&&!f.getAttribute('src')&&f.dataset.src) f.
 let PRE=null; function preload(){ if(PRE) return; PRE=Object.keys(OWNER).filter(k=>k.split(',')[0]==='0').sort((a,b)=>a.split(',')[1]-b.split(',')[1]).map(k=>OWNER[k]).concat(${JSON.stringify([].concat(...Object.values(BASE_ALT)))}).filter((x,i,a)=>x&&a.indexOf(x)===i);
   const step=()=>{ const id=PRE.shift(); if(id===undefined) return; const f=fr(id); if(f&&!f.getAttribute('src')&&f.dataset.src){ f.classList.add('pre'); f.addEventListener('load',()=>{ f.classList.remove('pre'); },{once:true}); load(id); } setTimeout(()=>{ (window.requestIdleCallback||setTimeout)(step); },700); };
   setTimeout(()=>{ (window.requestIdleCallback||setTimeout)(step); },1200); }
-document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&!e.altKey&&String(e.key).toLowerCase()==='k'&&cur){ e.preventDefault(); post(cur,{key:'search'}); } });
+/* Ctrl K 검색 창은 틀에서 뗌(대표 261213) — 껍데기 Ctrl K 넘기기도 뺌 */
 window.addEventListener('keydown',e=>{ if(e.key!=='Escape'||e.defaultPrevented||e.isComposing||!cur) return; const t=e.target; if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]')) return; if(document.querySelector('[role=dialog][aria-modal=true]')) return; post(cur,{key:'esc'}); });   /* Esc: 초점이 껍데기(메뉴 · 경로를 누른 뒤)에 있어도 지금 화면의 Esc 겹 순서대로(규칙 5-9, 대표 작업 261213 개별 페이지가 Esc로 안 닫힘) — 껍데기 자기 겹(프로필 메뉴 등)은 preventDefault로 먼저 */   /* Ctrl K: 초점이 껍데기에 있어도 지금 화면의 검색 창(대표 261209 범위 6) */
 function show(id){ cur=id; load(id); try{localStorage.setItem(CKEY,id);}catch(e){} IDS.forEach(x=>{ fr(x).classList.toggle('on',x===id); post(x,{act:x===id}); }); const f=fr(id); try{ f.focus(); f.contentWindow.focus(); }catch(e){} }
 window.addEventListener('message',e=>{ const m=e.data; if(!m||!m.hada||!m.from) return;
@@ -549,29 +584,33 @@ window.addEventListener('message',e=>{ const m=e.data; if(!m||!m.hada||!m.from) 
 });
 window.addEventListener('popstate',e=>{ const h=e.state; if(h&&h.hada&&IDS.indexOf(h.id)>=0){ { const hl=h.loc!=null?h.loc:((h.k==='3,2'&&h.stab!=null)?'stab='+h.stab:''), AI=altIn(h.rs+','+h.ss,h.id,hl); goRoute({id:AI.id, rs:h.rs, ss:h.ss, loc:AI.loc}); } return; } goRoute(routeOf(location.hash)||HOME()); });   // 주소 창을 직접 고쳐도 여기로(잘못되면 첫 화면)
 // 관 선택(C-S02): 로그인 뒤 관이 여러 개일 때만(하나면 paint에서 바로 들어감). 고른 관을 모든 화면 틀의 관 칸(cur)으로 넘김. -1 = 전체 관
-const PH={0:${JSON.stringify(PHOTOS.uri(PHOTOS.main))},1:${JSON.stringify(PHOTOS.uri(PHOTOS.second))}};   // 관 번호 → 외관 사진(없는 관은 파랑 바탕)
+const PH={0:[${JSON.stringify(PHOTOS.uri(PHOTOS.main))}],1:[${JSON.stringify(PHOTOS.uri(PHOTOS.second))}]};   // 관 번호 → 외관 사진 목록(최대 3장, 대표 261213 · 없는 관은 파랑 바탕)
 /* 관 고르기 화면 깜빡임(대표 261210): 사진이 data 글 160KB로 들어 있어 화면을 그릴 때마다 풀리느라 잠깐 파랑 바탕만 보였음 → 처음에 한 번 blob 주소로 바꾸고 미리 풀어 둠(바뀐 사진은 새로 만듦). 아직 안 풀렸으면 data 글 그대로 */
-const PHB={}, phUrl=(k)=>{ const d=PH[k]; if(!d) return ''; const c=PHB[k]; if(c&&c.d===d) return c.u||d; if(!c||c.d!==d){ const c2=PHB[k]={d,u:'',p:Promise.resolve()}; try{ c2.p=fetch(d).then(r=>r.blob()).then(b=>{ const u=URL.createObjectURL(b), i2=new Image(); i2.src=u; const ok=()=>{ if(PHB[k]&&PHB[k].d===d) PHB[k].u=u; }; return i2.decode?i2.decode().then(ok,ok):ok(); }).catch(()=>{}); }catch(x){} } return d; };
-Object.keys(PH).forEach(k=>phUrl(k));
-const PH0=Object.assign({},PH); Object.assign(PH,G.phOwn||{});   // 시제품: 올린 사진은 이 브라우저에만(실제: 서버 저장소 + 관 정보 '외관 사진' 칸)
-let BRS=[[0,'본관','','#E1EAFB','#2349A3'],[1,'2관','','#DDF1E3','#1E6B3A'],[-1,'전체 관','모든 관 합계','#EFEEEB','#2E2D29']];
+const PHB={}, phUrl=(d)=>{ if(!d) return ''; const c=PHB[d]; if(c) return c.u||d; const c2=PHB[d]={u:''}; try{ fetch(d).then(r=>r.blob()).then(b=>{ const u=URL.createObjectURL(b), i2=new Image(); i2.src=u; const ok=()=>{ c2.u=u; }; return i2.decode?i2.decode().then(ok,ok):ok(); }).catch(()=>{}); }catch(x){} return d; };   // 사진 글 → 미리 푼 blob 주소(같은 사진은 한 번)
+Object.keys(PH).forEach(k=>PH[k].forEach(phUrl));
+const PHA=(x)=>(Array.isArray(x)?x:x?[x]:[]).filter(d=>typeof d==='string'&&d.indexOf('data:image/')===0).slice(0,3);   // 한 장(옛 꼴) · 여러 장 모두 목록으로
+const PH0=Object.assign({},PH); Object.keys(G.phOwn||{}).forEach(k=>{ const a=PHA(G.phOwn[k]); if(a.length) PH[k]=a; });   // 시제품: 올린 사진은 이 브라우저에만(실제: 서버 저장소 + 관 정보 '외관 사진' 칸)
+let BRS=[[0,'본관','','${HV("파랑-2.2")}','${HV("파랑-7.2")}'],[1,'2관','','${HV("초록-2")}','${HV("초록-6")}'],[-1,'전체 관','모든 관 합계','${HV("회색-2")}','${HV("회색-8")}']];
 /* 관 목록 원본 = 홈 › 관 현황 저장(hadaBranch.list, 줄 순서 = 관 번호). 시제품(서버 없음)에서만 — 휴관 관은 고르기 목록에서 뺌(번호는 그대로). 서버 모드는 서버 관 목록(m.branch_names) 그대로 */
-const PAL0=[['#E1EAFB','#2349A3'],['#DDF1E3','#1E6B3A'],['#FDEBD9','#8A4A0B'],['#F0E6F7','#6B3A8A']];
-function syncBrs(){ try{ if(SRV||!window.hadaBranch) return; const L=hadaBranch.list(); if(!L.length) return; const r=L.filter(b=>!b.closed).map(b=>[b.i,b.name,'',PAL0[b.i%PAL0.length][0],PAL0[b.i%PAL0.length][1]]); if(r.length>1) r.push([-1,'전체 관','모든 관 합계','#EFEEEB','#2E2D29']); if(r.length) BRS=r; }catch(e){} }
+const PAL0=[['${HV("파랑-2.2")}','${HV("파랑-7.2")}'],['${HV("초록-2")}','${HV("초록-6")}'],['${HV("주황-2")}','${HV("주황-7")}'],['${HV("보라-2")}','${HV("보라-7")}']];
+function syncBrs(){ try{ if(SRV||!window.hadaBranch) return; const L=hadaBranch.list(); if(!L.length) return; const r=L.filter(b=>!b.closed).map(b=>[b.i,b.name,'',PAL0[b.i%PAL0.length][0],PAL0[b.i%PAL0.length][1]]); if(r.length>1) r.push([-1,'전체 관','모든 관 합계','${HV("회색-2")}','${HV("회색-8")}']); if(r.length) BRS=r; }catch(e){} }
 const d=new Date(), TODAY=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-function seenTxt(v){ if(!v) return ''; if(v===TODAY) return ' · 최근 접속 오늘'; const p=v.split('-'); return ' · 최근 접속 '+(+p[1])+'월 '+(+p[2])+'일'; }
+function seenTxt(v){ if(!v) return ''; if(v===TODAY) return '최근 접속 오늘'; const p=v.split('-'); return '최근 접속 '+(+p[1])+'월 '+(+p[2])+'일'; }   // 앞 점은 부르는 쪽이 설명과 이을 때만(대표 261213)
 // 프로필: 틀 원본(Full.dc.html prof-btn · prof-menu)을 그대로 — 위 PROF. 자리만 입구 머리줄(.g-top)
 function profHtml(){ const n=G.name||'사용자';
   const RB=${JSON.stringify(ROLE_BADGE)}, rl=(()=>{ try{ return (window.hadaRole?hadaRole.role():localStorage.getItem('hada-v3-role'))==='강사'?'강사':'관리자'; }catch(e){ return '관리자'; } })();   /* 입구 머리줄 배지도 화면 틀과 같은 역할(강사로 보기) — 색은 위 ROLE_BADGE 한 곳 */
-  const V={accent:'⟦값:강조⟧',profImg:'none',profInit:esc(n.slice(0,1)),profName:esc(n),profMail:esc(G.user||''),profRole:rl,profRoleBg:RB[rl].bg,profRoleInk:RB[rl].ink,profOpen:S.prof?'true':'false',profBg:S.prof?'#EFEEEB':'transparent'};
+  const V={accent:'${HV("파랑-7")}',profImg:'none',profInit:esc(n.slice(0,1)),profName:esc(n),profMail:esc(G.user||''),profRole:rl,profRoleBg:RB[rl].bg,profRoleInk:RB[rl].ink,profOpen:S.prof?'true':'false',profBg:S.prof?'${HV("회색-2")}':'transparent'};
   return GP.top(${PROF.btn})+(S.prof?${PROF.menu}:'');
 }
-function enterBr(v){ try{ sessionStorage.setItem(INK,'1'); }catch(e){} S.prof=false; G.br=v; G.lastBr=v; G.seenBr=G.seenBr||{}; G.seenBr[v]=TODAY; save(); try{ if(window.hadaBranch) hadaBranch.set(v); }catch(e){} IDS.forEach(x=>post(x,{setCur:v})); paint(); }
+function enterBr(v){ try{ sessionStorage.setItem(INK,'1'); }catch(e){} S.prof=false; S.view=''; G.br=v; G.lastBr=v; if(v>=0) G.lastOne=v; G.seenBr=G.seenBr||{}; G.seenBr[v]=TODAY; save(); try{ if(window.hadaBranch) hadaBranch.set(v); }catch(e){} IDS.forEach(x=>post(x,{setCur:v})); paint(); }
 /* 관 사진 공용 키(설정 학원정보 '학원 사진'과 같은 사진): hada-v3-branch-photo = { "<관 이름>": dataURL } (사진 없음 = 키 없음). 대문은 이 값을 먼저, 없으면 이 화면에서 올린 값(phOwn), 그것도 없으면 기본 사진 */
-const BPK='hada-v3-branch-photo';
-function bpRead(){ try{ const o=JSON.parse(localStorage.getItem(BPK)||'{}'); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; } }
+const BPK='hada-v3-branch-photo', BPS='hada-v3-branch-photos';   // 옛 키 = 첫 장 한 장(설정 학원정보 · 앱 관 메뉴가 읽음) · 새 키 = 관 이름 → 사진 목록(최대 3장)
+/* 관 사진 데이터 길(어댑터, 대표 261213): 지금은 기기 저장(localStorage)만. 서버에 관 사진 칸이 생기면 이 둘(bpList · bpSave)만 서버로 바꿈 */
+function bpRead(k){ try{ const o=JSON.parse(localStorage.getItem(k||BPK)||'{}'); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; } }
 function bpWrite(name,d){ try{ const o=bpRead(); if(d) o[name]=d; else delete o[name]; localStorage.setItem(BPK,JSON.stringify(o)); }catch(e){} }
-function phSync(){ const o=bpRead(); BRS.forEach(b=>{ if(b[0]<0) return; const k=b[0], d=o[b[1]]; if(typeof d==='string'&&d.indexOf('data:image/')===0) PH[k]=d; else if((G.phOwn||{})[k]) PH[k]=G.phOwn[k]; else if(PH0[k]) PH[k]=PH0[k]; else delete PH[k]; }); }
+function bpList(name){ const a=PHA(bpRead(BPS)[name]), l=PHA(bpRead()[name]); if(!a.length) return l; return l.length&&a[0]!==l[0]?[l[0]].concat(a.slice(1)).slice(0,3):a; }   // 첫 장을 설정 학원정보에서 바꿨으면 그 장이 1번
+function bpSave(name,arr){ try{ const o=bpRead(BPS); if(arr.length) o[name]=arr; else delete o[name]; localStorage.setItem(BPS,JSON.stringify(o)); bpWrite(name,arr[0]||null); return true; }catch(e){ return false; } }
+function phSync(){ BRS.forEach(b=>{ if(b[0]<0) return; const k=b[0], a=bpList(b[1]); if(a.length) PH[k]=a; else if(PHA((G.phOwn||{})[k]).length) PH[k]=PHA(G.phOwn[k]); else if(PH0[k]) PH[k]=PH0[k]; else delete PH[k]; }); }
 function paint(){
   phSync();
   // 관이 하나여도 관 고르기를 거침(대표 261210 "이 화면은 관이 하나더라도 지나치도록" — 승차감). 전체 관 줄은 관이 2개 이상일 때만
@@ -599,7 +638,7 @@ function paint(){
       (SU.err?GP.err(esc(SUERR[SU.err]||SU.err)):'')+
       GP.pri(SU.busy?'저장하는 중…':'저장',{submit:1,off:SU.busy}),'setup'))+
       GP.foot(done?null:GP.link(I_BACK,'로그인으로','login-back'),GP.link(I_BOOK,'배포 매뉴얼','read',' data-back="setup"')),
-      1),{tall:1,tag:'관리자 전용 · 처음 설정'});
+      1),{tall:1});   // 꼬리표 '관리자 전용 · 처음 설정'은 화면에서 뺌(대표 261213 — 개발자용)
       return; }
     // 서버에서 로그인 확인 중(구글에서 돌아온 직후 · 로그인 유지로 다시 열 때): 로그인 화면 대신 로고만 — 로그인 화면이 잠깐 보였다 들어가던 것(대표 261208)
     if(S.boot){ gEl.innerHTML=GP.loading('불러오는 중…'); return; }
@@ -608,13 +647,13 @@ function paint(){
     GP.card(GP.google(GICON,S.busy?'로그인하는 중…':'Google 계정으로 계속하기')+
     // 로그인 유지(261208 대표, 기본 켬): 끄면 브라우저를 닫을 때 로그아웃 — tools/server.js keep
     (SRV?GP.keep(SRV.keep(),'이 PC에서 로그인 유지'):'')+(S.err?GP.err(esc(S.err)):'')+
-    GP.note((SRV?'여럿이 쓰는 PC에서는 로그인 유지를 끄세요.<br>':'')+'비밀번호는 생성하지 않습니다.<br>계정 보안은 Google이 관리합니다.',1))+
+    GP.note((SRV?'여럿이 쓰는 PC에서는 로그인 유지를 끄세요.<br>':'')+'비밀번호 없이 Google 계정으로만 로그인합니다.',1))+
     (need?GP.link(I_LOCK,'관리자 전용 · 처음 설정','setup'):'')));
     return;
   }
 ${GATE_BRANCH}
 }
-function logout(){ try{ sessionStorage.removeItem(INK); }catch(e){} if(SRV) try{ SRV.live.stop(); SRV.presence.stop(); }catch(e){} S.prof=false; G.user=null; G.br=null; save(); if(SRV){ SRV.logout(); window.hadaMe=null; } paint(); }
+function logout(){ try{ sessionStorage.removeItem(INK); }catch(e){} S.view=''; if(SRV) try{ SRV.live.stop(); SRV.presence.stop(); }catch(e){} S.prof=false; G.user=null; G.br=null; save(); if(SRV){ SRV.logout(); window.hadaMe=null; } paint(); }
 // 서버 모드 시작: 돌아온 주소 처리 → 세션 있으면 me(첫 me에 초대를 받아 직원이 됨) → 관 목록을 서버 관 이름으로
 function srvBoot(){
   G.user=null; S.busy=true; S.boot=true; paint();
@@ -624,10 +663,10 @@ function srvBoot(){
     if(!s){ S.busy=false; S.boot=false; paint(); return; }
     return SRV.call({op:'me'}).then(m=>{ S.busy=false; S.boot=false;
       if(!m||!m.ok){ const w=m&&m.why; if(w!=='로그인 정보 없음') S.err=MEERR[w]||'로그인을 확인하지 못했습니다. 다시 시도해 주세요.'; SRV.logout(); paint(); return; }
-      const PAL=[['#E1EAFB','#2349A3'],['#DDF1E3','#1E6B3A'],['#FDEBD9','#8A4A0B'],['#F0E6F7','#6B3A8A']];
+      const PAL=[['${HV("파랑-2.2")}','${HV("파랑-7.2")}'],['${HV("초록-2")}','${HV("초록-6")}'],['${HV("주황-2")}','${HV("주황-7")}'],['${HV("보라-2")}','${HV("보라-7")}']];
       const names=m.branch_names||[];
       BRS=names.map((b,i)=>[i,b.name,'',PAL[i%PAL.length][0],PAL[i%PAL.length][1]]);
-      if(names.length>1) BRS.push([-1,'전체 관','모든 관 합계','#EFEEEB','#2E2D29']);
+      if(names.length>1) BRS.push([-1,'전체 관','모든 관 합계','${HV("회색-2")}','${HV("회색-8")}']);
       if(G.br!=null&&!BRS.some(b=>b[0]===G.br)) G.br=null;
       const md=s.user.user_metadata||{};
       G.user=s.user.email; G.name=md.full_name||md.name||String(s.user.email).split('@')[0]; G.role=m.role;
@@ -654,7 +693,16 @@ gEl.addEventListener('click',e=>{const t=e.target.closest('[data-g]'); if(!t) re
   if(a==='prof'){ S.prof=!S.prof; paint(); if(S.prof){ const f=gEl.querySelector('[data-part="프로필 메뉴"] [role="menuitem"]'); if(f) f.focus(); } }
   if(a==='profx'){ S.prof=false; paint(); }
   if(a==='br') enterBr(+t.dataset.v);
-  if(a==='phup'){ S.phFor=phTarget(); phPick(); }
+  if(a==='all') pickAll();
+  if(a==='allback'){ S.view=''; paint(); }
+  if(a==='phup'){ if(!phBoss()) return; S.dlg=phTarget(); paint(); const f=gEl.querySelector('.g-dlg [data-g="phadd"],.g-dlg [data-g="phx"]'); if(f) f.focus(); }   // 사진 변경 창(원장 · 실장)
+  if(a==='phadd'){ if(S.dlg==null||(PH[S.dlg]||[]).length>=3) return; S.phFor=S.dlg; S.phAdd=true; phPick(); }
+  if(a==='phmv') phMove(+t.dataset.i,+t.dataset.d);
+  if(a==='phdel') phDel(+t.dataset.i);
+  if(a==='phx'){ const v=S.dlg; S.dlg=null; paint(); const f=gEl.querySelector('.g-phbtn'); if(f&&v!=null) f.focus(); }
+  if(a==='bpv') bGo(-1,'bpv');
+  if(a==='bnx') bGo(1,'bnx');
+  if(a==='bpg'){ S.bpg=+t.dataset.p; bRefresh(); }
   if(a==='proto'){ G.noSetup=setupNeeded(); if(!G.noSetup) G.setupDone=false; save(); if(!setupNeeded()&&S.view==='setup') S.view=''; paint(); }
   if(a==='setup'){ if(!setupNeeded()) return; S.view='setup'; SU.err=''; paint(); const f=gEl.querySelector('#su-code'); if(f) f.focus(); }
   if(a==='login-back'){ S.view=''; paint(); }
@@ -662,7 +710,7 @@ gEl.addEventListener('click',e=>{const t=e.target.closest('[data-g]'); if(!t) re
   if(a==='br-add'){ SU.brs.push(''); paint(); const l=gEl.querySelectorAll('[data-su="br"]'); if(l.length) l[l.length-1].focus(); }
   if(a==='br-del'){ SU.brs.splice(+t.dataset.i,1); paint(); }
 });
-gEl.addEventListener('input',e=>{ const k=e.target.dataset&&e.target.dataset.su; if(!k) return; if(k==='br') SU.brs[+e.target.dataset.i]=e.target.value; else SU[k]=e.target.value; });
+gEl.addEventListener('input',e=>{ if(e.target.matches&&e.target.matches('[data-gfind]')){ S.bq=e.target.value; S.bpg=0; bRefresh(); return; } const k=e.target.dataset&&e.target.dataset.su; if(!k) return; if(k==='br') SU.brs[+e.target.dataset.i]=e.target.value; else SU[k]=e.target.value; });
 gEl.addEventListener('submit',e=>{ if(!e.target.matches('[data-g-form="setup"]')) return; e.preventDefault(); if(SU.busy) return;
   SU.err=''; SU.busy=true; paint();
   if(SRV){ const brs=SU.brs.map(b=>b.trim()).filter(Boolean);
@@ -675,24 +723,45 @@ gEl.addEventListener('submit',e=>{ if(!e.target.matches('[data-g-form="setup"]')
   setTimeout(()=>{ SU.busy=false; const why=setupRun(); if(why){ SU.err=why; paint(); const a=gEl.querySelector('[role="alert"]'); if(a) a.scrollIntoView({block:'nearest'}); return; } G.setupDone=true; save(); S.view='done'; paint(); }, why0());
 });
 function why0(){ return SU.code===SETUP_CODE?600:1000; }   // 서버도 코드가 틀리면 1초 늦게 답함
+document.addEventListener('keydown',e=>{ if(gEl.hidden) return; if(e.key==='Escape'&&S.dlg!=null){ e.preventDefault(); S.dlg=null; paint(); const f=gEl.querySelector('.g-phbtn'); if(f) f.focus(); return; }
+  if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&S.dlg==null&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&gEl.querySelector('.g-bpgw')){ const t=e.target; if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]')) return; e.preventDefault(); bGo(e.key==='ArrowLeft'?-1:1); } });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S.prof){ e.preventDefault(); S.prof=false; paint(); const b=gEl.querySelector('[data-part="프로필 단추"]'); if(b) b.focus(); } });
 // 외관 사진 넘김: 관 줄에 마우스·초점이면 그 관, 아니면 5초마다 다음 관(움직임 줄이기 설정이면 자동 넘김 없음)
-function setPh(v){ if(!PH[v]||S.ph===v) return; S.ph=v; gEl.querySelectorAll('.g-ph,.g-dots i').forEach(e=>e.classList.toggle('on',+e.dataset.ph===v)); const c=gEl.querySelector('.g-capt'); const b=BRS.find(x=>x[0]===v); if(c&&b) c.textContent=b[1]+' 외관'; const pb=gEl.querySelector('.g-phbtn-t'); if(pb&&b) pb.textContent=b[1]+' 사진 변경'; }
+/* 왼쪽 사진(대표 261213): '지금 가리키는 관'(S.pb — 처음 = 마지막으로 쓴 관, 관 카드에 마우스 · 포커스 = 그 관)의 사진만 돎. 점 = 그 관 장 수, 글 = '2관 · 1/3' */
+function phTarget(){ const r=BRS.filter(b=>b[0]>=0); if(S.pb!=null&&r.some(b=>b[0]===S.pb)) return S.pb; const l=lastOne(); return ((r.find(b=>b[0]===l)||r[0])||[0])[0]; }
+function phBoss(){ let r=''; try{ r=window.hadaRole?hadaRole.role():(localStorage.getItem('hada-v3-role')||'').trim(); }catch(e){} return !r||r==='원장'||r==='실장'; }   // 사진 변경 = 원장 · 실장만(입구엔 role.js가 없을 수 있어 같은 저장을 직접 읽음 — 없으면 원장)
+function heroB(){ const v=phTarget(), b=BRS.find(x=>x[0]===v)||[v,''], a=PH[v]||[], i=Math.min(S.pi||0,Math.max(a.length-1,0)); S.pb=v; S.pi=i;
+  return GP.bhero({phs:a.map((d,j)=>[j,phUrl(d)]),cur:i,btn:phBoss()?GP.phbtn(b[1],a.length>0):'',hi:esc(G.name||'사용자')+'님, 어서 오세요',aca:'하다학원',n:BRS.filter(x=>x[0]>=0).length,capt:esc(b[1])+(a.length>1?' · '+(i+1)+'/'+a.length:'')}); }
+/* 관 목록(대표 261213): 한 쪽 5개(첫 쪽 맨 위 = 마지막으로 쓴 관) · 6개부터 쪽 점 + ‹ › + ←/→ · 16개부터 점 위에 이름 찾기 · '전체 관' 줄은 넘기는 쪽 밖, 점 아래 고정 */
+const BPN=5;
+/* '전체 관 보기' 누름 = 이 한 함수(대표 261213). 지금은 준비 중 화면 — 전체 관 페이지가 합쳐지면 enterBr(-1)(또는 그 페이지 주소)로 바꿈 */
+function pickAll(){ if(ALL_READY) return enterBr(-1); S.view='allsoon'; paint(); const f=gEl.querySelector('[data-g="allback"]'); if(f) f.focus(); }
+function lastOne(){ const l=G.lastBr; return l==null||l<0?((G.lastOne!=null&&G.lastOne>=0)?G.lastOne:0):l; }   // 마지막으로 쓴 관(전체 관 제외)
+function bCalc(){ const last=lastOne(), all=BRS.filter(b=>b[0]>=0).sort((a,b)=>(b[0]===last)-(a[0]===last)), tot=BRS.find(b=>b[0]<0), many=all.length>=16, q=many?(S.bq||'').trim():'', L=q?all.filter(b=>b[1].indexOf(q)>=0):all, n=Math.max(1,Math.ceil(L.length/BPN)), cur=Math.min(Math.max(S.bpg||0,0),n-1); S.bpg=cur;
+  const row=([v,name,meta,bg,ink])=>GP.aca({v,name,bg,ink,on:v===last,meta:[esc(meta),seenTxt((G.seenBr||{})[v])].filter(Boolean).join(' · ')});   // 설명이 있을 때만 ' · '
+  return { rows:L.slice(cur*BPN,cur*BPN+BPN).map(row).join('')+(L.length?'':GP.bnone('이름에 “'+esc(q)+'”가 든 관이 없습니다.')), paged:all.length>BPN, many, n, cur, tot:tot?GP.allbr('모든 관 합계'):'' }; }
+function bList(){ const c=bCalc(); return GP.blist(c.rows,(c.paged?(c.many?GP.bfind(S.bq||''):'')+GP.pager(c.n,c.cur):'')+c.tot); }
+function bRefresh(focusG){ const c=bCalc(), r=gEl.querySelector('.g-brows'), w=gEl.querySelector('.g-bpgw'); if(r) r.innerHTML=c.rows; if(w) w.outerHTML=GP.pager(c.n,c.cur); if(focusG){ const f=gEl.querySelector('[data-g="'+focusG+'"]'); if(f&&!f.disabled) f.focus(); else { const r1=gEl.querySelector('.g-brows .g-aca'); if(r1) r1.focus(); } } }
+function bGo(d,focusG){ const c=bCalc(), k=Math.min(Math.max(c.cur+d,0),c.n-1); if(k===c.cur) return; S.bpg=k; bRefresh(focusG); }
+function setPh(v){ if(v==null||v<0||S.pb===v) return; S.pb=v; S.pi=0; const h=gEl.querySelector('.g-hero'); if(h) h.outerHTML=heroB(); }
+function setPi(i){ const a=PH[phTarget()]||[]; if(a.length<2) return; S.pi=(i+a.length)%a.length; gEl.querySelectorAll('.g-hero .g-ph,.g-hero .g-dots i').forEach(e=>e.classList.toggle('on',+e.dataset.ph===S.pi)); const c=gEl.querySelector('.g-capt'), b=BRS.find(x=>x[0]===S.pb); if(c&&b) c.textContent=b[1]+' · '+(S.pi+1)+'/'+a.length; }
 // 외관 사진 업로드: 지금 보이는 관(사진이 없으면 마지막 관)에 올림. 긴 변 1600px JPEG로 줄여 저장, 알림에서 되돌리기
-function phTarget(){ if(S.ph!=null&&PH[S.ph]) return S.ph; const r=BRS.filter(b=>b[0]>=0); const l=G.lastBr==null?0:G.lastBr; return (r.find(b=>b[0]===l)||r[0])[0]; }
-function phBtn(){ const v=phTarget(), b=BRS.find(x=>x[0]===v); return GP.phbtn(b?b[1]:'',!!PH[v]); }
 let tEl=null, phPause=0;   // 올린 뒤 12초는 그 관 사진에 머묾
 function toast(msg,undo){ if(!tEl){ tEl=document.createElement('div'); tEl.className='g-toast'; tEl.setAttribute('role','status'); document.body.appendChild(tEl); }
   tEl.innerHTML=GP.toast(msg,undo); tEl.classList.add('on'); clearTimeout(tEl._t); tEl._t=setTimeout(()=>tEl.classList.remove('on'),undo?5000:3000);
   const b=tEl.querySelector('button'); if(b) b.onclick=()=>{ tEl.classList.remove('on'); undo(); }; }
-function setOwn(v,d){ G.phOwn=G.phOwn||{}; if(d) G.phOwn[v]=d; else delete G.phOwn[v]; if(d) PH[v]=d; else if(PH0[v]) PH[v]=PH0[v]; else delete PH[v];
-  const bn=BRS.find(x=>x[0]===v); if(bn) bpWrite(bn[1],d);
+function setOwn(v,arr){ arr=PHA(arr); G.phOwn=G.phOwn||{}; if(arr.length) G.phOwn[v]=arr; else delete G.phOwn[v]; if(arr.length) PH[v]=arr; else if(PH0[v]) PH[v]=PH0[v]; else delete PH[v];
+  const bn=BRS.find(x=>x[0]===v); if(bn&&!bpSave(bn[1],arr)) return false;
   try{ localStorage.setItem(KEY,JSON.stringify(G)); return true; }catch(e){ return false; } }
 // 줄이기는 공용 부품 FP.imgShrink(긴 변 1600px · JPEG 0.85, 그림이 아니거나 못 읽으면 FP가 알림) — 자체 캔버스 줄이기 없음
-function phFile(file){ if(!file) return; const v=S.phFor;
-  FP.imgShrink(file,{ max:1600, q:0.85 },(d)=>{ const prev=(G.phOwn||{})[v]||null, b=BRS.find(x=>x[0]===v), name=b?b[1]:'';
-    if(!setOwn(v,d)){ setOwn(v,prev); toast('사진이 너무 커서 저장하지 못했습니다. 더 작은 사진으로 해 주세요.'); return; }
-    S.ph=v; phPause=Date.now()+12000; paint(); toast(name+' 외관 사진을 변경했습니다.',()=>{ setOwn(v,prev); if(!PH[S.ph]) S.ph=null; paint(); toast(name+' 외관 사진을 되돌렸습니다.'); }); }); }
+function phFile(file){ if(!file) return; const v=S.phFor, add=S.phAdd; S.phAdd=false;   // add = 사진 변경 창에서 한 장 더(최대 3) · 아니면 1번 장을 바꿈(앱 관 메뉴 '외관 사진' 줄)
+  FP.imgShrink(file,{ max:1600, q:0.85 },(d)=>{ const prev=(PH[v]||[]).slice(), b=BRS.find(x=>x[0]===v), name=b?b[1]:'', nx=add?prev.concat([d]).slice(0,3):[d].concat(prev.slice(1));
+    if(!setOwn(v,nx)){ setOwn(v,prev); toast('사진이 너무 커서 저장하지 못했습니다. 더 작은 사진으로 해 주세요.'); return; }
+    S.pb=v; S.pi=nx.indexOf(d); phPause=Date.now()+12000; paint(); toast(name+' 외관 사진을 '+(add?'추가':'변경')+'했습니다.',()=>{ setOwn(v,prev); S.pi=0; paint(); toast(name+' 외관 사진을 되돌렸습니다.'); }); }); }
+/* 사진 변경 창(원장 · 실장): 관 하나 최대 3장 — 넣기 · 순서(←/→) · 빼기. 바꾸면 바로 저장(데이터 길 bpSave) */
+function phDlg(){ const v=S.dlg; if(v==null) return ''; const b=BRS.find(x=>x[0]===v)||[v,'']; return GP.phdlg(b[1],(PH[v]||[]).map(phUrl)); }
+function phMove(i,dir){ const v=S.dlg, a=(PH[v]||[]).slice(), j=i+dir; if(j<0||j>=a.length) return; [a[i],a[j]]=[a[j],a[i]]; setOwn(v,a); S.pi=0; paint(); const f=gEl.querySelector('[data-g="phmv"][data-i="'+j+'"][data-d="'+dir+'"]'); if(f&&!f.disabled) f.focus(); }
+function phDel(i){ const v=S.dlg, prev=(PH[v]||[]).slice(), a=prev.filter((_,k)=>k!==i), b=BRS.find(x=>x[0]===v); setOwn(v,a); S.pi=0; paint(); toast((b?b[1]:'')+' 사진 한 장을 뺐습니다.',()=>{ setOwn(v,prev); paint(); }); }
 // 앱 안 관 바꾸기 메뉴: '<관> 설정' 줄 아래에 '<관> 외관 사진' 줄을 붙임(전체 관일 때는 없음). 누르면 파일 고르기 → 같은 저장
 const PHI=GP.cam(18,1.8);
 ${PICK_JS}
@@ -712,7 +781,7 @@ let phHold=false;
 const phOver=e=>{ const t=e.target.closest&&e.target.closest('.g-aca[data-g="br"]'); if(!t) return; phHold=true; setPh(+t.dataset.v); };
 const phOut=e=>{ const t=e.target.closest&&e.target.closest('.g-aca[data-g="br"]'); if(t && !(e.relatedTarget&&t.contains(e.relatedTarget))) phHold=false; };
 gEl.addEventListener('mouseover',phOver); gEl.addEventListener('focusin',phOver); gEl.addEventListener('mouseout',phOut); gEl.addEventListener('focusout',phOut);
-setInterval(()=>{ if(phHold||Date.now()<phPause||gEl.querySelector('.g-phbtn:hover,.g-phbtn:focus')||gEl.hidden||!gEl.querySelector('.g-ph')||matchMedia('(prefers-reduced-motion: reduce)').matches) return; const k=Object.keys(PH).map(Number); setPh(k[(k.indexOf(S.ph)+1)%k.length]); },5000);
+setInterval(()=>{ if(phHold||S.dlg!=null||Date.now()<phPause||gEl.querySelector('.g-phbtn:hover,.g-phbtn:focus')||gEl.hidden||!gEl.querySelector('.g-ph')||matchMedia('(prefers-reduced-motion: reduce)').matches) return; setPi((S.pi||0)+1); },5000);   // 가리키는 관의 사진만 돎
 show(cur); if(SRV) srvBoot(); else paint();
 })();
 </script>`;

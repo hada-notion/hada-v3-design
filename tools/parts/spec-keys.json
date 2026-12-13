@@ -41,12 +41,14 @@
   "menuLinks",
   "meta",
   "mvText",
+  "nameAv",
   "nmAuto",
   "noAdd",
   "noAll",
   "noBulk",
   "noMenu",
   "noun",
+  "numUnit",
   "orderCol",
   "overview",
   "period",
@@ -56,11 +58,15 @@
   "rowMenu",
   "rows",
   "sections",
+  "slots",
   "stChips",
+  "stDot",
   "strip",
+  "sumTop",
   "tabs",
   "tn",
   "unit",
+  "variant",
   "view",
   "xcols"
  ],
@@ -79,6 +85,11 @@
   "tabT",
   "tabs",
   "vals"
+ ],
+ "baseAlt": [
+  "first",
+  "label",
+  "to"
  ],
  "bulk[]": [
   "can",
@@ -165,7 +176,9 @@
   "tgText",
   "picker",
   "toHex",
-  "fromHex"
+  "fromHex",
+  "numUnit",
+  "sum"
  ],
  "condChips[]": [
   "id",
@@ -247,6 +260,7 @@
  "list": [
   "badge",
   "lm",
+  "noIni",
   "pre",
   "val"
  ],
@@ -255,19 +269,33 @@
   "label"
  ],
  "matrix": [
+  "bulk",
   "cols",
   "get",
+  "hint",
+  "label",
   "max",
   "min",
+  "past",
   "period",
   "row",
+  "rows",
   "set",
-  "val"
+  "states",
+  "today",
+  "val",
+  "w"
  ],
  "menuLinks[]": [
   "label",
   "menu",
   "tab"
+ ],
+ "overview": [
+  "byState",
+  "color",
+  "src",
+  "state"
  ],
  "period": [
   "col",
@@ -331,6 +359,19 @@
   "store",
   "view"
  ],
+ "variant[]": [
+  "chart",
+  "cols",
+  "dash",
+  "name",
+  "newRow",
+  "noun",
+  "rowsWhere",
+  "tabs",
+  "unit",
+  "view",
+  "when"
+ ],
  "xcols[]": [
   "chip",
   "edX",
@@ -339,16 +380,5 @@
   "name",
   "ph",
   "type"
- ],
- "baseAlt": [
-  "first",
-  "label",
-  "to"
- ],
- "overview": [
-  "byState",
-  "color",
-  "src",
-  "state"
  ]
 }

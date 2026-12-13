@@ -1,17 +1,11 @@
 // 서버 모드(입구 전용) — 로그인 · 처음 설정 · me · 창구 부르기를 실제 서버(academy-management)에 붙임.
-// 켜기: 주소에 ?srv=1 (이 브라우저에 기억), 끄기: ?srv=0(기억). 꺼져 있으면 window.hadaSrv = null → 입구는 시제품 그대로.
+// 켜기: 주소에 ?srv=1 (이 브라우저에 기억), 끄기: ?srv=0(기억) — 판정은 window.hadaMode(tools/demo-seed.js 머리) 한 곳. 꺼져 있으면 window.hadaSrv = null → 입구는 시제품 그대로.
 // 배포 주소(hada-notion.github.io)는 기본 켬(261208 대표 "깃허브에 배포한 것과 서버 일치") — 로컬 · 시험 도구는 기본 끔 그대로.
 // 칸 · 문구 원본 = academy-management-v3 docs/화면-창구-연결.md. 키는 공개용(publishable) — 비밀값 아님.
 // 화면(iframe, 같은 주소)은 parent.hadaSrv.call({op:…})로 부름.
 window.hadaSrv = (function () {
-  var FLAG = 'hada-v3-srv';
-  try {
-    var q = new URLSearchParams(location.search);
-    if (q.get('srv') === '1') localStorage.setItem(FLAG, '1');
-    if (q.get('srv') === '0') localStorage.setItem(FLAG, '0');
-    var f = localStorage.getItem(FLAG), dep = /(^|\.)hada-notion\.github\.io$/.test(location.hostname);
-    if (!window.__HADA_SRV_FORCE && (f === '0' || (f !== '1' && !dep))) return null;   // __HADA_SRV_FORCE = 서버 연결 확인 페이지(docs/server-check.html)가 기억 없이 켬
-  } catch (e) { return null; }
+  // 켤지 말지는 데이터 길 한 곳(tools/demo-seed.js 머리 window.hadaMode)이 정함 — 여기서는 주소 · 저장을 다시 읽지 않음
+  if (!window.__HADA_SRV_FORCE && !(window.hadaMode && window.hadaMode.srv)) return null;   // __HADA_SRV_FORCE = 서버 연결 확인 페이지(docs/server-check.html)가 기억 없이 켬
   var BASE = 'https://twczhsxybkcvjkdfdxvs.supabase.co', KEY = 'sb_publishable_Ha19iV4Th5SNRkKZSNtLdw_QBjIHU49';
   var sb = null, ready = null;
   // 로그인 유지(261208 대표): 켜면 이 브라우저에 기억(localStorage), 끄면 브라우저를 닫으면 사라짐(sessionStorage). 기본 켬

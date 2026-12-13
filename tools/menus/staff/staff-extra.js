@@ -2,15 +2,15 @@
   srvSlice() { return '직원목록'; }
   srvWatch() { return /^staff/; }   // 실시간: 직원 표가 바뀌면 목록을 다시 읽음(staff_hours 포함)
   // 서버 판 61 · 68 근무 시각(읽기, 옛 tools/srv-staff.js에서 옮김 261213): 목록을 읽은 뒤 보기 '직원근무시각'(직원id · 요일 0~6 · 시작 · 끝 · 관 · 적용시작 · 적용끝)을 직원 줄마다 x.hrs로 붙임 — 오늘 적용되는 구간만(한 요일 여러 구간 가능). 서버에 그 보기가 없으면(옛 판) 조용히 건너뜀. 서버 모드가 꺼져 있으면 원래 srvLoad 그대로(srvWrap)
-  static { this.srvWrap({ srvLoad(o) {
+  static { this.srvWrap({ srcData0() { return this.srcDataSrv(); }, srvLoad(o) {
     return o.call(this).then((r) => { if (!r || !r.ok) return r;
       return this.srvCall({ op: 'slice', name: '직원근무시각' }).then((h) => { if (!h || !h.ok) return r;
         const now = new Date(), td = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0'), M = {};
         (h.rows || []).forEach((x) => { const C = x.cells || {}, id = this.srvT(C['직원id']), a0 = this.srvT(C['적용시작']), a1 = this.srvT(C['적용끝']); if (id && !(a0 && a0 > td) && !(a1 && a1 < td)) (M[id] = M[id] || []).push({ d: Number(this.srvT(C['요일'])), s: this.srvT(C['시작']), e: this.srvT(C['끝']), br: this.srvT(C['관']) }); });
         this.setState({ srvRows: (this.state.srvRows || []).map((x) => Object.assign({}, x, { hrs: (M[x.row] || []).sort((a, b) => a.d - b.d || String(a.s).localeCompare(String(b.s))) })) });
         return r; }, () => r); }); } }); }
-  srcData0() {
-    if (!this.srvOn()) return [];
+  srcData0() { return []; }   // 예시 길: 계산 줄 없음 — 서버 길은 위 srvWrap
+  srcDataSrv() {
     return this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]);
       return { k0: 'srv:' + x.row, name: T('이름'), status: T('재직상태') || '재직', f: { '역할': T('역할'), '담당 영역': T('담당 영역') || T('담당 영역'), '관': T('관'), '근무 형태': T('근무 형태'), '입사일': this.srvYmd(T('입사일')), ...this.hrsCells(x.hrs) } }; });
   }
@@ -71,7 +71,7 @@
       color: { '재직': ['#DDF1E3', '#1E6B3A'], '입사 예정': ['⟦값:옵션-파랑-바탕⟧', '⟦값:옵션-파랑-글자⟧'], '휴직': ['#FBEEDB', '#8A4A0B'], '퇴사': ['#EFEEEB', '#6B6962'] },
       byState: {
         '재직': { head: (r) => head(r, (R, CL) => (CL.length ? {} : { warn: '담당 반 없음' })),
-          kpi: (r) => { const CL = CLx(r), F = flow(CL, ym), net = F.in - F.out; return [{ t: '담당 반 수강 중', u: '명', ink: '#1E6B3A', now: cnt('oStu'), sub: '담당 반 ' + CL.length + '개' }, { t: '이번 달 순증', u: '명', ink: net > 0 ? '#1E6B3A' : net < 0 ? '#9B2C20' : '#1F1E1B', now: () => net, sub: '시작 ' + F.in + ' · 종료 ' + F.out }, { t: '이번 주 수업', u: '회', now: cnt('oLs') }, { t: '빈자리', u: '명', now: () => src(r).oCls.rows().reduce((a, x) => a + Math.max(0, x.cap - x.n), 0), sub: '담당 반마다 정원 − 수강 중' }]; },
+          kpi: (r) => { const CL = CLx(r), F = flow(CL, ym), net = F.in - F.out; return [{ t: '담당 반 수강 중', u: '명', ink: '#1E6B3A', now: cnt('oStu'), sub: '담당 반 ' + CL.length + '개' }, { t: '이번 달 순증', u: '명', now: () => net, sub: '시작 ' + F.in + ' · 종료 ' + F.out }, { t: '이번 주 수업', u: '회', now: cnt('oLs') }, { t: '빈자리', u: '명', now: () => src(r).oCls.rows().reduce((a, x) => a + Math.max(0, x.cap - x.n), 0), sub: '담당 반마다 정원 − 수강 중' }]; },
           cards: [{ id: 'o-tr', type: 'chart', span: 2, t: '담당 학생 추이', sub: '월말 수강 중 · 최근 6개월', src: 'oTr', x: '월', ord: months(6).map((m) => m.월), val: '수강 중', kinds: ['line', 'bar'], kind: 'line' }, { id: 'o-io', type: 'chart', span: 2, t: '달별 시작 · 종료', sub: '담당 반 수강', src: 'oTr', x: '월', ord: months(6).map((m) => m.월), vals: ['시작', '종료'], kinds: ['bar'], kind: 'bar' }, L('o-cls', '담당 반', 'oCls', 2, '담당 반이 없습니다', '개'), L('o-ls', '이번 주 수업', 'oLs', 1, '이번 주 수업이 없습니다', '회'), L('o-stu', '수강 중 학생', 'oStu', 1, '담당 반에 수강 중인 학생이 없습니다', '명')] },
         '입사 예정': { head: (r) => head(r, (R) => { const d = dd(R.입사); return { date: '입사 ' + (d == null ? '' : 'D-' + d + ' · ') + dt(R.입사) }; }),
           kpi: (r) => [{ t: '입사까지', u: '일', ink: '⟦값:옵션-파랑-글자⟧', now: () => Math.max(0, dd(((this.stRows([r]) || [])[0] || {}).입사) || 0) }, { t: '배정 반', u: '개', now: cnt('oCls') }, { t: '이번 주 수업', u: '회', now: cnt('oLs') }, { t: '배정 반 학생', u: '명', now: cnt('oStu') }],
@@ -83,7 +83,14 @@
           kpi: () => [{ t: '넘길 반', u: '개', ink: '#9B2C20', now: cnt('oCls') }, { t: '담당 반 학생', u: '명', now: cnt('oStu') }, { t: '이번 주 수업', u: '회', now: cnt('oLs') }],
           cards: [L('o-cls', '넘겨야 할 반', 'oCls', 2, '넘길 반이 없습니다', '개'), L('o-stu', '담당 반 학생', 'oStu', 2, '학생이 없습니다', '명')] } } }; }
   stOvEm(r) { const CL = this.stMineCls(r.name || ''); return { t: '개요', id: 'st-ov', kinds: ['list'], kind: 'list', rows: () => [{ k: 's', t: '상태', s: r.status || '재직' }, { k: 'c', t: '담당 반', s: CL.length + '개' }], key: (x) => x.k, line: (x) => ({ t: x.t, s: x.s }), none: '', perm: { add: false, edit: false }, menu: { at: '#/직원/직원', f: [['이름', '이다', r.name || '']], tab: '현황', pd: '개요' } }; }
-  SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(); s.stChips = { vals: ['재직', '입사 예정', '휴직', '퇴사'], now: ['재직', '휴직'], view: '직원', label: '상태' }; s.chartTab = '현황'; s.noAll = true; { const X = ['근무 요일', '출근', '퇴근']; s.xcols = (s.xcols || []).concat((s.cols || []).filter((c) => X.includes(c.name))); s.cols = (s.cols || []).filter((c) => !X.includes(c.name)); (s.cols || []).forEach((c) => { if (c.name === '근무 시간') c.act = (r) => { const kk = (this.PS().cols.find((y) => y.name === '근무 시간') || {}).key, v = String((this.plPost(r) || {})[kk] || ''); this.asideTab(r, /^\+/.test(v) ? 2 : 0); }; }); }   /* 근무 시간 칸 누르기(대표 261213): 비어 있으면('+ 근무 시간 입력') 보조창 근무 탭으로, 값이 있으면 정보 탭 — 기존 act · asideTab 장치만 씀 */   /* 표 칸은 '근무 시간' 읽기 요약 한 칸(대표 261212) — 요일 · 출근 · 퇴근 원값은 표에 안 보이는 칸(캘린더 · 매트릭스가 읽음) */ s.baseTab = '직원 목록'; s.dash = this.stDash(); s.overview = this.stOverview(); const A0 = s.aside || {}; s.aside = Object.assign({}, A0, { tabs: ['정보', '개요', '근무', '담당'], tabT: (r, label) => { if (label !== '근무') return ''; const n = r && r.name ? this.stOutN(r.name) : 0; return n ? '근무 · 근무 밖 ' + n : ''; }, em: (r, c, tab) => (tab === '개요' ? this.stOvEm(r) : tab === '근무' ? this.stEm(r) : tab === '담당' ? this.stMineEm(r) : (A0.em ? A0.em(r, c, tab) : null)) });   /* 담당 = 뒤에 붙임(근무 시간 칸 act가 탭 번호 1 = 근무를 씀) */ s.matrix = this.stMatrix(); return (this._spX = s); }
+  /* '성과' 탭(대표 261213 강사 성과 기획) — 강사 줄에만 · 권한 '강사 성과 보기'(meScope): 모두 = 모든 강사 줄 · 자기 것만 = 내 줄 · 없음 = 탭 숨김. 카드 = 강사 성과 화면과 같은 함수(tpCard · teacher-stats.js), 기간 = 이번 달 */
+  stPerfOn(r) { if (!r || r.draft || r.c0 !== '강사') return false; const sc = this.meScope('teacher_stats_view', 'teacher_stats_own'); return sc === '모두' || (sc === '자기 것만' && r.name === this.meName()); }
+  stPerfTabs(T, r) { if (!this.stPerfOn(r)) return T; const o = T.slice(), i = o.indexOf('기록'); o.splice(i < 0 ? o.length : i, 0, '성과'); return o; }
+  stPerfBlocks(r, c) { return this.stPerfOn(r) ? this.tpCard(r.name, this.tsMonthP(this.today().slice(0, 7)), c) : { secs: [] }; }
+  stRecEm(r) { return { t: '기록', id: 'st-rec', kinds: ['list'], kind: 'list', rows: () => [], key: (x) => x.k, line: (x) => ({ t: x.t }), none: '기록 화면은 준비 중입니다', perm: { add: false, edit: false } }; }   /* 기록 탭 자리(공용 기록 부품이 생기면 연결) */
+  SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(); s.stChips = { vals: ['재직', '입사 예정', '휴직', '퇴사'], now: ['재직', '휴직'], view: '직원', label: '상태' }; s.chartTab = '현황'; s.noAll = true; { const X = ['근무 요일', '출근', '퇴근']; s.xcols = (s.xcols || []).concat((s.cols || []).filter((c) => X.includes(c.name))); s.cols = (s.cols || []).filter((c) => !X.includes(c.name)); (s.cols || []).forEach((c) => { if (c.name === '근무 시간') c.act = (r) => { const kk = (this.PS().cols.find((y) => y.name === '근무 시간') || {}).key, v = String((this.plPost(r) || {})[kk] || ''); this.asideTab(r, /^\+/.test(v) ? 2 : 0); }; }); }   /* 근무 시간 칸 누르기(대표 261213): 비어 있으면('+ 근무 시간 입력') 보조창 근무 탭으로, 값이 있으면 정보 탭 — 기존 act · asideTab 장치만 씀 */   /* 표 칸은 '근무 시간' 읽기 요약 한 칸(대표 261212) — 요일 · 출근 · 퇴근 원값은 표에 안 보이는 칸(캘린더 · 매트릭스가 읽음) */ s.baseTab = '직원 목록'; s.dash = this.stDash(); s.overview = this.stOverview(); const A0 = s.aside || {}; s.aside = Object.assign({}, A0, { tabs: (r) => this.stPerfTabs(['정보', '개요', '근무', '담당'], r), tabT: (r, label) => { if (label !== '근무') return ''; const n = r && r.name ? this.stOutN(r.name) : 0; return n ? '근무 · 근무 밖 ' + n : ''; }, em: (r, c, tab) => (tab === '개요' ? this.stOvEm(r) : tab === '근무' ? this.stEm(r) : tab === '담당' ? this.stMineEm(r) : (A0.em ? A0.em(r, c, tab) : null)),
+    blocks: (r, c, tab) => (tab === '성과' ? this.stPerfBlocks(r, c) : (A0.blocks ? A0.blocks(r, c, tab) : {})),
+    page: { tabs: (r) => this.stPerfTabs(['정보', '개요', '근무', '담당', '기록'], r), em: (r, c, tab) => (tab === '기록' ? this.stRecEm(r) : this.SPEC().aside.em(r, c, tab)) } });   /* 개별 페이지(대표 261213): 정보 · 개요 · 연결 탭(근무 · 담당) · 기록 */   /* 담당 = 뒤에 붙임(근무 시간 칸 act가 탭 번호 1 = 근무를 씀) */ s.matrix = this.stMatrix(); return (this._spX = s); }
   /* 보조창 '담당' 탭(타고다니기 지도 261213 — 강사 → 반 → 수업 · 학생 길): 칩 클래스 · 수업 · 학생 = 각 메뉴를 이 강사로 거른 것(페이지 = 끼움, 보조창 = 요약). 담당 = 클래스 담당 강사 칸 */
   stMineCls(name) { return this.clsOfTch(name); }   /* 담당 반 = 공용 clsOfTch 하나(수업 287ebc95d — 원천 calLxRows('clsstd') tch → hada-v3-clscap, 열쇠 이름 · k0 · nid) */
   stMineEm(r) { const nm = r.name || '', CL = this.stMineCls(nm), CLF = CL.length ? CL : ['—'], T = this.today ? this.today() : '';   /* 담당 = 클래스 담당 강사 하나(다른 눈 ②) — 칩 페이지 거르기 · 보조창 요약 모두 '클래스 ∈ 담당 반' */
@@ -142,7 +149,7 @@
           if (cur && del) L = L.filter((x) => x.k !== key); else if (cur) L = L.map((x) => (x.k === key ? Object.assign({}, x, { day: f.d, s: f.s, e: f.e, from: f.from || '', to: f.to || '' }) : x)); else L.push({ k: 'sh' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), who: r.name, day: f.d, s: f.s, e: f.e, from: f.from || '', to: f.to || '' });
           this.shSave(L); this.setState({ stRev: (this.state.stRev || 0) + 1 }); this.notice((r.name || '직원') + ' 근무 줄을 ' + (cur && del ? '삭제했습니다' : cur ? '수정했습니다' : '추가했습니다'), before); return { ok: 1, fail: [] }; } }; }; }
   stEm0(r) { const K = {}; this.PS().cols.forEach((c) => { K[c.name] = c.key; }); const D = this.stDays(); let L = [];
-    const sx = this.srvOn && this.srvOn() ? (this.state.srvRows || []).find((x) => 'srv:' + x.row === r.k0) : null;
+    const sx = (this.state.srvRows || []).find((x) => 'srv:' + x.row === r.k0) || null;   /* 서버 줄(srv:) 은 서버 길에서만 생김 */
     const SH = sx ? [] : this.stShOf(r.name);
     if (SH.length) L = SH.map((x) => ({ d: x.day, s: x.s, e: x.e, br: '' }));
     else if (sx && sx.hrs && sx.hrs.length) L = sx.hrs.map((h) => ({ d: D[h.d] || '', s: String(h.s || '').slice(0, 5), e: String(h.e || '').slice(0, 5), br: h.br || '' }));

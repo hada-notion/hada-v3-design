@@ -25,8 +25,8 @@ module.exports = {
     rows: [] },
   // 설정 › 알림톡(대표 261213 설정 표를 공용 표로): 줄 = 서버 알림 구분 하나, 탭 = 보낼 수 있음 · 보내지 않음(줄은 notif-extra.cjs)
   { id: "notif", std: true, file: "NotifStd.dc.html", m: [11, 5], title: "알림톡", tn: "알림톡", noun: "알림톡", unit: "개",
-    tabs: ["보낼 수 있음", "보내지 않음"], cols: ["보낼 수 있음", "받는 사람", "템플릿 ID", "안내멘트"], sel: [],
-    ro: { "받는 사람": "정해진 받는 사람입니다.", "템플릿 ID": "서버 연결 때 솔라피 템플릿에서 채웁니다.", "안내멘트": "정해진 안내멘트입니다." },
+    tabs: ["보낼 수 있음", "보내지 않음"], cols: ["보낼 수 있음", "서버 저장", "받는 사람", "템플릿 ID", "안내멘트"], sel: [],
+    ro: { "서버 저장": "저장됨 = 서버 알림 구분 12종. 시안만 = 서버에 저장하지 않는 줄(표시만, 켤 수 없음).", "받는 사람": "정해진 받는 사람입니다.", "템플릿 ID": "서버 연결 때 솔라피 템플릿에서 채웁니다.", "안내멘트": "정해진 안내멘트입니다." },
     rows: [] },
   // 설정 › 휴지통(대표 261213 설정 표를 공용 표로): 줄 = 모든 화면에서 삭제한 줄(그때그때 모아 읽음, trash-extra.cjs)
   { id: "trash", std: true, file: "TrashStd.dc.html", m: [11, 8], title: "휴지통", tn: "삭제 항목", noun: "삭제 항목", unit: "개",
@@ -55,5 +55,5 @@ module.exports = {
     { out: "PermStd", gen: "build-std", args: ["perm"] },
     { out: "DbmStd", gen: "build-std", args: ["dbm"] },
   ],
-  extra: { optlist: { wrap: true, files: ["../menus/settings/opt-extra.cjs"] }, menu: { files: ["../menus/settings/menu-extra.cjs"] }, notif: { files: ["../menus/settings/notif-extra.cjs"] }, trash: { files: ["../menus/settings/me-extra.cjs", "../menus/settings/trash-extra.cjs"] }, perm: { wrap: true, files: ["../menus/settings/me-extra.cjs", "../menus/settings/perm-extra.cjs"] }, dbm: { files: ["../menus/settings/dbm-extra.cjs"] } },
+  extra: { optlist: { wrap: true, files: ["../menus/settings/opt-extra.cjs"] }, menu: { files: ["../menus/settings/menu-extra.cjs"] }, notif: { files: ["../srv-rows.js", "../menus/settings/me-extra.cjs", "../menus/settings/notif-extra.cjs"] }, trash: { files: ["../srv-rows.js", "../menus/settings/me-extra.cjs", "../menus/settings/trash-extra.cjs"] }, perm: { wrap: true, files: ["../srv-rows.js", "../menus/settings/me-extra.cjs", "../menus/settings/perm-extra.cjs"] }, dbm: { files: ["../menus/settings/dbm-extra.cjs"] } },
 };

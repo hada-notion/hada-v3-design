@@ -3,8 +3,9 @@
   // ── 차트 보기(보기 방식 5 = vw.mode 4, 대표 261209 "차트로 넘어가자") — 부품 C-P29 차트 카드 · 차트 설정 팝오버 그대로, 공용 표 몫은 X · Y · 나누기만 더함 ──
   // 같은 줄(탭 · 필터 · 검색 = TB.shown), 그룹화 없음(R10), 막대 · 점 · 조각을 누르면 보조창에 그 묶음 줄 목록(A안), 숨김 · 빈 값은 합계 · 평균에서 빠짐, 퍼센트 = ratio 칸 평균만
   // 현황(차트 탭, 대표 261209 "공용 차트로 다시") = 같은 카드 여러 장 + 지표 줄. 카드 명세(SPEC().dash.cards)는 칸이 정해져 있고(X · Y · 나누기 줄 없음) 모양 · 색 · 값 표시만 고름
-  chPAL() { return [['파랑', '#8DABE8'], ['주황', '#E9A663'], ['초록', '#7BC495'], ['보라', '#B79BE2'], ['분홍', '#E58AB0'], ['노랑', '#E3C65C'], ['빨강', '#E58C82'], ['갈색', '#B79A7C'], ['회색', '#B7B5AE'], ['기본', '#D2D0CA']]; }   /* C-P29 색 10개(학생 현황 · 손익과 같은 값) */
+  chPAL() { const D = this.dotPal(); return ['파랑', '주황', '초록', '보라', '분홍', '노랑', '빨강', '갈색', '회색', '기본'].map((n) => [n, D[n]]); }   /* C-P40 색 10개(저장 번호 0~9 순서) — 값 원본 = dotPal(opt-lib) */
   chCand() { const C = this.COLS().filter((c) => !c.hidden && c.type !== 'img'); const f = (n) => C.find((c) => c.name === n) || {}; return { xs: C.filter((c) => c.type === 'sel' || c.type === 'date').map((c) => c.name), ys: C.filter((c) => c.type === 'num').map((c) => c.name), ss: C.filter((c) => c.type === 'sel').map((c) => c.name), ratio: (n) => !!f(n).ratio, isDate: (n) => f(n).type === 'date' }; }   /* X = 고르기 · 날짜 칸, Y = 숫자 칸, 나누기 = 고르기 칸 (R9) */
+  chSumOk() { const K = this.chCand(); return K.xs.length > 0 && (K.ys.length > 0 || K.ss.length > 0); }   /* 요약 묶음 보임 = 숫자 칸 또는 고르기 칸(부품 C-P43 문구) + 차트가 그릴 X축(고르기 · 날짜) 후보 하나 이상 */
   chCandSrc(s) { const C = (s && s.cols) || [], f = (n) => C.find((c) => c.n === n) || {}; return { xs: C.filter((c) => c.k === 'opt' || c.k === 'date').map((c) => c.n), ys: C.filter((c) => c.k === 'num').map((c) => c.n), ss: C.filter((c) => c.k === 'opt').map((c) => c.n), ratio: () => false, isDate: (n) => f(n).k === 'date' }; }   /* 원천 cols → 차트 칸 후보(X = 고르기 · 날짜, Y = 숫자, 나누기 = 고르기) */
   chCfg(VW, CD) {   /* 차트 설정 = 보기 설정 vw의 g* 값(사용자, 현황 카드는 vw.dc[카드]) → 명세 chart{x, y, split, kind, agg}(처음 값) → 첫 고르기 칸 · 개수 · 막대 */
     if (CD && CD.fix) { const W = ((VW.dc || {})[CD.id]) || {}, kinds = CD.kinds || ['bar'];
@@ -13,14 +14,17 @@
       return { W, fix: true, K: { xs: [], ys: [], ss: [] }, x: CD.x || '', y: '', s: CD.ss ? '계열' : '', dX: !!CD.dX, yR: false, ag: CD.vals || CD.side ? 1 : 0, kinds, kind, unit: 2, mode, modes, cols: Array.isArray(W.gc) ? W.gc : (CD.cols || []), seed: W.gsd || 0, lab: W.gv ?? (CD.lab ?? 0) }; }
     if (CD && CD.custom) VW = Object.assign({}, CD.init || {}, ((VW.dc || {})[CD.id]) || {});   /* 커스텀 카드(대시보드, 대표 261211): 보기 설정 vw 하나가 아니라 카드마다 vw.dc[uid]의 g* 값 */
     const K = CD && CD.csrc ? this.chCandSrc(CD.csrc) : this.chCand(), P = (CD && CD.csrc ? null : this.SPEC().chart) || {};   /* CD.csrc = 원천(대시보드 src)에서 만든 직접 차트: 칸 후보를 표가 아니라 원천 cols에서 */
-    const x = K.xs.includes(VW.gx) ? VW.gx : (K.xs.includes(P.x) ? P.x : (K.xs.find((n) => !K.isDate(n)) || K.xs[0] || ''));
+    const per = VW.gk === 'period' && !(CD && (CD.csrc || CD.custom)) && K.xs.some((n) => K.isDate(n));   /* 요약 · 기간(대표 261213): 날짜 칸 기준 일 · 주 · 달 · 해별 흐름 */
+    const x = per ? (K.xs.includes(VW.gx) && K.isDate(VW.gx) ? VW.gx : K.xs.find((n) => K.isDate(n))) : (K.xs.includes(VW.gx) ? VW.gx : (K.xs.includes(P.x) ? P.x : (K.xs.find((n) => !K.isDate(n)) || K.xs[0] || '')));
     const y0 = VW.gy !== undefined && VW.gy !== null ? VW.gy : (P.y || ''), y = K.ys.includes(y0) ? y0 : '';
     const s0 = VW.gs !== undefined && VW.gs !== null ? VW.gs : (P.split || ''), s = K.ss.includes(s0) && s0 !== x ? s0 : '';
     const dX = K.isDate(x), yR = !!y && K.ratio(y), ag = y ? (yR ? 1 : (VW.ga ?? (P.agg === 'avg' ? 1 : 0))) : 0;
     const kinds = dX ? ['bar', 'line'] : (s ? (ag ? ['bar'] : ['bar', 'hbar']) : (ag ? ['bar', 'hbar'] : ['bar', 'hbar', 'pie']));
     let kind = VW.gk || P.kind || 'bar'; if (!kinds.includes(kind)) kind = kinds[0];
-    return { W: VW, fix: false, K, x, y, s, dX, yR, ag, kinds, kind, unit: VW.gu ?? (P.unit ?? 2), mode: s ? 'ser' : (dX ? 'one' : (['attr', 'size'].includes(VW.gm) ? VW.gm : 'attr')), modes: s ? ['ser'] : (dX ? ['one'] : ['attr', 'size']), cols: Array.isArray(VW.gc) ? VW.gc : [], seed: VW.gsd || 0, lab: VW.gv ?? 0 };
+    return { W: VW, fix: false, per, K, x, y, s, dX, yR, ag, kinds, kind, unit: VW.gu ?? (P.unit ?? 2), mode: s ? 'ser' : (dX ? 'one' : (['attr', 'size'].includes(VW.gm) ? VW.gm : 'attr')), modes: s ? ['ser'] : (dX ? ['one'] : ['attr', 'size']), cols: Array.isArray(VW.gc) ? VW.gc : [], seed: VW.gsd || 0, lab: VW.gv ?? 0 };
   }
+  chKpiOn() { return this.chCand().ys.length > 0; }   /* 요약 · 숫자 카드 = 숫자 칸이 하나라도 있을 때(2-2-4 팝오버가 읽음) */
+  chPeriodOn() { const K = this.chCand(); return K.xs.some((n) => K.isDate(n)); }   /* 요약 · 기간 = 날짜 칸이 있을 때 */
   // 달 열쇠(YYYY-MM): 최근 n달(이번 달까지) · 날짜 글자 → 달 · 달 끝 날
   chMonths(n) { const t = new Date(), L = []; for (let i = n - 1; i >= 0; i--) { const d = new Date(t.getFullYear(), t.getMonth() - i, 1); L.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')); } return L; }
   chMk(t) { const d = this.dParse(t); return d ? d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') : null; }
@@ -37,6 +41,12 @@
     const xOf = (r) => { const t = AT(r, G.x); if (!G.dX) return t === '' || t == null ? EMP : String(t); const d = this.dParse(t); return d ? dKey(d) : null; };
     const sOf = (r) => { const t = AT(r, G.s); return t === '' || t == null ? EMP : String(t); };
     const yOk = (r) => { const t = AT(r, G.y); return t !== '' && t != null && t !== '숨김'; };   /* 숨김 · 빈 값은 합계 · 평균에서 빠짐 */
+    if (VW.gk === 'kpi' && !CD.fix && !CD.custom && !CD.csrc && this.chKpiOn()) {   /* 요약 · 숫자 카드(대표 261213): 같은 줄 묶음의 개수 + 숫자 칸마다 합계(퍼센트 칸은 평균) — 현황 숫자 카드(card-num)와 같은 모양 */
+      const K = G.K, mk = (id, t, v, u, d) => Object.assign({ id: cid + '-' + id, cs: '', numOn: true, numOff: false, nT: t, nV: v, nU: u, nD: d || '', nDc: '#6B6962', nInk: '#1F1E1B', nCur: 'default', nPick: () => {}, nGear: false, nOpen: false, chGearOn: false, chPop: false, chIsCol: false, chIsH: false, chIsP: false, chNone: false }, this.numFit(v, u, false));
+      const L = [mk('n', P.noun + ' 수', fmtN(rows.length), unit, (ctx && ctx.tabL) || '')];
+      K.ys.forEach((n, i) => { const M = rows.filter((r) => { const t = AT(r, n); return t !== '' && t != null && t !== '숨김'; }), sm = M.reduce((a, r) => a + NV(r, n), 0), rt = K.ratio(n); L.push(mk('y' + i, n + (rt ? ' 평균' : ' 합계'), fmtN(rt ? (M.length ? sm / M.length : 0) : sm), rt ? '%' : '', M.length + unit + ' 기준')); });
+      return Object.assign(out, { _kpi: L, chNone: false });
+    }
     // 몫(contribution) = { r, s, w } — 보통은 줄 하나가 X 한 칸에 1, 현황 카드는 명세 pts가 정함(여러 반 = 칸마다, 사건 = 달마다, 순증 = 등록 +1 · 종료 −1)
     const val = (L) => { if (!G.y) { const t = L.reduce((a, c) => a + c.w, 0); return CD.agg === 'avg' ? (L.length ? t / L.length : 0) : t; } const M = L.filter((c) => yOk(c.r)); if (!M.length) return 0; const sm = M.reduce((a, c) => a + NV(c.r, G.y), 0); return G.ag ? sm / M.length : sm; };
     const optOrd = (a) => { if (csrc) return []; try { return (this.ceOptsOf(a, {}) || []).map((z) => (typeof z === 'string' ? z : (z && (z.label || z.v || z.name || z.t)) || '')).filter(Boolean); } catch (e) { return []; } };
@@ -60,16 +70,18 @@
     const HS = Array.isArray(G.W.gh) ? G.W.gh : [], ssAll = ss.slice(); if (G.s) ss = ss.filter((q) => !HS.includes(q)); if (G.s && !ss.length) ss = [''];   /* 범례에서 끈 값(캘린더 범례와 같은 몸짓) */
     const ser = !!G.s;
     /* 색 통일(대표 261211): 옵션 칸(속성색이 하나라도 있는 값)으로 X · 나누기를 하면 속성색만 · 아니면 무작위(날짜 축은 한 색). 저장된 색 방식(gm)은 그대로 존중 */
-    const attrC = G.dX ? '' : (ser ? (CD.ss ? '' : G.s) : (G.x || CD.ax || '')), attrAv = !!attrC && (ser ? ssAll : xs).some((v) => v !== EMP && v !== OTH && v !== '' && this.chipFill(attrC, v));
+    /* 261213 검수: 색을 안 고른 옵션('기본' 칩)도 chipFill이 회색을 돌려줘 상태별 원 그래프가 한 회색이었음 → '기본' 회색은 속성색으로 치지 않고, 속성색 없는 값은 팔레트 색을 차례로 */
+    const baseF = (this.optBy('기본') || {}).fill, aF = (c, v) => { const f = this.chipFill(c, v); return f && f !== baseF ? f : null; };
+    const attrC = G.dX ? '' : (ser ? (CD.ss ? '' : G.s) : (G.x || CD.ax || '')), attrAv = !!attrC && (ser ? ssAll : xs).some((v) => v !== EMP && v !== OTH && v !== '' && aF(attrC, v));
     G.attrOk = attrAv; if (ser) { if (attrAv) G.mode = 'attr'; } else if (G.mode === 'attr' && !attrAv) G.mode = 'size'; const attr = ser ? attrAv : G.mode === 'attr';   /* 속성색을 고르거나 처음인데 이 칸에 옵션 색이 없으면 크기순 */
     const vis = (L) => (ser ? L.filter((c) => !HS.includes(sm[c.s])) : L), cell = (xk, sk) => (ser ? rowsOf(xk).filter((c) => sm[c.s] === sk) : rowsOf(xk));
     const curY = new Date().getFullYear(), xLab = (k) => { if (!G.dX) return k; if (G.unit === 3) return k + '년'; const p = k.split('-').map(Number), yy = p[0] !== curY ? String(p[0]).slice(2) + '년 ' : ''; return G.unit === 2 ? yy + p[1] + '월' : yy + p[1] + '/' + p[2] + (G.unit === 1 ? '주' : ''); };
     const tot = xs.map((k) => val(vis(rowsOf(k)))), cv = xs.map((k) => ss.map((q) => val(cell(k, q))));
     // 색(C-P29 팝오버): 나누기 = 값마다 색 칸 · 없으면 한 색 · 무작위 · 크기별 · 양수 · 음수
     const C = G.cols, pi = (i, d) => { const x = C[i]; return x == null || x < 0 || x > 9 ? d : x; };
-    const sCol = (q, j) => { if (q === EMP || q === OTH) return gray; if (attr && ser) return this.chipFill(G.s, q) || gray; return PAL[pi(j, j % 9)][1]; };
+    const sCol = (q, j) => { if (q === EMP || q === OTH) return gray; if (attr && ser) return aF(G.s, q) || PAL[j % 9][1]; return PAL[pi(j, j % 9)][1]; };
     const rk = xs.map((_, i) => i).sort((a, b) => tot[b] - tot[a]), SL = C.length >= 2 ? C : [0, 9];
-    const xCol = (k, i) => { if (k === OTH || k === EMP) return gray; if (G.mode === 'attr') return this.chipFill(attrC, k) || gray; if (G.mode === 'pn') return PAL[tot[i] < 0 ? pi(1, 7) : pi(0, 0)][1]; if (G.mode === 'size') { const p = rk.indexOf(i); return PAL[p < SL.length - 1 ? SL[p] : SL[SL.length - 1]][1]; } return PAL[pi(0, 0)][1]; };
+    const xCol = (k, i) => { if (k === OTH || k === EMP) return gray; if (G.mode === 'attr') return aF(attrC, k) || PAL[i % 9][1]; if (G.mode === 'pn') return PAL[tot[i] < 0 ? pi(1, 7) : pi(0, 0)][1]; if (G.mode === 'size') { const p = rk.indexOf(i); if (G.kind === 'pie' && C.length < 2) return PAL[p % 9][1];   /* 원은 조각마다 다른 색(크기순 팔레트) — 큰 것 하나만 색 · 나머지 회색이면 조각이 안 갈림(261213 검수) */ return PAL[p < SL.length - 1 ? SL[p] : SL[SL.length - 1]][1]; } return PAL[pi(0, 0)][1]; };
     // 강조(C-P29): 날짜 축 = 마지막 칸만 진하게 · 나머지 45%, 누른 묶음이 있으면 그것만 진하게 / 값 글자 기본 = 날짜 축 마지막 칸만 · 그 밖 축은 모두
     const cg = S.chg && S.chg.cid === cid && (ctx && ctx.live) ? S.chg : null, nX = xs.length;
     const opOf = (k, i) => (cg ? (k === cg.x ? 1 : 0.45) : (G.dX && nX > 1 ? (i === nX - 1 ? 1 : 0.45) : 1));
@@ -83,10 +95,10 @@
     const ticks = []; for (let t = mn; t <= mx + 1e-9 && ticks.length < 12; t += stp) ticks.push({ b: pos(t).toFixed(3), t: fmtN(t), c: Math.abs(t) > 1e-9 ? '#EFEEEB' : '#CFCCC5' });
     const cw = nX ? 100 / nX : 100, nB = ser && G.ag ? ss.length : 1;
     const KN = { bar: '막대', hbar: '가로 막대', line: '선', pie: '원' }, kind = G.kind;
-    Object.assign(out, { chIsCol: kind === 'bar' || kind === 'line', chIsH: kind === 'hbar', chIsP: kind === 'pie', chNone: nX === 0 || (CD.months && !rows.length), chNoneT: CD.none ? CD.none : CD.months ? '아직 데이터가 없습니다' : (G.dX ? G.x + '이(가) 있는 줄이 없습니다' : '그릴 줄이 없습니다'), chTicks: ticks, chCols: [], chLines: [], chDots: [], chLabs: [], chH: [], chPl: [], chBw: nB > 1 ? 'min(24px, calc(80% / ' + nB + '))' : 'min(24px, 70%)' });
+    Object.assign(out, { chIsCol: kind === 'bar' || kind === 'line', chIsH: kind === 'hbar', chIsP: kind === 'pie', chNone: nX === 0 || (CD.months && !rows.length), chNoneT: this.dataLoading() ? '불러오는 중…' : CD.none ? CD.none : CD.months ? '아직 데이터가 없습니다' : (G.dX ? G.x + '이(가) 있는 줄이 없습니다' : '그릴 줄이 없습니다'), chTicks: ticks, chCols: [], chLines: [], chDots: [], chLabs: [], chH: [], chPl: [], chBw: nB > 1 ? 'min(24px, calc(80% / ' + nB + '))' : 'min(24px, 70%)' });
     if (out.chNone) Object.assign(out, { chIsCol: false, chIsH: false, chIsP: false });
     const mxL = G.fix ? ((CD.span || 1) >= 3 ? 16 : (CD.span || 1) >= 2 ? 12 : 4) : 16, stL = Math.ceil(nX / mxL);   /* 좁은 카드는 X 글을 건너뛰어 겹치지 않게(끝 칸 기준 같은 간격) */
-    out.chX = xs.map((k, i) => ({ l: (cw * (i + 0.5)).toFixed(3), t: xLab(k), on: nX <= mxL || (nX - 1 - i) % stL === 0 }));
+    out.chX = xs.map((k, i) => ({ l: (cw * (i + 0.5)).toFixed(3), w: (cw * (nX <= mxL ? 1 : stL)).toFixed(3), t: xLab(k), on: nX <= mxL || (nX - 1 - i) % stL === 0 }));   /* 이름이 칸보다 길면 겹치지 않게 칸 너비에서 … (261213 검수 '정원 대비 재원' 이름 겹침) */
     const hIn = (v) => (v >= 0 ? (100 - z > 0 ? (pos(v) - z) / (100 - z) * 100 : 0) : (z > 0 ? (z - pos(v)) / z * 100 : 0));   /* 칸(0선 위 · 아래) 안 높이 % */
     if (kind === 'bar') out.chCols = xs.map((k, i) => {
       const op = opOf(k, i), neg = tot[i] < 0 && !ser, L = { x0: (cw * i).toFixed(3), w: cw.toFixed(3), ct: neg ? (100 - z).toFixed(3) : '0', cb: neg ? '0' : z.toFixed(3), al: neg ? 'flex-start' : 'flex-end', lbs: '0', lab: '', labOn: false };
@@ -103,6 +115,19 @@
     });
     const sum = tot.reduce((a, b) => a + b, 0), share = (x) => (sum > 0 && !G.ag ? Math.round(x / sum * 100) + '%' : '');
     if (kind === 'hbar') { const mH = G.yR ? 100 : Math.max(1e-9, ...tot); out.chH = xs.map((k, i) => ({ t: xLab(k), v: fmtN(tot[i]) + yU, p: share(tot[i]), op: opOf(k, i), tip: tipOf(k, null, tot[i]), pick: pk(k, null), segs: (ser ? ss.map((q, j) => ({ w: (cv[i][j] / mH * 100).toFixed(3), c: sCol(q, ssAll.indexOf(q)), x: cv[i][j] })) : [{ w: (tot[i] / mH * 100).toFixed(3), c: xCol(k, i), x: tot[i] }]).filter((o) => o.x > 0) })); }
+    if (kind === 'hbar') {   /* 261213 검수 '강사별 수업' 4번째 줄 잘림: 카드에 들어가는 줄 수(cap)를 그린 뒤 재서, 넘치면 그만큼만 + '더 보기' · 펼치면 모두(스크롤) + '접기' */
+      const HX = (S.chHx || {})[cid] || {}, nH = out.chH.length, setHX = (o) => { const A = this.state.chHx || {}; this.setState({ chHx: Object.assign({}, A, { [cid]: Object.assign({}, A[cid] || {}, o) }) }); };
+      out.chHid = cid; out.chHMore = false; out.chHMoreT = ''; out.chHMoreAct = (e) => { if (e && e.stopPropagation) e.stopPropagation(); setHX({ all: !HX.all }); };
+      if (HX.all) { if (HX.cap && nH > HX.cap) Object.assign(out, { chHMore: true, chHMoreT: '접기' }); }
+      else {
+        if (HX.cap && nH > HX.cap) { out.chH = out.chH.slice(0, HX.cap); Object.assign(out, { chHMore: true, chHMoreT: '+' + (nH - HX.cap) + ' 더 보기' }); }
+        if (ctx && ctx.live !== false && typeof requestAnimationFrame !== 'undefined' && typeof document !== 'undefined') requestAnimationFrame(() => { try {
+          const el = document.querySelector('[data-chh="' + cid + '"]'), r = el && el.querySelector('.chh'); if (!r || !el.clientHeight) return;
+          const cap = Math.max(1, Math.floor((el.clientHeight - 16 + 10) / (r.offsetHeight + 10))), c0 = ((this.state.chHx || {})[cid] || {}).cap;
+          if (cap !== c0 && !(c0 && c0 >= nH && cap >= nH)) setHX({ cap });
+        } catch (x) {} });
+      }
+    }
     if (kind === 'pie') {
       let acc = 0; const st = xs.map((k, i) => { const a0 = sum ? acc / sum * 360 : 0; acc += tot[i]; const a1 = sum ? acc / sum * 360 : 0; const c0 = xCol(k, i), cc = opOf(k, i) < 1 ? 'color-mix(in srgb, ' + c0 + ' 45%, #FFFFFF)' : c0; return cc + ' ' + a0.toFixed(2) + 'deg ' + a1.toFixed(2) + 'deg'; });
       out.chPieBg = sum ? 'conic-gradient(' + st.join(', ') + ')' : '#EFEEEB'; out.chPieT = fmtN(sum); out.chPieU = yU;
@@ -116,6 +141,7 @@
     const legB = (c, t, pick, off) => ({ c, t, on: off ? 'false' : 'true', op: off ? 0.4 : 1, td: off ? 'line-through' : 'none', cur: pick ? 'pointer' : 'default', tip: pick ? t + (off ? ' 보이기' : ' 숨기기') : t, pick: pick || (() => {}) });
     out.chLeg = ser && ssAll.length > 1 && kind !== 'pie' ? ssAll.map((q) => { const j = (CD.ss ? CD.ss : ssAll).indexOf(q), off = HS.includes(q); return legB(sCol(q, j), q, (e) => { if (e && e.stopPropagation) e.stopPropagation(); setV({ gh: off ? HS.filter((x) => x !== q) : HS.concat([q]) }); }, off); }) : (G.mode === 'pn' && kind === 'bar' ? [legB(PAL[pi(0, 0)][1], '증가'), legB(PAL[pi(1, 7)][1], '감소')] : []);
     out.chVs = G.kinds.length > 1 ? G.kinds.map((k) => ({ label: KN[k], on: k === kind ? 'true' : 'false', bg: k === kind ? '#EFEEEB' : '#FFFFFF', ink: k === kind ? '#1F1E1B' : '#2E2D29', pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); setV({ gk: k }); } })) : [];
+    if (G.per) out.chVs = [['일', 0], ['주', 1], ['달', 2], ['해', 3]].map(([label, u]) => ({ label, on: u === G.unit ? 'true' : 'false', bg: u === G.unit ? '#EFEEEB' : '#FFFFFF', ink: u === G.unit ? '#1F1E1B' : '#2E2D29', pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); setV({ gu: u }); } }));   /* 기간 = 막대 · 선 대신 일 · 주 · 달 · 해 */
     out.chVsOn = out.chVs.length > 0;
     // 설정 팝오버(C-P29 02 + 공용 표 몫 X · Y · 나누기)
     const sg = (opts, cur, key, x2) => opts.map(([label, x, dis, why]) => ({ label, on: x === cur ? 'true' : 'false', dis: dis ? 'true' : 'false', bg: x === cur ? '#EFEEEB' : '#FFFFFF', ink: dis ? '#B7B5AE' : (x === cur ? '#1F1E1B' : '#2E2D29'), bd: dis ? '#E3E1DC' : '#CFCCC5', cur: dis ? 'default' : 'pointer', tip: why || label, pick: dis ? () => {} : () => setV(Object.assign({ [key]: x }, x2 || {})) }));
@@ -181,6 +207,7 @@
   // 공용 표 차트 보기 = 카드 한 장(같은 줄)
   chartView(TB, VW, accent, stC) {
     const card = this.chartCard(TB.shown, VW, accent, stC, { id: 'v' }, { live: VW.mode === 4, tabL: this.TLabel(this.state.stab || 0) });
+    if (card._kpi) { const o = this.chWrap(card._kpi, false); o.chGrid = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;align-items:start;flex:none'; o.chOuter = 'flex:1;min-height:0;overflow:auto;padding-bottom:24px'; return o; }   /* 숫자 카드 여러 장 = 격자 */
     return this.chWrap([card], false);
   }
   chWrap(cards, dash, G) {
@@ -241,6 +268,7 @@
       cmChat: (e) => { stop(e); if (tr.pick) tr.pick(e); this.setState({ chat: true, cuser: true, ctab: 0, openId: null }); this.frChatToBottom && this.frChatToBottom(); } };
   }
   feedOf() { return this.SPEC().feed || null; }
+  fdLineOn() { const w = (this.cfgOf && this.cfgOf().vw) || {}; return this.feedOn() && (this.nvw(w).fv ?? w.fv) === 1; }   /* 피드 세부 '속성 줄'(vw.fv 1, 대표 261213 6묶음) — 글 본문 없이 줄마다 속성만. 이름 고정(보기 방식 팝오버가 읽음) */
   feedOn() { return !!(this.feedOf() && ((this.cfgOf && this.cfgOf().vw) || {}).mode === 5); }
   feedView(TB, act, CF, visA) {
     const P = this.SPEC(), F = P.feed || {}, AV = this.avPal();
@@ -262,7 +290,7 @@
     const cards = items.map((it) => { const r = it.r, tr = it.tr || {}, k = this.sk(r), by = F.by ? String(this.attrText(r, F.by) || '') : '', c = AV[hs(by) % AV.length], cv = (P.cover && P.cover(r)) || [], body = F.body ? String(this.attrText(r, F.body) || '') : '';
       const pr = props.map((a) => { const t = String(this.attrText(r, a) || ''), col = (this.COLS() || []).find((c) => c.name === a), g = t && col && col.chip ? this.valMake('opt', a, t, r) : null, cc = !!g; const stu = !!t && this.stuColQ(a), pp = !!t && !cc && !stu && this.staffCol(a) ? this.valMake('av', t, 18).pp : [], cls = !!t && !cc && !stu && !pp.length && this.clsCol(a); return { a, t: stu ? this.stuSplit(t).name : t, chipOn: cc, txtOn: !cc && !pp.length, stuOn: stu, meta: stu ? this.stuMeta(t) : '', ppOn: pp.length > 0, pp, clsOn: cls, cdot: cls ? this.valMake('dot', t).cdot : '', cbg: g ? g.gbg : '', cink: g ? g.gink : '' }; }).filter((p) => p.t);   /* 속성 이름은 안 씀 · 학생 = 이름 + 학교 학년 · 직원 = 앞에 사진/이니셜 · 클래스 = 앞에 색 점(공통 규칙, 대표 261211) */   /* 칩 칸(명세 chip · 옵션 칸)은 표와 같은 색 칩 S로, 나머지는 글(대표 261211) */
       const ic = this.icoVals(r);   /* 왼쪽 = 페이지 아이콘(명세 icon, 원본이면 눌러서 고름) · 쓴 사람은 오른쪽 위 작은 아바타(대표 261210) */
-      return { rsk: k, actS: act === k ? '1' : '0', pick: !canEd(r) ? (tr.pick || noop) : OPEN === 'inline' ? () => edStart(r, k, body) : () => { edStart(r, k, body); (tr.pick || noop)(); }, byOn: !!F.by, ini: by.slice(0, 1) || '?', abg: c[0], aink: c[1],
+      return { rsk: k, actS: act === k ? '1' : '0', lnPick: (e) => { (tr.pick || noop)(e); }, pick: !canEd(r) ? (tr.pick || noop) : OPEN === 'inline' ? () => edStart(r, k, body) : () => { edStart(r, k, body); (tr.pick || noop)(); }, byOn: !!F.by, ini: by.slice(0, 1) || '?', abg: c[0], aink: c[1],
         ic, icPick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); ic.pick(e); }, icTip: ic.can ? '아이콘 변경' : '', by: by || '쓴 사람 없음', at: F.at ? (() => { const t = String(this.attrText(r, F.at) || ''), m = t.match(/(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/); if (!m) return t; const d0 = new Date(+m[1], +m[2] - 1, +m[3]), n0 = new Date(), dd = Math.round((d0 - new Date(n0.getFullYear(), n0.getMonth(), n0.getDate())) / 864e5), a = Math.abs(dd), u = a >= 365 ? Math.floor(a / 365) + '년' : a >= 60 ? Math.floor(a / 30) + '개월' : a + '일'; return t + ' (' + (dd === 0 ? '오늘' : dd === 1 ? '내일' : dd === -1 ? '어제' : u + (dd < 0 ? ' 전' : ' 후')) + ')'; })() : '', metaOn: !(this.state.fdE === k && canEd(r)), st: r.status || '', stOn: !!r.status, sbg: cv[0] || '#EFEEEB', sink: cv[1] || '#2E2D29',
         ...this.fdCmVals(r, k, tr),
         title: r.name || this.nwPh(), pinOn: !!pin(r), edOn: this.state.fdE === k && canEd(r), tDsp: this.state.fdE === k && canEd(r) ? 'none' : 'flex', edTi: String(r.name || ''), edStop: stopE, edTiIn: (e) => { this._fdeT = (e && e.target && e.target.value) || ''; }, edDocIn: (e) => { const B = e && e.detail && e.detail.value; if (B && HD) this._fdeMd = HD.toMd(B); }, edKey: (e) => { const kk = e && e.key; if (kk === 'Enter' && (e.ctrlKey || e.metaKey)) { if (e.preventDefault) e.preventDefault(); edSave(r); } else if (kk === 'Escape') { stopE(e); edEnd(); } }, edSave: (e) => { stopE(e); edSave(r); }, edCancel: (e) => { stopE(e); edEnd(); }, bodyOn: !!body.trim() && !(this.state.fdE === k && canEd(r)), bodyDoc: HD ? JSON.stringify(HD.fromMd(body)) : JSON.stringify([{ t: 'p', h: body }]), props: pr.slice(0, 3), propsOn: pr.length > 0, propsMoreOn: pr.length > 3, propsMore: '+' + (pr.length - 3) }; });   /* 칩 줄은 제목 · 날짜 아래, 보이는 속성은 3개까지(대표 261213) */
@@ -301,7 +329,7 @@
     const pnDraft = this.HK().feedDraft ? this.HK().feedDraft(PNV) : Object.assign({}, this.HK().newRow ? this.HK().newRow() : {}, ...pnCols.map((c) => ({ [c.key]: PNV[c.key] })));   /* 명세 hooks.feedDraft(값) = 새 글이 저장되면 될 줄(자동 계산 칸이 읽음) */
     const pnA = (((pnTab && pnTab.cols) || P.cols) || []).filter((c) => c && c.chip && !c.key && !PNK.includes(c.name) && c.name !== P.tn).map((c) => { let t = '', o = null; try { const g0 = c.get ? c.get(pnDraft) : ''; t = g0 == null ? '' : String(g0); o = c.chip(pnDraft, t); } catch (e) { t = ''; o = null; } const cc = t ? this.optChip(c.name, t, Array.isArray(o) ? o : undefined) : ['#EFEEEB', '#8A877F']; return { label: c.name, t: t || '자동', cbg: cc[0], cink: cc[1] }; });
     const q = (S.tsq || '').trim(), I = P.icon || {}, icCan = I['성격'] === '원본', shp = (n) => ((this.ICOS().find((x) => x[0] === n) || [])[2] || ''), dD = shp(S.fdIc) || shp(I['모양']) || shp('pen');
-    return { fdAtNow: (() => { const d = new Date(), f = (n) => (n < 10 ? '0' : '') + n; return d.getFullYear() + '.' + f(d.getMonth() + 1) + '.' + f(d.getDate()) + ' ' + f(d.getHours()) + ':' + f(d.getMinutes()); })(), fdPnOn: wOn, fdPnT: '새 ' + P.noun, fdPnL: pnL, fdPnHas: pnL.length > 0 || pnA.length > 0, fdPnA: pnA, fdPnNone: pnL.length === 0, fdPnClose: close, fdOn: true, fdCards: cards.filter((c) => !c.pinOn), fdPinCards: cards.filter((c) => c.pinOn), fdPinOn: cards.some((c) => c.pinOn), fdNoun: P.noun, fdMe: me, fdMeIni: me.slice(0, 1), fdIcD: dD, fdIcCan: icCan, fdIcBg: ((P.cover && P.cover({ status: st })) || [])[0] || '#EFEEEB', fdIcInk: ((P.cover && P.cover({ status: st })) || [])[1] || '#4A4842', fdIcCur: icCan ? 'pointer' : 'default', fdIcTip: icCan ? '아이콘 고르기' : '',
+    return { fdAtNow: (() => { const d = new Date(), f = (n) => (n < 10 ? '0' : '') + n; return d.getFullYear() + '.' + f(d.getMonth() + 1) + '.' + f(d.getDate()) + ' ' + f(d.getHours()) + ':' + f(d.getMinutes()); })(), fdPnOn: wOn, fdPnT: '새 ' + P.noun, fdPnL: pnL, fdPnHas: pnL.length > 0 || pnA.length > 0, fdPnA: pnA, fdPnNone: pnL.length === 0, fdPnClose: close, fdOn: !this.fdLineOn(), fdLnOn: this.fdLineOn(), fdLn: cards, fdCards: cards.filter((c) => !c.pinOn), fdPinCards: cards.filter((c) => c.pinOn), fdPinOn: cards.some((c) => c.pinOn), fdNoun: P.noun, fdMe: me, fdMeIni: me.slice(0, 1), fdIcD: dD, fdIcCan: icCan, fdIcBg: ((P.cover && P.cover({ status: st })) || [])[0] || '#EFEEEB', fdIcInk: ((P.cover && P.cover({ status: st })) || [])[1] || '#4A4842', fdIcCur: icCan ? 'pointer' : 'default', fdIcTip: icCan ? '아이콘 고르기' : '',
       fdIcPick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (!icCan) return; const b = e && e.currentTarget && e.currentTarget.getBoundingClientRect ? e.currentTarget.getBoundingClientRect() : { left: 200, bottom: 200 }; if (!this.state.fdW) open(); this.setState({ icoP: { key: '__fd', x: Math.round(b.left), y: Math.round(b.bottom + 6) } }); }, fdPh: '새 ' + P.noun + this.josa(P.noun, '을', '를') + ' 남겨 보세요', fdPhOpen: S.fdHas ? ' ' : "내용을 입력하세요",
       fdWOn: wShow, fdWOff: false, fdEngage: () => { if (!this.state.fdW) this.setState({ fdW: true }); }, fdOpen: open, fdOpenKey: (e) => { if (e && (e.key === 'Enter' || e.key === ' ')) { if (e.preventDefault) e.preventDefault(); open(); } }, fdClose: close, fdPost: post, fdHintOn: !S.fdHas, fdBodyIn: (e) => { const h = e && e.currentTarget, ed = h && h.shadowRoot && h.shadowRoot.querySelector('.ed'), has = !!(ed && ed.textContent.trim()); if (has !== !!this.state.fdHas) this.setState({ fdHas: has }); }, fdNoPost: !String(S.fdTi || '').trim(), fdPostTip: String(S.fdTi || '').trim() ? '게시 (Ctrl+Enter)' : '제목을 쓰면 게시할 수 있습니다',
       fdTi: S.fdTi || '', fdTiIn: (e) => this.setState({ fdTi: (e && e.target && e.target.value) || '' }),
@@ -311,7 +339,7 @@
       fdDocIn: (e) => { const B = e && e.detail && e.detail.value; if (!B || !HD) return; this._fdJson = JSON.stringify(B); this._fdMd = HD.toMd(B); const has = !!this._fdMd.trim(); if (has !== !!this.state.fdHas) this.setState({ fdHas: has }); },
       fdKey: (e) => { const k = e && e.key; if (k === 'Enter' && (e.ctrlKey || e.metaKey)) { if (e.preventDefault) e.preventDefault(); post(); return; }
         if (k === 'Escape') { const h = ed(); if (h && h.flush) h.flush(); if (empty()) close(); } },
-      fdNone: cards.length === 0, fdNoneT: q || (CF.fl && CF.fl.rules && CF.fl.rules.length) ? '검색 · 필터에 맞는 ' + P.noun + this.josa(P.noun, '이', '가') + ' 없습니다' : '아직 ' + P.noun + this.josa(P.noun, '이', '가') + ' 없습니다 · 위 칸에 첫 ' + P.noun + this.josa(P.noun, '을', '를') + ' 남겨 보세요' };
+      fdNone: cards.length === 0, fdNoneT: this.dataLoading() ? '불러오는 중…' : q || (CF.fl && CF.fl.rules && CF.fl.rules.length) ? '검색 · 필터에 맞는 ' + P.noun + this.josa(P.noun, '이', '가') + ' 없습니다' : '아직 ' + P.noun + this.josa(P.noun, '이', '가') + ' 없습니다 · 위 칸에 첫 ' + P.noun + this.josa(P.noun, '을', '를') + ' 남겨 보세요' };
   }
   ckListX(LC, secs, CF, base, TB, nL) {   /* 목록 오른쪽 끝 체크(메뉴 명세 check)일 때 보기 6이 하던 일: 구역 머리 합계·시간 꼬리표·구역 일괄 + 위 합계 줄(알약 필터 · 키 안내 · 전체 일괄) + 지금 줄 표시(261213 대표 2c) */
     const out = { ctOn: false }, C = LC && LC.ce ? this.ckSpecOf(LC.ce) : null; this._ckListOrder = secs.flatMap((g) => (g.rr || []).map((r) => this.sk(r)));   /* 키 이동 순서(보이는 순서) */
@@ -368,7 +396,7 @@
   // 크기: 기본(36px 단추 · 16px 제목 · 오늘 단추) | size:'mini'(28px · 14px · 제목이 가운데 채움 — 보조창 안 작은 달력 머리). today가 없으면 오늘 단추를 그리지 않음
   pnSize(z) { return z === 'mini' ? { bh: 28, ic: 16, fs: 14, tw: '0', tf: '1' } : { bh: 36, ic: 20, fs: 16, tw: '140px', tf: 'none' }; }
   pnMake(o) { return o ? Object.assign({ on: true, t: o.t, prev: o.prev, next: o.next, today: o.today, prevT: '이전 ' + (o.unit || '달'), nextT: '다음 ' + (o.unit || '달'), todayT: o.todayT || (o.unit === '주' ? '이번 주' : o.unit === '해' ? '올해' : '이번 달'), pickOn: !!o.pick, pickOff: !o.pick, pick: o.pick || (() => {}), pickOpen: !!o.pickOpen, pickBg: o.pickOpen ? '#F2F1EE' : 'transparent', pickT: o.pickT || '골라 가기', todayOn: !!o.today }, this.pnSize(o.size)) : Object.assign({ on: false, todayOn: false, pickOn: false, pickOff: true, pick: () => {}, pickOpen: false, pickBg: 'transparent', pickT: '', t: '', prevT: '', nextT: '', todayT: '', prev: () => {}, next: () => {}, today: () => {} }, this.pnSize()); }
-  mxView(rows) { const M = this.SPEC().matrix, PE = !!M.period, nw = new Date(), P = PE ? (this.state.mxP || { y: nw.getFullYear(), m: nw.getMonth() + 1 }) : null, cols = typeof M.cols === 'function' ? M.cols(P) : M.cols, tn = this.SPEC().tn, g = Object.assign({}, M, { cols: cols || [], rowH: M.rowH || M.row || tn }, PE ? { get: (r, k) => M.get(r, k, P), set: (r, k, v) => M.set(r, k, v, P) } : {}), lab = (r) => (!M.row || M.row === tn ? r.name : this.attrText(r, M.row)), R = this.gridCells(g, rows.slice(0, M.maxRows || 500), lab, 'data-mxgrid');
+  mxView(rows) { const M = this.SPEC().matrix, PE = !!M.period, nw = new Date(), P = PE ? (this.state.mxP || { y: nw.getFullYear(), m: nw.getMonth() + 1 }) : null, cols = typeof M.cols === 'function' ? M.cols(P) : M.cols, tn = this.SPEC().tn, g = Object.assign({}, M, { cols: cols || [], rowH: M.rowH || M.row || tn }, PE ? { get: (r, k) => M.get(r, k, P), set: (r, k, v) => M.set(r, k, v, P) } : {}), lab = (r) => (typeof M.label === 'function' ? M.label(r) : !M.row || M.row === tn ? r.name : this.attrText(r, M.row)), src = typeof M.rows === 'function' ? (M.rows(rows, P) || []) : rows, R = this.gridCells(g, src.slice(0, M.maxRows || 500), lab, 'data-mxgrid');   /* 명세 matrix.rows(표 줄, P)가 있으면 격자의 줄을 직접 정함(예: 루틴 격자 = 루틴 × 학생) · label(줄) = 줄 머리 글(대표 261213 추천: 흐름 06 루틴 격자) */
     const mv = (d) => () => { const t = P.y * 12 + (P.m - 1) + d; this.setState({ mxP: { y: Math.floor(t / 12), m: t % 12 + 1 } }); };   /* 월 머리(period) — 명세 matrix.period:true면 ‹ 달 › 로 달을 옮기고 cols(P)·get/set(…, P)에 {y, m}을 넘김(대표 261213, 설계안 '월 머리 = period') */
     return { pn: this.pnMake(PE ? { t: P.y + '년 ' + P.m + '월', prev: mv(-1), next: mv(1), today: () => this.setState({ mxP: 0 }), unit: '달' } : null), mxOn: true, mxCols: R.grCols, mxRowH: R.grRowH, mxH: R.grH, mxR: R.grR, mxNoneOn: R.grNoneOn, mxHint: R.grHint }; }
   // ●차트 피드

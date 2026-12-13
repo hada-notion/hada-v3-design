@@ -4,8 +4,8 @@
 /* 표 칸 = 그 줄을 지운 화면의 메뉴 이름(대표 261213 교차 검수 ③ — 레일 정의에서, menu-names.cjs) */
 const trNames = require('./menu-names.cjs');
 module.exports = () => `  // ── 설정 › 휴지통 덧붙임(tools/menus/settings/trash-extra.cjs) ──
-  trSrv() { try { return typeof parent !== 'undefined' && parent !== window && parent.hadaSrv && parent.hadaMe ? parent.hadaSrv : null; } catch (e) { return null; } }
-  trCall(op) { const S = this.trSrv(); let p = null; try { p = S ? S.call(op) : null; } catch (e) { p = null; } return Promise.resolve(p).then((r) => r || { ok: false, why: '확인하지 못함' }, () => ({ ok: false, why: 'net' })); }
+  trSrv() { return this.meSrv(); }   // 서버 길 판정 = me-extra meSrv 한 곳
+  trCall(op) { return this.srvCall(op); }
   trSay(w) { return w === 'net' ? '연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.' : (w || '처리하지 못했습니다.'); }
   trLoad() { this._trQ = 1; return this.trCall({ op: 'trashList' }).then((r) => { this._trQ = 0; this._trAt = Date.now(); this.setState({ srvTr: r.ok ? r.rows || [] : [], srvTrE: r.ok ? '' : this.trSay(r.why) }); }); }
   trGone() { try { return JSON.parse(localStorage.getItem('hada-v3-trash-gone') || '{}') || {}; } catch (e) { return {}; } }
