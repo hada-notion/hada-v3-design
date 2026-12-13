@@ -66,6 +66,13 @@ run("틀 구역 같음", "frame-sync.cjs", ["--check"], true); run("표 구역 �
   for (const d of ["docs/app", "project"]) if (fs.existsSync(path.join(ROOT, d))) walk(path.join(ROOT, d));
   if (fs.existsSync(path.join(ROOT, "docs/index.html")) && fs.readFileSync(path.join(ROOT, "docs/index.html"), "utf8").includes("⟦값:")) leak.push("docs/index.html");
   console.log((leak.length ? "✗ " : "✓ ") + "이름표 샘 0" + (leak.length ? " — ⟦값:이 남은 결과 파일 " + leak.length + "개: " + leak.slice(0, 6).join(" ") : "")); bad += leak.length ? 1 : 0; }
+{ /* 원본 안 풀린 흔적 0(대표 261213 검수): 원본(틀 Full · 메뉴 · 부품 · 입구)에 'var(--강조…, #hex)' 글자가 있으면 ⟦값:강조⟧가 풀려 박힌 것 → ✗. 틀 Full은 이름표가 하나도 없어도 ✗(풀려 쓴 것) */
+  const SRC = ["project/Full.dc.html", "tools/menus", "tools/parts/tpl", "tools/std", "tools/app", "tools/build-app.cjs", "tools/parts"], TR = /var\(--강조[^)]*,\s*#[0-9A-Fa-f]{6}\)/, hit = [], seen = new Set();
+  const scan = (f) => { if (seen.has(f)) return; seen.add(f); if (/drafts|values[\\/]|README|gen-[^\\/]*\.cjs$|\.dc\.html$/.test(f) && !/Full\.dc\.html$/.test(f)) return; if (TR.test(fs.readFileSync(f, "utf8"))) hit.push(path.relative(ROOT, f)); };
+  const walk2 = (d) => { const st = fs.statSync(d); if (st.isFile()) return scan(d); for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) { if (e.name !== "node_modules") walk2(f); } else if (/\.(js|cjs|html|txt)$/.test(e.name)) scan(f); } };
+  for (const d of SRC) if (fs.existsSync(path.join(ROOT, d))) walk2(path.join(ROOT, d));
+  const full = path.join(ROOT, "project/Full.dc.html"); if (fs.existsSync(full) && !fs.readFileSync(full, "utf8").includes("⟦값:")) hit.push("project/Full.dc.html(이름표 0개)");
+  console.log((hit.length ? "✗ " : "✓ ") + "원본 풀린 흔적 0" + (hit.length ? " — " + hit.length + "개: " + hit.slice(0, 6).join(" ") : "")); bad += hit.length ? 1 : 0; }
 run("메서드 겹침 0", "dup-methods-check.cjs", [], true);
 run("받침 계산 사본 0", "josa-copy-check.cjs", [], true);
 run("학생 상태 판정 = 서버 식", "stu-state-check.cjs", [], true);   /* val-lib [학생상태] 사례표 + 판정 사본 0(261213) */   /* 조사 원본 = core josa(261213) */   /* 조립 화면 같은 이름 메서드(261213) */
