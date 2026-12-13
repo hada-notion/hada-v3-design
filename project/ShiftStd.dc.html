@@ -521,7 +521,7 @@ aside[aria-label^="채팅 ·"]:hover button[aria-label="채팅 접기"],aside[ar
 <sc-if value="{{wzMiniOn}}" hint-placeholder-val="{{ false }}"><button type="button" data-wz-mini="1" onClick="{{wzShow}}" aria-label="{{wzMiniL}}" style="position:fixed;right:24px;bottom:24px;z-index:150;height:40px;padding:0 16px;border:0;border-radius:20px;background:#1F1E1B;color:#FFFFFF;font-size:13px;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(31,30,27,0.2)"><span style="width:60px;height:4px;border-radius:2px;background:rgba(255,255,255,0.2);overflow:hidden;display:block"><span style="display:block;height:100%;width:{{wzPct}}%;background:#FFFFFF"></span></span>{{wzMiniT}}</button></sc-if>
 <sc-if value="{{wzOn}}" hint-placeholder-val="{{ false }}"><div data-wz="1" style="position:fixed;inset:0;z-index:270;background:rgba(31,30,27,.32);display:flex;align-items:center;justify-content:center;padding:32px 16px;box-sizing:border-box"><div role="dialog" aria-modal="true" aria-label="{{wzT}}" onClick="{{wzStop}}" style="width:{{wzW}}px;max-width:100%;max-height:100%;box-sizing:border-box;background:#FFFFFF;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.22);display:flex;flex-direction:column;overflow:hidden"><div style="display:flex;align-items:center;gap:12px;padding:20px 24px 0"><span style="flex:1;min-width:0;font-size:16px;font-weight:700;color:#1F1E1B">{{wzT}}</span><button type="button" class="wzb" data-wz-x="1" onClick="{{wzClose}}" aria-label="닫기" style="flex:none;width:32px;height:32px;border:0;border-radius:6px;background:transparent;cursor:pointer;color:#6B6962;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
 <sc-if value="{{wzStepsOn}}" hint-placeholder-val="{{ true }}"><div data-wz-steps="1" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 24px 0"><sc-for list="{{wzSteps}}" as="s" hint-placeholder-count="3"><span style="display:flex;align-items:center;gap:8px"><span style="width:22px;height:22px;border-radius:50%;background:{{s.bg}};color:{{s.ink}};font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none"><sc-if value="{{s.done}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if>{{s.n}}</span><span style="font-size:13px;font-weight:{{s.wt}};color:{{s.tc}};white-space:nowrap">{{s.t}}</span><sc-if value="{{s.lnOn}}" hint-placeholder-val="{{ true }}"><span style="width:28px;height:1px;background:#CFCCC5;margin:0 4px"></span></sc-if></span></sc-for></div></sc-if>
-<div data-wz-body="1" style="flex:1;min-height:0;overflow:auto;margin-top:16px;padding:16px 24px 20px;border-top:1px solid #E3E1DC;display:flex;flex-direction:column;gap:14px">
+<div data-wz-body="1" style="flex:1;min-height:0;overflow:auto;margin-top:16px;padding:16px 24px 20px;border-top:1px solid #E3E1DC;display:flex;flex-direction:row;align-items:flex-start;gap:20px"><div data-wz-main="1" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:14px">
 <sc-if value="{{wzSrOn}}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:8px"><input data-wz-q="1" type="search" aria-label="{{wzQLabel}}" placeholder="{{wzQPh}}" value="{{wzQ}}" onChange="{{wzQChg}}" style="{{fdInM}}flex:1;min-width:0;border:1px solid #CFCCC5"><button type="button" onClick="{{wzQGo}}" style="height:36px;padding:0 16px;border-radius:8px;border:1px solid {{accent}};background:{{accent}};color:#FFFFFF;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer">찾기</button></div>
 <sc-if value="{{wzSrNoteOn}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#6B6962;line-height:1.5">{{wzSrNote}}</div></sc-if>
 <sc-if value="{{wzHitsOn}}" hint-placeholder-val="{{ true }}"><div data-wz-hits="1" style="display:flex;flex-direction:column;gap:6px;max-height:280px;overflow:auto"><sc-for list="{{wzHits}}" as="h" hint-placeholder-count="3"><button type="button" onClick="{{h.pick}}" style="display:flex;align-items:center;gap:10px;text-align:left;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid #E3E1DC;background:#FFFFFF;font-family:inherit;cursor:pointer"><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600;color:#1F1E1B">{{h.t}}</span><span style="font-size:12px;color:#6B6962">{{h.s}}</span></span><sc-if value="{{h.bOn}}" hint-placeholder-val="{{ false }}"><span style="flex:none;height:22px;padding:0 8px;display:inline-flex;align-items:center;border-radius:6px;font-size:12px;font-weight:600;background:{{h.bBg}};color:{{h.bInk}}">{{h.b}}</span></sc-if></button></sc-for></div></sc-if>
@@ -538,6 +538,7 @@ aside[aria-label^="채팅 ·"]:hover button[aria-label="채팅 접기"],aside[ar
 <sc-if value="{{wzChkNoneOn}}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#6B6962;line-height:1.5">{{wzChkNone}}</div></sc-if>
 <sc-if value="{{wzLnOn}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:6px;padding:10px 12px;background:#F7F6F3;border-radius:10px"><div style="font-size:12px;font-weight:700;color:#6B6962">{{wzLnT}}</div><sc-for list="{{wzLn}}" as="l" hint-placeholder-count="2"><div style="display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.5;color:#1F1E1B"><span style="flex:none;width:6px;height:6px;border-radius:3px;margin-top:7px;background:{{l.dot}}"></span><span>{{l.t}}<sc-if value="{{l.sOn}}" hint-placeholder-val="{{ false }}"><span style="color:#6B6962"> · {{l.s}}</span></sc-if></span></div></sc-for></div></sc-if>
 <sc-if value="{{wzWarnOn}}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#8A4A0B;background:#FBEFC6;border-radius:8px;padding:8px 10px;line-height:1.5">{{wzWarn}}</div></sc-if>
+</div><sc-if value="{{wzSdOn}}" hint-placeholder-val="{{ false }}"><div data-wz-side="1" style="flex:none;width:250px;position:sticky;top:0;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:#F7F6F3;border-radius:10px"><div style="font-size:12px;font-weight:700;color:#6B6962">{{wzSd.t}}</div><sc-if value="{{wzSd.noneOn}}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;line-height:1.5;color:#6B6962">{{wzSd.none}}</div></sc-if><sc-for list="{{wzSd.list}}" as="l" hint-placeholder-count="3"><div style="display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.5;color:#1F1E1B"><span style="flex:none;width:6px;height:6px;border-radius:3px;margin-top:7px;background:{{l.dot}}"></span><span style="min-width:0">{{l.t}}<sc-if value="{{l.sOn}}" hint-placeholder-val="{{ false }}"><span style="color:#6B6962"> · {{l.s}}</span></sc-if></span></div></sc-for></div></sc-if>
 </div>
 <sc-if value="{{wzBtnOn}}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 24px;border-top:1px solid #E3E1DC"><span style="flex:1;min-width:0;font-size:12px;line-height:1.5;color:{{wzFootC}}">{{wzFoot}}</span><sc-for list="{{wzBtns}}" as="b" hint-placeholder-count="3"><button type="button" aria-disabled="{{b.dis}}" onClick="{{b.go}}" style="height:36px;padding:0 16px;border-radius:8px;border:1px solid {{b.bd}};background:{{b.bg}};color:{{b.ink}};font-size:14px;font-weight:600;font-family:inherit;cursor:{{b.cur}};white-space:nowrap">{{b.t}}</button></sc-for></div></sc-if></div></div></sc-if>
 <!-- ▲표:창 -->
@@ -2124,9 +2125,9 @@ class Component extends DCLogic {
   wzCellKey(ri, ci, c) { const k = ri + '-' + ci; if (c && typeof c.esc === 'function') this._wzCellEsc[k] = c.esc; return k; }   /* 칸 key + Esc 할 일 등록 */
   wzVals(accent) {
     const A = accent || '#2F4FA8';   /* 강조색 = 화면 accent(예전 학생 추가 창과 같음) */
-    const S = this.state, W = S.wz, HK = this.HK ? this.HK() : null, BX = !!(W && W.id === 'bkx' && this.bulkD && this.bulkD()); if (!W || !HK || (!HK.wizard && !BX)) { this._wzCloseF = null; return { wzOn: false, wzMiniOn: false }; }
+    const S = this.state, W = S.wz, HK = this.HK ? this.HK() : null, BX = !!(W && W.id === 'bkx' && this.bulkD && this.bulkD()), FX = !!(W && W.id === 'fnd' && this.findD && this.findD()); if (!W || !HK || (!HK.wizard && !BX && !FX)) { this._wzCloseF = null; return { wzOn: false, wzMiniOn: false }; }
     const stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); }, ctl = { set: (p) => this.setState({ wz: Object.assign({}, this.state.wz, p) }), close: () => this.setState({ wz: null }), flash: (m) => this.flash(m) };
-    const M = BX ? this.bulkWizard(W, ctl) : HK.wizard(W, ctl); if (!M) { this._wzCloseF = null; return { wzOn: false, wzMiniOn: false }; } const PB = (M.btns || []).filter((b) => b.tone !== 'plain' && !b.off).pop(); this._wzPrim = PB ? PB.go : null; this._wzCloseF = typeof M.close === 'function' ? M.close : null; this.wzArm();   /* 중형 창 키: Esc = 닫기(M.close가 있으면 그것) · Enter = 으뜸 단추(막힌 단추면 아무 일 없음) */
+    const M = BX ? this.bulkWizard(W, ctl) : FX ? this.findWizard(W, ctl) : HK.wizard(W, ctl); if (!M) { this._wzCloseF = null; return { wzOn: false, wzMiniOn: false }; } const PB = (M.btns || []).filter((b) => b.tone !== 'plain' && !b.off).pop(); this._wzPrim = PB ? PB.go : null; this._wzCloseF = typeof M.close === 'function' ? M.close : null; this.wzArm();   /* 중형 창 키: Esc = 닫기(M.close가 있으면 그것) · Enter = 으뜸 단추(막힌 단추면 아무 일 없음) */
     const pg = M.prog || null, pct = pg && pg.total ? Math.round((pg.done || 0) / pg.total * 100) : 0;
     if (W.hide) return { wzOn: false, wzMiniOn: !!pg, wzPct: pct, wzMiniT: pg ? (pg.mini || M.title) + ' ' + (pg.done || 0) + ' / ' + (pg.total || 0) : '', wzMiniL: (M.title || '') + ' 진행 보기', wzShow: (e) => { stop(e); ctl.set({ hide: false }); } };
     const st = M.steps || [], sr = M.search || null, ck = M.checks || null, ln = M.lines || null, vals = M.vals || W.vals || {}, hits = sr && sr.hits ? sr.hits : [], bx = { green: ['#DDF1E3', '#1E6B3A'], gray: ['#EFEEEB', '#4A4842'], blue: ['#E1EAFB', '#2349A3'] };
@@ -2158,7 +2159,7 @@ class Component extends DCLogic {
       wzFdOn: !!(M.fields && M.fields.length), wzFd: (M.fields || []).map((q) => this.fieldMake(q, { vals, set: (id, t) => ctl.set({ vals: Object.assign({}, this.state.wz.vals || {}, { [id]: t }) }) })),
       wzChkOn: !!(ck && ck.list && ck.list.length), wzChkT: ck ? ck.t || '' : '', wzChk: ck && ck.list ? ck.list.map((c) => ({ t: c.t, s: c.s || '', ariaOn: c.on ? 'true' : 'false', mark: c.on ? '✓' : '', bd: c.on ? A : '#E3E1DC', bg: c.on ? this.acTint(A, 0.05) : '#FFFFFF', boxBd: c.on ? A : '#A9A69E', boxBg: c.on ? A : '#FFFFFF', tog: (e) => { stop(e); c.tog(); } })) : [], wzChkNoneOn: !!(ck && ck.none && !(ck.list && ck.list.length)), wzChkNone: ck && ck.none ? ck.none : '',
       wzLnOn: !!(ln && ln.list && ln.list.length), wzLnT: ln ? ln.t || '' : '', wzLn: ln && ln.list ? ln.list.map((l) => ({ t: l.t, s: l.s || '', sOn: !!l.s, dot: l.dot || this.acTint(A, 0.5) })) : [],   /* 점 기본 = accent 반 옅게 */
-      wzWarnOn: !!M.warn, wzWarn: M.warn || '', wzBtnOn: !!(M.btns && M.btns.length),
+      wzSdOn: !!M.side, wzSd: M.side ? { t: M.side.t || '이 일이 일으키는 것', noneOn: !(M.side.list || []).length, none: M.side.none || '', list: (M.side.list || []).map((l) => ({ t: l.t, s: l.s || '', sOn: !!l.s, dot: l.dot || (this.optClr('주황') || [0, '#8A4A0B'])[1] })) } : {}, wzWarnOn: !!M.warn, wzWarn: M.warn || '', wzBtnOn: !!(M.btns && M.btns.length),
       wzBtns: (M.btns || []).map((b) => { const prim = b.tone !== 'plain', dis = !!b.off; return { t: b.t, dis: dis ? 'true' : 'false', bg: dis ? '#F2F1EE' : prim ? A : '#FFFFFF', ink: dis ? '#9A978F' : prim ? '#FFFFFF' : '#2E2D29', bd: dis ? '#E3E1DC' : prim ? A : '#CFCCC5', cur: dis ? 'not-allowed' : 'pointer', go: (e) => { stop(e); if (dis) { ctl.set({ offShow: b.off }); return; } b.go(); } }; }) };
   }
   // ●단계 창
@@ -4932,6 +4933,81 @@ class Component extends DCLogic {
     return M;
   }
   // ●여러줄
+  // ○찾아추가
+  // ── 찾아 추가하기 한 벌(C-P50 · 대표 261213): 명세 findAdd 한 칸 → 공용 단계 창(찾기 → 확인 → 반 배정). 오른쪽 '이 일이 일으키는 것' 칸(확인창 impact와 같은 꼴). 단계 창 틀은 bulk-lib(bkx)와 같은 공용 단계 창 — 여기는 단계 정의만 ──
+  //   명세 findAdd = { id?, title?, noun?('교재' — 창 글에 씀), unit?('개'),
+  //     src: 'screen:<메뉴 id>' | 'ls:<저장 열쇠>' | () => 줄[](찾을 목록 · screen이면 줄마다 { 칸 이름: 값 }),
+  //     key?:(줄)=>고유 글(기본 nid · id · 이름), line?:{ t:'{칸}', s:'{칸}', b:'{칸}' } | (줄)=>{ t, s?, b? }(찾은 줄 모양 · 기본 t:'{이름}'),
+  //     search?:{ label?, ph?, by?:['칸',…] | (줄)=>찾는 글, note?, none?, max?(보일 개수 기본 30) },
+  //     pick?:false | true(여러 개 고르기 · 기본 한 개), have?:()=>이미 들어 있는 key 배열(고를 수 없음 '이미 있음'),
+  //     assign?:{ to:'반', label?, opts:()=>[{ v, t }] | [글…], req?(기본 참), none?('배정 안 함' 글 — 주면 비움 가능) },
+  //     impact?:[{ t:'{n}{unit}을 {to}에 배정', s? }] | (고른 줄[], 배정 값, ctx)=>[{ t, n?, unit?, s? }],
+  //     add:(고른 줄[], { to, toT }, ctx)=>void(저장은 메뉴 몫), okT?('○개 추가') }
+  //   없는 화면은 그대로 — 열기는 this.findOpen() (명세 findAdd가 있을 때만 · 메뉴 단추 · 흐름 어디서나)
+  findD() { return (this.SPEC && this.SPEC().findAdd) || null; }
+  findW() { const w = this.state.wz; return w && w.id === 'fnd' ? w : null; }
+  findSet(o) { const b = this.findW(); if (!b) return; this.setState({ wz: Object.assign({}, b, o) }); }
+  findOpen() { if (!this.findD()) return; this.endNew && this.endNew(); this.setState({ wz: { id: 'fnd', step: 1, q: '', sel: [], vals: {} }, am: false }); }
+  findClose() { this.setState({ wz: null }); }
+  findGet(x, k) { if (x == null) return ''; if (x[k] != null) return x[k]; let v; try { v = this.attrText ? this.attrText(x, k) : ''; } catch (e) { v = ''; } return v == null ? '' : v; }
+  findFill(t, x) { return String(t == null ? '' : t).replace(/\{([^{}]+)\}/g, (m, k) => { const v = this.findGet(x, k); return Array.isArray(v) ? v.join(', ') : v == null ? '' : String(v); }); }
+  findRows() {
+    const D = this.findD(); if (!D) return []; let L;
+    if (typeof D.src === 'function') L = D.src(); else { const sm = String(D.src || '').split(':'), kind = sm.shift(), id = sm.join(':');
+      if (kind === 'screen') L = this.scrRows(id); else if (kind === 'ls') { try { const a = JSON.parse(localStorage.getItem(id) || '[]'); L = Array.isArray(a) ? a : []; } catch (e) { L = []; } } else throw new Error('찾아 추가하기 src 꼴 아님: ' + D.src); }
+    return (L || []).map((x, i) => { const k = D.key ? String(D.key(x)) : String(x.nid || x.id || x.name || 'i' + i); return { x, k }; });
+  }
+  findLine(D, x) { if (typeof D.line === 'function') return D.line(x) || {}; const ln = D.line || {}; return { t: this.findFill(ln.t || '{이름}', x), s: ln.s ? this.findFill(ln.s, x) : '', b: ln.b ? this.findFill(ln.b, x) : '' }; }
+  // 찾는 글에 맞는 줄(글이 비면 앞에서부터 max개)
+  findHits(b) {
+    const D = this.findD(), S = D.search || {}, q = String(b.q || '').trim().toLowerCase(), by = S.by, mx = S.max || 30;
+    const text = (x) => (typeof by === 'function' ? by(x) : (by || ['이름']).map((k) => this.findGet(x, k)).join(' ')).toLowerCase();
+    const all = this.findRows(), L = q ? all.filter((r) => text(r.x).includes(q)) : all; return { list: L.slice(0, mx), total: L.length, all: all.length };
+  }
+  findOpts(D) { const A = D.assign || {}, o = typeof A.opts === 'function' ? A.opts() : A.opts || []; return o.map((x) => (typeof x === 'object' ? { v: String(x.v), t: x.t == null ? String(x.v) : x.t } : { v: String(x), t: String(x) })); }
+  // 오른쪽 칸 줄: 선언이면 {n} {unit} {to} {noun} {names} 자리 채움, 함수면 그대로
+  findImpact(D, sel, to) {
+    const A = D.assign || {}, O = this.findOpts(D), toT = (O.find((o) => o.v === to) || {}).t || '', U = D.unit || '개', n = sel.length, names = sel.map((r) => this.findLine(D, r.x).t).join(', ');
+    const rep = (t) => String(t == null ? '' : t).replace(/\{n\}/g, n).replace(/\{unit\}/g, U).replace(/\{to\}/g, toT || '(' + (A.to || '반') + ' 고른 뒤)').replace(/\{noun\}/g, D.noun || '').replace(/\{names\}/g, names);
+    const I = typeof D.impact === 'function' ? D.impact(sel.map((r) => r.x), to, { to, toT, n }) : D.impact || [{ t: (D.noun || '항목') + ' {n}{unit}이 목록에 추가됩니다' }].concat(A.opts ? [{ t: '{to}에 배정됩니다' }] : []);
+    return (I || []).map((q) => ({ t: rep(q.t), s: q.n != null ? q.n + (q.unit || '건') : rep(q.s) }));
+  }
+  findRun() {
+    const b = this.findW(), D = this.findD(); if (!b || !D) return; const sel = this.findPicked(b); if (!sel.length) return;
+    const O = this.findOpts(D), to = (b.vals || {}).to || '', prev = this.state.lx || {}, U = D.unit || this.SPEC().unit || '개';
+    D.add(sel.map((r) => r.x), { to, toT: (O.find((o) => o.v === to) || {}).t || '' }, { file: 'find' });
+    this.setState({ wz: null }); this.notice(sel.length + U + ' 추가했습니다' + (to ? ' · ' + ((O.find((o) => o.v === to) || {}).t || to) : ''), prev, 10000);
+  }
+  findPicked(b) { const m = {}; this.findRows().forEach((r) => { m[r.k] = r; }); return (b.sel || []).map((k) => m[k]).filter(Boolean); }
+  // 단계 창 모델(엔진 wzVals가 그림): 1 찾기(search + checks) → 2 확인(lines 고른 것 + 오른쪽 side) → 3 반 배정(fields + side)
+  findWizard(W, ctl) {
+    const D = this.findD(), b = W && W.id === 'fnd' ? W : { id: 'fnd', step: 1, q: '', sel: [], vals: {} }, st = b.step >= 1 && b.step <= 3 ? b.step : 1, S = D.search || {}, A = D.assign || null, N = D.noun || '항목', U = D.unit || this.SPEC().unit || '개';
+    const sel = this.findPicked(b), to = (b.vals || {}).to || '', many = !!D.pick, need = A && A.req !== false && !A.none;
+    const M = { title: D.title || N + ' 찾아 추가', wide: true, steps: ['찾기', '확인', ((A && A.to) || '반') + ' 배정'], step: st - 1, close: () => this.findClose() };
+    const prev = { t: '이전', tone: 'plain', go: () => this.findSet({ step: st - 1 }) }, side = { t: '이 일이 일으키는 것', list: this.findImpact(D, sel, to), none: '' };
+    if (st === 1) {
+      const H = this.findHits(b), have = new Set(D.have ? D.have().map(String) : []), on = new Set(b.sel || []);
+      M.search = { label: S.label || N + ' 찾기', ph: S.ph || N + ' 이름을 입력하세요', q: b.q || '', run: (v) => this.findSet({ q: v }), note: S.note || (b.q ? H.total + U + ' 찾음' + (H.total > H.list.length ? ' · 앞 ' + H.list.length + U + '만 보임 — 더 입력해 좁혀 주세요' : '') : H.all + U + ' 중 앞 ' + H.list.length + U + ' · 이름 일부를 입력하면 좁혀집니다') };
+      M.checks = { t: many ? '여러 개 고를 수 있습니다' : '하나를 고르세요', none: S.none || '찾는 ' + N + '이 없습니다',
+        list: H.list.map((r) => { const ln = this.findLine(D, r.x), dup = have.has(r.k); return { t: ln.t, s: dup ? '이미 있음' : ln.s || '', on: on.has(r.k), tog: () => { if (dup) return; const x = this.findW(); if (!x) return; const cur = x.sel || [], nx = many ? (cur.includes(r.k) ? cur.filter((k) => k !== r.k) : cur.concat([r.k])) : (cur.includes(r.k) ? [] : [r.k]); this.findSet({ sel: nx }); } }; }) };
+      M.foot = { t: sel.length ? sel.length + U + ' 골랐습니다' : N + '을 찾아 고르세요' };
+      M.btns = [{ t: '다음', off: sel.length ? '' : N + '을 먼저 고르세요', go: () => { const x = this.findW(); if (x && (x.sel || []).length) this.findSet({ step: 2 }); } }];
+      return M;
+    }
+    if (st === 2) {
+      M.lines = { t: '추가할 ' + N + ' ' + sel.length + U, list: sel.map((r) => { const ln = this.findLine(D, r.x); return { t: ln.t, s: ln.s || '' }; }) };
+      M.side = side; M.foot = { t: '맞으면 다음 — 아직 아무것도 저장하지 않았습니다' };
+      M.btns = [prev, { t: '다음', go: () => this.findSet({ step: A ? 3 : 2 }), off: '' }]; if (!A) M.btns[1] = { t: sel.length + U + ' 추가', go: () => this.findRun() };
+      return M;
+    }
+    const O = this.findOpts(D);
+    M.fields = [{ id: 'to', label: (A.label || A.to || '반') + (need ? '' : ' (선택)'), kind: 'sel', req: need, opts: [{ v: '', t: A.none || (A.to || '반') + ' 고르기' }].concat(O) }];
+    M.vals = Object.assign({ to: '' }, b.vals || {}); M.side = side;
+    M.foot = need && !to ? { t: (A.to || '반') + '을 골라 주세요', tone: 'warn' } : { t: sel.length + U + '을 ' + ((O.find((o) => o.v === to) || {}).t || (A.none ? '배정 없이' : '')) + ' 추가합니다' };
+    M.btns = [prev, { t: sel.length + U + ' 추가', off: need && !to ? (A.to || '반') + '을 골라 주세요' : '', go: () => this.findRun() }];
+    return M;
+  }
+  // ●찾아추가
   /* 옵션 색 메뉴 값(표 입력창 ⋯ · 보조창 ⋯ 공용, 대표 261211) */
   optMVals(v) { const S = this.state; v.fdInM = this.fieldInCss('M'); v.fdInL = this.fieldInCss('L'); v.fdInE = this.fieldEditCss(); v.fdInC = this.fieldCellCss(); v.fdBare = this.fieldBareCss(); v.fdBox = this.fieldBoxCss(); v.chipM = this.optChipCss('M'); v.chipS = this.optChipCss('S');
     { const M = S.optM; v.optMOn = !!M && (!!S.ce || !!M.as || !!M.ol); if (v.optMOn) { const u = this.optCS()[this.optKey(M.a, M.x)], col = (this.COLS() || []).find((y) => y.name === M.a) || {}, fx = M.ol ? (M.fix ? String(M.fix) : '') : (col.cfix ? String(col.cfix) : ''), cur = M.ol && M.cur !== undefined ? M.cur : (u !== undefined && !M.ol) ? u : this.optNear((M.cc && M.cc[0]) || ((this.optCur(M.a, M.x) || [])[0]) || '#EFEEEB'); v.optMT = M.x + ' 색'; v.optMX = M.X; v.optMY = M.Y;

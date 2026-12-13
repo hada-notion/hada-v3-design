@@ -1,3 +1,4 @@
 [
- { "id": "261213-bulk-xlsx-test", "이름": "여러 줄 넣기(bulkAdd) · 엑셀/CSV 시험 캡처", "날짜": "2026-12-13", "누가": "2-1-42 bulk-xlsx", "상태": "시안", "메모": "slogstd ?srv=0 복사본에 임시 bulkAdd(붙여넣은 글 4줄: 추가 2 · 수정할 것 1 · 같은 줄 1). 캡처 261213-bulk-map.png · 261213-bulk-check.png. 메뉴 파일 안 건드림" }
+ { "id": "261213-bulk-xlsx-test", "이름": "여러 줄 넣기(bulkAdd) · 엑셀/CSV 시험 캡처", "날짜": "2026-12-13", "누가": "2-1-42 bulk-xlsx", "상태": "시안", "메모": "slogstd ?srv=0 복사본에 임시 bulkAdd(붙여넣은 글 4줄: 추가 2 · 수정할 것 1 · 같은 줄 1). 캡처 261213-bulk-map.png · 261213-bulk-check.png. 메뉴 파일 안 건드림" },
+ { "id": "261213-find-add-test", "이름": "찾아 추가하기(findAdd) 시험 캡처", "날짜": "2026-12-13", "누가": "2-1-55 shared-find-add", "상태": "시안", "메모": "slogstd ?srv=0 복사본에 임시 findAdd(예시 교재 5권 · 예시 반 3개). 캡처 261213-find-1-search.png · -2-confirm.png(오른쪽 일으키는 것) · -3-assign.png. 메뉴 파일 안 건드림" }
 ]

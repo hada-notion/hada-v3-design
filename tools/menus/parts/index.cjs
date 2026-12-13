@@ -2,5 +2,5 @@
 // 이 폴더 파일: field-lib.js(입력 칸 부품 fieldMake) · opt-lib.js(옵션 칩 한 벌 optChipCss). 종류가 늘면 파일을 더 쪼개고 마커를 더한다.
 module.exports = {
   menu: "parts",
-  blocks: [{ marker: "입력칸", file: "field-lib.js" }, { marker: "옵션칩", file: "opt-lib.js" }, { marker: "값표시", file: "val-lib.js" }, { marker: "보조창", file: "aside-lib.js" }, { marker: "확인창", file: "confirm-lib.js" }, { marker: "캘린더", file: "cal-lib.js" }, { marker: "대시", file: "dash-lib.js" }, { marker: "카드", file: "card-lib.js" }, { marker: "표 칸", file: "grid-lib.js" }, { marker: "차트 피드", file: "chartfeed-lib.js" }, { marker: "엑셀CSV", file: "../../parts/xlsx-lib.js" }, { marker: "여러줄", file: "bulk-lib.js" }],
+  blocks: [{ marker: "입력칸", file: "field-lib.js" }, { marker: "옵션칩", file: "opt-lib.js" }, { marker: "값표시", file: "val-lib.js" }, { marker: "보조창", file: "aside-lib.js" }, { marker: "확인창", file: "confirm-lib.js" }, { marker: "캘린더", file: "cal-lib.js" }, { marker: "대시", file: "dash-lib.js" }, { marker: "카드", file: "card-lib.js" }, { marker: "표 칸", file: "grid-lib.js" }, { marker: "차트 피드", file: "chartfeed-lib.js" }, { marker: "엑셀CSV", file: "../../parts/xlsx-lib.js" }, { marker: "여러줄", file: "bulk-lib.js" }, { marker: "찾아추가", file: "find-add-lib.js" }],
 };
