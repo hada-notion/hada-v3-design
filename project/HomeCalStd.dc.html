@@ -2485,7 +2485,7 @@ class Component extends DCLogic {
   //   템플릿에서는 style="{{chipM}}background:바탕;color:글자" 처럼 앞에 붙여 씀(chipM · chipS 는 optMVals 가 매 그림마다 넣음). 옵션 목록 창(칸 · 기록 · 선택 목록 창)의 칩이 모두 이 한 곳.
   optChipCss(sz) { const S = sz === 'S'; return 'display:inline-flex;align-items:center;box-sizing:border-box;height:' + (S ? 20 : 24) + 'px;max-width:100%;padding:0 ' + (S ? 6 : 8) + 'px;border-radius:' + (S ? 5 : 6) + 'px;font-size:' + (S ? 11 : 12) + 'px;font-weight:600;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'; }
   // 점·띠 순한 색 한 벌(대표 261213 '흩어진 색을 부품으로', 2-1-12): 차트 색 10개(chPAL) · 캘린더 띠/점(MILD) · 새 일정 띠가 모두 이 표에서 가져감. 이름 → 색. 청록 · 황토는 캘린더 띠 전용(차트 10색에는 없음). 뒤 4개(주황-진함 · 보라-진함 · 파랑-분류 · 노랑-진함)는 메뉴 파일이 손으로 쓰던 값 — 가까운 값과 ΔE 4.8~17.8이라 합치지 않고 이름만 붙임.
-  dotPal() { return { 파랑: '#8DABE8', 주황: '#E9A663', 초록: '#7BC495', 보라: '#B79BE2', 분홍: '#E58AB0', 노랑: '#E3C65C', 빨강: '#E58C82', 갈색: '#B79A7C', 회색: '#B7B5AE', 기본: '#D2D0CA', 청록: '#6FC2BB', 황토: '#E0BE55', '주황-진함': '#C9831A', '보라-진함': '#5B3A8C', '파랑-분류': '#8C9BE0', '노랑-진함': '#7A5B00' }; }
+  dotPal() { return { 파랑: '#8DABE8', 주황: '#E9A663', 초록: '#7BC495', 보라: '#B79BE2', 분홍: '#E58AB0', 노랑: '#E3C65C', 빨강: '#E58C82', 갈색: '#B79A7C', 회색: '#B7B5AE', 기본: '#D2D0CA', 청록: '#6FC2BB', 황토: '#E0BE55', '주황-진함': '#C9831A', '보라-진함': '#5B3A8C', '파랑-분류': '#8C9BE0', '노랑-진함': '#7A5B00', '주황-짙음': '#9A4A0A', '분홍-진함': '#A3265E', '주황-연함': '#FDEBD9', '빨강-진함': '#9B2C20', '회색-진함': '#6B6962', '파랑-진함': '#2F4FA8' }; }
   // ●옵션칩
   // ○값표시
   // ── 값 표시 공통(총괄 261212 직렬 1 · 설계 입력칸-공용부품-설계 2~3장): 칩 · 색 점 · 아바타 · 여러 값 칩을 한 함수에서 만든다. 이 파일이 원본, Screens 의 이 구간은 assemble 이 만든 결과 ──
@@ -5238,7 +5238,7 @@ class Component extends DCLogic {
   SPEC0() { return this._spec || (this._spec = {
     noun: '일정', unit: '개', tn: '일정', aside: { label: '일정 상세 서랍', tabs: ['정보', '기록', '같은 달'], em: (r, c, tab) => (tab === '같은 달' ? this.schEm(r) : null), head: (r) => ({ info: [r.kind, r.date + (r.end ? ' – ' + r.end : ''), r.st ? r.st + '–' + r.et : ''] }), blocks: (r, c, tab) => tab === '기록' ? this.schDocBlock(r) : ({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }) },   // 보조창 = 공용 틀(그림 없음)
     view: 3,   // 처음 보기 = 캘린더
-    cal: { '날짜': '날짜', '끝날': '끝 날', '시작': '시작', '끝': '끝', '일시': '일시', '종류': '종류', view: 2, views: ['월간', '주간'], ov: { who: '담당자', room: true }, top: { name: '학원 일정', c: ['#E4E8F7', '#2F3F8F', this.dotPal()['파랑-분류']] }, merge: [{ id: '상담', name: '상담', c: ['#D8F0EE', '#0F6B66'], go: '상담', menu: ['학생', '상담'] }, { id: '테스트', name: '테스트', c: (this.optClr('보라') || ['#EEE6F7', this.dotPal()['보라-진함']]), go: '테스트', menu: ['수업', '테스트'] }, { id: '학사', name: '학교 학사', c: (this.optClr('보라') || ['#ECE3F8', '#5B3499']), go: '학교', menu: ['시작하기', '학교'] }, { id: '수업', name: '수업', c: (this.optClr('주황') || ['#FBE6D2', '#9A4A0A']), off: true, go: '시간표', menu: ['클래스', '시간표'] }, { id: '할일', name: '할 일', c: (this.optClr('분홍') || ['#FADCE8', '#A3265E']), off: true, go: '할 일', menu: ['운영', '할 일'] }, { id: '휴가', name: '직원 휴가', c: (this.optClr('갈색') || this.OPTPAL0()[2].slice(2, 4)), off: true, go: '근무/휴가', menu: ['직원', '근무/휴가'] }, { id: '수강학생', name: '수강등록·종료', c: (this.optClr('초록') || ['#DDF1E3', '#1E6B3A']), off: true, go: '수강학생', menu: ['클래스','수강학생'] }, { id: '문의', name: '신규 문의', c: (this.optClr('초록') || ['#DDF0DD', '#2F6B2F']), off: true, go: '문의', menu: ['학생', '신규문의'] }] },   /* 캘린더: 날짜 칸(필수) · 끝 날(여러 날 = 막대) · 시작 · 끝(시간 칸) · 종류(범례) · 처음 모양 = 월간 */
+    cal: { '날짜': '날짜', '끝날': '끝 날', '시작': '시작', '끝': '끝', '일시': '일시', '종류': '종류', view: 2, views: ['월간', '주간'], ov: { who: '담당자', room: true }, top: { name: '학원 일정', c: ['#E4E8F7', '#2F3F8F', this.dotPal()['파랑-분류']] }, merge: [{ id: '상담', name: '상담', c: ['#D8F0EE', '#0F6B66'], go: '상담', menu: ['학생', '상담'] }, { id: '테스트', name: '테스트', c: (this.optClr('보라') || ['#EEE6F7', this.dotPal()['보라-진함']]), go: '테스트', menu: ['수업', '테스트'] }, { id: '학사', name: '학교 학사', c: (this.optClr('보라') || ['#ECE3F8', '#5B3499']), go: '학교', menu: ['시작하기', '학교'] }, { id: '수업', name: '수업', c: (this.optClr('주황') || [this.OPTPAL0()[3][2], this.dotPal()['주황-짙음']]), off: true, go: '시간표', menu: ['클래스', '시간표'] }, { id: '할일', name: '할 일', c: (this.optClr('분홍') || [this.OPTPAL0()[8][2], this.dotPal()['분홍-진함']]), off: true, go: '할 일', menu: ['운영', '할 일'] }, { id: '휴가', name: '직원 휴가', c: (this.optClr('갈색') || this.OPTPAL0()[2].slice(2, 4)), off: true, go: '근무/휴가', menu: ['직원', '근무/휴가'] }, { id: '수강학생', name: '수강등록·종료', c: (this.optClr('초록') || ['#DDF1E3', '#1E6B3A']), off: true, go: '수강학생', menu: ['클래스','수강학생'] }, { id: '문의', name: '신규 문의', c: (this.optClr('초록') || ['#DDF0DD', '#2F6B2F']), off: true, go: '문의', menu: ['학생', '신규문의'] }] },   /* 캘린더: 날짜 칸(필수) · 끝 날(여러 날 = 막대) · 시작 · 끝(시간 칸) · 종류(범례) · 처음 모양 = 월간 */
     noAll: false, tabs: [],   /* 탭 없음(대표 261211 · 운영 기획서) — 전체 한 칸, 지난 일정은 달 넘기기 · 필터로(캘린더는 지난 일정도 같이 봄) */
     manual: { label: '일정 매뉴얼', at: [8, 1] },
     addTip: '일정 추가', mvText: '일정을 추가합니다', cardNote: '종류 색 표지 · 최소 폭을 지키며 열 수가 맞춰짐',
@@ -5330,12 +5330,12 @@ class Component extends DCLogic {
   hcMerge() {
     const C = (n, f) => this.optClr(n) || f, why = '홈 캘린더는 보기만 합니다';
     return [
-      { id: '수업', name: '수업', c: C('주황', ['#FBE6D2', '#9A4A0A']), go: '수업', menu: ['수업', '수업'] },
+      { id: '수업', name: '수업', c: C('주황', [this.OPTPAL0()[3][2], this.dotPal()['주황-짙음']]), go: '수업', menu: ['수업', '수업'] },
       { id: '상담', name: '상담', c: ['#D8F0EE', '#0F6B66'], go: '상담', menu: ['학생', '상담'] },
       { id: '테스트', name: '테스트', c: C('보라', ['#EEE6F7', this.dotPal()['보라-진함']]), go: '테스트', menu: ['수업', '테스트'] },
       { id: '시험', name: '시험', c: C('빨강', ['#FBE3E0', '#9B2C20']), go: '시험성적', menu: ['학교', '시험성적'] },
       { id: '학사일정', name: '학사일정', c: C('보라', ['#ECE3F8', '#5B3499']), go: '학사일정', menu: ['학교', '학사일정'] },
-      { id: '할일', name: '할 일', c: C('분홍', ['#FADCE8', '#A3265E']), off: true, go: '할 일', menu: ['운영', '할 일'] },
+      { id: '할일', name: '할 일', c: C('분홍', [this.OPTPAL0()[8][2], this.dotPal()['분홍-진함']]), off: true, go: '할 일', menu: ['운영', '할 일'] },
       { id: '근무', name: '직원 근무', c: C('파랑', ['#E1EAFB', '#2349A3']), off: true, go: '근무일정', menu: ['직원', '근무일정'] },
       { id: '휴가', name: '직원 휴가', c: C('갈색', this.OPTPAL0()[2].slice(2, 4)), off: true, go: '휴가', menu: ['직원', '휴가'] },
       { id: '문의', name: '신규 문의', c: C('초록', ['#DDF0DD', '#2F6B2F']), off: true, go: '신규문의', menu: ['학생', '신규문의'] }];
