@@ -2,6 +2,7 @@
 // 값 원본: 앱 docs/app/stu.html (커밋 d517964 22ab54e 7c39ba3 a0612d0 bc625ea 108a160 3fdd07c 5fcb157 db83e3b · 5c66d72 1ab3b18 c0af728 a73e817)
 const L = require("./parts-lib2.cjs");
 const { KS } = require("./kbd.cjs");
+const SP = require("./values/values.json").간격;   // 값 이름 → 값(gen-p10과 같은 길)
 const { A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ERRB, OK, OKB, WARN, WARNB, INFO, INFOB, GRAY, ic, card, ul, well, st, note, chip, tag, pop, dot, tbl, btn, page, errLine, toast } = L;
 
 // 체크박스 = 앱 값(16 · 둥글기 4 · 테두리 1.5 #8A877F, 점검 E22)
@@ -22,7 +23,7 @@ const tip = (t, left = 0) => `<div style="width:220px;box-sizing:border-box;marg
 const irow = (k, v, mode = "view", o = {}) => {
   const edit = mode === "edit" || mode === "err";
   const bg = mode === "hover" ? `background:${HOVER};` : "";
-  const val = o.node ? o.node : edit ? inp(v, { err: mode === "err", caret: mode === "edit", ph: o.ph, age: o.age, cal: o.cal }) : `<span style="display:block;min-height:44px;box-sizing:border-box;padding:11px 13px;line-height:22px;color:${v ? INK : HINT};word-break:break-all">${v || "비어 있음"}${o.age ? `<span style="margin-left:8px;font-size:12px;color:${G}">${o.age}</span>` : ""}</span>`;
+  const val = o.node ? o.node : edit ? inp(v, { err: mode === "err", caret: mode === "edit", ph: o.ph, age: o.age, cal: o.cal }) : `<span style="display:block;min-height:44px;box-sizing:border-box;padding:${SP["간격-10"]}px ${SP["간격-12"]}px;line-height:22px;color:${v ? INK : HINT};word-break:break-all">${v || "비어 있음"}${o.age ? `<span style="margin-left:8px;font-size:12px;color:${G}">${o.age}</span>` : ""}</span>`;
   const err = mode === "err" ? errLine(o.errT || "") : "";
   const savedMark = mode === "saved" ? `<span style="flex:none;display:inline-flex;align-items:center;gap:3px;font-size:12px;color:${OK};min-height:44px">${ic("check", 12, OK, 2.4)}저장됨</span>` : "";
   return `<div style="display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:0 6px;margin:0 -6px;border-radius:6px;font-size:14px;line-height:1.5;${bg}"><span style="width:98px;flex:none;display:flex;align-items:center;gap:4px;min-height:44px;color:${G};font-size:13px;line-height:1.4">${k}${o.help ? hlp(o.help === "on" ? { on: true } : {}) : ""}</span><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">${val}${err}</div>${savedMark}</div>`;

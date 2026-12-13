@@ -57,7 +57,7 @@
   .ed a{color:var(--acc)}
   .ed [data-empty]::after{content:attr(data-ph);color:#B5B2AB;pointer-events:none;position:absolute;left:4px;top:2px}
   .ed li[data-empty]::after{left:24px}.ed div[data-t="todo"][data-empty]::after{left:28px}.ed div[data-t="call"][data-empty]::after{left:42px;top:10px}.ed div[data-t="call"][data-i=""][data-empty]::after{left:14px}
-  .fill{display:inline-flex;align-items:center;height:20px;padding:0 6px;margin:0 1px;border-radius:5px;background:#EFE7FB;color:#5B2FA0;font-size:12.5px;font-weight:600;vertical-align:1px;white-space:nowrap;user-select:all}
+  .fill{display:inline-flex;align-items:center;height:20px;padding:0 6px;margin:0 1px;border-radius:5px;background:#EFE7FB;color:#5B2FA0;font-size:⟦값:글자-13⟧px;font-weight:600;vertical-align:1px;white-space:nowrap;user-select:all}
   .fill::before{content:'{';opacity:.5;margin-right:1px}.fill::after{content:'}';opacity:.5;margin-left:1px}
   .fv{background:#FFF6D6;border-radius:3px;box-shadow:0 0 0 1px #F1DE96}
   .ro .ed>*:not([data-t="call"]):hover{background:transparent}
@@ -67,7 +67,7 @@
   .menu button{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border:0;border-radius:6px;background:transparent;font:inherit;text-align:left;cursor:pointer;color:#1F1E1B}
   .menu button[data-on="1"]{background:#F1F0EC}
   .menu i{width:28px;height:28px;flex:none;border:1px solid #E3E1DC;border-radius:6px;display:flex;align-items:center;justify-content:center;background:#FFF}
-  .menu small{display:block;color:#8F8C85;font-size:11.5px}
+  .menu small{display:block;color:#8F8C85;font-size:⟦값:글자-12⟧px}
   .menu .no{padding:8px;color:#8F8C85}
   .fmt{display:flex;flex-direction:column;padding:3px}
   .fmt .fr{display:flex;align-items:center;gap:2px}
