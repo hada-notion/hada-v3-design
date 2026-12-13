@@ -314,7 +314,7 @@ main [data-part="도넛 범례"] span{white-space:nowrap}
   .ed a{color:var(--acc)}
   .ed [data-empty]::after{content:attr(data-ph);color:#B5B2AB;pointer-events:none;position:absolute;left:4px;top:2px}
   .ed li[data-empty]::after{left:24px}.ed div[data-t="todo"][data-empty]::after{left:28px}.ed div[data-t="call"][data-empty]::after{left:42px;top:10px}.ed div[data-t="call"][data-i=""][data-empty]::after{left:14px}
-  .fill{display:inline-flex;align-items:center;height:20px;padding:0 6px;margin:0 1px;border-radius:5px;background:#EFE7FB;color:#5B2FA0;font-size:13px;font-weight:600;vertical-align:1px;white-space:nowrap;user-select:all}
+  .fill{display:inline-flex;align-items:center;height:20px;padding:0 6px;margin:0 1px;border-radius:5px;background:#EFE7FB;color:#5B2FA0;font-size:12.5px;font-weight:600;vertical-align:1px;white-space:nowrap;user-select:all}
   .fill::before{content:'{';opacity:.5;margin-right:1px}.fill::after{content:'}';opacity:.5;margin-left:1px}
   .fv{background:#FFF6D6;border-radius:3px;box-shadow:0 0 0 1px #F1DE96}
   .ro .ed>*:not([data-t="call"]):hover{background:transparent}
@@ -324,7 +324,7 @@ main [data-part="도넛 범례"] span{white-space:nowrap}
   .menu button{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border:0;border-radius:6px;background:transparent;font:inherit;text-align:left;cursor:pointer;color:#1F1E1B}
   .menu button[data-on="1"]{background:#F1F0EC}
   .menu i{width:28px;height:28px;flex:none;border:1px solid #E3E1DC;border-radius:6px;display:flex;align-items:center;justify-content:center;background:#FFF}
-  .menu small{display:block;color:#8F8C85;font-size:12px}
+  .menu small{display:block;color:#8F8C85;font-size:11.5px}
   .menu .no{padding:8px;color:#8F8C85}
   .fmt{display:flex;flex-direction:column;padding:3px}
   .fmt .fr{display:flex;align-items:center;gap:2px}
@@ -1110,13 +1110,14 @@ window.HADA_FEATHER = {"activity":["M22 12L18 12L15 21L9 3L6 12L2 12","활동 �
 <!-- ▲부품:table-cf -->
 <!-- ▼부품:table-grid 원본 tools/parts/tpl/table-grid.html · tools/tpl-sync.cjs가 복사 — 여기서 고치지 말 것 -->
 <sc-if value="{{tblOn}}" hint-placeholder-val="{{ true }}"><div style="flex:1;min-height:0;overflow:auto;border:0;border-top:1px solid #EFEEEB;border-radius:0;margin-bottom:{{tblMb}}px;font-size:14px;width:fit-content;max-width:100%;box-sizing:border-box;align-self:flex-start" data-tbxbox="1">
-<div data-tbxfade="1" style="position:sticky;left:0;top:0;height:0;width:100%;z-index:7;pointer-events:none"><div data-fr="1" style="display:none;position:absolute;right:0;top:0;width:36px;height:0;background-image:linear-gradient(to left,#FFFFFF 45%,rgba(247,247,245,0)),linear-gradient(to left,#FFFFFF 30%,rgba(255,255,255,0));background-repeat:no-repeat;background-position:0 0,0 41px;background-size:100% 41px,100% calc(100% - 41px)"><button type="button" aria-label="오른쪽 열 더 보기" onClick="{{scrR}}" style="pointer-events:auto;position:absolute;right:6px;top:9px;width:24px;height:24px;border-radius:4px;border:0;background:transparent;color:#6B6962;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0"><svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div data-fl="1" style="display:none;position:absolute;left:0;top:0;width:36px;height:0;background-image:linear-gradient(to right,#FFFFFF 45%,rgba(247,247,245,0)),linear-gradient(to right,#FFFFFF 30%,rgba(255,255,255,0));background-repeat:no-repeat;background-position:0 0,0 41px;background-size:100% 41px,100% calc(100% - 41px)"><button type="button" aria-label="왼쪽 열 더 보기" onClick="{{scrL}}" style="pointer-events:auto;position:absolute;left:6px;top:9px;width:24px;height:24px;border-radius:4px;border:0;background:transparent;color:#6B6962;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0"><svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+<div data-tbxfade="1" style="position:sticky;left:0;top:0;height:0;width:100%;z-index:7;pointer-events:none"><div data-fr="1" style="display:none;position:absolute;right:0;top:0;width:72px;height:0;background-image:linear-gradient(to left,#FFFFFF 45%,rgba(247,247,245,0)),linear-gradient(to left,#FFFFFF 30%,rgba(255,255,255,0));background-repeat:no-repeat;background-position:0 0,0 41px;background-size:100% 41px,100% calc(100% - 41px)"><button type="button" aria-label="오른쪽 열 더 보기" onClick="{{scrR}}" style="pointer-events:auto;position:absolute;right:6px;top:9px;width:24px;height:24px;border-radius:4px;border:0;background:transparent;color:#6B6962;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0"><svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div data-fl="1" style="display:none;position:absolute;left:0;top:0;width:72px;height:0;background-image:linear-gradient(to right,#FFFFFF 45%,rgba(247,247,245,0)),linear-gradient(to right,#FFFFFF 30%,rgba(255,255,255,0));background-repeat:no-repeat;background-position:0 0,0 41px;background-size:100% 41px,100% calc(100% - 41px)"><button type="button" aria-label="왼쪽 열 더 보기" onClick="{{scrL}}" style="pointer-events:auto;position:absolute;left:6px;top:9px;width:24px;height:24px;border-radius:4px;border:0;background:transparent;color:#6B6962;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0"><svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
 <div style="width:max-content;min-width:0">
 <div class="tbx-row" style="display:grid;grid-template-columns:{{gcols}};align-items:center;background:#FFFFFF;position:sticky;top:0;z-index:{{hrZ}}">
 <div class="tbx-cb" style="padding:10px 16px;display:flex;align-items:center;height:20px;box-sizing:content-box"><sc-if value="{{allInp}}" hint-placeholder-val="{{ true }}"><input type="checkbox" data-on="{{allChk}}" onClick="{{allTog}}" aria-label="전체 선택"></sc-if><sc-if value="{{allMid}}" hint-placeholder-val="{{ false }}"><span data-mid="1" role="checkbox" aria-checked="mixed" aria-label="전체 선택" onClick="{{allTog}}" style="display:inline-flex;width:13px;height:13px;margin:3px 3px 3px 4px;border-radius:3px;background:var(--강조, #2F4FA8);align-items:center;justify-content:center;cursor:pointer;vertical-align:middle"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5h6" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" fill="none"></path></svg></span></sc-if></div>
 <sc-for list="{{tcols}}" as="c" hint-placeholder-count="4"><div class="tbx-hc" data-colid="{{c.id}}" onPointerDown="{{c.down}}" title="누르면 메뉴, 끌어서 열 순서 변경" style="grid-column:{{c.gc}};padding:10px 16px;font-size:13px;font-weight:500;color:{{c.ink}};cursor:pointer;user-select:none;touch-action:none;position:relative;white-space:nowrap;background:{{c.bg}};z-index:{{c.zi}};transform:translateX({{c.tx}}px);transition:{{c.tr}}">{{c.label}}<sc-if value="{{c.menu}}" hint-placeholder-val="{{ false }}"><div data-hm="1" onPointerDown="{{c.stop}}" style="position:absolute;left:0;top:100%;margin-top:4px;z-index:9;width:200px;box-sizing:border-box;background:#FFFFFF;border-radius:10px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #EFEEEB;padding:6px;display:flex;flex-direction:column;cursor:default;white-space:nowrap"><sc-for list="{{c.hmItems}}" as="m" hint-placeholder-count="4"><button type="button" data-hm="1" onClick="{{m.pick}}" style="height:36px;display:flex;align-items:center;gap:10px;padding:0 10px;border:0;border-radius:6px;background:transparent;cursor:pointer;font-family:inherit;font-size:14px;color:{{m.ink}};text-align:left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{m.d}}"></path></svg><span style="flex:1">{{m.label}}</span><span style="font-size:12px;color:#6B6962">{{m.sub}}</span></button></sc-for></div></sc-if><div class="tbx-rs" onPointerDown="{{c.rsDown}}" title="끌어서 열 너비 변경, 두 번 누르면 자동 맞춤" style="position:absolute;top:0;right:0;width:9px;height:100%;cursor:col-resize;touch-action:none;display:flex;justify-content:center"><div style="width:2px;height:16px;margin-top:10px;border-radius:1px;background:{{c.rsBg}}"></div></div></div></sc-for>
 <div class="tbx-hmore" style="grid-column:-2;position:relative;display:flex;align-items:center;justify-content:center"><button type="button" data-hm="1" data-hmore="1" data-on="{{colsOnS}}" onClick="{{colsTog}}" aria-label="열 표시 · 숨기기" title="열 표시 · 숨기기" style="width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:#6B6962;cursor:pointer;font-size:15px;line-height:1;letter-spacing:1px;padding:0;font-family:inherit">···</button><sc-if value="{{colsOn}}" hint-placeholder-val="{{ false }}"><div data-hm="1" onPointerDown="{{colsStop}}" style="position:absolute;right:0;top:100%;margin-top:4px;z-index:9;width:240px;box-sizing:border-box;background:#FFFFFF;border-radius:10px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #EFEEEB;padding:6px;display:flex;flex-direction:column;cursor:default;white-space:nowrap;font-weight:400"><div data-hm="1" style="display:flex;align-items:center;padding:6px 10px 4px"><span style="flex:1;font-size:12px;color:#6B6962">열 표시</span><button type="button" data-hm="1" onClick="{{colsHideAll}}" style="border:0;background:transparent;color:var(--강조, #2F4FA8);font-size:12px;cursor:pointer;font-family:inherit;padding:2px 4px">모두 숨기기</button><button type="button" data-hm="1" onClick="{{colsShowAll}}" style="border:0;background:transparent;color:var(--강조, #2F4FA8);font-size:12px;cursor:pointer;font-family:inherit;padding:2px 4px">모두 보이기</button></div><div data-hm="1" style="max-height:320px;overflow:auto"><sc-for list="{{colsList}}" as="m" hint-placeholder-count="4"><button type="button" data-hm="1" onClick="{{m.pick}}" style="height:34px;width:100%;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:0 10px;border:0;border-radius:6px;background:transparent;cursor:pointer;font-family:inherit;font-size:14px;text-align:left;color:{{m.ink}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{m.d}}"></path></svg><span style="flex:1;overflow:hidden;text-overflow:ellipsis">{{m.label}}</span><span style="font-size:12px;color:#9A978F">{{m.sub}}</span></button></sc-for></div></div></sc-if></div>
 </div>
+<sc-if value="{{sumOn}}" hint-placeholder-val="{{ false }}"><div class="tbx-sum" style="display:grid;grid-template-columns:{{gcols}};align-items:center;background:#FFFFFF;position:sticky;top:40px;z-index:{{hrZ}};border-bottom:1px solid #EFEEEB;font-size:13px;font-weight:600;color:#1F1E1B"><div></div><sc-for list="{{sumCells}}" as="sc" hint-placeholder-count="3"><div data-sumcol="{{sc.id}}" style="grid-column:{{sc.gc}};padding:8px 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{sc.t}}</div></sc-for></div></sc-if>
 <div data-vgap="top" style="height:{{vTop}}px"></div>
 <sc-for list="{{trows}}" as="r" hint-placeholder-count="8">
 <sc-if value="{{r.isRow}}" hint-placeholder-val="{{ true }}"><div class="tbx-row" data-rn="{{r.name}}" data-rsk="{{r.rsk}}" data-rk="{{r.name}}" data-fl="{{r.fl}}" data-dg="{{r.dg}}" data-dpos="{{r.dposT}}" onPointerDown="{{r.dn}}" onClick="{{r.pick}}" style="display:grid;grid-template-columns:{{gcols}};align-items:center;border-top:1px solid transparent;box-sizing:border-box;height:{{rowHs}};min-height:{{rowH}}px;line-height:20px;background-color:{{r.bgv}};background-image:{{r.bi}};background-repeat:{{r.br}};background-origin:border-box;background-size:{{r.bs}};background-position:{{r.bp}};box-shadow:{{r.bar}};cursor:pointer">
@@ -2003,14 +2004,14 @@ class Component extends DCLogic {
   /* 건별 발송 실행기: 목록 keys만 하나씩 처리하며 발송 완료 · 실패 · 남음을 보여 줌(확인 창 step 'run' → 'done'). prev = 앞 결과(실패만 다시 보낼 때 나머지 유지) */
   // ○입력칸
   // ── 입력 칸 공용 부품(대표 261211 "추천대로 진행", 설계 결과\입력칸-공용부품-설계-261211.md): 이 파일이 원본, Screens 의 이 구간은 assemble 이 만든 결과 ──
-  //   fieldMake(q, o): q = { id, label, kind('text'|'long'|'num'|'date'|'time'|'datetime'|'sel'|'chip'), v?, ph?, opts?(sel · chip), suggest?[글](누르면 채움), req?, unit?, err? }
-  //   칸 종류 목록(한 원천 — tools/slots-check.cjs가 이 줄을 읽고, fieldMake 안 k === '…'와 대조): text · long · num · date · time · datetime · sel · check · money · multi · secret · chip
+  //   fieldMake(q, o): q = { id, label, kind('text'|'long'|'num'|'date'|'time'|'datetime'|'sel'|'chip'|'rel'), v?, ph?, opts?(sel · chip), suggest?[글](누르면 채움), req?, unit?, err? }
+  //   칸 종류 목록(한 원천 — tools/slots-check.cjs가 이 줄을 읽고, fieldMake 안 k === '…'와 대조): text · long · num · date · time · datetime · sel · check · money · multi · secret · chip · rel
   //   o = { vals: {id: 값}, set(id, 값) } → 템플릿 한 칸 값(label · selOn · longOn · inOn · type · v · ph · opts · bd · errOn · err · unitOn · unit · sgOn · sg[{t,bg,ink,pick}] · chg)
   //   호스트(확인 창 · 새 줄 폼 · 보조창 · 칸 편집기)는 줄 값만 다르고 칸 코드는 이 함수 하나. 모양 한 벌: 높이 36 · 테두리 1px #CFCCC5(오류 #9B2C20) · 모서리 8 · 14px.
   // 한 줄 입력 칸의 겉모양 한 벌(테두리 색만 칸마다 달라 템플릿에서 `border:1px solid {{f.bd}}`를 뒤에 붙임): M = 확인 창 · 보조창(높이 36 · 좌우 10) / L = 새 줄 폼(높이 44 · 좌우 12). 모서리 8 · 14px · 파란 포커스 선은 공통.
   fieldInCss(sz) { const L = sz === 'L'; return 'box-sizing:border-box;height:' + (L ? 44 : 36) + 'px;padding:0 ' + (L ? 12 : 10) + 'px;border-radius:8px;font-size:14px;font-family:inherit;color:#1F1E1B;background:#FFFFFF;outline-color:#2F4FA8;'; }
   // 보조창 값 줄을 눌러 고치는 중일 때의 한 줄 입력 칸(테두리 대신 2px 안쪽 파란 선 · 높이 44 · 모서리 6). 대표가 보는 모양은 그대로, 코드만 한 곳.
-  fieldEditCss() { return 'display:block;width:100%;min-height:44px;box-sizing:border-box;padding:10px 12px;border:0;border-radius:6px;box-shadow:inset 0 0 0 2px #2F4FA8;background:#FFFFFF;color:#1F1E1B;font:inherit;line-height:22px;outline:0;'; }
+  fieldEditCss() { return 'display:block;width:100%;min-height:44px;box-sizing:border-box;padding:11px 12px;border:0;border-radius:6px;box-shadow:inset 0 0 0 2px #2F4FA8;background:#FFFFFF;color:#1F1E1B;font:inherit;line-height:22px;outline:0;'; }
   // 표 칸을 눌러 고치는 칸 편집기 입력 칸의 겉모양(칸 위에 띄우는 fixed 입력창). 위치·크기·테두리 색·후광·글자 크기는 칸마다 달라 템플릿이 따로 붙임. 모양은 그대로, 코드만 한 곳.
   fieldCellCss() { return 'box-sizing:border-box;margin:0;border-radius:6px;font-weight:500;font-family:inherit;background:#FFFFFF;color:#1F1E1B;outline:none;'; }
   // 검색 · 필터 · 채팅 칸의 겉모양 두 벌(크기 · 글자 크기 · 색은 칸마다 달라 템플릿이 따로 붙임). 모양은 그대로, 코드만 한 곳.
@@ -2029,13 +2030,14 @@ class Component extends DCLogic {
       try { u = c.toDataURL('image/jpeg', (o && o.q) || 0.82); if (o && o.maxKB) { let q = (o.q || 0.82), w = c.width, h = c.height; for (let n = 0; n < 8 && u.length * 0.75 > o.maxKB * 1024; n++) { if (q > 0.5) q -= 0.1; else { w = Math.max(1, Math.round(w * 0.8)); h = Math.max(1, Math.round(h * 0.8)); const d = document.createElement('canvas'); d.width = w; d.height = h; const dg = d.getContext('2d'); dg.fillStyle = '#FFFFFF'; dg.fillRect(0, 0, w, h); dg.drawImage(c, 0, 0, w, h); c.width = w; c.height = h; g.drawImage(d, 0, 0); } u = c.toDataURL('image/jpeg', q); } } } catch (e) { u = String(fr.result || ''); } done(u); };   /* maxKB = 바이트 한도까지 품질 → 크기 순으로 줄임(설정 폼 그림 300KB, 261213) */ im.onerror = () => say('그림을 읽지 못했습니다'); im.src = String(fr.result || ''); }; fr.readAsDataURL(fl); }
   //   kind 'chip' = 여러 값을 칩으로 고름(옵션 칩 한 벌 optChipCss · 값은 쉼표로 이음 — multi와 같은 꼴). opts가 없으면 suggest가 후보. one: true = 하나만, add: true = 후보 밖 값 직접 입력(Enter), col = 옵션 색을 따를 열 이름(optChip). 켠 칩 = 색, 끈 칩 = 흰 바탕 · 회색 테두리(대표 작업 261213, 라이브러리 학년)
   fieldMake(q, o) {
+    if (this.relField) q = this.relField(q);   /* kind 'rel' = 관계 칸(rel-lib) — 후보를 opts로 채워 칩 칸으로 */
     const k = q.kind || 'text', sel = k === 'sel', lg = k === 'long', val = String((o.vals || {})[q.id] == null ? '' : o.vals[q.id]), err = q.err ? String(q.err) : '';
     const O = (q.opts || []).map((x) => (typeof x === 'object' ? { v: String(x.v), t: x.t == null ? String(x.v) : x.t } : { v: String(x), t: String(x) }));
     const SG = (q.suggest || []).map((t) => { const on = val === String(t); return { t: String(t), bg: on ? '#E8EDF8' : '#EFEEEB', ink: on ? '#2349A3' : '#4A4842', pick: (e) => { if (e && e.preventDefault) e.preventDefault(); o.set(q.id, String(t)); } }; });
     const ck = k === 'check', mn = k === 'money', mu = k === 'multi', yes = (t) => t === '1' || t === 'true' || t === 'on';
     const picked = mu ? val.split(',').filter((t) => t !== '') : [];
     const MU = mu ? O.map((x) => ({ t: x.t, on: picked.includes(x.v), tog: (e) => { if (e && e.preventDefault) e.preventDefault(); if (e && e.stopPropagation) e.stopPropagation(); const nx = picked.includes(x.v) ? picked.filter((t) => t !== x.v) : picked.concat([x.v]); o.set(q.id, O.map((y) => y.v).filter((v) => nx.includes(v)).join(',')); } })) : [];
-    const chp = k === 'chip', chV = chp ? val.split(',').map((t) => t.trim()).filter((t) => t !== '') : [], chO = chp ? (O.length ? O : (q.suggest || []).map((t) => ({ v: String(t), t: String(t) }))) : [], chAll = chO.concat(chV.filter((v) => !chO.some((x) => x.v === v)).map((v) => ({ v, t: v })));
+    const chp = k === 'chip' || k === 'rel', chV = chp ? val.split(',').map((t) => t.trim()).filter((t) => t !== '') : [], chO = chp ? (O.length ? O : (q.suggest || []).map((t) => ({ v: String(t), t: String(t) }))) : [], chAll = chO.concat(chV.filter((v) => !chO.some((x) => x.v === v)).map((v) => ({ v, t: v })));
     const chPut = (nx) => o.set(q.id, chAll.map((y) => y.v).concat(nx.filter((v) => !chAll.some((y) => y.v === v))).filter((v) => nx.includes(v)).join(','));
     const chCss = (this.optChipCss ? this.optChipCss('M') : 'display:inline-flex;align-items:center;box-sizing:border-box;height:24px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:600;line-height:1;white-space:nowrap;') + 'border:0;font-family:inherit;cursor:pointer;';
     const CH = chAll.map((x) => { const on = chV.includes(x.v), cc = on ? ((q.col && this.optChip) ? this.optChip(q.col, x.v, ['#E8EDF8', '#2349A3']) : ['#E8EDF8', '#2349A3']) : ['#FFFFFF', '#6B6962'];
@@ -2066,7 +2068,7 @@ class Component extends DCLogic {
   groupRows(rows, o) { const M = {}, order = []; (rows || []).forEach((r) => { const k = String(o.by(r)); if (!M[k]) { M[k] = []; order.push(k); } M[k].push(r); }); return order.map((k) => { const L = M[k]; return Object.assign({ k0: 'grp|' + k, ro: true, grp: { t: (o.t || '묶인 줄') + ' ' + L.length + '개', lines: L.map((r) => (o.line ? o.line(r) : { t: String(r.name || r.k0 || '') })), items: L } }, o.make(L, k)); }); }
   stuOpenGo(k, name) { if (typeof window !== 'undefined' && window.hadaGo) window.hadaGo('stu', 3, 0, {}, k || name); else this.flash('학생 메뉴에서 엽니다'); }
   colsWrap(C) { if (!C || !C.map) return C; const W = this._colsWM || (this._colsWM = new WeakMap()); let X = W.get(C); if (X) return X;
-    X = C.map((c) => (c.type !== 'sel' || c.badge || this.refColQ(c) || !c.get || this.stuColQ(c.name) || c.staff || c.person || /^(작성자|담당|담당자|담당 강사|강사|직원|발송자|쓴 사람|보낸 사람)$/.test(c.name || '')) ? c :   /* 학생 칸 = 이름 + 학교 · 학년, 직원 칸 = 아바타(옵션 칩 아님, 대표 261211) */ Object.assign({}, c, { chip: (r, t) => { const o = c.chip ? c.chip(r) : null; if (o === false) return false; let v = t; if (v === undefined) { try { v = c.get(r); } catch (e) { v = ''; } } return this.optChip(c.name, v, o || null); }   /* t = 이미 계산된 칸 글자 — get(r, e)처럼 인자가 더 필요한 칸도 터지지 않게(261211) */ })); W.set(C, X); return X; }
+    X = C.map((c) => (c.type !== 'sel' || c.badge || this.refColQ(c) || !c.get || this.stuColQ(c.name) || c.staff || c.person || /^(작성자|담당|담당자|담당 강사|강사|직원|발송자|쓴 사람|보낸 사람)$/.test(c.name || '')) ? c :   /* 학생 칸 = 이름 + 학교 · 학년, 직원 칸 = 아바타(옵션 칩 아님, 대표 261211) */ Object.assign({}, c, { chip: (r, t) => { const o = c.chip ? c.chip(r) : null; if (o === false) return false; let v = t; if (v === undefined) { try { v = c.get(r); } catch (e) { v = ''; } } return this.optChip(c.name, v, o || null); }   /* t = 이미 계산된 칸 글자 — get(r, e)처럼 인자가 더 필요한 칸도 터지지 않게(261211) */ })); X = this.auxCols(X); W.set(C, X); return X; }
   /* 옵션 색 팔레트 — 이 한 벌만(261211): [저장 키, 색 창 이름, 바탕, 글자, 명세 이름]. 명세 chip optClr · 색 창 · 표 칸 모두 여기서 */
   clHsx(H, S, L) { const c = (1 - Math.abs(2 * L - 1)) * S, x = c * (1 - Math.abs(((H / 60) % 2) - 1)), m = L - c / 2, q = H < 60 ? [c, x, 0] : H < 120 ? [x, c, 0] : H < 180 ? [0, c, x] : H < 240 ? [0, x, c] : H < 300 ? [x, 0, c] : [c, 0, x]; return '#' + q.map((v) => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join('').toUpperCase(); }
   /* 색 하나(기준 색 #코드)만 정하면 칩 바탕(흰색 85% 섞음) · 글자(같은 색상 짙게) · 점(기준 색)이 같은 계열로 자동(대표 261213) */
@@ -3066,8 +3068,8 @@ class Component extends DCLogic {
         bodyT: to.length > 1 ? '보낼 내용 (첫 건 미리보기 · 학부모에게 보이는 그대로)' : '보낼 내용 (학부모에게 보이는 그대로)', body: s.body != null && s.body !== '' ? s.body : ((to[0] || {}).body || ''), okT: SEND.length > 1 ? SEND.length + '건 발송' : '발송', test,
         warn: over > 0 ? '한 번에 ' + LIM + '건까지 발송합니다. 나머지 ' + over + '건은 이 단추를 한 번 더 눌러 발송하세요.' : '',
         warnList: WL, okAlt: ALT,
-        items: SEND.map((x) => ({ key: srcOf(x) + '|' + x.name, name: x.name, x })),
-        each: (it, ctx) => (s.sendOne ? s.sendOne(it.x, ctx) : it.x.tel ? { ok: true, res: test ? '시험 · 발송하지 않음' : '' } : { ok: false, why: '연락처 없음' }),   /* 시험 모드(기본): 실제로 안 보냄 — 연락처 없으면 그 건만 실패. 실제 연결은 sendOne(받는 사람) => { ok, why } 로 */
+        items: SEND.map((x) => ({ key: srcOf(x) + '|' + x.name, name: x.name, x })).concat(s.skipRows ? to.filter((x) => x.block).map((x) => ({ key: srcOf(x) + '|' + x.name, name: x.name, x, skipWhy: x.block })) : []),   /* skipRows(흐름 12): 막은 건도 결과 줄에 '건너뜀 · 사유'로 보임(기본은 줄에 안 넣음) */
+        each: (it, ctx) => (it.skipWhy ? { skip: true, why: it.skipWhy } : s.sendOne ? s.sendOne(it.x, ctx) : it.x.tel ? { ok: true, res: test ? '시험 · 발송하지 않음' : '' } : { ok: false, why: '연락처 없음' }),   /* 시험 모드(기본): 실제로 안 보냄 — 연락처 없으면 그 건만 실패. 실제 연결은 sendOne(받는 사람) => { ok, why } 로 */
         done: (res, okIt, ctx) => { this.sendLogAdd(okIt.map((it) => ({ at: T, kind: s.kind, to: it.name, source: srcOf(it.x), state: '발송 완료', test, by: (ctx && ctx.by) || '', req: (ctx && ctx.req) || '' }))); if (s.onSent) s.onSent(Object.assign({}, res, { sent: okIt.map((it) => it.x) })); } } };
   }
   // 보조창 머리 상태 배지: 제목 + 간격 + 배지 전체가 한 줄에 들어가면 전체, 아니면 원(점)만 — 중간 크기 없음(대표 261210)
@@ -3277,15 +3279,16 @@ class Component extends DCLogic {
   toneDanger() { return { ink: '#B4231F', line: '#E8B4AC', bg: '#FFF6F4' }; }   /* 위험(삭제 · 되돌릴 수 없음) 색 한 원본 — 확인 창 okTone · 단추 줄 tone · 표 칸 acts tone:'danger'가 같이 씀(대표 작업 261213 ④) */
   cfmAcc() { return (this.props && this.props.accent) || '#2F4FA8'; }   /* 확인 창 · 단추 줄 주 단추 = 화면 강조색(엔진 accent와 같은 원본 props.accent, 대표 작업 261213) */
   cfmApply(v) { v.ah = Object.assign({}, v.ah, this.cfmOpenVals() || { cfOn: false }); if (v.fdInM == null) v.fdInM = this.fieldInCss('M'); if (v.accent == null) v.accent = this.cfmAcc(); if (typeof window !== 'undefined' && window.addEventListener && !this._cfmEsc) { this._cfmEsc = (e) => { if (e.key === 'Escape' && this.state.cf && this.state.cf.pk === '__open' && this.state.cf.step !== 'run') { e.stopPropagation(); this.setState({ cf: null }); } }; window.addEventListener('keydown', this._cfmEsc); } return v; }   /* Full 바탕 화면용: 확인 창 값 + Esc 닫기(공용 표는 엔진 Esc 규칙 5-9가 맡음) */
+  //   (흐름 12 · 261213) each가 { skip: true, why } 를 돌려주면 그 줄은 '건너뜀'(성공도 실패도 아님 · R.skip) · failW = 실패 줄 글('오류') · failWarn = 실패를 빨강 대신 주황으로 · sumT(R) = 결과 줄 위 요약 한 줄 · retryT = 다시 보내기 단추 글(글 또는 (실패 수)=>글, 기본 '실패만 다시 발송') — 모두 선택(없으면 예전 그대로)
   asRun(C, pk, id, keys, prev) {
     const prog = C.items.map((it) => { const p = (prev || []).find((q) => q.key === it.key); return { key: it.key, name: it.name, s: keys.includes(it.key) ? '남음' : p ? p.s : '남음', why: keys.includes(it.key) ? '' : p ? p.why || '' : '', res: keys.includes(it.key) ? '' : p ? p.res || '' : '' }; }), todo = C.items.filter((it) => keys.includes(it.key)), okIt = [];
     const put = (step, res) => { if (!this.state.cf || this.state.cf.pk !== pk) return; this.setState({ cf: { pk, id, step, prog: prog.map((p) => Object.assign({}, p)), res, req: ctx.req } }); };
     const ctx = { req: (this.state.cf && this.state.cf.req) || ('rq-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10)), by: (() => { try { return window.hadaRole ? window.hadaRole.role() : ((localStorage.getItem('hada-v3-role') || '').trim() || '원장'); } catch (e) { return '원장'; } })() };   /* 누른 사람 · 요청 번호(한 확인 창에서 한 번 — 재발송·실패만 다시도 같은 번호, 서버가 중복을 걸러내는 열쇠) */
     let i = 0; put('run');
     const tick = () => {
-      if (i >= todo.length) { const R = { ok: prog.filter((p) => p.s === '발송 완료').length, fail: prog.filter((p) => p.s === '실패').map((p) => ({ who: p.name, why: p.why })) }; try { if (C.done) C.done(R, okIt, ctx); } catch (x) { /* 부른 쪽 오류는 결과를 막지 않음 */ } put('done', R); return; }
+      if (i >= todo.length) { const R = { ok: prog.filter((p) => p.s === '발송 완료').length, skip: prog.filter((p) => p.s === '건너뜀').length, fail: prog.filter((p) => p.s === '실패').map((p) => ({ who: p.name, why: p.why })) }; try { if (C.done) C.done(R, okIt, ctx); } catch (x) { /* 부른 쪽 오류는 결과를 막지 않음 */ } put('done', R); return; }
       const it = todo[i++], p = prog.find((q) => q.key === it.key); p.s = '발송 중'; put('run');
-      setTimeout(() => { let z; try { z = C.each(it, ctx) || { ok: true }; } catch (x) { z = { ok: false, why: String((x && x.message) || x) }; } p.s = z.ok === false ? '실패' : '발송 완료'; p.why = z.ok === false ? z.why || '' : ''; p.res = z.ok === false ? '' : z.res || ''; if (p.s === '발송 완료') okIt.push(it); put('run'); setTimeout(tick, 60); }, 90);
+      setTimeout(() => { let z; try { z = C.each(it, ctx) || { ok: true }; } catch (x) { z = { ok: false, why: String((x && x.message) || x) }; } p.s = z.skip ? '건너뜀' : z.ok === false ? '실패' : '발송 완료'; p.why = z.skip || z.ok === false ? z.why || '' : ''; p.res = z.ok === false ? '' : z.res || ''; if (p.s === '발송 완료') okIt.push(it); put('run'); setTimeout(tick, 60); }, 90);
     };
     tick();
   }
@@ -3306,13 +3309,13 @@ class Component extends DCLogic {
         cfWhoOn: who.length > 0, cfWhoT: C.whoT || '', cfWho: who.length > 5 ? who.slice(0, 5).join(', ') + ' 외 ' + (who.length - 5) + '명' : who.join(', '),
         cfBodyOn: C.body != null && C.body !== '', cfBodyT: C.bodyT || '내용', cfBody: C.body || '', cfLnOn: ln.length > 0, cfLnT: C.lnT || '이 일이 일으키는 것', cfLn: ln.map((l) => ({ t: l.t, s: l.s || '', sOn: !!l.s, dot: l.dot || '#8DABE8' })),
         cfWarnOn: !!C.warn, cfWarn: C.warn || '', cfWlOn: !!(C.warnList && C.warnList.length), cfWlT: '확인할 ' + ((C.warnList || []).length) + '건', cfWl: (C.warnList || []).map((w) => ({ who: w.who, why: w.why })), cfAltOn: cf.step === 'ask' && !!(C.okAlt && C.okAlt.items && C.okAlt.items.length), cfAltT: C.okAlt ? C.okAlt.t : '', cfAlt: (e) => { stop(e); if (offW || !C.okAlt) return; this.asRun(Object.assign({}, C, { items: C.okAlt.items }), pk, cf.id, C.okAlt.items.map((it) => it.key), null); }, cfTestOn: !!C.test, cfOkT: C.okT || '확인', cfCancelT: C.cancelT || '취소', cfXOn: cf.step === 'ask' && XT.length > 0, cfX: XT.map((x) => ({ t: x.t, pick: (e) => { stop(e); this.setState({ cf: null }); if (x.go) x.go(); } })), /* extra = [{ t, go }] 보조 단추(취소 왼쪽 — 누르면 창을 닫고 go) · cancelT = 취소 단추 글 · okTone:'danger' = 확인 단추 빨강 · okClose:true = 확인 뒤 결과 화면 없이 닫음(이동 · 알림만 하는 창) */ cfOkDis: offW ? 'true' : 'false', cfOkBg: offW ? '#F2F1EE' : C.okTone === 'danger' ? this.toneDanger().ink : this.cfmAcc(), cfOkBd: offW ? '#E3E1DC' : C.okTone === 'danger' ? this.toneDanger().ink : this.cfmAcc(), cfOkInk: offW ? '#9A978F' : '#FFFFFF', cfOkCur: offW ? 'not-allowed' : 'pointer', cfOffOn: !!offW, cfOff: offW,
-        cfIt: (cf.prog || []).map((p) => ({ res: p.res || '', resOn: !!p.res && p.s === '발송 완료', name: p.name, st: p.s === '발송 완료' && C.doneW ? C.doneW : p.s === '발송 중' && C.runW ? C.runW : p.s, why: p.why || '', whyOn: !!p.why, bg: p.s === '발송 완료' ? '#DDF1E3' : p.s === '실패' ? '#FBE3E0' : p.s === '발송 중' ? '#E1EAFB' : '#EFEEEB', ink: p.s === '발송 완료' ? '#1E6B3A' : p.s === '실패' ? '#9B2C20' : p.s === '발송 중' ? '#2349A3' : '#6B6962' })), cfItOn: !!(cf.prog && cf.prog.length),
-        cfBtnOn: cf.step !== 'run', cfRetryOn: cf.step === 'done' && !!C.each && !!(cf.prog || []).some((p) => p.s === '실패'),
+        cfIt: (cf.prog || []).map((p) => ({ res: p.res || '', resOn: !!p.res && p.s === '발송 완료', name: p.name, st: p.s === '발송 완료' && C.doneW ? C.doneW : p.s === '발송 중' && C.runW ? C.runW : p.s === '실패' && C.failW ? C.failW : p.s, why: p.why || '', whyOn: !!p.why, bg: p.s === '발송 완료' ? '#DDF1E3' : p.s === '실패' ? (C.failWarn ? '#FADEC9' : '#FBE3E0') : p.s === '발송 중' ? '#E1EAFB' : '#EFEEEB', ink: p.s === '발송 완료' ? '#1E6B3A' : p.s === '실패' ? (C.failWarn ? '#8A4A0B' : '#9B2C20') : p.s === '발송 중' ? '#2349A3' : '#6B6962' })), cfItOn: !!(cf.prog && cf.prog.length),
+        cfRetryT: typeof C.retryT === 'function' ? String(C.retryT((cf.prog || []).filter((p) => p.s === '실패').length)) : (C.retryT || '실패만 다시 발송'), cfBtnOn: cf.step !== 'run', cfRetryOn: cf.step === 'done' && !!C.each && !!(cf.prog || []).some((p) => p.s === '실패'),
         cfRetry: (e) => { stop(e); this.asRun(C, pk, cf.id, (cf.prog || []).filter((p) => p.s === '실패').map((p) => p.key), cf.prog); },
         cfOk: (e) => { stop(e); if (offW) return; if (C.items && C.each) { this.asRun(C, pk, cf.id, C.items.map((it) => it.key), null); return; } let z; try { z = C.ok ? C.ok(vals) : null; } catch (x) { z = { ok: 0, fail: [{ who: '', why: String((x && x.message) || x) }] }; } const R = z && typeof z === 'object' ? z : { ok: who.length || 1, fail: [] };
           if (C.okClose && !(R.fail && R.fail.length)) { this.setState({ cf: null }); return; }
           this.setState({ cf: { pk, id: cf.id, step: 'done', res: R } }); },
-        cfRes: cf.step === 'done' && cf.res && !cf.prog && typeof C.resultT === 'function' ? String(C.resultT(cf.res)) : cf.step === 'run' ? (C.runW || '발송 중') + ' ' + (cf.prog || []).filter((p) => p.s === '발송 완료' || p.s === '실패').length + ' / ' + (cf.prog || []).length : cf.res ? (cf.prog ? (C.doneW || '발송 완료') + ' ' : '성공 ') + (cf.res.ok || 0) + (cf.res.fail && cf.res.fail.length ? ' · 실패 ' + cf.res.fail.length : '') : '', cfFailOn: !cf.prog && !!(cf.res && cf.res.fail && cf.res.fail.length), cfFail: cf.res && cf.res.fail ? cf.res.fail.map((f) => ({ t: (f.who ? f.who + ' — ' : '') + (f.why || '') })) : [] }); }
+        cfRes: cf.step === 'done' && cf.res && cf.prog && typeof C.sumT === 'function' ? String(C.sumT(cf.res)) : cf.step === 'done' && cf.res && !cf.prog && typeof C.resultT === 'function' ? String(C.resultT(cf.res)) : cf.step === 'run' ? (C.runW || '발송 중') + ' ' + (cf.prog || []).filter((p) => p.s === '발송 완료' || p.s === '실패' || p.s === '건너뜀').length + ' / ' + (cf.prog || []).length : cf.res ? (cf.prog ? (C.doneW || '발송 완료') + ' ' : '성공 ') + (cf.res.ok || 0) + (cf.res.fail && cf.res.fail.length ? ' · 실패 ' + cf.res.fail.length : '') : '', cfFailOn: !cf.prog && !!(cf.res && cf.res.fail && cf.res.fail.length), cfFail: cf.res && cf.res.fail ? cf.res.fail.map((f) => ({ t: (f.who ? f.who + ' — ' : '') + (f.why || '') })) : [] }); }
     return out;
   }
   // ●확인창
@@ -3955,7 +3958,7 @@ class Component extends DCLogic {
   // 탭 두 갈래: 같은 데이터를 상태로 나눔(tabs[].status — 학생) / 데이터 · 열이 다른 묶음(tabs[].rows · cols — 라이브러리 교재 · 프로그램). TL 칸 k: 차트 -1 · 전체 tabs.length(명세 noAll이면 없음)
   tabK(j) { return (this.TL()[j === undefined ? (this.state.stab || 0) : j] || [])[1]; }
   tabOf(j) { const T = this.SPEC().tabs, k = this.tabK(j); return (k >= 0 && k < T.length) ? T[k] : null; }
-  tabRows(data, j) { const t = this.tabOf(j), R = this.tabRows0(data, j); return !t || (t.status == null && !t.rows) ? this.ccApply(R) : R; }   /* 조건 칩은 상태 고르기와 같은 탭(상태 없는 탭)에서만 */
+  tabRows(data, j) { const t = this.tabOf(j), R = t && t.groupBy && this.rgGroup ? this.rgGroup(this.tabRows0(data, j), t.groupBy) : this.tabRows0(data, j); return !t || (t.status == null && !t.rows) ? this.ccApply(R) : R; }   /* 조건 칩은 상태 고르기와 같은 탭(상태 없는 탭)에서만 */
   tabRows0(data, j) { const t = this.tabOf(j); if (this.isChart(j)) return []; data = this.pmRows(data, j); if (!t || t.rows || t.status == null) return this.scView(j) ? data.filter((d) => this.scSet().has(d.status)) : data.slice(); return data.filter((d) => d.status === t.status); }
   // 보기 거름(필터 규칙 — 끼움 주소 f= 포함 · 검색어)만 적용한 줄: 탭 개수 · 상태 칩 개수가 같이 씀(대표 작업 261213 — 끼운 수강학생 표 칩이 화면 전체 수를 세던 것)
   flRows(L, j) { const F = (this.cfgOf(j) || {}).fl, AT = this.AT(); if (F && F.rules && F.rules.length) L = L.filter((r) => F.m === 0 ? F.rules.every((x) => this.fHit(r, x)) : F.rules.some((x) => this.fHit(r, x))); const q = j === (this.state.stab || 0) ? (this.state.tsq || '').trim() : ''; if (q) L = L.filter((r) => (r.name + ' ' + AT.map((a) => this.attrText(r, a)).join(' ')).includes(q)); return L; }
@@ -4276,6 +4279,7 @@ class Component extends DCLogic {
   ceCheck(k, a, v, opts) {
     { const R = this.rngCol(a); if (R) return this.rngCheck(R._rg, v); }
     v = String(v == null ? '' : v).trim(); let err = '';
+    { const X = this.auxCheck(k, a, v, opts); if (X) { if (X.err) return X; v = X.v; } }   /* 칸 보조 키(norm · alias · posOnly · rule) = col-aux-lib */
     if (k === 'name' && !v) err = '이름은 비울 수 없습니다';
     else if (k === 'bd') { v = this.fmtBd(v); err = (this.bdInfo(v) || {}).err || ''; }
     else if (k === 'sp') { v = this.fmtPh(v); err = this.phErr(v); }
@@ -4555,25 +4559,27 @@ class Component extends DCLogic {
     const CWn = this.cWin(WD, !gl.length && CF.vw.mode === 0 && !chartTab && drag == null), GC = {}; vis.forEach((id, k) => { GC[id] = k + 2; });
     const fx = (id) => { const k = vis.indexOf(id), a = drag == null ? -1 : vis.indexOf(drag); if (a < 0) return { tx: 0, tr: 'none', zi: 0, cbg: 'transparent' }; const b = S.colB == null ? a : S.colB; if (k === a) return { tx: S.colDx || 0, tr: S.colSettle ? 'transform 160ms cubic-bezier(.2,.8,.2,1)' : 'none', zi: 3, cbg: '#F4F6FC' }; let tx = 0; if (b > a && k > a && k <= b) tx = -WD[a]; else if (b < a && k >= b && k < a) tx = WD[a]; return { tx, tr: 'transform 160ms cubic-bezier(.2,.8,.2,1)', zi: 0, cbg: 'transparent' }; };
     const NBM = {}, nbMx = (id) => (NBM[id] !== undefined ? NBM[id] : (NBM[id] = Math.max(0, ...items.filter((x) => x.r).map((x) => this.numVal(x.r, AT[id])))));   /* 숫자 열 막대: 이 탭에 보이는 줄 중 가장 큰 값 */
-    const mkCell = (r, id) => { if (id === -1 && (this.PS ? this.PS().id : this.SPEC().id) === 'staff' && r.name) return { id, ...this.valMake('av', r.name, 20, { edit: !this.dataCan || this.dataCan('avEdit') }) }; if (id !== -1 && this.staffCol(AT[id])) { const A = this.valMake('av', this.attrText(r, AT[id])); if (A.pp.length) return { id, ...A }; } if (id !== -1 && this.clsCol(AT[id])) { const ct = this.attrText(r, AT[id]); if (ct) return { id, ...this.valMake('dot', ct) }; } if (id === -1) return Object.assign({ id, isN: true, name: r.name || this.nwPh(), nInk: r.name ? '#1F1E1B' : '#9A978F' }, this.nameIc(r)); const text = this.attrShow(r, AT[id]); const col = this.COLS()[id] || {}; if (col.type === 'toggle') { const on = !!(col.get && col.get(r)), ro = typeof col.ro === 'function' ? !!col.ro(r) : !!col.ro; return { id, isTg: true, text: col.tgText ? (col.tgText(r, on) || '') : '', tgOn: on ? 'true' : 'false', tgAria: col.name + (on ? ' 켜짐' : ' 꺼짐'), tgBg: on ? '#2F4FA8' : '#CFCCC5', tgX: on ? 16 : 0, tgCur: ro ? 'default' : 'pointer', tgOp: ro ? '0.5' : '1', tgDis: ro, tgAd: ro ? 'true' : 'false', tgGo: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (ro || !col.set) return; col.set(r, !on); this.setState({}); } }; }   /* 칸 종류 toggle(대표 261213 직접 그린 곳 교체 1): get(r) 참/거짓 · set(r, 켜짐) · ro(읽기만, 흐리게) · tgText(r, 켜짐) 옆 글 */ if (col.acts) { const L = (col.acts(r) || []); if (L.length) return { id, isAc: true, text, acs: L.map((b) => { const dg = b.tone === 'danger'; return { label: b.t, aria: b.aria || b.t, go: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (b.go) b.go(r); }, line: dg ? this.toneDanger().line : '#CFCCC5', bg: dg ? this.toneDanger().bg : '#FFFFFF', ink: dg ? this.toneDanger().ink : '#2E2D29' }; }) }; }   /* 칸 키 acts(r) = 줄 안 작은 단추 묶음 [{ t, go:(r)=>, aria?, tone?:'danger' }] — 보조창 목록 acts와 같은 꼴(대표 261213 이름 하나). 위험 색 = confirm-lib toneDanger() 한 원본. 옛 배열 꼴 [글, fn, aria, 위험]은 설정이 바꿀 때까지만 읽음 */ if (col.btn) { const B = col.btn(r); if (B) return { id, isK: true, text, kt: B.t, kgo: (e) => { if (e && e.stopPropagation) e.stopPropagation(); B.go(); } }; } if (col.chip && text && col.chip(r, text) !== false) { const g = col.chip(r, text) || ['#EFEEEB', '#6B6962']; return { id, ...this.valMake('chip', text, g) }; }   /* chip이 false면 그 줄은 글자로 */ if (col.type === 'msel') { const M = this.valMake('msel', col.opts ? col.opts(r) : [], col.get ? col.get(r) : []); if (M.chips.length) return { id, ...M }; } if (col.badge && text) return { id, isB: true, text, sink: stC[r.status] || '#6B6962' }; if (col.type === 'img') return { id, isX: true, text: text ? '그림 있음' : '', meta: '' }; const nb = col.type === 'num' && text !== '' ? this.nbMode(CF, col) : ''; if (nb) { const p = nb === 'p', x = p ? Number(r[col.key]) : this.numVal(r, AT[id]), mx = p ? 1 : nbMx(id); return { id, isV: true, text: p ? Math.round((isNaN(x) ? 0 : x) * 100) + '%' : text, vWt: p ? 700 : 500, vInk: p ? '#1F1E1B' : '#6B6962', vW: mx ? Math.max(0, Math.min(100, Math.round((isNaN(x) ? 0 : x) / mx * 100))) : 0, vTr: p ? '#EFEEEB' : 'transparent', vBg: (this.coverOf(r) || [])[1] || '#2F4FA8' }; } return { id, isX: true, text: (this.stuColQ(AT[id]) || col.key === 'stuT') && this.stuSplit ? this.stuSplit(text).name : text, meta: text && (this.stuColQ(AT[id]) || col.key === 'stuT') ? this.stuMeta(text) : '' }; };   /* 학생 칸 = 이름 뒤 학교 · 학년(대표 261211) */   /* 숫자 열 막대 = 열마다(열 머리 메뉴 막대: 끔 · 숫자 · 퍼센트) — 목록 · 카드와 같은 규칙 */   /* 그림 칸 = '그림 있음' · 색 칩 열 = 명세 열 chip(r) · 상태 배지 열 = badge */
+    const mkCell = (r, id) => { if (id === -1 && (this.SPEC().nameAv != null ? !!this.SPEC().nameAv : (this.PS ? this.PS().id : this.SPEC().id) === 'staff') && r.name) return { id, ...this.valMake('av', r.name, 20, { edit: !this.dataCan || this.dataCan('avEdit') }) }; if (id !== -1 && this.staffCol(AT[id])) { const A = this.valMake('av', this.attrText(r, AT[id])); if (A.pp.length) return { id, ...A }; } if (id !== -1 && this.clsCol(AT[id])) { const ct = this.attrText(r, AT[id]); if (ct) return { id, ...this.valMake('dot', ct) }; } if (id === -1) return Object.assign({ id, isN: true, name: r.name || this.nwPh(), nInk: r.name ? '#1F1E1B' : '#9A978F' }, this.nameIc(r)); const text = this.attrShow(r, AT[id]); const col = this.COLS()[id] || {}; if (col.type === 'toggle') { const on = !!(col.get && col.get(r)), ro = typeof col.ro === 'function' ? !!col.ro(r) : !!col.ro; return { id, isTg: true, text: col.tgText ? (col.tgText(r, on) || '') : '', tgOn: on ? 'true' : 'false', tgAria: col.name + (on ? ' 켜짐' : ' 꺼짐'), tgBg: on ? '#2F4FA8' : '#CFCCC5', tgX: on ? 16 : 0, tgCur: ro ? 'default' : 'pointer', tgOp: ro ? '0.5' : '1', tgDis: ro, tgAd: ro ? 'true' : 'false', tgGo: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (ro || !col.set) return; col.set(r, !on); this.setState({}); } }; }   /* 칸 종류 toggle(대표 261213 직접 그린 곳 교체 1): get(r) 참/거짓 · set(r, 켜짐) · ro(읽기만, 흐리게) · tgText(r, 켜짐) 옆 글 */ if (col.acts) { const L = (col.acts(r) || []); if (L.length) return { id, isAc: true, text, acs: L.map((b) => { const dg = b.tone === 'danger'; return { label: b.t, aria: b.aria || b.t, go: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (b.go) b.go(r); }, line: dg ? this.toneDanger().line : '#CFCCC5', bg: dg ? this.toneDanger().bg : '#FFFFFF', ink: dg ? this.toneDanger().ink : '#2E2D29' }; }) }; }   /* 칸 키 acts(r) = 줄 안 작은 단추 묶음 [{ t, go:(r)=>, aria?, tone?:'danger' }] — 보조창 목록 acts와 같은 꼴(대표 261213 이름 하나). 위험 색 = confirm-lib toneDanger() 한 원본. 옛 배열 꼴 [글, fn, aria, 위험]은 설정이 바꿀 때까지만 읽음 */ if (col.btn) { const B = col.btn(r); if (B) return { id, isK: true, text, kt: B.t, kgo: (e) => { if (e && e.stopPropagation) e.stopPropagation(); B.go(); } }; } if (col.chip && text && col.chip(r, text) !== false) { const g = col.chip(r, text) || ['#EFEEEB', '#6B6962']; return { id, ...this.valMake('chip', text, g) }; }   /* chip이 false면 그 줄은 글자로 */ if (col.type === 'msel') { const M = this.valMake('msel', col.opts ? col.opts(r) : [], col.get ? col.get(r) : []); if (M.chips.length) return { id, ...M }; } if (col.badge && text) return { id, isB: true, text, sink: stC[r.status] || '#6B6962' }; if (col.type === 'img') return { id, isX: true, text: text ? '그림 있음' : '', meta: '' }; const nb = col.type === 'num' && text !== '' ? this.nbMode(CF, col) : ''; if (nb) { const p = nb === 'p', x = p ? Number(r[col.key]) : this.numVal(r, AT[id]), mx = p ? 1 : nbMx(id); return { id, isV: true, text: p ? Math.round((isNaN(x) ? 0 : x) * 100) + '%' : text, vWt: p ? 700 : 500, vInk: p ? '#1F1E1B' : '#6B6962', vW: mx ? Math.max(0, Math.min(100, Math.round((isNaN(x) ? 0 : x) / mx * 100))) : 0, vTr: p ? '#EFEEEB' : 'transparent', vBg: (this.coverOf(r) || [])[1] || '#2F4FA8' }; } return { id, isX: true, text: (this.stuColQ(AT[id]) || col.key === 'stuT') && this.stuSplit ? this.stuSplit(text).name : text, meta: text && (this.stuColQ(AT[id]) || col.key === 'stuT') ? this.stuMeta(text) : '' }; };   /* 학생 칸 = 이름 뒤 학교 · 학년(대표 261211) */   /* 숫자 열 막대 = 열마다(열 머리 메뉴 막대: 끔 · 숫자 · 퍼센트) — 목록 · 카드와 같은 규칙 */   /* 그림 칸 = '그림 있음' · 색 칩 열 = 명세 열 chip(r) · 상태 배지 열 = badge */
     const RCm = (() => { const c = S.cs; if (!c || typeof c !== 'object' || CF.vw.mode !== 0) return null; const C0 = vis.map((id) => (id === -1 ? this.SPEC().tn : AT[id])), o = this.csRectOf(c, items.map((it) => it.r), C0); if (!o) return null; o.ri = new Map(items.map((it, i) => [this.sk(it.r), i])); o.ci = new Map(vis.map((id, i) => [id, i])); return o; })();
     const crOf = (r, id) => { const E = { cr: '', cf: '' }; if (!RCm) return E; const ri = RCm.ri.get(this.sk(r)), ci = RCm.ci.get(id); if (ri == null || ci == null || ri < RCm.r0 || ri > RCm.r1 || ci < RCm.c0 || ci > RCm.c1) return E; return { cr: RCm.single ? '' : 'x' + (ri === RCm.r0 ? 't' : '') + (ri === RCm.r1 ? 'b' : '') + (ci === RCm.c0 ? 'l' : '') + (ci === RCm.c1 ? 'r' : ''), cf: ri === RCm.r1 && ci === RCm.c1 && !r.draft && this.cellKey(r, id === -1 ? this.SPEC().tn : AT[id]) && (!RCm.single || this.csOn(r, id === -1 ? this.SPEC().tn : AT[id])) ? '1' : '' }; };   /* 한 칸일 때 손잡이 = 칸 상자(data-cs)가 그려지는 칸에만 — 상자 없이 손잡이만 남지 않게(대표 261210) */   /* 손잡이는 수정할 수 있는 열의 끝 칸에만 — 못 고치는 열은 네모 테두리만 */
     const mkCell0 = mkCell; let curIt = null, curFirst = null, curSpan = null, curBg = '#FFFFFF', curK = 0; const act = (!S.none && this.rows()[S.row]) ? this.sk(this.rows()[S.row]) : null;   /* 보조창 줄 = rows()[S.row](보조창 · edPut과 같은 기준) */ this._actName = act; const isSel = (nm) => !!(S.sel || {})[nm]; const mkCellX = (r, id) => { const L = CF.gr.indexOf(id); const gi = curIt; const expd = L >= 0 && gi && gi.gs && onGs[L] && onGs[L].has(gi.gs[L]), isAct = act === this.sk(r) || !!(S.sel || {})[this.sk(r)]; const ms = L < 0 ? '' : (expd ? (isAct ? 'color:#2E2D29;font-weight:600;' : 'opacity:.45;font-weight:400;') : ((curFirst && curFirst[L]) ? 'color:var(--gfc,#2E2D29);font-weight:600;' : 'color:var(--gtc,transparent);font-weight:600;')), ty = '0px', ml = 'display:none'; const o = Object.assign(mkCell0(r, id), fx(id), crOf(r, id), { ms, ml, ty, pick: (e) => this.cellPick(e, r, id === -1 ? this.SPEC().tn : AT[id]), cs: this.csOn(r, id === -1 ? this.SPEC().tn : AT[id]) ? '1' : '', gk: (L >= 0 && gi && gi.gs) ? L + ':' + gi.gs[L] : '', gf: (L >= 0 && curFirst && curFirst[L]) ? '1' : '', gh: (L >= 0 && !expd && curFirst && !curFirst[L]) ? '1' : '', gx: expd ? '1' : '', gl: (L >= 0 && gi && gi.last && gi.last[L]) ? '1' : '' }); return this.lnkCell(o, r, id === -1 ? this.SPEC().tn : AT[id]); };
     const onIt = items.filter((x) => x.r && (this.sk(x.r) === act || (S.sel || {})[this.sk(x.r)])); const onGs = CF.gr.map((g, L) => new Set(onIt.map((x) => x.gs && x.gs[L])));
-    const VW = this.vWin(items.length, rowH, !gl.length && CF.vw.wr !== 1 && CF.vw.mode === 0 && !chartTab);
+    const sumOn = !!this.SPEC().sumTop && !chartTab && CF.vw.mode === 0 && items.length > 0;   /* 합계 줄(명세 sumTop): 머리 아래에 고정 — 줄 창(가상 스크롤) 계산과 어긋나므로 켜면 창을 끔 */
+    const VW = this.vWin(items.length, rowH, !gl.length && CF.vw.wr !== 1 && CF.vw.mode === 0 && !chartTab && !sumOn);
     // 그릴 칸 = 보이는 칸 + 꼬리표·상태처럼 글자 칸보다 키가 큰 칸(줄 높이를 정하므로 늘 그림 — 가로 스크롤해도 글자 위치 그대로)
     const r0 = items.length ? items[0].r : null, visW = !CWn.on ? vis : vis.filter((id, k) => (k >= CWn.a && k < CWn.b) || (r0 && (() => { const c = mkCell0(r0, id); return !c.isX && !c.isN; })()));
     const trows0 = items.map(it => { const r = it.r, idx = data.indexOf(r); curIt = it; curFirst = it.first; curSpan = it.span; curK = it.k; curBg = (gl.length && it.gIdx % 2 === 1) ? '#F7F9FD' : '#FFFFFF'; const nL = gl.length, bar = 'none'; const cells = (it.k < VW.s || it.k >= VW.e) ? [] : visW.map(id => ({ ...mkCellX(r, id), gc: GC[id] })); return { isRow: true, bar, lc: (nL && it !== items[0] && Array.isArray(it.first) && it.first.some(Boolean)) ? '#D3D1CA' : '#EFEEEB', ...(() => { const first0 = it === items[0]; const E = nL ? it.gs.filter((g, L) => onGs[L] && onGs[L].has(g)).length : 0; const dk = nL && !first0 ? it.first.findIndex(Boolean) : -1; let allx = 48, dx = 48; for (let L = 0; L < nL; L++) allx += WD[L]; if (dk >= 0) for (let L = 0; L < dk; L++) dx += WD[L]; const lx = E > 0 ? 48 : allx, lcol = '#EFEEEB'; const bi = [], bs = [], bp = []; const lay = (col, size, pos) => { bi.push('linear-gradient(' + col + ',' + col + ')'); bs.push(size); bp.push(pos); }; const st = (x) => (x <= 48 ? 0 : x); if (first0) lay(lcol, '100% 1px', '0 0'); else if (dk >= 0) { lay(['#D3D1CA', '#D3D1CA', '#D3D1CA'][dk] || '#D3D1CA', 'calc(100% - ' + st(dx) + 'px) 1px', st(dx) + 'px 0'); if (E > 0 && dx > 48) lay(lcol, dx + 'px 1px', '0 0'); } else lay(lcol, 'calc(100% - ' + st(lx) + 'px) 1px', st(lx) + 'px 0'); return { bi: bi.join(','), br: bi.map(() => 'no-repeat').join(','), bs: bs.join(','), bp: bp.join(',') }; })(), act: act === this.sk(r) && !S.cs, name: r.name, fl: r.nid && (r.nid === S.flashNid || (S.flashSet || {})[r.nid]) ? '1' : '0', bg: isSel(this.sk(r)) ? '#E8EDF8' : (nL && it.gIdx % 2 === 1 ? '#F7F9FD' : '#FFFFFF'), bgv: isSel(this.sk(r)) ? '#E8EDF8' : (r.nid && (r.nid === S.flashNid || (S.flashSet || {})[r.nid])) ? '#F1F4FB' : 'var(--hb,' + (nL && it.gIdx % 2 === 1 ? '#F7F9FD' : '#FFFFFF') + ')', pick: (e) => { if (this._noClick) return; if (this.state.nwId && r.nid !== this.state.nwId) this.HK().endNew(); let sel = this.state.sel || {}, anc = this.sk(r); const mod = !!(e && (e.shiftKey || e.ctrlKey || e.metaKey)); if (e && e.shiftKey && this.state.anc) { const fl = this._flat || [], a = fl.findIndex((x) => this.sk(x) === this.state.anc), b = fl.findIndex((x) => this.sk(x) === this.sk(r)); if (a >= 0 && b >= 0) { sel = {}; for (let j = Math.min(a, b); j <= Math.max(a, b); j++) sel[this.sk(fl[j])] = true; anc = this.state.anc; } } else if (e && (e.ctrlKey || e.metaKey)) { sel = Object.assign({}, sel); if (sel[this.sk(r)]) delete sel[this.sk(r)]; else sel[this.sk(r)] = true; } const keep = mod || this._csKeep; this._csKeep = false; this.setState({ row: idx, none: false, aside: keep ? (this.state.aside !== false && !this.state.none) : true, sel, anc, mm: null }); }, chk: !!(S.sel || {})[this.sk(r)], no: !(S.sel || {})[this.sk(r)], tog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const n = Object.assign({}, this.state.sel || {}); if (n[this.sk(r)]) delete n[this.sk(r)]; else n[this.sk(r)] = true; this.setState({ sel: n }); }, cells, ...this.rowExtra(r) }; });
     items.forEach((it, i) => { it.tr = trows0[i]; }); const trows = VW.on ? trows0.slice(VW.s, VW.e) : trows0;
     const tcols = visW.map(id => ({ id, gc: GC[id], label: id === -1 ? this.SPEC().tn : AT[id], ink: drag === id ? '#1F1E1B' : '#6B6962', bg: drag === id ? '#E8EDF8' : 'transparent', down: this.colDown(id), rsDown: this.colResize(id), rsBg: S.colRs === id ? '#2F4FA8' : '#CFCCC5', ...fx(id), zi: (S.hm === id && drag == null) ? 8 : fx(id).zi, menu: S.hm === id && drag == null, hmItems: this.hmItems(id), stop: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); } }));
     this._flat = items.map((it) => it.r); this._data = data; this._csCols = vis.map((id) => (id === -1 ? this.SPEC().tn : AT[id])); this._csIds = vis; { let x0 = 48; const M = {}; vis.forEach((id) => { const w = this.cw(CF, id); M[id === -1 ? this.SPEC().tn : AT[id]] = [x0, w]; x0 += w; }); this._csX = M; } this.initKeys();
+    const sumCells = !sumOn ? [] : visW.map((id) => { const c = id === -1 ? null : this.COLS()[id]; let t = ''; if (id === -1) t = '합계'; else if (c && c.type === 'num' && c.sum !== false) { const sm = flat.reduce((a, r) => a + (this.numVal(r, AT[id]) || 0), 0), un = typeof c.numUnit === 'string' ? c.numUnit : ''; t = Math.round(sm * 100) / 100 === sm ? sm.toLocaleString('ko-KR') + un : (Math.round(sm * 100) / 100).toLocaleString('ko-KR') + un; } return { id, gc: GC[id], t }; });   /* 숫자 열(type num)의 보이는 줄 합계 · numUnit이 있으면 쉼표 + 단위(열 sum:false = 빼기) */
     const allOn = flat.length > 0 && flat.every(r => (S.sel || {})[this.sk(r)]), anyOn = flat.some(r => (S.sel || {})[this.sk(r)]);
     return { shown: flat, items, count: chartTab ? '' : (this.cntNote() ? '전체 ' : '') + flat.length + this.SPEC().unit + this.cntNote(), vals: { colsOn: !!S.chm, colsOnS: S.chm ? '1' : '0', colsStop: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); },
       colsTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const o = !this.state.chm; this.setState({ chm: o, hm: null });
         if (o && typeof window !== 'undefined') { if (this._away2) window.removeEventListener('pointerdown', this._away2, true); this._away2 = (ev) => { const t = ev && ev.target; if (t && t.closest && t.closest('[data-hm]')) return; window.removeEventListener('pointerdown', this._away2, true); this._away2 = null; this.setState({ chm: false }); }; window.addEventListener('pointerdown', this._away2, true); } },
       colsHideAll: () => this.setCfg({ onE: CF.onE.map(() => false) }, {}), colsShowAll: () => this.setCfg({ onE: CF.onE.map(() => true) }, {}),
       colsList: (CF.ordE || []).map((id) => { const on = id === -1 || !!CF.onE[id], lock = id === -1; return { label: id === -1 ? this.SPEC().tn : AT[id], sub: lock ? '항상 표시' : '', ink: on ? '#1F1E1B' : '#9A978F', d: on ? 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' : 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 3l18 18', pick: () => { if (lock) return; const onE = CF.onE.slice(); onE[id] = !on; this.setCfg({ onE }, {}); } }; }),
-      scrR: (e) => this.scrBy(e, 1), scrL: (e) => this.scrBy(e, -1), allChk: allOn, allMid: anyOn && !allOn, allInp: !(anyOn && !allOn), allNo: !anyOn, allTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const n = Object.assign({}, this.state.sel || {}); if (anyOn) flat.forEach(r => { delete n[this.sk(r)]; }); else flat.forEach(r => { n[this.sk(r)] = true; }); this.setState({ sel: n }); }, tcols, trows, vTop: VW.vTop, vBot: VW.vBot, tblOn: !chartTab && CF.vw.mode === 0, cardsOn: !chartTab && (CF.vw.mode === 1 || CF.vw.mode === 2 || CF.vw.mode === 8),   /* 카드 · 목록은 같은 카드 자료 */ chartTab, rhPad: pad, rhCS: CF.vw.wr === 1 ? '' : 'padding-top:0;padding-bottom:0;align-self:stretch;display:flex;align-items:center;', rhCL: CF.vw.wr === 1 ? '' : 'padding-top:0;padding-bottom:0;align-self:stretch;line-height:' + (rowH - 1) + 'px;',   /* 줄 높이에 맞춘 칸(선택 상자 = 줄 높이): 칩·점 칸 = 세로 가운데 맞춤, 글 칸 = 줄 높이 한 줄(말줄임 유지) */ rowH, rowW: 96 + vis.reduce((a, id) => a + (this.cw(CF, id)), 0), rowHs: CF.vw.wr === 1 ? "auto" : rowH + "px", wrapWs: ws, hrZ: this.state.hm != null ? 8 : 6, /* 열 머리 메뉴가 열려 있으면 머리 줄을 오른쪽 끝 흐림 층(7) 위로 — 메뉴가 흐려지지 않게(대표 261208) */ gcols: '48px' + vis.map(id => ' ' + (this.cw(CF, id)) + 'px').join('') + ' 48px', nameRsDown: this.colResize(-1), nameRsBg: S.colRs === -1 ? '#2F4FA8' : '#CFCCC5' } };
+      scrR: (e) => this.scrBy(e, 1), scrL: (e) => this.scrBy(e, -1), allChk: allOn, allMid: anyOn && !allOn, allInp: !(anyOn && !allOn), sumOn, sumCells, allNo: !anyOn, allTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const n = Object.assign({}, this.state.sel || {}); if (anyOn) flat.forEach(r => { delete n[this.sk(r)]; }); else flat.forEach(r => { n[this.sk(r)] = true; }); this.setState({ sel: n }); }, tcols, trows, vTop: VW.vTop, vBot: VW.vBot, tblOn: !chartTab && CF.vw.mode === 0, cardsOn: !chartTab && (CF.vw.mode === 1 || CF.vw.mode === 2 || CF.vw.mode === 8),   /* 카드 · 목록은 같은 카드 자료 */ chartTab, rhPad: pad, rhCS: CF.vw.wr === 1 ? '' : 'padding-top:0;padding-bottom:0;align-self:stretch;display:flex;align-items:center;', rhCL: CF.vw.wr === 1 ? '' : 'padding-top:0;padding-bottom:0;align-self:stretch;line-height:' + (rowH - 1) + 'px;',   /* 줄 높이에 맞춘 칸(선택 상자 = 줄 높이): 칩·점 칸 = 세로 가운데 맞춤, 글 칸 = 줄 높이 한 줄(말줄임 유지) */ rowH, rowW: 96 + vis.reduce((a, id) => a + (this.cw(CF, id)), 0), rowHs: CF.vw.wr === 1 ? "auto" : rowH + "px", wrapWs: ws, hrZ: this.state.hm != null ? 8 : 6, /* 열 머리 메뉴가 열려 있으면 머리 줄을 오른쪽 끝 흐림 층(7) 위로 — 메뉴가 흐려지지 않게(대표 261208) */ gcols: '48px' + vis.map(id => ' ' + (this.cw(CF, id)) + 'px').join('') + ' 48px', nameRsDown: this.colResize(-1), nameRsBg: S.colRs === -1 ? '#2F4FA8' : '#CFCCC5' } };
   }
   // 줄을 화면에 보이게: 그려져 있으면 그 줄로, 아직 안 그린 줄(큰 표)이면 그 자리로 스크롤 → 다음 프레임에 그려짐
   rowShow(sel, find, mid) {
@@ -4734,6 +4740,124 @@ class Component extends DCLogic {
     if (c.type === 'range' && !c._rg && c.from) { const R = { from: c.from, to: c.to, st: c.st, et: c.et }; c._rg = R; if (!c.get) c.get = (r) => this.rngText(R, r); if (typeof c.set !== 'function') c.set = (r, v) => this.rngSet(R, r, v); if (!c.ph) c.ph = '예: 2026.12.12 15:00 ~ 2026.12.14 18:00'; } });
     return C; }
   // ●표 칸
+  // ○칸 보조
+  // ── 칸 보조 키 부품(2-1-61, 대표 261213 "부품 작업 쭉 진행") — cols[] 선언 키: norm · alias · posOnly · rule · fmt · upload ──
+  //   "입력 값 규격"을 칸 명세에 선언하면 입력창 · 붙여넣기 · 채우기가 같은 규칙으로 정리·검사(손글 ceCheck 분기 대신). 키가 없는 칸은 동작 그대로.
+  //   norm: 'digits' | 'phone' | 'bd' | 'day' | 'int' | 'num' | 'trim' | 'nospace' | 'upper' | 'lower' | (v) => v | [위 것들을 차례로]  = 저장 전 값 정리
+  //   alias: { 입력 글: 정규 값 } | { 정규 값: [입력 글…] }  = 같은 뜻 다른 글을 한 값으로(대소문자 · 앞뒤 공백 무시). norm 뒤에 적용
+  //   posOnly: true = 숫자 0 이상만(음수 막음) | 'strict' = 0보다 커야 함. 숫자 아니면 막음
+  //   rule: (값, 줄 없음 → { k, a }) => 막는 글 | '' | { re: /정규식/, msg } | { min, max, len, oneOf: […], msg }  = 칸 규칙(맨 뒤, 막으면 저장 안 함)
+  //   fmt: type:'num' 칸 = 'won' | 'cnt' | 'person' | 'num' | { unit } → numUnit(쉼표 + 단위, 표시 전용) 으로 읽음(colsWrap이 auxCols로) · 그 밖은 auxFmt(칸 이름, 값)로 보이는 글을 만듦(보기가 부름)
+  //   upload: { accept: ['pdf', …] | 'image/*', maxMB, multiple? }  = 파일 칸. auxUpload(칸 이름, (파일들, 못 쓴 개수) => …)가 filePick(입력칸 블록)을 같은 선언으로 부름. 서버로 올리기 · 저장 = 엔진 큰 일(이 부품은 고르기 · 검사까지)
+  //   여기 안 한 것: roll(역할 — 엔진에 역할 상태가 아직 없음) · via(뜻 확인 필요). 값은 읽지 않음.
+  //   부르는 곳: core colsWrap(auxCols 한 줄) · 표 칸 ceCheck(auxCheck 한 줄). 코어는 이 두 이름만 앎.
+  auxKeys() { return ['norm', 'alias', 'posOnly', 'rule', 'fmt', 'upload']; }
+  auxCol(a) { return a ? (this.COLS() || []).concat(this.SPEC().xcols || []).find((c) => c && c.name === a && this.auxKeys().some((x) => c[x] != null)) || null : null; }
+  auxNormV(n, v) { v = String(v == null ? '' : v);
+    if (Array.isArray(n)) return n.reduce((s, x) => this.auxNormV(x, s), v);
+    if (typeof n === 'function') { let o = v; try { o = n.call(this, v); } catch (e) { o = v; } return o == null ? '' : String(o); }
+    const t = v.trim();
+    switch (n) {
+      case 'trim': return t;
+      case 'nospace': return t.replace(/\s+/g, '');
+      case 'digits': return t.replace(/\D/g, '');
+      case 'int': { const m = t.replace(/[,\s]/g, '').match(/^-?\d+/); return m ? m[0] : t.replace(/[,\s]/g, ''); }
+      case 'num': { const s = t.replace(/[,\s]/g, ''); return /^-?\d*\.?\d+$/.test(s) ? String(Number(s)) : s; }
+      case 'phone': return this.fmtPh(t);
+      case 'bd': return this.fmtBd(t);
+      case 'day': return t.replace(/[-/]/g, '.');
+      case 'upper': return t.toUpperCase();
+      case 'lower': return t.toLowerCase();
+      default: return t; } }
+  auxAlias(A, v) { if (!A || typeof A !== 'object') return v; const k = String(v).trim().toLowerCase(); let o = v;
+    Object.keys(A).forEach((x) => { const w = A[x]; if (Array.isArray(w)) { if (x.toLowerCase() === k || w.some((q) => String(q).trim().toLowerCase() === k)) o = x; } else if (x.trim().toLowerCase() === k) o = w; });
+    return o; }
+  auxRuleErr(R, v, at) { if (!R) return ''; if (typeof R === 'function') { try { return R.call(this, v, at || {}) || ''; } catch (e) { return ''; } }
+    const m = R.msg || '', n = String(v).length;
+    if (R.re && !R.re.test(v)) return m || '꼴이 맞지 않습니다';
+    if (R.len != null && n !== R.len) return m || R.len + '자로 적어 주세요';
+    if (R.min != null && n < R.min) return m || R.min + '자 이상 적어 주세요';
+    if (R.max != null && n > R.max) return m || R.max + '자까지 적을 수 있습니다';
+    if (Array.isArray(R.oneOf) && R.oneOf.map(String).indexOf(v) < 0) return m || '고를 수 있는 값: ' + R.oneOf.join(' · ');
+    return ''; }
+  /* 입력 한 칸 정리 · 검사 → { v, err } | null(보조 키 없는 칸). ceCheck 맨 앞에서 부름 — 돌려준 v로 기존 분기가 이어짐 */
+  auxCheck(k, a, v, opts) { const c = this.auxCol(a); if (!c || (c.norm == null && c.alias == null && c.posOnly == null && c.rule == null)) return null;
+    v = String(v == null ? '' : v).trim(); if (c.norm != null) v = this.auxNormV(c.norm, v); if (c.alias != null) v = this.auxAlias(c.alias, v);
+    if (v === '') return { v, err: '' };
+    if (c.posOnly) { const n = Number(String(v).replace(/,/g, '')); if (isNaN(n)) return { v, err: '숫자로 적어 주세요' }; if (n < 0) return { v, err: '0 이상의 숫자만 적을 수 있습니다' }; if (c.posOnly === 'strict' && n === 0) return { v, err: '0보다 큰 숫자를 적어 주세요' }; }
+    const e = this.auxRuleErr(c.rule, v, { k, a }); return { v, err: e }; }
+  /* 보이는 글 — fmt 'won' | 'cnt' | 'person' | 'num' | 'phone' | 'bd' | 'day' | 'pct' | (값, 칸) => 글 | { unit } */
+  auxFmt(a, v) { const c = (this.COLS() || []).concat(this.SPEC().xcols || []).find((x) => x && x.name === a), f = c && c.fmt; if (!f || v == null || v === '') return v == null ? '' : String(v);
+    const n = Number(String(v).replace(/,/g, '')), cm = (x) => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    if (typeof f === 'function') { try { return String(f.call(this, v, c)); } catch (e) { return String(v); } }
+    if (f === 'phone') return this.fmtPh(v); if (f === 'bd') return this.fmtBd(v); if (f === 'day') return String(v).replace(/[-/]/g, '.');
+    if (isNaN(n)) return String(v);
+    if (f === 'pct') return (Math.abs(n) <= 1 ? Math.round(n * 100) : n) + '%';
+    const u = this.auxUnit(f); return u == null ? String(v) : cm(n) + u; }
+  auxUnit(f) { return f === 'won' ? '원' : f === 'cnt' ? '개' : f === 'person' ? '명' : f === 'num' ? '' : f && typeof f === 'object' && typeof f.unit === 'string' ? f.unit : null; }
+  /* colsWrap가 부름 — fmt 이름이 단위꼴인 숫자 칸에 numUnit(표 그리기가 이미 읽는 키)을 이어 줌. 보조 키가 없으면 같은 배열 */
+  auxCols(C) { if (!C || !C.map || !C.some((c) => c && c.fmt != null && c.type === 'num' && c.numUnit === undefined && this.auxUnit(c.fmt) != null)) return C;
+    return C.map((c) => (c && c.fmt != null && c.type === 'num' && c.numUnit === undefined && this.auxUnit(c.fmt) != null ? Object.assign({}, c, { numUnit: this.auxUnit(c.fmt) }) : c)); }
+  /* 파일 칸 — 선언한 꼴 · 크기로 파일 고르기. done(고른 파일들, 못 쓴 개수). 선언이 없으면 false */
+  auxUpload(a, done) { const c = this.auxCol(a), U = c && c.upload; if (!U || typeof this.filePick !== 'function') return false; this.filePick({ accept: U.accept, multiple: !!U.multiple, maxMB: U.maxMB }, done); return true; }
+  auxUploadTip(a) { const c = this.auxCol(a), U = c && c.upload; if (!U) return ''; const A = U.accept, t = Array.isArray(A) ? A.join(' · ') : A === 'image/*' ? '그림' : String(A || ''); return (t ? t + ' · ' : '') + (U.maxMB ? U.maxMB + 'MB까지' : '크기 제한 없음'); }
+  // ●칸 보조
+  // ○계산 칸
+  // ── 계산 칸 부품(2-3-22 ⑱ calc, 대표 261213 "부품에 집중") — 명세 cols[].calc 한 줄로 평균 · 합계 · 등급 · 백분률 같은 계산 칸. 규격 = 장 C-P56 ──
+  /* 칸 명세에 get이 없고 calc: { op, of, … }가 있으면 cxCols가 get을 만들고 읽기 전용(ro)으로 — 화면은 cols: this.cxCols([…]) 한 번만 감쌈(코어는 안 바뀜).
+     저장하지 않고 줄을 읽을 때마다 계산(학교 시험은 계산, 사람이 적은 점수만 저장 — 서버 school_scores 원칙). of = 같은 cols 안 칸 이름 배열(그 칸의 get 값을 읽음). 없는 칸 이름 · 모르는 op = 명세를 만들 때 오류
+     op: sum 합 · avg 평균 · min · max · count(숫자가 든 칸 수) · wavg 가중 평균(w = of와 같은 길이 가중치) · diff of[0] − of[1] · ratio of[0] ÷ of[1](pct: true면 ×100 — 서버 school_scores.percent = round(rank ÷ takers × 100, 1)와 같은 식) · band 구간 글(bands: [[최소, '글'], …] 큰 최소부터 첫 맞음 · 등급 = '1등급' 꼴, 서버 grade_rank 규칙 ^[1-5]등급$ 그대로)
+     옵션: round = 소수 자릿수(없으면 avg · wavg · ratio · diff는 그대로, ratio+pct는 1) · min = 숫자가 든 칸이 이만큼 이상일 때만(기본 1, ratio · diff · band는 모든 입력) · empty = 못 셀 때 글(기본 빈 글) · unit = 뒤에 붙일 글('점' · '%') · below = band에서 어느 구간에도 안 맞을 때 글 */
+  /* roll(2-1-62 ⑭): 한 줄 안의 하위 배열을 모아 한 칸 값으로 — roll: { from: '줄 칸 이름(배열)', agg: 'count' | 'sum' | 'max' | 'min' | 'last', key?: '배열 원소 안 칸', fmt?: 'size' | 'date', unit?, empty? }. count = 원소 수(0도 0), 나머지는 key 값(숫자면 숫자로, 아니면 글로 견줌 — 날짜 글 max = 가장 늦은 날), 빈 배열 = empty(기본 빈 글). fmt는 roll 안에 둠(칸 맨 위 fmt는 칸 보조 키 col-aux 몫)
+     via(2-1-62 ⑭): 칸 값을 옵션 목록의 다른 칸으로 한 번 건너 읽기 — via: { from: '같은 표 칸 이름', opt: '옵션 탭 이름', key?: 'p'(기본), empty? }. 옵션 줄(optRows, 없으면 처음 값 OPTD)에서 이름(n)이 from 칸 값인 줄의 key 칸을 돌려줌(예 과목 → 소속 영역 p). 둘 다 읽기 전용 계산 칸, 저장 안 함 */
+  cxFmt(v, f) { if (v === '' || v == null) return v; if (f === 'size') { const n = +v || 0; return n >= 1048576 ? (n / 1048576).toFixed(1) + 'MB' : n >= 1024 ? Math.round(n / 1024) + 'KB' : n ? n + 'B' : '0B'; } if (f === 'date') { const m = /(\d{4})\D(\d{1,2})\D(\d{1,2})/.exec(String(v)); return m ? m[1] + '.' + String(+m[2]).padStart(2, '0') + '.' + String(+m[3]).padStart(2, '0') : String(v); } return v; }
+  cxRoll(S, r) {
+    let A = r ? r[S.from] : null; if (!Array.isArray(A) && r && r.f) A = r.f[S.from]; if (!Array.isArray(A)) A = [];
+    const E = S.empty == null ? '' : S.empty, u = S.unit || '', pick = (x) => (S.key && x != null && typeof x === 'object' ? x[S.key] : x);
+    if (S.agg === 'count') { const c = this.cxFmt(A.length, S.fmt); return u ? c + u : c; }
+    const V = A.map(pick).filter((x) => x != null && x !== ''); if (!V.length) return E;
+    let x; const N = V.map((q) => this.cxNum(q)), allN = V.every((q) => typeof q === 'number' || /^\s*-?\d+(\.\d+)?\s*$/.test(String(q)));   /* 견줄 때 숫자로 읽는 건 순수 숫자 글뿐('2026-03-01' 같은 날짜 글을 2026으로 읽지 않게) */
+    if (S.agg === 'sum') { x = N.filter((q) => q != null).reduce((p, q) => p + q, 0); }
+    else if (S.agg === 'last') x = V[V.length - 1];
+    else { const W = allN ? N : V.map(String); x = W.reduce((p, q) => (S.agg === 'max' ? (q > p ? q : p) : (q < p ? q : p))); }
+    const f = this.cxFmt(x, S.fmt); return u ? f + u : f;
+  }
+  cxVia(S, v) { if (v == null || v === '') return S.empty == null ? '' : S.empty; const k = S.key || 'p', n = String(v); let m = null; try { m = (this.optRows(S.opt) || []).find((q) => q && String(q.n) === n); } catch (e) { m = null; } if (!m) { try { m = ((this.OPTD() || {})[S.opt] || []).find((q) => q && String(q.n) === n); } catch (e) { m = null; } } const o = m && m[k]; return o == null || o === '' ? (S.empty == null ? '' : S.empty) : o; }
+  cxNum(v) { if (v == null || v === '') return null; if (typeof v === 'number') return isFinite(v) ? v : null; const m = /^\s*(-?\d+(?:\.\d+)?)/.exec(String(v)); return m ? +m[1] : null; }   /* 숫자 읽기 — '88점' · '2등급' · 88 모두 숫자, 빈 글 · 글 = null */
+  cxOps() { return { sum: 1, avg: 1, min: 1, max: 1, count: 1, wavg: 1, diff: 1, ratio: 1, band: 1 }; }
+  cxCalc(S, v) {   /* 입력 숫자 배열(비면 null) → 값. 칸 계산 · 입력 격자 calc fn이 같이 씀 */
+    const op = S.op, N = v.filter((x) => x != null), n = N.length, need = op === 'ratio' || op === 'diff' || op === 'band' ? v.length : (S.min == null ? 1 : +S.min), E = S.empty == null ? '' : S.empty;
+    if (n < need || (op !== 'count' && !n)) return E;
+    let x;
+    if (op === 'sum') x = N.reduce((p, q) => p + q, 0); else if (op === 'avg') x = N.reduce((p, q) => p + q, 0) / n; else if (op === 'min') x = Math.min.apply(null, N); else if (op === 'max') x = Math.max.apply(null, N); else if (op === 'count') x = n;
+    else if (op === 'wavg') { const W = S.w || []; let a = 0, b = 0; v.forEach((q, i) => { if (q != null && +W[i] > 0) { a += q * W[i]; b += +W[i]; } }); if (!b) return E; x = a / b; }
+    else if (op === 'diff') x = v[0] - v[1];
+    else if (op === 'ratio') { if (!v[1]) return E; x = v[0] / v[1] * (S.pct ? 100 : 1); }
+    else if (op === 'band') { const B = (S.bands || []).slice().sort((p, q) => q[0] - p[0]).find((q) => v[0] >= q[0]); return B ? String(B[1]) : (S.below == null ? '' : S.below); }
+    const d = S.round != null ? +S.round : (op === 'ratio' && S.pct ? 1 : null), u = S.unit || '';
+    if (d == null) return u ? x + u : x;
+    const f = Math.round(x * Math.pow(10, d)) / Math.pow(10, d); return d > 0 ? f.toFixed(d) + u : f + u;
+  }
+  cxFn(S) { return (vals) => this.cxCalc(S, [].concat(vals || []).map((q) => this.cxNum(q))); }   /* 숫자 배열 → 값 — 공용 점수 입력 격자(명세 grid.calc[].fn)에 그대로: calc: [{ h: '평균 등급', fn: this.cxFn({ op: 'avg', round: 1, empty: '-' }) }] */
+  cxCols(C) {
+    if (!C || !C.map) return C; const ops = this.cxOps(), names = {}; C.forEach((c) => { if (c && c.name) names[c.name] = c; });
+    const out = C.map((c) => {
+      if (!c || c.get || !(c.calc || c.roll || c.via)) return c;
+      if (c.roll) { const S = c.roll; if (typeof S.from !== 'string' || !S.from) throw new Error('계산 칸 ' + c.name + ': roll.from(줄 칸 이름)이 필요'); if (['count', 'sum', 'max', 'min', 'last'].indexOf(S.agg) < 0) throw new Error('계산 칸 ' + c.name + ': 모르는 roll.agg ' + S.agg); if (S.fmt && ['size', 'date'].indexOf(S.fmt) < 0) throw new Error('계산 칸 ' + c.name + ': 모르는 roll.fmt ' + S.fmt); return Object.assign({}, c, { ro: c.ro === undefined ? true : c.ro, get: (r) => { try { return this.cxRoll(S, r); } catch (e) { return ''; } } }); }
+      if (c.via) { const S = c.via; if (!names[S.from] || names[S.from] === c) throw new Error('계산 칸 ' + c.name + ': via.from에 없는 칸 이름 ' + S.from); if (typeof S.opt !== 'string' || !S.opt) throw new Error('계산 칸 ' + c.name + ': via.opt(옵션 탭 이름)이 필요'); return Object.assign({}, c, { ro: c.ro === undefined ? true : c.ro, get: (r) => { let v; try { const q = out.find((x) => x && x.name === S.from); v = q && q.get ? q.get(r) : undefined; } catch (e) { v = undefined; } if (v === undefined) v = r ? r[S.from] : undefined; try { return this.cxVia(S, v); } catch (e) { return ''; } } }); }
+      const S = c.calc;
+      if (!ops[S.op]) throw new Error('계산 칸 ' + c.name + ': 모르는 op ' + S.op);
+      if (!Array.isArray(S.of) || !S.of.length) throw new Error('계산 칸 ' + c.name + ': of(칸 이름 배열)가 필요');
+      S.of.forEach((n) => { if (!names[n] || names[n] === c) throw new Error('계산 칸 ' + c.name + ': of에 없는 칸 이름 ' + n); });
+      if (S.op === 'wavg' && (!Array.isArray(S.w) || S.w.length !== S.of.length)) throw new Error('계산 칸 ' + c.name + ': wavg는 w가 of와 같은 길이');
+      if ((S.op === 'ratio' || S.op === 'diff') && S.of.length !== 2) throw new Error('계산 칸 ' + c.name + ': ' + S.op + '는 of가 둘');
+      if (S.op === 'band' && (S.of.length !== 1 || !Array.isArray(S.bands) || !S.bands.length)) throw new Error('계산 칸 ' + c.name + ': band는 of 하나 + bands');
+      let busy = false;
+      return Object.assign({}, c, { ro: c.ro === undefined ? true : c.ro, get: (r) => { if (busy) return ''; busy = true; try { return this.cxCalc(S, S.of.map((n) => { const q = out.find((x) => x && x.name === n); let v; try { v = q && q.get ? q.get(r) : undefined; } catch (e) { v = undefined; } if (v === undefined) v = r && r.f ? r.f[n] : undefined; return this.cxNum(v); })); } catch (e) { return ''; } finally { busy = false; } } });
+    });
+    return out;
+  }
+  // ●계산 칸
   // ○차트 피드
   // ── 차트 · 기록 피드 부품 — 차트 카드/보기(chartCard · chartView · ch*) · 기록 피드(feedOf · feedOn · feedView · fdCmVals) · 체크(ck*) · 매트릭스(mxView)(대표 261212 블록 조립): 이 파일이 원본, Screens 의 이 구간은 assemble 이 만든 결과 ──
   // ── 차트 보기(보기 방식 5 = vw.mode 4, 대표 261209 "차트로 넘어가자") — 부품 C-P29 차트 카드 · 차트 설정 팝오버 그대로, 공용 표 몫은 X · Y · 나누기만 더함 ──
@@ -5132,7 +5256,7 @@ class Component extends DCLogic {
   // 크기: 기본(36px 단추 · 16px 제목 · 오늘 단추) | size:'mini'(28px · 14px · 제목이 가운데 채움 — 보조창 안 작은 달력 머리). today가 없으면 오늘 단추를 그리지 않음
   pnSize(z) { return z === 'mini' ? { bh: 28, ic: 16, fs: 14, tw: '0', tf: '1' } : { bh: 36, ic: 20, fs: 16, tw: '140px', tf: 'none' }; }
   pnMake(o) { return o ? Object.assign({ on: true, t: o.t, prev: o.prev, next: o.next, today: o.today, prevT: '이전 ' + (o.unit || '달'), nextT: '다음 ' + (o.unit || '달'), todayT: o.todayT || (o.unit === '주' ? '이번 주' : o.unit === '해' ? '올해' : '이번 달'), pickOn: !!o.pick, pickOff: !o.pick, pick: o.pick || (() => {}), pickOpen: !!o.pickOpen, pickBg: o.pickOpen ? '#F2F1EE' : 'transparent', pickT: o.pickT || '골라 가기', todayOn: !!o.today }, this.pnSize(o.size)) : Object.assign({ on: false, todayOn: false, pickOn: false, pickOff: true, pick: () => {}, pickOpen: false, pickBg: 'transparent', pickT: '', t: '', prevT: '', nextT: '', todayT: '', prev: () => {}, next: () => {}, today: () => {} }, this.pnSize()); }
-  mxView(rows) { const M = this.SPEC().matrix, PE = !!M.period, nw = new Date(), P = PE ? (this.state.mxP || { y: nw.getFullYear(), m: nw.getMonth() + 1 }) : null, cols = typeof M.cols === 'function' ? M.cols(P) : M.cols, tn = this.SPEC().tn, g = Object.assign({}, M, { cols: cols || [], rowH: M.rowH || M.row || tn }, PE ? { get: (r, k) => M.get(r, k, P), set: (r, k, v) => M.set(r, k, v, P) } : {}), lab = (r) => (!M.row || M.row === tn ? r.name : this.attrText(r, M.row)), R = this.gridCells(g, rows.slice(0, M.maxRows || 500), lab, 'data-mxgrid');
+  mxView(rows) { const M = this.SPEC().matrix, PE = !!M.period, nw = new Date(), P = PE ? (this.state.mxP || { y: nw.getFullYear(), m: nw.getMonth() + 1 }) : null, cols = typeof M.cols === 'function' ? M.cols(P) : M.cols, tn = this.SPEC().tn, g = Object.assign({}, M, { cols: cols || [], rowH: M.rowH || M.row || tn }, PE ? { get: (r, k) => M.get(r, k, P), set: (r, k, v) => M.set(r, k, v, P) } : {}), lab = (r) => (typeof M.label === 'function' ? M.label(r) : !M.row || M.row === tn ? r.name : this.attrText(r, M.row)), src = typeof M.rows === 'function' ? (M.rows(rows, P) || []) : rows, R = this.gridCells(g, src.slice(0, M.maxRows || 500), lab, 'data-mxgrid');   /* 명세 matrix.rows(표 줄, P)가 있으면 격자의 줄을 직접 정함(예: 루틴 격자 = 루틴 × 학생) · label(줄) = 줄 머리 글(대표 261213 추천: 흐름 06 루틴 격자) */
     const mv = (d) => () => { const t = P.y * 12 + (P.m - 1) + d; this.setState({ mxP: { y: Math.floor(t / 12), m: t % 12 + 1 } }); };   /* 월 머리(period) — 명세 matrix.period:true면 ‹ 달 › 로 달을 옮기고 cols(P)·get/set(…, P)에 {y, m}을 넘김(대표 261213, 설계안 '월 머리 = period') */
     return { pn: this.pnMake(PE ? { t: P.y + '년 ' + P.m + '월', prev: mv(-1), next: mv(1), today: () => this.setState({ mxP: 0 }), unit: '달' } : null), mxOn: true, mxCols: R.grCols, mxRowH: R.grRowH, mxH: R.grH, mxR: R.grR, mxNoneOn: R.grNoneOn, mxHint: R.grHint }; }
   // ●차트 피드
@@ -5144,7 +5268,9 @@ class Component extends DCLogic {
   // CSV 파일 바이트 → 글: UTF-8이 아니면 한글 엑셀 기본(EUC-KR)으로 읽고 맨 앞 BOM은 뗌
   xlText(buf) { let s; try { s = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { s = new TextDecoder('euc-kr').decode(buf); } return s.replace(/^﻿/, ''); }
   // 구분 글자 d(기본 ',')로 나눈 줄 배열 — 큰따옴표 안 줄바꿈 · "" 처리
-  xlCsv(s, d) { const D = d || ',', R = []; let row = [], f = '', q = false; for (let i = 0; i < s.length; i++) { const ch = s[i]; if (q) { if (ch === '"') { if (s[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; } else if (ch === '"') q = true; else if (ch === D) { row.push(f); f = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && s[i + 1] === '\n') i++; row.push(f); R.push(row); row = []; f = ''; } else f += ch; } if (f !== '' || row.length) { row.push(f); R.push(row); } return R; }
+  xlCsv(s, d) { const D = d || ',', R = []; let row = [], f = '', q = false, qAt = 0; for (let i = 0; i < s.length; i++) { const ch = s[i]; if (q) { if (ch === '"') { if (s[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; } else if (ch === '"') { q = true; qAt = i; } else if (ch === D) { row.push(f); f = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && s[i + 1] === '\n') i++; row.push(f); R.push(row); row = []; f = ''; } else f += ch; } if (f !== '' || row.length) { row.push(f); R.push(row); }
+    if (q) { const line = s.slice(0, qAt).split(/\r\n|\r|\n/).length; Object.defineProperty(R, 'warn', { value: [{ line, msg: '닫히지 않은 따옴표(' + line + '째 줄) — 그 뒤 글이 한 칸으로 읽혔을 수 있어요. 읽기는 그대로 했습니다' }], enumerable: false }); }   /* 경고만(읽기는 그대로): rows.warn = [{ line, msg }] — 열거되지 않는 칸이라 줄 배열 비교 · 복사에 안 섞임 */
+    return R; }
   // 붙여넣은 글 · CSV 글 → 줄: 첫 줄에서 탭 · 세미콜론 · 쉼표 중 가장 많은 것으로 나눔(엑셀에서 복사 = 탭)
   xlTable(text) { const s = String(text == null ? '' : text).replace(/^﻿/, ''), first = s.split(/\r?\n/)[0] || '', n = (c) => first.split(c).length - 1, d = n('\t') ? '\t' : (n(';') > n(',') ? ';' : ','); return this.xlCsv(s, d); }
   // 줄 → { head(첫 줄), body(나머지) } — 완전히 빈 줄은 빼고, 몸통은 머리 칸 수에 맞춰 글로 다듬음
@@ -5221,7 +5347,7 @@ class Component extends DCLogic {
   }
   // 파일 하나 읽기(브라우저 File) → [{ name, rows }]: .csv · .txt = 글, .xlsx = 압축 풀기. 못 읽으면 Error('type' | 'zip' | …)
   async xlFile(f) { const nm = f.name || '파일', ext = (nm.split('.').pop() || '').toLowerCase(), buf = new Uint8Array(await f.arrayBuffer());
-    if (ext === 'csv' || ext === 'txt' || ext === 'tsv') return [{ name: nm, rows: this.xlTable(this.xlText(buf)) }];
+    if (ext === 'csv' || ext === 'txt' || ext === 'tsv') { const rows = this.xlTable(this.xlText(buf)); return [{ name: nm, rows, warn: rows.warn || [] }]; }
     if (ext === 'xlsx' && buf[0] === 0x50 && buf[1] === 0x4B) return this.xlRead(buf); throw new Error('type'); }
   // 내려받기(브라우저 전용) — data = 글 또는 바이트
   xlSave(name, data, mime) { if (typeof document === 'undefined') return; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: mime || 'application/octet-stream' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
@@ -5246,7 +5372,7 @@ class Component extends DCLogic {
     if (G.body.length > mx) { this.bulkSet(Object.assign(base, { st: 'err', err: 'many', n: G.body.length })); return; }
     let mem = {}; try { mem = JSON.parse(localStorage.getItem(this.bulkMemKey()) || '{}') || {}; } catch (e) { mem = {}; }
     const m = this.xlAuto(G.head, D.cols, mem);
-    this.bulkSet(Object.assign(base, { st: 'ok', err: '', head: G.head, body: G.body, map: m.map, how: m.how, edits: {}, rm: {}, dupAdd: {}, only: false }));
+    this.bulkSet(Object.assign(base, { st: 'ok', err: '', warn: (sheets[si] && (sheets[si].warn || (sheets[si].rows && sheets[si].rows.warn))) || [], head: G.head, body: G.body, map: m.map, how: m.how, edits: {}, rm: {}, dupAdd: {}, only: false }));
   }
   bulkMemKey() { return 'hada-v3-bulkmap-' + ((this.bulkD() || {}).id || 'x'); }
   bulkMemSave(b) { try { const k = this.bulkMemKey(), mem = JSON.parse(localStorage.getItem(k) || '{}') || {}; b.head.forEach((h, c) => { const z = this.xlNz(h); if (z) mem[z] = b.map[c] || ''; }); localStorage.setItem(k, JSON.stringify(mem)); } catch (e) {} }
@@ -5281,7 +5407,7 @@ class Component extends DCLogic {
       M.drop = { t: '엑셀(.xlsx)·CSV 파일을 여기에 끌어 놓거나', busy: s === 'reading' ? b.fname + ' 읽는 중…' : '', file: s === 'ok' ? b.fname : '', ok: s === 'ok' ? b.body.length + U + ' · 열 ' + b.head.length + '개' : '', err: s === 'err' ? E[b.err] || E.read : '',
         sheets: SH.map((x, j) => ({ t: x.name, on: j === b.si, pick: () => this.bulkLoad(SH, j, b.fname) })), accept: '.xlsx,.csv', onFile: (f) => this.bulkFile(f),
         tpl: { t: '처음이면 양식을 받아 채워 주세요 — 열: ' + D.cols.map((c) => c.t).join(' · '), b: '양식 다운로드 (.xlsx)', go: () => this.bulkTpl() },
-        note: '엑셀에서 칸을 복사해 이 창에서 Ctrl+V로 붙여넣어도 됩니다. 파일은 이 브라우저에서만 읽고, "추가"를 누르기 전에는 아무것도 저장되지 않습니다.' };
+        note: (s === 'ok' && b.warn && b.warn.length ? b.warn.map((w) => w.msg).join(' · ') + ' — ' : '') + '엑셀에서 칸을 복사해 이 창에서 Ctrl+V로 붙여넣어도 됩니다. 파일은 이 브라우저에서만 읽고, "추가"를 누르기 전에는 아무것도 저장되지 않습니다.' };
       M.foot = { t: '받는 파일 .xlsx · .csv · 붙여넣기 · ' + mx + U + '까지 · 첫 줄은 열 이름' };
       M.btns = [{ t: '다음', off: s === 'ok' ? '' : '파일을 먼저 올려 주세요', go: () => { const x = this.bulkW(); if (x && x.st === 'ok') this.bulkSet({ step: 2 }); } }];
       return M;
@@ -5389,6 +5515,184 @@ class Component extends DCLogic {
     return M;
   }
   // ●찾아추가
+  // ○관계
+  // ── 관계 칸 rel · 덧붙임 메모 note (2-1-59, 대표 261213 "부품에 집중") — 규격 = 장 C-P53. 새 마크업 없음: rel은 칩 칸(field-lib kind 'chip')의 마크업을 그대로 씀 ──
+  /* ⑬ 관계 칸 — 입력칸 선언 { id, label, kind:'rel', rel:{ rows:()=>[{ v:열쇠, t:이름 }], self?:내 열쇠, max?:24 }, v:'열쇠,열쇠' }
+     칸은 칩 칸과 같이 열쇠를 쉼표로 이어 돌려줌(o.set). 후보 = rows − self, 이미 고른 것을 앞에(max개까지). 짝 저장은 화면이 ok(vals)에서 relApply로(양쪽 줄이 함께 이어짐).
+     짝 = 'a|b' 글 배열(학생 LX.sibP와 같은 꼴). 한쪽에 넣으면 상대 줄에도 보임(relOf가 양쪽에서 읽음) */
+  relField(q) {
+    if (!q || q.kind !== 'rel') return q; const R = q.rel || {}, rows = (typeof R.rows === 'function' ? R.rows.call(this) : R.rows) || [], max = R.max || 24, vals = String(q.v == null ? '' : q.v).split(',').filter((x) => x !== '');
+    const L = rows.filter((x) => x && String(x.v) !== String(R.self)), on = L.filter((x) => vals.includes(String(x.v))), off = L.filter((x) => !vals.includes(String(x.v)));
+    return Object.assign({}, q, { opts: on.concat(off.slice(0, Math.max(0, max - on.length))).map((x) => ({ v: String(x.v), t: x.t == null ? String(x.v) : x.t })), add: false });
+  }
+  relOf(P, k) { return (P || []).map((p) => String(p).split('|')).filter((p) => p.includes(k)).map((p) => (p[0] === k ? p[1] : p[0])).filter((x, j, a) => x && a.indexOf(x) === j); }   /* k와 이어진 열쇠들 */
+  relSet(P, k, list) { const N = (P || []).filter((p) => !String(p).split('|').includes(k)); (list || []).forEach((x) => { if (x && x !== k) N.push(k + '|' + x); }); return N; }   /* k의 짝을 list로 바꾼 새 짝 배열 */
+  relApply(LX, name, k, csv) { const X = Object.assign({}, LX || {}), L = typeof csv === 'string' ? csv.split(',').filter((x) => x !== '') : csv; X[name] = this.relSet(X[name], k, L); return X; }   /* lx 복사본의 짝 칸(name)을 갱신 — 저장은 화면 몫(setState({ lx })) */
+  /* ⑯ 덧붙임 메모 note — 어느 화면 줄에 딸린 메모 한 칸을 따로 저장(줄은 고정 기록이어도 이 칸만 고침). 선언 N = { key:'hada-v3-bn', noun:'청구 메모', ph:'＋ 메모', deny?:{ all:[역할…], read?, edit?, trash?:[역할…] }, msg?:{ none, ro } }
+     저장 = { v:1, M:{ 줄 id: 글 } }. 되돌리기 = 알림 lx에 표지 rnUndo{ k, id, prev, n }. 쓰는 곳 선언 = 명세 맨 위 note(this.rnN()) 또는 공용 lib(billNoteDecl) */
+  rnN() { const P = this.SPEC && this.SPEC(); return (P && P.note) || null; }
+  rnRole() { try { return window.hadaRole ? window.hadaRole.role() : '원장'; } catch (e) { return '원장'; } }
+  rnCan(N, act) { const D = (N && N.deny) || {}, R = this.rnRole(); return !((D.all || []).includes(R) || (D[act] || []).includes(R)); }   /* act: read · edit · trash */
+  rnMap(N) { this.rnUndoChk(N); try { const o = JSON.parse(localStorage.getItem(N.key) || 'null'); return o && o.M && typeof o.M === 'object' ? o.M : {}; } catch (e) { return {}; } }
+  rnGet(N, id) { return id ? String(this.rnMap(N)[id] || '') : ''; }
+  rnWrite(N, id, t) { let M = {}; try { M = (JSON.parse(localStorage.getItem(N.key) || 'null') || {}).M || {}; } catch (e) { M = {}; } if (t) M[id] = t; else delete M[id]; try { localStorage.setItem(N.key, JSON.stringify({ v: 1, M })); } catch (e) { /* 저장 못 함 */ } }
+  rnUndoChk(N) { const u = ((this.state || {}).lx || {}).rnUndo; if (!u || u.k !== N.key || (this._rnDone || {})[u.n]) return; this._rnDone = Object.assign({}, this._rnDone || {}, { [u.n]: 1 }); this.rnWrite(N, u.id, u.prev || '');
+    if (typeof setTimeout !== 'undefined') setTimeout(() => { const LX = JSON.parse(JSON.stringify(this.state.lx || {})); if (LX.rnUndo && LX.rnUndo.n === u.n) { delete LX.rnUndo; this.setState({ lx: LX }); } }, 0); }
+  rnSave(N, id, t, before) { t = String(t == null ? '' : t).replace(/\s+/g, ' ').trim(); const prev = this.rnGet(N, id); if (t === prev) return null;   /* 고칠 수 없으면 이유 글, 저장했으면 null */
+    if (!this.rnCan(N, 'edit')) return '이 역할에는 ' + N.noun + '가 보이지 않습니다'; if (!t && !this.rnCan(N, 'trash')) return N.noun + ' 삭제는 원장 · 관리자만 합니다';
+    this.rnWrite(N, id, t); this.setState({ rnV: Date.now() }); this.notice(t ? N.noun + '를 저장했습니다' : N.noun + '를 비웠습니다', Object.assign({}, before || {}, { rnUndo: { k: N.key, id, prev, n: Date.now() } })); return null; }
+  rnCell(N, id, ro) { if (!id || !this.rnCan(N, 'read')) return ''; return this.rnGet(N, id) || (ro ? '' : (N.ph || '＋ 메모')); }   /* 표 · 보조창 글 — 비면 안내 글(읽기만이면 빈칸) */
+  rnEdX(N, id, ro) { const M = N.msg || {}; if (!this.rnCan(N, 'read')) return '이 역할에는 ' + N.noun + '가 보이지 않습니다'; if (!id) return M.none || '줄이 아직 없어 ' + N.noun + '를 적을 수 없습니다'; if (ro) return M.ro || '읽기만 합니다'; return true; }   /* 고정 기록 예외 칸 판정: true = 고침 · 글 = 이유 */
+  rnColX(N, getId, roOf) { return { get: (r) => this.rnCell(N, getId(r), roOf ? roOf(r) : false), ph: N.ph, edX: (r) => this.rnEdX(N, getId(r), roOf ? roOf(r) : false), asShow: (r) => this.rnCan(N, 'read') && !!this.rnGet(N, getId(r)) }; }   /* 명세 칸에 붙일 get · edX · asShow 묶음 */
+  // ●관계
+  // ○행 합치기
+  // ── 행 합치기 부품(rowsFrom, 261213 2-1-58) — 여러 저장(시간표 × 등록 · 홈 · 보강 …)을 합쳐 줄을 만드는 손글(att-rows attData0 같은 것)을 명세 선언 한 칸으로.
+  // 명세 맨 위 `rowsFrom: { from, days, sort, join, key, row, extra }` + `rows: () => this.rwRows()`. 새 마크업 없음 — 값 · 규칙만. rowsFrom이 없는 화면은 아무 일도 안 함.
+  //   from  = [{ as, src, where?, map? }, …] — 첫째 = 틀(수업 한 줄 같은 것), 나머지 = 틀마다 붙일 줄. src = 'ls:<저장 열쇠>[#감싼 칸]' | 'screen:<메뉴 id>' | 'this:<엔진 메서드>' | 함수.
+  //           where = (줄, 맥락) → 참인 줄만 · map = (줄, 맥락) → 바꾼 줄(이름 붙이기 · 계산 칸).
+  //   days  = { offs: [0, -1] | () => […](숫자 = 오늘 기준 날 수 · 글 '2026-12-09' = 그 날), weekday?:'day', start?:'from', end?:'to', skip?:'skip' | false(건너뜀을 거르지 않고 줄에 남김 — 휴강 표시용), names?:'일월화수목금토' } — 날짜 펼치기: offs날마다 틀(from[0])을 그 요일 · 기간 · 건너뜀에 맞는 것만 펼침. 없으면 틀을 한 번(맥락 날짜 없음).
+  //   sort  = 틀 순서(날마다) — 칸 이름 | (a, b) → 수.
+  //   join  = { on?: { '틀.칸': '붙임.칸' } 같은 값끼리 붙임(경로 = 'as이름.칸.칸') | (a, b, C) → 참, when?: (a, b, C) → 참(날짜마다 거름), uniq?: 경로 | (b) → 값 — 한 틀에서 같은 값은 한 번만 }.
+  //   key   = 줄 열쇠 k0 — '{date}|{tt.name}|{en.f.학생}' 꼴(맥락 · as이름 · 줄 칸) | (줄, C) → 글. 줄이 k0를 이미 가지면 안 덮음.
+  //   row   = (틀 a, 붙임 b, C) → 줄 | null.   extra = (틀 a, 붙임들 bs, C, 내기) — 틀 하나가 끝난 뒤 줄을 더 냄(내기(줄)).
+  //   맥락 C = { off, date('2026.12.13'), iso('2026-12-13'), dn('금'), li(그 날 틀 번호), n(그 날 틀 수), i(붙임 번호), m(붙임 수), src: { as: 줄들 } }.
+  rwDot(off) { const d = new Date(), q = typeof off === 'string' ? off.replace(/\./g, '-').split('-') : null, x = q ? new Date(+q[0], +q[1] - 1, +q[2]) : new Date(d.getFullYear(), d.getMonth(), d.getDate() + (off || 0)), f = (n) => (n < 10 ? '0' : '') + n; return { iso: x.getFullYear() + '-' + f(x.getMonth() + 1) + '-' + f(x.getDate()), date: x.getFullYear() + '.' + f(x.getMonth() + 1) + '.' + f(x.getDate()), dow: x.getDay() }; }
+  rwGet(o, p) { if (typeof p === 'function') return p(o); let v = o; String(p).split('.').forEach((k) => { v = v == null ? undefined : v[k]; }); return v; }
+  rwSrc(s, ctx) {   /* 원천 한 곳 읽기 — 없는 것 · 읽기 오류는 빈 목록 */
+    try {
+      if (typeof s === 'function') return s.call(this, ctx) || [];
+      const m = String(s || '').match(/^(ls|screen|this):(.*)$/); if (!m) return [];
+      if (m[1] === 'this') return typeof this[m[2]] === 'function' ? (this[m[2]]() || []) : [];
+      if (m[1] === 'screen') return (typeof this.scrRows === 'function' ? this.scrRows(m[2]) : this.calLxRows(m[2])) || [];
+      const q = m[2].split('#'), o = JSON.parse(localStorage.getItem(q[0]) || 'null'), v = q[1] ? (o || {})[q[1]] : o; return Array.isArray(v) ? v : [];
+    } catch (e) { return []; } }
+  rwFill(t, E) { return String(t).replace(/\{([^}]+)\}/g, (z, p) => { const q = p.split('.'), v = this.rwGet(E, p); return v == null ? '' : v; }); }
+  rwDayOn(x, C, D) {   /* 틀 한 줄이 그 날 도는가 = 요일 · 기간(시작 · 끝) · 건너뜀 날짜 */
+    const dd = (v) => String(v || '').replace(/\./g, '-'), nm = D.names || '일월화수목금토', wk = D.weekday || 'day', st = dd(x[D.start || 'from']), en = dd(x[D.end || 'to']), sk = D.skip === false ? [] : (x[D.skip || 'skip'] || []);
+    return x[wk] === nm[C.dow] && !(st && st > C.iso) && !(en && en < C.iso) && sk.indexOf(C.date) < 0 && sk.map(dd).indexOf(C.iso) < 0; }
+  rwRows(R0) {
+    const R = R0 || ((this.SPEC && this.SPEC()) || {}).rowsFrom; if (!R || !Array.isArray(R.from) || !R.from.length) return [];
+    const S = {}, ctx0 = {}; R.from.forEach((f) => { let L = this.rwSrc(f.src, ctx0).slice(); if (f.map) L = L.map((x) => f.map.call(this, x, ctx0)); if (f.where) L = L.filter((x) => f.where.call(this, x, ctx0)); S[f.as] = L; });
+    const FA = R.from[0].as, SA = R.from.slice(1).map((f) => f.as), J = R.join || {}, out = [], D = R.days;
+    const offs = !D ? [null] : (typeof D.offs === 'function' ? D.offs.call(this) : (D.offs || [0]));
+    const cmp = R.sort == null ? null : (typeof R.sort === 'function' ? R.sort : (a, b) => (a[R.sort] < b[R.sort] ? -1 : a[R.sort] > b[R.sort] ? 1 : 0));
+    const onOf = (a, b) => (J.on ? Object.keys(J.on).every((k) => { const va = this.rwGet(a, k.replace(new RegExp('^' + FA + '\\.'), '')), vb = this.rwGet(b, String(J.on[k]).replace(new RegExp('^' + SA[0] + '\\.'), '')); return va === vb; }) : true);
+    offs.forEach((off) => {
+      const day = off == null ? {} : this.rwDot(off), C = Object.assign({ off, src: S, dn: D && day.dow != null ? (D.names || '일월화수목금토')[day.dow] : '' }, day);
+      let frames = S[FA].filter((x) => !D || this.rwDayOn(x, C, D)); if (cmp) frames = frames.slice().sort(cmp);
+      frames.forEach((a, li) => {
+        const seen = {}, bs = [], C1 = Object.assign({}, C, { li, n: frames.length });
+        (SA.length ? S[SA[0]] : [null]).forEach((b) => {
+          if (b != null && (!onOf(a, b) || (J.when && !J.when.call(this, a, b, C1)))) return;
+          if (b != null && J.uniq != null) { const u = typeof J.uniq === 'function' ? J.uniq.call(this, b) : this.rwGet(b, String(J.uniq).replace(new RegExp('^' + SA[0] + '\\.'), '')); if (seen[u]) return; seen[u] = 1; }
+          bs.push(b); });
+        bs.forEach((b, i) => { const C2 = Object.assign({}, C1, { i, m: bs.length }), r = R.row.call(this, a, b, C2); if (!r) return; out.push(this.rwKey(r, R, a, b, C2, FA, SA)); });
+        if (R.extra) R.extra.call(this, a, bs, C1, (r) => { if (r) out.push(this.rwKey(r, R, a, null, C1, FA, SA)); });
+      }); });
+    return out; }
+  rwKey(r, R, a, b, C, FA, SA) { if (R.key == null || r.k0 != null) return r; const E = Object.assign({}, r, C); E[FA] = a; if (SA[0]) E[SA[0]] = b; const k = typeof R.key === 'function' ? R.key.call(this, r, C, a, b) : this.rwFill(R.key, E); return Object.assign({}, r, { k0: k }); }
+  // ●행 합치기
+  // ○읽기묶음
+  // ── 읽기 전용 선언(readOnly) · 탭 줄 묶음(tabs[].groupBy) 부품 (2-1-60, 대표 261213 "부품 작업 쭉") — 메뉴가 손으로 쓰던 noAdd · noEdit · addGo · groupRows 를 선언 하나로 ──
+  //   ⑩ 명세 맨 위 readOnly: { why, go?: { menu: [묶음 이름, 메뉴 이름], label } } — 화면 전체가 읽기 전용. 이유 글(why)은 [+ 추가] 자리 · 막힌 칸 · 삭제 막힘에 그대로 나오고,
+  //      go가 있으면 [+ 추가] 자리가 '어디서 고치나' 단추(label →)가 됨. 칸 하나만이면 cols[].readOnly: { why } (칸 입력 · 붙여넣기 · 채우기 · 일괄 편집이 이 이유 글로 막음).
+  //      perm · noAdd · noEdit 를 이미 쓴 화면은 그것이 이김(명세에 readOnly만 더해도 옛 동작 그대로).
+  //   ⑰ 탭 tabs[].groupBy: '줄 키' | (줄) => 묶음 열쇠 | { by, make?, t?, line?, count? } — 그 탭의 줄을 열쇠로 묶어 한 줄로 보이는 읽기 보기(묶음 줄은 ro, 보조창에 묶인 원래 줄이 접혀 나옴 = 코어 groupRows).
+  //      make 없으면 묶음 첫 줄을 그대로 쓰고, count: '줄 키'를 주면 그 칸에 묶인 줄 수를 넣음. 상태(status) 탭이면 상태로 거른 뒤 묶음.
+  //   메서드: roSpec(P) · roColNo(c) · rgGroup(줄들, 선언). 기대는 것 = 코어 groupRows · permOf · edXOf · tabRows(훅 한 줄씩).
+  roSpec(P) { const R = P && P.readOnly; if (!R) return P; const why = typeof R === 'string' ? R : (R.why || '읽기 전용'), go = R.go || null, A = {};
+    if (P.noEdit == null && !(P.perm && (P.perm.edit || P.perm.trash))) A.noEdit = why;
+    if (P.noAdd == null && !(P.perm && P.perm.make)) { A.noAdd = why; if (go && P.addGo == null) A.addGo = go; }
+    return Object.keys(A).length ? Object.assign({}, P, A) : P; }
+  roColNo(c) { const R = c && c.readOnly; return R ? (typeof R === 'string' ? R : (R.why || '읽기 전용')) : null; }
+  rgGroup(L, G) { if (!G) return L; const D = typeof G === 'string' || typeof G === 'function' ? { by: G } : G, by = typeof D.by === 'function' ? D.by : (r) => r[D.by];
+    return this.groupRows(L, { by: by, t: D.t, line: D.line, make: (rs, k) => { const m = typeof D.make === 'function' ? D.make(rs, k) : Object.assign({}, rs[0]); if (D.count) m[D.count] = rs.length; return m; } }); }
+  // ●읽기묶음
+  // ○공용창
+  // ── 공용 창 묶음 나머지 넷(C-P51 · 기획 '차례 4' · 대표 261213): 상담 잡기 · 수강등록 · 보강 잡기 · 발송 확인 — 확인 창(confirm-lib asBtns · openConfirm) 선언을 만드는 부품 ──
+  //   창 틀 = 확인 창 그대로(입력 칸 fields → 오른쪽 '이 일이 일으키는 것' lines → 경고 warn → 단추). 이 파일은 '선언 만들기'만: 저장 · 읽기는 부르는 쪽이 콜백으로 넘김(localStorage · 화면 상태를 직접 읽지 않음).
+  //   명세 칸(spec-keys 등록): consultWin · enrollWin · makeupWin · sendCheckWin — 값 = 아래 각 메서드의 옵션 한 덩이. 화면은 this.winOpen('enroll', { nm: '예시 학생' })처럼 명세 값 + 그때그때 값을 합쳐 엶.
+  //   메서드: winOpen(종류, 그때 값) · winConsult(o) · winEnroll(o) · winMakeup(o) · winSendCheck(o) · winLines(…). 앞 셋은 (입력 값) => 선언(입력 값이 바뀔 때마다 줄 · 경고 · 막기가 다시 계산됨), winSendCheck은 선언 객체.
+  //   '엔진 큰 일'(이 부품이 안 하는 것): 서버에 쓰기(수강 줄 · 상담 줄 · 보강 수업 · 알림톡 발송 호출) — 콜백 save · ok · sendOne 안에서 메뉴가 함. 메뉴 블록의 손글 선언을 이 부품으로 옮기는 일도 메뉴 몫.
+  //   색 점: 초록 #2F8F5B(생김) · 파랑 #8DABE8(참고) · 빨강 #D8483A(막힘 · 겹침) · 노랑 #C9A21A(주의) — 기존 확인 창 선언과 같은 값(새 hex 없음).
+  winP2(x) { return String(x).padStart(2, '0'); }
+  winMD(s) { return String(s || '').slice(5, 10).replace('-', '/'); }
+  winLine(t, tone, s) { const D = { make: '#2F8F5B', ref: '#8DABE8', bad: '#D8483A', warn: '#C9A21A' }; const o = { t, dot: D[tone] || D.ref }; if (s) o.s = s; return o; }
+  // 명세 값 + 그때 값을 합쳐 창을 엶: kind = 'consult' | 'enroll' | 'makeup' | 'sendCheck'. 명세에 그 칸이 없으면 그때 값만 씀.
+  winOpen(kind, ctx) {
+    const K = { consult: 'consultWin', enroll: 'enrollWin', makeup: 'makeupWin', sendCheck: 'sendCheckWin' }[kind]; if (!K) return;
+    const o = Object.assign({}, (this.SPEC && this.SPEC()[K]) || {}, ctx || {});
+    const M = { consult: 'winConsult', enroll: 'winEnroll', makeup: 'winMakeup', sendCheck: 'winSendCheck' }[kind], d = this[M](o);
+    if (typeof this.openConfirm === 'function') this.openConfirm(d, d && d.title ? undefined : o.title);
+  }
+  // 상담 잡기 — 일시 한 칸. o = { nm(학생 이름), kd('전화 상담'|'방문 상담'|'오리엔테이션' …), can(참거짓: 원장 · 실장만), at0('YYYY-MM-DDTHH:MM' 처음 일시), pend?:{ step, at, st:'예정', md } (이미 잡힌 예정 상담), ok(at) => void|{ ok, fail } 저장 }
+  winConsult(o) {
+    return (v) => { const at = v.at === undefined ? o.at0 || '' : v.at, pend = o.pend || null, open = !!(pend && !String(pend.md || '').trim() && pend.st === '예정'), kd = o.kd;
+      return { title: kd + ' 잡기 · ' + o.nm, okT: '잡기', okOff: o.can === false ? '상담은 원장 · 실장만 잡습니다' : !at ? '일시를 정해 주세요' : '',
+        fields: [{ id: 'at', label: '일시', kind: 'datetime', v: at }], lnT: '이 일이 일으키는 것',
+        lines: [this.winLine(o.nm + ' 학생에 ' + kd + ' 예정 한 건이 생깁니다', 'make', String(at).replace('T', ' ').replace(/-/g, '.')), this.winLine('학생 상태는 그대로(상담 단계만 ' + kd + '으로)', 'ref')].concat(open ? [this.winLine('이미 잡힌 ' + (pend.step === '수강 예정' ? '오리엔테이션' : pend.step) + ' 예정(' + this.winMD(pend.at) + ')이 있습니다 — 기록 전', 'warn')] : []),
+        warn: open ? '이미 잡힌 상담이 있습니다 — 그래도 새로 잡을 수 있습니다' : '', resultT: o.nm + ' · ' + kd + ' 잡았습니다',
+        ok: () => { const z = o.ok ? o.ok(at) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
+  }
+  // 수강등록 — 학생 고정 · 클래스 · 수강 시작일 · 수강 시간. o = { nm, today('YYYY-MM-DD'), can,
+  //   classes:[{ k, t }](고를 수 있는 클래스), slots(k) => [{ k, day, s, e, room? }](그 클래스 시간표), cap(k) => { n(지금 수강 수), cap(정원 · 0이면 없음) },
+  //   mine:[{ k, name, slots:[{ day, s, e }] }](이 학생이 지금 다니는 수업 — 겹침 계산), save({ cls, day, full(대기), sel(고른 시간 k 배열), all(시간표 전체인지) }) => void|{ ok, fail } }
+  winEnroll(o) {
+    const up = (x) => String(x || '').replace(/[-\/]/g, '.'), hm = (t) => String(t || '').slice(0, 5), nmOf = (k) => (o.classes.find((c) => c.k === k) || { t: k }).t;
+    return (v) => { const CL = o.classes || [], cls = v.cls === undefined ? (CL[0] ? CL[0].k : '') : v.cls, cp = cls ? (o.cap ? o.cap(cls) : { n: 0, cap: 0 }) : { n: 0, cap: 0 }, full = !!(cp.cap && cp.n >= cp.cap), day = v.day === undefined ? o.today : v.day,
+        sl = cls ? (o.slots ? o.slots(cls) : []) : [], allK = sl.map((x) => x.k), pickK = v.slots === undefined ? allK : String(v.slots).split(',').filter((k) => allK.includes(k)), sel = sl.filter((x) => pickK.includes(x.k)),
+        lab = (x) => (x.day || '') + ' ' + hm(x.s) + '–' + hm(x.e) + (x.room ? ' · ' + x.room : ''), busy = cls ? (o.mine || []).find((b) => b.k === cls) : null, clash = [];
+      (o.mine || []).filter((b) => b.k !== cls).forEach((b) => (b.slots || []).forEach((y) => sel.forEach((x) => { if (y.day === x.day && hm(x.s) < hm(y.e) && hm(y.s) < hm(x.e)) clash.push(x.day + ' ' + hm(x.s) + '–' + hm(x.e) + ' · 지금 다니는 ' + b.name + ' ' + hm(y.s) + '–' + hm(y.e) + '와 겹침'); })));
+      const lines = [this.winLine(cls ? (full ? '정원이 찼습니다(' + cp.n + '/' + cp.cap + '명) — 대기로 저장, 자리가 나면 수강 시작' : '정원 ' + cp.n + ' → ' + (cp.n + 1) + (cp.cap ? ' / ' + cp.cap + '명' : '명')) : '클래스를 고르면 정원이 보입니다', full ? 'bad' : 'make')]
+        .concat(sel.length ? sel.map((x) => this.winLine(lab(x), 'ref', '이 클래스 시간표')) : (cls ? [this.winLine('이 클래스에는 아직 시간표가 없습니다', 'warn')] : [])).concat(clash.map((t) => this.winLine(t, 'bad')))
+        .concat([this.winLine(full ? '수강 시작일 비움 · 대기' : up(day || o.today) + '부터 수강 중', 'ref')]);
+      return { title: '수강등록 · ' + o.nm, okT: full ? '대기로 저장' : '등록',
+        okOff: o.can === false ? '새 수강은 원장 · 실장만 등록합니다' : !cls ? '클래스를 골라 주세요' : busy ? o.nm + '은(는) 이미 ' + nmOf(cls) + '을(를) 수강 중입니다' : sl.length > 1 && !sel.length ? '수강 시간을 하나 이상 골라 주세요' : !full && !day ? '수강 시작일을 정해 주세요' : '',
+        fields: [{ id: 'cls', label: '클래스', kind: 'sel', v: cls, opts: CL.map((c) => ({ v: c.k, t: c.t })) }, { id: 'day', label: '수강 시작일', kind: 'date', pair: 'pair-start → 수강 종료일', src: 'input', v: day }].concat(sl.length > 1 ? [{ id: 'slots', label: '수강 시간(기본 전체)', kind: 'multi', v: pickK.join(','), opts: sl.map((x) => ({ v: x.k, t: lab(x) })) }] : []),
+        lnT: '이 일이 일으키는 것', lines, warn: clash.length ? '시간이 겹치는 수업이 있습니다 — 그래도 등록할 수 있습니다' : '', resultT: o.nm + ' · ' + (full ? '대기로 저장했습니다' : '수강등록했습니다'),
+        ok: () => { const z = o.save ? o.save({ cls, day: full ? '' : day, full, sel: sel.map((x) => x.k), all: !(sl.length > 1 && sel.length < sl.length) }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
+  }
+  // 보강 잡기 — 기존 보강 수업 고르기 또는 새 보강 수업(날짜 · 시작 · 끝 · 강의실). o = { need:{ n(학생), cls, when(결석 날) }|null(없으면 '이미 배정됐거나 없는 줄'), today, tomorrow('YYYY-MM-DD'), can,
+  //   slots:[{ k, date, s0, e0, n(명단), who?, room? }](같은 반에 이미 잡힌 보강 수업), rooms:['강의실 이름'], save({ ex(고른 기존 수업|null), date, s0, e0, room }) => void|{ ok, fail } }
+  winMakeup(o) {
+    return (v) => { const N = o.need || null, SL = o.slots || [], pick = v.slot === undefined ? '' : v.slot, ex = SL.find((x) => x.k === pick) || null, isNew = !ex, rooms = o.rooms || [],
+        date = ex ? ex.date : (v.date === undefined ? o.tomorrow : v.date), s0 = ex ? ex.s0 : (v.s0 === undefined ? '16:00' : v.s0), e0 = ex ? ex.e0 : (v.e0 === undefined ? '17:30' : v.e0), room = ex ? ex.room || '' : (v.room || ''), past = !!date && date < o.today;
+      const lines = [this.winLine(ex ? '기존 보강 수업에 배정 · 명단 ' + ex.n + ' → ' + (ex.n + 1) + '명' : '새 보강 수업 추가 · 명단 0 → 1명', 'make'), this.winLine((date ? this.winMD(date) : '날짜 없음') + ' ' + s0 + '–' + e0 + (room ? ' · ' + room : ''), 'ref')]
+        .concat(past ? [this.winLine('지난 날짜입니다 — 배정하면 바로 「완료」으로 가서 이 표의 배정 전 · 배정됨에서 사라집니다', 'bad')] : [])
+        .concat([this.winLine('결석 줄은 「배정됨」으로 바뀜', 'ref', '학부모 보강 안내는 담당자가 직접 보냅니다(자동 발송 없음)')]);
+      return { title: '보강 잡기', whoT: '보강이 필요한 학생', who: N ? [N.n + ' · ' + N.cls + ' ' + N.when + ' 결석'] : [], okT: '배정', doneW: '완료', runW: '처리 중',
+        okOff: !N ? '이미 배정됐거나 없는 줄입니다' : o.can === false ? '보강을 잡는 일은 원장·실장만 합니다' : isNew && (!date || !s0 || !e0) ? '날짜와 시간을 정해 주세요' : isNew && e0 <= s0 ? '끝나는 시각이 시작보다 늦어야 합니다' : '',
+        fields: [{ id: 'slot', label: '보강 수업', kind: 'sel', v: pick, opts: [{ v: '', t: '새 보강 수업 추가' }].concat(SL.map((x) => ({ v: x.k, t: this.winMD(x.date) + ' ' + x.s0 + '–' + x.e0 + ' · ' + x.n + '명' }))) }]
+          .concat(isNew ? [{ id: 'date', label: '날짜', kind: 'date', v: date }, { id: 's0', label: '시작', kind: 'time', v: s0 }, { id: 'e0', label: '끝', kind: 'time', v: e0 }].concat(rooms.length ? [{ id: 'room', label: '강의실', kind: 'sel', v: room, opts: [{ v: '', t: '정하지 않음' }].concat(rooms.map((n) => ({ v: n, t: n }))) }] : []) : []),
+        lnT: '이 일이 일으키는 것', lines, warn: past ? '지난 날짜에도 배정할 수 있습니다(막지 않음)' : '', resultT: (N ? N.n : '') + ' 보강을 ' + this.winMD(date) + ' ' + s0 + '에 배정했습니다',
+        ok: () => { if (!N) return { ok: 0, fail: ['이미 배정됐거나 없는 줄입니다'] }; const z = o.save ? o.save({ ex, date, s0, e0, room }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
+  }
+  // 발송 확인 — 받는 사람 목록 · 보낼 내용 · 경고 줄(연락처 없음 · 한마디 없음 · 이미 발송 · 막음) · 차례 발송 · 결과. 알림톡 단추(asSendBtn)가 만드는 확인 창 선언을 그대로 돌려줌 — 입력 값 = asSendBtn(s)의 s:
+  //   o = { kind('알림톡 종류 글'), to:[{ name, tel?, body?, source?, warn?(부르는 쪽 경고 글), block?(막음 사유) }], body?(공통 글), source?, max?(한 번에 최대 · 기본 50), enabled?(false면 막음), test?(기본 true = 실제로 안 보냄), label?, off?(막는 사유 글),
+  //         sendOne?(받는 사람) => { ok, why?, res? } 실제 발송 연결, onSent?(결과) 끝난 뒤 할 일,
+  //         by?(보내는 사람 글), role?('원장' | '실장' | '강사' | '조교'), noticeRows?([{ kind, noticeOn }] — 없는 구분 = 꺼짐), noSend?(발송 op 없는 구분 글 배열 · 기본 ['수업 일정 안내']), noKind?(true | 사유 글 — 서버 구분이 없는 안내: 단추 회색 + 사유), skipRows?(기본 true — 막은 건도 결과 줄에 '건너뜀' · 흐름 12) }
+  winSendCheck(o0) {
+    // 기획 흐름 12(261213 확정): 확인 창 한 벌 — 받는 사람 · 보낼 글 · 보냄 / 건너뜀 / 막음 세기 · 경고 줄 · 보내는 사람 · [취소 · 경고 줄 포함해 보내기 · 경고 줄 빼고 보내기] → 결과 줄 4종(발송됨 · 일부 발송 · 오류 · 건너뜀) → 오류만 다시 보내기.
+    //   서버 구분이 없는 안내(o.noKind)는 숨기지 않고 단추를 회색으로 + 사유 글(okOff). 빨강은 안 씀 — 오류는 다시 보내면 되는 주황.
+    //   회색 단추 사유 판정(기획 서버 판 74 · 화면 값 ?srv=0 — 서버 이름 noticeOn 그대로): ㉠ 조교(o.role '조교')는 서버가 거절 → '원장·실장에게 물어 주세요' ㉡ 발송 op가 아직 없는 구분(noSend 목록 · 기본 ['수업 일정 안내']) 또는 noKind → '발송 종류가 아직 없어요' ㉢ o.noticeRows = [{ kind, noticeOn }] 에서 이 구분이 없거나 noticeOn이 꺼짐 → 알림 꺼짐(원장 · 실장 · 강사만 켬 판정; 안내 링크 글은 원장에게만)
+    const noSend = o0.noSend || ['수업 일정 안내'], nr = o0.noticeRows, row = nr ? nr.find((r) => r.kind === o0.kind) : null, mgr = o0.role === '원장';
+    const why = o0.off ? o0.off : o0.role === '조교' ? '원장·실장에게 물어 주세요' : o0.noKind ? (typeof o0.noKind === 'string' ? o0.noKind : '발송 종류가 아직 없어요') : noSend.indexOf(o0.kind) >= 0 ? '발송 종류가 아직 없어요' : nr && !(row && row.noticeOn) ? (mgr ? '알림이 꺼져 있어요 — 설정 › 알림톡에서 켜세요' : '원장이 켜야 보낼 수 있어요') : '';
+    const o = Object.assign({ skipRows: true }, o0, why ? { off: why } : {}), B = this.asSendBtn(o), C = B.confirm, SEND = (C.items || []).filter((it) => !it.skipWhy), warn = (C.warnList || []).filter((w) => !/^막음/.test(w.why)).length, blocked = (o.to || []).filter((x) => x.block).length;
+    const sentBefore = (C.warnList || []).filter((w) => /이미 발송/.test(w.why)).length;
+    C.okOff = B.off || '';
+    C.okT = warn ? '경고 줄 포함해 보내기' : SEND.length > 1 ? SEND.length + '건 보내기' : '보내기';
+    if (C.okAlt) C.okAlt.t = '경고 줄 빼고 보내기 (' + C.okAlt.items.length + '건)';
+    C.retryT = (n) => '오류 ' + n + '명 다시 보내기';
+    C.doneW = '발송됨'; C.runW = '보내는 중'; C.failW = '오류'; C.failWarn = true;
+    C.sumT = (R) => '발송됨 ' + (R.ok || 0) + ' · 일부 발송 0 · 오류 ' + ((R.fail || []).length) + ' · 건너뜀 ' + (R.skip || 0);
+    C.lnT = '이 일이 일으키는 것';   /* 오른쪽 칸: 세기 · 경고 · 보내는 사람 · 이력 */
+    C.lines = [this.winLine('보냄 ' + SEND.length + ' · 건너뜀 ' + blocked + ' · 경고 ' + warn + (sentBefore ? ' (이미 보냄 ' + sentBefore + ')' : ''), SEND.length ? 'make' : 'warn', C.test ? '시험 — 실제로 보내지 않고 이력만 남김' : '한 건씩 차례로 · 같은 창에서 두 번 눌러도 요청 번호가 같아 한 번만')]
+      .concat(blocked ? [this.winLine('막음 ' + blocked + '건은 보내지 않고 결과 줄에 건너뜀으로 남김', 'warn')] : [])
+      .concat(o.by ? [this.winLine('보내는 사람 · ' + o.by, 'ref')] : [])
+      .concat([this.winLine('발송 기록에 사람별 한 줄로 남음(고정 — 수정 · 삭제 없음)', 'ref', '오류였던 사람만 새 요청 번호로 다시 보낼 수 있음')]);
+    return C;
+  }
+  // ●공용창
   /* 옵션 색 메뉴 값(표 입력창 ⋯ · 보조창 ⋯ 공용, 대표 261211) */
   optMVals(v) { const S = this.state; v.fdInM = this.fieldInCss('M'); v.fdInL = this.fieldInCss('L'); v.fdInE = this.fieldEditCss(); v.fdInC = this.fieldCellCss(); v.fdBare = this.fieldBareCss(); v.fdBox = this.fieldBoxCss(); v.chipM = this.optChipCss('M'); v.chipS = this.optChipCss('S');
     { const M = S.optM; v.optMOn = !!M && (!!S.ce || !!M.as || !!M.ol); if (v.optMOn) { const u = this.optCS()[this.optKey(M.a, M.x)], col = (this.COLS() || []).find((y) => y.name === M.a) || {}, fx = M.ol ? (M.fix ? String(M.fix) : '') : (col.cfix ? String(col.cfix) : ''), cur = M.ol && M.cur !== undefined ? M.cur : (u !== undefined && !M.ol) ? u : this.optNear((M.cc && M.cc[0]) || ((this.optCur(M.a, M.x) || [])[0]) || '#EFEEEB'); v.optMT = M.x + ' 색'; v.optMX = M.X; v.optMY = M.Y;
@@ -5476,13 +5780,13 @@ class Component extends DCLogic {
   // 빈 보기 약속(대표 261208 "각 메뉴페이지의 각 보기에서 데이터가 비어있을때 그런 정보를 양식에 맞게"): 명세 tabs[].empty = { add, how, go[] } 하나
   //   add = 이 탭에서 추가 됨([+ 추가]) · how = 이 탭에 줄이 생기는 법 · go = 하러 갈 일 단추 [{tab, label} | {menu:[rs,ss], label}] — 없으면 추가 되는 탭. 전체 탭은 늘 add. 표 · 카드 보기가 같은 값을 읽음
   permOf() {   /* 이 사람 · 이 표 권한(서버 32판 tables 답 꼴 {make, edit, trash, read: {v, why, go?}, trashKind, cascade} — 명세 perm에 그대로, 없으면 옛 noAdd · addGo · noEdit에서) · v = 가능 | 일부 | 불가. 일부 = 수정 단추는 두고 서버 거절 문구를 그대로 보임 */
-    const P = this.SPEC(), Q = P.perm || {}, f = (x) => (x ? { v: x.v || '가능', why: x.why || '', go: x.go || null } : null), N = P.noun || '줄';
+    const P = this.roSpec ? this.roSpec(this.SPEC()) : this.SPEC(), Q = P.perm || {}, f = (x) => (x ? { v: x.v || '가능', why: x.why || '', go: x.go || null } : null), N = P.noun || '줄';
     return { make: f(Q.make) || (P.noAdd ? { v: '불가', why: typeof P.noAdd === 'string' ? P.noAdd : N + this.josa(N, '은', '는') + ' 여기서 생성하지 않습니다', go: P.addGo || null } : { v: '가능', why: '', go: null }),
       edit: f(Q.edit) || (P.noEdit ? { v: '불가', why: P.noEdit === true ? '읽기 전용' : P.noEdit, go: null } : { v: '가능', why: '', go: null }),
       trash: f(Q.trash) || (P.noEdit ? { v: '불가', why: P.noEdit === true ? '여기서는 삭제할 수 없습니다' : P.noEdit, go: null } : { v: '가능', why: '', go: null }),
       trashKind: Q.trashKind || 'trash', cascade: Q.cascade || [] }; }
   editNo() { const e = this.permOf().edit; return e.v === '불가' ? (e.why || '읽기 전용') : ''; }   /* 수정 막힘 이유(없으면 빈 글) */
-  edXOf(r, name, key) { const P = this.SPEC(); { const m0 = typeof this.decEditNo === 'function' ? this.decEditNo(name) : null; if (m0) return m0; } if (r && name && P.tn && name === P.tn && this.plNameLock) { const m = this.plNameLock(r); if (m) return m; } if (r && name && P.inputCols && P.inputCols[name]) return true; const L = (P.cols || []).concat(P.xcols || [], ...(P.tabs || []).map((t) => t.cols || [])), c = L.find((x) => x.edX && (name ? x.name === name : x.key === key)); return c && r ? c.edX(r) : null; }   /* 예외 칸 판정(명세 칸 edX(r) → true 고침 · 글 = 막는 이유 · 없으면 null) — 고정 기록 안의 메모 칸(청구 메모, 261210) */
+  edXOf(r, name, key) { const P = this.SPEC(); { const m0 = typeof this.decEditNo === 'function' ? this.decEditNo(name) : null; if (m0) return m0; } if (r && name && P.tn && name === P.tn && this.plNameLock) { const m = this.plNameLock(r); if (m) return m; } if (r && name && P.inputCols && P.inputCols[name]) return true; const L = (P.cols || []).concat(P.xcols || [], ...(P.tabs || []).map((t) => t.cols || [])), c = L.find((x) => (x.edX || x.readOnly) && (name ? x.name === name : x.key === key)); return c && r ? (c.edX ? c.edX(r) : this.roColNo(c)) : null; }   /* 칸 readOnly { why } = 이유 글로 막음(ro-group-lib) */   /* 예외 칸 판정(명세 칸 edX(r) → true 고침 · 글 = 막는 이유 · 없으면 null) — 고정 기록 안의 메모 칸(청구 메모, 261210) */
   trashNo() { const t = this.permOf().trash; return t.v === '불가' ? (t.why || '여기서는 삭제할 수 없습니다') : ''; }
   goMenu(g) { const m = g && g.menu; if (!m) return null; if (typeof m[0] === 'number') return m; const M = this._frMenu || [], rs = M.findIndex(([x]) => x === m[0]), ss = rs < 0 ? -1 : M[rs][1].findIndex(([x]) => x === m[1]); return rs >= 0 && ss >= 0 ? [rs, ss] : null; }   /* 서버 go.menu = [묶음 이름, 메뉴 이름] → 자리 */
   makeOf() { const k = this.permOf().make, g = k.go && this.goMenu(k.go) ? { menu: this.goMenu(k.go), label: String(k.go.label || '').replace(/s*→s*$/, '') } : null; return { ok: k.v !== '불가', why: k.why, go: g }; }   /* 이 메뉴에서 만들 수 있나(서버 make 값이 오면 여기로 · 대표 261209 "생성 불가 = 가는 곳 단추") — noAdd = 이유 글, addGo = { menu: [rs, ss], label } */
@@ -6068,6 +6372,8 @@ class Component extends DCLogic {
   billUnpaidCount(br) { return this.billUnpaidList(br).length; }
   // 남은 금액 = 청구액 − 받은 돈(0 아래로 안 감). 미납 합계 · 수강료 탭이 같이 씀
   billLeft(b) { return Math.max((Number(b && b.amt) || 0) - (Number(b && b.got) || 0), 0); }
+  // 청구 메모 선언(부품 note, 장 C-P53) — 수강료 · 청구·결제가 같이 씀. 저장 hada-v3-bn · 강사 · 조교 = 안 보임 · 실장 = 고침만(지움 불가)
+  billNoteDecl() { return { key: 'hada-v3-bn', noun: '청구 메모', ph: '＋ 메모', deny: { all: ['강사', '조교'], trash: ['실장'] }, msg: { none: '확정한 뒤에 청구 메모를 적습니다 — 확정 전 줄은 아직 청구가 아닙니다', ro: '완납한 청구의 메모는 읽기만 합니다' } }; }
   ls(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   scrLx(id) { const o = this.ls('hada-v3-screen-' + id); return (o && o.s && o.s.lx) || {}; }
   addRows(id) { return this.scrLxRows(id).filter((a) => a.name); }   /* 다른 메뉴 줄 = card-lib scrLxRows 한 길(고친 값 · 지움 포함) — 이름 있는 줄만 */
