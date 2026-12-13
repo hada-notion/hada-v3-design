@@ -1,0 +1,66 @@
+{
+ "값바꿈": {
+  "스킨": "초록",
+  "강조": "#1E6B3A",
+  "rebuild": "통과",
+  "바뀐_결과파일": 119,
+  "화면": "menustd(보조창 열고 폭 끌기 선에 올림)",
+  "지금": {
+   "v": "#2F4FA8",
+   "bg": "rgb(47, 79, 168)"
+  },
+  "바꾼뒤": {
+   "v": "#1E6B3A",
+   "bg": "rgb(30, 107, 58)"
+  },
+  "다른픽셀": 8055
+ },
+ "보이는모양": {
+  "글자_다른줄_딴곳": [],
+  "흔들림_넘는화면": [
+   "cal.html 5357(흔들림 0)",
+   "clsstd.html 55(흔들림 43)",
+   "examstd.html 47(흔들림 0)",
+   "feestd.html 4760(흔들림 0)",
+   "gradestd.html 4187(흔들림 0)",
+   "leavestd.html 3641(흔들림 4)",
+   "legalstd.html 5584(흔들림 0)",
+   "letterstd.html 12(흔들림 0)",
+   "roomstd.html 2724(흔들림 0)",
+   "tdck.html 7723(흔들림 40)"
+  ],
+  "기준": "origin/main 7ee45d1",
+  "화면": 60,
+  "다른화면": [
+   "cal.html 5357(흔들림 0)",
+   "clsstd.html 55(흔들림 43)",
+   "cnstd.html 8(흔들림 0)",
+   "coststd.html 4185(흔들림 4191)",
+   "dash.html 2(흔들림 34)",
+   "enrstd.html 4(흔들림 6)",
+   "examstd.html 47(흔들림 0)",
+   "feestd.html 4760(흔들림 0)",
+   "flstd.html 4(흔들림 0)",
+   "gradestd.html 4187(흔들림 0)",
+   "leavestd.html 3641(흔들림 4)",
+   "legalstd.html 5584(흔들림 0)",
+   "lessonstd.html 4(흔들림 47)",
+   "letterstd.html 12(흔들림 0)",
+   "makeupstd.html 2(흔들림 0)",
+   "noticestd.html 2(흔들림 3712)",
+   "paystd.html 2(흔들림 6)",
+   "pgmstd.html 2(흔들림 0)",
+   "planstd.html 2(흔들림 0)",
+   "prog.html 4(흔들림 4062)",
+   "reportstd.html 4(흔들림 0)",
+   "roomstd.html 2724(흔들림 0)",
+   "rtstd.html 2(흔들림 4)",
+   "shiftstd.html 30(흔들림 30)",
+   "slstd.html 2(흔들림 0)",
+   "snstd.html 10(흔들림 6)",
+   "taskstd.html 4(흔들림 0)",
+   "tdck.html 7723(흔들림 40)"
+  ],
+  "오류난화면": []
+ }
+}

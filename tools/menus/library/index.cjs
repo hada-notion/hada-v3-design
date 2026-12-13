@@ -10,7 +10,7 @@ module.exports = {
   // lib · prog는 std: 1 — SCREENS 줄 없이 build-app이 화면을 자동 추가
   specs: [
   { id: "lib", after: "tt", std: 1, file: "Library.dc.html",   // 표준 카드 페이지(261208 공통틀표) — gen-db가 생성하지 않음
-    m: [5, 0], title: "라이브러리", tn: "교재", noun: "교재", unit: "권",
+    m: [5, 0], title: "교재", tn: "교재", noun: "교재", unit: "권",
     tabs: ["사용 중", "보관"], cols: ["과목", "학년", "출판사", "전체 분량", "쓰는 클래스"], num: ["전체 분량"], sel: ["과목", "학년", "출판사"],
     rows: [] },
   { id: "textbook", after: "lib", std: 1, file: "TextbookStd.dc.html",   // 교과서 = 교재 줄 중 유형=교과서만 보는 카드 페이지(원본은 교재 저장 한 곳, tools/std/build-std.cjs · 261211 대표)

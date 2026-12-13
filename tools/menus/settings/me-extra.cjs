@@ -6,9 +6,10 @@
 //     답 전 · 못 읽음 · grant 없음 = {}(초대 메뉴 숨김). 화면은 따로 계산하지 않는다. 초대 메뉴를 열지 = perm-extra.cjs pmInv(grant가 비지 않음).
 //   시제품(서버 없음)은 모두 됨(초대 = 시제품 관마다 실장 · 강사 · 조교).
 module.exports = () => `  // ── 설정 공용: 나의 권한(tools/menus/settings/me-extra.cjs) ──
-  meSrv() { try { return typeof parent !== 'undefined' && parent !== window && parent.hadaSrv && parent.hadaMe ? { srv: parent.hadaSrv, me: parent.hadaMe } : null; } catch (e) { return null; } }
+  meSrv() { return null; }   // 예시 길: 로그인 없음 — 서버 길은 아래 srvWrap(tools/srv-rows.js)
+  static { this.srvWrap({ meSrv() { return { me: this.srvMe() }; } }); }
   meAcc() { const S = this.meSrv(), W = window; if (!S) return null; if (W.__meA !== undefined) return W.__meA;
-    if (!W.__meAP) W.__meAP = Promise.resolve().then(() => S.srv.call({ op: 'myAccess' })).then((r) => (r && r.ok ? r : null), () => null).then((a) => { W.__meA = a; return a; });
+    if (!W.__meAP) W.__meAP = Promise.resolve().then(() => this.srvCall({ op: 'myAccess' })).then((r) => (r && r.ok ? r : null), () => null).then((a) => { W.__meA = a; return a; });
     if (!this._meW) { this._meW = 1; W.__meAP.then(() => this.setState({ meV: (this.state.meV || 0) + 1 })); }
     return null; }
   meIsBoss(roleOf) { return roleOf === '원장' || (Array.isArray(roleOf) && roleOf.includes('원장')); }

@@ -1,11 +1,13 @@
 // node build-viewer.cjs — 공용 부품 시트를 단독 HTML로 바꾸고 넘겨 보기 페이지(index.html)를 만든다
+//   한 벌: 최신 탭(지금 project/ 원본으로 그린 장) + 이전 탭(prev-sets.json에 적은 보관 판 중 지금과 다른 장) · 장마다 번호 복사 · 쓰는 화면(sheet-parts.json + rebuild --where)
 const fs = require("fs"), path = require("path"), cp = require("child_process");
 const DEV = path.join(__dirname, "../..");
 const OUT = path.join(__dirname, "../../docs/parts");
-fs.mkdirSync(path.join(OUT, "p"), { recursive: true });
+fs.mkdirSync(path.join(OUT, "p"), { recursive: true }); fs.mkdirSync(path.join(OUT, "old"), { recursive: true });
 const c = require(DEV + "/project/canvas.json");
 let list = Object.keys(c.boards).filter((k) => c.boards[k].page === "common-parts").map((k) => ({ file: k, title: c.boards[k].title, h: c.boards[k].h }));
-for (const [f, t] of [["C-P14-student-add-parts.dc.html", "C-P14 · 학생 추가 부품 - 이름·칩·연락처·생년월일·저장"], ["C-P15-live-edit-parts.dc.html", "C-P15 · 동시 편집 부품 - 칸 저장·먼저 고침·방금 바뀜"], ["C-P16-branch-parts.dc.html", "C-P16 · 여러 관 부품 - 수강 상태·다른 관 학생·다른 관 수업"], ["C-P17-lines.dc.html", "C-P17 · 선 위계 - 영역·묶음·행·칸 + 상태 선"], ["C-P19-date-picker-parts.dc.html", "C-P19 · 날짜 고르기 팝오버 - 한 날짜·연도/월·기간·날짜 이동"], ["C-P20-student-add-many-parts.dc.html", "C-P20 · 학생 추가 - 한 명/여러 명(엑셀 업로드)"], ["C-P21-menu-icons-parts.dc.html", "C-P21 · 메뉴 아이콘 - 큰 메뉴 8개·하위 메뉴 34개·강사로 보기"], ["C-P22-target-picker-parts.dc.html", "C-P22 · 대상 고르기 - 기간·묶음·개인 넣고 빼기"], ["C-P23-notify-parts.dc.html", "C-P23 · 알림톡 - 미리보기·발송 확인·결과 줄"], ["C-P24-class-block-parts.dc.html", "C-P24 · 수업 블록 - 계획 vs 실제·일정 출처 칩"], ["C-P25-makeup-move-parts.dc.html", "C-P25 · 보강 배정·이 주만 옮기기"], ["C-P26-table-row-edit-parts.dc.html", "C-P26 · 표 줄 편집 - 줄 끝 휴지통·열 최소 폭·줄 보조창"], ["C-P27-aside-inline-edit-parts.dc.html", "C-P27 · 보조창 칸 바로 수정 - 묶음·스위치·찾기·새 학생 저장"], ["C-P28-setup-invite-parts.dc.html", "C-P28 · 처음 설정·직원 초대·로그인 거절"], ["C-P29-chart-home-cards-parts.dc.html", "C-P29 · 차트 카드·요약 숫자·홈 목록 카드"], ["C-P30-manual-read-parts.dc.html", "C-P30 · 매뉴얼 읽기 블록·문서 목차·준비 중"], ["C-P31-enroll-aside-parts.dc.html", "C-P31 · 등록 보조창 - 고르기·기간·저장·상태 4색"], ["C-P32-enroll-pickers-parts.dc.html", "C-P32 · 학생 고르기·클래스 고르기 팝오버"], ["C-P33-enroll-end-parts.dc.html", "C-P33 · 수강 종료하기 확인 - 마지막 수업 날"], ["C-P34-enroll-move-parts.dc.html", "C-P34 · 다른 반으로 옮기기 - 날짜 하나"], ["C-P35-motion-parts.dc.html", "C-P35 · 움직임 - 길이·세기"], ["C-P36-app-parts.dc.html", "C-P36 · 앱에서 온 부품 - 선택 막대·관 전환·동시 접속·메뉴 편집 등 11"], ["C-P37-table-views-parts.dc.html", "C-P37 · 공용 표 보기 · 캘린더 · 체크 - 카드 표지·그림·목록 다섯 모양·아이콘 고르기·캘린더 네 모양·체크"], ["C-P38-perm-parts.dc.html", "C-P38 · 권한 설정 보기 - 3칸 · 일괄 · 아이콘 칸 · 줄기 · 통로"], ["C-P40-option-parts.dc.html", "C-P40 · 옵션 부품 - 팔레트 11색 · 칩 M/S · 색 창 · 목록 창 · 메타 줄 · 차트 색 짝"], ["C-P41-empty-pop-parts.dc.html", "C-P41 · 빈 상태 · 안내 상자 · 팝오버 - 3단계 · 3종 · 껍데기 · 층 표"], ["C-P42-value-list-parts.dc.html", "C-P42 · 값 목록 줄 - 손잡이 · 색 칩 · 이름 · 체크 · × · 기본값 잠금 · 아래 추가 줄"]]) if (!list.some((x) => x.file === f)) list.push({ file: f, title: t, h: 0 });
+list = list.filter((x) => x.file !== "CardParts.dc.html");   // C-P07은 손그림 판(CardParts)을 이전 탭으로 보내고 실제 부품 템플릿 장(gen-p07)을 씀(대표 261213)
+for (const [f, t] of [["C-P07-info-card-parts.dc.html", "C-P07 · 정보 카드 부품 - 카드 머리·숫자·줄 목록·차트·편집·끝 상태 (실제 부품 템플릿)"], ["C-P14-student-add-parts.dc.html", "C-P14 · 학생 추가 부품 - 이름·칩·연락처·생년월일·저장"], ["C-P15-live-edit-parts.dc.html", "C-P15 · 동시 편집 부품 - 칸 저장·먼저 고침·방금 바뀜"], ["C-P16-branch-parts.dc.html", "C-P16 · 여러 관 부품 - 수강 상태·다른 관 학생·다른 관 수업"], ["C-P17-lines.dc.html", "C-P17 · 선 위계 - 영역·묶음·행·칸 + 상태 선"], ["C-P19-date-picker-parts.dc.html", "C-P19 · 날짜 고르기 팝오버 - 한 날짜·연도/월·기간·날짜 이동"], ["C-P20-student-add-many-parts.dc.html", "C-P20 · 학생 추가 - 한 명/여러 명(엑셀 업로드)"], ["C-P21-menu-icons-parts.dc.html", "C-P21 · 메뉴 아이콘 - 큰 메뉴 8개·하위 메뉴 34개·강사로 보기"], ["C-P22-target-picker-parts.dc.html", "C-P22 · 대상 고르기 - 기간·묶음·개인 넣고 빼기"], ["C-P23-notify-parts.dc.html", "C-P23 · 알림톡 - 미리보기·발송 확인·결과 줄"], ["C-P24-class-block-parts.dc.html", "C-P24 · 수업 블록 - 계획 vs 실제·일정 출처 칩"], ["C-P25-makeup-move-parts.dc.html", "C-P25 · 보강 배정·이 주만 옮기기"], ["C-P26-table-row-edit-parts.dc.html", "C-P26 · 표 줄 편집 - 줄 끝 휴지통·열 최소 폭·줄 보조창"], ["C-P27-aside-inline-edit-parts.dc.html", "C-P27 · 보조창 칸 바로 수정 - 묶음·스위치·찾기·새 학생 저장"], ["C-P28-setup-invite-parts.dc.html", "C-P28 · 처음 설정·직원 초대·로그인 거절"], ["C-P29-chart-home-cards-parts.dc.html", "C-P29 · 차트 카드·요약 숫자·홈 목록 카드"], ["C-P30-manual-read-parts.dc.html", "C-P30 · 매뉴얼 읽기 블록·문서 목차·준비 중"], ["C-P31-enroll-aside-parts.dc.html", "C-P31 · 등록 보조창 - 고르기·기간·저장·상태 4색"], ["C-P32-enroll-pickers-parts.dc.html", "C-P32 · 학생 고르기·클래스 고르기 팝오버"], ["C-P33-enroll-end-parts.dc.html", "C-P33 · 수강 종료하기 확인 - 마지막 수업 날"], ["C-P34-enroll-move-parts.dc.html", "C-P34 · 다른 반으로 옮기기 - 날짜 하나"], ["C-P35-motion-parts.dc.html", "C-P35 · 움직임 - 길이·세기"], ["C-P36-app-parts.dc.html", "C-P36 · 앱에서 온 부품 - 선택 막대·관 전환·동시 접속·메뉴 편집 등 11"], ["C-P37-table-views-parts.dc.html", "C-P37 · 공용 표 보기 · 캘린더 · 체크 - 카드 표지·그림·목록 다섯 모양·아이콘 고르기·캘린더 네 모양·체크"], ["C-P38-perm-parts.dc.html", "C-P38 · 권한 설정 보기 - 3칸 · 일괄 · 아이콘 칸 · 줄기 · 통로"], ["C-P40-option-parts.dc.html", "C-P40 · 옵션 부품 - 팔레트 11색 · 칩 M/S · 색 창 · 목록 창 · 메타 줄 · 차트 색 짝"], ["C-P41-empty-pop-parts.dc.html", "C-P41 · 빈 상태 · 안내 상자 · 팝오버 - 3단계 · 3종 · 껍데기 · 층 표"], ["C-P42-value-list-parts.dc.html", "C-P42 · 값 목록 줄 - 손잡이 · 색 칩 · 이름 · 체크 · × · 기본값 잠금 · 아래 추가 줄"], ["C-P43-view-pop-parts.dc.html", "C-P43 · 보기 방식 팝오버 - 6묶음 · 세부 · 옵션 자리 (새로 만듦)"], ["C-P44-color-pick-parts.dc.html", "C-P44 · 색 고르기 - 옵션 10색 · #코드 · RGB · 학원 색 견본 (새로 만듦)"]]) if (!list.some((x) => x.file === f)) list.push({ file: f, title: t, h: 0 });
 const key = (t) => { const m = t.match(/^C-P(\w+)/); const id = m ? m[1] : "zz"; return id.replace(/^0A/, "00A").replace(/^0B/, "00B"); };
 list.sort((a, b) => key(a.title).localeCompare(key(b.title)));
 const items = [];
@@ -17,11 +19,94 @@ for (const it of list) {
   if (r.status !== 0) { console.log("실패", it.file, r.stderr.slice(0, 200)); continue; }
   const id = (it.title.match(/^(C-P\w+)/) || [, ""])[1];
   const name = it.title.replace(/^C-P\w+\s*·\s*/, "");
-  items.push({ id, name, src: out, file: it.file });
+  items.push({ id, name, src: out, file: it.file, tab: "new" });
   console.log("ok", id, it.file);
 }
 // C-P39 학부모 보고서 부품: docs/report/parts-sheet.html 이 원본(화면과 같은 parts.js를 그대로 그림) — 묶지 않고 그 페이지를 가리킴
-items.push({ id: "C-P39", name: "학부모 보고서 부품 - 칩·꼬리표·달력·D-day·차트·단원·기록 줄·간격", src: "../report/parts-sheet.html", file: "parts-sheet.html" });
-const html = fs.readFileSync(path.join(__dirname, "viewer-tpl.html"), "utf8").replace("__ITEMS__", JSON.stringify(items));
+items.push({ id: "C-P39", name: "학부모 보고서 부품 - 칩·꼬리표·달력·D-day·차트·단원·기록 줄·간격", src: "../report/parts-sheet.html", file: "parts-sheet.html", tab: "new", ext: 1 });
+
+// ── 이전 판(지우지 않고 보관, 대표 261213 "지우지 말고 이전으로") ──
+// 낡음 판정(자동): 보관한 장(docs/parts/<dir>/X.html)을 지금 원본으로 방금 그린 장(docs/parts/p/X.html)과 바이트로 비교 —
+//   같으면 최신 장에 "<판>과 같음"만 적고 이전 탭에는 싣지 않음 · 다르면 이전 탭에 싣고 다른 글 한 줄 · 원본이 project/에 없으면 "지금 원본 없음"
+const text = (s) => s.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, "").split(/<[^>]*>/).map((x) => x.replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim()).filter(Boolean);
+const bag = (a) => { const m = new Map(); a.forEach((x) => m.set(x, (m.get(x) || 0) + 1)); return m; };
+const only = (A, B) => { const b = bag(B), r = []; A.forEach((x) => { const n = b.get(x) || 0; if (n) b.set(x, n - 1); else r.push(x); }); return r; };
+const cut = (s, p) => (p > 12 ? "…" : "") + s.slice(Math.max(0, p - 12), p + 28) + (s.length > p + 28 ? "…" : "");
+function diffLine(oldHtml, newHtml) {
+  const A = text(oldHtml), B = text(newHtml), gone = only(A, B), added = only(B, A);
+  if (!gone.length && !added.length) return "글은 같고 모양(색·치수·배치)만 다름";
+  const parts = [];
+  if (gone.length && added.length) { const a = gone[0], b = added[0]; let p = 0; while (p < a.length && a[p] === b[p]) p++;
+    parts.push("'" + cut(a, p) + "' → '" + cut(b, p) + "'"); }
+  else if (gone.length) parts.push("빠짐 '" + cut(gone[0], 0) + "'");
+  else parts.push("새로 '" + cut(added[0], 0) + "'");
+  const n = Math.max(gone.length, added.length);
+  return "지금과 글 " + n + "곳 다름 · 예: " + parts[0];
+}
+const PREV = require("./prev-sets.json");
+const byFile = new Map(items.map((x) => [x.file, x]));
+for (const set of PREV.sets) {
+  for (const p of set.items) {
+    const base = p.file.replace(/\.dc\.html$/, ".html"), old = path.join(OUT, set.dir, base), cur = byFile.get(p.file);
+    if (!fs.existsSync(old)) { console.log("보관 장 없음", set.dir, base); continue; }
+    const o = fs.readFileSync(old, "utf8");
+    if (cur && fs.readFileSync(path.join(OUT, cur.src), "utf8") === o) { cur.same = set.ver; continue; }
+    const note = cur ? diffLine(o, fs.readFileSync(path.join(OUT, cur.src), "utf8")) : "지금 원본 없음 — project/" + p.file + "이 지워짐(이 장은 이전으로만 남음)";
+    if (cur) (cur.changed = cur.changed || []).push(set.ver);
+    items.push({ id: p.id, name: p.name, src: set.dir + "/" + base, file: p.file, tab: "old", ver: set.ver, note, restore: "git show " + set.sha + ":project/" + p.file });
+  }
+}
+
+// ── 쓰는 화면(rebuild --where = build-std --origin 출처 표) ──
+const MAN = path.join(DEV, "tools/std/manifest"), uses = {}, engine = [], all = [];
+for (const f of fs.readdirSync(MAN).filter((f) => f.endsWith(".json")).sort()) {
+  const id = f.replace(/\.json$/, ""), r = cp.spawnSync(process.execPath, [path.join(DEV, "tools/std/build-std.cjs"), "--origin", id], { encoding: "utf8" });
+  if (r.status !== 0) { console.log("출처 표 실패", id); continue; }
+  all.push(id);
+  for (const l of r.stdout.split("\n")) { const m = l.match(/^\s*\d+줄\s+\d+자\s+(.+?)\s*$/); if (!m) continue;
+    const k = m[1].replace(/^(블록|부품|틀 원본) /, "").replace(/\s*\[.*\]$/, "");
+    if (k === "core/01-markup.txt" && !engine.includes(id)) engine.push(id);
+    (uses[k] = uses[k] || new Set()).add(id); }
+}
+const SP = require("./sheet-parts.json");
+for (const it of items) {
+  const keys = SP[it.id] || [], ids = new Set(), notes = [];
+  for (const k of keys) {
+    if (k === "*전부") all.forEach((x) => ids.add(x));
+    else if (k === "*엔진") engine.forEach((x) => ids.add(x));
+    else if (k.startsWith("=")) notes.push(k.slice(1));
+    else if (uses[k]) uses[k].forEach((x) => ids.add(x));
+    else notes.push(k + " — 출처 표에 없음");
+  }
+  const list = all.filter((x) => ids.has(x));
+  it.uses = { parts: keys.filter((k) => !k.startsWith("=")), list, notes, scope: list.length === all.length ? "전부" : list.length && list.every((x) => engine.includes(x)) && list.length === engine.length ? "엔진" : "" };
+}
+// ── 시안 탭(대표 261213 "최신 · 이전 · 시안"): tools/parts/drafts/drafts.json 한 줄 = 시안 하나 → docs/parts/s/<파일>로 옮겨 싣음(지우지 않음, 상태 표지만)
+{
+  const DD = path.join(__dirname, "drafts"), DL = JSON.parse(fs.readFileSync(path.join(DD, "drafts.json"), "utf8")).items || [];
+  fs.mkdirSync(path.join(OUT, "s"), { recursive: true });
+  for (const d of DL) { const f = path.join(DD, d.file); if (!fs.existsSync(f)) { console.log("시안 파일 없음", d.file); continue; }
+    fs.copyFileSync(f, path.join(OUT, "s", d.file));
+    items.push({ id: d.id, lid: String(d.date || "").slice(5), name: d.name, src: "s/" + d.file, file: d.file, tab: "draft", sub: d.status + " · " + d.date + " · " + d.by, status: d.status, date: d.date, by: d.by, note: d.note || "", path: "tools/parts/drafts/" + d.file }); }
+}
+// ── 값 탭(값 층 1단계 ④): 조사·초안을 그릴 때마다 다시 셈 → docs/parts/values.html 한 장, 탭 칸은 그 장의 구역
+{
+  const { draft } = require("./values/draft.cjs"), { groups } = draft(), TPL = fs.readFileSync(path.join(__dirname, "viewer-tpl.html"), "utf8");
+  const root = (TPL.match(/:root\{[^}]*\}/) || [""])[0];   /* 부품 보기와 같은 색 이름(원본 한 곳 = viewer-tpl) */
+  let routes = null; try { routes = JSON.parse(fs.readFileSync(path.join(__dirname, "values/routes.json"), "utf8")); } catch (e) {}
+  let connect = null; try { connect = JSON.parse(fs.readFileSync(path.join(__dirname, "values/connect.json"), "utf8")); } catch (e) {}
+  const VD = { groups, routes, connect, skins: require("./values/skins.cjs").skins(), badges: require("./values/badge-survey.cjs").run() };   /* 스킨 후보 · 검수도 그릴 때마다 다시(옵션 색 = 엔진 OPTPAL0) */
+  fs.writeFileSync(path.join(OUT, "values.html"), fs.readFileSync(path.join(__dirname, "values/values-tpl.html"), "utf8").replace("/*__ROOT__*/", root).replace("/*__SKINLIB__*/", () => fs.readFileSync(path.join(__dirname, "values/skin-lib.js"), "utf8")).replace("__VALS__", JSON.stringify(VD).replace(/</g, "\\u003c")));
+  const J = groups._기준.조사, DEC = "tools/parts/values/decide.txt — 줄 끝 ? 를 쓸/버림으로(나노로 고침)";
+  items.push({ id: "V-개요", name: "값 개요 - 영역별 곳 수", src: "values.html#개요", file: "values.html", tab: "val", sub: "손으로 쓴 원본 전수 조사", about: "지금 코드(시트 뺌)에 쓰인 색·글자·굵기·간격·모서리 값을 영역별로 셈 — node tools/parts/values/survey.cjs", decide: DEC });
+  items.push({ id: "V-스킨", name: "스킨 - 학원 강조 묶음 고르기 · 후보 시안", src: "values.html#스킨", file: "values.html", tab: "val", sub: "하다 + 옵션 " + VD.skins.후보.length + "색 + RGB 고르기 · 이전 " + VD.skins.이전.length, about: "강조 · 연한 바탕 · 누름 · 그 위 글자를 한 묶음으로 — 고르면 단추 · 선택 · 링크 견본이 한 번에 바뀜. 후보 node tools/parts/values/skins.cjs · 계산 skin-lib.js", decide: "하다 파랑 #2F4FA8 ↔ 옵션 파랑 #2349A3(ΔE 2.8) 겹침은 decide.txt에서 대표가 정함" });
+  for (const k of ["색", "글자", "굵기", "간격", "모서리"]) items.push({ id: "V-" + k, name: k + " - 이름 · 견본 · 쓰는 곳 · 묶음 후보", src: "values.html#" + encodeURIComponent(k), file: "values.html", tab: "val", sub: "서로 다른 값 " + J[k] + " → 이름 " + groups[k].length, about: "기둥(많이 쓰는 값)에 임시 이름 · 같은 뜻 다른 값은 묶음 후보 · 가까운 기둥 없는 값은 쓸까/버릴까 — 초안 tools/parts/values/values.json", decide: DEC });
+  items.push({ id: "V-칩배지", name: "칩 · 배지 - 셋 중 어디로(남은 손그림 곳)", src: "values.html#칩배지", file: "values.html", tab: "val", sub: "대표 261213 3가지 · 영역별 곳 수", about: "알약 · 둥근 점 · 꼬리표 · 칩 손그림을 영역별로 셈 → ① 옵션 칩 · ② 상태 표시 · ③ 꼬리표. node tools/parts/values/badge-survey.cjs", decide: "다른 영역 곳은 각 영역 세션 몫(영향)" });
+  items.push({ id: "V-넣는길", name: "값을 화면에 넣는 길 - 대표 261213 섞은 안 · 시험 · 연결 확인", src: "values.html#넣는길", file: "values.html", tab: "val", sub: "대표 261213 섞은 안(조립 때 글자 + 강조 묶음만 변수)", about: "node tools/parts/values/try-routes.cjs — A = 임시 폴더에서 rebuild 전체 바이트 비교 · B = 전부 CSS 변수 · C = 강조 묶음만 변수, 실행 중 스킨 바꿈 확인", decide: "값 이름·묶음이 정해진 뒤 2단계(자기 영역 hex → 이름표)" });
+}
+const html = fs.readFileSync(path.join(__dirname, "viewer-tpl.html"), "utf8").replace("__ITEMS__", JSON.stringify(items).replace(/</g, "\\u003c")).replace("__META__", JSON.stringify({ all: all.length, engine: engine.length }));
 fs.writeFileSync(path.join(OUT, "index.html"), html);
-console.log("index", items.length);
+// 옛 주소 docs/parts/old/ → 한 벌 보기의 이전 탭으로
+fs.writeFileSync(path.join(OUT, "old/index.html"), '<!doctype html>\n<meta charset="utf-8">\n<title>공용 부품 보기 — 이전</title>\n<script>location.replace("../#old" + (location.hash ? ":" + location.hash.slice(1) : ""));</script>\n<p><a href="../#old">공용 부품 보기 › 이전 탭으로</a></p>\n');
+const nn = items.filter((x) => x.tab === "new").length, no = items.filter((x) => x.tab === "old").length, nd = items.filter((x) => x.tab === "draft").length;
+console.log("index 최신 " + nn + " · 이전 " + no + " · 시안 " + nd + " · 값 " + items.filter((x) => x.tab === "val").length + " · 쓰는 화면 " + all.length + "개 출처 표");

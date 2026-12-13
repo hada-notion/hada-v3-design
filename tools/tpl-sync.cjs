@@ -8,8 +8,10 @@ const ROOT = path.join(__dirname, '..'), F = path.join(ROOT, 'project', 'Screens
 const check = process.argv.includes('--check');
 { const g = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'parts', 'gen-cal-week-em.cjs')].concat(check ? ['--check'] : []), { stdio: 'inherit' }); if (g.status) process.exit(1); }   /* 캘린더 주간 마크업 → 보조창 끼워 넣는 사본(aside-embed.html) */
 let s = fs.readFileSync(F, 'utf8'), n = 0, bad = 0;
+const PENDING = ['view-pop'];   /* 원본만 먼저 있고 엔진에 아직 안 끼운 부품(표지 없어도 오류 아님) — 끼우면 여기서 지울 것(261213 보기 방식 팝오버, 끼우는 일은 보기 몫) */
 for (const f of fs.readdirSync(D).filter((x) => x.endsWith('.html')).sort()) {
-  const name = f.replace(/\.html$/, ''), body = fs.readFileSync(path.join(D, f), 'utf8').replace(/\n$/, '');
+  const name = f.replace(/\.html$/, ''); if (PENDING.includes(name) && s.indexOf('▼부품:' + name + ' ') < 0) continue;
+  const body = fs.readFileSync(path.join(D, f), 'utf8').replace(/\n$/, '');
   const open = '<!-- ▼부품:' + name + ' 원본 tools/parts/tpl/' + f + ' · tools/tpl-sync.cjs가 복사 — 여기서 고치지 말 것 -->', close = '<!-- ▲부품:' + name + ' -->';
   const a = s.indexOf(open), b = s.indexOf(close);
   if (a < 0 || b < a) { console.error('✗ 표지 없음:', name); bad++; continue; }

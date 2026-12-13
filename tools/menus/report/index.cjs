@@ -24,7 +24,7 @@ module.exports = {
     rows: [] },
   // 보고안내 › 학습계획(대표 261210~211): 한 줄 = 반 × 한 주(주차 = 그 주 목요일이 속한 달 기준) · 주제 한 줄 + 내용(항목 여러 개, 보조창 기록 탭 편집기) · 메모 칸 없음 · 쓰면 학부모 화면 가정통신문 탭에 바로 보임(알림톡 없음)
   //   기간 머리 = 달(‹ 2026년 12월 ›) · 탭 = 작성 중 · 공개 · 서버 report_plan_weeks(class_id · week_start · topic) + 항목 표 report_plan_items
-  { id: "plan", after: "bill", std: true, file: "PlanStd.dc.html", m: [8, 0], title: "학습계획", tn: "주제", noun: "주차 계획", unit: "주", period: { col: "달", unit: "month", label: "학습계획 달" },
+  { id: "plan", after: "bill", std: true, file: "PlanStd.dc.html", m: [8, 0], title: "월별 학습계획", tn: "주제", noun: "주차 계획", unit: "주", period: { col: "달", unit: "month", label: "학습계획 달" },
     dash: { first: true, t: "계획 현황", kpi: [{ t: "전체", u: "주", now: { src: "self", agg: "count" } }, { t: "작성 중", u: "주", now: { src: "self", where: { 상태: "작성 중" }, agg: "count" }, sub: "공개 전", subZero: "모두 공개했습니다", drill: true }, { t: "공개", u: "주", ink: "#1E6B3A", now: { src: "self", where: { 상태: "공개" }, agg: "count" }, drill: true }],
       cards: [{ id: "c1", type: "chart", grp: 0, span: 1, t: "클래스별 계획 주", sub: "주", x: "클래스", src: "self", kinds: ["hbar", "bar"], kind: "hbar" }, { id: "l1", type: "list", grp: 0, span: 4, t: "작성 중인 주", sub: "{n}주 · 공개 전", none: "작성 중인 주가 없습니다", src: "self", where: { 상태: "작성 중" } }] }, stChips: { vals: ["작성 중", "공개"], view: "계획표", label: "상태" }, tabs: ["작성 중", "공개"], cols: ["클래스", "주차", "기간", "강사", "달", "내용"], sel: ["클래스", "강사"],
     dateDecl: { "기간": { kind: "date", pair: "single", src: "input", note: "초안 51: report_plan_weeks.week_start(월요일), 끝은 주 단위로 자동 표시" }, "달": { kind: "month", pair: "single", src: "input", note: "초안 번호 없음(주 시작에서 따라옴) — 기간 머리 달과 같은 값, hada-month(선언만)" } }, doc: "내용",
