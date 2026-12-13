@@ -55,7 +55,7 @@
 - 칸이 직접 저장하는 열 `set` (261213, grid-lib `colSet`): 명세 열 `{ type:'sel', opts:[…], get:(r)=>값, set:(r, 값)=>저장 }`이면 칸 입력창 · 붙여넣기 · 채우기 · 일괄 편집이 모두 `set`으로 저장(편집 기록 ed를 안 거침, 모든 입구). 값이 ed에 없어도 입력창이 열림. 되돌리기는 set 쪽 몫.
 - 위험 색 한 원본 (261213, confirm-lib `toneDanger()` → { ink, line, bg }): 확인 창 okTone:'danger' · 단추 줄 tone:'danger' · 표 칸 acts tone:'danger'.
 - 그림 줄이기 바이트 한도: `imgShrink(파일, { max:1280, q:0.85, maxKB:300 }, (데이터URL) => …)` — 설정 폼 그림 줄 · 단계 창 파일 놓기도 filePick · imgShrink로(자체 input 없음).
-- 보기 방식 팝오버 엔진 템플릿 (261213): 원본 `tools/parts/tpl/view-pop.html` + 값 `VIEWPOP.vals(입력, 값)`(`tools/parts/view-pop-lib.js`) → `{ vp }`. 입력은 `render`와 같고 `pick`만 함수 `pick(g, d)`(→ 단추 핸들러). 옵션 자리 = `data-vp-opts` 칸에 엔진 조각이 끼움. 엔진에 ▼부품으로 끼우는 일은 보기 몫.
+- 보기 방식 팝오버 엔진 템플릿 (261213): 원본 `tools/parts/tpl/view-pop.html` + 값 `VIEWPOP.vals(입력, 값)`(`tools/parts/view-pop-lib.js`) → `{ vp }`. 입력은 `render`와 같고 `pick`만 함수 `pick(g, d)`(→ 단추 핸들러). 옵션 자리 = `data-vp-opts` 칸 안 `<!-- ○자리:옵션 --> ~ <!-- ●자리:옵션 -->`(틀 Full과 같은 꼴) — 엔진 조각이 그 안에 옵션 블록을 끼우면 rebuild · tpl-sync가 구역을 원본으로 덮을 때 안을 그대로 둠. 엔진에 ▼부품으로 끼우는 일은 보기 몫.
 - 기간 넘김 머리 (261213, 원본 tools/parts/tpl/period-nav.html · chartfeed-lib pnMake): 값 `v.pn = this.pnMake({ t:'2026년 12월', prev, next, today, unit:'달'|'주'|'해' })`(null = 안 보임). 모양 = 캘린더 막대와 같은 36px 화살표 · 굵은 기간 글 · [이번 달]. 첫 사용 = 매트릭스 `matrix.period:true`.
   - 골라 가기(캘린더 261213): `pick · pickOpen · pickT`를 주면 제목이 단추가 됨. `today`가 없으면 [이번 달] 단추를 그리지 않음.
   - 작은 크기 `size:'mini'`: 28px 화살표 · 14px 제목 · 제목이 가운데를 채움(보조창 안 작은 달력 머리). 첫 사용 = 학생 기록 달력 `recPn`(rec-store).

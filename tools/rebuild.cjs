@@ -8,7 +8,7 @@
 //   부품 생성기(gen-p*)는 다시 만들기에서 돌리지 않음(산출물에 손으로 준 높이 · 손 고침이 섞여 있어) — 검사만, 고치는 법은 tools/parts/gen-p-check.cjs 머리
 const fs = require("fs"), path = require("path"), cp = require("child_process");
 const ROOT = path.join(__dirname, ".."), T = (f) => path.join(__dirname, f), argv = process.argv.slice(2);
-const MAN = T("std/manifest");
+const MAN = T("std/manifest"), SC = require("./sync-core.cjs");
 if (argv[0] === "--where") {
   const ids = fs.readdirSync(MAN).filter((f) => f.endsWith(".json")).map((f) => f.replace(/\.json$/, ""));
   if (!argv[1]) { console.log("매니페스트 " + ids.length + "개:\n  " + ids.join(" ")); process.exit(0); }
@@ -33,7 +33,8 @@ function coreParts(dry) {   /* dry = 쓰지 않고 다른 곳만 셈(--check, �
       const raw = fs.readFileSync(srcF, "utf8").replace(/\n$/, ""), body = h.pre ? raw.split("{{pn.").join("{{" + h.pre + ".") : raw, close = t.indexOf("▲부품:" + h.name + " ", h.end) >= 0 ? t.indexOf("▲부품:" + h.name + " ", h.end) : t.indexOf("▲부품:" + h.name, h.end);
       if (close < 0) { console.log("✗ 끝 표지 없음: ▲부품:" + h.name + " (" + f + ")"); bad++; process.exit(1); }
       const a = t.lastIndexOf("\n", close) + 1 === 0 ? close : (t.lastIndexOf("<!--", close) >= 0 && t.lastIndexOf("<!--", close) >= h.end ? t.lastIndexOf("<!--", close) : t.lastIndexOf("/*", close));
-      const next = t.slice(0, h.end) + "\n" + body + "\n" + t.slice(a); if (next !== t) { t = next; n++; } }
+      const keep = SC.holes(t.slice(h.end, a)), body2 = body.replace(SC.HOLE, (all, n, b) => n in keep ? all.slice(0, all.length - b.length) + keep[n] : all);   /* ○자리 ~ ●자리 안은 조각에 있던 글을 그대로 둠(대표 261213 view-pop-slot) */
+      const next = t.slice(0, h.end) + "\n" + body2 + "\n" + t.slice(a); if (next !== t) { t = next; n++; } }
     if (t !== s && !dry) fs.writeFileSync(F, t); }
   if (dry) { console.log((n ? "✗ " : "✓ ") + "엔진 조각 부품 구역 " + (n ? n + "곳이 원본과 다름(▼부품 원본 파일을 고친 뒤 rebuild를 안 돌림)" : "원본과 같음")); if (n) bad++; return; }
   console.log("✓ 엔진 조각 부품 구역 " + (n ? n + "곳 갱신" : "이미 같음")); }
