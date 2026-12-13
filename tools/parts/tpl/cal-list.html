@@ -1,5 +1,5 @@
 <sc-if value="{{calIsList}}" hint-placeholder-val="{{ false }}">
-<div data-zone="list" style="box-sizing:border-box;border-bottom:1px solid ⟦값:회색-2.2⟧;background:⟦값:회색-1⟧;flex:none">
+<div data-zone="list" style="box-sizing:border-box;border-bottom:1px solid ⟦값:회색-2⟧;background:⟦값:회색-1⟧;flex:none">
 <sc-if value="{{calListNone}}" hint-placeholder-val="{{ false }}"><div role="status" style="padding:16px 20px;border-top:1px solid ⟦값:회색-2⟧;font-size:14px;color:⟦값:회색-6⟧">이 달에는 일정이 없습니다.</div></sc-if>
 <sc-for list="{{calListDays}}" as="g" hint-placeholder-count="5">
 <div style="display:flex;gap:20px;padding:12px 20px;border-top:1px solid ⟦값:회색-2⟧;background:{{g.bg}};align-items:flex-start">
