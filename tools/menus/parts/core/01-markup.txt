@@ -73,6 +73,7 @@
 [data-lst="1"] .lbc[data-dpos="l"]::before,[data-lst="1"] .lbc[data-dpos="r"]::before{left:6px;right:6px;width:auto;height:2px}
 [data-lst="1"] .lbc[data-dpos="l"]::before{top:-1px;bottom:auto}
 [data-lst="1"] .lbc[data-dpos="r"]::before{bottom:-1px;top:auto}
+[data-cgrid]:not([data-lst="1"]) .lbadd{align-self:stretch;justify-content:center;align-items:center;gap:6px !important;min-height:120px;box-sizing:border-box;border:1px dashed #CFCCC5;border-radius:10px}[data-cgrid]:not([data-lst="1"]) .lbadd>div{border:0 !important;height:auto !important;flex:none}   /* 새 카드 '＋' 칸 = 이웃 카드와 같은 격자 칸 크기 점선 카드 */
 [data-lst="1"] .lbadd{flex-direction:row !important;align-items:center;height:44px;box-sizing:border-box;padding:0 8px 0 24px !important;gap:12px !important}[data-lst="1"] .lbadd>div{aspect-ratio:auto !important;flex:none}
 [data-lst="1"] .lbadd>div{width:28px;height:28px !important;border-radius:8px !important}
 [data-lst="1"] .lbadd>div svg{width:16px;height:16px}
