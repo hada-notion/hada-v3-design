@@ -1,5 +1,5 @@
 // 학교 메뉴 폴더(레일 4) — 학교 · 학년 · 학사일정 · 시험·성적. 틀 규칙: 과제 261208-v3공통틀표\결과\메뉴폴더-규칙-261211.md · 합치는 곳 tools/menus/load.cjs
-// 같이 있는 전용 코드: school-block.js · school-data.js · schcal-extra.js · exam-extra.js (학교 화면은 build-std 매니페스트 school 로 조립)
+// 같이 있는 전용 코드: school-extra.js(학교 덧붙임) · school-data.js · schcal-extra.js · exam-extra.js (학교 화면 = 명세 slstd + 덧붙임, build-std 매니페스트 std-school 로 조립)
 // 학년(grade) 명세는 tools/std/base-specs.cjs 에 남김 — build-std 의 '기준정보 줄(master)' 판정이 그 파일 기준이라서(옮기면 화면이 달라짐)
 module.exports = {
   menu: "school",
@@ -19,6 +19,10 @@ module.exports = {
     tabs: ["시험", "방학", "학교 행사", "기타"], cols: ["구분", "학교", "학년", "시작일", "종료일", "출처"], date: ["시작일", "종료일"], sel: ["구분", "학교"],
     ro: { '구분': '학사일정은 학교 메뉴의 학교 보조창(학사일정 탭)에서 가져오거나 고칩니다.', '학교': '학사일정은 학교 메뉴의 학교 보조창(학사일정 탭)에서 가져오거나 고칩니다.', '학년': '학사일정은 학교 메뉴의 학교 보조창(학사일정 탭)에서 가져오거나 고칩니다.', '시작일': '학사일정은 학교 메뉴의 학교 보조창(학사일정 탭)에서 가져오거나 고칩니다.', '종료일': '학사일정은 학교 메뉴의 학교 보조창(학사일정 탭)에서 가져오거나 고칩니다.', '출처': '학사일정은 학교 메뉴의 학교 보조창(학사일정 탭)에서 가져오거나 고칩니다.' },
     rows: [] },
+  // 학교(slstd) — 옛 손글 블록 school-block.js를 명세로 옮김(261213): 일반 표 + 학교 명세(이름 · 단위 · 탭 · 칸). 칸 읽기 · 보조창 · 현황 · 개요 = 덧붙임 tools/menus/school/school-extra.js
+  { id: "slstd", noScreen: true, after: "schcal", file: "SchoolStd.dc.html", m: [4, 0], title: "학교", tn: "학교", noun: "학교", unit: "곳",
+    tabs: ["초등학교", "중학교", "고등학교"], cols: ["학교 구분", "주소", "학교 URL", "학교 코드", "동기화", "학사일정", "로고", "사용"], sel: ["학교 구분", "사용"],
+    rows: [] },
   ],
   // tools/parts/std-gens.json 항목 그대로
   gens: [
@@ -31,6 +35,7 @@ module.exports = {
   extra: {
     schexam: { inj: true, wrap: true, files: ["../menus/school/school-data.js", "../menus/school/exam-extra.js"] },
     grade: { wrap: true, files: ["../menus/school/grade-extra.js"] },
+    slstd: { wrap: true, files: ["../srv-rows.js", "../rec-store.js", "../std/lib-seed.js", "../menus/school/school-data.js", "../menus/school/school-extra.js"] },
     schcal: { files: ["../menus/school/school-data.js", "../menus/school/schcal-extra.js"] },
   },
 };
