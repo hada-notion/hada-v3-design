@@ -1,5 +1,6 @@
 {
- "note": "ProgramStd 화면 소스 = 값만. 부품 변형은 부품 쪽(<부품>.variants.json)이 선언. 조립기 tools/std/build-std.cjs · 선언 tools/menus/parts/core/options.json",
+ "note": "std-pgm.json 화면 소스 = 값만(명세 pgm · 일반 표). 덧붙임 = 부품 파일 경로. 조립기 tools/std/build-std.cjs · 선언 tools/menus/parts/core/options.json",
+ "spec": "pgm",
  "title": "프로그램 — 표준 카드 페이지",
  "menu": [
   5,
@@ -10,5 +11,13 @@
   "보조창-아래": "none",
   "표-일괄": "none"
  },
- "domain": "pgm"
+ "domain": "plain",
+ "wrap": true,
+ "variant": "과정",
+ "extras": [
+  "std/lib-seed.js",
+  "menus/library/lib-extra.js",
+  "menus/library/pgm-extra.js",
+  "menus/library/subj-pick.cjs"
+ ]
 }
