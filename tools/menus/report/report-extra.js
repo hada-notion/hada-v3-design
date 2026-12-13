@@ -16,7 +16,7 @@
     const ln = (dot, st) => ({ type: 'list', grp: 0, src: 'rp', where: { 진행: st }, line: { t: '{학생}', s: '{종류} · {기간}', b: '{작성자}', dot }, cols: [{ h: '학생', col: '학생' }, { h: '기간', col: '기간' }, { h: '작성자', col: '작성자' }] });
     return this.rpDash({ t: '보고서', unit: '건', tab: '보고 현황',
       cols: [{ n: '학생', k: 'opt', get: g('학생') }, { n: '종류', k: 'opt', get: (r) => r.status }, { n: '진행', k: 'opt', get: g('진행') }, { n: '작성자', k: 'opt', get: g('작성자') }, { n: '기간', k: 'text', get: g('기간') }],
-      kpi: (cnt) => [{ t: '전체', u: '건', now: cnt() }, { t: '작성 중', u: '건', now: cnt({ 진행: '작성 중' }), sub: '아직 작성 중', subZero: '모두 작성했습니다', drill: true }, { t: '확인 대기', u: '건', ink: this.STONE().경고[3], now: cnt({ 진행: '확인 대기' }), sub: '보낼 차례', subZero: '보낼 차례 없음', drill: true }, { t: '발송 완료', u: '건', ink: '#1E6B3A', now: cnt({ 진행: '발송 완료' }), drill: true }],
+      kpi: (cnt) => [{ t: '전체', u: '건', now: cnt() }, { t: '작성 중', u: '건', now: cnt({ 진행: '작성 중' }), sub: '아직 작성 중', subZero: '모두 작성했습니다', drill: true }, { t: '확인 대기', u: '건', ink: this.STONE().경고[3], now: cnt({ 진행: '확인 대기' }), sub: '보낼 차례', subZero: '보낼 차례 없음', drill: true }, { t: '발송 완료', u: '건', ink: '⟦값:초록-6⟧', now: cnt({ 진행: '발송 완료' }), drill: true }],
       cards: [
         { id: 'r1', grp: 0, span: 2, t: '진행 단계별', sub: '건', x: '진행', src: 'rp', kinds: ['hbar', 'pie'], kind: 'hbar' },
         { id: 'r2', grp: 0, span: 2, t: '작성자별', sub: '건', x: '작성자', src: 'rp', kinds: ['bar', 'hbar'], kind: 'bar' },
