@@ -247,6 +247,7 @@
  "list": [
   "badge",
   "lm",
+  "noIni",
   "pre",
   "val"
  ],
