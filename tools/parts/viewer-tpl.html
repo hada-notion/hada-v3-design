@@ -29,6 +29,7 @@ li.new .nm::after{content:" 새";font-size:11px;color:var(--ok);font-weight:700}
 .tg.new{color:var(--ok);background:var(--card)}
 .tg.old{color:var(--g);background:var(--bg)}
 .tg.val{color:var(--a);background:var(--sel)}
+.tg.draft{color:var(--ink);background:var(--bg)}
 li .sub{display:block;font-size:11px;color:var(--g);font-weight:400;margin-top:2px}
 .info{flex:none;background:var(--card);border-bottom:1px solid var(--bd);padding:8px 16px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--g)}
 .info .row{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
@@ -59,7 +60,7 @@ iframe{border:0;background:var(--card);display:block;transform-origin:0 0;positi
 <body>
 <div class="app">
 <nav aria-label="부품 시트 목록">
-<div class="nh"><b>공용 부품</b><div class="tabs" role="tablist" aria-label="판 고르기"><button role="tab" id="t-new" aria-selected="true" title="지금 원본(project/)으로 그린 장">최신<span class="n" id="n-new"></span></button><button role="tab" id="t-old" aria-selected="false" title="지금 코드와 다른 보관 판 — 다시 꺼내 쓸 때">이전<span class="n" id="n-old"></span></button><button role="tab" id="t-val" aria-selected="false" title="색·글자·굵기·간격·모서리 값 — 값 층 초안">값<span class="n" id="n-val"></span></button></div><input id="q" type="search" placeholder="이름·번호로 찾기" aria-label="부품 찾기"></div>
+<div class="nh"><b>공용 부품</b><div class="tabs" role="tablist" aria-label="판 고르기"><button role="tab" id="t-new" aria-selected="true" title="지금 원본(project/)으로 그린 장">최신<span class="n" id="n-new"></span></button><button role="tab" id="t-old" aria-selected="false" title="지금 코드와 다른 보관 판 — 다시 꺼내 쓸 때">이전<span class="n" id="n-old"></span></button><button role="tab" id="t-draft" aria-selected="false" title="대표 확인 전 시안 — 지우지 않고 모음(채택 · 안 씀 표지)">시안<span class="n" id="n-draft"></span></button><button role="tab" id="t-val" aria-selected="false" title="색·글자·굵기·간격·모서리 값 — 값 층 초안">값<span class="n" id="n-val"></span></button></div><input id="q" type="search" placeholder="이름·번호로 찾기" aria-label="부품 찾기"></div>
 <ul id="list"></ul>
 </nav>
 <main>
@@ -84,9 +85,9 @@ const $ = (id) => document.getElementById(id);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
 function vis() { const s = q.trim().toLowerCase(); return ITEMS.map((x, i) => i).filter((i) => ITEMS[i].tab === tab && (!s || (ITEMS[i].id + " " + ITEMS[i].name).toLowerCase().includes(s))); }
-function cnt() { ["new", "old", "val"].forEach((t) => ($("n-" + t).textContent = ITEMS.filter((x) => x.tab === t).length)); }
+function cnt() { ["new", "old", "draft", "val"].forEach((t) => ($("n-" + t).textContent = ITEMS.filter((x) => x.tab === t).length)); }
 function setTab(t, keep) {
-  tab = t; ["new", "old", "val"].forEach((k) => $("t-" + k).setAttribute("aria-selected", k === t));
+  tab = t; ["new", "old", "draft", "val"].forEach((k) => $("t-" + k).setAttribute("aria-selected", k === t));
   const v = vis(); if (!keep) go(v.length ? v[0] : -1); else drawList();
 }
 function drawList() {
@@ -94,10 +95,10 @@ function drawList() {
   v.forEach((i) => {
     const it = ITEMS[i], li = el("li"), b = el("button");
     if (/새로 만듦/.test(it.name)) li.className = "new";
-    b.appendChild(el("span", "id", it.id));
+    b.appendChild(el("span", "id", it.lid || it.id));
     const nm = el("span", "nm", it.name.replace(/\s*\(새로 만듦\)/, ""));
     if (it.tab === "old") nm.appendChild(el("span", "sub", it.ver + " 판"));
-    else if (it.tab === "val") nm.appendChild(el("span", "sub", it.sub));
+    else if (it.tab === "val" || it.tab === "draft") nm.appendChild(el("span", "sub", it.sub));
     else if (it.changed) nm.appendChild(el("span", "sub", it.changed.join("·") + " 뒤 바뀜"));
     b.appendChild(nm);
     if (i === cur) b.setAttribute("aria-current", "true");
@@ -120,6 +121,7 @@ function row(k, v) { const r = el("div", "row"); r.appendChild(el("span", "k", k
 function drawInfo(it) {
   const box = $("info"); box.innerHTML = "";
   if (it.tab === "val") { box.appendChild(row("무엇", it.about)); box.appendChild(row("정하기", it.decide)); return; }
+  if (it.tab === "draft") { box.appendChild(row("상태", it.status + " · " + it.date + " · " + it.by)); if (it.note) box.appendChild(row("메모", it.note)); const w = el("span"); w.appendChild(el("code", "", it.path)); w.appendChild(document.createTextNode(" ")); w.appendChild(copyBtn(it.path, "경로 복사")); box.appendChild(row("원본", w)); return; }
   if (it.tab === "old") {
     box.appendChild(row("무엇이 다름", it.note));
     const f = document.createDocumentFragment(); f.appendChild(el("code", "", it.restore)); f.appendChild(document.createTextNode(" ")); f.appendChild(copyBtn(it.restore, "명령 복사"));
@@ -142,17 +144,17 @@ function go(i) {
   $("fr").src = it.src; $("open").href = it.src;
   $("title").textContent = it.id + " · " + it.name;
   const sm = el("small", "", it.file); $("title").appendChild(sm);
-  $("tag").textContent = it.tab === "old" ? "이전 · " + it.ver : it.tab === "val" ? "값 · 초안" : "최신"; $("tag").className = "tg " + it.tab;
+  $("tag").textContent = it.tab === "old" ? "이전 · " + it.ver : it.tab === "val" ? "값 · 초안" : it.tab === "draft" ? "시안 · " + it.status : "최신"; $("tag").className = "tg " + it.tab;
   const cb = copyBtn(it.id, it.id); cb.id = "copy"; $("copy").replaceWith(cb);
   const v = vis(); $("cnt").textContent = (v.indexOf(i) + 1) + " / " + v.length;
   drawInfo(it);
-  try { history.replaceState(null, "", "#" + (it.tab === "old" ? "old:" : it.tab === "val" ? "val:" : "") + it.id); } catch (e) {}
+  try { history.replaceState(null, "", "#" + (it.tab === "new" ? "" : it.tab + ":") + it.id); } catch (e) {}
   drawList(); size();
   const a = $("list").querySelector('[aria-current="true"]'); if (a) a.scrollIntoView({ block: "nearest" });
 }
 function step(d) { const v = vis(); if (!v.length) return; const p = v.indexOf(cur); go(v[((p < 0 ? 0 : p + d) + v.length) % v.length]); }
 $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
-$("t-new").onclick = () => setTab("new"); $("t-old").onclick = () => setTab("old"); $("t-val").onclick = () => setTab("val");
+$("t-new").onclick = () => setTab("new"); $("t-old").onclick = () => setTab("old"); $("t-val").onclick = () => setTab("val"); $("t-draft").onclick = () => setTab("draft");
 $("fit").onclick = () => { fit = !fit; $("fit").setAttribute("aria-pressed", fit); $("fit").textContent = fit ? "폭 맞춤" : "실제 크기"; size(); };
 $("q").oninput = (e) => { q = e.target.value; drawList(); };
 document.addEventListener("keydown", (e) => {
@@ -164,7 +166,7 @@ document.addEventListener("keydown", (e) => {
 $("fr").addEventListener("load", () => { try { $("fr").contentWindow.document.addEventListener("keydown", (e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { step(e.key === "ArrowRight" ? 1 : -1); e.preventDefault(); } }); } catch (e) {} });
 window.addEventListener("resize", size);
 cnt();
-const h = decodeURIComponent(location.hash.slice(1)), hm = h.match(/^(old|val)(?::|$)/), ht = hm ? hm[1] : "new", hid = h.replace(/^(old|val):?/, "");
+const h = decodeURIComponent(location.hash.slice(1)), hm = h.match(/^(old|val|draft)(?::|$)/), ht = hm ? hm[1] : "new", hid = h.replace(/^(old|val|draft):?/, "");
 let hi = ITEMS.findIndex((x) => x.id === hid && x.tab === ht);
 if (hi < 0 && hid) hi = ITEMS.findIndex((x) => x.id === hid);
 if (hi >= 0) go(hi); else setTab(ht);
