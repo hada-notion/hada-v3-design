@@ -165,13 +165,19 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
     const DANGER = /삭제|휴지통|지우|비우|발송|발송|내보내|초기화|복제/; const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.top < innerHeight && r.left < innerWidth; };
     const txt = e => (e.textContent || '').replace(/\s+/g, ' ').trim();
     const cand = [...out.querySelectorAll('button,[role=button]')].filter(e => vis(e) && /추가$/.test(txt(e)) && !DANGER.test(txt(e)));
-    const add = cand.find(e => !e.closest('[aria-label="화면 머리(제목·탭·도구)"]')) || cand[0]; if (!add) return { skip: '추가 버튼 없음' };
+    const add = cand.find(e => e.closest('[aria-label="화면 머리(제목·탭·도구)"]')) || cand[0]; if (!add) return { skip: '추가 버튼 없음' };   /* 사람이 쓰는 기본 입구 = 화면 머리 추가 먼저(261213 직원 근무일정: 빈 안내 쪽을 먼저 골라 못 넣던 것) */
+    const nRows = () => { try { return typeof comp !== 'undefined' && comp.rows ? comp.rows().length : (typeof comp !== 'undefined' && comp.stuData ? comp.stuData().length : -1); } catch (e) { return -1; } }, n0 = nRows();
+    const wz = () => [...document.querySelectorAll('[data-wz="1"]')].some(vis);
     add.click(); await sleep(400);
-    const one = [...document.querySelectorAll('[role=menu] [role=menuitem],[role=menu] button')].filter(vis)[0]; if (one) { one.click(); await sleep(400); }
+    if (wz()) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(200); return { add: txt(add), wizard: 1 }; }   /* 줄을 단계 창으로만 넣는 화면(라이브러리 교재 · 프로그램) = 시드 건너뜀 — 화면마다 우회 길을 만들지 않음(261213 대표 작업) */
+    const one = [...document.querySelectorAll('[data-ami="0"]')].filter(vis)[0] || [...document.querySelectorAll('[role=menuitem],[role=menu] button')].filter(vis)[0]; if (one) { one.click(); await sleep(400); }   /* 공용 추가 메뉴 = [data-ami] 줄(0 = 한 건 추가) — 감싸는 role=menu가 없어 전엔 못 찾음 */
+    for (let i = 0; i < 10 && !wz(); i++) await sleep(100);
+    if (wz()) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(200); return { add: txt(add), wizard: 1 }; }
     let d = null, ip = null; for (let i = 0; i < 30 && !ip; i++) { d = [...document.querySelectorAll('aside')].find(a => /상세|서랍|보조/.test(a.getAttribute('aria-label') || '') && vis(a));
       ip = (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement) || (d && d.querySelector('input[type=text],input:not([type]),textarea')); if (!ip) await sleep(100); }
     for (let i = 0; i < 15 && !ip && !document.querySelector(ROWSEL); i++) await sleep(100); if (!ip && document.querySelector(ROWSEL)) return { add: txt(add), ok: 1, direct: 1 };   /* 이름 칸 없이 [추가]가 줄을 바로 만드는 화면(수강학생 — 학생 · 클래스는 고르기 칸) = 이미 넣음 */
-    if (!ip) return { add: txt(add), skip: '입력칸 없음 · ' + (d ? '보조창 ' + d.getAttribute('aria-label') : '보조창 없음') + ' · 메뉴 ' + (one ? txt(one).slice(0, 12) : '-') };
+    if (!ip && d && n0 >= 0 && nRows() > n0) return { add: txt(add), ok: 1, direct: 1 };   /* 시드 성공 = 줄이 생기고 보조창이 열림(261213 대표 작업: 시즌 · 강의실 · 클래스처럼 보조창에 글자 칸이 없고 기본 보기가 표가 아닌 화면) */
+    if (!ip) return { add: txt(add), skip: '입력칸 없음 · ' + (d ? '보조창 ' + d.getAttribute('aria-label') : '보조창 없음') + ' · 메뉴 ' + (one ? txt(one).slice(0, 12) : '-') + ' · 누른 단추 ' + txt(add).slice(0, 14) + (add.closest('[aria-label="화면 머리(제목·탭·도구)"]') ? '(머리)' : '(본문)') + ' · 줄 ' + n0 + '→' + nRows() };
     if (!ip) return { add: txt(add), skip: '입력칸 없음' }; ip.focus(); return { add: txt(add), ok: 1 }; })()`;
   const SEED_B = String.raw`(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms)); const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
     const d = [...document.querySelectorAll('aside')].find(a => /상세|서랍|보조/.test(a.getAttribute('aria-label') || '') && vis(a)) || document;
@@ -180,7 +186,7 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
     await sleep(500); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(300);
     const all = [...document.querySelectorAll('[role=tab]')].map(t => +(((t.textContent || '').match(/(\d+)\s*$/) || [0, 0])[1])).reduce((a, b) => a + b, 0);
     return { saved: sv ? (sv.textContent || '').trim() : 'Enter', rows: !!document.querySelector('.tbx-row[data-rn] [data-colid], .lbc[data-chk]'), tabSum: all }; })()`;
-  const seed = async () => { const a = await evalv(SEED_A, 15000); if (!a || !a.ok) return a && a.add ? { seed: a.add, seedOk: false, seedWhy: a.skip } : null; if (a.direct) return { seed: a.add, seedOk: true, seedWhy: '바로 만듦' };
+  const seed = async () => { const a = await evalv(SEED_A, 15000); if (a && a.wizard) return { seed: a.add, seedOk: null, seedWhy: '단계 창 화면 — 시드 건너뜀' }; if (!a || !a.ok) return a && a.add ? { seed: a.add, seedOk: false, seedWhy: a.skip } : null; if (a.direct) return { seed: a.add, seedOk: true, seedWhy: '바로 만듦' };
     await send("Input.insertText", { text: "회귀시험 줄" }); await sleep(150); const b = await evalv(SEED_B, 15000);
     return { seed: a.add, seedOk: !!(b && (b.rows || b.tabSum > 0)), seedWhy: b && b.saved }; };
   const results = []; const t0 = Date.now();

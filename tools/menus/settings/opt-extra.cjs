@@ -3,7 +3,7 @@
 //   설계: 결과\기획\옵션-표보조창-설계-261212.md
 module.exports = () => {
   const M = require('./opt-meta.cjs'), seed = {}, cols = {};
-  M.NAMES.forEach((n) => { const C = M.OPT.tabCols[n]; cols[n] = C; seed[n] = M.OPT.rowsBy[n].map((r, i) => { const o = { n: r[0], c: '', o: i + 1, u: '사용', d: 1 }; C.forEach((c, j) => { const v = r[j + 1]; if (c === '색') o.c = v; else if (c === '순서') o.o = v === '' ? i + 1 : +v; else if (c === '사용') o.u = v; else o['x:' + c] = v; }); return o; }); });
+  M.NAMES.forEach((n) => { const C = M.OPT.tabCols[n]; cols[n] = C; seed[n] = M.seedOf(n); });
   const OPS = { items: Object.fromEntries(Object.keys(M.ITEMS).map((n) => [n, M.ITEMS[n][1] ? 'closed' : 'open'])), names: M.NAMES, linked: M.LINKED, lnames: M.LNAMES, seed, cols, used: M.USED, fixv: M.FIXV, srv: M.SRV, srvn: Object.fromEntries(Object.keys(M.SRV).map((n) => [n, M.srvNote(n)])), cat: M.CAT, seedNames: Object.fromEntries(Object.keys(seed).map((k) => [k, seed[k].map((x) => x.n)])) };
   return `  // ── 설정 › 옵션 덧붙임(tools/menus/settings/opt-extra.cjs) ──
   OPS() { return ${JSON.stringify(OPS)}; }

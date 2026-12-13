@@ -30,4 +30,6 @@ const CATS = [['학원·학교', ['학교 구분', '강의실', '요일']], ['�
 const CAT = {}; CATS.forEach(([c, L]) => L.forEach((n) => { CAT[n] = c; }));
 const CTABS = CATS.map(([c]) => c);
 { const all = OPT.tabs.concat(Object.keys(LINKED)), miss = all.filter((n) => !CAT[n]), extra = Object.keys(CAT).filter((n) => !all.includes(n)); if (miss.length || extra.length) throw new Error('옵션 영역 어긋남: 영역 없음 ' + miss.join(',') + ' · 없는 옵션 ' + extra.join(',')); }
-module.exports = { ITEMS, FIXV: Object.keys(SRVK['고정 값']), srvNote, LINKED, LNAMES: Object.keys(LINKED), OPT, NAMES: OPT.tabs.slice(), SRV, USED, CAT, CTABS };
+/* 처음 값 줄 = 명세 rowsBy → { n, c, o, u, d, 'x:칸' }(옵션 화면 opt-extra · 공용 OPTD 생성 gen-optd가 같이 씀 — 한 곳) */
+const seedOf = (n) => { const C = OPT.tabCols[n]; return (OPT.rowsBy[n] || []).map((r, i) => { const o = { n: r[0], c: '', o: i + 1, u: '사용', d: 1 }; C.forEach((c, j) => { const v = r[j + 1]; if (c === '색') o.c = v; else if (c === '순서') o.o = v === '' ? i + 1 : +v; else if (c === '사용') o.u = v; else o['x:' + c] = v; }); return o; }); };
+module.exports = { seedOf, ITEMS, FIXV: Object.keys(SRVK['고정 값']), srvNote, LINKED, LNAMES: Object.keys(LINKED), OPT, NAMES: OPT.tabs.slice(), SRV, USED, CAT, CTABS };
