@@ -285,6 +285,8 @@ draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
   // 날짜·시각 기간 입력 부품(<hada-range>)을 쓰는 화면은 부품 글을 머리에 넣음(261212 대표 — 입력 모드 · 선택 모드 공통 부품)
   if (html.includes("<hada-range")) html = html.replace("</head>", () => "<script>" + fs.readFileSync(path.join(__dirname, "range", "hada-range.js"), "utf8") + "</script></head>");
   // 아이콘 고르기 창(공용 표 icoPop)이 있는 화면은 Feather 전체(MIT, tools/icons-feather.js)를 머리에 넣음(261210 대표 "feathericon 다 사용 가능 · 검색도")
+  // 보기 방식 팝오버(공용 부품 view-pop)가 있는 화면은 부품 함수 VIEWPOP(tools/parts/view-pop-lib.js)을 머리에 넣음(Feather와 같은 길)
+  if (html.includes("data-viewpop")) html = html.replace("</head>", () => "<script>" + fs.readFileSync(path.join(__dirname, "parts", "view-pop-lib.js"), "utf8") + "</script></head>");
   if (html.includes("{{icoPList}}") || html.includes("icoPList")) html = html.replace("</head>", () => "<script>" + fs.readFileSync(path.join(__dirname, "icons-feather.js"), "utf8") + "</script></head>");
   fs.writeFileSync(DOCS + "app/" + id + ".html", html);
 }
