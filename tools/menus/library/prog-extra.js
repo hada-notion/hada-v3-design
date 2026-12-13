@@ -54,5 +54,5 @@
   progEm(r) { const pk = this.rowKey(r), L = this.progRecs(r).map((a, i) => ({ k0: 'pr' + i, name: a.c4 || '(단원 없음)', day: a.c2, stu: a.c0, body: a.c4 }));
     return { id: 'progrec', pk, menu: { at: '#/수업/학습기록', f: [['수업', '이다', r.name], ['교재', '이다', r.book]].concat(r.stu ? [['학생', '이다', r.stu]] : []) },   /* progRecs와 같은 조건(클래스 × 교재 · 예외 학생) */ t: (r.name || '클래스') + ' 진도 기록', unit: '회', kinds: ['list', 'table'], rows: () => L, key: (x) => x.k0, none: '학습기록에 나간 단원이 없습니다',
       line: (x) => ({ t: x.name, s: [x.day, x.stu].filter(Boolean).join(' · ') }),
-      cols: [{ h: '나간 단원', v: (x) => x.name }, { h: '날짜', v: (x) => x.day, w: '6rem' }, { h: '학생', v: (x) => x.stu, w: '5rem', hide: 1 }],
+      cols: [{ h: '나간 단원', v: (x) => x.name }, { h: '날짜', v: (x) => x.day, w: '96px' }, { h: '학생', v: (x) => x.stu, w: '80px', hide: 1 }],
       detail: (x) => [['나간 단원', x.name], ['날짜', x.day], ['학생', x.stu]], perm: { add: false, edit: false } }; }
