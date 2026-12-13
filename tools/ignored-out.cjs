@@ -1,5 +1,5 @@
 // node tools/ignored-out.cjs — .gitignore로 추적하지 않는 보기 산출물을 만든다(261213 생성물 빼기 뒤).
-//   docs/range/(기간·월 선택기 데모) · docs/editor/(공용 편집기 데모) · docs/parts/(부품 넘겨 보기, 대표가 보는 페이지)
+//   docs/range/(기간·월 선택기 데모) · docs/editor/(공용 편집기 데모) · docs/parts/(부품 넘겨 보기 — 이 하나만 추적함: Pages가 커밋본을 그대로 내보냄, 빠짐은 rebuild --check가 잡음)
 //   부르는 곳: build-app.cjs 끝(--no-viewer: range · editor만) · rebuild.cjs 끝(--viewer-only: parts만 — range · editor는 바로 앞 build-app이 함)
 //            · merge-in.cjs 병합 커밋 뒤(메인 폴더, 전부 — 추적 안 하는 파일이라 병합으로는 안 옴, 5192 /parts/ · /range/ · /editor/)
 const fs = require("fs"), path = require("path"), cp = require("child_process");

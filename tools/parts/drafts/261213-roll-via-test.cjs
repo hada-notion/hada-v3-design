@@ -46,7 +46,7 @@ const ROOT = path.join(__dirname, "..", "..", ".."), OUT = path.resolve(process.
       const R = (S, a) => comp.cxRoll(S, { f: { x: a } });
       return { cnt0: R({ from: 'x', agg: 'count' }, []), cntU: R({ from: 'x', agg: 'count', unit: '개' }, [1, 2]), min: R({ from: 'x', agg: 'min', key: 'v' }, [{ v: 5 }, { v: 2 }]), last: R({ from: 'x', agg: 'last' }, ['a', 'b']), maxS: R({ from: 'x', agg: 'max' }, ['2026-01-02', '2026-03-01']), emp: R({ from: 'x', agg: 'sum', empty: '-' }, []), sz: comp.cxFmt(1258291, 'size'),
         via0: comp.cxVia({ opt: '과목', empty: '?' }, ''), viaNo: comp.cxVia({ opt: '과목', empty: '?' }, '없는과목'),
-        e1: bad([{ name: 'a', roll: { agg: 'count' } }]), e2: bad([{ name: 'a', roll: { from: 'x', agg: 'avg' } }]), e3: bad([{ name: 'a', roll: { from: 'x', agg: 'sum', fmt: 'zz' } }]), e4: bad([{ name: 'a', via: { from: '없음', opt: '과목' } }]), e5: bad([{ name: 'b' }, { name: 'a', via: { from: 'b' } }]) }; });
+        e1: bad([{ name: 'a', roll: { agg: 'count' } }]), e2: bad([{ name: 'a', roll: { from: 'x', agg: 'avg' } }]), e3: bad([{ name: 'a', roll: { from: 'x', agg: 'sum', fmt: 'zz' } }]), e4: bad([{ name: 'a', via: { from: 'a', opt: '과목' } }]), e5: bad([{ name: 'b' }, { name: 'a', via: { from: 'b' } }]) }; });
     const want = { cnt0: 0, cntU: "2개", min: 2, last: "b", maxS: "2026-03-01", emp: "-", sz: "1.2MB", via0: "?", viaNo: "?" };
     Object.keys(want).forEach((k) => ok(u[k] === want[k], "단독 " + k + " = " + JSON.stringify(u[k])));
     ["e1", "e2", "e3", "e4", "e5"].forEach((k) => ok(/계산 칸 a: /.test(u[k]), "명세 오류 " + k + ": " + u[k]));

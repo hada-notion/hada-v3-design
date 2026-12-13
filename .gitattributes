@@ -3,6 +3,8 @@
 # 만든 파일(병합 때 충돌 없이 우리 쪽을 두고 tools/merge-in.cjs 가 다시 만듦) — 새 Std 를 만들면 한 줄 더하기
 docs/app/** merge=regen
 docs/index.html merge=regen
+docs/parts/index.html merge=regen
+docs/parts/p/** merge=regen
 project/AttStd.dc.html merge=regen
 project/BillStd.dc.html merge=regen
 project/BranchStd.dc.html merge=regen
