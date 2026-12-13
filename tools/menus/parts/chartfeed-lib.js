@@ -95,7 +95,7 @@
     const ticks = []; for (let t = mn; t <= mx + 1e-9 && ticks.length < 12; t += stp) ticks.push({ b: pos(t).toFixed(3), t: fmtN(t), c: Math.abs(t) > 1e-9 ? '#EFEEEB' : '#CFCCC5' });
     const cw = nX ? 100 / nX : 100, nB = ser && G.ag ? ss.length : 1;
     const KN = { bar: '막대', hbar: '가로 막대', line: '선', pie: '원' }, kind = G.kind;
-    Object.assign(out, { chIsCol: kind === 'bar' || kind === 'line', chIsH: kind === 'hbar', chIsP: kind === 'pie', chNone: nX === 0 || (CD.months && !rows.length), chNoneT: CD.none ? CD.none : CD.months ? '아직 데이터가 없습니다' : (G.dX ? G.x + '이(가) 있는 줄이 없습니다' : '그릴 줄이 없습니다'), chTicks: ticks, chCols: [], chLines: [], chDots: [], chLabs: [], chH: [], chPl: [], chBw: nB > 1 ? 'min(24px, calc(80% / ' + nB + '))' : 'min(24px, 70%)' });
+    Object.assign(out, { chIsCol: kind === 'bar' || kind === 'line', chIsH: kind === 'hbar', chIsP: kind === 'pie', chNone: nX === 0 || (CD.months && !rows.length), chNoneT: this.dataLoading() ? '불러오는 중…' : CD.none ? CD.none : CD.months ? '아직 데이터가 없습니다' : (G.dX ? G.x + '이(가) 있는 줄이 없습니다' : '그릴 줄이 없습니다'), chTicks: ticks, chCols: [], chLines: [], chDots: [], chLabs: [], chH: [], chPl: [], chBw: nB > 1 ? 'min(24px, calc(80% / ' + nB + '))' : 'min(24px, 70%)' });
     if (out.chNone) Object.assign(out, { chIsCol: false, chIsH: false, chIsP: false });
     const mxL = G.fix ? ((CD.span || 1) >= 3 ? 16 : (CD.span || 1) >= 2 ? 12 : 4) : 16, stL = Math.ceil(nX / mxL);   /* 좁은 카드는 X 글을 건너뛰어 겹치지 않게(끝 칸 기준 같은 간격) */
     out.chX = xs.map((k, i) => ({ l: (cw * (i + 0.5)).toFixed(3), w: (cw * (nX <= mxL ? 1 : stL)).toFixed(3), t: xLab(k), on: nX <= mxL || (nX - 1 - i) % stL === 0 }));   /* 이름이 칸보다 길면 겹치지 않게 칸 너비에서 … (261213 검수 '정원 대비 재원' 이름 겹침) */
@@ -339,7 +339,7 @@
       fdDocIn: (e) => { const B = e && e.detail && e.detail.value; if (!B || !HD) return; this._fdJson = JSON.stringify(B); this._fdMd = HD.toMd(B); const has = !!this._fdMd.trim(); if (has !== !!this.state.fdHas) this.setState({ fdHas: has }); },
       fdKey: (e) => { const k = e && e.key; if (k === 'Enter' && (e.ctrlKey || e.metaKey)) { if (e.preventDefault) e.preventDefault(); post(); return; }
         if (k === 'Escape') { const h = ed(); if (h && h.flush) h.flush(); if (empty()) close(); } },
-      fdNone: cards.length === 0, fdNoneT: q || (CF.fl && CF.fl.rules && CF.fl.rules.length) ? '검색 · 필터에 맞는 ' + P.noun + this.josa(P.noun, '이', '가') + ' 없습니다' : '아직 ' + P.noun + this.josa(P.noun, '이', '가') + ' 없습니다 · 위 칸에 첫 ' + P.noun + this.josa(P.noun, '을', '를') + ' 남겨 보세요' };
+      fdNone: cards.length === 0, fdNoneT: this.dataLoading() ? '불러오는 중…' : q || (CF.fl && CF.fl.rules && CF.fl.rules.length) ? '검색 · 필터에 맞는 ' + P.noun + this.josa(P.noun, '이', '가') + ' 없습니다' : '아직 ' + P.noun + this.josa(P.noun, '이', '가') + ' 없습니다 · 위 칸에 첫 ' + P.noun + this.josa(P.noun, '을', '를') + ' 남겨 보세요' };
   }
   ckListX(LC, secs, CF, base, TB, nL) {   /* 목록 오른쪽 끝 체크(메뉴 명세 check)일 때 보기 6이 하던 일: 구역 머리 합계·시간 꼬리표·구역 일괄 + 위 합계 줄(알약 필터 · 키 안내 · 전체 일괄) + 지금 줄 표시(261213 대표 2c) */
     const out = { ctOn: false }, C = LC && LC.ce ? this.ckSpecOf(LC.ce) : null; this._ckListOrder = secs.flatMap((g) => (g.rr || []).map((r) => this.sk(r)));   /* 키 이동 순서(보이는 순서) */

@@ -66,12 +66,12 @@
   }
   srvCss(extra) { if (typeof document === 'undefined' || !document.head) return; let el = document.getElementById('srv-css'); if (!el) { el = document.createElement('style'); el.id = 'srv-css'; document.head.appendChild(el); }
     const t = '[role="status"] button:empty{display:none!important}' + (extra || ''); if (el.textContent !== t) el.textContent = t; }
-  // 빈 목록 자리: 읽는 중 · 못 읽음(다시 읽기)
+  // 빈 목록 자리: 못 읽음(다시 읽기). '불러오는 중…'은 공용 상태(엔진 dataLoading → 04-js 빈 자리) — 여기는 판정만 줌
+  static { this.srvWrap({ dataLoading(o) { return this.state.srvRows === undefined; } }); }
   srvEmpty(v) {
     const S = this.state; this.srvCss(this.srvCssX ? this.srvCssX() : '');
     if (!v || String(v.emTitle || '').indexOf('아직') !== 0) return v;
-    if (S.srvRows === undefined) Object.assign(v, { emTitle: '불러오는 중…', emSub: '서버에서 목록을 읽고 있습니다.', emBtn: '' });
-    else if (S.srvE) Object.assign(v, { emTitle: '목록을 읽지 못했습니다', emSub: S.srvE, emBtn: '다시 읽기', emAct: () => this.srvLoad() });
+    if (S.srvE && S.srvRows !== undefined) Object.assign(v, { emTitle: '목록을 읽지 못했습니다', emSub: S.srvE, emBtn: '다시 읽기', emAct: () => this.srvLoad() });
     return v;
   }
   // 서버 모드일 때만 바꿔 끼움: map[이름] = function(원래 함수, ...인자). 꺼져 있으면 원래 함수 그대로 부름
