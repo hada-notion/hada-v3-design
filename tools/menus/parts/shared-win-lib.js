@@ -60,15 +60,19 @@
   // 발송 확인 — 받는 사람 목록 · 보낼 내용 · 경고 줄(연락처 없음 · 한마디 없음 · 이미 발송 · 막음) · 차례 발송 · 결과. 알림톡 단추(asSendBtn)가 만드는 확인 창 선언을 그대로 돌려줌 — 입력 값 = asSendBtn(s)의 s:
   //   o = { kind('알림톡 종류 글'), to:[{ name, tel?, body?, source?, warn?(부르는 쪽 경고 글), block?(막음 사유) }], body?(공통 글), source?, max?(한 번에 최대 · 기본 50), enabled?(false면 막음), test?(기본 true = 실제로 안 보냄), label?, off?(막는 사유 글),
   //         sendOne?(받는 사람) => { ok, why?, res? } 실제 발송 연결, onSent?(결과) 끝난 뒤 할 일,
-  //         by?(보내는 사람 글), noKind?(true | 사유 글 — 서버 구분이 없는 안내: 단추 회색 + 사유), skipRows?(기본 true — 막은 건도 결과 줄에 '건너뜀' · 흐름 12) }
+  //         by?(보내는 사람 글), role?('원장' | '실장' | '강사' | '조교'), noticeRows?([{ kind, noticeOn }] — 없는 구분 = 꺼짐), noSend?(발송 op 없는 구분 글 배열 · 기본 ['수업 일정 안내']), noKind?(true | 사유 글 — 서버 구분이 없는 안내: 단추 회색 + 사유), skipRows?(기본 true — 막은 건도 결과 줄에 '건너뜀' · 흐름 12) }
   winSendCheck(o0) {
     // 기획 흐름 12(261213 확정): 확인 창 한 벌 — 받는 사람 · 보낼 글 · 보냄 / 건너뜀 / 막음 세기 · 경고 줄 · 보내는 사람 · [취소 · 경고 줄 포함해 보내기 · 경고 줄 빼고 보내기] → 결과 줄 4종(발송됨 · 일부 발송 · 오류 · 건너뜀) → 오류만 다시 보내기.
     //   서버 구분이 없는 안내(o.noKind)는 숨기지 않고 단추를 회색으로 + 사유 글(okOff). 빨강은 안 씀 — 오류는 다시 보내면 되는 주황.
-    const o = Object.assign({ skipRows: true }, o0, o0.noKind && !o0.off ? { off: typeof o0.noKind === 'string' ? o0.noKind : '발송 종류가 아직 없어요' } : {}), B = this.asSendBtn(o), C = B.confirm, SEND = (C.items || []).filter((it) => !it.skipWhy), warn = (C.warnList || []).filter((w) => !/^막음/.test(w.why)).length, blocked = (o.to || []).filter((x) => x.block).length;
+    //   회색 단추 사유 판정(기획 서버 판 74 · 화면 값 ?srv=0 — 서버 이름 noticeOn 그대로): ㉠ 조교(o.role '조교')는 서버가 거절 → '원장·실장에게 물어 주세요' ㉡ 발송 op가 아직 없는 구분(noSend 목록 · 기본 ['수업 일정 안내']) 또는 noKind → '발송 종류가 아직 없어요' ㉢ o.noticeRows = [{ kind, noticeOn }] 에서 이 구분이 없거나 noticeOn이 꺼짐 → 알림 꺼짐(원장 · 실장 · 강사만 켬 판정; 안내 링크 글은 원장에게만)
+    const noSend = o0.noSend || ['수업 일정 안내'], nr = o0.noticeRows, row = nr ? nr.find((r) => r.kind === o0.kind) : null, mgr = o0.role === '원장';
+    const why = o0.off ? o0.off : o0.role === '조교' ? '원장·실장에게 물어 주세요' : o0.noKind ? (typeof o0.noKind === 'string' ? o0.noKind : '발송 종류가 아직 없어요') : noSend.indexOf(o0.kind) >= 0 ? '발송 종류가 아직 없어요' : nr && !(row && row.noticeOn) ? (mgr ? '알림이 꺼져 있어요 — 설정 › 알림톡에서 켜세요' : '원장이 켜야 보낼 수 있어요') : '';
+    const o = Object.assign({ skipRows: true }, o0, why ? { off: why } : {}), B = this.asSendBtn(o), C = B.confirm, SEND = (C.items || []).filter((it) => !it.skipWhy), warn = (C.warnList || []).filter((w) => !/^막음/.test(w.why)).length, blocked = (o.to || []).filter((x) => x.block).length;
     const sentBefore = (C.warnList || []).filter((w) => /이미 발송/.test(w.why)).length;
     C.okOff = B.off || '';
     C.okT = warn ? '경고 줄 포함해 보내기' : SEND.length > 1 ? SEND.length + '건 보내기' : '보내기';
     if (C.okAlt) C.okAlt.t = '경고 줄 빼고 보내기 (' + C.okAlt.items.length + '건)';
+    C.retryT = (n) => '오류 ' + n + '명 다시 보내기';
     C.doneW = '발송됨'; C.runW = '보내는 중'; C.failW = '오류'; C.failWarn = true;
     C.sumT = (R) => '발송됨 ' + (R.ok || 0) + ' · 일부 발송 0 · 오류 ' + ((R.fail || []).length) + ' · 건너뜀 ' + (R.skip || 0);
     C.lnT = '이 일이 일으키는 것';   /* 오른쪽 칸: 세기 · 경고 · 보내는 사람 · 이력 */

@@ -30,6 +30,9 @@ const ROOT = path.join(__dirname, "..", "..", ".."), OUT = path.resolve(process.
     await pg.evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => /경고 줄 포함해 보내기/.test(x.textContent)); if (b) b.click(); }).catch(() => {});
     await F().evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => /경고 줄 포함해 보내기/.test(x.textContent)); if (b) b.click(); }); await sleep(1800);
     await pg.screenshot({ path: path.join(OUT, "win-6-sendcheck-result.png") }); await F().evaluate(() => comp.setState({ cf: null }));
+    // 회색 단추 사유 판정(서버 판 74) · 다시 보내기 글
+    const J = await F().evaluate((c) => { const f = (x) => comp.winSendCheck(Object.assign({}, c, x)).okOff; const nr = [{ kind: "수업 안내", noticeOn: true }]; return { ok: f({ noticeRows: nr }), 조교: f({ role: "조교", noticeRows: nr }), 일정: f({ kind: "수업 일정 안내", noticeRows: [{ kind: "수업 일정 안내", noticeOn: true }] }), 꺼짐원장: f({ role: "원장", noticeRows: [{ kind: "수업 안내", noticeOn: false }] }), 없는구분: f({ role: "실장", noticeRows: [] }) }; }, SC);
+    console.log("okOff=" + JSON.stringify(J));
     console.log("errors=" + JSON.stringify(errs));
   } finally { await b.close(); srv.close(); }
 })().catch((e) => { console.error(e); process.exit(1); });
