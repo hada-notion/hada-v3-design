@@ -1,7 +1,7 @@
 // 값 층 2단계 ③ 영역 파일의 색 hex → 이름표 ⟦값:이름⟧ (조립 때 inject-hook.cjs가 값으로 바꿈)
 //   node tools/parts/values/to-tokens.cjs            — 바꿀 곳 수만 셈(파일 안 씀)
 //   node tools/parts/values/to-tokens.cjs --write    — 파일에 씀(그 뒤 node tools/rebuild.cjs)
-//   node tools/parts/values/to-tokens.cjs --impact   — 아래 대상 밖 파일(다른 영역 · 손대지 않을 파일)의 '이름표로 바꿀 곳 수'만 파일별로
+//   node tools/parts/values/to-tokens.cjs --impact   — 부품 밖 흩어진 값 자리 수(참고, 파일별) — 다른 영역을 이름표로 덮을 곳이 아님: 부품 밖은 scatter.cjs로 자리를 부품으로 바꾼다(부품 안 값만 이름표)
 // 투명도: rgba(r,g,b,a)의 a가 values.json 투명도묶음에 있으면 묶음 대표 투명도로(같은 바탕 색 · 차이 ≤ 0.04, 대표 261213 카드 12)
 // 바꾸는 것: 대문자 6자리 #RRGGBB 중 기둥 값(values.json 색) · 버림 값(values.json 버림 → 남은 기둥). '쓸' 값 · 투명도 꼴 · 소문자 · 3자리 · rgba는 글자 그대로(수만 보고)
 // 대상(대표 지시): tools/parts/tpl/*.html · tools/menus/parts/opt-lib.js · tools/parts/*.html(부품 마크업)
@@ -29,4 +29,4 @@ for (const f of files) { if (!/\.(js|cjs|html|css|txt|json)$/.test(f)) continue;
   if (tok || keep || other) rows.push([f, tok, keep, other]); if (tok) { tot.tok += tok; tot.files++; if (WRITE && !IMPACT) fs.writeFileSync(path.join(ROOT, f), t); }
   tot.keep += keep; tot.other += other; }
 for (const [f, a, b, c] of rows) console.log(f.padEnd(60) + " 이름표 " + String(a).padStart(4) + " · 쓸(그대로) " + String(b).padStart(4) + " · 다른 꼴 " + String(c).padStart(4));
-console.log((IMPACT ? "영향(안 바꿈) " : WRITE ? "바꿈 " : "바꿀 곳 ") + "합계: 파일 " + tot.files + " · 이름표 " + tot.tok + " · 쓸(그대로) " + tot.keep + " · 다른 꼴 " + tot.other);
+console.log((IMPACT ? "부품 밖 흩어진 값 자리 수(참고 · 안 바꿈) " : WRITE ? "바꿈 " : "바꿀 곳 ") + "합계: 파일 " + tot.files + " · 이름표 " + tot.tok + " · 쓸(그대로) " + tot.keep + " · 다른 꼴 " + tot.other);

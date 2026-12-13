@@ -7,6 +7,7 @@ const V = require(process.env.HADA_VALUES || path.join(__dirname, "values.json")
 for (const k of ["색", "글자", "굵기", "간격", "모서리"]) for (const [n, v] of Object.entries(V[k] || {})) MAP[n] = String(v);
 const RE = /⟦값:([^⟦⟧()[\]]+)⟧/g   /* 이름에 괄호 · 대괄호가 없는 것만 = 코드가 이 꼴을 글자로 쓴 곳(정규식 예)은 건드리지 않음 */, TOK = Buffer.from("⟦값:");
 const sub = (s) => s.replace(RE, (m, n) => { return n in MAP ? MAP[n] : m;   /* 모르는 이름 = 그대로 둠(설명 글의 예시일 수 있음) — 결과 파일에 남으면 rebuild --check의 이름표 샘 0 검사가 잡음 */ });
+if (!fs.readFileSync.__hadaInject) {   /* 두 번 걸어도 한 번만 */
 const orig = fs.readFileSync;
 fs.readFileSync = function (p, o) {
   const r = orig.apply(fs, arguments);
@@ -14,3 +15,5 @@ fs.readFileSync = function (p, o) {
   if (Buffer.isBuffer(r) && r.includes(TOK)) return Buffer.from(sub(r.toString("utf8")), "utf8");
   return r;
 };
+fs.readFileSync.__hadaInject = true;
+}
