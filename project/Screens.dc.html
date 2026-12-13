@@ -500,7 +500,7 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 <sc-if value="{{ah.cfTestOn}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#6B6962;line-height:1.5">시험 모드 — 실제로는 발송하지 않고 발송 이력에만 남깁니다.</div></sc-if>
 <div style="display:flex;justify-content:flex-end;gap:8px"><sc-for list="{{ah.cfX}}" as="x" hint-placeholder-count="0"><button type="button" data-ascf-x="1" onClick="{{x.pick}}" style="height:36px;padding:0 16px;border-radius:8px;border:1px solid #CFCCC5;background:#FFFFFF;color:#2E2D29;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer">{{x.t}}</button></sc-for><span style="flex:1"></span><button type="button" onClick="{{ah.cfClose}}" style="height:36px;padding:0 16px;border-radius:8px;border:1px solid #CFCCC5;background:#FFFFFF;color:#2E2D29;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer">{{ah.cfCancelT}}</button><sc-if value="{{ah.cfAltOn}}" hint-placeholder-val="{{ false }}"><button type="button" data-ascf-alt="1" onClick="{{ah.cfAlt}}" style="height:36px;padding:0 16px;border-radius:8px;border:1px solid var(--강조, #2F4FA8);background:#FFFFFF;color:var(--강조, #2F4FA8);font-size:14px;font-weight:600;font-family:inherit;cursor:pointer">{{ah.cfAltT}}</button></sc-if><button type="button" data-ascf-ok="1" aria-disabled="{{ah.cfOkDis}}" onClick="{{ah.cfOk}}" style="height:36px;padding:0 18px;border-radius:8px;border:1px solid {{ah.cfOkBd}};background:{{ah.cfOkBg}};color:{{ah.cfOkInk}};font-size:14px;font-weight:600;font-family:inherit;cursor:{{ah.cfOkCur}}">{{ah.cfOkT}}</button></div>
 <sc-if value="{{ah.cfOffOn}}" hint-placeholder-val="{{ false }}"><div style="text-align:right;font-size:12px;color:#8A4A0B;line-height:1.5">{{ah.cfOff}}</div></sc-if></div></sc-if>
-<sc-if value="{{ah.cfDoneOn}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:14px"><div style="font-size:14px;color:#1F1E1B;line-height:1.55">{{ah.cfRes}}</div><sc-if value="{{ah.cfItOn}}" hint-placeholder-val="{{ false }}"><div data-ascf-items="1" style="display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto"><sc-for list="{{ah.cfIt}}" as="i" hint-placeholder-count="3"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;line-height:1.5"><span style="min-width:0;color:#1F1E1B">{{i.name}}<sc-if value="{{i.whyOn}}" hint-placeholder-val="{{ false }}"><span style="color:#9B2C20"> — {{i.why}}</span></sc-if><sc-if value="{{i.resOn}}" hint-placeholder-val="{{ false }}"><span style="color:#6B6962"> — {{i.res}}</span></sc-if></span><span style="flex:none;padding:0 8px;height:22px;display:inline-flex;align-items:center;border-radius:4px;font-size:12px;font-weight:600;background:{{i.bg}};color:{{i.ink}}">{{i.st}}</span></div></sc-for></div></sc-if><sc-if value="{{ah.cfFailOn}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:2px"><sc-for list="{{ah.cfFail}}" as="f" hint-placeholder-count="2"><div style="font-size:13px;color:#9B2C20;line-height:1.5">{{f.t}}</div></sc-for></div></sc-if><sc-if value="{{ah.cfBtnOn}}" hint-placeholder-val="{{ true }}"><div style="display:flex;justify-content:flex-end;gap:8px"><sc-if value="{{ah.cfRetryOn}}" hint-placeholder-val="{{ false }}"><button type="button" data-ascf-retry="1" onClick="{{ah.cfRetry}}" style="height:36px;padding:0 16px;border-radius:8px;border:1px solid #CFCCC5;background:#FFFFFF;color:#2E2D29;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer">실패만 다시 발송</button></sc-if><button type="button" onClick="{{ah.cfClose}}" style="height:36px;padding:0 18px;border-radius:8px;border:1px solid {{accent}};background:{{accent}};color:#FFFFFF;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer">닫기</button></div></sc-if></div></sc-if>
+<sc-if value="{{ah.cfDoneOn}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:14px"><div style="font-size:14px;color:#1F1E1B;line-height:1.55">{{ah.cfRes}}</div><sc-if value="{{ah.cfItOn}}" hint-placeholder-val="{{ false }}"><div data-ascf-items="1" style="display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto"><sc-for list="{{ah.cfIt}}" as="i" hint-placeholder-count="3"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;line-height:1.5"><span style="min-width:0;color:#1F1E1B">{{i.name}}<sc-if value="{{i.whyOn}}" hint-placeholder-val="{{ false }}"><span style="color:#9B2C20"> — {{i.why}}</span></sc-if><sc-if value="{{i.resOn}}" hint-placeholder-val="{{ false }}"><span style="color:#6B6962"> — {{i.res}}</span></sc-if></span><span style="flex:none;padding:0 8px;height:22px;display:inline-flex;align-items:center;border-radius:4px;font-size:12px;font-weight:600;background:{{i.bg}};color:{{i.ink}}">{{i.st}}</span></div></sc-for></div></sc-if><sc-if value="{{ah.cfFailOn}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:2px"><sc-for list="{{ah.cfFail}}" as="f" hint-placeholder-count="2"><div style="font-size:13px;color:#9B2C20;line-height:1.5">{{f.t}}</div></sc-for></div></sc-if><sc-if value="{{ah.cfBtnOn}}" hint-placeholder-val="{{ true }}"><div style="display:flex;justify-content:flex-end;gap:8px"><sc-if value="{{ah.cfRetryOn}}" hint-placeholder-val="{{ false }}"><button type="button" data-ascf-retry="1" onClick="{{ah.cfRetry}}" style="height:36px;padding:0 16px;border-radius:8px;border:1px solid #CFCCC5;background:#FFFFFF;color:#2E2D29;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer">{{ah.cfRetryT}}</button></sc-if><button type="button" onClick="{{ah.cfClose}}" style="height:36px;padding:0 18px;border-radius:8px;border:1px solid {{accent}};background:{{accent}};color:#FFFFFF;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer">닫기</button></div></sc-if></div></sc-if>
 </div></div></sc-if>
 <!-- ▲부품:confirm-box -->
 <sc-if value="{{wzMiniOn}}" hint-placeholder-val="{{ false }}"><button type="button" data-wz-mini="1" onClick="{{wzShow}}" aria-label="{{wzMiniL}}" style="position:fixed;right:24px;bottom:24px;z-index:150;height:40px;padding:0 16px;border:0;border-radius:4px;background:#1F1E1B;color:#FFFFFF;font-size:13px;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(31,30,27,0.2)"><span style="width:60px;height:4px;border-radius:2px;background:rgba(255,255,255,0.2);overflow:hidden;display:block"><span style="display:block;height:100%;width:{{wzPct}}%;background:#FFFFFF"></span></span>{{wzMiniT}}</button></sc-if>
@@ -2642,8 +2642,8 @@ class Component extends DCLogic {
         bodyT: to.length > 1 ? '보낼 내용 (첫 건 미리보기 · 학부모에게 보이는 그대로)' : '보낼 내용 (학부모에게 보이는 그대로)', body: s.body != null && s.body !== '' ? s.body : ((to[0] || {}).body || ''), okT: SEND.length > 1 ? SEND.length + '건 발송' : '발송', test,
         warn: over > 0 ? '한 번에 ' + LIM + '건까지 발송합니다. 나머지 ' + over + '건은 이 단추를 한 번 더 눌러 발송하세요.' : '',
         warnList: WL, okAlt: ALT,
-        items: SEND.map((x) => ({ key: srcOf(x) + '|' + x.name, name: x.name, x })),
-        each: (it, ctx) => (s.sendOne ? s.sendOne(it.x, ctx) : it.x.tel ? { ok: true, res: test ? '시험 · 발송하지 않음' : '' } : { ok: false, why: '연락처 없음' }),   /* 시험 모드(기본): 실제로 안 보냄 — 연락처 없으면 그 건만 실패. 실제 연결은 sendOne(받는 사람) => { ok, why } 로 */
+        items: SEND.map((x) => ({ key: srcOf(x) + '|' + x.name, name: x.name, x })).concat(s.skipRows ? to.filter((x) => x.block).map((x) => ({ key: srcOf(x) + '|' + x.name, name: x.name, x, skipWhy: x.block })) : []),   /* skipRows(흐름 12): 막은 건도 결과 줄에 '건너뜀 · 사유'로 보임(기본은 줄에 안 넣음) */
+        each: (it, ctx) => (it.skipWhy ? { skip: true, why: it.skipWhy } : s.sendOne ? s.sendOne(it.x, ctx) : it.x.tel ? { ok: true, res: test ? '시험 · 발송하지 않음' : '' } : { ok: false, why: '연락처 없음' }),   /* 시험 모드(기본): 실제로 안 보냄 — 연락처 없으면 그 건만 실패. 실제 연결은 sendOne(받는 사람) => { ok, why } 로 */
         done: (res, okIt, ctx) => { this.sendLogAdd(okIt.map((it) => ({ at: T, kind: s.kind, to: it.name, source: srcOf(it.x), state: '발송 완료', test, by: (ctx && ctx.by) || '', req: (ctx && ctx.req) || '' }))); if (s.onSent) s.onSent(Object.assign({}, res, { sent: okIt.map((it) => it.x) })); } } };
   }
   // 보조창 머리 상태 배지: 제목 + 간격 + 배지 전체가 한 줄에 들어가면 전체, 아니면 원(점)만 — 중간 크기 없음(대표 261210)
@@ -2853,15 +2853,16 @@ class Component extends DCLogic {
   toneDanger() { return { ink: '#B4231F', line: '#E8B4AC', bg: '#FFF6F4' }; }   /* 위험(삭제 · 되돌릴 수 없음) 색 한 원본 — 확인 창 okTone · 단추 줄 tone · 표 칸 acts tone:'danger'가 같이 씀(대표 작업 261213 ④) */
   cfmAcc() { return (this.props && this.props.accent) || '#2F4FA8'; }   /* 확인 창 · 단추 줄 주 단추 = 화면 강조색(엔진 accent와 같은 원본 props.accent, 대표 작업 261213) */
   cfmApply(v) { v.ah = Object.assign({}, v.ah, this.cfmOpenVals() || { cfOn: false }); if (v.fdInM == null) v.fdInM = this.fieldInCss('M'); if (v.accent == null) v.accent = this.cfmAcc(); if (typeof window !== 'undefined' && window.addEventListener && !this._cfmEsc) { this._cfmEsc = (e) => { if (e.key === 'Escape' && this.state.cf && this.state.cf.pk === '__open' && this.state.cf.step !== 'run') { e.stopPropagation(); this.setState({ cf: null }); } }; window.addEventListener('keydown', this._cfmEsc); } return v; }   /* Full 바탕 화면용: 확인 창 값 + Esc 닫기(공용 표는 엔진 Esc 규칙 5-9가 맡음) */
+  //   (흐름 12 · 261213) each가 { skip: true, why } 를 돌려주면 그 줄은 '건너뜀'(성공도 실패도 아님 · R.skip) · failW = 실패 줄 글('오류') · failWarn = 실패를 빨강 대신 주황으로 · sumT(R) = 결과 줄 위 요약 한 줄 · retryT = 다시 보내기 단추 글(글 또는 (실패 수)=>글, 기본 '실패만 다시 발송') — 모두 선택(없으면 예전 그대로)
   asRun(C, pk, id, keys, prev) {
     const prog = C.items.map((it) => { const p = (prev || []).find((q) => q.key === it.key); return { key: it.key, name: it.name, s: keys.includes(it.key) ? '남음' : p ? p.s : '남음', why: keys.includes(it.key) ? '' : p ? p.why || '' : '', res: keys.includes(it.key) ? '' : p ? p.res || '' : '' }; }), todo = C.items.filter((it) => keys.includes(it.key)), okIt = [];
     const put = (step, res) => { if (!this.state.cf || this.state.cf.pk !== pk) return; this.setState({ cf: { pk, id, step, prog: prog.map((p) => Object.assign({}, p)), res, req: ctx.req } }); };
     const ctx = { req: (this.state.cf && this.state.cf.req) || ('rq-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10)), by: (() => { try { return window.hadaRole ? window.hadaRole.role() : ((localStorage.getItem('hada-v3-role') || '').trim() || '원장'); } catch (e) { return '원장'; } })() };   /* 누른 사람 · 요청 번호(한 확인 창에서 한 번 — 재발송·실패만 다시도 같은 번호, 서버가 중복을 걸러내는 열쇠) */
     let i = 0; put('run');
     const tick = () => {
-      if (i >= todo.length) { const R = { ok: prog.filter((p) => p.s === '발송 완료').length, fail: prog.filter((p) => p.s === '실패').map((p) => ({ who: p.name, why: p.why })) }; try { if (C.done) C.done(R, okIt, ctx); } catch (x) { /* 부른 쪽 오류는 결과를 막지 않음 */ } put('done', R); return; }
+      if (i >= todo.length) { const R = { ok: prog.filter((p) => p.s === '발송 완료').length, skip: prog.filter((p) => p.s === '건너뜀').length, fail: prog.filter((p) => p.s === '실패').map((p) => ({ who: p.name, why: p.why })) }; try { if (C.done) C.done(R, okIt, ctx); } catch (x) { /* 부른 쪽 오류는 결과를 막지 않음 */ } put('done', R); return; }
       const it = todo[i++], p = prog.find((q) => q.key === it.key); p.s = '발송 중'; put('run');
-      setTimeout(() => { let z; try { z = C.each(it, ctx) || { ok: true }; } catch (x) { z = { ok: false, why: String((x && x.message) || x) }; } p.s = z.ok === false ? '실패' : '발송 완료'; p.why = z.ok === false ? z.why || '' : ''; p.res = z.ok === false ? '' : z.res || ''; if (p.s === '발송 완료') okIt.push(it); put('run'); setTimeout(tick, 60); }, 90);
+      setTimeout(() => { let z; try { z = C.each(it, ctx) || { ok: true }; } catch (x) { z = { ok: false, why: String((x && x.message) || x) }; } p.s = z.skip ? '건너뜀' : z.ok === false ? '실패' : '발송 완료'; p.why = z.skip || z.ok === false ? z.why || '' : ''; p.res = z.ok === false ? '' : z.res || ''; if (p.s === '발송 완료') okIt.push(it); put('run'); setTimeout(tick, 60); }, 90);
     };
     tick();
   }
@@ -2882,13 +2883,13 @@ class Component extends DCLogic {
         cfWhoOn: who.length > 0, cfWhoT: C.whoT || '', cfWho: who.length > 5 ? who.slice(0, 5).join(', ') + ' 외 ' + (who.length - 5) + '명' : who.join(', '),
         cfBodyOn: C.body != null && C.body !== '', cfBodyT: C.bodyT || '내용', cfBody: C.body || '', cfLnOn: ln.length > 0, cfLnT: C.lnT || '이 일이 일으키는 것', cfLn: ln.map((l) => ({ t: l.t, s: l.s || '', sOn: !!l.s, dot: l.dot || '#8DABE8' })),
         cfWarnOn: !!C.warn, cfWarn: C.warn || '', cfWlOn: !!(C.warnList && C.warnList.length), cfWlT: '확인할 ' + ((C.warnList || []).length) + '건', cfWl: (C.warnList || []).map((w) => ({ who: w.who, why: w.why })), cfAltOn: cf.step === 'ask' && !!(C.okAlt && C.okAlt.items && C.okAlt.items.length), cfAltT: C.okAlt ? C.okAlt.t : '', cfAlt: (e) => { stop(e); if (offW || !C.okAlt) return; this.asRun(Object.assign({}, C, { items: C.okAlt.items }), pk, cf.id, C.okAlt.items.map((it) => it.key), null); }, cfTestOn: !!C.test, cfOkT: C.okT || '확인', cfCancelT: C.cancelT || '취소', cfXOn: cf.step === 'ask' && XT.length > 0, cfX: XT.map((x) => ({ t: x.t, pick: (e) => { stop(e); this.setState({ cf: null }); if (x.go) x.go(); } })), /* extra = [{ t, go }] 보조 단추(취소 왼쪽 — 누르면 창을 닫고 go) · cancelT = 취소 단추 글 · okTone:'danger' = 확인 단추 빨강 · okClose:true = 확인 뒤 결과 화면 없이 닫음(이동 · 알림만 하는 창) */ cfOkDis: offW ? 'true' : 'false', cfOkBg: offW ? '#F2F1EE' : C.okTone === 'danger' ? this.toneDanger().ink : this.cfmAcc(), cfOkBd: offW ? '#E3E1DC' : C.okTone === 'danger' ? this.toneDanger().ink : this.cfmAcc(), cfOkInk: offW ? '#9A978F' : '#FFFFFF', cfOkCur: offW ? 'not-allowed' : 'pointer', cfOffOn: !!offW, cfOff: offW,
-        cfIt: (cf.prog || []).map((p) => ({ res: p.res || '', resOn: !!p.res && p.s === '발송 완료', name: p.name, st: p.s === '발송 완료' && C.doneW ? C.doneW : p.s === '발송 중' && C.runW ? C.runW : p.s, why: p.why || '', whyOn: !!p.why, bg: p.s === '발송 완료' ? '#DDF1E3' : p.s === '실패' ? '#FBE3E0' : p.s === '발송 중' ? '#E1EAFB' : '#EFEEEB', ink: p.s === '발송 완료' ? '#1E6B3A' : p.s === '실패' ? '#9B2C20' : p.s === '발송 중' ? '#2349A3' : '#6B6962' })), cfItOn: !!(cf.prog && cf.prog.length),
-        cfBtnOn: cf.step !== 'run', cfRetryOn: cf.step === 'done' && !!C.each && !!(cf.prog || []).some((p) => p.s === '실패'),
+        cfIt: (cf.prog || []).map((p) => ({ res: p.res || '', resOn: !!p.res && p.s === '발송 완료', name: p.name, st: p.s === '발송 완료' && C.doneW ? C.doneW : p.s === '발송 중' && C.runW ? C.runW : p.s === '실패' && C.failW ? C.failW : p.s, why: p.why || '', whyOn: !!p.why, bg: p.s === '발송 완료' ? '#DDF1E3' : p.s === '실패' ? (C.failWarn ? '#FADEC9' : '#FBE3E0') : p.s === '발송 중' ? '#E1EAFB' : '#EFEEEB', ink: p.s === '발송 완료' ? '#1E6B3A' : p.s === '실패' ? (C.failWarn ? '#8A4A0B' : '#9B2C20') : p.s === '발송 중' ? '#2349A3' : '#6B6962' })), cfItOn: !!(cf.prog && cf.prog.length),
+        cfRetryT: typeof C.retryT === 'function' ? String(C.retryT((cf.prog || []).filter((p) => p.s === '실패').length)) : (C.retryT || '실패만 다시 발송'), cfBtnOn: cf.step !== 'run', cfRetryOn: cf.step === 'done' && !!C.each && !!(cf.prog || []).some((p) => p.s === '실패'),
         cfRetry: (e) => { stop(e); this.asRun(C, pk, cf.id, (cf.prog || []).filter((p) => p.s === '실패').map((p) => p.key), cf.prog); },
         cfOk: (e) => { stop(e); if (offW) return; if (C.items && C.each) { this.asRun(C, pk, cf.id, C.items.map((it) => it.key), null); return; } let z; try { z = C.ok ? C.ok(vals) : null; } catch (x) { z = { ok: 0, fail: [{ who: '', why: String((x && x.message) || x) }] }; } const R = z && typeof z === 'object' ? z : { ok: who.length || 1, fail: [] };
           if (C.okClose && !(R.fail && R.fail.length)) { this.setState({ cf: null }); return; }
           this.setState({ cf: { pk, id: cf.id, step: 'done', res: R } }); },
-        cfRes: cf.step === 'done' && cf.res && !cf.prog && typeof C.resultT === 'function' ? String(C.resultT(cf.res)) : cf.step === 'run' ? (C.runW || '발송 중') + ' ' + (cf.prog || []).filter((p) => p.s === '발송 완료' || p.s === '실패').length + ' / ' + (cf.prog || []).length : cf.res ? (cf.prog ? (C.doneW || '발송 완료') + ' ' : '성공 ') + (cf.res.ok || 0) + (cf.res.fail && cf.res.fail.length ? ' · 실패 ' + cf.res.fail.length : '') : '', cfFailOn: !cf.prog && !!(cf.res && cf.res.fail && cf.res.fail.length), cfFail: cf.res && cf.res.fail ? cf.res.fail.map((f) => ({ t: (f.who ? f.who + ' — ' : '') + (f.why || '') })) : [] }); }
+        cfRes: cf.step === 'done' && cf.res && cf.prog && typeof C.sumT === 'function' ? String(C.sumT(cf.res)) : cf.step === 'done' && cf.res && !cf.prog && typeof C.resultT === 'function' ? String(C.resultT(cf.res)) : cf.step === 'run' ? (C.runW || '발송 중') + ' ' + (cf.prog || []).filter((p) => p.s === '발송 완료' || p.s === '실패' || p.s === '건너뜀').length + ' / ' + (cf.prog || []).length : cf.res ? (cf.prog ? (C.doneW || '발송 완료') + ' ' : '성공 ') + (cf.res.ok || 0) + (cf.res.fail && cf.res.fail.length ? ' · 실패 ' + cf.res.fail.length : '') : '', cfFailOn: !cf.prog && !!(cf.res && cf.res.fail && cf.res.fail.length), cfFail: cf.res && cf.res.fail ? cf.res.fail.map((f) => ({ t: (f.who ? f.who + ' — ' : '') + (f.why || '') })) : [] }); }
     return out;
   }
   // ●확인창
@@ -4841,7 +4842,9 @@ class Component extends DCLogic {
   // CSV 파일 바이트 → 글: UTF-8이 아니면 한글 엑셀 기본(EUC-KR)으로 읽고 맨 앞 BOM은 뗌
   xlText(buf) { let s; try { s = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { s = new TextDecoder('euc-kr').decode(buf); } return s.replace(/^﻿/, ''); }
   // 구분 글자 d(기본 ',')로 나눈 줄 배열 — 큰따옴표 안 줄바꿈 · "" 처리
-  xlCsv(s, d) { const D = d || ',', R = []; let row = [], f = '', q = false; for (let i = 0; i < s.length; i++) { const ch = s[i]; if (q) { if (ch === '"') { if (s[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; } else if (ch === '"') q = true; else if (ch === D) { row.push(f); f = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && s[i + 1] === '\n') i++; row.push(f); R.push(row); row = []; f = ''; } else f += ch; } if (f !== '' || row.length) { row.push(f); R.push(row); } return R; }
+  xlCsv(s, d) { const D = d || ',', R = []; let row = [], f = '', q = false, qAt = 0; for (let i = 0; i < s.length; i++) { const ch = s[i]; if (q) { if (ch === '"') { if (s[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; } else if (ch === '"') { q = true; qAt = i; } else if (ch === D) { row.push(f); f = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && s[i + 1] === '\n') i++; row.push(f); R.push(row); row = []; f = ''; } else f += ch; } if (f !== '' || row.length) { row.push(f); R.push(row); }
+    if (q) { const line = s.slice(0, qAt).split(/\r\n|\r|\n/).length; Object.defineProperty(R, 'warn', { value: [{ line, msg: '닫히지 않은 따옴표(' + line + '째 줄) — 그 뒤 글이 한 칸으로 읽혔을 수 있어요. 읽기는 그대로 했습니다' }], enumerable: false }); }   /* 경고만(읽기는 그대로): rows.warn = [{ line, msg }] — 열거되지 않는 칸이라 줄 배열 비교 · 복사에 안 섞임 */
+    return R; }
   // 붙여넣은 글 · CSV 글 → 줄: 첫 줄에서 탭 · 세미콜론 · 쉼표 중 가장 많은 것으로 나눔(엑셀에서 복사 = 탭)
   xlTable(text) { const s = String(text == null ? '' : text).replace(/^﻿/, ''), first = s.split(/\r?\n/)[0] || '', n = (c) => first.split(c).length - 1, d = n('\t') ? '\t' : (n(';') > n(',') ? ';' : ','); return this.xlCsv(s, d); }
   // 줄 → { head(첫 줄), body(나머지) } — 완전히 빈 줄은 빼고, 몸통은 머리 칸 수에 맞춰 글로 다듬음
@@ -4918,7 +4921,7 @@ class Component extends DCLogic {
   }
   // 파일 하나 읽기(브라우저 File) → [{ name, rows }]: .csv · .txt = 글, .xlsx = 압축 풀기. 못 읽으면 Error('type' | 'zip' | …)
   async xlFile(f) { const nm = f.name || '파일', ext = (nm.split('.').pop() || '').toLowerCase(), buf = new Uint8Array(await f.arrayBuffer());
-    if (ext === 'csv' || ext === 'txt' || ext === 'tsv') return [{ name: nm, rows: this.xlTable(this.xlText(buf)) }];
+    if (ext === 'csv' || ext === 'txt' || ext === 'tsv') { const rows = this.xlTable(this.xlText(buf)); return [{ name: nm, rows, warn: rows.warn || [] }]; }
     if (ext === 'xlsx' && buf[0] === 0x50 && buf[1] === 0x4B) return this.xlRead(buf); throw new Error('type'); }
   // 내려받기(브라우저 전용) — data = 글 또는 바이트
   xlSave(name, data, mime) { if (typeof document === 'undefined') return; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: mime || 'application/octet-stream' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
@@ -4943,7 +4946,7 @@ class Component extends DCLogic {
     if (G.body.length > mx) { this.bulkSet(Object.assign(base, { st: 'err', err: 'many', n: G.body.length })); return; }
     let mem = {}; try { mem = JSON.parse(localStorage.getItem(this.bulkMemKey()) || '{}') || {}; } catch (e) { mem = {}; }
     const m = this.xlAuto(G.head, D.cols, mem);
-    this.bulkSet(Object.assign(base, { st: 'ok', err: '', head: G.head, body: G.body, map: m.map, how: m.how, edits: {}, rm: {}, dupAdd: {}, only: false }));
+    this.bulkSet(Object.assign(base, { st: 'ok', err: '', warn: (sheets[si] && (sheets[si].warn || (sheets[si].rows && sheets[si].rows.warn))) || [], head: G.head, body: G.body, map: m.map, how: m.how, edits: {}, rm: {}, dupAdd: {}, only: false }));
   }
   bulkMemKey() { return 'hada-v3-bulkmap-' + ((this.bulkD() || {}).id || 'x'); }
   bulkMemSave(b) { try { const k = this.bulkMemKey(), mem = JSON.parse(localStorage.getItem(k) || '{}') || {}; b.head.forEach((h, c) => { const z = this.xlNz(h); if (z) mem[z] = b.map[c] || ''; }); localStorage.setItem(k, JSON.stringify(mem)); } catch (e) {} }
@@ -4978,7 +4981,7 @@ class Component extends DCLogic {
       M.drop = { t: '엑셀(.xlsx)·CSV 파일을 여기에 끌어 놓거나', busy: s === 'reading' ? b.fname + ' 읽는 중…' : '', file: s === 'ok' ? b.fname : '', ok: s === 'ok' ? b.body.length + U + ' · 열 ' + b.head.length + '개' : '', err: s === 'err' ? E[b.err] || E.read : '',
         sheets: SH.map((x, j) => ({ t: x.name, on: j === b.si, pick: () => this.bulkLoad(SH, j, b.fname) })), accept: '.xlsx,.csv', onFile: (f) => this.bulkFile(f),
         tpl: { t: '처음이면 양식을 받아 채워 주세요 — 열: ' + D.cols.map((c) => c.t).join(' · '), b: '양식 다운로드 (.xlsx)', go: () => this.bulkTpl() },
-        note: '엑셀에서 칸을 복사해 이 창에서 Ctrl+V로 붙여넣어도 됩니다. 파일은 이 브라우저에서만 읽고, "추가"를 누르기 전에는 아무것도 저장되지 않습니다.' };
+        note: (s === 'ok' && b.warn && b.warn.length ? b.warn.map((w) => w.msg).join(' · ') + ' — ' : '') + '엑셀에서 칸을 복사해 이 창에서 Ctrl+V로 붙여넣어도 됩니다. 파일은 이 브라우저에서만 읽고, "추가"를 누르기 전에는 아무것도 저장되지 않습니다.' };
       M.foot = { t: '받는 파일 .xlsx · .csv · 붙여넣기 · ' + mx + U + '까지 · 첫 줄은 열 이름' };
       M.btns = [{ t: '다음', off: s === 'ok' ? '' : '파일을 먼저 올려 주세요', go: () => { const x = this.bulkW(); if (x && x.st === 'ok') this.bulkSet({ step: 2 }); } }];
       return M;
@@ -5179,6 +5182,91 @@ class Component extends DCLogic {
   rgGroup(L, G) { if (!G) return L; const D = typeof G === 'string' || typeof G === 'function' ? { by: G } : G, by = typeof D.by === 'function' ? D.by : (r) => r[D.by];
     return this.groupRows(L, { by: by, t: D.t, line: D.line, make: (rs, k) => { const m = typeof D.make === 'function' ? D.make(rs, k) : Object.assign({}, rs[0]); if (D.count) m[D.count] = rs.length; return m; } }); }
   // ●읽기묶음
+  // ○공용창
+  // ── 공용 창 묶음 나머지 넷(C-P51 · 기획 '차례 4' · 대표 261213): 상담 잡기 · 수강등록 · 보강 잡기 · 발송 확인 — 확인 창(confirm-lib asBtns · openConfirm) 선언을 만드는 부품 ──
+  //   창 틀 = 확인 창 그대로(입력 칸 fields → 오른쪽 '이 일이 일으키는 것' lines → 경고 warn → 단추). 이 파일은 '선언 만들기'만: 저장 · 읽기는 부르는 쪽이 콜백으로 넘김(localStorage · 화면 상태를 직접 읽지 않음).
+  //   명세 칸(spec-keys 등록): consultWin · enrollWin · makeupWin · sendCheckWin — 값 = 아래 각 메서드의 옵션 한 덩이. 화면은 this.winOpen('enroll', { nm: '예시 학생' })처럼 명세 값 + 그때그때 값을 합쳐 엶.
+  //   메서드: winOpen(종류, 그때 값) · winConsult(o) · winEnroll(o) · winMakeup(o) · winSendCheck(o) · winLines(…). 앞 셋은 (입력 값) => 선언(입력 값이 바뀔 때마다 줄 · 경고 · 막기가 다시 계산됨), winSendCheck은 선언 객체.
+  //   '엔진 큰 일'(이 부품이 안 하는 것): 서버에 쓰기(수강 줄 · 상담 줄 · 보강 수업 · 알림톡 발송 호출) — 콜백 save · ok · sendOne 안에서 메뉴가 함. 메뉴 블록의 손글 선언을 이 부품으로 옮기는 일도 메뉴 몫.
+  //   색 점: 초록 #2F8F5B(생김) · 파랑 #8DABE8(참고) · 빨강 #D8483A(막힘 · 겹침) · 노랑 #C9A21A(주의) — 기존 확인 창 선언과 같은 값(새 hex 없음).
+  winP2(x) { return String(x).padStart(2, '0'); }
+  winMD(s) { return String(s || '').slice(5, 10).replace('-', '/'); }
+  winLine(t, tone, s) { const D = { make: '#2F8F5B', ref: '#8DABE8', bad: '#D8483A', warn: '#C9A21A' }; const o = { t, dot: D[tone] || D.ref }; if (s) o.s = s; return o; }
+  // 명세 값 + 그때 값을 합쳐 창을 엶: kind = 'consult' | 'enroll' | 'makeup' | 'sendCheck'. 명세에 그 칸이 없으면 그때 값만 씀.
+  winOpen(kind, ctx) {
+    const K = { consult: 'consultWin', enroll: 'enrollWin', makeup: 'makeupWin', sendCheck: 'sendCheckWin' }[kind]; if (!K) return;
+    const o = Object.assign({}, (this.SPEC && this.SPEC()[K]) || {}, ctx || {});
+    const M = { consult: 'winConsult', enroll: 'winEnroll', makeup: 'winMakeup', sendCheck: 'winSendCheck' }[kind], d = this[M](o);
+    if (typeof this.openConfirm === 'function') this.openConfirm(d, d && d.title ? undefined : o.title);
+  }
+  // 상담 잡기 — 일시 한 칸. o = { nm(학생 이름), kd('전화 상담'|'방문 상담'|'오리엔테이션' …), can(참거짓: 원장 · 실장만), at0('YYYY-MM-DDTHH:MM' 처음 일시), pend?:{ step, at, st:'예정', md } (이미 잡힌 예정 상담), ok(at) => void|{ ok, fail } 저장 }
+  winConsult(o) {
+    return (v) => { const at = v.at === undefined ? o.at0 || '' : v.at, pend = o.pend || null, open = !!(pend && !String(pend.md || '').trim() && pend.st === '예정'), kd = o.kd;
+      return { title: kd + ' 잡기 · ' + o.nm, okT: '잡기', okOff: o.can === false ? '상담은 원장 · 실장만 잡습니다' : !at ? '일시를 정해 주세요' : '',
+        fields: [{ id: 'at', label: '일시', kind: 'datetime', v: at }], lnT: '이 일이 일으키는 것',
+        lines: [this.winLine(o.nm + ' 학생에 ' + kd + ' 예정 한 건이 생깁니다', 'make', String(at).replace('T', ' ').replace(/-/g, '.')), this.winLine('학생 상태는 그대로(상담 단계만 ' + kd + '으로)', 'ref')].concat(open ? [this.winLine('이미 잡힌 ' + (pend.step === '수강 예정' ? '오리엔테이션' : pend.step) + ' 예정(' + this.winMD(pend.at) + ')이 있습니다 — 기록 전', 'warn')] : []),
+        warn: open ? '이미 잡힌 상담이 있습니다 — 그래도 새로 잡을 수 있습니다' : '', resultT: o.nm + ' · ' + kd + ' 잡았습니다',
+        ok: () => { const z = o.ok ? o.ok(at) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
+  }
+  // 수강등록 — 학생 고정 · 클래스 · 수강 시작일 · 수강 시간. o = { nm, today('YYYY-MM-DD'), can,
+  //   classes:[{ k, t }](고를 수 있는 클래스), slots(k) => [{ k, day, s, e, room? }](그 클래스 시간표), cap(k) => { n(지금 수강 수), cap(정원 · 0이면 없음) },
+  //   mine:[{ k, name, slots:[{ day, s, e }] }](이 학생이 지금 다니는 수업 — 겹침 계산), save({ cls, day, full(대기), sel(고른 시간 k 배열), all(시간표 전체인지) }) => void|{ ok, fail } }
+  winEnroll(o) {
+    const up = (x) => String(x || '').replace(/[-\/]/g, '.'), hm = (t) => String(t || '').slice(0, 5), nmOf = (k) => (o.classes.find((c) => c.k === k) || { t: k }).t;
+    return (v) => { const CL = o.classes || [], cls = v.cls === undefined ? (CL[0] ? CL[0].k : '') : v.cls, cp = cls ? (o.cap ? o.cap(cls) : { n: 0, cap: 0 }) : { n: 0, cap: 0 }, full = !!(cp.cap && cp.n >= cp.cap), day = v.day === undefined ? o.today : v.day,
+        sl = cls ? (o.slots ? o.slots(cls) : []) : [], allK = sl.map((x) => x.k), pickK = v.slots === undefined ? allK : String(v.slots).split(',').filter((k) => allK.includes(k)), sel = sl.filter((x) => pickK.includes(x.k)),
+        lab = (x) => (x.day || '') + ' ' + hm(x.s) + '–' + hm(x.e) + (x.room ? ' · ' + x.room : ''), busy = cls ? (o.mine || []).find((b) => b.k === cls) : null, clash = [];
+      (o.mine || []).filter((b) => b.k !== cls).forEach((b) => (b.slots || []).forEach((y) => sel.forEach((x) => { if (y.day === x.day && hm(x.s) < hm(y.e) && hm(y.s) < hm(x.e)) clash.push(x.day + ' ' + hm(x.s) + '–' + hm(x.e) + ' · 지금 다니는 ' + b.name + ' ' + hm(y.s) + '–' + hm(y.e) + '와 겹침'); })));
+      const lines = [this.winLine(cls ? (full ? '정원이 찼습니다(' + cp.n + '/' + cp.cap + '명) — 대기로 저장, 자리가 나면 수강 시작' : '정원 ' + cp.n + ' → ' + (cp.n + 1) + (cp.cap ? ' / ' + cp.cap + '명' : '명')) : '클래스를 고르면 정원이 보입니다', full ? 'bad' : 'make')]
+        .concat(sel.length ? sel.map((x) => this.winLine(lab(x), 'ref', '이 클래스 시간표')) : (cls ? [this.winLine('이 클래스에는 아직 시간표가 없습니다', 'warn')] : [])).concat(clash.map((t) => this.winLine(t, 'bad')))
+        .concat([this.winLine(full ? '수강 시작일 비움 · 대기' : up(day || o.today) + '부터 수강 중', 'ref')]);
+      return { title: '수강등록 · ' + o.nm, okT: full ? '대기로 저장' : '등록',
+        okOff: o.can === false ? '새 수강은 원장 · 실장만 등록합니다' : !cls ? '클래스를 골라 주세요' : busy ? o.nm + '은(는) 이미 ' + nmOf(cls) + '을(를) 수강 중입니다' : sl.length > 1 && !sel.length ? '수강 시간을 하나 이상 골라 주세요' : !full && !day ? '수강 시작일을 정해 주세요' : '',
+        fields: [{ id: 'cls', label: '클래스', kind: 'sel', v: cls, opts: CL.map((c) => ({ v: c.k, t: c.t })) }, { id: 'day', label: '수강 시작일', kind: 'date', pair: 'pair-start → 수강 종료일', src: 'input', v: day }].concat(sl.length > 1 ? [{ id: 'slots', label: '수강 시간(기본 전체)', kind: 'multi', v: pickK.join(','), opts: sl.map((x) => ({ v: x.k, t: lab(x) })) }] : []),
+        lnT: '이 일이 일으키는 것', lines, warn: clash.length ? '시간이 겹치는 수업이 있습니다 — 그래도 등록할 수 있습니다' : '', resultT: o.nm + ' · ' + (full ? '대기로 저장했습니다' : '수강등록했습니다'),
+        ok: () => { const z = o.save ? o.save({ cls, day: full ? '' : day, full, sel: sel.map((x) => x.k), all: !(sl.length > 1 && sel.length < sl.length) }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
+  }
+  // 보강 잡기 — 기존 보강 수업 고르기 또는 새 보강 수업(날짜 · 시작 · 끝 · 강의실). o = { need:{ n(학생), cls, when(결석 날) }|null(없으면 '이미 배정됐거나 없는 줄'), today, tomorrow('YYYY-MM-DD'), can,
+  //   slots:[{ k, date, s0, e0, n(명단), who?, room? }](같은 반에 이미 잡힌 보강 수업), rooms:['강의실 이름'], save({ ex(고른 기존 수업|null), date, s0, e0, room }) => void|{ ok, fail } }
+  winMakeup(o) {
+    return (v) => { const N = o.need || null, SL = o.slots || [], pick = v.slot === undefined ? '' : v.slot, ex = SL.find((x) => x.k === pick) || null, isNew = !ex, rooms = o.rooms || [],
+        date = ex ? ex.date : (v.date === undefined ? o.tomorrow : v.date), s0 = ex ? ex.s0 : (v.s0 === undefined ? '16:00' : v.s0), e0 = ex ? ex.e0 : (v.e0 === undefined ? '17:30' : v.e0), room = ex ? ex.room || '' : (v.room || ''), past = !!date && date < o.today;
+      const lines = [this.winLine(ex ? '기존 보강 수업에 배정 · 명단 ' + ex.n + ' → ' + (ex.n + 1) + '명' : '새 보강 수업 추가 · 명단 0 → 1명', 'make'), this.winLine((date ? this.winMD(date) : '날짜 없음') + ' ' + s0 + '–' + e0 + (room ? ' · ' + room : ''), 'ref')]
+        .concat(past ? [this.winLine('지난 날짜입니다 — 배정하면 바로 「완료」으로 가서 이 표의 배정 전 · 배정됨에서 사라집니다', 'bad')] : [])
+        .concat([this.winLine('결석 줄은 「배정됨」으로 바뀜', 'ref', '학부모 보강 안내는 담당자가 직접 보냅니다(자동 발송 없음)')]);
+      return { title: '보강 잡기', whoT: '보강이 필요한 학생', who: N ? [N.n + ' · ' + N.cls + ' ' + N.when + ' 결석'] : [], okT: '배정', doneW: '완료', runW: '처리 중',
+        okOff: !N ? '이미 배정됐거나 없는 줄입니다' : o.can === false ? '보강을 잡는 일은 원장·실장만 합니다' : isNew && (!date || !s0 || !e0) ? '날짜와 시간을 정해 주세요' : isNew && e0 <= s0 ? '끝나는 시각이 시작보다 늦어야 합니다' : '',
+        fields: [{ id: 'slot', label: '보강 수업', kind: 'sel', v: pick, opts: [{ v: '', t: '새 보강 수업 추가' }].concat(SL.map((x) => ({ v: x.k, t: this.winMD(x.date) + ' ' + x.s0 + '–' + x.e0 + ' · ' + x.n + '명' }))) }]
+          .concat(isNew ? [{ id: 'date', label: '날짜', kind: 'date', v: date }, { id: 's0', label: '시작', kind: 'time', v: s0 }, { id: 'e0', label: '끝', kind: 'time', v: e0 }].concat(rooms.length ? [{ id: 'room', label: '강의실', kind: 'sel', v: room, opts: [{ v: '', t: '정하지 않음' }].concat(rooms.map((n) => ({ v: n, t: n }))) }] : []) : []),
+        lnT: '이 일이 일으키는 것', lines, warn: past ? '지난 날짜에도 배정할 수 있습니다(막지 않음)' : '', resultT: (N ? N.n : '') + ' 보강을 ' + this.winMD(date) + ' ' + s0 + '에 배정했습니다',
+        ok: () => { if (!N) return { ok: 0, fail: ['이미 배정됐거나 없는 줄입니다'] }; const z = o.save ? o.save({ ex, date, s0, e0, room }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
+  }
+  // 발송 확인 — 받는 사람 목록 · 보낼 내용 · 경고 줄(연락처 없음 · 한마디 없음 · 이미 발송 · 막음) · 차례 발송 · 결과. 알림톡 단추(asSendBtn)가 만드는 확인 창 선언을 그대로 돌려줌 — 입력 값 = asSendBtn(s)의 s:
+  //   o = { kind('알림톡 종류 글'), to:[{ name, tel?, body?, source?, warn?(부르는 쪽 경고 글), block?(막음 사유) }], body?(공통 글), source?, max?(한 번에 최대 · 기본 50), enabled?(false면 막음), test?(기본 true = 실제로 안 보냄), label?, off?(막는 사유 글),
+  //         sendOne?(받는 사람) => { ok, why?, res? } 실제 발송 연결, onSent?(결과) 끝난 뒤 할 일,
+  //         by?(보내는 사람 글), role?('원장' | '실장' | '강사' | '조교'), noticeRows?([{ kind, noticeOn }] — 없는 구분 = 꺼짐), noSend?(발송 op 없는 구분 글 배열 · 기본 ['수업 일정 안내']), noKind?(true | 사유 글 — 서버 구분이 없는 안내: 단추 회색 + 사유), skipRows?(기본 true — 막은 건도 결과 줄에 '건너뜀' · 흐름 12) }
+  winSendCheck(o0) {
+    // 기획 흐름 12(261213 확정): 확인 창 한 벌 — 받는 사람 · 보낼 글 · 보냄 / 건너뜀 / 막음 세기 · 경고 줄 · 보내는 사람 · [취소 · 경고 줄 포함해 보내기 · 경고 줄 빼고 보내기] → 결과 줄 4종(발송됨 · 일부 발송 · 오류 · 건너뜀) → 오류만 다시 보내기.
+    //   서버 구분이 없는 안내(o.noKind)는 숨기지 않고 단추를 회색으로 + 사유 글(okOff). 빨강은 안 씀 — 오류는 다시 보내면 되는 주황.
+    //   회색 단추 사유 판정(기획 서버 판 74 · 화면 값 ?srv=0 — 서버 이름 noticeOn 그대로): ㉠ 조교(o.role '조교')는 서버가 거절 → '원장·실장에게 물어 주세요' ㉡ 발송 op가 아직 없는 구분(noSend 목록 · 기본 ['수업 일정 안내']) 또는 noKind → '발송 종류가 아직 없어요' ㉢ o.noticeRows = [{ kind, noticeOn }] 에서 이 구분이 없거나 noticeOn이 꺼짐 → 알림 꺼짐(원장 · 실장 · 강사만 켬 판정; 안내 링크 글은 원장에게만)
+    const noSend = o0.noSend || ['수업 일정 안내'], nr = o0.noticeRows, row = nr ? nr.find((r) => r.kind === o0.kind) : null, mgr = o0.role === '원장';
+    const why = o0.off ? o0.off : o0.role === '조교' ? '원장·실장에게 물어 주세요' : o0.noKind ? (typeof o0.noKind === 'string' ? o0.noKind : '발송 종류가 아직 없어요') : noSend.indexOf(o0.kind) >= 0 ? '발송 종류가 아직 없어요' : nr && !(row && row.noticeOn) ? (mgr ? '알림이 꺼져 있어요 — 설정 › 알림톡에서 켜세요' : '원장이 켜야 보낼 수 있어요') : '';
+    const o = Object.assign({ skipRows: true }, o0, why ? { off: why } : {}), B = this.asSendBtn(o), C = B.confirm, SEND = (C.items || []).filter((it) => !it.skipWhy), warn = (C.warnList || []).filter((w) => !/^막음/.test(w.why)).length, blocked = (o.to || []).filter((x) => x.block).length;
+    const sentBefore = (C.warnList || []).filter((w) => /이미 발송/.test(w.why)).length;
+    C.okOff = B.off || '';
+    C.okT = warn ? '경고 줄 포함해 보내기' : SEND.length > 1 ? SEND.length + '건 보내기' : '보내기';
+    if (C.okAlt) C.okAlt.t = '경고 줄 빼고 보내기 (' + C.okAlt.items.length + '건)';
+    C.retryT = (n) => '오류 ' + n + '명 다시 보내기';
+    C.doneW = '발송됨'; C.runW = '보내는 중'; C.failW = '오류'; C.failWarn = true;
+    C.sumT = (R) => '발송됨 ' + (R.ok || 0) + ' · 일부 발송 0 · 오류 ' + ((R.fail || []).length) + ' · 건너뜀 ' + (R.skip || 0);
+    C.lnT = '이 일이 일으키는 것';   /* 오른쪽 칸: 세기 · 경고 · 보내는 사람 · 이력 */
+    C.lines = [this.winLine('보냄 ' + SEND.length + ' · 건너뜀 ' + blocked + ' · 경고 ' + warn + (sentBefore ? ' (이미 보냄 ' + sentBefore + ')' : ''), SEND.length ? 'make' : 'warn', C.test ? '시험 — 실제로 보내지 않고 이력만 남김' : '한 건씩 차례로 · 같은 창에서 두 번 눌러도 요청 번호가 같아 한 번만')]
+      .concat(blocked ? [this.winLine('막음 ' + blocked + '건은 보내지 않고 결과 줄에 건너뜀으로 남김', 'warn')] : [])
+      .concat(o.by ? [this.winLine('보내는 사람 · ' + o.by, 'ref')] : [])
+      .concat([this.winLine('발송 기록에 사람별 한 줄로 남음(고정 — 수정 · 삭제 없음)', 'ref', '오류였던 사람만 새 요청 번호로 다시 보낼 수 있음')]);
+    return C;
+  }
+  // ●공용창
   /* 옵션 색 메뉴 값(표 입력창 ⋯ · 보조창 ⋯ 공용, 대표 261211) */
   optMVals(v) { const S = this.state; v.fdInM = this.fieldInCss('M'); v.fdInL = this.fieldInCss('L'); v.fdInE = this.fieldEditCss(); v.fdInC = this.fieldCellCss(); v.fdBare = this.fieldBareCss(); v.fdBox = this.fieldBoxCss(); v.chipM = this.optChipCss('M'); v.chipS = this.optChipCss('S');
     { const M = S.optM; v.optMOn = !!M && (!!S.ce || !!M.as || !!M.ol); if (v.optMOn) { const u = this.optCS()[this.optKey(M.a, M.x)], col = (this.COLS() || []).find((y) => y.name === M.a) || {}, fx = M.ol ? (M.fix ? String(M.fix) : '') : (col.cfix ? String(col.cfix) : ''), cur = M.ol && M.cur !== undefined ? M.cur : (u !== undefined && !M.ol) ? u : this.optNear((M.cc && M.cc[0]) || ((this.optCur(M.a, M.x) || [])[0]) || '#EFEEEB'); v.optMT = M.x + ' 색'; v.optMX = M.X; v.optMY = M.Y;
