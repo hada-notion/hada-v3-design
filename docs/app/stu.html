@@ -2648,11 +2648,33 @@ class Component extends DCLogic {
   }
 
   frameInit(rs, ss) {
+    this.frAccent();   /* 학원 색(설정 › 환경 설정) → 강조 변수 4개 */
     if (typeof window !== 'undefined') window.addEventListener('resize', () => this.setState({ vw: window.innerWidth }));
     try { if (typeof parent !== 'undefined' && parent !== window) parent.addEventListener('hada-online', () => this.setState({ onl: Date.now() })); } catch (e) {}
     this.state = Object.assign({ wide: true, rf: 0 }, { side: true, aside: true, none: true, chat: false, row: 0, ctab: 0, pres: false, openId: null, draft: '', added: {}, cs: 'ok', rres: {}, rexp: {}, selMsg: null, replyTo: null, showRes: false, menu: false }, { open: false, adding: false, cur: 0, tbDraft: "", extra: [] }, this.state);
     if (this.state.rs == null) this.state.rs = rs;
     if (this.state.ss == null) this.state.ss = ss;
+  }
+  /* 학원 색 스킨(261213): localStorage 'hada-v3-accent'(#RRGGBB, 메뉴 academy-color accentGet과 같은 약속)가 있으면 이 화면 :root의 --강조 · --강조-연한바탕 · --강조-누름 · --강조-위글자를 덮음.
+     값이 없거나 틀리면 덮은 것을 지워 값 파일 기본(하다 파랑, 머리 ▼값:강조)으로. 다른 탭 · 설정에서 바꾸면 storage 알림으로 바로. 입구(로그인 전)는 학원을 모르니 덮지 않음(껍데기 몫 아님).
+     계산 = tools/parts/values/skin-lib.js SKIN.make와 같은 식(사본 — 고치면 둘 다. 화면에 skin-lib이 실리면 이 사본을 지우고 window.SKIN.make를 부름) */
+  frAccent() {
+    if (typeof document === 'undefined') return; const root = document.documentElement, K = ['--강조', '--강조-연한바탕', '--강조-누름', '--강조-위글자'];
+    const apply = () => { let h = ''; try { h = localStorage.getItem('hada-v3-accent') || ''; } catch (e) { h = ''; }
+      const k = (typeof window !== 'undefined' && window.SKIN && window.SKIN.make) ? window.SKIN.make(h) : this.frSkin(h);
+      if (!k) { K.forEach((n) => root.style.removeProperty(n)); return; }
+      root.style.setProperty(K[0], k.강조); root.style.setProperty(K[1], k.연한바탕); root.style.setProperty(K[2], k.누름); root.style.setProperty(K[3], k.위글자); };
+    apply(); if (!this._accW && typeof window !== 'undefined') { this._accW = true; window.addEventListener('storage', (e) => { if (!e || e.key === 'hada-v3-accent' || e.key === null) apply(); }); }
+  }
+  frSkin(color) {   /* skin-lib.js SKIN.make 사본(강조 · 연한바탕 · 누름 · 위글자만) */
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(color || '').trim()); if (!m) return null; let c = '#' + m[1].toUpperCase();
+    const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16)), lin = (v) => { v /= 255; return v > 0.04045 ? ((v + 0.055) / 1.055) ** 2.4 : v / 12.92; };
+    const lum = (h) => { const [r, g, b] = rgb(h).map(lin); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }, con = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const lch = (h) => { const [R, G, B] = rgb(h).map(lin), f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116); const X = f((R * 0.4124 + G * 0.3576 + B * 0.1805) / 0.95047), Y = f(R * 0.2126 + G * 0.7152 + B * 0.0722), Z = f((R * 0.0193 + G * 0.1192 + B * 0.9505) / 1.08883); const a = 500 * (X - Y), b = 200 * (Y - Z); return [116 * Y - 16, Math.hypot(a, b), (Math.atan2(b, a) * 180) / Math.PI]; };
+    const toHex = (L, C, H) => { for (let cc = C; cc >= 0; cc -= 0.5) { const a = cc * Math.cos((H * Math.PI) / 180), b = cc * Math.sin((H * Math.PI) / 180), fy = (L + 16) / 116, inv = (t) => (t ** 3 > 0.008856 ? t ** 3 : (t - 16 / 116) / 7.787); const X = inv(fy + a / 500) * 0.95047, Y = inv(fy), Z = inv(fy - b / 200) * 1.08883; const v = [3.2406 * X - 1.5372 * Y - 0.4986 * Z, -0.9689 * X + 1.8758 * Y + 0.0415 * Z, 0.0557 * X - 0.204 * Y + 1.057 * Z].map((x) => (x > 0.0031308 ? 1.055 * x ** (1 / 2.4) - 0.055 : 12.92 * x)); if (v.every((x) => x >= -0.001 && x <= 1.001)) return '#' + v.map((x) => Math.round(Math.min(1, Math.max(0, x)) * 255).toString(16).padStart(2, '0')).join('').toUpperCase(); } return '#000000'; };
+    const ON = '#FFFFFF', [L0, C, H] = lch(c), soft = toHex(96, 6, H); let L = L0;
+    while ((con(ON, c) < 4.5 || con(c, soft) < 4.5) && L > 5) { L -= 1; c = toHex(L, C, H); }
+    return { 강조: c, 연한바탕: soft, 누름: toHex(Math.max(0, lch(c)[0] - 8), C, H), 위글자: ON };
   }
 
   frameVals(sel) {
