@@ -5210,16 +5210,16 @@ class Component extends DCLogic {
     const out = C.map((c) => {
       if (!c || c.get || !(c.calc || c.roll || c.via)) return c;
       if (c.roll) { const S = c.roll; if (typeof S.from !== 'string' || !S.from) throw new Error('계산 칸 ' + c.name + ': roll.from(줄 칸 이름)이 필요'); if (['count', 'sum', 'max', 'min', 'last'].indexOf(S.agg) < 0) throw new Error('계산 칸 ' + c.name + ': 모르는 roll.agg ' + S.agg); if (S.fmt && ['size', 'date'].indexOf(S.fmt) < 0) throw new Error('계산 칸 ' + c.name + ': 모르는 roll.fmt ' + S.fmt); return Object.assign({}, c, { ro: c.ro === undefined ? true : c.ro, get: (r) => { try { return this.cxRoll(S, r); } catch (e) { return ''; } } }); }
-      if (c.via) { const S = c.via; if (!names[S.from] || names[S.from] === c) throw new Error('계산 칸 ' + c.name + ': via.from에 없는 칸 이름 ' + S.from); if (typeof S.opt !== 'string' || !S.opt) throw new Error('계산 칸 ' + c.name + ': via.opt(옵션 탭 이름)이 필요'); return Object.assign({}, c, { ro: c.ro === undefined ? true : c.ro, get: (r) => { let v; try { const q = out.find((x) => x && x.name === S.from); v = q && q.get ? q.get(r) : undefined; } catch (e) { v = undefined; } if (v === undefined) v = r ? r[S.from] : undefined; try { return this.cxVia(S, v); } catch (e) { return ''; } } }); }
+      if (c.via) { const S = c.via; if (typeof S.from !== 'string' || !S.from || names[S.from] === c) throw new Error('계산 칸 ' + c.name + ': via.from(칸 이름 또는 줄 필드 이름)이 필요');   /* 같은 표 칸이 아니어도 됨 — 칸이 없으면 줄 필드(r[from] → r.f[from]) */ if (typeof S.opt !== 'string' || !S.opt) throw new Error('계산 칸 ' + c.name + ': via.opt(옵션 탭 이름)이 필요'); return Object.assign({}, c, { ro: c.ro === undefined ? true : c.ro, get: (r) => { let v; try { const q = out.find((x) => x && x.name === S.from); v = q && q.get ? q.get(r) : undefined; } catch (e) { v = undefined; } if (v === undefined) v = r ? (r[S.from] !== undefined && r[S.from] !== null ? r[S.from] : (r.f ? r.f[S.from] : undefined)) : undefined; try { return this.cxVia(S, v); } catch (e) { return ''; } } }); }
       const S = c.calc;
       if (!ops[S.op]) throw new Error('계산 칸 ' + c.name + ': 모르는 op ' + S.op);
       if (!Array.isArray(S.of) || !S.of.length) throw new Error('계산 칸 ' + c.name + ': of(칸 이름 배열)가 필요');
-      S.of.forEach((n) => { if (!names[n] || names[n] === c) throw new Error('계산 칸 ' + c.name + ': of에 없는 칸 이름 ' + n); });
+      S.of.forEach((n) => { if (typeof n !== 'string' || !n || names[n] === c) throw new Error('계산 칸 ' + c.name + ': of에는 칸 이름 또는 줄 필드 이름(글)이 필요 ' + n); });   /* 칸이 없으면 줄 필드(r[n] → r.f[n]) */
       if (S.op === 'wavg' && (!Array.isArray(S.w) || S.w.length !== S.of.length)) throw new Error('계산 칸 ' + c.name + ': wavg는 w가 of와 같은 길이');
       if ((S.op === 'ratio' || S.op === 'diff') && S.of.length !== 2) throw new Error('계산 칸 ' + c.name + ': ' + S.op + '는 of가 둘');
       if (S.op === 'band' && (S.of.length !== 1 || !Array.isArray(S.bands) || !S.bands.length)) throw new Error('계산 칸 ' + c.name + ': band는 of 하나 + bands');
       let busy = false;
-      return Object.assign({}, c, { ro: c.ro === undefined ? true : c.ro, get: (r) => { if (busy) return ''; busy = true; try { return this.cxCalc(S, S.of.map((n) => { const q = out.find((x) => x && x.name === n); let v; try { v = q && q.get ? q.get(r) : undefined; } catch (e) { v = undefined; } if (v === undefined) v = r && r.f ? r.f[n] : undefined; return this.cxNum(v); })); } catch (e) { return ''; } finally { busy = false; } } });
+      return Object.assign({}, c, { ro: c.ro === undefined ? true : c.ro, get: (r) => { if (busy) return ''; busy = true; try { return this.cxCalc(S, S.of.map((n) => { const q = out.find((x) => x && x.name === n); let v; try { v = q && q.get ? q.get(r) : undefined; } catch (e) { v = undefined; } if (v === undefined && r) v = r[n] !== undefined && r[n] !== null ? r[n] : (r.f ? r.f[n] : undefined); return this.cxNum(v); })); } catch (e) { return ''; } finally { busy = false; } } });
     });
     return out;
   }
