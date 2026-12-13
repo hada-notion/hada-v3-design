@@ -1,0 +1,61 @@
+{
+ "값바꿈": {
+  "스킨": "초록",
+  "강조": "#1E6B3A",
+  "rebuild": "통과",
+  "바뀐_결과파일": 119,
+  "화면": "menustd(보조창 열고 폭 끌기 선에 올림)",
+  "지금": {
+   "v": "#2F4FA8",
+   "bg": "rgb(47, 79, 168)"
+  },
+  "바꾼뒤": {
+   "v": "#1E6B3A",
+   "bg": "rgb(30, 107, 58)"
+  },
+  "다른픽셀": 1420
+ },
+ "보이는모양": {
+  "기준": "origin/main 7ee45d1",
+  "화면": 60,
+  "다른화면": [
+   "basebranch.html 5988",
+   "billstd.html 6",
+   "brhomestd.html 2544",
+   "certstd.html 8",
+   "clsstd.html 64",
+   "cnstd.html 4",
+   "coststd.html 6",
+   "currstd.html 3494",
+   "dash.html 10",
+   "dbmstd.html 7577",
+   "enrstd.html 6",
+   "examstd.html 4557",
+   "flstd.html 4",
+   "igstd.html 3425",
+   "leavestd.html 4",
+   "legalstd.html 5584",
+   "lessonstd.html 47",
+   "lib.html 2511",
+   "materialstd.html 2",
+   "notestd.html 6",
+   "noticestd.html 6",
+   "paystd.html 4413",
+   "permstd.html 3036",
+   "reportstd.html 47",
+   "roomstd.html 6",
+   "rtstd.html 2",
+   "shiftstd.html 9",
+   "slogstd.html 47",
+   "snstd.html 8",
+   "taskstd.html 47",
+   "tdck.html 40",
+   "textbook.html 3457",
+   "todaystd.html 8",
+   "todostd.html 4",
+   "trashstd.html 8",
+   "ttstd.html 2"
+  ],
+  "오류난화면": []
+ }
+}

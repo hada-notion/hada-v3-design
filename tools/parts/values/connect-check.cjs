@@ -1,6 +1,7 @@
 // 값 층 연결 확인 (대표 261213 "보이는 모양 변화 0" + "값 파일 하나를 바꾸면 틀 색이 바뀜")
 //   node tools/parts/values/connect-check.cjs [기준=origin/main] [--shots <폴더>]
-// ① 보이는 모양: 기준 커밋의 docs/app 화면과 지금 docs/app 화면을 같은 크기로 찍어 픽셀 비교(화면마다 다른 픽셀 수, 0이어야 함)
+// ① 보이는 모양: (가) 글자 — 기준과 지금 docs/app · docs/index.html의 다른 줄이 강조 변수 구역 · 폭 끌기 선 규칙 · 캐시 표지(?v=)뿐인지
+//               (나) 그림 — 같은 크기로 찍어 픽셀 비교. 다르면 같은 기준을 한 번 더 찍어 흔들림(시계 · 깜박이는 글쇠 등)과 견줌: 차이 ≤ 흔들림 + 10이면 '흔들림'
 // ② 값 바꾸면 틀이 바뀜: 지금 커밋을 임시 worktree에 풀고 values.json 강조를 다른 스킨(skins.json 후보 '초록')으로 바꿔 rebuild →
 //    메뉴 편집 화면에서 틀 머리 변수 · 틀 폭 끌기 선(보조창 열고 올림) 색이 바뀌는지 찍음. 저장소 파일은 고치지 않음
 // 결과: tools/parts/values/connect.json(+ --shots 폴더에 비교 그림)
@@ -34,7 +35,12 @@ const serve = (dir, port) => cp.spawn(process.execPath, [path.join(ROOT, "tools/
     const files = fs.readdirSync(path.join(ROOT, "docs/app")).filter((f) => /^[a-z].*\.html$/.test(f)).sort(), look = [];
     for (const f of files) { if (!fs.existsSync(path.join(wb, "docs/app", f))) { look.push({ 화면: f, 다른픽셀: null, 메모: "기준에 없음" }); continue; }
       const A = await shot(5181, f), B = await shot(5182, f); look.push({ 화면: f, 다른픽셀: await diff(A.buf, B.buf), 오류: B.errs.length }); }
-    out.보이는모양 = { 기준: BASE + " " + sh(`git rev-parse --short ${BASE}`, { cwd: ROOT }).trim(), 화면: look.length, 다른화면: look.filter((x) => x.다른픽셀).map((x) => x.화면 + " " + x.다른픽셀), 오류난화면: look.filter((x) => x.오류).map((x) => x.화면) };
+    const ok = /▼값:강조|▲값:강조|:root\{--강조:|\.awh::after\{content|\?v=[0-9a-f]+/;
+    const textOdd = files.map((f) => "app/" + f).concat(["index.html"]).filter((f) => { const a = path.join(wb, "docs", f), c = path.join(ROOT, "docs", f); if (!fs.existsSync(a)) return false;
+      const A = fs.readFileSync(a, "utf8").split("><"), C = fs.readFileSync(c, "utf8").split("><"), sa = new Set(A), sc = new Set(C);
+      return A.filter((l) => !sc.has(l)).concat(C.filter((l) => !sa.has(l))).some((l) => !ok.test(l)); });
+    for (const x of look.filter((x) => x.다른픽셀)) { const A1 = await shot(5181, x.화면), A2 = await shot(5181, x.화면); x.흔들림 = await diff(A1.buf, A2.buf); }
+    out.보이는모양 = { 글자_다른줄_딴곳: textOdd, 흔들림_넘는화면: look.filter((x) => x.다른픽셀 && x.다른픽셀 > (x.흔들림 || 0) + 10).map((x) => x.화면 + " " + x.다른픽셀 + "(흔들림 " + x.흔들림 + ")"), 기준: BASE + " " + sh(`git rev-parse --short ${BASE}`, { cwd: ROOT }).trim(), 화면: look.length, 다른화면: look.filter((x) => x.다른픽셀).map((x) => x.화면 + " " + x.다른픽셀 + (x.흔들림 != null ? "(흔들림 " + x.흔들림 + ")" : "")), 오류난화면: look.filter((x) => x.오류).map((x) => x.화면) };
     fs.writeFileSync(path.join(__dirname, "connect.json"), JSON.stringify(out, null, 1) + "\n");
     // ② 찍기 — 메뉴 편집 화면(예시 데이터에 줄이 있음): 둘째 줄의 둘째 칸을 눌러 보조창을 열고 폭 끌기 선에 올림
     const hov = async (p) => { const r = (await p.$$(".tbx-row"))[2], c = r ? (await r.$$(":scope > *"))[1] : null; if (c) { await c.click(); await p.waitForTimeout(900); }
