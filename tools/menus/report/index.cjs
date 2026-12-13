@@ -1,6 +1,6 @@
 // 보고안내 메뉴 폴더(레일 8) — 월별 학습계획 · 가정통신문 · 주간/월간 보고서 · 수료보고서 · 발송 기록
 // 규칙: 과제 261208-v3공통틀표\결과\메뉴폴더-규칙-261211.md · 합치는 곳: tools/menus/load.cjs
-// 전용 파일: report-extra.js(학습보고서 기간 머리) · sends-block.js(발송 기록 부품 · 매니페스트 sends · 공용 tools/rec-store.js를 붙임)
+// 전용 파일: report-extra.js(학습보고서 기간 머리) · sends-extra.js(발송 기록 덧붙임 — 명세 snrec · 매니페스트 std-sends · 공용 tools/rec-store.js를 붙임)
 module.exports = {
   menu: "report",
   // build-app SCREENS 한 줄씩 (앞 화면 id 뒤에 끼움 — 옛 자리 그대로)
@@ -21,6 +21,18 @@ module.exports = {
   { id: "sends", noScreen: true, after: "report", file: "Sends.dc.html", m: [8, 4], title: "연락처·발송 기록", tn: "발송", noun: "발송 기록", unit: "건",
     nav: { fn: "snNav" }, tabs: ["발송 완료", "실패"], cols: ["받는 사람", "학생", "종류", "발송일", "발송자"], date: ["발송일"], sel: ["학생", "종류", "발송자"],
     dateDecl: { "발송일": { kind: "datetime", pair: "single", src: "fixed", note: "초안 42: sent_messages.sent_at(칸 이름 발송일시)" } },
+    rows: [] },
+  // 보고안내 › 발송 기록(snstd) — 옛 손글 블록 sends-block.js를 명세로 옮김(261213): 일반 표 + 읽기 전용(발송이 남김) + 상태 칩 + 현황 탭. 줄 읽기 · 보조창 · 재발송 = 덧붙임 tools/menus/report/sends-extra.js (위 sends = 옛 DB 이름 · 배지 nav만 남김)
+  { id: "snrec", noScreen: true, after: "sends", file: "SendsStd.dc.html", m: [8, 4], title: "발송 기록", tn: "학생", noun: "발송 기록", unit: "건",
+    tabs: ["발송 완료", "실패"], tabColor: { "발송 완료": "⟦값:초록-6⟧", "실패": "⟦값:빨강-6⟧" }, cols: ["받는 사람", "구분", "종류", "발송일시", "접수", "발송자"], date: ["발송일시"], sel: ["구분", "종류", "접수"], calNo: ["발송일시"],
+    dateDecl: { "발송일시": { kind: "datetime", pair: "single", src: "fixed", note: "초안 42: sent_messages.sent_at · 초안 41(발송기록 달)은 화면 칸 없음" } },
+    view: 0, menuLinks: [{ label: "청구서", menu: [9, 1] }],
+    stChips: { vals: ["발송 완료", "실패", "재발송"], now: ["발송 완료", "실패", "재발송"], view: "발송 기록", label: "접수" },   // 접수 상태 탭 → 칩(대표 261212 보고안내 계획 3-1, 재무 청구와 같은 방향)
+    dash: { first: true, t: "발송 현황", tabL: "발송 현황", unit: "건", grid: { cols: 3, gap: 16, cardH: 280, max: 12 },
+      kpi: [{ t: "전체 발송", u: "건", now: { src: "self", agg: "count" } }, { t: "발송 완료", u: "건", ink: "⟦값:초록-6⟧", now: { src: "self", where: { 접수: "발송 완료" }, agg: "count" }, drill: true }, { t: "실패", u: "건", ink: "⟦값:빨강-7⟧", now: { src: "self", where: { 접수: "실패" }, agg: "count" }, sub: "다시 보낼 것", subZero: "실패 없음", drill: true },
+        { t: "실패율", u: "%", now: { op: "pct", a: { src: "self", where: { 접수: "실패" }, agg: "count" }, b: { src: "self", agg: "count" } }, sub: "{n}건 중 {p}건 실패", subZero: "발송 기록 없음", vals: { n: { src: "self", agg: "count" }, p: { src: "self", where: { 접수: "실패" }, agg: "count" } } }],
+      cards: [{ id: "s1", grp: 0, span: 2, t: "종류별 발송", sub: "건", x: "구분", src: "self", kinds: ["hbar", "pie"], kind: "hbar" }, { id: "s2", grp: 0, span: 2, t: "결과", sub: "건", x: "접수", src: "self", kinds: ["pie", "bar"], kind: "pie" },
+        { id: "s3", type: "list", grp: 0, span: 4, t: "실패한 발송", sub: "{n}건 · 줄 메뉴에서 다시 발송", none: "실패한 발송이 없습니다", src: "self", where: { 접수: "실패" }, line: { t: "{받는 사람}", s: "{구분} · {발송일시}", b: "실패", dot: "⟦값:빨강-6⟧" }, cols: [{ h: "받는 사람", col: "받는 사람" }, { h: "구분", col: "구분" }, { h: "발송일시", col: "발송일시" }] }] },
     rows: [] },
   // 보고안내 › 학습계획(대표 261210~211): 한 줄 = 반 × 한 주(주차 = 그 주 목요일이 속한 달 기준) · 주제 한 줄 + 내용(항목 여러 개, 보조창 기록 탭 편집기) · 메모 칸 없음 · 쓰면 학부모 화면 가정통신문 탭에 바로 보임(알림톡 없음)
   //   기간 머리 = 달(‹ 2026년 12월 ›) · 탭 = 작성 중 · 공개 · 서버 report_plan_weeks(class_id · week_start · topic) + 항목 표 report_plan_items
@@ -54,6 +66,7 @@ module.exports = {
   ],
   // build-std 덧붙임(경로는 tools/std 기준)
   extra: {
+    snrec: { wrap: true, files: ["../rec-store.js", "../menus/report/sends-extra.js"] },
     report: { wrap: true, files: ["../menus/report/send-lib.js", "../menus/report/dash-lib.js", "../menus/report/report-extra.js"] },
     cert: { wrap: true, files: ["../menus/report/send-lib.js", "../menus/report/cert-extra.js"] },
     letter: { wrap: true, files: ["../menus/report/send-lib.js", "../menus/report/letter-extra.js"] },
