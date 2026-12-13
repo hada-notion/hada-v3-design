@@ -221,7 +221,10 @@
   "posOnly",
   "rule",
   "fmt",
-  "upload"
+  "upload",
+  "calc",
+  "roll",
+  "via"
  ],
  "condChips[]": [
   "id",
@@ -451,5 +454,31 @@
  "readOnly": [
   "go",
   "why"
+ ],
+ "calc": [
+  "bands",
+  "below",
+  "empty",
+  "min",
+  "of",
+  "op",
+  "pct",
+  "round",
+  "unit",
+  "w"
+ ],
+ "roll": [
+  "agg",
+  "empty",
+  "fmt",
+  "from",
+  "key",
+  "unit"
+ ],
+ "via": [
+  "empty",
+  "from",
+  "key",
+  "opt"
  ]
 }

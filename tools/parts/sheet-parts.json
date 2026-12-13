@@ -61,5 +61,6 @@
  "C-P53": ["parts/rel-lib.js"],
  "C-P52": ["parts/rows-lib.js"],
  "C-P54": ["parts/ro-group-lib.js"],
- "C-P55": ["parts/col-aux-lib.js"]
+ "C-P55": ["parts/col-aux-lib.js"],
+ "C-P56": ["parts/calc-lib.js"]
 }
