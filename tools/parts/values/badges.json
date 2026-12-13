@@ -1,0 +1,317 @@
+{
+ "_설명": "badge-survey.cjs가 만듦 — 손으로 고치지 말 것",
+ "갈래": [
+  {
+   "k": "알약",
+   "to": "② 상태 표시(알약 없앰)"
+  },
+  {
+   "k": "둥근 점",
+   "to": "② 상태 점(사각) — 살펴볼 곳"
+  },
+  {
+   "k": "꼬리표",
+   "to": "③ 꼬리표 valMake('tag')"
+  },
+  {
+   "k": "칩",
+   "to": "① 옵션 칩 또는 ② 상태 표시"
+  }
+ ],
+ "영역": {
+  "보고서 HTML": {
+   "알약": 1,
+   "둥근 점": 4
+  },
+  "기타": {
+   "알약": 1
+  },
+  "기본틀": {
+   "둥근 점": 6,
+   "꼬리표": 5,
+   "알약": 7
+  },
+  "값·부품": {
+   "둥근 점": 31,
+   "칩": 25,
+   "꼬리표": 7,
+   "알약": 3
+  },
+  "보기": {
+   "둥근 점": 16,
+   "칩": 18,
+   "꼬리표": 1
+  },
+  "휴대폰": {
+   "꼬리표": 1
+  },
+  "도구": {
+   "알약": 1
+  }
+ },
+ "파일": {
+  "알약": [
+   {
+    "f": "project/Full.dc.html",
+    "a": "기본틀",
+    "n": 4
+   },
+   {
+    "f": "tools/build-app.cjs",
+    "a": "기본틀",
+    "n": 3
+   },
+   {
+    "f": "tools/parts/tpl/aside-media.html",
+    "a": "값·부품",
+    "n": 2
+   },
+   {
+    "f": "docs/report/report.css",
+    "a": "보고서 HTML",
+    "n": 1
+   },
+   {
+    "f": "docs/server-check.html",
+    "a": "기타",
+    "n": 1
+   },
+   {
+    "f": "tools/parts/tpl/table-grid.html",
+    "a": "값·부품",
+    "n": 1
+   },
+   {
+    "f": "tools/server-check.html",
+    "a": "도구",
+    "n": 1
+   }
+  ],
+  "둥근 점": [
+   {
+    "f": "tools/menus/parts/core/02-markup.txt",
+    "a": "보기",
+    "n": 14
+   },
+   {
+    "f": "tools/parts/tpl/aside-embed.html",
+    "a": "값·부품",
+    "n": 10
+   },
+   {
+    "f": "project/Full.dc.html",
+    "a": "기본틀",
+    "n": 5
+   },
+   {
+    "f": "docs/report/report.css",
+    "a": "보고서 HTML",
+    "n": 4
+   },
+   {
+    "f": "tools/parts/tpl/aside-props.html",
+    "a": "값·부품",
+    "n": 4
+   },
+   {
+    "f": "tools/parts/tpl/card-rows.html",
+    "a": "값·부품",
+    "n": 4
+   },
+   {
+    "f": "tools/parts/tpl/cal-week.html",
+    "a": "값·부품",
+    "n": 3
+   },
+   {
+    "f": "tools/gen-table.cjs",
+    "a": "보기",
+    "n": 2
+   },
+   {
+    "f": "tools/parts/tpl/aside-media.html",
+    "a": "값·부품",
+    "n": 2
+   },
+   {
+    "f": "tools/editor/hada-doc.js",
+    "a": "값·부품",
+    "n": 1
+   },
+   {
+    "f": "tools/menus/parts/title-row.html",
+    "a": "기본틀",
+    "n": 1
+   },
+   {
+    "f": "tools/parts/tpl/aside-head.html",
+    "a": "값·부품",
+    "n": 1
+   },
+   {
+    "f": "tools/parts/tpl/cal-bar.html",
+    "a": "값·부품",
+    "n": 1
+   },
+   {
+    "f": "tools/parts/tpl/cal-list.html",
+    "a": "값·부품",
+    "n": 1
+   },
+   {
+    "f": "tools/parts/tpl/cal-month.html",
+    "a": "값·부품",
+    "n": 1
+   },
+   {
+    "f": "tools/parts/tpl/cal-year.html",
+    "a": "값·부품",
+    "n": 1
+   },
+   {
+    "f": "tools/parts/tpl/confirm-box.html",
+    "a": "값·부품",
+    "n": 1
+   },
+   {
+    "f": "tools/parts/tpl/table-grid.html",
+    "a": "값·부품",
+    "n": 1
+   }
+  ],
+  "꼬리표": [
+   {
+    "f": "project/Full.dc.html",
+    "a": "기본틀",
+    "n": 4
+   },
+   {
+    "f": "tools/parts/tpl/card-rows.html",
+    "a": "값·부품",
+    "n": 2
+   },
+   {
+    "f": "tools/menus/parts/core/02-markup.txt",
+    "a": "보기",
+    "n": 1
+   },
+   {
+    "f": "tools/menus/parts/title-row.html",
+    "a": "기본틀",
+    "n": 1
+   },
+   {
+    "f": "tools/mobile.css",
+    "a": "휴대폰",
+    "n": 1
+   },
+   {
+    "f": "tools/parts/kbd.cjs",
+    "a": "값·부품",
+    "n": 1
+   },
+   {
+    "f": "tools/parts/tpl/aside-feed.html",
+    "a": "값·부품",
+    "n": 1
+   },
+   {
+    "f": "tools/parts/tpl/aside-props.html",
+    "a": "값·부품",
+    "n": 1
+   },
+   {
+    "f": "tools/parts/tpl/feed-view.html",
+    "a": "값·부품",
+    "n": 1
+   },
+   {
+    "f": "tools/parts/tpl/table-cards.html",
+    "a": "값·부품",
+    "n": 1
+   }
+  ],
+  "칩": [
+   {
+    "f": "tools/menus/parts/core/02-markup.txt",
+    "a": "보기",
+    "n": 16
+   },
+   {
+    "f": "tools/parts/tpl/aside-embed.html",
+    "a": "값·부품",
+    "n": 4
+   },
+   {
+    "f": "tools/parts/tpl/card-num.html",
+    "a": "값·부품",
+    "n": 4
+   },
+   {
+    "f": "tools/parts/tpl/table-grid.html",
+    "a": "값·부품",
+    "n": 3
+   },
+   {
+    "f": "tools/parts/tpl/aside-media.html",
+    "a": "값·부품",
+    "n": 2
+   },
+   {
+    "f": "tools/parts/tpl/aside-props.html",
+    "a": "값·부품",
+    "n": 2
+   },
+   {
+    "f": "tools/parts/tpl/card-edit.html",
+    "a": "값·부품",
+    "n": 2
+   },
+   {
+    "f": "tools/parts/tpl/confirm-box.html",
+    "a": "값·부품",
+    "n": 2
+   },
+   {
+    "f": "tools/menus/parts/aside-lib.js",
+    "a": "보기",
+    "n": 1
+   },
+   {
+    "f": "tools/menus/parts/core/01-markup.txt",
+    "a": "보기",
+    "n": 1
+   },
+   {
+    "f": "tools/parts/fd-chip.html",
+    "a": "값·부품",
+    "n": 1
+   },
+   {
+    "f": "tools/parts/tpl/aside-feed.html",
+    "a": "값·부품",
+    "n": 1
+   },
+   {
+    "f": "tools/parts/tpl/aside-head.html",
+    "a": "값·부품",
+    "n": 1
+   },
+   {
+    "f": "tools/parts/tpl/card-rows.html",
+    "a": "값·부품",
+    "n": 1
+   },
+   {
+    "f": "tools/parts/tpl/table-cards.html",
+    "a": "값·부품",
+    "n": 1
+   },
+   {
+    "f": "tools/parts/viewer-tpl.html",
+    "a": "값·부품",
+    "n": 1
+   }
+  ]
+ }
+}
