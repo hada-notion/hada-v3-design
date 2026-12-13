@@ -41,7 +41,7 @@ const c03 = card("03", "덧붙임 메모 note — 입력 값 규격", "줄은 �
   ], [200, 420]));
 
 const c04 = card("04", "키 표 — 이미 됨 · 부품에 더함 · 엔진 큰 일", "요청 원문 ⑬ · ⑯ 키를 앱 코드와 대조한 결과.",
-  "⑯은 '저장(store)을 넓히는 쪽'을 추천받았으나 store(2-1-35)가 아직 main에 없음(origin/store-derive) — 그래서 같은 이름 규칙(undoKey · 역할 가림)을 따르는 별개 선언 <code>note</code>로 더함. store 병합 뒤 <code>store.note</code>로 합쳐도 메서드는 그대로.",
+  "⑯은 '저장(store)을 넓히는 쪽'을 추천받았으나 store가 아직 main에 없음(origin/store-derive) — 그래서 같은 이름 규칙(undoKey · 역할 가림)을 따르는 별개 선언 <code>note</code>로 더함. store 병합 뒤 <code>store.note</code>로 합쳐도 메서드는 그대로.",
   tbl(["키", "판정", "근거"], [
     [m("kind:'rel' (칩 칸 + 후보)"), "더함", "필드 종류 목록에 rel 추가 — 칩 칸 마크업 재사용(새 마크업 0)"],
     [m("rel.rows · self · max"), "더함", "stu-block sibL2 · nwSibF가 자기 학생 · 이미 고른 학생 · 60명 제한을 손으로 거름"],

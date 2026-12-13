@@ -1,4 +1,4 @@
-// node gen-p48.cjs <out> [높이] — C-P48 보조창 목록 편집 · 관계 · 문서 선언(aside.embed.edit · aside.rel · aside.doc) 입력 값 규격 (2-1-41, 메뉴 2-3-22 '필요 부품 목록' ⑧ · ⑮, 대표 261213 "부품 작업 쭉 진행")
+// node gen-p48.cjs <out> [높이] — C-P48 보조창 목록 편집 · 관계 · 문서 선언(aside.embed.edit · aside.rel · aside.doc) 입력 값 규격 (2-1-41, 메뉴 요청 '필요 부품 목록' ⑧ · ⑮, 대표 261213 "부품 작업 쭉 진행")
 // 코드 = 보조창 lib `tools/menus/parts/aside-lib.js` embedDecl(edit · has) · docDecl · relDecl · asDeclBlocks. 마크업은 기존 aside-embed.html(반복 행 편집) · 보조창 속성 묶음 · 공용 편집기 그대로(새 마크업 없음).
 const L = require("./parts-lib2.cjs");
 const { G, card, ul, note, well, tbl, page } = L;
@@ -27,7 +27,7 @@ const c02 = card("02", "관계 · 문서 — aside.rel · aside.doc", "<code>asi
     [m("doc.label · ph"), "편집기 이름 · 빈 글", "'<줄 이름> 기록' · 안내 글"],
   ], [190, 330, 100]));
 
-const c03 = card("03", "키 표 — 이미 됨 · 부품에 더함 · 엔진 큰 일", "메뉴 2-3-22 '필요 부품 목록' ⑧ · ⑮를 앱 코드와 대조한 결과.",
+const c03 = card("03", "키 표 — 이미 됨 · 부품에 더함 · 엔진 큰 일", "메뉴 요청 '필요 부품 목록' ⑧ · ⑮를 앱 코드와 대조한 결과.",
   "원문 표에 link · child의 정의가 적혀 있지 않아, 쓰는 곳(라이브러리 단원 · prog · files · sched 손글 em)이 하는 일로 풀었음 — link = 줄에서 다른 메뉴로 이어지는 것, child = 이 줄 밑에 딸린 줄 목록.",
   tbl(["키", "판정", "근거"], [
     [m("em.edit (반복 행 편집)"), "이미 됨", "card-lib `E.edit` — drag · reorder · pill · per · fresh까지(라이브러리 단원 libUnitEm이 씀)"],
