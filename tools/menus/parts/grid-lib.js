@@ -3,7 +3,7 @@
   // 탭 두 갈래: 같은 데이터를 상태로 나눔(tabs[].status — 학생) / 데이터 · 열이 다른 묶음(tabs[].rows · cols — 라이브러리 교재 · 프로그램). TL 칸 k: 차트 -1 · 전체 tabs.length(명세 noAll이면 없음)
   tabK(j) { return (this.TL()[j === undefined ? (this.state.stab || 0) : j] || [])[1]; }
   tabOf(j) { const T = this.SPEC().tabs, k = this.tabK(j); return (k >= 0 && k < T.length) ? T[k] : null; }
-  tabRows(data, j) { const t = this.tabOf(j), R = this.tabRows0(data, j); return !t || (t.status == null && !t.rows) ? this.ccApply(R) : R; }   /* 조건 칩은 상태 고르기와 같은 탭(상태 없는 탭)에서만 */
+  tabRows(data, j) { const t = this.tabOf(j), R = t && t.groupBy && this.rgGroup ? this.rgGroup(this.tabRows0(data, j), t.groupBy) : this.tabRows0(data, j); return !t || (t.status == null && !t.rows) ? this.ccApply(R) : R; }   /* 조건 칩은 상태 고르기와 같은 탭(상태 없는 탭)에서만 */
   tabRows0(data, j) { const t = this.tabOf(j); if (this.isChart(j)) return []; data = this.pmRows(data, j); if (!t || t.rows || t.status == null) return this.scView(j) ? data.filter((d) => this.scSet().has(d.status)) : data.slice(); return data.filter((d) => d.status === t.status); }
   // 보기 거름(필터 규칙 — 끼움 주소 f= 포함 · 검색어)만 적용한 줄: 탭 개수 · 상태 칩 개수가 같이 씀(대표 작업 261213 — 끼운 수강학생 표 칩이 화면 전체 수를 세던 것)
   flRows(L, j) { const F = (this.cfgOf(j) || {}).fl, AT = this.AT(); if (F && F.rules && F.rules.length) L = L.filter((r) => F.m === 0 ? F.rules.every((x) => this.fHit(r, x)) : F.rules.some((x) => this.fHit(r, x))); const q = j === (this.state.stab || 0) ? (this.state.tsq || '').trim() : ''; if (q) L = L.filter((r) => (r.name + ' ' + AT.map((a) => this.attrText(r, a)).join(' ')).includes(q)); return L; }

@@ -59,5 +59,6 @@
  "C-P49": ["parts/bulk-lib.js", "../parts/xlsx-lib.js"],
  "C-P50": ["parts/find-add-lib.js"],
  "C-P53": ["parts/rel-lib.js"],
- "C-P52": ["parts/rows-lib.js"]
+ "C-P52": ["parts/rows-lib.js"],
+ "C-P54": ["parts/ro-group-lib.js"]
 }

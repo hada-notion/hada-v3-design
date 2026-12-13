@@ -73,7 +73,8 @@
   "view",
   "xcols",
   "note",
-  "rowsFrom"
+  "rowsFrom",
+  "readOnly"
  ],
  "addConfirm": [
   "decl",
@@ -213,7 +214,8 @@
   "from",
   "to",
   "st",
-  "et"
+  "et",
+  "readOnly"
  ],
  "condChips[]": [
   "id",
@@ -378,7 +380,8 @@
   "rows",
   "status",
   "store",
-  "view"
+  "view",
+  "groupBy"
  ],
  "xcols[]": [
   "chip",
@@ -438,5 +441,9 @@
   "key",
   "row",
   "sort"
+ ],
+ "readOnly": [
+  "go",
+  "why"
  ]
 }
