@@ -73,9 +73,9 @@ const roState = () => `<span style="display:inline-flex;align-items:center;gap:6
 const c01 = card("01", "이름 입력 — 보조창 제목 자리", "학생 추가 보조창 머리. 제목 자리가 곧 이름 칸입니다.", "20px·700 글자, 상자 없이 밑줄로만 칸을 알림. 열리면 바로 커서, Enter = 다음 칸(학교).",
   well([
     st("비어 있음 · 막 열림", nameIn("", "empty")),
-    st("입력 중", nameIn("김하늘", "typing")),
-    st("기본 · 다른 칸으로 옮긴 뒤", nameIn("김하늘", "rest")),
-    st("마우스 올림", nameIn("김하늘", "hover")),
+    st("입력 중", nameIn("홍지민", "typing")),
+    st("기본 · 다른 칸으로 옮긴 뒤", nameIn("홍지민", "rest")),
+    st("마우스 올림", nameIn("홍지민", "hover")),
     st("비어 있음 · 오류 (칸을 떠날 때)", nameIn("", "err")),
   ].join("")) + ul([
     "밑줄: 입력 중 2px 파랑 · 기본 1px #E3E1DC · 마우스 올림 1px #CFCCC5 · 오류 2px #9B2C20. 자리 글자 \"새 학생\"은 #9A978F.",
@@ -85,7 +85,7 @@ const c01 = card("01", "이름 입력 — 보조창 제목 자리", "학생 추�
 const c02 = card("02", "필수 칸 표시 · 빠졌을 때 안내", "모든 입력 칸의 라벨. 학생 추가에서는 이름만 필수.", "필수는 라벨 뒤 \"· 필수\" 회색 글자. 별표·빨강은 쓰지 않고, 빠졌을 때만 빨강(새 학생은 [저장]을 누를 때 빠진 칸을 엶) (앱 db83e3b·d517964에 맞춤, 261208).",
   well([
     st("선택 칸 라벨", field("학교", box("", "rest", { ph: "고르거나 직접 입력", w: 240 }))),
-    st("필수 칸 라벨", field("이름", box("김하늘", "rest", { w: 240 }), true)),
+    st("필수 칸 라벨", field("이름", box("홍지민", "rest", { w: 240 }), true)),
     st("빠졌을 때", field("이름", box("", "err", { ph: "이름", w: 240 }), true, "이름을 적어야 저장됩니다.")),
     st("맨 위 안내 띠 (처음 한 번)", `<div style="width:240px">${band(BG, "#2E2D29", "info", "이름만 적고 [저장]을 누르면 추가됩니다. 나머지는 나중에 채워도 됩니다.")}</div>`),
   ].join("")) + ul([
@@ -202,9 +202,9 @@ const c09 = card("09", "닫기 · 되돌리기", "보조창 ✕ · Esc · 표의
   well([
     st("닫기 단추", `<div style="display:flex;gap:10px;align-items:center">${xBtn(false)}${xBtn(true)}</div>${note("기본 · 마우스 올림 (44px)")}`),
     st("적고 닫음 — 임시 저장", toast("임시 저장했습니다 · + 학생 추가에서 이어 씁니다", "열기")),
-    st("[저장]을 누름", toast("김하늘을 추가했습니다", "되돌리기")),
+    st("[저장]을 누름", toast("홍지민을 추가했습니다", "되돌리기")),
     st("아무것도 안 적고 닫음", toast("빈 새 학생을 지웠습니다", "")),
-    st("되돌리기를 누름", toast("김하늘 추가를 취소했습니다", "")),
+    st("되돌리기를 누름", toast("홍지민 추가를 취소했습니다", "")),
     st("필터 밖일 때 (닫기 전 미리)", `<div style="width:340px">${band(WARNB, WARN, "alert", "지금 필터에 맞지 않아 닫으면 목록에서 빠집니다.")}</div>`),
   ].join("")) + ul([
     "되돌리기 = 그 학생 줄을 휴지통으로(영구 삭제 아님). " + KS("Ctrl", "Z") + "는 입력 중인 칸 하나만 되돌립니다.",
@@ -223,9 +223,9 @@ const miniT = (r) => `<div style="width:384px;background:#FFFFFF;border-top:1px 
 const c10 = card("10", "표의 새 줄", "학생 표 — \"+ 학생 추가\"를 누르면 표 맨 위에 생기는 줄.", "[저장]을 누르면 표 맨 위에 활성 테두리(2px 파랑)로 새 줄이 생김. 저장 전(보조창에서 적는 동안)에는 표에 줄이 없음 (앱 db83e3b·d517964에 맞춤, 261208).",
   well([
     st("저장 전 — 표에 줄 없음", miniT("")),
-    st("[저장] 누른 직후 — 맨 위에 생김", miniT(row([{ t: "김하늘" }, { t: "서현중" }, { t: "중2" }, { t: "신규문의" }], "typed"))),
-    st("닫은 뒤 1.5초 · 연한 파랑으로 자리 알림", miniT(row([{ t: "김하늘" }, { t: "서현중" }, { t: "중2" }, { t: "신규문의" }], "flash"))),
-    st("필터 밖 · 닫기 전까지 흐리게 남음", miniT(row([{ t: "김하늘" }, { t: "서현중" }, { t: "중2" }, { t: "신규문의" }], "out"))),
+    st("[저장] 누른 직후 — 맨 위에 생김", miniT(row([{ t: "홍지민" }, { t: "서현중" }, { t: "중2" }, { t: "신규문의" }], "typed"))),
+    st("닫은 뒤 1.5초 · 연한 파랑으로 자리 알림", miniT(row([{ t: "홍지민" }, { t: "서현중" }, { t: "중2" }, { t: "신규문의" }], "flash"))),
+    st("필터 밖 · 닫기 전까지 흐리게 남음", miniT(row([{ t: "홍지민" }, { t: "서현중" }, { t: "중2" }, { t: "신규문의" }], "out"))),
   ].join("")) + ul([
     "보조창이 열려 있는 동안은 정렬·필터로 자리를 옮기지 않고 맨 위에 둡니다. 닫으면 정렬 자리로 가며 1.5초간 #F1F4FB로 칠해 어디 갔는지 알립니다.",
     "새 학생은 늘 신규문의 탭(또는 전체 탭)에서 추가합니다 — 다른 탭에서 \"+ 학생 추가\"를 누르면 신규문의 탭으로 옮겨 감(C-P04c 09). 그래서 탭 때문에 새 줄이 빠지는 일은 없고, <b>필터</b>에 맞지 않을 때만 투명도 .45로 남기고 보조창 위에 09의 주황 띠를 띄웁니다. 바깥은 열린 사각형(표 규칙 06).",
@@ -275,7 +275,7 @@ const c12 = card("12", "조립 견본 — 학생 추가 보조창", "학생 > �
   `<div style="margin-top:4px;background:${BG};border-radius:12px;padding:20px;display:flex;gap:32px;align-items:flex-start">${[
     st("1) 막 열림", aside(hName("", "empty"), fsA, sfoot("info", G, "저장 전 · 이름을 적으세요"))),
     st("2) 입력 중 — 같은 이름 안내 · 날짜 오류 · 연락처 입력 중", aside(hName("김서연", "rest"), fsB, sfoot("info", "#C9721A", `<span style="color:#C9721A">저장 전</span>`))),
-    st("3) 다 채움 — [저장]만 누르면 끝", aside(hName("김하늘", "rest"), fsC, sfoot("info", "#C9721A", `<span style="color:#C9721A">저장 전</span>`))),
+    st("3) 다 채움 — [저장]만 누르면 끝", aside(hName("홍지민", "rest"), fsC, sfoot("info", "#C9721A", `<span style="color:#C9721A">저장 전</span>`))),
   ].join("")}</div>`, true);
 
 const body = `<div style="width:1920px;box-sizing:border-box;padding:48px 60px 64px;background:${BG};color:${INK};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">

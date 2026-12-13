@@ -23,11 +23,11 @@ const SC = new Proxy({}, { get: (o, s) => (J.STUC()[J.stuStKind(s)] || ["", GRAY
 const CLS = {
   "중2 수학 A반": ["수학", "양가윤", "320,000", "월 · 수 17:00", "blue", "운영 중"],
   "중3 수학 A반": ["수학", "양가윤", "340,000", "화 · 목 17:00", "blue", "운영 중"],
-  "중2 영어 클리닉": ["영어", "문하린", "180,000", "금 16:00", "green", "운영 중"],
-  "고1 영어 독해반": ["영어", "문하린", "300,000", "화 · 목 19:00", "green", "운영 중"],
+  "중2 영어 클리닉": ["영어", "이도윤", "180,000", "금 16:00", "green", "운영 중"],
+  "고1 영어 독해반": ["영어", "이도윤", "300,000", "화 · 목 19:00", "green", "운영 중"],
   "초6 수학 기초반": ["수학", "양가윤", "260,000", "2027.03.02 개강", "orange", "개강 예정"],
 };
-const STU = [["김서연", "새봄중 · 중2", [{ s: "2026.03.02" }]], ["윤민준", "새봄중 · 중2", [{ s: "2026.03.02" }]], ["고하준", "가온중 · 중1", []], ["김서진", "새봄초 · 초5", [{ s: "2027.03.02" }]], ["박도윤", "달빛중 · 중3", [{ s: "2026.03.02" }]], ["이하은", "한울고 · 고1", [{ s: "2026.03.02", e: "2026.11.30" }]]].map(([n, sub, E]) => [n, sub, J.stuState(false, E, {})]);   /* 학생 상태 = 예시 수강으로 stuState 계산 */
+const STU = [["김서연", "새봄중 · 중2", [{ s: "2026.03.02" }]], ["박하은", "새봄중 · 중2", [{ s: "2026.03.02" }]], ["고하준", "가온중 · 중1", []], ["윤서진", "새봄초 · 초5", [{ s: "2027.03.02" }]], ["박서준", "달빛중 · 중3", [{ s: "2026.03.02" }]], ["서시우", "한울고 · 고1", [{ s: "2026.03.02", e: "2026.11.30" }]]].map(([n, sub, E]) => [n, sub, J.stuState(false, E, {})]);   /* 학생 상태 = 예시 수강으로 stuState 계산 */
 
 // ── 공용 조각
 const stPill = (s, o = {}) => { const [c, bg] = STC[s]; return `<span style="display:inline-flex;align-items:center;gap:5px;height:${o.h || 24}px;padding:0 8px;border-radius:12px;background:${bg};font-size:12px;font-weight:700;color:${c};white-space:nowrap;flex:none"><span style="width:7px;height:7px;border-radius:50%;background:${c}"></span>${s}</span>`; };
@@ -105,9 +105,9 @@ const p31c02 = card("02", "머리 + 상태 꼬리표 4색", "등록 보조창 �
   "상태 꼬리표는 이름 옆 24px 알약(점 + 글). 상태는 val-lib enrState(서버 academy.student_status 등록 조건)로 계산: 수강 중 초록 · 예정 파랑 · 휴원 보라(학생 휴원과 같은 색) · 수강 종료 회색. 머리 아래 줄은 상태마다 \"언제\"를 한 줄로.",
   well([
     st(N.on, ahead("김서연 · 중2 수학 A반", ES("2026.03.02", ""), "2026.03.02부터 · 10개월째"), 440),
-    st(N.plan, ahead("김서진 · 초6 수학 기초반", ES("2027.03.02", ""), "2027.03.02 시작 · 84일 남음"), 440),
-    st(N.pause, ahead("박도윤 · 고1 영어 독해반", ES("2026.03.02", "", [{ from: "2026.12.01", to: "" }]), "휴원 2026.12.01 - 미정 · 끝나면 다음 날부터 수강 중"), 440),
-    st(N.end, ahead("이하은 · 고1 영어 독해반", ES("2026.03.02", "2026.11.30"), "2026.03.02 - 2026.11.30 · 9개월"), 440),
+    st(N.plan, ahead("윤서진 · 초6 수학 기초반", ES("2027.03.02", ""), "2027.03.02 시작 · 84일 남음"), 440),
+    st(N.pause, ahead("박서준 · 고1 영어 독해반", ES("2026.03.02", "", [{ from: "2026.12.01", to: "" }]), "휴원 2026.12.01 - 미정 · 끝나면 다음 날부터 수강 중"), 440),
+    st(N.end, ahead("서시우 · 고1 영어 독해반", ES("2026.03.02", "2026.11.30"), "2026.03.02 - 2026.11.30 · 9개월"), 440),
   ].join("")) + tbl(["상태", "글 · 바탕", "계산(val-lib enrState)", "머리 아래 줄"], [
     [stPill(N.on), OK + " · " + OKB, "시작일 ≤ 오늘 ≤ 종료일(비면 계속 · 종료일 당일도 수강 중) · 휴원 기간 밖", "시작일부터 · n개월째 / 종료일이 있으면 \"… - 2027.02.28 · 82일 남음\""],
     [stPill(N.plan), INFO + " · " + INFOB, "시작일 > 오늘 · 또는 시작일 없음(미정)", "시작일 시작 · n일 남음 / \"시작일 미정\""],
@@ -148,7 +148,7 @@ const p31c04 = card("04", "시작일 미정 · 휴원 · 저장 막힘", "새 �
   well([
     st("시작일 미정 — 예정으로 저장", newAside({ title: "고하준 · 중2 영어 클리닉", stu: ["고하준", "가온중 · 중1"], cls: "중2 영어 클리닉", a: "", sub: "수강 · 새 수강 · 저장 전 · 시작일 미정", ft: "시작일은 정해지면 넣으면 됩니다" }), 440),
     st("저장된 수강 · 휴원 중", openAside({ pz: [{ from: "2026.12.01", to: "" }], sub: "휴원 2026.12.01 - 미정 · 끝나면 다음 날부터 수강 중" }), 440),
-    st("종료일이 시작일보다 앞", newAside({ title: "윤민준 · 중3 수학 A반", stu: ["윤민준", "새봄중 · 중2"], cls: "중3 수학 A반", a: T, b: "2026.12.01", eb: 1, s: "수강 중", perr: "종료일이 시작일(2026.12.08)보다 앞입니다", ft: "고칠 곳이 있습니다", fwarn: 1 }), 440),
+    st("종료일이 시작일보다 앞", newAside({ title: "박하은 · 중3 수학 A반", stu: ["박하은", "새봄중 · 중2"], cls: "중3 수학 A반", a: T, b: "2026.12.01", eb: 1, s: "수강 중", perr: "종료일이 시작일(2026.12.08)보다 앞입니다", ft: "고칠 곳이 있습니다", fwarn: 1 }), 440),
     st("같은 클래스 기간 겹침", newAside({ title: "김서연 · 중2 수학 A반", stu: ["김서연", "새봄중 · 중2"], cls: "중2 수학 A반", clsErr: "이미 이 클래스에 수강 중입니다(2026.03.02부터) · 그 등록 열기", a: T, s: "수강 중", ft: "고칠 곳이 있습니다", fwarn: 1 }), 440),
   ].join("")) + ul([
     "겹침 검사: 같은 학생 · 같은 클래스에 기간이 하루라도 겹치는 등록이 있으면 막음. 앞 등록이 끝난 뒤(종료일 다음 날부터) 다시 등록하는 것은 됨 — 재등록. 오류 줄의 \"그 등록 열기\"는 그 줄의 보조창으로 바꿔 엶.",
@@ -179,7 +179,7 @@ const p32c01 = card("01", "학생 고르기 — 찾기 + 최근", "등록 보조
   well([
     st("열림 — 최근 + 전체", fieldOver(pickIn("", { ph: "학생 고르기", open: 1 }), stuPop({ body: pHd("최근") + stuRow(0, { hv: 1 }) + stuRow(2) + stuRow(3) + pHd("전체 · 6명", "재원만") + stuRow(4) + stuRow(1) + stuRow(5) })), 320),
     st("찾는 중 — 이름 · 학교에 맞는 줄", fieldOver(pickIn("", { ph: "학생 고르기", open: 1 }), stuPop({ q: "김", body: stuRow(0, { q: "김", hv: 1 }) + stuRow(3, { q: "김" }) + `<div style="padding:4px 10px;font-size:12px;color:${G}">2명</div>` })), 320),
-    st("없음 — 새 학생으로", fieldOver(pickIn("", { ph: "학생 고르기", open: 1 }), stuPop({ q: "김하늘", body: `<div style="padding:14px 10px 10px;font-size:13px;color:${G};text-align:center">'김하늘' 학생이 없습니다</div>` + addLink("'김하늘' 새 학생으로 추가") })), 320),
+    st("없음 — 새 학생으로", fieldOver(pickIn("", { ph: "학생 고르기", open: 1 }), stuPop({ q: "홍지민", body: `<div style="padding:14px 10px 10px;font-size:13px;color:${G};text-align:center">'홍지민' 학생이 없습니다</div>` + addLink("'홍지민' 새 학생으로 추가") })), 320),
     st("고른 뒤 — 칸", `<div style="width:320px">${pickIn("김서연", { sub: "새봄중 · 중2" })}</div>`, 320),
   ].join("")) + ul([
     "줄 40px: 이름 14px 500 + 학교 · 학년 12px 회색 + 오른쪽 학생 상태 점(C-P27 상태 색). 퇴원 학생도 나옴(다시 등록할 수 있게) — 맨 아래 순서. 머리 오른쪽 \"재원만\"을 누르면 재원 · 수강 예정만.",
@@ -234,12 +234,12 @@ const p33c01 = card("01", "종료하기 확인 — 한 건", "클래스 > 수강
     "[종료하기] = 주 색 채움(되돌릴 수 있는 일이라 빨강 아님). 누르면 창 닫힘 + 토스트 \"김서연 · 중2 수학 A반 12월 9일부터 종료 · 되돌리기\"(되돌리기 = 종료일 비움). " + KS("Enter") + " = 종료하기 · " + KS("Esc") + " = 취소.",
   ]), true);
 
-const multiWho = `<div style="display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:8px;background:${BG};font-size:13px">${[["김서연", "중2 수학 A반"], ["윤민준", "중2 수학 A반"], ["박도윤", "중3 수학 A반"]].map(([n, c]) => `<div style="display:flex;align-items:center;gap:8px">${csq(c)}<span style="font-weight:700">${n}</span><span style="color:${G}">·</span><span>${c}</span></div>`).join("")}<div style="display:flex;align-items:center;gap:6px;color:${G};font-size:12px;padding-top:4px;border-top:1px solid ${LN};margin-top:4px">${ic("info", 14)}이미 종료 1건(이하은 · 고1 영어 독해반)은 빼고 3건</div></div>`;
+const multiWho = `<div style="display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:8px;background:${BG};font-size:13px">${[["김서연", "중2 수학 A반"], ["박하은", "중2 수학 A반"], ["박서준", "중3 수학 A반"]].map(([n, c]) => `<div style="display:flex;align-items:center;gap:8px">${csq(c)}<span style="font-weight:700">${n}</span><span style="color:${G}">·</span><span>${c}</span></div>`).join("")}<div style="display:flex;align-items:center;gap:6px;color:${G};font-size:12px;padding-top:4px;border-top:1px solid ${LN};margin-top:4px">${ic("info", 14)}이미 종료 1건(서시우 · 고1 영어 독해반)은 빼고 3건</div></div>`;
 const p33c02 = card("02", "여러 건 · 막힘", "클래스 > 수강학생 선택 막대 \"종료하기\"(여러 줄 체크).",
   "여러 건도 날짜 하나. 고른 줄 가운데 종료할 수 없는 것(이미 종료)은 빼고 몇 건인지 알려 줌. 예정 등록을 시작일보다 앞 날로 끝내려 하면 막고 \"삭제\"를 권함.",
   well([
     st("여러 건 — 3건 종료", endDlg({ title: "등록 3건 종료하기", who: multiWho, btnT: "3건 종료하기" }), 420),
-    st("예정 등록 — 시작 전 날짜", endDlg({ who: `<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:8px;background:${BG};font-size:14px">${csq("초6 수학 기초반")}<span style="font-weight:700">김서진</span><span style="color:${G}">·</span><span>초6 수학 기초반</span><span style="flex:1"></span>${stPill(N.plan, { h: 22 })}</div>`, err: "시작일(2027.03.02)보다 앞입니다 · 시작 전 등록은 ··· → 삭제로 지우세요", dsub: "" }), 420),
+    st("예정 등록 — 시작 전 날짜", endDlg({ who: `<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:8px;background:${BG};font-size:14px">${csq("초6 수학 기초반")}<span style="font-weight:700">윤서진</span><span style="color:${G}">·</span><span>초6 수학 기초반</span><span style="flex:1"></span>${stPill(N.plan, { h: 22 })}</div>`, err: "시작일(2027.03.02)보다 앞입니다 · 시작 전 등록은 ··· → 삭제로 지우세요", dsub: "" }), 420),
     st("끝난 뒤 — 토스트", `<div style="display:flex;flex-direction:column;gap:8px;width:420px">${toast("3건 12월 9일부터 종료", "되돌리기")}${toast("김서연 · 중2 수학 A반 12월 9일부터 종료", "되돌리기")}</div>`, 420),
   ].join("")) + ul([
     "목록은 5건까지 줄로, 넘으면 \"… 외 n건\". 맨 아래 회색 한 줄 = 뺀 것(왜 뺐는지). 고른 줄이 모두 뺄 것이면 선택 막대에서 \"종료하기\"가 막힘(회색, 말풍선 \"수강 중 · 예정인 등록이 없습니다\").",
@@ -282,7 +282,7 @@ const p34c01 = card("01", "다른 반으로 옮기기 — 날짜 하나", "클�
 const p34c02 = card("02", "옮긴 뒤 — 두 줄 · 되돌리기", "클래스 > 수강학생 표 · 학생 보조창 수강 탭.",
   "옛 줄은 종료일이 들어가 (오늘 기준) 수강 중 → 종료, 새 줄은 시작일이 내일이라 예정. 두 줄을 잠깐 노랑으로 비춰 어디가 바뀌었는지 보여 주고, 토스트 되돌리기 한 번에 둘 다 원래대로.",
   well([
-    st("등록 표 — 전체 탭", `<div style="width:1000px;background:#FFFFFF;border:1px solid ${LBD};border-radius:10px;overflow:hidden">${thd([["등록", 260], ["학생", 110], ["클래스", 170], ["시작일", 120], ["종료일", 120], ["상태", 110], ["수강료(월)", 110]])}${tr([["김서연 · 중2 수학 A반", 260], ["김서연", 110], [csq("중2 수학 A반") + "중2 수학 A반", 170], ["2026.03.02", 120], ["<b>2026.12.08</b>", 120], [stPill(ES("2026.03.02", "2026.12.08"), { h: 22 }), 110], ["320,000", 110]], { hl: 1 })}${tr([["김서연 · 중3 수학 A반", 260], ["김서연", 110], [csq("중3 수학 A반") + "중3 수학 A반", 170], ["<b>2026.12.09</b>", 120], ["", 120], [stPill(ES("2026.12.09", ""), { h: 22 }), 110], ["340,000", 110]], { hl: 1 })}${tr([["윤민준 · 중2 수학 A반", 260], ["윤민준", 110], [csq("중2 수학 A반") + "중2 수학 A반", 170], ["2026.03.02", 120], ["", 120], [stPill(ES("2026.03.02", ""), { h: 22 }), 110], ["320,000", 110]])}</div>`, 1000),
+    st("등록 표 — 전체 탭", `<div style="width:1000px;background:#FFFFFF;border:1px solid ${LBD};border-radius:10px;overflow:hidden">${thd([["등록", 260], ["학생", 110], ["클래스", 170], ["시작일", 120], ["종료일", 120], ["상태", 110], ["수강료(월)", 110]])}${tr([["김서연 · 중2 수학 A반", 260], ["김서연", 110], [csq("중2 수학 A반") + "중2 수학 A반", 170], ["2026.03.02", 120], ["<b>2026.12.08</b>", 120], [stPill(ES("2026.03.02", "2026.12.08"), { h: 22 }), 110], ["320,000", 110]], { hl: 1 })}${tr([["김서연 · 중3 수학 A반", 260], ["김서연", 110], [csq("중3 수학 A반") + "중3 수학 A반", 170], ["<b>2026.12.09</b>", 120], ["", 120], [stPill(ES("2026.12.09", ""), { h: 22 }), 110], ["340,000", 110]], { hl: 1 })}${tr([["박하은 · 중2 수학 A반", 260], ["박하은", 110], [csq("중2 수학 A반") + "중2 수학 A반", 170], ["2026.03.02", 120], ["", 120], [stPill(ES("2026.03.02", ""), { h: 22 }), 110], ["320,000", 110]])}</div>`, 1000),
     st("토스트", `<div style="display:flex;flex-direction:column;gap:8px;width:400px">${toast("김서연 · 중3 수학 A반으로 옮김 · 12월 9일부터", "되돌리기").replace("width:340px", "width:400px")}${note("되돌리기 = 새 수강 지움 + 이전 수강 종료일을 원래 값(비움)으로. 토스트가 사라진 뒤에는 두 줄을 따로 고침.")}</div>`, 400),
     st("학생 보조창 수강 탭", `<div style="width:440px;box-sizing:border-box;background:#FFFFFF;border:1px solid ${LBD};border-radius:12px;padding:12px 18px;display:flex;flex-direction:column;gap:2px">${secT("수강 2건")}${[["중3 수학 A반", "2026.12.09부터", ES("2026.12.09", "")], ["중2 수학 A반", "2026.03.02 - 2026.12.08", ES("2026.03.02", "2026.12.08")]].map(([c, d, s]) => `<div style="height:40px;display:flex;align-items:center;gap:8px;font-size:14px;border-top:1px solid ${LN}">${csq(c)}<span style="font-weight:500">${c}</span><span style="flex:1;font-size:12px;color:${G}">${d}</span>${stPill(s, { h: 22 })}</div>`).join("")}<div style="height:36px;display:flex;align-items:center;gap:6px;font-size:13px;color:${A};font-weight:500">${ic("plus", 14, A)}등록</div></div>`, 440),
   ].join("")) + ul([

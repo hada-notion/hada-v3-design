@@ -122,7 +122,7 @@ const bar = (tr, sb, below) => `<div style="width:1040px;box-sizing:border-box;b
 const OLD = fs.readFileSync(path.join(ROOT, "project/Tools.dc.html"), "utf8");
 const oldScript = (OLD.match(/<script type="text\/x-dc" data-dc-script[^>]*>([\s\S]*?)<\/script>/) || [])[1];
 if (!oldScript) throw new Error("옛 시트 스크립트를 못 읽음");
-const NAMES = { "김서연": "예시 학생 A", "윤민준": "예시 학생 B", "권지우": "예시 학생 C", "고하준": "예시 학생 D", "노서윤": "예시 학생 E", "남궁도윤": "예시 학생 F", "강하은": "예시 학생 G", "서시우": "예시 학생 H", "홍지민": "예시 학생 I", "양가윤": "예시 강사 A" };
+const NAMES = { "김서연": "예시 학생 A", "박하은": "예시 학생 B", "이도윤": "예시 학생 C", "고하준": "예시 학생 D", "윤서진": "예시 학생 E", "남궁도윤": "예시 학생 F", "정예린": "예시 학생 G", "서시우": "예시 학생 H", "홍지민": "예시 학생 I", "양가윤": "예시 강사 A" };
 const oldVals = JSON.parse(Object.keys(NAMES).reduce((s, k) => s.split(k).join(NAMES[k]), JSON.stringify(vm.runInNewContext("class DCLogic{constructor(p){this.props=p||{};this.state={}}setState(){}}\n" + oldScript + "\n;new Component({}).renderVals()"))));
 oldVals.noG = true;   // '그룹 추가' 단추 자리를 보이게
 const cut = (a, b) => { const i = OLD.indexOf(a); if (i < 0) throw new Error("옛 시트에서 못 찾음: " + a.slice(0, 50)); const j = OLD.indexOf(b, i); if (j < 0) throw new Error("옛 시트에서 끝을 못 찾음: " + b.slice(0, 50)); return OLD.slice(i, j + b.length); };

@@ -208,8 +208,8 @@ const lkChip = (t, on) => `<span style="height:32px;box-sizing:border-box;paddin
 const lkBox = (chipsHtml) => `<div style="width:${IPW}px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid ${BD};border-radius:12px;background:#FFFFFF"><span style="font-size:13px;font-weight:500">연결할 직원 줄</span><div style="display:flex;gap:8px;flex-wrap:wrap">${chipsHtml}</div><span style="font-size:12px;color:${G}">미리 만들어 둔 직원 줄을 고르면, 이 메일로 처음 들어올 때 그 설정 그대로 씁니다.</span></div>`;
 const c07 = card("07", "직원 줄 연결 — 초대 보조창의 칩 줄", "직원 초대 보조창(04) 안, \"볼 수 있는 관\" 아래 · 오류 알림 위. 앱 설정 > 직원의 초대 칸.", "칩 한 줄에서 하나만 고름: 로그인 없이 미리 만들어 둔 직원 줄들(\"이름 (로그인 없음)\") + 맨 끝 \"새 직원 줄\". 처음 값은 \"새 직원 줄\"(앱 set 값, 점검 261208 D5, 서버 invite의 staff?).",
   well([
-    st("처음 — 새 직원 줄", lkBox(lkChip("정하은 (로그인 없음)", false) + lkChip("새 직원 줄", true)), IPW),
-    st("미리 만든 줄을 고름", lkBox(lkChip("정하은 (로그인 없음)", true) + lkChip("새 직원 줄", false)), IPW),
+    st("처음 — 새 직원 줄", lkBox(lkChip("홍지민 (로그인 없음)", false) + lkChip("새 직원 줄", true)), IPW),
+    st("미리 만든 줄을 고름", lkBox(lkChip("홍지민 (로그인 없음)", true) + lkChip("새 직원 줄", false)), IPW),
     st("미리 만든 줄이 없을 때", lkBox(lkChip("새 직원 줄", true)), IPW),
   ].join("")) + ul([
     "칩 32px · 모서리 8px · 13px 500, 고른 칩 = 파랑 테두리 + 연한 파랑 바탕(" + SEL + ") + 파랑 글자, 안 고른 칩 = " + BD + " 테두리 + 흰 바탕. 칩이 길면 다음 줄로 넘어감, 간격 8px. 줄 제목 13px 500, 도움말 12px 회색.",

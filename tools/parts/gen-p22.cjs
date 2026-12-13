@@ -31,14 +31,14 @@ const p2 = panel(top("알림톡 대상 고르기") +
   sec(head(1, "기간", "12월 1일 - 12월 31일") ) +
   sec(head(2, "묶음", "여러 개 고를 수 있음", true) + `<div>${seg("반")}</div>` + `<div style="display:flex;flex-wrap:wrap;gap:6px">${gchip("중2 수학 A반", 4, "on")}${gchip("중3 영어", 3, "on")}${gchip("고1 과학", 2, "rest")}${gchip("중1 국어", 5, "rest")}${chip("+ 4개 더", "more")}</div>`) +
   sec(head(3, "개인", "") + search() + list([
-    row(true, "김서연", "중2 수학 A반", "g"), row(true, "윤민준", "중2 수학 A반 · 중3 영어", "g"), row(true, "고하준", "중2 수학 A반", "g"), row(true, "권지우", "중3 영어", "g"),
+    row(true, "김서연", "중2 수학 A반", "g"), row(true, "박하은", "중2 수학 A반 · 중3 영어", "g"), row(true, "고하준", "중2 수학 A반", "g"), row(true, "이도윤", "중3 영어", "g"),
   ]) + note("… 2명 더(스크롤)")) + sum(6, "중2 수학 A반 4 · 중3 영어 3 · 두 반에 겹친 1명은 한 번만"));
 const p3 = panel(top("알림톡 대상 고르기") +
   sec(head(1, "기간", "12월 1일 - 12월 31일")) +
   sec(head(2, "묶음", "중2 수학 A반 · 중3 영어")) +
   sec(head(3, "개인", "넣고 빼기", true) + search("노서", true) +
-    pop(`<div style="display:flex;flex-direction:column;gap:2px;margin:-6px">${["노서윤 · 고1 과학", "노서진 · 중1 국어"].map((t, i) => `<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;${i ? "" : "background:#F1F4FB;"}font-size:13px">${ic("plus", 14, i ? G : A)}<span style="flex:1">${t}</span>${i ? "" : `${KS("Enter")}`}</div>`).join("")}</div>`, 492) +
-    list([row(true, "노서윤", "고1 과학", "me"), row(true, "김서연", "중2 수학 A반", "g"), row(false, "고하준", "중2 수학 A반", "out", { hv: true })])) +
+    pop(`<div style="display:flex;flex-direction:column;gap:2px;margin:-6px">${["윤서진 · 고1 과학", "홍지민 · 중1 국어"].map((t, i) => `<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;${i ? "" : "background:#F1F4FB;"}font-size:13px">${ic("plus", 14, i ? G : A)}<span style="flex:1">${t}</span>${i ? "" : `${KS("Enter")}`}</div>`).join("")}</div>`, 492) +
+    list([row(true, "윤서진", "고1 과학", "me"), row(true, "김서연", "중2 수학 A반", "g"), row(false, "고하준", "중2 수학 A반", "out", { hv: true })])) +
   sum(6, "묶음 6 + 직접 넣음 1 − 뺌 1"));
 const c01 = card("01", "대상 고르기 — 기간 → 묶음 → 개인", "알림톡 발송(C-P23) · 리포트 제작 · 수강료 안내 · 출석부 인쇄처럼 여러 학생을 한 번에 고르는 곳.",
   "한 판에 세 단계를 위에서 아래로. 앞 단계를 고르면 다음 단계가 살아남(그 전엔 옅게 45%). 고른 단계는 한 줄 요약으로 접히고, 누르면 다시 펼침. 맨 아래 요약 줄이 숫자를 늘 보여 줌.",
@@ -65,11 +65,11 @@ const c02 = card("02", "묶음 칩", "2단계 묶음 줄.", "칩 안에 이름 +
 const c03 = card("03", "개인 줄 — 어떻게 들어왔나", "3단계 목록 · 발송 확인 창 대상 목록.", "줄마다 들어온 길을 꼬리표로: 묶음(회색) · 직접(파랑) · 뺌(빨강, 취소선). 소속은 오른쪽 회색, 두 반이면 \" · \"로 잇기.",
   well(`<div style="width:500px;border:1px solid ${LBD};border-radius:8px;overflow:hidden;background:#FFFFFF">${[
     row(true, "김서연", "중2 수학 A반", "g"),
-    row(true, "윤민준", "중2 수학 A반 · 중3 영어", "g", { extra: `<span style="font-size:11px;color:${G}">두 묶음 · 한 번만</span>` }),
-    row(true, "노서윤", "고1 과학", "me"),
+    row(true, "박하은", "중2 수학 A반 · 중3 영어", "g", { extra: `<span style="font-size:11px;color:${G}">두 묶음 · 한 번만</span>` }),
+    row(true, "윤서진", "고1 과학", "me"),
     row(false, "고하준", "중2 수학 A반", "out"),
-    row(true, "권지우", "중3 영어", "g", { extra: dot(WARN, "보호자 연락처 없음") }),
-    row(true, "강하은", "중3 영어", "g", { extra: tag("12월 20일 퇴원", GRAY, "#EFEEEB") }),
+    row(true, "이도윤", "중3 영어", "g", { extra: dot(WARN, "보호자 연락처 없음") }),
+    row(true, "정예린", "중3 영어", "g", { extra: tag("12월 20일 퇴원", GRAY, "#EFEEEB") }),
     row(true, "서시우", "중2 수학 A반", "g", { focus: true }),
   ].join("")}</div>`, true) + ul([
     "줄 높이 36px, 체크 16px(cbSync 방식 — 표시 = 상태). 줄 전체를 눌러도 체크가 바뀜. " + KS("Space") + " = 체크, " + KS("↑") + " " + KS("↓") + " = 줄 옮김.",
@@ -94,7 +94,7 @@ const emptyBox = (iconName, t, sub, act) => `<div style="width:380px;box-sizing:
 const c05 = card("05", "빈 결과 · 막힘", "기간·묶음·찾기 결과가 없을 때.", "왜 없는지 + 다음에 할 일 하나. 빈 칸만 두지 않음.",
   well([
     st("기간에 수업 없음", emptyBox("cal", "이 기간에는 수업이 없습니다", "12월 25일 - 12월 25일 · 기간을 넓혀 보세요", L.textBtn("기간 바꾸기"))),
-    st("찾기 결과 없음", emptyBox("search", "'노서아'에 맞는 학생이 없습니다", "퇴원 학생은 상태 묶음에서 퇴원을 고르면 찾을 수 있습니다")),
+    st("찾기 결과 없음", emptyBox("search", "'박서준'에 맞는 학생이 없습니다", "퇴원 학생은 상태 묶음에서 퇴원을 고르면 찾을 수 있습니다")),
     st("이미 들어 있음", `<div style="width:380px;display:flex;flex-direction:column;gap:6px">${search("김서연", true)}${note("김서연 — 이미 대상입니다(중2 수학 A반 묶음). " + KS("Enter") + "를 눌러도 두 번 들어가지 않음.")}</div>`),
   ].join("")));
 

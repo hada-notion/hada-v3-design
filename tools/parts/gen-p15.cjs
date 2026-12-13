@@ -52,7 +52,7 @@ const c03 = card("03", "고른 뒤 · 여러 칸 충돌", "02에서 고른 다�
 
 const c04 = card("04", "방금 바뀜 강조 — 실시간", "같은 줄을 보고 있는 모든 화면(표·카드·보조창·캘린더).", "다른 사람이 바꾼 칸만 따뜻한 노랑(#FFF3D1)으로 2초 칠했다가 서서히 흰색으로. 마우스를 올리면 누가·언제.",
   well([
-    st("표 칸", tbl([[cell("김서연", { w: 110 }), cell("서현중", { w: 100, bg: HL }), cell("중2", { w: 70 })], [cell("윤민준", { w: 110 }), cell("서현중", { w: 100 }), cell("중3", { w: 70, bg: HL })]], [["이름", 110], ["학교", 100], ["학년", 70]])),
+    st("표 칸", tbl([[cell("김서연", { w: 110 }), cell("서현중", { w: 100, bg: HL }), cell("중2", { w: 70 })], [cell("박하은", { w: 110 }), cell("서현중", { w: 100 }), cell("중3", { w: 70, bg: HL })]], [["이름", 110], ["학교", 100], ["학년", 70]])),
     st("마우스 올림", `<div style="display:flex;flex-direction:column;gap:6px">${cell("서현중", { w: 150, bg: HL })}<span style="align-self:flex-start;padding:4px 8px;border-radius:6px;background:#2E2D29;color:#FFFFFF;font-size:12px;position:relative;z-index:100">박선생이 바꿈 · 방금 (전: 한빛중)</span></div>`),
     st("보조창 칸", `<div style="width:240px">${label("학교")}<div style="height:44px;margin-top:6px;box-sizing:border-box;border:1px solid ${HLB};background:${HL};border-radius:8px;padding:0 12px;display:flex;align-items:center;font-size:14px">서현중</div></div>`),
     st("캘린더 블록", `<div style="width:180px;box-sizing:border-box;border-radius:6px;background:${INFOB};color:${INFO};padding:6px 8px;font-size:12px;font-weight:500;box-shadow:0 0 0 2px ${HLB}">16:30 수학 A반<div style="font-weight:400;color:${G}">시간 바뀜 · 방금</div></div>`),

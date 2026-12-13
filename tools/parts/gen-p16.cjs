@@ -29,11 +29,11 @@ const c02 = card("02", "다른 관 학생 표시", "학생 목록 · 출석부 �
   well([
     st("학생 목록", tbl(["이름", "학교 · 학년", "수강 상태"], [
       ["김서연", "서현중 · 중2", sst(SU([on("본관")], MG))],
-      [`윤민준 ${branch("2관")}`, "서현중 · 중3", sst(SU([on("본관"), on("2관")], MG))],
+      [`박하은 ${branch("2관")}`, "서현중 · 중3", sst(SU([on("본관"), on("2관")], MG))],
       [`고하준 ${branch("2관")}`, "한빛고 · 고1", sst(SU([on("2관")], MG))],
     ], [150, 130, 120])),
-    st("출석부 이름 칸", `<div style="display:flex;flex-direction:column;gap:8px">${["김서연", `윤민준 ${branch("2관")}`].map((n) => `<div style="width:200px;height:40px;box-sizing:border-box;border-top:1px solid ${LN};background:#FFFFFF;padding:0 12px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500">${n}</div>`).join("")}</div>`),
-    st("전화번호부 줄", `<div style="width:300px;box-sizing:border-box;border:1px solid ${LBD};border-radius:12px;background:#FFFFFF;display:flex;align-items:center;gap:10px;padding:10px 14px"><span style="width:32px;height:32px;border-radius:50%;background:${INFOB};color:${INFO};font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">윤</span><div style="flex:1;line-height:1.4"><div style="font-size:14px;font-weight:500;display:flex;gap:6px;align-items:center">윤민준 ${branch("2관")}</div><div style="font-size:12px;color:${G}">010-0000-0031 · 어머니</div></div></div>`),
+    st("출석부 이름 칸", `<div style="display:flex;flex-direction:column;gap:8px">${["김서연", `박하은 ${branch("2관")}`].map((n) => `<div style="width:200px;height:40px;box-sizing:border-box;border-top:1px solid ${LN};background:#FFFFFF;padding:0 12px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500">${n}</div>`).join("")}</div>`),
+    st("전화번호부 줄", `<div style="width:300px;box-sizing:border-box;border:1px solid ${LBD};border-radius:12px;background:#FFFFFF;display:flex;align-items:center;gap:10px;padding:10px 14px"><span style="width:32px;height:32px;border-radius:50%;background:${INFOB};color:${INFO};font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">윤</span><div style="flex:1;line-height:1.4"><div style="font-size:14px;font-weight:500;display:flex;gap:6px;align-items:center">박하은 ${branch("2관")}</div><div style="font-size:12px;color:${G}">010-0000-0031 · 어머니</div></div></div>`),
   ].join("")) + ul([
     "관 표는 \"소속\"만 알립니다. 누를 수 없고, 마우스를 올리면 \"2관 소속 · 우리 관 수학 A반 수강\".",
     "고친 값은 두 관 화면에 바로 반영됩니다(C-P15 04 방금 바뀜).",

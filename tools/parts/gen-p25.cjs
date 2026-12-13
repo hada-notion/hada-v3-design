@@ -14,8 +14,8 @@ const slot = (o) => {
 const need = (n, sub, on) => `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid ${LN};${on ? `background:#F1F4FB;box-shadow:inset 3px 0 0 ${A};` : ""}">${dot(ERR, "필요", 52)}<div style="flex:1;line-height:1.4"><div style="font-size:13px;font-weight:500">${n}</div><div style="font-size:12px;color:${G}">${sub}</div></div></div>`;
 
 // 01 보강 시간 — 여러 반 · 선착순
-const left = box2(`<div style="padding:10px 12px;font-size:13px;font-weight:700;background:${BG}">보강 필요 4명</div>${need("고하준", "12월 3일 중2 수학 A반 결석", true)}${need("권지우", "12월 4일 중3 영어 결석")}${need("노서윤", "12월 5일 고1 과학 결석")}${need("서시우", "12월 3일 중2 수학 A반 결석")}`, 300);
-const right = `<div style="display:flex;flex-direction:column;gap:10px">${slot({ d: "12월 12일 (토) 10:00–12:00", n: 2, max: 4, sub: "보강 시간 · 담당 양가윤 · 클래스 없음(여러 반)", list: stu("김서연", "중2 수학 A반", "green") + stu("윤민준", "중3 영어", "purple"), act: btn("고하준 배정", "pri"), on: true })}${slot({ d: "12월 12일 (토) 13:00–14:00", n: 3, max: 3, sub: "보강 시간 · 담당 윤세아", list: stu("남궁도윤", "고1 과학", "blue") + stu("강하은", "중3 영어", "purple") + stu("서지안", "중2 수학 A반", "green") })}${slot({ d: "12월 5일 (금) 18:00–19:00", n: 2, max: 4, sub: "지난 보강 시간", past: true })}</div>`;
+const left = box2(`<div style="padding:10px 12px;font-size:13px;font-weight:700;background:${BG}">보강 필요 4명</div>${need("고하준", "12월 3일 중2 수학 A반 결석", true)}${need("이도윤", "12월 4일 중3 영어 결석")}${need("윤서진", "12월 5일 고1 과학 결석")}${need("서시우", "12월 3일 중2 수학 A반 결석")}`, 300);
+const right = `<div style="display:flex;flex-direction:column;gap:10px">${slot({ d: "12월 12일 (토) 10:00–12:00", n: 2, max: 4, sub: "보강 시간 · 담당 양가윤 · 클래스 없음(여러 반)", list: stu("김서연", "중2 수학 A반", "green") + stu("박하은", "중3 영어", "purple"), act: btn("고하준 배정", "pri"), on: true })}${slot({ d: "12월 12일 (토) 13:00–14:00", n: 3, max: 3, sub: "보강 시간 · 담당 홍지민", list: stu("남궁도윤", "고1 과학", "blue") + stu("정예린", "중3 영어", "purple") + stu("박서준", "중2 수학 A반", "green") })}${slot({ d: "12월 5일 (금) 18:00–19:00", n: 2, max: 4, sub: "지난 보강 시간", past: true })}</div>`;
 const c01 = card("01", "보강 시간 — 여러 반 학생 · 선착순", "수업 > 출결·보강 > 보강 탭 · 출결 보조창 \"보강 배정\"(출결) 팝오버의 \"보강 시간\" 묶음.",
   "보강 시간 = 클래스를 비운 수업(매뉴얼 6-7-2). 반이 달라도 같은 시간에 들어오고, 정원까지 먼저 배정한 순서로 참. 왼쪽에서 보강 필요 학생을 고르고 오른쪽 보강 시간 카드의 \"배정\"을 누름.",
   well(`<div style="display:flex;gap:16px;align-items:flex-start">${left}${right}</div>`, true) + ul([
@@ -30,7 +30,7 @@ const opt = (t, sub, on, extra) => `<div style="display:flex;align-items:center;
 const grp = (t) => `<div style="font-size:11px;font-weight:700;color:${G};margin-top:2px">${t}</div>`;
 const c02 = card("03", "보강 배정 팝오버 — 고를 곳 세 묶음", "출결 보조창 \"보강 배정\" · 보강 필요 줄 \"배정\".",
   "출결 배정 팝오버를 묶음으로 나눔: 같은 진도 정규 수업 · 보강 시간(여러 반) · 따로 시간 잡기. 보강 시간은 자리 수를 같이 보여 줌.",
-  well(pop(`<div style="font-size:14px;font-weight:700">고하준 보강 배정</div><div style="font-size:12px;color:${G};margin-top:-6px">12월 3일 중2 수학 A반 결석분</div>${grp("같은 진도 정규 수업")}${opt("12월 8일 (월) 16:00 중2 수학 A반", "정규 수업에 함께 · 자리 2")}${grp("보강 시간 · 여러 반")}${opt("12월 12일 (토) 10:00 보강 시간", "양가윤 · 2/4", true, seats(2, 4))}${opt("12월 12일 (토) 13:00 보강 시간", "윤세아 · 가득 참", false, `<span style="font-size:12px;color:${ERR}">가득 참</span>`).replace("border-radius:8px;border:1px", "border-radius:8px;opacity:.5;border:1px")}${grp("없으면")}${opt("따로 시간 잡기", "새 보강 시간을 만들고 배정(04)")}<div style="display:flex;justify-content:flex-end;gap:8px">${L.textBtn("취소", G)}${btn("배정", "pri")}</div>`, 380)) + ul([
+  well(pop(`<div style="font-size:14px;font-weight:700">고하준 보강 배정</div><div style="font-size:12px;color:${G};margin-top:-6px">12월 3일 중2 수학 A반 결석분</div>${grp("같은 진도 정규 수업")}${opt("12월 8일 (월) 16:00 중2 수학 A반", "정규 수업에 함께 · 자리 2")}${grp("보강 시간 · 여러 반")}${opt("12월 12일 (토) 10:00 보강 시간", "양가윤 · 2/4", true, seats(2, 4))}${opt("12월 12일 (토) 13:00 보강 시간", "홍지민 · 가득 참", false, `<span style="font-size:12px;color:${ERR}">가득 참</span>`).replace("border-radius:8px;border:1px", "border-radius:8px;opacity:.5;border:1px")}${grp("없으면")}${opt("따로 시간 잡기", "새 보강 시간을 만들고 배정(04)")}<div style="display:flex;justify-content:flex-end;gap:8px">${L.textBtn("취소", G)}${btn("배정", "pri")}</div>`, 380)) + ul([
     "묶음 머리 11px·700 회색. 가득 찬 보강 시간은 흐리게 두고 고를 수 없음(왜 없는지 보이게).",
     "보강 시간이 하나도 없으면 그 묶음째 숨기고 \"따로 시간 잡기\"만.",
   ]));
@@ -63,7 +63,7 @@ const warnLine = (t) => `<div style="display:flex;align-items:flex-start;gap:6px
 const c05 = card("05", "겹침 · 막힘", "02 새 날짜·시간 칸 아래 · 04 시간 칸 아래.", "겹침은 경고(주황)만 하고 저장은 됨 — 실제로 겹쳐도 되는 경우가 있어서. 막는 것은 원래와 같은 시간 하나(빨강).",
   well([
     st("경고 — 담당 겹침", warnLine("양가윤 선생님이 이 시간 고1 과학 수업이 있습니다")),
-    st("경고 — 학생 겹침", warnLine("학생 2명(윤민준·서시우)이 이 시간 다른 수업이 있습니다 · 보기")),
+    st("경고 — 학생 겹침", warnLine("학생 2명(박하은·서시우)이 이 시간 다른 수업이 있습니다 · 보기")),
     st("막힘 — 같은 날 같은 시간", L.errLine("원래 시간과 같습니다. 다른 날짜나 시간을 골라 주세요.")),
     st("잡음 — 출결을 이미 체크함", warnLine("8명 중 3명 출결이 체크된 수업입니다 · \"옮기기\"를 누르면 어떻게 할지 고릅니다(06)")),
   ].join(""), true) + ul([
@@ -75,7 +75,7 @@ const c05 = card("05", "겹침 · 막힘", "02 새 날짜·시간 칸 아래 · 
 // 06 출결 체크된 수업 옮기기 — 그 자리에서 세 갈래 (대표 261208)
 const AT = { A: [OK, OKB, "출석"], L: [WARN, WARNB, "지각"] };
 const chk = (n, k) => `<span style="display:inline-flex;align-items:center;gap:5px;height:24px;box-sizing:border-box;padding:0 8px;border-radius:6px;background:${AT[k][1]};color:${AT[k][0]};font-size:12px;font-weight:500;white-space:nowrap">${n}<span style="font-size:11px">${AT[k][2]}</span></span>`;
-const checked3 = chk("김서연", "A") + chk("윤민준", "A") + chk("고하준", "L");
+const checked3 = chk("김서연", "A") + chk("박하은", "A") + chk("고하준", "L");
 // 작은 블록(전후 그림)
 const mb = (t, s, o = {}) => { const c = CL[o.c || "green"]; return `<div style="width:${o.w || 100}px;height:${o.h || 52}px;box-sizing:border-box;${o.ghost ? `border:1.5px dashed ${BD};` : `background:${c[0]};`}border-radius:${o.drop ? "6px 6px 14px 14px" : "6px"};position:relative;padding:5px 7px 5px ${o.ghost ? 7 : 10}px;display:flex;flex-direction:column;gap:1px;overflow:hidden;${o.lift ? "box-shadow:0 6px 14px rgba(31,30,27,.16);transform:translateY(-4px);" : ""}">${o.ghost ? "" : `<span style="position:absolute;left:0;top:0;bottom:0;width:3px;background:${c[1]}"></span>`}<span style="font-size:11px;font-weight:700;color:${o.ghost ? G : INK};white-space:nowrap">${t}</span><span style="font-size:10px;color:${G};white-space:nowrap">${s}</span>${o.tag ? `<div style="margin-top:2px">${o.tag}</div>` : ""}</div>`; };
 const col = (d, inner) => `<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><span style="font-size:10px;color:${G}">${d}</span>${inner}</div>`;

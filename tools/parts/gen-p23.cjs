@@ -34,7 +34,7 @@ const who = (name, sub, kind) => {
   return `<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-top:1px solid ${LN};${kind === "send" ? "" : `color:${G};`}${name === "김서연" ? "background:#F1F4FB;" : ""}"><span style="font-size:13px;font-weight:500;width:56px">${name}</span><span style="flex:1;font-size:12px;color:${G}">${sub}</span>${dot(k[0], k[1])}</div>`;
 };
 const memo = `<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:500;color:${G}">수업 안내 메모 → 전달 사항 <span style="font-weight:400">· 50자, 비우면 구역째 빠짐</span></span><div style="min-height:44px;box-sizing:border-box;border:1px solid ${BD};border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.5">이번 주만 월 16:00에서 화 17:00으로 옮깁니다.</div><span style="font-size:11px;color:${G};text-align:right">24/50</span></div>`;
-const confirm = dialog("수업 일정 안내 발송", `<div style="display:flex;gap:16px;align-items:flex-start"><div style="flex:1;display:flex;flex-direction:column;gap:10px;min-width:0"><div style="font-size:13px;line-height:1.6"><b>12월 9일 (화) 17:00 중2 수학 A반</b><br><span style="color:${G}">학부모 5명에게 보냅니다 · 제외 2 · 건너뜀 1</span></div>${memo}<div style="border:1px solid ${LBD};border-radius:8px;overflow:hidden"><div style="padding:7px 10px;background:${BG};font-size:12px;color:${G}">받는 사람 8명</div>${[who("김서연", "어머니", "send"), who("윤민준", "어머니", "send"), who("고하준", "아버지", "send"), who("노서윤", "어머니", "send"), who("서시우", "어머니", "send"), who("권지우", "", "abs"), who("강하은", "", "no"), who("남궁도윤", "같은 일시로 받음", "skip")].join("")}</div></div><div style="display:flex;flex-direction:column;gap:8px;align-items:center">${phone({ title: "수업 일정 안내", body: lessonBody(), w: 280 })}<div style="display:flex;align-items:center;gap:8px">${btn("", "line", { icon: "left", px: 8 })}<span style="font-size:12px;color:${G}">1 / 5 · 김서연</span>${btn("", "line", { icon: "right", px: 8 })}</div></div></div>`,
+const confirm = dialog("수업 일정 안내 발송", `<div style="display:flex;gap:16px;align-items:flex-start"><div style="flex:1;display:flex;flex-direction:column;gap:10px;min-width:0"><div style="font-size:13px;line-height:1.6"><b>12월 9일 (화) 17:00 중2 수학 A반</b><br><span style="color:${G}">학부모 5명에게 보냅니다 · 제외 2 · 건너뜀 1</span></div>${memo}<div style="border:1px solid ${LBD};border-radius:8px;overflow:hidden"><div style="padding:7px 10px;background:${BG};font-size:12px;color:${G}">받는 사람 8명</div>${[who("김서연", "어머니", "send"), who("박하은", "어머니", "send"), who("고하준", "아버지", "send"), who("윤서진", "어머니", "send"), who("서시우", "어머니", "send"), who("이도윤", "", "abs"), who("정예린", "", "no"), who("남궁도윤", "같은 일시로 받음", "skip")].join("")}</div></div><div style="display:flex;flex-direction:column;gap:8px;align-items:center">${phone({ title: "수업 일정 안내", body: lessonBody(), w: 280 })}<div style="display:flex;align-items:center;gap:8px">${btn("", "line", { icon: "left", px: 8 })}<span style="font-size:12px;color:${G}">1 / 5 · 김서연</span>${btn("", "line", { icon: "right", px: 8 })}</div></div></div>`,
   `<span style="flex:1;font-size:12px;color:${G}">보낸 뒤에는 되돌릴 수 없습니다</span>${L.textBtn("취소", G)}${btn("5명에게 발송", "pri", { icon: "send", h: 40, fs: 14 })}`, 760);
 const c02 = card("02", "발송 확인 창", "수업·출결 [수업 안내 전송] · 대상 고르기(C-P22) 다음 · 리포트·수강료 안내 발송.",
   "발송은 늘 이 창의 파란 버튼 하나로만(예약·자동 발송 없음). 왼쪽 = 무엇을·누구에게(제외·건너뜀 이유 포함), 오른쪽 = 지금 고른 사람의 실제 미리보기. 가운데 큰 창 폭 760, 덮개 200. 머리 아래 선은 #E3E1DC(영역 경계, 앱 큰 창 머리와 같음).",
@@ -51,11 +51,11 @@ const rrow = (i, name, ph, msg, k, act) => { const s = RS[k]; return `<div style
 const rhead = (o = {}) => `<div style="display:flex;align-items:center;gap:14px;padding:12px 14px;background:${BG};font-size:13px;flex-wrap:wrap"><b style="font-size:14px">8명 중</b>${dot(OK, "성공 4")}${dot(ERR, "실패 1")}${dot(WARN, "결과 미확인 1")}${dot(INFO, "보내는 중 0")}${dot(G, "제외·건너뜀 2")}<span style="flex:1"></span>${o.btn || btn("실패만 재발송", "line")}</div>`;
 const results = box2(rhead() + [
   rrow(1, "김서연", "010-0000-0001", "12월 8일 15:12 · 수업 일정 안내", "ok"),
-  rrow(2, "윤민준", "010-0000-0002", "12월 8일 15:12 · 수업 일정 안내", "ok"),
+  rrow(2, "박하은", "010-0000-0002", "12월 8일 15:12 · 수업 일정 안내", "ok"),
   rrow(3, "고하준", "010-0000-0003", "받는 번호 오류 · 번호를 고친 뒤 이 사람만 다시 보낼 수 있습니다", "fail", L.textBtn("번호 수정")),
-  rrow(4, "노서윤", "010-0000-0004", "결과를 받지 못했습니다. 다시 보내지 말고 먼저 확인하세요", "unk", btn("결과 확인", "warn", { h: 28 })),
+  rrow(4, "윤서진", "010-0000-0004", "결과를 받지 못했습니다. 다시 보내지 말고 먼저 확인하세요", "unk", btn("결과 확인", "warn", { h: 28 })),
   rrow(5, "서시우", "010-0000-0005", "보내는 중… 창을 닫아도 계속됩니다", "busy"),
-  rrow(6, "권지우", "-", "결석이라 제외", "ex"),
+  rrow(6, "이도윤", "-", "결석이라 제외", "ex"),
   rrow(8, "남궁도윤", "010-0000-0008", "같은 일시 안내를 12월 8일 14:50에 이미 받음", "skip"),
 ].join(""), 860);
 const c03 = card("03", "발송 결과 줄", "발송 확인 창이 끝난 뒤 그 자리 · 발송 기록 보조창 · 수업 안내 현황.",
