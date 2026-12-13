@@ -52,7 +52,7 @@ function url(c) {
   const qs = [c.demo === false ? '' : 'demo=1', c.q].filter(Boolean).join('&');
   return base + (qs ? '?' + qs : '');
 }
-function run(args) { return execFileSync(BIN, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--allow-file-access-from-files', '--virtual-time-budget=4000', ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 }); }
+function run(args) { return execFileSync(BIN, ['--headless=new', ...require('./browser-path.cjs').extraArgs(), '--disable-gpu', '--hide-scrollbars', '--allow-file-access-from-files', '--virtual-time-budget=4000', ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 }); }
 // 오류 잡기: 페이지 앞에 onerror를 붙인 사본을 만들어 엶
 const tmp = path.join(path.dirname(PAGE), '_test.html');
 const shotW = 390; // headless 창은 최소 폭이 500쯤이라, 캡처는 #app 폭을 390으로 묶어 찍음

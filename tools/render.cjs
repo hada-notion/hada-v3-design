@@ -33,5 +33,5 @@ document.title='done '+holder.getBoundingClientRect().height;
 const html = `<!doctype html><meta charset=utf-8>${s.slice(st, en)}<body style="margin:0"><template id="tpl">${tpl}</template><div id="out"></div><script>const VALS=${JSON.stringify(v).replace(/</g, "\\u003c")};${interp}</script>`;
 const hf = path.join(path.dirname(outPng), path.basename(outPng, ".png") + ".html");
 fs.writeFileSync(hf, html);
-const r = cp.spawnSync(require("./browser-path.cjs").need(), ["--headless", "--disable-gpu", "--hide-scrollbars", "--window-size=1920,1080", "--virtual-time-budget=3000", "--screenshot=" + outPng, "file:///" + hf.replace(/\\/g, "/")], { encoding: "utf8" });
+const r = cp.spawnSync(require("./browser-path.cjs").need(), ["--headless", ...require("./browser-path.cjs").extraArgs(), "--disable-gpu", "--hide-scrollbars", "--window-size=1920,1080", "--virtual-time-budget=3000", "--screenshot=" + outPng, "file:///" + hf.replace(/\\/g, "/")], { encoding: "utf8" });
 console.log("shot", fs.existsSync(outPng) ? "ok" : "FAIL " + (r.stderr || "").slice(0, 200));

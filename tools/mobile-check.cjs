@@ -40,7 +40,7 @@ const ok = (m) => { notes.push(m); console.log("  ✓ " + m); };
     fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": /\.html$/.test(f) ? "text/html; charset=utf-8" : /\.js$/.test(f) ? "text/javascript" : /\.css$/.test(f) ? "text/css" : /\.json$/.test(f) ? "application/json" : /\.md$/.test(f) ? "text/plain; charset=utf-8" : "application/octet-stream" }); r.end(d); }); });
   await new Promise((r) => srv.listen(0, "127.0.0.1", r)); const base = "http://127.0.0.1:" + srv.address().port;
   const ud = T.dir("hada-mobile-edge-"), dport = 9200 + Math.floor(Math.random() * 700);
-  const edge = T.proc(cp.spawn(EDGE, ["--headless=new", "--disable-gpu", "--no-first-run", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--disable-background-timer-throttling", "--user-data-dir=" + ud, "--remote-debugging-port=" + dport, "about:blank"], { stdio: "ignore" }));
+  const edge = T.proc(cp.spawn(EDGE, ["--headless=new", ...require("./browser-path.cjs").extraArgs(), "--disable-gpu", "--no-first-run", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--disable-background-timer-throttling", "--user-data-dir=" + ud, "--remote-debugging-port=" + dport, "about:blank"], { stdio: "ignore" }));
   let tabs = []; for (let i = 0; i < 80; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${dport}/json`)).json(); if (tabs.find((x) => x.type === "page")) break; } catch (e) { } await sleep(250); }
   const ws = new WebSocket(tabs.find((x) => x.type === "page").webSocketDebuggerUrl); let id = 0; const wait = {};
   ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && wait[d.id]) { wait[d.id](d); delete wait[d.id]; } };
