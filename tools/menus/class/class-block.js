@@ -212,7 +212,7 @@
       const clash = []; if (stu && r) this.clEnr().filter((e) => e.stu === stu && this.enrState(e.s, e.e, e.pz) !== this.ENR().end && e.cls !== this.rowKey(r)).forEach((e) => {
         this.clTtLines(e.cls).forEach((y) => { sel.forEach((x) => { if (y.day === x.day && hm(x.s) < hm(y.e) && hm(y.s) < hm(x.e)) { clash.push(x.day + ' ' + hm(x.s) + '–' + hm(x.e) + ' · 지금 다니는 ' + this.clsNm(e.cls) + ' ' + hm(y.s) + '–' + hm(y.e) + '와 겹침'); } }); }); });
       const L1 = [{ t: r ? (full ? '정원이 찼습니다(' + r.n + '/' + r.cap + '명) — 대기로 저장, 자리가 나면 수강 시작' : '정원 ' + r.n + ' → ' + (r.n + 1) + (r.cap ? ' / ' + r.cap + '명' : '명')) : '클래스를 골라 주세요', dot: full ? '#D8483A' : '#8DABE8' }]
-        .concat(sel.length ? sel.map((x) => ({ t: lab(x), s: '이 클래스 시간표', dot: '#8DABE8' })) : (r ? [{ t: '이 클래스에는 아직 시간표가 없습니다', dot: '#C9A21A' }] : []))
+        .concat(sel.length ? sel.map((x) => ({ t: lab(x), s: '이 클래스 시간표', dot: '#8DABE8' })) : (r ? [{ t: '이 클래스에는 아직 시간표가 없습니다', dot: this.OPTPAL0()[4][5] }] : []))
         .concat(clash.map((t) => ({ t, dot: '#D8483A' })))
         .concat([{ t: (full ? '수강 시작일 비움 · 대기' : (day || T).replace(/-/g, '.') + '부터 수강 중') }, { t: '출결 명단에 ' + (full ? '자리가 나면 ' : '') + '들어갑니다' }]);
       const fields = [].concat(o.stu ? [] : [{ id: 'stu', label: '학생', kind: 'sel', v: stu, opts: o.stuOpts || [] }], o.row ? [] : [{ id: 'cls', label: '클래스', kind: 'sel', v: r ? this.rowKey(r) : '', opts: o.clsOpts || [] }],

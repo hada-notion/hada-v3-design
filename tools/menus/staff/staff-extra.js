@@ -37,9 +37,9 @@
     const src = {
       staff: { t: '직원', unit: '명', rows: (data) => this.stRows(data), cols: [{ n: '직원', k: 'text', get: (o) => o.name }, { n: '상태', k: 'opt', get: (o) => o.상태 }, { n: '역할', k: 'opt', get: (o) => o.역할 }, { n: '관', k: 'opt', get: (o) => o.관 }, { n: '오늘', k: 'opt', get: (o) => o.오늘 }, { n: '근무 요일', k: 'text', get: (o) => o.요일 }, { n: '출근', k: 'text', get: (o) => o.출근 }, { n: '퇴근', k: 'text', get: (o) => o.퇴근 }, { n: '입사일', k: 'text', get: (o) => o.입사 }],
         line: { t: '{직원}', s: '{역할} · {근무 요일} {출근}–{퇴근}', b: '{오늘}', dot: '#8DABE8', bBg: '#EFEEEB', bInk: '#2E2D29',
-          rules: [{ when: { 오늘: '근무' }, set: { dot: '#1E6B3A', bBg: '#DDF1E3', bInk: '#1E6B3A' } }, { when: { 오늘: '휴가' }, set: { dot: '#C9831A', bBg: '#FBEFD7', bInk: '#8A4A0B' } }] } },
+          rules: [{ when: { 오늘: '근무' }, set: { dot: '#1E6B3A', bBg: '#DDF1E3', bInk: '#1E6B3A' } }, { when: { 오늘: '휴가' }, set: { dot: this.dotPal()['주황-진함'], bBg: '#FBEFD7', bInk: '#8A4A0B' } }] } },
       leaveNow: { t: '오늘 휴가', unit: '명', rows: () => { const now = new Date(); return this.stRows(this.rows()).map((o) => ({ o, lv: this.stOnLeave(o.name, now) })).filter((x) => x.lv).map((x) => ({ name: x.o.name, 종류: x.lv.kind, 기간: String(x.lv.s || '').slice(5) + (x.lv.e && x.lv.e !== x.lv.s ? ' ~ ' + String(x.lv.e).slice(5) : '') })); },
-        cols: [{ n: '직원', k: 'text', get: (o) => o.name }, { n: '종류', k: 'opt', get: (o) => o.종류 }, { n: '기간', k: 'text', get: (o) => o.기간 }], line: { t: '{직원}', s: '{기간}', b: '{종류}', dot: '#C9831A', bBg: '#FBEFD7', bInk: '#8A4A0B' } } };
+        cols: [{ n: '직원', k: 'text', get: (o) => o.name }, { n: '종류', k: 'opt', get: (o) => o.종류 }, { n: '기간', k: 'text', get: (o) => o.기간 }], line: { t: '{직원}', s: '{기간}', b: '{종류}', dot: this.dotPal()['주황-진함'], bBg: '#FBEFD7', bInk: '#8A4A0B' } } };
     const cnt = (where) => Object.assign({ src: 'staff', agg: 'count' }, where ? { where } : {});
     return { periods: [], grid: { gap: 16, cardH: 300 }, months: 6, groups: [], tabL: '현황', unit: '명', src,
       kpi: [{ t: '재직', u: '명', drill: true, now: cnt({ 상태: '재직' }), sub: '입사 예정 {a}', vals: { a: cnt({ 상태: '입사 예정' }) } },
