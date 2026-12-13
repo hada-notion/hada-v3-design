@@ -60,5 +60,6 @@
  "C-P50": ["parts/find-add-lib.js"],
  "C-P53": ["parts/rel-lib.js"],
  "C-P52": ["parts/rows-lib.js"],
- "C-P54": ["parts/ro-group-lib.js"]
+ "C-P54": ["parts/ro-group-lib.js"],
+ "C-P55": ["parts/col-aux-lib.js"]
 }

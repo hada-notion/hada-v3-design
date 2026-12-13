@@ -215,7 +215,13 @@
   "to",
   "st",
   "et",
-  "readOnly"
+  "readOnly",
+  "norm",
+  "alias",
+  "posOnly",
+  "rule",
+  "fmt",
+  "upload"
  ],
  "condChips[]": [
   "id",

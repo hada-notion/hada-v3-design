@@ -54,6 +54,15 @@
    "status": "시안",
    "file": "261213-rows-from-compare.html",
    "note": "출결 ?srv=0 복사본에 임시 선언. 시험 스크립트 261213-rows-from-test.cjs(메뉴 파일 안 건드림 · 임시 사본은 끝나면 지움). 결과 같은 줄 n/n"
+  },
+  {
+   "id": "S-261213-col-aux",
+   "name": "칸 보조 키(norm · alias · posOnly · rule · fmt · upload) 시험 캡처 2장",
+   "date": "2026-12-13",
+   "by": "2-1-61 col-aux",
+   "status": "시안",
+   "file": "S-261213-col-aux/index.html",
+   "note": "일정(cal) ?srv=0 복사본에 임시 칸 선언 — 호실 칸 정리(' main ' → 본관) · 금액 칸 음수 막음. 메뉴 파일 안 건드림"
   }
  ]
 }

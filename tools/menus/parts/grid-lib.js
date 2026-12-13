@@ -324,6 +324,7 @@
   ceCheck(k, a, v, opts) {
     { const R = this.rngCol(a); if (R) return this.rngCheck(R._rg, v); }
     v = String(v == null ? '' : v).trim(); let err = '';
+    { const X = this.auxCheck(k, a, v, opts); if (X) { if (X.err) return X; v = X.v; } }   /* 칸 보조 키(norm · alias · posOnly · rule) = col-aux-lib */
     if (k === 'name' && !v) err = '이름은 비울 수 없습니다';
     else if (k === 'bd') { v = this.fmtBd(v); err = (this.bdInfo(v) || {}).err || ''; }
     else if (k === 'sp') { v = this.fmtPh(v); err = this.phErr(v); }
