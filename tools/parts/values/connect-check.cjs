@@ -1,8 +1,8 @@
 // 값 층 연결 확인 (대표 261213 "보이는 모양 변화 0" + "값 파일 하나를 바꾸면 틀 색이 바뀜")
 //   node tools/parts/values/connect-check.cjs [기준=origin/main] [--shots <폴더>]
 // ① 보이는 모양: 기준 커밋의 docs/app 화면과 지금 docs/app 화면을 같은 크기로 찍어 픽셀 비교(화면마다 다른 픽셀 수, 0이어야 함)
-// ② 값 바꾸면 틀이 바뀜: 지금 커밋을 임시 worktree에 풀고 values.json 강조를 다른 스킨(skins.json 후보)으로 바꿔 rebuild →
-//    같은 화면에서 틀 머리 변수 · 틀 폭 끌기 선(보조창 열고 올림) 색이 바뀌는지 찍음. 저장소 파일은 고치지 않음
+// ② 값 바꾸면 틀이 바뀜: 지금 커밋을 임시 worktree에 풀고 values.json 강조를 다른 스킨(skins.json 후보 '초록')으로 바꿔 rebuild →
+//    메뉴 편집 화면에서 틀 머리 변수 · 틀 폭 끌기 선(보조창 열고 올림) 색이 바뀌는지 찍음. 저장소 파일은 고치지 않음
 // 결과: tools/parts/values/connect.json(+ --shots 폴더에 비교 그림)
 const fs = require("fs"), path = require("path"), os = require("os"), cp = require("child_process");
 const ROOT = path.join(__dirname, "../../.."), args = process.argv.slice(2), si = args.indexOf("--shots"), SHOTS = si >= 0 ? args[si + 1] : null;
@@ -35,12 +35,13 @@ const serve = (dir, port) => cp.spawn(process.execPath, [path.join(ROOT, "tools/
     for (const f of files) { if (!fs.existsSync(path.join(wb, "docs/app", f))) { look.push({ 화면: f, 다른픽셀: null, 메모: "기준에 없음" }); continue; }
       const A = await shot(5181, f), B = await shot(5182, f); look.push({ 화면: f, 다른픽셀: await diff(A.buf, B.buf), 오류: B.errs.length }); }
     out.보이는모양 = { 기준: BASE + " " + sh(`git rev-parse --short ${BASE}`, { cwd: ROOT }).trim(), 화면: look.length, 다른화면: look.filter((x) => x.다른픽셀).map((x) => x.화면 + " " + x.다른픽셀), 오류난화면: look.filter((x) => x.오류).map((x) => x.화면) };
-    // ② 찍기 — 학생 화면, 보조창 열고 폭 끌기 선에 올림
-    const hov = async (p) => { await p.evaluate(() => window.postMessage({ hada: 1, goto: 1, rs: 3, ss: 2, sync: {}, open: "한소율" }, "*")); await p.waitForTimeout(1500);
+    fs.writeFileSync(path.join(__dirname, "connect.json"), JSON.stringify(out, null, 1) + "\n");
+    // ② 찍기 — 메뉴 편집 화면(예시 데이터에 줄이 있음): 둘째 줄의 둘째 칸을 눌러 보조창을 열고 폭 끌기 선에 올림
+    const hov = async (p) => { const r = (await p.$$(".tbx-row"))[2], c = r ? (await r.$$(":scope > *"))[1] : null; if (c) { await c.click(); await p.waitForTimeout(900); }
       const v = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--강조").trim());
-      const h = await p.$(".awh"); let bg = null; if (h) { await h.hover(); await p.waitForTimeout(400); bg = await h.evaluate((e) => getComputedStyle(e, "::after").backgroundColor); } return { v, bg, has: !!h }; };
-    const N = await shot(5182, "stu.html", hov), S = await shot(5183, "stu.html", hov);
-    out.값바꿈.지금 = N.extra; out.값바꿈.바꾼뒤 = S.extra; out.값바꿈.다른픽셀 = await diff(N.buf, S.buf);
+      const h = await p.$(".awh"); let bg = null, box = null; if (h && (await h.boundingBox())) { await h.hover(); await p.waitForTimeout(400); bg = await h.evaluate((e) => getComputedStyle(e, "::after").backgroundColor); box = await h.boundingBox(); } return { v, bg, box }; };
+    const N = await shot(5182, "menustd.html", hov), S = await shot(5183, "menustd.html", hov);
+    out.값바꿈.화면 = "menustd(보조창 열고 폭 끌기 선에 올림)"; out.값바꿈.지금 = { v: N.extra.v, bg: N.extra.bg }; out.값바꿈.바꾼뒤 = { v: S.extra.v, bg: S.extra.bg }; out.값바꿈.다른픽셀 = await diff(N.buf, S.buf);
     if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); fs.writeFileSync(path.join(SHOTS, "skin-now.png"), N.buf); fs.writeFileSync(path.join(SHOTS, "skin-" + alt.id + ".png"), S.buf); }
   } finally { if (b) await b.close(); procs.forEach((p) => p.kill()); for (const w of [wb, wc]) { try { sh(`git worktree remove --force "${w}"`, { cwd: ROOT }); } catch (e) {} } fs.rmSync(tmp, { recursive: true, force: true }); }
   console.log(JSON.stringify(out, null, 1));
