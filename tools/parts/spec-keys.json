@@ -60,6 +60,8 @@
   "slots",
   "stChips",
   "stDot",
+  "status",
+  "store",
   "strip",
   "tabs",
   "tn",
@@ -170,7 +172,8 @@
   "picker",
   "toHex",
   "fromHex",
-  "numUnit"
+  "numUnit",
+  "derive"
  ],
  "condChips[]": [
   "id",
@@ -356,5 +359,18 @@
   "color",
   "src",
   "state"
+ ],
+ "store": [
+  "key",
+  "mask",
+  "readAlso",
+  "seed",
+  "srv",
+  "undoKey",
+  "wrap"
+ ],
+ "status": [
+  "byDate",
+  "map"
  ]
 }
