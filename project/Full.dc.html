@@ -91,7 +91,7 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 <nav aria-label="메인 메뉴" style="width:80px;flex:none;box-sizing:border-box;padding:12px 8px 8px;display:flex;flex-direction:column;gap:2px;background:#FFFFFF;border-right:{{railLine}};overflow-y:auto">
 <sc-for list="{{rail}}" as="m" hint-placeholder-count="9">
 <button type="button" onClick="{{m.pick}}" aria-current="{{m.cur}}" style="position:relative;flex:none;border:0;font-family:inherit;cursor:pointer;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:8px;font-size:12px;font-weight:{{m.weight}};color:{{m.ink}};background:{{m.bg}};white-space:nowrap">
-<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{m.icon}}"></path></svg>{{m.label}}<span aria-hidden="true" style="display:{{m.dot}};position:absolute;top:8px;right:12px;width:6px;height:6px;border-radius:⟦값:모서리-2⟧px;background:#2F4FA8"></span></button>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{m.icon}}"></path></svg>{{m.label}}<span aria-hidden="true" style="display:{{m.dot}};position:absolute;top:8px;right:12px;width:6px;height:6px;border-radius:⟦값:모서리-점⟧px;background:#2F4FA8"></span></button>
 </sc-for>
 </nav>
 <div aria-label="서브 메뉴" style="width:200px;flex:none;display:{{panel}};flex-direction:column;box-sizing:border-box;padding:16px 12px 12px;background:#F7F7F5">
