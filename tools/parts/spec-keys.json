@@ -263,14 +263,22 @@
   "label"
  ],
  "matrix": [
+  "bulk",
   "cols",
   "get",
+  "hint",
+  "label",
   "max",
   "min",
+  "past",
   "period",
   "row",
+  "rows",
   "set",
-  "val"
+  "states",
+  "today",
+  "val",
+  "w"
  ],
  "menuLinks[]": [
   "label",
