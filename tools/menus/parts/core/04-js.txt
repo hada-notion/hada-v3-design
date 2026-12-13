@@ -7,7 +7,7 @@
       const fk = key + '|' + x.id, open = isOpen(fk, true), o = { id: x.id, t: x.t || '', exp: open ? 'true' : 'false', arrow: open ? '▾' : '▸', tog: tgl(fk, true), openOn: open, txtOn: false, v: '', ph: x.ph || '', dis: false, offOn: false, offT: '', chg: () => {}, ln: [], noneOn: false, none: x.none || '없습니다', sub: '' };
       if (x.kind === 'text') { const off = x.off ? x.off() : ''; o.txtOn = true; o.v = String((x.get ? x.get() : '') || ''); o.dis = !!off; o.offOn = !!off; o.offT = off || ''; o.chg = (e) => { if (x.set && e && e.target) x.set(e.target.value); this.setState({ secT: Date.now() }); }; o.sub = o.v.trim() ? '' : '비어 있음'; }
       else if (x.kind === 'read') { const R = (x.rows ? x.rows() : []) || []; o.ln = R.map((r) => ({ t: r.t, s: r.s || '', sOn: !!r.s, dot: r.dot || '#8DABE8', pad: 0, fw: 500, cur: 'default', go: () => {} })); o.noneOn = !R.length; o.sub = R.length ? R.length + '건' : ''; }
-      else if (x.kind === 'group') { const G = (x.groups ? x.groups() : []) || []; o.noneOn = !G.length; o.sub = G.length ? G.length + '개' : ''; G.forEach((g) => { const gk = fk + '|' + g.name, go = isOpen(gk, false); o.ln.push({ t: (go ? '▾ ' : '▸ ') + g.name, s: (g.rows || []).length + '줄', sOn: true, dot: '⟦값:파랑-7⟧', pad: 0, fw: 700, cur: 'pointer', go: tgl(gk, false) }); if (go) (g.rows || []).forEach((r) => o.ln.push({ t: r.t, s: r.s || '', sOn: !!r.s, dot: '#CFCCC5', pad: 14, fw: 400, cur: 'default', go: () => {} })); }); }
+      else if (x.kind === 'group') { const G = (x.groups ? x.groups() : []) || []; o.noneOn = !G.length; o.sub = G.length ? G.length + '개' : ''; G.forEach((g) => { const gk = fk + '|' + g.name, go = isOpen(gk, false); o.ln.push({ t: (go ? '▾ ' : '▸ ') + g.name, s: (g.rows || []).length + '줄', sOn: true, dot: '⟦값:강조⟧', pad: 0, fw: 700, cur: 'pointer', go: tgl(gk, false) }); if (go) (g.rows || []).forEach((r) => o.ln.push({ t: r.t, s: r.s || '', sOn: !!r.s, dot: '#CFCCC5', pad: 14, fw: 400, cur: 'default', go: () => {} })); }); }
       return o; }) };
   }
   // 묶어 보기(P10 최소안, 261212): 같은 줄들을 한 열쇠로 묶어 한 줄로 보이는 읽기 보기 — this.groupRows(줄들, { by:(r)=>열쇠, make:(묶음줄들, 열쇠)=>({…표 칸 값…}), line:(r)=>({t,s,dot}), t:'묶인 줄' }) → 탭 명세 rows: () => this.groupRows(…). 묶음 줄은 ro(읽기 전용), 보조창에 묶인 원래 줄이 미리보기 줄(pv)로 접혀 나옴.
@@ -68,7 +68,7 @@
   iconColor(r) { const I = this.SPEC().icon || {}, f = I['색']; if (typeof f === 'function') { const c = f(r); if (c && c.length >= 2) return c; } return this.coverOf(r); }   /* 아이콘 색 공용 훅(대표 261212): 줄의 색만 넘기면 됨 — 명세 icon.색(r) 또는 cover(r) = [연한 바탕, 진한 선]. 없으면 회색 */
   HK() { return this.SPEC().hooks; }
   boardVals() {
-    const accent = this.props.accent ?? '#2F4FA8', S = this.state;
+    const accent = this.props.accent ?? '⟦값:강조|글자⟧', S = this.state;
     const stC = this.stC(), TS = this.TS();
     { let K = ''; try { K = sessionStorage.getItem('hada-v3-openreq') || ''; } catch (e) { } if (K && !this._openBusy) { this._openBusy = 1; setTimeout(() => { this._openBusy = 0; const D = this.rows(), i = D.findIndex((x) => this.sk(x) === K || x.id === K || x.nid === K || x.k0 === K); if (i < 0) return; try { sessionStorage.removeItem('hada-v3-openreq'); } catch (e) { } this.setState({ row: i, none: false, aside: true, dtab: 0 }); }, 60); } }   /* 다른 메뉴에서 '원본에서 열기'로 온 줄 열기 */
     const all = this.rows(), data = all.filter((r) => !r.draft && this.brOk(r)), stab = S.stab || 0, chartTab = this.isChart(stab);
@@ -230,7 +230,7 @@
     document.addEventListener('keydown', (e) => { const t = e.target; if (this.state.wz && t && t.matches && t.matches(PK) && t.closest('[data-wz="1"]') && ((e.altKey && e.key === 'ArrowDown') || e.key === 'F4' || e.key === ' ')) { this._wzPick = t; return; } if (e.key !== 'Escape' && this._wzPick && document.activeElement !== this._wzPick) this._wzPick = null; }, true); }
   wzCellKey(ri, ci, c) { const k = ri + '-' + ci; if (c && typeof c.esc === 'function') this._wzCellEsc[k] = c.esc; return k; }   /* 칸 key + Esc 할 일 등록 */
   wzVals(accent) {
-    const A = accent || '#2F4FA8';   /* 강조색 = 화면 accent(예전 학생 추가 창과 같음) */
+    const A = accent || '⟦값:강조|글자⟧';   /* 강조색 = 화면 accent(예전 학생 추가 창과 같음) */
     const S = this.state, W = S.wz, HK = this.HK ? this.HK() : null; if (!W || !HK || !HK.wizard) { this._wzCloseF = null; return { wzOn: false, wzMiniOn: false }; }
     const stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); }, ctl = { set: (p) => this.setState({ wz: Object.assign({}, this.state.wz, p) }), close: () => this.setState({ wz: null }), flash: (m) => this.flash(m) };
     const M = HK.wizard(W, ctl); if (!M) { this._wzCloseF = null; return { wzOn: false, wzMiniOn: false }; } const PB = (M.btns || []).filter((b) => b.tone !== 'plain' && !b.off).pop(); this._wzPrim = PB ? PB.go : null; this._wzCloseF = typeof M.close === 'function' ? M.close : null; this.wzArm();   /* 중형 창 키: Esc = 닫기(M.close가 있으면 그것) · Enter = 으뜸 단추(막힌 단추면 아무 일 없음) */
@@ -278,7 +278,7 @@
       return { icoPOn: true, icoPX: Math.max(8, Math.min(P.x, W - 340)), icoPY: Math.max(8, Math.min(P.y, H - 400)), icoPClose: shut,
         icoPQ: S.icoQ || '', icoPQIn: (e) => this.setState({ icoQ: (e && e.target && e.target.value) || '' }), icoPNone: L.length === 0, icoPN: q ? L.length + '개' : A.length + '개',
         icoPKey: (e) => { const k = e && e.key; if (k === 'Enter' && L.length) { if (e.preventDefault) e.preventDefault(); pick(L[0][0]); } else if (k === 'Escape') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); if (q) this.setState({ icoQ: '' }); else shut(); } },
-        icoPList: L.map(([k, label, d]) => ({ label, d, on: cur === k, bg: cur === k ? '⟦값:파랑-2⟧' : 'transparent', ink: cur === k ? accent : '#2E2D29', pick: () => pick(k) })) }; };
+        icoPList: L.map(([k, label, d]) => ({ label, d, on: cur === k, bg: cur === k ? '⟦값:강조-연한바탕⟧' : 'transparent', ink: cur === k ? accent : '#2E2D29', pick: () => pick(k) })) }; };
     if (P.key === '__fd') { const close = () => this.setState({ icoP: null }), set = (k) => this.setState({ fdIc: k, icoP: null });   /* 피드 새 글 칸(아직 줄 아님) */
       return Object.assign(pane(S.fdIc || '', set, close), { icoPImgOn: false, icoPImgT: '', icoPImg: () => {}, icoPReset: () => { this.setState({ icoQ: '' }); set(''); } }); }
     if (P.key === '__menu') { const close = () => this.setState({ icoP: null }), set = (k) => { this.mnIcSet(k); close(); };   /* 메뉴 아이콘(제목 아이콘 · 사이드 메뉴 칸) */

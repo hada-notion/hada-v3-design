@@ -5,9 +5,9 @@
   //   o = { vals: {id: 값}, set(id, 값) } → 템플릿 한 칸 값(label · selOn · longOn · inOn · type · v · ph · opts · bd · errOn · err · unitOn · unit · sgOn · sg[{t,bg,ink,pick}] · chg)
   //   호스트(확인 창 · 새 줄 폼 · 보조창 · 칸 편집기)는 줄 값만 다르고 칸 코드는 이 함수 하나. 모양 한 벌: 높이 36 · 테두리 1px #CFCCC5(오류 #9B2C20) · 모서리 8 · 14px.
   // 한 줄 입력 칸의 겉모양 한 벌(테두리 색만 칸마다 달라 템플릿에서 `border:1px solid {{f.bd}}`를 뒤에 붙임): M = 확인 창 · 보조창(높이 36 · 좌우 10) / L = 새 줄 폼(높이 44 · 좌우 12). 모서리 8 · 14px · 파란 포커스 선은 공통.
-  fieldInCss(sz) { const L = sz === 'L'; return 'box-sizing:border-box;height:' + (L ? 44 : 36) + 'px;padding:0 ' + (L ? 12 : 10) + 'px;border-radius:8px;font-size:14px;font-family:inherit;color:#1F1E1B;background:#FFFFFF;outline-color:⟦값:파랑-7⟧;'; }
+  fieldInCss(sz) { const L = sz === 'L'; return 'box-sizing:border-box;height:' + (L ? 44 : 36) + 'px;padding:0 ' + (L ? 12 : 10) + 'px;border-radius:8px;font-size:14px;font-family:inherit;color:#1F1E1B;background:#FFFFFF;outline-color:⟦값:강조⟧;'; }
   // 보조창 값 줄을 눌러 고치는 중일 때의 한 줄 입력 칸(테두리 대신 2px 안쪽 파란 선 · 높이 44 · 모서리 6). 대표가 보는 모양은 그대로, 코드만 한 곳.
-  fieldEditCss() { return 'display:block;width:100%;min-height:44px;box-sizing:border-box;padding:11px 12px;border:0;border-radius:6px;box-shadow:inset 0 0 0 2px ⟦값:파랑-7⟧;background:#FFFFFF;color:#1F1E1B;font:inherit;line-height:22px;outline:0;'; }
+  fieldEditCss() { return 'display:block;width:100%;min-height:44px;box-sizing:border-box;padding:11px 12px;border:0;border-radius:6px;box-shadow:inset 0 0 0 2px ⟦값:강조⟧;background:#FFFFFF;color:#1F1E1B;font:inherit;line-height:22px;outline:0;'; }
   // 표 칸을 눌러 고치는 칸 편집기 입력 칸의 겉모양(칸 위에 띄우는 fixed 입력창). 위치·크기·테두리 색·후광·글자 크기는 칸마다 달라 템플릿이 따로 붙임. 모양은 그대로, 코드만 한 곳.
   fieldCellCss() { return 'box-sizing:border-box;margin:0;border-radius:6px;font-weight:500;font-family:inherit;background:#FFFFFF;color:#1F1E1B;outline:none;'; }
   // 검색 · 필터 · 채팅 칸의 겉모양 두 벌(크기 · 글자 크기 · 색은 칸마다 달라 템플릿이 따로 붙임). 모양은 그대로, 코드만 한 곳.
@@ -28,14 +28,14 @@
   fieldMake(q, o) {
     const k = q.kind || 'text', sel = k === 'sel', lg = k === 'long', val = String((o.vals || {})[q.id] == null ? '' : o.vals[q.id]), err = q.err ? String(q.err) : '';
     const O = (q.opts || []).map((x) => (typeof x === 'object' ? { v: String(x.v), t: x.t == null ? String(x.v) : x.t } : { v: String(x), t: String(x) }));
-    const SG = (q.suggest || []).map((t) => { const on = val === String(t); return { t: String(t), bg: on ? '⟦값:파랑-2⟧' : '#EFEEEB', ink: on ? '#2349A3' : '#4A4842', pick: (e) => { if (e && e.preventDefault) e.preventDefault(); o.set(q.id, String(t)); } }; });
+    const SG = (q.suggest || []).map((t) => { const on = val === String(t); return { t: String(t), bg: on ? '⟦값:강조-연한바탕⟧' : '#EFEEEB', ink: on ? '#2349A3' : '#4A4842', pick: (e) => { if (e && e.preventDefault) e.preventDefault(); o.set(q.id, String(t)); } }; });
     const ck = k === 'check', mn = k === 'money', mu = k === 'multi', yes = (t) => t === '1' || t === 'true' || t === 'on';
     const picked = mu ? val.split(',').filter((t) => t !== '') : [];
     const MU = mu ? O.map((x) => ({ t: x.t, on: picked.includes(x.v), tog: (e) => { if (e && e.preventDefault) e.preventDefault(); if (e && e.stopPropagation) e.stopPropagation(); const nx = picked.includes(x.v) ? picked.filter((t) => t !== x.v) : picked.concat([x.v]); o.set(q.id, O.map((y) => y.v).filter((v) => nx.includes(v)).join(',')); } })) : [];
     const chp = k === 'chip', chV = chp ? val.split(',').map((t) => t.trim()).filter((t) => t !== '') : [], chO = chp ? (O.length ? O : (q.suggest || []).map((t) => ({ v: String(t), t: String(t) }))) : [], chAll = chO.concat(chV.filter((v) => !chO.some((x) => x.v === v)).map((v) => ({ v, t: v })));
     const chPut = (nx) => o.set(q.id, chAll.map((y) => y.v).concat(nx.filter((v) => !chAll.some((y) => y.v === v))).filter((v) => nx.includes(v)).join(','));
     const chCss = (this.optChipCss ? this.optChipCss('M') : 'display:inline-flex;align-items:center;box-sizing:border-box;height:24px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:600;line-height:1;white-space:nowrap;') + 'border:0;font-family:inherit;cursor:pointer;';
-    const CH = chAll.map((x) => { const on = chV.includes(x.v), cc = on ? ((q.col && this.optChip) ? this.optChip(q.col, x.v, ['⟦값:파랑-2|글자⟧', '#2349A3']) : ['⟦값:파랑-2|글자⟧', '#2349A3']) : ['#FFFFFF', '#6B6962'];
+    const CH = chAll.map((x) => { const on = chV.includes(x.v), cc = on ? ((q.col && this.optChip) ? this.optChip(q.col, x.v, ['⟦값:옵션-기본-바탕|글자⟧', '#2349A3']) : ['⟦값:옵션-기본-바탕|글자⟧', '#2349A3']) : ['#FFFFFF', '#6B6962'];
       return { t: x.t, on, css: chCss + 'background:' + cc[0] + ';color:' + cc[1] + ';box-shadow:' + (on ? 'none' : 'inset 0 0 0 1px #CFCCC5') + ';', tog: (e) => { if (e && e.preventDefault) e.preventDefault(); if (e && e.stopPropagation) e.stopPropagation(); chPut(on ? chV.filter((v) => v !== x.v) : (q.one ? [x.v] : chV.concat([x.v]))); } }; });
     const sc = k === 'secret', shown = sc && (o.vals || {})[q.id + '~show'] === '1';   /* secret = 인증키 같은 가려 쓰는 칸: 기본 점으로 가림 · [보이기] · [붙여넣기] 단추(값은 다른 칸과 같이 ok(vals)로 넘어옴, 저장은 부르는 쪽 몫) */
     return { secOn: sc, showT: shown ? '가리기' : '보이기', showTog: (e) => { if (e && e.preventDefault) e.preventDefault(); o.set(q.id + '~show', shown ? '' : '1'); },
