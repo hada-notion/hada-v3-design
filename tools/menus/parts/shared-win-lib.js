@@ -4,10 +4,10 @@
   //   명세 칸(spec-keys 등록): consultWin · enrollWin · makeupWin · sendCheckWin — 값 = 아래 각 메서드의 옵션 한 덩이. 화면은 this.winOpen('enroll', { nm: '예시 학생' })처럼 명세 값 + 그때그때 값을 합쳐 엶.
   //   메서드: winOpen(종류, 그때 값) · winConsult(o) · winEnroll(o) · winMakeup(o) · winSendCheck(o) · winLines(…). 앞 셋은 (입력 값) => 선언(입력 값이 바뀔 때마다 줄 · 경고 · 막기가 다시 계산됨), winSendCheck은 선언 객체.
   //   '엔진 큰 일'(이 부품이 안 하는 것): 서버에 쓰기(수강 줄 · 상담 줄 · 보강 수업 · 알림톡 발송 호출) — 콜백 save · ok · sendOne 안에서 메뉴가 함. 메뉴 블록의 손글 선언을 이 부품으로 옮기는 일도 메뉴 몫.
-  //   색 점: 초록 #2F8F5B(생김) · 파랑 #8DABE8(참고) · 빨강 #D8483A(막힘 · 겹침) · 노랑 #C9A21A(주의) — 기존 확인 창 선언과 같은 값(새 hex 없음).
+  //   색 점 = 기존 값 이름표만(새 이름 · hex 없음): 초록-5(생김) · 파랑-4(참고) · 빨강-5(막힘 · 겹침) · 주황-7(주의 — 노랑 이름이 없어 가장 가까운 기존 이름). 옮기기 전 손글 선언의 점 색(#2F8F5B · #C9A21A 등)과 아주 조금 다름.
   winP2(x) { return String(x).padStart(2, '0'); }
   winMD(s) { return String(s || '').slice(5, 10).replace('-', '/'); }
-  winLine(t, tone, s) { const D = { make: '#2F8F5B', ref: '#8DABE8', bad: '#D8483A', warn: '#C9A21A' }; const o = { t, dot: D[tone] || D.ref }; if (s) o.s = s; return o; }
+  winLine(t, tone, s) { const D = { make: '⟦값:초록-5⟧', ref: '⟦값:파랑-4⟧', bad: '⟦값:빨강-5⟧', warn: '⟦값:주황-7⟧' }; const o = { t, dot: D[tone] || D.ref }; if (s) o.s = s; return o; }
   // 명세 값 + 그때 값을 합쳐 창을 엶: kind = 'consult' | 'enroll' | 'makeup' | 'sendCheck'. 명세에 그 칸이 없으면 그때 값만 씀.
   winOpen(kind, ctx) {
     const K = { consult: 'consultWin', enroll: 'enrollWin', makeup: 'makeupWin', sendCheck: 'sendCheckWin' }[kind]; if (!K) return;
@@ -69,7 +69,8 @@
     const why = o0.off ? o0.off : o0.role === '조교' ? '원장·실장에게 물어 주세요' : o0.noKind ? (typeof o0.noKind === 'string' ? o0.noKind : '발송 종류가 아직 없어요') : noSend.indexOf(o0.kind) >= 0 ? '발송 종류가 아직 없어요' : nr && !(row && row.noticeOn) ? (mgr ? '알림이 꺼져 있어요 — 설정 › 알림톡에서 켜세요' : '원장이 켜야 보낼 수 있어요') : '';
     const o = Object.assign({ skipRows: true }, o0, why ? { off: why } : {}), B = this.asSendBtn(o), C = B.confirm, SEND = (C.items || []).filter((it) => !it.skipWhy), warn = (C.warnList || []).filter((w) => !/^막음/.test(w.why)).length, blocked = (o.to || []).filter((x) => x.block).length;
     const sentBefore = (C.warnList || []).filter((w) => /이미 발송/.test(w.why)).length;
-    C.okOff = B.off || '';
+    C.okOff = B.off || '';   /* 회색이면 '경고 줄 빼고 보내기'도 같이 막힘(확인 창이 okOff일 때 그 단추를 안 보임) */
+    C.w = 560;   /* 긴 단추 글 — 단계 창 중형 폭(wzW 560)과 같은 기존 값 */
     C.okT = warn ? '경고 줄 포함해 보내기' : SEND.length > 1 ? SEND.length + '건 보내기' : '보내기';
     if (C.okAlt) C.okAlt.t = '경고 줄 빼고 보내기 (' + C.okAlt.items.length + '건)';
     C.retryT = (n) => '오류 ' + n + '명 다시 보내기';
