@@ -148,5 +148,29 @@ const c08 = card("08", "표 칸 ↔ 보조창 줄 잇기", "학생 표처럼 줄
     "근거 커밋: ace2cc7(표 칸 ↔ 보조창 줄 잇기) · 43379e5(표에서 치는 값을 보조창에 보이기 edView).",
   ]));
 
-L.fs.writeFileSync(process.argv[2], page("C-P26 · 표 줄 편집", "C-P26 · 표 줄 편집 — 줄 끝 휴지통 · 열 최소 폭 · 줄 보조창", "청구 항목 표에서 줄을 지우고 · 열 폭을 지키고 · 줄을 그 자리에서 고치는 공용 조각. 앱 원본(커밋 3ebab6a · 75a30df · 17be768 · 0bd80d8 · 06f7bfe)을 그대로 옮김. 예시 데이터만 사용.", [c01, c02, c03, c04, c07, c08, c05, c06].join("\n"), process.argv[3] || 3400));
+const T = require("./sheet-tail.cjs");
+const tl = T.tail({ id: "C-P26", no: ["09", "10"], title: "표 칸 · 열 명세(grid-lib 표 엔진)",
+  sources: ["tools/menus/parts/grid-lib.js — 칸 입력창(ceOpen) · 열 폭(colResize · colDown) · 저장 전 규칙(cellRule · rowRule · rowsRule) · 열 명세 읽기(colSet · colPick · ceOptsOf)", "tools/menus/parts/core/06-js.txt — fitW(id) · cw(C, id) 열 최소 폭 계산"],
+  check: [{ file: "tools/menus/parts/grid-lib.js" }, { file: "tools/menus/parts/core/06-js.txt" }],
+  note: "표 엔진은 화면 명세 SPEC() 의 열(cols) 한 칸마다 아래 값을 읽음. 열 폭은 보기 설정 cfg.colW[열번호] 에 저장되고 fitW(그 열에서 가장 긴 글 폭)보다 좁아지지 않음(끌기 최대 520). 화면 훅 3개(ceRule · rowCheck · rowsCheck)는 저장 전에 막는 글을 돌려줌.",
+  notAvail: ["줄 끝 휴지통 단추 · 줄 보조창 폭 380(옛 청구 항목 화면 bitem.html 은퇴 — 지금 표 엔진에는 해당 값 없음)"],
+  vals: [
+    ["name", "글", "\"학교 구분\"", "열 이름(칸 머리 글자). 칸 입력창 · 값 목록 찾기가 이 이름으로 열을 고름"],
+    ["key", "글", "\"set:사용\"", "그 칸이 고치는 편집 기록 열쇠. set 열은 key → 없으면 칸 열쇠(cellKey) → 없으면 'set:이름' 순"],
+    ["type", "글", "\"sel\" | \"msel\" | \"toggle\"", "고르기 · 여러 값 고르기 · 토글. toggle 열은 set 직접 저장(colSet)에서 빠짐"],
+    ["opts", "목록 | 함수", "[\"사용\", \"사용 안 함\"] | (r) => [...]", "정해진 값 목록. 함수면 줄을 받음. msel 열은 { id, name } 목록"],
+    ["get", "함수", "(r) => \"사용\"", "set 열의 현재 값(글)을 읽음"],
+    ["set", "함수", "(r, v) => ...", "있으면 편집 기록 없이 바로 저장하는 열(칸 입력창 · 붙여넣기 · 채우기 · 일괄 편집 모두)"],
+    ["picker", "글", "\"color\"", "'color'면 칸을 고칠 때 색 고르기 창이 칸 아래에 뜸"],
+    ["toHex · fromHex", "함수", "(v) => \"#RRGGBB\"", "picker 'color'일 때 칸 값 ↔ 색코드 바꾸기. 기본 = 값 안의 #코드 그대로"],
+    ["hide", "참거짓", "true", "처음엔 보기에서 가림(정보는 그대로). 저장된 보기 설정이 있으면 그것이 우선"],
+    ["act", "함수", "(r) => ...", "동작 칸 — 두 번 누름 · Enter가 칸 입력창 대신 그 동작을 함"],
+    ["noOpts", "글", "\"고를 학교가 없습니다\"", "고를 값이 없으면 빈 목록 대신 이 알림을 보임"],
+    ["edX", "함수", "(r) => true | 글", "수정 불가 줄에서도 예외로 고치게 함(true) · 막는 이유 글"],
+    ["colW", "묶음", "{ 3: 180 }", "보기 설정 cfg.colW — 열 번호 → 저장 너비. 실제 너비 = 저장 너비와 fitW 중 큰 쪽, 끌기는 최대 520"],
+    ["ceRule", "함수", "(r, k, a, v) => \"\"", "화면 훅: 칸 하나 규칙. 글을 돌려주면 막고 그 글을 보임, 빈 글 = 통과"],
+    ["rowCheck", "함수", "(r, next, at) => \"\"", "화면 훅: 줄 값이 다 바뀐 뒤 줄 규칙. next = 바뀐 뒤 줄 값(편집 기록 키 → 값)"],
+    ["rowsCheck", "함수", "([{ r, next }]) => \"\"", "화면 훅: 한 번에 바뀌는 줄 여럿(붙여넣기 · 채우기 · 일괄 편집) 묶음 규칙. 걸리면 전체 저장 안 함"],
+  ] });
+L.fs.writeFileSync(process.argv[2], page("C-P26 · 표 줄 편집", "C-P26 · 표 줄 편집 — 줄 끝 휴지통 · 열 최소 폭 · 줄 보조창", "청구 항목 표에서 줄을 지우고 · 열 폭을 지키고 · 줄을 그 자리에서 고치는 공용 조각. 앱 원본(커밋 3ebab6a · 75a30df · 17be768 · 0bd80d8 · 06f7bfe)을 그대로 옮김. 예시 데이터만 사용.", [c01, c02, c03, c04, c07, c08, c05, c06, tl].join("\n"), process.argv[3] || 3400));
 console.log("ok");

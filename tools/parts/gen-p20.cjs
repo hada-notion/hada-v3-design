@@ -104,5 +104,26 @@ const c05 = card("05", "4 추가 중 · 결과", "\"17명 추가\"를 누른 뒤
     "되돌리기는 이번 업로드에서 생긴 학생만 지움(휴지통으로). 10초가 지나면 각 학생 페이지에서 따로 지움.",
   ]), true);
 
-L.fs.writeFileSync(process.argv[2], page("C-P20 · 학생 추가 고르기 · 여러 명 추가", "C-P20 · 학생 추가 — 한 명 / 여러 명(엑셀 업로드)", "\"+ 학생 추가\"를 누르면 한 명 / 여러 명을 먼저 고름. 한 명은 보조창(C-P14), 여러 명은 엑셀·CSV 업로드 창. 버튼 자리·탭 옮기기는 C-P04c 09, 토스트는 C-P0B, 입력 규칙은 C-P14. 메뉴 z-index 100, 큰 창 덮개 200. 예시 데이터만 사용.", [c01, c02, c03, c04, c05].join("\n"), process.argv[3] || 3600));
+const T = require("./sheet-tail.cjs");
+const tl = T.tail({ id: "C-P20", no: ["06", "07"], title: "추가 메뉴 · 여러 명 추가(엑셀) — 앱 값",
+  sources: ["tools/menus/parts/core/06-js.txt — 추가 메뉴 amItems(한 ○ 추가 · 여러 ○ 추가) · csvText · csvRows(CSV 읽기)", "tools/menus/students/stu-block.js — 여러 명 추가 단계 창: bkOpen · bkFile · bkLoad · bkAutoMap · bkNorm · bkJudge · bkRun · BF(학생 칸 아홉) · bkTpl(양식 내려받기)"],
+  check: [{ file: "tools/menus/parts/core/06-js.txt" }, { file: "tools/menus/students/stu-block.js" }],
+  note: "메뉴 값은 화면 명세(SPEC · hooks), 큰 창 값은 stu-block.js 단계 창 상태 bk(state.wz = { id:'bk', step }).",
+  vals: [
+    ["unit", "글", "\"명\"", "화면 명세 SPEC().unit — 메뉴 줄 '한 명 추가' · '여러 명 추가'의 단위(없으면 '개')"],
+    ["noBulk", "참거짓", "false", "화면 명세 SPEC().noBulk 참이면 '여러 ○ 추가' 줄을 뺌(상담처럼 한 건씩인 화면)"],
+    ["addSub · bulkSub", "글", "\"엑셀(.xlsx)·CSV 파일로 한 번에\"", "화면 hooks. 메뉴 줄 아래 설명. bulkSub 기본값 = 엑셀(.xlsx)·CSV 파일로 한 번에, addSub 기본 = 오른쪽 보조창에서 바로 입력"],
+    ["bkOpen", "함수", "HK().bkOpen()", "'여러 명 추가'를 고르면 부르는 화면 hooks 함수 → 큰 창 열림(step 1)"],
+    ["bkFile(f)", "함수", "bkFile(파일)", "파일 하나 읽기. 받는 종류 xlsx · csv · txt(그 밖은 읽기 못 함 err 'read'). 읽는 중 st 'reading'"],
+    ["bkLoad(sheets, si, nm)", "함수", "bkLoad([{ name, rows }], 0, '파일.xlsx')", "시트 목록 · 고른 시트 번호 · 파일 이름. 빈 줄 건너뜀, 첫 줄 = 열 이름. 학생 줄 0 → err 'empty', 500 넘음 → err 'many'(n 명)"],
+    ["BF()", "목록", "[['name','이름'], ['school','학교'], …]", "학생 칸 아홉: name 이름 · school 학교 · grade 학년 · gender 성별 · bd 생년월일 · status 상태 · sp 학생 연락처 · pp 보호자 연락처 · pr 우선 연락 대상"],
+    ["map · how", "목록", "map ['name', 'school', ''] · how ['자동', '비슷한 이름', '']", "파일 열마다 맞춘 학생 칸 key(비면 가져오지 않음) · 맞춘 방법(자동 · 비슷한 이름 · 지난번대로). 한 칸에 두 열은 못 맞춤. 맞춘 결과는 localStorage 'hada-v3-bulkmap'에 기억"],
+    ["edits · rm · dupAdd", "묶음", "{ 줄번호: { 칸key: 값 } } · { 줄번호: true }", "확인 단계에서 고친 값 · 뺀 줄 · '그래도 추가'를 고른 같은 이름 줄"],
+    ["kind · dup", "글", "'add' | 'fix' | 'dup' | 'rm' · 'strong' | 'weak'", "bkJudge가 줄마다 매긴 판정: 추가 · 고칠 것 · 같은 이름(건너뜀) · 뺌. dup strong = 이름 + 생년월일 또는 연락처까지 같음(기본 건너뜀), weak = 이름만 같음(기본 추가)"],
+    ["gender · grade · status · pr", "글", "'여학생' · '중2' · '재원' · '어머니'", "bkNorm 규칙: 성별 여 · 남 · 여자 · f … → 여학생 · 남학생 / 학년 초1~6 · 중1~3 · 고1~3 / 상태 재원 · 신규문의 · 수강 예정 · 휴원 · 등록 보류 · 퇴원(비면 신규문의) / 우선 연락 어머니 · 아버지 · 기타(엄마 · 아빠 같은 말도 받음). 맞지 않으면 고칠 것"],
+    ["bd · sp · pp", "글", "'2012.03.14' · '010-0000-0021'", "생년월일(엑셀 날짜 숫자도 받음 → 2012.03.14) · 학생 연락처 · 보호자 연락처(숫자만, 010-0000-0000 모양으로 맞춤). 이유 글: 없는 날짜 · 오늘 뒤 날짜 · 날짜가 짧음 · 번호가 짧음 · 번호 꼴이 다름"],
+    ["step · done · total", "숫자", "step: 1~4", "큰 창 단계(1 파일 · 2 칸 맞추기 · 3 확인 · 4 추가 중) · 추가한 수 · 추가할 수"],
+  ] });
+
+L.fs.writeFileSync(process.argv[2], page("C-P20 · 학생 추가 고르기 · 여러 명 추가", "C-P20 · 학생 추가 — 한 명 / 여러 명(엑셀 업로드)", "\"+ 학생 추가\"를 누르면 한 명 / 여러 명을 먼저 고름. 한 명은 보조창(C-P14), 여러 명은 엑셀·CSV 업로드 창. 버튼 자리·탭 옮기기는 C-P04c 09, 토스트는 C-P0B, 입력 규칙은 C-P14. 메뉴 z-index 100, 큰 창 덮개 200. 예시 데이터만 사용.", [c01, c02, c03, c04, c05, tl].join("\n"), process.argv[3] || 3600));
 console.log("ok");

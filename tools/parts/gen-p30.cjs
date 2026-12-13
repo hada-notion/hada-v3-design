@@ -155,5 +155,23 @@ const c05 = card("05", "원본 · 쓰는 곳", "저장소 hada-notion/hada-v3-de
     ["목차 표(갈래 · 매뉴얼 · 파일 · 보는 사람)", "docs/manual/README.md — 앱이 실행 때 읽음", "새 매뉴얼은 파일을 두고 표에 한 줄 더함"],
   ], [380, 520, 670])}</div>` + note("예시 글(새 학원 시작하기 · 하다학원 · example.com)은 모양을 보여 주려고 만든 것. 앱의 실제 매뉴얼은 docs/manual/ 의 파일들."), true);
 
-L.fs.writeFileSync(process.argv[2], page("C-P30 · 매뉴얼 읽기 블록 · 문서 목차 · 준비 중", "C-P30 · 매뉴얼 읽기 블록 · 문서 목차 · 준비 중", "앱 매뉴얼 메뉴(커밋 8634cb6 · 5225964)의 읽기 화면 조각. 글 모양은 마크다운 부품 한 곳(MDS)에서 오고, 글 칸이 넓으면 목차는 오른쪽에 붙박이, 좁으면 글 위 상자. 내용이 없는 매뉴얼은 \"준비 중\" 카드. 예시 데이터만 사용.", [c01, c02, c03, c04, c05].join("\n"), process.argv[3] || 4000));
+const T = require("./sheet-tail.cjs");
+const tl = T.tail({ id: "C-P30", no: ["06", "07"], title: "rdVals(spec, accent) — 공용 읽기 화면",
+  sources: ["tools/parts/read-methods.js — rdVals(spec, accent) · rdFetch(file, bases) · rdText(file) · rdLib()", "tools/parts/read-tpl.html — 본문 자리 템플릿({{rdList}} · {{rdBlocks}} · {{rdToc}} · 상태 {{rdSt…}})", "tools/parts/md-blocks.js — mdBlocks(text) · mdToc(blocks) · MDS(글 모양)", "tools/parts/read-vals.cjs — 위 파일들을 묶어 매니페스트 methods gen으로 넘김"],
+  check: [{ file: "tools/parts/read-methods.js" }],
+  note: "쓰는 법: 매니페스트 methods에 { \"gen\": \"parts/read-vals.cjs\" }, 본문 자리에 { \"file\": \"parts/read-tpl.html\" }, state에 rdT: 0 · rdAt: null, renderVals에서 Object.assign(v, this.rdVals(spec, accent)). 아래는 spec(첫 인자)의 값과 accent. 글 모양 값(MDS)은 md-blocks.js 한 곳.",
+  vals: [
+    ["items", "목록", "[{ group, name, file, path }]", "글 목록. group이 바뀔 때 묶음 제목 한 줄, file = bases에서 읽을 파일(없으면 '준비 중'), path = 못 읽었을 때 안내에 보일 원본 위치"],
+    ["cur", "숫자", "0", "고른 글 번호(왼쪽 목록에서 굵게 + 회색 바탕). 범위를 벗어나면 맞춰 줌"],
+    ["pick", "함수", "(번호) => ...", "목록에서 글을 눌렀을 때 부르는 쪽 동작. 부품은 목차 위치를 지우고 글 맨 위로 올림"],
+    ["bases", "목록", "[\"../manual/\"]", "글 파일을 찾을 곳. 앞에서부터 차례로 시도, 다 못 읽으면 '읽지 못했습니다'"],
+    ["what", "글", "\"매뉴얼\"", "상태 글에 쓰는 이름(\"○○을 읽는 중\" · \"○○은 준비 중입니다\"). 조사는 josa가 붙임. 기본 '글'"],
+    ["listLabel", "글", "\"매뉴얼 목록\"", "왼쪽 목록 이름. 기본 = what + ' 목록'"],
+    ["list", "참거짓", "false", "false면 왼쪽 목록을 숨김. 글이 1개뿐이어도 숨김"],
+    ["pre", "묶음", "{ kind, title, sub }", "글보다 먼저 보일 상태(예: 목차 읽는 중). kind = 'load' | 'err' | 'soon'"],
+    ["accent", "글", "강조색(색 이름에서 온 값)", "rdVals 둘째 인자 — 목차에서 지금 절의 글자색(강조 묶음 값을 받음)"],
+    ["rdT · rdAt", "숫자 · 글", "rdT: 0, rdAt: null", "화면 state: rdT = 글을 새로 읽을 때마다 올라가 다시 그리게 함, rdAt = 지금 고른 목차 절 id"],
+    ["file", "글", "\"start.md\"", "rdFetch(file, bases) · rdText(file) 인자. 읽는 중이면 undefined, 못 읽으면 null을 돌려줌"],
+  ] });
+L.fs.writeFileSync(process.argv[2], page("C-P30 · 매뉴얼 읽기 블록 · 문서 목차 · 준비 중", "C-P30 · 매뉴얼 읽기 블록 · 문서 목차 · 준비 중", "앱 매뉴얼 메뉴(커밋 8634cb6 · 5225964)의 읽기 화면 조각. 글 모양은 마크다운 부품 한 곳(MDS)에서 오고, 글 칸이 넓으면 목차는 오른쪽에 붙박이, 좁으면 글 위 상자. 내용이 없는 매뉴얼은 \"준비 중\" 카드. 예시 데이터만 사용.", [c01, c02, c03, c04, c05, tl].join("\n"), process.argv[3] || 4000));
 console.log("ok");

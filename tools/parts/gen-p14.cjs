@@ -278,11 +278,32 @@ const c12 = card("12", "조립 견본 — 학생 추가 보조창", "학생 > �
     st("3) 다 채움 — [저장]만 누르면 끝", aside(hName("김하늘", "rest"), fsC, sfoot("info", "#C9721A", `<span style="color:#C9721A">저장 전</span>`))),
   ].join("")}</div>`, true);
 
+
+const T = require("./sheet-tail.cjs");
+const tl = T.tail({ id: "C-P14", no: ["13", "14"], title: "학생 추가 보조창 칸 — 앱 stu-block.js nwFields",
+  sources: ["tools/menus/students/stu-block.js — nwFields(r, accent, cur): 칸 만들기 ch(고르기 칩) · tx(글 입력) · 상태 줄 · 보호자 연락처 줄", "tools/menus/parts/grid-lib.js — nwDd(드롭다운: 학교 · 학년 · 성별 · 문의 경로 · 관계) · nwSet(값 넣기)", "tools/menus/parts/core/06-js.txt — fmtPh · fmtBd · bdInfo(전화 · 생년월일 자동 모양)", "tools/parts/tpl/aside-props.html · aside-head.html · aside-foot.html — 마크업 {{f.*}} · {{ah.*}}"],
+  check: [{ file: "tools/menus/students/stu-block.js" }, { file: "tools/menus/parts/grid-lib.js" }, { file: "tools/menus/parts/core/06-js.txt" }],
+  note: "이 장의 칸 부품은 앱에서 한 곳(nwFields)이 칸 목록을 만들고 aside-props.html이 그림 — 값은 r(새 학생 한 줄 값) 쪽 이름과 칸 만드는 함수 인자. 학생 메뉴는 아직 어느 화면 출처 표에도 안 들어 있어 쓰는 곳 연결은 form-tpl 쪽만 적힘.",
+  vals: [
+    ["ch(label, key, opts, cur, dots)", "함수", "ch('성별', 'gender', ['여학생', '남학생'], r.gender)", "고르기 칩 칸. opts 중 cur 하나가 켜짐, 같은 칩을 다시 누르면 비움. dots 참이면 칩 앞 점 색 = 상태 색(stC)"],
+    ["tx(label, key, ph, kind)", "함수", "tx('생년월일', 'bd', '예: 2012.03.14', 'bd')", "글 입력 칸. ph = 비었을 때 안내. 칸을 떠날 때 nwBlur(key, kind)가 형식을 검사해 errT를 보임"],
+    ["kind", "글", "'ph' | 'bd' | 'dt' | 'day' | 'txt'", "ph 전화(숫자만, 010-0000-0000 자동 fmtPh) · bd 생년월일(20120314 → 2012.03.14 fmtBd, 만 나이 bdInfo) · dt 문의 일시 · day 희망 시작일 · txt 글(주소)"],
+    ["nwDd(key, label, list, cur, o, accent)", "함수", "nwDd('school', '학교', [{ x:'예시중', lv:'중학교' }], r.school, { search:true }, accent)", "드롭다운 칸(학교 · 학년 · 성별 · 문의 경로 · 학생과의 관계 · 우선 연락). list = [{ x 이름, lv 작은 글(학교급), off 사용 중지 }]"],
+    ["o.search · o.ph · o.empty", "참거짓 · 글", "{ search:true, ph:'학교 이름', empty:'학교 고르기' }", "찾기 칸 켜기 · 찾기 안내 글 · 값이 없을 때 단추에 보이는 글"],
+    ["o.allowNew · o.chip · o.right · o.hint · o.lv", "참거짓 · 글", "{ allowNew:true, chip:true }", "없는 값 직접 넣기 · 고른 값을 칩 색으로 · 팝업을 오른쪽 맞춤 · 위 안내 글 · 고른 값 옆 작은 글"],
+    ["r.name · r.school · r.grade · r.gender", "글", "'예시이름' · '예시중' · '중2' · '여학생'", "새 학생 한 줄 값(nwSet(k, val)로 들어감): 이름 · 학교 · 학년 · 성별"],
+    ["r.bd · r.sp · r.iq · r.want · r.addr", "글", "'2012.03.14' · '010-0000-0012'", "생년월일 · 학생 연락처 · 문의 일시 · 희망 시작일 · 주소"],
+    ["r.gp · r.ge · r.rel · r.pr", "묶음 · 글", "{ 어머니:'010-0000-0013' } · '어머니'", "보호자 번호 묶음(어머니 · 아버지 · 기타) · 지금 고른 보호자 칩 · 기타일 때 관계 · 우선 연락 보호자. GK() = 어머니 · 아버지 · 기타"],
+    ["r.hold · r.src · r.sib", "참거짓 · 글 · 목록", "false · '지인 소개' · ['학생키']", "등록 보류 스위치(수강 전일 때만) · 문의 경로 · 형제/자매로 이은 학생 키"],
+    ["errOn · errT · hintOn · hintT", "참거짓 · 글", "errT: '날짜 모양이 아닙니다'", "칸 아래 빨강 오류 글 · 파랑 안내 글(문의 일시 기본 안내). 판정은 nwBlur → errOf(kind, 값)"],
+  ] });
+
 const body = `<div style="width:1920px;box-sizing:border-box;padding:48px 60px 64px;background:${BG};color:${INK};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:700">C-P14 · 학생 추가 부품 — 이름 · 칩 · 연락처 · 생년월일 · 저장</span><span style="font-size:14px;color:${G};line-height:1.7">학생 > 학생 > "+ 학생 추가"의 오른쪽 보조창과 표의 새 줄에 쓰는 부품. 입력 기본 모양은 C-P04a(FormParts), 보조창 틀은 C-P03b, 표 규칙은 C-P04(TableParts), 토스트·연결 끊김은 C-P13. 팝오버·메뉴는 z-index 100, 전체 덮개는 200. 예시 데이터만 씁니다.</span></div>
 <div style="display:grid;grid-template-columns:repeat(3,580px);gap:30px;align-items:start">
 ${[c01, c02, c03, c04, c05, c06, c07, c08, c09, c10, c11].join("\n")}
 ${c12}
+${tl}
 </div>
 </div>`;
 

@@ -67,7 +67,44 @@ SPEC.forEach((S, i) => {
 vals.endCards = []; vals.chGrid_end = "display:grid;grid-template-columns:480px;width:480px;"; Object.assign(vals, emDat);
 secs.push(section("06", "끝 상태 — 카드 추가 단추 · 빈 화면 안내", [], `<div style="width:480px">${endTpl.replace(/\{\{chGrid\}\}/g, "{{chGrid_end}}")}</div>`, 480, "오늘(today) 현황 맨 아래 '카드 추가'(dAdd…) · 카드가 하나도 없을 때의 빈 화면(emptyOn — 표 · 카드 · 체크 · 차트 공통 빈 상태 E3).",
   Object.keys(emDat).filter((k) => emDat[k] !== "").map((k) => [k, prev(emDat[k])]), 170, 0));
-const cardsHtml = secs.join("\n");
+// 07 · 08 끝 카드 둘(쓰는 곳 · 입력 값 규격) — sheet-tail.cjs. 이름은 tpl/card-*.html 에서 읽음(check가 확인), 예 = 위 예시 값
+const ST = require("./sheet-tail.cjs");
+const tail = ST.tail({ id: "C-P07", no: ["07", "08"], title: "카드 값 q (card-frame · edit · num · rows · chart · end)",
+  sources: ["tools/parts/tpl/card-frame.html · card-edit.html · card-num.html · card-rows.html · card-chart.html · card-end.html", "tools/menus/parts/card-lib.js — 엔진이 카드마다 값 q를 만듦(rebuild가 모든 표 화면 엔진에 펼침)"],
+  check: [{ file: "tools/parts/tpl/card-frame.html" }, { file: "tools/parts/tpl/card-edit.html" }, { file: "tools/parts/tpl/card-num.html" }, { file: "tools/parts/tpl/card-rows.html" }, { file: "tools/parts/tpl/card-chart.html" }, { file: "tools/parts/tpl/card-end.html" }],
+  note: "카드 한 장 = 값 하나 <b>q</b>(템플릿 안 q.이름). 카드 목록 <b>chCards</b>의 한 칸이 q. 앱 몸통과 같은 이은 순서: frame → edit → num → rows → chart → end. 한 카드에서 numOn · lsOn · tbOn · wkOn · chIsCol · chIsH 중 한 가지 몸통만 켜짐. 아래는 부품마다 핵심 값(전부는 01~06 카드 오른쪽 표 = 템플릿에서 읽은 이름 · 예시 값).",
+  vals: [
+    ["chCards", "목록", "[카드 q] × 1", "frame — 카드 한 장마다 q 하나. 카드를 그리는 목록"],
+    ["chGrid", "글", "display:grid;grid-template-columns:480px", "frame — 카드 격자 style(칸 수 · 폭)"],
+    ["q.id", "글", "n1", "frame — 카드 열쇠(data-chcard). 편집 · 끌기가 이 이름으로 카드를 찾음"],
+    ["q.dk · q.dsp", "글", "\"\"", "frame — 카드 종류(data-k) · 칸 폭(data-sp)"],
+    ["q.cs", "글", "\"\"", "frame — 카드 바깥 style 덧붙임(칸 걸침 등)"],
+    ["q.chT · q.chSub", "글", "반별 출석 · 이번 달", "카드 제목 · 보조 글"],
+    ["q.chLeg", "목록", "[{ c, t, on, cur, op, td, tip }] × 2", "num — 범례 칸(색 c · 이름 t · 켜짐 on · 감춘 모양 op · td · 도움말 tip)"],
+    ["q.numOn · q.numOff", "참/거짓", "true · false", "num — 숫자 카드 몸통을 그릴지 · 숫자 없을 때 안내"],
+    ["q.nT · q.nV · q.nU", "글", "이번 달 평균 출석률 · 94 · %", "num — 숫자 이름 · 큰 숫자 · 단위"],
+    ["q.nD · q.nDc · q.nInk", "글", "▲ 2% 지난달보다", "num — 지난달 대비 글 · 그 글 색 · 큰 숫자 색(값 이름에서 온 색)"],
+    ["q.nFsC · q.nUe · q.nCur", "글 · 숫자", "40px · 0.5 · default", "num — 큰 숫자 글자 크기 · 단위 글 비율 · 마우스 모양"],
+    ["q.nGear · q.nOpen", "참/거짓", "false · false", "num — ⚙ 계산 팝오버 단추 보임 · 열림(nAgg 계산 목록 · nCols 칸 고르기가 이어짐)"],
+    ["q.chVsOn · q.chVs", "참/거짓 · 목록", "true · [{ label, on, bg, ink }] × 3", "rows — 모양 고르기(막대 · 가로 · 선) 보임 · 칩 목록"],
+    ["q.chGearOn · q.chGear · q.chGearBg · q.chPop", "참/거짓 · 묶음", "true", "rows — ⚙ 설정 단추 보임 · 단추 · 바탕 · 팝오버"],
+    ["q.lsOn · q.ls", "참/거짓 · 목록", "true · [{ ini, t, s, b, dot, … }] × 5", "rows — 줄 목록 몸통 · 줄(머리글자 ini · 이름 t · 보조 s · 상태 칩 b · 점 dot)"],
+    ["q.tbOn · q.tbCols · q.tbH · q.tbR", "참/거짓 · 글 · 목록", "true · 1.4fr 1fr 1fr · [{ h }] × 3 · [{ c }] × 3", "rows — 표 몸통 · 열 폭(grid) · 머리 · 줄(칸 c)"],
+    ["q.wkOn · q.wkT · q.wkDays · q.wkItems", "참/거짓 · 글 · 목록", "true · 화요일 · 12월 16일 · 7일 · 4건", "rows — 이번 주 몸통 · 고른 날 글 · 요일 칸(dots) · 그날 일정 줄"],
+    ["q.chIsCol · q.chIsH", "참/거짓", "true · false", "chart — 막대(세로) · 가로 막대 몸통을 그릴지"],
+    ["q.chBw · q.chTicks · q.chX · q.chLabs", "글 · 목록", "56% · [{ t, b, c }] × 3 · 4칸", "chart — 막대 폭 · 눈금 · 가로 칸 · 이름표"],
+    ["q.chCols · q.chH", "목록", "4칸 · 3줄", "chart — 세로 막대 열(bars → segs 쌓은 막대) · 가로 막대 줄"],
+    ["q.edOn · q.edLine · q.edBg", "참/거짓 · 글", "true · 파랑-7 · 파랑-2", "edit — 카드 편집 켬 · 윤곽 색 · 도구 줄 바탕"],
+    ["q.edSpT · q.edSpOpen · q.edSp", "글 · 참/거짓 · 목록", "한 칸 · false · [{ label, on, bg, ink, wt }] × 3", "edit — 크기(한 칸 · 두 칸 · 한 줄 전체) 현재 글 · 열림 · 칩"],
+    ["q.edHOn · q.edHT · q.edHOpen · q.edH", "참/거짓 · 글 · 목록", "true · 보통 · false · 목록", "edit — 높이 고르기 보임 · 현재 글 · 열림 · 칩"],
+    ["q.edDupOn · q.edDelT", "참/거짓 · 글", "true · 이 카드 빼기", "edit — 복제 단추 보임 · 빼기 단추 글"],
+    ["emptyOn", "참/거짓", "true", "end — 카드가 하나도 없을 때 빈 화면 안내를 그릴지"],
+    ["emIc · emTitle · emSub", "글", "M3 3h18v18H3z… · 보여 줄 카드가 없습니다 · 카드를 추가해 현황을 채워 보세요.", "end — 빈 화면 아이콘(Feather 경로) · 제목 · 보조 글"],
+    ["emBtnOn · emBtn · emBd · emBg · emInk", "참/거짓 · 글", "true · 카드 추가", "end — 안내 단추 보임 · 글 · 테두리 · 바탕 · 글자 색"],
+    ["emGo", "목록", "[{ t, d, … }] × 1", "end — 안내 아래 이동 링크(글 t · 아이콘 경로 d)"],
+    ["dAddOn · dAddL · dAddGo · dAddMsg · dAddNone · dAddPop", "참/거짓 · 목록 · 글", "—", "end — 맨 아래 '카드 추가' 단추 · 팝오버 목록 · 이동 · 안내(엔진이 채움 — 이 시트에서는 비움)"],
+  ] });
+const cardsHtml = secs.join("\n") + "\n" + tail;
 
 const H = parseInt(process.argv[3]) || 4200;
 const dc = `<!doctype html>
