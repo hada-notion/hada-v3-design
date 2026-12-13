@@ -22,8 +22,17 @@ try {
   ok(s.aside.label === "방 서랍" && typeof s.aside.em === "function" && typeof s.aside.blocks === "function", "aside = 값 칸만 덮고 엔진이 만든 em · blocks는 그대로");
   ok(s.perm && s.perm.make && s.perm.make.v === "불가", "perm 값 그대로");
   ok(JSON.stringify(col("정원").chip) === '{"tone":"수"}' && col("정원").act === "열기" && col("층").chip === undefined, "열 하나의 chip · act 값만 그 열에");
+  { const r2 = run("S.colX={'정원':{roll:{from:'목록',agg:'count'},upload:{accept:['pdf'],maxMB:5}}};S.store={key:'hada-test-store',wrap:'L',seed:[{name:'가',c0:'1'}],undoKey:'__zz',mask:{fields:['정원'],roles:['강사'],keep:2}}", path.join(OUTD, "c.html")); const t2 = spec(path.join(OUTD, "c.html")), c2 = t2.sp.cols.find((c) => c.name === "정원");
+    ok(r2.status === 0 && JSON.stringify(c2.upload) === '{"accept":["pdf"],"maxMB":5}' && typeof c2.get === "function", "열 roll · upload 값이 SPEC 열까지" + (r2.status ? " — " + (r2.stderr || "").slice(0, 200) : ""));
+    ok(t2.sp.store && t2.sp.store.key === "hada-test-store" && t2.sp.store.undoKey === "__zz", "store 값(JSON)이 SPEC까지 · rows는 저장 한 길(stoRows)");
+    const rows2 = t2.c.SPEC().rows(); ok(Array.isArray(rows2) && rows2.length === 1 && rows2[0].name === "가", "store.seed 줄이 표 줄로 읽힘(stoRows)");
+    const E = t2.c.embedDecl({ src: "own:목록", line: { t: "{name}" }, add: { label: "항목 추가", go: "zzGo" } }, { nid: "z1", 목록: [{ name: "나" }, { name: "다" }] }); let hit = null; t2.c.zzGo = (r) => { hit = r.nid; };
+    ok(E.add && E.add.t === "항목 추가" && E.perm.add === true && E.perm.edit === false && E.rows().length === 2 && E.rows()[0].name === "나", "끼워 보기 own:<칸> = 줄 자기 목록 · add 단추 선언"); E.add.go(); ok(hit === "z1", "add.go 이름의 엔진 메서드를 (이 줄)로 부름");
+    let msg = null; t2.c.flash = (m) => { msg = m; }; t2.c.embedDecl({ src: "own:목록", add: { go: "없는메서드" } }, { nid: "z1", 목록: [] }).add.go(); ok(/없는메서드/.test(msg || ""), "없는 이름 = 안내 글(조용히 안 넘어감)"); }
+  { const r3 = run("S.colX={'정원':{readOnly:{why:'서버 값 — 고칠 수 없음'}}}", path.join(OUTD, "d.html")), t3 = spec(path.join(OUTD, "d.html")), c3 = t3.sp.cols.find((c) => c.name === "정원");
+    ok(r3.status === 0 && c3.readOnly && c3.readOnly.why === "서버 값 — 고칠 수 없음" && t3.c.roColNo(c3) === "서버 값 — 고칠 수 없음", "열 readOnly{why} 값이 SPEC 열까지 · 이유 글로 막음(roColNo)"); }
   ok(t0.sp.aside.label !== "방 서랍" && !!t0.sp.aside.label, "값 없는 화면의 aside 머리는 기본(" + t0.sp.aside.label + ")");
-  for (const [p, re, t] of [["S.aside={em:()=>1}", /aside\.em/, "함수 꼴 aside"], ["S.perm={make:()=>1}", /perm\.make/, "함수 꼴 perm"], ["S.colX={'정원':{act:()=>1}}", /colX\.정원\.act/, "함수 꼴 열 act"], ["S.overview={state:()=>1}", /overview\.state/, "함수 꼴 overview"], ["S.findAdd={src:'screen:x'}", /findAdd/, "findAdd"], ["S.store='x'", /store/, "store"]]) {
+  for (const [p, re, t] of [["S.aside={em:()=>1}", /aside\.em/, "함수 꼴 aside"], ["S.perm={make:()=>1}", /perm\.make/, "함수 꼴 perm"], ["S.colX={'정원':{act:()=>1}}", /colX\.정원\.act/, "함수 꼴 열 act"], ["S.overview={state:()=>1}", /overview\.state/, "함수 꼴 overview"], ["S.findAdd={src:'screen:x'}", /findAdd/, "findAdd"], ["S.store={key:'k',srv:{row:()=>1}}", /store\.srv\.row/, "함수 꼴 store(srv.row)"], ["S.colX={'정원':{derive:()=>1}}", /colX\.정원\.derive/, "함수 꼴 열 derive"]]) {
     r = run(p, path.join(OUTD, "n.html")); ok(r.status !== 0 && re.test(r.stderr), t + " = 조립이 멈추고 어디가 문제인지 알림");
   }
 } finally { fs.rmSync(OUTD, { recursive: true, force: true }); }

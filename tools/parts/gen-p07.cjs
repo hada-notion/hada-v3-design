@@ -21,8 +21,8 @@ const pk = (t) => ({ label: t, on: false, bg: C("회색-1"), ink: C("회색-8") 
 const on = (t) => ({ label: t, on: true, bg: ACCB, ink: ACC });
 const stu = (ini, t, s, o = {}) => Object.assign({ cbOn: false, done: false, cbLine: C("회색-3"), cbBg: C("회색-1"), cbTick: "", sqOn: true, ini, sqBg: o.sq || ACCB, dot: o.dot || C("초록-5"), dotD: o.dot === null ? "none" : "block", ink: INK, strike: "none", t, s, bOn: !!o.b, b: o.b || "", bBg: o.bBg || C("초록-2"), bInk: o.bInk || C("초록-6") });
 
-const cNum = Object.assign({}, card0, { id: "n1", numOn: true, numOff: false, nCur: "default", nFsC: "40px", nUe: 0.5, nInk: INK, nT: "이번 달 평균 출석률", nV: "94", nU: "%", nDc: C("초록-6"), nD: "▲ 2% 지난달보다", nGear: false, nOpen: false });
-const cNumUp = Object.assign({}, cNum, { id: "n2", nT: "결석 많은 반", nV: "3", nU: "개", nInk: C("빨강-7"), nDc: C("빨강-7"), nD: "▲ 1개 지난달보다" });
+const cNum = Object.assign({}, card0, { id: "n1", numOn: true, numOff: false, nCur: "default", nFsC: "40px", nUe: 0.5, nInk: INK, nT: "이번 달 평균 출석률", nV: "94", nU: "%", nDc: C("초록-6"), nD: "▲ 전월 대비 +2%", nGear: false, nOpen: false });
+const cNumUp = Object.assign({}, cNum, { id: "n2", nT: "결석 많은 반", nV: "3", nU: "개", nInk: C("빨강-7"), nDc: C("빨강-7"), nD: "▲ 전월 대비 +1개" });
 const cHead = Object.assign({}, card0, { id: "h1", chT: "반별 출석", chSub: "이번 달", chLeg: [leg(C("파랑-4"), "출석"), leg(C("회색-4"), "결석")], chVsOn: true, chVs: [on("막대"), pk("가로"), pk("선")], chGearOn: true });
 const cList = Object.assign({}, card0, { id: "l1", chT: "오늘 수업 학생", chSub: "5명", lsOn: true, ls: [stu("A", "예시 학생 A", "중등 수학 · 오후 4시", { b: "출석" }), stu("B", "예시 학생 B", "중등 수학 · 오후 4시", { b: "지각", bBg: C("주황-2"), bInk: C("주황-7"), dot: C("주황-7"), sq: C("주황-2") }), stu("C", "예시 학생 C", "초등 영어 · 오후 5시", { b: "결석", bBg: C("빨강-2"), bInk: C("빨강-7"), dot: C("빨강-5"), sq: C("빨강-2") })], moreOn: true, moreT: "2명 더 보기" });
 const cTbl = Object.assign({}, card0, { id: "t1", chT: "반 현황", chSub: "예시 표", tbOn: true, tbCols: "1.4fr 1fr 1fr", tbH: [{ h: "반" }, { h: "인원" }, { h: "출석률" }], tbR: [["중등 수학", "12명", "96%"], ["초등 영어", "9명", "91%"], ["고등 국어", "7명", "88%"]].map((r) => ({ c: r.map((v, i) => ({ v, fw: i ? 400 : 700 })) })) });

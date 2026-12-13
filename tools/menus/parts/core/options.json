@@ -136,31 +136,12 @@
     "file": "menus/ops/files-block.js"
    }
   ],
-  "integ": [
-   {
-    "file": "rec-store.js"
-   },
-   {
-    "file": "menus/settings/integ-block.js"
-   }
-  ],
   "lib": [
    {
     "file": "std/lib-seed.js"
    },
    {
     "file": "menus/library/lib-block.js"
-   },
-   {
-    "inj": "menus/library/subj-pick.cjs"
-   }
-  ],
-  "prog": [
-   {
-    "file": "std/lib-seed.js"
-   },
-   {
-    "file": "menus/library/prog-block.js"
    },
    {
     "inj": "menus/library/subj-pick.cjs"
@@ -177,34 +158,6 @@
   "sched": [
    {
     "file": "menus/ops/sched-block.js"
-   }
-  ],
-  "school": [
-   {
-    "file": "srv-rows.js"
-   },
-   {
-    "nl": 1
-   },
-   {
-    "file": "rec-store.js"
-   },
-   {
-    "file": "std/lib-seed.js"
-   },
-   {
-    "file": "menus/school/school-data.js"
-   },
-   {
-    "file": "menus/school/school-block.js"
-   }
-  ],
-  "sends": [
-   {
-    "file": "rec-store.js"
-   },
-   {
-    "file": "menus/report/sends-block.js"
    }
   ],
   "todo": [

@@ -22,6 +22,8 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   ok(r.cols[0] === cols[3], "옮긴 열은 같은 물건(복사 아님)");
   ok(eq(r.tabs, [{ label: "수학 전체" }]) && eq(r.dash, { kpi: [1, 2], grid: 3, t: "대시" }), "탭 통째 바꿈 · 대시 칸 덮음");
   ok(r.view.label === "수학" && eq(r.rows(), [{ k: "수학" }]) && base.rows().length === 2, "view 덮기 · 보는 줄 거르기(rowsWhere) · 기본 rows 불변");
+  { const b2 = { cols, view: 0, cardAr: 1, cardLnOut: false, variant: { 큰: { view: 2, spec: { cardAr: 3, cardLnOut: true } }, 함수: { spec: (b) => ({ cardAr: b.cardAr + 1 }) } } }, a = V.resolve(b2, "큰");
+    ok(a.view === 2 && a.cardAr === 3 && a.cardLnOut === true && b2.cardAr === 1, "view(숫자) 바꿈 · spec = 명세 칸 얕게 덮음(기본 불변)"); ok(V.resolve(b2, "함수").cardAr === 2 && V.lint(b2).length === 0 && V.lint({ cols, variant: { x: { spec: 5 } } }).length === 1, "spec 함수 꼴 · lint"); }
   const w = V.resolve({ cols, variant: [{ name: "w", when: (t) => t > 1, noun: "x" }] }, 2);
   ok(w.noun === "x", "when 판정도 받음(배열 꼴)");
   const e = V.resolve(base, "영어");
