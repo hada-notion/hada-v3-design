@@ -314,7 +314,7 @@ main [data-part="도넛 범례"] span{white-space:nowrap}
   .ed a{color:var(--acc)}
   .ed [data-empty]::after{content:attr(data-ph);color:#B5B2AB;pointer-events:none;position:absolute;left:4px;top:2px}
   .ed li[data-empty]::after{left:24px}.ed div[data-t="todo"][data-empty]::after{left:28px}.ed div[data-t="call"][data-empty]::after{left:42px;top:10px}.ed div[data-t="call"][data-i=""][data-empty]::after{left:14px}
-  .fill{display:inline-flex;align-items:center;height:20px;padding:0 6px;margin:0 1px;border-radius:5px;background:#EFE7FB;color:#5B2FA0;font-size:12.5px;font-weight:600;vertical-align:1px;white-space:nowrap;user-select:all}
+  .fill{display:inline-flex;align-items:center;height:20px;padding:0 6px;margin:0 1px;border-radius:5px;background:#EFE7FB;color:#5B2FA0;font-size:13px;font-weight:600;vertical-align:1px;white-space:nowrap;user-select:all}
   .fill::before{content:'{';opacity:.5;margin-right:1px}.fill::after{content:'}';opacity:.5;margin-left:1px}
   .fv{background:#FFF6D6;border-radius:3px;box-shadow:0 0 0 1px #F1DE96}
   .ro .ed>*:not([data-t="call"]):hover{background:transparent}
@@ -324,7 +324,7 @@ main [data-part="도넛 범례"] span{white-space:nowrap}
   .menu button{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border:0;border-radius:6px;background:transparent;font:inherit;text-align:left;cursor:pointer;color:#1F1E1B}
   .menu button[data-on="1"]{background:#F1F0EC}
   .menu i{width:28px;height:28px;flex:none;border:1px solid #E3E1DC;border-radius:6px;display:flex;align-items:center;justify-content:center;background:#FFF}
-  .menu small{display:block;color:#8F8C85;font-size:11.5px}
+  .menu small{display:block;color:#8F8C85;font-size:12px}
   .menu .no{padding:8px;color:#8F8C85}
   .fmt{display:flex;flex-direction:column;padding:3px}
   .fmt .fr{display:flex;align-items:center;gap:2px}
@@ -2010,7 +2010,7 @@ class Component extends DCLogic {
   // 한 줄 입력 칸의 겉모양 한 벌(테두리 색만 칸마다 달라 템플릿에서 `border:1px solid {{f.bd}}`를 뒤에 붙임): M = 확인 창 · 보조창(높이 36 · 좌우 10) / L = 새 줄 폼(높이 44 · 좌우 12). 모서리 8 · 14px · 파란 포커스 선은 공통.
   fieldInCss(sz) { const L = sz === 'L'; return 'box-sizing:border-box;height:' + (L ? 44 : 36) + 'px;padding:0 ' + (L ? 12 : 10) + 'px;border-radius:8px;font-size:14px;font-family:inherit;color:#1F1E1B;background:#FFFFFF;outline-color:#2F4FA8;'; }
   // 보조창 값 줄을 눌러 고치는 중일 때의 한 줄 입력 칸(테두리 대신 2px 안쪽 파란 선 · 높이 44 · 모서리 6). 대표가 보는 모양은 그대로, 코드만 한 곳.
-  fieldEditCss() { return 'display:block;width:100%;min-height:44px;box-sizing:border-box;padding:11px 12px;border:0;border-radius:6px;box-shadow:inset 0 0 0 2px #2F4FA8;background:#FFFFFF;color:#1F1E1B;font:inherit;line-height:22px;outline:0;'; }
+  fieldEditCss() { return 'display:block;width:100%;min-height:44px;box-sizing:border-box;padding:10px 12px;border:0;border-radius:6px;box-shadow:inset 0 0 0 2px #2F4FA8;background:#FFFFFF;color:#1F1E1B;font:inherit;line-height:22px;outline:0;'; }
   // 표 칸을 눌러 고치는 칸 편집기 입력 칸의 겉모양(칸 위에 띄우는 fixed 입력창). 위치·크기·테두리 색·후광·글자 크기는 칸마다 달라 템플릿이 따로 붙임. 모양은 그대로, 코드만 한 곳.
   fieldCellCss() { return 'box-sizing:border-box;margin:0;border-radius:6px;font-weight:500;font-family:inherit;background:#FFFFFF;color:#1F1E1B;outline:none;'; }
   // 검색 · 필터 · 채팅 칸의 겉모양 두 벌(크기 · 글자 크기 · 색은 칸마다 달라 템플릿이 따로 붙임). 모양은 그대로, 코드만 한 곳.
