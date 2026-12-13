@@ -6,4 +6,5 @@
     const ED = X.ed || {}, MV = X.mv || {}, del = X.del || {};
     return (X.add || []).filter((a) => a && !a.draft && !del[a.nid] && !del[a.name]).map((a) => { const k = a.nid || a.k0 || '', q = Object.assign({}, a, ED[k] || {}); if (MV[k]) q.status = MV[k]; return q; }); }
   // 결재 대기 건수 — 휴가 화면 안이면 지금 화면 줄(plData), 밖이면 저장(leaveAll). 운영 쪽 결재가 생기면 여기에 더함(같은 이름 하나)
-  approvalPendingCount() { const R = this.PS && this.PS().id === 'leave' && this.plData ? this.plData() : this.leaveAll(); return R.filter((x) => x && !x.draft && this.leavePending(x.status)).length; }
+  approvalPendingCount(br) { if (br && this.stuBrMain && String(br).trim() !== this.stuBrMain().name && (this.stuBrMain().of[String(br).trim()] || String(br).trim()) !== this.stuBrMain().name) return 0;   /* 휴가 신청 · 직원에 관 칸이 없어(서버 연결 때 관 칸으로) br 주면 첫 운영 관에만 셈 — 홈 관 현황이 하던 규칙을 이 한 곳으로 */
+    const R = this.PS && this.PS().id === 'leave' && this.plData ? this.plData() : this.leaveAll(); return R.filter((x) => x && !x.draft && this.leavePending(x.status)).length; }
