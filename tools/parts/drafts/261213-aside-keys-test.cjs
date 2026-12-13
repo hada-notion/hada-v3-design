@@ -25,13 +25,27 @@ const EXE = require("../../browser-path.cjs").need();
     const reset = async () => { for (let i = 0; i < 4 && (await S()).aside; i++) await K("Escape", 300); await sleep(300); await open(); };
     const edit = async (id) => { await f.locator('aside [data-ierow="' + id + '"]').click(); await sleep(500); };
     // ── 5-9 · 6-3 Esc: 입력 중 1번 = 선택 모드, 2번 = 닫기 (글 · 선택 · 날짜) ──
-    for (const [id, kind] of [["addr", "글"], ["school", "선택"], ["gp:기타", "선택(보호자 칩 줄)"], ["bd", "날짜"], ["want", "날짜(빈 값)"]]) {
+    for (const [id, kind] of [["addr", "글"], ["school", "선택(값 목록)"], ["gp:기타", "선택(보호자 줄)"], ["bd", "날짜"], ["want", "날짜(빈 값)"]]) {
       await open(); await edit(id); const s0 = await S();
+      const list = s0.dd; if (list) { await K("Escape"); const sl = await S(); ok("Esc 1번 = 값 목록만 닫고 입력 모드 유지 · " + id, !sl.dd && sl.ie === id && sl.aside, "5-9 안쪽 겹"); }
       await K("Escape"); const s1 = await S(); await K("Escape"); const s2 = await S();
       const mode1 = kind.startsWith("날짜") ? s1.nav === true : s1.sel === id && !s1.dd && s1.ie == null;
       ok("Esc 두 번 · " + kind + " (" + id + ")", mode1 && !s2.aside && s0.ie === id, "1번=" + (kind.startsWith("날짜") ? "날짜 부품 선택 모드" : "선택 모드(" + s1.sel + ")") + " · 2번=보조창 " + (s2.aside ? "안 닫힘" : "닫힘"));
       if (s2.aside) await K("Escape");
     }
+    // ── 칩(.nwc) 줄(lib 학년) · 새 줄 폼(신규문의 + 추가): Esc 1번 = 선택 모드, 2번 = 닫기 ──
+    await pg.evaluate(() => { location.hash = "#/라이브러리/교재"; }); await sleep(2500);
+    const probe = async (re, label, openFn, noSel) => { const g = pg.frames().find((x) => re.test(x.url())); if (!g) { ok(label, false, "화면 못 찾음"); return; }
+      const R = await openFn(g); if (!R) { ok(label, false, "열기 실패"); return; }
+      const t = await g.evaluate(() => { const a = document.activeElement; return { aside: comp.state.aside !== false && !comp.state.none, tag: a.tagName, cls: a.className }; });
+      await pg.keyboard.press("Escape"); await sleep(400); const s1 = await g.evaluate(() => ({ aside: comp.state.aside !== false && !comp.state.none, sel: !!document.querySelector("[data-fksel]"), tag: document.activeElement.tagName }));
+      await pg.keyboard.press("Escape"); await sleep(400); const s2 = await g.evaluate(() => comp.state.aside !== false && !comp.state.none);
+      ok(label, t.aside && s1.aside && (noSel || s1.sel) && !s2, "입력(" + t.tag + "." + t.cls + ") → Esc1 선택 모드 " + s1.sel + " → Esc2 " + (s2 ? "안 닫힘" : "닫힘")); };
+    await probe(/app\/stu\.html/, "Esc 두 번 · 새 줄 폼 이름 칸(신규문의 + 학생 추가 › 한 명 추가)", async () => { await pg.evaluate(() => { location.hash = "#/학생/신규문의"; }); await sleep(2500);
+      const g = pg.frames().find((x) => /app\/stu\.html/.test(x.url())); await g.evaluate(() => { const b = [...document.querySelectorAll("button")].find((y) => /\+ 학생 추가/.test(y.textContent)); if (b) b.click(); }); await sleep(800);
+      await g.locator('[data-ami="0"]').click(); await sleep(1500); return (await g.locator("aside input.nwn").count()) > 0; });
+    await probe(/app\/lib\.html/, "Esc 두 번 · 칸 편집창(lib 학년 — 표 칸 편집기라 틀은 표 칸 고름)", async (g) => { await pg.evaluate(() => { location.hash = "#/라이브러리/교재"; }); await sleep(2500); await g.locator("[data-rn]").first().click(); await sleep(1200); await g.locator('aside [data-ierow="grade"]').click(); await sleep(700); return true; }, true);
+    await pg.evaluate(() => { location.hash = "#/학생/재원생"; }); await sleep(2500);
     // ── A1 · A2 · A3 글 칸 ──
     await open(); await edit("addr"); await pg.keyboard.type("서울시 1"); await K("Enter");
     let s = await S(); ok("A1 Enter = 완료 + 선택 모드", s.sel === "addr" && s.ie == null && /서울시 1/.test(await V("addr")), await V("addr"));
@@ -47,7 +61,7 @@ const EXE = require("../../browser-path.cjs").need();
     await K("Delete"); s = await S(); ok("A6 Delete · Shift+Delete = 줄 비우기(선택 모드 유지)", s.sel === "addr", "");
     // 선택(값 목록) 칸: Enter · 글자
     await reset(); await f.evaluate(() => { comp._fkSel = "r:school"; comp.fkApply(); }); await sleep(200); await K("Enter", 900); s = await S();
-    ok("A1 선택 칸 Enter = 값 목록 열림(다시 입력)", s.dd && s.ie === "school"); await K("Escape"); s = await S(); ok("  └ Esc 1번 = 목록 닫고 선택 모드", !s.dd && s.sel === "school");
+    ok("A1 선택 칸 Enter = 값 목록 열림(다시 입력)", s.dd && s.ie === "school"); await K("Escape"); s = await S(); ok("  └ Esc 1번 = 목록만 닫음(입력 모드 유지)", !s.dd && s.ie === "school" && !s.sel); await K("Escape"); s = await S(); ok("  └ Esc 2번 = 선택 모드", s.sel === "school" && s.aside);
     await pg.keyboard.type("sae"); await sleep(700); ok("A3 선택 칸 글자 = 목록 찾기 칸에 바로 입력(한글은 입력기가 keydown을 안 줘 영문으로 시험)", await f.evaluate(() => { const q = document.querySelector("input[data-ddq],input[data-ce]"); return !!q && q.value === "sae"; })); await K("Escape"); await K("Escape"); await K("Escape");
     // 날짜 칸 선택 모드: 숫자 덮어씀 · 빈 칸 Enter(A5) · 오늘
     await reset();

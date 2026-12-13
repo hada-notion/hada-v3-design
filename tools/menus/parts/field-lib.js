@@ -48,7 +48,7 @@
       chg: (e) => { const t = e && e.target ? (ck ? (e.target.checked ? '1' : '') : e.target.value) : ''; o.set(q.id, mn ? String(t).replace(/[^0-9]/g, '') : t); } };
   }
   // ── 보조창 칸 공통 키보드(대표 261213 "한번 선택, 두번 닫기로 모두 적용", 규칙 6-3 A1~A7 · 5-9) — 글 · 선택 · 칩 · 날짜 칸 모두 같은 몸짓 한 벌, 칸마다 따로 짜지 않음 ──
-  //   입력 모드 = 칸에 커서 · 값 목록 · 날짜 보드 / 선택 모드 = 칸에 파란 틀(입력 틀과 같음, 커서만 없음 · 값 그대로). Esc 1번 = 입력 → 선택(값 유지), 선택에서 Esc = 보조창 닫기(규칙 5-9 '칸 고름은 겹 아님').
+  //   입력 모드 = 칸에 커서 · 날짜 보드(값 목록은 안쪽 겹 — Esc 1번은 목록만 닫음, 5-9) / 선택 모드 = 칸에 파란 틀(입력 틀과 같음, 커서만 없음 · 값 그대로). Esc 1번 = 입력 → 선택(값 유지), 선택에서 Esc = 보조창 닫기(규칙 5-9 '칸 고름은 겹 아님').
   //   안쪽 겹(확인 창 · 값 목록 · 달력 · 칸 편집)이 떠 있으면 그 겹이 먼저 닫힘 — 여기는 안 건드림. 선택 모드 몸짓: ↑↓←→ · Tab = 줄 옮김 · Enter = 다시 입력 · Backspace · Delete = 비우기 · 글자 · 숫자 = 바로 입력으로 덮어씀(A3).
   //   fkArm(): 보조창 그릴 때(asideMake) 한 번 켬(문서 keydown 앞단 한 개) · fkSlots(): 보조창 안 칸(줄 · 새 줄 폼 입력) 순서 목록 · fkApply(): 선택 틀 표시(data-fksel, 날짜 칸 선택 틀과 같은 색 · 크기) · fkRangeEsc2(host): 날짜 칸(hada-range) 선택 모드의 둘째 Esc
   fkArm() {
@@ -60,7 +60,7 @@
       setTimeout(() => { if (this.state.ie === id) this.fkToSel(id, h); }, 60); });
     if (typeof window !== 'undefined') window.hadaFieldEsc2 = (host) => this.fkRangeEsc2(host);
     if (!document.getElementById('fk-style')) { const st = document.createElement('style'); st.id = 'fk-style';
-      st.textContent = '[data-fksel="1"]{border-color:#2F4FA8 !important;box-shadow:0 0 0 3px rgba(47,79,168,.12) !important;background:rgba(47,79,168,.06) !important;caret-color:transparent;outline:0 !important}.ier[data-fksel="1"]{border-radius:8px;box-shadow:inset 0 0 0 1px #2F4FA8,0 0 0 3px rgba(47,79,168,.12) !important}aside input::placeholder{color:#6B6962}aside [data-ierow] [style*="#A3A099" i]{color:#6B6962 !important}';   /* A7: 빈 값 안내 글자 = 진한 회색(옛 연회색 #A3A09A → 값 이름 회색-6) */
+      st.textContent = '[data-fksel="1"]{border-color:⟦값:강조⟧ !important;box-shadow:0 0 0 3px ⟦값:강조-연한바탕⟧ !important;background:⟦값:강조-연한바탕⟧ !important;caret-color:transparent;outline:0 !important}.ier[data-fksel="1"]{border-radius:8px;box-shadow:inset 0 0 0 1px ⟦값:강조⟧,0 0 0 3px ⟦값:강조-연한바탕⟧ !important}aside input::placeholder{color:⟦값:회색-6⟧}aside [data-ierow] [style*="#A3A099" i]{color:⟦값:회색-6⟧ !important}';   /* A7: 빈 값 안내 = 회색-6 · 선택 틀 = 강조(학원 색 따라감). [style*="#A3A099"] 덮기 규칙 = 메뉴가 stu 값 줄 인라인색을 이름으로 바꾸면 지울 규칙 */
       document.head.appendChild(st); }
   }
   fkSlots() {
@@ -68,7 +68,7 @@
     const vis = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
     const out = [];
     A.querySelectorAll('[data-ierow]').forEach((row) => { if (!vis(row) || row.closest('[role=tablist],[role=menu],[role=dialog]')) return; const cs = getComputedStyle(row); if (cs.cursor !== 'pointer' && !row.querySelector('input,button[data-dd],hada-range')) return; out.push({ key: 'r:' + row.dataset.ierow, el: row, id: row.dataset.ierow, row }); });
-    let n = 0; A.querySelectorAll('[data-nw] input.nwi:not([data-ddq]):not([type=checkbox]),[data-nw] textarea,[data-nw] button[data-dd],[data-nw] hada-range,[data-nw] [role=group]').forEach((el) => { if (!vis(el) || el.closest('[data-ierow]')) return; out.push({ key: 'n:' + (n++), el, id: null, row: null }); });
+    let n = 0; A.querySelectorAll('[data-nw] input.nwi:not([data-ddq]):not([type=checkbox]),[data-nw] input.nwn,[data-nw] textarea,[data-nw] button[data-dd],[data-nw] hada-range,[data-nw] [role=group]').forEach((el) => { if (!vis(el) || el.closest('[data-ierow]')) return; out.push({ key: 'n:' + (n++), el, id: null, row: null }); });
     return out.sort((a, b) => (a.el.compareDocumentPosition(b.el) & 4 ? -1 : 1));
   }
   fkApply() {
@@ -120,7 +120,6 @@
     const t = e.target, mod = e.ctrlKey || e.metaKey || e.altKey, inA = !!(t && t.closest && t.closest('aside[data-aside]'));
     const ctl = inA && t.closest ? t.closest('input,textarea,select,button[data-dd],button.nwc,hada-range') : null;
     if (this._fkBuf != null && K.length === 1 && !mod && !ctl) { e.preventDefault(); e.stopImmediatePropagation(); this._fkBuf += K; return; }
-    if (K === 'Escape' && !mod && !e.shiftKey && S.ie && document.querySelector('[data-ddpop]') && !(S.ce && !S.ce.ghost) && !this._fkSel) { const ie0 = S.ie; setTimeout(() => { if (this.state.ie === ie0 && !document.querySelector('[data-ddpop]')) this.fkToSel(ie0, document.activeElement); }, 80); return; }   /* 선택 · 칩 칸: 값 목록이 입력 모드 — Esc 1번 = 목록 닫고 선택 모드(값 그대로) */
     if (this.fkLayer()) return;   /* 안쪽 겹이 먼저(5-9) */
     if (ctl && !this._fkSel) {   // ── 입력 모드 ──
       if (K === 'Enter' && !mod && !e.shiftKey && ctl.tagName !== 'HADA-RANGE' && ctl.tagName !== 'TEXTAREA' && !ctl.hasAttribute('data-ddq') && !ctl.closest('[role=dialog]')) { const rw = ctl.closest('[data-ierow]'), id0 = rw && rw.dataset.ierow; if (id0) setTimeout(() => { if (this.state.ie !== id0 && this.state.aside !== false) { this._fkSel = 'r:' + id0; this.fkApply(); } }, 80); return; }   /* A1 Enter = 완료(저장은 기존 칸 몫) + 선택 모드 */
