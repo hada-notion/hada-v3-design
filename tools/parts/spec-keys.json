@@ -158,6 +158,20 @@
   "일시",
   "종류"
  ],
+ "cal.merge[]": [
+  "c",
+  "go",
+  "id",
+  "menu",
+  "name",
+  "off",
+  "top"
+ ],
+ "cal.top": [
+  "c",
+  "name",
+  "top"
+ ],
  "chart": [
   "kind",
   "split",
