@@ -365,7 +365,7 @@ ${TOAST_CSS}
 .g-feat li>span:last-child{display:flex;flex-direction:column;gap:2px}
 .g-feat b{font-size:15px;font-weight:700}
 .g-feat b+span{font-size:13px;color:⟦값:흰-반투명-75⟧}
-.g-fi{width:40px;height:40px;flex:none;border-radius:10px;background:⟦값:흰-반투명-10⟧;display:flex;align-items:center;justify-content:center}
+.g-fi{width:40px;height:40px;flex:none;border-radius:10px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center}
 .g-foot{font-size:12px;color:⟦값:흰-반투명-60⟧}
 .g-side{position:relative;flex:1;display:flex;align-items:center;justify-content:center;overflow:auto}
 .g-rlogo{display:none;color:#1F1E1B}
