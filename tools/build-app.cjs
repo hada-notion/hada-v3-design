@@ -546,7 +546,7 @@ const urlOf=(st)=>{ const g=MENU[st.rs]; if(!g||!g[1][st.ss]) return location.pa
   return '#/'+[gn, sub].concat(/:c$/.test(st.k)?[CHART]:pgid!=null?(pgdt!=null?[pgid,pgdt]:[pgid]):[]).map(encodeURIComponent).join('/')+(loc?'?'+loc:''); };
 const routeOf=(hash)=>{ const s=String(hash||'').split('#').join(''), qi=s.indexOf('?'), loc=qi<0?'':s.slice(qi+1);
   const p=(qi<0?s:s.slice(0,qi)).split('/').filter(Boolean).map(x=>{ try{ return decodeURIComponent(x); }catch(e){ return x; } }); if(p.length<2||p.length>4) return null; if(p.length>=3){ const e=ENTRY_REAL(p[0],p[1]); if(e) p[0]=e; }   /* 입구(시작하기) 주소로 들어와도 원래 경로로 */
-  const AL={'설정/메뉴얼':'매뉴얼','라이브러리/과정':'프로그램','수업/수업 기록':'학습기록','클래스/수강관리':'수강학생','클래스/등록':'수강학생','보고안내/학습계획':'월별 학습계획','보고안내/학습보고서':'주간/월간 보고서','직원/근무/휴가':'휴가','운영/운영일정':'일정','운영/자료':'운영자료','라이브러리/자료':'학습자료'}; if(p[1]!=null&&AL[p[0]+'/'+p[1]]) p[1]=AL[p[0]+'/'+p[1]]; /* 이름만 바뀐 칸의 옛 주소 */
+  const AL={'설정/메뉴얼':'매뉴얼','라이브러리/과정':'프로그램','수업/수업 기록':'학습기록','클래스/수강관리':'수강학생','클래스/등록':'수강학생','보고안내/월별 학습계획':'학습계획','보고안내/주간/월간 보고서':'학습보고서','직원/근무/휴가':'휴가','운영/일정':'운영일정','운영/자료':'운영자료','라이브러리/자료':'학습자료'}; if(p[1]!=null&&AL[p[0]+'/'+p[1]]) p[1]=AL[p[0]+'/'+p[1]]; /* 이름만 바뀐 칸의 옛 주소 */
   /* 한 대상 = 경로 하나(대표 261211): 개별 페이지 · ?id= 주소가 그 대상의 지금 분류(하위 메뉴)와 다르면 canonical로 자동 이동(tools/page-route.js) */
   { const q0=loc.split('&').filter(Boolean).find(x=>x.indexOf('id=')===0), pid=p.length>=3&&p[2]!==CHART?p[2]:(q0?(()=>{ try{ return decodeURIComponent(q0.slice(3)); }catch(e){ return ''; } })():''); if(pid&&window.hadaPage){ const c=window.hadaPage.routeByMenu(p[0],p[1],pid); if(c&&c.moved) p[1]=c.sub; } }
   const rs=MENU.findIndex(g=>g[0]===p[0]); if(rs<0) return null; const ss=MENU[rs][1].indexOf(p[1]); if(ss<0) return null;
