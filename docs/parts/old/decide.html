@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>부품 결정 고르기</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{--a:#2F4FA8;--ink:#1F1E1B;--g:#6B6962;--bd:#E3E1DC;--bg:#F7F7F5;--sel:#E8EDF8}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--bd)}
+.hd{max-width:1040px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hd h1{font-size:17px;margin:0;flex:1;min-width:180px}
+.hd h1 small{font-size:12px;color:var(--g);font-weight:400;margin-left:8px}
+.btn{height:36px;padding:0 14px;border:1px solid #CFCCC5;border-radius:8px;background:#fff;font:inherit;font-size:13px;font-weight:500;color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--bg)}
+.btn.p{background:var(--a);border-color:var(--a);color:#fff;font-weight:700}
+.prog{font-size:13px;color:var(--g)}
+main{max-width:1040px;margin:0 auto;padding:16px 16px 120px;display:flex;flex-direction:column;gap:16px}
+.intro{font-size:13px;color:var(--g);line-height:1.7;margin:0}
+.q{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.q.done{border-color:#B9C7E8}
+.qh{display:flex;gap:10px;align-items:baseline}
+.qn{font-size:13px;font-weight:700;color:var(--a);flex:none;min-width:34px}
+.qt{font-size:15px;font-weight:700;line-height:1.5}
+.qd{font-size:13px;color:var(--g);line-height:1.7;margin:0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.op{border:1px solid var(--bd);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px;cursor:pointer;background:#fff;text-align:left;font:inherit;color:inherit}
+.op:hover{border-color:#B9C7E8}
+.op[aria-pressed="true"]{border:2px solid var(--a);padding:11px;background:#FAFBFE}
+.ol{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:700}
+.ol .k{width:22px;height:22px;border-radius:6px;background:#EFEEEB;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.op[aria-pressed="true"] .k{background:var(--a);color:#fff}
+.rec{flex:none;white-space:nowrap;font-size:11px;font-weight:700;color:#1E6B3A;background:#DDF1E3;border-radius:6px;padding:1px 6px}
+.pv{background:#F7F7F5;border-radius:8px;padding:14px;min-height:76px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;overflow:hidden}
+.on{font-size:12px;color:var(--g);line-height:1.6}
+.why{font-size:12px;color:#1E6B3A;line-height:1.6;margin:0}
+.fixed{font-size:13px;line-height:1.7;background:#F1F4FB;border-radius:8px;padding:10px 12px;margin:0}
+.sub{font-size:13px;font-weight:700;margin:4px 0 0}
+#out{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--bd);z-index:6}
+#out .in{max-width:1040px;margin:0 auto;padding:10px 16px;display:flex;gap:8px;align-items:center}
+#out code{flex:1;min-width:0;font-size:12px;color:var(--g);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:600px){.q{padding:14px}.opts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="hd"><h1>부품 결정 고르기 <small>부품 점검 261208 · 남은 15가지(고를 칸 21)</small></h1><span class="prog" id="prog"></span><button class="btn" id="all">추천대로 모두</button></div></header>
+<main id="m">
+<p class="intro">부품끼리, 또는 부품과 앱이 서로 다른 곳입니다. 칸마다 하나를 누르면 됩니다. 녹색 "추천"은 앱이 지금 쓰는 꼴(가장 많이 쓰이는 것)입니다. 다 고르면 아래 [고른 것 복사]를 눌러 채팅에 붙여 주세요 — 고른 대로 부품 시트와 앱을 한 벌로 맞춥니다. 고른 것은 이 브라우저에 남습니다.</p>
+</main>
+<div id="out"><div class="in"><code id="sum"></code><button class="btn p" id="copy">고른 것 복사</button></div></div>
+<script>
+// 미리 보기 조각 — 값은 부품 시트·앱(hada-v3-design main d4f6d91)에서 그대로
+const F = "font-family:'Noto Sans KR',sans-serif;";
+const toast = (o) => `<div style="${F}display:flex;align-items:center;gap:12px;background:${o.bg};color:#fff;border-radius:${o.r}px;padding:${o.pad};${o.h ? 'height:' + o.h + 'px;' : ''}font-size:${o.fs}px;font-weight:${o.fw || 400};box-shadow:0 6px 18px rgba(31,30,27,.2)"><span style="white-space:nowrap">휴지통으로 옮겼습니다</span>${o.undo}</div>`;
+const dlg = (o) => `<div style="${F}width:${o.w}px;max-width:100%;background:#fff;border-radius:${o.r}px;padding:${o.pad}px;box-shadow:0 8px 28px rgba(31,30,27,.2),0 0 0 1px #E3E1DC;display:flex;flex-direction:column;gap:8px"><b style="font-size:${o.tfs}px">휴지통으로 보낼까요?</b><span style="font-size:13px;color:#6B6962">30일 안에는 되살릴 수 있습니다.</span><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px"><span style="height:${o.bh}px;padding:0 ${o.bp}px;border:1px solid #CFCCC5;border-radius:8px;display:inline-flex;align-items:center;font-size:${o.bfs}px;font-weight:500">취소</span><span style="height:${o.bh}px;padding:0 ${o.bp}px;background:#9B2C20;color:#fff;border-radius:8px;display:inline-flex;align-items:center;font-size:${o.bfs}px;font-weight:700">휴지통으로</span></div></div>`;
+const pop = (o) => `<div style="${F}width:190px;background:#fff;border-radius:${o.r}px;padding:4px;${o.sh};display:flex;flex-direction:column">${['이름순', '최근 추가순', '학년순'].map((t, i) => `<span style="height:${o.h}px;padding:0 10px;border-radius:${o.rr}px;display:flex;align-items:center;font-size:14px;${i === 1 ? 'background:' + o.hv : ''}">${t}</span>`).join('')}</div>`;
+const b = (t, s) => `<span style="${F}height:36px;padding:0 14px;border-radius:8px;display:inline-flex;align-items:center;font-size:13px;${s}">${t}</span>`;
+const inp = (h, ph) => `<span style="${F}height:${h}px;width:150px;border:1px solid #CFCCC5;border-radius:8px;background:#fff;display:inline-flex;align-items:center;padding:0 12px;font-size:14px;color:#9A978F">${ph}</span>`;
+const head = (o) => `<div style="${F}width:100%;background:#fff;border-radius:8px;overflow:hidden"><div style="padding:${o.pad};${o.line ? 'border-bottom:1px solid #E3E1DC;' : ''}"><div style="font-size:${o.fs}px;font-weight:700">${o.t}</div><div style="font-size:13px;color:#6B6962;margin-top:2px">${o.s}</div></div><div style="padding:10px 16px;font-size:13px;color:#6B6962">정보 · 기록 · 등록</div></div>`;
+const chip = (t, bg, ink) => `<span style="${F}padding:2px 8px;border-radius:6px;font-size:12px;font-weight:500;background:${bg};color:${ink}">${t}</span>`;
+const tabs = (L) => `<div style="${F}display:flex;gap:16px;font-size:14px;border-bottom:1px solid #E3E1DC;flex-wrap:wrap">${L.map((t, i) => `<span style="padding:8px 0;${i === 0 ? 'font-weight:700;border-bottom:2px solid #1F1E1B' : 'color:#6B6962'}">${t}</span>`).join('')}</div>`;
+const seg = (on, off) => `<div style="${F}display:inline-flex;border:1px solid #CFCCC5;border-radius:8px;overflow:hidden">${['기본', '없음', '모두'].map((t, i) => `<span style="height:28px;padding:0 10px;display:flex;align-items:center;font-size:12px;font-weight:${i === 0 ? on.w : 500};background:${i === 0 ? on.bg : off.bg};color:${i === 0 ? on.ink : off.ink};${i < 2 ? 'border-right:1px solid #E3E1DC' : ''}">${t}</span>`).join('')}</div>`;
+const state = (o) => `<div style="${F}display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center"><span style="width:44px;height:44px;border-radius:12px;background:${o.ibg};color:${o.ic};display:flex;align-items:center;justify-content:center;font-weight:700">${o.i}</span><b style="font-size:14px">${o.t}</b><span style="font-size:12px;color:#6B6962">${o.s}</span>${o.btn ? b('다시 시도', 'background:#2F4FA8;color:#fff;font-weight:700') : ''}</div>`;
+const tag = (t, bg, ink) => `<span style="${F}padding:2px 10px;border-radius:12px;font-size:13px;background:${bg};color:${ink}">${t}</span>`;
+const attRow = (o) => `<div style="${F}width:100%;background:#fff;border-radius:8px;padding:0 10px;display:flex;align-items:center;gap:8px;height:44px;font-size:13px${o.scroll ? ';overflow-x:auto' : ''}"><span style="flex:none;width:52px">김하나</span><span style="flex:none;box-sizing:border-box;width:56px;text-align:center;padding:2px 0;border-radius:6px;font-size:12px;font-weight:700;background:#DDF1E3;color:#1E6B3A">출석</span><span style="${o.scroll ? 'flex:none;width:160px' : 'flex:1 1 110px;min-width:0'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#6B6962">숙제 확인 · 다음 주 단원 평가 안내</span></div>`;
+const gBtn = (t, ok) => `<span style="${F}height:48px;width:240px;border:1px solid #CFCCC5;border-radius:8px;background:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:500">${ok ? '<span style="color:#2F4FA8;font-weight:700">✓</span>' : ''}${t}</span>`;
+const div = (c) => `<div style="${F}width:100%;background:#fff;border-radius:8px;padding:12px 16px;font-size:13px"><div style="color:#2F4FA8;font-weight:700;margin-bottom:8px">기본</div><div style="color:#6B6962">학교 · 학년</div><div style="border-top:1px solid ${c};margin-top:12px;padding-top:12px;color:#2F4FA8;font-weight:700">연락처</div></div>`;
+const chartPop = (w, inner) => `<div style="${F}width:${w}px;max-width:100%;background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 8px 24px rgba(31,30,27,.16),0 0 0 1px #E3E1DC;display:flex;flex-direction:column;gap:8px;font-size:12px"><b style="font-size:14px">차트 설정</b>${inner}<span style="color:#6B6962">학원 전체에 적용됩니다.</span></div>`;
+const dots = (n) => `<span style="display:flex;gap:5px">${['#2F4FA8', '#1E6B3A', '#8A4A0B', '#9B2C20', '#6B4FA8', '#2F7FA8', '#A88F2F', '#6B6962', '#C0507A', '#3A8A6B'].slice(0, n).map((c) => `<span style="width:16px;height:16px;border-radius:50%;background:${c}"></span>`).join('')}</span>`;
+
+// 결정 목록: id, 제목, 설명, [보기]. 보기 = [글자, 이름, 미리 보기, 설명, 추천?]
+const Q = [
+  ['1-1', '토스트(아래 알림) 한 벌', '지금 4가지 꼴이 섞여 있습니다(학생 표·출결·설정·부품 States).', [
+    ['A', '단추형 되돌리기 — 학생 표·C-P26', toast({ bg: '#1F1E1B', r: 8, pad: '0 6px 0 16px', h: 40, fs: 13, undo: '<span style="height:28px;padding:0 10px;border-radius:6px;background:rgba(255,255,255,.12);display:flex;align-items:center;font-weight:700">되돌리기</span>' }), '높이 40 · 둥글기 8 · #1F1E1B · 13px', 1],
+    ['B', '글자형 되돌리기 — 부품 States', toast({ bg: '#2E2D29', r: 10, pad: '12px 16px', fs: 14, undo: '<span style="color:#BFD0F5;font-weight:700">되돌리기</span>' }), '안 12·16 · 둥글기 10 · 14px'],
+    ['C', '글자형 작게 — 설정·로그인', toast({ bg: '#2E2D29', r: 8, pad: '10px 16px', fs: 13, undo: '<span style="color:#9DB8F5;font-weight:500">되돌리기</span>' }), '안 10·16 · 13px · 되돌리기 500']]],
+  ['1-2', '토스트 보이는 시간', '지금 1.5 · 3 · 5 · 6 · 10초가 섞여 있습니다.', [
+    ['A', '알림만 3초 · 되돌리기 있으면 5초 · 여러 건 10초', '', '되돌릴 시간이 필요한 것만 길게', 1],
+    ['B', '모두 5초', '', '한 가지로'],
+    ['C', '모두 6초', '', '설정·로그인 쪽 값']]],
+  ['2', '확인 창(정말 할까요?) 한 벌', '부품에 4벌(단추 높이 44·36·32), 앱 창은 모두 단추 36입니다.', [
+    ['A', '앱 등록 창 꼴', dlg({ w: 300, r: 12, pad: 24, tfs: 18, bh: 36, bp: 14, bfs: 14 }), '안 24 · 제목 18 · 단추 36', 1],
+    ['B', '부품 States 꼴', dlg({ w: 300, r: 12, pad: 20, tfs: 16, bh: 44, bp: 16, bfs: 14 }), '안 20 · 제목 16 · 단추 44'],
+    ['C', '작은 확인 팝오버 — C-P28', dlg({ w: 260, r: 10, pad: 14, tfs: 14, bh: 32, bp: 12, bfs: 13 }), '안 14 · 제목 14 · 단추 32 — 줄 옆에 뜸']]],
+  ['3', '위험한 일 단추 색', '"초대 취소"처럼 되돌릴 수 있는 위험을 주황으로 따로 둘지. 앱은 지금 모두 빨강(초대 취소는 확인 없이 바로).', [
+    ['A', '모두 빨강', b('휴지통으로', 'background:#9B2C20;color:#fff;font-weight:700') + b('초대 취소', 'border:1px solid #9B2C20;color:#9B2C20;background:#fff'), '#9B2C20 하나', 1],
+    ['B', '되돌릴 수 있으면 주황', b('휴지통으로', 'background:#9B2C20;color:#fff;font-weight:700') + b('초대 취소', 'border:1px solid #8A4A0B;color:#8A4A0B;background:#fff'), '되돌릴 수 없음 = 빨강, 있음 = 주황 #8A4A0B']]],
+  ['4', '팝오버·메뉴 한 벌', '그림자 3벌, 메뉴 줄 높이 34·36·40·52가 섞여 있습니다.', [
+    ['A', '앱 꼴 — 링 그림자', pop({ r: 12, sh: 'box-shadow:0 8px 28px rgba(31,30,27,.16),0 0 0 1px #E3E1DC', h: 36, rr: 6, hv: '#F1F4FB' }), '둥글기 12 · 줄 36 · 호버 연파랑', 1],
+    ['B', '부품 States 꼴 — 테두리', pop({ r: 12, sh: 'border:1px solid #E3E1DC;box-shadow:0 8px 28px rgba(31,30,27,.14)', h: 40, rr: 8, hv: '#F7F7F5' }), '줄 40 · 호버 회색'],
+    ['C', '차트 팝오버 꼴 — 진한 그림자', pop({ r: 12, sh: 'box-shadow:0 8px 24px rgba(31,30,27,.18),0 0 0 1px #E3E1DC', h: 34, rr: 6, hv: '#F1F4FB' }), '그림자 .18 · 줄 34']]],
+  ['5-1', '주 단추 글자 굵기', '', [
+    ['A', '굵게 700', b('저장', 'background:#2F4FA8;color:#fff;font-weight:700'), '앱 대부분', 1],
+    ['B', '보통 500', b('저장', 'background:#2F4FA8;color:#fff;font-weight:500'), '부품 Components·설정 일부']]],
+  ['5-2', '창 안 취소 단추', '', [
+    ['A', '테두리형', b('취소', 'border:1px solid #CFCCC5;background:#fff;font-weight:500') + b('저장', 'background:#2F4FA8;color:#fff;font-weight:700'), '등록 창', 1],
+    ['B', '글자형', b('취소', 'color:#6B6962;font-weight:500;padding:0 10px') + b('저장', 'background:#2F4FA8;color:#fff;font-weight:700'), '출결·설정 창']]],
+  ['5-3', '입력 칸 높이', '', [
+    ['A', '자리마다 — 보조창 44 · 창 안 36 · 표 도구 32', inp(44, '보조창') + inp(36, '창 안') + inp(32, '표 도구'), '지금 앱 그대로', 1],
+    ['B', '모두 44', inp(44, '보조창') + inp(44, '창 안'), '손가락으로도 누르기 쉬움']]],
+  ['6', '보조창 머리', '학생 보조창(이름 크게·선 없음)과 출결 수업 보조창(작게·선)이 다릅니다.', [
+    ['A', '학생 꼴 하나로', head({ pad: '16px 16px 0', fs: 20, t: '김하나', s: '하다중 · 중2', line: 0 }), '20/700 · 머리 아래 선 없음', 1],
+    ['B', '두 틀 그대로 — 수업 보조창은 작은 머리', head({ pad: '14px 16px 10px', fs: 16, t: '중2 수학 A반', s: '12월 8일 16:00–17:30', line: 1 }), '16/700 · 머리 아래 선']]],
+  ['7-1', '"수업" 칩 색', '일정에서는 초록, 관련 항목 칩에서는 파랑입니다.', [
+    ['A', '어디서나 초록', chip('수업', '#DDF1E3', '#1E6B3A') + chip('할 일', '#FDEBD9', '#8A4A0B'), '같은 종류는 같은 색', 1],
+    ['B', '관련 항목은 파랑', chip('수업', '#E1EAFB', '#2349A3') + chip('할 일', '#E1EAFB', '#2349A3'), '관련 항목은 모두 한 색']]],
+  ['7-2', '시간 범위 표기', '', [
+    ['A', '16:00–17:30', '<span style="font-size:15px">16:00–17:30</span>', '긴 줄표, 띄움 없음 — 앱 지금', 1],
+    ['B', '16:00 - 17:30', '<span style="font-size:15px">16:00 - 17:30</span>', '짧은 줄표, 띄움'],
+    ['C', '16:00-17:30', '<span style="font-size:15px">16:00-17:30</span>', '짧은 줄표, 붙임']]],
+  ['8', '학생 보조창 탭', '앱은 4개, 부품 C-P27은 6개로 적혀 있습니다.', [
+    ['A', '앱 4개', tabs(['정보', '기록', '등록', '알림톡']), '기록 = 상담·메모 모음', 1],
+    ['B', '부품 6개', tabs(['정보', '메모', '등록', '시간표', '학습기록', '수강료']), '시간표·학습·수강료를 보조창에서 바로']]],
+  ['9', '필터 지우기 글자', '', [
+    ['A', '전체 해제', '<span style="font-size:13px;font-weight:500;color:#6B6962">전체 해제</span>', '앱 지금', 1],
+    ['B', '모두 지우기', '<span style="font-size:13px;font-weight:500;color:#6B6962">모두 지우기</span>', '부품 Tools']]],
+  ['10', '차트 설정 팝오버', '통계(순위별 색)와 손익(색 하나 고르기) 두 꼴이 앱에 다 있습니다.', [
+    ['A', '껍데기만 한 벌 · 안쪽은 차트에 맞게', chartPop(240, '<span>색 방식 · 순위 색 / 색 하나</span>' + dots(6)), '폭 320 · 그림자·머리·아래 줄 같게', 1],
+    ['B', '통계 꼴 하나로', chartPop(240, '<span>색 방식: 한 색 · 무작위 · 크기별</span><span>순위 색 + 색상 고르기</span>'), '모든 차트에 순위 색'],
+    ['C', '손익 꼴 하나로', chartPop(240, '<span>색</span>' + dots(10)), '모든 차트에 색 10개 중 하나']]],
+  ['11', '보기 전환(세그먼트) 고른 칸', '', [
+    ['A', '회색', seg({ bg: '#EFEEEB', ink: '#1F1E1B', w: 500 }, { bg: '#fff', ink: '#2E2D29' }), '차트 · 홈 지금', 1],
+    ['B', '연파랑', seg({ bg: '#E8EDF8', ink: '#2F4FA8', w: 700 }, { bg: '#fff', ink: '#2E2D29' }), '부품 Components'],
+    ['C', '꽉 찬 파랑', seg({ bg: '#2F4FA8', ink: '#fff', w: 700 }, { bg: '#fff', ink: '#2E2D29' }), '일정 화면 지금']]],
+  ['13', '출결 목록이 좁아질 때', '보조창이 열려 좁아지면 상태 칩이 잘릴 수 있습니다(채팅 자동 접힘은 이미 됨).', [
+    ['A', '메모 칸부터 줄임', attRow({}), '상태 칩 폭 고정(안 잘림) · 메모 말줄임', 1],
+    ['B', '가로 스크롤', attRow({ scroll: 1 }), '칸은 그대로, 옆으로 밀어 봄']]],
+  ['15-1', '상태 카드(준비 중·못 읽음)', '매뉴얼은 회색, 부품 C-P13은 빨강 + 다시 시도입니다.', [
+    ['A', '쓰임새로 나눔', state({ ibg: '#EFEEEB', ic: '#6B6962', i: '…', t: '준비 중입니다', s: '곧 채워집니다' }) + state({ ibg: '#FBEAE7', ic: '#9B2C20', i: '!', t: '못 읽었습니다', s: '연결을 확인해 주세요', btn: 1 }), '준비 중 = 회색 · 오류 = 빨강 + 다시 시도', 1],
+    ['B', '모두 회색', state({ ibg: '#EFEEEB', ic: '#6B6962', i: '!', t: '못 읽었습니다', s: '연결을 확인해 주세요' }), '다시 시도 없음']]],
+  ['15-2', '"원장만" 꼬리표', '', [
+    ['A', '회색 하나', tag('원장만', '#EFEEEB', '#2E2D29'), '설정 지금', 1],
+    ['B', '원장만은 주황', tag('원장만 봄', '#FDEBD9', '#8A4A0B') + tag('원장 · 강사', '#EFEEEB', '#2E2D29'), '매뉴얼 지금 — 원장 전용이 눈에 띔']]],
+  ['16', '시제품 범위', '동시 편집 알림(C-P15), 768~1199 폭 사이드바 접힘은 아직 앱에 없습니다(모바일 하단 탭·여러 관은 들어감).', [
+    ['A', '서버 붙을 때 함께', '', '동시 편집은 서버가 있어야 진짜로 보임 — 부품 시트만 유지', 1],
+    ['B', '지금 시제품에 넣기', '', '예시 동작으로 먼저 보여 줌']]],
+  ['17-1', '로그인 단추 누른 뒤', '', [
+    ['A', '로그인하는 중…', gBtn('로그인하는 중…'), '앱 지금', 1],
+    ['B', '로그인됨 + 체크', gBtn('Google 계정으로 로그인됨', 1), '부품 C-P01']]],
+  ['17-2', '보조창 묶음 구분선 색', '', [
+    ['A', '#DAD8D2', div('#DAD8D2'), '앱 지금(학생 보조창 A안)', 1],
+    ['B', '#D3D1CA', div('#D3D1CA'), '부품 C-P17 · 키 상자 테두리와 같은 색']]],
+];
+const DONE = [['12', '탭이 넘칠 때', '"… n개 더" 메뉴, 지금 탭은 늘 보임 — 학생 현황 탭 줄도 적용됨(4488388)'], ['14', '관 정보·외관 사진 올리는 곳', '관 메뉴(관 설정 · 외관 사진) — 앱 적용됨(0824b6a · 02ce221). 부품 C-P02 옛 문구만 고침']];
+
+const KEY = 'hada-parts-decide-261208';
+let pick = {}; try { pick = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(pick)); } catch (e) {} };
+const m = document.getElementById('m');
+let lastN = null;
+Q.forEach(([id, t, d, ops]) => {
+  const n = id.split('-')[0];
+  const q = document.createElement('section'); q.className = 'q'; q.dataset.id = id;
+  q.innerHTML = `<div class="qh"><span class="qn">${id}</span><span class="qt">${t}</span></div>${d ? `<p class="qd">${d}</p>` : ''}<div class="opts">${ops.map(([k, nm, pv, on, rec]) => `<button type="button" class="op" data-k="${k}" aria-pressed="false"><span class="ol"><span class="k">${k}</span>${nm}${rec ? ' <span class="rec">추천</span>' : ''}</span>${pv ? `<span class="pv">${pv}</span>` : ''}<span class="on">${on}</span></button>`).join('')}</div>`;
+  q.querySelectorAll('.op').forEach((o) => o.addEventListener('click', () => { pick[id] = o.dataset.k; save(); paint(); }));
+  m.appendChild(q); lastN = n;
+});
+const dn = document.createElement('section'); dn.className = 'q';
+dn.innerHTML = `<div class="qh"><span class="qn">정함</span><span class="qt">이미 정하신 것</span></div>` + DONE.map(([n, t, x]) => `<p class="fixed"><b>${n}. ${t}</b> — ${x}</p>`).join('');
+m.appendChild(dn);
+function paint() {
+  document.querySelectorAll('.q[data-id]').forEach((q) => { const v = pick[q.dataset.id]; q.classList.toggle('done', !!v); q.querySelectorAll('.op').forEach((o) => o.setAttribute('aria-pressed', String(o.dataset.k === v))); });
+  const n = Q.filter(([id]) => pick[id]).length;
+  document.getElementById('prog').textContent = n + ' / ' + Q.length + ' 고름';
+  document.getElementById('sum').textContent = text() || '아직 고른 것이 없습니다';
+}
+const text = () => Q.filter(([id]) => pick[id]).map(([id]) => id + pick[id]).join(' ');
+document.getElementById('all').addEventListener('click', () => { Q.forEach(([id, , , ops]) => { if (!pick[id]) { const r = ops.find((o) => o[4]); if (r) pick[id] = r[0]; } }); save(); paint(); });
+document.getElementById('copy').addEventListener('click', async () => {
+  const s = '부품 결정: ' + text() + (Q.length > Q.filter(([id]) => pick[id]).length ? ' (나머지 안 고름)' : '');
+  try { await navigator.clipboard.writeText(s); document.getElementById('copy').textContent = '복사됨'; setTimeout(() => { document.getElementById('copy').textContent = '고른 것 복사'; }, 1500); } catch (e) { prompt('복사해 주세요', s); }
+});
+paint();
+</script>
+</body>
+</html>
