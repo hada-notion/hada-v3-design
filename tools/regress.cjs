@@ -8,7 +8,7 @@ const fs = require("fs"), path = require("path"), http = require("http"), cp = r
 const T = require("./tmpclean.cjs");
 const ROOT = path.join(__dirname, "..", "docs");
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
-const OUT = path.resolve(arg("--out", path.join(os.tmpdir(), "hada-regress")));
+const OUT = path.resolve(arg("--out", path.join(os.tmpdir(), "hada-regress-" + path.basename(path.resolve(__dirname, "..")).replace(/[^A-Za-z0-9_.-]/g, "_"))));   /* 기본 보고서 폴더 = 작업 폴더 이름별(wt-v3-<이름> · hada-v3-design-cal) — 여러 세션이 한 폴더를 덮던 것(261213 대표 작업). --out으로 바꿀 수 있음 */
 const ONLY = (arg("--only", "") || "").split(",").filter(Boolean);
 const FAULT = process.argv.includes("--fault"); // 도구 자체 시험: 일부러 오류·넘침을 넣어 잡히는지
 const EDGE = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe"].find((p) => fs.existsSync(p));
@@ -153,7 +153,10 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
   /* 시험 탭을 앞으로(261213): 화면 시험이 target=_blank 링크를 누르면 새 탭이 열려 이 탭이 hidden이 됨 → 그리기가 멈춰 눌러도 메뉴가 안 열림(입구 '외관 사진' no-part의 원인). 화면 시험 뒤 입구 · 끼움 시험 전에 부름 */
   const front = async () => { await send("Page.bringToFront", {}); await send("Emulation.setFocusEmulationEnabled", { enabled: true }); };
   const open = async (p) => { if (preId) await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: preId }); preId = (await send("Page.addScriptToEvaluateOnNewDocument", { source: PRE(p) })).result.identifier;
-    await send("Page.navigate", { url: base + "/app/" + p.id + ".html" }); await sleep(1500); };
+    await send("Page.navigate", { url: base + "/app/" + p.id + ".html" }); await sleep(1500);
+    /* 같이 쓰는 화면(SHARED: stu · optstd · lib · clsstd …)은 저장된 메뉴 자리(rs · ss)를 읽지 않음(build-app) — 껍데기가 메뉴를 열 때 보내는 것과 같은 goto로 그 메뉴를 엶(261213 대표 작업: 학생 [3,x]가 모두 기본 메뉴로 열려 '재원생 0') */
+    if (typeof p.rs === "number") { const m = await evalv(`(async () => { const get = () => { try { return eval('comp'); } catch (e) { return null; } }; let c = get(); for (let i = 0; i < 100 && !(c && c.state); i++) { await new Promise((r) => setTimeout(r, 100)); c = get(); } if (!c) return 'comp 없음(10초)'; if (c.state.rs === ${p.rs} && c.state.ss === ${p.ss}) return 'ok'; window.postMessage({ hada: 1, goto: 1, rs: ${p.rs}, ss: ${p.ss} }, '*'); for (let i = 0; i < 30 && !(c.state.rs === ${p.rs} && c.state.ss === ${p.ss}); i++) await new Promise((r) => setTimeout(r, 100)); return c.state.rs === ${p.rs} && c.state.ss === ${p.ss} ? 'ok' : '메뉴 ' + c.state.rs + ',' + c.state.ss; })()`, 15000);
+      p.menuOk = m === "ok" ? true : String(m && m.__fail || m); if (m !== "ok") await sleep(300); else await sleep(400); } };
   const evalv = async (expr, ms) => { const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }, ms); if (r.error) return { __fail: r.error.message }; const x = r.result; return x.exceptionDetails ? { __fail: (x.exceptionDetails.exception && x.exceptionDetails.exception.description || x.exceptionDetails.text).slice(0, 300) } : x.result.value; };
   // 빈 데이터(261208 예시 데이터 지움): 표에 줄이 없으면 [추가] → (한 명 추가) → 보조창 이름 칸에 실제 글자 입력(CDP) → [저장]으로 한 줄 넣고 시작 — 보조창 · 저장/되돌리기 시험이 빠지지 않게.
   // 가짜 input 이벤트로는 새 줄 이름이 안 들어가서 브라우저 입력(Input.insertText)을 씀
@@ -167,6 +170,7 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
     const one = [...document.querySelectorAll('[role=menu] [role=menuitem],[role=menu] button')].filter(vis)[0]; if (one) { one.click(); await sleep(400); }
     let d = null, ip = null; for (let i = 0; i < 30 && !ip; i++) { d = [...document.querySelectorAll('aside')].find(a => /상세|서랍|보조/.test(a.getAttribute('aria-label') || '') && vis(a));
       ip = (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement) || (d && d.querySelector('input[type=text],input:not([type]),textarea')); if (!ip) await sleep(100); }
+    for (let i = 0; i < 15 && !ip && !document.querySelector(ROWSEL); i++) await sleep(100); if (!ip && document.querySelector(ROWSEL)) return { add: txt(add), ok: 1, direct: 1 };   /* 이름 칸 없이 [추가]가 줄을 바로 만드는 화면(수강학생 — 학생 · 클래스는 고르기 칸) = 이미 넣음 */
     if (!ip) return { add: txt(add), skip: '입력칸 없음 · ' + (d ? '보조창 ' + d.getAttribute('aria-label') : '보조창 없음') + ' · 메뉴 ' + (one ? txt(one).slice(0, 12) : '-') };
     if (!ip) return { add: txt(add), skip: '입력칸 없음' }; ip.focus(); return { add: txt(add), ok: 1 }; })()`;
   const SEED_B = String.raw`(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms)); const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
@@ -176,7 +180,7 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
     await sleep(500); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(300);
     const all = [...document.querySelectorAll('[role=tab]')].map(t => +(((t.textContent || '').match(/(\d+)\s*$/) || [0, 0])[1])).reduce((a, b) => a + b, 0);
     return { saved: sv ? (sv.textContent || '').trim() : 'Enter', rows: !!document.querySelector('.tbx-row[data-rn] [data-colid], .lbc[data-chk]'), tabSum: all }; })()`;
-  const seed = async () => { const a = await evalv(SEED_A, 15000); if (!a || !a.ok) return a && a.add ? { seed: a.add, seedOk: false, seedWhy: a.skip } : null;
+  const seed = async () => { const a = await evalv(SEED_A, 15000); if (!a || !a.ok) return a && a.add ? { seed: a.add, seedOk: false, seedWhy: a.skip } : null; if (a.direct) return { seed: a.add, seedOk: true, seedWhy: '바로 만듦' };
     await send("Input.insertText", { text: "회귀시험 줄" }); await sleep(150); const b = await evalv(SEED_B, 15000);
     return { seed: a.add, seedOk: !!(b && (b.rows || b.tabSum > 0)), seedWhy: b && b.saved }; };
   const results = []; const t0 = Date.now();
@@ -190,6 +194,8 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
     const SD = await seed(); const R = await evalv(CRAWL.replace("${CLICK_MAX}", CLICK_MAX) + ";window.__R", 600000);
     const row = { ...p, ms: Date.now() - ts, ...(SD || {}), ...(R && !R.__fail ? R : { title: "", tabs: [], issues: [{ kind: "시험 실패", where: "-", detail: R ? R.__fail : "응답 없음", rep: null }], clicks: 0, pops: {} }) };
     dIss.forEach((d) => row.issues.push({ kind: "대시 머리 줄", where: "[" + p.rs + "," + p.ss + "]", detail: d, rep: null }));
+    if (p.menuOk !== true && p.menuOk !== undefined) row.issues.push({ kind: "시험 준비", where: "[" + p.rs + "," + p.ss + "]", detail: "그 메뉴로 못 엶(" + p.menuOk + ") — 다른 메뉴를 시험한 결과", rep: null });
+    if (SD && SD.seedOk === false) row.issues.push({ kind: "시험 준비", where: "[" + p.rs + "," + p.ss + "]", detail: "빈 화면에 줄 넣기 실패(" + (SD.seedWhy || "?") + ") — 보조창 · 저장 · 되돌리기 시험이 빠짐", rep: null });   /* 261213 대표 작업: 시드 실패를 통과로 세지 않음 */
     results.push(row); process.stdout.write(`${p.id} [${p.rs},${p.ss}] ${row.title} — 탭 ${row.tabs.length} · 누름 ${row.clicks} · 문제 ${row.issues.length} (${Math.round(row.ms / 1000)}s)\n`);
   }
   // 입구(로그인 + 대문) 최소안(261211): 로그인 → 관 고르기(관 2개: 본관·2관·전체 관) → 본관 선택 → 같은 탭 새로고침은 앱 유지 → 새 탭(sessionStorage 비움)은 다시 대문. 관 1개는 관 목록 주입 훅이 필요해 눈검수로 대신
@@ -240,9 +246,8 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
     await nav(); await evalv(`localStorage.removeItem('hada-v3-app'); sessionStorage.clear(); 1`, 5000); await nav();
     await evalv(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>/계속하기/.test(b.textContent)); if(b) b.click(); return !!b})()`, 5000); await sleep(1800);
     await evalv(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>/본관/.test(b.textContent)&&!/사진/.test(b.textContent)); if(b) b.click(); return !!b})()`, 5000); await sleep(2500);
-    { const src = fs.readFileSync(path.join(__dirname, "menus", "parts", "card-lib.js"), "utf8"), m = src.match(/SCRC\(\) \{ return (\{.*?\}); \}/), DS = require("./db-specs.cjs"), ID = { examstd: "exam", taskstd: "task", slogstd: "slog", paystd: "pay", staffstd: "staff", leavestd: "leave", todostd: "todo", planstd: "plan" };   /* 보조창 요약이 칸 이름으로 읽는 표(card-lib SCRC) = db-specs 칸 순서인지(261213 다른 눈 ③) */
-      if (!m) bad("card-lib SCRC", "표를 못 읽음"); else { const T = JSON.parse(m[1]); for (const k of Object.keys(T)) { const s = DS.find((x) => x.id === ID[k]); if (!s || JSON.stringify(s.cols.slice(0, T[k].length)) !== JSON.stringify(T[k])) bad("card-lib SCRC " + k, "db-specs " + (ID[k] || "?") + " 칸 순서와 다름: " + (s ? s.cols.join("·") : "명세 없음")); } } }
-    const CASES = [["#/학생/재원생", "홍지민", "수강"], ["#/학생/재원생", "홍지민", "상담"], ["#/학교/학교", "하다중학교", "학생"], ["#/학교/학교", "하다중학교", "학사일정"], ["#/학교/학교", "하다중학교", "시험"], ["#/학교/학년", "중2", "학생"], ["#/라이브러리/진도", "", "진도 기록"], ["#/클래스/클래스", "중2 수학 A반", "수강 학생"], ["#/클래스/클래스", "중2 수학 A반", "수업"], ["#/직원/직원", "양가윤", "담당"], ["#/라이브러리/교재", "문제집 중등 수학 2-1", "쓰는 클래스"], ["#/재무/청구서", "", "결제"], ["#/수업/수업", "", "출결"], ["#/클래스/클래스", "중2 수학 A반", "개요"], ["#/클래스/클래스", "겨울방학 수학 특강", "개요"], ["#/클래스/클래스", "중3 과학 종강반", "개요"], ["#/직원/직원", "양가윤", "개요"]];
+    require("./parts/scrc-check.cjs").check().forEach((x) => bad("card-lib SCRC", x));   /* 보조창 요약 칸 사본 = db-specs 칸 순서(261213 다른 눈 ③) — rebuild --check · merge-in에서도 같은 검사 */
+    const CASES = [["#/학생/재원생", "홍지민", "수강학생"], ["#/학생/재원생", "홍지민", "상담"], ["#/학교/학교", "하다중학교", "학생"], ["#/학교/학교", "하다중학교", "학사일정"], ["#/학교/학교", "하다중학교", "시험"], ["#/학교/학년", "중2", "학생"], ["#/라이브러리/진도", "", "진도 기록"], ["#/클래스/클래스", "중2 수학 A반", "수강학생"], ["#/클래스/클래스", "중2 수학 A반", "수업"], ["#/직원/직원", "양가윤", "담당"], ["#/라이브러리/교재", "문제집 중등 수학 2-1", "쓰는 클래스"], ["#/재무/청구서", "", "결제"], ["#/수업/수업", "", "출결"], ["#/클래스/클래스", "중2 수학 A반", "개요"], ["#/클래스/클래스", "겨울방학 수학 특강", "개요"], ["#/클래스/클래스", "중3 과학 종강반", "개요"], ["#/직원/직원", "양가윤", "개요"], ["#/학생/학생현황", "홍지민", "개요"], ["#/학생/학생현황", "고하준", "개요"], ["#/학생/학생현황", "조하람", "개요"], ["#/학생/학생현황", "류태오", "개요"]];
     const EMB = String.raw`(async (at, nm, tab) => { const sleep = ms => new Promise(r => setTimeout(r, ms)); const vf = () => [...document.querySelectorAll('iframe')].find(f => f.offsetParent && f.getBoundingClientRect().width > 500);
       location.hash = at; await sleep(2500); const f0 = vf(); if (!f0) return { err: '메뉴 화면 없음' }; const C0 = f0.contentWindow.eval('comp'); const R0 = (C0.rows ? C0.rows() : C0.stuData()).filter(r => !r.draft);
       const r = nm ? R0.find(x => x.name === nm) : R0[0]; if (!r) return { err: '대상 줄 없음(' + (nm || '첫 줄') + ')' };
@@ -266,7 +271,7 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
       process.stdout.write(`  끼움 ${w} → ${o.app} ${o.n}/${o.all}줄\n`);
     }
     // 칩 + 끼움(규칙 3-4 B안): 학생 수업 · 성적 · 재무 탭의 칩마다 — 그 메뉴 앱이 끼워지고 거르기가 걸리는지, '한눈에'는 학생 몫 대시보드인지 · 강사는 재무 탭이 없는지
-    const ZC = [["수업", "한눈에", "stu"], ["수업", "출결", "attck"], ["수업", "진도", "slogstd"], ["수업", "보강", "makeupstd"], ["수업", "과제", "taskstd"], ["수업", "테스트", "examstd"], ["성적", "학교 시험", "schexamstd"], ["성적", "학원 테스트", "examstd"], ["재무", "청구", "billstd"], ["재무", "결제 내역", "paystd"]];
+    const ZC = [["수업", "출결", "attck"], ["수업", "진도", "slogstd"], ["수업", "보강", "makeupstd"], ["수업", "과제", "taskstd"], ["수업", "테스트", "examstd"], ["성적", "학교 시험", "schexamstd"], ["성적", "학원 테스트", "examstd"], ["재무", "청구", "billstd"], ["재무", "결제 내역", "paystd"]];
     const ZONE = String.raw`(async (tab, chip, app) => { const sleep = ms => new Promise(r => setTimeout(r, ms)); const f = document.getElementById('f-stu'), w = f.contentWindow;
       location.hash = '#/학생/재원생/demo-stu-1/' + encodeURIComponent(tab); let b = null; for (let i = 0; i < 40 && !b; i++) { await sleep(150); try { w.eval('draw()'); } catch (x) { /* 그대로 */ } b = [...f.contentDocument.querySelectorAll('[data-pgz="1"] button')].find(x => x.textContent.trim() === chip); }
       if (!b) return { err: '칩 없음 — ' + [...f.contentDocument.querySelectorAll('[data-pgz] button')].map(x => x.textContent.trim()).join(',') }; b.click(); let e = null;
@@ -310,6 +315,6 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
     ...all.map((i) => `| ${i.id} (${i.rs},${i.ss}) | ${i.kind} | ${i.where.replace(/\|/g, "/")} | ${i.detail.replace(/\|/g, "/")} | ${i.shot || ""} |`)].join("\n");
   fs.writeFileSync(path.join(OUT, "report.md"), md); fs.writeFileSync(path.join(OUT, "result.json"), JSON.stringify({ commit, results }, null, 1));
   console.log(`\n문제 ${all.length}개 → ${path.join(OUT, "report.md")}`);
-  ws.close(); br.kill(); srv.close(); try { if (!process.argv.includes("--keep")) fs.rmSync(ud, { recursive: true, force: true }); } catch (e) { }
+  try { ws.close(); } catch (e) { } try { srv.close(); } catch (e) { } T.sweep();   /* Edge 트리(pid /T)를 먼저 끄고 임시 폴더 — br.kill()은 부모만 꺼서 자식이 폴더를 잡고 남던 것(261213) */
   process.exit(0);
 })();

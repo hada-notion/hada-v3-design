@@ -4,6 +4,7 @@
   "addConfirm",
   "addTip",
   "aside",
+  "baseAlt",
   "baseOnly",
   "baseTab",
   "baseView",
@@ -20,8 +21,8 @@
   "chartTab",
   "check",
   "checkOn",
-  "cols",
   "clsOf",
+  "cols",
   "condChips",
   "confirm",
   "cover",
@@ -47,6 +48,7 @@
   "noMenu",
   "noun",
   "orderCol",
+  "overview",
   "period",
   "perm",
   "print",
@@ -60,8 +62,7 @@
   "tn",
   "unit",
   "view",
-  "xcols",
-  "baseAlt"
+  "xcols"
  ],
  "addConfirm": [
   "decl",
@@ -208,8 +209,10 @@
  "hooks": [
   "GK",
   "addRow",
+  "addSub",
   "amBkKd",
   "bkOpen",
+  "bulkSub",
   "ckSet",
   "edBuild",
   "edCommit",
@@ -341,5 +344,11 @@
   "first",
   "label",
   "to"
+ ],
+ "overview": [
+  "byState",
+  "color",
+  "src",
+  "state"
  ]
 }

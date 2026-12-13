@@ -4,7 +4,7 @@
   //   보조창 = 정보 · 재원 명단(끼워 넣는 보기, 학생 > 수강학생 등록 줄). 종강하기 = 줄 메뉴(오늘로 종강일 + 공용 시간표 줄도 오늘로 끝냄, 되돌리기 가능)
   SPEC() { return this._spec || (this._spec = {
     noun: '클래스', unit: '개', tn: '클래스', noBulk: true, baseTab: '클래스 목록',
-    aside: { label: '클래스 상세 서랍', tabs: ['정보', '개요', '시간표', '수강 학생', '수업'], em: (r, c, tab) => (tab === '개요' ? this.clOvEm(r) : tab === '수강 학생' ? this.clStuEm(r) : tab === '시간표' ? this.clTtEm(r) : tab === '수업' ? this.clLessonEm(r) : null), head: (r) => ({ info: [r.subj, r.grade, r.tch].filter(Boolean) }), blocks: (r, c) => this.clBlocks(r, c) },
+    aside: { label: '클래스 상세 서랍', tabs: ['정보', '개요', '시간표', '수강학생', '수업'], em: (r, c, tab) => (tab === '개요' ? this.clOvEm(r) : tab === '수강학생' ? this.clStuEm(r) : tab === '시간표' ? this.clTtEm(r) : tab === '수업' ? this.clLessonEm(r) : null), head: (r) => ({ info: [r.subj, r.grade, r.tch].filter(Boolean) }), blocks: (r, c) => this.clBlocks(r, c) },
     view: 0,
     stChips: { vals: ['운영 중', '개강 예정', '종강'], now: ['운영 중', '개강 예정'], view: '클래스', label: '상태' },   /* R1: 상태 탭 → 칩(기본 = 지금 할 것) */
     tabs: [
@@ -225,7 +225,7 @@
     const LX = S.lx || {}, bx = (LX.bx || []).slice(); bx.push({ name: stu + ' · ' + r.name + ' · ' + Math.random().toString(36).slice(2, 6), f: { '학생': stu, '클래스': this.rowKey(r), '수강 시작일': day || '', '퇴원일': '', enrollment_slots: slots || [] } });
     try { localStorage.setItem('hada-v3-enr', JSON.stringify({ lx: Object.assign({}, LX, { bx }) })); } catch (e) { return { ok: 0, fail: ['저장하지 못했습니다'] }; }
     this.setState({ enrRev: (this.state.enrRev || 0) + 1 }); this.flash(stu + ' · ' + (day ? '수강등록했습니다' : '대기로 저장했습니다')); return { ok: 1, fail: [] }; }
-  // 보조창 '수강 학생' = 이 클래스를 지금 다니는 학생(수강 중) — 공용 학생 목록 부품(stuListEm)에 이름만 넘김. 등록 줄 자체는 클래스 › 수강학생
+  // 보조창 '수강학생' = 이 클래스를 지금 다니는 학생(수강 중) — 공용 학생 목록 부품(stuListEm)에 이름만 넘김. 등록 줄 자체는 클래스 › 수강학생
   // 보조창 '시간표' 탭 = 이 클래스의 시간표 줄(요일 · 시작 · 끝 · 강의실)을 바로 더하고 지우고 고침(공용 반복 행 편집 em.edit) — 저장은 공용 시간표 hada-v3-tt(수업 > 시간표와 같은 줄). 끝난 줄은 그대로 둠
   clRooms() { try { const L = JSON.parse(localStorage.getItem('hada-v3-room') || '[]'); return (Array.isArray(L) ? L : []).filter((x) => x.on !== false).map((x) => x.name); } catch (e) { return []; } }
   clTtLines(k0) { const T = this.today(); return this.ttL().filter((x) => x.cls === k0 && (!x.to || String(x.to).replace(/\./g, '-') >= T)); }
@@ -255,7 +255,7 @@
     const enr = (r) => this.enrAll().filter((x) => x.cls === r.name).map((x) => ({ name: x.stu, 상태: this.enrState(x.s, x.e, x.pz), 시작: x.s, 종료: x.e }));
     const mon = (a, b) => { const p = (s) => String(s || '').replace(/[./]/g, '-').split('-').map(Number); const A = p(a), B = p(b || T); return A[0] && B[0] ? Math.max(0, (B[0] - A[0]) * 12 + B[1] - A[1]) : 0; };
     const src = (r) => ({
-      oEnr: { t: '수강 학생', unit: '명', cols: [{ n: '학생', k: 'text', get: (x) => x.name }, { n: '상태', k: 'opt', get: (x) => x.상태 }, { n: '시작', k: 'date', get: (x) => x.시작 }, { n: '종료', k: 'date', get: (x) => x.종료 }], rows: () => enr(r), line: { t: '{학생}', s: '{시작} ~ {종료}', b: '{상태}' }, go: go('#/클래스/수강학생', r.name) },
+      oEnr: { t: '수강학생', unit: '명', cols: [{ n: '학생', k: 'text', get: (x) => x.name }, { n: '상태', k: 'opt', get: (x) => x.상태 }, { n: '시작', k: 'date', get: (x) => x.시작 }, { n: '종료', k: 'date', get: (x) => x.종료 }], rows: () => enr(r), line: { t: '{학생}', s: '{시작} ~ {종료}', b: '{상태}' }, go: go('#/클래스/수강학생', r.name) },
       oLs: { t: '수업', unit: '회', cols: [{ n: '날짜', k: 'date', get: (x) => x.d }, { n: '시간', k: 'text', get: (x) => x.tm }, { n: '강사', k: 'text', get: (x) => x.who }], rows: () => this.lsRows((x) => x.sb === r.name, 0, 6), line: { t: '{날짜} {시간}', s: '{강사}' }, go: go('#/수업/수업', r.name) },
       oTt: { t: '시간표', unit: '줄', cols: [{ n: '요일', k: 'text', get: (x) => x.day }, { n: '시간', k: 'text', get: (x) => x.s + '–' + x.e }], rows: () => this.ttRows((x) => this.clsNm(x.cls) === r.name), line: { t: '{요일}', s: '{시간}' }, go: go('#/클래스/시간표', r.name) },
       oTask: { t: '과제', unit: '건', cols: [{ n: '교재', k: 'text', get: (x) => x['교재'] }, { n: '마감일', k: 'date', get: (x) => x['마감일'] }, { n: '제출', k: 'text', get: (x) => x['제출'] }], rows: () => this.scrRows('taskstd').filter((x) => x['클래스'] === r.name), line: { t: '{교재}', s: '마감 {마감일}', b: '{제출}' }, go: go('#/수업/과제', r.name) },
@@ -264,7 +264,7 @@
     return { state: (r) => r.status, src,
       color: { '운영 중': ['#DDF1E3', '#1E6B3A'], '개강 예정': ['#E1EAFB', '#2349A3'], '종강': ['#EFEEEB', '#6B6962'] },
       byState: {
-        '운영 중': { head: (r) => { const n = enr(r).filter((x) => x.상태 === N.on).length, cap = Number(r.cap) || 0; return { date: '개강 ' + dt(r.sd) + ' · ' + (mon(r.sd) + 1) + '개월째', next: '담당 ' + (r.tch || '없음') + ' · 재원 ' + n + (cap ? ' / 정원 ' + cap : '') + '명', warn: !r.tch ? '담당 강사 없음' : cap && n > cap ? '정원 초과' : '', acts: [{ t: '수강 학생', go: go('#/클래스/수강학생', r.name) }, { t: '수업', go: go('#/수업/수업', r.name) }] }; },
+        '운영 중': { head: (r) => { const n = enr(r).filter((x) => x.상태 === N.on).length, cap = Number(r.cap) || 0; return { date: '개강 ' + dt(r.sd) + ' · ' + (mon(r.sd) + 1) + '개월째', next: '담당 ' + (r.tch || '없음') + ' · 재원 ' + n + (cap ? ' / 정원 ' + cap : '') + '명', warn: !r.tch ? '담당 강사 없음' : cap && n > cap ? '정원 초과' : '', acts: [{ t: '수강학생', go: go('#/클래스/수강학생', r.name) }, { t: '수업', go: go('#/수업/수업', r.name) }] }; },
           kpi: (r) => [{ t: '수강 중', u: '명', ink: '#1E6B3A', now: cnt('oEnr', { 상태: N.on }), sub: '정원 ' + (Number(r.cap) || 0) + '명' }, { t: '이번 주 수업', u: '회', now: cnt('oLs') }, { t: '과제', u: '건', now: cnt('oTask') }, { t: '테스트 평균', u: '점', now: { src: 'oExam', agg: 'avg', col: '평균', round: 1 } }],
           cards: [L('o-ls', '이번 주 수업', 'oLs', 2, '이번 주 수업이 없습니다'), L('o-enr', '수강 중 학생', 'oEnr', 1, '수강 중인 학생이 없습니다'), L('o-task', '과제', 'oTask', 1, '과제가 없습니다'), L('o-exam', '테스트', 'oExam', 2, '테스트가 없습니다')].map((c) => (c.id === 'o-enr' ? Object.assign(c, { where: { 상태: N.on } }) : c)) },
         '개강 예정': { head: (r) => { const d = dd(r.sd); return { date: '개강 ' + (d == null ? '' : 'D-' + d + ' · ') + dt(r.sd), next: '모인 인원 ' + enr(r).filter((x) => x.상태 !== N.end).length + (Number(r.cap) ? ' / 정원 ' + r.cap : '') + '명 · 시간표 ' + this.ttRows((x) => this.clsNm(x.cls) === r.name).length + '줄', acts: [{ t: '시간표', go: go('#/클래스/시간표', r.name) }, { t: '수강 등록', go: go('#/클래스/수강학생', r.name) }] }; },
@@ -280,9 +280,9 @@
       { t: '수업', at: '#/수업/수업', f: ['클래스', '이다', nm], rows: () => this.lsRows((x) => x.sb === nm, 0, 6), line: (x) => ({ t: x.d.slice(5).replace('-', '/') + '(' + x.dw + ') ' + x.tm, s: [x.who, x.room].filter(Boolean).join(' · '), b: x.skip ? '휴강' : '' }), none: '이번 주 수업이 없습니다', note: '오늘부터 7일입니다(수업 메뉴와 같은 원천). 지난 수업 · 출석은 [확대]에서 봅니다.' },   /* 다른 눈 ② — 페이지와 같은 기록(날짜별 수업) */
       { t: '과제', at: '#/수업/과제', f: ['클래스', '이다', nm], rows: () => this.scrRows('taskstd').filter((x) => x['클래스'] === nm).sort((a, b) => String(b['마감일']).localeCompare(String(a['마감일']))), line: (x) => Object.assign({ t: x.name, s: '마감 ' + (x['마감일'] || '—') + (x['제출'] ? ' · 제출 ' + x['제출'] : '') }, B(x.status)), none: '이 클래스 과제가 없습니다' },
       { t: '테스트', at: '#/수업/테스트', f: ['대상 클래스', '이다', nm], rows: () => this.scrRows('examstd').filter((x) => x['대상 클래스'] === nm).sort((a, b) => String(b['날짜']).localeCompare(String(a['날짜']))), line: (x) => Object.assign({ t: x.name, s: [x['날짜'], x['평균'] ? '평균 ' + x['평균'] + '점' : ''].filter(Boolean).join(' · ') }, B(x.status)), none: '이 클래스 테스트가 없습니다' },
-      { t: '진도', at: '#/라이브러리/진도', f: ['클래스', '이다', nm], unit: '권', rows: () => this.scrAdd('prog').filter((x) => x.name === nm), line: (x) => ({ t: x.book || '교재', s: x.unit || x.status || '' }), none: '이 클래스 진도가 없습니다' }]); }
+      { t: '진도', at: '#/라이브러리/진도', f: ['클래스', '이다', nm], unit: '권', rows: () => this.scrLxRows('prog').filter((x) => x.name === nm), line: (x) => ({ t: x.book || '교재', s: x.unit || x.status || '' }), none: '이 클래스 진도가 없습니다' }]); }
   clStuEm(r) { const pk = this.rowKey(r), names = this.clEnr().filter((e) => e.cls === pk && this.enrOnNow(e.s, e.e, e.pz)).map((e) => e.stu);
-    return Object.assign(this.stuListEm({ id: 'clstu', pk, names, t: '수강 학생', none: '지금 이 클래스를 다니는 학생이 없습니다 (등록은 클래스 › 수강학생에서)' }), { menu: { at: '#/클래스/수강학생', f: ['클래스', '이다', r.name] } }); }   /* 개별 페이지 = 수강학생 메뉴를 이 클래스로(규칙 3-3) */
+    return Object.assign(this.stuListEm({ id: 'clstu', pk, names, t: '수강학생', none: '지금 이 클래스를 다니는 학생이 없습니다 (등록은 클래스 › 수강학생에서)' }), { menu: { at: '#/클래스/수강학생', f: ['클래스', '이다', r.name] } }); }   /* 개별 페이지 = 수강학생 메뉴를 이 클래스로(규칙 3-3) */
   // ── 서버 모드(읽기 전용, 입구 ?srv=1 로그인): 줄을 서버 보기 '클래스목록'(이름 · 관 · 교습과목 · 수강료 · 운영상태)에서 읽어 표에 보임(tools/srv-rows.js). 학년 · 정원 · 담당 · 개강 · 종강은 서버 보기에 아직 없어 비어 있음, 상태는 서버 계산(운영상태). 시간표 · 재원 칸은 서버 연결 다음 판. 추가 · 수정은 막음 ──
   srvSlice() { return '클래스목록'; }
   srvWatch() { return /^(classes|timetables|enrollments)/; }

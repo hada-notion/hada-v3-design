@@ -563,7 +563,7 @@ class Component extends DCLogic {
       v.bellList = readAll ? [] : BL.map((n, i) => ({ ...n, i })).filter(n => !gone.includes(n.i) && !(this.envGet && n.kind && this.envGet('nt:' + n.kind) === false)).map(n => ({ ...n, pick: () => { this.setState({ ngone: gone.concat(n.i) }); this.flash('알림 읽음'); } }));
       v.bellEmpty = v.bellList.length === 0;
       v.bellRead = () => this.setState({ nread: true });
-    v.exOn = !!this.state.ex; v.exText = (this.state.ex || '') + ' 눌림';
+    v.exOn = !!this.state.ex; { const ex = this.state.ex || ''; v.exText = /다$/.test(ex) ? ex : ex + ' 눌림'; } v.exB = v.barOn ? 84 : 24;   /* 알림 자리 · 글 = 틀 공통 기본값 하나(261213 대표 작업: Full · Manual · 설정이 비어 위 가운데에 뜨고 '…했습니다 눌림'이 붙던 것) — 표 화면은 core/06 renderVals가 같은 값으로 다시 씀 */
     { const d = this.state.draft || ''; const ln = d.split('\n').reduce((a, x) => a + Math.max(1, Math.ceil(x.length / 22)), 0); const k = Math.min(5, Math.max(1, ln)); v.taH = 20 + 21 * k + 3; v.keyDraft = (e) => { if (e && e.key === 'Enter' && !e.shiftKey) { if (e.preventDefault) e.preventDefault(); v.send(); } }; }
     { // 채팅 '이 화면' = 보조창에 연 줄의 스레드, 연 줄이 없으면 지금 메뉴의 스레드(화면검사 묶음 바, 대표 261208)
       // 아이콘 = 지금 메뉴 아이콘(타이틀과 같음), 경로 = 큰 메뉴 › 메뉴 (A2: 메뉴 묶음을 학생 · 일정 아이콘으로 바꾸던 표를 없앰)
@@ -1381,7 +1381,12 @@ const fromIds=(ids, o)=>{ if(ids.dt!=null){ o.dtabL=ids.dt; }   /* 탭 이름 �
     if(ids.ck!=null){ const i=L.findIndex(l=>LKEY(l)===ids.ck); if(i<0) return null; o.clsSel=i; }
     if(ids.lk!=null||ids.sk!=null){ if(ids.lk==null||ids.sk==null) return null; const li=L.findIndex(l=>LKEY(l)===ids.lk), si=li<0?-1:(L[li].who||[]).findIndex(w=>w[0]===ids.sk); if(si<0) return null; o.sel=[li,si]; } }
   return o; };
-const locOf=()=>{ const st=comp.state; return toIds(st, LOC.filter(k=>st[k]!==undefined&&(k!=='sel'||Array.isArray(st[k]))&&(JSON.stringify(st[k])!==JSON.stringify(BASE[k])||(k==='row'&&st.pg===true&&typeof comp.rowKey==='function')))).join('&'); };   /* 개별 페이지(pg)는 첫 줄(row 0)도 열쇠를 주소에 둠 — 처음 상태와 같다고 빼면 열쇠가 주소에서 사라져 다시 열 때 다른 줄이 열림(대표 261212 수강) */
+const locOf=()=>{ const st=comp.state; let ks=LOC.filter(k=>st[k]!==undefined&&(k!=='sel'||Array.isArray(st[k]))&&(JSON.stringify(st[k])!==JSON.stringify(BASE[k])||(k==='row'&&st.pg===true&&typeof comp.rowKey==='function')));
+  /* 보조창 열림은 주소 키 하나로(261213 대표 작업: 닫을 때 aside=false ↔ none=false ↔ pg=false가 섞여 나옴): 닫힘 = aside=false 하나(처음부터 닫힌 화면이면 아무것도), 열림 = 줄 열쇠(id) · 개별 페이지면 pg=true. none · pg=false는 쓰지 않음(읽을 때 locParse가 채움) */
+  if('aside' in BASE||'none' in BASE){ const closed=st.aside===false||st.none===true, bClosed=BASE.aside===false||BASE.none===true;
+    ks=ks.filter(k=>k!=='none'&&(k!=='pg'||(st.pg===true&&!closed)));
+    if(closed){ ks=ks.filter(k=>k!=='aside'&&k!=='row'&&k!=='dtab'); if(!bClosed&&'aside' in BASE) ks.push('aside'); } else if(st.aside!==undefined&&ks.indexOf('row')>=0) ks=ks.filter(k=>k!=='aside'); }
+  return toIds(st, ks).join('&'); };   /* 개별 페이지(pg)는 첫 줄(row 0)도 열쇠를 주소에 둠 — 처음 상태와 같다고 빼면 열쇠가 주소에서 사라져 다시 열 때 다른 줄이 열림(대표 261212 수강) */
 /* 주소 값 읽기: 모르는 키·꼴이 다른 값이면 null(→ 첫 화면) */
 const locParse=(q)=>{ const o={}, ids={}; try{ for(const p of String(q||'').split('&').filter(Boolean)){ const i=p.indexOf('='), k=i<0?p:p.slice(0,i);
     if(IDK.indexOf(k)>=0){ const r=decodeURIComponent(i<0?'':p.slice(i+1)); if(!r||r.length>200||k in ids) return null; ids[k]=r; continue; }
@@ -1393,7 +1398,9 @@ const locParse=(q)=>{ const o={}, ids={}; try{ for(const p of String(q||'').spli
     if(Array.isArray(b)!==Array.isArray(v)&&b!=null&&v!=null) return null;
     if(typeof v==='string'&&!/^[A-Za-z0-9_가-힣 .-]{1,40}$/.test(v)) return null;
     if(typeof v==='number'&&(!Number.isInteger(v)||(v<0&&k!=='a'&&k!=='dayOff'))) return null;
-    o[k]=v; } return fromIds(ids, o); }catch(e){ return null; } };
+    o[k]=v; } const r=fromIds(ids, o);
+  if(r&&typeof r.row==='number'&&r.aside!==false){ if('none' in BASE) r.none=false; if('aside' in BASE) r.aside=true; }   /* 줄 열쇠가 있고 닫힘 표시가 없으면 = 그 줄 보조창 열림(locOf가 none · aside를 안 씀) */
+  return r; }catch(e){ return null; } };
 /* 적용 전 확인: 없는 줄(표 엔진 데이터 수)·없는 탭(학생 표 탭 줄 수)·그 값으로 그리면 오류 → false */
 const locOk=(q, nx)=>{ if(!q) return false; try{
   if(typeof q.row==='number'){ const R=rowsOf(); if(R&&q.row>=R.length) return false; }
@@ -1505,7 +1512,8 @@ window.addEventListener('message',e=>{ const d=e.data; if(!d||!d.hada||d.from) r
   if('act' in d){ active=!!d.act; if(active){ lastAt=null; mark(); } }
   if('setCur' in d) comp.setState('f_cur' in comp.state ? {f_cur:d.setCur, f_open:false} : {cur:d.setCur, open:false});   // 관 칸: 틀 공용 화면은 f_cur, 학생 표 계열은 cur
   if(d.goto){ let o={}; if(typeof d.loc==='string'){ const q=locParse(d.loc); if(!q){ send({bad:1}); return; } LOC.forEach(k=>{ o[k]=k in BASE?JSON.parse(JSON.stringify(BASE[k])):undefined; }); Object.assign(o,q); }   /* 주소로 오면 '어디'는 주소 값만으로(저장값 무시) */
-    const nx=Object.assign({}, d.sync||{}, o, {rs:d.rs, ss:d.ss});
+    const rs0={}; if(typeof d.loc!=='string'&&lastKey&&lastKey!==d.rs+','+d.ss) LOC.forEach(k=>{ rs0[k]=k in BASE?JSON.parse(JSON.stringify(BASE[k])):undefined; });   /* 같은 화면 파일이 다른 메뉴로 넘어가면(클래스 → 수강학생) 앞 메뉴의 탭 · 줄 · 보조창 · 페이지를 처음 값으로 — 경로에 앞 화면 탭 이름이 잠깐 남고 주소에 앞 줄 id가 붙던 것(261213 대표 작업) */
+    const nx=Object.assign({}, rs0, d.sync||{}, o, {rs:d.rs, ss:d.ss});
     { const g=[["시작하기",["학원정보","색 설정","옵션","학교","직원","라이브러리","클래스","시간표","학생"]],["홈",["오늘 수업","학원 현황","캘린더","관 현황"]],["운영",["공지사항","운영일정","할 일","기록장","자료","법정 서류"]],["학생",["학생 추가","신규문의","재원생","퇴원생","학생현황","상담"]],["학교",["학교","학년","학사일정","시험성적"]],["라이브러리",["교재","프로그램","커리큘럼","진도","교과서","자료"]],["클래스",["클래스","수강학생","시간표","시즌","강의실"]],["수업",["수업","출결","보강","학습기록","과제","루틴","테스트"]],["보고안내",["학습계획","가정통신문","학습보고서","수료보고서","발송 기록"]],["재무",["수강료","청구서","결제","비용","손익"]],["직원",["직원","휴가","근무일정"]],["설정",["학원정보","환경 설정","권한","메뉴","옵션","알림톡","연동","DB 관리","휴지통","매뉴얼"]]][d.rs]; if(g&&g[0]==='시작하기'&&!(typeof d.loc==='string'&&/(^|&)stab=/.test(d.loc))) nx.stab=0; }   /* 시작하기 칸이 실제 화면으로 열릴 때: 현황·대시보드 탭은 숨겨져(대표 261212) 항상 첫 탭 — 앞 화면의 탭이 새지 않게 */
     if(typeof d.loc==='string'&&!locOk(locParse(d.loc), nx)){ send({bad:1}); return; }   /* 그려 보고 안 되면 적용하지 않음(저장값도 안 바뀜) */
     lastKey=d.rs+','+d.ss; lastAt=null; if(typeof d.loc==='string') chk=locParse(d.loc); comp.setState(nx);

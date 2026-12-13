@@ -8,7 +8,7 @@ const R = path.join(__dirname, '..'), SRC = 'tools/menus/parts/val-lib.js';
 const VL = fs.readFileSync(path.join(R, SRC), 'utf8'), a = VL.indexOf('  /* [학생상태]'), b = VL.indexOf('  // [학생상태] 끝');
 if (a < 0 || b < a) { console.log('✗ ' + SRC + ' 에 [학생상태] 묶음이 없음'); process.exit(1); }
 const pick = (file, names) => { const s = fs.readFileSync(path.join(R, file), 'utf8').split('\n'); return names.map((nm) => { const i = s.findIndex((l) => l.startsWith('  ' + nm + '(')); if (i < 0) { console.log('✗ ' + file + ' 에 ' + nm + ' 없음'); process.exit(1); } let j = i, t = s[i]; while (!/\}\s*(\/\*.*\*\/)?\s*$/.test(t) || (t.match(/\{/g) || []).length !== (t.match(/\}/g) || []).length) { j++; t += '\n' + s[j]; } return t; }).join('\n'); };   /* 다른 부품 메서드(한 줄 또는 괄호가 맞을 때까지) 떼어 오기 */
-const CAL = pick('tools/menus/parts/cal-lib.js', ['calLx', 'calLxRows']), CARD = pick('tools/menus/parts/card-lib.js', ['enrLx', 'enrAll']);
+const CAL = pick('tools/menus/parts/cal-lib.js', ['calLx', 'calLxRows']), CARD = pick('tools/menus/parts/card-lib.js', ['enrLx', 'enrAll', 'scrLxRows']);
 let C; try { C = eval('(class{ today(){return "2026-12-13"} ' + VL.slice(a, b) + '\n' + CAL + '\n' + CARD + '})'); } catch (e) { console.log('✗ [학생상태] 묶음을 읽지 못함: ' + e.message); process.exit(1); }
 const o = new C(); let bad = 0, n = 0;
 const eq = (name, got, want) => { n++; if (got !== want) { bad++; console.log('✗ ' + name + ' → ' + got + ' (서버 식: ' + want + ')'); } };

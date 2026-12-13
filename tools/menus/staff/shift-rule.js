@@ -4,10 +4,12 @@
   shLS(k) { try { return typeof localStorage !== 'undefined' ? localStorage.getItem(k) : null; } catch (e) { return null; } }
   shL() { let o = null; try { o = JSON.parse(this.shLS('hada-v3-shift') || 'null'); } catch (e) {} return o && o.v === 1 && Array.isArray(o.L) ? o.L.map((x) => Object.assign({}, x)) : []; }
   shSave(L) { try { localStorage.setItem('hada-v3-shift', JSON.stringify({ v: 1, L })); } catch (e) {} if (typeof window !== 'undefined' && window.dispatchEvent) { try { window.dispatchEvent(new Event('hada-shift')); } catch (e) {} } }
-  // 휴가 일수 판정 하나(서버 판 39 leave_requests 일수와 같은 기준): 반차 = 0.5 · 그 밖 = 시작일~끝일 중 그 직원 근무 요일인 날 수(근무 줄의 적용 기간 안 · 그 직원 근무 줄이 하나도 없으면 월~금). 휴가 화면 일수 칸 · 대시보드가 이 값만 씀
-  lvDays(who, kind, s, e) { if (/반차/.test(String(kind || ''))) return 0.5; const p = (t) => { const m = /(\d{4})\D+(\d{1,2})\D+(\d{1,2})/.exec(String(t || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }, k = (d) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(), pk = (t) => { const d = p(t); return d ? k(d) : null; };
-    const a = p(s), b = p(e) || a; if (!a || b < a) return 0; const L = this.shL().filter((x) => x && x.who === who && x.day), DW = '일월화수목금토'; let n = 0;
-    for (let d = new Date(a), i = 0; d <= b && i < 400; d.setDate(d.getDate() + 1), i++) { const w = DW[d.getDay()], q = k(d); if (L.length ? L.some((x) => x.day === w && (!pk(x.from) || pk(x.from) <= q) && (!pk(x.to) || q <= pk(x.to))) : '월화수목금'.includes(w)) n++; }
+  // 휴가 일수 판정 하나(서버 판 39 leave_requests 일수 — 창구 문서 558행 그대로): 반차(휴가 종류의 기본 단위 = 반차) = 0.5 · 그 밖 = 시작일~끝일 중 그 직원 출근 요일인 날 수(요일이 비면 월~금). 출근 요일 = 그 직원 근무일정 줄의 요일 모음(적용 기간은 보지 않음 — 서버는 직원 출근 요일만 봄). 휴가 화면 일수 칸 · 대시보드가 이 값만 씀
+  lvHalf(kind) { const k = String(kind || ''); let L = null; try { const o = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-opt')) || 'null'); L = o && o.opt && o.opt['휴가 종류']; } catch (e) { L = null; }
+    const x = Array.isArray(L) ? L.find((y) => y && String(y.n) === k) : null; if (x && x.x && x.x['기본 단위']) return x.x['기본 단위'] === '반차'; return k === '반차'; }   /* 기본 단위 = 공용 옵션 저장 hada-v3-opt.opt['휴가 종류'][].x['기본 단위'](설정 826d2e2ae) — 저장이 없으면(옵션 화면을 아직 안 엶) 처음 값: 반차만 반차 단위 */
+  lvDays(who, kind, s, e) { if (this.lvHalf(kind)) return 0.5; const p = (t) => { const m = /(\d{4})\D+(\d{1,2})\D+(\d{1,2})/.exec(String(t || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+    const a = p(s), b = p(e) || a; if (!a || b < a) return 0; const DW = '일월화수목금토', W = new Set(this.shL().filter((x) => x && x.who === who && x.day).map((x) => String(x.day).slice(0, 1))), on = W.size ? W : new Set('월화수목금'.split('')); let n = 0;
+    for (let d = new Date(a), i = 0; d <= b && i < 400; d.setDate(d.getDate() + 1), i++) if (on.has(DW[d.getDay()])) n++;
     return n; }
   shRuleT(t) { const a = String(t || '').trim().split(':'); return a.length > 1 && a[0] !== '' ? String(+a[0]).padStart(2, '0') + ':' + String(a[1]).slice(0, 2).padStart(2, '0') : ''; }
   shRuleD(v) { const t = String(v || '').trim(); return t === '-' || t === '—' ? '' : t.split('.').join('-'); }

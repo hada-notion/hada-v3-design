@@ -110,7 +110,6 @@
       ln.push({ t: R.cls.length ? R.cls.length + '개 반에 배정 — 그 반 수강생마다 진도가 \'다음\'으로 생성됩니다' : '반 배정은 건너뛰었습니다 — 나중에 클래스의 교재 칸에서 정합니다', dot: R.cls.length ? '#2E9E57' : '#C9A21A' });
       return { title: '등록했습니다', lines: { t: '이 등록이 일으킨 것', list: ln }, warn: R.cls.length ? '수업 첫날 진도를 \'진행 중\'으로 바꿔야 교재비가 청구에 붙습니다(진도 › 다음 줄 → 진행 중으로 시작)' : '', btns: [
         { t: '닫기', tone: 'plain', go: () => ctl.close() },
-        { t: '학부모에게 알리기', tone: 'plain', off: '가정통신문 작성창 연결 전 — 보고안내 세션과 함께 만듭니다', go: () => { } },
         { t: '교재 보기', tone: R.cls.length ? 'plain' : 'primary', go: () => this.libWzOpen(R.nid) }].concat(R.cls.length ? [{ t: '진도 보기', go: () => { ctl.close(); if (typeof window !== 'undefined' && window.hadaGo) window.hadaGo('prog', 5, 3); else ctl.flash('라이브러리 › 진도에서 봅니다'); } }] : []) }; }
     if (!W.step) { const q = String(W.q || '').trim(), k = q.toLowerCase().replace(/-/g, ''), hits = [];
       if (W.ran && q) { D.filter((b) => String(b.name).toLowerCase().indexOf(k) >= 0 || String(b.subject || '').toLowerCase().indexOf(k) >= 0 || (b.isbn && b.isbn === k)).slice(0, 30).forEach((b) => hits.push({ t: b.name, s: [b.subject, b.grade, b.pub].filter(Boolean).join(' · '), b: b.status === '보관' ? '보관 중' : '이미 있습니다', tone: 'gray', pick: () => { if (b.nid && b.status !== '보관') this.libWzOpen(b.nid); else ctl.flash(b.status === '보관' ? '보관 탭에 있습니다 — 줄 메뉴에서 사용 중으로 되돌리세요' : '라이브러리에서 이 교재를 찾으세요'); } }));

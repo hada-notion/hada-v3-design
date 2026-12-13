@@ -32,5 +32,5 @@ module.exports = {
     { out: "LeaveStd", gen: "build-std", args: ["leave"], after: "TaskStd" },
   ],
   // build-std 덧붙임(휴가는 없음). 있으면: extra: { leave: { files: ["../menus/staff/leave-extra.js"] } }
-  extra: { staff: { wrap: true, files: ["../srv-rows.js", "../menus/staff/shift-rule.js", "../menus/staff/staff-extra.js"], src: false }, leave: { wrap: true, files: ["../menus/staff/leave-mirror.js", "../menus/staff/shift-rule.js", "../menus/staff/leave-extra.js"] }, shift: { files: ["../menus/staff/shift-rule.js", "../menus/staff/shift-extra.js"] } },   // 직원 덧붙임(서버 모드 읽기)
+  extra: { staff: { wrap: true, files: ["../srv-rows.js", "../menus/staff/shift-rule.js", "../menus/staff/staff-extra.js"], src: false }, leave: { wrap: true, files: ["../leave-lib.js", "../menus/staff/shift-rule.js", "../menus/staff/leave-extra.js"] }, shift: { files: ["../menus/staff/shift-rule.js", "../menus/staff/shift-extra.js"] } },   // 직원 덧붙임(서버 모드 읽기)
 };

@@ -11,7 +11,7 @@
  "domain": "plain",
  "wrap": true,
  "extras": [
-  "menus/staff/leave-mirror.js",
+  "leave-lib.js",
   "menus/staff/shift-rule.js",
   "menus/staff/leave-extra.js"
  ]

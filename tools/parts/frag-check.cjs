@@ -6,8 +6,7 @@
 const fs = require("fs"), path = require("path"), T = path.join(__dirname, ".."), rel = (f) => path.relative(T, f).replace(/\\/g, "/");
 // 알려진 안 붙은 조각: 경로 → 까닭 · 맡은 곳. 정리되면 지울 것(붙으면 '지워도 됨'으로 알림)
 const KNOWN = {
-  "srv-staff.js": "옛 직원 화면(gen-db) 서버 모드 — stuData · AT · AX · edCommit 등 옛 엔진 메서드라 그대로 못 붙임. 직원 표는 261210 staff-extra.js(읽기만)로 옮김. 판 61 · 68 근무 시각 읽기(직원근무시각)는 이 파일에만 있어 화면에 없음 → 직원 서버 쪽이 staff-extra로 옮기고 이 파일 휴지통(261213 기본틀 찾음)",
-};
+};   /* 261213 비어 있음 — srv-staff.js는 직원 a90a0aa5b에서 지움 */
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? (/^(node_modules|\.)/.test(e.name) ? [] : walk(path.join(d, e.name))) : [path.join(d, e.name)]);
 const all = walk(T), bad = [];
 // ①

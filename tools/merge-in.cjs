@@ -203,7 +203,7 @@ console.log("검사: " + pcl);
 const sl = node(R, ["tools/slots-check.cjs"]);   // 보조창 슬롯(pv · btns · send) 명세 형식 · 쓰는 곳 표 대조
 if (sl.status !== 0) fail("slots-check 걸림: " + (sl.stdout || "").split("\n").filter((x) => /✗|^\s{6}/.test(x)).slice(0, 6).join(" | "), true);
 console.log("검사: " + lastLine(sl));
-for (const [nm, f] of [["엔진 이름표", "tools/engine-api-check.cjs"], ["메서드 겹침", "tools/dup-methods-check.cjs"], ["뽑은 조각 같음", "tools/extract-same-check.cjs"], ["부품 생성기 ↔ 산출물", "tools/parts/gen-p-check.cjs"], ["받침 계산 사본", "tools/josa-copy-check.cjs"], ["학생 상태 판정 = 서버 식", "tools/stu-state-check.cjs"], ["조립 조각 빠짐", "tools/parts/frag-check.cjs"]]) {   /* 261213 대표 작업: 이름표 · 같은 이름 메서드 · 뽑은 부품 조각 · 생성기만 고치고 C-P* 산출물을 안 만든 판 · 선언했는데 조립 안 된 조각 — 걸리면 병합 멈춤 */
+for (const [nm, f] of [["엔진 이름표", "tools/engine-api-check.cjs"], ["메서드 겹침", "tools/dup-methods-check.cjs"], ["뽑은 조각 같음", "tools/extract-same-check.cjs"], ["부품 생성기 ↔ 산출물", "tools/parts/gen-p-check.cjs"], ["받침 계산 사본", "tools/josa-copy-check.cjs"], ["학생 상태 판정 = 서버 식", "tools/stu-state-check.cjs"], ["조립 조각 빠짐", "tools/parts/frag-check.cjs"], ["요약 칸 사본 = 명세", "tools/parts/scrc-check.cjs"]]) {   /* 261213 대표 작업: 이름표 · 같은 이름 메서드 · 뽑은 부품 조각 · 생성기만 고치고 C-P* 산출물을 안 만든 판 · 선언했는데 조립 안 된 조각 — 걸리면 병합 멈춤 */
   if (!fs.existsSync(path.join(R, f))) fail(nm + " 검사 파일 없음: " + f + " (지우거나 옮겼으면 merge-in 검사 목록도 같이)", true); const r = node(R, [f]);   /* 없으면 조용히 넘기지 않음(대표 작업 261213 ⑤) */
   if (r.status !== 0) fail(nm + " 걸림: " + ((r.stderr || "") + (r.stdout || "")).split("\n").filter((x) => /✗/.test(x)).slice(0, 4).join(" | "), true);
   console.log("검사: " + lastLine(r)); }

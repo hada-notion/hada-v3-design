@@ -25,7 +25,7 @@
   // ── 직원 대시보드(기획서 10-직원 1-1 · 대표 261211): 탭 = 대시보드 · 직원(표, 상태는 칩). 원천 staff = 표 줄 + 오늘 근무 · 휴가 판정, leaveNow = 승인 휴가(저장 hada-v3-leave, 휴가 화면이 남김) ──
   //   주간 근무표 카드는 공용 캘린더 '직원 × 요일 근무표'가 생기기 전까지 임시 목록(근무 요일 · 시각 글). 범위 scope는 쓰지 않음(직원 대시보드는 원장 · 실장 몫, 강사는 권한 쪽에서 메뉴 자체가 막힘)
   stDays() { return '일월화수목금토'; }
-  stLv() { try { const R = this.calLxRows('leavestd'); if (R.length) return R.map((a) => ({ who: a.c0, kind: a.c1, s: a.c2, e: a.c3, st: a.status })); } catch (e) {} try { return (JSON.parse(localStorage.getItem('hada-v3-leave') || '{}').L || []); } catch (e) { return []; } }   /* 휴가 화면 저장(leavestd 줄)을 먼저, 없으면 휴가 화면이 남긴 거울 */
+  stLv() { return this.calLeaveL ? this.calLeaveL().map((x) => Object.assign({ st: '승인' }, x)) : []; }   /* 승인된 휴가 = 캘린더 calLeaveL 하나(휴가 화면 저장, mv → ed → 원래) — 미러 hada-v3-leave 안 씀 */
   stOnLeave(who, d) { const dd = (x) => { const m = String(x || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3]).getTime() : null; }, t = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
     return this.stLv().find((x) => x.st === '승인' && x.who === who && dd(x.s) != null && dd(x.s) <= t && t <= (dd(x.e) != null ? dd(x.e) : dd(x.s))) || null; }
   stRows(data) { const K = {}; this.PS().cols.forEach((c) => { K[c.name] = c.key; }); const now = new Date(), W = this.stDays()[now.getDay()];
@@ -54,8 +54,8 @@
           line: { t: '{직원}', s: '{역할} · {입사일}', b: '입사 예정', dot: '#8DABE8', bBg: '#E1EAFB', bInk: '#2349A3' } }] }; }
   /* 직원 개요(대표 261213 · 개요-탭-설계 3장 + 대표 "직원이 담당하는 학생 증감 추세 → 강사 퍼포먼스"): 상태 = 직원 재직 상태(서버 재직상태 칸). 담당 = 클래스 담당 강사(stMineCls) · 수강 중 = 공용 enrOnAt(서버 재원 등록 조건) */
   stOverview() { const T = this.today(), dt = (s) => String(s || '').replace(/-/g, '.'), dd = (s) => { const a = String(s || '').replace(/[./]/g, '-').split('-').map(Number); return a.length === 3 && a[0] ? Math.round((new Date(a[0], a[1] - 1, a[2]) - new Date(T + 'T00:00:00')) / 864e5) : null; };
-    const CLx = (r) => this.stMineCls(r.name || ''), f2 = (n) => (n < 10 ? '0' : '') + n;
-    const stu = (CL, day) => { const M = {}; this.enrAll().filter((x) => CL.indexOf(x.cls) >= 0 && this.enrOnAt(x.s, x.e, x.pz, false, day)).forEach((x) => { (M[x.stu] = M[x.stu] || { name: x.stu, cls: [] }).cls.push(x.cls); }); return Object.keys(M).map((k) => ({ name: k, 반: M[k].cls.join(' · ') })); };
+    const CLx = (r) => this.stMineCls(r.name || ''), f2 = (n) => (n < 10 ? '0' : '') + n, SM = this.stuStMap(), hold = (x) => SM[String(x.stu == null ? '' : x.stu).split('⁣')[0].trim()] === '등록 보류';   /* 등록 보류 = 공용 학생 상태(stuStMap → stuState) — 서버 재원 등록 조건과 같은 수 */
+    const stu = (CL, day) => { const M = {}; this.enrAll().filter((x) => CL.indexOf(x.cls) >= 0 && this.enrOnAt(x.s, x.e, x.pz, hold(x), day)).forEach((x) => { (M[x.stu] = M[x.stu] || { name: x.stu, cls: [] }).cls.push(x.cls); }); return Object.keys(M).map((k) => ({ name: k, 반: M[k].cls.join(' · ') })); };
     const months = (n) => { const t = new Date(T + 'T00:00:00'), o = []; for (let i = n - 1; i >= 0; i--) { const a = new Date(t.getFullYear(), t.getMonth() - i + 1, 0), end = i === 0 ? T : a.getFullYear() + '-' + f2(a.getMonth() + 1) + '-' + f2(a.getDate()); o.push({ 월: (a.getMonth() + 1) + '월', end, ym: a.getFullYear() + '-' + f2(a.getMonth() + 1) }); } return o; };
     const flow = (CL, ym) => { const E = this.enrAll().filter((x) => CL.indexOf(x.cls) >= 0), sm = (v) => String(v || '').replace(/[./]/g, '-').slice(0, 7) === ym; return { in: E.filter((x) => sm(x.s)).length, out: E.filter((x) => sm(x.e)).length }; };
     const go = (at, f) => ({ at, f }), cnt = (s, w) => ({ src: s, where: w, agg: 'count' }), L = (id, t, s, sp, none, u) => ({ id, type: 'list', span: sp || 1, h: 'auto', t, sub: '{n}' + (u || ''), max: 8, none, src: s });
@@ -63,7 +63,7 @@
       return {
         oStu: { t: '담당 반 수강 중 학생', unit: '명', cols: [{ n: '학생', k: 'text', get: (x) => x.name }, { n: '반', k: 'text', get: (x) => x.반 }], rows: () => stu(CL, T), line: { t: '{학생}', s: '{반}' }, go: go('#/클래스/수강학생', [['클래스', '이다', CLF]]) },
         oTr: { t: '담당 학생 추이', unit: '명', cols: [{ n: '월', k: 'text', get: (x) => x.월 }, { n: '수강 중', k: 'num', get: (x) => x.n }, { n: '시작', k: 'num', get: (x) => x.in }, { n: '종료', k: 'num', get: (x) => x.out }], rows: () => months(6).map((m) => Object.assign({ 월: m.월, ym: m.ym, n: stu(CL, m.end).length }, flow(CL, m.ym))) },
-        oCls: { t: '담당 반', unit: '개', cols: [{ n: '클래스', k: 'text', get: (x) => x.name }, { n: '수강 중', k: 'num', get: (x) => x.n }, { n: '정원', k: 'num', get: (x) => x.cap }], rows: () => CL.map((c) => ({ name: c, n: this.enrAll().filter((x) => x.cls === c && this.enrOnAt(x.s, x.e, x.pz, false, T)).length, cap: Number((this.scrAdd('clsstd').find((y) => y.name === c) || {}).cap) || 0 })), line: { t: '{클래스}', s: '수강 중 {수강 중} / 정원 {정원}' }, go: go('#/클래스/클래스', [['담당 강사', '이다', r.name]]) },
+        oCls: { t: '담당 반', unit: '개', cols: [{ n: '클래스', k: 'text', get: (x) => x.name }, { n: '수강 중', k: 'num', get: (x) => x.n }, { n: '정원', k: 'num', get: (x) => x.cap }], rows: () => CL.map((c) => ({ name: c, n: this.enrAll().filter((x) => x.cls === c && this.enrOnAt(x.s, x.e, x.pz, hold(x), T)).length, cap: Number((this.scrAdd('clsstd').find((y) => y.name === c) || {}).cap) || 0 })), line: { t: '{클래스}', s: '수강 중 {수강 중} / 정원 {정원}' }, go: go('#/클래스/클래스', [['담당 강사', '이다', r.name]]) },
         oLs: { t: '이번 주 수업', unit: '회', cols: [{ n: '날짜', k: 'date', get: (x) => x.d }, { n: '시간', k: 'text', get: (x) => x.tm }, { n: '반', k: 'text', get: (x) => x.name }], rows: () => this.lsRows((x) => CL.indexOf(x.sb) >= 0, 0, 6), line: { t: '{날짜} {시간}', s: '{반}' }, go: go('#/수업/수업', [['클래스', '이다', CLF]]) } }; };
     const head = (r, extra) => { const R = (this.stRows([r]) || [])[0] || {}, CL = CLx(r); return Object.assign({ date: (R.입사 && R.입사 !== '-' ? '입사 ' + dt(R.입사) : ''), next: [R.역할, '담당 반 ' + CL.length + '개', R.오늘 && R.오늘 !== '-' ? '오늘 ' + R.오늘 : ''].filter(Boolean).join(' · '), acts: [{ t: '담당 반', go: go('#/클래스/클래스', [['담당 강사', '이다', r.name]]) }, { t: '수업', go: go('#/수업/수업', [['클래스', '이다', CL.length ? CL : ['—']]]) }] }, extra ? extra(R, CL) : {}); };
     const ym = T.slice(0, 7);
@@ -101,15 +101,15 @@
       this.shSave(L); this.setState({ stRev: (this.state.stRev || 0) + 1 }); this.notice((r.name || '직원') + ' 근무 시각을 저장했습니다', before); } }; }
 
   // ── 보조창 '근무' 탭(기획서 10-직원 1-1 5번): 요일별 근무 시각 읽기 목록. 요일별 시각 수정(반복 행 편집)는 공용 보조창 요구가 풀린 뒤 — (대표 261212: 이 탭의 주간 격자가 근무 시각을 고치는 한 곳 — 표의 '근무 시간' 칸은 읽기 요약). 서버 모드는 보기 '직원근무시각'(요일 · 시작 · 끝 · 관) 줄 ──
-  // 담당 클래스의 시간표(hada-v3-tt) → 요일별 근무 기본 시각: 출근 = 그날 첫 수업 30분 전, 퇴근 = 마지막 수업 30분 뒤(대표 261211). 담당 강사 = hada-v3-clscap, 없으면 클래스 화면 줄의 tch
+  // 담당 클래스의 시간표(hada-v3-tt) → 요일별 근무 기본 시각: 출근 = 그날 첫 수업 30분 전, 퇴근 = 마지막 수업 30분 뒤(대표 261211). 담당 강사 = 공용 clsTch 하나(클래스 화면 줄 tch → hada-v3-clscap)
   stClsHrs(name) { const M = (t) => { const a = String(t || '').split(':'); return a.length > 1 ? Number(a[0]) * 60 + Number(a[1]) : null; }, F = (m) => { m = Math.max(0, Math.min(1439, m)); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
-    let T = [], C = {}; try { T = (JSON.parse(localStorage.getItem('hada-v3-tt') || 'null') || {}).L || []; C = JSON.parse(localStorage.getItem('hada-v3-clscap') || '{}') || {}; } catch (e) {}
-    const R = (this.calLxRows && this.calLxRows('clsstd')) || [], mine = (k) => { const nm = (this.clsNm ? this.clsNm(k) : k), h = R.find((x) => x && x.name === nm && x.tch); return ((h && h.tch) || (C[k] || {}).tch || '') === name; }, O = {};
+    let T = []; try { T = (JSON.parse(localStorage.getItem('hada-v3-tt') || 'null') || {}).L || []; } catch (e) {}
+    const mine = (k) => this.clsTch(k) === name, O = {};
     T.forEach((x) => { if (!x || !x.day || !mine(x.cls)) return; const a = M(x.s), b = M(x.e); if (a == null || b == null) return; const o = O[x.day] = O[x.day] || { a, b }; o.a = Math.min(o.a, a); o.b = Math.max(o.b, b); });
     return Object.keys(O).map((d) => ({ d, s: F(O[d].a - 30), e: F(O[d].b + 30), br: '수업 기준' })); }
   // 담당 클래스 수업 줄(요일 · 시각 · 클래스 이름) — 보조창 주간 틀의 배경(읽기 전용)
-  stClsBg(name) { let T = [], C = {}; try { T = (JSON.parse(localStorage.getItem('hada-v3-tt') || 'null') || {}).L || []; C = JSON.parse(localStorage.getItem('hada-v3-clscap') || '{}') || {}; } catch (e) {}
-    const R = (this.calLxRows && this.calLxRows('clsstd')) || [], mine = (k) => { const nm = (this.clsNm ? this.clsNm(k) : k), h = R.find((x) => x && x.name === nm && x.tch); return ((h && h.tch) || (C[k] || {}).tch || '') === name; };
+  stClsBg(name) { let T = []; try { T = (JSON.parse(localStorage.getItem('hada-v3-tt') || 'null') || {}).L || []; } catch (e) {}
+    const mine = (k) => this.clsTch(k) === name;
     const SN = this.stShNow(name), tm = (t) => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); return m ? +m[1] * 60 + +m[2] : null; };
     return T.filter((x) => x && x.day && x.s && x.e && mine(x.cls)).map((x) => { const a = tm(x.s), b = tm(x.e), inside = (SN[x.day] || []).some((g) => g[0] <= a && b <= g[1]);   /* 구간 여러 줄(판 68): 그날 오늘 적용 중인 구간을 합친 범위 안이면 근무 안 */ return { d: x.day, s: String(x.s).slice(0, 5), e: String(x.e).slice(0, 5), t: this.clsNm ? this.clsNm(x.cls) : x.cls, out: !inside }; }); }
   // 근무 시간 밖에 걸린 수업 건수(대표 261212 — 막지 않고 알림만. 일정 · 할일은 세지 않음). 근무 줄이 하나도 없으면 0(근무 시간 확인 전)

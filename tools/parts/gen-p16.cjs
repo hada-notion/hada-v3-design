@@ -2,6 +2,10 @@
 const L = require("./parts-lib.cjs");
 const { A, INK, G, LBD, LN, BG, OK, INFO, INFOB, ic, card, ul, well, st, note, band, page } = L;
 const TEAL = "#14625D", GRAY = "#4A4842";
+// 학생 상태 = val-lib stuState(서버 7상태 — 261213 대표 작업: 견본도 옛 판단 말고 같은 판정으로). 보는 관 = 본관. 색 = val-lib STUC
+const J = require("../menus/parts/stu-judge.cjs")("2026.12.08"), SU = (E, o) => J.stuState(false, E, Object.assign({ br: "본관" }, o || {})), CC = (s) => J.STUC()[J.stuStKind(s)] || ["#EFEEEB", GRAY];
+const on = (br) => ({ s: "2026.03.02", br }), MG = { mgr: true };
+const sst = (s) => stat(s, CC(s)[1]), spill = (s) => pill(s, CC(s)[1], CC(s)[0]);
 const stat = (t, c) => `<span style="display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:500;color:${c};white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis"><span style="width:7px;height:7px;border-radius:50%;background:${c};flex:none"></span><span style="overflow:hidden;text-overflow:ellipsis">${t}</span></span>`;
 const pill = (t, c, bg) => `<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;background:${bg};color:${c};white-space:nowrap"><span style="width:7px;height:7px;border-radius:50%;background:${c}"></span>${t}</span>`;
 const branch = (t) => `<span style="display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:4px;border:1px solid ${LBD};background:${BG};font-size:11px;font-weight:500;color:${GRAY};white-space:nowrap">${t}</span>`;
@@ -10,23 +14,23 @@ const cl = (t) => `<span style="padding:3px 8px;border-radius:6px;font-size:12px
 const row = (cells, ws) => `<div style="display:flex;align-items:center;border-top:1px solid ${LN};background:#FFFFFF">${cells.map((c, i) => `<div style="width:${ws[i]}px;flex:none;box-sizing:border-box;padding:10px 12px;font-size:13px;display:flex;align-items:center;gap:6px;overflow:hidden;${i === 0 ? "font-weight:500;" : `color:${G};`}">${c}</div>`).join("")}</div>`;
 const tbl = (hd, rows, ws) => `<div style="background:#FFFFFF;border-top:1px solid ${LBD};display:inline-flex;flex-direction:column"><div style="display:flex;background:${BG}">${hd.map((h, i) => `<div style="width:${ws[i]}px;box-sizing:border-box;padding:8px 12px;font-size:12px;font-weight:500;color:${G}">${h}</div>`).join("")}</div>${rows.map((r) => row(r, ws)).join("")}</div>`;
 
-const c01 = card("01", "수강 상태 — 관 기준", "학생 목록 상태 열 · 학생 보조창 머리 · 학생 카드.", "보는 사람의 관 기준으로 세 가지: 재원(초록) · \"n관 재원\"(청록, 다른 관에만 다님) · 재원 아님(회색). 여러 관이면 \"2관·3관 재원\".",
+const c01 = card("01", "수강 상태 — 관 기준", "학생 목록 상태 열 · 학생 보조창 머리 · 학생 카드.", "보는 관(본관) 기준 학생 상태 = val-lib stuState(서버 7상태). 이 관에 수강 중이면 재원(초록), 이 관에 수강이 없고 다른 관에만 다니면 원장 · 실장에게 \"‹관› 재원\"(청록), 강사 · 조교에게는 이 관 기준 상태(신규문의 · 퇴원).",
   well([
-    st("표 칸 · 점 + 글자", `<div style="display:flex;flex-direction:column;gap:10px">${stat("재원", OK)}${stat("2관 재원", TEAL)}${stat("2관·3관 재원", TEAL)}${stat("재원 아님", GRAY)}</div>`),
-    st("보조창 머리 · 알약", `<div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start">${pill("재원", OK, "#DDF1E3")}${pill("2관 재원", TEAL, "#D8F0EE")}${pill("재원 아님", GRAY, "#EFEEEB")}</div>`),
-    st("좁은 칸 · 말줄임", `<div style="width:96px">${stat("2관·3관·본관 재원", TEAL)}</div>${note("마우스 올림: 2관 · 3관 · 본관에서 수강 중")}`),
+    st("표 칸 · 점 + 글자", `<div style="display:flex;flex-direction:column;gap:10px">${[SU([on("본관")]), SU([on("2관")], MG), SU([on("2관"), on("3관")], MG), SU([on("2관")]), SU([{ s: "2025.03.02", e: "2025.11.30", br: "본관" }])].map(sst).join("")}</div>`),
+    st("보조창 머리 · 알약", `<div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start">${[SU([on("본관")]), SU([on("2관")], MG), SU([on("2관")])].map(spill).join("")}</div>`),
+    st("좁은 칸 · 말줄임", `<div style="width:96px">${sst(SU([on("2관"), on("3관"), on("별관")], MG))}</div>${note("마우스 올림: 2관 · 3관 · 별관에서 수강 중")}`),
   ].join("")) + ul([
-    "\"재원\"은 <b>내 관</b> 클래스에 수강등록이 있을 때만. 다른 관에서만 수강하면 그 관 이름을 붙이고, 내 관과 다른 관 모두면 그냥 \"재원\".",
-    "청록(#14625D)은 \"다른 관\" 전용. 등록 보류·신규문의 같은 학생 단계(C-P04c 06)와는 다른 열입니다 — 수강 상태는 계산 값이라 칩으로 고를 수 없습니다.",
-    "관 이름이 3개를 넘으면 \"2관 외 2곳 재원\".",
+    "위 다섯 줄 = 본관에서 수강 중 · 2관만(원장) · 2관과 3관(원장) · 2관만(강사) · 본관 수강이 끝남. 이 관과 다른 관 모두 다니면 그냥 \"재원\"(이 관 판정이 먼저).",
+    "판정 순서(서버 academy.student_status): 등록 보류 → 재원 → 휴원 → 수강 예정 → ‹관› 재원(원장 · 실장만) → 신규문의(이 관 수강 0) → 퇴원. 수강 상태는 계산 값이라 칩으로 고를 수 없습니다(등록 보류만 학생 정보 탭에서 손으로).",
+    "청록(#14625D)은 \"‹관› 재원\" 전용(val-lib STUC). 관 이름이 여럿이면 이름 순으로 \"·\"로 잇고, 좁은 칸은 말줄임 + 마우스 올림.",
   ]));
 
 const c02 = card("02", "다른 관 학생 표시", "학생 목록 · 출석부 · 전화번호부에서 우리 관 수업에 다니는 다른 관 소속 학생.", "이름 뒤에 소속 관 작은 표(11px, 회색 테두리). 우리 관 학생은 아무 표시 없음. 두 관 모두에서 보고 고칠 수 있음.",
   well([
     st("학생 목록", tbl(["이름", "학교 · 학년", "수강 상태"], [
-      ["김서연", "서현중 · 중2", stat("재원", OK)],
-      [`윤민준 ${branch("2관")}`, "서현중 · 중3", stat("재원", OK)],
-      [`고하준 ${branch("2관")}`, "한빛고 · 고1", stat("2관 재원", TEAL)],
+      ["김서연", "서현중 · 중2", sst(SU([on("본관")], MG))],
+      [`윤민준 ${branch("2관")}`, "서현중 · 중3", sst(SU([on("본관"), on("2관")], MG))],
+      [`고하준 ${branch("2관")}`, "한빛고 · 고1", sst(SU([on("2관")], MG))],
     ], [150, 130, 120])),
     st("출석부 이름 칸", `<div style="display:flex;flex-direction:column;gap:8px">${["김서연", `윤민준 ${branch("2관")}`].map((n) => `<div style="width:200px;height:40px;box-sizing:border-box;border-top:1px solid ${LN};background:#FFFFFF;padding:0 12px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500">${n}</div>`).join("")}</div>`),
     st("전화번호부 줄", `<div style="width:300px;box-sizing:border-box;border:1px solid ${LBD};border-radius:12px;background:#FFFFFF;display:flex;align-items:center;gap:10px;padding:10px 14px"><span style="width:32px;height:32px;border-radius:50%;background:${INFOB};color:${INFO};font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">윤</span><div style="flex:1;line-height:1.4"><div style="font-size:14px;font-weight:500;display:flex;gap:6px;align-items:center">윤민준 ${branch("2관")}</div><div style="font-size:12px;color:${G}">010-0000-0031 · 어머니</div></div></div>`),

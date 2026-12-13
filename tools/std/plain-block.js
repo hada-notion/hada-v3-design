@@ -35,7 +35,7 @@
     },
     print: { sens: /$^/, warn: '', sub: (d) => [d.status].concat(P.cols.slice(0, 2).map((c) => d[c.key]).filter(Boolean)), boxes: [['info', '기본 정보']],
       detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['상태', d.status]].concat(P.cols.map((c) => [c.name, d[c.key]])).map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] },
-    rowMenu: (r, go) => this.plRowMenu ? this.plRowMenu(r, go) : P.tabs.filter((t) => t !== r.status).map((t) => ({ label: t + '(으)로 이동', sub: '', d: 'M5 12h14M12 5l7 7-7 7', pick: () => this.plMove(r, t) })),
+    rowMenu: (r, go) => this.plRowMenu ? this.plRowMenu(r, go) : P.tabs.filter((t) => t !== r.status).map((t) => ({ label: t + this.josa(t, '으로', '로') + ' 이동', sub: '', d: 'M5 12h14M12 5l7 7-7 7', pick: () => this.plMove(r, t) })),
     rowAct: (act, names, LX, D, who, R) => this.plRowAct ? this.plRowAct(act, names, LX, D, who, R) : null,
     cols: P.cols.map(CS),
     xcols: [],
@@ -89,7 +89,7 @@
     this.notice('새 ' + P.noun + this.josa(P.noun, '을', '를') + ' 추가했습니다 · 표나 보조창에서 바로 수정합니다', before);
   }
   plMove(r, to) { const S = this.state, before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {}));
-    LX.mv = Object.assign({}, LX.mv || {}, { [this.rowKey(r)]: to }); this.setState({ lx: LX }); this.notice((r.name || this.PS().noun) + this.josa(r.name || this.PS().noun, '을', '를') + ' ' + to + '(으)로 이동했습니다', before); }
+    LX.mv = Object.assign({}, LX.mv || {}, { [this.rowKey(r)]: to }); this.setState({ lx: LX }); this.notice((r.name || this.PS().noun) + this.josa(r.name || this.PS().noun, '을', '를') + ' ' + to + this.josa(to, '으로', '로') + ' 이동했습니다', before); }
   plEdBuild(r) { const X = (this.plEdSpec ? this.plEdSpec(r) : null) || {}, ed = Object.assign({ key: this.rowKey(r), name: r.name || '' }, Object.fromEntries((X.cols || this.plTC(r.status)).map((c) => [c.key, r[c.key] == null ? '' : String(r[c.key])])), X.extra || {});   /* 화면 훅 plEdSpec(r) => { cols?: 고치는 칸(없으면 그 줄 탭의 열), extra?: 더 얹을 값 } — 261212 */
     ed.orig = JSON.stringify(ed); return ed; }
   /* 순서 칸 끌기(총괄 261212 직렬 5): 명세 orderCol = 번호 칸 이름. 줄을 끌어 놓으면 보이는 순서대로 그 칸을 1부터 다시 매김(저장 = lx.ed, 되돌리기 알림). 번호가 같거나 비어도 끌면 정리됨 */

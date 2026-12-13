@@ -5,7 +5,7 @@
   __BILLST__
   ls(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   scrLx(id) { const o = this.ls('hada-v3-screen-' + id); return (o && o.s && o.s.lx) || {}; }
-  addRows(id) { const X = this.scrLx(id), ED = X.ed || {}, del = X.del || {}; return (X.add || []).filter((a) => a && !a.draft && a.name && !del[a.nid] && !del[a.name]).map((a) => Object.assign({}, a, ED[a.nid] || ED[a.name] || {})); }
+  addRows(id) { return this.scrLxRows(id).filter((a) => a.name); }   /* 다른 메뉴 줄 = card-lib scrLxRows 한 길(고친 값 · 지움 포함) — 이름 있는 줄만 */
   storeStuRows() { const M = this.stuStMap(); return this.addRows('stu').map((r) => { const n = String(r.name).trim(); return { name: r.name, '구분': M[n] || '신규문의', '학교': String(r.school || '') }; }); }   /* 학생 한 줄씩 + 구분 = 공용 학생 상태(val-lib stuStMap → stuState, 서버 7상태 — 관 현황 재원생 · 문의와 같은 함수). 깔때기 단계는 신규문의 · 수강 예정 · 재원만 셈 */
   storeLessons() { const T = this.today(), W = '일월화수목금토', t0 = new Date(T + 'T00:00:00'), tt = this.ls('hada-v3-tt'), N = this.ls('hada-v3-cls') || {}, out = [];
     const f = (n) => (n < 10 ? '0' : '') + n; ((tt && tt.L) || []).forEach((x) => { const cn = N[x.cls] || x.cls || ''; if (!cn) return;
@@ -13,7 +13,7 @@
         out.push({ name: cn + ' ' + iso, status: '예정', '날짜': iso, '시간': (x.s || '') + '–' + (x.e || ''), '클래스': cn, '강사': this.clsTch(cn) }); } }); return out; }   /* 담당 강사 = 공용 core 05 clsTch */
   storeRows(id) {
     if (id === 'lesson') return this.storeLessons();
-    if (id === 'todo') return this.addRows('todostd').map((r) => { const C = this.SCRC().todostd, g = (k) => { const v = r['c' + C.indexOf(k)]; return v == null ? '' : v; }; return { name: r.name, status: r.status || '할 일', '담당': g('담당'), '마감일': g('마감일'), '관련 학생': g('관련 학생'), '우선순위': g('우선순위') }; });
+    if (id === 'todo') return this.scrRows('todostd').filter((r) => r.name).map((r) => { const g = (k) => r[k]; return { name: r.name, status: r.status || '할 일', '담당': g('담당'), '마감일': g('마감일'), '관련 학생': g('관련 학생'), '우선순위': g('우선순위') }; });
     if (id === 'consult') return ((this.ls('hada-v3-rec') || {}).L || []).filter((r) => r.kind === '상담' && r.st !== '취소').map((r) => ({ name: (r.stu || []).join(', ') + ' · ' + (r.sub || '상담'), status: r.st || '예정', '날짜': String(r.at || '').slice(0, 10), '학생': (r.stu || []).join(', '), '대상': r.who || '학생', '방식': r.how || '', '작성자': r.by || '' }));
     if (id === 'fee') return this.billUnpaidList().map((b) => ({ name: b.mon + ' ' + b.cls, status: this.billStView(b.st), '학생': b.name, '청구액': String(this.billLeft(b)) }));   /* 남은 금액 = 공용 bill-lib billLeft */
     return null; }

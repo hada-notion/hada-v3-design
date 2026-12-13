@@ -197,7 +197,7 @@
       this.calMove(r, P); };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', cancel); window.addEventListener('keydown', esc); window.addEventListener('blur', cancel); }
   calLx(id) { try { const o = JSON.parse(localStorage.getItem('hada-v3-screen-' + id) || '{}') || {}; return (o.s || {}).lx || {}; } catch (e) { return {}; } }
-  calLxRows(id) { const X = this.calLx(id), ED = X.ed || {}, MV = X.mv || {}, del = X.del || {}; return (X.add || []).filter((a) => a && !a.draft && !del[a.nid] && !del[a.name]).map((a) => { const k = a.nid || a.k0, st = MV[k]; return Object.assign({}, a, ED[k] || {}, st ? { status: st } : {}); }); }   /* 엔진 plData와 같은 순서: 줄 메뉴 상태 이동(lx.mv) → 고친 값(ed) → 원래 */
+  calLxRows(id) { return this.scrLxRows(id); }   /* 다른 메뉴 줄 = card-lib scrLxRows 한 길(고친 값 · 지움 포함) */
   calStaff() { return this.calLxRows('staffstd').filter((a) => a.name && a.status === '재직').map((a) => a.name); }   /* 사람 칩 = 재직 직원 */
   calRooms() { try { const L = ((JSON.parse(localStorage.getItem('hada-v3-tt') || '{}') || {}).L) || []; return L.map((x) => String(x.room || '').trim()).filter((x, i, a) => x && a.indexOf(x) === i).sort(); } catch (e) { return []; } }   /* 시간표에 쓰인 강의실 */
   calOvEv(who, o0, o1) { if (!who || typeof localStorage === 'undefined') return [];
@@ -218,7 +218,7 @@
     const A = this.dParse(ymd(dayOf(o0))), B = this.dParse(ymd(dayOf(o1)));
     this.calLxRows('cal').forEach((v) => { const w = String(v.who || ''); if (!(w.includes(who) || /강사 전체|직원 전체/.test(w))) return; const d = this.dParse(v.date); if (!d || d < A || d > B) return; const s = hm(v.st), e = hm(v.et); out.push({ d, s, e: s != null ? (e != null && e > s ? e : s + 1) : null, kind: '일정', t: '일정 · ' + (v.name || ''), sub: v.place || '' }); });
     return out; }
-  calCol(id, a, n) { const CN = (this.SCRC && this.SCRC()[id]) || [], i = CN.indexOf(n); if (i < 0) throw new Error('칸 이름 없음: ' + id + ' › ' + n + ' (card-lib SCRC)'); return a ? a['c' + i] : undefined; }   /* 다른 메뉴 줄을 칸 이름으로 읽음(card-lib SCRC = db-specs 칸 순서, regress 대조) — 칸 순서가 바뀌어도 조용히 틀리지 않게 */
+  calCol(id, a, n) { return this.scrCol(id, a, n); }   /* 칸 이름으로 한 칸 = card-lib scrCol 한 길(SCRC 이름표) */
   calWork(who) {   /* 근무 요일 · 출근 · 퇴근(직원 표). 칸이 비면 null = 근무시간 확인 전(배경으로 막지 않음) */
     const a = this.calLxRows('staffstd').find((x) => x.name === who); if (!a) return null; const hm = (t) => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? +m[1] + (+m[2]) / 60 : null; };
     const days = String(this.calCol('staffstd', a, '근무 요일') || '').replace(/[^일월화수목금토]/g, ''), s = hm(this.calCol('staffstd', a, '출근')), e = hm(this.calCol('staffstd', a, '퇴근')); return days && s != null && e != null && e > s ? { days, s, e } : null; }
@@ -411,7 +411,7 @@
   calSrc_문의() {   /* 학생 문의(저장 hada-v3-inq의 신규문의 줄) — 문의일 하루 종일 점 · 상태가 수강 예정이면 제목에 표시 · 담당자 = 마지막 상담 담당 · 학생 = scope · 기본 꺼짐(원본 = 학생 › 신규문의) */
     let L = []; try { const o = JSON.parse(localStorage.getItem('hada-v3-inq') || 'null'); L = (o && o.L) || []; } catch (e) { L = []; } const out = [], pd = (t) => { const m = /^(\d{4})[.-](\d{1,2})[.-](\d{1,2})/.exec(t || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
     L.forEach((x) => { if (!x || !x.name) return; const d0 = pd(x.date); if (!d0) return; out.push({ t: x.name + (x.st === '수강 예정' ? ' 수강 예정' : ' 문의'), d0, d1: null, s: null, e: null, key: x.id, who: x.who || '', scope: { 학생: [x.name] }, imp: false, sb: x.st === '수강 예정' ? '수강 예정' : '문의일' }); }); return out; }
-  calSrc_등록() {   /* 수강등록·종료(저장 hada-v3-enrrows의 줄) — 수강 시작일 · 수강 종료일 각각 하루 종일 표시 · 날짜 없는(대기) 쪽은 건너뜀 · 학생 = scope · 기본 꺼짐(원본 = 클래스 › 수강학생) */
+  calSrc_등록() {   /* 수강등록·종료(저장 hada-v3-enrrows의 줄) — 수강 시작일 · 퇴원일 각각 하루 종일 표시 · 날짜 없는(대기) 쪽은 건너뜀 · 학생 = scope · 기본 꺼짐(원본 = 클래스 › 수강학생) */
     let L = []; try { const o = JSON.parse(localStorage.getItem('hada-v3-enrrows') || 'null'); L = (o && o.L) || []; } catch (e) { L = []; } const out = [], pd = (t) => { const m = /^(\d{4})[.-](\d{1,2})[.-](\d{1,2})/.exec(t || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
     L.forEach((x) => { if (!x || !x.who) return; const stu = { 학생: [x.who] }, nm = x.who + (x.cls ? ' · ' + x.cls : ''), a = pd(x.s), b = pd(x.e);
       if (a) out.push({ t: nm + ' 등록', d0: a, d1: null, s: null, e: null, key: x.id, who: '', scope: stu, imp: false, sb: '등록' });
