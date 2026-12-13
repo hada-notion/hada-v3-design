@@ -114,6 +114,7 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 [data-lst="1"] .lst-pre{display:block;width:var(--lpw,96px);flex:none;font-size:13px;color:#6B6962;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 [data-lst="1"] .lbc[data-mk="bar"] .lbc-cv{width:3px;height:20px !important;border-radius:0 !important;background:var(--mk) !important}
 [data-lst="1"] .lbc[data-mk="bar"] .lbc-li{display:none}
+[data-lst="1"] .lbc[data-mk="none"] .lbc-cv{display:none}   /* 명세 list.noIni — 줄 앞 이니셜 칩 없음 */
 [data-lst="1"] .lst-bd{display:block;flex:none;box-sizing:border-box;height:20px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:500;line-height:20px;white-space:nowrap;color:#1F1E1B}
 [data-lst="1"] .lbc[data-v="1"] .lbc-tx{flex:1 1 0;min-width:min(50%,360px) !important}   /* 값 막대 줄(틀 글의 min-width:0을 이김): 본문이 좁아도 글자 자리를 지키고 막대가 줄어듦(막대 기본 420이 글자 자리를 다 먹어 속성이 한 글자씩 남던 것, 대표 261209) */
 [data-lst="1"] .lbc[data-v="1"] .lbc-tx>span:not(:first-child){display:none}
@@ -2083,7 +2084,7 @@ class Component extends DCLogic {
     let pre = VW.lp !== undefined ? VW.lp : (gD ? (L.time || '') : (L.pre !== undefined ? L.pre : (pres[0] || ''))); if (pre === gD || re) pre = '';
     const ce = !re && VW.mode === 2 && (this.SPEC().check ? this.ckCands() : this.ckSelCols().map((x) => x.c.name)).includes(VW.ce) ? VW.ce : '';   /* 오른쪽 끝 = 체크(단순: 옵션 4개 이하 선택 칸, 대표 261212) — 줄 끝 알약으로 바로 바꿈 */
     const val = !re && !ce && nums.includes(VW.lv) ? VW.lv : '', vc = C.find((c) => c.name === val) || {}, valR = !!vc.ratio, pm = valR && VW.lm === 'p';   /* 값 막대: 숫자(가장 큰 값 = 꽉 참, 잔상 없음) · 퍼센트(1 = 100%인 칸만, 잔상 있음) */
-    return { ce, cm: ce ? ((this.ckSpecOf(ce) || {}).memo || '') : '', pres, nums, gD, pre, val, valR, pm, re, rdc, valKey: vc.key || '', mark: L.mark || (pre || gD ? 'bar' : 'chip'), badge: L.badge || this.ckBadge(), badgeCol: (C.find((c) => c.badge) || {}).name || '' };
+    return { ce, cm: ce ? ((this.ckSpecOf(ce) || {}).memo || '') : '', pres, nums, gD, pre, val, valR, pm, re, rdc, valKey: vc.key || '', mark: L.noIni ? 'none' : L.mark || (pre || gD ? 'bar' : 'chip'), badge: L.badge || this.ckBadge(), badgeCol: (C.find((c) => c.badge) || {}).name || '' };
   }
   ckCands() { const C = this.SPEC().check; return (C ? [C.col] : []).concat(this.ckSelCols().map((x) => x.c.name)); }   /* 체크로 쓸 수 있는 칸 이름(명세 check 칸이 맨 앞) */
   ckMax() { return 4; }   /* 오른쪽 끝 '체크'로 고를 수 있는 선택 칸의 옵션 개수 상한(대표 261212 "4개 이하로 가") — 이 한 곳만 고치면 됨 */
