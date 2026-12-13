@@ -8,7 +8,7 @@
     if (n === '영역') return { opts: () => this.optNames('영역'), chip: (r) => this.exChip(this.exCat(r[sk])), optChip: (x) => this.exChip(x) };
   }
   SPEC() { if (this._spE) return this._spE; const s = this.SPEC0(), a = s.aside, em0 = a.em;
-    const O = { id: 'examscore', t: '학생별 점수', clsCol: '대상 클래스', store: 'hada-v3-exam-score', idF: 'eid', ct: '결과', val: (x) => x.res, opts: [['통과', this.optBy('초록').dot], ['재시험', this.optBy('주황').dot], ['결시', this.optBy('기본').dot]],
+    const O = { id: 'examscore', t: '학생별 점수', clsCol: '대상 클래스', store: 'hada-v3-exam-score', idF: 'eid', ct: '결과', val: (x) => x.res, opts: [['통과', this.optClr('초록')[1]], ['재시험', this.optClr('주황')[1]], ['결시', this.optClr('회색')[1]]],
       sub: (x) => (x ? (x.res === '결시' ? '결시' : x.score + '점') : '입력 전'), dot: (x) => (!x ? this.optBy('회색').dot : x.res === '통과' ? this.optBy('초록').dot : x.res === '재시험' ? this.optBy('주황').dot : this.optBy('기본').dot),
       set: (key, n, v) => { if (!v) return this.sbPut('hada-v3-exam-score', 'eid', key, n, null); if (v === '결시') return this.sbPut('hada-v3-exam-score', 'eid', key, n, { score: null, res: '결시' });
         const old = this.sbGet('hada-v3-exam-score', 'eid', key, n), t = typeof window !== 'undefined' && window.prompt ? window.prompt(n + ' 점수 (0~100)', old && old.score != null ? String(old.score) : '') : null, sc = t == null ? NaN : parseFloat(t);
