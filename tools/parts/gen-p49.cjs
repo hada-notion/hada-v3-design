@@ -31,7 +31,7 @@ const c02 = card("02", "xlsx-lib — 순수 함수 입력 · 출력", "`tools/pa
     [m("csvText · csvRows"), "예전 이름 그대로(core)", "xlText · xlCsv를 부르는 한 줄 — 학생 여러 명 추가는 동작 그대로"],
   ], [190, 250, 220]));
 
-const c03 = card("03", "키 표 — 이미 됨 · 부품에 더함 · 엔진 일", "요청 원문 키(메뉴 2-3-22 '필요 부품 목록' ⑫ bulkAdd · wizard)를 앱 코드와 대조한 결과.",
+const c03 = card("03", "키 표 — 이미 됨 · 부품에 더함 · 엔진 일", "요청 원문 키(메뉴 요청 '필요 부품 목록' ⑫ bulkAdd · wizard)를 앱 코드와 대조한 결과.",
   "엔진 일 = 값 · 부품 밖(각 메뉴 저장 · 규칙)이라 이 부품이 맡지 않음.",
   tbl(["키", "판정", "근거"], [
     [m("wizard.steps · drop · map · grid · prog"), "이미 됨", "공용 단계 창 wzVals(04-js)가 이미 그림 — bulkWizard는 그 모델을 돌려줄 뿐"],

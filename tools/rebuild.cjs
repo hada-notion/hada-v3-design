@@ -55,6 +55,7 @@ if (!CHECK) {
 console.log(CHECK ? "— 같음 검사 —" : "— 마무리 검사 —");
 if (CHECK) coreParts(true);
 run("틀 머리 강조 변수 같음", "parts/values/skin-css.cjs", ["--check"], true);
+run("장 본문에 세션 번호 꼴 없음", "parts/session-no-check.cjs", [], true);   /* 공개 장에 내부 번호 새는 것(2-1-65) */
 if (CHECK) run("부품표 생성물 = 커밋본", "parts/build-viewer.cjs", ["--dry"], true);   /* docs/parts 빠짐 · 낡음(2-1-65) */
 run("옵션 처음 값 같음", "menus/settings/gen-optd.cjs", ["--check"], true);
 run("엔진 조립 같음", "menus/assemble.cjs", ["--check"], true); run("마크업 부품 같음", "tpl-sync.cjs", ["--check"], true); run("설정 폼 부품 같음", "form-sync.cjs", ["--check"], true);
