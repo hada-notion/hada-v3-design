@@ -80,7 +80,7 @@
         { id: 'h2', type: 'list', grp: 0, scope: 'auto', span: 2, t: '할 일', sub: '남은 {n}건', views: ['list', 'week'], date: '마감일', max: 6, go: ['운영', '할 일'], none: '남은 할 일이 없습니다', src: 'todo', not: { 상태: '완료' }, sort: ['마감일'], cb: { col: '완료' } },
         { id: 'h3', type: 'list', grp: 0, scope: 'auto', span: acad ? 2 : 4, t: '다가오는 상담', sub: '잡힌 상담 {n}건', views: ['list', 'week'], date: '날짜', max: 6, go: ['학생', '상담'], none: '잡힌 상담이 없습니다', src: 'consult', not: { 상태: '완료' }, sort: ['날짜'] },
         W({ id: 'h5', type: 'funnel', grp: 0, span: 2, t: '학생 단계', sub: '문의 {n}명에서 시작', go: ['학생', '재원생'], none: '학생이 없습니다', src: 'student', col: '구분', stages: ['신규문의', '수강 예정', '재원'] }),
-        { id: 'h6', type: 'cal', grp: 0, scope: 'auto', span: 4, t: '이번 주 일정', sub: '{n}건 · 오늘부터 7일', view: '주간', src: ['수업', '상담', '할일'], max: 3, go: ['홈', '캘린더'], none: '이번 주 일정이 없습니다' },
+        { id: 'h6', type: 'cal', grp: 0, scope: 'auto', span: 4, t: '이번 주 일정', sub: '{n}건 · 오늘부터 7일', view: '주간', src: ['수업', '상담', '할일'], max: 3, go: ['홈', '통합일정'], none: '이번 주 일정이 없습니다' },
         W({ id: 'h4', type: 'list', grp: 0, span: 4, t: '확인할 것', sub: '{n}건', max: 6, go: ['운영', '할 일'], none: '확인할 것이 없습니다', src: 'check' })].filter(Boolean) }; }
   // 손익 = 대시보드 공용틀(홈과 같은 틀). 숫자 줄은 위 기간 탭(이번 달 · 지난달 · 올해: 풀이표 $per · $per.prev), 차트는 공용 차트 카드. 매출 = 완납 청구(결제일 달 · 없으면 청구 달), 미수금 = 결제 전 청구(청구 달), 비용 = 재무 > 비용 화면의 줄(costRows)
   // 손익의 비용 = 재무 > 비용 화면(coststd)의 줄: 처음 예시(명세 cost) + 그 화면의 저장(추가 add · 고침 ed · 지움 del)을 합쳐 셈. 달 = 줄의 달(2026.12 → 2026-12) · 금액은 원 → 만원
