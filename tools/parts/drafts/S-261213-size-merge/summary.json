@@ -1,0 +1,330 @@
+[
+ {
+  "id": "fs-11.5",
+  "name": "글자 11.5 → 12 (글자-12)",
+  "code": 4,
+  "rows": [
+   {
+    "screen": "편집기 '/' 블록 메뉴(재현 조각)",
+    "n": 3,
+    "sample": [
+     "큰 제목",
+     "칸을 나눈 표"
+    ],
+    "dw": 2.71,
+    "dh": 2,
+    "diffPct": 6.39,
+    "left": 0,
+    "key": "fs-11.5-stu",
+    "where": "편집기 부품 CSS .menu small(코드 4곳) — 눌러서 여는 메뉴라 화면 첫 상태엔 없음",
+    "injected": true
+   }
+  ]
+ },
+ {
+  "id": "fs-12.5",
+  "name": "글자 12.5 → 13 (글자-13)",
+  "code": 9,
+  "rows": [
+   {
+    "screen": "보조창 속성 고르기 칩(재현 조각)",
+    "n": 3,
+    "sample": [
+     "사진",
+     "영상"
+    ],
+    "dw": 1,
+    "dh": 0,
+    "diffPct": 3.27,
+    "left": 0,
+    "key": "fs-12.5-stu",
+    "where": "보조창 사진 · 속성 칩 aside-media · 02-markup(코드 9곳) — 눌러서 여는 보조창 안",
+    "injected": true
+   }
+  ]
+ },
+ {
+  "id": "fs-9",
+  "name": "글자 9 → 10 (글자-10)",
+  "code": 7,
+  "rows": [
+   {
+    "screen": "시즌 → 연간 달력",
+    "n": 365,
+    "sample": [
+     "목",
+     "금"
+    ],
+    "dw": 0.92,
+    "dh": 1.2,
+    "diffPct": 2.81,
+    "left": 0,
+    "key": "fs-9-seasonstd",
+    "where": "연간 달력 요일 글자(시즌 화면)",
+    "injected": false
+   }
+  ]
+ },
+ {
+  "id": "fs-18",
+  "name": "글자 18 → 17 (글자-17)",
+  "code": 3,
+  "rows": [
+   {
+    "screen": "운영일정 → 인쇄 미리보기 제목",
+    "n": 1,
+    "sample": [
+     "인쇄 미리보기"
+    ],
+    "dw": 5.8,
+    "dh": 1,
+    "diffPct": 7.6,
+    "left": 0,
+    "key": "fs-18-cal-print",
+    "where": "인쇄 미리보기 창 제목(코드 3곳) — 인쇄 버튼을 눌러야 보임",
+    "injected": false
+   },
+   {
+    "screen": "재원생 → 인쇄 미리보기 제목",
+    "n": 1,
+    "sample": [
+     "인쇄 미리보기"
+    ],
+    "dw": 5.8,
+    "dh": 1,
+    "diffPct": 7.6,
+    "left": 0,
+    "key": "fs-18-stu-print",
+    "where": "",
+    "injected": false
+   }
+  ]
+ },
+ {
+  "id": "sp-11",
+  "name": "간격 11 → 10 (간격-10)",
+  "code": 8,
+  "rows": [
+   {
+    "screen": "관 현황",
+    "n": 8,
+    "sample": [
+     "하다학원 본관서류와 안내에 쓰는 ",
+     "본관위쪽 관 선택에 보이는 짧은 "
+    ],
+    "dw": 0,
+    "dh": 0.63,
+    "diffPct": 3.04,
+    "left": 0,
+    "key": "sp-11-basebranch",
+    "where": "",
+    "injected": false
+   },
+   {
+    "screen": "비용",
+    "n": 10,
+    "sample": [
+     "<div>",
+     "<div>"
+    ],
+    "dw": 0,
+    "dh": 0,
+    "diffPct": 0,
+    "left": 0,
+    "key": "sp-11-coststd",
+    "where": "",
+    "injected": false
+   }
+  ]
+ },
+ {
+  "id": "sp-13",
+  "name": "간격 13 → 12 (간격-12)",
+  "code": 9,
+  "rows": [
+   {
+    "screen": "관 현황",
+    "n": 11,
+    "sample": [
+     "하다학원 본관서류와 안내에 쓰는 ",
+     "본관위쪽 관 선택에 보이는 짧은 "
+    ],
+    "dw": 0.36,
+    "dh": 0.45,
+    "diffPct": 1.93,
+    "left": 0,
+    "key": "sp-13-basebranch",
+    "where": "",
+    "injected": false
+   },
+   {
+    "screen": "운영일정(월간)",
+    "n": 11,
+    "sample": [
+     "12월 수강료 청구",
+     "중1 영어 B반 보강17:00–1"
+    ],
+    "dw": 0,
+    "dh": 0,
+    "diffPct": 1.49,
+    "left": 1,
+    "key": "sp-13-cal",
+    "where": "",
+    "injected": false
+   }
+  ]
+ },
+ {
+  "id": "rd-2",
+  "name": "모서리 2 → 3 (모서리-3)",
+  "code": 13,
+  "rows": [
+   {
+    "screen": "법정 서류",
+    "n": 3,
+    "sample": [
+     "<span>",
+     "<span>"
+    ],
+    "dw": 0,
+    "dh": 0,
+    "diffPct": 0.08,
+    "left": 0,
+    "key": "rd-2-legalstd",
+    "where": "",
+    "injected": false
+   },
+   {
+    "screen": "관 현황",
+    "n": 2,
+    "sample": [
+     "<div>",
+     "<div>"
+    ],
+    "dw": 0,
+    "dh": 0,
+    "diffPct": 0,
+    "left": 0,
+    "key": "rd-2-basebranch",
+    "where": "",
+    "injected": false
+   }
+  ]
+ },
+ {
+  "id": "rd-7",
+  "name": "모서리 7 → 8 (모서리-8)",
+  "code": 5,
+  "rows": [
+   {
+    "screen": "tdck",
+    "n": 18,
+    "sample": [
+     "<span>",
+     "<button>"
+    ],
+    "dw": 0,
+    "dh": 0,
+    "diffPct": 0,
+    "left": 0,
+    "key": "rd-7-tdck",
+    "where": "",
+    "injected": false
+   },
+   {
+    "screen": "flstd",
+    "n": 6,
+    "sample": [
+     "<span>",
+     "<button>"
+    ],
+    "dw": 0,
+    "dh": 0,
+    "diffPct": 0,
+    "left": 0,
+    "key": "rd-7-flstd",
+    "where": "",
+    "injected": false
+   }
+  ]
+ },
+ {
+  "id": "rd-9",
+  "name": "모서리 9 → 8 (모서리-8)",
+  "code": 8,
+  "rows": [
+   {
+    "screen": "운영일정 → 일정 보조창(켬 스위치)",
+    "n": 1,
+    "sample": [
+     "<button>"
+    ],
+    "dw": 0,
+    "dh": 0,
+    "diffPct": 0.06,
+    "left": 0,
+    "key": "rd-9-cal-aside",
+    "where": "",
+    "injected": false
+   }
+  ]
+ },
+ {
+  "id": "rd-11",
+  "name": "모서리 11 → 10 (모서리-10)",
+  "code": 2,
+  "rows": [
+   {
+    "screen": "출석체크 부품 견본(모바일 칩 .m-ckc 꼴)",
+    "n": 1,
+    "sample": [
+     "예정 · 11:30"
+    ],
+    "dw": 0,
+    "dh": 0,
+    "diffPct": 0.26,
+    "left": 0,
+    "key": "rd-11-ck-att-now",
+    "where": "앱 화면(docs/app)에는 0곳 — 모바일 CSS(tools/mobile.css .m-ckc)와 출석체크 견본에만",
+    "injected": false
+   }
+  ]
+ },
+ {
+  "id": "rd-13",
+  "name": "모서리 13 → 12 (모서리-12)",
+  "code": 4,
+  "rows": [
+   {
+    "screen": "숨김 달력 팝업 견본",
+    "n": 6,
+    "sample": [
+     "블록",
+     "마우스"
+    ],
+    "dw": 0,
+    "dh": 0,
+    "diffPct": 1.2,
+    "left": 0,
+    "key": "rd-13-pop-hide-cal",
+    "where": "",
+    "injected": false
+   },
+   {
+    "screen": "속성 칩 · 오버레이 칩 26px 알약(재현 조각)",
+    "n": 4,
+    "sample": [
+     "사진",
+     "영상"
+    ],
+    "dw": 0.75,
+    "dh": 0,
+    "diffPct": 2.21,
+    "left": 0,
+    "key": "rd-13-seg",
+    "where": "",
+    "injected": true
+   }
+  ]
+ }
+]

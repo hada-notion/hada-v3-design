@@ -32,7 +32,7 @@
   .ed h1{font-size:22px;font-weight:700;margin-top:10px;line-height:1.4}
   .ed h2{font-size:17px;font-weight:700;margin-top:8px;line-height:1.45}
   .ed li{list-style:none;padding-left:24px}
-  .ed li[data-t="ul"]::before{content:'';position:absolute;left:11px;top:13px;width:5px;height:5px;border-radius:50%;background:#2E2D29}
+  .ed li[data-t="ul"]::before{content:'';position:absolute;left:11px;top:13px;width:5px;height:5px;border-radius:⟦값:모서리-2⟧px;background:#2E2D29}
   .ed li[data-t="ol"]::before{content:attr(data-n) '.';position:absolute;left:4px;top:2px;width:18px;text-align:right;color:#2E2D29}
   .ed div[data-t="todo"]{padding-left:28px}
   .ed div[data-t="todo"]::before{content:'';position:absolute;left:6px;top:7px;width:14px;height:14px;box-sizing:border-box;border:1.5px solid #8F8C85;border-radius:4px;background:#FFF;cursor:pointer}
@@ -52,7 +52,7 @@
   .cm button{border:0;background:transparent;border-radius:6px;cursor:pointer;font:inherit}
   .cm .ic{width:30px;height:30px;font-size:17px}.cm .ic:hover,.cm .ic[data-on="1"]{background:#EFEEEB}
   .cm .no{height:30px;padding:0 8px;color:#5F5E5A}.cm .no:hover,.cm .no[data-on="1"]{background:#EFEEEB}
-  .cm .sw{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}.cm .sw[data-on="1"]{box-shadow:0 0 0 2px #FFF,0 0 0 4px #2F4FA8}
+  .cm .sw{width:22px;height:22px;border-radius:⟦값:모서리-4⟧px;box-shadow:inset 0 0 0 1px ⟦값:그림자-검정-08⟧}.cm .sw[data-on="1"]{box-shadow:0 0 0 2px #FFF,0 0 0 4px #2F4FA8}
   .ed hr{border:0;border-top:1px solid #E3E1DC;margin:12px 4px;padding:0;height:0}
   .ed a{color:var(--acc)}
   .ed [data-empty]::after{content:attr(data-ph);color:#B5B2AB;pointer-events:none;position:absolute;left:4px;top:2px}
@@ -61,7 +61,7 @@
   .fill::before{content:'{';opacity:.5;margin-right:1px}.fill::after{content:'}';opacity:.5;margin-left:1px}
   .fv{background:#FFF6D6;border-radius:3px;box-shadow:0 0 0 1px #F1DE96}
   .ro .ed>*:not([data-t="call"]):hover{background:transparent}
-  .pop{position:fixed;z-index:1000;background:#FFF;border-radius:10px;box-shadow:0 8px 28px rgba(31,30,27,.16),0 0 0 1px #E3E1DC;padding:4px;font-size:13px}
+  .pop{position:fixed;z-index:1000;background:#FFF;border-radius:10px;box-shadow:0 8px 28px ⟦값:그림자-회색9-16⟧,0 0 0 1px #E3E1DC;padding:4px;font-size:13px}
   .menu{width:240px;max-height:320px;overflow:auto}
   .menu .hd{padding:6px 8px 4px;font-size:11px;color:#8F8C85}
   .menu button{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border:0;border-radius:6px;background:transparent;font:inherit;text-align:left;cursor:pointer;color:#1F1E1B}

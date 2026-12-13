@@ -4,7 +4,9 @@
   // 확정 청구 저장(hada-v3-bill, 수강료 확정이 채움 — 서버 연결 때 = bills) 전체. 저장이 없으면 빈 목록
   billAll() { let o = null; try { o = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-bill')) || 'null'); } catch (e) { o = null; } return o && Array.isArray(o.L) ? o.L.slice() : []; }
   // 미납 = 화면 이름(billStView)이 '미납'인 청구(받은 돈이 모자란 부분 납부 포함 — 확정 그대로). 완납 · 취소는 뺌
-  billUnpaidList() { return this.billAll().filter((b) => this.billStView(b.st) === '미납'); }
-  billUnpaidCount() { return this.billUnpaidList().length; }
+  billUnpaidList(br) { const inBr = br && this.lcBrIs ? this.lcBrIs(br) : null; return this.billAll().filter((b) => this.billStView(b.st) === '미납' && (!inBr || inBr(b.cls))); }   /* br 주면 그 관 몫 = 청구의 클래스(cls)가 속한 관(lesson-count lcBrOf와 같은 규칙 — 클래스에 관 값이 없으면 첫 운영 관) */
+  billUnpaidCount(br) { return this.billUnpaidList(br).length; }
   // 남은 금액 = 청구액 − 받은 돈(0 아래로 안 감). 미납 합계 · 수강료 탭이 같이 씀
   billLeft(b) { return Math.max((Number(b && b.amt) || 0) - (Number(b && b.got) || 0), 0); }
+  // 청구 메모 선언(부품 note, 장 C-P53) — 수강료 · 청구·결제가 같이 씀. 저장 hada-v3-bn · 강사 · 조교 = 안 보임 · 실장 = 고침만(지움 불가)
+  billNoteDecl() { return { key: 'hada-v3-bn', noun: '청구 메모', ph: '＋ 메모', deny: { all: ['강사', '조교'], trash: ['실장'] }, msg: { none: '확정한 뒤에 청구 메모를 적습니다 — 확정 전 줄은 아직 청구가 아닙니다', ro: '완납한 청구의 메모는 읽기만 합니다' } }; }

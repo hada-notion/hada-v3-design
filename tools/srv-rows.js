@@ -3,6 +3,13 @@
   // 읽은 줄은 state.srvRows · srvE(브라우저에 남기지 않음 — build-app TRANS). 서버 모드가 꺼져 있으면 원래 함수 그대로(srvWrap).
   // 창구 원본: academy-management-v3 docs/화면-창구-연결.md 0 · 5-4 · 5-5
   srvOn() { try { return !!(typeof parent !== 'undefined' && parent !== window && parent.hadaSrv && parent.hadaMe); } catch (e) { return false; } }
+  // ── 데이터 길이 할 수 있는 것: 화면은 출처(예시 · 서버)를 묻지 않고 이것만 묻는다(대표 261213 데이터 길 한 곳) ──
+  //   undo = 표에서 바꾼 것을 브라우저에서 바로 되돌림(서버는 저장이 뒤에서 가므로 안 됨) · avEdit = 직원 사진 칸 고치기(서버 칸 없음)
+  //   이 파일이 없는 화면은 늘 예시 길 → 부르는 쪽은 `!this.dataCan || this.dataCan(k)`
+  dataCan(k) { return !this.srvOn() || !({ undo: 1, avEdit: 1 })[k]; }
+  // 서버에서 아직 읽기만 하는 화면의 권한(plPerm) — 메뉴는 srvWrap({ plPerm() { return this.srvReadOnly('클래스'); } })로만 씀
+  srvReadOnly(what) { const why = '서버에 연결된 화면은 아직 읽기만 합니다(' + what + ' 추가 · 수정은 다음 판)';
+    return { make: { v: '불가', why }, edit: { v: '불가', why }, trash: { v: '불가', why }, trashKind: 'none' }; }
   srvMe() { try { return parent.hadaMe || {}; } catch (e) { return {}; } }
   srvBrs() { return (this.srvMe().branches || []).filter((b) => b && b.id); }
   // 새 줄의 관 = 위 관 칸에서 고른 관, 전체 관이면 첫 관
@@ -59,12 +66,12 @@
   }
   srvCss(extra) { if (typeof document === 'undefined' || !document.head) return; let el = document.getElementById('srv-css'); if (!el) { el = document.createElement('style'); el.id = 'srv-css'; document.head.appendChild(el); }
     const t = '[role="status"] button:empty{display:none!important}' + (extra || ''); if (el.textContent !== t) el.textContent = t; }
-  // 빈 목록 자리: 읽는 중 · 못 읽음(다시 읽기)
+  // 빈 목록 자리: 못 읽음(다시 읽기). '불러오는 중…'은 공용 상태(엔진 dataLoading → 04-js 빈 자리) — 여기는 판정만 줌
+  static { this.srvWrap({ dataLoading(o) { return this.state.srvRows === undefined; } }); }
   srvEmpty(v) {
     const S = this.state; this.srvCss(this.srvCssX ? this.srvCssX() : '');
     if (!v || String(v.emTitle || '').indexOf('아직') !== 0) return v;
-    if (S.srvRows === undefined) Object.assign(v, { emTitle: '불러오는 중…', emSub: '서버에서 목록을 읽고 있습니다.', emBtn: '' });
-    else if (S.srvE) Object.assign(v, { emTitle: '목록을 읽지 못했습니다', emSub: S.srvE, emBtn: '다시 읽기', emAct: () => this.srvLoad() });
+    if (S.srvE && S.srvRows !== undefined) Object.assign(v, { emTitle: '목록을 읽지 못했습니다', emSub: S.srvE, emBtn: '다시 읽기', emAct: () => this.srvLoad() });
     return v;
   }
   // 서버 모드일 때만 바꿔 끼움: map[이름] = function(원래 함수, ...인자). 꺼져 있으면 원래 함수 그대로 부름

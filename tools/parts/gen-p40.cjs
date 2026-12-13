@@ -1,11 +1,11 @@
 // node gen-p40.cjs <out> — C-P40 옵션 칩 · 옵션 색 창 · 옵션 목록 창 · 메타 줄 (261211 부품 정리)
-// 설계 = 과제 261208-v3공통틀표\결과\부품-C-P40-설계-261211.md. 값 원본 = 코드: 팔레트는 project/Screens.dc.html의 OPTPAL(), 차트 짝 색은 chPAL()에서 읽어 옴(시트가 코드를 따름).
+// 설계 = 과제 261208-v3공통틀표\결과\부품-C-P40-설계-261211.md. 값 원본 = 코드: 팔레트는 project/Screens.dc.html의 OPTPAL(), 차트 짝 색은 chPAL() → dotPal()(lib-bridge로 불러 값을 얻음)(시트가 코드를 따름).
 const L = require("./parts-lib2.cjs");
 const { INK, G, BD, LBD, LN, BG, SEL, PH, A, ic, card, ul, st, note, well, tbl, page } = L;
 const path = require("path");
 const src = L.fs.readFileSync(path.join(__dirname, "../../project/Screens.dc.html"), "utf8");
 const grab = (name) => { const m = new RegExp(name + "\\(\\) \\{ return (\\[\\[[\\s\\S]*?\\]\\]); \\}").exec(src); if (!m) throw new Error(name + " 못 찾음"); return eval(m[1]); };
-const PAL = grab("OPTPAL0"), CH = grab("chPAL");   // PAL 칸 = [키, 이름, 바탕, 글자, 짧은 이름] · CH 칸 = [이름, 막대 색]
+const PAL = grab("OPTPAL0"), CH = require("./lib-bridge.cjs").chPAL();   // PAL 칸 = [키, 이름, 바탕, 글자, 짧은 이름] · CH 칸 = [이름, 막대 색]
 const DOT = { green: "#2E9E57", orange: "#C9721A", red: "#D8483A" };   // 점 색(체크가 지금 쓰는 세 값 · 나머지는 코드 단계에서 확정)
 const shadow = "0 8px 28px rgba(31,30,27,.16),0 0 0 1px #E3E1DC";
 

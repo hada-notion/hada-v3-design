@@ -1,0 +1,85 @@
+  // ○공용창
+  // ── 공용 창 묶음 나머지 넷(C-P51 · 기획 '차례 4' · 대표 261213): 상담 잡기 · 수강등록 · 보강 잡기 · 발송 확인 — 확인 창(confirm-lib asBtns · openConfirm) 선언을 만드는 부품 ──
+  //   창 틀 = 확인 창 그대로(입력 칸 fields → 오른쪽 '이 일이 일으키는 것' lines → 경고 warn → 단추). 이 파일은 '선언 만들기'만: 저장 · 읽기는 부르는 쪽이 콜백으로 넘김(localStorage · 화면 상태를 직접 읽지 않음).
+  //   명세 칸(spec-keys 등록): consultWin · enrollWin · makeupWin · sendCheckWin — 값 = 아래 각 메서드의 옵션 한 덩이. 화면은 this.winOpen('enroll', { nm: '예시 학생' })처럼 명세 값 + 그때그때 값을 합쳐 엶.
+  //   메서드: winOpen(종류, 그때 값) · winConsult(o) · winEnroll(o) · winMakeup(o) · winSendCheck(o) · winLines(…). 앞 셋은 (입력 값) => 선언(입력 값이 바뀔 때마다 줄 · 경고 · 막기가 다시 계산됨), winSendCheck은 선언 객체.
+  //   '엔진 큰 일'(이 부품이 안 하는 것): 서버에 쓰기(수강 줄 · 상담 줄 · 보강 수업 · 알림톡 발송 호출) — 콜백 save · ok · sendOne 안에서 메뉴가 함. 메뉴 블록의 손글 선언을 이 부품으로 옮기는 일도 메뉴 몫.
+  //   색 점: 초록 #2F8F5B(생김) · 파랑 #8DABE8(참고) · 빨강 #D8483A(막힘 · 겹침) · 노랑 #C9A21A(주의) — 기존 확인 창 선언과 같은 값(새 hex 없음).
+  winP2(x) { return String(x).padStart(2, '0'); }
+  winMD(s) { return String(s || '').slice(5, 10).replace('-', '/'); }
+  winLine(t, tone, s) { const D = { make: '#2F8F5B', ref: '#8DABE8', bad: '#D8483A', warn: '#C9A21A' }; const o = { t, dot: D[tone] || D.ref }; if (s) o.s = s; return o; }
+  // 명세 값 + 그때 값을 합쳐 창을 엶: kind = 'consult' | 'enroll' | 'makeup' | 'sendCheck'. 명세에 그 칸이 없으면 그때 값만 씀.
+  winOpen(kind, ctx) {
+    const K = { consult: 'consultWin', enroll: 'enrollWin', makeup: 'makeupWin', sendCheck: 'sendCheckWin' }[kind]; if (!K) return;
+    const o = Object.assign({}, (this.SPEC && this.SPEC()[K]) || {}, ctx || {});
+    const M = { consult: 'winConsult', enroll: 'winEnroll', makeup: 'winMakeup', sendCheck: 'winSendCheck' }[kind], d = this[M](o);
+    if (typeof this.openConfirm === 'function') this.openConfirm(d, d && d.title ? undefined : o.title);
+  }
+  // 상담 잡기 — 일시 한 칸. o = { nm(학생 이름), kd('전화 상담'|'방문 상담'|'오리엔테이션' …), can(참거짓: 원장 · 실장만), at0('YYYY-MM-DDTHH:MM' 처음 일시), pend?:{ step, at, st:'예정', md } (이미 잡힌 예정 상담), ok(at) => void|{ ok, fail } 저장 }
+  winConsult(o) {
+    return (v) => { const at = v.at === undefined ? o.at0 || '' : v.at, pend = o.pend || null, open = !!(pend && !String(pend.md || '').trim() && pend.st === '예정'), kd = o.kd;
+      return { title: kd + ' 잡기 · ' + o.nm, okT: '잡기', okOff: o.can === false ? '상담은 원장 · 실장만 잡습니다' : !at ? '일시를 정해 주세요' : '',
+        fields: [{ id: 'at', label: '일시', kind: 'datetime', v: at }], lnT: '이 일이 일으키는 것',
+        lines: [this.winLine(o.nm + ' 학생에 ' + kd + ' 예정 한 건이 생깁니다', 'make', String(at).replace('T', ' ').replace(/-/g, '.')), this.winLine('학생 상태는 그대로(상담 단계만 ' + kd + '으로)', 'ref')].concat(open ? [this.winLine('이미 잡힌 ' + (pend.step === '수강 예정' ? '오리엔테이션' : pend.step) + ' 예정(' + this.winMD(pend.at) + ')이 있습니다 — 기록 전', 'warn')] : []),
+        warn: open ? '이미 잡힌 상담이 있습니다 — 그래도 새로 잡을 수 있습니다' : '', resultT: o.nm + ' · ' + kd + ' 잡았습니다',
+        ok: () => { const z = o.ok ? o.ok(at) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
+  }
+  // 수강등록 — 학생 고정 · 클래스 · 수강 시작일 · 수강 시간. o = { nm, today('YYYY-MM-DD'), can,
+  //   classes:[{ k, t }](고를 수 있는 클래스), slots(k) => [{ k, day, s, e, room? }](그 클래스 시간표), cap(k) => { n(지금 수강 수), cap(정원 · 0이면 없음) },
+  //   mine:[{ k, name, slots:[{ day, s, e }] }](이 학생이 지금 다니는 수업 — 겹침 계산), save({ cls, day, full(대기), sel(고른 시간 k 배열), all(시간표 전체인지) }) => void|{ ok, fail } }
+  winEnroll(o) {
+    const up = (x) => String(x || '').replace(/[-\/]/g, '.'), hm = (t) => String(t || '').slice(0, 5), nmOf = (k) => (o.classes.find((c) => c.k === k) || { t: k }).t;
+    return (v) => { const CL = o.classes || [], cls = v.cls === undefined ? (CL[0] ? CL[0].k : '') : v.cls, cp = cls ? (o.cap ? o.cap(cls) : { n: 0, cap: 0 }) : { n: 0, cap: 0 }, full = !!(cp.cap && cp.n >= cp.cap), day = v.day === undefined ? o.today : v.day,
+        sl = cls ? (o.slots ? o.slots(cls) : []) : [], allK = sl.map((x) => x.k), pickK = v.slots === undefined ? allK : String(v.slots).split(',').filter((k) => allK.includes(k)), sel = sl.filter((x) => pickK.includes(x.k)),
+        lab = (x) => (x.day || '') + ' ' + hm(x.s) + '–' + hm(x.e) + (x.room ? ' · ' + x.room : ''), busy = cls ? (o.mine || []).find((b) => b.k === cls) : null, clash = [];
+      (o.mine || []).filter((b) => b.k !== cls).forEach((b) => (b.slots || []).forEach((y) => sel.forEach((x) => { if (y.day === x.day && hm(x.s) < hm(y.e) && hm(y.s) < hm(x.e)) clash.push(x.day + ' ' + hm(x.s) + '–' + hm(x.e) + ' · 지금 다니는 ' + b.name + ' ' + hm(y.s) + '–' + hm(y.e) + '와 겹침'); })));
+      const lines = [this.winLine(cls ? (full ? '정원이 찼습니다(' + cp.n + '/' + cp.cap + '명) — 대기로 저장, 자리가 나면 수강 시작' : '정원 ' + cp.n + ' → ' + (cp.n + 1) + (cp.cap ? ' / ' + cp.cap + '명' : '명')) : '클래스를 고르면 정원이 보입니다', full ? 'bad' : 'make')]
+        .concat(sel.length ? sel.map((x) => this.winLine(lab(x), 'ref', '이 클래스 시간표')) : (cls ? [this.winLine('이 클래스에는 아직 시간표가 없습니다', 'warn')] : [])).concat(clash.map((t) => this.winLine(t, 'bad')))
+        .concat([this.winLine(full ? '수강 시작일 비움 · 대기' : up(day || o.today) + '부터 수강 중', 'ref')]);
+      return { title: '수강등록 · ' + o.nm, okT: full ? '대기로 저장' : '등록',
+        okOff: o.can === false ? '새 수강은 원장 · 실장만 등록합니다' : !cls ? '클래스를 골라 주세요' : busy ? o.nm + '은(는) 이미 ' + nmOf(cls) + '을(를) 수강 중입니다' : sl.length > 1 && !sel.length ? '수강 시간을 하나 이상 골라 주세요' : !full && !day ? '수강 시작일을 정해 주세요' : '',
+        fields: [{ id: 'cls', label: '클래스', kind: 'sel', v: cls, opts: CL.map((c) => ({ v: c.k, t: c.t })) }, { id: 'day', label: '수강 시작일', kind: 'date', pair: 'pair-start → 수강 종료일', src: 'input', v: day }].concat(sl.length > 1 ? [{ id: 'slots', label: '수강 시간(기본 전체)', kind: 'multi', v: pickK.join(','), opts: sl.map((x) => ({ v: x.k, t: lab(x) })) }] : []),
+        lnT: '이 일이 일으키는 것', lines, warn: clash.length ? '시간이 겹치는 수업이 있습니다 — 그래도 등록할 수 있습니다' : '', resultT: o.nm + ' · ' + (full ? '대기로 저장했습니다' : '수강등록했습니다'),
+        ok: () => { const z = o.save ? o.save({ cls, day: full ? '' : day, full, sel: sel.map((x) => x.k), all: !(sl.length > 1 && sel.length < sl.length) }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
+  }
+  // 보강 잡기 — 기존 보강 수업 고르기 또는 새 보강 수업(날짜 · 시작 · 끝 · 강의실). o = { need:{ n(학생), cls, when(결석 날) }|null(없으면 '이미 배정됐거나 없는 줄'), today, tomorrow('YYYY-MM-DD'), can,
+  //   slots:[{ k, date, s0, e0, n(명단), who?, room? }](같은 반에 이미 잡힌 보강 수업), rooms:['강의실 이름'], save({ ex(고른 기존 수업|null), date, s0, e0, room }) => void|{ ok, fail } }
+  winMakeup(o) {
+    return (v) => { const N = o.need || null, SL = o.slots || [], pick = v.slot === undefined ? '' : v.slot, ex = SL.find((x) => x.k === pick) || null, isNew = !ex, rooms = o.rooms || [],
+        date = ex ? ex.date : (v.date === undefined ? o.tomorrow : v.date), s0 = ex ? ex.s0 : (v.s0 === undefined ? '16:00' : v.s0), e0 = ex ? ex.e0 : (v.e0 === undefined ? '17:30' : v.e0), room = ex ? ex.room || '' : (v.room || ''), past = !!date && date < o.today;
+      const lines = [this.winLine(ex ? '기존 보강 수업에 배정 · 명단 ' + ex.n + ' → ' + (ex.n + 1) + '명' : '새 보강 수업 추가 · 명단 0 → 1명', 'make'), this.winLine((date ? this.winMD(date) : '날짜 없음') + ' ' + s0 + '–' + e0 + (room ? ' · ' + room : ''), 'ref')]
+        .concat(past ? [this.winLine('지난 날짜입니다 — 배정하면 바로 「완료」으로 가서 이 표의 배정 전 · 배정됨에서 사라집니다', 'bad')] : [])
+        .concat([this.winLine('결석 줄은 「배정됨」으로 바뀜', 'ref', '학부모 보강 안내는 담당자가 직접 보냅니다(자동 발송 없음)')]);
+      return { title: '보강 잡기', whoT: '보강이 필요한 학생', who: N ? [N.n + ' · ' + N.cls + ' ' + N.when + ' 결석'] : [], okT: '배정', doneW: '완료', runW: '처리 중',
+        okOff: !N ? '이미 배정됐거나 없는 줄입니다' : o.can === false ? '보강을 잡는 일은 원장·실장만 합니다' : isNew && (!date || !s0 || !e0) ? '날짜와 시간을 정해 주세요' : isNew && e0 <= s0 ? '끝나는 시각이 시작보다 늦어야 합니다' : '',
+        fields: [{ id: 'slot', label: '보강 수업', kind: 'sel', v: pick, opts: [{ v: '', t: '새 보강 수업 추가' }].concat(SL.map((x) => ({ v: x.k, t: this.winMD(x.date) + ' ' + x.s0 + '–' + x.e0 + ' · ' + x.n + '명' }))) }]
+          .concat(isNew ? [{ id: 'date', label: '날짜', kind: 'date', v: date }, { id: 's0', label: '시작', kind: 'time', v: s0 }, { id: 'e0', label: '끝', kind: 'time', v: e0 }].concat(rooms.length ? [{ id: 'room', label: '강의실', kind: 'sel', v: room, opts: [{ v: '', t: '정하지 않음' }].concat(rooms.map((n) => ({ v: n, t: n }))) }] : []) : []),
+        lnT: '이 일이 일으키는 것', lines, warn: past ? '지난 날짜에도 배정할 수 있습니다(막지 않음)' : '', resultT: (N ? N.n : '') + ' 보강을 ' + this.winMD(date) + ' ' + s0 + '에 배정했습니다',
+        ok: () => { if (!N) return { ok: 0, fail: ['이미 배정됐거나 없는 줄입니다'] }; const z = o.save ? o.save({ ex, date, s0, e0, room }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
+  }
+  // 발송 확인 — 받는 사람 목록 · 보낼 내용 · 경고 줄(연락처 없음 · 한마디 없음 · 이미 발송 · 막음) · 차례 발송 · 결과. 알림톡 단추(asSendBtn)가 만드는 확인 창 선언을 그대로 돌려줌 — 입력 값 = asSendBtn(s)의 s:
+  //   o = { kind('알림톡 종류 글'), to:[{ name, tel?, body?, source?, warn?(부르는 쪽 경고 글), block?(막음 사유) }], body?(공통 글), source?, max?(한 번에 최대 · 기본 50), enabled?(false면 막음), test?(기본 true = 실제로 안 보냄), label?, off?(막는 사유 글),
+  //         sendOne?(받는 사람) => { ok, why?, res? } 실제 발송 연결, onSent?(결과) 끝난 뒤 할 일,
+  //         by?(보내는 사람 글), role?('원장' | '실장' | '강사' | '조교'), noticeRows?([{ kind, noticeOn }] — 없는 구분 = 꺼짐), noSend?(발송 op 없는 구분 글 배열 · 기본 ['수업 일정 안내']), noKind?(true | 사유 글 — 서버 구분이 없는 안내: 단추 회색 + 사유), skipRows?(기본 true — 막은 건도 결과 줄에 '건너뜀' · 흐름 12) }
+  winSendCheck(o0) {
+    // 기획 흐름 12(261213 확정): 확인 창 한 벌 — 받는 사람 · 보낼 글 · 보냄 / 건너뜀 / 막음 세기 · 경고 줄 · 보내는 사람 · [취소 · 경고 줄 포함해 보내기 · 경고 줄 빼고 보내기] → 결과 줄 4종(발송됨 · 일부 발송 · 오류 · 건너뜀) → 오류만 다시 보내기.
+    //   서버 구분이 없는 안내(o.noKind)는 숨기지 않고 단추를 회색으로 + 사유 글(okOff). 빨강은 안 씀 — 오류는 다시 보내면 되는 주황.
+    //   회색 단추 사유 판정(기획 서버 판 74 · 화면 값 ?srv=0 — 서버 이름 noticeOn 그대로): ㉠ 조교(o.role '조교')는 서버가 거절 → '원장·실장에게 물어 주세요' ㉡ 발송 op가 아직 없는 구분(noSend 목록 · 기본 ['수업 일정 안내']) 또는 noKind → '발송 종류가 아직 없어요' ㉢ o.noticeRows = [{ kind, noticeOn }] 에서 이 구분이 없거나 noticeOn이 꺼짐 → 알림 꺼짐(원장 · 실장 · 강사만 켬 판정; 안내 링크 글은 원장에게만)
+    const noSend = o0.noSend || ['수업 일정 안내'], nr = o0.noticeRows, row = nr ? nr.find((r) => r.kind === o0.kind) : null, mgr = o0.role === '원장';
+    const why = o0.off ? o0.off : o0.role === '조교' ? '원장·실장에게 물어 주세요' : o0.noKind ? (typeof o0.noKind === 'string' ? o0.noKind : '발송 종류가 아직 없어요') : noSend.indexOf(o0.kind) >= 0 ? '발송 종류가 아직 없어요' : nr && !(row && row.noticeOn) ? (mgr ? '알림이 꺼져 있어요 — 설정 › 알림톡에서 켜세요' : '원장이 켜야 보낼 수 있어요') : '';
+    const o = Object.assign({ skipRows: true }, o0, why ? { off: why } : {}), B = this.asSendBtn(o), C = B.confirm, SEND = (C.items || []).filter((it) => !it.skipWhy), warn = (C.warnList || []).filter((w) => !/^막음/.test(w.why)).length, blocked = (o.to || []).filter((x) => x.block).length;
+    const sentBefore = (C.warnList || []).filter((w) => /이미 발송/.test(w.why)).length;
+    C.okOff = B.off || '';
+    C.okT = warn ? '경고 줄 포함해 보내기' : SEND.length > 1 ? SEND.length + '건 보내기' : '보내기';
+    if (C.okAlt) C.okAlt.t = '경고 줄 빼고 보내기 (' + C.okAlt.items.length + '건)';
+    C.retryT = (n) => '오류 ' + n + '명 다시 보내기';
+    C.doneW = '발송됨'; C.runW = '보내는 중'; C.failW = '오류'; C.failWarn = true;
+    C.sumT = (R) => '발송됨 ' + (R.ok || 0) + ' · 일부 발송 0 · 오류 ' + ((R.fail || []).length) + ' · 건너뜀 ' + (R.skip || 0);
+    C.lnT = '이 일이 일으키는 것';   /* 오른쪽 칸: 세기 · 경고 · 보내는 사람 · 이력 */
+    C.lines = [this.winLine('보냄 ' + SEND.length + ' · 건너뜀 ' + blocked + ' · 경고 ' + warn + (sentBefore ? ' (이미 보냄 ' + sentBefore + ')' : ''), SEND.length ? 'make' : 'warn', C.test ? '시험 — 실제로 보내지 않고 이력만 남김' : '한 건씩 차례로 · 같은 창에서 두 번 눌러도 요청 번호가 같아 한 번만')]
+      .concat(blocked ? [this.winLine('막음 ' + blocked + '건은 보내지 않고 결과 줄에 건너뜀으로 남김', 'warn')] : [])
+      .concat(o.by ? [this.winLine('보내는 사람 · ' + o.by, 'ref')] : [])
+      .concat([this.winLine('발송 기록에 사람별 한 줄로 남음(고정 — 수정 · 삭제 없음)', 'ref', '오류였던 사람만 새 요청 번호로 다시 보낼 수 있음')]);
+    return C;
+  }
+  // ●공용창

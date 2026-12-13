@@ -5,9 +5,9 @@ module.exports = () => {
   const MENU = require('../../parts/p21-menu.json').menu.map(([g, it]) => [g, it.map(([n]) => n)]);
   return `  // ── 설정 › 권한 덧붙임(tools/menus/settings/perm-extra.cjs) ──
   pmMENU() { return ${JSON.stringify(MENU)}; }
-  pmSV() { try { return typeof parent !== 'undefined' && parent !== window && parent.hadaSrv && parent.hadaMe ? { srv: parent.hadaSrv, me: parent.hadaMe } : null; } catch (e) { return null; } }
+  pmSV() { return this.meSrv(); }   // 서버 길 판정 = me-extra meSrv 한 곳
   pmSay(w) { const E = { '메일 꼴': '메일 주소를 확인해 주세요.', '이미 직원': '이미 들어와 있는 직원입니다.', '이미 초대 대기 중': '이미 초대해 둔 메일입니다.', '내 관이 아님': '고를 수 있는 관이 아닙니다.', '초대할 수 없는 역할': '이 역할을 초대할 권한이 없습니다.', '초대로 줄 수 없는 역할': '그 역할은 초대로 줄 수 없습니다.', '없는 역할': '없는 역할입니다.', '그 관의 직원 줄이 아님': '고른 관의 직원 줄이 아닙니다.', '없는 초대': '이미 취소됐거나 받은 초대입니다.', net: '연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.' }; return E[w] || (w ? '처리하지 못했습니다(' + w + ').' : '처리하지 못했습니다.'); }
-  pmCall(op) { const S = this.pmSV(); let p = null; try { p = S ? S.srv.call(op) : null; } catch (e) { p = null; } return Promise.resolve(p).then((r) => r || { ok: false, why: '확인하지 못함' }, () => ({ ok: false, why: 'net' })); }
+  pmCall(op) { return this.srvCall(op); }
   pmBoss() { return this.meBoss(); }   /* 직원 목록 읽기 기준 한 곳 = me-extra.cjs(서버 canAct: 관리자 · 원장) */
   pmGrant() { return this.meGrant(this.pmBrs().map((b) => b.id)); }   /* 초대 = 서버 myAccess.grant { 관 id: [역할…] } 한 원본 */
   pmInv() { return Object.keys(this.pmGrant()).length > 0; }
@@ -39,8 +39,10 @@ module.exports = () => {
     const lv = this.pmLv(), LV = ['안 보임', '보기', '수정'];
     this.pmMENU().forEach(([g, items]) => { const vals = items.map((n) => lv(g, n)), same = vals.every((x) => x === vals[0]);
       mk('g|' + g, g + ' 전체', '역할 권한', { '묶음': g, '원장 권한': '수정', '강사 권한': same ? LV[vals[0]] : '섞여 있음' }, { pmG: g, pmKeys: items.map((n) => g + '|' + n), pmLv: same ? vals[0] : -1 });
-      items.forEach((n) => mk('m|' + g + '|' + n, n, '역할 권한', { '묶음': g, '원장 권한': '수정', '강사 권한': LV[lv(g, n)] }, { pmKeys: [g + '|' + n], pmLv: lv(g, n) })); });
+      items.forEach((n) => mk('m|' + g + '|' + n, n, '역할 권한', { '묶음': g, '원장 권한': '수정', '강사 권한': LV[lv(g, n)] }, { pmKeys: [g + '|' + n], pmLv: lv(g, n) }));
+      if (g === '직원') mk('p|teacher_stats_view', '강사 성과 보기', '역할 권한', { '묶음': '직원', '원장 권한': '모두', '강사 권한': this.pmPv() }, { pmP: 'teacher_stats_view', pmKeys: ['teacher_stats_view|강사'], pmLv: 0 });   /* 세 값 칸(모두 · 자기 것만 · 없음, 강사 성과 보기 — 서버 키 teacher_stats_view · teacher_stats_own), 원장 = 모두 · 그 밖 기본 없음 */ });
     return out; }
+  pmPv() { const P = this.pmPerm(), v = P['teacher_stats_view|강사'] !== undefined ? P['teacher_stats_view|강사'] : P['teacher_stats.view|강사'];   /* 옛 키도 읽음 */ return ['모두', '자기 것만', '없음'].includes(v) ? v : '없음'; }
   SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(), self = this;
     Object.defineProperty(s, 'perm', { configurable: true, enumerable: true, get() { const tab0 = (self.tabK ? self.tabK(self.state.stab || 0) : 0) === 0, why = tab0 ? '관리자 · 원장만 직원을 초대합니다' : '역할 권한 줄은 메뉴에서 정해집니다 — 강사 권한 칸에서 고릅니다';
       return { make: tab0 && self.pmInv() ? { v: '가능' } : { v: '불가', why }, edit: tab0 ? { v: '불가', why: '직원 줄은 초대 · 취소로만 바꿉니다' } : { v: '가능' }, trash: { v: '불가', why: '여기서는 삭제하지 않습니다 — 초대는 [초대 취소]' }, trashKind: 'none' }; } });
@@ -68,6 +70,6 @@ module.exports = () => {
     if (name === '역할' || name === '원장 권한') return { chip: (r) => ((name === '원장 권한' || r._role === '원장') ? ['#E1EAFB', '#2349A3'] : ['#EFEEEB', '#2E2D29']) };
     if (name === '상태') return { chip: (r) => (r._st === '초대 대기' ? ['#FDEBD9', '#8A4A0B'] : ['#DDF1E3', '#1E6B3A']) };
     if (name === '관리') return { acts: (r) => (r._st !== '초대 대기' ? [] : [{ t: '재발송', go: (x) => this.pmResend(x), aria: r.name + ' 초대 재발송' }, { t: '초대 취소', go: (x) => this.pmCancel(x), aria: r.name + ' 초대 취소', tone: 'danger' }]) };
-    if (name === '강사 권한') return { type: 'sel', opts: ['안 보임', '보기', '수정'], get: (r) => (r.pmLv < 0 ? '섞여 있음' : ['안 보임', '보기', '수정'][r.pmLv]), set: (r, v) => { const i = ['안 보임', '보기', '수정'].indexOf(v); if (i < 0 || !r.pmKeys) return; this.pmSet(r.pmKeys, i); this.notice(r.name + ' 강사 권한 → ' + v + (r.pmKeys.length > 1 ? ' (하위 ' + r.pmKeys.length + '개 같이)' : ''), (this._pmU || {}).undo); } };   /* 칸 종류 sel + set(표 부품 f55f46b34) — 묶음 줄은 하위 전체 */
+    if (name === '강사 권한') return { type: 'sel', opts: (r) => (r && r.pmP ? ['모두', '자기 것만', '없음'] : ['안 보임', '보기', '수정']), get: (r) => (r.pmP ? this.pmPv() : r.pmLv < 0 ? '섞여 있음' : ['안 보임', '보기', '수정'][r.pmLv]), set: (r, v) => { if (r.pmP) { if (!['모두', '자기 것만', '없음'].includes(v)) return; this.pmSet(r.pmKeys, v); this.notice(r.name + ' 강사 권한 → ' + v, (this._pmU || {}).undo); return; } const i = ['안 보임', '보기', '수정'].indexOf(v); if (i < 0 || !r.pmKeys) return; this.pmSet(r.pmKeys, i); this.notice(r.name + ' 강사 권한 → ' + v + (r.pmKeys.length > 1 ? ' (하위 ' + r.pmKeys.length + '개 같이)' : ''), (this._pmU || {}).undo); } };   /* 칸 종류 sel + set(표 부품 f55f46b34) — 묶음 줄은 하위 전체 */
     return null; }`;
 };

@@ -98,7 +98,7 @@
   }
   // 학생 명세(공용 표가 읽는 값 — 이 화면이 표에 주는 것은 여기 한 곳). 열 종류: text · date · sel · num
   SPEC1() { return this._spec1 || (this._spec1 = {
-    noun: '학생', unit: '명', tn: '이름', baseTab: '학생 목록', baseOnly: '신규문의', aside: { label: '학생 상세 서랍', tabs: (r) => this.stuTabs(r), em: (r, c, tab) => this.stuEm(r, tab), vals: (v, c) => this.stuAside(v, c), head: (r, c) => this.stuHead(c.v), foot: (c) => this.stuFoot(c.v),
+    noun: '학생', unit: '명', stDot: true, tn: '이름', baseTab: '학생 목록', baseOnly: '신규문의', aside: { label: '학생 상세 서랍', tabs: (r) => this.stuTabs(r), em: (r, c, tab) => this.stuEm(r, tab), vals: (v, c) => this.stuAside(v, c), head: (r, c) => this.stuHead(c.v), foot: (c) => this.stuFoot(c.v),
       blocks: (r, c) => ({ secs: c.isNw0 || !(c.dtab || 0) ? this.ieSecs(c.sel0, c.isNw0, c.edOn, c.ie, c.accent, c.all) : null }),
       page: { blocks: (r, c, tab) => (tab === '정보' ? { form: this.stuPageForm(r) } : { secs: null }), head: (r, c) => Object.assign({}, this.stuHead(c.v), { actions: (() => { if (this.stuPageTabs(r)[Math.min((c && c.dtab) || 0, this.stuPageTabs(r).length - 1)] === '재무') return this.stuFinActs(r); return this.stuActions(r); })() }), kind: '학생', rows: () => this.SPEC1().rows(), sub: (r) => (r.status === '퇴원' ? '퇴원생' : r.status === '신규문의' || r.status === '수강 예정' ? '신규문의' : '재원생'), tabs: (r) => this.stuPageTabs(r), em: (r, c, tab) => this.stuPageEm(r, tab) } },   /* 개별 페이지(대표 261211): 전체 너비 · 탭 안 줄은 오른쪽 상세(기본틀 cal-pgaside) */   // 보조창 = 공용 틀(asideMake) + 학생 값
     tabs: [
@@ -142,7 +142,7 @@
       { name: '학년', type: 'sel', ref: true, get: (r) => r.grade, key: 'grade', kind: 'date', pair: 'single', src: 'calc', note: '생년월일로 계산하는 읽기 칸(학년·만 나이)' },
       { name: '성별', type: 'sel', get: (r, e) => e[0], key: 'gender', chip: (r) => this.optColOf('성별', (r.ex || [])[0]) || ['#EFEEEB', '#4A4842'] },
       { name: '생년월일', type: 'date', get: (r, e) => e[1], key: 'bd', ph: '예: 2012.03.14', kind: 'date', pair: 'single', src: 'input' },
-      { name: '상태', type: 'sel', get: (r) => r.status, badge: true, optChip: (v) => this.STUC()[this.stuStKind(v)] || null },   /* 상태 점 색과 같은 칩 색 → 차트도 이 색(속성색). 색 원본 = val-lib STUC(서버 7상태) */
+      { name: '상태', type: 'sel', get: (r) => r.status, badge: true, optChip: (v) => this.valStu(v) || this.STUC()[this.stuStKind(v)] || null },   /* 상태 점 색과 같은 칩 색 → 차트도 이 색(속성색). 색 원본 = val-lib STUC(서버 7상태) */
       { name: '학생 연락처', get: (r, e) => e[2], key: 'sp', ph: '예: 010-0000-0000', cardPre: '학생' },
       { name: '보호자 연락처', get: (r, e) => e[3], cardPre: '보호자' },
       { name: '우선 연락 대상', type: 'sel', get: (r, e) => e[4], key: 'pr', noOpts: '보호자 번호를 먼저 적어 주세요(보조창 연락처)' },
@@ -363,7 +363,9 @@
   }
   stuMemoEm(r) {
     const nm = this.stuN(r.name), n = (v) => String(v || '').split('\u2063')[0].trim(), dts = (x) => String(x.at || '').slice(0, 16).replace('T', ' ').replace(/-/g, '.'), P = this.recPal('파랑');
-    return this.stuZ(r, 'z-mm', '메모', this.recL().filter((x) => !this.recIsC(x) && x.st !== '취소' && n((x.stu || [])[0]) === nm).sort((a, b) => String(b.at).localeCompare(String(a.at))), { none: '메모가 없습니다', note: '메모의 원본은 학생 › 기록입니다(보조창 기록 탭에서 작성).', line: (x) => ({ t: String(x.md || x.sub || '메모').trim().slice(0, 40), s: dts(x) + (x.by ? ' · ' + x.by : ''), b: '메모', bBg: P[0], bInk: P[1], dot: P[2] || P[1] }), detail: (x) => [['일시', dts(x)], ['작성자', x.by || '—'], ['내용', String(x.md || '').trim() || '—']] });
+    const L = this.recL().filter((x) => !this.recIsC(x) && x.st !== '취소' && n((x.stu || [])[0]) === nm).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    return this.stuZ(r, 'z-mm', '메모', L, { none: '메모가 없습니다', note: '메모의 원본은 학생 › 기록입니다(보조창 기록 탭에서 작성).', line: (x) => ({ t: String(x.md || x.sub || '메모').trim().slice(0, 40), s: dts(x) + (x.by ? ' · ' + x.by : ''), b: '메모', bBg: P[0], bInk: P[1], dot: P[2] || P[1] }), detail: (x) => [['일시', dts(x)], ['작성자', x.by || '—'], ['내용', String(x.md || '').trim() || '—']],
+      rec: { rows: () => L.map((x) => ({ id: x.id, who: x.by || '', at: x.at, kind: '메모', txt: this.recPlain(x.md) || String(x.sub || '메모') })), opt: { t: '메모', dateFmt: 'Y.M.D', note: '메모의 원본은 학생 › 기록입니다(보조창 기록 탭에서 작성).', kindBadge: '파랑', none: '메모가 없습니다', addT: '기록 남기기', add: () => this.recFlash('메모는 학생 보조창의 기록 탭에서 남깁니다') } } });   /* 기록 탭 메모 구역 = 공용 기록 부품(rec-list, 대표 261213) — 줄 원천(recL · 같은 거름)은 그대로 */
   }
   // 수강 이력 타임라인 = hada-v3-enr(수강 시작일·수강 종료일 + 휴원 기간 lx.pause) 줄에서 계산: 반 이동 = 한 반 종료 ↔ 다른 반 등록이 3일 이내. 수강 줄 보류는 없음(서버에 없음 — 261213 클래스 bdb1aa65b에서 걷음)
   stuTimeline(r) {
@@ -425,7 +427,7 @@
   stuNext(s) { const P = this.stuVisAct(s).filter((a) => a.tier === 'primary')[0]; return P || { label: '', kd: '', go: () => {} }; }
   stuCnNew(nm, kd) { try { parent.postMessage({ hada: 1, from: 'stu', go: 'cnstd', rs: 3, ss: 5, sync: { cnNew: { stu: nm, kd: kd || '', t: Date.now() } } }, '*'); } catch (e) {} }
   stuHead(v) { const s = v.sel || {};
-    return { actions: s.name ? (() => { try { return this.stuActions(s); } catch (e) { return []; } })() : [], badge: { t: s.status, bg: s.sbg, ink: s.sink, tip: v.stWhy }, info: [s.school, s.grade, s.phone !== '-' ? s.phone : ''], nwInfo: [v.dNwSub],
+    return { actions: s.name ? (() => { try { return this.stuActions(s); } catch (e) { return []; } })() : [], badge: this.valStu(s.status) ? Object.assign({}, this.valStu(s.status), { tip: v.stWhy }) : { t: s.status, bg: s.sbg, ink: s.sink, tip: v.stWhy }, info: [s.school, s.grade, s.phone !== '-' ? s.phone : ''], nwInfo: [v.dNwSub],
       edit: { on: v.nmAct, v: v.nmV, input: v.dNwIn, key: v.nwKey, go: v.nmGo },
       nw: { v: v.dNwName, ph: v.dNwPh, input: v.dNwIn, blur: v.nwNameBlur, key: v.nwKey, err: v.nwNameErr, errOn: v.nwNameErrOn, errT: '이름을 적어야 저장됩니다.', line: v.nwLine } }; }
   stuFoot(v) { return { msg: v.nwSvT, err: v.nwFootErr, cancel: v.nwCancel, tempOn: v.nwTempOn, temp: v.nwTemp, save: v.nwCommit, key: v.nwSaveKey }; }
@@ -458,8 +460,8 @@
         lab = (x) => (x.day || '') + ' ' + hm(x.s) + '–' + hm(x.e) + (x.room ? ' · ' + x.room : ''), mine = enr().filter((b) => this.stuN(b.f['학생']) === this.stuN(nm) && live(b.f)),
         busy = cls ? mine.find((b) => b.f['클래스'] === cls) : null, clash = [];
       mine.filter((b) => b.f['클래스'] !== cls).forEach((b) => slotsOf(b.f['클래스']).forEach((y) => sel.forEach((x) => { if (y.day === x.day && hm(x.s) < hm(y.e) && hm(y.s) < hm(x.e)) clash.push(x.day + ' ' + hm(x.s) + '–' + hm(x.e) + ' · 지금 다니는 ' + nmOf(b.f['클래스']) + ' ' + hm(y.s) + '–' + hm(y.e) + '와 겹침'); } )));
-      const lines = [{ t: cls ? (full ? '정원이 찼습니다(' + cp.n + '/' + cp.cap + '명) — 대기로 저장, 자리가 나면 수강 시작' : '정원 ' + cp.n + ' → ' + (cp.n + 1) + (cp.cap ? ' / ' + cp.cap + '명' : '명')) : '클래스를 고르면 정원이 보입니다', dot: full ? '#D8483A' : '#2F8F5B' }]
-        .concat(sel.length ? sel.map((x) => ({ t: lab(x), s: '이 클래스 시간표', dot: '#8DABE8' })) : (cls ? [{ t: '이 클래스에는 아직 시간표가 없습니다', dot: '#C9A21A' }] : [])).concat(clash.map((t) => ({ t, dot: '#D8483A' })))
+      const lines = [{ t: cls ? (full ? '정원이 찼습니다(' + cp.n + '/' + cp.cap + '명) — 대기로 저장, 자리가 나면 수강 시작' : '정원 ' + cp.n + ' → ' + (cp.n + 1) + (cp.cap ? ' / ' + cp.cap + '명' : '명')) : '클래스를 고르면 정원이 보입니다', dot: full ? '#D8483A' : this.OPTPAL0()[5][5] }]
+        .concat(sel.length ? sel.map((x) => ({ t: lab(x), s: '이 클래스 시간표', dot: '#8DABE8' })) : (cls ? [{ t: '이 클래스에는 아직 시간표가 없습니다', dot: this.OPTPAL0()[4][5] }] : [])).concat(clash.map((t) => ({ t, dot: '#D8483A' })))
         .concat([{ t: full ? '수강 시작일 비움 · 대기' : up(day || T) + '부터 수강 중' }]);
       return { title: '수강등록 · ' + nm, okT: full ? '대기로 저장' : '등록',
         okOff: this.stuRole() !== '원장' && this.stuRole() !== '실장' && this.stuRole() !== '관리자' ? '새 수강은 원장 · 실장만 등록합니다' : !cls ? '클래스를 골라 주세요' : busy ? nm + '은(는) 이미 ' + nmOf(cls) + '을(를) 수강 중입니다' : sl.length > 1 && !sel.length ? '수강 시간을 하나 이상 골라 주세요' : !full && !day ? '수강 시작일을 정해 주세요' : '',
@@ -477,7 +479,7 @@
     return (v) => { const at = v.at === undefined ? dflt : v.at, role = this.stuRole(), open = pend && !String(pend.md || '').trim() && pend.st === '예정';
       return { title: kd + ' 잡기 · ' + nm, okT: '잡기', okOff: role !== '원장' && role !== '실장' && role !== '관리자' ? '상담은 원장 · 실장만 잡습니다' : !at ? '일시를 정해 주세요' : '',
         fields: [{ id: 'at', label: '일시', kind: 'datetime', v: at }], lnT: '이 일이 일으키는 것',
-        lines: [{ t: nm + ' 학생에 ' + kd + ' 예정 한 건이 생깁니다', s: String(at).replace('T', ' ').replace(/-/g, '.'), dot: '#2F8F5B' }, { t: '학생 상태는 그대로(상담 단계만 ' + kd + '으로)', dot: '#8DABE8' }].concat(open ? [{ t: '이미 잡힌 ' + (pend.step === '수강 예정' ? '오리엔테이션' : pend.step) + ' 예정(' + String(pend.at).slice(5, 10).replace('-', '/') + ')이 있습니다 — 기록 전', dot: '#C9A21A' }] : []),
+        lines: [{ t: nm + ' 학생에 ' + kd + ' 예정 한 건이 생깁니다', s: String(at).replace('T', ' ').replace(/-/g, '.'), dot: this.OPTPAL0()[5][5] }, { t: '학생 상태는 그대로(상담 단계만 ' + kd + '으로)', dot: '#8DABE8' }].concat(open ? [{ t: '이미 잡힌 ' + (pend.step === '수강 예정' ? '오리엔테이션' : pend.step) + ' 예정(' + String(pend.at).slice(5, 10).replace('-', '/') + ')이 있습니다 — 기록 전', dot: this.OPTPAL0()[4][5] }] : []),
         warn: open ? '이미 잡힌 상담이 있습니다 — 그래도 새로 잡을 수 있습니다' : '', resultT: nm + ' · ' + kd + ' 잡았습니다',
         ok: () => { const L = this.recL(); L.push(this.recTouch({ id: this.recNewId(), kind: '상담', sub: '학생 상담', at, st: '예정', stu: [nm], who: '', how: '', by: '', md: '', step: kd }, true)); this.recSave(L); return { ok: 1, fail: [] }; } }; }; }
   // 상담 신청서 웹 폼(대표 261212, 시안 · 시험 모드): 설정 hada-v3-apply = { v:1, on:[칸 id], req:[필수 id], intro, done }. 외부 화면 docs/apply/ 가 같은 저장을 읽고, 제출하면 hada-v3-screen-stu 의 새 줄(상태 신규문의 · 문의 경로 '웹 신청서')로 들어감. 문자 · 알림톡 자동 발송 없음(접수 안내는 제출 뒤 화면 글만)
@@ -488,7 +490,7 @@
     return (v) => { const C = this.stuApplyCat(), c = this.stuApplyCfg(), sp = (x) => String(x).split(',').filter(Boolean), on = v.on === undefined ? c.on.filter((k) => k !== 'name') : sp(v.on).filter((k) => k !== 'name'), req = (v.req === undefined ? c.req : sp(v.req)).filter((k) => k === 'name' || on.indexOf(k) >= 0), intro = v.intro === undefined ? c.intro : v.intro, done = v.done === undefined ? c.done : v.done, nm = (k) => (C.find((x) => x[0] === k) || [k, k])[1];
       return { title: '상담 신청서 폼', okT: '저장하고 링크 복사', okOff: this.stuRole() !== '원장' && this.stuRole() !== '실장' && this.stuRole() !== '관리자' ? '신청서 폼은 원장 · 실장만 고칩니다' : '',
         fields: [{ id: 'on', label: '폼에 넣을 항목(학생 이름은 항상)', kind: 'multi', v: on.join(','), opts: C.filter((x) => x[0] !== 'name').map((x) => ({ v: x[0], t: x[1] })) }, { id: 'req', label: '꼭 적어야 하는 항목', kind: 'multi', v: req.filter((k) => k !== 'name').join(','), opts: C.filter((x) => x[0] !== 'name' && on.indexOf(x[0]) >= 0).map((x) => ({ v: x[0], t: x[1] })) }, { id: 'intro', label: '안내 문구(폼 맨 위)', kind: 'long', v: intro }, { id: 'done', label: '제출 뒤 안내 글', kind: 'long', v: done }],
-        lnT: '이 일이 일으키는 것', lines: [{ t: '개인정보 동의 문구 · 버전 1 (읽기 전용)', s: '맨 아래 필수 체크 — 체크 전엔 신청 단추가 막힘. 수집 항목 · 목적 · 보관 1년 · 열람·정정·삭제 요청 안내. 문구는 서버가 정하며 여기서 고치지 않음. 제출에는 동의 여부와 문구 버전(1)만 넘어감', dot: '#2F8F5B' }, { t: '폼 항목 ' + (on.length + 1) + '개 · 필수 ' + (req.length + (req.indexOf('name') < 0 ? 1 : 0)) + '개', s: ['학생 이름'].concat(on.map(nm)).join(' · '), dot: '#2F8F5B' }, { t: '링크 ' + this.stuApplyUrl(), s: '시험 모드 — 실제 공개 주소는 서버 연결 뒤. 저장하면 이 링크가 복사됩니다', dot: '#8DABE8' }, { t: 'QR 안내: 이 링크로 QR을 만들어 접수 데스크 · 안내문에 붙입니다', s: '시험 모드에서는 그림 없음', dot: '#8DABE8' }, { t: '제출하면 신규문의 줄이 하나 생깁니다(문의 경로 웹 신청서)', s: '문자 · 알림톡은 자동으로 가지 않음 — 접수 안내는 제출 뒤 화면 글만', dot: '#C9A21A' }], resultT: '신청서 폼을 저장했습니다 · 링크를 복사했습니다',
+        lnT: '이 일이 일으키는 것', lines: [{ t: '개인정보 동의 문구 · 버전 1 (읽기 전용)', s: '맨 아래 필수 체크 — 체크 전엔 신청 단추가 막힘. 수집 항목 · 목적 · 보관 1년 · 열람·정정·삭제 요청 안내. 문구는 서버가 정하며 여기서 고치지 않음. 제출에는 동의 여부와 문구 버전(1)만 넘어감', dot: this.OPTPAL0()[5][5] }, { t: '폼 항목 ' + (on.length + 1) + '개 · 필수 ' + (req.length + (req.indexOf('name') < 0 ? 1 : 0)) + '개', s: ['학생 이름'].concat(on.map(nm)).join(' · '), dot: this.OPTPAL0()[5][5] }, { t: '링크 ' + this.stuApplyUrl(), s: '시험 모드 — 실제 공개 주소는 서버 연결 뒤. 저장하면 이 링크가 복사됩니다', dot: '#8DABE8' }, { t: 'QR 안내: 이 링크로 QR을 만들어 접수 데스크 · 안내문에 붙입니다', s: '시험 모드에서는 그림 없음', dot: '#8DABE8' }, { t: '제출하면 신규문의 줄이 하나 생깁니다(문의 경로 웹 신청서)', s: '문자 · 알림톡은 자동으로 가지 않음 — 접수 안내는 제출 뒤 화면 글만', dot: this.OPTPAL0()[4][5] }], resultT: '신청서 폼을 저장했습니다 · 링크를 복사했습니다',
         ok: () => { try { localStorage.setItem('hada-v3-apply', JSON.stringify({ v: 1, on: ['name'].concat(on), req: req.indexOf('name') < 0 ? ['name'].concat(req) : req, intro, done })); } catch (e) { return { ok: 0, fail: ['저장하지 못했습니다'] }; } try { if (navigator.clipboard) navigator.clipboard.writeText(this.stuApplyUrl()); } catch (e) {} return { ok: 1, fail: [] }; } }; }; }
   stuApplyOpen() { if (typeof this.openConfirm === 'function') this.openConfirm(this.stuApplyDecl(), '상담 신청서 폼'); }
   stuCnOpen(nm, kd) { if (typeof this.openConfirm === 'function') this.openConfirm(this.stuCnDecl(nm, kd)); else this.stuCnNew(nm, kd); }
@@ -853,7 +855,7 @@
     const GK = this.GK(), ge = r.ge || '어머니', gp = r.gp || {}, epr = this.nwPr(r), gl = (x) => (x === '기타' && r.rel ? r.rel : x);
     const hasN = !!gp[ge], isPr = hasN && ge === epr;
     const ppC = Object.assign({}, base, { label: '보호자 연락처', lc: err['gp:' + ge] ? '#9B2C20' : '#6B6962', hasPre: true, pre: GK.map((x) => Object.assign(opt(gl(x), x === ge, () => this.nwSet('ge', x), gp[x] ? (x === epr ? '#2F4FA8' : '#9A978F') : null, false), { prT: false })),
-      prBtnOn: true, prP: isPr ? 'true' : 'false', prBg: isPr ? '#E1EAFB' : '#FFFFFF', prInk: isPr ? '#2349A3' : (hasN ? '#2E2D29' : '#B7B4AD'), prBd: isPr ? '#A9BEEA' : '#CFCCC5', prWt: isPr ? 700 : 500, prCur: hasN ? 'pointer' : 'default',
+      prBtnOn: true, prP: isPr ? 'true' : 'false', prBg: isPr ? '#E1EAFB' : '#FFFFFF', prInk: isPr ? '#2349A3' : (hasN ? '#2E2D29' : this.dotPal()['회색']), prBd: isPr ? '#A9BEEA' : '#CFCCC5', prWt: isPr ? 700 : 500, prCur: hasN ? 'pointer' : 'default',
       prTip: isPr ? gl(ge) + ' 번호로 먼저 연락합니다(우선 연락처)' : (hasN ? gl(ge) + ' 번호를 우선 연락처로' : '번호를 적으면 우선 연락처로 정할 수 있습니다'), prPick: () => { if (hasN) this.nwSet('pr', ge); } });
     const ppI = Object.assign(tx('보호자 연락처', 'gp:' + ge, '예: 010-0000-0000', 'ph'), { v: gp[ge] || '', labD: 'none' });
     const out = [ppC];

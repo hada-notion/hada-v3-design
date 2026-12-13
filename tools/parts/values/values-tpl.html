@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>값 — 공용 부품 보기</title>
+<style>
+/*__ROOT__*/
+*{box-sizing:border-box}
+body{margin:0;background:var(--card);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;font-size:14px}
+.wrap{padding:32px 40px 64px;max-width:1840px}
+h1{font-size:24px;margin:0 0 6px}
+h2{font-size:18px;margin:40px 0 4px;padding-top:8px;border-top:1px solid var(--bd)}
+.lead{color:var(--g);font-size:13px;line-height:1.6;margin:0 0 12px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{text-align:left;font-weight:700;color:var(--g);font-size:12px;border-bottom:1px solid var(--bd);padding:6px 8px;white-space:nowrap}
+td{border-bottom:1px solid var(--bd);padding:8px;vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+code{font-size:12px;font-family:ui-monospace,Menlo,monospace}
+.sw{width:40px;height:28px;border-radius:6px;border:1px solid var(--bd);display:inline-block;vertical-align:middle;background-image:linear-gradient(45deg,var(--bg) 25%,transparent 25%,transparent 75%,var(--bg) 75%),linear-gradient(45deg,var(--bg) 25%,transparent 25%,transparent 75%,var(--bg) 75%);background-size:8px 8px;background-position:0 0,4px 4px}
+.sw i{display:block;width:100%;height:100%;border-radius:5px}
+.sm{width:18px;height:14px;border-radius:3px}
+.sm i{border-radius:2px}
+.cands{display:flex;flex-wrap:wrap;gap:6px}
+.cand{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);border-radius:6px;padding:2px 8px 2px 4px;background:var(--card);font-size:12px}
+.cand small{color:var(--g)}
+.cand[title]{cursor:help}
+.ar{color:var(--g);font-size:12px;line-height:1.5}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 6px;border:1px solid var(--bd);color:var(--g);background:var(--bg)}
+.tag.warn{color:var(--a)}
+.bar{height:12px;background:var(--sel);border:1px solid var(--a);border-radius:2px}
+.rad{width:56px;height:36px;border:2px solid var(--a);background:var(--sel)}
+.big{font-size:13px}
+.kpis{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.kpi{border:1px solid var(--bd);border-radius:8px;padding:10px 14px;min-width:150px}
+.kpi b{display:block;font-size:20px}
+.kpi span{font-size:12px;color:var(--g)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+details summary{cursor:pointer;color:var(--a);font-size:12px}
+.skins{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.skb{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px 0 6px;border:1px solid var(--line);border-radius:8px;background:var(--card);font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.skb[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:700}
+.skb .sw{width:28px;height:28px}
+.demo{border:1px solid var(--bd);border-radius:8px;padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.demo .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.d-btn{height:36px;padding:0 16px;border:0;border-radius:8px;background:var(--강조);color:var(--그위글자);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.d-btn:hover,.d-btn.press{background:var(--누름)}
+.d-btn2{height:36px;padding:0 14px;border:1px solid var(--강조);border-radius:8px;background:var(--card);color:var(--강조);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.d-link{color:var(--강조);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.d-tabs{display:flex;gap:4px;border-bottom:1px solid var(--bd)}
+.d-tabs span{padding:8px 12px;font-size:13px;color:var(--g)}
+.d-tabs span.on{color:var(--강조);font-weight:700;box-shadow:inset 0 -2px 0 var(--강조)}
+.d-list{border:1px solid var(--bd);border-radius:8px;overflow:hidden}
+.d-list div{padding:9px 12px;font-size:13px;border-bottom:1px solid var(--bd)}
+.d-list div:last-child{border-bottom:0}
+.d-list div.on{background:var(--연한바탕);color:var(--강조);font-weight:700;box-shadow:inset 3px 0 0 var(--강조)}
+.d-ck{width:18px;height:18px;border-radius:4px;background:var(--강조);color:var(--그위글자);display:inline-flex;align-items:center;justify-content:center}
+.d-ck svg{width:12px;height:12px}
+.d-chip{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:6px;background:var(--연한바탕);color:var(--강조);font-size:12px;font-weight:700;border:1px solid var(--강조)}
+.d-opt{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:4px;font-size:12px;font-weight:600}
+.ckt{font-size:12px;color:var(--g);line-height:1.7}
+.ckt b{color:var(--ink)}
+
+</style>
+</head>
+<body>
+<div class="wrap" id="root"></div>
+<script>
+/*__SKINLIB__*/
+</script>
+<script>
+const D = __VALS__;
+const KINDS = ["색", "글자", "굵기", "간격", "모서리"];
+const $r = document.getElementById("root");
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const colorOf = (v) => { const m = v.match(/^(#[0-9A-F]{6})(?:\/([\d.]+))?$/); if (!m) return v; if (m[2] == null) return m[1]; const n = parseInt(m[1].slice(1), 16); return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + m[2] + ")"; };
+const sw = (v, small) => { const s = el("span", "sw" + (small ? " sm" : "")), i = el("i"); i.style.background = colorOf(v); s.appendChild(i); return s; };
+const areas = (a) => Object.entries(a).sort((x, y) => y[1] - x[1]).map(([k, n]) => k + " " + n).join(" · ");
+function cand(k, x, extra) {
+  const c = el("span", "cand"); if (k === "색") c.appendChild(sw(x.v, 1));
+  c.appendChild(el("code", "", k === "색" ? x.v : x.v + "px")); c.appendChild(el("small", "", x.code + "곳" + (extra ? " · " + extra : "")));
+  if (x.fl) c.title = "쓰는 곳\n" + x.fl.join("\n") + "\n영역: " + areas(x.areas);
+  return c;
+}
+function sample(k, v) {
+  if (k === "색") return sw(v);
+  if (k === "글자") { const s = el("span", "", "가나다 Aa 123"); s.style.fontSize = v + "px"; return s; }
+  if (k === "굵기") { const s = el("span", "big", "가나다 Aa 123"); s.style.fontWeight = v; return s; }
+  if (k === "간격") { const s = el("div", "bar"); s.style.width = Math.max(1, Math.min(+v, 400)) + "px"; return s; }
+  if (k === "모서리") { const s = el("div", "rad"); s.style.borderRadius = Math.min(+v, 18) + "px"; return s; }
+}
+function section(k) {
+  const g = D.groups[k], hol = D.groups[k + "홀로"] || [], h = el("h2", "", k); h.id = k; $r.appendChild(h);
+  const tot = g.reduce((s, p) => s + p.code + p.near.reduce((t, x) => t + x.code, 0) + (p.alpha || []).reduce((t, x) => t + x.code, 0), 0) + hol.reduce((s, x) => s + x.code, 0);
+  $r.appendChild(el("p", "lead", "이름 받은 값(기둥 = 코드 " + D.groups._기준.PILLAR[k] + "곳 이상) " + g.length + "개 · 묶음 후보 " + g.reduce((s, p) => s + p.near.length, 0) + " · 가까운 기둥 없음 " + hol.length + " · 코드에서 쓰인 곳 모두 " + tot + "(시트 뺌). 후보 위에 올리면 쓰는 파일이 보입니다. 정하기는 tools/parts/values/decide.txt."));
+  const t = el("table"), hd = el("tr"); ["견본", "이름(임시)", "값", "쓰는 곳", "영역", "묶음 후보 — 같은 뜻인데 값이 조금 다른 것" + (k === "색" ? " (ΔE)" : " (±px)")].forEach((x) => hd.appendChild(el("th", "", x))); t.appendChild(hd);
+  for (const p of g) {
+    const tr = el("tr"), a = el("td"); a.appendChild(sample(k, p.v)); tr.appendChild(a);
+    tr.appendChild(el("td", "", p.name)); const v = el("td"); v.appendChild(el("code", "", k === "색" ? p.v : k === "굵기" ? p.v : p.v + "px")); tr.appendChild(v);
+    tr.appendChild(el("td", "n", p.code + "곳 · 파일 " + p.files)); tr.appendChild(el("td", "ar", areas(p.areas)));
+    const c = el("td"), cs = el("div", "cands");
+    p.near.forEach((x) => cs.appendChild(cand(k, x, k === "색" ? "ΔE " + x.d : "±" + x.d)));
+    if (p.neg && p.neg.length) p.neg.forEach((x) => cs.appendChild(cand(k, x, "음수")));
+    c.appendChild(cs);
+    if (p.alpha && p.alpha.length) { const d = el("details"), s = el("summary", "", "투명도 꼴 " + p.alpha.length + "개 · " + p.alpha.reduce((s, x) => s + x.code, 0) + "곳"); d.appendChild(s); const q = el("div", "cands"); p.alpha.forEach((x) => q.appendChild(cand(k, x))); d.appendChild(q); c.appendChild(d); }
+    tr.appendChild(c); t.appendChild(tr);
+  }
+  $r.appendChild(t);
+  if (k === "색" && D.groups.색기둥끼리.length) {
+    $r.appendChild(el("h3", "", "기둥끼리 가까움 — 둘 다 많이 쓰지만 눈으로 거의 같은 색(ΔE < 4)"));
+    const by = Object.fromEntries(g.map((p) => [p.name, p])), w = el("div", "cands");
+    D.groups.색기둥끼리.forEach((c) => { const s = el("span", "cand"); s.appendChild(sw(by[c.a].v, 1)); s.appendChild(el("code", "", c.a + " " + by[c.a].v)); s.appendChild(el("small", "", "~")); s.appendChild(sw(by[c.b].v, 1)); s.appendChild(el("code", "", c.b + " " + by[c.b].v)); s.appendChild(el("small", "", "ΔE " + c.d)); w.appendChild(s); });
+    $r.appendChild(w);
+  }
+  if (hol.length) {
+    $r.appendChild(el("h3", "", "가까운 기둥 없음 — 쓸까/버릴까 " + hol.length + "개"));
+    const w = el("div", "cands"); hol.forEach((x) => { const c = cand(k, x, x.to ? "가까운 " + x.to + " " + (k === "색" ? "ΔE " + x.d : "±" + x.d) : ""); if (x.tag) { const g2 = el("span", "tag warn", x.tag); c.appendChild(g2); } w.appendChild(c); }); $r.appendChild(w);
+  }
+}
+
+function skinsSec() {
+  const K = D.skins; if (!K) return;
+  const h = el("h2", "", "스킨 — 학원마다 하나 고르는 '강조' 묶음"); h.id = "스킨"; $r.appendChild(h);
+  $r.appendChild(el("p", "lead", "강조(단추 · 링크 · 선택 글자) · 연한 바탕(선택 줄 · 탭 바탕) · 누름(단추 누름/올림) · 그 위 글자, 넷을 한 묶음으로 바꿉니다. 고르면 견본 전체가 한 번에 바뀝니다(실행 중 바꿈 — 대표 261213 섞은 안). 후보 = 기본 하다 파랑 + 옵션 " + K.후보.length + "색(글자색 = 강조 · 바탕색 = 연한 바탕) + RGB 직접 고르기. 규칙: " + K.규칙 + ". 계산 함수 tools/parts/values/skin-lib.js(설정 › 환경 설정이 부를 것)."));
+  const bar = el("div", "skins"), demo = el("div", "demo"), info = el("div", "ckt"), btns = [];
+  const set = (sk, kind) => { ["강조", "연한바탕", "누름"].forEach((k) => demo.style.setProperty("--" + k, sk[k])); demo.style.setProperty("--그위글자", sk.그위글자 || sk.위글자);
+    btns.forEach((b) => b.setAttribute("aria-pressed", b._sk === sk)); info.innerHTML = "";
+    const ln = (k, v) => { const d = el("div"); d.appendChild(el("b", "", k + " ")); d.appendChild(document.createTextNode(v)); info.appendChild(d); };
+    ln(sk.id + " (" + kind + ")", "강조 " + sk.강조 + " · 연한 바탕 " + sk.연한바탕 + " · 누름 " + sk.누름 + " · 그 위 글자 " + (sk.그위글자 || sk.위글자) + (sk.from ? " · " + sk.from : ""));
+    const c = sk.대비 || (sk.check && { 흰글자_강조: sk.check.n.흰글자_강조, 흰글자_누름: sk.check.n.흰글자_누름, 강조_on_연한바탕: sk.check.n.강조_on_연한바탕 });
+    if (c) ln("대비", "흰 글자/강조 " + c.흰글자_강조 + " · 흰 글자/누름 " + c.흰글자_누름 + " · 선택 줄 글자 " + c.강조_on_연한바탕 + (c.흰글자_강조 >= 4.5 ? " · 흰 글자 읽힘" : " · 흰 글자 안 읽힘"));
+    if (sk.메모) ln("안내", sk.메모);
+    if (sk === K.기본) ln("결정 거리", "하다 파랑 #2F4FA8이 옵션 파랑 글자 #2349A3과 ΔE 2.8로 거의 같음 — decide.txt '기둥끼리 가까움'에서 대표가 정함");
+    if (kind === "이전") ln("이전", "처음 자동 검수로 찾은 8벌(옵션과 안 겹치게) — 대표 261213 후보를 옵션 10색으로 바꿔 버림 후보, 재료 창고"); };
+  const btn = (sk, label, kind, parent) => { const b = el("button", "skb"); b.type = "button"; b._sk = sk; const w = el("span", "sw"), i = el("i"); i.style.background = sk.강조; w.appendChild(i); b.appendChild(w); b.appendChild(document.createTextNode(label)); b.onclick = () => set(sk, kind); (parent || bar).appendChild(b); btns.push(b); return b; };
+  btn(K.기본, "하다 · 기본", "기본");
+  K.후보.forEach((sk) => btn(sk, sk.id, "옵션 색"));
+  const pk = el("label", "skb"), inp = el("input"); inp.type = "color"; inp.value = "#FFD700"; inp.style.width = "28px"; inp.style.height = "28px"; inp.style.border = "0"; inp.style.padding = "0"; inp.style.background = "transparent";
+  const tx = el("input"); tx.type = "text"; tx.value = "#FFD700"; tx.size = 8; tx.setAttribute("aria-label", "RGB 직접 입력(#RRGGBB)"); tx.style.font = "inherit"; tx.style.fontSize = "12px"; tx.style.border = "1px solid var(--line)"; tx.style.borderRadius = "6px"; tx.style.padding = "2px 6px";
+  pk.appendChild(inp); pk.appendChild(document.createTextNode("RGB 고르기")); pk.appendChild(tx); bar.appendChild(pk);
+  const custom = (v) => { const m = SKIN.make(v); if (!m) return; const sk = Object.assign({ id: "직접 " + String(v).toUpperCase() }, m, { 그위글자: m.위글자 }); set(sk, "RGB 직접"); pk.setAttribute("aria-pressed", "true"); };
+  inp.oninput = () => { tx.value = inp.value.toUpperCase(); custom(inp.value); }; tx.onchange = () => { if (/^#?[0-9a-f]{6}$/i.test(tx.value.trim())) { const v = "#" + tx.value.trim().replace("#", ""); inp.value = v.toLowerCase(); custom(v); } };
+  $r.appendChild(bar);
+  const L = el("div"), R = el("div"), row = () => el("div", "row");
+  const r1 = row(); const b1 = el("button", "d-btn", "저장"); const b2 = el("button", "d-btn press", "누른 모양"); const b3 = el("button", "d-btn2", "+ 추가"); [b1, b2, b3].forEach((x) => (x.type = "button", r1.appendChild(x))); const a = el("a", "d-link", "매뉴얼에서 보기 →"); a.href = "#스킨"; r1.appendChild(a); L.appendChild(r1);
+  const tb = el("div", "d-tabs"); ["표", "카드", "캘린더"].forEach((t, i) => tb.appendChild(el("span", i === 0 ? "on" : "", t))); tb.style.marginTop = "16px"; L.appendChild(tb);
+  const r2 = row(); r2.style.marginTop = "16px"; const ck = el("span", "d-ck"); ck.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>'; r2.appendChild(ck); r2.appendChild(el("span", "", "선택됨")); r2.appendChild(el("span", "d-chip", "필터 2개")); L.appendChild(r2);
+  const li = el("div", "d-list"); ["예시학생 가", "예시학생 나", "예시학생 다"].forEach((t, i) => li.appendChild(el("div", i === 1 ? "on" : "", t))); R.appendChild(li);
+  demo.appendChild(L); demo.appendChild(R); $r.appendChild(demo); $r.appendChild(info); info.style.marginTop = "8px";
+  if (K.이전 && K.이전.length) { const d = el("details"); d.style.marginTop = "12px"; d.appendChild(el("summary", "", "이전 — 처음 자동 검수 8벌(버림 후보 · 재료 창고)")); const b2w = el("div", "skins"); K.이전.forEach((sk) => btn(sk, sk.id, "이전", b2w)); d.appendChild(b2w); $r.appendChild(d); }
+  set(K.기본, "기본");
+}
+
+function badgesSec() {
+  const B = D.badges; if (!B) return;
+  const h = el("h2", "", "칩 · 배지 — 셋 중 어디로(남은 손그림 곳)"); h.id = "칩배지"; $r.appendChild(h);
+  $r.appendChild(el("p", "lead", "대표 261213 확정 3가지(① 옵션 칩 valMake('opt') · ② 상태 표시 valMake('dot', 글, 뜻) 점 8 · 모서리 2 · ③ 꼬리표 valMake('tag', 글, 톤)) 기준으로 지금 손으로 그린 칩 · 배지를 영역별로 셈. 값·부품 영역은 고침(둥근 점 30곳 → 사각) — 남은 곳은 다른 영역 '영향' 목록. 다시 세기: node tools/parts/values/badge-survey.cjs"));
+  const K = B.갈래, A = Object.keys(B.영역).sort((a, b) => a.localeCompare(b, "ko")), t = el("table"), hd = el("tr");
+  ["영역"].concat(K.map((k) => k.k + " → " + k.to)).forEach((x) => hd.appendChild(el("th", "", x))); t.appendChild(hd);
+  A.forEach((a) => { const tr = el("tr"); tr.appendChild(el("td", "", a)); K.forEach((k) => tr.appendChild(el("td", "n", B.영역[a][k.k] || 0))); t.appendChild(tr); });
+  $r.appendChild(t);
+  K.forEach((k) => { const L = B.파일[k.k] || []; if (!L.length) return; const d = el("details"), sm = el("summary", "", k.k + " — 파일 " + L.length + "개"); d.appendChild(sm); const w = el("div", "cands"); L.forEach((x) => { const c = el("span", "cand"); c.appendChild(el("code", "", x.f)); c.appendChild(el("small", "", x.a + " · " + x.n + "곳")); w.appendChild(c); }); d.appendChild(w); $r.appendChild(d); });
+}
+function overview() {
+  const h = el("h1", "", "값 — 색 · 글자 · 굵기 · 간격 · 모서리"); h.id = "개요"; $r.appendChild(h);
+  $r.appendChild(el("p", "lead", "값 층 1단계 초안. 지금 코드에 손으로 쓴 값을 모두 세어 많이 쓰는 값에 임시 이름을 붙이고, 같은 뜻인데 값이 조금 다른 것을 묶음 후보로 모았습니다. 이름·묶음은 대표가 정합니다(decide.txt). 앱 화면은 아직 바꾸지 않았습니다."));
+  const kp = el("div", "kpis"), J = D.groups._기준.조사;
+  KINDS.forEach((k) => { const g = D.groups[k], b = el("a", "kpi"); b.href = "#" + k; b.style.textDecoration = "none"; b.style.color = "inherit"; b.appendChild(el("b", "", J[k] + " → " + g.length)); b.appendChild(el("span", "", k + " · 서로 다른 값 → 이름 받은 값")); kp.appendChild(b); });
+  $r.appendChild(kp);
+  $r.appendChild(el("h2", "", "영역별 곳 수(손으로 쓴 원본)"));
+  const A = D.groups._기준.영역, t = el("table"), hd = el("tr"); ["영역"].concat(KINDS).forEach((x) => hd.appendChild(el("th", "", x))); t.appendChild(hd);
+  Object.keys(A).sort((a, b) => (a === "시트") - (b === "시트") || a.localeCompare(b, "ko")).forEach((a) => { const tr = el("tr"); tr.appendChild(el("td", "", a + (a === "시트" ? " (부품 그림 — 화면 코드 아님)" : ""))); KINDS.forEach((k) => tr.appendChild(el("td", "n", A[a][k] || 0))); t.appendChild(tr); });
+  $r.appendChild(t);
+  $r.appendChild(el("p", "lead", "영역 나누기 = tools/parts/values/survey.cjs AREA. 엔진 조각 안 부품 복사 구역(▼부품)은 원본 쪽에서만 셈. 다시 세기: node tools/parts/values/survey.cjs"));
+}
+function routes() {
+  const h = el("h2", "", "값을 화면에 넣는 길 — 시험 결과"); h.id = "넣는길"; $r.appendChild(h);
+  const R = D.routes || {}, w = el("div", "grid2");
+  const box = (title, lines) => { const b = el("div", "kpi"); b.appendChild(el("b", "", title)); lines.forEach((l) => b.appendChild(el("div", "ar", l))); return b; };
+  if (R.A) w.appendChild(box("A안 · 조립 때 글자로", ["원본에 이름표(겹낫표 ⟦ ⟧ 안에 값:이름) → 읽을 때 한 곳에서 값으로 바꿈", "시험: 원본 " + R.A.파일 + "개 파일 " + R.A.이름표 + "곳을 이름표로 바꾸고 rebuild 전체 → " + R.A.rebuild, "결과(docs/app · docs/index.html · project 화면) 바뀐 파일 " + R.A.결과_바뀐_파일.length + " · 이름표 샘 " + R.A.결과에_이름표_샘.length + " · check " + R.A.check_감싸기, "대조(바꿔 넣기 없이 check): " + R.A.대조_감싸기없이]));
+  if (R.C) w.appendChild(box("섞은 안(C) · A + 강조 묶음만 CSS 변수 — 대표 261213 섞은 안", R.C.map((x) => x.화면 + ": 강조 " + x.바꾼곳 + "곳 var · 기본 스킨 다른 픽셀 " + x.기본스킨_다른픽셀 + " · 실행 중 " + x.다른스킨 + "로 바꿈 → " + x.실행중_바꿈_픽셀 + "픽셀 바뀜 · 바이트 +" + (x.바이트.C - x.바이트.지금) + " · var가 안 먹을 수 있는 꼴 " + (x.꼴.svg속성 + x.꼴.이어붙임 + x.꼴.함수인자)).concat(["나머지 값은 A처럼 글자로 박힘 · 강조 묶음 기본값은 조립 때 :root에"])));
+  if (R.B) w.appendChild(box("B안 · CSS 변수 var(--이름)", R.B.map((x) => x.화면 + ": " + x.바꾼곳 + "곳 바꿈 · 다른 픽셀 " + x.다른_픽셀 + " · 바이트 +" + (x.바이트.B - x.바이트.지금) + " · var가 안 먹을 수 있는 꼴(SVG 속성 " + x.꼴.svg속성 + " · 이어붙임 " + x.꼴.이어붙임 + " · 함수 인자 " + x.꼴.함수인자 + ")").concat(["화면 파일 바이트가 바뀌고 실행 때 변수 층이 생김"])));
+  const X = D.connect; if (X) { const L = []; if (X.보이는모양) { const M = X.보이는모양; L.push("보이는 모양(판정 = 글자): 기준 " + M.기준 + "과 화면 " + M.화면 + "개 + 입구 — 다른 줄이 강조 변수 구역 · 폭 끌기 선 규칙(올릴 때만 보임) · 캐시 표지 말고는 " + (M.글자_다른줄_딴곳 || []).length + "곳" + ((M.글자_다른줄_딴곳 || []).length ? " (" + M.글자_다른줄_딴곳.join(", ") + ")" : " → 보이는 모양 변화 0")); L.push("참고 픽셀 비교: 다른 화면 " + M.다른화면.length + " · 같은 기준을 다시 찍어도 0~7천 픽셀씩 흔들려(시계 · 깜박임 · 늦게 뜨는 칸) 판정에 쓰지 않음"); L.push("오류 난 화면 " + M.오류난화면.length); }
+    if (X.값바꿈) L.push("값 바꿈: 임시 폴더에서 values.json 강조를 '" + X.값바꿈.스킨 + "'(" + X.값바꿈.강조 + ")로 바꾸고 rebuild " + X.값바꿈.rebuild + " → 결과 파일 " + X.값바꿈.바뀐_결과파일 + "개 바뀜 · 틀 변수 --강조 " + (X.값바꿈.지금 || {}).v + " → " + (X.값바꿈.바꾼뒤 || {}).v + " · 폭 끌기 선 " + (X.값바꿈.지금 || {}).bg + " → " + (X.값바꿈.바꾼뒤 || {}).bg + " · 다른 픽셀 " + X.값바꿈.다른픽셀);
+    w.appendChild(box("연결 확인 — node tools/parts/values/connect-check.cjs", L)); }
+  $r.appendChild(w);
+  $r.appendChild(el("p", "lead", "기준: ① 결과 바이트(세 판 코드 동일 · 조립 때만 합침) ② JS · SVG 안 값까지 덮음 ③ 실행 중 스킨 바꿈. A = ①② 되고 ③ 안 됨(값이 글자로 박혀 다시 조립해야 바뀜) · B = ③ 되고 화면마다 2만 바이트 넘게 늘고 모든 값이 실행 때 층 · C = 강조 묶음 넷만 실행 때 바뀌고 나머지는 A — 대표 261213 섞은 안: 값 대부분은 조립 때 글자(A), 강조 묶음 넷만 CSS 변수로 틀 머리(Full.dc.html ▼값:강조)에 두고 학원 설정으로 덮음. 다시 시험: node tools/parts/values/try-routes.cjs"));
+}
+overview(); skinsSec(); KINDS.forEach(section); badgesSec(); routes();
+if (location.hash) { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); }
+window.addEventListener("hashchange", () => { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); });
+</script>
+</body>
+</html>

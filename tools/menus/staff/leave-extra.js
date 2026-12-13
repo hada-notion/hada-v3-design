@@ -8,7 +8,7 @@
         오늘: ok && s != null && s <= t0 && t0 <= e ? '오늘 휴가' : '-', 이번주: ok && s != null && e >= t0 && s < t7 ? '이번 주' : '-', 이번달: ok && sd && sd.getFullYear() * 12 + sd.getMonth() === mo ? '이번 달' : '-' }; }); }
   lvDash() {
     const src = { leave: { t: '휴가 신청', unit: '건', rows: (data) => this.lvRows(data), cols: [{ n: '직원', k: 'text', get: (o) => o.직원 }, { n: '종류', k: 'opt', get: (o) => o.종류 }, { n: '상태', k: 'opt', get: (o) => o.상태 }, { n: '결재', k: 'opt', get: (o) => o.결재 }, { n: '일수', k: 'num', u: '일', get: (o) => o.일수 }, { n: '시작', k: 'text', get: (o) => o.시작 }, { n: '기간', k: 'text', get: (o) => o.기간 }, { n: '결재자', k: 'text', get: (o) => o.결재자 }, { n: '오늘', k: 'opt', get: (o) => o.오늘 }, { n: '이번주', k: 'opt', get: (o) => o.이번주 }, { n: '이번달', k: 'opt', get: (o) => o.이번달 }],
-      line: { t: '{직원}', s: '{기간} · {일수}일', b: '{종류}', dot: '#C9831A', bBg: '#FBEFD7', bInk: '#8A4A0B' } } };
+      line: { t: '{직원}', s: '{기간} · {일수}일', b: '{종류}', dot: this.dotPal()['주황-진함'], bBg: '#FBEFD7', bInk: '#8A4A0B' } } };
     const cnt = (where) => Object.assign({ src: 'leave', agg: 'count' }, where ? { where } : {});
     return { periods: [], grid: { gap: 16, cardH: 300 }, months: 6, groups: [], tabL: '현황', unit: '건', src,
       kpi: [{ t: '오늘 휴가', u: '명', drill: true, now: cnt({ 오늘: '오늘 휴가' }), sub: '승인된 휴가' },
@@ -22,7 +22,7 @@
         { id: 'c2', grp: 0, span: 2, u: '일', t: '종류별 휴가 일수', sub: '일 · 승인', x: '종류', src: 'leave', where: { 상태: '승인' }, kinds: ['pie', 'hbar'], kind: 'pie', pts: { x: '종류', w: '일수' } }] }; }
   // ── 일수 = 서버 계산 칸(읽기 전용, 판 39) — 시제품은 줄마다 lvDays(shift-rule.js) 하나로 셈, 서버 모드면 서버가 준 값 그대로(덮지 않음) ──
   lvK() { const K = {}; this.PS().cols.forEach((c) => { K[c.name] = c.key; }); return K; }
-  plPost(r) { const K = this.lvK(); if (!K['일수'] || r.draft || (this.srvOn && this.srvOn())) return r; return Object.assign({}, r, { [K['일수']]: String(this.lvDays(r[K['직원']], r[K['종류']], r[K['시작일']], r[K['끝일']])) }); }
+  plPost(r) { const K = this.lvK(); if (!K['일수'] || r.draft) return r; return Object.assign({}, r, { [K['일수']]: String(this.lvDays(r[K['직원']], r[K['종류']], r[K['시작일']], r[K['끝일']])) }); }
   // ── 결재(서버 칸: 상태 · 결재자 · 결재한 때 · 반려 사유) — 상태를 바꾸는 모든 입구(보조창 단추 · 줄 메뉴)가 이 결재 창 하나(lvDecl)로 감: 반려는 사유 필수, 결재자 = 지금 사용자, 결재한 때 = 오늘. 새 줄은 어느 탭에서 추가해도 신청(plAddInit). 되돌리기 = 알림의 되돌리기 ──
   lvNow() { const d = new Date(), f = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + f(d.getMonth() + 1) + '-' + f(d.getDate()); }
   lvDecide(r, to, why) { const K = this.lvK(), key = this.rowKey(r), before = JSON.parse(JSON.stringify(this.state.lx || {})), LX = JSON.parse(JSON.stringify(this.state.lx || {}));
