@@ -8,7 +8,7 @@
     view: 1,   /* 처음 보기 = 카드(구분 색 표지, 대표 261211 · 운영 기획서 1-5) · 표는 전체 찾기 */
     /* 탭 1(운영 자료만) — '학습 자료'는 라이브러리 › 자료로 이사(대표 261211), 같은 저장 hada-v3-files · 라이브러리 자료 화면(부품 변형 files-block.variants.json)이 탭을 학습 자료로 바꿔 씀 */
     tabs: [
-      { label: '전체', status: '운영 자료', color: '#2F4FA8', empty: { add: true } }],
+      { label: '전체', status: '운영 자료', color: '⟦값:강조|글자⟧', empty: { add: true } }],
     perm: {
       make: { v: '가능' },
       edit: { v: '일부', why: '자기가 업로드한 자료만 수정합니다' },

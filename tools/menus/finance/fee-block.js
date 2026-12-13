@@ -7,7 +7,7 @@
     view: 0, noAll: true, stChips: { vals: ['청구 전', '미납', '부분 납부', '완납', '과오납', '취소'], now: ['청구 전', '미납'], view: '수강료', label: '상태' },   /* 상태는 탭이 아니라 칩(대표 261211 R1) — 처음에는 지금 할 것(확정 전 · 결제 대기)만 켬 */
     tabs: [
       { label: '청구 전', status: '청구 전', color: '#6B6962', empty: { how: '이 달 수강료가 모두 확정됐습니다', go: [{ tab: '미납', label: '미납 보기' }] } },
-      { label: '미납', status: '미납', color: '#2F4FA8', cols: this.feeCols().concat([this.feeMemoCol()]), empty: { how: '확정했지만 아직 안 낸 수강료가 없습니다', go: [{ tab: '완납', label: '완납 보기' }] } },
+      { label: '미납', status: '미납', color: '⟦값:강조|글자⟧', cols: this.feeCols().concat([this.feeMemoCol()]), empty: { how: '확정했지만 아직 안 낸 수강료가 없습니다', go: [{ tab: '완납', label: '완납 보기' }] } },
       { label: '완납', status: '완납', color: '#1E6B3A', empty: { how: '이 달에 낸 수강료가 아직 없습니다', go: [] } },
       { label: '학생별', last: true, color: '#3D3A33', rows: () => this.feeStuRows(), cols: this.feeStuCols(), empty: { how: '이 달 수강료 줄이 없습니다', go: [] } }],   /* 보기 = 학생 한 줄(여러 반 합) — 표 모양이 달라 탭(판단 5 예외) · 줄별(수강료 보기)이 처음 열리는 탭 */
     perm: {

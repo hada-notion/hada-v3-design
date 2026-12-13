@@ -23,8 +23,8 @@
     s.cols = s.cols.map((c) => (c.name === '우선순위' ? Object.assign({}, c, { opts: () => { const n = this.optNames('우선순위').filter((v) => v === '높음' || v === '낮음'); return n.length ? n : ['높음', '낮음']; }, chip: (r) => this.optColOf('우선순위', r[c.key]) || ['#EFEEEB', '#4A4842'] }) : c));   /* 우선순위 = 설정 › 옵션 '우선순위'(값 원본 한 곳) */
     s.cols = s.cols.map((c) => (c.name === '보류' ? Object.assign({}, c, { opts: () => ['보류'], chip: () => (this.optClr('회색') || ['#EFEEEB', '#6B6962']) }) : c));   /* 보류 = 켜기 · 끄기 한 칸(서버 on_hold, 할 일만) */
     s.group = ['단계']; s.view = 1; s.noAll = true;
-    s.tabs = [{ label: '내 것', color: '#2F4FA8', rows: () => this.plData().filter((r) => String(r[who] || '') === this.plMe()), empty: { how: '내게 맡겨진 할 일이 없습니다', go: [{ tab: '전체', label: '전체 보기' }] } },
-      { label: '전체', color: '#2F4FA8', rows: () => this.plData(), empty: { add: true } }];
+    s.tabs = [{ label: '내 것', color: '⟦값:강조|글자⟧', rows: () => this.plData().filter((r) => String(r[who] || '') === this.plMe()), empty: { how: '내게 맡겨진 할 일이 없습니다', go: [{ tab: '전체', label: '전체 보기' }] } },
+      { label: '전체', color: '⟦값:강조|글자⟧', rows: () => this.plData(), empty: { add: true } }];
     return (this._spX = s); }
 
   // 숫자 줄(대표 261211 · 운영 기획서 1-3): 내 할 일 · 지연 · 진행 중 · 이번 주 완료. 원천 td의 주인 칸 own = 담당 → 강사 화면은 내 줄만(scope auto), 내 할 일은 늘 내 것(scope mine)

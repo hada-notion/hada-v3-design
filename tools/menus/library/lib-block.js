@@ -89,7 +89,7 @@
     return s; }
   // 쓰는 클래스 = 클래스 연결 칸: 값은 클래스 이름 목록, 칩 색 = 그 클래스 색(clsColor · 클래스 화면과 같은 한 길), 순서 = 클래스 순서(옵션 순번 아님)
   libClsIds(v) { return (Array.isArray(v) ? v : String(v == null ? '' : v).split(/\s*,\s*/)).map((x) => String(x).trim()).filter(Boolean); }
-  libClsOpts() { return this.libClsL().map((n) => { const ink = this.clsColor(n), m = /^#([0-9a-f]{6})$/i.exec(ink), f = (c) => Math.round(c + (255 - c) * 0.88).toString(16).padStart(2, '0'), v = m ? parseInt(m[1], 16) : 0; return { id: n, name: n, ink, bg: m ? '#' + f(v >> 16) + f((v >> 8) & 255) + f(v & 255) : '#E8EDF8' }; }); }
+  libClsOpts() { return this.libClsL().map((n) => { const ink = this.clsColor(n), m = /^#([0-9a-f]{6})$/i.exec(ink), f = (c) => Math.round(c + (255 - c) * 0.88).toString(16).padStart(2, '0'), v = m ? parseInt(m[1], 16) : 0; return { id: n, name: n, ink, bg: m ? '#' + f(v >> 16) + f((v >> 8) & 255) + f(v & 255) : '⟦값:강조-연한바탕|글자⟧' }; }); }
   libAdd() { this.setState({ wz: { id: 'lib', step: 0, q: '', ran: false, src: '', vals: {}, cls: [] }, mm: null, pop: null }); }
   libWzAt() { const c = this.state.stab || 0; return c > 0 ? c : (this.SPEC().chartFirst ? 1 : 0); }   /* 현황 탭이 맨 앞(0)이라 줄 탭은 1부터 — 지금 줄 탭에 있으면 그대로 */
   libWzOpen(nid) { const at = this.libWzAt(); this.setState({ wz: null, stab: at, mm: null, pop: null }); const i = this.rows().findIndex((r) => r.nid === nid); if (i >= 0) this.setState({ row: i, none: false, aside: true, dtab: 0 }); }
