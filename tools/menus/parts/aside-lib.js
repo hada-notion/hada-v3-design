@@ -17,8 +17,8 @@
         bodyT: to.length > 1 ? '보낼 내용 (첫 건 미리보기 · 학부모에게 보이는 그대로)' : '보낼 내용 (학부모에게 보이는 그대로)', body: s.body != null && s.body !== '' ? s.body : ((to[0] || {}).body || ''), okT: SEND.length > 1 ? SEND.length + '건 발송' : '발송', test,
         warn: over > 0 ? '한 번에 ' + LIM + '건까지 발송합니다. 나머지 ' + over + '건은 이 단추를 한 번 더 눌러 발송하세요.' : '',
         warnList: WL, okAlt: ALT,
-        items: SEND.map((x) => ({ key: srcOf(x) + '|' + x.name, name: x.name, x })),
-        each: (it, ctx) => (s.sendOne ? s.sendOne(it.x, ctx) : it.x.tel ? { ok: true, res: test ? '시험 · 발송하지 않음' : '' } : { ok: false, why: '연락처 없음' }),   /* 시험 모드(기본): 실제로 안 보냄 — 연락처 없으면 그 건만 실패. 실제 연결은 sendOne(받는 사람) => { ok, why } 로 */
+        items: SEND.map((x) => ({ key: srcOf(x) + '|' + x.name, name: x.name, x })).concat(s.skipRows ? to.filter((x) => x.block).map((x) => ({ key: srcOf(x) + '|' + x.name, name: x.name, x, skipWhy: x.block })) : []),   /* skipRows(흐름 12): 막은 건도 결과 줄에 '건너뜀 · 사유'로 보임(기본은 줄에 안 넣음) */
+        each: (it, ctx) => (it.skipWhy ? { skip: true, why: it.skipWhy } : s.sendOne ? s.sendOne(it.x, ctx) : it.x.tel ? { ok: true, res: test ? '시험 · 발송하지 않음' : '' } : { ok: false, why: '연락처 없음' }),   /* 시험 모드(기본): 실제로 안 보냄 — 연락처 없으면 그 건만 실패. 실제 연결은 sendOne(받는 사람) => { ok, why } 로 */
         done: (res, okIt, ctx) => { this.sendLogAdd(okIt.map((it) => ({ at: T, kind: s.kind, to: it.name, source: srcOf(it.x), state: '발송 완료', test, by: (ctx && ctx.by) || '', req: (ctx && ctx.req) || '' }))); if (s.onSent) s.onSent(Object.assign({}, res, { sent: okIt.map((it) => it.x) })); } } };
   }
   // 보조창 머리 상태 배지: 제목 + 간격 + 배지 전체가 한 줄에 들어가면 전체, 아니면 원(점)만 — 중간 크기 없음(대표 261210)

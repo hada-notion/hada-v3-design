@@ -1,5 +1,26 @@
 [
- { "id": "261213-bulk-xlsx-test", "이름": "여러 줄 넣기(bulkAdd) · 엑셀/CSV 시험 캡처", "날짜": "2026-12-13", "누가": "2-1-42 bulk-xlsx", "상태": "시안", "메모": "slogstd ?srv=0 복사본에 임시 bulkAdd(붙여넣은 글 4줄: 추가 2 · 수정할 것 1 · 같은 줄 1). 캡처 261213-bulk-map.png · 261213-bulk-check.png. 메뉴 파일 안 건드림" },
- { "id": "261213-find-add-test", "이름": "찾아 추가하기(findAdd) 시험 캡처", "날짜": "2026-12-13", "누가": "2-1-55 shared-find-add", "상태": "시안", "메모": "slogstd ?srv=0 복사본에 임시 findAdd(예시 교재 5권 · 예시 반 3개). 캡처 261213-find-1-search.png · -2-confirm.png(오른쪽 일으키는 것) · -3-assign.png. 메뉴 파일 안 건드림" },
- {"id": "261213-shared-win-test", "이름": "공용 창 넷(상담 잡기 · 수강등록 · 보강 잡기 · 발송 확인) 시험 캡처", "날짜": "2026-12-13", "누가": "2-1-53 shared-windows", "상태": "시안", "메모": "slogstd ?srv=0 엔진에서 comp.winOpen(종류, 그때 값)으로 연 확인 창 4장(win-1-consult · win-2-enroll · win-3-makeup · win-4-sendcheck). 메뉴 파일 안 건드림"}
+ {
+  "id": "261213-bulk-xlsx-test",
+  "이름": "여러 줄 넣기(bulkAdd) · 엑셀/CSV 시험 캡처",
+  "날짜": "2026-12-13",
+  "누가": "2-1-42 bulk-xlsx",
+  "상태": "시안",
+  "메모": "slogstd ?srv=0 복사본에 임시 bulkAdd(붙여넣은 글 4줄: 추가 2 · 수정할 것 1 · 같은 줄 1). 캡처 261213-bulk-map.png · 261213-bulk-check.png. 메뉴 파일 안 건드림"
+ },
+ {
+  "id": "261213-find-add-test",
+  "이름": "찾아 추가하기(findAdd) 시험 캡처",
+  "날짜": "2026-12-13",
+  "누가": "2-1-55 shared-find-add",
+  "상태": "시안",
+  "메모": "slogstd ?srv=0 복사본에 임시 findAdd(예시 교재 5권 · 예시 반 3개). 캡처 261213-find-1-search.png · -2-confirm.png(오른쪽 일으키는 것) · -3-assign.png. 메뉴 파일 안 건드림"
+ },
+ {
+  "id": "261213-shared-win-test",
+  "이름": "공용 창 넷(상담 잡기 · 수강등록 · 보강 잡기 · 발송 확인) 시험 캡처",
+  "날짜": "2026-12-13",
+  "누가": "2-1-53 shared-windows",
+  "상태": "시안",
+  "메모": "slogstd ?srv=0 엔진에서 comp.winOpen(종류, 그때 값)으로 연 확인 창 6장(win-1-consult · win-2-enroll · win-3-makeup · win-4-sendcheck · win-5-sendcheck-off(서버 구분 없음 = 회색 + 사유) · win-6-sendcheck-result(결과 줄 4종)). 메뉴 파일 안 건드림"
+ }
 ]

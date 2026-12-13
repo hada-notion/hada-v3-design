@@ -59,11 +59,23 @@
   }
   // 발송 확인 — 받는 사람 목록 · 보낼 내용 · 경고 줄(연락처 없음 · 한마디 없음 · 이미 발송 · 막음) · 차례 발송 · 결과. 알림톡 단추(asSendBtn)가 만드는 확인 창 선언을 그대로 돌려줌 — 입력 값 = asSendBtn(s)의 s:
   //   o = { kind('알림톡 종류 글'), to:[{ name, tel?, body?, source?, warn?(부르는 쪽 경고 글), block?(막음 사유) }], body?(공통 글), source?, max?(한 번에 최대 · 기본 50), enabled?(false면 막음), test?(기본 true = 실제로 안 보냄), label?, off?(막는 사유 글),
-  //         sendOne?(받는 사람) => { ok, why?, res? } 실제 발송 연결, onSent?(결과) 끝난 뒤 할 일 }
-  winSendCheck(o) {
-    const C = this.asSendBtn(o).confirm, n = (C.items || []).length, skip = (o.to || []).length - n, wl = (C.warnList || []).filter((w) => !/^막음/.test(w.why)).length;
-    C.lnT = '이 일이 일으키는 것';   /* 오른쪽 칸: 보낼 건수 · 빠지는 건 · 남는 이력 */
-    C.lines = [this.winLine(n + '건 ' + (C.test ? '발송을 시험합니다(실제로 보내지 않음)' : '발송합니다') + ' — 한 건씩 차례로', C.test ? 'ref' : 'make')].concat(skip > 0 ? [this.winLine('막음 ' + skip + '건은 보내지 않습니다', 'bad')] : []).concat(wl ? [this.winLine('경고 ' + wl + '건 — 그대로 보내거나 \'경고 줄 빼고 발송\'', 'warn')] : []).concat([this.winLine('발송 이력에 남음(누가 · 언제 · 요청 번호)', 'ref', '실패한 건만 다시 시도할 수 있음')]);
+  //         sendOne?(받는 사람) => { ok, why?, res? } 실제 발송 연결, onSent?(결과) 끝난 뒤 할 일,
+  //         by?(보내는 사람 글), noKind?(true | 사유 글 — 서버 구분이 없는 안내: 단추 회색 + 사유), skipRows?(기본 true — 막은 건도 결과 줄에 '건너뜀' · 흐름 12) }
+  winSendCheck(o0) {
+    // 기획 흐름 12(261213 확정): 확인 창 한 벌 — 받는 사람 · 보낼 글 · 보냄 / 건너뜀 / 막음 세기 · 경고 줄 · 보내는 사람 · [취소 · 경고 줄 포함해 보내기 · 경고 줄 빼고 보내기] → 결과 줄 4종(발송됨 · 일부 발송 · 오류 · 건너뜀) → 오류만 다시 보내기.
+    //   서버 구분이 없는 안내(o.noKind)는 숨기지 않고 단추를 회색으로 + 사유 글(okOff). 빨강은 안 씀 — 오류는 다시 보내면 되는 주황.
+    const o = Object.assign({ skipRows: true }, o0, o0.noKind && !o0.off ? { off: typeof o0.noKind === 'string' ? o0.noKind : '발송 종류가 아직 없어요' } : {}), B = this.asSendBtn(o), C = B.confirm, SEND = (C.items || []).filter((it) => !it.skipWhy), warn = (C.warnList || []).filter((w) => !/^막음/.test(w.why)).length, blocked = (o.to || []).filter((x) => x.block).length;
+    const sentBefore = (C.warnList || []).filter((w) => /이미 발송/.test(w.why)).length;
+    C.okOff = B.off || '';
+    C.okT = warn ? '경고 줄 포함해 보내기' : SEND.length > 1 ? SEND.length + '건 보내기' : '보내기';
+    if (C.okAlt) C.okAlt.t = '경고 줄 빼고 보내기 (' + C.okAlt.items.length + '건)';
+    C.doneW = '발송됨'; C.runW = '보내는 중'; C.failW = '오류'; C.failWarn = true;
+    C.sumT = (R) => '발송됨 ' + (R.ok || 0) + ' · 일부 발송 0 · 오류 ' + ((R.fail || []).length) + ' · 건너뜀 ' + (R.skip || 0);
+    C.lnT = '이 일이 일으키는 것';   /* 오른쪽 칸: 세기 · 경고 · 보내는 사람 · 이력 */
+    C.lines = [this.winLine('보냄 ' + SEND.length + ' · 건너뜀 ' + blocked + ' · 경고 ' + warn + (sentBefore ? ' (이미 보냄 ' + sentBefore + ')' : ''), SEND.length ? 'make' : 'warn', C.test ? '시험 — 실제로 보내지 않고 이력만 남김' : '한 건씩 차례로 · 같은 창에서 두 번 눌러도 요청 번호가 같아 한 번만')]
+      .concat(blocked ? [this.winLine('막음 ' + blocked + '건은 보내지 않고 결과 줄에 건너뜀으로 남김', 'warn')] : [])
+      .concat(o.by ? [this.winLine('보내는 사람 · ' + o.by, 'ref')] : [])
+      .concat([this.winLine('발송 기록에 사람별 한 줄로 남음(고정 — 수정 · 삭제 없음)', 'ref', '오류였던 사람만 새 요청 번호로 다시 보낼 수 있음')]);
     return C;
   }
   // ●공용창

@@ -20,7 +20,14 @@ const ROOT = path.join(__dirname, "..", "..", ".."), OUT = path.resolve(process.
     await shot("win-2-enroll.png", "enroll", { nm: "예시 학생 A", today: "2026-12-13", can: true, classes: [{ k: "c1", t: "초등 수학A" }, { k: "c2", t: "초등 영어B" }],
       slots: (k) => (k === "c1" ? [{ k: "s1", day: "월", s: "16:00", e: "17:30", room: "1강의실" }, { k: "s2", day: "수", s: "16:00", e: "17:30", room: "1강의실" }] : [{ k: "s3", day: "월", s: "17:00", e: "18:00" }]), cap: (k) => (k === "c1" ? { n: 11, cap: 12 } : { n: 8, cap: 8 }), mine: [{ k: "c9", name: "초등 과학C", slots: [{ day: "월", s: "17:00", e: "18:00" }] }] });
     await shot("win-3-makeup.png", "makeup", { need: { n: "예시 학생 A", cls: "초등 수학A", when: "12/10" }, today: "2026-12-13", tomorrow: "2026-12-14", can: true, rooms: ["1강의실", "2강의실"], slots: [{ k: "2026-12-15|16:00|17:30", date: "2026-12-15", s0: "16:00", e0: "17:30", n: 2, room: "1강의실" }] });
-    await shot("win-4-sendcheck.png", "sendCheck", { kind: "수업 안내", label: "발송", body: "내일 수업은 16시에 시작합니다.", source: "시험", test: true, to: [{ name: "예시 학생 A", tel: "010-0000-0001" }, { name: "예시 학생 B", tel: "" }, { name: "예시 학생 C", tel: "010-0000-0003", warn: "두 반 학생" }, { name: "예시 학생 D", tel: "010-0000-0004", block: "탈퇴" }] });
+    const SC = { kind: "수업 안내", label: "발송", body: "내일 수업은 16시에 시작합니다.", source: "시험", test: true, by: "예시실장 · 오늘 14:05", to: [{ name: "예시 학생 A", tel: "010-0000-0001" }, { name: "예시 학생 B", tel: "" }, { name: "예시 학생 C", tel: "010-0000-0003", warn: "두 반 학생" }, { name: "예시 학생 D", tel: "010-0000-0004", block: "이미 보냄" }] };
+    await shot("win-4-sendcheck.png", "sendCheck", SC);
+    await shot("win-5-sendcheck-off.png", "sendCheck", Object.assign({}, SC, { noKind: "발송 종류가 아직 없어요" }));
+    // 결과 줄 4종: 확인 창을 열고 '경고 줄 포함해 보내기'를 눌러 끝까지 돌림
+    await F().evaluate((c) => { comp.winOpen("sendCheck", c); }, SC); await sleep(500);
+    await pg.evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => /경고 줄 포함해 보내기/.test(x.textContent)); if (b) b.click(); }).catch(() => {});
+    await F().evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => /경고 줄 포함해 보내기/.test(x.textContent)); if (b) b.click(); }); await sleep(1800);
+    await pg.screenshot({ path: path.join(OUT, "win-6-sendcheck-result.png") }); await F().evaluate(() => comp.setState({ cf: null }));
     console.log("errors=" + JSON.stringify(errs));
   } finally { await b.close(); srv.close(); }
 })().catch((e) => { console.error(e); process.exit(1); });
