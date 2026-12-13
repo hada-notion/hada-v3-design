@@ -34,7 +34,7 @@ const c03 = card("03", "makeupWin — 보강 잡기", "winMakeup(o) → (입력 
     [m("save(결과)"), "{ ex(고른 기존 수업|null), date, s0, e0, room } → 저장(보강 수업 만들기 · 배정 = 메뉴 · 서버 몫)", "그냥 성공"],
   ], W));
 const c04 = card("04", "sendCheckWin — 발송 확인", "winSendCheck(o) → 선언. 알림톡 단추(asSendBtn)가 만드는 확인 창 선언을 그대로 돌려주고 오른쪽 '이 일이 일으키는 것' 줄만 더함 — 입력 값 = asSendBtn의 s.",
-  "기획 흐름 12 꼴: 받는 사람 · 보낼 글 · 세기(보냄 · 건너뜀 · 경고) · 경고 줄 · 보내는 사람 · [경고 줄 포함해 보내기 · 경고 줄 빼고 보내기] → 결과 줄 4종(발송됨 · 일부 발송 · 오류 · 건너뜀 — 오류는 빨강 대신 주황) → '오류 n명 다시 보내기'(retryT)로 오류만 새 요청 번호로 다시. 서버 구분이 없는 안내(noKind)는 숨기지 않고 단추 회색 + 사유 글.",
+  "기획 흐름 12 꼴: 받는 사람 · 보낼 글 · 세기(보냄 · 건너뜀 · 경고) · 경고 줄 · 보내는 사람 · [경고 줄 포함해 보내기 · 경고 줄 빼고 보내기] → 결과 줄 4종(발송됨 · 일부 발송 · 오류 · 건너뜀 — 오류는 빨강 대신 주황) → '오류 n명 다시 보내기'(retryT)로 오류만 새 요청 번호로 다시. '일부 발송'은 한 사람에게 둘 이상 보낼 때만 나옴(지금은 사람마다 한 건이라 요약 글에서만 0으로 보임 — 줄 칩은 안 그림). 서버 구분이 없는 안내(noKind)는 숨기지 않고 단추 회색 + 사유 글.",
   tbl(["옵션 칸", "뜻 · 값 꼴", "없으면"], [
     [m("kind · label"), "알림톡 종류 글(창 제목 '○○ 게시') · 단추 글", "label 자동"],
     [m("to"), "[{ name, tel?, body?, source?, warn?, block? }] — warn = 부르는 쪽 경고 글 · block = 막음 사유(그 건은 안 보냄)", "받는 사람이 없습니다로 막음"],
@@ -62,6 +62,12 @@ const VALS = [
   ["winEnroll o", "객체", "{ nm, today, can, classes, slots, cap, mine, save }", "수강등록 선언 만들기(02)"],
   ["winMakeup o", "객체", "{ need, today, tomorrow, can, slots, rooms, save }", "보강 잡기 선언 만들기(03)"],
   ["winSendCheck o", "객체", "{ kind, to, body, max, test, sendOne, onSent }", "발송 확인 선언 만들기(04) — asSendBtn 입력 그대로"],
+  ["winSendCheck role", "글", "'조교'", "'원장' | '실장' | '강사' | '조교' — 조교면 회색 + '원장·실장에게 물어 주세요'"],
+  ["winSendCheck noticeRows", "목록", "[{ kind: '수업 안내', noticeOn: true }]", "구분별 알림 켬(서버 이름 noticeOn 그대로) — 구분이 없거나 꺼짐이면 회색(원장에게만 설정 › 알림톡 안내)"],
+  ["winSendCheck noSend", "목록", "['수업 일정 안내']", "발송 op가 아직 없는 구분(기본 '수업 일정 안내') — 회색 + '발송 종류가 아직 없어요'"],
+  ["winSendCheck by", "글", "'예시실장 · 오늘 14:05'", "보내는 사람 한 줄(오른쪽 '이 일이 일으키는 것')"],
+  ["winSendCheck noKind", "참거짓 | 글", "true", "서버 구분이 없는 안내 — 숨기지 않고 회색 + 사유 글(글이면 그 글)"],
+  ["winSendCheck skipRows", "참거짓", "true", "막은 건도 결과 줄에 '건너뜀 · 사유'로 남김(기본 true)"],
   ["winLine t · tone · s", "글", "winLine('정원 11 → 12 / 12명', 'make')", "오른쪽 줄 하나 — tone: make(초록 · 생김) · ref(파랑 · 참고) · bad(빨강 · 막힘 · 겹침) · warn(노랑 · 주의)"],
 ];
 { const src = require("fs").readFileSync(require("path").join(__dirname, "..", "menus", "parts", "shared-win-lib.js"), "utf8"), miss = [];   // 이름이 실제 코드에 있는지 확인(없으면 멈춤)

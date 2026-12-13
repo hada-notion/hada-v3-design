@@ -53,7 +53,7 @@
    "by": "2-1 값·부품",
    "status": "시안",
    "file": "S-261213-round-faces/index.html",
-   "note": "대표 눈 확인용: round-faces · engine-values 모양 앞뒤(앞 = 옛 main 699ad160 · 뒤 = engine-values2, 1440 · 같은 자리) + 확대 조각 + 소스에 남은 radius 50%/999 표. 그림은 tools/parts/drafts/S-261213-round-faces/"
+   "note": "대표 눈 확인용: round-faces · engine-values 모양 앞뒤(앞 = 옛 main 699ad160 · 뒤 = engine-values2, 1440 · 같은 자리) + 확대 조각 + 소스에 남은 radius 50%/999 표. 그림은 tools/parts/drafts/S-261213-round-faces/. 뒤이은 결정(대표 261213): 라디오 · 아바타(프로필 사진)와 그 위 상태 점 · 꺾은선 차트 점은 원으로 남김 — 값 이름 모서리-원(9999), 앞뒤는 tools/parts/drafts/S-261213-round-keep/"
   },
   {
    "id": "261213-rows-from-test",
@@ -68,7 +68,7 @@
    "id": "S-261213-col-aux",
    "name": "칸 보조 키(norm · alias · posOnly · rule · fmt · upload) 시험 캡처 2장",
    "date": "2026-12-13",
-   "by": "2-1-61 col-aux",
+   "by": "col-aux",
    "status": "시안",
    "file": "S-261213-col-aux/index.html",
    "note": "일정(cal) ?srv=0 복사본에 임시 칸 선언 — 호실 칸 정리(' main ' → 본관) · 금액 칸 음수 막음. 메뉴 파일 안 건드림"
