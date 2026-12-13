@@ -488,7 +488,7 @@ let G={}; try{G=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){G={};}
 // 대문(관 고르기)은 열 때마다 거침(대표 261211): 고른 관은 이 탭이 살아 있는 동안만(같은 탭 새로고침은 그대로, 탭을 닫았다 다시 열면 대문). 마지막 관(lastBr)은 대문 맨 위 표시용으로 남김
 const INK='hada-v3-in'; try{ if(!sessionStorage.getItem(INK)) G.br=null; }catch(e){}
 /* 전체 관 보기는 준비 중(대표 261213 — 전체 관 페이지는 기획 중): 합계 모드로 들어가는 길을 막음. 페이지가 합쳐지면 ALL_READY를 true로 + pickAll 한 줄만 바꿈. 이미 '전체 관'으로 저장돼 있으면(G.br · lastBr = -1) 마지막으로 쓴 관(G.lastOne, 없으면 첫 관)으로 엶 */
-const ALL_READY=false; if(!ALL_READY){ const one=(G.lastOne!=null&&G.lastOne>=0)?G.lastOne:0; if(G.br===-1) G.br=one; if(G.lastBr===-1) G.lastBr=one; document.addEventListener('DOMContentLoaded',()=>{ try{ save(); if(window.hadaBranch&&hadaBranch.isAll()) hadaBranch.set(G.br!=null&&G.br>=0?G.br:one); }catch(e){} }); }   // branch.js는 입구 글 뒤에 실림 → 다 읽힌 뒤 고침
+const ALL_READY=true; if(!ALL_READY){ const one=(G.lastOne!=null&&G.lastOne>=0)?G.lastOne:0; if(G.br===-1) G.br=one; if(G.lastBr===-1) G.lastBr=one; document.addEventListener('DOMContentLoaded',()=>{ try{ save(); if(window.hadaBranch&&hadaBranch.isAll()) hadaBranch.set(G.br!=null&&G.br>=0?G.br:one); }catch(e){} }); }   // branch.js는 입구 글 뒤에 실림 → 다 읽힌 뒤 고침
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G));}catch(e){}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LOGO=${JSON.stringify(logo)}, GICON=${JSON.stringify(gicon)};
@@ -601,7 +601,7 @@ function profHtml(){ const n=G.name||'사용자';
   const V={accent:'${HV("파랑-7")}',profImg:'none',profInit:esc(n.slice(0,1)),profName:esc(n),profMail:esc(G.user||''),profRole:rl,profRoleBg:RB[rl].bg,profRoleInk:RB[rl].ink,profOpen:S.prof?'true':'false',profBg:S.prof?'${HV("회색-2")}':'transparent'};
   return GP.top(${PROF.btn})+(S.prof?${PROF.menu}:'');
 }
-function enterBr(v){ try{ sessionStorage.setItem(INK,'1'); }catch(e){} S.prof=false; S.view=''; G.br=v; G.lastBr=v; if(v>=0) G.lastOne=v; G.seenBr=G.seenBr||{}; G.seenBr[v]=TODAY; save(); try{ if(window.hadaBranch) hadaBranch.set(v); }catch(e){} IDS.forEach(x=>post(x,{setCur:v})); paint(); }
+function enterBr(v,rt){ try{ sessionStorage.setItem(INK,'1'); }catch(e){} S.prof=false; S.view=''; G.br=v; G.lastBr=v; if(v>=0) G.lastOne=v; G.seenBr=G.seenBr||{}; G.seenBr[v]=TODAY; save(); try{ if(window.hadaBranch) hadaBranch.set(v); }catch(e){} IDS.forEach(x=>post(x,{setCur:v})); paint(); { const R=(rt&&routeOf(rt))||HOME(); goRoute(R); } }   /* 입구를 거쳐 들어오면 늘 홈 › 오늘 수업(전체 관은 홈 › 관 현황) — 마지막 페이지 저장(CKEY)은 이때만 안 씀(대표 261213) */
 /* 관 사진 공용 키(설정 학원정보 '학원 사진'과 같은 사진): hada-v3-branch-photo = { "<관 이름>": dataURL } (사진 없음 = 키 없음). 대문은 이 값을 먼저, 없으면 이 화면에서 올린 값(phOwn), 그것도 없으면 기본 사진 */
 const BPK='hada-v3-branch-photo', BPS='hada-v3-branch-photos';   // 옛 키 = 첫 장 한 장(설정 학원정보 · 앱 관 메뉴가 읽음) · 새 키 = 관 이름 → 사진 목록(최대 3장)
 /* 관 사진 데이터 길(어댑터, 대표 261213): 지금은 기기 저장(localStorage)만. 서버에 관 사진 칸이 생기면 이 둘(bpList · bpSave)만 서버로 바꿈 */
@@ -734,7 +734,7 @@ function heroB(){ const v=phTarget(), b=BRS.find(x=>x[0]===v)||[v,''], a=PH[v]||
 /* 관 목록(대표 261213): 한 쪽 5개(첫 쪽 맨 위 = 마지막으로 쓴 관) · 6개부터 쪽 점 + ‹ › + ←/→ · 16개부터 점 위에 이름 찾기 · '전체 관' 줄은 넘기는 쪽 밖, 점 아래 고정 */
 const BPN=5;
 /* '전체 관 보기' 누름 = 이 한 함수(대표 261213). 지금은 준비 중 화면 — 전체 관 페이지가 합쳐지면 enterBr(-1)(또는 그 페이지 주소)로 바꿈 */
-function pickAll(){ if(ALL_READY) return enterBr(-1); S.view='allsoon'; paint(); const f=gEl.querySelector('[data-g="allback"]'); if(f) f.focus(); }
+function pickAll(){ if(ALL_READY) return enterBr(-1,'#/'+encodeURIComponent('홈')+'/'+encodeURIComponent('관 현황')); S.view='allsoon'; paint(); const f=gEl.querySelector('[data-g="allback"]'); if(f) f.focus(); }
 function lastOne(){ const l=G.lastBr; return l==null||l<0?((G.lastOne!=null&&G.lastOne>=0)?G.lastOne:0):l; }   // 마지막으로 쓴 관(전체 관 제외)
 function bCalc(){ const last=lastOne(), all=BRS.filter(b=>b[0]>=0).sort((a,b)=>(b[0]===last)-(a[0]===last)), tot=BRS.find(b=>b[0]<0), many=all.length>=16, q=many?(S.bq||'').trim():'', L=q?all.filter(b=>b[1].indexOf(q)>=0):all, n=Math.max(1,Math.ceil(L.length/BPN)), cur=Math.min(Math.max(S.bpg||0,0),n-1); S.bpg=cur;
   const row=([v,name,meta,bg,ink])=>GP.aca({v,name,bg,ink,on:v===last,meta:[esc(meta),seenTxt((G.seenBr||{})[v])].filter(Boolean).join(' · ')});   // 설명이 있을 때만 ' · '
