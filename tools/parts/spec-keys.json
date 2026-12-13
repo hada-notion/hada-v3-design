@@ -74,6 +74,7 @@
  "aside": [
   "blocks",
   "em",
+  "embed",
   "foot",
   "head",
   "label",
