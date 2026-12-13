@@ -74,7 +74,14 @@
   "xcols",
   "note",
   "rowsFrom",
-  "readOnly"
+  "readOnly",
+  "nameAv",
+  "sumTop",
+  "variant",
+  "consultWin",
+  "enrollWin",
+  "makeupWin",
+  "sendCheckWin"
  ],
  "addConfirm": [
   "decl",
@@ -224,7 +231,8 @@
   "upload",
   "calc",
   "roll",
-  "via"
+  "via",
+  "sum"
  ],
  "condChips[]": [
   "id",
@@ -322,7 +330,15 @@
   "period",
   "row",
   "set",
-  "val"
+  "val",
+  "bulk",
+  "hint",
+  "label",
+  "past",
+  "rows",
+  "states",
+  "today",
+  "w"
  ],
  "menuLinks[]": [
   "label",
@@ -480,5 +496,58 @@
   "from",
   "key",
   "opt"
+ ],
+ "variant[]": [
+  "chart",
+  "cols",
+  "dash",
+  "name",
+  "newRow",
+  "noun",
+  "rowsWhere",
+  "tabs",
+  "unit",
+  "view",
+  "when"
+ ],
+ "consultWin": [
+  "at0",
+  "can",
+  "kd",
+  "nm",
+  "ok",
+  "pend"
+ ],
+ "enrollWin": [
+  "can",
+  "cap",
+  "classes",
+  "mine",
+  "nm",
+  "save",
+  "slots",
+  "today"
+ ],
+ "makeupWin": [
+  "can",
+  "need",
+  "rooms",
+  "save",
+  "slots",
+  "today",
+  "tomorrow"
+ ],
+ "sendCheckWin": [
+  "body",
+  "enabled",
+  "kind",
+  "label",
+  "max",
+  "off",
+  "onSent",
+  "sendOne",
+  "source",
+  "test",
+  "to"
  ]
 }

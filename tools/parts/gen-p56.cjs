@@ -15,12 +15,12 @@ const c01 = card("01", "계산 칸 calc — 입력 값 규격", "칸 명세에 <
     [m("band"), "구간 글 — <code>bands: [[최소, '글'], …]</code> 큰 최소부터 첫 맞음 (예 등급 <code>'1등급'</code> 꼴, 서버 규칙 <code>^[1-5]등급$</code>)", "하나", "비면 빈 글, 어느 구간에도 안 맞으면 <code>below</code>"],
   ], [140, 300, 130, 190]) + `<div style="height:8px"></div>` +
   tbl(["옵션", "뜻", "없으면"], [
-    [m("round"), "소수 자릿수(반올림). 0보다 크면 <code>toFixed</code> 글(예 '86.0')", "avg · wavg · diff = 그대로, ratio + pct = 1"],
+    [m("round"), "소수 자릿수(반올림). 0보다 크면 <code>toFixed</code> 글(예 '86.0')", "sum · diff · min · max = 입력 소수 자리 최대값, avg · wavg = 그대로, ratio + pct = 1"],
     [m("min"), "숫자가 든 칸이 이만큼 이상일 때만(합 · 평균류)", "1"],
     [m("empty"), "계산할 수 없을 때 보일 글", "빈 글"],
     [m("unit"), "값 뒤에 붙일 글('점' · '%')", "없음"],
     [m("below"), "band — 어느 구간에도 안 맞을 때 글", "빈 글"],
-  ], [110, 380, 170]) + `<div style="height:8px"></div>` + note("입력 값 읽기: <code>88</code> · <code>'88점'</code> · <code>'2등급'</code> 모두 숫자로 읽고, 빈 글 · 글 · null은 빈 칸. 명세를 만들 때 모르는 op · 없는 칸 이름 · 길이가 안 맞는 <code>w</code>는 오류(조용히 틀리지 않게)."));
+  ], [110, 380, 170]) + `<div style="height:8px"></div>` + note("입력 값 읽기 = 공용 표 숫자 칸 판정(<code>cmpA</code> · 거르기)과 같은 규칙: 글에서 <code>0-9 . -</code>만 남겨 숫자로(<code>88</code> · <code>'88점'</code> · <code>'2등급'</code> · <code>'1,234'</code>). 글자만 · 빈 글 · null · 남은 꼴이 숫자가 아닌 날짜 글은 빈 칸(전각 숫자 · 지수 꼴은 그 판정이 읽는 만큼만). 기본 반올림: 합 · 차 · 최소 · 최대는 <code>round</code>를 안 주면 들어온 수의 소수 자리 최대값으로(33.3 + 66.6 = 99.9), 평균 · 가중 평균 · 비율은 그대로(부동소수 꼬리만 정리). 명세를 만들 때 모르는 op · 없는 칸 이름 · 길이가 안 맞는 <code>w</code>는 오류(조용히 틀리지 않게)."));
 
 const c02 = card("02", "점수 입력 격자에도 — cxFn", "공용 점수 입력 격자(명세 <code>grid.calc[].fn</code>)의 줄 끝 계산 칸도 같은 규칙으로.",
   "<code>calc: [{ h: '평균 등급', fn: this.cxFn({ op: 'avg', round: 1, empty: '-' }) }]</code> — 입력 칸 값 배열을 받아 값을 돌려줌(지금 시험성적의 손글 <code>(vals) =&gt; …toFixed(1)</code>과 같은 결과). 옮기기는 각 메뉴 몫 — 이 장은 부품까지.",
