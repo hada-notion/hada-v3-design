@@ -46,6 +46,7 @@
   "noAll",
   "noBulk",
   "noMenu",
+  "note",
   "noun",
   "orderCol",
   "overview",
@@ -350,5 +351,12 @@
   "color",
   "src",
   "state"
+ ],
+ "note": [
+  "key",
+  "noun",
+  "ph",
+  "deny",
+  "msg"
  ]
 }

@@ -2657,8 +2657,8 @@ class Component extends DCLogic {
   /* 건별 발송 실행기: 목록 keys만 하나씩 처리하며 발송 완료 · 실패 · 남음을 보여 줌(확인 창 step 'run' → 'done'). prev = 앞 결과(실패만 다시 보낼 때 나머지 유지) */
   // ○입력칸
   // ── 입력 칸 공용 부품(대표 261211 "추천대로 진행", 설계 결과\입력칸-공용부품-설계-261211.md): 이 파일이 원본, Screens 의 이 구간은 assemble 이 만든 결과 ──
-  //   fieldMake(q, o): q = { id, label, kind('text'|'long'|'num'|'date'|'time'|'datetime'|'sel'|'chip'), v?, ph?, opts?(sel · chip), suggest?[글](누르면 채움), req?, unit?, err? }
-  //   칸 종류 목록(한 원천 — tools/slots-check.cjs가 이 줄을 읽고, fieldMake 안 k === '…'와 대조): text · long · num · date · time · datetime · sel · check · money · multi · secret · chip
+  //   fieldMake(q, o): q = { id, label, kind('text'|'long'|'num'|'date'|'time'|'datetime'|'sel'|'chip'|'rel'), v?, ph?, opts?(sel · chip), suggest?[글](누르면 채움), req?, unit?, err? }
+  //   칸 종류 목록(한 원천 — tools/slots-check.cjs가 이 줄을 읽고, fieldMake 안 k === '…'와 대조): text · long · num · date · time · datetime · sel · check · money · multi · secret · chip · rel
   //   o = { vals: {id: 값}, set(id, 값) } → 템플릿 한 칸 값(label · selOn · longOn · inOn · type · v · ph · opts · bd · errOn · err · unitOn · unit · sgOn · sg[{t,bg,ink,pick}] · chg)
   //   호스트(확인 창 · 새 줄 폼 · 보조창 · 칸 편집기)는 줄 값만 다르고 칸 코드는 이 함수 하나. 모양 한 벌: 높이 36 · 테두리 1px #CFCCC5(오류 #9B2C20) · 모서리 8 · 14px.
   // 한 줄 입력 칸의 겉모양 한 벌(테두리 색만 칸마다 달라 템플릿에서 `border:1px solid {{f.bd}}`를 뒤에 붙임): M = 확인 창 · 보조창(높이 36 · 좌우 10) / L = 새 줄 폼(높이 44 · 좌우 12). 모서리 8 · 14px · 파란 포커스 선은 공통.
@@ -2683,13 +2683,14 @@ class Component extends DCLogic {
       try { u = c.toDataURL('image/jpeg', (o && o.q) || 0.82); if (o && o.maxKB) { let q = (o.q || 0.82), w = c.width, h = c.height; for (let n = 0; n < 8 && u.length * 0.75 > o.maxKB * 1024; n++) { if (q > 0.5) q -= 0.1; else { w = Math.max(1, Math.round(w * 0.8)); h = Math.max(1, Math.round(h * 0.8)); const d = document.createElement('canvas'); d.width = w; d.height = h; const dg = d.getContext('2d'); dg.fillStyle = '#FFFFFF'; dg.fillRect(0, 0, w, h); dg.drawImage(c, 0, 0, w, h); c.width = w; c.height = h; g.drawImage(d, 0, 0); } u = c.toDataURL('image/jpeg', q); } } } catch (e) { u = String(fr.result || ''); } done(u); };   /* maxKB = 바이트 한도까지 품질 → 크기 순으로 줄임(설정 폼 그림 300KB, 261213) */ im.onerror = () => say('그림을 읽지 못했습니다'); im.src = String(fr.result || ''); }; fr.readAsDataURL(fl); }
   //   kind 'chip' = 여러 값을 칩으로 고름(옵션 칩 한 벌 optChipCss · 값은 쉼표로 이음 — multi와 같은 꼴). opts가 없으면 suggest가 후보. one: true = 하나만, add: true = 후보 밖 값 직접 입력(Enter), col = 옵션 색을 따를 열 이름(optChip). 켠 칩 = 색, 끈 칩 = 흰 바탕 · 회색 테두리(대표 작업 261213, 라이브러리 학년)
   fieldMake(q, o) {
+    if (this.relField) q = this.relField(q);   /* kind 'rel' = 관계 칸(rel-lib) — 후보를 opts로 채워 칩 칸으로 */
     const k = q.kind || 'text', sel = k === 'sel', lg = k === 'long', val = String((o.vals || {})[q.id] == null ? '' : o.vals[q.id]), err = q.err ? String(q.err) : '';
     const O = (q.opts || []).map((x) => (typeof x === 'object' ? { v: String(x.v), t: x.t == null ? String(x.v) : x.t } : { v: String(x), t: String(x) }));
     const SG = (q.suggest || []).map((t) => { const on = val === String(t); return { t: String(t), bg: on ? '#E8EDF8' : '#EFEEEB', ink: on ? '#2349A3' : '#4A4842', pick: (e) => { if (e && e.preventDefault) e.preventDefault(); o.set(q.id, String(t)); } }; });
     const ck = k === 'check', mn = k === 'money', mu = k === 'multi', yes = (t) => t === '1' || t === 'true' || t === 'on';
     const picked = mu ? val.split(',').filter((t) => t !== '') : [];
     const MU = mu ? O.map((x) => ({ t: x.t, on: picked.includes(x.v), tog: (e) => { if (e && e.preventDefault) e.preventDefault(); if (e && e.stopPropagation) e.stopPropagation(); const nx = picked.includes(x.v) ? picked.filter((t) => t !== x.v) : picked.concat([x.v]); o.set(q.id, O.map((y) => y.v).filter((v) => nx.includes(v)).join(',')); } })) : [];
-    const chp = k === 'chip', chV = chp ? val.split(',').map((t) => t.trim()).filter((t) => t !== '') : [], chO = chp ? (O.length ? O : (q.suggest || []).map((t) => ({ v: String(t), t: String(t) }))) : [], chAll = chO.concat(chV.filter((v) => !chO.some((x) => x.v === v)).map((v) => ({ v, t: v })));
+    const chp = k === 'chip' || k === 'rel', chV = chp ? val.split(',').map((t) => t.trim()).filter((t) => t !== '') : [], chO = chp ? (O.length ? O : (q.suggest || []).map((t) => ({ v: String(t), t: String(t) }))) : [], chAll = chO.concat(chV.filter((v) => !chO.some((x) => x.v === v)).map((v) => ({ v, t: v })));
     const chPut = (nx) => o.set(q.id, chAll.map((y) => y.v).concat(nx.filter((v) => !chAll.some((y) => y.v === v))).filter((v) => nx.includes(v)).join(','));
     const chCss = (this.optChipCss ? this.optChipCss('M') : 'display:inline-flex;align-items:center;box-sizing:border-box;height:24px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:600;line-height:1;white-space:nowrap;') + 'border:0;font-family:inherit;cursor:pointer;';
     const CH = chAll.map((x) => { const on = chV.includes(x.v), cc = on ? ((q.col && this.optChip) ? this.optChip(q.col, x.v, ['#E8EDF8', '#2349A3']) : ['#E8EDF8', '#2349A3']) : ['#FFFFFF', '#6B6962'];
@@ -5567,6 +5568,36 @@ class Component extends DCLogic {
     const mv = (d) => () => { const t = P.y * 12 + (P.m - 1) + d; this.setState({ mxP: { y: Math.floor(t / 12), m: t % 12 + 1 } }); };   /* 월 머리(period) — 명세 matrix.period:true면 ‹ 달 › 로 달을 옮기고 cols(P)·get/set(…, P)에 {y, m}을 넘김(대표 261213, 설계안 '월 머리 = period') */
     return { pn: this.pnMake(PE ? { t: P.y + '년 ' + P.m + '월', prev: mv(-1), next: mv(1), today: () => this.setState({ mxP: 0 }), unit: '달' } : null), mxOn: true, mxCols: R.grCols, mxRowH: R.grRowH, mxH: R.grH, mxR: R.grR, mxNoneOn: R.grNoneOn, mxHint: R.grHint }; }
   // ●차트 피드
+  // ○관계
+  // ── 관계 칸 rel · 덧붙임 메모 note (2-1-59, 대표 261213 "부품에 집중") — 규격 = 장 C-P53. 새 마크업 없음: rel은 칩 칸(field-lib kind 'chip')의 마크업을 그대로 씀 ──
+  /* ⑬ 관계 칸 — 입력칸 선언 { id, label, kind:'rel', rel:{ rows:()=>[{ v:열쇠, t:이름 }], self?:내 열쇠, max?:24 }, v:'열쇠,열쇠' }
+     칸은 칩 칸과 같이 열쇠를 쉼표로 이어 돌려줌(o.set). 후보 = rows − self, 이미 고른 것을 앞에(max개까지). 짝 저장은 화면이 ok(vals)에서 relApply로(양쪽 줄이 함께 이어짐).
+     짝 = 'a|b' 글 배열(학생 LX.sibP와 같은 꼴). 한쪽에 넣으면 상대 줄에도 보임(relOf가 양쪽에서 읽음) */
+  relField(q) {
+    if (!q || q.kind !== 'rel') return q; const R = q.rel || {}, rows = (typeof R.rows === 'function' ? R.rows.call(this) : R.rows) || [], max = R.max || 24, vals = String(q.v == null ? '' : q.v).split(',').filter((x) => x !== '');
+    const L = rows.filter((x) => x && String(x.v) !== String(R.self)), on = L.filter((x) => vals.includes(String(x.v))), off = L.filter((x) => !vals.includes(String(x.v)));
+    return Object.assign({}, q, { opts: on.concat(off.slice(0, Math.max(0, max - on.length))).map((x) => ({ v: String(x.v), t: x.t == null ? String(x.v) : x.t })), add: false });
+  }
+  relOf(P, k) { return (P || []).map((p) => String(p).split('|')).filter((p) => p.includes(k)).map((p) => (p[0] === k ? p[1] : p[0])).filter((x, j, a) => x && a.indexOf(x) === j); }   /* k와 이어진 열쇠들 */
+  relSet(P, k, list) { const N = (P || []).filter((p) => !String(p).split('|').includes(k)); (list || []).forEach((x) => { if (x && x !== k) N.push(k + '|' + x); }); return N; }   /* k의 짝을 list로 바꾼 새 짝 배열 */
+  relApply(LX, name, k, csv) { const X = Object.assign({}, LX || {}), L = typeof csv === 'string' ? csv.split(',').filter((x) => x !== '') : csv; X[name] = this.relSet(X[name], k, L); return X; }   /* lx 복사본의 짝 칸(name)을 갱신 — 저장은 화면 몫(setState({ lx })) */
+  /* ⑯ 덧붙임 메모 note — 어느 화면 줄에 딸린 메모 한 칸을 따로 저장(줄은 고정 기록이어도 이 칸만 고침). 선언 N = { key:'hada-v3-bn', noun:'청구 메모', ph:'＋ 메모', deny?:{ all:[역할…], read?, edit?, trash?:[역할…] }, msg?:{ none, ro } }
+     저장 = { v:1, M:{ 줄 id: 글 } }. 되돌리기 = 알림 lx에 표지 rnUndo{ k, id, prev, n }. 쓰는 곳 선언 = 명세 맨 위 note(this.rnN()) 또는 공용 lib(billNoteDecl) */
+  rnN() { const P = this.SPEC && this.SPEC(); return (P && P.note) || null; }
+  rnRole() { try { return window.hadaRole ? window.hadaRole.role() : '원장'; } catch (e) { return '원장'; } }
+  rnCan(N, act) { const D = (N && N.deny) || {}, R = this.rnRole(); return !((D.all || []).includes(R) || (D[act] || []).includes(R)); }   /* act: read · edit · trash */
+  rnMap(N) { this.rnUndoChk(N); try { const o = JSON.parse(localStorage.getItem(N.key) || 'null'); return o && o.M && typeof o.M === 'object' ? o.M : {}; } catch (e) { return {}; } }
+  rnGet(N, id) { return id ? String(this.rnMap(N)[id] || '') : ''; }
+  rnWrite(N, id, t) { let M = {}; try { M = (JSON.parse(localStorage.getItem(N.key) || 'null') || {}).M || {}; } catch (e) { M = {}; } if (t) M[id] = t; else delete M[id]; try { localStorage.setItem(N.key, JSON.stringify({ v: 1, M })); } catch (e) { /* 저장 못 함 */ } }
+  rnUndoChk(N) { const u = ((this.state || {}).lx || {}).rnUndo; if (!u || u.k !== N.key || (this._rnDone || {})[u.n]) return; this._rnDone = Object.assign({}, this._rnDone || {}, { [u.n]: 1 }); this.rnWrite(N, u.id, u.prev || '');
+    if (typeof setTimeout !== 'undefined') setTimeout(() => { const LX = JSON.parse(JSON.stringify(this.state.lx || {})); if (LX.rnUndo && LX.rnUndo.n === u.n) { delete LX.rnUndo; this.setState({ lx: LX }); } }, 0); }
+  rnSave(N, id, t, before) { t = String(t == null ? '' : t).replace(/\s+/g, ' ').trim(); const prev = this.rnGet(N, id); if (t === prev) return null;   /* 고칠 수 없으면 이유 글, 저장했으면 null */
+    if (!this.rnCan(N, 'edit')) return '이 역할에는 ' + N.noun + '가 보이지 않습니다'; if (!t && !this.rnCan(N, 'trash')) return N.noun + ' 삭제는 원장 · 관리자만 합니다';
+    this.rnWrite(N, id, t); this.setState({ rnV: Date.now() }); this.notice(t ? N.noun + '를 저장했습니다' : N.noun + '를 비웠습니다', Object.assign({}, before || {}, { rnUndo: { k: N.key, id, prev, n: Date.now() } })); return null; }
+  rnCell(N, id, ro) { if (!id || !this.rnCan(N, 'read')) return ''; return this.rnGet(N, id) || (ro ? '' : (N.ph || '＋ 메모')); }   /* 표 · 보조창 글 — 비면 안내 글(읽기만이면 빈칸) */
+  rnEdX(N, id, ro) { const M = N.msg || {}; if (!this.rnCan(N, 'read')) return '이 역할에는 ' + N.noun + '가 보이지 않습니다'; if (!id) return M.none || '줄이 아직 없어 ' + N.noun + '를 적을 수 없습니다'; if (ro) return M.ro || '읽기만 합니다'; return true; }   /* 고정 기록 예외 칸 판정: true = 고침 · 글 = 이유 */
+  rnColX(N, getId, roOf) { return { get: (r) => this.rnCell(N, getId(r), roOf ? roOf(r) : false), ph: N.ph, edX: (r) => this.rnEdX(N, getId(r), roOf ? roOf(r) : false), asShow: (r) => this.rnCan(N, 'read') && !!this.rnGet(N, getId(r)) }; }   /* 명세 칸에 붙일 get · edX · asShow 묶음 */
+  // ●관계
   /* 옵션 색 메뉴 값(표 입력창 ⋯ · 보조창 ⋯ 공용, 대표 261211) */
   optMVals(v) { const S = this.state; v.fdInM = this.fieldInCss('M'); v.fdInL = this.fieldInCss('L'); v.fdInE = this.fieldEditCss(); v.fdInC = this.fieldCellCss(); v.fdBare = this.fieldBareCss(); v.fdBox = this.fieldBoxCss(); v.chipM = this.optChipCss('M'); v.chipS = this.optChipCss('S');
     { const M = S.optM; v.optMOn = !!M && (!!S.ce || !!M.as || !!M.ol); if (v.optMOn) { const u = this.optCS()[this.optKey(M.a, M.x)], col = (this.COLS() || []).find((y) => y.name === M.a) || {}, fx = M.ol ? (M.fix ? String(M.fix) : '') : (col.cfix ? String(col.cfix) : ''), cur = M.ol && M.cur !== undefined ? M.cur : (u !== undefined && !M.ol) ? u : this.optNear((M.cc && M.cc[0]) || ((this.optCur(M.a, M.x) || [])[0]) || '#EFEEEB'); v.optMT = M.x + ' 색'; v.optMX = M.X; v.optMY = M.Y;
@@ -6464,6 +6495,8 @@ class Component extends DCLogic {
   billUnpaidCount() { return this.billUnpaidList().length; }
   // 남은 금액 = 청구액 − 받은 돈(0 아래로 안 감). 미납 합계 · 수강료 탭이 같이 씀
   billLeft(b) { return Math.max((Number(b && b.amt) || 0) - (Number(b && b.got) || 0), 0); }
+  // 청구 메모 선언(부품 note, 장 C-P53) — 수강료 · 청구·결제가 같이 씀. 저장 hada-v3-bn · 강사 · 조교 = 안 보임 · 실장 = 고침만(지움 불가)
+  billNoteDecl() { return { key: 'hada-v3-bn', noun: '청구 메모', ph: '＋ 메모', deny: { all: ['강사', '조교'], trash: ['실장'] }, msg: { none: '확정한 뒤에 청구 메모를 적습니다 — 확정 전 줄은 아직 청구가 아닙니다', ro: '완납한 청구의 메모는 읽기만 합니다' } }; }
 
   // ── 휴가 결재 판정 공용 길(대표 작업 261213 "같은 이름 = 같은 계산") ── 메뉴 폴더 밖 공용 lib: 휴가 화면(결재 대기 숫자 · 목록) · 홈 › 관 현황 '결재 대기'가 같이 부름(따로 세지 않음)
   // 결재 대기 = 상태가 '신청'인 휴가 신청(서버 leave_requests.status = 신청). 승인 · 반려 · 취소는 뺌

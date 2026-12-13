@@ -1,0 +1,10 @@
+[
+ {
+  "id": "261213-rel-billnote-test",
+  "이름": "관계 칸(rel) · 덧붙임 메모(note) 시험 캡처",
+  "날짜": "2026-12-13",
+  "누가": "2-1-59 rel-billnote",
+  "상태": "시안",
+  "메모": "stu.html · billstd.html을 그대로 열어 손글(sibSet · bn*)과 부품(relSet · rn*) 같은 결과 대조 10줄. 캡처 261213-rel-field.png(형제/자매 rel 칸 확인 창) · 261213-billnote-note.png(청구 메모 저장 + 되돌리기). 메뉴 파일 안 건드림"
+ }
+]
