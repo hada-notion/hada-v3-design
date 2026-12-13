@@ -5,10 +5,10 @@ const SRC = fs.readFileSync(path.join(__dirname, "..", "..", "menus", "parts", "
 const K = /⟦값:[^|⟧]*\|[^⟧]*⟧/g;   // 값 이름 표시는 시험에서 글자로만 취급
 const Cls = new Function("return class T {\n" + SRC.replace(K, "#888888") + "\n}")();
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log("✗ " + m); } else console.log("✓ " + m); };
-function run(merge, ctop, rows, sel, order) {
+function run(merge, ctop, rows, sel, order, extra) {
   const caps = {}; const T0 = new Date(), ymd = T0.getFullYear() + "." + String(T0.getMonth() + 1).padStart(2, "0") + "." + String(T0.getDate()).padStart(2, "0");
   const o = new Cls();
-  const base = { state: { calPick: null }, SPEC: () => ({ noun: "일정", cols: [] }), calCfg: () => ({ '날짜': 'd', '종류': 'k', merge, top: ctop, topOrder: order, views: ["월간"] }), OPTPAL: () => [], dotPal: () => new Proxy({}, { get: () => "#888888" }),
+  const base = { state: { calPick: null }, SPEC: () => ({ noun: "일정", cols: [] }), calCfg: () => ({ '날짜': 'd', '종류': 'k', merge, top: ctop, topOrder: order, ...(extra || {}), views: ["월간"] }), OPTPAL: () => [], dotPal: () => new Proxy({}, { get: () => "#888888" }),
     attrText: (r, c) => String(r[c] == null ? "" : r[c]), dParse: (s) => { const m = /(\d+)\.(\d+)\.(\d+)/.exec(s); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }, optListMake: (a) => { caps[a.id] = a; return a; },
     rows: () => rows, rowKey: (r) => r.id, sk: (r) => r.id, coverOf: () => ["#EEEEEE", "#333333"], goMenu: () => null, calLxRows: () => [], scrRows: () => [], scrLxRows: () => [], envGet: () => null, nwPh: () => "새", AT: () => ({}), cfgOf: () => ({}), calOrd: () => [], calHovDef: () => [] };
   merge.forEach((d) => { base["calSrc_" + d.id] = () => d.lines.map((l) => Object.assign({ d0: new Date(T0.getFullYear(), T0.getMonth(), T0.getDate()) }, l)); });
@@ -62,5 +62,12 @@ try {
   const o1 = run(Z, null, own, null, ["학원일정", "운영일정", "학생일정"]);
   ok(same(nm(o1), ["학원일정", "운영일정", "학생일정", "일정"]), "cal.topOrder: 칩 순서 따름(적히지 않은 것은 뒤 · 지금 순서) " + JSON.stringify(nm(o1)));
   ok(same(nm(run(Z, null, own, null, [])), ["일정", "운영일정", "학생일정", "학원일정"]), "topOrder 없음 = 지금 순서");
+  // cal.ownOff: 자기 분류 칩 감춤(true · 자기 줄 0개면 자동 · false 면 그대로)
+  const SRCS = [mk("a", "학사", [{ t: "x" }]), mk("b", "근무", [{ t: "y" }])], dr = [{ id: 9, d: "2026.12.14", k: "행사" }];
+  ok(same(nm(run(SRCS, null, [])), ["학사", "근무"]), "자기 줄 0개(합치기 전용) = 자기 분류 칩 자동 감춤 " + JSON.stringify(nm(run(SRCS, null, []))));
+  ok(same(nm(run(SRCS, null, [], null, null, { ownOff: false })), ["일정", "학사", "근무"]), "ownOff:false = 자동 감춤 끔");
+  ok(same(nm(run(SRCS, null, dr)), ["일정", "학사", "근무"]), "자기 줄이 있으면 칩 그대로");
+  ok(same(nm(run(SRCS, null, dr, null, null, { ownOff: true })), ["학사", "근무"]), "ownOff:true = 자기 줄이 있어도 자기 분류 칩만 감춤");
+  ok(same(nm(run([mk("a", "학사", [{ t: "x" }], { top: "일정" })], null, [], null, null, { ownOff: true })), ["일정"]), "다른 출처가 같은 분류 이름을 쓰면 그 칩은 그대로");
 } catch (e) { bad++; console.log("✗ 시험 실행 오류", e.stack.split("\n").slice(0, 4).join("\n")); }
 process.exit(bad ? 1 : 0);

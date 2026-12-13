@@ -146,6 +146,7 @@
   "merge",
   "move",
   "ov",
+  "ownOff",
   "roster",
   "top",
   "topOrder",
@@ -167,7 +168,9 @@
   "menu",
   "name",
   "off",
-  "top"
+  "split",
+  "top",
+  "vals"
  ],
  "cal.roster": [
   "go",
