@@ -5553,7 +5553,7 @@ class Component extends DCLogic {
     const P = this.PS(), K = (n) => (P.cols.find((c) => c.name === n) || {}).key; if (P.id !== 'todo' || !K('보류') || String(q[K('보류')] || '') !== '보류') return q;
     const o = Object.assign({}, q); o[K('마감일')] = ''; if (o.status === '완료') o.status = P.tabs[0]; return o; }
   SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(), P = this.PS(), K = (n) => (P.cols.find((c) => c.name === n) || {}).key, who = K('담당');
-    const stC = (v) => (v === '완료' ? (this.optClr('초록') || ['#DDF1E3', '#1E6B3A']) : v === '진행 중' ? (this.optClr('노랑') || ['#FDEBD9', '#8A4A0B']) : (this.optClr('파랑') || ['#E1EAFB', '#2349A3']));
+    const stC = (v) => (v === '완료' ? (this.optClr('초록') || ['#DDF1E3', '#1E6B3A']) : v === '진행 중' ? this.optClr('노랑') : (this.optClr('파랑') || ['#E1EAFB', '#2349A3']));
     s.cols = [{ name: '단계', type: 'sel', key: 'status', get: (r) => r.status, opts: P.tabs.slice(), ph: '단계', chip: (r) => stC(r.status), optChip: (x) => stC(x) }].concat(s.cols);
     { const ORD = ['담당', '마감일', '우선순위', '관련 학생', '내용', '단계'], ix = (c) => { const i = ORD.indexOf(c.name); return i < 0 ? 99 : i; }; s.cols = s.cols.slice().sort((a, b) => ix(a) - ix(b)); }   /* 카드 속성 상한 4(대표 261211): 단계는 카드 묶음 열이라 맨 뒤 → 먼저 보일 것 = 담당 · 마감일 · 우선순위 · 관련 학생 */
     s.cols = s.cols.map((c) => (c.name === '우선순위' ? Object.assign({}, c, { opts: () => { const n = this.optNames('우선순위').filter((v) => v === '높음' || v === '낮음'); return n.length ? n : ['높음', '낮음']; }, chip: (r) => this.optColOf('우선순위', r[c.key]) || ['#EFEEEB', '#4A4842'] }) : c));   /* 우선순위 = 설정 › 옵션 '우선순위'(값 원본 한 곳) */

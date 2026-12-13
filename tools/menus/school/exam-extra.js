@@ -39,7 +39,7 @@
   exGrKey(x, r) { return x.k + '|' + r.exY + '|' + r.exSk; }
   exGrAll() { try { return JSON.parse(localStorage.getItem('hada-v3-exgrade') || '{}') || {}; } catch (e) { return {}; } }
   exGrSet(k, v) { const m = this.exGrAll(); if (v) m[k] = v; else delete m[k]; try { localStorage.setItem('hada-v3-exgrade', JSON.stringify(m)); } catch (e) { /* 저장 못 해도 화면은 계속 */ } this.setState({ exGv: Date.now() }); }
-  exEm(r) { const sub = this.slSubjs(), S0 = this.exList(r), GR = this.exGrAll(), GO = ['1', '2', '3', '4', '5'], GC = ['⟦값:초록-6⟧', '⟦값:옵션-파랑-글자⟧', '⟦값:주황-7⟧', '⟦값:주황-7⟧', '⟦값:빨강-7⟧'];
+  exEm(r) { const sub = this.slSubjs(), S0 = this.exList(r), GR = this.exGrAll(), GO = ['1', '2', '3', '4', '5'], GC = ['⟦값:초록-6⟧', '⟦값:옵션-파랑-글자⟧', this.optClr('노랑')[1], '⟦값:주황-7⟧', '⟦값:빨강-7⟧'];
     // 끝난 시험 = 줄이 학생 × 과목(과목별 1~5등급, 대표 261211 "과목별로"), 예정 시험 = 학생 줄. 과목 목록은 설정 › 옵션의 과목
     const L = r.exP ? [].concat(...S0.map((x) => sub.map((b, j) => Object.assign({}, x, { id: x.k + '|' + b, sb: b, sj: j })))) : S0.map((x) => Object.assign({ id: x.k }, x));
     const gk = (x) => this.exGrKey(x, r) + '|' + x.sb, gv = (x) => (r.exP ? GR[gk(x)] : '') || '';
