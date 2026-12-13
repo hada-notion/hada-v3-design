@@ -13,7 +13,7 @@
       const p = P[i] || {}, q = Q[i] || {}; G[K] = { rel: rv, relS: y.src, ph: p.v == null ? null : String(p.v), phS: p.src, pri: String(q.v) === 'true', priS: q.src };
       gp[K] = G[K].ph || ''; if (K === '기타') rel = rv; if (G[K].pri) { pr = K; pp = gp[K]; } });
     const gid = C['보호자'] ? C['보호자'].v || null : null;
-    return { k0: 'srv:' + x.row, sid: x.row, srv: C, st0: T('상태'), name: T('이름'), school: T('학교'), grade: T('학년'), reg: '', att: '', enr: [], regCount: 0, hold: h === true || h === 'true',
+    return { k0: 'srv:' + x.row, sid: x.row, srv: C, st0: T('상태'), name: T('이름'), school: T('학교선택'), grade: T('학년'), reg: '', att: '', enr: [], regCount: 0, hold: h === true || h === 'true',
       gid, gc: G, gp, rel, pr, f: { '관': T('관') }, ex: [({ 남: '남학생', 여: '여학생' })[T('성별')] || T('성별'), ds('생년월일'), T('학생번호'), pp, pr === '기타' ? rel : pr, this.srvDt(T('문의일')), T('문의경로'), ds('희망시작일'), T('주소'), ''] };
   }
   // 보호자 번호 · 우선 연락 수정 → 서버 일(차례대로). 보호자가 없으면 보호자를 만들고 학생에 이음(창구 문서 5-4)
@@ -111,7 +111,7 @@
         // 관 옮기기는 서버가 칸 수정으로 하지 않음(관 관리자 동작으로 따로) — 화면에서 미리 알림, 다른 칸은 저장
         const brMv = e.br !== O0.br;
         if (e.bd !== O0.bd) put('생년월일', this.srvYmd(e.bd));
-        if (String(e.school || '').trim() !== String(O0.school || '').trim()) put('학교', String(e.school || '').trim() || null);
+        if (String(e.school || '').trim() !== String(O0.school || '').trim()) this.srvSchoolPut(e.school, e.grade).forEach((x) => put(x.col, x.val));   // 학교 고치기 = id 칸 edit(학교id · 중학교id · 고등학교id, 서버 판 70)
         // 학년은 계산 칸 — 고른 학년이 되도록 보정만 고침(생년월일이 없으면 못 맞춤)
         let gSay = '';
         if (e.grade && e.grade !== O0.grade) { const g = this.srvGradeJob(e.bd, e.grade); if (g && String(g.val ?? '') !== String((C[g.col] || {}).v ?? '')) put(g.col, g.val); }
@@ -146,7 +146,7 @@
         if (!br) { reopen('볼 수 있는 관이 없어 추가하지 못했습니다'); return; }
         const V = { name: b.name, branch_id: br.id }, bd = this.srvYmd(b.bd), iq = this.srvTs(b.iq), sp = String(b.sp || '').trim();
         if (bd) V.birth = bd; if (iq) V.inquired_at = iq; if (sp) V.phone = sp; if (hold) V.on_hold = 'true';
-        if (String(b.school || '').trim()) V.school = String(b.school).trim();
+        this.srvSchoolPut(b.school, b.grade).forEach((x) => { if (x.val != null) V[x.c] = x.val; });   // 새 학생 학교 = school_id · middle_school_id · high_school_id
         { const g = this.srvGradeJob(b.bd, b.grade); if (g && g.val != null) V[g.c] = String(g.val); }
         if (this.srvGender(b.gender)) V.gender = this.srvGender(b.gender); if (String(b.addr || '').trim()) V.address = String(b.addr).trim(); if (String(b.src || '').trim()) V.inquiry_source = String(b.src).trim();
         { const w = this.srvYmd(b.want); if (w) V.wish_start = w; }
