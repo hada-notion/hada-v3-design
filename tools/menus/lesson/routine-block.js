@@ -39,7 +39,7 @@
     kpi: [
       { t: '진행 중 루틴', u: '개', ink: '#1E6B3A', now: { src: 'self', agg: 'count', where: { 상태: '진행 중' } } },
       { t: '쉬는 루틴', u: '개', now: { src: 'self', agg: 'count', where: { 상태: '쉬기' } }, subZero: '쉬는 루틴 없음' },
-      { t: '이번 주 다 한 루틴', u: '개', ink: '⟦값:파랑-7|글자⟧', now: { src: 'self', agg: 'count', where: { '이번 주 다 함': '예' } }, sub: '학생 모두 체크', subZero: '아직 다 한 루틴 없음' },
+      { t: '이번 주 다 한 루틴', u: '개', ink: '⟦값:강조|글자⟧', now: { src: 'self', agg: 'count', where: { '이번 주 다 함': '예' } }, sub: '학생 모두 체크', subZero: '아직 다 한 루틴 없음' },
       { t: '전체 루틴', u: '개', now: { src: 'self', agg: 'count' } }],   /* 숫자 카드 4칸(261213 교차 검수 ⑧) */
     cards: [
       { id: 'c-r1', grp: 0, span: 2, t: '클래스별 루틴', sub: '개', x: '클래스', src: 'self', kinds: ['hbar', 'pie'], kind: 'hbar' },

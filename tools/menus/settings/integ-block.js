@@ -97,6 +97,6 @@
   // 보조창 '키 받는 곳' = 순서 안내(줄마다 단계 · 할 일)
   igEm(r) { const pk = this.rowKey(r), L = r.how.map(([t, s, doc], i) => ({ id: 'h' + i, n: i + 1, t, s, doc: doc || [] }));   /* 안내 = 고정 문서(수정 불가) — 줄을 누르면 그 단계 상세(공용 편집기 꼴, 대표 261210 "편집기 결과물 · 클릭하면 상세 · 나중에 매뉴얼로") */
     return { id: 'ighow', pk, t: r.svc + ' 키 발급', unit: '단계', kinds: ['list'], rows: () => L, key: (x) => x.id, none: '안내가 없습니다',
-      line: (x) => ({ t: x.n + '. ' + x.t, s: x.s, b: '', bBg: (this.optClr('기본') || ['#EFEEEB', '#4A4842'])[0], bInk: (this.optClr('기본') || ['#EFEEEB', '#4A4842'])[1], dot: '⟦값:파랑-7|글자⟧' }),
+      line: (x) => ({ t: x.n + '. ' + x.t, s: x.s, b: '', bBg: (this.optClr('기본') || ['#EFEEEB', '#4A4842'])[0], bInk: (this.optClr('기본') || ['#EFEEEB', '#4A4842'])[1], dot: '⟦값:강조|글자⟧' }),
       detail: () => [], doc: (x) => x.doc, perm: { add: false, edit: false } }; }
   // ●연동
