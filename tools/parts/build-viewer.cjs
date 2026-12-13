@@ -3,7 +3,10 @@ require("./values/inject-hook.cjs");   /* 부품 원본의 ⟦값:이름⟧을 �
 //   한 벌: 최신 탭(지금 project/ 원본으로 그린 장) + 이전 탭(prev-sets.json에 적은 보관 판 중 지금과 다른 장) · 장마다 번호 복사 · 쓰는 화면(sheet-parts.json + rebuild --where)
 const fs = require("fs"), path = require("path"), cp = require("child_process");
 const DEV = path.join(__dirname, "../..");
-const OUT = path.join(__dirname, "../../docs/parts");
+const REAL = path.join(__dirname, "../../docs/parts");
+// --dry: docs/parts에 쓰지 않고 임시 폴더에 만든 뒤 추적된 파일과 대조(rebuild --check 가드, 2-1-65) — 이전 판 보관 장은 REAL에서 읽음
+const DRY = process.argv.includes("--dry");
+const OUT = DRY ? fs.mkdtempSync(path.join(require("os").tmpdir(), "parts-dry-")) : REAL;
 fs.mkdirSync(path.join(OUT, "p"), { recursive: true }); fs.mkdirSync(path.join(OUT, "old"), { recursive: true });
 const c = require(DEV + "/project/canvas.json");
 let list = Object.keys(c.boards).filter((k) => c.boards[k].page === "common-parts").map((k) => ({ file: k, title: c.boards[k].title, h: c.boards[k].h }));
@@ -48,7 +51,7 @@ const PREV = require("./prev-sets.json");
 const byFile = new Map(items.map((x) => [x.file, x]));
 for (const set of PREV.sets) {
   for (const p of set.items) {
-    const base = p.file.replace(/\.dc\.html$/, ".html"), old = path.join(OUT, set.dir, base), cur = byFile.get(p.file);
+    const base = p.file.replace(/\.dc\.html$/, ".html"), old = path.join(REAL, set.dir, base), cur = byFile.get(p.file);
     if (!fs.existsSync(old)) { console.log("보관 장 없음", set.dir, base); continue; }
     const o = fs.readFileSync(old, "utf8");
     if (cur && fs.readFileSync(path.join(OUT, cur.src), "utf8") === o) { cur.same = set.ver; continue; }
@@ -112,3 +115,20 @@ fs.writeFileSync(path.join(OUT, "index.html"), html);
 fs.writeFileSync(path.join(OUT, "old/index.html"), '<!doctype html>\n<meta charset="utf-8">\n<title>공용 부품 보기 — 이전</title>\n<script>location.replace("../#old" + (location.hash ? ":" + location.hash.slice(1) : ""));</script>\n<p><a href="../#old">공용 부품 보기 › 이전 탭으로</a></p>\n');
 const nn = items.filter((x) => x.tab === "new").length, no = items.filter((x) => x.tab === "old").length, nd = items.filter((x) => x.tab === "draft").length;
 console.log("index 최신 " + nn + " · 이전 " + no + " · 시안 " + nd + " · 값 " + items.filter((x) => x.tab === "val").length + " · 쓰는 화면 " + all.length + "개 출처 표");
+
+if (DRY) {   // 만든 것(OUT) = 커밋된 것(git index)? 없음/다름을 한 줄씩, 하나라도 있으면 종료 1
+  const gen = []; (function walk(d, rel) { for (const f of fs.readdirSync(d, { withFileTypes: true })) f.isDirectory() ? walk(path.join(d, f.name), rel + f.name + "/") : gen.push(rel + f.name); })(OUT, "");
+  const tracked = new Set(cp.execFileSync("git", ["ls-files", "docs/parts"], { cwd: DEV, encoding: "utf8" }).split("\n").filter(Boolean).map((x) => x.slice("docs/parts/".length)));
+  const miss = [], diff = [];
+  for (const f of gen.sort()) {
+    if (!tracked.has(f)) { miss.push(f); continue; }
+    const r = cp.spawnSync("git", ["show", ":docs/parts/" + f], { cwd: DEV, maxBuffer: 1 << 28 });
+    if (r.status !== 0 || !r.stdout.equals(fs.readFileSync(path.join(OUT, f)))) diff.push(f);
+  }
+  fs.rmSync(OUT, { recursive: true, force: true });
+  const sheet = (f) => { const it = items.find((x) => x.src === f); return it ? " (장 " + it.id + ")" : ""; };
+  miss.forEach((f) => console.log("  빠짐(추적 안 됨): docs/parts/" + f + sheet(f)));
+  diff.forEach((f) => console.log("  다름(커밋본이 낡음): docs/parts/" + f + sheet(f)));
+  if (miss.length || diff.length) { console.log("  → node tools/parts/build-viewer.cjs 돌리고 docs/parts 넣기(git add docs/parts)"); process.exit(1); }
+  console.log("부품표 생성물 " + gen.length + "개 모두 커밋본과 같음");
+}

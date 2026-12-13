@@ -1,10 +1,9 @@
 node_modules/
-# 만들어지는 폴더(261213 추적 해제): tools/parts/build-viewer.cjs · tools/build-app.cjs가 만듦
-docs/parts/p/
-docs/parts/index.html
+# 만들어지는 폴더(추적 안 함): tools/build-app.cjs가 만듦. docs/parts/(부품표)는 Pages가 커밋된 docs/ 그대로 내보내므로 추적한다(2-1-65) — 빠짐은 rebuild --check가 잡음
 docs/range/
 docs/editor/
 *.png
+!docs/parts/s/**/*.png
 !tools/parts/drafts/**/*.png
 *.tmp
 probe-*.html
