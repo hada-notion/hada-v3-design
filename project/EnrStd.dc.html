@@ -5519,14 +5519,14 @@ class Component extends DCLogic {
   }
   // ── 서버 쓰기 길(대표 261213 "다 추천대로"): op마다 어댑터 하나 — srvCall은 이 안에서만(tools/srv-rows.js). 인자 · 답 꼴은 서버 문서(docs/화면-창구-연결.md)가 오면 이 몸통만 고침.
   //   화면은 아직 수강목록(slice)을 읽지 않아 이 어댑터를 부르는 곳(등록 · 반 이동 · 고치기 단추)은 읽기 길과 함께 붙임 — 지금은 길과 중복 경고만 ──
-  // op create · 표 enrollments(+ enrollment_slots: 시간표를 고른 것만, 안 고르면 저장 안 함). 인자 확인 필요(docs/화면-창구-연결.md): 칸 이름 student_id · class_id · start_date, 슬롯 칸 timetable_id · valid_from · valid_to
+  // op create · 표 enrollments(+ enrollment_slots: 시간표를 고른 것만, 안 고르면 저장 안 함). 서버 판 70 꼴: values = { student_id, class_id, starts_on?, ends_on? } · 슬롯 { enrollment_id:'$e', timetable_id, valid_from?, valid_to? }
   enrSrvCreate(v) {
-    const IT = [{ t: 'enrollments', as: 'e', values: { student_id: v.sid, class_id: v.cid, start_date: v.from } }];
+    const IT = [{ t: 'enrollments', as: 'e', values: { student_id: v.sid, class_id: v.cid, starts_on: v.from } }];
     (v.slots || []).forEach((x) => IT.push({ t: 'enrollment_slots', values: { enrollment_id: '$e', timetable_id: x.tid, valid_from: v.from } }));
     return this.srvCall({ op: 'create', items: IT });
   }
-  // op moveClass · 표 enrollments(옛 수강 닫고 새로). 인자 확인 필요(docs/화면-창구-연결.md): 칸 이름 enrollment_id · class_id · 옮긴 날
-  enrSrvMove(v) { return this.srvCall({ op: 'moveClass', enrollment_id: v.eid, class_id: v.cid, on: v.day }); }
+  // op moveClass · 표 enrollments(옛 수강 닫고 새로). 서버 판 70 꼴: { op, enrollment, class, date } → { ok, id }
+  enrSrvMove(v) { return this.srvCall({ op: 'moveClass', enrollment: v.eid, class: v.cid, date: v.day }); }
   // op edit · 표 enrollments(칸 고치기). 일감 = srvEdits 꼴 { c: 칸(src 있는), col, val }. 인자 확인 필요(docs/화면-창구-연결.md): 수강 줄 칸 src를 받을 보기(수강목록)
   enrSrvEdit(J, msg) { return this.srvEdits(J, msg); }
   // 중복 수강: 같은 학생 · 같은 반 · 기간이 겹치는 수강 줄(서버가 안 막아서 화면이 경고). from · to = 'YYYY-MM-DD'(to 비면 열려 있음)

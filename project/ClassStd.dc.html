@@ -5476,12 +5476,12 @@ class Component extends DCLogic {
   clSrvPerm() { const why = '서버에 연결된 화면에서는 아직 휴지통 · 복제를 하지 않습니다'; return { trash: { v: '불가', why }, trashKind: 'none' }; }
   // op create · 표 classes. 인자 확인 필요(docs/화면-창구-연결.md): 칸 이름(name · branch_id만 확실, 정원 · 수강료 · 개강일 · 종강일 · 교습과목 · 학년은 만든 뒤 칸 edit으로)
   clSrvCreate(v) { return this.srvCall({ op: 'create', items: [{ t: 'classes', values: { name: v.name, branch_id: v.brId } }] }); }
-  // op assign · 표 class_staff(담당 강사 잇기). 인자 확인 필요(docs/화면-창구-연결.md): 칸 이름 class_id · staff_id · 직원 id를 받을 보기
-  clSrvAssign(classId, staffId) { return this.srvCall({ op: 'assign', t: 'class_staff', values: { class_id: classId, staff_id: staffId } }); }
-  // op unassign · 표 class_staff(담당 강사 풀기). 인자 확인 필요(docs/화면-창구-연결.md)
-  clSrvUnassign(classId, staffId) { return this.srvCall({ op: 'unassign', t: 'class_staff', values: { class_id: classId, staff_id: staffId } }); }
-  // op assign · unassign · 표 class_books(반 교재). 인자 확인 필요(docs/화면-창구-연결.md): 칸 이름 class_id · book_id · 교재 id를 받을 보기
-  clSrvBook(classId, bookId, on) { return this.srvCall({ op: on ? 'assign' : 'unassign', t: 'class_books', values: { class_id: classId, book_id: bookId } }); }
+  // op assign · 표 class_staff(담당 강사 잇기) — 서버 판 70 꼴: { op, class, staff, role: '강사' | '조교' } → { ok }. 확인 필요: 직원 id를 받을 보기
+  clSrvAssign(classId, staffId, role) { return this.srvCall({ op: 'assign', class: classId, staff: staffId, role: role || '강사' }); }
+  // op unassign · 표 class_staff(담당 풀기) — { op, class, staff, role? }
+  clSrvUnassign(classId, staffId, role) { const o = { op: 'unassign', class: classId, staff: staffId }; if (role) o.role = role; return this.srvCall(o); }
+  // 반 교재(class_books) 잇기 · 풀기: 서버 판 70에 교재 꼴이 아직 안 옴. 인자 확인 필요(docs/화면-창구-연결.md)
+  clSrvBook(classId, bookId, on) { return this.srvCall({ op: on ? 'assign' : 'unassign', t: 'class_books', class: classId, book: bookId }); }
   // 칸 edit 일감(srvEdits 꼴): 서버가 준 칸(src)이 있는 것만
   clSrvJobs(cells, e, O0) {
     const C = cells || {}, J = [], put = (col, val) => { if (C[col]) J.push({ c: C[col], col, val }); }, tx = (x) => String(x == null ? '' : x).trim(), dg = (x) => String(x == null ? '' : x).replace(/[^0-9]/g, '');
