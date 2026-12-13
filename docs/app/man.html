@@ -1083,9 +1083,10 @@ class Component extends DCLogic {
   // 사람이 직접 편 채팅(cuser) · 메뉴(suser)는 보조창을 열거나 닫기 전까지 그대로. 화면 폭은 1920까지만 봄(넘으면 바탕 격자가 1920에서 멈춤)
   /* 내 프로필(이름 · 사진 · 역할 · 메일): 서버 모드로 로그인했으면 입구가 가진 로그인한 사람(parent.hadaMe — 구글 이름 · 사진 · 역할), 아니면 시제품 그대로('사용자' · 관리자) */
   frProf() { let m = null; try { m = (typeof parent !== 'undefined' && parent !== window && parent.hadaSrv && parent.hadaMe) || null; } catch (e) { m = null; }
-    if (!m) return { profName: '사용자', profInit: '사', profImg: 'none', profRole: '관리자', profMail: '' };
+    const rc = (r) => r === '강사' ? { profRoleBg: '#DDF1E3', profRoleInk: '#1E6B3A' } : { profRoleBg: '#E1EAFB', profRoleInk: '#2349A3' };   /* 색 = 입구 ROLE_BADGE와 같은 값(강사 초록 · 나머지는 기존 배지 파랑) */
+    if (!m) { let r = '원장'; try { r = window.hadaRole ? window.hadaRole.role() : '원장'; } catch (e) { r = '원장'; } return Object.assign({ profName: '사용자', profInit: '사', profImg: 'none', profRole: r, profMail: '' }, rc(r)); }
     const n = String(m.name || '').trim() || '사용자', img = /^https:\/\//.test(String(m.avatar || '')) ? 'url("' + String(m.avatar).replace(/["\\\s]/g, '') + '")' : 'none';
-    return { profName: n, profInit: img === 'none' ? n.slice(0, 1) : '', profImg: img, profRole: m.role || '', profMail: m.email || '' }; }
+    return Object.assign({ profName: n, profInit: img === 'none' ? n.slice(0, 1) : '', profImg: img, profRole: m.role || '', profMail: m.email || '' }, rc(m.role || '')); }
   frOnline() {   /* 위 막대 '지금 작업 중' = 서버 모드 같은 관 접속자(입구가 받은 프레즌스). 나 혼자면 숨김 */
     let L = []; try { L = (typeof parent !== 'undefined' && parent !== window && parent.hadaSrv && parent.hadaOnline) || []; } catch (e) { L = []; }
     const T = [['#DCE6FB', '#1F4BB0'], ['#FBE3D6', '#A8430F'], ['#D9EFDF', '#1E6B3A'], ['#EADCF5', '#6A2B85'], ['#F8DCE6', '#9A1E4A'], ['#D5ECF1', '#0A5662']];
