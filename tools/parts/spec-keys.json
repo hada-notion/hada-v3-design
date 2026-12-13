@@ -1,6 +1,7 @@
 {
  "_설명": "화면 명세(SPEC()) 칸 이름 등록표 — tools/spec-keys-check.cjs가 대조. 새 칸은 엔진이 읽게 한 뒤 --learn 으로 등록.",
  "": [
+  "add",
   "addConfirm",
   "addTip",
   "aside",
@@ -27,6 +28,7 @@
   "confirm",
   "cover",
   "dash",
+  "edit",
   "extra",
   "feed",
   "feedOn",
@@ -173,7 +175,11 @@
   "toHex",
   "fromHex",
   "numUnit",
-  "derive"
+  "derive",
+  "from",
+  "to",
+  "st",
+  "et"
  ],
  "condChips[]": [
   "id",
@@ -372,5 +378,15 @@
  "status": [
   "byDate",
   "map"
+ ],
+ "add": [
+  "defaults",
+  "msg",
+  "open"
+ ],
+ "edit": [
+  "cols",
+  "msg",
+  "validate"
  ]
 }

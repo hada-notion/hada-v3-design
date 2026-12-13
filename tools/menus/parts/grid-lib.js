@@ -91,7 +91,7 @@
   //   next = 바뀐 뒤 줄 값(편집 기록 키 → 값). 직원 근무 편집 창처럼 다른 입구도 rowCheck를 부르면 같은 규칙
   cellRule(r, k, a, v, ed, cellOnly) { let e = typeof this.ceRule === 'function' ? this.ceRule(r, k, a, v) || '' : ''; if (!e && !cellOnly) e = this.rowRule(r, Object.assign({}, ed || {}, k ? { [k]: v } : {}), { k, a, v }); return e; }
   // 줄 규칙만: 줄 값이 다 바뀐 뒤 한 번(붙여넣기 · 복제 · 끌어 옮기기 · 보조창 입력이 부름). rowCheck 훅이 없으면 ''
-  rowRule(r, next, at) { return typeof this.rowCheck === 'function' ? this.rowCheck(r, next, at || {}) || '' : ''; }
+  rowRule(r, next, at) { return (typeof this.rowCheck === 'function' ? this.rowCheck(r, next, at || {}) || '' : '') || this.decValidate(r, next, at); }
   // 묶음 규칙: 한 번에 바뀌는 줄 여럿(붙여넣기 · 채우기 · 일괄 편집)을 함께 — 화면 훅 rowsCheck([{ r, next }]) → 막는 글 | ''. 걸리면 그 동작 전체를 저장하지 않음(새 줄끼리 겹침 등)
   // 줄 하나 저장 한 곳(캘린더 끌어 옮기기 · 칸반 끌기 · 보조창 입력 · 카드 글 고치기): 줄 규칙을 거친 뒤 edCommit. 걸리면 알림만 하고 저장하지 않음(false)
   edPut(r, ed, at) { const e = r ? this.rowRule(r, ed, at) : ''; if (e) { this.notice('저장하지 않았습니다 — ' + e); return false; } this.setState({ ed, nwu: null }); this.HK().edCommit(); return true; }
@@ -121,7 +121,7 @@
   // 목록: 처음(원래 값 그대로)엔 전부, 치면 그 글자가 든 것만. 맞는 게 없고 새 값을 받는 칸이면 친 글자가 그대로 저장됨
   // 자리표시 글 · 달력 종류 = 보조창과 같게(부품관리 261208)
   cePhOf(k, a) { const c = this.COLS().find((x) => x.key === k); if (c && c.ph) return c.ph;   /* 입력 예시 = 명세 열 ph */ if (String(k).indexOf('gp:') === 0) return '예: 010-0000-0000'; if (typeof this.axKind === 'function' && this.axKind(a) === 'day') return '예: 2026.12.08'; return ''; }
-  ceCalKind(k, a) { if (k === 'bd') return 'bd'; if (k === 'iq') return 'dt'; if (k === 'want') return 'day'; if (typeof this.axKind === 'function' && String(k).charAt(0) === 'c' && this.axKind(a) === 'day') return 'day'; const dc = typeof this.SPEC === 'function' ? ((this.SPEC() || {}).cols || []).find((x) => x.name === a && x.key === k) : null; if (dc && dc.type === 'date' && !dc.calOwn) return dc.calKind || 'day'; return null; }   /* 날짜 칸(type date · 고칠 수 있음)은 모두 달력으로 고름 — 기간 · 시간까지 쓰는 칸은 calOwn(일정 칸은 캘린더에서 고침, 261210 대표 '날짜는 캘린더로') */
+  ceCalKind(k, a) { if (this.rngCol(a)) return 'range'; if (k === 'bd') return 'bd'; if (k === 'iq') return 'dt'; if (k === 'want') return 'day'; if (typeof this.axKind === 'function' && String(k).charAt(0) === 'c' && this.axKind(a) === 'day') return 'day'; const dc = typeof this.SPEC === 'function' ? ((this.SPEC() || {}).cols || []).find((x) => x.name === a && x.key === k) : null; if (dc && dc.type === 'date' && !dc.calOwn) return dc.calKind || 'day'; return null; }   /* 날짜 칸(type date · 고칠 수 있음)은 모두 달력으로 고름 — 기간 · 시간까지 쓰는 칸은 calOwn(일정 칸은 캘린더에서 고침, 261210 대표 '날짜는 캘린더로') */
   ceNoList(k, a) { return !!this.ceCalKind(k, a) || k === 'sp' || String(k).indexOf('gp:') === 0; }   // 날짜 = 달력만, 연락처(학생 · 보호자 번호) = 목록 없음(대표 261208)
   ceListOf() { const S = this.state, c = S.ce; if (!c || c.ghost || !(c.opts || []).length || this.ceNoList(c.k, c.a)) return []; const mc = this.ceMulti(c), cv = String(S.cv || ''), q = (mc ? cv.split(/[,·]/).pop() : cv).trim(), have = mc ? cv.split(/[,·]/).map((t) => t.trim()).filter(Boolean) : []; if (mc && q && have.includes(q)) return c.opts.filter((o) => !have.includes(o));   /* 이미 고른 이름 뒤에서 열면 아직 안 고른 것 전부(눈검수 261212) */ const L = mc ? c.opts.filter((o) => !have.includes(o) || o === q) : c.opts; return (!q || (!mc && q === c.v0)) ? L.slice() : L.filter((o) => String(o).includes(q)); }
   ceMulti(c) { const col = c && (this.SPEC().cols || []).find((x) => x.key === c.k); return !!(col && (col.multi || col.type === 'msel')); }   /* 여러 값 칸(명세 multi) = 쉼표 뒤 마지막 토막으로 찾고, 고르면 그 토막을 변경 */
@@ -142,12 +142,12 @@
     this.ceTrack();
     { const z0 = c.as ? 30 : 10; [0, 1, 2, 3, 4].forEach((i) => { v['ceZ' + i] = z0 + i; }); }   /* 보조창 줄 위에 연 입력창 = 보조창(20)보다 위 층 */
     const gh = !!c.ghost || !!c.off; v.ceOp = gh ? '0' : '1'; v.cePe = gh ? 'none' : 'auto'; v.cePh = gh ? '' : this.cePhOf(c.k, c.a); v.cePd = (e) => { if (e && e.preventDefault) e.preventDefault(); }; v.ceStopClk = (e) => { if (e) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); } };   /* 목록 줄 ⋯ 를 마우스로 누르면 클릭이 줄로 올라가 보조창이 열리던 것 막음(대표 261213) */
-    const ck = gh ? null : this.ceCalKind(c.k, c.a), rgOn = !!ck && typeof customElements !== 'undefined', K = ck && !rgOn ? this.nwCal(S.cv, '#2F4FA8', 'ce', ck, c.a, { G: () => ({ cal: this.state.ceCal || null }), U: (o) => this.setState({ ceCal: o.cal || null }), SET: (x) => { this.setState({ cv: x, cvErr: '', ceCal: null }); this.ceCommit(); }, PUT: (x) => this.setState({ cv: x, cvErr: '' }), CUR: () => this.state.cv, SEL: '[data-cecal]', RANGE: () => (typeof this.ceRange === 'function' ? this.ceRange(c.key, c.k, c.a) : null) }) : null;   /* PUT = 날짜+시간 칸: 값만 바꾸고 창 그대로(저장은 Enter · 바깥 · 확인) */
+    const ck0 = gh ? null : this.ceCalKind(c.k, c.a), rgR = ck0 === 'range' ? this.rngCol(c.a) : null, ck = ck0 === 'range' && typeof customElements === 'undefined' ? null : ck0, rgOn = !!ck && typeof customElements !== 'undefined', K = ck && !rgOn ? this.nwCal(S.cv, '#2F4FA8', 'ce', ck, c.a, { G: () => ({ cal: this.state.ceCal || null }), U: (o) => this.setState({ ceCal: o.cal || null }), SET: (x) => { this.setState({ cv: x, cvErr: '', ceCal: null }); this.ceCommit(); }, PUT: (x) => this.setState({ cv: x, cvErr: '' }), CUR: () => this.state.cv, SEL: '[data-cecal]', RANGE: () => (typeof this.ceRange === 'function' ? this.ceRange(c.key, c.k, c.a) : null) }) : null;   /* PUT = 날짜+시간 칸: 값만 바꾸고 창 그대로(저장은 Enter · 바깥 · 확인) */
     /* 날짜 칸 = 공용 기간 입력 부품 <hada-range>(대표 261212: 입력 모드 · 선택 모드 · 5분 시각). 값 글('2026.12.12 15:00' · '2026.12.12')과 부품 값({s,ts}) 사이만 바꿔 줌 — 저장은 입력 완료(Enter) · 밖 누름, Esc 두 번 = 취소 */
-    { const d0 = String(S.cv || '').replace(/\D/g, ''), rg = { s: d0.length >= 8 ? d0.slice(0, 4) + '-' + d0.slice(4, 6) + '-' + d0.slice(6, 8) : '', ts: ck === 'dt' && d0.length >= 12 ? d0.slice(8, 10) + ':' + d0.slice(10, 12) : '', e: '', te: '' }, fromRg = (o) => (o && o.s ? o.s.replace(/-/g, '.') + (ck === 'dt' && o.ts ? ' ' + o.ts : '') : '');
-      v.ceRgOn = rgOn; v.ceInD = rgOn ? 'none' : ''; v.ceRgV = JSON.stringify(rg); v.ceRgNt = ck === 'dt' ? '0' : '1'; v.ceRgW = Math.max(220, Math.round(c.w));
+    { const rO = rgR ? this.rngParse(S.cv) : null, d0 = String(S.cv || '').replace(/\D/g, ''), rg = rgR ? { s: (rO.s || '').replace(/\./g, '-'), ts: rO.ts, e: (rO.e || '').replace(/\./g, '-'), te: rO.te } : { s: d0.length >= 8 ? d0.slice(0, 4) + '-' + d0.slice(4, 6) + '-' + d0.slice(6, 8) : '', ts: ck === 'dt' && d0.length >= 12 ? d0.slice(8, 10) + ':' + d0.slice(10, 12) : '', e: '', te: '' }, fromRg = (o) => (rgR ? (o && o.s ? this.rngJoin({ s: o.s.replace(/-/g, '.'), ts: rgR._rg.st ? o.ts || '' : '', e: (o.e || '').replace(/-/g, '.'), te: rgR._rg.et ? o.te || '' : '' }) : '') : (o && o.s ? o.s.replace(/-/g, '.') + (ck === 'dt' && o.ts ? ' ' + o.ts : '') : ''));
+      v.ceRgOn = rgOn && !rgR; v.ceRg2On = rgOn && !!rgR; v.ceInD = rgOn ? 'none' : ''; v.ceRgV = JSON.stringify(rg); v.ceRgNt = ck === 'dt' || (rgR && (rgR._rg.st || rgR._rg.et)) ? '0' : '1'; v.ceRgW = Math.max(220, Math.round(c.w));
       v.ceRgChg = (e) => { const o = e && e.detail && e.detail.value; if (o) this.setState({ cv: fromRg(o), cvErr: '' }); };
-      v.ceRgDone = (e) => { const d = e && e.detail; if (!d || !this.state.ce) return; if (d.kind === 'cancel') { this.ceCancel(); return; } this.setState({ cv: fromRg(d.value), cvErr: '' }); if (ck === 'dt' && d.kind === 'enter' && d.part === 'd') return; /* 날짜+시각 칸 = 날짜에서 Enter는 시각으로 이어 가고, 시각에서 Enter(또는 밖 누르기)가 저장 */ this.ceCommit(); }; }
+      v.ceRgDone = (e) => { const d = e && e.detail; if (!d || !this.state.ce) return; if (d.kind === 'cancel') { this.ceCancel(); return; } this.setState({ cv: fromRg(d.value), cvErr: '' }); if ((ck === 'dt' || (rgR && v.ceRgNt === '0')) && d.kind === 'enter' && d.part === 'd') return; /* 날짜+시각 칸 = 날짜에서 Enter는 시각으로 이어 가고, 시각에서 Enter(또는 밖 누르기)가 저장 */ this.ceCommit(); }; }
     this._ceCalFoc = K ? K.foc : null; v.ceCal = K || {}; v.ceCalOn = !!(K && K.calOpen); const up = !!(K && K.calUp), vh = typeof window !== 'undefined' ? window.innerHeight : 800;
     { let rx = typeof window !== 'undefined' ? window.innerWidth : 1280; const as = typeof document !== 'undefined' && document.querySelector && document.querySelector('aside[data-aside]'); if (as && as.getBoundingClientRect) { const b = as.getBoundingClientRect(); if (b.width > 0 && b.left > c.x) rx = Math.min(rx, b.left); }   /* 넓은 달력(날짜+시간)이 보조창 밑으로 들어가지 않게 — 오른쪽 끝을 보조창 왼쪽까지 */
       v.ceCalX = Math.round(Math.max(8, Math.min(c.x, rx - ((K && K.calW) || (rgOn ? 300 : 260)) - 8))); v.ceRgPx = rgOn ? v.ceCalX - Math.round(c.x) : 0; } v.ceCalTop = up ? 'auto' : Math.round(c.y + c.h + 6) + 'px'; v.ceCalBot = up ? Math.round(vh - c.y + 6) + 'px' : 'auto';
@@ -322,6 +322,7 @@
   }
   // 칸 값 확인(입력창 · 붙여넣기 같은 규칙): 이름 비움 금지, 생년월일 · 연락처 꼴, 날짜는 점으로, 고르기만 되는 칸은 목록 안 값만
   ceCheck(k, a, v, opts) {
+    { const R = this.rngCol(a); if (R) return this.rngCheck(R._rg, v); }
     v = String(v == null ? '' : v).trim(); let err = '';
     if (k === 'name' && !v) err = '이름은 비울 수 없습니다';
     else if (k === 'bd') { v = this.fmtBd(v); err = (this.bdInfo(v) || {}).err || ''; }
@@ -731,7 +732,7 @@
   stoNotice(t, undo) { const S = this.stoSpec(); if (!S || !S.undoKey) return null; return this.undoPut(undo, S.undoKey, this.stoFlush(S)); }   /* core notice가 noticeHook 없는 화면에서 부름 */
   stoPut(L, t, after) { const S = this.stoSpec(); if (!S) return; const before = this.undoPut(JSON.parse(JSON.stringify(this.state.lx || {})), S.undoKey || '__st', this.stoL(S)); this.stoSave(L, S); this.setState(Object.assign({ stoRev: (this.state.stoRev || 0) + 1 }, after || {})); this.notice(t, before ? before.undo : null); }   /* 화면이 저장을 바로 바꿀 때: 바뀌기 전 목록을 꾸러미에 싣고 알림 */
   /* 칸 계산 derive(cols[].derive) — 칸 명세에 get이 없고 derive: (줄, 맥락) => 값이면 get으로 만들고(오류 = 빈 글) 읽기 전용(ro)으로. 맥락 = stoCtx() { today · role · date(글) · days(a, b) · ls(열쇠) · scr(메뉴 id) · rows() } */
-  drvCols(C) { if (!C || !C.forEach) return C; C.forEach((c) => { if (c && typeof c.derive === 'function' && !c.get) { const f = c.derive; c.get = (r) => { let v; try { v = f.call(this, r, this.stoCtx()); } catch (e) { v = ''; } return v == null ? '' : v; }; if (c.ro === undefined) c.ro = true; } }); return C; }
+  drvCols(C) { if (!C || !C.forEach) return C; this.decCols(C); C.forEach((c) => { if (c && typeof c.derive === 'function' && !c.get) { const f = c.derive; c.get = (r) => { let v; try { v = f.call(this, r, this.stoCtx()); } catch (e) { v = ''; } return v == null ? '' : v; }; if (c.ro === undefined) c.ro = true; } }); return C; }
   /* 상태 규칙 status(명세 맨 위): byDate = { from, to?, single?, before, during, after, none? } — 날짜로 줄 status를 정함(from > 오늘 = before · 끝 < 오늘 = after · 그 밖 during, 끝 = to, 없고 single이면 from, 둘 다 비면 none ?? during)
      map = { from?: '칸' | 줄=>값(기본 status), to: { 원래값: 화면 값 }, other?: 글 } — 값 이름 바꾸기(서버 값 → 화면 값). byDate 뒤에 map. 규칙이 없는 화면은 줄 그대로 */
   stApply(R) {
@@ -742,4 +743,42 @@
       if (M) { const v = M.from ? get(r, M.from) : s; s = Object.prototype.hasOwnProperty.call(M.to || {}, v) ? M.to[v] : (M.other != null ? M.other : v); }
       return s === r.status ? r : Object.assign({}, r, { status: s }); });
   }
+  /* ── 명세 선언 부품 (2-1-37, 대표 261213 "부품에 집중") ──
+     ⑤ add:{ defaults, open, msg } · edit:{ cols, validate, msg }  ⑥ cols[].opts = { list?, refSrc, group, other? }  ⑦ cols[].type:'range' { from, to, st, et }
+     새 키가 없는 화면은 동작 그대로. 코어는 훅 몇 줄(addNew · edXOf · addTip · optGroup)만 이 이름들을 부름. */
+  /* ⑤ 추가 — defaults: 객체 | () => 객체(새 줄 처음 값, 칸 키 → 값. 명세 hooks.newRow와 합침) · open: 함수 (처음 값) => 화면이 추가를 맡음(hooks.addRow와 같은 자리) | 'aside'(기본, 보조창 새 줄) · msg: 글 = [+ 추가] 단추 설명(addTip와 같은 자리) */
+  decAdd() { const P = this.SPEC(); return (P && P.add) || null; }
+  decDefs() { const A = this.decAdd(), H = this.HK() || {}, d = A && A.defaults; let x = {}; try { x = typeof d === 'function' ? d.call(this) : d; } catch (e) { x = {}; } return Object.assign({}, H.newRow ? H.newRow() : {}, x || {}); }
+  decOpen() { const A = this.decAdd(), H = this.HK() || {}; return H.addRow || (A && typeof A.open === 'function' ? A.open.bind(this) : null); }
+  /* 고침 — cols: 이 표에서 고칠 수 있는 칸 이름 목록(없으면 전부, 목록 밖 칸은 읽기 전용) · validate: (줄, 바뀐 값, { k, a, v, by }) => 막는 글 | '' (rowCheck와 같은 자리, 화면 rowCheck 뒤) · msg: 글 = 목록 밖 칸을 눌렀을 때 이유(기본 '이 칸은 여기서 고치지 않습니다') */
+  decEdit() { const P = this.SPEC(); return (P && P.edit) || null; }
+  decEditNo(name) { const E = this.decEdit(); if (!E || !Array.isArray(E.cols) || !name || E.cols.indexOf(name) >= 0) return null; return typeof E.msg === 'string' && E.msg ? E.msg : '이 칸은 여기서 고치지 않습니다'; }
+  decValidate(r, next, at) { const E = this.decEdit(); if (!E || typeof E.validate !== 'function') return ''; try { return E.validate.call(this, r, next, at || {}) || ''; } catch (e) { return ''; } }
+  /* ⑥ 옵션 목록 읽기 — cols[].opts 가 배열 · 함수가 아니라 객체면: { list?: [값…] | () => […], refSrc?: { scr: '메뉴 id', col: '칸 이름', group?: '칸 이름', on?: (줄) => 참거짓 } | { rows: () => [[값, 묶음]…] }, group?: '칸 이름' | (값) => 묶음 이름, other?: '묶음 없는 값의 머리(기본 그 밖)' }
+     = 다른 화면 목록(scrRows)이나 화면이 준 줄에서 값을 읽어 고르기 목록으로 · 묶음 머리 한 줄(core optGroup) · 겹친 값은 한 번 · 표에 이미 적힌 값(목록 밖)은 끝에 '그 밖'은 안 더함(고른 값 보존은 칸 입력창 몫) */
+  decRef(D) { const R = D.refSrc; if (!R) return []; const t = Date.now(), C = this._decRC || (this._decRC = {}), id = R.scr ? 's:' + R.scr + ':' + R.col + ':' + (R.group || '') : null; if (id && C[id] && t - C[id].t < 400) return C[id].v;
+    let L = []; try { if (R.scr) L = this.scrRows(R.scr).filter((x) => (typeof R.on === 'function' ? R.on.call(this, x) : true)).map((x) => [String(x[R.col] == null ? '' : x[R.col]), R.group ? String(x[R.group] == null ? '' : x[R.group]) : '']); else if (typeof R.rows === 'function') L = (R.rows.call(this) || []).map((x) => (Array.isArray(x) ? [String(x[0]), x[1] == null ? '' : String(x[1])] : [String(x), ''])); } catch (e) { L = []; }
+    const seen = {}; L = L.filter((x) => x[0] && !seen[x[0]] && (seen[x[0]] = 1)); if (id) C[id] = { t, v: L }; return L; }
+  decOptList(D) { const a = D.list == null ? [] : (typeof D.list === 'function' ? D.list.call(this) : D.list); return (a || []).map(String).concat(this.decRef(D).map((x) => x[0]).filter((v) => (a || []).map(String).indexOf(v) < 0)); }
+  optGrpDecl(a, x) { const c = (this.COLS() || []).find((q) => q && q.name === a && q._optsDecl); if (!c) return ''; const D = c._optsDecl, g = D.group; if (!g) { const r = this.decRef(D).find((q) => q[0] === String(x)); return r && r[1] ? r[1] : (r ? '' : ''); }
+    if (typeof g === 'function') { let v = ''; try { v = g.call(this, x) || ''; } catch (e) { v = ''; } return v; }
+    const r = this.decRef(D).find((q) => q[0] === String(x)); return r ? (r[1] || '') : (D.other != null ? D.other : '그 밖'); }
+  /* ⑦ 기간 칸 — { name, type: 'range', from: '시작 칸 이름', to: '끝 칸 이름', st?: '시작 시각 칸', et?: '끝 시각 칸' } = 날짜 입력 부품 <hada-range> 한 칸으로 시작 ~ 끝(+시각)을 같이 고침. 값 글 '2026.12.12 15:00 ~ 2026.12.14 18:00'(끝이 없거나 같으면 앞 하나). 저장 = 각 칸의 set(줄, 글) 또는 편집 기록(ed[칸 key]) → edCommit 한 번 */
+  rngCol(a) { return a ? (this.COLS() || []).find((c) => c && c.name === a && c.type === 'range' && c._rg) || null : null; }
+  rngPart(r, nm) { if (!nm) return ''; const c = (this.COLS() || []).concat((this.SPEC().xcols || [])).find((q) => q && q.name === nm); if (!c) return ''; let v = ''; try { v = typeof c.get === 'function' ? c.get(r) : (c.key ? r[c.key] : ''); } catch (e) { v = ''; } return v == null ? '' : String(v).trim(); }
+  rngDay(t) { const d = String(t || '').replace(/\D/g, ''); return d.length >= 8 ? d.slice(0, 4) + '.' + d.slice(4, 6) + '.' + d.slice(6, 8) : ''; }
+  rngTime(t) { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : ''; }
+  rngText(R, r) { const s = this.rngDay(this.rngPart(r, R.from)), e = this.rngDay(this.rngPart(r, R.to)); if (!s) return ''; return this.rngJoin({ s, ts: R.st ? this.rngTime(this.rngPart(r, R.st)) : '', e, te: R.et ? this.rngTime(this.rngPart(r, R.et)) : '' }); }
+  rngParse(t) { const p = String(t || '').split('~'), one = (x) => { const d = this.rngDay(x), m = String(x || '').match(/(\d{1,2}):(\d{2})/); return { d, t: m ? this.rngTime(x) : '' }; }, a = one(p[0]), b = p.length > 1 ? one(p[1]) : { d: '', t: '' }; return { s: a.d, ts: a.t, e: b.d || (a.d && b.t ? a.d : ''), te: b.t }; }
+  rngCheck(R, v) { v = String(v == null ? '' : v).trim(); if (!v) return { v: '', err: '' }; const o = this.rngParse(v); if (!o.s) return { v, err: '시작 날짜를 적어 주세요 (예 2026.12.12)' }; const a = o.s + ' ' + (o.ts || '00:00'), b = (o.e || o.s) + ' ' + (o.te || (o.e ? '23:59' : o.ts || '23:59')); if (b < a) return { v, err: '끝이 시작보다 앞입니다' }; return { v: this.rngJoin(o), err: '' }; }
+  rngJoin(o) { const e = o.e && o.e !== o.s ? o.e : '', a = o.s + (o.ts ? ' ' + o.ts : ''), b = (e ? e + (o.te ? ' ' + o.te : '') : (o.te || '')); return !b || b === a ? a : a + ' ~ ' + b; }
+  rngSet(R, r, v) { const o = this.rngParse(v), L = (this.COLS() || []).concat(this.SPEC().xcols || []), by = (nm) => L.find((q) => q && q.name === nm), ed = this.HK().edBuild(r) || {}; let dirty = false;
+    const put = (nm, val) => { const c = nm && by(nm); if (!c) return; if (typeof c.set === 'function') c.set(r, val); else if (c.key) { ed[c.key] = val; dirty = true; } };
+    put(R.from, o.s); put(R.to, o.e && o.e !== o.s ? o.e : (o.e ? o.e : '')); if (R.st) put(R.st, o.ts); if (R.et) put(R.et, o.te);
+    if (dirty) { this.setState({ ed, nwu: null }); this.HK().edCommit(); } }
+  /* 칸 정리 한 곳 — COLS(j)가 부름(drvCols 뒤). 두 번 돌려도 같음 */
+  decCols(C) { if (!C || !C.forEach) return C; C.forEach((c) => { if (!c) return;
+    if (c.opts && typeof c.opts === 'object' && !Array.isArray(c.opts) && !c._optsDecl) { const D = c.opts; c._optsDecl = D; c.opts = () => this.decOptList(D); }
+    if (c.type === 'range' && !c._rg && c.from) { const R = { from: c.from, to: c.to, st: c.st, et: c.et }; c._rg = R; if (!c.get) c.get = (r) => this.rngText(R, r); if (typeof c.set !== 'function') c.set = (r, v) => this.rngSet(R, r, v); if (!c.ph) c.ph = '예: 2026.12.12 15:00 ~ 2026.12.14 18:00'; } });
+    return C; }
   // ●표 칸
