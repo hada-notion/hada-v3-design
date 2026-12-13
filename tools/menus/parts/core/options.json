@@ -114,14 +114,6 @@
     "file": "menus/class/class-block.js"
    }
   ],
-  "files": [
-   {
-    "file": "rec-store.js"
-   },
-   {
-    "file": "menus/ops/files-block.js"
-   }
-  ],
   "lib": [
    {
     "file": "std/lib-seed.js"
@@ -182,15 +174,6 @@
    },
    {
     "inj": "menus/library/subj-pick.cjs"
-   }
-  ],
-  "material": [
-   {
-    "file": "rec-store.js"
-   },
-   {
-    "file": "menus/ops/files-block.js",
-    "variant": "학습자료"
    }
   ]
  },
