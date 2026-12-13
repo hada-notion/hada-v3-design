@@ -10,8 +10,9 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const cols = ["이름", "과목", "강사", "정원", "메모"].map((n) => ({ name: n }));
   const base = { noun: "반", unit: "개", cols, chart: { kind: "bar", x: "과목", y: "정원", unit: "명" }, hooks: { newRow: () => ({ 상태: "개강 예정", 정원: 10 }), addRow: () => 1 },
     tabs: [{ label: "운영 중" }, { label: "종강" }], dash: { kpi: [1, 2], grid: 2, t: "대시" },
-    variant: [{ name: "수학", when: (t) => t === "수학", noun: "수학반", unit: "명", newRow: { 정원: 6 }, chart: { kind: "line" }, cols: { drop: ["메모"], move: [{ name: "정원", before: "과목" }, { name: "이름" }] }, tabs: [{ label: "수학 전체" }], dash: { grid: 3 } },
-      { name: "영어", when: (t) => t === "영어", tabs: (b) => b.concat({ label: "보충" }), dash: (b) => Object.assign({}, b, { kpi: [] }) }] };
+    view: { label: "반" }, rows: () => [{ k: "수학" }, { k: "영어" }],
+    variant: { 수학: { noun: "수학반", unit: "명", view: { label: "수학" }, rowsWhere: (r) => r.k === "수학", newRow: { 정원: 6 }, chart: { kind: "line" }, cols: { drop: ["메모"], move: [["정원", "과목"], { name: "이름" }] }, tabs: [{ label: "수학 전체" }], dash: { grid: 3 } },
+      영어: { tabs: (b) => b.concat({ label: "보충" }), dash: (b) => Object.assign({}, b, { kpi: [] }) } } };
   const snap = JSON.stringify(base, (k, v) => (typeof v === "function" ? "fn" : v));
   const r = V.resolve(base, "수학");
   ok(r.noun === "수학반" && r.unit === "명", "낱말 · 단위를 덮음");
@@ -20,6 +21,9 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   ok(eq(r.cols.map((c) => c.name), ["정원", "과목", "강사", "이름"]), "열 빼기 → 옮기기(before 앞으로 · 없으면 맨 끝)");
   ok(r.cols[0] === cols[3], "옮긴 열은 같은 물건(복사 아님)");
   ok(eq(r.tabs, [{ label: "수학 전체" }]) && eq(r.dash, { kpi: [1, 2], grid: 3, t: "대시" }), "탭 통째 바꿈 · 대시 칸 덮음");
+  ok(r.view.label === "수학" && eq(r.rows(), [{ k: "수학" }]) && base.rows().length === 2, "view 덮기 · 보는 줄 거르기(rowsWhere) · 기본 rows 불변");
+  const w = V.resolve({ cols, variant: [{ name: "w", when: (t) => t > 1, noun: "x" }] }, 2);
+  ok(w.noun === "x", "when 판정도 받음(배열 꼴)");
   const e = V.resolve(base, "영어");
   ok(e.tabs.length === 3 && e.tabs[2].label === "보충" && e.noun === "반" && e.dash.kpi.length === 0, "함수 꼴 탭 · 대시 + 안 쓴 칸은 기본 그대로");
   ok(JSON.stringify(base, (k, v) => (typeof v === "function" ? "fn" : v)) === snap, "기본 명세는 고치지 않음");
@@ -45,7 +49,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const names = (c) => c.COLS(0).map((x) => x.name);
   const c0 = mk(), v0 = c0.renderVals(), sp0 = c0.SPEC(), n0 = names(c0), orig = c0.SPEC.bind(c0);
   const c1 = mk(); let tag = null; const o1 = c1.SPEC.bind(c1), baseSp = o1();
-  const vsp = Object.assign({}, baseSp, { variant: [{ name: "특강", when: (t) => t === "특강", noun: "특강", unit: "명", newRow: { 정원: 8 }, chart: { kind: "line" }, cols: { drop: ["교재", "색"], move: [{ name: "정원", before: "담당 강사" }] }, dash: { grid: baseSp.dash.grid } }] });
+  const vsp = Object.assign({}, baseSp, { variant: { 특강: { noun: "특강", unit: "명", newRow: { 정원: 8 }, chart: { kind: "line" }, cols: { drop: ["교재", "색"], move: [["정원", "담당 강사"]] }, dash: { grid: baseSp.dash.grid } } } });
   c1.SPEC = () => V.resolve(vsp, tag);
   ok(V.lint(vsp).length === 0, "ClassStd 갈래 명세 lint 통과");
   const v1 = c1.renderVals();

@@ -366,8 +366,10 @@
   "name",
   "newRow",
   "noun",
+  "rowsWhere",
   "tabs",
   "unit",
+  "view",
   "when"
  ],
  "xcols[]": [

@@ -9,11 +9,11 @@ const rowsAll = [["기초 수학반", "수학", "강사 A", "교재 1", "10", "8
 const base = { noun: "반", unit: "개", cols, tabs: [{ label: "운영 중" }, { label: "개강 예정" }, { label: "종강" }],
   chart: { kind: "bar", x: "과목", y: "재원", unit: "명" }, dash: { kpi: ["재원생", "정원 대비", "수강료"], grid: 3 },
   hooks: { newRow: () => ({ 상태: "개강 예정", 정원: 10, 수강료: 300000 }) },
-  variant: [
-    { name: "특강", when: (t) => t === "특강", noun: "특강", unit: "명", newRow: { 정원: 6, 수강료: 150000 }, chart: { kind: "line", y: "정원" },
-      cols: { drop: ["교재"], move: [{ name: "정원", before: "담당 강사" }] }, tabs: [{ label: "모집 중" }, { label: "진행 중" }, { label: "마감" }], dash: { kpi: ["신청자", "정원 대비"], grid: 2 } },
-    { name: "영어", when: (t) => t === "영어", tabs: (b) => b.concat({ label: "보충" }), dash: (b) => Object.assign({}, b, { grid: 2 }) },
-  ] };
+  variant: {
+    특강: { noun: "특강", unit: "명", newRow: { 정원: 6, 수강료: 150000 }, chart: { kind: "line", y: "정원" },
+      cols: { drop: ["교재"], move: [["정원", "담당 강사"]] }, tabs: [{ label: "모집 중" }, { label: "진행 중" }, { label: "마감" }], dash: { kpi: ["신청자", "정원 대비"], grid: 2 } },
+    영어: { tabs: (b) => b.concat({ label: "보충" }), dash: (b) => Object.assign({}, b, { grid: 2 }) },
+  } };
 const R = { 기본: V.resolve(base, null), 특강: V.resolve(base, "특강"), 영어: V.resolve(base, "영어") };
 if (V.lint(base).length) throw new Error("갈래 명세 점검 실패: " + V.lint(base).join(" / "));
 
@@ -34,7 +34,7 @@ const c01 = card("01", "같은 화면, 갈래마다 조금씩 — 낱말 · 단�
   "'특강' 갈래: 낱말 '특강' · 단위 '명' · 교재 열 빼기 · 정원 열을 담당 강사 앞으로 · 탭 이름 · 새 줄 기본값(정원 · 수강료). 안 덮은 곳(과목 · 이름 · 보조창 …)은 기본 그대로.",
   well(mini(R.기본, "기본 갈래") + mini(R.특강, "특강 갈래"), 1), 1);
 
-const c02 = card("02", "열 빼기 · 옮기기", "cols.drop = 뺄 열 이름 · cols.move = [{ name, before? }] 그 열 앞으로(before 없으면 맨 끝).",
+const c02 = card("02", "열 빼기 · 옮기기", "cols.drop = 뺄 열 이름 · cols.move = [[열, 앞에 올 열]] 그 열 앞으로(앞 열 없으면 맨 끝).",
   "빼기를 먼저, 옮기기를 나중에. 옮긴 열은 복사가 아니라 같은 열(칸 편집 · 정렬 · 거르기가 그대로 이어짐).",
   well(st("기본 열", chipRow(R.기본.cols.map((c) => c.name))) + st("특강 갈래 — 교재 빼기 · 정원 앞으로", chipRow(R.특강.cols.map((c) => c.name), ["정원"])), 1));
 
@@ -47,18 +47,18 @@ const c03 = card("03", "새 줄 기본값 · 그래프 · 탭 · 대시", "넣�
     ["dash", `카드 ${R.기본.dash.kpi.length} · 격자 ${R.기본.dash.grid}`, `카드 ${R.특강.dash.kpi.length} · 격자 ${R.특강.dash.grid}`, `카드 ${R.영어.dash.kpi.length} · 격자 ${R.영어.dash.grid}`],
   ], [90, 230, 230, 200]), 1);
 
-const c04 = card("04", "부품 입력 약속", "부품 = tools/parts/variant-lib.js VARIANT.resolve(명세, 갈래). 화면은 SPEC() 끝에서 한 번 부름 — 엔진(코어) 안은 안 건드림.",
+const c04 = card("04", "부품 입력 약속", "부품 = tools/parts/variant-lib.js VARIANT.resolve(명세, 갈래 이름). 화면은 SPEC() 끝에서 한 번 부름 — 엔진(코어) 안은 안 건드림.",
   "쓰는 갈래가 없으면 기본 명세 그대로. 같은 (명세, 갈래)는 같은 물건을 돌려줘서 매 그림마다 새로 안 만들어짐.",
   tbl(["칸(variant[])", "뜻"], [
-    ["name", "갈래 이름(겹치면 점검에서 걸림)"],
-    ["when", "(갈래 이름표) => 참/거짓 · 참인 첫 갈래가 쓰임. 없으면 이름표가 name과 같을 때"],
+    ["variant{ 이름: {…} }", "갈래는 화면(메뉴) 단위 — 조립이 이름을 넘기면 그 갈래만 덮음. 배열 [{ name, … }] · 선택 칸 when(이름표 판정)도 받음"],
+    ["view · rowsWhere", "view = 명세 view 칸 덮기(바꿀 칸만) · rowsWhere(줄) => 참 = 보는 줄 거르기"],
     ["noun · unit", "이름 낱말('+ 특강 추가' · '아직 특강이 없습니다') · 단위('3명 선택' · '한 명 추가')"],
     ["newRow", "새 줄 기본값 — 객체 또는 () => 객체(기본 값 위에 칸 단위로 덮음)"],
     ["chart", "그래프 — 객체(바꿀 칸만) 또는 (기본) => 그래프"],
-    ["cols", "{ drop: [열 이름…], move: [{ name, before? }…] }"],
+    ["cols", "{ drop: [열 이름…], move: [[열, 앞에 올 열]…] }"],
     ["tabs · dash", "탭 = 배열(통째) 또는 (기본) => 탭 · 대시 = 객체(바꿀 칸만) 또는 (기본) => 대시"],
     ["VARIANT.lint(명세)", "겹친 이름 · 모르는 칸 · 없는 열 이름을 글 목록으로(비면 통과)"],
-  ], [190, 560]) + `<div style="height:10px"></div>` + ul(["화면 연결 = 명세에 `variant:[…]` 한 칸을 더하고 SPEC() 끝에서 resolve를 부름(갈래가 탭 · 고른 값에 따라 바뀌면 _spec에 담지 말고 부를 때마다)", "시험 = tools/parts/variant-check.cjs(부품 단독 + 실제 화면 명세에 갈래를 메모리로 끼워 대조)"]), 1);
+  ], [190, 560]) + `<div style="height:10px"></div>` + ul(["화면 연결 = 명세에 `variant:{ 이름: {…} }` 한 칸을 더하고 SPEC() 끝에서 resolve를 부름(갈래가 탭 · 고른 값에 따라 바뀌면 _spec에 담지 말고 부를 때마다)", "시험 = tools/parts/variant-check.cjs(부품 단독 + 실제 화면 명세에 갈래를 메모리로 끼워 대조)"]), 1);
 
 require("fs").writeFileSync(process.argv[2], page("C-P57 · 갈래", "C-P57 · 갈래(variant) - 같은 화면 틀을 갈래마다 조금씩 다르게", "낱말 · 단위 · 새 줄 기본값 · 그래프 · 열 빼기/옮기기 · 탭 · 대시를 갈래별로 덮어쓰는 공용 부품.", [c01, c02, c03, c04].join(""), process.argv[3] ? Number(process.argv[3]) : undefined));
 console.log("ok");
