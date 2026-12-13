@@ -5727,46 +5727,196 @@ class Component extends DCLogic {
     const p = L.filter((a) => a.tier === 'primary')[0], sc = L.filter((a) => a.tier === 'secondary')[0], main = [p, sc].filter(Boolean);
     return { main, more: L.filter((a) => main.indexOf(a) < 0) }; }
   actMoreItems(r) { const M = this._actMore || []; if (!M.length) return []; return M.map((a, i) => ({ label: a.label, d: 'M5 12h14', sub: a.off ? '못 함' : '', ink: a.off ? '#9A978F' : '#1F1E1B', sep: false, pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (a.off) this.flash(a.off); else if (a.go) a.go(); } })); }
-  // ○수강료 — 표준 기간 페이지 첫 예시(261209 공통틀표, 대표 "수강료 작업을 하려면 년도 월로 들어가야"): 공용 표 + 기간 머리(period) + 수강료 명세. 데이터 = 예시 + 브라우저 저장(lx)
-  //   한 줄 = 학생 × 클래스 × 달(서버 25판 fee_months 꼴). 달은 위 ‹ 2026년 12월 ›로 고르고, 탭 = 진행 단계(확정 전 · 확정 · 완납). 계산 줄 → 확정 규칙은 다음 단계(작업 순서 2)
-  SPEC() { return this._spec || (this._spec = {
-    noun: '수강료', unit: '건', tn: '학생',
-    period: { col: '달', unit: 'month', label: '수강료 달' },
-    aside: { label: '수강료 상세 서랍', head: (r) => ({ info: [r.cls, r.mon, this.billStView(r.st)] }), blocks: (r, c) => r.stu ? { secs: this.asSecs([{ title: '이 달 수강료 합계', rows: [['달', r.mon], ['수강 반', r.cls], ['청구 합계', this.won(r.total)], ['입금 합계', this.won(r.gotSum)], ['미납 합계', r.dueSum ? this.won(r.dueSum) : '없음'], ['확인 필요', r.ckN ? r.ckN + '건' : '없음']].map(([k, v]) => ({ id: 'st' + k, k, v })) }], c) } : Object.assign({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })).concat(this.feeBid(r) && this.rnCan(this.billNoteDecl(), 'read') ? [{ id: 'memo', k: '청구 메모', v: this.rnCell(this.billNoteDecl(), this.feeBid(r)) }] : []) }], c, 0) }, this.feeBtns(r)) },   /* 확정한 줄 = 정보에 '청구 메모' 줄(표 칸과 같은 값 · 같은 수정) */
-    view: 0, noAll: true, stChips: { vals: ['청구 전', '미납', '부분 납부', '완납', '과오납', '취소'], now: ['청구 전', '미납'], view: '수강료', label: '상태' },   /* 상태는 탭이 아니라 칩(대표 261211 R1) — 처음에는 지금 할 것(확정 전 · 결제 대기)만 켬 */
-    tabs: [
-      { label: '청구 전', status: '청구 전', color: '#6B6962', empty: { how: '이 달 수강료가 모두 확정됐습니다', go: [{ tab: '미납', label: '미납 보기' }] } },
-      { label: '미납', status: '미납', color: '#2F4FA8', cols: this.feeCols().concat([this.feeMemoCol()]), empty: { how: '확정했지만 아직 안 낸 수강료가 없습니다', go: [{ tab: '완납', label: '완납 보기' }] } },
-      { label: '완납', status: '완납', color: '#1E6B3A', empty: { how: '이 달에 낸 수강료가 아직 없습니다', go: [] } },
-      { label: '학생별', last: true, color: '#3D3A33', rows: () => this.feeStuRows(), cols: this.feeStuCols(), empty: { how: '이 달 수강료 줄이 없습니다', go: [] } }],   /* 보기 = 학생 한 줄(여러 반 합) — 표 모양이 달라 탭(판단 5 예외) · 줄별(수강료 보기)이 처음 열리는 탭 */
-    perm: {
-      make: { v: '불가', why: '수강료는 수강에서 달마다 저절로 생깁니다 — 수강등록하면 그 달부터 줄이 생깁니다', go: { label: '수강학생에서 생성 →', menu: ['학생', '수강학생'] } },
-      edit: { v: '가능' },
-      trash: { v: '불가', why: '수강료 줄은 삭제하지 않습니다 — 할인을 넣거나 확정 전으로 되돌립니다' }, trashKind: 'none' },
-    confirm: { tab: '청구 전', label: '확정', can: (r) => !this.feeChkOpen(r), hint: (n) => '이 달 수강료 ' + n + '건은 수강에서 계산된 줄입니다 — 금액 · 할인을 확인하고 확정하면 청구할 수 있습니다' + (this.feeChkN() ? ' · 확인 필요 ' + this.feeChkN() + '건은 확인한 뒤 확정합니다' : ''),
-      run: (list) => this.feeCfm(list), redo: () => this.feeRedo(), edited: (r) => (r.dcEd ? ['할인'] : []).concat(r.fixed ? ['청구액'] : []) },
-    manual: { label: '수강료 매뉴얼', at: [8, 1] },
-    addTip: '수강료', mvText: '수강료', cardNote: '수강료 상태 색 표지',
-    rows: () => this.feeData(),
-    strip: this.feeStrip(),
-    cover: (r) => this.feeC()[r.st] || (this.optClr('기본') || ['#EFEEEB', '#4A4842']),
+  // ○수강료 — 표준 표 페이지(261210 대표 "전부 옮기고"): 기본 틀 + 공용 표 + 메뉴 명세(tools/db-specs.cjs "feerec"의 탭 · 열을 그대로). 데이터 = 예시 + 브라우저 저장(lx)
+  //   tools/std/build-std.cjs(일반 표)가 명세를 읽어 이 자리를 채움 — 명세를 고치면 다시 돌린다. 시제품은 줄이 비어 있고(서버에 연결하며 채움) 줄 추가 · 수정 · 탭 옮기기 · 삭제 · 복제는 공용 표가 한다.
+  PS() { return {"id":"feerec","title":"수강료","noun":"수강료","unit":"건","tn":"학생","tabs":["청구 전","미납","완납"],"slots":null,"tabStore":null,"tabKeys":null,"rows":[],"tabCols":null,"view":0,"stChips":{"vals":["청구 전","미납","부분 납부","완납","과오납","취소"],"now":["청구 전","미납"],"view":"수강료","label":"상태"},"tabColor":{"청구 전":"#6B6962","미납":"var(--강조, #2F4FA8)","완납":"#1E6B3A"},"cardOn":null,"listOn":null,"feedOn":null,"checkOn":null,"dash":null,"cal":null,"menuLinks":null,"feed":null,"doc":null,"icon":null,"rel":null,"check":null,"noAll":true,"cols":[{"name":"클래스","key":"c0","ro":false,"type":"text"},{"name":"달","key":"c1","ro":false,"type":"text"},{"name":"청구액","key":"c2","ro":false,"type":"text"},{"name":"상태","key":"c3","ro":false,"type":"text"},{"name":"확인","key":"c4","ro":false,"type":"text"},{"name":"납부일","key":"c5","ro":false,"type":"text"},{"name":"수강료","key":"c6","ro":false,"type":"text"},{"name":"할인","key":"c7","ro":false,"type":"text"}],"links":{},"optDef":{},"master":false}; }
+  SPEC0() { return this.slotSpec(this._spec || (this._spec = (() => { const P = this.PS(), CS = (c) => { const o = Object.assign({ name: c.name, type: c.type, get: (r) => r[c.key], ph: c.name }, (c.ro && !(this.plInputCols && (this.plInputCols() || {})[c.name])) ? {} : { key: c.key }); if (c.calNo) o.calNo = true; if (c.numUnit !== undefined) o.numUnit = c.numUnit;   /* 숫자 열 표시(명세 numUnit → attrShow) */   ['kind', 'pair', 'src', 'note'].forEach((k) => { if (c[k] != null) o[k] = c[k]; });   /* 날짜 칸 선언(규칙 5-10, 대표 261213): 명세 dateDecl → 칸에 kind · pair · src · note */   /* 캘린더 날짜 후보에서 뺌(명세 calNo:[열 이름]) */ const OX = this.plOptX(c.name, c); if (OX) Object.assign(o, OX); if ((!OX || !OX.opts) && this.plOpts) Object.defineProperty(o, 'opts', { enumerable: true, get: () => this.plOpts(c.name) || undefined }); if (this.plColX) Object.assign(o, this.plColX(c.name) || {}); return o; }   /* plColX = 화면 덧붙임이 칸 하나를 바꿈(예: 청구 메모 칸 get · act) */, C = ['#1E6B3A', '#2349A3', '#8A4A0B', '#6B6962', '#5B3499'];
+    return {
+    noun: P.noun, unit: P.unit, tn: P.tn, slots: P.slots || undefined,   /* 공유 화면 + 칸별 차이(2-2-17): 명세 slots = { 메뉴 칸 이름: { tabs | tab | cols | filter | title … } } — 엔진 slotSpec이 얹음 */
+    inputCols: this.plInputCols ? this.plInputCols() : undefined,   /* 입력 칸(P3): 화면 덧붙임 plInputCols() = { '열 이름': { set: (줄, 값) => 저장 } } */
+    cal: P.cal ? (this.plCal ? Object.assign({}, P.cal, this.plCal()) : P.cal) : undefined,   /* 캘린더 보기 선언(공용 · 날짜 열이 없어도 출처만으로 캘린더를 켬 — 예: 시간표 = cal { view, views, ov, merge: [수업] }) */
+    /* 보조창 탭(대표 261210 "정보 · 기록 · 관련 기록 — 상담도 비슷, 피드 보기면 기록 탭만 제외"): 명세 feed.body가 있으면 기록(본문 편집기) · rel이 있으면 관련 기록. 피드 보기에서는 본문이 피드에 보이므로 기록 탭을 뺌 */
+    aside: { label: P.noun + ' 상세 서랍',
+      tabs: (P.feed && P.feed.body) || P.doc ? () => ['정보'].concat(this.plFeedOn() ? [] : ['기록'], P.rel ? ['관련 기록'] : [], this.plZT ? this.plZT().map((z) => z.tab) : []) : (this.plZT ? () => ['정보'].concat(this.plZT().map((z) => z.tab)) : ['정보']),   /* 명세 doc = 피드 없이 기록 탭만(할 일 · 보고서 · 학습기록, 대표 261211) · 화면 extra의 plZT() = 아래 기록 탭 [{ tab, em(r) }](칩 + 끼움, 타고다니기 지도 261213) */
+      em: (r, c, tab) => { const z = this.plZT ? this.plZT().find((q) => q.tab === tab) : null; return z ? z.em(r) : (tab === '관련 기록' ? this.plRelEm(r) : null); }, tabT: (r, t) => (t === '관련 기록' && P.rel && r[(P.cols.find((x) => x.name === P.rel.by) || {}).key] ? r[(P.cols.find((x) => x.name === P.rel.by) || {}).key] + ' 관련 기록' : ''),
+      head: (r) => ({ info: [r.status].concat(P.cols.slice(0, 2).map((c) => r[c.key]).filter(Boolean)) }), blocks: (r, c, tab) => (tab === '기록' ? this.plDocBlock(r) : this.plBlocks(r, c)), page: this.plPage ? this.plPage() : undefined },   /* 개별 페이지 선언(aside.page) — 화면 extra의 plPage(예: 수강학생 = 탭 구분) */
+    addConfirm: this.plAddConfirm ? this.plAddConfirm() : undefined,   /* 머리 '+ 추가' = 확인 창(명세 addConfirm {t, decl} — 화면 extra의 plAddConfirm, 예: 수강학생 = 수강등록 중형 창) */
+    bulk: this.plBulk ? this.plBulk() : undefined,   /* 일괄 막대 선언(공용 bulk — 화면 extra의 plBulk, 예: 시간표 = 시간표 복사) */
+    perm: this.plPerm ? this.plPerm() : undefined,   /* 화면 덧붙임 권한(예: 청구 = 고정 기록, 추가는 수강료에서 확정) */
+    menuLinks: P.menuLinks || undefined,   /* 다른 메뉴 바로가기(명세 menuLinks) */
+    cardOn: P.cardOn || undefined, listOn: P.listOn || undefined, feedOn: P.feedOn || undefined, checkOn: P.checkOn || undefined,   /* 처음 켤 속성(보기별, 상한 안에서 앞에서부터) */
+    baseTab: P.baseTab || undefined, baseAlt: P.baseAlt || undefined, baseView: P.baseView != null ? P.baseView : undefined,   /* 시작하기(rs 0) 전용: 첫 탭 이름 · 다른 화면 탭 · 처음 보기 */
+    group: P.group || undefined, noAll: P.noAll || undefined,   /* 처음 묶음 칸 · '전체' 탭 없음(명세 group · noAll — 메뉴 덧붙임 없이 값만) */
+    stChips: P.stChips || undefined,   /* 상태 칩(R1): 명세 stChips = {vals, now, view, label} */
+    check: P.check ? this.plCheck(P) : undefined,   /* 체크 보기(명세 check = {col, none, states, memo, day, bulk}) — 아래 plCheck가 공용 체크 명세로 바꿈 */
+    chartTab: P.dash && !P.dash.mixed ? (P.dash.t || '현황') : undefined, chartFirst: P.dash && !P.dash.mixed ? !!P.dash.first : undefined, dash: P.dash && !P.dash.mixed ? this.dashTable(P.dash, { t: P.title, unit: P.unit, cols: P.cols.map((c) => ({ name: c.name, type: c.type, get: (r) => r[c.key] })), rows: () => this.plData() }) : undefined, strip: P.dash && P.dash.mixed ? Object.assign(this.dashTable(P.dash, { t: P.title, unit: P.unit, cols: P.cols.map((c) => ({ name: c.name, type: c.type, get: (r) => r[c.key] })), rows: () => this.plData() }), { mixed: true }) : (this.plStrip ? this.plStrip() : undefined),   /* mixed: true = 혼합 첫 탭 안 B(카드 격자 위 + 표 아래, 탭 하나) */   /* 명세 dash = 현황 탭(대시보드 구역, first = 맨 앞 첫 화면) — 같은 줄이 원천 self */
+    view: P.view || 0, feed: this.plFeed(),   /* 피드 보기(명세 feed = 쓴 사람 · 날짜 · 본문 칸) */
+    icon: P.icon || undefined,   /* 줄 아이콘(명세 icon — 원본이면 사람이 고름, 저장 = lx.ico) */
+    tabs: P.tabs.map((t, i) => Object.assign({ label: t, status: t, color: (P.tabColor || {})[t] || C[i % C.length], empty: { add: true } }, (P.tabStore || {})[t] ? { store: P.tabStore[t] } : {}, P.tabCols ? { cols: (P.tabKeys && P.tabKeys[t] ? this.plTC(t) : P.tabCols[t].map((n) => P.cols.find((c) => c.name === n))).map(CS) } : {})),
+    manual: { label: P.title + ' 매뉴얼', at: [8, 1] },
+    addTip: P.noun + ' 추가', mvText: '이 탭 상태로 추가합니다', cardNote: '상태 색 표지',
+    rows: () => this.plData(),
+    cover: (r) => { const i = Math.max(0, P.tabs.indexOf(r.status)); return i % 2 ? (this.optClr('파랑') || ['#E1EAFB', '#2349A3']) : (this.optClr('초록') || ['#DDF1E3', '#1E6B3A']); },
     hooks: {
-      addRow: () => this.flash('수강료는 수강에서 저절로 생깁니다'), newRow: () => ({}),
-      nameLock: true, endNew: (st) => { if (st) this.setState(st); }, edBuild: (r) => this.feeEdBuild(r), edCommit: () => this.feeEdCommit(),
+      addRow: () => this.plAdd(), newRow: () => ({}), icoSet: P.icon && P.icon['성격'] === '원본' ? (r, k) => this.plIco(r, k) : undefined,
+      endNew: (st) => { if (st) this.setState(st); }, edBuild: (r) => this.plEdBuild(r), edCommit: () => this.plEdCommit(),
       GK: () => [], relList: () => [], srcList: () => [], nwSchool: () => {}, sibL2: () => [], sibPick: () => {},
-      amBkKd: () => false, bkOpen: () => this.flash('수강료는 수강에서 저절로 생깁니다'), nwVals: () => ({})
+      amBkKd: () => false, bkOpen: () => this.flash(P.noun + '은(는) 한 개씩 추가합니다'), nwVals: () => ({})
     },
-    print: { sens: /$^/, warn: '', sub: (d) => [d.cls, d.mon, this.billStView(d.st)], boxes: [['info', '기본 정보']],
-      detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['클래스', d.cls], ['달', d.mon], ['수강료', this.won(d.fee)], ['할인', this.won(d.dc)], ['청구액', this.won(d.fee - (Number(d.dc) || 0))], ['상태', this.billStView(d.st)], ['납부일', d.paid]].map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] },
-    rowMenu: () => [], rowAct: () => {},
-    cols: this.feeCols(),
-    xcols: [this.feeMemoCol()]   /* 청구 메모 = '확정' 탭에만 열(그 밖 탭은 보조창 · 칸 찾기용으로 여기) */
-  }); }
+    print: { sens: /$^/, warn: '', sub: (d) => [d.status].concat(P.cols.slice(0, 2).map((c) => d[c.key]).filter(Boolean)), boxes: [['info', '기본 정보']],
+      detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['상태', d.status]].concat(P.cols.map((c) => [c.name, d[c.key]])).map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] },
+    rowMenu: (r, go) => this.plRowMenu ? this.plRowMenu(r, go) : P.tabs.filter((t) => t !== r.status).map((t) => ({ label: t + this.josa(t, '으로', '로') + ' 이동', sub: '', d: 'M5 12h14M12 5l7 7-7 7', pick: () => this.plMove(r, t) })),
+    rowAct: (act, names, LX, D, who, R) => this.plRowAct ? this.plRowAct(act, names, LX, D, who, R) : null,
+    cols: P.cols.map(CS),
+    xcols: [],
+    list: Object.assign({ pre: '', badge: () => null }, P.list || {})   /* 명세 list 값(val · lm · noIni …)을 그대로 얹음 */
+  }; })())); }
+  /* 탭별 열 키(총괄 261212 대표 지시): 명세 tabKeys = { 탭: { 열 이름: 칸 키 } } — 그 탭 줄은 원본 화면의 칸 키(c0…)로 읽고 씀(탭마다 같은 키가 다른 열이어도 충돌 없음). 없으면 열 순서 키 그대로 */
+  plTC(t) { const P = this.PS(), K = (P.tabKeys || {})[t]; if (!K || !P.tabCols || !P.tabCols[t]) return P.cols; return P.tabCols[t].map((n) => { const c = P.cols.find((x) => x.name === n) || { name: n, key: n, type: 'text' }; return K[n] ? Object.assign({}, c, { key: K[n] }) : c; }); }
+  plData0() { const P = this.PS(), TK = P.tabKeys || null, colsOf = (st) => (TK && TK[st] ? this.plTC(st) : P.cols);
+    if (this.srcData0) return this.srcData0().map((x) => Object.assign({ k0: x.k0, name: x.name, status: x.status }, x.x || {}, Object.fromEntries(colsOf(x.status).map((c) => [c.key, (x.f || {})[c.name] == null ? "" : (x.f || {})[c.name]]))));
+    return (P.rows || []).map((a, i) => Object.assign({ k0: 'r' + i, name: a[0], status: a[1] }, Object.fromEntries(P.cols.map((c, j) => [c.key, a[j + 2] == null ? '' : a[j + 2]])), TK && TK[a[1]] ? Object.fromEntries(this.plTC(a[1]).map((c) => [c.key, (a[P.cols.findIndex((x) => x.name === c.name) + 2]) == null ? '' : a[P.cols.findIndex((x) => x.name === c.name) + 2]])) : {})); }
+  /* 옵션 색 · 연동(대표 261211): '색' 칸 = 색 목록(칩) · 연동 칸(명세 links — 같은 화면 탭 이름 칸 = 그 탭 줄, 예: 과목의 영역 ← 영역 탭) = 그 줄 이름이 옵션, 칩 색 = 그 줄 색. 사용 중지 줄은 새로 못 고름 */
+  /* 공용 칸 색(대표 261211 "사용은 모든 옵션에 관통 — 다 같은 색값, 학교 구분도 학교와 같게"): 이름이 '사용'인 칸 = 사용 초록 · 그 밖(사용 중지 · 사용 안 함) 기본 회색, '학교 구분' 칸 = 학교 화면과 같은 구분 색 */
+  plUseC(v) { return String(v) === '사용' ? (this.optClr('초록') || ['#DDF1E3', '#1E6B3A']) : (this.optClr('기본') || ['#EFEEEB', '#6B6962']); }
+  plLvC(v) { const n = this.lvClrName(v); return n ? (this.optClr(n) || false) : false; }   /* 학교 구분 칸 = 옵션 '학교 구분' 줄 색(대표 261212 — 색 원본은 옵션 한 곳) */
+  plColC(n, col) { if (n === '사용') return { chip: (r) => this.plUseC(r[col.key]), optChip: (x) => this.plUseC(x) }; if (n === '학교 구분') return { chip: (r) => this.plLvC(r[col.key]), optChip: (x) => this.plLvC(x) }; return null; }
+  plOptX(n, cc) { const P = this.PS(), col = cc || P.cols.find((y) => y.name === n);
+    const H = this.plOptHook ? this.plOptHook(n, col) : null; if (H) return H;   /* 화면 훅 plOptHook(n, col) => 그 칸만의 { opts, chip, optChip } (없으면 undefined) — plOptX를 덮어쓰지 않고 이것만 줌(261212) */
+    if (n === '색') { return { opts: () => this.OPTPAL().map((x) => x[4]), chip: (r) => this.optClr(r[col.key]) || false, optChip: (x) => this.optClr(x) }; }
+    const L = (P.links || {})[n]; if (!L) return this.plColC(n, col); const find = (v) => this.plLinkRows(L).find((x) => x.n === String(v || ''));
+    return { opts: () => this.plLinkRows(L).filter((x) => x.on).map((x) => x.n), chip: (r) => { const m = find(r[col.key]); return (m && m.c && this.optClr(m.c)) || false; }, optChip: (x) => { const m = find(x); return (m && m.c && this.optClr(m.c)) || null; } }; }
+  plOptRows(D, tab) { const P = this.PS(), ci = P.cols.find((c) => c.name === '색'), cu = P.cols.find((c) => c.name === '사용'); return D.filter((r) => r.status === tab).map((r) => ({ n: String(r.name || ''), c: ci ? String(r[ci.key] || '') : '', on: !cu || r[cu.key] !== '사용 중지' })).filter((x) => x.n); }
+  /* 연동 줄: 같은 화면이면 지금 줄, 다른 화면이면 그 화면이 남긴 공용 저장(hada-v3-opt) · 없으면 명세 처음 값(optDef) */
+  plLinkRows(L) { const P = this.PS(); if (L[0] === P.id) return this.plOptRows(this.plData(), L[1]);
+    let st = null; try { st = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-opt')) || 'null'); } catch (e) { st = null; }
+    const R = (st && st[L[0]] && st[L[0]][L[1]]) || (((P.optDef || {})[L[0]] || {})[L[1]]) || [];
+    return L[0] === 'grade' ? R.map((x) => (x.lv === undefined ? x : Object.assign({}, x, { c: this.lvClrName(x.lv) }))) : R; }   /* 학년 줄은 색을 그때그때 학교 구분 색에서(저장된 색이 낡아도 따라감) */
+  /* 학교 구분 → 색 이름(대표 261212 "학년 색은 학교 구분 색을 자동으로 따라감"): 옵션 '학교 구분' 줄의 색(공용 저장 hada-v3-opt.opt) · 저장이 아직 없으면 옵션 처음 값 */
+  lvClrName(lv) { let st = null; try { st = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-opt')) || 'null'); } catch (e) { st = null; } const m = ((st && st.opt && st.opt['학교 구분']) || []).find((x) => x.n === lv); if (m) return m.c || ''; return ({ '유치원/어린이집': '분홍', '초등학교': '초록', '중학교': '파랑', '고등학교': '보라' })[lv] || ''; }
+  plPub(D) { const P = this.PS(), H = this.plPubMap ? this.plPubMap(D) : null; if ((!H && !P.master) || typeof localStorage === 'undefined') return; const o = H ? H.rows : {}; if (!H) P.tabs.forEach((t) => { o[t] = this.plOptRows(D, t); });   /* 화면 훅 plPubMap() => { key, rows } = 공용 저장 hada-v3-opt[key]에 남길 줄(없으면 탭별 옵션 줄 · key = 화면 id) — 261212 */
+    const j = JSON.stringify(o); if (j === this._pubJ) return; this._pubJ = j;
+    try { const st = JSON.parse(localStorage.getItem('hada-v3-opt') || '{}') || {}; st[H ? H.key : P.id] = o; localStorage.setItem('hada-v3-opt', JSON.stringify(st)); } catch (e) {} }
+  plData() {
+    const X = this.state.lx || {}, del = X.del || {}, ED = X.ed || {}, MV = X.mv || {}, D = this.plData0(), P = this.PS();
+    (X.add || []).forEach((a) => D.push(Object.assign({ status: P.tabs[0] }, a))); this.dupFix(D, X);
+    const ICO = X.ico || {};
+    const OUT = D.filter((r) => !this.isDel(r, del)).map((r) => { const k = this.rowKey(r), o = ED[k], st = MV[k], ic = ICO[k], q = (o || st || ic) ? Object.assign({}, r, o || {}, st ? { status: st } : {}, ic ? { icon: ic } : {}) : r; return this.plPost ? this.plPost(q) : q; });
+    this.plPub(OUT); if (this.plMirror) this.plMirror(OUT); return OUT;   /* plMirror = 화면이 줄을 공용 저장에 남길 때(할 일 → hada-v3-todo, 일정 통합 출처) */
+  }
+  // 아이콘 고르기(공용 표 hooks.icoSet — 모양 이름 · '' 처음 모양) · 되돌리기 가능
+  plIco(r, k) { const S = this.state, before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), key = this.rowKey(r); LX.ico = Object.assign({}, LX.ico || {});
+    if (k) LX.ico[key] = k; else LX.ico[key] = '-'; this.setState({ lx: LX }); this.notice((r.name || this.PS().noun) + ' 아이콘을 변경했습니다', before); }
+  // 추가 = 지금 탭(없으면 첫 탭)에 '새 …' 한 줄을 바로 넣고 보조창을 엶
+  plAdd() {
+    const OFF = this.plAddOff ? this.plAddOff() : null; if (OFF) { this.notice(OFF); return; }   /* 화면 훅 plAddOff() => 문구면 줄 추가 대신 그 안내만(자동으로 만들어지는 표: 시험·학사일정) */
+    const S = this.state, at = this.addAt(), P = this.PS(), LX = JSON.parse(JSON.stringify(S.lx || {})), before = JSON.parse(JSON.stringify(S.lx || {}));
+    this._nseq = (this._nseq || 0) + 1; const nid = 'n-' + Date.now().toString(36) + '-' + this._nseq, n = (LX.add || []).length + 1;
+    const k0 = this.tabK(S.stab || 0), onTab = k0 >= 0 && k0 < P.tabs.length, tab = onTab ? P.tabs[k0] : (this.scAddStatus() || P.tabs[0]);
+    LX.add = (LX.add || []).concat([Object.assign({ nid, name: '새 ' + P.noun + ' ' + n, status: tab }, this.plAddInit ? this.plAddInit(P) : {}, this.pmSpec() ? this.preOf() : {})]);   /* 기간 머리가 있는 화면 = 보고 있는 기간을 새 줄 기간 칸에 */
+    this.setState({ lx: LX, stab: onTab || P.stChips ? S.stab : at, mm: null, pop: null });
+    const D = this.rows(); this.setState({ row: D.findIndex((r) => r.nid === nid), none: false, aside: true, dtab: 0 });
+    this.notice('새 ' + P.noun + this.josa(P.noun, '을', '를') + ' 추가했습니다 · 표나 보조창에서 바로 수정합니다', before);
+  }
+  plMove(r, to) { const S = this.state, before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {}));
+    LX.mv = Object.assign({}, LX.mv || {}, { [this.rowKey(r)]: to }); this.setState({ lx: LX }); this.notice((r.name || this.PS().noun) + this.josa(r.name || this.PS().noun, '을', '를') + ' ' + to + this.josa(to, '으로', '로') + ' 이동했습니다', before); }
+  plEdBuild(r) { const X = (this.plEdSpec ? this.plEdSpec(r) : null) || {}, ed = Object.assign({ key: this.rowKey(r), name: r.name || '' }, Object.fromEntries((X.cols || this.plTC(r.status)).map((c) => [c.key, r[c.key] == null ? '' : String(r[c.key])])), X.extra || {});   /* 화면 훅 plEdSpec(r) => { cols?: 고치는 칸(없으면 그 줄 탭의 열), extra?: 더 얹을 값 } — 261212 */
+    ed.orig = JSON.stringify(ed); return ed; }
+  /* 순서 칸 끌기(총괄 261212 직렬 5): 명세 orderCol = 번호 칸 이름. 줄을 끌어 놓으면 보이는 순서대로 그 칸을 1부터 다시 매김(저장 = lx.ed, 되돌리기 알림). 번호가 같거나 비어도 끌면 정리됨 */
+  ordMove(name, target, after) { const P = this.PS(), oc = this.SPEC().orderCol, col = P.cols.find((c) => c.name === oc); if (!col) return false; const nv = (r) => { const q = parseFloat(r[col.key]); return isNaN(q) ? 1e9 : q; }, R = this.rows().slice().sort((a, b) => nv(a) - nv(b)), L = R.map((r) => r.name), a = L.indexOf(name); if (a < 0 || name === target) return false; L.splice(a, 1); let b = L.indexOf(target); if (b < 0) return false; if (after) b++; L.splice(b, 0, name);
+    const before = JSON.parse(JSON.stringify(this.state.lx || {})), LX = JSON.parse(JSON.stringify(this.state.lx || {})); LX.ed = Object.assign({}, LX.ed || {}); let n = 0;
+    L.forEach((nm, i) => { const r = R.find((x) => x.name === nm); if (!r || Number(r[col.key]) === i + 1) return; const o = { name: r.name }; P.cols.forEach((c) => { o[c.key] = r[c.key]; }); o[col.key] = i + 1; LX.ed[this.rowKey(r)] = o; n++; });
+    if (!n) return false; this.setState({ lx: LX }); this.notice(name + '을(를) ' + (b + 1) + '번째로 옮겼습니다 · ' + oc + ' 다시 매김', before); return true; }
+  /* 입력 격자(P3, 총괄 261212): 명세 inputCols = { '열 이름': { set: (줄, 값) => 저장(없으면 줄을 만듦, 글을 돌려주면 그 글로 알림) } }. 계산 줄(srcData0)의 그 칸만 고쳐짐 — 줄 추가 · 삭제는 plPerm 그대로. 바뀐 입력 칸이 하나라도 있으면 true(이 길이 저장을 맡음) */
+  plIn(e) { const IN = this.plInputCols && this.plInputCols(); if (!IN) return false; const P = this.PS(), o0 = JSON.parse(e.orig || '{}'), r0 = this.plData().find((x) => this.rowKey(x) === e.key); if (!r0) return false; let n = 0, msg = '';
+    Object.keys(IN).forEach((nm) => { const c = P.cols.find((x) => x.name === nm); if (!c || String(e[c.key] == null ? '' : e[c.key]) === String(o0[c.key] == null ? '' : o0[c.key])) return; let t; try { t = IN[nm].set(r0, String(e[c.key] == null ? '' : e[c.key]).trim()); } catch (x) { this.flash(String((x && x.message) || x || '저장하지 못했습니다')); return; } n++; if (typeof t === 'string') msg = t; else if (t && typeof t.then === 'function') t.catch((x) => this.flash(String((x && x.message) || x || '저장하지 못했습니다')));   /* 거절 · 예외 = 칸 아래 안내(성공은 그대로) */ });
+    if (!n) return false; this.notice(msg || (r0.name || '') + ' 저장했습니다'); return true; }
+  plEdCommit() { const S = this.state, e = S.ed, P = this.PS(); if (!e) return; if (!this.edDirty()) { this.setState({ ed: null }); return; }
+    if (typeof this.cellRule === 'function') { const o0 = JSON.parse(e.orig || '{}'), r0 = this.plData().find((x) => this.rowKey(x) === e.key) || { draft: true }, s = (x) => String(x == null ? '' : x).trim();   /* 보조창 저장도 표 칸 입력과 같은 판정(cellRule = 화면 ceRule → 줄 rowCheck) — 같은 정체성 · 모든 입구(대표 261212). 걸리면 알리고 보조창을 그대로 둠 */
+      for (const [k, a] of [['name', P.tn]].concat(P.cols.filter((c) => c.key !== 'name' && c.key in e).map((c) => [c.key, c.name]))) { if (s(e[k]) === s(o0[k])) continue; const m = this.cellRule(r0, k, a, s(e[k]), e); if (m) { this.flash(m); return; } } }
+    const before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), o = { name: String(e.name).trim() };
+    if (this.plIn(e)) { this.setState({ ed: null }); return; }   /* 입력 칸(명세 inputCols) = 계산 줄의 칸을 고치면 그 화면 저장 길로(대표 261212 입력 격자) */
+    if (this.plEdX && this.plEdX(e, before)) { this.setState({ ed: null }); return; }   /* 화면 덧붙임이 저장을 맡음(예: 청구 메모 = 공용 저장 hada-v3-bn) */
+    const e0 = (this.plData().find((x) => this.rowKey(x) === e.key) || {}).status; this.plTC(e0).forEach((c) => { o[c.key] = c.type === 'num' ? (String(e[c.key] || '').replace(/[^0-9]/g, '') === '' ? '' : Number(String(e[c.key]).replace(/[^0-9]/g, ''))) : e[c.key]; });
+    LX.ed = Object.assign({}, LX.ed || {}, { [e.key]: o });
+    { const D0 = this.plData(), r0 = D0.find((x) => this.rowKey(x) === e.key), old = r0 ? String(r0.name || '') : '';   /* 연동 옵션 이름을 바꾸면 같은 화면에서 그 이름을 고른 줄도 따라감(예: 영역 '수학' → 과목 줄들) */
+      if (r0 && old && o.name && old !== o.name) P.cols.forEach((c) => { const L = (P.links || {})[c.name]; if (!L || L[0] !== P.id || L[1] !== r0.status) return; D0.forEach((x) => { if (String(x[c.key] || '') === old) { const k = this.rowKey(x); LX.ed[k] = Object.assign({}, LX.ed[k] || {}, { [c.key]: o.name }); } }); }); }
+    this.setState({ lx: LX, ed: null }); this.notice(o.name + ' 정보를 저장했습니다', before); }
+  // 보조창 블록 = 공용 부품: 속성 묶음(기본 정보 — 열 전부, 누르면 표 칸 수정)
+  /* 피드 값: 명세 feed 우선, 없으면 긴 글 칸(doc) + 날짜 칸으로 유도(by = 작성자 · 담당 · 쓴 사람 칸이 있을 때만, 없으면 줄 생략) — 대표 261211 기록 있는 모든 DB */
+  plFeed() { const P = this.PS(); if (P.feed) return P.feed; const dc = P.doc && P.cols.find((c) => c.type === 'date'); if (!dc) return undefined; const by = ['작성자', '담당', '쓴 사람'].find((n) => P.cols.some((c) => c.name === n)); return { by, at: dc.name, body: P.doc, open: 'both' }; }
+  /* 체크 명세 한 줄(공용 체크 · 대표 261211 재무 정기 비용): 명세 check = { col: 체크 칸 이름, none: 미체크 말, states: [{v, color, sym}] 또는 ['냈음'], memo: 메모 칸 이름, day: 날짜 칸 이름(지난 빈 줄 '지남' · 놓침), bulk: false | {label, to} }.
+     값은 그 칸(col)에 저장 — 표 칸 수정과 같은 길(lx), 되돌리기 공용. 색 = 옵션 이름(초록 · 주황 · 빨강 · 파랑 · 회색)으로 찾음 */
+  plCheck(P) {
+    const C = P.check, K = (n) => { const c = P.cols.find((x) => x.name === n); return c ? c.key : null; }, OP = this.OPTPAL0(), DP = this.dotPal(), FB = { '초록': [OP[5][2], OP[5][3], OP[5][5]], '주황': [DP['주황-연함'], OP[3][3], OP[3][5]], '빨강': [OP[9][2], DP['빨강-진함'], OP[9][5]], '파랑': [OP[6][2], OP[6][3], DP['파랑-진함']], '회색': [OP[0][2], OP[0][3], DP['회색-진함']] },
+      col = (n) => { const x = this.optBy ? this.optBy(n) : null; return x ? [x.bg, x.ink, x.dot] : (FB[n] || FB['초록']); }, SY = ['\u2713', '!', '\u00d7'];
+    const st = (C.states || []).map((x, i) => { const o = typeof x === 'string' ? { v: x } : x; return { v: o.v, sym: o.sym || SY[i] || '\u2713', c: col(o.color || ['초록', '주황', '빨강'][i] || '초록') }; });
+    const dk = C.day ? K(C.day) : null, d10 = (r) => String(r[dk] || '').replace(/[-/]/g, '.').slice(0, 10);
+    return Object.assign({ col: C.col, none: C.none || '미체크', states: st, bulk: C.bulk === undefined ? false : C.bulk, memo: C.memo || false }, dk ? { when: { day: d10 } } : {});
+  }
+  plFeedOn() { return this.feedOn(); }
+  /* 기록 탭 = 본문 칸(명세 feed.body)을 공용 편집기(hada-doc)로 — 쓰는 대로 lx.ed에 저장(0.6초 쉬면), 되돌리기는 보조창을 닫을 때 한 번 알림 */
+  plDocBlock(r) { const P = this.PS(), col = P.cols.find((c) => c.name === (P.doc || (P.feed || {}).body)); if (!col) return {}; const HD = typeof window !== 'undefined' && window.HadaDocMd, key = this.rowKey(r), md = String(r[col.key] || '');
+    if (this._pdKey !== key) { this._pdKey = key; this._pdJson = HD ? JSON.stringify(HD.fromMd(md)) : JSON.stringify([{ t: 'p', h: md }]); }
+    const save = (m) => { const S = this.state, LX = JSON.parse(JSON.stringify(S.lx || {})); LX.ed = Object.assign({}, LX.ed || {}); LX.ed[key] = Object.assign({}, LX.ed[key] || {}, { [col.key]: m }); this.setState({ lx: LX }); };
+    return { doc: { v: this._pdJson, ph: col.name + '을 적어 보세요 — / 블록 · **굵게** · - 목록', label: (r.name || P.noun) + ' ' + col.name,
+      change: (e) => { const B = e && e.detail && e.detail.value; if (!B || !HD) return; this._pdJson = JSON.stringify(B); const m = HD.toMd(B); clearTimeout(this._pdT); this._pdT = setTimeout(() => { if (m !== String(r[col.key] || '')) save(m); }, 600); } } }; }
+  /* 관련 기록 탭(명세 rel = { by: 칸 이름 }): 같은 값(예: 관련 학생)의 다른 줄 + 그 학생의 상담(공용 기록 저장 hada-v3-rec, 읽기만) — 최근이 위 */
+  plRelEm(r) { const P = this.PS(), R = P.rel || {}, col = P.cols.find((c) => c.name === R.by), v = col ? String(r[col.key] || '').trim() : '', at = P.cols.find((c) => c.name === (P.feed || {}).at), body = P.cols.find((c) => c.name === (P.feed || {}).body), pk = this.rowKey(r);
+    const plain = (s) => String(s || '').replace(/[#*_`>\-\[\]]/g, '').replace(/\s+/g, ' ').trim();
+    let L = []; if (v) { L = this.rows().filter((x) => this.rowKey(x) !== pk && String(x[col.key] || '').split(/[,·]\s*/).map((s) => s.trim()).includes(v)).map((x) => ({ id: 'n:' + this.rowKey(x), kind: P.noun, sub: x.status, t: x.name, at: at ? String(x[at.key] || '') : '', md: body ? x[body.key] : '' }));
+      let rec = []; try { const o = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-rec')) || 'null'); rec = o && Array.isArray(o.L) ? o.L : []; } catch (e) { rec = []; }
+      rec.filter((x) => (x.stu || []).includes(v) && /상담/.test(String(x.kind || '') + String(x.sub || ''))).forEach((x) => L.push({ id: 'r:' + x.id, kind: '상담', sub: /학부모/.test(String(x.kind) + String(x.sub || '')) ? '학부모 상담' : '학생 상담', t: v + ' ' + (/학부모/.test(String(x.kind) + String(x.sub || '')) ? '학부모 상담' : '상담'), at: String(x.at || '').slice(0, 10), md: x.md }));
+      L.sort((a, b) => String(b.at).localeCompare(String(a.at))); }
+    const KC = { 상담: (this.optClr('주황') || ['#FDEBD9', '#8A4A0B']) };
+    return { id: 'plrel', pk, t: (v || R.by) + ' 관련 기록', unit: '건', kinds: ['list'], rows: () => L, key: (x) => x.id, none: v ? '이 ' + R.by + '의 다른 기록이 없습니다' : R.by + '을(를) 먼저 정하면 같은 ' + R.by + '의 기록과 상담이 모입니다',
+      line: (x) => { const C = KC[x.kind] || (this.optClr('파랑') || ['#E1EAFB', '#2349A3']); return { t: x.t, s: [x.at, plain(x.md).slice(0, 40)].filter(Boolean).join(' · '), b: x.kind === '상담' ? x.sub : x.kind + ' · ' + x.sub, bBg: C[0], bInk: C[1], dot: C[1] }; },
+      detail: (x) => [['종류', x.kind + ' · ' + x.sub], ['날짜', x.at || '-'], ['내용', plain(x.md) || '-']], perm: { add: false, edit: false } }; }
+  plBlocks(r, c) { const P = this.SPEC(), TC = (P.tabs.find((x) => x.status === r.status) || {}).cols || P.cols, BD = (this.PS().feed || {}).body;   /* 본문 칸은 기록 탭(또는 피드)에 — 정보에서 뺌 */
+    const XT = TC === P.cols ? [] : P.cols.filter((col) => col.asShow && col.asShow(r) && !TC.some((x) => x.name === col.name));   /* 그 탭 열에 없어도 줄마다 보이는 칸(명세 asShow — 예: 완납 청구의 청구 메모, 읽기만) */
+    const X = (this.plExtra ? this.plExtra(r, c) : null) || {};   /* 화면 훅 plExtra(r, c) => { secs?: 기본 정보 뒤에 붙는 구역들, pv?: 영향 미리보기, btns?: 단추 줄 } — plBlocks를 덮어쓰지 않고 이것만 줌(261212 부품 업로드) */
+    const BT = X.btns || (this.plBtns ? this.plBtns(r) : null);   /* 화면 덧붙임 단추(명세 아님 — 화면 extra의 plBtns · plExtra.btns: 예 청구서 `결제 받기`) */
+    return Object.assign({ secs: this.asSecs([{ title: '기본 정보', rows: TC.filter((col) => col.name !== P.tn && col.name !== BD).map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })).concat(XT.map((col) => ({ id: col.key, k: col.name, v: String(col.get(r) || '') }))) }].concat(X.secs || []), c, 0) }, BT && BT.length ? { btns: BT } : {}, X.pv ? { pv: X.pv } : {}); }
+  // ●수강료
+
+  // (billStView = 공용 tools/bill-lib.js로 옮김 261213) 청구 상태 이름 창구(대표 261211): 저장 값은 서버 모양 그대로 확정 · 완납, 화면 이름(서버 6값 중 청구 전 · 미납 · 완납, 대표 261212)은 이 한 곳에서만 바꿈 — 수강료 feeData()와 홈 '미납 수강료' 원천이 같이 읽음
+  // 수강료 줄의 화면 상태(6값): 저장 확정·완납 + 받은 돈(got) — 확정인데 받은 돈이 있으면 부분 납부, 완납인데 청구액보다 많이 받았으면 과오납(재무 부록 B 4단계). 취소는 정정·취소 단계(6)에서
+  feeStView(r) { const amt = (Number(r.fee) || 0) - (Number(r.dc) || 0), got = Number(r.got) || 0; if (r.st === '확정' && got > 0 && got < amt) return '부분 납부'; if (r.st === '확정' && got > 0 && got === amt) return '완납'; if (r.st === '확정' && got > amt) return '과오납'; if (r.st === '완납' && got > amt) return '과오납'; return this.billStView(r.st); }
+
+  // ── 청구 상태 · 미납 판정 공용 길(대표 작업 261213 "같은 이름 = 같은 계산") ── 메뉴 폴더 밖 공용 lib: 수강료 · 청구서 · 홈 대시 · 홈 › 관 현황이 같이 부름(따로 세지 않음)
+  // 청구 상태 이름 창구(대표 261211): 저장 값은 서버 모양 그대로 확정 · 완납 · 취소, 화면 이름(서버 6값 중 청구 전 · 미납 · 완납 · 취소, 대표 261212)은 이 한 곳에서만 바꿈
+  billStView(st) { return ({ '확정 전': '청구 전', '확정': '미납', '완납': '완납', '취소': '취소' })[st] || st; }
+  // 확정 청구 저장(hada-v3-bill, 수강료 확정이 채움 — 서버 연결 때 = bills) 전체. 저장이 없으면 빈 목록
+  billAll() { let o = null; try { o = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-bill')) || 'null'); } catch (e) { o = null; } return o && Array.isArray(o.L) ? o.L.slice() : []; }
+  // 미납 = 화면 이름(billStView)이 '미납'인 청구(받은 돈이 모자란 부분 납부 포함 — 확정 그대로). 완납 · 취소는 뺌
+  billUnpaidList(br) { const inBr = br && this.lcBrIs ? this.lcBrIs(br) : null; return this.billAll().filter((b) => this.billStView(b.st) === '미납' && (!inBr || inBr(b.cls))); }   /* br 주면 그 관 몫 = 청구의 클래스(cls)가 속한 관(lesson-count lcBrOf와 같은 규칙 — 클래스에 관 값이 없으면 첫 운영 관) */
+  billUnpaidCount(br) { return this.billUnpaidList(br).length; }
+  // 남은 금액 = 청구액 − 받은 돈(0 아래로 안 감). 미납 합계 · 수강료 탭이 같이 씀
+  billLeft(b) { return Math.max((Number(b && b.amt) || 0) - (Number(b && b.got) || 0), 0); }
+  // 청구 메모 선언(부품 note, 장 C-P53) — 수강료 · 청구·결제가 같이 씀. 저장 hada-v3-bn · 강사 · 조교 = 안 보임 · 실장 = 고침만(지움 불가)
+  billNoteDecl() { return { key: 'hada-v3-bn', noun: '청구 메모', ph: '＋ 메모', deny: { all: ['강사', '조교'], trash: ['실장'] }, msg: { none: '확정한 뒤에 청구 메모를 적습니다 — 확정 전 줄은 아직 청구가 아닙니다', ro: '완납한 청구의 메모는 읽기만 합니다' } }; }
+
+  // ── 수강료(feestd) 덧붙임 — 일반 기간 표 위에 얹는 것만(옛 손글 블록 fee-block.js를 명세 feerec로 옮김, 261213). 탭 이름 · 탭 색 · 상태 칩 · 달 머리 · 처음 보기는 명세 값 ──
+  //   한 줄 = 학생 × 클래스 × 달(서버 25판 fee_months 꼴). 달은 위 ‹ 2026년 12월 ›로 고르고, 탭 = 진행 단계(청구 전 · 미납 · 완납 + 학생별 보기). 계산 줄 → 확정 규칙은 다음 단계(작업 순서 2). 수강료 확정 · 청구는 예시 데이터(lx · hada-v3-bill)만
+  SPEC() { if (this._spX) return this._spX; const s = this.SPEC0();
+    s.period = { col: '달', unit: 'month', label: '수강료 달' };
+    s.aside = { label: '수강료 상세 서랍', head: (r) => ({ info: [r.cls, r.mon, this.billStView(r.st)] }), blocks: (r, c) => r.stu ? { secs: this.asSecs([{ title: '이 달 수강료 합계', rows: [['달', r.mon], ['수강 반', r.cls], ['청구 합계', this.won(r.total)], ['입금 합계', this.won(r.gotSum)], ['미납 합계', r.dueSum ? this.won(r.dueSum) : '없음'], ['확인 필요', r.ckN ? r.ckN + '건' : '없음']].map(([k, v]) => ({ id: 'st' + k, k, v })) }], c) } : Object.assign({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })).concat(this.feeBid(r) && this.rnCan(this.billNoteDecl(), 'read') ? [{ id: 'memo', k: '청구 메모', v: this.rnCell(this.billNoteDecl(), this.feeBid(r)) }] : []) }], c, 0) }, this.feeBtns(r)) };   /* 확정한 줄 = 정보에 '청구 메모' 줄(표 칸과 같은 값 · 같은 수정) */
+    s.tabs = s.tabs.map((t, i) => Object.assign({}, t, [{ empty: { how: '이 달 수강료가 모두 확정됐습니다', go: [{ tab: '미납', label: '미납 보기' }] } }, { cols: this.feeCols().concat([this.feeMemoCol()]), empty: { how: '확정했지만 아직 안 낸 수강료가 없습니다', go: [{ tab: '완납', label: '완납 보기' }] } }, { empty: { how: '이 달에 낸 수강료가 아직 없습니다', go: [] } }][i])).concat([{ label: '학생별', last: true, color: '#2E2D29', rows: () => this.feeStuRows(), cols: this.feeStuCols(), empty: { how: '이 달 수강료 줄이 없습니다', go: [] } }]);   /* 보기 = 학생 한 줄(여러 반 합) — 표 모양이 달라 탭(판단 5 예외) · 줄별(수강료 보기)이 처음 열리는 탭 */
+    s.perm = { make: { v: '불가', why: '수강료는 수강에서 달마다 저절로 생깁니다 — 수강등록하면 그 달부터 줄이 생깁니다', go: { label: '수강학생에서 생성 →', menu: ['학생', '수강학생'] } }, edit: { v: '가능' }, trash: { v: '불가', why: '수강료 줄은 삭제하지 않습니다 — 할인을 넣거나 확정 전으로 되돌립니다' }, trashKind: 'none' };
+    s.confirm = { tab: '청구 전', label: '확정', can: (r) => !this.feeChkOpen(r), hint: (n) => '이 달 수강료 ' + n + '건은 수강에서 계산된 줄입니다 — 금액 · 할인을 확인하고 확정하면 청구할 수 있습니다' + (this.feeChkN() ? ' · 확인 필요 ' + this.feeChkN() + '건은 확인한 뒤 확정합니다' : ''),
+      run: (list) => this.feeCfm(list), redo: () => this.feeRedo(), edited: (r) => (r.dcEd ? ['할인'] : []).concat(r.fixed ? ['청구액'] : []) };
+    s.manual = { label: '수강료 매뉴얼', at: [8, 1] }; s.addTip = '수강료'; s.mvText = '수강료'; s.cardNote = '수강료 상태 색 표지';
+    s.rows = () => this.feeData(); s.strip = this.feeStrip(); s.cover = (r) => this.feeC()[r.st] || this.optClr('기본');
+    s.hooks = Object.assign({}, s.hooks, { addRow: () => this.flash('수강료는 수강에서 저절로 생깁니다'), nameLock: true, edBuild: (r) => this.feeEdBuild(r), edCommit: () => this.feeEdCommit(), bkOpen: () => this.flash('수강료는 수강에서 저절로 생깁니다') });
+    s.print = { sens: /$^/, warn: '', sub: (d) => [d.cls, d.mon, this.billStView(d.st)], boxes: [['info', '기본 정보']],
+      detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['클래스', d.cls], ['달', d.mon], ['수강료', this.won(d.fee)], ['할인', this.won(d.dc)], ['청구액', this.won(d.fee - (Number(d.dc) || 0))], ['상태', this.billStView(d.st)], ['납부일', d.paid]].map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] };
+    delete s.list; s.rowMenu = () => []; s.rowAct = () => {}; s.cols = this.feeCols(); s.xcols = [this.feeMemoCol()];   /* 청구 메모 = '확정' 탭에만 열(그 밖 탭은 보조창 · 칸 찾기용으로 여기) */
+    return (this._spX = s); }
   feeCols() { return this._fc || (this._fc = [{ name: '클래스', type: 'sel', ref: true, get: (r) => r.cls },
       { name: '달', type: 'sel', ref: true, get: (r) => r.mon, kind: 'month', pair: 'single', src: 'fixed', note: '27 month_adjusts.month · 28 bills.month(결정5: hada-month) — 기간 머리가 고름, 줄에서는 읽기' },
       { name: '청구액', type: 'num', get: (r) => this.won(r.fee - (Number(r.dc) || 0)) },
       { name: '상태', type: 'sel', get: (r) => this.feeStView(r), opts: ['청구 전', '미납', '부분 납부', '완납', '과오납', '취소'], chip: (r) => this.feeC()[r.status === '부분 납부' || r.status === '과오납' ? r.status : r.st] },
-      { name: '확인', type: 'sel', get: (r) => this.feeChkT(r), opts: ['확인 필요', '확인함'], chip: (r) => (this.feeChkT(r) === '확인함' ? (this.optClr('초록') || ['#DDF1E3', '#1E6B3A']) : (this.optClr('노랑') || ['#FBEFC8', '#8A5A00'])) },
+      { name: '확인', type: 'sel', get: (r) => this.feeChkT(r), opts: ['확인 필요', '확인함'], chip: (r) => (this.feeChkT(r) === '확인함' ? this.optClr('초록') : this.optClr('노랑')) },
       { name: '납부일', type: 'date', get: (r) => r.paid, key: 'paid', ph: '예: 2026.12.05', kind: 'date', pair: 'single', src: 'input', note: '30 payments.paid_on(결정8: 날짜만)' },
       { name: '수강료', type: 'num', get: (r) => this.won(r.fee) },
       { name: '할인', type: 'num', get: (r) => (Number(r.dc) ? this.won(r.dc) : '') + (r.dcEd && r.st === '확정 전' ? ' · 수정됨' : ''), key: 'dc', ph: '예: 20000' }]); }
@@ -5781,12 +5931,12 @@ class Component extends DCLogic {
     const sum = (col, st) => ({ src: 'fee', where: W(st), agg: 'sum', col }), cnt = (st) => ({ src: 'fee', where: W(st), agg: 'count' });
     return { steps: true, periods: [], grid: { cols: 4, gap: 16, cardH: 'auto', max: 8 }, months: 6, groups: [], tabL: '수강료', unit: '원', src, fmt: {}, tok: { pm: () => this.pmVal() },
       kpi: [
-        { t: '확인', hit: { col: '확인', val: ['확인 필요'] }, u: '건', ink: '#8A5A00', now: ckN, sub: '청구 전 {n}건 중 · 확인한 뒤 확정', vals: { n: cnt('확정 전') } },
+        { t: '확인', hit: { col: '확인', val: ['확인 필요'] }, u: '건', ink: this.optClr('노랑')[1], now: ckN, sub: '청구 전 {n}건 중 · 확인한 뒤 확정', vals: { n: cnt('확정 전') } },
         { t: '확정', hit: { col: '상태', val: ['청구 전'] }, u: '원', now: sum('청구액', '확정 전'), sub: '청구 전 {n}건', subZero: '청구 전 없음', vals: { n: cnt('확정 전') } },
         { t: '수납', hit: { col: '상태', val: ['미납', '부분 납부'] }, u: '원', ink: '#9B2C20', now: sum('잔액', '확정'), sub: '미납 {n}건 (부분 납부 {p}건 포함) · 잔액', subZero: '받을 돈 없음', vals: { n: cnt('확정'), p: { src: 'fee', where: Object.assign({}, pm, { '화면 상태': '부분 납부' }), agg: 'count' } } },
         { t: '완납', hit: { col: '상태', val: ['완납', '과오납'] }, u: '원', ink: '#1E6B3A', now: sum('입금액'), sub: '완납 {n}건', vals: { n: cnt('완납') } }],
       cards: [] }; }
-  feeC() { return { '확정 전': (this.optClr('기본') || ['#EFEEEB', '#4A4842']), '확정': (this.optClr('파랑') || ['#E1EAFB', '#2349A3']), '완납': (this.optClr('초록') || ['#DDF1E3', '#1E6B3A']), '부분 납부': (this.optClr('주황') || ['#FBE3CF', '#9A4A0B']), '과오납': (this.optClr('빨강') || ['#FBDDDD', '#9B2C2C']) }; }
+  feeC() { return { '확정 전': this.optClr('기본'), '확정': this.optClr('파랑'), '완납': this.optClr('초록'), '부분 납부': this.optClr('주황'), '과오납': this.optClr('빨강') }; }
   // 확인 필요 줄(대표 J1 · 부록 B 1단계): 계산에 사람이 한 번 봐야 할 사유가 있는 청구 전 줄(일할 · 월 조정 · 정정안). 확인하기 전에는 일괄 확정에서 빠짐 — 확인은 줄 보조창 단추(확인 창 · 체크 칸)
   //   사유는 예시 값(줄 chk). 서버 연결 때 = feeMonths 줄의 prorated · month_adj · draft
   feeChkOpen(r) { return !!(r && r.st === '확정 전' && r.chk && !r.ckd); }
@@ -5867,22 +6017,7 @@ class Component extends DCLogic {
     const LX = JSON.parse(JSON.stringify(this.state.lx || {})), mon = this.pmVal(), had = !!(LX.rc || {})[mon];
     LX.rc = Object.assign({}, LX.rc || {}, { [mon]: true }); this.setState({ lx: LX });
     return had ? '다시 계산했습니다 — 변경된 줄 없음' : '다시 계산했습니다 — 새 수강 1건(윤서아)이 더해졌습니다 · 수정한 값은 남김'; }
-  // ●수강료
-  // (billStView = 공용 tools/bill-lib.js로 옮김 261213) 청구 상태 이름 창구(대표 261211): 저장 값은 서버 모양 그대로 확정 · 완납, 화면 이름(서버 6값 중 청구 전 · 미납 · 완납, 대표 261212)은 이 한 곳에서만 바꿈 — 수강료 feeData()와 홈 '미납 수강료' 원천이 같이 읽음
-  // 수강료 줄의 화면 상태(6값): 저장 확정·완납 + 받은 돈(got) — 확정인데 받은 돈이 있으면 부분 납부, 완납인데 청구액보다 많이 받았으면 과오납(재무 부록 B 4단계). 취소는 정정·취소 단계(6)에서
-  feeStView(r) { const amt = (Number(r.fee) || 0) - (Number(r.dc) || 0), got = Number(r.got) || 0; if (r.st === '확정' && got > 0 && got < amt) return '부분 납부'; if (r.st === '확정' && got > 0 && got === amt) return '완납'; if (r.st === '확정' && got > amt) return '과오납'; if (r.st === '완납' && got > amt) return '과오납'; return this.billStView(r.st); }
-  // ── 청구 상태 · 미납 판정 공용 길(대표 작업 261213 "같은 이름 = 같은 계산") ── 메뉴 폴더 밖 공용 lib: 수강료 · 청구서 · 홈 대시 · 홈 › 관 현황이 같이 부름(따로 세지 않음)
-  // 청구 상태 이름 창구(대표 261211): 저장 값은 서버 모양 그대로 확정 · 완납 · 취소, 화면 이름(서버 6값 중 청구 전 · 미납 · 완납 · 취소, 대표 261212)은 이 한 곳에서만 바꿈
-  billStView(st) { return ({ '확정 전': '청구 전', '확정': '미납', '완납': '완납', '취소': '취소' })[st] || st; }
-  // 확정 청구 저장(hada-v3-bill, 수강료 확정이 채움 — 서버 연결 때 = bills) 전체. 저장이 없으면 빈 목록
-  billAll() { let o = null; try { o = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-bill')) || 'null'); } catch (e) { o = null; } return o && Array.isArray(o.L) ? o.L.slice() : []; }
-  // 미납 = 화면 이름(billStView)이 '미납'인 청구(받은 돈이 모자란 부분 납부 포함 — 확정 그대로). 완납 · 취소는 뺌
-  billUnpaidList(br) { const inBr = br && this.lcBrIs ? this.lcBrIs(br) : null; return this.billAll().filter((b) => this.billStView(b.st) === '미납' && (!inBr || inBr(b.cls))); }   /* br 주면 그 관 몫 = 청구의 클래스(cls)가 속한 관(lesson-count lcBrOf와 같은 규칙 — 클래스에 관 값이 없으면 첫 운영 관) */
-  billUnpaidCount(br) { return this.billUnpaidList(br).length; }
-  // 남은 금액 = 청구액 − 받은 돈(0 아래로 안 감). 미납 합계 · 수강료 탭이 같이 씀
-  billLeft(b) { return Math.max((Number(b && b.amt) || 0) - (Number(b && b.got) || 0), 0); }
-  // 청구 메모 선언(부품 note, 장 C-P53) — 수강료 · 청구·결제가 같이 씀. 저장 hada-v3-bn · 강사 · 조교 = 안 보임 · 실장 = 고침만(지움 불가)
-  billNoteDecl() { return { key: 'hada-v3-bn', noun: '청구 메모', ph: '＋ 메모', deny: { all: ['강사', '조교'], trash: ['실장'] }, msg: { none: '확정한 뒤에 청구 메모를 적습니다 — 확정 전 줄은 아직 청구가 아닙니다', ro: '완납한 청구의 메모는 읽기만 합니다' } }; }
+
 }
 </script>
 </body>

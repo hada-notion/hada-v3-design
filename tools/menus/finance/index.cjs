@@ -12,6 +12,11 @@ module.exports = {
   { id: "fee", noScreen: true, after: "task", help: { '금액': '클래스 > 수강학생에서 이 학생만 수강료를 적었으면 그 값을 먼저 씁니다(청구 전·미납 줄). 비어 있으면 클래스 수강료입니다.', '청구액': '금액에서 할인을 뺀 값입니다.', '달': '어느 달 수강료인지 적습니다. 예: 2026-12' }, file: "Tuition.dc.html", m: [9, 0], nav: { tab: ['확정 전', '청구 전'] }, title: "수강료", period: { col: "달", fmt: "dash", label: "수강료 달" }, tn: "수강료", noun: "수강료", unit: "건",
     tabs: ["청구 전", "미납", "완납"], cols: ["학생", "클래스", "달", "청구액", "납부일", "금액", "할인"], num: ["금액", "할인", "청구액"], numUnit: { "금액": "원", "할인": "원", "청구액": "원" }, date: ["납부일"], sel: ["학생", "클래스", "달"],
     rows: [] },
+  // 재무 › 수강료(feestd) — 옛 손글 블록 fee-block.js를 명세로 옮김(261213): 일반 기간 표 + 상태 칩 + 달 머리. 줄 계산 · 보조창 · 확정 · 정정 · 숫자 줄 = 덧붙임 tools/menus/finance/fee-extra.js (위 fee = 옛 DB 이름 · 배지 nav만 남김)
+  { id: "feerec", noScreen: true, after: "fee", file: "FeeStd.dc.html", m: [9, 0], title: "수강료", tn: "학생", noun: "수강료", unit: "건",
+    tabs: ["청구 전", "미납", "완납"], tabColor: { "청구 전": "⟦값:회색-6⟧", "미납": "⟦값:파랑-7⟧", "완납": "⟦값:초록-6⟧" }, cols: ["클래스", "달", "청구액", "상태", "확인", "납부일", "수강료", "할인"],
+    view: 0, noAll: true, stChips: { vals: ["청구 전", "미납", "부분 납부", "완납", "과오납", "취소"], now: ["청구 전", "미납"], view: "수강료", label: "상태" },   // 상태는 탭이 아니라 칩(대표 261211 R1) — 처음에는 지금 할 것(확정 전 · 결제 대기)만 켬
+    rows: [] },
   // 청구 메모(261210 대표 "메모는 텍스트 속성" — 결석 사유와 같은 지위: 미납 사유 · 약속): 확정 청구의 텍스트 칸 하나. 청구는 고정 기록이라 다른 칸은 못 고치지만 이 칸만 고치는 예외 칸(edX)
   //   미납(미납) 탭 · 전체에만 열, 완납 = 읽기만. 권한: 관리자 · 원장 = 고침 · 비움 / 실장 = 고침(비우기 불가) / 강사 · 조교 = 안 보임. 결제 때 남기는 memo(payments.memo)와 다른 칸
   //   서버: bill_notes 한 줄로 받을지 bills 칸으로 받을지는 서버 세션과 정할 일(여기서 정하지 않음). 화면 = rel-lib rn*(billNoteDecl) · bill-extra.js
@@ -36,6 +41,7 @@ module.exports = {
     { out: "CostStd", gen: "build-std", args: ["cost"], after: "PayStd" },
   ],
   extra: {
+    feerec: { wrap: true, files: ["../menus/finance/bill-st.js", "../bill-lib.js", "../menus/finance/fee-extra.js"] },
     bill: { files: ["../bill-lib.js", "../menus/finance/bill-extra.js"] },
     pay: { files: ["../menus/finance/pay-extra.js"] },
     cost: { files: ["../menus/finance/cost-extra.js"] },
