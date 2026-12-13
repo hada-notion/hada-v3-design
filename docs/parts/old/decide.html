@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>부품 결정 고르기</title>
+<title>부품 결정 고르기 (이전 · 결정 끝)</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
 :root{--a:#2F4FA8;--ink:#1F1E1B;--g:#6B6962;--bd:#E3E1DC;--bg:#F7F7F5;--sel:#E8EDF8}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif}
-header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--bd)}
+header{position:sticky;top:38px;z-index:5;background:#fff;border-bottom:1px solid var(--bd)}
 .hd{max-width:1040px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .hd h1{font-size:17px;margin:0;flex:1;min-width:180px}
 .hd h1 small{font-size:12px;color:var(--g);font-weight:400;margin-left:8px}
@@ -41,15 +41,27 @@ main{max-width:1040px;margin:0 auto;padding:16px 16px 120px;display:flex;flex-di
 #out{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--bd);z-index:6}
 #out .in{max-width:1040px;margin:0 auto;padding:10px 16px;display:flex;gap:8px;align-items:center}
 #out code{flex:1;min-width:0;font-size:12px;color:var(--g);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.old{position:sticky;top:0;z-index:7;background:#1F1E1B;color:#fff;font-size:13px;line-height:1.6;padding:10px 16px;text-align:center}
+.old b{font-weight:700}
+.op{cursor:default;pointer-events:none}
+.op:hover{border-color:var(--bd)}
+.op.off{opacity:.45}
+.op.off .pv{filter:grayscale(.4)}
+.op[aria-pressed="true"]{opacity:1}
+.ans{font-size:13px;line-height:1.6;margin:0;padding:8px 12px;border-radius:8px;background:#E8EDF8;color:#1F1E1B}
+.ans b{color:#2F4FA8}
+.ans .tg{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:6px;background:#DDF1E3;color:#1E6B3A}
+.ans .tg.r{background:#FDEBD9;color:#8A4A0B}
 @media (max-width:600px){.q{padding:14px}.opts{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header><div class="hd"><h1>부품 결정 고르기 <small>부품 점검 261208 · 남은 15가지(고를 칸 21)</small></h1><span class="prog" id="prog"></span><button class="btn" id="all">추천대로 모두</button></div></header>
+<div class="old"><b>이전 · 결정 끝</b> (261213 추천으로 닫음) — 아래 칸은 모두 닫혔습니다. 다시 고르실 필요 없이 보기만 하세요. 이후 규칙(동그란 면 금지 = 사각 + 둥근 모서리 · 상태 색 6뜻 · 칩 · 배지 3가지 · 값 층 2단계 이름)과 어긋나는 칸은 그 규칙을 따랐습니다.</div>
+<header><div class="hd"><h1>부품 결정 고르기 <small>부품 점검 261208 · 15가지(칸 21) · 모두 닫힘</small></h1><span class="prog" id="prog"></span></div></header>
 <main id="m">
-<p class="intro">부품끼리, 또는 부품과 앱이 서로 다른 곳입니다. 칸마다 하나를 누르면 됩니다. 녹색 "추천"은 앱이 지금 쓰는 꼴(가장 많이 쓰이는 것)입니다. 다 고르면 아래 [고른 것 복사]를 눌러 채팅에 붙여 주세요 — 고른 대로 부품 시트와 앱을 한 벌로 맞춥니다. 고른 것은 이 브라우저에 남습니다.</p>
+<p class="intro">옛 결정 고르기 페이지입니다(보기만). 칸마다 닫힌 답을 한 줄로 적었습니다 — 추천(앱이 지금 쓰는 꼴) 또는 이후 규칙. 고르는 단추 · 복사는 없앴습니다.</p>
 </main>
-<div id="out"><div class="in"><code id="sum"></code><button class="btn p" id="copy">고른 것 복사</button></div></div>
+
 <script>
 // 미리 보기 조각 — 값은 부품 시트·앱(hada-v3-design main d4f6d91)에서 그대로
 const F = "font-family:'Noto Sans KR',sans-serif;";
@@ -63,12 +75,12 @@ const chip = (t, bg, ink) => `<span style="${F}padding:2px 8px;border-radius:6px
 const tabs = (L) => `<div style="${F}display:flex;gap:16px;font-size:14px;border-bottom:1px solid #E3E1DC;flex-wrap:wrap">${L.map((t, i) => `<span style="padding:8px 0;${i === 0 ? 'font-weight:700;border-bottom:2px solid #1F1E1B' : 'color:#6B6962'}">${t}</span>`).join('')}</div>`;
 const seg = (on, off) => `<div style="${F}display:inline-flex;border:1px solid #CFCCC5;border-radius:8px;overflow:hidden">${['기본', '없음', '모두'].map((t, i) => `<span style="height:28px;padding:0 10px;display:flex;align-items:center;font-size:12px;font-weight:${i === 0 ? on.w : 500};background:${i === 0 ? on.bg : off.bg};color:${i === 0 ? on.ink : off.ink};${i < 2 ? 'border-right:1px solid #E3E1DC' : ''}">${t}</span>`).join('')}</div>`;
 const state = (o) => `<div style="${F}display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center"><span style="width:44px;height:44px;border-radius:12px;background:${o.ibg};color:${o.ic};display:flex;align-items:center;justify-content:center;font-weight:700">${o.i}</span><b style="font-size:14px">${o.t}</b><span style="font-size:12px;color:#6B6962">${o.s}</span>${o.btn ? b('다시 시도', 'background:#2F4FA8;color:#fff;font-weight:700') : ''}</div>`;
-const tag = (t, bg, ink) => `<span style="${F}padding:2px 10px;border-radius:12px;font-size:13px;background:${bg};color:${ink}">${t}</span>`;
+const tag = (t, bg, ink) => `<span style="${F}padding:2px 10px;border-radius:6px;font-size:13px;background:${bg};color:${ink}">${t}</span>`;
 const attRow = (o) => `<div style="${F}width:100%;background:#fff;border-radius:8px;padding:0 10px;display:flex;align-items:center;gap:8px;height:44px;font-size:13px${o.scroll ? ';overflow-x:auto' : ''}"><span style="flex:none;width:52px">김하나</span><span style="flex:none;box-sizing:border-box;width:56px;text-align:center;padding:2px 0;border-radius:6px;font-size:12px;font-weight:700;background:#DDF1E3;color:#1E6B3A">출석</span><span style="${o.scroll ? 'flex:none;width:160px' : 'flex:1 1 110px;min-width:0'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#6B6962">숙제 확인 · 다음 주 단원 평가 안내</span></div>`;
 const gBtn = (t, ok) => `<span style="${F}height:48px;width:240px;border:1px solid #CFCCC5;border-radius:8px;background:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:500">${ok ? '<span style="color:#2F4FA8;font-weight:700">✓</span>' : ''}${t}</span>`;
 const div = (c) => `<div style="${F}width:100%;background:#fff;border-radius:8px;padding:12px 16px;font-size:13px"><div style="color:#2F4FA8;font-weight:700;margin-bottom:8px">기본</div><div style="color:#6B6962">학교 · 학년</div><div style="border-top:1px solid ${c};margin-top:12px;padding-top:12px;color:#2F4FA8;font-weight:700">연락처</div></div>`;
 const chartPop = (w, inner) => `<div style="${F}width:${w}px;max-width:100%;background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 8px 24px rgba(31,30,27,.16),0 0 0 1px #E3E1DC;display:flex;flex-direction:column;gap:8px;font-size:12px"><b style="font-size:14px">차트 설정</b>${inner}<span style="color:#6B6962">학원 전체에 적용됩니다.</span></div>`;
-const dots = (n) => `<span style="display:flex;gap:5px">${['#2F4FA8', '#1E6B3A', '#8A4A0B', '#9B2C20', '#6B4FA8', '#2F7FA8', '#A88F2F', '#6B6962', '#C0507A', '#3A8A6B'].slice(0, n).map((c) => `<span style="width:16px;height:16px;border-radius:50%;background:${c}"></span>`).join('')}</span>`;
+const dots = (n) => `<span style="display:flex;gap:5px">${['#2F4FA8', '#1E6B3A', '#8A4A0B', '#9B2C20', '#6B4FA8', '#2F7FA8', '#A88F2F', '#6B6962', '#C0507A', '#3A8A6B'].slice(0, n).map((c) => `<span style="width:16px;height:16px;border-radius:4px;background:${c}"></span>`).join('')}</span>`;
 
 // 결정 목록: id, 제목, 설명, [보기]. 보기 = [글자, 이름, 미리 보기, 설명, 추천?]
 const Q = [
@@ -145,34 +157,22 @@ const Q = [
 ];
 const DONE = [['12', '탭이 넘칠 때', '"… n개 더" 메뉴, 지금 탭은 늘 보임 — 학생 현황 탭 줄도 적용됨(4488388)'], ['14', '관 정보·외관 사진 올리는 곳', '관 메뉴(관 설정 · 외관 사진) — 앱 적용됨(0824b6a · 02ce221). 부품 C-P02 옛 문구만 고침']];
 
-const KEY = 'hada-parts-decide-261208';
-let pick = {}; try { pick = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(pick)); } catch (e) {} };
+const RULE = {
+  '10': '추천 A(껍데기만 한 벌) — 규칙 적용: 색 견본 점은 동그라미 대신 사각 + 둥근 모서리(4)',
+  '15-2': '추천 A(회색 하나) — 규칙 적용: 꼬리표는 배지 3가지 중 꼬리표(회색), 알약 모서리 대신 사각 + 둥근 모서리(6)'
+};
 const m = document.getElementById('m');
-let lastN = null;
 Q.forEach(([id, t, d, ops]) => {
-  const n = id.split('-')[0];
-  const q = document.createElement('section'); q.className = 'q'; q.dataset.id = id;
-  q.innerHTML = `<div class="qh"><span class="qn">${id}</span><span class="qt">${t}</span></div>${d ? `<p class="qd">${d}</p>` : ''}<div class="opts">${ops.map(([k, nm, pv, on, rec]) => `<button type="button" class="op" data-k="${k}" aria-pressed="false"><span class="ol"><span class="k">${k}</span>${nm}${rec ? ' <span class="rec">추천</span>' : ''}</span>${pv ? `<span class="pv">${pv}</span>` : ''}<span class="on">${on}</span></button>`).join('')}</div>`;
-  q.querySelectorAll('.op').forEach((o) => o.addEventListener('click', () => { pick[id] = o.dataset.k; save(); paint(); }));
-  m.appendChild(q); lastN = n;
+  const q = document.createElement('section'); q.className = 'q done'; q.dataset.id = id;
+  const rec = ops.find((o) => o[4]);
+  const rule = RULE[id];
+  q.innerHTML = `<div class="qh"><span class="qn">${id}</span><span class="qt">${t}</span></div>${d ? `<p class="qd">${d}</p>` : ''}<div class="opts">${ops.map(([k, nm, pv, on, r]) => `<div class="op${r ? '' : ' off'}" data-k="${k}" aria-disabled="true" aria-pressed="${r ? 'true' : 'false'}"><span class="ol"><span class="k">${k}</span>${nm}${r ? ' <span class="rec">추천</span>' : ''}</span>${pv ? `<span class="pv">${pv}</span>` : ''}<span class="on">${on}</span></div>`).join('')}</div><p class="ans"><span class="tg${rule ? ' r' : ''}">${rule ? '규칙' : '추천'}</span><b>닫힘</b> — ${rule || '추천 ' + rec[0] + '안(앱이 지금 쓰는 꼴)으로 닫음'}</p>`;
+  m.appendChild(q);
 });
 const dn = document.createElement('section'); dn.className = 'q';
 dn.innerHTML = `<div class="qh"><span class="qn">정함</span><span class="qt">이미 정하신 것</span></div>` + DONE.map(([n, t, x]) => `<p class="fixed"><b>${n}. ${t}</b> — ${x}</p>`).join('');
 m.appendChild(dn);
-function paint() {
-  document.querySelectorAll('.q[data-id]').forEach((q) => { const v = pick[q.dataset.id]; q.classList.toggle('done', !!v); q.querySelectorAll('.op').forEach((o) => o.setAttribute('aria-pressed', String(o.dataset.k === v))); });
-  const n = Q.filter(([id]) => pick[id]).length;
-  document.getElementById('prog').textContent = n + ' / ' + Q.length + ' 고름';
-  document.getElementById('sum').textContent = text() || '아직 고른 것이 없습니다';
-}
-const text = () => Q.filter(([id]) => pick[id]).map(([id]) => id + pick[id]).join(' ');
-document.getElementById('all').addEventListener('click', () => { Q.forEach(([id, , , ops]) => { if (!pick[id]) { const r = ops.find((o) => o[4]); if (r) pick[id] = r[0]; } }); save(); paint(); });
-document.getElementById('copy').addEventListener('click', async () => {
-  const s = '부품 결정: ' + text() + (Q.length > Q.filter(([id]) => pick[id]).length ? ' (나머지 안 고름)' : '');
-  try { await navigator.clipboard.writeText(s); document.getElementById('copy').textContent = '복사됨'; setTimeout(() => { document.getElementById('copy').textContent = '고른 것 복사'; }, 1500); } catch (e) { prompt('복사해 주세요', s); }
-});
-paint();
+document.getElementById('prog').textContent = Q.length + ' / ' + Q.length + ' 닫힘 (추천 ' + (Q.length - Object.keys(RULE).length) + ' · 규칙 ' + Object.keys(RULE).length + ')';
 </script>
 </body>
 </html>
