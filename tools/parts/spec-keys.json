@@ -71,7 +71,8 @@
   "tn",
   "unit",
   "view",
-  "xcols"
+  "xcols",
+  "note"
  ],
  "addConfirm": [
   "decl",
@@ -420,5 +421,12 @@
   "cols",
   "msg",
   "validate"
+ ],
+ "note": [
+  "key",
+  "noun",
+  "ph",
+  "deny",
+  "msg"
  ]
 }
