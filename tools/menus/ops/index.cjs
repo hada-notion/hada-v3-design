@@ -16,6 +16,11 @@ module.exports = {
     tabs: ["할 일", "진행 중", "완료"], cols: ["담당", "마감일", "관련 학생", "우선순위", "내용", "보류"], date: ["마감일"], sel: ["담당", "관련 학생", "우선순위", "보류"],
     doc: "내용",   // 보조창 기록 탭 = 읽기 · 편집 · 저장 · 취소 편집기(대표 261211)
     rows: [] },
+  // 운영 › 할 일(체크 판, tdck) — 옛 손글 블록 todo-block.js를 명세로 옮김(261213): 일반 표 + 체크(완료 하나 · 마감일 · 일괄 자동) + 분류로 묶음. 덧붙임 tools/menus/ops/todo-check-extra.js(묶음 · 같은 분류 보조창 탭 · 메모)
+  { id: "tdck", noScreen: true, after: "todo", file: "TodoStd.dc.html", m: [2, 2], title: "할 일", tn: "할 일", noun: "할 일", unit: "개",
+    tabs: ["할 일", "보관"], cols: ["분류", "담당", "마감일", "상태", "메모"], date: ["마감일"], sel: ["분류", "담당", "상태"],
+    view: 6, check: { col: "상태", none: "할 일", states: [{ v: "완료", sym: "\u2713", color: "초록" }], memo: "메모", day: "마감일", bulk: { label: "모두 완료", to: "완료" } },
+    rows: [] },   // 예시 줄은 tools/menus/ops/seed.js(체험 데이터)
   { id: "note", noScreen: true, after: "todo", file: "Notebook.dc.html", m: [2, 3], title: "기록장", tn: "제목", noun: "기록", unit: "건",
     // 탭 = 노션 "v3 메뉴 정리 메모"의 기록장 쓰임(공지·인수인계·회의록·수업계획·홍보 …) 중 대표 261210 "공지사항이 필요해 · 인수인계" 먼저. 공지는 피드 맨 위 고정
     // 대표 261211: 기록장 → 운영 기록 · 구분(탭) = 업무 · 시설 · 업무 아래 종류 = 공지 · 인수인계 · 회의록 · '학생' 구분은 빠짐(학생 글은 학생 기록 메모로)
@@ -48,6 +53,7 @@ module.exports = {
   extra: {
     note: { wrap: true, files: ["../menus/ops/note-extra.js"] },
     todo: { wrap: true, files: ["../menus/ops/todo-mirror.js"] },
+    tdck: { wrap: true, files: ["../menus/ops/todo-check-extra.js"] },
     notice: { wrap: true, files: ["../menus/ops/notice-extra.js"] },
     legal: { wrap: true, files: ["../menus/ops/legal-extra.cjs"] },
   },
