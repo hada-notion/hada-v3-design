@@ -11,7 +11,7 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? proces
 const OUT = path.resolve(arg("--out", path.join(os.tmpdir(), "hada-regress-" + path.basename(path.resolve(__dirname, "..")).replace(/[^A-Za-z0-9_.-]/g, "_"))));   /* 기본 보고서 폴더 = 작업 폴더 이름별(wt-v3-<이름> · hada-v3-design-cal) — 여러 세션이 한 폴더를 덮던 것(261213 대표 작업). --out으로 바꿀 수 있음 */
 const ONLY = (arg("--only", "") || "").split(",").filter(Boolean);
 const FAULT = process.argv.includes("--fault"); // 도구 자체 시험: 일부러 오류·넘침을 넣어 잡히는지
-const EDGE = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe"].find((p) => fs.existsSync(p));
+const EDGE = require("./browser-path.cjs").need();   /* 브라우저 찾기 한 곳(browser-path.cjs — HADA_BROWSER · Windows · 리눅스, 261213) */
 const W = 1600, H = 1000, CLICK_MAX = 70, SHOT_MAX = 40;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 fs.mkdirSync(path.join(OUT, "shots"), { recursive: true });

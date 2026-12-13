@@ -4,8 +4,7 @@
 const { execFileSync } = require('child_process');
 const fs = require('fs'), path = require('path');
 const PAGE = path.join(__dirname, '..', 'docs', 'report', 'index.html');
-const BROWSERS = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'];
-const BIN = BROWSERS.find((b) => fs.existsSync(b));
+const BIN = require('./browser-path.cjs').need();   /* 브라우저 찾기 한 곳(browser-path.cjs, 261213) */
 const id = (n) => '00000000-0000-4000-8000-' + n.toString(16).padStart(12, '0');
 // demo.js 만든 차례: 일일 1–16 · 주간 17–21 · 월간 수학 22–27 · 영어 28–30 · 수료 31
 const CASES = [

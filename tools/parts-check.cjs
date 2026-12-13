@@ -19,7 +19,7 @@ const LEARN = has("--learn"), SPECMODE = has("--spec");
 const APPS = (arg("--apps", "lib,cal,stu,attck,dash,sends") || "").split(",").filter(Boolean);
 const DEPTH = +arg("--depth", 1);
 const LIMIT = 1000 * +arg("--limit", 420); // 배우기 한도(초) — 넘으면 거기까지 찾은 것만 적음
-const EDGE = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe"].find((p) => fs.existsSync(p));
+const EDGE = require("./browser-path.cjs").need();   /* 브라우저 찾기 한 곳(browser-path.cjs — HADA_BROWSER · Windows · 리눅스, 261213) */
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -110,7 +110,7 @@ async function startBrowser() {
     return ev(`(async()=>{ for(let i=0;i<100&&!document.getElementById('out');i++) await new Promise(r=>setTimeout(r,100)); try{await document.fonts.ready;}catch(e){} await new Promise(r=>setTimeout(r,700)); { for(let i=0;i<60&&!(document.querySelector('main')&&(document.querySelector('main').textContent||'').length>20);i++) await new Promise(r=>setTimeout(r,150)); } { let L=-1,same=0; for(let i=0;i<40&&same<4;i++){ const n=document.body.innerHTML.length; same=(n===L)?same+1:0; L=n; await new Promise(r=>setTimeout(r,150)); } } ${snapSrc}
       const of=window.fetch; window.fetch=function(u,o){ if(String(u).indexOf(':5195/save')>=0){ window.__cap=o.body; return Promise.resolve({text:async()=>'ok'}); } return of.apply(this,arguments); };
       ${HELPERS} window.__s0=JSON.parse(JSON.stringify(comp.state)); return {ok:!!document.getElementById('out')}; })()`, 30000); };
-  const close = () => { try { ws.close(); br.kill(); srv.close(); } catch (e) { } return ud; };
+  const close = () => { try { ws.close(); require("./browser-path.cjs").killTree(br.pid); srv.close(); } catch (e) { } return ud; };
   return { send, ev, open, close, base };
 }
 

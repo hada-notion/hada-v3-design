@@ -1,7 +1,7 @@
 // node tools/cell-check.cjs [캡처 폴더] — 표 칸 고르기 · 칸에서 수정(대표 261208 "엑셀처럼" 1·2) · 바로 입력 · 붙여넣기 · Delete: 한 번 누름 = 칸 선택, 두 번 누름 = 칸 입력창 → Enter 저장 · Esc 취소 · 못 고치는 칸은 보조창 안내 — 할 일 · 학생
 const fs = require("fs"), path = require("path"), http = require("http"), cp = require("child_process"), os = require("os");
 const ROOT = path.join(__dirname, "..", "docs"), OUT = path.resolve(process.argv[2] || path.join(os.tmpdir(), "cell-check"));
-const EDGE = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe"].find((p) => fs.existsSync(p));
+const EDGE = require("./browser-path.cjs").need();   /* 브라우저 찾기 한 곳(browser-path.cjs — HADA_BROWSER · Windows · 리눅스, 261213) */
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms * 2)); fs.mkdirSync(OUT, { recursive: true });
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json" };
 (async () => {
@@ -101,5 +101,5 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
   ok("보조창이 열린 채 칸 입력창: 칸에 붙음 · 보조창 아래 층", ly.asideOn && ly.dl === 0 && ly.under, JSON.stringify(ly));
   await shot("cell-stu.png");
   ok("콘솔 오류 없음", errs.length === 0, errs.slice(0, 3).join(" / "));
-  ws.close(); br.kill(); srv.close(); const bad = res.filter((x) => !x[1]).length; console.log(`\n${res.length - bad}/${res.length} 통과`); process.exit(bad ? 1 : 0);
+  ws.close(); require("./browser-path.cjs").killTree(br.pid); srv.close(); const bad = res.filter((x) => !x[1]).length; console.log(`\n${res.length - bad}/${res.length} 통과`); process.exit(bad ? 1 : 0);
 })().catch((e) => { console.error(String(e).slice(0, 600)); process.exit(2); });

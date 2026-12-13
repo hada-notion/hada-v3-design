@@ -13,7 +13,7 @@ const T = require("./tmpclean.cjs");
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const ROOT = path.resolve(arg("--docs", path.join(__dirname, "..", "docs")));   // --docs <폴더> = 다른 빌드와 비교할 때(예: 메인 폴더 docs)
 const OUT = path.resolve(arg("--out", path.join(os.tmpdir(), "hada-mobile")));
-const EDGE = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe"].find((p) => fs.existsSync(p));
+const EDGE = require("./browser-path.cjs").need();   /* 브라우저 찾기 한 곳(browser-path.cjs — HADA_BROWSER · Windows · 리눅스, 261213) */
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 if (!fs.existsSync(path.join(ROOT, "index.html"))) { console.error("docs/index.html 없음 — build-app 먼저"); process.exit(1); }
 if (!EDGE) { console.error("Edge/Chrome 없음"); process.exit(1); }

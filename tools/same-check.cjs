@@ -6,7 +6,7 @@ const fs = require("fs"), path = require("path"), http = require("http"), cp = r
 const [mode, file, ...only] = process.argv.slice(2);
 if (!/^(save|cmp)$/.test(mode || "") || !file) { console.log("쓰는 법: node tools/same-check.cjs save|cmp <파일.json> [id ...]"); process.exit(2); }
 const ROOT = path.join(__dirname, "../docs");
-const EDGE = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe", "/usr/bin/google-chrome", "/usr/bin/chromium"].find((p) => fs.existsSync(p));
+const EDGE = require("./browser-path.cjs").need();   /* 브라우저 찾기 한 곳(browser-path.cjs — HADA_BROWSER · Windows · 리눅스, 261213) */
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const IDS = fs.readdirSync(ROOT + "/app").filter((f) => f.endsWith(".html")).map((f) => f.slice(0, -5)).filter((id) => !only.length || only.includes(id)).sort();
 const SIZES = [[1440, 900], [1024, 768]];
@@ -79,7 +79,7 @@ const SIZES = [[1440, 900], [1024, 768]];
     process.stdout.write(".");
   }
   console.log("");
-  ws.close(); br.kill(); srv.close();
+  ws.close(); require("./browser-path.cjs").killTree(br.pid); srv.close();
   if (mode === "save") { fs.writeFileSync(file, JSON.stringify(res)); console.log("떠 둠", Object.keys(res).length, "장면 →", file); process.exit(0); }
   const old = JSON.parse(fs.readFileSync(file, "utf8")); let bad = 0;
   for (const k of Object.keys(old)) {

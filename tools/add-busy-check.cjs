@@ -1,7 +1,7 @@
 // node tools/add-busy-check.cjs [캡처 폴더] — 추가 중 버튼(대표 261208): 새 줄을 열면 [+ X 추가]가 "X 추가 중"으로 막히고, 누르거나 N을 누르면 메뉴 대신 보조창 [저장]이 깜빡이고, 취소하면 돌아옴 — 학생(저장 전 새 줄이 있는 표). 클래스 · 상담 · 할 일은 누르면 바로 줄이 생겨 막지 않음(버튼 그대로인지만 봄)
 const fs = require("fs"), path = require("path"), http = require("http"), cp = require("child_process"), os = require("os");
 const ROOT = path.join(__dirname, "..", "docs"), OUT = path.resolve(process.argv[2] || path.join(os.tmpdir(), "add-busy-check"));
-const EDGE = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe"].find((p) => fs.existsSync(p));
+const EDGE = require("./browser-path.cjs").need();   /* 브라우저 찾기 한 곳(browser-path.cjs — HADA_BROWSER · Windows · 리눅스, 261213) */
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms * 2)); fs.mkdirSync(OUT, { recursive: true });
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json" };
 (async () => {
@@ -39,5 +39,5 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
     ok(scr + ": 취소하면 '+ " + lab + " 추가'로 돌아옴", x === "+ " + lab + " 추가|false", x);
   }
   ok("콘솔 오류 없음", errs.length === 0, errs.slice(0, 3).join(" / "));
-  ws.close(); br.kill(); srv.close(); const bad = res.filter((x) => !x[1]).length; console.log(`\n${res.length - bad}/${res.length} 통과`); process.exit(bad ? 1 : 0);
+  ws.close(); require("./browser-path.cjs").killTree(br.pid); srv.close(); const bad = res.filter((x) => !x[1]).length; console.log(`\n${res.length - bad}/${res.length} 통과`); process.exit(bad ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });

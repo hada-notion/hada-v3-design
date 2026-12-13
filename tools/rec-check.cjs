@@ -2,7 +2,7 @@
 // 체험(demo) 재원생 김서연의 기록 탭: 상담 체크 · 기록 속성 태그 → 메모 · 상담(슬래시 블록 · 마크다운) → 상담 메뉴 피드 · 홈 캘린더에 보임 → 앞날 상담 카드 → 눌러 쓰고 남기면 같은 줄 완료 · 후속 필요 취소 · 375px · 콘솔 오류
 const fs = require("fs"), path = require("path"), http = require("http"), cp = require("child_process"), os = require("os");
 const ROOT = path.join(__dirname, "..", "docs"), OUT = path.resolve(process.argv[2] || path.join(os.tmpdir(), "rec-check"));
-const EDGE = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe"].find((p) => fs.existsSync(p));
+const EDGE = require("./browser-path.cjs").need();   /* 브라우저 찾기 한 곳(browser-path.cjs — HADA_BROWSER · Windows · 리눅스, 261213) */
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms * 2)); fs.mkdirSync(OUT, { recursive: true });
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json" };
 (async () => {
@@ -138,7 +138,7 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
   ok("콘솔 오류 0", errs.length === 0, errs.slice(0, 3).join(" / "));
   fs.writeFileSync(path.join(OUT, "rec-check.json"), JSON.stringify(res, null, 1));
   console.log(res.filter((r) => r[1]).length + "/" + res.length + " 통과 · 캡처 " + OUT);
-  cp.spawnSync("taskkill", ["/pid", String(br.pid), "/T", "/F"]); srv.close();
+  require("./browser-path.cjs").killTree(br.pid); srv.close();
   for (let i = 0; i < 10; i++) { try { fs.rmSync(ud, { recursive: true, force: true }); break; } catch (e) { await new Promise((r) => setTimeout(r, 300)); } }   /* 이 도구가 만든 임시 브라우저 프로필(rec-edge-*)만 지움 — regress와 같게, 브라우저가 파일을 놓을 때까지 잠깐 다시 시도 */
   process.exit(res.every((r) => r[1]) ? 0 : 1);
 })();
