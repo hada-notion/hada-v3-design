@@ -17,6 +17,7 @@
     menuLinks: P.menuLinks || undefined,   /* 다른 메뉴 바로가기(명세 menuLinks) */
     cardOn: P.cardOn || undefined, listOn: P.listOn || undefined, feedOn: P.feedOn || undefined, checkOn: P.checkOn || undefined,   /* 처음 켤 속성(보기별, 상한 안에서 앞에서부터) */
     baseTab: P.baseTab || undefined, baseAlt: P.baseAlt || undefined, baseView: P.baseView != null ? P.baseView : undefined,   /* 시작하기(rs 0) 전용: 첫 탭 이름 · 다른 화면 탭 · 처음 보기 */
+    group: P.group || undefined, noAll: P.noAll || undefined,   /* 처음 묶음 칸 · '전체' 탭 없음(명세 group · noAll — 메뉴 덧붙임 없이 값만) */
     stChips: P.stChips || undefined,   /* 상태 칩(R1): 명세 stChips = {vals, now, view, label} */
     check: P.check ? this.plCheck(P) : undefined,   /* 체크 보기(명세 check = {col, none, states, memo, day, bulk}) — 아래 plCheck가 공용 체크 명세로 바꿈 */
     chartTab: P.dash && !P.dash.mixed ? (P.dash.t || '현황') : undefined, chartFirst: P.dash && !P.dash.mixed ? !!P.dash.first : undefined, dash: P.dash && !P.dash.mixed ? this.dashTable(P.dash, { t: P.title, unit: P.unit, cols: P.cols.map((c) => ({ name: c.name, type: c.type, get: (r) => r[c.key] })), rows: () => this.plData() }) : undefined, strip: P.dash && P.dash.mixed ? Object.assign(this.dashTable(P.dash, { t: P.title, unit: P.unit, cols: P.cols.map((c) => ({ name: c.name, type: c.type, get: (r) => r[c.key] })), rows: () => this.plData() }), { mixed: true }) : (this.plStrip ? this.plStrip() : undefined),   /* mixed: true = 혼합 첫 탭 안 B(카드 격자 위 + 표 아래, 탭 하나) */   /* 명세 dash = 현황 탭(대시보드 구역, first = 맨 앞 첫 화면) — 같은 줄이 원천 self */
@@ -39,7 +40,7 @@
     rowAct: (act, names, LX, D, who, R) => this.plRowAct ? this.plRowAct(act, names, LX, D, who, R) : null,
     cols: P.cols.map(CS),
     xcols: [],
-    list: { pre: '', badge: () => null }
+    list: Object.assign({ pre: '', badge: () => null }, P.list || {})   /* 명세 list 값(val · lm · noIni …)을 그대로 얹음 */
   }; })()); }
   /* 탭별 열 키(총괄 261212 대표 지시): 명세 tabKeys = { 탭: { 열 이름: 칸 키 } } — 그 탭 줄은 원본 화면의 칸 키(c0…)로 읽고 씀(탭마다 같은 키가 다른 열이어도 충돌 없음). 없으면 열 순서 키 그대로 */
   plTC(t) { const P = this.PS(), K = (P.tabKeys || {})[t]; if (!K || !P.tabCols || !P.tabCols[t]) return P.cols; return P.tabCols[t].map((n) => { const c = P.cols.find((x) => x.name === n) || { name: n, key: n, type: 'text' }; return K[n] ? Object.assign({}, c, { key: K[n] }) : c; }); }

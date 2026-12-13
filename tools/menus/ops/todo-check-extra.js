@@ -1,6 +1,6 @@
-  // ── 할 일(체크 판 tdck) 덧붙임 — 일반 표 위에 얹는 것만: 분류로 묶음 · 마감 없는 묶음 · 보조창 '같은 분류' 탭(체크 · 목록). 나머지(체크 · 일괄 · 메모 · 마감일 · 보관 탭)는 명세 todo-check 값 ──
+  // ── 할 일(체크 판 tdck) 덧붙임 — 일반 표 위에 얹는 것만: 마감 없는 묶음 · 보조창 '같은 분류' 탭(체크 · 목록). 나머지(체크 · 일괄 · 메모 · 마감일 · 보관 탭)는 명세 todo-check 값 ──
   plZT() { return [{ tab: '같은 분류', em: (r) => this.tcEm(r) }]; }
-  SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(); s.group = ['분류']; s.noAll = true;
+  SPEC() { if (this._spX) return this._spX; const s = this.SPEC0();
     s.tabs = s.tabs.map((t, i) => Object.assign({}, t, { empty: i ? { how: '끝낸 지 일주일 지난 할 일이 여기로 옵니다', go: [{ tab: '할 일', label: '할 일 보러 가기' }] } : { how: '할 일이 없습니다', go: [] } }));
     return (this._spX = s); }
   tcSet(x, v) { const K = this.rowKey(x), LX = JSON.parse(JSON.stringify(this.state.lx || {})), P = this.PS(), c = P.cols.find((q) => q.name === '상태').key; LX.ed = Object.assign({}, LX.ed || {}); LX.ed[K] = Object.assign({}, LX.ed[K] || {}, { [c]: v }); this.setState({ lx: LX }); }
