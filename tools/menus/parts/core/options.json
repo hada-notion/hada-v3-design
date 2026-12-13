@@ -155,17 +155,6 @@
     "inj": "menus/library/subj-pick.cjs"
    }
   ],
-  "prog": [
-   {
-    "file": "std/lib-seed.js"
-   },
-   {
-    "file": "menus/library/prog-block.js"
-   },
-   {
-    "inj": "menus/library/subj-pick.cjs"
-   }
-  ],
   "routine": [
    {
     "file": "rec-store.js"

@@ -1,14 +1,18 @@
 {
- "note": "Progress 화면 소스 = 값만(제목 · 처음 메뉴 · 비울 자리 · 데이터 블록 부품 목록 이름). 조립기 tools/std/build-std.cjs · 선언 tools/menus/parts/core/options.json",
- "title": "진도 — 표준 페이지",
- "menu": [
-  5,
-  3
- ],
+ "note": "Progress 화면 소스 = 값만(명세 prog · 일반 표 + 단계 칩 + 현황). 덧붙임 = 부품 파일 경로. 조립기 tools/std/build-std.cjs · 선언 tools/menus/parts/core/options.json",
+ "spec": "prog",
+ "title": "@title — 표준 페이지",
+ "menu": "@m",
  "slots": {
   "보조창-위": "none",
   "보조창-아래": "none",
   "표-일괄": "none"
  },
- "domain": "prog"
+ "domain": "plain",
+ "wrap": true,
+ "extras": [
+  "std/lib-seed.js",
+  "menus/library/subj-pick.cjs",
+  "menus/library/prog-extra.js"
+ ]
 }
