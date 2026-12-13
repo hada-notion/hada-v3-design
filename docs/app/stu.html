@@ -2621,8 +2621,8 @@ class Component extends DCLogic {
   // 확정 청구 저장(hada-v3-bill, 수강료 확정이 채움 — 서버 연결 때 = bills) 전체. 저장이 없으면 빈 목록
   billAll() { let o = null; try { o = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-bill')) || 'null'); } catch (e) { o = null; } return o && Array.isArray(o.L) ? o.L.slice() : []; }
   // 미납 = 화면 이름(billStView)이 '미납'인 청구(받은 돈이 모자란 부분 납부 포함 — 확정 그대로). 완납 · 취소는 뺌
-  billUnpaidList(br) { const inBr = br && this.lcBrIs ? this.lcBrIs(br) : null; return this.billAll().filter((b) => this.billStView(b.st) === '미납' && (!inBr || inBr(b.cls))); }   /* br 주면 그 관 몫 = 청구의 클래스(cls)가 속한 관(lesson-count lcBrOf와 같은 규칙 — 클래스에 관 값이 없으면 첫 운영 관) */
-  billUnpaidCount(br) { return this.billUnpaidList(br).length; }
+  billUnpaidList(br, mon) { const inBr = br && this.lcBrIs ? this.lcBrIs(br) : null, mm = mon ? String(mon).replace(/-/g, '.').slice(0, 7) : ''; return this.billAll().filter((b) => this.billStView(b.st) === '미납' && (!inBr || inBr(b.cls)) && (!mm || String(b.mon || '').replace(/-/g, '.').slice(0, 7) === mm)); }   /* mon('2026.12') 주면 그 달 청구만 — 안 주면 거르지 않음(다른 화면 계산 그대로) */   /* br 주면 그 관 몫 = 청구의 클래스(cls)가 속한 관(lesson-count lcBrOf와 같은 규칙 — 클래스에 관 값이 없으면 첫 운영 관) */
+  billUnpaidCount(br, mon) { return this.billUnpaidList(br, mon).length; }
   // 남은 금액 = 청구액 − 받은 돈(0 아래로 안 감). 미납 합계 · 수강료 탭이 같이 씀
   billLeft(b) { return Math.max((Number(b && b.amt) || 0) - (Number(b && b.got) || 0), 0); }
 

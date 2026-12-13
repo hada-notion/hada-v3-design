@@ -14,13 +14,13 @@ module.exports = {
     tabs: ["예정", "완료"], cols: ["클래스", "시간", "강사", "출석 수", "기록"], sel: ["클래스", "강사", "기록"],
     rows: [] },
   { id: "brhome", after: "today", std: true, inj: true, file: "BranchHomeStd.dc.html", m: [1, 3], title: "전체 관", tn: "관 이름", noun: "관", unit: "곳",
-    tabs: ["운영 중", "휴관"], stChips: { vals: ["운영 중", "휴관"], now: ["운영 중"], view: "관 관리", label: "상태" },   /* 전체 관(대표 261213, 기획서 0-전체관): 탭 둘 = 한눈에(대시보드) · 관 관리(운영 중 · 휴관 고르기 + 관 추가) */ cols: ["약칭", "오늘 수업", "재원생", "출결 이상", "미납", "결재 대기", "문의"], sel: ["약칭"],
-    ro: { '오늘 수업': '수업 메뉴의 오늘 수업 수입니다(관별로 센 값).', '재원생': '학생 메뉴의 재원 인원입니다(관별로 센 값).', '출결 이상': '출결 메뉴의 지각 · 결석 · 미체크 수입니다.', '미납': '재무 청구서의 미납 건수입니다.', '결재 대기': '운영 할 일의 결재 대기 건수입니다.', '문의': '학생 신규문의 건수입니다.' }, help: { '약칭': '사이드 위 관 선택에 보이는 짧은 이름입니다.' }, rows: [] },
+    tabs: ["운영 중", "휴관"], stChips: { vals: ["운영 중", "휴관"], now: ["운영 중"], view: "관 관리", label: "상태" },   /* 전체 관(대표 261213, 기획서 0-전체관): 탭 둘 = 한눈에(대시보드) · 관 관리(운영 중 · 휴관 고르기 + 관 추가) */ cols: ["약칭", "오늘 수업", "재원생", "출결 이상", "이번 달 미납", "결재 대기", "이번 달 신규문의", "상담 대기", "이번 달 퇴원"], sel: ["약칭"],
+    ro: { '오늘 수업': '수업 메뉴의 오늘 수업 수입니다(관별로 센 값).', '재원생': '학생 메뉴의 재원 인원입니다(관별로 센 값).', '출결 이상': '출결 메뉴의 지각 · 결석 · 미체크 수입니다.', '이번 달 미납': '재무 청구서 중 이번 달 청구의 미납 건수입니다.', '결재 대기': '휴가 신청의 결재 대기 건수입니다. 관별은 준비 중이라 —로 보이고, 한눈에 탭 요약 숫자에만 모든 관 합이 나옵니다.', '이번 달 신규문의': '학생 신규문의 중 문의일이 이번 달인 인원입니다.', '상담 대기': '상담 기록 중 아직 끝나지 않은 것(예정 · 후속 필요) 건수입니다.', '이번 달 퇴원': '퇴원일이 이번 달인 학생 수입니다(반 이동은 퇴원이 아닙니다).' }, help: { '약칭': '사이드 위 관 선택에 보이는 짧은 이름입니다.' }, rows: [] },
   ],
   gens: [
     { out: "TodayStd", gen: "build-std", args: ["today"], after: "CostStd" },
     { out: "HomeCalStd", gen: "build-std", args: ["std-homecal"], after: "TodayStd" },
     { out: "BranchHomeStd", gen: "build-std", args: ["brhome"], after: "HomeCalStd" },
   ],
-  extra: { brhome: { wrap: true, inj: true, files: ["att-rows.js", "../lesson-count.js", "../menus/home/stu-on.js", "../bill-lib.js", "../leave-lib.js", "../menus/home/branch-extra.js"], src: true }, today: { wrap: true, inj: true, files: ["att-rows.js", "../lesson-vals.js", "../menus/home/today-extra.js"], src: true } },
+  extra: { brhome: { wrap: true, inj: true, files: ["att-rows.js", "../lesson-count.js", "../menus/home/stu-on.js", "../bill-lib.js", "../leave-lib.js", "../menus/students/stu-count.js", "../menus/home/branch-extra.js"], src: true }, today: { wrap: true, inj: true, files: ["att-rows.js", "../lesson-vals.js", "../menus/home/today-extra.js"], src: true } },
 };

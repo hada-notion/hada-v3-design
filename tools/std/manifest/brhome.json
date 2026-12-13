@@ -18,6 +18,7 @@
   "menus/home/stu-on.js",
   "bill-lib.js",
   "leave-lib.js",
+  "menus/students/stu-count.js",
   "menus/home/branch-extra.js"
  ]
 }
