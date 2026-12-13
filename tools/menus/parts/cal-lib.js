@@ -8,7 +8,7 @@
     const on = (d) => ev.filter((e) => dk(e.d0) <= dk(d) && dk(d) <= dk(e.d1 || e.d0)).sort((a, b) => (a.s == null ? -1 : a.s) - (b.s == null ? -1 : b.s));
     const goW = c.go || c.menu ? this.dashGo({ go: c.go || c.menu }) : null, ink = (d) => (d.getDay() === 0 ? '⟦값:빨강-7|글자⟧' : d.getDay() === 6 ? '⟦값:파랑-7.2|글자⟧' : '⟦값:회색-8|글자⟧'), today = (d) => dk(d) === dk(T);
     let cols = [], rows = [], total = 0, lab = false;
-    if (view === '근무표') { const rs = new Date(T.getFullYear(), T.getMonth(), T.getDate() - T.getDay()), R0 = this.calRoster(rs); cols = R0.cols; rows = R0.rows.map((r) => ({ name: r.name, role: r.role, cells: r.cells.map((q) => ({ t: q.t, sub: q.sub, bg: q.bg, ink: q.ink, items: [] })) })); lab = true; total = rows.length; }
+    if (view === '근무표') { const rs = new Date(T.getFullYear(), T.getMonth(), T.getDate() - T.getDay()), R0 = this.calRoster(rs); cols = R0.cols; rows = R0.rows.map((r) => ({ name: r.name, role: r.role, cells: r.cells.map((q) => ({ t: q.t, sub: q.sub, bg: q.bg, ink: q.ink, go: q.go, cur: q.cur, items: [] })) })); lab = true; total = rows.length; }
     else if (view === '월간') { const y = T.getFullYear(), m = T.getMonth(), st = new Date(y, m, 1 - new Date(y, m, 1).getDay()), wk = Math.ceil((new Date(y, m, 1).getDay() + new Date(y, m + 1, 0).getDate()) / 7);
       cols = DW.split('').map((w, i) => ({ t: w, sub: '', bg: '#FAFAF8', ink: i === 0 ? '⟦값:빨강-7|글자⟧' : i === 6 ? '⟦값:파랑-7.2|글자⟧' : '⟦값:회색-8|글자⟧' }));
       rows = Array.from({ length: wk }, (_, r) => ({ name: '', role: '', cells: Array.from({ length: 7 }, (_, i) => { const d = new Date(st.getFullYear(), st.getMonth(), st.getDate() + r * 7 + i), E = d.getMonth() === m ? on(d) : []; total += E.length; return { t: String(d.getDate()), sub: '', bg: today(d) ? '⟦값:파랑-2|글자⟧' : d.getMonth() === m ? '⟦값:회색-1|글자⟧' : '#FAFAF8', ink: d.getMonth() === m ? ink(d) : this.dotPal().회색, items: E.slice(0, 2).map((e) => mkI(e, e.t)).concat(E.length > 2 ? [{ t: '+' + (E.length - 2) + '개 더보기', c: 'transparent', bg: 'transparent', dd: 'none', bd: 'none', pd: '0' }] : []) }; }) })); }
@@ -310,13 +310,15 @@
     const j = (k) => { try { const o = JSON.parse(localStorage.getItem(k) || 'null'); return (o && o.L) || []; } catch (e) { return []; } }, DW = '일월화수목금토', f2 = (n) => (n < 10 ? '0' : '') + n, ymd = (d) => d.getFullYear() + '.' + f2(d.getMonth() + 1) + '.' + f2(d.getDate()), n0 = new Date(), T = ymd(n0);
     const pd = (t) => { const m = /^(\d{4})[.-](\d{1,2})[.-](\d{1,2})/.exec(t || ''); return m ? ymd(new Date(+m[1], +m[2] - 1, +m[3])) : ''; };
     const SHL = (() => { try { return ((JSON.parse(localStorage.getItem('hada-v3-shift') || '{}') || {}).L) || []; } catch (e) { return []; } })();
-    const ST = j('hada-v3-staff').filter((x) => x && x.name && x.status === '재직'), LV = this.calLeaveL().filter((x) => pd(x.s)), days = Array.from({ length: 7 }, (_, i) => new Date(rs.getFullYear(), rs.getMonth(), rs.getDate() + i));
+    const RO = (this.calCfg() || {}).roster || {}, RST = Array.isArray(RO.status) && RO.status.length ? RO.status : ['재직'], LVC = ['#EADFD3', '#6B4A2B'], GO = RO.go && typeof this[RO.go] === 'function' ? RO.go : '';   /* 명세 cal.roster = { status: 읽을 직원 상태 목록(기본 ['재직']), go: 칸을 누르면 부를 엔진 메서드 이름(직원 줄, 날짜) } */
+    const ST = j('hada-v3-staff').filter((x) => x && x.name && RST.includes(x.status)), LV = this.calLeaveL().filter((x) => pd(x.s)), days = Array.from({ length: 7 }, (_, i) => new Date(rs.getFullYear(), rs.getMonth(), rs.getDate() + i));
     const cols = days.map((d) => ({ t: DW[d.getDay()], sub: f2(d.getMonth() + 1) + '.' + f2(d.getDate()), bg: ymd(d) === T ? '⟦값:파랑-2|글자⟧' : '#FAFAF8', ink: d.getDay() === 0 ? '⟦값:빨강-7|글자⟧' : d.getDay() === 6 ? '⟦값:파랑-7.2|글자⟧' : '⟦값:회색-8|글자⟧' }));
-    const rows = ST.map((x) => ({ name: x.name, role: x.role || '', cells: days.map((d) => { const k = ymd(d), lv = LV.find((l) => l.who === x.name && pd(l.s) <= k && k <= (pd(l.e) || pd(l.s)));
-      if (lv) return { t: lv.kind || '휴가', sub: '휴가', bg: '#EADFD3', ink: '#6B4A2B' };
+    const rows = ST.map((x) => ({ name: x.name, role: x.role || '', cells: days.map((d) => ({ d, x })).map((q) => ({ ...q, c: ((d, x) => { const k = ymd(d), lv = LV.find((l) => l.who === x.name && pd(l.s) <= k && k <= (pd(l.e) || pd(l.s)));
+      if (x.status === '휴직') return { t: '휴직', sub: '휴직', bg: LVC[0], ink: LVC[1] };   /* 휴직 직원 = 휴가 칸과 같은 바탕 · 글자 */
+      if (lv) return { t: lv.kind || '휴가', sub: '휴가', bg: LVC[0], ink: LVC[1] };
       const hr = SHL.filter((h) => h && h.who === x.name && h.day === DW[d.getDay()] && (!pd(h.from) || pd(h.from) <= k) && (!pd(h.to) || k <= pd(h.to))).map((h) => ({ s: h.s, e: h.e })).sort((m, n) => String(m.s).localeCompare(String(n.s)));   /* 근무 시각 원본 = 근무일정 줄(hada-v3-shift, 한 요일에 구간 여러 개 가능) */   /* 요일별 근무 시각(hrs)이 있으면 그 요일 값(한 요일에 구간 여러 개 가능) · 없으면 days · s · e 한 벌 */
       if (hr.length) return { t: hr.map((h) => (h.s || '') + (h.e ? '–' + h.e : '')).join(' · '), sub: '근무', bg: '#E4F1E9', ink: '⟦값:초록-6|글자⟧' };
-      return { t: '—', sub: '', bg: 'transparent', ink: this.dotPal().회색 }; }).map((c) => Object.assign(c, { subD: c.sub ? 'block' : 'none' })) }));
+      return { t: '—', sub: '', bg: 'transparent', ink: this.dotPal().회색 }; })(q.d, q.x) })).map((q) => Object.assign(q.c, { subD: q.c.sub ? 'block' : 'none', cur: GO ? 'pointer' : 'default', go: GO ? (ev) => this[GO](q.x, q.d) : () => {} })) }));
     return { cols, rows }; }
   calDbl(e) {   /* 빈 곳 두 번 누르기: 시간 칸 = 그 시각부터 1시간, 날짜 칸 = 그 날 */
     const t = e && e.target; if (!t || !t.closest || this.nvw(this.cfgOf().vw).mode !== 3) return; const cell = t.closest('[data-cal] [data-day]'); if (!cell || t.closest('.cal-ev,button,a,input,[data-calmore]')) return;
@@ -409,6 +411,9 @@
     const L = this.calLeaveL(); const out = [], pd = (t) => { const m = /^(\d{4})[.-](\d{1,2})[.-](\d{1,2})/.exec(t || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
     L.forEach((x) => { const d0 = pd(x.s); if (!d0) return; const d1 = pd(x.e);
       out.push({ t: (x.who || '직원') + (x.kind ? ' ' + x.kind : ' 휴가'), d0, d1: d1 && d1 > d0 ? d1 : null, s: null, e: null, key: x.id, who: x.who || '', scope: {}, imp: false, sb: x.kind || '휴가' }); }); return out; }
+  calSrc_휴직() {   /* 휴직 직원(저장 hada-v3-staff 의 상태 '휴직') — 월간 겹쳐 보기용, 휴가 출처와 같은 꼴 · 기본 꺼짐 */
+    let L = []; try { L = ((JSON.parse(localStorage.getItem('hada-v3-staff') || '{}') || {}).L) || []; } catch (e) { L = []; } const T0 = new Date(), d0 = new Date(T0.getFullYear(), T0.getMonth(), 1), d1 = new Date(T0.getFullYear(), T0.getMonth() + 1, 0);   /* 직원 줄에 휴직 날짜 칸이 없어 이번 달 띠로(날짜 칸이 생기면 여기서 읽음) */
+    return L.filter((x) => x && x.name && x.status === '휴직').map((x) => ({ t: x.name + ' 휴직', d0, d1, s: null, e: null, key: String(x.nid || x.id || x.name), who: x.name, scope: {}, imp: false, sb: '휴직' })); }
   calSrc_문의() {   /* 학생 문의(저장 hada-v3-inq의 신규문의 줄) — 문의일 하루 종일 점 · 상태가 수강 예정이면 제목에 표시 · 담당자 = 마지막 상담 담당 · 학생 = scope · 기본 꺼짐(원본 = 학생 › 신규문의) */
     let L = []; try { const o = JSON.parse(localStorage.getItem('hada-v3-inq') || 'null'); L = (o && o.L) || []; } catch (e) { L = []; } const out = [], pd = (t) => { const m = /^(\d{4})[.-](\d{1,2})[.-](\d{1,2})/.exec(t || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
     L.forEach((x) => { if (!x || !x.name) return; const d0 = pd(x.date); if (!d0) return; out.push({ t: x.name + (x.st === '수강 예정' ? ' 수강 예정' : ' 문의'), d0, d1: null, s: null, e: null, key: x.id, who: x.who || '', scope: { 학생: [x.name] }, imp: false, sb: x.st === '수강 예정' ? '수강 예정' : '문의일' }); }); return out; }

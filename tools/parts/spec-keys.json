@@ -146,6 +146,7 @@
   "merge",
   "move",
   "ov",
+  "roster",
   "top",
   "tray",
   "view",
@@ -166,6 +167,10 @@
   "name",
   "off",
   "top"
+ ],
+ "cal.roster": [
+  "go",
+  "status"
  ],
  "cal.top": [
   "c",
