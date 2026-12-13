@@ -233,6 +233,15 @@
     "file": "menus/finance/finsched-extra.js"
    }
   ],
+  "sendcal": [
+   {
+    "file": "menus/ops/sched-block.js",
+    "wrap": true
+   },
+   {
+    "file": "menus/report/sendcal-extra.js"
+   }
+  ],
   "textbook": [
    {
     "file": "std/lib-seed.js"
