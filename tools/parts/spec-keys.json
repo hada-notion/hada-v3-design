@@ -77,7 +77,11 @@
   "readOnly",
   "nameAv",
   "sumTop",
-  "variant"
+  "variant",
+  "consultWin",
+  "enrollWin",
+  "makeupWin",
+  "sendCheckWin"
  ],
  "addConfirm": [
   "decl",
@@ -505,5 +509,45 @@
   "unit",
   "view",
   "when"
+ ],
+ "consultWin": [
+  "at0",
+  "can",
+  "kd",
+  "nm",
+  "ok",
+  "pend"
+ ],
+ "enrollWin": [
+  "can",
+  "cap",
+  "classes",
+  "mine",
+  "nm",
+  "save",
+  "slots",
+  "today"
+ ],
+ "makeupWin": [
+  "can",
+  "need",
+  "rooms",
+  "save",
+  "slots",
+  "today",
+  "tomorrow"
+ ],
+ "sendCheckWin": [
+  "body",
+  "enabled",
+  "kind",
+  "label",
+  "max",
+  "off",
+  "onSent",
+  "sendOne",
+  "source",
+  "test",
+  "to"
  ]
 }

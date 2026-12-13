@@ -63,5 +63,6 @@
  "C-P54": ["parts/ro-group-lib.js"],
  "C-P55": ["parts/col-aux-lib.js"],
  "C-P56": ["parts/calc-lib.js"],
- "C-P57": ["=부품 tools/menus/parts/variant-lib.js — 매니페스트 variant + 명세 variant 칸(일반 표 화면), 지금 쓰는 화면 없음(메뉴가 명세에 갈래를 더하는 것이 다음)"]
+ "C-P57": ["=부품 tools/parts/variant-lib.js — 명세 `variant` 한 칸 + SPEC() 끝에서 VARIANT.resolve 호출, 지금 쓰는 화면 없음(메뉴가 연결 전)"],
+ "C-P51": ["parts/shared-win-lib.js"]
 }
