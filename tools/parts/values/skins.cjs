@@ -64,7 +64,7 @@ function search(P) {
 }
 function skins() {
   const P = optPal(), V = JSON.parse(fs.readFileSync(path.join(__dirname, "values.json"), "utf8"));
-  const base = { id: "하다", 강조: V.색["파랑-7"], 연한바탕: V.색["파랑-2"], 누름: V.색["파랑-7.2"], 그위글자: V.색["회색-1"] };   /* 기본 = 지금 코드의 하다 색(values.json 이름으로) */
+  const A = V.강조, base = { id: "하다", 강조: A.강조, 연한바탕: A.연한바탕, 누름: A.누름, 그위글자: A.위글자 };   /* 기본 = values.json 강조 묶음(틀 머리 :root에 들어가는 값) */
   base.check = check(base, P);
   return { _설명: "skins.cjs가 만듦 — 손으로 고치지 말 것. 강조 묶음(강조 · 연한바탕 · 누름 · 그위글자) 후보와 검수 결과. 기본 = 하다(지금 코드 값). 옵션 색 = 엔진 OPTPAL0(" + P.length + "색)", 옵션: P, 기본: base, 후보: search(P) };
 }
