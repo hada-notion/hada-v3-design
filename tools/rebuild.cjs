@@ -1,11 +1,12 @@
 // node tools/rebuild.cjs            — 부품을 고친 뒤 화면을 전부 다시 만든다(정해진 순서 한 번에, 대표 261213 "한 명령")
-// node tools/rebuild.cjs --check    — 아무것도 쓰지 않고 같은지만 검사(어긋나면 종료 1)
+// node tools/rebuild.cjs --check    — 아무것도 쓰지 않고 같은지만 검사(어긋나면 종료 1) — 작업 트리 대조(rebuild 뒤 통과)
+// node tools/rebuild.cjs --check --deploy — 배포용: 부품 시트 산출물을 git 인덱스(커밋된 것)와 대조(작업 트리에 만든 것이 아니라 올라가는 것)
 // node tools/rebuild.cjs --where <매니페스트 id>   — 그 화면이 어느 부품에서 몇 줄씩 왔는지(출처 표). id 없이 부르면 id 목록
 // 순서(틀리면 화면이 비거나 검사가 깨짐 — 그래서 이 파일이 한 곳):
 //   ① 주별 캘린더 부품 생성 ② 엔진 조각 안 부품 구역(▼부품:…) 갱신 — 원본 파일 내용을 그대로 복사 ③ assemble --write(조각 + 블록 + 틀 Full → Screens)
 //   ④ 표준 화면 다시 추가(parts-check --std --write) ⑤ 설정 · 매뉴얼 · 대시 생성기 ⑥ 표 구역 복사(table-sync) ⑦ 틀 구역 복사(frame-sync) ⑧ 앱 추가(build-app) ⑨ 보기 산출물(ignored-out → docs/range · editor · parts, 추적 안 함 — merge-in도 병합 뒤 메인 폴더에서 같은 것을 부름)
 //   끝에 같음 검사(assemble · tpl-sync · form-sync · frame-sync · table-sync · 부품 생성기 gen-p* ↔ project/C-P* · 출처 검사)를 한 번 더 돌림.
-//   부품 생성기(gen-p*)는 다시 만들기에서 돌리지 않음(산출물에 손으로 준 높이 · 손 고침이 섞여 있어) — 검사만, 고치는 법은 tools/parts/gen-p-check.cjs 머리
+//   부품 생성기(gen-p*)는 rebuild(인자 없음)가 gen-p-check --all로 돌려 project/C-P*를 채움(높이는 있던 값 유지 · 원본만 커밋하는 가지용, 261213) — 검사 설명은 tools/parts/gen-p-check.cjs 머리
 const fs = require("fs"), path = require("path"), cp = require("child_process");
 const ROOT = path.join(__dirname, ".."), T = (f) => path.join(__dirname, f), argv = process.argv.slice(2);
 const MAN = T("std/manifest"), SC = require("./sync-core.cjs");
@@ -15,7 +16,7 @@ if (argv[0] === "--where") {
   if (!ids.includes(argv[1])) { console.error("없는 매니페스트: " + argv[1] + " (id 목록: node tools/rebuild.cjs --where)"); process.exit(1); }
   process.exit(cp.spawnSync(process.execPath, [T("std/build-std.cjs"), "--origin", argv[1]], { stdio: "inherit", env: Object.assign({}, process.env, { NODE_OPTIONS: ((process.env.NODE_OPTIONS || "") + " --require " + T("parts/values/inject-hook.cjs")).trim() }) }).status || 0);
 }
-const CHECK = argv.includes("--check"); let bad = 0;
+const CHECK = argv.includes("--check"), DEPLOY = CHECK && argv.includes("--deploy"); let bad = 0;
 /* 값 층 2단계: 자식 프로세스가 원본을 읽을 때 한 곳(inject-hook)에서 ⟦값:이름⟧ → 값. 수정 원본을 다시 쓰는 rebuild 자신에는 안 건다 */
 const CENV = Object.assign({}, process.env, { NODE_OPTIONS: ((process.env.NODE_OPTIONS || "") + " --require " + T("parts/values/inject-hook.cjs")).trim() });
 const run = (label, file, args, soft) => { const t0 = Date.now(), r = cp.spawnSync(process.execPath, [T(file)].concat(args || []), { cwd: ROOT, encoding: "utf8", env: CENV }), ok = r.status === 0;
@@ -50,6 +51,7 @@ if (!CHECK) {
   run("설정 생성", "gen-settings.cjs"); run("매뉴얼 생성", "menus/man/gen-manual.cjs"); run("대시 생성", "gen-dash.cjs");
   run("표 구역 복사", "table-sync.cjs"); run("틀 구역 복사", "frame-sync.cjs");
   run("앱 추가", "build-app.cjs");
+  run("부품 시트 산출물(project/C-P*) 만들기", "parts/gen-p-check.cjs", ["--all"]);   /* 원본(생성기)만 커밋하는 가지(261213): 작업 트리에 시트를 채워 같음 검사가 작업 트리 대조로 통과 */
   run("부품 넘겨 보기", "ignored-out.cjs", ["--viewer-only"]);   /* docs/parts/(.gitignore) — 대표가 보는 부품 넘겨 보기 페이지, 5192 /parts/ (261213). range · editor는 build-app이 --no-viewer로 */
 }
 console.log(CHECK ? "— 같음 검사 —" : "— 마무리 검사 —");
@@ -57,7 +59,7 @@ if (CHECK) coreParts(true);
 run("틀 머리 강조 변수 같음", "parts/values/skin-css.cjs", ["--check"], true);
 run("옵션 처음 값 같음", "menus/settings/gen-optd.cjs", ["--check"], true);
 run("엔진 조립 같음", "menus/assemble.cjs", ["--check"], true); run("마크업 부품 같음", "tpl-sync.cjs", ["--check"], true); run("설정 폼 부품 같음", "form-sync.cjs", ["--check"], true);
-run("틀 구역 같음", "frame-sync.cjs", ["--check"], true); run("표 구역 같음", "table-sync.cjs", ["--check"], true); run("뽑은 조각 같음", "extract-same-check.cjs", [], true); run("엔진 이름표", "engine-api-check.cjs", [], true); run("표준 화면 어긋남 0", "parts-check.cjs", ["--std"], true); run("부품 생성기 ↔ 산출물 같음", "parts/gen-p-check.cjs", [], true); run("조립 조각 빠짐 없음", "parts/frag-check.cjs", [], true); run("요약 칸 사본 = 명세", "parts/scrc-check.cjs", [], true);   /* 261213 x: 칸 · 아무도 안 부르는 조각 = 조용히 빠짐 */
+run("틀 구역 같음", "frame-sync.cjs", ["--check"], true); run("표 구역 같음", "table-sync.cjs", ["--check"], true); run("뽑은 조각 같음", "extract-same-check.cjs", [], true); run("엔진 이름표", "engine-api-check.cjs", [], true); run("표준 화면 어긋남 0", "parts-check.cjs", ["--std"], true); run("부품 생성기 ↔ 산출물 같음" + (DEPLOY ? "(git 인덱스 · 배포용)" : ""), "parts/gen-p-check.cjs", DEPLOY ? ["--index"] : [], true); run("조립 조각 빠짐 없음", "parts/frag-check.cjs", [], true); run("요약 칸 사본 = 명세", "parts/scrc-check.cjs", [], true);   /* 261213 x: 칸 · 아무도 안 부르는 조각 = 조용히 빠짐 */
 { const ids = fs.readdirSync(MAN).filter((f) => f.endsWith(".json")).map((f) => f.replace(/\.json$/, "")); let o = 0;
   for (const id of ids) { const r = cp.spawnSync(process.execPath, [T("std/build-std.cjs"), "--origin", id], { encoding: "utf8", env: CENV }); if (r.status) { o++; console.log("  ✗ 출처 검사 실패: " + id); } }
   console.log((o ? "✗ " : "✓ ") + "출처 검사 " + ids.length + "개 " + (o ? o + "개 실패" : "모두 통과")); bad += o; }
