@@ -12,7 +12,6 @@
     s.list = Object.assign({}, s.list, { badge: (r) => (r.paused ? ['쉬기', this.rtC()['쉬기'][0]] : null) });
     const D = s.dash; if (D) { D.kpi.forEach((k) => { if (k.inkN) k.ink = (this.optBy(k.inkN) || {}).ink; }); D.cards.forEach((c) => { if (c.line && c.line.dotN) c.line.dot = (this.optBy(c.line.dotN) || {}).dot; });
       const sc = D.src.self.cols; sc.unshift({ n: '루틴', k: 'text', get: (r) => r.name }); sc.push({ n: '이번 주 다 함', k: 'opt', get: (r) => { const m = String(r.week || '').match(/^(\d+) \/ (\d+)$/); return m && Number(m[2]) > 0 && m[1] === m[2] ? '예' : '아니오'; } }); }
-    s.matrix = this.rtMatrix();
     return (this._spX = s); }
   plZT() { return [{ tab: '학생 체크', em: (r) => this.rtEm(r) }]; }
   plPerm() { return { make: { v: '가능' }, edit: { v: '가능' }, trash: { v: '가능' }, trashKind: 'trash', cascade: [] }; }   /* 원장 보기(서버 routines perm — 강사는 맡은 클래스만, 조교는 읽기만) */
@@ -77,12 +76,3 @@
     return { id: 'rtstu', pk, t: r.cls + ' 이번 주', unit: '명', kinds: ['list'], rows: () => L, key: (x) => x.id, none: '이 클래스에 학생이 없습니다',
       line: (x) => { const ok = x.n >= x.need, C = ok ? this.optClr('초록') : x.n ? this.optClr('주황') : this.optClr('기본'); return { t: x.stu, s: '이번 주 ' + x.n + ' / ' + x.need + '번', b: ok ? '다 함' : x.n ? '하는 중' : '아직', bBg: C[0], bInk: C[1], dot: C[1] }; },
       detail: (x) => [['학생', x.stu], ['이번 주', x.n + ' / ' + x.need + '번'], ['체크하는 곳', '수업 › 수업 일정 · 출결']], perm: { add: false, edit: false } }; }
-  // 교차표(표 › 교차표, 보기 2-2): 줄 = 루틴 × 학생, 칸 = 이번 주 날짜별 체크. 기본 보기는 표 그대로. 켜고 끄면 루틴 저장에 바로(되돌리기 공용)
-  rtMatrix() { const w0 = this.rtWeek0(), T = this.rtToday(), DK = '일월화수목금토', days = [0, 1, 2, 3, 4, 5, 6].map((i) => { const t = new Date(w0 + 'T00:00:00'); t.setDate(t.getDate() + i); const k = this.rtIso(t); return { k, h: DK[t.getDay()] + ' ' + (t.getMonth() + 1) + '/' + t.getDate() }; });
-    return { val: 'check', cols: days, states: [{ v: '1', sym: '✓', c: this.optClr('초록') }], today: (k) => k === T, past: (k) => k < T, bulk: false, hint: '칸을 눌러 체크를 켜고 끕니다 · 오늘 칸은 파랗게 표시됩니다',
-      rows: (R) => { this._rtMx = {}; this.rtL().forEach((y) => { this._rtMx[y.id] = y.checks || []; });
-        return R.filter((r) => !r.paused).reduce((a, r) => a.concat(this.rtStu(r).map((q) => ({ rid: r.id, name: r.name, stu: q.stu, cls: r.cls }))), []); },
-      label: (x) => x.stu + ' · ' + x.name,
-      get: (x, k) => ((this._rtMx && this._rtMx[x.rid]) || []).some((c) => c.stu === x.stu && c.day === k) ? '1' : '',
-      set: (x, k, v) => { const L = this.rtL(), y = L.find((z) => z.id === x.rid); if (!y) return; y.checks = (y.checks || []).filter((c) => !(c.stu === x.stu && c.day === k)); if (v) y.checks.push({ stu: x.stu, day: k });
-        this.rtPut(L, x.stu + ' · ' + x.name + ' ' + k.slice(5).replace('-', '/') + (v ? ' 체크했습니다' : ' 체크를 지웠습니다')); } }; }
