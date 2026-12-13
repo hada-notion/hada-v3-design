@@ -146,7 +146,7 @@
       "x": 12000,
       "y": 3477
     },
-    "Components.dc.html": {
+    "C-P0A-common-parts.dc.html": {
       "h": 3097,
       "is_interactive": true,
       "page": "common-parts",
@@ -191,7 +191,7 @@
       "x": 14000,
       "y": 0
     },
-    "Main.dc.html": {
+    "C-P00-values-parts.dc.html": {
       "h": 1760,
       "is_interactive": true,
       "page": "common-parts",
@@ -218,7 +218,7 @@
       "x": 4000,
       "y": 3477
     },
-    "States.dc.html": {
+    "C-P0B-modal-parts.dc.html": {
       "h": 800,
       "is_interactive": true,
       "page": "common-parts",
@@ -325,7 +325,7 @@
     }
   },
   "order": [
-    "Main.dc.html",
+    "C-P00-values-parts.dc.html",
     "C-S01-login.dc.html",
     "C-S02-academy.dc.html",
     "Full.dc.html",
@@ -334,9 +334,9 @@
     "C-S10-record.dc.html",
     "C-S13-states.dc.html",
     "C-P01-login-parts.dc.html",
-    "Components.dc.html",
+    "C-P0A-common-parts.dc.html",
     "C-P02-academy-parts.dc.html",
-    "States.dc.html",
+    "C-P0B-modal-parts.dc.html",
     "Shell.dc.html",
     "C-P03b-aux-parts.dc.html",
     "FormParts.dc.html",
