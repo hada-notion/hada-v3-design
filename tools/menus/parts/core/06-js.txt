@@ -103,6 +103,7 @@
       if (P.manual) A.push({ t: P.manual.label, d: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5V21h16', pick: () => this.menuGo(P.manual.at) }); }
     return { add: !!e.add, how: e.how || '', go: A }; }
   addAt() { const i = this.SPEC().tabs.findIndex((t) => t.empty && t.empty.add); return i < 0 ? 0 : i; }
+  dataLoading() { return false; }   /* 줄 묶음을 아직 다 못 읽었나 — 모든 보기의 빈 자리가 '불러오는 중…'을 보임(2-2-14). 화면은 출처를 모름: 서버 모드에서만 srv-rows.js가 바꿔 끼움 */
   canAdd(j) { return this.emptyOf(j).add; }
   openAt(m, key) { this.HK().endNew(); try { if (key) sessionStorage.setItem('hada-v3-openreq', String(key)); } catch (e) { } this.setState({ rs: m[0], ss: m[1] }); }   /* 다른 메뉴 줄 열기: 그 메뉴로 가고, 줄 key를 sessionStorage에 두면 받는 메뉴 화면(boardVals 첫머리)이 맞는 줄의 보조창을 엶 */
   menuGo(m) { this.HK().endNew(); this.setState({ rs: m[0], ss: m[1] }); }
