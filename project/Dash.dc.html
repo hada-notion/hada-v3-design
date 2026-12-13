@@ -3073,6 +3073,16 @@ class Component extends DCLogic {
     o.chOn = !!n && kind === 'chart' && !!E.bar; o.bars = o.chOn ? R.map((x) => { const z = E.bar(x); return { t: z.t, s: z.s || '', lab: z.lab, tip: z.t + ' ' + z.lab, w: Math.round(Math.max(0, Math.min(1, z.v || 0)) * 100) + '%', c: z.c || '#8DABE8', pick: open(x) }; }) : [];
     return o;
   }
+  // 기록 목록 공용 부품(대표 261213, 원본 마크업 tools/parts/tpl/rec-list.html · 값 rc): 학생 · 클래스 · 학교 · 직원 개별 페이지 기록 탭이 같이 씀.
+  //   recMake(줄들, 옵션) → rc. 줄 = { id?, who(작성자), at('YYYY-MM-DDTHH:MM' 또는 'YYYY-MM-DD'), kind(종류 글: 상담 · 메모 · 연락…), dot?(상태 뜻 진행·대기·문제·끝 — 있으면 종류 칩 대신 상태 표시), txt(내용), target?(대상 이름: 학생 · 클래스 · 학교 · 직원), pick?(줄 누르기) }
+  //   옵션 = { t:'기록', sub?, kindCol?:옵션 칸 이름(칩 색 = valMake('opt')), limit:5(그 수만큼만, 나머지는 '더 보기'), showAll?, none:'기록이 없습니다', add?:()=>… (없으면 추가 단추 안 보임), addT:'기록 남기기', more?:()=>… (없으면 더 보기 단추 안 보임), head:true }
+  recMake(rows, o) {
+    o = o || {}; const L = (rows || []).slice(), lim = o.showAll ? L.length : (o.limit || 5), vis = L.slice(0, lim), hid = L.length - vis.length, p2 = (n) => String(n).padStart(2, '0');
+    const fmt = (at) => { const m = /^(\d+)-(\d+)-(\d+)(?:T(\d+):(\d+))?/.exec(at || ''); return m ? (+m[2]) + '.' + (+m[3]) + (m[4] ? ' ' + p2(m[4]) + ':' + m[5] : '') : String(at || ''); };
+    const pal = this.avPal ? this.avPal() : [['transparent', 'inherit']], av = (n) => { let h = 0; String(n || '').split('').forEach((c) => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return pal[h % pal.length]; };
+    const rr = vis.map((x, i) => { const A = av(x.who), k = x.dot ? this.valMake('dot', x.kind || '', x.dot) : (x.kind ? (this.valMake('opt', o.kindCol || '기록 종류', x.kind) || this.valMake('chip', x.kind)) : { isG: false, isC: false }); return { id: x.id != null ? x.id : 'r' + i, who: x.who || '', ini: String(x.who || '?').charAt(0), avBg: A[0], avInk: A[1], when: fmt(x.at), k: Object.assign({ isG: false, isC: false }, k), tg: x.target || '', tgOn: !!x.target, txt: x.txt || '', pick: x.pick || (() => {}), cur: x.pick ? 'pointer' : 'default' }; });
+    return { on: true, headOn: o.head !== false, t: o.t || '기록', sub: o.sub != null ? o.sub : L.length + '건', rows: rr, rowsOn: rr.length > 0, emptyOn: !rr.length, empty: o.none || '기록이 없습니다', addOn: !!o.add, add: o.add || (() => {}), addT: o.addT || '기록 남기기', moreOn: hid > 0 && !!o.more, more: o.more || (() => {}), moreT: hid + '건 더 보기' };
+  }
   // ●카드
   // ○표 칸
   // ── 표 칸 · 표 보기 부품 — 표 값(tblVals) · 칸 편집기(ce*) · 범위 선택/채우기(cs*) · 열 폭(col*) · 줄(row*) · 탭(tab*) · 새 줄(nw*) · 사용자 보기(uv*)(대표 261212 블록 조립): 이 파일이 원본, Screens 의 이 구간은 assemble 이 만든 결과 ──
