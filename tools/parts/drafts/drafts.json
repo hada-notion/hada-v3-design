@@ -1,3 +1,18 @@
 [
- { "id": "261213-embed-confirm-test", "이름": "끼워 보기(aside.embed) · 확인창 확장 시험 캡처", "날짜": "2026-12-13", "누가": "2-1-31 embed-confirm", "상태": "시안", "메모": "stu ?srv=0 복사본에 임시 embed 탭(학습 기록) + impact · goMenu 확인창. 캡처 261213-embed-tab.png · 261213-confirm-ext.png. 메뉴 파일 안 건드림" }
+ {
+  "id": "261213-embed-confirm-test",
+  "이름": "끼워 보기(aside.embed) · 확인창 확장 시험 캡처",
+  "날짜": "2026-12-13",
+  "누가": "2-1-31 embed-confirm",
+  "상태": "시안",
+  "메모": "stu ?srv=0 복사본에 임시 embed 탭(학습 기록) + impact · goMenu 확인창. 캡처 261213-embed-tab.png · 261213-confirm-ext.png. 메뉴 파일 안 건드림"
+ },
+ {
+  "id": "261213-em-rel-test",
+  "이름": "보조창 목록 편집 · 관계 · 문서 선언 시험 캡처",
+  "날짜": "2026-12-13",
+  "누가": "2-1-41 aside-em-rel",
+  "상태": "시안",
+  "메모": "일정(cal) 복사본에 임시 embed.edit(준비물) · aside.rel(정보 관련 자료) · aside.doc(기록). 캡처 261213-emrel-rel.png · 261213-emrel-edit.png. 메뉴 파일 안 건드림"
+ }
 ]

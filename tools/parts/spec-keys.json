@@ -70,6 +70,7 @@
  ],
  "aside": [
   "blocks",
+  "doc",
   "em",
   "embed",
   "foot",
@@ -77,6 +78,7 @@
   "label",
   "noPage",
   "page",
+  "rel",
   "tabT",
   "tabs",
   "vals"

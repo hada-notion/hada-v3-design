@@ -43,5 +43,6 @@
  "C-P39": ["=학부모 보고서(docs/report) — 매니페스트 화면 아님"],
  "C-P40": ["parts/opt-lib.js", "parts/val-lib.js"],
  "C-P42": ["menus/settings/opt-extra.cjs"],
- "C-P45": ["parts/aside-lib.js", "parts/confirm-lib.js"]
+ "C-P45": ["parts/aside-lib.js", "parts/confirm-lib.js"],
+ "C-P48": ["parts/aside-lib.js"]
 }
