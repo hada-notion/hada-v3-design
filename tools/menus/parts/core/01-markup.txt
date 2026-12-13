@@ -45,7 +45,7 @@
 .lbc[data-bn="1"] .lbc-cv{display:contents !important}.lbc[data-bn="1"] .lbc-top,.lbc[data-bn="1"] .lbc-li,.lbc[data-bn="1"] .lbc-img{display:none !important}.lbc[data-bn="1"][data-sq="2"] .lbc-tx{padding-top:34px}
 .lbc-li{display:none}
 [data-lst="1"]{grid-template-columns:1fr !important;gap:0 !important;padding-top:0 !important}
-[data-lst="1"] .lbc{flex-direction:row !important;align-items:center;gap:12px !important;height:44px;box-sizing:border-box;padding:0 40px 0 38px !important;border-radius:6px !important}
+[data-lst="1"] .lbc{flex-direction:row !important;align-items:center;gap:12px !important;height:44px;box-sizing:border-box;padding:0 40px 0 24px !important;border-radius:6px !important}   /* 줄 안쪽 여백 24 = 이니셜 칸이 앞 28 · 글자는 64에서 시작(표 글자 시작과 같음, 대표 261213) */
 [data-lst="1"] .lbc-cv{position:static !important;width:28px;height:28px !important;aspect-ratio:auto !important;flex:none !important;padding:0 !important;border-radius:8px !important;justify-content:center;box-shadow:none !important;overflow:hidden !important}
 [data-lst="1"] .lbc-top,[data-lst="1"] .lbc-book{display:none !important}
 .lbc-cv .lbc-bk-t{flex:none}
@@ -60,6 +60,7 @@
 .lbc-cv .lbc-bk-ln~span{flex:none}
 [data-lst="1"] .lbc-li{display:block;font-size:13px;font-weight:700;line-height:1}
 [data-lst="1"] .lbc-cb{top:8px !important}
+[data-lst="1"] .lbc[data-mk="none"]{padding-left:calc(⟦값:간격-24⟧px + ⟦값:간격-24⟧px + ⟦값:간격-16⟧px) !important}[data-lst="1"] .lbc[data-mk="bar"] .lbc-cv{margin-right:calc(⟦값:간격-24⟧px + ⟦값:간격-1⟧px)}
 [data-lst="1"] .lbc [data-mm]{top:8px !important}
 [data-lst="1"] .lbc [role="menu"][data-mm]{top:40px !important}
 [data-lst="1"] .lbc-tx{flex:1;flex-direction:row !important;flex-wrap:wrap;align-content:flex-start;align-items:baseline;gap:8px !important;max-height:20px;overflow:hidden}   /* 폭 기준 속성(대표 261212): 줄이 좁으면 뒤 속성부터 통째로 다음 줄로 밀려 가려짐(개수 상한 대신) */
@@ -72,7 +73,8 @@
 [data-lst="1"] .lbc[data-dpos="l"]::before,[data-lst="1"] .lbc[data-dpos="r"]::before{left:6px;right:6px;width:auto;height:2px}
 [data-lst="1"] .lbc[data-dpos="l"]::before{top:-1px;bottom:auto}
 [data-lst="1"] .lbc[data-dpos="r"]::before{bottom:-1px;top:auto}
-[data-lst="1"] .lbadd{flex-direction:row !important;align-items:center;height:44px;box-sizing:border-box;padding:0 8px 0 38px !important;gap:10px !important}
+[data-cgrid]:not([data-lst="1"]) .lbadd{align-self:stretch;justify-content:center;align-items:center;gap:⟦값:간격-6⟧px !important;min-height:calc(⟦값:간격-12⟧px * 10);box-sizing:border-box;border:⟦값:간격-1⟧px dashed ⟦값:회색-3⟧;border-radius:⟦값:모서리-10⟧px}[data-cgrid]:not([data-lst="1"]) .lbadd>div{border:0 !important;height:auto !important;flex:none}   /* 새 카드 '＋' 칸 = 이웃 카드와 같은 격자 칸 크기 점선 카드 */
+[data-lst="1"] .lbadd{flex-direction:row !important;align-items:center;height:44px;box-sizing:border-box;padding:0 8px 0 24px !important;gap:12px !important}[data-lst="1"] .lbadd>div{aspect-ratio:auto !important;flex:none}
 [data-lst="1"] .lbadd>div{width:28px;height:28px !important;border-radius:8px !important}
 [data-lst="1"] .lbadd>div svg{width:16px;height:16px}
 .lst-pre,.lst-vb,.lst-val,.lst-pct,.lst-bd,.lst-lc{display:none}
