@@ -27,6 +27,15 @@
    "status": "시안",
    "file": "S-261213-color-shift/index.html",
    "note": "대표 색 확인용(병합 길목): 옛 빌드 acbf374 vs value-step3 — 옛/새 견본 23쌍(전체 6,626곳) + 입구 · 재원생 · 운영일정 1440 앞/뒤"
+  },
+  {
+   "id": "S-261213-value-merge-visible",
+   "name": "값 묶음으로 눈에 띄게 바뀌는 색 9가지 - 옛·새 견본 + 화면 앞뒤",
+   "date": "2026-12-13",
+   "by": "값·부품",
+   "status": "시안",
+   "file": "261213-value-merge-visible.html",
+   "note": "ΔE 3 이상으로 바뀌는 9색(원본 395곳) 견본과 stu·dash·set 앞뒤 — 대표 눈 확인용"
   }
  ]
 }
