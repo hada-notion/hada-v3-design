@@ -93,7 +93,10 @@
     { "id": "C-P03a", "name": "틀 부품 - 실제 틀 (손으로 그린 판)", "file": "Shell.dc.html" },
     { "id": "C-P00", "name": "기본 값 - 색·글자·간격 (손으로 그린 판)", "file": "Main.dc.html" },
     { "id": "C-P0A", "name": "공통 부품 - 배지·아이콘·알약·단추 (손으로 그린 판)", "file": "Components.dc.html" },
-    { "id": "C-P0B", "name": "모달·팝오버 부품 - 확인·입력·메뉴·토스트 (손으로 그린 판)", "file": "States.dc.html" }
+    { "id": "C-P0B", "name": "모달·팝오버 부품 - 확인·입력·메뉴·토스트 (손으로 그린 판)", "file": "States.dc.html" },
+    { "id": "C-P03b", "name": "틀 부품 - 헤드·보조창 (손으로 그린 판)", "file": "C-P03b-aux-parts.dc.html" },
+    { "id": "C-P03c", "name": "틀 부품 - 학원 칸·사이드·상단 바 (손으로 그린 판)", "file": "C-P03c-frame-parts.dc.html" },
+    { "id": "C-P03d", "name": "틀 부품 - 채팅 (손으로 그린 판)", "file": "C-P03d-chat-parts.dc.html" }
    ]
   }
  ]
