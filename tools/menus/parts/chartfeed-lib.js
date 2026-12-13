@@ -118,7 +118,7 @@
     out.chVs = G.kinds.length > 1 ? G.kinds.map((k) => ({ label: KN[k], on: k === kind ? 'true' : 'false', bg: k === kind ? '#EFEEEB' : '#FFFFFF', ink: k === kind ? '#1F1E1B' : '#2E2D29', pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); setV({ gk: k }); } })) : [];
     out.chVsOn = out.chVs.length > 0;
     // 설정 팝오버(C-P29 02 + 공용 표 몫 X · Y · 나누기)
-    const sg = (opts, cur, key, x2) => opts.map(([label, x, dis, why]) => ({ label, on: x === cur ? 'true' : 'false', dis: dis ? 'true' : 'false', bg: x === cur ? '#EFEEEB' : '#FFFFFF', ink: dis ? '#B7B5AE' : (x === cur ? '#1F1E1B' : '#2E2D29'), bd: dis ? '#E3E1DC' : '#CFCCC5', cur: dis ? 'default' : 'pointer', tip: why || label, pick: dis ? () => {} : () => setV(Object.assign({ [key]: x }, x2 || {})) }));
+    const sg = (opts, cur, key, x2) => opts.map(([label, x, dis, why]) => ({ label, on: x === cur ? 'true' : 'false', dis: dis ? 'true' : 'false', bg: x === cur ? '#EFEEEB' : '#FFFFFF', ink: dis ? this.dotPal().회색 : (x === cur ? '#1F1E1B' : '#2E2D29'), bd: dis ? '#E3E1DC' : '#CFCCC5', cur: dis ? 'default' : 'pointer', tip: why || label, pick: dis ? () => {} : () => setV(Object.assign({ [key]: x }, x2 || {})) }));
     const popOn = S.chPop === cid || (S.chPop === true && cid === 'v');
     out.chPop = popOn; out.chGearBg = popOn ? '#EFEEEB' : '#FFFFFF';
     out.chPopTop = S.chPopTop && S.chPopTop.cid === cid ? S.chPopTop.v : 52;   /* 설정창 세로 자리: 기본은 톱니 아래(52), 화면 아래로 넘치면 톱니 위로 뒤집거나 위로 밀어 올림(대표 261212 눈검수 걸림) */
@@ -149,7 +149,7 @@
     else if (G.mode === 'one') out.chpSlots = [slot('색', 'o', pi(0, 0), (y) => putC(0, y))];
     else out.chpSlots = [];
     out.chpAddOn = !ser && G.mode === 'size' && SL.length < 6; out.chpAdd = () => { let p = 0; while (p < 9 && SL.slice(0, -1).includes(p)) p++; setV({ gc: SL.slice(0, -1).concat([p, SL[SL.length - 1]]) }); };
-    { const dg = S.chDrag && S.chDrag.cid === cid ? S.chDrag : null, tz = !!(dg && dg.over === 'trash'); out.chpTrashOn = !!dg && G.mode === 'size' && SL.length > 2; out.chpTrashLine = tz ? '#9B2C20' : '#E58C82'; out.chpTrashBg = tz ? '#FBE3DF' : '#FFFFFF'; out.chpTrashTf = tz ? 'scale(1.05)' : 'none'; if (dg) out.chpAddOn = false; }
+    { const dg = S.chDrag && S.chDrag.cid === cid ? S.chDrag : null, tz = !!(dg && dg.over === 'trash'); out.chpTrashOn = !!dg && G.mode === 'size' && SL.length > 2; out.chpTrashLine = tz ? '#9B2C20' : this.dotPal().빨강; out.chpTrashBg = tz ? '#FBE3DF' : '#FFFFFF'; out.chpTrashTf = tz ? 'scale(1.05)' : 'none'; if (dg) out.chpAddOn = false; }
     out.chpLab = sg([['기본', 0], ['없음', 1], ['모두', 2]], G.lab, 'gv');
     out.chpReset = G.fix || CD.custom ? () => { const F = this.cfgOf(), dc = Object.assign({}, F.vw.dc || {}); delete dc[cid]; this.setState({ chSel: null }); this.setCfg({ vw: Object.assign({}, F.vw, { dc }) }); }
       : () => { const F = this.cfgOf(), w = Object.assign({}, F.vw); ['gx', 'gy', 'gs', 'gk', 'gu', 'ga', 'gm', 'gc', 'gsd', 'gv', 'gh'].forEach((k) => { delete w[k]; }); this.setState({ chSel: null }); this.setCfg({ vw: w }); };
