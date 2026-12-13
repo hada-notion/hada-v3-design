@@ -18,6 +18,13 @@ module.exports = {
   (() => { const M = require("./opt-meta.cjs"); return { id: "optlist", std: true, file: "OptStd.dc.html", m: [11, 4], title: "옵션", tn: "옵션 이름", noun: "옵션", unit: "개", tabs: M.CTABS, cols: ["값 개수", "값", "쓰이는 곳", "값 관리", "사용"], num: ["값 개수"], sel: ["사용"],
     ro: { "값 개수": "값 목록에서 세는 수입니다", "값": "줄을 누르면 값을 고칩니다", "쓰이는 곳": "정해진 연결입니다", "값 관리": "값을 어떻게 바꾸는지입니다", "사용": "값이 하나라도 사용 중이면 사용, 전부 사용 안 함이면 사용 안 함입니다" },
     rows: M.NAMES.map((n) => [n, M.CAT[n], String(M.OPT.rowsBy[n].length), "", M.USED[n] || "", M.SRV[n] || "이 화면에만 저장", "사용"]).concat(M.LNAMES.map((n) => [n, M.CAT[n], "0", "", M.LINKED[n].used, M.LINKED[n].srv, "사용"])) }; })(),
+  // 설정 › 연동(대표 261213 손글 블록 integ-block.js를 명세로 옮김): 줄 = 연동 종류(정해져 있음), 탭 = 미입력 · 시험 실패 · 입력됨. 줄 · 키 입력 · 시험 · 삭제 · 보조창 = integ-extra.cjs(값 = integ-how.json)
+  { id: "integ", std: true, file: "IntegStd.dc.html", m: [11, 6], title: "연동", tn: "연동", noun: "연동", unit: "개",
+    tabs: ["미입력", "시험 실패", "입력됨"], cols: ["상태", "키", "마지막 시험", "오류", "등록일시", "쓰는 곳"], sel: ["상태"],
+    icon: { "성격": "고정", "모양": "link" }, view: 0,
+    dateDecl: { "마지막 시험": { kind: "datetime", pair: "single", src: "fixed", note: "서버 integrations.tested_at — 시험을 돌린 시각(읽기)" }, "등록일시": { kind: "datetime", pair: "single", src: "fixed", note: "서버 integrations.set_at — 키를 등록한 시각(읽기)" } },
+    ro: { "상태": "키를 입력하면 바뀝니다", "마지막 시험": "시험을 돌린 시각입니다", "오류": "시험 실패 때 오류 문구입니다", "등록일시": "키를 등록한 시각입니다", "쓰는 곳": "정해진 연결입니다" },
+    rows: [] },
   // 설정 › 메뉴(대표 261211 "메뉴 구성 보기 · 표시 설정"): 사이드 메뉴 한 줄씩, 탭 = 표시 중 · 숨김. 줄은 정해진 구성에서 만들어짐(tools/std/menu-extra.cjs)
   { id: "menu", std: true, file: "MenuStd.dc.html", m: [11, 3], title: "메뉴", tn: "메뉴", noun: "메뉴", unit: "개",
     tabs: ["표시 중", "숨김"], cols: ["메인 메뉴", "순서", "메모"], num: ["순서"], sel: ["메인 메뉴"],
@@ -55,5 +62,5 @@ module.exports = {
     { out: "PermStd", gen: "build-std", args: ["perm"] },
     { out: "DbmStd", gen: "build-std", args: ["dbm"] },
   ],
-  extra: { optlist: { wrap: true, files: ["../menus/settings/opt-extra.cjs"] }, menu: { files: ["../menus/settings/menu-extra.cjs"] }, notif: { files: ["../srv-rows.js", "../menus/settings/me-extra.cjs", "../menus/settings/notif-extra.cjs"] }, trash: { files: ["../srv-rows.js", "../menus/settings/me-extra.cjs", "../menus/settings/trash-extra.cjs"] }, perm: { wrap: true, files: ["../srv-rows.js", "../menus/settings/me-extra.cjs", "../menus/settings/perm-extra.cjs"] }, dbm: { files: ["../menus/settings/dbm-extra.cjs"] } },
+  extra: { integ: { wrap: true, files: ["../rec-store.js", "../menus/settings/integ-extra.cjs"] }, optlist: { wrap: true, files: ["../menus/settings/opt-extra.cjs"] }, menu: { files: ["../menus/settings/menu-extra.cjs"] }, notif: { files: ["../srv-rows.js", "../menus/settings/me-extra.cjs", "../menus/settings/notif-extra.cjs"] }, trash: { files: ["../srv-rows.js", "../menus/settings/me-extra.cjs", "../menus/settings/trash-extra.cjs"] }, perm: { wrap: true, files: ["../srv-rows.js", "../menus/settings/me-extra.cjs", "../menus/settings/perm-extra.cjs"] }, dbm: { files: ["../menus/settings/dbm-extra.cjs"] } },
 };
