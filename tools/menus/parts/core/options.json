@@ -62,23 +62,6 @@
   "tpl": "  SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(); s.period = {json}; return (this._spX = s); }"
  },
  "domains": {
-  "att": [
-   {
-    "file": "menus/lesson/att-block.js"
-   },
-   {
-    "file": "std/att-rows.js"
-   },
-   {
-    "nl": 1
-   },
-   {
-    "inj": "att-inj.cjs"
-   },
-   {
-    "nl": 1
-   }
-  ],
   "class": [
    {
     "file": "srv-rows.js"
