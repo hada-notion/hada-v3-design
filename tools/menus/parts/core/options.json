@@ -179,26 +179,6 @@
     "file": "menus/ops/sched-block.js"
    }
   ],
-  "school": [
-   {
-    "file": "srv-rows.js"
-   },
-   {
-    "nl": 1
-   },
-   {
-    "file": "rec-store.js"
-   },
-   {
-    "file": "std/lib-seed.js"
-   },
-   {
-    "file": "menus/school/school-data.js"
-   },
-   {
-    "file": "menus/school/school-block.js"
-   }
-  ],
   "todo": [
    {
     "file": "menus/ops/todo-block.js"
