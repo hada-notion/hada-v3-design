@@ -44,5 +44,6 @@
  "C-P40": ["parts/opt-lib.js", "parts/val-lib.js"],
  "C-P42": ["menus/settings/opt-extra.cjs"],
  "C-P49": ["parts/bulk-lib.js", "../parts/xlsx-lib.js"],
+ "C-P50": ["parts/find-add-lib.js"],
  "C-P51": ["parts/shared-win-lib.js"]
 }

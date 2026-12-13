@@ -33,6 +33,7 @@
   "extra",
   "feed",
   "feedOn",
+  "findAdd",
   "group",
   "hooks",
   "icon",
@@ -104,6 +105,21 @@
   "sample",
   "title",
   "tplName",
+  "unit"
+ ],
+ "findAdd": [
+  "add",
+  "assign",
+  "have",
+  "id",
+  "impact",
+  "key",
+  "line",
+  "noun",
+  "pick",
+  "search",
+  "src",
+  "title",
   "unit"
  ],
  "cal": [
