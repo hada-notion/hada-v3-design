@@ -353,7 +353,7 @@
     return { modes: [mk('table', '표'), mk('card', '카드 격자'), mk('detail', '상세 카드')], isCard, isTable, isDetail, titleD: isDetail ? 'none' : 'flex', headOn: !!on.head, pageDisp: on.page ? 'block' : 'none', pageText: '1 / ' + pages,
       pw: isDetail ? 520 : 760, ph: isDetail ? 735 : 537, paperName: isDetail ? 'A4 세로' : 'A4 가로', paperNote: isDetail ? '상세 카드는 한 ' + this.SPEC().unit + '에 한 장' : '표·카드 격자는 가로', paperLabel: (isDetail ? 'A4 세로 · ' : 'A4 가로 · ') + pages + '쪽' + (pages > 1 ? ' (첫 쪽 미리보기)' : ''),
       title: this.SPEC().noun + ' 목록', sub: chk.length ? who : who + ' · ' + TN + (nf ? ' · 필터 ' + nf + '개' : '') + (so ? ' · 정렬: ' + so : ''),
-      cols: cols.map((id) => (id === -1 ? '1.3fr' : '1fr')).join(' '), ws: many ? 'normal' : 'nowrap', heads: cols.map((id) => ({ t: lab(id) })), trs: P1.map((r) => ({ cells: cols.map((id) => ({ t: id === -1 ? (r.name || this.nwPh()) : this.attrText(r, AT[id]) })) })),
+      cols: cols.map((id) => (id === -1 ? '1.3fr' : '1fr')).join(' '), ws: many ? 'normal' : 'nowrap', heads: cols.map((id) => ({ t: lab(id) })), trs: P1.map((r) => ({ cells: cols.map((id) => ({ t: id === -1 ? (r.name || this.nwPh()) : this.attrShow(r, AT[id]) })) })),
       cards: P1.map((r) => { const g = this.coverOf(r); return { name: r.name || this.nwPh(), ini: r.name ? Array.from(r.name)[0] : '새', bg: on.cover ? g[0] : '#FFFFFF', bd: on.cover ? '0' : '1px solid #CFCCC5', ink: on.cover ? g[1] : '#6B6962', aBg: on.cover ? g[1] : '#9A978F', top: this.cardT(r, cTop), lines: on.lines ? visA.map((a) => ({ t: this.cardT(r, a) })).filter((l) => l.t).slice(0, 2) : [] }; }),
       dIni: d.name ? Array.from(d.name)[0] : '-', dName: d.name || this.nwPh(), dSub: (PR.sub ? PR.sub(d) : [d.status]).filter(Boolean).join(' · '), dBg: dg[0], dInk: dg[1], cardSecs: secs,
       summary: isDetail ? who + '을 한 ' + this.SPEC().unit + '에 한 장씩 상세 카드로 인쇄합니다.' : (chk.length ? who + '만 인쇄합니다.' : '지금 보이는 ' + this.SPEC().noun + ' ' + T.length + this.SPEC().unit + '을 모두 인쇄합니다.'),
@@ -404,7 +404,7 @@
     rows.forEach((r) => {
       let c = 0;
       if (id === -1) c = K(r.name, 14) * 1.05 + ((this.nmIcOn() || (this.PS ? this.PS().id : this.SPEC().id) === 'staff' || this.clsCol(this.SPEC().tn)) ? 28 : 0);   /* 이름 앞 로고·아바타·클래스 점 자리까지(잘리지 않게, 대표 261211) */
-      else { const t = this.attrText(r, AT[id]); c = K(t, 14) + (id === 1 ? 16 : (id === 4 ? 14 : 0)) + (t && this.staffCol(AT[id]) ? 28 : 0) + (t && this.clsCol(AT[id]) ? 18 : 0); if (t && this.stuColQ(AT[id])) { const mt = this.stuMeta(t); if (mt) c += 6 + K(mt, 12); }   /* 학생 칸 = 학교 · 학년까지 넣은 폭이 하한(대표 261211) */ const cb = (this.COLS()[id] || {}).btn, B = cb ? cb(r) : null; if (B) c += K(B.t, 12) + 40; }   /* 단추 칸 = 단추 글 + 안쪽 여백까지(잘리지 않게) */
+      else { const t = this.attrShow(r, AT[id]); c = K(t, 14) + (id === 1 ? 16 : (id === 4 ? 14 : 0)) + (t && this.staffCol(AT[id]) ? 28 : 0) + (t && this.clsCol(AT[id]) ? 18 : 0); if (t && this.stuColQ(AT[id])) { const mt = this.stuMeta(t); if (mt) c += 6 + K(mt, 12); }   /* 학생 칸 = 학교 · 학년까지 넣은 폭이 하한(대표 261211) */ const cb = (this.COLS()[id] || {}).btn, B = cb ? cb(r) : null; if (B) c += K(B.t, 12) + 40; }   /* 단추 칸 = 단추 글 + 안쪽 여백까지(잘리지 않게) */
       if (c > w) w = c;
     });
     return Math.max(80, Math.min(520, Math.ceil(w + 36)));

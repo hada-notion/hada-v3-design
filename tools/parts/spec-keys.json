@@ -47,6 +47,7 @@
   "noBulk",
   "noMenu",
   "noun",
+  "numUnit",
   "orderCol",
   "overview",
   "period",
@@ -165,7 +166,8 @@
   "tgText",
   "picker",
   "toHex",
-  "fromHex"
+  "fromHex",
+  "numUnit"
  ],
  "condChips[]": [
   "id",
