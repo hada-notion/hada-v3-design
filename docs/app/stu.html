@@ -5326,6 +5326,7 @@ class Component extends DCLogic {
   csKey(e) {
     const S = this.state, c = S.cs; if (!c || (S.ce && !S.ce.ghost) || !e) return false; const K = e.key;
     if (S.prOpen || S.mm || S.fm || S.am) return false;
+    { const vm = (this.cfgOf().vw || {}).mode ?? 0; if (vm !== 0 && vm !== 7) return false; }   /* 칸 커서 키는 표(0)·교차표(7)만 — 카드·목록 등으로 바꾼 뒤에도 남은 cs가 ↑↓를 먹지 않게(줄 이동은 공용 _kd) */
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && /^[dDrR]$/.test(K)) return this.csFillKey(e);
     if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && ((this.cfgOf().vw || {}).mode ?? 0) === 0) { const sv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[K]; if (sv) { if (e.preventDefault) e.preventDefault(); this.csExtend(sv[0], sv[1]); return true; } }
     const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[K];
