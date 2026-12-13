@@ -72,7 +72,8 @@
   "unit",
   "view",
   "xcols",
-  "note"
+  "note",
+  "rowsFrom"
  ],
  "addConfirm": [
   "decl",
@@ -428,5 +429,14 @@
   "ph",
   "deny",
   "msg"
+ ],
+ "rowsFrom": [
+  "days",
+  "extra",
+  "from",
+  "join",
+  "key",
+  "row",
+  "sort"
  ]
 }
