@@ -128,7 +128,7 @@
       "x": 24000,
       "y": 0
     },
-    "CalParts.dc.html": {
+    "C-P05-calendar-parts.dc.html": {
       "h": 1500,
       "is_interactive": true,
       "page": "common-parts",
@@ -155,7 +155,7 @@
       "x": 1360,
       "y": 0
     },
-    "FeedParts.dc.html": {
+    "C-P06-feed-parts.dc.html": {
       "h": 2047,
       "is_interactive": true,
       "page": "common-parts",
@@ -245,7 +245,7 @@
       "x": 6000,
       "y": 9547
     },
-    "WorkParts1.dc.html": {
+    "C-P09-dash-parts.dc.html": {
       "h": 5101,
       "is_interactive": true,
       "page": "common-parts",
@@ -342,11 +342,11 @@
     "C-P04a-form-parts.dc.html",
     "C-P04b-tools-parts.dc.html",
     "C-P04c-table-parts.dc.html",
-    "CalParts.dc.html",
-    "FeedParts.dc.html",
+    "C-P05-calendar-parts.dc.html",
+    "C-P06-feed-parts.dc.html",
     "CardParts.dc.html",
     "C-P08-gallery-parts.dc.html",
-    "WorkParts1.dc.html",
+    "C-P09-dash-parts.dc.html",
     "C-P10-record-parts.dc.html",
     "C-P11-editor-parts.dc.html",
     "C-P12-print-parts.dc.html",
