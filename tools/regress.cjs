@@ -299,6 +299,28 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
     results.push({ id: "emb", rs: "-", ss: "-", title: "개별 페이지 끼움", tabs: [], clicks: 0, pops: {}, ms: Date.now() - ts, issues: ei });
     process.stdout.write(`emb [-,-] 개별 페이지 끼움 — 문제 ${ei.length} (${Math.round((Date.now() - ts) / 1000)}s)\n`);
   }
+  // 머리 접힘(7차, 261214): 화면 크기 셋(기본 · 작게 · 세로 모니터)마다 대표 화면(표 · 캘린더 · 카드 · 피드)에서 — 본문 안 스크롤 칸을 아래로 내리면 머리가 접히고(제목 줄 사라짐, 머리 높이 44) 맨 위로 올리면 펼쳐지는지(134). 데이터와 무관하게 하려고 본문 안에 긴 스크롤 칸을 하나 끼워 시험(틀 약속: 본문 안 아무 스크롤 칸). 시험 브라우저는 동작 줄이기라 움직임 없이 바로 바뀜
+  if (!ONLY.length || ONLY.includes("fold")) {
+    const ts = Date.now(), fi = []; const bad = (w, d) => fi.push({ kind: "머리 접힘", where: w, detail: d, rep: null });
+    await front();
+    const SZ = [["기본", 1600, 1000], ["작게", 1280, 720], ["세로 모니터", 1080, 1920]], PG = [["표", "stu"], ["캘린더", "cal"], ["카드", "todaystd"], ["피드", "notestd"]];
+    for (const [zn, zw, zh] of SZ) {
+      await send("Emulation.setDeviceMetricsOverride", { width: zw, height: zh, deviceScaleFactor: 1, mobile: false });
+      for (const [kn, id] of PG) {
+        await open({ id }); await sleep(500);
+        const r = await evalv(`(async () => { const sl = (ms) => new Promise((r) => setTimeout(r, ms)); const rt = document.querySelector('[data-root]'), h = document.querySelector('[data-pghead]'), m = document.querySelector('[data-pgmain]'); if (!rt || !h || !m) return { bad: '틀 없음' };
+          const hh = () => Math.round(h.getBoundingClientRect().height), st = () => rt.dataset.hfold;
+          const box = document.createElement('div'); box.setAttribute('data-foldtest', '1'); box.style.cssText = 'flex:1 1 0;min-height:0;overflow:auto'; const inner = document.createElement('div'); inner.style.height = '4000px'; box.appendChild(inner); m.appendChild(box);
+          await sl(200); const o = { h0: hh(), f0: st() }; box.scrollTop = 300; await sl(400); o.h1 = hh(); o.f1 = st(); const ttl = h.firstElementChild, tv = getComputedStyle(ttl).visibility; o.tv = tv; if (!document.contains(box)) { document.querySelector('[data-pgmain]').appendChild(box); await sl(100); box.scrollTop = 300; await sl(200); } /* 접히며 본문이 다시 그려져 끼운 칸이 빠지면 다시 끼움 */ box.scrollTop = 0; await sl(400); o.h2 = hh(); o.f2 = st(); box.remove(); return o; })()`, 20000);
+        const w = zn + " · " + kn + "(" + id + ")";
+        if (!r || r.__fail || r.bad) bad(w, (r && (r.__fail || r.bad)) || "읽지 못함");
+        else { if (r.f0 !== "0" || r.h0 !== 134) bad(w, "처음 머리가 134 펼침이 아님: " + r.h0 + "/" + r.f0); if (r.f1 !== "1" || r.h1 !== 44) bad(w, "스크롤 300인데 머리가 44로 안 접힘: " + r.h1 + "/" + r.f1); if (r.tv !== "hidden") bad(w, "접힌 제목 줄이 안 숨겨짐(" + r.tv + ")"); if (r.f2 !== "0" || r.h2 !== 134) bad(w, "맨 위로 올렸는데 134로 안 펼쳐짐: " + r.h2 + "/" + r.f2); }
+      }
+    }
+    await send("Emulation.clearDeviceMetricsOverride");
+    results.push({ id: "fold", rs: "-", ss: "-", title: "머리 접힘", tabs: [], clicks: 0, pops: {}, ms: Date.now() - ts, issues: fi });
+    process.stdout.write(`fold [-,-] 머리 접힘 — 문제 ${fi.length} (${Math.round((Date.now() - ts) / 1000)}s)\n`);
+  }
   // 보조창 줄 높이: 모든 화면에서 가장 많은 높이를 기준으로, 다른 줄은 "줄 높이"
   const hc = {}; results.forEach((r) => (r.rows || []).forEach((x) => { hc[x.h] = (hc[x.h] || 0) + 1; }));
   const ROWH = +(Object.entries(hc).sort((a, b) => b[1] - a[1])[0] || [44])[0];
