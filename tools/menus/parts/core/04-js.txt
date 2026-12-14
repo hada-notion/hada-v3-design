@@ -39,8 +39,8 @@
   optKey(col, v) { if (col === '사람') return '사람|' + v; return (this.SPEC().tn || '') + '|' + col + '|' + v; }   /* '사람' = 사람 칩 색(담당자 · 강사 · 작성자 …) — 화면과 상관없이 한 사람 한 색(대표 261212) */
   statusBadgeCol() { return (this.COLS().find((c) => c.badge) || {}).name || ''; }   /* 상태 배지 열 이름(⋯ 색 편집이 붙는 열) */
   statusChip(v) { const bc = this.statusBadgeCol(); if (bc && this.SPEC().stDot && this.valStu) { const D = this.valStu(v); if (D) return D; } if (!bc) return ['#EFEEEB', '#4A4842']; const stc = this.stC()[v]; return this.optCur(bc, v) || (stc ? [stc + '1F', stc] : ['#EFEEEB', '#4A4842']); }
-  optChip(col, v, orig) {   /* 옵션 색 하나로(261211) · 261212 대표 '어떤 옵션이든 즉시 색 편집': ⋯ 메뉴로 고른 색(hada-v3-optc)이 먼저 → 데이터 색(hada-v3-opt 색 칸 · 연동 줄) → 열 명세 색 → 회색 */
-    const k = this.optCS()[this.optKey(col, v)]; if (k !== undefined) { const p = this.OPTPAL().find((x) => x[0] === k); if (p) return [p[2], p[3]]; } const d = this.optChipOf ? this.optChipOf(col, v) : null; if (d) return d; return orig || ['#EFEEEB', '#4A4842']; }
+  optChip(col, v, orig) {   /* 칩 색(대표 261214 · 속성 모듈 propChipOf): 상태 칸 = 고정색(명세 색 그대로, ⋯ 색 편집 무시) · 선택 칸 = 사용자가 고른 색(⋯ 색 창 hada-v3-optc → 설정 › 옵션에서 처음 값과 다르게 바꾼 색), 고르지 않으면 회색 */
+    return this.propChipOf(col, v, orig); }
   /* 옵션 색 창 = 바깥 아무 곳 누르거나 Esc면 고르지 않고 닫힘(대표 261211) */
   optMArm() { if (this._optMArm || typeof document === 'undefined') return; this._optMArm = true; const off = (e) => { if (!this.state.optM) return; if (e.type === 'keydown') { if (e.key !== 'Escape') return; e.preventDefault(); e.stopPropagation(); this.setState({ optM: null }); return; } const t = e.composedPath ? e.composedPath()[0] : e.target; if (t && t.closest && (t.closest('[data-optmenu]') || t.closest('[data-optm]'))) return; this.setState({ optM: null }); }; document.addEventListener('pointerdown', off, true); document.addEventListener('keydown', off, true); }
   /* 선택 목록 창(공용, 대표 261211): 옵션 줄 = 옵션 칩 M(24 · 모서리 6 · 12/600 · OPTPAL 색) + 현재 값 ✓ + (색을 바꿀 수 있으면) ⋯ → 공용 '색' 창(data-optmenu).

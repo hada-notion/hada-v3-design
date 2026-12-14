@@ -13,7 +13,7 @@ const TPL = rd("tools/parts/tpl/feed-view.html"), MK = rd("tools/menus/parts/cor
 if (TPL.includes("⟦값:")) throw new Error("값 이름표가 안 풀림 — 이름이 values.json에 없음: " + (TPL.match(/⟦값:[^⟧]*⟧/) || [""])[0]);
 
 // ---- 앱 규칙 · 팔레트 · 예시 이름 찾기 ----
-const CSS = MK.split("\n").filter((l) => /^\.fd-|^@container \(max-width:900px\)\{\.fd-/.test(l)).map((l) => l.replace(/\s*\/\*.*$/, "")).join("\n");
+const CSS = MK.split("\n").filter((l) => /^\.fd-|^@container \(max-width:[^)]*\)\{\.fd-/.test(l)).map((l) => l.replace(/\s*\/\*.*$/, "")).join("\n");
 if (!/\.fd-box\{/.test(CSS) || !/\.fd-cm\{/.test(CSS)) throw new Error("앱 .fd-* 규칙을 못 찾음(core/01-markup.txt)");
 const BOXW = +CSS.match(/\.fd-box\{max-width:(\d+)px/)[1];   // 피드 상자 폭 = 앱 규칙에서
 const PAL = eval(J04.match(/OPTPAL0\(\) \{ return (\[\[.*?\]\]); \}/)[1]);   // [키, 이름, 바탕, 글자, 이름, 점]

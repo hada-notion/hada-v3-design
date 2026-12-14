@@ -12,7 +12,7 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const rd = (n) => fs.readFileSync(path.join(T, n + ".html"), "utf8").replace(/⟦값:([^⟧]+)⟧/g, (m, k) => C(k));   // 값 이름표는 그릴 때 값으로
 const FEED = rd("feed-view"), CN = rd("chart-note"), CC = rd("card-chart"), FR = rd("card-frame"), ED = rd("card-edit"), NU = rd("card-num"), RO = rd("card-rows");
 const CNL = CN.split("\n"), CN_NOTE = CNL[0], CN_SEC = CNL[1], CN_OPEN = CNL.slice(2).join("\n");   // 한 줄씩: 안내 상자 · 섹션 글 · 차트 바깥 틀 열기(아래 카드 틀이 이어지고 끝에서 닫음)
-const CSS = fs.readFileSync(path.join(root, "tools/menus/parts/core/01-markup.txt"), "utf8").split("\n").filter((l) => /^(\.fd-|@container \(max-width:900px\)\{\.fd-|\.chb\{|\.chb:hover::after|\.chh:hover|\.chdg)/.test(l)).join("\n");
+const CSS = fs.readFileSync(path.join(root, "tools/menus/parts/core/01-markup.txt"), "utf8").split("\n").filter((l) => /^(\.fd-|@container \(max-width:[^)]*\)\{\.fd-|\.chb\{|\.chb:hover::after|\.chh:hover|\.chdg)/.test(l)).join("\n");
 const HADADOC = fs.readFileSync(path.join(root, "tools/editor/hada-doc.js"), "utf8").replace(/<\/script/gi, "<\\/script");
 const TPLS = { "feed-view": FEED, "chart-note": CN, "card-chart": CC };
 
