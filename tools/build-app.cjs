@@ -70,7 +70,9 @@ const LOC = ["stab", "tab", "dtab", "sTab", "mTab", "per", "pm", "view", "a", "d
 const SYNC =["wide", "suser", "side", "chat", "chatAuto", "ctab", "openId", "added", "draft", "cs", "rres", "rexp", "resolved"];
 fs.mkdirSync(DOCS + "app", { recursive: true });
 // 움직임 층(팝오버·서랍·목록·눌림·화면 바꿈 등) — 원본 tools/motion.js, 화면마다·입구에 같이 넣음
-const MOTION = "<script>" + fs.readFileSync(path.join(__dirname, "role.js"), "utf8") + "</script><script>" + fs.readFileSync(path.join(__dirname, "branch.js"), "utf8") + "</script><script>" + fs.readFileSync(path.join(__dirname, "parts", "values", "skin-lib.js"), "utf8") + "</script><script>" + fs.readFileSync(path.join(__dirname, "page-route.js"), "utf8") + "</script><script>" + fs.readFileSync(path.join(__dirname, "motion.js"), "utf8") + "</script>";   // 역할 한 곳(tools/role.js)도 같은 길로 화면마다 · 입구에
+const ROLE_JS = "<script>" + fs.readFileSync(path.join(__dirname, "role.js"), "utf8") + "</script>";   // 역할 글은 화면 글보다 먼저 실림(첫 그림에 hadaRole 있게). 화면은 ROLE_JS + child + MOTION_REST, 입구는 MOTION(= ROLE_JS + MOTION_REST) — 한 화면에 role.js 한 번
+const MOTION_REST = "<script>" + fs.readFileSync(path.join(__dirname, "branch.js"), "utf8") + "</script><script>" + fs.readFileSync(path.join(__dirname, "parts", "values", "skin-lib.js"), "utf8") + "</script><script>" + fs.readFileSync(path.join(__dirname, "page-route.js"), "utf8") + "</script><script>" + fs.readFileSync(path.join(__dirname, "motion.js"), "utf8") + "</script>";
+const MOTION = ROLE_JS + MOTION_REST;   // 역할 한 곳(tools/role.js)도 같은 길로 화면마다 · 입구에
 let helm = "";
 // 앱 덧붙임(화면 원본에 없고 frameInit 앞에 넣는 메서드 — 학생 = 기록 저장 · 서버 줄 · 출결 줄): 한 곳 tools/app-inject.cjs(화면 파일 이름이 열쇠), slots-check도 같은 것을 넣고 돌림
 const APPINJ = require("./app-inject.cjs");
@@ -279,7 +281,7 @@ draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
 </script>`;
   if (!html.includes("data-roletog")) console.warn("강사로 보기 스위치 없음(틀 Full.dc.html 사이드 아래 roleTogOn 자리):", id);   /* 스위치는 틀에 있음 — 앱은 roleTogOn 값만 켬(대표 261213 직접그린 23) */
   html = html.replace(/<head[^>]*>/, (m) => m + DATA_RESET + ZOOM_JS);
-  html = html.replace("</head>", css + "</head>").replace(/<\/body>\s*<\/html>\s*$/, () => child + MOTION + "</body></html>");
+  html = html.replace("</head>", css + "</head>").replace(/<\/body>\s*<\/html>\s*$/, () => ROLE_JS + child + MOTION_REST + "</body></html>");
   html = html.replace(/<title>[^<]*<\/title>/, "<title>하다 학원관리 v3 · " + id + "</title>");
   // 공용 편집기를 쓰는 화면(<hada-doc> — 학생 보조창 기록 탭 등)은 부품 글을 머리에 넣음(261209 대표 "진행시켜" — 기록 탭에 편집기)
   if (html.includes("<hada-doc")) html = html.replace("</head>", () => "<script>" + fs.readFileSync(path.join(__dirname, "editor", "hada-doc.js"), "utf8") + "</script></head>");
