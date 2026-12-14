@@ -254,8 +254,29 @@ const c10 = card("10", "월 선택기 (hada-month) — 달만 고르는 칸", "�
     "화면 아래가 모자라면 위로 뒤집히고, 옆이 잘리면 안쪽으로 밀어 넣음(날짜 입력창과 같음). 이벤트 month-change · month-done(enter · cancel · blur).",
   ]), true);
 
+// ── 01~03 = 앱에서 그대로 뜬 조각(tools/parts/p19/p19-*.html, 대표 261214 "실제 화면 그대로"): 학생(재원생) 보조창 · 표 칸의 날짜 입력창 <hada-range> + 달력. 뜨는 법 = tools/parts/p19-capture.cjs. 옛 손그림 01~03(연도 · 월 목록이 있는 팝오버)은 부품 보기 '이전' 탭.
+const css19 = new Map();
+const S19 = (n) => {
+  const h = L.fs.readFileSync(require("path").join(__dirname, "p19", "p19-" + n + ".html"), "utf8");
+  return `<div class="p19" style="display:contents">` + h.replace(/ style="([^"]*)"/g, (m, s2) => { if (!css19.has(s2)) css19.set(s2, "q19-" + css19.size.toString(36)); return ` class="${css19.get(s2)}"`; }) + `</div>`;
+};
+const pair19 = (a, b) => `<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start">${a}${b}</div>`;
+const r01 = card("01", "날짜 입력창 + 달력 — 실제 화면", "날짜를 받는 모든 칸(학생 보조창 생년월일 · 표 칸 등). 앱 코드 tools/range/hada-range.js(<hada-range>).",
+  "칸에 날짜를 치면 되고(숫자만 쳐도 점이 붙음), 칸 아래에 달력이 보조로 열림. 달력 머리는 가운데 'YYYY년 M월' + 양옆 화살표(연도 · 월 목록은 없음), 고른 날은 파란 동그라미, 앞뒤 달 날은 흐림. 달력은 화면 아래가 모자라면 위로 뒤집힘.",
+  well([
+    st("보조창 칸 — 누르면 입력 모드(글자 전체 골라짐)로 달력이 열림", pair19(S19("single-row"), S19("single-pop"))),
+    st("표 칸 — 같은 입력창이 칸 안에 맞게", pair19(S19("cell-row"), S19("cell-pop"))),
+    st("쓰는 중 — 없는 날(2월 31일)은 달력이 따라가지 않음", S19("typed-row")),
+  ].join(""), true) + ul([
+    "앱이 지금 그리는 모습 그대로(예시 학생). 없는 날을 쳐서 Enter하면 받지 않고 원래 날짜로 돌아감.",
+    "표 칸 · 보조창 · 새 줄 폼은 모두 같은 입력창 — 한 곳에서 고치면 모두 바뀜(09 · 값 표).",
+  ]), true);
+const r02 = card("03", "앱에 없음 — 옛 설계에 있던 것", "이 장을 앱 화면으로 바꾸며 뺀 그림.",
+  "옛 손그림 설계에만 있고 지금 앱에는 없는 것. 앱이 기준이라 다시 그리지 않음(옛 장은 부품 보기 '이전' 탭).",
+  well(`<div style="font-size:14px;line-height:1.8;color:#47453F">· 달력 머리의 '2026년 12월 ▾' 눌러 연도 목록 → 월 목록으로 가는 고르기(앱은 화살표로 한 달씩 · 칸에 직접 입력)<br>· 날짜 칸 옆 달력 아이콘 단추로 열기(앱은 칸을 누르면 바로 열림)<br>· 04 이후(기간 · 화면 머리 날짜 이동 · 오류 · 키 · 쓰는 곳)는 이번에 앱 화면과 줄 단위로 대조하지 않음 — 그대로 둠</div>`, true), true);
+
 const T = require("./sheet-tail.cjs");
-const tl = T.tail({ id: "C-P19", no: ["11", "12"], title: "<hada-range> · <hada-month> 속성 · 값 · 사건",
+const tl = T.tail({ id: "C-P19", no: ["09", "10"], title: "<hada-range> · <hada-month> 속성 · 값 · 사건",
   sources: ["tools/range/hada-range.js — 날짜 · 시각 · 기간 입력창 <hada-range>(날짜 팝오버 포함)", "tools/range/hada-month.js — 월 선택기 <hada-month>", "tools/menus/parts/field-lib.js — 입력칸 블록(앱 칸에 꽂는 쪽)"],
   check: [{ file: "tools/range/hada-range.js" }, { file: "tools/range/hada-month.js" }],
   note: "01~08 그림은 팝오버 모양 설명이고 받는 값은 09 · 10의 두 웹 부품이 정함. 값 이름 · 속성은 위 두 파일 머리 설명 그대로.",
@@ -273,5 +294,8 @@ const tl = T.tail({ id: "C-P19", no: ["11", "12"], title: "<hada-range> · <hada
     ["month-change · month-done", "사건", "e.detail.value", "값이 바뀔 때 · 끝났을 때(detail.kind = enter | cancel | blur)"],
   ] });
 
-L.fs.writeFileSync(process.argv[2], page("C-P19 · 날짜 고르기 팝오버", "C-P19 · 날짜 고르기 팝오버 — 한 날짜 · 연도/월 · 기간 · 날짜 이동", "날짜를 받는 모든 칸과 화면 머리 날짜 이동이 함께 쓰는 공용 팝오버(C-P14 06 생년월일 달력에서 뗌). 날짜 칸 색 규칙은 CalParts, 입력칸은 C-P04a, 선은 C-P17, 팝오버 층 z-index 100. 예시 데이터만 사용(기준일 2026.12.08).", [c01, c02, c03, c04, c09, c10, c05, c06, c07, c08, tl].join("\n"), process.argv[3] || 3200));
+let out19 = page("C-P19 · 날짜 고르기 팝오버", "C-P19 · 날짜 고르기 팝오버 — 한 날짜 · 연도/월 · 기간 · 날짜 이동", "날짜를 받는 모든 칸과 화면 머리 날짜 이동이 함께 쓰는 공용 팝오버(C-P14 06 생년월일 달력에서 뗌). 날짜 칸 색 규칙은 CalParts, 입력칸은 C-P04a, 선은 C-P17, 팝오버 층 z-index 100. 예시 데이터만 사용(기준일 2026.12.08).", [r01, r02, c04, c09, c10, c05, c06, c07, c08, tl].join("\n"), process.argv[3] || 3200);
+const RESET19 = ":where(.p19) :where(button,input,select,textarea){border:0;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;text-transform:inherit;text-indent:inherit;word-spacing:inherit;text-shadow:inherit;white-space:nowrap}";
+out19 = out19.replace("</style>\n</helmet>", RESET19 + "\n" + [...css19].map(([s2, c]) => `.${c}{${s2.replace(/&quot;/g, '"').replace(/&amp;/g, "&")}}`).join("\n") + "\n</style>\n</helmet>");
+L.fs.writeFileSync(process.argv[2], out19);
 console.log("ok");

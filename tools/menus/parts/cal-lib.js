@@ -535,4 +535,8 @@
     };
     return o;
   }
+  // ── 캘린더 좁은 꼴(대표 261214 · 보조창 = 개별 페이지의 축소형, 모양은 부품 하나): 새 그림을 만들지 않고 끼움 보기(card-lib embedVals 'cal')의 작은 달을 그대로 씀 — 달 = 작은 달 + 일정 있는 날 점 + 고른 날 목록 · 주 = 고른 날이 든 한 주(요일 7칸) + 고른 날 목록.
+  //   calNarrowMonth(o) · calNarrowWeek(o) = 끼움 선언 E를 돌려줌(o = { id, t, unit, rows(), key(x), date(x), end?(x), dot?(x), line(x), none, base? }) — 보조창 · 대시 카드가 this.embedVals(E, c)로 값을 만들고 같은 마크업(aside-embed)으로 그림. 도구 단추 없음 · 박스 없음(간소).
+  calNarrowMonth(o) { return Object.assign({ kinds: ['cal'], kind: 'cal', calMode: 'month' }, o); }
+  calNarrowWeek(o) { return Object.assign({ kinds: ['cal'], kind: 'cal', calMode: 'week' }, o); }
   // ●캘린더
