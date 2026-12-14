@@ -3,7 +3,7 @@
   // 관은 새 학생일 때만 고름(옮기기는 서버가 따로). 기록 · 수강 탭은 여기서 다루지 않음.
   // 서버에 없는 칸(성별 · 주소 · 형제/자매 · 문의 경로 · 희망 시작일)은 서버 모드 보조창에서 숨김.
   srvSlice() { return '학생목록'; }
-  srvWatch() { return /^(students|guardians|guardian_contacts|student_)/; }   // 실시간: 이 표들이 바뀌면 목록을 다시 읽음
+  srvWatch() { return /^(students|guardians|guardian_contacts|student_|enrollments)/; }   // 실시간: 이 표들이 바뀌면 목록을 다시 읽음
   // 서버 줄 → 학생 표 줄. ex = [성별, 생년월일, 학생 연락처, 보호자 연락처, 우선 연락, 문의일, 문의 경로, 희망 시작일, 주소, 형제/자매]
   srvStu(x) {
     const C = x.cells || {}, T = (k) => this.srvT(C[k]), ds = (k) => { const y = this.srvYmd(T(k)); return y ? y.replace(/-/g, '/') : ''; }, h = C['보류'] ? C['보류'].v : false;
@@ -237,6 +237,7 @@
   static {
     this.srvWrap({
       srvLoad(o) { return o.call(this).then((r) => (r && r.ok ? this.stuRegAtLoad().then(() => r) : r)); },
+      stuInqCloseSave(o, r, on, why) { return this.srvEdits(this.srvInqCloseJobs(r, on, why), r.name + ' · 문의를 종료했습니다'); },
       stuData0(o) { const M = this.state.srvRegAt || {}; return o.call(this).map((r) => (r && r.sid != null ? Object.assign(r, { regAt: M[String(r.sid)] || '' }) : r)); },
     });
   }
