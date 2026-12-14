@@ -137,7 +137,7 @@
       LX.hold = LX.hold || {}; (R || []).forEach((r) => { if (!(r.enr || []).length) LX.hold[this.rowKey(r)] = act === 'hold'; });
       return who + (act === 'hold' ? ' · 등록 보류로 이동했습니다' : ' · 신규문의로 되돌렸습니다'); },
     rowMenu: (r, go) => { const k = this.stuStKind(r.status), me = this.stuCanMake(), pick = (f) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ mm: null }); f(); }; if (!me) return [];
-      return [].concat((r.status === '신규문의' || r.status === '등록 보류') && !(r.cl && r.cl.on) ? [{ label: '문의 종료', sub: '', d: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM15 9l-6 6M9 9l6 6', pick: pick(() => this.stuCloseOpen(r)) }] : []); },   /* 줄 ⋯ = 상담 잡기 · 문의 종료(공용 창, 대표 261214 조립-01) — 등록 보류는 문의 탭 토글이 맡아 ⋯에 안 둠 */
+      return []; },   /* 줄 ⋯ 의 상담 잡기 · 문의 종료는 공용 줄 동작(stuActions cn-plan · inq-close)이 이미 넣음 — 여기서 또 넣으면 같은 항목이 두 번(검수 261214) */
     // 열: 이름 · 종류 · 값(get: 줄 r, 덧붙은 값 e = extra) · 저장 열쇠(key, 없으면 표에서 못 고침)
     extra: (r) => r.ex || this.stuEx(r.name),
     cover: (r) => this.gradeC()[r.grade],   // 카드 표지 색 = 학년 색

@@ -50,6 +50,7 @@
   "noAll",
   "noBulk",
   "noMenu",
+  "narrow",
   "noun",
   "numUnit",
   "orderCol",
@@ -437,6 +438,7 @@
  "tabs[]": [
   "color",
   "cols",
+  "dash",
   "empty",
   "label",
   "last",
