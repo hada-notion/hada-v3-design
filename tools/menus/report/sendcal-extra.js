@@ -9,7 +9,7 @@
       { id: '발송통신문', name: '통신문 보낼 차례', c: this.optClr('노랑'), go: '가정통신문', menu: [8, 1] },
       { id: '발송계획', name: '학습계획 보낼 차례', c: this.optClr('갈색'), go: '월별 학습계획', menu: [8, 0] },
       { id: '발송수료', name: '수료 보낼 차례', c: this.optClr('보라'), go: '수료보고서', menu: [8, 3] },
-      { id: '발송기록', name: '보낸 기록', c: this.optClr('초록'), go: '발송 기록', menu: [8, 4] }];
+      { id: '발송기록', name: '보낸 기록', c: this.optClr('초록'), rowC: true, go: '발송 기록', menu: [8, 4] }];
   }
   /* 보낼 차례 줄 하나(하루 종일 · 읽기만) */
   scLine(t, d0, key, sb, who) { return { t, d0, d1: null, s: null, e: null, key: key || '', who: who || '', scope: {}, imp: false, sb }; }
