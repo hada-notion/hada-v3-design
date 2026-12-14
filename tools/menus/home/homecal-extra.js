@@ -23,5 +23,8 @@
     s.perm = { make: { v: '불가', why, go }, edit: { v: '불가', why, go }, trash: { v: '불가', why, go }, trashKind: 'none' };
     s.add = Object.assign({}, s.add, { no: why }); s.addTip = ''; s.mvText = '';
     s.cal = Object.assign({}, s.cal, { move: false, view: 2, views: ['월간', '주간'], top: { name: '운영일정', c: this.optClr('파랑').concat(this.dotPal()['파랑-분류']) }, merge: this.hcMerge() });
+    s.cols = (s.cols || []).concat([   /* 학생 칸 2(서버 판 84 통합캘린더 줄 `student` = 학생 id · 학생에 매인 줄만 — 표에서는 숨김 · 개별 페이지 일정 탭이 이 학생 id로 거름, 이 화면은 칸과 원천 calStuLines까지) */
+      { name: '학생', hide: true, type: 'msel', key: 'stuNames', ph: '학생 이름 목록', opts: () => this.calStuOpts(), get: (r) => (r && r.stuNames) || [] },   /* 표시용 이름 목록 — 거르기 '이다' = 목록 안에 그 이름이 있으면 맞음 */
+      { name: '학생id', hide: true, type: 'text', key: 'student', get: (r) => (r && r.student) || '' }]);
     s.manual = null; s.rowMenu = () => []; s.rowAct = () => {};
     return (this._spH = s); }
