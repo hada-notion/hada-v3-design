@@ -355,7 +355,7 @@ html,body{height:100%;margin:0;overflow:hidden}
 .g-hero.g-photo .g-hi,.g-hero.g-photo .g-h1,.g-hero.g-photo .g-foot,.g-hero.g-photo .g-stat{text-shadow:0 1px 3px rgba(0,0,0,0.35) /*직접 그림(대표 허락)*/}
 .g-hero.g-photo .g-logo svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,0.35)) /*직접 그림(대표 허락)*/}
 ${TOAST_CSS}
-.g-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,28,70,0.9) 0%,rgba(20,34,84,0.6) 30%,rgba(24,40,96,0.12) 55%,rgba(24,40,96,0) 100%)}
+.g-shade{position:absolute;inset:0;background:⟦값:그늘-사진⟧}
 .g-hero.g-photo::after{display:none}
 .g-hero.g-photo>*:not(.g-ph):not(.g-shade):not(.g-phbtn){position:relative}
 .g-bot{display:flex;align-items:center;justify-content:space-between;gap:⟦값:간격-묶음⟧px}
