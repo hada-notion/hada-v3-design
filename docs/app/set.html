@@ -415,6 +415,7 @@ class Component extends DCLogic {
     this.state = Object.assign({ wide: true, rf: 0 }, { side: true, aside: true, none: true, chat: false, row: 0, ctab: 0, pres: false, openId: null, draft: '', added: {}, cs: 'ok', rres: {}, rexp: {}, selMsg: null, replyTo: null, showRes: false, menu: false }, { open: false, adding: false, cur: 0, tbDraft: "", extra: [] }, this.state);
     if (this.state.rs == null) this.state.rs = rs;
     if (this.state.ss == null) this.state.ss = ss;
+    if (typeof window !== 'undefined') setTimeout(() => { try { if (this.brStatPublish) this.brStatPublish(); } catch (e) {} }, 1500);   /* 입구 관 고르기 숫자(val-lib brStatPublish) */
   }
 
   frameVals(sel) {
@@ -440,7 +441,7 @@ class Component extends DCLogic {
   // 틀↔화면 약속(하나뿐, 대표 261208 "연결의 모듈화"): 화면은 그리기 값에 v.page 하나만 적고 틀은 v.page만 읽는다.
   //   v.page = { title, icon, count, aside: { on, label, close }, chat: { row } } — 비운 칸은 틀 기본값(메뉴 이름 · 메뉴 아이콘 · 알약 없음 · 보조창 닫힘 · 채팅은 메뉴 스레드)
   //   v.page.refs = [{ id, name, sub }] (선택) — 이 화면 줄 목록. 틀이 'hada-v3-refs'에 모아 채팅·피드 '@' 정보 가리킴 후보로 씀(규칙 '댓글·멘션 대상')
-  //   보조창 폭은 틀이 정하고(380, 340–760) 화면은 열림만 알린다. 채팅 '이 화면'은 chat.row(보조창에 연 줄 이름)로 줄 스레드가 됨
+  //   보조창 폭은 틀이 정하고(기본 · 최소 · 최대 = 값 이름 보조창-폭-*) 화면은 열림만 알린다. 채팅 '이 화면'은 chat.row(보조창에 연 줄 이름)로 줄 스레드가 됨
   frPage(v) { const f = this.frShellVals(), p = (v && v.page) || {}, a = p.aside || {}, c = p.chat || {};
     return { title: p.title || f.titleText || '', icon: p.icon || f.titleIcon, count: p.count == null ? '' : String(p.count),
       aside: { on: !!a.on, label: a.label || '보조창', close: a.close || (() => {}) }, chat: { row: c.row || null }, help: p.help && p.help.t ? { t: String(p.help.t), man: p.help.man ? String(p.help.man) : '' } : null, refs: Array.isArray(p.refs) ? p.refs : null, sub: p.sub && p.sub.value ? { label: String(p.sub.label || ""), value: String(p.sub.value) } : null }; }
@@ -852,17 +853,20 @@ class Component extends DCLogic {
     const ck = k === 'check', mn = k === 'money', mu = k === 'multi', yes = (t) => t === '1' || t === 'true' || t === 'on';
     const picked = mu ? val.split(',').filter((t) => t !== '') : [];
     const MU = mu ? O.map((x) => ({ t: x.t, on: picked.includes(x.v), tog: (e) => { if (e && e.preventDefault) e.preventDefault(); if (e && e.stopPropagation) e.stopPropagation(); const nx = picked.includes(x.v) ? picked.filter((t) => t !== x.v) : picked.concat([x.v]); o.set(q.id, O.map((y) => y.v).filter((v) => nx.includes(v)).join(',')); } })) : [];
+    const lk = q.link || (q.col && this.propLinkKind ? this.propLinkKind(((this.COLS && this.COLS()) || []).find((c) => c && c.name === q.col) || { name: q.col }) : '');   /* 연결 종류(학생 · 클래스 · 직원 · 학교 · 관 …) = 입력칸 선언 link 또는 칸 이름 */
+    const OF = lk ? O.map((x) => { const p = this.propLink(lk, x.v); return p && x.t === x.v ? { v: x.v, t: p.name + (p.tail ? ' ' + p.tail : '') } : x; }) : O;   /* 고르기 칸 옵션 글 = 전체 꼴(이름 + 꼬리, 글만 되는 자리) */
     const chp = k === 'chip' || k === 'rel', chV = chp ? val.split(',').map((t) => t.trim()).filter((t) => t !== '') : [], chO = chp ? (O.length ? O : (q.suggest || []).map((t) => ({ v: String(t), t: String(t) }))) : [], chAll = chO.concat(chV.filter((v) => !chO.some((x) => x.v === v)).map((v) => ({ v, t: v })));
     const chPut = (nx) => o.set(q.id, chAll.map((y) => y.v).concat(nx.filter((v) => !chAll.some((y) => y.v === v))).filter((v) => nx.includes(v)).join(','));
     const chCss = (this.optChipCss ? this.optChipCss('M') : 'display:inline-flex;align-items:center;box-sizing:border-box;height:24px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:600;line-height:1;white-space:nowrap;') + 'border:0;font-family:inherit;cursor:pointer;';
     const CH = chAll.map((x) => { const on = chV.includes(x.v), cc = on ? ((q.col && this.optChip) ? this.optChip(q.col, x.v, ['#E8EDF8', '#2349A3']) : ['#E8EDF8', '#2349A3']) : ['#FFFFFF', '#6B6962'];
-      return { t: x.t, on, css: chCss + 'background:' + cc[0] + ';color:' + cc[1] + ';box-shadow:' + (on ? 'none' : 'inset 0 0 0 1px #CFCCC5') + ';', tog: (e) => { if (e && e.preventDefault) e.preventDefault(); if (e && e.stopPropagation) e.stopPropagation(); chPut(on ? chV.filter((v) => v !== x.v) : (q.one ? [x.v] : chV.concat([x.v]))); } }; });
+      const pl = lk ? this.propLink(lk, x.v) : null, pre = pl && pl.pre;   /* 속성 모듈 전체 꼴(propLink): 앞 장식(점 · 머리글자) + 이름 + 꼬리 — 칩 높이 · 모양은 그대로, 넘치면 자름 */
+      return { t: pl ? pl.name : x.t, preOn: !!pre, preT: pre && pre.t !== 'dot' ? (pre.txt || '') : '', preCss: pre ? (pre.t === 'dot' ? 'display:inline-block;width:8px;height:8px;flex:none;margin-right:4px;border-radius:999px;background:' + (pre.c || '#9A978F') : 'display:inline-flex;align-items:center;justify-content:center;flex:none;width:16px;height:16px;margin-right:4px;border-radius:' + (pre.t === 'badge' ? '4px' : '999px') + ';background:var(--강조-연한바탕, #E8EDF8);color:var(--강조, #2F4FA8);font-size:10px;font-weight:600') : '', tlOn: !!(pl && pl.tail), tl: pl ? pl.tail : '', on, css: chCss + 'overflow:hidden;max-width:100%;background:' + cc[0] + ';color:' + cc[1] + ';box-shadow:' + (on ? 'none' : 'inset 0 0 0 1px #CFCCC5') + ';', tog: (e) => { if (e && e.preventDefault) e.preventDefault(); if (e && e.stopPropagation) e.stopPropagation(); chPut(on ? chV.filter((v) => v !== x.v) : (q.one ? [x.v] : chV.concat([x.v]))); } }; });
     const sc = k === 'secret', shown = sc && (o.vals || {})[q.id + '~show'] === '1';   /* secret = 인증키 같은 가려 쓰는 칸: 기본 점으로 가림 · [보이기] · [붙여넣기] 단추(값은 다른 칸과 같이 ok(vals)로 넘어옴, 저장은 부르는 쪽 몫) */
     return { secOn: sc, showT: shown ? '가리기' : '보이기', showTog: (e) => { if (e && e.preventDefault) e.preventDefault(); o.set(q.id + '~show', shown ? '' : '1'); },
       paste: (e) => { if (e && e.preventDefault) e.preventDefault(); const nc = typeof navigator !== 'undefined' && navigator.clipboard; if (nc && nc.readText) nc.readText().then((s) => o.set(q.id, String(s || '').trim())).catch(() => {}); },
       label: q.label + (q.req ? ' *' : ''), selOn: sel, longOn: lg, inOn: !sel && !lg && !ck && !mu && !chp,
       chOn: chp, ch: CH, chAddOn: chp && !!q.add, chAddPh: q.addPh || '직접 입력 후 Enter', chAddKey: (e) => { if (!e || e.key !== 'Enter') return; e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); if (e.isComposing) return;   /* Enter는 칩 넣기만 — 창의 Enter(다음 · 등록)로 새지 않게 */ const t = String(e.target.value || '').trim(); if (!t) return; e.target.value = ''; if (!chV.includes(t)) chPut(q.one ? [t] : chV.concat([t])); }, type: sc ? (shown ? 'text' : 'password') : k === 'num' ? 'number' : k === 'datetime' ? 'datetime-local' : (k === 'date' || k === 'time') ? k : 'text',
-      v: mn ? (val.replace(/[^0-9]/g, '') === '' ? '' : this.wonText(val.replace(/[^0-9]/g, ''), { unit: false })) : val, ph: q.ph || '', opts: O, bd: err ? '#9B2C20' : '#CFCCC5', errOn: !!err, err, unitOn: !!q.unit || mn, unit: q.unit || (mn ? '원' : ''), sgOn: SG.length > 0 && !chp, sg: SG,
+      v: mn ? (val.replace(/[^0-9]/g, '') === '' ? '' : this.wonText(val.replace(/[^0-9]/g, ''), { unit: false })) : val, ph: q.ph || '', opts: OF, bd: err ? '#9B2C20' : '#CFCCC5', errOn: !!err, err, unitOn: !!q.unit || mn, unit: q.unit || (mn ? '원' : ''), sgOn: SG.length > 0 && !chp, sg: SG,
       ckOn: ck, ckV: ck && yes(val), ckTog: (e) => { if (e && e.preventDefault) e.preventDefault(); o.set(q.id, yes(val) ? '' : '1'); }, muOn: mu, mu: MU, mode: mn ? 'numeric' : 'text',
       chg: (e) => { const t = e && e.target ? (ck ? (e.target.checked ? '1' : '') : e.target.value) : ''; o.set(q.id, mn ? String(t).replace(/[^0-9]/g, '') : t); } };
   }
@@ -1077,7 +1081,7 @@ class Component extends DCLogic {
     if (j < 0) return a.length > b.length && a.endsWith(b) ? '(' + a.slice(0, a.length - b.length) + ')' + b : a + '(' + b + ')';
     return j === 0 || (j === 8 && a === '으로') ? b : a; }
 
-  flash(t) { this.setState({ ex: t }); clearTimeout(this._ft); this._ft = setTimeout(() => this.setState({ ex: '' }), 3000); }
+  flash(t) { /* 짧은 글 = 알림 한 길(4-04) · notice 없는 틀 화면만 옛 띠(exOn) */ if (typeof this.notice === 'function') { this.notice(t, null, 3000, true); return; } this.setState({ ex: t }); clearTimeout(this._ft); this._ft = setTimeout(() => this.setState({ ex: '' }), 3000); }
   renderVals() {
     const v = Object.assign({}, this.shellVals());
     Object.assign(v, this.setVals(v.accent));
@@ -1542,7 +1546,7 @@ draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
 button,a,input,select,textarea,label,summary,[role=tab],[role=menuitem],[role=menuitemcheckbox],[role=option],[role=row],[role=gridcell],[role=switch],[data-press]{transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .18s ease,opacity .15s ease}
 button svg,[role=tab] svg,[data-press]>svg{transition:color .15s ease,stroke .15s ease,fill .15s ease,transform .2s ${E_OUT}}
 input[type=checkbox],input[type=radio]{transition:background-color .15s,border-color .15s,box-shadow .15s}
-:focus-visible{outline-color:#2F4FA8}
+:focus-visible{outline-color:var(--강조, #2F4FA8)}
 .g-aca,.g-btn,.g-pri,.g-card{transition:background-color .15s,border-color .15s,box-shadow .2s,transform .2s ${E_OUT}}
 .g-aca:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(31,30,27,.08)}
 .g-aca:active,.g-btn:active,.g-pri:active{transform:scale(.98)}

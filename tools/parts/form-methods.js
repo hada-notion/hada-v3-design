@@ -14,7 +14,7 @@
       rows.push({ isH: true, isF: false, label: sec.title, tc: accentC, bt: si ? '1px solid #DAD8D2' : '0', pt: si ? '16px' : '0', mt: si ? '18px' : '0' });
       (sec.rows || []).forEach((r) => {
         const typ = r.type || 'text', editing = E === r.id, val = cur(r);
-        const base = { isH: false, isF: true, bt: '0', pt: '0', mt: '0', id: r.id, label: r.label, req: !!r.req, hintOn: !!r.hint, hint: r.hint || '', helpOn: !!r.help, help: r.help || '', ph: r.ph || '', isView: false, isEdit: false, isSel: false, isTog: false, isImg: false, hasImg: false, noImg: false, src: '', imgBtn: '', imgOpen: () => {}, imgDel: () => {}, accent: accentC, show: '', ink: '#1F1E1B', val: '', opts: [], act: '1', hi: editing ? '1' : '0', type: () => {}, key: () => {}, change: () => {}, pick: () => {}, save: () => {}, on: false, bg: '#CFCCC5', x: 0 };
+        const base = { isH: false, isF: true, bt: '0', pt: '0', mt: '0', id: r.id, label: r.label, req: !!r.req, hintOn: !!r.hint, hint: r.hint || '', helpOn: !!r.help, help: r.help || '', ph: r.ph || '', isView: false, isEdit: false, isSel: false, isTog: false, isImg: false, hasImg: false, noImg: false, src: '', imgBtn: '', imgOpen: () => {}, imgDel: () => {}, accent: accentC, show: '', ink: '⟦값:회색-9|글자⟧', val: '', opts: [], act: '1', hi: editing ? '1' : '0', type: () => {}, key: () => {}, change: () => {}, pick: () => {}, save: () => {}, on: false, bg: '#CFCCC5', x: 0 };
         if (typ === 'image') {   /* 사진 줄: 미리보기 + 업로드/바꾸기 + 삭제. 값 = 데이터 URL(없으면 빈 값). 올린 파일은 300KB 안으로 자동 축소해 save(값) */
           const has = String(r.value || '').indexOf('data:image/') === 0;
           rows.push(Object.assign(base, { isImg: true, hasImg: has, noImg: !has, src: has ? r.value : '', imgBtn: has ? '사진 바꾸기' : '사진 업로드',
@@ -29,14 +29,14 @@
             toggle: () => this.setState({ frmO: this.state.frmO === r.id ? null : r.id }), close: shut, key: (e) => { if (e && e.key === 'Escape' && this.state.frmO === r.id) shut(); },
             opts: (r.options || []).map((o0) => { const o = o0 && typeof o0 === 'object' ? o0.v : o0, ic = o0 && typeof o0 === 'object' ? o0.ic : ''; return Object.assign({ v: o, sel: o === r.value, bg: o === r.value ? '#F1F4FB' : 'transparent', ck: o === r.value ? accentC : 'transparent', pick: () => { shut(); if (o !== r.value && r.save) r.save(o); } }, icOf(ic)); }) }, icOf(((r.options || []).map((o0) => (o0 && typeof o0 === 'object' ? o0 : { v: o0 })).find((o0) => o0.v === r.value) || {}).ic, 'f'))); return; }
         const has = String(val).trim() !== '';
-        if (typ === 'readonly') { rows.push(Object.assign(base, { isView: true, act: '1', show: has ? val : empty, ink: has ? '#1F1E1B' : '#9A978F' })); return; }
+        if (typ === 'readonly') { rows.push(Object.assign(base, { isView: true, act: '1', show: has ? val : empty, ink: has ? '⟦값:회색-9|글자⟧' : '⟦값:회색-4|글자⟧' })); return; }
         if (editing) {
           rows.push(Object.assign(base, { isEdit: true, hintOn: false, val: st.frmV == null ? val : st.frmV, type: (e) => this.setState({ frmV: (e && e.target && e.target.value) || '' }),
             save: () => { if (this._frmEsc) { this._frmEsc = 0; return; } if (this.state.frmE !== r.id) return; const nv = String(this.state.frmV == null ? val : this.state.frmV).trim(); leave(); if (nv !== String(val).trim() && r.save) r.save(nv); },
             key: (e) => { if (e && e.key === 'Enter') { if (e.preventDefault) e.preventDefault(); e.target.blur(); } else if (e && e.key === 'Escape') { this._frmEsc = 1; leave(); } } }));
           return;
         }
-        rows.push(Object.assign(base, { isView: true, act: '0', show: has ? val : empty, ink: has ? '#1F1E1B' : '#9A978F', pick: () => { this._frmEsc = 0; this.setState({ frmE: r.id, frmV: val }); if (typeof requestAnimationFrame !== 'undefined' && typeof document !== 'undefined') requestAnimationFrame(() => { const el = document.getElementById(r.id); if (el && el.focus) { el.focus(); if (el.select) el.select(); } }); } }));
+        rows.push(Object.assign(base, { isView: true, act: '0', show: has ? val : empty, ink: has ? '⟦값:회색-9|글자⟧' : '⟦값:회색-4|글자⟧', pick: () => { this._frmEsc = 0; this.setState({ frmE: r.id, frmV: val }); if (typeof requestAnimationFrame !== 'undefined' && typeof document !== 'undefined') requestAnimationFrame(() => { const el = document.getElementById(r.id); if (el && el.focus) { el.focus(); if (el.select) el.select(); } }); } }));
       });
     });
     return { frmOn: true, frmTitle: spec.title || '', frmHeadOn: !!spec.head, frmHeadL: spec.head ? spec.head.label : '', frmHeadV: spec.head ? spec.head.value : '', frmWarnOn: !!spec.warn, frmWarn: spec.warn || '', frm: rows };

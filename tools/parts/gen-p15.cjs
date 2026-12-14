@@ -35,7 +35,7 @@ const c02 = card("02", "다른 사람이 먼저 고침 — 고르기", "같은 �
     st("표 칸에서", `<div style="display:flex;flex-direction:column;gap:4px">${cell("010-0000-0021", { ring: WARN, w: 300, right: `<span style="color:${WARN};display:flex">${ic("alert", 14)}</span>` })}${conflict()}</div>`),
     st("보조창 입력칸에서", `<div style="display:flex;flex-direction:column;gap:6px;width:300px">${label("보호자 연락처")}${box("010-0000-0021", "err", { w: 300 }).replace(new RegExp(ERR, "g"), WARN)}${conflict()}</div>`),
   ].join("")) + ul([
-    "칸 테두리는 주황(#8A4A0B) — 오류가 아니라 \"확인 필요\"이므로 빨강을 쓰지 않습니다.",
+    "칸 테두리는 주황(⟦값:주황-7⟧) — 오류가 아니라 \"확인 필요\"이므로 빨강을 쓰지 않습니다.",
     "누가·언제 고쳤는지 한 줄(\"박선생 · 방금\"). 팝오버 밖을 누르면 지금 값으로 둔 것으로 봅니다(내 값은 버림, 토스트로 알림).",
     "여러 칸이 한꺼번에 부딪히면 칸마다 따로 묻지 않고 보조창 위에 띠 하나(03 ④)로 모아 보여 줍니다.",
   ]));
@@ -53,7 +53,7 @@ const c03 = card("03", "고른 뒤 · 여러 칸 충돌", "02에서 고른 다�
 const c04 = card("04", "방금 바뀜 강조 — 실시간", "같은 줄을 보고 있는 모든 화면(표·카드·보조창·캘린더).", "다른 사람이 바꾼 칸만 따뜻한 노랑(#FFF3D1)으로 2초 칠했다가 서서히 흰색으로. 마우스를 올리면 누가·언제.",
   well([
     st("표 칸", tbl([[cell("김서연", { w: 110 }), cell("서현중", { w: 100, bg: HL }), cell("중2", { w: 70 })], [cell("윤민준", { w: 110 }), cell("서현중", { w: 100 }), cell("중3", { w: 70, bg: HL })]], [["이름", 110], ["학교", 100], ["학년", 70]])),
-    st("마우스 올림", `<div style="display:flex;flex-direction:column;gap:6px">${cell("서현중", { w: 150, bg: HL })}<span style="align-self:flex-start;padding:4px 8px;border-radius:6px;background:#2E2D29;color:#FFFFFF;font-size:12px;position:relative;z-index:100">박선생이 바꿈 · 방금 (전: 한빛중)</span></div>`),
+    st("마우스 올림", `<div style="display:flex;flex-direction:column;gap:6px">${cell("서현중", { w: 150, bg: HL })}<span style="align-self:flex-start;padding:4px 8px;border-radius:6px;background:⟦값:회색-8⟧;color:#FFFFFF;font-size:12px;position:relative;z-index:100">박선생이 바꿈 · 방금 (전: 한빛중)</span></div>`),
     st("보조창 칸", `<div style="width:240px">${label("학교")}<div style="height:44px;margin-top:6px;box-sizing:border-box;border:1px solid ${HLB};background:${HL};border-radius:8px;padding:0 12px;display:flex;align-items:center;font-size:14px">서현중</div></div>`),
     st("캘린더 블록", `<div style="width:180px;box-sizing:border-box;border-radius:6px;background:${INFOB};color:${INFO};padding:6px 8px;font-size:12px;font-weight:500;box-shadow:0 0 0 2px ${HLB}">16:30 수학 A반<div style="font-weight:400;color:${G}">시간 바뀜 · 방금</div></div>`),
   ].join("")) + ul([
@@ -64,7 +64,7 @@ const c04 = card("04", "방금 바뀜 강조 — 실시간", "같은 줄을 보�
 const c05 = card("05", "숨긴 칸이 바뀜", "눈동자에서 숨긴 열, 표시하지 않는 정보가 바뀌었을 때.", "값은 보여 주지 않고 줄 끝에 \"바뀜\" 표시만. 누르면 보조창의 그 칸으로.",
   well([
     st("줄 끝 표시", tbl([[cell("김서연", { w: 110 }), cell("서현중", { w: 100 }), cell(`<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:${HL};color:#7A5A12;font-size:11px;font-weight:700"><span style="width:6px;height:6px;border-radius:50%;background:${HLB}"></span>바뀜 1</span>`, { w: 90 })]], [["이름", 110], ["학교", 100], ["", 90]])),
-    st("마우스 올림", `<span style="padding:4px 8px;border-radius:6px;background:#2E2D29;color:#FFFFFF;font-size:12px">숨긴 칸 \"보호자 연락처\"가 바뀜 · 박선생 · 방금</span>`),
+    st("마우스 올림", `<span style="padding:4px 8px;border-radius:6px;background:⟦값:회색-8⟧;color:#FFFFFF;font-size:12px">숨긴 칸 \"보호자 연락처\"가 바뀜 · 박선생 · 방금</span>`),
   ].join("")) + ul([
     "표시는 10초 동안 남고, 보조창에서 그 칸을 보면 바로 사라집니다. 값을 볼 권한이 없는 칸은 칸 이름도 \"숨긴 칸\"으로만.",
   ]));
@@ -80,17 +80,17 @@ const c06 = card("06", "고치는 중에 바뀜이 옴", "내가 입력 중인 �
 
 const c07 = card("07", "보고 있던 항목이 사라짐", "보조창에 열어 둔 학생·일정을 다른 사람이 휴지통으로 옮기거나 다른 관으로 넘겼을 때.", "보조창을 닫지 않고 읽기 전용으로 바꾼 뒤 위에 띠 한 줄. 할 수 있는 일 하나만.",
   well([
-    st("휴지통으로 옮겨짐", `<div style="width:340px">${band(BG, "#2E2D29", "info", "박선생이 이 학생을 휴지통으로 옮겼습니다. 읽기만 할 수 있습니다.", `<div style="display:flex;justify-content:flex-end">${textBtn("닫기", G)}</div>`)}</div>`),
-    st("내 권한 밖으로 바뀜", `<div style="width:340px">${band(BG, "#2E2D29", "info", "이 학생이 2관 소속으로 바뀌어 일부 칸만 보입니다.")}</div>`),
+    st("휴지통으로 옮겨짐", `<div style="width:340px">${band(BG, "⟦값:회색-8|글자⟧", "info", "박선생이 이 학생을 휴지통으로 옮겼습니다. 읽기만 할 수 있습니다.", `<div style="display:flex;justify-content:flex-end">${textBtn("닫기", G)}</div>`)}</div>`),
+    st("내 권한 밖으로 바뀜", `<div style="width:340px">${band(BG, "⟦값:회색-8|글자⟧", "info", "이 학생이 2관 소속으로 바뀌어 일부 칸만 보입니다.")}</div>`),
   ].join("")) + ul(["표의 그 줄은 투명도 .45로 남았다가 보조창을 닫으면 사라집니다."]));
 
 const c08 = card("08", "규칙 요약", "C-P15 전체.", "칸 단위 저장 · 먼저 저장된 값이 이김 · 뒤 사람은 고름 · 내 입력은 덮지 않음 · 옛 알림은 버림.",
   `<div style="box-sizing:border-box;border:1px solid ${LBD};border-radius:12px;background:#FFFFFF;padding:8px 16px">${[
-    ["색", "방금 바뀜 #FFF3D1/#E8B44A · 확인 필요 주황 #8A4A0B · 저장됨 초록 #1E6B3A · 오류 #9B2C20"],
+    ["색", "방금 바뀜 #FFF3D1/#E8B44A · 확인 필요 주황 ⟦값:주황-7⟧ · 저장됨 초록 ⟦값:초록-6⟧ · 오류 ⟦값:빨강-7⟧"],
     ["시간", "저장 중 0.4초 넘을 때만 · 저장됨 1.5초 · 방금 바뀜 2+1초 · 숨긴 칸 바뀜 10초"],
     ["층", "충돌 팝오버·마우스 올림 글 z-index 100, 전체 덮개 200"],
     ["말투", "\"다른 사람이 먼저 고쳤습니다\" — 탓하지 않고 누가·언제만"],
-  ].map((r, i, a) => `<div style="display:flex;gap:12px;font-size:13px;line-height:1.7;padding:8px 0;${i < a.length - 1 ? `border-bottom:1px solid ${LBD}` : ""}"><span style="width:60px;flex:none;font-weight:700">${r[0]}</span><span style="flex:1;color:#2E2D29">${r[1]}</span></div>`).join("")}</div>`);
+  ].map((r, i, a) => `<div style="display:flex;gap:12px;font-size:13px;line-height:1.7;padding:8px 0;${i < a.length - 1 ? `border-bottom:1px solid ${LBD}` : ""}"><span style="width:60px;flex:none;font-weight:700">${r[0]}</span><span style="flex:1;color:⟦값:회색-8⟧">${r[1]}</span></div>`).join("")}</div>`);
 
 const T = require("./sheet-tail.cjs");
 const tl = T.tail({ id: "C-P15", no: ["09", "10"], title: "서버 저장 창구 — tools/srv-rows.js",
