@@ -330,6 +330,37 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
     results.push({ id: "fold", rs: "-", ss: "-", title: "머리 접힘", tabs: [], clicks: 0, pops: {}, ms: Date.now() - ts, issues: fi });
     process.stdout.write(`fold [-,-] 머리 접힘 — 문제 ${fi.length} (${Math.round((Date.now() - ts) / 1000)}s)\n`);
   }
+  // 결함 줄(대표 261214 20:40 "대표가 찾은 결함마다 regress에 한 줄씩 · 마우스와 키보드 둘 다"): 한 번 잡은 결함이 다시 나오지 않게 하나씩 쌓는 자리. --only defect 로 이것만 돎.
+  //   ① 날짜 칸 고른 셀(신규문의 › 신규학생 '문의일') — 한 번 더 누름 · 더블클릭 · Enter · F2 넷 다 날짜 입력창(hada-range)이 열려 3초 넘게 유지되고, 입력창이 셀 자리에 ±2px로 겹치는지(fix-range2 · fix-range3). 보조창은 같이 열려도 닫히지 않아야 함.
+  //   새 결함이 나오면 아래 DEFECTS 에 한 줄(이름 · 화면 · 길)을 더하고 CASES 꼴로 시험을 붙임.
+  if (!ONLY.length || ONLY.includes("defect")) {
+    const ts = Date.now(), fi = []; const bad = (w, d) => fi.push({ kind: "결함 줄", where: w, detail: d, rep: null });
+    await front();
+    const mouse = async (x, y, n) => { await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y }); await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: n }); await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: n }); };
+    const key = async (k, code, vk) => { await send("Input.dispatchKeyEvent", { type: "rawKeyDown", key: k, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }); await send("Input.dispatchKeyEvent", { type: "keyUp", key: k, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }); };
+    const TXT = (t, minX) => `(() => { const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }; const e = [...document.querySelectorAll('*')].filter(x => (x.children.length === 0 || ${minX || 0} > 0) && vis(x) && ((x.textContent || '').trim() === ${JSON.stringify(t)} || (${minX || 0} > 0 && (x.textContent || '').trim().replace(/\\s+\\d+$/, '') === ${JSON.stringify(t)})) && x.getBoundingClientRect().left >= ${minX || 0}).sort((a, b) => a.getBoundingClientRect().width * a.getBoundingClientRect().height - b.getBoundingClientRect().width * b.getBoundingClientRect().height)[0]; if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`;
+    const clickText = async (t, minX) => { const p = await evalv(TXT(t, minX), 5000); if (!p || p.__fail) return false; await mouse(p.x, p.y, 1); await sleep(1300); return true; };
+    const CELL = `(() => { const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }; const row = document.querySelector('#out [data-rk]'); if (!row) return { err: '줄 없음' }; const t = [...row.querySelectorAll('*')].filter(e => vis(e) && /^\\d+\\/\\d+\\(.\\)\\s*\\d+:\\d+$/.test((e.textContent || '').trim())).sort((a, b) => a.getBoundingClientRect().width * a.getBoundingClientRect().height - b.getBoundingClientRect().width * b.getBoundingClientRect().height)[0]; if (!t) return { err: '문의일 셀 없음 — 줄 글: ' + (row.textContent || '').replace(/\\s+/g, ' ').slice(0, 80) }; const r = t.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), l: Math.round(r.left), t: Math.round(r.top) }; })()`;
+    const RNG = `(() => { const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }; const a = [...document.querySelectorAll('hada-range')].filter(vis)[0]; if (!a) return { range: null, aside: 0 }; const r = a.getBoundingClientRect(); return { range: { l: Math.round(r.left), t: Math.round(r.top) }, aside: [...document.querySelectorAll('aside')].filter(x => /상세|서랍/.test(x.getAttribute('aria-label') || '') && vis(x)).length }; })()`;
+    const CASES = [["고른 셀 한 번 더 누름", async (c) => { await mouse(c.x, c.y, 1); await sleep(900); await mouse(c.x, c.y, 1); }], ["더블클릭", async (c) => { await mouse(c.x, c.y, 1); await mouse(c.x, c.y, 2); }], ["클릭 + Enter", async (c) => { await mouse(c.x, c.y, 1); await sleep(700); await key("Enter", "Enter", 13); }], ["클릭 + F2", async (c) => { await mouse(c.x, c.y, 1); await sleep(700); await key("F2", "F2", 113); }]];
+    for (const [cn, act] of CASES) {
+      const w = "신규문의 › 신규학생 문의일 · " + cn;
+      await send("Page.navigate", { url: base + "/index.html?demo=1&srv=0" }); await sleep(1500);   /* 예시 데이터 채움 */
+      await evalv(`localStorage.removeItem('hada-v3-app'); sessionStorage.clear(); 1`, 5000);
+      await send("Page.navigate", { url: base + "/app/stu.html?srv=0" }); await sleep(1500);
+      if (!(await clickText("신규문의", 0))) { bad(w, "사이드 메뉴 '신규문의'를 못 누름"); continue; }
+      await clickText("신규학생", 280);   /* 신규학생 탭이 없던 앞 판은 첫 탭(신규문의)의 줄을 씀 — 줄이 없으면 아래 CELL 이 '줄 없음/셀 없음'으로 알림 */
+      const c = await evalv(CELL, 5000); if (!c || c.__fail || c.err) { bad(w, (c && (c.err || c.__fail)) || "셀 읽기 실패"); continue; }
+      await act(c); await sleep(1200); const o1 = await evalv(RNG, 5000); await sleep(1800); const o2 = await evalv(RNG, 5000);
+      if (!o1 || o1.__fail || !o1.range) { bad(w, "날짜 입력창(hada-range)이 안 열림"); continue; }
+      if (Math.abs(o1.range.l - c.l) > 2 || Math.abs(o1.range.t - c.t) > 2) bad(w, "입력창 자리 어긋남: 입력창 " + o1.range.l + "," + o1.range.t + " · 셀 " + c.l + "," + c.t + "(±2px 넘음)");
+      if (!o2 || o2.__fail || !o2.range) bad(w, "입력창이 3초 안에 사라짐(유지 안 됨)");
+      process.stdout.write(`  결함 ${w} → 입력창 ${o1.range.l},${o1.range.t} · 셀 ${c.l},${c.t} · 보조창 ${o1.aside}\n`);
+    }
+    await evalv(`localStorage.removeItem('hada-v3-app'); sessionStorage.clear(); 1`, 5000);
+    results.push({ id: "defect", rs: "-", ss: "-", title: "결함 줄", tabs: [], clicks: 0, pops: {}, ms: Date.now() - ts, issues: fi });
+    process.stdout.write(`defect [-,-] 결함 줄 — 문제 ${fi.length} (${Math.round((Date.now() - ts) / 1000)}s)\n`);
+  }
   // 보조창 줄 높이: 모든 화면에서 가장 많은 높이를 기준으로, 다른 줄은 "줄 높이"
   const hc = {}; results.forEach((r) => (r.rows || []).forEach((x) => { hc[x.h] = (hc[x.h] || 0) + 1; }));
   const ROWH = +(Object.entries(hc).sort((a, b) => b[1] - a[1])[0] || [44])[0];
