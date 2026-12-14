@@ -89,6 +89,7 @@
     return { make: f(Q.make) || (P.noAdd ? { v: '불가', why: typeof P.noAdd === 'string' ? P.noAdd : N + this.josa(N, '은', '는') + ' 여기서 생성하지 않습니다', go: P.addGo || null } : { v: '가능', why: '', go: null }),
       edit: f(Q.edit) || (P.noEdit ? { v: '불가', why: P.noEdit === true ? '읽기 전용' : P.noEdit, go: null } : { v: '가능', why: '', go: null }),
       trash: f(Q.trash) || (P.noEdit ? { v: '불가', why: P.noEdit === true ? '여기서는 삭제할 수 없습니다' : P.noEdit, go: null } : { v: '가능', why: '', go: null }),
+      read: f(Q.read) || { v: '가능', why: '', go: null },   /* 읽기(서버 read) — 불가면 자리 상태 '볼 수 없음'(2-02 · 2-01) */
       trashKind: Q.trashKind || 'trash', cascade: Q.cascade || [] }; }
   editNo() { const e = this.permOf().edit; return e.v === '불가' ? (e.why || '읽기 전용') : ''; }   /* 수정 막힘 이유(없으면 빈 글) */
   edXOf(r, name, key) { const P = this.SPEC(); { const m0 = typeof this.decEditNo === 'function' ? this.decEditNo(name) : null; if (m0) return m0; } if (r && name && P.tn && name === P.tn && this.plNameLock) { const m = this.plNameLock(r); if (m) return m; } if (r && name && P.inputCols && P.inputCols[name]) return true; const L = (P.cols || []).concat(P.xcols || [], ...(P.tabs || []).map((t) => t.cols || [])), c = L.find((x) => (x.edX || x.readOnly) && (name ? x.name === name : x.key === key)); return c && r ? (c.edX ? c.edX(r) : this.roColNo(c)) : null; }   /* 칸 readOnly { why } = 이유 글로 막음(ro-group-lib) */   /* 예외 칸 판정(명세 칸 edX(r) → true 고침 · 글 = 막는 이유 · 없으면 null) — 고정 기록 안의 메모 칸(청구 메모, 261210) */
@@ -251,11 +252,11 @@
   }
   // 필터 값 종류: 글자 · 숫자 · 날짜 · 선택값 (학생 칸에는 숫자 칸이 없음)
   fType(a) { if (this.isNum(a)) return 'num'; const c = this.COLS().find((x) => x.name === a); return (c && c.type) || 'text'; }
-  fOps(t) { return { text: ['포함', '이다', '아님', '비어 있음'], num: ['같음', '이상', '이하', '사이'], date: ['이후', '이전', '기간'], sel: ['이다', '아님'] }[t]; }
+  fOps(t) { return this.PROP_OPS()[t]; }   /* 연산 목록 = 속성 모듈(prop-lib) */
   defRule(a) { const t = this.fType(a); return t === 'sel' ? [a, '이다', []] : (t === 'num' ? [a, '이상', ''] : (t === 'date' ? [a, '이후', ''] : [a, '포함', ''])); }
   fHit(r, rule) {
     const a = rule[0], t = this.fType(a), ops = this.fOps(t), op = ops.includes(rule[1]) ? rule[1] : ops[0], v = rule[2], v2 = rule[3];
-    if (t === 'num') { const x = Number(this.attrText(r, a).replace(/[^0-9.-]/g, '')), N = (q) => (q === '' || q == null || isNaN(Number(q)) ? null : Number(q)), n1 = N(v), n2 = N(v2);
+    if (t === 'num') { const x = this.propNum(this.attrText(r, a)), N = (q) => (q === '' || q == null || isNaN(Number(q)) ? null : Number(q)), n1 = N(v), n2 = N(v2);
       if (op === '사이') { const lo = n1 == null ? -Infinity : (n2 == null ? n1 : Math.min(n1, n2)), hi = n2 == null ? Infinity : (n1 == null ? n2 : Math.max(n1, n2)); return x >= lo && x <= hi; }
       if (n1 == null) return true; return op === '이상' ? x >= n1 : (op === '이하' ? x <= n1 : x === n1); }
     if (t === 'date') { const D = (q) => String(q || '').replace(/[./]/g, '-'), x = D(this.attrText(r, a)), d1 = D(v), d2 = D(v2);
@@ -282,16 +283,33 @@
      열쇠는 화면마다 '__' + 두 글자(__mt 자료실 · __sh 근무 · __tt 시간표 · __rec 상담 …). 쓰는 법: noticeHook(t, u) { return this.undoPut(u, '__mt', this.mtFlush()); } · mtUndoIn() { const L = this.undoTake('__mt'); if (L) this.mtSave(L); } */
   undoPut(undo, key, L0) { return L0 && undo ? { undo: Object.assign({}, undo, { [key]: L0 }) } : null; }
   undoTake(key) { const X = this.state.lx; if (!X || !X[key]) return null; const L = X[key], lx = Object.assign({}, X); delete lx[key]; this.state.lx = lx; return L; }
-  notice(t, undo, ms) { const NH = typeof this.noticeHook === 'function' ? this.noticeHook(t, undo) : (this.stoNotice ? this.stoNotice(t, undo) : null); if (NH) { if (NH.t !== undefined) t = NH.t; if (NH.undo !== undefined) undo = NH.undo; }
+  notice(t, undo, ms, bare) { const NH = bare ? null : typeof this.noticeHook === 'function' ? this.noticeHook(t, undo) : (this.stoNotice ? this.stoNotice(t, undo) : null); if (NH) { if (NH.t !== undefined) t = NH.t; if (NH.undo !== undefined) undo = NH.undo; }
     if (undo) { this._undo = this._undo || []; this._undo.push({ lx: undo }); this._redo = []; }   /* 값 수정도 Ctrl+Z 목록에(보기 설정과 한 줄, 사용성 시험 261209) */
     this.setState({ nt: { t, undo: undo || null } }); if (typeof setTimeout === 'undefined') return; clearTimeout(this._ntT); this._ntT = setTimeout(() => this.setState({ nt: null }), ms || 5000); if (this._ntT && this._ntT.unref) this._ntT.unref(); }
   delKeyOf(r) { return this.delKey(r); }   /* 휴지통 열쇠 = 줄 열쇠(같은 이름 줄이 함께 삭제되지 않게, 261209) */
   isDel(r, del) { return !!(del[this.delKey(r)] || (!r.nid && del[r.name])); }   /* 열쇠 = delKey(새 줄 nid · 예시 · 사본 k0 — 설정 > 휴지통이 'dup:' 떼고 보임), 옛 이름 열쇠도 읽음 */
   dupFix(D, X, extra) { (X.dup || []).forEach((d) => { const i = D.findIndex((r) => (d.k ? this.sk(r) === d.k : r.name === d.src)); if (i < 0) return; const c = Object.assign({}, D[i], extra ? extra(D[i]) : {}, { k0: 'dup:' + d.name, name: d.name }); delete c.nid; D.splice(i + 1, 0, c); }); return D; }   /* 사본 = 고른 그 줄(열쇠)에서, 새 줄 다음에도 — 원본 nid는 안 물려받음 */
-  libAct(act, list) {   /* list = 줄들(또는 줄 열쇠 sk · 옛 이름) — 이름으로 찾지 않음(같은 이름 두 줄, 261209) */
+  /* 동작 성격(4-05, 대표 261214) — 명세 actKinds = { 동작 열쇠: '되돌릴 수 있음' | '되돌릴 수 없음' | '학부모 발송' }. 휴지통('del')은 되돌릴 수 있음(알림 [되돌리기]) — 단 서버 cascade(아래 표)가 있으면 같이 휴지통 확인 */
+  actAsk(act, list, R) { const P = this.SPEC(), Q = this.permOf(), AK = (P.actKinds || {})[act], one = R.length === 1 ? "'" + (R[0].name || this.nwPh()) + "'" : R.length + (P.unit || '건'), again = () => { this.libAct(act, list, { cf: 1 }); return { ok: R.length, fail: [] }; };
+    if (typeof this.openConfirm !== 'function') return false;
+    if (act === 'del' && (Q.cascade || []).length) { const L = Q.cascade.map((x) => (typeof x === 'string' ? x : [x.t || x.표 || x.table || '', x.n != null ? x.n + (x.unit || '건') : ''].filter(Boolean).join(' '))).filter(Boolean);
+      this.openConfirm({ title: one + '와(과) 아래 줄도 같이 휴지통으로 갑니다', lines: L.map((t) => ({ t: t + ' — 같이 휴지통' })), okT: '같이 지우기', okClose: true, ok: again }, '같이 휴지통'); return true; }
+    if (AK === '되돌릴 수 없음' || AK === '학부모 발송') { this.openConfirm({ title: one + ' — ' + (AK === '학부모 발송' ? '학부모에게 보냅니다' : '되돌릴 수 없습니다'), okT: '확인', okTone: AK === '되돌릴 수 없음' ? 'danger' : undefined, okClose: true, ok: again }, AK); return true; }
+    return false; }
+  fabPad() { const W = (this.state && this.state.vw) || (typeof window !== 'undefined' && window.innerWidth) || 1440; return W > 767 ? 88 : 0; }   /* 채팅 동그라미(4-06) 자리: 넓은 폭이면 표 · 카드 아래 여백과 알림 띠를 그 위로(동그라미 52 + 아래 24 + 틈 12) */
+  /* 자리 상태 말 표(2-01, 대표 261214) — 빈 · 불러오는 중 · 못 읽음 · 볼 수 없음 문구 한 곳. k = 열쇠, o = { noun, tab, x, why } */
+  slotSay(k, o) { o = o || {}; const N = o.noun || '줄', J = (a, b) => this.josa(N, a, b);
+    return ({ loading: '불러오는 중…', loadingSub: '목록을 읽고 있습니다.', filterLine: '검색·필터에 맞는 줄이 없습니다', filtered: '조건에 맞는 ' + N + J('이', '가') + ' 없습니다', feedFiltered: '검색 · 필터에 맞는 ' + N + J('이', '가') + ' 없습니다',
+      chipHid: '켜 둔 상태에 맞는 줄이 없습니다 · 위 상태 칩을 켜 보세요', tabEmpty: (o.tab || '') + ' 탭이 비어 있습니다', none: '아직 ' + N + J('이', '가') + ' 없습니다', noneShort: '없습니다', calNone: '일정이 없습니다',
+      chartNone: '그릴 줄이 없습니다', chartX: (o.x || '') + '이(가) 있는 줄이 없습니다', chartEmpty: '아직 데이터가 없습니다', feedNone: '아직 ' + N + J('이', '가') + ' 없습니다 · 위 칸에 첫 ' + N + J('을', '를') + ' 남겨 보세요',
+      noRead: o.why || ('이 역할에는 ' + N + J('이', '가') + ' 보이지 않습니다'), readErr: '목록을 읽지 못했습니다' })[k] || ''; }
+  /* 자리 상태 판정(2-01) — 위에서 처음 맞는 것 하나: noread(권한 read 불가) > loading > filtered(검색 · 필터) > chip(상태 칩) > empty > ''(내용 있음). 못 읽음(서버)은 srv-rows srvEmpty가 덮음 */
+  slotState(o) { o = o || {}; if (this.permOf().read.v === '불가') return 'noread'; if (this.dataLoading()) return 'loading'; if (o.n) return ''; if (o.q || o.nf) return 'filtered'; if (o.chip) return 'chip'; return 'empty'; }
+  libAct(act, list, o) {   /* list = 줄들(또는 줄 열쇠 sk · 옛 이름) — 이름으로 찾지 않음(같은 이름 두 줄, 261209) */
     const S = this.state, prev = S.lx || {}, LX = JSON.parse(JSON.stringify(prev)), D = this.rows(), R = (list || []).map((x) => (typeof x === 'string' ? (D.find((r) => this.sk(r) === x) || D.find((r) => r.name === x)) : x)).filter(Boolean), names = R.map((r) => r.name), n = names.length;
     LX.st = LX.st || {}; LX.del = LX.del || {}; LX.dup = LX.dup || [];
     if (!n) return;
+    if (!(o && o.cf) && this.actAsk(act, list, R)) return;   /* 동작 성격 · 같이 휴지통 확인(4-05): 물어야 하면 확인 창을 열고 여기서 멈춤 — 확인 뒤 cf:1로 다시 */
     const one = "'" + (names[0] || this.nwPh()) + "'";
     if (act === 'open') { this.setState({ row: D.findIndex((r) => this.sk(r) === this.sk(R[0])), none: false, aside: true, mm: null }); return; }
     let msg = '';
@@ -526,8 +544,8 @@
       v.bellList = readAll ? [] : BL.map((n, i) => ({ ...n, i })).filter(n => !gone.includes(n.i) && !(this.envGet && n.kind && this.envGet('nt:' + n.kind) === false)).map(n => ({ ...n, pick: () => { this.setState({ ngone: gone.concat(n.i) }); this.flash('알림 읽음'); } }));
       v.bellEmpty = v.bellList.length === 0;
       v.bellRead = () => this.setState({ nread: true });
-      { const nt = S.nt; v.ntOn = !!nt; v.ntText = nt ? nt.t : ''; v.ntCan = !!(nt && nt.undo); v.ntB = v.barOn ? 84 : 24; v.mvB = v.ntB + (nt ? 48 : 0); v.ntUndo = () => { const u = this.state.nt; if (!u || !u.undo) return; const U = this._undo || [], top = U[U.length - 1]; if (top && top.lx === u.undo) { this.undoRedo(false); return; } this.keepAct(() => this.setState({ lx: u.undo, nt: null })); };   /* 알림 [되돌리기] = Ctrl+Z와 같은 목록 */ }
-      v.exB = v.barOn ? 84 : 24; { const ex = S.ex || ''; v.exText = /다$/.test(ex) ? ex : ex + ' 눌림'; }
+      { const nt = S.nt; v.ntOn = !!nt; v.ntText = nt ? nt.t : ''; v.ntCan = !!(nt && nt.undo); v.ntB = Math.max(v.barOn ? 84 : 24, this.fabPad()); v.mvB = v.ntB + (nt ? 48 : 0); v.ntUndo = () => { const u = this.state.nt; if (!u || !u.undo) return; const U = this._undo || [], top = U[U.length - 1]; if (top && top.lx === u.undo) { this.undoRedo(false); return; } this.keepAct(() => this.setState({ lx: u.undo, nt: null })); };   /* 알림 [되돌리기] = Ctrl+Z와 같은 목록 */ }
+      v.exB = Math.max(v.barOn ? 84 : 24, this.fabPad()); { const ex = S.ex || ''; v.exText = /다$/.test(ex) ? ex : ex + ' 눌림'; }
     }
     return v;
   }

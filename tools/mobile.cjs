@@ -2,7 +2,7 @@
 // 다 만든 docs/index.html에 좁은 폭(767 이하) 전용 층만 덧붙인다: viewport 줄 · 공용 부품 CSS(엔진 조각에서, app/mobile-core-css.cjs) · tools/mobile.css · #m 자리 · tools/app/mobile-parts.js(모바일 부품 MP) + tools/mobile.js. 시험 = node tools/mobile-check.cjs.
 // 데스크톱(768 이상)에는 걸리는 규칙이 없다(CSS는 모두 @media 안, 스크립트는 좁은 폭에서만 켜짐). 화면 파일(docs/app)은 건드리지 않음.
 const fs = require("fs"), path = require("path");
-/* 폭 이름(값 파일 폭 묶음, 대표 261214): 폰 층 원본(mobile.css · mobile.js)은 숫자 대신 ⟦값:폭-…⟧로 쓰고 여기서 값으로 바꿈 — 끊는 폭 원본 = values.json 폭 */
+/* 폭 이름(값 파일 폭 묶음, 대표 261214): 폰 층 원본(mobile.css · mobile.js)은 숫자 대신 값 폭 이름표(값:폭-폰-끝 꼴)로 쓰고 여기서 값으로 바꿈 — 끊는 폭 원본 = values.json 폭 */
 const WD = require("./parts/values/values.json").폭 || {};
 const wsub = (t) => t.replace(/⟦값:((?:본문)?폭-[^⟦⟧|]+)⟧/g, (m, n) => { if (!(n in WD) || n[0] === "_") throw new Error("mobile: 값 파일 폭 묶음에 없는 이름 " + n); return String(WD[n]); });
 module.exports = function mobile(OUT, MENU21) {

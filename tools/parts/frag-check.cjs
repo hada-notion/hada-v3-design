@@ -6,10 +6,6 @@
 const fs = require("fs"), path = require("path"), T = path.join(__dirname, ".."), rel = (f) => path.relative(T, f).replace(/\\/g, "/");
 // 알려진 안 붙은 조각: 경로 → 까닭 · 맡은 곳. 정리되면 지울 것(붙으면 '지워도 됨'으로 알림)
 const KNOWN = {
-  "parts/clip-lib.js": "새 공용 부품 말줄임(261214, 가지 new-parts-4) — 모듈 2-04 작업이 끼울 때까지 · 맡은 곳: 모듈 세션 · 지킴이(공용 부품 페이지)",
-  "parts/more-chip-lib.js": "새 공용 부품 +n 접기(261214, new-parts-4) — 모듈 2-05 작업이 끼울 때까지",
-  "parts/win-rows-lib.js": "새 공용 부품 나눠 그리기(261214, new-parts-4) — 모듈 2-05 · 5-04 작업이 끼울 때까지",
-  "parts/pop-shell-lib.js": "새 공용 부품 팝오버 껍데기(261214, new-parts-4) — 모듈 4-01 작업이 끼울 때까지",
 };   /* 261213 비어 있음 — srv-staff.js는 직원 a90a0aa5b에서 지움 */
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? (/^(node_modules|\.)/.test(e.name) ? [] : walk(path.join(d, e.name))) : [path.join(d, e.name)]);
 const all = walk(T), bad = [];
