@@ -64,7 +64,14 @@
  "C-P55": ["parts/col-aux-lib.js"],
  "C-P56": ["parts/calc-lib.js"],
  "C-P57": ["=부품 tools/parts/variant-lib.js — 명세 `variant` 한 칸 + SPEC() 끝에서 VARIANT.resolve 호출, 지금 쓰는 화면 없음(메뉴가 연결 전)"],
+ "C-P58": ["parts/grid-lib.js"],
+ "C-P59": ["parts/card-lib.js"],
+ "C-P60": ["parts/grid-lib.js"],
+ "C-P61": ["parts/chartfeed-lib.js:matrix"],
+ "C-P62": ["parts/prop-lib.js"],
  "C-P51": ["parts/shared-win-lib.js"],
- "C-P62": ["parts/cal-lib.js"],
+ "C-P63": ["parts/cal-lib.js"],
+ "C-P64": ["parts/chartfeed-lib.js:feed"],
+ "C-P65": ["parts/dash-lib.js"],
  "_끝": "새 장 줄은 이 줄 위에 장 번호 자리로(끝 쉼표 충돌 방지 — C-P로 시작하지 않는 열쇠는 읽는 쪽이 건너뜀)"
 }

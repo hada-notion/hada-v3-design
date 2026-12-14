@@ -27,6 +27,8 @@ const blk = (bg) => `<span style="width:28px;height:28px;flex:none;border-radius
 const spR = roles("간격"), rdR = roles("모서리"), wdR = roles("폭");
 const WMAX = Math.max(1, ...wdR.map((r) => r.v));
 const wd = wdR.length ? wdR.map((r) => roleRow({ ...r, shown: r.v + "px" + (/-끝$/.test(r.k) ? " 까지" : /-시작$/.test(r.k) ? " 부터" : "") }, `<span style="display:block;width:200px;height:10px;border-radius:5px;background:${C("회색-2")};position:relative"><span style="position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:${/^본문폭/.test(r.k) ? C("초록-5") : ACC};width:${Math.round(200 * r.v / WMAX)}px"></span></span>`)).join("") : none("폭");
+const lnR = findNames(/^선-/).filter((r) => r.k !== "선"), lnVal = (k) => (VAL.선 || {})[k] || {};
+const ln = lnR.length ? Object.keys(VAL.선 || {}).filter((k) => k[0] !== "_").map((k) => { const v = lnVal(k); return roleRow({ k, shown: v.굵기 + "px · " + v.색, use: v["쓰는 곳"] }, `<span style="width:96px;height:36px;box-sizing:border-box;border:${v.굵기}px solid ${v.색 === "강조" ? ACC : C(v.색)};border-radius:6px;background:${WELL}"></span>`); }).join("") : none("선");
 const sp = spR.length ? spR.map((r) => roleRow(r, `<span style="display:inline-flex;align-items:center;gap:${Math.min(r.v, 64)}px;padding:${Math.min(r.v, 24)}px;border:1px dashed ${C("회색-4")};border-radius:6px">${blk(ACC)}${blk(C("파랑-4"))}</span>`)).join("") : none("간격 역할");
 const rd = rdR.length ? rdR.map((r) => roleRow({ ...r, shown: r.v >= 999 ? r.v + "px(끝까지 둥글게)" : r.v + "px" }, `<span style="width:96px;height:40px;border:2px solid ${C("회색-4")};border-radius:${r.v}px;background:${WELL}"></span>`)).join("") : none("모서리 역할");
 const onR = findNames(/^판위-/), shR = findNames(/^그늘-/);
@@ -49,11 +51,19 @@ const secs = [
   section("06", "간격 역할 — 이름 · 값 · 쓰는 곳", sp, "values.json 간격 — 화면은 역할 이름만 씀. 옛 숫자 이름은 여기 안 보임."),
   section("07", "모서리 역할 — 이름 · 값 · 쓰는 곳", rd, "values.json 모서리 — 화면은 역할 이름만 씀. 옛 숫자 이름은 여기 안 보임."),
   section("08", "폭 — 화면 폭 · 본문 폭 이름", wd, "values.json 폭 — 반응형은 숫자로 끊지 않고 이 이름만(max-width = '-끝', min-width = '-시작'). 화면 폭 = 틀(폰 층 · 사이드), 본문 폭 = 보조창을 뺀 본문 넓이."),
-  section("09", "판 위 색 · 사진 그늘", onBody, "파란 판 · 사진 위에 얹는 글자 · 상자 색과 사진 위 그라데이션 그늘."),
-  section("10", "그림자 (카드 · 서랍 · 모달)", sh, "값 표에 그림자 이름이 아직 없음 — 옛 그림 그대로(앱 화면은 그림자를 화면마다 직접 씀).", "", true),
-  section("11", "지키는 규칙", ruleHtml, "옛 시트 글 그대로(규칙 글 — 앱 화면 그림 아님).", "", true),
+  section("09", "선 위계 5단계 — 이름 · 굵기 · 색 · 쓰는 곳", ln, "values.json 선 — 화면은 ⟦값:선-테두리⟧ 이름 하나로 씀(풀리면 굵기 solid 색 · 한 변이면 border-top:⟦값:선-구분⟧). 고른 것 위에 마우스가 올라가도 선-선택이 이김. 보조창 안 모듈은 테두리 없이 선-구분만. 새 선 이름은 이 다섯뿐."),
+  section("10", "판 위 색 · 사진 그늘", onBody, "파란 판 · 사진 위에 얹는 글자 · 상자 색과 사진 위 그라데이션 그늘."),
+  section("11", "그림자 (카드 · 서랍 · 모달)", sh, "값 표에 그림자 이름이 아직 없음 — 옛 그림 그대로(앱 화면은 그림자를 화면마다 직접 씀).", "", true),
+  section("12", "지키는 규칙", ruleHtml, "옛 시트 글 그대로(규칙 글 — 앱 화면 그림 아님).", "", true),
 ];
-const spec = specCard("C-P00", "10", "11", "값 파일 tools/parts/values/values.json", [
+// ── 부르는 이름 → 장 번호(가나다순): 원본 tools/parts/terms.json 한 곳(장 머리 '부르는 이름' 줄도 같은 파일). 누르면 그 장으로 — 바깥(부품 보기) 주소 #장번호
+const TERMS = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "terms.json"), "utf8")), termRows = [];
+for (const [id, names] of Object.entries(TERMS)) if (id[0] !== "_") for (const n of names) termRows.push([n, id]);
+termRows.sort((a, b) => a[0].localeCompare(b[0], "ko") || a[1].localeCompare(b[1]));
+const termByName = {}; for (const [n, id] of termRows) (termByName[n] = termByName[n] || []).push(id);
+const termHtml = `<div style="display:flex;flex-wrap:wrap;gap:8px 10px;width:100%">${Object.entries(termByName).map(([n, ids]) => `<span style="display:inline-flex;align-items:center;gap:8px;min-width:230px;padding:6px 10px;border:1px solid ${LINE};border-radius:6px;background:${WELL};font-size:13px"><b style="color:${INK};font-weight:600">${esc(n)}</b><span style="color:${SUB}">→</span>${ids.map((id) => `<a href="../#${id}" target="_top" style="color:${ACC};font-weight:600;text-decoration:none">${id}</a>`).join(" · ")}</span>`).join("")}</div>`;
+secs.push(section("13", "부르는 이름 → 장 번호 (" + Object.keys(termByName).length + "개 · 가나다순)", termHtml + tx("대표가 부품 · 값을 말로 부를 때 쓰는 이름. 누르면 그 장으로 이동. 이름 원본 = tools/parts/terms.json 한 곳(각 장 머리 '부르는 이름' 줄도 같은 파일)."), "tools/parts/terms.json — 새 이름은 이 파일에만 더함."));
+const spec = specCard("C-P00", "14", "15", "값 파일 tools/parts/values/values.json", [
   ["색", "{ 이름: '#RRGGBB' }", "'파랑-7': '" + C("파랑-7") + "'", "색 기둥 " + main.length + "개 + 별칭 " + dotted.length + "(이름에 점 = 합친 기둥). 원본은 값 이름표"],
   ["강조", "{ 이름: '#RRGGBB' }", "'강조': '" + VAL.강조.강조 + "'", "학원 스킨 묶음 넷(강조 · 연한바탕 · 누름 · 위글자) — CSS 변수로 실행 중 바뀜"],
   ["글꼴", "{ 이름: '글꼴 목록' }", "'글꼴-기본'", "글꼴은 이름 하나 — " + esc(String((VAL.글꼴 || {})["글꼴-기본"] || "").split(",")[0])],

@@ -56,7 +56,14 @@ const EXTRA_SHEETS = [
  ["C-P56-calc-col-parts.dc.html", "C-P56 · 계산 칸 - 평균 · 합계 · 등급 · 백분률(cols[].calc)"],
  ["C-P57-variant-parts.dc.html", "C-P57 · 갈래(variant) - 낱말 · 단위 · 새 줄 기본값 · 그래프 · 열 · 탭 · 대시 덮어쓰기 (새로 만듦)"],
  ["C-P51-shared-win-parts.dc.html", "C-P51 · 공용 창 넷 - 상담 잡기 · 수강등록 · 보강 잡기 · 발송 확인"],
- ["C-P62-view-cal-parts.dc.html", "C-P62 · 보기 캘린더 - 일 · 주 · 달 · 해 + tray · 보조창 열림/닫힘 · 빈 상태 · 끝남 접힘(키 요청)"],
+ ["C-P58-view-table-parts.dc.html", "C-P58 · 보기 표 - 타이틀 줄 + 기간 머리 · 보조창 열림/닫힘 · 빈 상태 · 끝남 접힘(키 요청)"],
+ ["C-P59-view-card-parts.dc.html", "C-P59 · 보기 카드(묶음 위아래) - 타이틀 줄 + 기간 머리 · 보조창 열림/닫힘 · 빈 상태 · 끝남 접힘(키 요청)"],
+ ["C-P60-view-check-parts.dc.html", "C-P60 · 보기 체크 - 타이틀 줄 + 기간 머리 · 보조창 열림/닫힘 · 빈 상태 · 끝남 접힘(키 요청)"],
+ ["C-P61-view-matrix-parts.dc.html", "C-P61 · 보기 매트릭스 - 타이틀 줄 + 기간 머리 · 보조창 열림/닫힘 · 빈 상태 · 끝남 접힘(키 요청)"],
+ ["C-P62-prop-new-parts.dc.html", "C-P62 · 속성 새 종류 - 사람 · 전화 · 사진 · 파일(칸 종류 12종 → 16종)"],
+ ["C-P63-view-cal-parts.dc.html", "C-P63 · 보기 캘린더 - 일 · 주 · 달 · 해 + tray · 보조창 열림/닫힘 · 빈 상태 · 끝남 접힘(키 요청)"],
+ ["C-P64-view-feed-parts.dc.html", "C-P64 · 보기 피드 - 목록 · 보조창 열림 · 빈 상태"],
+ ["C-P65-view-dash-parts.dc.html", "C-P65 · 보기 대시 카드형 - 카드 격자 · 보조창 열림 · 빈 상태"],
 ];
 for (const [f, t] of EXTRA_SHEETS) if (!list.some((x) => x.file === f)) list.push({ file: f, title: t, h: 0 });
 const key = (t) => { const m = t.match(/^C-P(\w+)/); const id = m ? m[1] : "zz"; return id.replace(/^0A/, "00A").replace(/^0B/, "00B"); };
@@ -162,6 +169,9 @@ for (const it of items) {
 // ── 실제 화면과 맞음 / 다름(대표 261214 — 그림이 실제 화면과 달라 오해가 생김): real-check.json = 장 번호 → { 판정 맞음|다름|앱에 없음, 다름(무엇이 다른지), 열기(docs/ 기준 실제 주소 ?srv=0), 날짜 }. 그림은 안 고치고 표시만
 { let RC = {}; try { RC = JSON.parse(fs.readFileSync(path.join(__dirname, "real-check.json"), "utf8")); } catch (e) {}
   for (const it of items) if (it.tab === "new" && RC[it.id]) it.real = RC[it.id]; }
+// ── 부르는 이름(용어집): terms.json = 장 번호 → 화면에서 쓰는 우리말 이름들. 장 머리 한 줄로 붙임(원본 한 곳, C-P00 목록도 같은 파일)
+{ let TM = {}; try { TM = JSON.parse(fs.readFileSync(path.join(__dirname, "terms.json"), "utf8")); } catch (e) {}
+  for (const it of items) { const k = it.id; if (it.tab === "new" && Array.isArray(TM[k])) it.terms = TM[k]; } }
 // ── 시안 탭(대표 261213 "최신 · 이전 · 시안"): ① 낱장 = drafts.json 한 줄 → docs/parts/s/<파일> ② 폴더 = drafts/<id>/index.html(+ 쓰는 그림) + meta.json → docs/parts/s/<id>/ (지우지 않음, 상태 표지만)
 // 폴더 이름 규칙: P-<날짜>-common-<이름> (공통·값) · P-<날짜>-flowNN-<이름> (업무 흐름, NN 순) · P-<날짜>-menu-<이름> (메뉴·페이지). S-<날짜>-… 폴더 = 공통·값. meta.json = {name,status 확정|초안|참고,by,date,note,order(선택: 묶음 안 앞뒤, 작을수록 앞 · 기본 50)}
 // 옮길 때 각 시안 맨 위에 '← 부품 페이지 · 시안' 띠를 끼움(원본 파일은 안 고침). 부품 보기 안(iframe)에서는 숨김.

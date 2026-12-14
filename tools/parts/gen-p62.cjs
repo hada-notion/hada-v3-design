@@ -1,41 +1,86 @@
-// node gen-p62.cjs <out> [높이] — C-P62 캘린더 보기 장: 일 · 주 · 달 · 해 + tray (대표 261214 "화면은 딱 보기까지", 2-2-26)
-// 그림 = 앱(docs/app 학사일정 · 보강 화면, 1440×900)에서 cal-lib가 그린 DOM을 그대로 뜬 조각(tools/parts/view-sheets/frag/cal-*.html, 뜨는 법 = view-sheets/capture.cjs) — 장에 손으로 그리지 않음. 글은 일반 예시 값('일정 A')으로 바꿔 뜸.
-// 4상태: ① 타이틀 줄 + 기간 머리 ② 보조창 열림 · 닫힘 ③ 빈 상태 ④ 끝남 접힘(부품에 없음 → 키 요청). 이미 있는 C-P05(캘린더 부품) · C-P37(공용 표 보기 · 캘린더) 위에 '보기 한 장' 더함.
-const V = require("./view-sheet-lib.cjs"), { card, ul, note, tbl, L } = Object.assign({}, V, { ul: require("./parts-lib2.cjs").ul });
-const S = V.makeSheet("q62");
-const c01 = card("01", "타이틀 줄 + 기간 머리 — 일 · 주 · 달 · 해", "캘린더 보기 위쪽 두 줄: 타이틀 줄(아이콘 · 제목 · 보기 탭 · 도구) + 기간 머리(‹ 기간 › · 오늘 · 모양 단추). 앱 부품 cal-lib가 그림.",
-  "기간 머리 = 공용 부품 period-nav(pnMake) — 일 ‹ 2026.12.14 › [오늘] · 주 ‹ 2026.12.13 – 12.19 › [이번 주] · 달 ‹ 2026년 12월 › [이번 달] · 해 ‹ 해 › 연간 격자. 모양 단추 = 주간 · 월간 · 연간(키 1 · 5 · 7 = 보이는 요일 — 1 = 일 보기).",
-  S.stack([S.frame("cal-day", "일(주간 보기에서 보이는 요일 1일)"), S.frame("cal-week", "주"), S.frame("cal-month", "달"), S.frame("cal-year", "해")]) + ul(["보기 이름은 부품 내부 값 cv 0 목록 · 1 주간(cd=1 이 일) · 2 월간 · 3 연간.", "글 · 숫자는 예시 값(일정 A …). 모양 · 간격 · 색은 앱 그대로."]), 1);
-const c02 = card("02", "보조창 닫힘 · 열림", "일정 하나를 누르면 오른쪽에 보조창(380)이 열리고 달력 폭이 그만큼 줄어듦. 닫기 · Esc · 바깥 누름으로 닫힘.",
-  "닫힘 = 본문 전체 폭(1159) · 열림 = 본문 779 + 보조창 380. 열린 동안 누른 일정은 선택 테두리.", S.stack([S.frame("cal-month", "닫힘"), S.frame("cal-month-aside", "열림 — 일정을 누름")]), 1);
-const c03 = card("03", "빈 상태", "보이는 일정이 하나도 없을 때(예: 검색 결과 0). 달력 격자는 그대로 두고 위에 안내 줄 하나.",
-  "안내 글 = 부품 emptyOf 기본 글(탭 · 검색어를 따라 바뀜). 빈 칸을 끌거나 두 번 누르면 추가하는 메뉴는 그 안내가 붙음.", S.stack([S.frame("cal-month-empty", "빈 상태 — 검색 결과 0")]), 1);
-const c04 = card("04", "tray — 주간 보기 안의 배정 대기 줄", "명세 cal.tray가 있을 때 주간 보기 위에 붙는 배정 대기 줄(트레이). 칩을 끌어 시간 칸에 놓으면 배정.",
-  "지금 부품은 주간 보기 안에서만 트레이를 그림(cal-lib calTrayOn = 주간 · 읽기 전용 아님). 주 보기 밖(단형의 목록 단)에서 쓰기는 키 요청 ③.", S.stack([S.frame("cal-tray", "주간 + tray")]), 1);
-const c05 = card("05", "끝남 접힘", "기간 안의 끝난 것을 한 줄('끝남 n')로 접어 두는 모양.", "부품에 없음 — 새로 그리지 않음. 키 요청 ①(period.done:'fold').", S.missing("끝남 접힘", "캘린더에는 끝난 일정을 접는 칸이 없음(끝난 일정도 날짜 칸에 그대로 놓임). 키가 생기면 이 칸에 그 결과를 실음.", "①"), 1);
-const c06 = S.keyReq("06", "키 요청 목록", [
-  ["캘린더", "끝남 접힘 — 기간 안 끝난 일정을 '끝남 n' 한 줄로 접기", "①", "period.done:'fold'. 지금은 끝난 일정도 날짜 칸에 그대로 보임(카드 05 비워 둠)"],
-  ["캘린더", "밀린 것 위 — 지난 · 안 끝난 일정을 위로", "①", "period.overdue:true. 지금은 날짜 순으로만 놓임"],
-  ["캘린더", "tray를 주 보기 밖에서 쓰기 — 단형 목록 단", "③", "cal.tray 는 주간 보기 안에서만 그려짐(카드 04)"],
-  ["캘린더", "캘린더 맨 위 '그날 생긴 일' 줄(문의 등)", "③", "달 · 주 머리 위에 그날 일어난 일을 한 줄로 — 지금은 없음"],
-]);
-const T = require("./sheet-tail.cjs");
-const tl = T.tail({ id: "C-P62", no: ["07", "08"], title: "캘린더 보기 — 명세 cal + 보기 값",
-  sources: ["tools/menus/parts/cal-lib.js — 캘린더 일 · 주 · 달 · 해 · 위 줄(pnMake) · 보조창 · 빈 상태 · tray", "tools/parts/tpl/period-nav.html — 기간 넘김 머리", "tools/parts/tpl/cal-bar.html · cal-month.html · cal-week.html · cal-year.html — 캘린더 마크업"],
-  check: ["menus/parts/cal-lib.js", "menus/parts/chartfeed-lib.js"].map((f) => ({ file: "tools/" + f })),
-  note: "이 장의 모양은 앱 DOM을 그대로 뜬 것(손그림 아님) — 그림을 정하는 입력은 메뉴 명세 SPEC()의 cal 칸 + 보기 값 vw.",
-  notAvail: ["끝남 접힘(period.done:'fold') — 키 요청 ①", "주 보기 밖 tray · '그날 생긴 일' 줄 — 키 요청 ③"],
-  vals: [
-    ["cal", "묶음", "{ view, views, tray, allTabs, move }", "명세의 캘린더 선언. cal.off = 캘린더 끔 · 선언이 없으면 날짜 칸이 있는 화면이 자동으로 켬"],
-    ["cal.views", "목록", "['월간','주간']", "보이는 모양 이름들(목록 · 주간 · 월간 · 연간 · 근무표). 없으면 목록 · 주간 · 월간 · 연간 전부"],
-    ["cal.view", "숫자", "2", "처음 모양 — 0 목록 · 1 주간 · 2 월간 · 3 연간"],
-    ["cal.tray", "묶음", "{ rows() }", "주간 보기 위 배정 대기 줄. rows() = 대기 줄 목록"],
-    ["cal.allTabs", "참 · 거짓", "true", "탭 상관없이 이 화면의 모든 줄을 그림"],
-    ["cv", "숫자", "2", "보기 값 — 캘린더 모양(0 목록 · 1 주간 · 2 월간 · 3 연간 · 4 근무표)"],
-    ["cd", "숫자", "1", "보기 값 — 주간 모양의 보이는 요일 수(1 = 일 보기 · 5 · 7). 키 1 · 5 · 7"],
-  ] });
-const fs = require("fs");
-let out = L.page("C-P62 · 캘린더 보기", "C-P62 · 캘린더 보기 — 일 · 주 · 달 · 해 + tray (타이틀 줄 · 기간 머리 · 보조창 열림/닫힘 · 빈 상태 · 끝남 접힘)", "예시 데이터로 도는 캘린더 보기 한 장. 앱 cal-lib가 그린 결과를 그대로 실음 — 없는 칸은 비워 두고 키 요청으로.", [c01, c02, c03, c04, c05, c06, tl].join("\n"), process.argv[3] ? Number(process.argv[3]) : undefined);
-out = out.replace("</style>\n</helmet>", S.style() + "\n</style>\n</helmet>");
-fs.writeFileSync(process.argv[2], out);
-console.log("ok", Math.round(out.length / 1024) + "KB");
+// node gen-p62.cjs <out> [높이] — C-P62 속성 새 종류 넷: 사람 · 전화 · 사진 · 파일 (모듈 기획 1-11 · 1-13 · 1-14, 2-1 mod-prop-types 261214)
+// 그림 = 앱 원본 tools/parts/tpl/phone-cell.html · file-cell.html을 복사 없이 읽고, 값은 tools/menus/parts/prop-lib.js(propPhVals · propFileCell · propPersonShow)가 만든 그대로. 예시 데이터만.
+// 사람 칸은 따로 마크업 조각이 없음(값 · 모양 규칙만 — 표 칸 그림은 칩 · 아바타 부품) → 규칙 표로 보임.
+const fs = require("fs"), path = require("path"), L = require("./parts-f-lib.cjs"), { C, esc, tpl, card, tbl, endCards, valRows, page, VAL } = L;
+const A = require("./gen-a-lib.cjs");
+global.window = { HADA_FEATHER: eval("(" + fs.readFileSync(path.join(__dirname, "../icons-feather.js"), "utf8").replace(/^[\s\S]*?window\.HADA_FEATHER = /, "").replace(/;\s*$/, "") + ")") };
+const E = A.engine(["prop-lib"]);
+// 값 이름표(⟦값:이름⟧) → 값: 색 · 간격 · 모서리 · 글자 모두(tpl()은 색만 읽음)
+const LOOK = (n) => { if (n === "강조") return VAL.강조.강조; for (const g of ["색", "간격", "모서리", "글자"]) if (VAL[g] && n in VAL[g]) return VAL[g][n]; throw new Error("값 이름 없음: " + n); };
+const RV = (t) => t.replace(/⟦값:([^⟧]+)⟧/g, (m, n) => LOOK(n));
+const RAW = (n) => RV(fs.readFileSync(path.join(__dirname, "tpl", n + ".html"), "utf8").replace(/\n$/, ""));
+const PH = RAW("phone-cell"), FC = RAW("file-cell");
+const rename = (t, from, to) => t.replace(new RegExp("\\{\\{" + from + "\\.", "g"), "{{" + to + ".");
+const vals = { accent: VAL.강조.강조 };
+const box = (inner, cap, w = 300) => `<div style="display:flex;flex-direction:column;gap:8px;width:${w}px"><div style="border:1px solid ${C("회색-3")};border-radius:8px;background:${C("회색-1")};padding:10px 12px;min-height:34px;display:flex;align-items:center">${inner}</div><span style="font-size:12px;line-height:1.5;color:${C("회색-6")}">${cap}</span></div>`;
+const row = (arr) => `<div style="display:flex;flex-wrap:wrap;gap:20px 24px;align-items:flex-start">${arr.join("")}</div>`;
+const noop = () => {};
+
+// ── 전화(1-13): 저장 = 숫자만 · 표시 = 하이픈 · 가림 · 문자 단추(바로 안 보내고 확인창)
+const phCols = { plain: { name: "전화" }, mask: { name: "전화", mask: true } };
+const phEx = [
+  ["p0", "기본 — 010-0000-0000 꼴", phCols.plain, "01012345678", { phone: false }, false],
+  ["p1", "마우스 올림(폰이면 tel: 링크) — 전화 · 문자 단추", phCols.plain, "01012345678", { phone: true }, true],
+  ["p2", "가림 — 가운데 네 자리 별, 권한 있는 사람만 [보기]", phCols.mask, "01012345678", { can: true }, true],
+  ["p3", "가림 · 권한 없음 — 단추 없음", phCols.mask, "01012345678", { can: false }, true],
+  ["p4", "꼴이 안 맞음 — 저장은 받고 옆에 주황 점(확인 필요)", phCols.plain, "0212345", {}, false],
+  ["p5", "10자리(010-000-0000)", phCols.plain, "0101234567", {}, false],
+];
+phEx.forEach(([p, , c, v, o, act]) => { vals[p] = Object.assign(E.propPhVals(c, v, o), { act }); });
+const c01 = card("01", "전화 칸 — 숫자만 저장 · 보일 때 꼴 맞춤", row(phEx.map(([p, cap]) => box(rename(PH, "ph", p), cap))),
+  { sub: "마크업 = tools/parts/tpl/phone-cell.html(값 <code>ph</code>) · 값 = <code>propPhVals(칸, 값, { can, seen, phone })</code>(prop-lib.js). 저장은 숫자만 · 하이픈 없이(+82는 0으로), 문자 단추는 바로 보내지 않고 발송 확인 창을 엶. 아이콘 Feather phone · message-square · eye." });
+
+// ── 사진 · 파일(1-14)
+const stu = { name: "이름 A" };
+const fcEx = [
+  ["f0", "사진 있음 — 작은 정사각(모서리-작은)", { name: "사진", type: "img" }, "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><rect width='32' height='32' fill='%23D8D5CE'/></svg>", stu, {}],
+  ["f1", "사진 없음 — 이름 첫 글자", { name: "사진", type: "img" }, "", stu, {}],
+  ["f2", "사람 사진 — 둥근 모서리(모서리-둥근)", { name: "사진", type: "img" }, "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><rect width='32' height='32' fill='%23D8D5CE'/></svg>", stu, { person: true }],
+  ["f3", "읽기 실패 — 그림 아이콘 + 안내", { name: "사진", type: "img" }, "x.png", stu, { broken: true }],
+  ["f4", "읽는 중 — 빈 바탕", { name: "사진", type: "img" }, "x.png", stu, { loading: true }],
+  ["f5", "파일 한 개 — 아이콘 + 이름 + 크기", { name: "파일", file: true }, [{ n: "안내문.pdf", s: 245760 }], stu, {}],
+  ["f6", "파일 여럿 — 'n개'", { name: "파일", file: true, many: true }, [{ n: "안내문.pdf", s: 245760 }, { n: "명단.xlsx", s: 20480 }, { n: "사진.png", s: 1572864 }], stu, {}],
+  ["f7", "올리는 중 — 진행 막대(0~100)", { name: "파일", file: true }, [{ n: "시간표.hwp", s: 51200 }], stu, { up: 60 }],
+  ["f8", "파일 없음 — 칸 비움", { name: "파일", file: true }, [], stu, {}],
+];
+fcEx.forEach(([p, , c, v, r, o]) => { const x = E.propFileCell(c, v, r, o); if (x.rd) x.rd = RV(x.rd); vals[p] = Object.assign(x, { go: noop, dov: noop, dlv: noop, dro: noop }); });
+const c02 = card("02", "사진 · 파일 칸 — 한 모듈, 이름표 둘", row(fcEx.map(([p, cap]) => box(rename(FC, "fc", p), cap, 220))),
+  { sub: "마크업 = tools/parts/tpl/file-cell.html(값 <code>fc</code>) · 값 = <code>propFileCell(칸, 값, 줄, { broken, loading, person, up })</code>. 사진 = 그림 주소 글(없으면 비어) · 파일 = <code>{ n 이름, s 바이트 }</code> 목록 또는 이름 글. 올리기 = <code>propUpload</code>(고르기 창 → 거름 → 사진은 폭 800 · 1MB 안으로 줄임, 네모는 가운데를 잘라 96) · 파일은 20MB 안. 아이콘 Feather image · file-text · file." });
+
+// ── 사람(1-11): 마크업 없음 — 값 · 모양 규칙을 함수 결과로 보임
+const nc = (t) => t.replace(/<\/?code>/g, "");
+const pj = (x) => esc(JSON.stringify(x));
+const personEx = [
+  ["직원 한 명", { name: "사람", link: "직원" }, "강사 A", { staff: [{ name: "강사 A" }] }],
+  ["직원 여럿(셋까지 겹침 · 나머지 +n)", { name: "사람", link: "직원", many: true }, "강사 A, 강사 B, 강사 C, 강사 D, 강사 E", {}],
+  ["그만둔 직원 — 꼬리 '퇴사'", { name: "사람", link: "직원" }, "강사 A", { staff: [{ name: "강사 A", left_on: "2026-11-30" }] }],
+  ["학생 — 이름 + 학교 · 학년(짧게는 이름만)", { name: "학생", link: "학생" }, "이름 A", {}],
+  ["그만둔 학생 — 꼬리 '퇴원'", { name: "학생", link: "학생" }, "이름 A", { gone: ["이름 A"] }],
+];
+const c03 = card("03", "사람 칸 — 직원 · 학생을 가리키는 칸(마크업 조각 없음, 값 · 모양 규칙)", tbl(["상황", "칸 선언", "propPersonShow 결과(items 이름 · 꼬리 · 그만둠 · +n)"], personEx.map(([t, c, v, o]) => { const s = E.propPersonShow(c, v, null, o); return [t, pj(c), esc(s.items.map((i) => i.name + (i.tail ? "(" + i.tail + ")" : "") + (i.gone ? " 그만둠" : "")).join(" · ") + (s.moreT ? " " + s.moreT : "") + (s.k === "직원" ? " — 앞에 아바타" : " — 이름만 앞"))]; }), [230, 260, 0]) +
+  `<div style="height:4px"></div>` + tbl(["규칙", "내용"], [
+    ["대상 종류", "<code>link: '직원' | '학생'</code> — 선언 <code>사람(학생)</code>이면 학생 · 옛 꼴은 학생 칸 이름으로 읽음(<code>propPersonKind</code>)"],
+    ["필터", "이다 · 아님 · 나 · 비어 있음 — <code>propPersonOps</code> · <code>propPersonHit(op, 값, 찾는 이름, 나, 여럿)</code>"],
+    ["정렬", "이름 가나다(여럿은 첫 사람), 빈 값은 맨 뒤 — <code>propPersonCmp</code>"],
+    ["켜지는 보기", "사람(직원) 칸 + 날짜 · 기간 칸이 함께 있으면 캘린더 겹침 후보 — <code>propPersonCalWho</code>"],
+    ["좁은 화면", "숨김 순위 — 사람 2 · 학생 칸 1(1이 끝까지 남음) — <code>propPersonRank</code>"],
+    ["그만둠", "직원 = 서버 <code>staff.left_on</code>(날짜 있으면 그만둠) · 학생 퇴원은 부르는 쪽이 이름 목록으로 알려 줌 — <code>propPersonGone</code>"],
+  ].map(([a, b]) => [a, nc(b)]), [150, 0]), { sub: "서버 값 꼴은 그대로(이름 글 또는 쉼표로 이은 이름들) — 열쇠로 저장은 서버가 열쇠를 줄 때 부르는 쪽 몫. 색 · 아바타 그림은 칩 · 아바타 부품(C-P40 · C-P24)을 그대로 씀." });
+
+// ── 선언 한 줄 → 칸 꼴(propDeclNew)
+const decl = [["사람(직원 · 자동 · 여럿)", "link '직원' · staff · ro · many"], ["전화(가림)", "mask · ph '예: 010-0000-0000'"], ["사진(네모)", "square · accept 'image/*'"], ["파일(pdf · 여럿)", "accept ['pdf'] · many"]];
+const c04 = card("04", "선언 → 칸 꼴 — 새 종류 4개의 옵션", tbl(["선언 prop", "만들어지는 칸 꼴", "옵션 · 칸 한계"], decl.map(([a, b]) => [esc(a), esc(b), ""]).map((r, i) => [r[0], r[1], ["옵션 직원 · 학생 · 자동 · 여럿", "옵션 가림", "옵션 네모 · 서버 그림 통 1MB · 폭 800", "옵션 확장자 목록 · 여럿 · 서버 20MB"][i]]), [200, 300, 0]),
+  { sub: "<code>propOf(칸)</code>는 12종 + 새 4종 이름을 돌려 줌. 이미 적힌 값은 덮지 않음(<code>propDeclNew</code>)." });
+
+const MEAN = {
+  ph: "전화 칸 값 묶음(propPhVals + act)", "ph.on": "값이 있음", "ph.t": "보일 글(010-1234-5678 · 가림이면 010-****-5678)", "ph.warn": "꼴이 안 맞음 — 주황 점", "ph.warnT": "'확인 필요'", "ph.act": "올림 · 선택일 때 단추 보임",
+  "ph.canSee": "[보기] 단추(권한 + 가림)", "ph.seeT": "'보기'", "ph.seeGo": "가림 풀기(함수)", "ph.telOn": "전화 단추", "ph.telT": "'전화'", "ph.telGo": "tel: 걸기(함수)", "ph.smsOn": "문자 단추", "ph.smsT": "'문자'", "ph.smsGo": "발송 확인 창 열기(함수)",
+  fc: "사진 · 파일 칸 값 묶음(propFileCell)", "fc.on": "그릴 값이 있음", "fc.dov": "끌어 올림(함수)", "fc.dlv": "끌어 나감(함수)", "fc.dro": "끌어 놓음(함수)", "fc.photo": "사진이면 참", "fc.rd": "사진 모서리(px)", "fc.loading": "읽는 중", "fc.has": "그림 있음", "fc.src": "그림 주소", "fc.alt": "대체 글", "fc.big": "'크게 보기'", "fc.go": "크게 보기(함수)",
+  "fc.broken": "읽기 실패", "fc.brokenT": "실패 안내 글", "fc.iniOn": "첫 글자 보임", "fc.ini": "이름 첫 글자", "fc.upOn": "올리는 중", "fc.up": "진행(0~100)", "fc.fileOn": "파일 줄 보임", "fc.icd": "아이콘 path", "fc.t": "파일 이름 · 'n개'", "fc.sizeOn": "크기 보임", "fc.size": "12KB · 1.4MB",
+};
+const rows = [["propPhVals(칸, 값, 옵션)", "함수", "{ on, t, warn, masked, canSee, telOn, smsOn … }", "전화 칸 → phone-cell 값"], ["propFileCell(칸, 값, 줄, 옵션)", "함수", "{ photo, has, src, fileOn, t, size, icd, rd … }", "사진 · 파일 칸 → file-cell 값"], ["propPersonShow(칸, 값, 줄, 옵션)", "함수", "{ items[{name, pre, tail, gone}], more, moreT }", "사람 칸 모양(마크업 없음)"], ["propUpload(칸, done)", "함수", "done([{ n, s, src|file }])", "고르기 창 → 거름 → 줄임"]];
+const H = parseInt(process.argv[3]) || 3400;
+const USE = { id: "C-P62", no: ["05", "06"], sources: ["tools/menus/parts/prop-lib.js(속성 모듈 ① — 사람 1-11 · 전화 1-13 · 사진/파일 1-14)", "tools/parts/tpl/phone-cell.html · file-cell.html(새 tpl · 값 이름은 파일 머리 글)", "tools/menus/parts/field-lib.js(올리기 고르기 filePick · fileDrop)"], notAvail: ["화면 연결 — 어느 메뉴 명세도 아직 <code>prop:</code> 선언을 안 씀(모듈 쪽 완료 · 메뉴 연결 전)", "사람 칸 마크업 조각 — 값 · 규칙만, 그림은 칩 · 아바타 부품"].map((s) => s.replace(/<[^>]+>/g, "")), vals: rows, valsNote: "표 칸을 그릴 때 부르는 함수. 템플릿이 받는 값 이름은 각 tpl 파일 머리 글에 있음(전화 <code>ph</code> · 사진/파일 <code>fc</code>)." };
+void valRows; void MEAN;
+fs.writeFileSync(process.argv[2], page({ title: "속성 새 종류 — 사람 · 전화 · 사진 · 파일", head: "C-P62 · 속성 새 종류 — 사람 · 전화 · 사진 · 파일", lead: "속성 모듈 ①이 12종에서 16종이 됨(대표 261214). 전화 · 사진/파일은 앱 원본 마크업 조각(phone-cell · file-cell)을 생성기(gen-p62.cjs)가 읽어 그렸고, 값은 prop-lib.js 함수가 만든 그대로입니다. 사람은 마크업 없이 값 · 모양 규칙.", body: [c01, c02, c03, c04].concat(endCards(USE)).join("\n"), vals, H }));
+console.log("ok");
