@@ -315,10 +315,11 @@ const PROF = (() => {
   let btn = must(cut("<!-- prof-btn", "<!-- /prof-btn -->"), /onClick="\{\{toggleProf\}\}"/, 'data-g="prof"');
   /* 입구 쪽에서만 값 이름표로 바꿔 끼움(대표 261214 — 틀 원본 Full.dc.html은 그대로): 단추 간격 · 여백 · 모서리, 머리글자 동그라미 · 글자꼴 · 흰 글자, 이름 글자꼴 · 색. 높이 44 · 동그라미 32는 그대로 */
   const HV0 = (n) => { const c = require("./parts/values/values.json").색[n]; if (!c) throw new Error("값 파일에 없는 색 " + n); return c; };
-  btn = must(btn, /gap:8px;padding:0 6px;border:0;border-radius:8px;/, "gap:⟦값:간격-기본⟧px;padding:0 ⟦값:간격-기본⟧px;border:0;border-radius:⟦값:모서리-기본⟧px;");
-  btn = must(btn, /(<span style="width:32px;height:32px;border-radius:)[^;]*px;/, "$1⟦값:모서리-둥근⟧px;");
-  btn = must(btn, /color:#FFFFFF;(display:flex;align-items:center;justify-content:center;)font-size:13px;font-weight:700/, "color:" + HV0("회색-1") + ";$1⟦값:글자꼴-세부설명-강조⟧");
-  btn = must(btn, /<span style="font-size:13px;font-weight:500;white-space:nowrap">/, '<span style="⟦값:글자꼴-본문-강조⟧;color:' + HV0("회색-9") + ';white-space:nowrap">');
+  const opt = (s, a, b) => a.test(s) ? s.replace(a, b) : s;   /* 틀 원본이 이미 값 이름표(2차, 대표 261214)면 바꿔 끼울 것이 없음 — 없어도 통과 */
+  btn = opt(btn, /gap:8px;padding:0 6px;border:0;border-radius:8px;/, "gap:⟦값:간격-기본⟧px;padding:0 ⟦값:간격-기본⟧px;border:0;border-radius:⟦값:모서리-기본⟧px;");
+  btn = opt(btn, /(<span style="width:32px;height:32px;border-radius:)[^;]*px;/, "$1⟦값:모서리-둥근⟧px;");
+  btn = opt(btn, /color:#FFFFFF;(display:flex;align-items:center;justify-content:center;)font-size:13px;font-weight:700/, "color:" + HV0("회색-1") + ";$1⟦값:글자꼴-세부설명-강조⟧");
+  btn = opt(btn, /<span style="font-size:13px;font-weight:500;white-space:nowrap">/, '<span style="⟦값:글자꼴-본문-강조⟧;color:' + HV0("회색-9") + ';white-space:nowrap">');
   let menu = cut("<!-- prof-menu", "<!-- /prof-menu -->");
   menu = must(menu, /onClick="\{\{closeProf\}\}"/, 'data-g="profx"');
   menu = must(menu, /<sc-if value="\{\{roleTogOn\}\}"[\s\S]*?<\/sc-if>/, "");
