@@ -4,7 +4,7 @@
 const fs = require("fs"), path = require("path");
 const dir = path.join(__dirname, "../menus/parts");
 const out = {};
-for (const f of fs.readdirSync(dir).filter((x) => x.endsWith("-lib.js"))) {
+for (const f of fs.readdirSync(dir).filter((x) => x.endsWith("-lib.js") || x === "narrow-rows.js")) {
   const txt = fs.readFileSync(path.join(dir, f), "utf8");
   const C = new Function("return (class {" + txt + "\n})")();
   for (const k of Object.getOwnPropertyNames(C.prototype)) { if (k === "constructor") continue; if (k in out) throw new Error("부품 이름 겹침: " + k); out[k] = C.prototype[k].bind(out); }
