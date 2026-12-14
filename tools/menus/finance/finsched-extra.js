@@ -3,7 +3,7 @@
   //   칩 = 결제일(청구서: 미납 = 청구일에 '납부 전' — 청구서에 납부 기한 칸이 없음) / 수입(결제 줄: 결제 완료 · 환불, 취소는 뺌) / 지출(비용 줄: 지출 · 정기 비용).
   //   금액 = 재무 메뉴와 같은 권한 키(hadaRole.perm('재무', 청구서 · 결제 · 비용)): 보기 이상이면 줄 글에 금액 · 안 보임이면 그 출처 줄을 안 줌(새 권한 키 없음). 합 · 이익 집계는 공용 함수가 없어 '—'(손익은 재무 › 손익).
   //   줄을 누르면 안내창 → 원본 메뉴(청구서 · 결제 · 비용)로 가는 단추(기존 go · menu 꼴). 손익(dash) · 수강료(fee)는 건드리지 않음.
-  fsPerm(menu) { try { if (!window.hadaRole) { if (!this._fsRw) { this._fsRw = 1; const again = () => { try { this.setState({}); } catch (e) { /* 그대로 */ } }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', again); else setTimeout(again, 0); } return 0; } return window.hadaRole.perm('재무', menu); } catch (e) { return 2; } }   /* 새로고침 첫 그림은 role.js(화면 뒤에 실림)보다 앞 — 역할을 모르면 안 보이게 두고, 읽힌 뒤 한 번 다시 그림(강사로 새로고침해도 금액 칩이 남지 않게) */
+  fsPerm(menu) { try { return window.hadaRole ? window.hadaRole.perm('재무', menu) : 2; } catch (e) { return 2; } }
   fsW(n) { return Number(n || 0).toLocaleString('ko-KR') + '원'; }
   fsPd(t) { const m = /^(\d{4})[.-](\d{1,2})[.-](\d{1,2})/.exec(t || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
   fsNum(v) { return Number(String(v == null ? '' : v).replace(/[^0-9-]/g, '')) || 0; }
