@@ -103,6 +103,7 @@
   "noPage",
   "owner",
   "page",
+  "pages",
   "rel",
   "tabT",
   "tabs",
@@ -588,6 +589,7 @@
  ],
  "rules[]": [
   "at",
+  "diff",
   "id",
   "src",
   "t",
