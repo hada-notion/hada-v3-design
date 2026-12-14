@@ -31,7 +31,7 @@ const W = (ms) => new Promise((r) => setTimeout(r, ms));
     await clickTx("^신규문의$"); await W(1500); await pg.locator('button:has-text("전체 23")').first().click({ timeout: 8000 }); await W(1200);
     await pg.evaluate(() => [...document.querySelectorAll("button")].filter((e) => e.textContent.trim() === "+ 학생 추가")[0].click()); await W(1800);
     await pg.evaluate(() => [...document.querySelectorAll("*")].filter((e) => e.children.length < 5 && /^한 명 추가/.test(e.textContent.trim()) && e.getBoundingClientRect().width > 0).sort((a, b) => a.textContent.length - b.textContent.length)[0].click()); await W(1500);
-    await pg.addScriptTag({ path: path.join(__dirname, "p37-snap.js") }); await W(300);
+    await pg.addScriptTag({ path: path.join(__dirname, "real-snap.js") }); await W(300);
   };
   const NM = () => pg.locator(A + " input").first();
   const IN = (lab) => pg.locator(A + ' input[aria-label="' + lab + '"]');
