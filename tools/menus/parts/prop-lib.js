@@ -42,4 +42,29 @@
   propUserClr(v) { let raw = ''; try { raw = (typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-opt')) || ''; } catch (e) { raw = ''; } if (!raw) return null;
     if (!this._puc || this._puc.raw !== raw) { const M = {}; try { const st = JSON.parse(raw), O = (st && st.opt) || {}, D = this.OPTD ? this.OPTD() : {}; Object.keys(O).forEach((tab) => { (Array.isArray(O[tab]) ? O[tab] : []).forEach((x) => { if (!x || !x.c || M[x.n] !== undefined) return; const s0 = (D[tab] || []).find((y) => y.n === x.n); if (!s0 || s0.c !== x.c) M[x.n] = x.c; }); }); } catch (e) {} this._puc = { raw, M }; }
     const n = this._puc.M[String(v == null ? '' : v)]; if (!n) return null; const o = this.optBy(n); return o ? [o.bg, o.ink] : null; }
+  /* ── 연결 표시 규칙(대표 261214 '특수 속성' — 대상 9 · 전체 꼴 / 짧은 꼴, 자리가 고름) ──
+     propLinkKind(칸) = 학생 · 클래스 · 직원 · 학부모 · 관 · 수업 · 교재 · 학교 · 날짜 | ''  (선언 prop '연결(학생)' 또는 옛 꼴에서)
+     propLink(종류, 값, 줄, 짧게?) → { pre: { t: 'dot'|'av'|'img'|'badge', c?, src?, txt? } | null, name, tail } — 전체 꼴 = 꾸밈 + 이름 + 꼬리, 짧은 꼴 = 꾸밈 + 이름(학생은 이름만 · 수업은 색 점 + 시간 · 날짜는 그대로) */
+  propLinkKind(c) { if (!c) return ''; if (c.link) return c.link; if (c.prop) { const P = this.propParse(c.prop); if (P.k === '연결' && P.o[0]) return P.o[0]; if (P.k === '날짜') return '날짜'; }
+    const n = c.name || ''; if (c.type === 'date') return '날짜'; if (this.stuColQ && this.stuColQ(n)) return '학생'; if (c.staff || c.person || this.PROP_RX().staff.test(n)) return '직원'; if (c.cls || (c.cls !== false && this.PROP_RX().cls.test(n))) return '클래스';
+    if (n === '학교') return '학교'; if (n === '관') return '관'; return ''; }
+  /* 날짜 전체 꼴: 어제 · 오늘 · 내일 + (요일), 그 밖 12/18(금) — 올해가 아니면 연도 붙임 · 시각이 있으면 뒤에 그대로. 날짜 꼴이 아니면 null(그대로 그림) */
+  propDateShow(v) { const m = /^\s*(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?:\s+(\d{1,2}:\d{2}))?\s*$/.exec(String(v == null ? '' : v)); if (!m) return null;
+    const d = new Date(+m[1], +m[2] - 1, +m[3]), t0 = new Date(), t = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate()), dd = Math.round((d - t) / 864e5), W = '일월화수목금토'[d.getDay()];
+    const day = dd === 0 ? '오늘' : dd === 1 ? '내일' : dd === -1 ? '어제' : (d.getFullYear() !== t.getFullYear() ? d.getFullYear() + '/' : '') + (d.getMonth() + 1) + '/' + d.getDate();
+    return day + '(' + W + ')' + (m[4] ? ' ' + m[4] : ''); }
+  /* 학교 꼬리표 = 학교급 한 글자(초 · 중 · 고) */
+  propSchoolLv(n) { const t = String(n || ''); return /초등학교$|초$/.test(t) ? '초' : /중학교$|중$/.test(t) ? '중' : /고등학교$|고$/.test(t) ? '고' : ''; }
+  propLink(k, v, r, short) { const t = String(v == null ? '' : v).trim(); if (!t) return null;
+    if (k === '학생') { const p = this.stuSplit ? this.stuSplit(t) : { name: t }; return { pre: null, name: p.name, tail: short ? '' : (this.stuMeta ? this.stuMeta(t) : '') }; }
+    if (k === '클래스') return { pre: { t: 'dot', c: this.valMake ? this.valMake('dot', t).cdot : '' }, name: t, tail: '' };
+    if (k === '직원') return { pre: { t: 'av', txt: t.slice(0, 1) }, name: t, tail: '' };
+    if (k === '학교') { const lv = this.propSchoolLv(t); return { pre: null, name: t, tail: short ? '' : lv }; }
+    if (k === '관') return { pre: { t: 'badge', txt: t.slice(0, 1) }, name: t, tail: '' };
+    if (k === '날짜') { const s = this.propDateShow(t); return { pre: null, name: s || t, tail: '' }; }
+    if (k === '학부모') { const rel = r && (r.rel || r.relation) || '', ch = r && (r.child || r.stu) || ''; return { pre: null, name: t, tail: short ? '' : [rel, ch ? '(' + ch + ')' : ''].filter(Boolean).join(' ') }; }   /* 관계 · 자녀 필드가 없으면 이름만 */
+    return { pre: null, name: t, tail: '' }; }
+  /* 표 칸(mkCell)이 먼저 묻는 곳 — 지금 템플릿 조각(글 + 꼬리 isX)으로 그릴 수 있는 종류만: 날짜 · 학교. 학생 · 클래스 · 직원 칸은 mkCell이 이미 같은 꼴로 그림. 명세 색 · 단추 · 상태가 있는 칸은 건드리지 않음 */
+  propLinkCell(r, a, c) { if (!c || c.chip || c.btn || c.badge || c.acts || c.optChip) return null; const k = this.propLinkKind(c); if (k !== '날짜' && k !== '학교') return null;
+    const L = this.propLink(k, this.attrText(r, a), r); return L ? { isX: true, text: L.name, meta: L.tail } : null; }
   // ●속성
