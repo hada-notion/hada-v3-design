@@ -96,7 +96,7 @@ html,body{height:100%;overflow:hidden}
 [data-part="채팅 시험 제어"]{display:none!important}
 body[data-built="0"] [data-pghead]>div:nth-child(2),body[data-built="0"] [data-pghead]>div:first-child>span:last-child,body[data-built="2"] [data-pghead]{visibility:hidden}
 body[data-built="0"] #out>div:first-child>[data-pgwrap]>*,body[data-built="2"] #out>div:first-child>[data-pgwrap]>*{display:none!important}
-body[data-built="0"] #out>div:first-child>[data-pgwrap]::before{content:"준비 중입니다";margin:48px auto;color:#6B6962;font-size:14px}
+body[data-built="0"] #out>div:first-child>[data-pgwrap]::before{content:"준비 중입니다";margin:48px auto;color:⟦값:회색-6⟧;font-size:14px}
 /* 차트(640×168 그림)가 카드를 채우고 글자는 폭과 상관없이 11px: 그림만 늘리고 글자·점은 되돌려 줄임(대표 261208 화면검사 5번) */
 svg.cfit{overflow:visible}
 svg.cfit text,svg.cfit circle{transform-box:fill-box;transform-origin:center;transform:scale(var(--ix,1),var(--iy,1))}

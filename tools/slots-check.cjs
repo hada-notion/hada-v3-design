@@ -114,7 +114,7 @@ function sweep(file) {
   const stat = ((sp.tabs || []).map((t) => t.status)).concat([undefined]);
   stat.forEach((st) => {
     let r; try { r = Object.assign({}, c.HK().newRow(), { name: "예시", status: st }); (sp.cols || []).forEach((col) => { if (r[col.key] == null || r[col.key] === "") r[col.key] = col.type === "date" ? "2026-12-10" : col.type === "num" ? "1" : (col.opts && col.opts[0]) || "예시"; }); } catch (e) { r = { name: "예시", status: st }; }
-    const cc = { S: c.state || {}, sel0: r, isNw: false, accent: "#2F4FA8", stC: {} };
+    const cc = { S: c.state || {}, sel0: r, isNw: false, accent: "⟦값:파랑-7|글자⟧", stC: {} };
     let tabs; try { tabs = (typeof A.tabs === "function" ? A.tabs(r, cc) : A.tabs) || []; } catch (e) { tabs = []; }
     (tabs.length ? tabs : [undefined]).forEach((t) => { let K; try { K = A.blocks(r, cc, t) || {}; ran++; } catch (e) { fail++; if (process.env.SLOTS_WHY) console.log("  못 돌림 " + (st || "-") + "/" + (t || "-") + ": " + String(e.message).slice(0, 80)); return; }
       const w = []; if (K.pv) { used.add("pv"); checkPv(K.pv, w); } if (K.btns) { used.add("btns"); checkBtns(K.btns, used, w); } if (K.send) { used.add("send"); checkSend(K.send, w); }

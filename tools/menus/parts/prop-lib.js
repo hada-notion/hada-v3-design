@@ -34,7 +34,7 @@
   propSum(c) { return !!c && c.type === 'num' && c.sum !== false; }
   /* 칩 색 규칙(대표 261214 최종): 상태 = 값마다 정해진 고정색(명세 chip/optChip · 옵션 색 편집으로 못 바꿈) · 선택 · 여러 선택 = 사용자가 고른 색만, 아니면 회색.
      고른 색 = ① ⋯ 색 창으로 고른 색(hada-v3-optc) ② 설정 › 옵션 저장(hada-v3-opt)에서 처음 값(OPTD)과 다른 색. 처음 값에 붙은 색은 고른 색이 아님(추천안 A) */
-  propChipOf(col, v, orig) { const G = ['#EFEEEB', '#4A4842'], c = ((this.COLS && this.COLS()) || []).concat((this.SPEC && this.SPEC().cols) || []).find((y) => y && y.name === col);
+  propChipOf(col, v, orig) { const G = ['#EFEEEB', '⟦값:회색-7|글자⟧'], c = ((this.COLS && this.COLS()) || []).concat((this.SPEC && this.SPEC().cols) || []).find((y) => y && y.name === col);
     if (c && c.badge) { const d = this.optChipOf ? this.optChipOf(col, v) : null; return orig || d || G; }
     const k = this.optCS()[this.optKey(col, v)]; if (k !== undefined) { const p = this.OPTPAL().find((x) => x[0] === k); if (p) return [p[2], p[3]]; }
     return this.propUserClr(v) || G; }
