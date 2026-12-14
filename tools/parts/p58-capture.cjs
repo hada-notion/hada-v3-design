@@ -45,7 +45,14 @@ const VIEWS = {
           comp.setCfg({ vw: Object.assign({}, comp.cfgOf().vw, { mode: V.mode, ce: V.ce || "" }), gr: comp.grDef() }); comp.setState({});
         }, { V, st });
         await SLEEP(1200);
-        if (st === "aside") { await pg.evaluate(() => { const e = [...document.querySelectorAll("*")].find((x) => x.children.length === 0 && x.textContent.trim() === "이름 A"); if (e) e.click(); }); await SLEEP(1200); }
+        if (st === "aside") {   // 줄 한 번 누름 = 칸 선택만 · 한 번 더 누르거나 Enter = 보조창(한번 선택, 두번 열기)
+          const open = () => pg.evaluate(() => { const a = document.querySelector("aside[data-aside]"); return !!a && a.getBoundingClientRect().width > 100; });
+          const loc = pg.getByText("이름 A", { exact: true }).first();
+          await loc.click(); await SLEEP(600);
+          for (const how of ["click", "enter", "dblclick"]) { if (await open()) break; if (how === "click") await loc.click(); else if (how === "enter") await pg.keyboard.press("Enter"); else await loc.dblclick(); await SLEEP(900); }
+          if (!(await open())) log.push(vk + "/" + st + " 보조창이 안 열림");
+          await SLEEP(600);
+        }
         if (SNAP) {
           await pg.addScriptTag({ path: path.join(__dirname, "p37-snap.js") });
           // 화면 틀 = 격자 — 왼쪽 메뉴 · 위 바(메뉴 이름이 들어 있음)는 빼고, 타이틀 줄(134)과 본문(보조창 포함)을 떠서 장에서 위아래로 붙임
