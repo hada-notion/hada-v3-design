@@ -477,7 +477,7 @@
       const m = S.mv; v.mvOn = !!m; v.mvBack = () => this.mvBack(); v.mvBackT = m ? m.l + ' 탭으로 돌아가기' : ''; }
     v.addPick = () => this.addNew(); this.amVals(v); this.ceVals(v); this.sppVals(v);   /* 여러 줄 추가 창은 공용 단계 창(hooks.wizard → wzVals)으로 그림 — 261213, 화면 hooks.bkVals 없앰 */
     // 카드 열 수: auto-fill(최소 폭 유지) — 보조창이 열리면 열 수가 줄어 이름이 잘리지 않음. 방향키 이동용 추정값
-    { const W = Math.min(S.vw || 1920, 1920), gw = W - (v.sideW || 281) - (v.chatW || 340) - (v.asideDisp === 'flex' ? 380 : 0) - 56 + 16 - (v.cardInd || 0), mn = v.cardMin || 190; this._cols = Math.max(1, Math.floor((gw + 8) / (mn + 8))); v.cols = this._cols; }
+    { const W = Math.min(S.vw || 1920, 1920), gw = W - (v.sideW || 281) - (v.chatW || 340) - (v.asideDisp === 'flex' ? ⟦값:보조창-폭-기본⟧ : 0) - 56 + 16 - (v.cardInd || 0), mn = v.cardMin || 190; this._cols = Math.max(1, Math.floor((gw + 8) / (mn + 8))); v.cols = this._cols; }
     {
       const k = S.pop;
       const AT = this.AT(), VLM = this.VLM();
@@ -553,7 +553,7 @@
       v.bellEmpty = v.bellList.length === 0;
       v.bellRead = () => this.setState({ nread: true });
       { const nt = S.nt; v.ntOn = !!nt; v.ntText = nt ? nt.t : ''; v.ntCan = !!(nt && nt.undo); v.ntB = Math.max(v.barOn ? 84 : 24, this.fabPad()); v.mvB = v.ntB + (nt ? 48 : 0); v.ntUndo = () => { const u = this.state.nt; if (!u || !u.undo) return; const U = this._undo || [], top = U[U.length - 1]; if (top && top.lx === u.undo) { this.undoRedo(false); return; } this.keepAct(() => this.setState({ lx: u.undo, nt: null })); };   /* 알림 [되돌리기] = Ctrl+Z와 같은 목록 */ }
-      v.exB = Math.max(v.barOn ? 84 : 24, this.fabPad()); { const ex = S.ex || ''; v.exText = /다$/.test(ex) ? ex : ex + ' 눌림'; }
+     
     }
     return v;
   }
