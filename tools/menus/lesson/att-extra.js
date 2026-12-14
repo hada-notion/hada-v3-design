@@ -1,6 +1,6 @@
   // ── 출결(attck) 덧붙임 — 일반 표 + 체크 명세 위에 얹는 것만(옛 손글 블록 att-block.js 를 명세로 옮김, 2-3-40 · 261213) ──
   //   명세(index.cjs attck)가 하는 것: 체크 보기 · 수업별 묶음 · 상태 3개 · 전원 출석 · 메모 · 날짜 칸. 여기는 값 계산 · 줄 규칙만:
-  //   줄 = 시간표 × 등록(std/att-rows.js attData0) · 그 반 담당 강사 · 조교만 수정(mine) · 알림은 보내지 않음(예시 저장만) · 출결 줄은 여기서 만들지 않음
+  //   줄 = 시간표 × 등록(std/att-rows.js attData0) · 그 반 담당 강사 · 조교만 수정(mine) · 학부모 알림은 담당자가 [보내기]를 눌러야만 나감 — 여기서는 자동으로 보내지 않음(예시 저장만) · 출결 줄은 여기서 만들지 않음
   attSt() { const o = (n) => this.optBy(n), L = ((this.PS() || {}).check || {}).states || [];   /* 날것 명세(PS) — SPEC()이 check.states를 c 꼴로 덮으므로 SPEC0을 읽지 않음 */ return L.map((x) => ({ v: x.v, sym: x.sym, c: [o(x.color).bg, o(x.color).ink, o(x.color).dot] })); }   /* ⑥ 출결 표시(대표 261214): 상태 · 기호 · 색 원본 = 명세 check.states 한 곳(lesson/index.cjs attck) — 여기서 따로 적지 않음. 색 = 옵션 이름 조회 optBy([바탕, 글자, 점]) */
   attK(n) { return this.PS().cols.find((c) => c.name === n).key; }
   srcData0() { return this.attData0().map((r) => ({ k0: r.k0, name: r.name, status: '출결', x: { mk: r.mk, mine: r.mine, tch: r.tch, s: r.s, e: r.e }, f: { '수업': r.lesson, '학교': r.school, '학년': r.grade, '출결': r.att, '메모': r.memo, '날짜': r.date } })); }
