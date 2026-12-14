@@ -6,7 +6,7 @@
 <title>공용 부품 보기</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
-:root{--a:#2F4FA8;--ink:#1F1E1B;--g:#6B6962;--bd:#E3E1DC;--bg:#F7F7F5;--sel:#E8EDF8;--ok:#1E6B3A;--line:#CFCCC5;--hov:#F1F4FB;--card:#fff}
+:root{--a:⟦값:파랑-7⟧;--ink:⟦값:회색-9⟧;--g:⟦값:회색-6⟧;--bd:#E3E1DC;--bg:#F7F7F5;--sel:#E8EDF8;--ok:⟦값:초록-6⟧;--line:#CFCCC5;--hov:#F1F4FB;--card:#fff;--bad:⟦값:빨강-7⟧;--warn:⟦값:주황-7⟧}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif}
 .app{display:grid;grid-template-columns:280px 1fr;height:100vh}
@@ -30,6 +30,9 @@ li.new .nm::after{content:" 새";font-size:11px;color:var(--ok);font-weight:700}
 .tg.old{color:var(--g);background:var(--bg)}
 .tg.val{color:var(--a);background:var(--sel)}
 .tg.draft{color:var(--ink);background:var(--bg)}
+li.gh{font-size:11px;font-weight:700;color:var(--g);padding:10px 12px 2px;letter-spacing:.02em}
+.bd{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 5px;margin-right:6px;border:1px solid var(--bd);color:var(--g);background:var(--bg)}
+.bd.s-확정{color:var(--ok);background:var(--card)}.bd.s-초안{color:var(--a);background:var(--sel)}
 li .sub{display:block;font-size:11px;color:var(--g);font-weight:400;margin-top:2px}
 .info{flex:none;background:var(--card);border-bottom:1px solid var(--bd);padding:8px 16px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--g)}
 .info .row{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
@@ -91,14 +94,16 @@ function setTab(t, keep) {
   const v = vis(); if (!keep) go(v.length ? v[0] : -1); else drawList();
 }
 function drawList() {
-  const v = vis(); $("list").innerHTML = "";
+  const v = vis(); $("list").innerHTML = ""; let lastGrp = null;
   v.forEach((i) => {
     const it = ITEMS[i], li = el("li"), b = el("button");
+    if (it.tab === "draft" && it.grp !== lastGrp) { lastGrp = it.grp; const gh = el("li", "gh", it.grp); $("list").appendChild(gh); }
     if (/새로 만듦/.test(it.name)) li.className = "new";
     b.appendChild(el("span", "id", it.lid || it.id));
     const nm = el("span", "nm", it.name.replace(/\s*\(새로 만듦\)/, ""));
     if (it.tab === "old") nm.appendChild(el("span", "sub", it.ver + " 판"));
-    else if (it.tab === "val" || it.tab === "draft") nm.appendChild(el("span", "sub", it.sub));
+    else if (it.tab === "draft") { const sb = el("span", "sub"); sb.appendChild(el("span", "bd s-" + it.status, it.status)); sb.appendChild(document.createTextNode(it.by + " · " + it.date)); nm.appendChild(sb); }
+    else if (it.tab === "val") nm.appendChild(el("span", "sub", it.sub));
     else if (it.changed) nm.appendChild(el("span", "sub", it.changed.join("·") + " 뒤 바뀜"));
     b.appendChild(nm);
     if (i === cur) b.setAttribute("aria-current", "true");
@@ -121,12 +126,13 @@ function row(k, v) { const r = el("div", "row"); r.appendChild(el("span", "k", k
 function drawInfo(it) {
   const box = $("info"); box.innerHTML = "";
   if (it.tab === "val") { box.appendChild(row("무엇", it.about)); box.appendChild(row("정하기", it.decide)); return; }
-  if (it.tab === "draft") { box.appendChild(row("상태", it.status + " · " + it.date + " · " + it.by)); if (it.note) box.appendChild(row("메모", it.note)); const w = el("span"); w.appendChild(el("code", "", it.path)); w.appendChild(document.createTextNode(" ")); w.appendChild(copyBtn(it.path, "경로 복사")); box.appendChild(row("원본", w)); return; }
+  if (it.tab === "draft") { box.appendChild(row("묶음", it.grp)); box.appendChild(row("상태", it.status)); box.appendChild(row("출처", it.by + " · " + it.date)); if (it.note) box.appendChild(row("메모", it.note)); const w = el("span"); w.appendChild(el("code", "", it.path)); w.appendChild(document.createTextNode(" ")); w.appendChild(copyBtn(it.path, "경로 복사")); box.appendChild(row("원본", w)); return; }
   if (it.tab === "old") {
     box.appendChild(row("무엇이 다름", it.note));
     const f = document.createDocumentFragment(); f.appendChild(el("code", "", it.restore)); f.appendChild(document.createTextNode(" ")); f.appendChild(copyBtn(it.restore, "명령 복사"));
     const w = el("span"); w.appendChild(f); box.appendChild(row("다시 꺼내기", w));
   } else box.appendChild(row("판", it.same ? "지금 원본으로 그린 장 · " + it.same + " 판과 같음" : it.changed ? "지금 원본으로 그린 장 · " + it.changed.join("·") + " 판에서 바뀜(옛 장은 이전 탭)" : "지금 원본으로 그린 장"));
+  if (it.terms && it.terms.length) box.insertBefore(row("부르는 이름", it.terms.join(" · ")), box.firstChild);
   const u = it.uses || { list: [], notes: [], parts: [] }, w = el("div");
   if (u.list.length) {
     const d = el("details"), sm = el("summary", "", (u.scope === "전부" ? "모든 화면 " : u.scope === "엔진" ? "엔진 화면 전부 " : "") + u.list.length + "개 / " + META.all + (u.parts.filter((k) => k[0] !== "*").length ? " · 부품 " + u.parts.filter((k) => k[0] !== "*").join(", ") : ""));
@@ -135,6 +141,14 @@ function drawInfo(it) {
   u.notes.forEach((n) => w.appendChild(el("div", "", n)));
   if (!u.list.length && !u.notes.length) w.textContent = "연결 안 적힘 (tools/parts/sheet-parts.json에 더하면 나옴)";
   box.appendChild(row("쓰는 화면", w));
+  if (it.tab === "new") {   /* 실제 화면과 맞음 / 다름 — tools/parts/real-check.json(Playwright로 실제 화면과 대조) */
+    const R = it.real, r = el("div"), tone = !R ? "var(--g)" : R.판정 === "맞음" ? "var(--ok)" : R.판정 === "다름" ? "var(--bad)" : "var(--warn)";
+    const b = el("b", "", R ? R.판정 : "아직 대조 안 함"); b.style.color = tone; r.appendChild(b);
+    if (R && R.다름) r.appendChild(document.createTextNode(" — " + R.다름));
+    if (R && R.날짜) r.appendChild(el("small", "", " (" + R.날짜 + " 대조)"));
+    if (R && R.열기) { const a = el("a", "", "실제 화면 열기 ↗"); a.href = "../" + R.열기; a.target = "_blank"; a.rel = "noopener"; a.style.marginLeft = "10px"; r.appendChild(a); }
+    box.appendChild(row("실제 화면", r));
+  }
 }
 function go(i) {
   cur = i;
@@ -166,10 +180,14 @@ document.addEventListener("keydown", (e) => {
 $("fr").addEventListener("load", () => { try { $("fr").contentWindow.document.addEventListener("keydown", (e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { step(e.key === "ArrowRight" ? 1 : -1); e.preventDefault(); } }); } catch (e) {} });
 window.addEventListener("resize", size);
 cnt();
-const h = decodeURIComponent(location.hash.slice(1)), hm = h.match(/^(old|val|draft)(?::|$)/), ht = hm ? hm[1] : "new", hid = h.replace(/^(old|val|draft):?/, "");
-let hi = ITEMS.findIndex((x) => x.id === hid && x.tab === ht);
-if (hi < 0 && hid) hi = ITEMS.findIndex((x) => x.id === hid);
-if (hi >= 0) go(hi); else setTab(ht);
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1)), hm = h.match(/^(old|val|draft)(?::|$)/), ht = hm ? hm[1] : "new", hid = h.replace(/^(old|val|draft):?/, "");
+  let hi = ITEMS.findIndex((x) => x.id === hid && x.tab === ht);
+  if (hi < 0 && hid) hi = ITEMS.findIndex((x) => x.id === hid);
+  if (hi >= 0) go(hi); else setTab(ht);
+}
+route();
+window.addEventListener("hashchange", () => { const h = decodeURIComponent(location.hash.slice(1)).replace(/^(old|val|draft):?/, ""); if (!ITEMS[cur] || ITEMS[cur].id !== h) route(); });   /* 장 안 링크(C-P00 부르는 이름 목록)가 바깥 주소 #장번호로 보냄 */
 </script>
 </body>
 </html>

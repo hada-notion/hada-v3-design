@@ -36,7 +36,7 @@ const csq = (n, s = 10) => `<span aria-hidden="true" style="width:${s}px;height:
 const caret = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${G}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m6 9 6 6 6-6"></path></svg>`;
 // 줄(C-P27 irow와 같은 틀): 라벨 98 + 값
 const irow = (k, node, o = {}) => `<div style="display:flex;align-items:flex-start;gap:12px;min-height:30px;padding:5px 6px;margin:0 -6px;border-radius:6px;font-size:14px;line-height:1.5;${o.hover ? `background:${HOVER};` : ""}"><span style="width:98px;flex:none;color:${G};font-size:13px;padding-top:${o.pad ? "9px" : "0"}">${k}</span><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">${node}</div></div>`;
-const val = (v, o = {}) => `<span style="color:${v ? (o.ro ? "#4A4842" : INK) : HINT}">${v || o.empty || "비어 있음"}</span>`;
+const val = (v, o = {}) => `<span style="color:${v ? (o.ro ? "⟦값:회색-7|글자⟧" : INK) : HINT}">${v || o.empty || "비어 있음"}</span>`;
 const from = (t = "클래스에서") => `<span style="font-size:12px;color:${HINT}">${t}</span>`;
 const secT = (t, sub) => `<div style="display:flex;align-items:baseline;gap:8px;padding-bottom:6px"><span style="font-size:13px;font-weight:700;color:${A}">${t}</span>${sub ? `<span style="font-size:12px;color:${G}">${sub}</span>` : ""}</div>`;
 const grp = (t, rows, first, sub) => `<div style="display:flex;flex-direction:column;${first ? "" : `border-top:1px solid ${SEC};padding-top:16px;margin-top:18px;`}">${secT(t, sub)}${rows.join("")}</div>`;
@@ -63,7 +63,7 @@ const over = (node, left = 0, top = 0) => `<div style="position:relative;height:
 // 한 날짜 달력(C-P19 작은 판): first = 1일의 요일(0 = 일), sel = 고른 날, min = 이보다 앞 날 흐림, today = 오늘 테두리
 const miniCal = (o) => { const cells = []; for (let i = 0; i < o.first; i++) cells.push(""); for (let d = 1; d <= o.days; d++) cells.push(d);
   return `<div style="width:260px;box-sizing:border-box;padding:12px;background:#FFFFFF;border-radius:10px;box-shadow:0 8px 28px rgba(31,30,27,.16),0 0 0 1px ${LBD};display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;font-size:14px;font-weight:700"><span style="flex:1">${o.title}</span><span style="color:${G};display:flex;gap:6px">${ic("left", 16)}${ic("right", 16)}</span></div><div style="display:grid;grid-template-columns:repeat(7,32px);gap:2px;font-size:12px;text-align:center">${["일", "월", "화", "수", "목", "금", "토"].map((w) => `<span style="height:24px;line-height:24px;color:${G}">${w}</span>`).join("")}${cells.map((d) => !d ? "<span></span>" : `<span style="height:30px;line-height:30px;border-radius:6px;font-size:13px;${d === o.sel ? `background:${A};color:#FFFFFF;font-weight:700;` : d === o.today ? `box-shadow:inset 0 0 0 1px ${A};color:${A};font-weight:700;` : o.min && d < o.min ? `color:#C9C6BF;` : `color:${INK};`}">${d}</span>`).join("")}</div>${o.foot ? `<div style="border-top:1px solid ${LN};padding-top:8px;font-size:12px;color:${A};font-weight:500">${o.foot}</div>` : ""}</div>`; };
-const tip = (t) =>`<div style="max-width:260px;box-sizing:border-box;padding:8px 10px;border-radius:8px;background:#2E2D29;color:#FFFFFF;font-size:12px;line-height:1.6;position:relative;z-index:300">${t}</div>`;
+const tip = (t) =>`<div style="max-width:260px;box-sizing:border-box;padding:8px 10px;border-radius:8px;background:⟦값:회색-8⟧;color:#FFFFFF;font-size:12px;line-height:1.6;position:relative;z-index:300">${t}</div>`;
 const menu = (items, w = 260) => `<div style="width:${w}px;box-sizing:border-box;padding:6px;background:#FFFFFF;border-radius:10px;box-shadow:0 8px 28px rgba(31,30,27,.16),0 0 0 1px ${LBD};display:flex;flex-direction:column;gap:2px;position:relative;z-index:100">${items.map(([icn, t, sub, o = {}]) => `${o.sep ? `<div style="height:1px;background:${LN};margin:4px 2px"></div>` : ""}<div style="min-height:36px;box-sizing:border-box;border-radius:6px;display:flex;align-items:center;gap:10px;padding:6px 10px;${o.hv ? `background:#F1F4FB;` : ""}${o.off ? "opacity:.45;" : ""}">${ic(icn, 16, o.red ? ERR : G)}<span style="display:flex;flex-direction:column;gap:1px;flex:1;min-width:0"><span style="font-size:14px;color:${o.red ? ERR : INK}">${t}</span>${sub ? `<span style="font-size:12px;color:${G}">${sub}</span>` : ""}</span>${o.new ? `<span style="height:18px;padding:0 5px;border-radius:4px;background:${INFOB};color:${INFO};font-size:11px;font-weight:700;line-height:18px">새</span>` : ""}</div>`).join("")}</div>`;
 const guide = (t, o = {}) => `<div style="display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:8px;background:${o.warn ? WARNB : o.err ? ERRB : INFOB};color:${o.warn ? WARN : o.err ? ERR : INFO};font-size:13px;line-height:1.6">${ic(o.warn || o.err ? "alert" : "info", 16)}<span style="flex:1">${t}</span></div>`;
 const lab = (t, sub) => `<span style="font-size:12px;font-weight:500;color:${G}">${t}${sub ? ` <span style="font-weight:400;color:${HINT}">· ${sub}</span>` : ""}</span>`;
@@ -252,7 +252,7 @@ const thd = (cols) => `<div style="display:flex;height:34px;align-items:center;b
 const p33c03 = card("03", "여는 곳 — 줄 메뉴 · 선택 막대", "클래스 > 수강학생 표.", "줄 메뉴의 \"종료하기\"는 앱 그대로(아래 작은 글 \"오늘까지 · 내일부터 종료\"), 누르면 바로 끝내지 않고 이 창을 엶. 선택 막대도 같은 창.",
   well([
     st("줄 메뉴", menu([["copy", "복제", ""], ["end", "종료하기", "오늘까지 · 내일부터 종료", { hv: 1 }], ["swap", "다른 반으로 옮기기", "이전 수강 종료 + 새 수강", { new: 1 }], ["trash", "삭제", "휴지통으로", { sep: 1, red: 1 }]]), 260),
-    st("선택 막대 — 3건", `<div style="width:220px;display:flex;flex-direction:column;gap:8px"><div style="height:40px;box-sizing:border-box;padding:0 12px;border-radius:10px;background:#2E2D29;color:#FFFFFF;display:flex;align-items:center;gap:12px;font-size:13px;white-space:nowrap"><b>3건 선택</b><span style="display:flex;align-items:center;gap:4px;color:#BFD0F5;font-weight:700">${ic("end", 14)}종료하기</span><span style="display:flex;align-items:center;gap:4px">${ic("trash", 14)}삭제</span></div>${note("메시지 발송은 등록 화면에서 뺌(앱 그대로).")}</div>`, 220),
+    st("선택 막대 — 3건", `<div style="width:220px;display:flex;flex-direction:column;gap:8px"><div style="height:40px;box-sizing:border-box;padding:0 12px;border-radius:10px;background:⟦값:회색-8⟧;color:#FFFFFF;display:flex;align-items:center;gap:12px;font-size:13px;white-space:nowrap"><b>3건 선택</b><span style="display:flex;align-items:center;gap:4px;color:#BFD0F5;font-weight:700">${ic("end", 14)}종료하기</span><span style="display:flex;align-items:center;gap:4px">${ic("trash", 14)}삭제</span></div>${note("메시지 발송은 등록 화면에서 뺌(앱 그대로).")}</div>`, 220),
   ].join("")) + ul([
     "앱 endEnr()는 지금 누르자마자 오늘로 넣음 → 이 창을 거쳐 고른 날로. 줄 메뉴 작은 글은 그대로 둠(기본값을 알려 주는 말).",
     "종료하기는 수강 중 · 예정 줄에만, 다른 반으로 옮기기는 수강 중 · 예정 · 휴원 줄에만(C-P34 03). 종료 줄에는 대신 \"다시 수강\"(종료일 비움)을 둘지는 앱 손시험 뒤에.",
@@ -300,10 +300,73 @@ const p34c03 = card("03", "예정 등록은 옮기지 않고 바로 바꿈", "�
     "시작일 미정 예정도 같음(휴원 중인 수강은 01처럼 옮김). 종료된 등록에는 이 메뉴가 없음(새로 등록).",
   ]));
 
+const TL = require("./sheet-tail.cjs");
+const tl31 = TL.tail({ id: "C-P31", no: ["06", "07"], title: "수강등록 창(enrAddDecl) · 수강 상태(enrState)",
+  sources: ["tools/menus/class/enr-extra.js — 수강학생 덧붙임(enrAddDecl · enrBtns · plRowMenu · enrPatch · enrCap · enrSlotsOf)", "tools/menus/parts/val-lib.js — ENR()(상태 이름 4가지) · enrState(s, e, pz, day)", "tools/menus/parts/enr-terms.cjs · stu-judge.cjs — 위 val-lib 줄을 사본 없이 읽는 노드 쪽 통로(이 시트 견본이 씀)"],
+  check: [{ file: "tools/menus/class/enr-extra.js" }, { file: "tools/menus/parts/val-lib.js" }],
+  note: "앱은 새 수강을 확인 창(수강등록)으로 받음 — 학생 · 클래스 · 수강 시작일 · 수강 시간. 저장 줄은 공용 저장 hada-v3-enr의 lx.bx. 수강 종료일(c2)은 저장된 줄에서 날짜로 고침(enrPatch). 상태는 저장하지 않고 날짜로 계산(enrState).",
+  notAvail: ["시트의 '보조창'에서 수강 종료일을 같이 적는 칸 — 앱 수강등록 창은 수강 시작일만 받음(종료일은 저장된 줄에서)", "(?) 도움말 · 시작일 미정 안내 글은 앱이 값으로 받지 않음"],
+  vals: [
+    ["stu", "글", "\"학생 이름\"", "수강등록 창 학생 칸(고르기). 목록 = 학생 표(stuIdx). 기본 첫 학생"],
+    ["cls", "글", "\"클래스 열쇠\"", "수강등록 창 클래스 칸(고르기). 화면에는 지금 이름(clsNm), 저장에는 열쇠. 같은 학생이 같은 반에 수강 중이면 등록 막힘"],
+    ["day", "날짜", "\"2026-12-08\"", "수강 시작일. 기본 오늘. 정원이 찼으면 비움 = 대기로 저장(수강 시작일 비움)"],
+    ["slots", "글(쉼표)", "\"t1,t2\"", "수강 시간(클래스 시간표 줄 열쇠). 기본 전체. 줄이 둘 이상일 때만 칸이 나오고 하나 이상 골라야 함"],
+    ["c1", "날짜", "\"2026.03.02\"", "저장된 줄의 수강 시작일. 비움/오늘 뒤 → 예정"],
+    ["c2", "날짜", "\"2026.12.08\"", "저장된 줄의 수강 종료일(저장 열쇠 '퇴원일'). 지나면 수강 종료"],
+    ["pz", "목록", "[{ from, to, why }]", "휴원 기간들(enrollment_pauses). from~to 안이면 휴원. to 비움 = 복귀 미정"],
+    ["enrState", "함수", "enrState(s, e, pz, day)", "상태 계산: 시작일 없음/뒤 → 예정 · 종료일 지남 → 수강 종료 · 휴원 기간 안 → 휴원 · 그 밖 수강 중(day 기본 오늘)"],
+    ["ENR", "함수", "ENR() → { on, plan, hold, pause, end }", "수강 상태 이름: 수강 중 · 예정 · 보류 · 휴원 · 수강 종료(옛 이름 종료 · 퇴원 · 끝남은 수강 종료로 읽음)"],
+    ["cp", "묶음", "{ cap, fee, n }", "클래스 정원 · 수강료 · 수강 중 수(공용 저장 hada-v3-clscap). 정원이 찼으면 '대기로 저장', 안내 줄에 정원 n → n+1"],
+  ] });
+const tl32 = TL.tail({ id: "C-P32", no: ["04", "05"], title: "학생 · 클래스 고르기 값(수강등록 창 sel 칸 · plOpts)",
+  sources: ["tools/menus/class/enr-extra.js — 수강학생 덧붙임(enrAddDecl · enrBtns · plRowMenu · enrPatch · enrCap · enrSlotsOf)"],
+  check: [{ file: "tools/menus/class/enr-extra.js" }],
+  note: "앱은 두 고르기를 확인 창의 고르기 칸(kind 'sel')으로 줌 — 칸 하나가 { id, label, kind, v, opts: [{ v, t }] }. 표의 칸 입력창은 plOpts(칸 이름)가 같은 목록을 돌려줌.",
+  notAvail: ["찾기 입력 · 최근 목록 · 이미 등록된 클래스 흐림(지금 반 · 예정 · 지난 수강 꼬리표) — enr-extra.js 값에 없음. 앱은 이미 같은 반에 수강 중이면 [등록]만 막고 이유를 보임"],
+  vals: [
+    ["id", "글", "\"stu\" | \"cls\"", "고르기 칸 열쇠: 학생 = stu, 클래스 = cls"],
+    ["label", "글", "\"학생\"", "칸 이름(학생 · 클래스)"],
+    ["kind", "글", "\"sel\"", "칸 종류. 고르기 = sel(수강 시간은 multi, 날짜는 date)"],
+    ["v", "글", "\"학생 이름\"", "지금 고른 값. 처음엔 목록 첫 값(비면 '학생을 골라 주세요' · '클래스를 골라 주세요')"],
+    ["opts", "목록", "[{ v, t }]", "고를 값 목록. v = 저장 값, t = 보이는 글. 학생 = stuIdx() 값, 클래스 = clsNames() 열쇠 · 보이는 글은 clsNm(열쇠)"],
+    ["plOpts", "함수", "plOpts(\"클래스\" | \"학생\" | \"수강 종료 사유\")", "표 칸 입력창 목록. 클래스 = 클래스 이름들, 학생 = 새로 만든 줄의 학생 + 학생 표, 사유 = 닫힌 목록 withdraw_reason 사용 중인 값"],
+    ["busy", "묶음", "수강 중 · 예정 줄 하나", "같은 학생 × 같은 클래스에 종료 아닌 줄이 있으면 등록 막힘: \"○○은(는) 이미 ○○에 수강 중입니다\""],
+  ] });
+const tl33 = TL.tail({ id: "C-P33", no: ["04", "05"], title: "종료하기 확인 창(enrBtns · plRowMenu)",
+  sources: ["tools/menus/class/enr-extra.js — 수강학생 덧붙임(enrAddDecl · enrBtns · plRowMenu · enrPatch · enrCap · enrSlotsOf)"],
+  check: [{ file: "tools/menus/class/enr-extra.js" }, { file: "tools/menus/parts/val-lib.js" }],
+  note: "앱 종료하기는 날짜를 고르지 않음 — 수강 종료일 = 오늘로 고정(오늘이 마지막 수업 날, 내일부터 출결 명단에서 빠짐). 보조창 단추와 줄 메뉴가 같은 enrPatch로 저장. 확인 창 선언 모양은 아래.",
+  notAvail: ["마지막 수업 날을 직접 고르는 날짜 칸 · 여러 건 종료(선택 막대 \"종료하기\") — enr-extra.js에 없음(여러 건은 일괄 이월 하나뿐)"],
+  vals: [
+    ["r", "묶음", "{ name, c0, status, wait }", "종료할 수강 줄. status가 수강 중 · 예정 · 휴원일 때만 종료하기가 보임. wait(시작일 비움)은 '수강 시작'이 대신 보임"],
+    ["id", "글", "\"end\"", "단추 열쇠(보조창 단추줄). 종류 tone: plain"],
+    ["title", "글", "ENR().end", "확인 창 제목 = 수강 종료"],
+    ["whoT · who", "글 · 목록", "[\"이름 · 클래스\"]", "'종료할 수강' 머리와 줄(학생 이름 · 클래스 이름)"],
+    ["lines", "목록", "[{ t, s? }]", "'이 일이 일으키는 것' 줄들: 오늘이 마지막 수업 날 · 내일부터 출결 명단에서 빠짐 · 다른 수강 중 등록이 없으면 퇴원 후보로 안내"],
+    ["warn", "글", "\"이미 쌓인 출결·수강료 기록은 그대로 남습니다\"", "확인 창 경고 한 줄(기록은 지우지 않음)"],
+    ["okT", "글", "ENR().end", "확인 단추 글 = 수강 종료"],
+    ["c2", "날짜", "today()", "저장되는 값: 수강 종료일(저장 열쇠 '퇴원일')을 오늘로. 알림 \"○○ · 수강 종료일을 오늘로 정했습니다\"(되돌리기 가능)"],
+    ["enrPatch", "함수", "enrPatch(r, { c2: 오늘 }, msg)", "줄 한 군데 고치고 알림 + 되돌리기. 줄 메뉴 · 보조창 단추가 같이 씀"],
+  ] });
+const tl34 = TL.tail({ id: "C-P34", no: ["04", "05"], title: "다른 반으로 옮기기 — 앱 원본 없음(수강 줄 값으로)",
+  sources: ["tools/menus/class/enr-extra.js — 수강학생 덧붙임(enrAddDecl · enrBtns · plRowMenu · enrPatch · enrCap · enrSlotsOf)", "tools/menus/class/enr-extra.js — ttCpPrev(st)(전날 계산, 일괄 이월이 씀) · enrHistEm(반 이동 이력 읽기)"],
+  check: [{ file: "tools/menus/class/enr-extra.js" }, { file: "tools/parts/gen-p31.cjs" }],
+  note: "옮기기 창은 앱에 아직 없음. 이 시트 규칙: 고르는 것은 새 반과 새 반 첫 수업 날 하나. [옮기기] = 이전 수강 종료일을 그 전날로 + 새 수강(같은 학생 · 새 반 · 시작일 = 그날). 아래 값은 그 두 줄이 쓰는 앱의 수강 줄 칸이며, 새 반 · 날짜 두 값 이름은 이 시트(gen-p31)의 규칙.",
+  notAvail: ["다른 반으로 옮기기 창(새 반 · 첫 수업 날 · 지난날 경고) — 앱에 아직 없음. 앱은 이력에서 '종료 후 3일 안에 다른 반 시작'을 '반 이동'으로 읽기만 하고, 같은 반 이어가기는 일괄 이월(enrcarry)"],
+  vals: [
+    ["newCls", "글", "\"클래스 열쇠\"", "(시트 규칙) 새 반. 지금 반은 흐려 못 고름(C-P32 02)"],
+    ["d", "날짜", "\"2026-12-09\"", "(시트 규칙) 새 반 첫 수업 날, 기본 내일. 옛 반 마지막 날 = 그 전날로 저절로"],
+    ["c0", "글", "\"클래스 열쇠\"", "수강 줄의 클래스 칸. 시작 전(예정) 등록은 이 칸만 새 반으로 바꾸고 줄을 늘리지 않음(시트 03)"],
+    ["c1", "날짜", "\"2026.12.09\"", "새 줄의 수강 시작일 = 첫 수업 날. 예정 줄은 시작일 그대로"],
+    ["c2", "날짜", "\"2026.12.08\"", "이전 줄의 수강 종료일(저장 열쇠 '퇴원일') = 첫 수업 날의 전날"],
+    ["ttCpPrev", "함수", "ttCpPrev(\"2026-12-09\")", "그 날의 전날(YYYY-MM-DD)을 돌려줌 — 일괄 이월이 옛 수강 종료일을 정하는 데 씀"],
+    ["enrPatch", "함수", "enrPatch(r, patch, msg)", "줄 한 군데 고치기 + 알림 + 되돌리기(옛 줄 종료일 쪽에 쓸 수 있음)"],
+  ] });
+
 const jobs = [
-  ["C-P31-enroll-aside-parts.dc.html", "C-P31 · 등록 보조창", "C-P31 · 등록 보조창 — 고르기 → 기간 → 저장 · 상태 꼬리표 4색", "클래스 > 수강학생의 새 수강 · 저장된 등록 보조창(앱 docs/app/enr.html 기준, 과제 261207 log ⓐ). 칸 수정 C-P27 · 날짜 C-P19 · 고르기 팝오버 C-P32. " + SUBNOTE, [p31c01, p31c02, p31c03, p31c04, p31c05], 5050],
-  ["C-P32-enroll-pickers-parts.dc.html", "C-P32 · 학생 고르기 · 클래스 고르기", "C-P32 · 학생 고르기 · 클래스 고르기 팝오버 — 찾기 + 최근 · 이미 등록된 클래스 흐리게", "등록 보조창 · 학생 보조창 수강 탭 · 다른 반으로 옮기기에서 쓰는 한 개 고르기 팝오버(과제 261207 log ⓑ). 틀은 C-P27 04 · 05. " + SUBNOTE, [p32c01, p32c02, p32c03], 2300],
-  ["C-P33-enroll-end-parts.dc.html", "C-P33 · 종료하기 확인", "C-P33 · 종료하기 확인 — 마지막 수업 날 하나 · 기본 오늘", "클래스 > 수강학생 줄 메뉴 · 선택 막대 · 보조창 ··· 메뉴의 \"종료하기\"(과제 261207 log ⓒ, 앱 menuItems \"오늘까지 · 내일부터 종료\"). " + SUBNOTE, [p33c01, p33c02, p33c03], 2700],
-  ["C-P34-enroll-move-parts.dc.html", "C-P34 · 다른 반으로 옮기기", "C-P34 · 다른 반으로 옮기기 — 이전 수강 종료 + 새 수강, 날짜 하나", "클래스 > 수강학생 줄 메뉴 · 보조창 ··· 메뉴(과제 261207 log ⓓ). 새 반 고르기는 C-P32 02. " + SUBNOTE, [p34c01, p34c02, p34c03], 2820],
+  ["C-P31-enroll-aside-parts.dc.html", "C-P31 · 등록 보조창", "C-P31 · 등록 보조창 — 고르기 → 기간 → 저장 · 상태 꼬리표 4색", "클래스 > 수강학생의 새 수강 · 저장된 등록 보조창(앱 docs/app/enr.html 기준, 과제 261207 log ⓐ). 칸 수정 C-P27 · 날짜 C-P19 · 고르기 팝오버 C-P32. " + SUBNOTE, [p31c01, p31c02, p31c03, p31c04, p31c05, tl31], 5050],
+  ["C-P32-enroll-pickers-parts.dc.html", "C-P32 · 학생 고르기 · 클래스 고르기", "C-P32 · 학생 고르기 · 클래스 고르기 팝오버 — 찾기 + 최근 · 이미 등록된 클래스 흐리게", "등록 보조창 · 학생 보조창 수강 탭 · 다른 반으로 옮기기에서 쓰는 한 개 고르기 팝오버(과제 261207 log ⓑ). 틀은 C-P27 04 · 05. " + SUBNOTE, [p32c01, p32c02, p32c03, tl32], 2300],
+  ["C-P33-enroll-end-parts.dc.html", "C-P33 · 종료하기 확인", "C-P33 · 종료하기 확인 — 마지막 수업 날 하나 · 기본 오늘", "클래스 > 수강학생 줄 메뉴 · 선택 막대 · 보조창 ··· 메뉴의 \"종료하기\"(과제 261207 log ⓒ, 앱 menuItems \"오늘까지 · 내일부터 종료\"). " + SUBNOTE, [p33c01, p33c02, p33c03, tl33], 2700],
+  ["C-P34-enroll-move-parts.dc.html", "C-P34 · 다른 반으로 옮기기", "C-P34 · 다른 반으로 옮기기 — 이전 수강 종료 + 새 수강, 날짜 하나", "클래스 > 수강학생 줄 메뉴 · 보조창 ··· 메뉴(과제 261207 log ⓓ). 새 반 고르기는 C-P32 02. " + SUBNOTE, [p34c01, p34c02, p34c03, tl34], 2820],
 ];
 jobs.forEach(([f, , head, sub, cards, h], i) => { L.fs.writeFileSync(path.join(OUT, f), page(head.split(" — ")[0], head, sub, cards.join("\n"), H[i] || h)); console.log("ok", f); });

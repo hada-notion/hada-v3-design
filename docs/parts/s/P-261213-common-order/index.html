@@ -1,0 +1,52 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>전체 제작 순서</title><style>
+:root{--bg:#F6F7F9;--ink:#1F2328;--mute:#6B7280;--line:#E3E6EA;--acc:#2F4FA8;--soft:#E6EAF5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.w{max-width:1150px;margin:0 auto;padding:20px 16px}h1{font-size:20px;margin:0}h2{font-size:15px;margin:22px 0 8px}.lead{color:var(--mute);margin:4px 0 14px}
+.chip{display:inline-block;font-size:12px;padding:1px 7px;border-radius:4px;white-space:nowrap}.new{background:#FBEFC6;color:#7A5A10}.ok{background:#DDF1E3;color:#1E6B3A}.done{background:#E1EAFB;color:#2349A3}.off{background:#ECEEF1;color:#5B616B}.est{background:#F1EBFA;color:#5B3A99}
+.rule{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:6px}.rule div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}.rule b{display:block}
+.tw{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:880px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#FAFBFC;color:var(--mute);font-weight:500;font-size:12px}
+tr.now td{background:#F4F7FD}td.n{font-weight:600;white-space:nowrap}
+.fl{display:inline-block;margin:1px 2px 1px 0;padding:1px 7px;border-radius:5px;border:1px solid var(--acc);color:var(--acc);font-size:12px;white-space:nowrap}.fl.g{border-style:dashed;color:var(--mute);border-color:#B8BEC7}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--acc)}
+small{color:var(--mute)}.note{font-size:12px;color:var(--mute);background:#fff;border:1px dashed var(--line);border-radius:8px;padding:8px 10px;margin-top:10px}
+@media(max-width:780px){.rule{grid-template-columns:1fr 1fr}}
+</style></head><body><div class="hb-band" style="font:13px/1.4 -apple-system,'Malgun Gothic',sans-serif;padding:8px 14px;background:#E6EAF5;border-bottom:1px solid #C9D1EA"><a href="../../#draft:P-261213-common-order" target="_top" style="color:var(--강조, #2F4FA8);text-decoration:none;font-weight:700">← 부품 페이지 · 시안</a></div><script>if(window.parent!==window)document.querySelector(".hb-band").style.display="none"</script><div class="w">
+<h1>전체 제작 순서</h1><p class="lead">네 줄기(부품 · 틀 · 보기 · 메뉴)를 엮은 차례. 쓰이는 쪽(왼쪽)이 검사·회귀 시험을 통과해야 쓰는 쪽(오른쪽)이 열립니다. 메뉴는 보기 6묶음을 다 기다리지 않고, <b>필요한 보기 묶음이 통과하면 바로</b> 시작합니다.</p>
+<div class="rule">
+ <div><b>부품</b><small>값 3층 → 기본 → 데이터 → 묶음</small></div>
+ <div><b>틀</b><small>기본틀 고침 · 입구</small></div>
+ <div><b>보기</b><small>① 표 ② 카드 ③ 피드 ④ 갤러리 ⑤ 캘린더 ⑥ 요약</small></div>
+ <div><b>메뉴</b><small>업무 흐름 단위로 · <span class="fl">확정</span> <span class="fl g">흐름 문서 작성 중(자리 짐작)</span></small></div>
+</div>
+
+<h2>차례</h2>
+<div class="tw"><table>
+<tr><th>차례</th><th>부품(값 포함)</th><th>틀</th><th>보기</th><th>메뉴(흐름)</th></tr>
+<tr><td class="n">1</td><td>값 바탕 → 뜻 → 부품 값</td><td>—</td><td>—</td><td>—</td></tr>
+<tr class="now"><td class="n">2</td><td>기본 부품(단추 · 칩 · 배지 · 입력 · 아바타 · 토글 모양)</td><td>기본틀 고침(길 막기 · 틀 강조색)</td><td>—</td><td>—</td></tr>
+<tr class="now"><td class="n">3</td><td>데이터 부품(저장소 · 칸 정의 · 추가/고치기 · 고르기 목록 · 기간 칸)</td><td>입구 글자 키우기</td><td>① 표 → 교차표</td><td>—</td></tr>
+<tr><td class="n">4</td><td>묶음 부품(기록 목록 · 보조창 탭 · 확인 창 · 공용 창: 상담 · 수강등록 · 보강 잡기 · 발송 확인 · 찾아 추가하기)</td><td>—</td><td>② 목록 → 카드(끌기)</td><td><span class="fl">02 수강등록</span><span class="fl">01 학생 문의</span><span class="fl">03 새 학기 세팅</span><span class="fl">08 수강료</span><span class="fl">10 학습·수료보고서</span><span class="fl">07 교재·자료</span><span class="fl">12 알림톡 발송 선</span><span class="fl">13 학교·성적</span><span class="fl">14 직원</span><span class="fl">15 운영(할 일·법정 서류)</span><span class="fl">11 학습계획·가정통신문</span><span class="fl">06 과제·테스트·루틴</span><span class="fl">16 처음 설정·관</span></td></tr>
+<tr><td class="n">5</td><td>—</td><td>—</td><td>③ 피드</td><td><span class="fl">05 수업 기록·진도</span><span class="fl">15 기록장·공지</span></td></tr>
+<tr><td class="n">6</td><td>—</td><td>—</td><td>④ 갤러리</td><td>색 설정 등 갤러리 화면 · 교재 표지 보기</td></tr>
+<tr><td class="n">7</td><td>—</td><td>—</td><td>⑤ 캘린더(일정 목록 → 주간 → 월간 → 연간 → 근무표)</td><td><span class="fl">04 수업·출결·보강</span><span class="fl">15 운영일정</span><span class="fl">13 학사일정</span><span class="fl">14 근무표·휴가 캘린더</span></td></tr>
+<tr><td class="n">8</td><td>—</td><td>—</td><td>⑥ 요약(막대 → 선 → 원 → 숫자 카드 → 기간)</td><td>홈 · 현황 <span class="fl">09 비용·손익</span> · 앞 흐름들의 숫자 카드 붙이기</td></tr>
+</table></div>
+
+<h2>흐름마다 필요한 보기</h2>
+<div class="tw"><table>
+<tr><th>흐름</th><th>꼭 필요한 것</th><th>나중에 붙여도 되는 것</th><th>차례</th></tr>
+<tr><td>01 학생 문의</td><td>② 카드 보드(단계 묶음 · 끌기) · 상담 창</td><td>상담 기록 피드(③)</td><td>4</td></tr>
+<tr><td>02 수강등록</td><td>① 표 · 수강등록 창 · 보조창 탭</td><td>—</td><td>4</td></tr>
+<tr><td>03 새 학기 세팅</td><td>체크리스트 카드 · 가져오기 창 · 시간표 추가 창</td><td>시간표 주간 격자(⑤)</td><td>4</td></tr>
+<tr><td>04 수업·출결·보강</td><td>⑤ 캘린더(이번 주 · 보강 배치) · 보강 잡기 창</td><td>보강 현황 숫자 카드(⑥)</td><td>7</td></tr>
+<tr><td>05 수업 기록·진도</td><td>③ 피드(학습기록 첫 화면) · 학습기록 쓰기 창</td><td>진도 막대 · 반별 묶어 보기</td><td>5</td></tr>
+<tr><td>07 교재·자료</td><td>① 표 · 찾아 추가하기 창(찾기 → 확인 → 반 배정) · 보조창 탭</td><td>교재 표지 갤러리(④) · 교재 첫 화면 숫자(⑥)</td><td>4</td></tr>
+<tr><td>11 학습계획·가정통신문</td><td>① 표(계획표 · 학생 표) · 달 문서 · 발송 확인 창</td><td>학습계획 첫 화면 숫자·막대(⑥)</td><td>4</td></tr>
+<tr><td>06 과제·테스트·루틴</td><td>① 표·교차표(루틴 격자 · 점수 입력) · 수업 회 보조창 탭 3 · 과제 내기 창</td><td>과제·테스트 현황 숫자·꺾은선(⑥)</td><td>4</td></tr>
+<tr><td>08 수강료</td><td>① 표 · 확인 창 · 결제 받기 창</td><td>숫자 카드 4(⑥)</td><td>4</td></tr>
+<tr><td>10 학습·수료보고서</td><td>① 표 · 보조창 3탭 · 발송 확인 창</td><td>—</td><td>4</td></tr>
+<tr><td>09 비용·손익</td><td>⑥ 요약(손익 숫자 · 막대 · 도넛)</td><td>지출 표·입력 창은 4에서 먼저 가능</td><td>8</td></tr>
+</table></div>
+<div class="note">16개 흐름 모두 확정. 한 흐름이 두 차례에 걸친 것은 먼저 되는 화면부터 시작합니다. 숫자 카드는 요약 묶음(⑥) 통과 뒤 각 흐름에 붙이므로 흐름 시작을 늦추지 않습니다. 예시 데이터만 씁니다.</div>
+</div></body></html>

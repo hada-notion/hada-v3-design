@@ -2,6 +2,7 @@
 //   node tools/parts/values/survey.cjs            — 영역별 곳 수 · 값마다 곳 수 요약을 찍음(파일은 안 씀 — 부품 보기 값 탭은 build-viewer가 그릴 때 다시 셈)
 //   node tools/parts/values/survey.cjs --json <파일> — 전체 결과(값 · 영역 · 파일별 곳 수)를 JSON으로
 // 세는 것: 색(#hex · rgb/rgba) · 글자 크기(px) · 굵기 · 간격(padding · margin · gap, px) · 모서리(border-radius, px)
+// 손그림(이름표로 바꿀 대상) = 색 · 글자 · 간격 · 모서리 · 그림자. 크기 px(width · height · top · left · min-/max- 등 폭 · 높이 · 위치)는 값 묶음이 없어 숫자 그대로 두고 손그림 셈에서 뺌(크기 묶음 만들지 않음).
 // 세는 곳: 손으로 쓰는 원본만 — git이 추적하는 .js .cjs .html .css .txt .json
 //   뺌: 만들어지는 파일(docs/app · docs/index.html · docs/parts · docs/range · docs/editor · project/*.dc.html 중 Full 아닌 조립 결과)
 //       엔진 조각 안 부품 복사 구역(▼부품:… ~ ▲부품:…, 원본은 tools/parts/tpl 등에서 따로 셈) · 이 폴더 자신
@@ -28,7 +29,7 @@ const areaOf = (f) => { if (SHEETS.includes(f.replace(/^project\//, ""))) return
 const GEN = [/^docs\/(app|parts|range|editor)\//, /^docs\/index\.html$/, /^project\/(?!Full\.dc\.html$|C-P)[^/]+\.dc\.html$/];
 
 function files() {
-  const all = cp.execSync("git ls-files", { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 26 }).split("\n").filter(Boolean);
+  const all = cp.execSync("git ls-files --cached --others --exclude-standard", { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 26 }).split("\n").filter(Boolean).sort();
   return all.filter((f) => /\.(js|cjs|html|css|txt|json)$/.test(f) && !GEN.some((re) => re.test(f)) && !(SHEETS.includes(f.replace(/^project\//, "")) ? false : false));
 }
 // 부품 시트(Main · Components …)는 GEN 규칙에 걸리지만 시트로 셈

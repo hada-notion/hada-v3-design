@@ -12,7 +12,10 @@
  "wrap": true,
  "extras": [
   "srv-rows.js",
+  "bill-lib.js",
+  "menus/settings/me-extra.cjs",
   "menus/staff/shift-rule.js",
+  "menus/staff/teacher-stats.js",
   "menus/staff/staff-extra.js"
  ]
 }

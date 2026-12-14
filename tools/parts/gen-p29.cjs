@@ -3,7 +3,7 @@ const L = require("./parts-lib2.cjs");
 const { A, INK, G, BD, LBD, LN, BG, SEL, PH, OK, OKB, ERR, ERRB, WARN, WARNB, INFO, INFOB, GRAY, ic, card, ul, well, st, note, tag, tbl, dot, page } = L;
 
 // ── 값(예시, 만원) — 앱 tools/pnl-charts.cjs 그대로 ──
-const PAL = [["파랑", "#8DABE8"], ["주황", "#E9A663"], ["초록", "#7BC495"], ["보라", "#B79BE2"], ["청록", "#6FC2BB"], ["분홍", "#E58AB0"], ["노랑", "#E3C65C"], ["빨강", "#E58C82"], ["갈색", "#B79A7C"], ["회색", "#B7B5AE"]];
+const PAL = [["파랑", "⟦값:파랑-4|글자⟧"], ["주황", "#E9A663"], ["초록", "#7BC495"], ["보라", "#B79BE2"], ["청록", "#6FC2BB"], ["분홍", "#E58AB0"], ["노랑", "#E3C65C"], ["빨강", "#E58C82"], ["갈색", "#B79A7C"], ["회색", "#B7B5AE"]];
 const C0 = PAL[0][1], C1 = PAL[9][1];
 const REV = [2120, 2180, 2250, 2210, 2290, 2330, 2190, 2260, 2350, 2380, 2410, 2480];
 const COST = [1580, 1600, 1620, 1610, 1640, 1650, 1620, 1650, 1670, 1680, 1690, 1710];
@@ -42,15 +42,15 @@ const DCOL = [2, 6, 7, 3, 1]; // 앱 손익 비용 구성 처음 색(무작위, 
 function donut(cols = DCOL, lb = 0) {
   const R = 52, Cc = 2 * Math.PI * R; let a = 0, arcs = "";
   COSTS.forEach((r, i) => { const Ln = (r.val / COST[11]) * Cc; arcs += `<circle cx="84" cy="84" r="${R}" fill="none" stroke="${PAL[cols[i]][1]}" stroke-width="26" stroke-dasharray="${f1(Math.max(0, Ln - 1.5))} ${f1(Cc)}" stroke-dashoffset="${f1(-a)}" transform="rotate(-90 84 84)"/>`; a += Ln; });
-  return `<div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px 16px"><svg viewBox="0 0 168 168" width="168" height="168" role="img" aria-label="비용 구성 원 차트" style="flex:none">${arcs}<text x="84" y="80" font-size="11" text-anchor="middle" fill="${G}">합계</text><text x="84" y="98" font-size="15" font-weight="700" text-anchor="middle" fill="${INK}">${man(COST[11])}</text></svg><div style="flex:1 1 150px;min-width:150px;display:flex;flex-direction:column;gap:8px">${COSTS.map((r, i) => `<div style="display:flex;align-items:center;gap:8px;font-size:13px"><span style="width:10px;height:10px;border-radius:2px;flex:none;background:${PAL[cols[i]][1]}"></span><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.label}</span><span style="color:${G}">${lb === 2 ? man(r.val) + " · " + r.pct : r.pct}</span></div>`).join("")}</div></div>`;
+  return `<div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px 16px"><svg viewBox="0 0 168 168" width="168" height="168" role="img" aria-label="비용 구성 원 차트" style="flex:none">${arcs}<text x="84" y="80" font-size="11" text-anchor="middle" fill="${G}">합계</text><text x="84" y="98" font-size="15" font-weight="700" text-anchor="middle" fill="${INK}">${man(COST[11])}</text></svg><div style="flex:1 1 150px;min-width:150px;display:flex;flex-direction:column;gap:8px">${COSTS.map((r, i) => `<div style="display:flex;align-items:center;gap:8px;font-size:13px"><span style="width:10px;height:10px;border-radius:⟦값:모서리-둥근⟧px;flex:none;background:${PAL[cols[i]][1]}"></span><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.label}</span><span style="color:${G}">${lb === 2 ? man(r.val) + " · " + r.pct : r.pct}</span></div>`).join("")}</div></div>`;
 }
 
 // ── 카드 머리 ──
 const GEAR = "M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4";
 const gearIc = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${GEAR}"></path></svg>`;
-const legend = (items) => items.map(([t, c]) => `<span style="display:flex;align-items:center;gap:6px;font-size:12px;color:#2E2D29"><span style="width:10px;height:10px;border-radius:2px;background:${c}"></span>${t}</span>`).join("");
-const views = (list, on) => `<div style="display:flex;border:1px solid ${BD};border-radius:8px;overflow:hidden;flex:none">${list.map((t, i) => `<span style="height:28px;padding:0 10px;display:inline-flex;align-items:center;${i < list.length - 1 ? `border-right:1px solid ${LBD};` : ""}background:${t === on ? LN : "#FFFFFF"};color:${t === on ? INK : "#2E2D29"};font-size:12px;font-weight:500;white-space:nowrap">${t}</span>`).join("")}</div>`;
-const gear = (open) => `<span style="width:28px;height:28px;flex:none;box-sizing:border-box;border:1px solid ${BD};border-radius:8px;background:${open ? LN : "#FFFFFF"};color:#2E2D29;display:flex;align-items:center;justify-content:center">${gearIc}</span>`;
+const legend = (items) => items.map(([t, c]) => `<span style="display:flex;align-items:center;gap:6px;font-size:12px;color:⟦값:회색-8⟧"><span style="width:10px;height:10px;border-radius:⟦값:모서리-둥근⟧px;background:${c}"></span>${t}</span>`).join("");
+const views = (list, on) => `<div style="display:flex;border:1px solid ${BD};border-radius:8px;overflow:hidden;flex:none">${list.map((t, i) => `<span style="height:28px;padding:0 10px;display:inline-flex;align-items:center;${i < list.length - 1 ? `border-right:1px solid ${LBD};` : ""}background:${t === on ? LN : "#FFFFFF"};color:${t === on ? INK : "⟦값:회색-8|글자⟧"};font-size:12px;font-weight:500;white-space:nowrap">${t}</span>`).join("")}</div>`;
+const gear = (open) => `<span style="width:28px;height:28px;flex:none;box-sizing:border-box;border:1px solid ${BD};border-radius:8px;background:${open ? LN : "#FFFFFF"};color:⟦값:회색-8⟧;display:flex;align-items:center;justify-content:center">${gearIc}</span>`;
 // 머리 = 줄바꿈 허용(앱 덧댐): 제목 칸 flex 1 1 140px, 제목 nowrap
 const chead = (title, sub, lg, vlist, von, open) => `<div style="display:flex;align-items:flex-start;gap:8px 12px;flex-wrap:wrap"><div style="flex:1 1 140px;min-width:0"><div style="font-size:15px;font-weight:700;white-space:nowrap">${title}</div><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:2px"><span style="font-size:12px;color:${G}">${sub}</span>${lg}</div></div>${vlist ? views(vlist, von) : ""}${gear(open)}</div>`;
 const more = (t) => `<div style="display:flex;justify-content:flex-end;margin-top:-4px"><span style="font-size:13px;color:${A};padding:4px 6px;white-space:nowrap">${t}</span></div>`;
@@ -60,21 +60,21 @@ const V3 = ["막대", "선"], V2 = ["원", "가로 막대"], V4 = null; // 26120
 
 // ── 설정 팝오버 ──
 const CHEV = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${G}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>`;
-const mBtn = (t, on) => `<span style="height:28px;padding:0 10px;box-sizing:border-box;border:1px solid ${BD};border-radius:8px;background:${on ? LN : "#FFFFFF"};color:${on ? INK : "#2E2D29"};font-size:12px;font-weight:500;display:inline-flex;align-items:center;white-space:nowrap">${t}</span>`;
+const mBtn = (t, on) => `<span style="height:28px;padding:0 10px;box-sizing:border-box;border:1px solid ${BD};border-radius:8px;background:${on ? LN : "#FFFFFF"};color:${on ? INK : "⟦값:회색-8|글자⟧"};font-size:12px;font-weight:500;display:inline-flex;align-items:center;white-space:nowrap">${t}</span>`;
 const dots = (sel) => `<div style="display:flex;gap:5px;padding:0 2px 2px">${PAL.map(([n, h], i) => `<span title="${n}" style="width:22px;height:22px;box-sizing:border-box;border-radius:50%;border:2px solid ${i === sel ? INK : "#FFFFFF"};background:${h};display:inline-block"></span>`).join("")}</div>`;
 // 색 칸 = 드롭다운 줄(34h) — 누르면 아래로 동그라미 10개(22px)가 펼쳐짐
 const slot = (label, pi, open) => `<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;align-items:center;gap:8px;height:34px;box-sizing:border-box;padding:0 10px;border:1px solid ${BD};border-radius:8px;background:#FFFFFF;font-size:13px;color:${INK}"><span style="flex:none;width:16px;height:16px;border-radius:50%;background:${PAL[pi][1]}"></span><span style="flex:1">${label}</span><span style="font-size:12px;color:${G}">${PAL[pi][0]}</span>${CHEV}</div>${open ? dots(pi) : ""}</div>`;
-const bigBtn = (t, dashed) => `<span style="display:flex;align-items:center;justify-content:center;gap:6px;height:34px;box-sizing:border-box;border-radius:8px;font-size:13px;border:1px ${dashed ? "dashed" : "solid"} ${BD};background:#FFFFFF;color:${dashed ? "#2E2D29" : INK}">${t}</span>`;
+const bigBtn = (t, dashed) => `<span style="display:flex;align-items:center;justify-content:center;gap:6px;height:34px;box-sizing:border-box;border-radius:8px;font-size:13px;border:1px ${dashed ? "dashed" : "solid"} ${BD};background:#FFFFFF;color:${dashed ? "⟦값:회색-8|글자⟧" : INK}">${t}</span>`;
 const MODES = [["one", "한 색"], ["rand", "무작위"], ["size", "크기별"]];
 // o: modes(켜진 방식 키, 없으면 색 방식 줄 없음) · slots([[이름, 색 번호, 펼침]]) · add(순위 추가) · shuffle(다시 섞기) · lb(값 표시) · abs(카드 위에 띄움)
-const spop = (o = {}) => `<div role="dialog" style="${o.abs ? "position:absolute;right:20px;top:54px;" : ""}z-index:100;width:320px;box-sizing:border-box;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px ${LBD};padding:14px 16px;display:flex;flex-direction:column;gap:12px"><div style="font-size:14px;font-weight:700">차트 설정</div>${o.modes ? `<div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:12px;color:${G}">색 방식</div><div style="display:flex;flex-wrap:wrap;gap:6px">${MODES.map(([k, t]) => mBtn(t, k === o.modes)).join("")}</div></div>` : ""}${o.slots && o.slots.length ? `<div style="display:flex;flex-direction:column;gap:8px">${o.slots.map(([t, pi, op]) => slot(t, pi, op)).join("")}</div>` : ""}${o.add ? bigBtn("+ 순위 추가", true) : ""}${o.shuffle ? bigBtn("다시 섞기") : ""}<div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:12px;color:${G}">값 표시</div><div style="display:flex;gap:6px">${["기본", "없음", "모두"].map((t, i) => mBtn(t, i === (o.lb || 0))).join("")}</div></div><div style="display:flex;align-items:center;gap:8px"><span style="flex:1;font-size:12px;color:${G};line-height:1.5">학원 전체에 적용됩니다.</span><span style="display:inline-flex;align-items:center;height:28px;box-sizing:border-box;padding:0 10px;border:1px solid ${BD};border-radius:8px;background:#FFFFFF;color:#2E2D29;font-size:12px;font-weight:500">기본값</span></div></div>`;
+const spop = (o = {}) => `<div role="dialog" style="${o.abs ? "position:absolute;right:20px;top:54px;" : ""}z-index:100;width:320px;box-sizing:border-box;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px ${LBD};padding:14px 16px;display:flex;flex-direction:column;gap:12px"><div style="font-size:14px;font-weight:700">차트 설정</div>${o.modes ? `<div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:12px;color:${G}">색 방식</div><div style="display:flex;flex-wrap:wrap;gap:6px">${MODES.map(([k, t]) => mBtn(t, k === o.modes)).join("")}</div></div>` : ""}${o.slots && o.slots.length ? `<div style="display:flex;flex-direction:column;gap:8px">${o.slots.map(([t, pi, op]) => slot(t, pi, op)).join("")}</div>` : ""}${o.add ? bigBtn("+ 순위 추가", true) : ""}${o.shuffle ? bigBtn("다시 섞기") : ""}<div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:12px;color:${G}">값 표시</div><div style="display:flex;gap:6px">${["기본", "없음", "모두"].map((t, i) => mBtn(t, i === (o.lb || 0))).join("")}</div></div><div style="display:flex;align-items:center;gap:8px"><span style="flex:1;font-size:12px;color:${G};line-height:1.5">학원 전체에 적용됩니다.</span><span style="display:inline-flex;align-items:center;height:28px;box-sizing:border-box;padding:0 10px;border:1px solid ${BD};border-radius:8px;background:#FFFFFF;color:⟦값:회색-8⟧;font-size:12px;font-weight:500">기본값</span></div></div>`;
 
 // ── 요약 숫자 카드 ──
 const kcard = (w, label, val, delta, dInk, o = {}) => `<div style="width:${w}px;flex:none;box-sizing:border-box;border:1px solid ${LBD};border-radius:12px;background:#FFFFFF;padding:12px 20px;display:flex;flex-direction:column;gap:4px;min-width:0"><div style="font-size:13px;line-height:18px;color:${G}">${label}</div><div style="display:flex;align-items:flex-end;gap:12px;height:52px;width:100%"><div style="font-size:${o.fs || 48}px;font-weight:700;line-height:1;color:${o.ink || INK};white-space:nowrap">${val}<span style="font-size:${o.us || 18}px;font-weight:500;color:${G};margin-left:2px">${o.unit || "만원"}</span></div></div><div style="line-height:16px"><span style="font-size:12px;font-weight:500;color:${dInk}">${delta}</span></div></div>`;
 const kHome1 = kcard(300, "재원생", "4", "신규문의 1 · 수강 예정 1", G, { unit: "명" });
 const kHome2 = kcard(240, "예정 수업", "5", "휴강 1회", G, { fs: 32, us: 14, unit: "회" });
-const kHome3 = kcard(240, "보강 배정 전", "1", "배정됨 2건", G, { fs: 32, us: 14, unit: "건", ink: "#8A4A0B" });
-const kHome4 = kcard(240, "미납 수강료", "52", "2건 · 윤민준, 고하준", G, { fs: 32, us: 14, ink: "#9B2C20" });
+const kHome3 = kcard(240, "보강 배정 전", "1", "배정됨 2건", G, { fs: 32, us: 14, unit: "건", ink: "⟦값:주황-7|글자⟧" });
+const kHome4 = kcard(240, "미납 수강료", "52", "2건 · 윤민준, 고하준", G, { fs: 32, us: 14, ink: "⟦값:빨강-7|글자⟧" });
 const YEAR = REV.reduce((a, b) => a + b, 0);
 
 // ── 홈 목록 카드 ──
@@ -82,7 +82,7 @@ const rowTag = (t, bg, ink) => `<span style="flex:none;padding:2px 8px;border-ra
 const hrow = (o) => `<div style="display:flex;align-items:center;gap:4px">${o.cb ? `<span style="width:28px;height:28px;flex:none;display:flex;align-items:center;justify-content:center"><span style="width:16px;height:16px;box-sizing:border-box;border:1.5px solid ${o.done ? A : "#8A877F"};border-radius:3px;background:${o.done ? A : "#FFFFFF"};display:flex;align-items:center;justify-content:center">${o.done ? ic("check", 12, "#FFFFFF", 3) : ""}</span></span>` : ""}<div style="flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;${o.hv ? `background:${BG};` : ""}"><span style="width:6px;height:6px;flex:none;border-radius:50%;background:${o.dot || A}"></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${o.done ? `text-decoration:line-through;color:${PH};` : ""}">${o.t}</span><span style="font-size:12px;color:${G};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${o.s}</span></span>${rowTag(o.tag, o.tb, o.ti)}</div></div>`;
 const HV = ["목록", "표"];
 const hcard = (title, sub, rows, w = 520, empty, mode = "목록", tblCols, tblRows) => `<section style="width:${w}px;flex:none;box-sizing:border-box;border:1px solid ${LBD};border-radius:12px;background:#FFFFFF;padding:14px 20px 16px;display:flex;flex-direction:column;gap:10px;min-width:0"><div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">${title}</div><div style="font-size:12px;color:${G};margin-top:2px">${sub}</div></div>${views(HV, mode)}</div>${mode === "표" && tblRows.length ? `<div style="border:1px solid ${LBD};border-radius:8px;overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:#F7F7F5">${tblCols.map((h) => `<th style="padding:8px 12px;font-size:12px;font-weight:500;color:${G};text-align:left;white-space:nowrap">${h}</th>`).join("")}</tr></thead><tbody>${tblRows.map((r) => `<tr style="border-top:1px solid ${LN}">${r.map((c, i) => `<td style="padding:7px 12px;font-weight:${i ? 400 : 500};white-space:nowrap">${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : mode === "표" ? "" : `<div style="display:flex;flex-direction:column;margin:0 -12px">${rows.join("")}</div>`}${empty ? `<span style="font-size:13px;color:${G}${mode === "표" ? "" : ";padding:12px"}">${empty}</span>` : ""}${more("모두 보기 ›")}</section>`;
-const TODAY = ["#E1EAFB", "#2349A3"], GR = ["#EFEEEB", "#2E2D29"], HI = ["#FDEBD9", "#8A4A0B"], RED = ["#FBE4E1", "#9B2C20"];
+const TODAY = ["⟦값:파랑-1|글자⟧", "⟦값:파랑-7.2|글자⟧"], GR = ["#EFEEEB", "⟦값:회색-8|글자⟧"], HI = ["⟦값:주황-2|글자⟧", "⟦값:주황-7|글자⟧"], RED = ["#FBE4E1", "⟦값:빨강-7|글자⟧"];
 const lessonRows = [
   hrow({ t: "중2 수학 A반", s: "16:00–17:30 · 이서준 · 출석 미체크", tag: "오늘", tb: TODAY[0], ti: TODAY[1] }),
   hrow({ t: "중3 영어", s: "18:00–19:30 · 박하린 · 출석 미체크", tag: "오늘", tb: TODAY[0], ti: TODAY[1] }),
@@ -110,7 +110,7 @@ const c01 = card("01", "차트 카드 — 머리 · 보기 전환 · 설정", "�
   well([st("막대", v1, 520), st("선", v2, 520)].join("")) + well([st("원", v4, 520), st("가로 막대 + 링크", v5, 520)].join("")) + well([
     st("좁을 때 · 머리 줄바꿈 덧댐 후(폭 300)", narrowNew, 300),
     st("덧대기 전(C-S09 원래 꼴)", narrowOld, 300),
-    st("머리 줄 치수", `<div style="width:420px;display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:1.7;color:#2E2D29"><span>제목 15px 굵게 · <b>줄바꿈 없음(nowrap)</b></span><span>부제 12px 회색, 범례는 부제 옆(12px, 네모 10px)</span><span>보기 전환 28px 높이 · 켜진 칸 회색 바탕 #EFEEEB</span><span>설정 단추 28px 정사각, 열려 있으면 회색 바탕</span><span>제목 칸 <b>flex 1 1 140px</b> + 머리 <b>flex-wrap</b> → 좁으면 보기 단추가 아래 줄로</span></div>`),
+    st("머리 줄 치수", `<div style="width:420px;display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:1.7;color:⟦값:회색-8⟧"><span>제목 15px 굵게 · <b>줄바꿈 없음(nowrap)</b></span><span>부제 12px 회색, 범례는 부제 옆(12px, 네모 10px)</span><span>보기 전환 28px 높이 · 켜진 칸 회색 바탕 #EFEEEB</span><span>설정 단추 28px 정사각, 열려 있으면 회색 바탕</span><span>제목 칸 <b>flex 1 1 140px</b> + 머리 <b>flex-wrap</b> → 좁으면 보기 단추가 아래 줄로</span></div>`),
   ].join("")) + ul([
     "보기 단추는 카드마다 다름: 매출과 비용·월별 이익 = 막대 · 선 / 비용 구성 = 원 · 가로 막대 / 클래스별 매출 = 가로 막대 하나뿐이라 <b>보기 단추 없음</b>(머리는 제목 + 설정 단추). 차트에 표 보기는 없음(대표 261208). 고른 보기는 카드마다 따로 기억(저장된 보기가 표였으면 첫 보기로).",
     "막대·선: 그림 폭 100%(눈금 위 0 ~ 큰 값), 마지막 달만 진하게(나머지 45%), 값 글자는 기본으로 마지막 달만(설정에서 없음 · 모두로 바꿈). 점에 올리면 \"12월 매출 2,480만원 · 비용 1,710만원\" 풍선.",
@@ -141,15 +141,15 @@ const c02 = card("02", "차트 설정 팝오버", "카드 머리 오른쪽 설�
   ]), true);
 
 // ═══ 03 요약 숫자 카드 ═══
-const kUp = kcard(300, "매출 · 이번 달", "2,480", "▲ 지난달보다 +70만원", OK);
-const kDn = kcard(300, "매출 · 내려간 달(예시)", "2,350", "▼ 지난달보다 -30만원", ERR);
-const kCost = kcard(300, "비용 · 이번 달", "1,710", "▲ 지난달보다 +20만원", ERR, { fs: 32, us: 14 });
+const kUp = kcard(300, "매출 · 이번 달", "2,480", "▲ 전월 대비 +70만원", OK);
+const kDn = kcard(300, "매출 · 내려간 달(예시)", "2,350", "▼ 전월 대비 -30만원", ERR);
+const kCost = kcard(300, "비용 · 이번 달", "1,710", "▲ 전월 대비 +20만원", ERR, { fs: 32, us: 14 });
 const kYear = kcard(300, "매출 · 올해", man(YEAR), "월평균 " + man(YEAR / 12) + "만원", G, {});
-const kNar = kcard(240, "매출 · 이번 달", "2,480", "▲ 지난달보다 +70만원", OK, {});
-const kProf = kcard(240, "이익 · 이번 달", "770", "▲ 지난달보다 +50만원", OK, { fs: 32, us: 14, ink: OK });
+const kNar = kcard(240, "매출 · 이번 달", "2,480", "▲ 전월 대비 +70만원", OK, {});
+const kProf = kcard(240, "이익 · 이번 달", "770", "▲ 전월 대비 +50만원", OK, { fs: 32, us: 14, ink: OK });
 const kDue = kcard(240, "미수금", "186", "청구했지만 아직 안 들어온 돈", G, { fs: 32, us: 14, ink: ERR });
 const c03 = card("03", "요약 숫자 카드", "손익 맨 위 한 줄(매출 · 비용 · 이익 · 미수금) · 학생 현황 맨 위 한 줄(현 재원생 · 신규문의 등).",
-  "앱 첫 판 기준. 한 줄 네 장(첫 장만 넓음 1.3 : 1 : 1 : 1). 첫 칸 = 48px 숫자(단위 18px), 나머지 칸 = 32px 숫자(단위 14px). 작은 선 차트는 없음(대표 261208). 줄 아래에 증감 한 줄: \"▲ 지난달보다 +n만원\" 초록 / 나쁜 쪽이면 빨강. 올해 칸은 비교 없이 \"월평균 n만원\" 회색.",
+  "앱 첫 판 기준. 한 줄 네 장(첫 장만 넓음 1.3 : 1 : 1 : 1). 첫 칸 = 48px 숫자(단위 18px), 나머지 칸 = 32px 숫자(단위 14px). 작은 선 차트는 없음(대표 261208). 줄 아래에 증감 한 줄: \"▲ 전월 대비 +n만원\" 초록 / 나쁜 쪽이면 빨강. 올해 칸은 비교 없이 \"월평균 n만원\" 회색.",
   well([st("오름(초록)", kUp, 300), st("내림(빨강)", kDn, 300), st("올해 · 월평균", kYear, 300)].join("")) + well([
     st("비용은 오르면 빨강(나쁜 쪽)", kCost, 300),
     st("이익 · 32px 숫자", kProf, 240),
@@ -162,8 +162,8 @@ const c03 = card("03", "요약 숫자 카드", "손익 맨 위 한 줄(매출 ·
     st("홈 · 미납 수강료 = 빨강 숫자", kHome4, 240),
   ].join("")) + ul([
     "홈(운영 > 홈) 맨 위 한 줄 = 재원생 · 예정 수업 · 보강 배정 전 · 미납 수강료. 학생 현황 · 손익 첫 줄과 같은 꼴(앱 9a6e104: 첫 칸 48px · 단위 18px, 나머지 32px · 단위 14px, 숫자 700 · 단위 500 회색). 점검 표의 \"28\"은 홈 구성 직후 값이고 지금 앱은 32 — 부품 크기는 48 · 32 두 가지뿐.",
-    "숫자 색 = 상태색: 보통 #1F1E1B · 이익 초록 #1E6B3A · 보강 배정 전 주황 #8A4A0B · 미납 빨강 #9B2C20(0건이면 보통 색 · \"없음\"). 증감 · 설명 글은 12px 500 회색(#6B6962), 줄이 길면 …로 줄임.",
-    "증감 글자는 ▲ ▼ 기호 + \"지난달보다\" 앱 문구 그대로. 색(초록 · 빨강)에 기대지 않고 기호와 글자도 같이.",
+    "숫자 색 = 상태색: 보통 ⟦값:회색-9⟧ · 이익 초록 ⟦값:초록-6⟧ · 보강 배정 전 주황 ⟦값:주황-7⟧ · 미납 빨강 ⟦값:빨강-7⟧(0건이면 보통 색 · \"없음\"). 증감 · 설명 글은 12px 500 회색(⟦값:회색-6⟧), 줄이 길면 …로 줄임.",
+    "증감 글자는 ▲ ▼ 기호 + \"전월 대비\" 앱 문구 그대로. 색(초록 · 빨강)에 기대지 않고 기호와 글자도 같이.",
     "좋은 쪽 판단은 항목마다: 매출 · 이익 = 오르면 초록, 비용 = 오르면 빨강. 0이면 \"– 지난달보다 0만원\" 회색.",
     "숫자는 <b>nowrap</b> — 채팅이 열려 카드가 좁아져도 숫자가 줄바꿈되지 않음(어긋남 기록, 01).",
     "카드 안 \"수강료 보기\" 같은 이동이 있으면 카드 전체가 단추(이동 칸 이름은 읽기 도구용).",
@@ -204,5 +204,33 @@ const c05 = card("05", "C-P09 · C-S09와의 관계", "정리 기록.",
     "앱 첫 판 기준이라 대표 확정 전. 문구 · 색은 앱 그대로(예시 숫자는 학원 전체 규모로 그린 예시).",
   ]), true);
 
-L.fs.writeFileSync(process.argv[2], page("C-P29 · 차트 카드 · 요약 숫자 · 홈 목록", "C-P29 · 차트 카드 · 요약 숫자 카드 · 홈 목록 카드 (앱 기준)", "운영 > 홈과 재무 > 손익 현황에 앱 세션이 만든 조각을 부품으로 옮김. 대표 261208: 차트에 표 보기 · 작은 선 없음(보기가 하나뿐인 카드는 보기 단추도 없음), 홈 목록 카드는 목록 · 표 전환 있음. 차트 카드 규칙은 대표 261209 확정(규칙 문서 \"차트 보기\" 1~16), 요약 숫자 · 홈 목록 카드는 앱 첫 판 기준으로 대표 확정 전. 값은 앱 그대로, 모두 예시 숫자(만원) · 예시 학생.", [c01, c02, c03, c04, c05].join("\n"), process.argv[3] || 4200));
+const T = require("./sheet-tail.cjs");
+const tl = T.tail({ id: "C-P29", no: ["06", "07"], title: "대시보드 명세 dash (차트 · 숫자 · 목록 카드)",
+  sources: ["tools/menus/parts/dash-lib.js — dashView(data, VW, accent, stC, D) · numCalc · dashCalc · dashSrcRows · dashDef · dashTable(선언, 표 값)", "tools/menus/home/dash-render.js — 홈 대시보드 그리기 연결(renderVals)", "tools/pnl-charts.cjs — 손익 차트 예시 값(시트 01의 원본 값)"],
+  check: [{ file: "tools/menus/parts/dash-lib.js" }],
+  note: "메뉴마다 다른 것은 화면 명세의 dash 하나(값만 적음). 틀은 머리 줄(종류 · 기간 · 편집) + 숫자 카드 줄(kpi) + 카드 격자(cards). 카드는 원천 이름(src)만 불러 쓰고, 칸 값은 원천 cols의 get 또는 줄의 같은 이름 값. 카드 id는 숫자 카드(k0 k1…)와 겹치면 안 됨(k+숫자 피함). 차트 선 · 막대 그림 자체는 앱 차트 함수 몫이라 이 표에 값 이름만.",
+  vals: [
+    ["months", "숫자", "6", "차트 기본 기간(달 수)"],
+    ["periods", "목록", "[3, 6, 12]", "기간 고르기 선택지. 비면 기간 단추 없음"],
+    ["unit", "글", "\"건\"", "숫자 카드 기본 단위"],
+    ["tabL", "글", "\"현황\"", "탭 이름(표 화면에 얹을 때 t)"],
+    ["groups", "목록", "[\"매출\", \"비용\"]", "카드 묶음 이름. 카드의 grp가 이 번호를 가리킴"],
+    ["grid", "묶음", "{ cols:4, gap:16, kpi, cardH:300, max:24 }", "격자 틀. 숫자 카드 줄 · 카드 격자 모두 4등분이 기본(cols 3 옛 선언은 4로 읽음). heights { s:220, m:300, l:420 }"],
+    ["kpi", "목록", "[{ t, now, prev, u, sub, good }]", "필수 숫자 카드(격자 맨 앞). now · prev = 계산(숫자 · 함수 · { op, a, b } · { src, where, agg, col }). span은 3(1/4) · 6(1/2)만"],
+    ["good", "글", "\"down\"", "숫자 카드: 줄어야 좋은 숫자(내려가면 초록)"],
+    ["cards", "목록", "[{ id, type, grp, span, h, off, … }]", "카드 목록. type = 'chart' | 'list' | 'num' | 'cal' | 'funnel'. span 1~4(한 줄 합이 4), h = s · m · l"],
+    ["src", "묶음", "{ 이름: { t, unit, rows(), cols, line, go } }", "원천 등록처. cols = [{ n 칸 이름, k:'num'|'opt'|'date'|'text', get?(r), u? }]. 카드는 이름만 부름"],
+    ["where", "묶음", "{ 상태: \"$today\" }", "카드가 읽을 줄 거르기 { 칸: 값 | 목록 | { from, to } }. 값 '$이름'은 풀이표 tok에서 풀림"],
+    ["tok", "묶음", "{ 이름: () => 값 }", "값 풀이표. 내장 $today. null을 돌려주면 그 카드는 해당 없음"],
+    ["agg", "글", "\"count\" | \"sum\" | \"avg\" | \"list\" | \"uniq\"", "계산 · 카드의 집계 방식(기본 count). col = 집계할 칸, div · round · prefix 선택"],
+    ["x · val · vals", "글 | 목록", "x: \"월\", val: \"매출\"", "차트 카드: 가로 칸 · 막대 값 칸(합계, avg 가능) · 두 칸 비교 vals [\"재원\", \"정원\"](나란히)"],
+    ["pts", "묶음 | 함수", "{ x: 칸, s: 계열 이름 | sc: 계열 칸, w: 숫자 | 숫자 칸 }", "차트 점 선언 하나 또는 목록. 칸 값이 목록이면 값마다 한 점"],
+    ["line", "묶음", "{ t:\"{name}\", s, b, dot, strike }", "목록 카드 줄 모양 선언. 글틀 {칸 이름}, rules[{ when, … }]로 상태별 바꿈"],
+    ["cols", "목록", "[{ h, w, v(r) | col, fmt }]", "목록 카드 칸. 한 칸 카드는 첫 칸 + 끝 칸만 보임"],
+    ["sub", "글", "\"예정 {n}회\"", "목록 카드 머리 글틀({n} = 줄 수) · 숫자 카드 보조 글(글틀 {이름} + vals)"],
+    ["go", "글 | 목록 | 묶음", "\"탭 이름\" | [큰, 작은] | { at, f, tab }", "눌러서 가기. 안 적으면 보조창(open). go와 open은 하나만(둘이면 go만)"],
+    ["drill", "참거짓", "true", "숫자 · 단계를 누르면 그 묶음 줄을 보조창에. 현황 탭 카드는 hit 대신 drill"],
+    ["fmt", "묶음", "{ 이름: (값) => 글 }", "글틀 {값|이름}과 cols fmt가 쓰는 서식 함수 모음"],
+  ] });
+L.fs.writeFileSync(process.argv[2], page("C-P29 · 차트 카드 · 요약 숫자 · 홈 목록", "C-P29 · 차트 카드 · 요약 숫자 카드 · 홈 목록 카드 (앱 기준)", "운영 > 홈과 재무 > 손익 현황에 앱 세션이 만든 조각을 부품으로 옮김. 대표 261208: 차트에 표 보기 · 작은 선 없음(보기가 하나뿐인 카드는 보기 단추도 없음), 홈 목록 카드는 목록 · 표 전환 있음. 차트 카드 규칙은 대표 261209 확정(규칙 문서 \"차트 보기\" 1~16), 요약 숫자 · 홈 목록 카드는 앱 첫 판 기준으로 대표 확정 전. 값은 앱 그대로, 모두 예시 숫자(만원) · 예시 학생.", [c01, c02, c03, c04, c05, tl].join("\n"), process.argv[3] || 4200));
 console.log("ok");

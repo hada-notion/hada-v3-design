@@ -251,11 +251,11 @@ const c13p = part("06-2", "오른쪽 끝 = 체크 — 출결(상태 여럿)", "�
     "같은 단추를 또 누르면 빈 상태(미체크). 키: ↑↓ 줄 · 1–3 상태(넣으면 다음 줄) · 0 빈 상태 · Enter 보조창 · Ctrl+Z · Ctrl+Y = 공용 되돌리기 하나(체크 한 번 · 일괄 한 번 = 한 칸).",
     "시간 꼬리표는 묶음 줄이 모두 같은 날 · 시각일 때만: 놓침 n명(빨강) · 완료(회색) · 예정 · 시각(흰). 섞이면(학년으로 묶음 등) 줄마다 '지남'. 처음 열면 놓친 묶음(없으면 지금 묶음)으로 굴림.",
     "일괄 단추 = 묶음 제목마다(그 묶음의 빈 상태 · 고칠 수 있는 줄만, 알림 [되돌리기]). 묶지 않으면 위 줄에 하나. 학부모 알림은 보내지 않음(알림톡은 담당자가 따로).",
-    "근거: Screens.dc.html ckView · ckPut · ckKey · ckBulk · ckRo + 출결 명세 tools/menus/lesson/att-block.js, 규칙 문서 '체크 보기' 절. 넣었다가 뺀 것: 체크 타임라인 · 지금 시각 줄 · [지금 수업] · [놓친 출결] 단추 · '진행 중' 꼬리표(대표 261209).",
+    "근거: Screens.dc.html ckView · ckPut · ckKey · ckBulk · ckRo + 출결 명세 tools/menus/lesson/att-extra.js, 규칙 문서 '체크 보기' 절. 넣었다가 뺀 것: 체크 타임라인 · 지금 시각 줄 · [지금 수업] · [놓친 출결] 단추 · '진행 중' 꼬리표(대표 261209).",
   ]), true);
 
 const c14p = part("06-3", "오른쪽 끝 = 체크 — 할 일(명세만 다름)", "같은 공용 표, 할 일 명세: 상태 '완료' 하나 · 일괄 안 적음 · 시간 = 마감일만. 예시 = 할 일 표준 체크 페이지(app/tdck.html).",
-  "상태가 하나면 단추 묶음 대신 왼쪽 동그라미(누르면 ✓). 일괄 기본값은 만드는 길마다 다름: 할 일(todo-block)처럼 체크 명세를 직접 쓰면 bulk가 없을 때 첫 상태로 [모두 완료], 공용 표 명세(plain-block plCheck)는 bulk가 없으면 일괄 없음(켜려면 bulk{label, to}를 적음). bulk: false = 없음 — 수납 · 재무처럼 되돌리기 어려운 화면. 시간 없는 묶음은 보통 묶음.",
+  "상태가 하나면 단추 묶음 대신 왼쪽 동그라미(누르면 ✓). 일괄 기본값은 만드는 길마다 다름: 할 일(todo-check-extra)처럼 체크 명세를 직접 쓰면 bulk가 없을 때 첫 상태로 [모두 완료], 공용 표 명세(plain-block plCheck)는 bulk가 없으면 일괄 없음(켜려면 bulk{label, to}를 적음). bulk: false = 없음 — 수납 · 재무처럼 되돌리기 어려운 화면. 시간 없는 묶음은 보통 묶음.",
   well([
     st("위 합계 줄 — 완료 · 할 일 두 알약", S("ck-todo-sum")),
     st("상담 준비 — 마감 없음 → 시간 표시 없음", S("ck-todo-none")),
@@ -265,11 +265,11 @@ const c14p = part("06-3", "오른쪽 끝 = 체크 — 할 일(명세만 다름)"
     "공용 표는 출석 · 완료를 모름: 메뉴 명세 check{col, none, states, bulk, tag, memo, can, when}만 보고 단추 수 · 색 · 키 · 놓침 · 일괄 · 읽기 전용을 정함.",
     "when{day, s, e, today} 모두 골라 씀: day만 = 마감일 하루 단위(지난 날 완료 · 오늘 지금 · 뒤 예정), s · e까지 = 시각(수업). day = 'YYYY.MM.DD', s · e = 소수 시간(13:30 = 13.5).",
     "재무 정기 비용(공용 표 명세): 상태 '냈음' 하나(동그라미) · 미체크 말 '안 냄' · day = 지출일(지난 빈 줄 '지남') · memo = 메모 · bulk 안 적음 = 일괄 단추 없음(돈이 나가는 줄은 줄마다 눌러 확정).",
-    "근거: tools/std/todo-block.js · 매니페스트 todo, 규칙 문서 '체크 보기' 7항(체크가 맞는 메뉴 · 아닌 메뉴).",
+    "근거: tools/menus/ops/todo-check-extra.js · 매니페스트 todo, 규칙 문서 '체크 보기' 7항(체크가 맞는 메뉴 · 아닌 메뉴).",
   ]), true);
 
 // ---------- 06 목록 · 오른쪽 끝(배지 · 날짜 · 숫자 · 체크) — 목록 카드 + 체크 카드 두 장을 한 장으로(261212 대표, 합치기 전 cal-std bff15f851) ----------
-const sub = (p) => `<div style="margin-top:8px;padding-top:16px;border-top:1px solid #EFEEEB;display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:12px;font-weight:700;color:${A}">${p.no}</span><span style="font-size:15px;font-weight:700">${p.title}</span></div><div style="display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.7;color:#2E2D29"><div style="display:flex;gap:10px"><span style="width:44px;flex:none;font-weight:700;color:${G}">쓰는 곳</span><span style="flex:1">${p.where}</span></div><div style="display:flex;gap:10px"><span style="width:44px;flex:none;font-weight:700;color:${G}">규칙</span><span style="flex:1">${p.rule}</span></div></div>${p.body}</div>`;
+const sub = (p) => `<div style="margin-top:8px;padding-top:16px;border-top:⟦값:선-구분⟧;display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:12px;font-weight:700;color:${A}">${p.no}</span><span style="font-size:15px;font-weight:700">${p.title}</span></div><div style="display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.7;color:⟦값:회색-8⟧"><div style="display:flex;gap:10px"><span style="width:44px;flex:none;font-weight:700;color:${G}">쓰는 곳</span><span style="flex:1">${p.where}</span></div><div style="display:flex;gap:10px"><span style="width:44px;flex:none;font-weight:700;color:${G}">규칙</span><span style="flex:1">${p.rule}</span></div></div>${p.body}</div>`;
 const c05 = card("06", "목록 · 오른쪽 끝(배지 · 날짜 · 숫자 · 체크)", c05p.where + " 줄 끝(오른쪽 끝)에 보일 것은 보기 설정 '오른쪽 끝'에서 하나 — 배지 · 날짜 · 숫자 · 체크(06-2 · 06-3).", c05p.rule, c05p.body + sub(c13p) + sub(c14p), true);
 const gone = (no, title, to) => card(no, title + " → 06 으로 합침", "261212 대표 지시(\"공용 체크는 목록과 하나의 세션으로 합치자 · 에셋도 하나로\")로 06 '목록 · 오른쪽 끝(배지 · 날짜 · 숫자 · 체크)' 카드의 " + to + "로 옮김.", "옛 자리 — 되살리려면 cal-std bff15f851 의 tools/parts/gen-p37.cjs(카드 17 · 18). 규칙 문서 '체크 보기' 절도 '목록 · 오른쪽 끝' 절로 이름이 바뀜.", "", false);
 const c13 = gone("17", "체크 보기 — 출결", "06-2");
@@ -291,7 +291,7 @@ const c15 = card("19", "값 막대 — 목록 · 카드 · 표", "숫자 칸을 
     "목록 막대 왼쪽 끝을 끌면 모든 줄 막대 길이가 함께 바뀜(묶음마다 나뉜 목록도 같이, 4ed7aa8).",
     "표 열 막대 처음 값 = 명세 열 bar(진도율 = 퍼센트), 바꾼 값은 보기 설정 nb에 열마다.",
     "1440 · 채팅 닫힘 본문 폭(1055 · 표 1128)에서 뜸 — 채팅을 열어 본문이 좁으면(779) 목록 막대가 속성 자리를 다 먹어 속성 글이 한 글자씩만 남는 결함 있음(보고만, 공용 표 담당 몫).",
-    "근거: 79430c1 · 0084c4b · 4ed7aa8 · a6ccea2(Screens.dc.html lstRow · nb · tools/std/prog-block.js).",
+    "근거: 79430c1 · 0084c4b · 4ed7aa8 · a6ccea2(Screens.dc.html lstRow · nb · tools/menus/library/prog-extra.js).",
   ]), true);
 
 // ---------- 기간 머리 ----------
@@ -303,7 +303,7 @@ const c16 = card("20", "기간 머리 — 탭 줄 ‹ 2026년 12월 ›", "명�
     st("달 고르기 창", S("period-pick")),
   ].join(""), false) + ul([
     "알약 = 흰 바탕 · 테두리 1px · 높이 36, ‹ › 단추 + 굵은 달 글. 탭 숫자는 그 달 기준.",
-    "근거: 52c518c(대표 261209 '년도 월로 들어가야') · tools/std/fee-block.js · 매니페스트 fee.",
+    "근거: 52c518c(대표 261209 '년도 월로 들어가야') · tools/menus/finance/fee-extra.js · 매니페스트 fee.",
   ]), true);
 
 // ---------- 추가 불가 — 가는 곳 단추 ----------
@@ -338,7 +338,7 @@ const c19 = card("23", "고정 기록 표 · 줄 메뉴가 권한을 따름", "�
     "줄 메뉴 순서 = 열기(보조창 ⋯ 메뉴에서만) · 복제 · 칸 값 메뉴 · 명세 rowMenu · 구분선 · 삭제(휴지통으로). 같은 목록이 보조창 ⋯ · 줄 오른쪽 누르기 · 일정에 쓰임.",
     "재발송 = 줄을 고치지 않고 새 줄을 덧쌓음. 뒤에 접수된 같은 학생 · 구분 · 달 · 받는 사람 줄이 있으면 실패 줄은 실패 탭 · 메뉴 배지에서 빠지고 전체에만(접수 칸은 실패 그대로).",
     "메뉴 배지 = 오늘 · 어제 실패 수(명세 nav.fn snNav → 틀 서브 메뉴). 헤드리스 1440 앱에서는 배지가 안 떠서 이 카드에 넣지 않음.",
-    "근거: Screens.dc.html menuItems(추가 · 삭제 불가 거르기) · tools/std/sends-block.js · 매니페스트 sends, main 2f24ed9.",
+    "근거: Screens.dc.html menuItems(추가 · 삭제 불가 거르기) · tools/menus/report/sends-extra.js · 매니페스트 sends, main 2f24ed9.",
   ]), true);
 
 // ---------- 10 어디서 왔나 ----------
@@ -428,7 +428,41 @@ const c10 = card("28", "어디서 왔나", "공용 표 단계(ab85ff9까지 30�
     ["27", "stu-ex · 학생 보조창 수강 · 출결 · 진도", "emb-stu-*"],
   ], [110, 520, 520]) + note("같은 값은 project/Library.dc.html(공용 표 복사본) · Screens.dc.html(공용 표 원본)에 있음. 예시 데이터만. 캘린더 · 값 막대 · 기간 머리 · 가는 곳 · 끼워 넣는 보기 조각은 main befd678에서 다시 뜸(헤드리스 Edge 1440×900)."), true);
 
-const cards = [c01, c01b, c02, c03, c04, c05, c06, c07, c08, c08b, c08c, c08d, c09, c09b, c11, c12, c13, c14, c15, c16, c17, c18, c19, c20, c21, c22, c23, c10].join("\n");
+// ---------- 29 · 30 쓰는 곳 · 입력 값 규격 (sheet-tail.cjs) ----------
+const T = require("./sheet-tail.cjs");
+const tl = T.tail({ id: "C-P37", no: ["29", "30"], title: "공용 표 보기 · 캘린더 — 메뉴 명세 + 보기 값",
+  sources: ["tools/menus/parts/grid-lib.js — 표 보기(칸 범위 · 끌어 채우기 · 열 머리 ···)", "tools/menus/parts/cal-lib.js — 캘린더 네 모양 · 위 줄 · 막대 · 빈 곳 추가", "tools/menus/parts/card-lib.js — 카드 표지 · 그림 · 값 막대 · 끼워 넣는 보기(embedVals)", "tools/menus/parts/chartfeed-lib.js — 차트 · 피드 보기", "tools/menus/parts/core/04-js.txt · 05-js.txt · 06-js.txt — 보기 값 nvw · 체크 ckSpec · 권한 · 기간 머리 · 보기 설정 팝오버"],
+  check: ["menus/parts/grid-lib.js", "menus/parts/cal-lib.js", "menus/parts/card-lib.js", "menus/parts/chartfeed-lib.js", "menus/parts/aside-lib.js", "menus/parts/core/02-markup.txt", "menus/parts/core/04-js.txt", "menus/parts/core/05-js.txt", "menus/parts/core/06-js.txt", "std/plain-block.js"].map((f) => ({ file: "tools/" + f })),
+  note: "이 장의 모양은 앱 DOM을 그대로 뜬 것(손그림 아님) — 그림을 정하는 입력은 두 갈래: ① 보기 값 vw(엔진 nvw, 사람이 보기 설정에서 고름) ② 메뉴 명세 SPEC()의 칸(noAdd · addGo · perm · period · check · dash · rowMenu · icon …, 메뉴가 선언). 핵심 값만 적음.",
+  vals: [
+    ["mode", "숫자", "0", "보기 방식 — 0 표 · 1 카드 · 2 목록 · 3 캘린더 · 4 차트 · 5 피드 · 7 교차표(옛 6 체크 = 목록 + 오른쪽 끝 체크로 읽음)"],
+    ["ar", "숫자", "0", "카드 표지 모양(보기 설정 '표지 모양'). 처음 값 = 명세 cardAr"],
+    ["ci", "글", "\"\"", "표지 그림 칸 이름(보기 설정 '표지 그림'). 처음 값 = 명세 cardImg"],
+    ["lv", "글", "\"\"", "목록 · 카드의 값 막대로 그릴 숫자 칸. 처음 값 = 명세 list.val"],
+    ["lm", "글", "\"n\"", "값 막대 방식 — n 숫자(가장 큰 값 = 꽉 참) · p 퍼센트(비율 칸만). 처음 값 = 명세 list.lm"],
+    ["cv", "숫자", "2", "캘린더 모양 — 코드 기본 대응표 { 목록 0 · 주간 1 · 월간 2 }"],
+    ["noAdd", "참 · 글", "true", "이 메뉴에서는 줄을 만들지 않음(+ 단추 대신 안내). 글이면 막힌 이유. 권한 perm.make에 '불가'로 들어감"],
+    ["addGo", "묶음", "{ menu, label }", "줄을 만들 수 있는 다른 메뉴로 가는 단추(가는 곳 단추 · 카드 21). noAdd와 같이 씀"],
+    ["perm.make · perm.edit · perm.trash", "묶음", "{ v:\"가능\", why:\"\", go }", "이 표 권한 — v = 가능 · 일부 · 불가, why = 막힌 이유 글, go = 가는 곳(선택). 줄 메뉴 · 단추가 이 값을 따름"],
+    ["perm.trashKind", "글", "\"trash\"", "삭제 방식 — trash(휴지통) · none(삭제 없음, 고정 기록 표 · 카드 23)"],
+    ["period.col", "글", "\"월\"", "기간 머리가 거르는 날짜 칸 이름(명세 period)"],
+    ["period.unit · period.fmt", "글", "\"month\"", "unit = 달 단위, fmt = 머리 글 꼴(선택) — 탭 줄 오른쪽 ‹ 2026년 12월 › 그 달 줄만"],
+    ["check.col", "글", "\"출결\"", "체크 보기가 바꾸는 값 칸(명세 check)"],
+    ["check.states", "목록", "[{ v, sym, c:[바탕, 글자, 점] }]", "상태 목록 — 값 · 기호 · 색 세 개. 없으면 옵션 4개 이하 선택 칸으로 만든 단순 체크(ckMax)"],
+    ["check.bulk", "묶음", "{ label, to }", "합계 줄의 일괄 단추(예: 모두 완료). 없으면 일괄 없음"],
+    ["check.tag · check.can", "함수", "(r) => …", "tag(r) = 줄마다 붙일 꼬리표, can(r) = 이 줄을 바꿀 수 있는지(참 · 거짓)"],
+    ["check.memo", "글", "\"메모\"", "메모로 쓸 열 이름 — 있으면 체크 줄 옆에 그 열 값을 입력 · 표시(없는 열이면 안 보임)"],
+    ["rowMenu", "함수", "(r, go) => [{ t, go }]", "화면 전용 줄 메뉴 항목을 공용 줄 메뉴에 더함(예: 발송 기록 실패 줄 = 재발송)"],
+    ["bar", "글", "\"n\"", "열 정의의 값 막대 처음 값 — \"\" 끔 · n 숫자 · p 퍼센트(ratio 칸만). 보기마다 고쳐 저장"],
+    ["hide", "참 · 거짓", "true", "열 정의: 처음엔 보기 설정 '표시할 정보'에서 꺼 둠(정보는 그대로)"],
+    ["icon", "묶음", "{ 성격: \"자동\" }", "줄 아이콘 명세 — 성격 고정(모양 하나) · 원본(사람이 고른 줄 값) · 자동(근거 칸 값 → 값표)"],
+    ["dash.cards", "목록", "[{ id, t, … }]", "현황(차트) 탭의 카드 명세 — 칸이 정해져 있어 X · Y · 나누기 줄 없음. 모양 · 색 · 값 표시만 고름"],
+    ["tabs[].empty", "묶음", "{ add, how, go[] }", "탭마다 빈 줄 안내 — add = 이 탭에서 줄 추가 여부, how = 안내 글, go = 가는 곳 단추들"],
+    ["head.edit", "묶음", "명세 head 안", "보조창 제목 수정 방식 — 명세에 있으면 그것을, 없으면 공용(누르면 입력칸 · Enter 저장 · Esc 취소 · 바깥 누르면 저장)을 씀"],
+    ["embedVals · E.menu", "묶음", "{ at, f, tab, pd }", "끼워 넣는 보기가 읽을 다른 메뉴(보조창 탭 안 · 개별 페이지)"],
+    ["E.zones", "목록", "[{ at, pick }]", "끼운 메뉴의 칩 줄 — 칩마다 어느 메뉴인지(at)와 고름 콜백(pick)"],
+  ] });
+const cards = [c01, c01b, c02, c03, c04, c05, c06, c07, c08, c08b, c08c, c08d, c09, c09b, c11, c12, c13, c14, c15, c16, c17, c18, c19, c20, c21, c22, c23, c10, tl].join("\n");
 // 뜬 조각은 브라우저 기본값과 같은 값을 적지 않음 → 단추 · 입력의 브라우저 기본(테두리 · 글꼴)을 앱처럼 지움(우선순위 0이라 조각 값이 이김)
 const RESET = ":where(.p37) :where(button,input,select,textarea){border:0;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;text-transform:inherit;text-indent:inherit;word-spacing:inherit;text-shadow:inherit;white-space:nowrap}";
 const style = RESET + "\n" + [...css].map(([s, c]) => `.${c}{${s.replace(/&quot;/g, '"').replace(/&amp;/g, "&")}}`).join("\n");

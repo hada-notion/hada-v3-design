@@ -36,6 +36,24 @@
   "from": "  SPEC() {",
   "to": "  SPEC0() {"
  },
+ "variant": {
+  "note": "갈래(variant, 메뉴 요청 ⑨) 연결 — 매니페스트 variant(갈래 이름)가 있는 일반 표 화면만: 일반 표 블록 SPEC() 끝에서 variantSpec(명세, 이름)을 한 번 부르고(갈래가 없는 화면은 이 바꿈이 없어 글자 그대로) 갈래 부품(lib)을 싣는다. 명세 variant 칸은 화면 값 PS에서 옴.",
+  "lib": "menus/parts/variant-lib.js",
+  "edits": [
+   {
+    "find": "this._spec = (() => {",
+    "to": "this._spec = this.variantSpec((() => {"
+   },
+   {
+    "find": "  }; })())); }",
+    "to": "  }; })(), {name}))); }"
+   },
+   {
+    "find": "list: Object.assign({ pre: '', badge: () => null }, P.list || {})",
+    "to": "list: Object.assign({ pre: '', badge: () => null }, P.list || {}), variant: P.variant"
+   }
+  ]
+ },
  "extras": {
   "note": "화면 덧붙임 부품(js 조각 파일) — 데이터 블록 뒤에 줄바꿈과 함께 이어 붙음. 매니페스트 extras 에 tools/ 아래 경로로 적음. 아직 단순 js 조각만(.cjs 실행 · 주입 · 원본 이름 바꿈은 옵션으로 올린 뒤).",
   "root": "tools",
@@ -62,23 +80,6 @@
   "tpl": "  SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(); s.period = {json}; return (this._spX = s); }"
  },
  "domains": {
-  "att": [
-   {
-    "file": "menus/lesson/att-block.js"
-   },
-   {
-    "file": "std/att-rows.js"
-   },
-   {
-    "nl": 1
-   },
-   {
-    "inj": "att-inj.cjs"
-   },
-   {
-    "nl": 1
-   }
-  ],
   "class": [
    {
     "file": "srv-rows.js"
@@ -96,102 +97,9 @@
     "file": "menus/class/class-block.js"
    }
   ],
-  "fee": [
-   {
-    "file": "menus/finance/fee-block.js"
-   },
-   {
-    "file": "menus/finance/bill-note.js"
-   },
-   {
-    "file": "menus/finance/bill-st.js"
-   },
-   {
-    "file": "bill-lib.js"
-   }
-  ],
-  "files": [
-   {
-    "file": "rec-store.js"
-   },
-   {
-    "file": "menus/ops/files-block.js"
-   }
-  ],
-  "integ": [
-   {
-    "file": "rec-store.js"
-   },
-   {
-    "file": "menus/settings/integ-block.js"
-   }
-  ],
-  "lib": [
-   {
-    "file": "std/lib-seed.js"
-   },
-   {
-    "file": "menus/library/lib-block.js"
-   },
-   {
-    "inj": "menus/library/subj-pick.cjs"
-   }
-  ],
-  "prog": [
-   {
-    "file": "std/lib-seed.js"
-   },
-   {
-    "file": "menus/library/prog-block.js"
-   },
-   {
-    "inj": "menus/library/subj-pick.cjs"
-   }
-  ],
-  "routine": [
-   {
-    "file": "rec-store.js"
-   },
-   {
-    "file": "menus/lesson/routine-block.js"
-   }
-  ],
   "sched": [
    {
     "file": "menus/ops/sched-block.js"
-   }
-  ],
-  "school": [
-   {
-    "file": "srv-rows.js"
-   },
-   {
-    "nl": 1
-   },
-   {
-    "file": "rec-store.js"
-   },
-   {
-    "file": "std/lib-seed.js"
-   },
-   {
-    "file": "menus/school/school-data.js"
-   },
-   {
-    "file": "menus/school/school-block.js"
-   }
-  ],
-  "sends": [
-   {
-    "file": "rec-store.js"
-   },
-   {
-    "file": "menus/report/sends-block.js"
-   }
-  ],
-  "todo": [
-   {
-    "file": "menus/ops/todo-block.js"
    }
   ],
   "homecal": [
@@ -203,48 +111,25 @@
     "file": "menus/home/homecal-extra.js"
    }
   ],
-  "textbook": [
+  "finsched": [
    {
-    "file": "std/lib-seed.js"
+    "file": "menus/ops/sched-block.js",
+    "wrap": true
    },
    {
-    "file": "menus/library/lib-block.js",
-    "variant": "교과서"
+    "file": "bill-lib.js"
    },
    {
-    "inj": "menus/library/subj-pick.cjs"
+    "file": "menus/finance/finsched-extra.js"
    }
   ],
-  "pgm": [
+  "sendcal": [
    {
-    "file": "std/lib-seed.js"
+    "file": "menus/ops/sched-block.js",
+    "wrap": true
    },
    {
-    "file": "menus/library/lib-block.js",
-    "variant": "과정"
-   },
-   {
-    "inj": "menus/library/subj-pick.cjs"
-   }
-  ],
-  "material": [
-   {
-    "file": "rec-store.js"
-   },
-   {
-    "file": "menus/ops/files-block.js",
-    "variant": "학습자료"
-   }
-  ],
-  "consult": [
-   {
-    "file": "rec-store.js"
-   },
-   {
-    "file": "menus/students/consult-block.js"
-   },
-   {
-    "inj": "menus/students/consult-stu.cjs"
+    "file": "menus/report/sendcal-extra.js"
    }
   ]
  },

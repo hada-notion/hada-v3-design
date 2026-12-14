@@ -20,7 +20,7 @@
   dbRows(id) { const q = this.storeRows(id); if (q) return q; const d = this.DB()[id]; return d.rows.map((r) => Object.assign({ name: r[0], status: r[1] }, Object.fromEntries(d.cols.map((c, j) => [c, r[j + 2]])))); }
   goTo(rs, ss) { return (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ rs, ss }); }; }
   md(d) { if (!d) return ''; const p = d.split('-'); return (+p[1]) + '/' + (+p[2]); }
-  dayTag(d) { const T = this.today(); if (!d) return ''; if (d === T) return '오늘'; const t = new Date(T), x = new Date(d), n = Math.round((x - t) / 864e5); if (n === 1) return '내일'; if (n === -1) return '어제'; return this.md(d); }
+  dayTag(d) { if (!d) return ''; return this.md(d); }   /* 절대 날짜만 — 오늘 · 내일 · 어제 안 씀(대표 261214) */
   man(n) { n = Math.round(n); if (n >= 10000) { const e = Math.floor(n / 10000), r = n % 10000; return e + '억' + (r ? ' ' + r.toLocaleString() + '만' : ''); } return n.toLocaleString() + '만'; }
   // ── 홈 = 대시보드 공용틀(▼표:코드 안 ▼대시) 명세. 홈은 표가 없어서 카드마다 자기 값을 저장소에서 읽음(rows · now가 인자를 안 씀) ──
   // 표 구역(차트 · 대시보드 코드)이 SPEC()을 부르므로 표 없는 화면용 껍데기: 탭 하나(홈 = 현황), 칸 · 줄 없음
@@ -38,7 +38,7 @@
     return (Array.isArray(S) ? S : []).filter((x) => x && x.name).map((x) => ({ name: x.name, '학교급': String(x.level || ''), '학생 수': C[x.name] || 0 })); }
   // 확인할 것 줄 모음(홈 목록 카드 '확인할 것' 원천 · 모바일 오늘 화면도 이 함수를 읽음) — 줄 = { t, s, b, bBg?, bInk?, dot?, go }
   homeChecks() { const C = [], md = (d) => this.md(d);
-    this.dbRows('sends').filter((r) => r.status === '실패').forEach((r) => C.push({ t: '발송 실패 · ' + r.name, s: r['받는 사람'] + ' · ' + r['종류'] + ' · ' + md(r['발송일']), b: '재발송', bBg: '#FBE4E1', bInk: '#9B2C20', dot: '#9B2C20', go: ['보고안내', '발송 기록'] }));
+    this.dbRows('sends').filter((r) => r.status === '실패').forEach((r) => C.push({ t: '발송 실패 · ' + r.name, s: r['받는 사람'] + ' · ' + r['종류'] + ' · ' + md(r['발송일']), b: '재발송', bBg: '#FBE4E1', bInk: '⟦값:빨강-7|글자⟧', dot: '⟦값:빨강-7|글자⟧', go: ['보고안내', '발송 기록'] }));
     this.dbRows('report').filter((r) => r.status === '확인 대기').forEach((r) => C.push({ t: '보고서 확인 대기 · ' + r.name, s: r['작성자'] + ' 작성', b: '확인', go: ['보고안내', '학습보고서'] }));
     this.dbRows('leave').filter((r) => r.status === '신청').forEach((r) => C.push({ t: '휴가 신청 · ' + r.name, s: r['종류'] + ' ' + r['일수'] + '일 · 결재 ' + r['결재자'], b: '결재', go: ['직원', '휴가'] }));
     this.dbRows('exam').filter((r) => r.status === '채점 중').forEach((r) => C.push({ t: '채점 중 · ' + r.name, s: r['대상 클래스'] + ' · 응시 ' + r['응시'], b: '성적 입력', go: ['학교', '시험성적'] }));
@@ -47,21 +47,21 @@
     const won = (x) => Number(String(x || '0').replace(/[^0-9]/g, '')), hd = () => this.state.hd || {};
     const toggle = (r) => { const h = Object.assign({}, this.state.hd || {}); h[r.name] = !h[r.name]; this.setState({ hd: h }); };
     const checks = () => this.homeChecks();
-    const st = { n: '상태', k: 'opt', get: (r) => r.status }, BG = '#EFEEEB', INK = '#2E2D29';
+    const st = { n: '상태', k: 'opt', get: (r) => r.status }, BG = '#EFEEEB', INK = '⟦값:회색-8|글자⟧';
     const src = {
-      student: { t: '학생', unit: '명', go: ['학생', '재원생'], rows: () => this.storeStuRows(), cols: [{ n: '구분', k: 'opt' }, { n: '학교', k: 'opt' }], line: { t: '{name}', s: '{구분}', dot: '#8DABE8' } },
+      student: { t: '학생', unit: '명', go: ['학생', '재원생'], rows: () => this.storeStuRows(), cols: [{ n: '구분', k: 'opt' }, { n: '학교', k: 'opt' }], line: { t: '{name}', s: '{구분}', dot: '⟦값:파랑-4|글자⟧' } },
       school: { t: '학교', unit: '곳', rows: () => this.schoolRows(), cols: [{ n: '학교급', k: 'opt' }, { n: '학생 수', k: 'num', u: '명' }], line: { t: '{name}', s: '{학교급}', b: '{학생 수}명' } },   /* 학교 저장(hada-v3-schools) + 학교별 학생 수 */
-      lesson: { t: '수업', unit: '회', go: ['수업', '수업'], own: '강사', rows: () => this.dbRows('lesson'), cols: [{ n: '클래스', k: 'opt' }, { n: '강사', k: 'opt' }, { n: '날짜', k: 'date' }, { n: '시간', k: 'text' }, st],
-        line: { t: '{클래스}', s: '{시간} · {강사} · {상태}', b: '{날짜|tag}', bBg: BG, bInk: INK, go: ['수업', '수업'], rules: [{ when: { 날짜: '$today' }, set: { bBg: '#E1EAFB', bInk: '#2349A3' } }] } },
+      lesson: { t: '수업', unit: '회', go: ['수업', '수업일정'], own: '강사', rows: () => this.dbRows('lesson'), cols: [{ n: '클래스', k: 'opt' }, { n: '강사', k: 'opt' }, { n: '날짜', k: 'date' }, { n: '시간', k: 'text' }, st],
+        line: { t: '{클래스}', s: '{시간} · {강사} · {상태}', b: '{날짜|tag}', bBg: BG, bInk: INK, go: ['수업', '수업일정'], rules: [{ when: { 날짜: '$today' }, set: { bBg: '⟦값:파랑-1|글자⟧', bInk: '⟦값:파랑-7.2|글자⟧' } }] } },
       todo: { t: '할 일', unit: '건', go: ['운영', '할 일'], own: '담당', rows: () => this.dbRows('todo'), toggle, cols: [{ n: '담당', k: 'opt' }, { n: '우선순위', k: 'opt' }, { n: '마감일', k: 'date' }, st, { n: '완료', k: 'flag', get: (r) => !!hd()[r.name] }],
-        line: { t: '{name}', s: '{담당}{관련 학생|dot} · {상태}', b: '마감 {마감일|tag}', bBg: BG, bInk: INK, dot: '#2F4FA8', strike: 'none', ink: '#1F1E1B',
-          rules: [{ when: { 우선순위: '높음' }, set: { bBg: '#FDEBD9', bInk: '#8A4A0B', dot: '#C9721A' } }, { when: { 완료: true }, set: { dot: '#C9C6BF', strike: 'line-through', ink: '#8A877F' } }] } },
+        line: { t: '{name}', s: '{담당}{관련 학생|dot} · {상태}', b: '마감 {마감일|tag}', bBg: BG, bInk: INK, dot: '⟦값:강조⟧', strike: 'none', ink: '⟦값:회색-9|글자⟧',
+          rules: [{ when: { 우선순위: '높음' }, set: { bBg: '⟦값:주황-2|글자⟧', bInk: '⟦값:주황-7|글자⟧', dot: this.OPTPAL0()[3][5] } }, { when: { 완료: true }, set: { dot: '#C9C6BF', strike: 'line-through', ink: '#8A877F' } }] } },
       consult: { t: '상담', unit: '건', go: ['학생', '상담'], own: '작성자', rows: () => this.dbRows('consult'), cols: [{ n: '대상', k: 'opt' }, { n: '방식', k: 'opt' }, { n: '날짜', k: 'date' }, st],
-        line: { t: '{name}', s: '{학생} {대상} · {방식} · {작성자}', b: '{날짜|tag}', bBg: BG, bInk: INK, rules: [{ when: { 상태: '후속 필요' }, set: { b: '후속 필요', bBg: '#FDEBD9', bInk: '#8A4A0B' } }] } },
-      makeup: { t: '보강', unit: '건', go: ['수업', '보강'], rows: () => this.dbRows('makeup'), cols: [st], line: { t: '{name}', s: '', b: '{상태}', dot: '#8DABE8' } },
+        line: { t: '{name}', s: '{학생} {대상} · {방식} · {작성자}', b: '{날짜|tag}', bBg: BG, bInk: INK, rules: [{ when: { 상태: '후속 필요' }, set: { b: '후속 필요', bBg: '⟦값:주황-2|글자⟧', bInk: '⟦값:주황-7|글자⟧' } }] } },
+      makeup: { t: '보강', unit: '건', go: ['수업', '보강'], rows: () => this.dbRows('makeup'), cols: [st], line: { t: '{name}', s: '', b: '{상태}', dot: '⟦값:파랑-4|글자⟧' } },
       fee: { t: '수강료 청구', unit: '건', go: ['재무', '수강료'], rows: () => this.dbRows('fee'), cols: [{ n: '청구액', k: 'num', u: '원', get: (r) => won(r['청구액']) }, st],
-        line: { t: '{학생}', s: '{청구액}원', b: '{상태}', dot: '#8DABE8', rules: [{ when: { 상태: '미납' }, set: { dot: '#9B2C20' } }] } },
-      prog: { t: '진도', unit: '건', go: ['라이브러리', '진도'], rows: () => this.progRows(), cols: [{ n: '클래스', k: 'opt', get: (r) => r['클래스'] }, { n: '교재', k: 'opt', get: (r) => r['교재'] }, { n: '상태', k: 'opt', get: (r) => r['상태'] }, { n: '진도율', k: 'num', u: '%', get: (r) => Math.round((Number(r['진도율']) || 0) * 100) }], line: { t: '{클래스}', s: '{교재}', b: '{진도율}%', dot: '#8DABE8' } },   /* 라이브러리 공용 progRows(진도율은 학습기록에서 계산) */
+        line: { t: '{학생}', s: '{청구액}원', b: '{상태}', dot: '⟦값:파랑-4|글자⟧', rules: [{ when: { 상태: '미납' }, set: { dot: '⟦값:빨강-7|글자⟧' } }] } },
+      prog: { t: '진도', unit: '건', go: ['라이브러리', '진도'], rows: () => this.progRows(), cols: [{ n: '클래스', k: 'opt', get: (r) => r['클래스'] }, { n: '교재', k: 'opt', get: (r) => r['교재'] }, { n: '상태', k: 'opt', get: (r) => r['상태'] }, { n: '진도율', k: 'num', u: '%', get: (r) => Math.round((Number(r['진도율']) || 0) * 100) }], line: { t: '{클래스}', s: '{교재}', b: '{진도율}%', dot: '⟦값:파랑-4|글자⟧' } },   /* 라이브러리 공용 progRows(진도율은 학습기록에서 계산) */
       check: { t: '확인할 것', unit: '건', go: ['운영', '할 일'], rows: () => checks(), cols: [], line: 'row' } };
     const fmt = { tag: (d) => this.dayTag(d), md: (d) => this.md(d), dot: (v) => (v ? ' · ' + v : '') };
     const cnt = (s, where) => ({ src: s, where, agg: 'count' }), un = { src: 'fee', where: { 상태: '미납' } };
@@ -70,17 +70,17 @@
       kpi: [
         /* 재원생 지표는 뺌(대표 설계기준 261211 '숫자 적게', 아래 '학생 단계' 카드가 같은 숫자를 보임) — 되돌리려면 아래 줄의 '//'를 풀기 */
         // W({ t: '재원생', u: '명', go: ['학생', '재원생'], drill: true, now: cnt('student', { 구분: '재원' }), sub: '신규문의 {inq} · 수강 예정 {soon}', vals: { inq: cnt('student', { 구분: '신규문의' }), soon: cnt('student', { 구분: '수강 예정' }) } }),
-        { t: '예정 수업', u: '회', go: ['수업', '수업'], drill: true, now: Object.assign(cnt('lesson', { 상태: '예정' }), { scope: 'auto' }), sub: '휴강 {n}회', vals: { n: Object.assign(cnt('lesson', { 상태: '휴강' }), { scope: 'auto' }) } },
-        W({ t: '보강 배정 전', u: '건', go: ['수업', '보강'], drill: true, ink: '#8A4A0B', now: cnt('makeup', { 상태: '배정 전' }), sub: '배정됨 {n}건', vals: { n: cnt('makeup', { 상태: '배정됨' }) } }),
+        { t: '예정 수업', u: '회', go: ['수업', '수업일정'], drill: true, now: Object.assign(cnt('lesson', { 상태: '예정' }), { scope: 'auto' }), sub: '휴강 {n}회', vals: { n: Object.assign(cnt('lesson', { 상태: '휴강' }), { scope: 'auto' }) } },
+        W({ t: '보강 배정 전', u: '건', go: ['수업', '보강'], drill: true, ink: '⟦값:주황-7|글자⟧', now: cnt('makeup', { 상태: '배정 전' }), sub: '배정됨 {n}건', vals: { n: cnt('makeup', { 상태: '배정됨' }) } }),
         W({ t: '진행 중 평균 진도율', u: '%', go: ['라이브러리', '진도'], now: { src: 'prog', where: { 상태: '진행 중' }, agg: 'avg', col: '진도율', round: 0 }, sub: '진행 중 {n}개 · 완료 {d}개', subZero: '진행 중인 진도가 없습니다', vals: { n: cnt('prog', { 상태: '진행 중' }), d: cnt('prog', { 상태: '완료' }) } }),
-        W({ t: '미납 수강료', u: '만원', go: ['재무', '수강료'], drill: true, ink: '#9B2C20', now: Object.assign({ agg: 'sum', col: '청구액', div: 10000 }, un), sub: '{n}건{names}', vals: { n: Object.assign({ agg: 'count' }, un), names: Object.assign({ agg: 'list', col: '학생', prefix: ' · ' }, un) } }),
+        W({ t: '미납 수강료', u: '만원', go: ['재무', '수강료'], drill: true, ink: '⟦값:빨강-7|글자⟧', now: Object.assign({ agg: 'sum', col: '청구액', div: 10000 }, un), sub: '{n}건{names}', vals: { n: Object.assign({ agg: 'count' }, un), names: Object.assign({ agg: 'list', col: '학생', prefix: ' · ' }, un) } }),
       ].filter(Boolean),
       cards: [
-        { id: 'h1', type: 'list', grp: 0, scope: 'auto', span: 2, t: '다가오는 수업', sub: '예정 {n}회 · 가까운 순', views: ['list', 'week'], date: '날짜', max: 6, go: ['수업', '수업'], none: '예정된 수업이 없습니다', src: 'lesson', where: { 상태: '예정' }, sort: ['날짜', '시간'] },
+        { id: 'h1', type: 'list', grp: 0, scope: 'auto', span: 2, t: '다가오는 수업', sub: '예정 {n}회 · 가까운 순', views: ['list', 'week'], date: '날짜', max: 6, go: ['수업', '수업일정'], none: '예정된 수업이 없습니다', src: 'lesson', where: { 상태: '예정' }, sort: ['날짜', '시간'] },
         { id: 'h2', type: 'list', grp: 0, scope: 'auto', span: 2, t: '할 일', sub: '남은 {n}건', views: ['list', 'week'], date: '마감일', max: 6, go: ['운영', '할 일'], none: '남은 할 일이 없습니다', src: 'todo', not: { 상태: '완료' }, sort: ['마감일'], cb: { col: '완료' } },
         { id: 'h3', type: 'list', grp: 0, scope: 'auto', span: acad ? 2 : 4, t: '다가오는 상담', sub: '잡힌 상담 {n}건', views: ['list', 'week'], date: '날짜', max: 6, go: ['학생', '상담'], none: '잡힌 상담이 없습니다', src: 'consult', not: { 상태: '완료' }, sort: ['날짜'] },
         W({ id: 'h5', type: 'funnel', grp: 0, span: 2, t: '학생 단계', sub: '문의 {n}명에서 시작', go: ['학생', '재원생'], none: '학생이 없습니다', src: 'student', col: '구분', stages: ['신규문의', '수강 예정', '재원'] }),
-        { id: 'h6', type: 'cal', grp: 0, scope: 'auto', span: 4, t: '이번 주 일정', sub: '{n}건 · 오늘부터 7일', view: '주간', src: ['수업', '상담', '할일'], max: 3, go: ['홈', '캘린더'], none: '이번 주 일정이 없습니다' },
+        { id: 'h6', type: 'cal', grp: 0, scope: 'auto', span: 4, t: '이번 주 일정', sub: '{n}건 · 오늘부터 7일', view: '주간', src: ['수업', '상담', '할일'], max: 3, go: ['홈', '통합일정'], none: '이번 주 일정이 없습니다' },
         W({ id: 'h4', type: 'list', grp: 0, span: 4, t: '확인할 것', sub: '{n}건', max: 6, go: ['운영', '할 일'], none: '확인할 것이 없습니다', src: 'check' })].filter(Boolean) }; }
   // 손익 = 대시보드 공용틀(홈과 같은 틀). 숫자 줄은 위 기간 탭(이번 달 · 지난달 · 올해: 풀이표 $per · $per.prev), 차트는 공용 차트 카드. 매출 = 완납 청구(결제일 달 · 없으면 청구 달), 미수금 = 결제 전 청구(청구 달), 비용 = 재무 > 비용 화면의 줄(costRows)
   // 손익의 비용 = 재무 > 비용 화면(coststd)의 줄: 처음 예시(명세 cost) + 그 화면의 저장(추가 add · 고침 ed · 지움 del)을 합쳐 셈. 달 = 줄의 달(2026.12 → 2026-12) · 금액은 원 → 만원
@@ -106,12 +106,12 @@
     const bills = () => this.billAll().map(   /* 청구 줄 = 재무 공용 bill-lib billAll(저장 직접 안 읽음) */(b) => ({ name: b.name, cls: b.cls, st: b.st, amt: (Number(b.amt) || 0) / 10000, key: b.st === '완납' ? (norm(b.paid) || norm(b.mon)) : norm(b.mon) }));
     const src = {
       bill: { t: '청구', unit: '건', go: ['재무', '청구서'], rows: () => bills(), cols: [{ n: '금액', k: 'num', u: '만원', get: (b) => b.amt }, { n: '학생', k: 'text', get: (b) => b.name }, { n: '클래스', k: 'opt', get: (b) => b.cls }, { n: '상태', k: 'opt', get: (b) => b.st }, { n: '달', k: 'date', get: (b) => b.key }],
-        line: { t: '{학생}', s: '{클래스} · {달}', b: '{금액|n0}만원', dot: '#9B2C20', rules: [{ when: { 상태: '완납' }, set: { dot: '#8DABE8' } }] } },
+        line: { t: '{학생}', s: '{클래스} · {달}', b: '{금액|n0}만원', dot: '⟦값:빨강-7|글자⟧', rules: [{ when: { 상태: '완납' }, set: { dot: '⟦값:파랑-4|글자⟧' } }] } },
       flow: { t: '매출 · 비용', unit: '건', rows: () => this.payRows().map((b) => ({ name: b.name, kind: '매출', amt: b.amt, net: b.amt, key: b.key })).concat(this.costRows().map((c) => ({ name: c.name, kind: '비용', amt: c.amt, net: -c.amt, key: c.key }))),
-        cols: [{ n: '금액', k: 'num', u: '만원', get: (r) => r.amt }, { n: '순액', k: 'num', u: '만원', get: (r) => r.net }, { n: '구분', k: 'opt', get: (r) => r.kind }, { n: '달', k: 'date', get: (r) => r.key }], line: { t: '{name}', s: '{구분} · {달}', b: '{금액|n0}만원', dot: '#8DABE8' } },   /* 매출(완납 청구) + 비용 한 줄씩 — 매출과 비용 · 월별 이익 차트의 원천 */
+        cols: [{ n: '금액', k: 'num', u: '만원', get: (r) => r.amt }, { n: '순액', k: 'num', u: '만원', get: (r) => r.net }, { n: '구분', k: 'opt', get: (r) => r.kind }, { n: '달', k: 'date', get: (r) => r.key }], line: { t: '{name}', s: '{구분} · {달}', b: '{금액|n0}만원', dot: '⟦값:파랑-4|글자⟧' } },   /* 매출(완납 청구) + 비용 한 줄씩 — 매출과 비용 · 월별 이익 차트의 원천 */
       pay: this.tblSrc('pay', { go: ['재무', '결제'] }),   /* 결제 줄 그대로(표 원천) */
-      rev: { t: '결제', unit: '건', go: ['재무', '결제'], rows: () => this.payRows(), cols: [{ n: '금액', k: 'num', u: '만원', get: (c) => c.amt }, { n: '달', k: 'date', get: (c) => c.key }], line: { t: '{name}', s: '{달}', b: '{금액|n0}만원', dot: '#8DABE8' } },   /* 매출 = 결제 완료 − 환불 */
-      cost: { t: '비용', unit: '건', go: ['재무', '비용'], rows: () => this.costRows(), cols: [{ n: '금액', k: 'num', u: '만원', get: (c) => c.amt }, { n: '달', k: 'date', get: (c) => c.key }, { n: '구분', k: 'opt', get: (c) => c.kind }], line: { t: '{name}', s: '{구분} · {달}', b: '{금액|n0}만원', dot: '#8A4A0B' } } };   /* 비용 = 재무 > 비용 화면(coststd)의 줄 */
+      rev: { t: '결제', unit: '건', go: ['재무', '결제'], rows: () => this.payRows(), cols: [{ n: '금액', k: 'num', u: '만원', get: (c) => c.amt }, { n: '달', k: 'date', get: (c) => c.key }], line: { t: '{name}', s: '{달}', b: '{금액|n0}만원', dot: '⟦값:파랑-4|글자⟧' } },   /* 매출 = 결제 완료 − 환불 */
+      cost: { t: '비용', unit: '건', go: ['재무', '비용'], rows: () => this.costRows(), cols: [{ n: '금액', k: 'num', u: '만원', get: (c) => c.amt }, { n: '달', k: 'date', get: (c) => c.key }, { n: '구분', k: 'opt', get: (c) => c.kind }], line: { t: '{name}', s: '{구분} · {달}', b: '{금액|n0}만원', dot: '⟦값:주황-7|글자⟧' } } };   /* 비용 = 재무 > 비용 화면(coststd)의 줄 */
     const tok = { per: () => (per() === 2 ? Array.from({ length: 12 }, (_, i) => ym(i)) : [ym(M0 - per())]), 'per.prev': () => (per() === 2 ? null : ym(M0 - per() - 1)), '12m': () => ({ from: this.chMonths(12)[0] }) };
     const fmt = { n0: (v) => Math.round(Number(v) || 0).toLocaleString('ko-KR') };
     const sum = (s, where, not) => Object.assign({ src: s, where, agg: 'sum', col: '금액', round: 0 }, not ? { not } : {});
@@ -120,8 +120,8 @@
       kpi: [
         { t: '매출', u: '만원', go: ['재무', '수강료'], now: rev('$per'), prev: rev('$per.prev'), subAlt: '월평균 {avg}만원', vals: { avg: { op: 'div', a: { ref: 'now' }, b: { const: 12 }, round: 0 } } },
         { t: '비용', u: '만원', good: 'down', now: cost('$per'), prev: cost('$per.prev'), subAlt: '월평균 {avg}만원', vals: { avg: { op: 'div', a: { ref: 'now' }, b: { const: 12 }, round: 0 } } },
-        { t: '이익', u: '만원', ink: '#1E6B3A', now: prof('$per'), prev: prof('$per.prev'), subAlt: '이익률 {pct}%', vals: { pct: { op: 'pct', a: { ref: 'now' }, b: rev('$per') } } },
-        { t: '미수금', u: '만원', go: ['재무', '청구서'], inkPos: '#9B2C20', now: sum('bill', { 달: '$per' }, { 상태: '완납' }), sub: '청구했지만 아직 안 들어온 돈', subZero: '없음' }],
+        { t: '이익', u: '만원', ink: '⟦값:초록-6|글자⟧', now: prof('$per'), prev: prof('$per.prev'), subAlt: '이익률 {pct}%', vals: { pct: { op: 'pct', a: { ref: 'now' }, b: rev('$per') } } },
+        { t: '미수금', u: '만원', go: ['재무', '청구서'], inkPos: '⟦값:빨강-7|글자⟧', now: sum('bill', { 달: '$per' }, { 상태: '완납' }), sub: '청구했지만 아직 안 들어온 돈', subZero: '없음' }],
       cards: [
         { id: 'p1', grp: 1, span: 2, t: '매출과 비용', sub: '달별 · 만원', dX: true, ss: ['매출', '비용'], cols: [0, 1], kinds: ['bar', 'line'], kind: 'bar', src: 'flow', pts: { x: '달', sc: '구분', w: '금액' } },
         { id: 'p3', grp: 1, span: 2, t: '월별 이익', sub: '매출 − 비용 · 만원', dX: true, pn: true, kinds: ['bar', 'line'], kind: 'bar', src: 'flow', pts: { x: '달', w: '순액' } },
@@ -142,7 +142,7 @@
     const T = this.today().split('-');
     v.dNote = home ? (+T[1]) + '월 ' + (+T[2]) + '일' : [this.today().slice(0, 4) + '년 ' + (+T[1]) + '월', (T[1] > 1 ? this.today().slice(0, 4) + '년 ' + (T[1] - 1) + '월' : (T[0] - 1) + '년 12월'), this.today().slice(0, 4) + '년'][S.per || 0];
     /* 탭 줄 = 공용 머리 줄 부품(tools/menus/parts/title-row.html)의 값 v.tabs — 홈 = '학원 현황' 한 칸, 손익 = 기간 세 칸 */
-    const tab = (label, on, i, ip) => ({ k: String(i), label, on, ip: ip || '', disp: 'flex', line: on ? accent : 'transparent', ink: on ? '#1F1E1B' : '#6B6962', weight: on ? 700 : 500, pick: () => { if (!home) this.setState({ per: i }); } });
+    const tab = (label, on, i, ip) => ({ k: String(i), label, on, ip: ip || '', disp: 'flex', line: on ? accent : 'transparent', ink: on ? '⟦값:회색-9|글자⟧' : '⟦값:회색-6|글자⟧', weight: on ? 700 : 500, pick: () => { if (!home) this.setState({ per: i }); } });
     v.tabs = home ? [tab('학원 현황', true, 0, 'M18 20V10M12 20V4M6 20v-6')] : ['이번 달', '지난달', '올해'].map((label, i) => tab(label, (S.per || 0) === i, i));
     return v;
   }

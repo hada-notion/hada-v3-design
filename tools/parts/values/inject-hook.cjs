@@ -1,10 +1,26 @@
-// 넣는 길 A 시험용 — 읽을 때 한 곳에서 이름표 ⟦값:이름⟧ → 값으로 바꿈(fs.readFileSync를 감쌈).
-//   try-routes.cjs가 NODE_OPTIONS=--require 로 임시 작업 폴더의 rebuild 전체(자식 프로세스 포함)에 건다. 실제로 채택하면 감싸기 대신 읽기 함수 하나(readSrc)로.
+// 값을 화면에 넣는 정식 길(값 층 2단계, 대표 261213) — 읽을 때 한 곳에서 이름표 ⟦값:이름⟧ → 값으로 바꿈(fs.readFileSync를 감쌈).
+//   tools/rebuild.cjs가 자식 프로세스(조립 · 생성기 · 검사)를 돌릴 때 NODE_OPTIONS에 --require 로 건다. rebuild 자신은 걸지 않음(원본을 읽어 다시 쓰는 곳이 있어 이름표를 그대로 둬야 함).
+//   강조 묶음 이름(values.json 강조.변수로 표)은 var(--강조…, 기본값)로 나감 · 이름|글자 꼴(⟦값:이름|글자⟧)은 hex 그대로.
+//   이름 = values.json 색 · 글자 · 굵기 · 간격 · 모서리 · 투명(오버레이 · 그림자 · 반투명, rgba 글자 그대로)의 열쇠(합친 색 이름도 남은 기둥 값을 가짐). 모르는 이름은 그대로 둠.
+//   rebuild --check는 결과 파일(docs/app · docs/index.html · project 화면)에 이름표가 남았으면 ✗.
 const fs = require("fs"), path = require("path");
 const V = require(process.env.HADA_VALUES || path.join(__dirname, "values.json")), MAP = {};
-for (const k of ["색", "글자", "굵기", "간격", "모서리"]) for (const [n, v] of Object.entries(V[k] || {})) MAP[n] = String(v);
-const RE = /⟦값:([^⟧]+)⟧/g, TOK = Buffer.from("⟦값:");
-const sub = (s) => s.replace(RE, (m, n) => { if (!(n in MAP)) throw new Error("값 이름 없음: " + n); return MAP[n]; });
+for (const k of ["색", "글꼴", "글자", "굵기", "간격", "모서리", "투명", "폭"]) for (const [n, v] of Object.entries(V[k] || {})) if (n[0] !== "_") MAP[n] = String(v);
+/* 글자꼴(대표 261214): 이름 하나 = 크기 + 굵기 → "font-size:Npx;font-weight:W" 한 줄로 풀림 */
+for (const [n, v] of Object.entries(V.글자꼴 || {})) if (n[0] !== "_" && v && v.크기) MAP[n] = "font-size:" + v.크기 + "px;font-weight:" + v.굵기;
+/* 강조 묶음 이름표(values.json 강조.변수로): 이름 값이 묶음 열쇠의 값과 같으면 var(--변수, 기본값)로 내보냄 → 학원 스킨이 실행 때 덮음. ⟦값:이름|글자⟧ = 변수 말고 hex 그대로(JS 글자 계산 · canvas 자리) */
+const ACC = {}, VARN = { "강조": "강조", "연한바탕": "강조-연한바탕", "누름": "강조-누름", "위글자": "강조-위글자" }, AC = V.강조 || {};
+for (const [n, k] of Object.entries(AC.변수로 || {})) if (n !== "_설명" && VARN[k] && MAP[n] && AC[k] && MAP[n].toUpperCase() === String(AC[k]).toUpperCase()) ACC[n] = "var(--" + VARN[k] + ", " + MAP[n] + ")";
+/* ②층 뜻 값(값 3층, 대표 261213): values.json 뜻 = 이름 → ① 이름. ②는 hex를 안 갖고 ①(색 …)을 거쳐 값을 얻음. 강조 계열 넷(강조 · 강조-연한바탕 · 강조-누름 · 강조-위글자)은 var(--이름, ①값)로 나감 · ⟦값:이름|글자⟧는 hex */
+for (const [n, ref] of Object.entries(V.뜻 || {})) { if (n[0] === "_" || !(ref in MAP)) continue; MAP[n] = MAP[ref]; if (n === "강조" || n.startsWith("강조-")) ACC[n] = "var(--" + n + ", " + MAP[n] + ")"; }
+/* 선(대표 261214 선 위계 5단계): 이름 하나 = 굵기 + 색 → "Npx solid 색". 색은 ⟦값:색이름⟧과 같은 길(강조 = var(--강조, 기본값)) · ⟦값:선-…|글자⟧ = 변수 없이 hex */
+const lineOf = (v, lit) => { const c = v.색; return v.굵기 + "px solid " + (!lit && c in ACC ? ACC[c] : MAP[c]); };
+const LINES = {}; for (const [n, v] of Object.entries(V.선 || {})) if (n[0] !== "_" && v && v.굵기 && v.색 && v.색 in MAP) LINES[n] = v;
+for (const [n, v] of Object.entries(V.조각 || {})) if (n[0] !== "_" && typeof v === "string") MAP[n] = v;   /* 조각 = 여러 화면이 같이 부르는 글 한 덩이(도움말 자리 · 아이콘). 안에 이름표가 있으면 sub가 거듭 풀음 */
+const RE = /⟦값:([^⟦⟧()[\]|]+)(\|글자)?⟧/g   /* 이름에 괄호 · 대괄호가 없는 것만 = 코드가 이 꼴을 글자로 쓴 곳(정규식 예)은 건드리지 않음 */, TOK = Buffer.from("⟦값:");
+const sub1 = (s) => s.replace(RE, (m, n, lit) => { if (n in LINES) return lineOf(LINES[n], lit); return n in MAP ? (!lit && n in ACC ? ACC[n] : MAP[n]) : m;   /* 모르는 이름 = 그대로 둠(설명 글의 예시일 수 있음) — 결과 파일에 남으면 rebuild --check의 이름표 샘 0 검사가 잡음 */ });
+const sub = (s) => { for (let i = 0; i < 3; i++) { const r = sub1(s); if (r === s) break; s = r; } return s; };   /* 조각 안의 이름표까지 */
+if (!fs.readFileSync.__hadaInject) {   /* 두 번 걸어도 한 번만 */
 const orig = fs.readFileSync;
 fs.readFileSync = function (p, o) {
   const r = orig.apply(fs, arguments);
@@ -12,3 +28,5 @@ fs.readFileSync = function (p, o) {
   if (Buffer.isBuffer(r) && r.includes(TOK)) return Buffer.from(sub(r.toString("utf8")), "utf8");
   return r;
 };
+fs.readFileSync.__hadaInject = true;
+}

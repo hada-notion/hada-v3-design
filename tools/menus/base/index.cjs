@@ -17,5 +17,5 @@ module.exports = {
     { out: "BaseColor", gen: "build-std", args: ["color"], after: "BaseBranch" },
     { out: "BaseBranch", gen: "build-std", args: ["std-basebranch"], after: "Library" },
   ],
-  extra: { color: { wrap: true, files: ["../menus/base/color-extra.js", "../menus/base/color-pick-glue.cjs"], src: false } },
+  extra: { color: { wrap: true, files: ["../menus/base/color-extra.js"], src: false } },
 };

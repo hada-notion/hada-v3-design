@@ -16,7 +16,7 @@
     ev.filter((e) => !used[e.id]).forEach((e) => out.push({ rd: String(e.name), kind: '모의고사', sk: 'M' + e.name, on: String(e.on), past: new Date(String(e.end || e.on) + 'T00:00:00') < t }));
     return out; }
   srcData0() {
-    const out = [], sub = this.slSubjs(), SC = this.slL().filter((s) => s.inUse !== false).sort((a, b) => String(a.name).localeCompare(String(b.name))), avg = (a) => (a.length ? Math.round(a.reduce((p, q) => p + q, 0) / a.length) : '');
+    const out = [], sub = this.slSubjs(), SC = this.slL().filter((s) => s.inUse !== false).sort((a, b) => String(a.name).localeCompare(String(b.name))), avg = (a) => { const v = this.cxCalc({ op: 'avg', round: 0 }, a); return v === '' ? '' : +v; };
     this.exYears().forEach((y) => ['지필고사', '모의고사'].forEach((kind) => SC.forEach((s) => this.exRounds(s, y).filter((q) => q.kind === kind).forEach((q) => {
       const S = this.slExStu(s).filter((x) => kind === '지필고사' || /^고/.test(x.grade)), G = {}; S.forEach((x) => { if (x.grade) G[x.grade] = 1; });
       Object.keys(G).sort((a, b) => this.exGr(a) - this.exGr(b) || a.localeCompare(b)).forEach((g) => {
@@ -34,21 +34,21 @@
   // 응시 학생 = 그 줄의 학교 · 학년 학생(이름 순) + 점수(끝난 회차만 · 예시 값, 2단계에서 저장 값이 먼저)
   exList(r) { const sub = this.slSubjs();
     return this.slExStu({ name: r.exSn }).filter((x) => x.grade === r.exG).sort((a, b) => a.name.localeCompare(b.name)).map((x) => {
-      const sc = r.exP ? sub.map((b) => this.slScore(x.k, r.exY, r.exSk, b)) : null; return Object.assign({}, x, { sc, avg: sc ? Math.round(sc.reduce((p, q) => p + q, 0) / sc.length) : null }); }); }
+      const sc = r.exP ? sub.map((b) => this.slScore(x.k, r.exY, r.exSk, b)) : null; return Object.assign({}, x, { sc, avg: sc ? +this.cxCalc({ op: 'avg', round: 0 }, sc.map((q) => this.cxNum(q))) : null }); }); }
   // 등급 입력(대표 261211 "점수 입력 5등급"): 끝난 시험의 응시 학생마다 1~5등급을 체크 모양으로 고름 — 저장 hada-v3-exgrade = { '학생열쇠|학년도|회차열쇠': '2' }(고르면 바로 저장 · 같은 단추를 다시 누르면 지움)
   exGrKey(x, r) { return x.k + '|' + r.exY + '|' + r.exSk; }
   exGrAll() { try { return JSON.parse(localStorage.getItem('hada-v3-exgrade') || '{}') || {}; } catch (e) { return {}; } }
   exGrSet(k, v) { const m = this.exGrAll(); if (v) m[k] = v; else delete m[k]; try { localStorage.setItem('hada-v3-exgrade', JSON.stringify(m)); } catch (e) { /* 저장 못 해도 화면은 계속 */ } this.setState({ exGv: Date.now() }); }
-  exEm(r) { const sub = this.slSubjs(), S0 = this.exList(r), GR = this.exGrAll(), GO = ['1', '2', '3', '4', '5'], GC = ['#1E6B3A', '#2349A3', '#8A6A0B', '#8A4A0B', '#9B2C20'];
+  exEm(r) { const sub = this.slSubjs(), S0 = this.exList(r), GR = this.exGrAll(), GO = ['1', '2', '3', '4', '5'], GC = ['⟦값:초록-6⟧', '⟦값:파랑-7.2|글자⟧', this.optClr('노랑')[1], '⟦값:주황-7⟧', '⟦값:빨강-7⟧'];
     // 끝난 시험 = 줄이 학생 × 과목(과목별 1~5등급, 대표 261211 "과목별로"), 예정 시험 = 학생 줄. 과목 목록은 설정 › 옵션의 과목
     const L = r.exP ? [].concat(...S0.map((x) => sub.map((b, j) => Object.assign({}, x, { id: x.k + '|' + b, sb: b, sj: j })))) : S0.map((x) => Object.assign({ id: x.k }, x));
     const gk = (x) => this.exGrKey(x, r) + '|' + x.sb, gv = (x) => (r.exP ? GR[gk(x)] : '') || '';
     if (r.exP) return { id: 'exstu', pk: this.rowKey(r), t: '과목별 등급', unit: '명', kinds: ['list'], rows: () => S0, key: (x) => x.k, none: '응시 학생이 없습니다', perm: { add: false, edit: true }, line: (x) => ({ t: x.name, s: x.grade || '' }),
       grid: { rowH: '학생', cols: sub.map((b) => ({ k: b, h: b })), val: 'grade', get: (x, k) => this.exGrAll()[this.exGrKey(x, r) + '|' + k] || '', set: (x, k, v) => this.exGrSet(this.exGrKey(x, r) + '|' + k, v),   /* 공용 점수 입력 격자(표 세션 261211) — 저장 hada-v3-exgrade 그대로 */
-        calc: [{ h: '평균 등급', fn: (vals) => { const n = vals.map((v) => +v).filter((v) => v > 0); return n.length ? (n.reduce((p, q) => p + q, 0) / n.length).toFixed(1) : '-'; } }], hint: '칸을 누르고 1~5등급을 고릅니다 · Tab 다음 칸 · Enter 아래 줄' } };
+        calc: [{ h: '평균 등급', fn: this.cxFn({ op: 'avg', round: 1, empty: '-' }) }], hint: '칸을 누르고 1~5등급을 고릅니다 · Tab 다음 칸 · Enter 아래 줄' } };
     return { id: 'exstu', pk: this.rowKey(r), t: r.exP ? '과목별 등급' : '응시 학생', unit: r.exP ? '칸' : '명', kinds: r.exP ? ['list', 'check'] : ['list'], check: r.exP ? { t: '등급', opts: GO.map((g, i) => [g, GC[i]]), get: (x) => gv(x), set: (x, v) => this.exGrSet(gk(x), v) } : undefined, rows: () => L, key: (x) => x.id, none: '응시 학생이 없습니다', perm: { add: false, edit: !!r.exP },
-      line: (x) => r.exP ? ({ t: x.name + ' · ' + x.sb, s: (x.grade || '') + ' · ' + x.sc[x.sj] + '점', b: gv(x) ? gv(x) + '등급' : '', bBg: (this.optClr('파랑') || ['#E1EAFB', '#2349A3'])[0], bInk: (this.optClr('파랑') || ['#E1EAFB', '#2349A3'])[1], dot: gv(x) ? GC[+gv(x) - 1] : '#9C9A93' })
-        : ({ t: x.name + (x.grade ? ' · ' + x.grade : ''), s: '아직 보기 전', b: '', bBg: '#EFEEEB', bInk: '#6B6962', dot: '#9C9A93' }),
+      line: (x) => r.exP ? ({ t: x.name + ' · ' + x.sb, s: (x.grade || '') + ' · ' + x.sc[x.sj] + '점', b: gv(x) ? gv(x) + '등급' : '', bBg: (this.optClr('파랑') || ['⟦값:파랑-1|글자⟧', '⟦값:파랑-7.2|글자⟧'])[0], bInk: (this.optClr('파랑') || ['⟦값:파랑-1|글자⟧', '⟦값:파랑-7.2|글자⟧'])[1], dot: gv(x) ? GC[+gv(x) - 1] : '⟦값:회색-4⟧' })
+        : ({ t: x.name + (x.grade ? ' · ' + x.grade : ''), s: '아직 보기 전', b: '', bBg: '⟦값:회색-2⟧', bInk: '⟦값:회색-6⟧', dot: '⟦값:회색-4⟧' }),
       detail: (x) => r.exP ? [['학생', x.name], ['과목', x.sb], ['학년', x.grade || '-'], ['점수', x.sc[x.sj] + '점'], ['등급', gv(x) ? gv(x) + '등급' : '입력 전']] : [['학교', r.exSn], ['학년', x.grade || '-'], ['성적', '없음 — ' + r.name + '은(는) 아직 보기 전입니다']] }; }
   SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(), a = s.aside || {};
     s.aside = Object.assign({}, a, { tabs: ['정보', '응시 학생'], em: (r, c, tab) => (tab === '응시 학생' ? this.exEm(r) : null) });

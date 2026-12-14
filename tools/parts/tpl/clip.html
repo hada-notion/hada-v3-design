@@ -1,0 +1,4 @@
+<!-- 말줄임 clip(공용 부품, 모듈 2-04) — 값 { c: { lineOn · linesOn · chipsOn, t(글), n(줄·칩 수), st(style 글) } } = tools/parts/clip-lib.js CLIP.vals(글, { kind, n }). 잘렸는지는 CLIP.sync가 data-clipped를 달아 알림(말풍선은 안 만듦). 칩 줄은 자식에 data-chip을 달아 쓴다. -->
+<sc-if value="{{c.lineOn}}" hint-placeholder-val="{{ true }}"><span data-clip="line" style="{{c.st}}">{{c.t}}</span></sc-if>
+<sc-if value="{{c.linesOn}}" hint-placeholder-val="{{ false }}"><span data-clip="lines" data-clip-n="{{c.n}}" style="{{c.st}}">{{c.t}}</span></sc-if>
+<sc-if value="{{c.chipsOn}}" hint-placeholder-val="{{ false }}"><span data-clip="chips" data-clip-n="{{c.n}}" style="{{c.st}}">{{c.t}}</span></sc-if>

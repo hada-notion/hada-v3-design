@@ -1,0 +1,62 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>과제 테스트 루틴 흐름</title><style>
+:root{--bg:#F6F7F9;--ink:#1F2328;--mute:#6B7280;--line:#E3E6EA;--acc:#2F4FA8;--soft:#E6EAF5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.w{max-width:1100px;margin:0 auto;padding:20px 16px}h1{font-size:20px;margin:0}h2{font-size:15px;margin:22px 0 8px}.lead{color:var(--mute);margin:4px 0 14px}
+.chip{display:inline-block;font-size:12px;padding:1px 7px;border-radius:4px;white-space:nowrap}.new{background:#FBEFC6;color:#7A5A10}.ok{background:#DDF1E3;color:#1E6B3A}.done{background:#E1EAFB;color:#1F4E9C}.off{background:#E3E2E0;color:#5A5955}.end{background:#FBE3E1;color:#B4231F}.warnc{background:#FADEC9;color:#8A4A0B}
+.life{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.life .s{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.life .s small{display:block;color:var(--mute);font-size:12px}.ar{color:#9AA0A8}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto}
+.kpi{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.kpi div{flex:1;min-width:110px;border:1px solid var(--line);border-radius:8px;padding:8px 10px}.kpi b{display:block;font-size:18px}.kpi small{color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid #EEF0F2;padding:6px 8px;text-align:left;white-space:nowrap}th{color:var(--mute);font-weight:500}td.c{text-align:center}
+.in{border:1px solid var(--line);border-radius:6px;padding:2px 8px;background:#fff;display:inline-block;min-width:44px;text-align:right}
+.btns{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.btn{font:inherit;font-size:13px;padding:5px 12px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:#fff}.ghost{font:inherit;font-size:13px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--mute)}
+.bar{height:8px;border-radius:4px;background:#E3E6EA;overflow:hidden;min-width:120px}.bar i{display:block;height:100%;background:#2F4FA8}
+.tabs{display:flex;gap:14px;border-bottom:1px solid var(--line);margin-bottom:10px;font-size:13px}.tabs span{padding:6px 0;color:var(--mute)}.tabs span.on{color:var(--acc);border-bottom:2px solid var(--acc);font-weight:600}
+.note{font-size:12px;color:var(--mute);background:#fff;border:1px dashed var(--line);border-radius:8px;padding:8px 10px;margin-top:10px}
+</style></head><body><div class="hb-band" style="font:13px/1.4 -apple-system,'Malgun Gothic',sans-serif;padding:8px 14px;background:#E6EAF5;border-bottom:1px solid #C9D1EA"><a href="../../#draft:P-261213-flow06-homework-test" target="_top" style="color:var(--강조, #2F4FA8);text-decoration:none;font-weight:700">← 부품 페이지 · 시안</a></div><script>if(window.parent!==window)document.querySelector(".hb-band").style.display="none"</script><div class="w">
+<h1>흐름 06 · 과제 · 테스트 · 루틴</h1><p class="lead">수업 한 회(출결 줄이 생긴 뒤)에서 내고 → 학생마다 체크·점수 → 마감·채점 → 학습보고서가 읽음. 학부모에게 보내는 단추는 이 흐름에 없습니다. 예시 데이터.</p>
+
+<h2>과제 한 건의 삶 (단계는 계산, 저장 칸 없음)</h2>
+<div class="life">
+ <div class="s">과제 내기<small>체크 줄 자동(미제출)</small><span class="chip ok">진행 중</span></div><span class="ar">→</span>
+ <div class="s">학생 체크<small>제출 · 일부 제출 · 미제출</small><span class="chip done">제출</span> <span class="chip warnc">일부 제출</span> <span class="chip off">미제출</span></div><span class="ar">→</span>
+ <div class="s">마감 지남<small>다음 수업 날 기준</small><span class="chip warnc">마감 지남</span> <span class="chip end">미제출</span></div><span class="ar">→</span>
+ <div class="s">전원 제출<small></small><span class="chip done">모두 제출</span></div>
+</div>
+<div class="note">옆길: <span class="chip new">마감 미정</span> = 그 학생의 뒤 출석이 아직 없음(이행률에서 빠짐).</div>
+
+<h2>과제 현황</h2>
+<div class="card"><div class="tabs"><span class="on">과제 현황</span><span>표</span></div>
+<div class="kpi"><div><b>4</b><small>진행 중</small></div><div><b>2</b><small>마감 3일 이내</small></div><div><b>1</b><small>마감 지남</small></div><div><b>82%</b><small>제출률</small></div></div>
+<table><tr><th>과제</th><th>반</th><th>범위</th><th>마감(다음 수업)</th><th>제출률</th><th>상태</th></tr>
+<tr><td>연산 문제집</td><td>중2 수학 A</td><td>P.41-45</td><td>12/16</td><td><div class="bar"><i style="width:67%"></i></div></td><td><span class="chip ok">진행 중</span></td></tr>
+<tr><td>단어 암기</td><td>중1 영어 B</td><td>Unit 5</td><td>12/11</td><td><div class="bar"><i style="width:75%"></i></div></td><td><span class="chip warnc">마감 지남</span></td></tr>
+<tr><td>독해 지문</td><td>중3 영어 A</td><td>3지문</td><td>12/10</td><td><div class="bar"><i style="width:100%"></i></div></td><td><span class="chip done">모두 제출</span></td></tr></table></div>
+
+<h2>과제 보조창 · 학생 제출 (체크 보기)</h2>
+<div class="card"><div class="btns"><button class="ghost">미제출만</button><button class="ghost">전원 제출</button><button class="ghost">과제 다시 나누기</button></div>
+<table><tr><th>학생</th><th>제출</th><th>마감</th><th>코멘트(학부모용)</th><th>메모(내부)</th></tr>
+<tr><td>예시학생1</td><td><span class="chip done">제출</span></td><td>12/16 <button class="ghost">마감 조정</button></td><td>잘 했어요</td><td></td></tr>
+<tr><td>예시학생2</td><td><span class="chip off">미제출</span></td><td>12/13(보강 출석)</td><td></td><td></td></tr>
+<tr><td>예시학생3</td><td><span class="chip new">마감 미정</span> <span class="chip warnc">일부 제출</span></td><td>뒤 출석 없음</td><td></td><td></td></tr></table></div>
+<div class="note">점수 칸 없음(서버 칸 = 상태·코멘트·메모). 과제 내기 창 오른쪽 "이 일이 일으키는 것": 체크 3줄 생김 · 마감 2명 채움, 1명 마감 미정.</div>
+
+<h2>테스트 보조창 · 점수 (입력칸 + 계산)</h2>
+<div class="card"><div class="tabs"><span>정보</span><span class="on">점수</span><span>분석</span></div>
+<p style="margin:0 0 8px">12월 단원 테스트 · <span class="chip off">단원</span> · 전체 20문항 · <span class="chip warnc">채점 중</span></p>
+<table><tr><th>학생</th><th>정답 문항</th><th>전체</th><th>점수</th><th>오답</th></tr>
+<tr><td>예시학생1</td><td class="c"><span class="in">18</span></td><td class="c">20</td><td><span class="chip done">90점</span></td><td>2</td></tr>
+<tr><td>예시학생2</td><td class="c"><span class="in">14</span></td><td class="c">20</td><td><span class="chip ok">70점</span></td><td>6</td></tr>
+<tr><td>예시학생3</td><td class="c"><span class="in">10</span></td><td class="c">20</td><td><span class="chip warnc">50점</span></td><td>10</td></tr>
+<tr><td>예시학생4</td><td class="c"><span class="in">&nbsp;</span></td><td class="c">20</td><td><span class="chip off">미입력</span></td><td></td></tr></table>
+<div class="note" style="margin-top:8px">반 평균 70점 — 응시 3명부터 보임, 반 설정에서 숨김 가능. 결석 학생은 <span class="chip off">미응시</span>로 빼서 끝남 판정. 정답이 전체보다 크면 서버 거절 문구 그대로.</div></div>
+
+<h2>루틴 체크 격자 (학생 × 그 주 수업 회)</h2>
+<div class="card"><div class="btns"><button class="ghost">‹</button><b style="align-self:center">12월 둘째 주 · 중2 수학 A</b><button class="ghost">›</button></div>
+<p style="margin:0 0 8px;color:var(--mute)">이번 주 달성률 83% · 거의 안 한 학생 1명</p>
+<table><tr><th>학생</th><th class="c">월 12/7<br>오답노트 · 단어</th><th class="c">수 12/9<br>오답노트 · 단어</th><th class="c">금 12/11<br>오답노트 · 단어</th></tr>
+<tr><td>예시학생1</td><td class="c"><span class="chip ok">O</span> <span class="chip ok">O</span></td><td class="c"><span class="chip ok">O</span> <span class="chip warnc">X</span></td><td class="c"><span class="chip ok">O</span> <span class="chip ok">O</span></td></tr>
+<tr><td>예시학생2</td><td class="c"><span class="chip warnc">X</span> <span class="chip warnc">X</span></td><td class="c"><span class="chip ok">O</span> <span class="chip warnc">X</span></td><td class="c"><span class="chip off">-</span> <span class="chip off">-</span></td></tr></table>
+<div class="note" style="margin-top:8px">칸을 누르면 그 수업 회 단위로 모아 저장(바뀐 것만 이력). 저장 안 된 회는 잠김. 루틴 <span class="chip ok">진행 중</span> ⇄ <span class="chip off">쉬기</span> — 체크가 있는 루틴은 지울 수 없고 쉬기로.</div></div>
+
+<div class="note">입구 하나: 수업 회 보조창의 탭 `과제` · `테스트` · `루틴`. 지우기 전 경고: "과제 체크 n · 점수 n도 같이 휴지통으로 갑니다. 되살리면 같이 돌아옵니다." 조교는 만들기 불가(읽기), 체크·점수는 가능.</div>
+</div></body></html>

@@ -1,7 +1,7 @@
 // 운영 › 법정 서류 덧붙임(대표 261211 "법정 서류도 해"): 원본 4개 서류(출석부 · 수강생 대장 · 영수증 원부 · 금전출납부)를 탭으로, 기간 머리(‹ 월 ›)로 조회, 미리보기 표(읽기만)로 보여 줌. 인쇄 · 엑셀은 서버 연결 때(원본 get-legal-document-data).
 //   줄은 서버가 학생 · 등록 · 출결 · 수강료 · 결제에서 계산해 주는 값 — 시제품은 예시 줄(이름은 다른 화면 예시와 같음).
 module.exports = () => {
-  const S = [['한소율', '중2 수학 A반'], ['박서준', '중2 수학 A반'], ['이도윤', '중3 영어 B반']], L = [];
+  const S = [['한소율', '중2 수학 A반'], ['박서준', '중2 수학 A반'], ['이도윤', '중3 영어 C반']], L = [];
   ['2026.12', '2026.11'].forEach((m, mi) => {
     S.forEach(([s, c], i) => L.push({ t: '출석부', n: s + ' ' + m, f: { '학생': s, '클래스': c, '기간': m, '출석': 7 - mi - (i === 1 ? 1 : 0), '지각': i === 1 ? 1 : 0, '결석': i === 2 ? 1 : 0 } }));
     S.forEach(([s, c], i) => L.push({ t: '수강생 대장', n: s + ' ' + m, f: { '학생': s, '클래스': c, '기간': m, '입원일': ['2026-03-02', '2026-03-09', '2026-09-01'][i], '퇴원일': '', '교습비': [280000, 280000, 300000][i] } }));
@@ -16,6 +16,6 @@ module.exports = () => {
   plStrip() { const K = (n) => (this.PS().cols.find((c) => c.name === n) || {}).key, src = { lg: { t: '서류', unit: '건', rows: () => this.plData(), tbl: true, cols: [{ n: '기간', k: 'opt', get: (r) => r[K('기간')] }, { n: '서류', k: 'opt', get: (r) => r.status }], line: 'row' } };
     const cnt = (t) => ({ src: 'lg', where: { 기간: '$pm', 서류: t }, agg: 'count' });
     return { periods: [], grid: { cols: 4, gap: 16, cardH: 'auto', max: 8 }, months: 6, groups: [], tabL: '서류', unit: '건', src, fmt: {}, tok: { pm: () => this.pmVal() },
-      kpi: ['출석부', '수강생 대장', '영수증 원부', '금전출납부'].map((t) => ({ t, u: '건', ink: '#1E6B3A', now: cnt(t), sub: '이 기간 준비됨', subZero: '이 기간 줄 없음' })), cards: [] }; }
+      kpi: ['출석부', '수강생 대장', '영수증 원부', '금전출납부'].map((t) => ({ t, u: '건', ink: '⟦값:초록-6⟧', now: cnt(t), sub: '이 기간 준비됨', subZero: '이 기간 줄 없음' })), cards: [] }; }
   SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(); s.period = { col: '기간', unit: 'month', units: { '출석부': 'month', '수강생 대장': 'month', '영수증 원부': 'month', '금전출납부': 'month' }, label: '조회 기간' }; return (this._spX = s); }`;
 };

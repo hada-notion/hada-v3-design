@@ -4,9 +4,9 @@ const { KS } = require("./kbd.cjs");
 const { A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ERRB, OK, OKB, WARN, WARNB, INFO, INFOB, GRAY, PUR, PURB, CL, ic, card, ul, well, st, note, tag, pop, dialog, dot, pill, tbl, btn, radio, box2, dateIn, page } = L;
 
 const mk = tag("보강", PUR, PURB), mv = tag("이 주만 옮김", INFO, INFOB);
-const cls = (t, c) => `<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:${G};white-space:nowrap"><span style="width:6px;height:6px;border-radius:2px;background:${CL[c][1]}"></span>${t}</span>`;
+const cls = (t, c) => `<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:${G};white-space:nowrap"><span style="width:6px;height:6px;border-radius:⟦값:모서리-둥근⟧px;background:${CL[c][1]}"></span>${t}</span>`;
 const stu = (n, t, c) => `<span style="display:inline-flex;align-items:center;gap:6px;height:26px;box-sizing:border-box;padding:0 8px;border-radius:6px;background:#FFFFFF;border:1px solid ${LBD};font-size:12px;font-weight:500;white-space:nowrap">${n}${cls(t, c)}</span>`;
-const seats = (n, max) => `<span style="display:inline-flex;gap:3px">${Array.from({ length: max }, (_, i) => `<span style="width:10px;height:10px;border-radius:3px;${i < n ? `background:${PUR};` : `border:1.5px solid ${BD};box-sizing:border-box;`}"></span>`).join("")}</span>`;
+const seats = (n, max) => `<span style="display:inline-flex;gap:3px">${Array.from({ length: max }, (_, i) => `<span style="width:10px;height:10px;border-radius:⟦값:모서리-둥근⟧px;${i < n ? `background:${PUR};` : `border:1.5px solid ${BD};box-sizing:border-box;`}"></span>`).join("")}</span>`;
 const slot = (o) => {
   const full = o.n >= o.max, past = o.past;
   return `<div style="width:${o.w || 360}px;box-sizing:border-box;border:1px solid ${o.on ? A : LBD};${o.on ? `box-shadow:0 0 0 3px ${RING};` : ""}border-radius:10px;background:${past ? BG : "#FFFFFF"};padding:12px 14px;display:flex;flex-direction:column;gap:8px;${past ? "opacity:.6;" : ""}"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:14px;font-weight:700;flex:1">${o.d}</span>${seats(o.n, o.max)}<span style="font-size:12px;font-weight:500;color:${full ? ERR : PUR}">${full ? "가득 참" : `${o.n}/${o.max}`}</span></div><div style="font-size:12px;color:${G}">${o.sub}</div>${o.list ? `<div style="display:flex;flex-wrap:wrap;gap:6px">${o.list}</div>` : ""}${o.act ? `<div style="display:flex;justify-content:flex-end">${o.act}</div>` : ""}</div>`;
@@ -80,7 +80,7 @@ const checked3 = chk("김서연", "A") + chk("윤민준", "A") + chk("고하준"
 const mb = (t, s, o = {}) => { const c = CL[o.c || "green"]; return `<div style="width:${o.w || 100}px;height:${o.h || 52}px;box-sizing:border-box;${o.ghost ? `border:1.5px dashed ${BD};` : `background:${c[0]};`}border-radius:${o.drop ? "6px 6px 14px 14px" : "6px"};position:relative;padding:5px 7px 5px ${o.ghost ? 7 : 10}px;display:flex;flex-direction:column;gap:1px;overflow:hidden;${o.lift ? "box-shadow:0 6px 14px rgba(31,30,27,.16);transform:translateY(-4px);" : ""}">${o.ghost ? "" : `<span style="position:absolute;left:0;top:0;bottom:0;width:3px;background:${c[1]}"></span>`}<span style="font-size:11px;font-weight:700;color:${o.ghost ? G : INK};white-space:nowrap">${t}</span><span style="font-size:10px;color:${G};white-space:nowrap">${s}</span>${o.tag ? `<div style="margin-top:2px">${o.tag}</div>` : ""}</div>`; };
 const col = (d, inner) => `<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><span style="font-size:10px;color:${G}">${d}</span>${inner}</div>`;
 const pic = (l, r) => `<div style="display:flex;align-items:flex-start;gap:6px;padding:8px 6px;border-radius:8px;background:${BG}">${col("월 16:00", l)}<span style="align-self:center;color:${PH}">→</span>${col("화 17:00", r)}</div>`;
-const choice = (n, t, sub, picHtml, o = {}) => `<div style="flex:1;min-width:0;box-sizing:border-box;border:1px solid ${o.on ? A : LBD};${o.on ? `box-shadow:0 0 0 3px ${RING};background:#F8FAFE;` : "background:#FFFFFF;"}border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;align-items:center;gap:8px">${radio(o.on)}<span style="font-size:14px;font-weight:700;flex:1;color:${o.on ? A : INK}">${t}</span>${KS(String(n))}</div><div style="font-size:12px;color:#2E2D29;line-height:1.6;min-height:58px">${sub}</div>${picHtml}${o.warn || ""}</div>`;
+const choice = (n, t, sub, picHtml, o = {}) => `<div style="flex:1;min-width:0;box-sizing:border-box;border:1px solid ${o.on ? A : LBD};${o.on ? `box-shadow:0 0 0 3px ${RING};background:#F8FAFE;` : "background:#FFFFFF;"}border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;align-items:center;gap:8px">${radio(o.on)}<span style="font-size:14px;font-weight:700;flex:1;color:${o.on ? A : INK}">${t}</span>${KS(String(n))}</div><div style="font-size:12px;color:⟦값:회색-8⟧;line-height:1.6;min-height:58px">${sub}</div>${picHtml}${o.warn || ""}</div>`;
 const pic1 = pic(mb("중2 수학 A반", "옮겨 감", { ghost: true }), mb("중2 수학 A반", "8명 · 체크 3", { tag: tag("이 주만 옮김", INFO, INFOB), h: 62 }));
 const pic2 = pic(mb("중2 수학 A반", "3명 · 남음", { drop: true, h: 52 }), mb("중2 수학 A반", "5명", { tag: tag("이 주만 옮김", INFO, INFOB), h: 62 }));
 const pic3 = pic(mb("중2 수학 A반", "옮겨 감", { ghost: true }), mb("중2 수학 A반", "5명 · 3명 뺌", { tag: tag("이 주만 옮김", INFO, INFOB), h: 62 }));
@@ -104,5 +104,21 @@ const c06 = card("06", "출결 체크된 수업 옮기기 — 그 자리에서 �
     "취소·Esc = 아무것도 안 바뀜, 02 새 날짜 팝오버로 돌아감.",
   ]), true);
 
-L.fs.writeFileSync(process.argv[2], page("C-P25 · 보강 배정 · 이 주만 옮기기", "C-P25 · 보강 배정 흐름 · 정규 수업 이 주만 옮기기", "이미 있는 기능(매뉴얼 6-7-2 여러 반 보강 시간, 6-7-4 보강 배정, 이 주만 옮김 = 수업 일정 안내)을 v3 부품으로. 출결·꼬리표는 출결 화면, 블록·차이 표시는 C-P24, 알림톡은 C-P23, 날짜는 C-P19. 예시 데이터만 사용.", [c01, c03, c06, c02, c04, c05].join("\n"), process.argv[3] || 2600));
+const T = require("./sheet-tail.cjs");
+const tl = T.tail({ id: "C-P25", no: ["07", "08"], title: "보강 잡기 창(mkAssignDecl) · 보강 저장(mk)",
+  sources: ["tools/menus/lesson/mkup-assign.js — mkAssignDecl(r) · mkSlotsOf(cls) · mkCanAssign()", "tools/menus/lesson/mkup-cal.js — 보강 캘린더 '배정 전' 트레이 put(key, o)", "tools/menus/lesson/mkup-vals.js — mkAtt() · mkNeeds()"],
+  check: [{ file: "tools/menus/lesson/mkup-assign.js" }, { file: "tools/menus/lesson/mkup-cal.js" }, { file: "tools/menus/lesson/mkup-vals.js" }],
+  note: "보강 잡기 공용 창의 입력 칸(slot · date · s0 · e0 · room)과 배정이 저장하는 보강 한 건(mk[결석키]). 서버 근거: 배정 = assignMakeup { absence, lesson } 1 결석 → 1 수업. 보강 시간 자리 수 · 선착순 · 팝오버 묶음 그림은 앱에 아직 없음 — 앱은 지금 보강 표 단추 하나로 이 창만 엶.",
+  notAvail: ["정규 수업 '이 주만 옮기기' 창 · 출결 체크된 수업 세 갈래(앱은 저장 이름 lmv만 읽음)", "보강 시간의 정원 · 자리 표시(앱의 보강 한 건에 정원 값 없음)"],
+  vals: [
+    ["slot", "글", "\"\" | \"2026-12-12|10:00|12:00\"", "보강 수업 고르기. 빈 값 = 새 보강 수업 추가, 값 = 같은 반에 이미 잡힌 보강 수업(mkSlotsOf의 k)"],
+    ["date", "글", "\"2026-12-12\"", "새 보강 날짜(YYYY-MM-DD). 기본 = 내일. 지난 날짜면 막지 않고 '완료'로 간다는 경고 줄"],
+    ["s0", "글", "\"16:00\"", "시작 시각(HH:MM). 기본 16:00"],
+    ["e0", "글", "\"17:30\"", "끝 시각(HH:MM). 시작보다 늦어야 함 — 아니면 배정 단추 꺼짐"],
+    ["room", "글", "\"1강의실\"", "강의실. 환경 설정에 켜진 강의실이 있을 때만 칸이 나옴"],
+    ["r", "묶음", "{ k0, status }", "배정할 보강 필요 줄. status가 '배정 전'일 때만 '보강 잡기' 단추가 보임"],
+    ["mk", "묶음", "{ s:\"plan\", date, s0, e0, who, room, n, g, note, when, what }", "배정이 저장하는 보강 한 건(저장 hada-v3-screen-att의 mk[결석키]). 보강 캘린더 끌어 놓기도 같은 모양"],
+    ["o", "묶음", "{ day, s, e, who, room }", "캘린더에 끌어 놓은 자리(put 인자): 날짜 · 시작 · 끝(시간 숫자) · 담당 · 강의실"],
+  ] });
+L.fs.writeFileSync(process.argv[2], page("C-P25 · 보강 배정 · 이 주만 옮기기", "C-P25 · 보강 배정 흐름 · 정규 수업 이 주만 옮기기", "이미 있는 기능(매뉴얼 6-7-2 여러 반 보강 시간, 6-7-4 보강 배정, 이 주만 옮김 = 수업 일정 안내)을 v3 부품으로. 출결·꼬리표는 출결 화면, 블록·차이 표시는 C-P24, 알림톡은 C-P23, 날짜는 C-P19. 예시 데이터만 사용.", [c01, c03, c06, c02, c04, c05, tl].join("\n"), process.argv[3] || 2600));
 console.log("ok");

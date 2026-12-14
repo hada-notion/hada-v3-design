@@ -13,7 +13,7 @@ const blk = (o) => {
 // 작은 주간 판: cols = [{d, items:[{top, ...blk}]}]
 const week = (cols, o = {}) => {
   const hours = o.hours || ["16:00", "17:00", "18:00"], rowH = 48, H = hours.length * rowH, cw = o.cw || 150;
-  return `<div style="display:flex;background:#FFFFFF;border:1px solid ${LBD};border-radius:10px;overflow:hidden"><div style="width:44px;flex:none"><div style="height:30px;border-bottom:1px solid ${LBD}"></div>${hours.map((h) => `<div style="height:${rowH}px;box-sizing:border-box;font-size:10px;color:${G};text-align:right;padding:2px 6px 0 0">${h}</div>`).join("")}</div>${cols.map((c) => `<div style="width:${cw}px;flex:none;border-left:1px solid ${LN}"><div style="height:30px;box-sizing:border-box;border-bottom:1px solid ${LBD};font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:4px;color:${c.d.startsWith("토") ? "#2349A3" : INK}">${c.d}</div><div style="position:relative;height:${H}px;background:repeating-linear-gradient(to bottom,transparent 0 ${rowH - 1}px,${LN} ${rowH - 1}px ${rowH}px)">${c.items.map((b) => `<div style="position:absolute;left:4px;right:4px;top:${b.top}px">${blk(b)}</div>`).join("")}</div></div>`).join("")}</div>`;
+  return `<div style="display:flex;background:#FFFFFF;border:1px solid ${LBD};border-radius:10px;overflow:hidden"><div style="width:44px;flex:none"><div style="height:30px;border-bottom:1px solid ${LBD}"></div>${hours.map((h) => `<div style="height:${rowH}px;box-sizing:border-box;font-size:10px;color:${G};text-align:right;padding:2px 6px 0 0">${h}</div>`).join("")}</div>${cols.map((c) => `<div style="width:${cw}px;flex:none;border-left:1px solid ${LN}"><div style="height:30px;box-sizing:border-box;border-bottom:1px solid ${LBD};font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:4px;color:${c.d.startsWith("토") ? "⟦값:파랑-7.2|글자⟧" : INK}">${c.d}</div><div style="position:relative;height:${H}px;background:repeating-linear-gradient(to bottom,transparent 0 ${rowH - 1}px,${LN} ${rowH - 1}px ${rowH}px)">${c.items.map((b) => `<div style="position:absolute;left:4px;right:4px;top:${b.top}px">${blk(b)}</div>`).join("")}</div></div>`).join("")}</div>`;
 };
 
 // 01 수업 블록 종류
@@ -93,7 +93,7 @@ const SRC = {
   neis: ["나이스", "school", GRAY, "#F1F0EC", true], acad: ["학원 일정", "home", GRAY, "#F1F0EC"], todo: ["할 일", "todo", GRAY, "#F1F0EC"],
 };
 const src = (k, mode) => { const s = SRC[k]; const hv = mode === "hover"; return `<span style="height:22px;box-sizing:border-box;padding:0 7px;border-radius:5px;background:${hv ? "#E6E4DF" : s[3]};color:${s[2]};font-size:12px;font-weight:500;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;${mode === "focus" ? `outline:2px solid ${A};outline-offset:1px;` : ""}">${ic(s[1], 12, s[2], 2)}${s[0]}${s[4] ? ic("lock", 11, s[2], 2) : ""}</span>`; };
-const tip = (t) => `<div style="max-width:280px;box-sizing:border-box;background:#2E2D29;color:#FFFFFF;border-radius:6px;padding:8px 10px;font-size:12px;line-height:1.55;position:relative;z-index:100">${t}</div>`;
+const tip = (t) => `<div style="max-width:280px;box-sizing:border-box;background:⟦값:회색-8⟧;color:#FFFFFF;border-radius:6px;padding:8px 10px;font-size:12px;line-height:1.55;position:relative;z-index:100">${t}</div>`;
 const c05 = card("05", "일정 출처 칩", "수업·일정 보조창 제목 아래 · 목록 \"출처\" 열 · 일정 카드(CalParts O02~O06) 아래.",
   "이 일정이 어디서 왔는지 한눈에 — 그리고 어디서 고쳐야 하는지. 22px 칩, 아이콘 + 글자, 회색이 기본이고 계획과 다른 것(이 주만·보강)만 색. 캘린더 블록 안에는 넣지 않음(꼬리표로 충분).",
   well([
@@ -118,5 +118,22 @@ const c06 = card("06", "수업 보조창 머리 — 계획·실제", "수업 블
     "수업 안내 버튼·현황은 C-P23 05 그대로.",
   ]));
 
-L.fs.writeFileSync(process.argv[2], page("C-P24 · 수업 블록 · 계획 vs 실제 · 출처 칩", "C-P24 · 수업 블록 — 계획 vs 실제 · 일정 출처 칩", "캘린더·목록·보조창에서 수업이 \"계획대로인지, 무엇이 바뀌었는지, 어디서 왔는지\"를 보이는 공용 부품. 블록 기본 모양은 CalParts, 꼬리표는 출결 꼬리표와 같은 크기, 알림톡은 C-P23. 예시 데이터만 사용.", [c01, c02, c03, c04, c05, c06].join("\n"), process.argv[3] || 2800));
+const TL = require("./sheet-tail.cjs");
+const tl = TL.tail({ id: "C-P24", no: ["07", "08"], title: "시간표 줄 · 일정 줄 — 앱에 있는 값",
+  sources: ["tools/tt-store.js — 시간표 줄 저장 hada-v3-tt · ttL · ttSave · ttStatus · clsNm(계획 = 클래스 시간표 줄)", "tools/menus/ops/sched-block.js — 일정 줄(schData0 · schData · schWhen · kindC · 일정 종류 색)", "tools/att-enr.js — attLS(시간표 줄 → 수업 틀 { s, e, t, name, cls, day, from, to, room, teacher, n, who })"],
+  check: [{ file: "tools/tt-store.js" }, { file: "tools/menus/ops/sched-block.js" }, { file: "tools/att-enr.js" }],
+  notAvail: ["01 · 02 수업 블록 꼬리표(이 주만 옮김 · 휴강 · 보강 · 시간 바뀜) · 계획 vs 실제 비교(점선 계획 자리) · 03 차이 꼬리표 · 04 '이번 주 바뀐 수업' 목록 · 05 일정 출처 칩(시간표 · 이 주만 · 보강 · 직접 · 학원 · 나이스 · 할 일) · 06 수업 보조창 계획·실제 머리 — 앱에 아직 없음(앱에는 계획에 해당하는 시간표 줄과 일정 줄만 있고, 이번 주 바뀐 것을 담는 값이 없음). 꼬리표 · 칩 이름은 이 장 규칙이고 앱 코드 근거 없음"],
+  note: "표는 이 장이 그리는 수업 · 일정이 앱에서 실제로 읽는 값. 꼬리표 · 칩 값 이름은 앱에 없어 적지 않음.",
+  vals: [
+    ["hada-v3-tt", "묶음", "{ v:1, L:[{ k, cls, day, s, e, room, from, to }] }", "시간표 줄 저장(브라우저). 한 줄 = 한 요일 수업. k 줄 열쇠 · cls 클래스 처음 이름 · day 요일 · s 시작 · e 끝('16:00') · room 강의실 · from 시작일 · to 종료일. ttL()로 읽고 ttSave(L)로 씀"],
+    ["cls · clsNm(k0)", "글", "'중2 수학 A반'", "클래스 이름. 줄에는 처음 이름이 들어 있고 지금 이름은 clsNm(처음 이름)으로(이름을 고쳐도 시간표가 따라감)"],
+    ["ttStatus(from, to)", "함수", "ttStatus('2026-12-01', '')", "시간표 줄 기간 상태: 시작이 오늘 뒤 = '예정' · 끝이 오늘 앞 = '완료' · 그 밖 = '적용 중'"],
+    ["attLS 한 줄", "묶음", "{ s:16, e:17.5, t:'16:00–17:30', name, cls, day, room, teacher, n, who:[[학생, 학년]] }", "출결 · 캘린더가 시간표 줄에서 만든 수업 틀. s · e는 시(소수), n = 수강 학생 수, who = 수강 학생 [이름, 학년], bg · ink · band = 반 색"],
+    ["name · kind", "글", "'강사 회의' · '학원 행사'", "일정 줄 이름 · 종류. 종류 값: 학원 행사 · 학원 휴원 · 직원 회의 · 할일 · 상담 · 테스트(kindNew가 옛 이름을 이 여섯으로 맞춤, kindC가 종류별 [바탕, 글자] 색)"],
+    ["date · end", "글", "'2026.12.14' · '2026.12.18'", "일정 날짜 · 끝 날(여러 날일 때). 일시 글 = schWhen(줄): 날짜 · 날짜 시각–시각 · 날짜 – 끝 날"],
+    ["st · et · place · who", "글", "'10:00' · '11:00' · '본관 교무실' · '강사 전체'", "시작 · 끝 시각(비면 종일) · 장소 · 대상"],
+    ["status", "글", "'다가오는' | '지난'", "일정 줄 탭 값. 끝 날(없으면 날짜)이 오늘 앞이면 지난"],
+  ] });
+
+L.fs.writeFileSync(process.argv[2], page("C-P24 · 수업 블록 · 계획 vs 실제 · 출처 칩", "C-P24 · 수업 블록 — 계획 vs 실제 · 일정 출처 칩", "캘린더·목록·보조창에서 수업이 \"계획대로인지, 무엇이 바뀌었는지, 어디서 왔는지\"를 보이는 공용 부품. 블록 기본 모양은 CalParts, 꼬리표는 출결 꼬리표와 같은 크기, 알림톡은 C-P23. 예시 데이터만 사용.", [c01, c02, c03, c04, c05, c06, tl].join("\n"), process.argv[3] || 2800));
 console.log("ok");

@@ -1,12 +1,17 @@
 // 부품 생성기 ↔ 산출물 같음 검사(261213 — gen-p31을 고치고 산출물을 다시 만들지 않아 project/C-P31~34가 옛 글로 남은 일 뒤). rebuild.cjs 마무리 검사 · --check가 부름
 //   node tools/parts/gen-p-check.cjs              — 생성기(tools/parts/gen-p*.cjs)를 임시 폴더로 돌려 project/C-P* 와 비교, 어긋나면 종료 1
 //   node tools/parts/gen-p-check.cjs --write P24,P25 — 고른 산출물만 생성기 결과로 덮음(높이는 산출물에 있던 값 그대로)
+//   node tools/parts/gen-p-check.cjs --all         — 모든 산출물을 생성기 결과로 만듦(없으면 새로, 다르면 덮음 · 높이는 있던 값 그대로) — rebuild(인자 없음)가 부름. 원본(생성기)만 커밋하는 가지에서 작업 트리에 산출물을 채움
+//   node tools/parts/gen-p-check.cjs --index       — 작업 트리 대신 git 인덱스(커밋 · 스테이지된 것)의 산출물과 대조 — rebuild --check --deploy(배포용)가 부름
 //     먼저 어느 쪽이 늦은지 볼 것: 산출물이 늦음(생성기만 고침) = --write / 생성기가 늦음(산출물을 손으로 고침) = 생성기를 고침
 // 비교에서 뺀 것: 넘겨 보기 높이("$preview":{… "height":N}) — 생성기를 돌릴 때 손으로 주는 인자라 산출물마다 다름
 // 생성기 꼴 두 가지: ① gen-pNN.cjs <파일> [높이] → C-PNN-*.dc.html 한 장 ② <폴더> [높이…] → 여러 장(gen-p31 = C-P31~34, 파일 이름은 생성기 안)
 const fs = require("fs"), path = require("path"), os = require("os"), cp = require("child_process");
 const HERE = __dirname, PROJ = path.join(HERE, "..", "..", "project"), WI = process.argv.indexOf("--write");
-const ONLY = WI >= 0 ? String(process.argv[WI + 1] || "").split(",").filter(Boolean).map((x) => "C-" + x.trim().toUpperCase() + "-") : [];
+const ALL = process.argv.includes("--all"), IDX = process.argv.includes("--index");
+const idxOf = (name) => { const r = cp.spawnSync("git", ["show", ":project/" + name], { cwd: PROJ, encoding: "utf8", maxBuffer: 1 << 28 }); return r.status === 0 ? r.stdout : null; };   /* 인덱스에 없으면 null */
+const NAMES = [...new Set([...fs.readFileSync(path.join(HERE, "build-viewer.cjs"), "utf8").matchAll(/"(C-P[0-9A-Za-z]+-[^"]+\.dc\.html)"/g)].map((m) => m[1]).concat(Object.keys(require(path.join(PROJ, "canvas.json")).boards).filter((k) => /^C-P[0-9A-Za-z]+-/.test(k))))];   /* 산출물이 아직 없을 때 파일 이름을 아는 곳(부품 시트 목록) */
+const ONLY = WI >= 0 ? String(process.argv[WI + 1] || "").split(",").filter(Boolean).map((x) => "C-P" + x.trim().replace(/^p/i, "") + "-") : [];
 if (WI >= 0 && !ONLY.length) { console.error("--write 뒤에 산출물을 고르세요(예: --write P24,P25) — 어긋남이 어느 쪽이 늦은 것인지 먼저 보고"); process.exit(2); }
 // 알려진 어긋남(맡은 세션이 정리할 때까지 경고만): 산출물 앞 글 → { 까닭 · 맡은 곳, fp = 그 차이의 지문 }. 정리되면 지울 것(같아지면 '지워도 됨'으로 알림)
 //   지문 = 산출물에만 있는 줄 + 생성기에만 있는 줄(높이 뺌)의 sha1 앞 12자 — 차이가 하나라도 늘거나 바뀌면 지문이 달라져 실패(파일 통째 면제 아님, 261213 대표 작업 다른 눈)
@@ -18,27 +23,29 @@ const norm = (s) => s.replace(H, "$1#").replace(/\r\n/g, "\n");
 const fpOf = (a, b) => { const cnt = (s) => { const m = new Map(); norm(s).split("\n").forEach((l) => m.set(l, (m.get(l) || 0) + 1)); return m; }, A = cnt(a), B = cnt(b), only = (X, Y, t) => [...X].flatMap(([l, c]) => Array(Math.max(0, c - (Y.get(l) || 0))).fill(t + l)).sort();
   return require("crypto").createHash("sha1").update(only(A, B, "-").concat(only(B, A, "+")).join("\n")).digest("hex").slice(0, 12); };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "gen-p-check-"));
-const P = fs.readdirSync(PROJ).filter((f) => /^C-P\d+[a-z]?-.*\.dc\.html$/.test(f));
-const GENS = fs.readdirSync(HERE).filter((f) => /^gen-p\d+\.cjs$/.test(f)).sort();
+const P = fs.readdirSync(PROJ).filter((f) => /^C-P\d+[A-Za-z]?-.*\.dc\.html$/.test(f));
+const GENS = fs.readdirSync(HERE).filter((f) => /^gen-p\d+[A-Za-z]?\.cjs$/.test(f)).sort();
 let bad = 0, warn = 0, wrote = 0, n = 0; const out = [];
 try {
   for (const g of GENS) {
-    const src = fs.readFileSync(path.join(HERE, g), "utf8"), dirMode = /path\.join\(OUT,/.test(src), nn = g.match(/\d+/)[0];
+    const src = fs.readFileSync(path.join(HERE, g), "utf8"), dirMode = /path\.join\(OUT,/.test(src), nn = g.match(/^gen-p(\d+[A-Za-z]?)\.cjs$/)[1];
     const td = path.join(tmp, g.replace(/\.cjs$/, "")); fs.mkdirSync(td);
     const tf = dirMode ? td : path.join(td, "out.html");
     const r = cp.spawnSync(process.execPath, [path.join(HERE, g), tf], { cwd: HERE, encoding: "utf8" });
     if (r.status !== 0) { bad++; out.push("✗ " + g + " 실행 실패: " + ((r.stderr || "") + (r.stdout || "")).trim().split("\n").slice(-2).join(" / ")); continue; }
-    const made = dirMode ? fs.readdirSync(td).map((f) => [f, path.join(td, f)]) : [[P.find((f) => f.startsWith("C-P" + nn + "-")) || "", tf]];
+    const made = dirMode ? fs.readdirSync(td).map((f) => [f, path.join(td, f)]) : [[P.find((f) => f.startsWith("C-P" + nn + "-")) || NAMES.find((f) => f.startsWith("C-P" + nn + "-")) || "", tf]];
     for (const [name, file] of made) {
       n++;
-      if (!name || !P.includes(name)) { bad++; out.push("✗ " + g + " → " + (name || "C-P" + nn + "-*") + ": project에 산출물 없음"); continue; }
-      const have = fs.readFileSync(path.join(PROJ, name), "utf8"), got = fs.readFileSync(file, "utf8"), kn = Object.keys(KNOWN).find((p) => name.startsWith(p));
-      if (norm(have) === norm(got)) { if (kn) out.push("· " + name + ": 이제 같음 — gen-p-check.cjs KNOWN에서 지워도 됨"); continue; }
+      const have = !name ? null : IDX ? idxOf(name) : (P.includes(name) ? fs.readFileSync(path.join(PROJ, name), "utf8") : null);
+      if (!name || (have == null && !ALL)) { bad++; out.push("✗ " + g + " → " + (name || "C-P" + nn + "-*") + ": " + (IDX ? "git 인덱스(커밋)에 산출물 없음" : "project에 산출물 없음 — node tools/rebuild.cjs가 만듦")); continue; }
+      const got = fs.readFileSync(file, "utf8"), kn = Object.keys(KNOWN).find((p) => name.startsWith(p));
+      if (have != null && norm(have) === norm(got)) { if (kn) out.push("· " + name + ": 이제 같음 — gen-p-check.cjs KNOWN에서 지워도 됨"); continue; }
+      if (ALL) { const cur = P.includes(name) ? fs.readFileSync(path.join(PROJ, name), "utf8") : "", m = cur.match(H); fs.writeFileSync(path.join(PROJ, name), m ? got.replace(H, "$1" + m[2]) : got); wrote++; out.push((cur ? "↻ " : "+ ") + g + " → " + name + (cur ? " 다시 씀" : " 새로 만듦")); continue; }
       if (ONLY.some((p) => name.startsWith(p))) { const m = have.match(H); fs.writeFileSync(path.join(PROJ, name), m ? got.replace(H, "$1" + m[2]) : got); wrote++; out.push("↻ " + g + " → " + name + " 다시 씀"); continue; }
       if (kn) { const fp = fpOf(have, got);
         if (fp === KNOWN[kn].fp) { warn++; out.push("⚠ " + g + " → " + name + ": 알려진 어긋남(지문 " + fp + ") — " + KNOWN[kn].why); continue; }
         bad++; out.push("✗ " + g + " → " + name + ": 알려진 어긋남의 지문이 달라짐(" + KNOWN[kn].fp + " → " + fp + ") — 새 차이가 생김. 일부러 바꾼 것이면 gen-p-check.cjs KNOWN fp를 " + fp + "로"); continue; }
-      bad++; out.push("✗ " + g + " → " + name + ": 생성기 결과와 다름 — 산출물이 늦으면 node tools/parts/gen-p-check.cjs --write " + name.match(/^C-(P\d+)/)[1] + ", 생성기가 늦으면(산출물을 손으로 고침) 생성기를 고칠 것");
+      bad++; out.push("✗ " + g + " → " + name + ": 생성기 결과와 다름 — 산출물이 늦으면 node tools/parts/gen-p-check.cjs --write " + name.match(/^C-(P\d+[a-z]?)/)[1] + ", 생성기가 늦으면(산출물을 손으로 고침) 생성기를 고칠 것");
     }
   }
 } finally { fs.rmSync(tmp, { recursive: true, force: true }); }

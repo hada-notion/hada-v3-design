@@ -25,7 +25,7 @@
     if (!line || !line.k || !line.tch) return undefined; const tm = (v) => { const a = String(v || '').split(':'); return (parseInt(a[0], 10) || 0) * 60 + (parseInt(a[1], 10) || 0); }, dt = (v) => String(v || '').replace(/\./g, '-');
     const same = this.ttL().filter((y) => y.k !== line.k && y.day === line.day && y.tch === line.tch && tm(y.s) < tm(line.e) && tm(line.s) < tm(y.e) && (!y.to || !line.from || dt(y.to) >= dt(line.from)) && (!line.to || !y.from || dt(line.to) >= dt(y.from)));
     if (!same.length) return undefined;
-    return { t: '강사가 겹칩니다', lines: same.map((y) => ({ t: this.clsNm(y.cls) + ' · ' + y.day + ' ' + y.s + '–' + y.e, s: '같은 시간 같은 강사(' + line.tch + ')', dot: '#9B2C20' })), note: '막지는 않습니다 — 한 쪽의 강사나 시간을 바꾸세요' }; }
+    return { t: '강사가 겹칩니다', lines: same.map((y) => ({ t: this.clsNm(y.cls) + ' · ' + y.day + ' ' + y.s + '–' + y.e, s: '같은 시간 같은 강사(' + line.tch + ')', dot: this.optBy('빨강').dot })), note: '막지는 않습니다 — 한 쪽의 강사나 시간을 바꾸세요' }; }
   // 적용 기간이 거꾸로면 저장 전에 막음 — 서버 거절(판 68 timetables 끝 < 시작)과 같은 규칙 · 같은 문구
   ttBackward(from, to) { const d = (v) => { const x = String(v || '').replace(/[^0-9]/g, ''); return x.length === 8 ? x : ''; };   /* 2026-03-01 · 2026.03.01 · 20260301 모두 같은 꼴로 */ return !!(d(from) && d(to) && d(to) < d(from)); }
   ceRule(r, k, a, v) { if (a !== '적용 시작' && a !== '적용 끝') return ''; const C = {}; this.PS().cols.forEach((c) => { C[c.name] = c.key; }); const fr = a === '적용 시작' ? v : (r && r[C['적용 시작']]), to = a === '적용 끝' ? v : (r && r[C['적용 끝']]); return this.ttBackward(fr, to) ? '적용 기간이 거꾸로' : ''; }
@@ -72,7 +72,7 @@
     if (!line || !line.k || !line.room) return undefined; const tm = (v) => { const a = String(v || '').split(':'); return (parseInt(a[0], 10) || 0) * 60 + (parseInt(a[1], 10) || 0); }, dt = (v) => String(v || '').replace(/\./g, '-');
     const same = this.ttL().filter((y) => y.k !== line.k && y.day === line.day && (y.rid && line.rid ? y.rid === line.rid : y.room === line.room) && tm(y.s) < tm(line.e) && tm(line.s) < tm(y.e) && (!y.to || !line.from || dt(y.to) >= dt(line.from)) && (!line.to || !y.from || dt(line.to) >= dt(y.from)));
     if (!same.length) return undefined;
-    return { t: '강의실이 겹칩니다', lines: same.map((y) => ({ t: this.clsNm(y.cls) + ' · ' + y.day + ' ' + y.s + '–' + y.e, s: '같은 시간 같은 강의실(' + line.room + ')', dot: '#9B2C20' })), note: '막지는 않습니다 — 한 쪽의 강의실이나 시간을 바꾸세요' }; }
+    return { t: '강의실이 겹칩니다', lines: same.map((y) => ({ t: this.clsNm(y.cls) + ' · ' + y.day + ' ' + y.s + '–' + y.e, s: '같은 시간 같은 강의실(' + line.room + ')', dot: this.optBy('빨강').dot })), note: '막지는 않습니다 — 한 쪽의 강의실이나 시간을 바꾸세요' }; }
   // ── 시간표 복사(대표 261212 · 구현계획 6단계): 체크한 시간표 줄을 새 시즌 · 새 시작일로 복사. 일괄 막대 `n줄 시간표 복사` → 확인 창(대상 시즌 · 새 적용 시작). 날짜는 맨 앞 줄의 적용 시작을 새 시작일로 옮긴 만큼 모든 줄이 같이 이동.
   //   서버 `create`가 한 번에 1~10줄(한 거래)이라 10줄씩 한 묶음 = 확인 창 한 항목. 같은 반 · 요일 · 시간 · 시즌 · 시작일이 이미 있으면 건너뜀(서버에 중복 막이 없어 화면이 먼저 비교). 묶음 하나가 실패하면 '실패만 다시'가 그 묶음부터 다시.
   ttCpDate(s, d) { const a = String(s || '').split(/[.-]/).map(Number); if (a.length < 3 || !a[0]) return ''; const t = new Date(a[0], a[1] - 1, a[2] + d), p = (n) => String(n).padStart(2, '0'), sep = String(s).includes('.') ? '.' : '-'; return t.getFullYear() + sep + p(t.getMonth() + 1) + sep + p(t.getDate()); }
@@ -89,7 +89,7 @@
       const nm = (x) => this.clsNm(x.cls) + ' ' + x.day + ' ' + x.s + '–' + x.e;
       return { title: '시간표 복사', okT: P.rows.length ? P.rows.length + '줄 복사' : '복사', okOff: P.rows.length ? undefined : '복사할 줄이 없습니다 — 이미 같은 시간표가 있습니다',
         fields: [{ id: 'sea', label: '복사해 넣을 시즌', kind: 'sel', v: sea, opts: [{ v: '', t: '시즌 없음' }].concat(this.seaNames().map((n) => ({ v: n, t: n }))) }, { id: 'st', label: '새 적용 시작일', kind: 'date', v: st }],
-        lnT: '이 일이 일으키는 것', lines: [{ t: src.length + '줄을 ' + (sea || '시즌 없음') + '에 복사 · 적용 시작 ' + st.replace(/-/g, '.') + (P.sh ? ' (' + (P.sh > 0 ? '+' : '') + P.sh + '일 이동)' : '') }, { t: P.rows.length ? '새로 ' + P.rows.length + '줄 · 서버에는 10줄씩 ' + B.length + '묶음으로 저장' : '새로 만들 줄 없음' }].concat(P.skip ? [{ t: '이미 있는 ' + P.skip + '줄은 건너뜀', s: '같은 반 · 요일 · 시간 · 시즌 · 시작일', dot: '#8A4A0B' }] : []).concat(P.rows.slice(0, 4).map((x) => ({ t: nm(x), s: '적용 ' + x.from.replace(/-/g, '.') + (x.to ? ' ~ ' + x.to.replace(/-/g, '.') : ' 부터') }))),
+        lnT: '이 일이 일으키는 것', lines: [{ t: src.length + '줄을 ' + (sea || '시즌 없음') + '에 복사 · 적용 시작 ' + st.replace(/-/g, '.') + (P.sh ? ' (' + (P.sh > 0 ? '+' : '') + P.sh + '일 이동)' : '') }, { t: P.rows.length ? '새로 ' + P.rows.length + '줄 · 서버에는 10줄씩 ' + B.length + '묶음으로 저장' : '새로 만들 줄 없음' }].concat(P.skip ? [{ t: '이미 있는 ' + P.skip + '줄은 건너뜀', s: '같은 반 · 요일 · 시간 · 시즌 · 시작일', dot: this.optBy('주황').dot }] : []).concat(P.rows.slice(0, 4).map((x) => ({ t: nm(x), s: '적용 ' + x.from.replace(/-/g, '.') + (x.to ? ' ~ ' + x.to.replace(/-/g, '.') : ' 부터') }))),
         warn: P.rows.length > 4 ? '위는 앞 4줄만 보입니다' : '',
         items: B.map((b, i) => ({ key: 'b' + i, name: (i * 10 + 1) + '–' + (i * 10 + b.length) + '번째 줄', b })),
         each: (it) => { const L0 = this.ttL(), have = {}, k2 = (x) => [x.cls, x.day, x.s, x.e, x.season || '', String(x.from || '').replace(/-/g, '.')].join('|'); L0.forEach((x) => { have[k2(x)] = 1; });
@@ -125,7 +125,9 @@
     drop: (o) => { this.openConfirm(this.ttGridDecl(o), '시간표 줄 추가'); },
     clash: (o) => this.ttFullRooms(o.date, o.day).map((z) => ({ s: z.s, e: z.e, t: '모든 강의실이 쓰이는 시간' })) }; }
   clsOpts() { const N = this.clsNames(), L = Object.values(N); this.ttL().forEach((x) => { const n = this.clsNm(x.cls); if (x.cls && !L.includes(n)) L.push(n); }); return L; }
-  // ── 서버 모드(읽기 전용, 입구 ?srv=1 로그인): 줄을 서버 보기 '시간표목록'(클래스 · 요일 1월~7일 · 시작 · 끝 · 적용시작 · 적용끝 · 강의실 · 시즌 · 겹침)에서 읽어 표에 보임(tools/srv-rows.js). 추가 · 수정 · 삭제는 다음 판 — 지금은 막고 이유를 알림. 꺼져 있으면 모두 원래 그대로 ──
+  // ── 서버 모드(입구 ?srv=1 로그인, 대표 261214): 줄을 서버 보기 '시간표목록'(클래스 · 요일 1월~7일 · 시작 · 끝 · 적용시작 · 적용끝 · 강의실 · 시즌 · 겹침)에서 읽고(tools/srv-rows.js), 추가 · 수정 · 복제 · 삭제는 예시 길과 같은 창 · 같은 줄에서 알림 때 서버로 보냄(srvPlFlush). 꺼져 있으면 모두 원래 그대로 ──
+  //   서버 문서 docs/화면-창구-연결.md 5-19 · 5-8 · 5-9 · 판 63 · 67: 표 timetables · 만들기 = op create(칸 class_id · weekday 1~7 · start_time · end_time · starts_on · ends_on) 뒤에 강의실 · 시즌 · 강사 = op edit(room_id · season_id · staff_id) · 칸 고치기 = op edit · 삭제 = op trash(휴지통, 영구 삭제 아님)
+  //   '시간표 수정 = 앞으로만'(5-8 · 5-9)은 서버가 함 — 오늘 전 예정 수업은 옛 값으로 저장된 수업이 되고, 오늘 · 앞으로만 새 값을 따라감. 화면은 따로 하는 것 없음(보내기만). 막히면 서버 why를 그대로 알림
   srvSlice() { return '시간표목록'; }
   srvWatch() { return /^(timetables|rooms|seasons|classes)/; }   // 실시간: 시간표 · 강의실 · 시즌 · 클래스가 바뀌면 다시 읽음
   ttSrv() {
@@ -134,12 +136,74 @@
       const from = this.srvYmd(T('적용시작')) || '', to = this.srvYmd(T('적용끝')) || '';
       return { k0: 'srv:' + x.row, name: nm, status: this.ttStatus(from, to), f: { '클래스': cn, '시즌': T('시즌'), '요일': day, '시작': hm(T('시작')), '끝': hm(T('끝')), '강의실': T('강의실'), '강사': T('강사'), '적용 시작': from, '적용 끝': to } }; });
   }
-  plPerm() { if (!this.srvOn()) return undefined; const why = '서버에 연결된 화면은 아직 읽기만 합니다(시간표 추가 · 수정은 다음 판)';
-    return { make: { v: '불가', why }, edit: { v: '불가', why }, trash: { v: '불가', why }, trashKind: 'none' }; }
+  // 서버 이름 고르기 목록(클래스 · 강의실 · 시즌 · 직원): 목록을 읽은 뒤 이 화면 안에 받아 둠(저장 칸 아님) — 고르기 목록 · 만들기 · 칸 edit이 같이 씀. 줄 id = 보기 줄 row
+  ttSrvLkLoad() {
+    const G = (n) => this.srvCall({ op: 'slice', name: n }).then((h) => (h && h.ok ? h.rows || [] : null), () => null);
+    return Promise.all([G('클래스목록'), G('강의실목록'), G('시즌목록'), G('직원목록')]).then((A) => {
+      const M = (rows, f) => (rows || []).map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]); return Object.assign({ id: String(x.row), name: T('이름'), br: T('관') }, f ? f(T) : {}); }).filter((x) => x.name);
+      this._srvLk = { cls: M(A[0]), room: M(A[1], (T) => ({ on: T('사용') !== 'false', o: Number(T('순서')) || 0 })).sort((a, b) => a.o - b.o), sea: M(A[2]), stf: M(A[3]) };
+      this.setState({ srvRows: (this.state.srvRows || []).slice() }); });
+  }
+  ttSrvLk(k) { return (this._srvLk || {})[k] || []; }
+  // 이름 → 서버 줄 id(같은 이름이 여럿이면 보고 있는 관 것 먼저)
+  ttSrvId(k, name) { const L = this.ttSrvLk(k).filter((x) => x.name === name), b = this.srvBrDef(); return ((b && L.find((x) => x.br === b.name)) || L[0] || {}).id || ''; }
+  ttSrvCf() {
+    const C = {}; this.PS().cols.forEach((c) => { C[c.name] = c.key; }); const D = '월화수목금토일', hm = (v) => String(v || '').slice(0, 5), tx = (v) => String(v == null ? '' : v).trim();
+    const vals = (r) => ({ cls: tx(r[C['클래스']]), sea: tx(r[C['시즌']]), day: tx(r[C['요일']]), s: hm(r[C['시작']]), e: hm(r[C['끝']]), room: tx(r[C['강의실']]), tch: tx(r[C['강사']]), from: this.srvYmd(r[C['적용 시작']]) || '', to: this.srvYmd(r[C['적용 끝']]) || '' });
+    return { t: 'timetables', vals,
+      make: (r) => this.ttSrvMake(vals(r)),
+      after: (r, id) => this.ttSrvAfter(vals(r), id),
+      jobs: (r, x) => { const K = x.cells || {}, T = (k) => this.srvT(K[k]), v = vals(r), J = [];
+        // 칸 하나 = 보기 칸의 src가 있으면 그것, 없으면 표 · 줄 id · 칸 이름으로 만든 src(서버 문서 5-19 · 판 63 · 67)
+        const put = (col, sc, val, exp) => { const c = K[col] && K[col].src ? K[col] : { src: { t: 'timetables', id: x.row, c: sc }, v: exp === undefined ? (K[col] ? K[col].v : null) : exp }; J.push({ c, col, val }); };
+        const idv = (col) => { const c = K[col]; return c && c.v != null && c.v !== '' ? String(c.v) : null; };
+        if (v.cls && v.cls !== tx(T('클래스'))) { const id = this.ttSrvId('cls', v.cls); if (id) put('클래스id', 'class_id', id, idv('클래스id')); }
+        const wd = D.indexOf(v.day) + 1; if (wd && wd !== (Number(T('요일')) || 0)) put('요일', 'weekday', String(wd));
+        if (v.s && v.s !== hm(T('시작'))) put('시작', 'start_time', v.s);
+        if (v.e && v.e !== hm(T('끝'))) put('끝', 'end_time', v.e);
+        if (v.from && v.from !== (this.srvYmd(T('적용시작')) || '')) put('적용시작', 'starts_on', v.from);
+        if (v.to !== (this.srvYmd(T('적용끝')) || '')) put('적용끝', 'ends_on', v.to || null);
+        if (v.room !== tx(T('강의실'))) { const id = v.room ? this.ttSrvId('room', v.room) : ''; if (!v.room || id) put('강의실id', 'room_id', id || null, idv('강의실id')); }
+        if (v.sea !== tx(T('시즌'))) { const id = v.sea ? this.ttSrvId('sea', v.sea) : ''; if (!v.sea || id) put('시즌id', 'season_id', id || null, idv('시즌id')); }
+        // 강사: 보기 '시간표목록'에 강사 칸이 있어야 비교됨(없으면 고른 때만 보냄 · 지금 값은 null로 가정) — 인자 확인 필요(보기 칸 이름 · 지금 값)
+        if (v.tch !== tx(T('강사'))) { const id = v.tch ? this.ttSrvId('stf', v.tch) : ''; if (!v.tch || id) put('강사id', 'staff_id', id || null, idv('강사id')); }
+        return J; } };
+  }
+  // 새 줄 → op create 값(칸 이름은 서버 문서 5-19). 클래스 · 요일 · 시작 · 끝 · 적용 시작은 꼭
+  ttSrvMake(v) {
+    const wd = '월화수목금토일'.indexOf(v.day) + 1, cid = this.ttSrvId('cls', v.cls), need = [cid ? '' : '클래스', wd ? '' : '요일', v.s ? '' : '시작', v.e ? '' : '끝', v.from ? '' : '적용 시작'].filter(Boolean);
+    if (need.length) return { why: '꼭 입력할 칸: ' + need.join(' · ') };
+    const o = { class_id: cid, weekday: String(wd), start_time: v.s, end_time: v.e, starts_on: v.from }; if (v.to) o.ends_on = v.to; return { values: o };
+  }
+  // 만든 뒤 강의실 · 시즌 · 강사 = 칸 edit(서버 문서 판 63 · 67 — 새 줄에는 지금 값이 없어 expect null)
+  ttSrvAfter(v, id) {
+    const L = [], one = (c, val) => () => this.srvCall({ op: 'edit', src: { t: 'timetables', id, c }, value: val, expect: null });
+    if (v.room && this.ttSrvId('room', v.room)) L.push(one('room_id', this.ttSrvId('room', v.room)));
+    if (v.sea && this.ttSrvId('sea', v.sea)) L.push(one('season_id', this.ttSrvId('sea', v.sea)));
+    if (v.tch && this.ttSrvId('stf', v.tch)) L.push(one('staff_id', this.ttSrvId('stf', v.tch)));
+    return L;
+  }
+  // 캘린더 빠른 추가 · 시즌 복사 같은 다른 입구가 부르는 저장(ttSave): 새 줄(서버 줄 아닌 것)은 같은 만들기로, 휴강 같은 서버에 없는 변경은 막고 알림 — 인자 확인 필요(휴강은 수업 줄 cancelled 칸 — 이 판은 시간표 줄만)
+  ttSaveSrv(L) {
+    const have = new Set(this.srvRows0().map((x) => 'srv:' + x.row)), N = (L || []).filter((x) => x && !have.has(String(x.k)) && String(x.k).indexOf('srv:') !== 0), sk = (L || []).some((x) => x && String(x.k).indexOf('srv:') === 0 && x.skip && x.skip.length);
+    if (sk) { this.notice('휴강은 아직 서버에 저장하지 않습니다'); return; }
+    if (!N.length) return;
+    const steps = N.map((x) => () => { const v = { cls: this.clsNm(x.cls), sea: this.seaNm(x.season), day: x.day || '', s: String(x.s || '').slice(0, 5), e: String(x.e || '').slice(0, 5), room: x.room || '', tch: x.tch || '', from: this.srvYmd(x.from) || '', to: this.srvYmd(x.to) || '' }, m = this.ttSrvMake(v);
+      if (m.why) return Promise.resolve({ ok: false, why: m.why });
+      return this.srvCall({ op: 'create', items: [{ t: 'timetables', values: m.values }] }).then((r) => { if (!r.ok) return r; const id = ((r.made || []).find((q) => q.t === 'timetables') || (r.made || [])[0] || {}).id; return this.ttSrvAfter(v, id).reduce((p, f) => p.then((q) => (q && q.ok ? f() : q)), Promise.resolve(r)); }); });
+    this.srvSeq(steps, N.length + '줄을 서버에 저장했습니다');
+  }
+  plPerm() { return undefined; }
   // 시간표 줄 원본(ttL)도 서버 줄로 — 주간 캘린더 · 겹침 계산이 이 줄을 읽음. 클래스 칸 = 클래스 이름(이름 표에 없으면 이름 그대로 나옴)
   ttSrvL() {
     const D = '월화수목금토일', hm = (v) => String(v || '').slice(0, 5);
     return this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]);
       return { k: 'srv:' + x.row, cls: T('클래스'), season: T('시즌'), day: D[(Number(T('요일')) || 0) - 1] || '', s: hm(T('시작')), e: hm(T('끝')), room: T('강의실'), rid: T('강의실') ? 'srv-room:' + T('강의실') : '', tch: T('강사'), from: this.srvYmd(T('적용시작')) || '', to: this.srvYmd(T('적용끝')) || '' }; });
   }
-  static { this.srvWrap({ srcData0(o) { return this.ttSrv(); }, ttL(o) { return this.ttSrvL(); }, renderVals(o) { return this.srvEmpty(o.call(this)); } }); }
+  static { this.srvWrap({ srcData0(o) { return this.ttSrv(); }, ttL(o) { return this.ttSrvL(); },
+    srvLoad(o) { return o.call(this).then((r) => (r && r.ok ? this.ttSrvLkLoad().then(() => r) : r)); },
+    noticeHook(o, t, undo) { return this.srvPlFlush(t, this.ttSrvCf()); },
+    ttSave(o, L) { return this.ttSaveSrv(L); },
+    roomList(o) { return this.ttSrvLk('room').map((x) => ({ id: x.id, name: x.name, on: x.on })); }, seaList(o) { return this.ttSrvLk('sea').map((x) => ({ id: x.id, name: x.name })); },
+    clsOpts(o) { return this.ttSrvLk('cls').map((x) => x.name); }, ttTchNames(o) { return this.ttSrvLk('stf').map((x) => x.name); },
+    renderVals(o) { return this.srvEmpty(o.call(this)); } }); }

@@ -1,0 +1,75 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>학습보고서 흐름</title><style>
+:root{--bg:#F6F7F9;--ink:#1F2328;--mute:#6B7280;--line:#E3E6EA;--acc:#2F4FA8;--soft:#E6EAF5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.w{max-width:1100px;margin:0 auto;padding:20px 16px}h1{font-size:20px;margin:0}h2{font-size:15px;margin:22px 0 8px}.lead{color:var(--mute);margin:4px 0 14px}
+.chip{display:inline-block;font-size:12px;padding:1px 7px;border-radius:4px;white-space:nowrap}.new{background:#FBEFC6;color:#7A5A10}.ok{background:#DDF1E3;color:#1E6B3A}.done{background:#DCE8FA;color:#1F4E91}.off{background:#E3E2E0;color:#5A5955}.end{background:#FBE3E1;color:#B4231F}.warnc{background:#FADEC9;color:#8A4A0B}
+.tag{display:inline-block;font-size:11px;padding:0 6px;border:1px solid var(--line);border-radius:4px;color:var(--mute)}
+.life{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.life .s{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.life .s small{display:block;color:var(--mute);font-size:12px}.ar{color:#9AA0A8}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:13px}th,td{padding:7px 9px;border-bottom:1px solid #EEF0F2;text-align:left}th{background:#FAFBFC;color:var(--mute);font-weight:500}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.bar .sp{flex:1}
+.btn{font:inherit;font-size:13px;padding:6px 14px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:#fff}.ghost{font:inherit;font-size:13px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink)}.dis{opacity:.5}
+.modal{background:#fff;border:1px solid var(--line);border-radius:12px;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.modal .l{padding:16px}.modal .r{padding:16px;background:#FAFBFC;border-left:1px solid var(--line)}.modal h3{margin:0 0 10px;font-size:16px}
+.tabs{display:flex;gap:14px;border-bottom:1px solid var(--line);margin-bottom:10px;font-size:13px}.tabs span{padding:6px 0;color:var(--mute)}.tabs span.on{color:var(--acc);border-bottom:2px solid var(--acc);font-weight:600}
+.row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #EEF0F2;font-size:13px}
+.in{border:1px solid var(--line);border-radius:6px;padding:8px;background:#fff;min-height:54px;font-size:13px}
+.confirm{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;max-width:520px;box-shadow:0 2px 10px rgba(0,0,0,.06)}.confirm h3{margin:0 0 8px;font-size:16px}
+.fl{display:flex;justify-content:flex-end;gap:6px;margin-top:12px}
+.note{font-size:12px;color:var(--mute);background:#fff;border:1px dashed var(--line);border-radius:8px;padding:8px 10px;margin-top:10px}
+@media(max-width:760px){.modal{grid-template-columns:1fr}.modal .r{border-left:0;border-top:1px solid var(--line)}}
+</style></head><body><div class="w">
+<h1>흐름 10 · 학습보고서·수료보고서</h1><p class="lead">서버가 계산해 준 줄에 한마디를 적고, 확인 창에서 보내기. 줄을 사람이 만들지 않고, 자동 발송도 없습니다. 예시 데이터.</p>
+
+<h2>줄 한 개의 삶</h2>
+<div class="life">
+ <div class="s">줄 불러오기<small>서버가 계산</small><span class="chip new">발송 전</span> <span class="tag">한마디 없음</span></div><span class="ar">→</span>
+ <div class="s">한마디 쓰기<small>학생·반</small><span class="chip new">발송 전</span></div><span class="ar">→</span>
+ <div class="s">확인 창<small>받는 사람·미리보기</small><span class="chip new">발송 전</span></div><span class="ar">→</span>
+ <div class="s">보내기<small>담당자 클릭</small><span class="chip done">발송됨</span></div>
+ <div class="s">실패<small>알림 꺼짐·연락처 없음</small><span class="chip warnc">오류</span></div>
+</div>
+
+<h2>학습보고서 표</h2>
+<div class="bar"><span class="chip off">주간</span><b>2026년 12월 2주차</b><span class="sp"></span><button class="ghost">보낼 보고서 불러오기</button><button class="btn">보낼 2건 모두 보내기</button></div>
+<table><tr><th>학생</th><th>클래스</th><th>출석률</th><th>한마디</th><th>상태</th><th></th></tr>
+<tr><td>예시학생1</td><td>중2 수학 A</td><td>100%</td><td>있음</td><td><span class="chip new">발송 전</span></td><td><button class="ghost">한마디 쓰기</button></td></tr>
+<tr><td>예시학생2</td><td>중2 수학 A</td><td>75%</td><td><span class="tag">한마디 없음</span></td><td><span class="chip new">발송 전</span></td><td><button class="ghost">한마디 쓰기</button></td></tr>
+<tr><td>예시학생3</td><td>중2 수학 A</td><td>100%</td><td>있음</td><td><span class="chip done">발송됨</span></td><td><button class="ghost">다시 보내기</button></td></tr>
+<tr><td>예시학생4</td><td>중3 영어 B</td><td>88%</td><td>있음</td><td><span class="chip warnc">오류</span> <small>연락처 없음</small></td><td><button class="ghost">다시 보내기</button></td></tr></table>
+<div class="note">`+ 보고서 추가` 없음 — 줄은 서버가 반 주기·수강 기간으로 계산. 구분 탭 = 일간·주간·월간·전체. 일간은 출석 하나가 한 줄.</div>
+
+<h2>보조창 — 정보 · 기록 · 학부모 화면</h2>
+<div class="modal">
+ <div class="l"><h3>예시학생1 · 중2 수학 A</h3>
+  <div class="tabs"><span>정보</span><span class="on">기록</span><span>학부모 화면</span></div>
+  <div class="row"><span>학생 한마디</span><span class="tag">필수 아님</span></div>
+  <div class="in">이번 주 이차방정식 풀이가 안정적입니다. 계산 실수가 줄었어요.</div>
+  <div class="row" style="margin-top:8px"><span>반 한마디 (반 전체 한 번)</span></div>
+  <div class="in">다음 주 단원 평가가 있습니다.</div>
+ </div>
+ <div class="r"><h3>자동 값 (읽기)</h3>
+  <div class="row"><span>출석률</span><b>100%</b></div>
+  <div class="row"><span>과제 이행률</span><b>90%</b></div>
+  <div class="row"><span>평가 평균</span><b>85점</b></div>
+  <div class="row"><span>진도</span><b>이차방정식 3/5</b></div>
+  <div class="row"><span>보호자 연락처</span><b>010-0000-0001</b></div>
+  <div class="fl"><button class="ghost">닫기</button><button class="btn">알림톡 보내기</button></div>
+ </div>
+</div>
+<div class="note">알림 설정이 꺼져 있으면 `알림톡 보내기`는 회색 + "설정›알림톡에서 켜면 보낼 수 있어요". 보조창에서 한마디는 줄을 벗어나면 저장.</div>
+
+<h2>발송 확인 창 (공용)</h2>
+<div class="confirm"><h3>보고서 안내 보내기</h3>
+ <div class="row"><span>받는 사람</span><b>2명 · …0001 · …0002</b></div>
+ <div class="row"><span>종류</span><b>주간 학습보고서</b></div>
+ <div class="in" style="margin-top:8px">[예시학원] 예시학생1 학생의 12월 2주차 학습보고서가 도착했습니다.</div>
+ <div class="row" style="margin-top:8px"><span class="chip warnc">이미 보낸 줄 1건은 건너뜁니다</span></div>
+ <div class="fl"><button class="ghost">취소</button><button class="btn">보내기</button></div></div>
+<div class="note">취소하면 아무 일 없음. 결과는 줄별로 발송됨 · 일부 발송 · 오류 · 건너뜀. 두 번 눌러도 한 번. 보낸 뒤 한마디를 고치면 `다시 보내기`로 새 줄이 옛 줄을 대체.</div>
+
+<h2>수료보고서 표</h2>
+<table><tr><th>학생</th><th>수료한 것</th><th>수료일</th><th>출석률</th><th>상태</th><th></th></tr>
+<tr><td>예시학생5</td><td>영어 교재 레벨 2</td><td>2026-12-10</td><td>96%</td><td><span class="chip new">발송 전</span> <span class="tag">한마디 없음</span></td><td><button class="ghost">한마디 쓰기</button></td></tr>
+<tr><td>예시학생6</td><td>수학 프로그램 기본</td><td>2026-12-08</td><td>92%</td><td><span class="chip done">발송됨</span></td><td></td></tr></table>
+<div class="note">줄 = 수료일 찍힌 진도 하나. 진도 `완료`는 라이브러리·수업 쪽에서, 되돌리면 줄이 빠지지만 이미 보낸 것은 값으로 남음.</div>
+</div></body></html>

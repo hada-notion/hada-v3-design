@@ -4,9 +4,9 @@
  "title": "매뉴얼",
  "menu": [
   11,
-  9
+  0
  ],
- "state": "{ mTab: {}, rdT: 0, rdAt: null, mdi: 0 }",
+ "state": "{ mTab: {}, rdT: 0, rdAt: null }",
  "slots": {
   "타이틀": [
    {

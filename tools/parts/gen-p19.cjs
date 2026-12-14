@@ -2,7 +2,7 @@
 const L = require("./parts-lib.cjs");
 const { K } = require("./kbd.cjs");
 const { A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ic, card, ul, well, st, note, errLine, box, chip, chips, smallBtn, textBtn, page } = L;
-const BLUE = "#2349A3", RED = "#9B2C20", HOV = "#F1F4FB", TODAY = "#E8EDF8", BAND = "#E1EAFB";
+const BLUE = "⟦값:파랑-7.2|글자⟧", RED = "⟦값:빨강-7|글자⟧", HOV = "#F1F4FB", TODAY = "#E8EDF8", BAND = "⟦값:파랑-1|글자⟧";
 const HOL = { "2026-12-25": "성탄절" };
 const TODAY_KEY = "2026-12-08"; // 예시 기준일
 const key = (y, m, d) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
@@ -82,9 +82,9 @@ const variants = [
 const c01 = card("01", "날짜 고르기 팝오버 — 생김새와 날짜 칸", "날짜를 받는 모든 칸(생년월일·수강 시작일·상담일·보강 날짜·휴원 기간 등)과 화면 머리의 날짜 이동. C-P14 06 생년월일 달력을 공용으로 뗀 것.", "폭 252px · 안쪽 10px · 모서리 10px · 그림자 + 1px 테두리 · z-index 100. 머리(연월 ▾ · ← →) · 요일 줄 · 날짜 칸 30px · 아래 줄(오늘 · 초기화).",
   well([
     st("기본 — 12월, 오늘 8일, 고른 날 14일", cal(2026, 11, { sel: 14 })),
-    st("날짜 칸 변형 11가지", `<div style="display:grid;grid-template-columns:repeat(4,30px 110px);gap:10px 10px;align-items:center;background:#FFFFFF;border:1px solid ${LBD};border-radius:10px;padding:12px 14px">${variants.map(([n, c]) => `${c}<span style="font-size:12px;color:#2E2D29;align-self:center">${n}</span>`).join("")}</div>`),
+    st("날짜 칸 변형 11가지", `<div style="display:grid;grid-template-columns:repeat(4,30px 110px);gap:10px 10px;align-items:center;background:#FFFFFF;border:1px solid ${LBD};border-radius:10px;padding:12px 14px">${variants.map(([n, c]) => `${c}<span style="font-size:12px;color:⟦값:회색-8⟧;align-self:center">${n}</span>`).join("")}</div>`),
   ].join("")) + ul([
-    "캘린더 부품(CalParts) 날짜 칸 규칙을 작게 줄인 것: 오늘 = 옅은 바탕 #E8EDF8 + 파랑 굵은 글자, 토 파랑 #2349A3, 일·공휴일 빨강 #9B2C20(공휴일은 아래 4px 점 + 마우스 올리면 이름).",
+    "캘린더 부품(CalParts) 날짜 칸 규칙을 작게 줄인 것: 오늘 = 옅은 바탕 #E8EDF8 + 파랑 굵은 글자, 토 파랑 ⟦값:파랑-7.2⟧, 일·공휴일 빨강 ⟦값:빨강-7⟧(공휴일은 아래 4px 점 + 마우스 올리면 이름).",
     "고른 날 = 파랑 채움 흰 글자 하나뿐(번지는 빛 없음). 고를 수 없는 날 = 회색 + 가는 줄, 눌러도 반응 없음.",
     "앞뒤 달 날짜는 회색으로 보이고 누르면 그 달로 넘어가며 고릅니다. 줄 수는 그 달에 맞춰 5-6줄(높이가 바뀌어도 팝오버 위 끝은 고정).",
     "한 주 시작은 전체 설정을 따릅니다(기본 일요일, CalParts와 같음).",
@@ -142,7 +142,7 @@ const c04 = card("04", "기간 — 시작일 칸 · 종료일 칸 따로", "수�
     st("표 — 시작일 열 · 종료일 열", tbl(["이름", "시작일", "종료일"], [["겨울 방학", "2026.12.24", "2027.01.04"], ["수학 A반 수강", "2026.03.02", `<span style="color:${PH}">-</span>`], ["예시 휴원", `<span style="color:${PH}">-</span>`, "2026.12.31"]], [150, 110, 110])),
   ].join("")) + ul([
     "왜 두 칸인가: 시작일만 있거나 종료일만 있는 기간이 있어서, 날짜 하나만 빠르게 적었을 때 그게 시작인지 끝인지 바로 보여야 함(261208 대표). 칸 이름(시작일·종료일)이 늘 보임.",
-    "고르면 바로 그 칸에 들어감(\"적용\" 단추 없음). 다른 칸 날짜는 달력에 파랑 테두리로 보이고, 두 날짜 사이는 옅은 파랑 띠(#E1EAFB).",
+    "고르면 바로 그 칸에 들어감(\"적용\" 단추 없음). 다른 칸 날짜는 달력에 파랑 테두리로 보이고, 두 날짜 사이는 옅은 파랑 띠(⟦값:파랑-1⟧).",
     "시작일 칸에서는 종료일 뒤, 종료일 칸에서는 시작일 앞을 고를 수 없음(01 \"고를 수 없음\"). 직접 쳐서 어긋나면 바꿔 넣지 않고 칸 아래 오류 줄.",
     "빈 칸은 \"날짜 없음\"(회색). 표의 빈 칸은 회색 대시(-). 빠른 고르기 칩은 쓰지 않음(261208 대표).",
   ]), true);
@@ -254,5 +254,24 @@ const c10 = card("10", "월 선택기 (hada-month) — 달만 고르는 칸", "�
     "화면 아래가 모자라면 위로 뒤집히고, 옆이 잘리면 안쪽으로 밀어 넣음(날짜 입력창과 같음). 이벤트 month-change · month-done(enter · cancel · blur).",
   ]), true);
 
-L.fs.writeFileSync(process.argv[2], page("C-P19 · 날짜 고르기 팝오버", "C-P19 · 날짜 고르기 팝오버 — 한 날짜 · 연도/월 · 기간 · 날짜 이동", "날짜를 받는 모든 칸과 화면 머리 날짜 이동이 함께 쓰는 공용 팝오버(C-P14 06 생년월일 달력에서 뗌). 날짜 칸 색 규칙은 CalParts, 입력칸은 C-P04a, 선은 C-P17, 팝오버 층 z-index 100. 예시 데이터만 사용(기준일 2026.12.08).", [c01, c02, c03, c04, c09, c10, c05, c06, c07, c08].join("\n"), process.argv[3] || 3200));
+const T = require("./sheet-tail.cjs");
+const tl = T.tail({ id: "C-P19", no: ["11", "12"], title: "<hada-range> · <hada-month> 속성 · 값 · 사건",
+  sources: ["tools/range/hada-range.js — 날짜 · 시각 · 기간 입력창 <hada-range>(날짜 팝오버 포함)", "tools/range/hada-month.js — 월 선택기 <hada-month>", "tools/menus/parts/field-lib.js — 입력칸 블록(앱 칸에 꽂는 쪽)"],
+  check: [{ file: "tools/range/hada-range.js" }, { file: "tools/range/hada-month.js" }],
+  note: "01~08 그림은 팝오버 모양 설명이고 받는 값은 09 · 10의 두 웹 부품이 정함. 값 이름 · 속성은 위 두 파일 머리 설명 그대로.",
+  vals: [
+    ["value (hada-range)", "묶음 · 글", "{ s:\"2026-12-12\", ts:\"09:00\", e:\"2026-12-13\", te:\"\" }", "s 시작 날짜 · ts 시작 시각 · e 종료 날짜 · te 종료 시각. 날짜 YYYY-MM-DD · 시각 HH:mm(5분 단위로 맞춤), 없으면 ''. 객체나 JSON 글로 읽고 씀"],
+    ["labels", "글", "\"시작,종료\"", "윗줄 · 아랫줄 이름(쉼표로 잇기)"],
+    ["single", "속성", "single", "한 줄 — 시작 값 하나만(생년월일 · 결제일처럼 짝이 필요 없는 날짜)"],
+    ["notime", "속성", "notime", "시각 칸 없음(수강 기간 · 휴원 기간). notime=\"0\"이면 켜지 않음"],
+    ["nolabel · boxed", "속성", "nolabel boxed", "줄 이름 없음 · 늘 입력 모드 틀(표 칸 편집기 · 보조창 속성 줄 · 새 줄 폼에서 칸 안에 꼭 맞게)"],
+    ["autofocus · readonly", "속성", "autofocus", "열릴 때 날짜 칸에 커서 + 보드 열림 · 보기만"],
+    ["range-change", "사건", "e.detail.value", "값이 바뀔 때마다. 같은 값이 doc-change 사건으로도 나감"],
+    ["range-done", "사건", "e.detail.kind · part", "kind = enter(입력 완료) | cancel(Esc로 나감) | blur(밖을 누름), part = 끝낸 칸"],
+    ["value (hada-month)", "글", "\"2026-12\"", "YYYY-MM, 빈 값 = ''. el.value로 읽고 씀. 일은 없음"],
+    ["placeholder · autofocus · boxed · readonly", "속성", "placeholder", "hada-month 속성: 비었을 때 안내 글 · 커서 + 보드 열림 · 칸 틀에 맞춤 · 보기만"],
+    ["month-change · month-done", "사건", "e.detail.value", "값이 바뀔 때 · 끝났을 때(detail.kind = enter | cancel | blur)"],
+  ] });
+
+L.fs.writeFileSync(process.argv[2], page("C-P19 · 날짜 고르기 팝오버", "C-P19 · 날짜 고르기 팝오버 — 한 날짜 · 연도/월 · 기간 · 날짜 이동", "날짜를 받는 모든 칸과 화면 머리 날짜 이동이 함께 쓰는 공용 팝오버(C-P14 06 생년월일 달력에서 뗌). 날짜 칸 색 규칙은 CalParts, 입력칸은 C-P04a, 선은 C-P17, 팝오버 층 z-index 100. 예시 데이터만 사용(기준일 2026.12.08).", [c01, c02, c03, c04, c09, c10, c05, c06, c07, c08, tl].join("\n"), process.argv[3] || 3200));
 console.log("ok");

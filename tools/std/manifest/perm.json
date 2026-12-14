@@ -11,6 +11,7 @@
  "domain": "plain",
  "wrap": true,
  "extras": [
+  "srv-rows.js",
   "menus/settings/me-extra.cjs",
   "menus/settings/perm-extra.cjs"
  ]

@@ -128,7 +128,7 @@
       "x": 24000,
       "y": 0
     },
-    "CalParts.dc.html": {
+    "C-P05-calendar-parts.dc.html": {
       "h": 1500,
       "is_interactive": true,
       "page": "common-parts",
@@ -146,7 +146,7 @@
       "x": 12000,
       "y": 3477
     },
-    "Components.dc.html": {
+    "C-P0A-common-parts.dc.html": {
       "h": 3097,
       "is_interactive": true,
       "page": "common-parts",
@@ -155,7 +155,7 @@
       "x": 1360,
       "y": 0
     },
-    "FeedParts.dc.html": {
+    "C-P06-feed-parts.dc.html": {
       "h": 2047,
       "is_interactive": true,
       "page": "common-parts",
@@ -164,7 +164,7 @@
       "x": 10000,
       "y": 3477
     },
-    "FormParts.dc.html": {
+    "C-P04a-form-parts.dc.html": {
       "h": 2150,
       "is_interactive": true,
       "page": "common-parts",
@@ -191,7 +191,7 @@
       "x": 14000,
       "y": 0
     },
-    "Main.dc.html": {
+    "C-P00-values-parts.dc.html": {
       "h": 1760,
       "is_interactive": true,
       "page": "common-parts",
@@ -209,7 +209,7 @@
       "x": 6000,
       "y": 0
     },
-    "Shell.dc.html": {
+    "C-P03a-shell-parts.dc.html": {
       "h": 1080,
       "is_interactive": true,
       "page": "common-parts",
@@ -218,7 +218,7 @@
       "x": 4000,
       "y": 3477
     },
-    "States.dc.html": {
+    "C-P0B-modal-parts.dc.html": {
       "h": 800,
       "is_interactive": true,
       "page": "common-parts",
@@ -245,7 +245,7 @@
       "x": 6000,
       "y": 9547
     },
-    "WorkParts1.dc.html": {
+    "C-P09-dash-parts.dc.html": {
       "h": 5101,
       "is_interactive": true,
       "page": "common-parts",
@@ -325,7 +325,7 @@
     }
   },
   "order": [
-    "Main.dc.html",
+    "C-P00-values-parts.dc.html",
     "C-S01-login.dc.html",
     "C-S02-academy.dc.html",
     "Full.dc.html",
@@ -334,19 +334,19 @@
     "C-S10-record.dc.html",
     "C-S13-states.dc.html",
     "C-P01-login-parts.dc.html",
-    "Components.dc.html",
+    "C-P0A-common-parts.dc.html",
     "C-P02-academy-parts.dc.html",
-    "States.dc.html",
-    "Shell.dc.html",
+    "C-P0B-modal-parts.dc.html",
+    "C-P03a-shell-parts.dc.html",
     "C-P03b-aux-parts.dc.html",
-    "FormParts.dc.html",
+    "C-P04a-form-parts.dc.html",
     "Tools.dc.html",
     "TableParts.dc.html",
-    "CalParts.dc.html",
-    "FeedParts.dc.html",
+    "C-P05-calendar-parts.dc.html",
+    "C-P06-feed-parts.dc.html",
     "CardParts.dc.html",
     "C-P08-gallery-parts.dc.html",
-    "WorkParts1.dc.html",
+    "C-P09-dash-parts.dc.html",
     "C-P10-record-parts.dc.html",
     "C-P11-editor-parts.dc.html",
     "C-P12-print-parts.dc.html",

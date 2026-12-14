@@ -28,7 +28,8 @@ function collect(sp) {
   const out = {}; const add = (p, k) => { (out[p] = out[p] || new Set()).add(k); };
   Object.keys(sp).forEach((k) => {
     add("", k); const v = sp[k];
-    if (plain(v)) Object.keys(v).forEach((q) => add(k, q));
+    if (k === "variant" && plain(v)) Object.keys(v).forEach((n) => { if (plain(v[n])) Object.keys(v[n]).forEach((q) => add("variant[]", q)); });   // 갈래는 이름으로 담음 — 이름은 열쇠가 아니라 값, 안쪽 칸만 등록
+    else if (plain(v)) Object.keys(v).forEach((q) => add(k, q));
     else if (Array.isArray(v)) v.forEach((e) => { if (plain(e)) Object.keys(e).forEach((q) => add(k + "[]", q)); });
   });
   return out;

@@ -1,0 +1,68 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>수업 출결 보강 흐름</title><style>
+:root{--bg:#F6F7F9;--ink:#1F2328;--mute:#6B7280;--line:#E3E6EA;--acc:#2F4FA8;--soft:#E6EAF5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.w{max-width:1100px;margin:0 auto;padding:20px 16px}h1{font-size:20px;margin:0}.lead{color:var(--mute);margin:4px 0 14px}
+.chip{display:inline-block;font-size:12px;padding:1px 7px;border-radius:4px;white-space:nowrap}.new{background:#FBEFC6;color:#7A5A10}.ok{background:#DDF1E3;color:#1E6B3A}.done{background:#E1EAFB;color:#2349A3}.wr{background:#FADEC9;color:#8A4A0B}.end{background:#F8D7D5;color:#9B2C24}.off{background:#ECEEF1;color:#5B616B}.tag{background:#EBE3F7;color:#5B3A99}
+.tl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.s{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}.s b{display:block;font-size:13px}.s small{color:var(--mute);font-size:12px;display:block}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;margin-top:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}.card h3{margin:0 0 2px;font-size:15px}.card .sub{color:var(--mute);font-size:12px;margin-bottom:10px}
+.bar{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap}.date{font-size:16px;font-weight:600;margin-right:auto}
+.tb{font:inherit;font-size:12px;padding:3px 9px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer}.tb.on{border-color:var(--acc);color:var(--acc)}
+.ls{border:1px solid var(--line);border-radius:8px;margin-bottom:8px}.ls.now{border-color:var(--acc);box-shadow:0 0 0 2px var(--soft)}.lh{display:flex;gap:8px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--line);font-size:13px}.lh b{flex:1}
+.st{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:13px}.st .nm{flex:1}
+.ac{cursor:pointer;border:0;font:inherit}
+.mk{font:inherit;font-size:12px;padding:2px 8px;border-radius:5px;border:1px solid var(--acc);background:#fff;color:var(--acc);cursor:pointer}
+.f{display:grid;grid-template-columns:80px 1fr;gap:8px;align-items:center;margin-bottom:8px;font-size:13px}.f span{color:var(--mute)}
+.in{border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:#fff}
+.opt{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin-bottom:6px;font-size:13px;cursor:pointer}.opt.on{border-color:var(--acc);background:var(--soft)}.opt .r{width:14px;height:14px;border-radius:50%;border:1.5px solid #C4C9D0;flex:none}.opt.on .r{border:4px solid var(--acc)}.opt small{color:var(--mute);margin-left:auto}
+.pv{background:#F7F8FA;border-radius:6px;padding:8px;font-size:12px;margin-top:6px}
+.warn{background:#FADEC9;color:#8A4A0B;border-radius:6px;padding:6px 8px;font-size:12px;margin-top:6px}
+.btn{font:inherit;font-size:13px;padding:5px 12px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:#fff}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.kp div{border:1px solid var(--line);border-radius:8px;padding:8px}.kp b{font-size:20px;display:block}.kp small{color:var(--mute);font-size:12px}
+.note{font-size:12px;color:var(--mute);background:#fff;border:1px dashed var(--line);border-radius:8px;padding:8px 10px;margin-top:10px}
+@media(max-width:780px){.tl{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style></head><body><div class="hb-band" style="font:13px/1.4 -apple-system,'Malgun Gothic',sans-serif;padding:8px 14px;background:#E6EAF5;border-bottom:1px solid #C9D1EA"><a href="../../#draft:P-261213-flow04-class-attendance" target="_top" style="color:var(--강조, #2F4FA8);text-decoration:none;font-weight:700">← 부품 페이지 · 시안</a></div><script>if(window.parent!==window)document.querySelector(".hb-band").style.display="none"</script><div class="w">
+<h1>흐름 04 · 수업·출결·보강</h1><p class="lead">시간표가 만든 예정 회차 → 출결 체크 → 결석이면 그 줄에서 바로 보강 잡기 → 보강 출석. 칩을 눌러 보세요. 예시 데이터.</p>
+<div class="tl">
+ <div class="s"><b>① 예정 회차</b><small>시간표에서 계산</small><span class="chip new">예정</span></div>
+ <div class="s"><b>② 수업 중</b><small>시각이 오면</small><span class="chip ok">진행 중</span></div>
+ <div class="s"><b>③ 출결</b><small>첫 체크 때 저장</small><span class="chip ok">출석</span> <span class="chip wr">지각</span> <span class="chip end">결석</span></div>
+ <div class="s"><b>④ 결석이면</b><small>보강 줄 저절로</small><span class="chip wr">배정 전</span></div>
+ <div class="s"><b>⑤ 보강 잡기</b><small>공용 창 하나</small><span class="chip ok">배정됨</span></div>
+ <div class="s"><b>⑥ 보강 출석</b><small>보강 수업 출결</small><span class="chip done">끝남</span></div>
+</div>
+<div class="note">옆길: 회차 <span class="chip off">휴강</span> · 결석 사유 <span class="chip off">보강 안 함</span> · 이 주만 옮기기 = 날짜·시간 변경 하나(휴강+보강 아님).</div>
+<div class="grid">
+ <div class="card"><h3>수업 › 출결</h3><div class="sub">탭 하나 + 날짜 선택 · 지금 회차가 맨 위</div>
+  <div class="bar"><span class="date">12월 14일 (월)</span><button class="tb">전원 출석</button><button class="tb on">미체크만</button></div>
+  <div class="ls now"><div class="lh"><b>중2 수학 A · 16:30</b><span class="chip ok">진행 중</span><small>201호</small></div>
+   <div class="st"><span class="nm">학생 가</span><button class="chip ok ac" data-c>출석</button><span class="sl"></span></div>
+   <div class="st"><span class="nm">학생 나</span><button class="chip wr ac" data-c>지각</button><span class="sl"></span></div>
+   <div class="st"><span class="nm">학생 다</span><button class="chip end ac" data-c>결석</button><span class="sl"><button class="mk">보강 잡기</button></span></div>
+   <div class="st"><span class="nm">학생 라</span><button class="chip off ac" data-c>미체크</button><span class="sl"></span></div>
+  </div>
+  <div class="ls"><div class="lh"><b>고1 영어 B · 19:00</b><span class="chip new">예정</span><small>조교 화면</small></div>
+   <div class="st" style="color:var(--mute)">잠김 · 강사가 수업을 열면 체크할 수 있어요</div></div>
+ </div>
+ <div class="card"><h3>보강 잡기</h3><div class="sub">결석 줄 · 보강 현황 · 캘린더 끌어 놓기가 모두 이 창 · 원장·실장</div>
+  <div class="f"><span>결석</span><div class="in">학생 다 · 중2 수학 A · 12/14</div></div>
+  <div class="opt on"><span class="r"></span>12/17 (목) 18:00 · 중2 수학 보강<small>명단 2명</small></div>
+  <div class="opt"><span class="r"></span>12/19 (토) 11:00 · 선착순 보강<small>명단 5명</small></div>
+  <div class="opt"><span class="r"></span>+ 새 보강 수업 만들기<small>날짜·시간·강의실</small></div>
+  <div class="pv">이 일이 일으키는 것 — 12/17 보강 명단 2 → 3명 · 결석 줄 <span class="chip ok">배정됨</span></div>
+  <div class="warn">과거 날짜를 고르면: "바로 끝남으로 갑니다" 경고(막지 않음)</div>
+  <div style="text-align:right;margin-top:10px"><button class="btn">배정</button></div>
+ </div>
+</div>
+<div class="card" style="margin-top:14px"><h3>수업 › 보강 (첫 화면 = 보강 현황)</h3><div class="sub">숫자 3 + 배정 전 목록 + 이번 주 보강 캘린더 · 두 번째 탭 '표'</div>
+ <div class="kp"><div><b>4</b><small>배정 전</small></div><div><b>6</b><small>이번 주 보강</small></div><div><b>1</b><small>출석 안 찍은 보강</small></div></div>
+ <div class="st"><span class="chip wr">배정 전</span><span class="nm">학생 마 · 초6 수학 · 12/9 결석</span><small style="color:#8A4A0B">5일 지남</small><button class="mk">보강 잡기</button></div>
+ <div class="st"><span class="chip wr">배정 전</span><span class="nm">학생 다 · 중2 수학 A · 12/14 결석</span><small>오늘</small><button class="mk">보강 잡기</button></div>
+</div>
+<div class="note">학부모 알림은 이 창들이 보내지 않음 — 휴강·일정 변경·보강 배정 결과 화면의 <b>알림톡 보내기</b>를 담당자가 누름. 보강 꼬리표 <span class="chip tag">보강</span>은 상태가 아닌 칩.</div>
+<script>
+const seq=[['off','미체크'],['ok','출석'],['wr','지각'],['end','결석']];
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{let i=seq.findIndex(s=>b.classList.contains(s[0]));i=(i+1)%4;seq.forEach(s=>b.classList.remove(s[0]));b.classList.add(seq[i][0]);b.textContent=seq[i][1];b.nextElementSibling.innerHTML=seq[i][0]==='end'?'<button class="mk">보강 잡기</button>':''});
+document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{document.querySelectorAll('.opt').forEach(x=>x.classList.remove('on'));o.classList.add('on')});
+</script>
+</div></body></html>

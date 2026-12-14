@@ -1,0 +1,7 @@
+// node gen-p59.cjs <out> [높이] — C-P59 보기 · 카드 묶음 (2-2-25 · 대표 261214 "화면은 딱 보기까지만")
+// 그림 = tools/parts/p58/p58-card-*.html(엔진이 그린 DOM · tools/parts/p58-capture.cjs로 뜸) — 공용 틀 p58-view-lib.cjs
+const { sheet } = require("./p58-view-lib.cjs");
+const def = {"key": "card", "no": "C-P59", "name": "보기 · 카드 묶음", "head": "카드 보기(묶음 위아래) — 타이틀 줄 + 기간 머리 · 보조창 열림/닫힘 · 빈 상태 · 끝남 접힘", "sub": "보기 9종 중 2(카드 보기 · table-cards · 묶음 끌기, 기간 = 선언). 엔진 카드 보기가 구분 칸으로 묶어 위아래로 쌓은 모습 — 예시 데이터 그대로.", "where": "보기 방식 [목록 › 카드] — 엔진 core 04-js 카드 구역(묶음 gr) · tools/menus/parts/card-lib.js · grid-lib.js(묶음 끌기 groupMove).", "rule": "묶음 = 명세 group ['칸 이름'] 또는 보기 설정 그룹화 — 묶음 머리(이름 · 건수) 아래 카드가 줄 바꿔 쌓임, 묶음 사이는 위아래. 묶음 칸이 선택 칸이면 카드를 다른 묶음으로 끌어 옮김(있음).", "base": ["묶음 둘(묶음 가 · 묶음 나)이 위아래로 — 묶음 머리 = 이름 · 3건, 카드 폭 고정(크기 설정), 맨 끝 [새 항목] 카드.", "기간 머리 · 탭 숫자는 표와 같은 period 선언."], "emptyRule": "줄이 0개면 가운데 빈 상태 카드(아이콘 · 제목 · 안내 · [+ 추가]).", "keys": [["끝남 접힘 — 끝난 줄 n개를 한 줄로 접어 둠", 1, "period.done:'fold'", "04"], ["묶음 순서 지정 — 묶음을 원하는 차례로", 2, "group.order: ['묶음 나','묶음 가']", "01 (지금은 처음 나온 순서)"], ["묶음 접기 — 묶음 머리를 눌러 접고 펴기", 2, "group.fold: true", "01 묶음 머리 줄"], ["'새로움' 배지 — 처음 열 때까지 카드에 표시", 2, "card.fresh: { col, until:'open' }", "01 카드"]], "height": 4600};
+const { out, css } = sheet(def);
+require("fs").writeFileSync(process.argv[2], out.replace(/("\$preview":\{"width":1440,"height":)\d+/, "$1" + (+process.argv[3] || def.height)));
+console.log("ok", css, "classes", Math.round(out.length / 1024) + "KB");

@@ -1,6 +1,7 @@
 {
  "_설명": "화면 명세(SPEC()) 칸 이름 등록표 — tools/spec-keys-check.cjs가 대조. 새 칸은 엔진이 읽게 한 뒤 --learn 으로 등록.",
  "": [
+  "add",
   "addConfirm",
   "addTip",
   "aside",
@@ -9,6 +10,7 @@
   "baseTab",
   "baseView",
   "bulk",
+  "bulkAdd",
   "cal",
   "cardAr",
   "cardImg",
@@ -27,9 +29,11 @@
   "confirm",
   "cover",
   "dash",
+  "edit",
   "extra",
   "feed",
   "feedOn",
+  "findAdd",
   "group",
   "hooks",
   "icon",
@@ -47,6 +51,7 @@
   "noBulk",
   "noMenu",
   "noun",
+  "numUnit",
   "orderCol",
   "overview",
   "period",
@@ -56,26 +61,52 @@
   "rowMenu",
   "rows",
   "sections",
+  "slots",
   "stChips",
+  "stDot",
+  "status",
+  "store",
   "strip",
   "tabs",
   "tn",
+  "tnLink",
   "unit",
   "view",
-  "xcols"
+  "xcols",
+  "note",
+  "rowsFrom",
+  "readOnly",
+  "nameAv",
+  "sumTop",
+  "variant",
+  "consultWin",
+  "enrollWin",
+  "makeupWin",
+  "sendCheckWin",
+  "rules"
  ],
  "addConfirm": [
   "decl",
   "t"
  ],
  "aside": [
+  "av",
   "blocks",
+  "doc",
   "em",
+  "embed",
   "foot",
   "head",
+  "kpi",
+  "kpiSrc",
+  "kpiTab",
   "label",
   "noPage",
+  "owner",
   "page",
+  "pages",
+  "rel",
+  "tabN",
   "tabT",
   "tabs",
   "vals"
@@ -88,6 +119,34 @@
   "label",
   "unit"
  ],
+ "bulkAdd": [
+  "add",
+  "check",
+  "cols",
+  "have",
+  "id",
+  "key",
+  "max",
+  "sample",
+  "title",
+  "tplName",
+  "unit"
+ ],
+ "findAdd": [
+  "add",
+  "assign",
+  "have",
+  "id",
+  "impact",
+  "key",
+  "line",
+  "noun",
+  "pick",
+  "search",
+  "src",
+  "title",
+  "unit"
+ ],
  "cal": [
   "allTabs",
   "can",
@@ -96,7 +155,10 @@
   "merge",
   "move",
   "ov",
+  "ownOff",
+  "roster",
   "top",
+  "topOrder",
   "tray",
   "view",
   "views",
@@ -107,6 +169,27 @@
   "시작",
   "일시",
   "종류"
+ ],
+ "cal.merge[]": [
+  "c",
+  "go",
+  "id",
+  "menu",
+  "name",
+  "off",
+  "rowC",
+  "split",
+  "top",
+  "vals"
+ ],
+ "cal.roster": [
+  "go",
+  "status"
+ ],
+ "cal.top": [
+  "c",
+  "name",
+  "top"
  ],
  "chart": [
   "kind",
@@ -156,6 +239,7 @@
   "pair",
   "ph",
   "ratio",
+  "prop",
   "ref",
   "ro",
   "src",
@@ -165,7 +249,24 @@
   "tgText",
   "picker",
   "toHex",
-  "fromHex"
+  "fromHex",
+  "numUnit",
+  "derive",
+  "from",
+  "to",
+  "st",
+  "et",
+  "readOnly",
+  "norm",
+  "alias",
+  "posOnly",
+  "rule",
+  "fmt",
+  "upload",
+  "calc",
+  "roll",
+  "via",
+  "sum"
  ],
  "condChips[]": [
   "id",
@@ -183,14 +284,18 @@
  ],
  "dash": [
   "cards",
+  "cols",
   "first",
   "fmt",
   "grid",
   "groups",
   "kpi",
+  "left",
   "line",
+  "link",
   "months",
   "periods",
+  "right",
   "scope",
   "src",
   "t",
@@ -247,6 +352,7 @@
  "list": [
   "badge",
   "lm",
+  "noIni",
   "pre",
   "val"
  ],
@@ -262,7 +368,15 @@
   "period",
   "row",
   "set",
-  "val"
+  "val",
+  "bulk",
+  "hint",
+  "label",
+  "past",
+  "rows",
+  "states",
+  "today",
+  "w"
  ],
  "menuLinks[]": [
   "label",
@@ -329,7 +443,8 @@
   "rows",
   "status",
   "store",
-  "view"
+  "view",
+  "groupBy"
  ],
  "xcols[]": [
   "chip",
@@ -350,5 +465,136 @@
   "color",
   "src",
   "state"
+ ],
+ "store": [
+  "key",
+  "mask",
+  "readAlso",
+  "seed",
+  "srv",
+  "undoKey",
+  "wrap"
+ ],
+ "status": [
+  "byDate",
+  "map"
+ ],
+ "add": [
+  "defaults",
+  "msg",
+  "open"
+ ],
+ "edit": [
+  "cols",
+  "msg",
+  "validate"
+ ],
+ "note": [
+  "key",
+  "noun",
+  "ph",
+  "deny",
+  "msg"
+ ],
+ "rowsFrom": [
+  "days",
+  "extra",
+  "from",
+  "join",
+  "key",
+  "row",
+  "sort"
+ ],
+ "readOnly": [
+  "go",
+  "why"
+ ],
+ "calc": [
+  "bands",
+  "below",
+  "empty",
+  "min",
+  "of",
+  "op",
+  "pct",
+  "round",
+  "unit",
+  "w"
+ ],
+ "roll": [
+  "agg",
+  "empty",
+  "fmt",
+  "from",
+  "key",
+  "unit"
+ ],
+ "via": [
+  "empty",
+  "from",
+  "key",
+  "opt"
+ ],
+ "variant[]": [
+  "chart",
+  "cols",
+  "dash",
+  "name",
+  "newRow",
+  "noun",
+  "rowsWhere",
+  "spec",
+  "tabs",
+  "unit",
+  "view",
+  "when"
+ ],
+ "consultWin": [
+  "at0",
+  "can",
+  "kd",
+  "nm",
+  "ok",
+  "pend"
+ ],
+ "enrollWin": [
+  "can",
+  "cap",
+  "classes",
+  "mine",
+  "nm",
+  "save",
+  "slots",
+  "today"
+ ],
+ "makeupWin": [
+  "can",
+  "need",
+  "rooms",
+  "save",
+  "slots",
+  "today",
+  "tomorrow"
+ ],
+ "sendCheckWin": [
+  "body",
+  "enabled",
+  "kind",
+  "label",
+  "max",
+  "off",
+  "onSent",
+  "sendOne",
+  "source",
+  "test",
+  "to"
+ ],
+ "rules[]": [
+  "at",
+  "diff",
+  "id",
+  "src",
+  "t",
+  "who"
  ]
 }

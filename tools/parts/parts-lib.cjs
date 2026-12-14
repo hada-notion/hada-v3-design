@@ -1,6 +1,7 @@
+require("./values/inject-hook.cjs");   /* 부품 원본의 ⟦값:이름⟧을 읽을 때 값으로(rebuild 밖에서 혼자 돌아도 안 샘 — 값 층 2단계) */
 const fs = require("fs");
-const A = "#2F4FA8", INK = "#1F1E1B", G = "#6B6962", BD = "#CFCCC5", LBD = "#E3E1DC", LN = "#EFEEEB", BG = "#F7F7F5", SEL = "#E8EDF8", PH = "#9A978F", RING = "#DCE5F8";
-const ERR = "#9B2C20", ERRB = "#FBE4E1", OK = "#1E6B3A", OKB = "#DDF1E3", WARN = "#8A4A0B", WARNB = "#FDEBD9", INFO = "#2349A3", INFOB = "#E1EAFB";
+const A = "⟦값:파랑-7|글자⟧", INK = "⟦값:회색-9|글자⟧", G = "⟦값:회색-6|글자⟧", BD = "#CFCCC5", LBD = "#E3E1DC", LN = "#EFEEEB", BG = "#F7F7F5", SEL = "#E8EDF8", PH = "⟦값:회색-4|글자⟧", RING = "#DCE5F8";
+const ERR = "⟦값:빨강-7|글자⟧", ERRB = "#FBE4E1", OK = "⟦값:초록-6|글자⟧", OKB = "⟦값:초록-2|글자⟧", WARN = "⟦값:주황-7|글자⟧", WARNB = "⟦값:주황-2|글자⟧", INFO = "⟦값:파랑-7.2|글자⟧", INFOB = "⟦값:파랑-1|글자⟧";
 const P = {
   check: "M20 6 9 17l-5-5", x: "M18 6 6 18M6 6l12 12", cal: "M3 4h18v18H3zM16 2v4M8 2v4M3 10h18",
   spin: "M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5", alert: "M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z",
@@ -11,10 +12,10 @@ const P = {
 const ic = (d, s = 16, c = "currentColor", w = 1.8) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="${P[d]}"></path></svg>`;
 
 // 카드(TableParts 꼴)
-const card = (no, title, where, rule, body, span) => `<section style="${span ? "grid-column:1 / -1;" : "width:580px;"}box-sizing:border-box;background:#FFFFFF;border:1px solid ${LBD};border-radius:16px;padding:22px 24px 24px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:12px;font-weight:700;color:${A}">${no}</span><span style="font-size:17px;font-weight:700">${title}</span></div><div style="display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.7;color:#2E2D29"><div style="display:flex;gap:10px"><span style="width:44px;flex:none;font-weight:700;color:${G}">쓰는 곳</span><span style="flex:1">${where}</span></div><div style="display:flex;gap:10px"><span style="width:44px;flex:none;font-weight:700;color:${G}">규칙</span><span style="flex:1">${rule}</span></div></div>${body}</section>`;
-const ul = (items) => `<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.75;color:#2E2D29">${items.map((x) => `<li>${x}</li>`).join("")}</ul>`;
+const card = (no, title, where, rule, body, span) => `<section style="${span ? "grid-column:1 / -1;" : "width:auto;"}box-sizing:border-box;background:#FFFFFF;border:1px solid ${LBD};border-radius:16px;padding:22px 24px 24px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:12px;font-weight:700;color:${A}">${no}</span><span style="font-size:17px;font-weight:700">${title}</span></div><div style="display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.7;color:⟦값:회색-8⟧"><div style="display:flex;gap:10px"><span style="width:44px;flex:none;font-weight:700;color:${G}">쓰는 곳</span><span style="flex:1">${where}</span></div><div style="display:flex;gap:10px"><span style="width:44px;flex:none;font-weight:700;color:${G}">규칙</span><span style="flex:1">${rule}</span></div></div>${body}</section>`;
+const ul = (items) => `<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.75;color:⟦값:회색-8⟧">${items.map((x) => `<li>${x}</li>`).join("")}</ul>`;
 const well = (inner, col) => `<div style="margin-top:4px;background:${BG};border-radius:12px;padding:16px;display:flex;${col ? "flex-direction:column;" : "flex-wrap:wrap;"}gap:16px;align-items:flex-start">${inner}</div>`;
-const st = (name, inner, w) => `<div style="display:flex;flex-direction:column;gap:6px;${w ? `width:${w}px;` : ""}min-width:0"><span style="font-size:12px;font-weight:700;color:#2E2D29">${name}</span>${inner}</div>`;
+const st = (name, inner, w) => `<div style="display:flex;flex-direction:column;gap:6px;${w ? `width:${w}px;` : ""}min-width:0"><span style="font-size:12px;font-weight:700;color:⟦값:회색-8⟧">${name}</span>${inner}</div>`;
 const note = (t) => `<span style="font-size:12px;color:${G};line-height:1.6">${t}</span>`;
 const label = (t, req) => `<span style="font-size:12px;font-weight:500;color:${G}">${t}${req ? ` <span style="font-weight:400">· 필수</span>` : ""}</span>`;
 const errLine = (t) => `<span style="display:flex;align-items:center;gap:4px;font-size:12px;color:${ERR};line-height:1.5">${ic("alert", 14)}${t}</span>`;
@@ -40,10 +41,10 @@ const field = (lab, inner, req, err) => `<div style="display:flex;flex-direction
 // 고르기 칩
 const chip = (t, mode, dot) => {
   const s = {
-    rest: [`1px solid ${BD}`, "#FFFFFF", "#2E2D29", 400, ""],
+    rest: [`1px solid ${BD}`, "#FFFFFF", "⟦값:회색-8|글자⟧", 400, ""],
     hover: [`1px solid #8A877F`, BG, INK, 400, ""],
     on: [`1px solid ${A}`, SEL, A, 700, ""],
-    focus: [`1px solid ${BD}`, "#FFFFFF", "#2E2D29", 400, `box-shadow:0 0 0 3px ${RING};outline:2px solid ${A};outline-offset:-1px;`],
+    focus: [`1px solid ${BD}`, "#FFFFFF", "⟦값:회색-8|글자⟧", 400, `box-shadow:0 0 0 3px ${RING};outline:2px solid ${A};outline-offset:-1px;`],
     off: [`1px solid ${LN}`, LN, G, 400, ""],
     more: [`1px dashed ${BD}`, "#FFFFFF", G, 500, ""],
   }[mode];
@@ -52,14 +53,14 @@ const chip = (t, mode, dot) => {
 };
 const chips = (list) => `<div style="display:flex;flex-wrap:wrap;gap:6px">${list.join("")}</div>`;
 // 토스트 한 모양(대표 261208): 높이 40 · 0 6 0 16 · 둥글기 8 · #1F1E1B · 13/400 · 간격 12 · 되돌리기 칩 28h 0 10 radius 6 rgba(255,255,255,.12) 700
-const toast = (t, act, bg = "#1F1E1B", actInk = "#FFFFFF") => `<div style="width:340px;box-sizing:border-box;display:flex;align-items:center;gap:12px;height:40px;padding:0 6px 0 16px;border-radius:8px;background:${bg};color:#FFFFFF;font-size:13px;font-weight:400"><span style="flex:1">${t}</span>${act ? `<span style="display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:6px;background:rgba(255,255,255,.12);font-weight:700;color:${actInk}">${act}</span>` : ""}</div>`;
+const toast = (t, act, bg = "⟦값:회색-9|글자⟧", actInk = "#FFFFFF") => `<div style="width:340px;box-sizing:border-box;display:flex;align-items:center;gap:12px;height:40px;padding:0 6px 0 16px;border-radius:8px;background:${bg};color:#FFFFFF;font-size:13px;font-weight:400"><span style="flex:1">${t}</span>${act ? `<span style="display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:6px;background:rgba(255,255,255,.12);font-weight:700;color:${actInk}">${act}</span>` : ""}</div>`;
 const foot = (iconName, color, t, act, w = 380) => `<div style="width:${w}px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:14px 24px;border-top:1px solid ${LN};background:#FFFFFF;font-size:13px;color:${G}">${ic(iconName, 16, color, 2)}<span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t}</span>${act ? `<span style="font-weight:700;color:${A};white-space:nowrap">${act}</span>` : ""}</div>`;
 const band = (bg, ink, iconName, t, extra) => `<div style="box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:8px;background:${bg};color:${ink};font-size:12px;line-height:1.5"><div style="display:flex;align-items:center;gap:8px;font-weight:500">${ic(iconName, 14)}<span style="flex:1">${t}</span></div>${extra || ""}</div>`;
 const sameRow = (ini, nm, sub, stInk, stT) => `<div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;background:#FFFFFF;color:${INK}"><span style="width:24px;height:24px;flex:none;border-radius:50%;background:${INFOB};color:${INFO};font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">${ini}</span><span style="font-size:13px;font-weight:500">${nm}</span><span style="font-size:12px;color:${G};flex:1">${sub}</span><span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:${stInk}"><span style="width:7px;height:7px;border-radius:50%;background:${stInk}"></span>${stT}</span></div>`;
 const smallBtn = (t, primary) => `<span style="height:32px;box-sizing:border-box;padding:0 12px;border-radius:6px;border:1px solid ${primary ? A : BD};background:${primary ? A : "#FFFFFF"};color:${primary ? "#FFFFFF" : INK};font-size:13px;font-weight:500;display:inline-flex;align-items:center;white-space:nowrap">${t}</span>`;
 const textBtn = (t, c = A) => `<span style="height:32px;padding:0 8px;display:inline-flex;align-items:center;font-size:13px;font-weight:500;color:${c};white-space:nowrap">${t}</span>`;
 
-const SC = { 재원: OK, 신규문의: INFO, "수강 예정": INFO, "등록 보류": WARN, 퇴원: "#4A4842" };
+const SC = { 재원: OK, 신규문의: INFO, "수강 예정": INFO, "등록 보류": WARN, 퇴원: "⟦값:회색-7|글자⟧" };
 
 const page = (title, head, sub, cardsHtml, height) => `<!doctype html>
 <html lang="ko">
@@ -81,14 +82,14 @@ html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
 *:hover{scrollbar-color:#CFCCC5 transparent}
 </style>
 </helmet>
-<div style="width:1920px;box-sizing:border-box;padding:48px 60px 64px;background:${BG};color:${INK};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
+<div style="width:1440px;box-sizing:border-box;padding:48px 60px 64px;background:${BG};color:${INK};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:700">${head}</span><span style="font-size:14px;color:${G};line-height:1.7">${sub}</span></div>
-<div style="display:grid;grid-template-columns:repeat(3,580px);gap:30px;align-items:start">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;align-items:start">
 ${cardsHtml}
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2F4FA8","options":["#2F4FA8"]},"$preview":{"width":1920,"height":${height}}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"⟦값:파랑-7|글자⟧","options":["⟦값:파랑-7|글자⟧"]},"$preview":{"width":1440,"height":${height || 2000}}}'>
 class Component extends DCLogic {
   renderVals() { return {}; }
 }

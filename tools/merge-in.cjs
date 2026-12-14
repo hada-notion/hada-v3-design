@@ -83,6 +83,7 @@ const steps = [
   ["gen-settings", ["tools/gen-settings.cjs"]],   /* 설정 화면 생성(261212 빠져 있던 단계) */
   ["Std 다시 만들기(뒤)", ["tools/parts-check.cjs", "--std", "--write"]],   /* 261212: Std 복사본이 읽는 원본(Settings.dc.html · frame-sync 뒤의 틀 영역)이 위 단계에서 바뀌므로, 그 뒤에 한 번 더 — 없으면 menu-base-1 · icon-bell 병합이 마지막 검사에서 어긋남으로 실패 */
   ["build-app", ["tools/build-app.cjs"]],
+  ["부품표 만들기(build-viewer)", ["tools/parts/build-viewer.cjs"]],   /* docs/parts/p · index.html 추적(2-1-65) — 장을 더한 두 가지가 index 한 줄에서 겹쳐도 다시 만들어 풂 */
 ];
 
 /* --sync(261213): 병합 직전 합치기 · 다시 만들기를 내가 한다 — 내 worktree(가지 'branch')에서 cal-std 를 합치고, 아래 단계를 변화가 없을 때까지(최대 3번) 돌려 커밋. 합침 충돌이면 되돌리고 멈춤. 메인 폴더는 건드리지 않음(잠금 전에 함) */
@@ -128,7 +129,7 @@ let merging = false;   /* 병합을 시작해 아직 커밋 전 */
 for (const sg of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(sg, () => { try { if (merging) git(R, ["merge", "--abort"]); } catch (e) {} try { verifyBack(); } catch (e) {} release(); process.exit(130); });   /* 중간에 끊겨도 병합 · 잠금 정리 */
 
 /* 되돌림이 끝까지 됐는지 확인(261211 표 세션 메인 폴더 사고: 도중 실패 뒤 파일이 남음) — 진행 중 병합 표시 · 남은 변경 파일 · 끝 커밋이 병합 전과 같은지. 어긋나면 크게 알림(자동으로 지우지는 않음 — 남의 작업일 수 있어 사람이 보고 정리) */
-const GEN = [/^docs\/app\//, /^docs\/index\.html$/, /^project\/(?!Full\.dc\.html$)[^/]+\.dc\.html$/];   /* 261213: 만든 파일 = project 화면 파일 전부(원본은 Full 하나) — 예전 목록(Std·Library·Progress·Dash)은 BaseBranch · BaseColor · Settings · Manual 복사본을 '남의 파일'로 봐 되돌림이 멈췄음 */
+const GEN = [/^docs\/app\//, /^docs\/index\.html$/, /^docs\/parts\/(p\/|index\.html$)/, /^project\/(?!Full\.dc\.html$)[^/]+\.dc\.html$/];   /* 261213: 만든 파일 = project 화면 파일 전부(원본은 Full 하나) — 예전 목록(Std·Library·Progress·Dash)은 BaseBranch · BaseColor · Settings · Manual 복사본을 '남의 파일'로 봐 되돌림이 멈췄음 */
 const isGen = (f) => GEN.some((r) => r.test(f));
 let prevSha = "";
 const verifyBack = () => {

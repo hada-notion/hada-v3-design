@@ -2,7 +2,7 @@
 const L = require("./parts-lib.cjs");
 const { A, INK, G, LBD, LN, BG, SEL, ERR, WARN, INFO, INFOB, RING, card, ul, st, note, page } = L;
 const AREA = "#E3E1DC", GROUP = "#DAD8D2", ROW = "#EFEEEB", CTRL = "#CFCCC5";
-const tblRows = (rows) => `<div style="box-sizing:border-box;border:1px solid ${LBD};border-radius:12px;background:#FFFFFF;padding:4px 16px">${rows.map((r, i) => `<div style="display:flex;gap:12px;align-items:center;font-size:13px;line-height:1.6;padding:9px 0;${i < rows.length - 1 ? `border-bottom:1px solid ${ROW}` : ""}">${r.map((c, j) => `<span style="${j === r.length - 1 ? "flex:1;" : `width:${[96, 150, 0][j] || 120}px;flex:none;`}${j === 0 ? "font-weight:700;" : "color:#2E2D29;"}">${c}</span>`).join("")}</div>`).join("")}</div>`;
+const tblRows = (rows) => `<div style="box-sizing:border-box;border:1px solid ${LBD};border-radius:12px;background:#FFFFFF;padding:4px 16px">${rows.map((r, i) => `<div style="display:flex;gap:12px;align-items:center;font-size:13px;line-height:1.6;padding:9px 0;${i < rows.length - 1 ? `border-bottom:1px solid ${ROW}` : ""}">${r.map((c, j) => `<span style="${j === r.length - 1 ? "flex:1;" : `width:${[96, 150, 0][j] || 120}px;flex:none;`}${j === 0 ? "font-weight:700;" : "color:⟦값:회색-8⟧;"}">${c}</span>`).join("")}</div>`).join("")}</div>`;
 const sw = (css) => `<span style="display:inline-block;width:72px;height:0;${css};vertical-align:middle"></span>`;
 const wide = (no, title, where, rule, body) => card(no, title, where, rule, body, true);
 
@@ -47,9 +47,9 @@ const c03 = card("03", "부품 테두리 · 점선", "누를 수 있는 부품�
   ]));
 
 // 04 표 전/후
-const T = (rows, title) => `<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:700;color:#2E2D29">${title}</span><div style="width:520px;background:#FFFFFF;border-top:1px solid ${AREA}">${rows}</div></div>`;
+const T = (rows, title) => `<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:700;color:⟦값:회색-8⟧">${title}</span><div style="width:520px;background:#FFFFFF;border-top:1px solid ${AREA}">${rows}</div></div>`;
 const hd = `<div style="display:flex;background:${BG};border-bottom:1px solid ${AREA}">${["학교", "학년", "이름", "상태"].map((h, i) => `<div style="width:${[110, 80, 150, 120][i]}px;padding:8px 12px;box-sizing:border-box;font-size:12px;font-weight:500;color:${G}">${h}</div>`).join("")}</div>`;
-const tr = (c, line, from, bg, act) => { const ws = [110, 80, 150, 120]; let x = 0; for (let i = 0; i < from; i++) x += ws[i]; return `<div style="position:relative;display:flex;background:${bg || "#FFFFFF"};${act ? `box-shadow:inset 0 0 0 2px ${A};` : ""}"><div style="position:absolute;left:${x}px;right:0;top:0;border-top:1px solid ${line}"></div>${c.map((v, i) => `<div style="width:${ws[i]}px;padding:9px 12px;box-sizing:border-box;font-size:13px;${i < 2 ? "font-weight:600;color:#2E2D29;" : i === 2 ? "font-weight:500;" : `color:${G};`}">${v}</div>`).join("")}</div>`; };
+const tr = (c, line, from, bg, act) => { const ws = [110, 80, 150, 120]; let x = 0; for (let i = 0; i < from; i++) x += ws[i]; return `<div style="position:relative;display:flex;background:${bg || "#FFFFFF"};${act ? `box-shadow:inset 0 0 0 2px ${A};` : ""}"><div style="position:absolute;left:${x}px;right:0;top:0;border-top:1px solid ${line}"></div>${c.map((v, i) => `<div style="width:${ws[i]}px;padding:9px 12px;box-sizing:border-box;font-size:13px;${i < 2 ? "font-weight:600;color:⟦값:회색-8⟧;" : i === 2 ? "font-weight:500;" : `color:${G};`}">${v}</div>`).join("")}</div>`; };
 const before = hd + tr(["서현중", "중2", "김서연", "재원"], ROW, 0) + tr(["", "", "고하준", "재원"], ROW, 2) + tr(["", "중3", "윤민준", "재원"], "#BDBAB2", 1, "#FFFFFF", true) + tr(["", "", "남궁도윤", "등록 보류"], ROW, 2) + tr(["한빛고", "고1", "권지우", "재원"], "#9E9B92", 0, "#F7F9FD") + tr(["", "", "강하은", "퇴원"], ROW, 2, "#F7F9FD");
 const after = hd + tr(["서현중", "중2", "김서연", "재원"], ROW, 0) + tr(["", "", "고하준", "재원"], ROW, 2) + tr(["", "중3", "윤민준", "재원"], GROUP, 1, "#FFFFFF", true) + tr(["", "", "남궁도윤", "등록 보류"], ROW, 2) + tr(["한빛고", "고1", "권지우", "재원"], GROUP, 0, "#F7F9FD") + tr(["", "", "강하은", "퇴원"], ROW, 2, "#F7F9FD");
 const c04 = wide("04", "전 · 후 — 묶은 표 (학교 › 학년)", "학생 표를 학교·학년으로 묶었을 때(C-S04).", "전: 묶음 층마다 다른 회색 3개 + 머리 선 + 행 선 + 활성 테두리 = 선 5종. 후: 묶음 경계 #DAD8D2 하나(층은 시작 위치), 행 선, 머리 선 — 위계 선 3종 + 상태 선 1종.",
@@ -59,12 +59,12 @@ const c04 = wide("04", "전 · 후 — 묶은 표 (학교 › 학년)", "학생 
   ]));
 
 // 05 캘린더 전/후
-const cal = (hourC, halfCss, dayC, title) => { const hours = ["15:00", "16:00", "17:00", "18:00"]; let rows = ""; hours.forEach((h, i) => { rows += `<div style="display:flex;height:48px;position:relative;border-top:1px solid ${hourC}"><div style="width:56px;flex:none;font-size:11px;color:${G};padding:2px 8px;box-sizing:border-box">${h}</div>${[0, 1, 2, 3].map((d) => `<div style="flex:1;border-left:1px solid ${dayC};position:relative">${halfCss ? `<div style="position:absolute;left:0;right:0;top:24px;${halfCss}"></div>` : ""}${i === 1 && d === 1 ? `<div style="position:absolute;left:4px;right:4px;top:2px;height:68px;border-radius:6px;background:${INFOB};color:${INFO};font-size:11px;font-weight:500;padding:4px 6px;box-sizing:border-box;z-index:1">16:00 수학 A반</div>` : ""}</div>`).join("")}</div>`; }); return `<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:700;color:#2E2D29">${title}</span><div style="width:420px;background:#FFFFFF;border-top:1px solid ${AREA}"><div style="display:flex;background:${BG};border-bottom:1px solid ${AREA}"><div style="width:56px"></div>${["월", "화", "수", "목"].map((d) => `<div style="flex:1;padding:6px 8px;font-size:12px;font-weight:500;color:${G}">${d}</div>`).join("")}</div>${rows}<div style="position:relative;height:0"><div style="position:absolute;left:56px;right:0;top:-110px;border-top:1px solid #E5736A"></div></div></div></div>`; };
+const cal = (hourC, halfCss, dayC, title) => { const hours = ["15:00", "16:00", "17:00", "18:00"]; let rows = ""; hours.forEach((h, i) => { rows += `<div style="display:flex;height:48px;position:relative;border-top:1px solid ${hourC}"><div style="width:56px;flex:none;font-size:11px;color:${G};padding:2px 8px;box-sizing:border-box">${h}</div>${[0, 1, 2, 3].map((d) => `<div style="flex:1;border-left:1px solid ${dayC};position:relative">${halfCss ? `<div style="position:absolute;left:0;right:0;top:24px;${halfCss}"></div>` : ""}${i === 1 && d === 1 ? `<div style="position:absolute;left:4px;right:4px;top:2px;height:68px;border-radius:6px;background:${INFOB};color:${INFO};font-size:11px;font-weight:500;padding:4px 6px;box-sizing:border-box;z-index:1">16:00 수학 A반</div>` : ""}</div>`).join("")}</div>`; }); return `<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:700;color:⟦값:회색-8⟧">${title}</span><div style="width:420px;background:#FFFFFF;border-top:1px solid ${AREA}"><div style="display:flex;background:${BG};border-bottom:1px solid ${AREA}"><div style="width:56px"></div>${["월", "화", "수", "목"].map((d) => `<div style="flex:1;padding:6px 8px;font-size:12px;font-weight:500;color:${G}">${d}</div>`).join("")}</div>${rows}<div style="position:relative;height:0"><div style="position:absolute;left:56px;right:0;top:-110px;border-top:1px solid #E5736A"></div></div></div></div>`; };
 const c05 = card("05", "전 · 후 — 캘린더 (주)", "Sched·Attendance·CalParts 시간 축.", "시간 줄·날짜 칸 = 행 선. 30분 선은 없음. 머리 아래 = 영역 경계. 현재 시각만 상태 선.",
   `<div style="margin-top:4px;background:${BG};border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:16px">${cal(ROW, "border-top:1px dashed #8D8A82", "#F1F0ED", "전 · 날짜 칸 #F1F0ED, 30분 점선 #8D8A82")}${cal(ROW, "", ROW, "후 · 시간·날짜 모두 #EFEEEB, 30분 선 없음")}</div>`);
 
 // 06 보조창 전/후
-const aside = (title, secLine, footLine, divs) => `<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:700;color:#2E2D29">${title}</span><div style="width:250px;height:300px;box-sizing:border-box;display:flex;flex-direction:column;background:#FFFFFF;border-left:1px solid ${AREA}"><div style="padding:14px 16px;border-bottom:1px solid ${AREA};font-size:16px;font-weight:700">김서연<div style="font-size:12px;font-weight:400;color:${G}">학생 · 중2</div></div><div style="flex:1;padding:12px 16px;display:flex;flex-direction:column;gap:10px;font-size:12px;color:${G}"><div>학교 · 서현중</div>${divs ? `<div style="height:1px;background:${secLine}"></div>` : ""}<div>연락처 · 010-0000-0012</div>${divs ? `<div style="height:1px;background:${divs}"></div>` : ""}<div>수강 2건</div></div><div style="padding:12px 16px;border-top:1px solid ${footLine};font-size:12px;color:${G}">저장됨 · 방금</div></div></div>`;
+const aside = (title, secLine, footLine, divs) => `<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:700;color:⟦값:회색-8⟧">${title}</span><div style="width:250px;height:300px;box-sizing:border-box;display:flex;flex-direction:column;background:#FFFFFF;border-left:1px solid ${AREA}"><div style="padding:14px 16px;border-bottom:1px solid ${AREA};font-size:16px;font-weight:700">김서연<div style="font-size:12px;font-weight:400;color:${G}">학생 · 중2</div></div><div style="flex:1;padding:12px 16px;display:flex;flex-direction:column;gap:10px;font-size:12px;color:${G}"><div>학교 · 서현중</div>${divs ? `<div style="height:1px;background:${secLine}"></div>` : ""}<div>연락처 · 010-0000-0012</div>${divs ? `<div style="height:1px;background:${divs}"></div>` : ""}<div>수강 2건</div></div><div style="padding:12px 16px;border-top:1px solid ${footLine};font-size:12px;color:${G}">저장됨 · 방금</div></div></div>`;
 const c06 = card("06", "전 · 후 — 보조창", "학생·일정·출결 보조창(C-P03b 틀).", "머리 아래·저장 줄 위 = 영역 경계. 안쪽 칸 사이는 선 없이 여백(4 칸 구분). 목록 줄이 이어질 때만 행 선.",
   `<div style="margin-top:4px;background:${BG};border-radius:12px;padding:16px;display:flex;gap:20px">${aside("전 · 구분선 2종 섞임", AREA, ROW, ROW)}${aside("후 · 영역 경계 2곳만", AREA, AREA, "")}</div>`);
 
@@ -82,7 +82,7 @@ const c07 = wide("07", "지금 디자인 파일에 쓰인 선 (주요 7개 파�
     ["<b>1.5px 파랑</b>", "테두리", "2", "<b>검색칸 열림·체크박스 → 1px 파랑 + 3px 링(포커스)</b>"],
     ["<b>3px 파랑 왼쪽</b>", "제목 띠", "1", "<b>팝오버 묶음 제목 → 띠 없이 글자 굵기만</b>"],
     [`2px ${A}`, "테두리·밑줄·outline", "10", "활성·고름·포커스 — 상태 선, 맞음"],
-    ["1px #9B2C20 · #E5736A · #1E6B3A", "테두리·위", "12", "오류·현재 시각·전체 출석 단추 — 상태 선, 맞음"],
+    ["1px ⟦값:빨강-7⟧ · #E5736A · ⟦값:초록-6⟧", "테두리·위", "12", "오류·현재 시각·전체 출석 단추 — 상태 선, 맞음"],
   ].map((r, i) => i === 0 ? r.map((c) => `<span style="color:${G};font-weight:500">${c}</span>`) : r)));
 
 // 08 어긋난 곳
@@ -103,5 +103,22 @@ const c08 = wide("08", "어긋난 곳 — 고칠 목록 (수정은 앱 화면 �
     ["보조창들", "Screens·Sched 구분 div", "칸 사이 1px #EFEEEB/#E3E1DC div → 없음(여백 16px), 머리 아래·저장 줄 위만 #E3E1DC"],
   ].map((r, i) => i === 0 ? r.map((c) => `<span style="color:${G};font-weight:500">${c}</span>`) : r)));
 
-L.fs.writeFileSync(process.argv[2], page("C-P17 · 선 위계", "C-P17 · 선 위계 — 영역 · 묶음 · 행 · 칸 + 상태 선", "선은 \"나눔이 클수록 진하게\". 위계 선 3색(#E3E1DC · #DAD8D2 · #EFEEEB) + 칸은 선 없이 여백. 선택·포커스·오류 같은 상태 선은 위계 밖에서 덧그립니다. 부품 테두리(누르는 것 #CFCCC5)와 점선(빈 자리)도 따로. 열린 사각형 규칙은 CalParts 13번.", [c01, c02, c03, c04, c05, c06, c07, c08].join("\n"), process.argv[3] || 3000));
+const TL = require("./sheet-tail.cjs");
+const tl = TL.tail({ id: "C-P17", no: ["09", "10"], title: "선 값 이름 — values.json",
+  sources: ["tools/parts/values/values.json — 색(회색-N · 파랑-N · 빨강-N · 주황-N) · 버림(합쳐진 옛 색 → 남은 이름)", "엔진 마크업 tools/menus/parts/core/02-markup.txt · 틀 tpl/*.html — 선 색은 '값:이름' 이름표로 쓰이고 조립 때 값으로 바뀜(inject-hook.cjs)", "tools/parts/line-audit.cjs — 디자인 파일의 선(border · outline · 안쪽 그림자)을 모아 세는 검사 도구"],
+  check: [{ file: "tools/parts/values/values.json" }, { file: "tools/parts/line-audit.cjs" }],
+  notAvail: ["선 위계는 규칙 장 — 받는 부품 함수 없음. 앱에서는 값 이름(회색-2 · 회색-3 …)으로만 쓰임. 영역 경계 · 묶음 경계 · 현재 시각선을 이 장의 3색 위계로 따로 이름 붙인 값은 values.json에 없음"],
+  note: "이 장이 정한 선 색 중 값 파일에 이름이 있는 것만 적음. 값 파일 '버림' 표는 옛 영역 경계 색을 회색-2로, 옛 묶음 경계 색을 회색-3으로 합쳐 둠 — 이 장 01의 3색 위계(영역 · 묶음 · 행)와 값 층의 2색이 다름(대표 확인 필요).",
+  vals: [
+    ["회색-2", "값 이름", "값:회색-2 이름표", "행 선 — 같은 묶음 안 줄 사이 · 캘린더 시간 줄 · 보조창 목록 줄 사이(1px 실선). 옛 영역 경계 색도 이 이름으로 합쳐짐(버림 표)"],
+    ["회색-3", "값 이름", "값:회색-3 이름표", "누르는 것의 테두리(입력칸 · 보조 단추 · 칩) · 빈 자리 점선. 옛 묶음 경계 색도 이 이름으로 합쳐짐(버림 표)"],
+    ["회색-5", "값 이름", "값:회색-5 이름표", "마우스 올림 테두리(누르는 것 위에 올렸을 때)"],
+    ["파랑-7", "값 이름", "값:파랑-7 이름표", "활성 줄 · 포커스 · 고름 선(상태 선). 학원 스킨을 따르는 강조는 강조 묶음 변수"],
+    ["빨강-7", "값 이름", "값:빨강-7 이름표", "오류 선(고쳐야 하는 칸)"],
+    ["주황-7", "값 이름", "값:주황-7 이름표", "확인 필요 선(먼저 고침 충돌)"],
+    ["버림", "표", "{ 옛 색 → 남은 이름 }", "values.json 버림 칸: 합쳐 없앤 색이 어느 이름으로 갔는지. 선 색을 새로 쓰기 전에 여기서 이름을 찾음"],
+    ["line-audit 파일들", "목록", "node tools/parts/line-audit.cjs <파일들>", "세는 대상(.dc.html). 없으면 project/의 모든 .dc.html. 센 종류 = 굵기 · 모양(실선/점선) · 색 · 방향"],
+  ] });
+
+L.fs.writeFileSync(process.argv[2], page("C-P17 · 선 위계", "C-P17 · 선 위계 — 영역 · 묶음 · 행 · 칸 + 상태 선", "선은 \"나눔이 클수록 진하게\". 위계 선 3색(#E3E1DC · #DAD8D2 · #EFEEEB) + 칸은 선 없이 여백. 선택·포커스·오류 같은 상태 선은 위계 밖에서 덧그립니다. 부품 테두리(누르는 것 #CFCCC5)와 점선(빈 자리)도 따로. 열린 사각형 규칙은 CalParts 13번.", [c01, c02, c03, c04, c05, c06, c07, c08, tl].join("\n"), process.argv[3] || 3000));
 console.log("ok");
