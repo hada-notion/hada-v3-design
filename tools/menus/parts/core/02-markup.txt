@@ -356,7 +356,7 @@
 <sc-if value="{{em.noteOn}}" hint-placeholder-val="{{ false }}"><div style="⟦값:글자꼴-세부설명⟧;color:⟦값:회색-6⟧;line-height:1.6">{{em.note}}</div></sc-if></sc-if>
 </div></sc-if>
 <!-- ▲부품:aside-embed -->
-<!-- ●자리:끼움 --></div></sc-for></div></sc-if>
+<!-- ●자리:끼움 --><sc-if value="{{em.dcMoreOn}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{em.dcMore}}" style="align-self:flex-start;height:28px;padding:0 ⟦값:간격-기본⟧px;border:0;border-radius:⟦값:모서리-기본⟧px;background:transparent;color:⟦값:강조⟧;⟦값:글자꼴-본문-강조⟧;font-family:inherit;cursor:pointer">{{em.dcMoreT}}</button></sc-if></div></sc-for></div></sc-if>
 <!-- ▲부품:dash-cols -->
 <!-- ▼부품:card-frame 원본 tools/parts/tpl/card-frame.html · tools/tpl-sync.cjs가 복사 — 여기서 고치지 말 것 -->
 <div class="chdg" style="{{chGrid}}"><sc-for list="{{chCards}}" as="q" hint-placeholder-count="1">

@@ -33,6 +33,11 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 /* 움직이는 동안(.24초) 칸이 좁아지며 글이 줄바꿈 · 깨졌다 돌아오는 것 막음 — 줄바꿈 끄고 넘친 곳은 자름 */
 [data-root].moving *{white-space:nowrap!important;flex-wrap:nowrap!important}
 [data-root].moving main,[data-root].moving [aria-label^="화면 머리"],[data-root].moving aside[data-aside]{overflow:hidden}
+/* 개별 페이지(⤢) 주인 보조창 폭(7차-d): 틀의 보조창 폭 한 값(--ow = awNow: 처음 380 · 손으로 340~760 · 저장 lx.aw)을 주인 보조창(iframe)에도 같게. 손잡이(.awh)는 주인 보조창 왼쪽 가장자리로 옮겨 같은 손잡이 · 끌기 · 두 번 누르면 기본 · 화살표 키 */
+html aside[data-aside][data-pg="1"] iframe[data-pgown]{width:var(--ow,380px)!important;box-sizing:border-box}
+html aside[data-pg="1"]:has(iframe[data-pgown]) .aspb{padding-right:calc(var(--ow,380px) + 24px + 4px)!important}
+html aside[data-aside][data-pg="1"][data-pgdr="1"]:has(iframe[data-pgown]) .aspb{padding-right:488px!important}
+html aside[data-aside][data-pg="1"]:not([data-pgdr="1"]):has(iframe[data-pgown]:not([data-pgown-hide="1"])) .awh{display:block!important;left:auto!important;right:calc(var(--ow,380px) - 5px)!important;top:var(--pgt,130px)!important}   /* 손잡이의 인라인 left · top을 이김 */
 @keyframes chatfade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.chatfade{animation:none!important}}
 @keyframes chshow{0%,82%{opacity:0}100%{opacity:1}}
@@ -173,8 +178,8 @@ main [data-part="도넛 범례"] span{white-space:nowrap}
 <!-- ●자리:본문 -->
 </main>
 
-<aside data-aside="1" data-pg="{{asPg}}" data-pgdr="{{asPgDr}}" class="{{asideCls}}" aria-label="{{asideLabel}}" style="--pgw:{{asPgW}}px;width:{{asideW}}px;flex:none;position:relative;z-index:20;box-sizing:border-box;display:{{asideDisp}};flex-direction:column;min-height:0;background:#FFFFFF;border-left:1px solid #EFEEEB">
-<div role="separator" class="awh" aria-orientation="vertical" aria-label="보조창 폭 조절 (끌거나 좌우 화살표 키, 두 번 누르면 기본 폭)" aria-valuemin="340" aria-valuemax="760" aria-valuenow="{{asideW}}" tabindex="0" onPointerDown="{{awDown}}" onKeyDown="{{awKey}}" style="position:absolute;left:-5px;top:0;bottom:0;width:10px;z-index:6;cursor:col-resize;touch-action:none;outline:0"></div>
+<aside data-aside="1" data-pg="{{asPg}}" data-pgdr="{{asPgDr}}" class="{{asideCls}}" aria-label="{{asideLabel}}" style="--pgw:{{asPgW}}px;--ow:{{asOwW}}px;width:{{asideW}}px;flex:none;position:relative;z-index:20;box-sizing:border-box;display:{{asideDisp}};flex-direction:column;min-height:0;background:#FFFFFF;border-left:1px solid #EFEEEB">
+<div role="separator" class="awh" aria-orientation="vertical" aria-label="보조창 폭 조절 (끌거나 좌우 화살표 키, 두 번 누르면 기본 폭)" aria-valuemin="340" aria-valuemax="760" aria-valuenow="{{asAwV}}" tabindex="0" onPointerDown="{{awDown}}" onKeyDown="{{awKey}}" style="position:absolute;left:-5px;top:0;bottom:0;width:10px;z-index:6;cursor:col-resize;touch-action:none;outline:0"></div>
 <!-- ○자리:보조창 — 보조창 안 내용(머리 · 탭 · 칸)은 각 화면이 채움 -->
 <div style="padding:24px 24px 0;display:flex;flex-direction:column;gap:12px">
 <div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1;min-width:0;font-size:20px;font-weight:700;line-height:44px">보조창</div>
@@ -1006,8 +1011,9 @@ class Component extends DCLogic {
   awNow() { const S = this.state; return Math.max(340, Math.min(760, Math.round(S.aw || (S.lx || {}).aw || 380))); }
   awKeep() { const LX = Object.assign({}, this.state.lx || {}, { aw: this.awNow() }); this.setState({ lx: LX }); }
   awStart(e) { if (e && e.preventDefault) e.preventDefault(); const t = Date.now(); if (this._awT && t - this._awT < 350) { this._awT = 0; this.setState({ aw: 380 }); this.awKeep(); return; } this._awT = t;
-    const el = this.awEl(), sc = el && el.offsetWidth ? (el.getBoundingClientRect().width / el.offsetWidth) || 1 : 1, w0 = el ? el.offsetWidth : this.awNow(), x0 = e.clientX;
-    const mv = (ev) => this.setState({ aw: this.awClamp(w0 + (x0 - ev.clientX) / sc) }); const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); this.awKeep(); };
+    const el = this.awEl(), own = !!(el && el.getAttribute('data-pg') === '1'), sc = !own && el && el.offsetWidth ? (el.getBoundingClientRect().width / el.offsetWidth) || 1 : 1, w0 = el && !own ? el.offsetWidth : this.awNow(), x0 = e.clientX;   /* 개별 페이지(⤢)에서는 보조창 칸이 쪽 전체 폭이라 재지 않고 저장값에서 시작 */
+    const ifr = own && el ? el.querySelector('iframe[data-pgown]') : null; if (ifr) ifr.style.pointerEvents = 'none';   /* 끄는 동안 끼움 화면이 마우스를 가로채지 않게 */
+    const mv = (ev) => this.setState({ aw: this.awClamp(w0 + (x0 - ev.clientX) / sc) }); const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (ifr) ifr.style.pointerEvents = ''; this.awKeep(); };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); }
   awKeyH(e) { const k = e && e.key; if (k !== 'ArrowLeft' && k !== 'ArrowRight') return; if (e.preventDefault) e.preventDefault(); this.setState({ aw: this.awClamp(this.awNow() + (k === 'ArrowLeft' ? 24 : -24)) }); this.awKeep(); }
   // 좁은 폭 규칙(대표 261208 A안 → 기본 틀): 본문(보조창 뺀 폭)이 680보다 좁으면 서브 메뉴를 접음(채팅 칸은 뗌 261213 — o.chat은 늘 false).
@@ -1055,7 +1061,7 @@ class Component extends DCLogic {
       v.asClosing = !on && this._asClosing > Date.now(); v.asideCls = v.asClosing ? 'asout' : ''; }
     v.asideDisp = on || v.asClosing ? 'flex' : 'none';
     { const k = v.sideW + ',' + v.chatW + ',' + (on ? 1 : 0) + (v.asClosing ? 'c' : ''), mk = this._mvK; this._mvK = k;   /* 열고 닫는 움직임 동안 글줄바꿈 · 깨짐 막기(대표 261211): 레이아웃이 바뀌면 루트에 moving을 잠깐 붙임 */
-      if (mk !== undefined && mk !== k && typeof document !== 'undefined' && document.querySelector) { const r = document.querySelector('[data-root]'); if (r) { r.classList.add('moving'); clearTimeout(this._mvT); this._mvT = setTimeout(() => r.classList.remove('moving'), 320); } } } v.asideW = flip && on ? this.awNow() : Math.min(this.awNow(), this.awMax()); v.awDown = (e) => this.awStart(e); v.awKey = (e) => this.awKeyH(e); v.closeAside = close; v.asideLabel = label || '보조창'; }
+      if (mk !== undefined && mk !== k && typeof document !== 'undefined' && document.querySelector) { const r = document.querySelector('[data-root]'); if (r) { r.classList.add('moving'); clearTimeout(this._mvT); this._mvT = setTimeout(() => r.classList.remove('moving'), 320); } } } v.asideW = flip && on ? this.awNow() : Math.min(this.awNow(), this.awMax()); v.asOwW = this.awNow(); v.asAwV = v.asPg === '1' ? v.asOwW : v.asideW;   /* 개별 페이지(⤢)의 주인 보조창도 같은 폭 값(처음 380 · 손으로 340~760 · 같은 저장 lx.aw) — --ow로 css가 받음 */ v.awDown = (e) => this.awStart(e); v.awKey = (e) => this.awKeyH(e); v.closeAside = close; v.asideLabel = label || '보조창'; }
   // 메뉴 아이콘 바꾸기(대표 261211 "제목 아이콘도 눌러서 바꾸게"): 제목 아이콘 = 지금 메뉴 아이콘 = 사이드 메뉴 칸 아이콘. 고른 것은 'hada-v3-menuic' = { "큰,작은": {k: 모양 이름, d: path} }
   mnKey() { const S = this.state || {}; return (S.rs ?? 2) + ',' + (S.ss ?? 0); }
   menuIconOf(g, sub) { const M = this._frMenu || [], gi = M.findIndex((x) => x[0] === g), it = gi < 0 ? null : (M[gi][1] || []).find((x) => x[0] === sub); return it ? it[1] : ''; }   /* 큰 메뉴·칸 이름으로 사이드 아이콘 경로 — 줄이 무엇인가(대상 종류)에 따라 대표 메뉴 아이콘을 쓸 때(명세 icon.메뉴 = [큰 메뉴, 칸], 대표 261212) */
