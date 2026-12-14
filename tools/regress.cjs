@@ -362,6 +362,33 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
     results.push({ id: "defect", rs: "-", ss: "-", title: "결함 줄", tabs: [], clicks: 0, pops: {}, ms: Date.now() - ts, issues: fi });
     process.stdout.write(`defect [-,-] 결함 줄 — 문제 ${fi.length} (${Math.round((Date.now() - ts) / 1000)}s)\n`);
   }
+  // 채팅 칸 펴기(7차, 261214): 좁은 자리에서 자동으로 접힌 채팅(chat:true인데 64) — ① 접힘 띠의 「채팅 펴기」가 눈에 보이고(opacity 1 · 아이콘) 진짜 마우스 클릭으로 펼쳐지는지 ② 키보드 ]가 보이는 상태 기준으로 펼치는지(다시 ]면 접힘). 보조창이 열려 자리가 모자란 것과 같은 상태를 좁은 창(1000)으로 재현
+  if (!ONLY.length || ONLY.includes("chat")) {
+    const ts = Date.now(), ci = []; const bad = (w, d) => ci.push({ kind: "채팅 펴기", where: w, detail: d, rep: null });
+    await front();
+    await send("Emulation.setDeviceMetricsOverride", { width: 1000, height: 700, deviceScaleFactor: 1, mobile: false });
+    for (const [kn, id] of [["표", "stu"], ["캘린더", "cal"]]) {
+      await open({ id }); await sleep(500);
+      const w = kn + "(" + id + ")";
+      const M = () => evalv(`(() => { const c = document.querySelector('[data-part="채팅 칸"]'), b = document.querySelector('aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]'); return { col: c ? Math.round(c.getBoundingClientRect().width) : -1, chat: comp.state.chat, cuser: comp.state.cuser, op: b ? getComputedStyle(b).opacity : null, ico: !!(b && b.querySelector('svg')), rect: b ? (() => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })() : null }; })()`, 10000);
+      await evalv(`comp.setState({ chat: true, cuser: false }); 1`, 5000); await sleep(500);   /* 자동 접힘 상태 */
+      let m = await M();
+      if (!m || m.col !== 64 || !m.chat) bad(w, "자동 접힘 상태를 못 만듦: " + JSON.stringify(m));
+      else {
+        if (m.op !== "1" || !m.ico) bad(w, "접힘 띠 펴기 단추가 안 보임(opacity " + m.op + (m.ico ? "" : " · 아이콘 없음") + ")");
+        await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: m.rect[0], y: m.rect[1] }); await send("Input.dispatchMouseEvent", { type: "mousePressed", x: m.rect[0], y: m.rect[1], button: "left", clickCount: 1 }); await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: m.rect[0], y: m.rect[1], button: "left", clickCount: 1 }); await sleep(500);
+        m = await M(); if (m.col !== 340) bad(w, "마우스로 펴기 단추를 눌러도 안 펼쳐짐(칸 " + m.col + ")");
+      }
+      await evalv(`comp.setState({ chat: true, cuser: false }); 1`, 5000); await sleep(500);   /* 다시 자동 접힘 */
+      const key = async () => { for (const type of ["rawKeyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: "]", code: "BracketRight", windowsVirtualKeyCode: 221, text: type === "rawKeyDown" ? "]" : undefined }); await sleep(500); };
+      await evalv(`(document.activeElement && document.activeElement.blur && document.activeElement.blur(), 1)`, 5000);
+      await key(); m = await M(); if (m.col !== 340) bad(w, "키보드 ]가 자동 접힘 상태에서 안 펼침(칸 " + m.col + ")");
+      await key(); m = await M(); if (m.col !== 64) bad(w, "펼친 뒤 다시 ]가 안 접음(칸 " + m.col + ")");
+    }
+    await send("Emulation.clearDeviceMetricsOverride");
+    results.push({ id: "chat", rs: "-", ss: "-", title: "채팅 펴기", tabs: [], clicks: 0, pops: {}, ms: Date.now() - ts, issues: ci });
+    process.stdout.write(`chat [-,-] 채팅 펴기 — 문제 ${ci.length} (${Math.round((Date.now() - ts) / 1000)}s)\n`);
+  }
   // 보조창 줄 높이: 모든 화면에서 가장 많은 높이를 기준으로, 다른 줄은 "줄 높이"
   const hc = {}; results.forEach((r) => (r.rows || []).forEach((x) => { hc[x.h] = (hc[x.h] || 0) + 1; }));
   const ROWH = +(Object.entries(hc).sort((a, b) => b[1] - a[1])[0] || [44])[0];
