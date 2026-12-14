@@ -82,7 +82,8 @@
   "consultWin",
   "enrollWin",
   "makeupWin",
-  "sendCheckWin"
+  "sendCheckWin",
+  "rules"
  ],
  "addConfirm": [
   "decl",
@@ -96,9 +97,14 @@
   "embed",
   "foot",
   "head",
+  "kpi",
+  "kpiSrc",
+  "kpiTab",
   "label",
   "noPage",
+  "owner",
   "page",
+  "pages",
   "rel",
   "tabN",
   "tabT",
@@ -278,14 +284,18 @@
  ],
  "dash": [
   "cards",
+  "cols",
   "first",
   "fmt",
   "grid",
   "groups",
   "kpi",
+  "left",
   "line",
+  "link",
   "months",
   "periods",
+  "right",
   "scope",
   "src",
   "t",
@@ -578,5 +588,12 @@
   "source",
   "test",
   "to"
+ ],
+ "rules[]": [
+  "at",
+  "id",
+  "src",
+  "t",
+  "who"
  ]
 }
