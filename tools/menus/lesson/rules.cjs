@@ -9,5 +9,5 @@ module.exports = [
   {"id": "les-makeup-assign", "screen": "makeup", "t": "보강 잡기는 원장·실장·관리자만. 과거 날짜는 경고만 하고 막지 않으며 바로 '완료'", "src": "서버", "at": "lesson/mkup-assign.js:5", "who": "원장 · 실장 · 관리자"},
   {"id": "les-cancel", "screen": "lesson", "t": "휴강·휴강 취소는 조교 제외(강사 이상). 예정 수업만 휴강, 휴강 수업만 취소. 입력된 출석은 남기고 학부모 알림은 자동 발송 안 함", "src": "서버", "at": "lesson/lesson-extra.js:15", "who": "원장 · 실장 · 강사"},
   {"id": "les-no-add", "screen": "lesson", "t": "정규 수업은 직접 추가·삭제 불가 — 시간표에서 만들고 끝 날짜로 닫음(보강만 직접 생성)", "src": "서버", "at": "lesson/lesson-extra.js:4"},
-  {"id": "les-task-count", "screen": "task", "t": "과제 상태는 제출·일부 제출·미제출(지각 없음), 과제를 만들면 출석마다 미제출 줄이 저절로 생김(입력 전 없음). 과제이행률=제출만", "src": "서버", "diff": "화면은 제출 수=제출+지각, 제출 줄이 없으면 '입력 전'", "at": "lesson/task-aside.js:8"},
+  {"id": "les-task-count", "screen": "task", "t": "과제 상태는 제출·일부 제출·미제출(지각 없음), 과제를 만들면 출석마다 미제출 줄이 저절로 생김(입력 전 없음). 과제이행률=제출만", "src": "서버", "at": "lesson/task-aside.js:8"},
 ];
