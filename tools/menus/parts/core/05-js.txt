@@ -345,7 +345,9 @@
     const v = c.get(r, P.extra ? P.extra(r) : null); return v == null ? '' : String(v);
   }
   /* 숫자 열 표시(대표 261213 '숫자 열 표시는 명세 값으로'): 열 numUnit(예 '원' · '명' · '' = 쉼표만)이 있으면 그릴 때만 쉼표 + 단위. 줄 데이터는 숫자 그대로(정렬 · 합계 · 거르기는 attrText 숫자 기준) — 이미 단위가 붙은 글(예 '320,000원')은 그대로 */
-  attrShow(r, a) { const t = this.attrText(r, a), c = t === '' ? null : (this.COLS().find((x) => x.name === a) || (this.SPEC().xcols || []).find((x) => x.name === a)); return c && c.type === 'num' && typeof c.numUnit === 'string' && /^-?[\d,]+(\.\d+)?$/.test(t) ? (c.numUnit === '원' ? this.wonText(t) : Number(t.replace(/,/g, '')).toLocaleString('ko-KR') + c.numUnit) : t; }   /* 돈 칸(numUnit '원') = 돈 꼴 한 곳 wonText(col-aux-lib, ⑥ 수납 금액) */
+  /* 표 열 머리 단위(대표 261214): 돈 칸이면 '(원)' — 표 칸 값에서는 '원'을 뺌(attrShow 셋째 값 true) */
+  unitHead(a) { const c = this.COLS().find((x) => x.name === a) || (this.SPEC().xcols || []).find((x) => x.name === a); return c && c.type === 'num' && c.numUnit === '원' ? '(원)' : ''; }
+  attrShow(r, a, tbl) { const t = this.attrText(r, a), c = t === '' ? null : (this.COLS().find((x) => x.name === a) || (this.SPEC().xcols || []).find((x) => x.name === a)); return c && c.type === 'num' && typeof c.numUnit === 'string' && /^-?[\d,]+(\.\d+)?$/.test(t) ? (c.numUnit === '원' ? this.wonText(t, tbl ? { unit: false } : undefined) : Number(t.replace(/,/g, '')).toLocaleString('ko-KR') + c.numUnit) : t; }   /* 돈 칸(numUnit '원') = 돈 꼴 한 곳 wonText(col-aux-lib, ⑥ 수납 금액) */
   isNum(a) { const c = this.COLS().find((x) => x.name === a); return !!c && c.type === 'num'; }   /* 숫자 열 = 명세 열 type 'num' */
   /* 정렬 · 거르기 값 나열 · 그룹 순서 = 고르기 칸은 가나다가 아니라 그 칸 옵션의 순번대로(대표 261212). 옵션 목록이 없거나 값이 목록에 없으면 맨 뒤(그 안은 가나다) */
   optRkOf(a) { const M = this._ooM || (this._ooM = {}); if (a in M) return M[a]; let f = null; try { if (a !== this.SPEC().tn && !this.isNum(a) && !(this.ceMselCol && this.ceMselCol(a)) && !(this.stuColQ && this.stuColQ(a)) && a !== '학교' && a !== '학년' && this.ceIsSel(a)) { let has = false; try { const st = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-opt')) || 'null'); has = !!(st && st.opt && (Array.isArray(st.opt[a]) || ((a === '교과' || a === '분류') && Array.isArray(st.opt['영역'])) || (a === '영역' && (Array.isArray(st.opt['분류']) || Array.isArray(st.opt['교과']))) || (a === '수강 종료 사유' && Array.isArray(st.opt['퇴원 사유'])))); } catch (e) { has = false; } if (has || (this.OPTD()[this.optTab(a)] || []).length) f = (v) => this.optRank(a, v); else { const L = this.ceOptsOf(a, this.rows()[0] || null) || []; if (L.length) { const o = {}; L.forEach((v, j) => { if (!(String(v) in o)) o[String(v)] = j + 1; }); f = (v) => (String(v) in o ? o[String(v)] : 1000); } } } } catch (e) { f = null; } M[a] = f; return f; }   /* 고르기 칸 순번 함수: 칸 이름 = 설정 옵션 줄이면 optRank(옵션 순번 한 곳), 아니면 그 칸 옵션 목록 순서 · 없는 값은 1000(맨 뒤) */
@@ -386,9 +388,10 @@
   cellPick(e, r, a) {
     if (this._noClick || !r || (e && (e.shiftKey || e.ctrlKey || e.metaKey))) return;
     if (this.state.ce) this.ceCommit();
+    const was = !!(this.state.cs && this.state.cs.key === this.sk(r) && this.state.cs.a === a);   /* 이미 고른 날짜 칸을 한 번 더 누름 = 편집(숨은 입력창 대신 hada-range, 261214) */
     this._csKeep = a !== this.SPEC().tn;   // 이름 칸만 보조창을 엶 — 다른 칸은 고르기만(열린 보조창은 그 줄로 바뀜). 첫 누름에 보조창이 열려 표 폭이 줄면 두 번째 누름이 다른 칸에 떨어지므로
     this.setState({ cs: { rk: r.name, a, key: this.sk(r) } });
-    if ((e && e.detail >= 2) || this.actEmpty(r, a)) this.ceOpen(e, r, a); else this.ceGhost();
+    if ((e && e.detail >= 2) || this.actEmpty(r, a) || (was && this.fType && this.fType(a) === 'date')) this.ceOpen(e, r, a); else this.ceGhost();
     if (typeof requestAnimationFrame !== 'undefined' && typeof document !== 'undefined') requestAnimationFrame(() => this.cellFit(document.querySelector('[data-cs="1"]'), 0));
   }
   actEmpty(r, a) { const c = (this.SPEC().cols || []).find((x) => x.name === a); if (!c || !c.act) return false; let v = ''; try { v = typeof c.get === 'function' ? c.get(r) : ''; } catch (x) { v = ''; } return /^\s*[+＋]\s/.test(String(v == null ? '' : v)); }   /* 동작(act) 칸이 빈 값 안내('+ …')로 보이면 한 번 누름으로 바로 실행 — 값이 있는 칸은 그대로(한 번 = 칸 선택, 두 번 · Enter = 실행), 261213 대표 */
