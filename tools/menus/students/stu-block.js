@@ -371,12 +371,12 @@
   stuTimeline(r) {
     const nm = this.stuN(r.name), T = this.today(), d = (x) => String(x || '').replace(/[-\/]/g, '.'), CN = this.stuLS('hada-v3-cls', {}), LX0 = this.stuLS('hada-v3-enr', {}).lx || {}, PZ = LX0.pause || {}, R = (LX0.bx || []).filter((b) => b && b.f && this.stuN(b.f['학생']) === nm).map((b) => { const f = b.f, s0 = d(f['수강 시작일']), e0 = d(f['퇴원일']); return { who: nm, cls: CN[f['클래스']] || f['클래스'] || '', s: s0, e: e0, wait: !s0, pz: Array.isArray(PZ[b.name]) ? PZ[b.name] : [] }; }), E = [], used = {}, gap = (a, b) => Math.abs((new Date(d(a).replace(/\./g, '-')) - new Date(d(b).replace(/\./g, '-'))) / 864e5);
     R.forEach((a, i) => { if (!a.e || a.wait) return; R.forEach((b, j) => { if (i !== j && b.s && !b.wait && b.cls !== a.cls && !used['e' + i] && !used['s' + j] && gap(a.e, b.s) <= 3) { used['e' + i] = 1; used['s' + j] = 1; E.push({ k: 'mv' + i + '-' + j, at: d(b.s), kind: '반 이동', t: a.cls + ' → ' + b.cls, s: '' }); } }); });
-    R.forEach((a, i) => { if (a.wait) E.push({ k: 'w' + i, at: '', kind: '대기', t: a.cls, s: '수강 대기' }); else { if (a.s && !used['s' + i]) E.push({ k: 's' + i, at: d(a.s), kind: '수강', t: a.cls, s: '' }); if (a.e && !used['e' + i]) E.push({ k: 'e' + i, at: d(a.e), kind: this.ENR().end, t: a.cls, s: '' }); }
+    R.forEach((a, i) => { if (a.wait) E.push({ k: 'w' + i, at: '', kind: '예정', t: a.cls, s: '수강 예정' }); else { if (a.s && !used['s' + i]) E.push({ k: 's' + i, at: d(a.s), kind: '수강', t: a.cls, s: '' }); if (a.e && !used['e' + i]) E.push({ k: 'e' + i, at: d(a.e), kind: this.ENR().end, t: a.cls, s: '' }); }
       a.pz.forEach((p, j) => { if (p.from) E.push({ k: 'ps' + i + '-' + j, at: d(p.from), kind: '휴원', t: a.cls, s: p.to ? '' : '복귀 미정' }); if (p.to) E.push({ k: 'pr' + i + '-' + j, at: d(p.to), kind: '복귀 예정', t: a.cls, s: '이날까지 휴원' }); }); });
     return E.sort((x, y) => (y.at || '9999').localeCompare(x.at || '9999'));
   }
   stuTimelineEm(r) {
-    const P = (c) => this.recPal(c) || ['⟦값:회색-2⟧', '⟦값:회색-7⟧', '⟦값:회색-4⟧'], C = { '수강': P('초록'), [this.ENR().end]: P('회색'), '반 이동': P('파랑'), '휴원': P('보라') || P('주황'), '복귀 예정': P('초록'), '대기': P('노랑') };
+    const P = (c) => this.recPal(c) || ['⟦값:회색-2⟧', '⟦값:회색-7⟧', '⟦값:회색-4⟧'], C = { '수강': P('초록'), [this.ENR().end]: P('회색'), '반 이동': P('파랑'), '휴원': P('보라') || P('주황'), '복귀 예정': P('초록'), '예정': P('노랑') };
     return this.stuZ(r, 'z-tl', '수강 이력', this.stuTimeline(r), { none: '수강 이력이 없습니다', note: '이력의 원본은 클래스 › 수강학생입니다(등록·' + this.ENR().end + '·보류 시작·재개 날짜).', line: (x) => { const q = C[x.kind] || P('회색'); return { t: x.t, s: [x.at, x.s].filter(Boolean).join(' · ') || '날짜 미정', b: x.kind, bBg: q[0], bInk: q[1], dot: q[2] || q[1] }; }, detail: (x) => [['사건', x.kind], ['내용', x.t], ['날짜', x.at || '—'], ['메모', x.s || '—']] });
   }
   // 보고·발송 = 발송 기록(hada-v3-sent의 stu[] + 발송 확인 단추가 남긴 hada-v3-sendlog의 '<학생> 학부모')
@@ -445,7 +445,7 @@
   // 학생 줄의 enr = [클래스, 수강 시작일, 퇴원일, 비움(옛 수강 줄 보류 자리 — 늘 false, 자리 번호 지키려고 남김), 등록 줄 이름, 휴원 [{ from, to }](수강학생 휴원 저장 enrLX().pause[줄 열쇠])]
   enrMix(D) { const R = this.enrRows(), PZ = this.enrLX().pause || {}, PS = (this.state.lx || {}).pause || {}, A = (x) => (Array.isArray(x) ? x : []); D.forEach((r) => { r.enr = R.filter((x) => x.f['학생'] === r.name).map((x) => [x.f['클래스'], x.f['수강 시작일'] || '', x.f['퇴원일'] || '', false, x.name, A(PZ[x.k0]).concat(x.k0 !== x.name ? A(PZ[x.name]) : [], A(PS[x.name]))]); r.regCount = r.enr.length; }); return D; }   /* 휴원 = 수강학생 휴원(줄 열쇠) + 학생 수강 탭에서 시작한 휴원(이 화면 기억) */
   // 학생 보조창 수강 탭 → 클래스 > 수강학생 화면(그 줄 · 새 수강 · 종료하기). 저장은 등록 화면에서만
-  // ── 수강등록 중형 창(대표 261212 J8) — 학생을 고정하고 클래스 · 수강 시작일 · 수강 시간을 고르면 정원 · 클래스 시간표 · 이 학생 기존 수업과의 겹침이 같은 창에 미리 보임. 저장 = 수강 화면과 같은 hada-v3-enr(lx.bx). 새 수강 줄은 원장 · 실장만(서버 답 #46) · 같은 학생 × 클래스 활동 수강은 막고 · 정원 초과는 경고만(대기로 저장 = 수강 시작일 비움)
+  // ── 수강등록 중형 창(대표 261212 J8) — 학생을 고정하고 클래스 · 수강 시작일 · 수강 시간을 고르면 정원 · 클래스 시간표 · 이 학생 기존 수업과의 겹침이 같은 창에 미리 보임. 저장 = 수강 화면과 같은 hada-v3-enr(lx.bx). 새 수강 줄은 원장 · 실장만(서버 답 #46) · 같은 학생 × 클래스 활동 수강은 막고 · 정원 초과는 경고만(예정으로 저장 = 수강 시작일 비움)
   stuEnrDecl(nm) {
     const T = this.today(), hm = (t) => String(t || '').slice(0, 5), up = (x) => String(x || '').replace(/[-\/]/g, '.'), LS = (k, d) => this.stuLS(k, d);
     const names = () => LS('hada-v3-cls', {}) || {}, tt = () => { const o = LS('hada-v3-tt', null); return o && o.v === 1 && Array.isArray(o.L) ? o.L : []; }, enr = () => ((LS('hada-v3-enr', {}).lx || {}).bx || []).filter((b) => b && b.f && b.f['학생'] && b.f['클래스']);
@@ -460,13 +460,13 @@
         lab = (x) => (x.day || '') + ' ' + hm(x.s) + '–' + hm(x.e) + (x.room ? ' · ' + x.room : ''), mine = enr().filter((b) => this.stuN(b.f['학생']) === this.stuN(nm) && live(b.f)),
         busy = cls ? mine.find((b) => b.f['클래스'] === cls) : null, clash = [];
       mine.filter((b) => b.f['클래스'] !== cls).forEach((b) => slotsOf(b.f['클래스']).forEach((y) => sel.forEach((x) => { if (y.day === x.day && hm(x.s) < hm(y.e) && hm(y.s) < hm(x.e)) clash.push(x.day + ' ' + hm(x.s) + '–' + hm(x.e) + ' · 지금 다니는 ' + nmOf(b.f['클래스']) + ' ' + hm(y.s) + '–' + hm(y.e) + '와 겹침'); } )));
-      const lines = [{ t: cls ? (full ? '정원이 찼습니다(' + cp.n + '/' + cp.cap + '명) — 대기로 저장, 자리가 나면 수강 시작' : '정원 ' + cp.n + ' → ' + (cp.n + 1) + (cp.cap ? ' / ' + cp.cap + '명' : '명')) : '클래스를 고르면 정원이 보입니다', dot: full ? '⟦값:빨강-5⟧' : this.OPTPAL0()[5][5] }]
+      const lines = [{ t: cls ? (full ? '정원이 찼습니다(' + cp.n + '/' + cp.cap + '명) — 예정으로 저장, 자리가 나면 수강 시작' : '정원 ' + cp.n + ' → ' + (cp.n + 1) + (cp.cap ? ' / ' + cp.cap + '명' : '명')) : '클래스를 고르면 정원이 보입니다', dot: full ? '⟦값:빨강-5⟧' : this.OPTPAL0()[5][5] }]
         .concat(sel.length ? sel.map((x) => ({ t: lab(x), s: '이 클래스 시간표', dot: '⟦값:파랑-4⟧' })) : (cls ? [{ t: '이 클래스에는 아직 시간표가 없습니다', dot: this.OPTPAL0()[4][5] }] : [])).concat(clash.map((t) => ({ t, dot: '⟦값:빨강-5⟧' })))
-        .concat([{ t: full ? '수강 시작일 비움 · 대기' : up(day || T) + '부터 수강 중' }]);
-      return { title: '수강등록 · ' + nm, okT: full ? '대기로 저장' : '등록',
+        .concat([{ t: full ? '수강 시작일 비움 · 예정' : up(day || T) + '부터 수강 중' }]);
+      return { title: '수강등록 · ' + nm, okT: full ? '예정으로 저장' : '등록',
         okOff: this.stuRole() !== '원장' && this.stuRole() !== '실장' && this.stuRole() !== '관리자' ? '새 수강은 원장 · 실장만 등록합니다' : !cls ? '클래스를 골라 주세요' : busy ? nm + '은(는) 이미 ' + nmOf(cls) + '을(를) 수강 중입니다' : sl.length > 1 && !sel.length ? '수강 시간을 하나 이상 골라 주세요' : !full && !day ? '수강 시작일을 정해 주세요' : '',
         fields: [{ id: 'cls', label: '클래스', kind: 'sel', v: cls, opts: CL.map((k) => ({ v: k, t: nmOf(k) })) }, { id: 'day', label: '수강 시작일', kind: 'date', pair: 'pair-start → 수강 종료일', src: 'input', v: day }].concat(sl.length > 1 ? [{ id: 'slots', label: '수강 시간(기본 전체)', kind: 'multi', v: pickK.join(','), opts: sl.map((x) => ({ v: x.k, t: lab(x) })) }] : []),
-        lnT: '이 일이 일으키는 것', lines, warn: clash.length ? '시간이 겹치는 수업이 있습니다 — 그래도 등록할 수 있습니다' : '', resultT: nm + ' · ' + (full ? '대기로 저장했습니다' : '수강등록했습니다'),
+        lnT: '이 일이 일으키는 것', lines, warn: clash.length ? '시간이 겹치는 수업이 있습니다 — 그래도 등록할 수 있습니다' : '', resultT: nm + ' · ' + (full ? '예정으로 저장했습니다' : '수강등록했습니다'),
         ok: () => { let S = {}; try { S = JSON.parse(localStorage.getItem('hada-v3-enr') || '{}') || {}; } catch (e) { S = {}; } const LX = S.lx || {}, bx = (LX.bx || []).slice();
           bx.push({ name: nm + ' · ' + nmOf(cls) + ' · ' + Math.random().toString(36).slice(2, 6), f: { '학생': nm, '클래스': cls, '수강 시작일': full ? '' : day, '퇴원일': '',enrollment_slots: sl.length > 1 && sel.length < sl.length ? sel.map((x) => ({ timetable_id: x.k, valid_from: full ? '' : day, valid_to: '' })) : [] } });
           try { localStorage.setItem('hada-v3-enr', JSON.stringify({ lx: Object.assign({}, LX, { bx }) })); } catch (e) { return { ok: 0, fail: ['저장하지 못했습니다'] }; }
