@@ -76,7 +76,7 @@ const specRows = [
 ];
 const c01 = card("01", "읽기 블록 종류 — 마크다운 → 화면", "앱 매뉴얼 화면(docs/app/man.html)의 글 칸 · 로그인 전 \"배포 매뉴얼\" 읽기 화면. 둘이 같은 부품(tools/parts/md-blocks.js)을 씀.",
   "마크다운 한 파일을 블록으로 나눠 그림: 제목 3단 · 본문 · 단계 번호 원 · 점 목록(하위 한 단) · 인용 상자 · 코드 · 표 · 구분선, 글 안 꾸밈은 인라인 코드 · 굵게 · 링크 셋뿐. 모양은 MDS 한 곳(화면마다 다르게 정하지 않음). 글 칸 최대 폭 760 · 블록 사이 14.",
-  `<div style="display:flex;gap:24px;align-items:flex-start;margin-top:4px"><div style="display:flex;flex-direction:column;gap:6px">${st("실제 렌더 — 예시 글", sample)}</div><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">${st("블록 → 모양(MDS 값)", tbl(["블록", "모양"], specRows, [150, 720]))}${st("글 안 꾸밈 셋 — 본문 속", `<div style="width:870px;box-sizing:border-box;padding:14px 18px;border:1px solid ${LBD};border-radius:10px;background:#FFFFFF">${mdRender(mdBlocks("본문 속 `코드` · **굵게** · [링크](https://example.com) 가 한 줄에 섞여 나옵니다. 그 밖의 꾸밈은 지원하지 않습니다."))}</div>`)}</div></div>` + ul([
+  `<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;margin-top:4px"><div style="display:flex;flex-direction:column;gap:6px">${st("실제 렌더 — 예시 글", sample)}</div><div style="flex:1 1 710px;min-width:0;display:flex;flex-direction:column;gap:12px">${st("블록 → 모양(MDS 값)", tbl(["블록", "모양"], specRows, [150, 560]))}${st("글 안 꾸밈 셋 — 본문 속", `<div style="width:710px;box-sizing:border-box;padding:14px 18px;border:1px solid ${LBD};border-radius:10px;background:#FFFFFF">${mdRender(mdBlocks("본문 속 `코드` · **굵게** · [링크](https://example.com) 가 한 줄에 섞여 나옵니다. 그 밖의 꾸밈은 지원하지 않습니다."))}</div>`)}</div></div>` + ul([
     "지원하지 않는 마크다운(이미지 · 두 단 이상 하위 · 체크박스 등)은 그냥 본문으로 나옴. 목록 하위는 두 칸 이상 들여쓴 \"-\" 한 단만.",
     "로그인 전 읽기 화면은 같은 블록을 HTML로 바로 그림(mdHtml) — 틀만 다름: 오른쪽 칸 폭 820 · 안쪽 72 48 64. 글 모양은 위와 같음.",
   ]), true);
@@ -101,8 +101,8 @@ const roomRows = [
 ];
 const c02 = card("02", "문서 목차 — 넓은 꼴 · 좁은 꼴 · 현재 절", "읽기 화면 글 칸 옆(넓을 때) 또는 글 맨 위(좁을 때). 글의 2단(##) · 3단(###) 제목으로 만듦. 1단(#)은 목차에 안 넣음.",
   "글 칸이 넓으면 오른쪽에 붙박이 220(스크롤해도 안 움직임), 좁으면 제목 바로 아래 상자로 바뀜. 항목을 누르면 그 제목으로 부드럽게 스크롤하고 그 항목만 강조색 · 굵게. 제목이 둘 미만이면 목차를 그리지 않음.",
-  `<div style="display:flex;gap:16px;align-items:flex-start;margin-top:4px">${st("넓은 꼴 — 오른쪽 붙박이 220", wideFrame, 1040)}${st("좁은 꼴 — 제목 아래 상자", narrowFrame, 600)}</div>` +
-  `<div style="display:flex;gap:24px;align-items:flex-start">${st("어느 꼴이 되나(글 칸 너비 = 창 - 메뉴 - 채팅)", tbl(["창 · 메뉴 · 채팅", "계산", "글 칸", "목차"], roomRows, [260, 190, 70, 130]))}<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">${st("항목 글꼴", `<div style="display:flex;gap:28px;font-size:13px;line-height:1.5"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:${G}">평소</span><span style="font-weight:500;color:#2E2D29">1. 서버 생성</span><span style="font-weight:500;color:#2E2D29;padding-left:12px">1-1. 코드 업로드</span></div><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:${G}">현재 절(누른 것)</span><span style="font-weight:700;color:${ACC}">1. 서버 생성</span><span style="font-weight:700;color:${ACC};padding-left:12px">1-1. 코드 업로드</span></div></div>`)}</div></div>` + ul([
+  `<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-top:4px">${st("넓은 꼴 — 오른쪽 붙박이 220", wideFrame, 1040)}${st("좁은 꼴 — 제목 아래 상자", narrowFrame, 600)}</div>` +
+  `<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">${st("어느 꼴이 되나(글 칸 너비 = 창 - 메뉴 - 채팅)", tbl(["창 · 메뉴 · 채팅", "계산", "글 칸", "목차"], roomRows, [260, 190, 70, 130]))}<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">${st("항목 글꼴", `<div style="display:flex;gap:28px;font-size:13px;line-height:1.5"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:${G}">평소</span><span style="font-weight:500;color:#2E2D29">1. 서버 생성</span><span style="font-weight:500;color:#2E2D29;padding-left:12px">1-1. 코드 업로드</span></div><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:${G}">현재 절(누른 것)</span><span style="font-weight:700;color:${ACC}">1. 서버 생성</span><span style="font-weight:700;color:${ACC};padding-left:12px">1-1. 코드 업로드</span></div></div>`)}</div></div>` + ul([
     "붙박이 기준 = 글 칸이 1060 이상이고 제목이 둘 이상. 그 미만이면 위 상자. 채팅을 펼치거나 메뉴를 펼치면 글 칸이 줄어 자동으로 바뀜.",
     "붙박이: 폭 220 · 왼쪽 선 1px #EFEEEB · 안쪽 왼쪽 16 · 머리 \"이 문서 목차\"(12px 500 #6B6962) · 항목 위아래 5 · 3단 제목은 12 들여씀. 위 상자: 안쪽 10 14 · 모서리 8 · 테두리 1px #EFEEEB · 머리 \"목차\" · 항목 위아래 3.",
     "현재 절 표시는 눌렀을 때만 바뀜(스크롤 따라 바뀌는 건 아님). 문서를 바꾸면 표시가 지워짐.",
@@ -134,7 +134,7 @@ const g0 = GROUPS[0];
 const soonHead = `<div style="width:560px;box-sizing:border-box;border:1px solid ${LBD};border-radius:10px 10px 0 0;background:#FFFFFF;padding:20px 28px 0;display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:center;gap:12px"><span style="width:40px;height:40px;flex:none;border-radius:10px;background:${INFOB};color:${INFO};display:flex;align-items:center;justify-content:center">${ic("sub0", 22, "currentColor", 1.8)}</span><span style="font-size:28px;line-height:1.3;font-weight:700">${g0.name}</span>${who(false)}</div><div style="display:flex;gap:2px">${g0.docs.map((d, i) => tabEl(d, i === 0)).join("")}</div></div>`;
 const c04 = card("04", "준비 중 · 읽는 중 · 못 읽음 — 빈 상태 카드", "읽기 화면 글 칸 한가운데. 글이 없거나 아직 못 읽었을 때 글 자리를 대신함.",
   "목차 표에서 파일이 \"-\"인 매뉴얼은 \"<이름> 매뉴얼은 준비 중입니다\" 카드. 그 밖의 상태(읽는 중 · 못 읽음)도 같은 카드 꼴 — 아이콘 칸 + 제목 + 보조 글. 카드는 글 칸 가운데, 최대 폭 420, 위아래 여백 40.",
-  `<div style="display:flex;gap:16px;align-items:flex-start;margin-top:4px">${st("준비 중 — 파일 없는 매뉴얼(탭에도 \"준비 중\")", soonHead + `<div style="width:560px;height:184px;box-sizing:border-box;border:1px solid ${LBD};border-top:0;border-radius:0 0 10px 10px;background:#FFFFFF;display:flex;align-items:flex-start;justify-content:center;padding:0 28px">${status("fsoon", g0.docs[0].name + " 매뉴얼은 준비 중입니다", "원본 파일이 생기면 이 자리에 그대로 나옵니다.")}</div>`, 560)}` +
+  `<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-top:4px">${st("준비 중 — 파일 없는 매뉴얼(탭에도 \"준비 중\")", soonHead + `<div style="width:560px;height:184px;box-sizing:border-box;border:1px solid ${LBD};border-top:0;border-radius:0 0 10px 10px;background:#FFFFFF;display:flex;align-items:flex-start;justify-content:center;padding:0 28px">${status("fsoon", g0.docs[0].name + " 매뉴얼은 준비 중입니다", "원본 파일이 생기면 이 자리에 그대로 나옵니다.")}</div>`, 560)}` +
   `${st("읽는 중 — 글을 가져오는 동안", pane(status("fload", "직원 초대 매뉴얼을 읽는 중", "잠시만 기다려 주세요."), 330, 300), 330)}${st("못 읽음 — 글 파일", pane(status("ferr", "배포 · 업데이트 매뉴얼을 읽지 못했습니다", "연결을 확인하고 다시 시도해 주세요. 원본: docs/manual/deploy.md", true), 420, 300), 420)}${st("못 읽음 — 목차 표(README.md)", pane(status("ferr", "매뉴얼 목차를 읽지 못했습니다", "연결을 확인하고 다시 시도해 주세요. 원본: docs/manual/README.md", true), 380, 300), 380)}</div>` + ul([
     "아이콘 칸 48 x 48 · 모서리 12 · 바탕 #EFEEEB · 아이콘 24 #6B6962 · 제목 16px 700 · 보조 13px #6B6962 줄 1.7. role=status(스크린리더가 읽어 줌). 목차 · 목차 오른쪽 붙박이는 이 상태에서는 안 그림.",
     "상태 순서(목차 읽는 중 · 글 읽는 중은 \"…를 읽는 중\" + \"잠시만 기다려 주세요.\"): 목차 읽는 중 → 목차 못 읽음 → 이 매뉴얼 파일 없음(준비 중) → 글 읽는 중 → 글 못 읽음 → 글. 앞이 걸리면 뒤는 안 봄.",
@@ -147,13 +147,31 @@ const c05 = card("05", "원본 · 쓰는 곳", "저장소 hada-notion/hada-v3-de
   `<div style="margin-top:4px;display:flex;flex-direction:column;gap:16px">${tbl(["커밋", "내용", "파일"], [
     ["8634cb6", "매뉴얼 큰 메뉴(8번째) · 읽기 화면 · 로그인 \"관리자 전용 · 처음 설정\" · 마크다운 부품 하나", "tools/parts/md-blocks.js · tools/gen-manual.cjs · tools/gen-manual-vals.js · tools/parts/p21-menu.json · tools/build-app.cjs · docs/manual/README.md · docs/manual/deploy.md · docs/app/man.html · project/Manual.dc.html · docs/index.html"],
     ["5225964", "배포 매뉴얼 복사본 출처 줄 — 원본이 academy-management-v3 저장소 docs/납품-지침.md로 옮겨짐(본문 같음)", "docs/manual/deploy.md"],
-  ], [90, 520, 960])}${tbl(["부품", "쓰는 곳", "비고"], [
+  ], [90, 420, 740])}${tbl(["부품", "쓰는 곳", "비고"], [
     ["글 블록 모양(MDS) · mdBlocks · mdToc · mdHtml · mdIndex", "앱 매뉴얼 화면(Manual.dc.html은 실행 때 글을 읽어 그림) · 로그인 전 배포 매뉴얼 읽기(docs/index.html)", "tools/parts/md-blocks.js 한 파일 — 화면에는 내용을 적지 않음"],
     ["문서 목차(넓은 · 좁은)", "앱 매뉴얼 화면 글 칸", "tools/gen-manual-vals.js manVals() — 글 칸 1060 기준"],
     ["큰 메뉴 매뉴얼 · 하위 4개", "사이드 메뉴 · 상단 메뉴 편집", "tools/parts/p21-menu.json"],
     ["준비 중 · 읽는 중 · 못 읽음 카드", "앱 매뉴얼 화면 글 칸", "gen-manual.cjs 본문 stOn 칸"],
     ["목차 표(갈래 · 매뉴얼 · 파일 · 보는 사람)", "docs/manual/README.md — 앱이 실행 때 읽음", "새 매뉴얼은 파일을 두고 표에 한 줄 더함"],
-  ], [380, 520, 670])}</div>` + note("예시 글(새 학원 시작하기 · 하다학원 · example.com)은 모양을 보여 주려고 만든 것. 앱의 실제 매뉴얼은 docs/manual/ 의 파일들."), true);
+  ], [300, 380, 520])}</div>` + note("예시 글(새 학원 시작하기 · 하다학원 · example.com)은 모양을 보여 주려고 만든 것. 앱의 실제 매뉴얼은 docs/manual/ 의 파일들."), true);
 
-L.fs.writeFileSync(process.argv[2], page("C-P30 · 매뉴얼 읽기 블록 · 문서 목차 · 준비 중", "C-P30 · 매뉴얼 읽기 블록 · 문서 목차 · 준비 중", "앱 매뉴얼 메뉴(커밋 8634cb6 · 5225964)의 읽기 화면 조각. 글 모양은 마크다운 부품 한 곳(MDS)에서 오고, 글 칸이 넓으면 목차는 오른쪽에 붙박이, 좁으면 글 위 상자. 내용이 없는 매뉴얼은 \"준비 중\" 카드. 예시 데이터만 사용.", [c01, c02, c03, c04, c05].join("\n"), process.argv[3] || 4000));
+const T = require("./sheet-tail.cjs");
+const tl = T.tail({ id: "C-P30", no: ["06", "07"], title: "rdVals(spec, accent) — 공용 읽기 화면",
+  sources: ["tools/parts/read-methods.js — rdVals(spec, accent) · rdFetch(file, bases) · rdText(file) · rdLib()", "tools/parts/read-tpl.html — 본문 자리 템플릿({{rdList}} · {{rdBlocks}} · {{rdToc}} · 상태 {{rdSt…}})", "tools/parts/md-blocks.js — mdBlocks(text) · mdToc(blocks) · MDS(글 모양)", "tools/parts/read-vals.cjs — 위 파일들을 묶어 매니페스트 methods gen으로 넘김"],
+  check: [{ file: "tools/parts/read-methods.js" }],
+  note: "쓰는 법: 매니페스트 methods에 { \"gen\": \"parts/read-vals.cjs\" }, 본문 자리에 { \"file\": \"parts/read-tpl.html\" }, state에 rdT: 0 · rdAt: null, renderVals에서 Object.assign(v, this.rdVals(spec, accent)). 아래는 spec(첫 인자)의 값과 accent. 글 모양 값(MDS)은 md-blocks.js 한 곳.",
+  vals: [
+    ["items", "목록", "[{ group, name, file, path }]", "글 목록. group이 바뀔 때 묶음 제목 한 줄, file = bases에서 읽을 파일(없으면 '준비 중'), path = 못 읽었을 때 안내에 보일 원본 위치"],
+    ["cur", "숫자", "0", "고른 글 번호(왼쪽 목록에서 굵게 + 회색 바탕). 범위를 벗어나면 맞춰 줌"],
+    ["pick", "함수", "(번호) => ...", "목록에서 글을 눌렀을 때 부르는 쪽 동작. 부품은 목차 위치를 지우고 글 맨 위로 올림"],
+    ["bases", "목록", "[\"../manual/\"]", "글 파일을 찾을 곳. 앞에서부터 차례로 시도, 다 못 읽으면 '읽지 못했습니다'"],
+    ["what", "글", "\"매뉴얼\"", "상태 글에 쓰는 이름(\"○○을 읽는 중\" · \"○○은 준비 중입니다\"). 조사는 josa가 붙임. 기본 '글'"],
+    ["listLabel", "글", "\"매뉴얼 목록\"", "왼쪽 목록 이름. 기본 = what + ' 목록'"],
+    ["list", "참거짓", "false", "false면 왼쪽 목록을 숨김. 글이 1개뿐이어도 숨김"],
+    ["pre", "묶음", "{ kind, title, sub }", "글보다 먼저 보일 상태(예: 목차 읽는 중). kind = 'load' | 'err' | 'soon'"],
+    ["accent", "글", "강조색(색 이름에서 온 값)", "rdVals 둘째 인자 — 목차에서 지금 절의 글자색(강조 묶음 값을 받음)"],
+    ["rdT · rdAt", "숫자 · 글", "rdT: 0, rdAt: null", "화면 state: rdT = 글을 새로 읽을 때마다 올라가 다시 그리게 함, rdAt = 지금 고른 목차 절 id"],
+    ["file", "글", "\"start.md\"", "rdFetch(file, bases) · rdText(file) 인자. 읽는 중이면 undefined, 못 읽으면 null을 돌려줌"],
+  ] });
+L.fs.writeFileSync(process.argv[2], page("C-P30 · 매뉴얼 읽기 블록 · 문서 목차 · 준비 중", "C-P30 · 매뉴얼 읽기 블록 · 문서 목차 · 준비 중", "앱 매뉴얼 메뉴(커밋 8634cb6 · 5225964)의 읽기 화면 조각. 글 모양은 마크다운 부품 한 곳(MDS)에서 오고, 글 칸이 넓으면 목차는 오른쪽에 붙박이, 좁으면 글 위 상자. 내용이 없는 매뉴얼은 \"준비 중\" 카드. 예시 데이터만 사용.", [c01, c02, c03, c04, c05, tl].join("\n"), process.argv[3] || 4000));
 console.log("ok");

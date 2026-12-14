@@ -217,5 +217,28 @@ const c07 = card("07", "직원 줄 연결 — 초대 보조창의 칩 줄", "직
     "서버 invite {email, role, branches, staff?}의 staff가 이 칩의 값(06 대조표). 앱의 같은 칸은 docs/app/set.html 직원 초대 칸.",
   ]), true);
 
-L.fs.writeFileSync(process.argv[2], page("C-P28 · 처음 설정 · 직원 초대 · 로그인 거절", "C-P28 · 처음 설정 · 직원 초대 · 로그인 거절", "서버가 정한 값(261208)을 그대로 쓰는 화면 부품. 로그인은 구글 버튼 하나, 처음 설정은 원장 없는 새 서버에서만, 초대로는 강사만. 로그인 꼴은 C-P01, 입력칸·칩·알림은 공용 부품. 예시 데이터만 사용.", [c01, c02, c03, c04, c05, c06, c07].join("\n"), process.argv[3] || 6000));
+const T = require("./sheet-tail.cjs");
+const tl = T.tail({ id: "C-P28", no: ["08", "09"], title: "서버 길(academy-setup · 초대) 보내고 받는 값",
+  sources: ["tools/server.js — setupNeeded() · setup(body) (academy-setup 읽기 · 보내기)", "tools/build-app.cjs — 관리자 전용 · 처음 설정 폼(SU: code · name · owner · brs · err · busy · SUERR 거절 문구)", "tools/menus/settings/perm-extra.cjs — 직원 초대(op invite · invites · resend · revoke) · pmSay · pmMailSay"],
+  check: [{ file: "tools/server.js" }, { file: "tools/build-app.cjs" }, { file: "tools/menus/settings/perm-extra.cjs" }],
+  note: "화면은 서버가 정한 이름 · 값 그대로 보내고 받음(서버 이름 · 값은 바꾸지 않음 — 기준 = 서버 저장소 academy-management-v3). 설정 코드 값은 어디에도 적지 않음. 아래 이름은 앱이 실제 보내고 읽는 것.",
+  notAvail: ["로그인 거절 알림(\"이 학원에 초대받지 않은 계정입니다…\")은 서버(계정 생성 문)가 정한 글 — 앱 쪽 받는 함수 없음, 이 시트 02가 기준"],
+  vals: [
+    ["needed", "참거짓", "true", "처음 설정 읽기(GET academy-setup → { ok, needed }) 결과. true일 때만 로그인에 '관리자 전용' 단추. 읽기 실패면 단추를 숨김"],
+    ["code", "글", "\"••••••\"", "처음 설정 보내기(POST)의 설정 코드(가려서 입력). 서버가 맞는지 확인 — 값은 적지 않음"],
+    ["name", "글", "\"하다학원\"", "처음 설정: 학원 이름(1~60자)"],
+    ["owner", "글", "\"owner@example.com\"", "처음 설정: 원장 구글 메일(앱이 소문자로 바꿔 보냄)"],
+    ["branches", "목록", "[\"본관\", \"2관\"]", "처음 설정: 관 이름 목록(1~30자 · 20개까지). 앱 폼 안의 이름은 brs, 처음엔 [\"본관\"] 한 칩"],
+    ["op", "글", "\"invite\" | \"invites\" | \"resend\" | \"revoke\" | \"staff\"", "직원 연결 서버 길 이름. invites = 대기 초대 목록 읽기"],
+    ["email", "글", "\"teacher@example.com\"", "초대: 받을 사람의 구글 메일"],
+    ["role", "글", "\"강사\"", "초대: 역할. 초대로는 강사만(서버가 다른 역할을 거절)"],
+    ["branches", "목록", "[관 id]", "초대: 들어갈 관 id 목록(앱은 고른 관 하나를 담음)"],
+    ["staff", "글", "직원 줄 id", "초대: 연결할 로그인 없는 직원 줄(선택). 없으면 새 직원"],
+    ["id", "글", "초대 id", "재발송 { op: resend, id } · 취소 { op: revoke, id }의 초대 하나"],
+    ["ok", "참거짓", "true", "서버 답 공통 — false면 why 문구를 보임"],
+    ["why", "글", "\"이미 초대 대기 중\"", "서버가 거절한 이유(pmSay가 사용자 글로 바꿈: 메일 꼴 · 이미 직원 · 이미 초대 대기 중 · 초대로 줄 수 없는 역할 · 없는 초대 …)"],
+    ["mailed", "참거짓", "true", "초대 답: 메일이 갔는지. false면 mail_why(메일 발송 연결 없음 · 메일을 보내지 못함)를 알림에 덧붙임"],
+    ["mail_why", "글", "\"메일 발송 연결 없음\"", "메일이 안 간 이유(줄은 만들어졌음)"],
+  ] });
+L.fs.writeFileSync(process.argv[2], page("C-P28 · 처음 설정 · 직원 초대 · 로그인 거절", "C-P28 · 처음 설정 · 직원 초대 · 로그인 거절", "서버가 정한 값(261208)을 그대로 쓰는 화면 부품. 로그인은 구글 버튼 하나, 처음 설정은 원장 없는 새 서버에서만, 초대로는 강사만. 로그인 꼴은 C-P01, 입력칸·칩·알림은 공용 부품. 예시 데이터만 사용.", [c01, c02, c03, c04, c05, c06, c07, tl].join("\n"), process.argv[3] || 6000));
 console.log("ok");

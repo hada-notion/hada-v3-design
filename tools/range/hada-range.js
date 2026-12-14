@@ -19,14 +19,14 @@
 :host([nolabel]) .pop{left:var(--pop-x,0px)}
 .pop.up{top:auto;bottom:100%;margin:0 0 4px}
 :host([nolabel]) .hint{margin-left:0}
-:host([boxed]) .ig{background:#fff;border-color:#2F4FA8;box-shadow:0 0 0 3px rgba(47,79,168,.16),0 6px 16px rgba(31,30,27,.10)}
+:host([boxed]) .ig{background:#fff;border-color:⟦값:강조⟧;box-shadow:0 0 0 3px rgba(47,79,168,.16),0 6px 16px rgba(31,30,27,.10)}
 .hint{margin:2px 0 0 88px}
 .hint:empty{display:none}
 .row{display:flex;align-items:center;min-height:44px;gap:12px;position:relative}
 .lb{width:76px;flex:none;font-size:13px;color:#6B6962}
 .field{flex:1;min-width:0;height:36px;border:1px solid #E3E1DC;border-radius:8px;background:#fff;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:14px;text-align:left;color:#1F1E1B}
 .field:hover{border-color:#CFCCC5}
-.field.open{border-color:#2F4FA8;box-shadow:0 0 0 3px rgba(47,79,168,.12)}
+.field.open{border-color:⟦값:강조⟧;box-shadow:0 0 0 3px rgba(47,79,168,.12)}
 .field .ph{color:#A3A09A}
 .field svg{flex:none;color:#6B6962}
 .field .x{margin-left:auto;width:22px;height:22px;border-radius:6px;border:0;background:transparent;color:#A3A09A;display:flex;align-items:center;justify-content:center;padding:0}
@@ -36,7 +36,7 @@
 .pin{display:flex;gap:8px;margin-bottom:10px}
 .pin label{flex:1;font-size:11px;color:#6B6962;display:flex;flex-direction:column;gap:4px}
 .pin input{height:32px;border:1px solid #E3E1DC;border-radius:8px;padding:0 8px;font-family:inherit;font-size:13px;color:#1F1E1B;width:100%}
-.pin input:focus{outline:0;border-color:#2F4FA8}
+.pin input:focus{outline:0;border-color:⟦값:강조⟧}
 .pin input.er{border-color:#C8452F}
 .ph2{display:flex;align-items:center;margin-bottom:6px}
 .ph2 b{flex:1;text-align:center;font-size:14px}
@@ -47,26 +47,26 @@
 .pd button{height:34px;border:0;background:transparent;font-size:13px;position:relative;color:#1F1E1B;padding:0}
 .pd button span{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:15px}
 .pd button.o{color:#A3A09A}
-.pd button.t span{box-shadow:inset 0 0 0 1px #2F4FA8}
+.pd button.t span{box-shadow:inset 0 0 0 1px ⟦값:강조⟧}
 .pd button.rg::before{content:"";position:absolute;left:0;right:0;top:2px;bottom:2px;background:#E8EEFB}
 .pd button.rs::before{left:50%}
 .pd button.re::before{right:50%}
 .pd button.rs.re::before{display:none}
-.pd button.ed span{background:#2F4FA8;color:#fff;font-weight:700}
+.pd button.ed span{background:⟦값:강조⟧;color:#fff;font-weight:700}
 .pd button:hover:not(.ed) span{background:#F0EFEC}
 .tp{display:none;gap:8px;height:240px}
 .tp.on{display:flex}
 .tc{flex:1;overflow-y:auto;border:1px solid #EFEEEB;border-radius:8px;padding:4px}
-.tc.act{border-color:#2F4FA8}
+.tc.act{border-color:⟦값:강조⟧}
 .tc button{display:block;width:100%;height:32px;border:0;border-radius:6px;background:transparent;font-size:13px;color:#1F1E1B;text-align:center}
 .tc button:hover{background:#F0EFEC}
-.tc button.on{background:#2F4FA8;color:#fff;font-weight:700}
-.pin input.fc{border-color:#2F4FA8;box-shadow:0 0 0 3px rgba(47,79,168,.12)}
+.tc button.on{background:⟦값:강조⟧;color:#fff;font-weight:700}
+.pin input.fc{border-color:⟦값:강조⟧;box-shadow:0 0 0 3px rgba(47,79,168,.12)}
 .field{height:auto;min-height:36px;padding-top:6px;padding-bottom:6px}
 .sec{position:relative}
 .ig{flex:1;min-width:0;display:flex;height:36px;border:1px solid transparent;border-radius:8px;background:transparent;overflow:hidden}
 .ig:hover{background:#F7F7F5}
-.ig:focus-within{background:#fff;border-color:#2F4FA8;box-shadow:0 0 0 3px rgba(47,79,168,.12)}
+.ig:focus-within{background:#fff;border-color:⟦값:강조⟧;box-shadow:0 0 0 3px rgba(47,79,168,.12)}
 .fi{flex:1;min-width:0;height:100%;border:0;border-radius:0;padding:0 10px;font-family:inherit;font-size:14px;color:#1F1E1B;background:transparent;outline:0}
 .fi.tm{flex:0 0 76px;text-align:center;border-left:1px solid transparent}
 .ig:hover .fi.tm,.ig:focus-within .fi.tm{border-left-color:#EEECE8}
@@ -88,7 +88,7 @@
 .pf .sp{flex:1}
 .tx{border:0;background:transparent;color:#6B6962;font-size:12px;padding:4px 6px;border-radius:6px}
 .tx:hover{background:#F0EFEC}
-.tx.pri{background:#2F4FA8;color:#fff;font-weight:600;padding:6px 12px}
+.tx.pri{background:⟦값:강조⟧;color:#fff;font-weight:600;padding:6px 12px}
 .hint{font-size:12px;color:#6B6962;margin:-4px 0 0 88px;min-height:18px}
 `;
   class HadaRange extends HTMLElement {
@@ -295,9 +295,9 @@ function hopTo(id,part){if(!SR.getElementById(id).offsetParent)return;npart=part
 SR.addEventListener('keydown',function(e){var a=SR.activeElement,id=a&&a.id;if(IDS.indexOf(id)<0)return;
   if(e.key==='Enter'&&e.shiftKey){e.preventDefault();e.stopImmediatePropagation();a.dispatchEvent(new Event('change'));delete a.dataset.d;flipOne(id);return}   /* Shift+Enter: 시작만 있으면 종료로, 종료만 있으면 시작으로 */
   if(e.key==='Delete'&&e.shiftKey){e.preventDefault();e.stopImmediatePropagation();delete a.dataset.d;clearRow(id==='i1'||id==='t1'?1:2);return}   /* Shift+Delete: 그 줄(날짜+시각) 비우기 */
-  if(!nav){if(e.key==='Escape'&&st.open){e.preventDefault();e.stopImmediatePropagation();var tp=st.tpart;a.dispatchEvent(new Event('change'));setOpen(false);setNav(true,id);npart=tp==='m'?'m':'h';showPart(a);setTimeout(function(){if(nav&&SR.activeElement===a)showPart(a)},0)}return}
+  if(!nav){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();var tp=st.tpart;a.dispatchEvent(new Event('change'));setOpen(false);setNav(true,id);npart=tp==='m'?'m':'h';showPart(a);setTimeout(function(){if(nav&&SR.activeElement===a)showPart(a)},0)}return}
   var T={ArrowDown:{i1:'i2',t1:'t2'},ArrowUp:{i2:'i1',t2:'t1'},ArrowRight:{i1:'t1',i2:'t2'},ArrowLeft:{t1:'i1',t2:'i2'},Tab:null};
-  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();setNav(false);a.blur();setOpen(false);done('cancel')}
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();setNav(false);a.blur();setOpen(false);done('cancel');if(window.hadaFieldEsc2)window.hadaFieldEsc2(host)}   /* 선택 모드 Esc = 나감(대표 261213 '한번 선택, 두번 닫기'): 값은 그대로 두고, 보조창 안 칸이면 화면(field-lib fkRangeEsc2)이 이어서 보조창을 닫음 */
   else if(e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();var pp=npart;setNav(false);a.blur();a.focus();if(id.charAt(0)==='t')setTimeout(function(){if(SR.activeElement!==a)return;st.tpart=pp;renderPop();selPart(a)},0)}   /* 다시 입력: 시각이면 보던 시/분 그대로 */
   else if(/^[0-9]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){setNav(false);a.blur();a.focus();a.select()}   /* 선택 모드에서 숫자 = 바로 입력 모드로 바꿔 그 칸을 덮어씀(keydown을 막지 않아 숫자가 그대로 들어감) */
   else if(e.key==='Backspace'){e.preventDefault();e.stopImmediatePropagation();a.value='';delete a.dataset.d;a.dispatchEvent(new Event('change'))}   /* 선택 모드 Backspace: 그 칸 비우기 */
@@ -312,6 +312,7 @@ IDS.forEach(function(id){SR.getElementById(id).addEventListener('mousedown',func
 document.addEventListener('mousedown',function(e){if(e.composedPath().indexOf(host)>=0)return;if(st.open)setOpen(false);setNav(false)});   /* 부품 밖을 누르면 닫힘 */
 SR.addEventListener('keydown',function(e){if(e.key==='Escape'&&st.open)setOpen(false)});
       host._st = st;
+      host._nav = () => nav;   /* 선택 모드인가(화면의 공통 키보드가 Esc를 가를 때 읽음) */
       host.addEventListener('keydown', (e) => { e.stopPropagation(); });   /* 입력 중인 키는 바깥(표 키 처리 등)으로 안 나감 */
       host.addEventListener('focusout', () => { setTimeout(() => { if (!SR.activeElement && !host.matches(':focus-within')) done('blur'); }, 0); });
       if (host.hasAttribute('autofocus')) setTimeout(() => { const f = SR.getElementById('i1'); if (f && f.offsetParent) { f.focus(); f.select(); } }, 0);

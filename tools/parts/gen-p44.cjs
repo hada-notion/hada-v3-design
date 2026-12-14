@@ -20,16 +20,22 @@ const c02 = card("02", "학원 색 — 설정 › 환경 설정", "고른 색 �
   "계산 = skin-lib.js SKIN.make(색, 연한 바탕?). 옵션 10색을 고르면 그 색의 바탕이 연한 바탕이 됨, RGB로 직접 고르면 같은 색상에서 만듦. 흰 글자 · 선택 줄 글자 대비가 4.5 미만이면 같은 색상에서 진하게 + 안내 한 줄.",
   well(st("기본 — 하다 파랑", skinOne(VAL.강조.강조, VAL.강조.연한바탕)) + st("옵션 보라", skinOne(purple.dot, purple.bg)) + st("RGB 직접 — 밝은 노랑(자동으로 진하게)", skinOne("#FFD700"))));
 
-const c03 = card("03", "부품 입력 약속", "부품 = tools/parts/color-pick-lib.js COLORPICK.render(입력, 값). 판정 · 저장은 부르는 쪽(메뉴) 몫.",
-  "부품은 그리기만 함. 색은 값 이름(회색 · 빨강) + 강조 묶음 변수 — 학원 스킨을 따라감.",
-  tbl(["입력", "뜻"], [
-    ["cur", "지금 고른 색(#RRGGBB). 비면 '고르지 않음'"],
-    ["pal · named", "옵션 10색 [{ name, dot }] (OPTPAL0) · { 색코드 → 이름 }(clNamed). 점 색 = dot, 이름 = 점에 마우스를 올릴 때"],
-    ["mode", "'plain' = 색 추가(고른 색 미리보기) · 'skin' = 학원 색(스킨 견본 + 진하게 안내)"],
-    ["skin", "mode 'skin' 때 SKIN.make 결과 { 강조, 연한바탕, 누름, 위글자 } — 견본 단추 · 선택 줄 · 링크"],
-    ["msg · tone", "안내 한 줄(겹침 · 형식 오류 · 진하게 했습니다) · 'err' = 빨강 경고"],
-    ["pickDot · pickHex · pickRgb", "점 누름 · #코드 입력 · RGB 고르기 콜백 이름(마크업 onClick/onInput에 붙음). 도우미 COLORPICK.hex(v) = clHex와 같은 #RRGGBB 검사"],
-  ], [220, 540]) + `<div style="height:10px"></div>` + ul(["부르는 곳 2: 시작하기 › 색 설정(고르기 + 추가 판정) · 설정 › 환경 설정 학원 색(고르기 + SKIN.make). 메뉴는 부르기만 함", "엔진 연결(메서드로 감싸 부르기 · 콜백)은 부르는 쪽(메뉴)이 함 — 지금은 순수 함수(tools/parts/)라 앱 바이트 변화 없음. tools/menus/parts/*-lib.js는 클래스 메서드 모음 규칙(lib-bridge)이라 순수 함수 파일은 못 둠"]), true);
+const T = require("./sheet-tail.cjs");
+const tl = T.tail({ id: "C-P44", no: ["03", "04"], title: "COLORPICK.render(입력, 값)",
+  sources: ["tools/parts/color-pick-lib.js — COLORPICK.render · COLORPICK.hex", "tools/parts/values/skin-lib.js — SKIN.make(학원 색 견본 계산)", "tools/menus/parts/core/04-js.txt — OPTPAL0(옵션 10색)"],
+  check: [{ file: "tools/parts/color-pick-lib.js" }],
+  note: "부품은 그리기만 함 — 판정 · 저장은 부르는 쪽(메뉴) 몫. 색은 값 이름(회색 · 빨강) + 강조 묶음 변수라 학원 스킨을 따라감. 부르는 곳 2: 시작하기 › 색 설정 · 설정 › 환경 설정 학원 색(아직 메뉴 연결 전 — 순수 함수라 앱 바이트 변화 없음).",
+  vals: [
+    ["cur", "글", "\"#2B4C9B\"", "지금 고른 색(#RRGGBB). 비면 '고르지 않음'"],
+    ["pal", "목록", "[{ name:\"보라\", dot:\"#…\" }] × 10", "옵션 10색(엔진 OPTPAL0). 점 색 = dot, 이름 = 점에 마우스를 올릴 때"],
+    ["named", "묶음", "{ \"#…\": \"보라\" }", "이미 이름 있는 색(엔진 clNamed). 고른 색 옆에 이름을 같이 보임"],
+    ["mode", "글", "\"plain\" | \"skin\"", "plain = 색 추가(고른 색 미리보기) · skin = 학원 색(스킨 견본 + 진하게 안내)"],
+    ["skin", "묶음", "{ 강조, 연한바탕, 누름, 위글자 }", "mode 'skin'일 때 SKIN.make 결과 — 견본 단추 · 선택 줄 · 링크"],
+    ["msg", "글", "\"고정 색과 같은 색코드는 쓸 수 없습니다\"", "안내 한 줄(겹침 · 형식 오류 · 진하게 했습니다). 엔진 판정을 부품은 그대로 보임"],
+    ["tone", "글", "\"err\"", "'err' = 빨강 경고(role=alert), 그 밖 = 회색 안내"],
+    ["pickDot · pickHex · pickRgb", "글", "\"onPickDot\"", "점 누름 · #코드 입력 · RGB 고르기 콜백 이름(마크업 onClick/onInput에 붙음). 시트에서는 비움"],
+    ["V.c · V.ca · V.acc", "함수 · 묶음", "c(\"회색-9\")", "두 번째 인자 값: 색 이름 → 색, 이름 + 투명도 → rgba, 강조 묶음(학원 스킨 기본값)"],
+  ] });
 
-fs.writeFileSync(process.argv[2], page("C-P44 · 색 고르기", "C-P44 · 색 고르기 - 옵션 10색 · #코드 · RGB · 학원 색 견본", "시작하기 › 색 설정 · 설정 › 환경 설정 학원 색이 같이 부르는 공용 부품.", [c01, c02, c03].join("")));
+fs.writeFileSync(process.argv[2], page("C-P44 · 색 고르기", "C-P44 · 색 고르기 - 옵션 10색 · #코드 · RGB · 학원 색 견본", "시작하기 › 색 설정 · 설정 › 환경 설정 학원 색이 같이 부르는 공용 부품.", [c01, c02, tl].join("\n")));
 console.log("ok");

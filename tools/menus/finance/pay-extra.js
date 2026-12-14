@@ -25,7 +25,7 @@
     const W = (st) => Object.assign({ 달: '$pm' }, st ? { 종류: st } : {}), sum = (st) => ({ src: 'pay', where: W(st), agg: 'sum', col: '금액' }), cnt = (st) => ({ src: 'pay', where: W(st), agg: 'count' });
     return { periods: [], grid: { cols: 4, gap: 16, cardH: 'auto', max: 8 }, months: 6, groups: [], tabL: '결제', unit: '원', src, fmt: {}, tok: { pm: () => this.pmVal() },
       kpi: [
-        { t: '결제 완료', u: '원', ink: '#1E6B3A', now: sum('결제 완료'), sub: '{n}건', vals: { n: cnt('결제 완료') } },
-        { t: '환불', u: '원', ink: '#9B2C20', now: sum('환불'), sub: '{n}건', subZero: '환불 없음', vals: { n: cnt('환불') } },
+        { t: '결제 완료', u: '원', ink: '⟦값:초록-6⟧', now: sum('결제 완료'), sub: '{n}건', vals: { n: cnt('결제 완료') } },
+        { t: '환불', u: '원', ink: '⟦값:빨강-7⟧', now: sum('환불'), sub: '{n}건', subZero: '환불 없음', vals: { n: cnt('환불') } },
         { t: '취소', u: '건', now: cnt('취소'), sub: '금액 {a}원', subZero: '취소 없음', vals: { a: sum('취소') } },
         { t: '순 입금', u: '원', now: { op: 'add', a: sum('결제 완료'), b: sum('환불') }, sub: '결제 완료 − 환불' }], cards: [] }; }

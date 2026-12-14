@@ -1,0 +1,84 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>학교 학사일정 시험 성적 흐름</title><style>
+:root{--bg:#F6F7F9;--ink:#1F2328;--mute:#6B7280;--line:#E3E6EA;--acc:#2F4FA8;--soft:#E6EAF5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.w{max-width:1100px;margin:0 auto;padding:20px 16px}h1{font-size:20px;margin:0}.lead{color:var(--mute);margin:4px 0 14px}
+.chip{display:inline-block;font-size:12px;padding:1px 7px;border-radius:4px;white-space:nowrap}.new{background:#FBEFC6;color:#7A5A10}.ok{background:#DDF1E3;color:#1E6B3A}.done{background:#E1EAFB;color:#2349A3}.wr{background:#FADEC9;color:#8A4A0B}.end{background:#F8D7D5;color:#9B2C24}.off{background:#ECEEF1;color:#5B616B}.tag{background:#EBE3F7;color:#5B3A99}
+.tl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.s{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}.s b{display:block;font-size:13px}.s small{color:var(--mute);font-size:12px;display:block}
+.grid{display:grid;grid-template-columns:1fr 1.2fr;gap:14px;margin-top:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}.card h3{margin:0 0 2px;font-size:15px}.card .sub{color:var(--mute);font-size:12px;margin-bottom:10px}
+.bar{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap}.date{font-size:15px;font-weight:600;margin-right:auto}
+.tb{font:inherit;font-size:12px;padding:3px 9px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer}.tb.on{border-color:var(--acc);color:var(--acc)}
+.st{display:flex;align-items:center;gap:8px;padding:6px 8px;font-size:13px;border-top:1px solid var(--line)}.st .nm{flex:1}
+.f{display:grid;grid-template-columns:90px 1fr;gap:8px;align-items:center;margin-bottom:8px;font-size:13px}.f span{color:var(--mute)}
+.in{border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:#fff}
+.opt{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin-bottom:6px;font-size:13px;cursor:pointer}.opt.on{border-color:var(--acc);background:var(--soft)}.opt small{color:var(--mute);margin-left:auto}
+.pv{background:#F7F8FA;border-radius:6px;padding:8px;font-size:12px;margin-top:6px}
+.warn{background:#FADEC9;color:#8A4A0B;border-radius:6px;padding:6px 8px;font-size:12px;margin-top:6px}
+.btn{font:inherit;font-size:13px;padding:5px 12px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+.steps{display:flex;gap:6px;margin-bottom:10px}.steps span{flex:1;text-align:center;font-size:12px;padding:3px;border-radius:6px;background:#ECEEF1;color:var(--mute)}.steps span.on{background:var(--soft);color:var(--acc);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-top:1px solid var(--line);padding:5px 6px;text-align:left}th{color:var(--mute);font-weight:500;font-size:12px}
+td input{width:62px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:5px;padding:2px 5px}td select{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:5px;padding:2px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#C4C9D0}.dot.s1{background:#2E9E5B}
+.note{font-size:12px;color:var(--mute);background:#fff;border:1px dashed var(--line);border-radius:8px;padding:8px 10px;margin-top:10px}
+.g1{background:#DDF1E3}.g2{background:#EAF3D8}.g3{background:#FBEFC6}.g4{background:#FADEC9}.g5{background:#F8D7D5}
+@media(max-width:780px){.tl{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style></head><body><div class="hb-band" style="font:13px/1.4 -apple-system,'Malgun Gothic',sans-serif;padding:8px 14px;background:#E6EAF5;border-bottom:1px solid #C9D1EA"><a href="../../#draft:P-261213-flow13-school-grades" target="_top" style="color:#2F4FA8;text-decoration:none;font-weight:700">← 부품 페이지 · 시안</a></div><script>if(window.parent!==window)document.querySelector(".hb-band").style.display="none"</script><div class="w">
+<h1>흐름 13 · 학교·학사일정·시험 성적</h1><p class="lead">학교 등록 → 학사일정 가져오기 → 학생 학교 연결 → 시험 범위 → 성적 입력 → 학생 보조창. 눌러 보세요. 예시 데이터.</p>
+<div class="tl">
+ <div class="s"><b>① 학교 등록</b><small>나이스 찾기 3단 창</small><span class="chip ok">사용 중</span></div>
+ <div class="s"><b>② 학사일정</b><small>버튼, 기간 고름</small><span class="chip off">안 함</span> <span class="chip new">작업 중</span> <span class="chip done">완료</span> <span class="chip wr">오류</span></div>
+ <div class="s"><b>③ 학생 연결</b><small>학교 선택칸</small><span class="chip tag">학교 연결 안 됨</span></div>
+ <div class="s"><b>④ 시험·범위</b><small>저절로 보임(계산)</small><span class="chip new">예정</span></div>
+ <div class="s"><b>⑤ 성적 입력</b><small>격자, 점수 쓰면 저장</small><span class="chip wr">입력 대기</span></div>
+ <div class="s"><b>⑥ 입력 완료</b><small>학생 보조창 성적 탭</small><span class="chip done">입력 완료</span></div>
+</div>
+<div class="note">옆길: 시험 줄 휴지통 <span class="chip end">휴지통</span>(성적은 남음) · 학교 <span class="chip off">사용 중지</span> · 꼬리표 <span class="chip tag">지필</span> <span class="chip tag">나이스</span> <span class="chip tag">학부모 공개</span>는 상태가 아님.</div>
+<div class="grid">
+ <div class="card"><h3>학교 등록 — 찾아 추가하기</h3><div class="sub">흐름 07 교재 추가와 같은 3단 창 · 칩을 눌러 단계 이동</div>
+  <div class="steps" id="stp"><span class="on">① 찾기</span><span>② 확인</span><span>③ 등록</span></div>
+  <div id="p1"><div class="f"><span>학교 이름</span><div class="in">예시중</div></div>
+   <div class="opt on" data-n="1"><b>예시중학교</b><small>중 · 예시시 · <span class="chip off">등록 전</span></small></div>
+   <div class="opt" data-n="2"><b>예시2중학교</b><small>중 · 예시시 · <span class="chip ok">등록됨</span></small></div>
+   <div class="note" style="margin-top:6px">찾는 학교가 없으면 <u>직접 적기</u>(코드 없음 → 학사일정은 손으로)</div></div>
+  <div id="p2" hidden><div class="f"><span>이름·구분</span><div class="in">예시중학교 · 중</div></div><div class="f"><span>코드·주소</span><div class="in">결과에서 채움(손으로 안 적음)</div></div>
+   <div class="f"><span>학사일정</span><div class="in">☑ 같이 가져오기 · 2026학년도 전부</div></div></div>
+  <div id="p3" hidden><div class="pv">이 일이 일으키는 것 — 학교 1곳 · 학사일정 약 9줄(시험 2 · 방학 2 · 행사 5)</div>
+   <div class="warn">가져오기가 실패해도 학교 등록은 남고 학교 줄에 <b>오류</b> + <b>다시 가져오기</b>가 생겨요.</div></div>
+  <div style="text-align:right;margin-top:10px"><button class="btn" id="nx">다음</button></div>
+ </div>
+ <div class="card"><h3>시험성적 › 지필고사 · 2026 2학기 기말고사 (예시중학교 중2 수학)</h3><div class="sub">시험 줄은 학사일정에서 저절로 · 범위 → 응시 학생 입력 격자</div>
+  <div class="bar"><span class="date">12/9 시험일 <span class="chip wr">입력 대기</span></span><button class="tb on">빈 줄만</button></div>
+  <div class="f"><span>범위</span><div class="in">중등수학 2-2 · 1~3단원 <span class="chip tag">이 학교 교과서</span> · 프린트 1~2회 · <u>+ 범위</u></div></div>
+  <table id="gr"><tr><th></th><th>학생</th><th>점수</th><th>등수</th><th>응시</th><th>등급</th></tr>
+   <tr><td><i class="dot"></i></td><td>학생 가</td><td><input data-s></td><td><input></td><td><input></td><td><select><option>-</option><option>1등급</option><option>2등급</option><option>3등급</option><option>4등급</option><option>5등급</option></select></td></tr>
+   <tr><td><i class="dot"></i></td><td>학생 나</td><td><input data-s></td><td><input></td><td><input></td><td><select><option>-</option><option>1등급</option><option>2등급</option><option>3등급</option><option>4등급</option><option>5등급</option></select></td></tr>
+   <tr><td><i class="dot s1"></i></td><td>학생 다</td><td><input data-s value="88"></td><td><input value="12"></td><td><input value="240"></td><td><select><option>2등급</option></select></td></tr>
+  </table>
+  <div class="pv" id="pv">입력 1 / 3명 · 점수를 쓰면 그 줄이 저장돼요(저장 점 <i class="dot s1"></i>) · 백분률은 등수÷응시인원으로 계산(5.0)</div>
+ </div>
+</div>
+<div class="grid">
+ <div class="card"><h3>학교 › 학교 (현황)</h3><div class="sub">탭 = 사용 중 · 사용 중지 · 학교급은 칩 필터</div>
+  <div class="st"><span class="chip ok">사용 중</span><span class="nm">예시중학교 <span class="chip tag">중</span> <span class="chip tag">나이스</span></span><span class="chip done">완료</span></div>
+  <div class="st"><span class="chip ok">사용 중</span><span class="nm">예시2중학교 <span class="chip tag">중</span> <span class="chip tag">직접</span></span><span class="chip off">안 함</span></div>
+  <div class="st"><span class="chip ok">사용 중</span><span class="nm">예시고등학교 <span class="chip tag">고</span></span><span class="chip wr">오류</span><button class="tb">다시 가져오기</button></div>
+  <div class="st"><span class="chip off">사용 중지</span><span class="nm">예시초등학교</span></div>
+  <div class="st"><span class="nm">학생 라 · <span class="chip tag">학교 연결 안 됨</span></span><button class="tb">학교 고르기</button></div>
+ </div>
+ <div class="card"><h3>학생 보조창 › 성적(읽기)</h3><div class="sub">원본은 시험성적 한 곳 · 고치기는 격자에서</div>
+  <table><tr><th>시험</th><th>교과</th><th>점수</th><th>등급</th><th>그때</th></tr>
+   <tr><td>2026 2학기 기말</td><td>수학</td><td>88</td><td class="g2">2등급</td><td>중2 · 예시중</td></tr>
+   <tr><td>2026 2학기 중간</td><td>수학</td><td>79</td><td class="g3">3등급</td><td>중2 · 예시중</td></tr>
+   <tr><td>2026 1학기 기말</td><td>수학</td><td>94</td><td class="g1">1등급</td><td>중2 · 예시중</td></tr></table>
+  <div class="note">학습보고서 자동 값에는 넣지 않음(서버 근거 없음) — 보고서 한마디를 쓸 때 이 탭을 옆에서 봄.</div>
+ </div>
+</div>
+<div class="note">학부모에게 보내는 단추 없음. 시험 메모·성적은 학부모에게 보이지 않음. 학사일정 <span class="chip tag">학부모 공개</span>는 발송이 아니라 보이게 하는 표시(원장·실장이 줄마다 켬, 기본 꺼짐).</div>
+<script>
+let n=1;const P=['p1','p2','p3'],st=document.querySelectorAll('#stp span');
+function show(){P.forEach((p,i)=>document.getElementById(p).hidden=i!==n-1);st.forEach((s,i)=>s.classList.toggle('on',i===n-1));document.getElementById('nx').textContent=n===3?'등록':'다음'}
+document.getElementById('nx').onclick=()=>{n=n===3?1:n+1;show()};st.forEach((s,i)=>s.onclick=()=>{n=i+1;show()});
+document.querySelectorAll('#p1 .opt').forEach(o=>o.onclick=()=>{document.querySelectorAll('#p1 .opt').forEach(x=>x.classList.remove('on'));o.classList.add('on')});
+document.querySelectorAll('[data-s]').forEach(i=>i.oninput=()=>{i.closest('tr').querySelector('.dot').classList.toggle('s1',i.value!=='');const c=document.querySelectorAll('#gr .dot.s1').length;document.getElementById('pv').firstChild.textContent='입력 '+c+' / 3명 · '});
+</script>
+</div></body></html>

@@ -42,7 +42,7 @@
     const sOf = (r) => { const t = AT(r, G.s); return t === '' || t == null ? EMP : String(t); };
     const yOk = (r) => { const t = AT(r, G.y); return t !== '' && t != null && t !== '숨김'; };   /* 숨김 · 빈 값은 합계 · 평균에서 빠짐 */
     if (VW.gk === 'kpi' && !CD.fix && !CD.custom && !CD.csrc && this.chKpiOn()) {   /* 요약 · 숫자 카드(대표 261213): 같은 줄 묶음의 개수 + 숫자 칸마다 합계(퍼센트 칸은 평균) — 현황 숫자 카드(card-num)와 같은 모양 */
-      const K = G.K, mk = (id, t, v, u, d) => Object.assign({ id: cid + '-' + id, cs: '', numOn: true, numOff: false, nT: t, nV: v, nU: u, nD: d || '', nDc: '#6B6962', nInk: '#1F1E1B', nCur: 'default', nPick: () => {}, nGear: false, nOpen: false, chGearOn: false, chPop: false, chIsCol: false, chIsH: false, chIsP: false, chNone: false }, this.numFit(v, u, false));
+      const K = G.K, mk = (id, t, v, u, d) => Object.assign(this.numFace(cid + '-' + id, '', this.numCalc({ t, u, now: () => v, sub: d || '' }, null, { id: cid + '-' + id }, {}, { unit: u }), false), { chGearOn: false, chPop: false, chIsCol: false, chIsH: false, chIsP: false, chNone: false });
       const L = [mk('n', P.noun + ' 수', fmtN(rows.length), unit, (ctx && ctx.tabL) || '')];
       K.ys.forEach((n, i) => { const M = rows.filter((r) => { const t = AT(r, n); return t !== '' && t != null && t !== '숨김'; }), sm = M.reduce((a, r) => a + NV(r, n), 0), rt = K.ratio(n); L.push(mk('y' + i, n + (rt ? ' 평균' : ' 합계'), fmtN(rt ? (M.length ? sm / M.length : 0) : sm), rt ? '%' : '', M.length + unit + ' 기준')); });
       return Object.assign(out, { _kpi: L, chNone: false });
@@ -225,7 +225,7 @@
   ckBulk(C0) { const C = C0 || this.ckSpec() || {}, ST = C.states || []; if (C.bulk === false) return null; if (C.bulk) return C.bulk; return ST[0] ? { label: '모두 ' + ST[0].v, to: ST[0].v } : null; }   /* 일괄 = 명세 bulk{label, to} · 없으면 첫 상태(목표 — 출결 출석 · 할 일 완료) · false면 없음(수납처럼 위험한 화면) */
   ckRo(r, cn) { const P = this.SPEC(), C = P.check && (cn ? cn === P.check.col : this.ckPick() === P.check.col) ? P.check : { col: cn || this.ckPick() }, col = (P.cols || []).concat(P.xcols || []).find((c) => c.name === C.col) || {}; if (this.editNo()) return this.editNo(); if (!col.key) return '자동 계산 칸이라 여기서 수정하지 않습니다'; const w = C.can ? C.can(r) : true; return w === true || w == null || w === '' ? '' : (typeof w === 'string' ? w : '읽기 전용'); }   /* 수정할 수 없는 줄 = 칩만(R4 · 서버 권한 '수정 불가 · 일부') */
   fdCmVals(r, k, tr) {
-    const S = this.state, room = r.name || '', A0 = (S.added || {})[room] || [], acc = '#2F4FA8';
+    const S = this.state, room = r.name || '', A0 = (S.added || {})[room] || [], acc = this.accRes('⟦값:강조⟧');
     const AV = this.avPal(), hs = (s) => { let h = 0; String(s || '').split('').forEach((c) => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return h; };
     const nm = (m) => (m.me || m.who === '나' ? this.meName() : m.who || ''), open = S.fdCm === k, stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
     const ok = (m) => m && !m.sys && !m.failed, all = A0.filter(ok), roots = A0.map((m, i) => ({ m, i })).filter((x) => ok(x.m) && x.m.re == null);
@@ -334,7 +334,7 @@
       fdWOn: wShow, fdWOff: false, fdEngage: () => { if (!this.state.fdW) this.setState({ fdW: true }); }, fdOpen: open, fdOpenKey: (e) => { if (e && (e.key === 'Enter' || e.key === ' ')) { if (e.preventDefault) e.preventDefault(); open(); } }, fdClose: close, fdPost: post, fdHintOn: !S.fdHas, fdBodyIn: (e) => { const h = e && e.currentTarget, ed = h && h.shadowRoot && h.shadowRoot.querySelector('.ed'), has = !!(ed && ed.textContent.trim()); if (has !== !!this.state.fdHas) this.setState({ fdHas: has }); }, fdNoPost: !String(S.fdTi || '').trim(), fdPostTip: String(S.fdTi || '').trim() ? '게시 (Ctrl+Enter)' : '제목을 쓰면 게시할 수 있습니다',
       fdTi: S.fdTi || '', fdTiIn: (e) => this.setState({ fdTi: (e && e.target && e.target.value) || '' }),
       fdTiKey: (e) => { const k = e && e.key; if (k === 'Enter' && (e.ctrlKey || e.metaKey)) { if (e.preventDefault) e.preventDefault(); post(); return; } if (k === 'Enter' && !e.isComposing) { if (e.preventDefault) e.preventDefault(); toBody(); return; } if (k === 'Escape' && empty()) close(); },
-      fdSts: TS.map((t) => { const on = t.status === st; return { label: t.label || t.status, on: on ? 'true' : 'false', bg: on ? '#E8EDF8' : '#F1F0ED', ink: on ? '#2F4FA8' : '#6B6962', wt: on ? 700 : 500, pick: () => this.setState({ fdSt: t.status }) }; }),
+      fdSts: TS.map((t) => { const on = t.status === st; return { label: t.label || t.status, on: on ? 'true' : 'false', bg: on ? '⟦값:강조-연한바탕⟧' : '#F1F0ED', ink: on ? '⟦값:강조⟧' : '#6B6962', wt: on ? 700 : 500, pick: () => this.setState({ fdSt: t.status }) }; }),
       fdDocV: wShow && this._fdJson ? this._fdJson : '[]',   /* 쓰는 중 다시 그려도 같은 값을 돌려줘 글 · 커서 유지 */
       fdDocIn: (e) => { const B = e && e.detail && e.detail.value; if (!B || !HD) return; this._fdJson = JSON.stringify(B); this._fdMd = HD.toMd(B); const has = !!this._fdMd.trim(); if (has !== !!this.state.fdHas) this.setState({ fdHas: has }); },
       fdKey: (e) => { const k = e && e.key; if (k === 'Enter' && (e.ctrlKey || e.metaKey)) { if (e.preventDefault) e.preventDefault(); post(); return; }

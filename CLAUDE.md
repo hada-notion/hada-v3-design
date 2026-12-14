@@ -7,10 +7,10 @@
 - 로컬 `cal-std`는 main에 합칠 때까지만 로컬 세션의 임시 기준이다(로컬 총괄이 main에 합친 뒤 없앰). `preview-*`는 대표 눈 확인이 필요할 때만 잠깐 만들고 합치면 지운다.
 - 데이터만 다르고 코드는 같다: 주소 `?srv=0` = 예시 데이터(체험), `?srv=1` = 서버 데이터.
 - 판 하나 = 커밋 하나. 메시지 첫 줄은 무엇을 했는지(한국어).
-- 생성물(`docs/app/*.html`, `project/*.dc.html`)은 `node tools/rebuild.cjs`로 다시 만든 것만 넣는다. 손으로 고치지 않는다.
+- 작업 가지는 원본만 커밋한다. 생성물(`docs/app/*.html`, `project/*.dc.html`, `docs/parts` 산출물)은 `git add`하지 않고, 배포가 묶음 병합 뒤 `node tools/rebuild.cjs`로 한 번 만들어 커밋한다. 생성물은 손으로 고치지 않는다(대표 261213).
 
 ## 검사
-- 커밋 전에 `node tools/rebuild.cjs --check`가 "모두 맞음"이어야 한다.
+- 커밋 전에 로컬에서 `node tools/rebuild.cjs`를 한 번 돌린 뒤 `--check`가 "모두 맞음"인지 확인한다(생성물은 확인만, 커밋은 안 함).
 - 화면을 바꿨으면 그 화면만 `node tools/regress.cjs --only <화면>`으로 돌린다.
 - 전체 regress는 약 17분 걸린다. 꼭 필요할 때만, 백그라운드로 돌린다.
 

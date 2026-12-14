@@ -254,5 +254,24 @@ const c10 = card("10", "월 선택기 (hada-month) — 달만 고르는 칸", "�
     "화면 아래가 모자라면 위로 뒤집히고, 옆이 잘리면 안쪽으로 밀어 넣음(날짜 입력창과 같음). 이벤트 month-change · month-done(enter · cancel · blur).",
   ]), true);
 
-L.fs.writeFileSync(process.argv[2], page("C-P19 · 날짜 고르기 팝오버", "C-P19 · 날짜 고르기 팝오버 — 한 날짜 · 연도/월 · 기간 · 날짜 이동", "날짜를 받는 모든 칸과 화면 머리 날짜 이동이 함께 쓰는 공용 팝오버(C-P14 06 생년월일 달력에서 뗌). 날짜 칸 색 규칙은 CalParts, 입력칸은 C-P04a, 선은 C-P17, 팝오버 층 z-index 100. 예시 데이터만 사용(기준일 2026.12.08).", [c01, c02, c03, c04, c09, c10, c05, c06, c07, c08].join("\n"), process.argv[3] || 3200));
+const T = require("./sheet-tail.cjs");
+const tl = T.tail({ id: "C-P19", no: ["11", "12"], title: "<hada-range> · <hada-month> 속성 · 값 · 사건",
+  sources: ["tools/range/hada-range.js — 날짜 · 시각 · 기간 입력창 <hada-range>(날짜 팝오버 포함)", "tools/range/hada-month.js — 월 선택기 <hada-month>", "tools/menus/parts/field-lib.js — 입력칸 블록(앱 칸에 꽂는 쪽)"],
+  check: [{ file: "tools/range/hada-range.js" }, { file: "tools/range/hada-month.js" }],
+  note: "01~08 그림은 팝오버 모양 설명이고 받는 값은 09 · 10의 두 웹 부품이 정함. 값 이름 · 속성은 위 두 파일 머리 설명 그대로.",
+  vals: [
+    ["value (hada-range)", "묶음 · 글", "{ s:\"2026-12-12\", ts:\"09:00\", e:\"2026-12-13\", te:\"\" }", "s 시작 날짜 · ts 시작 시각 · e 종료 날짜 · te 종료 시각. 날짜 YYYY-MM-DD · 시각 HH:mm(5분 단위로 맞춤), 없으면 ''. 객체나 JSON 글로 읽고 씀"],
+    ["labels", "글", "\"시작,종료\"", "윗줄 · 아랫줄 이름(쉼표로 잇기)"],
+    ["single", "속성", "single", "한 줄 — 시작 값 하나만(생년월일 · 결제일처럼 짝이 필요 없는 날짜)"],
+    ["notime", "속성", "notime", "시각 칸 없음(수강 기간 · 휴원 기간). notime=\"0\"이면 켜지 않음"],
+    ["nolabel · boxed", "속성", "nolabel boxed", "줄 이름 없음 · 늘 입력 모드 틀(표 칸 편집기 · 보조창 속성 줄 · 새 줄 폼에서 칸 안에 꼭 맞게)"],
+    ["autofocus · readonly", "속성", "autofocus", "열릴 때 날짜 칸에 커서 + 보드 열림 · 보기만"],
+    ["range-change", "사건", "e.detail.value", "값이 바뀔 때마다. 같은 값이 doc-change 사건으로도 나감"],
+    ["range-done", "사건", "e.detail.kind · part", "kind = enter(입력 완료) | cancel(Esc로 나감) | blur(밖을 누름), part = 끝낸 칸"],
+    ["value (hada-month)", "글", "\"2026-12\"", "YYYY-MM, 빈 값 = ''. el.value로 읽고 씀. 일은 없음"],
+    ["placeholder · autofocus · boxed · readonly", "속성", "placeholder", "hada-month 속성: 비었을 때 안내 글 · 커서 + 보드 열림 · 칸 틀에 맞춤 · 보기만"],
+    ["month-change · month-done", "사건", "e.detail.value", "값이 바뀔 때 · 끝났을 때(detail.kind = enter | cancel | blur)"],
+  ] });
+
+L.fs.writeFileSync(process.argv[2], page("C-P19 · 날짜 고르기 팝오버", "C-P19 · 날짜 고르기 팝오버 — 한 날짜 · 연도/월 · 기간 · 날짜 이동", "날짜를 받는 모든 칸과 화면 머리 날짜 이동이 함께 쓰는 공용 팝오버(C-P14 06 생년월일 달력에서 뗌). 날짜 칸 색 규칙은 CalParts, 입력칸은 C-P04a, 선은 C-P17, 팝오버 층 z-index 100. 예시 데이터만 사용(기준일 2026.12.08).", [c01, c02, c03, c04, c09, c10, c05, c06, c07, c08, tl].join("\n"), process.argv[3] || 3200));
 console.log("ok");

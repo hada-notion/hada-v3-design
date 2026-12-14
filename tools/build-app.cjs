@@ -70,8 +70,9 @@ const LOC = ["stab", "tab", "dtab", "sTab", "mTab", "per", "pm", "view", "a", "d
 const SYNC =["wide", "suser", "side", "chat", "chatAuto", "ctab", "openId", "added", "draft", "cs", "rres", "rexp", "resolved"];
 fs.mkdirSync(DOCS + "app", { recursive: true });
 // 움직임 층(팝오버·서랍·목록·눌림·화면 바꿈 등) — 원본 tools/motion.js, 화면마다·입구에 같이 넣음
-const ROLE_JS = "<script>" + fs.readFileSync(path.join(__dirname, "role.js"), "utf8") + "</script>";   // 역할 글은 화면 글보다 먼저 실림(첫 그림에 hadaRole 있게 · role.js는 두 번 실려도 무해 — 이미 있으면 바로 끝)
-const MOTION = ROLE_JS + "<script>" + fs.readFileSync(path.join(__dirname, "branch.js"), "utf8") + "</script><script>" + fs.readFileSync(path.join(__dirname, "page-route.js"), "utf8") + "</script><script>" + fs.readFileSync(path.join(__dirname, "motion.js"), "utf8") + "</script>";   // 역할 한 곳(tools/role.js)도 같은 길로 화면마다 · 입구에
+const ROLE_JS = "<script>" + fs.readFileSync(path.join(__dirname, "role.js"), "utf8") + "</script>";   // 역할 글은 화면 글보다 먼저 실림(첫 그림에 hadaRole 있게). 화면은 ROLE_JS + child + MOTION_REST, 입구는 MOTION(= ROLE_JS + MOTION_REST) — 한 화면에 role.js 한 번
+const MOTION_REST = "<script>" + fs.readFileSync(path.join(__dirname, "branch.js"), "utf8") + "</script><script>" + fs.readFileSync(path.join(__dirname, "parts", "values", "skin-lib.js"), "utf8") + "</script><script>" + fs.readFileSync(path.join(__dirname, "page-route.js"), "utf8") + "</script><script>" + fs.readFileSync(path.join(__dirname, "motion.js"), "utf8") + "</script>";
+const MOTION = ROLE_JS + MOTION_REST;   // 역할 한 곳(tools/role.js)도 같은 길로 화면마다 · 입구에
 let helm = "";
 // 앱 덧붙임(화면 원본에 없고 frameInit 앞에 넣는 메서드 — 학생 = 기록 저장 · 서버 줄 · 출결 줄): 한 곳 tools/app-inject.cjs(화면 파일 이름이 열쇠), slots-check도 같은 것을 넣고 돌림
 const APPINJ = require("./app-inject.cjs");
@@ -170,13 +171,13 @@ if(sv&&sv.v===3&&sv.s){ const r0=sv.s.rs, s0=sv.s.ss; if(r0===5){ if(s0===0){ de
 if(sv&&sv.v===4&&sv.s){ const r1=sv.s.rs, s1=sv.s.ss; if(r1===11){ if(s1===8){ sv.s.rs=11; sv.s.ss=0; } else sv.s.rs=12; } delete sv.s.cfgT; sv.v=5; }   /* 메뉴 6판(261211): 메뉴얼 = 상위 메뉴 11(설정 › 메뉴얼 11,8 → 11,0) · 설정 = 12(11,x → 12,x) — 메뉴얼 먼저, 나머지 설정 */
 if(sv&&sv.v===5&&sv.s){ const r2=sv.s.rs; if(r2===11){ sv.s.rs=11; sv.s.ss=9; } else if(r2===12) sv.s.rs=11; delete sv.s.cfgT; sv.v=6; }   /* 메뉴 7판(261213): 메뉴얼 큰 메뉴 폐지 → 설정 맨 끝 칸(11,9)으로 · 설정 = 11(12,x → 11,x) — 메뉴얼(옛 11) 먼저 */
 if(sv&&sv.v===VER&&sv.s){ TRANS.forEach(k=>delete sv.s[k]); if(typeof comp.oldFix==='function') sv.s=comp.oldFix(sv.s);   /* 옛 저장값(줄 · 칩 선택 · 필터 · 탭) → 새 값, 표 = val-lib OLDV */ if(SHARED){ delete sv.s.rs; delete sv.s.ss; } if(sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.filter(x=>String(x.name||'').trim()); if(ID==='letterstd'&&sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.map(x=>('c5' in x&&['안내','일정','행사'].indexOf(x.c1)>=0)?{nid:x.nid,name:x.name,status:x.status,c0:x.c0,c1:x.c2,c2:x.c3,c3:x.c4,c4:x.c5}:x); Object.assign(comp.state, sv.s); } }catch(e){}
-/* 등록 저장은 하나(대표 261208): 클래스 > 수강학생(enr)의 lx = 브라우저 저장 hada-v3-enr — 등록 화면이 쓰고, 학생 표가 읽음 */
-const EKEY='hada-v3-enr'; let lastEnr=null; let curSt='', ownLx=null;
-try{ if(ID==='enr'){ const t=localStorage.getItem(EKEY); if(t){ const o=JSON.parse(t); if(o&&o.lx){ comp.state.lx=o.lx; lastEnr=t; } } } }catch(e){}
+/* 등록 저장은 하나(대표 261208): 수강 저장 hada-v3-enr = 클래스 › 수강학생(enrstd)이 쓰고(메뉴 enr-extra.js enrFlush가 lx.bx 꼴로), 학생 표 · 출결 · 수강료가 읽음.
+   껍데기는 다른 탭에서 바뀌면 읽는 화면을 다시 그리게만 함 — 수강학생 화면 lx를 이 저장으로 덮거나 쓰지 않음(꼴이 달라 줄이 사라짐, 261213 enr-id-fix에서 확인) */
+const EKEY='hada-v3-enr'; let curSt='', ownLx=null;
 window.hadaGo=(id,rs,ss,sync,open)=>send({go:id, rs, ss, sync:sync||{}, open});
 /* 설정 > 휴지통에서 되살리면 그 화면 저장(lx.del)이 바뀜 — 열려 있는 화면도 바로 다시 읽음(대표 261208 휴지통) */
 window.addEventListener('storage',e=>{ if(curSt&&e.key==='hada-v3-screen-'+curSt&&e.newValue){ try{ const o=JSON.parse(e.newValue); const lx=o&&o.s&&o.s.lx; if(lx&&JSON.stringify(lx)!==JSON.stringify(comp.state.lx||{})) oSet({lx}); }catch(x){} return; } if(curSt||e.key!==SKEY||!e.newValue) return; try{ const o=JSON.parse(e.newValue); const lx=o&&o.s&&o.s.lx; if(lx&&JSON.stringify(lx)!==JSON.stringify(comp.state.lx||{})) comp.setState({lx}); }catch(x){} });
-window.addEventListener('storage',e=>{ if(e.key==='hada-v3-cls'&&ID==='stu'){ comp.setState({enrV:Date.now()}); return; } if(e.key!==EKEY) return; if(ID==='enr'){ try{ lastEnr=e.newValue; const o=JSON.parse(e.newValue||'{}')||{}; comp.setState({lx:o.lx||{}}); }catch(x){} } else if(ID==='stu'||ID==='att'||ID==='fee') comp.setState({enrV:Date.now()}); });   /* 학생 표 · 출결 명단(시간표) · 수강료(등록 금액)도 다시 그림 */
+window.addEventListener('storage',e=>{ if(e.key==='hada-v3-cls'&&ID==='stu'){ comp.setState({enrV:Date.now()}); return; } if(e.key!==EKEY) return; if(ID==='stu'||ID==='att'||ID==='fee') comp.setState({enrV:Date.now()}); });   /* 학생 표 · 출결 명단(시간표) · 수강료(등록 금액)도 다시 그림 */
 let active=false, lastKey=null, lastAt=null, atT=null, atMsg=null;
 /* 뒤로가기 한 단계씩: 한 번 누름에 여러 번 그려져도 120ms 안의 것은 한 칸으로 묶어 틀에 알림 */
 const sendAt=()=>{ clearTimeout(atT); atT=null; if(atMsg){ const m=atMsg; atMsg=null; send(m); } };
@@ -229,7 +230,7 @@ const navCnt=()=>{ const st=comp.state, k=st.rs+','+st.ss, nv=NAV[k]; if(!active
   else if(nv.miss){ const b=[...document.querySelectorAll('button')].find(x=>/놓친/.test(x.textContent)); if(b){ const m=b.textContent.match(/(\\d+)/); n=m?+m[1]:0; } }
   if(n==null||lastNav===k+'='+n) return; lastNav=k+'='+n; try{ const m=JSON.parse(localStorage.getItem('hada-v3-nav')||'{}')||{}; if(m[k]!==n){ m[k]=n; localStorage.setItem('hada-v3-nav', JSON.stringify(m)); } }catch(e){} };
 const oDraw=draw; draw=function(){ oDraw(); mark(); fitChat(); fitAll(); setTimeout(navCnt,0); if(chk){ const c=chk; chk=null; setTimeout(()=>runChk(c),30); } };
-let svT=null; const persist=()=>{ if(ID==='enr'){ try{ const t=JSON.stringify({lx:comp.state.lx||{}}); if(t!==lastEnr){ lastEnr=t; localStorage.setItem(EKEY,t); } }catch(e){} } clearTimeout(svT); svT=setTimeout(()=>{ try{ const o={}; Object.keys(comp.state).forEach(k=>{ if(SHARED&&(k==='rs'||k==='ss')) return; if(!TRANS.includes(k)) o[k]=(k==='lx'&&curSt)?ownLx:comp.state[k]; }); localStorage.setItem(SKEY, JSON.stringify({v:VER,s:o})); }catch(e){} },300); };
+let svT=null; const persist=()=>{ clearTimeout(svT); svT=setTimeout(()=>{ try{ const o={}; Object.keys(comp.state).forEach(k=>{ if(SHARED&&(k==='rs'||k==='ss')) return; if(!TRANS.includes(k)) o[k]=(k==='lx'&&curSt)?ownLx:comp.state[k]; }); localStorage.setItem(SKEY, JSON.stringify({v:VER,s:o})); }catch(e){} },300); };
 /* 탭별 원본 저장 열쇠(대표 261212 기준정보): 탭 선언 store:'<화면 id>' = 그 탭에 있는 동안 lx(줄 추가·고침·삭제)를 그 화면의 저장(hada-v3-screen-<id>.s.lx)에서 읽고 거기에 씀. 이 화면 자기 저장에는 자기 lx(ownLx)만 남김 */
 const oSet=comp.setState.bind(comp); const kOf=(id)=>'hada-v3-screen-'+id;
 const stOf=()=>{ try{ const t=typeof comp.tabOf==='function'?comp.tabOf(comp.state.stab||0):null; return (t&&t.store)||''; }catch(e){ return ''; } };
@@ -243,7 +244,7 @@ document.addEventListener('click',e=>{ const m=e.target.closest('[role="menuitem
 const RKEY='hada-v3-role', MAN=${MAN_I}, ADM=${ADM_I};
 const isT=()=>{ try{ return window.hadaRole?hadaRole.role()==='강사':localStorage.getItem(RKEY)==='강사'; }catch(e){ return false; } };
 const o3=comp.renderVals.bind(comp); comp.renderVals=function(){ const t=isT(), st=comp.state; if(t && MAN>=0 && (st.rs??1)===MAN && (st.ss??0)===ADM) comp.state=Object.assign({}, st, {ss:0});
-  const v=o3(); Object.assign(v, { roleTogOn:true, roleOn:t?'true':'false', roleSw:t?'#2F4FA8':'#CFCCC5', roleX:t?'14':'0' }); if(t) Object.assign(v, { profRole:'강사', profRoleBg:${JSON.stringify(ROLE_BADGE["강사"].bg)}, profRoleInk:${JSON.stringify(ROLE_BADGE["강사"].ink)} });   /* 강사로 보기 = 배지도 강사(초록) — 배지 자리는 틀 {{profRole}}·{{profRoleBg}}·{{profRoleInk}} */
+  const v=o3(); Object.assign(v, { roleTogOn:true, roleOn:t?'true':'false', roleSw:t?'⟦값:강조⟧':'#CFCCC5', roleX:t?'14':'0' }); if(t) Object.assign(v, { profRole:'강사', profRoleBg:${JSON.stringify(ROLE_BADGE["강사"].bg)}, profRoleInk:${JSON.stringify(ROLE_BADGE["강사"].ink)} });   /* 강사로 보기 = 배지도 강사(초록) — 배지 자리는 틀 {{profRole}}·{{profRoleBg}}·{{profRoleInk}} */
   if(t && MAN>=0 && (comp.state.rs??1)===MAN && Array.isArray(v.subs)) v.subs=v.subs.filter(x=>x.label!=='관리자'); return v; };
 document.addEventListener('click',e=>{ if(!e.target.closest('[data-roletog]')) return; e.stopPropagation(); try{ if(window.hadaRole) hadaRole.set(isT()?'원장':'강사'); else localStorage.setItem(RKEY, isT()?'원장':'강사'); }catch(x){} draw(); },true);
 window.addEventListener('storage',e=>{ if(e.key===RKEY||e.key==='hada-v3-perm') draw(); }); window.addEventListener('hada-role',()=>draw());
@@ -269,6 +270,7 @@ window.addEventListener('message',e=>{ const d=e.data; if(!d||!d.hada||d.from) r
     { const g=${JSON.stringify(MENU)}[d.rs]; if(g&&g[0]==='시작하기'&&!(typeof d.loc==='string'&&/(^|&)stab=/.test(d.loc))) nx.stab=0; }   /* 시작하기 칸이 실제 화면으로 열릴 때: 현황·대시보드 탭은 숨겨져(대표 261212) 항상 첫 탭 — 앞 화면의 탭이 새지 않게 */
     if(typeof d.loc==='string'&&!locOk(locParse(d.loc), nx)){ send({bad:1}); return; }   /* 그려 보고 안 되면 적용하지 않음(저장값도 안 바뀜) */
     lastKey=d.rs+','+d.ss; lastAt=null; if(typeof d.loc==='string') chk=locParse(d.loc); comp.setState(nx);
+    if(d.sync&&d.sync.staffGo&&comp.staffGoTo) setTimeout(()=>comp.staffGoTo(d.sync.staffGo),30);
     if(d.sync&&d.sync.enrGo&&comp.enrGoTo) setTimeout(()=>comp.enrGoTo(d.sync.enrGo),30);  /* open = 그 줄 보조창 열기(열쇠 또는 이름) — 클래스 재원 명단 → 학생 */ if(d.open&&comp.stuData){ const D=comp.stuData(), i=D.findIndex(r=>(comp.rowKey(r)||r.name)===d.open||r.name===d.open); if(i>=0){ const st={row:i, aside:true, none:false, dtab:0, ie:null, ed:null}; if(ID==='stu'){ const PL={'재원':[2,0],'휴원':[2,0],'등록 보류':[2,0],'‹관› 재원':[2,3],'수강 예정':[1,0],'신규문의':[1,0],'퇴원':[3,0]}[comp.stuStKind?comp.stuStKind(D[i].status):D[i].status];   /* 서버 7상태(대표 261213): 재원 · 휴원 · 등록 보류 = 재원생 칩 보기, ‹관› 재원 = 재원생 '다른 관 재원' 탭, 수강 예정 = 신규문의 */ if(PL){ st.rs=3; st.ss=PL[0]; st.stab=PL[1]; } else { st.stab=3; } } if(ID==='stu'){ comp.setState({rs:st.rs!=null?st.rs:comp.state.rs, ss:st.ss!=null?st.ss:comp.state.ss, stab:st.stab}); const R2=rowsOf()||D, k=comp.rowKey(D[i])||D[i].name, i2=R2.findIndex(r=>(comp.rowKey(r)||r.name)===k); if(i2>=0) st.row=i2; }   /* 줄 순번은 옮겨 간 메뉴의 rows() 기준(rowsOf와 같은 배열) */   /* 메뉴 6판 이후: 학생 > 신규문의(1)·재원생(2)·퇴원생(3) 안의 탭 — 상태로 그 학생이 있는 메뉴 · 탭을 찾아 감 */ comp.setState(st); } }
     if(d.sync&&d.sync.cnGo&&comp.cnGoTo) setTimeout(()=>comp.cnGoTo(d.sync.cnGo),40);
     if(d.sync&&d.sync.cnNew&&comp.cnNewFor) setTimeout(()=>comp.cnNewFor(d.sync.cnNew),60); } });  /* 학생 기록 탭 '상담에서 보기' → 상담 화면 그 줄 보조창 · 기록 탭(261210 대표) */
@@ -279,7 +281,7 @@ draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
 </script>`;
   if (!html.includes("data-roletog")) console.warn("강사로 보기 스위치 없음(틀 Full.dc.html 사이드 아래 roleTogOn 자리):", id);   /* 스위치는 틀에 있음 — 앱은 roleTogOn 값만 켬(대표 261213 직접그린 23) */
   html = html.replace(/<head[^>]*>/, (m) => m + DATA_RESET + ZOOM_JS);
-  html = html.replace("</head>", css + "</head>").replace(/<\/body>\s*<\/html>\s*$/, () => ROLE_JS + child + MOTION + "</body></html>");
+  html = html.replace("</head>", css + "</head>").replace(/<\/body>\s*<\/html>\s*$/, () => ROLE_JS + child + MOTION_REST + "</body></html>");
   html = html.replace(/<title>[^<]*<\/title>/, "<title>하다 학원관리 v3 · " + id + "</title>");
   // 공용 편집기를 쓰는 화면(<hada-doc> — 학생 보조창 기록 탭 등)은 부품 글을 머리에 넣음(261209 대표 "진행시켜" — 기록 탭에 편집기)
   if (html.includes("<hada-doc")) html = html.replace("</head>", () => "<script>" + fs.readFileSync(path.join(__dirname, "editor", "hada-doc.js"), "utf8") + "</script></head>");
@@ -329,7 +331,8 @@ const gicon = fs.readFileSync(path.join(__dirname, "app", "gate-google.svg"), "u
 // 빌드 때 쓰는 입구 부품(첫 껍데기 #gate 를 같은 GP.loading 으로 찍음 — 사본 없음)
 const GPN = new Function("LOGO", "esc", "SI", GATE_PARTS + "\nreturn GP;")(logo, (s) => String(s), () => "");
 /* 입구 색 = 값 파일(tools/parts/values/values.json 색 묶음) 이름으로 — 조립 때 글자로 굽힘(로그인 전엔 학원을 모르니 학원 스킨 변수가 아니라 하다 파랑 고정, 대표 261213). 없는 이름이면 멈춤 */
-const HV = (() => { const C = require("./parts/values/values.json").색; return (n) => { if (!(n in C)) throw new Error("값 이름 없음: " + n); return C[n]; }; })();
+const HV = (() => { const J = require("./parts/values/values.json"), C = J.색, M = J.뜻 || {}; return (n) => { if (n in C) return C[n]; if (n[0] !== "_" && M[n] in C) return C[M[n]];   /* ② 뜻 이름(브랜드 등)도 받음 */
+  throw new Error("값 이름 없음: " + n); }; })();
 const css = `<style id="app-gate-css">
 html,body{height:100%;margin:0;overflow:hidden}
 #out{position:fixed;inset:0}
@@ -341,7 +344,7 @@ html,body{height:100%;margin:0;overflow:hidden}
 #gate:focus{outline:none}
 .g-tag{position:absolute;left:32px;top:28px;padding:3px 10px;border-radius:999px;background:${HV("회색-2")};font-size:12px;font-weight:500;color:${HV("회색-8")}}
 .g-split{position:absolute;inset:0;display:flex}
-.g-hero{position:relative;overflow:hidden;flex:0 0 50%;box-sizing:border-box;padding:56px 72px;display:flex;flex-direction:column;justify-content:space-between;background:${HV("파랑-7")};color:${HV("회색-1")}}
+.g-hero{position:relative;overflow:hidden;flex:0 0 50%;box-sizing:border-box;padding:56px 72px;display:flex;flex-direction:column;justify-content:space-between;background:${HV("브랜드")};color:${HV("회색-1")}}
 .g-ph{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity .7s ease}
 .g-ph.on{opacity:1}
 .g-phbtn{position:absolute;top:56px;right:72px;z-index:2;display:flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid rgba(255,255,255,0.4);border-radius:8px;background:rgba(16,28,70,0.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:${HV("회색-1")};font:inherit;font-size:13px;font-weight:500;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,0.4)}
@@ -372,7 +375,7 @@ ${TOAST_CSS}
 .g-feat b{font-size:15px;font-weight:700}
 .g-feat b+span{font-size:13px;color:rgba(255,255,255,0.75)}
 .g-fi{width:40px;height:40px;flex:none;border-radius:10px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center}
-.g-foot{font-size:12px;color:rgba(255,255,255,0.6)}
+.g-foot{font-size:12px;color:rgba(255,255,255,0.75)}
 .g-side{position:relative;flex:1;display:flex;align-items:center;justify-content:center;overflow:auto}
 .g-rlogo{display:none;color:${HV("회색-9")}}
 .g-hi{font-size:16px;color:rgba(255,255,255,0.8)}
@@ -386,7 +389,7 @@ ${TOAST_CSS}
 .g-top{position:absolute;top:0;right:20px;height:55px;display:flex;align-items:center;z-index:6}
 .g-aca{box-sizing:border-box;border:1px solid ${HV("회색-2.2")};border-radius:12px;background:${HV("회색-1")};width:100%;min-height:72px;padding:12px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;text-align:left;font-family:inherit;color:inherit}
 .g-aca:hover{background:${HV("회색-1.3")}}
-.g-aca.on{border-color:${HV("파랑-7")};background:${HV("회색-1.6")}}
+.g-aca.on{border-color:${HV("브랜드")};background:${HV("회색-1.6")}}
 .g-ini{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex:none}
 .g-col{width:380px;display:flex;flex-direction:column;align-items:center;gap:28px}
 .g-card{box-sizing:border-box;border:1px solid ${HV("회색-2.2")};border-radius:12px;background:${HV("회색-1")};width:100%;padding:24px;display:flex;flex-direction:column;gap:14px}
@@ -398,24 +401,24 @@ ${TOAST_CSS}
 .g-link:hover,.g-link:focus-visible{background:${HV("회색-2")};color:${HV("회색-9")};outline:none}
 .g-proto{align-self:center;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 10px;border-radius:999px;background:${HV("회색-2")};font-size:12px;color:${HV("회색-8")}}
 .g-sw{width:36px;height:20px;flex:none;border:0;border-radius:999px;padding:0;position:relative;cursor:pointer;background:${HV("회색-3")}}
-.g-sw[aria-checked="true"]{background:${HV("파랑-7")}}
+.g-sw[aria-checked="true"]{background:${HV("브랜드")}}
 .g-sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:${HV("회색-1")};box-shadow:0 1px 2px rgba(31,30,27,0.25);transition:transform .15s}
 .g-sw[aria-checked="true"]::after{transform:translateX(16px)}
 .g-fld{display:flex;flex-direction:column;gap:6px}
 .g-fld label,.g-fld>span{font-size:13px;font-weight:500}
 .g-in{height:40px;box-sizing:border-box;border:1px solid ${HV("회색-3")};border-radius:8px;padding:0 12px;font-size:14px;font-family:inherit;color:${HV("회색-9")};background:${HV("회색-1")};width:100%}
-.g-in:focus{outline:2px solid ${HV("파랑-7")};outline-offset:-1px;border-color:${HV("파랑-7")}}
+.g-in:focus{outline:2px solid ${HV("브랜드")};outline-offset:-1px;border-color:${HV("브랜드")}}
 .g-help{font-size:12px;color:${HV("회색-6")};line-height:1.6}
 .g-brs{display:flex;flex-wrap:wrap;gap:8px}
 .g-br{display:flex;align-items:center;height:32px;border:1px solid ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};overflow:hidden}
 .g-br input{border:0;height:30px;width:96px;padding:0 4px 0 10px;font-size:13px;font-family:inherit;background:transparent}
 .g-br input:focus{outline:none}
-.g-br:focus-within{border-color:${HV("파랑-7")}}
+.g-br:focus-within{border-color:${HV("브랜드")}}
 .g-br button{border:0;background:transparent;width:28px;height:30px;cursor:pointer;color:${HV("회색-6")};font-size:16px;font-family:inherit}
 .g-br button:hover{color:${HV("빨강-7")}}
 .g-add{height:32px;box-sizing:border-box;padding:0 10px;border:1px dashed ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};font-size:13px;font-family:inherit;color:${HV("회색-6")};cursor:pointer}
-.g-pri{height:44px;border:0;border-radius:8px;background:${HV("파랑-7")};color:${HV("회색-1")};font-size:15px;font-weight:500;font-family:inherit;cursor:pointer}
-.g-pri:hover{background:${HV("파랑-7.2")}}
+.g-pri{height:44px;border:0;border-radius:8px;background:${HV("브랜드")};color:${HV("회색-1")};font-size:15px;font-weight:500;font-family:inherit;cursor:pointer}
+.g-pri:hover{background:${HV("브랜드-진함")}}
 .g-pri[disabled]{opacity:.6;cursor:default}
 .g-ok{padding:12px 14px;border-radius:8px;background:${HV("초록-2")};color:${HV("초록-6")};font-size:13px;font-weight:500;line-height:1.7}
 .g-read{align-self:flex-start;box-sizing:border-box;width:100%;max-width:820px;padding:72px 48px 64px;display:flex;flex-direction:column;gap:14px}
@@ -431,7 +434,7 @@ ${TOAST_CSS}
 .g-note{font-size:13px;color:${HV("회색-8")};line-height:1.7}
 .g-note.g-c{font-size:12px;color:${HV("회색-6")};text-align:center;white-space:nowrap}
 .g-keep{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:${HV("회색-9")};cursor:pointer;min-height:32px}
-.g-keep input{width:16px;height:16px;margin:0;accent-color:${HV("파랑-7")};cursor:pointer;flex:none}
+.g-keep input{width:16px;height:16px;margin:0;accent-color:${HV("브랜드")};cursor:pointer;flex:none}
 .g-fbar{align-self:stretch;display:flex;align-items:center;justify-content:space-between}
 .g-grow{flex:1}
 .g-si{flex:none}
@@ -455,13 +458,13 @@ ${TOAST_CSS}
 .g-pg{display:flex;align-items:center;justify-content:center;gap:12px}
 .g-pg button{width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:${HV("회색-6")};font:inherit;font-size:18px;line-height:1;cursor:pointer}
 .g-pg button:hover{background:${HV("회색-2")}}.g-pg button[disabled]{opacity:.35;cursor:default;background:transparent}
-.g-pg button:focus-visible{outline:2px solid ${HV("파랑-7")};outline-offset:2px}
-.g-pg .g-dots i{box-shadow:none;background:${HV("회색-3")};cursor:pointer}.g-pg .g-dots i.on{background:${HV("파랑-7")}}
+.g-pg button:focus-visible{outline:2px solid ${HV("브랜드")};outline-offset:2px}
+.g-pg .g-dots i{box-shadow:none;background:${HV("회색-3")};cursor:pointer}.g-pg .g-dots i.on{background:${HV("브랜드")}}
 .g-bfind{box-sizing:border-box;width:100%;height:40px;padding:0 12px;border:1px solid ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};font:inherit;font-size:14px;color:${HV("회색-9")}}
-.g-bfind:focus{outline:none;border-color:${HV("파랑-7")}}
+.g-bfind:focus{outline:none;border-color:${HV("브랜드")}}
 .g-bnone{padding:16px 4px;font-size:13px;color:${HV("회색-6")}}
 .g-allbr{box-sizing:border-box;width:100%;height:48px;padding:0 16px;border:0;border-radius:10px;background:${HV("회색-2")};color:${HV("회색-8")};display:flex;align-items:center;gap:10px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;text-align:left}
-.g-allbr:hover{background:${HV("회색-2.2")}}.g-allbr:focus-visible{outline:2px solid ${HV("파랑-7")};outline-offset:2px}
+.g-allbr:hover{background:${HV("회색-2.2")}}.g-allbr:focus-visible{outline:2px solid ${HV("브랜드")};outline-offset:2px}
 .g-allbr .g-si{width:18px;height:18px;flex:none;color:${HV("회색-6")}}.g-allt{flex:1}.g-allm{font-size:12px;font-weight:400;color:${HV("회색-6")}}
 .g-dlg{position:fixed;inset:0;z-index:300;background:rgba(31,30,27,0.32);display:flex;align-items:center;justify-content:center}
 .g-dlgb{box-sizing:border-box;width:520px;max-width:calc(100% - 32px);background:${HV("회색-1")};border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px ${HV("회색-2.2")};padding:24px;display:flex;flex-direction:column;gap:16px;color:${HV("회색-9")}}
@@ -471,7 +474,7 @@ ${TOAST_CSS}
 .g-thn{position:absolute;left:6px;top:6px;padding:1px 6px;border-radius:4px;background:rgba(16,28,70,0.6);color:${HV("회색-1")};font-size:11px;font-weight:600}
 .g-thb{position:absolute;right:4px;bottom:4px;display:flex;gap:2px}
 .g-thb button{width:26px;height:26px;border:0;border-radius:6px;background:rgba(255,255,255,0.92);color:${HV("회색-8")};font:inherit;font-size:13px;cursor:pointer}
-.g-thb button[disabled]{opacity:.4;cursor:default}.g-thb button:focus-visible{outline:2px solid ${HV("파랑-7")}}
+.g-thb button[disabled]{opacity:.4;cursor:default}.g-thb button:focus-visible{outline:2px solid ${HV("브랜드")}}
 .g-thadd{flex:0 0 140px;height:100px;box-sizing:border-box;border:1px dashed ${HV("회색-3")};border-radius:8px;background:transparent;color:${HV("회색-6")};font:inherit;font-size:13px;cursor:pointer}
 .g-thadd:hover{background:${HV("회색-1.2")}}
 .g-dlgf{display:flex;justify-content:flex-end}
@@ -549,7 +552,7 @@ const urlOf=(st)=>{ const g=MENU[st.rs]; if(!g||!g[1][st.ss]) return location.pa
   return '#/'+[gn, sub].concat(/:c$/.test(st.k)?[CHART]:pgid!=null?(pgdt!=null?[pgid,pgdt]:[pgid]):[]).map(encodeURIComponent).join('/')+(loc?'?'+loc:''); };
 const routeOf=(hash)=>{ const s=String(hash||'').split('#').join(''), qi=s.indexOf('?'), loc=qi<0?'':s.slice(qi+1);
   const p=(qi<0?s:s.slice(0,qi)).split('/').filter(Boolean).map(x=>{ try{ return decodeURIComponent(x); }catch(e){ return x; } }); if(p.length<2||p.length>4) return null; if(p.length>=3){ const e=ENTRY_REAL(p[0],p[1]); if(e) p[0]=e; }   /* 입구(시작하기) 주소로 들어와도 원래 경로로 */
-  const AL={'설정/메뉴얼':'매뉴얼','라이브러리/과정':'프로그램','수업/수업 기록':'학습기록','클래스/수강관리':'수강학생','클래스/등록':'수강학생','보고안내/학습계획':'월별 학습계획','보고안내/학습보고서':'주간/월간 보고서','직원/근무/휴가':'휴가','운영/운영일정':'일정'}; if(p[1]!=null&&AL[p[0]+'/'+p[1]]) p[1]=AL[p[0]+'/'+p[1]]; /* 이름만 바뀐 칸의 옛 주소 */
+  const AL={'설정/메뉴얼':'매뉴얼','라이브러리/과정':'프로그램','수업/수업 기록':'학습기록','클래스/수강관리':'수강학생','클래스/등록':'수강학생','보고안내/학습계획':'월별 학습계획','보고안내/학습보고서':'주간/월간 보고서','직원/근무/휴가':'휴가','운영/일정':'운영일정','홈/캘린더':'통합일정','수업/수업':'수업일정'}; if(p[1]!=null&&AL[p[0]+'/'+p[1]]) p[1]=AL[p[0]+'/'+p[1]]; /* 이름만 바뀐 칸의 옛 주소 */
   /* 한 대상 = 경로 하나(대표 261211): 개별 페이지 · ?id= 주소가 그 대상의 지금 분류(하위 메뉴)와 다르면 canonical로 자동 이동(tools/page-route.js) */
   { const q0=loc.split('&').filter(Boolean).find(x=>x.indexOf('id=')===0), pid=p.length>=3&&p[2]!==CHART?p[2]:(q0?(()=>{ try{ return decodeURIComponent(q0.slice(3)); }catch(e){ return ''; } })():''); if(pid&&window.hadaPage){ const c=window.hadaPage.routeByMenu(p[0],p[1],pid); if(c&&c.moved) p[1]=c.sub; } }
   const rs=MENU.findIndex(g=>g[0]===p[0]); if(rs<0) return null; const ss=MENU[rs][1].indexOf(p[1]); if(ss<0) return null;
@@ -569,8 +572,9 @@ const seeRoute=(R)=>{ if(!R) return false; const g=(MENU[R.rs]||[])[0], n=((MENU
 const homeOf=()=>{ let all=false; try{ all=!!(window.hadaBranch&&hadaBranch.isAll()&&hadaBranch.list().length!==1); }catch(e){} if(all){ for(let r=0;r<MENU.length;r++){ const s=(MFLAG[r]||[]).findIndex(f=>f&&f.only==='all'); if(s>=0) return routeOf('#/'+encodeURIComponent(MENU[r][0])+'/'+encodeURIComponent(MENU[r][1][s])); } } return HOME(); };
 const guardRoute=(R,quiet)=>{ if(!R||seeRoute(R)) return R; if(!quiet) setTimeout(()=>toast('이 메뉴는 볼 수 없습니다.'),300); return homeOf(); };   // 막히면 그 역할 · 관의 첫 화면 + 알림 한 줄(관을 바꿔 숨은 것은 알림 없이)
 const goRoute=(R)=>{ NAV=true; clearTimeout(NAVT); NAVT=setTimeout(()=>{ NAV=false; },1500); const g={goto:1, rs:R.rs, ss:R.ss, sync:{}, loc:R.loc||''}; if(READY[R.id]) post(R.id,g); else PEND[R.id]=g; show(R.id); };
-{ const h0=String(location.hash||'').replace(/^#\\/?/,''), R0=h0?(routeOf(location.hash)||HOME()):null; if(R0){ cur=R0.id; PEND[R0.id]={goto:1, rs:R0.rs, ss:R0.ss, sync:{}, loc:R0.loc||''}; NAV=true; } }   // 주소로 열면 그 자리부터(아직 안 불러온 화면은 ready가 오면 발송됨)
-{ const recheck=(quiet)=>{ const R=routeOf(location.hash); if(R&&!seeRoute(R)) goRoute(guardRoute(R,quiet)); };   // role.js · branch.js는 이 글 뒤에 실림 → 다 읽힌 뒤 첫 주소 다시 판정
+{ const h0=String(location.hash||'').replace(/^#\\/?/,''), R0=h0?guardRoute(routeOf(location.hash)||HOME()):null;   /* 첫 주소도 그리기 전에 막기(261213 재무 권한): role.js를 이 글 앞에 실어 역할을 바로 앎 — 막힌 칸 화면이 잠깐 뜨지 않게 */ if(R0){ cur=R0.id; PEND[R0.id]={goto:1, rs:R0.rs, ss:R0.ss, sync:{}, loc:R0.loc||''}; NAV=true; }
+  else if(!Object.keys(OWNER).some(k=>OWNER[k]===cur&&seeRoute({rs:+k.split(',')[0], ss:+k.split(',')[1]}))){ const H=homeOf(); cur=H.id; PEND[H.id]={goto:1, rs:H.rs, ss:H.ss, sync:{}, loc:H.loc||''}; NAV=true; } }   // 주소 없이 열면 지난 화면(hada-v3-cur) — 그 화면 칸이 하나도 안 보이는 역할이면 첫 화면으로(261213)   // 주소로 열면 그 자리부터(아직 안 불러온 화면은 ready가 오면 발송됨)
+{ const recheck=(quiet)=>{ const R=routeOf(location.hash); if(R&&!seeRoute(R)) goRoute(guardRoute(R,quiet)); };   // role.js는 입구 앞에 한 번 더 실려 첫 주소부터 막음(위) · branch.js는 이 글 뒤에 실림 → 다 읽힌 뒤 첫 주소 다시 판정
   document.addEventListener('DOMContentLoaded',()=>recheck()); window.addEventListener('hada-role',()=>recheck()); window.addEventListener('hada-branch',()=>setTimeout(()=>recheck(true),0)); }
 // 주소 복사(보조창 메뉴): 틀 주소가 지금 자리로 바뀐 뒤 복사
 function copyUrl(){ const u=location.href, ok=()=>toast('주소를 복사했습니다. 붙여넣으면 이 자리로 바로 열립니다.'), old=()=>{ const t=document.createElement('textarea'); t.value=u; t.style.cssText='position:fixed;opacity:0'; document.body.appendChild(t); t.select(); let r=false; try{ r=document.execCommand('copy'); }catch(e){} t.remove(); if(r) ok(); else toast('복사하지 못했습니다. 주소 창에서 복사해 주세요.'); };
@@ -589,6 +593,7 @@ window.addEventListener('message',e=>{ const m=e.data; if(!m||!m.hada||!m.from) 
   // 뒤로가기·앞으로가기(대표 261208 "홈에서 클릭해서 이동했을 때 뒤로가기 하면 다시 홈으로 안 가네"): 메뉴가 바뀔 때마다 브라우저 기록에 한 칸
   if(m.bad && m.from===cur){ const R=HOME(); NAV=true; goRoute(R); return; }   // 주소 값이 화면에 맞지 않음 → 첫 화면(그 칸은 기록을 바꿔 씀)
   if(m.copy && m.from===cur){ copyUrl(); return; }
+  if(m.at && m.from===cur && !seeRoute({rs:m.rs, ss:m.ss})){ goRoute(guardRoute({id:m.from, rs:m.rs, ss:m.ss})); return; }   // 화면이 막힌 칸에 섰다고 알리면 기록에 남기지 않고 첫 화면으로(마지막 그물, 261213)
   if(m.at && m.from===cur){ const st={hada:1, id:m.from, k:m.at, loc:altOut(m.at,m.from,m.loc||''), rs:m.rs, ss:m.ss, stab:m.stab}, h=history.state;
     if(!h||!h.hada||NAV) { history.replaceState(st,'',urlOf(st)); NAV=false; } else if(h.k!==st.k||h.id!==st.id||(h.loc||'')!==st.loc) history.pushState(st,'',urlOf(st)); return; }
   if(m.go && IDS.indexOf(m.go)>=0 && m.from===cur){ const g={goto:1, rs:m.rs, ss:m.ss, sync:m.sync, open:m.open}; if(READY[m.go]) post(m.go,g); else PEND[m.go]=g; show(m.go); }
@@ -610,7 +615,7 @@ function seenTxt(v){ if(!v) return ''; if(v===TODAY) return '최근 접속 오�
 // 프로필: 틀 원본(Full.dc.html prof-btn · prof-menu)을 그대로 — 위 PROF. 자리만 입구 머리줄(.g-top)
 function profHtml(){ const n=G.name||'사용자';
   const RB=${JSON.stringify(ROLE_BADGE)}, rl=(()=>{ try{ return (window.hadaRole?hadaRole.role():localStorage.getItem('hada-v3-role'))==='강사'?'강사':'관리자'; }catch(e){ return '관리자'; } })();   /* 입구 머리줄 배지도 화면 틀과 같은 역할(강사로 보기) — 색은 위 ROLE_BADGE 한 곳 */
-  const V={accent:'${HV("파랑-7")}',profImg:'none',profInit:esc(n.slice(0,1)),profName:esc(n),profMail:esc(G.user||''),profRole:rl,profRoleBg:RB[rl].bg,profRoleInk:RB[rl].ink,profOpen:S.prof?'true':'false',profBg:S.prof?'${HV("회색-2")}':'transparent'};
+  const V={accent:'⟦값:강조⟧',profImg:'none',profInit:esc(n.slice(0,1)),profName:esc(n),profMail:esc(G.user||''),profRole:rl,profRoleBg:RB[rl].bg,profRoleInk:RB[rl].ink,profOpen:S.prof?'true':'false',profBg:S.prof?'${HV("회색-2")}':'transparent'};
   return GP.top(${PROF.btn})+(S.prof?${PROF.menu}:'');
 }
 function enterBr(v){ try{ sessionStorage.setItem(INK,'1'); }catch(e){} S.prof=false; S.view=''; G.br=v; G.lastBr=v; if(v>=0) G.lastOne=v; G.seenBr=G.seenBr||{}; G.seenBr[v]=TODAY; save(); try{ if(window.hadaBranch) hadaBranch.set(v); }catch(e){} IDS.forEach(x=>post(x,{setCur:v})); paint(); }
@@ -796,7 +801,7 @@ setInterval(()=>{ if(phHold||S.dlg!=null||Date.now()<phPause||gEl.querySelector(
 show(cur); if(SRV) srvBoot(); else paint();
 })();
 </script>`;
-const page = `<!doctype html><html lang="ko"><head><meta charset="utf-8">${DATA_RESET}${DEMO_SEED}<title>하다 학원관리 v3 · 프로토타입</title>${helm}${css}</head><body><div id="out">${frames}</div><script>${fs.readFileSync(path.join(__dirname, "server.js"), "utf8")}</script><script>${fs.readFileSync(path.join(__dirname, "mode.js"), "utf8")}</script>${gate}${MOTION}</body></html>`;
+const page = `<!doctype html><html lang="ko"><head><meta charset="utf-8">${DATA_RESET}${DEMO_SEED}<title>하다 학원관리 v3 · 프로토타입</title>${helm}${css}</head><body><div id="out">${frames}</div><script>${fs.readFileSync(path.join(__dirname, "server.js"), "utf8")}</script><script>${fs.readFileSync(path.join(__dirname, "mode.js"), "utf8")}</script><script>${fs.readFileSync(path.join(__dirname, "role.js"), "utf8")}</script>${gate}${MOTION}</body></html>`;
 fs.writeFileSync(OUT, page); console.log("ok", page.length, SCREENS.map(([id]) => id).join(","));
 // 모바일 1차(과제 261208-v3모바일1차): 좁은 폭(767 이하)에서만 하단 탭 층을 덧붙임 — 데스크톱 화면은 그대로(tools/mobile.cjs · mobile.js · mobile.css)
 require("./mobile.cjs")(OUT, MENU21);
