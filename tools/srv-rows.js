@@ -64,6 +64,36 @@
     this._srvChain = (this._srvChain || Promise.resolve()).then(run, run);
     return this._srvChain;
   }
+  // ── 서버 쓰기(표 화면 공용 · 대표 261214 "다 정리하고 한번에"): 예시 길은 추가 · 수정 · 복제 · 삭제를 이 화면 판(lx)에 얹고 알림(notice)을 부름 — 서버 길은 그 알림 때 얹힌 것을 서버로 보냄(같은 창 · 같은 줄, 데이터만 다름). 호출 = 화면 noticeHook(srvWrap)
+  //   cf = { t: 서버 표, make(r) → 약속 또는 { values } | { why }, after(r, id) → [약속 함수…](만든 뒤 칸 edit), jobs(r, x) → [{ c, col, val }](x = 서버 줄 {row, cells}) }
+  //   삭제 = 휴지통(op trash — 영구 삭제 purge는 쓰지 않음, 대표 몫). 손대지 않은 새 줄(보조창에서 채우는 중)은 보내지 않고 둠. 만들기가 거절되면 적은 줄을 새 줄로 되돌려 다시 열어 줌
+  srvPlFlush(msg, cf) {
+    if (!this.srvOn() || this._srvFl || !cf) return null;
+    const X = this.state.lx || {}, ED = X.ed || {}, DEL = X.del || {}, MV = X.mv || {}, ADD = X.add || [], DUP = X.dup || [], isS = (k) => String(k).indexOf('srv:') === 0;
+    if (!Object.keys(ED).length && !Object.keys(DEL).length && !Object.keys(MV).length && !ADD.length && !DUP.length) return null;
+    const base = {}; (this.state.srvRows || []).forEach((x) => { base['srv:' + x.row] = x; });
+    const ids = Object.keys(DEL).filter(isS).map((k) => k.slice(4)), jobs = [], mk = [];
+    this.plData().forEach((r) => { const k = this.rowKey(r);
+      if (isS(k)) { if ((ED[k] || MV[k]) && base[k]) cf.jobs.call(this, r, base[k]).forEach((j) => jobs.push(j)); return; }
+      if (String(k).indexOf('dup:') === 0 || (r.nid && ED[r.nid])) mk.push(r); });
+    const keepAdd = ADD.filter((a) => a && !ED[a.nid] && !DEL['nid:' + a.nid]), todo = jobs.length + mk.length + ids.length;
+    const lost = Object.keys(ED).some(isS) || Object.keys(MV).some(isS);
+    if (!todo && !lost && !Object.keys(DEL).length) return null;   // 새 줄만 얹힌 때(알림만) — 그대로 둠
+    const L2 = Object.assign({}, X, { ed: {}, del: {}, mv: {}, dup: [], add: keepAdd });
+    if (!todo) { this.setState({ lx: L2 }); return lost ? { t: '변경한 값은 아직 서버에 저장하지 않습니다', undo: null } : { undo: null }; }
+    const back = (r) => { const nid = r.nid || 'n-' + Date.now().toString(36) + (this._nseq = (this._nseq || 0) + 1), a = Object.assign({}, r, { nid }); delete a.k0; const L = JSON.parse(JSON.stringify(this.state.lx || {})); L.add = (L.add || []).concat([a]); this.setState({ lx: L }); };
+    const steps = [];
+    if (ids.length) { this.setState({ srvRows: (this.state.srvRows || []).filter((x) => ids.indexOf(String(x.row)) < 0) }); steps.push(() => this.srvCall({ op: 'trash', items: ids.map((id) => ({ t: cf.t, id })) })); }
+    mk.forEach((r) => steps.push(() => Promise.resolve(cf.make.call(this, r)).then((v) => {
+      if (!v || v.why) { back(r); return { ok: false, why: v && v.why }; }
+      return this.srvCall({ op: 'create', items: [{ t: cf.t, values: v.values }] }).then((res) => {
+        if (!res.ok) { back(r); return res; }
+        const id = ((res.made || []).find((m) => m.t === cf.t) || (res.made || [])[0] || {}).id, more = cf.after ? cf.after.call(this, r, id) : [];
+        return more.reduce((p, f) => p.then((q) => (q && q.ok ? f() : q)), Promise.resolve(res)); }); })));
+    this._srvFl = 1;
+    try { this.setState(Object.assign({ lx: L2 }, mk.length ? { row: -1, none: true, aside: false } : {})); this.srvEdits(jobs, msg || '서버에 저장했습니다', steps); } finally { this._srvFl = 0; }
+    return { undo: null };
+  }
   srvCss(extra) { if (typeof document === 'undefined' || !document.head) return; let el = document.getElementById('srv-css'); if (!el) { el = document.createElement('style'); el.id = 'srv-css'; document.head.appendChild(el); }
     const t = '[role="status"] button:empty{display:none!important}' + (extra || ''); if (el.textContent !== t) el.textContent = t; }
   // 빈 목록 자리: 못 읽음(다시 읽기). '불러오는 중…'은 공용 상태(엔진 dataLoading → 04-js 빈 자리) — 여기는 판정만 줌
