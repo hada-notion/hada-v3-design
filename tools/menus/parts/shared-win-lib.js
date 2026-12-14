@@ -37,6 +37,15 @@
         lnT: '이 일이 일으키는 것', lines: [this.winLine(o.nm + ' 학생의 다시 연락일이 ' + String(day || '날짜 없음').replace(/-/g, '.') + '로 정해집니다', 'make', '서버 칸 recontact_on'), this.winLine('학생 상태는 그대로(신규문의 유지)', 'ref')], resultT: o.nm + ' · 다시 연락일을 저장했습니다',
         ok: () => { const z = o.save ? o.save({ day, by, md }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
   }
+  // 문의 종료(W-문의종료 · 창폭-작은) — 학생 · 사유 · 메모. 서버 칸 students.inquiry_closed_on(오늘) · inquiry_closed_reason(사유 글). o = { nm, today, can, why0?, whys?(기본 비용·시간·거리·다른 학원·기타), save({ why, md, on }) => void|{ ok, fail } }
+  winClose(o) {
+    const W = o.whys || ['비용', '시간', '거리', '다른 학원', '기타'];
+    return (v) => { const why = v.why === undefined ? o.why0 || '' : v.why, md = v.md === undefined ? '' : v.md;
+      return { title: '문의 종료 · ' + o.nm, w: ⟦값:창폭-작은⟧, okT: '문의 종료', okTone: 'danger', okOff: o.can === false ? '문의 종료는 원장 · 실장만 합니다' : !why ? '사유를 골라 주세요' : why === '기타' && !String(md).trim() ? '기타는 메모에 사유를 적어 주세요' : '',
+        fields: [{ id: 'why', label: '사유', kind: 'sel', v: why, opts: [{ v: '', t: '사유 고르기' }].concat(W.map((x) => ({ v: x, t: x }))) }, { id: 'md', label: '메모(선택)', kind: 'long', v: md }],
+        lnT: '이 일이 일으키는 것', lines: [this.winLine(o.nm + ' 학생의 문의가 종료됩니다', 'make', '서버 칸 inquiry_closed_on · inquiry_closed_reason'), this.winLine('사유 · ' + (why || '아직 안 고름'), 'ref'), this.winLine('상담 · 수강 기록은 그대로 남습니다', 'ref')], warn: '문의 종료 뒤에도 학생 줄은 남습니다 — 다시 문의가 오면 새로 잡으면 됩니다', resultT: o.nm + ' · 문의를 종료했습니다',
+        ok: () => { const z = o.save ? o.save({ why, md, on: o.today }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
+  }
   // 수강등록 — 학생 고정 · 클래스 · 수강 시작일 · 수강 시간. o = { nm, today('YYYY-MM-DD'), can,
   //   classes:[{ k, t }](고를 수 있는 클래스), slots(k) => [{ k, day, s, e, room? }](그 클래스 시간표), cap(k) => { n(지금 수강 수), cap(정원 · 0이면 없음) },
   //   mine:[{ k, name, slots:[{ day, s, e }] }](이 학생이 지금 다니는 수업 — 겹침 계산), save({ cls, day, full(대기), sel(고른 시간 k 배열), all(시간표 전체인지) }) => void|{ ok, fail } }
