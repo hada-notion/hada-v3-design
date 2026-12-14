@@ -93,7 +93,15 @@
       trashKind: Q.trashKind || 'trash', cascade: Q.cascade || [] }; }
   editNo() { const e = this.permOf().edit; return e.v === '불가' ? (e.why || '읽기 전용') : ''; }   /* 수정 막힘 이유(없으면 빈 글) */
   edXOf(r, name, key) { const P = this.SPEC(); { const m0 = typeof this.decEditNo === 'function' ? this.decEditNo(name) : null; if (m0) return m0; } if (r && name && P.tn && name === P.tn && this.plNameLock) { const m = this.plNameLock(r); if (m) return m; } if (r && name && P.inputCols && P.inputCols[name]) return true; const L = (P.cols || []).concat(P.xcols || [], ...(P.tabs || []).map((t) => t.cols || [])), c = L.find((x) => (x.edX || x.readOnly) && (name ? x.name === name : x.key === key)); return c && r ? (c.edX ? c.edX(r) : this.roColNo(c)) : null; }   /* 칸 readOnly { why } = 이유 글로 막음(ro-group-lib) */   /* 예외 칸 판정(명세 칸 edX(r) → true 고침 · 글 = 막는 이유 · 없으면 null) — 고정 기록 안의 메모 칸(청구 메모, 261210) */
-  trashNo() { const t = this.permOf().trash; return t.v === '불가' ? (t.why || '여기서는 삭제할 수 없습니다') : ''; }
+  trashNo() { const t = this.permOf().trash, k = this.trashPlan().kind; return t.v === '불가' ? (t.why || '여기서는 삭제할 수 없습니다') : (k === 'none' ? '여기서는 지우지 않습니다' : ''); }
+  /* 휴지통 모듈(3-06, 261214) — 지우기 종류 넷의 메뉴 글 · 끝 글 · 확인 글 한 곳. 종류 = 서버 trashKind(없으면 명세 perm.trashKind · '지우기' 선언) — trash 휴지통 · remove 빼기 · disable 사용 중지 · none 없음(고정 기록). 한글 이름(휴지통 · 빼기 · 사용 중지 · 없음)도 읽음 */
+  trashPlan() { const K = { '휴지통': 'trash', '빼기': 'remove', '사용 중지': 'disable', '없음': 'none' }, raw = this.permOf().trashKind, kind = K[raw] || (['trash', 'remove', 'disable', 'none'].indexOf(raw) >= 0 ? raw : 'trash');
+    const T = { trash: { label: '삭제', sub: '휴지통으로', done: '휴지통으로 이동했습니다', ask: '아래 줄도 같이 휴지통으로 갑니다', cf: '같이 휴지통', okT: '같이 지우기' },
+      remove: { label: '이 관에서 빼기', sub: '다른 관 기록은 남음', done: '이 관에서 뺐습니다', ask: '아래 줄도 이 관에서 같이 빠집니다', cf: '같이 빼기', okT: '같이 빼기' },
+      disable: { label: '사용 중지', sub: '이미 고른 줄은 그대로', done: '사용 중지했습니다', ask: '아래 줄도 같이 사용 중지합니다', cf: '같이 사용 중지', okT: '같이 중지' },
+      none: { label: '', sub: '', done: '', ask: '', cf: '', okT: '' } };
+    return Object.assign({ kind, show: kind !== 'none' }, T[kind]); }
+  trashMsg(one) { return one + ' · ' + this.trashPlan().done; }   /* 지운 뒤 알림 글 — 되돌리기 꾸러미와 같이 notice로 */
   goMenu(g) { const m = g && g.menu; if (!m) return null; if (typeof m[0] === 'number') return m; const M = this._frMenu || [], rs = M.findIndex(([x]) => x === m[0]), ss = rs < 0 ? -1 : M[rs][1].findIndex(([x]) => x === m[1]); return rs >= 0 && ss >= 0 ? [rs, ss] : null; }   /* 서버 go.menu = [묶음 이름, 메뉴 이름] → 자리 */
   makeOf() { const k = this.permOf().make, g = k.go && this.goMenu(k.go) ? { menu: this.goMenu(k.go), label: String(k.go.label || '').replace(/s*→s*$/, '') } : null; return { ok: k.v !== '불가', why: k.why, go: g }; }   /* 이 메뉴에서 만들 수 있나(서버 make 값이 오면 여기로 · 대표 261209 "생성 불가 = 가는 곳 단추") — noAdd = 이유 글, addGo = { menu: [rs, ss], label } */
   emptyOf(j) { const P = this.SPEC(), T = P.tabs, L = this.TL(), k = (L[j] || [])[1], M = this.makeOf();
@@ -275,7 +283,7 @@
       ...(typeof this.urlCopyHook === 'function' ? [{ label: '주소 복사', sub: '', d: 'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71', pick: (e) => { go('open')(e); this.urlCopyHook(r); } }] : []),   /* 주소 복사 = 앱(주소가 있는 곳)만 훅 urlCopyHook을 줌 — 줄을 보조창으로 열고 그 주소 복사(대표 261213 직접그린: 앱이 그려 넣던 줄을 메뉴 부품으로) */
       { label: '복제', sub: '', d: 'M9 9h11v11H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1', pick: go('dup') },
     ].concat(this.cfMenu(r), P.rowMenu ? P.rowMenu(r, go) : [], [   // 화면 전용 줄은 명세 rowMenu(줄, go(동작))
-      { label: '삭제', sub: '휴지통으로', sep: true, d: 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6', pick: go('del') }]).filter((m) => !((m.label === '복제' && Q.make.v === '불가') || (m.label === '삭제' && (Q.trash.v === '불가' || Q.trashKind === 'none')))).map((m) => Object.assign({ sep: false, ink: '#1F1E1B' }, m)); }   /* 생성 불가면 복제 · 삭제 불가면 삭제를 뺌(고정 기록 · 수강료, 261209) */
+      { label: this.trashPlan().label || '삭제', sub: this.trashPlan().sub, sep: true, d: 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6', pick: go('del') }]).filter((m) => !((m.label === '복제' && Q.make.v === '불가') || (m.label === '삭제' && (Q.trash.v === '불가' || Q.trashKind === 'none')))).map((m) => Object.assign({ sep: false, ink: '#1F1E1B' }, m)); }   /* 생성 불가면 복제 · 삭제 불가면 삭제를 뺌(고정 기록 · 수강료, 261209) */
   keepAct(fn) { const S0 = this.state, D0 = this.rows(), r0 = (!S0.none && D0[S0.row]) ? D0[S0.row] : null, an = r0 ? r0.name : null, ak = r0 ? this.rowKey(r0) : ''; fn(); const D1 = this.rows(); let ai = an ? D1.findIndex((r) => r.name === an) : -1; if (ai < 0 && ak) ai = D1.findIndex((r) => this.rowKey(r) === ak); if (an) this.setState(ai >= 0 ? { row: ai } : { none: true, aside: false }); }
   /* 알림 줄(되돌리기 단추 포함) 공용 부품 — 화면은 notice를 덮어쓰지 않고 훅 noticeHook(t, undo) => { t?, undo? } | null 만 줄 수 있음(261212 부품 업로드):
      알림이 뜨기 직전 한 번 불림. 화면 몫 대기 저장을 비우고 그 값을 되돌리기 꾸러미(undo)에 실을 때 · 알림 글을 바꿀 때 씀. 돌려준 t · undo가 그대로 쓰이고(undo: null = 되돌리기 없음), null이면 그대로. */
@@ -283,9 +291,9 @@
      열쇠는 화면마다 '__' + 두 글자(__mt 자료실 · __sh 근무 · __tt 시간표 · __rec 상담 …). 쓰는 법: noticeHook(t, u) { return this.undoPut(u, '__mt', this.mtFlush()); } · mtUndoIn() { const L = this.undoTake('__mt'); if (L) this.mtSave(L); } */
   undoPut(undo, key, L0) { return L0 && undo ? { undo: Object.assign({}, undo, { [key]: L0 }) } : null; }
   undoTake(key) { const X = this.state.lx; if (!X || !X[key]) return null; const L = X[key], lx = Object.assign({}, X); delete lx[key]; this.state.lx = lx; return L; }
-  notice(t, undo, ms, bare) { const NH = bare ? null : typeof this.noticeHook === 'function' ? this.noticeHook(t, undo) : (this.stoNotice ? this.stoNotice(t, undo) : null); if (NH) { if (NH.t !== undefined) t = NH.t; if (NH.undo !== undefined) undo = NH.undo; }
+  notice(t, undo, ms, bare, open) {   /* open = { t: '열기', go: () => … } — 알림에 '열기' 단추(누르면 go, 예: 새 문의 보조창 열기). 단추 그리기는 틀 쪽 값(ntOpen*)이 읽어 감 */ const NH = bare ? null : typeof this.noticeHook === 'function' ? this.noticeHook(t, undo) : (this.stoNotice ? this.stoNotice(t, undo) : null); if (NH) { if (NH.t !== undefined) t = NH.t; if (NH.undo !== undefined) undo = NH.undo; }
     if (undo) { this._undo = this._undo || []; this._undo.push({ lx: undo }); this._redo = []; }   /* 값 수정도 Ctrl+Z 목록에(보기 설정과 한 줄, 사용성 시험 261209) */
-    this.setState({ nt: { t, undo: undo || null } }); if (typeof setTimeout === 'undefined') return; clearTimeout(this._ntT); this._ntT = setTimeout(() => this.setState({ nt: null }), ms || 5000); if (this._ntT && this._ntT.unref) this._ntT.unref(); }
+    this.setState({ nt: { t, undo: undo || null, open: open && typeof open.go === 'function' ? { t: open.t || '열기', go: open.go } : null } }); if (typeof setTimeout === 'undefined') return; clearTimeout(this._ntT); this._ntT = setTimeout(() => this.setState({ nt: null }), ms || 5000); if (this._ntT && this._ntT.unref) this._ntT.unref(); }
   delKeyOf(r) { return this.delKey(r); }   /* 휴지통 열쇠 = 줄 열쇠(같은 이름 줄이 함께 삭제되지 않게, 261209) */
   isDel(r, del) { return !!(del[this.delKey(r)] || (!r.nid && del[r.name])); }   /* 열쇠 = delKey(새 줄 nid · 예시 · 사본 k0 — 설정 > 휴지통이 'dup:' 떼고 보임), 옛 이름 열쇠도 읽음 */
   dupFix(D, X, extra) { (X.dup || []).forEach((d) => { const i = D.findIndex((r) => (d.k ? this.sk(r) === d.k : r.name === d.src)); if (i < 0) return; const c = Object.assign({}, D[i], extra ? extra(D[i]) : {}, { k0: 'dup:' + d.name, name: d.name }); delete c.nid; D.splice(i + 1, 0, c); }); return D; }   /* 사본 = 고른 그 줄(열쇠)에서, 새 줄 다음에도 — 원본 nid는 안 물려받음 */
@@ -293,7 +301,7 @@
   actAsk(act, list, R) { const P = this.SPEC(), Q = this.permOf(), AK = (P.actKinds || {})[act], one = R.length === 1 ? "'" + (R[0].name || this.nwPh()) + "'" : R.length + (P.unit || '건'), again = () => { this.libAct(act, list, { cf: 1 }); return { ok: R.length, fail: [] }; };
     if (typeof this.openConfirm !== 'function') return false;
     if (act === 'del' && (Q.cascade || []).length) { const L = Q.cascade.map((x) => (typeof x === 'string' ? x : [x.t || x.표 || x.table || '', x.n != null ? x.n + (x.unit || '건') : ''].filter(Boolean).join(' '))).filter(Boolean);
-      this.openConfirm({ title: one + '와(과) 아래 줄도 같이 휴지통으로 갑니다', lines: L.map((t) => ({ t: t + ' — 같이 휴지통' })), okT: '같이 지우기', okClose: true, ok: again }, '같이 휴지통'); return true; }
+      this.openConfirm({ title: one + '와(과) ' + this.trashPlan().ask, lines: L.map((t) => ({ t: t + ' — ' + this.trashPlan().cf })), okT: this.trashPlan().okT, okClose: true, ok: again }, this.trashPlan().cf); return true; }
     if (AK === '되돌릴 수 없음' || AK === '학부모 발송') { this.openConfirm({ title: one + ' — ' + (AK === '학부모 발송' ? '학부모에게 보냅니다' : '되돌릴 수 없습니다'), okT: '확인', okTone: AK === '되돌릴 수 없음' ? 'danger' : undefined, okClose: true, ok: again }, AK); return true; }
     return false; }
   fabPad() { const W = (this.state && this.state.vw) || (typeof window !== 'undefined' && window.innerWidth) || 1440; return W > 767 ? 88 : 0; }   /* 채팅 동그라미(4-06) 자리: 넓은 폭이면 표 · 카드 아래 여백과 알림 띠를 그 위로(동그라미 52 + 아래 24 + 틈 12) */
@@ -316,7 +324,7 @@
     if (act === 'dup') { { const H = this.HK(), L = R.map((r0) => ({ r: { name: r0.name + ' 사본', dup: true }, next: Object.assign({}, (H.edBuild && H.edBuild(r0)) || {}) })), e = L.map((x) => this.rowRule(x.r, x.next, { by: 'dup' })).find(Boolean) || this.rowsRule(L); if (e) { this.notice('복제하지 않았습니다 — ' + e); return; } }   /* 사본도 줄 규칙을 거침(모든 입구) */
       R.forEach((r0) => { const nm = r0.name; let k = 1, nn = nm + ' 사본'; while (D.some((r) => r.name === nn) || LX.dup.some((d) => d.name === nn)) { k++; nn = nm + ' 사본 ' + k; } LX.dup.push({ src: nm, k: this.sk(r0), name: nn }); }); msg = (n === 1 ? one + ' 사본을' : n + this.SPEC().unit + ' 사본을') + ' 생성했습니다'; }
     { const RA = this.SPEC().rowAct; const m = RA ? RA(act, names, LX, D, n === 1 ? one : n + this.SPEC().unit, R) : null; if (m != null) msg = m; }   // 화면 전용 동작(명세 rowAct: 처리했으면 안내 글, 아니면 null)
-    if (act === 'del') { const dd = this.today ? this.today() : new Date().toISOString().slice(0, 10); R.forEach((r) => { LX.del[this.delKeyOf(r)] = dd; });   /* 값 = 삭제일(설정 > 휴지통에 보임) · 새 줄은 nid 열쇠(같은 이름 예시 줄과 안 섞이게) */ msg = (n === 1 ? one : n + this.SPEC().unit) + ' · 휴지통으로 이동했습니다'; }
+    if (act === 'del') { const dd = this.today ? this.today() : new Date().toISOString().slice(0, 10); R.forEach((r) => { LX.del[this.delKeyOf(r)] = dd; });   /* 값 = 삭제일(설정 > 휴지통에 보임) · 새 줄은 nid 열쇠(같은 이름 예시 줄과 안 섞이게) */ msg = this.trashMsg(n === 1 ? one : n + this.SPEC().unit); }
     const sel = Object.assign({}, S.sel || {}); if (act === 'del') R.forEach((r) => { delete sel[this.sk(r)]; });
     this.keepAct(() => this.setState({ lx: LX, mm: null, sel }));
     this.notice(msg, prev);
@@ -544,7 +552,7 @@
       v.bellList = readAll ? [] : BL.map((n, i) => ({ ...n, i })).filter(n => !gone.includes(n.i) && !(this.envGet && n.kind && this.envGet('nt:' + n.kind) === false)).map(n => ({ ...n, pick: () => { this.setState({ ngone: gone.concat(n.i) }); this.flash('알림 읽음'); } }));
       v.bellEmpty = v.bellList.length === 0;
       v.bellRead = () => this.setState({ nread: true });
-      { const nt = S.nt; v.ntOn = !!nt; v.ntText = nt ? nt.t : ''; v.ntCan = !!(nt && nt.undo); v.ntB = Math.max(v.barOn ? 84 : 24, this.fabPad()); v.mvB = v.ntB + (nt ? 48 : 0); v.ntUndo = () => { const u = this.state.nt; if (!u || !u.undo) return; const U = this._undo || [], top = U[U.length - 1]; if (top && top.lx === u.undo) { this.undoRedo(false); return; } this.keepAct(() => this.setState({ lx: u.undo, nt: null })); };   /* 알림 [되돌리기] = Ctrl+Z와 같은 목록 */ }
+      { const nt = S.nt; v.ntOn = !!nt; v.ntText = nt ? nt.t : ''; v.ntCan = !!(nt && nt.undo); v.ntOpenOn = !!(nt && nt.open); v.ntOpenT = nt && nt.open ? nt.open.t : ''; v.ntOpen = () => { const u = this.state.nt; if (u && u.open) { const g = u.open.go; this.setState({ nt: null }); g(); } }; v.ntB = Math.max(v.barOn ? 84 : 24, this.fabPad()); v.mvB = v.ntB + (nt ? 48 : 0); v.ntUndo = () => { const u = this.state.nt; if (!u || !u.undo) return; const U = this._undo || [], top = U[U.length - 1]; if (top && top.lx === u.undo) { this.undoRedo(false); return; } this.keepAct(() => this.setState({ lx: u.undo, nt: null })); };   /* 알림 [되돌리기] = Ctrl+Z와 같은 목록 */ }
      
     }
     return v;
