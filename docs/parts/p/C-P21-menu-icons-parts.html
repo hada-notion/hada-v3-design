@@ -2,6 +2,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
+/* 층(z-index) 순서 한 곳(틀 몫, 대표 확정: 창 이어짐은 최대 둘 = 창 → 확인 창). 낮음→높음: 팝오버 100 · 단계 창 작은 창·선택 띠 150 · 인쇄 미리보기·관 추가 200 · 단계 창 270 · 확인 창 280(창 위에서 뜨는 확인이 안 가려짐) · 알림 띠·아이콘 고르기 300 · 우클릭 메뉴 9990 · 모드 표지 맨 위. 바꾸려면 여기 값만(단계 창·확인 창은 var로 부름) */
+:root{--z-단계창:270;--z-확인창:280}
 /* ▼값:강조 원본 tools/parts/values/values.json 강조 · skin-css.cjs가 채움 — 여기서 고치지 말 것 */
 :root{--강조:#2F4FA8;--강조-연한바탕:#E8EDF8;--강조-누름:#083D92;--강조-위글자:#FFFFFF;--강조-진함:#2349A3;--강조-중간:#8DABE8;--강조-연함:#E1EAFB}
 /* ▲값:강조 */
