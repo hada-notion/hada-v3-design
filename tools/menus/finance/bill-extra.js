@@ -30,7 +30,7 @@
   plBtns(r) {
     if (r.status !== '미납') return [];
     const B = (this.srcData0().find((x) => x.x.bid === r.bid) || { f: {} }), mon = (String(r.name || '').match(/^(\d{4}\.\d{2})/) || [])[1] || '', amt = Number(String(B.f['금액'] || '').replace(/[^0-9]/g, '')) || 0, stu = B.f['학생'] || '', T = this.today().replace(/-/g, '.');   /* 줄 값은 원천(청구 저장)에서 읽음 */
-    const got = Number((this.srcData0().find((x) => x.x.bid === r.bid) || { got: 0 }).got) || 0, rest = Math.max(amt - got, 0), W = (n) => Number(n || 0).toLocaleString('ko-KR') + '원';
+    const got = Number((this.srcData0().find((x) => x.x.bid === r.bid) || { got: 0 }).got) || 0, rest = Math.max(amt - got, 0), W = (n) => this.wonText(Number(n || 0));
     return [{ id: 'pay', t: '결제 받기', tone: 'primary',
       confirm: (v) => { const a = Number(String((v && v.amt) || '').replace(/[^0-9]/g, '')) || 0, after = got + a, kind = after >= amt ? (after > amt ? '과오납' : '완납') : '부분 납부';
         return { title: '결제 받기', whoT: '학생', who: [stu], bodyT: '청구', body: String(r.name || '') + ' · 청구 ' + W(amt) + (got ? ' · 받은 돈 ' + W(got) : '') + ' · 잔액 ' + W(rest),
@@ -41,7 +41,7 @@
   // 청구 안내 발송(부록 B 5단계 · 기본틀 발송 확인 창 P2): 미납 줄(보조창 단추 · 체크한 줄의 일괄 막대) → 학생별로 묶어 보호자 한 명에게 한 통(줄이 여러 개면 한 통에 나열) → 확인 창에서 직원이 `보내기`를 눌러야만 시작(자동·예약 발송 없음). 시험 모드 = 실제로 보내지 않고 발송 이력에만 남김. 서버 연결 때 = sendBillNotices(≤100명, request uuid) · 보호자 연락처 = 학생 보호자(예시는 010-0000-000n)
   billTel(stu) { let h = 0; String(stu).split('').forEach((c) => { h = (h * 31 + c.charCodeAt(0)) % 9; }); return '010-0000-000' + (h + 1); }
   billNoticeBtn(rows) {
-    const W = (n) => Number(n || 0).toLocaleString('ko-KR') + '원', M = {}, order = [];
+    const W = (n) => this.wonText(Number(n || 0)), M = {}, order = [];
     (rows || []).forEach((r) => { const B = this.srcData0().find((x) => x.x.bid === r.bid); if (!B) return; const stu = B.f['학생']; if (!M[stu]) { M[stu] = []; order.push(stu); } M[stu].push({ r, B }); });
     const to = order.map((stu) => { const L = M[stu], lines = L.map(({ r, B }) => { const amt = Number(String(B.f['금액'] || '').replace(/[^0-9]/g, '')) || 0, mon = (String(r.name || '').match(/^(\d{4}\.\d{2})/) || [])[1] || '', cls = String(r.name || '').split(' · ')[1] || ''; return mon + ' ' + cls + ' ' + W(Math.max(amt - (Number(B.got) || 0), 0)); });
       return { name: stu + ' 보호자', tel: this.billTel(stu), body: stu + ' 학생 수강료 안내입니다.\n' + lines.join('\n') + '\n확인 부탁드립니다.', source: 'bill|' + L.map((x) => x.r.bid).join(','), warn: L.length > 1 ? '수강료 ' + L.length + '건을 한 통에 안내' : '' }; });

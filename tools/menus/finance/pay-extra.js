@@ -5,7 +5,7 @@
   // 환불(부록 B 6단계): 청구서 `결제 받기`로 생긴 결제 완료 줄에만, 원장만, 이유 글 필수. 환불 금액 ≤ 그 결제 금액 · 받은 돈이 줄어 청구액 아래면 청구가 다시 미납(부분 납부)으로. 새 환불 줄(음수)이 남고 원래 결제 줄은 그대로(고정 기록). 서버 연결 때 = refund op(결제 id, 금액, 이유)
   plBtns(r) {
     if (r.c1 !== '결제 완료') return [];
-    const W = (n) => Number(n || 0).toLocaleString('ko-KR') + '원', nid = String(r.nid || ''), bid = /^pay-/.test(nid) ? nid.slice(4, nid.lastIndexOf('-')) : '', pay = Number(String(r.c3 || '').replace(/[^0-9]/g, '')) || 0, R = (() => { try { return window.hadaRole ? window.hadaRole.role() : '원장'; } catch (e) { return '원장'; } })(), boss = R === '원장' || R === '관리자', T = this.today().replace(/-/g, '.');
+    const W = (n) => this.wonText(Number(n || 0)), nid = String(r.nid || ''), bid = /^pay-/.test(nid) ? nid.slice(4, nid.lastIndexOf('-')) : '', pay = Number(String(r.c3 || '').replace(/[^0-9]/g, '')) || 0, R = (() => { try { return window.hadaRole ? window.hadaRole.role() : '원장'; } catch (e) { return '원장'; } })(), boss = R === '원장' || R === '관리자', T = this.today().replace(/-/g, '.');
     return [{ id: 'refund', t: '환불', tone: 'danger', off: !boss ? '환불은 원장만 할 수 있습니다' : !bid ? '청구서 `결제 받기`로 받은 결제만 환불할 수 있습니다(예시 줄)' : '',
       confirm: (v) => { const n = Number(String((v && v.amt) != null ? v.amt : pay).replace(/[^0-9]/g, '')) || 0, why = String((v && v.why) || '').trim();
         return { title: '환불', whoT: '학생', who: [String(r.name || '')], bodyT: '환불할 결제', body: String(r.c2 || '') + ' · ' + W(pay) + ' · ' + String(r.c5 || ''), fields: [{ id: 'amt', label: '환불 금액', kind: 'money', v: String(pay) }, { id: 'why', label: '이유 (필수)', kind: 'text', v: '' }],
