@@ -2,6 +2,8 @@
   //   알림톡 보낼 수 있음 스위치(설정)는 서버 연결 때 읽음 — 그 전엔 켜진 것으로 본다(rpNotifOn). 연락처는 예시 번호(010-0000-000n)만, 학생 연락처 읽기는 서버 연결 때.
   // 알림 스위치 읽기 한 곳(설정이 내보내는 'hada-v3-notif' = {v:2, on:{알림 구분:1|0}}, 줄 하나 = 서버 알림 구분 하나, 대표 261212): 구분(또는 구분 배열)이 on에 있으면 켜진 것이 하나라도 있을 때 켜짐 · 키가 없거나 on에 없는 구분은 켜짐(원본 = 설정, 보고안내는 읽기)
   rpNotifOn(kind) { try { const o = JSON.parse(localStorage.getItem('hada-v3-notif') || 'null'), L = (Array.isArray(kind) ? kind : [kind]).filter((k) => o && o.on && Object.prototype.hasOwnProperty.call(o.on, k)); if (!L.length) return true; return L.some((k) => o.on[k] === 1); } catch (e) { return true; } }
+  /* 6-05: 알림 스위치가 꺼진 구분이면 머리에 '설정 › 알림톡 →' 바로가기를 더함(명세 menuLinks를 읽을 때마다 정함 — 새 슬롯 없음). kinds = 구분 또는 구분 배열 */
+  rpSetLink(s, kinds) { const base = s.menuLinks || []; Object.defineProperty(s, 'menuLinks', { configurable: true, enumerable: true, get: () => (this.rpNotifOn(kinds) ? base : base.concat([{ label: '설정 › 알림톡', menu: [12, 5], tip: '알림 스위치가 꺼져 있어 보낼 수 없습니다 — 설정 › 알림톡에서 켭니다' }])) }); return s; }
   rpK(n) { return ((this.PS().cols.find((c) => c.name === n)) || {}).key; }
   rpTel(n) { let h = 0; String(n).split('').forEach((ch) => { h += ch.charCodeAt(0); }); return '010-0000-000' + (1 + (h % 9)); }
   rpSet(r, patch, status) { const k = String(this.rowKey(r)), LX = JSON.parse(JSON.stringify(this.state.lx || {})); LX.ed = LX.ed || {}; LX.ed[k] = Object.assign({}, LX.ed[k] || {}, patch); if (status) { LX.mv = LX.mv || {}; LX.mv[k] = status; } this.setState({ lx: LX }); }

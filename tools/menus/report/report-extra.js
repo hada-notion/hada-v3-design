@@ -10,6 +10,7 @@
     s.chartTab = '보고 현황'; s.chartFirst = true; s.dash = this.rpRepDash();
     s.condChips = [{ id: 'nonote', label: '한마디 없음', test: (r) => !r[this.rpK('내용')] }, { id: 'tosend', label: '보낼 것', test: (r) => r[this.rpK('진행')] === '확인 대기' }];
     s.bulk = [this.rpBulk('알림톡 발송', (r) => r[this.rpK('진행')] === '확인 대기', (r) => this.rpRepSend(r), (L) => this.rpSetEdMany(L, { [this.rpK('진행')]: '발송 완료', [this.rpK('발송일')]: this.rpToday() }), (rows) => (rows || []).map((r) => this.rpRepKind(r)))];
+    this.rpSetLink(s, ['일일 보고서', '주간 보고서', '월간 보고서', '보고서']);
     return (this._spX = this.rpSendWrap(s, (r) => this.rpRepSend(r))); }
   // 보고 현황 대시보드: 진행 단계 · 작성자별 · 보낼 차례(확인 대기) · 아직 쓰는 중(작성 중). 질문 = 안 쓴 것은 · 보낼 차례는 · 단계별로 얼마나
   rpRepDash() { const K = {}; this.PS().cols.forEach((c) => { K[c.name] = c.key; }); const g = (n) => (r) => r[K[n]] || '';
