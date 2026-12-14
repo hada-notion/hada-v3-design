@@ -3,7 +3,7 @@
   //   정규 수업은 모두 클래스 기반(1:1도 클래스) — 보강만 클래스 없이라 이 표에 없음. 시간표 줄은 수업 › 시간표에서 고침(보조창은 보여 주기만).
   //   보조창 = 정보 · 재원 명단(끼워 넣는 보기, 학생 > 수강학생 등록 줄). 종강하기 = 줄 메뉴(오늘로 종강일 + 공용 시간표 줄도 오늘로 끝냄, 되돌리기 가능)
   SPEC() { return this._spec || (this._spec = {
-    noun: '클래스', unit: '개', tn: '클래스', noBulk: true, baseTab: '클래스 목록',
+    noun: '클래스', unit: '개', tn: '클래스', add: { ways: '한 개' }, baseTab: '클래스 목록',
     aside: { label: '클래스 상세 서랍', tabs: ['정보', '개요', '시간표', '수강학생', '수업'], em: (r, c, tab) => this.clAsEm(r, c, tab), head: (r) => ({ info: [r.subj, r.grade, r.tch].filter(Boolean) }), blocks: (r, c) => this.clBlocks(r, c),
       page: { tabs: ['정보', '개요', '시간표', '수강학생', '수업', '기록'], em: (r, c, tab) => (tab === '기록' ? this.clRecEm(r) : this.clAsEm(r, c, tab)) } },   /* 개별 페이지(대표 261213): 기본 탭 정보 · 개요 · 연결 탭(시간표 · 수강학생 · 수업) · 기록 */
     view: 0,
@@ -58,7 +58,7 @@
       addRow: () => this.clAdd(), newRow: () => ({}),
       endNew: (st) => { if (st) this.setState(st); }, edBuild: (r) => this.clEdBuild(r), edCommit: () => this.clEdCommit(),
       GK: () => [], relList: () => [], srcList: () => [], nwSchool: () => {}, sibL2: () => [], sibPick: () => {},
-      amBkKd: () => false, bkOpen: () => this.flash('클래스는 한 개씩 추가합니다'), nwVals: () => ({})
+      amBkKd: () => false, nwVals: () => ({})
     },
     print: { sens: /$^/, warn: '', sub: (d) => [d.subj, d.grade, d.status], boxes: [['info', '기본 정보'], ['tt', '시간표']],
       detail: (d, on) => [].concat(on.info ? [{ title: '기본 정보', rows: [['관', d.br || this.clBrDef()], ['과목', d.subj], ['영역', this.clCat(d.subj)], ['학년', d.grade], ['담당 강사', d.tch], ['시즌', d.sea || '상시'], ['교재', (this.cbBooks(d.name) || []).join(', ')], ['정원', d.cap], ['수강료(월)', d.fee], ['개강일', d.sd], ['종강일', d.edd], ['재원', d.n]].map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [])

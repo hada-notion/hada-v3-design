@@ -21,7 +21,7 @@
   }
   SPEC() { if (this._spH) return this._spH; const s = this.SPEC0(), why = '홈 캘린더는 보기만 합니다 — 일정은 운영 › 운영일정에서 추가하고 수정합니다', go = { label: '운영일정으로 가기', menu: ['운영', '운영일정'] };
     s.perm = { make: { v: '불가', why, go }, edit: { v: '불가', why, go }, trash: { v: '불가', why, go }, trashKind: 'none' };
-    s.noAdd = why; s.addTip = ''; s.mvText = '';
+    s.add = Object.assign({}, s.add, { no: why }); s.addTip = ''; s.mvText = '';
     s.cal = Object.assign({}, s.cal, { move: false, view: 2, views: ['월간', '주간'], top: { name: '운영일정', c: this.optClr('파랑').concat(this.dotPal()['파랑-분류']) }, merge: this.hcMerge() });
     s.manual = null; s.rowMenu = () => []; s.rowAct = () => {};
     return (this._spH = s); }
