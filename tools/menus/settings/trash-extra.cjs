@@ -15,7 +15,8 @@ module.exports = () => `  // ── 설정 › 휴지통 덧붙임(tools/menus/s
     const out = [], mk = (k0, what, tb, at, left, x) => out.push({ k0, name: what, status: '휴지통', school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0, x: Object.assign({ trLeft: left }, x), f: { '표': tb, '삭제일': at, '남은 날': left + '일' } });
     if (this.trSrv()) {
       const st = this.state || {}; if (!this._trQ && (st.srvTr === undefined || Date.now() - (this._trAt || 0) > 4000)) setTimeout(() => this.trLoad(), 0);
-      (st.srvTr || []).forEach((r) => mk('sv|' + r.t + '|' + r.id, r.title, r.label, String(r.at || '').slice(0, 10).split('-').join('.'), r.left, { trK: 'sv', trT: r.t, trId: r.id, trLabel: r.label }));
+      const SL = st.srvTr || [], under = {}; SL.forEach((r) => { if (r.batch && r.top === false) under[r.batch] = (under[r.batch] || 0) + 1; });   /* 묶음 = 맨 위 줄 하나 + '아래 n줄'(3-06) */
+      SL.filter((r) => !(r.batch && r.top === false)).forEach((r) => mk('sv|' + r.t + '|' + r.id, r.title + (r.batch && under[r.batch] ? ' · 아래 ' + under[r.batch] + '줄' : ''), r.label, String(r.at || '').slice(0, 10).split('-').join('.'), r.left, { trK: 'sv', trT: r.t, trId: r.id, trLabel: r.label, trB: r.batch || '' }));
       return out; }
     if (typeof localStorage === 'undefined') return out;
     const LS = localStorage, gone = this.trGone(), NM = this.trNM(), day0 = (x) => { const m = /^(\\d{4})-(\\d{2})-(\\d{2})/.exec(String(x || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
@@ -23,9 +24,9 @@ module.exports = () => `  // ── 설정 › 휴지통 덧붙임(tools/menus/s
       Object.keys(del).forEach((nm) => { if (!del[nm] || gone[id + '|' + nm]) return; const d0 = day0(del[nm]), left = d0 ? Math.max(0, 30 - Math.floor((Date.now() - d0.getTime()) / 864e5)) : 30, add = (o.s.lx.add || []).find((a) => 'nid:' + a.nid === nm), ed = add ? ((o.s.lx.ed || {})[add.nid] || {}) : {};   /* 지금 이름 = 고친 이름(lx.ed) 먼저 */
         mk('ls|' + id + '|' + nm, add ? (ed.name || add.name || '이름 없음') : String(nm).replace(/^dup:/, ''), NM[id] || '그 밖의 화면', d0 ? String(del[nm]).slice(0, 10).split('-').join('.') : '-', left, { trK: 'ls', trId: id, trNm: nm }); }); }
     return out; }
-  plPerm() { const why = '휴지통 줄은 복원 · 영구 삭제만 합니다(30일이 지나면 저절로 영구 삭제)'; return { make: { v: '불가', why }, edit: { v: '불가', why }, trash: { v: '불가', why }, trashKind: 'none' }; }
+  plPerm() { const why = '휴지통 줄은 복원 · 영구 삭제만 합니다(30일 뒤 영구 삭제 · 묶음은 맨 위 줄을 복원하면 아래 줄도 같이 돌아옵니다)'; return { make: { v: '불가', why }, edit: { v: '불가', why }, trash: { v: '불가', why }, trashKind: 'none' }; }
   trBack(r) {
-    if (r.trK === 'sv') { this.notice(r.name + ' · 복원했습니다(' + r.trLabel + ')'); this.setState({ srvTr: (this.state.srvTr || []).filter((x) => !(x.t === r.trT && x.id === r.trId)) }); this.trCall({ op: 'restore', items: [{ t: r.trT, id: r.trId }] }).then((x) => { if (!x.ok) this.notice(this.trSay(x.why)); this.trLoad(); }); return; }
+    if (r.trK === 'sv') { this.notice(r.name + ' · 복원했습니다(' + r.trLabel + ')'); this.setState({ srvTr: (this.state.srvTr || []).filter((x) => !(x.t === r.trT && x.id === r.trId) && !(r.trB && x.batch === r.trB)) }); this.trCall({ op: 'restore', items: [{ t: r.trT, id: r.trId }] }).then((x) => { if (!x.ok) this.notice(this.trSay(x.why)); this.trLoad(); }); return; }
     try { const k = 'hada-v3-screen-' + r.trId, o = JSON.parse(localStorage.getItem(k) || 'null'); if (o && o.s && o.s.lx && o.s.lx.del) { delete o.s.lx.del[r.trNm]; localStorage.setItem(k, JSON.stringify(o)); } } catch (e) {}
     this.setState({ trV: (this.state.trV || 0) + 1 }); this.notice(r.name + ' · 복원했습니다(' + r['_tb'] + ')'); }
   trKill(r) {

@@ -30,9 +30,18 @@
     });
   }
   // 휴지통으로(261208 대표): t = 서버 표, ids = 줄 id. 화면에서 먼저 빼고 서버는 뒤에서 — 거절되면 다시 읽어 되돌리고 그 문구. 되살리기 · 영구 삭제는 설정 > 휴지통
+  // 서버 문서 5-8 · 5-18: 부모를 휴지통에 넣으면 아래 줄도 같은 묶음으로 같이 들어감(서버가 함) · 학습 줄이 같이 들어가면 확인 없이는 안 바뀌고 { ok:false, need_confirm:true, why, rows:[{t,label,n}] } → 개수를 보여 주는 확인 창 뒤 confirm:true로 다시.
+  // 학생 · 보호자 · 교재(공유 뿌리)의 학원 전체 휴지통은 관리자만 — 서버 why(학원 전체 삭제는 관리자만 …)를 그대로 알림. 영구 삭제(purge)는 여기서 안 함(대표 몫)
   srvTrash(t, ids, okMsg) {
-    const S = new Set(ids); this.setState({ srvRows: (this.state.srvRows || []).filter((x) => !S.has(x.row)) });
-    return this.srvSeq([() => this.srvCall({ op: 'trash', items: ids.map((id) => ({ t, id })) })], okMsg);
+    const S = new Set(ids), items = ids.map((id) => ({ t, id })); this.setState({ srvRows: (this.state.srvRows || []).filter((x) => !S.has(x.row)) });
+    return this.srvSeq([() => this.srvCall({ op: 'trash', items }).then((r) => {
+      if (r && r.need_confirm && this.openConfirm) { this.srvTrashAsk(items, r, okMsg); return { ok: false, why: r.why || '확인이 필요합니다' }; }
+      return r; })], okMsg);
+  }
+  srvTrashAsk(items, r, okMsg) {
+    const R = r.rows || [], tot = R.reduce((a, x) => a + (Number(x.n) || 0), 0);
+    this.openConfirm(() => ({ title: '같이 휴지통으로 가는 학습 줄이 있습니다', lnT: '이 일이 일으키는 것', lines: R.map((x) => ({ t: (x.label || x.t) + ' ' + (x.n != null ? x.n + '개' : '') })).concat([{ t: r.why || '학습 줄이 같은 묶음으로 휴지통에 들어갑니다(복원하면 같이 돌아옴)' }]), okT: '휴지통으로', resultT: '휴지통으로 옮겼습니다' + (tot ? ' · 학습 줄 ' + tot + '개 포함' : ''),
+      ok: () => { this.srvSeq([() => this.srvCall({ op: 'trash', items, confirm: true })], okMsg); return { ok: 1, fail: [] }; } }));
   }
   srvRows0() { if (this.state.srvRows === undefined && !this._srvL) this.srvLoad(); this.srvWatchOn(); return this.state.srvRows || []; }
   // 실시간(읽기): 입구가 받은 바뀜 알림(parent 'hada-srv-change' · 값 없음)이 이 화면 표(srvWatch 정규식)면 목록을 다시 읽음. 내 저장이 진행 중이면 건너뜀(저장 끝에 읽음). 한 번만 달고, 바쁘면 0.4초 모아서
@@ -114,7 +123,15 @@
   static srvCommon() {
     return {
       brName(o, i) { const b = this.srvBrs()[i]; return b ? b.name : undefined; },
-      libAct(o, act, names) { if (act === 'dup' || act === 'del') { this.setState({ mm: null }); this.notice('서버에 연결된 화면에서는 아직 복제 · 삭제를 하지 않습니다'); return; } return o.call(this, act, names); },
+      // 삭제 = 서버 trash(화면이 srvTrashRows(names) → { t, ids }를 주면) · 복제 = 화면이 srvDupRows(names)로 기존 create · edit만으로 할 수 있을 때만. 서버에 없는 줄(막 만든 임시 줄)이면 예시 길 그대로
+      libAct(o, act, names) {
+        if (act === 'del') { const sp = this.srvTrashRows ? this.srvTrashRows(names) : null;
+          if (!sp) { this.setState({ mm: null }); this.notice('이 화면은 아직 서버에서 휴지통으로 옮기지 않습니다 · 인자 확인 필요'); return; }
+          if (!sp.ids.length) return o.call(this, act, names);
+          const sel = Object.assign({}, this.state.sel || {}); names.forEach((nm) => { delete sel[nm]; });
+          this.setState({ mm: null, sel, row: -1, none: true, aside: false }); this.srvTrash(sp.t, sp.ids, (names.length === 1 ? "'" + names[0] + "'" : names.length + '개') + ' · 휴지통으로 이동했습니다'); return; }
+        if (act === 'dup') { this.setState({ mm: null }); if (this.srvDupRows && this.srvDupRows(names)) return; this.notice('이 화면은 아직 서버에서 복제하지 않습니다 · 인자 확인 필요'); return; }
+        return o.call(this, act, names); },
       renderVals(o) { return this.srvEmpty(o.call(this)); },
     };
   }

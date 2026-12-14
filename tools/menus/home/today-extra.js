@@ -45,4 +45,4 @@
     G.push({ title: '출석 · ' + A.length + '명', rows: A.length ? A.map((a) => ({ k: a.nm, v: a.att })) : [{ k: '학생', v: '' }] });
     G.push({ title: '수업', rows: [{ k: '수업 표', v: '수업 열기 ›', go: () => { try { sessionStorage.setItem('hada-v3-lesson-open', 'today'); } catch (e) { } if (window.hadaBranch && window.hadaBranch.go) window.hadaBranch.go(window.hadaBranch.cur(), '수업', '수업'); else this.menuGo([7, 0]); } }] });   /* 화면 틀 안에서 menuGo는 이 화면 틀의 상태만 바꿔 빈 화면이 됨 — 바깥 주소로 이동 */
     return { secs: (B.secs || []).concat(this.asSecs(G, c, (B.secs || []).length)) }; }
-  SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(); s.tabs = []; s.chartTab = '오늘 현황'; s.noAll = true; s.dash = this.todayDash(); s.noAdd = '오늘 수업은 시간표에서 저절로 생깁니다'; s.aside = Object.assign({}, s.aside, { blocks: (r, c) => this.tdBlocks(r, c) }); return (this._spX = s); }
+  SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(); s.tabs = []; s.chartTab = '오늘 현황'; s.noAll = true; s.dash = this.todayDash(); s.add = Object.assign({}, s.add, { no: '오늘 수업은 시간표에서 저절로 생깁니다' }); s.aside = Object.assign({}, s.aside, { blocks: (r, c) => this.tdBlocks(r, c) }); return (this._spX = s); }
