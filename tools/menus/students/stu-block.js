@@ -163,7 +163,7 @@
   stuMenuSpec(k, B) {
     if (![0, 1, 2, 3, 4].includes(k)) return B;
     const X5 = { name: '상담 단계', prop: '선택', type: 'sel', get: (r) => this.stuStep(r), key: 'stp', opts: ['전화 상담', '방문 상담', '오리엔테이션'], chip: (r) => this.stuStepC()[this.stuStep(r)] || ['⟦값:회색-2⟧', '⟦값:회색-7⟧'], ph: '단계 고르기', noGroup: false, calNo: true };
-    const XH = { name: '등록 보류', type: 'toggle', get: (r) => this.holdOf(r), set: (r, v) => this.holdSet(r, !!v), lock: (r) => ((r.enr || []).length ? '수강 줄이 있는 학생은 등록 보류로 바꿀 수 없습니다' : null), note: '켜면 등록 보류 탭으로 옮기고(되돌리기 알림 띠) 끄면 신규문의로 돌아옴 — 보조창 정보의 등록 보류 스위치와 같은 규칙(holdSet)' };
+    const XH = { name: '등록 보류', type: 'toggle', get: (r) => this.holdOf(r), set: (r, v) => this.holdSet(r, !!v), lock: (r) => ((r.enr || []).length ? this.holdLockText() : null), note: '켜면 등록 보류 탭으로 옮기고(되돌리기 알림 띠) 끄면 신규문의로 돌아옴 — 보조창 정보의 등록 보류 스위치와 같은 규칙(holdSet)' };
     const X6 = { name: '연락 차례', prop: '선택', type: 'sel', get: (r) => this.stuTurn(r), opts: ['오늘 할 연락', '밀린 연락'], chip: (r) => ({ '오늘 할 연락': ['⟦값:파랑-1⟧', '⟦값:파랑-7.2⟧'], '밀린 연락': ['⟦값:빨강-2⟧', '⟦값:빨강-7⟧'] })[this.stuTurn(r)] || ['⟦값:회색-2⟧', '⟦값:회색-7⟧'], ph: '', noGroup: true, calNo: true };   /* 화면 계산 칸(서버 답 #42·#46: 상담 단계 칸이 서버에 없음) — 읽기만 */
     const keep = (L) => B.tabs.filter((t) => L.includes(t.status)), N = (o) => Object.assign({}, B, o), X1 = { name: '문의 내용', type: 'text', get: (r) => r.inqx || this.stuInqText(r), key: 'inqx', ph: '문의 내용 · 상담 내용', calNo: true },
       X3 = [{ name: '퇴원일', prop: '날짜', type: 'date', get: (r) => this.stuLeaveDay(r), ph: '수강 종료일 중 가장 늦은 날', kind: 'date', pair: 'pair-end', src: 'input', note: '수강 시작일의 짝 끝(enrollments.ends_on). 표는 가장 늦은 수강 종료일 계산 표시' }, { name: '퇴원 사유', prop: '선택', type: 'sel', get: (r) => this.stuLeaveWhy(r), chip: (r) => this.optColOf('수강 종료 사유', this.stuLeaveWhy(r)) || ['⟦값:회색-2⟧', '⟦값:회색-7⟧'], note: '읽기 칸 — 가장 늦은 수강 종료일 수강의 사유(서버 enrollments.end_reason, 수강 단위). 고치는 곳은 수강학생·학생 수강 탭' }],
@@ -519,6 +519,7 @@
   stOf(enr, hold, day) { const R = this.stuRole(); return this.stuState(hold, (enr || []).map((e) => ({ s: e[1], e: e[2], pz: this.stuPz(e) })), { mgr: R === '원장' || R === '실장', day }); }   /* ‹관› 재원 = 원장 · 실장만(서버 status 식 — 관리자 아님) */
   // 등록 보류 = 신규문의를 비우는 손 표시(등록이 없을 때만 뜻이 있음, 대표 261208). LX.hold[열쇠]가 예시 값을 덮음
   holdOf(r) { const H = ((this.state.lx || {}).hold) || {}, k = this.rowKey(r); return k in H ? !!H[k] : !!r.hold; }
+  holdLockText() { return '수강 줄이 있어 보류할 수 없음 — 수강 취소 뒤'; }   /* 등록 보류 잠금 이유 — 표 토글 열 · 보조창 스위치가 같이 씀(대표 261214 확정 문구, 2-7과 한 이름) */
   holdSw(on, tog) { return { hdOn: true, hdP: on ? 'true' : 'false', hdBg: on ? '⟦값:주황-7⟧' : '⟦값:회색-3⟧', hdX: on ? '14' : '0', hdTog: tog, hdSub: '' }; }
   holdSet(r, on) { const S = this.state, before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})); LX.hold = Object.assign({}, LX.hold || {}, { [this.rowKey(r)]: !!on }); this.keepAct(() => this.setState({ lx: LX, mm: null })); this.notice("'" + r.name + "' · " + (on ? '등록 보류로 이동했습니다' : '신규문의로 되돌렸습니다'), before); }
   // 형제/자매 짝(열쇠|열쇠)
