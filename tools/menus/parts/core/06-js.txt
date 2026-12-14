@@ -40,7 +40,7 @@
     v.amItems = [
       { i: '0', t: '한 ' + (this.SPEC().unit || '개') + ' 추가', s: this.HK().addSub || (this.HK().addRow ? (this.HK().wizard ? '단계 창에서 찾아 추가' : '추가 창에서 입력') : '오른쪽 보조창에서 바로 입력'), g: '0', ib: '#F4F3F0', ic: '#2E2D29', d: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6', kOn: true, pick: () => { this.amOpen(false); this.addNew(); } },
       { i: '1', t: '여러 ' + (this.SPEC().unit || '개') + ' 추가', s: this.HK().bulkSub || '엑셀(.xlsx)·CSV 파일로 한 번에', d: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8v6H8zM12 12v6M8 15h8', g: '1', ib: '#E3F1E8', ic: '#1D6F42', kOn: false, pick: () => { this.amOpen(false); if (this.SPEC().bulkAdd) this.bulkOpen(); else this.HK().bkOpen(); } }
-    ].filter((x) => !(x.i === '1' && this.SPEC().noBulk));   /* 메뉴 아래 설명 = 명세 hooks.addSub · bulkSub(화면이 글 하나만 줌 — 예: 라이브러리 '이름·ISBN13으로 찾아 추가'), 없으면 그 항목이 실제로 여는 것 기준 — hooks.addRow(화면이 추가를 맡음)면 단계 창 유무로, 아니면 보조창(대표 작업 261213) */   /* 추가 메뉴 말 = 명세 unit(한 명 · 한 건 · 한 권) · noBulk면 여러 줄 추가를 뺌(상담 — 한 건씩, 261209) */
+    ].filter((x) => !(x.i === '1' && !this.addWay('여러 개')));   /* 메뉴 아래 설명 = 명세 hooks.addSub · bulkSub(화면이 글 하나만 줌 — 예: 라이브러리 '이름·ISBN13으로 찾아 추가'), 없으면 그 항목이 실제로 여는 것 기준 — hooks.addRow(화면이 추가를 맡음)면 단계 창 유무로, 아니면 보조창(대표 작업 261213) */   /* 추가 메뉴 말 = 명세 unit(한 명 · 한 건 · 한 권) · noBulk면 여러 줄 추가를 뺌(상담 — 한 건씩, 261209) */
     /* 만들 수 있어도 서버가 가는 곳(make.go)을 주면 추가 메뉴 끝에 그 길 하나 더(서버 goAlways — 출결 '수업에서 추가 →', 261209) */
     { const M2 = this.makeOf(); if (M2.ok && M2.go) v.amItems.push({ i: '2', t: M2.go.label, s: (((this.permOf().make.go || {}).menu || []).filter((x) => typeof x === 'string').join(' › ') || '그 메뉴') + '에서 만듭니다', g: '2', ib: '⟦값:강조-연한바탕⟧', ic: '⟦값:강조⟧', kOn: false, d: 'M5 12h14M13 6l6 6-6 6', pick: () => { this.amOpen(false); this.menuGo(M2.go.menu); } }); }
     // 임시 저장한 새 줄: 최근 것부터 이어 작성
@@ -86,7 +86,8 @@
   //   add = 이 탭에서 추가 됨([+ 추가]) · how = 이 탭에 줄이 생기는 법 · go = 하러 갈 일 단추 [{tab, label} | {menu:[rs,ss], label}] — 없으면 추가 되는 탭. 전체 탭은 늘 add. 표 · 카드 보기가 같은 값을 읽음
   permOf() {   /* 이 사람 · 이 표 권한(서버 32판 tables 답 꼴 {make, edit, trash, read: {v, why, go?}, trashKind, cascade} — 명세 perm에 그대로, 없으면 옛 noAdd · addGo · noEdit에서) · v = 가능 | 일부 | 불가. 일부 = 수정 단추는 두고 서버 거절 문구를 그대로 보임 */
     const P = this.roSpec ? this.roSpec(this.SPEC()) : this.SPEC(), Q = P.perm || {}, f = (x) => (x ? { v: x.v || '가능', why: x.why || '', go: x.go || null } : null), N = P.noun || '줄';
-    return { make: f(Q.make) || (P.noAdd ? { v: '불가', why: typeof P.noAdd === 'string' ? P.noAdd : N + this.josa(N, '은', '는') + ' 여기서 생성하지 않습니다', go: P.addGo || null } : { v: '가능', why: '', go: null }),
+    const AN = this.addNorm(P);
+    return { make: f(Q.make) || (AN.no ? { v: '불가', why: typeof AN.no === 'string' ? AN.no : N + this.josa(N, '은', '는') + ' 여기서 생성하지 않습니다', go: AN.go || null } : { v: '가능', why: '', go: null }),
       edit: f(Q.edit) || (P.noEdit ? { v: '불가', why: P.noEdit === true ? '읽기 전용' : P.noEdit, go: null } : { v: '가능', why: '', go: null }),
       trash: f(Q.trash) || (P.noEdit ? { v: '불가', why: P.noEdit === true ? '여기서는 삭제할 수 없습니다' : P.noEdit, go: null } : { v: '가능', why: '', go: null }),
       read: f(Q.read) || { v: '가능', why: '', go: null },   /* 읽기(서버 read) — 불가면 자리 상태 '볼 수 없음'(2-02 · 2-01) */

@@ -264,7 +264,7 @@
     return this.edPut(r, ed, { by: 'cal' }); }   /* 줄 규칙(rowCheck)을 거쳐 저장 — 모든 입구 */
   calSetV(o) { this.setCfg({ vw: Object.assign({}, this.cfgOf().vw, o) }); }
   calAddOk(quiet) {   /* 빈 곳에서 생성 규칙 = 표의 [+ 추가]와 같음(대표 261209): 메뉴가 추가 불가(명세 noAdd) → 안 생성하고 안내 · 추가 중 → 저장 먼저 · 이 탭만 불가 → 추가되는 탭으로 옮겨 생성하고 알림 */
-    const P = this.SPEC(); if (P.noAdd || !this.HK().addRow) { if (!quiet) this.flash(P.noAdd || (P.noun + '은 여기서 생성하지 않습니다')); return false; }
+    const P = this.SPEC(); if (this.addNorm().no || !this.HK().addRow) { if (!quiet) this.flash(this.addNorm().no || (P.noun + '은 여기서 생성하지 않습니다')); return false; }
     if (this.addBusy && this.addBusy()) { if (!quiet && this.nwFlash) this.nwFlash(); return false; } return true; }
   calNew(P) {   /* 칸 이름 → 값으로 새 줄(메뉴 hooks.addRow(init)) */
     const K = {}; (this.SPEC().cols || []).concat(this.SPEC().xcols || []).forEach((c) => { K[c.name] = c.key; }); const init = {}; Object.keys(P).forEach((n) => { if (K[n]) init[K[n]] = P[n]; }); if (!this.calAddOk()) return; Object.keys(this.preOf()).forEach((k2) => { if (!(k2 in init)) init[k2] = this.preOf()[k2]; });   /* 필터 · 탭 값도(누른 날 · 시각이 이김) */ const tabOk = this.emptyOf(this.state.stab || 0).add; this.HK().addRow(init); if (!tabOk && this.SPEC().mvText) this.flash(this.SPEC().mvText);

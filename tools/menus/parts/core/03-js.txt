@@ -18,7 +18,7 @@ class Component extends DCLogic {
     if (D.cols) { const by = Array.isArray(D.cols) ? null : D.cols, set = (t) => { const L = by ? by[t.label] || by[t.status] : D.cols; return L ? Object.assign({}, t, { cols: L.map((n) => (typeof n === 'object' ? n : nameC(n))).filter(Boolean) }) : t; }; T = T.map(set); }   /* cols: 열 이름 목록(모든 탭) 또는 { 탭 이름: [열 이름] }(기존 tabCols 꼴) — 열은 기본 명세 cols · xcols에서 이름으로 찾음 */
     R.tabs = T;
     ['stChips', 'condChips', 'group', 'groupDays'].forEach((q) => { if (F[q] !== undefined) R[q] = F[q]; });   /* filter: 기존 필터 칸 꼴 그대로(stChips · condChips · group · groupDays) */
-    ['view', 'noAll', 'noAdd', 'feed', 'cal', 'menuLinks', 'chartTab', 'chartNote'].forEach((q) => { if (D[q] !== undefined) R[q] = D[q]; });
+    ['view', 'noAll', 'noAdd', 'add', 'feed', 'cal', 'menuLinks', 'chartTab', 'chartNote'].forEach((q) => { if (D[q] !== undefined) R[q] = D[q]; });
     if (D.dash === false) { R.dash = undefined; R.chartTab = undefined; R.strip = undefined; } else if (D.dash) R.dash = D.dash;   /* dash: false = 이 칸엔 현황 탭 없음 */
     if (D.title) R.noun = D.title;
     return ((this._slc = { b: B, k, r: R }).r); }

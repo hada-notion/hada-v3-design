@@ -2,7 +2,7 @@
   //   학생 보조창 기록 탭 · 일정과 같은 줄 — 여기서 고치면 저장에 바로 씀(되돌리기 = 바꾸기 전 줄 목록을 알림에 실음, lx.__rec). 후속 필요는 저장하지 않고 계산(recSt)
   //   칸 이름 = 서버 이름(일시 · 구분 · 상대 · 방식 · 쓴 사람), 쓴 사람은 서버가 넣음(읽기만, 대표 261209 "추천대로")
   SPEC() { return this._spec || (this._spec = {
-    noun: '상담', unit: '건', tn: '상담', noBulk: true, nmAuto: true,   // 제목 = '<학생> 상담' · '<학생> 학부모 상담' 자동(cnName) — 사람이 고치지 않음, 같은 제목 줄은 열쇠(k0 = 기록 id)로 구분(대표 261210)
+    noun: '상담', unit: '건', tn: '상담', add: { ways: '한 개' }, nmAuto: true,   // 제목 = '<학생> 상담' · '<학생> 학부모 상담' 자동(cnName) — 사람이 고치지 않음, 같은 제목 줄은 열쇠(k0 = 기록 id)로 구분(대표 261210)
     icon: { '성격': '고정', '경로': 'M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z' },   // 보조창 머리 = 메뉴 상담과 같은 말풍선 고정(icon.경로 = 모양표 밖 경로, 대표 261210)
     // 보조창 탭 = 정보 · 기록 · 이전 상담(이름 고정, 대표 261210). 기록 = 이 상담의 내용 — 기록장과 같은 공용 장치(blocks → doc 편집기 칸, plain-block.js plDocBlock과 같은 방식) · 저장 = cnPut
     aside: { label: '상담 상세 서랍', tabs: () => ['정보'].concat(this.cnFeedOn() ? [] : ['기록'], ['이전 상담']), em: (r, c, tab) => (tab === '이전 상담' ? this.cnEm(r) : null),
@@ -26,7 +26,7 @@
       addRow: (init) => this.cnAdd(init), newRow: () => ({}), feedDraft: (v) => this.cnRow({ stu: v.stuT ? [v.stuT] : [], sub: v.sub || '' }),
       endNew: (st) => { if (st) this.setState(st); }, edBuild: (r) => this.cnEdBuild(r), edCommit: () => this.cnEdCommit(),
       GK: () => [], relList: () => [], srcList: () => [], nwSchool: () => {}, sibL2: () => [], sibPick: () => {},
-      amBkKd: () => false, bkOpen: () => this.flash('상담은 한 건씩 추가합니다'), nwVals: () => ({})
+      amBkKd: () => false, nwVals: () => ({})
     },
     print: { sens: /$^/, warn: '', sub: (d) => [d.kd, this.recFmt(d.at)], boxes: [['info', '기본 정보'], ['md', '상담 내용']],
       detail: (d, on) => [].concat(on.info ? [{ title: '기본 정보', rows: [['학생', d.stuT ? d.stuT + (this.stuMeta && this.stuMeta(d.stuT) ? '  ·  ' + this.stuMeta(d.stuT) : '') : ''], ['일시', this.recFmt(d.at)], ['구분', d.sub], ['방식', d.how], ['담당자', d.by], ['상태', d.status]].map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [])
