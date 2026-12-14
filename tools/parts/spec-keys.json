@@ -438,6 +438,7 @@
  "tabs[]": [
   "color",
   "cols",
+  "dash",
   "empty",
   "label",
   "last",
