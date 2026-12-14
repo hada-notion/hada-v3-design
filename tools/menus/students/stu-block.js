@@ -73,7 +73,7 @@
       { n: '문의 달', k: 'date', get: (r) => mOf(life(r).iq) }, { n: '시작 달', k: 'date', get: (r) => mOf(life(r).st) }, { n: '퇴원 달', k: 'date', get: (r) => mOf(life(r).en) },
       { n: '재원 달', k: 'date', get: onMonths }, { n: '지난달 말 재원', k: 'flag', get: (r) => this.stuOn(r, this.chMEnd(this.chMonths(2)[0])) },
       { n: '수강 중 클래스', k: 'opt', get: (r) => (r.enr || []).filter((e) => this.enrState(e[1], e[2], this.stuPz(e)) === '수강 중').map((e) => e[0]) }] } };
-    const fmt = { md: (d) => (this.dParse(d) ? (d === T ? '오늘' : (+d.slice(5, 7)) + '/' + (+d.slice(8, 10))) : '') }, tok = { thisM: () => this.chMonths(2)[1], lastM: () => this.chMonths(2)[0] };
+    const fmt = { md: (d) => (this.dParse(d) ? ((+d.slice(5, 7)) + '/' + (+d.slice(8, 10))) : '') }, tok = { thisM: () => this.chMonths(2)[1], lastM: () => this.chMonths(2)[0] };
     const cnt = (where) => ({ src: 'student', where, agg: 'count' });
     const lst = (id, st, dayCol, dh, bw) => ({ id, type: 'list', grp: 0, t: '', src: 'student', where: { 상태: st }, sort: ['-' + dayCol], sub: '{n}명 · 최근 순', more: st, none: st + ' 학생이 없습니다',
       line: { t: '{이름}', s: '{학교 · 학년}', b: bw + ' {' + dayCol + '|md}', dot: '⟦값:파랑-4⟧', rules: [{ when: { [dayCol]: '' }, set: { b: '' } }] },
@@ -304,8 +304,8 @@
       enrH: { t: '수강 이력', unit: '건', rows: () => E(r).map((e) => ({ name: this.stuN(e[0]), s: d10(e[1]), e: d10(e[2]), st: this.enrState(e[1], e[2], pz(e)) })), cols: [{ n: '클래스', k: 'text', get: (x) => x.name }, { n: '시작', k: 'date', get: (x) => x.s }, { n: '종료', k: 'date', get: (x) => x.e }, { n: '상태', k: 'opt', get: (x) => x.st }], line: { t: '{클래스}', s: '{시작} ~ {종료}', b: '{상태}' }, go: go.enr(r) },
       wk: { t: '다가오는 수업', unit: '회', rows: () => { const C = E(r).map((e) => this.stuN(e[0])); return this.lsRows((x) => C.indexOf(x.sb) >= 0, 0, 13); }, cols: [{ n: '날짜', k: 'date', get: (x) => x.d }, { n: '시간', k: 'text', get: (x) => x.tm }, { n: '반', k: 'text', get: (x) => x.name }], line: { t: '{날짜} {시간}', s: '{반}' }, go: { at: '#/수업/수업일정', f: [['클래스', '이다', E(r).map((e) => this.stuN(e[0]))]] } } });
     const cnt = (s, w) => ({ src: s, where: w, agg: 'count' }), L = (id, t, s, sp, none) => ({ id, type: 'list', span: sp || 2, h: 'auto', t, sub: '{n}건', max: 8, none, src: s });
-    const lastC = (r) => { const c = cns(r).find((x) => d10(x.at) && d10(x.at) <= T); return c ? dd(String(c.at).slice(0, 10)) : null; };
-    const cnsK = (r) => [{ t: '상담', u: '회', now: cnt('cns'), go: go.cns(r) }, { t: '마지막 연락', u: '일 전', now: () => { const x = lastC(r); return x == null ? '–' : x; }, sub: '상담 기록 기준' }];
+    const lastC = (r) => { const c = cns(r).find((x) => d10(x.at) && d10(x.at) <= T); return c ? dt(String(c.at).slice(0, 10)) : null; };   /* 마지막 상담 날짜(절대 날짜, 대표 261214 날짜 규칙) */
+    const cnsK = (r) => [{ t: '상담', u: '회', now: cnt('cns'), go: go.cns(r) }];
     const live = (warnOf) => ({ kpi: (r) => PG(r).kpi, cards: (r) => PG(r).cards, head: warnOf });
     const attWarn = (r) => { const A = (this.stuAttOf(nmOf(r)) || []).filter((x) => x.att && x.att !== '미체크').sort((a, b) => String(b.date).localeCompare(String(a.date))); return A.length >= 2 && A[0].att === '결석' && A[1].att === '결석' ? '결석 2회 연속' : ''; };
     return { state: (r) => this.stuStKind(this.stOf(r.enr, r.hold)), color: this.STUC(), src,
@@ -316,10 +316,10 @@
         '수강 예정': { head: (r) => { const S = E(r).map((e) => d10(e[1])).filter((s) => s && s > T).sort()[0] || ''; return { date: S ? '첫 수업 D-' + dd(T, S) + ' · ' + dt(S) : '시작일 미정', next: '시작 반 ' + (E(r).map((e) => this.stuN(e[0])).join(' · ') || '없음'), acts: [{ t: '수강학생', go: go.enr(r) }, { t: '상담 기록', go: go.cns(r) }] }; },
           kpi: (r) => [{ t: '첫 수업까지', u: '일', ink: '⟦값:파랑-7.2⟧', now: () => { const S = E(r).map((e) => d10(e[1])).filter((s) => s && s > T).sort()[0]; return S ? dd(T, S) : '–'; } }, { t: '시작 반', u: '개', now: cnt('enrH') }, { t: '2주 안 수업', u: '회', now: cnt('wk') }].concat(cnsK(r).slice(0, 1)),
           cards: [L('o-wk', '다가오는 수업', 'wk', 2, '2주 안 수업이 없습니다'), L('o-enr', '시작할 수강', 'enrH', 2, '수강이 없습니다'), L('o-cns', '상담 기록', 'cns', 4, '상담 기록이 없습니다')] },
-        '신규문의': { head: (r) => { const q = this.attrText(r, '문의일'), n = dd(q); return { date: n == null ? '문의일 없음' : '문의 ' + (n + 1) + '일째 · ' + dt(q), next: '상담 ' + cns(r).length + '회' + (lastC(r) == null ? '' : ' · 마지막 연락 ' + lastC(r) + '일 전'), warn: n != null && n >= 7 && !cns(r).length ? '문의 뒤 상담 기록 없음' : '', acts: [{ t: '상담 기록', go: go.cns(r) }, { t: '수강 등록', go: go.enr(r) }] }; },
+        '신규문의': { head: (r) => { const q = this.attrText(r, '문의일'), n = dd(q); return { date: n == null ? '문의일 없음' : '문의 ' + dt(q), next: '상담 ' + cns(r).length + '회' + (lastC(r) == null ? '' : ' · 마지막 상담 ' + lastC(r)), warn: n != null && n >= 7 && !cns(r).length ? '문의 뒤 상담 기록 없음' : '', acts: [{ t: '상담 기록', go: go.cns(r) }, { t: '수강 등록', go: go.enr(r) }] }; },
           kpi: (r) => [{ t: '문의 뒤', u: '일', now: () => { const n = dd(this.attrText(r, '문의일')); return n == null ? '–' : n; } }].concat(cnsK(r)),
           cards: [L('o-cns', '상담 기록', 'cns', 4, '상담 기록이 없습니다')] },
-        '등록 보류': { head: (r) => ({ date: '수강 ' + E(r).length + '건 · 보류 동안 수업 · 출결에서 빠짐', next: '상담 ' + cns(r).length + '회' + (lastC(r) == null ? '' : ' · 마지막 연락 ' + lastC(r) + '일 전'), acts: [{ t: '상담 기록', go: go.cns(r) }] }),
+        '등록 보류': { head: (r) => ({ date: '수강 ' + E(r).length + '건 · 보류 동안 수업 · 출결에서 빠짐', next: '상담 ' + cns(r).length + '회' + (lastC(r) == null ? '' : ' · 마지막 상담 ' + lastC(r)), acts: [{ t: '상담 기록', go: go.cns(r) }] }),
           kpi: (r) => cnsK(r).concat([{ t: '수강 이력', u: '건', now: cnt('enrH') }]),
           cards: [L('o-cns', '상담 기록', 'cns', 2, '상담 기록이 없습니다'), L('o-enr', '수강 이력', 'enrH', 2, '수강 이력이 없습니다')] },
         '퇴원': { head: (r) => { const e = E(r).map((x) => d10(x[2])).filter(Boolean).sort().pop() || '', s = E(r).map((x) => d10(x[1])).filter(Boolean).sort()[0] || ''; return { date: e ? '수강 종료 ' + dt(e) : '수강 종료', next: s ? '다닌 기간 ' + dt(s) + ' ~ ' + dt(e) + ' · ' + (mon(s, e) + 1) + '개월' : '', acts: [{ t: '다시 수강 등록', go: go.enr(r) }, { t: '상담 기록', go: go.cns(r) }] }; },
