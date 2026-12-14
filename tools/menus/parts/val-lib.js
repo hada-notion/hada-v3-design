@@ -63,7 +63,7 @@
     const first = this.stuBrMain().name, T = (this.calLxRows('staffstd') || []).filter((a) => a && !a.draft && a.name && a.status === '재직' && a.c0 === '강사').length, b = {};
     R.forEach((r) => { const k = String(r.c0 || r.name), o = { s: this.stuNamesBy('재원', { br: r.name }).length }; if (String(r.name).trim() === first) o.t = T; b[k] = o; });
     const j = JSON.stringify({ b, T }); if (localStorage.getItem('hada-v3-br-stat') !== j) localStorage.setItem('hada-v3-br-stat', j); } catch (e) { /* 못 적으면 입구가 숫자를 숨김 */ } }
-  OLDV() { return { '쓰는 중': '사용 중', '발송됨': '발송 완료' }; }   /* 옛 저장값 → 새 값(값 이름이 바뀐 것만 · 정확히 그 값인 칸만, 261213 용어표). 화면 저장 · 보기 설정을 읽을 때 oldFix로 */
+  OLDV() { return { '쓰는 중': '사용 중' }; }   /* 옛 저장값 → 새 값(값 이름이 바뀐 것만 · 정확히 그 값인 칸만, 261213 용어표). 발송됨 → 발송 완료 옛 변환은 뺌(261214 발송 상태 이름이 발송 전 · 발송됨 · 일부 발송 · 오류 · 건너뜀으로 정해져 '발송됨'이 새 이름). 화면 저장 · 보기 설정을 읽을 때 oldFix로 */
   oldFix(x) { if (x == null) return x; const M = this.OLDV(); let j = JSON.stringify(x); Object.keys(M).forEach((a) => { j = j.split(JSON.stringify(a)).join(JSON.stringify(M[a])); }); return JSON.parse(j); }
   enrOld(v, vals) { const n = this.ENR().old[v]; return n && (vals || []).includes(n) && !(vals || []).includes(v) ? n : v; }   /* 저장된 옛 상태 이름(칩 고르기 · 주소) → 지금 이름 — 그 화면 칩 목록에 새 이름만 있을 때(시즌 · 클래스 '종료'는 그대로) */
   valMake(kind, a, b, c) { if (kind === 'chip') return this.valChip(a, b); if (kind === 'dot') return this.valDot(a, b); if (kind === 'av') return this.valAvatars(a, b, c); if (kind === 'msel') return this.valMsel(a, b); if (kind === 'opt') return this.valOpt(a, b, c); if (kind === 'tag') return this.valTag(a, b); return null; }
