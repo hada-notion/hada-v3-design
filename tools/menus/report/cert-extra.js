@@ -1,5 +1,5 @@
   // 수료보고서 발송: 확인 대기에서 보냄(수료 대상 · 작성 중은 비활성 이유), 보내면 단계 = 발송 완료. 확인 대기가 둘 이상이면 보조창에 `확인 대기 n건 모두 보내기`(일괄, 서버 한 번 100건까지 · 건별 진행 · 실패만 다시)
-  SPEC() { if (this._spX) return this._spX; const s = this.rpSendWrap(this.SPEC0(), (r) => this.rpCertSend(r), (r) => this.rpCertBulk(r)); s.condChips = [{ id: 'nonote', label: '한마디 없음', test: (r) => !r[this.rpK('내용')] }, { id: 'tosend', label: '보낼 것', test: (r) => r.status === '확인 대기' }]; s.bulk = [this.rpBulk('알림톡 발송', (r) => r.status === '확인 대기', (r) => this.rpCertSend(r), (L) => this.rpSetMany(L, '발송 완료'))]; return (this._spX = s); }
+  SPEC() { if (this._spX) return this._spX; const s = this.rpSendWrap(this.SPEC0(), (r) => this.rpCertSend(r), (r) => this.rpCertBulk(r)); s.condChips = [{ id: 'nonote', label: '한마디 없음', test: (r) => !r[this.rpK('내용')] }, { id: 'tosend', label: '보낼 것', test: (r) => r.status === '확인 대기' }]; s.bulk = [this.rpBulk('알림톡 발송', (r) => r.status === '확인 대기', (r) => this.rpCertSend(r), (L) => this.rpSetMany(L, '발송 완료'), ['교재 수료 보고서', '프로그램 수료 보고서'])]; return (this._spX = s); }
   rpCertBody(r) { const P = this.PS(), stu = r[this.rpK(P.tn)] || r.name, g = (n) => r[this.rpK(n)] || '';
     return stu + ' 학부모님께\n' + g('클래스') + ' 수료보고서입니다.\n수강 기간 ' + g('수강 기간') + ' · 출석률 ' + g('출석률') + '% · 평균 성적 ' + g('평균 성적') + '점\n\n' + g('내용'); }
   // 입력 격자(공용 표 P3, 261212): 내용(한마디)을 표 칸에서 바로 고침(보낸 줄은 고치지 않음)

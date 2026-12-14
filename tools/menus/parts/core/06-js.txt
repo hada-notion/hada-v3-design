@@ -155,7 +155,7 @@
   //   체크한 줄 중 can이 맞는 줄만 대상. 대상이 있으면 막대에 "n건 <label>" 단추 — 누르면 openConfirm(confirm(대상 줄들)). 선언에 items + each를 주면 줄별 결과(발송 완료·실패 · 실패만 다시)가 확인 창에 뜸.
   //   체크 중 빠진 줄이 있으면 단추 title로 "n건은 대상이 아니라 뺍니다". 옛 명세 confirm(run)·barActs는 그대로.
   bulkActs(rows) { const B = (this.SPEC().bulk || []).filter(Boolean), U = this.SPEC().unit || '건';
-    return B.map((b) => { const L = rows.filter((r) => !b.can || b.can(r) === true); if (!L.length) return null; const off = b.off ? b.off(L) : '', skip = rows.length - L.length;
+    return B.map((b) => { if (b.hide && b.hide(rows) === true) return null; const L = rows.filter((r) => !b.can || b.can(r) === true); if (!L.length) return null; const off = b.off ? b.off(L) : '', skip = rows.length - L.length;
       return { label: L.length + (b.unit || U) + ' ' + b.label, d: b.d || 'M20 6 9 17l-5-5', tip: off || (skip ? skip + (b.unit || U) + '은 대상이 아니라 뺍니다' : ''), off: off || '',
         pick: () => { if (off) { this.flash(off); return; } { const W = { doneW: '완료', runW: '처리 중' }, D = b.confirm(L.reduce((A, r) => A.concat(r && r.grp ? r.grp.items : [r]), [])); this.openConfirm(typeof D === 'function' ? (v) => Object.assign({}, W, D(v)) : Object.assign({}, W, D), b.label); } } }; }).filter(Boolean); }
   cfSpec() { const C = this.SPEC().confirm; return C && C.run ? C : null; }
