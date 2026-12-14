@@ -78,7 +78,7 @@ const s02 = card("02", "하위 메뉴 — 큰 메뉴마다 서브 칸(아이콘 
   stage(GROUPS.map((g, i) => cap(g + " — " + shown("g" + i) + "칸 보임" + (MENU[i][1].length - shown("g" + i) ? " · " + (MENU[i][1].length - shown("g" + i)) + "칸 숨김" : ""), sideBox("g" + i, hBox("g" + i)))).join(""), { gap: 20 }));
 
 const s03 = card("03", "관 · 역할에 따라 달라지는 모양", `같은 <code>menu</code> 가 상태에 따라 다르게 보임 — 틀이 정함(p21-menu.json 은 그대로). 전체 관(관이 둘 이상)이면 홈은 <code>only: 'all'</code> 칸만 · 큰 메뉴는 홈 · 설정만. 강사는 설정 › 권한 표의 기본값(<code>tools/role.js</code>)대로 재무 · 설정 일부가 빠짐.`,
-  stage(cap("전체 관 — 홈", sideBox("all", hBox("all"))) + cap("강사 — 학생", sideBox("t1", hBox("t1"))) + cap("강사 — 설정(매뉴얼만 보임)", sideBox("t2", hBox("t2"))), { gap: 24 }));
+  stage(cap("전체 관 — 홈", sideBox("all", hBox("all"))) + cap("강사 — 학생", sideBox("t1", hBox("t1"))) + cap("강사 — 매뉴얼", sideBox("t2", hBox("t2"))), { gap: 24 }));
 
 const sheet = [["큰 메뉴(레일)", RAIL.map((p, i) => [p, MENU[i][0], ""])]].concat(MENU.map(([g, its]) => [g, its.map((it) => [it[1], it[0], optT(it[2])])])).concat(MANUAL.length ? [["매뉴얼 갈래(설정 › 매뉴얼)", MANUAL.map(([n, p]) => [p, n, ""])]] : []);
 const s04 = card("04", `아이콘 한눈에 — 큰 메뉴 ${RAIL.length} · 칸 ${total - RAIL.length - MANUAL.length} · 매뉴얼 갈래 ${MANUAL.length}`, `아이콘은 Feather 선(24칸 · 굵기 1.8 · 둥근 끝)이고 색은 곁 글자색 · 이름으로(동그란 면 없음). 주황 칸 = 같은 path 를 둘 이상 자리가 씀(05). 칸 아래 작은 글 = 칸 옵션(hide · ord · only).`,
