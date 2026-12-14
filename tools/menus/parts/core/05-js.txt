@@ -388,10 +388,10 @@
   cellPick(e, r, a) {
     if (this._noClick || !r || (e && (e.shiftKey || e.ctrlKey || e.metaKey))) return;
     if (this.state.ce) this.ceCommit();
-    const was = !!(this.state.cs && this.state.cs.key === this.sk(r) && this.state.cs.a === a);   /* 이미 고른 날짜 칸을 한 번 더 누름 = 편집(숨은 입력창 대신 hada-range, 261214) */
+    const was = !!(this.state.cs && this.state.cs.key === this.sk(r) && this.state.cs.a === a);   /* 공용 표 규칙(대표 261214): 첫 누름 = 고르기만 · 이미 고른 칸을 한 번 더 누름(더블클릭 포함) = 그 칸 편집 + 보조창 같이 — 편집이 없는 칸(상태 배지 · 읽기 전용 · 롤업)은 보조창만(ceOpen이 가름) · 이름 칸은 첫 누름에 보조창 */
     this._csKeep = a !== this.SPEC().tn;   // 이름 칸만 보조창을 엶 — 다른 칸은 고르기만(열린 보조창은 그 줄로 바뀜). 첫 누름에 보조창이 열려 표 폭이 줄면 두 번째 누름이 다른 칸에 떨어지므로
     this.setState({ cs: { rk: r.name, a, key: this.sk(r) } });
-    if ((e && e.detail >= 2) || this.actEmpty(r, a) || (was && this.fType && this.fType(a) === 'date')) this.ceOpen(e, r, a); else this.ceGhost();
+    if ((e && e.detail >= 2) || this.actEmpty(r, a) || was) { this.ceOpen(e, r, a); const c2 = this.state.ce; if (!c2 || c2.ghost || c2.ro) { const i2 = this.rows().findIndex((x) => this.sk(x) === this.sk(r)); this.setState(Object.assign({ aside: true, none: false, dtab: 0 }, i2 >= 0 ? { row: i2 } : {})); } } else this.ceGhost();   /* 편집이 없는 칸(읽기 전용 · 자동 상태 · 롤업)은 보조창만 열림 */
     if (typeof requestAnimationFrame !== 'undefined' && typeof document !== 'undefined') requestAnimationFrame(() => this.cellFit(document.querySelector('[data-cs="1"]'), 0));
   }
   actEmpty(r, a) { const c = (this.SPEC().cols || []).find((x) => x.name === a); if (!c || !c.act) return false; let v = ''; try { v = typeof c.get === 'function' ? c.get(r) : ''; } catch (x) { v = ''; } return /^\s*[+＋]\s/.test(String(v == null ? '' : v)); }   /* 동작(act) 칸이 빈 값 안내('+ …')로 보이면 한 번 누름으로 바로 실행 — 값이 있는 칸은 그대로(한 번 = 칸 선택, 두 번 · Enter = 실행), 261213 대표 */
