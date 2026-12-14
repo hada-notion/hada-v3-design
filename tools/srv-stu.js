@@ -225,3 +225,18 @@
       ieGo(o, id, g) { const r = o.call(this, id, g); if (id === 'br' && this.state.ie === 'br') this.nwDdPop('br'); return r; },
     }));
   }
+  // ── 학생별 첫 등록일시 regAt(서버 판 79 enrollments.created_at · 판 82 보기 수강목록 '학생id', 대표 261214 총괄 결정) ──
+  // 수강목록을 학생id로 묶어 등록일시(created_at) 중 가장 이른 날 — 판 79 전 빈 줄은 시작(starts_on)으로 셈. 문의현황 '이번 달 등록학생' · 월별 등록이 r.regAt을 읽음(stuRegDay).
+  stuRegAtLoad() {
+    return this.srvCall({ op: 'slice', name: '수강목록' }).then((r) => {
+      if (!r || !r.ok) return r; const M = {};
+      (r.rows || []).forEach((x) => { const C = x.cells || {}, sid = C['학생id'] && C['학생id'].v != null ? String(C['학생id'].v) : ''; if (!sid) return;
+        const d = this.srvYmd(this.srvT(C['등록일시'])) || this.srvYmd(this.srvT(C['시작'])); if (d && (!M[sid] || d < M[sid])) M[sid] = d; });
+      this.setState({ srvRegAt: M }); return r; });
+  }
+  static {
+    this.srvWrap({
+      srvLoad(o) { return o.call(this).then((r) => (r && r.ok ? this.stuRegAtLoad().then(() => r) : r)); },
+      stuData0(o) { const M = this.state.srvRegAt || {}; return o.call(this).map((r) => (r && r.sid != null ? Object.assign(r, { regAt: M[String(r.sid)] || '' }) : r)); },
+    });
+  }
