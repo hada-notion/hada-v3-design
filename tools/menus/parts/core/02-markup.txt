@@ -357,6 +357,8 @@
 </div></sc-if>
 <!-- ▲부품:aside-embed -->
 <!-- ▼부품:pop-shell 원본 tools/parts/tpl/pop-shell.html · tools/tpl-sync.cjs가 복사 — 여기서 고치지 말 것 -->
+<!-- 팝오버 껍데기 pop-shell(공용 부품, 모듈 4-01) — 값 { pop: { on, x · y(자리 px, POPSHELL.place), z(층 숫자, 이름 → 숫자는 pop-shell-lib.js LAYER만 앎), maxH, label, st } } = POPSHELL.vals({ left, top, maxH, layer, label }). 안쪽은 쓰는 쪽이 이 칸에 끼움. 닫기(Esc · 바깥)는 POPSHELL.open이 맡음 — 템플릿 길은 화면이 닫기를 직접 이음. -->
+<sc-if value="{{pop.on}}" hint-placeholder-val="{{ false }}"><div data-pop-shell="1" role="menu" aria-label="{{pop.label}}" style="{{pop.st}};left:{{pop.x}}px;top:{{pop.y}}px;z-index:{{pop.z}};max-height:{{pop.maxH}}"><div data-pop-body="1"></div></div></sc-if>
 <!-- ▲부품:pop-shell -->
 <!-- ●자리:끼움 --></div></sc-for></div></sc-if>
 <!-- ▲부품:dash-cols -->
