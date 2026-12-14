@@ -70,7 +70,7 @@
     const o = Object.assign({ skipRows: true }, o0, why ? { off: why } : {}), B = this.asSendBtn(o), C = B.confirm, SEND = (C.items || []).filter((it) => !it.skipWhy), warn = (C.warnList || []).filter((w) => !/^막음/.test(w.why)).length, blocked = (o.to || []).filter((x) => x.block).length;
     const sentBefore = (C.warnList || []).filter((w) => /이미 발송/.test(w.why)).length;
     C.okOff = B.off || '';   /* 회색이면 '경고 줄 빼고 보내기'도 같이 막힘(확인 창이 okOff일 때 그 단추를 안 보임) */
-    C.w = 560;   /* 긴 단추 글 — 단계 창 중형 폭(wzW 560)과 같은 기존 값 */
+    C.w = ⟦값:창폭-기본⟧;   /* 긴 단추 글 — 단계 창 중형 폭(wzW 560)과 같은 기존 값 */
     C.okT = warn ? '경고 줄 포함해 보내기' : SEND.length > 1 ? SEND.length + '건 보내기' : '보내기';
     if (C.okAlt) C.okAlt.t = '경고 줄 빼고 보내기 (' + C.okAlt.items.length + '건)';
     C.retryT = (n) => '오류 ' + n + '명 다시 보내기';
