@@ -161,6 +161,9 @@ for (const it of items) {
 // ── 실제 화면과 맞음 / 다름(대표 261214 — 그림이 실제 화면과 달라 오해가 생김): real-check.json = 장 번호 → { 판정 맞음|다름|앱에 없음, 다름(무엇이 다른지), 열기(docs/ 기준 실제 주소 ?srv=0), 날짜 }. 그림은 안 고치고 표시만
 { let RC = {}; try { RC = JSON.parse(fs.readFileSync(path.join(__dirname, "real-check.json"), "utf8")); } catch (e) {}
   for (const it of items) if (it.tab === "new" && RC[it.id]) it.real = RC[it.id]; }
+// ── 부르는 이름(용어집): terms.json = 장 번호 → 화면에서 쓰는 우리말 이름들. 장 머리 한 줄로 붙임(원본 한 곳, C-P00 목록도 같은 파일)
+{ let TM = {}; try { TM = JSON.parse(fs.readFileSync(path.join(__dirname, "terms.json"), "utf8")); } catch (e) {}
+  for (const it of items) { const k = it.id; if (it.tab === "new" && Array.isArray(TM[k])) it.terms = TM[k]; } }
 // ── 시안 탭(대표 261213 "최신 · 이전 · 시안"): ① 낱장 = drafts.json 한 줄 → docs/parts/s/<파일> ② 폴더 = drafts/<id>/index.html(+ 쓰는 그림) + meta.json → docs/parts/s/<id>/ (지우지 않음, 상태 표지만)
 // 폴더 이름 규칙: P-<날짜>-common-<이름> (공통·값) · P-<날짜>-flowNN-<이름> (업무 흐름, NN 순) · P-<날짜>-menu-<이름> (메뉴·페이지). S-<날짜>-… 폴더 = 공통·값. meta.json = {name,status 확정|초안|참고,by,date,note,order(선택: 묶음 안 앞뒤, 작을수록 앞 · 기본 50)}
 // 옮길 때 각 시안 맨 위에 '← 부품 페이지 · 시안' 띠를 끼움(원본 파일은 안 고침). 부품 보기 안(iframe)에서는 숨김.

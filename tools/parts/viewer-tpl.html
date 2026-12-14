@@ -132,6 +132,7 @@ function drawInfo(it) {
     const f = document.createDocumentFragment(); f.appendChild(el("code", "", it.restore)); f.appendChild(document.createTextNode(" ")); f.appendChild(copyBtn(it.restore, "명령 복사"));
     const w = el("span"); w.appendChild(f); box.appendChild(row("다시 꺼내기", w));
   } else box.appendChild(row("판", it.same ? "지금 원본으로 그린 장 · " + it.same + " 판과 같음" : it.changed ? "지금 원본으로 그린 장 · " + it.changed.join("·") + " 판에서 바뀜(옛 장은 이전 탭)" : "지금 원본으로 그린 장"));
+  if (it.terms && it.terms.length) box.insertBefore(row("부르는 이름", it.terms.join(" · ")), box.firstChild);
   const u = it.uses || { list: [], notes: [], parts: [] }, w = el("div");
   if (u.list.length) {
     const d = el("details"), sm = el("summary", "", (u.scope === "전부" ? "모든 화면 " : u.scope === "엔진" ? "엔진 화면 전부 " : "") + u.list.length + "개 / " + META.all + (u.parts.filter((k) => k[0] !== "*").length ? " · 부품 " + u.parts.filter((k) => k[0] !== "*").join(", ") : ""));
@@ -179,10 +180,14 @@ document.addEventListener("keydown", (e) => {
 $("fr").addEventListener("load", () => { try { $("fr").contentWindow.document.addEventListener("keydown", (e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { step(e.key === "ArrowRight" ? 1 : -1); e.preventDefault(); } }); } catch (e) {} });
 window.addEventListener("resize", size);
 cnt();
-const h = decodeURIComponent(location.hash.slice(1)), hm = h.match(/^(old|val|draft)(?::|$)/), ht = hm ? hm[1] : "new", hid = h.replace(/^(old|val|draft):?/, "");
-let hi = ITEMS.findIndex((x) => x.id === hid && x.tab === ht);
-if (hi < 0 && hid) hi = ITEMS.findIndex((x) => x.id === hid);
-if (hi >= 0) go(hi); else setTab(ht);
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1)), hm = h.match(/^(old|val|draft)(?::|$)/), ht = hm ? hm[1] : "new", hid = h.replace(/^(old|val|draft):?/, "");
+  let hi = ITEMS.findIndex((x) => x.id === hid && x.tab === ht);
+  if (hi < 0 && hid) hi = ITEMS.findIndex((x) => x.id === hid);
+  if (hi >= 0) go(hi); else setTab(ht);
+}
+route();
+window.addEventListener("hashchange", () => { const h = decodeURIComponent(location.hash.slice(1)).replace(/^(old|val|draft):?/, ""); if (!ITEMS[cur] || ITEMS[cur].id !== h) route(); });   /* 장 안 링크(C-P00 부르는 이름 목록)가 바깥 주소 #장번호로 보냄 */
 </script>
 </body>
 </html>
