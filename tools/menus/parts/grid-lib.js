@@ -700,7 +700,8 @@
     if (!L) { const s = typeof S.seed === 'function' ? S.seed.call(this) : S.seed; L = Array.isArray(s) ? JSON.parse(JSON.stringify(s)) : []; }
     this.stoSave(L, S); return L;
   }
-  stoSave(L, S) { S = S || this.stoSpec(); if (!S || !S.key) return false; try { let o = L; if (S.wrap) { try { o = JSON.parse(localStorage.getItem(S.key) || '{}') || {}; } catch (e) { o = {}; } if (Array.isArray(o) || typeof o !== 'object') o = {}; o[S.wrap] = L; } localStorage.setItem(S.key, JSON.stringify(o)); } catch (e) { return false; } return true; }
+  stoSave(L, S) { S = S || this.stoSpec(); if (!S || !S.key) return false; if (this.stoSubK()[S.key]) return false;   /* 보조 저장 열쇠에는 화면 줄을 쓰지 않음(C-P46) */
+    try { let o = L; if (S.wrap) { try { o = JSON.parse(localStorage.getItem(S.key) || '{}') || {}; } catch (e) { o = {}; } if (Array.isArray(o) || typeof o !== 'object') o = {}; o[S.wrap] = L; } localStorage.setItem(S.key, JSON.stringify(o)); } catch (e) { return false; } return true; }
   stoMask(r, M) {
     if (!M) return r; const T = this.stoCtx(); if (typeof M === 'function') return M.call(this, r, T) || r;
     if (M.roles && M.roles.indexOf(T.role) < 0) return r;
@@ -733,6 +734,16 @@
     Object.keys(ED).forEach((k) => { if (!seen[k]) keepEd[k] = ED[k]; });
     this.stoSave(out, S); this.state.lx = Object.assign({}, X, { add: keepAdd, dup: [], del: {}, ed: keepEd }); return L0;
   }
+  /* 보조 저장(C-P46 sub, 261214) — 줄 모양이 아닌 꾸러미(과제 × 학생 제출 · 테스트 × 학생 점수). 화면 줄 저장(store.key)과 따로: stoFlush · stoNotice가 절대 건드리지 않음.
+     stoSubRead(열쇠, 되돌리기 꾸러미?) · stoSubSave(열쇠, 목록) · stoSubPut(열쇠, idF, 줄 열쇠, 학생, 기록 | null, 알림 글?, 되돌리기 꾸러미?) — 알림은 bare(코어 훅 안 거침)로 이 저장의 되돌리기만 실음.
+     한 번 보조 저장으로 쓴 열쇠는 _stoSubK에 적어 두고, 화면 줄 저장(stoSave)이 같은 열쇠에 쓰려 하면 막음(줄 모양이 달라 망가짐) */
+  stoSubK() { return this._stoSubK || (this._stoSubK = {}); }
+  stoSubRead(k, uk) { this.stoSubK()[k] = 1; const U = uk && this.undoTake ? this.undoTake(uk) : null; if (U) Object.keys(U).forEach((kk) => { try { if (U[kk] == null) localStorage.removeItem(kk); else localStorage.setItem(kk, U[kk]); } catch (e) {} });
+    try { const L = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(L) ? L : []; } catch (e) { return []; } }
+  stoSubSave(k, L) { this.stoSubK()[k] = 1; try { localStorage.setItem(k, JSON.stringify(Array.isArray(L) ? L : [])); } catch (e) {} this.setState({ ttRev: (this.state.ttRev || 0) + 1 }); }
+  stoSubPut(k, idF, key, n, rec, t, uk) { uk = uk || '__sb'; let raw0 = null; try { raw0 = localStorage.getItem(k); } catch (e) {}
+    const L = this.stoSubRead(k, uk).filter((x) => !(String(x[idF]) === String(key) && x.stu === n)); if (rec) L.push(Object.assign({ [idF]: key, stu: n }, rec)); this.stoSubSave(k, L);
+    if (this.notice) { const P = this.undoPut ? this.undoPut(JSON.parse(JSON.stringify(this.state.lx || {})), uk, { [k]: raw0 }) : null; this.notice(t || (n + ' · 저장했습니다'), P ? P.undo : null, undefined, true); } }
   stoNotice(t, undo) { const S = this.stoSpec(); if (!S || !S.undoKey) return null; return this.undoPut(undo, S.undoKey, this.stoFlush(S)); }   /* core notice가 noticeHook 없는 화면에서 부름 */
   stoPut(L, t, after) { const S = this.stoSpec(); if (!S) return; const before = this.undoPut(JSON.parse(JSON.stringify(this.state.lx || {})), S.undoKey || '__st', this.stoL(S)); this.stoSave(L, S); this.setState(Object.assign({ stoRev: (this.state.stoRev || 0) + 1 }, after || {})); this.notice(t, before ? before.undo : null); }   /* 화면이 저장을 바로 바꿀 때: 바뀌기 전 목록을 꾸러미에 싣고 알림 */
   /* 칸 계산 derive(cols[].derive) — 칸 명세에 get이 없고 derive: (줄, 맥락) => 값이면 get으로 만들고(오류 = 빈 글) 읽기 전용(ro)으로. 맥락 = stoCtx() { today · role · date(글) · days(a, b) · ls(열쇠) · scr(메뉴 id) · rows() } */

@@ -56,7 +56,14 @@ const secs = [
   section("11", "그림자 (카드 · 서랍 · 모달)", sh, "값 표에 그림자 이름이 아직 없음 — 옛 그림 그대로(앱 화면은 그림자를 화면마다 직접 씀).", "", true),
   section("12", "지키는 규칙", ruleHtml, "옛 시트 글 그대로(규칙 글 — 앱 화면 그림 아님).", "", true),
 ];
-const spec = specCard("C-P00", "11", "12", "값 파일 tools/parts/values/values.json", [
+// ── 부르는 이름 → 장 번호(가나다순): 원본 tools/parts/terms.json 한 곳(장 머리 '부르는 이름' 줄도 같은 파일). 누르면 그 장으로 — 바깥(부품 보기) 주소 #장번호
+const TERMS = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "terms.json"), "utf8")), termRows = [];
+for (const [id, names] of Object.entries(TERMS)) if (id[0] !== "_") for (const n of names) termRows.push([n, id]);
+termRows.sort((a, b) => a[0].localeCompare(b[0], "ko") || a[1].localeCompare(b[1]));
+const termByName = {}; for (const [n, id] of termRows) (termByName[n] = termByName[n] || []).push(id);
+const termHtml = `<div style="display:flex;flex-wrap:wrap;gap:8px 10px;width:100%">${Object.entries(termByName).map(([n, ids]) => `<span style="display:inline-flex;align-items:center;gap:8px;min-width:230px;padding:6px 10px;border:1px solid ${LINE};border-radius:6px;background:${WELL};font-size:13px"><b style="color:${INK};font-weight:600">${esc(n)}</b><span style="color:${SUB}">→</span>${ids.map((id) => `<a href="../#${id}" target="_top" style="color:${ACC};font-weight:600;text-decoration:none">${id}</a>`).join(" · ")}</span>`).join("")}</div>`;
+secs.push(section("13", "부르는 이름 → 장 번호 (" + Object.keys(termByName).length + "개 · 가나다순)", termHtml + tx("대표가 부품 · 값을 말로 부를 때 쓰는 이름. 누르면 그 장으로 이동. 이름 원본 = tools/parts/terms.json 한 곳(각 장 머리 '부르는 이름' 줄도 같은 파일)."), "tools/parts/terms.json — 새 이름은 이 파일에만 더함."));
+const spec = specCard("C-P00", "14", "15", "값 파일 tools/parts/values/values.json", [
   ["색", "{ 이름: '#RRGGBB' }", "'파랑-7': '" + C("파랑-7") + "'", "색 기둥 " + main.length + "개 + 별칭 " + dotted.length + "(이름에 점 = 합친 기둥). 원본은 값 이름표"],
   ["강조", "{ 이름: '#RRGGBB' }", "'강조': '" + VAL.강조.강조 + "'", "학원 스킨 묶음 넷(강조 · 연한바탕 · 누름 · 위글자) — CSS 변수로 실행 중 바뀜"],
   ["글꼴", "{ 이름: '글꼴 목록' }", "'글꼴-기본'", "글꼴은 이름 하나 — " + esc(String((VAL.글꼴 || {})["글꼴-기본"] || "").split(",")[0])],
