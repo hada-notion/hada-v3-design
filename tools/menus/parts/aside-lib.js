@@ -20,6 +20,8 @@
   sendAutoOk(kind) { return this.sendAutoKinds().indexOf(kind) >= 0; }
   sendRole() { try { return window.hadaRole ? window.hadaRole.role() : ((localStorage.getItem('hada-v3-role') || '').trim() || '원장'); } catch (e) { return '원장'; } }
   sendRoleOk() { const R = this.sendRole(); return R === '원장' || R === '실장'; }   /* 서버 기준(발송 = 원장 · 실장). permOf에 send 키가 생기면 그쪽을 읽도록 바꿈 */
+  /* 보낼 것 n(6-05 알림 거리 수): 한 곳에서 셈. 청구 안내 = 목록 줄 state가 '발송 전' · '다시 안내 필요'인 학생 수(서버가 주는 값 그대로) · 휴강 · 결석 · 그 밖 = 서버 알림 구분이 아직 없어 '—'. 알약 자리 연결은 headChips가 main에 들어온 뒤 */
+  sendTodoCount(kind, rows) { if (kind !== '청구 안내' && kind !== '수강료 안내') return '—'; return (rows || []).filter((r) => r && (r.state === '발송 전' || r.state === '다시 안내 필요')).length; }
   sendOffLine() { return '설정 › 알림에서 켜면 보낼 수 있습니다 →'; }   /* 스위치 꺼짐 한 줄(단추는 숨김) */
   asSendBtn(s) {
     const { T, tail, LIM, to0, to, over, many, srcOf, nTel, before, last, off, test, dd, WL, SEND, ALT } = this.sendJudge(s);
