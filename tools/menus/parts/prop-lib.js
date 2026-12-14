@@ -86,13 +86,13 @@
   propPersonKind(c) { const k = c && (c.link || (c.prop && this.propParse(c.prop).o.find((x) => x === '직원' || x === '학생'))); return k === '학생' ? '학생' : (k === '직원' || (c && c.staff) ? '직원' : (this.stuColQ && c && this.stuColQ(c.name || '') ? '학생' : '직원')); }
   /* 값 → 사람 이름들(여럿 = 쉼표 · 가운뎃점 · 줄 나눔) */
   propPersonList(v, many) { const t = String(v == null ? '' : v).trim(); if (!t) return []; return (many ? t.split(/[,·\n]/) : [t]).map((x) => x.trim()).filter(Boolean); }
-  /* 그만둔 사람인가 — o.gone = (이름) => 참/거짓 또는 이름 목록. 꼬리 글 = 직원 퇴사 · 학생 퇴원 */
-  propPersonGone(k, n, o) { const g = o && o.gone; return !!(g && (typeof g === 'function' ? g(n) : Array.isArray(g) && g.includes(n))); }
+  /* 그만둔 사람인가 — 서버 칸 staff.left_on(날짜, 값이 있으면 그만둠, 대표 261214). o.staff = 직원 줄들 [{ name, left_on }] 또는 o.gone = (이름) => 참/거짓 · 이름 목록(학생 퇴원은 호출하는 쪽이 알려 줌). 꼬리 글 = 직원 퇴사 · 학생 퇴원 */
+  propPersonGone(k, n, o) { const g = o && o.gone, S = o && o.staff; if (k === '직원' && Array.isArray(S)) { const x = S.find((y) => y && y.name === n); if (x) return !!x.left_on; } return !!(g && (typeof g === 'function' ? g(n) : Array.isArray(g) && g.includes(n))); }
   /* 칸 하나 → { items: [{ name, pre('av'|null), tail, gone, goneT }], more(+n 수), moreT } — 여럿이면 셋까지 아바타를 겹쳐 보이고 나머지는 +n(기획 3장).
      직원 = 아바타 + 이름 · 학생 = 이름 + 학교 · 학년(짧게 = 이름만 · 폰 카드는 아바타 + 이름, 꼬리 숨김) */
   propPersonShow(c, v, r, o) { const k = this.propPersonKind(c), L = this.propPersonList(v, !!(c && c.many)), short = !!(o && o.short), N = 3;
     const items = L.slice(0, N).map((n) => { const p = this.propLink(k, n, r, short) || { pre: null, name: n, tail: '' }, gone = this.propPersonGone(k, n, o), gt = gone ? (k === '학생' ? '퇴원' : '퇴사') : '';
-      return { name: p.name, pre: k === '직원' ? p.pre : null, tail: gone ? gt : (p.tail || ''), gone, goneT: gt, ink: gone ? '⟦값:회색-6|글자⟧' : '' }; });
+      return { name: p.name, pre: k === '직원' ? p.pre : null, tail: gone ? gt : (p.tail || ''), gone, goneT: gt, ink: gone ? '⟦값:회색-6|글자⟧' : '' /* 상태-끝 자리 */ }; });
     return { k, items, more: Math.max(0, L.length - N), moreT: L.length > N ? '+' + (L.length - N) : '', many: L.length > 1, empty: !L.length }; }
   /* 사람 필터(기획 2장): 이 사람 · 아님 · 나 · 비어 있음. rule = [칸, 연산, 값] · me = 로그인한 사람 이름 */
   propPersonOps() { return ['이다', '아님', '나', '비어 있음']; }
@@ -117,7 +117,7 @@
   propPhHit(v, q) { const t = String(q == null ? '' : q).trim(); if (!t) return true; const d = this.propPhDigits(v), qd = t.replace(/\D/g, ''); return !!d && (qd ? d.indexOf(qd) >= 0 : false) || this.propPhShow(v).indexOf(t) >= 0; }
   /* 전화 칸 마크업 조각(tools/parts/tpl/phone-cell.html) 값 — c = 칸 · v = 저장 값 · o = { can: 권한 있는 사람인가(가림 풀기), seen: 눌러 보는 중, phone: 폰인가, hover } */
   propPhVals(c, v, o) { o = o || {}; const d = this.propPhDigits(v), masked = !!(c && c.mask) && !(o.can && o.seen);
-    return { on: !!d, t: d ? (masked ? this.propPhMask(d) : this.propPhShow(d)) : '', warn: !this.propPhOk(d), warnT: '확인 필요', masked, canSee: masked && !!o.can, seeT: '보기',
+    return { on: !!d, t: d ? (masked ? this.propPhMask(d) : this.propPhShow(d)) : '', warn: !this.propPhOk(d) /* 상태-경고 자리 */, warnT: '확인 필요', masked, canSee: masked && !!o.can, seeT: '보기',
       tel: o.phone && d ? 'tel:' + d : '', telOn: !!d && !masked, smsOn: !!d && !masked, telT: '전화', smsT: '문자', sms: { confirm: true, to: d } }; }
   /* 좁은 화면 숨김 순위 4 */
   propPhRank() { return 4; }
@@ -130,7 +130,7 @@
   /* 확장자 → Feather 아이콘 이름 */
   propFileIcon(ext) { return /^(jpe?g|png|gif|webp|bmp|heic)$/.test(ext) ? 'image' : /^(pdf|hwp|hwpx|docx?|txt|xlsx?|pptx?|csv)$/.test(ext) ? 'file-text' : 'file'; }
   /* 올리기 선택 꼴(field-lib filePick · fileDrop에 그대로): 사진 = 그림만 · 파일 = 선언한 확장자(없으면 모두), 여럿 선언일 때만 여럿 */
-  propFileOpt(c, o) { const k = this.propOf(c); return Object.assign({ accept: k === '사진' ? 'image/*' : (c && c.accept) || undefined, multiple: k === '사진' ? false : !!(c && c.many), maxMB: (c && c.maxMB) || (k === '사진' ? 5 : 20) }, o || {}); }
+  propFileOpt(c, o) { const k = this.propOf(c); return Object.assign({ accept: k === '사진' ? 'image/*' : (c && c.accept) || undefined, multiple: k === '사진' ? false : !!(c && c.many), maxMB: (c && c.maxMB) || (k === '사진' ? 5 /* 임시 — 서버에 사진 한도 수치 없음 */ : 20 /* 서버 20971520바이트 */) }, o || {}); }
   /* 올리기 안내 한 줄: 못 쓴 파일이 있으면 개수를 알림 */
   propFileMsg(skip, c) { if (!skip) return ''; const k = this.propOf(c); return k === '사진' ? '그림 파일이 아니거나 너무 큰 파일 ' + skip + '개는 올리지 않았습니다' : '꼴이나 크기가 맞지 않는 파일 ' + skip + '개는 올리지 않았습니다'; }
   /* 올리기: 고르기 창 → 거름 → done(파일들) + 안내. 사진(네모)은 imgShrink({ square })로 가운데를 잘라 줄임 */
