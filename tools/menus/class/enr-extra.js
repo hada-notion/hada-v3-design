@@ -270,7 +270,9 @@
 
   // ── 다른 화면에서 수강학생으로 건너옴(학생 화면 enrGo → 틀이 d.sync.enrGo로 부름, 메뉴 요청 261213): { name } = 그 학생 줄 보조창 열기 · { name, end } = 그 학생 수강 줄의 기존 종료 확인창 · { nw } = 기존 수강등록 창(학생 칸 미리 채움). 새 단추 · 새 창 · 새 저장 없음 — 위 함수만 부름 ──
   enrGoTo(o) { o = o || {}; const nm = String(o.name || o.nw || ''), live = (r) => r.status === '수강 중' || r.status === '예정' || r.status === this.ENR().pause;
-    if (o.nw) { this.openConfirm(this.enrAddDecl(), '수강등록'); if (nm) this.setState({ cf: Object.assign({}, this.state.cf, { vals: Object.assign({}, (this.state.cf && this.state.cf.vals) || {}, { stu: nm }) }) }); return; }
+    if (o.nw || o.add) { this.openConfirm(this.enrAddDecl(), '수강등록'); const pick = (L, t) => ((L || []).find((x) => x.t === t) || {}).v, V = {};   /* 서버 모드는 목록 값 = id라 이름으로 찾아 채움(없으면 이름 그대로) */
+      if (nm) V.stu = this.srvOn && this.srvOn() ? pick(this._srvSt, nm) || nm : nm; if (o.cls) V.cls = this.srvOn && this.srvOn() ? pick(this._srvCl, o.cls) || o.cls : o.cls;
+      if (nm || o.cls) this.setState({ cf: Object.assign({}, this.state.cf, { vals: Object.assign({}, (this.state.cf && this.state.cf.vals) || {}, V) }) }); return; }
     const ck = o.cls ? this.clsK0(o.cls) : '', me = (r) => !r.draft && r.name === nm && (!ck || this.clsK0(r.c0 || '') === ck);   /* 학생 + 클래스(있으면)로 그 수강 줄 — 같은 학생 여러 반 */
     const R = this.rows(), i0 = R.findIndex((r) => me(r) && live(r)), i = i0 >= 0 ? i0 : R.findIndex(me); if (i < 0) { this.flash(nm + (o.cls ? ' · ' + o.cls : '') + ' 수강 줄이 없습니다'); return; }
     this.setState({ row: i, none: false, aside: true, dtab: 0 });
