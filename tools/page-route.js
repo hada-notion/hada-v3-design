@@ -48,10 +48,10 @@
    *   끼운 앱(?emb=1): 틀(관 · 윗줄 · 사이드 · 채팅 · 화면 제목 줄)만 숨기고 보기 탭 · 도구 줄 · 표 · 보조창은 메뉴와 한 벌.
    *   필터는 그 화면의 보기 탭마다 같은 규칙(사람이 필터 창에서 보고 고칠 수 있음 — 메뉴에서 거른 것과 같은 모양).
    *   저장: 화면 저장(hada-v3-screen-*)에는 데이터(s.lx)만 합쳐 쓰고 '어디'(rs · ss · 탭 · 필터 · 보조창)는 쓰지 않음 — 메뉴 화면 상태를 오염시키지 않게. */
-  function embSrc(at, rule, tab, pd, open) {   /* rule = 한 줄 [칸, 조건, 값] 또는 여러 줄 [[...], [...]](모두 맞음) · tab = 끼울 보기 탭 이름(없으면 첫 탭 — 캘린더 같은 다른 레이아웃을 고를 때) · pd = 페이지 대시보드 이름(그 메뉴 현황 탭이 이 대상 몫 대시보드를 그림) */
+  function embSrc(at, rule, tab, pd, open, tb) {   /* rule = 한 줄 [칸, 조건, 값] 또는 여러 줄 [[...], [...]](모두 맞음) · tab = 끼울 보기 탭 이름(없으면 첫 탭 — 캘린더 같은 다른 레이아웃을 고를 때) · pd = 페이지 대시보드 이름(그 메뉴 현황 탭이 이 대상 몫 대시보드를 그림) */
     try {
       var T = window.top, R = T && T.hadaRouteOf ? T.hadaRouteOf(at) : null; if (!R || !R.id) return '';
-      return R.id + '.html?emb=1&rs=' + R.rs + '&ss=' + R.ss + '&at=' + enc(at) + '&f=' + enc(JSON.stringify(rule || [])) + (tab ? '&vt=' + enc(tab) : '') + (pd ? '&pd=' + enc(pd) : '') + (open ? '&open=' + enc(open) : '');
+      return R.id + '.html?emb=1&rs=' + R.rs + '&ss=' + R.ss + '&at=' + enc(at) + '&f=' + enc(JSON.stringify(rule || [])) + (tab ? '&vt=' + enc(tab) : '') + (pd ? '&pd=' + enc(pd) : '') + (open ? '&open=' + enc(open) : '') + (tb === 0 ? '&tb=0' : '');
     } catch (e) { return ''; }
   }
   /* 거른 메뉴로 가기(대표 261213 개별 페이지 대시보드 카드): 틀 주소를 그 메뉴로 옮기고, 그 화면이 자리에 오면 보기 탭마다 같은 필터를 건다(사람이 필터 창에서 보고 지울 수 있음 — 메뉴에서 직접 거른 것과 같은 모양) */
@@ -85,6 +85,8 @@
       + 'html[data-emb] [data-part="상단 바"],html[data-emb] [data-part="학원 칸"],html[data-emb] [data-part="사이드 칸"],html[data-emb] [data-part="채팅 칸"]{display:none!important}'   /* 틀 이름표(기본틀) */
       + 'html[data-emb] [data-pghead]>div:first-child,html[data-emb] [data-pghead]>[data-step]{display:none!important}'
       + 'html[data-emb] [data-pghead]{padding-top:0!important}html[data-emb] [role=tablist][data-tabl="1"]{visibility:hidden!important}';   /* 탭은 한 줄만(대표 261213 "탭이 2번 나올 필요 없어"): 끼운 화면의 보기 탭은 숨기고, 그 줄을 페이지 탭 줄과 겹쳐 도구 줄이 페이지 탭 줄 오른쪽에 오게 함(겹침 CSS = Full 개별 페이지 줄) */
+    if (qv('tb') === '0') { document.documentElement.setAttribute('data-embnotb', '1'); st.textContent += 'html[data-embnotb] [role=tablist][data-tabl="1"],html[data-embnotb] [role=tablist][data-tabl="1"]~div,html[data-embnotb] [role=tablist][data-tabl="1"]~span{display:none!important}html[data-embnotb] [data-pghead]{display:none!important}html[data-embnotb] main{padding-left:0!important;padding-right:0!important;padding-top:0!important}'; }   /* 보조창 탭 미리보기(tb=0): 도구 단추(돋보기 · 설정 · 인쇄 · 거르기 · +)는 숨김(대표 261214 — 같은 끼움 선언을 보조창 · ⤢가 한 벌로) */
+    st.textContent += 'html[data-emb] [data-chatfab],html[data-emb] [data-chatpop]{display:none!important}';   /* 끼운 앱의 채팅 단추 · 창은 숨김 — 바깥 틀의 것 하나만(끼움 때문에 단추가 둘 보이던 것, 261214) */
     st.textContent += 'html[data-embopen] main,html[data-embopen] [data-pghead]{display:none!important}html[data-embopen] aside[data-aside]{width:100%!important;flex:1 1 0!important;border-left:0!important;animation:none}html[data-embopen] aside[data-aside] .awh{display:none}';
     document.head.appendChild(st);
     var SI = Storage.prototype.setItem, mine = function (k) { return /^hada-v3-(screen-|count$|nav$)/.test(k); };
@@ -95,6 +97,7 @@
     };
     var rs = +qv('rs'), ss = +qv('ss'), vt = qv('vt'), pd = qv('pd'), rule = null; try { rule = JSON.parse(qv('f') || 'null'); } catch (e) { rule = null; }
     var rules = rulesOf(rule);
+    window.addEventListener('message', function (e) { if (!e || !e.data || e.data.hadaFilter === undefined) return; var C2; try { C2 = comp; } catch (x) { C2 = null; } if (C2 && typeof C2.cfgKeyOf === 'function') putRules(C2, rulesOf(e.data.hadaFilter)); });   /* 부모(보조창)가 줄이 바뀌면 iframe을 다시 만들지 않고 거르기만 바꿈 */
     var apply = function () {
       var C; try { C = comp; } catch (e) { C = null; } if (!C || typeof C.setState !== 'function') return;   /* comp = 화면 엔진(build-app 앞 스크립트) */
       if (pd) { C._spec = null; C._spec1 = null; C._spX = null; }   /* 명세는 이 글보다 먼저 만들어져 캐시됨 — 페이지 대시보드(hadaPage.pd)를 읽게 다시 만듦 */
