@@ -33,7 +33,7 @@
       out.push(this.scLine((r.name || '학생') + ' 수료보고서', d0, r.nid, cls, this.calCol('certstd', r, '작성자'))); }); return out; }
   /* 보낸 기록 — 발송 기록 저장(hada-v3-sent): 실패는 제목에 표시 · 시각 있으면 그 시각(한 시간) */
   calSrc_발송기록() { let L = []; try { L = JSON.parse(localStorage.getItem('hada-v3-sent') || '[]') || []; } catch (e) { L = []; } const out = [];
-    L.forEach((x) => { if (!x || (x.ok === false) !== fail) return; const d0 = this.scPd(x.at); if (!d0) return; const m = /[T ](\d{1,2}):(\d{2})/.exec(x.at || ''), s = m ? +m[1] + (+m[2]) / 60 : null, stu = (x.stu || []).filter(Boolean);
+    L.forEach((x) => { if (!x) return; const d0 = this.scPd(x.at); if (!d0) return; const m = /[T ](\d{1,2}):(\d{2})/.exec(x.at || ''), s = m ? +m[1] + (+m[2]) / 60 : null, stu = (x.stu || []).filter(Boolean);
       out.push({ t: (stu[0] || x.to || '받는 사람 없음') + ' ' + (x.kind || '발송') + (x.ok === false ? ' 실패' : ''), d0, d1: null, s, e: null, key: x.id || '', who: x.by || '', scope: { 학생: stu }, imp: false, sb: x.kind || '기타', c: x.ok === false ? this.optClr('빨강') : null });   /* 실패 = 빨강 줄 색(줄 색이 분류 색보다 먼저 — cal-row-color) + '실패' 글자 */ }); return out; }   /* 실패 = 빨강 칩 + '실패' 글자 */
   SPEC() { if (this._spS) return this._spS; const s = this.SPEC0(), why = '발송일정은 보기만 합니다 — 보내는 일은 각 원본 메뉴에서 사람이 합니다', go = { label: '발송 기록으로 가기', menu: [8, 4] };
     s.perm = { make: { v: '불가', why, go }, edit: { v: '불가', why, go }, trash: { v: '불가', why, go }, trashKind: 'none' };
