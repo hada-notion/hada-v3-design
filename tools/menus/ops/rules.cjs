@@ -2,9 +2,9 @@
 // 꼴: { id, screen?(명세 id — 있으면 그 화면 SPEC().rules에 실림), t(규칙 한 줄: 조건→결과), src('서버' | '서버 확인 필요' | '화면'), at('폴더/파일:줄' — tools/menus 기준, 줄이 바뀌면 검사에서 경고만), who?(권한 규칙이면 역할) }
 // 근거 표시 '서버' = 코드 주석에 서버 판 번호·답이 적힌 것, '서버 확인 필요' = 그런 근거가 코드에 없는 것(서버 저장소 확인 전). 추측으로 규칙을 만들지 않음.
 module.exports = [
-  {"id": "ops-notice-window", "screen": "notice", "t": "종류가 '공지'인 줄만 대상. 공지 중=날짜가 오늘 기준 30일 안(앞날 포함), 이전 공지=그보다 오래된 것", "src": "서버 확인 필요", "at": "ops/notice-extra.js:3"},
+  {"id": "ops-notice-window", "screen": "notice", "t": "서버에 공지 표·기간이 없음 — '공지 중'=오늘 기준 30일 안, 이전 공지=그보다 오래된 것은 화면 규칙", "src": "화면", "at": "ops/notice-extra.js:3"},
   {"id": "ops-todo-hold", "screen": "todo", "t": "할 일 '보류'를 켜면 마감일·완료를 비워 읽음(저장은 안 바꿈). 보드·목록엔 남고 달력에서는 빠짐", "src": "서버", "at": "ops/todo-mirror.js:17"},
-  {"id": "ops-sched-state", "t": "일정 상태: 끝날(없으면 날짜)이 오늘보다 이전=지난, 아니면 다가오는", "src": "서버 확인 필요", "at": "ops/sched-block.js:11"},
+  {"id": "ops-sched-state", "t": "일정 상태: 끝날(없으면 날짜)이 오늘보다 이전=지난, 아니면 다가오는", "src": "화면", "at": "ops/sched-block.js:11"},
   {"id": "ops-files-owner", "screen": "files", "t": "자료 수정은 올린 사람 본인만. 남이 올린 자료는 서버가 거절 → 그 문구를 보이고 되돌림", "src": "서버", "at": "ops/files-extra.js:59", "who": "올린 사람"},
   {"id": "ops-legal-readonly", "screen": "legal", "t": "법정 서류(출석부·수강생 대장·영수증 원부·금전출납부)는 읽기만, 인쇄·엑셀로만 내보냄", "src": "서버", "at": "ops/legal-extra.cjs:14"},
 ];
