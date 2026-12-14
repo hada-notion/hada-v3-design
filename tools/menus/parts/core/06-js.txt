@@ -432,7 +432,7 @@
     rows.forEach((r) => {
       let c = 0;
       if (id === -1) c = K(r.name, 14) * 1.05 + ((this.nmIcOn() || (this.PS ? this.PS().id : this.SPEC().id) === 'staff' || this.clsCol(this.SPEC().tn)) ? 28 : 0);   /* 이름 앞 로고·아바타·클래스 점 자리까지(잘리지 않게, 대표 261211) */
-      else { const t = this.attrShow(r, AT[id]); c = K(t, 14) + (id === 1 ? 16 : (id === 4 ? 14 : 0)) + (t && this.staffCol(AT[id]) ? 28 : 0) + (t && this.clsCol(AT[id]) ? 18 : 0); if (t && this.stuColQ(AT[id])) { const mt = this.stuMeta(t); if (mt) c += 6 + K(mt, 12); }   /* 학생 칸 = 학교 · 학년까지 넣은 폭이 하한(대표 261211) */ const cb = (this.COLS()[id] || {}).btn, B = cb ? cb(r) : null; if (B) c += K(B.t, 12) + 40; }   /* 단추 칸 = 단추 글 + 안쪽 여백까지(잘리지 않게) */
+      else { const t = this.attrShow(r, AT[id]); c = K(t, 14) + (id === 1 ? 16 : (id === 4 ? 14 : 0)) + (t && this.staffCol(AT[id]) ? 28 : 0) + (t && this.clsCol(AT[id]) ? 18 : 0); if (t && this.stuColQ(AT[id])) { const mt = this.stuMeta(t); if (mt) c += 6 + K(mt, 12); } if (t && this.propLinkText) { const cc = this.COLS()[id], L = cc && this.propLinkKind(cc) === '학교' ? this.propLinkText(cc, t, r) : null; if (L && L.tail) c += 6 + K(L.tail, 12); }   /* 학교 칸 = 이름 뒤 구분 표시(초 · 중 · 고)까지 넣은 폭이 하한(261214 fix-school-col) */   /* 학생 칸 = 학교 · 학년까지 넣은 폭이 하한(대표 261211) */ const cb = (this.COLS()[id] || {}).btn, B = cb ? cb(r) : null; if (B) c += K(B.t, 12) + 40; }   /* 단추 칸 = 단추 글 + 안쪽 여백까지(잘리지 않게) */
       if (c > w) w = c;
     });
     return Math.max(80, Math.min(520, Math.ceil(w + 36)));
