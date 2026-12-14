@@ -16,11 +16,11 @@
     return (this._spX = s); }
   feeCols() { return this._fc || (this._fc = [{ name: '클래스', type: 'sel', ref: true, get: (r) => r.cls },
       { name: '달', type: 'sel', ref: true, get: (r) => r.mon, kind: 'month', pair: 'single', src: 'fixed', note: '27 month_adjusts.month · 28 bills.month(결정5: hada-month) — 기간 머리가 고름, 줄에서는 읽기' },
-      { name: '청구액', type: 'num', get: (r) => this.won(r.fee - (Number(r.dc) || 0)) },
+      { name: '청구액', type: 'num', get: (r) => this.wonRaw(r.fee - (Number(r.dc) || 0)) },
       { name: '상태', type: 'sel', get: (r) => this.feeStView(r), opts: ['청구 전', '미납', '부분 납부', '완납', '과오납', '취소'], chip: (r) => this.feeC()[r.status === '부분 납부' || r.status === '과오납' ? r.status : r.st] },
       { name: '확인', type: 'sel', get: (r) => this.feeChkT(r), opts: ['확인 필요', '확인함'], chip: (r) => (this.feeChkT(r) === '확인함' ? this.optClr('초록') : this.optClr('노랑')) },
       { name: '납부일', type: 'date', get: (r) => r.paid, key: 'paid', ph: '예: 2026.12.05', kind: 'date', pair: 'single', src: 'input', note: '30 payments.paid_on(결정8: 날짜만)' },
-      { name: '수강료', type: 'num', get: (r) => this.won(r.fee) },
+      { name: '수강료', type: 'num', numUnit: '원', get: (r) => this.wonRaw(r.fee) },
       { name: '할인', type: 'num', get: (r) => (Number(r.dc) ? this.won(r.dc) : '') + (r.dcEd && r.st === '확정 전' ? ' · 수정됨' : ''), key: 'dc', ph: '예: 20000', posOnly: true }]); }
   // 청구 메모 칸(bill-lib billNoteDecl · rel-lib rnColX — 261210 대표 "메모는 텍스트 속성"): 확정했지만 안 낸 줄('확정' 탭)에서만 열, 칸에서 바로 쓰고 고침 · 비면 '＋ 메모'. 확정 전 = 청구 없음 · 완납 = 읽기만(명세 edX)
   feeMemoCol() { return this._fm || (this._fm = (() => { const X = this.rnColX(this.billNoteDecl(), (r) => this.feeBid(r), (r) => r.st === '완납'); return { name: '청구 메모', type: 'text', key: 'memo', ph: '예: 12/25에 낸다고 함', get: X.get, edX: X.edX }; })()); }
@@ -71,7 +71,8 @@
     LX.ed[k] = Object.assign({}, LX.ed[k] || {}, n == null ? { st: '취소', fixWhy: why } : { fee: n + dc, fixed: true, fixWhy: why }); this.setState({ lx: LX }); return { ok: 1, fail: [] }; }
   feeChkDo(r) { const LX = JSON.parse(JSON.stringify(this.state.lx || {})), k = this.rowKey(r); LX.ed = Object.assign({}, LX.ed || {}); LX.ed[k] = Object.assign({}, LX.ed[k] || {}, { ckd: true }); this.setState({ lx: LX }); return { ok: 1, fail: [] }; }
   feeNow() { const d = new Date(), p = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()); }
-  won(n) { const v = Number(n) || 0; return v ? this.wonText(v) : ''; }
+  won(n) { return this.wonText(Number(n) || 0); }   /* 0 = '0원'(돈 꼴 6-04) — 안내 글용 */
+  wonRaw(n) { return String(Number(n) || 0); }   /* 표 칸 숫자 값 — 쉼표 · 단위(원 빼고 열 머리 '(원)')는 그릴 때 attrShow가 붙임 */
   feeMon(o) { const d = new Date(), x = new Date(d.getFullYear(), d.getMonth() + o, 1); return x.getFullYear() + '.' + String(x.getMonth() + 1).padStart(2, '0'); }
   feeData0() {   /* 예시: 지난 두 달 + 이번 달. 지난달 이전 = 완납, 지난달 = 한 명 미납(확정), 이번 달 = 확정 전 */
     let S = []; try { const o = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-fee')) || 'null'); if (o && Array.isArray(o.S)) S = o.S; } catch (e) { S = []; }   /* 수강료를 계산할 등록 줄 [학생, 클래스, 수강료, 할인] — 예시는 체험 데이터 조각(tools/menus/finance/seed.js)이 hada-v3-fee에 둠 */
@@ -95,9 +96,9 @@
       return { k0: 'stu|' + k, name: L[0].name, mon: L[0].mon, stu: true, ro: true, cls: L.length + '개 반', fee: L.reduce((a, r) => a + amt(r), 0), dc: '', paid: '', st: due.length ? '확정' : L.some((r) => r.st === '확정 전') ? '확정 전' : '완납', total: L.reduce((a, r) => a + amt(r), 0), dueSum: due.reduce((a, r) => a + amt(r), 0), gotSum: got.reduce((a, r) => a + amt(r), 0), ckN: L.filter((r) => this.feeChkOpen(r)).length }; }); }
   feeStuCols() { return this._fsc || (this._fsc = [{ name: '달', type: 'text', get: (r) => r.mon, kind: 'month', pair: 'single', src: 'fixed', note: '27 month_adjusts.month · 28 bills.month' },
       { name: '반', type: 'text', get: (r) => r.cls },
-      { name: '청구 합계', type: 'num', get: (r) => this.won(r.total) },
-      { name: '입금 합계', type: 'num', get: (r) => this.won(r.gotSum) },
-      { name: '미납 합계', type: 'num', get: (r) => (r.dueSum ? this.won(r.dueSum) : '') },
+      { name: '청구 합계', type: 'num', numUnit: '원', get: (r) => this.wonRaw(r.total) },
+      { name: '입금 합계', type: 'num', numUnit: '원', get: (r) => this.wonRaw(r.gotSum) },
+      { name: '미납 합계', type: 'num', numUnit: '원', get: (r) => this.wonRaw(r.dueSum) },
       { name: '확인 필요', type: 'num', get: (r) => (r.ckN ? r.ckN + '건' : '') },
       { name: '상태', type: 'sel', get: (r) => this.billStView(r.st), opts: ['청구 전', '미납', '완납'], chip: (r) => this.feeC()[r.st] }]); }
   feeBid(r) { return r && !r.stu && r.st && r.st !== '확정 전' ? 'b:' + this.rowKey(r) : ''; }
