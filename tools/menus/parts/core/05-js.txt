@@ -289,6 +289,7 @@
     const more = document.querySelector('[data-tmore]'), total = tl.clientWidth + (more ? more.parentNode.offsetWidth + 8 : 0), TL = this.TL(), cur = this.state.stab || 0, ws = TL.map((_, j) => W[j] || 100);
     let hide = [];
     if (ws.reduce((a, b) => a + b, 0) > total) { const avail = total - 96; let sum = ws[cur]; const keep = [cur]; for (let j = 0; j < TL.length; j++) { if (j === cur) continue; if (sum + ws[j] <= avail) { sum += ws[j]; keep.push(j); } else break; } hide = TL.map((_, j) => j).filter((j) => !keep.includes(j)); }
+    { const row = tl.parentElement; if (row && row.hasAttribute('data-trow')) { const vis = Array.from(row.querySelectorAll('button,[data-pm],[data-dtool]')).some((e) => e.offsetWidth > 0); row.setAttribute('data-trempty', vis ? '0' : '1'); } }   /* 탭 줄에도 도구에도 보이는 게 없으면(탭 하나뿐 + 도구 없음) 머리 띠와 아래 선을 접음(7차-e) — 높이만 접어 너비는 남기므로 다시 보이면 곧바로 펴짐 */
     if (JSON.stringify(hide) !== JSON.stringify(this.state.tHide || [])) this.setState({ tHide: hide, tmOpen: hide.length ? this.state.tmOpen : false });
     if (!this._tfRO && typeof ResizeObserver !== 'undefined') { this._tfRO = new ResizeObserver(() => requestAnimationFrame(() => this.tabsFit())); this._tfRO.observe(tl); }
   }
