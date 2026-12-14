@@ -42,7 +42,7 @@ const c03 = card("03", "하위 배열 모으기 roll · 옵션 건너 읽기 via
     [m("via.from"), "같은 표 칸 이름(그 칸의 값을 옵션 이름으로 찾음)", "필수"],
     [m("via.opt · key"), "옵션 탭 이름(예 <code>'과목'</code>) · 돌려줄 칸(기본 <code>'p'</code> = 소속, 예 과목 → 영역). 옵션 줄(optRows) → 없으면 옵션 처음 값(OPTD)", "opt 필수 · p"],
     [m("via.empty"), "못 찾을 때 글", "빈 글"],
-  ], [130, 400, 90]) + `<div style="height:8px"></div>` + note("예: <code>{ name: '파일 수', roll: { from: 'files', agg: 'count' } }</code> · <code>{ name: '총 크기', roll: { from: 'files', agg: 'sum', key: 'size', fmt: 'size' } }</code> · <code>{ name: '영역', via: { from: '과목', opt: '과목', key: 'p' } }</code>. 쓰는 곳 = 운영 › 자료실 · 라이브러리 › 자료(files-block 파일 수 · 크기 · 마지막 올린 때), 라이브러리 › 진도(영역 = 과목의 소속 영역, 손글 progArea)."));
+  ], [130, 400, 90]) + `<div style="height:8px"></div>` + note("예: <code>{ name: '파일 수', roll: { from: 'files', agg: 'count' } }</code> · <code>{ name: '총 크기', roll: { from: 'files', agg: 'sum', key: 'size', fmt: 'size' } }</code> · <code>{ name: '영역', via: { from: '과목', opt: '과목', key: 'p' } }</code>. 쓰는 곳 = 운영 › 자료실 · 라이브러리 › 자료(files-extra 파일 수 · 크기 · 마지막 올린 때), 라이브러리 › 진도(영역 = 과목의 소속 영역, 손글 progArea)."));
 
 const c04 = card("04", "명세 예 · 쓰는 곳", "학교 › 시험성적 등 점수 · 등급 · 비율이 나오는 표.",
   "예 셋(한 칸에 한 줄):<br><code>{ name: '평균 %', type: 'text', calc: { op: 'ratio', of: ['평균', '만점'], pct: true, round: 0, unit: '%' } }</code><br><code>{ name: '평균 구간', type: 'text', calc: { op: 'band', of: ['평균'], bands: [[90, '1등급'], [80, '2등급'], [0, '5등급']] } }</code><br><code>{ name: '합', type: 'text', calc: { op: 'sum', of: ['국어', '영어'], empty: '-' } }</code>",

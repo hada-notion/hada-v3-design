@@ -1,4 +1,4 @@
-// 시안 시험(2-1-62 ⑭ roll · via): 라이브러리 › 자료(materialstd, 운영 자료와 같은 files-block 변형)에 roll 칸 셋, 라이브러리 › 진도(prog)에 via 칸을 화면이 열린 뒤 SPEC() 객체에 임시로 끼워 캡처 — 메뉴 파일 안 건드림
+// 시안 시험(2-1-62 ⑭ roll · via): 라이브러리 › 자료(materialstd, 운영 자료와 같은 files-extra 변형)에 roll 칸 셋, 라이브러리 › 진도(prog)에 via 칸을 화면이 열린 뒤 SPEC() 객체에 임시로 끼워 캡처 — 메뉴 파일 안 건드림
 // 실행: node tools/parts/drafts/261213-roll-via-test.cjs [출력폴더]   (브라우저 = require('playwright') 기본 chromium)
 const fs = require("fs"), path = require("path"), http = require("http");
 const ROOT = path.join(__dirname, "..", "..", ".."), OUT = path.resolve(process.argv[2] || __dirname);

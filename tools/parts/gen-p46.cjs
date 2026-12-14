@@ -38,7 +38,7 @@ const c03 = card("03", "상태 규칙 — cols[].derive · status.byDate · stat
 const c04 = card("04", "키 표 — 이미 됨 · 부품에 더함 · 엔진 큰 일", "요청 원문 키(메뉴 요청 필요 부품 2 · 3순위)를 앱 코드와 대조한 결과.",
   "엔진 큰 일 = 이번에 안 함(서버 쓰기 · 휴지통 · 칸 이름 바뀜 등 값 · 부품 밖).",
   tbl(["키", "판정", "근거"], [
-    [m("store.key · seed · undoKey"), "더함", "files-block mtL · mtSave · mtUndoIn · mtPut, sub-store sbRead · sbSave · sbPut가 화면마다 같은 일을 따로(seed를 처음 저장 · __xx 꾸러미)"],
+    [m("store.key · seed · undoKey"), "더함", "files-extra mtL · mtSave · mtUndoIn · mtPut, sub-store sbRead · sbSave · sbPut가 화면마다 같은 일을 따로(seed를 처음 저장 · __xx 꾸러미)"],
     [m("store.readAlso"), "더함", "core 05-js cbRead — 새 열쇠가 없을 때만 옛 저장(lx.cb)을 한 번 이어받음"],
     [m("store.mask"), "더함", "손글 가림은 인쇄 <code>print.sens</code>만 · 읽기 가림은 아직 없음 — 역할 열쇠(hada-v3-role)는 val-lib stuStMap과 같은 것"],
     [m("store.perm"), "이미 됨", "명세 맨 위 <code>perm</code>(make · edit · trash · trashKind · cascade, core permOf)이 서버 32판 꼴 — store 안에 또 두지 않음. 서버 모드 읽기 전용은 <code>stoPerm()</code>"],
@@ -54,7 +54,7 @@ const c04 = card("04", "키 표 — 이미 됨 · 부품에 더함 · 엔진 큰
 const c05 = card("05", "쓰는 곳", "손글이 같은 일을 하는 곳(옮기기는 각 메뉴 몫 — 이 장은 부품까지).",
   "명세 예: <code>rows: () =&gt; this.stoRows(), store: { key: 'hada-v3-files', undoKey: '__mt', seed: () =&gt; this.mtSeed() }, status: { byDate: { from: 'date', to: 'end', single: true, before: '다가오는', during: '다가오는', after: '지난' } }, cols: [ { name: 'D-day', derive: (r, T) =&gt; T.days(T.today, T.date(r.date)) } ]</code>",
   tbl(["메뉴", "지금", "옮길 때"], [
-    ["운영 › 자료", "files-block mtL · mtSave · mtUndoIn · mtFlush · noticeHook", "store.key hada-v3-files · undoKey __mt · seed mtSeed — 줄 모양 손글 mtRow는 저장 줄 모양을 맞춘 뒤"],
+    ["운영 › 자료", "files-extra mtL · mtSave · mtUndoIn · mtFlush · noticeHook", "store.key hada-v3-files · undoKey __mt · seed mtSeed — 줄 모양 손글 mtRow는 저장 줄 모양을 맞춘 뒤"],
     ["수업 › 과제 · 테스트", "sub-store sbRead · sbSave · sbPut", "store(꾸러미 __sb) — 저장 줄이 (과제 × 학생) 한 줄이라 표 줄과 모양이 다름: 보조창 안 목록이라 이 장은 읽기 부분만"],
     ["운영 › 일정", "schData(status = 날짜 비교)", "status.byDate { from: 'date', to: 'end', single: true } — 시험 결과 같음(drafts 캡처)"],
     ["클래스 › 시간표 · 직원 › 근무", "ttStatus · shSt", "status.byDate { from: '적용 시작', to: '적용 끝', before: '예정', during: '적용 중', after: '완료' }"],

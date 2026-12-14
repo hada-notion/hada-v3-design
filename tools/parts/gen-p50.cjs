@@ -29,11 +29,11 @@ const c02 = card("02", "단계 창 모양 — 틀은 그대로, 단계 정의만
 const c03 = card("03", "공용 창 5개 현황 — 어디에 어떻게 있나", "공용 창 묶음. 261213 앱 코드 조사(tools/menus). '부품' = 공용 틀 위에 값만 선언 · '손글' = 메뉴가 창 내용을 직접 짬.",
   "같은 꼴 몇 벌 = 같은 바탕(확인창 decl · 단계 창)으로 메뉴마다 따로 짠 수.",
   tbl(["창", "있는 곳", "부품인가 손글인가", "같은 꼴"], [
-    ["상담", "표 '+ 추가' = 오른쪽 보조창 새 줄 입력(consult-block cnAdd) · 학생 화면에서 열기(stu-block stuCnOpen → 확인창 decl stuCnDecl)", "틀 = 부품(보조창 새 줄 · 확인창). 안의 칸 = 손글 선언", "확인창 decl 1벌 + 표준 새 줄 1"],
+    ["상담", "표 '+ 추가' = 오른쪽 보조창 새 줄 입력(consult-extra cnAdd) · 학생 화면에서 열기(stu-block stuCnOpen → 확인창 decl stuCnDecl)", "틀 = 부품(보조창 새 줄 · 확인창). 안의 칸 = 손글 선언", "확인창 decl 1벌 + 표준 새 줄 1"],
     ["수강등록", "수강학생 표 '+ 추가'(enr-extra enrAddDecl · 명세 addConfirm) · 학생 화면(stu-block stuEnrDecl)", "틀 = 확인창 부품 · 안의 칸 · 일으키는 것 계산 = 손글 decl", "확인창 decl 2벌(같은 규칙 — 정원 · 겹침 · 시작일)"],
     ["보강 잡기", "보강 표 줄 단추(mkup-assign mkAssignDecl → openConfirm)", "틀 = 확인창 부품 · 안의 칸 = 손글 decl", "1벌(수강등록과 같은 꼴: 고르기 + 일으키는 것)"],
     ["발송 확인", "확인창 단추줄 asSendBtn(aside-lib) — 보고서 · 수료증 · 청구 · 문자 한꺼번에(send-lib rpBulk)", "부품(받는 사람 · 문구 · 시험 모드 · 줄별 결과까지 공용)", "쓰는 곳 4(send-lib · cert-extra · bill-extra · report-extra)"],
-    ["찾아 추가하기", "<b>이번 새 부품</b> findAdd(find-add-lib). 지금 앱에 같은 일 = 교재 찾아 추가(lib-block libWizard — 이름 · ISBN13 찾기 → 반 쓰기 손글 단계 창)", "부품(선언만) — 교재 손글 창은 그대로(메뉴 몫으로 옮김)", "새 부품 0 → 손글 1벌(교재)"],
+    ["찾아 추가하기", "<b>이번 새 부품</b> findAdd(find-add-lib). 지금 앱에 같은 일 = 교재 찾아 추가(lib-extra libWizard — 이름 · ISBN13 찾기 → 반 쓰기 손글 단계 창)", "부품(선언만) — 교재 손글 창은 그대로(메뉴 몫으로 옮김)", "새 부품 0 → 손글 1벌(교재)"],
   ], [90, 280, 180, 140]));
 
 const c04 = card("04", "쓰는 곳 · 명세 예", "흐름 07 '교재 추가'(교재를 찾아 → 확인 → 반에 배정)가 첫 사용처. 아래 3줄이 명세 예(시험 = drafts/261213-find-add-test.cjs · 캡처 3장).",
@@ -42,7 +42,7 @@ const c04 = card("04", "쓰는 곳 · 명세 예", "흐름 07 '교재 추가'(�
   `<code>&nbsp;&nbsp;assign: { to: '반', opts: () =&gt; this.clsNames2() }, impact: [{ t: '교재 {n}{unit}이 {to}의 교재 목록에 올라갑니다' }, { t: '{to} 진도 선택에 나타납니다', s: '이미 있는 진도 기록은 그대로' }],</code><br>` +
   `<code>&nbsp;&nbsp;add: (list, { to }) =&gt; list.forEach((x) =&gt; this.bookToClass(x, to)) }</code>` + `<div style="height:8px"></div>` +
   tbl(["곳", "무엇", "지금"], [
-    ["lib-block libWizard · libAdd", "교재 찾아 추가: 이름 · ISBN13 찾기 → 반 쓰기(손글 단계 창 W.id 'lib')", "그대로 — findAdd 선언으로 옮기기는 메뉴 몫"],
+    ["lib-extra libWizard · libAdd", "교재 찾아 추가: 이름 · ISBN13 찾기 → 반 쓰기(손글 단계 창 W.id 'lib')", "그대로 — findAdd 선언으로 옮기기는 메뉴 몫"],
     ["wzVals(04-js) · 02-markup 창", "단계 창 그리기 · 오른쪽 칸 자리", "W.id 'fnd'를 findWizard로 · M.side가 있을 때만 오른쪽 칸"],
     ["spec-keys.json", "명세 칸 이름 등록", "findAdd · findAdd[] 등록"],
   ], [200, 300, 190]));
