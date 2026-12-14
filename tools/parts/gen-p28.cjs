@@ -217,6 +217,22 @@ const c07 = card("07", "직원 줄 연결 — 초대 보조창의 칩 줄", "직
     "서버 invite {email, role, branches, staff?}의 staff가 이 칩의 값(06 대조표). 앱의 같은 칸은 docs/app/set.html 직원 초대 칸.",
   ]), true);
 
+// ── 04 직원 초대 창 = 앱에서 그대로 뜬 조각(tools/parts/p28/p28-*.html, 대표 261214 "실제 화면 그대로"): 설정 › 권한 [직원 초대](docs/app/permstd.html). 뜨는 법 = tools/parts/p28-capture.cjs. 옛 손그림 04(강사 고정 역할 · 칩) · 07(직원 줄 연결 칩 줄)은 부품 보기 '이전' 탭.
+const css28 = new Map();
+const S28 = (n) => {
+  const h = L.fs.readFileSync(require("path").join(__dirname, "p28", "p28-" + n + ".html"), "utf8");
+  return `<div class="p28" style="display:contents">` + h.replace(/ style="([^"]*)"/g, (m, s2) => { if (!css28.has(s2)) css28.set(s2, "q28-" + css28.size.toString(36)); return ` class="${css28.get(s2)}"`; }) + `</div>`;
+};
+const r04 = card("04", "직원 초대 — 실제 화면(메일 · 관 · 역할 · 연결할 직원 줄)", "설정 › 권한 오른쪽 위 [직원 초대](서버 모드에서는 관리자 · 원장만, 다른 역할은 안내).",
+  "가운데에 뜨는 확인 창. 메일 · 볼 수 있는 관 · 역할 · 연결할 직원 줄을 고르고 [초대 발송]. 역할 목록은 그 관에서 내가 줄 수 있는 역할(예시 = 실장 · 강사 · 조교), 연결할 직원 줄은 미리 만들어 둔 줄(로그인 없음) 또는 '새 직원 줄'. 메일 꼴이 아니면 [초대 발송]이 흐리고 아래에 '메일 주소를 확인해 주세요.'.",
+  well([
+    st("처음 — 메일 비어 있음(발송 막힘 · 아래 안내)", S28("inv-empty")),
+    st("메일을 치는 중 — 꼴이 아직 안 맞음", S28("inv-bad")),
+    st("메일 꼴이 맞음 — [초대 발송]이 켜짐", S28("inv-ready")),
+  ].join(""), true) + ul([
+    "앱이 지금 그리는 모습 그대로(예시 데이터). 역할이 '강사 고정'이 아니라 고르는 칸이고, 안내 글 '미리 만들어 둔 직원 줄을 고르면 이 메일로 처음 들어올 때 그 줄과 이어집니다'가 창 안에 있음.",
+    "근거: tools/menus/settings/perm-extra.cjs(pmInvDecl). 보내면 서버 op invite(email · role · branches · staff). 옛 손그림(강사 고정 · 관 칩 · 잠금 칸 · 보내는 중 · 배너)은 부품 보기 '이전' 탭.",
+  ]), true);
 const T = require("./sheet-tail.cjs");
 const tl = T.tail({ id: "C-P28", no: ["08", "09"], title: "서버 길(academy-setup · 초대) 보내고 받는 값",
   sources: ["tools/server.js — setupNeeded() · setup(body) (academy-setup 읽기 · 보내기)", "tools/build-app.cjs — 관리자 전용 · 처음 설정 폼(SU: code · name · owner · brs · err · busy · SUERR 거절 문구)", "tools/menus/settings/perm-extra.cjs — 직원 초대(op invite · invites · resend · revoke) · pmSay · pmMailSay"],
@@ -240,5 +256,8 @@ const tl = T.tail({ id: "C-P28", no: ["08", "09"], title: "서버 길(academy-se
     ["mailed", "참거짓", "true", "초대 답: 메일이 갔는지. false면 mail_why(메일 발송 연결 없음 · 메일을 보내지 못함)를 알림에 덧붙임"],
     ["mail_why", "글", "\"메일 발송 연결 없음\"", "메일이 안 간 이유(줄은 만들어졌음)"],
   ] });
-L.fs.writeFileSync(process.argv[2], page("C-P28 · 처음 설정 · 직원 초대 · 로그인 거절", "C-P28 · 처음 설정 · 직원 초대 · 로그인 거절", "서버가 정한 값(261208)을 그대로 쓰는 화면 부품. 로그인은 구글 버튼 하나, 처음 설정은 원장 없는 새 서버에서만, 초대로는 강사만. 로그인 꼴은 C-P01, 입력칸·칩·알림은 공용 부품. 예시 데이터만 사용.", [c01, c02, c03, c04, c05, c06, c07, tl].join("\n"), process.argv[3] || 6000));
+let out28 = page("C-P28 · 처음 설정 · 직원 초대 · 로그인 거절", "C-P28 · 처음 설정 · 직원 초대 · 로그인 거절", "서버가 정한 값(261208)을 그대로 쓰는 화면 부품. 로그인은 구글 버튼 하나, 처음 설정은 원장 없는 새 서버에서만, 초대로는 강사만. 로그인 꼴은 C-P01, 입력칸·칩·알림은 공용 부품. 예시 데이터만 사용.", [c01, c02, c03, r04, c05, c06, tl].join("\n"), process.argv[3] || 6000);
+const RESET28 = ":where(.p28) :where(button,input,select,textarea){border:0;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;text-transform:inherit;text-indent:inherit;word-spacing:inherit;text-shadow:inherit;white-space:nowrap}";
+out28 = out28.replace("</style>\n</helmet>", RESET28 + "\n" + [...css28].map(([s2, c]) => `.${c}{${s2.replace(/&quot;/g, '"').replace(/&amp;/g, "&")}}`).join("\n") + "\n</style>\n</helmet>");
+L.fs.writeFileSync(process.argv[2], out28);
 console.log("ok");
