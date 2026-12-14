@@ -151,6 +151,10 @@ if (process.env.P06_MISSING) console.log("뜻 빠짐", missing.join(" "));
 const specBody = `<div style="border:1px solid ${LINE};border-radius:10px;overflow:hidden">${rowH("이름", "형", "예", "뜻 [읽는 부품]", true)}${topRows.join("")}</div><div style="font-size:13px;font-weight:700;margin-top:6px">목록 안쪽 칸 — 이름 = 목록이름[].칸이름 (예는 첫 줄)</div><div style="border:1px solid ${LINE};border-radius:10px;overflow:hidden">${rowH("이름", "형", "예", "뜻", true)}${innerRows.join("")}</div><div style="font-size:13px;font-weight:700;margin-top:6px">차트 카드 값 — card-chart.html이 읽는 q.칸(카드 한 장의 값, 머리 · 틀 칸은 C-P07 장)</div><div style="border:1px solid ${LINE};border-radius:10px;overflow:hidden">${rowH("이름", "형", "예", "뜻", true)}${qRows.join("")}</div>`;
 card("10", "입력 값 규격 — 템플릿이 읽는 {{값}} 이름 전부", `tpl 세 개에서 <code>｛｛이름｝｝</code>을 정규식으로 뽑아 자동으로 만든 표(템플릿이 바뀌면 생성기를 다시 돌려 따라옴). 값은 엔진 feedView · fdCmVals(피드) · chartCard(차트)가 만들어 줌 — '예'는 이 장 장면의 예시 값(없으면 빈칸 = 이 장 장면이 쓰지 않음). 형 '함수'는 누르기 · 입력 동작(콜백, 장에서는 비어 있음). 고르는 쪽 설정은 명세 feed · 보기 설정(공통틀표-규칙)이 정함.`, specBody);
 
+// ── 앱 실제 모습(대표 261214): 설계(아래 01~)와 앱 첫 화면을 나란히 보게 — 실제 공지사항 화면이 그린 조각(real-capture.cjs --snap)
+const RC = require("./real-card.cjs");
+cards.unshift(pageCard("앱", "앱 실제 모습 — 공지사항 첫 화면", "메뉴 › 운영 › 공지사항(?srv=0 예시 데이터)을 열었을 때 그대로. 맨 위 새 글 칸이 접히지 않고 늘 펼친 편집(제목 · 내용 · 취소 · 게시)으로 열려 있고, 그 아래 글 카드가 이어짐.",
+  `<div style="font-size:12px;color:${C("회색-6")};line-height:1.6">아래 01~09는 부품 설계 그림(새 글 칸은 <b>접힌 칸 → 누르면 펼침</b> 기준). 위 그림과 다른 점 = <b>새 글 칸 상태</b>(앱 = 늘 펼침, 설계 = 접힘) — 어느 쪽이 최신 결정인지 확인 중. 글 카드 모양은 같음.</div>` + RC.frame("p06-real")));
 const H = parseInt(process.argv[3]) || 14900;
 const dc = `<!doctype html>
 <html lang="ko">
@@ -171,6 +175,7 @@ html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
 button,input,select,textarea{font-family:inherit}
 code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:${C("회색-2")};padding:1px 5px;border-radius:4px}
 ${CSS}
+${RC.RESET}
 </style>
 <script>${HADADOC}</script>
 </helmet>
