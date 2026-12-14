@@ -1115,13 +1115,7 @@
   },
   "cal-month": {
    "app": "cal",
-   "steps": [
-    {
-     "click": {
-      "label": "채팅 열기"
-     }
-    }
-   ],
+   "steps": [],
    "pick": [
     1,
     0,
@@ -1156,13 +1150,7 @@
   },
   "cal-views-month": {
    "app": "cal",
-   "steps": [
-    {
-     "click": {
-      "label": "채팅 열기"
-     }
-    }
-   ],
+   "steps": [],
    "pick": [
     1,
     0,
@@ -1180,11 +1168,6 @@
   "cal-year": {
    "app": "cal",
    "steps": [
-    {
-     "click": {
-      "label": "채팅 열기"
-     }
-    },
     {
      "click": {
       "label": "연간"
@@ -1297,11 +1280,6 @@
   "cal-list": {
    "app": "cal",
    "steps": [
-    {
-     "click": {
-      "label": "채팅 열기"
-     }
-    },
     {
      "click": {
       "label": "목록"
@@ -1682,13 +1660,7 @@
   },
   "cal-legend": {
    "app": "cal",
-   "steps": [
-    {
-     "click": {
-      "label": "채팅 열기"
-     }
-    }
-   ],
+   "steps": [],
    "pick": [
     1,
     0,
@@ -1706,11 +1678,6 @@
   "cal-empty-search": {
    "app": "cal",
    "steps": [
-    {
-     "click": {
-      "label": "채팅 열기"
-     }
-    },
     {
      "click": {
       "label": "검색 (Ctrl+F)"
@@ -1736,11 +1703,6 @@
   "cal-hover-card": {
    "app": "cal",
    "steps": [
-    {
-     "click": {
-      "label": "채팅 열기"
-     }
-    },
     {
      "js": "const e=[...document.querySelectorAll(\"*\")].filter(x=>x.children.length==0&&(x.textContent||\"\").includes(\"강사 회의\")&&x.getBoundingClientRect().width>0)[0]; const r=e.getBoundingClientRect(); for(const t of [\"pointerover\",\"mouseover\",\"pointerenter\",\"mouseenter\",\"pointermove\",\"mousemove\"]) e.dispatchEvent(new MouseEvent(t,{bubbles:true,clientX:r.left+10,clientY:r.top+8}));"
     },
