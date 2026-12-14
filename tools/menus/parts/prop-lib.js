@@ -65,6 +65,12 @@
     if (k === '학부모') { const rel = r && (r.rel || r.relation) || '', ch = r && (r.child || r.stu) || ''; return { pre: null, name: t, tail: short ? '' : [rel, ch ? '(' + ch + ')' : ''].filter(Boolean).join(' ') }; }   /* 관계 · 자녀 필드가 없으면 이름만 */
     return { pre: null, name: t, tail: '' }; }
   /* 글 + 꼬리로 그리는 전체 꼴(표 칸 · 보조창 속성 줄 · 입력창이 같이 부름): 날짜 · 학교 · 학생. 클래스 점 · 직원 아바타는 각 자리의 기존 조각(valMake dot · av)이 그림. 명세 색 · 단추 · 상태 칸은 건드리지 않음 → { name, tail } | null */
+  /* 짧은 꼴(대표 261214 ③ — 자리가 좁은 곳: 카드 제목 · 피드 · 대시 · 매트릭스 머리 · 폰 · 좁은 칸): propLink(k, v, r, true)의 이름만(꼬리 없음). 종류를 모르면 값 그대로 */
+  propShort(k, v, r) { const t = String(v == null ? '' : v); if (!k || !t.trim()) return t; const L = this.propLink(k, t, r, true); return L ? L.name : t; }
+  /* 줄 이름(이름 칸) 짧은 꼴 — 이름 칸 종류 = 명세 tnLink → 없으면 이름 칸 이름(SPEC().tn)으로 */
+  propTitleShort(v, r) { const P = this.SPEC ? this.SPEC() : {}, k = P.tnLink || this.propLinkKind({ name: P.tn || '' }); return this.propShort(k, v, r); }
+  /* 날짜 꼴 글이면 짧은 날짜(어제 · 오늘 · 내일 + 요일, 12/18(금)), 아니면 그대로 — 종류 선언이 없는 짧은 자리(대시 보조 글 · 폰 값)용 */
+  propShortAuto(v) { const t = String(v == null ? '' : v); return this.propDateShow(t) || t; }
   propLinkText(c, v, r) { if (!c || c.chip || c.btn || c.badge || c.acts || c.optChip) return null; const k = this.propLinkKind(c); if (k !== '날짜' && k !== '학교' && k !== '학생') return null; const L = this.propLink(k, v, r); return L ? { name: L.name, tail: L.tail } : null; }
   /* 표 칸(mkCell)이 먼저 묻는 곳 — 학생 열은 mkCell이 이미 같은 꼴로 그리므로 날짜 · 학교만 */
   propLinkCell(r, a, c) { const k = this.propLinkKind(c);
