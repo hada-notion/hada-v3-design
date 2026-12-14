@@ -10,6 +10,7 @@ module.exports = {
     { id: "planstd", file: "PlanStd.dc.html", menus: [[8,0]], after: "schexamstd" },   // 보고안내 › 학습계획 = 일반 표 페이지 + 달 기간 머리(명세 db-specs 그대로, tools/std/build-std.cjs(일반 표) · 261211 대표 메뉴 구조)
     { id: "letterstd", file: "LetterStd.dc.html", menus: [[8,1]], after: "planstd" },   // 보고안내 › 가정통신문 = 일반 표 페이지 + 피드 + 달 기간 머리(명세 db-specs 그대로, tools/std/build-std.cjs(일반 표) · 261211 대표 메뉴 구조)
     { id: "certstd", file: "CertStd.dc.html", menus: [[8,3]], after: "letterstd" },   // 보고안내 › 수료보고서(라이브러리에서 이쪽으로) = 일반 표 페이지(명세 db-specs 그대로, tools/std/build-std.cjs(일반 표) · 261211 대표 메뉴 구조)
+    { id: "sendcalstd", file: "SendCalStd.dc.html", menus: [[8,5]], after: "snstd" },   // 보고안내 › 발송일정(보기 전용 캘린더 · 보낼 차례 4종 + 보낸 기록, 읽기만 — tools/std/build-std.cjs · tools/menus/report/sendcal-extra.js · 대표 261213)
   ],
   // tools/db-specs.cjs 항목 그대로
   specs: [
@@ -63,6 +64,7 @@ module.exports = {
     { out: "PlanStd", gen: "build-std", args: ["plan"], after: "TimeStd" },
     { out: "LetterStd", gen: "build-std", args: ["letter"], after: "PlanStd" },
     { out: "CertStd", gen: "build-std", args: ["cert"], after: "LetterStd" },
+    { out: "SendCalStd", gen: "build-std", args: ["std-sendcal"], after: "SendsStd" },
   ],
   // build-std 덧붙임(경로는 tools/std 기준)
   extra: {
