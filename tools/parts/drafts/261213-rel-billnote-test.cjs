@@ -15,8 +15,8 @@ const ROOT = path.join(__dirname, "..", "..", ".."), OUT = path.resolve(process.
     await pg.goto(base + "/app/stu.html?srv=0"); await sleep(2500);
     const A = await pg.evaluate(() => {
       const k = ["s1", "s2", "s3", "s4"], D = k.map((x) => ({ name: x })), P0 = ["x|y"];
-      const a = comp.sibSet({ sibP: P0 }, k[0], [k[1], k[2]]), n = comp.relSet(P0, k[0], [k[1], k[2]]);
-      const a2 = comp.sibSet({ sibP: a }, k[1], [k[3]]), n2 = comp.relSet(n, k[1], [k[3]]);
+      const a = comp.relApply({ sibP: P0 }, 'sibP', k[0], [k[1], k[2]]).sibP, n = comp.relSet(P0, k[0], [k[1], k[2]]);
+      const a2 = comp.relApply({ sibP: a }, 'sibP', k[1], [k[3]]).sibP, n2 = comp.relSet(n, k[1], [k[3]]);
       const X = comp.relApply({ sibP: ["x|y"] }, "sibP", k[0], k[1] + "," + k[2]);
       return { same1: JSON.stringify(a) === JSON.stringify(n), same2: JSON.stringify(a2) === JSON.stringify(n2), apply: JSON.stringify(X.sibP) === JSON.stringify(a), both: comp.relOf(n, k[1]).includes(k[0]) && comp.relOf(n, k[0]).includes(k[2]), names: k };
     });

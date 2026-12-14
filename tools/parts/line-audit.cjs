@@ -2,7 +2,7 @@
 const fs = require("fs"), path = require("path");
 const dir = path.join(__dirname, "../../project");
 const files = process.argv.slice(2).length ? process.argv.slice(2) : fs.readdirSync(dir).filter((f) => f.endsWith(".dc.html"));
-const norm = (c) => c.toUpperCase().replace(/\{\{ACCENT\}\}/, "#2F4FA8");
+const norm = (c) => c.toUpperCase().replace(/\{\{ACCENT\}\}/, "⟦값:파랑-7|글자⟧");
 const tally = {}; // key -> {n, files:{f:[lines]}}
 const add = (k, f, ln) => { const t = (tally[k] = tally[k] || { n: 0, files: {} }); t.n++; (t.files[f] = t.files[f] || []).push(ln); };
 for (const f of files) {

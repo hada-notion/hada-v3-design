@@ -51,6 +51,12 @@
   stuNamesBy(st, o) { const M = this.stuStMap(o); return Object.keys(M).filter((k) => M[k] === st); }   /* 그 상태 학생 이름들 — 재원생 = stuNamesBy('재원') */
   inquiryCount(o) { return this.stuNamesBy('신규문의', o).length; }   /* 신규문의 수(관 현황 '문의' · 홈) */
   // [학생상태] 끝
+  /* 입구 관 고르기 숫자(대표 261214): 관 줄 · 맞이 칸의 '재원 n명 · 강사 n명'은 입구가 화면 엔진을 못 부르므로, 화면이 이미 셈한 값을 저장 'hada-v3-br-stat' = { b: { 관 이름: { s 재원생, t 강사 } }, T 강사 전체 }에 적어 둠(입구가 읽음 · 바뀌면 다시 그림).
+     재원생 = 위 stuNamesBy('재원', { br }) 그대로(관 현황 '재원생'과 같은 계산) · 강사 = 직원 표 재직 + 직책 강사 — 직원 줄에 관 칸이 없어 첫 운영 관 몫만 적고 다른 관은 모름(t 없음 = 입구가 그 줄 말만 숨김, 0을 쓰지 않음) · T = 직원 전체 강사 수(관마다 갈리지 않아도 맞는 학원 합계). 서버 모드는 서버 값이 따로 와서 적지 않음 */
+  brStatPublish() { try { if (window.hadaMode && window.hadaMode.srv) return; const R = (this.calLxRows ? this.calLxRows('brhomestd') || [] : []).filter((a) => a && !a.draft && a.name); if (!R.length || !this.stuNamesBy) return;
+    const first = this.stuBrMain().name, T = (this.calLxRows('staffstd') || []).filter((a) => a && !a.draft && a.name && a.status === '재직' && a.c0 === '강사').length, b = {};
+    R.forEach((r) => { const k = String(r.c0 || r.name), o = { s: this.stuNamesBy('재원', { br: r.name }).length }; if (String(r.name).trim() === first) o.t = T; b[k] = o; });
+    const j = JSON.stringify({ b, T }); if (localStorage.getItem('hada-v3-br-stat') !== j) localStorage.setItem('hada-v3-br-stat', j); } catch (e) { /* 못 적으면 입구가 숫자를 숨김 */ } }
   OLDV() { return { '쓰는 중': '사용 중', '발송됨': '발송 완료' }; }   /* 옛 저장값 → 새 값(값 이름이 바뀐 것만 · 정확히 그 값인 칸만, 261213 용어표). 화면 저장 · 보기 설정을 읽을 때 oldFix로 */
   oldFix(x) { if (x == null) return x; const M = this.OLDV(); let j = JSON.stringify(x); Object.keys(M).forEach((a) => { j = j.split(JSON.stringify(a)).join(JSON.stringify(M[a])); }); return JSON.parse(j); }
   enrOld(v, vals) { const n = this.ENR().old[v]; return n && (vals || []).includes(n) && !(vals || []).includes(v) ? n : v; }   /* 저장된 옛 상태 이름(칩 고르기 · 주소) → 지금 이름 — 그 화면 칩 목록에 새 이름만 있을 때(시즌 · 클래스 '종료'는 그대로) */

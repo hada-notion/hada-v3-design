@@ -8,16 +8,16 @@
   lsAttIdx() { const X = this.calLx('attck') || {}, ED = X.ed || {}, del = X.del || {}, R = {}; (this.attData0() || []).forEach((r) => { if (this.isDel(r, del)) return; const o = ED[this.rowKey(r)], x = o ? Object.assign({}, r, o) : r, a = x.att; if (a !== '출석' && a !== '지각') return; const k = String(x.date || '').replace(/\./g, '-') + '|' + String(r.k0 || '').split('|')[1]; (R[k] = R[k] || {})[x.name] = 1; }); return R; }   /* 출결 줄에서 세기: {날짜|수업 이름: {출석 · 지각한 학생 이름}} — 세는 건 그 날 수강 중인 학생만 */
   lsListen() { if (this.lsOpenReq) this.lsOpenReq(); if (this._lsOn || typeof window === 'undefined' || !window.addEventListener) return; this._lsOn = true;
     window.addEventListener('storage', (e) => { if (e.key === 'hada-v3-screen-attck' || e.key === 'hada-v3-enr') this.setState({ ttRev: (this.state.ttRev || 0) + 1 }); }); }
-  stuData0() {
-    this.lsListen(); const L = this.ttL(), E = this.attEnr(), AI = this.lsAttIdx(), T0 = this.lsT0(), NOW = (() => { const d = new Date(), p = (x) => String(x).padStart(2, '0'); return p(d.getHours()) + ':' + p(d.getMinutes()); })(), out = [], used = {}, SL = {}; ((this.calLx('slogstd') || {}).add || []).forEach((a) => { if (a && !a.draft) SL[String(a.c2 || '') + '|' + String(a.c1 || '') + '|' + String(a.c0 || '')] = 1; });   /* 학습기록이 있는 (날짜|수업|학생) */
-    this.lsDays().forEach((d) => L.forEach((x, li) => {
-      if (!x.cls || x.day !== d.day || (x.from && x.from > d.iso) || (x.to && x.to < d.iso)) return;
-      const who = {}; E.forEach((r) => { if (r.f['클래스'] === x.cls && this.attOnDay(r.f, d.iso, r.pz)) who[r.f['학생']] = 1; });
-      const dot = d.iso.replace(/-/g, '.'), off = (x.skip || []).indexOf(dot) >= 0, n = Object.keys(who).length, done = d.iso < T0 || (d.iso === T0 && (x.e || '') <= NOW);
-      const cn = this.clsNm(x.cls), att = Object.keys(who).filter((nm) => (AI[d.iso + '|' + cn] || {})[nm]).length + '/' + n;
-      let nm = cn + ' ' + d.md; if (used[nm]) nm += ' ' + x.s; used[nm] = 1;
-      out.push({ k0: x.k + '|' + d.iso, name: nm, status: off ? '휴강' : done ? '완료' : '예정', school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0, srt: d.iso + ' ' + x.s,
-        f: { '클래스': cn, '날짜': d.iso, '시간': x.s + '–' + x.e, '강사': this.clsTch(x.cls),   /* 담당 강사 = 공용 clsTch(클래스 화면 줄 · 직원 담당 반과 같은 함수) */ '출석 수': off ? '—' : att, '기록': off ? '' : !done ? '작성 전' : Object.keys(who).every((q) => SL[d.iso + '|' + cn + '|' + q]) ? '씀' : '작성 전' } });
-    }));
-    return out.sort((a, b) => (a.srt < b.srt ? 1 : a.srt > b.srt ? -1 : 0));
-  }
+  lsRowsFrom() {   /* 수업 줄 합치기 선언(C-P52 rowsFrom): 시간표 × 날짜 펼치기(오늘 앞 9일 ~ 뒤 7일) — 건너뜀은 거르지 않고 '휴강' 줄로 남김(days.skip:false) */
+    this.lsListen(); const E = this.attEnr(), AI = this.lsAttIdx(), T0 = this.lsT0(), NOW = (() => { const d = new Date(), p = (x) => String(x).padStart(2, '0'); return p(d.getHours()) + ':' + p(d.getMinutes()); })(), used = {}, SL = {}; ((this.calLx('slogstd') || {}).add || []).forEach((a) => { if (a && !a.draft) SL[String(a.c2 || '') + '|' + String(a.c1 || '') + '|' + String(a.c0 || '')] = 1; });   /* 학습기록이 있는 (날짜|수업|학생) */
+    return {
+      from: [{ as: 'tt', src: 'this:ttL', where: (x) => !!x.cls }],
+      days: { offs: Array.from({ length: 17 }, (x, i) => i - 9), weekday: 'day', start: 'from', end: 'to', skip: false },
+      row: (x, b, C) => {
+        const who = {}; E.forEach((r) => { if (r.f['클래스'] === x.cls && this.attOnDay(r.f, C.iso, r.pz)) who[r.f['학생']] = 1; });
+        const dot = C.iso.replace(/-/g, '.'), off = (x.skip || []).indexOf(dot) >= 0, n = Object.keys(who).length, done = C.iso < T0 || (C.iso === T0 && (x.e || '') <= NOW), md = (+C.iso.slice(5, 7)) + '/' + (+C.iso.slice(8, 10));
+        const cn = this.clsNm(x.cls), att = Object.keys(who).filter((nm) => (AI[C.iso + '|' + cn] || {})[nm]).length + '/' + n;
+        let nm = cn + ' ' + md; if (used[nm]) nm += ' ' + x.s; used[nm] = 1;
+        return { k0: x.k + '|' + C.iso, name: nm, status: off ? '휴강' : done ? '완료' : '예정', school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0, srt: C.iso + ' ' + x.s,
+          f: { '클래스': cn, '날짜': C.iso, '시간': x.s + '–' + x.e, '강사': this.clsTch(x.cls),   /* 담당 강사 = 공용 clsTch(클래스 화면 줄 · 직원 담당 반과 같은 함수) */ '출석 수': off ? '—' : att, '기록': off ? '' : !done ? '작성 전' : Object.keys(who).every((q) => SL[C.iso + '|' + cn + '|' + q]) ? '씀' : '작성 전' } }; } }; }
+  stuData0() { return this.rwRows(this.lsRowsFrom()).sort((a, b) => (a.srt < b.srt ? 1 : a.srt > b.srt ? -1 : 0)); }
