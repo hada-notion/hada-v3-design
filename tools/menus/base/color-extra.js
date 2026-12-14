@@ -8,7 +8,16 @@
   ceRule(r, k, a, v) { const P = this.PS(); if (P.id !== 'color') return ''; const self = r && !r.draft ? r.name : null; if (a === P.tn || k === 'name') { const n = String(v == null ? '' : v).trim(), lk = r && n !== String(r.name || '') ? this.plNameLock(r) : null; if (lk) return lk; return n.length > 20 ? '이름은 20자까지입니다' : this.colorDup(n, '', self); } if (a === '색') { const h = this.clBg(v); if (!h) return '#과 16진수 6자리(예 #RRGGBB)로 입력합니다'; return this.colorDup('', h, r && r.name); } return ''; }   /* 칸 입력 때 이름 · 색코드 겹침 거절(서버 판 68 규칙) */
   // 고른 색 → 바탕 · 글자색 · 점 색 자동. 고정 10색은 공용 팔레트 값 그대로
   clAuto(base) { const p = this.OPTPAL0().find((x) => String(x[5]).toUpperCase() === base); return p ? { bg: p[2], ink: p[3], dot: p[5] } : this.clDerive(base); }
-  SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(); s.noAll = true; s.baseTab = '색 목록'; s.cover = (r) => { const b = this.clBg(this.attrText(r, '색') || ''); if (!b) return null; const a = this.clAuto(b); return [a.bg, a.ink]; }; return (this._spX = s); }   /* 카드 표지 = 그 색 견본(대표 261212 색 설정 카드 보기) */   /* 탭이 '색 설정' 하나뿐이라 '전체' 보기는 없음(대표 261212) */
+  clBulk() {   /* 여러 색 한 번에 추가(C-P49 bulkAdd) — 이름 + 색코드 두 열, 판정은 colorDup 한 곳 · 저장은 colorAdd(칸 입력 · 색 창과 같은 길) */
+    return { id: 'color', title: '여러 색 추가', unit: '개', tplName: '색-양식', max: 100,
+      cols: [{ k: 'n', t: '이름', req: true, syn: ['색 이름', '색이름'] }, { k: 'h', t: '색 코드', req: true, syn: ['코드', '색', '색상', 'hex'] }],
+      check: { n: (v) => { const n = String(v).trim(); if (n.length > 20) return '이름은 20자까지입니다'; return this.colorDup(n, '') || { v: n }; },
+        h: (v) => { const t = String(v).trim(), x = this.clHex(t.charAt(0) === '#' ? t : '#' + t); if (!x) return '#RRGGBB 꼴로 적어 주세요'; return this.colorDup('', x) || { v: x }; } },
+      key: (r) => String(r.n), have: () => [],
+      add: (list) => { let bad = ''; list.forEach((r) => { if (!this.colorAdd(r.n, r.h) && !bad) bad = r.n; }); this._colJ = null; this.setState({ clv: Date.now() }); if (bad && this.flash) this.flash(bad + ' 색은 추가하지 못했습니다(이름 · 색코드 겹침)'); },
+      sample: [['초록빛', '#2E8B57'], ['주황빛', '#D2691E']] };
+  }
+  SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(); s.noAll = true; s.baseTab = '색 목록'; s.bulkAdd = this.clBulk(); s.cover = (r) => { const b = this.clBg(this.attrText(r, '색') || ''); if (!b) return null; const a = this.clAuto(b); return [a.bg, a.ink]; }; return (this._spX = s); }   /* 카드 표지 = 그 색 견본(대표 261212 색 설정 카드 보기) */   /* 탭이 '색 설정' 하나뿐이라 '전체' 보기는 없음(대표 261212) */
   clBase() { return this.OPTPAL0().map((p) => String(p[4])); }
   // 기본 11색 = 공용 팔레트(OPTPAL0)가 주는 색 — 미리 만들어 둔 줄(대표 261212). 지우거나 바꿀 수 없음. 그 아래가 대표가 더한 색
   clDef(r) { return !!r && this.OPTPAL0().some((p) => String(r.k0 || '') === 'c-' + p[4]); }

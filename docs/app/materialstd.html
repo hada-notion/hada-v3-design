@@ -7475,7 +7475,7 @@ class Component extends DCLogic {
       '크기': { type: 'text', get: (r) => r.size, key: undefined, ph: undefined, ro: true } };
     s.cols = s.cols.map((c) => Object.assign({}, c, X[c.name] || {})); s.xcols = [];
     s.tabs = s.tabs.map((t) => (t.status === '운영 자료' ? Object.assign({}, t, { label: '전체' }) : t));   /* 운영 자료 화면 = 탭 하나 '전체'(구분 운영 자료) */
-    Object.assign(s, { noBulk: true, rows: () => this.mtRows(), cover: (r) => this.mtC()[r.kind], rowMenu: () => [], rowAct: () => {},   /* 파일 업로드 = 파일 칸 · 파일 탭 [파일 업로드](규칙 '메뉴 검토 판단 기준' 1, 261210) */
+    Object.assign(s, { noBulk: true, rows: () => this.mtRows(), store: { key: 'hada-v3-files', undoKey: '__mt', seed: () => this.mtSeed() },   /* 저장 = 선언 store(읽기 · 쓰기 · 처음 예시 · 되돌리기 꾸러미 열쇠) */ cover: (r) => this.mtC()[r.kind], rowMenu: () => [], rowAct: () => {},   /* 파일 업로드 = 파일 칸 · 파일 탭 [파일 업로드](규칙 '메뉴 검토 판단 기준' 1, 261210) */
       perm: { make: { v: '가능' }, edit: { v: '일부', why: '자기가 업로드한 자료만 수정합니다' }, trash: { v: '가능' }, trashKind: 'trash', cascade: ['material_files'] },
       addTip: '자료를 생성한 뒤 줄 메뉴에서 파일을 업로드합니다', mvText: '이 탭 구분으로 추가합니다', cardNote: '구분 색 표지',
       list: { pre: '', badge: (r) => (r.files.length ? null : ['파일 없음', (this.optClr('기본') || this.STONE().비활성.slice(2, 4))[0]]) },
@@ -7497,24 +7497,23 @@ class Component extends DCLogic {
       { id: 'm4', name: '고1 영어 단어장', kind: '학습 자료', tags: '영어, 고1', by: '박도현', at: '2026-12-06T14:12', files: [f('f5', '단어장.xlsx', 98304, '2026-12-06T14:12')] },
       { id: 'm5', name: '출결 규정', kind: '운영 자료', tags: '규정', by: '강하다', at: '2026-12-08T11:00', files: [] },
       { id: 'm6', name: '초6 국어 독해 지문', kind: '학습 자료', tags: '국어, 초6', by: '김미소', at: '2026-12-08T17:30', files: [f('f6', '독해지문.pdf', 2411725, '2026-12-08T17:30')] }]; }
-  mtL() { try { const v = localStorage.getItem('hada-v3-files'); if (v == null) { const L = this.mtSeed(); this.mtSave(L); return L; } const L = JSON.parse(v); return Array.isArray(L) ? L : []; } catch (e) { return this.mtSeed(); } }
-  mtSave(L) { try { localStorage.setItem('hada-v3-files', JSON.stringify(L)); } catch (e) {} }
+  mtL() { return this.stoL(); }   // 읽기 = store(비었으면 처음 예시 mtSeed 한 번 저장)
+  mtSave(L) { this.stoSave(L); }   // 쓰기 = store
   mtSize(n) { n = +n || 0; return n >= 1048576 ? (n / 1048576).toFixed(1) + 'MB' : n >= 1024 ? Math.round(n / 1024) + 'KB' : n ? n + 'B' : ''; }
   mtWhen(at) { const s = String(at || ''); return s.length >= 16 ? s.slice(0, 10).replace(/-/g, '.') + ' ' + s.slice(11, 16) : s.slice(0, 10).replace(/-/g, '.'); }
   mtRow(x) { const F = x.files || [], last = F.reduce((m, f) => (String(f.at) > m ? String(f.at) : m), String(x.at || ''));
     return { k0: x.id, id: x.id, name: x.name || '', kind: x.kind || '운영 자료', status: x.kind || '운영 자료', tags: x.tags || '', by: x.by || '', at: last, day: last.slice(0, 10).replace(/-/g, '.'),
       files: F, fileT: F.length ? F.length + '개' : '없음', fileC: F.length ? F.length + '개' : '＋ 파일 업로드', typ: Array.from(new Set(F.map((f) => f.type))).join(', '), size: this.mtSize(F.reduce((s, f) => s + (+f.size || 0), 0)), mine: (x.by || '') === this.mtMe() }; }
-  mtRows() { if (this.PS().id === 'materialstd' && !this._mtL) { this._mtL = 1; window.addEventListener('storage', (e) => { if (e.key === 'hada-v3-files') this.setState({ mtv: Date.now() }); }); } this.mtUndoIn(); const X = this.state.lx || {}, del = X.del || {};
+  mtRows() { if (this.PS().id === 'materialstd' && !this._mtL) { this._mtL = 1; window.addEventListener('storage', (e) => { if (e.key === 'hada-v3-files') this.setState({ mtv: Date.now() }); }); } const U = this.undoTake(this.stoSpec().undoKey); if (U) this.stoSave(U); const X = this.state.lx || {}, del = X.del || {};
     const D = this.mtL().slice().sort((a, b) => String(b.at).localeCompare(String(a.at))).map((x) => this.mtRow(x));
     this.dupFix(D, X); return D.filter((r) => !this.isDel(r, del)); }
-  mtUndoIn() { const L = this.undoTake('__mt'); if (L) this.mtSave(L); }   // 되돌리기 = 공용 undoTake(06-js)
   // 공용 표가 lx에 얹은 휴지통 · 복제를 저장으로 옮김(복제 = 파일 없이 자료 줄만 — 서버 파일은 자료에서 다시 올림) → 바꾸기 전 목록(없으면 null)
   mtFlush() { const X = this.state.lx || {}; if (!(X.dup || []).length && !Object.keys(X.del || {}).length) return null;
     const L0 = this.mtL(), byId = {}; L0.forEach((x) => { byId[x.id] = x; });
     const out = this.mtRows().map((r) => (String(r.k0).startsWith('dup:') || !byId[r.id] ? Object.assign({}, byId[r.id] || { kind: '운영 자료' }, { id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: r.name, by: this.mtMe(), at: this.recNow(), files: [] }) : byId[r.id]));
     this.mtSave(out); this.state.lx = Object.assign({}, X, { dup: [], del: {} }); return L0; }
-  noticeHook(t, undo) { return this.undoPut(undo, '__mt', this.mtFlush()); }   // 알림 직전 대기 저장 비우고 되돌리기에 실음(공용 notice 훅 · undoPut)
-  mtPut(L, t, after) { const before = this.undoPut(JSON.parse(JSON.stringify(this.state.lx || {})), '__mt', this.mtL()).undo; this.mtSave(L);   /* 바꾸기 전 목록 = 공용 undoPut(mtL은 늘 배열) */ this.setState(Object.assign({ mtRev: (this.state.mtRev || 0) + 1 }, after || {})); this.notice(t, before); }
+  noticeHook(t, undo) { return this.undoPut(undo, this.stoSpec().undoKey, this.mtFlush()); }   // 알림 직전 대기 저장 비우고 되돌리기에 실음(공용 notice 훅 · undoPut)
+  mtPut(L, t, after) { const before = this.undoPut(JSON.parse(JSON.stringify(this.state.lx || {})), this.stoSpec().undoKey, this.mtL()).undo; this.mtSave(L);   /* 바꾸기 전 목록 = 공용 undoPut(mtL은 늘 배열) */ this.setState(Object.assign({ mtRev: (this.state.mtRev || 0) + 1 }, after || {})); this.notice(t, before); }
   // 추가 = 지금 탭 구분으로(전체 탭이면 운영 자료)
   mtAdd() { const L = this.mtL(), id = 'm' + Date.now().toString(36), tab = this.TLabel ? this.TLabel(this.state.stab) : '', kind = ['운영 자료', '학습 자료'].includes(tab) ? tab : '운영 자료';
     L.push({ id, name: '새 자료', kind, tags: '', by: this.mtMe(), at: this.recNow(), files: [] });

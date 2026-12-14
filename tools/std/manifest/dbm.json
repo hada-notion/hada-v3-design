@@ -9,6 +9,7 @@
   "표-일괄": "none"
  },
  "domain": "plain",
+ "wrap": true,
  "extras": [
   "menus/settings/dbm-extra.cjs"
  ]

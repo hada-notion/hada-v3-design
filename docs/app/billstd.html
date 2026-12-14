@@ -7241,7 +7241,7 @@ class Component extends DCLogic {
   /* 보조창 '결제' 탭(타고다니기 지도 261213 — 청구 → 결제): 결제 메뉴를 이 청구의 학생 · 달로 거른 것 */
   plZT() { return [{ tab: '결제', em: (r) => { const stu = String((r.f || {})['학생'] || this.attrText(r, '학생') || ''), mon = String(r.name || '').split(' ')[0];
     return this.zoneEm(r, 'emBlP', [{ t: '결제', at: '#/재무/결제', f: [['학생', '이다', stu], ['달', '이다', mon]], rows: () => this.scrRows('paystd').filter((x) => x.name === stu && x['달'] === mon), line: (x) => ({ t: x['청구서'] || '결제', s: [x['결제일'], x['결제 방법'], x['금액'] ? this.wonText(Number(x['금액'])) : ''].filter(Boolean).join(' · '), b: x['종류'] || '' }), none: '이 청구의 결제가 없습니다' }]); } }]; }
-  plColX(name) { return name === '청구 메모' ? Object.assign(this.rnColX(this.billNoteDecl(), (r) => r.bid, (r) => r.status === '완납'), { ph: '예: 12/25에 낸다고 함' }) : null; }
+  plColX(name) { if (name === '금액') return { posOnly: true, fmt: 'won' }; return name === '청구 메모' ? Object.assign(this.rnColX(this.billNoteDecl(), (r) => r.bid, (r) => r.status === '완납'), { ph: '예: 12/25에 낸다고 함' }) : null; }
   plEdX(e, before) { const k = (this.PS().cols.find((c) => c.name === '청구 메모') || {}).key, o0 = JSON.parse(e.orig || '{}'); if (!k || String(e[k] || '') === String(o0[k] || '')) return false;
     const r = this.rows().find((x) => this.rowKey(x) === e.key); const why = r ? this.rnSave(this.billNoteDecl(), r.bid, e[k], before) : '청구를 찾지 못했습니다'; if (why) this.flash(why); return true; }   /* 청구 메모만 저장(다른 칸은 고정 기록) */
   plRowMenu() { return []; }   /* 탭 옮기기 없음 — 결제 상태는 결제 · 취소가 바꿈 */
