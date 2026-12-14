@@ -8,7 +8,7 @@ const ROOT = path.join(__dirname, '..'), F = path.join(ROOT, 'project', 'Screens
 const SC = require('./sync-core.cjs');
 const check = process.argv.includes('--check');
 { const g = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'parts', 'gen-cal-week-em.cjs')].concat(check ? ['--check'] : []), { stdio: 'inherit' }); if (g.status) process.exit(1); }   /* 캘린더 주간 마크업 → 보조창 끼워 넣는 사본(aside-embed.html) */
-const PENDING = new Set(['rec-list', 'print-dialog', 'offline-band', 'toast', 'val-badges', 'form-notice', 'form-reg-card', 'tool-eye', 'tool-filter', 'tool-group', 'tool-sbrow', 'tool-sort', 'dash-tool', 'clip', 'more-chip']);   /* 아직 엔진에 안 끼운 부품(표지 없음이 정상) — 메뉴가 연결할 때 표지를 넣고 여기서 뺌(261213 rec-list: 기록 목록, 부품 시트 C-P10 · print-dialog: 인쇄 미리보기 대화창 = core 02-markup prShow 구역을 뜬 것, 부품 시트 C-P12 · offline-band: 연결 끊김 띠 = 틀 Full.dc.html offline 구역을 뜬 것, 부품 시트 C-P13) */
+const PENDING = new Set(['rec-list', 'print-dialog', 'offline-band', 'toast', 'val-badges', 'form-notice', 'form-reg-card', 'tool-eye', 'tool-filter', 'tool-group', 'tool-sbrow', 'tool-sort', 'dash-tool', 'clip', 'more-chip', 'phone-cell', 'file-cell']);   /* 아직 엔진에 안 끼운 부품(표지 없음이 정상) — 메뉴가 연결할 때 표지를 넣고 여기서 뺌(261213 rec-list: 기록 목록, 부품 시트 C-P10 · print-dialog: 인쇄 미리보기 대화창 = core 02-markup prShow 구역을 뜬 것, 부품 시트 C-P12 · offline-band: 연결 끊김 띠 = 틀 Full.dc.html offline 구역을 뜬 것, 부품 시트 C-P13) */
 let s = fs.readFileSync(F, 'utf8'), n = 0, bad = 0;
 for (const f of fs.readdirSync(D).filter((x) => x.endsWith('.html')).sort()) {
   const name = f.replace(/\.html$/, '');
