@@ -597,7 +597,7 @@
   /* ── 공용 설정 폼 부품(기본틀 261211, 보조창 속성 묶음 모양으로 통일 — 틀 본문에 끼우는 폼) ──
      쓰는 법: 화면 클래스에 이 메서드 글(tools/parts/form-methods.js)을 넣고, 본문 어딘가에 템플릿(tools/parts/form-tpl.html)을 넣은 뒤 renderVals에서 Object.assign(v, this.frmVals(spec, accent)).
      spec = { title, head?: { label, value }, warn?: '글', empty?: '비어 있을 때 보일 글(기본 비어 있음)',
-              sections: [{ title, rows: [{ id, label, type: 'text'|'select'|'toggle'|'readonly', value, options?: [글 | { v: 글, ic: 이니셜 1~2자 또는 이미지 주소·데이터 URL }…], req?, hint?, ph?, help?, save?: (값) => … }] }] }
+              sections: [{ title, rows: [{ id, label, type: 'text'|'long'(긴 글)|'select'|'toggle'|'readonly', value, options?: [글 | { v: 글, ic: 이니셜 1~2자 또는 이미지 주소·데이터 URL }…], req?, hint?, ph?, help?, save?: (값) => … }] }] }
      · 모양(보조창 속성 묶음과 같음): 변경하기 단추 없음 — 줄 전체를 누르면 그 칸이 입력으로 바뀜. 구역 제목 13px 굵게 + 위 선, 라벨 150px 회색 13px | 값, 줄 최소 44px, 눌러서 위에 올리면 #F4F3F0, 수정 중 줄 #EEF2FB · 입력은 안쪽 2px 강조 테두리, 토글 32x18.
      · 몸짓: Enter · 칸 밖 누름 = 저장, Esc = 취소. 값이 그대로면 save를 부르지 않음. 값이 비면 '비어 있음'(회색). 토글 · 드롭다운은 바꾸는 즉시 save. readonly는 보기만.
      · 수정 중인 줄 = this.state.frmE(줄 id), 입력 중인 글 = this.state.frmV, 열린 고르기 창 = this.state.frmO(줄 id). 입력 줄 종류는 글(text)뿐 — 날짜 · 시간 · 전화도 같은 글 입력(보조창 입력 줄과 같은 모양). */
@@ -625,6 +625,14 @@
             toggle: () => this.setState({ frmO: this.state.frmO === r.id ? null : r.id }), close: shut, key: (e) => { if (e && e.key === 'Escape' && this.state.frmO === r.id) shut(); },
             opts: (r.options || []).map((o0) => { const o = o0 && typeof o0 === 'object' ? o0.v : o0, ic = o0 && typeof o0 === 'object' ? o0.ic : ''; return Object.assign({ v: o, sel: o === r.value, bg: o === r.value ? '#F1F4FB' : 'transparent', ck: o === r.value ? accentC : 'transparent', pick: () => { shut(); if (o !== r.value && r.save) r.save(o); } }, icOf(ic)); }) }, icOf(((r.options || []).map((o0) => (o0 && typeof o0 === 'object' ? o0 : { v: o0 })).find((o0) => o0.v === r.value) || {}).ic, 'f'))); return; }
         const has = String(val).trim() !== '';
+        if (typ === 'long' && this.propLongVals) {   /* 긴 글(속성 모듈): 3줄 + 더 보기 · 누르면 여러 줄 입력(Ctrl+Enter · 바깥 누름 저장, Esc 취소) — 조각 long-text */
+          const fin = (nv) => { if (this.state.frmE !== r.id) return; leave(); if (String(nv).trim() !== String(val).trim() && r.save) r.save(String(nv).trim()); };
+          rows.push(Object.assign(base, { isView: false, isLong: true, act: editing ? '1' : '0', ltL: [this.propLongVals(val, { editing, expanded: !!(st.frmLx || {})[r.id], label: r.label, ph: r.ph || '', emptyT: empty, v: st.frmV == null ? val : st.frmV,
+            moreGo: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ frmLx: Object.assign({}, st.frmLx || {}, { [r.id]: !(st.frmLx || {})[r.id] }) }); },
+            inKey: (e) => { const a = this.propLongKey(e); if (a === 'save') { if (e.preventDefault) e.preventDefault(); this._frmEsc = 1; fin(e.target.value); } else if (a === 'cancel') { if (e.preventDefault) e.preventDefault(); this._frmEsc = 1; leave(); } },
+            inBlur: (e) => { if (this._frmEsc) { this._frmEsc = 0; return; } fin(e && e.target ? e.target.value : val); } })],
+            pick: editing ? () => {} : () => { this._frmEsc = 0; this.setState({ frmE: r.id, frmV: val }); if (typeof requestAnimationFrame !== 'undefined' && typeof document !== 'undefined') requestAnimationFrame(() => { const el = document.querySelector('[data-lt-edit]'); if (el && el.focus) { el.focus(); const n = el.value.length; el.setSelectionRange(n, n); this.propLongBind(el, { menu: this.asLongMenu ? this.asLongMenu() : '', col: r.label, min: 88 }); } }); } }));
+          return; }
         if (typ === 'readonly') { rows.push(Object.assign(base, { isView: true, act: '1', show: has ? val : empty, ink: has ? '⟦값:회색-9|글자⟧' : '⟦값:회색-4|글자⟧' })); return; }
         if (editing) {
           rows.push(Object.assign(base, { isEdit: true, hintOn: false, val: st.frmV == null ? val : st.frmV, type: (e) => this.setState({ frmV: (e && e.target && e.target.value) || '' }),
