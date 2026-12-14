@@ -3,6 +3,8 @@
   // 선언(명세): `필터: ['상태', '학년', '수업일']` = 창에서 고를 수 있는 칸(없으면 모든 칸) · 항목을 '상태 = 재원' 꼴로 적으면 그 칸이 처음 조건(fltInit).
   /* 필터가 보는 칸 종류 = fType + 사람(사람 칸은 이 이름표 연산) — fType 자체는 입력 칸 쪽이 같이 써서 안 바꿈 */
   fltT(a) { const t = this.fType(a), c = t === 'sel' ? this.COLS().find((x) => x.name === a) : null; return c && this.propOf(c) === '사람' ? 'person' : t; }
+  /* 값 목록의 보이는 글 — 연결 칸(학생 · 학교 · 수업 …)은 짧은 꼴(propShort, 기획 1-12). 값 자체(거르는 글)는 칸 글 그대로 */
+  fltLab(a, x) { const c = this.COLS().find((y) => y.name === a), k = c && this.propOf(c) === '연결' ? this.propLinkKind(c) : ''; if (!k) return x; try { return this.propShort(k, x, null) || x; } catch (e) { return x; } }
   fltDecl() { const d = this.SPEC().필터; return Array.isArray(d) ? d.map((x) => { const m = /^\s*([^=]+?)\s*=\s*(.*?)\s*$/.exec(String(x)); return m ? { a: m[1], v: m[2] } : { a: String(x).trim() }; }) : null; }
   fltCols(AT) { const D = this.fltDecl(); if (!D) return AT; const L = D.map((x) => x.a); return AT.filter((a) => L.includes(a)); }
   fltInit() { const D = this.fltDecl(); return D ? D.filter((x) => x.v != null).map((x) => { const t = this.fltT(x.a), r = this.defRule(x.a); r[2] = (t === 'sel' || t === 'msel' || t === 'person') ? x.v.split(/\s*,\s*/).filter(Boolean) : x.v; if (t === 'sel' || t === 'msel' || t === 'person') r[1] = this.fOps(t)[0]; return r; }) : []; }
