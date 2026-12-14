@@ -83,7 +83,7 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
     await setText("# 진학 상담\n- 수학은 심화반 희망\n- 영어는 **독해** 보강\n1. 12월 말까지 결정\n2. 1월 시작\n[] 시간표 안내 문자 발송\n> 형제와 같은 시간대를 원하심\n---\n끝"); await save();
     await chipTab("상담"); c = await cards(); ok("상담 칩: 학부모 상담 1건 · 완료 · 아버지 · 방문", c.length === 1 && /학부모 상담/.test(c[0].t) && /완료/.test(c[0].t) && /아버지s*방문/.test(c[0].t), c[0].t.slice(0, 90));
     await ev(`window.__h.click(${A('article[data-recid="' + c[0].id + '"] [role=button]')})`); await sleep(500);
-    ok("펼치면 마크다운이 블록(제목 · 목록 · 번호 · 체크 · 인용 · 구분선 · 굵게)", await ev(`(()=>{ const a = ${A('article[data-recid="' + c[0].id + '"]')}, t = a.innerText; return /진학 상담/.test(t) && /•/.test(t) && /1\\./.test(t) && /☐/.test(t) && !/\\*\\*/.test(t) && !!a.querySelector('div[style*="border-top:1px solid #E3E1DC"]') && !!a.querySelector('span[style*="font-weight:700"]'); })()`));
+    ok("펼치면 마크다운이 블록(제목 · 목록 · 번호 · 체크 · 인용 · 구분선 · 굵게)", await ev(`(()=>{ const a = ${A('article[data-recid="' + c[0].id + '"]')}, t = a.innerText; return /진학 상담/.test(t) && /•/.test(t) && /1\\./.test(t) && /☐/.test(t) && !/\\*\\*/.test(t) && !!a.querySelector('div[style*="border-top:⟦값:선-구분⟧"]') && !!a.querySelector('span[style*="font-weight:700"]'); })()`));
     await shot("rec-3-saved-expanded.png");
     await chipTab("메모"); ok("메모 칩 1건 · 전체 칩 2건(최신 위)", (await cards()).length === 1 && (await (async () => { await chipTab("전체"); const x = await cards(); return x.length === 2 && /생활/.test(x[0].t) && /학부모 상담/.test(x[1].t); })()));
     // 4) 학생 상담 예정(앞으로의 일시, 본문 없이) → 쓰기 칩 아래 고정 자리
