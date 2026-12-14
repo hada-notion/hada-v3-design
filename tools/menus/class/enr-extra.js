@@ -154,7 +154,7 @@
       const have = {}; this.plData().forEach((x) => { if (!x.draft && x.status !== this.ENR().end && ((x.c1 || '') >= st || x.status === '예정')) have[x.name + '|' + this.clsK0(x.c0)] = 1; });
       const todo = [], skip = []; rows.forEach((r) => { if (have[r.name + '|' + this.clsK0(r.c0)]) skip.push(r); else todo.push(r); });
       for (let i = 0; i < todo.length; i += 10) B.push(todo.slice(i, i + 10));
-      return { title: '수강 이월', okT: todo.length ? todo.length + '건 이월' : '이월', okOff: !st ? '새 시작일을 정해 주세요' : st <= T ? '새 시작일은 오늘 뒤여야 합니다' : todo.length ? undefined : '이월할 건이 없습니다 — 이미 이어진 수강입니다',
+      return { title: '수강 이월', okT: todo.length ? todo.length + '건 이월' : '이월', okOff: !st ? '새 시작일을 정해 주세요' : todo.length ? undefined : '이월할 건이 없습니다 — 같은 클래스에 기간이 겹치는 수강이 있음',
         fields: [{ id: 'st', label: '새 시작일', kind: 'date', v: st }],
         lnT: '이 일이 일으키는 것', lines: [{ t: todo.length + '건을 같은 반에 ' + st.replace(/-/g, '.') + '부터 이어 감' }, { t: '지금 수강은 ' + prevDay.replace(/-/g, '.') + '에 ' + this.ENR().end + '(수강 종료일 기록)', s: '출석 · 기록은 그대로' }, { t: '서버에는 10줄씩 ' + B.length + '묶음으로 저장' }].concat(skip.length ? [{ t: '이미 이어진 ' + skip.length + '건은 건너뜀', dot: '⟦값:주황-7|글자⟧' }] : []).concat(todo.slice(0, 4).map((r) => ({ t: r.name + ' · ' + this.clsNm(this.clsK0(r.c0)) }))),
         warn: todo.length > 4 ? '위는 앞 4건만 보입니다' : '',
