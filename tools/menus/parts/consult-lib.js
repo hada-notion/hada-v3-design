@@ -86,8 +86,8 @@
     this.recTouch(x); { const ov = this._ovN || ''; this._ovN = ''; { const k2 = this.cnKind(x); if (!x.step && ['전화 상담', '방문 상담', '오리엔테이션'].includes(k2)) x.step = k2; }   /* 단계를 굳혀 둠(일정 · 다른 화면이 같은 말로 보게) */
     this.cnPut(L, this.cnNm(x) + '을 저장했습니다' + (ov ? ' · ' + ov : ''), { ed: null }, ov ? 8000 : 0); } }
   // 보조창 블록 = 기본 정보(누르면 칸 수정) + 상담 내용(본문은 학생 보조창 기록 탭 편집기에서)
-  cnBlocks(r, c) { const P = this.SPEC();
-    return { secs: this.asSecs([{ title: '기본 정보', rows: P.cols.map((col) => (col.name === '내용' ? { id: 'md', k: '내용', v: this.recPlain(r.md) || '＋ 내용 작성', go: (e) => { if (e && e.detail >= 2) this.cnRecOpen(r); else this.setState({ cs: { rk: r.name, a: '내용', key: this.sk(r) } }); } } :   /* 한 번 = 표 같은 칸 고르기(다른 줄과 같게), 두 번 = 기록 탭 */ { id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }; }
+  cnBlocks(r, c, cols) { const own = !cols, L = cols || this.SPEC().cols, tx = (col) => (own ? this.attrText(r, col.name) : (v => (v == null ? '' : String(v)))(col.get ? col.get(r) : ''));   /* cols를 넘기면 이 화면의 SPEC 없이(학생 보조창 하위 페이지) 칸 글을 칸 선언으로 바로 읽음 — 안 넘기면(상담 메뉴) 전과 같음 */
+    return { secs: this.asSecs([{ title: '기본 정보', rows: L.map((col) => (col.name === '내용' ? { id: 'md', k: '내용', v: this.recPlain(r.md) || '＋ 내용 작성', go: (e) => { if (e && e.detail >= 2) this.cnRecOpen(r); else this.setState({ cs: { rk: r.name, a: '내용', key: this.sk(r) } }); } } :   /* 한 번 = 표 같은 칸 고르기(다른 줄과 같게), 두 번 = 기록 탭 */ { id: col.key, k: col.name, v: tx(col) })) }], c, 0) }; }
   // 기록 탭 = 그 상담 본문을 공용 편집기(hada-doc)로 — 쓰는 대로 저장(0.8초 쉬면 cnPut). 예정 상담에 본문이 생기면 완료. 편집기 위 칸 줄: 종류 '상담' 고정 · 학생 한 명 바꾸기 · 구분 · 상대 · 방식 · 일시(고르면 바로 저장)
   cnDocBlock(r) { const x = r && r.id && !r.draft ? this.recL().find((y) => y.id === r.id) : null; if (!x) return {};
     const HD = typeof window !== 'undefined' && window.HadaDocMd, id = x.id, md = x.md || '';
@@ -117,4 +117,19 @@
       detail: (x) => [['일시', this.recFmt(x.at)], ['담당자', x.by || '']],   /* 이전 상담 상세 = 돌아가기 · 제목 · 시간 · 내용(읽기 문서) — 기록 탭처럼 심플하게(대표 261211) */
       doc: (x) => { const HD = typeof window !== 'undefined' && window.HadaDocMd, md = String(x.md || '').trim(); return HD ? HD.fromMd(md || '내용이 없습니다') : [{ t: 'p', h: md || '내용이 없습니다' }]; },
       perm: { add: false, edit: false } }; }
+  // 상담 칸 선언(판2): 표 · 보조창 · 학생 보조창 하위 페이지가 같이 씀 — 처음 보기 상한(카드 4 · 목록 3 · 피드 3) 안에서 가장 먼저 볼 순서(cnOrd)
+  cnCols() { return this.cnOrd([
+      { name: '학생', type: 'text', get: (r) => r.stuT, key: 'stuT', ph: '이름을 치면 학생 목록에서 찾음', opts: () => this.cnStuList() },   // 학생 = 학생 표에서 찾아 한 명 고름(상담은 학생 한 명만, 대표 261210)
+      { name: '일시', type: 'date', get: (r) => r.day, key: 'day', calKind: 'dtf', ph: '예: 2026.12.09 15:00', kind: 'datetime', pair: 'single', src: 'input', note: '결정9: 날짜+시각 단일, 소요분 제거(대표 261213)' },
+      { name: '구분', type: 'sel', get: (r) => r.kd, key: 'kdv', opts: ['전화 상담', '방문 상담', '오리엔테이션', '학생 상담', '학부모 상담'], chip: (r) => this.cnK()[r.kd], optChip: (v) => this.cnK()[v] },   /* 신규문의 학생(등록 수강 없음) = 진행 단계 전화 상담 → 방문 상담 → 오리엔테이션(고름, 처음은 직전 단계 이어받기) · 그 밖에는 대상(학생 상담 · 학부모 상담) — 대표 261211 */
+      { name: '대상', prop: '선택', get: (r) => r.sub, key: 'sub', opts: ['학생 상담', '학부모 상담'], chip: (r, v) => this.cnK()[v || r.sub], optChip: (v) => this.cnK()[v], ph: '학생 상담 · 학부모 상담' },   /* 누구와 하는 상담 — 입력(재원 학생의 구분을 가름) */
+      { name: '방식', prop: '선택', get: (r) => r.how, key: 'how', opts: () => this.optNames('상담 방식'), chip: (r) => this.optColOf('상담 방식', r.how) || ['⟦값:회색-2|글자⟧', '⟦값:회색-7|글자⟧'], ph: '방문 · 전화 · 문자' },
+      { name: '내용', type: 'text', get: (r) => r.mdC, act: (r) => this.cnRecOpen(r) },   // 비면 ＋ 내용 작성 · 있으면 첫 줄 — 두 번 누르면 이 화면 보조창 '기록' 탭(261210 대표)
+      { name: '담당자', type: 'sel', get: (r) => r.by, key: 'by', opts: () => { const L = this.calStaff ? this.calStaff() : []; return L.length ? L : ['강하다']; }, ph: '직원 고르기' },   // 담당자 = 상담 맡은 직원(캘린더 강사 겹침의 강사와 같은 칸, 대표 261211 ⑥ — 저장 이름 by 그대로)
+      { name: '진행', type: 'sel', get: (r) => ({ done: '완료', todo: '기록 필요', up: '예정' })[r.ph] || '', chip: (r) => (r.ph === 'done' ? this.recPal('초록') : r.ph === 'todo' ? this.recPal('빨강') || this.recPal('주황') : r.ph === 'up' ? this.recPal('파랑') : null), optChip: (v) => (v === '완료' ? this.recPal('초록') : v === '기록 필요' ? this.recPal('빨강') || this.recPal('주황') : this.recPal('파랑')), opts: ['완료', '기록 필요', '예정'], ph: '자동 계산', calNo: true }   /* 상담 진행 = 자동(내용 있으면 완료 · 지난 일시인데 비면 기록 필요 · 앞 일시면 예정) — 표 위 숫자 줄의 거르기 칸 */
+  ]); }
+  // 학생 보조창 하위 페이지 명세(판2): 학생 보조창의 상담 줄 선언 page{kind:'P-상담', key:(x)=>상담 기록 id}를 누르면 같은 보조창 몸통을 이것으로 바꿈(aside.pages['P-상담'] = this.cnPage()) — 정보 · 기록 · 이전 상담 n, 상담 메뉴 보조창과 같은 블록(cnBlocks · cnDocBlock · cnEm)
+  cnPage() { return { label: '상담 상세', row: (key) => { const x = this.recL().find((y) => y.id === key && this.recIsC(y)); return x ? this.cnRow(x) : null; },
+    tabs: () => ['정보', '기록', '이전 상담'], em: (r, c, tab) => (tab === '이전 상담' ? this.cnEm(r) : null),
+    head: (r) => ({ info: [r.kd, this.recFmt(r.at)] }), blocks: (r, c, tab) => (tab === '기록' ? this.cnDocBlock(r) : this.cnBlocks(r, c, this.cnCols())) }; }
   // ●상담공용
