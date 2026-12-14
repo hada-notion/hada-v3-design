@@ -4,6 +4,12 @@
   //   마크업 = tools/parts/tpl/confirm-box.html(값 이름 ah.cf*). Full 바탕 화면에 꽂기: 매니페스트 methods에 menus/parts/field-lib.js · menus/parts/confirm-lib.js, 본문 자리 끝에 parts/tpl/confirm-box.html, renderVals 끝(return 앞)에 this.cfmApply(v).
   // 줄 없이 확인 창 열기(수업 세션 요청 261212): this.openConfirm(선언 | (vals)=>선언 [, 제목]) — 선언 = 단추줄 confirm과 같은 객체. 표 머리 `+ 추가` · 보조창 em 목록 `add: { t, confirm }`이 이 호출로 열림.
   openConfirm(decl, title) { this._cfx = { decl, title: title || '' }; this.setState({ cf: { pk: '__open', id: '__open', step: 'ask' }, bto: null }); }
+  // 동작 성격(4-05, 대표 261214): kind = '되돌릴 수 있음' | '되돌릴 수 없음' | '학부모 발송'. 되돌릴 수 없음 · 학부모 발송은 확인 창 없이는 실행되지 않는다(모듈이 막음).
+  //   되돌릴 수 있음은 확인 창을 띄우지 않는다 — 바로 하고 알림 [되돌리기](notice · undoPut). 학부모 발송 예외(확인 없이 자동) = 키오스크 등하원 · 상담 접수 안내뿐(이 함수를 지나지 않음).
+  //   줄 없이 하는 동작은 actDo({ kind, t, go, confirm }) 한 길로: 확인이 필요하면 openConfirm(confirm), 아니면 go().
+  actMustAsk(a) { return !!a && (a.kind === '되돌릴 수 없음' || a.kind === '학부모 발송'); }
+  actBlocked(a) { const t = "'" + ((a && a.t) || '이 동작') + "'은(는) 확인 창 없이 할 수 없습니다"; if (typeof console !== 'undefined' && console.warn) console.warn('[동작 성격] ' + ((a && a.kind) || '') + ' 동작에 confirm이 없음: ' + ((a && (a.id || a.t)) || '')); if (typeof this.flash === 'function') this.flash(t); else if (typeof this.notice === 'function') this.notice(t); }
+  actDo(a, title) { if (!a) return; if (this.actMustAsk(a)) { if (!a.confirm) { this.actBlocked(a); return; } const D = a.kind === '되돌릴 수 없음' ? (typeof a.confirm === 'function' ? (v) => Object.assign({ okTone: 'danger' }, a.confirm(v)) : Object.assign({ okTone: 'danger' }, a.confirm)) : a.confirm; this.openConfirm(D, title || a.t); return; } if (a.confirm && a.kind !== '되돌릴 수 있음') { this.openConfirm(a.confirm, title || a.t); return; } if (a.go) a.go(); }
   cfmOpenVals() { return this.state.cf && this.state.cf.pk === '__open' && this._cfx ? Object.assign(this.asBtns({ btns: [{ id: '__open', t: this._cfx.title || '확인', confirm: this._cfx.decl }] }, {}, '__open'), { pvOn: false, btnsOn: false }) : null; }
   toneDanger() { return { ink: '⟦값:빨강-6|글자⟧', line: '#E8B4AC', bg: '#FFF6F4' }; }   /* 위험(삭제 · 되돌릴 수 없음) 색 한 원본 — 확인 창 okTone · 단추 줄 tone · 표 칸 acts tone:'danger'가 같이 씀(대표 작업 261213 ④) */
   cfmAcc() { return this.accRes((this.props && this.props.accent) || '⟦값:강조⟧'); }   /* 확인 창 · 단추 줄 주 단추 = 화면 강조색(엔진 accent와 같은 원본 props.accent, 대표 작업 261213) */
@@ -23,15 +29,15 @@
   }
   asBtns(K, r, pkO) {
     const S = this.state, stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); }, pk = pkO || String(this.rowKey(r) || ''), pv = K.pv || (r && r.grp ? { t: r.grp.t, lines: r.grp.lines } : null), B = (K.btns || []).slice();
-    if (K.send) B.push(this.asSendBtn(K.send));
+    if (K.send) B.push(Object.assign({ kind: '학부모 발송' }, this.asSendBtn(K.send)));   /* 발송 단추 = 동작 성격 '학부모 발송'(확인 창 반드시) */
     const out = { pvOn: !!(pv && pv.lines && pv.lines.length), pvT: pv ? pv.t || '이 변경이 일으키는 것' : '', pvL: pv && pv.lines ? pv.lines.map((l) => ({ t: l.t, s: l.s || '', sOn: !!l.s, dot: l.dot || '⟦값:강조-중간|글자⟧' })) : [], pvNote: pv ? pv.note || '' : '', pvNoteOn: !!(pv && pv.note),
       btnsOn: B.length > 0, cfOn: false };
     out.btns = B.map((b) => { const prim = b.tone !== 'plain', dng = b.tone === 'danger', dis = !!b.off, shown = S.bto === pk + '|' + b.id && dis;
       return { t: b.t, dis: dis ? 'true' : 'false', bg: dis ? '#F2F1EE' : dng ? this.toneDanger().ink : prim ? this.cfmAcc() : '⟦값:회색-1|글자⟧', ink: dis ? '⟦값:회색-4|글자⟧' : prim ? '⟦값:회색-1|글자⟧' : '⟦값:회색-8|글자⟧', bd: dis ? '#E3E1DC' : dng ? this.toneDanger().ink : prim ? this.cfmAcc() : '⟦값:회색-3|글자⟧',   /* tone:'danger' = 빨강(toneDanger() 한 원본) */ cur: dis ? 'not-allowed' : 'pointer',
         msgOn: shown || !!b.msg, msg: shown ? b.off : b.msg || '', msgInk: shown ? '⟦값:주황-7|글자⟧' : '⟦값:회색-6|글자⟧',
-        pick: (e) => { stop(e); if (dis) { this.setState({ bto: shown ? null : pk + '|' + b.id }); return; } if (b.confirm) this.setState({ cf: { pk, id: b.id, step: 'ask' }, bto: null }); else if (b.go) b.go(); } }; });
+        pick: (e) => { stop(e); if (dis) { this.setState({ bto: shown ? null : pk + '|' + b.id }); return; } if (this.actMustAsk(b) && !b.confirm) { this.actBlocked(b); return; } if (b.confirm) this.setState({ cf: { pk, id: b.id, step: 'ask' }, bto: null }); else if (b.go) b.go(); } }; });
     const cf = S.cf && S.cf.pk === pk ? S.cf : null, cur = cf ? B.find((b) => b.id === cf.id) : null, CF = cur && cur.confirm, rs = (v) => (typeof CF === 'function' ? CF(v) : CF);   /* confirm = 객체 또는 (입력 값) => 객체(미리보기 · 경고 · 확인 막기가 입력 값을 따라 바뀜) */
-    let vals = {}, C = null; if (CF) { const C0 = rs({}) || {}; (C0.fields || []).forEach((q) => { vals[q.id] = q.v == null ? '' : q.v; }); Object.assign(vals, cf.vals || {}); C = rs(vals) || C0; }
+    let vals = {}, C = null; if (CF) { const C0 = rs({}) || {}; (C0.fields || []).forEach((q) => { vals[q.id] = q.v == null ? '' : q.v; }); Object.assign(vals, cf.vals || {}); C = rs(vals) || C0; if (C && cur.kind === '되돌릴 수 없음' && C.okTone == null) C = Object.assign({}, C, { okTone: 'danger' }); }   /* 되돌릴 수 없음 = 확인 단추 위험 색(따로 정하지 않았으면) */
     if (C) { const close = (e) => { stop(e); if (cf.step === 'run') return; this.setState({ cf: null }); }, who = C.who || [], ln = (C.lines || []).concat((C.impact || []).map((q) => ({ t: q.t, s: q.n != null ? q.n + (q.unit || '건') : q.s, dot: (this.optClr('주황') || [0, '⟦값:주황-7|글자⟧'])[1] }))), offW = C.okOff || '', XT = (C.extra || []).concat(C.goMenu ? [{ t: C.goMenu.t || '해당 메뉴로', go: () => { try { const w = window.parent && window.parent !== window ? window.parent : window; w.location.hash = C.goMenu.at; } catch (e) { /* 못 옮기면 창만 닫힘 */ } } }] : []);
       Object.assign(out, { cfOn: true, cfT: C.title || cur.t, cfStop: stop, cfClose: close, cfAskOn: cf.step === 'ask', cfDoneOn: cf.step === 'done' || cf.step === 'run',
         cfFdOn: !!(C.fields && C.fields.length), cfFd: (C.fields || []).map((q) => this.fieldMake(q, { vals, set: (id, t) => this.setState({ cf: Object.assign({}, this.state.cf, { vals: Object.assign({}, vals, (this.state.cf && this.state.cf.vals) || {}, { [id]: t }) }) }) })),   /* 입력 칸 fields = [{ id, label, kind: 'text' | 'long' | 'num' | 'date' | 'time' | 'datetime' | 'sel', v(처음 값), opts(sel), ph, suggest, req, unit, err }] → 공용 부품 fieldMake(// ○입력칸) — 값은 ok(vals)로 넘어옴 */

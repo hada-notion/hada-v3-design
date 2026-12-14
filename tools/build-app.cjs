@@ -108,7 +108,7 @@ main [data-part="도넛 범례"] span{white-space:nowrap}
 ` + `</style>`;
   const child = `<script>
 (function(){
-const ID=${JSON.stringify(id)}, SKEY='hada-v3-screen-'+${JSON.stringify(STORES[id] || id)}, VER=6, OWNER=${JSON.stringify(ownerFor(id))}; const SHARED=SKEY!=='hada-v3-screen-'+ID||/^base/.test(ID)||${JSON.stringify(require('./base-links.cjs').linked||[])}.indexOf(ID)>=0;   /* 기준정보 화면은 메뉴 자리를 저장하지 않음(자리는 선언 그대로, 자리 번호가 바뀌어도 옛 저장이 어긋나지 않게) */   /* 다른 화면과 저장을 같이 쓰는 기준정보 복사 화면: 메뉴 위치(rs·ss)는 읽지도 쓰지도 않음(그 화면의 것으로 덮이면 빈 화면) */
+const ID=${JSON.stringify(id)}, SKEY='hada-v3-screen-'+${JSON.stringify(STORES[id] || id)}, VER=7, OWNER=${JSON.stringify(ownerFor(id))}; const SHARED=SKEY!=='hada-v3-screen-'+ID||/^base/.test(ID)||${JSON.stringify(require('./base-links.cjs').linked||[])}.indexOf(ID)>=0;   /* 기준정보 화면은 메뉴 자리를 저장하지 않음(자리는 선언 그대로, 자리 번호가 바뀌어도 옛 저장이 어긋나지 않게) */   /* 다른 화면과 저장을 같이 쓰는 기준정보 복사 화면: 메뉴 위치(rs·ss)는 읽지도 쓰지도 않음(그 화면의 것으로 덮이면 빈 화면) */
 const TRANS=${JSON.stringify(TRANS)}, SYNC=${JSON.stringify(SYNC)}, POS=['rs','ss','row','aside','pg'];   /* 마지막 자리(하위 메뉴 · 고른 줄 · 보조창 · 개별 페이지)는 기억하지 않음 — 메뉴는 늘 첫 모습으로(대표 261214). 보기 설정(열 · 필터 · 탭 등)만 남김 */
 const send=(m)=>{ try{ parent.postMessage(Object.assign({hada:1,from:ID},m),'*'); }catch(e){} };
 /* 주소 바로가기: 화면 첫 값(BASE)을 저장값을 덮기 전에 잡아 둠 — 주소에 없는 키는 이 값, 있는 키는 주소 값 */
@@ -170,6 +170,7 @@ if(sv&&sv.v===2&&sv.s){ const M3={"0,0":[1,1],"0,1":[2,1],"0,2":[2,2],"0,3":[2,3
 if(sv&&sv.v===3&&sv.s){ const r0=sv.s.rs, s0=sv.s.ss; if(r0===5){ if(s0===0){ delete sv.s.rs; delete sv.s.ss; } else if(s0>0) sv.s.ss=s0-1; } else if((r0===0&&s0>=6)||(r0===9&&s0===5)||(r0===10&&s0===2)){ delete sv.s.rs; delete sv.s.ss; } delete sv.s.cfgT; sv.v=4; }   /* 메뉴 5판(261211): 과목 · 청구 항목 · 휴가 종류 = 옵션(설정)으로 — 라이브러리 번호만 한 칸씩 당김 */
 if(sv&&sv.v===4&&sv.s){ const r1=sv.s.rs, s1=sv.s.ss; if(r1===11){ if(s1===8){ sv.s.rs=11; sv.s.ss=0; } else sv.s.rs=12; } delete sv.s.cfgT; sv.v=5; }   /* 메뉴 6판(261211): 메뉴얼 = 상위 메뉴 11(설정 › 메뉴얼 11,8 → 11,0) · 설정 = 12(11,x → 12,x) — 메뉴얼 먼저, 나머지 설정 */
 if(sv&&sv.v===5&&sv.s){ const r2=sv.s.rs; if(r2===11){ sv.s.rs=11; sv.s.ss=9; } else if(r2===12) sv.s.rs=11; delete sv.s.cfgT; sv.v=6; }   /* 메뉴 7판(261213): 메뉴얼 큰 메뉴 폐지 → 설정 맨 끝 칸(11,9)으로 · 설정 = 11(12,x → 11,x) — 메뉴얼(옛 11) 먼저 */
+if(sv&&sv.v===6&&sv.s){ const r3=sv.s.rs, s3=sv.s.ss; if(r3===11){ if(s3===9){ sv.s.rs=11; sv.s.ss=0; } else sv.s.rs=12; } delete sv.s.cfgT; sv.v=7; }   /* 메뉴 8판(261214): 메뉴얼 = 상위 메뉴 11(문서 9칸) · 설정 = 12 — 설정 › 메뉴얼(11,9) → 11,0 · 설정 11,x → 12,x */
 if(sv&&sv.v===VER&&sv.s){ TRANS.forEach(k=>delete sv.s[k]); POS.forEach(k=>delete sv.s[k]); if(typeof comp.oldFix==='function') sv.s=comp.oldFix(sv.s);   /* 옛 저장값(줄 · 칩 선택 · 필터 · 탭) → 새 값, 표 = val-lib OLDV */ if(SHARED){ delete sv.s.rs; delete sv.s.ss; } if(sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.filter(x=>String(x.name||'').trim()); if(ID==='letterstd'&&sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.map(x=>('c5' in x&&['안내','일정','행사'].indexOf(x.c1)>=0)?{nid:x.nid,name:x.name,status:x.status,c0:x.c0,c1:x.c2,c2:x.c3,c3:x.c4,c4:x.c5}:x); Object.assign(comp.state, sv.s); } }catch(e){}
 /* 등록 저장은 하나(대표 261208): 수강 저장 hada-v3-enr = 클래스 › 수강학생(enrstd)이 쓰고(메뉴 enr-extra.js enrFlush가 lx.bx 꼴로), 학생 표 · 출결 · 수강료가 읽음.
    껍데기는 다른 탭에서 바뀌면 읽는 화면을 다시 그리게만 함 — 수강학생 화면 lx를 이 저장으로 덮거나 쓰지 않음(꼴이 달라 줄이 사라짐, 261213 enr-id-fix에서 확인) */
@@ -259,7 +260,7 @@ document.addEventListener('keydown',e=>{ if(e.ctrlKey||e.metaKey||e.altKey||e.is
 /* 사이드 메뉴 아래 [메뉴 편집] = 설정 > 메뉴(menustd, 대표 261208 — DB 관리의 메뉴 편집 탭은 261213 설정 › 메뉴 한 곳으로 모음) */
 document.addEventListener('click',e=>{ const b=e.target.closest('aside[aria-label="사이드 메뉴"] button'); if(!b || b.textContent.trim()!=='메뉴 편집') return; e.stopPropagation();
   const st=comp.state; if(ID==='menustd') return;
-  const sync={}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); lastKey='11,3'; send({go:'menustd', rs:11, ss:3, sync}); },true);
+  const sync={}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); lastKey='12,3'; send({go:'menustd', rs:12, ss:3, sync}); },true);
 window.addEventListener('message',e=>{ const d=e.data; if(!d||!d.hada||d.from) return;
   if(d.key==='esc'){ try{ window.focus(); }catch(e){} (document.activeElement||document.body).dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true})); return; }   /* 껍데기에서 누른 Esc — 화면 안에서 누른 것과 같은 길, 다음 Esc부터는 화면이 바로 받음 */
   if('act' in d){ active=!!d.act; if(active){ lastAt=null; mark(); } }
@@ -314,10 +315,11 @@ const PROF = (() => {
   let btn = must(cut("<!-- prof-btn", "<!-- /prof-btn -->"), /onClick="\{\{toggleProf\}\}"/, 'data-g="prof"');
   /* 입구 쪽에서만 값 이름표로 바꿔 끼움(대표 261214 — 틀 원본 Full.dc.html은 그대로): 단추 간격 · 여백 · 모서리, 머리글자 동그라미 · 글자꼴 · 흰 글자, 이름 글자꼴 · 색. 높이 44 · 동그라미 32는 그대로 */
   const HV0 = (n) => { const c = require("./parts/values/values.json").색[n]; if (!c) throw new Error("값 파일에 없는 색 " + n); return c; };
-  btn = must(btn, /gap:8px;padding:0 6px;border:0;border-radius:8px;/, "gap:⟦값:간격-기본⟧px;padding:0 ⟦값:간격-기본⟧px;border:0;border-radius:⟦값:모서리-기본⟧px;");
-  btn = must(btn, /(<span style="width:32px;height:32px;border-radius:)[^;]*px;/, "$1⟦값:모서리-둥근⟧px;");
-  btn = must(btn, /color:#FFFFFF;(display:flex;align-items:center;justify-content:center;)font-size:13px;font-weight:700/, "color:" + HV0("회색-1") + ";$1⟦값:글자꼴-세부설명-강조⟧");
-  btn = must(btn, /<span style="font-size:13px;font-weight:500;white-space:nowrap">/, '<span style="⟦값:글자꼴-본문-강조⟧;color:' + HV0("회색-9") + ';white-space:nowrap">');
+  const opt = (s, a, b) => a.test(s) ? s.replace(a, b) : s;   /* 틀 원본이 이미 값 이름표(2차, 대표 261214)면 바꿔 끼울 것이 없음 — 없어도 통과 */
+  btn = opt(btn, /gap:8px;padding:0 6px;border:0;border-radius:8px;/, "gap:⟦값:간격-기본⟧px;padding:0 ⟦값:간격-기본⟧px;border:0;border-radius:⟦값:모서리-기본⟧px;");
+  btn = opt(btn, /(<span style="width:32px;height:32px;border-radius:)[^;]*px;/, "$1⟦값:모서리-둥근⟧px;");
+  btn = opt(btn, /color:#FFFFFF;(display:flex;align-items:center;justify-content:center;)font-size:13px;font-weight:700/, "color:" + HV0("회색-1") + ";$1⟦값:글자꼴-세부설명-강조⟧");
+  btn = opt(btn, /<span style="font-size:13px;font-weight:500;white-space:nowrap">/, '<span style="⟦값:글자꼴-본문-강조⟧;color:' + HV0("회색-9") + ';white-space:nowrap">');
   let menu = cut("<!-- prof-menu", "<!-- /prof-menu -->");
   menu = must(menu, /onClick="\{\{closeProf\}\}"/, 'data-g="profx"');
   menu = must(menu, /<sc-if value="\{\{roleTogOn\}\}"[\s\S]*?<\/sc-if>/, "");
@@ -560,7 +562,7 @@ const urlOf=(st)=>{ const g=MENU[st.rs]; if(!g||!g[1][st.ss]) return location.pa
   return '#/'+[gn, sub].concat(/:c$/.test(st.k)?[CHART]:pgid!=null?(pgdt!=null?[pgid,pgdt]:[pgid]):[]).map(encodeURIComponent).join('/')+(loc?'?'+loc:''); };
 const routeOf=(hash)=>{ const s=String(hash||'').split('#').join(''), qi=s.indexOf('?'), loc=qi<0?'':s.slice(qi+1);
   const p=(qi<0?s:s.slice(0,qi)).split('/').filter(Boolean).map(x=>{ try{ return decodeURIComponent(x); }catch(e){ return x; } }); if(p.length<2||p.length>4) return null; if(p.length>=3){ const e=ENTRY_REAL(p[0],p[1]); if(e) p[0]=e; }   /* 입구(시작하기) 주소로 들어와도 원래 경로로 */
-  const AL={'설정/메뉴얼':'매뉴얼','라이브러리/과정':'프로그램','수업/수업 기록':'학습기록','클래스/수강관리':'수강학생','클래스/등록':'수강학생','보고안내/학습계획':'월별 학습계획','보고안내/학습보고서':'주간/월간 보고서','직원/근무/휴가':'휴가','운영/일정':'운영일정','홈/캘린더':'통합일정','수업/수업':'수업일정'}; if(p[1]!=null&&AL[p[0]+'/'+p[1]]) p[1]=AL[p[0]+'/'+p[1]]; /* 이름만 바뀐 칸의 옛 주소 */
+  const AL={'설정/메뉴얼':'매뉴얼','라이브러리/과정':'프로그램','수업/수업 기록':'학습기록','클래스/수강관리':'수강학생','클래스/등록':'수강학생','보고안내/학습계획':'월별 학습계획','보고안내/학습보고서':'주간/월간 보고서','직원/근무/휴가':'휴가','운영/일정':'운영일정','홈/캘린더':'통합일정','수업/수업':'수업일정'}; if(p[1]!=null&&AL[p[0]+'/'+p[1]]) p[1]=AL[p[0]+'/'+p[1]]; /* 이름만 바뀐 칸의 옛 주소 */ if(p[0]==='설정'&&p[1]==='매뉴얼'){ p[0]='매뉴얼'; p[1]='로그인'; }   /* 매뉴얼 = 상위 메뉴(261214) — 옛 주소 #/설정/매뉴얼 */
   /* 한 대상 = 경로 하나(대표 261211): 개별 페이지 · ?id= 주소가 그 대상의 지금 분류(하위 메뉴)와 다르면 canonical로 자동 이동(tools/page-route.js) */
   { const q0=loc.split('&').filter(Boolean).find(x=>x.indexOf('id=')===0), pid=p.length>=3&&p[2]!==CHART?p[2]:(q0?(()=>{ try{ return decodeURIComponent(q0.slice(3)); }catch(e){ return ''; } })():''); if(pid&&window.hadaPage){ const c=window.hadaPage.routeByMenu(p[0],p[1],pid); if(c&&c.moved) p[1]=c.sub; } }
   const rs=MENU.findIndex(g=>g[0]===p[0]); if(rs<0) return null; const ss=MENU[rs][1].indexOf(p[1]); if(ss<0) return null;

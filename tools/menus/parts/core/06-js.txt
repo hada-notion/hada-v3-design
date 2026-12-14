@@ -251,11 +251,11 @@
   }
   // 필터 값 종류: 글자 · 숫자 · 날짜 · 선택값 (학생 칸에는 숫자 칸이 없음)
   fType(a) { if (this.isNum(a)) return 'num'; const c = this.COLS().find((x) => x.name === a); return (c && c.type) || 'text'; }
-  fOps(t) { return { text: ['포함', '이다', '아님', '비어 있음'], num: ['같음', '이상', '이하', '사이'], date: ['이후', '이전', '기간'], sel: ['이다', '아님'] }[t]; }
+  fOps(t) { return this.PROP_OPS()[t]; }   /* 연산 목록 = 속성 모듈(prop-lib) */
   defRule(a) { const t = this.fType(a); return t === 'sel' ? [a, '이다', []] : (t === 'num' ? [a, '이상', ''] : (t === 'date' ? [a, '이후', ''] : [a, '포함', ''])); }
   fHit(r, rule) {
     const a = rule[0], t = this.fType(a), ops = this.fOps(t), op = ops.includes(rule[1]) ? rule[1] : ops[0], v = rule[2], v2 = rule[3];
-    if (t === 'num') { const x = Number(this.attrText(r, a).replace(/[^0-9.-]/g, '')), N = (q) => (q === '' || q == null || isNaN(Number(q)) ? null : Number(q)), n1 = N(v), n2 = N(v2);
+    if (t === 'num') { const x = this.propNum(this.attrText(r, a)), N = (q) => (q === '' || q == null || isNaN(Number(q)) ? null : Number(q)), n1 = N(v), n2 = N(v2);
       if (op === '사이') { const lo = n1 == null ? -Infinity : (n2 == null ? n1 : Math.min(n1, n2)), hi = n2 == null ? Infinity : (n1 == null ? n2 : Math.max(n1, n2)); return x >= lo && x <= hi; }
       if (n1 == null) return true; return op === '이상' ? x >= n1 : (op === '이하' ? x <= n1 : x === n1); }
     if (t === 'date') { const D = (q) => String(q || '').replace(/[./]/g, '-'), x = D(this.attrText(r, a)), d1 = D(v), d2 = D(v2);
