@@ -78,6 +78,7 @@ const editRow = async (sD, from) => { // 보조창에서 글로 고치는 줄 �
   for (let i = from || 0; i < 18; i++) { const el = rowsNow()[i]; if (!el) break; const label = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 16);
     const name = ((el.querySelector('span,div,label') || el).textContent || '').trim();
     if (/\d{4}[./-]\d|\d{2,3}-\d{3,4}-\d{4}|\d+\s*(원|명|회|분|시간)/.test(el.textContent || '') || /(일|일시|날짜|시각|시간|기간|연락처|번호|금액|횟수)$/.test(name)) continue; // 날짜·전화·숫자 칸은 글이 거부되는 게 맞음 — 글 칸만
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   /* 누르기 전 포커스를 풀어 둠 — 앞서 누른 표 칸의 입력창이 남아 있으면 '줄을 눌러 한 층 들어가는' 보조창(옵션 칸 목록 등)을 입력칸으로 오인함(261214) */
     el.click(); await fr(); await sleep(60); const ip = document.activeElement;
     const dd = [...document.querySelectorAll('[data-ddpop],[data-cal]')].some(vis);
     if (ip && (ip.tagName === 'INPUT' || ip.tagName === 'TEXTAREA') && !/checkbox|radio|date|number|tel/.test(ip.type) && !/YYYY|\d{4}|년|월|일/.test(ip.placeholder || '') && !dd) return { el, ip, label, i };
