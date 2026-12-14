@@ -958,4 +958,88 @@
       nwDupOpen: () => { if (dl[0]) this.nwOpenDup(dl[0].i); },
       nwDupL: dl.map((o) => ({ name: o.x.name, ini: String(o.x.name).slice(0, 1), sub: [o.x.school, o.x.grade].filter(Boolean).join(' · ') || '-', st: o.x.status, sc: stC[o.x.status] || '⟦값:회색-6⟧', open: () => this.nwOpenDup(o.i) })) });
   }
+  // ── 학생 서버 쓰기 길(2-3-25, 대표 261213 "다 추천대로") — 학부모 링크 · 사진 동의 · 학교(school_id). 서버 모드(?srv=1)에서만 바뀜(srvWrap), 예시 데이터(?srv=0)는 원래 그대로 ──
+  //   op 이름만 약속표(hada-system 50405d1)대로 짠 길: 정확한 인자 · 답 꼴은 서버 문서(docs/화면-창구-연결.md)가 오면 '확인 필요' 줄만 고침. 서버에 실제로 부르는 시험은 아직 안 함.
+  // 서버 판 70 꼴: {op:'guardianLink'|'newGuardianLink', student, branch} → {ok, link, url}(원장 · 실장 · 관리자만). 복사는 url
+  //   renew = false → guardianLink, true → newGuardianLink(다시 만들기). 표 guardian_links(열쇠 = 학생 × 관)
+  stuSrvGuardianLink(r, renew) {
+    if (!r || !r.sid) return Promise.resolve({ ok: false, why: '서버에 있는 학생만 링크를 만듭니다' });
+    return this.srvCall({ op: renew ? 'newGuardianLink' : 'guardianLink', student: r.sid, branch: this.srvBrId((r.f || {})['관']) }).then((x) => {
+      const url = x.ok ? String(x.url || '') : '';
+      if (x.ok && url) { try { if (navigator.clipboard) navigator.clipboard.writeText(url); } catch (e) { /* 복사 불가 */ } }
+      this.notice(x.ok ? (url ? '학부모 링크를 ' + (renew ? '다시 만들어 ' : '') + '복사했습니다' : '학부모 링크를 처리했습니다 · 주소를 받지 못했습니다') : '학부모 링크 · ' + this.srvSay(x.why));
+      return x; });
+  }
+  // 서버 판 70 꼴: edit {src:{t:'students', id, c:'photo_consent'}, value:'true'|'false', expect}(실장 이상). 끄면 서버가 사진을 지움 → 확인창에서 먼저 알리고, 저장 뒤 목록을 다시 읽음
+  //   사진 올리기 길(imageUpload → PUT → imageSave)은 이번 범위 아님
+  stuSrvPhotoConsent(r, on) {
+    if (!r || !r.sid) return Promise.resolve({ ok: false, why: '서버에 있는 학생만 바꿉니다' });
+    const cur = ((r.srv || {})['사진동의'] || {}).v, op = { op: 'edit', src: { t: 'students', id: r.sid, c: 'photo_consent' }, value: on ? 'true' : 'false' }; if (cur != null) op.expect = String(cur);   // expect = 학생목록 '사진동의' 현재값('true' | 'false')
+    return this.srvSeq([() => this.srvCall(op)], "'" + r.name + "' · 사진 동의를 " + (on ? '켰습니다' : '껐습니다 · 사진을 지웠습니다'));
+  }
+  // 학교 읽기 = 학생목록 slice '학교선택'(학교 이름) 그대로(srv-stu.js srvStu).
+  // 학교 목록 = 학교목록 slice(서버 판 70): 칸 이름 · 학교구분(초 · 중 · 고) · 사용 · 교육청코드 · 학교코드 — 학교 id = 줄의 row. 고르기 목록은 사용 중인 학교만(schMenu), 학년 따라 학교구분으로 거름(nwFields)
+  srvSchools() {
+    if (this._srvSc === undefined) { this._srvSc = null; this.srvCall({ op: 'slice', name: '학교목록' }).then((x) => { if (!x.ok) { this._srvSc = undefined; return; }
+      this._srvSc = (x.rows || []).map((w) => { const C = w.cells || {}; return { id: w.row, name: this.srvT(C['이름']), level: this.srvT(C['학교구분']), use: String(this.srvT(C['사용'])) !== 'false', office: this.srvT(C['교육청코드']), code: this.srvT(C['학교코드']) }; });
+      this.setState({ srvScT: Date.now() }); }); }
+    return this._srvSc || null;
+  }
+  // 이름(+ 학년 첫 글자의 학교구분)으로 학교 줄 찾기. 같은 이름이 여럿이면 학교구분이 맞는 것
+  srvSchoolFind(name, grade) {
+    const nm = String(name || '').trim(), g = String(grade || '').slice(0, 1), L = (this.srvSchools() || []).filter((w) => w.name === nm);
+    return L.find((w) => g && w.level === g) || (L.length === 1 ? L[0] : null) || L[0] || null;
+  }
+  // 학교 쓰기 = 그 id 칸 edit(서버 판 70): '학교id' + 학년이 중이면 '중학교id'(학교구분 중인 학교만) · 고면 '고등학교id'(학교구분 고인 학교만). 빈 이름 = 비움(null)
+  srvSchoolPut(name, grade) {
+    const nm = String(name || '').trim(), g = String(grade || '').slice(0, 1), hit = nm ? this.srvSchoolFind(nm, grade) : null;
+    if (nm && !hit) { this.notice("'" + nm + "' 학교는 학교 목록에 없어 학교 칸은 저장하지 않았습니다"); return []; }
+    const v = hit ? hit.id : null, out = [{ col: '학교id', c: 'school_id', val: v }];
+    if (g === '중' && (!hit || hit.level === '중')) out.push({ col: '중학교id', c: 'middle_school_id', val: v });
+    if (g === '고' && (!hit || hit.level === '고')) out.push({ col: '고등학교id', c: 'high_school_id', val: v });
+    return out;
+  }
+  // 새 학교(관리자만, 권한 행동 school_register): searchSchools {query} → rows[{name, office, code, address, kind, website, registered}] → 고르면 registerSchool {found:{office, code}}.
+  //   검색에 없을 때만 직접 적기 registerSchool {name, level, searched:true}. 이미 있는 학교(코드 없음)를 나이스에 잇기 = linkSchool {school, found}. 나이스 키가 없으면 서버가 거절 — 그 문구 그대로 알림
+  srvSchoolNew(name, grade, after) {
+    const nm = String(name || '').trim(), lv = String(grade || '').slice(0, 1);
+    if (!nm) return;
+    const done = (x, msg) => { if (!x.ok) { this.notice('학교 등록 · ' + this.srvSay(x.why)); return false; } this._srvSc = undefined; this.srvSchools(); this.notice(msg); if (after) after(); return true; };
+    this.notice("'" + nm + "' 학교를 찾는 중…");
+    this.srvCall({ op: 'searchSchools', query: nm }).then((r) => {
+      if (!r.ok) { this.notice('학교 찾기 · ' + this.srvSay(r.why)); return; }
+      const rows = (r.rows || []).filter((x) => x && x.code), pick = rows.find((x) => x.name === nm) || rows[0], ask = (title, body, okT, ok) => this.openConfirm({ title, bodyT: '', body, okT, warn: '', lines: [], ok: () => { ok(); return true; } }, title);
+      if (!pick) { if (!/^[초중고]$/.test(lv)) { this.notice("'" + nm + "'은(는) 나이스에서 찾지 못했습니다 · 학년을 먼저 고르면 직접 적어 등록할 수 있습니다"); return; }
+        ask('새 학교 직접 등록', "'" + nm + "'은(는) 나이스 검색에 없습니다. " + lv + " 학교로 직접 적어 등록합니다.", '직접 등록', () => this.srvCall({ op: 'registerSchool', name: nm, level: lv, searched: true }).then((x) => done(x, "'" + nm + "' 학교를 등록했습니다")));
+        return; }
+      const info = [pick.name, pick.kind, pick.address].filter(Boolean).join(' · '), own = (this.srvSchools() || []).find((w) => w.name === pick.name);
+      if (pick.registered && own && !own.code) { ask('나이스에 잇기', info + ' — 이미 있는 학교를 나이스 학교에 잇습니다.', '잇기', () => this.srvCall({ op: 'linkSchool', school: own.id, found: { office: pick.office, code: pick.code } }).then((x) => done(x, "'" + pick.name + "' 학교를 나이스에 이었습니다"))); return; }
+      if (pick.registered) { this._srvSc = undefined; this.srvSchools(); this.notice("'" + pick.name + "' 학교는 이미 등록돼 있습니다"); return; }
+      ask('새 학교 등록', info + (rows.length > 1 ? ' (다른 ' + (rows.length - 1) + '곳은 이름을 더 적어 다시 찾기)' : '') + ' — 학교 목록에 등록합니다.', '등록', () => this.srvCall({ op: 'registerSchool', found: { office: pick.office, code: pick.code } }).then((x) => done(x, "'" + pick.name + "' 학교를 등록했습니다")));
+    });
+  }
+  static {
+    const SF = ['원장', '실장'];
+    this.srvWrap({
+      // 학교 고르기 = 학교목록 slice(사용 중). 아직 못 읽었으면 빈 목록
+      schMenu() { return (this.srvSchools() || []).filter((w) => w.use && w.name).map((w) => ({ name: w.name, level: w.level, inUse: true })); },
+      // 목록에 없는 학교: 관리자만 새 학교 찾기(searchSchools → registerSchool), 그 밖은 막음
+      nwSchool(o, name) { const nm = String(name || '').trim(); if (!nm || this.srvSchoolFind(nm, '')) return o.call(this, name);
+        if (this.stuRole() !== '관리자') { this.notice("'" + nm + "' 학교는 목록에 없습니다 · 새 학교는 관리자만 등록합니다"); return; }
+        const g = (this.nwCur() || this.state.ed || {}).grade; this.srvSchoolNew(nm, g, () => o.call(this, name)); },
+      nwDd(o, k, l, items, cur, opts, accent) { return o.call(this, k, l, items, cur, k === 'school' && this.stuRole() !== '관리자' ? Object.assign({}, opts, { allowNew: false }) : opts, accent); },
+      // 보조창 머리 '더보기': 학부모 링크 · 사진 동의(서버에 있는 학생만, 원장 · 실장). 확인창 = 공용 openConfirm
+      stuActions(o, s) {
+        const A = o.call(this, s); if (!s || !s.sid) return A;
+        const nm = s.name || '학생';
+        const ask = (title, body, okT, ok, warn) => () => this.openConfirm({ title, bodyT: '', body, okT, warn: warn || '', lines: [], ok: () => { ok(); return true; } }, title);
+        return A.concat([
+          { id: 'glink', label: '학부모 링크 복사', tier: 'more', when: true, who: SF, flow: 'confirm', at: 'both', kd: '', go: ask('학부모 링크 복사', nm + ' 학생의 학부모 화면 링크를 복사합니다.', '링크 복사', () => this.stuSrvGuardianLink(s, false)) },
+          { id: 'glink-new', label: '학부모 링크 다시 만들기', tier: 'more', when: true, who: SF, flow: 'confirm', at: 'both', kd: '', go: ask('학부모 링크 다시 만들기', nm + ' 학생의 학부모 링크를 새로 만들어 복사합니다.', '다시 만들기', () => this.stuSrvGuardianLink(s, true)) },
+          { id: 'photo-off', label: '사진 동의 끄기', tier: 'more', when: true, who: SF, flow: 'confirm', at: 'both', kd: '', go: ask('사진 동의 끄기', nm + ' 학생의 사진 동의를 끕니다.', '동의 끄기', () => this.stuSrvPhotoConsent(s, false), '끄면 등록된 사진이 지워집니다.') },
+          { id: 'photo-on', label: '사진 동의 켜기', tier: 'more', when: true, who: SF, flow: 'confirm', at: 'both', kd: '', go: ask('사진 동의 켜기', nm + ' 학생의 사진 동의를 켭니다.', '동의 켜기', () => this.stuSrvPhotoConsent(s, true)) },
+        ]);
+      },
+    });
+  }
   // ●학생
