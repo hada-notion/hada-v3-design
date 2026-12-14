@@ -53,5 +53,16 @@ const c04 = card("04", "쓰는 곳 · 명세 예", "메뉴가 쓰는 법은 명�
     ["일정 › 같은 달", "schEm(월 거름 · 캘린더)", "손글 유지(월 계산 · 캘린더 보기)"],
   ], [180, 170, 270]));
 
-L.fs.writeFileSync(process.argv[2], page("C-P48 · 보조창 목록 편집 · 관계 · 문서", "C-P48 · 보조창 목록 편집 · 관계 · 문서", "보조창 탭에 줄 자기 목록 편집(embed.edit) · 이어진 줄 묶음(rel) · 글 칸(doc)을 선언 한 칸으로 더함.", [c01, c02, c03, c04].join(""), +process.argv[3] || undefined));
+const c05 = card("05", "정보 탭 요약 숫자 띠 · 주인 보조창 · 머리 동작 → 공용 창 (page-aside 261214)", "보조창 정보 탭 맨 위에 요약 숫자 둘~넷을 선언 한 칸으로 세우고, 개별 페이지(⤢)는 오른쪽에 페이지 주인 대상의 보조창을 그대로 띄움. 머리 ⋯ 동작은 공용 창 키로 창을 엶.",
+  "숫자 띠 = 보조창은 2×2 · 테두리 없음 · 아래 구분선, 개별 페이지는 테두리 카드 가로 넷. 첫 탭(<code>kpiTab</code> 기본 '정보')이 아니거나 새 줄이면 띠 없음. 주인 보조창은 ⤢ 전에 숨긴 채 미리 만들어 둠(0.5초 안 목표) — 줄 상세(emDr)가 열려 있는 동안은 가려 둠.",
+  tbl(["선언 칸", "뜻 · 값 꼴", "없으면"], [
+    [m("aside.kpi"), "숫자 선언 목록(최대 넷) 또는 <code>(줄) =&gt; 목록 | null</code>. 한 칸 = <code>{ t 작은 이름 12, now 큰 숫자 22, u 단위, sub 한 줄 설명, go }</code>. <code>now</code> = 값 · <code>(줄) =&gt; 값</code> · 대시 계산 꼴 <code>{ src, … }</code>", "띠 없음"],
+    [m("kpi[].go"), "누르면 — <code>{ tab: '탭 이름' }</code> 같은 보조창 탭으로 · <code>{ at, f, tab }</code> 다른 메뉴로(대시 go 꼴)", "눌러도 안 감(손가락 모양 없음)"],
+    [m("aside.kpiSrc"), "<code>(줄) =&gt; 대시 src 묶음</code> — <code>now</code>가 계산 꼴일 때 읽는 줄(where 거르기는 대시 <code>dashSrcRows</code> 그대로)", "계산 꼴 숫자는 '—'"],
+    [m("aside.kpiTab"), "띠를 올릴 탭 이름", "'정보'"],
+    [m("aside.owner"), "<code>{ key: (줄) =&gt; 주인 줄 id, at?: 메뉴 }</code> — 개별 페이지 오른쪽에 주인 대상의 보조창(끼움 iframe, 줄이 바뀌면 메시지로 주인 줄만 바꿈)", "주인 보조창 없음"],
+    [m("head.actions[].winOpen"), "<code>{ label, winOpen: '창 키', ctx(줄) }</code> — <code>go</code> 대신 쓰는 키. 창 키 = 공용 창 넷(consult · enroll · makeup · sendCheck, C-P51)", "go 그대로"],
+  ], [190, 450, 180]) + `<div style="height:8px"></div>` + note("보조창 머리의 동작 줄은 끔(대표 261214) — 선언한 동작은 모두 ⋯ 메뉴로 나오고 개별 페이지도 같음. 메뉴가 명세에 <code>aside.kpi</code> · <code>aside.owner</code>를 선언하면 이 규격대로 그려짐(엔진 보조창 lib aside-lib.js kpVals · ownVals)."));
+
+L.fs.writeFileSync(process.argv[2], page("C-P48 · 보조창 목록 편집 · 관계 · 문서", "C-P48 · 보조창 목록 편집 · 관계 · 문서", "보조창 탭에 줄 자기 목록 편집(embed.edit) · 이어진 줄 묶음(rel) · 글 칸(doc)을 선언 한 칸으로 더함.", [c01, c02, c03, c04, c05].join(""), +process.argv[3] || undefined));
 console.log("ok");

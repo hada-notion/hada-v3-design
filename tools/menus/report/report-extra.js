@@ -9,7 +9,7 @@
     s.period = { col: '기간', unit: 'month', units: { '일간': 'day', '주간': 'week', '월간': 'month' }, label: '보고 기간', now: (u) => { const d = new Date(); if (u === 'week') d.setDate(d.getDate() - 7); else if (u === 'month') d.setMonth(d.getMonth() - 1, 1); return d; } };   /* 탭별 기본 기간: 일간 오늘 · 주간 지난 주 · 월간 지난 달(주가 끝난 뒤 보내므로, 표 세션 b330c74ff) */
     s.chartTab = '보고 현황'; s.chartFirst = true; s.dash = this.rpRepDash();
     s.condChips = [{ id: 'nonote', label: '한마디 없음', test: (r) => !r[this.rpK('내용')] }, { id: 'tosend', label: '보낼 것', test: (r) => r[this.rpK('진행')] === '확인 대기' }];
-    s.bulk = [this.rpBulk('알림톡 발송', (r) => r[this.rpK('진행')] === '확인 대기', (r) => this.rpRepSend(r), (L) => this.rpSetEdMany(L, { [this.rpK('진행')]: '발송 완료', [this.rpK('발송일')]: this.rpToday() }))];
+    s.bulk = [this.rpBulk('알림톡 발송', (r) => r[this.rpK('진행')] === '확인 대기', (r) => this.rpRepSend(r), (L) => this.rpSetEdMany(L, { [this.rpK('진행')]: '발송 완료', [this.rpK('발송일')]: this.rpToday() }), (rows) => (rows || []).map((r) => this.rpRepKind(r)))];
     return (this._spX = this.rpSendWrap(s, (r) => this.rpRepSend(r))); }
   // 보고 현황 대시보드: 진행 단계 · 작성자별 · 보낼 차례(확인 대기) · 아직 쓰는 중(작성 중). 질문 = 안 쓴 것은 · 보낼 차례는 · 단계별로 얼마나
   rpRepDash() { const K = {}; this.PS().cols.forEach((c) => { K[c.name] = c.key; }); const g = (n) => (r) => r[K[n]] || '';

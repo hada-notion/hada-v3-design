@@ -25,7 +25,7 @@ button{font-family:inherit}
 .ticw.can .tic{transition:filter .12s}.ticw.can:hover .tic{filter:brightness(.93)}
 .ticw.can .tic:focus-visible{outline:2px solid #2349A3;outline-offset:2px}
 [data-root]{transition:grid-template-columns .15s cubic-bezier(.2,.7,.3,1)}
-aside[data-aside][data-pg="1"]{width:auto!important;flex:1 1 0!important;min-width:0;border-left:0!important;animation:none}aside[data-aside][data-pg="1"] .awh{display:none}main[data-pgmain="1"],[data-pghead="1"]{display:none!important}[data-pgwrap="1"]{grid-row:2 / 4!important}.crl:hover{background:#EFEEEB}aside[data-pg="1"] .asph,aside[data-pg="1"] .aspb{padding-left:24px!important;padding-right:24px!important}aside[data-pg="1"] .astl{padding-left:32px!important;padding-right:24px!important}aside[data-pg="1"][data-pgdr="1"] .aspb{padding-right:488px!important}aside[data-pg="1"] [data-emdr]{position:absolute;z-index:3;right:0;bottom:0;top:var(--pgt,130px);width:460px;box-sizing:border-box;overflow:auto;padding:16px 24px;background:#FFFFFF;border-left:1px solid #EFEEEB}aside[data-pg="1"] .aspb:has([data-pgemb]){padding:0!important;overflow:hidden!important}aside[data-pg="1"]:has([data-pgemb]) .astl{position:relative;z-index:4;pointer-events:none;background:transparent!important}aside[data-pg="1"]:has([data-pgemb]) .astl>*{pointer-events:auto}aside[data-pg="1"] [data-pgemb]{position:absolute;z-index:3;left:0;right:0;top:var(--pgtl,114px);height:calc(100% - var(--pgtl,114px))!important;width:100%!important}aside[data-pg="1"] [data-pgemb]:not([data-ok]){visibility:hidden}aside[data-pg="1"] [data-pgemb][data-zm="true"]{top:calc(var(--pgtl,114px) + var(--pgth,44px));height:calc(100% - var(--pgtl,114px) - var(--pgth,44px))!important}aside[data-pg="1"] [data-pgz]{position:absolute;z-index:4;left:32px;top:calc(var(--pgtl,114px) + var(--pgth,44px));height:var(--pgth,44px)}aside[data-aside]{animation:asin .15s cubic-bezier(.2,.7,.3,1)}@keyframes asin{from{width:0;opacity:0}}@keyframes asout{to{width:0;opacity:0}}aside[data-aside].asout{animation:asout .13s cubic-bezier(.4,0,.8,.4) forwards;pointer-events:none;overflow:hidden}
+aside[data-aside][data-pg="1"]{width:auto!important;flex:1 1 0!important;min-width:0;border-left:0!important;animation:none}aside[data-aside][data-pg="1"] .awh{display:none}main[data-pgmain="1"],[data-pghead="1"]{display:none!important}[data-pgwrap="1"]{grid-row:2 / 4!important}.crl:hover{background:#EFEEEB}aside[data-pg="1"] .asph,aside[data-pg="1"] .aspb{padding-left:24px!important;padding-right:24px!important}aside[data-pg="1"] .astl{padding-left:16px!important;padding-right:24px!important}aside[data-pg="1"][data-pgdr="1"] .aspb{padding-right:488px!important}aside[data-pg="1"] [data-emdr]{position:absolute;z-index:3;right:0;bottom:0;top:var(--pgt,130px);width:460px;box-sizing:border-box;overflow:auto;padding:16px 24px;background:#FFFFFF;border-left:1px solid #EFEEEB}aside[data-pg="1"] .aspb:has([data-pgemb]){padding:0!important;overflow:hidden!important}aside[data-pg="1"]:has([data-pgemb]) .astl{position:relative;z-index:4;pointer-events:none;background:transparent!important}aside[data-pg="1"]:has([data-pgemb]) .astl>*{pointer-events:auto}aside[data-pg="1"] [data-pgemb]{position:absolute;z-index:3;left:0;right:0;top:var(--pgtl,114px);height:calc(100% - var(--pgtl,114px))!important;width:100%!important}aside[data-pg="1"] [data-pgemb]:not([data-ok]){visibility:hidden}aside[data-pg="1"] [data-pgemb][data-zm="true"]{top:calc(var(--pgtl,114px) + var(--pgth,44px));height:calc(100% - var(--pgtl,114px) - var(--pgth,44px))!important}aside[data-pg="1"] [data-pgz]{position:absolute;z-index:4;left:32px;top:calc(var(--pgtl,114px) + var(--pgth,44px));height:var(--pgth,44px)}aside[data-aside]{animation:asin .15s cubic-bezier(.2,.7,.3,1)}@keyframes asin{from{width:0;opacity:0}}@keyframes asout{to{width:0;opacity:0}}aside[data-aside].asout{animation:asout .13s cubic-bezier(.4,0,.8,.4) forwards;pointer-events:none;overflow:hidden}
 @media (prefers-reduced-motion:reduce){[data-root]{transition:none!important}aside[data-aside],aside[data-aside].asout{animation:none!important}}
 /* 움직임(261211 대표): 보조창 닫기 X — 닫히는 동안 90° 돎. 동작 줄이기면 끔 */
 aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(360deg);transition:transform .14s cubic-bezier(.2,.7,.3,1)}
@@ -33,6 +33,15 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 /* 움직이는 동안(.24초) 칸이 좁아지며 글이 줄바꿈 · 깨졌다 돌아오는 것 막음 — 줄바꿈 끄고 넘친 곳은 자름 */
 [data-root].moving *{white-space:nowrap!important;flex-wrap:nowrap!important}
 [data-root].moving main,[data-root].moving [aria-label^="화면 머리"],[data-root].moving aside[data-aside]{overflow:hidden}
+/* 머리 접힘(7차): 본문을 위로 스크롤하면 머리의 제목 줄이 접혀 사라지고(탭·도구 줄은 남음) 되돌리면 펼침. 숫자(위줄 56 · 머리 134 · 접힘 44 · 거리 24/8 · 시간 180)는 코드 HF 한 곳 → 변수(--hm · --hdur)로 내려옴. 보조창은 같은 줄(행 3)이라 따라 길어지고 안쪽 스크롤은 그대로. 표·캘린더 고정 줄은 건드리지 않음 */
+[data-pghead]{transition:padding-top var(--hdur,180ms) ease}
+[data-pghead]>div:first-child{max-height:40px;transition:max-height var(--hdur,180ms) ease,opacity var(--hdur,180ms) ease,margin-bottom var(--hdur,180ms) ease,visibility 0s linear 0s}
+[data-root][data-hfold="1"] [data-pghead]{padding-top:0!important}
+[data-root][data-hfold="1"] [data-pghead]>div:first-child{max-height:0;opacity:0;margin-bottom:-24px;overflow:hidden;visibility:hidden;transition:max-height var(--hdur,180ms) ease,opacity var(--hdur,180ms) ease,margin-bottom var(--hdur,180ms) ease,visibility 0s linear var(--hdur,180ms)}
+[data-root][data-hfold="1"] [data-pghead]>[data-step]{display:none!important}
+@media (prefers-reduced-motion:reduce){[data-pghead],[data-pghead]>div:first-child{transition:none!important}}
+/* 층(z-index): 팝오버 100 — 채팅·도움말·메뉴 같은 작은 떠 있는 상자. 값은 여기 한 곳(부르는 곳은 var(--z-팝오버,100)) */
+:root{--z-팝오버:100}
 /* ▲틀:css */
 </style>
 <style id="app-css">
@@ -53,7 +62,7 @@ svg.cfit line,svg.cfit path,svg.cfit rect,svg.cfit polyline,svg.cfit circle{vect
 main [data-part="도넛 범례"] span{white-space:nowrap}
 </style></head><body style="margin:0"><template id="tpl">
 <!-- ▼틀:위 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것 -->
-<div data-root="1" style="width:100%;max-width:1920px;height:1080px;box-sizing:border-box;display:grid;grid-template-columns:{{sideW}}px 1fr;grid-template-rows:56px minmax(134px,auto) minmax(0,1fr);position:relative;position:relative;background:#FFFFFF;color:#1F1E1B;font-family:Noto Sans KR,system-ui,sans-serif;overflow:hidden">
+<div data-root="1" data-hfold="{{hfOn}}" style="width:100%;max-width:1920px;height:1080px;box-sizing:border-box;display:grid;grid-template-columns:{{sideW}}px 1fr;grid-template-rows:{{hfTop}}px minmax(var(--hm,134px),auto) minmax(0,1fr);--hm:{{hfMin}}px;--hdur:{{hfDur}}ms;position:relative;position:relative;background:#FFFFFF;color:#1F1E1B;font-family:Noto Sans KR,system-ui,sans-serif;overflow:hidden">
 
 <!-- 1) 왼쪽 위 칸: 학원 칸 (메인 메뉴 칸 + 서브 메뉴 칸 위를 덮음) -->
 <button type="button" data-part="학원 칸" onClick="{{toggleOpen}}" aria-haspopup="menu" aria-expanded="{{open}}" aria-label="학원·관 전환" style="border:0;font-family:inherit;text-align:left;cursor:pointer;background:{{switcherBg}};grid-column:1;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 {{headPad}}px;background:#FFFFFF;border-right:1px solid #EFEEEB;border-bottom:1px solid #EFEEEB;justify-content:{{headJustify}}">
@@ -137,7 +146,7 @@ main [data-part="도넛 범례"] span{white-space:nowrap}
 <div style="display:flex;align-items:center;gap:12px">
 <span class="ticw {{titleIcCls}}" style="position:relative;flex:none;width:40px;height:40px;display:flex"><button type="button" class="tic" onClick="{{titleIcPick}}" aria-label="{{titleIcTip}}" title="{{titleIcTip}}" style="width:40px;height:40px;border:0;padding:0;border-radius:12px;background:var(--강조-연함, #E1EAFB);color:var(--강조-진함, #2349A3);display:flex;align-items:center;justify-content:center;font-family:inherit;cursor:{{titleIcCur}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{titleIcon}}"></path></svg></button><sc-if value="{{titleIcCan}}" hint-placeholder-val="{{ false }}"><span class="tibd" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></span></sc-if></span>
 <h1 style="margin:0;font-size:28px;font-weight:700;line-height:1.3">{{titleText}}</h1>
-<span style="position:relative;flex:none;display:flex;align-items:center"><button type="button" data-helpbtn="1" onClick="{{helpToggle}}" aria-haspopup="dialog" aria-expanded="{{helpOn}}" aria-label="이 화면 안내" title="이 화면 안내" style="width:28px;height:28px;padding:0;border:0;border-radius:8px;background:{{helpBg}};color:#6B6962;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"></path></svg></button><sc-if value="{{helpOn}}" hint-placeholder-val="{{ false }}"><div role="dialog" aria-label="이 화면 안내" data-helppop="1" style="position:absolute;z-index:100;left:0;top:36px;width:300px;box-sizing:border-box;padding:16px 16px;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;display:flex;flex-direction:column;gap:12px"><div style="font-size:14px;font-weight:400;line-height:1.6;color:#2E2D29">{{helpT}}</div><button type="button" onClick="{{helpGo}}" style="align-self:flex-start;padding:0;border:0;background:none;font-family:inherit;font-size:14px;font-weight:600;color:var(--강조-진함, #2349A3);cursor:pointer">매뉴얼에서 자세히 ›</button></div></sc-if></span>
+<span style="position:relative;flex:none;display:flex;align-items:center"><button type="button" data-helpbtn="1" onClick="{{helpToggle}}" aria-haspopup="dialog" aria-expanded="{{helpOn}}" aria-label="이 화면 안내" title="이 화면 안내" style="width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;color:#9A978F;padding:0;border:0;border-radius:8px;background:{{helpBg}};cursor:pointer;font-family:inherit"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"></path><circle cx="12" cy="17" r=".6" fill="currentColor"></circle></svg></button><sc-if value="{{helpOn}}" hint-placeholder-val="{{ false }}"><div role="dialog" aria-label="이 화면 안내" data-helppop="1" style="position:absolute;z-index:100;left:0;top:36px;width:300px;box-sizing:border-box;padding:16px 16px;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;display:flex;flex-direction:column;gap:12px"><div style="font-size:14px;font-weight:400;line-height:1.6;color:#2E2D29">{{helpT}}</div><button type="button" onClick="{{helpGo}}" style="align-self:flex-start;padding:0;border:0;background:none;font-family:inherit;font-size:14px;font-weight:600;color:var(--강조-진함, #2349A3);cursor:pointer">매뉴얼에서 자세히 ›</button></div></sc-if></span>
 <span style="display:{{pgSubD}};align-items:baseline;gap:8px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:400;color:#6B6962"><span>{{pgSubL}}</span><b style="font-size:14px;font-weight:600;color:#1F1E1B">{{pgSubV}}</b></span>
 <button type="button" onClick="{{nextGo}}" aria-label="{{nextTip}}" title="{{nextTip}}" style="display:{{nextD}};flex:none;align-items:center;border:0;background:none;padding:0;font-family:inherit;font-size:14px;font-weight:600;color:var(--강조-진함, #2349A3);cursor:pointer;white-space:nowrap">다음<span class="stNx">{{nextL}}</span> ›</button>
 </div>
@@ -429,6 +438,7 @@ class Component extends DCLogic {
     v.titleText = pg.title; v.titleIcon = (this.mnIcAll()[this.mnKey()] || {}).d || pg.icon; v.headCount = pg.count; { const hOn = !!this.state.help, hT = (pg.help && pg.help.t) || (v.stepD !== 'none' && v.stepT ? String(v.stepT) : '') || '이 화면의 쓰는 방법과 칸 설명은 매뉴얼에서 볼 수 있습니다.', hM = (pg.help && pg.help.man) || ''; v.helpOn = hOn; v.helpBg = hOn ? '#EFEEEB' : 'transparent'; v.helpT = hT; v.helpToggle = () => this.setState({ help: !this.state.help, pop: null, bell: false, search: false }); v.helpGo = () => { this.setState({ help: false }); try { const w = window.parent && window.parent !== window ? window.parent : window; w.location.hash = '#/' + encodeURIComponent('설정') + '/' + encodeURIComponent('매뉴얼') + (hM ? '/' + hM.split('/').map(encodeURIComponent).join('/') : '');   /* 매뉴얼 = 설정 묶음의 하위 메뉴 */ } catch (e) { /* 이동 못 하면 그대로 */ } }; } v.pgSubD = pg.sub ? "inline-flex" : "none"; v.pgSubL = pg.sub ? pg.sub.label : ""; v.pgSubV = pg.sub ? pg.sub.value : ""; this.mnTitleVals(v);
     this.frAside(v, pg.aside.on, pg.aside.close, pg.aside.label);
     this.frChatFab(v);
+    this.frHeadFold(v);
     this.frChatThread(v);
     this.frRefPub(pg.refs);
     return v;
@@ -559,6 +569,19 @@ class Component extends DCLogic {
     v.fabToggle = (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ chatFab: !this.state.chatFab }); if (!this.state.chatFab) this.frChatToBottom(); };
     v.fabClose = (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ chatFab: false }); };
     if (typeof window !== 'undefined' && window.addEventListener && !this._fabEsc) { this._fabEsc = (e) => { if (e.key === 'Escape' && this.state && this.state.chatFab) { e.stopPropagation(); this.setState({ chatFab: false }); } }; window.addEventListener('keydown', this._fabEsc, true); } }   /* Esc = 채팅 판만 닫음(열린 메뉴 겹 — 그 아래 보조창은 그대로) */
+  // ── 머리 접힘(7차, 대표 261214): 본문 스크롤 > 거리-머리접힘이면 제목 줄을 접고, <= 거리-머리펼침이면 펼침(되돌아옴 떨림 막는 두 문턱). 보조창은 같은 행이라 따라감(안쪽 스크롤 위치 그대로).
+  //   표·캘린더 고정 줄(머리 행)은 그대로, 카드·피드의 검색·필터 줄은 data-keep으로 남김(접힘은 제목 줄·단계 줄만 가림). 동작 줄이기는 CSS가 처리(애니메이션 없이 바로).
+  frHeadFold(v) {
+    const HF = { 위줄: 56, 머리: 134, 접힘: 44, 접힘거리: 24, 펼침거리: 8, 시간: 180 };   /* 크기 px는 숫자 그대로(값·부품 규칙) */
+    const on = !!(this.state && this.state.hfold);
+    v.hfOn = on ? '1' : '0'; v.hfTop = HF.위줄; v.hfMin = on ? HF.접힘 : HF.머리; v.hfDur = HF.시간;
+    if (typeof document !== 'undefined' && document.addEventListener && !this._hfScroll) {
+      this._hfScroll = (e) => { const t = e && e.target; if (!t || t === document || !t.closest || !t.closest('[data-pgmain]')) return;   /* 본문 안 스크롤만(보조창 · 머리 · 사이드는 뺌) */
+        const cur = !!(this.state && this.state.hfold), top = t.scrollTop || 0;
+        if (!cur && top > HF.접힘거리 && t.scrollHeight - t.clientHeight > HF.접힘거리 + (HF.머리 - HF.접힘)) this.setState({ hfold: true });   /* 접어서 늘어난 높이만큼 더 스크롤될 때만 접음(안 그러면 접자마자 맨 위로 되돌아가 떨림) */
+        else if (cur && top <= HF.펼침거리) this.setState({ hfold: false }); };
+      document.addEventListener('scroll', this._hfScroll, true);
+      if (window.addEventListener) window.addEventListener('hashchange', () => { if (this.state && this.state.hfold) this.setState({ hfold: false }); }); } }
   // ── 채팅 칸 기록 스레드(기획 '부품 영향' 261214): 기록 탭 댓글(쓰기·답글·멘션·해결)은 여기서 한다. 틀 쪽 경계는 이 둘뿐 — 채팅.열기(room, label) · 채팅.보내기(room, text, att, re)
   //   (window.hadaChat.open / .send로도 나감 — 2-3 chatmod-lib이 부름). 저장 꼴은 피드 댓글과 같음(added[방] · rx · rres). frame-detach로 채팅 칸을 떼면 이 구역째 옮김.
   frChatOpen(room, label) { if (room == null || room === '') return; this.setState({ chatFab: true, chatRoom: String(room), chatLabel: label ? String(label) : '기록 스레드', chatDraft: '', chatRe: null }); this.frChatToBottom(); }
@@ -1129,10 +1152,10 @@ draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
    *   끼운 앱(?emb=1): 틀(관 · 윗줄 · 사이드 · 화면 제목 줄)만 숨기고 보기 탭 · 도구 줄 · 표 · 보조창은 메뉴와 한 벌.
    *   필터는 그 화면의 보기 탭마다 같은 규칙(사람이 필터 창에서 보고 고칠 수 있음 — 메뉴에서 거른 것과 같은 모양).
    *   저장: 화면 저장(hada-v3-screen-*)에는 데이터(s.lx)만 합쳐 쓰고 '어디'(rs · ss · 탭 · 필터 · 보조창)는 쓰지 않음 — 메뉴 화면 상태를 오염시키지 않게. */
-  function embSrc(at, rule, tab, pd) {   /* rule = 한 줄 [칸, 조건, 값] 또는 여러 줄 [[...], [...]](모두 맞음) · tab = 끼울 보기 탭 이름(없으면 첫 탭 — 캘린더 같은 다른 레이아웃을 고를 때) · pd = 페이지 대시보드 이름(그 메뉴 현황 탭이 이 대상 몫 대시보드를 그림) */
+  function embSrc(at, rule, tab, pd, open) {   /* rule = 한 줄 [칸, 조건, 값] 또는 여러 줄 [[...], [...]](모두 맞음) · tab = 끼울 보기 탭 이름(없으면 첫 탭 — 캘린더 같은 다른 레이아웃을 고를 때) · pd = 페이지 대시보드 이름(그 메뉴 현황 탭이 이 대상 몫 대시보드를 그림) */
     try {
       var T = window.top, R = T && T.hadaRouteOf ? T.hadaRouteOf(at) : null; if (!R || !R.id) return '';
-      return R.id + '.html?emb=1&rs=' + R.rs + '&ss=' + R.ss + '&at=' + enc(at) + '&f=' + enc(JSON.stringify(rule || [])) + (tab ? '&vt=' + enc(tab) : '') + (pd ? '&pd=' + enc(pd) : '');
+      return R.id + '.html?emb=1&rs=' + R.rs + '&ss=' + R.ss + '&at=' + enc(at) + '&f=' + enc(JSON.stringify(rule || [])) + (tab ? '&vt=' + enc(tab) : '') + (pd ? '&pd=' + enc(pd) : '') + (open ? '&open=' + enc(open) : '');
     } catch (e) { return ''; }
   }
   /* 거른 메뉴로 가기(대표 261213 개별 페이지 대시보드 카드): 틀 주소를 그 메뉴로 옮기고, 그 화면이 자리에 오면 보기 탭마다 같은 필터를 건다(사람이 필터 창에서 보고 지울 수 있음 — 메뉴에서 직접 거른 것과 같은 모양) */
@@ -1166,6 +1189,7 @@ draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
       + 'html[data-emb] [data-part="상단 바"],html[data-emb] [data-part="학원 칸"],html[data-emb] [data-part="사이드 칸"]{display:none!important}'   /* 틀 이름표(기본틀) */
       + 'html[data-emb] [data-pghead]>div:first-child,html[data-emb] [data-pghead]>[data-step]{display:none!important}'
       + 'html[data-emb] [data-pghead]{padding-top:0!important}html[data-emb] [role=tablist][data-tabl="1"]{visibility:hidden!important}';   /* 탭은 한 줄만(대표 261213 "탭이 2번 나올 필요 없어"): 끼운 화면의 보기 탭은 숨기고, 그 줄을 페이지 탭 줄과 겹쳐 도구 줄이 페이지 탭 줄 오른쪽에 오게 함(겹침 CSS = Full 개별 페이지 줄) */
+    st.textContent += 'html[data-embopen] main,html[data-embopen] [data-pghead]{display:none!important}html[data-embopen] aside[data-aside]{width:100%!important;flex:1 1 0!important;border-left:0!important;animation:none}html[data-embopen] aside[data-aside] .awh{display:none}';
     document.head.appendChild(st);
     var SI = Storage.prototype.setItem, mine = function (k) { return /^hada-v3-(screen-|count$|nav$)/.test(k); };
     localStorage.setItem = function (k, v) {
@@ -1188,6 +1212,13 @@ draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
         }
         return set0(o, cb);
       };
+      var openKey = qv('open');   /* 주인 보조창(대표 261214): ?open=<줄 id> = 그 줄의 보조창만 열린 채 시작(표 가림) · 부모가 {hadaOpen:id} 메시지로 줄만 바꿈(iframe은 다시 만들지 않음) */
+      if (openKey) {
+        document.documentElement.setAttribute('data-embopen', '1');
+        var openRow = function (k) { try { var R = typeof C.rows === 'function' ? C.rows() : (typeof C.stuData === 'function' ? C.stuData() : []), i = -1; for (var x = 0; x < R.length; x++) if (C.rowKey && String(C.rowKey(R[x])) === String(k)) { i = x; break; } if (i >= 0) set0({ row: i, aside: true, none: false, pg: false }); } catch (e) { /* 못 찾으면 그대로 */ } };
+        window.addEventListener('message', function (e) { if (e && e.data && e.data.hadaOpen != null) openRow(e.data.hadaOpen); });
+        var tries = 0, go = function () { if (++tries > 30) return; openRow(openKey); if (!C.state || C.state.row == null) setTimeout(go, 100); }; setTimeout(go, 0);
+      }
       if (pd || !rules.length || typeof C.cfgKeyOf !== 'function' || typeof C.TL !== 'function') { try { if (window.frameElement) window.frameElement.setAttribute('data-ok', '1'); } catch (e) { /* 그대로 */ } return; }   /* 페이지 대시보드(pd)는 화면이 규칙을 읽어 스스로 거름(hadaPage.rules) — 표 필터를 걸지 않음 */
       setTimeout(function () {
         putRules(C, rules);

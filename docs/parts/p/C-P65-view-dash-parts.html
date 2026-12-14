@@ -1,0 +1,1078 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>C-P65 · 대시 카드형 보기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
+/* 스크롤이 생겼다 없어져도 안 흔들리게: 스크롤 되는 칸(overflow auto·scroll)만 자리를 비워 둠 — 가려 두는 칸(hidden)에 걸면 오른쪽이 비어 정렬이 어긋남(261211) */
+[style*="overflow:auto"],[style*="overflow-y:auto"],[style*="overflow: auto"],[style*="overflow-y: auto"],[style*="overflow:scroll"],[style*="overflow-y:scroll"]{scrollbar-gutter:stable}
+*:hover{scrollbar-color:#CFCCC5 transparent}
+:where(.q65) :where(button,input,select,textarea){border:0;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;text-transform:inherit;text-indent:inherit;word-spacing:inherit;text-shadow:inherit;white-space:nowrap}
+.q65-0{border-bottom-color:rgb(239, 238, 235);border-bottom-style:solid;border-bottom-width:1px;box-sizing:border-box;color:rgb(31, 30, 27);column-gap:24px;display:flex;flex-direction:column;font-family:"Noto Sans KR", system-ui, sans-serif;font-size:16px;font-weight:400;grid-column-start:2;grid-row-start:2;line-height:normal;min-height:auto;min-width:auto;padding-left:24px;padding-right:24px;padding-top:24px;row-gap:24px;position:relative;width:1159px;height:134px;box-sizing:border-box;flex:none}
+.q65-1{align-items:center;column-gap:12px;display:flex;height:40px;max-height:40px;min-height:auto;min-width:auto;row-gap:12px;width:1111px}
+.q65-2{bottom:0px;display:flex;flex-shrink:0;height:40px;left:0px;min-height:auto;min-width:auto;position:relative;right:0px;top:0px;width:40px}
+.q65-3{align-items:center;background-color:rgb(225, 234, 251);border-bottom-left-radius:12px;border-bottom-right-radius:12px;border-top-left-radius:12px;border-top-right-radius:12px;color:rgb(35, 73, 163);display:flex;font-size:13.3333px;height:40px;justify-content:center;min-height:auto;min-width:auto;padding-bottom:0px;padding-left:0px;padding-right:0px;padding-top:0px;text-align:center;width:40px}
+.q65-4{display:block;fill:none;height:22px;min-height:auto;min-width:auto;stroke:rgb(35, 73, 163);stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8px;width:22px}
+.q65-5{align-items:center;background-color:rgb(255, 255, 255);border-bottom-left-radius:999px;border-bottom-right-radius:999px;border-top-left-radius:999px;border-top-right-radius:999px;bottom:-6px;box-shadow:rgb(207, 204, 197) 0px 0px 0px 1px, rgba(31, 30, 27, 0.18) 0px 1px 3px 0px;color:rgb(46, 45, 41);display:flex;height:18px;justify-content:center;left:28px;opacity:0;position:absolute;right:-6px;top:28px;transform:matrix(0.8, 0, 0, 0.8, 0, 0);width:18px}
+.q65-6{display:block;fill:none;height:11px;min-height:auto;min-width:auto;stroke:rgb(46, 45, 41);stroke-linecap:round;stroke-linejoin:round;stroke-width:2.2px;width:11px}
+.q65-7{font-size:28px;font-weight:700;height:36.3906px;line-height:36.4px;margin-bottom:0px;margin-top:0px;min-height:auto;min-width:auto;width:110.891px}
+.q65-8{align-items:center;bottom:0px;display:flex;flex-shrink:0;height:24px;left:0px;min-height:auto;min-width:auto;position:relative;right:0px;top:0px;width:24px}
+.q65-9{align-items:center;background-color:rgba(0, 0, 0, 0);border-bottom-left-radius:8px;border-bottom-right-radius:8px;border-top-left-radius:8px;border-top-right-radius:8px;color:rgb(154, 151, 143);display:flex;font-size:13.3333px;height:24px;justify-content:center;min-height:auto;min-width:auto;padding-bottom:0px;padding-left:0px;padding-right:0px;padding-top:0px;text-align:center;width:24px}
+.q65-a{display:block;fill:none;height:15px;min-height:auto;min-width:auto;stroke:rgb(154, 151, 143);stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8px;width:15px}
+.q65-b{fill:rgb(154, 151, 143)}
+.q65-c{align-items:flow-end;column-gap:8px;display:flex;height:43px;min-height:auto;min-width:auto;row-gap:8px;width:1111px}
+.q65-d{bottom:0px;column-gap:4px;display:flex;flex-basis:0%;flex-grow:1;height:43px;left:0px;min-height:auto;overflow-x:hidden;overflow-y:hidden;position:relative;right:0px;row-gap:4px;top:0px;width:847.703px}
+.q65-e{background-color:rgb(47, 79, 168);bottom:0px;display:block;height:2px;left:0px;position:absolute;right:773.703px;top:41px;transform:matrix(1, 0, 0, 1, 0, 0);width:74px}
+.q65-f{align-items:center;background-color:rgba(0, 0, 0, 0);border-bottom-color:rgba(0, 0, 0, 0);border-bottom-style:solid;column-gap:8px;display:flex;font-size:14px;font-weight:700;height:44px;margin-bottom:-1px;min-height:auto;min-width:auto;padding-bottom:0px;padding-left:12px;padding-right:12px;padding-top:0px;row-gap:8px;text-align:center;text-wrap-mode:nowrap;width:87.2188px}
+.q65-g{display:block;fill:none;flex-shrink:0;height:16px;min-height:auto;min-width:auto;stroke:rgb(31, 30, 27);stroke-linecap:round;stroke-linejoin:round;stroke-width:2px;width:16px}
+.q65-h{align-items:center;background-color:rgba(0, 0, 0, 0);border-bottom-color:rgba(0, 0, 0, 0);border-bottom-style:solid;color:rgb(107, 105, 98);column-gap:8px;display:flex;font-size:14px;font-weight:500;height:44px;margin-bottom:-1px;min-height:auto;min-width:auto;padding-bottom:0px;padding-left:12px;padding-right:12px;padding-top:0px;row-gap:8px;text-align:center;text-wrap-mode:nowrap;width:86.875px}
+.q65-i{display:block;fill:none;flex-shrink:0;height:16px;min-height:auto;min-width:auto;stroke:rgb(107, 105, 98);stroke-linecap:round;stroke-linejoin:round;stroke-width:2px;width:16px}
+.q65-j{align-items:center;align-self:stretch;bottom:0px;column-gap:4px;display:flex;flex-shrink:0;height:39px;left:0px;min-height:auto;min-width:auto;padding-bottom:4px;position:relative;right:0px;row-gap:4px;top:0px;width:0px}
+.q65-k{align-items:center;column-gap:4px;display:flex;flex-shrink:0;height:36px;min-height:auto;min-width:auto;padding-bottom:4px;row-gap:4px;width:247.297px}
+.q65-l{align-items:center;column-gap:8px;display:flex;height:36px;margin-right:8px;min-height:auto;min-width:auto;row-gap:8px;width:159.297px}
+.q65-m{color:rgb(107, 105, 98);display:block;font-size:12px;height:17px;min-height:auto;min-width:auto;width:77.5312px}
+.q65-n{align-items:center;background-color:rgb(255, 255, 255);border-bottom-color:rgb(207, 204, 197);border-bottom-left-radius:8px;border-bottom-right-radius:8px;border-bottom-style:solid;border-bottom-width:1px;border-left-color:rgb(207, 204, 197);border-left-style:solid;border-left-width:1px;border-right-color:rgb(207, 204, 197);border-right-style:solid;border-right-width:1px;border-top-color:rgb(207, 204, 197);border-top-left-radius:8px;border-top-right-radius:8px;border-top-style:solid;border-top-width:1px;color:rgb(46, 45, 41);column-gap:8px;display:flex;font-size:14px;font-weight:600;height:36px;min-height:auto;min-width:auto;padding-bottom:0px;padding-left:12px;padding-right:12px;padding-top:0px;row-gap:8px;text-align:center;text-wrap-mode:nowrap;width:73.7656px}
+.q65-o{display:block;fill:none;height:14px;min-height:auto;min-width:auto;stroke:rgb(46, 45, 41);stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8px;width:14px}
+.q65-p{align-items:center;background-color:rgba(0, 0, 0, 0);border-bottom-left-radius:8px;border-bottom-right-radius:8px;border-top-left-radius:8px;border-top-right-radius:8px;bottom:0px;color:rgb(46, 45, 41);display:flex;font-size:13.3333px;height:36px;justify-content:center;left:0px;min-height:auto;min-width:auto;position:relative;right:0px;text-align:center;top:0px;width:36px}
+.q65-q{display:block;fill:none;height:18px;min-height:auto;min-width:auto;stroke:rgb(46, 45, 41);stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8px;width:18px}
+.q65-r{color:rgb(31, 30, 27);display:flex;font-family:"Noto Sans KR", system-ui, sans-serif;font-size:16px;font-weight:400;grid-column-start:2;grid-row-start:3;line-height:normal;position:relative;width:1159px;height:710px;box-sizing:border-box;flex:none}
+.q65-s{bottom:0px;column-gap:16px;display:flex;flex-basis:0%;flex-direction:column;flex-grow:1;height:694px;left:0px;min-height:auto;padding-left:24px;padding-right:24px;padding-top:16px;position:relative;right:0px;row-gap:16px;top:0px;width:1111px}
+.q65-t{column-gap:16px;display:flex;flex-basis:0%;flex-direction:column;flex-grow:1;height:670px;margin-right:-12px;min-width:auto;overflow-x:auto;overflow-y:auto;padding-bottom:24px;row-gap:16px;width:1113px}
+.q65-u{align-items:stretch;column-gap:16px;display:grid;flex-shrink:0;grid-template-columns:78.0781px 78.0781px 78.0781px 78.0781px 78.0781px 78.0781px 78.0781px 78.0781px 78.0781px 78.0781px 78.0781px 78.0781px;grid-template-rows:130px 280px 280px;height:722px;min-height:auto;min-width:auto;row-gap:16px;width:1113px}
+.q65-v{background-color:rgb(255, 255, 255);border-bottom-color:rgb(207, 204, 197);border-bottom-left-radius:12px;border-bottom-right-radius:12px;border-bottom-style:solid;border-bottom-width:1px;border-left-color:rgb(207, 204, 197);border-left-style:solid;border-left-width:1px;border-right-color:rgb(207, 204, 197);border-right-style:solid;border-right-width:1px;border-top-color:rgb(207, 204, 197);border-top-left-radius:12px;border-top-right-radius:12px;border-top-style:solid;border-top-width:1px;bottom:0px;box-sizing:border-box;column-gap:12px;display:flex;flex-direction:column;grid-column-start:span 3;height:130px;left:0px;min-height:auto;padding-bottom:16px;padding-left:24px;padding-right:24px;padding-top:16px;position:relative;right:0px;row-gap:12px;top:0px;width:266.25px}
+.q65-w{column-gap:4px;container-type:inline-size;display:flex;flex-direction:column;height:96px;min-height:auto;row-gap:4px;width:216.25px}
+.q65-x{color:rgb(107, 105, 98);font-size:14px;height:18px;line-height:18px;min-height:auto;min-width:auto;overflow-x:hidden;overflow-y:hidden;text-overflow:ellipsis;text-wrap-mode:nowrap;width:216.25px}
+.q65-y{align-items:flow-end;column-gap:12px;display:flex;height:52px;min-height:auto;min-width:auto;row-gap:12px;width:216.25px}
+.q65-z{color:rgb(155, 44, 32);font-size:48px;font-weight:700;height:48px;line-height:48px;min-height:auto;text-wrap-mode:nowrap;width:48.8906px}
+.q65-10{color:rgb(107, 105, 98);font-size:18px;font-weight:500;line-height:18px;margin-left:4px}
+.q65-11{height:18px;line-height:16px;min-height:auto;min-width:auto;width:216.25px}
+.q65-12{color:rgb(107, 105, 98);font-size:12px;font-weight:600}
+.q65-13{color:rgb(91, 52, 153);font-size:32px;font-weight:700;height:32px;line-height:32px;min-height:auto;text-wrap-mode:nowrap;width:35.7812px}
+.q65-14{color:rgb(107, 105, 98);font-size:14px;font-weight:500;line-height:14px;margin-left:4px}
+.q65-15{column-gap:4px;container-type:inline-size;display:flex;flex-direction:column;height:78px;min-height:auto;row-gap:4px;width:216.25px}
+.q65-16{font-size:32px;font-weight:700;height:32px;line-height:32px;min-height:auto;text-wrap-mode:nowrap;width:35.7812px}
+.q65-17{line-height:16px;min-height:auto;min-width:auto;width:216.25px}
+.q65-18{font-size:32px;font-weight:700;height:32px;line-height:32px;min-height:auto;text-wrap-mode:nowrap;width:36.0469px}
+.q65-19{background-color:rgb(255, 255, 255);border-bottom-color:rgb(207, 204, 197);border-bottom-left-radius:12px;border-bottom-right-radius:12px;border-bottom-style:solid;border-bottom-width:1px;border-left-color:rgb(207, 204, 197);border-left-style:solid;border-left-width:1px;border-right-color:rgb(207, 204, 197);border-right-style:solid;border-right-width:1px;border-top-color:rgb(207, 204, 197);border-top-left-radius:12px;border-top-right-radius:12px;border-top-style:solid;border-top-width:1px;bottom:0px;box-sizing:border-box;column-gap:12px;display:flex;flex-direction:column;grid-column-start:span 6;height:280px;left:0px;min-height:auto;padding-bottom:16px;padding-left:24px;padding-right:24px;padding-top:16px;position:relative;right:0px;row-gap:12px;top:0px;width:548.5px}
+.q65-1a{align-items:flow-start;column-gap:12px;display:flex;flex-wrap:wrap;height:49px;min-height:auto;min-width:auto;row-gap:12px;width:500px}
+.q65-1b{column-gap:4px;display:flex;flex-basis:140px;flex-direction:column;flex-grow:1;height:49px;min-height:auto;row-gap:4px;width:352.062px}
+.q65-1c{display:block;font-weight:700;height:24px;min-height:auto;min-width:auto;overflow-x:hidden;overflow-y:hidden;text-overflow:ellipsis;text-wrap-mode:nowrap;width:352.062px}
+.q65-1d{align-items:center;column-gap:12px;display:flex;flex-wrap:wrap;height:17px;margin-top:4px;min-height:auto;min-width:auto;row-gap:12px;width:354px}
+.q65-1e{color:rgb(107, 105, 98);display:block;font-size:12px;height:17px;min-height:auto;min-width:auto;text-wrap-mode:nowrap;width:11.0469px}
+.q65-1f{border-bottom-color:rgb(207, 204, 197);border-bottom-left-radius:8px;border-bottom-right-radius:8px;border-bottom-style:solid;border-bottom-width:1px;border-left-color:rgb(207, 204, 197);border-left-style:solid;border-left-width:1px;border-right-color:rgb(207, 204, 197);border-right-style:solid;border-right-width:1px;border-top-color:rgb(207, 204, 197);border-top-left-radius:8px;border-top-right-radius:8px;border-top-style:solid;border-top-width:1px;display:flex;flex-shrink:0;height:28px;min-height:auto;min-width:auto;overflow-x:hidden;overflow-y:hidden;width:92.4375px}
+.q65-1g{align-items:center;background-color:rgb(239, 238, 235);border-right-color:rgb(239, 238, 235);border-right-style:solid;border-right-width:1px;display:flex;font-size:12px;font-weight:600;height:28px;min-height:auto;min-width:auto;padding-bottom:0px;padding-left:12px;padding-right:12px;padding-top:0px;text-align:center;text-wrap-mode:nowrap;width:57.3906px}
+.q65-1h{align-items:center;background-color:rgb(255, 255, 255);color:rgb(46, 45, 41);display:flex;font-size:12px;font-weight:600;height:28px;min-height:auto;min-width:auto;padding-bottom:0px;padding-left:12px;padding-right:12px;padding-top:0px;text-align:center;text-wrap-mode:nowrap;width:35.0469px}
+.q65-1i{align-items:center;background-color:rgb(255, 255, 255);border-bottom-color:rgb(207, 204, 197);border-bottom-left-radius:8px;border-bottom-right-radius:8px;border-bottom-style:solid;border-bottom-width:1px;border-left-color:rgb(207, 204, 197);border-left-style:solid;border-left-width:1px;border-right-color:rgb(207, 204, 197);border-right-style:solid;border-right-width:1px;border-top-color:rgb(207, 204, 197);border-top-left-radius:8px;border-top-right-radius:8px;border-top-style:solid;border-top-width:1px;color:rgb(46, 45, 41);display:flex;flex-shrink:0;font-size:13.3333px;height:28px;justify-content:center;min-height:auto;min-width:auto;padding-bottom:0px;padding-left:0px;padding-right:0px;padding-top:0px;text-align:center;width:28px}
+.q65-1j{display:block;fill:none;height:16px;min-height:auto;min-width:auto;stroke:rgb(46, 45, 41);stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8px;width:16px}
+.q65-1k{column-gap:12px;display:flex;flex-basis:0%;flex-direction:column;flex-grow:1;height:169px;min-width:auto;overflow-x:hidden;overflow-y:auto;padding-bottom:8px;padding-top:8px;row-gap:12px;width:498.5px}
+.q65-1l{column-gap:12px;display:flex;flex-direction:column;height:144px;margin-bottom:12.5px;margin-top:12.5px;min-height:auto;min-width:auto;row-gap:12px;width:498.5px}
+.q65-1m{background-color:rgba(0, 0, 0, 0);color:rgb(0, 0, 0);column-gap:4px;display:flex;flex-direction:column;font-size:13.3333px;height:40px;min-height:auto;min-width:auto;padding-bottom:4px;padding-left:0px;padding-right:0px;padding-top:4px;row-gap:4px;text-align:left;width:498.5px}
+.q65-1n{color:rgb(31, 30, 27);column-gap:8px;display:flex;font-size:14px;height:20px;min-height:auto;min-width:auto;row-gap:8px;width:498.5px}
+.q65-1o{display:block;flex-basis:0%;flex-grow:1;height:20px;min-height:auto;overflow-x:hidden;overflow-y:hidden;text-overflow:ellipsis;text-wrap-mode:nowrap;width:402.531px}
+.q65-1p{display:block;font-weight:500;height:20px;min-height:auto;min-width:auto;width:39.9688px}
+.q65-1q{color:rgb(107, 105, 98);display:block;font-size:12px;height:20px;min-height:auto;min-width:auto;text-align:right;width:40px}
+.q65-1r{background-color:rgb(239, 238, 235);border-bottom-left-radius:4px;border-bottom-right-radius:4px;border-top-left-radius:4px;border-top-right-radius:4px;display:flex;height:8px;min-height:auto;min-width:auto;overflow-x:hidden;overflow-y:hidden;width:498.5px}
+.q65-1s{background-color:rgb(141, 171, 232);display:block;flex-shrink:0;height:8px;min-height:auto;min-width:auto;width:498.5px}
+.q65-1t{background-color:rgb(210, 208, 202);display:block;flex-shrink:0;height:8px;min-height:auto;min-width:auto;width:498.5px}
+.q65-1u{column-gap:4px;display:flex;flex-basis:140px;flex-direction:column;flex-grow:1;height:49px;min-height:auto;row-gap:4px;width:350.828px}
+.q65-1v{display:block;font-weight:700;height:24px;min-height:auto;min-width:auto;overflow-x:hidden;overflow-y:hidden;text-overflow:ellipsis;text-wrap-mode:nowrap;width:350.828px}
+.q65-1w{align-items:center;column-gap:12px;display:flex;flex-wrap:wrap;height:17px;margin-top:4px;min-height:auto;min-width:auto;row-gap:12px;width:352px}
+.q65-1x{border-bottom-color:rgb(207, 204, 197);border-bottom-left-radius:8px;border-bottom-right-radius:8px;border-bottom-style:solid;border-bottom-width:1px;border-left-color:rgb(207, 204, 197);border-left-style:solid;border-left-width:1px;border-right-color:rgb(207, 204, 197);border-right-style:solid;border-right-width:1px;border-top-color:rgb(207, 204, 197);border-top-left-radius:8px;border-top-right-radius:8px;border-top-style:solid;border-top-width:1px;display:flex;flex-shrink:0;height:28px;min-height:auto;min-width:auto;overflow-x:hidden;overflow-y:hidden;width:93.6719px}
+.q65-1y{align-items:center;background-color:rgb(239, 238, 235);border-right-color:rgb(239, 238, 235);border-right-style:solid;border-right-width:1px;display:flex;font-size:12px;font-weight:600;height:28px;min-height:auto;min-width:auto;padding-bottom:0px;padding-left:12px;padding-right:12px;padding-top:0px;text-align:center;text-wrap-mode:nowrap;width:36.0469px}
+.q65-1z{align-items:center;background-color:rgb(255, 255, 255);color:rgb(46, 45, 41);display:flex;font-size:12px;font-weight:600;height:28px;min-height:auto;min-width:auto;padding-bottom:0px;padding-left:12px;padding-right:12px;padding-top:0px;text-align:center;text-wrap-mode:nowrap;width:57.625px}
+.q65-20{align-content:safe center;align-items:center;column-gap:32px;display:flex;flex-basis:0%;flex-grow:1;flex-wrap:wrap;height:185px;justify-content:center;min-width:auto;overflow-x:hidden;overflow-y:auto;row-gap:12px;width:500px}
+.q65-21{align-items:center;display:flex;flex-shrink:0;height:168px;justify-content:center;min-height:auto;min-width:auto;width:168px}
+.q65-22{align-items:center;background-image:conic-gradient(rgb(141, 171, 232) 0deg, rgb(141, 171, 232) 360deg);border-bottom-left-radius:999px;border-bottom-right-radius:999px;border-top-left-radius:999px;border-top-right-radius:999px;display:flex;height:130px;justify-content:center;min-height:auto;min-width:auto;width:130px}
+.q65-23{align-items:center;background-color:rgb(255, 255, 255);border-bottom-left-radius:999px;border-bottom-right-radius:999px;border-top-left-radius:999px;border-top-right-radius:999px;display:flex;flex-direction:column;height:78px;justify-content:center;min-height:auto;min-width:auto;width:78px}
+.q65-24{color:rgb(107, 105, 98);display:block;font-size:12px;height:17px;min-height:auto;min-width:auto;width:22.0938px}
+.q65-25{display:block;font-weight:700;height:24px;min-height:auto;min-width:auto;width:9.45312px}
+.q65-26{column-gap:4px;display:flex;flex-basis:260px;flex-direction:column;height:28px;min-height:auto;min-width:150px;row-gap:4px;width:260px}
+.q65-27{align-items:center;background-color:rgba(0, 0, 0, 0);border-bottom-left-radius:8px;border-bottom-right-radius:8px;border-top-left-radius:8px;border-top-right-radius:8px;column-gap:8px;display:flex;font-size:14px;height:28px;min-height:auto;min-width:auto;padding-bottom:0px;padding-left:8px;padding-right:8px;padding-top:0px;row-gap:8px;text-align:center;width:260px}
+.q65-28{background-color:rgb(141, 171, 232);border-bottom-left-radius:999px;border-bottom-right-radius:999px;border-top-left-radius:999px;border-top-right-radius:999px;display:block;flex-shrink:0;height:10px;min-height:auto;min-width:auto;text-wrap-mode:nowrap;width:10px}
+.q65-29{display:block;flex-basis:0%;flex-grow:1;height:20px;min-height:auto;overflow-x:hidden;overflow-y:hidden;text-align:left;text-overflow:ellipsis;text-wrap-mode:nowrap;width:181.781px}
+.q65-2a{color:rgb(107, 105, 98);display:block;height:20px;min-height:auto;min-width:auto;text-wrap-mode:nowrap;width:36.2188px}
+.q65-2b{column-gap:4px;display:flex;flex-basis:140px;flex-direction:column;flex-grow:1;height:49px;min-height:auto;row-gap:4px;width:402.359px}
+.q65-2c{display:block;font-weight:700;height:24px;min-height:auto;min-width:auto;overflow-x:hidden;overflow-y:hidden;text-overflow:ellipsis;text-wrap-mode:nowrap;width:402.359px}
+.q65-2d{align-items:center;column-gap:12px;display:flex;flex-wrap:wrap;height:17px;margin-top:4px;min-height:auto;min-width:auto;row-gap:12px;width:404px}
+.q65-2e{color:rgb(107, 105, 98);display:block;font-size:12px;height:17px;min-height:auto;min-width:auto;text-wrap-mode:nowrap;width:32.6406px}
+.q65-2f{border-bottom-color:rgb(207, 204, 197);border-bottom-left-radius:8px;border-bottom-right-radius:8px;border-bottom-style:solid;border-bottom-width:1px;border-left-color:rgb(207, 204, 197);border-left-style:solid;border-left-width:1px;border-right-color:rgb(207, 204, 197);border-right-style:solid;border-right-width:1px;border-top-color:rgb(207, 204, 197);border-top-left-radius:8px;border-top-right-radius:8px;border-top-style:solid;border-top-width:1px;display:flex;flex-shrink:0;height:28px;min-height:auto;min-width:auto;overflow-x:hidden;overflow-y:hidden;width:82.1406px}
+.q65-2g{align-items:center;background-color:rgb(239, 238, 235);border-right-color:rgb(239, 238, 235);border-right-style:solid;border-right-width:1px;display:flex;font-size:12px;font-weight:600;height:28px;min-height:auto;min-width:auto;padding-bottom:0px;padding-left:12px;padding-right:12px;padding-top:0px;text-align:center;text-wrap-mode:nowrap;width:47.0938px}
+.q65-2h{display:flex;flex-basis:0%;flex-direction:column;flex-grow:1;height:185px;margin-left:-8px;margin-right:-8px;min-width:auto;overflow-x:hidden;overflow-y:hidden;width:514.5px}
+.q65-2i{align-items:center;column-gap:4px;display:flex;flex-shrink:0;height:44px;min-height:auto;min-width:auto;row-gap:4px;width:514.5px}
+.q65-2j{align-items:center;background-color:rgba(0, 0, 0, 0);border-bottom-left-radius:8px;border-bottom-right-radius:8px;border-top-left-radius:8px;border-top-right-radius:8px;color:rgb(0, 0, 0);column-gap:12px;display:flex;flex-basis:0%;flex-grow:1;font-size:13.3333px;height:44px;min-height:auto;padding-bottom:0px;padding-left:8px;padding-right:8px;padding-top:0px;row-gap:12px;text-align:left;width:514.5px}
+.q65-2k{align-items:center;background-color:rgba(180, 35, 31, 0.2);border-bottom-left-radius:8px;border-bottom-right-radius:8px;border-top-left-radius:8px;border-top-right-radius:8px;color:rgb(46, 45, 41);display:flex;flex-shrink:0;font-size:14px;font-weight:600;height:28px;justify-content:center;min-height:auto;min-width:auto;width:28px}
+.q65-2l{align-items:baseline;column-gap:8px;display:flex;flex-basis:0%;flex-grow:1;height:20px;min-height:auto;overflow-x:hidden;overflow-y:hidden;row-gap:8px;width:397.672px}
+.q65-2m{color:rgb(31, 30, 27);display:block;font-size:14px;font-weight:600;height:20px;max-width:60%;min-height:auto;min-width:auto;overflow-x:hidden;overflow-y:hidden;text-overflow:ellipsis;text-wrap-mode:nowrap;width:40.1562px}
+.q65-2n{color:rgb(107, 105, 98);display:block;flex-basis:0px;flex-grow:1;font-size:14px;height:20px;min-height:auto;overflow-x:hidden;overflow-y:hidden;text-overflow:ellipsis;text-wrap-mode:nowrap;width:349.516px}
+.q65-2o{align-items:center;background-color:rgb(239, 238, 235);border-bottom-left-radius:4px;border-bottom-right-radius:4px;border-top-left-radius:4px;border-top-right-radius:4px;color:rgb(46, 45, 41);display:flex;flex-shrink:0;font-size:12px;font-weight:600;height:20px;min-height:auto;min-width:auto;padding-left:8px;padding-right:8px;text-wrap-mode:nowrap;width:32.8281px}
+.q65-2p{color:rgb(31, 30, 27);display:block;font-size:14px;font-weight:600;height:20px;max-width:60%;min-height:auto;min-width:auto;overflow-x:hidden;overflow-y:hidden;text-overflow:ellipsis;text-wrap-mode:nowrap;width:42.5px}
+.q65-2q{color:rgb(107, 105, 98);display:block;flex-basis:0px;flex-grow:1;font-size:14px;height:20px;min-height:auto;overflow-x:hidden;overflow-y:hidden;text-overflow:ellipsis;text-wrap-mode:nowrap;width:347.172px}
+.q65-2r{color:rgb(31, 30, 27);display:block;font-size:14px;font-weight:600;height:20px;max-width:60%;min-height:auto;min-width:auto;overflow-x:hidden;overflow-y:hidden;text-overflow:ellipsis;text-wrap-mode:nowrap;width:37.8125px}
+.q65-2s{color:rgb(107, 105, 98);display:block;flex-basis:0px;flex-grow:1;font-size:14px;height:20px;min-height:auto;overflow-x:hidden;overflow-y:hidden;text-overflow:ellipsis;text-wrap-mode:nowrap;width:351.859px}
+.q65-2t{color:rgb(107, 105, 98);display:block;font-size:12px;height:17px;min-height:auto;min-width:auto;text-wrap-mode:nowrap;width:40.625px}
+.q65-2u{align-items:center;color:rgb(107, 105, 98);display:flex;flex-basis:0%;flex-grow:1;font-size:14px;height:185px;justify-content:center;min-height:auto;min-width:auto;width:498.5px}
+.q65-2v{bottom:0px;column-gap:16px;display:flex;flex-basis:0%;flex-direction:column;flex-grow:1;height:694px;left:0px;min-height:auto;padding-left:24px;padding-right:24px;padding-top:16px;position:relative;right:0px;row-gap:16px;top:0px;width:731px}
+.q65-2w{column-gap:16px;display:flex;flex-basis:0%;flex-direction:column;flex-grow:1;height:670px;margin-right:-12px;min-width:auto;overflow-x:auto;overflow-y:auto;padding-bottom:24px;row-gap:16px;width:733px}
+.q65-2x{align-items:stretch;column-gap:16px;display:grid;flex-shrink:0;grid-template-columns:46.4062px 46.4062px 46.4062px 46.4062px 46.4062px 46.4062px 46.4062px 46.4062px 46.4062px 46.4062px 46.4062px 46.4062px;grid-template-rows:130px 280px 280px;height:722px;min-height:auto;min-width:auto;row-gap:16px;width:733px}
+.q65-2y{background-color:rgb(255, 255, 255);border-bottom-color:rgb(207, 204, 197);border-bottom-left-radius:12px;border-bottom-right-radius:12px;border-bottom-style:solid;border-bottom-width:1px;border-left-color:rgb(207, 204, 197);border-left-style:solid;border-left-width:1px;border-right-color:rgb(207, 204, 197);border-right-style:solid;border-right-width:1px;border-top-color:rgb(207, 204, 197);border-top-left-radius:12px;border-top-right-radius:12px;border-top-style:solid;border-top-width:1px;bottom:0px;box-sizing:border-box;column-gap:12px;display:flex;flex-direction:column;grid-column-start:span 3;height:130px;left:0px;min-height:auto;padding-bottom:16px;padding-left:24px;padding-right:24px;padding-top:16px;position:relative;right:0px;row-gap:12px;top:0px;width:171.25px}
+.q65-2z{column-gap:4px;container-type:inline-size;display:flex;flex-direction:column;height:96px;min-height:auto;row-gap:4px;width:121.25px}
+.q65-30{color:rgb(107, 105, 98);font-size:14px;height:18px;line-height:18px;min-height:auto;min-width:auto;overflow-x:hidden;overflow-y:hidden;text-overflow:ellipsis;text-wrap-mode:nowrap;width:121.25px}
+.q65-31{align-items:flow-end;column-gap:12px;display:flex;height:52px;min-height:auto;min-width:auto;row-gap:12px;width:121.25px}
+.q65-32{height:18px;line-height:16px;min-height:auto;min-width:auto;width:121.25px}
+.q65-33{column-gap:4px;container-type:inline-size;display:flex;flex-direction:column;height:78px;min-height:auto;row-gap:4px;width:121.25px}
+.q65-34{line-height:16px;min-height:auto;min-width:auto;width:121.25px}
+.q65-35{background-color:rgb(255, 255, 255);border-bottom-color:rgb(207, 204, 197);border-bottom-left-radius:12px;border-bottom-right-radius:12px;border-bottom-style:solid;border-bottom-width:1px;border-left-color:rgb(207, 204, 197);border-left-style:solid;border-left-width:1px;border-right-color:rgb(207, 204, 197);border-right-style:solid;border-right-width:1px;border-top-color:rgb(207, 204, 197);border-top-left-radius:12px;border-top-right-radius:12px;border-top-style:solid;border-top-width:1px;bottom:0px;box-sizing:border-box;column-gap:12px;display:flex;flex-direction:column;grid-column-start:span 6;height:280px;left:0px;min-height:auto;padding-bottom:16px;padding-left:24px;padding-right:24px;padding-top:16px;position:relative;right:0px;row-gap:12px;top:0px;width:358.5px}
+.q65-36{align-items:flow-start;column-gap:12px;display:flex;flex-wrap:wrap;height:49px;min-height:auto;min-width:auto;row-gap:12px;width:310px}
+.q65-37{column-gap:4px;display:flex;flex-basis:140px;flex-direction:column;flex-grow:1;height:49px;min-height:auto;row-gap:4px;width:162.062px}
+.q65-38{display:block;font-weight:700;height:24px;min-height:auto;min-width:auto;overflow-x:hidden;overflow-y:hidden;text-overflow:ellipsis;text-wrap-mode:nowrap;width:162.062px}
+.q65-39{align-items:center;column-gap:12px;display:flex;flex-wrap:wrap;height:17px;margin-top:4px;min-height:auto;min-width:auto;row-gap:12px;width:164px}
+.q65-3a{column-gap:12px;display:flex;flex-basis:0%;flex-direction:column;flex-grow:1;height:169px;min-width:auto;overflow-x:hidden;overflow-y:auto;padding-bottom:8px;padding-top:8px;row-gap:12px;width:308.5px}
+.q65-3b{column-gap:12px;display:flex;flex-direction:column;height:144px;margin-bottom:12.5px;margin-top:12.5px;min-height:auto;min-width:auto;row-gap:12px;width:308.5px}
+.q65-3c{background-color:rgba(0, 0, 0, 0);color:rgb(0, 0, 0);column-gap:4px;display:flex;flex-direction:column;font-size:13.3333px;height:40px;min-height:auto;min-width:auto;padding-bottom:4px;padding-left:0px;padding-right:0px;padding-top:4px;row-gap:4px;text-align:left;width:308.5px}
+.q65-3d{color:rgb(31, 30, 27);column-gap:8px;display:flex;font-size:14px;height:20px;min-height:auto;min-width:auto;row-gap:8px;width:308.5px}
+.q65-3e{display:block;flex-basis:0%;flex-grow:1;height:20px;min-height:auto;overflow-x:hidden;overflow-y:hidden;text-overflow:ellipsis;text-wrap-mode:nowrap;width:212.531px}
+.q65-3f{background-color:rgb(239, 238, 235);border-bottom-left-radius:4px;border-bottom-right-radius:4px;border-top-left-radius:4px;border-top-right-radius:4px;display:flex;height:8px;min-height:auto;min-width:auto;overflow-x:hidden;overflow-y:hidden;width:308.5px}
+.q65-3g{background-color:rgb(141, 171, 232);display:block;flex-shrink:0;height:8px;min-height:auto;min-width:auto;width:308.5px}
+.q65-3h{background-color:rgb(210, 208, 202);display:block;flex-shrink:0;height:8px;min-height:auto;min-width:auto;width:308.5px}
+.q65-3i{column-gap:4px;display:flex;flex-basis:140px;flex-direction:column;flex-grow:1;height:49px;min-height:auto;row-gap:4px;width:160.828px}
+.q65-3j{display:block;font-weight:700;height:24px;min-height:auto;min-width:auto;overflow-x:hidden;overflow-y:hidden;text-overflow:ellipsis;text-wrap-mode:nowrap;width:160.828px}
+.q65-3k{align-items:center;column-gap:12px;display:flex;flex-wrap:wrap;height:17px;margin-top:4px;min-height:auto;min-width:auto;row-gap:12px;width:162px}
+.q65-3l{align-content:safe center;align-items:center;column-gap:32px;display:flex;flex-basis:0%;flex-grow:1;flex-wrap:wrap;height:185px;justify-content:center;min-width:auto;overflow-x:hidden;overflow-y:auto;row-gap:12px;width:310px}
+.q65-3m{column-gap:4px;display:flex;flex-basis:140px;flex-direction:column;flex-grow:1;height:49px;min-height:auto;row-gap:4px;width:212.359px}
+.q65-3n{display:block;font-weight:700;height:24px;min-height:auto;min-width:auto;overflow-x:hidden;overflow-y:hidden;text-overflow:ellipsis;text-wrap-mode:nowrap;width:212.359px}
+.q65-3o{align-items:center;column-gap:12px;display:flex;flex-wrap:wrap;height:17px;margin-top:4px;min-height:auto;min-width:auto;row-gap:12px;width:214px}
+.q65-3p{display:flex;flex-basis:0%;flex-direction:column;flex-grow:1;height:185px;margin-left:-8px;margin-right:-8px;min-width:auto;overflow-x:hidden;overflow-y:hidden;width:324.5px}
+.q65-3q{align-items:center;column-gap:4px;display:flex;flex-shrink:0;height:44px;min-height:auto;min-width:auto;row-gap:4px;width:324.5px}
+.q65-3r{align-items:center;background-color:rgba(0, 0, 0, 0);border-bottom-left-radius:8px;border-bottom-right-radius:8px;border-top-left-radius:8px;border-top-right-radius:8px;color:rgb(0, 0, 0);column-gap:12px;display:flex;flex-basis:0%;flex-grow:1;font-size:13.3333px;height:44px;min-height:auto;padding-bottom:0px;padding-left:8px;padding-right:8px;padding-top:0px;row-gap:12px;text-align:left;width:324.5px}
+.q65-3s{align-items:baseline;column-gap:8px;display:flex;flex-basis:0%;flex-grow:1;height:20px;min-height:auto;overflow-x:hidden;overflow-y:hidden;row-gap:8px;width:207.672px}
+.q65-3t{color:rgb(107, 105, 98);display:block;flex-basis:0px;flex-grow:1;font-size:14px;height:20px;min-height:auto;overflow-x:hidden;overflow-y:hidden;text-overflow:ellipsis;text-wrap-mode:nowrap;width:159.516px}
+.q65-3u{color:rgb(107, 105, 98);display:block;flex-basis:0px;flex-grow:1;font-size:14px;height:20px;min-height:auto;overflow-x:hidden;overflow-y:hidden;text-overflow:ellipsis;text-wrap-mode:nowrap;width:157.172px}
+.q65-3v{color:rgb(107, 105, 98);display:block;flex-basis:0px;flex-grow:1;font-size:14px;height:20px;min-height:auto;overflow-x:hidden;overflow-y:hidden;text-overflow:ellipsis;text-wrap-mode:nowrap;width:161.859px}
+.q65-3w{align-items:center;color:rgb(107, 105, 98);display:flex;flex-basis:0%;flex-grow:1;font-size:14px;height:185px;justify-content:center;min-height:auto;min-width:auto;width:308.5px}
+.q65-3x{background-color:rgb(255, 255, 255);border-left-color:rgb(239, 238, 235);border-left-style:solid;border-left-width:1px;bottom:0px;box-sizing:border-box;display:flex;flex-direction:column;flex-shrink:0;height:710px;left:0px;min-width:auto;position:relative;right:0px;top:0px;width:380px;z-index:20}
+.q65-3y{bottom:0px;height:710px;left:-5px;position:absolute;right:374px;top:0px;width:10px;z-index:6}
+.q65-3z{bottom:0px;display:block;height:710px;left:4px;position:absolute;right:4px;top:0px;width:2px}
+.q65-40{align-items:flow-start;column-gap:12px;display:flex;flex-wrap:wrap;height:98px;min-height:auto;min-width:auto;padding-bottom:12px;padding-left:24px;padding-right:24px;padding-top:8px;row-gap:0px;width:332px}
+.q65-41{bottom:0px;display:flex;flex-shrink:0;height:42px;left:0px;min-height:auto;min-width:auto;position:relative;right:0px;top:0px;width:42px}
+.q65-42{align-items:center;background-color:rgb(221, 241, 227);border-bottom-left-radius:8px;border-bottom-right-radius:8px;border-top-left-radius:8px;border-top-right-radius:8px;color:rgb(30, 107, 58);display:flex;flex-shrink:0;font-size:13.3333px;height:42px;justify-content:center;min-height:auto;min-width:auto;overflow-x:hidden;overflow-y:hidden;padding-bottom:0px;padding-left:0px;padding-right:0px;padding-top:0px;text-align:center;width:42px}
+.q65-43{display:block;fill:none;height:21px;min-height:auto;min-width:auto;stroke:rgb(30, 107, 58);stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8px;width:21px}
+.q65-44{column-gap:4px;display:flex;flex-basis:0%;flex-direction:column;flex-grow:1;height:60px;min-height:auto;row-gap:4px;width:277px}
+.q65-45{align-items:flow-start;column-gap:8px;display:flex;height:36px;min-height:36px;row-gap:8px;width:277px}
+.q65-46{border-bottom-left-radius:8px;border-bottom-right-radius:8px;border-top-left-radius:8px;border-top-right-radius:8px;display:flow-root;flex-shrink:0;font-size:20px;font-weight:700;height:28px;line-height:28px;margin-left:-4px;margin-right:-4px;max-width:calc(100% - 32px);min-height:auto;overflow-wrap:anywhere;overflow-x:hidden;overflow-y:hidden;padding-bottom:4px;padding-left:4px;padding-right:4px;padding-top:4px;width:68px;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.q65-47{align-items:center;background-color:rgba(30, 107, 58, 0.12);border-bottom-left-radius:4px;border-bottom-right-radius:4px;border-top-left-radius:4px;border-top-right-radius:4px;box-sizing:border-box;color:rgb(30, 107, 58);display:flex;flex-shrink:0;font-size:12px;font-weight:600;height:24px;justify-content:center;margin-top:8px;min-height:auto;min-width:24px;overflow-x:hidden;overflow-y:hidden;padding-left:8px;padding-right:8px;text-wrap-mode:nowrap;width:60.8281px}
+.q65-48{background-color:rgb(30, 107, 58);border-bottom-left-radius:999px;border-bottom-right-radius:999px;border-top-left-radius:999px;border-top-right-radius:999px;bottom:-1px;display:block;flex-shrink:0;height:8px;left:0px;min-height:auto;min-width:auto;position:relative;right:0px;top:1px;width:8px}
+.q65-49{display:block;height:17px;margin-left:4px;min-height:auto;min-width:auto;width:32.8281px}
+.q65-4a{color:rgb(107, 105, 98);font-size:14px;height:20px;line-height:20px;min-height:auto;min-width:auto;overflow-x:hidden;overflow-y:hidden;text-overflow:ellipsis;text-wrap-mode:nowrap;width:277px}
+.q65-4b{align-items:center;display:flex;flex-basis:100%;flex-shrink:0;height:44px;justify-content:flow-end;margin-bottom:-6px;margin-right:-10px;min-height:auto;min-width:auto;order:-1;width:331px}
+.q65-4c{align-items:center;background-color:rgba(0, 0, 0, 0);border-bottom-left-radius:8px;border-bottom-right-radius:8px;border-top-left-radius:8px;border-top-right-radius:8px;color:rgb(107, 105, 98);display:flex;flex-shrink:0;font-size:13.3333px;height:44px;justify-content:center;min-height:auto;min-width:auto;text-align:center;width:44px}
+.q65-4d{display:block;fill:none;height:18px;min-height:auto;min-width:auto;stroke:rgb(107, 105, 98);stroke-linecap:round;stroke-linejoin:round;stroke-width:2px;width:18px}
+.q65-4e{background-color:rgba(0, 0, 0, 0);border-bottom-left-radius:8px;border-bottom-right-radius:8px;border-top-left-radius:8px;border-top-right-radius:8px;color:rgb(107, 105, 98);display:block;flex-shrink:0;font-size:13.3333px;height:44px;min-height:auto;min-width:auto;text-align:center;width:44px}
+.q65-4f{fill:none;height:20px;stroke:rgb(107, 105, 98);stroke-linecap:round;stroke-width:2px;width:20px}
+.q65-4g{background-color:rgb(239, 238, 235);height:1px;min-height:auto;min-width:auto;width:379px}
+.q65-4h{column-gap:12px;display:flex;flex-basis:0%;flex-direction:column;flex-grow:1;height:543px;min-width:auto;overflow-x:hidden;overflow-y:auto;padding-bottom:24px;padding-left:24px;padding-right:24px;padding-top:24px;row-gap:12px;width:321px}
+.q65-4i{column-gap:16px;display:flex;flex-direction:column;height:336px;min-height:auto;min-width:auto;row-gap:16px;width:321px}
+.q65-4j{column-gap:0px;display:flex;flex-direction:column;height:336px;min-height:auto;min-width:auto;row-gap:0px;width:321px}
+.q65-4k{color:rgb(47, 79, 168);font-size:14px;font-weight:600;height:20px;min-height:auto;min-width:auto;padding-bottom:8px;width:321px}
+.q65-4l{align-items:flow-start;border-bottom-left-radius:8px;border-bottom-right-radius:8px;border-top-left-radius:8px;border-top-right-radius:8px;column-gap:12px;display:flex;font-size:14px;height:44px;line-height:21px;margin-left:-12px;margin-right:-12px;min-height:44px;min-width:auto;padding-left:12px;padding-right:12px;row-gap:12px;width:321px}
+.q65-4m{align-items:center;color:rgb(107, 105, 98);column-gap:4px;display:flex;flex-shrink:0;height:44px;line-height:19.6px;min-height:44px;min-width:auto;row-gap:4px;width:98px}
+.q65-4n{column-gap:8px;display:flex;flex-basis:0%;flex-direction:column;flex-grow:1;height:44px;min-height:auto;row-gap:8px;width:211px}
+.q65-4o{box-sizing:border-box;display:block;height:44px;line-height:22px;min-height:44px;min-width:auto;padding-bottom:10px;padding-left:12px;padding-right:12px;padding-top:10px;width:211px;word-break:break-all}
+.q65-4p{display:inline-block;height:22px;max-width:100%;overflow-x:hidden;overflow-y:hidden;text-overflow:ellipsis;text-wrap-mode:nowrap;vertical-align:top;width:39.7812px}
+.q65-4q{color:rgb(107, 105, 98);font-size:12px;margin-left:8px;vertical-align:top}
+.q65-4r{display:inline-block;height:22px;max-width:100%;overflow-x:hidden;overflow-y:hidden;text-overflow:ellipsis;text-wrap-mode:nowrap;vertical-align:top;width:40.0781px}
+.q65-4s{box-sizing:border-box;color:rgb(107, 105, 98);display:block;height:44px;line-height:22px;min-height:44px;min-width:auto;padding-bottom:10px;padding-left:12px;padding-right:12px;padding-top:10px;width:211px;word-break:break-all}
+.q65-4t{display:inline-block;height:22px;max-width:100%;overflow-x:hidden;overflow-y:hidden;text-overflow:ellipsis;text-wrap-mode:nowrap;vertical-align:top;width:45.6875px}
+.q65-4u{font-size:12px;margin-left:8px;vertical-align:top}
+.q65-4v{background-color:rgb(239, 238, 235);border-bottom-left-radius:4px;border-bottom-right-radius:4px;border-top-left-radius:4px;border-top-right-radius:4px;box-sizing:border-box;color:rgb(74, 72, 66);display:inline-block;font-size:12px;font-weight:600;height:24px;line-height:24px;margin-bottom:-1px;margin-top:-1px;padding-left:8px;padding-right:8px;vertical-align:top;width:58.125px}
+.q65-4w{align-items:center;background-color:rgba(0, 0, 0, 0);border-bottom-left-radius:8px;border-bottom-right-radius:8px;border-top-left-radius:8px;border-top-right-radius:8px;color:rgb(154, 151, 143);display:inline-flex;font-size:13.3333px;height:22px;justify-content:center;line-height:normal;margin-left:4px;padding-bottom:0px;padding-left:0px;padding-right:0px;padding-top:0px;text-align:center;vertical-align:top;width:22px}
+.q65-4x{display:block;fill:rgb(154, 151, 143);height:14px;min-height:auto;min-width:auto;width:14px}
+.q65-4y{column-gap:8px;display:flex;flex-direction:column;height:36px;min-height:auto;min-width:auto;row-gap:8px;width:321px}
+.q65-4z{column-gap:8px;display:flex;flex-wrap:wrap;height:36px;min-height:auto;min-width:auto;row-gap:8px;width:322px}
+.q65-50{background-color:rgb(47, 79, 168);border-bottom-color:rgb(47, 79, 168);border-bottom-left-radius:8px;border-bottom-right-radius:8px;border-bottom-style:solid;border-bottom-width:1px;border-left-color:rgb(47, 79, 168);border-left-style:solid;border-left-width:1px;border-right-color:rgb(47, 79, 168);border-right-style:solid;border-right-width:1px;border-top-color:rgb(47, 79, 168);border-top-left-radius:8px;border-top-right-radius:8px;border-top-style:solid;border-top-width:1px;color:rgb(255, 255, 255);display:block;font-size:14px;font-weight:600;height:36px;min-height:auto;min-width:auto;padding-bottom:0px;padding-left:16px;padding-right:16px;padding-top:0px;text-align:center;width:83.2031px}
+.q65-51{background-color:rgb(47, 79, 168);bottom:0px;display:block;height:2px;left:0px;position:absolute;right:771.703px;top:41px;transform:matrix(1, 0, 0, 1, 0, 0);width:76px}
+.q65-52{column-gap:4px;display:flex;flex-basis:140px;flex-direction:column;flex-grow:1;height:49px;min-height:auto;row-gap:4px;width:350.766px}
+.q65-53{display:block;font-weight:700;height:24px;min-height:auto;min-width:auto;overflow-x:hidden;overflow-y:hidden;text-overflow:ellipsis;text-wrap-mode:nowrap;width:350.766px}
+.q65-54{border-bottom-color:rgb(207, 204, 197);border-bottom-left-radius:8px;border-bottom-right-radius:8px;border-bottom-style:solid;border-bottom-width:1px;border-left-color:rgb(207, 204, 197);border-left-style:solid;border-left-width:1px;border-right-color:rgb(207, 204, 197);border-right-style:solid;border-right-width:1px;border-top-color:rgb(207, 204, 197);border-top-left-radius:8px;border-top-right-radius:8px;border-top-style:solid;border-top-width:1px;display:flex;flex-shrink:0;height:28px;min-height:auto;min-width:auto;overflow-x:hidden;overflow-y:hidden;width:93.7344px}
+.q65-55{align-items:center;background-color:rgb(239, 238, 235);border-right-color:rgb(239, 238, 235);border-right-style:solid;border-right-width:1px;display:flex;font-size:12px;font-weight:600;height:28px;min-height:auto;min-width:auto;padding-bottom:0px;padding-left:12px;padding-right:12px;padding-top:0px;text-align:center;text-wrap-mode:nowrap;width:58.6875px}
+.q65-56{column-gap:4px;display:flex;flex-basis:140px;flex-direction:column;flex-grow:1;height:49px;min-height:auto;row-gap:4px;width:348.766px}
+.q65-57{display:block;font-weight:700;height:24px;min-height:auto;min-width:auto;overflow-x:hidden;overflow-y:hidden;text-overflow:ellipsis;text-wrap-mode:nowrap;width:348.766px}
+.q65-58{align-items:center;column-gap:12px;display:flex;flex-wrap:wrap;height:17px;margin-top:4px;min-height:auto;min-width:auto;row-gap:12px;width:350px}
+.q65-59{border-bottom-color:rgb(207, 204, 197);border-bottom-left-radius:8px;border-bottom-right-radius:8px;border-bottom-style:solid;border-bottom-width:1px;border-left-color:rgb(207, 204, 197);border-left-style:solid;border-left-width:1px;border-right-color:rgb(207, 204, 197);border-right-style:solid;border-right-width:1px;border-top-color:rgb(207, 204, 197);border-top-left-radius:8px;border-top-right-radius:8px;border-top-style:solid;border-top-width:1px;display:flex;flex-shrink:0;height:28px;min-height:auto;min-width:auto;overflow-x:hidden;overflow-y:hidden;width:95.7344px}
+.q65-5a{align-items:center;background-color:rgb(255, 255, 255);color:rgb(46, 45, 41);display:flex;font-size:12px;font-weight:600;height:28px;min-height:auto;min-width:auto;padding-bottom:0px;padding-left:12px;padding-right:12px;padding-top:0px;text-align:center;text-wrap-mode:nowrap;width:59.6875px}
+.q65-5b{color:rgb(107, 105, 98);display:block;font-size:12px;height:17px;min-height:auto;min-width:auto;text-wrap-mode:nowrap;width:34.3594px}
+</style>
+</head><body style="margin:0"><template id="tpl">
+<div style="width:1440px;box-sizing:border-box;padding:48px 60px 64px;background:#F7F7F5;color:#1F1E1B;font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:700">C-P65 · 대시 카드형 보기 — 카드 격자 · 보조창 열림 · 빈 상태</span><span style="font-size:14px;color:#6B6962;line-height:1.7">예시 데이터로 도는 카드형 대시 한 장. 앱 dash-lib가 그린 결과를 그대로 실음.</span></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;align-items:start">
+<section style="grid-column:1 / -1;box-sizing:border-box;background:#FFFFFF;border:1px solid #E3E1DC;border-radius:16px;padding:22px 24px 24px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:12px;font-weight:700;color:#2F4FA8">01</span><span style="font-size:17px;font-weight:700">카드형 대시 — 카드 격자</span></div><div style="display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.7;color:#2E2D29"><div style="display:flex;gap:10px"><span style="width:44px;flex:none;font-weight:700;color:#6B6962">쓰는 곳</span><span style="flex:1">숫자 카드 + 카드 격자(4칸)로 한눈에 보는 본문. 카드마다 목록 · 차트 · 숫자.</span></div><div style="display:flex;gap:10px"><span style="width:44px;flex:none;font-weight:700;color:#6B6962">규칙</span><span style="flex:1">대시 카드형 = 명세 dash { kpi, cards, grid }. 한 줄 합이 4칸(숫자 카드는 12 중 3 · 6).</span></div></div><div style="margin-top:4px;background:#F7F7F5;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:16px;align-items:flex-start"><div style="display:flex;flex-direction:column;gap:6px;min-width:0"><span style="font-size:12px;font-weight:700;color:#2E2D29">카드형 대시</span><div style="width:869px;height:633px;flex:none;overflow:hidden;border-radius:10px;border:1px solid #E3E1DC;position:relative;background:#FFFFFF"><div class="q65" style="width:1159px;height:844px;transform:scale(0.75);transform-origin:0 0;position:relative;display:flex;flex-direction:column;font-family:'Noto Sans KR',system-ui,sans-serif;overflow:hidden"><div style="width:1159px;height:134px;flex:none;position:relative"><div aria-label="화면 머리(제목·탭·도구)" class="q65-0">
+<div class="q65-1">
+<span class="q65-2"><button type="button" class="q65-3"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-4"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"></path></svg></button><span aria-hidden="true" class="q65-5"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="q65-6"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></span></span>
+<h1 class="q65-7">보기 제목</h1>
+<span class="q65-8"><button type="button" aria-haspopup="dialog" aria-expanded="false" class="q65-9"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-a"><circle cx="12" cy="12" r="9.5"></circle><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"></path><circle cx="12" cy="17" r=".6" fill="currentColor" class="q65-b"></circle></svg></button></span>
+
+
+</div>
+
+
+
+
+<div class="q65-c">
+<div role="tablist" class="q65-d"><span aria-hidden="true" class="q65-e"></span>
+<button type="button" role="tab" aria-selected="true" class="q65-f"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-g"><path d="M18 20V10M12 20V4M6 20v-6"></path></svg>항목 B</button><button type="button" role="tab" aria-selected="false" class="q65-h"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-i"><path d="M3 4h18v18H3zM16 2v4M8 2v4M3 10h18"></path></svg>탭 C 3</button>
+</div>
+<span class="q65-j"></span>
+
+<div class="q65-k">
+<div class="q65-l"><span class="q65-m">12월 14일 기준</span><button type="button" title="카드 이동 · 크기 · 제거 · 추가" class="q65-n"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-o"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>편집</button></div>
+<button type="button" aria-label="보기 설정" aria-pressed="false" class="q65-p"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-q"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"></path></svg></button><button type="button" aria-label="인쇄" aria-pressed="false" class="q65-p"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-q"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"></path></svg></button>
+
+
+
+</div>
+</div>
+
+
+
+
+</div></div><div style="width:1159px;height:710px;flex:none;position:relative"><div class="q65-r">
+<main class="q65-s">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="q65-t">
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="q65-u">
+<section class="q65-v">
+
+
+
+
+
+<div class="q65-w"><div class="q65-x">항목 E</div><div class="q65-y"><div class="q65-z">3<span class="q65-10">건</span></div></div><div class="q65-11"><span class="q65-12">항목 F</span></div></div>
+
+
+</section>
+<section class="q65-v">
+
+
+
+
+
+<div class="q65-w"><div class="q65-x">항목 G</div><div class="q65-y"><div class="q65-13">0<span class="q65-14">건</span></div></div><div class="q65-11"><span class="q65-12">항목 H</span></div></div>
+
+
+</section>
+<section class="q65-v">
+
+
+
+
+
+<div class="q65-15"><div class="q65-x">항목 I</div><div class="q65-y"><div class="q65-16">0<span class="q65-14">건</span></div></div><div class="q65-17"><span class="q65-12"></span></div></div>
+
+
+</section>
+<section class="q65-v">
+
+
+
+
+
+<div class="q65-w"><div class="q65-x">항목 J</div><div class="q65-y"><div class="q65-18">0<span class="q65-14">%</span></div></div><div class="q65-11"><span class="q65-12">항목이 없습니다</span></div></div>
+
+
+</section>
+<section class="q65-19">
+
+
+
+
+
+<div class="q65-1a"><div class="q65-1b"><span class="q65-1c">항목 K</span><div class="q65-1d"><span class="q65-1e">건</span></div></div>
+
+
+<div role="group" aria-label="차트 모양" class="q65-1f"><button type="button" aria-pressed="true" class="q65-1g">항목 L</button><button type="button" aria-pressed="false" class="q65-1h">원</button></div>
+<button type="button" aria-expanded="false" class="q65-1i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-1j"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"></path></svg></button></div>
+
+
+
+
+
+
+
+
+
+
+<div class="q65-1k"><div class="q65-1l"><button type="button" class="q65-1m"><span class="q65-1n"><span class="q65-1o">항목 M</span><span class="q65-1p">항목 N</span><span class="q65-1q">33%</span></span><span class="q65-1r"><span class="q65-1s"></span></span></button><button type="button" class="q65-1m"><span class="q65-1n"><span class="q65-1o">항목 O</span><span class="q65-1p">항목 N</span><span class="q65-1q">33%</span></span><span class="q65-1r"><span class="q65-1t"></span></span></button><button type="button" class="q65-1m"><span class="q65-1n"><span class="q65-1o">항목 P</span><span class="q65-1p">항목 N</span><span class="q65-1q">33%</span></span><span class="q65-1r"><span class="q65-1t"></span></span></button></div></div>
+
+
+
+
+</section>
+<section class="q65-19">
+
+
+
+
+
+<div class="q65-1a"><div class="q65-1u"><span class="q65-1v">항목 Q</span><div class="q65-1w"><span class="q65-1e">건</span></div></div>
+
+
+<div role="group" aria-label="차트 모양" class="q65-1x"><button type="button" aria-pressed="true" class="q65-1y">원</button><button type="button" aria-pressed="false" class="q65-1z">항목 R</button></div>
+<button type="button" aria-expanded="false" class="q65-1i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-1j"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"></path></svg></button></div>
+
+
+
+
+
+
+
+
+
+
+
+<div class="q65-20"><div role="img" class="q65-21"><div class="q65-22"><div class="q65-23"><span class="q65-24">합계</span><span class="q65-25">3</span></div></div></div>
+<div class="q65-26"><button type="button" class="q65-27"><span class="q65-28"></span><span class="q65-29">항목 E</span><span class="q65-2a">100%</span></button></div></div>
+
+
+
+</section>
+<section class="q65-19">
+
+
+
+
+
+<div class="q65-1a"><div class="q65-2b"><span class="q65-2c">항목 S</span><div class="q65-2d"><span class="q65-2e">항목 T</span></div></div>
+
+
+<div role="group" aria-label="차트 모양" class="q65-2f"><button type="button" aria-pressed="true" class="q65-2g">목록</button><button type="button" aria-pressed="false" class="q65-1h">표</button></div>
+</div>
+<div class="q65-2h"><div class="q65-2i"><button type="button" class="q65-2j"><span aria-hidden="true" class="q65-2k">가</span><span class="q65-2l"><span class="q65-2m">항목 U</span><span class="q65-2n">항목 V</span></span><span class="q65-2o">항목 E</span></button></div><div class="q65-2i"><button type="button" class="q65-2j"><span aria-hidden="true" class="q65-2k">나</span><span class="q65-2l"><span class="q65-2p">항목 W</span><span class="q65-2q">항목 X</span></span><span class="q65-2o">항목 E</span></button></div><div class="q65-2i"><button type="button" class="q65-2j"><span aria-hidden="true" class="q65-2k">다</span><span class="q65-2l"><span class="q65-2r">항목 Y</span><span class="q65-2s">항목 Z</span></span><span class="q65-2o">항목 E</span></button></div></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</section>
+<section class="q65-19">
+
+
+
+
+
+<div class="q65-1a"><div class="q65-2b"><span class="q65-2c">항목 AA</span><div class="q65-2d"><span class="q65-2t">항목 AB</span></div></div>
+
+
+<div role="group" aria-label="차트 모양" class="q65-2f"><button type="button" aria-pressed="true" class="q65-2g">목록</button><button type="button" aria-pressed="false" class="q65-1h">표</button></div>
+</div>
+
+
+
+
+
+
+
+
+<div class="q65-2u">항목이 없습니다</div>
+
+
+
+
+
+
+</section></div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+</main>
+
+
+</div></div></div></div></div></div><ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.75;color:#2E2D29"><li>숫자 · 이름은 예시 값. 모양 · 간격 · 색은 앱 그대로.</li></ul></section>
+<section style="grid-column:1 / -1;box-sizing:border-box;background:#FFFFFF;border:1px solid #E3E1DC;border-radius:16px;padding:22px 24px 24px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:12px;font-weight:700;color:#2F4FA8">02</span><span style="font-size:17px;font-weight:700">보조창 열림</span></div><div style="display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.7;color:#2E2D29"><div style="display:flex;gap:10px"><span style="width:44px;flex:none;font-weight:700;color:#6B6962">쓰는 곳</span><span style="flex:1">카드 안 줄을 누르면 오른쪽에 보조창(380)이 열림(go를 안 적은 카드의 기본 길).</span></div><div style="display:flex;gap:10px"><span style="width:44px;flex:none;font-weight:700;color:#6B6962">규칙</span><span style="flex:1">열림 = 본문 + 보조창 380.</span></div></div><div style="margin-top:4px;background:#F7F7F5;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:16px;align-items:flex-start"><div style="display:flex;flex-direction:column;gap:6px;min-width:0"><span style="font-size:12px;font-weight:700;color:#2E2D29">열림 — 카드 안 줄을 누름</span><div style="width:869px;height:633px;flex:none;overflow:hidden;border-radius:10px;border:1px solid #E3E1DC;position:relative;background:#FFFFFF"><div class="q65" style="width:1159px;height:844px;transform:scale(0.75);transform-origin:0 0;position:relative;display:flex;flex-direction:column;font-family:'Noto Sans KR',system-ui,sans-serif;overflow:hidden"><div style="width:1159px;height:134px;flex:none;position:relative"><div aria-label="화면 머리(제목·탭·도구)" class="q65-0">
+<div class="q65-1">
+<span class="q65-2"><button type="button" class="q65-3"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-4"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"></path></svg></button><span aria-hidden="true" class="q65-5"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="q65-6"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></span></span>
+<h1 class="q65-7">보기 제목</h1>
+<span class="q65-8"><button type="button" aria-haspopup="dialog" aria-expanded="false" class="q65-9"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-a"><circle cx="12" cy="12" r="9.5"></circle><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"></path><circle cx="12" cy="17" r=".6" fill="currentColor" class="q65-b"></circle></svg></button></span>
+
+
+</div>
+
+
+
+
+<div class="q65-c">
+<div role="tablist" class="q65-d"><span aria-hidden="true" class="q65-e"></span>
+<button type="button" role="tab" aria-selected="true" class="q65-f"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-g"><path d="M18 20V10M12 20V4M6 20v-6"></path></svg>항목 B</button><button type="button" role="tab" aria-selected="false" class="q65-h"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-i"><path d="M3 4h18v18H3zM16 2v4M8 2v4M3 10h18"></path></svg>탭 C 3</button>
+</div>
+<span class="q65-j"></span>
+
+<div class="q65-k">
+<div class="q65-l"><span class="q65-m">12월 14일 기준</span><button type="button" title="카드 이동 · 크기 · 제거 · 추가" class="q65-n"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-o"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>편집</button></div>
+<button type="button" aria-label="보기 설정" aria-pressed="false" class="q65-p"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-q"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"></path></svg></button><button type="button" aria-label="인쇄" aria-pressed="false" class="q65-p"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-q"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"></path></svg></button>
+
+
+
+</div>
+</div>
+
+
+
+
+</div></div><div style="width:1159px;height:710px;flex:none;position:relative"><div class="q65-r">
+<main class="q65-2v">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="q65-2w">
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="q65-2x">
+<section class="q65-2y">
+
+
+
+
+
+<div class="q65-2z"><div class="q65-30">항목 E</div><div class="q65-31"><div class="q65-z">3<span class="q65-10">건</span></div></div><div class="q65-32"><span class="q65-12">항목 F</span></div></div>
+
+
+</section>
+<section class="q65-2y">
+
+
+
+
+
+<div class="q65-2z"><div class="q65-30">항목 G</div><div class="q65-31"><div class="q65-13">0<span class="q65-14">건</span></div></div><div class="q65-32"><span class="q65-12">항목 H</span></div></div>
+
+
+</section>
+<section class="q65-2y">
+
+
+
+
+
+<div class="q65-33"><div class="q65-30">항목 I</div><div class="q65-31"><div class="q65-16">0<span class="q65-14">건</span></div></div><div class="q65-34"><span class="q65-12"></span></div></div>
+
+
+</section>
+<section class="q65-2y">
+
+
+
+
+
+<div class="q65-2z"><div class="q65-30">항목 J</div><div class="q65-31"><div class="q65-18">0<span class="q65-14">%</span></div></div><div class="q65-32"><span class="q65-12">항목이 없습니다</span></div></div>
+
+
+</section>
+<section class="q65-35">
+
+
+
+
+
+<div class="q65-36"><div class="q65-37"><span class="q65-38">항목 K</span><div class="q65-39"><span class="q65-1e">건</span></div></div>
+
+
+<div role="group" aria-label="차트 모양" class="q65-1f"><button type="button" aria-pressed="true" class="q65-1g">항목 L</button><button type="button" aria-pressed="false" class="q65-1h">원</button></div>
+<button type="button" aria-expanded="false" class="q65-1i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-1j"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"></path></svg></button></div>
+
+
+
+
+
+
+
+
+
+
+<div class="q65-3a"><div class="q65-3b"><button type="button" class="q65-3c"><span class="q65-3d"><span class="q65-3e">항목 M</span><span class="q65-1p">항목 N</span><span class="q65-1q">33%</span></span><span class="q65-3f"><span class="q65-3g"></span></span></button><button type="button" class="q65-3c"><span class="q65-3d"><span class="q65-3e">항목 O</span><span class="q65-1p">항목 N</span><span class="q65-1q">33%</span></span><span class="q65-3f"><span class="q65-3h"></span></span></button><button type="button" class="q65-3c"><span class="q65-3d"><span class="q65-3e">항목 P</span><span class="q65-1p">항목 N</span><span class="q65-1q">33%</span></span><span class="q65-3f"><span class="q65-3h"></span></span></button></div></div>
+
+
+
+
+</section>
+<section class="q65-35">
+
+
+
+
+
+<div class="q65-36"><div class="q65-3i"><span class="q65-3j">항목 Q</span><div class="q65-3k"><span class="q65-1e">건</span></div></div>
+
+
+<div role="group" aria-label="차트 모양" class="q65-1x"><button type="button" aria-pressed="true" class="q65-1y">원</button><button type="button" aria-pressed="false" class="q65-1z">항목 R</button></div>
+<button type="button" aria-expanded="false" class="q65-1i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-1j"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"></path></svg></button></div>
+
+
+
+
+
+
+
+
+
+
+
+<div class="q65-3l"><div role="img" class="q65-21"><div class="q65-22"><div class="q65-23"><span class="q65-24">합계</span><span class="q65-25">3</span></div></div></div>
+<div class="q65-26"><button type="button" class="q65-27"><span class="q65-28"></span><span class="q65-29">항목 E</span><span class="q65-2a">100%</span></button></div></div>
+
+
+
+</section>
+<section class="q65-35">
+
+
+
+
+
+<div class="q65-36"><div class="q65-3m"><span class="q65-3n">항목 S</span><div class="q65-3o"><span class="q65-2e">항목 T</span></div></div>
+
+
+<div role="group" aria-label="차트 모양" class="q65-2f"><button type="button" aria-pressed="true" class="q65-2g">목록</button><button type="button" aria-pressed="false" class="q65-1h">표</button></div>
+</div>
+<div class="q65-3p"><div class="q65-3q"><button type="button" class="q65-3r"><span aria-hidden="true" class="q65-2k">가</span><span class="q65-3s"><span class="q65-2m">항목 U</span><span class="q65-3t">항목 V</span></span><span class="q65-2o">항목 E</span></button></div><div class="q65-3q"><button type="button" class="q65-3r"><span aria-hidden="true" class="q65-2k">나</span><span class="q65-3s"><span class="q65-2p">항목 W</span><span class="q65-3u">항목 X</span></span><span class="q65-2o">항목 E</span></button></div><div class="q65-3q"><button type="button" class="q65-3r"><span aria-hidden="true" class="q65-2k">다</span><span class="q65-3s"><span class="q65-2r">항목 Y</span><span class="q65-3v">항목 Z</span></span><span class="q65-2o">항목 E</span></button></div></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</section>
+<section class="q65-35">
+
+
+
+
+
+<div class="q65-36"><div class="q65-3m"><span class="q65-3n">항목 AA</span><div class="q65-3o"><span class="q65-2t">항목 AB</span></div></div>
+
+
+<div role="group" aria-label="차트 모양" class="q65-2f"><button type="button" aria-pressed="true" class="q65-2g">목록</button><button type="button" aria-pressed="false" class="q65-1h">표</button></div>
+</div>
+
+
+
+
+
+
+
+
+<div class="q65-3w">항목이 없습니다</div>
+
+
+
+
+
+
+</section></div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+</main>
+
+<aside class="q65-3x">
+<div role="separator" aria-orientation="vertical" aria-label="보조창 폭 조절 (끌거나 좌우 화살표 키, 두 번 누르면 기본 폭)" aria-valuemin="340" aria-valuemax="760" aria-valuenow="380" class="q65-3y"><span class="q65-3z"></span></div>
+
+
+
+
+
+
+
+
+
+
+<div class="q65-40">
+<span class="q65-41"><button type="button" aria-label="" title="" class="q65-42"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-43"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"></path></svg></button></span>
+<div class="q65-44">
+<div class="q65-45">
+<span title="눌러서 이름 수정" class="q65-46">항목 AC</span>
+
+
+<span title="" class="q65-47"><span aria-hidden="true" class="q65-48"></span><span class="q65-49">항목 E</span></span>
+</div>
+<div class="q65-4a">항목 AD</div>
+
+
+</div>
+<div class="q65-4b"><button type="button" aria-label="확대" title="확대 — 개별 페이지로 열기" class="q65-4c"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-4d"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg></button><button type="button" aria-label="보조창 닫기 (Esc)" class="q65-4e"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" class="q65-4f"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
+</div>
+
+
+<div class="q65-4g"></div>
+
+
+<div class="q65-4h">
+
+
+
+
+
+
+
+
+
+
+
+<div class="q65-4i"><div class="q65-4j"><div class="q65-4k">항목 AE</div><div title="눌러서 수정" class="q65-4l"><span class="q65-4m">항목 AF</span><div class="q65-4n"><span class="q65-4o"><span class="q65-4p">항목 U</span><span class="q65-4q">항목 AG</span></span></div></div><div title="눌러서 수정" class="q65-4l"><span class="q65-4m">항목 AH</span><div class="q65-4n"><span class="q65-4o"><span class="q65-4r">항목 O</span><span class="q65-4q"></span></span></div></div><div title="눌러서 수정" class="q65-4l"><span class="q65-4m">항목 AI</span><div class="q65-4n"><span class="q65-4s"><span class="q65-4t">항목 AJ</span><span class="q65-4u"></span></span></div></div><div title="눌러서 수정" class="q65-4l"><span class="q65-4m">시간</span><div class="q65-4n"><span class="q65-4s"><span class="q65-4t">항목 AJ</span><span class="q65-4u"></span></span></div></div><div title="눌러서 수정" class="q65-4l"><span class="q65-4m">항목 AK</span><div class="q65-4n"><span class="q65-4s"><span class="q65-4t">항목 AJ</span><span class="q65-4u"></span></span></div></div><div title="눌러서 수정" class="q65-4l"><span class="q65-4m">항목 AL</span><div class="q65-4n"><span class="q65-4s"><span class="q65-4t">항목 AJ</span><span class="q65-4u"></span></span></div></div><div title="눌러서 수정" class="q65-4l"><span class="q65-4m">항목 AM</span><div class="q65-4n"><span class="q65-4o"><span class="q65-4v">항목 AN</span><button type="button" class="q65-4w"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="q65-4x"><circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle></svg></button><span class="q65-4q"></span></span></div></div></div></div>
+
+
+<div class="q65-4y"><div class="q65-4z"><button type="button" aria-disabled="false" class="q65-50">항목 AO</button></div></div>
+
+
+
+
+
+
+
+
+
+</div>
+
+
+
+
+
+
+
+</aside>
+</div></div></div></div></div></div></section>
+<section style="grid-column:1 / -1;box-sizing:border-box;background:#FFFFFF;border:1px solid #E3E1DC;border-radius:16px;padding:22px 24px 24px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:12px;font-weight:700;color:#2F4FA8">03</span><span style="font-size:17px;font-weight:700">빈 상태</span></div><div style="display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.7;color:#2E2D29"><div style="display:flex;gap:10px"><span style="width:44px;flex:none;font-weight:700;color:#6B6962">쓰는 곳</span><span style="flex:1">카드에 보여 줄 줄이 없을 때. 카드는 그대로 두고 안내 한 줄.</span></div><div style="display:flex;gap:10px"><span style="width:44px;flex:none;font-weight:700;color:#6B6962">규칙</span><span style="flex:1">안내 글 = 카드 선언의 none 글.</span></div></div><div style="margin-top:4px;background:#F7F7F5;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:16px;align-items:flex-start"><div style="display:flex;flex-direction:column;gap:6px;min-width:0"><span style="font-size:12px;font-weight:700;color:#2E2D29">빈 상태</span><div style="width:869px;height:633px;flex:none;overflow:hidden;border-radius:10px;border:1px solid #E3E1DC;position:relative;background:#FFFFFF"><div class="q65" style="width:1159px;height:844px;transform:scale(0.75);transform-origin:0 0;position:relative;display:flex;flex-direction:column;font-family:'Noto Sans KR',system-ui,sans-serif;overflow:hidden"><div style="width:1159px;height:134px;flex:none;position:relative"><div aria-label="화면 머리(제목·탭·도구)" class="q65-0">
+<div class="q65-1">
+<span class="q65-2"><button type="button" class="q65-3"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-4"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"></path></svg></button><span aria-hidden="true" class="q65-5"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="q65-6"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></span></span>
+<h1 class="q65-7">보기 제목</h1>
+<span class="q65-8"><button type="button" aria-haspopup="dialog" aria-expanded="false" class="q65-9"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-a"><circle cx="12" cy="12" r="9.5"></circle><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"></path><circle cx="12" cy="17" r=".6" fill="currentColor" class="q65-b"></circle></svg></button></span>
+
+
+</div>
+
+
+
+
+<div class="q65-c">
+<div role="tablist" class="q65-d"><span aria-hidden="true" class="q65-51"></span>
+<button type="button" role="tab" aria-selected="true" class="q65-f"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-g"><path d="M18 20V10M12 20V4M6 20v-6"></path></svg>항목 B</button><button type="button" role="tab" aria-selected="false" class="q65-h"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-i"><path d="M3 4h18v18H3zM16 2v4M8 2v4M3 10h18"></path></svg>탭 C 0</button>
+</div>
+<span class="q65-j"></span>
+
+<div class="q65-k">
+<div class="q65-l"><span class="q65-m">12월 14일 기준</span><button type="button" title="카드 이동 · 크기 · 제거 · 추가" class="q65-n"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-o"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>편집</button></div>
+<button type="button" aria-label="보기 설정" aria-pressed="false" class="q65-p"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-q"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"></path></svg></button><button type="button" aria-label="인쇄" aria-pressed="false" class="q65-p"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-q"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"></path></svg></button>
+
+
+
+</div>
+</div>
+
+
+
+
+</div></div><div style="width:1159px;height:710px;flex:none;position:relative"><div class="q65-r">
+<main class="q65-s">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="q65-t">
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="q65-u">
+<section class="q65-v">
+
+
+
+
+
+<div class="q65-w"><div class="q65-x">항목 E</div><div class="q65-y"><div class="q65-z">0<span class="q65-10">건</span></div></div><div class="q65-11"><span class="q65-12">항목이 없습니다</span></div></div>
+
+
+</section>
+<section class="q65-v">
+
+
+
+
+
+<div class="q65-w"><div class="q65-x">항목 F</div><div class="q65-y"><div class="q65-13">0<span class="q65-14">건</span></div></div><div class="q65-11"><span class="q65-12">항목 G</span></div></div>
+
+
+</section>
+<section class="q65-v">
+
+
+
+
+
+<div class="q65-15"><div class="q65-x">항목 H</div><div class="q65-y"><div class="q65-16">0<span class="q65-14">건</span></div></div><div class="q65-17"><span class="q65-12"></span></div></div>
+
+
+</section>
+<section class="q65-v">
+
+
+
+
+
+<div class="q65-w"><div class="q65-x">항목 I</div><div class="q65-y"><div class="q65-18">0<span class="q65-14">%</span></div></div><div class="q65-11"><span class="q65-12">항목이 없습니다</span></div></div>
+
+
+</section>
+<section class="q65-19">
+
+
+
+
+
+<div class="q65-1a"><div class="q65-52"><span class="q65-53">항목 J</span><div class="q65-1w"><span class="q65-1e">건</span></div></div>
+
+
+<div role="group" aria-label="차트 모양" class="q65-54"><button type="button" aria-pressed="true" class="q65-55">항목 K</button><button type="button" aria-pressed="false" class="q65-1h">원</button></div>
+<button type="button" aria-expanded="false" class="q65-1i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-1j"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"></path></svg></button></div>
+
+
+
+
+
+
+
+
+<div class="q65-2u">아직 항목이 없습니다</div>
+
+
+
+
+
+
+</section>
+<section class="q65-19">
+
+
+
+
+
+<div class="q65-1a"><div class="q65-56"><span class="q65-57">항목 L</span><div class="q65-58"><span class="q65-1e">건</span></div></div>
+
+
+<div role="group" aria-label="차트 모양" class="q65-59"><button type="button" aria-pressed="true" class="q65-1y">원</button><button type="button" aria-pressed="false" class="q65-5a">항목 M</button></div>
+<button type="button" aria-expanded="false" class="q65-1i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="q65-1j"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"></path></svg></button></div>
+
+
+
+
+
+
+
+
+<div class="q65-2u">아직 항목이 없습니다</div>
+
+
+
+
+
+
+</section>
+<section class="q65-19">
+
+
+
+
+
+<div class="q65-1a"><div class="q65-2b"><span class="q65-2c">항목 N</span><div class="q65-2d"><span class="q65-5b">항목 O</span></div></div>
+
+
+<div role="group" aria-label="차트 모양" class="q65-2f"><button type="button" aria-pressed="true" class="q65-2g">목록</button><button type="button" aria-pressed="false" class="q65-1h">표</button></div>
+</div>
+
+
+
+
+
+
+
+
+<div class="q65-2u">항목이 없습니다</div>
+
+
+
+
+
+
+</section>
+<section class="q65-19">
+
+
+
+
+
+<div class="q65-1a"><div class="q65-2b"><span class="q65-2c">항목 P</span><div class="q65-2d"><span class="q65-5b">항목 Q</span></div></div>
+
+
+<div role="group" aria-label="차트 모양" class="q65-2f"><button type="button" aria-pressed="true" class="q65-2g">목록</button><button type="button" aria-pressed="false" class="q65-1h">표</button></div>
+</div>
+
+
+
+
+
+
+
+
+<div class="q65-2u">항목이 없습니다</div>
+
+
+
+
+
+
+</section></div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+</main>
+
+
+</div></div></div></div></div></div></section>
+<section data-tail="쓰는 곳" style="grid-column:1 / -1;width:100%;box-sizing:border-box;background:#FFFFFF;border:1px solid #EFEEEB;border-radius:16px;padding:24px 28px;display:flex;flex-direction:column;gap:12px;color:#1F1E1B"><div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:13px;font-weight:700;color:#2F4FA8">04</span><span style="font-size:17px;font-weight:700">쓰는 곳</span></div><div style="font-size:13px;line-height:1.8;color:#2E2D29"><b>부품 원본</b> · tools/menus/parts/dash-lib.js — 카드형 대시(dashView) · 카드 격자 · 보조창 · 빈 상태</div><div style="font-size:13px;line-height:1.8;color:#2E2D29"><b>쓰는 곳 연결</b> (tools/parts/sheet-parts.json · C-P65) · <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">parts/dash-lib.js</code></div><div style="font-size:13px;line-height:1.8;color:#2E2D29"><b>쓰는 화면</b> (node tools/rebuild.cjs --where) · 엔진 바탕 표 화면 전부(57개) — <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">bill</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">brhome</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">cert</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">color</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">cost</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">curr</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">dbm</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">enr</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">exam</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">grade</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">leave</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">legal</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">lesson</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">letter</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">makeup</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">menu</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">note</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">notice</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">notif</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">optlist</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">pay</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">perm</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">plan</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">report</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">room</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">schcal</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">schexam</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">season</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">shift</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">slog</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">staff</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">std-att</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">std-class</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">std-consult</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">std-fee</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">std-files</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">std-finsched</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">std-homecal</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">std-integ</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">std-lib</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">std-material</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">std-pgm</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">std-prog</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">std-routine</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">std-sched</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">std-school</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">std-sendcal</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">std-sends</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">std-textbook</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">std-todo</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">stusched</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">task</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">today</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">todo</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">tperf</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">trash</code> <code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#EFEEEB;padding:1px 5px;border-radius:4px">tt</code></div></section>
+<section data-tail="입력 값 규격" style="grid-column:1 / -1;width:100%;box-sizing:border-box;background:#FFFFFF;border:1px solid #EFEEEB;border-radius:16px;padding:24px 28px;display:flex;flex-direction:column;gap:12px;color:#1F1E1B"><div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:13px;font-weight:700;color:#2F4FA8">05</span><span style="font-size:17px;font-weight:700">입력 값 규격 — 대시 카드형 — 명세 dash</span></div><div style="font-size:13px;line-height:1.8;color:#2E2D29">이 장의 모양은 앱 DOM을 그대로 뜬 것(손그림 아님) — 그림을 정하는 입력은 메뉴 명세 SPEC()의 칸 + 보기 값 vw.</div><div style="border:1px solid #EFEEEB;border-radius:8px;overflow:hidden;background:#FFFFFF"><div style="display:flex;background:#EFEEEB;font-size:12px;font-weight:700;color:#2E2D29"><span style="width:190px;flex:none;padding:6px 10px">이름</span><span style="width:70px;flex:none;padding:6px 10px">형</span><span style="width:210px;flex:none;padding:6px 10px">예</span><span style="flex:1;padding:6px 10px">뜻</span></div><div style="display:flex;border-top:1px solid #EFEEEB;font-size:12px"><span style="width:190px;flex:none;padding:5px 10px;word-break:break-all;line-height:1.55;font-family:ui-monospace,Consolas,monospace;color:#2E2D29">dash</span><span style="width:70px;flex:none;padding:5px 10px;word-break:break-all;line-height:1.55;color:#6B6962">묶음</span><span style="width:210px;flex:none;padding:5px 10px;word-break:break-all;line-height:1.55;color:#6B6962">{ kpi, cards, grid, groups, periods }</span><span style="flex:1;padding:5px 10px;word-break:break-all;line-height:1.55;color:#6B6962">명세의 대시 선언(카드형). 새 형태 단형은 dash.cols — 별도 장</span></div><div style="display:flex;border-top:1px solid #EFEEEB;font-size:12px"><span style="width:190px;flex:none;padding:5px 10px;word-break:break-all;line-height:1.55;font-family:ui-monospace,Consolas,monospace;color:#2E2D29">dash.grid</span><span style="width:70px;flex:none;padding:5px 10px;word-break:break-all;line-height:1.55;color:#6B6962">묶음</span><span style="width:210px;flex:none;padding:5px 10px;word-break:break-all;line-height:1.55;color:#6B6962">{ cols: 4, gap, cardH }</span><span style="flex:1;padding:5px 10px;word-break:break-all;line-height:1.55;color:#6B6962">카드 격자. 한 줄 합이 4칸</span></div><div style="display:flex;border-top:1px solid #EFEEEB;font-size:12px"><span style="width:190px;flex:none;padding:5px 10px;word-break:break-all;line-height:1.55;font-family:ui-monospace,Consolas,monospace;color:#2E2D29">dash.cards</span><span style="width:70px;flex:none;padding:5px 10px;word-break:break-all;line-height:1.55;color:#6B6962">목록</span><span style="width:210px;flex:none;padding:5px 10px;word-break:break-all;line-height:1.55;color:#6B6962">[{ id, type, grp, span, h }]</span><span style="flex:1;padding:5px 10px;word-break:break-all;line-height:1.55;color:#6B6962">카드 목록. type = chart · list · num</span></div></div></section>
+</div>
+</div>
+</template><div id="out"></div><script>
+class DCLogic { constructor(p){ this.props = p || {}; this.state = {}; } setState(o, cb){ this.state = Object.assign({}, this.state, typeof o === 'function' ? o(this.state) : o); schedule(); if (cb) setTimeout(cb, 0); } }
+let C = null, comp = null, pend = false;
+let composing = false;
+document.addEventListener('compositionstart', () => { composing = true; }, true);
+document.addEventListener('compositionend', () => { composing = false; schedule(); }, true);
+function schedule(){ if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; if (composing) return; draw(); }); }
+function get(sc, p){ p=p.trim(); if(p==='false')return false; if(p==='true')return true; if(p==='null')return null; const parts=p.split('.'); let cur; const first=parts[0]; for(let i=sc.length-1;i>=0;i--){ if(sc[i]&&Object.prototype.hasOwnProperty.call(sc[i],first)){cur=sc[i][first];break;} } for(let i=1;i<parts.length&&cur!=null;i++)cur=cur[parts[i]]; return cur; }
+function sub(str, sc){ if(str.indexOf('{{')<0) return str; return str.replace(/\{\{([^}]*)\}\}/g,(a,p)=>{const x=get(sc,p);return x==null?'':String(x);}); }
+// light copy (vnode) first; real elements only where something changed
+function expand(node, sc, out){
+  if(node.nodeType===3){ out.push({t:3, src:node, x:sub(node.nodeValue,sc)}); return; }
+  if(node.nodeType!==1) return;
+  const tag=node.__tag||(node.__tag=node.tagName.toLowerCase());
+  if(tag==='sc-if'){ const x=get(sc,(node.getAttribute('value')||'').replace(/[{}]/g,'')); if(x) for(const ch of node.childNodes) expand(ch,sc,out); return; }
+  if(tag==='sc-for'){ const list=get(sc,(node.getAttribute('list')||'').replace(/[{}]/g,''))||[]; const as=node.getAttribute('as'); for(const it of list){ const n={}; n[as]=it; for(const ch of node.childNodes) expand(ch,sc.concat([n]),out); } return; }
+  const v={t:1, src:node, tag, svg:node.namespaceURI==='http://www.w3.org/2000/svg', a:{}, h:null, k:[]};
+  for(const a of node.attributes){
+    if(a.name.indexOf('hint-')===0) continue;
+    if(a.name.charCodeAt(0)===111 && a.name.charCodeAt(1)===110){ const fn=get(sc,a.value.replace(/[{}]/g,'')); if(typeof fn==='function') (v.h||(v.h={}))[a.name.slice(2).toLowerCase()]=fn; continue; }
+    const val=sub(a.value,sc);
+    if(a.name==='checked'||a.name==='disabled'||a.name==='selected'){ if(val==='false'||val==='') continue; }
+    v.a[a.name]=val;
+  }
+  if('data-rk' in v.a) v.key=v.a['data-rk'];
+  for(const ch of node.childNodes) expand(ch,sc,v.k);
+  out.push(v);
+}
+function listen(el, ev){ if(!el.__ev) el.__ev={}; if(el.__ev[ev]) return; el.__ev[ev]=1; el.addEventListener(ev, function(e){ const f=el.__h&&el.__h[ev]; if(f) f(e); }); }
+function create(v){
+  if(v.t===3){ const n=document.createTextNode(v.x); n.__src=v.src; return n; }
+  const e=v.svg?document.createElementNS('http://www.w3.org/2000/svg', v.tag):document.createElement(v.tag);
+  for(const n in v.a){ try{ e.setAttribute(n, v.a[n]); }catch(x){} }
+  e.__a=v.a; e.__h=v.h; e.__key=v.key; if(v.h) for(const ev in v.h) listen(e,ev);
+  for(const k of v.k) e.appendChild(create(k));
+  setVal(e, v); e.__src=v.src; return e;
+}
+function textOf(v){ let s=''; for(const k of v.k) if(k.t===3) s+=k.x; return s; }
+function setVal(o, v){
+  const t=v.tag;
+  if(t==='textarea'){ const x=('value' in v.a)?v.a.value:textOf(v); if(o.value!==x) o.value=x; }
+  else if(t==='select'){ let x=null; if('value' in v.a) x=v.a.value; else { for(const k of v.k) if(k.t===1&&('selected' in k.a)){ x=('value' in k.a)?k.a.value:textOf(k); break; } } if(x!=null&&o.value!==x) o.value=x; }
+  else if(t==='input'){ if('value' in v.a&&o.value!==v.a.value) o.value=v.a.value; const c=('checked' in v.a); if(o.checked!==c) o.checked=c; }
+}
+// match children by template origin (src): a node shown/hidden by sc-if no longer shifts its siblings
+// data-rk="<key>" on list rows: also match by key, so a sliding list (scrolling a big table) keeps each row's element
+function morphKids(o, vk){ let j=0;
+  for(const v of vk){ const oc=o.childNodes; let k=j;
+    while(k<oc.length && (oc[k].__src!==v.src || oc[k].__key!==v.key)) k++;
+    if(k>=oc.length){ o.insertBefore(create(v), oc[j]||null); j++; continue; }
+    while(k>j){ o.removeChild(oc[j]); k--; }
+    const a=oc[j]; j++;
+    if(v.t===3){ if(a.nodeValue!==v.x) a.nodeValue=v.x; }
+    else morphEl(a,v); }
+  while(o.childNodes.length>j) o.removeChild(o.lastChild); }
+// attributes are compared with what the template set last time, so direct style/class changes made by code (fade, hover marks) survive
+function morphEl(o, v){
+  const pa=o.__a||{};
+  for(const n in pa) if(!(n in v.a)) o.removeAttribute(n);
+  for(const n in v.a) if(pa[n]!==v.a[n]){ try{ o.setAttribute(n, v.a[n]); }catch(x){} }
+  o.__a=v.a; o.__h=v.h; if(v.h) for(const ev in v.h) listen(o,ev);
+  morphKids(o, v.k); setVal(o, v);
+}
+function pathOf(el, root){ const p=[]; while(el && el!==root){ const par=el.parentNode; if(!par) return null; p.unshift([].indexOf.call(par.childNodes, el)); el=par; } return el===root ? p : null; }
+function byPath(root, p){ let el=root; for(const i of p){ if(!el||!el.childNodes[i]) return null; el=el.childNodes[i]; } return el; }
+function draw(){
+  const holder=document.getElementById('out');
+  const ae=document.activeElement, ap=ae&&ae!==document.body?pathOf(ae,holder):null; let sel=null; try{ if(ap&&ae.selectionStart!=null) sel=[ae.selectionStart,ae.selectionEnd]; }catch(e){}
+  const scr=[]; holder.querySelectorAll('*').forEach(n=>{ if(n.scrollTop||n.scrollLeft){ const p=pathOf(n,holder); if(p) scr.push([p,n.scrollTop,n.scrollLeft,n]); } });
+  const v=comp.renderVals(); const vk=[];
+  const root=document.getElementById('tpl'); for(const ch of root.content.childNodes) expand(ch,[v],vk);
+  morphKids(holder, vk);
+  for(const [p,t,l,was] of scr){ if(was.isConnected) continue; const n=byPath(holder,p); if(n){ n.scrollTop=t; n.scrollLeft=l; } }
+  if(ap && !ae.isConnected){ const n=byPath(holder,ap); if(n&&n.focus){ n.focus(); if(sel&&n.setSelectionRange) try{ n.setSelectionRange(sel[0],sel[1]); }catch(e){} } }
+}
+
+C = (function(){ 
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+; return Component; })();
+comp = new C({}); if (comp.componentDidMount) setTimeout(()=>comp.componentDidMount(),0); draw();
+</script></body></html>
