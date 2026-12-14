@@ -1,0 +1,7 @@
+// node gen-p61.cjs <out> [높이] — C-P61 보기 · 매트릭스 (2-2-25 · 대표 261214 "화면은 딱 보기까지만")
+// 그림 = tools/parts/p58/p58-matrix-*.html(엔진이 그린 DOM · tools/parts/p58-capture.cjs로 뜸) — 공용 틀 p58-view-lib.cjs
+const { sheet } = require("./p58-view-lib.cjs");
+const def = {"key": "matrix", "no": "C-P61", "name": "보기 · 매트릭스", "head": "매트릭스 — 타이틀 줄 + 기간 머리 · 보조창 열림/닫힘 · 빈 상태 · 끝남 접힘", "sub": "보기 9종 중 6(매트릭스 · table-matrix, 기간 = 주). 줄 × 회차 교차표를 엔진이 그린 그대로 — 예시 데이터(이름 A · 1회 …).", "where": "보기 방식 [표 › 교차표] + 명세 matrix { row, cols, val, get, set } — tools/menus/parts/chartfeed-lib.js mxView · core 05-js gridCells.", "rule": "기간 머리가 '주' 단위 — <code>period: { col, unit:'week', units:{ 탭: 'week' } }</code>(‹ 2026년 12월 3주 (12.14~12.20) ›). 칸마다 상태(O · X)를 바로 입력, 머리 · 줄 끝 [모두 O] 일괄.", "base": ["열 머리 = 회차(1회 ~ 4회) + 열 일괄 [모두 O] · 줄 머리 = 이름 + 줄 일괄 · 칸 = 상태 칸(O 초록 · X 빨강 · 빈 칸 ·).", "상태 이름 · 기호 · 색은 명세 matrix.states — 예시 값."], "emptyRule": "줄이 0개면 열 머리는 남고 '표시할 줄이 없습니다' 점선 줄.", "noAside": "엔진의 교차표(matrix) 줄 머리 · 칸을 눌러도 보조창이 열리지 않음 — 칸 입력만 함. 줄 하나를 눌러 상세를 보는 길이 없음.", "keys": [["보조창 열림 — 줄 머리를 눌러 그 줄 보조창", "기획 2-2 ①~⑦ 어디에도 없음(새 키 제안)", "matrix.open: true  (줄 머리 → aside 열기)", "02"], ["끝남 접힘 — 끝난 줄 n개를 한 줄로 접어 둠", 1, "period.done:'fold'", "04"]], "height": 4600};
+const { out, css } = sheet(def);
+require("fs").writeFileSync(process.argv[2], out.replace(/("\$preview":\{"width":1440,"height":)\d+/, "$1" + (+process.argv[3] || def.height)));
+console.log("ok", css, "classes", Math.round(out.length / 1024) + "KB");
