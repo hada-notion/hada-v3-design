@@ -15,7 +15,7 @@ const SC = 0.5, frameBox = (html, w, h) => `<div style="width:${Math.round(w * S
 const regions = [...FULL.matchAll(/<!-- ▼틀:(\S+) 원본/g)].map((m) => m[1]);
 const slots = [...FULL.matchAll(/<!-- ○자리:(\S+) — ([^>]*?) ?-->/g)].map((m) => [m[1], m[2]]);
 const parts = [...FULL.matchAll(/data-part="([^"]+)"/g)].map((m) => m[1]);
-const area = { 위: "왼쪽 위 학원 칸 · 상단 바(이동 경로 · 검색) · 사이드 메뉴(메인 메뉴 · 서브 메뉴) · 프로필 단추 · 프로필 메뉴", 타이틀: "화면 머리(제목 · 개수 · 보조 글 · (?) 도움말) — 탭 · 도구 줄은 화면이 채움", 본문: "본문 + 보조창(오른쪽) — 안은 화면이 채움", 채팅: "오른쪽 채팅(펼침 340 · 접힘 64) · 관 메뉴 줄" };
+const area = { 위: "왼쪽 위 학원 칸 · 상단 바(이동 경로) · 사이드 메뉴(메인 메뉴 · 서브 메뉴) · 프로필 단추 · 프로필 메뉴", 타이틀: "화면 머리(제목 · 개수 · 보조 글 · (?) 도움말) — 탭 · 도구 줄은 화면이 채움", 본문: "본문 + 보조창(오른쪽) — 안은 화면이 채움", 채팅: "오른쪽 아래 채팅 단추(안 읽은 점) → 눌러 열리는 떠 있는 채팅 창(폭 360 · 보조창이 열리면 그만큼 비켜남 · 767 이하 숨김) · 관 메뉴 줄" };
 // 화면이 틀에 주는 값 v.page — frPage(v) 글에서 읽음
 const fp = FULL.match(/frPage\(v\) \{[\s\S]*?\n  frameApply/); if (!fp) throw new Error("Full.dc.html frPage(v)를 못 찾음");
 const keys = [...new Set([...fp[0].matchAll(/\b(?:p|a|c)\.(\w+)/g)].map((m) => m[0]))];
