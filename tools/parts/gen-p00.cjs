@@ -1,4 +1,4 @@
-// node gen-p00.cjs <out> [높이] — C-P00 기본 값 · 색 · 글자 · 간격
+// node gen-p00.cjs <out> [높이] — C-P00 기본 값 · 색 · 글자꼴 · 간격 역할 · 모서리 역할 · 판위 색 · 사진 그늘
 // 그림 = 실제 값 원본 tools/parts/values/values.json(색 · 강조 · 글자 · 굵기 · 간격 · 모서리) + 엔진 옵션 색 OPTPAL0 · 상태 뜻 STONE(val-lib)을 읽어 그림 — 값이 바뀌면 생성기를 다시 돌리면 따라옴.
 // 값 표에 없는 것(그림자 · 화면 폭 기준 · 지키는 규칙)은 '앱에 아직 없음'으로 두고 옛 손그림 시트(project/Main.dc.html, 이전 탭 '12-13 실제 부품 전')의 글 그대로 읽어 옴.
 const L = require("./gen-a-lib.cjs"), { VAL, C, esc, INK, SUB, LINE, WHITE, WELL, ACC, section, specCard, page, tbl, oldPiece } = L;
@@ -7,13 +7,32 @@ const sw = (hex, name, sub) => `<div style="width:112px;display:flex;flex-direct
 const main = Object.keys(VAL.색).filter((k) => !/\./.test(k)), dotted = Object.keys(VAL.색).filter((k) => /\./.test(k));
 const fam = ["회색", "파랑", "빨강", "주황", "초록", "청록", "보라"];
 const colors = fam.map((f) => `<div style="display:flex;gap:10px;flex-wrap:wrap;width:100%">${main.filter((k) => k.startsWith(f + "-")).map((k) => sw(VAL.색[k], k)).join("")}</div>`).join("");
-const acc = Object.entries(VAL.강조).filter(([k]) => k[0] !== "_").map(([k, v]) => sw(v, "강조 · " + k, "--강조" + (k === "강조" ? "" : "-" + k))).join("");
+const acc = Object.entries(VAL.강조).filter(([k, v]) => k[0] !== "_" && typeof v === "string").map(([k, v]) => sw(v, "강조 · " + k, "--강조" + (k === "강조" ? "" : "-" + k))).join("");
 const stone = Object.entries(ST).map(([k, t]) => `<div style="width:150px;display:flex;flex-direction:column;gap:6px"><span style="display:inline-flex;align-items:center;gap:7px"><span style="width:8px;height:8px;border-radius:2px;background:${t[5]}"></span><span style="font-size:14px;color:${INK}">${k}</span></span><span style="font-size:11px;color:${SUB}">점 ${t[5]} · 글 ${t[3]}</span></div>`).join("");
 const opts = P.map((p) => `<div style="width:112px;display:flex;flex-direction:column;gap:5px"><span style="display:inline-flex;align-items:center;box-sizing:border-box;height:24px;padding:0 8px;border-radius:4px;font-size:12px;font-weight:500;background:${p[2]};color:${p[3]};align-self:flex-start">${esc(p[4])}</span><span style="font-size:11px;color:${SUB}">${p[2]} / ${p[3]}</span></div>`).join("");
-const type = Object.entries(VAL.글자).filter(([k]) => k[0] !== "_").map(([k, v]) => `<div style="display:flex;align-items:baseline;gap:16px;width:100%"><span style="width:70px;flex:none;font-size:12px;color:${SUB}">${k}</span><span style="font-size:${v}px;color:${INK};white-space:nowrap">수요일 오후 4시 중등 수학 수업</span></div>`).join("");
-const wt = Object.entries(VAL.굵기).filter(([k]) => k[0] !== "_").map(([k, v]) => `<div style="width:120px;font-size:15px;font-weight:${v};color:${INK}">가나다 Abc<div style="font-size:11px;font-weight:400;color:${SUB}">${k}</div></div>`).join("");
-const sp = Object.entries(VAL.간격).filter(([k]) => k[0] !== "_").map(([k, v]) => `<div style="display:flex;align-items:center;gap:10px;width:260px;font-size:12px"><span style="width:56px;color:${SUB}">${k}</span><span style="height:12px;border-radius:2px;background:${ACC};width:${v * 4}px"></span><span style="color:${SUB}">${v}px</span></div>`).join("");
-const rd = Object.entries(VAL.모서리).filter(([k]) => k[0] !== "_").map(([k, v]) => `<div style="width:84px;display:flex;flex-direction:column;gap:6px;font-size:11px;color:${SUB}"><div style="height:48px;border:2px solid ${C("회색-3")};border-radius:${v}px;background:${WELL}"></div>${k}</div>`).join("");
+const type = Object.entries(VAL.글자꼴 || {}).filter(([k]) => k[0] !== "_").map(([k, v]) => `<div style="display:flex;align-items:baseline;gap:16px;width:100%"><span style="width:130px;flex:none;font-size:12px;font-weight:600;color:${INK}">${k.replace(/^글자꼴-/, "")}</span><span style="width:90px;flex:none;font-size:12px;color:${SUB}">${v.크기} · ${v.굵기}</span><span style="flex:1;font-size:${v.크기}px;font-weight:${v.굵기};color:${INK};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">수요일 오후 4시 중등 수학 수업</span><span style="width:200px;flex:none;font-size:12px;color:${SUB}">${v["쓰는 곳"] || ""}</span></div>`).join("");
+// ── 역할 이름(대표 261214): 옛 숫자 이름(글자-N · 간격-N · 모서리-N)은 페이지에 안 보임 — 역할 이름만. 값 꼴은 수 · { 값|px, '쓰는 곳' } 어느 쪽이든 읽음.
+const own = (o) => Object.entries(o || {}).filter(([k]) => k[0] !== "_");
+const OLDNUM = /^(글자|간격|모서리|굵기)-\d+$/;
+const NAMEV = {}; for (const g of ["색", "투명", "글꼴", "간격", "모서리", "그늘"]) for (const [k, v] of own(VAL[g])) if (typeof v !== "object") NAMEV[k] = String(v);
+const deref = (v, n = 0) => { const s = String(v).replace(/⟦값:([^⟧|]+)(?:\|[^⟧]*)?⟧/g, (m, k) => NAMEV[k] ?? m); return n < 4 && NAMEV[s] !== undefined && NAMEV[s] !== s ? deref(NAMEV[s], n + 1) : s; };
+const valOf = (v) => (v && typeof v === "object" ? v.값 ?? v.px ?? v.크기 ?? v.value : v);
+const useOf = (grp, k, v) => (v && typeof v === "object" && (v["쓰는 곳"] || v.쓰는곳 || v.설명)) || ((VAL[grp] || {})["_쓰는 곳"] || (VAL[grp] || {})._쓰는곳 || {})[k] || "";
+const groupsOf = (g) => Object.keys(VAL).filter((k) => k === g || (k.startsWith(g) && !/^(글자꼴|글꼴)$/.test(k) && k !== "글자"));   /* 간격 · 간격역할 … 같은 머리 묶음 모두 */
+const roles = (g) => { const out = [], seen = new Set(); for (const grp of groupsOf(g)) { const listed = (VAL[grp] || {})["_쓰는 곳"]; for (const [k, v] of own(VAL[grp])) if (!OLDNUM.test(k) && (!listed || k in listed) && !seen.has(k) && valOf(v) !== undefined) { seen.add(k); out.push({ k, v: Number(deref(valOf(v))), use: useOf(grp, k, v) }); } } return out; };
+const findNames = (re) => { const out = [], seen = new Set(); for (const [grp, o] of Object.entries(VAL)) if (o && typeof o === "object" && !Array.isArray(o)) for (const [k, v] of own(o)) if (re.test(k) && !seen.has(k)) { seen.add(k); out.push({ k, grp, v: deref(valOf(v)), use: useOf(grp, k, v) }); } return out; };
+const roleRow = (r, pic) => `<div style="display:flex;align-items:center;gap:16px;width:100%;min-height:40px"><span style="width:130px;flex:none;font-size:13px;font-weight:600;color:${INK}">${esc(r.k)}</span><span style="width:150px;flex:none;font-size:12px;color:${SUB};word-break:break-all">${esc(r.shown ?? r.v + "px")}</span><span style="width:220px;flex:none;display:flex;align-items:center">${pic}</span><span style="flex:1;font-size:12px;color:${SUB}">${esc(r.use || "")}</span></div>`;
+const none = (what) => `<div style="font-size:13px;color:${SUB}">값 파일에 ${what} 이름이 아직 없음 — 들어오면 생성기를 다시 돌릴 때 여기 그려짐.</div>`;
+const blk = (bg) => `<span style="width:28px;height:28px;flex:none;border-radius:4px;background:${bg}"></span>`;
+const spR = roles("간격"), rdR = roles("모서리");
+const sp = spR.length ? spR.map((r) => roleRow(r, `<span style="display:inline-flex;align-items:center;gap:${Math.min(r.v, 64)}px;padding:${Math.min(r.v, 24)}px;border:1px dashed ${C("회색-4")};border-radius:6px">${blk(ACC)}${blk(C("파랑-4"))}</span>`)).join("") : none("간격 역할");
+const rd = rdR.length ? rdR.map((r) => roleRow({ ...r, shown: r.v >= 999 ? r.v + "px(끝까지 둥글게)" : r.v + "px" }, `<span style="width:96px;height:40px;border:2px solid ${C("회색-4")};border-radius:${r.v}px;background:${WELL}"></span>`)).join("") : none("모서리 역할");
+const onR = findNames(/^판위-/), shR = findNames(/^그늘-/);
+const DARK = C("파랑-7");   /* 파란 판(브랜드) — values.json 판위 _쓰는 곳 */
+const PHOTO = `linear-gradient(135deg, ${C("초록-5")} 0%, ${C("파랑-4")} 55%, ${C("주황-7")} 100%)`;
+const onPic = (r) => /글자/.test(r.k) ? `<span style="display:inline-flex;align-items:center;height:40px;padding:0 14px;border-radius:6px;background:${DARK};font-size:13px;color:${r.v}">판 위 보조 글자</span>` : `<span style="display:inline-flex;align-items:center;height:40px;padding:0 10px;border-radius:6px;background:${DARK}"><span style="display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:4px;background:${r.v};font-size:12px;color:#FFFFFF">상자</span></span>`;
+const shPic = (r) => `<span style="position:relative;display:inline-block;width:200px;height:96px;border-radius:8px;overflow:hidden;background:${PHOTO}"><span style="position:absolute;inset:0;background:${r.v}"></span><span style="position:absolute;left:12px;bottom:10px;font-size:14px;font-weight:700;color:#FFFFFF">사진 위 글자</span></span>`;
+const onBody = (onR.length ? onR.map((r) => roleRow({ ...r, shown: r.v }, onPic(r))).join("") : none("판위- 색")) + (shR.length ? shR.map((r) => roleRow({ ...r, shown: "그라데이션" }, shPic(r)) + `<div style="font-size:11px;color:${SUB};margin:-6px 0 0 146px;word-break:break-all">${esc(r.v)}</div>`).join("") : none("그늘- 부품"));
 const sh = oldPiece("Main.dc.html", '<div style="display:flex;gap:16px;margin-top:8px">', "</div>\n</div>\n<div").replace(/^/, '<div style="display:flex;gap:16px;margin-top:8px">') + "</div>";
 const wid = oldPiece("Main.dc.html", '<h2 style="margin:0;font-size:20px;font-weight:700">7. 화면 폭 기준</h2>', "</section>").replace(/<sc-for[\s\S]*?<\/sc-for>/, "");
 const WD = [["모바일", "~ 767", "사이드 메뉴는 아래 탭 · 펼침 메뉴, 보조창은 전체 화면 시트"], ["태블릿", "768 ~ 1199", "사이드 접힘(아이콘), 보조창은 본문 위에 덮음"], ["PC", "1200 ~", "사이드 펼침, 보조창은 오른쪽 서랍(본문 폭 유지)"]];
@@ -25,23 +44,25 @@ const secs = [
   section("02", "학원 스킨 묶음 — 강조 · 연한 바탕 · 누름 · 그 위 글자", acc, "CSS 변수 --강조 · --강조-연한바탕 · --강조-누름 · --강조-위글자(틀 머리 ▼값:강조). 학원 설정이 실행 때 덮음."),
   section("03", "상태 뜻 4색 — 진행 · 대기 · 문제 · 끝 (엔진 STONE)", stone, "valMake('dot', 글, 뜻)의 점 · 글 색 — 서버 고정 OPTPAL0, 학원이 옵션 색을 바꿔도 안 따라감."),
   section("04", "선택 옵션 색 10 (엔진 OPTPAL0)", opts, "옵션 칩 — 학년 · 영역 · 클래스 · 상태 공통 10색. 바탕 / 글자."),
-  section("05", "글자 · 굵기 (Noto Sans KR)", type + `<div style="display:flex;gap:16px;flex-wrap:wrap;width:100%">${wt}</div>`, "values.json 글자 · 굵기 — 화면은 이 크기 · 굵기 이름만."),
-  section("06", "간격 · 모서리", `<div style="display:flex;flex-direction:column;gap:8px;width:300px">${sp}</div><div style="display:flex;gap:10px;flex-wrap:wrap;width:620px;align-content:flex-start">${rd}</div>`, "values.json 간격(px) · 모서리(px)."),
-  section("07", "그림자 (카드 · 서랍 · 모달)", sh, "값 표에 그림자 이름이 아직 없음 — 옛 그림 그대로(앱 화면은 그림자를 화면마다 직접 씀).", "", true),
-  section("08", "화면 폭 기준", WD.map((w) => `<div style="width:340px;display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;font-size:13px"><b>${w[0]}</b><span style="color:${SUB}">${w[1]}</span></div><div style="font-size:12px;color:${SUB}">${w[2]}</div></div>`).join(""), "옛 시트 7번 글 그대로 — 폭 기준 값 표가 아직 없음(앱은 모바일 층 · 틀 규칙이 각자 가짐).", "", true),
-  section("09", "지키는 규칙", ruleHtml, "옛 시트 글 그대로(규칙 글 — 앱 화면 그림 아님).", "", true),
+  section("05", "글자꼴 — 크기 + 굵기 한 묶음 (글꼴 " + String((VAL.글꼴 || {})["글꼴-기본"] || "").split(",")[0] + ")", type, "values.json 글자꼴 — 화면은 글자꼴 이름 하나로 씀(크기 · 굵기가 함께 들어감). 크기는 짝수만. 없는 꼴이 필요하면 여기에 새 꼴을 만든다."),
+  section("06", "간격 역할 — 이름 · 값 · 쓰는 곳", sp, "values.json 간격 — 화면은 역할 이름만 씀. 옛 숫자 이름은 여기 안 보임."),
+  section("07", "모서리 역할 — 이름 · 값 · 쓰는 곳", rd, "values.json 모서리 — 화면은 역할 이름만 씀. 옛 숫자 이름은 여기 안 보임."),
+  section("08", "판 위 색 · 사진 그늘", onBody, "파란 판 · 사진 위에 얹는 글자 · 상자 색과 사진 위 그라데이션 그늘."),
+  section("09", "그림자 (카드 · 서랍 · 모달)", sh, "값 표에 그림자 이름이 아직 없음 — 옛 그림 그대로(앱 화면은 그림자를 화면마다 직접 씀).", "", true),
+  section("10", "화면 폭 기준", WD.map((w) => `<div style="width:340px;display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;font-size:13px"><b>${w[0]}</b><span style="color:${SUB}">${w[1]}</span></div><div style="font-size:12px;color:${SUB}">${w[2]}</div></div>`).join(""), "옛 시트 7번 글 그대로 — 폭 기준 값 표가 아직 없음(앱은 모바일 층 · 틀 규칙이 각자 가짐).", "", true),
+  section("11", "지키는 규칙", ruleHtml, "옛 시트 글 그대로(규칙 글 — 앱 화면 그림 아님).", "", true),
 ];
-const R = (k) => Object.keys(VAL[k]).filter((x) => x[0] !== "_").length;
 const spec = specCard("C-P00", "10", "11", "값 파일 tools/parts/values/values.json", [
   ["색", "{ 이름: '#RRGGBB' }", "'파랑-7': '" + C("파랑-7") + "'", "색 기둥 " + main.length + "개 + 별칭 " + dotted.length + "(이름에 점 = 합친 기둥). 원본은 값 이름표"],
   ["강조", "{ 이름: '#RRGGBB' }", "'강조': '" + VAL.강조.강조 + "'", "학원 스킨 묶음 넷(강조 · 연한바탕 · 누름 · 위글자) — CSS 변수로 실행 중 바뀜"],
-  ["글자", "{ 이름: 수 }", "'글자-14': 14", "글자 크기 px " + R("글자") + "개"],
-  ["굵기", "{ 이름: 수 }", "'굵기-700': 700", "글자 굵기 " + R("굵기") + "개"],
-  ["간격", "{ 이름: 수 }", "'간격-8': 8", "안 여백 · 사이 간격 px " + R("간격") + "개"],
-  ["모서리", "{ 이름: 수 }", "'모서리-8': 8", "둥글기 px " + R("모서리") + "개"],
+  ["글꼴", "{ 이름: '글꼴 목록' }", "'글꼴-기본'", "글꼴은 이름 하나 — " + esc(String((VAL.글꼴 || {})["글꼴-기본"] || "").split(",")[0])],
+  ["글자꼴", "{ 이름: { 크기, 굵기, 쓰는 곳 } }", "'글자꼴-본문'", "크기 + 굵기 한 묶음 " + own(VAL.글자꼴).length + "개(풀리면 font-size · font-weight)"],
+  ["간격", "{ 역할 이름: 수 }", spR[0] ? "'" + spR[0].k + "': " + spR[0].v : "—", "간격 역할 " + spR.length + "개(px)"],
+  ["모서리", "{ 역할 이름: 수 }", rdR[0] ? "'" + rdR[0].k + "': " + rdR[0].v : "—", "모서리 역할 " + rdR.length + "개(px)"],
+  ["판위 · 그늘", "{ 이름: 색 · 그라데이션 }", onR[0] ? "'" + onR[0].k + "'" : "—", "판 위 색 " + onR.length + "개 · 그늘 " + shR.length + "개"],
   ["별칭 · 버림", "{ 이름 → 이름 }", "'회색-1.2': '회색-1'", "합친 이름 · 버린 색 값이 가리키는 남은 기둥"],
   ["투명도묶음", "{ 꼴 → 꼴 }", "'#000000/0.08': '#000000/0.12'", "버린 투명도 꼴 → 가장 많이 쓴 꼴"],
 ], "값 원본은 values.json 하나 — 손으로 고침. 고친 뒤 node tools/rebuild.cjs. OPTPAL0(옵션 10색) · STONE(상태 4뜻)은 엔진 core/04-js · val-lib.js가 원본.");
 const H = parseInt(process.argv[3]) || 3000;
-require("fs").writeFileSync(process.argv[2], page({ title: "기본 값 (실제 값 파일)", head: "C-P00 · 기본 값 — 색 · 글자 · 간격 (값 파일에서 그림)", sub: "값 원본 tools/parts/values/values.json 과 엔진 옵션 색(OPTPAL0) · 상태 뜻(STONE)을 생성기(gen-p00.cjs)가 읽어 그린 장입니다. 손으로 그린 옛 판은 부품 보기 '이전' 탭.", body: secs.join("\n") + "\n" + spec, h: H }));
+require("fs").writeFileSync(process.argv[2], page({ title: "기본 값 (실제 값 파일)", head: "C-P00 · 기본 값 — 색 · 글자꼴 · 간격 · 모서리 (값 파일에서 그림)", sub: "값 원본 tools/parts/values/values.json 과 엔진 옵션 색(OPTPAL0) · 상태 뜻(STONE)을 생성기(gen-p00.cjs)가 읽어 그린 장입니다. 손으로 그린 옛 판은 부품 보기 '이전' 탭.", body: secs.join("\n") + "\n" + spec, h: H }));
 console.log("ok");

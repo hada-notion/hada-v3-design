@@ -395,7 +395,7 @@
   clSrvBtns(r, base) {
     const id = this.clSrvId(r); if (!id) return base;
     const can = this.clCanEnr(), why = '원장 · 실장만 합니다', tch = this.clSrvTchL(r), bk = this.clSrvBooks(r), S = this._srvStf || [], lib = (this._srvLib || []).filter((x) => bk.map((b) => b.lib).indexOf(x.v) < 0), L = [];
-    base.forEach((b) => { L.push(b.id === 'addstu' ? Object.assign({}, b, { off: '서버에 연결된 화면에서는 수업 › 수강학생의 + 추가에서 등록합니다', confirm: undefined }) : b); });
+    base.forEach((b) => { L.push(b.id === 'addstu' ? Object.assign({}, b, { off: can ? undefined : '수강등록은 ' + why, confirm: undefined, go: () => { if (window.hadaGo) window.hadaGo('enrstd', 6, 1, { enrGo: { t: Date.now(), add: 1, cls: r.name } }); } }) : b); });
     if (r.status === '종강') return L;
     L.push({ id: 'tchAdd', t: '담당 배정', tone: 'plain', off: !can ? '담당 배정은 ' + why : S.length ? undefined : '직원 목록을 읽지 못했습니다', confirm: this.clSrvAssignDecl(r) });
     L.push({ id: 'tchDel', t: '담당 해제', tone: 'plain', off: !can ? '담당 해제는 ' + why : tch.length ? undefined : '해제할 담당이 없습니다', confirm: this.clSrvUnassignDecl(r) });

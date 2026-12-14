@@ -1,4 +1,4 @@
-<div id="rd-scroll" style="flex:1;min-height:0;overflow:auto;margin:0 -28px;padding:⟦값:간격-8⟧px 28px 64px;display:flex;align-items:flex-start;gap:40px">
+<div id="rd-scroll" style="flex:1;min-height:0;overflow:auto;margin:0 -⟦값:여백-화면⟧px;padding:⟦값:간격-8⟧px ⟦값:여백-화면⟧px 64px;display:flex;align-items:flex-start;gap:40px">
 <nav aria-label="{{rdListLabel}}" style="position:sticky;top:0;width:196px;flex:none;display:{{rdListDisp}};flex-direction:column;gap:⟦값:간격-2⟧px">
 <sc-for list="{{rdList}}" as="m" hint-placeholder-count="6"><sc-if value="{{m.isHead}}" hint-placeholder-val="{{ false }}"><div style="padding:⟦값:간격-12⟧px ⟦값:간격-10⟧px ⟦값:간격-4⟧px;font-size:⟦값:글자-12⟧px;font-weight:⟦값:굵기-500⟧;color:⟦값:회색-6⟧">{{m.text}}</div></sc-if><sc-if value="{{m.isItem}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{m.pick}}" aria-current="{{m.cur}}" style="border:0;background:{{m.bg}};font-family:inherit;cursor:pointer;text-align:left;padding:⟦값:간격-7⟧px ⟦값:간격-10⟧px;border-radius:⟦값:모서리-8⟧px;font-size:⟦값:글자-13⟧px;color:⟦값:회색-8⟧;font-weight:{{m.weight}}">{{m.text}}</button></sc-if></sc-for>
 </nav>

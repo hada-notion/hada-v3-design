@@ -109,7 +109,7 @@ main [data-part="도넛 범례"] span{white-space:nowrap}
   const child = `<script>
 (function(){
 const ID=${JSON.stringify(id)}, SKEY='hada-v3-screen-'+${JSON.stringify(STORES[id] || id)}, VER=7, OWNER=${JSON.stringify(ownerFor(id))}; const SHARED=SKEY!=='hada-v3-screen-'+ID||/^base/.test(ID)||${JSON.stringify(require('./base-links.cjs').linked||[])}.indexOf(ID)>=0;   /* 기준정보 화면은 메뉴 자리를 저장하지 않음(자리는 선언 그대로, 자리 번호가 바뀌어도 옛 저장이 어긋나지 않게) */   /* 다른 화면과 저장을 같이 쓰는 기준정보 복사 화면: 메뉴 위치(rs·ss)는 읽지도 쓰지도 않음(그 화면의 것으로 덮이면 빈 화면) */
-const TRANS=${JSON.stringify(TRANS)}, SYNC=${JSON.stringify(SYNC)};
+const TRANS=${JSON.stringify(TRANS)}, SYNC=${JSON.stringify(SYNC)}, POS=['rs','ss','row','aside','pg'];   /* 마지막 자리(하위 메뉴 · 고른 줄 · 보조창 · 개별 페이지)는 기억하지 않음 — 메뉴는 늘 첫 모습으로(대표 261214). 보기 설정(열 · 필터 · 탭 등)만 남김 */
 const send=(m)=>{ try{ parent.postMessage(Object.assign({hada:1,from:ID},m),'*'); }catch(e){} };
 /* 주소 바로가기: 화면 첫 값(BASE)을 저장값을 덮기 전에 잡아 둠 — 주소에 없는 키는 이 값, 있는 키는 주소 값 */
 const LOC=${JSON.stringify(LOC)}, BASE=JSON.parse(JSON.stringify((()=>{ const o={}; LOC.forEach(k=>{ if(comp.state[k]!==undefined) o[k]=comp.state[k]; }); return o; })()));
@@ -171,7 +171,7 @@ if(sv&&sv.v===3&&sv.s){ const r0=sv.s.rs, s0=sv.s.ss; if(r0===5){ if(s0===0){ de
 if(sv&&sv.v===4&&sv.s){ const r1=sv.s.rs, s1=sv.s.ss; if(r1===11){ if(s1===8){ sv.s.rs=11; sv.s.ss=0; } else sv.s.rs=12; } delete sv.s.cfgT; sv.v=5; }   /* 메뉴 6판(261211): 메뉴얼 = 상위 메뉴 11(설정 › 메뉴얼 11,8 → 11,0) · 설정 = 12(11,x → 12,x) — 메뉴얼 먼저, 나머지 설정 */
 if(sv&&sv.v===5&&sv.s){ const r2=sv.s.rs; if(r2===11){ sv.s.rs=11; sv.s.ss=9; } else if(r2===12) sv.s.rs=11; delete sv.s.cfgT; sv.v=6; }   /* 메뉴 7판(261213): 메뉴얼 큰 메뉴 폐지 → 설정 맨 끝 칸(11,9)으로 · 설정 = 11(12,x → 11,x) — 메뉴얼(옛 11) 먼저 */
 if(sv&&sv.v===6&&sv.s){ const r3=sv.s.rs, s3=sv.s.ss; if(r3===11){ if(s3===9){ sv.s.rs=11; sv.s.ss=0; } else sv.s.rs=12; } delete sv.s.cfgT; sv.v=7; }   /* 메뉴 8판(261214): 메뉴얼 = 상위 메뉴 11(문서 9칸) · 설정 = 12 — 설정 › 메뉴얼(11,9) → 11,0 · 설정 11,x → 12,x */
-if(sv&&sv.v===VER&&sv.s){ TRANS.forEach(k=>delete sv.s[k]); if(typeof comp.oldFix==='function') sv.s=comp.oldFix(sv.s);   /* 옛 저장값(줄 · 칩 선택 · 필터 · 탭) → 새 값, 표 = val-lib OLDV */ if(SHARED){ delete sv.s.rs; delete sv.s.ss; } if(sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.filter(x=>String(x.name||'').trim()); if(ID==='letterstd'&&sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.map(x=>('c5' in x&&['안내','일정','행사'].indexOf(x.c1)>=0)?{nid:x.nid,name:x.name,status:x.status,c0:x.c0,c1:x.c2,c2:x.c3,c3:x.c4,c4:x.c5}:x); Object.assign(comp.state, sv.s); } }catch(e){}
+if(sv&&sv.v===VER&&sv.s){ TRANS.forEach(k=>delete sv.s[k]); POS.forEach(k=>delete sv.s[k]); if(typeof comp.oldFix==='function') sv.s=comp.oldFix(sv.s);   /* 옛 저장값(줄 · 칩 선택 · 필터 · 탭) → 새 값, 표 = val-lib OLDV */ if(SHARED){ delete sv.s.rs; delete sv.s.ss; } if(sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.filter(x=>String(x.name||'').trim()); if(ID==='letterstd'&&sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.map(x=>('c5' in x&&['안내','일정','행사'].indexOf(x.c1)>=0)?{nid:x.nid,name:x.name,status:x.status,c0:x.c0,c1:x.c2,c2:x.c3,c3:x.c4,c4:x.c5}:x); Object.assign(comp.state, sv.s); } }catch(e){}
 /* 등록 저장은 하나(대표 261208): 수강 저장 hada-v3-enr = 클래스 › 수강학생(enrstd)이 쓰고(메뉴 enr-extra.js enrFlush가 lx.bx 꼴로), 학생 표 · 출결 · 수강료가 읽음.
    껍데기는 다른 탭에서 바뀌면 읽는 화면을 다시 그리게만 함 — 수강학생 화면 lx를 이 저장으로 덮거나 쓰지 않음(꼴이 달라 줄이 사라짐, 261213 enr-id-fix에서 확인) */
 const EKEY='hada-v3-enr'; let curSt='', ownLx=null;
@@ -231,7 +231,7 @@ const navCnt=()=>{ const st=comp.state, k=st.rs+','+st.ss, nv=NAV[k]; if(!active
   else if(nv.miss){ const b=[...document.querySelectorAll('button')].find(x=>/놓친/.test(x.textContent)); if(b){ const m=b.textContent.match(/(\\d+)/); n=m?+m[1]:0; } }
   if(n==null||lastNav===k+'='+n) return; lastNav=k+'='+n; try{ const m=JSON.parse(localStorage.getItem('hada-v3-nav')||'{}')||{}; if(m[k]!==n){ m[k]=n; localStorage.setItem('hada-v3-nav', JSON.stringify(m)); } }catch(e){} };
 const oDraw=draw; draw=function(){ oDraw(); mark(); fitChat(); fitAll(); setTimeout(navCnt,0); if(chk){ const c=chk; chk=null; setTimeout(()=>runChk(c),30); } };
-let svT=null; const persist=()=>{ clearTimeout(svT); svT=setTimeout(()=>{ try{ const o={}; Object.keys(comp.state).forEach(k=>{ if(SHARED&&(k==='rs'||k==='ss')) return; if(!TRANS.includes(k)) o[k]=(k==='lx'&&curSt)?ownLx:comp.state[k]; }); localStorage.setItem(SKEY, JSON.stringify({v:VER,s:o})); }catch(e){} },300); };
+let svT=null; const persist=()=>{ clearTimeout(svT); svT=setTimeout(()=>{ try{ const o={}; Object.keys(comp.state).forEach(k=>{ if(POS.includes(k)) return; if(!TRANS.includes(k)) o[k]=(k==='lx'&&curSt)?ownLx:comp.state[k]; }); localStorage.setItem(SKEY, JSON.stringify({v:VER,s:o})); }catch(e){} },300); };
 /* 탭별 원본 저장 열쇠(대표 261212 기준정보): 탭 선언 store:'<화면 id>' = 그 탭에 있는 동안 lx(줄 추가·고침·삭제)를 그 화면의 저장(hada-v3-screen-<id>.s.lx)에서 읽고 거기에 씀. 이 화면 자기 저장에는 자기 lx(ownLx)만 남김 */
 const oSet=comp.setState.bind(comp); const kOf=(id)=>'hada-v3-screen-'+id;
 const stOf=()=>{ try{ const t=typeof comp.tabOf==='function'?comp.tabOf(comp.state.stab||0):null; return (t&&t.store)||''; }catch(e){ return ''; } };
@@ -282,6 +282,8 @@ draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
 </script>`;
   if (!html.includes("data-roletog")) console.warn("강사로 보기 스위치 없음(틀 Full.dc.html 사이드 아래 roleTogOn 자리):", id);   /* 스위치는 틀에 있음 — 앱은 roleTogOn 값만 켬(대표 261213 직접그린 23) */
   html = html.replace(/<head[^>]*>/, (m) => m + DATA_RESET + ZOOM_JS);
+  /* 첫 그림 한 번 덜기(261214 화면 속도): 엔진(live.cjs)이 만들자마자 그린 첫 그림은 곧바로 아래 앱 글이 저장 상태를 넣고 draw()로 다시 그려 버려짐 — 앱 화면에서만 엔진 끝 draw()를 뺌(화면 하나 약 0.2초 · 4배 느린 CPU) */
+  { const F = "comp = new C({}); if (comp.componentDidMount) setTimeout(()=>comp.componentDidMount(),0); draw();", n = html.split(F).length - 1; if (n !== 1) throw new Error(id + ": 엔진 첫 그림 줄을 못 찾음(" + n + ")"); html = html.replace(F, () => F.slice(0, -" draw();".length)); }
   html = html.replace("</head>", css + "</head>").replace(/<\/body>\s*<\/html>\s*$/, () => ROLE_JS + child + MOTION_REST + "</body></html>");
   html = html.replace(/<title>[^<]*<\/title>/, "<title>하다 학원관리 v3 · " + id + "</title>");
   // 공용 편집기를 쓰는 화면(<hada-doc> — 학생 보조창 기록 탭 등)은 부품 글을 머리에 넣음(261209 대표 "진행시켜" — 기록 탭에 편집기)
@@ -311,6 +313,12 @@ const PROF = (() => {
   const cut = (a, b) => { const i = F.indexOf(a), j = F.indexOf(b); if (i < 0 || j < i) throw new Error("틀 프로필 표지(" + a + ")를 못 찾음 — Full.dc.html 의 prof-btn · prof-menu 표지를 지키세요"); return F.slice(i, j).replace(/^<!--[\s\S]*?-->/, "").replace(/\n/g, ""); };
   const must = (s, a, b) => { if (!a.test(s)) throw new Error("틀 프로필에서 못 찾음: " + a); return s.replace(a, b); };
   let btn = must(cut("<!-- prof-btn", "<!-- /prof-btn -->"), /onClick="\{\{toggleProf\}\}"/, 'data-g="prof"');
+  /* 입구 쪽에서만 값 이름표로 바꿔 끼움(대표 261214 — 틀 원본 Full.dc.html은 그대로): 단추 간격 · 여백 · 모서리, 머리글자 동그라미 · 글자꼴 · 흰 글자, 이름 글자꼴 · 색. 높이 44 · 동그라미 32는 그대로 */
+  const HV0 = (n) => { const c = require("./parts/values/values.json").색[n]; if (!c) throw new Error("값 파일에 없는 색 " + n); return c; };
+  btn = must(btn, /gap:8px;padding:0 6px;border:0;border-radius:8px;/, "gap:⟦값:간격-기본⟧px;padding:0 ⟦값:간격-기본⟧px;border:0;border-radius:⟦값:모서리-기본⟧px;");
+  btn = must(btn, /(<span style="width:32px;height:32px;border-radius:)[^;]*px;/, "$1⟦값:모서리-둥근⟧px;");
+  btn = must(btn, /color:#FFFFFF;(display:flex;align-items:center;justify-content:center;)font-size:13px;font-weight:700/, "color:" + HV0("회색-1") + ";$1⟦값:글자꼴-세부설명-강조⟧");
+  btn = must(btn, /<span style="font-size:13px;font-weight:500;white-space:nowrap">/, '<span style="⟦값:글자꼴-본문-강조⟧;color:' + HV0("회색-9") + ';white-space:nowrap">');
   let menu = cut("<!-- prof-menu", "<!-- /prof-menu -->");
   menu = must(menu, /onClick="\{\{closeProf\}\}"/, 'data-g="profx"');
   menu = must(menu, /<sc-if value="\{\{roleTogOn\}\}"[\s\S]*?<\/sc-if>/, "");
@@ -338,148 +346,148 @@ const css = `<style id="app-gate-css">
 html,body{height:100%;margin:0;overflow:hidden}
 #out{position:fixed;inset:0}
 #out iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:${HV("회색-1")}}
-#out iframe.pre{display:block;visibility:hidden}
 #out iframe.on{display:block;visibility:visible}
-#gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:${HV("회색-1.2")};color:${HV("회색-9")};font-family:'Noto Sans KR',system-ui,sans-serif;overflow:auto}
+#gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:${HV("회색-1.2")};color:${HV("회색-9")};font-family:⟦값:글꼴-기본⟧;overflow:auto}
 #gate[hidden]{display:none}
 #gate:focus{outline:none}
-.g-tag{position:absolute;left:32px;top:28px;padding:3px 10px;border-radius:999px;background:${HV("회색-2")};font-size:12px;font-weight:500;color:${HV("회색-8")}}
+.g-tag{position:absolute;left:32px;top:28px;padding:⟦값:간격-붙임⟧px ⟦값:간격-칸여백⟧px;border-radius:⟦값:모서리-둥근⟧px;background:${HV("회색-2")};⟦값:글자꼴-세부설명-강조⟧;color:${HV("회색-8")}}
 .g-split{position:absolute;inset:0;display:flex}
-.g-hero{position:relative;overflow:hidden;flex:0 0 50%;box-sizing:border-box;padding:56px 72px;display:flex;flex-direction:column;justify-content:space-between;background:${HV("브랜드")};color:${HV("회색-1")}}
+.g-hero{position:relative;overflow:hidden;flex:0 0 50%;box-sizing:border-box;padding:56px 72px /*직접 그림(대표 허락)*/;display:flex;flex-direction:column;justify-content:space-between;background:${HV("브랜드")};color:${HV("회색-1")}}
 .g-ph{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity .7s ease}
 .g-ph.on{opacity:1}
-.g-phbtn{position:absolute;top:56px;right:72px;z-index:2;display:flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid rgba(255,255,255,0.4);border-radius:8px;background:rgba(16,28,70,0.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:${HV("회색-1")};font:inherit;font-size:13px;font-weight:500;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,0.4)}
-.g-phbtn:hover{background:rgba(16,28,70,0.7)}
+.g-phbtn{position:absolute;top:56px;right:72px;z-index:2;display:flex;align-items:center;gap:⟦값:간격-기본⟧px;padding:⟦값:간격-기본⟧px ⟦값:간격-칸여백⟧px;border:1px solid rgba(255,255,255,0.4) /*직접 그림(대표 허락)*/;border-radius:⟦값:모서리-기본⟧px;background:rgba(16,28,70,0.45) /*직접 그림(대표 허락)*/;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:${HV("회색-1")};font:inherit;⟦값:글자꼴-본문-강조⟧;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,0.4)}
+.g-phbtn:hover{background:rgba(16,28,70,0.7) /*직접 그림(대표 허락)*/}
 .g-phbtn:focus-visible{outline:2px solid ${HV("회색-1")};outline-offset:2px}
 .g-phbtn{opacity:0;pointer-events:none;transition:opacity .15s}.g-hero:hover .g-phbtn,.g-phbtn:focus-visible{opacity:1;pointer-events:auto}   /* 사진 변경 = 원장·실장만(부품이 역할 보고 넣음), 사진 위에 마우스 · 키보드 포커스일 때만(대표 261213) */
 @media (prefers-reduced-motion:reduce){.g-phbtn{transition:none}}
-.g-hero.g-photo .g-hi,.g-hero.g-photo .g-h1,.g-hero.g-photo .g-foot,.g-hero.g-photo .g-stat{text-shadow:0 1px 3px rgba(0,0,0,0.35)}
-.g-hero.g-photo .g-logo svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,0.35))}
+.g-hero.g-photo .g-hi,.g-hero.g-photo .g-h1,.g-hero.g-photo .g-foot,.g-hero.g-photo .g-stat{text-shadow:0 1px 3px rgba(0,0,0,0.35) /*직접 그림(대표 허락)*/}
+.g-hero.g-photo .g-logo svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,0.35)) /*직접 그림(대표 허락)*/}
 ${TOAST_CSS}
-.g-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,28,70,0.9) 0%,rgba(20,34,84,0.6) 30%,rgba(24,40,96,0.12) 55%,rgba(24,40,96,0) 100%)}
+.g-shade{position:absolute;inset:0;background:⟦값:그늘-사진⟧}
 .g-hero.g-photo::after{display:none}
 .g-hero.g-photo>*:not(.g-ph):not(.g-shade):not(.g-phbtn){position:relative}
-.g-bot{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.g-cap{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:500;color:${HV("회색-1")};text-shadow:0 1px 2px rgba(0,0,0,0.6),0 0 8px rgba(0,0,0,0.45)}
-.g-dots{display:flex;gap:6px}
-.g-dots i{width:6px;height:6px;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,0.45);background:rgba(255,255,255,0.45);transition:width .3s,background .3s}
+.g-bot{display:flex;align-items:center;justify-content:space-between;gap:⟦값:간격-묶음⟧px}
+.g-cap{display:flex;align-items:center;gap:⟦값:간격-칸여백⟧px;⟦값:글자꼴-세부설명-강조⟧;color:${HV("회색-1")};text-shadow:0 1px 2px rgba(0,0,0,0.6),0 0 8px rgba(0,0,0,0.45) /*직접 그림(대표 허락)*/}
+.g-dots{display:flex;gap:⟦값:간격-기본⟧px}
+.g-dots i{width:6px;height:6px;border-radius:⟦값:모서리-작은⟧px;box-shadow:0 1px 3px rgba(0,0,0,0.45) /*직접 그림(대표 허락)*/;background:rgba(255,255,255,0.45);transition:width .3s,background .3s}
 .g-dots i.on{width:18px;background:${HV("회색-1")}}
 @media (prefers-reduced-motion:reduce){.g-ph,.g-dots i{transition:none}}
-.g-hero::after{content:"";position:absolute;right:-180px;bottom:-180px;width:520px;height:520px;border-radius:50%;border:72px solid rgba(255,255,255,0.06);pointer-events:none}
+.g-hero::after{content:"";position:absolute;right:-180px;bottom:-180px;width:520px;height:520px;border-radius:⟦값:모서리-둥근⟧px;border:72px solid rgba(255,255,255,0.06) /*직접 그림(대표 허락)*/;pointer-events:none}
 .g-logo svg{width:120px;height:auto;display:block}
-.g-pitch{display:flex;flex-direction:column;gap:16px;max-width:460px}
-.g-h1{font-size:40px;font-weight:700;line-height:1.3;letter-spacing:-0.01em}
-.g-sub{font-size:16px;line-height:1.6;color:rgba(255,255,255,0.8)}
-.g-feat{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-direction:column;gap:20px}
-.g-feat li{display:flex;align-items:center;gap:14px}
-.g-feat li>span:last-child{display:flex;flex-direction:column;gap:2px}
-.g-feat b{font-size:15px;font-weight:700}
-.g-feat b+span{font-size:13px;color:rgba(255,255,255,0.75)}
-.g-fi{width:40px;height:40px;flex:none;border-radius:10px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center}
-.g-foot{font-size:12px;color:rgba(255,255,255,0.75)}
+.g-pitch{display:flex;flex-direction:column;gap:⟦값:간격-묶음⟧px;max-width:460px}
+.g-h1{⟦값:글자꼴-표지⟧;line-height:1.3;letter-spacing:-0.01em}
+.g-sub{⟦값:글자꼴-안내글⟧;line-height:1.6;color:⟦값:판위-보조글자⟧}
+.g-feat{list-style:none;margin:⟦값:간격-틀⟧px 0 0;padding:0;display:flex;flex-direction:column;gap:⟦값:간격-틀⟧px}
+.g-feat li{display:flex;align-items:center;gap:⟦값:간격-묶음⟧px}
+.g-feat li>span:last-child{display:flex;flex-direction:column;gap:⟦값:간격-붙임⟧px}
+.g-feat b{⟦값:글자꼴-소제목⟧}
+.g-feat b+span{⟦값:글자꼴-본문⟧;color:⟦값:판위-보조글자⟧}
+.g-fi{width:40px;height:40px;flex:none;border-radius:⟦값:모서리-큰⟧px;background:⟦값:판위-상자바탕⟧;display:flex;align-items:center;justify-content:center}
+.g-foot{⟦값:글자꼴-세부설명⟧;color:⟦값:판위-보조글자⟧}
 .g-side{position:relative;flex:1;display:flex;align-items:center;justify-content:center;overflow:auto}
 .g-rlogo{display:none;color:${HV("회색-9")}}
-.g-hi{font-size:16px;color:rgba(255,255,255,0.8)}
-.g-bcnt{margin-top:6px;font-size:14px;font-weight:500;color:rgba(255,255,255,0.8)}   /* 학원 이름 아래 '관 N곳'(대표 261213 — 관 수 상자 뺌) */
-.g-stats{display:flex;gap:12px;margin-top:28px}
-.g-stat{flex:1;box-sizing:border-box;padding:16px 18px;border-radius:12px;background:rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:2px}
-.g-stat b{font-size:28px;font-weight:700;line-height:1.2}
-.g-stat span{font-size:13px;color:rgba(255,255,255,0.75)}
+.g-hi{⟦값:글자꼴-안내글⟧;color:⟦값:판위-보조글자⟧}
+.g-bcnt{margin-top:⟦값:간격-기본⟧px;⟦값:글자꼴-본문-강조⟧;color:⟦값:판위-보조글자⟧}   /* 학원 이름 아래 '관 N곳'(대표 261213 — 관 수 상자 뺌) */
+.g-stats{display:flex;gap:⟦값:간격-칸여백⟧px;margin-top:⟦값:간격-틀⟧px}
+.g-stat{flex:1;box-sizing:border-box;padding:⟦값:간격-묶음⟧px ⟦값:간격-묶음⟧px;border-radius:⟦값:모서리-큰⟧px;background:⟦값:판위-상자바탕⟧;display:flex;flex-direction:column;gap:⟦값:간격-붙임⟧px}
+.g-stat b{⟦값:글자꼴-타이틀⟧;line-height:1.2}
+.g-stat span{⟦값:글자꼴-본문⟧;color:⟦값:판위-보조글자⟧}
 .g-nar{display:none}
 @media (max-width:900px){.g-hero{display:none}.g-rlogo{display:block}.g-nar{display:block}}
-.g-top{position:absolute;top:0;right:20px;height:55px;display:flex;align-items:center;z-index:6}
-.g-aca{box-sizing:border-box;border:1px solid ${HV("회색-2.2")};border-radius:12px;background:${HV("회색-1")};width:100%;min-height:72px;padding:12px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;text-align:left;font-family:inherit;color:inherit}
+.g-top{position:absolute;top:0;right:⟦값:간격-틀⟧px;height:55px;display:flex;align-items:center;z-index:6}
+.g-aca{box-sizing:border-box;border:1px solid ${HV("회색-2.2")};border-radius:⟦값:모서리-큰⟧px;background:${HV("회색-1")};width:100%;min-height:72px;padding:⟦값:간격-칸여백⟧px ⟦값:간격-묶음⟧px;display:flex;align-items:center;gap:⟦값:간격-묶음⟧px;cursor:pointer;text-align:left;font-family:inherit;⟦값:글자꼴-본문⟧;color:inherit}
 .g-aca:hover{background:${HV("회색-1.3")}}
 .g-aca.on{border-color:${HV("브랜드")};background:${HV("회색-1.6")}}
-.g-ini{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex:none}
-.g-col{width:380px;display:flex;flex-direction:column;align-items:center;gap:28px}
-.g-card{box-sizing:border-box;border:1px solid ${HV("회색-2.2")};border-radius:12px;background:${HV("회색-1")};width:100%;padding:24px;display:flex;flex-direction:column;gap:14px}
-.g-btn{height:48px;border:1px solid ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};display:flex;align-items:center;justify-content:center;gap:12px;font-size:15px;font-weight:500;color:${HV("회색-9")};cursor:pointer;font-family:inherit}
+.g-ini{width:40px;height:40px;border-radius:⟦값:모서리-큰⟧px;display:flex;align-items:center;justify-content:center;⟦값:글자꼴-소제목⟧;flex:none}
+.g-col{width:380px;display:flex;flex-direction:column;align-items:center;gap:⟦값:간격-틀⟧px}
+.g-card{box-sizing:border-box;border:1px solid ${HV("회색-2.2")};border-radius:⟦값:모서리-큰⟧px;background:${HV("회색-1")};width:100%;padding:⟦값:간격-틀⟧px;display:flex;flex-direction:column;gap:⟦값:간격-묶음⟧px}
+.g-btn{height:48px;padding:0 ⟦값:간격-묶음⟧px;border:1px solid ${HV("회색-3")};border-radius:⟦값:모서리-기본⟧px;background:${HV("회색-1")};display:flex;align-items:center;justify-content:center;gap:⟦값:간격-칸여백⟧px;⟦값:글자꼴-본문-강조⟧;color:${HV("회색-9")};cursor:pointer;font-family:inherit}
 .g-btn:hover{background:${HV("회색-1.3")}}
-.g-err{padding:10px 12px;border-radius:8px;background:${HV("빨강-2")};color:${HV("빨강-7")};font-size:13px;font-weight:500;line-height:1.6}
+.g-err{padding:⟦값:간격-칸여백⟧px ⟦값:간격-칸여백⟧px;border-radius:⟦값:모서리-기본⟧px;background:${HV("빨강-2")};color:${HV("빨강-7")};⟦값:글자꼴-본문-강조⟧;line-height:1.6}
 /* 관리자 전용 · 처음 설정(원장이 없는 새 서버에서만) */
-.g-link{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:0;border-radius:8px;background:transparent;font-family:inherit;font-size:13px;font-weight:500;color:${HV("회색-6")};cursor:pointer;text-decoration:none}
+.g-link{display:inline-flex;align-items:center;gap:⟦값:간격-기본⟧px;height:32px;padding:0 ⟦값:간격-칸여백⟧px;border:0;border-radius:⟦값:모서리-기본⟧px;background:transparent;font-family:inherit;⟦값:글자꼴-본문-강조⟧;color:${HV("회색-6")};cursor:pointer;text-decoration:none}
 .g-link:hover,.g-link:focus-visible{background:${HV("회색-2")};color:${HV("회색-9")};outline:none}
-.g-proto{align-self:center;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 10px;border-radius:999px;background:${HV("회색-2")};font-size:12px;color:${HV("회색-8")}}
-.g-sw{width:36px;height:20px;flex:none;border:0;border-radius:999px;padding:0;position:relative;cursor:pointer;background:${HV("회색-3")}}
+.g-proto{align-self:center;display:flex;align-items:center;gap:⟦값:간격-기본⟧px;padding:⟦값:간격-붙임⟧px ⟦값:간격-기본⟧px ⟦값:간격-붙임⟧px ⟦값:간격-칸여백⟧px;border-radius:⟦값:모서리-둥근⟧px;background:${HV("회색-2")};⟦값:글자꼴-세부설명⟧;color:${HV("회색-8")}}
+.g-sw{width:36px;height:20px;flex:none;border:0;border-radius:⟦값:모서리-둥근⟧px;padding:0;position:relative;cursor:pointer;background:${HV("회색-3")}}
 .g-sw[aria-checked="true"]{background:${HV("브랜드")}}
-.g-sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:${HV("회색-1")};box-shadow:0 1px 2px rgba(31,30,27,0.25);transition:transform .15s}
+.g-sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:⟦값:모서리-둥근⟧px;background:${HV("회색-1")};box-shadow:0 1px 2px rgba(31,30,27,0.25);transition:transform .15s}
 .g-sw[aria-checked="true"]::after{transform:translateX(16px)}
-.g-fld{display:flex;flex-direction:column;gap:6px}
-.g-fld label,.g-fld>span{font-size:13px;font-weight:500}
-.g-in{height:40px;box-sizing:border-box;border:1px solid ${HV("회색-3")};border-radius:8px;padding:0 12px;font-size:14px;font-family:inherit;color:${HV("회색-9")};background:${HV("회색-1")};width:100%}
+.g-fld{display:flex;flex-direction:column;gap:⟦값:간격-기본⟧px}
+.g-fld label,.g-fld>span:not(.g-help){⟦값:글자꼴-본문-강조⟧}
+.g-in{height:40px;box-sizing:border-box;border:1px solid ${HV("회색-3")};border-radius:⟦값:모서리-기본⟧px;padding:0 ⟦값:간격-칸여백⟧px;⟦값:글자꼴-본문⟧;font-family:inherit;color:${HV("회색-9")};background:${HV("회색-1")};width:100%}
 .g-in:focus{outline:2px solid ${HV("브랜드")};outline-offset:-1px;border-color:${HV("브랜드")}}
-.g-help{font-size:12px;color:${HV("회색-6")};line-height:1.6}
-.g-brs{display:flex;flex-wrap:wrap;gap:8px}
-.g-br{display:flex;align-items:center;height:32px;border:1px solid ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};overflow:hidden}
-.g-br input{border:0;height:30px;width:96px;padding:0 4px 0 10px;font-size:13px;font-family:inherit;background:transparent}
+.g-help{⟦값:글자꼴-세부설명⟧;color:${HV("회색-6")};line-height:1.6}
+.g-brs{display:flex;flex-wrap:wrap;gap:⟦값:간격-기본⟧px}
+.g-br{display:flex;align-items:center;height:32px;border:1px solid ${HV("회색-3")};border-radius:⟦값:모서리-기본⟧px;background:${HV("회색-1")};overflow:hidden}
+.g-br input{border:0;height:30px;width:96px;padding:0 ⟦값:간격-붙임⟧px 0 ⟦값:간격-칸여백⟧px;⟦값:글자꼴-본문⟧;font-family:inherit;background:transparent}
 .g-br input:focus{outline:none}
 .g-br:focus-within{border-color:${HV("브랜드")}}
-.g-br button{border:0;background:transparent;width:28px;height:30px;cursor:pointer;color:${HV("회색-6")};font-size:16px;font-family:inherit}
+.g-br button{border:0;background:transparent;width:28px;height:30px;cursor:pointer;color:${HV("회색-6")};⟦값:글자꼴-안내글⟧;font-family:inherit}
 .g-br button:hover{color:${HV("빨강-7")}}
-.g-add{height:32px;box-sizing:border-box;padding:0 10px;border:1px dashed ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};font-size:13px;font-family:inherit;color:${HV("회색-6")};cursor:pointer}
-.g-pri{height:44px;border:0;border-radius:8px;background:${HV("브랜드")};color:${HV("회색-1")};font-size:15px;font-weight:500;font-family:inherit;cursor:pointer}
+.g-add{height:32px;box-sizing:border-box;padding:0 ⟦값:간격-칸여백⟧px;border:1px dashed ${HV("회색-3")};border-radius:⟦값:모서리-기본⟧px;background:${HV("회색-1")};⟦값:글자꼴-본문⟧;font-family:inherit;color:${HV("회색-6")};cursor:pointer}
+.g-pri{height:44px;padding:0 ⟦값:간격-묶음⟧px;border:0;border-radius:⟦값:모서리-기본⟧px;background:${HV("브랜드")};color:${HV("회색-1")};⟦값:글자꼴-본문-강조⟧;font-family:inherit;cursor:pointer}
 .g-pri:hover{background:${HV("브랜드-진함")}}
 .g-pri[disabled]{opacity:.6;cursor:default}
-.g-ok{padding:12px 14px;border-radius:8px;background:${HV("초록-2")};color:${HV("초록-6")};font-size:13px;font-weight:500;line-height:1.7}
-.g-read{align-self:flex-start;box-sizing:border-box;width:100%;max-width:820px;padding:72px 48px 64px;display:flex;flex-direction:column;gap:14px}
+.g-ok{padding:⟦값:간격-칸여백⟧px ⟦값:간격-묶음⟧px;border-radius:⟦값:모서리-기본⟧px;background:${HV("초록-2")};color:${HV("초록-6")};⟦값:글자꼴-본문-강조⟧;line-height:1.7}
+.g-read{align-self:flex-start;box-sizing:border-box;width:100%;max-width:820px;padding:72px 48px 64px;display:flex;flex-direction:column;gap:⟦값:간격-묶음⟧px}
 .g-side.g-tall{align-items:flex-start}
 .g-tall>.g-col{margin:0 auto}
-.g-read-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.g-read-top{display:flex;align-items:center;gap:⟦값:간격-기본⟧px;margin-bottom:⟦값:간격-기본⟧px}
 /* 입구 부품 모양(tools/app/gate-parts.js GP.* · gate-branch.js, 규칙 5-13 — 부품은 인라인 style 없이 이 클래스만) */
-.g-col.g-w{width:440px;gap:20px;padding:72px 0 88px}
-.g-hd{align-self:stretch;display:flex;flex-direction:column;gap:6px}
+.g-col.g-w{width:440px;gap:⟦값:간격-틀⟧px;padding:72px 0 88px}
+.g-hd{align-self:stretch;display:flex;flex-direction:column;gap:⟦값:간격-기본⟧px}
 .g-hd.g-c{align-self:auto;text-align:center}
-.g-hd-t{font-size:22px;font-weight:700}
-.g-hd-s{font-size:14px;color:${HV("회색-6")};line-height:1.6}
-.g-note{font-size:13px;color:${HV("회색-8")};line-height:1.7}
-.g-note.g-c{font-size:12px;color:${HV("회색-6")};text-align:center;white-space:nowrap}
-.g-keep{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:${HV("회색-9")};cursor:pointer;min-height:32px}
+.g-hd-t{⟦값:글자꼴-큰제목⟧}
+.g-hd-s{⟦값:글자꼴-본문⟧;color:${HV("회색-6")};line-height:1.6}
+.g-note{⟦값:글자꼴-본문⟧;color:${HV("회색-8")};line-height:1.7}
+.g-note.g-c{⟦값:글자꼴-세부설명⟧;color:${HV("회색-6")};text-align:center;white-space:nowrap}
+.g-keep{display:flex;align-items:center;justify-content:center;gap:⟦값:간격-기본⟧px;⟦값:글자꼴-본문⟧;color:${HV("회색-9")};cursor:pointer;min-height:32px}
 .g-keep input{width:16px;height:16px;margin:0;accent-color:${HV("브랜드")};cursor:pointer;flex:none}
 .g-fbar{align-self:stretch;display:flex;align-items:center;justify-content:space-between}
 .g-grow{flex:1}
 .g-si{flex:none}
-.g-wait{color:${HV("회색-6")};font-size:14px}
-.g-load{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:${HV("회색-1.7")}}
-.g-load-t{font-size:13px;color:${HV("회색-6")}}
+.g-wait{color:${HV("회색-6")};⟦값:글자꼴-본문⟧}
+.g-load{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:⟦값:간격-묶음⟧px;background:${HV("회색-1.7")}}
+.g-load-t{⟦값:글자꼴-본문⟧;color:${HV("회색-6")}}
 .g-blogo{color:${HV("회색-9")}}
-.g-bcol{width:440px;display:flex;flex-direction:column;gap:16px}
+.g-bcol{width:440px;display:flex;flex-direction:column;gap:⟦값:간격-묶음⟧px}
 @media (max-width:767px){.g-col,.g-bcol{max-width:calc(100% - 32px)}}   /* 휴대폰 폭: 입구 칸(로그인 380 · 관 선택 440)이 화면 끝에 붙던 것 → 양옆 16px(대표 검수 261213) */
-.g-bk{font-size:13px;font-weight:500;color:${HV("회색-6")};margin-bottom:4px}
-.g-bs{font-size:13px;color:${HV("회색-6")};margin-top:4px}
+.g-bk{⟦값:글자꼴-본문-강조⟧;color:${HV("회색-6")};margin-bottom:4px}
+.g-bs{⟦값:글자꼴-본문⟧;color:${HV("회색-6")};margin-top:4px}
 .g-ph{background-image:var(--ph)}
 .g-ini{background:var(--bg);color:var(--ink)}
 .g-am{flex:1;display:flex;flex-direction:column;line-height:1.4}
-.g-an{font-size:15px;font-weight:700}
-.g-ad{font-size:13px;color:${HV("회색-6")}}
-.g-ac{color:${HV("회색-6")}}
-.g-bn{font-size:12px;color:${HV("회색-6")};line-height:1.6}
+.g-an{⟦값:글자꼴-소제목⟧}
+.g-ad{⟦값:글자꼴-세부설명⟧;color:${HV("회색-6")}}
+.g-ac{⟦값:글자꼴-본문⟧;color:${HV("회색-6")}}
+.g-bn{⟦값:글자꼴-세부설명⟧;color:${HV("회색-6")};line-height:1.6}
 /* 관이 많을 때(대표 261213): 한 쪽 5개 · 점(사진 점과 같은 모양) + 좌우 화살표 + ←/→ · 관 16개부터 점 위에 이름 찾기 · 전체 관 줄은 점 아래 고정 */
-.g-blist{display:flex;flex-direction:column;gap:16px}
+.g-blist{display:flex;flex-direction:column;gap:⟦값:간격-묶음⟧px}
+.g-brows{display:flex;flex-direction:column;gap:⟦값:간격-기본⟧px}
 .g-pg{display:flex;align-items:center;justify-content:center;gap:12px}
-.g-pg button{width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:${HV("회색-6")};font:inherit;font-size:18px;line-height:1;cursor:pointer}
+.g-pg button{width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:${HV("회색-6")};font:inherit;⟦값:글자꼴-안내글⟧;line-height:1;cursor:pointer}
 .g-pg button:hover{background:${HV("회색-2")}}.g-pg button[disabled]{opacity:.35;cursor:default;background:transparent}
 .g-pg button:focus-visible{outline:2px solid ${HV("브랜드")};outline-offset:2px}
 .g-pg .g-dots i{box-shadow:none;background:${HV("회색-3")};cursor:pointer}.g-pg .g-dots i.on{background:${HV("브랜드")}}
-.g-bfind{box-sizing:border-box;width:100%;height:40px;padding:0 12px;border:1px solid ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};font:inherit;font-size:14px;color:${HV("회색-9")}}
+.g-bfind{box-sizing:border-box;width:100%;height:40px;padding:0 12px;border:1px solid ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};font:inherit;⟦값:글자꼴-본문⟧;color:${HV("회색-9")}}
 .g-bfind:focus{outline:none;border-color:${HV("브랜드")}}
-.g-bnone{padding:16px 4px;font-size:13px;color:${HV("회색-6")}}
-.g-allbr{box-sizing:border-box;width:100%;height:48px;padding:0 16px;border:0;border-radius:10px;background:${HV("회색-2")};color:${HV("회색-8")};display:flex;align-items:center;gap:10px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;text-align:left}
+.g-bnone{padding:16px 4px;⟦값:글자꼴-본문⟧;color:${HV("회색-6")}}
+.g-allbr{box-sizing:border-box;width:100%;height:48px;padding:0 ⟦값:간격-묶음⟧px;border:0;border-radius:⟦값:모서리-큰⟧px;background:${HV("회색-2")};color:${HV("회색-8")};display:flex;align-items:center;gap:⟦값:간격-칸여백⟧px;font:inherit;⟦값:글자꼴-본문-강조⟧;cursor:pointer;text-align:left}
 .g-allbr:hover{background:${HV("회색-2.2")}}.g-allbr:focus-visible{outline:2px solid ${HV("브랜드")};outline-offset:2px}
-.g-allbr .g-si{width:18px;height:18px;flex:none;color:${HV("회색-6")}}.g-allt{flex:1}.g-allm{font-size:12px;font-weight:400;color:${HV("회색-6")}}
+.g-allbr .g-si{width:18px;height:18px;flex:none;color:${HV("회색-6")}}.g-allt{flex:1}.g-allm{⟦값:글자꼴-세부설명⟧;color:${HV("회색-6")}}
 .g-dlg{position:fixed;inset:0;z-index:300;background:rgba(31,30,27,0.32);display:flex;align-items:center;justify-content:center}
 .g-dlgb{box-sizing:border-box;width:520px;max-width:calc(100% - 32px);background:${HV("회색-1")};border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px ${HV("회색-2.2")};padding:24px;display:flex;flex-direction:column;gap:16px;color:${HV("회색-9")}}
-.g-dlgt{font-size:16px;font-weight:700}.g-dlgs{font-size:13px;color:${HV("회색-6")};margin-top:-10px}
+.g-dlgt{⟦값:글자꼴-소제목⟧}.g-dlgs{⟦값:글자꼴-본문⟧;color:${HV("회색-6")};margin-top:-10px}
 .g-ths{display:flex;gap:12px}
 .g-th{position:relative;flex:0 0 140px;height:100px;border-radius:8px;background:center/cover no-repeat ${HV("회색-2")};background-image:var(--ph);box-shadow:inset 0 0 0 1px rgba(0,0,0,0.08)}
-.g-thn{position:absolute;left:6px;top:6px;padding:1px 6px;border-radius:4px;background:rgba(16,28,70,0.6);color:${HV("회색-1")};font-size:11px;font-weight:600}
+.g-thn{position:absolute;left:6px;top:6px;padding:1px 6px;border-radius:4px;background:rgba(16,28,70,0.6);color:${HV("회색-1")};⟦값:글자꼴-세부설명-강조⟧}
 .g-thb{position:absolute;right:4px;bottom:4px;display:flex;gap:2px}
-.g-thb button{width:26px;height:26px;border:0;border-radius:6px;background:rgba(255,255,255,0.92);color:${HV("회색-8")};font:inherit;font-size:13px;cursor:pointer}
+.g-thb button{width:26px;height:26px;border:0;border-radius:6px;background:rgba(255,255,255,0.92);color:${HV("회색-8")};font:inherit;⟦값:글자꼴-본문⟧;cursor:pointer}
 .g-thb button[disabled]{opacity:.4;cursor:default}.g-thb button:focus-visible{outline:2px solid ${HV("브랜드")}}
-.g-thadd{flex:0 0 140px;height:100px;box-sizing:border-box;border:1px dashed ${HV("회색-3")};border-radius:8px;background:transparent;color:${HV("회색-6")};font:inherit;font-size:13px;cursor:pointer}
+.g-thadd{flex:0 0 140px;height:100px;box-sizing:border-box;border:1px dashed ${HV("회색-3")};border-radius:8px;background:transparent;color:${HV("회색-6")};font:inherit;⟦값:글자꼴-본문⟧;cursor:pointer}
 .g-thadd:hover{background:${HV("회색-1.2")}}
 .g-dlgf{display:flex;justify-content:flex-end}
-.g-dlgf button{height:40px;padding:0 18px;border:1px solid ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};font:inherit;font-size:14px;cursor:pointer}
+.g-dlgf button{height:40px;padding:0 18px;border:1px solid ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};font:inherit;⟦값:글자꼴-본문⟧;cursor:pointer}
 </style>`;
 const MD = fs.readFileSync(path.join(__dirname, "parts/md-blocks.js"), "utf8").replace(/^﻿/, "").replace(/\nif \(typeof module[^\n]*\n?$/, "\n");
 // 화면은 처음 열 때 불러옴(data-src → src) — 화면이 많아져도 첫 화면이 가볍게
@@ -527,7 +535,7 @@ const SI=d=>'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke=
 const I_LOCK='M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', I_BOOK='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8', I_BACK='M19 12H5M12 19l-7-7 7-7';
 const gEl=document.getElementById('gate'), out=document.getElementById('out');
 // 화면 전환
-let cur=localStorage.getItem(CKEY); if(IDS.indexOf(cur)<0) cur=IDS[0];
+let cur=IDS[0]; try{ localStorage.removeItem(CKEY); }catch(e){}   // 지난 화면 기억 뺌(대표 261214): 첫 화면은 늘 홈 › 학원 현황(아래 HOME)
 /* 마지막 화면이 'frame'(틀 자리표시)으로 저장돼 있으면 그 화면이 보던 메뉴 자리(rs,ss)를 주인 화면으로 풀어 띄움 — 못 풀면 첫 화면(261211 대표 눈검수) */
 if(cur==='frame'){ let id2=''; try{ const s=(JSON.parse(localStorage.getItem('hada-v3-screen-frame')||'{}')||{}).s||{}; id2=OWNER[s.rs+','+s.ss]||''; }catch(e){} cur=(id2&&id2!=='frame'&&IDS.indexOf(id2)>=0)?id2:(IDS.filter(x=>x!=='frame')[0]||IDS[0]); }
 const fr=id=>document.getElementById('f-'+id);
@@ -562,8 +570,8 @@ const routeOf=(hash)=>{ const s=String(hash||'').split('#').join(''), qi=s.index
   const loc2=pgq?(loc?pgq+'&'+loc:pgq):(ch&&!/(^|&)stab=/.test(loc)?(loc?loc+'&':'')+'stab=5':loc);
   const AI=altIn(rs+','+ss,id,loc2); return {id:AI.id, rs, ss, k:rs+','+ss, loc:AI.loc}; };
 window.hadaRouteOf=routeOf;   /* 개별 페이지 탭 끼움(hadaPage.embSrc, 규칙 3-2): 메뉴 주소 → 그 메뉴의 앱 · 자리 */
-// 잘못된 주소 = 첫 화면(홈 › 오늘 수업)
-const HOME=()=>{ const g=MENU.find(x=>x[0]==='홈')||MENU[0]; return routeOf('#/'+encodeURIComponent(g[0])+'/'+encodeURIComponent(g[1][0])); };
+// 잘못된 주소 · 첫 화면 = 홈 › 학원 현황(대표 261214)
+const HOME=()=>{ const g=MENU.find(x=>x[0]==='홈')||MENU[0], n=g[1].indexOf('학원 현황')>=0?'학원 현황':g[1][0]; return routeOf('#/'+encodeURIComponent(g[0])+'/'+encodeURIComponent(n)); };
 /* 숨긴 메뉴 주소 막기(261213 틀 점검): 사이드에서 안 보이는 칸은 주소(첫 주소 · 뒤로 가기 · 주소 직접 수정 · 역할 바꿈)로도 못 엶 — 판정 한 곳.
    역할 = hadaRole.hides(큰 메뉴, 칸) · 관 = 전체 관이면 {only:'all'} 칸과 설정만, 관 하나면 {only:'all'} 칸 숨김(틀 frBrShow와 같은 규칙) · {hide:1}은 사이드에서만 숨김이라 주소로는 열림 */
 const seeRoute=(R)=>{ if(!R) return false; const g=(MENU[R.rs]||[])[0], n=((MENU[R.rs]||[])[1]||[])[R.ss], f=(MFLAG[R.rs]||[])[R.ss]||0, only=!!(f&&f.only==='all');
@@ -574,23 +582,21 @@ const homeOf=()=>{ let all=false; try{ all=!!(window.hadaBranch&&hadaBranch.isAl
 const guardRoute=(R,quiet)=>{ if(!R||seeRoute(R)) return R; if(!quiet) setTimeout(()=>toast('이 메뉴는 볼 수 없습니다.'),300); return homeOf(); };   // 막히면 그 역할 · 관의 첫 화면 + 알림 한 줄(관을 바꿔 숨은 것은 알림 없이)
 const goRoute=(R)=>{ NAV=true; clearTimeout(NAVT); NAVT=setTimeout(()=>{ NAV=false; },1500); const g={goto:1, rs:R.rs, ss:R.ss, sync:{}, loc:R.loc||''}; if(READY[R.id]) post(R.id,g); else PEND[R.id]=g; show(R.id); };
 { const h0=String(location.hash||'').replace(/^#\\/?/,''), R0=h0?guardRoute(routeOf(location.hash)||HOME()):null;   /* 첫 주소도 그리기 전에 막기(261213 재무 권한): role.js를 이 글 앞에 실어 역할을 바로 앎 — 막힌 칸 화면이 잠깐 뜨지 않게 */ if(R0){ cur=R0.id; PEND[R0.id]={goto:1, rs:R0.rs, ss:R0.ss, sync:{}, loc:R0.loc||''}; NAV=true; }
-  else if(!Object.keys(OWNER).some(k=>OWNER[k]===cur&&seeRoute({rs:+k.split(',')[0], ss:+k.split(',')[1]}))){ const H=homeOf(); cur=H.id; PEND[H.id]={goto:1, rs:H.rs, ss:H.ss, sync:{}, loc:H.loc||''}; NAV=true; } }   // 주소 없이 열면 지난 화면(hada-v3-cur) — 그 화면 칸이 하나도 안 보이는 역할이면 첫 화면으로(261213)   // 주소로 열면 그 자리부터(아직 안 불러온 화면은 ready가 오면 발송됨)
+  else { const H=homeOf(); cur=H.id; PEND[H.id]={goto:1, rs:H.rs, ss:H.ss, sync:{}, loc:H.loc||''}; NAV=true; } }   // 주소 없이 열면(새 탭 포함) 늘 첫 화면(대표 261214)
 { const recheck=(quiet)=>{ const R=routeOf(location.hash); if(R&&!seeRoute(R)) goRoute(guardRoute(R,quiet)); };   // role.js는 입구 앞에 한 번 더 실려 첫 주소부터 막음(위) · branch.js는 이 글 뒤에 실림 → 다 읽힌 뒤 첫 주소 다시 판정
   document.addEventListener('DOMContentLoaded',()=>recheck()); window.addEventListener('hada-role',()=>recheck()); window.addEventListener('hada-branch',()=>setTimeout(()=>recheck(true),0)); }
 // 주소 복사(보조창 메뉴): 틀 주소가 지금 자리로 바뀐 뒤 복사
 function copyUrl(){ const u=location.href, ok=()=>toast('주소를 복사했습니다. 붙여넣으면 이 자리로 바로 열립니다.'), old=()=>{ const t=document.createElement('textarea'); t.value=u; t.style.cssText='position:fixed;opacity:0'; document.body.appendChild(t); t.select(); let r=false; try{ r=document.execCommand('copy'); }catch(e){} t.remove(); if(r) ok(); else toast('복사하지 못했습니다. 주소 창에서 복사해 주세요.'); };
   try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, old); else old(); }catch(e){ old(); } }
 const load=id=>{ const f=fr(id); if(f&&!f.getAttribute('src')&&f.dataset.src) f.setAttribute('src',f.dataset.src); };
-// 미리 불러오기: 첫 화면이 뜬 뒤 쉬는 틈에 시작하기 입구 화면들을 하나씩 보이지 않게 불러 둠(처음 누를 때 기다리지 않게)
-let PRE=null; function preload(){ if(PRE) return; PRE=Object.keys(OWNER).filter(k=>k.split(',')[0]==='0').sort((a,b)=>a.split(',')[1]-b.split(',')[1]).map(k=>OWNER[k]).concat(${JSON.stringify([].concat(...Object.values(BASE_ALT)))}).filter((x,i,a)=>x&&a.indexOf(x)===i);
-  const step=()=>{ const id=PRE.shift(); if(id===undefined) return; const f=fr(id); if(f&&!f.getAttribute('src')&&f.dataset.src){ f.classList.add('pre'); f.addEventListener('load',()=>{ f.classList.remove('pre'); },{once:true}); load(id); } setTimeout(()=>{ (window.requestIdleCallback||setTimeout)(step); },700); };
-  setTimeout(()=>{ (window.requestIdleCallback||setTimeout)(step); },1200); }
+/* 미리 불러오기 뺌(261214 화면 속도): 들어가자마자 시작하기 화면 11개를 몰래 불러 CPU를 6초 넘게 씀(4배 느린 CPU에서 스크립트 3.4~3.8초) — 그동안 누른 화면이 2~3배 느려짐.
+   화면은 처음 누를 때 불러옴(PEND로 ready 뒤 자리 보냄). 재 본 숫자: 과제 log · 2-4 보고 */
 /* Ctrl K 검색 창은 틀에서 뗌(대표 261213) — 껍데기 Ctrl K 넘기기도 뺌 */
 window.addEventListener('keydown',e=>{ if(e.key!=='Escape'||e.defaultPrevented||e.isComposing||!cur) return; const t=e.target; if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]')) return; if(document.querySelector('[role=dialog][aria-modal=true]')) return; post(cur,{key:'esc'}); });   /* Esc: 초점이 껍데기(메뉴 · 경로를 누른 뒤)에 있어도 지금 화면의 Esc 겹 순서대로(규칙 5-9, 대표 작업 261213 개별 페이지가 Esc로 안 닫힘) — 껍데기 자기 겹(프로필 메뉴 등)은 preventDefault로 먼저 */   /* Ctrl K: 초점이 껍데기에 있어도 지금 화면의 검색 창(대표 261209 범위 6) */
-function show(id){ cur=id; load(id); try{localStorage.setItem(CKEY,id);}catch(e){} IDS.forEach(x=>{ fr(x).classList.toggle('on',x===id); post(x,{act:x===id}); }); const f=fr(id); try{ f.focus(); f.contentWindow.focus(); }catch(e){} }
+function show(id){ cur=id; load(id); IDS.forEach(x=>{ fr(x).classList.toggle('on',x===id); post(x,{act:x===id}); }); const f=fr(id); try{ f.focus(); f.contentWindow.focus(); }catch(e){} }
 window.addEventListener('message',e=>{ const m=e.data; if(!m||!m.hada||!m.from) return;
   if(m.logout){ logout(); return; }
-  if(m.ready){ READY[m.from]=1; preload(); if(typeof hookFrame==='function') hookFrame(fr(m.from)); if(G.br!=null) post(m.from,{setCur:G.br}); if(PEND[m.from]){ post(m.from,PEND[m.from]); delete PEND[m.from]; } post(m.from,{act:m.from===cur}); return; }
+  if(m.ready){ READY[m.from]=1; if(typeof hookFrame==='function') hookFrame(fr(m.from)); if(G.br!=null) post(m.from,{setCur:G.br}); if(PEND[m.from]){ post(m.from,PEND[m.from]); delete PEND[m.from]; } post(m.from,{act:m.from===cur}); return; }
   // 뒤로가기·앞으로가기(대표 261208 "홈에서 클릭해서 이동했을 때 뒤로가기 하면 다시 홈으로 안 가네"): 메뉴가 바뀔 때마다 브라우저 기록에 한 칸
   if(m.bad && m.from===cur){ const R=HOME(); NAV=true; goRoute(R); return; }   // 주소 값이 화면에 맞지 않음 → 첫 화면(그 칸은 기록을 바꿔 씀)
   if(m.copy && m.from===cur){ copyUrl(); return; }
@@ -619,7 +625,7 @@ function profHtml(){ const n=G.name||'사용자';
   const V={accent:'⟦값:강조⟧',profImg:'none',profInit:esc(n.slice(0,1)),profName:esc(n),profMail:esc(G.user||''),profRole:rl,profRoleBg:RB[rl].bg,profRoleInk:RB[rl].ink,profOpen:S.prof?'true':'false',profBg:S.prof?'${HV("회색-2")}':'transparent'};
   return GP.top(${PROF.btn})+(S.prof?${PROF.menu}:'');
 }
-function enterBr(v){ try{ sessionStorage.setItem(INK,'1'); }catch(e){} S.prof=false; S.view=''; G.br=v; G.lastBr=v; if(v>=0) G.lastOne=v; G.seenBr=G.seenBr||{}; G.seenBr[v]=TODAY; save(); try{ if(window.hadaBranch) hadaBranch.set(v); }catch(e){} IDS.forEach(x=>post(x,{setCur:v})); paint(); }
+function enterBr(v){ try{ sessionStorage.setItem(INK,'1'); }catch(e){} S.prof=false; S.view=''; G.br=v; G.lastBr=v; if(v>=0) G.lastOne=v; G.seenBr=G.seenBr||{}; G.seenBr[v]=TODAY; save(); try{ if(window.hadaBranch) hadaBranch.set(v); }catch(e){} IDS.forEach(x=>post(x,{setCur:v})); paint(); goRoute(homeOf()); }   // 로그인 · 관 고른 뒤 = 늘 첫 화면(홈 › 학원 현황, 대표 261214) — 지난 주소로 가지 않음
 /* 관 사진 공용 키(설정 학원정보 '학원 사진'과 같은 사진): hada-v3-branch-photo = { "<관 이름>": dataURL } (사진 없음 = 키 없음). 대문은 이 값을 먼저, 없으면 이 화면에서 올린 값(phOwn), 그것도 없으면 기본 사진 */
 const BPK='hada-v3-branch-photo', BPS='hada-v3-branch-photos';   // 옛 키 = 첫 장 한 장(설정 학원정보 · 앱 관 메뉴가 읽음) · 새 키 = 관 이름 → 사진 목록(최대 3장)
 /* 관 사진 데이터 길(어댑터, 대표 261213): 지금은 기기 저장(localStorage)만. 서버에 관 사진 칸이 생기면 이 둘(bpList · bpSave)만 서버로 바꿈 */
