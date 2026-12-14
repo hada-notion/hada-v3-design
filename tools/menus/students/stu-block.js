@@ -253,6 +253,35 @@
   stuExamOf(cl) { return this.scrRows('examstd').filter((x) => cl.indexOf(this.stuN(x['대상 클래스'])) >= 0); }   /* 이 학생 수강 클래스의 학원 테스트 */
   stuAttOf(nm) { const ED = ((this.stuLS('hada-v3-screen-attck', {}).s || {}).lx || {}).ed || {}; return (typeof this.attData0 === 'function' ? this.attData0() : []).filter((r) => this.stuN(r.name) === nm).map((r) => Object.assign({}, r, ED[r.k0] || {})); }   /* 출결 = 출결 화면과 같은 생성기 + 그 화면에서 고친 값(같은 정체성 · 모든 입구, 261213 다른 눈 ①) */
   stuSlogOf(nm) { return this.scrRows('slogstd').filter((x) => this.stuN(x['학생']) === nm).sort((a, b) => String(b['날짜']).localeCompare(String(a['날짜']))); }   /* 진도 = 수업 › 학습기록의 이 학생 줄(칸 이름으로 읽음) */
+  // ── 보조창 정보 탭 요약 숫자 원천(대표 261214 확정, 2-3 aside.kpi의 now · 설명에 그대로) ──
+  //   꼴 = (학생 열쇠 = nid 또는 rowKey, 관 이름 · 없으면 전체) → { now: 화면 글, sub: 설명 글, v: 계산 값 } · 원천(출결 · 과제 · 시험 · 청구)이 없으면 null(화면은 '—')
+  //   다른 메뉴 데이터는 각 메뉴의 공용 읽기 길(stuAttOf · stuTaskOf · hada-v3-task-sub · hada-v3-exgrade · bill-lib billAll)로만 읽음 — 서버 줄이 그 길에 들어오면 그대로 따라감
+  stuKpiRow(id) { const k = String(id == null ? '' : id); return this.stuData().find((r) => r && (String(r.nid || '') === k || String(this.rowKey(r)) === k)) || null; }
+  stuKpiMon() { return this.today().slice(0, 7).replace('-', ''); }   /* 이번 달 = YYYYMM */
+  stuKpiYm(d) { return String(d || '').replace(/\D/g, '').slice(0, 6); }   /* 2026.12.14 · 2026-12-14 · 2026.12 모두 YYYYMM */
+  // ① 이번 달 출석률: 출석 = 출석 + 지각, 미체크는 셈에서 뺌. now '92%' · sub '결석 1 · 지각 2'
+  stuKpiAtt(id, br) { const r = this.stuKpiRow(id); if (!r) return null; const inBr = this.lcBrIs ? this.lcBrIs(br) : () => true, M = this.stuKpiMon(),
+      L = this.stuAttOf(this.stuN(r.name)).filter((x) => this.stuKpiYm(x.date) === M && ['출석', '지각', '결석'].indexOf(x.att) >= 0 && inBr(String(x.k0 || '').split('|')[1] || ''));
+    if (!L.length) return null; const n = (a) => L.filter((x) => x.att === a).length, p = Math.round(((n('출석') + n('지각')) / L.length) * 100);
+    return { now: p + '%', sub: '결석 ' + n('결석') + ' · 지각 ' + n('지각'), v: p }; }
+  // ② 과제 이행: 이번 달에 마감한(오늘까지) 내 수업 과제 m건 중 제출 · 지각으로 낸 n건. now '3 / 4' · sub '75%'
+  stuKpiTask(id, br) { const r = this.stuKpiRow(id); if (!r) return null; const nm = this.stuN(r.name), inBr = this.lcBrIs ? this.lcBrIs(br) : () => true, M = this.stuKpiMon(), T = this.stuKpiYm(this.today()) + this.today().slice(8),
+      SB = this.stuLS('hada-v3-task-sub', []).filter((q) => this.stuN(q.stu) === nm),
+      L = this.stuTaskOf(this.stuCls(r)).filter((x) => this.stuKpiYm(x['마감일']) === M && String(x['마감일']).replace(/\D/g, '') <= T && inBr(x['클래스']));
+    if (!L.length) return null; const n = L.filter((x) => SB.some((q) => q.tid === x.nid && (q.st === '제출' || q.st === '지각'))).length, p = Math.round((n / L.length) * 100);
+    return { now: n + ' / ' + L.length, sub: p + '%', v: p, n, m: L.length }; }
+  // ③ 최근 학교 시험 평균 등급(저장 hada-v3-exgrade 학생|학년도|회차|과목, 가장 나중 회차의 과목 평균 · 소수 한 자리). now '2.3등급' · sub '2026학년도 2회차'
+  stuKpiExam(id) { const r = this.stuKpiRow(id); if (!r) return null; const key = String(r.nid || this.rowKey(r)), G = this.stuLS('hada-v3-exgrade', {}), M = {};
+    Object.keys(G).forEach((k) => { const p = k.split('|'), g = Number(G[k]); if (p[0] !== key || !(g > 0)) return; const q = p[1] + '|' + p[2]; (M[q] = M[q] || { y: p[1], rd: p[2], S: [] }).S.push(g); });
+    const L = Object.keys(M).map((q) => M[q]).sort((a, b) => (b.y + '|' + b.rd).localeCompare(a.y + '|' + a.rd)); if (!L.length) return null;
+    const x = L[0], v = Math.round((x.S.reduce((a, b) => a + b, 0) / x.S.length) * 10) / 10;
+    return { now: v + '등급', sub: x.y + '학년도 ' + (/^\d+$/.test(x.rd) ? x.rd + '회차' : x.rd), v }; }
+  // ④ 미납 원: 이 학생의 미납 청구(billStView = 미납, 남은 금액 billLeft 합) · sub = 이 달 청구 납부 상태. 청구가 하나도 없으면 null
+  stuKpiBill(id, br) { const r = this.stuKpiRow(id); if (!r) return null; const nm = this.stuN(r.name), inBr = this.lcBrIs ? this.lcBrIs(br) : () => true, M = this.stuKpiMon(),
+      L = this.billAll().filter((b) => this.stuN(b.name) === nm && this.billStView(b.st) !== '취소' && inBr(b.cls)); if (!L.length) return null;
+    const due = L.filter((b) => this.billStView(b.st) === '미납').reduce((a, b) => a + this.billLeft(b), 0), mon = L.filter((b) => this.stuKpiYm(b.mon) === M),
+      st = !mon.length ? '이번 달 청구 없음' : mon.every((b) => this.billStView(b.st) === '완납') ? '이번 달 완납' : mon.some((b) => this.billStView(b.st) === '미납' && Number(b.got) > 0) ? '이번 달 부분 납부' : mon.some((b) => this.billStView(b.st) === '미납') ? '이번 달 미납' : '이번 달 청구 전';
+    return { now: due.toLocaleString('ko-KR') + '원', sub: st, v: due }; }
   stuZoneEm(r, z) {
     const nm = this.stuN(r.name), id = r.nid || this.rowKey(r), P = (c) => this.recPal(c) || ['⟦값:회색-2⟧', '⟦값:회색-7⟧', '⟦값:회색-4⟧'], W = (v) => Number(v || 0).toLocaleString('ko-KR') + '원', cl = this.stuCls(r);
     const B = (t, c) => { const q = P(c); return { b: t, bBg: q[0], bInk: q[1], dot: q[2] || q[1] }; };
