@@ -19,7 +19,7 @@ var stu = [
   ['류태오', '하다중학교', '중3', '남학생', [3, 3], -280, '전화', false],
   ['고하준', '새봄중학교', '중2', '남학생', [8, 8], -9, '신청서', false],
   ['한소율', '하다중학교', '중1', '여학생', [9, 1], -2, '블로그', false],
-  ['오지후', '하다초등학교', '초6', '남학생', [12, 19], -1, '전화', false],
+  ['오지후', '하다초등학교', '중1', '남학생', [12, 19], -1, '전화', false],   /* 학교급 어긋남 예시 — 학년은 중1 · 학교는 초등학교(서버 판 83 school_mismatch 같은 모양) */
   ['문채원', '하다고등학교', '고1', '여학생', [5, 28], 0, '인스타그램', false],
   ['조하람', '새봄중학교', '중3', '여학생', [11, 11], -40, '방문', true],
   ['도하린', '새봄중학교', '중3', '여학생', [4, 18], -250, '지인소개', false],
@@ -32,5 +32,6 @@ scr('stu', { add: stu.map(function (s, i) {
   var iq = day(s[5]), t = s[5] === 0 ? p2(Math.max(9, new Date().getHours() - 1)) + ':10' : p2(14 + (i % 6)) + ':' + p2((i * 7) % 60);
   return { nid: 'demo-stu-' + (i + 1), name: NM('학생', s[0], 1), school: NM('학교', s[1]), grade: s[2], gender: s[3], bd: bd(s[2], s[4][0], s[4][1]), sp: s[2] === '초6' ? '' : ph(i + 1),
     gp: { '어머니': ph(i + 4) }, gpo: ['어머니'], ge: '어머니', pr: '어머니', pp: ph(i + 4), iq: dot(iq) + ' ' + t, src: s[6], want: '', addr: '', hold: s[7],
-    recontactOn: s[0] === '조하람' ? day(2) : '', cl: s[0] === '최민호' ? { on: day(-20), why: '비용' } : s[0] === '신유나' ? { on: day(-30), why: '다른 학원' } : null };   /* 다시 연락일(students.recontact_on) · 문의 종료(inquiry_closed_on · reason) 예시 — 서버 모드는 srv-stu-fields가 같은 이름 r.recontactOn · r.cl로 채움 */
+    recontactOn: s[0] === '조하람' ? day(2) : '',
+    sch: s[0] === '문채원' ? [{ school: NM('학교', '하다고등학교'), lv: '고', from: '2026.03', to: '' }, { school: NM('학교', '새봄중학교'), lv: '중', from: '2023.03', to: '2026.02' }] : null,   /* 학적(학교 이력, 서버 판 83 학적목록 같은 모양) 예시 — 지금 줄 + 지난 학교 1줄 */ cl: s[0] === '최민호' ? { on: day(-20), why: '비용' } : s[0] === '신유나' ? { on: day(-30), why: '다른 학원' } : null };   /* 다시 연락일(students.recontact_on) · 문의 종료(inquiry_closed_on · reason) 예시 — 서버 모드는 srv-stu-fields가 같은 이름 r.recontactOn · r.cl로 채움 */
 }) });
