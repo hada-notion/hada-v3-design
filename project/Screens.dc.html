@@ -42,6 +42,11 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 /* 움직이는 동안(.24초) 칸이 좁아지며 글이 줄바꿈 · 깨졌다 돌아오는 것 막음 — 줄바꿈 끄고 넘친 곳은 자름 */
 [data-root].moving *{white-space:nowrap!important;flex-wrap:nowrap!important}
 [data-root].moving main,[data-root].moving [aria-label^="화면 머리"],[data-root].moving aside[data-aside]{overflow:hidden}
+/* 개별 페이지(⤢) 주인 보조창 폭(7차-d): 틀의 보조창 폭 한 값(--ow = awNow: 처음 380 · 손으로 340~760 · 저장 lx.aw)을 주인 보조창(iframe)에도 같게. 손잡이(.awh)는 주인 보조창 왼쪽 가장자리로 옮겨 같은 손잡이 · 끌기 · 두 번 누르면 기본 · 화살표 키 */
+html aside[data-aside][data-pg="1"] iframe[data-pgown]{width:var(--ow,380px)!important;box-sizing:border-box}
+html aside[data-pg="1"]:has(iframe[data-pgown]) .aspb{padding-right:calc(var(--ow,380px) + 24px + 4px)!important}
+html aside[data-aside][data-pg="1"][data-pgdr="1"]:has(iframe[data-pgown]) .aspb{padding-right:488px!important}
+html aside[data-aside][data-pg="1"]:not([data-pgdr="1"]):has(iframe[data-pgown]:not([data-pgown-hide="1"])) .awh{display:block!important;left:auto!important;right:calc(var(--ow,380px) - 5px)!important;top:var(--pgt,130px)!important}   /* 손잡이의 인라인 left · top을 이김 */
 @keyframes chatfade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.chatfade{animation:none!important}}
 @keyframes chshow{0%,82%{opacity:0}100%{opacity:1}}
@@ -890,8 +895,8 @@ html[data-narrow] .fd-box,html[data-embnotb] .fd-box{border:0;border-radius:0;ba
 <!-- ●자리:본문 -->
 </main>
 
-<aside data-aside="1" data-pg="{{asPg}}" data-pgdr="{{asPgDr}}" class="{{asideCls}}" aria-label="{{asideLabel}}" style="--pgw:{{asPgW}}px;width:{{asideW}}px;flex:none;position:relative;z-index:20;box-sizing:border-box;display:{{asideDisp}};flex-direction:column;min-height:0;background:#FFFFFF;border-left:1px solid #EFEEEB">
-<div role="separator" class="awh" aria-orientation="vertical" aria-label="보조창 폭 조절 (끌거나 좌우 화살표 키, 두 번 누르면 기본 폭)" aria-valuemin="340" aria-valuemax="760" aria-valuenow="{{asideW}}" tabindex="0" onPointerDown="{{awDown}}" onKeyDown="{{awKey}}" style="position:absolute;left:-5px;top:0;bottom:0;width:10px;z-index:6;cursor:col-resize;touch-action:none;outline:0"></div>
+<aside data-aside="1" data-pg="{{asPg}}" data-pgdr="{{asPgDr}}" class="{{asideCls}}" aria-label="{{asideLabel}}" style="--pgw:{{asPgW}}px;--ow:{{asOwW}}px;width:{{asideW}}px;flex:none;position:relative;z-index:20;box-sizing:border-box;display:{{asideDisp}};flex-direction:column;min-height:0;background:#FFFFFF;border-left:1px solid #EFEEEB">
+<div role="separator" class="awh" aria-orientation="vertical" aria-label="보조창 폭 조절 (끌거나 좌우 화살표 키, 두 번 누르면 기본 폭)" aria-valuemin="340" aria-valuemax="760" aria-valuenow="{{asAwV}}" tabindex="0" onPointerDown="{{awDown}}" onKeyDown="{{awKey}}" style="position:absolute;left:-5px;top:0;bottom:0;width:10px;z-index:6;cursor:col-resize;touch-action:none;outline:0"></div>
 <!-- ○자리:보조창 — 보조창 안 내용(머리 · 탭 · 칸)은 각 화면이 채움 -->
 <!-- ▼표:보조창 원본 학생 표(Screens.dc.html) · tools/table-sync.cjs가 복사 — 여기서 고치지 말 것 -->
 <!-- ▼부품:aside-feed 원본 tools/parts/tpl/aside-feed.html · tools/tpl-sync.cjs가 복사 — 여기서 고치지 말 것 -->
@@ -1857,8 +1862,9 @@ class Component extends DCLogic {
   awNow() { const S = this.state; return Math.max(340, Math.min(760, Math.round(S.aw || (S.lx || {}).aw || 380))); }
   awKeep() { const LX = Object.assign({}, this.state.lx || {}, { aw: this.awNow() }); this.setState({ lx: LX }); }
   awStart(e) { if (e && e.preventDefault) e.preventDefault(); const t = Date.now(); if (this._awT && t - this._awT < 350) { this._awT = 0; this.setState({ aw: 380 }); this.awKeep(); return; } this._awT = t;
-    const el = this.awEl(), sc = el && el.offsetWidth ? (el.getBoundingClientRect().width / el.offsetWidth) || 1 : 1, w0 = el ? el.offsetWidth : this.awNow(), x0 = e.clientX;
-    const mv = (ev) => this.setState({ aw: this.awClamp(w0 + (x0 - ev.clientX) / sc) }); const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); this.awKeep(); };
+    const el = this.awEl(), own = !!(el && el.getAttribute('data-pg') === '1'), sc = !own && el && el.offsetWidth ? (el.getBoundingClientRect().width / el.offsetWidth) || 1 : 1, w0 = el && !own ? el.offsetWidth : this.awNow(), x0 = e.clientX;   /* 개별 페이지(⤢)에서는 보조창 칸이 쪽 전체 폭이라 재지 않고 저장값에서 시작 */
+    const ifr = own && el ? el.querySelector('iframe[data-pgown]') : null; if (ifr) ifr.style.pointerEvents = 'none';   /* 끄는 동안 끼움 화면이 마우스를 가로채지 않게 */
+    const mv = (ev) => this.setState({ aw: this.awClamp(w0 + (x0 - ev.clientX) / sc) }); const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (ifr) ifr.style.pointerEvents = ''; this.awKeep(); };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); }
   awKeyH(e) { const k = e && e.key; if (k !== 'ArrowLeft' && k !== 'ArrowRight') return; if (e.preventDefault) e.preventDefault(); this.setState({ aw: this.awClamp(this.awNow() + (k === 'ArrowLeft' ? 24 : -24)) }); this.awKeep(); }
   // 좁은 폭 규칙(대표 261208 A안 → 기본 틀): 본문(보조창 뺀 폭)이 680보다 좁으면 서브 메뉴를 접음(채팅 칸은 뗌 261213 — o.chat은 늘 false).
@@ -1906,7 +1912,7 @@ class Component extends DCLogic {
       v.asClosing = !on && this._asClosing > Date.now(); v.asideCls = v.asClosing ? 'asout' : ''; }
     v.asideDisp = on || v.asClosing ? 'flex' : 'none';
     { const k = v.sideW + ',' + v.chatW + ',' + (on ? 1 : 0) + (v.asClosing ? 'c' : ''), mk = this._mvK; this._mvK = k;   /* 열고 닫는 움직임 동안 글줄바꿈 · 깨짐 막기(대표 261211): 레이아웃이 바뀌면 루트에 moving을 잠깐 붙임 */
-      if (mk !== undefined && mk !== k && typeof document !== 'undefined' && document.querySelector) { const r = document.querySelector('[data-root]'); if (r) { r.classList.add('moving'); clearTimeout(this._mvT); this._mvT = setTimeout(() => r.classList.remove('moving'), 320); } } } v.asideW = flip && on ? this.awNow() : Math.min(this.awNow(), this.awMax()); v.awDown = (e) => this.awStart(e); v.awKey = (e) => this.awKeyH(e); v.closeAside = close; v.asideLabel = label || '보조창'; }
+      if (mk !== undefined && mk !== k && typeof document !== 'undefined' && document.querySelector) { const r = document.querySelector('[data-root]'); if (r) { r.classList.add('moving'); clearTimeout(this._mvT); this._mvT = setTimeout(() => r.classList.remove('moving'), 320); } } } v.asideW = flip && on ? this.awNow() : Math.min(this.awNow(), this.awMax()); v.asOwW = this.awNow(); v.asAwV = v.asPg === '1' ? v.asOwW : v.asideW;   /* 개별 페이지(⤢)의 주인 보조창도 같은 폭 값(처음 380 · 손으로 340~760 · 같은 저장 lx.aw) — --ow로 css가 받음 */ v.awDown = (e) => this.awStart(e); v.awKey = (e) => this.awKeyH(e); v.closeAside = close; v.asideLabel = label || '보조창'; }
   // 메뉴 아이콘 바꾸기(대표 261211 "제목 아이콘도 눌러서 바꾸게"): 제목 아이콘 = 지금 메뉴 아이콘 = 사이드 메뉴 칸 아이콘. 고른 것은 'hada-v3-menuic' = { "큰,작은": {k: 모양 이름, d: path} }
   mnKey() { const S = this.state || {}; return (S.rs ?? 2) + ',' + (S.ss ?? 0); }
   menuIconOf(g, sub) { const M = this._frMenu || [], gi = M.findIndex((x) => x[0] === g), it = gi < 0 ? null : (M[gi][1] || []).find((x) => x[0] === sub); return it ? it[1] : ''; }   /* 큰 메뉴·칸 이름으로 사이드 아이콘 경로 — 줄이 무엇인가(대상 종류)에 따라 대표 메뉴 아이콘을 쓸 때(명세 icon.메뉴 = [큰 메뉴, 칸], 대표 261212) */
@@ -3573,6 +3579,14 @@ class Component extends DCLogic {
     if (typeof document !== 'undefined' && !document.querySelector('style[data-pgown-css]')) { const st = document.createElement('style'); st.setAttribute('data-pgown-css', '1'); st.textContent = 'aside[data-pg="1"]:has(iframe[data-pgown]) .aspb{padding-right:calc(var(--ow,380px) + 28px)!important}aside[data-pg="1"][data-pgdr="1"]:has(iframe[data-pgown]) .aspb{padding-right:488px!important}aside[data-pg="1"] iframe[data-pgown]{position:absolute;z-index:2;right:0;top:var(--pgt,130px);width:var(--ow,380px);height:calc(100% - var(--pgt,130px));border-left:1px solid #E3E1DC!important}aside[data-pg="1"] iframe[data-pgown][data-pgown-hide="1"]{visibility:hidden}aside:not([data-pg="1"]) iframe[data-pgown]{display:none!important}'; document.head.appendChild(st); }   /* 틀(Full.dc.html) 밖에서 쓰는 모양 — 폭 380 기본(340~760 폭 규칙은 보조창과 같이 다음 단계) */
     return { on: true, src: this._own.src, t: '주인 보조창', hide: !pgOn || this.state.emDr ? '1' : '0' };
   }
+  /* 끼움 캘린더 선언(대표 261214 · 조립 운영일정 3:1 · 휴가 결재 1:3): 선언 cal = { date: '<날짜 칸>', end?: '<끝 날짜 칸>', dot?: '<색>' | { by: '<칸>', map: { 값: 색 이름 }, none?: '<색>' }, leg?: [{ t, c }…] } → E.date(x) · E.end(x) · E.dot(x) · E.leg(범례). 칸 값은 YYYY-MM-DD · YYYY.MM.DD · 시각 붙은 글 모두 받아 'YYYY-MM-DD'로 맞춤. kinds에 'cal'을 넣으면 같은 끼움 보기가 작은 달 · 고른 날 목록으로 그림(주 띠 = calMode:'week'). */
+  embedCal(C, get) {
+    const dv = (x, k) => String(get(x, k) == null ? '' : get(x, k)).trim().replace(/[./]/g, '-').replace(/-(\d)(?=-|$| )/g, '-0$1').slice(0, 10), o = {};
+    if (C.date) o.date = (x) => dv(x, C.date); if (C.end) o.end = (x) => dv(x, C.end);
+    if (C.dot) { const Dt = C.dot, by = typeof Dt === 'object' ? Dt.by : null, map = typeof Dt === 'object' ? Dt.map || {} : null; o.dot = (x) => { const col = typeof Dt === 'string' ? Dt : (by && map[String(get(x, by)).trim()] != null ? map[String(get(x, by)).trim()] : Dt.none || '#8DABE8'); return /^#|^rgb/.test(col) ? col : this.dotPal ? (this.dotPal()[col] || this.optClr && (this.optClr(col) || [])[2] || col) : col; }; }
+    if (C.leg) o.leg = C.leg;
+    return o;
+  }
   embedDecl(D, r) {
     if (!D || !(D.src || (D.edit && D.edit.field))) return null;
     const get = (x, k) => { if (x == null) return ''; if (x[k] != null) return x[k]; if (x.f && x.f[k] != null) return x.f[k]; let v; try { v = this.attrText ? this.attrText(x, k) : ''; } catch (e) { v = ''; } return v == null ? '' : v; };
@@ -3595,6 +3609,7 @@ class Component extends DCLogic {
       add: D.add ? { t: D.add.label || '추가', go: () => { const fn = this[D.add.go]; if (typeof fn !== 'function') { this.flash('연결된 동작이 없습니다: ' + D.add.go); return; } fn.call(this, r); } } : undefined,   /* 추가 단추 선언 add = { label, go: '엔진 메서드 이름' } — 누르면 그 메서드를 (이 줄)로 부름 */
       line: (x) => { const b = fill(ln.b, x), C = b && tone[b] ? this.optClr(tone[b]) : null, st = ln.st ? fill(ln.st, x) : '', X = st && ln.ex && ln.ex[st] ? this.optClr(ln.ex[st]) : null; return { t: fill(ln.t || (EC ? '{' + EC[0].f + '}' : '{이름}'), x), s: fill(ln.s, x), b, bBg: C ? C[0] : undefined, bInk: C ? C[1] : undefined, dot: C ? C[1] : undefined, who: ln.who ? fill(ln.who, x) : undefined, at: ln.at ? fill(ln.at, x) : undefined, meta: ln.meta ? fill(ln.meta, x) : undefined, st: X ? st : undefined, stInk: X ? X[1] : undefined }; },
       fold: D.fold ? { t: D.fold.t, on: (x) => [].concat(D.fold.in || []).map(String).indexOf(String(get(x, D.fold.f))) >= 0 } : undefined,
+      ...(D.cal ? this.embedCal(D.cal, get) : {}),   /* 캘린더 보기 선언 cal:{ date, end?, dot?, leg? } → E.date · E.end · E.dot · E.leg(끼움 'cal' 꼴이 읽는 함수) */
       sum: D.sum ? (L) => (L.length ? fill(D.sum, L[0]) : '') : undefined,
       detail: dt ? (x) => dt.map((k) => [k, get(x, k)]) : undefined,
       menu: M ? { at: M.at, f: Array.isArray(M.f) ? M.f.map((q) => (Array.isArray(q) ? q.map(rowF) : rowF(q))) : M.f, tab: M.tab, pd: M.pd, aside: M.aside } : undefined };
@@ -6983,7 +6998,7 @@ class Component extends DCLogic {
       LX.hold = LX.hold || {}; (R || []).forEach((r) => { if (!(r.enr || []).length) LX.hold[this.rowKey(r)] = act === 'hold'; });
       return who + (act === 'hold' ? ' · 등록 보류로 이동했습니다' : ' · 신규문의로 되돌렸습니다'); },
     rowMenu: (r, go) => { const k = this.stuStKind(r.status), me = this.stuCanMake(), pick = (f) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ mm: null }); f(); }; if (!me) return [];
-      return (['신규문의', '수강 예정', '등록 보류'].indexOf(k) >= 0 ? [{ label: '상담 잡기', sub: '', d: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', pick: pick(() => this.stuCnOpen(r.name, this.stuNextStepKd(r))) }] : []).concat((r.status === '신규문의' || r.status === '등록 보류') && !(r.cl && r.cl.on) ? [{ label: '문의 종료', sub: '', d: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM15 9l-6 6M9 9l6 6', pick: pick(() => this.stuCloseOpen(r)) }] : []); },   /* 줄 ⋯ = 상담 잡기 · 문의 종료(공용 창, 대표 261214 조립-01) — 등록 보류는 문의 탭 토글이 맡아 ⋯에 안 둠 */
+      return []; },   /* 줄 ⋯ 의 상담 잡기 · 문의 종료는 공용 줄 동작(stuActions cn-plan · inq-close)이 이미 넣음 — 여기서 또 넣으면 같은 항목이 두 번(검수 261214) */
     // 열: 이름 · 종류 · 값(get: 줄 r, 덧붙은 값 e = extra) · 저장 열쇠(key, 없으면 표에서 못 고침)
     extra: (r) => r.ex || this.stuEx(r.name),
     cover: (r) => this.gradeC()[r.grade],   // 카드 표지 색 = 학년 색
@@ -7028,13 +7043,13 @@ class Component extends DCLogic {
   }
   // 신규문의 현황(대표 261211): 깔때기(전화 상담 → 방문 상담 → 오리엔테이션 → 등록) + 오래 걸린 문의 — 학생 현황과 같은 원천 student에 '진행 단계' 칸만 더함
   stuInqDash() {
-    const B = this.stuDash(), src = Object.assign({}, B.src), S0 = src.student, ST = ['전화 상담', '방문 상담', '오리엔테이션', '등록'];
-    src.student = Object.assign({}, S0, { cols: S0.cols.concat([{ n: '진행 단계', k: 'opt', get: (r) => (r.status === '신규문의' || r.status === '수강 예정' ? this.stuStep(r) : (['재원', '휴원', '등록 보류', '‹관› 재원', '퇴원'].includes(this.stuStKind(r.status))) ? '수강' : '') }, { n: '문의 중', k: 'opt', get: (r) => (r.status === '신규문의' || r.status === '수강 예정' ? '문의 중' : '') }, { n: '문의 경로', k: 'opt', get: (r) => r.src || '' }, { n: '등록 달', k: 'date', get: (r) => { const d = this.stuRegDay(r); return d ? this.chMk(d) : ''; } }, { n: '최근 6달 문의', k: 'opt', get: (r) => { const q = this.chMk(this.stuLife(r).iq || ''); return q && q >= this.chMonths(6)[0] ? '최근 6달 문의' : ''; } }]) });
+    const B = this.stuDash(), src = Object.assign({}, B.src), S0 = src.student, ST = ['전화 상담', '방문 상담', '오리엔테이션', '등록'], inqSet = () => new Set(this.stuInqRows().map((r) => this.rowKey(r)));   /* 문의 중 = 문의학생 탭과 같은 함수로 셈(대표 261214) */
+    src.student = Object.assign({}, S0, { cols: S0.cols.concat([{ n: '진행 단계', k: 'opt', get: (r) => (inqSet().has(this.rowKey(r)) ? this.stuStep(r) : (['재원', '휴원', '등록 보류', '‹관› 재원', '퇴원'].includes(this.stuStKind(r.status))) ? '수강' : '') }, { n: '문의 중', k: 'opt', get: (r) => (inqSet().has(this.rowKey(r)) ? '문의 중' : '') }, { n: '등록함', k: 'opt', get: (r) => (this.stuRegDay(r) ? '등록함' : '') }, { n: '문의 경로', k: 'opt', get: (r) => r.src || '' }, { n: '등록 달', k: 'date', get: (r) => { const d = this.stuRegDay(r); return d ? this.chMk(d) : ''; } }, { n: '최근 6달 문의', k: 'opt', get: (r) => { const q = this.chMk(this.stuLife(r).iq || ''); return q && q >= this.chMonths(6)[0] ? '최근 6달 문의' : ''; } }]) });
     const cnt = (where) => ({ src: 'student', where, agg: 'count' });
     const CW = (id, step, t) => ({ id, type: 'cal', grp: 0, span: 1, view: '월간', src: [step], t, sub: '{n}건 · 이번 달', none: '이번 달 상담이 없습니다', go: ['학생', '상담'] });
-    return { periods: [], grid: { cols: 4, gap: 16, kpi: '1fr 1fr 1fr', cardH: 300 }, months: 6, groups: [], tabL: '문의현황', first: true, unit: '명', src, fmt: B.fmt, tok: B.tok,
-      kpi: [{ t: '이번 달 문의학생', u: '명', now: cnt({ '문의 달': '$thisM' }), prev: cnt({ '문의 달': '$lastM' }) }, { t: '이번 달 등록학생', u: '명', sub: '수강 예정 포함', now: cnt({ '등록 달': '$thisM' }), prev: cnt({ '등록 달': '$lastM' }) },
-        { t: '이번 달 등록률', u: '%', sub: '문의학생 중 등록학생', now: { op: 'pct', a: cnt({ '등록 달': '$thisM' }), b: cnt({ '문의 달': '$thisM' }) } }],   /* 신규문의 현황(대표 261212): 달력 3칸(전화 상담 · 방문 상담 · 오리엔테이션) + 리스트 1칸 — 숫자 카드 없음(리스트 칸은 261214에 지움, 숫자 · 카드는 흐름 01 명세로 바뀜) */
+    return { periods: [6, 12], grid: { cols: 4, gap: 16, kpi: '1fr 1fr 1fr 1fr', cardH: 300 }, months: 6, groups: [], tabL: '문의현황', first: true, unit: '명', src, fmt: B.fmt, tok: Object.assign({}, B.tok, { recentM: () => this.chMonths(this.nvw(this.cfgOf().vw).dm || 6) }),   /* $recentM = 기간 칩(6 · 12개월)의 달 목록 */
+      kpi: [{ t: '이번 달 문의학생', u: '명', now: cnt({ '문의 달': '$thisM' }), prev: cnt({ '문의 달': '$lastM' }) }, { t: '이번 달 등록학생', u: '명', sub: '등록일시가 이번 달', now: cnt({ '등록 달': '$thisM' }), prev: cnt({ '등록 달': '$lastM' }) },
+        { t: '최근 등록률', u: '%', sub: '기간 안에 문의한 학생 중 등록한 비율', now: { op: 'pct', a: cnt({ '문의 달': '$recentM', '등록함': '등록함' }), b: cnt({ '문의 달': '$recentM' }) } }, { t: '신규문의', u: '명', sub: '문의학생 탭과 같은 수', now: cnt({ '문의 중': '문의 중' }) }],   /* 신규문의 현황(대표 261212): 달력 3칸(전화 상담 · 방문 상담 · 오리엔테이션) + 리스트 1칸 — 숫자 카드 없음(리스트 칸은 261214에 지움, 숫자 · 카드는 흐름 01 명세로 바뀜) */
       cards: [{ id: 'q5', grp: 0, span: 2, t: '월별 문의학생 · 등록학생', sub: '명', dX: true, ss: ['문의학생', '등록학생'], cols: [3, 2], kinds: ['bar', 'line'], kind: 'bar', src: 'student', pts: [{ x: '문의 달', s: '문의학생' }, { x: '등록 달', s: '등록학생' }] },
         { id: 'q6', grp: 0, span: 1, t: '문의 채널 비율', sub: '최근 6달 · 명', x: '문의 경로', src: 'student', where: { '최근 6달 문의': '최근 6달 문의' }, kinds: ['pie', 'hbar'], kind: 'pie' },
         { id: 'q7', grp: 0, span: 1, t: '지금 어디까지 · 상담 단계', sub: '문의 중 학생 · 명', x: '진행 단계', src: 'student', where: { '문의 중': '문의 중' }, kinds: ['hbar', 'pie'], kind: 'hbar' },

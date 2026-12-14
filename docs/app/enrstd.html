@@ -33,6 +33,11 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 /* 움직이는 동안(.24초) 칸이 좁아지며 글이 줄바꿈 · 깨졌다 돌아오는 것 막음 — 줄바꿈 끄고 넘친 곳은 자름 */
 [data-root].moving *{white-space:nowrap!important;flex-wrap:nowrap!important}
 [data-root].moving main,[data-root].moving [aria-label^="화면 머리"],[data-root].moving aside[data-aside]{overflow:hidden}
+/* 개별 페이지(⤢) 주인 보조창 폭(7차-d): 틀의 보조창 폭 한 값(--ow = awNow: 처음 380 · 손으로 340~760 · 저장 lx.aw)을 주인 보조창(iframe)에도 같게. 손잡이(.awh)는 주인 보조창 왼쪽 가장자리로 옮겨 같은 손잡이 · 끌기 · 두 번 누르면 기본 · 화살표 키 */
+html aside[data-aside][data-pg="1"] iframe[data-pgown]{width:var(--ow,380px)!important;box-sizing:border-box}
+html aside[data-pg="1"]:has(iframe[data-pgown]) .aspb{padding-right:calc(var(--ow,380px) + 24px + 4px)!important}
+html aside[data-aside][data-pg="1"][data-pgdr="1"]:has(iframe[data-pgown]) .aspb{padding-right:488px!important}
+html aside[data-aside][data-pg="1"]:not([data-pgdr="1"]):has(iframe[data-pgown]:not([data-pgown-hide="1"])) .awh{display:block!important;left:auto!important;right:calc(var(--ow,380px) - 5px)!important;top:var(--pgt,130px)!important}   /* 손잡이의 인라인 left · top을 이김 */
 @keyframes chatfade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.chatfade{animation:none!important}}
 @keyframes chshow{0%,82%{opacity:0}100%{opacity:1}}
@@ -1863,8 +1868,8 @@ window.HADA_FEATHER = {"activity":["M22 12L18 12L15 21L9 3L6 12L2 12","활동 �
 <!-- ●자리:본문 -->
 </main>
 
-<aside data-aside="1" data-pg="{{asPg}}" data-pgdr="{{asPgDr}}" class="{{asideCls}}" aria-label="{{asideLabel}}" style="--pgw:{{asPgW}}px;width:{{asideW}}px;flex:none;position:relative;z-index:20;box-sizing:border-box;display:{{asideDisp}};flex-direction:column;min-height:0;background:#FFFFFF;border-left:1px solid #EFEEEB">
-<div role="separator" class="awh" aria-orientation="vertical" aria-label="보조창 폭 조절 (끌거나 좌우 화살표 키, 두 번 누르면 기본 폭)" aria-valuemin="340" aria-valuemax="760" aria-valuenow="{{asideW}}" tabindex="0" onPointerDown="{{awDown}}" onKeyDown="{{awKey}}" style="position:absolute;left:-5px;top:0;bottom:0;width:10px;z-index:6;cursor:col-resize;touch-action:none;outline:0"></div>
+<aside data-aside="1" data-pg="{{asPg}}" data-pgdr="{{asPgDr}}" class="{{asideCls}}" aria-label="{{asideLabel}}" style="--pgw:{{asPgW}}px;--ow:{{asOwW}}px;width:{{asideW}}px;flex:none;position:relative;z-index:20;box-sizing:border-box;display:{{asideDisp}};flex-direction:column;min-height:0;background:#FFFFFF;border-left:1px solid #EFEEEB">
+<div role="separator" class="awh" aria-orientation="vertical" aria-label="보조창 폭 조절 (끌거나 좌우 화살표 키, 두 번 누르면 기본 폭)" aria-valuemin="340" aria-valuemax="760" aria-valuenow="{{asAwV}}" tabindex="0" onPointerDown="{{awDown}}" onKeyDown="{{awKey}}" style="position:absolute;left:-5px;top:0;bottom:0;width:10px;z-index:6;cursor:col-resize;touch-action:none;outline:0"></div>
 <!-- ○자리:보조창 — 보조창 안 내용(머리 · 탭 · 칸)은 각 화면이 채움 -->
 <!-- ▼표:보조창 원본 학생 표(Screens.dc.html) · tools/table-sync.cjs가 복사 — 여기서 고치지 말 것 -->
 <!-- ▼부품:aside-feed 원본 tools/parts/tpl/aside-feed.html · tools/tpl-sync.cjs가 복사 — 여기서 고치지 말 것 -->
@@ -2830,8 +2835,9 @@ class Component extends DCLogic {
   awNow() { const S = this.state; return Math.max(340, Math.min(760, Math.round(S.aw || (S.lx || {}).aw || 380))); }
   awKeep() { const LX = Object.assign({}, this.state.lx || {}, { aw: this.awNow() }); this.setState({ lx: LX }); }
   awStart(e) { if (e && e.preventDefault) e.preventDefault(); const t = Date.now(); if (this._awT && t - this._awT < 350) { this._awT = 0; this.setState({ aw: 380 }); this.awKeep(); return; } this._awT = t;
-    const el = this.awEl(), sc = el && el.offsetWidth ? (el.getBoundingClientRect().width / el.offsetWidth) || 1 : 1, w0 = el ? el.offsetWidth : this.awNow(), x0 = e.clientX;
-    const mv = (ev) => this.setState({ aw: this.awClamp(w0 + (x0 - ev.clientX) / sc) }); const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); this.awKeep(); };
+    const el = this.awEl(), own = !!(el && el.getAttribute('data-pg') === '1'), sc = !own && el && el.offsetWidth ? (el.getBoundingClientRect().width / el.offsetWidth) || 1 : 1, w0 = el && !own ? el.offsetWidth : this.awNow(), x0 = e.clientX;   /* 개별 페이지(⤢)에서는 보조창 칸이 쪽 전체 폭이라 재지 않고 저장값에서 시작 */
+    const ifr = own && el ? el.querySelector('iframe[data-pgown]') : null; if (ifr) ifr.style.pointerEvents = 'none';   /* 끄는 동안 끼움 화면이 마우스를 가로채지 않게 */
+    const mv = (ev) => this.setState({ aw: this.awClamp(w0 + (x0 - ev.clientX) / sc) }); const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (ifr) ifr.style.pointerEvents = ''; this.awKeep(); };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); }
   awKeyH(e) { const k = e && e.key; if (k !== 'ArrowLeft' && k !== 'ArrowRight') return; if (e.preventDefault) e.preventDefault(); this.setState({ aw: this.awClamp(this.awNow() + (k === 'ArrowLeft' ? 24 : -24)) }); this.awKeep(); }
   // 좁은 폭 규칙(대표 261208 A안 → 기본 틀): 본문(보조창 뺀 폭)이 680보다 좁으면 서브 메뉴를 접음(채팅 칸은 뗌 261213 — o.chat은 늘 false).
@@ -2879,7 +2885,7 @@ class Component extends DCLogic {
       v.asClosing = !on && this._asClosing > Date.now(); v.asideCls = v.asClosing ? 'asout' : ''; }
     v.asideDisp = on || v.asClosing ? 'flex' : 'none';
     { const k = v.sideW + ',' + v.chatW + ',' + (on ? 1 : 0) + (v.asClosing ? 'c' : ''), mk = this._mvK; this._mvK = k;   /* 열고 닫는 움직임 동안 글줄바꿈 · 깨짐 막기(대표 261211): 레이아웃이 바뀌면 루트에 moving을 잠깐 붙임 */
-      if (mk !== undefined && mk !== k && typeof document !== 'undefined' && document.querySelector) { const r = document.querySelector('[data-root]'); if (r) { r.classList.add('moving'); clearTimeout(this._mvT); this._mvT = setTimeout(() => r.classList.remove('moving'), 320); } } } v.asideW = flip && on ? this.awNow() : Math.min(this.awNow(), this.awMax()); v.awDown = (e) => this.awStart(e); v.awKey = (e) => this.awKeyH(e); v.closeAside = close; v.asideLabel = label || '보조창'; }
+      if (mk !== undefined && mk !== k && typeof document !== 'undefined' && document.querySelector) { const r = document.querySelector('[data-root]'); if (r) { r.classList.add('moving'); clearTimeout(this._mvT); this._mvT = setTimeout(() => r.classList.remove('moving'), 320); } } } v.asideW = flip && on ? this.awNow() : Math.min(this.awNow(), this.awMax()); v.asOwW = this.awNow(); v.asAwV = v.asPg === '1' ? v.asOwW : v.asideW;   /* 개별 페이지(⤢)의 주인 보조창도 같은 폭 값(처음 380 · 손으로 340~760 · 같은 저장 lx.aw) — --ow로 css가 받음 */ v.awDown = (e) => this.awStart(e); v.awKey = (e) => this.awKeyH(e); v.closeAside = close; v.asideLabel = label || '보조창'; }
   // 메뉴 아이콘 바꾸기(대표 261211 "제목 아이콘도 눌러서 바꾸게"): 제목 아이콘 = 지금 메뉴 아이콘 = 사이드 메뉴 칸 아이콘. 고른 것은 'hada-v3-menuic' = { "큰,작은": {k: 모양 이름, d: path} }
   mnKey() { const S = this.state || {}; return (S.rs ?? 2) + ',' + (S.ss ?? 0); }
   menuIconOf(g, sub) { const M = this._frMenu || [], gi = M.findIndex((x) => x[0] === g), it = gi < 0 ? null : (M[gi][1] || []).find((x) => x[0] === sub); return it ? it[1] : ''; }   /* 큰 메뉴·칸 이름으로 사이드 아이콘 경로 — 줄이 무엇인가(대상 종류)에 따라 대표 메뉴 아이콘을 쓸 때(명세 icon.메뉴 = [큰 메뉴, 칸], 대표 261212) */
@@ -4546,6 +4552,14 @@ class Component extends DCLogic {
     if (typeof document !== 'undefined' && !document.querySelector('style[data-pgown-css]')) { const st = document.createElement('style'); st.setAttribute('data-pgown-css', '1'); st.textContent = 'aside[data-pg="1"]:has(iframe[data-pgown]) .aspb{padding-right:calc(var(--ow,380px) + 28px)!important}aside[data-pg="1"][data-pgdr="1"]:has(iframe[data-pgown]) .aspb{padding-right:488px!important}aside[data-pg="1"] iframe[data-pgown]{position:absolute;z-index:2;right:0;top:var(--pgt,130px);width:var(--ow,380px);height:calc(100% - var(--pgt,130px));border-left:1px solid #E3E1DC!important}aside[data-pg="1"] iframe[data-pgown][data-pgown-hide="1"]{visibility:hidden}aside:not([data-pg="1"]) iframe[data-pgown]{display:none!important}'; document.head.appendChild(st); }   /* 틀(Full.dc.html) 밖에서 쓰는 모양 — 폭 380 기본(340~760 폭 규칙은 보조창과 같이 다음 단계) */
     return { on: true, src: this._own.src, t: '주인 보조창', hide: !pgOn || this.state.emDr ? '1' : '0' };
   }
+  /* 끼움 캘린더 선언(대표 261214 · 조립 운영일정 3:1 · 휴가 결재 1:3): 선언 cal = { date: '<날짜 칸>', end?: '<끝 날짜 칸>', dot?: '<색>' | { by: '<칸>', map: { 값: 색 이름 }, none?: '<색>' }, leg?: [{ t, c }…] } → E.date(x) · E.end(x) · E.dot(x) · E.leg(범례). 칸 값은 YYYY-MM-DD · YYYY.MM.DD · 시각 붙은 글 모두 받아 'YYYY-MM-DD'로 맞춤. kinds에 'cal'을 넣으면 같은 끼움 보기가 작은 달 · 고른 날 목록으로 그림(주 띠 = calMode:'week'). */
+  embedCal(C, get) {
+    const dv = (x, k) => String(get(x, k) == null ? '' : get(x, k)).trim().replace(/[./]/g, '-').replace(/-(\d)(?=-|$| )/g, '-0$1').slice(0, 10), o = {};
+    if (C.date) o.date = (x) => dv(x, C.date); if (C.end) o.end = (x) => dv(x, C.end);
+    if (C.dot) { const Dt = C.dot, by = typeof Dt === 'object' ? Dt.by : null, map = typeof Dt === 'object' ? Dt.map || {} : null; o.dot = (x) => { const col = typeof Dt === 'string' ? Dt : (by && map[String(get(x, by)).trim()] != null ? map[String(get(x, by)).trim()] : Dt.none || '#8DABE8'); return /^#|^rgb/.test(col) ? col : this.dotPal ? (this.dotPal()[col] || this.optClr && (this.optClr(col) || [])[2] || col) : col; }; }
+    if (C.leg) o.leg = C.leg;
+    return o;
+  }
   embedDecl(D, r) {
     if (!D || !(D.src || (D.edit && D.edit.field))) return null;
     const get = (x, k) => { if (x == null) return ''; if (x[k] != null) return x[k]; if (x.f && x.f[k] != null) return x.f[k]; let v; try { v = this.attrText ? this.attrText(x, k) : ''; } catch (e) { v = ''; } return v == null ? '' : v; };
@@ -4568,6 +4582,7 @@ class Component extends DCLogic {
       add: D.add ? { t: D.add.label || '추가', go: () => { const fn = this[D.add.go]; if (typeof fn !== 'function') { this.flash('연결된 동작이 없습니다: ' + D.add.go); return; } fn.call(this, r); } } : undefined,   /* 추가 단추 선언 add = { label, go: '엔진 메서드 이름' } — 누르면 그 메서드를 (이 줄)로 부름 */
       line: (x) => { const b = fill(ln.b, x), C = b && tone[b] ? this.optClr(tone[b]) : null, st = ln.st ? fill(ln.st, x) : '', X = st && ln.ex && ln.ex[st] ? this.optClr(ln.ex[st]) : null; return { t: fill(ln.t || (EC ? '{' + EC[0].f + '}' : '{이름}'), x), s: fill(ln.s, x), b, bBg: C ? C[0] : undefined, bInk: C ? C[1] : undefined, dot: C ? C[1] : undefined, who: ln.who ? fill(ln.who, x) : undefined, at: ln.at ? fill(ln.at, x) : undefined, meta: ln.meta ? fill(ln.meta, x) : undefined, st: X ? st : undefined, stInk: X ? X[1] : undefined }; },
       fold: D.fold ? { t: D.fold.t, on: (x) => [].concat(D.fold.in || []).map(String).indexOf(String(get(x, D.fold.f))) >= 0 } : undefined,
+      ...(D.cal ? this.embedCal(D.cal, get) : {}),   /* 캘린더 보기 선언 cal:{ date, end?, dot?, leg? } → E.date · E.end · E.dot · E.leg(끼움 'cal' 꼴이 읽는 함수) */
       sum: D.sum ? (L) => (L.length ? fill(D.sum, L[0]) : '') : undefined,
       detail: dt ? (x) => dt.map((k) => [k, get(x, k)]) : undefined,
       menu: M ? { at: M.at, f: Array.isArray(M.f) ? M.f.map((q) => (Array.isArray(q) ? q.map(rowF) : rowF(q))) : M.f, tab: M.tab, pd: M.pd, aside: M.aside } : undefined };
@@ -7827,8 +7842,8 @@ class Component extends DCLogic {
     cal: P.cal ? (this.plCal ? Object.assign({}, P.cal, this.plCal()) : P.cal) : undefined,   /* 캘린더 보기 선언(공용 · 날짜 열이 없어도 출처만으로 캘린더를 켬 — 예: 시간표 = cal { view, views, ov, merge: [수업] }) */
     /* 보조창 탭(대표 261210 "정보 · 기록 · 관련 기록 — 상담도 비슷, 피드 보기면 기록 탭만 제외"): 명세 feed.body가 있으면 기록(본문 편집기) · rel이 있으면 관련 기록. 피드 보기에서는 본문이 피드에 보이므로 기록 탭을 뺌 */
     aside: { label: P.noun + ' 상세 서랍',
-      tabs: (P.feed && P.feed.body) || P.doc ? () => ['정보'].concat(this.plFeedOn() ? [] : ['기록'], P.rel ? ['관련 기록'] : [], this.plZT ? this.plZT().map((z) => z.tab) : []) : (this.plZT ? () => ['정보'].concat(this.plZT().map((z) => z.tab)) : ['정보']),   /* 명세 doc = 피드 없이 기록 탭만(할 일 · 보고서 · 학습기록, 대표 261211) · 화면 extra의 plZT() = 아래 기록 탭 [{ tab, em(r) }](칩 + 끼움, 타고다니기 지도 261213) */
-      em: (r, c, tab) => { const z = this.plZT ? this.plZT().find((q) => q.tab === tab) : null; return z ? z.em(r) : (tab === '관련 기록' ? this.plRelEm(r) : null); }, tabT: (r, t) => (t === '관련 기록' && P.rel && r[(P.cols.find((x) => x.name === P.rel.by) || {}).key] ? r[(P.cols.find((x) => x.name === P.rel.by) || {}).key] + ' 관련 기록' : ''),
+      tabs: (P.feed && P.feed.body) || P.doc ? (r) => ['정보'].concat(this.plFeedOn() ? [] : ['기록'], P.rel ? ['관련 기록'] : [], this.plZT ? this.plZT(r).map((z) => z.tab) : []) : (this.plZT ? (r) => ['정보'].concat(this.plZT(r).map((z) => z.tab)) : ['정보']),   /* 명세 doc = 피드 없이 기록 탭만(할 일 · 보고서 · 학습기록, 대표 261211) · 화면 extra의 plZT() = 아래 기록 탭 [{ tab, em(r) }](칩 + 끼움, 타고다니기 지도 261213) */
+      em: (r, c, tab) => { const z = this.plZT ? this.plZT(r).find((q) => q.tab === tab) : null; return z ? z.em(r) : (tab === '관련 기록' ? this.plRelEm(r) : null); }, tabT: (r, t) => (t === '관련 기록' && P.rel && r[(P.cols.find((x) => x.name === P.rel.by) || {}).key] ? r[(P.cols.find((x) => x.name === P.rel.by) || {}).key] + ' 관련 기록' : ''),
       head: (r) => ({ info: [r.status].concat(P.cols.slice(0, 2).map((c) => r[c.key]).filter(Boolean)) }), blocks: (r, c, tab) => (tab === '기록' ? this.plDocBlock(r) : this.plBlocks(r, c)), page: this.plPage ? this.plPage() : undefined, ...(P.aside || {}) },   /* 명세 aside(JSON 값만 — label · tabs · page 등)를 칸 단위로 덮음(함수 꼴 em · blocks · head · vals는 화면 덧붙임) */   /* 개별 페이지 선언(aside.page) — 화면 extra의 plPage(예: 수강학생 = 탭 구분) */
     addConfirm: this.plAddConfirm ? this.plAddConfirm() : undefined,   /* 머리 '+ 추가' = 확인 창(명세 addConfirm {t, decl} — 화면 extra의 plAddConfirm, 예: 수강학생 = 수강등록 중형 창) */
     bulk: this.plBulk ? this.plBulk() : undefined,   /* 일괄 막대 선언(공용 bulk — 화면 extra의 plBulk, 예: 시간표 = 시간표 복사) */
@@ -8232,7 +8247,17 @@ class Component extends DCLogic {
     return L; }
   // ── 수강학생 개별 페이지(대표 261212 "등록은 반드시 개별 페이지"): 탭 = 내용 구분. 공용 plain-block이 aside.page = plPage()를 읽음(page 선언 — 개별 페이지 틀 4장). 보조창은 '정보' 한 탭 그대로(축약판).
   //   지금 있는 자료로 채우는 탭: 정보 · 수업 시간 · 휴원 · 이력. 출석 · 진도/학습 · 수강료 탭은 그 자료의 원본(출결 · 진도 · 수강료 화면)이 이 화면에 없어 서버 연결 뒤에 더함(기획 플로우 4-5). 탭 안 줄을 누르면 그 줄의 자세히(detail)가 열림.
-  plPage() { const TB = ['정보', '수업 시간', '휴원', '진도/학습', '수강료', '이력']; return { tabs: TB, head: (r, c) => ({ info: [r.status].concat((this.SPEC().cols || []).slice(0, 2).map((x) => r[x.key]).filter(Boolean)), actions: TB[Math.min((c && c.dtab) || 0, TB.length - 1)] === '수강료' ? this.enrFeeActs(r) : [] }), blocks: (r, c, tab) => (tab === '정보' ? this.plBlocks(r, c) : { secs: null }), em: (r, c, tab) => (tab === '수업 시간' ? this.enrSlotEm(r) : tab === '휴원' ? this.enrPauseEm(r) : tab === '진도/학습' ? this.enrProgEm(r) : tab === '수강료' ? this.enrFeeEm(r) : tab === '이력' ? this.enrHistEm(r) : null) }; }
+  // P-수강(탭설계-02 3-2, 대표 261214): 수강 한 줄의 탭 = 관계 DB 하나, 상태별로 줄임 — 수강 예정(보류) = 정보 · 수업시간 · 이력 / 수강 중 = 정보 · 수업시간 · 진도 · 수강료 · 이력 / 휴원 = 수강 중 탭 + 휴원(정보 바로 뒤) / 수강 종료 = 정보 · 진도 · 수강료 · 이력. 보조창 = 개별 페이지 축소형이라 같은 탭(plZT)을 씀.
+  //   엔진 대기: '출석' 탭(단 3:1 = 출석 캘린더 | 보강 목록, E1 tab-dash · E2 page-embed) — 들어오면 수업시간 뒤에 한 줄 더함(예정 · 종료에서는 종료만 해당 없음: 종료 = 정보 · 출석 · 진도 · 수강료 · 이력).
+  plZT(r) {
+    const N = this.ENR(), st = r && r.status, plan = !st || st === N.plan || st === N.hold, T = (tab, em) => ({ tab, em }), L = [];
+    if (st === N.pause) L.push(T('휴원', (x) => this.enrPauseEm(x)));
+    if (st !== N.end) L.push(T('수업시간', (x) => this.enrSlotEm(x)));
+    if (!plan) L.push(T('진도', (x) => this.enrProgEm(x)), T('수강료', (x) => this.enrFeeEm(x)));
+    L.push(T('이력', (x) => this.enrHistEm(x)));
+    return L;
+  }
+  plPage() { const TB = (r) => ['정보'].concat(this.plZT(r).map((z) => z.tab)); return { tabs: TB, head: (r, c) => ({ info: [r.status].concat((this.SPEC().cols || []).slice(0, 2).map((x) => r[x.key]).filter(Boolean)), actions: TB(r)[Math.min((c && c.dtab) || 0, TB(r).length - 1)] === '수강료' ? this.enrFeeActs(r) : [] }), blocks: (r, c, tab) => (tab === '정보' ? this.plBlocks(r, c) : { secs: null }), em: (r, c, tab) => { const z = this.plZT(r).find((q) => q.tab === tab); return z ? z.em(r) : null; } }; }
   enrDot(s) { return String(s || '').replace(/-/g, '.'); }
   enrPal(n) { return this.optClr(n) || ['#EFEEEB', '#4A4842']; }
   // 수업 시간 = 이 수강이 다니는 시간표 줄(수강 시간이 비면 클래스 모든 시간) + 줄마다 앞으로 수업 날짜 3개
@@ -8240,7 +8265,7 @@ class Component extends DCLogic {
     const L = this.enrSlotsOf(r.c0), sel = (r.slots || []).map((x) => x.timetable_id), all = !sel.length, D = ['일', '월', '화', '수', '목', '금', '토'], T = this.today(), pk = this.rowKey(r);
     const next = (x) => { const di = D.indexOf(x.day); if (di < 0) return []; const o = [], d = new Date(T + 'T00:00:00'); for (let i = 0; i < 60 && o.length < 3; i++) { if (d.getDay() === di) { const s = d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0'); if (!x.to || s.replace(/\./g, '-') <= String(x.to).replace(/\./g, '-')) o.push(s); } d.setDate(d.getDate() + 1); } return o; };
     const rows = L.map((x) => ({ k: x.k, t: x.day + ' ' + (x.s || '') + '–' + (x.e || ''), room: x.room || '', on: all || sel.includes(x.k), nx: next(x) }));
-    return { id: 'enrslot', pk, t: '수업 시간', unit: '줄', kinds: ['list'], rows: () => rows, key: (x) => x.k, none: '이 클래스에는 아직 시간표가 없습니다', note: '수강 시간을 바꾸는 곳 = 수강학생 표의 줄 메뉴(수강 시간 고르기). 비어 있으면 클래스의 모든 시간입니다.',
+    return { id: 'enrslot', pk, t: '수업시간', unit: '줄', kinds: ['list'], rows: () => rows, key: (x) => x.k, none: '이 클래스에는 아직 시간표가 없습니다', note: '수강 시간을 바꾸는 곳 = 수강학생 표의 줄 메뉴(수강 시간 고르기). 비어 있으면 클래스의 모든 시간입니다.',
       line: (x) => { const C = x.on ? this.enrPal('초록') : this.enrPal('회색'); return { t: x.t, s: (x.room || '강의실 미정') + (x.nx.length ? ' · 다음 ' + x.nx[0].slice(5) : ''), b: x.on ? '다님' : '다니지 않음', bBg: C[0], bInk: C[1], dot: C[1] }; },
       detail: (x) => [['클래스', r.c0], ['시간', x.t], ['강의실', x.room || '미정'], ['이 수강', x.on ? (all ? '다님(클래스 모든 시간)' : '다님(고른 시간)') : '다니지 않음'], ['앞으로 수업', x.nx.length ? x.nx.join(' · ') : '없음']], perm: { add: false, edit: false } };
   }
@@ -8277,7 +8302,7 @@ class Component extends DCLogic {
     const P = this.cbProgRows().filter((x) => x.name === r.c0 && (!x.stu || x.stu === r.name)), g = (a, n) => this.calCol('slogstd', a, n), RC = this.calLxRows('slogstd').filter((a) => g(a, '학생') === r.name && g(a, '수업') === r.c0);   /* 학습기록 줄은 칸 이름으로(card-lib SCRC slogstd) */
     const CL = { '진행 중': '초록', '다음': '파랑', '종료': '회색', '완료': '회색', '사용 안 함': '노랑' }, pct = (x) => Math.round((Number(x.rate) || 0) * 100) + '%';
     const recs = (x) => RC.filter((a) => g(a, '교재') === x.book).sort((a, b) => String(g(b, '날짜')).localeCompare(String(g(a, '날짜'))));
-    return { id: 'enrprog', pk: this.rowKey(r), t: '진도/학습', unit: '건', kinds: ['list'], rows: () => P, key: (x) => x.book + '|' + (x.stu || ''), none: '이 클래스에는 반 교재가 없습니다 — 클래스의 교재 칸에서 정합니다', note: '반 교재마다 진도가 \'다음\'으로 저절로 생깁니다(이 등록 이전의 진도 값은 따라오지 않습니다). 위치 · 상태는 진도 화면에서 고칩니다.',
+    return { id: 'enrprog', pk: this.rowKey(r), t: '진도', unit: '건', kinds: ['list'], rows: () => P, key: (x) => x.book + '|' + (x.stu || ''), none: '이 클래스에는 반 교재가 없습니다 — 클래스의 교재 칸에서 정합니다', note: '반 교재마다 진도가 \'다음\'으로 저절로 생깁니다(이 등록 이전의 진도 값은 따라오지 않습니다). 위치 · 상태는 진도 화면에서 고칩니다.',
       line: (x) => { const C = this.enrPal(CL[x.status] || '회색'), n = recs(x).length; return { t: x.book + (x.stu ? ' (이 학생만)' : ''), s: (x.unit ? x.unit + ' · ' : '') + pct(x) + (n ? ' · 학습기록 ' + n : ''), b: x.status, bBg: C[0], bInk: C[1], dot: C[1] }; },
       detail: (x) => [['학생', r.name], ['클래스', r.c0], ['교재', x.book], ['상태', x.status], ['지금 위치', x.unit || '시작 전'], ['진도율', pct(x)]].concat(recs(x).slice(0, 3).map((a, i) => ['학습기록 ' + (i + 1), this.enrDot(g(a, '날짜')) + ' · ' + (g(a, '나간 단원') || '위치 없음')])), perm: { add: false, edit: false } };
   }
