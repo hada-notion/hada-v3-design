@@ -7,7 +7,7 @@
   PROPS() { return this._propT || (this._propT = {
     '글': { t: 'text' }, '숫자': { t: 'num' }, '금액': { t: 'num', unit: '원' }, '날짜': { t: 'date' }, '기간': { t: 'range' }, '시간': { t: 'time' },
     '선택': { t: 'sel' }, '여러 선택': { t: 'msel' }, '상태': { t: 'sel', badge: true }, '체크': { t: 'toggle' }, '연결': { t: 'sel', ref: true }, '계산': { t: 'num', ro: true },
-    '사람': { t: 'sel', person: true }, '전화': { t: 'text', phone: true }, '사진': { t: 'img' }, '파일': { t: 'text', file: true } }); }
+    '사람': { t: 'sel', person: true }, '전화': { t: 'text', phone: true }, '사진': { t: 'img' }, '파일': { t: 'text', file: true }, '긴 글': { t: 'text', long: true } }); }
   /* 필터 연산 = 안쪽 꼴마다(지금 화면과 같은 넷 — 여러 선택 · 시간 · 체크 연산은 기획 문서 규칙, 필터 창 부품 확인 뒤 여기에 더함) */
   PROP_OPS() { return { text: ['포함', '이다', '아님', '비어 있음'], num: ['같음', '이상', '이하', '사이'], date: ['이후', '이전', '기간'], sel: ['이다', '아님'] }; }
   /* 열 이름 추측 — 옮기는 동안만. 요일 · 달 · 학년은 선택(옵션 칩)으로 옮김(대표 261214 ⑥). staff = 사람(직원) 칸 · ref = 기준정보 글 칸(칩 아님) · cls = 클래스 점 · end = 캘린더 끝 날 · kind = 캘린더 종류 칸 */
@@ -21,7 +21,7 @@
     if (!D) throw new Error('속성 ' + (c.name || '') + ': 모르는 이름표 ' + P.k + ' (' + Object.keys(this.PROPS()).join(' · ') + ')');
     c._propDecl = P.k; if (!c.type) c.type = D.t; if (D.badge && c.badge == null) c.badge = true; if (D.ref && c.ref == null) c.ref = true; if (D.ro && c.ro == null) c.ro = true;
     const unit = P.o.find((x) => !/^합계/.test(x)) ; if (D.t === 'num' && c.numUnit == null && (D.unit || unit)) c.numUnit = D.unit || unit;
-    if (P.o.includes('합계 없음') && c.sum == null) c.sum = false; if (D.file && c.file == null) c.file = true; if (D.person || D.phone || D.file || P.k === '사진') this.propDeclNew(c, P, D); return this.propFix(c); }
+    if (P.o.includes('합계 없음') && c.sum == null) c.sum = false; if (D.file && c.file == null) c.file = true; if (D.long && c.long == null) c.long = true; if (D.person || D.phone || D.file || P.k === '사진') this.propDeclNew(c, P, D); return this.propFix(c); }
   /* 새 종류 4개(사람 · 전화 · 사진 · 파일)의 옵션 → 칸 꼴. 이미 적힌 값은 덮지 않음 */
   propDeclNew(c, P, D) { const O = P.o, has = (x) => O.includes(x);
     if (D.person) { const k = O.find((x) => x === '직원' || x === '학생') || '직원'; if (c.link == null) c.link = k; if (k === '직원' && c.staff == null) c.staff = true; if (has('자동') && c.ro == null) c.ro = true; if (has('여럿') && c.many == null) c.many = true; }
@@ -34,7 +34,7 @@
     if (c.calc || c.roll || c.via) return '계산'; if (t === 'toggle') return '체크'; if (t === 'msel' || c.multi) return '여러 선택'; if (t === 'range') return '기간'; if (t === 'time') return '시간'; if (t === 'date') return '날짜'; if (t === 'img') return '사진'; if (c.file) return '파일';
     if (t === 'num') return c.numUnit === '원' || c.fmt === 'won' ? '금액' : '숫자';
     if (t === 'sel') { if (c.badge) return '상태'; if (c.staff || c.person || c.link === '학생' || R.staff.test(n)) return '사람'; if (c.ref || R.ref.test(n)) return '연결'; return '선택'; }
-    if (c.phone || String(c.key || '').indexOf('gp:') === 0) return '전화'; return '글'; }
+    if (c.long) return '긴 글'; if (c.phone || String(c.key || '').indexOf('gp:') === 0) return '전화'; return '글'; }
   /* 정렬 · 거르기 · 합계가 읽는 숫자(글에 붙은 쉼표 · 단위는 뺌) */
   propNum(t) { return Number(String(t == null ? '' : t).replace(/[^0-9.-]/g, '')); }
   /* 합계 줄에 더하는 칸 = 숫자 꼴이고 합계 없음이 아닌 칸 */
@@ -164,4 +164,27 @@
   propPhotoView(cols) { return (cols || []).some((c) => c && this.propOf(c) === '사진'); }
   /* 좁은 화면: 사진은 이름 칸 앞으로 합침 · 파일은 숨김 순위 5 · 폰 카드는 사진 = 왼쪽 그림, 파일 = 숨김 */
   propFileNarrow(c) { return this.propOf(c) === '사진' ? { merge: 'name', rank: 0, card: 'left' } : { merge: '', rank: 5, card: 'hide' }; }
+  // ── ○새 종류: 긴 글 (기획 1-01 글의 옵션 long을 공용 종류로 — 메모 · 비고 · 특이사항 · 보류 사유). 선언 `prop: '긴 글'` ──
+  //   보기: 줄바꿈 그대로, 3줄까지만 보이고 넘으면 '더 보기'(누르면 펼침 · '접기'). 편집: 누르면 여러 줄 입력칸 — 자동 높이 · Shift+Enter 줄바꿈 · 바깥 누름 또는 Ctrl+Enter 저장 · Esc 취소 · 오른쪽 아래 크기 손잡이(세로만, 최소 3줄) · 늘린 높이는 그 칸에 기억(보는 사람별 편의값 localStorage, 열쇠 = 메뉴 + 칸 이름).
+  /* 보기 값: { empty, t(보일 글), clip(잘렸나), moreOn, moreT } — N줄 넘는 글만 잘림. 줄 수 · 빈 줄은 글 그대로 셈 */
+  propLongView(v, expanded, N) { const t = String(v == null ? '' : v).replace(/\r\n?/g, '\n').replace(/\s+$/, ''), L = t.split('\n'), n = N || 3, over = L.length > n;
+    return { empty: !t.trim(), t: over && !expanded ? L.slice(0, n).join('\n') : t, clip: over && !expanded, moreOn: over, moreT: expanded ? '접기' : '더 보기', lines: L.length }; }
+  /* 입력칸 키 → 'save'(Ctrl · ⌘ + Enter) · 'cancel'(Esc) · ''(그 밖은 글자 그대로 — Enter · Shift+Enter 모두 줄바꿈) */
+  propLongKey(e) { if (!e || e.isComposing || e.keyCode === 229) return ''; if (e.key === 'Escape') return 'cancel'; if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) return 'save'; return ''; }
+  /* 늘린 높이 기억: 열쇠 = 메뉴 + 칸 이름. 읽기 · 쓰기 모두 try/catch(막힌 환경에서도 화면은 그대로) */
+  propLongHKey(menu, col) { return 'hada-v3-longh:' + String(menu || '') + ':' + String(col || ''); }
+  propLongHGet(menu, col) { try { const n = Number(typeof localStorage !== 'undefined' && localStorage.getItem(this.propLongHKey(menu, col))); return n > 0 ? n : 0; } catch (e) { return 0; } }
+  propLongHSet(menu, col, h) { try { if (typeof localStorage === 'undefined') return; if (h > 0) localStorage.setItem(this.propLongHKey(menu, col), String(Math.round(h))); else localStorage.removeItem(this.propLongHKey(menu, col)); } catch (e) {} }
+  /* 높이 맞춤: 글 높이(scrollHeight)와 기억한 높이 중 큰 쪽, 최소 3줄(min = 3줄 높이 px) */
+  propLongFit(el, min, mem) { if (!el || !el.style) return; el.style.height = 'auto'; el.style.height = Math.max(min || 0, mem || 0, el.scrollHeight + (el.offsetHeight - el.clientHeight)) + 'px'; }
+  /* 입력칸에 붙이기(칸이 그려진 뒤 한 번): 처음 높이 · 치면 자동 높이 · 손잡이로 끌면 그 높이를 기억 — o = { menu, col, min } → 떼는 함수 */
+  propLongBind(el, o) { if (!el || el._plBound) return () => {}; el._plBound = true; o = o || {}; const min = o.min || 88; let mem = this.propLongHGet(o.menu, o.col);
+    const fit = () => this.propLongFit(el, min, mem), grown = () => { const h = el.offsetHeight; mem = h > min + 1 && h > el.scrollHeight + 4 ? h : 0; this.propLongHSet(o.menu, o.col, mem); };
+    el.addEventListener('input', fit); el.addEventListener('mouseup', grown); el.addEventListener('touchend', grown); fit();
+    return () => { el.removeEventListener('input', fit); el.removeEventListener('mouseup', grown); el.removeEventListener('touchend', grown); el._plBound = false; }; }
+  /* 입력칸 겉모양(세로로만 끄는 손잡이 · 최소 3줄 · 모서리-작은 · 테두리 강조) — 보조창 · 폼이 같이 씀 */
+  propLongCss() { return 'display:block;width:100%;box-sizing:border-box;min-height:88px;padding:⟦값:간격-10⟧px ⟦값:간격-12⟧px;border:0;border-radius:⟦값:모서리-작은⟧px;box-shadow:inset 0 0 0 2px ⟦값:강조⟧;background:⟦값:회색-1⟧;color:⟦값:회색-9⟧;font:inherit;line-height:22px;outline:0;resize:vertical;overflow:auto;'; }
+  /* 마크업 조각(tools/parts/tpl/long-text.html) 값 — 보기 · 편집 둘 다. o = { expanded, editing, v, label, ph, moreGo, inKey, inBlur, emptyT } */
+  propLongVals(v, o) { o = o || {}; const V = this.propLongView(v, o.expanded);
+    return { view: !o.editing, edit: !!o.editing, empty: V.empty, emptyT: o.emptyT || '비어 있음', hasT: !V.empty, t: V.t, moreOn: V.moreOn, moreT: V.moreT, exp: !!o.expanded, moreGo: o.moreGo || (() => {}), v: String(v == null ? '' : v), label: o.label || '', ph: o.ph || '', inKey: o.inKey || (() => {}), inBlur: o.inBlur || (() => {}), css: this.propLongCss() }; }
   // ●속성
