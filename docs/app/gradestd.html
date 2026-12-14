@@ -7679,7 +7679,7 @@ draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
 button,a,input,select,textarea,label,summary,[role=tab],[role=menuitem],[role=menuitemcheckbox],[role=option],[role=row],[role=gridcell],[role=switch],[data-press]{transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .18s ease,opacity .15s ease}
 button svg,[role=tab] svg,[data-press]>svg{transition:color .15s ease,stroke .15s ease,fill .15s ease,transform .2s ${E_OUT}}
 input[type=checkbox],input[type=radio]{transition:background-color .15s,border-color .15s,box-shadow .15s}
-:focus-visible{outline-color:#2F4FA8}
+:focus-visible{outline-color:var(--강조, #2F4FA8)}
 .g-aca,.g-btn,.g-pri,.g-card{transition:background-color .15s,border-color .15s,box-shadow .2s,transform .2s ${E_OUT}}
 .g-aca:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(31,30,27,.08)}
 .g-aca:active,.g-btn:active,.g-pri:active{transform:scale(.98)}
