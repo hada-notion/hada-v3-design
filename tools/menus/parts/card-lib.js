@@ -7,7 +7,10 @@
     const o = this.embedVals1(E, c); if (o && o.on) { o.titTOn = false; o.titD = o.titD !== 'none' && (o.kOn || o.addOn) ? 'flex' : 'none'; } return o;
   }
   embedVals1(E, c) {   /* 개별 페이지(대표 261213): 탭 안 줄을 누르면 오른쪽 보조창 자리(본문은 그대로 + 오른쪽 상세, 닫으면 전체 폭) — 보조창 안에서는 예전 그대로(목록 → 상세 + 돌아가기) */
-    if (E && E.menu && c && c.pg && typeof window !== 'undefined' && window.hadaPage && window.hadaPage.embSrc) { const src = window.hadaPage.embSrc(E.menu.at, E.menu.f, E.menu.tab, E.menu.pd); if (src) { const Z = E.zones || [], stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
+    if (E && E.menu && c && (c.pg || E.menu.aside === true) && typeof window !== 'undefined' && window.hadaPage && window.hadaPage.embSrc) { const nt = !c.pg;   /* menu.aside:true = 보조창 탭도 같은 끼움(도구 단추만 숨김, 대표 261214) */
+      const EC = (this._embC = this._embC || {}), ck = (E.id || E.t) + '|' + E.menu.at + '|' + (E.menu.tab || '') + '|' + (nt ? 1 : 0), fj = JSON.stringify(E.menu.f || []);
+      let src; if (EC[ck]) { src = EC[ck].src; if (EC[ck].fj !== fj) { EC[ck].fj = fj; setTimeout(() => { try { const fr = [...document.querySelectorAll('iframe[data-pgemb]')].find((q) => q.getAttribute('src') === src); if (fr && fr.contentWindow) fr.contentWindow.postMessage({ hadaFilter: E.menu.f || [] }, '*'); } catch (e) { /* 다음 그리기에 */ } }, 0); } } else { src = window.hadaPage.embSrc(E.menu.at, E.menu.f, E.menu.tab, E.menu.pd, undefined, nt ? 0 : undefined); if (src) EC[ck] = { src, fj }; }   /* 같은 탭 iframe은 주소를 그대로 두고 줄이 바뀌면 거르기만 메시지로 바꿈(다시 만들지 않음) */
+      if (src) { const Z = E.zones || [], stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
       /* 칩 + 끼움(대표 261213 B안): 칩 줄 = 끼운 메뉴의 보기 탭 자리(왼쪽), 그 메뉴 도구 줄은 같은 줄 오른쪽. 칩마다 menu가 다름(한눈에 = 페이지 대시보드). 끼운 대시보드 카드 → hadaPageZone(at) = 같은 탭의 그 칩으로 */
       if (Z.length) window.hadaPageZone = (at) => { const z = Z.find((q) => q.at === at); if (!z) return false; z.pick(); return true; };
       return { on: true, id: E.id || E.t, t: E.t, mOn: true, mSrc: src, mainOn: false, drOn: false, mzOn: Z.length ? 'true' : 'false', zOn: Z.length > 0, zPg: '1', zSt: '', zs: this.embZs(Z) }; } }
