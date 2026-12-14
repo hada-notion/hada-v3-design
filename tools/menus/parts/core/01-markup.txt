@@ -14,7 +14,7 @@
 /* ▼틀:css 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것 */
 /* ▲틀:css */
 /* ▼표:css 원본 학생 표(Screens.dc.html) · tools/table-sync.cjs가 복사 — 여기서 고치지 말 것 */
-.amr:hover,.amr:focus-visible{background:#F1F4FB!important;outline:none}.amr:hover .amx[data-g="1"],.amr:focus-visible .amx[data-g="1"]{background:#D2E9DB!important}.sbb[aria-pressed="false"][data-dty="0"]:hover{background:#F4F3F0!important}.tsbox{animation:tsx .15s ease-out}.tsbox:focus-within{border-color:⟦값:강조⟧!important;box-shadow:0 0 0 3px #DCE5F8}@keyframes tsx{from{width:36px}to{width:200px}}@media (prefers-reduced-motion:reduce){.tsbox{animation:none}}.wzb:hover{background:#EFEEEB!important}.wzin:focus{border-bottom:2px solid ⟦값:강조⟧!important}.nwn::placeholder{color:#9A978F}.nwn:not([data-err="1"]):hover{border-bottom-color:#CFCCC5!important}.nwn:not([data-err="1"]):focus{border-bottom:2px solid ⟦값:강조⟧!important}.nwi:not([data-err="1"]):hover{border-color:#8A877F!important}.nwi:focus{border-color:⟦값:강조⟧!important;box-shadow:0 0 0 3px #DCE5F8}.nwi[data-err="1"]:focus{border-color:#9B2C20!important;box-shadow:0 0 0 3px #F6DCD8}.nwc[aria-pressed="false"]:hover{border-color:#8A877F!important}.nwc:focus-visible{outline:2px solid ⟦값:강조⟧;outline-offset:1px}.nwd:hover{background:#F1F4FB!important}
+.amr:hover,.amr:focus-visible{background:#F1F4FB!important;outline:none}.amr:hover .amx[data-g="1"],.amr:focus-visible .amx[data-g="1"]{background:#D2E9DB!important}.sbb[aria-pressed="false"][data-dty="0"]:hover{background:#F4F3F0!important}.tsbox{animation:tsx .15s ease-out}.tsbox:focus-within{border-color:⟦값:강조⟧!important;box-shadow:0 0 0 3px #DCE5F8}@keyframes tsx{from{width:36px}to{width:200px}}@media (prefers-reduced-motion:reduce){.tsbox{animation:none}}.wzb:hover{background:#EFEEEB!important}.wzin:focus{border-bottom:⟦값:선-초점⟧!important}.nwn::placeholder{color:#9A978F}.nwn:not([data-err="1"]):hover{border-bottom-color:#CFCCC5!important}.nwn:not([data-err="1"]):focus{border-bottom:⟦값:선-초점⟧!important}.nwi:not([data-err="1"]):hover{border-color:#8A877F!important}.nwi:focus{border-color:⟦값:강조⟧!important;box-shadow:0 0 0 3px #DCE5F8}.nwi[data-err="1"]:focus{border-color:#9B2C20!important;box-shadow:0 0 0 3px #F6DCD8}.nwc[aria-pressed="false"]:hover{border-color:#8A877F!important}.nwc:focus-visible{outline:⟦값:선-초점⟧;outline-offset:1px}.nwd:hover{background:#F1F4FB!important}
 .ier[data-act="0"]:hover{background:#F4F3F0}
 .ier[data-hi="1"],.ier[data-hi="1"]:hover{background:#EEF2FB;transition:background .2s}   /* 고치는 중 줄 = 옅은 배경만(입력 칸 테두리와 이중 박스 방지, 대표 261211) */
 /* 셀을 고르면 같은 속성 줄이 옅게 켜졌다 서서히 꺼짐(대표 261211 — 셀 박스와 보조창 박스가 둘 다 그려지는 것 정리) · 테두리 없음 */
@@ -99,7 +99,7 @@
 [data-lst="1"] .lbc:hover .lst-vh::after,[data-lst="1"] .lst-vh[data-on="1"]::after{opacity:1}
 [data-lst="1"] .lst-val{display:block;width:72px;text-align:right;⟦값:글자꼴-본문-강조⟧;flex:none}
 [data-lst="1"] .lst-pct{display:block;width:40px;text-align:right;⟦값:글자꼴-세부설명⟧;color:#6B6962;flex:none}
-[data-lc="1"]{flex-direction:row !important;gap:⟦값:간격-틀⟧px !important;padding:⟦값:간격-기본⟧px 0 !important;border-top:1px solid #EFEEEB}
+[data-lc="1"]{flex-direction:row !important;gap:⟦값:간격-틀⟧px !important;padding:⟦값:간격-기본⟧px 0 !important;border-top:⟦값:선-구분⟧}
 [data-lc="1"]>[data-cgrid]{flex:1;min-width:0}
 [data-lst="1"] .lbc[data-ckn="1"]{background:#F4F7FD}
 .lst-lc{width:112px;flex:none;flex-direction:column;gap:⟦값:간격-붙임⟧px;padding:⟦값:간격-기본⟧px 0 0 ⟦값:간격-기본⟧px}
@@ -129,13 +129,13 @@
 .ck-pill{height:28px;padding:0 ⟦값:간격-칸여백⟧px;border-radius:⟦값:모서리-기본⟧px;border:1px solid transparent;⟦값:글자꼴-본문-강조⟧;display:inline-flex;align-items:center;gap:⟦값:간격-기본⟧px;cursor:pointer;font-family:inherit}
 .ck-pill b{font-weight:700}
 .ck-pill[aria-pressed="true"]{border-color:#1F1E1B}
-.ck-r{display:flex;align-items:center;gap:⟦값:간격-칸여백⟧px;height:44px;padding:0 ⟦값:간격-기본⟧px 0 ⟦값:간격-칸여백⟧px;border-top:1px solid #EFEEEB;⟦값:글자꼴-본문⟧;cursor:pointer;position:relative;box-sizing:border-box}
+.ck-r{display:flex;align-items:center;gap:⟦값:간격-칸여백⟧px;height:44px;padding:0 ⟦값:간격-기본⟧px 0 ⟦값:간격-칸여백⟧px;border-top:⟦값:선-구분⟧;⟦값:글자꼴-본문⟧;cursor:pointer;position:relative;box-sizing:border-box}
 .ck-r:hover{background:#F7F7F5}
-.fd-box{max-width:640px;margin:0 auto;box-sizing:border-box;border:1px solid #E3E1DC;border-radius:⟦값:모서리-큰⟧px;background:#FFFFFF;overflow:hidden}
+.fd-box{max-width:640px;margin:0 auto;box-sizing:border-box;border:⟦값:선-구분⟧;border-radius:⟦값:모서리-큰⟧px;background:#FFFFFF;overflow:hidden}
 .fd-cols{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:⟦값:간격-묶음⟧px;container-type:inline-size}
 .fd-cols>.fd-box{flex:1 1 0;min-width:0;max-width:640px;margin:0}
 @container (max-width:⟦값:본문폭-좁은-끝⟧px){.fd-cols>.fd-box{flex:0 0 100%;width:100%;margin:0}}
-.fd-row{display:flex;align-items:flex-start;gap:⟦값:간격-칸여백⟧px;width:100%;box-sizing:border-box;padding:⟦값:간격-묶음⟧px ⟦값:간격-틀⟧px;border:0;border-top:1px solid #EFEEEB;background:#FFFFFF;font:inherit;text-align:left}
+.fd-row{display:flex;align-items:flex-start;gap:⟦값:간격-칸여백⟧px;width:100%;box-sizing:border-box;padding:⟦값:간격-묶음⟧px ⟦값:간격-틀⟧px;border:0;border-top:⟦값:선-구분⟧;background:#FFFFFF;font:inherit;text-align:left}
 .fd-row:first-child{border-top:0}
 .fd-av{width:40px;height:40px;flex:none;border-radius:⟦값:모서리-둥근⟧px;display:flex;align-items:center;justify-content:center;⟦값:글자꼴-본문-강조⟧}
 .fd-new{align-items:center;cursor:text;color:#8A877F;⟦값:글자꼴-안내글⟧}
@@ -180,7 +180,7 @@
 .fd-rp button:hover{background:#F4F3F0!important}
 .fd-col{display:flex;align-items:center;gap:⟦값:간격-기본⟧px;width:100%;box-sizing:border-box;height:32px;padding:0 ⟦값:간격-칸여백⟧px;border:0;border-radius:⟦값:모서리-기본⟧px;background:#F4F3F0;font:inherit;⟦값:글자꼴-본문⟧;color:#4A4842;text-align:left;cursor:pointer}
 .fd-col:hover{background:#EFEEEB}
-.fd-att{display:inline-flex;align-items:center;gap:⟦값:간격-기본⟧px;max-width:220px;padding:⟦값:간격-붙임⟧px ⟦값:간격-기본⟧px ⟦값:간격-붙임⟧px ⟦값:간격-붙임⟧px;border:1px solid #E3E1DC;border-radius:⟦값:모서리-기본⟧px;background:#FFFFFF}
+.fd-att{display:inline-flex;align-items:center;gap:⟦값:간격-기본⟧px;max-width:220px;padding:⟦값:간격-붙임⟧px ⟦값:간격-기본⟧px ⟦값:간격-붙임⟧px ⟦값:간격-붙임⟧px;border:⟦값:선-구분⟧;border-radius:⟦값:모서리-기본⟧px;background:#FFFFFF}
 .fd-chip{display:inline-flex;align-items:center;gap:⟦값:간격-기본⟧px;height:28px;padding:0 ⟦값:간격-붙임⟧px 0 ⟦값:간격-칸여백⟧px;border-radius:⟦값:모서리-작은⟧px;background:⟦값:강조-연한바탕|글자⟧;color:⟦값:강조⟧;⟦값:글자꼴-세부설명⟧}
 .fd-chip button{width:22px;height:22px;border:0;border-radius:⟦값:모서리-기본⟧px;background:transparent;color:inherit;font:inherit;⟦값:글자꼴-안내글⟧;cursor:pointer}
 .fd-chip button:hover{background:rgba(31,30,27,0.08)}
@@ -195,8 +195,8 @@
 .fd-post[data-act="1"]{background:#F4F6FC}
 .ck-r[data-act="1"]{background:#F1F4FB;box-shadow:inset 0 0 0 2px ⟦값:강조|글자⟧}
 .ck-r[data-done="1"] .ck-nm{color:#8A877F;text-decoration:line-through}
-.ck-seg{display:inline-flex;border:1px solid #CFCCC5;border-radius:⟦값:모서리-기본⟧px;overflow:hidden;flex:none;background:#FFFFFF}
-.ck-seg button{height:30px;min-width:60px;padding:0 ⟦값:간격-칸여백⟧px;border:0;border-left:1px solid #E3E1DC;⟦값:글자꼴-본문⟧;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.ck-seg{display:inline-flex;border:⟦값:선-테두리⟧;border-radius:⟦값:모서리-기본⟧px;overflow:hidden;flex:none;background:#FFFFFF}
+.ck-seg button{height:30px;min-width:60px;padding:0 ⟦값:간격-칸여백⟧px;border:0;border-left:⟦값:선-구분⟧;⟦값:글자꼴-본문⟧;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
 .ck-seg button:first-child{border-left:0}
 .ck-seg button[aria-pressed="false"]:hover{background:#F7F7F5 !important}
 .ck-cir{width:32px;height:32px;flex:none;border:0;background:transparent;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -210,7 +210,7 @@
 [data-ck] [data-cknow="1"] .ck-r{border-top-color:#E3E9F7}
 [data-ck] .ck-r[data-ckn="1"]:hover{background:#EAF0FC}
 .ck-r[data-act="1"][data-ckn="1"]{background:#EAF0FC}
-.chb{position:relative;cursor:pointer}.chb:hover{filter:brightness(0.94)}.chb:focus-visible,.chh:focus-visible,.chpi:focus-visible,.chgr:focus-visible{outline:2px solid ⟦값:강조⟧;outline-offset:2px}
+.chb{position:relative;cursor:pointer}.chb:hover{filter:brightness(0.94)}.chb:focus-visible,.chh:focus-visible,.chpi:focus-visible,.chgr:focus-visible{outline:⟦값:선-초점⟧;outline-offset:2px}
 .chb:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#1F1E1B;color:#FFFFFF;⟦값:글자꼴-세부설명-강조⟧;line-height:1.4;padding:⟦값:간격-기본⟧px ⟦값:간격-기본⟧px;border-radius:⟦값:모서리-기본⟧px;white-space:nowrap;z-index:30;pointer-events:none}   /* 차트 풍선(C-P29 "12월 매출 2,480만원") */
 .chh:hover .chtr{filter:brightness(0.94)}.chgr:hover,.chpi:hover{background:#F7F7F5}.chvs:last-child{border-right:0 !important}
 /* ▼대시:css 원본 학생 표(Screens.dc.html) · tools/dash-sync.cjs가 복사 — 여기서 고치지 말 것 */

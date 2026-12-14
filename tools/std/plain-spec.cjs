@@ -12,6 +12,7 @@ const PS = { id: sp.id, title: sp.title, noun: sp.noun, unit: sp.unit, tn: sp.tn
   sp.cols.forEach((c) => { if (isB && sp.tabs.includes(c)) LK[c] = [ID, c]; else if (GLX[ID + '/' + c]) LK[c] = GLX[ID + '/' + c]; else if (GL[c]) LK[c] = GL[c]; else if (ID === 'leave' && c === '종류') LK[c] = ['opt', '휴가 종류']; });   /* 옵션 연동(대표 261211) — 다른 화면 옵션 = 기준 정보 화면 줄 */
   const DEF = {}; Object.values(LK).forEach(([sid, tab]) => { if (sid === ID) return; const b = BS.find((x) => x.id === sid), ci = b.cols.indexOf('색'), cu = b.cols.indexOf('사용'); DEF[sid] = DEF[sid] || {}; DEF[sid][tab] = b.rows.filter((r) => r[1] === tab).map((r) => ({ n: r[0], c: ci < 0 ? '' : r[ci + 2] || '', on: cu < 0 || r[cu + 2] !== '사용 중지' })); });
   PS.links = LK; PS.optDef = DEF; PS.master = isB; }
+{ const RL = require('../menus/load.cjs').rulesOf(ID); if (RL.length) PS.rules = RL; }   /* 메뉴 업무 규칙(값만 — 화면 동작 0, 매뉴얼 · 점검용 선언) */
   return { sp, PS };
 }
 // 학생 묶음 자리에 들어가는 일반 표 블록 글(plain-block.js에 제목 · id · 명세 JSON을 채움). SPEC → SPEC0 감싸기는 options.json wrap 선언 한 곳(build-std가 씀, 이름표 engine-api.json hooks)
