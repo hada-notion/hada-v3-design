@@ -19,8 +19,8 @@
       '#hada-mode-stop{position:fixed;inset:0;z-index:2147483001;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font-family:⟦값:글꼴-기본⟧;⟦값:글자꼴-본문⟧;line-height:1.6;color:⟦값:회색-8⟧;text-align:center}' +
       '#hada-mode-stop button{margin-top:12px;font-family:⟦값:글꼴-기본⟧;⟦값:글자꼴-본문-강조⟧;padding:8px 16px;border-radius:8px;border:1px solid ⟦값:회색-3⟧;background:#fff;cursor:pointer}' +
       '#hada-mode .s,#hada-mode .t{display:none}' +
-      '@media (max-width:1099px){#hada-mode .l{display:none}#hada-mode .t{display:inline}#hada-mode{right:160px}}' +   /* 1099 = 값 파일 폭-태블릿-끝 · 767 = 폭-폰-끝(대표 261214 폭 이름 — 옛 1279 · 1023 두 끊기를 태블릿 하나로). 이 파일은 조립(build-app)이 읽어 값 폭 이름표를 아직 못 풂(inject-hook에 폭 묶음 없음) → 숫자 */
-      '@media (max-width:767px){#hada-mode{top:auto;right:8px;bottom:72px}#hada-mode .t{display:none}#hada-mode .s{display:inline}' +
+      '@media (max-width:⟦값:폭-태블릿-끝⟧px){#hada-mode .l{display:none}#hada-mode .t{display:inline}#hada-mode{right:160px}}' +   /* 폭 이름(값 파일 폭 묶음, 대표 261214) — 옛 1279 · 1023 두 끊기를 태블릿 하나로 */
+      '@media (max-width:⟦값:폭-폰-끝⟧px){#hada-mode{top:auto;right:8px;bottom:72px}#hada-mode .t{display:none}#hada-mode .s{display:inline}' +
       'body:has(#m:not([hidden])) #hada-mode{top:0;left:0;right:0;bottom:auto;height:24px;padding:0;border:0;border-bottom:1px solid rgba(0,0,0,.08) /*직접 그림(대표 허락)*/;border-radius:0;⟦값:글자꼴-세부설명-강조⟧;opacity:1}' +
       'body:has(#m:not([hidden])) #hada-mode .l{display:inline}body:has(#m:not([hidden])) #hada-mode .s{display:none}#m:not([hidden]){top:24px!important}}';
     function put() {

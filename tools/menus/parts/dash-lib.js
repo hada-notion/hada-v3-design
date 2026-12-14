@@ -40,7 +40,7 @@
     let v = rows.length, u = DF.unit;
     if (agg !== 'count' && col) { const M = rows.filter((r) => { const t = this.attrText(r, col); return t !== '' && t != null && t !== '숨김'; }), sm = M.reduce((a, r) => a + this.numVal(r, col), 0); v = !M.length ? 0 : (agg === 'avg' ? Math.round(sm / M.length * 10) / 10 : sm); u = ''; }
     const t = (W.nfc ? W.nfv + ' ' : '') + (agg === 'count' ? (this.SPEC().noun || '줄') + ' 수' : (col || '숫자 칸') + (agg === 'avg' ? ' 평균' : ' 합계'));
-    return { t, v: v.toLocaleString('ko-KR'), u, d: rows.length + '줄 기준', dc: '⟦값:회색-6⟧', ink: '⟦값:회색-9⟧' };
+    return { t, v: u === '원' ? this.wonText(v, { unit: false }) : v.toLocaleString('ko-KR'), u, d: rows.length + '줄 기준', dc: '⟦값:회색-6⟧', ink: '⟦값:회색-9⟧' };
   }
   // 원천(src) 등록처(대표 261211): 화면 명세 dash.src = { 이름: { t, unit?, rows(): 줄[], cols: [{ n: 칸 이름, k: 'num'|'opt'|'date'|'text', get?(r), u? }], line?(r), go? } } — 카드는 이름만 부름(src · where{칸:값} · sort[칸])
   dashSrcGet(s, r, n) { const c = ((s && s.cols) || []).find((x) => x.n === n); if (c && c.get) return c.get(r); if (!r) return ''; const v = r[n]; return (v == null || v === '') && n === '상태' ? (r.status != null && r.status !== '' ? r.status : r.st) : v; }   /* 칸에 get이 없으면 줄의 같은 이름 값 · '상태'는 status 또는 st */

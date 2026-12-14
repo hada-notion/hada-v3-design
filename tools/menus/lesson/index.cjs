@@ -20,7 +20,7 @@ module.exports = {
   // 수업 › 출결(체크 판, attck) — 옛 손글 블록 att-block.js 를 명세로 옮김(2-3-40 · 261213): 일반 표 + 체크(출석 · 지각 · 결석 · 전원 출석 · 메모 · 날짜) + 수업별 묶음. 덧붙임 tools/menus/lesson/att-extra.js(줄 = 시간표 × 등록 · 담당 반만 수정 · 이 학생 출결 탭 · 날짜 머리). 현황 = dash.cjs attck
   { id: "attck", noScreen: true, dash: DASH.attck, after: "lesson", file: "AttStd.dc.html", m: [7, 1], title: "출결", tn: "학생", noun: "출결", unit: "명",
     tabs: ["출결"], cols: ["수업", "학교", "학년", "출결", "메모", "날짜"], date: ["날짜"], sel: ["출결"], ro: { '수업': '출결 줄은 수업에서 생깁니다.', '학교': '학생 표의 값입니다.', '학년': '학생 표의 값입니다.', '날짜': '수업 날짜입니다.' },
-    view: 6, group: ["수업"], noAll: true,   // 처음 보기 = 체크 · 처음 묶음 = 수업별
+    view: 6, rowHead: "수업", noAll: true,   // 처음 보기 = 체크 · 수업 머리 줄 = 수업마다 머리 한 줄(그룹화 없음, 대표 261214)
     check: { col: "출결", none: "미체크", states: [{ v: "출석", sym: "\u2713", color: "초록" }, { v: "지각", sym: "!", color: "주황" }, { v: "결석", sym: "\u00d7", color: "빨강" }], memo: "메모", day: "날짜", bulk: { label: "전원 출석", to: "출석" } },
     rows: [] },
   { id: "makeup", noScreen: true, dash: DASH.makeup, after: "lesson", inj: true, ro: { '학생': '출결에서 결석으로 체크하면 저절로 생깁니다. 배정 · 보강 안 함은 출결 > 보강에서 합니다.', '보강 날짜': '출결 > 보강에서 배정한 보강 시간입니다.', '시간': '출결 > 보강에서 배정한 보강 시간입니다.' }, help: { '원래 수업': '빠진 수업입니다. 결석·휴강한 그 날 수업을 적습니다.' }, file: "Makeups.dc.html", m: [7, 2], nav: { tab: '배정 전' }, title: "보강", tn: "보강", noun: "보강", unit: "건",
