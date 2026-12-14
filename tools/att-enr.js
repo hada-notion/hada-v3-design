@@ -5,7 +5,7 @@
   attStu() { return __STU__; }
   attGRC() { return __GRC__; }
   attClsC(k0) { const P = {};
-    return P[k0] || ['#EFEEEB', '#4A4842', '#F7F6F3']; }
+    return P[k0] || ['#EFEEEB', '⟦값:회색-7|글자⟧', '#F7F6F3']; }
   // 등록 줄 = 공용 조립 enrAll(card-lib, 학생 표 예시 포함) + 클래스 칸만 클래스 열쇠로(출결 시간표 줄이 열쇠로 비교)
   attEnr() { return this.enrAll({ src: this.attStu() }).map((r) => { const f = Object.assign({}, r.f); f['클래스'] = this.clsK0(f['클래스']); return Object.assign({}, r, { f, name: f['학생'] + ' · ' + f['클래스'] }); }); }
   attGrade(nm) { const s = this.attStu().find((x) => x.name === nm); if (s) return s.grade; let a = []; try { a = ((JSON.parse(localStorage.getItem('hada-v3-screen-stu') || '{}').s || {}).lx || {}).add || []; } catch (e) { a = []; } const x = a.find((y) => String(y.name || '').trim() === nm); return (x && (x.grade || (x.f || {})['학년'])) || ''; }

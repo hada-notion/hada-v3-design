@@ -4,18 +4,20 @@
 //   쓰는 법: node tools/parts/gen-cal-week-em.cjs (쓰기) · --check (다르면 종료 1). tpl-sync 가 먼저 부름. 02-markup.txt 의 aside-embed 복사본도 같이 맞춤.
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..'), TPL = path.join(__dirname, 'tpl'), check = process.argv.includes('--check');
-const src = fs.readFileSync(path.join(TPL, 'cal-week.html'), 'utf8').replace(/\n+$/, '');
+/* 원본을 날 글로 읽음(261214): rebuild가 값 풀기 hook(읽기 함수를 감쌈)을 걸고 이 생성기를 돌려도 이름표가 풀린 채 원본에 박히지 않게 — 읽기 · 비교 · 쓰기 모두 날 글 */
+const rawRead = (f) => { const fd = fs.openSync(f, 'r'); try { const n = fs.fstatSync(fd).size, b = Buffer.alloc(n); let o = 0; while (o < n) o += fs.readSync(fd, b, o, n - o, o); return b.toString('utf8'); } finally { fs.closeSync(fd); } };
+const src = rawRead(path.join(TPL, 'cal-week.html')).replace(/\n+$/, '');
 const NAMES = ['calNcols', 'calWcols', 'calAdPadD', 'calAdPadH', 'calAdBars', 'calHours', 'calHourH', 'calTotalH', 'calH0', 'calH1'];
 let body = src.replace(/^<sc-if value="\{\{calIsWeek\}\}"[^>]*>\n/, '').replace(/\n<\/sc-if>$/, '');
 if (body === src) { console.error('✗ cal-week.html 꼴이 달라 사본을 못 만듦'); process.exit(1); }
 NAMES.forEach((n) => { body = body.split('{{' + n + '}}').join('{{em.cw.' + n + '}}'); });
 body = body.replace('position:sticky;top:var(--calbar-h,48px);z-index:6;', '');
-const PN = fs.readFileSync(path.join(TPL, 'period-nav.html'), 'utf8').replace(/\n+$/, ''), pnCopy = (pre, pad) => PN.split('{{pn.').join('{{' + pre + '.').replace('padding:0 0 8px', pad);   /* 기간 넘김 머리 = 공용 부품 period-nav 사본(대표 261213 원본 하나) */
+const PN = rawRead(path.join(TPL, 'period-nav.html')).replace(/\n+$/, ''), pnCopy = (pre, pad) => PN.split('{{pn.').join('{{' + pre + '.').replace(/padding:0 0 (?:8px|\u27E6\uAC12:\uAC04\uACA9-\uAE30\uBCF8\u27E7px)/, pad);   /* 기간 넘김 머리 = 공용 부품 period-nav 사본(대표 261213 원본 하나) */
 const NAV = pnCopy('em.cw.pn', 'padding:0 0 8px');
 const block = '<!--cw:start-->\n<sc-if value="{{em.cwOn}}" hint-placeholder-val="{{ false }}"><div data-emcw="1" style="display:flex;flex-direction:column">' + NAV + '\n' + body + '\n</div></sc-if>\n<!--cw:end-->';
 function put(file, label, k, blk) {
   k = k || 'cw'; blk = blk || block; const S0 = '<!--' + k + ':start-->', E0 = '<!--' + k + ':end-->';
-  let s = fs.readFileSync(file, 'utf8'); const a = s.indexOf(S0), b = s.indexOf(E0);
+  let s = rawRead(file); const a = s.indexOf(S0), b = s.indexOf(E0);
   if (a < 0 || b < a) return null;
   const next = s.slice(0, a) + S0 + (k === 'cw' ? blk.slice(S0.length, -E0.length) : blk) + E0 + s.slice(b + E0.length); return { s, next };
 }

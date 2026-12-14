@@ -19,13 +19,13 @@ const adminBtn = (mode) => {
 };
 const hint = `<div style="font-size:12px;color:${G};line-height:1.7;text-align:center">비밀번호는 만들지 않습니다. 계정 보안은 Google이 관리합니다.</div>`;
 const REJECT = "이 학원에 초대받지 않은 계정입니다. 원장님께 초대를 요청하세요.";
-const alertBox = (t, w) => `<div role="alert" style="box-sizing:border-box;${w ? `width:${w}px;` : ""}padding:10px 12px;border-radius:8px;background:#FBE4E1;color:#9B2C20;font-size:13px;font-weight:500;line-height:1.6">${t}</div>`;
+const alertBox = (t, w) => `<div role="alert" style="box-sizing:border-box;${w ? `width:${w}px;` : ""}padding:10px 12px;border-radius:8px;background:#FBE4E1;color:⟦값:빨강-7⟧;font-size:13px;font-weight:500;line-height:1.6">${t}</div>`;
 const lcard = (inner, w = 380) => `<div style="box-sizing:border-box;width:${w}px;border:1px solid ${LBD};border-radius:12px;background:#FFFFFF;padding:24px;display:flex;flex-direction:column;gap:14px">${inner}</div>`;
 
 // 반반 나눔(C-P01 화면 나눔과 같은 두 칸, 줄여 보임)
 const feat = (iconName, t, s) => `<div style="display:flex;align-items:center;gap:14px"><span style="width:40px;height:40px;flex:none;border-radius:10px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center">${ic(iconName, 20, "#FFFFFF")}</span><div><div style="font-size:15px;font-weight:700">${t}</div><div style="font-size:13px;color:rgba(255,255,255,0.75)">${s}</div></div></div>`;
 const left = `<div style="position:relative;overflow:hidden;flex:0 0 50%;box-sizing:border-box;padding:56px 72px;display:flex;flex-direction:column;justify-content:space-between;background:${A};color:#FFFFFF"><span aria-hidden="true" style="position:absolute;right:-180px;bottom:-180px;width:520px;height:520px;box-sizing:border-box;border-radius:50%;border:72px solid rgba(255,255,255,0.06)"></span><div>${LOGO.replace(/width:120px/, "width:120px")}</div><div style="position:relative;display:flex;flex-direction:column;gap:24px"><div style="display:flex;flex-direction:column;gap:16px;max-width:460px"><div style="font-size:40px;font-weight:700;line-height:1.3">학원의 하루를<br>한 화면에서.</div><div style="font-size:16px;line-height:1.6;color:rgba(255,255,255,0.8)">수업 · 출결 · 학부모 안내를 하나로 관리합니다.</div></div><div style="display:flex;flex-direction:column;gap:20px">${feat("check", "출결 · 보강", "등원 확인부터 보강 배정까지 한 번에")}${feat("cal", "수업 · 학습", "클래스별 시간표와 진도 · 학습기록")}${feat("send", "학부모 안내", "알림톡 · 리포트는 담당자가 확인하고 보냅니다")}</div></div><div style="position:relative;font-size:12px;color:rgba(255,255,255,0.6)">하다랩 · 학원관리</div></div>`;
-const split = (rightInner, name, sc = 0.45) => `<div style="display:flex;flex-direction:column;gap:6px">${name ? `<span style="font-size:12px;font-weight:700;color:#2E2D29">${name}</span>` : ""}<div style="width:${Math.round(1920 * sc)}px;height:${Math.round(900 * sc)}px;flex:none;overflow:hidden;border-radius:10px;border:1px solid ${LBD};position:relative;background:#FFFFFF"><div style="width:1920px;height:900px;transform:scale(${sc});transform-origin:0 0;display:flex">${left}<div style="flex:0 0 50%;box-sizing:border-box;background:${BG};display:flex;align-items:center;justify-content:center"><div style="width:380px;display:flex;flex-direction:column;align-items:stretch;gap:28px">${rightInner}</div></div></div></div></div>`;
+const split = (rightInner, name, sc = 0.45) => `<div style="display:flex;flex-direction:column;gap:6px">${name ? `<span style="font-size:12px;font-weight:700;color:⟦값:회색-8⟧">${name}</span>` : ""}<div style="width:${Math.round(1920 * sc)}px;height:${Math.round(900 * sc)}px;flex:none;overflow:hidden;border-radius:10px;border:1px solid ${LBD};position:relative;background:#FFFFFF"><div style="width:1920px;height:900px;transform:scale(${sc});transform-origin:0 0;display:flex">${left}<div style="flex:0 0 50%;box-sizing:border-box;background:${BG};display:flex;align-items:center;justify-content:center"><div style="width:380px;display:flex;flex-direction:column;align-items:stretch;gap:28px">${rightInner}</div></div></div></div></div>`;
 const welcome = `<div style="display:flex;flex-direction:column;gap:6px;text-align:center"><div style="font-size:22px;font-weight:700">학원 관리를 시작하세요</div><div style="font-size:14px;color:${G}">학원에서 초대받은 Google 계정으로 로그인합니다.</div></div>`;
 const loginSide = (o = {}) => welcome + lcard(gbtn() + (o.alert ? alertBox(o.alert) : "") + hint) + (o.admin ? `<div style="display:flex;justify-content:center;margin-top:-8px">${adminBtn()}</div>` : "");
 
@@ -48,7 +48,7 @@ const c01 = card("01", "로그인 화면 — \"관리자 전용\" 버튼 자리"
 // ── 02 로그인 거절
 const rej = (t) => lcard(gbtn() + alertBox(t) + hint);
 const c02 = card("02", "로그인 거절 — 초대받지 않은 계정", "구글 로그인이 끝난 뒤 초대 없는 메일로 돌아왔을 때. 같은 로그인 칸에 알림 한 줄.",
-  "직원에게 보이는 앱 문구라 서버 값 그대로: \"" + REJECT + "\" 알림은 버튼 아래(C-P01 오류 알림 꼴 — 바탕 #FBE4E1, 글자 #9B2C20, 13px 500).",
+  "직원에게 보이는 앱 문구라 서버 값 그대로: \"" + REJECT + "\" 알림은 버튼 아래(C-P01 오류 알림 꼴 — 바탕 #FBE4E1, 글자 ⟦값:빨강-7⟧, 13px 500).",
   well([
     split(loginSide({ alert: REJECT }), "거절 화면 (반반 나눔)"),
   ].join("")) + well([
@@ -65,7 +65,7 @@ const c02 = card("02", "로그인 거절 — 초대받지 않은 계정", "구�
 // ── 03 처음 설정 폼 (앱 8634cb6 docs/index.html의 로그인 틀 안 처음 설정 폼 그대로 — 입력 40 · 관 이름 칩 입력 · 시제품 스위치)
 Object.assign(L.P, { book: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8", back: "M19 12H5M12 19l-7-7 7-7" });
 const bannerTop = (t, kind) => band(kind === "ok" ? OKB : ERRB, kind === "ok" ? OK : ERR, kind === "ok" ? "check" : "alert", t);
-const gtag = `<span style="position:absolute;left:24px;top:20px;padding:3px 10px;border-radius:999px;background:${LN};font-size:12px;font-weight:500;color:#2E2D29">관리자 전용 · 처음 설정</span>`;
+const gtag = `<span style="position:absolute;left:24px;top:20px;padding:3px 10px;border-radius:999px;background:${LN};font-size:12px;font-weight:500;color:⟦값:회색-8⟧">관리자 전용 · 처음 설정</span>`;
 const gtitle = `<div style="align-self:stretch;display:flex;flex-direction:column;gap:6px"><div style="font-size:22px;font-weight:700">처음 설정</div><div style="font-size:14px;color:${G};line-height:1.6">원장이 아직 없는 새 서버에서 한 번만 합니다. 학원 이름과 원장 구글 메일을 넣으면, 그 메일로 원장이 로그인할 수 있습니다.</div></div>`;
 const gin = (v, o = {}) => `<div style="height:40px;box-sizing:border-box;width:100%;border:1px solid ${o.focus ? A : BD};${o.focus ? `outline:2px solid ${A};outline-offset:-1px;` : ""}border-radius:8px;padding:0 12px;display:flex;align-items:center;font-size:14px;background:#FFFFFF;color:${v ? INK : PH};overflow:hidden;white-space:nowrap">${v || o.ph || ""}${o.focus ? `<span style="display:inline-block;width:1.5px;height:18px;background:${INK};margin-left:1px"></span>` : ""}</div>`;
 const ghelp = (t) => `<span style="font-size:12px;color:${G};line-height:1.6">${t}</span>`;
@@ -76,13 +76,13 @@ const gbrs = (names) => gfld("관 이름", `<div style="display:flex;flex-wrap:w
 const gerr = (t) => `<div role="alert" style="padding:10px 12px;border-radius:8px;background:${ERRB};color:${ERR};font-size:13px;font-weight:500;line-height:1.6">${t}</div>`;
 const gpri = (t, busy) => `<div style="height:44px;border-radius:8px;background:${A};color:#FFFFFF;font-size:15px;font-weight:500;display:flex;align-items:center;justify-content:center;${busy ? "opacity:.6;" : ""}">${t}</div>`;
 const glink = (icon, t) => `<span style="display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;font-size:13px;font-weight:500;color:${G}">${ic(icon, 16)}${t}</span>`;
-const gproto = (on) => `<div style="align-self:center;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 10px;border-radius:999px;background:${LN};font-size:12px;color:#2E2D29"><span>시제품 · 원장이 없는 새 서버</span><span style="width:36px;height:20px;flex:none;border-radius:999px;position:relative;background:${on ? A : BD}"><span style="position:absolute;top:2px;left:${on ? 18 : 2}px;width:16px;height:16px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(31,30,27,.25)"></span></span></div>`;
+const gproto = (on) => `<div style="align-self:center;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 10px;border-radius:999px;background:${LN};font-size:12px;color:⟦값:회색-8⟧"><span>시제품 · 원장이 없는 새 서버</span><span style="width:36px;height:20px;flex:none;border-radius:999px;position:relative;background:${on ? A : BD}"><span style="position:absolute;top:2px;left:${on ? 18 : 2}px;width:16px;height:16px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(31,30,27,.25)"></span></span></div>`;
 const gcard = (inner) => `<div style="box-sizing:border-box;width:100%;border:1px solid ${LBD};border-radius:12px;background:#FFFFFF;padding:24px;display:flex;flex-direction:column;gap:14px">${inner}</div>`;
 const DOTS = "<span style='letter-spacing:2px'>••••••••••••••••</span>";
 const CODEHELP = "서버를 올린 사람이 원장에게만 알려 준 코드(16자 이상).";
 const gform = (o) => `<div style="position:relative;width:560px;box-sizing:border-box;background:${BG};border:1px solid ${LBD};border-radius:12px;padding:64px 60px 28px;display:flex;flex-direction:column;align-items:center;gap:20px">${gtag}${gtitle}` +
   (o.done
-    ? gcard(`<div role="status" style="padding:12px 14px;border-radius:8px;background:${OKB};color:${OK};font-size:13px;font-weight:500;line-height:1.7">설정했습니다 — 하다학원 · 원장 owner@example.com · 관 본관, 2관</div><div style="font-size:13px;color:#2E2D29;line-height:1.7">이제 원장이 그 구글 메일로 로그인합니다. 직원은 로그인 뒤 설정 › 권한에서 초대합니다. 이 서버의 관리자 전용 버튼은 더 나오지 않습니다.</div>${gpri("로그인 화면으로")}`)
+    ? gcard(`<div role="status" style="padding:12px 14px;border-radius:8px;background:${OKB};color:${OK};font-size:13px;font-weight:500;line-height:1.7">설정했습니다 — 하다학원 · 원장 owner@example.com · 관 본관, 2관</div><div style="font-size:13px;color:⟦값:회색-8⟧;line-height:1.7">이제 원장이 그 구글 메일로 로그인합니다. 직원은 로그인 뒤 설정 › 권한에서 초대합니다. 이 서버의 관리자 전용 버튼은 더 나오지 않습니다.</div>${gpri("로그인 화면으로")}`)
     : gcard(gfld("설정 코드", gin(o.code, { focus: o.codeFocus }), CODEHELP) + gfld("학원 이름", gin(o.name, { ph: "하다학원" })) + gfld("원장 구글 메일", gin(o.owner, { ph: "owner@example.com" }), "원장이 로그인할 구글 계정(Gmail). 원장은 한 명입니다.") + gbrs(o.brs) + (o.err ? gerr(o.err) : "") + gpri(o.busy ? "저장하는 중…" : "저장", o.busy))) +
   `<div style="align-self:stretch;display:flex;align-items:center;justify-content:space-between">${o.done ? "<span></span>" : glink("back", "로그인으로")}${glink("book", "배포 매뉴얼")}</div>${gproto(!o.done)}</div>`;
 const f1 = gform({ code: "", codeFocus: true, name: "", owner: "", brs: ["본관"] });
@@ -161,14 +161,14 @@ const lAll = listBox(
   lrow("teacher4@example.com", ["본관"], "취소됨", "12월 3일", "", { dim: true }));
 const lBusy = listBox(lrow("seoyeon@example.com", ["본관"], "대기", "12월 8일", act(true, true, { busy: true })) + lrow("minjun@example.com", ["본관", "2관"], "대기", "12월 7일", act(true, true)));
 const lEmpty = `<div style="box-sizing:border-box;width:1000px;border:1px solid ${LBD};border-radius:12px;background:#FFFFFF;overflow:hidden"><div style="display:flex;align-items:center;gap:8px;padding:12px 16px"><span style="font-size:15px;font-weight:700;flex:1">초대 목록</span>${btn("직원 초대", "pri", { icon: "plus" })}</div><div style="border-top:1px solid ${LN};padding:28px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">${ic("users", 20, G)}<span style="font-size:13px;font-weight:500">대기 중인 초대가 없습니다</span><span style="font-size:12px;color:${G}">[직원 초대]로 강사를 초대하세요.</span></div></div>`;
-const toastCancel = L.toast("seoyeon@example.com 초대를 취소했습니다.", "되돌릴 수 없음", "#1F1E1B", "#F4B2AA");
-const dBtn = (t, kind) => `<span style="height:36px;box-sizing:border-box;padding:0 16px;border-radius:8px;display:inline-flex;align-items:center;font-size:14px;white-space:nowrap;${kind === "danger" ? "background:#9B2C20;color:#FFFFFF;font-weight:700" : "border:1px solid #CFCCC5;background:#FFFFFF;color:#1F1E1B;font-weight:500"}">${t}</span>`;
+const toastCancel = L.toast("seoyeon@example.com 초대를 취소했습니다.", "되돌릴 수 없음", "⟦값:회색-9|글자⟧", "#F4B2AA");
+const dBtn = (t, kind) => `<span style="height:36px;box-sizing:border-box;padding:0 16px;border-radius:8px;display:inline-flex;align-items:center;font-size:14px;white-space:nowrap;${kind === "danger" ? "background:⟦값:빨강-7⟧;color:#FFFFFF;font-weight:700" : "border:1px solid #CFCCC5;background:#FFFFFF;color:⟦값:회색-9⟧;font-weight:500"}">${t}</span>`;
 const confirmCancel = `<div role="alertdialog" style="width:420px;max-width:100%;box-sizing:border-box;background:#FFFFFF;border-radius:12px;box-shadow:0 24px 64px rgba(31,30,27,.24);padding:24px;display:flex;flex-direction:column;gap:12px;position:relative;z-index:100"><div style="font-size:18px;font-weight:700">초대를 취소하시겠습니까?</div><div style="font-size:14px;color:${G};line-height:1.6">seoyeon@example.com이 구글로 로그인해도 들어오지 못합니다. 필요하면 다시 초대할 수 있습니다.</div><div style="display:flex;justify-content:flex-end;gap:8px">${dBtn("그대로 두기")}${dBtn("초대 취소", "danger")}</div></div>`;
 const c05 = card("05", "직원 초대 목록 — 상태 · 재발송 · 취소", "직원 화면 안 [초대 목록]. 원장만 봄.",
   "한 줄 = 메일 · 역할(강사) · 관 · 상태 · 보낸 날 · 동작. 대기 줄에만 [재발송] · [취소]. 수락 · 취소됨 줄은 단추 없이 옅게(60%).",
   well([st("여러 상태", lAll, 1000), st("다시 보내는 중 — 그 줄만 단추가 돈다", lBusy, 1000), st("대기 없음", lEmpty, 1000)].join(""), true) + well([
     st("상태 꼬리표", `<div style="display:flex;gap:16px">${sdot.대기}${sdot.수락}${sdot.취소됨}</div>`),
-    st("[취소] 누르면 — 확인창(한 모양: 폭 420 · 여백 24 · 위험은 빨강 #9B2C20, 주황 없음)", confirmCancel),
+    st("[취소] 누르면 — 확인창(한 모양: 폭 420 · 여백 24 · 위험은 빨강 ⟦값:빨강-7⟧, 주황 없음)", confirmCancel),
     st("재발송 끝 — 알림", L.toast("seoyeon@example.com에 초대 메일을 다시 보냈습니다.")),
     st("재발송 실패", L.toast("메일을 보내지 못했습니다. 잠시 뒤 다시 눌러 보세요.", "", ERR)),
   ].join("")) + ul([
@@ -204,7 +204,7 @@ const c06 = card("06", "서버 값 대조표", "서버 저장소 hada-notion/aca
   ]), true);
 
 // ── 07 직원 줄 연결(앱 set.html 직원 초대 — 점검 D5)
-const lkChip = (t, on) => `<span style="height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;font-size:13px;font-weight:500;display:inline-flex;align-items:center;white-space:nowrap;border:1px solid ${on ? A : BD};background:${on ? SEL : "#FFFFFF"};color:${on ? A : "#2E2D29"}">${t}</span>`;
+const lkChip = (t, on) => `<span style="height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;font-size:13px;font-weight:500;display:inline-flex;align-items:center;white-space:nowrap;border:1px solid ${on ? A : BD};background:${on ? SEL : "#FFFFFF"};color:${on ? A : "⟦값:회색-8|글자⟧"}">${t}</span>`;
 const lkBox = (chipsHtml) => `<div style="width:${IPW}px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid ${BD};border-radius:12px;background:#FFFFFF"><span style="font-size:13px;font-weight:500">연결할 직원 줄</span><div style="display:flex;gap:8px;flex-wrap:wrap">${chipsHtml}</div><span style="font-size:12px;color:${G}">미리 만들어 둔 직원 줄을 고르면, 이 메일로 처음 들어올 때 그 설정 그대로 씁니다.</span></div>`;
 const c07 = card("07", "직원 줄 연결 — 초대 보조창의 칩 줄", "직원 초대 보조창(04) 안, \"볼 수 있는 관\" 아래 · 오류 알림 위. 앱 설정 > 직원의 초대 칸.", "칩 한 줄에서 하나만 고름: 로그인 없이 미리 만들어 둔 직원 줄들(\"이름 (로그인 없음)\") + 맨 끝 \"새 직원 줄\". 처음 값은 \"새 직원 줄\"(앱 set 값, 점검 261208 D5, 서버 invite의 staff?).",
   well([

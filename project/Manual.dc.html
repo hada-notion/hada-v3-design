@@ -333,6 +333,7 @@ class Component extends DCLogic {
     this.state = Object.assign({ wide: true, rf: 0 }, { side: true, aside: true, none: true, chat: false, row: 0, ctab: 0, pres: false, openId: null, draft: '', added: {}, cs: 'ok', rres: {}, rexp: {}, selMsg: null, replyTo: null, showRes: false, menu: false }, { open: false, adding: false, cur: 0, tbDraft: "", extra: [] }, this.state);
     if (this.state.rs == null) this.state.rs = rs;
     if (this.state.ss == null) this.state.ss = ss;
+    if (typeof window !== 'undefined') setTimeout(() => { try { if (this.brStatPublish) this.brStatPublish(); } catch (e) {} }, 1500);   /* 입구 관 고르기 숫자(val-lib brStatPublish) */
   }
 
   frameVals(sel) {
@@ -358,7 +359,7 @@ class Component extends DCLogic {
   // 틀↔화면 약속(하나뿐, 대표 261208 "연결의 모듈화"): 화면은 그리기 값에 v.page 하나만 적고 틀은 v.page만 읽는다.
   //   v.page = { title, icon, count, aside: { on, label, close }, chat: { row } } — 비운 칸은 틀 기본값(메뉴 이름 · 메뉴 아이콘 · 알약 없음 · 보조창 닫힘 · 채팅은 메뉴 스레드)
   //   v.page.refs = [{ id, name, sub }] (선택) — 이 화면 줄 목록. 틀이 'hada-v3-refs'에 모아 채팅·피드 '@' 정보 가리킴 후보로 씀(규칙 '댓글·멘션 대상')
-  //   보조창 폭은 틀이 정하고(380, 340–760) 화면은 열림만 알린다. 채팅 '이 화면'은 chat.row(보조창에 연 줄 이름)로 줄 스레드가 됨
+  //   보조창 폭은 틀이 정하고(기본 · 최소 · 최대 = 값 이름 보조창-폭-*) 화면은 열림만 알린다. 채팅 '이 화면'은 chat.row(보조창에 연 줄 이름)로 줄 스레드가 됨
   frPage(v) { const f = this.frShellVals(), p = (v && v.page) || {}, a = p.aside || {}, c = p.chat || {};
     return { title: p.title || f.titleText || '', icon: p.icon || f.titleIcon, count: p.count == null ? '' : String(p.count),
       aside: { on: !!a.on, label: a.label || '보조창', close: a.close || (() => {}) }, chat: { row: c.row || null }, help: p.help && p.help.t ? { t: String(p.help.t), man: p.help.man ? String(p.help.man) : '' } : null, refs: Array.isArray(p.refs) ? p.refs : null, sub: p.sub && p.sub.value ? { label: String(p.sub.label || ""), value: String(p.sub.value) } : null }; }
@@ -728,7 +729,7 @@ const MDS = {
   t: "",
   b: "font-weight:700;color:#1F1E1B",
   c: "padding:1px 6px;border-radius:4px;background:#EFEEEB;font-family:ui-monospace,Consolas,monospace;font-size:0.88em;color:#9B2C20;overflow-wrap:anywhere",
-  a: "color:#2F4FA8;text-decoration:underline;text-underline-offset:3px"
+  a: "color:var(--강조, #2F4FA8);text-decoration:underline;text-underline-offset:3px"
 };
 
 function mdParts(s) {
@@ -909,7 +910,7 @@ function mdIndex(text) {
     return v;
   }
 
-  flash(t) { this.setState({ ex: t }); clearTimeout(this._ft); this._ft = setTimeout(() => this.setState({ ex: '' }), 3000); }
+  flash(t) { /* 짧은 글 = 알림 한 길(4-04) · notice 없는 틀 화면만 옛 띠(exOn) */ if (typeof this.notice === 'function') { this.notice(t, null, 3000, true); return; } this.setState({ ex: t }); clearTimeout(this._ft); this._ft = setTimeout(() => this.setState({ ex: '' }), 3000); }
   renderVals() {
     const v = Object.assign({}, this.shellVals());
     Object.assign(v, this.manVals(v.accent));

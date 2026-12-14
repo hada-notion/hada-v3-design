@@ -58,7 +58,7 @@
     // 목차: 글 칸이 넓으면 오른쪽에 붙박이, 좁으면(채팅이 열려 있는 등) 글 맨 위 상자로
     const vw = st.vw || (typeof window !== 'undefined' ? window.innerWidth : 1440), avail = vw - (st.wide ? 281 : 81) - (st.chat ? 340 : 64) - (v.rdListDisp === 'none' ? 0 : 236);
     const many = toc.length > 1; v.rdTocDisp = many && avail >= 824 ? 'flex' : 'none'; v.rdTocTop = many && avail < 824;
-    v.rdToc = toc.map((t) => ({ text: t.text, pad: t.lv === 3 ? 12 : 0, ink: st.rdAt === t.id ? accent : '#2E2D29', weight: st.rdAt === t.id ? 700 : 500,
+    v.rdToc = toc.map((t) => ({ text: t.text, pad: t.lv === 3 ? 12 : 0, ink: st.rdAt === t.id ? accent : '⟦값:회색-8|글자⟧', weight: st.rdAt === t.id ? 700 : 500,
       pick: () => { this.setState({ rdAt: t.id }); if (typeof document !== 'undefined') { const e = document.getElementById(t.id); if (e && e.scrollIntoView) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); } } }));
     return v;
   }
