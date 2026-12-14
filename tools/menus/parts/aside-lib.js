@@ -18,12 +18,14 @@
   /* 메시지 보내기(6-05, 261214): 학부모 메시지는 담당자가 [보내기]를 눌러야만 나간다. 예외 둘(확인 없이 바로) = 키오스크 등하원 알림 · 상담 신청 접수 안내 — 설정 › 알림 화면 문구(notif-extra.cjs) 그대로. 이 길(asSendBtn → asRun)은 늘 눌러야 하고 예외 둘은 이 길을 지나지 않는다 */
   sendAutoKinds() { return ['등하원 알림', '상담 신청 접수 안내']; }
   sendAutoOk(kind) { return this.sendAutoKinds().indexOf(kind) >= 0; }
+  sendRole() { try { return window.hadaRole ? window.hadaRole.role() : ((localStorage.getItem('hada-v3-role') || '').trim() || '원장'); } catch (e) { return '원장'; } }
+  sendRoleOk() { const R = this.sendRole(); return R === '원장' || R === '실장'; }   /* 서버 기준(발송 = 원장 · 실장). permOf에 send 키가 생기면 그쪽을 읽도록 바꿈 */
   sendOffLine() { return '설정 › 알림에서 켜면 보낼 수 있습니다 →'; }   /* 스위치 꺼짐 한 줄(단추는 숨김) */
   asSendBtn(s) {
     const { T, tail, LIM, to0, to, over, many, srcOf, nTel, before, last, off, test, dd, WL, SEND, ALT } = this.sendJudge(s);
     /* 6-05: 알림 구분 스위치가 꺼져 있으면 단추를 숨기고 한 줄만(흐리게 두지 않음). 보낼 사람 · 연락처 같은 그때그때 이유는 지금처럼 흐림 + 이유 */
-    const hide = s.enabled === false && !s.off;
-    return { id: 'send', kind: '학부모 발송', hide, hideMsg: hide ? this.sendOffLine() : '', t: s.label || (last || (before.length === to.length && before.length) ? '다시 보내기' : '알림톡 보내기'), tone: 'primary', off, msg: last ? '마지막 보낸 때 ' + dd(last.at) : '',
+    const noRole = !this.sendRoleOk(), hide = (s.enabled === false && !s.off) || noRole;
+    return { id: 'send', kind: '학부모 발송', hide, hideMsg: noRole ? '보내기는 원장 · 실장만 할 수 있습니다' : hide ? this.sendOffLine() : '', t: s.label || (last || (before.length === to.length && before.length) ? '다시 보내기' : '알림톡 보내기'), tone: 'primary', off, msg: last ? '마지막 보낸 때 ' + dd(last.at) : '',
       confirm: { kind: '학부모 발송', sendKind: s.kind, title: s.kind + ' 게시', whoT: '받는 사람 ' + to0.length + '명' + (nTel && to.length > 1 ? ' · 연락처 없음 ' + nTel + '명(실패로 표시)' : ''), who: to0.map((x) => x.name + (x.tel ? ' (' + tail(x.tel) + ')' : '')),
         bodyT: to.length > 1 ? '보낼 내용 (첫 건 미리보기 · 학부모에게 보이는 그대로)' : '보낼 내용 (학부모에게 보이는 그대로)', body: s.body != null && s.body !== '' ? s.body : ((to[0] || {}).body || ''), okT: SEND.length > 1 ? SEND.length + '건 보내기' : '보내기', test,
         warn: many ? '총 ' + to0.length + '건입니다 — ' + LIM + '건씩 나눠 차례로 보냅니다(확인은 이번 한 번만).' : '',
