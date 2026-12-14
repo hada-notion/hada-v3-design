@@ -4,7 +4,7 @@
 const fs = require("fs"), path = require("path");
 const ROOT = path.resolve(__dirname, ".."), MENUS = path.join(ROOT, "tools", "menus");
 const L = require("./menus/load.cjs"), specIds = new Set(require("./db-specs.cjs").concat(require("./std/base-specs.cjs")).map((x) => x.id));
-const OKSRC = ["서버", "서버 확인 필요", "화면"], KEYS = ["id", "screen", "t", "src", "at", "who", "menu"];
+const OKSRC = ["서버", "서버 확인 필요", "화면"], KEYS = ["id", "screen", "t", "src", "diff", "at", "who", "menu"];
 const err = [], warn = [], seen = new Set();
 for (const r of L.rules()) {
   const w = (m) => err.push(r.menu + "/" + (r.id || "?") + ": " + m);
