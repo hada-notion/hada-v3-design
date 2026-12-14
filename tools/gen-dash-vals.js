@@ -20,7 +20,7 @@
   dbRows(id) { const q = this.storeRows(id); if (q) return q; const d = this.DB()[id]; return d.rows.map((r) => Object.assign({ name: r[0], status: r[1] }, Object.fromEntries(d.cols.map((c, j) => [c, r[j + 2]])))); }
   goTo(rs, ss) { return (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ rs, ss }); }; }
   md(d) { if (!d) return ''; const p = d.split('-'); return (+p[1]) + '/' + (+p[2]); }
-  dayTag(d) { const T = this.today(); if (!d) return ''; if (d === T) return '오늘'; const t = new Date(T), x = new Date(d), n = Math.round((x - t) / 864e5); if (n === 1) return '내일'; if (n === -1) return '어제'; return this.md(d); }
+  dayTag(d) { if (!d) return ''; return this.md(d); }   /* 절대 날짜만 — 오늘 · 내일 · 어제 안 씀(대표 261214) */
   man(n) { n = Math.round(n); if (n >= 10000) { const e = Math.floor(n / 10000), r = n % 10000; return e + '억' + (r ? ' ' + r.toLocaleString() + '만' : ''); } return n.toLocaleString() + '만'; }
   // ── 홈 = 대시보드 공용틀(▼표:코드 안 ▼대시) 명세. 홈은 표가 없어서 카드마다 자기 값을 저장소에서 읽음(rows · now가 인자를 안 씀) ──
   // 표 구역(차트 · 대시보드 코드)이 SPEC()을 부르므로 표 없는 화면용 껍데기: 탭 하나(홈 = 현황), 칸 · 줄 없음

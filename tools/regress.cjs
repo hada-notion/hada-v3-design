@@ -186,7 +186,16 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
     await sleep(500); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(300);
     const all = [...document.querySelectorAll('[role=tab]')].map(t => +(((t.textContent || '').match(/(\d+)\s*$/) || [0, 0])[1])).reduce((a, b) => a + b, 0);
     return { saved: sv ? (sv.textContent || '').trim() : 'Enter', rows: !!document.querySelector('.tbx-row[data-rn] [data-colid], .lbc[data-chk]'), tabSum: all }; })()`;
-  const seed = async () => { const a = await evalv(SEED_A, 15000); if (a && a.wizard) return { seed: a.add, seedOk: null, seedWhy: '단계 창 화면 — 시드 건너뜀' }; if (!a || !a.ok) return a && a.add ? { seed: a.add, seedOk: false, seedWhy: a.skip } : null; if (a.direct) return { seed: a.add, seedOk: true, seedWhy: '바로 만듦' };
+  // 줄이 안 느는 화면(권한 = 역할 권한 매트릭스, [추가] = 직원 초대 창): 줄 넣기 대신 [추가] → 창이 열리는지만 본다(261214 fix-permstd-regress)
+  const OPEN_ONLY = { permstd: "직원 초대 창" };
+  const SEED_OPEN = String.raw`(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms)); const out = document.getElementById('out'); if (!out) return { skip: 'out 없음' };
+    const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.top < innerHeight && r.left < innerWidth; }; const txt = e => (e.textContent || '').replace(/\s+/g, ' ').trim();
+    const add = [...out.querySelectorAll('button,[role=button]')].filter(e => vis(e) && /추가$/.test(txt(e)))[0]; if (!add) return { skip: '추가 버튼 없음' };
+    const opened = () => [...document.querySelectorAll('aside,[role=dialog],[data-wz="1"]')].some(vis);
+    add.click(); let ok = false; for (let i = 0; i < 30 && !ok; i++) { await sleep(100); ok = opened(); }
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(300); return { add: txt(add), ok }; })()`;
+  const seed = async (pg) => { if (pg && OPEN_ONLY[pg.id]) { const o = await evalv(SEED_OPEN, 15000); return { seed: (o && o.add) || "추가", seedOk: o && o.ok ? null : false, seedWhy: o && o.ok ? OPEN_ONLY[pg.id] + " 열림 확인(줄 넣기 아님)" : "추가를 눌러도 " + OPEN_ONLY[pg.id] + "이 안 열림" + (o && o.skip ? " · " + o.skip : "") }; }
+    const a = await evalv(SEED_A, 15000); if (a && a.wizard) return { seed: a.add, seedOk: null, seedWhy: '단계 창 화면 — 시드 건너뜀' }; if (!a || !a.ok) return a && a.add ? { seed: a.add, seedOk: false, seedWhy: a.skip } : null; if (a.direct) return { seed: a.add, seedOk: true, seedWhy: '바로 만듦' };
     await send("Input.insertText", { text: "회귀시험 줄" }); await sleep(150); const b = await evalv(SEED_B, 15000);
     return { seed: a.add, seedOk: !!(b && (b.rows || b.tabSum > 0)), seedWhy: b && b.saved }; };
   const results = []; const t0 = Date.now();
@@ -197,7 +206,7 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
       const tabs = [...h.querySelectorAll('[data-tabl] [role=tab]')].map(t => (t.textContent || '').trim()), tool = [...h.querySelectorAll('button[aria-label]')].filter(vis).map(b => b.getAttribute('aria-label')).filter(l => /^(검색|필터|정렬|표시할 정보|보기|인쇄)$/.test(l)), add = [...h.querySelectorAll('[data-addbtn]')].some(vis);
       return { tabs, tool, add }; })()`, 15000);
     const dIss = []; if (DH) { const want = p.rs === 9 ? ["이번 달", "지난달", "올해"] : ["학원 현황"]; if (DH.bad || DH.__fail) dIss.push(DH.bad || DH.__fail); else { if (DH.tabs.join("|") !== want.join("|")) dIss.push("탭 " + (DH.tabs.join("·") || "없음") + " (기대 " + want.join("·") + ")"); if (DH.tool.length) dIss.push("표 도구 보임: " + DH.tool.join("·")); if (DH.add) dIss.push("추가 단추 보임"); } }
-    const SD = await seed(); const R = await evalv(CRAWL.replace("${CLICK_MAX}", CLICK_MAX) + ";window.__R", 600000);
+    const SD = await seed(p); const R = await evalv(CRAWL.replace("${CLICK_MAX}", CLICK_MAX) + ";window.__R", 600000);
     const row = { ...p, ms: Date.now() - ts, ...(SD || {}), ...(R && !R.__fail ? R : { title: "", tabs: [], issues: [{ kind: "시험 실패", where: "-", detail: R ? R.__fail : "응답 없음", rep: null }], clicks: 0, pops: {} }) };
     dIss.forEach((d) => row.issues.push({ kind: "대시 머리 줄", where: "[" + p.rs + "," + p.ss + "]", detail: d, rep: null }));
     if (p.menuOk !== true && p.menuOk !== undefined) row.issues.push({ kind: "시험 준비", where: "[" + p.rs + "," + p.ss + "]", detail: "그 메뉴로 못 엶(" + p.menuOk + ") — 다른 메뉴를 시험한 결과", rep: null });
@@ -299,6 +308,28 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
     results.push({ id: "emb", rs: "-", ss: "-", title: "개별 페이지 끼움", tabs: [], clicks: 0, pops: {}, ms: Date.now() - ts, issues: ei });
     process.stdout.write(`emb [-,-] 개별 페이지 끼움 — 문제 ${ei.length} (${Math.round((Date.now() - ts) / 1000)}s)\n`);
   }
+  // 머리 접힘(7차, 261214): 화면 크기 셋(기본 · 작게 · 세로 모니터)마다 대표 화면(표 · 캘린더 · 카드 · 피드)에서 — 본문 안 스크롤 칸을 아래로 내리면 머리가 접히고(제목 줄 사라짐, 머리 높이 44) 맨 위로 올리면 펼쳐지는지(134). 데이터와 무관하게 하려고 본문 안에 긴 스크롤 칸을 하나 끼워 시험(틀 약속: 본문 안 아무 스크롤 칸). 시험 브라우저는 동작 줄이기라 움직임 없이 바로 바뀜
+  if (!ONLY.length || ONLY.includes("fold")) {
+    const ts = Date.now(), fi = []; const bad = (w, d) => fi.push({ kind: "머리 접힘", where: w, detail: d, rep: null });
+    await front();
+    const SZ = [["기본", 1600, 1000], ["작게", 1280, 720], ["세로 모니터", 1080, 1920]], PG = [["표", "stu"], ["캘린더", "cal"], ["카드", "todaystd"], ["피드", "notestd"]];
+    for (const [zn, zw, zh] of SZ) {
+      await send("Emulation.setDeviceMetricsOverride", { width: zw, height: zh, deviceScaleFactor: 1, mobile: false });
+      for (const [kn, id] of PG) {
+        await open({ id }); await sleep(500);
+        const r = await evalv(`(async () => { const sl = (ms) => new Promise((r) => setTimeout(r, ms)); const rt = document.querySelector('[data-root]'), h = document.querySelector('[data-pghead]'), m = document.querySelector('[data-pgmain]'); if (!rt || !h || !m) return { bad: '틀 없음' };
+          const hh = () => Math.round(h.getBoundingClientRect().height), st = () => rt.dataset.hfold;
+          const box = document.createElement('div'); box.setAttribute('data-foldtest', '1'); box.style.cssText = 'flex:1 1 0;min-height:0;overflow:auto'; const inner = document.createElement('div'); inner.style.height = '4000px'; box.appendChild(inner); m.appendChild(box);
+          await sl(200); const o = { h0: hh(), f0: st() }; box.scrollTop = 300; await sl(400); o.h1 = hh(); o.f1 = st(); const ttl = h.firstElementChild, tv = getComputedStyle(ttl).visibility; o.tv = tv; if (!document.contains(box)) { document.querySelector('[data-pgmain]').appendChild(box); await sl(100); box.scrollTop = 300; await sl(200); } /* 접히며 본문이 다시 그려져 끼운 칸이 빠지면 다시 끼움 */ box.scrollTop = 0; await sl(400); o.h2 = hh(); o.f2 = st(); box.remove(); return o; })()`, 20000);
+        const w = zn + " · " + kn + "(" + id + ")";
+        if (!r || r.__fail || r.bad) bad(w, (r && (r.__fail || r.bad)) || "읽지 못함");
+        else { if (r.f0 !== "0" || r.h0 !== 134) bad(w, "처음 머리가 134 펼침이 아님: " + r.h0 + "/" + r.f0); if (r.f1 !== "1" || r.h1 !== 44) bad(w, "스크롤 300인데 머리가 44로 안 접힘: " + r.h1 + "/" + r.f1); if (r.tv !== "hidden") bad(w, "접힌 제목 줄이 안 숨겨짐(" + r.tv + ")"); if (r.f2 !== "0" || r.h2 !== 134) bad(w, "맨 위로 올렸는데 134로 안 펼쳐짐: " + r.h2 + "/" + r.f2); }
+      }
+    }
+    await send("Emulation.clearDeviceMetricsOverride");
+    results.push({ id: "fold", rs: "-", ss: "-", title: "머리 접힘", tabs: [], clicks: 0, pops: {}, ms: Date.now() - ts, issues: fi });
+    process.stdout.write(`fold [-,-] 머리 접힘 — 문제 ${fi.length} (${Math.round((Date.now() - ts) / 1000)}s)\n`);
+  }
   // 보조창 줄 높이: 모든 화면에서 가장 많은 높이를 기준으로, 다른 줄은 "줄 높이"
   const hc = {}; results.forEach((r) => (r.rows || []).forEach((x) => { hc[x.h] = (hc[x.h] || 0) + 1; }));
   const ROWH = +(Object.entries(hc).sort((a, b) => b[1] - a[1])[0] || [44])[0];
@@ -306,7 +337,7 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
   // 문제마다 다시 재현해 캡처
   let shots = 0;
   for (const row of results) for (const is of row.issues) { if (shots >= SHOT_MAX || !is.rep) continue;
-    await open(row); await seed(); const ok = await evalv(CRAWL.replace("${CLICK_MAX}", "0").replace("await restore(s0); return R;", "return R;") + ";window.__R.then(()=>__go(" + JSON.stringify(is.rep) + "))", 120000);
+    await open(row); await seed(row); const ok = await evalv(CRAWL.replace("${CLICK_MAX}", "0").replace("await restore(s0); return R;", "return R;") + ";window.__R.then(()=>__go(" + JSON.stringify(is.rep) + "))", 120000);
     if (is.mark) await evalv(`(()=>{const e=[...document.querySelectorAll('[data-ierow]')].find(e=>(e.textContent||'').replace(/\\s+/g,' ').trim().startsWith(${JSON.stringify(is.mark)}));if(e){e.scrollIntoView({block:'center'});e.style.outline='2px solid red';}})()`, 5000);
     const f =`shots/${row.id}-${row.rs}-${row.ss}-${++shots}.png`; const s = await send("Page.captureScreenshot", { format: "png" }); if (s.result) { fs.writeFileSync(path.join(OUT, f), Buffer.from(s.result.data, "base64")); is.shot = f; } }
   const all = results.flatMap((r) => r.issues.map((i) => ({ ...i, id: r.id, rs: r.rs, ss: r.ss, title: r.title })));

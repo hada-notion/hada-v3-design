@@ -5,7 +5,7 @@
   SPEC() { if (!this._spec && typeof window !== 'undefined' && window.HADA_FEATHER && !window.HADA_FEATHER.school) { window.HADA_FEATHER.school = ['M14 22v-4a2 2 0 1 0-4 0v4M18 10l4 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8l4-2M18 5v17M4 6l8-4 8 4M6 5v17M12 7a2 2 0 1 0 0 4a2 2 0 1 0 0-4', '학교 건물 school']; this._icos = null; }   // 메뉴 아이콘과 같은 학교 건물을 아이콘 목록에 더함(대표 261211: 아이콘 둘 다 학교 모양)
   const P = this.PS();   /* 값(이름 · 단위 · 탭 · 칸 이름)은 명세 slstd(tools/menus/school/index.cjs) — 아래는 명세에 없는 것만 */
   return this._spec || (this._spec = {
-    noun: P.noun, unit: P.unit, tn: P.tn, noBulk: true, baseTab: '학교 목록', baseOnly: '전체',
+    noun: P.noun, unit: P.unit, tn: P.tn, add: { ways: '한 개' }, baseTab: '학교 목록', baseOnly: '전체',
     aside: { label: '학교 상세 서랍', tabs: ['정보', '개요', '학생', '학사일정', '시험', '사용 교재'], em: (r, c, tab) => this.slAsEm(r, c, tab), head: (r) => ({ info: [r.level, r.useT, r.syncT], badge: r.inUse ? { t: '사용', ink: this.optClr('초록')[1], bg: this.optClr('초록')[0], tip: '' } : { t: '사용 중지', ink: this.dotPal()['회색-진함'], bg: this.optClr('기본')[0], tip: '' } }), blocks: (r, c) => this.slBlocks(r, c),
       page: { tabs: ['정보', '개요', '학생', '학사일정', '시험', '사용 교재', '기록'], em: (r, c, tab) => (tab === '기록' ? this.slRecEm(r) : this.slAsEm(r, c, tab)) } },   /* 개별 페이지(대표 261213): 기본 탭 정보 · 개요 · 연결 탭 · 기록 */
     view: 0,
@@ -24,7 +24,7 @@
       addRow: () => this.notice('학교 등록 · 학교 검색 연결은 관리자가 합니다'), newRow: () => ({}),
       endNew: (st) => { if (st) this.setState(st); }, edBuild: () => null, edCommit: () => this.setState({ ed: null }),
       GK: () => [], relList: () => [], srcList: () => [], nwSchool: () => {}, sibL2: () => [], sibPick: () => {},
-      amBkKd: () => false, bkOpen: () => this.notice('학교 등록은 관리자가 합니다'), nwVals: () => ({})
+      amBkKd: () => false, nwVals: () => ({})
     },
     print: { sens: /$^/, warn: '', sub: (d) => [d.level, d.useT, d.syncT], boxes: [['info', '기본 정보'], ['ev', '학사일정']],
       detail: (d, on) => [].concat(on.info ? [{ title: '기본 정보', rows: this.slInfo(d).map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }, { title: '동기화', rows: this.slSyncInfo(d).map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [])
