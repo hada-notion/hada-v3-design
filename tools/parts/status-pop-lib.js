@@ -7,7 +7,7 @@
 //   STATUSPOP.open({ anchor, ...plan 입력, onPick(단계 t), onConfirm?(단계, go) }) → { close() } | null
 //     mode list = 팝오버 층에 단계 목록(지금 단계 = 강조-연한바탕 + ✓ · 방향키 · Enter · Esc) · 지금 단계를 누르면 그냥 닫힘
 //     notify 단계를 고르면 onConfirm(단계, go)를 부름 — 확인 창은 쓰는 쪽(4-05)이 띄우고 담당자가 확인하면 go() → onPick. onConfirm이 없으면 바꾸지 않음(자동 발송 없음)
-//     mode blocked = 말풍선 층에 이유 한 줄(글-흐림), 마우스 · 초점이 나가면 닫힘
+//     mode blocked = 말풍선 층에 이유 한 줄(글-흐림), 마우스 · 초점이 나가거나 다음 키 · 누름 · 4초 뒤 닫힘
 //   엔진 템플릿 꼴 = tpl/status-pop.html (STATUSPOP.vals)
 (function (root) {
   const shell = () => root.POPSHELL || (typeof require === "function" ? (function () { try { return require("./pop-shell-lib.js"); } catch (e) { return null; } })() : null);
@@ -46,7 +46,9 @@
     if (P.mode === "blocked") {
       const el = document.createElement("div"); el.setAttribute("data-status-why", "1"); el.style.cssText = "padding:⟦값:간격-기본⟧px ⟦값:간격-칸여백⟧px;max-width:260px;⟦값:글자꼴-세부설명⟧;color:" + DIM; el.textContent = P.why;
       const h = POPSHELL.open({ anchor: o.anchor, el, layer: "말풍선", role: "tooltip", label: P.why }), off = () => { h.close(false); o.anchor.removeEventListener("pointerleave", off); o.anchor.removeEventListener("blur", off); };
-      o.anchor.addEventListener("pointerleave", off); o.anchor.addEventListener("blur", off); return h;
+      o.anchor.addEventListener("pointerleave", off); o.anchor.addEventListener("blur", off);
+      const gone = () => { off(); document.removeEventListener("keydown", gone, true); document.removeEventListener("pointerdown", gone, true); }; setTimeout(() => { if (!h.closed) { document.addEventListener("keydown", gone, true); document.addEventListener("pointerdown", gone, true); } }, 0); setTimeout(gone, 4000);   // 칸을 눌러 · Enter로 열면 마우스 나감 · 초점 나감이 안 올 수 있어 — 다음 키 · 누름 · 4초에도 닫힘
+      return h;
     }
     const el = document.createElement("div"); el.innerHTML = listHtml(P); let h = null;
     const pick = (r) => { if (r.on) { h.close(true); return; } const go = () => { if (o.onPick) o.onPick(r.t); }; h.close(true); if (r.notify) { if (o.onConfirm) o.onConfirm(r.t, go); return; } go(); };   // 알림 단계 = 확인 없이는 안 바뀜
