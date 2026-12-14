@@ -104,4 +104,21 @@
   propPersonCalWho(cols) { const L = cols || []; return L.some((c) => c && this.propOf(c) === '사람' && this.propPersonKind(c) === '직원') && L.some((c) => c && (this.propOf(c) === '날짜' || this.propOf(c) === '기간')); }
   /* 좁은 화면 숨김 순위(1이 끝까지 남음): 사람 2 · 학생 칸 1 */
   propPersonRank(c) { return this.propPersonKind(c) === '학생' ? 1 : 2; }
+  // ── ○새 종류: 전화 (기획 1-13) — 저장 = 숫자만(하이픈 없이), 표시할 때 꼴 맞춤. 정렬 · 필터는 글과 같음(PROP_OPS는 B 갈래 몫) ──
+  /* 저장 글: 숫자만(+82는 0으로) */
+  propPhDigits(v) { let d = String(v == null ? '' : v).replace(/[^0-9+]/g, ''); if (d.indexOf('+82') === 0) d = '0' + d.slice(3); return d.replace(/\D/g, '').slice(0, 11); }
+  /* 보이는 꼴: 010-0000-0000(11자리) · 010-000-0000(10자리) · 치는 중이면 가는 데까지 하이픈 */
+  propPhShow(v) { const d = this.propPhDigits(v); if (d.length <= 3) return d; if (d.length <= 7) return d.slice(0, 3) + '-' + d.slice(3); if (d.length === 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6); return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7); }
+  /* 꼴이 맞나 — 01로 시작 · 10~11자리. 틀려도 저장은 받고 칸 옆에 확인 필요만(기획 2장) */
+  propPhOk(v) { const d = this.propPhDigits(v); return !d || (/^01/.test(d) && d.length >= 10); }
+  /* 가림: 가운데 네 자리를 별로 — 010-****-0000 */
+  propPhMask(v) { const d = this.propPhDigits(v); if (d.length < 10) return this.propPhShow(d); const e = d.slice(-4), m = d.slice(3, d.length - 4).replace(/./g, '*'); return d.slice(0, 3) + '-' + m + '-' + e; }
+  /* 끝 네 자리로 찾기 — 필터 '포함'이 숫자만 · 하이픈 있는 글 둘 다 맞게 */
+  propPhHit(v, q) { const t = String(q == null ? '' : q).trim(); if (!t) return true; const d = this.propPhDigits(v), qd = t.replace(/\D/g, ''); return !!d && (qd ? d.indexOf(qd) >= 0 : false) || this.propPhShow(v).indexOf(t) >= 0; }
+  /* 전화 칸 마크업 조각(tools/parts/tpl/phone-cell.html) 값 — c = 칸 · v = 저장 값 · o = { can: 권한 있는 사람인가(가림 풀기), seen: 눌러 보는 중, phone: 폰인가, hover } */
+  propPhVals(c, v, o) { o = o || {}; const d = this.propPhDigits(v), masked = !!(c && c.mask) && !(o.can && o.seen);
+    return { on: !!d, t: d ? (masked ? this.propPhMask(d) : this.propPhShow(d)) : '', warn: !this.propPhOk(d), warnT: '확인 필요', masked, canSee: masked && !!o.can, seeT: '보기',
+      tel: o.phone && d ? 'tel:' + d : '', telOn: !!d && !masked, smsOn: !!d && !masked, telT: '전화', smsT: '문자', sms: { confirm: true, to: d } }; }
+  /* 좁은 화면 숨김 순위 4 */
+  propPhRank() { return 4; }
   // ●속성
