@@ -197,7 +197,7 @@ if(ID!=='frame'&&ID!=='tdck'){ const o3=comp.renderVals.bind(comp); comp.renderV
   return v; }; }
 /* 좁은 폭 A안(대표 261208): 보조창(본문 안 aside)을 뺀 본문이 FITMIN보다 좁으면 채팅을 아이콘 줄로 접고(chatAuto),
    보조창이 닫히거나 넓어지면 다시 폄. 접힌 채팅을 사람이 다시 열면 보조창을 열고 닫기 전까지 그대로 둠. 모든 화면 같은 규칙 */
-const FITMIN=680; let fitT=null, userOpen=false, lastDw=false;
+const FITMIN=${require("./parts/values/values.json").폭["본문폭-좁은-끝"] + 1};   /* 본문폭-좁은-끝(679)보다 넓어야 함 = 680 — 값 파일 폭 묶음(대표 261214) */ let fitT=null, userOpen=false, lastDw=false;
 const fitChat=()=>{ const st=comp.state; if(!('chat' in st)) return; if(typeof comp.frFit==='function') return; /* 새 기본 틀 화면은 틀 안 규칙(frFit)이 맡음 */
   const main=document.querySelector('#out>div:first-child>[data-pgwrap]'); if(!main) return;
   const mw=main.getBoundingClientRect().width; let dw=0; main.querySelectorAll('aside').forEach(a=>{ if(a.offsetParent) dw=Math.max(dw,a.getBoundingClientRect().width); });
@@ -394,7 +394,7 @@ ${TOAST_CSS}
 .g-stat b{⟦값:글자꼴-타이틀⟧;line-height:1.2}
 .g-stat span{⟦값:글자꼴-본문⟧;color:⟦값:판위-보조글자⟧}
 .g-nar{display:none}
-@media (max-width:900px){.g-hero{display:none}.g-rlogo{display:block}.g-nar{display:block}}
+@media (max-width:${require("./parts/values/values.json").폭["폭-태블릿-끝"]}px){.g-hero{display:none}.g-rlogo{display:block}.g-nar{display:block}}
 .g-top{position:absolute;top:0;right:⟦값:간격-틀⟧px;height:55px;display:flex;align-items:center;z-index:6}
 .g-aca{box-sizing:border-box;border:1px solid ${HV("회색-2.2")};border-radius:⟦값:모서리-큰⟧px;background:${HV("회색-1")};width:100%;min-height:72px;padding:⟦값:간격-칸여백⟧px ⟦값:간격-묶음⟧px;display:flex;align-items:center;gap:⟦값:간격-묶음⟧px;cursor:pointer;text-align:left;font-family:inherit;⟦값:글자꼴-본문⟧;color:inherit}
 .g-aca:hover{background:${HV("회색-1.3")}}
@@ -452,7 +452,7 @@ ${TOAST_CSS}
 .g-load-t{⟦값:글자꼴-본문⟧;color:${HV("회색-6")}}
 .g-blogo{color:${HV("회색-9")}}
 .g-bcol{width:440px;display:flex;flex-direction:column;gap:⟦값:간격-묶음⟧px}
-@media (max-width:767px){.g-col,.g-bcol{max-width:calc(100% - 32px)}}   /* 휴대폰 폭: 입구 칸(로그인 380 · 관 선택 440)이 화면 끝에 붙던 것 → 양옆 16px(대표 검수 261213) */
+@media (max-width:${require("./parts/values/values.json").폭["폭-폰-끝"]}px){.g-col,.g-bcol{max-width:calc(100% - 32px)}}   /* 휴대폰 폭: 입구 칸(로그인 380 · 관 선택 440)이 화면 끝에 붙던 것 → 양옆 16px(대표 검수 261213) */
 .g-bk{⟦값:글자꼴-본문-강조⟧;color:${HV("회색-6")};margin-bottom:4px}
 .g-bs{⟦값:글자꼴-본문⟧;color:${HV("회색-6")};margin-top:4px}
 .g-ph{background-image:var(--ph)}

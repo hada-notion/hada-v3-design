@@ -5,7 +5,7 @@
 //   rebuild --check는 결과 파일(docs/app · docs/index.html · project 화면)에 이름표가 남았으면 ✗.
 const fs = require("fs"), path = require("path");
 const V = require(process.env.HADA_VALUES || path.join(__dirname, "values.json")), MAP = {};
-for (const k of ["색", "글꼴", "글자", "굵기", "간격", "모서리", "투명"]) for (const [n, v] of Object.entries(V[k] || {})) if (n[0] !== "_") MAP[n] = String(v);
+for (const k of ["색", "글꼴", "글자", "굵기", "간격", "모서리", "투명", "폭"]) for (const [n, v] of Object.entries(V[k] || {})) if (n[0] !== "_") MAP[n] = String(v);
 /* 글자꼴(대표 261214): 이름 하나 = 크기 + 굵기 → "font-size:Npx;font-weight:W" 한 줄로 풀림 */
 for (const [n, v] of Object.entries(V.글자꼴 || {})) if (n[0] !== "_" && v && v.크기) MAP[n] = "font-size:" + v.크기 + "px;font-weight:" + v.굵기;
 /* 강조 묶음 이름표(values.json 강조.변수로): 이름 값이 묶음 열쇠의 값과 같으면 var(--변수, 기본값)로 내보냄 → 학원 스킨이 실행 때 덮음. ⟦값:이름|글자⟧ = 변수 말고 hex 그대로(JS 글자 계산 · canvas 자리) */
