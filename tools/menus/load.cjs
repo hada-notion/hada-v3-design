@@ -65,7 +65,7 @@ module.exports = {
   screens: (central) => merge(central, all().screens.map((s) => ({ ...s, __raw: [s.id, s.file, s.menus || []] })), (x) => (Array.isArray(x) ? x[0] : x.id), "화면"),
   // 메뉴 업무 규칙(rules.cjs) — 전체 목록 · 명세 id 하나에 실을 것(SPEC().rules 로 가는 값: id · t · src · at · who)
   rules: () => all().rules,
-  rulesOf: (specId) => all().rules.filter((r) => r.screen === specId).map(({ id, t, src, at, who }) => { const o = { id, t, src, at }; if (who) o.who = who; return o; }),
+  rulesOf: (specId) => all().rules.filter((r) => r.screen === specId).map(({ id, t, src, diff, at, who }) => { const o = { id, t, src, at }; if (diff) o.diff = diff; if (who) o.who = who; return o; }),
   // 화면 선언 store: "<원본 화면 id>" — 그 화면이 다른 화면의 저장 열쇠(hada-v3-screen-<원본 id>)를 그대로 씀(복사 없음)
   stores: () => { const o = {}; for (const s of all().screens) if (s.store) o[s.id] = s.store; return o; },
   // std-gens items + 메뉴 gens
