@@ -197,7 +197,7 @@ if(ID!=='frame'&&ID!=='tdck'){ const o3=comp.renderVals.bind(comp); comp.renderV
   return v; }; }
 /* 좁은 폭 A안(대표 261208): 보조창(본문 안 aside)을 뺀 본문이 FITMIN보다 좁으면 채팅을 아이콘 줄로 접고(chatAuto),
    보조창이 닫히거나 넓어지면 다시 폄. 접힌 채팅을 사람이 다시 열면 보조창을 열고 닫기 전까지 그대로 둠. 모든 화면 같은 규칙 */
-const FITMIN=680; let fitT=null, userOpen=false, lastDw=false;
+const FITMIN=${require("./parts/values/values.json").폭["본문폭-좁은-끝"] + 1};   /* 본문폭-좁은-끝(679)보다 넓어야 함 = 680 — 값 파일 폭 묶음(대표 261214) */ let fitT=null, userOpen=false, lastDw=false;
 const fitChat=()=>{ const st=comp.state; if(!('chat' in st)) return; if(typeof comp.frFit==='function') return; /* 새 기본 틀 화면은 틀 안 규칙(frFit)이 맡음 */
   const main=document.querySelector('#out>div:first-child>[data-pgwrap]'); if(!main) return;
   const mw=main.getBoundingClientRect().width; let dw=0; main.querySelectorAll('aside').forEach(a=>{ if(a.offsetParent) dw=Math.max(dw,a.getBoundingClientRect().width); });
@@ -293,6 +293,12 @@ draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
   // 아이콘 고르기 창(공용 표 icoPop)이 있는 화면은 Feather 전체(MIT, tools/icons-feather.js)를 머리에 넣음(261210 대표 "feathericon 다 사용 가능 · 검색도")
   // 보기 방식 팝오버(공용 부품 view-pop)가 있는 화면은 부품 함수 VIEWPOP(tools/parts/view-pop-lib.js)을 머리에 넣음(Feather와 같은 길)
   if (html.includes("data-viewpop")) html = html.replace("</head>", () => "<script>" + fs.readFileSync(path.join(__dirname, "parts", "view-pop-lib.js"), "utf8") + "</script></head>");
+  // 새 공용 부품(가지 new-parts-4 · 모듈 2-04 말줄임 · 2-05 +n 접기 · 나눠 그리기 · 4-01 팝오버 껍데기, 261214): 표지가 있는 화면에 부품 함수를 넣음(view-pop과 같은 길)
+  //   잘린 글 말풍선(대표 261214 "잘렸을 때만"): 마우스 · 초점이 온 글이 잘렸으면(data-clip = CLIP.sync, 그 밖 손 말줄임 = text-overflow:ellipsis 넘침) POPSHELL 말풍선 층에 전체 글 — 화면마다 손으로 쓴 말줄임 213곳도 같이
+  { const NP = [["data-clip", "clip-lib.js"], ["data-more-chip", "more-chip-lib.js"], ["data-pop-shell", "pop-shell-lib.js"], ["data-win-rows", "win-rows-lib.js"]], need = NP.filter(([m]) => html.includes(m)), tip = need.some(([m]) => m === "data-clip");
+    if (tip && !need.some(([m]) => m === "data-pop-shell")) need.push(["data-pop-shell", "pop-shell-lib.js"]);
+    const TIP = "(function(){var t=null,h=null;function off(){if(h)h.close(false);h=null;t=null}function cut(x){for(var k=0;x&&x.nodeType===1&&k<4;k++,x=x.parentElement){if(x.hasAttribute('data-clip')){if(x.parentElement)CLIP.sync(x.parentElement);return x.getAttribute('data-clipped')==='1'?x:null}var c=getComputedStyle(x);if(c.textOverflow==='ellipsis'&&x.scrollWidth>x.clientWidth+1)return x}return null}function on(e){if(!window.CLIP||!window.POPSHELL)return;var el=cut(e.target);if(el===t)return;off();if(!el)return;var d=document.createElement('div');d.textContent=el.textContent;d.style.cssText='padding:6px 10px;max-width:360px;white-space:normal;overflow-wrap:anywhere;font-size:13px;line-height:1.5';t=el;h=POPSHELL.open({el:d,anchor:el,layer:'말풍선',role:'tooltip'})}document.addEventListener('pointerover',on,true);document.addEventListener('focusin',on,true);document.addEventListener('pointerout',function(e){if(t&&!(e.relatedTarget&&t.contains(e.relatedTarget)))off()},true);document.addEventListener('focusout',off,true);window.addEventListener('scroll',off,true)})();";
+    if (need.length) html = html.replace("</head>", () => need.map(([, f]) => "<script>" + fs.readFileSync(path.join(__dirname, "parts", f), "utf8") + "</script>").join("") + (tip ? "<script>" + TIP + "</script>" : "") + "</head>"); }
   if (html.includes("{{icoPList}}") || html.includes("icoPList")) html = html.replace("</head>", () => "<script>" + fs.readFileSync(path.join(__dirname, "icons-feather.js"), "utf8") + "</script></head>");
   fs.writeFileSync(DOCS + "app/" + id + ".html", html);
 }
@@ -394,7 +400,7 @@ ${TOAST_CSS}
 .g-stat b{⟦값:글자꼴-타이틀⟧;line-height:1.2}
 .g-stat span{⟦값:글자꼴-본문⟧;color:⟦값:판위-보조글자⟧}
 .g-nar{display:none}
-@media (max-width:900px){.g-hero{display:none}.g-rlogo{display:block}.g-nar{display:block}}
+@media (max-width:${require("./parts/values/values.json").폭["폭-태블릿-끝"]}px){.g-hero{display:none}.g-rlogo{display:block}.g-nar{display:block}}
 .g-top{position:absolute;top:0;right:⟦값:간격-틀⟧px;height:55px;display:flex;align-items:center;z-index:6}
 .g-aca{box-sizing:border-box;border:1px solid ${HV("회색-2.2")};border-radius:⟦값:모서리-큰⟧px;background:${HV("회색-1")};width:100%;min-height:72px;padding:⟦값:간격-칸여백⟧px ⟦값:간격-묶음⟧px;display:flex;align-items:center;gap:⟦값:간격-묶음⟧px;cursor:pointer;text-align:left;font-family:inherit;⟦값:글자꼴-본문⟧;color:inherit}
 .g-aca:hover{background:${HV("회색-1.3")}}
@@ -452,7 +458,7 @@ ${TOAST_CSS}
 .g-load-t{⟦값:글자꼴-본문⟧;color:${HV("회색-6")}}
 .g-blogo{color:${HV("회색-9")}}
 .g-bcol{width:440px;display:flex;flex-direction:column;gap:⟦값:간격-묶음⟧px}
-@media (max-width:767px){.g-col,.g-bcol{max-width:calc(100% - 32px)}}   /* 휴대폰 폭: 입구 칸(로그인 380 · 관 선택 440)이 화면 끝에 붙던 것 → 양옆 16px(대표 검수 261213) */
+@media (max-width:${require("./parts/values/values.json").폭["폭-폰-끝"]}px){.g-col,.g-bcol{max-width:calc(100% - 32px)}}   /* 휴대폰 폭: 입구 칸(로그인 380 · 관 선택 440)이 화면 끝에 붙던 것 → 양옆 16px(대표 검수 261213) */
 .g-bk{⟦값:글자꼴-본문-강조⟧;color:${HV("회색-6")};margin-bottom:4px}
 .g-bs{⟦값:글자꼴-본문⟧;color:${HV("회색-6")};margin-top:4px}
 .g-ph{background-image:var(--ph)}

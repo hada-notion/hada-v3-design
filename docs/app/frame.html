@@ -10,7 +10,7 @@ body{margin:0;overflow-x:hidden}
 html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
 /* 스크롤이 생겼다 없어져도 안 흔들리게: 스크롤 되는 칸(overflow auto·scroll)만 자리를 비워 둠 — 가려 두는 칸(hidden)에 걸면 오른쪽이 비어 정렬이 어긋남(261211) */
 [style*="overflow:auto"],[style*="overflow-y:auto"],[style*="overflow: auto"],[style*="overflow-y: auto"],[style*="overflow:scroll"],[style*="overflow-y:scroll"]{scrollbar-gutter:stable}
-@media (max-width:1000px){.stNx{display:none}}   /* 좁은 창: 제목 옆 '다음: ○○ ›' → '다음 ›'만(대표 261212) */
+@media (max-width:1099px){.stNx{display:none}}   /* 좁은 창: 제목 옆 '다음: ○○ ›' → '다음 ›'만(대표 261212) */
 *:hover{scrollbar-color:#CFCCC5 transparent}
 *::-webkit-scrollbar{width:8px;height:8px;background:transparent}
 *::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent}
@@ -722,7 +722,7 @@ class Component extends DCLogic {
         col = cs && cs.a != null ? String(cs.a) : '', mode = ce || S.ie ? 'edit' : 'select', sig = key + '|' + col + '|' + mode; if (sig === last) return; last = sig;
       try { H.set(br.id, 'students', { row: key, col, mode }); } catch (e) {} }, 1500);
   }
-  frFit() { const S = this.state || {}, W = Math.min(S.vw || (typeof window !== 'undefined' && window.innerWidth) || 1920, 1920), aw = this._asOn ? (this._asW || 0) : 0, MIN = 680;
+  frFit() { const S = this.state || {}, W = Math.min(S.vw || (typeof window !== 'undefined' && window.innerWidth) || 1920, 1920), aw = this._asOn ? (this._asW || 0) : 0, MIN = 679 + 1;
     const side = S.wide ? 281 : 81, o = { chat: false, side: false };
     if (S.wide && (!S.suser || this._asFlip) && W - side - aw < MIN) o.side = true;
     return o; }
@@ -871,7 +871,7 @@ if(ID!=='frame'&&ID!=='tdck'){ const o3=comp.renderVals.bind(comp); comp.renderV
   return v; }; }
 /* 좁은 폭 A안(대표 261208): 보조창(본문 안 aside)을 뺀 본문이 FITMIN보다 좁으면 채팅을 아이콘 줄로 접고(chatAuto),
    보조창이 닫히거나 넓어지면 다시 폄. 접힌 채팅을 사람이 다시 열면 보조창을 열고 닫기 전까지 그대로 둠. 모든 화면 같은 규칙 */
-const FITMIN=680; let fitT=null, userOpen=false, lastDw=false;
+const FITMIN=680;   /* 본문폭-좁은-끝(679)보다 넓어야 함 = 680 — 값 파일 폭 묶음(대표 261214) */ let fitT=null, userOpen=false, lastDw=false;
 const fitChat=()=>{ const st=comp.state; if(!('chat' in st)) return; if(typeof comp.frFit==='function') return; /* 새 기본 틀 화면은 틀 안 규칙(frFit)이 맡음 */
   const main=document.querySelector('#out>div:first-child>[data-pgwrap]'); if(!main) return;
   const mw=main.getBoundingClientRect().width; let dw=0; main.querySelectorAll('aside').forEach(a=>{ if(a.offsetParent) dw=Math.max(dw,a.getBoundingClientRect().width); });

@@ -139,7 +139,7 @@
     cover: (r) => this.gradeC()[r.grade],   // 카드 표지 색 = 학년 색
     cols: [
       { name: '학교', type: 'sel', ref: true, get: (r) => r.school, key: 'school', ph: '학교 이름' },
-      { name: '학년', type: 'sel', ref: true, get: (r) => r.grade, key: 'grade', kind: 'date', pair: 'single', src: 'calc', note: '생년월일로 계산하는 읽기 칸(학년·만 나이)' },
+      { name: '학년', type: 'sel', get: (r) => r.grade, key: 'grade', kind: 'date', pair: 'single', src: 'calc', note: '생년월일로 계산하는 읽기 칸(학년·만 나이)' },
       { name: '성별', type: 'sel', get: (r, e) => e[0], key: 'gender', chip: (r) => this.optColOf('성별', (r.ex || [])[0]) || ['⟦값:회색-2⟧', '⟦값:회색-7⟧'] },
       { name: '생년월일', type: 'date', get: (r, e) => e[1], key: 'bd', ph: '예: 2012.03.14', kind: 'date', pair: 'single', src: 'input' },
       { name: '상태', type: 'sel', get: (r) => r.status, badge: true, optChip: (v) => this.valStu(v) || this.STUC()[this.stuStKind(v)] || null },   /* 상태 점 색과 같은 칩 색 → 차트도 이 색(속성색). 색 원본 = val-lib STUC(서버 7상태) */

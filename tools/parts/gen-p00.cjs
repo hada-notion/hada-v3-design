@@ -24,7 +24,9 @@ const findNames = (re) => { const out = [], seen = new Set(); for (const [grp, o
 const roleRow = (r, pic) => `<div style="display:flex;align-items:center;gap:16px;width:100%;min-height:40px"><span style="width:130px;flex:none;font-size:13px;font-weight:600;color:${INK}">${esc(r.k)}</span><span style="width:150px;flex:none;font-size:12px;color:${SUB};word-break:break-all">${esc(r.shown ?? r.v + "px")}</span><span style="width:220px;flex:none;display:flex;align-items:center">${pic}</span><span style="flex:1;font-size:12px;color:${SUB}">${esc(r.use || "")}</span></div>`;
 const none = (what) => `<div style="font-size:13px;color:${SUB}">값 파일에 ${what} 이름이 아직 없음 — 들어오면 생성기를 다시 돌릴 때 여기 그려짐.</div>`;
 const blk = (bg) => `<span style="width:28px;height:28px;flex:none;border-radius:4px;background:${bg}"></span>`;
-const spR = roles("간격"), rdR = roles("모서리");
+const spR = roles("간격"), rdR = roles("모서리"), wdR = roles("폭");
+const WMAX = Math.max(1, ...wdR.map((r) => r.v));
+const wd = wdR.length ? wdR.map((r) => roleRow({ ...r, shown: r.v + "px" + (/-끝$/.test(r.k) ? " 까지" : /-시작$/.test(r.k) ? " 부터" : "") }, `<span style="display:block;width:200px;height:10px;border-radius:5px;background:${C("회색-2")};position:relative"><span style="position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:${/^본문폭/.test(r.k) ? C("초록-5") : ACC};width:${Math.round(200 * r.v / WMAX)}px"></span></span>`)).join("") : none("폭");
 const sp = spR.length ? spR.map((r) => roleRow(r, `<span style="display:inline-flex;align-items:center;gap:${Math.min(r.v, 64)}px;padding:${Math.min(r.v, 24)}px;border:1px dashed ${C("회색-4")};border-radius:6px">${blk(ACC)}${blk(C("파랑-4"))}</span>`)).join("") : none("간격 역할");
 const rd = rdR.length ? rdR.map((r) => roleRow({ ...r, shown: r.v >= 999 ? r.v + "px(끝까지 둥글게)" : r.v + "px" }, `<span style="width:96px;height:40px;border:2px solid ${C("회색-4")};border-radius:${r.v}px;background:${WELL}"></span>`)).join("") : none("모서리 역할");
 const onR = findNames(/^판위-/), shR = findNames(/^그늘-/);
@@ -35,7 +37,6 @@ const shPic = (r) => `<span style="position:relative;display:inline-block;width:
 const onBody = (onR.length ? onR.map((r) => roleRow({ ...r, shown: r.v }, onPic(r))).join("") : none("판위- 색")) + (shR.length ? shR.map((r) => roleRow({ ...r, shown: "그라데이션" }, shPic(r)) + `<div style="font-size:11px;color:${SUB};margin:-6px 0 0 146px;word-break:break-all">${esc(r.v)}</div>`).join("") : none("그늘- 부품"));
 const sh = oldPiece("Main.dc.html", '<div style="display:flex;gap:16px;margin-top:8px">', "</div>\n</div>\n<div").replace(/^/, '<div style="display:flex;gap:16px;margin-top:8px">') + "</div>";
 const wid = oldPiece("Main.dc.html", '<h2 style="margin:0;font-size:20px;font-weight:700">7. 화면 폭 기준</h2>', "</section>").replace(/<sc-for[\s\S]*?<\/sc-for>/, "");
-const WD = [["모바일", "~ 767", "사이드 메뉴는 아래 탭 · 펼침 메뉴, 보조창은 전체 화면 시트"], ["태블릿", "768 ~ 1199", "사이드 접힘(아이콘), 보조창은 본문 위에 덮음"], ["PC", "1200 ~", "사이드 펼침, 보조창은 오른쪽 서랍(본문 폭 유지)"]];
 const rules = oldPiece("Main.dc.html", '<ul style="margin:0;padding-left:20px;font-size:14px;line-height:1.9;color:#2E2D29">', "</ul>");
 const ruleHtml = `<ul style="margin:0;padding-left:20px;font-size:13px;line-height:1.9;color:${C("회색-8")};max-width:760px">${rules}</ul>`;
 const tx = (t) => `<div style="font-size:13px;line-height:1.7;color:${C("회색-8")};width:100%">${t}</div>`;
@@ -47,9 +48,9 @@ const secs = [
   section("05", "글자꼴 — 크기 + 굵기 한 묶음 (글꼴 " + String((VAL.글꼴 || {})["글꼴-기본"] || "").split(",")[0] + ")", type, "values.json 글자꼴 — 화면은 글자꼴 이름 하나로 씀(크기 · 굵기가 함께 들어감). 크기는 짝수만. 없는 꼴이 필요하면 여기에 새 꼴을 만든다."),
   section("06", "간격 역할 — 이름 · 값 · 쓰는 곳", sp, "values.json 간격 — 화면은 역할 이름만 씀. 옛 숫자 이름은 여기 안 보임."),
   section("07", "모서리 역할 — 이름 · 값 · 쓰는 곳", rd, "values.json 모서리 — 화면은 역할 이름만 씀. 옛 숫자 이름은 여기 안 보임."),
-  section("08", "판 위 색 · 사진 그늘", onBody, "파란 판 · 사진 위에 얹는 글자 · 상자 색과 사진 위 그라데이션 그늘."),
-  section("09", "그림자 (카드 · 서랍 · 모달)", sh, "값 표에 그림자 이름이 아직 없음 — 옛 그림 그대로(앱 화면은 그림자를 화면마다 직접 씀).", "", true),
-  section("10", "화면 폭 기준", WD.map((w) => `<div style="width:340px;display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;font-size:13px"><b>${w[0]}</b><span style="color:${SUB}">${w[1]}</span></div><div style="font-size:12px;color:${SUB}">${w[2]}</div></div>`).join(""), "옛 시트 7번 글 그대로 — 폭 기준 값 표가 아직 없음(앱은 모바일 층 · 틀 규칙이 각자 가짐).", "", true),
+  section("08", "폭 — 화면 폭 · 본문 폭 이름", wd, "values.json 폭 — 반응형은 숫자로 끊지 않고 이 이름만(max-width = '-끝', min-width = '-시작'). 화면 폭 = 틀(폰 층 · 사이드), 본문 폭 = 보조창을 뺀 본문 넓이."),
+  section("09", "판 위 색 · 사진 그늘", onBody, "파란 판 · 사진 위에 얹는 글자 · 상자 색과 사진 위 그라데이션 그늘."),
+  section("10", "그림자 (카드 · 서랍 · 모달)", sh, "값 표에 그림자 이름이 아직 없음 — 옛 그림 그대로(앱 화면은 그림자를 화면마다 직접 씀).", "", true),
   section("11", "지키는 규칙", ruleHtml, "옛 시트 글 그대로(규칙 글 — 앱 화면 그림 아님).", "", true),
 ];
 const spec = specCard("C-P00", "10", "11", "값 파일 tools/parts/values/values.json", [
@@ -59,6 +60,7 @@ const spec = specCard("C-P00", "10", "11", "값 파일 tools/parts/values/values
   ["글자꼴", "{ 이름: { 크기, 굵기, 쓰는 곳 } }", "'글자꼴-본문'", "크기 + 굵기 한 묶음 " + own(VAL.글자꼴).length + "개(풀리면 font-size · font-weight)"],
   ["간격", "{ 역할 이름: 수 }", spR[0] ? "'" + spR[0].k + "': " + spR[0].v : "—", "간격 역할 " + spR.length + "개(px)"],
   ["모서리", "{ 역할 이름: 수 }", rdR[0] ? "'" + rdR[0].k + "': " + rdR[0].v : "—", "모서리 역할 " + rdR.length + "개(px)"],
+  ["폭", "{ 이름: 수 }", wdR[0] ? "'" + wdR[0].k + "': " + wdR[0].v : "—", "화면 폭 · 본문 폭 이름 " + wdR.length + "개(px, -끝 = 까지 · -시작 = 부터)"],
   ["판위 · 그늘", "{ 이름: 색 · 그라데이션 }", onR[0] ? "'" + onR[0].k + "'" : "—", "판 위 색 " + onR.length + "개 · 그늘 " + shR.length + "개"],
   ["별칭 · 버림", "{ 이름 → 이름 }", "'회색-1.2': '회색-1'", "합친 이름 · 버린 색 값이 가리키는 남은 기둥"],
   ["투명도묶음", "{ 꼴 → 꼴 }", "'#000000/0.08': '#000000/0.12'", "버린 투명도 꼴 → 가장 많이 쓴 꼴"],
