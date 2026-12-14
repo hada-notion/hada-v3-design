@@ -55,7 +55,7 @@
         resultT: (R) => R.ok + '건 확인함', ok: () => this.feeChkDo(r) }) }] }; }
   // 정정 · 취소(부록 B 6단계 · 서버 답 #28·#35): 확정한 줄에만, 원장만, 이유 글 필수. 정정 = 줄 금액 다시(0 이상 정수, 받은 돈보다 작아지면 과오납으로 보임 — 거절 아님) · 취소 = 받은 돈이 없을 때만(받은 돈은 결제 화면에서 환불 먼저). 서버 연결 때 = correctBill(set, reason) · cancelBill(reason) 뒤 feeMonth를 다시 읽어 서버 state를 그대로 표시
   feeFixBtns(r) {
-    const W = (n) => Number(n || 0).toLocaleString('ko-KR') + '원', amt = (Number(r.fee) || 0) - (Number(r.dc) || 0), got = Number(r.got) || 0, boss = (() => { const R = this.rnRole(); return R === '원장' || R === '관리자'; })(), no = boss ? '' : '정정 · 취소는 원장만 할 수 있습니다';
+    const W = (n) => this.wonText(Number(n || 0)), amt = (Number(r.fee) || 0) - (Number(r.dc) || 0), got = Number(r.got) || 0, boss = (() => { const R = this.rnRole(); return R === '원장' || R === '관리자'; })(), no = boss ? '' : '정정 · 취소는 원장만 할 수 있습니다';
     return [{ id: 'fix', t: '청구 정정', tone: 'plain', off: no,
       confirm: (v) => { const a = String((v && v.amt) != null ? v.amt : amt).replace(/[^0-9]/g, ''), n = a === '' ? NaN : Number(a), why = String((v && v.why) || '').trim(), kind = n >= 0 ? (n < got ? '과오납' : n === got ? '완납' : '미납') : '';
         return { title: '청구 정정', whoT: '학생', who: [String(r.name || '')], bodyT: '지금 청구', body: String(r.mon) + ' ' + String(r.cls) + ' · 청구 ' + W(amt) + (got ? ' · 받은 돈 ' + W(got) : ''),
@@ -71,7 +71,7 @@
     LX.ed[k] = Object.assign({}, LX.ed[k] || {}, n == null ? { st: '취소', fixWhy: why } : { fee: n + dc, fixed: true, fixWhy: why }); this.setState({ lx: LX }); return { ok: 1, fail: [] }; }
   feeChkDo(r) { const LX = JSON.parse(JSON.stringify(this.state.lx || {})), k = this.rowKey(r); LX.ed = Object.assign({}, LX.ed || {}); LX.ed[k] = Object.assign({}, LX.ed[k] || {}, { ckd: true }); this.setState({ lx: LX }); return { ok: 1, fail: [] }; }
   feeNow() { const d = new Date(), p = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()); }
-  won(n) { const v = Number(n) || 0; return v ? v.toLocaleString('ko-KR') + '원' : ''; }
+  won(n) { const v = Number(n) || 0; return v ? this.wonText(v) : ''; }
   feeMon(o) { const d = new Date(), x = new Date(d.getFullYear(), d.getMonth() + o, 1); return x.getFullYear() + '.' + String(x.getMonth() + 1).padStart(2, '0'); }
   feeData0() {   /* 예시: 지난 두 달 + 이번 달. 지난달 이전 = 완납, 지난달 = 한 명 미납(확정), 이번 달 = 확정 전 */
     let S = []; try { const o = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-fee')) || 'null'); if (o && Array.isArray(o.S)) S = o.S; } catch (e) { S = []; }   /* 수강료를 계산할 등록 줄 [학생, 클래스, 수강료, 할인] — 예시는 체험 데이터 조각(tools/menus/finance/seed.js)이 hada-v3-fee에 둠 */

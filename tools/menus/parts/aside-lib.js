@@ -2,7 +2,8 @@
   // ── 보조창 부품(대표 261212 블록 조립 1단계): 이 파일이 원본, Screens 의 이 구간은 assemble 이 만든 결과 ──
   //   보조창 머리 · 탭 · 값 줄(asideMake · asFdRows · asSecs · asDocMode) · 값 줄 직접 수정(ieGo · ieCommit · ieCancel · ieAwayOff) · 단추줄(asSendBtn — asBtns · asRun은 확인창 블록 confirm-lib.js) · 탭(asideTab) · 저장(asInSave).
   //   마크업(보조창 구역)은 ▼표:보조창 구역이 따로 가짐 — 이 블록은 JS 몫.
-  asSendBtn(s) {
+  /* 발송 판정(4-05 쪼갬, 261214): 받는 사람 · 경고 줄 · 막음 · 이미 발송 · 막힌 이유 — 확인창 모듈이 쓰는 판정. 단추 꼴(asSendBtn)은 보조창 몫 */
+  sendJudge(s) {
     const T = this.today(), tail = (t) => { const d = String(t || '').replace(/\D/g, ''); return d ? '···' + d.slice(-4) : ''; }, LIM = s.max || 50, to0 = s.to || [], to = to0.slice(0, LIM), over = to0.length - to.length, srcOf = (x) => String(x.source || s.source || ''),
       nTel = to.filter((x) => !x.tel).length, one = to0.length === 1;
     const logs = this.sendLogRead().filter((x) => x.kind === s.kind && (x.state === '발송 완료' || x.state === '발송됨')), before = to.filter((x) => logs.some((l) => l.source === srcOf(x) && l.to === x.name)), last = logs.filter((l) => l.source === String(s.source || '')).pop();
@@ -12,8 +13,12 @@
     const hasBody = (x) => (x.body != null && x.body !== '') || (s.body != null && s.body !== ''), warnOf = (x) => [!x.tel ? '연락처 없음' : '', !hasBody(x) ? '한마디 없음' : '', before.indexOf(x) >= 0 ? '이미 발송' : '', x.warn || ''].filter(Boolean);
     const WL = []; to.forEach((x) => { if (x.block) WL.push({ who: x.name, why: '막음 — ' + x.block }); else { const w = warnOf(x); if (w.length) WL.push({ who: x.name, why: w.join(' · ') }); } });
     const SEND = to.filter((x) => !x.block), CLEAN = SEND.filter((x) => !warnOf(x).length), ALT = WL.length && CLEAN.length && CLEAN.length < SEND.length ? { t: '경고 줄 빼고 발송 (' + CLEAN.length + '건)', items: CLEAN.map((x) => ({ key: srcOf(x) + '|' + x.name, name: x.name, x })) } : null;
-    return { id: 'send', t: s.label || (last || (before.length === to.length && before.length) ? '다시 발송' : '알림톡 발송'), tone: 'primary', off, msg: last ? dd(last.at) + ' 발송 완료' : '',
-      confirm: { title: s.kind + ' 게시', whoT: '받는 사람 ' + to0.length + '명' + (nTel && to.length > 1 ? ' · 연락처 없음 ' + nTel + '명(실패로 표시)' : ''), who: to0.map((x) => x.name + (x.tel ? ' (' + tail(x.tel) + ')' : '')),
+    return { T, tail, LIM, to0, to, over, srcOf, nTel, one, logs, before, last, off, test, dd, hasBody, warnOf, WL, SEND, CLEAN, ALT };
+  }
+  asSendBtn(s) {
+    const { T, tail, LIM, to0, to, over, srcOf, nTel, before, last, off, test, dd, WL, SEND, ALT } = this.sendJudge(s);
+    return { id: 'send', kind: '학부모 발송', t: s.label || (last || (before.length === to.length && before.length) ? '다시 발송' : '알림톡 발송'), tone: 'primary', off, msg: last ? dd(last.at) + ' 발송 완료' : '',
+      confirm: { kind: '학부모 발송', title: s.kind + ' 게시', whoT: '받는 사람 ' + to0.length + '명' + (nTel && to.length > 1 ? ' · 연락처 없음 ' + nTel + '명(실패로 표시)' : ''), who: to0.map((x) => x.name + (x.tel ? ' (' + tail(x.tel) + ')' : '')),
         bodyT: to.length > 1 ? '보낼 내용 (첫 건 미리보기 · 학부모에게 보이는 그대로)' : '보낼 내용 (학부모에게 보이는 그대로)', body: s.body != null && s.body !== '' ? s.body : ((to[0] || {}).body || ''), okT: SEND.length > 1 ? SEND.length + '건 발송' : '발송', test,
         warn: over > 0 ? '한 번에 ' + LIM + '건까지 발송합니다. 나머지 ' + over + '건은 이 단추를 한 번 더 눌러 발송하세요.' : '',
         warnList: WL, okAlt: ALT,

@@ -28,6 +28,19 @@ const F = require("./gen-a-lib.cjs").VAL, FE = eval("(" + require("fs").readFile
 const ICONS = ["check", "alert-triangle", "x", "info", "user", "users", "trash-2", "bell", "link", "plus", "search", "calendar"];
 const ico = (n) => `<div style="width:76px;display:flex;flex-direction:column;align-items:center;gap:6px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${FE[n][0]}"></path></svg><span style="font-size:11px;color:${SUB}">${n}</span></div>`;
 const sz = (n, px) => `<span style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:${INK}"><svg width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${px < 18 ? 2 : 1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${FE[n][0]}"></path></svg>${px}px</span>`;
+// 새 공용 부품 4(261214, 가지 new-parts-4) — 부품 파일을 그대로 읽어 그림(값 이름표는 rebuild가 거는 inject-hook이 읽을 때 값으로 바꿈). 아직 엔진에 안 끼움 → '앱에 아직 없음'
+const lib = (n) => { const m = { exports: {} }; new Function("module", "exports", require("fs").readFileSync(require("path").join(__dirname, n + "-lib.js"), "utf8"))(m, m.exports); return m.exports; };
+const CLIP = lib("clip"), MORE = lib("more-chip"), WINR = lib("win-rows"), POPS = lib("pop-shell");
+const LONG = "수요일 오후 4시 중등 수학 심화반 — 보강 일정과 교재 안내를 함께 적은 긴 메모";
+const cell = (cap, body, w = 240) => `<div style="width:${w}px;display:flex;flex-direction:column;gap:6px"><div style="box-sizing:border-box;padding:10px 12px;border:1px dashed ${C("회색-4")};border-radius:6px;background:#FFFFFF;font-size:14px;color:${INK}">${body}</div><div style="font-size:11px;color:${SUB}">${cap}</div></div>`;
+const chipS = (t, i) => `<span data-chip="1"${i >= 3 ? " hidden" : ""} style="flex:none;display:${i >= 3 ? "none" : "inline-flex"};align-items:center;height:20px;padding:0 8px;border-radius:4px;background:${P[i % P.length][2]};color:${P[i % P.length][3]};font-size:12px">${esc(t)}</span>`;
+const chipRow = (exp) => `<span data-clip="chips" style="${CLIP.style("chips", 3)}${exp ? ";flex-wrap:wrap" : ""}">${["수학", "영어", "국어", "과학", "사회"].map((t, i) => exp ? chipS(t, 0).replace(/background:[^;]+;color:[^;]+/, `background:${P[i % P.length][2]};color:${P[i % P.length][3]}`) : chipS(t, i)).join("")}${MORE.html(exp ? 2 : 2, { expanded: exp })}</span>`;
+const WR = WINR.range(1800, 360, 36, 2000, 6);
+const winPic = `<div style="width:260px;display:flex;flex-direction:column;gap:2px;font-size:11px;color:${SUB}"><div style="height:34px;border-radius:4px;background:${C("회색-2")};display:flex;align-items:center;justify-content:center">앞 빈 칸 ${WR.top}px (0 ~ ${WR.from - 1}줄)</div>${Array.from({ length: 5 }, (_, k) => `<div style="height:20px;border-radius:3px;background:${C("파랑-1")};color:${INK};display:flex;align-items:center;padding:0 8px">${WR.from + k}번 줄</div>`).join("")}<div style="text-align:center">… ${WR.to - 1}번 줄까지 그림</div><div style="height:34px;border-radius:4px;background:${C("회색-2")};display:flex;align-items:center;justify-content:center">뒤 빈 칸 ${WR.bottom}px</div></div>`;
+const popPic = `<div style="position:relative;width:260px;height:190px"><span style="position:absolute;left:0;top:0;display:inline-flex;align-items:center;height:32px;padding:0 12px;border:1px solid ${C("회색-3")};border-radius:6px;background:#FFFFFF;font-size:13px;color:${INK}">정렬 ▾</span><div data-pop-shell="1" role="menu" style="${POPS.vals({ left: 0, top: 40, label: "정렬" }).pop.st};position:absolute;left:0;top:40px;width:200px;padding:6px 0">${["이름 순", "최근 등록 순", "출석률 순"].map((t, i) => `<div style="height:34px;display:flex;align-items:center;padding:0 12px;${i === 0 ? "background:" + C("회색-2") + ";" : ""}">${t}</div>`).join("")}</div></div>`;
+const newParts = `<div style="display:flex;flex-wrap:wrap;gap:20px;width:100%">${cell("clip · 한 줄 끝 말줄임 (kind line)", CLIP.html(LONG, { kind: "line" }))}${cell("clip · 2줄 뒤 말줄임 (kind lines, n 2)", CLIP.html(LONG + " · 숙제 범위", { kind: "lines", n: 2 }))}${cell("clip 칩 줄 3개 + more-chip '+2'", chipRow(false), 280)}${cell("more-chip 누른 뒤 — 전부 보임 · '접기'", chipRow(true), 280)}</div>
+<div style="display:flex;flex-wrap:wrap;gap:20px;width:100%;margin-top:8px">${cell(`win-rows · 2000줄(문턱 500 이상) — 보이는 ${WR.from}~${WR.to - 1}줄만 그림`, winPic, 284)}${cell("pop-shell · 껍데기(자리 · 층 · 그림자 · 닫기) — 안쪽 메뉴는 쓰는 쪽", popPic, 284)}</div>
+<div style="font-size:12px;color:${SUB};line-height:1.7;width:100%">층 순서(POPSHELL.LAYER, 쓰는 쪽은 이름만): ${Object.keys(POPS.LAYER).join(" < ")}. 부품 파일(tools/parts 아래 -lib.js): clip · more-chip · win-rows · pop-shell, 템플릿(tpl 아래): clip · more-chip · pop-shell.</div>`;
 const t2 = (rows) => tbl(["이름", "뜻"], rows, 150);
 const secs = [
   section("01", "단추 줄 — 기본 · 취소 · 위험 · 막힘 (asBtns btns)", `<div style="width:520px">${btnPart}</div>`, "보조창 · 표 머리의 단추 줄(선언 btns). 높이 36 · 모서리 8 · 14px/600. 기본 = 학원 강조색, 위험 = 빨강(toneDanger), 막힘은 누르면 까닭(off)이 아래에 보임.", t2([["t", "단추 글"], ["tone", "생략 = 기본(강조) · 'plain' = 테두리 · 'danger' = 빨강"], ["off", "글을 주면 꺼짐 + 누르면 그 까닭을 보임"], ["confirm", "있으면 누를 때 확인 창(C-P0B)을 먼저 엶"]])),
@@ -41,6 +54,7 @@ const secs = [
   section("09", "알림 배너 — 안내 · 완료 · 주의 · 오류", `<div style="width:640px;font-size:13px;color:${SUB};line-height:1.7">한 줄 배너(바탕 + 아이콘 + 한 문장, 오른쪽 ✕)는 앱 화면에 없음. 옛 그림은 부품 보기 '이전' 탭.</div>`, "옛 시트 규칙만 있음 — 앱 연결 전", "", true),
   section("10", "연락처 목록 — 역할별 한 줄", `<div style="width:640px;font-size:13px;color:${SUB};line-height:1.7">이름 · 출처 · 역할 · 전화 한 줄 목록은 앱 화면에 없음. 옛 그림은 부품 보기 '이전' 탭.</div>`, "옛 시트 그림만 있음 — 앱 연결 전", "", true),
   section("11", "탭 · 보기 전환 · 표 · 모달 · 작은 단추", `<div style="width:640px;font-size:13px;color:${SUB};line-height:1.7">탭 · 보기 전환 · 표는 공용 표 장(C-P04a · C-P04c · C-P37), 모달 · 알림은 C-P0B, 작은 단추 · 닫기 단추는 위 01~03이 실제 부품으로 그림 — 이 장의 옛 그림은 이전 탭.</div>`, "다른 장으로 옮김 — 이 장에서는 그리지 않음", ""),
+  section("12", "넘침 · 많음 · 팝오버 — 말줄임 · +n 접기 · 나눠 그리기 · 팝오버 껍데기 (새 공용 부품)", newParts, "모듈 2-04 넘침 · 2-05 많음 · 5-04 · 4-01 팝오버가 끼울 부품. 모양 + 신호만, 규칙은 쓰는 쪽.", "", true),
 ];
 const spec = specCard("C-P0A", "12", "13", "단추 · 입력 칸 · 칩 · 꼬리표 · 아이콘", [
   ["btns[].t · tone · off · confirm", "글 · 글 · 글 · 객체", "{ t: '삭제', tone: 'danger' }", "단추 줄(asBtns) — 글 · 톤(생략 기본 · plain · danger) · 꺼짐 까닭 · 확인 창 선언"],
@@ -53,6 +67,6 @@ const spec = specCard("C-P0A", "12", "13", "단추 · 입력 칸 · 칩 · 꼬�
   ["valMake('tag', 글, 톤)", "글 · 글", "'D-2', '강조'", "꼬리표 값 { isT, text, tbg, tink, tbd } — 톤 = 보통 · 강조 · 주의 · 문제"],
   ["feather[이름]", "목록", "['M20 6L9 17l-5-5', '확인 체크 …']", "아이콘 path d 하나 + 찾기 낱말(window.HADA_FEATHER)"],
 ]);
-const H = parseInt(process.argv[3]) || 3800;
+const H = parseInt(process.argv[3]) || 4700;
 require("fs").writeFileSync(process.argv[2], page({ title: "공통 부품 (실제 부품)", head: "C-P0A · 공통 부품 — 단추 · 입력 · 칩 · 배지 · 아이콘 (실제 부품 템플릿)", sub: "단추 줄(aside-props) · 보조창 아래 줄(aside-foot) · 머리 단추(lk-btns) · 입력 칸(confirm-box 칸) · 칩 · 상태 점 · 꼬리표(val-badges) 템플릿과 엔진 부품 함수(asBtns · fieldMake · valMake)를 생성기(gen-p0A.cjs)가 읽어 그린 장입니다. 손으로 그린 옛 판은 부품 보기 '이전' 탭.", body: secs.join("\n") + "\n" + spec, vals, h: H }));
 console.log("ok");
