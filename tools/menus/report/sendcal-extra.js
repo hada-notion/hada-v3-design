@@ -21,7 +21,7 @@
       out.push(this.scLine((this.calCol('reportstd', r, '학생') || r.name || '보고서') + ' ' + u + ' 보고서 (' + st + ')', d0, r.nid, u, this.calCol('reportstd', r, '작성자'))); }); return out; }
   /* 가정통신문 — 아직 공개 안 한 것(작성 중): 보낼 날 = 그 달 월초(1일) */
   calSrc_발송통신문() { const out = [];
-    this.scRows('letterstd').forEach((r) => { if (r.status === '공개') return; const m = /^(\d{4})[.-](\d{1,2})/.exec(String(this.calCol('letterstd', r, '달') || '')); if (!m) return;
+    this.scRows('letterstd').forEach((r) => { if (r.status === '발송됨') return; const m = /^(\d{4})[.-](\d{1,2})/.exec(String(this.calCol('letterstd', r, '달') || '')); if (!m) return;
       out.push(this.scLine((r.name || '가정통신문') + ' (' + (this.calCol('letterstd', r, '대상') || '전체') + ')', new Date(+m[1], +m[2] - 1, 1), r.nid, this.calCol('letterstd', r, '대상') || '전체', this.calCol('letterstd', r, '작성자'))); }); return out; }
   /* 학습계획 — 아직 공개 안 한 반(작성 중): 날짜 = 그 주 월요일(기간 시작) */
   calSrc_발송계획() { const out = [];
