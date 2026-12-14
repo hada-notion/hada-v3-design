@@ -176,7 +176,7 @@
           this.setState({ mm: null }); if (J.length) this.srvEdits(J, (names.length === 1 ? "'" + names[0] + "'" : names.length + '명') + (act === 'hold' ? ' · 등록 보류로 이동했습니다' : ' · 신규문의로 되돌렸습니다')); return; }
         if (act === 'del') { const D = this.stuData(), ids = names.map((nm) => (D.find((x) => x.name === nm && x.sid) || {}).sid).filter(Boolean), sel = Object.assign({}, this.state.sel || {}); names.forEach((nm) => { delete sel[nm]; });
           this.setState({ mm: null, sel, row: -1, none: true, aside: false }); if (ids.length) this.srvTrash('students', ids, (names.length === 1 ? "'" + names[0] + "'" : names.length + '명') + ' · 휴지통으로 이동했습니다'); return; }
-        if (act === 'dup') { this.setState({ mm: null }); this.notice('서버에 연결된 화면에서는 아직 복제를 하지 않습니다'); return; }
+        if (act === 'dup') { this.setState({ mm: null }); this.notice('학생 복제는 아직 서버에서 하지 않습니다 · 인자 확인 필요(서버 문서에 학생 복제 길 없음 — 학생 만들기는 보호자와 함께 한 번에)'); return; }
         return o.call(this, act, names);
       },
       bkOpen() { this.setState({ am: false }); this.notice('서버에 연결된 화면에서는 아직 한 명씩 추가합니다'); },
