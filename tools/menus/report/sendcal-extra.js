@@ -37,7 +37,7 @@
       out.push({ t: (stu[0] || x.to || '받는 사람 없음') + ' ' + (x.kind || '발송') + (x.ok === false ? ' 실패' : ''), d0, d1: null, s, e: null, key: x.id || '', who: x.by || '', scope: { 학생: stu }, imp: false, sb: x.kind || '기타', c: x.ok === false ? this.optClr('빨강') : null });   /* 실패 = 빨강 줄 색(줄 색이 분류 색보다 먼저 — cal-row-color) + '실패' 글자 */ }); return out; }   /* 실패 = 빨강 칩 + '실패' 글자 */
   SPEC() { if (this._spS) return this._spS; const s = this.SPEC0(), why = '발송일정은 보기만 합니다 — 보내는 일은 각 원본 메뉴에서 사람이 합니다', go = { label: '발송 기록으로 가기', menu: [8, 4] };
     s.perm = { make: { v: '불가', why, go }, edit: { v: '불가', why, go }, trash: { v: '불가', why, go }, trashKind: 'none' };
-    s.noAdd = why; s.addTip = ''; s.mvText = '';
+    s.add = Object.assign({}, s.add, { no: why }); s.addTip = ''; s.mvText = '';
     s.cal = Object.assign({}, s.cal, { move: false, ownOff: true, view: 2, views: ['월간', '주간'], top: { name: '발송', c: [...this.optClr('파랑'), this.dotPal()['파랑-분류']] }, merge: this.scMerge() });
     s.manual = null; s.rowMenu = () => []; s.rowAct = () => {};
     return (this._spS = s); }

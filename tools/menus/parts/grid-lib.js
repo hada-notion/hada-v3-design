@@ -764,6 +764,11 @@
   /* ⑤ 추가 — defaults: 객체 | () => 객체(새 줄 처음 값, 칸 키 → 값. 명세 hooks.newRow와 합침) · open: 함수 (처음 값) => 화면이 추가를 맡음(hooks.addRow와 같은 자리) | 'aside'(기본, 보조창 새 줄) · msg: 글 = [+ 추가] 단추 설명(addTip와 같은 자리) */
   decAdd() { const P = this.SPEC(); return (P && P.add) || null; }
   decDefs() { const A = this.decAdd(), H = this.HK() || {}, d = A && A.defaults; let x = {}; try { x = typeof d === 'function' ? d.call(this) : d; } catch (e) { x = {}; } return Object.assign({}, H.newRow ? H.newRow() : {}, x || {}); }
+  /* ── 새로 추가 모듈(③-04 · 대표 261214 '공용 구조로'): 선언 add:{ ways, no, go, open, defaults, msg } 하나가 옛 noBulk · noAdd · addGo · hooks.bkOpen(아니오 글)을 덮음.
+       ways = '한 개' | ['한 개', '여러 개', '찾아서'] (쓸 길만, 없으면 지금처럼 — 여러 개는 명세 noBulk가 끔) · no = 이 메뉴는 못 만드는 이유 글 · go = { menu: [묶음, 메뉴], label } 만드는 곳 단추.
+       addNorm(P?) → { ways | null, no, go } (옛 이름은 뒤로 물려 읽음) · addWay(길) → 그 길이 열려 있나 */
+  addNorm(P0) { const P = P0 || (this.roSpec ? this.roSpec(this.SPEC()) : this.SPEC()) || {}, A = P.add || {};   /* 읽기 전용 선언(readOnly.only 'add')도 같은 길로 — 추가 막힘 판정 = 여기 한 곳(permOf · calAddOk가 이걸 읽음) */ return { ways: A.ways == null ? null : [].concat(A.ways), no: A.no != null ? A.no : P.noAdd, go: A.go != null ? A.go : P.addGo }; }
+  addWay(w) { const N = this.addNorm(); if (N.ways) return N.ways.indexOf(w) >= 0; return w === '여러 개' ? !(this.SPEC() || {}).noBulk : true; }
   decOpen() { const A = this.decAdd(), H = this.HK() || {}; return H.addRow || (A && typeof A.open === 'function' ? A.open.bind(this) : null); }
   /* 고침 — cols: 이 표에서 고칠 수 있는 칸 이름 목록(없으면 전부, 목록 밖 칸은 읽기 전용) · validate: (줄, 바뀐 값, { k, a, v, by }) => 막는 글 | '' (rowCheck와 같은 자리, 화면 rowCheck 뒤) · msg: 글 = 목록 밖 칸을 눌렀을 때 이유(기본 '이 칸은 여기서 고치지 않습니다') */
   decEdit() { const P = this.SPEC(); return (P && P.edit) || null; }
