@@ -66,6 +66,7 @@
     if (k === '학생') { const p = this.stuSplit ? this.stuSplit(t) : { name: t }; return { pre: null, name: p.name, tail: short ? '' : (this.stuMeta ? this.stuMeta(t) : '') }; }
     if (k === '클래스') return { pre: { t: 'dot', c: this.valMake ? this.valMake('dot', t).cdot : '' }, name: t, tail: '' };
     if (k === '직원') return { pre: { t: 'av', txt: t.slice(0, 1) }, name: t, tail: '' };
+    if (k === '수업') { const tm = r && (r.시간 || r.time || r.tm) || '', dot = { t: 'dot', c: this.valMake ? this.valMake('dot', t).cdot : '' }; return short && tm ? { pre: dot, name: String(tm), tail: '' } : { pre: dot, name: t, tail: short ? '' : String(tm) }; }   /* 수업(기획 1-12): 전체 = 색 점 + 클래스 이름 + 시간 꼬리 · 짧은 꼴 = 색 점 + 시간(시간을 모르면 이름). 시간 글은 줄의 시간 칸(r.시간 · r.time · r.tm) — 칸 이름은 부모 확인 대기 */
     if (k === '학교') { const lv = this.propSchoolLv(t); return { pre: null, name: t, tail: short ? '' : lv }; }
     if (k === '관') return { pre: { t: 'badge', txt: t.slice(0, 1) }, name: t, tail: '' };
     if (k === '날짜') { const s = this.propDateShow(t); return { pre: null, name: s || t, tail: '' }; }
