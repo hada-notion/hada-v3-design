@@ -324,7 +324,7 @@
   ceCheck(k, a, v, opts) {
     { const R = this.rngCol(a); if (R) return this.rngCheck(R._rg, v); }
     v = String(v == null ? '' : v).trim(); let err = '';
-    { const X = this.auxCheck(k, a, v, opts); if (X) { if (X.err) return X; v = X.v; } }   /* 칸 보조 키(norm · alias · posOnly · rule) = col-aux-lib */
+    { const X = this.auxCheck(k, a, v, opts); if (X) { if (X.err) return X; v = X.v; } else if (v !== '' && this.isNum && this.isNum(a)) { const nc = this.COLS().find((x) => x.name === a) || {}, nu = typeof nc.numUnit === 'string' ? nc.numUnit : '', nt = (nu && v.endsWith(nu) ? v.slice(0, -nu.length) : v).replace(/,/g, '').trim(); if (nt !== '' && !/^-?\d+(\.\d+)?$/.test(nt)) return { v, err: '숫자로 적어 주세요' }; } }   /* 칸 보조 키(norm · alias · posOnly · rule) = col-aux-lib · 숫자 열(type num)은 선언 없어도 숫자 아니면 막음(3-05, 261214) */
     if (k === 'name' && !v) err = '이름은 비울 수 없습니다';
     else if (k === 'bd') { v = this.fmtBd(v); err = (this.bdInfo(v) || {}).err || ''; }
     else if (k === 'sp') { v = this.fmtPh(v); err = this.phErr(v); }
