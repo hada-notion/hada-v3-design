@@ -130,13 +130,13 @@
   /* 확장자 → Feather 아이콘 이름 */
   propFileIcon(ext) { return /^(jpe?g|png|gif|webp|bmp|heic)$/.test(ext) ? 'image' : /^(pdf|hwp|hwpx|docx?|txt|xlsx?|pptx?|csv)$/.test(ext) ? 'file-text' : 'file'; }
   /* 올리기 선택 꼴(field-lib filePick · fileDrop에 그대로): 사진 = 그림만 · 파일 = 선언한 확장자(없으면 모두), 여럿 선언일 때만 여럿 */
-  propFileOpt(c, o) { const k = this.propOf(c); return Object.assign({ accept: k === '사진' ? 'image/*' : (c && c.accept) || undefined, multiple: k === '사진' ? false : !!(c && c.many), maxMB: (c && c.maxMB) || (k === '사진' ? 5 /* 임시 — 서버에 사진 한도 수치 없음 */ : 20 /* 서버 20971520바이트 */) }, o || {}); }
+  propFileOpt(c, o) { const k = this.propOf(c); return Object.assign({ accept: k === '사진' ? 'image/*' : (c && c.accept) || undefined, multiple: k === '사진' ? false : !!(c && c.many), maxMB: (c && c.maxMB) || (k === '사진' ? 1 /* 서버 그림 통 1MB · 폭 800(3 서버 261214) */ : 20 /* 서버 20971520바이트 */) }, o || {}); }
   /* 올리기 안내 한 줄: 못 쓴 파일이 있으면 개수를 알림 */
   propFileMsg(skip, c) { if (!skip) return ''; const k = this.propOf(c); return k === '사진' ? '그림 파일이 아니거나 너무 큰 파일 ' + skip + '개는 올리지 않았습니다' : '꼴이나 크기가 맞지 않는 파일 ' + skip + '개는 올리지 않았습니다'; }
-  /* 올리기: 고르기 창 → 거름 → done(파일들) + 안내. 사진(네모)은 imgShrink({ square })로 가운데를 잘라 줄임 */
+  /* 올리기(사진: 그림 종류만 · 고른 뒤 폭 800 · 1MB 안으로 줄여서 올림 — 큰 사진을 막지 않고 줄임): 고르기 창 → 거름 → done(파일들) + 안내. 사진(네모)은 imgShrink({ square })로 가운데를 잘라 줄임 */
   propUpload(c, done) { const k = this.propOf(c), O = this.propFileOpt(c); if (!this.filePick) return;
-    this.filePick(O, (P, skip) => { const m = this.propFileMsg(skip, c); if (m && this.notice) this.notice(m); if (!P.length) return;
-      if (k === '사진' && this.imgShrink) this.imgShrink(P[0], c && c.square ? { square: 96 } : { max: 800 }, (u) => done([{ n: P[0].name, s: P[0].size, src: u }]));
+    this.filePick(k === '사진' ? Object.assign({}, O, { maxMB: 0 }) : O, (P, skip) => { const m = this.propFileMsg(skip, c); if (m && this.notice) this.notice(m); if (!P.length) return;
+      if (k === '사진' && this.imgShrink) this.imgShrink(P[0], c && c.square ? { square: 96 } : { max: 800, maxKB: Math.round(O.maxMB * 1024) }, (u) => done([{ n: P[0].name, s: P[0].size, src: u }]));
       else done(P.map((p) => ({ n: p.name, s: p.size, file: p }))); }); }
   /* 표 칸 값: 사진 = 작은 그림(없으면 이름 첫 글자) · 파일 = 아이콘 + 이름, 여럿이면 'n개' */
   propFileVals(c, v, r, o) { o = o || {}; const k = this.propOf(c), nm = String(o.name == null ? (r && r.name) || '' : o.name);
