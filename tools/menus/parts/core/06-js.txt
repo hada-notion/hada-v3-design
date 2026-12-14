@@ -286,6 +286,10 @@
   notice(t, undo, ms, bare) { const NH = bare ? null : typeof this.noticeHook === 'function' ? this.noticeHook(t, undo) : (this.stoNotice ? this.stoNotice(t, undo) : null); if (NH) { if (NH.t !== undefined) t = NH.t; if (NH.undo !== undefined) undo = NH.undo; }
     if (undo) { this._undo = this._undo || []; this._undo.push({ lx: undo }); this._redo = []; }   /* 값 수정도 Ctrl+Z 목록에(보기 설정과 한 줄, 사용성 시험 261209) */
     this.setState({ nt: { t, undo: undo || null } }); if (typeof setTimeout === 'undefined') return; clearTimeout(this._ntT); this._ntT = setTimeout(() => this.setState({ nt: null }), ms || 5000); if (this._ntT && this._ntT.unref) this._ntT.unref(); }
+  /* 저장 상태 말 표(2-03, 261214) — 저장 처지 넷(saving 저장 중 · saved 저장됨 · failed 못 저장 · queued 대기)의 글 한 곳. noun = 명사('수강료'), why = 서버 이유. 알림 글 · save-mark 말풍선이 같은 말을 씀 */
+  saveWord(st, noun, why) { const N = noun || '값', o = N + this.josa(N, '을', '를');
+    return st === 'saving' ? o + ' 저장하는 중입니다' : st === 'saved' ? o + ' 저장했습니다' : st === 'queued' ? '연결이 돌아오면 ' + o + ' 저장합니다' : '저장하지 못했습니다' + (why ? ' · ' + why : ''); }
+  saveMark(st) { return { saving: { ic: 'dot', tone: 'mute', tip: '저장 중' }, saved: { ic: 'check', tone: 'ok', tip: '저장됨' }, queued: { ic: 'dot', tone: 'mute', tip: '대기 — 연결이 돌아오면 저장' }, failed: { ic: 'alert', tone: 'danger', tip: '못 저장' } }[st] || null; }   /* save-mark 한 장의 모양 이름(점 · ✓ · !)과 색 이름 */
   delKeyOf(r) { return this.delKey(r); }   /* 휴지통 열쇠 = 줄 열쇠(같은 이름 줄이 함께 삭제되지 않게, 261209) */
   isDel(r, del) { return !!(del[this.delKey(r)] || (!r.nid && del[r.name])); }   /* 열쇠 = delKey(새 줄 nid · 예시 · 사본 k0 — 설정 > 휴지통이 'dup:' 떼고 보임), 옛 이름 열쇠도 읽음 */
   dupFix(D, X, extra) { (X.dup || []).forEach((d) => { const i = D.findIndex((r) => (d.k ? this.sk(r) === d.k : r.name === d.src)); if (i < 0) return; const c = Object.assign({}, D[i], extra ? extra(D[i]) : {}, { k0: 'dup:' + d.name, name: d.name }); delete c.nid; D.splice(i + 1, 0, c); }); return D; }   /* 사본 = 고른 그 줄(열쇠)에서, 새 줄 다음에도 — 원본 nid는 안 물려받음 */
