@@ -41,6 +41,15 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 /* 움직이는 동안(.24초) 칸이 좁아지며 글이 줄바꿈 · 깨졌다 돌아오는 것 막음 — 줄바꿈 끄고 넘친 곳은 자름 */
 [data-root].moving *{white-space:nowrap!important;flex-wrap:nowrap!important}
 [data-root].moving main,[data-root].moving [aria-label^="화면 머리"],[data-root].moving aside[data-aside]{overflow:hidden}
+/* 머리 접힘(7차): 본문을 위로 스크롤하면 머리의 제목 줄이 접혀 사라지고(탭·도구 줄은 남음) 되돌리면 펼침. 숫자(위줄 56 · 머리 134 · 접힘 44 · 거리 24/8 · 시간 180)는 코드 HF 한 곳 → 변수(--hm · --hdur)로 내려옴. 보조창은 같은 줄(행 3)이라 따라 길어지고 안쪽 스크롤은 그대로. 표·캘린더 고정 줄은 건드리지 않음 */
+[data-pghead]{transition:padding-top var(--hdur,180ms) ease}
+[data-pghead]>div:first-child{max-height:40px;transition:max-height var(--hdur,180ms) ease,opacity var(--hdur,180ms) ease,margin-bottom var(--hdur,180ms) ease,visibility 0s linear 0s}
+[data-root][data-hfold="1"] [data-pghead]{padding-top:0!important}
+[data-root][data-hfold="1"] [data-pghead]>div:first-child{max-height:0;opacity:0;margin-bottom:-24px;overflow:hidden;visibility:hidden;transition:max-height var(--hdur,180ms) ease,opacity var(--hdur,180ms) ease,margin-bottom var(--hdur,180ms) ease,visibility 0s linear var(--hdur,180ms)}
+[data-root][data-hfold="1"] [data-pghead]>[data-step]{display:none!important}
+@media (prefers-reduced-motion:reduce){[data-pghead],[data-pghead]>div:first-child{transition:none!important}}
+/* 층(z-index): 팝오버 100 — 채팅·도움말·메뉴 같은 작은 떠 있는 상자. 값은 여기 한 곳(부르는 곳은 var(--z-팝오버,100)) */
+:root{--z-팝오버:100}
 
 button,input,select,textarea{font-family:inherit}
 </style>

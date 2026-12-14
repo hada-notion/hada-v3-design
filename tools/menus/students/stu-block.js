@@ -373,12 +373,12 @@
   stuTimeline(r) {
     const nm = this.stuN(r.name), T = this.today(), d = (x) => String(x || '').replace(/[-\/]/g, '.'), CN = this.stuLS('hada-v3-cls', {}), LX0 = this.stuLS('hada-v3-enr', {}).lx || {}, PZ = LX0.pause || {}, R = (LX0.bx || []).filter((b) => b && b.f && this.stuN(b.f['학생']) === nm).map((b) => { const f = b.f, s0 = d(f['수강 시작일']), e0 = d(f['퇴원일']); return { who: nm, cls: CN[f['클래스']] || f['클래스'] || '', s: s0, e: e0, wait: !s0, pz: Array.isArray(PZ[b.name]) ? PZ[b.name] : [] }; }), E = [], used = {}, gap = (a, b) => Math.abs((new Date(d(a).replace(/\./g, '-')) - new Date(d(b).replace(/\./g, '-'))) / 864e5);
     R.forEach((a, i) => { if (!a.e || a.wait) return; R.forEach((b, j) => { if (i !== j && b.s && !b.wait && b.cls !== a.cls && !used['e' + i] && !used['s' + j] && gap(a.e, b.s) <= 3) { used['e' + i] = 1; used['s' + j] = 1; E.push({ k: 'mv' + i + '-' + j, at: d(b.s), kind: '반 이동', t: a.cls + ' → ' + b.cls, s: '' }); } }); });
-    R.forEach((a, i) => { if (a.wait) E.push({ k: 'w' + i, at: '', kind: '대기', t: a.cls, s: '수강 대기' }); else { if (a.s && !used['s' + i]) E.push({ k: 's' + i, at: d(a.s), kind: '수강', t: a.cls, s: '' }); if (a.e && !used['e' + i]) E.push({ k: 'e' + i, at: d(a.e), kind: this.ENR().end, t: a.cls, s: '' }); }
+    R.forEach((a, i) => { if (a.wait) E.push({ k: 'w' + i, at: '', kind: '예정', t: a.cls, s: '수강 예정' }); else { if (a.s && !used['s' + i]) E.push({ k: 's' + i, at: d(a.s), kind: '수강', t: a.cls, s: '' }); if (a.e && !used['e' + i]) E.push({ k: 'e' + i, at: d(a.e), kind: this.ENR().end, t: a.cls, s: '' }); }
       a.pz.forEach((p, j) => { if (p.from) E.push({ k: 'ps' + i + '-' + j, at: d(p.from), kind: '휴원', t: a.cls, s: p.to ? '' : '복귀 미정' }); if (p.to) E.push({ k: 'pr' + i + '-' + j, at: d(p.to), kind: '복귀 예정', t: a.cls, s: '이날까지 휴원' }); }); });
     return E.sort((x, y) => (y.at || '9999').localeCompare(x.at || '9999'));
   }
   stuTimelineEm(r) {
-    const P = (c) => this.recPal(c) || ['⟦값:회색-2⟧', '⟦값:회색-7⟧', '⟦값:회색-4⟧'], C = { '수강': P('초록'), [this.ENR().end]: P('회색'), '반 이동': P('파랑'), '휴원': P('보라') || P('주황'), '복귀 예정': P('초록'), '대기': P('노랑') };
+    const P = (c) => this.recPal(c) || ['⟦값:회색-2⟧', '⟦값:회색-7⟧', '⟦값:회색-4⟧'], C = { '수강': P('초록'), [this.ENR().end]: P('회색'), '반 이동': P('파랑'), '휴원': P('보라') || P('주황'), '복귀 예정': P('초록'), '예정': P('노랑') };
     return this.stuZ(r, 'z-tl', '수강 이력', this.stuTimeline(r), { none: '수강 이력이 없습니다', note: '이력의 원본은 클래스 › 수강학생입니다(등록·' + this.ENR().end + '·보류 시작·재개 날짜).', line: (x) => { const q = C[x.kind] || P('회색'); return { t: x.t, s: [x.at, x.s].filter(Boolean).join(' · ') || '날짜 미정', b: x.kind, bBg: q[0], bInk: q[1], dot: q[2] || q[1] }; }, detail: (x) => [['사건', x.kind], ['내용', x.t], ['날짜', x.at || '—'], ['메모', x.s || '—']] });
   }
   // 보고·발송 = 발송 기록(hada-v3-sent의 stu[] + 발송 확인 단추가 남긴 hada-v3-sendlog의 '<학생> 학부모')

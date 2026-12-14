@@ -48,10 +48,10 @@
    *   끼운 앱(?emb=1): 틀(관 · 윗줄 · 사이드 · 채팅 · 화면 제목 줄)만 숨기고 보기 탭 · 도구 줄 · 표 · 보조창은 메뉴와 한 벌.
    *   필터는 그 화면의 보기 탭마다 같은 규칙(사람이 필터 창에서 보고 고칠 수 있음 — 메뉴에서 거른 것과 같은 모양).
    *   저장: 화면 저장(hada-v3-screen-*)에는 데이터(s.lx)만 합쳐 쓰고 '어디'(rs · ss · 탭 · 필터 · 보조창)는 쓰지 않음 — 메뉴 화면 상태를 오염시키지 않게. */
-  function embSrc(at, rule, tab, pd) {   /* rule = 한 줄 [칸, 조건, 값] 또는 여러 줄 [[...], [...]](모두 맞음) · tab = 끼울 보기 탭 이름(없으면 첫 탭 — 캘린더 같은 다른 레이아웃을 고를 때) · pd = 페이지 대시보드 이름(그 메뉴 현황 탭이 이 대상 몫 대시보드를 그림) */
+  function embSrc(at, rule, tab, pd, open) {   /* rule = 한 줄 [칸, 조건, 값] 또는 여러 줄 [[...], [...]](모두 맞음) · tab = 끼울 보기 탭 이름(없으면 첫 탭 — 캘린더 같은 다른 레이아웃을 고를 때) · pd = 페이지 대시보드 이름(그 메뉴 현황 탭이 이 대상 몫 대시보드를 그림) */
     try {
       var T = window.top, R = T && T.hadaRouteOf ? T.hadaRouteOf(at) : null; if (!R || !R.id) return '';
-      return R.id + '.html?emb=1&rs=' + R.rs + '&ss=' + R.ss + '&at=' + enc(at) + '&f=' + enc(JSON.stringify(rule || [])) + (tab ? '&vt=' + enc(tab) : '') + (pd ? '&pd=' + enc(pd) : '');
+      return R.id + '.html?emb=1&rs=' + R.rs + '&ss=' + R.ss + '&at=' + enc(at) + '&f=' + enc(JSON.stringify(rule || [])) + (tab ? '&vt=' + enc(tab) : '') + (pd ? '&pd=' + enc(pd) : '') + (open ? '&open=' + enc(open) : '');
     } catch (e) { return ''; }
   }
   /* 거른 메뉴로 가기(대표 261213 개별 페이지 대시보드 카드): 틀 주소를 그 메뉴로 옮기고, 그 화면이 자리에 오면 보기 탭마다 같은 필터를 건다(사람이 필터 창에서 보고 지울 수 있음 — 메뉴에서 직접 거른 것과 같은 모양) */
@@ -85,6 +85,7 @@
       + 'html[data-emb] [data-part="상단 바"],html[data-emb] [data-part="학원 칸"],html[data-emb] [data-part="사이드 칸"],html[data-emb] [data-part="채팅 칸"]{display:none!important}'   /* 틀 이름표(기본틀) */
       + 'html[data-emb] [data-pghead]>div:first-child,html[data-emb] [data-pghead]>[data-step]{display:none!important}'
       + 'html[data-emb] [data-pghead]{padding-top:0!important}html[data-emb] [role=tablist][data-tabl="1"]{visibility:hidden!important}';   /* 탭은 한 줄만(대표 261213 "탭이 2번 나올 필요 없어"): 끼운 화면의 보기 탭은 숨기고, 그 줄을 페이지 탭 줄과 겹쳐 도구 줄이 페이지 탭 줄 오른쪽에 오게 함(겹침 CSS = Full 개별 페이지 줄) */
+    st.textContent += 'html[data-embopen] main,html[data-embopen] [data-pghead]{display:none!important}html[data-embopen] aside[data-aside]{width:100%!important;flex:1 1 0!important;border-left:0!important;animation:none}html[data-embopen] aside[data-aside] .awh{display:none}';
     document.head.appendChild(st);
     var SI = Storage.prototype.setItem, mine = function (k) { return /^hada-v3-(screen-|count$|nav$)/.test(k); };
     localStorage.setItem = function (k, v) {
@@ -107,6 +108,13 @@
         }
         return set0(o, cb);
       };
+      var openKey = qv('open');   /* 주인 보조창(대표 261214): ?open=<줄 id> = 그 줄의 보조창만 열린 채 시작(표 가림) · 부모가 {hadaOpen:id} 메시지로 줄만 바꿈(iframe은 다시 만들지 않음) */
+      if (openKey) {
+        document.documentElement.setAttribute('data-embopen', '1');
+        var openRow = function (k) { try { var R = typeof C.rows === 'function' ? C.rows() : (typeof C.stuData === 'function' ? C.stuData() : []), i = -1; for (var x = 0; x < R.length; x++) if (C.rowKey && String(C.rowKey(R[x])) === String(k)) { i = x; break; } if (i >= 0) set0({ row: i, aside: true, none: false, pg: false }); } catch (e) { /* 못 찾으면 그대로 */ } };
+        window.addEventListener('message', function (e) { if (e && e.data && e.data.hadaOpen != null) openRow(e.data.hadaOpen); });
+        var tries = 0, go = function () { if (++tries > 30) return; openRow(openKey); if (!C.state || C.state.row == null) setTimeout(go, 100); }; setTimeout(go, 0);
+      }
       if (pd || !rules.length || typeof C.cfgKeyOf !== 'function' || typeof C.TL !== 'function') { try { if (window.frameElement) window.frameElement.setAttribute('data-ok', '1'); } catch (e) { /* 그대로 */ } return; }   /* 페이지 대시보드(pd)는 화면이 규칙을 읽어 스스로 거름(hadaPage.rules) — 표 필터를 걸지 않음 */
       setTimeout(function () {
         putRules(C, rules);

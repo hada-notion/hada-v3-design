@@ -13,7 +13,7 @@
 <style>
 /* ▼틀:css 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것 */
 /* 층(z-index) 순서 한 곳(틀 몫, 대표 확정: 창 이어짐은 최대 둘 = 창 → 확인 창). 낮음→높음: 팝오버 100 · 단계 창 작은 창·선택 띠 150 · 인쇄 미리보기·관 추가 200 · 단계 창 270 · 확인 창 280(창 위에서 뜨는 확인이 안 가려짐) · 알림 띠·아이콘 고르기 300 · 우클릭 메뉴 9990 · 모드 표지 맨 위. 바꾸려면 여기 값만(단계 창·확인 창은 var로 부름) */
-:root{--z-단계창:270;--z-확인창:280}
+:root{--z-팝오버:100;--z-단계창:270;--z-확인창:280}
 /* ▼값:강조 원본 tools/parts/values/values.json 강조 · skin-css.cjs가 채움 — 여기서 고치지 말 것 */
 :root{--강조:#2F4FA8;--강조-연한바탕:#E8EDF8;--강조-누름:#083D92;--강조-위글자:#FFFFFF;--강조-진함:#2349A3;--강조-중간:#8DABE8;--강조-연함:#E1EAFB}
 /* ▲값:강조 */
@@ -52,11 +52,18 @@ aside[aria-label^="채팅 ·"] button[aria-label="채팅 접기"],aside[aria-lab
 aside[aria-label^="채팅 ·"]:hover button[aria-label="채팅 접기"],aside[aria-label^="채팅 스레드 목록"]:hover button[aria-label="채팅 펴기"],aside[aria-label^="채팅 ·"] button[aria-label="채팅 접기"]:focus-visible,aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]:focus-visible{opacity:1}
 @media (hover:none){aside[aria-label^="채팅 ·"] button[aria-label="채팅 접기"],aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]{opacity:1}}
 @media (prefers-reduced-motion:reduce){aside[aria-label^="채팅 ·"] button[aria-label="채팅 접기"],aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]{transition:none}}
+/* 머리 접힘(7차): 본문을 위로 스크롤하면 머리의 제목 줄이 접혀 사라지고(탭·도구 줄은 남음) 되돌리면 펼침. 숫자(위줄 56 · 머리 134 · 접힘 44 · 거리 24/8 · 시간 180)는 코드 HF 한 곳 → 변수(--hm · --hdur)로 내려옴. 보조창은 같은 줄(행 3)이라 따라 길어지고 안쪽 스크롤은 그대로. 표·캘린더 고정 줄은 건드리지 않음 */
+[data-pghead]{transition:padding-top var(--hdur,180ms) ease}
+[data-pghead]>div:first-child{max-height:40px;transition:max-height var(--hdur,180ms) ease,opacity var(--hdur,180ms) ease,margin-bottom var(--hdur,180ms) ease,visibility 0s linear 0s}
+[data-root][data-hfold="1"] [data-pghead]{padding-top:0!important}
+[data-root][data-hfold="1"] [data-pghead]>div:first-child{max-height:0;opacity:0;margin-bottom:-⟦값:간격-틀⟧px;overflow:hidden;visibility:hidden;transition:max-height var(--hdur,180ms) ease,opacity var(--hdur,180ms) ease,margin-bottom var(--hdur,180ms) ease,visibility 0s linear var(--hdur,180ms)}
+[data-root][data-hfold="1"] [data-pghead]>[data-step]{display:none!important}
+@media (prefers-reduced-motion:reduce){[data-pghead],[data-pghead]>div:first-child{transition:none!important}}
 /* ▲틀:css */
 </style>
 </helmet>
 <!-- ▼틀:위 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것 -->
-<div data-root="1" style="width:100%;max-width:1920px;height:1080px;box-sizing:border-box;display:grid;grid-template-columns:{{sideW}}px 1fr {{chatW}}px;grid-template-rows:56px minmax(134px,auto) minmax(0,1fr);position:relative;position:relative;background:#FFFFFF;color:⟦값:회색-9⟧;font-family:⟦값:글꼴-기본⟧;overflow:hidden">
+<div data-root="1" data-hfold="{{hfOn}}" style="width:100%;max-width:1920px;height:1080px;box-sizing:border-box;display:grid;grid-template-columns:{{sideW}}px 1fr {{chatW}}px;grid-template-rows:{{hfTop}}px minmax(var(--hm,134px),auto) minmax(0,1fr);--hm:{{hfMin}}px;--hdur:{{hfDur}}ms;position:relative;position:relative;background:#FFFFFF;color:⟦값:회색-9⟧;font-family:⟦값:글꼴-기본⟧;overflow:hidden">
 
 <!-- 1) 왼쪽 위 칸: 학원 칸 (메인 메뉴 칸 + 서브 메뉴 칸 위를 덮음) -->
 <button type="button" data-part="학원 칸" onClick="{{toggleOpen}}" aria-haspopup="menu" aria-expanded="{{open}}" aria-label="학원·관 전환" style="border:0;font-family:inherit;text-align:left;cursor:pointer;background:{{switcherBg}};grid-column:1;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:⟦값:간격-칸여백⟧px;padding:0 {{headPad}}px;background:#FFFFFF;border-right:⟦값:선-구분⟧;border-bottom:⟦값:선-구분⟧;justify-content:{{headJustify}}">
@@ -488,6 +495,7 @@ class Component extends DCLogic {
     v.cwKey = (e) => { const k = e && e.key; if (k !== 'ArrowLeft' && k !== 'ArrowRight') return; if (e.preventDefault) e.preventDefault(); const w = this.state.cw || 340; this.setState({ cw: Math.max(300, Math.min(560, w + (k === 'ArrowLeft' ? 16 : -16))) }); };
     v.cwReset = () => this.setState({ cw: 340 }); v.chatOn = !!this.state.chat && !autoRail; v.railOn = !v.chatOn; v.closeChat = () => (document.documentElement.dataset.chrot = '2', this.setState({ chat: false, cuser: true }));
     v.ctrlLeft = (this.state.wide ? 281 : 81) + 16;
+    this.frHeadFold(v);
     this.frRefPub(pg.refs); this.frChatApi();
     return v;
   }
@@ -772,6 +780,19 @@ class Component extends DCLogic {
   // ── 채팅 칸 기록 스레드 경계(기획 '부품 영향' 261214): 기록 탭 댓글(쓰기·답글·멘션·해결)은 오른쪽 채팅 칸의 '그 기록 스레드'에서 한다. 틀 쪽 입구는 이 둘뿐 — 채팅.열기(room, label) · 채팅.보내기(room, text, att, re)
   //   (window.hadaChat.open / .send로도 나감 — 2-3 chatmod-lib이 부름). 열면 채팅 칸이 펴지고 '이 화면' 탭이 그 방(기록 id)의 스레드로 바뀜(메뉴가 바뀌거나 다른 탭을 고르면 원래대로). 저장 꼴은 피드 댓글과 같음(added[방] · rx · rres).
   frChatOpen(room, label) { if (room == null || room === '') return; const S = this.state || {}; this.setState({ chat: true, cuser: true, ctab: 0, openId: null, chatRoom: { name: String(room), label: label ? String(label) : '기록 스레드', at: S.rs + ',' + S.ss } }); this.frChatToBottom(); }
+  // ── 머리 접힘(7차, 대표 261214): 본문 스크롤 > 거리-머리접힘이면 제목 줄을 접고, <= 거리-머리펼침이면 펼침(되돌아옴 떨림 막는 두 문턱). 보조창은 같은 행이라 따라감(안쪽 스크롤 위치 그대로).
+  //   표·캘린더 고정 줄(머리 행)은 그대로, 카드·피드의 검색·필터 줄은 data-keep으로 남김(접힘은 제목 줄·단계 줄만 가림). 동작 줄이기는 CSS가 처리(애니메이션 없이 바로).
+  frHeadFold(v) {
+    const HF = { 위줄: 56, 머리: 134, 접힘: 44, 접힘거리: 24, 펼침거리: 8, 시간: 180 };   /* 크기 px는 숫자 그대로(값·부품 규칙) */
+    const on = !!(this.state && this.state.hfold);
+    v.hfOn = on ? '1' : '0'; v.hfTop = HF.위줄; v.hfMin = on ? HF.접힘 : HF.머리; v.hfDur = HF.시간;
+    if (typeof document !== 'undefined' && document.addEventListener && !this._hfScroll) {
+      this._hfScroll = (e) => { const t = e && e.target; if (!t || t === document || !t.closest || !t.closest('[data-pgmain]')) return;   /* 본문 안 스크롤만(보조창 · 머리 · 사이드는 뺌) */
+        const cur = !!(this.state && this.state.hfold), top = t.scrollTop || 0;
+        if (!cur && top > HF.접힘거리 && t.scrollHeight - t.clientHeight > HF.접힘거리 + (HF.머리 - HF.접힘)) this.setState({ hfold: true });   /* 접어서 늘어난 높이만큼 더 스크롤될 때만 접음(안 그러면 접자마자 맨 위로 되돌아가 떨림) */
+        else if (cur && top <= HF.펼침거리) this.setState({ hfold: false }); };
+      document.addEventListener('scroll', this._hfScroll, true);
+      if (window.addEventListener) window.addEventListener('hashchange', () => { if (this.state && this.state.hfold) this.setState({ hfold: false }); }); } }
   frChatSendTo(room, text, att, re) { const t = String(text == null ? '' : text).trim(); if (!t && !(att && att.length)) return null; const m = this.frSendTo(String(room), t, att, re); this.frChatToBottom(); return m; }
   frChatApi() { if (typeof window !== 'undefined' && !this._chatApi) { this._chatApi = true; const h = window.hadaChat = window.hadaChat || {}; h.open = (room, label) => this.frChatOpen(room, label); h.send = (room, text, att, re) => this.frChatSendTo(room, text, att, re); } }
   frChatToBottom() { if (typeof document === 'undefined') return; setTimeout(() => { const e = document.getElementById('chatScroll'); if (e) e.scrollTop = e.scrollHeight; }, 60); }
