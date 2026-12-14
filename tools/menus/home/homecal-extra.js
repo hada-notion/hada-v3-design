@@ -11,17 +11,17 @@
     return [
       { id: '수업', name: '수업', c: C('주황', [this.OPTPAL0()[3][2], this.dotPal()['주황-짙음']]), go: '수업', menu: ['수업', '수업일정'] },
       { id: '상담', name: '상담', c: ['⟦값:청록-2|글자⟧', '⟦값:청록-7|글자⟧'], go: '상담', menu: ['학생', '상담'] },
-      { id: '테스트', name: '테스트', c: C('보라', ['#EEE6F7', this.dotPal()['보라-진함']]), go: '테스트', menu: ['수업', '테스트'] },
-      { id: '시험', name: '시험', c: C('빨강', ['#FBE3E0', '#9B2C20']), go: '시험성적', menu: ['학교', '시험성적'] },
-      { id: '학사일정', name: '학사일정', c: C('보라', ['#ECE3F8', '#5B3499']), go: '학사일정', menu: ['학교', '학사일정'] },
+      { id: '테스트', name: '테스트', c: this.optClr('보라'), go: '테스트', menu: ['수업', '테스트'] },
+      { id: '시험', name: '시험', c: this.optClr('빨강'), go: '시험성적', menu: ['학교', '시험성적'] },
+      { id: '학사일정', name: '학사일정', c: this.optClr('보라'), go: '학사일정', menu: ['학교', '학사일정'] },
       { id: '할일', name: '할 일', c: C('분홍', [this.OPTPAL0()[8][2], this.dotPal()['분홍-진함']]), off: true, go: '할 일', menu: ['운영', '할 일'] },
-      { id: '근무', name: '직원 근무', c: C('파랑', ['#E1EAFB', '#2349A3']), off: true, go: '근무일정', menu: ['직원', '근무일정'] },
+      { id: '근무', name: '직원 근무', c: this.optClr('파랑'), off: true, go: '근무일정', menu: ['직원', '근무일정'] },
       { id: '휴가', name: '직원 휴가', c: '휴가', off: true, go: '휴가', menu: ['직원', '휴가'] },
-      { id: '문의', name: '신규 문의', c: C('초록', ['#DDF0DD', '#2F6B2F']), off: true, go: '신규문의', menu: ['학생', '신규문의'] }];
+      { id: '문의', name: '신규 문의', c: this.optClr('초록'), off: true, go: '신규문의', menu: ['학생', '신규문의'] }];
   }
   SPEC() { if (this._spH) return this._spH; const s = this.SPEC0(), why = '홈 캘린더는 보기만 합니다 — 일정은 운영 › 운영일정에서 추가하고 수정합니다', go = { label: '운영일정으로 가기', menu: ['운영', '운영일정'] };
     s.perm = { make: { v: '불가', why, go }, edit: { v: '불가', why, go }, trash: { v: '불가', why, go }, trashKind: 'none' };
     s.noAdd = why; s.addTip = ''; s.mvText = '';
-    s.cal = Object.assign({}, s.cal, { move: false, view: 2, views: ['월간', '주간'], top: { name: '운영일정', c: ['#E4E8F7', '#2F3F8F', this.dotPal()['파랑-분류']] }, merge: this.hcMerge() });
+    s.cal = Object.assign({}, s.cal, { move: false, view: 2, views: ['월간', '주간'], top: { name: '운영일정', c: this.optClr('파랑').concat(this.dotPal()['파랑-분류']) }, merge: this.hcMerge() });
     s.manual = null; s.rowMenu = () => []; s.rowAct = () => {};
     return (this._spH = s); }
