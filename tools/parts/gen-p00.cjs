@@ -37,7 +37,7 @@ const shPic = (r) => `<span style="position:relative;display:inline-block;width:
 const onBody = (onR.length ? onR.map((r) => roleRow({ ...r, shown: r.v }, onPic(r))).join("") : none("판위- 색")) + (shR.length ? shR.map((r) => roleRow({ ...r, shown: "그라데이션" }, shPic(r)) + `<div style="font-size:11px;color:${SUB};margin:-6px 0 0 146px;word-break:break-all">${esc(r.v)}</div>`).join("") : none("그늘- 부품"));
 const sh = oldPiece("Main.dc.html", '<div style="display:flex;gap:16px;margin-top:8px">', "</div>\n</div>\n<div").replace(/^/, '<div style="display:flex;gap:16px;margin-top:8px">') + "</div>";
 const wid = oldPiece("Main.dc.html", '<h2 style="margin:0;font-size:20px;font-weight:700">7. 화면 폭 기준</h2>', "</section>").replace(/<sc-for[\s\S]*?<\/sc-for>/, "");
-const rules = oldPiece("Main.dc.html", '<ul style="margin:0;padding-left:20px;font-size:14px;line-height:1.9;color:#2E2D29">', "</ul>");
+const rules = oldPiece("Main.dc.html", '<ul style="margin:0;padding-left:20px;font-size:14px;line-height:1.9;color:⟦값:회색-8⟧">', "</ul>");
 const ruleHtml = `<ul style="margin:0;padding-left:20px;font-size:13px;line-height:1.9;color:${C("회색-8")};max-width:760px">${rules}</ul>`;
 const tx = (t) => `<div style="font-size:13px;line-height:1.7;color:${C("회색-8")};width:100%">${t}</div>`;
 const secs = [
