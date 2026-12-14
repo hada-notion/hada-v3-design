@@ -115,15 +115,16 @@ const c06 = card("07", "줄 아이콘 고르기 · 보조창 머리 아이콘", 
 
 // ---------- 07 캘린더 위 줄 ----------
 const c07 = card("08", "캘린더 위 줄", "캘린더 보기 맨 위. 일정 표준 페이지(app/cal.html).",
-  "‹ 기간 › · [이번 달] | 분류 · 세부 드롭다운(둘 다 처음 '전체') | 모양 단추(주간 · 월간). 기간 글은 모양마다 다름(월간 2026년 12월 · 주간 2026.12.06 – 12.12). 기간 글 = 단추 — 누르면 달 고르기 창.",
+  "‹ 기간 › · [이번 달] | 분류 · 세부 드롭다운(둘 다 처음 '전체') | 모양 단추(운영일정 = 주간 · 월간, 학사일정 = 목록 · 주간 · 월간 · 연간 — 화면 명세 cal.views). 기간 글은 모양마다 다름(월간 2026년 12월 · 주간 2026.12.06 – 12.12). 기간 글 = 단추 — 누르면 달 고르기 창.",
   well([
     st("월간", S("cal-bar-month")),
     st("주간", S("cal-bar-week")),
-    st("목록", S("cal-bar-list")),
-    st("연간", S("cal-bar-year")),
+    st("목록 — 학사일정(세부 드롭다운 하나)", S("cal-bar-list")),
+    st("연간 — 학사일정(이번 달 자리 = 올해)", S("cal-bar-year")),
     st("분류 · 세부 — 드롭다운 둘(처음 전체)", row(S("cal-filter-cat"), S("cal-filter-sub"))),
     st("분류 창 — 눌렀을 때(전체 + 종류마다 색 칩 · 끝 [···])", S("cal-filter-pop")),
-    st("모양 단추", S("cal-views-month")),
+    st("모양 단추 — 운영일정(주간 · 월간)", S("cal-views-month")),
+    st("모양 단추 — 학사일정(네 모양)", S("cal-views-4")),
     st("달 고르기 창 — 기간 글을 누름", S("cal-monthpick")),
   ].join(""), false) + ul([
     "모양 단추를 눌러도, 보기 설정 '캘린더 모양'에서 골라도 같음(보기 값 cv).",
@@ -134,12 +135,12 @@ const c07 = card("08", "캘린더 위 줄", "캘린더 보기 맨 위. 일정 �
 
 // ---------- 08 캘린더 네 모양 ----------
 const c08 = card("09", "캘린더 네 모양", "공용 표 보기 방식 4 = 캘린더. 일정 화면 기본 = 월간.",
-  "같은 줄 자료를 날짜에 놓음. 목록 = 날짜별 줄 · 주간 = 시간 칸(시간 없음 줄 + 시간대) · 월간 = 달 격자(앞뒤 달 흐림 · 오늘 = 파란 네모 날짜 배지 · 공휴일 빨강) · 연간 = 12달 작은 달력.",
+  "같은 줄 자료를 날짜에 놓음. 목록 = 날짜별 줄 · 주간 = 시간 칸(시간 없음 줄 + 시간대) · 월간 = 달 격자(앞뒤 달 흐림 · 오늘 = 파란 네모 날짜 배지 · 공휴일 빨강) · 연간 = 1~12월을 한 줄씩 늘어놓은 날짜 띠(앱 학사일정).",
   well([
     st("월간", S("cal-month")),
     st("주간", S("cal-week")),
-    st("목록", S("cal-list")),
-    st("연간", S("cal-year")),
+    st("목록 — 학사일정", S("cal-list")),
+    st("연간 — 학사일정(1~12월 한 줄씩)", S("cal-year")),
   ].join(""), false) + ul([
     "1440 · 본문 폭 1111에서 뜬 모양(채팅은 오른쪽 아래 떠 있는 창이라 본문 폭을 줄이지 않음). 일정 색 = 분류 색(칩 색과 같음), 일정은 왼쪽 색 띠 + 옅은 바탕.",
     "근거: 커밋 3511452 캘린더 표준 + 19d944e 일정 표시 = 부품표 규칙(종일 바탕만 · 기간 띠 · 시각 점) + 7e2f140 여러 날 막대(app/cal.html, 일정 명세 SchedStd).",
@@ -410,7 +411,7 @@ const c10 = card("28", "어디서 왔나", "공용 표 단계(ab85ff9까지 30�
     ["05", "lib · [레이아웃] 팝오버", "pop-layout-*"],
     ["06", "lib · 목록 + 앞 칸 · 값 막대 · 그룹화", "list-*"],
     ["07", "lib · 보조창 머리 아이콘 누름", "pop-icon* · aside-head-* · aside-icon-*"],
-    ["08 · 09 · 10", "cal · 모양 단추 · 달 고르기 · 일정 끄는 · 늘리는 중", "cal-bar-* · cal-filter-* · cal-views-month · cal-monthpick · cal-month/week/list/year · cal-drag-* · cal-resize-* · cal-selected-bar"],
+    ["08 · 09 · 10", "cal · 모양 단추 · 달 고르기 · 일정 끄는 · 늘리는 중", "cal-bar-* · cal-filter-* · cal-views-month · cal-views-4 · cal-monthpick · cal-month/week/list/year · cal-drag-* · cal-resize-* · cal-selected-bar"],
     ["11 · 12", "cal · 주간 빈 칸 끌기 · [숨기기] 블록 켬 · 일정에 마우스", "cal-create-week · pop-hide-cal · cal-hover-card · cal-month-props · cal-week-props"],
     ["13", "cal · [레이아웃] 팝오버", "pop-cal-*"],
     ["14", "stu · 재원생 · 신규문의 탭(빈 데이터), cal · 검색 결과 0", "empty-table-* · cal-empty-search"],
