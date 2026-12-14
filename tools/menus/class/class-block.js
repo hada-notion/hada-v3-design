@@ -299,8 +299,24 @@
     this._srvCS = M; this._srvCC = CC; return rows;
   }
   // ── 서버 쓰기 길(대표 261213 "다 추천대로"): op마다 어댑터 하나 — srvCall은 이 안에서만. 인자 · 답 꼴은 서버 문서(docs/화면-창구-연결.md)가 오면 이 몸통만 고침 ──
-  // 열린 것 = 만들기 · 고치기(칸 edit) · 종강하기. 막은 것 = 휴지통 · 복제(libAct)
-  clSrvPerm() { const why = '서버에 연결된 화면에서는 아직 휴지통 · 복제를 하지 않습니다'; return { trash: { v: '불가', why }, trashKind: 'none' }; }
+  // 열린 것 = 만들기 · 고치기(칸 edit) · 종강하기 · 휴지통(trash — 아래 등록 · 시간표는 서버가 같은 묶음으로 같이 넣음, 5-8) · 복제(create + 칸 edit + 담당 · 교재). 막은 것 = 영구 삭제(대표 몫)
+  clSrvPerm() { return {}; }
+  srvTrashRows(names) { const ids = (names || []).map((nm) => this.clData().find((x) => x.name === nm && String(this.rowKey(x)).indexOf('srv:') === 0)).filter(Boolean).map((x) => this.clSrvId(x)); return { t: 'classes', ids }; }
+  // 복제 = 같은 관에 '이름 사본' 클래스를 create op로 만들고(5-19) 정원 · 수강료 · 교습과목은 칸 edit, 담당 · 교재는 assign · class_books create로 옮김. 시간표 · 등록 · 개강 · 종강은 복사하지 않음(서버 계산 칸 · 사본에 사람이 없음). 학년 · 시즌 · 관 칸은 인자 확인 필요
+  srvDupRows(names) {
+    const D = this.clData(), R = (names || []).map((nm) => D.find((x) => x.name === nm && String(this.rowKey(x)).indexOf('srv:') === 0)).filter(Boolean); if (!R.length) return false;
+    if (this._srvBusy) { this.notice('저장하는 중입니다 · 잠시만 기다려 주세요'); return true; }
+    const used = D.map((x) => x.name), one = (r) => { let k = 1, nn = r.name + ' 사본'; while (used.indexOf(nn) >= 0) { k++; nn = r.name + ' 사본 ' + k; } used.push(nn); return nn; };
+    const go = (i, made) => { if (i >= R.length) { this._srvBusy = 0; this.notice(made.length === 1 ? made[0] + ' 클래스를 복제했습니다' : made.length + '개 클래스를 복제했습니다'); return; }
+      const r = R[i], nm = one(r), e = this.clEdBuild(r), br = this.srvBrs().find((x) => x.name === r.br) || this.srvBrDef(); e.name = nm;
+      if (!br) { this._srvBusy = 0; this.notice('볼 수 있는 관이 없어 복제하지 못했습니다'); return; }
+      this.clSrvCreate({ name: nm, brId: br.id }).then((res) => {
+        if (!res.ok) { this._srvBusy = 0; this.notice('복제하지 못했습니다 · ' + this.srvSay(res.why)); return; }
+        const id = ((res.made || []).find((m) => m.t === 'classes') || (res.made || [])[0] || {}).id;
+        this.srvLoad().then(() => { const x = (this.state.srvRows || []).find((q) => q.row === id), J = x ? this.clSrvJobs(x.cells, e, { name: nm }).filter((j) => ['정원', '수강료', '교습과목'].indexOf(j.col) >= 0) : [], F = x ? this.clSrvFieldSteps(String(id), e, { tch: [], bk: [] }, []) : [];
+          if (J.length || F.length) this.srvEdits(J, nm + ' 클래스를 복제했습니다', F, () => go(i + 1, made.concat([nm]))); else go(i + 1, made.concat([nm])); }); }); };
+    this._srvBusy = 1; this.notice('복제하는 중…'); go(0, []); return true;
+  }
   // op create · 표 classes. 인자 확인 필요(docs/화면-창구-연결.md): 칸 이름(name · branch_id만 확실, 정원 · 수강료 · 개강일 · 종강일 · 교습과목 · 학년은 만든 뒤 칸 edit으로)
   clSrvCreate(v) { return this.srvCall({ op: 'create', items: [{ t: 'classes', values: { name: v.name, branch_id: v.brId } }] }); }
   // op assign · 표 class_staff(담당 강사 잇기) — 서버 판 70 꼴: { op, class, staff, role: '강사' | '조교' } → { ok }. 확인 필요: 직원 id를 받을 보기
