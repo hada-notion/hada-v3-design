@@ -85,6 +85,7 @@
       + 'html[data-emb] [data-part="상단 바"],html[data-emb] [data-part="학원 칸"],html[data-emb] [data-part="사이드 칸"]{display:none!important}'   /* 틀 이름표(기본틀) */
       + 'html[data-emb] [data-pghead]>div:first-child,html[data-emb] [data-pghead]>[data-step]{display:none!important}'
       + 'html[data-emb] [data-pghead]{padding-top:0!important}html[data-emb] [role=tablist][data-tabl="1"]{visibility:hidden!important}';   /* 탭은 한 줄만(대표 261213 "탭이 2번 나올 필요 없어"): 끼운 화면의 보기 탭은 숨기고, 그 줄을 페이지 탭 줄과 겹쳐 도구 줄이 페이지 탭 줄 오른쪽에 오게 함(겹침 CSS = Full 개별 페이지 줄) */
+    st.textContent += 'html[data-emb] [data-chatfab],html[data-emb] [data-chatpop]{display:none!important}';   /* 끼운 앱의 채팅 단추 · 창은 숨김 — 바깥 틀의 것 하나만(끼움 때문에 단추가 둘 보이던 것, 261214) */
     st.textContent += 'html[data-embopen] main,html[data-embopen] [data-pghead]{display:none!important}html[data-embopen] aside[data-aside]{width:100%!important;flex:1 1 0!important;border-left:0!important;animation:none}html[data-embopen] aside[data-aside] .awh{display:none}';
     document.head.appendChild(st);
     var SI = Storage.prototype.setItem, mine = function (k) { return /^hada-v3-(screen-|count$|nav$)/.test(k); };
