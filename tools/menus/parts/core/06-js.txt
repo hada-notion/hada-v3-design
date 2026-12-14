@@ -263,7 +263,7 @@
       if (n1 == null) return true; return op === '이상' ? x >= n1 : (op === '이하' ? x <= n1 : x === n1); }
     if (t === 'date') { const x = D(this.attrText(r, a)), d1 = D(v), d2 = D(v2), now = new Date();   /* 빠른 조건 = 오늘 · 이번 주(월~일) · 이번 달(대표 261214) */
       if (op === '오늘') return x === ymd(now);
-      if (op === '이번 주') { const m = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7)), e = new Date(m.getFullYear(), m.getMonth(), m.getDate() + 6); return !!x && x >= ymd(m) && x <= ymd(e); }
+      if (op === '이번 주') { const m = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (this.envGet && this.envGet('calWeek') === '월' ? (now.getDay() + 6) % 7 : now.getDay()))   /* 주 시작 = 학원 설정(cal-lib과 같은 값) */, e = new Date(m.getFullYear(), m.getMonth(), m.getDate() + 6); return !!x && x >= ymd(m) && x <= ymd(e); }
       if (op === '이번 달') return !!x && x.slice(0, 7) === ymd(now).slice(0, 7);
       if (op === '기간') { if (!d1 && !d2) return true; return !!x && (!d1 || x >= d1) && (!d2 || x <= d2); } if (!d1) return true; return !!x && (op === '이후' ? x >= d1 : x <= d1); }
     const tx = this.attrText(r, a);

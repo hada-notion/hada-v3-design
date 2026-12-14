@@ -12,6 +12,6 @@
   fltTwo(t, op) { return (t === 'num' && op === '사이') || (t === 'date' && op === '기간') || (t === 'time' && op === '사이') || (t === 'range' && op === '겹침'); }
   fltTy() { return { text: '글자', num: '숫자', date: '날짜', sel: '선택', msel: '여러 선택', time: '시간', range: '기간', toggle: '체크', img: '그림' }; }
   fltVals(t, L) { L = L || []; if (t !== 'msel') return L; const u = []; L.forEach((x) => String(x).split(/\s*[,·]\s*/).forEach((y) => { if (y && !u.includes(y)) u.push(y); })); return u; }
-  /* 조건 칩(명세 condChips) 거르기 — 켠 칩의 test를 모두 만족하는 줄만. 옛 ccApply 그대로(선언 `필터:`가 이 길을 대신하게 될 때까지 같이 둠) */
-  fltApply(R) { const CC = this.SPEC().condChips; if (!CC || !CC.length) return R; const on = this.ccSet(); if (!on.size) return R; const T = CC.filter((c) => on.has(c.id)); return R.filter((r) => T.every((c) => { try { return !!c.test(r); } catch (e) { return false; } })); }
+  /* 조건 칩(명세 condChips) 거르기 — 켠 칩의 test를 모두 만족하는 줄만. 칩에 rule이 있으면 필터 판정으로 거름(화면이 test에서 rule로 옮겨 가는 길) */
+  fltApply(R) { const CC = this.SPEC().condChips; if (!CC || !CC.length) return R; const on = this.ccSet(); if (!on.size) return R; const T = CC.filter((c) => on.has(c.id)); return R.filter((r) => T.every((c) => { try { return c.rule ? this.fHit(r, c.rule) : !!c.test(r); } catch (e) { return false; } })); }   /* 칩 = 필터 규칙 꼴 { id, label, rule: [칸, 연산, 값] }이면 필터 판정(fHit) 한 길 · 옛 test 함수 칩도 그대로 */
   // ●필터
