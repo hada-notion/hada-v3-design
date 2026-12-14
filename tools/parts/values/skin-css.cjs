@@ -12,5 +12,5 @@ const rawRead = (f) => { const fd = fs.openSync(f, "r"); try { const n = fs.fsta
 const s = rawRead(F), i = s.indexOf(A), j = s.indexOf(B);
 if (i < 0 || j < i) { console.error("✗ Full.dc.html에 ▼값:강조 ~ ▲값:강조 구역이 없음"); process.exit(1); }
 const t = s.slice(0, i + A.length) + "\n" + line + "\n" + s.slice(j);
-if (process.argv.includes("--check")) { if (t !== s) { console.log("✗ 틀 머리 강조 변수가 values.json과 다름 — node tools/rebuild.cjs"); process.exit(1); } console.log("✓ 틀 머리 강조 변수 = values.json"); }
+if (process.argv.includes("--check")) { if (t !== s) { console.log("✗ 틀 머리 강조 변수가 values.json과 다름 — node tools/rebuild.cjs --sync-src"); process.exit(1); } console.log("✓ 틀 머리 강조 변수 = values.json"); }
 else { if (t !== s) fs.writeFileSync(F, t); console.log("✓ 틀 머리 강조 변수 " + (t !== s ? "갱신" : "이미 같음") + " " + line); }
