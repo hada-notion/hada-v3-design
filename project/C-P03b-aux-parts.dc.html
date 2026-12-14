@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
 /* 층(z-index) 순서 한 곳(틀 몫, 대표 확정: 창 이어짐은 최대 둘 = 창 → 확인 창). 낮음→높음: 팝오버 100 · 단계 창 작은 창·선택 띠 150 · 인쇄 미리보기·관 추가 200 · 단계 창 270 · 확인 창 280(창 위에서 뜨는 확인이 안 가려짐) · 알림 띠·아이콘 고르기 300 · 우클릭 메뉴 9990 · 모드 표지 맨 위. 바꾸려면 여기 값만(단계 창·확인 창은 var로 부름) */
-:root{--z-단계창:270;--z-확인창:280}
+:root{--z-팝오버:100;--z-단계창:270;--z-확인창:280}
 /* ▼값:강조 원본 tools/parts/values/values.json 강조 · skin-css.cjs가 채움 — 여기서 고치지 말 것 */
 :root{--강조:#2F4FA8;--강조-연한바탕:#E8EDF8;--강조-누름:#083D92;--강조-위글자:#FFFFFF;--강조-진함:#2349A3;--강조-중간:#8DABE8;--강조-연함:#E1EAFB}
 /* ▲값:강조 */
@@ -41,6 +41,16 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 /* 움직이는 동안(.24초) 칸이 좁아지며 글이 줄바꿈 · 깨졌다 돌아오는 것 막음 — 줄바꿈 끄고 넘친 곳은 자름 */
 [data-root].moving *{white-space:nowrap!important;flex-wrap:nowrap!important}
 [data-root].moving main,[data-root].moving [aria-label^="화면 머리"],[data-root].moving aside[data-aside]{overflow:hidden}
+@keyframes chatfade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.chatfade{animation:none!important}}
+@keyframes chshow{0%,82%{opacity:0}100%{opacity:1}}
+[data-chrot] button[aria-label="채팅 접기"] svg,[data-chrot] button[aria-label="채팅 펴기"] svg{animation:chshow .3s ease-out}
+@media (prefers-reduced-motion:reduce){[data-chrot] button[aria-label="채팅 접기"] svg,[data-chrot] button[aria-label="채팅 펴기"] svg{animation:none!important}}
+/* 채팅 접기 · 펴기 단추(« »): 평소엔 숨기고 채팅 칸에 마우스를 올릴 때만 보임(대표 261212) — 키보드로 닿으면(focus) · 터치 화면(hover 없음)은 항상 보임 */
+aside[aria-label^="채팅 ·"] button[aria-label="채팅 접기"],aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]{opacity:0;transition:opacity .15s}
+aside[aria-label^="채팅 ·"]:hover button[aria-label="채팅 접기"],aside[aria-label^="채팅 스레드 목록"]:hover button[aria-label="채팅 펴기"],aside[aria-label^="채팅 ·"] button[aria-label="채팅 접기"]:focus-visible,aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]:focus-visible{opacity:1}
+@media (hover:none){aside[aria-label^="채팅 ·"] button[aria-label="채팅 접기"],aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]{opacity:1}}
+@media (prefers-reduced-motion:reduce){aside[aria-label^="채팅 ·"] button[aria-label="채팅 접기"],aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]{transition:none}}
 /* 머리 접힘(7차): 본문을 위로 스크롤하면 머리의 제목 줄이 접혀 사라지고(탭·도구 줄은 남음) 되돌리면 펼침. 숫자(위줄 56 · 머리 134 · 접힘 44 · 거리 24/8 · 시간 180)는 코드 HF 한 곳 → 변수(--hm · --hdur)로 내려옴. 보조창은 같은 줄(행 3)이라 따라 길어지고 안쪽 스크롤은 그대로. 표·캘린더 고정 줄은 건드리지 않음 */
 [data-pghead]{transition:padding-top var(--hdur,180ms) ease}
 [data-pghead]>div:first-child{max-height:40px;transition:max-height var(--hdur,180ms) ease,opacity var(--hdur,180ms) ease,margin-bottom var(--hdur,180ms) ease,visibility 0s linear 0s}
@@ -48,8 +58,6 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 [data-root][data-hfold="1"] [data-pghead]>div:first-child{max-height:0;opacity:0;margin-bottom:-24px;overflow:hidden;visibility:hidden;transition:max-height var(--hdur,180ms) ease,opacity var(--hdur,180ms) ease,margin-bottom var(--hdur,180ms) ease,visibility 0s linear var(--hdur,180ms)}
 [data-root][data-hfold="1"] [data-pghead]>[data-step]{display:none!important}
 @media (prefers-reduced-motion:reduce){[data-pghead],[data-pghead]>div:first-child{transition:none!important}}
-/* 층(z-index): 팝오버 100 — 채팅·도움말·메뉴 같은 작은 떠 있는 상자. 값은 여기 한 곳(부르는 곳은 var(--z-팝오버,100)) */
-:root{--z-팝오버:100}
 
 button,input,select,textarea{font-family:inherit}
 </style>
