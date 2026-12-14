@@ -767,7 +767,18 @@
   /* ── 새로 추가 모듈(③-04 · 대표 261214 '공용 구조로'): 선언 add:{ ways, no, go, open, defaults, msg } 하나가 옛 noBulk · noAdd · addGo · hooks.bkOpen(아니오 글)을 덮음.
        ways = '한 개' | ['한 개', '여러 개', '찾아서'] (쓸 길만, 없으면 지금처럼 — 여러 개는 명세 noBulk가 끔) · no = 이 메뉴는 못 만드는 이유 글 · go = { menu: [묶음, 메뉴], label } 만드는 곳 단추.
        addNorm(P?) → { ways | null, no, go } (옛 이름은 뒤로 물려 읽음) · addWay(길) → 그 길이 열려 있나 */
-  addNorm(P0) { const P = P0 || (this.roSpec ? this.roSpec(this.SPEC()) : this.SPEC()) || {}, A = P.add || {};   /* 읽기 전용 선언(readOnly.only 'add')도 같은 길로 — 추가 막힘 판정 = 여기 한 곳(permOf · calAddOk가 이걸 읽음) */ return { ways: A.ways == null ? null : [].concat(A.ways), no: A.no != null ? A.no : P.noAdd, go: A.go != null ? A.go : P.addGo }; }
+  addNorm(P0) { const P = P0 || (this.roSpec ? this.roSpec(this.SPEC()) : this.SPEC()) || {}, A = P.add || {};   /* 읽기 전용 선언(readOnly.only 'add')도 같은 길로 — 추가 막힘 판정 = 여기 한 곳(permOf · calAddOk가 이걸 읽음) */ return { ways: A.ways == null ? null : [].concat(A.ways), no: A.no != null ? A.no : P.noAdd, go: A.go != null ? A.go : P.addGo, lookup: A.lookup && typeof A.lookup.find === 'function' ? A.lookup : null }; }
+  /* 같은 학생 찾기(add.lookup, 조립 요청 261214): add:{ lookup:{ min:2, find(q) → 줄[] | Promise, title, line(x) → { t, s, top }, pick(x), newText } } — 새 줄 이름 칸에 min자 이상 적히면 find를 불러 이름 칸 아래 후보 목록을 띄움(값 → aside-lib v.ah.lk*). 후보를 누르면 pick(x). 목록이 떠 있어도 '새 학생으로 저장'은 막지 않음(목록을 닫기만 — addLkHide). find · pick 본문은 화면(조립)이 채움. */
+  addLkVals(q0) { const L = this.addNorm().lookup, off = { lkOn: false, lkTitle: '', lkBusy: false, lkL: [], lkNewT: '', lkNew: () => {} }; if (!L) return off;
+    const q = String(q0 == null ? '' : q0).trim(); if ([...q].length < (L.min || 2)) return off;
+    const C = this._lkC = this._lkC || {}; if (C.q !== q) { C.q = q; C.res = []; C.busy = false; C.hide = false; let x; try { x = L.find.call(this, q); } catch (e) { x = []; }
+      if (x && typeof x.then === 'function') { C.busy = true; const done = (a) => { if (this._lkC.q !== q) return; this._lkC.res = Array.isArray(a) ? a : []; this._lkC.busy = false; this.setState({ lkT: Date.now() }); }; x.then(done, () => done([])); } else C.res = Array.isArray(x) ? x : []; }
+    if (C.hide || (!C.busy && !C.res.length)) return off;
+    const ln = (x) => { let o = {}; try { o = (typeof L.line === 'function' ? L.line.call(this, x) : null) || {}; } catch (e) { o = {}; } return o; };
+    return Object.assign(off, { lkOn: true, lkBusy: C.busy, lkTitle: L.title || '같은 학생이 있나요?', lkNewT: L.newText || '새 학생으로 저장', lkNew: () => this.addLkHide(),
+      lkL: C.res.map((x) => { const o = ln(x); return { t: o.t || '', s: o.s || '', top: o.top || '', topOn: !!o.top, pick: () => { this.addLkHide(); if (typeof L.pick === 'function') L.pick.call(this, x); } }; }) });
+  }
+  addLkHide() { if (this._lkC) this._lkC.hide = true; this.setState({ lkT: Date.now() }); }
   addWay(w) { const N = this.addNorm(); if (N.ways) return N.ways.indexOf(w) >= 0; return w === '여러 개' ? !(this.SPEC() || {}).noBulk : true; }
   decOpen() { const A = this.decAdd(), H = this.HK() || {}; return H.addRow || (A && typeof A.open === 'function' ? A.open.bind(this) : null); }
   /* 고침 — cols: 이 표에서 고칠 수 있는 칸 이름 목록(없으면 전부, 목록 밖 칸은 읽기 전용) · validate: (줄, 바뀐 값, { k, a, v, by }) => 막는 글 | '' (rowCheck와 같은 자리, 화면 rowCheck 뒤) · msg: 글 = 목록 밖 칸을 눌렀을 때 이유(기본 '이 칸은 여기서 고치지 않습니다') */
