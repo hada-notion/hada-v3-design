@@ -33,13 +33,13 @@
         sl = cls ? (o.slots ? o.slots(cls) : []) : [], allK = sl.map((x) => x.k), pickK = v.slots === undefined ? allK : String(v.slots).split(',').filter((k) => allK.includes(k)), sel = sl.filter((x) => pickK.includes(x.k)),
         lab = (x) => (x.day || '') + ' ' + hm(x.s) + '–' + hm(x.e) + (x.room ? ' · ' + x.room : ''), busy = cls ? (o.mine || []).find((b) => b.k === cls) : null, clash = [];
       (o.mine || []).filter((b) => b.k !== cls).forEach((b) => (b.slots || []).forEach((y) => sel.forEach((x) => { if (y.day === x.day && hm(x.s) < hm(y.e) && hm(y.s) < hm(x.e)) clash.push(x.day + ' ' + hm(x.s) + '–' + hm(x.e) + ' · 지금 다니는 ' + b.name + ' ' + hm(y.s) + '–' + hm(y.e) + '와 겹침'); })));
-      const lines = [this.winLine(cls ? (full ? '정원이 찼습니다(' + cp.n + '/' + cp.cap + '명) — 대기로 저장, 자리가 나면 수강 시작' : '정원 ' + cp.n + ' → ' + (cp.n + 1) + (cp.cap ? ' / ' + cp.cap + '명' : '명')) : '클래스를 고르면 정원이 보입니다', full ? 'bad' : 'make')]
+      const lines = [this.winLine(cls ? (full ? '정원이 찼습니다(' + cp.n + '/' + cp.cap + '명) — 예정으로 저장, 자리가 나면 수강 시작' : '정원 ' + cp.n + ' → ' + (cp.n + 1) + (cp.cap ? ' / ' + cp.cap + '명' : '명')) : '클래스를 고르면 정원이 보입니다', full ? 'bad' : 'make')]
         .concat(sel.length ? sel.map((x) => this.winLine(lab(x), 'ref', '이 클래스 시간표')) : (cls ? [this.winLine('이 클래스에는 아직 시간표가 없습니다', 'warn')] : [])).concat(clash.map((t) => this.winLine(t, 'bad')))
-        .concat([this.winLine(full ? '수강 시작일 비움 · 대기' : up(day || o.today) + '부터 수강 중', 'ref')]);
-      return { title: '수강등록 · ' + o.nm, okT: full ? '대기로 저장' : '등록',
+        .concat([this.winLine(full ? '수강 시작일 비움 · 예정' : up(day || o.today) + '부터 수강 중', 'ref')]);
+      return { title: '수강등록 · ' + o.nm, okT: full ? '예정으로 저장' : '등록',
         okOff: o.can === false ? '새 수강은 원장 · 실장만 등록합니다' : !cls ? '클래스를 골라 주세요' : busy ? o.nm + '은(는) 이미 ' + nmOf(cls) + '을(를) 수강 중입니다' : sl.length > 1 && !sel.length ? '수강 시간을 하나 이상 골라 주세요' : !full && !day ? '수강 시작일을 정해 주세요' : '',
         fields: [{ id: 'cls', label: '클래스', kind: 'sel', v: cls, opts: CL.map((c) => ({ v: c.k, t: c.t })) }, { id: 'day', label: '수강 시작일', kind: 'date', pair: 'pair-start → 수강 종료일', src: 'input', v: day }].concat(sl.length > 1 ? [{ id: 'slots', label: '수강 시간(기본 전체)', kind: 'multi', v: pickK.join(','), opts: sl.map((x) => ({ v: x.k, t: lab(x) })) }] : []),
-        lnT: '이 일이 일으키는 것', lines, warn: clash.length ? '시간이 겹치는 수업이 있습니다 — 그래도 등록할 수 있습니다' : '', resultT: o.nm + ' · ' + (full ? '대기로 저장했습니다' : '수강등록했습니다'),
+        lnT: '이 일이 일으키는 것', lines, warn: clash.length ? '시간이 겹치는 수업이 있습니다 — 그래도 등록할 수 있습니다' : '', resultT: o.nm + ' · ' + (full ? '예정으로 저장했습니다' : '수강등록했습니다'),
         ok: () => { const z = o.save ? o.save({ cls, day: full ? '' : day, full, sel: sel.map((x) => x.k), all: !(sl.length > 1 && sel.length < sl.length) }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
   }
   // 보강 잡기 — 기존 보강 수업 고르기 또는 새 보강 수업(날짜 · 시작 · 끝 · 강의실). o = { need:{ n(학생), cls, when(결석 날) }|null(없으면 '이미 배정됐거나 없는 줄'), today, tomorrow('YYYY-MM-DD'), can,

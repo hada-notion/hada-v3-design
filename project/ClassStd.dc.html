@@ -42,6 +42,15 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 /* 움직이는 동안(.24초) 칸이 좁아지며 글이 줄바꿈 · 깨졌다 돌아오는 것 막음 — 줄바꿈 끄고 넘친 곳은 자름 */
 [data-root].moving *{white-space:nowrap!important;flex-wrap:nowrap!important}
 [data-root].moving main,[data-root].moving [aria-label^="화면 머리"],[data-root].moving aside[data-aside]{overflow:hidden}
+/* 머리 접힘(7차): 본문을 위로 스크롤하면 머리의 제목 줄이 접혀 사라지고(탭·도구 줄은 남음) 되돌리면 펼침. 숫자(위줄 56 · 머리 134 · 접힘 44 · 거리 24/8 · 시간 180)는 코드 HF 한 곳 → 변수(--hm · --hdur)로 내려옴. 보조창은 같은 줄(행 3)이라 따라 길어지고 안쪽 스크롤은 그대로. 표·캘린더 고정 줄은 건드리지 않음 */
+[data-pghead]{transition:padding-top var(--hdur,180ms) ease}
+[data-pghead]>div:first-child{max-height:40px;transition:max-height var(--hdur,180ms) ease,opacity var(--hdur,180ms) ease,margin-bottom var(--hdur,180ms) ease,visibility 0s linear 0s}
+[data-root][data-hfold="1"] [data-pghead]{padding-top:0!important}
+[data-root][data-hfold="1"] [data-pghead]>div:first-child{max-height:0;opacity:0;margin-bottom:-24px;overflow:hidden;visibility:hidden;transition:max-height var(--hdur,180ms) ease,opacity var(--hdur,180ms) ease,margin-bottom var(--hdur,180ms) ease,visibility 0s linear var(--hdur,180ms)}
+[data-root][data-hfold="1"] [data-pghead]>[data-step]{display:none!important}
+@media (prefers-reduced-motion:reduce){[data-pghead],[data-pghead]>div:first-child{transition:none!important}}
+/* 층(z-index): 팝오버 100 — 채팅·도움말·메뉴 같은 작은 떠 있는 상자. 값은 여기 한 곳(부르는 곳은 var(--z-팝오버,100)) */
+:root{--z-팝오버:100}
 /* ▲틀:css */
 /* ▼표:css 원본 학생 표(Screens.dc.html) · tools/table-sync.cjs가 복사 — 여기서 고치지 말 것 */
 .amr:hover,.amr:focus-visible{background:#F1F4FB!important;outline:none}.amr:hover .amx[data-g="1"],.amr:focus-visible .amx[data-g="1"]{background:#D2E9DB!important}.sbb[aria-pressed="false"][data-dty="0"]:hover{background:#F4F3F0!important}.tsbox{animation:tsx .15s ease-out}.tsbox:focus-within{border-color:var(--강조, #2F4FA8)!important;box-shadow:0 0 0 3px #DCE5F8}@keyframes tsx{from{width:36px}to{width:200px}}@media (prefers-reduced-motion:reduce){.tsbox{animation:none}}.wzb:hover{background:#EFEEEB!important}.wzin:focus{border-bottom:2px solid var(--강조, #2F4FA8)!important}.nwn::placeholder{color:#9A978F}.nwn:not([data-err="1"]):hover{border-bottom-color:#CFCCC5!important}.nwn:not([data-err="1"]):focus{border-bottom:2px solid var(--강조, #2F4FA8)!important}.nwi:not([data-err="1"]):hover{border-color:#8A877F!important}.nwi:focus{border-color:var(--강조, #2F4FA8)!important;box-shadow:0 0 0 3px #DCE5F8}.nwi[data-err="1"]:focus{border-color:#9B2C20!important;box-shadow:0 0 0 3px #F6DCD8}.nwc[aria-pressed="false"]:hover{border-color:#8A877F!important}.nwc:focus-visible{outline:2px solid var(--강조, #2F4FA8);outline-offset:1px}.nwd:hover{background:#F1F4FB!important}
@@ -254,7 +263,7 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 </style>
 </helmet>
 <!-- ▼틀:위 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것 -->
-<div data-root="1" style="width:100%;max-width:1920px;height:1080px;box-sizing:border-box;display:grid;grid-template-columns:{{sideW}}px 1fr;grid-template-rows:56px minmax(134px,auto) minmax(0,1fr);position:relative;position:relative;background:#FFFFFF;color:#1F1E1B;font-family:Noto Sans KR,system-ui,sans-serif;overflow:hidden">
+<div data-root="1" data-hfold="{{hfOn}}" style="width:100%;max-width:1920px;height:1080px;box-sizing:border-box;display:grid;grid-template-columns:{{sideW}}px 1fr;grid-template-rows:{{hfTop}}px minmax(var(--hm,134px),auto) minmax(0,1fr);--hm:{{hfMin}}px;--hdur:{{hfDur}}ms;position:relative;position:relative;background:#FFFFFF;color:#1F1E1B;font-family:Noto Sans KR,system-ui,sans-serif;overflow:hidden">
 
 <!-- 1) 왼쪽 위 칸: 학원 칸 (메인 메뉴 칸 + 서브 메뉴 칸 위를 덮음) -->
 <button type="button" data-part="학원 칸" onClick="{{toggleOpen}}" aria-haspopup="menu" aria-expanded="{{open}}" aria-label="학원·관 전환" style="border:0;font-family:inherit;text-align:left;cursor:pointer;background:{{switcherBg}};grid-column:1;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 {{headPad}}px;background:#FFFFFF;border-right:1px solid #EFEEEB;border-bottom:1px solid #EFEEEB;justify-content:{{headJustify}}">
@@ -862,15 +871,16 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 <sc-if value="{{ah.actsRowOn}}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><sc-for list="{{ah.acts}}" as="a" hint-placeholder-count="2"><button type="button" onClick="{{a.pick}}" style="height:32px;padding:0 16px;border:{{a.bd}};border-radius:8px;background:{{a.bg}};color:{{a.ink}};font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap">{{a.label}}</button></sc-for></div></sc-if>
 <sc-if value="{{ah.errOn}}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;align-items:center;gap:8px;margin-top:4px;font-size:12px;font-weight:400;color:#9B2C20"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3 2 21h20L12 3z"></path><path d="M12 10v5M12 18h.01"></path></svg>{{ah.errT}}</div></sc-if>
 </div>
-<div data-ahtop="1" style="order:-1;flex:0 0 100%;display:flex;align-items:center;justify-content:flex-end;margin:0 -10px -6px 0"><sc-if value="{{ah.actsOn}}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;flex:none;align-items:center;margin-right:4px"><sc-for list="{{ah.acts}}" as="a" hint-placeholder-count="2"><button type="button" onClick="{{a.pick}}" style="height:36px;padding:0 16px;border:{{a.bd}};border-radius:8px;background:{{a.bg}};color:{{a.ink}};font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap">{{a.label}}</button></sc-for></div></sc-if><sc-if value="{{ah.pgBtnOn}}" hint-placeholder-val="{{ false }}"><button type="button" data-pgopen="1" onClick="{{ah.pgGo}}" aria-label="확대" title="확대 — 개별 페이지로 열기" style="width:44px;height:44px;flex:none;margin:0;border:0;border-radius:8px;background:transparent;cursor:pointer;color:#6B6962;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg></button></sc-if><sc-if value="{{ah.mOn}}" hint-placeholder-val="{{ true }}"><button type="button" data-cmb="1" onClick="{{ah.mTog}}" aria-label="{{ah.label}} 메뉴 (복제 · 삭제)" aria-haspopup="menu" aria-expanded="{{ah.cmX}}" title="메뉴 · 삭제는 Delete 키" style="width:44px;height:44px;flex:none;margin:0;border:0;border-radius:8px;background:{{ah.cmBg}};cursor:pointer;color:#6B6962;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM19 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM5 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"></path></svg></button></sc-if><sc-if value="{{cmOn}}" hint-placeholder-val="{{ false }}"><div data-cm="1" role="menu" aria-label="{{cmT}} 메뉴" style="position:fixed;left:{{cmX}}px;top:{{cmY}}px;z-index:9990;width:196px;box-sizing:border-box;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #EFEEEB;padding:8px;display:flex;flex-direction:column;text-align:left;line-height:normal"><sc-for list="{{cmItems}}" as="m" hint-placeholder-count="3"><sc-if value="{{m.sep}}" hint-placeholder-val="{{ false }}"><div style="height:1px;background:#EFEEEB;margin:4px 4px"></div></sc-if><button type="button" role="menuitem" class="lbmi" onClick="{{m.pick}}" style="width:100%;height:36px;display:flex;align-items:center;gap:12px;padding:0 12px;border:0;border-radius:8px;background:transparent;cursor:pointer;font-family:inherit;font-size:14px;font-weight:400;color:{{m.ink}};text-align:left;white-space:nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{m.d}}"></path></svg><span style="flex:1">{{m.label}}</span><span style="font-size:12px;font-weight:400;color:#6B6962">{{m.sub}}</span></button></sc-for></div></sc-if><button type="button" onClick="{{closeAside}}" aria-label="보조창 닫기 (Esc)" style="width:44px;height:44px;flex:none;margin:0;border:0;border-radius:8px;background:transparent;cursor:pointer;color:#6B6962"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
+<div data-ahtop="1" style="order:-1;flex:0 0 100%;display:flex;align-items:center;justify-content:flex-end;margin:0 -10px -6px 0"><sc-if value="{{ah.actsOn}}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;flex:none;align-items:center;margin-right:4px"><sc-for list="{{ah.acts}}" as="a" hint-placeholder-count="2"><button type="button" onClick="{{a.pick}}" style="height:36px;padding:0 16px;border:{{a.bd}};border-radius:8px;background:{{a.bg}};color:{{a.ink}};font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap">{{a.label}}</button></sc-for></div></sc-if><sc-if value="{{ah.pgBtnOn}}" hint-placeholder-val="{{ false }}"><button type="button" data-pgopen="1" onClick="{{ah.pgGo}}" aria-label="확대" title="확대 — 개별 페이지로 열기" style="width:44px;height:44px;flex:none;margin:0;border:0;border-radius:8px;background:transparent;cursor:pointer;color:#6B6962;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg></button></sc-if><sc-if value="{{ah.mOn}}" hint-placeholder-val="{{ true }}"><button type="button" data-cmb="1" onClick="{{ah.mTog}}" aria-label="{{ah.label}} 더 보기 메뉴" aria-haspopup="menu" aria-expanded="{{ah.cmX}}" title="메뉴 · 삭제는 Delete 키" style="width:44px;height:44px;flex:none;margin:0;border:0;border-radius:8px;background:{{ah.cmBg}};cursor:pointer;color:#6B6962;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM19 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM5 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"></path></svg></button></sc-if><sc-if value="{{cmOn}}" hint-placeholder-val="{{ false }}"><div data-cm="1" role="menu" aria-label="{{cmT}} 메뉴" style="position:fixed;left:{{cmX}}px;top:{{cmY}}px;z-index:9990;width:196px;box-sizing:border-box;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #EFEEEB;padding:8px;display:flex;flex-direction:column;text-align:left;line-height:normal"><sc-for list="{{cmItems}}" as="m" hint-placeholder-count="3"><sc-if value="{{m.sep}}" hint-placeholder-val="{{ false }}"><div style="height:1px;background:#EFEEEB;margin:4px 4px"></div></sc-if><button type="button" role="menuitem" class="lbmi" onClick="{{m.pick}}" style="width:100%;height:36px;display:flex;align-items:center;gap:12px;padding:0 12px;border:0;border-radius:8px;background:transparent;cursor:pointer;font-family:inherit;font-size:14px;font-weight:400;color:{{m.ink}};text-align:left;white-space:nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{m.d}}"></path></svg><span style="flex:1">{{m.label}}</span><span style="font-size:12px;font-weight:400;color:#6B6962">{{m.sub}}</span></button></sc-for></div></sc-if><button type="button" onClick="{{closeAside}}" aria-label="보조창 닫기 (Esc)" style="width:44px;height:44px;flex:none;margin:0;border:0;border-radius:8px;background:transparent;cursor:pointer;color:#6B6962"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
 </div>
 <sc-if value="{{ah.tabsOn}}" hint-placeholder-val="{{ true }}"><div role="tablist" class="astl" aria-label="{{ah.label}}" style="display:flex;gap:0;padding:0 16px;border-bottom:1px solid #EFEEEB">
 <sc-for list="{{ah.tabs}}" as="t" hint-placeholder-count="4">
 <button type="button" role="tab" onClick="{{t.pick}}" aria-selected="{{t.on}}" style="height:44px;padding:0 8px;border:0;border-bottom:2px solid {{t.line}};background:transparent;color:{{t.ink}};font-size:14px;font-weight:400;font-weight:{{t.weight}};cursor:pointer;margin-bottom:-1px;white-space:nowrap;font-family:inherit">{{t.label}}</button>
 </sc-for>
 </div></sc-if>
+<sc-if value="{{kp.on}}" hint-placeholder-val="{{ false }}"><div data-kpi="1" style="display:grid;grid-template-columns:{{kp.cols}};gap:16px;padding:8px 24px;border-bottom:1px solid #EFEEEB"><sc-for list="{{kp.items}}" as="k" hint-placeholder-count="4"><button type="button" onClick="{{k.pick}}" style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;margin:0;padding:{{kp.pad}};border:{{kp.bd}};border-radius:8px;background:transparent;text-align:left;cursor:{{k.cur}};font-family:inherit"><span style="font-size:12px;line-height:16px;color:#6B6962">{{k.t}}</span><span style="font-size:22px;line-height:28px;font-weight:700;color:#1F1E1B">{{k.v}}<span style="font-size:12px;font-weight:500;color:#6B6962"> {{k.u}}</span></span><span style="font-size:12px;line-height:16px;color:#6B6962">{{k.sub}}</span></button></sc-for></div></sc-if>
 <sc-if value="{{ah.lineOn}}" hint-placeholder-val="{{ false }}"><div style="height:1px;background:#EFEEEB"></div></sc-if>
-
+<sc-if value="{{own.on}}" hint-placeholder-val="{{ false }}"><iframe data-pgown="1" data-pgown-hide="{{own.hide}}" title="{{own.t}}" src="{{own.src}}" style="display:block;border:0;background:#FFFFFF"></iframe></sc-if>
 <!-- ▲부품:aside-head -->
 <div class="aspb" style="flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;padding:24px 24px;display:flex;flex-direction:column;gap:12px">
 <!-- ○자리:보조창-위 — 몸통 맨 위(화면 몫: 새 줄 안내 · 겹침 경고 등) -->
@@ -1158,6 +1168,7 @@ class Component extends DCLogic {
     v.titleText = pg.title; v.titleIcon = (this.mnIcAll()[this.mnKey()] || {}).d || pg.icon; v.headCount = pg.count; { const hOn = !!this.state.help, hT = (pg.help && pg.help.t) || (v.stepD !== 'none' && v.stepT ? String(v.stepT) : '') || '이 화면의 쓰는 방법과 칸 설명은 매뉴얼에서 볼 수 있습니다.', hM = (pg.help && pg.help.man) || ''; v.helpOn = hOn; v.helpBg = hOn ? '#EFEEEB' : 'transparent'; v.helpT = hT; v.helpToggle = () => this.setState({ help: !this.state.help, pop: null, bell: false, search: false }); v.helpGo = () => { this.setState({ help: false }); try { const w = window.parent && window.parent !== window ? window.parent : window; w.location.hash = '#/' + encodeURIComponent('설정') + '/' + encodeURIComponent('매뉴얼') + (hM ? '/' + hM.split('/').map(encodeURIComponent).join('/') : '');   /* 매뉴얼 = 설정 묶음의 하위 메뉴 */ } catch (e) { /* 이동 못 하면 그대로 */ } }; } v.pgSubD = pg.sub ? "inline-flex" : "none"; v.pgSubL = pg.sub ? pg.sub.label : ""; v.pgSubV = pg.sub ? pg.sub.value : ""; this.mnTitleVals(v);
     this.frAside(v, pg.aside.on, pg.aside.close, pg.aside.label);
     this.frChatFab(v);
+    this.frHeadFold(v);
     this.frChatThread(v);
     this.frRefPub(pg.refs);
     return v;
@@ -1288,6 +1299,19 @@ class Component extends DCLogic {
     v.fabToggle = (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ chatFab: !this.state.chatFab }); if (!this.state.chatFab) this.frChatToBottom(); };
     v.fabClose = (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ chatFab: false }); };
     if (typeof window !== 'undefined' && window.addEventListener && !this._fabEsc) { this._fabEsc = (e) => { if (e.key === 'Escape' && this.state && this.state.chatFab) { e.stopPropagation(); this.setState({ chatFab: false }); } }; window.addEventListener('keydown', this._fabEsc, true); } }   /* Esc = 채팅 판만 닫음(열린 메뉴 겹 — 그 아래 보조창은 그대로) */
+  // ── 머리 접힘(7차, 대표 261214): 본문 스크롤 > 거리-머리접힘이면 제목 줄을 접고, <= 거리-머리펼침이면 펼침(되돌아옴 떨림 막는 두 문턱). 보조창은 같은 행이라 따라감(안쪽 스크롤 위치 그대로).
+  //   표·캘린더 고정 줄(머리 행)은 그대로, 카드·피드의 검색·필터 줄은 data-keep으로 남김(접힘은 제목 줄·단계 줄만 가림). 동작 줄이기는 CSS가 처리(애니메이션 없이 바로).
+  frHeadFold(v) {
+    const HF = { 위줄: 56, 머리: 134, 접힘: 44, 접힘거리: 24, 펼침거리: 8, 시간: 180 };   /* 크기 px는 숫자 그대로(값·부품 규칙) */
+    const on = !!(this.state && this.state.hfold);
+    v.hfOn = on ? '1' : '0'; v.hfTop = HF.위줄; v.hfMin = on ? HF.접힘 : HF.머리; v.hfDur = HF.시간;
+    if (typeof document !== 'undefined' && document.addEventListener && !this._hfScroll) {
+      this._hfScroll = (e) => { const t = e && e.target; if (!t || t === document || !t.closest || !t.closest('[data-pgmain]')) return;   /* 본문 안 스크롤만(보조창 · 머리 · 사이드는 뺌) */
+        const cur = !!(this.state && this.state.hfold), top = t.scrollTop || 0;
+        if (!cur && top > HF.접힘거리 && t.scrollHeight - t.clientHeight > HF.접힘거리 + (HF.머리 - HF.접힘)) this.setState({ hfold: true });   /* 접어서 늘어난 높이만큼 더 스크롤될 때만 접음(안 그러면 접자마자 맨 위로 되돌아가 떨림) */
+        else if (cur && top <= HF.펼침거리) this.setState({ hfold: false }); };
+      document.addEventListener('scroll', this._hfScroll, true);
+      if (window.addEventListener) window.addEventListener('hashchange', () => { if (this.state && this.state.hfold) this.setState({ hfold: false }); }); } }
   // ── 채팅 칸 기록 스레드(기획 '부품 영향' 261214): 기록 탭 댓글(쓰기·답글·멘션·해결)은 여기서 한다. 틀 쪽 경계는 이 둘뿐 — 채팅.열기(room, label) · 채팅.보내기(room, text, att, re)
   //   (window.hadaChat.open / .send로도 나감 — 2-3 chatmod-lib이 부름). 저장 꼴은 피드 댓글과 같음(added[방] · rx · rres). frame-detach로 채팅 칸을 떼면 이 구역째 옮김.
   frChatOpen(room, label) { if (room == null || room === '') return; this.setState({ chatFab: true, chatRoom: String(room), chatLabel: label ? String(label) : '기록 스레드', chatDraft: '', chatRe: null }); this.frChatToBottom(); }
@@ -2992,12 +3016,13 @@ class Component extends DCLogic {
       v.crumbPickA = () => { list(); try { const j = grp ? this.frFirstSub(grp[1], grp[0]) : 0, w = window.parent && window.parent !== window ? window.parent : window; if (grp && grp[1][j]) w.location.hash = '#/' + encodeURIComponent(grp[0]) + '/' + encodeURIComponent(grp[1][j][0]); } catch (e) { /* 이동 못 하면 목록만 */ } }; }
     { const P0 = A0.page; if (P0 && P0.kind && typeof P0.sub === 'function' && window.hadaPage && this._frMenu) { try { const M = this._frMenu, grp = M[this.state.rs], cur = grp && grp[1][this.state.ss], map = {}; (P0.rows ? P0.rows() : (this.SPEC().rows ? this.SPEC().rows() : [])).forEach((x) => { const id = this.rowKey(x); if (id) map[id] = P0.sub(x); }); window.hadaPage.publish(P0.kind, grp ? grp[0] : '', P0.def || (cur ? cur[0] : ''), map, this.state.rs + ',' + this.state.ss); } catch (e) { /* 경로 표를 못 올리면 그 화면 안에서만 */ } } }   /* 경로 단일화(대표 261211): 이 화면이 가진 대상의 "id → 하위 메뉴"를 올려 hadaPage가 경로 하나를 정함 */
     if (S.pg && !pgOn && !c.isNw0 && S.aside === false || (S.pg && S.none)) { if (!this._pgFix) { this._pgFix = 1; setTimeout(() => { this._pgFix = 0; if (this.state.pg && (this.state.none || this.state.aside === false)) this.setState({ pg: false }); }, 0); } }   /* 보조창이 닫혀 있는데 페이지 값이 남아 있으면 끔 — 행을 누르면 먼저 보조창(보조창 → 확대 → 개별 페이지, 대표 261211) */
-    v.asPgDr = pgOn && v.em && v.em.drOn ? '1' : '0'; if (pgOn && typeof document !== 'undefined') setTimeout(() => { const R = document.documentElement, M = window.__pgtlM = window.__pgtlM || {}; const measure = () => { try { const aa = document.querySelector('aside[data-aside]'), bb = aa && aa.querySelector('.aspb'); if (!aa) return; const setv = (k, x) => { if (R.style.getPropertyValue(k) !== x) R.style.setProperty(k, x); }; if (bb) setv('--pgt', Math.round(bb.getBoundingClientRect().top - aa.getBoundingClientRect().top) + 'px'); const tl = aa.querySelector('.astl'); if (tl) { setv('--pgtl', Math.round(tl.getBoundingClientRect().top - aa.getBoundingClientRect().top) + 'px'); setv('--pgth', Math.round(tl.getBoundingClientRect().height) + 'px'); } } catch (e) { /* 위치를 못 재면 기본값 */ } }; measure(); const aa2 = document.querySelector('aside[data-aside]'); if (!M.fonts && document.fonts && document.fonts.ready) { M.fonts = 1; document.fonts.ready.then(measure); } if (typeof ResizeObserver !== 'undefined' && aa2) { const tl2 = aa2.querySelector('.astl'); if (M.ro && (M.el !== tl2 || !M.el || !M.el.isConnected)) { M.ro.disconnect(); M.ro = null; } if (!M.ro && tl2) { M.el = tl2; M.ro = new ResizeObserver(measure); M.ro.observe(tl2); M.ro.observe(aa2); const ph = aa2.querySelector('.asph'); if (ph) M.ro.observe(ph); } } }, 0);   /* 개별 페이지 탭 안 줄 보조창 = 몸통 위쪽 위치부터(머리 · 탭은 전체 폭 그대로) */
+    v.kp = this.kpVals(A, r, tabs, ti, pgOn, isNw, sel0); v.own = this.ownVals(A0, r, !isNw, pgOn); v.asPgDr = pgOn && v.em && v.em.drOn ? '1' : '0'; v.asPgOwn = v.own.on ? '1' : '0'; if (pgOn && typeof document !== 'undefined') setTimeout(() => { const R = document.documentElement, M = window.__pgtlM = window.__pgtlM || {}; const measure = () => { try { const aa = document.querySelector('aside[data-aside]'), bb = aa && aa.querySelector('.aspb'); if (!aa) return; const setv = (k, x) => { if (R.style.getPropertyValue(k) !== x) R.style.setProperty(k, x); }; if (bb) setv('--pgt', Math.round(bb.getBoundingClientRect().top - aa.getBoundingClientRect().top) + 'px'); const tl = aa.querySelector('.astl'); if (tl) { setv('--pgtl', Math.round(tl.getBoundingClientRect().top - aa.getBoundingClientRect().top) + 'px'); setv('--pgth', Math.round(tl.getBoundingClientRect().height) + 'px'); } } catch (e) { /* 위치를 못 재면 기본값 */ } }; measure(); const aa2 = document.querySelector('aside[data-aside]'); if (!M.fonts && document.fonts && document.fonts.ready) { M.fonts = 1; document.fonts.ready.then(measure); } if (typeof ResizeObserver !== 'undefined' && aa2) { const tl2 = aa2.querySelector('.astl'); if (M.ro && (M.el !== tl2 || !M.el || !M.el.isConnected)) { M.ro.disconnect(); M.ro = null; } if (!M.ro && tl2) { M.el = tl2; M.ro = new ResizeObserver(measure); M.ro.observe(tl2); M.ro.observe(aa2); const ph = aa2.querySelector('.asph'); if (ph) M.ro.observe(ph); } } }, 0);   /* 개별 페이지 탭 안 줄 보조창 = 몸통 위쪽 위치부터(머리 · 탭은 전체 폭 그대로) */
     v.pgMain = pgOn ? '1' : '0'; v.asPg = pgOn ? '1' : '0'; v.asPgW = 0;   /* 폭 선언(page.wide)은 폐기 — 개별 페이지는 항상 전체 폭(대표 261213) */
     if (pgOn && typeof document !== 'undefined' && !this._pgEsc) { this._pgEsc = 1; document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented && this.state.pg && this.state.emDr) { e.stopPropagation(); this.setState({ emDr: null }); } }); }   /* 탭 안 줄 보조창 = Esc로 닫기 — 가장 안쪽 겹 하나만(규칙 5-9): 처리하면 전파를 멈춰 window의 표 키(보조창·페이지 닫기)가 같이 돌지 않게 */
-    const AR = isNw ? { main: [], more: [] } : this.actRead(H, pgOn); const ACT = AR.main, MV = pgOn ? AR.more : AR.main.concat(AR.more); this._actMore = MV;   /* 보조창(개별 페이지 아님) 머리의 동작 줄은 끔(대표 261214): 선언된 동작은 그대로 ⋯ 메뉴로 — 개별 페이지는 주 · 보조 단추 그대로 */   /* 머리 동작 단추(개별 페이지 틀2 §4): 명세 head.actions = 선언 목록 → 주 1 + 보조 1 + 더보기(⋯ 메뉴), 선언 읽기 = actRead */
+    const AR = isNw ? { main: [], more: [] } : this.actRead(H, pgOn); const WN = (a) => (a && a.winOpen && !a.go ? Object.assign({}, a, { go: () => this.winOpen(a.winOpen, typeof a.ctx === 'function' ? a.ctx(r) : (a.ctx || {})) }) : a);   /* 동작 선언 { label, winOpen: '창 키', ctx(줄) → 그때 값 } = 공용 창(shared-win-lib winOpen: consult · enroll · makeup · sendCheck)을 엶 — go 대신 쓰는 키(조립 01 ②, 부모 261214) */
+    const ACT = AR.main.map(WN), MV = AR.main.concat(AR.more).map(WN); this._actMore = MV;   /* 보조창(개별 페이지 아님) 머리의 동작 줄은 끔(대표 261214): 선언된 동작은 그대로 ⋯ 메뉴로 — 개별 페이지도 같음(기획 추천확정 261214 '머리 단추 없음') */   /* 머리 동작 단추(개별 페이지 틀2 §4): 명세 head.actions = 선언 목록 → 주 1 + 보조 1 + 더보기(⋯ 메뉴), 선언 읽기 = actRead */
     Object.assign(v, K.form && !isNw ? this.frmVals(K.form, accent) : { frmOn: false, frmTitle: '', frmHeadOn: false, frmHeadL: '', frmHeadV: '', frmWarnOn: false, frmWarn: '', frm: [] });
-    v.ah = { actsOn: pgOn && ACT.length > 0, actsRowOn: false, acts: ACT.map((a) => ({ label: a.label, pick: a.off ? (() => this.flash(a.off)) : (a.go || (() => {})), bg: a.off ? '#F2F1EE' : a.tier === 'primary' ? accent : '#FFFFFF', ink: a.off ? '#9A978F' : a.tier === 'primary' ? '#FFFFFF' : '#2E2D29', bd: a.off ? '1px solid #E3E1DC' : a.tier === 'primary' ? '0' : '1px solid #CFCCC5', tip: a.off || '' })), pgOn, pgBackT: A0.pageBack || ((this.SPEC().noun || '') + ' 목록').trim(), pgBack: () => this.setState({ pg: false }), pgBtnOn: !isNw && !pgOn && !!sel0 && !A0.noPage, pgGo: () => this.setState({ pg: true }), label: A.label || '보조창', title: ceNm != null ? (ceNm || r.name || '') : (r.name || ''),
+    v.ah = { actsOn: false, actsRowOn: false, acts: ACT.map((a) => ({ label: a.label, pick: a.off ? (() => this.flash(a.off)) : (a.go || (() => {})), bg: a.off ? '#F2F1EE' : a.tier === 'primary' ? accent : '#FFFFFF', ink: a.off ? '#9A978F' : a.tier === 'primary' ? '#FFFFFF' : '#2E2D29', bd: a.off ? '1px solid #E3E1DC' : a.tier === 'primary' ? '0' : '1px solid #CFCCC5', tip: a.off || '' })), pgOn, pgBackT: A0.pageBack || ((this.SPEC().noun || '') + ' 목록').trim(), pgBack: () => this.setState({ pg: false }), pgBtnOn: !isNw && !pgOn && !!sel0 && !A0.noPage, pgGo: () => this.setState({ pg: true }), label: A.label || '보조창', title: ceNm != null ? (ceNm || r.name || '') : (r.name || ''),
       tView: !isNw && !(te && te.on), tEdOn: !!(te && te.on), tV: te ? te.v : '', tIn: (te && te.input) || no, tKey: (te && te.key) || no, tGo: (te && te.go) || no, tCur: te ? 'text' : 'default', tTip: te ? '눌러서 이름 수정' : '',
       nwOn: !!nw, nwV: nw ? nw.v || '' : '', nwPh: nw ? nw.ph || this.nwPh() : '', nwIn: (nw && nw.input) || no, nwBlur: (nw && nw.blur) || no, nwKey: (nw && nw.key) || no, nwErr: nw ? nw.err || '0' : '0', nwLine: nw ? nw.line || '1px solid #E3E1DC' : '0',
       errOn: !!(nw && nw.errOn), errT: nw ? nw.errT || '' : '',
@@ -3065,6 +3090,33 @@ class Component extends DCLogic {
   /* 끼워 보기 선언(대표 261213 2-1-31): 명세 aside.embed = { '<탭 이름>': 선언 } — 손글 em 함수 없이 "다른 화면 저장 · 이 사람(반)으로 거른 읽기 목록"을 보조창 탭에 끼움.
      선언 = { src: 'screen:<메뉴 id>' | 'ls:<저장 열쇠>' | 'own:<칸 이름>'(이 줄 자기 목록), add?: { label, go: '엔진 메서드 이름' }, where: { 칸 이름: '$row.칸' | 글 }(모두 같아야 함 · 값이 비면 줄 없음), t, unit, kinds, sort: '칸' | '-칸', max, none, id,
        line: { t, s, b, tone: { 배지글: 옵션 색 이름 } }('{칸}' 자리 채움), detail: ['칸', …], menu: { at, f, tab }('$row.칸' 채움) } → 공용 embedVals가 읽는 꼴(E)로 바꿔 줌. 없는 탭 이름이면 null */
+  /* 정보 탭 요약 숫자 블록(대표 261214 보조창 정보 탭 공통 구조): 선언 aside.kpi = 숫자 선언 목록 또는 (줄) => 목록 | null(상태별로 끄기 — null이면 블록 없음), 넷까지.
+     한 칸 = { t(작은 이름 12), now(큰 숫자 22 — 값 · 함수(줄) · 대시 계산 꼴), u(단위), sub(작은 설명 한 줄 — 글 · 함수(줄)), go }, go = { tab: '탭 이름' }(같은 보조창 탭으로) · { at, f, tab }(다른 메뉴 · 대시 go 꼴). 보조창 = 2×2 · 테두리 없음 · 아래 구분선, ⤢ 개별 페이지 = 테두리 카드 가로 넷.
+     계산 원천 = aside.kpiSrc(줄) → 대시 src 묶음(where 거르기는 dash-lib dashSrcRows가 그대로) — now 가 { src, … } 계산 꼴이면 dashCalc로. 선언 없거나 줄이 새 줄이거나 첫 탭이 아니면 블록 없음 */
+  kpVals(A, r, tabs, ti, pgOn, isNw, sel0) {
+    const off = { on: false, items: [], cols: '1fr 1fr', bd: '0', pad: '0' };
+    if (isNw || !sel0 || !A || !A.kpi || tabs[ti] !== (A.kpiTab || '정보')) return off;
+    let L; try { L = typeof A.kpi === 'function' ? A.kpi(r) : A.kpi; } catch (e) { L = null; } if (!Array.isArray(L) || !L.length) return off;
+    const stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); }, fv = (x) => (typeof x === 'number' ? this.dashFmtN(x) : String(x));
+    const val = (k) => { try { const n = k.now; if (n == null) return '—'; if (typeof n === 'function') { const x = n(r); return x == null || x === '' ? '—' : fv(x); } if (typeof n === 'object') { const D = { src: (A.kpiSrc ? A.kpiSrc(r) : {}) || {} }, x = this.dashCalc(D, n); return x == null ? '—' : fv(x); } return fv(n); } catch (e) { return '—'; } };
+    const items = L.slice(0, 4).map((k) => { const g = k.go || null; return { t: k.t || '', v: val(k), u: k.u || '', sub: (typeof k.sub === 'function' ? (() => { try { return k.sub(r) || ''; } catch (e) { return ''; } })() : k.sub) || ' ', cur: g ? 'pointer' : 'default',
+      pick: (e) => { stop(e); if (!g) return; if (g.tab) { const j = tabs.indexOf(g.tab); if (j >= 0) this.setState({ dtab: j, emDr: null, cs: null }); return; } if (g.at && typeof window !== 'undefined' && window.hadaPage && window.hadaPage.goF) window.hadaPage.goF(g.at, g.f, g.tab); } }; });
+    return { on: true, items, cols: pgOn ? 'repeat(' + items.length + ',1fr)' : '1fr 1fr', bd: pgOn ? '1px solid #CFCCC5' : '0', pad: pgOn ? '8px' : '0' };
+  }
+  /* 개별 페이지의 주인 보조창(대표 261214 · 기획 흐름 01): ⤢ 전체 폭 페이지 오른쪽에 페이지 주인 대상(예 P-상담 → 그 학생 A-학생)의 보조창을 그대로 띄움. 선언 aside.owner = { key(줄) → 주인 줄 id, at?(기본 = 지금 메뉴 자신) }.
+     끼움 iframe(page-route embSrc ?emb=1&open=) 한 개를 ⤢ 때 한 번 만들어 다시 씀 — 줄이 바뀌면 새로 만들지 않고 메시지로 주인 줄만 바꿈. 줄 상세(emDr)가 열려 있는 동안은 가려 둠(✕ 하면 같은 iframe이 다시 보임) */
+  ownVals(A0, r, on, pgOn) {
+    const O = A0 && A0.owner, off = { on: false, src: '', t: '', hide: '0' };
+    if (!on || !O || typeof O.key !== 'function' || !r || typeof window === 'undefined' || !window.hadaPage || !window.hadaPage.embSrc) return off;
+    if (!pgOn && !this._ownReady) { if (!this._ownWait) { this._ownWait = 1; const go = () => { this._ownReady = true; try { this.setState({}); } catch (e) { /* 그대로 */ } }; if (typeof requestIdleCallback === 'function') requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 600); } return off; }   /* ⤢ 전: 보조창이 열린 뒤 브라우저가 쉴 때 주인 iframe을 숨긴 채 미리 만들어 둠(0.5초 안 목표, 부모 261214) — ⤢는 보이기만 */
+    let key = ''; try { key = String(O.key(r) || ''); } catch (e) { key = ''; } if (!key) return off;
+    const M = this._frMenu || [], grp = M[this.state.rs], cur = grp && grp[1][this.state.ss], at = O.at || (grp && cur ? '#/' + encodeURIComponent(grp[0]) + '/' + encodeURIComponent(cur[0]) : '');
+    if (!at) return off;
+    if (!this._own || this._own.at !== at) { const src = window.hadaPage.embSrc(at, [], '', '', key); if (!src) return off; this._own = { at, src }; }   /* 처음 한 번만 주소를 만듦(=iframe 한 개) */
+    if (this._own.key !== key) { this._own.key = key; setTimeout(() => { try { const f = document.querySelector('iframe[data-pgown]'); if (f && f.contentWindow) f.contentWindow.postMessage({ hadaOpen: key }, '*'); } catch (e) { /* 못 보내면 다음 그리기에 */ } }, 0); }
+    if (typeof document !== 'undefined' && !document.querySelector('style[data-pgown-css]')) { const st = document.createElement('style'); st.setAttribute('data-pgown-css', '1'); st.textContent = 'aside[data-pg="1"]:has(iframe[data-pgown]) .aspb{padding-right:408px!important}aside[data-pg="1"][data-pgdr="1"]:has(iframe[data-pgown]) .aspb{padding-right:488px!important}aside[data-pg="1"] iframe[data-pgown]{position:absolute;z-index:2;right:0;top:var(--pgt,130px);width:380px;height:calc(100% - var(--pgt,130px));border-left:1px solid #E3E1DC!important}aside[data-pg="1"] iframe[data-pgown][data-pgown-hide="1"]{visibility:hidden}aside:not([data-pg="1"]) iframe[data-pgown]{display:none!important}'; document.head.appendChild(st); }   /* 틀(Full.dc.html) 밖에서 쓰는 모양 — 폭 380 기본(340~760 폭 규칙은 보조창과 같이 다음 단계) */
+    return { on: true, src: this._own.src, t: '주인 보조창', hide: !pgOn || this.state.emDr ? '1' : '0' };
+  }
   embedDecl(D, r) {
     if (!D || !(D.src || (D.edit && D.edit.field))) return null;
     const get = (x, k) => { if (x == null) return ''; if (x[k] != null) return x[k]; if (x.f && x.f[k] != null) return x.f[k]; let v; try { v = this.attrText ? this.attrText(x, k) : ''; } catch (e) { v = ''; } return v == null ? '' : v; };
@@ -4143,7 +4195,7 @@ class Component extends DCLogic {
   ceCheck(k, a, v, opts) {
     { const R = this.rngCol(a); if (R) return this.rngCheck(R._rg, v); }
     v = String(v == null ? '' : v).trim(); let err = '';
-    { const X = this.auxCheck(k, a, v, opts); if (X) { if (X.err) return X; v = X.v; } }   /* 칸 보조 키(norm · alias · posOnly · rule) = col-aux-lib */
+    { const X = this.auxCheck(k, a, v, opts); if (X) { if (X.err) return X; v = X.v; } else if (v !== '' && this.isNum && this.isNum(a)) { const nc = this.COLS().find((x) => x.name === a) || {}, nu = typeof nc.numUnit === 'string' ? nc.numUnit : '', nt = (nu && v.endsWith(nu) ? v.slice(0, -nu.length) : v).replace(/,/g, '').trim(); if (nt !== '' && !/^-?\d+(\.\d+)?$/.test(nt)) return { v, err: '숫자로 적어 주세요' }; } }   /* 칸 보조 키(norm · alias · posOnly · rule) = col-aux-lib · 숫자 열(type num)은 선언 없어도 숫자 아니면 막음(3-05, 261214) */
     if (k === 'name' && !v) err = '이름은 비울 수 없습니다';
     else if (k === 'bd') { v = this.fmtBd(v); err = (this.bdInfo(v) || {}).err || ''; }
     else if (k === 'sp') { v = this.fmtPh(v); err = this.phErr(v); }
@@ -4424,7 +4476,7 @@ class Component extends DCLogic {
     const CWn = this.cWin(WD, !gl.length && CF.vw.mode === 0 && !chartTab && drag == null), GC = {}; vis.forEach((id, k) => { GC[id] = k + 2; });
     const fx = (id) => { const k = vis.indexOf(id), a = drag == null ? -1 : vis.indexOf(drag); if (a < 0) return { tx: 0, tr: 'none', zi: 0, cbg: 'transparent' }; const b = S.colB == null ? a : S.colB; if (k === a) return { tx: S.colDx || 0, tr: S.colSettle ? 'transform 160ms cubic-bezier(.2,.8,.2,1)' : 'none', zi: 3, cbg: '#F4F6FC' }; let tx = 0; if (b > a && k > a && k <= b) tx = -WD[a]; else if (b < a && k >= b && k < a) tx = WD[a]; return { tx, tr: 'transform 160ms cubic-bezier(.2,.8,.2,1)', zi: 0, cbg: 'transparent' }; };
     const NBM = {}, nbMx = (id) => (NBM[id] !== undefined ? NBM[id] : (NBM[id] = Math.max(0, ...items.filter((x) => x.r).map((x) => this.numVal(x.r, AT[id])))));   /* 숫자 열 막대: 이 탭에 보이는 줄 중 가장 큰 값 */
-    const mkCell = (r, id) => { if (id === -1 && (this.SPEC().nameAv != null ? !!this.SPEC().nameAv : (this.PS ? this.PS().id : this.SPEC().id) === 'staff') && r.name) return { id, ...this.valMake('av', r.name, 20, { edit: !this.dataCan || this.dataCan('avEdit') }) }; if (id !== -1 && this.staffCol(AT[id])) { const A = this.valMake('av', this.attrText(r, AT[id])); if (A.pp.length) return { id, ...A }; } if (id !== -1 && this.clsCol(AT[id])) { const ct = this.attrText(r, AT[id]); if (ct) return { id, ...this.valMake('dot', ct) }; } if (id !== -1) { const pl = this.propLinkCell(r, AT[id], (this.COLS() || []).find((x) => x.name === AT[id])); if (pl) return Object.assign({ id }, pl); }   /* 속성 모듈 연결 표시(날짜 · 학교 — prop-lib) */ if (id === -1) return Object.assign({ id, isN: true, nMetaOn: false, nMeta: '' }, this.propNameTail(r), { name: (this.propNameTail(r).nName) || r.name || this.nwPh(), nInk: r.name ? '#1F1E1B' : '#9A978F' }, this.nameIc(r)); const text = this.attrShow(r, AT[id]); const col = this.COLS()[id] || {}; if (col.type === 'toggle') { const on = !!(col.get && col.get(r)), ro = typeof col.ro === 'function' ? !!col.ro(r) : !!col.ro; return { id, isTg: true, text: col.tgText ? (col.tgText(r, on) || '') : '', tgOn: on ? 'true' : 'false', tgAria: col.name + (on ? ' 켜짐' : ' 꺼짐'), tgBg: on ? 'var(--강조, #2F4FA8)' : '#CFCCC5', tgX: on ? 16 : 0, tgCur: ro ? 'default' : 'pointer', tgOp: ro ? '0.5' : '1', tgDis: ro, tgAd: ro ? 'true' : 'false', tgGo: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (ro || !col.set) return; col.set(r, !on); this.setState({}); } }; }   /* 칸 종류 toggle(대표 261213 직접 그린 곳 교체 1): get(r) 참/거짓 · set(r, 켜짐) · ro(읽기만, 흐리게) · tgText(r, 켜짐) 옆 글 */ if (col.acts) { const L = (col.acts(r) || []); if (L.length) return { id, isAc: true, text, acs: L.map((b) => { const dg = b.tone === 'danger'; return { label: b.t, aria: b.aria || b.t, go: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (b.go) b.go(r); }, line: dg ? this.toneDanger().line : '#CFCCC5', bg: dg ? this.toneDanger().bg : '#FFFFFF', ink: dg ? this.toneDanger().ink : '#2E2D29' }; }) }; }   /* 칸 키 acts(r) = 줄 안 작은 단추 묶음 [{ t, go:(r)=>, aria?, tone?:'danger' }] — 보조창 목록 acts와 같은 꼴(대표 261213 이름 하나). 위험 색 = confirm-lib toneDanger() 한 원본. 옛 배열 꼴 [글, fn, aria, 위험]은 설정이 바꿀 때까지만 읽음 */ if (col.btn) { const B = col.btn(r); if (B) return { id, isK: true, text, kt: B.t, kgo: (e) => { if (e && e.stopPropagation) e.stopPropagation(); B.go(); } }; } if (col.chip && text && col.chip(r, text) !== false) { const g = col.chip(r, text) || ['#EFEEEB', '#6B6962']; return { id, ...this.valMake('chip', text, g) }; }   /* chip이 false면 그 줄은 글자로 */ if (col.type === 'msel') { const M = this.valMake('msel', col.opts ? col.opts(r) : [], col.get ? col.get(r) : []); if (M.chips.length) return { id, ...M }; } if (col.badge && text) return { id, isB: true, text, sink: stC[r.status] || '#6B6962' }; if (col.type === 'img') return { id, isX: true, text: text ? '그림 있음' : '', meta: '' }; const nb = col.type === 'num' && text !== '' ? this.nbMode(CF, col) : ''; if (nb) { const p = nb === 'p', x = p ? Number(r[col.key]) : this.numVal(r, AT[id]), mx = p ? 1 : nbMx(id); return { id, isV: true, text: p ? Math.round((isNaN(x) ? 0 : x) * 100) + '%' : text, vWt: p ? 700 : 500, vInk: p ? '#1F1E1B' : '#6B6962', vW: mx ? Math.max(0, Math.min(100, Math.round((isNaN(x) ? 0 : x) / mx * 100))) : 0, vTr: p ? '#EFEEEB' : 'transparent', vBg: (this.coverOf(r) || [])[1] || this.accRes('var(--강조, #2F4FA8)') }; } return { id, isX: true, text: (this.stuColQ(AT[id]) || col.key === 'stuT') && this.stuSplit ? this.stuSplit(text).name : text, meta: text && (this.stuColQ(AT[id]) || col.key === 'stuT') && !((this.cfgOf().colW || {})[id] && (this.cfgOf().colW || {})[id] < 120) ? this.stuMeta(text) : '' }; };   /* 열 폭을 120 밑으로 줄인 좁은 칸 = 짧은 꼴(이름만, 속성 모듈 propLink 짧게) */   /* 학생 칸 = 이름 뒤 학교 · 학년(대표 261211) */   /* 숫자 열 막대 = 열마다(열 머리 메뉴 막대: 끔 · 숫자 · 퍼센트) — 목록 · 카드와 같은 규칙 */   /* 그림 칸 = '그림 있음' · 색 칩 열 = 명세 열 chip(r) · 상태 배지 열 = badge */
+    const mkCell = (r, id) => { if (id === -1 && (this.SPEC().nameAv != null ? !!this.SPEC().nameAv : (this.PS ? this.PS().id : this.SPEC().id) === 'staff') && r.name) return { id, ...this.valMake('av', r.name, 20, { edit: !this.dataCan || this.dataCan('avEdit') }) }; if (id !== -1 && this.staffCol(AT[id])) { const A = this.valMake('av', this.attrText(r, AT[id])); if (A.pp.length) return { id, ...A }; } if (id !== -1 && this.clsCol(AT[id])) { const ct = this.attrText(r, AT[id]); if (ct) return { id, ...this.valMake('dot', ct) }; } if (id !== -1) { const pl = this.propLinkCell(r, AT[id], (this.COLS() || []).find((x) => x.name === AT[id])); if (pl) return Object.assign({ id }, pl); }   /* 속성 모듈 연결 표시(날짜 · 학교 — prop-lib) */ if (id === -1) return Object.assign({ id, isN: true, nMetaOn: false, nMeta: '' }, this.propNameTail(r), { name: (this.propNameTail(r).nName) || r.name || this.nwPh(), nInk: r.name ? '#1F1E1B' : '#9A978F' }, this.nameIc(r)); const text = this.attrShow(r, AT[id]); const col = this.COLS()[id] || {}; if (col.type === 'toggle') { const on = !!(col.get && col.get(r)), X = this.edXOf ? this.edXOf(r, col.name, null) : null, ro = (typeof col.ro === 'function' ? !!col.ro(r) : !!col.ro) || typeof X === 'string' || !!(this.editNo && this.editNo() && X !== true);   /* 표 권한 edit 불가 · edXOf 이유도 읽기만(2-02 권한, 261214) */ return { id, isTg: true, text: col.tgText ? (col.tgText(r, on) || '') : '', tgOn: on ? 'true' : 'false', tgAria: col.name + (on ? ' 켜짐' : ' 꺼짐'), tgBg: on ? 'var(--강조, #2F4FA8)' : '#CFCCC5', tgX: on ? 16 : 0, tgCur: ro ? 'default' : 'pointer', tgOp: ro ? '0.5' : '1', tgDis: ro, tgAd: ro ? 'true' : 'false', tgGo: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (ro || !col.set) return; col.set(r, !on); this.setState({}); } }; }   /* 칸 종류 toggle(대표 261213 직접 그린 곳 교체 1): get(r) 참/거짓 · set(r, 켜짐) · ro(읽기만, 흐리게) · tgText(r, 켜짐) 옆 글 */ if (col.acts) { const L = (col.acts(r) || []); if (L.length) return { id, isAc: true, text, acs: L.map((b) => { const dg = b.tone === 'danger'; return { label: b.t, aria: b.aria || b.t, go: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (b.go) b.go(r); }, line: dg ? this.toneDanger().line : '#CFCCC5', bg: dg ? this.toneDanger().bg : '#FFFFFF', ink: dg ? this.toneDanger().ink : '#2E2D29' }; }) }; }   /* 칸 키 acts(r) = 줄 안 작은 단추 묶음 [{ t, go:(r)=>, aria?, tone?:'danger' }] — 보조창 목록 acts와 같은 꼴(대표 261213 이름 하나). 위험 색 = confirm-lib toneDanger() 한 원본. 옛 배열 꼴 [글, fn, aria, 위험]은 설정이 바꿀 때까지만 읽음 */ if (col.btn) { const B = col.btn(r); if (B) return { id, isK: true, text, kt: B.t, kgo: (e) => { if (e && e.stopPropagation) e.stopPropagation(); B.go(); } }; } if (col.chip && text && col.chip(r, text) !== false) { const g = col.chip(r, text) || ['#EFEEEB', '#6B6962']; return { id, ...this.valMake('chip', text, g) }; }   /* chip이 false면 그 줄은 글자로 */ if (col.type === 'msel') { const M = this.valMake('msel', col.opts ? col.opts(r) : [], col.get ? col.get(r) : []); if (M.chips.length) return { id, ...M }; } if (col.badge && text) return { id, isB: true, text, sink: stC[r.status] || '#6B6962' }; if (col.type === 'img') return { id, isX: true, text: text ? '그림 있음' : '', meta: '' }; const nb = col.type === 'num' && text !== '' ? this.nbMode(CF, col) : ''; if (nb) { const p = nb === 'p', x = p ? Number(r[col.key]) : this.numVal(r, AT[id]), mx = p ? 1 : nbMx(id); return { id, isV: true, text: p ? Math.round((isNaN(x) ? 0 : x) * 100) + '%' : text, vWt: p ? 700 : 500, vInk: p ? '#1F1E1B' : '#6B6962', vW: mx ? Math.max(0, Math.min(100, Math.round((isNaN(x) ? 0 : x) / mx * 100))) : 0, vTr: p ? '#EFEEEB' : 'transparent', vBg: (this.coverOf(r) || [])[1] || this.accRes('var(--강조, #2F4FA8)') }; } return { id, isX: true, text: (this.stuColQ(AT[id]) || col.key === 'stuT') && this.stuSplit ? this.stuSplit(text).name : text, meta: text && (this.stuColQ(AT[id]) || col.key === 'stuT') && !((this.cfgOf().colW || {})[id] && (this.cfgOf().colW || {})[id] < 120) ? this.stuMeta(text) : '' }; };   /* 열 폭을 120 밑으로 줄인 좁은 칸 = 짧은 꼴(이름만, 속성 모듈 propLink 짧게) */   /* 학생 칸 = 이름 뒤 학교 · 학년(대표 261211) */   /* 숫자 열 막대 = 열마다(열 머리 메뉴 막대: 끔 · 숫자 · 퍼센트) — 목록 · 카드와 같은 규칙 */   /* 그림 칸 = '그림 있음' · 색 칩 열 = 명세 열 chip(r) · 상태 배지 열 = badge */
     const RCm = (() => { const c = S.cs; if (!c || typeof c !== 'object' || CF.vw.mode !== 0) return null; const C0 = vis.map((id) => (id === -1 ? this.SPEC().tn : AT[id])), o = this.csRectOf(c, items.map((it) => it.r), C0); if (!o) return null; o.ri = new Map(items.map((it, i) => [this.sk(it.r), i])); o.ci = new Map(vis.map((id, i) => [id, i])); return o; })();
     const crOf = (r, id) => { const E = { cr: '', cf: '' }; if (!RCm) return E; const ri = RCm.ri.get(this.sk(r)), ci = RCm.ci.get(id); if (ri == null || ci == null || ri < RCm.r0 || ri > RCm.r1 || ci < RCm.c0 || ci > RCm.c1) return E; return { cr: RCm.single ? '' : 'x' + (ri === RCm.r0 ? 't' : '') + (ri === RCm.r1 ? 'b' : '') + (ci === RCm.c0 ? 'l' : '') + (ci === RCm.c1 ? 'r' : ''), cf: ri === RCm.r1 && ci === RCm.c1 && !r.draft && this.cellKey(r, id === -1 ? this.SPEC().tn : AT[id]) && (!RCm.single || this.csOn(r, id === -1 ? this.SPEC().tn : AT[id])) ? '1' : '' }; };   /* 한 칸일 때 손잡이 = 칸 상자(data-cs)가 그려지는 칸에만 — 상자 없이 손잡이만 남지 않게(대표 261210) */   /* 손잡이는 수정할 수 있는 열의 끝 칸에만 — 못 고치는 열은 네모 테두리만 */
     const mkCell0 = mkCell; let curIt = null, curFirst = null, curSpan = null, curBg = '#FFFFFF', curK = 0; const act = (!S.none && this.rows()[S.row]) ? this.sk(this.rows()[S.row]) : null;   /* 보조창 줄 = rows()[S.row](보조창 · edPut과 같은 기준) */ this._actName = act; const isSel = (nm) => !!(S.sel || {})[nm]; const mkCellX = (r, id) => { const L = CF.gr.indexOf(id); const gi = curIt; const expd = L >= 0 && gi && gi.gs && onGs[L] && onGs[L].has(gi.gs[L]), isAct = act === this.sk(r) || !!(S.sel || {})[this.sk(r)]; const ms = L < 0 ? '' : (expd ? (isAct ? 'color:#2E2D29;font-weight:600;' : 'opacity:.45;font-weight:400;') : ((curFirst && curFirst[L]) ? 'color:var(--gfc,#2E2D29);font-weight:600;' : 'color:var(--gtc,transparent);font-weight:600;')), ty = '0px', ml = 'display:none'; const o = Object.assign(mkCell0(r, id), fx(id), crOf(r, id), { ms, ml, ty, pick: (e) => this.cellPick(e, r, id === -1 ? this.SPEC().tn : AT[id]), cs: this.csOn(r, id === -1 ? this.SPEC().tn : AT[id]) ? '1' : '', gk: (L >= 0 && gi && gi.gs) ? L + ':' + gi.gs[L] : '', gf: (L >= 0 && curFirst && curFirst[L]) ? '1' : '', gh: (L >= 0 && !expd && curFirst && !curFirst[L]) ? '1' : '', gx: expd ? '1' : '', gl: (L >= 0 && gi && gi.last && gi.last[L]) ? '1' : '' }); return this.lnkCell(o, r, id === -1 ? this.SPEC().tn : AT[id]); };
@@ -5553,13 +5605,13 @@ class Component extends DCLogic {
         sl = cls ? (o.slots ? o.slots(cls) : []) : [], allK = sl.map((x) => x.k), pickK = v.slots === undefined ? allK : String(v.slots).split(',').filter((k) => allK.includes(k)), sel = sl.filter((x) => pickK.includes(x.k)),
         lab = (x) => (x.day || '') + ' ' + hm(x.s) + '–' + hm(x.e) + (x.room ? ' · ' + x.room : ''), busy = cls ? (o.mine || []).find((b) => b.k === cls) : null, clash = [];
       (o.mine || []).filter((b) => b.k !== cls).forEach((b) => (b.slots || []).forEach((y) => sel.forEach((x) => { if (y.day === x.day && hm(x.s) < hm(y.e) && hm(y.s) < hm(x.e)) clash.push(x.day + ' ' + hm(x.s) + '–' + hm(x.e) + ' · 지금 다니는 ' + b.name + ' ' + hm(y.s) + '–' + hm(y.e) + '와 겹침'); })));
-      const lines = [this.winLine(cls ? (full ? '정원이 찼습니다(' + cp.n + '/' + cp.cap + '명) — 대기로 저장, 자리가 나면 수강 시작' : '정원 ' + cp.n + ' → ' + (cp.n + 1) + (cp.cap ? ' / ' + cp.cap + '명' : '명')) : '클래스를 고르면 정원이 보입니다', full ? 'bad' : 'make')]
+      const lines = [this.winLine(cls ? (full ? '정원이 찼습니다(' + cp.n + '/' + cp.cap + '명) — 예정으로 저장, 자리가 나면 수강 시작' : '정원 ' + cp.n + ' → ' + (cp.n + 1) + (cp.cap ? ' / ' + cp.cap + '명' : '명')) : '클래스를 고르면 정원이 보입니다', full ? 'bad' : 'make')]
         .concat(sel.length ? sel.map((x) => this.winLine(lab(x), 'ref', '이 클래스 시간표')) : (cls ? [this.winLine('이 클래스에는 아직 시간표가 없습니다', 'warn')] : [])).concat(clash.map((t) => this.winLine(t, 'bad')))
-        .concat([this.winLine(full ? '수강 시작일 비움 · 대기' : up(day || o.today) + '부터 수강 중', 'ref')]);
-      return { title: '수강등록 · ' + o.nm, okT: full ? '대기로 저장' : '등록',
+        .concat([this.winLine(full ? '수강 시작일 비움 · 예정' : up(day || o.today) + '부터 수강 중', 'ref')]);
+      return { title: '수강등록 · ' + o.nm, okT: full ? '예정으로 저장' : '등록',
         okOff: o.can === false ? '새 수강은 원장 · 실장만 등록합니다' : !cls ? '클래스를 골라 주세요' : busy ? o.nm + '은(는) 이미 ' + nmOf(cls) + '을(를) 수강 중입니다' : sl.length > 1 && !sel.length ? '수강 시간을 하나 이상 골라 주세요' : !full && !day ? '수강 시작일을 정해 주세요' : '',
         fields: [{ id: 'cls', label: '클래스', kind: 'sel', v: cls, opts: CL.map((c) => ({ v: c.k, t: c.t })) }, { id: 'day', label: '수강 시작일', kind: 'date', pair: 'pair-start → 수강 종료일', src: 'input', v: day }].concat(sl.length > 1 ? [{ id: 'slots', label: '수강 시간(기본 전체)', kind: 'multi', v: pickK.join(','), opts: sl.map((x) => ({ v: x.k, t: lab(x) })) }] : []),
-        lnT: '이 일이 일으키는 것', lines, warn: clash.length ? '시간이 겹치는 수업이 있습니다 — 그래도 등록할 수 있습니다' : '', resultT: o.nm + ' · ' + (full ? '대기로 저장했습니다' : '수강등록했습니다'),
+        lnT: '이 일이 일으키는 것', lines, warn: clash.length ? '시간이 겹치는 수업이 있습니다 — 그래도 등록할 수 있습니다' : '', resultT: o.nm + ' · ' + (full ? '예정으로 저장했습니다' : '수강등록했습니다'),
         ok: () => { const z = o.save ? o.save({ cls, day: full ? '' : day, full, sel: sel.map((x) => x.k), all: !(sl.length > 1 && sel.length < sl.length) }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
   }
   // 보강 잡기 — 기존 보강 수업 고르기 또는 새 보강 수업(날짜 · 시작 · 끝 · 강의실). o = { need:{ n(학생), cls, when(결석 날) }|null(없으면 '이미 배정됐거나 없는 줄'), today, tomorrow('YYYY-MM-DD'), can,
@@ -6280,9 +6332,18 @@ class Component extends DCLogic {
     });
   }
   // 휴지통으로(261208 대표): t = 서버 표, ids = 줄 id. 화면에서 먼저 빼고 서버는 뒤에서 — 거절되면 다시 읽어 되돌리고 그 문구. 되살리기 · 영구 삭제는 설정 > 휴지통
+  // 서버 문서 5-8 · 5-18: 부모를 휴지통에 넣으면 아래 줄도 같은 묶음으로 같이 들어감(서버가 함) · 학습 줄이 같이 들어가면 확인 없이는 안 바뀌고 { ok:false, need_confirm:true, why, rows:[{t,label,n}] } → 개수를 보여 주는 확인 창 뒤 confirm:true로 다시.
+  // 학생 · 보호자 · 교재(공유 뿌리)의 학원 전체 휴지통은 관리자만 — 서버 why(학원 전체 삭제는 관리자만 …)를 그대로 알림. 영구 삭제(purge)는 여기서 안 함(대표 몫)
   srvTrash(t, ids, okMsg) {
-    const S = new Set(ids); this.setState({ srvRows: (this.state.srvRows || []).filter((x) => !S.has(x.row)) });
-    return this.srvSeq([() => this.srvCall({ op: 'trash', items: ids.map((id) => ({ t, id })) })], okMsg);
+    const S = new Set(ids), items = ids.map((id) => ({ t, id })); this.setState({ srvRows: (this.state.srvRows || []).filter((x) => !S.has(x.row)) });
+    return this.srvSeq([() => this.srvCall({ op: 'trash', items }).then((r) => {
+      if (r && r.need_confirm && this.openConfirm) { this.srvTrashAsk(items, r, okMsg); return { ok: false, why: r.why || '확인이 필요합니다' }; }
+      return r; })], okMsg);
+  }
+  srvTrashAsk(items, r, okMsg) {
+    const R = r.rows || [], tot = R.reduce((a, x) => a + (Number(x.n) || 0), 0);
+    this.openConfirm(() => ({ title: '같이 휴지통으로 가는 학습 줄이 있습니다', lnT: '이 일이 일으키는 것', lines: R.map((x) => ({ t: (x.label || x.t) + ' ' + (x.n != null ? x.n + '개' : '') })).concat([{ t: r.why || '학습 줄이 같은 묶음으로 휴지통에 들어갑니다(복원하면 같이 돌아옴)' }]), okT: '휴지통으로', resultT: '휴지통으로 옮겼습니다' + (tot ? ' · 학습 줄 ' + tot + '개 포함' : ''),
+      ok: () => { this.srvSeq([() => this.srvCall({ op: 'trash', items, confirm: true })], okMsg); return { ok: 1, fail: [] }; } }));
   }
   srvRows0() { if (this.state.srvRows === undefined && !this._srvL) this.srvLoad(); this.srvWatchOn(); return this.state.srvRows || []; }
   // 실시간(읽기): 입구가 받은 바뀜 알림(parent 'hada-srv-change' · 값 없음)이 이 화면 표(srvWatch 정규식)면 목록을 다시 읽음. 내 저장이 진행 중이면 건너뜀(저장 끝에 읽음). 한 번만 달고, 바쁘면 0.4초 모아서
@@ -6364,7 +6425,15 @@ class Component extends DCLogic {
   static srvCommon() {
     return {
       brName(o, i) { const b = this.srvBrs()[i]; return b ? b.name : undefined; },
-      libAct(o, act, names) { if (act === 'dup' || act === 'del') { this.setState({ mm: null }); this.notice('서버에 연결된 화면에서는 아직 복제 · 삭제를 하지 않습니다'); return; } return o.call(this, act, names); },
+      // 삭제 = 서버 trash(화면이 srvTrashRows(names) → { t, ids }를 주면) · 복제 = 화면이 srvDupRows(names)로 기존 create · edit만으로 할 수 있을 때만. 서버에 없는 줄(막 만든 임시 줄)이면 예시 길 그대로
+      libAct(o, act, names) {
+        if (act === 'del') { const sp = this.srvTrashRows ? this.srvTrashRows(names) : null;
+          if (!sp) { this.setState({ mm: null }); this.notice('이 화면은 아직 서버에서 휴지통으로 옮기지 않습니다 · 인자 확인 필요'); return; }
+          if (!sp.ids.length) return o.call(this, act, names);
+          const sel = Object.assign({}, this.state.sel || {}); names.forEach((nm) => { delete sel[nm]; });
+          this.setState({ mm: null, sel, row: -1, none: true, aside: false }); this.srvTrash(sp.t, sp.ids, (names.length === 1 ? "'" + names[0] + "'" : names.length + '개') + ' · 휴지통으로 이동했습니다'); return; }
+        if (act === 'dup') { this.setState({ mm: null }); if (this.srvDupRows && this.srvDupRows(names)) return; this.notice('이 화면은 아직 서버에서 복제하지 않습니다 · 인자 확인 필요'); return; }
+        return o.call(this, act, names); },
       renderVals(o) { return this.srvEmpty(o.call(this)); },
     };
   }
@@ -6481,8 +6550,8 @@ class Component extends DCLogic {
       { name: '과목', type: 'sel', get: (r) => r.subj, key: 'subj', ph: '과목 고르기', opts: () => this.clSubL(), chip: (r) => this.clSubChip(r.subj) },   /* 사용자는 과목만 고름(대표 261213) — 영역(영역)·구분은 옵션에서 과목을 따라 자동으로 읽음 */
       { name: '영역', type: 'text', ro: true, get: (r) => this.clCat(r.subj), ph: '과목의 영역' },
       { name: '학년', type: 'msel', opts: () => this.clGradeL().map((n) => ({ id: n, name: n })), get: (r) => this.clGradeA(r.grade), key: 'grade', ph: '학년 고르기(여러 개 가능)' },   /* 서버 학년ids(학년 표 id 목록, 판 67) — 여러 개 고름, 학년 옵션(학교 › 학년) 사용 중인 값만 */
-      { name: '담당 강사', type: 'sel', get: (r) => r.tch },   /* 서버 계산 칸(판 67: 담당 · 담당id) — 손으로 못 고침(읽기). 시제품은 저장된 담당을 보여 줄 뿐 */
-      { name: '교재', hide: true, type: 'msel', opts: () => this.clBookL().map((n) => ({ id: n, name: n, inUse: true })), get: (r) => this.cbBooks(r.name), key: 'bk', ph: '예: 예시 중등수학 2-2' },   /* 반 교재 = 라이브러리 교재를 여러 개 고름(공용 저장 hada-v3-cb · 서버 class_books). 고르면 그 반 수강생마다 진도가 '다음'으로 생김(진도 화면) */
+      Object.assign({ name: '담당 강사', type: 'sel', get: (r) => r.tch }, this.srvOn() ? { type: 'msel', key: 'tch', ph: '담당 고르기(여러 명 가능)', opts: () => (this._srvStf || []).map((x) => ({ id: x.v, name: x.t, inUse: true })), get: (r) => this.clSrvTchIds(r) } : {}),   /* 서버 계산 칸(판 67: 담당 · 담당id)이지만 정보 칸에서 고르면 서버 assign · unassign(4-2)으로 감 — 서버 모드만(예시는 시간표 줄에서 계산) */
+      { name: '교재', hide: true, type: 'msel', opts: () => (this.srvOn() ? (this._srvLib || []).map((x) => ({ id: x.v, name: x.t, inUse: true })) : this.clBookL().map((n) => ({ id: n, name: n, inUse: true }))), get: (r) => (this.srvOn() && this.clSrvId(r) ? this.clSrvBkIds(r) : this.cbBooks(r.name)), key: 'bk', ph: '예: 예시 중등수학 2-2' },   /* 반 교재 = 라이브러리 교재를 여러 개 고름(공용 저장 hada-v3-cb · 서버 class_books). 고르면 그 반 수강생마다 진도가 '다음'으로 생김(진도 화면) */
       { name: '색', type: 'sel', get: (r) => r.colorN || '', key: 'colorN', ph: '비우면 자동', opts: () => this.OPTPAL().map((p) => p[4]), chip: (r) => (r.colorN ? this.optClr(r.colorN) || false : false) },
       { name: '시간표', type: 'text', get: (r) => r.ttT, act: (r) => { this.asideTab(r, /^\+/.test(String(r.ttT || '')) ? 1 : 0); } },   /* 빈 값 '+ 시간표 입력'을 두 번 누르면 보조창이 시간표 탭(1)으로, 값이 있으면 정보 탭(0) — 직원 근무 시간 칸과 같은 방식(대표 261213). 값은 보조창 격자에서만 */
       { name: '시즌', type: 'sel', get: (r) => r.sea || '상시', key: 'seaN', ph: '상시', opts: () => ['상시'].concat(this.clSeaL().map((x) => x.name)), chip: (r, x) => this.clSeaChip(x != null && x !== '' ? x : (r && r.sea) || '상시') },   /* 시즌 연결 칸(시즌 표 줄 하나 고르기) — 비우면 상시 · 고르면 개강일 · 종강일이 시즌 기간 안에서만(대표 261212) */
@@ -6571,7 +6640,7 @@ class Component extends DCLogic {
   }
   // 라이브러리 교재 이름 목록(보관 제외) — 반 교재 칸이 고름
   clBookL() { try { return this.calLxRows('lib').filter((b) => b.status !== '보관').map((b) => String(b.name)).filter((x, i, a) => x && a.indexOf(x) === i); } catch (e) { return []; } }
-  clEdBuild(r) { const ed = { key: this.rowKey(r), name: r.name || '', br: r.br || '', bk: this.cbBooks(r.name), subj: r.subj || '', grade: r.grade || '', tch: r.tch || '', seaN: r.sea || '', cap: r.cap == null ? '' : String(r.cap), fee: r.fee == null ? '' : String(r.fee), sd: r.sd || '', edd: r.edd || '' }; ed.orig = JSON.stringify(ed); return ed; }
+  clEdBuild(r) { const sv = this.srvOn() && this.clSrvId(r), ed = { key: this.rowKey(r), name: r.name || '', br: r.br || '', bk: sv ? this.clSrvBkIds(r) : this.cbBooks(r.name), subj: r.subj || '', grade: r.grade || '', tch: sv ? this.clSrvTchIds(r) : r.tch || '', seaN: r.sea || '', cap: r.cap == null ? '' : String(r.cap), fee: r.fee == null ? '' : String(r.fee), sd: r.sd || '', edd: r.edd || '' }; ed.orig = JSON.stringify(ed); return ed; }
   clEdCommit() { const S = this.state, e = S.ed; if (!e) return; if (!this.edDirty()) { this.setState({ ed: null }); return; }
     const before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), nu = (x) => { const d = String(x || '').replace(/[^0-9]/g, ''); return d === '' ? '' : Number(d); };
     { const old = ((this.clData().find((x) => this.rowKey(x) === e.key)) || {}).name, nm = String(e.name).trim(), L = this.clBookL(), B = (Array.isArray(e.bk) ? e.bk : String(e.bk || '').split(/\s*,\s*/)).map((x) => String(x).trim()).filter(Boolean).filter((x) => L.indexOf(x) >= 0 || this.cbBooks(old || nm).indexOf(x) >= 0);   /* 목록에 없는 이름은 버림(이미 정한 것은 유지) */
@@ -6606,7 +6675,7 @@ class Component extends DCLogic {
     if (N.length) return N.slice();
     const have = []; (this.plData ? this.plData() : []).forEach((r) => { const t = r.tch; if (t && !have.includes(t)) have.push(t); });
     return have; }
-  // 보조창 단추 '학생 넣기'(= 수강등록 중형 창, 대표 J8 261212) — 학생 · 수강 시작일 · 수강 시간을 고르면 그 클래스의 시간표 · 정원 · 학생이 이미 듣는 수업과의 겹침이 같은 창에 미리 보임(막지 않음). 정원이 차면 대기(수강 시작일 비움)로 저장. 저장 = 수강등록 저장소 hada-v3-enr에 한 줄
+  // 보조창 단추 '학생 넣기'(= 수강등록 중형 창, 대표 J8 261212) — 학생 · 수강 시작일 · 수강 시간을 고르면 그 클래스의 시간표 · 정원 · 학생이 이미 듣는 수업과의 겹침이 같은 창에 미리 보임(막지 않음). 정원이 차면 예정(수강 시작일 비움)로 저장. 저장 = 수강등록 저장소 hada-v3-enr에 한 줄
   clCanEnr() { let ro = '원장'; try { ro = window.hadaRole ? window.hadaRole.role() : ((localStorage.getItem('hada-v3-role') || '').trim() || '원장'); } catch (e) { ro = '원장'; } return ['원장', '실장', '관리자'].indexOf(ro) >= 0; }   /* 새 수강 줄 = 원장·실장만(서버 답 #46) */
   clBtns(r) {
     if (r.status === '종강') return [];
@@ -6623,20 +6692,20 @@ class Component extends DCLogic {
         lab = (x) => (x.day || '') + ' ' + hm(x.s) + '–' + hm(x.e) + (x.room ? ' · ' + x.room : '');
       const clash = []; if (stu && r) this.clEnr().filter((e) => e.stu === stu && this.enrState(e.s, e.e, e.pz) !== this.ENR().end && e.cls !== this.rowKey(r)).forEach((e) => {
         this.clTtLines(e.cls).forEach((y) => { sel.forEach((x) => { if (y.day === x.day && hm(x.s) < hm(y.e) && hm(y.s) < hm(x.e)) { clash.push(x.day + ' ' + hm(x.s) + '–' + hm(x.e) + ' · 지금 다니는 ' + this.clsNm(e.cls) + ' ' + hm(y.s) + '–' + hm(y.e) + '와 겹침'); } }); }); });
-      const L1 = [{ t: r ? (full ? '정원이 찼습니다(' + r.n + '/' + r.cap + '명) — 대기로 저장, 자리가 나면 수강 시작' : '정원 ' + r.n + ' → ' + (r.n + 1) + (r.cap ? ' / ' + r.cap + '명' : '명')) : '클래스를 골라 주세요', dot: full ? this.STONE().끝[5] : '#8DABE8' }]
+      const L1 = [{ t: r ? (full ? '정원이 찼습니다(' + r.n + '/' + r.cap + '명) — 예정으로 저장, 자리가 나면 수강 시작' : '정원 ' + r.n + ' → ' + (r.n + 1) + (r.cap ? ' / ' + r.cap + '명' : '명')) : '클래스를 골라 주세요', dot: full ? this.STONE().끝[5] : '#8DABE8' }]
         .concat(sel.length ? sel.map((x) => ({ t: lab(x), s: '이 클래스 시간표', dot: '#8DABE8' })) : (r ? [{ t: '이 클래스에는 아직 시간표가 없습니다', dot: this.STONE().새로움[5] }] : []))
         .concat(clash.map((t) => ({ t, dot: this.STONE().끝[5] })))
-        .concat([{ t: (full ? '수강 시작일 비움 · 대기' : (day || T).replace(/-/g, '.') + '부터 수강 중') }, { t: '출결 명단에 ' + (full ? '자리가 나면 ' : '') + '들어갑니다' }]);
+        .concat([{ t: (full ? '수강 시작일 비움 · 예정' : (day || T).replace(/-/g, '.') + '부터 수강 중') }, { t: '출결 명단에 ' + (full ? '자리가 나면 ' : '') + '들어갑니다' }]);
       const fields = [].concat(o.stu ? [] : [{ id: 'stu', label: '학생', kind: 'sel', v: stu, opts: o.stuOpts || [] }], o.row ? [] : [{ id: 'cls', label: '클래스', kind: 'sel', v: r ? this.rowKey(r) : '', opts: o.clsOpts || [] }],
         [{ id: 'day', label: '수강 시작일', kind: 'date', v: day }], tt.length > 1 ? [{ id: 'slots', label: '수강 시간(기본 전체)', kind: 'multi', v: pickK.join(','), opts: tt.map((x) => ({ v: x.k, t: lab(x) })) }] : []);
-      return { title: (o.title || '수강등록') + ' · ' + (o.stu || (r ? r.name : '')), okT: full ? '대기로 저장' : '등록', okOff: !stu ? '학생을 골라 주세요' : !r ? '클래스를 골라 주세요' : (tt.length > 1 && !sel.length ? '수강 시간을 하나 이상 골라 주세요' : (!full && !day ? '수강 시작일을 골라 주세요' : '')),
+      return { title: (o.title || '수강등록') + ' · ' + (o.stu || (r ? r.name : '')), okT: full ? '예정으로 저장' : '등록', okOff: !stu ? '학생을 골라 주세요' : !r ? '클래스를 골라 주세요' : (tt.length > 1 && !sel.length ? '수강 시간을 하나 이상 골라 주세요' : (!full && !day ? '수강 시작일을 골라 주세요' : '')),
         fields, lnT: '이 일이 일으키는 것', lines: L1, warn: clash.length ? '시간이 겹치는 수업이 있습니다 — 그래도 등록할 수 있습니다' : '',
         ok: (w) => this.clAddEnr(r, stu, full ? '' : (w.day === undefined ? day : w.day), tt.length > 1 && sel.length < tt.length ? sel.map((x) => ({ timetable_id: x.k, valid_from: full ? '' : (w.day === undefined ? day : w.day), valid_to: '' })) : []) }; }; }
   clAddEnr(r, stu, day, slots) {
     let S = {}; try { S = JSON.parse(localStorage.getItem('hada-v3-enr') || '{}') || {}; } catch (e) { S = {}; }
     const LX = S.lx || {}, bx = (LX.bx || []).slice(); bx.push({ name: stu + ' · ' + r.name + ' · ' + Math.random().toString(36).slice(2, 6), f: { '학생': stu, '클래스': this.rowKey(r), '수강 시작일': day || '', '퇴원일': '', enrollment_slots: slots || [] } });
     try { localStorage.setItem('hada-v3-enr', JSON.stringify({ lx: Object.assign({}, LX, { bx }) })); } catch (e) { return { ok: 0, fail: ['저장하지 못했습니다'] }; }
-    this.setState({ enrRev: (this.state.enrRev || 0) + 1 }); this.flash(stu + ' · ' + (day ? '수강등록했습니다' : '대기로 저장했습니다')); return { ok: 1, fail: [] }; }
+    this.setState({ enrRev: (this.state.enrRev || 0) + 1 }); this.flash(stu + ' · ' + (day ? '수강등록했습니다' : '예정으로 저장했습니다')); return { ok: 1, fail: [] }; }
   // 보조창 '수강학생' = 이 클래스를 지금 다니는 학생(수강 중) — 공용 학생 목록 부품(stuListEm)에 이름만 넘김. 등록 줄 자체는 클래스 › 수강학생
   // 보조창 '시간표' 탭 = 이 클래스의 시간표 줄(요일 · 시작 · 끝 · 강의실)을 바로 더하고 지우고 고침(공용 반복 행 편집 em.edit) — 저장은 공용 시간표 hada-v3-tt(수업 > 시간표와 같은 줄). 끝난 줄은 그대로 둠
   clRooms() { try { const L = JSON.parse(localStorage.getItem('hada-v3-room') || '[]'); return (Array.isArray(L) ? L : []).filter((x) => x.on !== false).map((x) => x.name); } catch (e) { return []; } }
@@ -6710,16 +6779,33 @@ class Component extends DCLogic {
     this._srvCS = M; this._srvCC = CC; return rows;
   }
   // ── 서버 쓰기 길(대표 261213 "다 추천대로"): op마다 어댑터 하나 — srvCall은 이 안에서만. 인자 · 답 꼴은 서버 문서(docs/화면-창구-연결.md)가 오면 이 몸통만 고침 ──
-  // 열린 것 = 만들기 · 고치기(칸 edit) · 종강하기. 막은 것 = 휴지통 · 복제(libAct)
-  clSrvPerm() { const why = '서버에 연결된 화면에서는 아직 휴지통 · 복제를 하지 않습니다'; return { trash: { v: '불가', why }, trashKind: 'none' }; }
+  // 열린 것 = 만들기 · 고치기(칸 edit) · 종강하기 · 휴지통(trash — 아래 등록 · 시간표는 서버가 같은 묶음으로 같이 넣음, 5-8) · 복제(create + 칸 edit + 담당 · 교재). 막은 것 = 영구 삭제(대표 몫)
+  clSrvPerm() { return {}; }
+  srvTrashRows(names) { const ids = (names || []).map((nm) => this.clData().find((x) => x.name === nm && String(this.rowKey(x)).indexOf('srv:') === 0)).filter(Boolean).map((x) => this.clSrvId(x)); return { t: 'classes', ids }; }
+  // 복제 = 같은 관에 '이름 사본' 클래스를 create op로 만들고(5-19) 정원 · 수강료 · 교습과목은 칸 edit, 담당 · 교재는 assign · class_books create로 옮김. 시간표 · 등록 · 개강 · 종강은 복사하지 않음(서버 계산 칸 · 사본에 사람이 없음). 학년 · 시즌 · 관 칸은 인자 확인 필요
+  srvDupRows(names) {
+    const D = this.clData(), R = (names || []).map((nm) => D.find((x) => x.name === nm && String(this.rowKey(x)).indexOf('srv:') === 0)).filter(Boolean); if (!R.length) return false;
+    if (this._srvBusy) { this.notice('저장하는 중입니다 · 잠시만 기다려 주세요'); return true; }
+    const used = D.map((x) => x.name), one = (r) => { let k = 1, nn = r.name + ' 사본'; while (used.indexOf(nn) >= 0) { k++; nn = r.name + ' 사본 ' + k; } used.push(nn); return nn; };
+    const go = (i, made) => { if (i >= R.length) { this._srvBusy = 0; this.notice(made.length === 1 ? made[0] + ' 클래스를 복제했습니다' : made.length + '개 클래스를 복제했습니다'); return; }
+      const r = R[i], nm = one(r), e = this.clEdBuild(r), br = this.srvBrs().find((x) => x.name === r.br) || this.srvBrDef(); e.name = nm;
+      if (!br) { this._srvBusy = 0; this.notice('볼 수 있는 관이 없어 복제하지 못했습니다'); return; }
+      this.clSrvCreate({ name: nm, brId: br.id }).then((res) => {
+        if (!res.ok) { this._srvBusy = 0; this.notice('복제하지 못했습니다 · ' + this.srvSay(res.why)); return; }
+        const id = ((res.made || []).find((m) => m.t === 'classes') || (res.made || [])[0] || {}).id;
+        this.srvLoad().then(() => { const x = (this.state.srvRows || []).find((q) => q.row === id), J = x ? this.clSrvJobs(x.cells, e, { name: nm }).filter((j) => ['정원', '수강료', '교습과목'].indexOf(j.col) >= 0) : [], F = x ? this.clSrvFieldSteps(String(id), e, { tch: [], bk: [] }, []) : [];
+          if (J.length || F.length) this.srvEdits(J, nm + ' 클래스를 복제했습니다', F, () => go(i + 1, made.concat([nm]))); else go(i + 1, made.concat([nm])); }); }); };
+    this._srvBusy = 1; this.notice('복제하는 중…'); go(0, []); return true;
+  }
   // op create · 표 classes. 인자 확인 필요(docs/화면-창구-연결.md): 칸 이름(name · branch_id만 확실, 정원 · 수강료 · 개강일 · 종강일 · 교습과목 · 학년은 만든 뒤 칸 edit으로)
   clSrvCreate(v) { return this.srvCall({ op: 'create', items: [{ t: 'classes', values: { name: v.name, branch_id: v.brId } }] }); }
   // op assign · 표 class_staff(담당 강사 잇기) — 서버 판 70 꼴: { op, class, staff, role: '강사' | '조교' } → { ok }. 확인 필요: 직원 id를 받을 보기
   clSrvAssign(classId, staffId, role) { return this.srvCall({ op: 'assign', class: classId, staff: staffId, role: role || '강사' }); }
   // op unassign · 표 class_staff(담당 풀기) — { op, class, staff, role? }
   clSrvUnassign(classId, staffId, role) { const o = { op: 'unassign', class: classId, staff: staffId }; if (role) o.role = role; return this.srvCall(o); }
-  // 반 교재(class_books) 잇기 · 풀기: 서버 판 70에 교재 꼴이 아직 안 옴. 인자 확인 필요(docs/화면-창구-연결.md)
-  clSrvBook(classId, bookId, on) { return this.srvCall({ op: on ? 'assign' : 'unassign', t: 'class_books', class: classId, book: bookId }); }
+  // 반 교재(class_books) 더하기 = create { t:'class_books', values:{ class_id, book_id, ord? } } · 빼기 = trash { t:'class_books', id } (서버 문서 5-25 · 5-8). 순서 칸 edit은 이 창에 칸이 없어 안 함(더한 차례가 순서) — 순서 바꾸기는 인자 확인 필요
+  clSrvBookAdd(classId, libId, ord) { const v = { class_id: classId, book_id: libId }; if (ord) v.ord = ord; return this.srvCall({ op: 'create', items: [{ t: 'class_books', values: v }] }); }
+  clSrvBookTrash(rowId) { return this.srvCall({ op: 'trash', items: [{ t: 'class_books', id: rowId }] }); }
   // 칸 edit 일감(srvEdits 꼴): 서버가 준 칸(src)이 있는 것만
   clSrvJobs(cells, e, O0) {
     const C = cells || {}, J = [], put = (col, val) => { if (C[col]) J.push({ c: C[col], col, val }); }, tx = (x) => String(x == null ? '' : x).trim(), dg = (x) => String(x == null ? '' : x).replace(/[^0-9]/g, '');
@@ -6728,10 +6814,11 @@ class Component extends DCLogic {
     if (dg(e.fee) !== dg(O0.fee)) put('수강료', dg(e.fee) || null);
     if (tx(e.sd) !== tx(O0.sd)) put('개강일', this.srvYmd(e.sd));
     if (tx(e.edd) !== tx(O0.edd)) put('종강일', this.srvYmd(e.edd));
+    if (tx(e.subj) !== tx(O0.subj)) put('교습과목', tx(e.subj) || null);   /* 영역 · 과목 칸 = 서버 클래스목록 '교습과목'(classes.report_subject, 글자) — 화면이 읽는 칸과 같은 칸 */
     return J;
   }
   // 서버에 아직 안 보내는 칸을 고쳤으면 그 이름들(알림용)
-  clSrvSkip(e, O0) { const L = [['subj', '영역'], ['grade', '학년'], ['tch', '담당'], ['seaN', '시즌'], ['br', '관']].filter((p) => String(e[p[0]] || '') !== String(O0[p[0]] || '')).map((p) => p[1]); if (JSON.stringify(e.bk || []) !== JSON.stringify(O0.bk || [])) L.push('교재'); return L; }
+  clSrvSkip(e, O0) { const L = [['grade', '학년'], ['seaN', '시즌'], ['br', '관']].filter((p) => String(e[p[0]] || '') !== String(O0[p[0]] || '')).map((p) => p[1]); return L; }   /* 인자 확인 필요(서버 문서 5-17 · 판 67): 학년 = classes.grade_ids(학년 표 id 목록 — 학년 줄 id를 받을 보기 · 목록 edit 꼴), 시즌 = 시간표 줄의 season_id(클래스 칸 아님), 관 = 클래스 관 바꾸는 길 없음(moveClass는 수강 반 이동) */
   clSrvCommit(o) {
     const e = this.state.ed; if (!e) return o.call(this);
     const k = e.key, LX = this.state.lx || {}, nw = (LX.add || []).find((a) => a && a.nid === k), isSrv = String(k).indexOf('srv:') === 0;
@@ -6741,16 +6828,17 @@ class Component extends DCLogic {
     const nm = String(e.name || '').trim(); if (!nm) { this.flash('이름을 적어 주세요'); return; }
     const O0 = JSON.parse(e.orig || '{}'), skip = this.clSrvSkip(e, O0), say = skip.length ? ' · ' + skip.join(' · ') + ' 칸은 아직 서버에 저장하지 않습니다' : '';
     if (isSrv) { const J = this.clSrvJobs((this._srvCC || {})[k], e, O0); this.setState({ ed: null });
-      if (!J.length) { this.notice(skip.length ? skip.join(' · ') + ' 칸은 아직 서버에 저장하지 않습니다' : '이 칸은 아직 서버에 저장하지 않습니다'); return; }
-      this.srvEdits(J, nm + ' 정보를 저장했습니다' + say); return; }
+      const F = this.clSrvFieldSteps(k.slice(4), e, O0, (this._srvBk || {})[k.slice(4)] || []);
+      if (!J.length && !F.length) { this.notice(skip.length ? skip.join(' · ') + ' 칸은 아직 서버에 저장하지 않습니다' : '이 칸은 아직 서버에 저장하지 않습니다'); return; }
+      this.srvEdits(J, nm + ' 정보를 저장했습니다' + say, F); return; }
     const br = this.srvBrs().find((x) => x.name === e.br) || this.srvBrDef(); if (!br) { this.notice('볼 수 있는 관이 없어 추가하지 못했습니다'); return; }
     this._srvBusy = 1; this.notice('저장하는 중…');
     this.clSrvCreate({ name: nm, brId: br.id }).then((r) => {
       if (!r.ok) { this._srvBusy = 0; this.notice('저장하지 못했습니다 · ' + this.srvSay(r.why)); return; }
       const id = ((r.made || []).find((m) => m.t === 'classes') || (r.made || [])[0] || {}).id, L2 = JSON.parse(JSON.stringify(this.state.lx || {}));
       L2.add = (L2.add || []).filter((a) => a.nid !== k); this.setState({ lx: L2, ed: null, clTmp: null, row: -1, none: true, aside: false });
-      this.srvLoad().then(() => { this._srvBusy = 0; const x = (this.state.srvRows || []).find((q) => q.row === id), J = x ? this.clSrvJobs(x.cells, e, { name: nm }) .filter((j) => j.col !== '이름') : [];
-        if (J.length) this.srvEdits(J, nm + ' 클래스를 만들었습니다' + say); else this.notice(nm + ' 클래스를 만들었습니다' + say); });
+      this.srvLoad().then(() => { this._srvBusy = 0; const x = (this.state.srvRows || []).find((q) => q.row === id), J = x ? this.clSrvJobs(x.cells, e, { name: nm }) .filter((j) => j.col !== '이름') : [], F = x ? this.clSrvFieldSteps(String(id), e, { tch: [], bk: [] }, []) : [];
+        if (J.length || F.length) this.srvEdits(J, nm + ' 클래스를 만들었습니다' + say, F); else this.notice(nm + ' 클래스를 만들었습니다' + say); });
     });
   }
   // 종강하기: 서버 줄은 종강일 칸 edit(오늘). 시간표 줄 정리는 서버 판에서 아직 안 함
@@ -6774,44 +6862,25 @@ class Component extends DCLogic {
   clSrvTchL(r) { const C = (this._srvCC || {})[this.rowKey(r)] || {}, c = C['담당id'], S = this._srvStf || [], ids = !c ? [] : c.many ? (c.items || []).map((x) => String(x.v)) : (c.v == null || c.v === '' ? [] : String(c.v).split(',').map((x) => x.trim()));
     return ids.filter(Boolean).map((i) => ({ v: i, t: (S.find((s) => s.v === i) || {}).t || ('직원 ' + i) })); }
   clSrvBooks(r) { return (this._srvBk || {})[this.clSrvId(r)] || []; }
-  clSrvBkLines(L) { return L.map((b) => ({ t: (b.ord ? b.ord + '. ' : '') + b.n, s: b.kind || '' })); }
-  // 담당 배정 · 해제(원장 · 실장): 서버 { op:'assign'|'unassign', class, staff, role } — staff = 직원목록 줄 row
-  clSrvAssignDecl(r) { const id = this.clSrvId(r), S = this._srvStf || [];
-    return (v) => { const sid = v.stf === undefined ? ((S[0] || {}).v || '') : v.stf, role = v.role === undefined ? '강사' : v.role, s = S.find((x) => x.v === sid) || {};
-      return { title: '담당 배정 · ' + r.name, okT: '배정', okOff: !sid ? '직원을 골라 주세요' : '', fields: [{ id: 'stf', label: '직원', kind: 'sel', v: sid, opts: S.map((x) => ({ v: x.v, t: x.t })) }, { id: 'role', label: '역할', kind: 'sel', v: role, opts: [{ v: '강사', t: '강사' }, { v: '조교', t: '조교' }] }],
-        lnT: '이 일이 일으키는 것', lines: [{ t: (s.n || '직원') + '을(를) ' + r.name + '의 ' + role + '로 배정합니다' }, { t: '권한 · 겹침은 서버가 확인하고, 거절되면 그 문구를 그대로 알려 드립니다', dot: '#8DABE8' }], resultT: '담당 배정을 보냈습니다',
-        ok: () => { this.srvSeq([() => this.clSrvAssign(id, sid, role)], (s.n || '직원') + ' · ' + r.name + ' ' + role + ' 배정을 저장했습니다'); return { ok: 1, fail: [] }; } }; }; }
-  clSrvUnassignDecl(r) { const id = this.clSrvId(r), S = this.clSrvTchL(r);
-    return (v) => { const sid = v.stf === undefined ? ((S[0] || {}).v || '') : v.stf, s = S.find((x) => x.v === sid) || {};
-      return { title: '담당 해제 · ' + r.name, okT: '해제', okOff: !sid ? '해제할 담당이 없습니다' : '', fields: [{ id: 'stf', label: '담당', kind: 'sel', v: sid, opts: S.map((x) => ({ v: x.v, t: x.t })) }],
-        lnT: '이 일이 일으키는 것', lines: [{ t: (s.t || '직원') + '의 담당을 풉니다', dot: this.optBy('노랑').dot }], resultT: '담당 해제를 보냈습니다',
-        ok: () => { this.srvSeq([() => this.clSrvUnassign(id, sid)], (s.t || '직원') + ' · ' + r.name + ' 담당을 풀었습니다'); return { ok: 1, fail: [] }; } }; }; }
-  // 반 교재: 더하기 = create class_books { class_id, book_id, ord? }(원장 · 실장) · 순서 = 순서 칸 edit · 빼기 = trash class_books(원장 · 실장 + 배정된 반 강사 · 조교 — 서버가 확인)
-  clSrvBookAddDecl(r) { const id = this.clSrvId(r), have = this.clSrvBooks(r).map((b) => b.lib), O = (this._srvLib || []).filter((x) => have.indexOf(x.v) < 0);
-    return (v) => { const bid = v.bk === undefined ? ((O[0] || {}).v || '') : v.bk, ord = v.ord === undefined ? '' : String(v.ord).trim(), nm = (O.find((x) => x.v === bid) || {}).t || '';
-      return { title: '반 교재 더하기 · ' + r.name, okT: '더하기', okOff: !bid ? '더할 교재가 없습니다' : ord && !/^[1-9][0-9]*$/.test(ord) ? '순서는 1 이상의 숫자입니다' : '', fields: [{ id: 'bk', label: '교재', kind: 'sel', v: bid, opts: O }, { id: 'ord', label: '순서(비우면 1)', kind: 'text', v: ord }],
-        lnT: '이 반 교재', lines: this.clSrvBkLines(this.clSrvBooks(r)).concat([{ t: '더할 교재 · ' + nm, dot: '#2E9E57' }]), warn: '한 반에 같은 교재는 하나만 · 사용 중지 교재나 이 관에 안 이어진 교재는 서버가 거절합니다', resultT: '반 교재를 더했습니다',
-        ok: () => { const it = { t: 'class_books', values: { class_id: id, book_id: bid } }; if (ord) it.values.ord = Number(ord); this.srvSeq([() => this.srvCall({ op: 'create', items: [it] })], nm + ' · ' + r.name + ' 반 교재를 더했습니다'); return { ok: 1, fail: [] }; } }; }; }
-  clSrvBookOrdDecl(r) { const L = this.clSrvBooks(r);
-    return (v) => { const bid = v.bk === undefined ? ((L[0] || {}).id || '') : v.bk, b = L.find((x) => x.id === bid) || {}, ord = v.ord === undefined ? String(b.ord || '') : String(v.ord).trim();
-      return { title: '반 교재 순서 · ' + r.name, okT: '순서 바꾸기', okOff: !b.id ? '교재를 골라 주세요' : !/^[1-9][0-9]*$/.test(ord) ? '순서는 1 이상의 숫자입니다' : !(b.c && b.c.src) ? '순서 칸을 서버에서 받지 못했습니다' : '', fields: [{ id: 'bk', label: '교재', kind: 'sel', v: bid, opts: L.map((x) => ({ v: x.id, t: x.n })) }, { id: 'ord', label: '순서', kind: 'text', v: ord }],
-        lnT: '이 반 교재', lines: this.clSrvBkLines(L), resultT: '순서를 바꿨습니다',
-        ok: () => { this.srvEdits([{ c: b.c, col: '순서', val: ord }], b.n + ' · ' + r.name + ' 순서를 ' + ord + '로 바꿨습니다'); return { ok: 1, fail: [] }; } }; }; }
-  clSrvBookDelDecl(r) { const L = this.clSrvBooks(r);
-    return (v) => { const bid = v.bk === undefined ? ((L[0] || {}).id || '') : v.bk, b = L.find((x) => x.id === bid) || {};
-      return { title: '반 교재 빼기 · ' + r.name, okT: '빼기', okOff: !b.id ? '교재를 골라 주세요' : '', fields: [{ id: 'bk', label: '교재', kind: 'sel', v: bid, opts: L.map((x) => ({ v: x.id, t: x.n })) }],
-        lnT: '이 일이 일으키는 것', lines: [{ t: b.n + ' 교재를 이 반에서 뺍니다(휴지통으로)', dot: '#D8483A' }], resultT: '반 교재를 뺐습니다',
-        ok: () => { this.srvSeq([() => this.srvCall({ op: 'trash', items: [{ t: 'class_books', id: b.id }] })], b.n + ' · ' + r.name + ' 반 교재를 뺐습니다'); return { ok: 1, fail: [] }; } }; }; }
-  // 보조창 단추(누가 보이는지): 담당 배정 · 담당 해제 · 교재 더하기 = 원장 · 실장 / 교재 순서 · 교재 빼기 = 반 교재가 있을 때 모두(강사 · 조교는 배정된 반만 — 서버가 확인)
+  // 담당 · 교재는 정보 칸(편집 창)에서 고른다 — 저장 때 바뀐 것만 서버로(담당 assign · unassign, 반 교재 create · trash). 칸 값 = 담당 직원목록 줄 row · 라이브러리 줄 row 배열
+  clSrvTchIds(r) { return this.clSrvTchL(r).map((x) => x.v); }
+  clSrvBkIds(r) { return this.clSrvBooks(r).map((b) => b.lib); }
+  clSrvIdsOf(v) { return (Array.isArray(v) ? v : String(v == null ? '' : v).split(/\s*,\s*/)).map((x) => String(x).trim()).filter(Boolean); }
+  // 바뀐 담당 · 교재 → 서버 일(차례로). cid = 클래스 줄 row, e = 고친 값, O0 = 처음 값, bks = 이 반의 지금 반 교재(줄 row · 라이브러리 row · 순서)
+  clSrvFieldSteps(cid, e, O0, bks) {
+    const S = [], df = (a, b) => a.filter((x) => b.indexOf(x) < 0), T0 = this.clSrvIdsOf(O0.tch), T1 = this.clSrvIdsOf(e.tch), B0 = this.clSrvIdsOf(O0.bk), B1 = this.clSrvIdsOf(e.bk);
+    df(T1, T0).forEach((s) => S.push(() => this.clSrvAssign(cid, s, '강사')));   /* 역할은 강사(조교 배정은 인자 확인 필요 — 직원목록에서 직책을 받을 칸) */
+    df(T0, T1).forEach((s) => S.push(() => this.clSrvUnassign(cid, s)));
+    let ord = (bks || []).reduce((m, b) => Math.max(m, b.ord || 0), 0);
+    df(B1, B0).forEach((l) => { ord += 1; const o = ord; S.push(() => this.clSrvBookAdd(cid, l, o)); });
+    df(B0, B1).forEach((l) => { const b = (bks || []).find((x) => x.lib === l); if (b) S.push(() => this.clSrvBookTrash(b.id)); });
+    return S;
+  }
+  // 보조창 단추: 서버 줄은 '수강생 추가'만 서버 길로 안내(담당 · 교재 단추는 없앰 — 정보 칸에서 고침)
   clSrvBtns(r, base) {
     const id = this.clSrvId(r); if (!id) return base;
-    const can = this.clCanEnr(), why = '원장 · 실장만 합니다', tch = this.clSrvTchL(r), bk = this.clSrvBooks(r), S = this._srvStf || [], lib = (this._srvLib || []).filter((x) => bk.map((b) => b.lib).indexOf(x.v) < 0), L = [];
+    const can = this.clCanEnr(), why = '원장 · 실장만 합니다', L = [];
     base.forEach((b) => { L.push(b.id === 'addstu' ? Object.assign({}, b, { off: can ? undefined : '수강등록은 ' + why, confirm: undefined, go: () => { if (window.hadaGo) window.hadaGo('enrstd', 6, 1, { enrGo: { t: Date.now(), add: 1, cls: r.name } }); } }) : b); });
-    if (r.status === '종강') return L;
-    L.push({ id: 'tchAdd', t: '담당 배정', tone: 'plain', off: !can ? '담당 배정은 ' + why : S.length ? undefined : '직원 목록을 읽지 못했습니다', confirm: this.clSrvAssignDecl(r) });
-    L.push({ id: 'tchDel', t: '담당 해제', tone: 'plain', off: !can ? '담당 해제는 ' + why : tch.length ? undefined : '해제할 담당이 없습니다', confirm: this.clSrvUnassignDecl(r) });
-    L.push({ id: 'bkAdd', t: '교재 더하기', tone: 'plain', off: !can ? '반 교재 더하기는 ' + why : lib.length ? undefined : '더할 수 있는 교재가 없습니다(라이브러리 교재를 서버에서 받지 못했거나 모두 더했습니다)', confirm: this.clSrvBookAddDecl(r) });
-    if (bk.length) { L.push({ id: 'bkOrd', t: '교재 순서', tone: 'plain', confirm: this.clSrvBookOrdDecl(r) }); L.push({ id: 'bkDel', t: '교재 빼기', tone: 'plain', confirm: this.clSrvBookDelDecl(r) }); }
     return L;
   }
   plPerm() { return undefined; }
