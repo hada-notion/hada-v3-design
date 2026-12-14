@@ -173,7 +173,7 @@
       q.dk = isNum(c) ? 'n' : 'c'; q.dsp = isNum(c) ? 0 : sp;
       return Object.assign(q, { edGearOn: !!ed && q.chGearOn !== false && typeof q.chGear === 'function' }, this.dashEd(x, sp, lay, setLay, ed, over, G.cols, { key, heights: G.heights, max: G.max, auto: c.type === 'list' || (c.type === 'cal' && (c.view === '근무표' || c.view === '월간')), dfH: c.type === 'cal' && (c.view === '근무표' || c.view === '월간') ? 'auto' : 'm', cust: !!x.uid, num: isNum(c), nu: NU, numCfg: isNum(c) && !!c.custom, setDNum: (v) => this.setState({ dNumPop: v }) })); });
     const o = this.chWrap(cards, true, G), seg = (on) => ({ bg: on ? '⟦값:회색-2⟧' : '⟦값:회색-1⟧', ink: on ? '⟦값:회색-9⟧' : '⟦값:회색-8⟧' });
-    if (NWC) { const bl = lay.filter((x) => nwKind(x) && inDg(x)).map((x, bi) => this.dashNarrowCard(spec(x), x, nwKind(x), data, VW, G, D, bi)); if (bl.length) Object.assign(o, { dcOn: true, dcGrid: 'grid-template-columns:minmax(0,1fr);gap:0;', dcList: bl }); }
+    if (NWC) { const bl = lay.filter((x) => nwKind(x) && inDg(x)).map((x, bi) => this.dashNarrowCard(spec(x), x, nwKind(x), data, VW, G, D, bi)); if (bl.length) Object.assign(o, { dcOn: true, dcGrid: 'grid-template-columns:minmax(0,1fr);gap:0;order:1;flex:none;', dcList: bl }); }
     Object.assign(o, this.dashDrill(D, VW)); if (o.chgDr) o.chgOn = true; o.dEdOn = ed; o.dEdOff = !ed; o.dEdGo = (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ dEd: true, dg: 0, chg: null, chPop: false, dAdd: false }); };
     o.dEdEnd = (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ dEd: false, dAdd: false, dDrag: null }); };
     o.dEdReset = (e) => { if (e && e.stopPropagation) e.stopPropagation(); const F = this.cfgOf(), w = Object.assign({}, F.vw), us = lay.filter((x) => x.uid); if (us.length && typeof window !== 'undefined' && window.confirm && !window.confirm('직접 만든 · 복제한 카드 ' + us.length + '장도 지워집니다. 기본 배치로 되돌리시겠습니까?')) return; delete w.dl; if (us.length) { const dc = Object.assign({}, w.dc || {}); us.forEach((x) => { delete dc[x.uid]; }); w.dc = dc; } this.setState({ dAdd: false }); this.setCfg({ vw: w }); };
@@ -220,7 +220,7 @@
   // 단 안 블록 하나(단형 단 · 좁은 꼴 카드 공용): 끼움 선언 E → embedVals 값 + 단 겉(구분선) + 좁으면 몇 줄만 + '모두 보기 ›'/'접기'. key = 펼침 상태 열쇠, o = { NW(좁은가), MX(몇 줄), top(위 구분선), go(있으면 모두 보기가 이동) }
   dcBlk(E, key, o) {
     const NW = !!o.NW, MX = o.MX || 3, ALL = !!(this.state.dcAll || {})[key], n = NW ? E.rows().length : 0, cut = NW && !ALL && n > MX; if (cut) E.max = MX;
-    return Object.assign(this.embedVals(E, {}), { dcSide: o.top ? '1' : '0', dcSt: NW ? (o.top ? 'border-top:⟦값:선-구분⟧;padding-top:⟦값:간격-칸여백⟧px;' : '') : o.top ? 'border-left:⟦값:선-구분⟧;padding-left:⟦값:간격-틀⟧px;' : 'padding-right:⟦값:간격-틀⟧px;',
+    return Object.assign((this.embedVals1 || this.embedVals).call(this, E, {}), { dcSide: o.top ? '1' : '0', dcSt: NW ? (o.top ? 'border-top:⟦값:선-구분⟧;padding-top:⟦값:간격-칸여백⟧px;' : '') : o.top ? 'border-left:⟦값:선-구분⟧;padding-left:⟦값:간격-틀⟧px;' : 'padding-right:⟦값:간격-틀⟧px;',
       dcMoreOn: NW && n > MX, dcMoreT: o.go ? '모두 보기 ›' : cut ? '모두 보기 ›' : '접기', dcMore: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (o.go) { o.go(e); return; } this.setState({ dcAll: Object.assign({}, this.state.dcAll || {}, { [key]: !ALL }) }); } });
   }
   dashNarrow() { try { return !!this.narrow(); } catch (e) { return typeof document !== 'undefined' && document.documentElement.getAttribute('data-narrow') === '1'; } }   /* narrow()가 던져도 대시는 안 깨짐(표지만 읽음) */
