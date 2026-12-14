@@ -4,7 +4,7 @@
 module.exports = {
   menu: "man",
   screens: [
-    { id: "man", file: "Manual.dc.html", menus: [[11, 9]], after: "set" },   // 매뉴얼 4갈래 — docs/manual/*.md를 읽어 그림 (과제 261208-v3매뉴얼메뉴)
+    { id: "man", file: "Manual.dc.html", menus: [[11, 0], [11, 1], [11, 2], [11, 3], [11, 4], [11, 5], [11, 6], [11, 7], [11, 8]], after: "set" },   // 매뉴얼 4갈래 — docs/manual/*.md를 읽어 그림 (과제 261208-v3매뉴얼메뉴)
   ],
   specs: [],
   gens: [],
