@@ -1,0 +1,10 @@
+<aside data-aside="1" data-pg="{{asPg}}" data-pgdr="{{asPgDr}}" class="{{asideCls}}" aria-label="{{asideLabel}}" style="--pgw:{{asPgW}}px;width:{{asideW}}px;flex:none;position:relative;z-index:20;box-sizing:border-box;display:{{asideDisp}};flex-direction:column;min-height:0;background:#FFFFFF;border-left:1px solid #E3E1DC">
+<div role="separator" class="awh" aria-orientation="vertical" aria-label="보조창 폭 조절 (끌거나 좌우 화살표 키, 두 번 누르면 기본 폭)" aria-valuemin="340" aria-valuemax="760" aria-valuenow="{{asideW}}" tabindex="0" onPointerDown="{{awDown}}" onKeyDown="{{awKey}}" style="position:absolute;left:-5px;top:0;bottom:0;width:10px;z-index:6;cursor:col-resize;touch-action:none;outline:0"></div>
+<!-- ○자리:보조창 — 보조창 안 내용(머리 · 탭 · 칸)은 각 화면이 채움 -->
+<div style="padding:⟦값:간격-틀⟧px ⟦값:간격-틀⟧px 0;display:flex;flex-direction:column;gap:⟦값:간격-칸여백⟧px">
+<div style="display:flex;align-items:flex-start;gap:⟦값:간격-칸여백⟧px"><div style="flex:1;min-width:0;⟦값:글자꼴-제목⟧;line-height:44px">보조창</div>
+<button type="button" onClick="{{closeAside}}" aria-label="보조창 닫기 (Esc)" style="width:44px;height:44px;flex:none;border:0;border-radius:⟦값:모서리-기본⟧px;background:transparent;color:#4A4842;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
+<div style="padding:⟦값:간격-틀⟧px 0;⟦값:글자꼴-본문⟧;color:#6B6962">보조창 자리 — 줄을 누르면 열리는 상세 · 수정</div>
+</div>
+<!-- ●자리:보조창 -->
+</aside>

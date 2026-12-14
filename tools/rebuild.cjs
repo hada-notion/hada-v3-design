@@ -42,6 +42,7 @@ function coreParts(dry) {   /* dry = 쓰지 않고 다른 곳만 셈(--check, �
   if (dry) { console.log((n ? "✗ " : "✓ ") + "엔진 조각 부품 구역 " + (n ? n + "곳이 원본과 다름(▼부품 원본 파일을 고친 뒤 rebuild를 안 돌림)" : "원본과 같음")); if (n) bad++; return; }
   console.log("✓ 엔진 조각 부품 구역 " + (n ? n + "곳 갱신" : "이미 같음")); }
 if (!CHECK) {
+  run("틀 조각 복사(tools/parts/frame → Full)", "frame-parts.cjs");   /* 261214 틀 구역을 조각 파일로 — Full 을 읽는 모든 길보다 먼저 */
   run("틀 머리 강조 변수(값 층 · values.json 강조)", "parts/values/skin-css.cjs");   /* 대표 261213 섞은 안 — 틀 구역 복사보다 먼저 */
   run("주별 캘린더 부품", "parts/gen-cal-week-em.cjs");
   run("옵션 처음 값 생성(설정 opt-spec → 공용 OPTD)", "menus/settings/gen-optd.cjs");
@@ -61,7 +62,7 @@ run("장 본문에 세션 번호 꼴 없음", "parts/session-no-check.cjs", [], 
 if (CHECK) run(DEPLOY ? "부품표 생성물 = 커밋본(배포)" : "부품표 생성물 = 지금 원본 결과", "parts/build-viewer.cjs", DEPLOY ? ["--dry", "--deploy"] : ["--dry"], true);   /* docs/parts 빠짐 · 낡음 — 기본은 작업 트리, --deploy는 커밋본(2-1-65) */
 run("옵션 처음 값 같음", "menus/settings/gen-optd.cjs", ["--check"], true);
 run("엔진 조립 같음", "menus/assemble.cjs", ["--check"], true); run("마크업 부품 같음", "tpl-sync.cjs", ["--check"], true); run("설정 폼 부품 같음", "form-sync.cjs", ["--check"], true);
-run("틀 구역 같음", "frame-sync.cjs", ["--check"], true); run("표 구역 같음", "table-sync.cjs", ["--check"], true); run("뽑은 조각 같음", "extract-same-check.cjs", [], true); run("엔진 이름표", "engine-api-check.cjs", [], true); run("표준 화면 어긋남 0", "parts-check.cjs", ["--std"], true); run("부품 생성기 ↔ 산출물 같음" + (DEPLOY ? "(git 인덱스 · 배포용)" : ""), "parts/gen-p-check.cjs", DEPLOY ? ["--index"] : [], true); run("피드 장 = 앱 피드 부품", "parts/gen-feed-parts.cjs", CHECK ? ["--check"] : [], true); if (!CHECK) run("부품 보기 다시 묶기(docs/parts)", "parts/build-viewer.cjs", [], true); run("조립 조각 빠짐 없음", "parts/frag-check.cjs", [], true); run("요약 칸 사본 = 명세", "parts/scrc-check.cjs", [], true);   /* 261213 x: 칸 · 아무도 안 부르는 조각 = 조용히 빠짐 */
+run("틀 조각 같음", "frame-parts.cjs", ["--check"], true); run("틀 구역 같음", "frame-sync.cjs", ["--check"], true); run("표 구역 같음", "table-sync.cjs", ["--check"], true); run("뽑은 조각 같음", "extract-same-check.cjs", [], true); run("엔진 이름표", "engine-api-check.cjs", [], true); run("표준 화면 어긋남 0", "parts-check.cjs", ["--std"], true); run("부품 생성기 ↔ 산출물 같음" + (DEPLOY ? "(git 인덱스 · 배포용)" : ""), "parts/gen-p-check.cjs", DEPLOY ? ["--index"] : [], true); run("피드 장 = 앱 피드 부품", "parts/gen-feed-parts.cjs", CHECK ? ["--check"] : [], true); if (!CHECK) run("부품 보기 다시 묶기(docs/parts)", "parts/build-viewer.cjs", [], true); run("조립 조각 빠짐 없음", "parts/frag-check.cjs", [], true); run("요약 칸 사본 = 명세", "parts/scrc-check.cjs", [], true);   /* 261213 x: 칸 · 아무도 안 부르는 조각 = 조용히 빠짐 */
 { const ids = fs.readdirSync(MAN).filter((f) => f.endsWith(".json")).map((f) => f.replace(/\.json$/, "")); let o = 0;
   for (const id of ids) { const r = cp.spawnSync(process.execPath, [T("std/build-std.cjs"), "--origin", id], { encoding: "utf8", env: CENV }); if (r.status) { o++; console.log("  ✗ 출처 검사 실패: " + id); } }
   console.log((o ? "✗ " : "✓ ") + "출처 검사 " + ids.length + "개 " + (o ? o + "개 실패" : "모두 통과")); bad += o; }

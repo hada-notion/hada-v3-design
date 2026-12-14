@@ -46,13 +46,16 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 <!-- ▼틀:위 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것 -->
 <div data-root="1" style="width:100%;max-width:1920px;height:1080px;box-sizing:border-box;display:grid;grid-template-columns:{{sideW}}px 1fr;grid-template-rows:56px minmax(134px,auto) minmax(0,1fr);position:relative;position:relative;background:#FFFFFF;color:#1F1E1B;font-family:⟦값:글꼴-기본⟧;overflow:hidden">
 
+<!-- ▼틀조각:학원칸 원본 tools/parts/frame/학원칸.html · tools/frame-parts.cjs가 복사 — 여기서 고치지 말 것 -->
 <!-- 1) 왼쪽 위 칸: 학원 칸 (메인 메뉴 칸 + 서브 메뉴 칸 위를 덮음) -->
 <button type="button" data-part="학원 칸" onClick="{{toggleOpen}}" aria-haspopup="menu" aria-expanded="{{open}}" aria-label="학원·관 전환" style="border:0;font-family:inherit;text-align:left;cursor:pointer;background:{{switcherBg}};grid-column:1;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:⟦값:간격-칸여백⟧px;padding:0 {{headPad}}px;background:#FFFFFF;border-right:1px solid #E3E1DC;border-bottom:1px solid #E3E1DC;justify-content:{{headJustify}}">
 <span role="img" aria-label="하다학원 로고" style="width:32px;height:32px;flex:none;box-sizing:border-box;border-radius:⟦값:모서리-기본⟧px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3E1DC;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11" stroke="#3E7B4F" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M12 12C12 7 8 4 3 4c0 5 4 8 9 8z" fill="#6DB07F"/><path d="M12 10c0-4 3-7 8-7 0 4-3 7-8 7z" fill="#F2A65A"/></svg></span>
 <span style="flex:1;min-width:0;display:{{txt}};flex-direction:column;line-height:1.25"><span style="⟦값:글자꼴-본문-강조⟧;white-space:nowrap">하다학원</span><span style="⟦값:글자꼴-세부설명⟧;color:#6B6962">{{current.name}}</span></span>
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6962" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;display:{{txt}}"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path></svg>
 </button>
+<!-- ▲틀조각:학원칸 -->
 
+<!-- ▼틀조각:상단바 원본 tools/parts/frame/상단바.html · tools/frame-parts.cjs가 복사 — 여기서 고치지 말 것 -->
 <!-- 2) 상단 바: 이동 경로 (오른쪽 끝까지) -->
 <header data-part="상단 바" aria-label="상단 바 · 이동 경로" style="grid-column:2 / 3;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:⟦값:간격-기본⟧px;padding:0 ⟦값:간격-틀⟧px 0 ⟦값:간격-칸여백⟧px;border-bottom:1px solid #E3E1DC;background:#FFFFFF">
 <button type="button" onClick="{{toggleSide}}" aria-label="{{sideLabel}}" aria-pressed="{{panelOn}}" style="width:40px;height:40px;flex:none;border:0;border-radius:⟦값:모서리-기본⟧px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#2E2D29"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v18H3zM9 3v18"></path></svg></button>
@@ -84,7 +87,9 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 </div>
 <!-- /prof-menu -->
 </sc-if>
+<!-- ▲틀조각:상단바 -->
 
+<!-- ▼틀조각:사이드 원본 tools/parts/frame/사이드.html · tools/frame-parts.cjs가 복사 — 여기서 고치지 말 것 -->
 <!-- 3) 좌: 메인 메뉴 칸 + 서브 메뉴 칸 -->
 <aside data-part="사이드 칸" aria-label="사이드 메뉴" style="grid-column:1;grid-row:2 / 4;box-sizing:border-box;display:flex;min-height:0;border-right:1px solid #E3E1DC;overflow:hidden">
 <!-- 메뉴 3판(대표 261209, 원본 과제\261209-메뉴DB대조\결과\sidebar-v3.html): 레일 9묶음 · 기준정보 = 다른 메뉴 칸의 링크 모음(번호 · 오른쪽 회색 자리 · 안내), 기준정보 레일에 새 점 -->
@@ -107,6 +112,7 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 <button type="button" onClick="{{editPick}}" style="border:0;background:transparent;font-family:inherit;cursor:pointer;width:100%;text-align:left;height:40px;display:flex;align-items:center;gap:⟦값:간격-칸여백⟧px;padding:0 ⟦값:간격-칸여백⟧px;border-radius:⟦값:모서리-기본⟧px;⟦값:글자꼴-본문⟧;color:#6B6962;white-space:nowrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>메뉴 편집</button>
 </div>
 </aside>
+<!-- ▲틀조각:사이드 -->
 
 <sc-if value="{{allSoonOn}}" hint-placeholder-val="{{ false }}">
 <div role="status" aria-label="전체 관 보기 준비 중" data-part="전체 관 준비 중" style="position:absolute;z-index:90;left:{{sideW}}px;top:56px;right:0;bottom:0;box-sizing:border-box;padding:⟦값:간격-틀⟧px;background:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:⟦값:간격-기본⟧px;text-align:center">
@@ -123,6 +129,7 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 
 <!-- ▲틀:위 -->
 <!-- ▼틀:타이틀 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것 -->
+<!-- ▼틀조각:머리 원본 tools/parts/frame/머리.html · tools/frame-parts.cjs가 복사 — 여기서 고치지 말 것 -->
 <!-- 4) 헤드: 본문 + 보조창 위를 가로지름 -->
 <div data-pghead="{{pgMain}}" aria-label="화면 머리(제목·탭·도구)" style="grid-column:2;grid-row:2;box-sizing:border-box;padding:⟦값:간격-틀⟧px ⟦값:간격-틀⟧px 0;display:flex;flex-direction:column;gap:⟦값:간격-틀⟧px;border-bottom:1px solid #E3E1DC">
 <div style="display:flex;align-items:center;gap:⟦값:간격-칸여백⟧px">
@@ -136,17 +143,21 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 <!-- ○자리:타이틀 — 탭 · 도구 줄은 각 화면이 채움 -->
 <!-- ●자리:타이틀 -->
 </div>
+<!-- ▲틀조각:머리 -->
 <!-- ▲틀:타이틀 -->
 
 <!-- ▼틀:본문 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것 -->
 <!-- 5) 본 + 보조 -->
 <div data-pgwrap="{{pgMain}}" style="grid-column:2;grid-row:3;min-width:0;min-height:0;display:flex">
+<!-- ▼틀조각:본문 원본 tools/parts/frame/본문.html · tools/frame-parts.cjs가 복사 — 여기서 고치지 말 것 -->
 <main data-pgmain="{{pgMain}}" onClick="{{bgClick}}" style="position:relative;flex:1;min-width:0;display:flex;flex-direction:column;padding:⟦값:간격-묶음⟧px ⟦값:간격-틀⟧px 0;gap:⟦값:간격-묶음⟧px">
 <!-- ○자리:본문 — 본문 안 내용(표 · 캘린더 · 카드 · 차트)은 각 화면이 채움 -->
 <div style="flex:1;min-height:240px;margin-bottom:⟦값:간격-틀⟧px;border:1px dashed #CFCCC5;border-radius:⟦값:모서리-큰⟧px;display:flex;flex-direction:column;gap:⟦값:간격-칸여백⟧px;align-items:center;justify-content:center;⟦값:글자꼴-본문⟧;color:#6B6962">본문 자리 — 표 · 캘린더 · 카드 · 차트<button type="button" onClick="{{asTog}}" style="height:36px;padding:0 ⟦값:간격-묶음⟧px;border:1px solid #CFCCC5;border-radius:⟦값:모서리-기본⟧px;background:#FFFFFF;color:#1F1E1B;⟦값:글자꼴-본문⟧;cursor:pointer">{{asTogT}}</button></div>
 <!-- ●자리:본문 -->
 </main>
+<!-- ▲틀조각:본문 -->
 
+<!-- ▼틀조각:보조창 원본 tools/parts/frame/보조창.html · tools/frame-parts.cjs가 복사 — 여기서 고치지 말 것 -->
 <aside data-aside="1" data-pg="{{asPg}}" data-pgdr="{{asPgDr}}" class="{{asideCls}}" aria-label="{{asideLabel}}" style="--pgw:{{asPgW}}px;width:{{asideW}}px;flex:none;position:relative;z-index:20;box-sizing:border-box;display:{{asideDisp}};flex-direction:column;min-height:0;background:#FFFFFF;border-left:1px solid #E3E1DC">
 <div role="separator" class="awh" aria-orientation="vertical" aria-label="보조창 폭 조절 (끌거나 좌우 화살표 키, 두 번 누르면 기본 폭)" aria-valuemin="340" aria-valuemax="760" aria-valuenow="{{asideW}}" tabindex="0" onPointerDown="{{awDown}}" onKeyDown="{{awKey}}" style="position:absolute;left:-5px;top:0;bottom:0;width:10px;z-index:6;cursor:col-resize;touch-action:none;outline:0"></div>
 <!-- ○자리:보조창 — 보조창 안 내용(머리 · 탭 · 칸)은 각 화면이 채움 -->
@@ -157,10 +168,12 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 </div>
 <!-- ●자리:보조창 -->
 </aside>
+<!-- ▲틀조각:보조창 -->
 </div>
 <!-- ▲틀:본문 -->
 
 <!-- ▼틀:채팅 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것 -->
+<!-- ▼틀조각:채팅 원본 tools/parts/frame/채팅.html · tools/frame-parts.cjs가 복사 — 여기서 고치지 말 것 -->
 <sc-if value="{{presOpen}}" hint-placeholder-val="{{ false }}">
 <button type="button" onClick="{{togglePres}}" aria-label="닫기" style="position:absolute;inset:0;z-index:99;border:0;background:transparent;cursor:default"></button>
 <div role="dialog" aria-label="지금 작업 중인 사람" style="position:absolute;z-index:100;right:{{popRight}}px;top:60px;width:320px;box-sizing:border-box;background:#FFFFFF;border-radius:⟦값:모서리-큰⟧px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;padding:⟦값:간격-기본⟧px">
@@ -217,6 +230,7 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 <button type="button" onClick="{{fabToggle}}" aria-label="{{fabLabel}}" aria-haspopup="dialog" aria-expanded="{{fabOpen}}" data-chatfab="1" style="position:absolute;z-index:100;right:{{fabRight}}px;bottom:24px;width:52px;height:52px;box-sizing:border-box;border:0;border-radius:⟦값:모서리-둥근⟧px;background:{{accent}};color:#FFFFFF;box-shadow:0 6px 18px rgba(31,30,27,0.25);display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{fabIcon}}"></path></svg><sc-if value="{{fabDot}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute;right:2px;top:2px;width:12px;height:12px;box-sizing:border-box;border:2px solid #FFFFFF;border-radius:⟦값:모서리-둥근⟧px;background:#B4231F"></span></sc-if></button>
 </sc-if>
 
+<!-- ▲틀조각:채팅 -->
 <!-- ▲틀:채팅 -->
 </div>
 </x-dc>
