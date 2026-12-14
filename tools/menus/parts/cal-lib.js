@@ -434,8 +434,8 @@
       if (a) out.push({ t: nm + ' 등록', d0: a, d1: null, s: null, e: null, key: x.id, who: '', scope: stu, imp: false, sb: '등록' });
       if (b) out.push({ t: nm + ' 종료', d0: b, d1: null, s: null, e: null, key: x.id, who: '', scope: stu, imp: false, sb: '종료' }); }); return out; }
   calCfgOf(P, L) {   /* 날짜 열로 만든 기본 캘린더 명세(탭 열 배열마다 한 번) — dates = 날짜로 고를 수 있는 열 이름들 */
-    const A = L.filter((c) => !c.hidden && c.type !== 'img').concat(P.xcols || []), D = A.filter((c) => c.type === 'date' && !c.calNo), E = /끝|종료|종강/;
-    let out = null; if (D.length) { const d0 = D.find((c) => !E.test(c.name)) || D[0], e0 = D.find((c) => c !== d0 && E.test(c.name)), T = A.filter((c) => c.type === 'time'), sel = A.find((c) => c.type === 'sel' && /^(종류|구분)$/.test(c.name));
+    const A = L.filter((c) => !c.hidden && c.type !== 'img').concat(P.xcols || []), D = A.filter((c) => c.type === 'date' && !c.calNo), E = this.PROP_RX().end;
+    let out = null; if (D.length) { const d0 = D.find((c) => !E.test(c.name)) || D[0], e0 = D.find((c) => c !== d0 && E.test(c.name)), T = A.filter((c) => c.type === 'time'), sel = A.find((c) => c.type === 'sel' && this.PROP_RX().kind.test(c.name));
       out = { '날짜': d0.name, view: 2, dates: D.filter((c) => !E.test(c.name) || c === d0).map((c) => c.name) }; if (e0) out['끝날'] = e0.name; const ts = T.find((c) => /시작/.test(c.name)), te = T.find((c) => /^끝|종료/.test(c.name)); if (ts) out['시작'] = ts.name; if (te) out['끝'] = te.name; if (sel) out['종류'] = sel.name; }
     return out; }
   // 탭이 도구 줄과 한 줄에 다 안 들어가면 오른쪽 끝 탭부터 "… n개 더"로(지금 탭은 늘 보임). 탭 폭은 보일 때 재어 둠
