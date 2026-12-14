@@ -439,7 +439,7 @@ ${TOAST_CSS}
 .g-grow{flex:1}
 .g-si{flex:none}
 .g-wait{color:${HV("회색-6")};⟦값:글자꼴-본문⟧}
-.g-load{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:${HV("회색-1.7")}}
+.g-load{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:⟦값:간격-묶음⟧px;background:${HV("회색-1.7")}}
 .g-load-t{⟦값:글자꼴-본문⟧;color:${HV("회색-6")}}
 .g-blogo{color:${HV("회색-9")}}
 .g-bcol{width:440px;display:flex;flex-direction:column;gap:⟦값:간격-묶음⟧px}
