@@ -1658,23 +1658,6 @@
    "ok": true,
    "demo": false
   },
-  "cal-legend": {
-   "app": "cal",
-   "steps": [],
-   "pick": [
-    1,
-    0,
-    4,
-    0,
-    0,
-    0,
-    4
-   ],
-   "score": 1,
-   "size": "223x22",
-   "manual": true,
-   "ok": true
-  },
   "cal-empty-search": {
    "app": "cal",
    "steps": [
