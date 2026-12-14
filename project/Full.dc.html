@@ -148,7 +148,7 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 </main>
 
 <aside data-aside="1" data-pg="{{asPg}}" data-pgdr="{{asPgDr}}" class="{{asideCls}}" aria-label="{{asideLabel}}" style="--pgw:{{asPgW}}px;width:{{asideW}}px;flex:none;position:relative;z-index:20;box-sizing:border-box;display:{{asideDisp}};flex-direction:column;min-height:0;background:#FFFFFF;border-left:1px solid #E3E1DC">
-<div role="separator" class="awh" aria-orientation="vertical" aria-label="보조창 폭 조절 (끌거나 좌우 화살표 키, 두 번 누르면 기본 폭)" aria-valuemin="340" aria-valuemax="760" aria-valuenow="{{asideW}}" tabindex="0" onPointerDown="{{awDown}}" onKeyDown="{{awKey}}" style="position:absolute;left:-5px;top:0;bottom:0;width:10px;z-index:6;cursor:col-resize;touch-action:none;outline:0"></div>
+<div role="separator" class="awh" aria-orientation="vertical" aria-label="보조창 폭 조절 (끌거나 좌우 화살표 키, 두 번 누르면 기본 폭)" aria-valuemin="⟦값:보조창-폭-최소⟧" aria-valuemax="⟦값:보조창-폭-최대⟧" aria-valuenow="{{asideW}}" tabindex="0" onPointerDown="{{awDown}}" onKeyDown="{{awKey}}" style="position:absolute;left:-5px;top:0;bottom:0;width:10px;z-index:6;cursor:col-resize;touch-action:none;outline:0"></div>
 <!-- ○자리:보조창 — 보조창 안 내용(머리 · 탭 · 칸)은 각 화면이 채움 -->
 <div style="padding:⟦값:간격-틀⟧px ⟦값:간격-틀⟧px 0;display:flex;flex-direction:column;gap:⟦값:간격-칸여백⟧px">
 <div style="display:flex;align-items:flex-start;gap:⟦값:간격-칸여백⟧px"><div style="flex:1;min-width:0;⟦값:글자꼴-제목⟧;line-height:44px">보조창</div>
@@ -328,7 +328,7 @@ class Component extends DCLogic {
   // 틀↔화면 약속(하나뿐, 대표 261208 "연결의 모듈화"): 화면은 그리기 값에 v.page 하나만 적고 틀은 v.page만 읽는다.
   //   v.page = { title, icon, count, aside: { on, label, close }, chat: { row } } — 비운 칸은 틀 기본값(메뉴 이름 · 메뉴 아이콘 · 알약 없음 · 보조창 닫힘 · 채팅은 메뉴 스레드)
   //   v.page.refs = [{ id, name, sub }] (선택) — 이 화면 줄 목록. 틀이 'hada-v3-refs'에 모아 채팅·피드 '@' 정보 가리킴 후보로 씀(규칙 '댓글·멘션 대상')
-  //   보조창 폭은 틀이 정하고(380, 340–760) 화면은 열림만 알린다. 채팅 '이 화면'은 chat.row(보조창에 연 줄 이름)로 줄 스레드가 됨
+  //   보조창 폭은 틀이 정하고(기본 · 최소 · 최대 = 값 이름 보조창-폭-*) 화면은 열림만 알린다. 채팅 '이 화면'은 chat.row(보조창에 연 줄 이름)로 줄 스레드가 됨
   frPage(v) { const f = this.frShellVals(), p = (v && v.page) || {}, a = p.aside || {}, c = p.chat || {};
     return { title: p.title || f.titleText || '', icon: p.icon || f.titleIcon, count: p.count == null ? '' : String(p.count),
       aside: { on: !!a.on, label: a.label || '보조창', close: a.close || (() => {}) }, chat: { row: c.row || null }, help: p.help && p.help.t ? { t: String(p.help.t), man: p.help.man ? String(p.help.man) : '' } : null, refs: Array.isArray(p.refs) ? p.refs : null, sub: p.sub && p.sub.value ? { label: String(p.sub.label || ""), value: String(p.sub.value) } : null }; }
@@ -597,11 +597,11 @@ class Component extends DCLogic {
   }
   // 보조창 겉 상자(틀): 폭 · 끌기 · 화살표 키 · 닫기 — frameApply가 v.page.aside로 부름(화면이 직접 부르지 않음)
   awEl() { return typeof document !== 'undefined' && document.querySelector ? document.querySelector('aside[data-aside]') : null; }
-  awMax() { const el = this.awEl(), p = el && el.parentElement; const room = p ? p.clientWidth - 480 : 760; return Math.max(340, Math.min(760, room)); }
-  awClamp(w) { return Math.max(340, Math.min(this.awMax(), Math.round(w))); }
-  awNow() { const S = this.state; return Math.max(340, Math.min(760, Math.round(S.aw || (S.lx || {}).aw || 380))); }
+  awMax() { const el = this.awEl(), p = el && el.parentElement; const room = p ? p.clientWidth - ⟦값:보조창-본문-최소⟧ : ⟦값:보조창-폭-최대⟧; return Math.max(⟦값:보조창-폭-최소⟧, Math.min(⟦값:보조창-폭-최대⟧, room)); }
+  awClamp(w) { return Math.max(⟦값:보조창-폭-최소⟧, Math.min(this.awMax(), Math.round(w))); }
+  awNow() { const S = this.state; return Math.max(⟦값:보조창-폭-최소⟧, Math.min(⟦값:보조창-폭-최대⟧, Math.round(S.aw || (S.lx || {}).aw || ⟦값:보조창-폭-기본⟧))); }
   awKeep() { const LX = Object.assign({}, this.state.lx || {}, { aw: this.awNow() }); this.setState({ lx: LX }); }
-  awStart(e) { if (e && e.preventDefault) e.preventDefault(); const t = Date.now(); if (this._awT && t - this._awT < 350) { this._awT = 0; this.setState({ aw: 380 }); this.awKeep(); return; } this._awT = t;
+  awStart(e) { if (e && e.preventDefault) e.preventDefault(); const t = Date.now(); if (this._awT && t - this._awT < 350) { this._awT = 0; this.setState({ aw: ⟦값:보조창-폭-기본⟧ }); this.awKeep(); return; } this._awT = t;
     const el = this.awEl(), sc = el && el.offsetWidth ? (el.getBoundingClientRect().width / el.offsetWidth) || 1 : 1, w0 = el ? el.offsetWidth : this.awNow(), x0 = e.clientX;
     const mv = (ev) => this.setState({ aw: this.awClamp(w0 + (x0 - ev.clientX) / sc) }); const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); this.awKeep(); };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); }
@@ -661,7 +661,7 @@ class Component extends DCLogic {
     v.titleIcPick = (e) => { if (!can) return; const b = e && e.currentTarget && e.currentTarget.getBoundingClientRect ? e.currentTarget.getBoundingClientRect() : { left: 200, bottom: 100 }; this.setState({ icoP: { key: '__menu', x: Math.round(b.left), y: Math.round(b.bottom + 8) } }); }; }
   // ▲틀:코드
 
-  flash(t) { this.setState({ ex: t }); clearTimeout(this._ft); this._ft = setTimeout(() => this.setState({ ex: '' }), 3000); }
+  flash(t) { /* 짧은 글 = 알림 한 길(4-04) · notice 없는 틀 화면만 옛 띠(exOn) */ if (typeof this.notice === 'function') { this.notice(t, null, 3000, true); return; } this.setState({ ex: t }); clearTimeout(this._ft); this._ft = setTimeout(() => this.setState({ ex: '' }), 3000); }
   renderVals() {
     const v = Object.assign({}, this.shellVals()), S = this.state;
     v.page = { title: this.frShellVals().titleText || '기본 틀', count: '0', aside: { on: !!S.fa, label: '보조창', close: () => this.setState({ fa: false }) } };
