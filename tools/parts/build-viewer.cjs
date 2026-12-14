@@ -61,6 +61,9 @@ const EXTRA_SHEETS = [
  ["C-P60-view-check-parts.dc.html", "C-P60 · 보기 체크 - 타이틀 줄 + 기간 머리 · 보조창 열림/닫힘 · 빈 상태 · 끝남 접힘(키 요청)"],
  ["C-P61-view-matrix-parts.dc.html", "C-P61 · 보기 매트릭스 - 타이틀 줄 + 기간 머리 · 보조창 열림/닫힘 · 빈 상태 · 끝남 접힘(키 요청)"],
  ["C-P62-prop-new-parts.dc.html", "C-P62 · 속성 새 종류 - 사람 · 전화 · 사진 · 파일(칸 종류 12종 → 16종)"],
+ ["C-P63-view-cal-parts.dc.html", "C-P63 · 보기 캘린더 - 일 · 주 · 달 · 해 + tray · 보조창 열림/닫힘 · 빈 상태 · 끝남 접힘(키 요청)"],
+ ["C-P64-view-feed-parts.dc.html", "C-P64 · 보기 피드 - 목록 · 보조창 열림 · 빈 상태"],
+ ["C-P65-view-dash-parts.dc.html", "C-P65 · 보기 대시 카드형 - 카드 격자 · 보조창 열림 · 빈 상태"],
 ];
 for (const [f, t] of EXTRA_SHEETS) if (!list.some((x) => x.file === f)) list.push({ file: f, title: t, h: 0 });
 const key = (t) => { const m = t.match(/^C-P(\w+)/); const id = m ? m[1] : "zz"; return id.replace(/^0A/, "00A").replace(/^0B/, "00B"); };

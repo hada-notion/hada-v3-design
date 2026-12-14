@@ -58,8 +58,12 @@
   /* 날짜 전체 꼴: 어제 · 오늘 · 내일 + (요일), 그 밖 12/18(금) — 올해가 아니면 연도 붙임 · 시각이 있으면 뒤에 그대로. 날짜 꼴이 아니면 null(그대로 그림) */
   propDateShow(v) { const m = /^\s*(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?:\s+(\d{1,2}:\d{2}))?\s*$/.exec(String(v == null ? '' : v)); if (!m) return null;
     const d = new Date(+m[1], +m[2] - 1, +m[3]), t0 = new Date(), t = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate()), dd = Math.round((d - t) / 864e5), W = '일월화수목금토'[d.getDay()];
-    const day = dd === 0 ? '오늘' : dd === 1 ? '내일' : dd === -1 ? '어제' : (d.getFullYear() !== t.getFullYear() ? d.getFullYear() + '/' : '') + (d.getMonth() + 1) + '/' + d.getDate();
+    const day = (d.getFullYear() !== t.getFullYear() ? d.getFullYear() + '/' : '') + (d.getMonth() + 1) + '/' + d.getDate();   /* 절대 날짜만 — 오늘 · 내일 · 어제 안 씀(대표 261214) */
     return day + '(' + W + ')' + (m[4] ? ' ' + m[4] : ''); }
+  /* 피드 꼴(기록 피드 · 댓글 · 채팅 스레드 — 시간순으로 흐르는 보기만): 절대 날짜 뒤 괄호로 상대 — '12/16(수) 14:05 (방금)' · '12/15(화) (어제)'. 방금 = 같은 날 · 시각이 1분 안(now = 밀리초, 안 주면 지금). 상대가 없으면 절대 그대로 */
+  propDateFeed(v, now) { const s = this.propDateShow(v); if (!s) return null; const m = /^\s*(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?\s*$/.exec(String(v)), n = new Date(now == null ? Date.now() : now), d0 = new Date(+m[1], +m[2] - 1, +m[3]), n0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()), dd = Math.round((d0 - n0) / 864e5);
+    let rel = ''; if (dd === 0) { rel = m[4] != null && Math.abs(n - new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5])) < 60000 ? '방금' : '오늘'; } else if (dd === -1) rel = '어제'; else if (dd === 1) rel = '내일';
+    return rel ? s + ' (' + rel + ')' : s; }
   /* 학교 꼬리표 = 학교급 한 글자(초 · 중 · 고) */
   propSchoolLv(n) { const t = String(n || ''); return /초등학교$|초$/.test(t) ? '초' : /중학교$|중$/.test(t) ? '중' : /고등학교$|고$/.test(t) ? '고' : ''; }
   propLink(k, v, r, short) { const t = String(v == null ? '' : v).trim(); if (!t) return null;
