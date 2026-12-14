@@ -339,15 +339,15 @@ html,body{height:100%;margin:0;overflow:hidden}
 #out iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:${HV("회색-1")}}
 #out iframe.pre{display:block;visibility:hidden}
 #out iframe.on{display:block;visibility:visible}
-#gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:${HV("회색-1.2")};color:${HV("회색-9")};font-family:'Noto Sans KR',system-ui,sans-serif;overflow:auto}
+#gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:${HV("회색-1.2")};color:${HV("회색-9")};font-family:⟦값:글꼴-기본⟧;overflow:auto}
 #gate[hidden]{display:none}
 #gate:focus{outline:none}
-.g-tag{position:absolute;left:32px;top:28px;padding:3px 10px;border-radius:999px;background:${HV("회색-2")};font-size:12px;font-weight:500;color:${HV("회색-8")}}
+.g-tag{position:absolute;left:32px;top:28px;padding:3px 10px;border-radius:999px;background:${HV("회색-2")};⟦값:글자꼴-세부설명-강조⟧;color:${HV("회색-8")}}
 .g-split{position:absolute;inset:0;display:flex}
 .g-hero{position:relative;overflow:hidden;flex:0 0 50%;box-sizing:border-box;padding:56px 72px;display:flex;flex-direction:column;justify-content:space-between;background:${HV("브랜드")};color:${HV("회색-1")}}
 .g-ph{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity .7s ease}
 .g-ph.on{opacity:1}
-.g-phbtn{position:absolute;top:56px;right:72px;z-index:2;display:flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid rgba(255,255,255,0.4);border-radius:8px;background:rgba(16,28,70,0.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:${HV("회색-1")};font:inherit;font-size:13px;font-weight:500;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,0.4)}
+.g-phbtn{position:absolute;top:56px;right:72px;z-index:2;display:flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid rgba(255,255,255,0.4);border-radius:8px;background:rgba(16,28,70,0.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:${HV("회색-1")};font:inherit;⟦값:글자꼴-본문-강조⟧;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,0.4)}
 .g-phbtn:hover{background:rgba(16,28,70,0.7)}
 .g-phbtn:focus-visible{outline:2px solid ${HV("회색-1")};outline-offset:2px}
 .g-phbtn{opacity:0;pointer-events:none;transition:opacity .15s}.g-hero:hover .g-phbtn,.g-phbtn:focus-visible{opacity:1;pointer-events:auto}   /* 사진 변경 = 원장·실장만(부품이 역할 보고 넣음), 사진 위에 마우스 · 키보드 포커스일 때만(대표 261213) */
@@ -359,7 +359,7 @@ ${TOAST_CSS}
 .g-hero.g-photo::after{display:none}
 .g-hero.g-photo>*:not(.g-ph):not(.g-shade):not(.g-phbtn){position:relative}
 .g-bot{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.g-cap{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:500;color:${HV("회색-1")};text-shadow:0 1px 2px rgba(0,0,0,0.6),0 0 8px rgba(0,0,0,0.45)}
+.g-cap{display:flex;align-items:center;gap:10px;⟦값:글자꼴-세부설명-강조⟧;color:${HV("회색-1")};text-shadow:0 1px 2px rgba(0,0,0,0.6),0 0 8px rgba(0,0,0,0.45)}
 .g-dots{display:flex;gap:6px}
 .g-dots i{width:6px;height:6px;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,0.45);background:rgba(255,255,255,0.45);transition:width .3s,background .3s}
 .g-dots i.on{width:18px;background:${HV("회색-1")}}
@@ -367,60 +367,60 @@ ${TOAST_CSS}
 .g-hero::after{content:"";position:absolute;right:-180px;bottom:-180px;width:520px;height:520px;border-radius:50%;border:72px solid rgba(255,255,255,0.06);pointer-events:none}
 .g-logo svg{width:120px;height:auto;display:block}
 .g-pitch{display:flex;flex-direction:column;gap:16px;max-width:460px}
-.g-h1{font-size:40px;font-weight:700;line-height:1.3;letter-spacing:-0.01em}
-.g-sub{font-size:16px;line-height:1.6;color:rgba(255,255,255,0.8)}
+.g-h1{⟦값:글자꼴-표지⟧;line-height:1.3;letter-spacing:-0.01em}
+.g-sub{⟦값:글자꼴-안내글⟧;line-height:1.6;color:rgba(255,255,255,0.8)}
 .g-feat{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-direction:column;gap:20px}
 .g-feat li{display:flex;align-items:center;gap:14px}
 .g-feat li>span:last-child{display:flex;flex-direction:column;gap:2px}
-.g-feat b{font-size:15px;font-weight:700}
-.g-feat b+span{font-size:13px;color:rgba(255,255,255,0.75)}
+.g-feat b{⟦값:글자꼴-소제목⟧}
+.g-feat b+span{⟦값:글자꼴-본문⟧;color:rgba(255,255,255,0.75)}
 .g-fi{width:40px;height:40px;flex:none;border-radius:10px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center}
-.g-foot{font-size:12px;color:rgba(255,255,255,0.75)}
+.g-foot{⟦값:글자꼴-세부설명⟧;color:rgba(255,255,255,0.75)}
 .g-side{position:relative;flex:1;display:flex;align-items:center;justify-content:center;overflow:auto}
 .g-rlogo{display:none;color:${HV("회색-9")}}
-.g-hi{font-size:16px;color:rgba(255,255,255,0.8)}
-.g-bcnt{margin-top:6px;font-size:14px;font-weight:500;color:rgba(255,255,255,0.8)}   /* 학원 이름 아래 '관 N곳'(대표 261213 — 관 수 상자 뺌) */
+.g-hi{⟦값:글자꼴-안내글⟧;color:rgba(255,255,255,0.8)}
+.g-bcnt{margin-top:6px;⟦값:글자꼴-본문-강조⟧;color:rgba(255,255,255,0.8)}   /* 학원 이름 아래 '관 N곳'(대표 261213 — 관 수 상자 뺌) */
 .g-stats{display:flex;gap:12px;margin-top:28px}
 .g-stat{flex:1;box-sizing:border-box;padding:16px 18px;border-radius:12px;background:rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:2px}
-.g-stat b{font-size:28px;font-weight:700;line-height:1.2}
-.g-stat span{font-size:13px;color:rgba(255,255,255,0.75)}
+.g-stat b{⟦값:글자꼴-타이틀⟧;line-height:1.2}
+.g-stat span{⟦값:글자꼴-본문⟧;color:rgba(255,255,255,0.75)}
 .g-nar{display:none}
 @media (max-width:900px){.g-hero{display:none}.g-rlogo{display:block}.g-nar{display:block}}
 .g-top{position:absolute;top:0;right:20px;height:55px;display:flex;align-items:center;z-index:6}
 .g-aca{box-sizing:border-box;border:1px solid ${HV("회색-2.2")};border-radius:12px;background:${HV("회색-1")};width:100%;min-height:72px;padding:12px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;text-align:left;font-family:inherit;color:inherit}
 .g-aca:hover{background:${HV("회색-1.3")}}
 .g-aca.on{border-color:${HV("브랜드")};background:${HV("회색-1.6")}}
-.g-ini{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex:none}
+.g-ini{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;⟦값:글자꼴-소제목⟧;flex:none}
 .g-col{width:380px;display:flex;flex-direction:column;align-items:center;gap:28px}
 .g-card{box-sizing:border-box;border:1px solid ${HV("회색-2.2")};border-radius:12px;background:${HV("회색-1")};width:100%;padding:24px;display:flex;flex-direction:column;gap:14px}
-.g-btn{height:48px;border:1px solid ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};display:flex;align-items:center;justify-content:center;gap:12px;font-size:15px;font-weight:500;color:${HV("회색-9")};cursor:pointer;font-family:inherit}
+.g-btn{height:48px;border:1px solid ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};display:flex;align-items:center;justify-content:center;gap:12px;⟦값:글자꼴-본문-강조⟧;color:${HV("회색-9")};cursor:pointer;font-family:inherit}
 .g-btn:hover{background:${HV("회색-1.3")}}
-.g-err{padding:10px 12px;border-radius:8px;background:${HV("빨강-2")};color:${HV("빨강-7")};font-size:13px;font-weight:500;line-height:1.6}
+.g-err{padding:10px 12px;border-radius:8px;background:${HV("빨강-2")};color:${HV("빨강-7")};⟦값:글자꼴-본문-강조⟧;line-height:1.6}
 /* 관리자 전용 · 처음 설정(원장이 없는 새 서버에서만) */
-.g-link{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:0;border-radius:8px;background:transparent;font-family:inherit;font-size:13px;font-weight:500;color:${HV("회색-6")};cursor:pointer;text-decoration:none}
+.g-link{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:0;border-radius:8px;background:transparent;font-family:inherit;⟦값:글자꼴-본문-강조⟧;color:${HV("회색-6")};cursor:pointer;text-decoration:none}
 .g-link:hover,.g-link:focus-visible{background:${HV("회색-2")};color:${HV("회색-9")};outline:none}
-.g-proto{align-self:center;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 10px;border-radius:999px;background:${HV("회색-2")};font-size:12px;color:${HV("회색-8")}}
+.g-proto{align-self:center;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 10px;border-radius:999px;background:${HV("회색-2")};⟦값:글자꼴-세부설명⟧;color:${HV("회색-8")}}
 .g-sw{width:36px;height:20px;flex:none;border:0;border-radius:999px;padding:0;position:relative;cursor:pointer;background:${HV("회색-3")}}
 .g-sw[aria-checked="true"]{background:${HV("브랜드")}}
 .g-sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:${HV("회색-1")};box-shadow:0 1px 2px rgba(31,30,27,0.25);transition:transform .15s}
 .g-sw[aria-checked="true"]::after{transform:translateX(16px)}
 .g-fld{display:flex;flex-direction:column;gap:6px}
-.g-fld label,.g-fld>span{font-size:13px;font-weight:500}
-.g-in{height:40px;box-sizing:border-box;border:1px solid ${HV("회색-3")};border-radius:8px;padding:0 12px;font-size:14px;font-family:inherit;color:${HV("회색-9")};background:${HV("회색-1")};width:100%}
+.g-fld label,.g-fld>span{⟦값:글자꼴-본문-강조⟧}
+.g-in{height:40px;box-sizing:border-box;border:1px solid ${HV("회색-3")};border-radius:8px;padding:0 12px;⟦값:글자꼴-본문⟧;font-family:inherit;color:${HV("회색-9")};background:${HV("회색-1")};width:100%}
 .g-in:focus{outline:2px solid ${HV("브랜드")};outline-offset:-1px;border-color:${HV("브랜드")}}
-.g-help{font-size:12px;color:${HV("회색-6")};line-height:1.6}
+.g-help{⟦값:글자꼴-세부설명⟧;color:${HV("회색-6")};line-height:1.6}
 .g-brs{display:flex;flex-wrap:wrap;gap:8px}
 .g-br{display:flex;align-items:center;height:32px;border:1px solid ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};overflow:hidden}
-.g-br input{border:0;height:30px;width:96px;padding:0 4px 0 10px;font-size:13px;font-family:inherit;background:transparent}
+.g-br input{border:0;height:30px;width:96px;padding:0 4px 0 10px;⟦값:글자꼴-본문⟧;font-family:inherit;background:transparent}
 .g-br input:focus{outline:none}
 .g-br:focus-within{border-color:${HV("브랜드")}}
-.g-br button{border:0;background:transparent;width:28px;height:30px;cursor:pointer;color:${HV("회색-6")};font-size:16px;font-family:inherit}
+.g-br button{border:0;background:transparent;width:28px;height:30px;cursor:pointer;color:${HV("회색-6")};⟦값:글자꼴-안내글⟧;font-family:inherit}
 .g-br button:hover{color:${HV("빨강-7")}}
-.g-add{height:32px;box-sizing:border-box;padding:0 10px;border:1px dashed ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};font-size:13px;font-family:inherit;color:${HV("회색-6")};cursor:pointer}
-.g-pri{height:44px;border:0;border-radius:8px;background:${HV("브랜드")};color:${HV("회색-1")};font-size:15px;font-weight:500;font-family:inherit;cursor:pointer}
+.g-add{height:32px;box-sizing:border-box;padding:0 10px;border:1px dashed ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};⟦값:글자꼴-본문⟧;font-family:inherit;color:${HV("회색-6")};cursor:pointer}
+.g-pri{height:44px;border:0;border-radius:8px;background:${HV("브랜드")};color:${HV("회색-1")};⟦값:글자꼴-본문-강조⟧;font-family:inherit;cursor:pointer}
 .g-pri:hover{background:${HV("브랜드-진함")}}
 .g-pri[disabled]{opacity:.6;cursor:default}
-.g-ok{padding:12px 14px;border-radius:8px;background:${HV("초록-2")};color:${HV("초록-6")};font-size:13px;font-weight:500;line-height:1.7}
+.g-ok{padding:12px 14px;border-radius:8px;background:${HV("초록-2")};color:${HV("초록-6")};⟦값:글자꼴-본문-강조⟧;line-height:1.7}
 .g-read{align-self:flex-start;box-sizing:border-box;width:100%;max-width:820px;padding:72px 48px 64px;display:flex;flex-direction:column;gap:14px}
 .g-side.g-tall{align-items:flex-start}
 .g-tall>.g-col{margin:0 auto}
@@ -429,56 +429,56 @@ ${TOAST_CSS}
 .g-col.g-w{width:440px;gap:20px;padding:72px 0 88px}
 .g-hd{align-self:stretch;display:flex;flex-direction:column;gap:6px}
 .g-hd.g-c{align-self:auto;text-align:center}
-.g-hd-t{font-size:22px;font-weight:700}
-.g-hd-s{font-size:14px;color:${HV("회색-6")};line-height:1.6}
-.g-note{font-size:13px;color:${HV("회색-8")};line-height:1.7}
-.g-note.g-c{font-size:12px;color:${HV("회색-6")};text-align:center;white-space:nowrap}
-.g-keep{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:${HV("회색-9")};cursor:pointer;min-height:32px}
+.g-hd-t{⟦값:글자꼴-큰제목⟧}
+.g-hd-s{⟦값:글자꼴-본문⟧;color:${HV("회색-6")};line-height:1.6}
+.g-note{⟦값:글자꼴-본문⟧;color:${HV("회색-8")};line-height:1.7}
+.g-note.g-c{⟦값:글자꼴-세부설명⟧;color:${HV("회색-6")};text-align:center;white-space:nowrap}
+.g-keep{display:flex;align-items:center;justify-content:center;gap:8px;⟦값:글자꼴-본문⟧;color:${HV("회색-9")};cursor:pointer;min-height:32px}
 .g-keep input{width:16px;height:16px;margin:0;accent-color:${HV("브랜드")};cursor:pointer;flex:none}
 .g-fbar{align-self:stretch;display:flex;align-items:center;justify-content:space-between}
 .g-grow{flex:1}
 .g-si{flex:none}
-.g-wait{color:${HV("회색-6")};font-size:14px}
+.g-wait{color:${HV("회색-6")};⟦값:글자꼴-본문⟧}
 .g-load{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:${HV("회색-1.7")}}
-.g-load-t{font-size:13px;color:${HV("회색-6")}}
+.g-load-t{⟦값:글자꼴-본문⟧;color:${HV("회색-6")}}
 .g-blogo{color:${HV("회색-9")}}
 .g-bcol{width:440px;display:flex;flex-direction:column;gap:16px}
 @media (max-width:767px){.g-col,.g-bcol{max-width:calc(100% - 32px)}}   /* 휴대폰 폭: 입구 칸(로그인 380 · 관 선택 440)이 화면 끝에 붙던 것 → 양옆 16px(대표 검수 261213) */
-.g-bk{font-size:13px;font-weight:500;color:${HV("회색-6")};margin-bottom:4px}
-.g-bs{font-size:13px;color:${HV("회색-6")};margin-top:4px}
+.g-bk{⟦값:글자꼴-본문-강조⟧;color:${HV("회색-6")};margin-bottom:4px}
+.g-bs{⟦값:글자꼴-본문⟧;color:${HV("회색-6")};margin-top:4px}
 .g-ph{background-image:var(--ph)}
 .g-ini{background:var(--bg);color:var(--ink)}
 .g-am{flex:1;display:flex;flex-direction:column;line-height:1.4}
-.g-an{font-size:15px;font-weight:700}
-.g-ad{font-size:13px;color:${HV("회색-6")}}
+.g-an{⟦값:글자꼴-소제목⟧}
+.g-ad{⟦값:글자꼴-본문⟧;color:${HV("회색-6")}}
 .g-ac{color:${HV("회색-6")}}
-.g-bn{font-size:12px;color:${HV("회색-6")};line-height:1.6}
+.g-bn{⟦값:글자꼴-세부설명⟧;color:${HV("회색-6")};line-height:1.6}
 /* 관이 많을 때(대표 261213): 한 쪽 5개 · 점(사진 점과 같은 모양) + 좌우 화살표 + ←/→ · 관 16개부터 점 위에 이름 찾기 · 전체 관 줄은 점 아래 고정 */
 .g-blist{display:flex;flex-direction:column;gap:16px}
 .g-pg{display:flex;align-items:center;justify-content:center;gap:12px}
-.g-pg button{width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:${HV("회색-6")};font:inherit;font-size:18px;line-height:1;cursor:pointer}
+.g-pg button{width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:${HV("회색-6")};font:inherit;⟦값:글자꼴-안내글⟧;line-height:1;cursor:pointer}
 .g-pg button:hover{background:${HV("회색-2")}}.g-pg button[disabled]{opacity:.35;cursor:default;background:transparent}
 .g-pg button:focus-visible{outline:2px solid ${HV("브랜드")};outline-offset:2px}
 .g-pg .g-dots i{box-shadow:none;background:${HV("회색-3")};cursor:pointer}.g-pg .g-dots i.on{background:${HV("브랜드")}}
-.g-bfind{box-sizing:border-box;width:100%;height:40px;padding:0 12px;border:1px solid ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};font:inherit;font-size:14px;color:${HV("회색-9")}}
+.g-bfind{box-sizing:border-box;width:100%;height:40px;padding:0 12px;border:1px solid ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};font:inherit;⟦값:글자꼴-본문⟧;color:${HV("회색-9")}}
 .g-bfind:focus{outline:none;border-color:${HV("브랜드")}}
-.g-bnone{padding:16px 4px;font-size:13px;color:${HV("회색-6")}}
-.g-allbr{box-sizing:border-box;width:100%;height:48px;padding:0 16px;border:0;border-radius:10px;background:${HV("회색-2")};color:${HV("회색-8")};display:flex;align-items:center;gap:10px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;text-align:left}
+.g-bnone{padding:16px 4px;⟦값:글자꼴-본문⟧;color:${HV("회색-6")}}
+.g-allbr{box-sizing:border-box;width:100%;height:48px;padding:0 16px;border:0;border-radius:10px;background:${HV("회색-2")};color:${HV("회색-8")};display:flex;align-items:center;gap:10px;font:inherit;⟦값:글자꼴-본문-강조⟧;cursor:pointer;text-align:left}
 .g-allbr:hover{background:${HV("회색-2.2")}}.g-allbr:focus-visible{outline:2px solid ${HV("브랜드")};outline-offset:2px}
-.g-allbr .g-si{width:18px;height:18px;flex:none;color:${HV("회색-6")}}.g-allt{flex:1}.g-allm{font-size:12px;font-weight:400;color:${HV("회색-6")}}
+.g-allbr .g-si{width:18px;height:18px;flex:none;color:${HV("회색-6")}}.g-allt{flex:1}.g-allm{⟦값:글자꼴-세부설명⟧;color:${HV("회색-6")}}
 .g-dlg{position:fixed;inset:0;z-index:300;background:rgba(31,30,27,0.32);display:flex;align-items:center;justify-content:center}
 .g-dlgb{box-sizing:border-box;width:520px;max-width:calc(100% - 32px);background:${HV("회색-1")};border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px ${HV("회색-2.2")};padding:24px;display:flex;flex-direction:column;gap:16px;color:${HV("회색-9")}}
-.g-dlgt{font-size:16px;font-weight:700}.g-dlgs{font-size:13px;color:${HV("회색-6")};margin-top:-10px}
+.g-dlgt{⟦값:글자꼴-소제목⟧}.g-dlgs{⟦값:글자꼴-본문⟧;color:${HV("회색-6")};margin-top:-10px}
 .g-ths{display:flex;gap:12px}
 .g-th{position:relative;flex:0 0 140px;height:100px;border-radius:8px;background:center/cover no-repeat ${HV("회색-2")};background-image:var(--ph);box-shadow:inset 0 0 0 1px rgba(0,0,0,0.08)}
-.g-thn{position:absolute;left:6px;top:6px;padding:1px 6px;border-radius:4px;background:rgba(16,28,70,0.6);color:${HV("회색-1")};font-size:11px;font-weight:600}
+.g-thn{position:absolute;left:6px;top:6px;padding:1px 6px;border-radius:4px;background:rgba(16,28,70,0.6);color:${HV("회색-1")};⟦값:글자꼴-세부설명-강조⟧}
 .g-thb{position:absolute;right:4px;bottom:4px;display:flex;gap:2px}
-.g-thb button{width:26px;height:26px;border:0;border-radius:6px;background:rgba(255,255,255,0.92);color:${HV("회색-8")};font:inherit;font-size:13px;cursor:pointer}
+.g-thb button{width:26px;height:26px;border:0;border-radius:6px;background:rgba(255,255,255,0.92);color:${HV("회색-8")};font:inherit;⟦값:글자꼴-본문⟧;cursor:pointer}
 .g-thb button[disabled]{opacity:.4;cursor:default}.g-thb button:focus-visible{outline:2px solid ${HV("브랜드")}}
-.g-thadd{flex:0 0 140px;height:100px;box-sizing:border-box;border:1px dashed ${HV("회색-3")};border-radius:8px;background:transparent;color:${HV("회색-6")};font:inherit;font-size:13px;cursor:pointer}
+.g-thadd{flex:0 0 140px;height:100px;box-sizing:border-box;border:1px dashed ${HV("회색-3")};border-radius:8px;background:transparent;color:${HV("회색-6")};font:inherit;⟦값:글자꼴-본문⟧;cursor:pointer}
 .g-thadd:hover{background:${HV("회색-1.2")}}
 .g-dlgf{display:flex;justify-content:flex-end}
-.g-dlgf button{height:40px;padding:0 18px;border:1px solid ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};font:inherit;font-size:14px;cursor:pointer}
+.g-dlgf button{height:40px;padding:0 18px;border:1px solid ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};font:inherit;⟦값:글자꼴-본문⟧;cursor:pointer}
 </style>`;
 const MD = fs.readFileSync(path.join(__dirname, "parts/md-blocks.js"), "utf8").replace(/^﻿/, "").replace(/\nif \(typeof module[^\n]*\n?$/, "\n");
 // 화면은 처음 열 때 불러옴(data-src → src) — 화면이 많아져도 첫 화면이 가볍게
