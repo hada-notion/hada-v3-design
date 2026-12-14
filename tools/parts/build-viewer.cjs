@@ -60,6 +60,7 @@ const EXTRA_SHEETS = [
  ["C-P59-view-card-parts.dc.html", "C-P59 · 보기 카드(묶음 위아래) - 타이틀 줄 + 기간 머리 · 보조창 열림/닫힘 · 빈 상태 · 끝남 접힘(키 요청)"],
  ["C-P60-view-check-parts.dc.html", "C-P60 · 보기 체크 - 타이틀 줄 + 기간 머리 · 보조창 열림/닫힘 · 빈 상태 · 끝남 접힘(키 요청)"],
  ["C-P61-view-matrix-parts.dc.html", "C-P61 · 보기 매트릭스 - 타이틀 줄 + 기간 머리 · 보조창 열림/닫힘 · 빈 상태 · 끝남 접힘(키 요청)"],
+ ["C-P62-prop-new-parts.dc.html", "C-P62 · 속성 새 종류 - 사람 · 전화 · 사진 · 파일(칸 종류 12종 → 16종)"],
 ];
 for (const [f, t] of EXTRA_SHEETS) if (!list.some((x) => x.file === f)) list.push({ file: f, title: t, h: 0 });
 const key = (t) => { const m = t.match(/^C-P(\w+)/); const id = m ? m[1] : "zz"; return id.replace(/^0A/, "00A").replace(/^0B/, "00B"); };
