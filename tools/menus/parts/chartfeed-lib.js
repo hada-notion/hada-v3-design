@@ -354,7 +354,8 @@
     secs.forEach((g) => { const L = g.rr || []; g.cards.forEach((c, i) => { const r = L[i]; if (!r) return; c.ckn = tSt(r) === 'now' ? '1' : '0'; });
       const same = !!g.heads.length && W && L[0] && tk(L[0]) != null && L.every((r) => tk(r) === tk(L[0]));
       if (!same) g.cards.forEach((c, i) => { c.lateOn = !!L[i] && missR(L[i]); });
-      if (!g.heads.length || !L.length) return; const h = g.heads[g.heads.length - 1], o2 = cnt(L); h.xSum = sumT(o2); h.xBkOn = false; h.xTOn = false;
+      if (!g.heads.length || !L.length) return; const h = g.heads[g.heads.length - 1], o2 = cnt(L); h.xSum = sumT(o2);
+      if (P.rowHead && same) { const tch = (L[0].x && L[0].x.tch) || L[0].tch || '', okN = ST.filter((x) => /^(출석|지각)$/.test(x.v)).reduce((n, x) => n + (o2[x.v] || 0), 0); h.xSum = [tch ? '강사 ' + tch : '', '출석 ' + okN + '/' + L.length].filter(Boolean).concat(ST.filter((x) => !/^출석$/.test(x.v)).map((x) => x.v + ' ' + (o2[x.v] || 0)), [noneT + ' ' + (o2[''] || 0)]).join(' · '); }   /* 수업 머리 줄(⑥-02): 클래스 · 시각(머리 글) + 강사 · 출석 n/m(출석+지각 / 수강 학생) · 나머지 상태 수 */ h.xBkOn = false; h.xTOn = false;
       if (BK) { const gt = L.filter((r) => !valOf(r) && !ro(r)); h.xBkOn = true; h.xBkT = BK.label; h.xBkDis = gt.length ? '' : 'true'; h.xBkOp = gt.length ? '1' : '0.4'; h.xBkCur = gt.length ? 'pointer' : 'default'; h.xBkTip = gt.length ? '이 묶음 ' + noneT + ' ' + gt.length + P.unit + '만 ' + BK.to + this.ckRo2(BK.to) : (L.some((r) => !valOf(r)) ? '수정할 수 없는 줄입니다' : noneT + '인 줄이 없습니다');
         h.xBk = (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (!gt.length) return; const before = this.ckPut(gt, BK.to, null, true, C.col); if (before) this.notice(h.label + ' ' + noneT + ' ' + gt.length + P.unit + this.josa(P.unit, '을', '를') + ' ' + BK.to + this.ckRo2(BK.to) + ' 체크했습니다', before); }; }
       if (same) { const t = tSt(L[0]), m = L.filter(missR).length; h.xTOn = t !== 'now';

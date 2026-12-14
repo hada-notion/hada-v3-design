@@ -11,11 +11,11 @@
       '크기': { type: 'text', get: (r) => r.size, key: undefined, ph: undefined, ro: true } };
     s.cols = s.cols.map((c) => Object.assign({}, c, X[c.name] || {})); s.xcols = [];
     s.tabs = s.tabs.map((t) => (t.status === '운영 자료' ? Object.assign({}, t, { label: '전체' }) : t));   /* 운영 자료 화면 = 탭 하나 '전체'(구분 운영 자료) */
-    Object.assign(s, { noBulk: true, rows: () => this.mtRows(), store: { key: 'hada-v3-files', undoKey: '__mt', seed: () => this.mtSeed() },   /* 저장 = 선언 store(읽기 · 쓰기 · 처음 예시 · 되돌리기 꾸러미 열쇠) */ cover: (r) => this.mtC()[r.kind], rowMenu: () => [], rowAct: () => {},   /* 파일 업로드 = 파일 칸 · 파일 탭 [파일 업로드](규칙 '메뉴 검토 판단 기준' 1, 261210) */
+    Object.assign(s, { add: { ways: '한 개' }, rows: () => this.mtRows(), store: { key: 'hada-v3-files', undoKey: '__mt', seed: () => this.mtSeed() },   /* 저장 = 선언 store(읽기 · 쓰기 · 처음 예시 · 되돌리기 꾸러미 열쇠) */ cover: (r) => this.mtC()[r.kind], rowMenu: () => [], rowAct: () => {},   /* 파일 업로드 = 파일 칸 · 파일 탭 [파일 업로드](규칙 '메뉴 검토 판단 기준' 1, 261210) */
       perm: { make: { v: '가능' }, edit: { v: '일부', why: '자기가 업로드한 자료만 수정합니다' }, trash: { v: '가능' }, trashKind: 'trash', cascade: ['material_files'] },
       addTip: '자료를 생성한 뒤 줄 메뉴에서 파일을 업로드합니다', mvText: '이 탭 구분으로 추가합니다', cardNote: '구분 색 표지',
       list: { pre: '', badge: (r) => (r.files.length ? null : ['파일 없음', (this.optClr('기본') || this.STONE().비활성.slice(2, 4))[0]]) },
-      hooks: Object.assign({}, s.hooks, { addRow: () => this.mtAdd(), edBuild: (r) => this.mtEdBuild(r), edCommit: () => this.mtEdCommit(), bkOpen: () => this.flash('자료는 한 개씩 추가합니다') }),
+      hooks: Object.assign({}, s.hooks, { addRow: () => this.mtAdd(), edBuild: (r) => this.mtEdBuild(r), edCommit: () => this.mtEdCommit() }),
       aside: { label: '자료 상세 서랍', tabs: ['정보', '파일'], em: (r, c, tab) => (tab === '파일' ? this.mtEm(r) : null), head: (r) => ({ info: [r.kind, '파일 ' + r.fileT, r.by] }), blocks: (r, c) => this.mtBlocks(r, c) },
       print: { sens: /$^/, warn: '', sub: (d) => [d.kind, '파일 ' + d.fileT, d.by], boxes: [['info', '기본 정보'], ['fl', '파일']],
         detail: (d, on) => [].concat(on.info ? [{ title: '기본 정보', rows: this.mtInfo(d).map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [])

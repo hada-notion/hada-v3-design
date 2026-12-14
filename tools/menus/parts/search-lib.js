@@ -15,7 +15,7 @@
     const ty = this.fType(a); if (ty === 'img' || ty === 'range') return [];
     const o = [t];
     if (ty === 'num' || /^-?[\d,]+(\.\d+)?$/.test(t)) { const z = t.replace(/,/g, ''); o.push(z); if (!isNaN(Number(z)) && z !== '') o.push(Number(z).toLocaleString('ko-KR')); }
-    if (ty === 'date') { const m = /^(\d{4})\D(\d{1,2})(?:\D(\d{1,2}))?/.exec(t); if (m) { o.push(m[1] + '.' + m[2].padStart(2, '0') + (m[3] ? '.' + m[3].padStart(2, '0') : ''), (+m[2]) + '월'); } }
+    if (ty === 'date') { const m = /^(\d{4})\D(\d{1,2})(?:\D(\d{1,2}))?/.exec(t); if (m) { o.push(m[1] + '.' + m[2].padStart(2, '0') + (m[3] ? '.' + m[3].padStart(2, '0') : ''), (+m[2]) + '월'); const sh = this.propDateShow ? this.propDateShow(t) : null; if (sh) o.push(sh); } }   /* 화면에 보이는 꼴('2012/3/14(수)')로도 맞음 — 표시와 검색이 같은 날짜 함수(propDateShow) */
     return o;
   }
   srchHit(r, q, AT) {   /* 줄 r이 검색어 q에 맞나. AT = 표의 칸 이름들 */
