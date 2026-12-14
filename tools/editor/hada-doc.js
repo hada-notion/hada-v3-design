@@ -23,7 +23,7 @@
   :host{display:block;font-family:inherit;color:#1F1E1B;--acc:#2F4FA8}
   .bar{display:flex;align-items:center;gap:6px;min-height:32px;margin-bottom:6px;font-size:12px;color:#6B6962}
   .bar .sp{flex:1}
-  .bar button,.pv select{height:28px;padding:0 10px;border:1px solid #CFCCC5;border-radius:7px;background:#FFF;font:inherit;font-size:12px;color:#2E2D29;cursor:pointer}
+  .bar button,.pv select{height:28px;padding:0 10px;border:⟦값:선-테두리⟧;border-radius:7px;background:#FFF;font:inherit;font-size:12px;color:#2E2D29;cursor:pointer}
   .bar button[aria-pressed="true"]{background:#E1EAFB;border-color:#9DB3E6;color:#2349A3}
   .saved{min-width:52px;text-align:right;color:#1E6B3A}
   .ed{min-height:120px;outline:none;font-size:14px;line-height:1.7;padding:4px 2px;word-break:keep-all;overflow-wrap:anywhere}
@@ -46,14 +46,14 @@
   .ed div[data-t="call"][data-i=""]{padding-left:14px}
   .ed div[data-t="call"][data-i=""]:hover::before{content:'＋';left:-2px;width:16px;font-size:12px;color:#B5B2AB}
   .ed div[data-t="call"][data-k="gray"]{background:#F1F1EF}.ed div[data-t="call"][data-k="brown"]{background:#F4EEEE}.ed div[data-t="call"][data-k="orange"]{background:#FBECDD}.ed div[data-t="call"][data-k="yellow"]{background:#FBF3DB}.ed div[data-t="call"][data-k="green"]{background:#EDF3EC}.ed div[data-t="call"][data-k="blue"]{background:#E7F3F8}.ed div[data-t="call"][data-k="purple"]{background:#F6F3F9}.ed div[data-t="call"][data-k="pink"]{background:#FAF1F5}.ed div[data-t="call"][data-k="red"]{background:#FDEBEC}
-  .cm{position:fixed;z-index:60;width:236px;padding:8px;background:#FFF;border:1px solid #E3E1DC;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);font-size:12px;color:#5F5E5A}
+  .cm{position:fixed;z-index:60;width:236px;padding:8px;background:#FFF;border:⟦값:선-구분⟧;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);font-size:12px;color:#5F5E5A}
   .cm .hd{padding:2px 4px 6px;font-weight:600;color:#8F8C85}
   .cm .row{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
   .cm button{border:0;background:transparent;border-radius:6px;cursor:pointer;font:inherit}
   .cm .ic{width:30px;height:30px;font-size:17px}.cm .ic:hover,.cm .ic[data-on="1"]{background:#EFEEEB}
   .cm .no{height:30px;padding:0 8px;color:#5F5E5A}.cm .no:hover,.cm .no[data-on="1"]{background:#EFEEEB}
   .cm .sw{width:22px;height:22px;border-radius:⟦값:모서리-4⟧px;box-shadow:inset 0 0 0 1px ⟦값:그림자-검정-08⟧}.cm .sw[data-on="1"]{box-shadow:0 0 0 2px #FFF,0 0 0 4px #2F4FA8}
-  .ed hr{border:0;border-top:1px solid #E3E1DC;margin:12px 4px;padding:0;height:0}
+  .ed hr{border:0;border-top:⟦값:선-구분⟧;margin:12px 4px;padding:0;height:0}
   .ed a{color:var(--acc)}
   .ed [data-empty]::after{content:attr(data-ph);color:#B5B2AB;pointer-events:none;position:absolute;left:4px;top:2px}
   .ed li[data-empty]::after{left:24px}.ed div[data-t="todo"][data-empty]::after{left:28px}.ed div[data-t="call"][data-empty]::after{left:42px;top:10px}.ed div[data-t="call"][data-i=""][data-empty]::after{left:14px}
@@ -66,7 +66,7 @@
   .menu .hd{padding:6px 8px 4px;font-size:11px;color:#8F8C85}
   .menu button{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border:0;border-radius:6px;background:transparent;font:inherit;text-align:left;cursor:pointer;color:#1F1E1B}
   .menu button[data-on="1"]{background:#F1F0EC}
-  .menu i{width:28px;height:28px;flex:none;border:1px solid #E3E1DC;border-radius:6px;display:flex;align-items:center;justify-content:center;background:#FFF}
+  .menu i{width:28px;height:28px;flex:none;border:⟦값:선-구분⟧;border-radius:6px;display:flex;align-items:center;justify-content:center;background:#FFF}
   .menu small{display:block;color:#8F8C85;font-size:⟦값:글자-12⟧px}
   .menu .no{padding:8px;color:#8F8C85}
   .fmt{display:flex;flex-direction:column;padding:3px}
@@ -75,7 +75,7 @@
   .fmt button{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:6px;background:transparent;font:inherit;cursor:pointer;color:#37352F}
   .fmt button svg{display:block}
   .fmt button:hover,.fmt button[data-on="1"]{background:#F1F0EC}
-  .fmt .cp{display:none;flex-direction:column;gap:6px;padding:8px 6px 4px;border-top:1px solid #EFEEEB;margin-top:3px}
+  .fmt .cp{display:none;flex-direction:column;gap:6px;padding:8px 6px 4px;border-top:⟦값:선-구분⟧;margin-top:3px}
   .fmt[data-cp="1"] .cp{display:flex}
   .fmt .cp b{font-size:11px;font-weight:600;color:#8F8C85}
   .fmt .cp .sw{display:flex;gap:4px}
