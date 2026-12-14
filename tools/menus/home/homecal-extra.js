@@ -10,13 +10,13 @@
     const C = (n, f) => this.optClr(n) || f, why = '홈 캘린더는 보기만 합니다';
     return [
       { id: '수업', name: '수업', c: C('주황', [this.OPTPAL0()[3][2], this.dotPal()['주황-짙음']]), go: '수업', menu: ['수업', '수업일정'] },
-      { id: '상담', name: '상담', c: ['#D8F0EE', '#0F6B66'], go: '상담', menu: ['학생', '상담'] },
+      { id: '상담', name: '상담', c: ['⟦값:청록-2|글자⟧', '⟦값:청록-7|글자⟧'], go: '상담', menu: ['학생', '상담'] },
       { id: '테스트', name: '테스트', c: C('보라', ['#EEE6F7', this.dotPal()['보라-진함']]), go: '테스트', menu: ['수업', '테스트'] },
       { id: '시험', name: '시험', c: C('빨강', ['#FBE3E0', '#9B2C20']), go: '시험성적', menu: ['학교', '시험성적'] },
       { id: '학사일정', name: '학사일정', c: C('보라', ['#ECE3F8', '#5B3499']), go: '학사일정', menu: ['학교', '학사일정'] },
       { id: '할일', name: '할 일', c: C('분홍', [this.OPTPAL0()[8][2], this.dotPal()['분홍-진함']]), off: true, go: '할 일', menu: ['운영', '할 일'] },
       { id: '근무', name: '직원 근무', c: C('파랑', ['#E1EAFB', '#2349A3']), off: true, go: '근무일정', menu: ['직원', '근무일정'] },
-      { id: '휴가', name: '직원 휴가', c: C('갈색', this.OPTPAL0()[2].slice(2, 4)), off: true, go: '휴가', menu: ['직원', '휴가'] },
+      { id: '휴가', name: '직원 휴가', c: '휴가', off: true, go: '휴가', menu: ['직원', '휴가'] },
       { id: '문의', name: '신규 문의', c: C('초록', ['#DDF0DD', '#2F6B2F']), off: true, go: '신규문의', menu: ['학생', '신규문의'] }];
   }
   SPEC() { if (this._spH) return this._spH; const s = this.SPEC0(), why = '홈 캘린더는 보기만 합니다 — 일정은 운영 › 운영일정에서 추가하고 수정합니다', go = { label: '운영일정으로 가기', menu: ['운영', '운영일정'] };
