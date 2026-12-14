@@ -224,7 +224,8 @@
     if (!D || !(D.src || (D.edit && D.edit.field))) return null;
     const get = (x, k) => { if (x == null) return ''; if (x[k] != null) return x[k]; if (x.f && x.f[k] != null) return x.f[k]; let v; try { v = this.attrText ? this.attrText(x, k) : ''; } catch (e) { v = ''; } return v == null ? '' : v; };
     const fill = (t, x) => String(t == null ? '' : t).replace(/\{([^{}]+)\}/g, (m, k) => { const v = get(x, k); return Array.isArray(v) ? v.join(', ') : v == null ? '' : String(v); });
-    const row$ = (t) => (typeof t === 'string' && t.indexOf('$row.') === 0 ? get(r, t.slice(5)) : t);
+    const row$ = (t) => (t === '$key' ? this.rowKey(r) : t === '$id' ? (r && r.id != null ? r.id : this.rowKey(r)) : t === '$name' ? String((r && r.name) || '').split('\u2063')[0].trim() : typeof t === 'string' && t.indexOf('$row.') === 0 ? get(r, t.slice(5)) : t);   /* 줄 값 자리표: $row.칸 · $name(이름 — 보이지 않는 표지 뺀 것) · $id(줄 id, 없으면 줄 열쇠) · $key(줄 열쇠) — 끼움 거르기 f는 이름과 id를 같은 꼴로 받음(나중에 id 칸이 생기면 선언의 자리표만 바꿈, 261214) */
+    const rowF = (t) => { const v = row$(t); return typeof v === 'string' ? v.split('\u2063')[0].trim() : v; };   /* 끼움 거르기 f 값: 이름에 붙은 보이지 않는 표지는 뺌(stuN과 같음) */
     const W = Object.keys(D.where || {}).map((k) => [k, row$(D.where[k])]);
     const ED0 = D.edit && D.edit.field ? D.edit : null, pk0 = this.rowKey(r);
     /* 반복 행 편집 선언(embed.<탭>.edit = { field, cols, blank, max, addT, drag }, 대표 261213 2-3-22 ⑧): 줄 자기 칸 field(줄 목록)를 보조창에서 더하고 · 고치고 · 끌어 순서 바꿈 — 저장은 lx.ed[줄][field](공용 반복 행 em.edit). src 없이 쓰면 이 줄 자기 목록 */
@@ -241,7 +242,7 @@
       add: D.add ? { t: D.add.label || '추가', go: () => { const fn = this[D.add.go]; if (typeof fn !== 'function') { this.flash('연결된 동작이 없습니다: ' + D.add.go); return; } fn.call(this, r); } } : undefined,   /* 추가 단추 선언 add = { label, go: '엔진 메서드 이름' } — 누르면 그 메서드를 (이 줄)로 부름 */
       line: (x) => { const b = fill(ln.b, x), C = b && tone[b] ? this.optClr(tone[b]) : null; return { t: fill(ln.t || (EC ? '{' + EC[0].f + '}' : '{이름}'), x), s: fill(ln.s, x), b, bBg: C ? C[0] : undefined, bInk: C ? C[1] : undefined, dot: C ? C[1] : undefined }; },
       detail: dt ? (x) => dt.map((k) => [k, get(x, k)]) : undefined,
-      menu: M ? { at: M.at, f: Array.isArray(M.f) ? M.f.map((q) => (Array.isArray(q) ? q.map(row$) : row$(q))) : M.f, tab: M.tab } : undefined };
+      menu: M ? { at: M.at, f: Array.isArray(M.f) ? M.f.map((q) => (Array.isArray(q) ? q.map(rowF) : rowF(q))) : M.f, tab: M.tab } : undefined };
   }
   /* 옵션 값 칩 읽는 줄 부품(대표 261212): 읽는 줄의 칩 모양 · ⋯ 색 메뉴 열기 — 보조창 값 줄(asSecs · 학생 ieSecs)이 같이 씀 */
   asChipVS(cg) { return 'display:inline-block;box-sizing:border-box;height:24px;margin:-1px 0;padding:0 ⟦값:간격-기본⟧px;border-radius:⟦값:모서리-작은⟧px;⟦값:글자꼴-세부설명-강조⟧;line-height:24px;vertical-align:top;background:' + (cg || ['⟦값:회색-2|글자⟧'])[0] + ';color:' + (cg || [0, '⟦값:회색-6|글자⟧'])[1]; }
