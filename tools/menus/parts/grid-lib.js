@@ -6,7 +6,7 @@
   tabRows(data, j) { const t = this.tabOf(j), R = t && t.groupBy && this.rgGroup ? this.rgGroup(this.tabRows0(data, j), t.groupBy) : this.tabRows0(data, j); return !t || (t.status == null && !t.rows) ? this.ccApply(R) : R; }   /* 조건 칩은 상태 고르기와 같은 탭(상태 없는 탭)에서만 */
   tabRows0(data, j) { const t = this.tabOf(j); if (this.isChart(j)) return []; data = this.pmRows(data, j); if (!t || t.rows || t.status == null) return this.scView(j) ? data.filter((d) => this.scSet().has(d.status)) : data.slice(); return data.filter((d) => d.status === t.status); }
   // 보기 거름(필터 규칙 — 끼움 주소 f= 포함 · 검색어)만 적용한 줄: 탭 개수 · 상태 칩 개수가 같이 씀(대표 작업 261213 — 끼운 수강학생 표 칩이 화면 전체 수를 세던 것)
-  flRows(L, j) { const F = (this.cfgOf(j) || {}).fl, AT = this.AT(); if (F && F.rules && F.rules.length) L = L.filter((r) => F.m === 0 ? F.rules.every((x) => this.fHit(r, x)) : F.rules.some((x) => this.fHit(r, x))); const q = j === (this.state.stab || 0) ? (this.state.tsq || '').trim() : ''; if (q) L = L.filter((r) => (r.name + ' ' + AT.map((a) => this.attrText(r, a)).join(' ')).includes(q)); return L; }
+  flRows(L, j) { const F = (this.cfgOf(j) || {}).fl, AT = this.AT(); if (F && F.rules && F.rules.length) L = L.filter((r) => F.m === 0 ? F.rules.every((x) => this.fHit(r, x)) : F.rules.some((x) => this.fHit(r, x))); const q = j === (this.state.stab || 0) ? (this.state.tsq || '').trim() : ''; if (q) L = L.filter((r) => this.srchHit(r, q, AT)); return L; }
   tabCount(j) { const n = this.flRows(this.tabRows(this.rows(j).filter((r) => !r.draft && this.brOk(r)), j), j).length, T = (this.TL && this.TL()[j]) || []; return T[0] === '전체' && typeof this.calOwnCount === 'function' ? n + this.calOwnCount() : n; }   /* 탭 숫자 = 그 탭 보기의 결과(탭마다 필터 · 지금 탭은 검색도) — 제목 수와 같게(261209-7) */
   tabView(j) {   /* 처음 보기(대표 261211 "탭마다"): 명세 tabs[].view(0 표 · 1 카드 · 2 목록 · 3 캘린더 · 5 피드 · 6 체크) → 없거나 그 메뉴에 없는 보기면 명세 view → 0. 사용자가 고른 값(저장된 cfgT)은 늘 이김 */
     const P = this.SPEC(), t = this.tabOf(j === undefined ? (this.state.stab || 0) : j), v = t && t.view, ok = (m) => m === 3 ? !!this.calCfg() : m === 5 ? !!P.feed : m === 6 ? !!P.check : m === 7 ? !!P.matrix : m === 4 ? false : (m === 0 || m === 1 || m === 2);
@@ -582,7 +582,7 @@
     const S = this.state, CF = this.cfgOf(), AT = this.AT(), TS = this.TS();
     const stab = S.stab || 0, chartTab = this.isChart(stab);
     let rows = this.tabRows(data, stab);
-    const q = (S.tsq || '').trim(); if (q) rows = rows.filter(r => (r.name + ' ' + AT.map(a => this.attrText(r, a)).join(' ')).includes(q));
+    const q = (S.tsq || '').trim(); if (q) rows = rows.filter(r => this.srchHit(r, q, AT));
     const hit = (r, rule) => this.fHit(r, rule);
     if (CF.fl.rules.length) rows = rows.filter(r => CF.fl.m === 0 ? CF.fl.rules.every(x => hit(r, x)) : CF.fl.rules.some(x => hit(r, x)));
     { const nw = S.nwId ? data.find((r) => r.nid === S.nwId) : null; this._nwOut = false; if (nw && !chartTab && !rows.includes(nw)) { rows = rows.concat([nw]); this._nwOut = this.tabRows([nw], stab).length > 0; } }
