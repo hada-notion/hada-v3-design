@@ -50,7 +50,7 @@ function card(r, VW, o) {
   o = o || {};
   const gc = (SUB[r.sub] || SUB["보관"]).map(C), CI = eng.cardImgOf({ name: r.name, 표지: r.img || "" }, VW), lines = r.lines || [];
   const lnIn = VW.al === 1 ? VW.ar > 0 : VW.al === 2 ? false : (CI.tpIn && !SPEC.cardLnOut), cap = VW.ar === 1 ? [0, 1, 2][VW.cs] : (VW.al === 1 ? 6 : 3), inside = lnIn && lines.length > 0 && lines.length <= cap;
-  const rr = { name: r.name, status: "사용 중" }, items = eng.menuItems(rr).map((m) => Object.assign({}, m, { ink: m.ink === "#1F1E1B" ? C("회색-9") : m.ink }));
+  const rr = { name: r.name, status: "사용 중" }, items = eng.menuItems(rr).map((m) => Object.assign({}, m, { ink: m.ink === "⟦값:회색-9|글자⟧" ? C("회색-9") : m.ink }));
   const chk = !!o.chk, act = !!o.act, mOn = !!o.menu;
   return Object.assign({
     rsk: r.name, name: r.name, nmT: r.name, nInk: C("회색-9"), bg: gc[0], ink: gc[1], ini: Array.from(r.name)[0], aBg: gc[1],

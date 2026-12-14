@@ -20,7 +20,7 @@ module.exports = {
   { id: "tdck", noScreen: true, after: "todo", file: "TodoStd.dc.html", m: [2, 2], title: "할 일", tn: "할 일", noun: "할 일", unit: "개",
     tabs: ["할 일", "보관"], cols: ["분류", "담당", "마감일", "상태", "메모"], date: ["마감일"], sel: ["분류", "담당", "상태"],
     view: 6, check: { col: "상태", none: "할 일", states: [{ v: "완료", sym: "\u2713", color: "초록" }], memo: "메모", day: "마감일", bulk: { label: "모두 완료", to: "완료" } },
-    group: ["분류"], noAll: true, list: { noIni: true },   // 분류로 묶음 · 전체 탭 없음 · 줄 앞 이니셜 칩 없음(체크 동그라미와 겹침)
+    noAll: true, list: { noIni: true },   // 전체 탭 없음 · 줄 앞 이니셜 칩 없음(체크 동그라미와 겹침)
     rows: [] },   // 예시 줄은 tools/menus/ops/seed.js(체험 데이터)
   { id: "note", noScreen: true, after: "todo", file: "Notebook.dc.html", m: [2, 3], title: "기록장", tn: "제목", noun: "기록", unit: "건",
     // 탭 = 노션 "v3 메뉴 정리 메모"의 기록장 쓰임(공지·인수인계·회의록·수업계획·홍보 …) 중 대표 261210 "공지사항이 필요해 · 인수인계" 먼저. 공지는 피드 맨 위 고정

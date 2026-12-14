@@ -95,14 +95,14 @@
     const ticks = []; for (let t = mn; t <= mx + 1e-9 && ticks.length < 12; t += stp) ticks.push({ b: pos(t).toFixed(3), t: fmtN(t), c: Math.abs(t) > 1e-9 ? '⟦값:회색-2⟧' : '⟦값:회색-3⟧' });
     const cw = nX ? 100 / nX : 100, nB = ser && G.ag ? ss.length : 1;
     const KN = { bar: '막대', hbar: '가로 막대', line: '선', pie: '원' }, kind = G.kind;
-    Object.assign(out, { chIsCol: kind === 'bar' || kind === 'line', chIsH: kind === 'hbar', chIsP: kind === 'pie', chNone: nX === 0 || (CD.months && !rows.length), chNoneT: this.dataLoading() ? '불러오는 중…' : CD.none ? CD.none : CD.months ? '아직 데이터가 없습니다' : (G.dX ? G.x + '이(가) 있는 줄이 없습니다' : '그릴 줄이 없습니다'), chTicks: ticks, chCols: [], chLines: [], chDots: [], chLabs: [], chH: [], chPl: [], chBw: nB > 1 ? 'min(24px, calc(80% / ' + nB + '))' : 'min(24px, 70%)' });
+    Object.assign(out, { chIsCol: kind === 'bar' || kind === 'line', chIsH: kind === 'hbar', chIsP: kind === 'pie', chNone: nX === 0 || (CD.months && !rows.length), chNoneT: this.dataLoading() ? this.slotSay('loading') : CD.none ? CD.none : CD.months ? this.slotSay('chartEmpty') : (G.dX ? this.slotSay('chartX', { x: G.x }) : this.slotSay('chartNone')), chTicks: ticks, chCols: [], chLines: [], chDots: [], chLabs: [], chH: [], chPl: [], chBw: nB > 1 ? 'min(24px, calc(80% / ' + nB + '))' : 'min(24px, 70%)' });
     if (out.chNone) Object.assign(out, { chIsCol: false, chIsH: false, chIsP: false });
     const mxL = G.fix ? ((CD.span || 1) >= 3 ? 16 : (CD.span || 1) >= 2 ? 12 : 4) : 16, stL = Math.ceil(nX / mxL);   /* 좁은 카드는 X 글을 건너뛰어 겹치지 않게(끝 칸 기준 같은 간격) */
     out.chX = xs.map((k, i) => ({ l: (cw * (i + 0.5)).toFixed(3), w: (cw * (nX <= mxL ? 1 : stL)).toFixed(3), t: xLab(k), on: nX <= mxL || (nX - 1 - i) % stL === 0 }));   /* 이름이 칸보다 길면 겹치지 않게 칸 너비에서 … (261213 검수 '정원 대비 재원' 이름 겹침) */
     const hIn = (v) => (v >= 0 ? (100 - z > 0 ? (pos(v) - z) / (100 - z) * 100 : 0) : (z > 0 ? (z - pos(v)) / z * 100 : 0));   /* 칸(0선 위 · 아래) 안 높이 % */
     if (kind === 'bar') out.chCols = xs.map((k, i) => {
       const op = opOf(k, i), neg = tot[i] < 0 && !ser, L = { x0: (cw * i).toFixed(3), w: cw.toFixed(3), ct: neg ? (100 - z).toFixed(3) : '0', cb: neg ? '0' : z.toFixed(3), al: neg ? 'flex-start' : 'flex-end', lbs: '0', lab: '', labOn: false };
-      const R = neg ? '0 0 ⟦값:모서리-3⟧px ⟦값:모서리-3⟧px' : '⟦값:모서리-3⟧px ⟦값:모서리-3⟧px 0 0', fd = neg ? 'column' : 'column-reverse', at = (v) => (neg ? 'calc(' + (100 - hIn(v)).toFixed(3) + '% - 18px)' : 'calc(' + hIn(v).toFixed(3) + '% + 4px)');
+      const R = neg ? '0 0 ⟦값:모서리-작은⟧px ⟦값:모서리-작은⟧px' : '⟦값:모서리-작은⟧px ⟦값:모서리-작은⟧px 0 0', fd = neg ? 'column' : 'column-reverse', at = (v) => (neg ? 'calc(' + (100 - hIn(v)).toFixed(3) + '% - 18px)' : 'calc(' + hIn(v).toFixed(3) + '% + 4px)');
       if (stack) { const segs = ss.map((q, j) => ({ q, j, v: cv[i][j] })).filter((o) => o.v > 0); L.bars = [{ h: hIn(tot[i]).toFixed(3), fd, op, segs: segs.map((o, y) => ({ f: o.v, c: sCol(o.q, ssAll.indexOf(o.q)), bt: y ? '1px solid ⟦값:회색-1⟧' : '0', rad: y === segs.length - 1 ? R : '0', tip: tipOf(k, o.q, o.v) + ' / 합계 ' + fmtN(tot[i]) + yU, pick: pk(k, o.q) })) }]; L.lbs = at(tot[i]); L.lab = fmtN(tot[i]); }
       else if (ser) { L.bars = ss.map((q, j) => ({ h: hIn(cv[i][j]).toFixed(3), fd, op, segs: [{ f: 1, c: sCol(q, ssAll.indexOf(q)), bt: '0', rad: R, tip: tipOf(k, q, cv[i][j]), pick: pk(k, q) }] })); }
       else { L.bars = [{ h: hIn(tot[i]).toFixed(3), fd, op, segs: [{ f: 1, c: xCol(k, i), bt: '0', rad: R, tip: tipOf(k, null, tot[i]), pick: pk(k, null) }] }]; L.lbs = at(tot[i]); L.lab = (CD.pn && tot[i] > 0 ? '+' : '') + fmtN(tot[i]) + (G.yR ? '%' : ''); }
@@ -144,7 +144,7 @@
     if (G.per) out.chVs = [['일', 0], ['주', 1], ['달', 2], ['해', 3]].map(([label, u]) => ({ label, on: u === G.unit ? 'true' : 'false', bg: u === G.unit ? '⟦값:회색-2⟧' : '⟦값:회색-1⟧', ink: u === G.unit ? '⟦값:회색-9⟧' : '⟦값:회색-8⟧', pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); setV({ gu: u }); } }));   /* 기간 = 막대 · 선 대신 일 · 주 · 달 · 해 */
     out.chVsOn = out.chVs.length > 0;
     // 설정 팝오버(C-P29 02 + 공용 표 몫 X · Y · 나누기)
-    const sg = (opts, cur, key, x2) => opts.map(([label, x, dis, why]) => ({ label, on: x === cur ? 'true' : 'false', dis: dis ? 'true' : 'false', bg: x === cur ? '⟦값:회색-2⟧' : '⟦값:회색-1⟧', ink: dis ? this.dotPal().회색 : (x === cur ? '⟦값:회색-9⟧' : '⟦값:회색-8⟧'), bd: dis ? '#E3E1DC' : '⟦값:회색-3⟧', cur: dis ? 'default' : 'pointer', tip: why || label, pick: dis ? () => {} : () => setV(Object.assign({ [key]: x }, x2 || {})) }));
+    const sg = (opts, cur, key, x2) => opts.map(([label, x, dis, why]) => ({ label, on: x === cur ? 'true' : 'false', dis: dis ? 'true' : 'false', bg: x === cur ? '⟦값:회색-2⟧' : '⟦값:회색-1⟧', ink: dis ? this.dotPal().회색 : (x === cur ? '⟦값:회색-9⟧' : '⟦값:회색-8⟧'), bd: dis ? '⟦값:회색-2|글자⟧' : '⟦값:회색-3⟧', cur: dis ? 'default' : 'pointer', tip: why || label, pick: dis ? () => {} : () => setV(Object.assign({ [key]: x }, x2 || {})) }));
     const popOn = S.chPop === cid || (S.chPop === true && cid === 'v');
     out.chPop = popOn; out.chGearBg = popOn ? '⟦값:회색-2⟧' : '⟦값:회색-1⟧';
     out.chPopTop = S.chPopTop && S.chPopTop.cid === cid ? S.chPopTop.v : 52;   /* 설정창 세로 자리: 기본은 톱니 아래(52), 화면 아래로 넘치면 톱니 위로 뒤집거나 위로 밀어 올림(대표 261212 눈검수 걸림) */
@@ -166,7 +166,7 @@
     const MN = { pn: '양수 · 음수', one: '한 색', attr: '속성색', size: '크기순' };
     out.chpAttr = attr; out.chpMOn = !ser && G.modes.length > 1; out.chpM = sg(G.modes.map((m) => [MN[m], m, m === 'attr' && !G.attrOk, m === 'attr' && !G.attrOk ? '이 칸은 옵션 색이 없어 속성색을 쓸 수 없습니다' : '']), G.mode, 'gm', { gc: null });
     out.chpRand = false; out.chpShuffle = () => {};
-    const slot = (label, key, idx, put) => { const k2 = cid + ':' + key, open = S.chSel === k2; return { rk: '', ta: 'auto', tf: 'none', op: 1, zi: 0, tr: 'none', canDel: false, down: () => {}, label, hex: PAL[idx][1], name: PAL[idx][0], open, bg: open ? '#F7F7F5' : '⟦값:회색-1⟧', toggle: () => { if (this._rkUp && Date.now() - this._rkUp < 300) return; this.setState({ chSel: open ? null : k2 }); }, dots: PAL.map((p, y) => ({ hex: p[1], tip: p[0] + (y === idx ? ' (고름)' : ''), bd: y === idx ? '2px solid ⟦값:회색-9⟧' : '2px solid transparent', pick: () => { this.setState({ chSel: null }); put(y); } })) }; };
+    const slot = (label, key, idx, put) => { const k2 = cid + ':' + key, open = S.chSel === k2; return { rk: '', ta: 'auto', tf: 'none', op: 1, zi: 0, tr: 'none', canDel: false, down: () => {}, label, hex: PAL[idx][1], name: PAL[idx][0], open, bg: open ? '⟦값:회색-1|글자⟧' : '⟦값:회색-1⟧', toggle: () => { if (this._rkUp && Date.now() - this._rkUp < 300) return; this.setState({ chSel: open ? null : k2 }); }, dots: PAL.map((p, y) => ({ hex: p[1], tip: p[0] + (y === idx ? ' (고름)' : ''), bd: y === idx ? '2px solid ⟦값:회색-9⟧' : '2px solid transparent', pick: () => { this.setState({ chSel: null }); put(y); } })) }; };
     const putC = (i, y, base) => { const a = (base || C).slice(); while (a.length <= i) a.push(null); a[i] = y; setV({ gc: a }); };
     if (attr) out.chpSlots = [];
     else if (ser) out.chpSlots = ssAll.map((q, j) => (q === EMP || q === OTH ? null : slot(q, 's' + j, pi(j, j % 9), (y) => putC(j, y)))).filter(Boolean);
@@ -175,7 +175,7 @@
     else if (G.mode === 'one') out.chpSlots = [slot('색', 'o', pi(0, 0), (y) => putC(0, y))];
     else out.chpSlots = [];
     out.chpAddOn = !ser && G.mode === 'size' && SL.length < 6; out.chpAdd = () => { let p = 0; while (p < 9 && SL.slice(0, -1).includes(p)) p++; setV({ gc: SL.slice(0, -1).concat([p, SL[SL.length - 1]]) }); };
-    { const dg = S.chDrag && S.chDrag.cid === cid ? S.chDrag : null, tz = !!(dg && dg.over === 'trash'); out.chpTrashOn = !!dg && G.mode === 'size' && SL.length > 2; out.chpTrashLine = tz ? '⟦값:빨강-7⟧' : this.dotPal().빨강; out.chpTrashBg = tz ? '#FBE3DF' : '⟦값:회색-1⟧'; out.chpTrashTf = tz ? 'scale(1.05)' : 'none'; if (dg) out.chpAddOn = false; }
+    { const dg = S.chDrag && S.chDrag.cid === cid ? S.chDrag : null, tz = !!(dg && dg.over === 'trash'); out.chpTrashOn = !!dg && G.mode === 'size' && SL.length > 2; out.chpTrashLine = tz ? '⟦값:빨강-7⟧' : this.dotPal().빨강; out.chpTrashBg = tz ? '⟦값:빨강-2|글자⟧' : '⟦값:회색-1⟧'; out.chpTrashTf = tz ? 'scale(1.05)' : 'none'; if (dg) out.chpAddOn = false; }
     out.chpLab = sg([['기본', 0], ['없음', 1], ['모두', 2]], G.lab, 'gv');
     out.chpReset = G.fix || CD.custom ? () => { const F = this.cfgOf(), dc = Object.assign({}, F.vw.dc || {}); delete dc[cid]; this.setState({ chSel: null }); this.setCfg({ vw: Object.assign({}, F.vw, { dc }) }); }
       : () => { const F = this.cfgOf(), w = Object.assign({}, F.vw); ['gx', 'gy', 'gs', 'gk', 'gu', 'ga', 'gm', 'gc', 'gsd', 'gv', 'gh'].forEach((k) => { delete w[k]; }); this.setState({ chSel: null }); this.setCfg({ vw: w }); };
@@ -207,14 +207,14 @@
   // 공용 표 차트 보기 = 카드 한 장(같은 줄)
   chartView(TB, VW, accent, stC) {
     const card = this.chartCard(TB.shown, VW, accent, stC, { id: 'v' }, { live: VW.mode === 4, tabL: this.TLabel(this.state.stab || 0) });
-    if (card._kpi) { const o = this.chWrap(card._kpi, false); o.chGrid = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:⟦값:간격-16⟧px;align-items:start;flex:none'; o.chOuter = 'flex:1;min-height:0;overflow:auto;padding-bottom:⟦값:간격-24⟧px'; return o; }   /* 숫자 카드 여러 장 = 격자 */
+    if (card._kpi) { const o = this.chWrap(card._kpi, false); o.chGrid = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:⟦값:간격-묶음⟧px;align-items:start;flex:none'; o.chOuter = 'flex:1;min-height:0;overflow:auto;padding-bottom:⟦값:간격-틀⟧px'; return o; }   /* 숫자 카드 여러 장 = 격자 */
     return this.chWrap([card], false);
   }
   chWrap(cards, dash, G) {
     G = G || { cols: 3, gap: 16 };
     cards.forEach((c) => { if (c.chGearOn === undefined) c.chGearOn = true; ['lsOn', 'tbOn', 'moreOn', 'edOn', 'numOn', 'nGear', 'nOpen', 'wkOn', 'fnOn', 'cdOn'].forEach((k) => { if (c[k] === undefined) c[k] = false; }); if (c.numOff === undefined) c.numOff = true; });
     const o = { chgDr: false, chOn: true, chDash: dash, chCards: cards, chgOn: false, chgL: [], dEdOn: false, dEdOff: false, dAddOn: false };
-    o.chOuter = dash ? 'flex:1;min-height:0;overflow:auto;margin-right:-⟦값:간격-10⟧px;display:flex;flex-direction:column;gap:' + G.gap + 'px;padding-top:' + (this.state.dEd ? ⟦값:간격-16|글자⟧ : 0) + 'px;padding-bottom:' + (this.state.dNumPop ? 400 : ⟦값:간격-24|글자⟧) + 'px' : 'flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:⟦값:간격-24⟧px';
+    o.chOuter = dash ? 'flex:1;min-height:0;overflow:auto;margin-right:-⟦값:간격-칸여백⟧px;display:flex;flex-direction:column;gap:' + G.gap + 'px;padding-top:' + (this.state.dEd ? ⟦값:간격-묶음|글자⟧ : 0) + 'px;padding-bottom:' + (this.state.dNumPop ? 400 : ⟦값:간격-틀|글자⟧) + 'px' : 'flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:⟦값:간격-틀⟧px';
     o.chGrid = dash ? '--dcn:' + G.cols * 3 + ';display:grid;grid-template-columns:repeat(var(--dc),minmax(0,1fr));gap:' + G.gap + 'px;align-items:stretch;flex:none' : 'flex:1;min-height:0;display:flex;flex-direction:column';
     o.chBg = (e) => { const t = e && e.target; if (this._rkUp && Date.now() - this._rkUp < 300) return; if (this.state.chPop && t && t.closest && !t.closest('[data-chpop]') && !t.closest('[data-chgear]')) this.setState({ chPop: false, chSel: null }); };
     const g = cards.map((c) => c._grp).find(Boolean); if (g) Object.assign(o, g);
@@ -236,8 +236,8 @@
     const row = (m, i, isRe) => { const w = nm(m), c = AV[hs(w) % AV.length], rk = room + ':' + i, rcur = (S.rx || {})[rk] || {}, rpOn = S.fdRp === rk;
       const rootK = isRe ? m.re : i, done = !!rres[room + ':' + rootK], nRe = A0.filter((y) => ok(y) && y.re === i).length;
       return { key: rk, who: w, ini: w.slice(0, 1), abg: c[0], aink: c[1], at: m.at || '', parts: this.frParts(m.text || '', acc), txtOn: !!m.text, indent: isRe ? '30px' : '0',
-        atts: (m.att || []).map((a) => ({ name: a.name, meta: a.meta || '', photo: a.kind === 'photo', tbg: a.kind === 'photo' ? '#DCE3F2' : '⟦값:회색-2⟧' })), attOn: !!(m.att && m.att.length),
-        rxs: RXT.filter((t) => (rcur[t.id] || []).length).map((t) => { const a = rcur[t.id], mine = a.includes('나'); return { d: t.d, ic: mine ? t.ic : '⟦값:회색-6⟧', bg: mine ? t.tint : '#F4F3F0', n: a.length, label: t.label + ' ' + a.length + '명' + (mine ? ' (나 포함, 누르면 취소)' : ''), tog: (e) => { stop(e); this.frRxTog(room, i, t.id); } }; }),
+        atts: (m.att || []).map((a) => ({ name: a.name, meta: a.meta || '', photo: a.kind === 'photo', tbg: a.kind === 'photo' ? '⟦값:파랑-2|글자⟧' : '⟦값:회색-2⟧' })), attOn: !!(m.att && m.att.length),
+        rxs: RXT.filter((t) => (rcur[t.id] || []).length).map((t) => { const a = rcur[t.id], mine = a.includes('나'); return { d: t.d, ic: mine ? t.ic : '⟦값:회색-6⟧', bg: mine ? t.tint : '⟦값:회색-1|글자⟧', n: a.length, label: t.label + ' ' + a.length + '명' + (mine ? ' (나 포함, 누르면 취소)' : ''), tog: (e) => { stop(e); this.frRxTog(room, i, t.id); } }; }),
         rpOn, rpick: RXT.map((t) => ({ d: t.d, label: t.label, ink: t.ic, bg: (rcur[t.id] || []).includes('나') ? t.tint : 'transparent', pick: (e) => { stop(e); this.frRxTog(room, i, t.id); this.setState({ fdRp: null }); } })),
         doRx: (e) => { stop(e); this.setState({ fdRp: rpOn ? null : rk }); },
         reOn: !isRe && !done, doRe: (e) => { stop(e); this.setState({ fdCm: k, fdRe: { room, k: i, who: w }, fdRp: null }); focus(); },
@@ -334,12 +334,12 @@
       fdWOn: wShow, fdWOff: false, fdEngage: () => { if (!this.state.fdW) this.setState({ fdW: true }); }, fdOpen: open, fdOpenKey: (e) => { if (e && (e.key === 'Enter' || e.key === ' ')) { if (e.preventDefault) e.preventDefault(); open(); } }, fdClose: close, fdPost: post, fdHintOn: !S.fdHas, fdBodyIn: (e) => { const h = e && e.currentTarget, ed = h && h.shadowRoot && h.shadowRoot.querySelector('.ed'), has = !!(ed && ed.textContent.trim()); if (has !== !!this.state.fdHas) this.setState({ fdHas: has }); }, fdNoPost: !String(S.fdTi || '').trim(), fdPostTip: String(S.fdTi || '').trim() ? '게시 (Ctrl+Enter)' : '제목을 쓰면 게시할 수 있습니다',
       fdTi: S.fdTi || '', fdTiIn: (e) => this.setState({ fdTi: (e && e.target && e.target.value) || '' }),
       fdTiKey: (e) => { const k = e && e.key; if (k === 'Enter' && (e.ctrlKey || e.metaKey)) { if (e.preventDefault) e.preventDefault(); post(); return; } if (k === 'Enter' && !e.isComposing) { if (e.preventDefault) e.preventDefault(); toBody(); return; } if (k === 'Escape' && empty()) close(); },
-      fdSts: TS.map((t) => { const on = t.status === st; return { label: t.label || t.status, on: on ? 'true' : 'false', bg: on ? '⟦값:강조-연한바탕⟧' : '#F1F0ED', ink: on ? '⟦값:강조⟧' : '⟦값:회색-6⟧', wt: on ? 700 : 500, pick: () => this.setState({ fdSt: t.status }) }; }),
+      fdSts: TS.map((t) => { const on = t.status === st; return { label: t.label || t.status, on: on ? 'true' : 'false', bg: on ? '⟦값:강조-연한바탕⟧' : '⟦값:회색-2|글자⟧', ink: on ? '⟦값:강조⟧' : '⟦값:회색-6⟧', wt: on ? 700 : 500, pick: () => this.setState({ fdSt: t.status }) }; }),
       fdDocV: wShow && this._fdJson ? this._fdJson : '[]',   /* 쓰는 중 다시 그려도 같은 값을 돌려줘 글 · 커서 유지 */
       fdDocIn: (e) => { const B = e && e.detail && e.detail.value; if (!B || !HD) return; this._fdJson = JSON.stringify(B); this._fdMd = HD.toMd(B); const has = !!this._fdMd.trim(); if (has !== !!this.state.fdHas) this.setState({ fdHas: has }); },
       fdKey: (e) => { const k = e && e.key; if (k === 'Enter' && (e.ctrlKey || e.metaKey)) { if (e.preventDefault) e.preventDefault(); post(); return; }
         if (k === 'Escape') { const h = ed(); if (h && h.flush) h.flush(); if (empty()) close(); } },
-      fdNone: cards.length === 0, fdNoneT: this.dataLoading() ? '불러오는 중…' : q || (CF.fl && CF.fl.rules && CF.fl.rules.length) ? '검색 · 필터에 맞는 ' + P.noun + this.josa(P.noun, '이', '가') + ' 없습니다' : '아직 ' + P.noun + this.josa(P.noun, '이', '가') + ' 없습니다 · 위 칸에 첫 ' + P.noun + this.josa(P.noun, '을', '를') + ' 남겨 보세요' };
+      fdNone: cards.length === 0, fdNoneT: this.dataLoading() ? this.slotSay('loading') : q || (CF.fl && CF.fl.rules && CF.fl.rules.length) ? this.slotSay('feedFiltered', { noun: P.noun }) : this.slotSay('feedNone', { noun: P.noun }) };
   }
   ckListX(LC, secs, CF, base, TB, nL) {   /* 목록 오른쪽 끝 체크(메뉴 명세 check)일 때 보기 6이 하던 일: 구역 머리 합계·시간 꼬리표·구역 일괄 + 위 합계 줄(알약 필터 · 키 안내 · 전체 일괄) + 지금 줄 표시(261213 대표 2c) */
     const out = { ctOn: false }, C = LC && LC.ce ? this.ckSpecOf(LC.ce) : null; this._ckListOrder = secs.flatMap((g) => (g.rr || []).map((r) => this.sk(r)));   /* 키 이동 순서(보이는 순서) */

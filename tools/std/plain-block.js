@@ -1,7 +1,7 @@
   // ○__TITLE__ — 표준 표 페이지(261210 대표 "전부 옮기고"): 기본 틀 + 공용 표 + 메뉴 명세(tools/db-specs.cjs "__ID__"의 탭 · 열을 그대로). 데이터 = 예시 + 브라우저 저장(lx)
   //   tools/std/build-std.cjs(일반 표)가 명세를 읽어 이 자리를 채움 — 명세를 고치면 다시 돌린다. 시제품은 줄이 비어 있고(서버에 연결하며 채움) 줄 추가 · 수정 · 탭 옮기기 · 삭제 · 복제는 공용 표가 한다.
   PS() { return __PS__; }
-  SPEC() { return this.slotSpec(this._spec || (this._spec = (() => { const P = this.PS(), CS = (c) => { const o = Object.assign({ name: c.name, type: c.type, get: (r) => r[c.key], ph: c.name }, (c.ro && !(this.plInputCols && (this.plInputCols() || {})[c.name])) ? {} : { key: c.key }); if (c.calNo) o.calNo = true; if (c.numUnit !== undefined) o.numUnit = c.numUnit;   /* 숫자 열 표시(명세 numUnit → attrShow) */   ['kind', 'pair', 'src', 'note', 'chip', 'act', 'roll', 'upload', 'readOnly'].forEach((k) => { if (c[k] != null) o[k] = c[k]; });   /* 날짜 칸 선언(규칙 5-10, 대표 261213): 명세 dateDecl → 칸에 kind · pair · src · note */   /* 캘린더 날짜 후보에서 뺌(명세 calNo:[열 이름]) */ const OX = this.plOptX(c.name, c); if (OX) Object.assign(o, OX); if ((!OX || !OX.opts) && this.plOpts) Object.defineProperty(o, 'opts', { enumerable: true, get: () => this.plOpts(c.name) || undefined }); if (this.plColX) Object.assign(o, this.plColX(c.name) || {}); return o; }   /* plColX = 화면 덧붙임이 칸 하나를 바꿈(예: 청구 메모 칸 get · act) */, C = ['#1E6B3A', '⟦값:옵션-파랑-글자⟧', '#8A4A0B', '#6B6962', '#5B3499'];
+  SPEC() { return this.slotSpec(this._spec || (this._spec = (() => { const P = this.PS(), CS = (c) => { const o = Object.assign({ name: c.name, type: c.type, get: (r) => r[c.key], ph: c.name }, (c.ro && !(this.plInputCols && (this.plInputCols() || {})[c.name])) ? {} : { key: c.key }); if (c.calNo) o.calNo = true; if (c.numUnit !== undefined) o.numUnit = c.numUnit;   /* 숫자 열 표시(명세 numUnit → attrShow) */   ['kind', 'pair', 'src', 'note', 'chip', 'act', 'roll', 'upload', 'readOnly'].forEach((k) => { if (c[k] != null) o[k] = c[k]; });   /* 날짜 칸 선언(규칙 5-10, 대표 261213): 명세 dateDecl → 칸에 kind · pair · src · note */   /* 캘린더 날짜 후보에서 뺌(명세 calNo:[열 이름]) */ const OX = this.plOptX(c.name, c); if (OX) Object.assign(o, OX); if ((!OX || !OX.opts) && this.plOpts) Object.defineProperty(o, 'opts', { enumerable: true, get: () => this.plOpts(c.name) || undefined }); if (this.plColX) Object.assign(o, this.plColX(c.name) || {}); return o; }   /* plColX = 화면 덧붙임이 칸 하나를 바꿈(예: 청구 메모 칸 get · act) */, C = ['⟦값:초록-6|글자⟧', '⟦값:옵션-파랑-글자⟧', '⟦값:주황-7|글자⟧', '⟦값:회색-6|글자⟧', '⟦값:보라-7|글자⟧'];
     return {
     noun: P.noun, unit: P.unit, tn: P.tn, slots: P.slots || undefined,   /* 공유 화면 + 칸별 차이(2-2-17): 명세 slots = { 메뉴 칸 이름: { tabs | tab | cols | filter | title … } } — 엔진 slotSpec이 얹음 */
     inputCols: this.plInputCols ? this.plInputCols() : undefined,   /* 입력 칸(P3): 화면 덧붙임 plInputCols() = { '열 이름': { set: (줄, 값) => 저장 } } */
@@ -18,7 +18,7 @@
     noBulk: P.noBulk || undefined, baseOnly: P.baseOnly || undefined, overview: P.overview || undefined, store: P.store || undefined,   /* 명세 값 그대로(JSON 값만 — 메뉴 4차): 여러 건 추가 없음 · 시작하기 전용 탭 · 개요 선언 */
     cardOn: P.cardOn || undefined, listOn: P.listOn || undefined, feedOn: P.feedOn || undefined, checkOn: P.checkOn || undefined,   /* 처음 켤 속성(보기별, 상한 안에서 앞에서부터) */
     baseTab: P.baseTab || undefined, baseAlt: P.baseAlt || undefined, baseView: P.baseView != null ? P.baseView : undefined,   /* 시작하기(rs 0) 전용: 첫 탭 이름 · 다른 화면 탭 · 처음 보기 */
-    group: P.group || undefined, noAll: P.noAll || undefined,   /* 처음 묶음 칸 · '전체' 탭 없음(명세 group · noAll — 메뉴 덧붙임 없이 값만) */
+    group: P.group || undefined, rowHead: P.rowHead || undefined, noAll: P.noAll || undefined,   /* 처음 묶음 칸 · '전체' 탭 없음(명세 group · noAll — 메뉴 덧붙임 없이 값만) */
     stChips: P.stChips || undefined,   /* 상태 칩(R1): 명세 stChips = {vals, now, view, label} */
     check: P.check ? this.plCheck(P) : undefined,   /* 체크 보기(명세 check = {col, none, states, memo, day, bulk}) — 아래 plCheck가 공용 체크 명세로 바꿈 */
     chartTab: P.dash && !P.dash.mixed ? (P.dash.t || '현황') : undefined, chartFirst: P.dash && !P.dash.mixed ? !!P.dash.first : undefined, dash: P.dash && !P.dash.mixed ? this.dashTable(P.dash, { t: P.title, unit: P.unit, cols: P.cols.map((c) => ({ name: c.name, type: c.type, get: (r) => r[c.key] })), rows: () => this.plData() }) : undefined, strip: P.dash && P.dash.mixed ? Object.assign(this.dashTable(P.dash, { t: P.title, unit: P.unit, cols: P.cols.map((c) => ({ name: c.name, type: c.type, get: (r) => r[c.key] })), rows: () => this.plData() }), { mixed: true }) : (this.plStrip ? this.plStrip() : undefined),   /* mixed: true = 혼합 첫 탭 안 B(카드 격자 위 + 표 아래, 탭 하나) */   /* 명세 dash = 현황 탭(대시보드 구역, first = 맨 앞 첫 화면) — 같은 줄이 원천 self */
@@ -28,7 +28,7 @@
     manual: { label: P.title + ' 매뉴얼', at: [8, 1] },
     addTip: P.noun + ' 추가', mvText: '이 탭 상태로 추가합니다', cardNote: '상태 색 표지',
     rows: P.store ? () => this.stoRows() : () => this.plData(),   /* 명세 store(JSON 값만)가 있으면 화면 몫 저장 한 길(grid-lib sto*) */
-    cover: (r) => { const i = Math.max(0, P.tabs.indexOf(r.status)); return i % 2 ? (this.optClr('파랑') || ['⟦값:옵션-파랑-바탕⟧', '⟦값:옵션-파랑-글자⟧']) : (this.optClr('초록') || ['#DDF1E3', '#1E6B3A']); },
+    cover: (r) => { const i = Math.max(0, P.tabs.indexOf(r.status)); return i % 2 ? (this.optClr('파랑') || ['⟦값:옵션-파랑-바탕⟧', '⟦값:옵션-파랑-글자⟧']) : (this.optClr('초록') || ['⟦값:초록-2|글자⟧', '⟦값:초록-6|글자⟧']); },
     hooks: {
       addRow: () => this.plAdd(), newRow: () => ({}), icoSet: P.icon && P.icon['성격'] === '원본' ? (r, k) => this.plIco(r, k) : undefined,
       endNew: (st) => { if (st) this.setState(st); }, edBuild: (r) => this.plEdBuild(r), edCommit: () => this.plEdCommit(),
@@ -50,7 +50,7 @@
     return (P.rows || []).map((a, i) => Object.assign({ k0: 'r' + i, name: a[0], status: a[1] }, Object.fromEntries(P.cols.map((c, j) => [c.key, a[j + 2] == null ? '' : a[j + 2]])), TK && TK[a[1]] ? Object.fromEntries(this.plTC(a[1]).map((c) => [c.key, (a[P.cols.findIndex((x) => x.name === c.name) + 2]) == null ? '' : a[P.cols.findIndex((x) => x.name === c.name) + 2]])) : {})); }
   /* 옵션 색 · 연동(대표 261211): '색' 칸 = 색 목록(칩) · 연동 칸(명세 links — 같은 화면 탭 이름 칸 = 그 탭 줄, 예: 과목의 영역 ← 영역 탭) = 그 줄 이름이 옵션, 칩 색 = 그 줄 색. 사용 중지 줄은 새로 못 고름 */
   /* 공용 칸 색(대표 261211 "사용은 모든 옵션에 관통 — 다 같은 색값, 학교 구분도 학교와 같게"): 이름이 '사용'인 칸 = 사용 초록 · 그 밖(사용 중지 · 사용 안 함) 기본 회색, '학교 구분' 칸 = 학교 화면과 같은 구분 색 */
-  plUseC(v) { return String(v) === '사용' ? (this.optClr('초록') || ['#DDF1E3', '#1E6B3A']) : (this.optClr('기본') || ['#EFEEEB', '#6B6962']); }
+  plUseC(v) { return String(v) === '사용' ? (this.optClr('초록') || ['⟦값:초록-2|글자⟧', '⟦값:초록-6|글자⟧']) : (this.optClr('기본') || ['#EFEEEB', '⟦값:회색-6|글자⟧']); }
   plLvC(v) { const n = this.lvClrName(v); return n ? (this.optClr(n) || false) : false; }   /* 학교 구분 칸 = 옵션 '학교 구분' 줄 색(대표 261212 — 색 원본은 옵션 한 곳) */
   plColC(n, col) { if (n === '사용') return { chip: (r) => this.plUseC(r[col.key]), optChip: (x) => this.plUseC(x) }; if (n === '학교 구분') return { chip: (r) => this.plLvC(r[col.key]), optChip: (x) => this.plLvC(x) }; return null; }
   plOptX(n, cc) { const P = this.PS(), col = cc || P.cols.find((y) => y.name === n);
@@ -140,7 +140,7 @@
       let rec = []; try { const o = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-rec')) || 'null'); rec = o && Array.isArray(o.L) ? o.L : []; } catch (e) { rec = []; }
       rec.filter((x) => (x.stu || []).includes(v) && /상담/.test(String(x.kind || '') + String(x.sub || ''))).forEach((x) => L.push({ id: 'r:' + x.id, kind: '상담', sub: /학부모/.test(String(x.kind) + String(x.sub || '')) ? '학부모 상담' : '학생 상담', t: v + ' ' + (/학부모/.test(String(x.kind) + String(x.sub || '')) ? '학부모 상담' : '상담'), at: String(x.at || '').slice(0, 10), md: x.md }));
       L.sort((a, b) => String(b.at).localeCompare(String(a.at))); }
-    const KC = { 상담: (this.optClr('주황') || ['#FDEBD9', '#8A4A0B']) };
+    const KC = { 상담: (this.optClr('주황') || ['⟦값:주황-2|글자⟧', '⟦값:주황-7|글자⟧']) };
     return { id: 'plrel', pk, t: (v || R.by) + ' 관련 기록', unit: '건', kinds: ['list'], rows: () => L, key: (x) => x.id, none: v ? '이 ' + R.by + '의 다른 기록이 없습니다' : R.by + '을(를) 먼저 정하면 같은 ' + R.by + '의 기록과 상담이 모입니다',
       line: (x) => { const C = KC[x.kind] || (this.optClr('파랑') || ['⟦값:옵션-파랑-바탕⟧', '⟦값:옵션-파랑-글자⟧']); return { t: x.t, s: [x.at, plain(x.md).slice(0, 40)].filter(Boolean).join(' · '), b: x.kind === '상담' ? x.sub : x.kind + ' · ' + x.sub, bBg: C[0], bInk: C[1], dot: C[1] }; },
       detail: (x) => [['종류', x.kind + ' · ' + x.sub], ['날짜', x.at || '-'], ['내용', plain(x.md) || '-']], perm: { add: false, edit: false } }; }

@@ -1,0 +1,77 @@
+  // ○속성
+  // ── 속성 모듈(①속성 · 대표 261214, 기획 tools/modules/기획/1-00-개요.md): 칸 '종류 이름표' 한 표 + 이름표마다 안쪽 꼴 · 필터 연산 · 합계 · 정렬 값. 이 파일이 원본 ──
+  //   선언: 명세 칸에 prop: '이름표' 또는 '이름표(옵션, 옵션)' 한 줄. 예 { name: '수업일', key, get, prop: '날짜' } · { name: '수강료', prop: '금액' } · { name: '점수', prop: '숫자(점, 합계 없음)' }
+  //   propDecl(c)가 decCols(칸 정리 한 곳, COLS가 부름)에서 이름표를 옛 칸 꼴(type · badge · ref · multi · numUnit · sum)로 펴 줌 → 엔진의 나머지는 그대로 읽고 화면 모양은 같음.
+  //   prop이 없는 옛 칸은 propOf가 옛 꼴에서 이름표를 읽음. 열 이름 추측(정규식)은 PROP_RX 한 곳에만 — 선언이 다 들어가면 여기서 지움(대표 261214 ②).
+  //   이 표의 12종 = 새 부품 없이 되는 것. 사람 · 전화 · 사진/파일은 고르기 · 누름 부품(기획 9장 (c))이 생긴 뒤 넣음(propOf는 지금도 이름은 돌려줌).
+  PROPS() { return this._propT || (this._propT = {
+    '글': { t: 'text' }, '숫자': { t: 'num' }, '금액': { t: 'num', unit: '원' }, '날짜': { t: 'date' }, '기간': { t: 'range' }, '시간': { t: 'time' },
+    '선택': { t: 'sel' }, '여러 선택': { t: 'msel' }, '상태': { t: 'sel', badge: true }, '체크': { t: 'toggle' }, '연결': { t: 'sel', ref: true }, '계산': { t: 'num', ro: true } }); }
+  /* 필터 연산 = 안쪽 꼴마다(지금 화면과 같은 넷 — 여러 선택 · 시간 · 체크 연산은 기획 문서 규칙, 필터 창 부품 확인 뒤 여기에 더함) */
+  PROP_OPS() { return { text: ['포함', '이다', '아님', '비어 있음'], num: ['같음', '이상', '이하', '사이'], date: ['이후', '이전', '기간'], sel: ['이다', '아님'] }; }
+  /* 열 이름 추측 — 옮기는 동안만. 요일 · 달 · 학년은 선택(옵션 칩)으로 옮김(대표 261214 ⑥). staff = 사람(직원) 칸 · ref = 기준정보 글 칸(칩 아님) · cls = 클래스 점 · end = 캘린더 끝 날 · kind = 캘린더 종류 칸 */
+  PROP_RX() { return this._propRx || (this._propRx = { staff: /^(작성자|담당|담당자|담당 강사|강사|직원|발송자|쓴 사람|보낸 사람)$/, ref: /^(클래스|교재|출판사|학교|강의실|관|대상 클래스|장소)$/, cls: /^(클래스|수업|반)$/, end: /끝|종료|종강/, kind: /^(종류|구분)$/ }); }
+  /* '금액(합계 없음, 명)' → { k: '금액', o: ['합계 없음', '명'] } */
+  propParse(p) { const m = /^\s*([^()]+?)\s*(?:\((.*)\))?\s*$/.exec(String(p || '')); return m ? { k: m[1], o: (m[2] || '').split(/[,·]/).map((x) => x.trim()).filter(Boolean) } : { k: '', o: [] }; }
+  /* 선언 펴기(한 번만, 같은 칸을 두 번 불러도 같음). 이미 적힌 옛 꼴(type 등)은 덮지 않음 — 둘 다 적힌 칸은 옛 꼴이 이김 */
+  /* 상태 = 고정색(대표 261214): 값마다 정해진 색, ⋯ 색 창은 '이 색은 상태가 정합니다'로 막음(색 창의 cfix 길). 선언 · 옛 badge 칸 모두 */
+  propFix(c) { if (c && c.badge && c.cfix == null) c.cfix = '상태'; return c; }
+  propDecl(c) { if (!c || !c.prop || c._propDecl) return c; const P = this.propParse(c.prop), D = this.PROPS()[P.k];
+    if (!D) throw new Error('속성 ' + (c.name || '') + ': 모르는 이름표 ' + P.k + ' (' + Object.keys(this.PROPS()).join(' · ') + ')');
+    c._propDecl = P.k; if (!c.type) c.type = D.t; if (D.badge && c.badge == null) c.badge = true; if (D.ref && c.ref == null) c.ref = true; if (D.ro && c.ro == null) c.ro = true;
+    const unit = P.o.find((x) => !/^합계/.test(x)) ; if (D.t === 'num' && c.numUnit == null && (D.unit || unit)) c.numUnit = D.unit || unit;
+    if (P.o.includes('합계 없음') && c.sum == null) c.sum = false; return this.propFix(c); }
+  /* 이 칸의 이름표(선언이 없으면 옛 꼴에서) */
+  propOf(c) { if (!c) return '글'; if (c._propDecl) return c._propDecl; if (c.prop) return this.propParse(c.prop).k;
+    const t = c.type, R = this.PROP_RX(), n = c.name || '';
+    if (c.calc || c.roll || c.via) return '계산'; if (t === 'toggle') return '체크'; if (t === 'msel' || c.multi) return '여러 선택'; if (t === 'range') return '기간'; if (t === 'time') return '시간'; if (t === 'date') return '날짜'; if (t === 'img') return '사진';
+    if (t === 'num') return c.numUnit === '원' || c.fmt === 'won' ? '금액' : '숫자';
+    if (t === 'sel') { if (c.badge) return '상태'; if (c.staff || c.person || R.staff.test(n)) return '사람'; if (c.ref || R.ref.test(n)) return '연결'; return '선택'; }
+    if (String(c.key || '').indexOf('gp:') === 0) return '전화'; return '글'; }
+  /* 정렬 · 거르기 · 합계가 읽는 숫자(글에 붙은 쉼표 · 단위는 뺌) */
+  propNum(t) { return Number(String(t == null ? '' : t).replace(/[^0-9.-]/g, '')); }
+  /* 합계 줄에 더하는 칸 = 숫자 꼴이고 합계 없음이 아닌 칸 */
+  propSum(c) { return !!c && c.type === 'num' && c.sum !== false; }
+  /* 칩 색 규칙(대표 261214 최종): 상태 = 값마다 정해진 고정색(명세 chip/optChip · 옵션 색 편집으로 못 바꿈) · 선택 · 여러 선택 = 사용자가 고른 색만, 아니면 회색.
+     고른 색 = ① ⋯ 색 창으로 고른 색(hada-v3-optc) ② 설정 › 옵션 저장(hada-v3-opt)에서 처음 값(OPTD)과 다른 색. 처음 값에 붙은 색은 고른 색이 아님(추천안 A) */
+  propChipOf(col, v, orig) { const G = ['#EFEEEB', '⟦값:회색-7|글자⟧'], c = ((this.COLS && this.COLS()) || []).concat((this.SPEC && this.SPEC().cols) || []).find((y) => y && y.name === col);
+    if (c && c.badge) { const d = this.optChipOf ? this.optChipOf(col, v) : null; return orig || d || G; }
+    const k = this.optCS()[this.optKey(col, v)]; if (k !== undefined) { const p = this.OPTPAL().find((x) => x[0] === k); if (p) return [p[2], p[3]]; }
+    return this.propUserClr(v) || G; }
+  /* 설정 › 옵션에서 사용자가 바꾼 색(처음 값과 다른 색)만 — 값 이름으로 찾음, 저장 글이 같으면 한 번만 계산 */
+  propUserClr(v) { let raw = ''; try { raw = (typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-opt')) || ''; } catch (e) { raw = ''; } if (!raw) return null;
+    if (!this._puc || this._puc.raw !== raw) { const M = {}; try { const st = JSON.parse(raw), O = (st && st.opt) || {}, D = this.OPTD ? this.OPTD() : {}; Object.keys(O).forEach((tab) => { (Array.isArray(O[tab]) ? O[tab] : []).forEach((x) => { if (!x || !x.c || M[x.n] !== undefined) return; const s0 = (D[tab] || []).find((y) => y.n === x.n); if (!s0 || s0.c !== x.c) M[x.n] = x.c; }); }); } catch (e) {} this._puc = { raw, M }; }
+    const n = this._puc.M[String(v == null ? '' : v)]; if (!n) return null; const o = this.optBy(n); return o ? [o.bg, o.ink] : null; }
+  /* ── 연결 표시 규칙(대표 261214 '특수 속성' — 대상 9 · 전체 꼴 / 짧은 꼴, 자리가 고름) ──
+     propLinkKind(칸) = 학생 · 클래스 · 직원 · 학부모 · 관 · 수업 · 교재 · 학교 · 날짜 | ''  (선언 prop '연결(학생)' 또는 옛 꼴에서)
+     propLink(종류, 값, 줄, 짧게?) → { pre: { t: 'dot'|'av'|'img'|'badge', c?, src?, txt? } | null, name, tail } — 전체 꼴 = 꾸밈 + 이름 + 꼬리, 짧은 꼴 = 꾸밈 + 이름(학생은 이름만 · 수업은 색 점 + 시간 · 날짜는 그대로) */
+  propLinkKind(c) { if (!c) return ''; if (c.link) return c.link; if (c.prop) { const P = this.propParse(c.prop); if (P.k === '연결' && P.o[0]) return P.o[0]; if (P.k === '날짜') return '날짜'; }
+    const n = c.name || ''; if (c.type === 'date') return '날짜'; if (this.stuColQ && this.stuColQ(n)) return '학생'; if (c.staff || c.person || this.PROP_RX().staff.test(n)) return '직원'; if (c.cls || (c.cls !== false && this.PROP_RX().cls.test(n))) return '클래스';
+    if (n === '학교') return '학교'; if (n === '관') return '관'; return ''; }
+  /* 날짜 전체 꼴: 어제 · 오늘 · 내일 + (요일), 그 밖 12/18(금) — 올해가 아니면 연도 붙임 · 시각이 있으면 뒤에 그대로. 날짜 꼴이 아니면 null(그대로 그림) */
+  propDateShow(v) { const m = /^\s*(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?:\s+(\d{1,2}:\d{2}))?\s*$/.exec(String(v == null ? '' : v)); if (!m) return null;
+    const d = new Date(+m[1], +m[2] - 1, +m[3]), t0 = new Date(), t = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate()), dd = Math.round((d - t) / 864e5), W = '일월화수목금토'[d.getDay()];
+    const day = dd === 0 ? '오늘' : dd === 1 ? '내일' : dd === -1 ? '어제' : (d.getFullYear() !== t.getFullYear() ? d.getFullYear() + '/' : '') + (d.getMonth() + 1) + '/' + d.getDate();
+    return day + '(' + W + ')' + (m[4] ? ' ' + m[4] : ''); }
+  /* 학교 꼬리표 = 학교급 한 글자(초 · 중 · 고) */
+  propSchoolLv(n) { const t = String(n || ''); return /초등학교$|초$/.test(t) ? '초' : /중학교$|중$/.test(t) ? '중' : /고등학교$|고$/.test(t) ? '고' : ''; }
+  propLink(k, v, r, short) { const t = String(v == null ? '' : v).trim(); if (!t) return null;
+    if (k === '학생') { const p = this.stuSplit ? this.stuSplit(t) : { name: t }; return { pre: null, name: p.name, tail: short ? '' : (this.stuMeta ? this.stuMeta(t) : '') }; }
+    if (k === '클래스') return { pre: { t: 'dot', c: this.valMake ? this.valMake('dot', t).cdot : '' }, name: t, tail: '' };
+    if (k === '직원') return { pre: { t: 'av', txt: t.slice(0, 1) }, name: t, tail: '' };
+    if (k === '학교') { const lv = this.propSchoolLv(t); return { pre: null, name: t, tail: short ? '' : lv }; }
+    if (k === '관') return { pre: { t: 'badge', txt: t.slice(0, 1) }, name: t, tail: '' };
+    if (k === '날짜') { const s = this.propDateShow(t); return { pre: null, name: s || t, tail: '' }; }
+    if (k === '학부모') { const rel = r && (r.rel || r.relation) || '', ch = r && (r.child || r.stu) || ''; return { pre: null, name: t, tail: short ? '' : [rel, ch ? '(' + ch + ')' : ''].filter(Boolean).join(' ') }; }   /* 관계 · 자녀 필드가 없으면 이름만 */
+    return { pre: null, name: t, tail: '' }; }
+  /* 글 + 꼬리로 그리는 전체 꼴(표 칸 · 보조창 속성 줄 · 입력창이 같이 부름): 날짜 · 학교 · 학생. 클래스 점 · 직원 아바타는 각 자리의 기존 조각(valMake dot · av)이 그림. 명세 색 · 단추 · 상태 칸은 건드리지 않음 → { name, tail } | null */
+  propLinkText(c, v, r) { if (!c || c.chip || c.btn || c.badge || c.acts || c.optChip) return null; const k = this.propLinkKind(c); if (k !== '날짜' && k !== '학교' && k !== '학생') return null; const L = this.propLink(k, v, r); return L ? { name: L.name, tail: L.tail } : null; }
+  /* 표 칸(mkCell)이 먼저 묻는 곳 — 학생 열은 mkCell이 이미 같은 꼴로 그리므로 날짜 · 학교만 */
+  propLinkCell(r, a, c) { const k = this.propLinkKind(c);
+    if (k === '관' && c && !c.chip && !c.btn && !c.badge) { const t = this.attrText(r, a); if (!t) return null; return { isP: true, pp: [{ t, rd: '⟦값:모서리-작은⟧px', ini: t.slice(0, 1), bgi: 'none', bg: '⟦값:강조-연한바탕⟧', ink: '⟦값:강조⟧', sz: 20, fs: 11, cur: 'inherit', tip: '', go: () => {} }] }; }   /* 관 = 머리글자 배지(모서리-작은) + 이름 — 아바타 조각에 모서리만 바꿔 씀(대표 261214 ⑤) */
+    if (k !== '날짜' && k !== '학교') return null; const L = this.propLinkText(c, this.attrText(r, a), r); return L ? { isX: true, text: L.name, meta: L.tail } : null; }
+  /* 이름 칸 꼬리(표 isN · 대표 261214 ②): 이름 칸이 학생이면 학교 · 학년, 학교면 초 · 중 · 고. 이름 칸 종류 = 명세 tnLink('학생' 등) → 없으면 이름 칸 이름(SPEC().tn)으로 */
+  propNameTail(r) { const P = this.SPEC(), k = P.tnLink || this.propLinkKind({ name: P.tn || '' }); if (!r || !r.name || (k !== '학생' && k !== '학교')) return {}; const L = this.propLink(k, r.name, r); return L && L.tail ? { nMetaOn: true, nMeta: L.tail, nName: L.name } : {}; }
+  /* 확인창 대상 이름(대표 261214 ④): 대상 종류(whoK, 없으면 whoT 낱말)가 학생 · 학교 · 학부모면 이름 뒤 꼬리까지 글로(확인창은 글 한 줄) — 표 · 보조창과 같은 propLink */
+  propWhoList(k, L) { const K = String(k || ''); if (!['학생', '학교', '학부모'].includes(K)) return L; return L.map((n) => { const x = this.propLink(K, n); return x ? x.name + (x.tail ? ' ' + x.tail : '') : n; }); }
+  // ●속성

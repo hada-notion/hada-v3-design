@@ -1,0 +1,2 @@
+<!-- +n 접기 more-chip(공용 부품, 모듈 2-05) — 값 { m: { on, n(가려진 수), t(글 "+n"/"접기"), exp, st(style 글) } } = tools/parts/more-chip-lib.js MORE.vals(n, { expanded }). 누름 신호는 화면이 onClick으로 받음(줄에서 펼침 · 접기). -->
+<sc-if value="{{m.on}}" hint-placeholder-val="{{ true }}"><button type="button" data-more-chip="1" data-more="{{m.n}}" aria-expanded="{{m.exp}}" style="{{m.st}}">{{m.t}}</button></sc-if>

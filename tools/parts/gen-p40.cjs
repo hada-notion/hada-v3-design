@@ -6,12 +6,12 @@ const path = require("path");
 const src = L.fs.readFileSync(path.join(__dirname, "../../project/Screens.dc.html"), "utf8");
 const grab = (name) => { const m = new RegExp(name + "\\(\\) \\{ return (\\[\\[[\\s\\S]*?\\]\\]); \\}").exec(src); if (!m) throw new Error(name + " 못 찾음"); return eval(m[1]); };
 const PAL = grab("OPTPAL0"), CH = require("./lib-bridge.cjs").chPAL();   // PAL 칸 = [키, 이름, 바탕, 글자, 짧은 이름] · CH 칸 = [이름, 막대 색]
-const DOT = { green: "#2E9E57", orange: "#C9721A", red: "#D8483A" };   // 점 색(체크가 지금 쓰는 세 값 · 나머지는 코드 단계에서 확정)
+const DOT = { green: "⟦값:초록-5|글자⟧", orange: "#C9721A", red: "⟦값:빨강-5|글자⟧" };   // 점 색(체크가 지금 쓰는 세 값 · 나머지는 코드 단계에서 확정)
 const shadow = "0 8px 28px rgba(31,30,27,.16),0 0 0 1px #E3E1DC";
 
 // 옵션 칩 M(24) · S(20) — 표 칸 · 보조창 값 · 목록 창 줄 = M, 카드 · 목록 · 피드 · 이름 옆 종류 · 범례 = S
 const LB = require("./lib-bridge.cjs");   // 칩 모양 = 엔진 부품 소스 opt-lib.js 의 optChipCss (시트가 코드를 따름)
-const chip = (t, p, size = "M") => { const [bg, ink] = p ? [p[2], p[3]] : ["#EFEEEB", "#4A4842"]; return `<span style="${LB.optChipCss(size)}background:${bg};color:${ink}">${t}</span>`; };
+const chip = (t, p, size = "M") => { const [bg, ink] = p ? [p[2], p[3]] : ["#EFEEEB", "⟦값:회색-7|글자⟧"]; return `<span style="${LB.optChipCss(size)}background:${bg};color:${ink}">${t}</span>`; };
 const P = (k) => PAL.find((x) => x[0] === k);
 const mono = (t) => `<span style="font-family:ui-monospace,Consolas,monospace;font-size:11px;color:${G}">${t}</span>`;
 
@@ -22,7 +22,7 @@ const c01 = card("01", "옵션 색 팔레트 — 이름 하나에 색 한 벌", 
   well(`<div style="display:flex;flex-direction:column;gap:2px;width:520px">${PAL.map(swatch).join("")}</div>`));
 
 // 02 칩 모양 · 크기
-const sizeRow = (name, c, spec) => `<div style="display:flex;align-items:center;gap:14px;min-height:36px"><span style="width:96px;font-size:12px;font-weight:700;color:#2E2D29">${name}</span><span style="width:150px">${c}</span><span style="font-size:12px;color:${G};line-height:1.6">${spec}</span></div>`;
+const sizeRow = (name, c, spec) => `<div style="display:flex;align-items:center;gap:14px;min-height:36px"><span style="width:96px;font-size:12px;font-weight:700;color:⟦값:회색-8⟧">${name}</span><span style="width:150px">${c}</span><span style="font-size:12px;color:${G};line-height:1.6">${spec}</span></div>`;
 const c02 = card("02", "옵션 칩 — 모양 하나 · 크기 두 단계", "옵션 값 열(sel)에만 쓰는 색 배지. 학생 · 직원 · 클래스 · 학교 같은 메인 정보는 칩이 아님(칩 열 분류).",
   "M(기본): 높이 24 · 좌우 8 · 둥글기 6 · 글 12/600 — 표 칸 · 보조창 값 · 목록 창 줄 · 필터. S: 높이 20 · 좌우 6 · 둥글기 5 · 글 11/600 — 카드 속성 · 목록 · 기록 피드 · 이름 옆 종류 · 범례. 글자색은 팔레트 글자, 바탕은 팔레트 바탕, 테두리 없음. 높이는 줄 높이를 포함해 고정, 긴 글은 말줄임(max-width 100%). 값이 비어 있으면 칩이 아니라 회색 글자 `—`.",
   well(`<div style="display:flex;flex-direction:column;gap:4px;width:100%">${sizeRow("M · 24", chip("재원", P("green")) + " " + chip("대기", P("orange")), "표 칸 · 보조창 값 · 목록 창 줄 · 필터")}${sizeRow("S · 20", chip("재원", P("green"), "S") + " " + chip("대기", P("orange"), "S"), "카드 · 목록 · 피드 · 이름 옆 종류 · 범례")}${sizeRow("읽기 전용", chip("퇴원", P("gray")), "색 그대로, 눌러도 아무 일 없음")}${sizeRow("값 없음", `<span style="font-size:13px;color:${PH}">—</span>`, "칩이 아님")}${sizeRow("긴 글", `<span style="display:inline-block;width:110px">${chip("매우 긴 옵션 이름이 들어오면 말줄임", P("blue"))}</span>`, "max-width 100% + 말줄임")}</div>`) +
@@ -45,7 +45,7 @@ const c04 = card("04", "옵션 목록 창 — 한 벌", "표 칸 입력(`data-ce
   well(st("칩 목록(240)", lwin(lrow(P("green"), "재원", true) + lrow(P("orange"), "대기", false, true) + lrow(P("gray"), "퇴원", false) + `<div style="height:1px;background:${LN};margin:4px 0"></div>` + `<div style="height:32px;display:flex;align-items:center;padding:0 8px;font-size:13px;color:${G}">초기화</div>`, 240)) + st("글 목록(320)", lwin(lrow(null, "중1", false) + lrow(null, "중2", true, true) + lrow(null, "중3", false), 320))));
 
 // 05 메타 줄
-const c05 = card("05", "메타 줄 — 글쓴이 · 시간 · 이력", "기록 · 댓글 · 상담 피드 · 보조창 맨 아래. 지금 회색이 4가지(#6B6962 · #8A877F · #8F8C85 · #9A978F) · 11/12px가 섞여 있음.",
+const c05 = card("05", "메타 줄 — 글쓴이 · 시간 · 이력", "기록 · 댓글 · 상담 피드 · 보조창 맨 아래. 지금 회색이 4가지(⟦값:회색-6⟧ · #8A877F · #8F8C85 · ⟦값:회색-4⟧) · 11/12px가 섞여 있음.",
   "한 단계: 글 12px / 줄 18px · 색 #8A877F 하나 · 사이 구분 `·`. 두 꼴 — ① 줄 메타(담당자 · 12월 10일 14:05) ② 하단 메타(보조창 맨 아래 고정 줄: 생성자 · 생성일시 · 최종 편집자 · 최종 편집일시, 값 없으면 줄 없음, 탭을 바꿔도 같은 자리). 이름 · 날짜 형식은 부품이 정하지 않고 명세가 만든 글을 받아 그리기만(`ah.mt1/mt2`, `meta(r)`). 색은 칩 글자와의 대비 4.5:1 이상을 시험으로 확인한 뒤 확정.",
   well(st("줄 메타", `<span style="font-size:12px;line-height:18px;color:#8A877F">예시 담당자 · 12월 10일 14:05</span>`) + st("하단 메타", `<div style="width:300px;box-sizing:border-box;padding:8px 0;border-top:1px solid ${LN};font-size:12px;line-height:18px;color:#8A877F">생성 예시 담당자 · 12월 3일 09:12<br>최종 편집 예시 직원 · 12월 10일 14:05</div>`)));
 

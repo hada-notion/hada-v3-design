@@ -27,7 +27,7 @@ const c03 = card("03", "표 칸(노드) — 레벨은 아이콘만 · 새 줄 + 
   well(nodeBox("보호자 연락처", 3, 1, 0) + nodeBox("학생", 3, 1, 1) + nodeBox("상담 · 메모", 2, 0, 0) + nodeBox("수강", 1, 0, 0) + nodeBox("고정 기록", 0, 0, 0)), false);
 
 const c04 = card("04", "줄기 보기 — 고른 칸의 줄기만 모아 흐르는 점선으로", "칸을 누르면: 입구 · 위 칸 · 아래로 이어진 칸만 남겨 한 화면에 재배치(이동 애니메이션).",
-  "열린 선은 파랑 #2F4FA8 · 굵기 2 · 점선 6/6이 위에서 아래로 흐름(1.1초 · 선형 반복) + 화살촉. 막힌 선(아래 칸 잠김 · 위가 막힘)은 회색 점선 4/4 · 흐름 없음. 선 이름 글자는 쓰지 않음. 칸 안 아이콘 선은 움직이지 않음. 접힌 칸도 줄기에는 포함.",
+  "열린 선은 파랑 ⟦값:파랑-7⟧ · 굵기 2 · 점선 6/6이 위에서 아래로 흐름(1.1초 · 선형 반복) + 화살촉. 막힌 선(아래 칸 잠김 · 위가 막힘)은 회색 점선 4/4 · 흐름 없음. 선 이름 글자는 쓰지 않음. 칸 안 아이콘 선은 움직이지 않음. 접힌 칸도 줄기에는 포함.",
   well(`<div style="display:flex;gap:28px;align-items:flex-start"><div style="display:flex;flex-direction:column;align-items:center">${nodeBox("학생", 3, 1, 0, 140)}${flow(true)}${nodeBox("상담 · 메모", 3, 0, 0, 140)}</div><div style="display:flex;flex-direction:column;align-items:center">${nodeBox("학생", 3, 1, 0, 140)}${flow(false)}${nodeBox("상담 · 메모", 0, 0, 0, 140)}</div></div>`) + ul(["빈 배경 · ✕ · Esc · '전체 보기' 단추로 전체 복귀. 입구 칸을 누르면 전체 유지.", "칸 레벨이 바뀌면 선 열림 · 막힘이 바로 바뀜."]), false);
 
 const c05 = card("05", "통로 계산 — 위가 열려야 아래가 열림", "칸의 실제 레벨 = 윗길이 모두 열려 있을 때만 자기 레벨, 아니면 0(잠김).",
@@ -42,9 +42,9 @@ const c07 = card("09", "원본 · 쓰는 곳", "목업 파일(261210-권한줄�
   "화면 코드는 서버 권한 판이 올 때 앱으로 옮김. 이 시트는 그때의 모양 기준.",
   tbl(["부품", "목업 버전", "정한 날"], [["붙은 3칸 레벨", "v22", "261210"], ["위 일괄 · 줄 개별", "v24", "261210"], ["줄기 보기(이동)", "v31", "261210"], ["아이콘만 · + · 휴지통 · 마우스 카드", "v33", "261210"], ["흐르는 점선", "v36", "261210"], ["통로 · 설정 두 라인 · manual_docs", "v37", "261210"], ["선택 옵션 · 읽기/편집 범위 · 표 종류 기본값", "v40~v43", "261210"]], [250, 140, 110]), false);
 
-const RC = { 원장: ["#5B3499", "#ECE3F8"], 실장: ["#2349A3", "#E1EAFB"], 강사: ["#1E6B3A", "#DDF1E3"], 조교: ["#8A4A0B", "#FDEBD9"] };
+const RC = { 원장: ["⟦값:보라-7|글자⟧", "⟦값:보라-2|글자⟧"], 실장: ["⟦값:파랑-7.2|글자⟧", "⟦값:파랑-1|글자⟧"], 강사: ["⟦값:초록-6|글자⟧", "⟦값:초록-2|글자⟧"], 조교: ["⟦값:주황-7|글자⟧", "⟦값:주황-2|글자⟧"] };
 const rch = (n) => `<span style="display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:5px;font-size:11px;font-weight:700;background:${RC[n][1]};color:${RC[n][0]}">${n}</span>`;
-const opt = (t, o = {}) => `<div style="height:36px;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:6px;font-size:14px;${o.on ? "background:#E8EDF8;color:#2F4FA8;font-weight:700;" : o.hi ? "background:#F7F7F5;" : ""}"><span style="width:14px;display:inline-flex">${o.on ? ic("check", 14, A, 1.8) : ""}</span><span style="flex:1">${t}</span>${o.chip ? rch(o.chip) : ""}</div>`;
+const opt = (t, o = {}) => `<div style="height:36px;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:6px;font-size:14px;${o.on ? "background:#E8EDF8;color:⟦값:파랑-7⟧;font-weight:700;" : o.hi ? "background:#F7F7F5;" : ""}"><span style="width:14px;display:inline-flex">${o.on ? ic("check", 14, A, 1.8) : ""}</span><span style="flex:1">${t}</span>${o.chip ? rch(o.chip) : ""}</div>`;
 const c08 = card("07", "선택 옵션 — 단추 + 떠 있는 목록(직책 칩)", "직원 고르기 · 기본값 채우기처럼 브라우저 기본 select를 대신하는 곳.",
   "목록: 흰 바탕 · 둥글기 10 · 그림자 0 8 28 rgba(31,30,27,.16) · 안쪽 4. 옵션 높이 36 · 글 14 · 둥글기 6. 고른 옵션은 연파랑 #E8EDF8 + 파랑 글 + 체크, 마우스/키 위치는 #F7F7F5. 직책 칩: 원장 보라 · 실장 파랑 · 강사 초록 · 조교 주황(높이 20 · 11/700). ↑↓ 이동 · Enter 고르기 · Esc 닫기 · 바깥 누르면 닫힘.",
   well(st("직원 고르기", `<div style="width:220px;box-sizing:border-box;padding:4px;border-radius:10px;background:#fff;box-shadow:0 8px 28px rgba(31,30,27,.16),0 0 0 1px ${LBD}">${opt("예시 원장", { chip: "원장" })}${opt("예시 실장", { chip: "실장" })}${opt("예시 강사A", { chip: "강사", on: 1 })}${opt("예시 조교A", { chip: "조교", hi: 1 })}</div>`) + st("기본값 채우기", `<div style="width:200px;box-sizing:border-box;padding:4px;border-radius:10px;background:#fff;box-shadow:0 8px 28px rgba(31,30,27,.16),0 0 0 1px ${LBD}">${opt("원장 기본값", { hi: 1 })}${opt("실장 기본값")}${opt("강사 기본값")}${opt("조교 기본값")}${opt("모두 잠금")}</div>`)), false);

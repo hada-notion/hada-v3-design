@@ -13,7 +13,8 @@
     } catch (e) {} }
   plExtra(r) { const n = this.rmTtCount(String(this.rowKey(r)));   // 공용 plBlocks 훅
     return { pv: { t: '이 강의실을 쓰는 것', lines: [{ t: '시간표 ' + n + '줄이 이 강의실을 씁니다', s: n ? '사용 안 함으로 바꾸면 새 시간표에서 고를 수 없습니다(기존 줄은 그대로)' : '시간표에서 이 강의실을 고르면 여기에 모입니다' }], note: '' } }; }
-  // ── 서버 모드(읽기 전용, 입구 ?srv=1 로그인): 줄을 서버 보기 '강의실목록'(이름 · 관 · 정원 · 층 · 순서 · 사용 · 색)에서 읽어 표에 보임(tools/srv-rows.js). 추가 · 수정 · 삭제는 서버 연결 다음 판 — 지금은 막고 이유를 알림. 서버 모드가 꺼져 있으면 아래는 모두 원래 그대로 ──
+  // ── 서버 모드(입구 ?srv=1 로그인, 대표 261214): 줄을 서버 보기 '강의실목록'(이름 · 관 · 정원 · 층 · 순서 · 사용 · 색)에서 읽고(tools/srv-rows.js), 추가 · 수정 · 복제 · 삭제는 예시 길과 같은 창 · 같은 줄에서 알림 때 서버로 보냄(srvPlFlush). 서버 모드가 꺼져 있으면 아래는 모두 원래 그대로 ──
+  //   서버 문서 docs/화면-창구-연결.md 판 63: 표 rooms · 만들기 = op create(칸 name · branch_id · capacity · floor · ord · in_use · color) · 칸 고치기 = op edit(보기 칸의 src) · 삭제 = op trash(휴지통, 영구 삭제 아님). 막히면 서버 why를 그대로 알림(예: 원장만 · 이름 겹침 · 층 1~20자)
   srvSlice() { return '강의실목록'; }
   srvWatch() { return /^rooms/; }   // 실시간: 강의실 표가 바뀌면 목록을 다시 읽음
   srcData0() { return []; }   // 예시 길: 계산 줄 없음 — 서버 길은 아래 srvWrap
@@ -23,4 +24,19 @@
     return rows.sort((a, b) => a.o - b.o).map((x) => x.r);
   }
   plPerm() { return undefined; }
-  static { this.srvWrap({ srcData0() { return this.srcDataSrv(); }, plPerm() { return this.srvReadOnly('강의실'); }, renderVals(o) { return this.srvEmpty(o.call(this)); } }); }
+  noticeHook(t, undo) { return this.stoNotice ? this.stoNotice(t, undo) : null; }   // 예시 길: 원래 알림 그대로 — 서버 길은 아래 srvWrap
+  srvPlCfg() {
+    const P = this.PS(), C = this.rmCols(), dg = (v) => String(v == null ? '' : v).replace(/[^0-9]/g, ''), tx = (v) => String(v == null ? '' : v).trim();
+    const vals = (r) => ({ name: tx(r.name), capacity: dg(r[C['정원']]), floor: tx(r[C['층']]), color: tx(r[C['색']]), in_use: r.status === P.tabs[1] ? 'false' : 'true' });
+    return { t: 'rooms',
+      make: (r) => { const br = this.srvBrDef(), v = vals(r); if (!br) return { why: '볼 수 있는 관이 없어 추가하지 못했습니다' };
+        const o = { name: v.name, branch_id: br.id, in_use: v.in_use }; if (v.capacity) o.capacity = v.capacity; if (v.floor) o.floor = v.floor; if (v.color) o.color = v.color; return { values: o }; },
+      jobs: (r, x) => { const K = x.cells || {}, T = (k) => this.srvT(K[k]), v = vals(r), J = [], put = (col, val) => { if (K[col]) J.push({ c: K[col], col, val }); };
+        if (v.name && v.name !== tx(T('이름'))) put('이름', v.name);
+        if (v.capacity !== dg(T('정원'))) put('정원', v.capacity || null);
+        if (v.floor !== tx(T('층'))) put('층', v.floor || null);
+        if (v.color !== tx(T('색'))) put('색', v.color || null);
+        if ((v.in_use === 'true') !== (T('사용') !== 'false')) put('사용', v.in_use);
+        return J; } };
+  }
+  static { this.srvWrap({ srcData0() { return this.srcDataSrv(); }, noticeHook(o, t, undo) { return this.srvPlFlush(t, this.srvPlCfg()); }, renderVals(o) { return this.srvEmpty(o.call(this)); } }); }

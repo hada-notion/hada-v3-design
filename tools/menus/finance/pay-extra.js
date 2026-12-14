@@ -1,11 +1,12 @@
   // 숫자 줄(대표 261211 "결제와 비용 위에도 대시보드 숫자"): 표 위 대시보드 숫자 카드 4장 — 결제 완료 · 환불 · 취소 · 순 입금. 달 = 위 ‹ 달 › 로 고른 달($pm). 원천 pay = 이 화면의 줄(종류 칸 = 결제 완료 · 환불 · 취소, 탭 아님)
   // 결제는 고정 기록 · 청구서 줄에서만 받는다(대표 261212 "결제 추가 없애고 청구서 결제 받기로" — 서버 payments 직접 생성 거절, op pay만). 추가 · 수정 · 삭제 없음.
+  plColX(name) { return name === '금액' ? { posOnly: true, fmt: 'won' } : null; }   /* 금액 열: 음수 막음 · 원 단위(C-P55) */
   plPerm() { const why = '고정 기록 — 고치지 · 지우지 않습니다(잘못 받은 결제는 원장이 환불 · 취소로 정정)';
     return { make: { v: '불가', why: '결제는 청구서에서 `결제 받기`로 받으면 생깁니다', go: { label: '청구서에서 결제 받기', menu: ['재무', '청구서'] } }, edit: { v: '불가', why }, trash: { v: '불가', why }, trashKind: 'none' }; }
   // 환불(부록 B 6단계): 청구서 `결제 받기`로 생긴 결제 완료 줄에만, 원장만, 이유 글 필수. 환불 금액 ≤ 그 결제 금액 · 받은 돈이 줄어 청구액 아래면 청구가 다시 미납(부분 납부)으로. 새 환불 줄(음수)이 남고 원래 결제 줄은 그대로(고정 기록). 서버 연결 때 = refund op(결제 id, 금액, 이유)
   plBtns(r) {
     if (r.c1 !== '결제 완료') return [];
-    const W = (n) => Number(n || 0).toLocaleString('ko-KR') + '원', nid = String(r.nid || ''), bid = /^pay-/.test(nid) ? nid.slice(4, nid.lastIndexOf('-')) : '', pay = Number(String(r.c3 || '').replace(/[^0-9]/g, '')) || 0, R = (() => { try { return window.hadaRole ? window.hadaRole.role() : '원장'; } catch (e) { return '원장'; } })(), boss = R === '원장' || R === '관리자', T = this.today().replace(/-/g, '.');
+    const W = (n) => this.wonText(Number(n || 0)), nid = String(r.nid || ''), bid = /^pay-/.test(nid) ? nid.slice(4, nid.lastIndexOf('-')) : '', pay = Number(String(r.c3 || '').replace(/[^0-9]/g, '')) || 0, R = (() => { try { return window.hadaRole ? window.hadaRole.role() : '원장'; } catch (e) { return '원장'; } })(), boss = R === '원장' || R === '관리자', T = this.today().replace(/-/g, '.');
     return [{ id: 'refund', t: '환불', tone: 'danger', off: !boss ? '환불은 원장만 할 수 있습니다' : !bid ? '청구서 `결제 받기`로 받은 결제만 환불할 수 있습니다(예시 줄)' : '',
       confirm: (v) => { const n = Number(String((v && v.amt) != null ? v.amt : pay).replace(/[^0-9]/g, '')) || 0, why = String((v && v.why) || '').trim();
         return { title: '환불', whoT: '학생', who: [String(r.name || '')], bodyT: '환불할 결제', body: String(r.c2 || '') + ' · ' + W(pay) + ' · ' + String(r.c5 || ''), fields: [{ id: 'amt', label: '환불 금액', kind: 'money', v: String(pay) }, { id: 'why', label: '이유 (필수)', kind: 'text', v: '' }],

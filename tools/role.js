@@ -11,7 +11,7 @@
   function role() { var r = me(); if (!r) { try { r = (localStorage.getItem(KEY) || '').trim(); } catch (e) { r = ''; } } return ROLES.indexOf(r) >= 0 ? r : '원장'; }
   function boss() { var r = role(); return r === '원장' || r === '실장'; }
   function scope() { return role() === '강사' || role() === '조교' ? 'mine' : 'all'; }
-  function P0(g, n) { if (g === '설정' && n === '매뉴얼') return 1; return g === '재무' || g === '설정' ? 0 : g === '직원' ? 1 : 2; }   /* 매뉴얼 = 설정의 한 칸(대표 261213 B안) — 강사에게도 보이고 원장 전용 글 3편은 칸 안 목록이 뺌 */   /* 설정 › 권한 표의 기본(강사 열) */
+  function P0(g, n) { if (g === '매뉴얼') return n === '직원 초대' || n === '설정' || n === '배포 · 업데이트' ? 0 : 1; return g === '재무' || g === '설정' ? 0 : g === '직원' ? 1 : 2; }   /* 매뉴얼 = 상위 메뉴(대표 261214) — 강사에게도 보이고 원장 전용 글 3편(직원 초대 · 설정 · 배포)만 숨김 */   /* 설정 › 권한 표의 기본(강사 열) */
   function perm(g, n) {   /* 0 안 보임 · 1 보기 · 2 수정 */
     if (boss()) return 2;
     try { var o = JSON.parse(localStorage.getItem(PERM) || 'null'), v = o && o[g + '|' + n]; if (v != null) return Number(v); } catch (e) { /* 기본값 */ }

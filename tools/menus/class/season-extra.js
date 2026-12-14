@@ -17,7 +17,8 @@
   plExtra(r) { const n = this.seaTtCount(String(this.rowKey(r))), m = this.seaClsCount(String(r.name || ''));   // 공용 plBlocks 훅
     const lines = [{ t: '클래스 ' + m + '개가 이 시즌을 고르고 있습니다', s: m ? '시즌을 삭제하기 전에 클래스의 시즌 칸을 바꾸세요(비우면 상시)' : '클래스의 시즌 칸에서 이 시즌을 고르면 여기에 모입니다' }, { t: '시간표 ' + n + '줄이 이 시즌에 속해 있습니다', s: n ? '시즌을 삭제하기 전에 시간표의 시즌 칸을 바꾸세요' : '시간표에서 이 시즌을 고르면 여기에 모입니다' }, { t: '상태 · ' + r.status, s: '기간(시작일 · 끝일)으로 저절로 정해집니다 — 수업 생성에는 쓰이지 않습니다' }];
     return { pv: { t: '이 시즌에 속한 것', lines, note: '' } }; }
-  // ── 서버 모드(읽기 전용, 입구 ?srv=1 로그인): 줄을 서버 보기 '시즌목록'(이름 · 관 · 시작 · 끝 · 상태 · 시간표수 · 색)에서 읽어 표에 보임(tools/srv-rows.js). 상태 · 시간표 수는 서버 계산 그대로. 추가 · 수정 · 삭제는 다음 판 — 지금은 막고 이유를 알림 ──
+  // ── 서버 모드(입구 ?srv=1 로그인, 대표 261214): 줄을 서버 보기 '시즌목록'(이름 · 관 · 시작 · 끝 · 상태 · 시간표수 · 색)에서 읽고(tools/srv-rows.js), 추가 · 수정 · 복제 · 삭제는 예시 길과 같은 창 · 같은 줄에서 알림 때 서버로 보냄(srvPlFlush). 상태 · 시간표 수는 서버 계산 그대로 ──
+  //   서버 문서 판 63: 표 seasons · 만들기 = op create(칸 name · branch_id · starts_on · ends_on(둘 다 꼭) · color) · 칸 고치기 = op edit(보기 칸의 src) · 삭제 = op trash(휴지통). 막히면 서버 why를 그대로 알림(예: 끝일이 시작일보다 앞 · 이름 겹침)
   srvSlice() { return '시즌목록'; }
   srvWatch() { return /^(seasons|timetables)/; }   // 실시간: 시즌 · 시간표가 바뀌면(시간표 수가 달라짐) 목록을 다시 읽음
   srcData0() { return []; }   // 예시 길: 계산 줄 없음 — 서버 길은 아래 srvWrap
@@ -26,4 +27,18 @@
       return { k0: 'srv:' + x.row, name: T('이름'), status: T('상태') || this.PS().tabs[1], f: { '시작일': this.srvYmd(T('시작')) || '', '끝일': this.srvYmd(T('끝')) || '', '시간표': n ? n + '줄' : '', '색': T('색') } }; });
   }
   plPerm() { return undefined; }
-  static { this.srvWrap({ srcData0() { return this.srcDataSrv(); }, plPerm() { return this.srvReadOnly('시즌'); }, plPost(o, r) { return r; }, renderVals(o) { return this.srvEmpty(o.call(this)); } }); }
+  noticeHook(t, undo) { return this.stoNotice ? this.stoNotice(t, undo) : null; }   // 예시 길: 원래 알림 그대로 — 서버 길은 아래 srvWrap
+  srvPlCfg() {
+    const C = this.seaCols(), tx = (v) => String(v == null ? '' : v).trim(), vals = (r) => ({ name: tx(r.name), s: this.srvYmd(r[C['시작일']]) || '', e: this.srvYmd(r[C['끝일']]) || '', color: tx(r[C['색']]) });
+    return { t: 'seasons',
+      make: (r) => { const br = this.srvBrDef(), v = vals(r); if (!br) return { why: '볼 수 있는 관이 없어 추가하지 못했습니다' };
+        if (!v.s || !v.e) return { why: '꼭 입력할 칸: ' + [v.s ? '' : '시작일', v.e ? '' : '끝일'].filter(Boolean).join(' · ') };
+        const o = { name: v.name, branch_id: br.id, starts_on: v.s, ends_on: v.e }; if (v.color) o.color = v.color; return { values: o }; },
+      jobs: (r, x) => { const K = x.cells || {}, T = (k) => this.srvT(K[k]), v = vals(r), J = [], put = (col, val) => { if (K[col]) J.push({ c: K[col], col, val }); };
+        if (v.name && v.name !== tx(T('이름'))) put('이름', v.name);
+        if (v.s && v.s !== (this.srvYmd(T('시작')) || '')) put('시작', v.s);
+        if (v.e && v.e !== (this.srvYmd(T('끝')) || '')) put('끝', v.e);
+        if (v.color !== tx(T('색'))) put('색', v.color || null);
+        return J; } };
+  }
+  static { this.srvWrap({ srcData0() { return this.srcDataSrv(); }, noticeHook(o, t, undo) { return this.srvPlFlush(t, this.srvPlCfg()); }, plPost(o, r) { return r; }, renderVals(o) { return this.srvEmpty(o.call(this)); } }); }

@@ -32,7 +32,7 @@
   }, this.libDashOn(), this.libDashM(P)); }
   libCols0() { return [
       { name: '과목', type: 'sel', get: (r) => r.subject, key: 'subject', ph: '과목', chip: (r) => this.subC()[r.subject] },
-      { name: '학년', type: 'sel', ref: true, get: (r) => r.grade, key: 'grade', ph: '예: 중1' },
+      { name: '학년', type: 'sel', get: (r) => r.grade, key: 'grade', ph: '예: 중1' },
       { name: '종류', type: 'sel', get: (r) => r.bk || '교재', key: 'bk', opts: () => ['교재', '프로그램'], ph: '교재 · 프로그램' },   /* 서버 books.kind — 값은 서버 그대로(이름 바꾸지 않음). 바꾸면 줄이 교재 목록 ↔ 프로그램 목록으로 옮겨 감 */
       { name: '쓰는 클래스', type: 'msel', opts: () => this.libClsOpts(), get: (r) => this.libClsUse(r), key: 'cls', clsChip: true, ph: '클래스를 고르세요(여러 개 가능)' },   /* 클래스 칩(클래스 색) 다중 선택 — 값은 클래스 이름 목록(저장은 쉼표 글자) */
       { name: '전체 분량', type: 'num', get: (r) => (r.units === '' || r.units == null ? '' : this.unitText(r.units, r.unit)), key: 'units', ph: '예: 12', cardPre: '' },   /* 숫자 + 진도 단위(서버 books.units · unit) — 단위가 '단원'이면 보조창 '단원 목록' 줄 수 = 이 숫자 */
