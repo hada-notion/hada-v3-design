@@ -281,6 +281,8 @@ draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
 </script>`;
   if (!html.includes("data-roletog")) console.warn("강사로 보기 스위치 없음(틀 Full.dc.html 사이드 아래 roleTogOn 자리):", id);   /* 스위치는 틀에 있음 — 앱은 roleTogOn 값만 켬(대표 261213 직접그린 23) */
   html = html.replace(/<head[^>]*>/, (m) => m + DATA_RESET + ZOOM_JS);
+  /* 첫 그림 한 번 덜기(261214 화면 속도): 엔진(live.cjs)이 만들자마자 그린 첫 그림은 곧바로 아래 앱 글이 저장 상태를 넣고 draw()로 다시 그려 버려짐 — 앱 화면에서만 엔진 끝 draw()를 뺌(화면 하나 약 0.2초 · 4배 느린 CPU) */
+  { const F = "comp = new C({}); if (comp.componentDidMount) setTimeout(()=>comp.componentDidMount(),0); draw();", n = html.split(F).length - 1; if (n !== 1) throw new Error(id + ": 엔진 첫 그림 줄을 못 찾음(" + n + ")"); html = html.replace(F, () => F.slice(0, -" draw();".length)); }
   html = html.replace("</head>", css + "</head>").replace(/<\/body>\s*<\/html>\s*$/, () => ROLE_JS + child + MOTION_REST + "</body></html>");
   html = html.replace(/<title>[^<]*<\/title>/, "<title>하다 학원관리 v3 · " + id + "</title>");
   // 공용 편집기를 쓰는 화면(<hada-doc> — 학생 보조창 기록 탭 등)은 부품 글을 머리에 넣음(261209 대표 "진행시켜" — 기록 탭에 편집기)
@@ -337,7 +339,6 @@ const css = `<style id="app-gate-css">
 html,body{height:100%;margin:0;overflow:hidden}
 #out{position:fixed;inset:0}
 #out iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:${HV("회색-1")}}
-#out iframe.pre{display:block;visibility:hidden}
 #out iframe.on{display:block;visibility:visible}
 #gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:${HV("회색-1.2")};color:${HV("회색-9")};font-family:'Noto Sans KR',system-ui,sans-serif;overflow:auto}
 #gate[hidden]{display:none}
@@ -580,16 +581,14 @@ const goRoute=(R)=>{ NAV=true; clearTimeout(NAVT); NAVT=setTimeout(()=>{ NAV=fal
 function copyUrl(){ const u=location.href, ok=()=>toast('주소를 복사했습니다. 붙여넣으면 이 자리로 바로 열립니다.'), old=()=>{ const t=document.createElement('textarea'); t.value=u; t.style.cssText='position:fixed;opacity:0'; document.body.appendChild(t); t.select(); let r=false; try{ r=document.execCommand('copy'); }catch(e){} t.remove(); if(r) ok(); else toast('복사하지 못했습니다. 주소 창에서 복사해 주세요.'); };
   try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, old); else old(); }catch(e){ old(); } }
 const load=id=>{ const f=fr(id); if(f&&!f.getAttribute('src')&&f.dataset.src) f.setAttribute('src',f.dataset.src); };
-// 미리 불러오기: 첫 화면이 뜬 뒤 쉬는 틈에 시작하기 입구 화면들을 하나씩 보이지 않게 불러 둠(처음 누를 때 기다리지 않게)
-let PRE=null; function preload(){ if(PRE) return; PRE=Object.keys(OWNER).filter(k=>k.split(',')[0]==='0').sort((a,b)=>a.split(',')[1]-b.split(',')[1]).map(k=>OWNER[k]).concat(${JSON.stringify([].concat(...Object.values(BASE_ALT)))}).filter((x,i,a)=>x&&a.indexOf(x)===i);
-  const step=()=>{ const id=PRE.shift(); if(id===undefined) return; const f=fr(id); if(f&&!f.getAttribute('src')&&f.dataset.src){ f.classList.add('pre'); f.addEventListener('load',()=>{ f.classList.remove('pre'); },{once:true}); load(id); } setTimeout(()=>{ (window.requestIdleCallback||setTimeout)(step); },700); };
-  setTimeout(()=>{ (window.requestIdleCallback||setTimeout)(step); },1200); }
+/* 미리 불러오기 뺌(261214 화면 속도): 들어가자마자 시작하기 화면 11개를 몰래 불러 CPU를 6초 넘게 씀(4배 느린 CPU에서 스크립트 3.4~3.8초) — 그동안 누른 화면이 2~3배 느려짐.
+   화면은 처음 누를 때 불러옴(PEND로 ready 뒤 자리 보냄). 재 본 숫자: 과제 log · 2-4 보고 */
 /* Ctrl K 검색 창은 틀에서 뗌(대표 261213) — 껍데기 Ctrl K 넘기기도 뺌 */
 window.addEventListener('keydown',e=>{ if(e.key!=='Escape'||e.defaultPrevented||e.isComposing||!cur) return; const t=e.target; if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]')) return; if(document.querySelector('[role=dialog][aria-modal=true]')) return; post(cur,{key:'esc'}); });   /* Esc: 초점이 껍데기(메뉴 · 경로를 누른 뒤)에 있어도 지금 화면의 Esc 겹 순서대로(규칙 5-9, 대표 작업 261213 개별 페이지가 Esc로 안 닫힘) — 껍데기 자기 겹(프로필 메뉴 등)은 preventDefault로 먼저 */   /* Ctrl K: 초점이 껍데기에 있어도 지금 화면의 검색 창(대표 261209 범위 6) */
 function show(id){ cur=id; load(id); try{localStorage.setItem(CKEY,id);}catch(e){} IDS.forEach(x=>{ fr(x).classList.toggle('on',x===id); post(x,{act:x===id}); }); const f=fr(id); try{ f.focus(); f.contentWindow.focus(); }catch(e){} }
 window.addEventListener('message',e=>{ const m=e.data; if(!m||!m.hada||!m.from) return;
   if(m.logout){ logout(); return; }
-  if(m.ready){ READY[m.from]=1; preload(); if(typeof hookFrame==='function') hookFrame(fr(m.from)); if(G.br!=null) post(m.from,{setCur:G.br}); if(PEND[m.from]){ post(m.from,PEND[m.from]); delete PEND[m.from]; } post(m.from,{act:m.from===cur}); return; }
+  if(m.ready){ READY[m.from]=1; if(typeof hookFrame==='function') hookFrame(fr(m.from)); if(G.br!=null) post(m.from,{setCur:G.br}); if(PEND[m.from]){ post(m.from,PEND[m.from]); delete PEND[m.from]; } post(m.from,{act:m.from===cur}); return; }
   // 뒤로가기·앞으로가기(대표 261208 "홈에서 클릭해서 이동했을 때 뒤로가기 하면 다시 홈으로 안 가네"): 메뉴가 바뀔 때마다 브라우저 기록에 한 칸
   if(m.bad && m.from===cur){ const R=HOME(); NAV=true; goRoute(R); return; }   // 주소 값이 화면에 맞지 않음 → 첫 화면(그 칸은 기록을 바꿔 씀)
   if(m.copy && m.from===cur){ copyUrl(); return; }
