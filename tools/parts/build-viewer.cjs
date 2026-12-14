@@ -56,6 +56,10 @@ const EXTRA_SHEETS = [
  ["C-P56-calc-col-parts.dc.html", "C-P56 · 계산 칸 - 평균 · 합계 · 등급 · 백분률(cols[].calc)"],
  ["C-P57-variant-parts.dc.html", "C-P57 · 갈래(variant) - 낱말 · 단위 · 새 줄 기본값 · 그래프 · 열 · 탭 · 대시 덮어쓰기 (새로 만듦)"],
  ["C-P51-shared-win-parts.dc.html", "C-P51 · 공용 창 넷 - 상담 잡기 · 수강등록 · 보강 잡기 · 발송 확인"],
+ ["C-P58-view-table-parts.dc.html", "C-P58 · 보기 표 - 타이틀 줄 + 기간 머리 · 보조창 열림/닫힘 · 빈 상태 · 끝남 접힘(키 요청)"],
+ ["C-P59-view-card-parts.dc.html", "C-P59 · 보기 카드(묶음 위아래) - 타이틀 줄 + 기간 머리 · 보조창 열림/닫힘 · 빈 상태 · 끝남 접힘(키 요청)"],
+ ["C-P60-view-check-parts.dc.html", "C-P60 · 보기 체크 - 타이틀 줄 + 기간 머리 · 보조창 열림/닫힘 · 빈 상태 · 끝남 접힘(키 요청)"],
+ ["C-P61-view-matrix-parts.dc.html", "C-P61 · 보기 매트릭스 - 타이틀 줄 + 기간 머리 · 보조창 열림/닫힘 · 빈 상태 · 끝남 접힘(키 요청)"],
 ];
 for (const [f, t] of EXTRA_SHEETS) if (!list.some((x) => x.file === f)) list.push({ file: f, title: t, h: 0 });
 const key = (t) => { const m = t.match(/^C-P(\w+)/); const id = m ? m[1] : "zz"; return id.replace(/^0A/, "00A").replace(/^0B/, "00B"); };
