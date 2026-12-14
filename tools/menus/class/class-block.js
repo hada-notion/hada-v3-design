@@ -368,18 +368,18 @@
   clSrvAssignDecl(r) { const id = this.clSrvId(r), S = this._srvStf || [];
     return (v) => { const sid = v.stf === undefined ? ((S[0] || {}).v || '') : v.stf, role = v.role === undefined ? '강사' : v.role, s = S.find((x) => x.v === sid) || {};
       return { title: '담당 배정 · ' + r.name, okT: '배정', okOff: !sid ? '직원을 골라 주세요' : '', fields: [{ id: 'stf', label: '직원', kind: 'sel', v: sid, opts: S.map((x) => ({ v: x.v, t: x.t })) }, { id: 'role', label: '역할', kind: 'sel', v: role, opts: [{ v: '강사', t: '강사' }, { v: '조교', t: '조교' }] }],
-        lnT: '이 일이 일으키는 것', lines: [{ t: (s.n || '직원') + '을(를) ' + r.name + '의 ' + role + '로 배정합니다' }, { t: '권한 · 겹침은 서버가 확인하고, 거절되면 그 문구를 그대로 알려 드립니다', dot: '#8DABE8' }], resultT: '담당 배정을 보냈습니다',
+        lnT: '이 일이 일으키는 것', lines: [{ t: (s.n || '직원') + '을(를) ' + r.name + '의 ' + role + '로 배정합니다' }, { t: '권한 · 겹침은 서버가 확인하고, 거절되면 그 문구를 그대로 알려 드립니다', dot: '⟦값:파랑-4|글자⟧' }], resultT: '담당 배정을 보냈습니다',
         ok: () => { this.srvSeq([() => this.clSrvAssign(id, sid, role)], (s.n || '직원') + ' · ' + r.name + ' ' + role + ' 배정을 저장했습니다'); return { ok: 1, fail: [] }; } }; }; }
   clSrvUnassignDecl(r) { const id = this.clSrvId(r), S = this.clSrvTchL(r);
     return (v) => { const sid = v.stf === undefined ? ((S[0] || {}).v || '') : v.stf, s = S.find((x) => x.v === sid) || {};
       return { title: '담당 해제 · ' + r.name, okT: '해제', okOff: !sid ? '해제할 담당이 없습니다' : '', fields: [{ id: 'stf', label: '담당', kind: 'sel', v: sid, opts: S.map((x) => ({ v: x.v, t: x.t })) }],
-        lnT: '이 일이 일으키는 것', lines: [{ t: (s.t || '직원') + '의 담당을 풉니다', dot: '#C9A21A' }], resultT: '담당 해제를 보냈습니다',
+        lnT: '이 일이 일으키는 것', lines: [{ t: (s.t || '직원') + '의 담당을 풉니다', dot: this.optBy('노랑').dot }], resultT: '담당 해제를 보냈습니다',
         ok: () => { this.srvSeq([() => this.clSrvUnassign(id, sid)], (s.t || '직원') + ' · ' + r.name + ' 담당을 풀었습니다'); return { ok: 1, fail: [] }; } }; }; }
   // 반 교재: 더하기 = create class_books { class_id, book_id, ord? }(원장 · 실장) · 순서 = 순서 칸 edit · 빼기 = trash class_books(원장 · 실장 + 배정된 반 강사 · 조교 — 서버가 확인)
   clSrvBookAddDecl(r) { const id = this.clSrvId(r), have = this.clSrvBooks(r).map((b) => b.lib), O = (this._srvLib || []).filter((x) => have.indexOf(x.v) < 0);
     return (v) => { const bid = v.bk === undefined ? ((O[0] || {}).v || '') : v.bk, ord = v.ord === undefined ? '' : String(v.ord).trim(), nm = (O.find((x) => x.v === bid) || {}).t || '';
       return { title: '반 교재 더하기 · ' + r.name, okT: '더하기', okOff: !bid ? '더할 교재가 없습니다' : ord && !/^[1-9][0-9]*$/.test(ord) ? '순서는 1 이상의 숫자입니다' : '', fields: [{ id: 'bk', label: '교재', kind: 'sel', v: bid, opts: O }, { id: 'ord', label: '순서(비우면 1)', kind: 'text', v: ord }],
-        lnT: '이 반 교재', lines: this.clSrvBkLines(this.clSrvBooks(r)).concat([{ t: '더할 교재 · ' + nm, dot: '#2F8F5B' }]), warn: '한 반에 같은 교재는 하나만 · 사용 중지 교재나 이 관에 안 이어진 교재는 서버가 거절합니다', resultT: '반 교재를 더했습니다',
+        lnT: '이 반 교재', lines: this.clSrvBkLines(this.clSrvBooks(r)).concat([{ t: '더할 교재 · ' + nm, dot: '⟦값:초록-5|글자⟧' }]), warn: '한 반에 같은 교재는 하나만 · 사용 중지 교재나 이 관에 안 이어진 교재는 서버가 거절합니다', resultT: '반 교재를 더했습니다',
         ok: () => { const it = { t: 'class_books', values: { class_id: id, book_id: bid } }; if (ord) it.values.ord = Number(ord); this.srvSeq([() => this.srvCall({ op: 'create', items: [it] })], nm + ' · ' + r.name + ' 반 교재를 더했습니다'); return { ok: 1, fail: [] }; } }; }; }
   clSrvBookOrdDecl(r) { const L = this.clSrvBooks(r);
     return (v) => { const bid = v.bk === undefined ? ((L[0] || {}).id || '') : v.bk, b = L.find((x) => x.id === bid) || {}, ord = v.ord === undefined ? String(b.ord || '') : String(v.ord).trim();
@@ -389,7 +389,7 @@
   clSrvBookDelDecl(r) { const L = this.clSrvBooks(r);
     return (v) => { const bid = v.bk === undefined ? ((L[0] || {}).id || '') : v.bk, b = L.find((x) => x.id === bid) || {};
       return { title: '반 교재 빼기 · ' + r.name, okT: '빼기', okOff: !b.id ? '교재를 골라 주세요' : '', fields: [{ id: 'bk', label: '교재', kind: 'sel', v: bid, opts: L.map((x) => ({ v: x.id, t: x.n })) }],
-        lnT: '이 일이 일으키는 것', lines: [{ t: b.n + ' 교재를 이 반에서 뺍니다(휴지통으로)', dot: '#D8483A' }], resultT: '반 교재를 뺐습니다',
+        lnT: '이 일이 일으키는 것', lines: [{ t: b.n + ' 교재를 이 반에서 뺍니다(휴지통으로)', dot: '⟦값:빨강-5|글자⟧' }], resultT: '반 교재를 뺐습니다',
         ok: () => { this.srvSeq([() => this.srvCall({ op: 'trash', items: [{ t: 'class_books', id: b.id }] })], b.n + ' · ' + r.name + ' 반 교재를 뺐습니다'); return { ok: 1, fail: [] }; } }; }; }
   // 보조창 단추(누가 보이는지): 담당 배정 · 담당 해제 · 교재 더하기 = 원장 · 실장 / 교재 순서 · 교재 빼기 = 반 교재가 있을 때 모두(강사 · 조교는 배정된 반만 — 서버가 확인)
   clSrvBtns(r, base) {
