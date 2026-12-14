@@ -50,7 +50,7 @@
   billPayRecv(bid, stu, mon, amt, day, mth, memo) {   /* 받은 돈을 쌓음 — 합이 청구액 이상이면 완납(넘으면 과오납), 모자라면 부분 납부(청구는 미납 탭에 남아 결제 받기를 또 받을 수 있음) */
     try {
       const o = JSON.parse(localStorage.getItem('hada-v3-bill') || 'null') || { v: 1, L: [] }, b = (o.L || []).find((x) => x.id === bid);
-      if (!b || b.st === '완납') return { ok: 0, fail: [{ who: stu, why: '이미 완납이거나 청구를 찾지 못했습니다' }] };
+      if (!b) return { ok: 0, fail: [{ who: stu, why: '청구를 찾지 못했습니다' }] }; if (b.st === '취소') return { ok: 0, fail: [{ who: stu, why: '취소된 청구에는 결제를 입력하지 않음' }] };   /* 서버 판 34 · 83: 완납이어도 결제는 받음(과오납), 거절은 정정 · 취소된 청구뿐 */
       const got = (Number(b.got) || 0) + amt; b.got = got; b.paid = day; if (got >= (Number(b.amt) || 0)) b.st = '완납'; localStorage.setItem('hada-v3-bill', JSON.stringify(o));
       const PK = 'hada-v3-screen-paystd', sv = JSON.parse(localStorage.getItem(PK) || 'null') || { v: 2, s: {} }; sv.s = sv.s || {}; sv.s.lx = sv.s.lx || {}; sv.s.lx.add = (sv.s.lx.add || []).concat([{ nid: 'pay-' + bid + '-' + Date.now(), name: stu, status: '결제', c0: mon, c1: '결제 완료', c2: mon + ' 수강료', c3: String(amt), c4: mth || '계좌이체', c5: day, c6: '', c7: memo || '' }]);
       localStorage.setItem(PK, JSON.stringify(sv));
