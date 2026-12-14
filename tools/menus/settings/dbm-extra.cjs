@@ -10,7 +10,7 @@ module.exports = () => {
     f: { '이름 칸': s.tn || '이름', '칸': (s.cols || []).length + 1 + '개', '탭': (s.tabs || []).join(' · '), '보이는 메뉴': mn(s.m) } }));
   return `  // ── 설정 › DB 관리 덧붙임(tools/menus/settings/dbm-extra.cjs) ──
   srcData0() { return ${JSON.stringify(L)}; }
-  plPerm() { const why = 'DB 관리는 보기만 합니다 — 표 구성은 정해져 있습니다'; return { make: { v: '불가', why }, edit: { v: '불가', why }, trash: { v: '불가', why }, trashKind: 'none' }; }
+  SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(); s.readOnly = { why: 'DB 관리는 보기만 합니다 — 표 구성은 정해져 있습니다'}; return (this._spX = s); }   /* 늘 읽기 전용 화면 = readOnly 선언(C-P54) */
   plColX(name) {
     if (name === '한 일') return { chip: (r) => (r['_act'] === '삭제' ? this.optClr('빨강') : this.optClr('기본')) };
     return null; }
