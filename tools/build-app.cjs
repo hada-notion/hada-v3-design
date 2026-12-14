@@ -619,13 +619,12 @@ let BRS=[[0,'본관','','${HV("파랑-2.2")}','${HV("파랑-7.2")}'],[1,'2관','
 const PAL0=[['${HV("파랑-2.2")}','${HV("파랑-7.2")}'],['${HV("초록-2")}','${HV("초록-6")}'],['${HV("주황-2")}','${HV("주황-7")}'],['${HV("보라-2")}','${HV("보라-7")}']];
 function syncBrs(){ try{ if(SRV||!window.hadaBranch) return; const L=hadaBranch.list(); if(!L.length) return; const r=L.filter(b=>!b.closed).map(b=>[b.i,b.name,'',PAL0[b.i%PAL0.length][0],PAL0[b.i%PAL0.length][1]]); if(r.length>1) r.push([-1,'전체 관','모든 관 합계','${HV("회색-2")}','${HV("회색-8")}']); if(r.length) BRS=r; }catch(e){} }
 const d=new Date(), TODAY=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-/* 관별 재원 · 강사 수(대표 261214): 체험 · 로컬 = 화면이 셈해 적은 저장(hada-v3-br-stat, 값 = 화면 엔진 val-lib brStatPublish) · 서버 = 관 목록에 서버가 주는 student_count · teacher_count(숫자일 때만). 모르면 null → 그 말 · 그 칸만 숨김(0 · 가짜 숫자 안 씀) */
-let BRX={};   // 서버 관 번호 → { s, t }
-function brStat(i){ if(SRV){ const x=BRX[i]; return x||{s:null,t:null}; } try{ const b=BRS.find(x=>x[0]===i), o=((JSON.parse(localStorage.getItem('hada-v3-br-stat')||'null')||{}).b||{})[b?b[1]:''];
+/* 관별 재원 · 강사 수(대표 261214): 체험 · 로컬 = 화면이 셈해 적은 저장(hada-v3-br-stat, 값 = 화면 엔진 val-lib brStatPublish). 서버(?srv=1)는 서버 me의 관 목록(branch_names)이 {id, name}뿐이라 숫자가 없음 → 숨김(요청 = tools/modules/기획/서버-요청.md). 모르면 null → 그 말 · 그 칸만 숨김(0 · 가짜 숫자 안 씀) */
+function brStat(i){ if(SRV) return {s:null,t:null}; try{ const b=BRS.find(x=>x[0]===i), o=((JSON.parse(localStorage.getItem('hada-v3-br-stat')||'null')||{}).b||{})[b?b[1]:''];
   return o?{s:Number.isFinite(o.s)?o.s:null,t:Number.isFinite(o.t)?o.t:null}:{s:null,t:null}; }catch(e){ return {s:null,t:null}; } }
 function brStatTot(){ const L=BRS.filter(x=>x[0]>=0), st=L.map(x=>brStat(x[0])); let s=null,t=null;
   if(st.length&&st.every(x=>x.s!=null)) s=st.reduce((a,x)=>a+x.s,0);
-  if(SRV){ if(st.length&&st.every(x=>x.t!=null)) t=st.reduce((a,x)=>a+x.t,0); } else { try{ const T=(JSON.parse(localStorage.getItem('hada-v3-br-stat')||'null')||{}).T; if(Number.isFinite(T)) t=T; }catch(e){} }
+  if(!SRV){ try{ const T=(JSON.parse(localStorage.getItem('hada-v3-br-stat')||'null')||{}).T; if(Number.isFinite(T)) t=T; }catch(e){} }
   return {s,t}; }
 function seenTxt(v){ if(!v) return ''; if(v===TODAY) return '최근 접속 오늘'; const p=v.split('-'); return '최근 접속 '+(+p[1])+'월 '+(+p[2])+'일'; }   // 앞 점은 부르는 쪽이 설명과 이을 때만(대표 261213)
 // 프로필: 틀 원본(Full.dc.html prof-btn · prof-menu)을 그대로 — 위 PROF. 자리만 입구 머리줄(.g-top)
@@ -697,7 +696,7 @@ function srvBoot(){
       if(!m||!m.ok){ const w=m&&m.why; if(w!=='로그인 정보 없음') S.err=MEERR[w]||'로그인을 확인하지 못했습니다. 다시 시도해 주세요.'; SRV.logout(); paint(); return; }
       const PAL=[['${HV("파랑-2.2")}','${HV("파랑-7.2")}'],['${HV("초록-2")}','${HV("초록-6")}'],['${HV("주황-2")}','${HV("주황-7")}'],['${HV("보라-2")}','${HV("보라-7")}']];
       const names=m.branch_names||[];
-      BRS=names.map((b,i)=>[i,b.name,'',PAL[i%PAL.length][0],PAL[i%PAL.length][1]]); BRX={}; names.forEach((b,i)=>{ BRX[i]={s:Number.isFinite(b.student_count)?b.student_count:null,t:Number.isFinite(b.teacher_count)?b.teacher_count:null}; });
+      BRS=names.map((b,i)=>[i,b.name,'',PAL[i%PAL.length][0],PAL[i%PAL.length][1]]);
       if(names.length>1) BRS.push([-1,'전체 관','모든 관 합계','${HV("회색-2")}','${HV("회색-8")}']);
       if(G.br!=null&&!BRS.some(b=>b[0]===G.br)) G.br=null;
       const md=s.user.user_metadata||{};
