@@ -44,7 +44,7 @@ const drop = (state) => {
   }[state];
   return `<div style="height:150px;box-sizing:border-box;border:1.5px dashed ${m[0]};border-radius:12px;background:${m[1]};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:${m[2]};font-size:14px">${ic(state === "read" ? "spin" : "plus", 22, m[2], 2)}<span>${m[3]}</span>${m[4] ? smallBtn(m[4]) : ""}</div>`;
 };
-const tplLine = `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;background:${BG};font-size:13px"><span style="flex:1;color:#2E2D29">처음이면 <b>학생 양식</b>을 받아 채워 주세요 — 열: 이름 · 학교 · 학년 · 성별 · 생년월일 · 상태 · 학생 연락처 · 보호자 연락처 · 우선 연락 대상</span>${textBtn("양식 내려받기 (.xlsx)")}</div>`;
+const tplLine = `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;background:${BG};font-size:13px"><span style="flex:1;color:⟦값:회색-8⟧">처음이면 <b>학생 양식</b>을 받아 채워 주세요 — 열: 이름 · 학교 · 학년 · 성별 · 생년월일 · 상태 · 학생 연락처 · 보호자 연락처 · 우선 연락 대상</span>${textBtn("양식 내려받기 (.xlsx)")}</div>`;
 const c02 = card("02", "1 파일 업로드", "여러 명 추가 창 첫 단계.", "가운데 큰 창(폭 820, 덮개 200). 끌어 놓기 또는 파일 고르기. 받는 파일 .xlsx · .csv, 한 번에 500명까지. 첫 줄은 열 이름.",
   well([
     st("기본", modal(1, drop("rest") + tplLine, footBtns("받는 파일 .xlsx · .csv · 500명까지", "", "다음", true), 820)),
@@ -98,7 +98,7 @@ const c05 = card("05", "4 추가 중 · 결과", "\"17명 추가\"를 누른 뒤
   well([
     st("추가 중", modal(4, `<div style="display:flex;flex-direction:column;gap:8px;padding:12px 0"><span style="font-size:14px;font-weight:500">추가하는 중 · 9 / 17명</span>${bar(53)}${note("창을 닫아도 계속 추가됩니다(오른쪽 아래 작은 진행 표시).")}</div>`, footBtns("", "", "닫기"), 640)),
     st("결과 — 창이 닫힌 뒤", `<div style="display:flex;flex-direction:column;gap:10px">${toast("17명을 추가했습니다 · 2명은 빼고 1명은 건너뜀", "되돌리기").replace("width:340px", "width:460px")}${note("옮겨 가는 탭: 전체(상태가 섞일 수 있어서). 경로 줄 \"학생 › 전체\" 1초 옅은 파랑. 토스트는 창 가운데 아래(C-P0B).")}</div>`),
-    st("일부만 저장됨 — 연결 끊김", `<div style="display:flex;flex-direction:column;gap:10px">${toast("12명 추가 · 5명은 연결이 끊겨 저장 못 함", "남은 5명 다시", "#9B2C20", "#FFFFFF").replace("width:340px", "width:460px")}${note("저장된 12명은 그대로. 다시 누르면 남은 5명만 이어서.")}</div>`),
+    st("일부만 저장됨 — 연결 끊김", `<div style="display:flex;flex-direction:column;gap:10px">${toast("12명 추가 · 5명은 연결이 끊겨 저장 못 함", "남은 5명 다시", "⟦값:빨강-7|글자⟧", "#FFFFFF").replace("width:340px", "width:460px")}${note("저장된 12명은 그대로. 다시 누르면 남은 5명만 이어서.")}</div>`),
   ].join("")) + ul([
     "추가는 한 명씩 서버에 저장(동시 편집 C-P15 규칙 그대로) — 다른 사람 화면에도 줄이 하나씩 생김.",
     "되돌리기는 이번 업로드에서 생긴 학생만 지움(휴지통으로). 10초가 지나면 각 학생 페이지에서 따로 지움.",

@@ -89,7 +89,7 @@ html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
 button,input,select,textarea{font-family:inherit}
 </style>
 </helmet>
-<div style="width:1440px;box-sizing:border-box;padding:48px 60px 64px;background:#F7F7F5;color:#1F1E1B;font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
+<div style="width:1440px;box-sizing:border-box;padding:48px 60px 64px;background:#F7F7F5;color:⟦값:회색-9⟧;font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:700">C-P10 · 개별 페이지 부품 — 기록 (실제 부품 템플릿)</span><span style="font-size:14px;color:${SUB};line-height:1.7">기록 목록 · 기록 줄 부품 원본 tools/parts/tpl/rec-list.html 을 생성기(gen-p10.cjs)가 읽어 예시 값으로 그린 장입니다 — 값은 recMake(card-lib.js)가 만듭니다. 손으로 그린 옛 판은 부품 보기 '이전' 탭. 템플릿이 바뀌면 생성기를 다시 돌리면 이 장이 따라옵니다.</span></div>
 ${secs}
 ${tl}
