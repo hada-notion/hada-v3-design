@@ -781,7 +781,7 @@
     put(R.from, o.s); put(R.to, o.e && o.e !== o.s ? o.e : (o.e ? o.e : '')); if (R.st) put(R.st, o.ts); if (R.et) put(R.et, o.te);
     if (dirty) { this.setState({ ed, nwu: null }); this.HK().edCommit(); } }
   /* 칸 정리 한 곳 — COLS(j)가 부름(drvCols 뒤). 두 번 돌려도 같음 */
-  decCols(C) { if (!C || !C.forEach) return C; C.forEach((c) => { if (!c) return; this.propDecl(c);   /* 속성 이름표 선언(prop) → 옛 칸 꼴 */
+  decCols(C) { if (!C || !C.forEach) return C; C.forEach((c) => { if (!c) return; this.propFix(this.propDecl(c));   /* 속성 이름표 선언(prop) → 옛 칸 꼴 */
     if (c.opts && typeof c.opts === 'object' && !Array.isArray(c.opts) && !c._optsDecl) { const D = c.opts; c._optsDecl = D; c.opts = () => this.decOptList(D); }
     if (c.type === 'range' && !c._rg && c.from) { const R = { from: c.from, to: c.to, st: c.st, et: c.et }; c._rg = R; if (!c.get) c.get = (r) => this.rngText(R, r); if (typeof c.set !== 'function') c.set = (r, v) => this.rngSet(R, r, v); if (!c.ph) c.ph = '예: 2026.12.12 15:00 ~ 2026.12.14 18:00'; } });
     return C; }
