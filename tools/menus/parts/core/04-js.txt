@@ -258,7 +258,7 @@
       rows: (gd.rows || []).map((r, ri) => { const k = JK[r.tone] || JK.add, a = r.act || null; return { j: r.j, jc: k[0], jbg: k[1], op: r.dim ? '0.55' : '1', dupOn: !!r.dup, dupV: r.dup ? r.dup.v : '', dupL: r.dup ? r.dup.lab || '' : '', dupO: r.dup ? r.dup.opts || [] : [], dupCh: (e) => { if (r.dup) r.dup.ch(e && e.target ? e.target.value : ''); },
         actT: a ? a.t : '', actD: a && a.undo ? 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5' : 'M18 6 6 18M6 6l12 12', actGo: (e) => { stop(e); if (a) a.go(); },
         cells: (r.cells || []).map((c, ci) => ({ key: this.wzCellKey(ri, ci, c), lab: c.lab || '', edit: !!c.edit, show: !c.edit, val: c.val == null ? '' : c.val, t: c.t || '—', ink: c.t ? '#1F1E1B' : '#9A978F', errOn: !!c.err, err: c.err || '', errA: c.err ? '1' : '0', bd: c.err ? '#9B2C20' : '#CFCCC5', noteOn: !c.err && !!c.note, note: c.note || '', inp: (e) => c.inp(e && e.target ? e.target.value : '') })) }; }) } : {};
-    return { wzOn: true, wzMiniOn: false, wzT: M.title || '', wzW: M.wide ? 820 : 560, wzStop: stop, wzClose: (e) => { stop(e); close(); },
+    return { wzOn: true, wzMiniOn: false, wzT: M.title || '', wzW: M.wide ? ⟦값:창폭-넓은⟧ : ⟦값:창폭-기본⟧, wzStop: stop, wzClose: (e) => { stop(e); close(); },
       wzFoot: foot ? foot.t : '', wzFootC: foot ? FT[foot.tone] || '#6B6962' : '#6B6962',
       wzDropOn: !!dp, wzDp: Dp, wzDPick: (e) => { stop(e); if (dp) this.filePick({ accept: dp.accept || '' }, (P) => { if (P[0]) dp.onFile(P[0]); }); },   /* 파일 고르기 = 공용 filePick(field-lib, 대표 작업 261213 ①) */
       wzDOver: (e) => { if (e && e.preventDefault) e.preventDefault(); if (!this.state.wz.drag) ctl.set({ drag: true }); },

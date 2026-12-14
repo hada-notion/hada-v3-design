@@ -194,7 +194,7 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 
 <sc-if value="{{adding}}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;inset:0;z-index:200;background:rgba(31,30,27,0.32);display:flex;align-items:center;justify-content:center">
-<div role="dialog" aria-label="관 추가" style="width:440px;box-sizing:border-box;background:#FFFFFF;border-radius:⟦값:모서리-큰⟧px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;padding:⟦값:간격-틀⟧px;display:flex;flex-direction:column;gap:⟦값:간격-묶음⟧px">
+<div role="dialog" aria-label="관 추가" style="width:⟦값:창폭-작은⟧px;box-sizing:border-box;background:#FFFFFF;border-radius:⟦값:모서리-큰⟧px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #E3E1DC;padding:⟦값:간격-틀⟧px;display:flex;flex-direction:column;gap:⟦값:간격-묶음⟧px">
 <div style="⟦값:글자꼴-소제목⟧">관 추가</div>
 <div style="display:flex;flex-direction:column;gap:⟦값:간격-기본⟧px"><label for="bn" style="⟦값:글자꼴-본문-강조⟧">관 이름</label><input id="bn" type="text" onInput="{{typeName}}" placeholder="예: 3관" style="height:44px;box-sizing:border-box;border:1px solid #CFCCC5;border-radius:⟦값:모서리-기본⟧px;padding:0 ⟦값:간격-칸여백⟧px;⟦값:글자꼴-본문⟧;font-family:inherit"></div>
 <div style="display:flex;flex-direction:column;gap:⟦값:간격-기본⟧px"><span style="⟦값:글자꼴-본문-강조⟧">로고 (선택)</span><div style="display:flex;align-items:center;gap:⟦값:간격-칸여백⟧px"><span style="width:44px;height:44px;border-radius:⟦값:모서리-기본⟧px;border:1px dashed #CFCCC5;display:flex;align-items:center;justify-content:center;color:⟦값:회색-6⟧;⟦값:글자꼴-제목⟧">+</span><span style="⟦값:글자꼴-세부설명⟧;color:⟦값:회색-6⟧;line-height:1.5">없으면 학원 로고를 그대로 쓰고,<br>관 이름의 첫 글자가 표시됩니다.</span></div></div>
