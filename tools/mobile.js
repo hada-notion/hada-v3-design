@@ -6,7 +6,7 @@
  * 데스크톱(768 이상)에서는 아무것도 하지 않음.
  */
 (function () {
-  const MQ = matchMedia('(max-width: 767px)'), MENU = __MENU__, ENTRY = __ENTRY__;   /* ENTRY = 시작하기 입구 칸 → 실제 자리(tools/base-links.cjs LINKS — PC 레일·주소와 같은 원본) */
+  const MQ = matchMedia('(max-width: ⟦값:폭-폰-끝⟧px)'), MENU = __MENU__, ENTRY = __ENTRY__;   /* ENTRY = 시작하기 입구 칸 → 실제 자리(tools/base-links.cjs LINKS — PC 레일·주소와 같은 원본) */
   const D = document, root = D.getElementById('m'), gate = D.getElementById('gate');
   if (!root) return;
   root.innerHTML = '<div id="m-v"></div><div id="m-sheet" hidden></div><div id="m-dlg" hidden></div><div id="m-toast" role="status" hidden></div>';
@@ -14,6 +14,7 @@
   const TOK = D.createElement('style'); TOK.id = 'm-tok'; D.head.appendChild(TOK);   // 색 토큰(엔진 팔레트에서 만듦, MP.tokens)
   const IC = MP.icon, pill = MP.pill;
   const P = {
+    chat: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',   /* 채팅(4-06: 폰은 동그라미 대신 상단 아이콘) */
     home: 'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10',
     att: 'M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18M9 16l2 2 4-4',
     user: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0',
@@ -166,7 +167,7 @@
     const t = top(), key = t ? t.v + ':' + (t.id || '') : M.tab;
     let o; try { o = t ? VIEWS[t.v](t) : VIEWS[M.tab](); } catch (e) { console.error(e); o = { title: '하다', body: MP.empty('화면을 그리지 못했습니다. 새로고침하세요.') }; }
     const badge = {}; try { const c = C('makeupstd'); if (c) { const n = E.makeups(c).filter((r) => r.status === '배정 전').length; if (n) badge.mk = n; } } catch (e) {}
-    V.innerHTML = MP.frame({ head: MP.head({ title: o.title, back: o.back, backD: P.back, icons: o.icons }), tool: o.tool, body: o.body, act: o.act, tab: o.act ? '' : MP.tabbar(TABS, M.tab, badge) });
+    V.innerHTML = MP.frame({ head: MP.head({ title: o.title, back: o.back, backD: P.back, icons: (o.icons || []).concat(t && t.v === 'chat' ? [] : [{ a: 'chat', label: chatN() ? '채팅 · 안 읽은 글 ' + chatN() + '개' : '채팅', d: P.chat, dot: chatN() > 0 }]) }), tool: o.tool, body: o.body, act: o.act, tab: o.act ? '' : MP.tabbar(TABS, M.tab, badge) });
     const b = D.getElementById('m-body'); if (b) b.scrollTop = fresh && key !== lastKey && top() ? 0 : (scrolls[key] || 0);
     lastKey = key;
     if (o.after) o.after();
@@ -325,6 +326,8 @@
   }
 
   /* ── 알림 — 가이드 8-5: 알림(종) + 다시 보낼 알림톡 → 미리보기 → 노랑 단추(관리 앱은 보내지 않음, 확인 창까지) ── */
+  const chatN = () => { try { return window.hadaChat && window.hadaChat.unread ? (+window.hadaChat.unread() || 0) : 0; } catch (e) { return 0; } };   /* 안 읽은 글 수(틀 채팅 버튼과 같은 원본) */
+  VIEWS.chat = function () { return { title: '채팅', back: true, body: MP.empty('아직 대화가 없습니다') }; };   /* 채팅(4-06) — 대화 목록 · 보내기는 서버 채팅 연결 때 */
   VIEWS.alim = function () {
     const H = need(['snstd']); if (!H) return { title: '알림', back: true, body: SKEL };
     const F = E.sends(H.snstd).filter((r) => r.status === '실패');
@@ -387,6 +390,7 @@
     if (a === 'back') return back();
     if (a === 'reload') { render(); toast('새로 불러왔습니다'); return; }
     if (a === 'alim') return go({ v: 'alim' });
+    if (a === 'chat') return go({ v: 'chat' });
     if (a === 'lesson') { const [o, li] = String(v).split(':').map(Number); M.off = o || 0; return go({ v: 'att', li, id: v }); }   /* 그날 출결(출결 상세 · 사유 · 보강 시트는 M.off 날을 봄) */
     if (a === 'dy') { M.off += +v; return render(); }
     if (a === 'lsn') return go({ v: 'lsn', id: v });

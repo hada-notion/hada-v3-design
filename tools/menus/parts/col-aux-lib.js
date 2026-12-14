@@ -51,7 +51,10 @@
     if (f === 'phone') return this.fmtPh(v); if (f === 'bd') return this.fmtBd(v); if (f === 'day') return String(v).replace(/[-/]/g, '.');
     if (isNaN(n)) return String(v);
     if (f === 'pct') return (Math.abs(n) <= 1 ? Math.round(n * 100) : n) + '%';
+    if (f === 'won') return this.wonText(n);
     const u = this.auxUnit(f); return u == null ? String(v) : cm(n) + u; }
+  /* 돈 꼴 한 곳(⑥ 수납 금액 모듈, 대표 261214): 쉼표 + '원' · 음수 '-' · 0 = '0원' · 빈 값 = '—'(o.empty로 바꿈) · o.unit === false면 '원' 뺌. 재무 화면 손글 W(n)들이 이것을 씀 */
+  wonText(v, o) { const O = o || {}; if (v == null || String(v).trim() === '') return O.empty != null ? O.empty : '—'; const n = typeof v === 'number' ? v : Number(String(v).replace(/[^0-9.-]/g, '')); if (isNaN(n)) return String(v); return (n < 0 ? '-' : '') + Math.abs(Math.round(n)).toLocaleString('ko-KR') + (O.unit === false ? '' : '원'); }
   auxUnit(f) { return f === 'won' ? '원' : f === 'cnt' ? '개' : f === 'person' ? '명' : f === 'num' ? '' : f && typeof f === 'object' && typeof f.unit === 'string' ? f.unit : null; }
   /* colsWrap가 부름 — fmt 이름이 단위꼴인 숫자 칸에 numUnit(표 그리기가 이미 읽는 키)을 이어 줌. 보조 키가 없으면 같은 배열 */
   auxCols(C) { if (!C || !C.map || !C.some((c) => c && c.fmt != null && c.type === 'num' && c.numUnit === undefined && this.auxUnit(c.fmt) != null)) return C;
