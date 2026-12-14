@@ -29,6 +29,14 @@
         warn: open ? '이미 잡힌 상담이 있습니다 — 그래도 새로 잡을 수 있습니다' : '', resultT: o.nm + ' · ' + kd + ' 잡았습니다',
         ok: () => { const z = o.ok ? o.ok(at, { kd, how, at, by, md }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
   }
+  // 다시 연락(W-다시연락 · 창폭-작은) — 학생 · 다시 연락일 · 담당 · 메모. 서버 칸 students.recontact_on(날짜) 그대로 저장. o = { nm, can, day0('YYYY-MM-DD' 처음 값), staff?(담당 후보), by0?, save({ day, by, md }) => void|{ ok, fail } }
+  winRecall(o) {
+    return (v) => { const day = v.day === undefined ? o.day0 || '' : v.day, by = v.by === undefined ? o.by0 || '' : v.by, md = v.md === undefined ? '' : v.md;
+      return { title: '다시 연락 · ' + o.nm, w: ⟦값:창폭-작은⟧, okT: '저장', okOff: o.can === false ? '다시 연락일은 원장 · 실장만 정합니다' : !day ? '다시 연락할 날을 정해 주세요' : '',
+        fields: [{ id: 'day', label: '다시 연락일', kind: 'date', v: day }, o.staff ? { id: 'by', label: '담당', kind: 'sel', v: by, opts: [{ v: '', t: '정하지 않음' }].concat(o.staff.map((x) => ({ v: x, t: x }))) } : { id: 'by', label: '담당', kind: 'text', v: by }, { id: 'md', label: '메모(선택)', kind: 'long', v: md }],
+        lnT: '이 일이 일으키는 것', lines: [this.winLine(o.nm + ' 학생의 다시 연락일이 ' + String(day || '날짜 없음').replace(/-/g, '.') + '로 정해집니다', 'make', '서버 칸 recontact_on'), this.winLine('학생 상태는 그대로(신규문의 유지)', 'ref')], resultT: o.nm + ' · 다시 연락일을 저장했습니다',
+        ok: () => { const z = o.save ? o.save({ day, by, md }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
+  }
   // 수강등록 — 학생 고정 · 클래스 · 수강 시작일 · 수강 시간. o = { nm, today('YYYY-MM-DD'), can,
   //   classes:[{ k, t }](고를 수 있는 클래스), slots(k) => [{ k, day, s, e, room? }](그 클래스 시간표), cap(k) => { n(지금 수강 수), cap(정원 · 0이면 없음) },
   //   mine:[{ k, name, slots:[{ day, s, e }] }](이 학생이 지금 다니는 수업 — 겹침 계산), save({ cls, day, full(대기), sel(고른 시간 k 배열), all(시간표 전체인지) }) => void|{ ok, fail } }
