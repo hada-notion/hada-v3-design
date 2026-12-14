@@ -24,7 +24,7 @@
 .hint:empty{display:none}
 .row{display:flex;align-items:center;min-height:44px;gap:12px;position:relative}
 .lb{width:76px;flex:none;font-size:13px;color:#6B6962}
-.field{flex:1;min-width:0;height:36px;border:1px solid #E3E1DC;border-radius:8px;background:#fff;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:14px;text-align:left;color:#1F1E1B}
+.field{flex:1;min-width:0;height:36px;border:1px solid #EFEEEB;border-radius:8px;background:#fff;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:14px;text-align:left;color:#1F1E1B}
 .field:hover{border-color:#CFCCC5}
 .field.open{border-color:var(--강조, #2F4FA8);box-shadow:0 0 0 3px rgba(47,79,168,.12)}
 .field .ph{color:#A3A09A}
@@ -35,7 +35,7 @@
 .pop.on{display:block}
 .pin{display:flex;gap:8px;margin-bottom:10px}
 .pin label{flex:1;font-size:11px;color:#6B6962;display:flex;flex-direction:column;gap:4px}
-.pin input{height:32px;border:1px solid #E3E1DC;border-radius:8px;padding:0 8px;font-family:inherit;font-size:13px;color:#1F1E1B;width:100%}
+.pin input{height:32px;border:1px solid #EFEEEB;border-radius:8px;padding:0 8px;font-family:inherit;font-size:13px;color:#1F1E1B;width:100%}
 .pin input:focus{outline:0;border-color:var(--강조, #2F4FA8)}
 .pin input.er{border-color:#C8452F}
 .ph2{display:flex;align-items:center;margin-bottom:6px}

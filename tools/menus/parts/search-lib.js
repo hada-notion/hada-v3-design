@@ -1,0 +1,26 @@
+  // ○검색
+  // ── 검색 모듈(③-01, 대표 261214 "공용 구조로") — 검색어가 줄에 맞는지 판정하는 한 곳. 표 · 거르기 목록(grid-lib tblVals · flRows)이 srchHit 하나만 부름 ──
+  // 선언(명세 맨 위): `search: ['이름', '학교']` = 찾는 칸(이름 칸은 늘 포함) · `search: true`/없음 = 보이는 글자 칸 전부 · `search: false` = 검색 없음(돋보기 안 나옴).
+  // 규칙(기획 3-01 §3): 글자 · 고르기 = 보이는 글자 / 숫자 · 금액 = 쉼표 뺀 숫자로도 / 날짜 = '2026.12' · '12월' 둘 다 / 그림 · 범위 = 안 찾음 / 권한으로 숨긴 값('숨김') = 안 찾음 /
+  //   이름 칸 = 초성으로도(대표 261214: 학생 · 직원 이름 칸만) / 이름 칸의 숨은 열쇠('⁣' 뒤)는 안 찾음.
+  srchOn() { return this.SPEC().search !== false; }
+  srchCols(AT) {
+    const s = this.SPEC().search; if (!Array.isArray(s)) return AT.slice();
+    return AT.filter((a) => s.includes(a));
+  }
+  srchCho(t) { const G0 = '가'.charCodeAt(0), G1 = '힣'.charCodeAt(0); return String(t || '').split('').map((ch) => { const c = ch.charCodeAt(0); return c >= G0 && c <= G1 ? 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor((c - G0) / 588)] : ch; }).join(''); }
+  srchTexts(r, a) {   /* 한 칸에서 찾을 글들(칸 종류별) */
+    const P = this.SPEC(), t = String(this.attrText(r, a) == null ? '' : this.attrText(r, a)); if (t === '' || t === '숨김') return [];
+    if (a === P.tn) return [t.split('⁣')[0]];
+    const ty = this.fType(a); if (ty === 'img' || ty === 'range') return [];
+    const o = [t];
+    if (ty === 'num' || /^-?[\d,]+(\.\d+)?$/.test(t)) { const z = t.replace(/,/g, ''); o.push(z); if (!isNaN(Number(z)) && z !== '') o.push(Number(z).toLocaleString('ko-KR')); }
+    if (ty === 'date') { const m = /^(\d{4})\D(\d{1,2})(?:\D(\d{1,2}))?/.exec(t); if (m) { o.push(m[1] + '.' + m[2].padStart(2, '0') + (m[3] ? '.' + m[3].padStart(2, '0') : ''), (+m[2]) + '월'); } }
+    return o;
+  }
+  srchHit(r, q, AT) {   /* 줄 r이 검색어 q에 맞나. AT = 표의 칸 이름들 */
+    q = String(q || '').trim(); if (!q) return true; const P = this.SPEC(), qc = /^[ㄱ-ㅎ]+$/.test(q);
+    const cols = this.srchCols(AT || this.AT()); if (!cols.includes(P.tn)) cols.unshift(P.tn);
+    return cols.some((a) => this.srchTexts(r, a).some((x) => x.includes(q)) || (qc && a === P.tn && this.srchCho(this.srchTexts(r, a)[0]).includes(q)));
+  }
+  // ●검색

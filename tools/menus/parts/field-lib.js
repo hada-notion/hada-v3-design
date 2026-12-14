@@ -13,12 +13,17 @@
   // 검색 · 필터 · 채팅 칸의 겉모양 두 벌(크기 · 글자 크기 · 색은 칸마다 달라 템플릿이 따로 붙임). 모양은 그대로, 코드만 한 곳.
   //   fieldBareCss = 테두리 없는 투명 칸(바깥 상자가 테두리를 가진 검색줄: 메뉴 찾기 · 이 화면 검색 · 대화 안 검색) / fieldBoxCss = 테두리 칸(높이 36 · 테두리 1px #CFCCC5 · 모서리 8: 아이콘 찾기 · 보기 이름)
   fieldBareCss() { return 'flex:1;min-width:0;border:0;outline:none;background:transparent;font-family:inherit;'; }
-  fieldBoxCss() { return 'box-sizing:border-box;height:36px;border:1px solid ⟦값:회색-3⟧;border-radius:⟦값:모서리-8⟧px;outline:0;font-family:inherit;'; }
+  fieldBoxCss() { return 'box-sizing:border-box;height:36px;border:⟦값:선-테두리⟧;border-radius:⟦값:모서리-8⟧px;outline:0;font-family:inherit;'; }
   // 파일 고르기 부품(대표 261213 직접 그린 곳 교체 8): 화면이 <input type=file>을 직접 만들지 않고 이것만 부름. Full 바탕 화면도 이 블록(field-lib.js)을 꽂으면 씀.
   //   filePick({ accept: 'image/*' | ['pdf','hwp',…](확장자), multiple?, maxMB? }, (고른 파일들, 못 쓴 개수) => …) — 꼴 · 크기가 안 맞는 파일은 빼고 개수만 넘김
   //   imgShrink(파일, { max: 긴 변 px(흰 바탕) } | { square: 한 변 px(가운데 자름) }, (dataURL) => …) — 그림이 아니거나 못 읽으면 notice 후 부르지 않음
-  filePick(o, done) { if (typeof document === 'undefined' || !document.createElement) return; const A = o && o.accept, ext = Array.isArray(A) ? A.map((t) => String(t).toLowerCase()) : null, img = A === 'image/*', max = ((o && o.maxMB) || 0) * 1048576, i = document.createElement('input'); i.type = 'file'; i.multiple = !!(o && o.multiple); i.accept = ext ? ext.map((t) => '.' + t).join(',') : (A || '');
-    i.onchange = () => { const P = Array.from(i.files || []), ok = P.filter((p) => (!max || p.size <= max) && (!ext || ext.includes(String(p.name.split('.').pop()).toLowerCase())) && (!img || /^image\//.test(p.type || ''))); done(ok, P.length - ok.length); }; i.click(); }
+  //   fileOk(파일들, o) → [쓸 수 있는 파일들, 못 쓴 개수] — 꼴(accept) · 크기(maxMB) 거름 한 곳(고르기 · 끌어 놓기가 같이 씀, 화면 없이도 돎). multiple이 아니면 첫 파일 하나만
+  //   fileDrop(파일들, o, (고른 파일들, 못 쓴 개수) => …) — 끌어 놓기 자리(사진/파일 모듈 ①-14)가 부름. 거르는 법은 filePick과 같음
+  fileOk(P, o) { const A = o && o.accept, ext = Array.isArray(A) ? A.map((t) => String(t).toLowerCase()) : null, img = A === 'image/*', max = ((o && o.maxMB) || 0) * 1048576, L = Array.from(P || []);
+    const ok = L.filter((p) => (!max || p.size <= max) && (!ext || ext.includes(String(p.name.split('.').pop()).toLowerCase())) && (!img || /^image\//.test(p.type || ''))); const use = o && o.multiple ? ok : ok.slice(0, 1); return [use, L.length - use.length]; }
+  fileDrop(P, o, done) { const R = this.fileOk(P, o); done(R[0], R[1]); }
+  filePick(o, done) { if (typeof document === 'undefined' || !document.createElement) return; const A = o && o.accept, ext = Array.isArray(A) ? A.map((t) => String(t).toLowerCase()) : null, i = document.createElement('input'); i.type = 'file'; i.multiple = !!(o && o.multiple); i.accept = ext ? ext.map((t) => '.' + t).join(',') : (A || '');
+    i.onchange = () => { const R = this.fileOk(i.files, Object.assign({}, o, { multiple: true })); done(R[0], R[1]); }; i.click(); }
   imgShrink(fl, o, done) { const say = (t) => { if (this.notice) this.notice(t); }; if (!fl || !/^image\//.test(fl.type || '')) { say('그림 파일만 올릴 수 있습니다(jpg · png · gif · webp)'); return; }
     const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'), g = c.getContext('2d'); let u = '';
       if (o && o.square) { const S = o.square, m = Math.min(im.width, im.height); c.width = S; c.height = S; g.drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, S, S); }

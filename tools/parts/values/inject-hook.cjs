@@ -13,8 +13,11 @@ const ACC = {}, VARN = { "강조": "강조", "연한바탕": "강조-연한바�
 for (const [n, k] of Object.entries(AC.변수로 || {})) if (n !== "_설명" && VARN[k] && MAP[n] && AC[k] && MAP[n].toUpperCase() === String(AC[k]).toUpperCase()) ACC[n] = "var(--" + VARN[k] + ", " + MAP[n] + ")";
 /* ②층 뜻 값(값 3층, 대표 261213): values.json 뜻 = 이름 → ① 이름. ②는 hex를 안 갖고 ①(색 …)을 거쳐 값을 얻음. 강조 계열 넷(강조 · 강조-연한바탕 · 강조-누름 · 강조-위글자)은 var(--이름, ①값)로 나감 · ⟦값:이름|글자⟧는 hex */
 for (const [n, ref] of Object.entries(V.뜻 || {})) { if (n[0] === "_" || !(ref in MAP)) continue; MAP[n] = MAP[ref]; if (n === "강조" || n.startsWith("강조-")) ACC[n] = "var(--" + n + ", " + MAP[n] + ")"; }
+/* 선(대표 261214 선 위계 5단계): 이름 하나 = 굵기 + 색 → "Npx solid 색". 색은 ⟦값:색이름⟧과 같은 길(강조 = var(--강조, 기본값)) · ⟦값:선-…|글자⟧ = 변수 없이 hex */
+const lineOf = (v, lit) => { const c = v.색; return v.굵기 + "px solid " + (!lit && c in ACC ? ACC[c] : MAP[c]); };
+const LINES = {}; for (const [n, v] of Object.entries(V.선 || {})) if (n[0] !== "_" && v && v.굵기 && v.색 && v.색 in MAP) LINES[n] = v;
 const RE = /⟦값:([^⟦⟧()[\]|]+)(\|글자)?⟧/g   /* 이름에 괄호 · 대괄호가 없는 것만 = 코드가 이 꼴을 글자로 쓴 곳(정규식 예)은 건드리지 않음 */, TOK = Buffer.from("⟦값:");
-const sub = (s) => s.replace(RE, (m, n, lit) => { return n in MAP ? (!lit && n in ACC ? ACC[n] : MAP[n]) : m;   /* 모르는 이름 = 그대로 둠(설명 글의 예시일 수 있음) — 결과 파일에 남으면 rebuild --check의 이름표 샘 0 검사가 잡음 */ });
+const sub = (s) => s.replace(RE, (m, n, lit) => { if (n in LINES) return lineOf(LINES[n], lit); return n in MAP ? (!lit && n in ACC ? ACC[n] : MAP[n]) : m;   /* 모르는 이름 = 그대로 둠(설명 글의 예시일 수 있음) — 결과 파일에 남으면 rebuild --check의 이름표 샘 0 검사가 잡음 */ });
 if (!fs.readFileSync.__hadaInject) {   /* 두 번 걸어도 한 번만 */
 const orig = fs.readFileSync;
 fs.readFileSync = function (p, o) {
