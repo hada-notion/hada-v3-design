@@ -293,11 +293,116 @@
   srvWatch() { return /^(classes|timetables|enrollments)/; }
   clData0() { return []; }   // 예시 길: 서버 줄 없음 — 서버 길은 아래 srvWrap(데이터 길 한 곳)
   clDataSrv() {
-    const M = {}, rows = this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]), NM = (k) => { const v = C[k] && C[k].v; return v == null || v === '' || isNaN(Number(v)) ? '' : Number(v); };   /* 판 67 칸: 정원 · 학년ids · 색 · 개강일 · 종강일 · 재원수 · 담당 */
-      M['srv:' + x.row] = { st: T('운영상태'), n: NM('재원수') };
+    const M = {}, CC = {}, rows = this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]), NM = (k) => { const v = C[k] && C[k].v; return v == null || v === '' || isNaN(Number(v)) ? '' : Number(v); };   /* 판 67 칸: 정원 · 학년ids · 색 · 개강일 · 종강일 · 재원수 · 담당 */
+      M['srv:' + x.row] = { st: T('운영상태'), n: NM('재원수') }; CC['srv:' + x.row] = C;
       return { k0: 'srv:' + x.row, name: T('이름'), subj: T('교습과목'), grade: T('학년ids'), tch: T('담당'), cap: NM('정원'), fee: T('수강료'), colorN: T('색'), sd: this.clDot(T('개강일')), edd: this.clDot(T('종강일')) }; });
-    this._srvCS = M; return rows;
+    this._srvCS = M; this._srvCC = CC; return rows;
+  }
+  // ── 서버 쓰기 길(대표 261213 "다 추천대로"): op마다 어댑터 하나 — srvCall은 이 안에서만. 인자 · 답 꼴은 서버 문서(docs/화면-창구-연결.md)가 오면 이 몸통만 고침 ──
+  // 열린 것 = 만들기 · 고치기(칸 edit) · 종강하기. 막은 것 = 휴지통 · 복제(libAct)
+  clSrvPerm() { const why = '서버에 연결된 화면에서는 아직 휴지통 · 복제를 하지 않습니다'; return { trash: { v: '불가', why }, trashKind: 'none' }; }
+  // op create · 표 classes. 인자 확인 필요(docs/화면-창구-연결.md): 칸 이름(name · branch_id만 확실, 정원 · 수강료 · 개강일 · 종강일 · 교습과목 · 학년은 만든 뒤 칸 edit으로)
+  clSrvCreate(v) { return this.srvCall({ op: 'create', items: [{ t: 'classes', values: { name: v.name, branch_id: v.brId } }] }); }
+  // op assign · 표 class_staff(담당 강사 잇기) — 서버 판 70 꼴: { op, class, staff, role: '강사' | '조교' } → { ok }. 확인 필요: 직원 id를 받을 보기
+  clSrvAssign(classId, staffId, role) { return this.srvCall({ op: 'assign', class: classId, staff: staffId, role: role || '강사' }); }
+  // op unassign · 표 class_staff(담당 풀기) — { op, class, staff, role? }
+  clSrvUnassign(classId, staffId, role) { const o = { op: 'unassign', class: classId, staff: staffId }; if (role) o.role = role; return this.srvCall(o); }
+  // 반 교재(class_books) 잇기 · 풀기: 서버 판 70에 교재 꼴이 아직 안 옴. 인자 확인 필요(docs/화면-창구-연결.md)
+  clSrvBook(classId, bookId, on) { return this.srvCall({ op: on ? 'assign' : 'unassign', t: 'class_books', class: classId, book: bookId }); }
+  // 칸 edit 일감(srvEdits 꼴): 서버가 준 칸(src)이 있는 것만
+  clSrvJobs(cells, e, O0) {
+    const C = cells || {}, J = [], put = (col, val) => { if (C[col]) J.push({ c: C[col], col, val }); }, tx = (x) => String(x == null ? '' : x).trim(), dg = (x) => String(x == null ? '' : x).replace(/[^0-9]/g, '');
+    if (tx(e.name) && tx(e.name) !== tx(O0.name)) put('이름', tx(e.name));
+    if (dg(e.cap) !== dg(O0.cap)) put('정원', dg(e.cap) || null);
+    if (dg(e.fee) !== dg(O0.fee)) put('수강료', dg(e.fee) || null);
+    if (tx(e.sd) !== tx(O0.sd)) put('개강일', this.srvYmd(e.sd));
+    if (tx(e.edd) !== tx(O0.edd)) put('종강일', this.srvYmd(e.edd));
+    return J;
+  }
+  // 서버에 아직 안 보내는 칸을 고쳤으면 그 이름들(알림용)
+  clSrvSkip(e, O0) { const L = [['subj', '영역'], ['grade', '학년'], ['tch', '담당'], ['seaN', '시즌'], ['br', '관']].filter((p) => String(e[p[0]] || '') !== String(O0[p[0]] || '')).map((p) => p[1]); if (JSON.stringify(e.bk || []) !== JSON.stringify(O0.bk || [])) L.push('교재'); return L; }
+  clSrvCommit(o) {
+    const e = this.state.ed; if (!e) return o.call(this);
+    const k = e.key, LX = this.state.lx || {}, nw = (LX.add || []).find((a) => a && a.nid === k), isSrv = String(k).indexOf('srv:') === 0;
+    if (!isSrv && !nw) return o.call(this);
+    if (!this.edDirty() && !(nw && nw.tmp)) { this.setState({ ed: null }); return; }
+    if (this._srvBusy) { this.notice('저장하는 중입니다 · 잠시만 기다려 주세요'); return; }
+    const nm = String(e.name || '').trim(); if (!nm) { this.flash('이름을 적어 주세요'); return; }
+    const O0 = JSON.parse(e.orig || '{}'), skip = this.clSrvSkip(e, O0), say = skip.length ? ' · ' + skip.join(' · ') + ' 칸은 아직 서버에 저장하지 않습니다' : '';
+    if (isSrv) { const J = this.clSrvJobs((this._srvCC || {})[k], e, O0); this.setState({ ed: null });
+      if (!J.length) { this.notice(skip.length ? skip.join(' · ') + ' 칸은 아직 서버에 저장하지 않습니다' : '이 칸은 아직 서버에 저장하지 않습니다'); return; }
+      this.srvEdits(J, nm + ' 정보를 저장했습니다' + say); return; }
+    const br = this.srvBrs().find((x) => x.name === e.br) || this.srvBrDef(); if (!br) { this.notice('볼 수 있는 관이 없어 추가하지 못했습니다'); return; }
+    this._srvBusy = 1; this.notice('저장하는 중…');
+    this.clSrvCreate({ name: nm, brId: br.id }).then((r) => {
+      if (!r.ok) { this._srvBusy = 0; this.notice('저장하지 못했습니다 · ' + this.srvSay(r.why)); return; }
+      const id = ((r.made || []).find((m) => m.t === 'classes') || (r.made || [])[0] || {}).id, L2 = JSON.parse(JSON.stringify(this.state.lx || {}));
+      L2.add = (L2.add || []).filter((a) => a.nid !== k); this.setState({ lx: L2, ed: null, clTmp: null, row: -1, none: true, aside: false });
+      this.srvLoad().then(() => { this._srvBusy = 0; const x = (this.state.srvRows || []).find((q) => q.row === id), J = x ? this.clSrvJobs(x.cells, e, { name: nm }) .filter((j) => j.col !== '이름') : [];
+        if (J.length) this.srvEdits(J, nm + ' 클래스를 만들었습니다' + say); else this.notice(nm + ' 클래스를 만들었습니다' + say); });
+    });
+  }
+  // 종강하기: 서버 줄은 종강일 칸 edit(오늘). 시간표 줄 정리는 서버 판에서 아직 안 함
+  clSrvEnd(o, r) {
+    const k = this.rowKey(r), c = ((this._srvCC || {})[k] || {})['종강일']; if (String(k).indexOf('srv:') !== 0) return o.call(this, r);
+    if (!c) { this.notice('종강일 칸을 서버에서 받지 못해 종강하지 못했습니다'); return; }
+    this.srvEdits([{ c, col: '종강일', val: this.today() }], (r.name || '클래스') + '의 종강일을 오늘(' + this.today() + ')로 입력했습니다');
+  }
+  // ── 서버 쓰기: 담당 배정 · 반 교재(대표 261213 "다 추천대로", 서버 판 70). 읽기 = srvLoad 뒤에 직원목록 · 반교재목록(· 라이브러리목록)을 이 화면 안에 받아 둠(저장 칸 아님). 줄 id = 서버 줄 row ──
+  clSrvGet(name) { return this.srvCall({ op: 'slice', name }).then((h) => (h && h.ok ? h.rows || [] : null), () => null); }
+  clSrvLoadX() {
+    return Promise.all([this.clSrvGet('직원목록'), this.clSrvGet('반교재목록'), this._srvLibTry ? null : this.clSrvGet('라이브러리목록')]).then((A) => {
+      const S = A[0], B = A[1], Lb = A[2]; this._srvLibTry = 1;
+      if (S) this._srvStf = S.map((x) => { const C = x.cells || {}; return { v: String(x.row), n: this.srvT(C['이름']), br: this.srvT(C['관']), t: this.srvT(C['이름']) + (this.srvT(C['관']) ? ' · ' + this.srvT(C['관']) : '') }; });   /* 직원 id = 직원목록 줄 row(서버 답) */
+      if (B) { const M = {}; B.forEach((x) => { const C = x.cells || {}, cid = String(C['클래스id'] && C['클래스id'].v != null ? C['클래스id'].v : this.srvT(C['클래스id'])); (M[cid] = M[cid] || []).push({ id: String(x.row), n: this.srvT(C['라이브러리']), lib: String(C['라이브러리id'] && C['라이브러리id'].v != null ? C['라이브러리id'].v : this.srvT(C['라이브러리id'])), kind: this.srvT(C['종류']), ord: Number(this.srvT(C['순서'])) || 0, c: C['순서'] }); }); Object.keys(M).forEach((k) => M[k].sort((a, b) => a.ord - b.ord)); this._srvBk = M; }
+      if (Lb) this._srvLib = Lb.map((x) => ({ v: String(x.row), t: this.srvT((x.cells || {})['이름']) })).filter((x) => x.t);   /* 서버 라이브러리 보기가 없으면 비어 있음 → 교재 더하기 단추가 꺼짐 */
+      this.setState({ srvRows: (this.state.srvRows || []).slice() });
+    }, () => null);
+  }
+  clSrvId(r) { const k = String(this.rowKey(r)); return k.indexOf('srv:') === 0 ? k.slice(4) : ''; }
+  clSrvTchL(r) { const C = (this._srvCC || {})[this.rowKey(r)] || {}, c = C['담당id'], S = this._srvStf || [], ids = !c ? [] : c.many ? (c.items || []).map((x) => String(x.v)) : (c.v == null || c.v === '' ? [] : String(c.v).split(',').map((x) => x.trim()));
+    return ids.filter(Boolean).map((i) => ({ v: i, t: (S.find((s) => s.v === i) || {}).t || ('직원 ' + i) })); }
+  clSrvBooks(r) { return (this._srvBk || {})[this.clSrvId(r)] || []; }
+  clSrvBkLines(L) { return L.map((b) => ({ t: (b.ord ? b.ord + '. ' : '') + b.n, s: b.kind || '' })); }
+  // 담당 배정 · 해제(원장 · 실장): 서버 { op:'assign'|'unassign', class, staff, role } — staff = 직원목록 줄 row
+  clSrvAssignDecl(r) { const id = this.clSrvId(r), S = this._srvStf || [];
+    return (v) => { const sid = v.stf === undefined ? ((S[0] || {}).v || '') : v.stf, role = v.role === undefined ? '강사' : v.role, s = S.find((x) => x.v === sid) || {};
+      return { title: '담당 배정 · ' + r.name, okT: '배정', okOff: !sid ? '직원을 골라 주세요' : '', fields: [{ id: 'stf', label: '직원', kind: 'sel', v: sid, opts: S.map((x) => ({ v: x.v, t: x.t })) }, { id: 'role', label: '역할', kind: 'sel', v: role, opts: [{ v: '강사', t: '강사' }, { v: '조교', t: '조교' }] }],
+        lnT: '이 일이 일으키는 것', lines: [{ t: (s.n || '직원') + '을(를) ' + r.name + '의 ' + role + '로 배정합니다' }, { t: '권한 · 겹침은 서버가 확인하고, 거절되면 그 문구를 그대로 알려 드립니다', dot: '⟦값:파랑-4|글자⟧' }], resultT: '담당 배정을 보냈습니다',
+        ok: () => { this.srvSeq([() => this.clSrvAssign(id, sid, role)], (s.n || '직원') + ' · ' + r.name + ' ' + role + ' 배정을 저장했습니다'); return { ok: 1, fail: [] }; } }; }; }
+  clSrvUnassignDecl(r) { const id = this.clSrvId(r), S = this.clSrvTchL(r);
+    return (v) => { const sid = v.stf === undefined ? ((S[0] || {}).v || '') : v.stf, s = S.find((x) => x.v === sid) || {};
+      return { title: '담당 해제 · ' + r.name, okT: '해제', okOff: !sid ? '해제할 담당이 없습니다' : '', fields: [{ id: 'stf', label: '담당', kind: 'sel', v: sid, opts: S.map((x) => ({ v: x.v, t: x.t })) }],
+        lnT: '이 일이 일으키는 것', lines: [{ t: (s.t || '직원') + '의 담당을 풉니다', dot: this.optBy('노랑').dot }], resultT: '담당 해제를 보냈습니다',
+        ok: () => { this.srvSeq([() => this.clSrvUnassign(id, sid)], (s.t || '직원') + ' · ' + r.name + ' 담당을 풀었습니다'); return { ok: 1, fail: [] }; } }; }; }
+  // 반 교재: 더하기 = create class_books { class_id, book_id, ord? }(원장 · 실장) · 순서 = 순서 칸 edit · 빼기 = trash class_books(원장 · 실장 + 배정된 반 강사 · 조교 — 서버가 확인)
+  clSrvBookAddDecl(r) { const id = this.clSrvId(r), have = this.clSrvBooks(r).map((b) => b.lib), O = (this._srvLib || []).filter((x) => have.indexOf(x.v) < 0);
+    return (v) => { const bid = v.bk === undefined ? ((O[0] || {}).v || '') : v.bk, ord = v.ord === undefined ? '' : String(v.ord).trim(), nm = (O.find((x) => x.v === bid) || {}).t || '';
+      return { title: '반 교재 더하기 · ' + r.name, okT: '더하기', okOff: !bid ? '더할 교재가 없습니다' : ord && !/^[1-9][0-9]*$/.test(ord) ? '순서는 1 이상의 숫자입니다' : '', fields: [{ id: 'bk', label: '교재', kind: 'sel', v: bid, opts: O }, { id: 'ord', label: '순서(비우면 1)', kind: 'text', v: ord }],
+        lnT: '이 반 교재', lines: this.clSrvBkLines(this.clSrvBooks(r)).concat([{ t: '더할 교재 · ' + nm, dot: '⟦값:초록-5|글자⟧' }]), warn: '한 반에 같은 교재는 하나만 · 사용 중지 교재나 이 관에 안 이어진 교재는 서버가 거절합니다', resultT: '반 교재를 더했습니다',
+        ok: () => { const it = { t: 'class_books', values: { class_id: id, book_id: bid } }; if (ord) it.values.ord = Number(ord); this.srvSeq([() => this.srvCall({ op: 'create', items: [it] })], nm + ' · ' + r.name + ' 반 교재를 더했습니다'); return { ok: 1, fail: [] }; } }; }; }
+  clSrvBookOrdDecl(r) { const L = this.clSrvBooks(r);
+    return (v) => { const bid = v.bk === undefined ? ((L[0] || {}).id || '') : v.bk, b = L.find((x) => x.id === bid) || {}, ord = v.ord === undefined ? String(b.ord || '') : String(v.ord).trim();
+      return { title: '반 교재 순서 · ' + r.name, okT: '순서 바꾸기', okOff: !b.id ? '교재를 골라 주세요' : !/^[1-9][0-9]*$/.test(ord) ? '순서는 1 이상의 숫자입니다' : !(b.c && b.c.src) ? '순서 칸을 서버에서 받지 못했습니다' : '', fields: [{ id: 'bk', label: '교재', kind: 'sel', v: bid, opts: L.map((x) => ({ v: x.id, t: x.n })) }, { id: 'ord', label: '순서', kind: 'text', v: ord }],
+        lnT: '이 반 교재', lines: this.clSrvBkLines(L), resultT: '순서를 바꿨습니다',
+        ok: () => { this.srvEdits([{ c: b.c, col: '순서', val: ord }], b.n + ' · ' + r.name + ' 순서를 ' + ord + '로 바꿨습니다'); return { ok: 1, fail: [] }; } }; }; }
+  clSrvBookDelDecl(r) { const L = this.clSrvBooks(r);
+    return (v) => { const bid = v.bk === undefined ? ((L[0] || {}).id || '') : v.bk, b = L.find((x) => x.id === bid) || {};
+      return { title: '반 교재 빼기 · ' + r.name, okT: '빼기', okOff: !b.id ? '교재를 골라 주세요' : '', fields: [{ id: 'bk', label: '교재', kind: 'sel', v: bid, opts: L.map((x) => ({ v: x.id, t: x.n })) }],
+        lnT: '이 일이 일으키는 것', lines: [{ t: b.n + ' 교재를 이 반에서 뺍니다(휴지통으로)', dot: '⟦값:빨강-5|글자⟧' }], resultT: '반 교재를 뺐습니다',
+        ok: () => { this.srvSeq([() => this.srvCall({ op: 'trash', items: [{ t: 'class_books', id: b.id }] })], b.n + ' · ' + r.name + ' 반 교재를 뺐습니다'); return { ok: 1, fail: [] }; } }; }; }
+  // 보조창 단추(누가 보이는지): 담당 배정 · 담당 해제 · 교재 더하기 = 원장 · 실장 / 교재 순서 · 교재 빼기 = 반 교재가 있을 때 모두(강사 · 조교는 배정된 반만 — 서버가 확인)
+  clSrvBtns(r, base) {
+    const id = this.clSrvId(r); if (!id) return base;
+    const can = this.clCanEnr(), why = '원장 · 실장만 합니다', tch = this.clSrvTchL(r), bk = this.clSrvBooks(r), S = this._srvStf || [], lib = (this._srvLib || []).filter((x) => bk.map((b) => b.lib).indexOf(x.v) < 0), L = [];
+    base.forEach((b) => { L.push(b.id === 'addstu' ? Object.assign({}, b, { off: '서버에 연결된 화면에서는 수업 › 수강학생의 + 추가에서 등록합니다', confirm: undefined }) : b); });
+    if (r.status === '종강') return L;
+    L.push({ id: 'tchAdd', t: '담당 배정', tone: 'plain', off: !can ? '담당 배정은 ' + why : S.length ? undefined : '직원 목록을 읽지 못했습니다', confirm: this.clSrvAssignDecl(r) });
+    L.push({ id: 'tchDel', t: '담당 해제', tone: 'plain', off: !can ? '담당 해제는 ' + why : tch.length ? undefined : '해제할 담당이 없습니다', confirm: this.clSrvUnassignDecl(r) });
+    L.push({ id: 'bkAdd', t: '교재 더하기', tone: 'plain', off: !can ? '반 교재 더하기는 ' + why : lib.length ? undefined : '더할 수 있는 교재가 없습니다(라이브러리 교재를 서버에서 받지 못했거나 모두 더했습니다)', confirm: this.clSrvBookAddDecl(r) });
+    if (bk.length) { L.push({ id: 'bkOrd', t: '교재 순서', tone: 'plain', confirm: this.clSrvBookOrdDecl(r) }); L.push({ id: 'bkDel', t: '교재 빼기', tone: 'plain', confirm: this.clSrvBookDelDecl(r) }); }
+    return L;
   }
   plPerm() { return undefined; }
-  static { this.srvWrap({ clData0() { return this.clDataSrv(); }, plPerm() { return this.srvReadOnly('클래스'); }, clData(o) { const R = o.call(this), M = this._srvCS || {}; return R.map((r) => (M[r.k0] ? Object.assign({}, r, { status: M[r.k0].st, n: M[r.k0].n === '' ? r.n : M[r.k0].n }) : r)); }, renderVals(o) { return this.srvEmpty(o.call(this)); } }); }
+  static { this.srvWrap({ clData0() { return this.clDataSrv(); }, plPerm() { return this.clSrvPerm(); }, libAct(o, act, names) { return this.constructor.srvCommon().libAct.call(this, o, act, names); }, clEdCommit(o) { return this.clSrvCommit(o); }, clEnd(o, r) { return this.clSrvEnd(o, r); }, clBtns(o, r) { return this.clSrvBtns(r, o.call(this, r)); }, srvLoad(o) { return o.call(this).then((r) => (r && r.ok ? this.clSrvLoadX().then(() => r) : r)); }, clData(o) { const R = o.call(this), M = this._srvCS || {}; return R.map((r) => (M[r.k0] ? Object.assign({}, r, { status: M[r.k0].st, n: M[r.k0].n === '' ? r.n : M[r.k0].n }) : r)); }, renderVals(o) { return this.srvEmpty(o.call(this)); } }); }
   // ●클래스

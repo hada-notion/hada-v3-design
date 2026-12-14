@@ -171,12 +171,84 @@
         okOff: !stu ? '학생을 골라 주세요' : !cls ? '클래스를 골라 주세요' : busy ? stu + '은(는) 이미 ' + this.clsNm(cls) + '에 ' + busy.status + '입니다' : tt.length && !sel.length ? '수강 시간을 하나 이상 골라 주세요' : !full && !day ? '수강 시작일을 정해 주세요' : '',
         fields: [{ id: 'stu', label: '학생', kind: 'sel', v: stu, opts: SL.map((n) => ({ v: n, t: n })) }, { id: 'cls', label: '클래스', kind: 'sel', v: cls, opts: CL.map((k) => ({ v: k, t: this.clsNm(k) })) }, { id: 'day', label: '수강 시작일', kind: 'date', v: day }]
           .concat(tt.length > 1 ? [{ id: 'slots', label: '수강 시간(기본 전체)', kind: 'multi', v: pickK.join(','), opts: tt.map((x) => ({ v: x.k, t: lab(x) })) }] : []),
-        lnT: '이 일이 일으키는 것', lines, warn: clash.length ? '시간이 겹치는 수업이 있습니다 — 그래도 등록할 수 있습니다' : '', resultT: stu + ' · ' + (full ? '대기로 저장했습니다' : '수강등록했습니다'),
+        lnT: '이 일이 일으키는 것', lines, warn: clash.length ? '시간이 겹치는 수업이 있습니다 — 그래도 등록할 수 있습니다' : (stu && cls && !busy && this.srvOn && this.srvOn() && this.enrSrvDup(stu, cls, day, '').length ? '같은 반에 기간이 겹치는 수강이 이미 있습니다 — 그래도 등록할 수 있습니다' : ''), resultT: stu + ' · ' + (full ? '대기로 저장했습니다' : '수강등록했습니다'),
         ok: () => { const before = JSON.parse(JSON.stringify(this.state.lx || {})), LX = JSON.parse(JSON.stringify(this.state.lx || {})); LX.bx = LX.bx || []; let nm = stu + ' · ' + cls, k = 1; while (this.plData().some((r) => r.k0 === nm) || LX.bx.some((a) => a.name === nm)) { k++; nm = stu + ' · ' + cls + ' (' + k + ')'; }
           LX.bx.push({ name: nm, f: { '학생': stu, '클래스': cls, '수강 시작일': full ? '' : day, '퇴원일': '', fee: '', enrollment_slots: tt.length > 1 && sel.length < tt.length ? sel.map((x) => ({ timetable_id: x.k, valid_from: full ? '' : day, valid_to: '' })) : [] } });
           this.setState({ lx: LX }); this.notice(stu + ' · ' + this.clsNm(cls) + (full ? ' 대기로 저장했습니다' : ' 등록을 저장했습니다'), before); return { ok: 1, fail: [] }; } };
     };
   }
+  // ── 서버 쓰기 길(대표 261213 "다 추천대로"): op마다 어댑터 하나 — srvCall은 이 안에서만(tools/srv-rows.js). 인자 · 답 꼴은 서버 문서(docs/화면-창구-연결.md)가 오면 이 몸통만 고침.
+  //   화면은 아직 수강목록(slice)을 읽지 않아 이 어댑터를 부르는 곳(등록 · 반 이동 · 고치기 단추)은 읽기 길과 함께 붙임 — 지금은 길과 중복 경고만 ──
+  // op create · 표 enrollments(+ enrollment_slots: 시간표를 고른 것만, 안 고르면 저장 안 함). 서버 판 70 꼴: values = { student_id, class_id, starts_on?, ends_on? } · 슬롯 { enrollment_id:'$e', timetable_id, valid_from?, valid_to? }
+  enrSrvCreate(v) {
+    const IT = [{ t: 'enrollments', as: 'e', values: { student_id: v.sid, class_id: v.cid, starts_on: v.from } }];
+    (v.slots || []).forEach((x) => IT.push({ t: 'enrollment_slots', values: { enrollment_id: '$e', timetable_id: x.tid, valid_from: v.from } }));
+    return this.srvCall({ op: 'create', items: IT });
+  }
+  // op moveClass · 표 enrollments(옛 수강 닫고 새로). 서버 판 70 꼴: { op, enrollment, class, date } → { ok, id }
+  enrSrvMove(v) { return this.srvCall({ op: 'moveClass', enrollment: v.eid, class: v.cid, date: v.day }); }
+  // op edit · 표 enrollments(칸 고치기). 일감 = srvEdits 꼴 { c: 칸(src 있는), col, val }. 인자 확인 필요(docs/화면-창구-연결.md): 수강 줄 칸 src를 받을 보기(수강목록)
+  enrSrvEdit(J, msg) { return this.srvEdits(J, msg); }
+  // 중복 수강: 같은 학생 · 같은 반 · 기간이 겹치는 수강 줄(서버가 안 막아서 화면이 경고). from · to = 'YYYY-MM-DD'(to 비면 열려 있음)
+  enrSrvDup(stu, cls, from, to) {
+    const dd = (x) => String(x || '').replace(/\./g, '-'), a = dd(from), b = dd(to);
+    return this.plData().filter((x) => !x.draft && x.name === stu && x.status !== this.ENR().end && (x.c0 === cls || this.clsK0(x.c0) === cls) && (!b || !dd(x.c1) || dd(x.c1) <= b) && (!a || !dd(x.c2) || dd(x.c2) >= a));
+  }
+  // ── 서버 읽기 · 쓰기(대표 261213 "다 추천대로", 서버 판 70): 줄 = 서버 보기 '수강목록'(학생 · 클래스 · 시작 · 수강료 · 시간 · 상태 · 퇴원사유, 줄 row = 수강 id). 수강료 · 상태 · 시간은 서버 계산 — 읽기만. 종료일 칸은 목록에 없어 종료 = ends_on 칸 edit ──
+  srvSlice() { return '수강목록'; }
+  srvWatch() { return /^(enrollments|enrollment_slots|enrollment_pauses|classes|students)/; }
+  plPerm() { return undefined; }
+  srcDataSrv() {
+    const EC = {}, R = this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]), k0 = 'srv:' + x.row; EC[k0] = C;
+      return { k0, name: T('학생'), status: T('상태'), x: { slots: [] }, f: { '클래스': T('클래스'), '수강 시작일': this.srvYmd(T('시작')) || T('시작'), '수강 종료일': '', '수강 시간': T('시간'), '수강 종료 사유': T('퇴원사유') } }; });
+    this._srvEC = EC; return R;
+  }
+  // 학생 · 클래스 고르는 목록(등록 · 반 이동): 서버 보기 '학생목록' · '클래스목록'의 줄 row = id
+  enrSrvLoadX() {
+    const nm = (rows, k) => (rows || []).map((x) => ({ v: String(x.row), t: this.srvT((x.cells || {})[k]) })).filter((x) => x.t);
+    return Promise.all([this.srvCall({ op: 'slice', name: '학생목록' }), this.srvCall({ op: 'slice', name: '클래스목록' })]).then((A) => {
+      if (A[0] && A[0].ok) this._srvSt = nm(A[0].rows, '이름'); if (A[1] && A[1].ok) this._srvCl = nm(A[1].rows, '이름'); this.setState({ srvRows: (this.state.srvRows || []).slice() }); }, () => null);
+  }
+  // 줄 고치기 → 서버 칸 edit: 종료일 = ends_on(expect null) · 시작일 · 퇴원사유 = 목록이 준 칸(src). 수강 시간 바꾸기 · 대기로 두기는 아직 서버에 안 보냄
+  enrSrvPatch(r, patch, msg) {
+    if (!this.enrCanWrite()) { this.notice('수강 시작 · 종료는 원장 · 실장만 합니다'); return { ok: 0, fail: ['권한'] }; }
+    const k = this.rowKey(r), id = String(k).slice(4), C = (this._srvEC || {})[k] || {}, J = [];
+    if ('c2' in patch) J.push({ c: { src: { t: 'enrollments', id, c: 'ends_on' }, v: null }, col: '수강 종료일', val: this.srvYmd(patch.c2) });
+    if ('c1' in patch) { if (!patch.c1) { this.notice('수강 시작일을 비우는(대기로 두는) 일은 아직 서버에 보내지 않습니다'); return { ok: 0, fail: ['대기'] }; } if (!C['시작'] || !C['시작'].src) { this.notice('수강 시작일 칸을 서버에서 받지 못했습니다'); return { ok: 0, fail: ['칸'] }; } J.push({ c: C['시작'], col: '수강 시작일', val: this.srvYmd(patch.c1) }); }
+    if ('c4' in patch) { if (!C['퇴원사유'] || !C['퇴원사유'].src) { this.notice('수강 종료 사유 칸을 서버에서 받지 못했습니다'); return { ok: 0, fail: ['칸'] }; } J.push({ c: C['퇴원사유'], col: '수강 종료 사유', val: patch.c4 || null }); }
+    if (patch.slots) { this.notice('수강 시간 바꾸기는 아직 서버에 보내지 않습니다'); return { ok: 0, fail: ['시간'] }; }
+    if (!J.length) return { ok: 1, fail: [] };
+    this.srvEdits(J, msg); return { ok: 1, fail: [] };
+  }
+  // 수강등록(+ 추가): 학생 · 클래스 · 시작일(비우면 대기) → create enrollments. 수강 시간(enrollment_slots) 고르기는 서버 시간표 보기를 받는 다음 판
+  enrSrvAddDecl() {
+    const T = this.today(), CL = this._srvCl || [], SL = this._srvSt || [];
+    return (v) => { const sid = v.stu === undefined ? ((SL[0] || {}).v || '') : v.stu, cid = v.cls === undefined ? ((CL[0] || {}).v || '') : v.cls, day = v.day === undefined ? T : v.day, sn = (SL.find((x) => x.v === sid) || {}).t || '', cn = (CL.find((x) => x.v === cid) || {}).t || '', dup = sn && cn ? this.enrSrvDup(sn, cn, day, '') : [];
+      return { title: '수강등록', okT: '등록', okOff: !this.enrCanWrite() ? '수강등록은 원장 · 실장만 합니다' : !SL.length || !CL.length ? '학생 · 클래스 목록을 서버에서 받지 못했습니다' : !sid ? '학생을 골라 주세요' : !cid ? '클래스를 골라 주세요' : '',
+        fields: [{ id: 'stu', label: '학생', kind: 'sel', v: sid, opts: SL.map((x) => ({ v: x.v, t: x.t })) }, { id: 'cls', label: '클래스', kind: 'sel', v: cid, opts: CL.map((x) => ({ v: x.v, t: x.t })) }, { id: 'day', label: '수강 시작일(비우면 대기)', kind: 'date', v: day }],
+        lnT: '이 일이 일으키는 것', lines: [{ t: day ? day.replace(/-/g, '.') + '부터 수강' : '수강 시작일 비움 · 대기' }, { t: '수강 시간은 정하지 않음 — 클래스 모든 시간', dot: '⟦값:파랑-4|글자⟧' }], warn: dup.length ? '같은 반에 기간이 겹치는 수강이 이미 있습니다 — 그래도 등록할 수 있습니다' : '', resultT: sn + ' · 수강등록을 보냈습니다',
+        ok: () => { this.srvSeq([() => this.enrSrvCreate({ sid, cid, from: day || undefined, slots: [] })], sn + ' · ' + cn + ' 수강등록했습니다'); return { ok: 1, fail: [] }; } }; };
+  }
+  // 반 이동: { op:'moveClass', enrollment, class, date } — 옛 수강을 이동일에 닫고 새 반 수강을 이어서 만듦(서버)
+  enrSrvMoveDecl(r) {
+    const T = this.today(), CL = (this._srvCl || []).filter((x) => x.t !== r.c0), id = String(this.rowKey(r)).slice(4);
+    return (v) => { const cid = v.cls === undefined ? ((CL[0] || {}).v || '') : v.cls, day = v.day === undefined ? T : v.day, cn = (CL.find((x) => x.v === cid) || {}).t || '';
+      return { title: '반 이동 · ' + r.name, okT: '반 이동', okOff: !cid ? '옮길 클래스를 골라 주세요' : !day ? '이동일을 정해 주세요' : '', fields: [{ id: 'cls', label: '옮길 클래스', kind: 'sel', v: cid, opts: CL.map((x) => ({ v: x.v, t: x.t })) }, { id: 'day', label: '이동일', kind: 'date', v: day }],
+        lnT: '이 일이 일으키는 것', lines: [{ t: r.c0 + ' 수강을 닫고 ' + cn + ' 수강을 ' + (day || '').replace(/-/g, '.') + '부터 이어 만듭니다' }, { t: '거절되면 서버가 준 문구를 그대로 알려 드립니다', dot: '⟦값:파랑-4|글자⟧' }], resultT: '반 이동을 보냈습니다',
+        ok: () => { this.srvSeq([() => this.enrSrvMove({ eid: id, cid, day })], r.name + ' · ' + r.c0 + ' → ' + cn + ' 반 이동을 저장했습니다'); return { ok: 1, fail: [] }; } }; };
+  }
+  // 단추 목록(누가 보이는지): 수강 시작 · 수강 종료 · 반 이동 · + 추가(수강등록) = 원장 · 실장(관리자) — 강사 · 조교는 읽기만
+  enrSrvBtns(r, base) {
+    const can = this.enrCanWrite(), why = '원장 · 실장만 합니다', L = base.map((b) => (can ? b : Object.assign({}, b, { off: b.off || why, confirm: b.confirm })));
+    if (r.status === '수강 중' || r.status === '예정') L.push({ id: 'move', t: '반 이동', tone: 'plain', off: can ? ((this._srvCl || []).length > 1 ? undefined : '옮길 클래스 목록을 서버에서 받지 못했습니다') : why, confirm: this.enrSrvMoveDecl(r) });
+    return L;
+  }
+  static { this.srvWrap({ srcData0() { return this.srcDataSrv(); }, plPerm() { const can = this.enrCanWrite(); return { make: can ? { v: '가능' } : { v: '불가', why: '수강등록은 원장 · 실장만 합니다' }, edit: { v: '불가', why: '수강 시작 · 종료 · 반 이동은 줄 메뉴 · 보조창 단추로 합니다(수강료 · 상태 · 시간은 서버 계산)' }, trash: { v: '불가', why: '수강 줄은 지우지 않습니다 — 수강 종료로 닫습니다' }, trashKind: 'none' }; },
+    srvLoad(o) { return o.call(this).then((r) => (r && r.ok ? this.enrSrvLoadX().then(() => r) : r)); },
+    plPost(o, r) { const q = o.call(this, r); q.status = r.status || q.status; q.c4 = r.c4 || ''; q.wait = q.status === this.ENR().plan && !r.c1; q.c3 = (q.wait ? '대기' + (r.c3 ? ' · ' + r.c3 : '') : r.c3 || ''); return q; },
+    plRowMenu(o, r, go) { if (!this.enrCanWrite()) return []; const L = o.call(this, r, go).filter((m) => !/^(수강 시간|대기로 두기)/.test(m.label || '')); if (r.status === '수강 중' || r.status === '예정') L.push({ label: '반 이동', sub: '옛 수강을 닫고 다른 반으로 이어 감', d: 'M5 12h14M12 5l7 7-7 7', sep: false, ink: '⟦값:회색-9|글자⟧', pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ mm: null }); this.openConfirm(this.enrSrvMoveDecl(r), '반 이동'); } }); return L; },
+    enrPatch(o, r, patch, msg) { return this.enrSrvPatch(r, patch, msg); }, enrBtns(o, r) { return this.enrSrvBtns(r, o.call(this, r)); }, enrAddDecl() { return this.enrSrvAddDecl(); }, plBulk() { return []; },
+    renderVals(o) { return this.srvEmpty(o.call(this)); } }); }
   plExtra(r) { return { pv: { t: '이 등록이 일으키는 것', lines: this.enrImpact(r).map((x) => ({ t: x.k + ' · ' + x.v, s: x.sub })), note: '저장 전에 바뀌는 것을 미리 보여 줍니다' }, btns: this.enrBtns(r) }; }   // 공용 plBlocks 훅(기본 정보는 공용이 만듦)
   enrFlush() {
     const X = this.state.lx || {}; if (!Object.keys(X.ed || {}).length && !(X.dup || []).length && !(X.add || []).length && !Object.keys(X.del || {}).length) return;
