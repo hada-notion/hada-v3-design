@@ -29,7 +29,7 @@
       out.push(this.scLine(cls + ' 학습계획 ' + (this.calCol('planstd', r, '주차') || ''), d0, r.nid, cls, this.calCol('planstd', r, '강사'))); }); return out; }
   /* 수료 — 보낼 차례(확인 대기): 날짜 = 수료일 */
   calSrc_발송수료() { const out = [];
-    this.scRows('certstd').forEach((r) => { if (r.status !== '확인 대기') return; const d0 = this.scPd(this.calCol('certstd', r, '수료일')); if (!d0) return; const cls = this.calCol('certstd', r, '클래스') || '';
+    this.scRows('certstd').forEach((r) => { if (r.status !== '발송 전') return; const d0 = this.scPd(this.calCol('certstd', r, '수료일')); if (!d0) return; const cls = this.calCol('certstd', r, '클래스') || '';
       out.push(this.scLine((r.name || '학생') + ' 수료보고서', d0, r.nid, cls, this.calCol('certstd', r, '작성자'))); }); return out; }
   /* 보낸 기록 — 발송 기록 저장(hada-v3-sent): 실패는 제목에 표시 · 시각 있으면 그 시각(한 시간) */
   calSrc_발송기록() { let L = []; try { L = JSON.parse(localStorage.getItem('hada-v3-sent') || '[]') || []; } catch (e) { L = []; } const out = [];
