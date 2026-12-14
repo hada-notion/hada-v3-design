@@ -7045,7 +7045,7 @@ class Component extends DCLogic {
   winLine(t, tone, s) { const D = { make: '#2E9E57', ref: '#8DABE8', bad: '#D8483A', warn: '#8A4A0B' }; const o = { t, dot: D[tone] || D.ref }; if (s) o.s = s; return o; }
   // 명세 값 + 그때 값을 합쳐 창을 엶: kind = 'consult' | 'enroll' | 'makeup' | 'sendCheck'. 명세에 그 칸이 없으면 그때 값만 씀.
   winOpen(kind, ctx) {
-    const K = { consult: 'consultWin', enroll: 'enrollWin', makeup: 'makeupWin', sendCheck: 'sendCheckWin', recall: 'recallWin', close: 'closeWin', hold: 'holdWin', pause: 'pauseWin', move: 'moveWin', end: 'endWin', back: 'backWin' }[kind]; if (!K) return;
+    const K = { consult: 'consultWin', enroll: 'enrollWin', makeup: 'makeupWin', sendCheck: 'sendCheckWin', close: 'closeWin', hold: 'holdWin', pause: 'pauseWin', move: 'moveWin', end: 'endWin', back: 'backWin' }[kind]; if (!K) return;
     const o = Object.assign({}, (this.SPEC && this.SPEC()[K]) || {}, ctx || {});
     const M = 'win' + kind.charAt(0).toUpperCase() + kind.slice(1), d = this[M](o);
     if (typeof this.openConfirm === 'function') this.openConfirm(d, d && d.title ? undefined : o.title);
@@ -7063,14 +7063,6 @@ class Component extends DCLogic {
         lines: [this.winLine(o.nm + ' 학생에 ' + kd + ' 예정 한 건이 생깁니다', 'make', String(at).replace('T', ' ').replace(/-/g, '.') + (how ? ' · ' + how : '') + (by ? ' · ' + by : '')), this.winLine('학생 상태는 그대로(상담 단계만 ' + kd + '으로)', 'ref')].concat(open ? [this.winLine('이미 잡힌 ' + (pend.step === '수강 예정' ? '오리엔테이션' : pend.step) + ' 예정(' + this.winMD(pend.at) + ')이 있습니다 — 기록 전', 'warn')] : []),
         warn: open ? '이미 잡힌 상담이 있습니다 — 그래도 새로 잡을 수 있습니다' : '', resultT: o.nm + ' · ' + kd + ' 잡았습니다',
         ok: () => { const z = o.ok ? o.ok(at, { kd, how, at, by, md }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
-  }
-  // 다시 연락(W-다시연락 · 창폭-작은) — 학생 · 다시 연락일 · 담당 · 메모. 서버 칸 students.recontact_on(날짜) 그대로 저장. o = { nm, can, day0('YYYY-MM-DD' 처음 값), staff?(담당 후보), by0?, save({ day, by, md }) => void|{ ok, fail } }
-  winRecall(o) {
-    return (v) => { const day = v.day === undefined ? o.day0 || '' : v.day, by = v.by === undefined ? o.by0 || '' : v.by, md = v.md === undefined ? '' : v.md;
-      return { title: '다시 연락 · ' + o.nm, w: 440, okT: '저장', okOff: o.can === false ? '다시 연락일은 원장 · 실장만 정합니다' : !day ? '다시 연락할 날을 정해 주세요' : '',
-        fields: [{ id: 'day', label: '다시 연락일', kind: 'date', v: day }, o.staff ? { id: 'by', label: '담당', kind: 'sel', v: by, opts: [{ v: '', t: '정하지 않음' }].concat(o.staff.map((x) => ({ v: x, t: x }))) } : { id: 'by', label: '담당', kind: 'text', v: by }, { id: 'md', label: '메모(선택)', kind: 'long', v: md }],
-        lnT: '이 일이 일으키는 것', lines: [this.winLine(o.nm + ' 학생의 다시 연락일이 ' + String(day || '날짜 없음').replace(/-/g, '.') + '로 정해집니다', 'make', '서버 칸 recontact_on'), this.winLine('학생 상태는 그대로(신규문의 유지)', 'ref')], resultT: o.nm + ' · 다시 연락일을 저장했습니다',
-        ok: () => { const z = o.save ? o.save({ day, by, md }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
   }
   // 문의 종료(W-문의종료 · 창폭-작은) — 학생 · 사유 · 메모. 서버 칸 students.inquiry_closed_on(오늘) · inquiry_closed_reason(사유 글). o = { nm, today, can, why0?, whys?(기본 비용·시간·거리·다른 학원·기타), save({ why, md, on }) => void|{ ok, fail } }
   winClose(o) {
@@ -8021,7 +8013,7 @@ class Component extends DCLogic {
 
 
   // ── 학생별 제출(과제) · 점수(테스트) 저장 — 학생 보조창 수업 탭 · 성적 탭이 읽음(총괄 261211) ──
-  //   hada-v3-task-sub  = [{ tid(과제 줄 열쇠), stu(학생 이름), day('YYYY-MM-DD' 제출일), st('제출' | '지각' | '미제출') }]  — 줄이 없으면 아직 입력 전(미제출로 보이지 않음)
+  //   hada-v3-task-sub  = [{ tid(과제 줄 열쇠), stu(학생 이름), day('YYYY-MM-DD' 제출일), st('제출' | '일부 제출' | '미제출') }]  — 줄이 없으면 미제출로 봄(서버 판 83: 과제를 만들면 출석마다 미제출 줄이 저절로 생김)
   //   hada-v3-exam-score = [{ eid(테스트 줄 열쇠), stu, score(0~100 숫자 · 결시면 null), res('통과' | '재시험' | '결시') }]
   //   명단 = 그 클래스에 지금 수강 중인 학생(등록 × 적용일). 입력 = 과제 · 테스트 보조창 '학생별' 탭.
   //   저장 길 = 엔진 보조 저장(grid-lib stoSubRead · stoSubSave · stoSubPut, C-P46 261214) — 화면 줄 저장과 따로라 코어 알림 훅이 이 꾸러미를 줄로 덮지 않음. 되돌리기 꾸러미 __sb.
