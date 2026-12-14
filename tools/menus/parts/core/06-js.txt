@@ -251,12 +251,13 @@
     if (mid) L.scrollTop = Math.max(0, top - (H - h) / 2); else if (top < L.scrollTop) L.scrollTop = top; else if (top + h > L.scrollTop + H) L.scrollTop = top + h - H;
   }
   // 필터 값 종류: 글자 · 숫자 · 날짜 · 선택값 (학생 칸에는 숫자 칸이 없음)
-  fType(a) { if (this.isNum(a)) return 'num'; const c = this.COLS().find((x) => x.name === a); return (c && c.type) || 'text'; }
+  fType(a) { if (this.isNum(a)) return 'num'; const c = this.COLS().find((x) => x.name === a); return (c && c.type) || 'text'; }   /* 연산 · 값 칸 · 이름표는 filter-lib(fltKind · fltTy) */
   fOps(t) { return this.PROP_OPS()[t]; }   /* 연산 목록 = 속성 모듈(prop-lib) */
   defRule(a) { const t = this.fType(a), o0 = (this.fOps(t) || this.fOps('text'))[0]; return (t === 'sel' || t === 'msel') ? [a, o0, []] : [a, o0, '']; }
   fHit(r, rule) {
     const a = rule[0], t = this.fType(a), ops = this.fOps(t) || this.fOps('text'), op = ops.includes(rule[1]) ? rule[1] : ops[0], v = rule[2], v2 = rule[3];
     const ymd = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), D = (q) => String(q || '').replace(/[./]/g, '-').replace(/\s.*$/, '');
+    if (t === 'num' && op === '비어 있음') return String(this.attrText(r, a)).trim() === '';
     if (t === 'num') { const x = this.propNum(this.attrText(r, a)), N = (q) => (q === '' || q == null || isNaN(Number(q)) ? null : Number(q)), n1 = N(v), n2 = N(v2);
       if (op === '사이') { const lo = n1 == null ? -Infinity : (n2 == null ? n1 : Math.min(n1, n2)), hi = n2 == null ? Infinity : (n1 == null ? n2 : Math.max(n1, n2)); return x >= lo && x <= hi; }
       if (n1 == null) return true; return op === '이상' ? x >= n1 : (op === '이하' ? x <= n1 : x === n1); }
@@ -498,22 +499,22 @@
       v.fOvY = S.fm ? 'visible' : 'auto';   /* 칸·값 고르기 목록이 열린 동안은 팝업이 목록을 안 자름(바깥 스크롤 칸이 목록 아래를 잘라 값이 안 보이던 것) */
       v.fRules = fl.rules.map((r, i) => {
         const t = this.fType(r[0]), ops = this.fOps(t), op = ops.includes(r[1]) ? r[1] : ops[0], vals = Array.isArray(r[2]) ? r[2] : (r[2] ? [r[2]] : []), fm = S.fm || '';
-        const mA = fm === 'a' + i, mO = fm === 'o' + i, mV = fm === 'v' + i, two = (t === 'num' && op === '사이') || (t === 'date' && op === '기간');
+        const mA = fm === 'a' + i, mO = fm === 'o' + i, mV = fm === 'v' + i, two = this.fltTwo(t, op), kd = this.fltKind(t, op), AF = this.fltCols(AT);
         const tg = (kk) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ fm: fm === kk + i ? null : kk + i }); };
         const inp = (j) => (e) => { const val = (e && e.target && e.target.value) || ''; this._fIn = true; setF((n) => { n.rules[i][1] = op; n.rules[i][j] = val; }); this._fIn = false; };
         const O = (label, on, pick, extra) => Object.assign({ label, on, bg: on ? '#F4F6FC' : 'transparent', ink: on ? v.accent : '#1F1E1B', wt: on ? 700 : 400, pick }, extra || {});
-        const TY = { text: '글자', num: '숫자', date: '날짜', sel: '선택' };
+        const TY = this.fltTy();
         return { a: r[0], op, zi: (mA || mO || mV) ? 3 : 1, mA, mO, mV, tA: tg('a'), tO: tg('o'), tV: tg('v'),
-          aOpts: AT.map((x) => O(x, x === r[0], () => setF((n) => { n.rules[i] = this.defRule(x); }, { fm: null }), { ty: TY[this.fType(x)] })),
-          oOpts: ops.map((o) => O(o, o === op, () => setF((n) => { n.rules[i][1] = o; if (t === 'sel') n.rules[i][2] = vals; }, { fm: null }))),
-          vOpts: (VLM[r[0]] || []).map((x) => { const on = vals.includes(x), cc = this.COLS()[AT.indexOf(r[0])] || {}, rr = cc.chip ? ((this._flat || []).find((y) => this.attrText(y, r[0]) === x) || (cc.key ? { [cc.key]: x } : null)) : null, gg = rr ? cc.chip(rr, x) : null; /* 값 목록도 칸 칩 색(과목 = 카드 표지 색, 261209-12) */ return O(x, on, (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (Date.now() - (this._omAt || 0) < 600) return; setF((n) => { const L = vals.slice(), kk = L.indexOf(x); if (kk >= 0) L.splice(kk, 1); else L.push(x); n.rules[i][1] = op; n.rules[i][2] = L; }); }, { line: on ? v.accent : '#9A978F', fill: on ? v.accent : '#FFFFFF', mk: on ? 'M5 12l5 5 9-10' : '', gbg: gg ? gg[0] : 'transparent', gink: gg ? gg[1] : 'inherit', gpad: gg ? '1px 6px' : '0', mOn: !!gg && !!this.asOmOpen, more: (e) => { this._omAt = Date.now(); if (this.asOmOpen) this.asOmOpen(r[0], x, this.optCur(r[0], x) || gg, e); } }); }),   /* 거르기 값 목록도 항목마다 ⋯ 색 메뉴(대표 261212 "어떤 옵션이든 즉시 색 편집") */
-          isSel: t === 'sel', isTxt: t === 'text' && op !== '비어 있음', isNum: t === 'num', isDate: t === 'date', isNone: t === 'text' && op === '비어 있음', two,
+          aOpts: AF.map((x) => O(x, x === r[0], () => setF((n) => { n.rules[i] = this.defRule(x); }, { fm: null }), { ty: TY[this.fType(x)] })),
+          oOpts: ops.map((o) => O(o, o === op, () => setF((n) => { n.rules[i][1] = o; if (t === 'sel' || t === 'msel') n.rules[i][2] = vals; }, { fm: null }))),
+          vOpts: this.fltVals(t, VLM[r[0]]).map((x) => { const on = vals.includes(x), cc = this.COLS()[AT.indexOf(r[0])] || {}, rr = cc.chip ? ((this._flat || []).find((y) => this.attrText(y, r[0]) === x) || (cc.key ? { [cc.key]: x } : null)) : null, gg = rr ? cc.chip(rr, x) : null; /* 값 목록도 칸 칩 색(과목 = 카드 표지 색, 261209-12) */ return O(x, on, (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (Date.now() - (this._omAt || 0) < 600) return; setF((n) => { const L = vals.slice(), kk = L.indexOf(x); if (kk >= 0) L.splice(kk, 1); else L.push(x); n.rules[i][1] = op; n.rules[i][2] = L; }); }, { line: on ? v.accent : '#9A978F', fill: on ? v.accent : '#FFFFFF', mk: on ? 'M5 12l5 5 9-10' : '', gbg: gg ? gg[0] : 'transparent', gink: gg ? gg[1] : 'inherit', gpad: gg ? '1px 6px' : '0', mOn: !!gg && !!this.asOmOpen, more: (e) => { this._omAt = Date.now(); if (this.asOmOpen) this.asOmOpen(r[0], x, this.optCur(r[0], x) || gg, e); } }); }),   /* 거르기 값 목록도 항목마다 ⋯ 색 메뉴(대표 261212 "어떤 옵션이든 즉시 색 편집") */
+          isSel: kd === 'sel', isTxt: kd === 'txt', isNum: kd === 'num', isDate: kd === 'date', isTime: kd === 'time', isNone: kd === 'none', two,
           vLab: vals.length ? vals.join(', ') : '값 고르기', vInk: vals.length ? '#1F1E1B' : '#9A978F',
-          v1: t === 'sel' || r[2] == null ? '' : String(r[2]), v2: r[3] == null ? '' : String(r[3]), in1: inp(2), in2: inp(3),
-          ph1: t === 'num' ? (two ? '최소' : '숫자') : (t === 'date' ? (two ? '시작 날짜' : '날짜') : '값 입력'), nw: two ? 92 : 196, dw: two ? 118 : 196,
+          v1: t === 'sel' || t === 'msel' || r[2] == null ? '' : String(r[2]), v2: r[3] == null ? '' : String(r[3]), in1: inp(2), in2: inp(3),
+          ph1: t === 'num' ? (two ? '최소' : '숫자') : (t === 'time' ? (two ? '시작 시각' : '시각') : (t === 'date' || t === 'range' ? (two ? '시작 날짜' : '날짜') : '값 입력')), nw: two ? 92 : 196, dw: two ? 118 : 196,
           del: () => setF((n) => { n.rules.splice(i, 1); }, { fm: null }) };
       });
-      v.fEmpty = fl.rules.length === 0; v.fFootD = v.fEmpty ? 'none' : 'flex'; { const TYn = { text: '글자', num: '숫자', date: '날짜', sel: '선택' }; v.fPick = AT.map((x) => ({ label: x, ty: TYn[this.fType(x)] || '', pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const sel = this.fType(x) === 'sel'; setF((n) => { n.rules.push(this.defRule(x)); }, sel ? { fm: 'v0' } : null); } })); }   /* 빈 필터 = 바로 칸 고르기, 고르면 값 목록까지 열림(노션 · 사용성 시험 261209-5) */ v.addF = () => setF((n) => { n.rules.push(this.defRule(AT[0])); }); v.clrF = () => setF((n) => { n.rules = []; });
+      v.fEmpty = fl.rules.length === 0; v.fFootD = v.fEmpty ? 'none' : 'flex'; { const TYn = this.fltTy(); v.fPick = this.fltCols(AT).map((x) => ({ label: x, ty: TYn[this.fType(x)] || '', pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const sel = ['sel', 'msel'].includes(this.fType(x)); setF((n) => { n.rules.push(this.defRule(x)); }, sel ? { fm: 'v0' } : null); } })); }   /* 빈 필터 = 바로 칸 고르기, 고르면 값 목록까지 열림(노션 · 사용성 시험 261209-5) */ v.addF = () => setF((n) => { n.rules.push(this.defRule(this.fltCols(AT)[0] || AT[0])); }); v.clrF = () => setF((n) => { n.rules = []; });
       v.sRows = so.map((x, i) => ({ n: i + 1, a: x[0], dir: x[1] === 'asc' ? '오름차순' : '내림차순', cyc: () => setS((n) => { n[i][0] = AT[(AT.indexOf(n[i][0]) + 1) % AT.length]; }), flip: () => setS((n) => { n[i][1] = n[i][1] === 'asc' ? 'desc' : 'asc'; }), del: () => setS((n) => { n.splice(i, 1); }) }));
       v.sEmpty = so.length === 0; v.sFootD = v.sEmpty ? 'none' : 'flex'; v.sPick = [this.SPEC().tn].concat(AT).map((x) => ({ label: x, ty: '', pick: () => setS((n) => { n.push([x, 'asc']); }) }));   /* 빈 정렬 = 바로 칸 고르기(261209-5) */ v.sEmptyT = (CF.ord || []).length ? '끌어서 바꾼 순서입니다. 카드·줄을 끌어 순서를 바꿉니다.' : '기본 순서입니다. 정렬이 없을 때 카드·줄을 끌어 순서를 바꿉니다.'; v.addS = () => setS((n) => { const nx = [this.SPEC().tn].concat(AT).find((a) => !n.some((x) => x[0] === a)); if (nx) n.push([nx, 'asc']); }); v.clrS = () => setS((n) => { n.length = 0; });
       const ord = CF.ordE, onE = CF.onE;
