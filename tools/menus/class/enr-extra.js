@@ -200,7 +200,7 @@
   plPerm() { return undefined; }
   srcDataSrv() {
     const EC = {}, R = this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]), k0 = 'srv:' + x.row; EC[k0] = C;
-      return { k0, name: T('학생'), status: T('상태'), x: { slots: [] }, f: { '클래스': T('클래스'), '수강 시작일': this.srvYmd(T('시작')) || T('시작'), '수강 종료일': '', '수강 시간': T('시간'), '수강 종료 사유': T('퇴원사유') } }; });
+      return { k0, name: T('학생'), status: T('상태'), x: { slots: [] }, f: { '클래스': T('클래스'), '수강 시작일': this.srvYmd(T('시작')) || T('시작'), '수강 종료일': '', '수강 시간': T('시간'), '수강 종료 사유': T('퇴원사유'), '수강 등록일시': T('등록일시') } }; });
     this._srvEC = EC; return R;
   }
   // 학생 · 클래스 고르는 목록(등록 · 반 이동): 서버 보기 '학생목록' · '클래스목록'의 줄 row = id
