@@ -55,7 +55,7 @@ const c05 = card("05", "쓰는 곳", "손글이 같은 일을 하는 곳(옮기�
   "명세 예: <code>rows: () =&gt; this.stoRows(), store: { key: 'hada-v3-files', undoKey: '__mt', seed: () =&gt; this.mtSeed() }, status: { byDate: { from: 'date', to: 'end', single: true, before: '다가오는', during: '다가오는', after: '지난' } }, cols: [ { name: 'D-day', derive: (r, T) =&gt; T.days(T.today, T.date(r.date)) } ]</code>",
   tbl(["메뉴", "지금", "옮길 때"], [
     ["운영 › 자료", "files-extra mtL · mtSave · mtUndoIn · mtFlush · noticeHook", "store.key hada-v3-files · undoKey __mt · seed mtSeed — 줄 모양 손글 mtRow는 저장 줄 모양을 맞춘 뒤"],
-    ["수업 › 과제 · 테스트", "sub-store sbRead · sbSave · sbPut", "store(꾸러미 __sb) — 저장 줄이 (과제 × 학생) 한 줄이라 표 줄과 모양이 다름: 보조창 안 목록이라 이 장은 읽기 부분만"],
+    ["수업 › 과제 · 테스트", "sub-store sbRead · sbSave · sbPut", "옮김(261214): 엔진 보조 저장 stoSubRead · stoSubSave · stoSubPut(꾸러미 __sb) — (과제 × 학생) 줄이라 화면 줄 저장과 따로, 알림은 bare라 코어 훅이 화면 줄로 덮지 않음 · 같은 열쇠에 stoSave 막음"],
     ["운영 › 일정", "schData(status = 날짜 비교)", "status.byDate { from: 'date', to: 'end', single: true } — 시험 결과 같음(drafts 캡처)"],
     ["클래스 › 시간표 · 직원 › 근무", "ttStatus · shSt", "status.byDate { from: '적용 시작', to: '적용 끝', before: '예정', during: '적용 중', after: '완료' }"],
     ["홈 › 관 홈", "s.cols.map(get)", "cols[].derive (같은 맥락 함수)"],
