@@ -3,10 +3,10 @@
 const L = require("./parts-lib2.cjs");
 const { INK, G, BD, LBD, LN, BG, SEL, PH, A, ic, card, ul, st, note, well, tbl, page } = L;
 const path = require("path");
-const src = L.fs.readFileSync(path.join(__dirname, "../../project/Screens.dc.html"), "utf8");
+const src = L.fs.readFileSync(path.join(__dirname, "../../tools/menus/parts/core/04-js.txt"), "utf8");   // 팔레트 원본 = 앱 엔진 OPTPAL0(서버 고정 10색 · 청록 뺌, 칸 6개 = 키 · 이름 · 바탕 · 글자 · 짧은 이름 · 점)
 const grab = (name) => { const m = new RegExp(name + "\\(\\) \\{ return (\\[\\[[\\s\\S]*?\\]\\]); \\}").exec(src); if (!m) throw new Error(name + " 못 찾음"); return eval(m[1]); };
 const PAL = grab("OPTPAL0"), CH = require("./lib-bridge.cjs").chPAL();   // PAL 칸 = [키, 이름, 바탕, 글자, 짧은 이름] · CH 칸 = [이름, 막대 색]
-const DOT = { green: "⟦값:초록-5|글자⟧", orange: "#C9721A", red: "⟦값:빨강-5|글자⟧" };   // 점 색(체크가 지금 쓰는 세 값 · 나머지는 코드 단계에서 확정)
+const DOT = Object.fromEntries(PAL.filter((p) => p[5]).map((p) => [p[0], p[5]]));   // 점 색 = 팔레트 한 줄의 여섯째 칸(앱 OPTPAL0 — 10색 모두)
 const shadow = "0 8px 28px rgba(31,30,27,.16),0 0 0 1px #E3E1DC";
 
 // 옵션 칩 M(24) · S(20) — 표 칸 · 보조창 값 · 목록 창 줄 = M, 카드 · 목록 · 피드 · 이름 옆 종류 · 범례 = S
@@ -16,7 +16,7 @@ const P = (k) => PAL.find((x) => x[0] === k);
 const mono = (t) => `<span style="font-family:ui-monospace,Consolas,monospace;font-size:11px;color:${G}">${t}</span>`;
 
 // 01 팔레트
-const swatch = (p) => `<div style="display:flex;align-items:center;gap:10px;height:32px"><span style="width:18px;height:18px;border-radius:5px;background:${p[2]};box-shadow:inset 0 0 0 1px rgba(31,30,27,.1);flex:none"></span><span style="width:64px;font-size:13px;color:${INK}">${p[4]}</span>${chip(p[4], p)}<span style="flex:1"></span>${mono(p[2] + " / " + p[3])}${DOT[p[0]] ? `<span style="display:inline-flex;align-items:center;gap:4px">${`<span style="width:8px;height:8px;border-radius:50%;background:${DOT[p[0]]}"></span>`}${mono(DOT[p[0]])}</span>` : ""}</div>`;
+const swatch = (p) => `<div style="display:flex;align-items:center;gap:10px;height:32px"><span style="width:18px;height:18px;border-radius:5px;background:${p[2]};box-shadow:inset 0 0 0 1px rgba(31,30,27,.1);flex:none"></span><span style="width:64px;font-size:13px;color:${INK}">${p[4]}</span>${chip(p[4], p)}<span style="flex:1"></span>${mono(p[2] + " / " + p[3])}${DOT[p[0]] ? `<span style="display:inline-flex;align-items:center;gap:4px">${`<span style="width:8px;height:8px;border-radius:⟦값:모서리-2⟧px;background:${DOT[p[0]]}"></span>`}${mono(DOT[p[0]])}</span>` : ""}</div>`;
 const c01 = card("01", "옵션 색 팔레트 — 이름 하나에 색 한 벌", "표 칸 · 보조창 값 · 목록 창 · 필터 · 기록 피드 · 캘린더 범례 · 체크 상태. 값 원본은 코드 `OPTPAL()`(이 시트가 읽어 옴).",
   "칸 = [키, 이름, 바탕, 글자, 짧은 이름]. 명세는 hex 대신 짧은 이름('주황')으로 적고 `optClr(이름)`이 쌍을 줌. 칩이 색을 얻는 순서: ① 데이터가 정한 색(hada-v3-opt) ② ⋯ 에서 고른 색(hada-v3-optc) ③ 칸 명세 ④ 기본(회색). 점(체크 상태 · 범례)은 이름별 넷째 값 — 지금은 초록 · 주황 · 빨강만 값이 있고 나머지는 코드 단계에서 정함. 청록은 11번째(끝에 추가, 차트 저장 번호 0~9 순서는 그대로).",
   well(`<div style="display:flex;flex-direction:column;gap:2px;width:520px">${PAL.map(swatch).join("")}</div>`));
@@ -57,15 +57,15 @@ const c06 = card("06", "칩 색 ↔ 차트 막대 색 — 같은 이름의 짝",
 
 // 07 쓰는 곳 · 대기
 const c07 = card("07", "쓰는 곳 · 아직 코드에 안 들어간 것", "이 시트는 설계(부품-C-P40-설계-261211)의 값을 코드 OPTPAL · chPAL과 맞춘 것.",
-  "칩 M/S · 청록 11색은 코드에 있음(9725b01b). 아직 코드에 없음: 점(넷째 값) · 목록 창 한 벌 · 메타 줄 한 단계 · 명세 hex → 이름 · 색 창 껍데기 통일 — 코드 단계는 공용 표 구역 직렬 순서로.",
-  tbl(["부품", "코드 지금", "상태"], [["옵션 칩 M · S", "있음(9725b01b)", "시트 = 코드"], ["팔레트 11색", "있음(OPTPAL)", "시트가 코드를 읽음"], ["옵션 색 창", "폭 200 · z 1200", "껍데기 · z 통일 대기"], ["옵션 목록 창", "세 벌(320 · 280 · 240)", "한 벌 대기"], ["메타 줄", "회색 4가지", "한 단계 대기"], ["점(넷째 값)", "없음", "체크 세 값만 확정"]], [180, 220, 240]), true);
+  "칩 M/S · 팔레트 10색(서버 고정 · 청록 뺌) · 점 색 10개(팔레트 여섯째 칸)는 코드에 있음. 아직 코드에 없음: 목록 창 한 벌 · 메타 줄 한 단계 · 명세 hex → 이름 · 색 창 껍데기 통일 — 코드 단계는 공용 표 구역 직렬 순서로.",
+  tbl(["부품", "코드 지금", "상태"], [["옵션 칩 M · S", "있음(9725b01b)", "시트 = 코드"], ["팔레트 10색", "있음(OPTPAL)", "시트가 코드를 읽음"], ["옵션 색 창", "폭 200 · z 1200", "껍데기 · z 통일 대기"], ["옵션 목록 창", "세 벌(320 · 280 · 240)", "한 벌 대기"], ["메타 줄", "회색 4가지", "한 단계 대기"], ["점(넷째 값)", "없음", "체크 세 값만 확정"]], [180, 220, 240]), true);
 
 // ---------- 08 · 09 쓰는 곳 · 입력 값 규격 (sheet-tail.cjs) ----------
 const T = require("./sheet-tail.cjs");
 const tl = T.tail({ id: "C-P40", no: ["08", "09"], title: "옵션 칩 · 팔레트 · 색 창 · 메타 줄",
   sources: ["tools/menus/parts/opt-lib.js — optChipCss(sz) (칩 모양 M · S)", "tools/menus/parts/val-lib.js — valChip · valOpt · valDot · valTag (칩 · 상태 점 · 꼬리표)", "tools/menus/parts/core/04-js.txt — OPTPAL0 · OPTPAL(옵션 색 팔레트) · optChip(색을 얻는 한 길)", "tools/menus/parts/core/05-js.txt — optClr(이름 → [바탕, 글자]) · optBy", "tools/menus/parts/chartfeed-lib.js — chPAL(차트 막대 색 짝)", "tools/menus/parts/aside-lib.js · core/02-markup.txt — 하단 메타 ah.mt1 · ah.mt2 (meta(r))"],
   check: ["menus/parts/opt-lib.js", "menus/parts/val-lib.js", "menus/parts/chartfeed-lib.js", "menus/parts/aside-lib.js", "menus/parts/core/04-js.txt", "menus/parts/core/05-js.txt", "menus/parts/core/02-markup.txt"].map((f) => ({ file: "tools/" + f })),
-  note: "그림의 색 · 크기는 optChipCss가 정함(시트가 lib-bridge로 그 함수를 그대로 부름). 팔레트 값 원본 = 엔진 OPTPAL0(서버 고정 10색 + 청록) — 시트는 project/Screens.dc.html에서 읽어 옴. 점 색(6번째 칸)은 이제 코드에 모든 색이 있음(시트 카드 01 · 07 '점은 세 색만 확정'과 다름 — 특이점).",
+  note: "그림의 색 · 크기는 optChipCss가 정함(시트가 lib-bridge로 그 함수를 그대로 부름). 팔레트 값 원본 = 엔진 OPTPAL0(서버 고정 10색 · 청록 뺌) — 시트는 tools/menus/parts/core/04-js.txt에서 읽어 옴. 점 색(6번째 칸)은 이제 코드에 모든 색이 있음(시트 카드 01 · 07 '점은 세 색만 확정'과 다름 — 특이점).",
   vals: [
     ["sz", "글", "\"M\" | \"S\"", "optChipCss(sz) — M(기본) 높이 24 · 좌우 8 · 모서리 6 · 12px/600 · S 높이 20 · 좌우 6 · 모서리 5 · 11px/600. 템플릿은 chipM · chipS(optMVals가 넣음)를 style 앞에 붙임"],
     ["OPTPAL0 줄", "목록", "[\"orange\", \"주황색\", 바탕, 글자, \"주황\", 점]", "팔레트 한 줄 6칸 = [저장 키, 색 창 이름, 바탕, 글자, 명세 짧은 이름, 점 색]. 명세는 hex가 아니라 짧은 이름으로 적고 optClr(이름)이 [바탕, 글자]를 줌"],
