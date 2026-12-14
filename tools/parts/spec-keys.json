@@ -90,6 +90,7 @@
   "t"
  ],
  "aside": [
+  "av",
   "blocks",
   "doc",
   "em",
@@ -103,7 +104,9 @@
   "noPage",
   "owner",
   "page",
+  "pages",
   "rel",
+  "tabN",
   "tabT",
   "tabs",
   "vals"
