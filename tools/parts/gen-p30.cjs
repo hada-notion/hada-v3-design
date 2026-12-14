@@ -119,12 +119,18 @@ const srcBtn = (name) => `<span style="height:32px;box-sizing:border-box;padding
 const head = (gi, tab, w) => { const g = GROUPS[gi]; const owner = g.who === "원장"; return `<div style="width:${w}px;box-sizing:border-box;padding:28px 28px 0;display:flex;flex-direction:column;gap:20px;border:1px solid ${LBD};border-bottom:1px solid ${LBD};border-radius:10px 10px 0 0;background:#FFFFFF"><div style="display:flex;align-items:center;gap:12px"><span style="width:40px;height:40px;flex:none;border-radius:10px;background:${INFOB};color:${INFO};display:flex;align-items:center;justify-content:center">${ic("sub" + gi, 22, "currentColor", 1.8)}</span><span style="font-size:28px;line-height:1.3;font-weight:700">${g.name}</span>${who(owner)}</div><div style="display:flex;align-items:flex-end;gap:8px"><div style="display:flex;gap:2px;flex:1;min-width:0;overflow:hidden">${g.docs.map((d, i) => tabEl(d, i === tab)).join("")}</div><div style="padding-bottom:6px;flex:none">${g.docs[tab].file ? srcBtn(g.docs[tab].file) : ""}</div></div></div>`; };
 const gi = GROUPS.findIndex((g) => g.name === "관리자");
 const gTable = tbl(["갈래", "매뉴얼", "파일", "보는 사람"], GROUPS.flatMap((g) => g.docs.map((d) => [g.name, d.name, d.file || "-", g.who])), [130, 160, 110, 100]);
-const c03 = card("03", "큰 메뉴 \"매뉴얼\"과 하위 4개 — 원장만 꼬리표", "사이드 메뉴 맨 아래 8번째 큰 메뉴(? 모양 원). 누르면 하위 4개: 처음 쓰기 · 매일 하는 일 · 학부모 안내 · 관리자. 앱 원본 = p21-menu.json · Manual.dc.html.",
-  "하위 메뉴 하나 = 갈래 하나. 갈래 안의 매뉴얼은 머리의 탭으로 고름(탭 = docs/manual/README.md 표의 줄). 갈래 이름 옆 꼬리표로 누가 보는지 알림: \"원장 · 강사\" / \"원장만\"(둘 다 같은 회색 꼬리표 한 모양 — 안 여백 2 10 · 둥글기 12 · #EFEEEB · 13px ⟦값:회색-8⟧, 주황 없음, 대표 261208 결정. 관리자 갈래 — 강사에게는 갈래째 숨김). 내용이 없는 매뉴얼은 탭에 \"준비 중\".",
-  `<div style="display:flex;gap:24px;align-items:flex-start;margin-top:4px">${st("메뉴 — 관리자 갈래를 고른 모습", sideMenu(gi), 281)}<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:16px">${st("관리자 갈래 머리 — 꼬리표 · 탭 · 원본 열기", head(gi, GROUPS[gi].docs.length - 1, 760), 760)}${st("처음 쓰기 갈래 머리 — 탭 모두 준비 중이면 원본 단추 없음", head(0, 0, 760), 760)}</div><div style="display:flex;flex-direction:column;gap:6px">${st("목차 표(README.md) — 앱이 읽어 갈래 · 탭을 만듦", gTable)}</div></div>` + ul([
-    "머리 = 갈래 아이콘 칸 40(바탕 ⟦값:파랑-1⟧ · 아이콘 22) · 갈래 이름 28px 700 · 꼬리표 13px 안쪽 2 10 모서리 12. 탭 높이 44 · 고른 탭 아래 선 2px 강조색 + 글 700 / 안 고른 탭 ⟦값:회색-6⟧ 500. 오른쪽 끝 [원본 파일 이름] 단추(높이 32, 파일 아이콘)는 글이 있는 매뉴얼에서만, 누르면 저장소의 원본 마크다운을 새 창으로 엶.",
-    "큰 메뉴 아이콘은 물음표 원, 하위: 처음 쓰기 = 들어가기 화살표 · 매일 하는 일 = 해 · 학부모 안내 = 말풍선 · 관리자 = 방패. 큰 메뉴는 설정 다음 8번째.",
-    "(대표 확정 261208) 관리자 갈래는 강사에게 숨김 — 강사로 들어오면 하위 메뉴·갈래 목록에 관리자가 없고, 주소로 바로 들어와도 매뉴얼 첫 갈래로. 원장에게만 보이고 꼬리표 \"원장만\". (앱 반영은 앱 세션 몫 — 8634cb6 화면은 아직 꼬리표만)",
+// 03 = 앱에서 그대로 뜬 조각(tools/parts/p30/*.html, 대표 261214 "실제 앱 화면으로"): 앱 docs/app/man.html(예시 데이터)을 1440×900으로 열어 그려진 DOM을 계산된 CSS 그대로 뜸(뜨는 법 = tools/parts/p37-save.cjs 켜고 snap.js의 SNAP). 옛 손그림 03(갈래 4개 · 탭 · 원장만 꼬리표)은 부품 보기 '이전' 탭.
+const css30 = new Map();
+const S30 = (n) => {
+  const h = L.fs.readFileSync(path.join(__dirname, "p30", n + ".html"), "utf8");
+  return `<div class="p30" style="display:contents">` + h.replace(/ style="([^"]*)"/g, (m, s2) => { if (!css30.has(s2)) css30.set(s2, "q30-" + css30.size.toString(36)); return ` class="${css30.get(s2)}"`; }) + `</div>`;
+};
+const c03 = card("03", "큰 메뉴 \"매뉴얼\"과 하위 문서 9개 — 묶음 제목 4개", "사이드 메뉴 8번째 큰 메뉴(설정 바로 위, ? 모양). 누르면 하위 메뉴 = 문서 하나씩. 앱 원본 = p21-menu.json · Manual.dc.html.",
+  "하위 메뉴 하나 = 문서 하나(탭 없음). 묶음 제목(처음 쓰기 · 매일 하는 일 · 학부모 안내 · 관리자)은 누르지 않는 작은 회색 글이고 그 아래에 문서가 줄로 섬. 문서를 고르면 글 칸 머리에 문서 이름 · 도움말(?) · 오른쪽 끝 [원본 파일 이름 →]. 관리자 묶음은 방패 아이콘 · 강사로 보면 관리자 묶음이 통째로 빠짐.",
+  `<div style="display:flex;gap:24px;align-items:flex-start;margin-top:4px;flex-wrap:wrap">${st("하위 메뉴 — 원장으로 봄(문서 9개)", S30("man-side"))}${st("하위 메뉴 — 강사로 봄(관리자 묶음 빠짐)", S30("man-side-teacher"))}<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:16px">${st("글 칸 머리 — 로그인 문서를 고른 모습", S30("man-head"))}</div></div>` + ul([
+    "묶음 제목 글: 처음 쓰기 = 로그인 · 관 고르기 / 매일 하는 일 = 출결 · 수업 · 보강 / 학부모 안내 = 알림톡 / 관리자 = 직원 초대 · 설정 · 배포 · 업데이트. 문서 줄 오른쪽 숫자(0)는 그 문서에 열린 알림 수.",
+    "옛 설계의 '원장 · 강사' · '원장만' 꼬리표와 머리 탭은 앱에 없음 — 누가 보는지는 메뉴에 보이고 안 보이는 것으로만 갈림(강사에게는 관리자 묶음이 없음).",
+    "큰 메뉴 아이콘은 물음표 원, 하위: 로그인 = 들어가기 화살표 · 출결 · 수업 · 보강 = 해 · 알림톡 = 말풍선 · 관리자 문서 = 방패.",
   ]), true);
 
 // ── 04 준비 중 빈 상태
@@ -150,7 +156,7 @@ const c05 = card("05", "원본 · 쓰는 곳", "저장소 hada-notion/hada-v3-de
   ], [90, 420, 740])}${tbl(["부품", "쓰는 곳", "비고"], [
     ["글 블록 모양(MDS) · mdBlocks · mdToc · mdHtml · mdIndex", "앱 매뉴얼 화면(Manual.dc.html은 실행 때 글을 읽어 그림) · 로그인 전 배포 매뉴얼 읽기(docs/index.html)", "tools/parts/md-blocks.js 한 파일 — 화면에는 내용을 적지 않음"],
     ["문서 목차(넓은 · 좁은)", "앱 매뉴얼 화면 글 칸", "tools/gen-manual-vals.js manVals() — 글 칸 1060 기준"],
-    ["큰 메뉴 매뉴얼 · 하위 4개", "사이드 메뉴 · 상단 메뉴 편집", "tools/parts/p21-menu.json"],
+    ["큰 메뉴 매뉴얼 · 하위 문서 9개", "사이드 메뉴 · 상단 메뉴 편집", "tools/parts/p21-menu.json"],
     ["준비 중 · 읽는 중 · 못 읽음 카드", "앱 매뉴얼 화면 글 칸", "gen-manual.cjs 본문 stOn 칸"],
     ["목차 표(갈래 · 매뉴얼 · 파일 · 보는 사람)", "docs/manual/README.md — 앱이 실행 때 읽음", "새 매뉴얼은 파일을 두고 표에 한 줄 더함"],
   ], [300, 380, 520])}</div>` + note("예시 글(새 학원 시작하기 · 하다학원 · example.com)은 모양을 보여 주려고 만든 것. 앱의 실제 매뉴얼은 docs/manual/ 의 파일들."), true);
@@ -173,5 +179,8 @@ const tl = T.tail({ id: "C-P30", no: ["06", "07"], title: "rdVals(spec, accent) 
     ["rdT · rdAt", "숫자 · 글", "rdT: 0, rdAt: null", "화면 state: rdT = 글을 새로 읽을 때마다 올라가 다시 그리게 함, rdAt = 지금 고른 목차 절 id"],
     ["file", "글", "\"start.md\"", "rdFetch(file, bases) · rdText(file) 인자. 읽는 중이면 undefined, 못 읽으면 null을 돌려줌"],
   ] });
-L.fs.writeFileSync(process.argv[2], page("C-P30 · 매뉴얼 읽기 블록 · 문서 목차 · 준비 중", "C-P30 · 매뉴얼 읽기 블록 · 문서 목차 · 준비 중", "앱 매뉴얼 메뉴(커밋 8634cb6 · 5225964)의 읽기 화면 조각. 글 모양은 마크다운 부품 한 곳(MDS)에서 오고, 글 칸이 넓으면 목차는 오른쪽에 붙박이, 좁으면 글 위 상자. 내용이 없는 매뉴얼은 \"준비 중\" 카드. 예시 데이터만 사용.", [c01, c02, c03, c04, c05, tl].join("\n"), process.argv[3] || 4000));
+let out30 = page("C-P30 · 매뉴얼 읽기 블록 · 문서 목차 · 준비 중", "C-P30 · 매뉴얼 읽기 블록 · 문서 목차 · 준비 중", "앱 매뉴얼 메뉴(커밋 8634cb6 · 5225964)의 읽기 화면 조각. 글 모양은 마크다운 부품 한 곳(MDS)에서 오고, 글 칸이 넓으면 목차는 오른쪽에 붙박이, 좁으면 글 위 상자. 내용이 없는 매뉴얼은 \"준비 중\" 카드. 예시 데이터만 사용.", [c01, c02, c03, c04, c05, tl].join("\n"), process.argv[3] || 4000);
+const RESET30 = ":where(.p30) :where(button,input,select,textarea){border:0;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;text-transform:inherit;text-indent:inherit;word-spacing:inherit;text-shadow:inherit;white-space:nowrap}";
+out30 = out30.replace("</style>\n</helmet>", RESET30 + "\n" + [...css30].map(([s2, c]) => `.${c}{${s2.replace(/&quot;/g, '"').replace(/&amp;/g, "&")}}`).join("\n") + "\n</style>\n</helmet>");
+L.fs.writeFileSync(process.argv[2], out30);
 console.log("ok");
