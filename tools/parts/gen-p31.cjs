@@ -308,6 +308,7 @@ const S31 = (n) => {
   const h = L.fs.readFileSync(path.join(__dirname, "p31", n + ".html"), "utf8");
   return `<div class="p31" style="display:contents">` + h.replace(/ style="([^"]*)"/g, (m, s2) => { if (!css31.has(s2)) css31.set(s2, "q31-" + css31.size.toString(36)); return ` class="${css31.get(s2)}"`; }) + `</div>`;
 };
+const aside31 = (n) => `<div style="width:379px;box-sizing:border-box;background:#FFFFFF;border:1px solid ${LBD};border-radius:12px;overflow:hidden">${S31("aside-head-" + n)}${S31("aside-" + n)}</div>`;
 const row31 = (...xs) => `<div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">${xs.join("")}</div>`;
 const r01 = card("01", "수강등록 창 — 학생 · 클래스 · 시작일 · 수강 시간", "클래스 > 수강학생 오른쪽 위 [수강등록].",
   "가운데에 뜨는 확인 창. 학생 · 클래스 고르기(앱 기본 선택 칸) + 수강 시작일(기본 오늘) + 수강 시간(클래스 시간표 줄이 둘 이상일 때만, 하나 이상 골라야 함). 아래 '이 일이 일으키는 것'에 정원 · 시간표 · 시작 상태를 미리 보여 주고, 막히면 [등록]이 흐려지고 이유가 아래 한 줄로 나옴.",
@@ -324,10 +325,10 @@ const r01 = card("01", "수강등록 창 — 학생 · 클래스 · 시작일 ·
 const r02 = card("02", "저장된 등록 — 오른쪽 보조창 · 상태 꼬리표", "클래스 > 수강학생 줄을 누를 때.",
   "머리에 학생 이름 + 상태 꼬리표(수강 중 · 예정 · 수강 종료) · 한 줄 요약. 기본 정보 칸(클래스 · 수강 시작일 · 수강 종료일 · 수강 시간 · 수강 종료 사유)은 그 자리에서 고침. 아래 '이 등록이 일으키는 것'과 [수강 종료] · [수강 시작] 단추.",
   well([
-    st("수강 중", S31("aside-on")),
-    st("예정 — 수강 시작일이 앞날", S31("aside-plan")),
-    st("대기 — 수강 시작일 비움(정원이 찼을 때 · 시작 단추가 보임)", S31("aside-wait")),
-    st("수강 종료 — 수강 종료일이 지남", S31("aside-end")),
+    st("수강 중", aside31("on")),
+    st("예정 — 수강 시작일이 앞날", aside31("plan")),
+    st("대기 — 수강 시작일 비움(정원이 찼을 때 · 시작 단추가 보임)", aside31("wait")),
+    st("수강 종료 — 수강 종료일이 지남", aside31("end")),
   ].join(""), false) + ul([
     "상태는 저장하지 않고 날짜로 계산(수강 시작일 · 수강 종료일 · 휴원 기간).",
     "휴원 꼬리표는 예시 데이터에 휴원 줄이 없어 뜨지 못함(앱 값에는 있음 — 아래 '앱에 없음' 참고).",
