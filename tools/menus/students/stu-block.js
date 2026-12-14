@@ -219,7 +219,7 @@
   stuAside(v, c) { const { S, all, sel0, isNw0, isNw, isEd, fr, edOn, ie, dtab, accent, stC } = c;
     const ceNm = S.ce && !S.ce.ghost && S.ce.k === 'name' && S.ce.key === this.rowKey(sel0) ? String(S.cv || '') : null;   // 표 이름 칸에서 치는 동안 보조창 머리 이름도 같이
     v.sel = Object.assign({}, sel0, ceNm != null ? { name: ceNm || sel0.name } : {}, { sink: (this.STUC()[this.stuStKind(sel0.status)] || [])[1] || stC[sel0.status] || '⟦값:회색-6⟧', sbg: (this.STUC()[this.stuStKind(sel0.status)] || [])[0] || '⟦값:회색-2⟧', sub: [sel0.school, sel0.grade].filter(Boolean).join(' · ') || '-', phone: this.attrText(sel0, '학생 연락처') || '-' });
-    const tn = this.stuTabs(sel0)[dtab || 0]; v.showInfo = isNw0 || tn === '정보'; const pgRec = !!c.pg && tn === '기록'; v.showMemo = !isNw && tn === '기록' && !pgRec; v.showReg = false; v.showOther = false; v.otherLabel = ''; v.showAlim = !isNw && tn === '기록' && !pgRec; Object.assign(v, this.alimVals(sel0));   /* 수강 · 출결 · 진도 = 공용 끼워 넣는 보기(stuEm) */
+    const tn = (c.pg ? this.stuPageTabs(sel0) : this.stuTabs(sel0))[dtab || 0]; v.showInfo = isNw0 || tn === '정보'; const pgRec = !!c.pg && tn === '기록'; v.showMemo = !isNw && tn === '기록' && !pgRec; v.showReg = false; v.showOther = false; v.otherLabel = ''; v.showAlim = !isNw && tn === '기록' && !pgRec; Object.assign(v, this.alimVals(sel0));   /* 수강 · 출결 · 진도 = 공용 끼워 넣는 보기(stuEm) */
     // 정보 탭 속성 묶음 = 명세 aside.blocks(ieSecs) — 공용 속성 묶음 부품
     { const nm = ie === 'name'; Object.assign(v, { nmView: !nm, nmAct: nm, nmV: nm && S.ed ? S.ed.name : '', nmGo: () => this.ieGo('name') }); }
     // 메모 탭: 남긴 메모(최근 위), 아래 칸에 쓰고 [메모 남기기]·Ctrl+Enter — 브라우저 저장
@@ -359,7 +359,7 @@
       { title: '연락처', rows: [txt('sp', '학생', 'sp', 'ph', { ph: '010-0000-0000' }), ph('어머니'), ph('아버지'), { id: 'pr', label: '우선 연락', type: 'readonly', value: e.pr || '', help: '번호를 적은 보호자 중 먼저 연락할 사람(보조창 정보 탭에서 바꿈)' }] },
       { title: '문의', rows: [{ id: 'iq', label: '문의 일시', type: 'readonly', value: e.iq || '' }, sel('src', '문의 경로', 'src', me.srcList()), txt('want', '희망 시작일', 'want', 'day', { ph: '2026.12.20' })] }] };
   }
-  stuPageTabs(s) { return this.stuTabs(s); }   /* 대표 261211: 단독 페이지 7탭 = 보조창 탭과 같은 이름 · 정보 · 수강학생(수강학생 메뉴를 이 학생으로 거른 것 — 용어표 ⑬, 261213) · 수업 · 성적 · 상담 · 재무 · 기록 */
+  stuPageTabs(s) { const R = this.stuRole(), hide = R === '강사' ? ['재무'] : R === '조교' ? ['수강학생', '성적', '상담', '재무'] : [], ALL = ['정보', '수강학생', '수업', '성적', '상담', '재무', '기록'], TB = { '재원': ALL, '휴원': ALL, '수강 예정': ['정보', '수강학생', '수업', '성적', '상담'], '신규문의': ['정보', '수강학생', '성적', '상담'], '등록 보류': ['정보', '수강학생', '상담', '재무', '기록'], '‹관› 재원': ['정보', '수강학생', '상담', '기록'], '퇴원': ['정보', '수강학생', '상담', '재무', '기록'] }, all0 = (s && TB[this.stuStKind(s.status)]) || ALL; return ['정보', '개요'].concat(all0.filter((t) => t !== '정보')).filter((t) => hide.indexOf(t) < 0); }   /* ⤢ 개별 페이지 탭 = 조립 01 전 표 그대로(개요 · 수업 · 재무 포함) — 보조창 탭(stuTabs)을 줄여도 페이지 탭 · 주소(#/…/개요)는 그대로여야 함(학생현황 · 끼운 화면에서 개요 탭이 안 뜨고 신규문의로 넘어가던 문제, 261214) */   /* 대표 261211: 단독 페이지 7탭 = 보조창 탭과 같은 이름 · 정보 · 수강학생(수강학생 메뉴를 이 학생으로 거른 것 — 용어표 ⑬, 261213) · 수업 · 성적 · 상담 · 재무 · 기록 */
   stuPageEm(r, tab) {
     if (!r || !r.name) return null; const Z = (key, L, f) => { const cur = this.stuZoneOf(key, L), e = f(cur); return Object.assign({}, e, { zones: L.map((z) => ({ t: z, on: z === cur, pick: () => this.setState({ [key]: z, emDr: null }) })) }); };
     if (tab === '수강학생') return Z('emZ4', ['현재 수강', '이력 타임라인'], (z) => (z === '현재 수강' ? this.stuEm0(r, '수강학생') : this.stuTimelineEm(r)));
