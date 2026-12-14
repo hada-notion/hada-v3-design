@@ -237,6 +237,7 @@
   static {
     this.srvWrap({
       srvLoad(o) { return o.call(this).then((r) => (r && r.ok ? this.stuRegAtLoad().then(() => r) : r)); },
+      stuInqCloseSave(o, r, on, why) { return this.srvEdits(this.srvInqCloseJobs(r, on, why), r.name + ' · 문의를 종료했습니다'); },
       stuData0(o) { const M = this.state.srvRegAt || {}; return o.call(this).map((r) => (r && r.sid != null ? Object.assign(r, { regAt: M[String(r.sid)] || '' }) : r)); },
     });
   }
