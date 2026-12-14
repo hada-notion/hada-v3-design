@@ -51,7 +51,7 @@ const chipCols = { 수업: [C("초록-2"), C("초록-6")], 재무: [C("주황-2"
 const asideHtml = (P, o) => {   // o = { parts: ["head","media","props","embed","foot"], ah, em, aIco, top(추가 값), h }
   const parts = o.parts, tx = [];
   let html = ASIDE_OPEN;
-  if (parts.includes("head")) html += TP.head;
+  if (parts.includes("head")) html += o.headFix ? TP.head.replace("position:fixed;left:{{cmX}}px;top:{{cmY}}px", o.headFix) : TP.head;   /* headFix = ⋯ 메뉴(원본은 position:fixed)를 그림 안 자리에 앉히는 글 바꿈 — 그림에서만 */
   html += ASPB; if (parts.includes("media")) html += TP.media; if (parts.includes("props")) html += TP.props; if (parts.includes("embed")) html += TP.embed; if (o.extraBody) html += o.extraBody; html += "</div>";
   if (parts.includes("foot")) html += TP.foot;
   html += "</aside>";
@@ -120,6 +120,16 @@ cards.push(notYet("C-P03b", 3, "03", "상태 뱃지 · 알약", "앱 보조창 �
   const a3 = asideHtml("c04_c", { h: 440, parts: ["head", "embed"], ah: ahBase({ tabs: tabsAt(2), propsOn: false }), em });
   cards.push(card("04", "보조창 머리 한 모양 · 학생 보조창", oldAbout(4) + `<br><b>앱 원본</b> · 머리(아이콘 · 이름 20/700 · 상태 배지 · 정보 줄 · ⋯ · 확대) + 탭줄 = tools/parts/tpl/aside-head.html. 등록 탭의 수강 목록 = aside-embed.html(값 embedVals, card-lib.js). 옛 판의 '뒤로 없음 · 밑줄형 탭줄'이 앱의 aside-head 탭줄이고, 상태는 점 + 글이 아니라 모서리 4px 사각 점 배지(03번 참고).`,
     row3(panel("정보 탭 — 머리 + 칸 줄", a1), panel("이름을 눌러 고치는 중(tEdOn)", a2), panel("등록 탭 — 수강 2건 + 수강등록(끼움 목록)", a3))));
+}
+
+// 04b 머리 동작 — 보조창 머리 동작 줄은 끔 · 선언한 동작은 모두 ⋯ 메뉴로 (aside-head-acts · page-aside 261214 · 대표 261214 "머리 단추 없음")
+{ const IC2 = { chat: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z", plus: "M12 5v14M5 12h14", trash: "M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" };
+  const items = [{ label: "상담 잡기", d: IC2.chat, sub: "", ink: C("회색-9"), pick: () => {} }, { label: "수강등록", d: IC2.plus, sub: "", ink: C("회색-9"), pick: () => {} }, { label: "삭제", sep: true, d: IC2.trash, sub: "", ink: C("빨강-7"), pick: () => {} }];
+  const top = { cmOn: true, cmX: 0, cmY: 0, cmT: "학생 보조창", cmItems: items };
+  const sh = asideHtml("c04b_a", { h: 360, parts: ["head"], headFix: "position:absolute;right:56px;top:52px", ah: ahBase({ tabsOn: false, cmBg: C("회색-2"), cmX: "true" }), top });
+  const sh0 = asideHtml("c04b_b", { h: 360, parts: ["head"], ah: ahBase({ tabsOn: false, mOn: false }) });
+  cards.push(card("04b", "머리 동작 — 머리 단추 없음 · 선언한 동작은 모두 ⋯ 메뉴로", `보조창 머리에는 동작 단추 줄이 <b>없음</b>(대표 261214 "머리 단추 없음") — 명세 <code>aside.head.actions</code>로 선언한 동작(주 · 보조 · 더보기)은 <b>모두 ⋯ 메뉴</b>에 한 줄씩 나오고, 개별 페이지(⤢)도 같음. 동작 한 개 = <code>{ label, go }</code> 또는 <code>{ label, winOpen: '창 키', ctx(줄) }</code>(공용 창 consult · enroll · makeup · sendCheck를 엶, C-P51). 선언이 없으면 ⋯도 없음.<br><b>앱 원본</b> · 머리 = tools/parts/tpl/aside-head.html(⋯ = <code>mOn</code> · 메뉴 = <code>cmOn · cmItems</code>) · 값 = tools/menus/parts/aside-lib.js(actRead · 동작 줄 끔 <code>ah.actsOn = false</code>).`,
+    row3(panel("동작을 선언한 보조창 — ⋯ 누른 모양(메뉴는 앱에서 화면에 뜸 · 여기선 머리 아래)", sh), panel("동작 선언이 없을 때 — ⋯ 없음", sh0))));
 }
 
 // 05 도구 줄 — 앱은 머리 오른쪽에 검색 · 보기 설정 · 인쇄 · 주 버튼, '보기 설정'을 켜면 아래 설정 줄(필터 · 정렬 · 그룹화 · 숨기기 · 레이아웃)
