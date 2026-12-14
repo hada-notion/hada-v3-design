@@ -3,7 +3,7 @@
 <!-- ○자리:타이틀 — 탭 · 도구 줄은 각 화면이 채움 -->
 <!-- ▼표:타이틀 원본 학생 표(Screens.dc.html) · tools/table-sync.cjs가 복사 — 여기서 고치지 말 것 -->
 <!-- ▼부품:title-row 원본 tools/menus/parts/title-row.html · tools/rebuild.cjs가 복사 — 여기서 고치지 말 것(표 머리 줄 · 대시 시계 dClock 칸은 홈만 채움) -->
-<div style="display:flex;align-items:flex-end;gap:⟦값:간격-기본⟧px">
+<div data-trow="1" style="display:flex;align-items:flex-end;gap:⟦값:간격-기본⟧px">
 <div role="tablist" aria-label="보기 탭" data-tabl="1" style="position:relative;display:flex;gap:⟦값:간격-붙임⟧px;flex:1;min-width:0;overflow:hidden;margin-left:-⟦값:간격-칸여백⟧px"><span aria-hidden="true" data-tabbar="1" style="position:absolute;left:0;bottom:0;height:2px;width:var(--tabw,0px);transform:translateX(var(--tabx,0px));background:{{accent}};pointer-events:none"></span>
 <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><button type="button" role="tab" data-tk="{{t.k}}" onClick="{{t.pick}}" aria-selected="{{t.on}}" style="height:44px;box-sizing:border-box;display:{{t.disp}};align-items:center;gap:⟦값:간격-기본⟧px;padding:0 ⟦값:간격-칸여백⟧px;border:0;border-bottom:2px solid {{t.line}};background:transparent;font-family:inherit;cursor:pointer;color:{{t.ink}};⟦값:글자꼴-본문⟧;font-weight:{{t.weight}};margin-bottom:-1px;white-space:nowrap"><sc-if value="{{t.ip}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{t.ip}}"></path></svg></sc-if>{{t.label}}</button></sc-for>
 </div>
