@@ -32,7 +32,7 @@ body{margin:0;overflow-x:hidden}
 html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
 /* 스크롤이 생겼다 없어져도 안 흔들리게: 스크롤 되는 칸(overflow auto·scroll)만 자리를 비워 둠 — 가려 두는 칸(hidden)에 걸면 오른쪽이 비어 정렬이 어긋남(261211) */
 [style*=&quot;overflow:auto&quot;],[style*=&quot;overflow-y:auto&quot;],[style*=&quot;overflow: auto&quot;],[style*=&quot;overflow-y: auto&quot;],[style*=&quot;overflow:scroll&quot;],[style*=&quot;overflow-y:scroll&quot;]{scrollbar-gutter:stable}
-@media (max-width:1000px){.stNx{display:none}}   /* 좁은 창: 제목 옆 '다음: ○○ ›' → '다음 ›'만(대표 261212) */
+@media (max-width:1099px){.stNx{display:none}}   /* 좁은 창: 제목 옆 '다음: ○○ ›' → '다음 ›'만(대표 261212) */
 *:hover{scrollbar-color:#CFCCC5 transparent}
 *::-webkit-scrollbar{width:8px;height:8px;background:transparent}
 *::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent}
@@ -728,7 +728,7 @@ class Component extends DCLogic {
         col = cs &amp;&amp; cs.a != null ? String(cs.a) : '', mode = ce || S.ie ? 'edit' : 'select', sig = key + '|' + col + '|' + mode; if (sig === last) return; last = sig;
       try { H.set(br.id, 'students', { row: key, col, mode }); } catch (e) {} }, 1500);
   }
-  frFit() { const S = this.state || {}, W = Math.min(S.vw || (typeof window !== 'undefined' &amp;&amp; window.innerWidth) || 1920, 1920), aw = this._asOn ? (this._asW || 0) : 0, MIN = 680;
+  frFit() { const S = this.state || {}, W = Math.min(S.vw || (typeof window !== 'undefined' &amp;&amp; window.innerWidth) || 1920, 1920), aw = this._asOn ? (this._asW || 0) : 0, MIN = 679 + 1;
     const side = S.wide ? 281 : 81, o = { chat: false, side: false };
     if (S.wide &amp;&amp; (!S.suser || this._asFlip) &amp;&amp; W - side - aw < MIN) o.side = true;
     return o; }
