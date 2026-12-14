@@ -190,11 +190,11 @@
             hlpTog: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); this.hlpTog(rw.id); }, go: () => {} }); };
         const out = G.map((g) => Object.assign({}, g, { rows: g.rows.filter((rw) => !HIDE.includes(rw.id)) }));
         const g0 = out[0], t = g0 && g0.rows.find((rw) => rw.id === 'bd');
-        if (t && !isNw0) g0.rows.unshift(roRow(Object.assign({}, t, { id: 'br', k: '관', sub: '', ink: x ? '#1F1E1B' : '#A3A099' }), '관은 새 학생을 추가할 때만 고릅니다. 다른 관으로 이동는 아직 여기서 하지 않습니다.', x || '비어 있음'));
+        if (t && !isNw0) g0.rows.unshift(roRow(Object.assign({}, t, { id: 'br', k: '관', sub: '', ink: x ? '⟦값:회색-9⟧' : '⟦값:회색-6⟧' }), '관은 새 학생을 추가할 때만 고릅니다. 다른 관으로 이동는 아직 여기서 하지 않습니다.', x || '비어 있음'));
         else if (t) { const act = ie === 'br';
-          g0.rows.unshift(Object.assign({}, t, { id: 'br', k: '관', v: x || '비어 있음', sub: '', ink: x ? '#1F1E1B' : '#A3A099', view: !act, act, actS: act ? '1' : '0', fl: act ? ((this._ieF || {}).br || []) : [], cur: act ? 'default' : 'pointer', lpt: act ? '10px' : '0', tip: act ? '' : '눌러서 수정',
+          g0.rows.unshift(Object.assign({}, t, { id: 'br', k: '관', v: x || '비어 있음', sub: '', ink: x ? '⟦값:회색-9⟧' : '⟦값:회색-6⟧', view: !act, act, actS: act ? '1' : '0', fl: act ? ((this._ieF || {}).br || []) : [], cur: act ? 'default' : 'pointer', lpt: act ? '10px' : '0', tip: act ? '' : '눌러서 수정',
             hlpOn: false, hlpT: '', errT: '', go: (ev) => { if (act) return; if (ev && ev.target && ev.target.closest && ev.target.closest('[data-ierow] [data-ddpop]')) return; this.ieGo('br'); } })); }
-        return out.filter((g) => g.rows.length).map((g, gi) => Object.assign(g, { bt: gi ? '1px solid #DAD8D2' : '0', pt: gi ? '16px' : '0' }));
+        return out.filter((g) => g.rows.length).map((g, gi) => Object.assign(g, { bt: gi ? '1px solid ⟦값:회색-3⟧' : '0', pt: gi ? '16px' : '0' }));
       },
       nwFields(o, r, accent, cur) {
         const out = o.call(this, r, accent, cur), F = this._ieF, g = F && F.gender && F.gender[0]; if (!r || !g) return out;
