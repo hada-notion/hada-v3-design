@@ -415,6 +415,7 @@ class Component extends DCLogic {
     this.state = Object.assign({ wide: true, rf: 0 }, { side: true, aside: true, none: true, chat: false, row: 0, ctab: 0, pres: false, openId: null, draft: '', added: {}, cs: 'ok', rres: {}, rexp: {}, selMsg: null, replyTo: null, showRes: false, menu: false }, { open: false, adding: false, cur: 0, tbDraft: "", extra: [] }, this.state);
     if (this.state.rs == null) this.state.rs = rs;
     if (this.state.ss == null) this.state.ss = ss;
+    if (typeof window !== 'undefined') setTimeout(() => { try { if (this.brStatPublish) this.brStatPublish(); } catch (e) {} }, 1500);   /* 입구 관 고르기 숫자(val-lib brStatPublish) */
   }
 
   frameVals(sel) {
@@ -810,7 +811,7 @@ const MDS = {
   t: "",
   b: "font-weight:700;color:#1F1E1B",
   c: "padding:1px 6px;border-radius:4px;background:#EFEEEB;font-family:ui-monospace,Consolas,monospace;font-size:0.88em;color:#9B2C20;overflow-wrap:anywhere",
-  a: "color:#2F4FA8;text-decoration:underline;text-underline-offset:3px"
+  a: "color:var(--강조, #2F4FA8);text-decoration:underline;text-underline-offset:3px"
 };
 
 function mdParts(s) {
@@ -1454,7 +1455,7 @@ draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
 button,a,input,select,textarea,label,summary,[role=tab],[role=menuitem],[role=menuitemcheckbox],[role=option],[role=row],[role=gridcell],[role=switch],[data-press]{transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .18s ease,opacity .15s ease}
 button svg,[role=tab] svg,[data-press]>svg{transition:color .15s ease,stroke .15s ease,fill .15s ease,transform .2s ${E_OUT}}
 input[type=checkbox],input[type=radio]{transition:background-color .15s,border-color .15s,box-shadow .15s}
-:focus-visible{outline-color:#2F4FA8}
+:focus-visible{outline-color:var(--강조, #2F4FA8)}
 .g-aca,.g-btn,.g-pri,.g-card{transition:background-color .15s,border-color .15s,box-shadow .2s,transform .2s ${E_OUT}}
 .g-aca:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(31,30,27,.08)}
 .g-aca:active,.g-btn:active,.g-pri:active{transform:scale(.98)}

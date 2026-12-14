@@ -4,7 +4,7 @@ const { KS } = require("./kbd.cjs");
 const SP = require("./values/values.json").간격;   // 값 이름 → 값(gen-p10과 같은 길)
 const { A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ERRB, OK, WARN, WARNB, INFO, INFOB, GRAY, ic, card, ul, well, st, note, tag, tbl, page } = L;
 Object.assign(L.P, { bin: "M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6", dots: "M5 12h.01M12 12h.01M19 12h.01" });
-const ORANGE = "#C9721A", RED = "#9B2C20";
+const ORANGE = "#C9721A", RED = "⟦값:빨강-7|글자⟧";
 
 // 줄 끝 단추 — 평소(숨김) · 줄 올림 · 휴지통 올림
 const binBtn = (mode) => {
@@ -19,7 +19,7 @@ const thead = (o = {}) => `<div style="display:flex;align-items:center;height:34
 const mini = (rows, w = 480, o = {}) => `<div style="width:${w}px;box-sizing:border-box;border:1px solid ${LBD};border-radius:10px;overflow:hidden;background:#FFFFFF;${o.rel ? "position:relative;" : ""}">${thead()}${rows.join("")}${o.after || ""}</div>`;
 const R = (n, k, a, end, o) => trow(n, k, a, end, o);
 const names = [["서현중학교", "중학교", "예시시 하다구 1"], ["한빛고등학교", "고등학교", "예시시 하다구 2"], ["새솔초등학교", "초등학교", "예시시 하다구 3"]];
-const toastEl = (txt) => `<div role="status" style="display:inline-flex;align-items:center;gap:10px;height:40px;box-sizing:border-box;padding:0 6px 0 16px;border-radius:8px;background:#1F1E1B;color:#FFFFFF;font-size:13px;white-space:nowrap"><span style="padding-right:10px">${txt}</span><span style="height:28px;padding:0 10px;border-radius:6px;background:rgba(255,255,255,.12);font-weight:700;display:inline-flex;align-items:center">되돌리기</span></div>`;
+const toastEl = (txt) => `<div role="status" style="display:inline-flex;align-items:center;gap:10px;height:40px;box-sizing:border-box;padding:0 6px 0 16px;border-radius:8px;background:⟦값:회색-9⟧;color:#FFFFFF;font-size:13px;white-space:nowrap"><span style="padding-right:10px">${txt}</span><span style="height:28px;padding:0 10px;border-radius:6px;background:rgba(255,255,255,.12);font-weight:700;display:inline-flex;align-items:center">되돌리기</span></div>`;
 
 // 01 줄 끝 휴지통
 const c01 = card("01", "줄 끝 휴지통", "설정 > 청구 항목 표의 줄 맨 끝.", "⋯ 메뉴 자리를 휴지통으로 바꿈. 평소엔 안 보이고, 줄에 마우스를 올리면 나타남. 누르면 확인 없이 바로 휴지통 + 되돌리기 알림.",
@@ -30,7 +30,7 @@ const c01 = card("01", "줄 끝 휴지통", "설정 > 청구 항목 표의 줄 �
     st("누름 — 줄이 사라지고 알림", `<div style="width:500px;height:176px;position:relative;box-sizing:border-box;border:1px solid ${LBD};border-radius:10px;overflow:hidden;background:#FFFFFF">${thead({})}${R(...names[0], binBtn("hid"))}${R(...names[2], binBtn("hid"))}<div style="position:absolute;left:0;right:0;bottom:24px;display:flex;justify-content:center">${toastEl("'한빛고등학교'를 휴지통으로 옮겼습니다")}</div></div>` + note("알림은 창 가운데 아래 24px에 뜸. 되돌리기를 누르면 줄이 제자리로 돌아옴.")),
   ].join(""), true) + ul([
     "단추 28 x 28 · 모서리 6 · 아이콘 16 · 평소 opacity 0 → 줄에 올리면 1(0.12초). " + KS("Tab") + "으로 닿으면(키보드 포커스) 보임.",
-    "휴지통에 올리면 바탕 #FBEAE7, 아이콘 #9B2C20. 이름표(aria-label)는 \"<이름> 휴지통으로\".",
+    "휴지통에 올리면 바탕 #FBEAE7, 아이콘 ⟦값:빨강-7⟧. 이름표(aria-label)는 \"<이름> 휴지통으로\".",
     "확인 창 없음 — 지워지는 게 아니라 휴지통으로 가기 때문. 되돌리기 알림이 안전장치.",
   ]));
 
@@ -53,9 +53,9 @@ const c02 = card("02", "열 최소 폭", "모든 표 화면의 열 머리 오른
 
 // 03 줄 보조창
 const aside = (o) => {
-  const f = (lab, inner, err) => `<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:500;color:#2E2D29">${lab}</span>${inner}${err ? `<span style="font-size:12px;color:${ERR}">${err}</span>` : ""}</div>`;
+  const f = (lab, inner, err) => `<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:500;color:⟦값:회색-8⟧">${lab}</span>${inner}${err ? `<span style="font-size:12px;color:${ERR}">${err}</span>` : ""}</div>`;
   const inp = (v, line, o2 = {}) => `<div style="height:40px;box-sizing:border-box;border:1px solid ${line};${o2.ring ? `box-shadow:0 0 0 3px ${o2.ring};` : ""}border-radius:8px;padding:0 12px;display:flex;align-items:center;font-size:14px;background:#FFFFFF;color:${v ? INK : PH}">${v || o2.ph || ""}${o2.caret ? `<span style="display:inline-block;width:1.5px;height:18px;background:${INK};margin-left:1px"></span>` : ""}</div>`;
-  const ch = (t, on) => `<span style="height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid ${on ? A : BD};background:${on ? SEL : "#FFFFFF"};color:${on ? A : "#2E2D29"};font-size:13px;font-weight:500;display:inline-flex;align-items:center">${t}</span>`;
+  const ch = (t, on) => `<span style="height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid ${on ? A : BD};background:${on ? SEL : "#FFFFFF"};color:${on ? A : "⟦값:회색-8|글자⟧"};font-size:13px;font-weight:500;display:inline-flex;align-items:center">${t}</span>`;
   const nameLine = o.nameLine || BD;
   const saved = o.saved ? `<span style="display:inline-flex;align-items:center;gap:5px;height:44px;font-size:12px;font-weight:500;color:${OK}"><span style="width:8px;height:8px;border-radius:50%;background:${OK}"></span>저장됨</span>` : "";
   return `<div style="width:380px;box-sizing:border-box;border:1px solid ${LBD};border-radius:12px;overflow:hidden;background:#FFFFFF;display:flex;flex-direction:column"><div style="padding:20px 24px 14px;display:flex;align-items:flex-start;gap:12px;border-bottom:1px solid ${LBD}"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:20px;font-weight:700;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${o.title}</span><span style="font-size:13px;color:${G}">설정 › 기준 정보 › 학교</span></div>${saved}<span style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:${G}">${ic("x", 20, "currentColor", 2)}</span></div><div style="padding:16px 24px 24px;display:flex;flex-direction:column;gap:16px">${f("이름", inp(o.name, nameLine, { caret: o.caret, ring: o.ring }), o.err)}${f("구분", `<div style="display:flex;flex-wrap:wrap;gap:6px">${ch("고등학교")}${ch("유치원")}${ch("중학교", true)}${ch("초등학교")}</div>${inp("", BD, { ph: "직접 입력" })}`)}${f("주소", inp("예시시 하다구 1", BD))}<div style="font-size:12px;color:${G};line-height:1.7">고친 값은 칸을 벗어나거나 Enter를 누르면 바로 저장됩니다. 줄을 지우려면 줄 끝 휴지통.</div></div></div>`;
@@ -74,13 +74,13 @@ const c03 = card("03", "줄 보조창 — 네 가지 상태", "청구 항목에�
 // 04 칸 종류
 const c04 = card("04", "보조창 칸 — 글 · 고르기 · 경고", "보조창 안의 칸 종류.", "고르기 칸 = 칩 + \"직접 입력\". 칩은 같은 탭의 줄들이 이미 쓴 값(가나다순). 새 값은 직접 입력에 적고 Enter.",
   well([
-    st("고르기 칸 — 구분", `<div style="width:332px;display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:500">구분</span><div style="display:flex;flex-wrap:wrap;gap:6px">${["고등학교", "유치원", "중학교", "초등학교"].map((t) => `<span style="height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid ${t === "중학교" ? A : BD};background:${t === "중학교" ? SEL : "#FFFFFF"};color:${t === "중학교" ? A : "#2E2D29"};font-size:13px;font-weight:500;display:inline-flex;align-items:center">${t}</span>`).join("")}</div><div style="height:40px;box-sizing:border-box;border:1px solid ${BD};border-radius:8px;padding:0 12px;display:flex;align-items:center;font-size:14px;color:${PH}">직접 입력</div></div>`),
+    st("고르기 칸 — 구분", `<div style="width:332px;display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:500">구분</span><div style="display:flex;flex-wrap:wrap;gap:6px">${["고등학교", "유치원", "중학교", "초등학교"].map((t) => `<span style="height:32px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid ${t === "중학교" ? A : BD};background:${t === "중학교" ? SEL : "#FFFFFF"};color:${t === "중학교" ? A : "⟦값:회색-8|글자⟧"};font-size:13px;font-weight:500;display:inline-flex;align-items:center">${t}</span>`).join("")}</div><div style="height:40px;box-sizing:border-box;border:1px solid ${BD};border-radius:8px;padding:0 12px;display:flex;align-items:center;font-size:14px;color:${PH}">직접 입력</div></div>`),
     st("직접 입력 — 새 값", `<div style="width:332px;display:flex;flex-direction:column;gap:6px"><div style="height:40px;box-sizing:border-box;border:1px solid ${ORANGE};box-shadow:0 0 0 3px #F8E4CC;border-radius:8px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;font-size:14px"><span>특성화고<span style="display:inline-block;width:1.5px;height:18px;background:${INK};margin-left:1px;vertical-align:middle"></span></span>${KS("Enter")}</div><span style="font-size:12px;color:${G}">Enter를 누르면 \"특성화고\"로 저장되고 칩에 새로 생김</span></div>`),
     st("같은 이름 경고", `<div style="width:332px;display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:500">이름</span><div style="height:40px;box-sizing:border-box;border:1px solid ${RED};border-radius:8px;padding:0 12px;display:flex;align-items:center;font-size:14px">한빛고등학교</div><span style="font-size:12px;color:${ERR}">'한빛고등학교' — 이 탭에 이미 있는 이름입니다</span></div>`),
   ].join(""), true) + ul([
     "칸 40px · 모서리 8 · 칩 32px. 고른 칩은 파랑 테두리 + 옅은 파랑 바탕, 숫자 칸(순서 등)은 글 칸으로 적음.",
     "고르기 칸은 칸 이름에 따라 정해짐(구분 · 색 · 과목 · 받는 방식 · 클래스 등). 나머지는 글 칸.",
-    "경고 두 가지 — 빈 이름 · 같은 탭의 같은 이름. 둘 다 저장하지 않고 칸 테두리·아래 글 모두 #9B2C20(표 오류 색 하나, 점검 E15).",
+    "경고 두 가지 — 빈 이름 · 같은 탭의 같은 이름. 둘 다 저장하지 않고 칸 테두리·아래 글 모두 ⟦값:빨강-7⟧(표 오류 색 하나, 점검 E15).",
   ]));
 
 // 05 어디서 쓰나
@@ -120,10 +120,10 @@ const c07 = card("07", "표 칸 입력창 — 보조창 입력창과 같은 꼴"
     st("오류 — 빨간 테두리 · 바깥 " + ERRBG + " · 아래 세모 + 12px 글", gtbl(`<div style="position:relative">${gcell("", 170)}${cin("010-12", { w: 170, err: 1, caret: 1 })}</div>` + gcell("중2", 140), { h: 112, after: errUnder("번호를 끝까지 적어 주세요", 132) })),
     st("고르기 칸 — 칸 아래 드롭다운 + 입력창 오른쪽 꺾쇠", gtbl(gcell("010-0000-0001", 170) + `<div style="position:relative">${gcell("", 140)}${cin("중2", { w: 140, dd: 1 })}</div>`, { h: 250, after: ddList(["중1", "중2", "중3", "고1"], "중2", "중3").replace("left:130px", "left:300px").replace("width:200px", "width:140px") })),
   ].join(""), true) + ul([
-    "칸 선택 = inset 2px #2F4FA8(줄 선택 · 입력창과 같은 파랑). 방향키 한 칸 · " + KS("Tab") + " 좌우 · " + KS("Enter") + "·F2 입력 · " + KS("Esc") + " 선택 풀기.",
-    "입력창: 칸 크기 그대로(높이 = 줄 높이) · 안쪽 왼쪽 = 칸 padding-left − 1 · 1px #2F4FA8 · 둥글기 6 · 바깥 0 0 0 3px " + RG + ". " + KS("Enter") + " = 저장 + 아래 칸, " + KS("Tab") + " = 저장 + 오른쪽, 바깥 = 저장, " + KS("Esc") + " = 취소.",
+    "칸 선택 = inset 2px ⟦값:파랑-7⟧(줄 선택 · 입력창과 같은 파랑). 방향키 한 칸 · " + KS("Tab") + " 좌우 · " + KS("Enter") + "·F2 입력 · " + KS("Esc") + " 선택 풀기.",
+    "입력창: 칸 크기 그대로(높이 = 줄 높이) · 안쪽 왼쪽 = 칸 padding-left − 1 · 1px ⟦값:파랑-7⟧ · 둥글기 6 · 바깥 0 0 0 3px " + RG + ". " + KS("Enter") + " = 저장 + 아래 칸, " + KS("Tab") + " = 저장 + 오른쪽, 바깥 = 저장, " + KS("Esc") + " = 취소.",
     "자리표시 글(보조창과 같음): 전화 \"예: 010-0000-0000\" · 날짜 \"예: 2026.12.08\" · 생년월일 \"예: 2012.03.14\" · 문의 일시 \"예: 2026.12.08 14:30\".",
-    "오류: 테두리 #9B2C20 · 바깥 " + ERRBG + " · 칸 아래 세모 아이콘 + 12px 빨간 글(C-P27 01 오류와 같은 꼴). 오류인 채로 다른 칸을 누르면 그 칸에 머묾.",
+    "오류: 테두리 ⟦값:빨강-7⟧ · 바깥 " + ERRBG + " · 칸 아래 세모 아이콘 + 12px 빨간 글(C-P27 01 오류와 같은 꼴). 오류인 채로 다른 칸을 누르면 그 칸에 머묾.",
     "고르기 칸: 칸 아래 드롭다운(둥글기 12 · 안쪽 4 · 그림자 0 8px 28px .16 + 1px #E3E1DC · 줄 36). 고른 값 #E8EDF8 바탕 · 주 색 700, 키보드로 가리킨 줄 #F1F4FB. 목록은 보조창과 같은 값, 비었으면 \"아직 값이 없습니다 · 쳐서 새로 넣기\". ↑↓ · " + KS("Enter") + " · 누르기.",
     "날짜 칸: 보조창 달력(C-P27 09)을 그대로 씀 — 열면 바로 펼침, 날을 누르면 저장하고 닫힘, 아래가 모자라면 위로. 날짜 칸에는 값 목록 · 꺾쇠를 띄우지 않음(달력과 겹쳐 창이 2개로 보임, 대표 261208). 계산 칸(상태 등)은 입력창 대신 보조창 안내.",
     "연락처 칸(학생 · 보호자 번호): 목록 없이 글자 입력만(다른 학생 번호를 권하지 않음, 대표 261208).",
@@ -142,7 +142,7 @@ const c08 = card("08", "표 칸 ↔ 보조창 줄 잇기", "학생 표처럼 줄
     st("표 칸에서 침 → 보조창 줄에 같은 글자", pair(gtbl(`<div style="position:relative">${gcell("", 170)}${cin("010-0000-0005", { w: 170, caret: 1 })}</div>` + gcell("중2", 140)), asPanel([asRow("학교", ""), asRow("학년", "중2"), asRow("학생", "010-0000-0005", { lk: 1 })]))),
     st("보조창 줄에서 침 → 표 같은 칸이 골라지고 같은 글자", pair(gtbl(gcell("010-0000-00", 170, { sel: 1 }) + gcell("중2", 140)), asPanel([asRow("학교", ""), asRow("학년", "중2"), asRow("학생", "010-0000-00", { inp: 1 })]))),
   ].join(""), true) + ul([
-    "켜진 보조창 줄: 바탕 " + LKB + " + 안쪽 2px #2F4FA8(표 칸 선택과 같은 파랑). 왼쪽 막대 모양은 없음 — 어떤 경로로 켜져도(표 칸 연동 · 칸 고름) 같은 모양, 체크 줄(열린 보조창과 이어진 줄)도 안쪽 2px. 보조창에서 그 줄이 안 보이면 보이게 스크롤.",
+    "켜진 보조창 줄: 바탕 " + LKB + " + 안쪽 2px ⟦값:파랑-7⟧(표 칸 선택과 같은 파랑). 왼쪽 막대 모양은 없음 — 어떤 경로로 켜져도(표 칸 연동 · 칸 고름) 같은 모양, 체크 줄(열린 보조창과 이어진 줄)도 안쪽 2px. 보조창에서 그 줄이 안 보이면 보이게 스크롤.",
     "보조창 줄을 누르면 표의 같은 칸을 고름(2px 테두리). 그 칸이 화면 밖(가로로 안 그려진 열 · 아래 줄)이면 표를 그 자리로 스크롤.",
     "값: 표 칸 입력창에서 치는 글자는 보조창 줄에, 보조창 입력칸에서 치는 글자는 표 칸에 바로 보임. 저장 · 취소는 고치는 쪽 규칙 그대로(07 · C-P27 01).",
     "보조창 줄을 고치는 동안 글자는 보조창 입력칸에만 들어감(표의 숨은 입력창이 포커스를 가져가지 않음). 칸 선택은 줄 열쇠로 — 같은 이름 학생이 있어도 한 칸만 골라짐.",

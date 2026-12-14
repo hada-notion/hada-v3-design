@@ -136,7 +136,7 @@ const html = `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>블록표</title>
 <style>
-:root{--bg:#FFFFFF;--fg:#1F1E1B;--mut:#6B6962;--ln:#E3E1DC;--g:#F7F7F5;--cp:#E8EDF8;--cpf:#2F4FA8;--hd:#FDEBD9;--hdf:#8A4A0B;--vw:#DDF1E3;--vwf:#1E6B3A;--bad:#B4231F}
+:root{--bg:#FFFFFF;--fg:⟦값:회색-9⟧;--mut:⟦값:회색-6⟧;--ln:#E3E1DC;--g:#F7F7F5;--cp:#E8EDF8;--cpf:⟦값:파랑-7⟧;--hd:⟦값:주황-2⟧;--hdf:⟦값:주황-7⟧;--vw:⟦값:초록-2⟧;--vwf:⟦값:초록-6⟧;--bad:⟦값:빨강-6⟧}
 body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.5 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 header{padding:16px;border-bottom:1px solid var(--ln)}h1{font-size:18px;margin:0 0 4px}p{margin:4px 0;color:var(--mut)}
 nav{position:sticky;top:0;background:var(--bg);padding:8px 16px;border-bottom:1px solid var(--ln);display:flex;flex-wrap:wrap;gap:4px 12px;z-index:2}nav a{color:var(--fg)}

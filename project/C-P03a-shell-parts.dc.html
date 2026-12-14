@@ -391,6 +391,7 @@ class Component extends DCLogic {
     this.state = Object.assign({ wide: true, rf: 0 }, { side: true, aside: true, none: true, chat: false, row: 0, ctab: 0, pres: false, openId: null, draft: '', added: {}, cs: 'ok', rres: {}, rexp: {}, selMsg: null, replyTo: null, showRes: false, menu: false }, { open: false, adding: false, cur: 0, tbDraft: &quot;&quot;, extra: [] }, this.state);
     if (this.state.rs == null) this.state.rs = rs;
     if (this.state.ss == null) this.state.ss = ss;
+    if (typeof window !== 'undefined') setTimeout(() => { try { if (this.brStatPublish) this.brStatPublish(); } catch (e) {} }, 1500);   /* 입구 관 고르기 숫자(val-lib brStatPublish) */
   }
 
   frameVals(sel) {

@@ -1,7 +1,7 @@
 // C-P22~ 공용 모양 추가 — parts-lib.cjs 위에 얹음(parts-lib는 고치지 않음)
 const L = require("./parts-lib.cjs");
 const { A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ERRB, OK, OKB, WARN, WARNB, INFO, INFOB } = L;
-const GRAY = "#4A4842", PUR = "#5B3499", PURB = "#ECE3F8";
+const GRAY = "⟦값:회색-7|글자⟧", PUR = "⟦값:보라-7|글자⟧", PURB = "⟦값:보라-2|글자⟧";
 Object.assign(L.P, {
   repeat: "M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3",
   move: "M5 12h14M13 6l6 6-6 6", lock: "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4", out: "M7 17 17 7M7 7h10v10",
@@ -13,7 +13,7 @@ Object.assign(L.P, {
 });
 const ic = L.ic;
 // 반 색(캘린더 블록과 같은 옅은 바탕 + 띠)
-const CL = { green: ["#DDF1E3", "#2E9E57"], orange: ["#FBE8D6", "#D9822B"], purple: ["#ECE3F8", "#8E6BC9"], blue: ["#E1EAFB", "#5B7FD0"], gray: ["#F1F0EC", "#8D8A82"] };
+const CL = { green: ["⟦값:초록-2|글자⟧", "⟦값:초록-5|글자⟧"], orange: ["#FBE8D6", "#D9822B"], purple: ["⟦값:보라-2|글자⟧", "#8E6BC9"], blue: ["⟦값:파랑-1|글자⟧", "#5B7FD0"], gray: ["#F1F0EC", "#8D8A82"] };
 const tag = (t, c, bg) => `<span style="display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:4px;background:${bg};color:${c};font-size:11px;font-weight:700;white-space:nowrap;flex:none">${t}</span>`;
 const pop = (inner, w = 320, z = 100) => `<div style="width:${w}px;box-sizing:border-box;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 28px rgba(31,30,27,.16),0 0 0 1px ${LBD};padding:14px;display:flex;flex-direction:column;gap:10px;position:relative;z-index:${z}">${inner}</div>`;
 const dialog = (title, body, foot, w = 520) => `<div role="dialog" style="width:${w}px;box-sizing:border-box;background:#FFFFFF;border-radius:14px;box-shadow:0 18px 48px rgba(31,30,27,.22),0 0 0 1px ${LBD};display:flex;flex-direction:column;position:relative;z-index:200"><div style="display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid ${LN}"><span style="font-size:17px;font-weight:700;flex:1">${title}</span><span style="color:${G};display:flex">${ic("x", 18)}</span></div><div style="padding:16px 20px;display:flex;flex-direction:column;gap:12px">${body}</div><div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid ${LN}">${foot}</div></div>`;
