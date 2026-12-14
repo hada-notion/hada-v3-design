@@ -7,6 +7,11 @@ const sw = (hex, name, sub) => `<div style="width:112px;display:flex;flex-direct
 const main = Object.keys(VAL.색).filter((k) => !/\./.test(k)), dotted = Object.keys(VAL.색).filter((k) => /\./.test(k));
 const fam = ["회색", "파랑", "빨강", "주황", "초록", "청록", "보라"];
 const colors = fam.map((f) => `<div style="display:flex;gap:10px;flex-wrap:wrap;width:100%">${main.filter((k) => k.startsWith(f + "-")).map((k) => sw(VAL.색[k], k)).join("")}</div>`).join("");
+/* 판 위 색(대표 261214): values.json 투명 _쓰는 곳에 적힌 이름만 — 파란 판(브랜드) 위에 얹어 보임. 글자 색은 글자로, 바탕은 상자로, 그라데이션(그늘)은 색 상자 위에 */
+const onPan = Object.entries((VAL.투명 || {})["_쓰는 곳"] || {}).filter(([n]) => n in VAL.투명).map(([n, u]) => { const v = VAL.투명[n], g = /gradient/.test(v), t = /글자/.test(n);
+  const pic = g ? `<div style="height:48px;border-radius:8px;overflow:hidden;position:relative;background:linear-gradient(135deg,${C("주황-7")},${C("초록-5")} 60%,${C("파랑-2")})"><div style="position:absolute;inset:0;background:${v}"></div></div>`
+    : `<div style="height:48px;border-radius:8px;background:${C("파랑-7")};display:flex;align-items:center;justify-content:center">${t ? `<span style="font-size:14px;color:${v}">흐린 흰 글자</span>` : `<span style="width:32px;height:32px;border-radius:8px;background:${v}"></span>`}</div>`;
+  return `<div style="width:220px;display:flex;flex-direction:column;gap:5px">${pic}<div style="font-size:12px;font-weight:700;color:${INK}">${esc(n)}</div><div style="font-size:11px;color:${SUB};word-break:break-all">${esc(g ? "linear-gradient(…)" : v)}</div><div style="font-size:11px;color:${SUB}">${esc(u)}</div></div>`; }).join("");
 const acc = Object.entries(VAL.강조).filter(([k]) => k[0] !== "_").map(([k, v]) => sw(v, "강조 · " + k, "--강조" + (k === "강조" ? "" : "-" + k))).join("");
 const stone = Object.entries(ST).map(([k, t]) => `<div style="width:150px;display:flex;flex-direction:column;gap:6px"><span style="display:inline-flex;align-items:center;gap:7px"><span style="width:8px;height:8px;border-radius:2px;background:${t[5]}"></span><span style="font-size:14px;color:${INK}">${k}</span></span><span style="font-size:11px;color:${SUB}">점 ${t[5]} · 글 ${t[3]}</span></div>`).join("");
 const opts = P.map((p) => `<div style="width:112px;display:flex;flex-direction:column;gap:5px"><span style="display:inline-flex;align-items:center;box-sizing:border-box;height:24px;padding:0 8px;border-radius:4px;font-size:12px;font-weight:500;background:${p[2]};color:${p[3]};align-self:flex-start">${esc(p[4])}</span><span style="font-size:11px;color:${SUB}">${p[2]} / ${p[3]}</span></div>`).join("");
@@ -23,7 +28,7 @@ const rules = oldPiece("Main.dc.html", '<ul style="margin:0;padding-left:20px;fo
 const ruleHtml = `<ul style="margin:0;padding-left:20px;font-size:13px;line-height:1.9;color:${C("회색-8")};max-width:760px">${rules}</ul>`;
 const tx = (t) => `<div style="font-size:13px;line-height:1.7;color:${C("회색-8")};width:100%">${t}</div>`;
 const secs = [
-  section("01", "색 기둥 — 이름 · 값", colors + tx(`이름(회색-9 · 파랑-7 …)만 쓰고 hex는 이 값 표에서만. 별칭 ${dotted.length}개(예 ${dotted.slice(0, 3).join(" · ")})는 합쳐진 기둥을 가리킴.`), "모든 화면 — 원본은 값 이름표로 쓰고 조립 때 한 곳(inject-hook)에서 값으로 바꿈."),
+  section("01", "색 기둥 — 이름 · 값", colors + (onPan ? `<div style="width:100%;font-size:12px;font-weight:600;color:${SUB};margin-top:8px">판 위 색 — 파란 판 · 사진 위에 얹는 반투명 (values.json 투명)</div><div style="display:flex;gap:10px;flex-wrap:wrap;width:100%">${onPan}</div>` : "") + tx(`이름(회색-9 · 파랑-7 …)만 쓰고 hex는 이 값 표에서만. 별칭 ${dotted.length}개(예 ${dotted.slice(0, 3).join(" · ")})는 합쳐진 기둥을 가리킴.`), "모든 화면 — 원본은 값 이름표로 쓰고 조립 때 한 곳(inject-hook)에서 값으로 바꿈."),
   section("02", "학원 스킨 묶음 — 강조 · 연한 바탕 · 누름 · 그 위 글자", acc, "CSS 변수 --강조 · --강조-연한바탕 · --강조-누름 · --강조-위글자(틀 머리 ▼값:강조). 학원 설정이 실행 때 덮음."),
   section("03", "상태 뜻 4색 — 진행 · 대기 · 문제 · 끝 (엔진 STONE)", stone, "valMake('dot', 글, 뜻)의 점 · 글 색 — 서버 고정 OPTPAL0, 학원이 옵션 색을 바꿔도 안 따라감."),
   section("04", "선택 옵션 색 10 (엔진 OPTPAL0)", opts, "옵션 칩 — 학년 · 영역 · 클래스 · 상태 공통 10색. 바탕 / 글자."),
