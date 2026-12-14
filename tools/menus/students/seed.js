@@ -32,5 +32,5 @@ scr('stu', { add: stu.map(function (s, i) {
   var iq = day(s[5]), t = s[5] === 0 ? p2(Math.max(9, new Date().getHours() - 1)) + ':10' : p2(14 + (i % 6)) + ':' + p2((i * 7) % 60);
   return { nid: 'demo-stu-' + (i + 1), name: NM('학생', s[0], 1), school: NM('학교', s[1]), grade: s[2], gender: s[3], bd: bd(s[2], s[4][0], s[4][1]), sp: s[2] === '초6' ? '' : ph(i + 1),
     gp: { '어머니': ph(i + 4) }, gpo: ['어머니'], ge: '어머니', pr: '어머니', pp: ph(i + 4), iq: dot(iq) + ' ' + t, src: s[6], want: '', addr: '', hold: s[7],
-    recontactOn: s[0] === '조하람' ? day(2) : '', cl: s[0] === '최민호' ? { on: day(-20), why: '비용' } : s[0] === '신유나' ? { on: day(-30), why: '다른 학원' } : null };   /* 다시 연락일(students.recontact_on) · 문의 종료(inquiry_closed_on · reason) 예시 — 서버 모드는 srv-stu-fields가 같은 이름 r.recontactOn · r.cl로 채움 */
+    cl: s[0] === '최민호' ? { on: day(-20), why: '비용' } : s[0] === '신유나' ? { on: day(-30), why: '다른 학원' } : null };   /* 문의 종료(inquiry_closed_on · reason) 예시 — 서버 모드는 srv-stu-fields가 같은 이름 r.cl로 채움 */
 }) });
