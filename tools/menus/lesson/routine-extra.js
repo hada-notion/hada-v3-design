@@ -1,11 +1,11 @@
   // ── 루틴(rtstd) 덧붙임 — 명세 rtstd(일반 표 + 현황) 위에 얹는 것만: 루틴 저장(hada-v3-routine · 체크는 수업이 남김) · 줄 읽기 · 삭제 규칙(체크 있는 루틴은 쉬기로) · 보조창 '학생 체크' 탭 · 교차표(루틴 × 학생 체크).
   //   옛 손글 블록 routine-block.js를 옮김(261213). 칸 · 탭 · 값은 명세, 색은 값 층 이름(optClr · optBy)만 쓴다. 체크는 수업에서(saveRoutineChecks) — 이 화면은 읽기 + 교차표에서만 켜고 끔
   SPEC() { if (this._spX) return this._spX; const s = this.SPEC0();
-    s.noBulk = true; s.addTip = '진행 중 탭에서 추가합니다'; s.mvText = '진행 중 탭으로 이동해 추가합니다';
+    s.add = Object.assign({}, s.add, { ways: '한 개' }); s.addTip = '진행 중 탭에서 추가합니다'; s.mvText = '진행 중 탭으로 이동해 추가합니다';
     s.tabs = s.tabs.map((t, i) => Object.assign({}, t, { color: (this.optBy(i ? '기본' : '초록') || {}).ink, empty: i ? { how: '쉬게 한 루틴이 여기로 옵니다 — 줄 메뉴 [쉬기]', go: [{ tab: '진행 중', label: '진행 중 루틴 보기' }] } : { add: true } }));
     s.cover = (r) => this.rtC()[r.status];
     s.aside = Object.assign({}, s.aside, { head: (r) => ({ info: [r.cls, r.status, '이번 주 ' + r.week] }), blocks: (r, c) => this.rtBlocks(r, c) });
-    s.hooks = Object.assign({}, s.hooks, { addRow: () => this.rtAdd(), bkOpen: () => this.notice('루틴은 한 개씩 추가합니다') });
+    s.hooks = Object.assign({}, s.hooks, { addRow: () => this.rtAdd() });
     s.print = { sens: /$^/, warn: '', sub: (d) => [d.cls, d.status, '이번 주 ' + d.week], boxes: [['info', '기본 정보'], ['ck', '학생 체크']],
       detail: (d, on) => [].concat(on.info ? [{ title: '기본 정보', rows: this.rtInfo(d).map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [])
         .concat(on.ck ? [{ title: '이번 주 학생 체크', rows: this.rtStu(d).map((q) => ({ k: q.stu, v: q.n + ' / ' + q.need })) }] : []) };
