@@ -175,7 +175,6 @@ html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
 button,input,select,textarea{font-family:inherit}
 code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:${C("회색-2")};padding:1px 5px;border-radius:4px}
 ${CSS}
-${RC.RESET}
 </style>
 <script>${HADADOC}</script>
 </helmet>

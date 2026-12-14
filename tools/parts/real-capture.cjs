@@ -10,6 +10,17 @@ const CASES = {
   p06: { app: "noticestd", states: { real: async () => {} } },
   p16: { app: "stu", states: { real: async () => {} } },   // 학생 재원생 표 머리 = '‹관› 재원' · '다른 관 재원' 탭   // 공지사항 첫 화면 = 새 글 칸(펼침) + 글 카드
 };
+// iframe(같은 출처) 안 그림을 떠서 그 iframe 자리에 같은 크기 div 로 끼움(SNAP 이 iframe 을 건너뛰므로)
+const inlineFrames = async (pg) => {
+  const hs = await pg.$$("iframe");
+  for (const h of hs) {
+    const fr = await h.contentFrame(); if (!fr) continue;
+    const bb = await h.boundingBox(); if (!bb || bb.width < 2 || bb.height < 2) continue;
+    await fr.addScriptTag({ path: path.join(__dirname, "real-snap.js") });
+    const html = await fr.evaluate(() => window.SNAP_HTML(document.body, { w: false }));
+    await h.evaluate((f, a) => { const d = document.createElement("div"); d.setAttribute("style", "width:" + a.w + "px;height:" + a.h + "px;overflow:hidden;position:relative;" + (f.getAttribute("style") || "")); d.innerHTML = a.html; f.replaceWith(d); }, { w: bb.width, h: bb.height, html });
+  }
+};
 (async () => {
   const { chromium } = require("playwright");
   const srv = http.createServer((q, r) => { const f = path.join(ROOT, "docs", decodeURIComponent(q.url.split("?")[0])); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { "content-type": f.endsWith(".html") ? "text/html; charset=utf-8" : f.endsWith(".js") ? "text/javascript" : "application/octet-stream" }); r.end(d); } }); });
@@ -29,7 +40,8 @@ const CASES = {
         await make(pg);
         await SLEEP(600);
         if (SNAP) {
-          await pg.addScriptTag({ path: path.join(__dirname, "p37-snap.js") });
+          await pg.addScriptTag({ path: path.join(__dirname, "real-snap.js") });
+          await inlineFrames(pg);   /* 피드 글 본문 · 편집기는 iframe 안에 그려져 SNAP이 건너뜀 → 안의 그림을 떠서 iframe 자리에 끼움 */
           const res = await pg.evaluate(async (name) => {
             const t = document.querySelector("h1").parentElement.parentElement, bd = t.nextElementSibling;
             return (await window.SNAP(t, name + "-t")) + " | " + (await window.SNAP(bd, name + "-b"));
