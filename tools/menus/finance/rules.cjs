@@ -3,7 +3,7 @@
 // 근거 표시 '서버' = 코드 주석에 서버 판 번호·답이 적힌 것, '서버 확인 필요' = 그런 근거가 코드에 없는 것(서버 저장소 확인 전). 추측으로 규칙을 만들지 않음.
 module.exports = [
   {"id": "fin-bill-state", "screen": "bill", "t": "청구액=수강료−할인. 확정 줄에서 받은돈>0·<청구액=부분 납부, =청구액=완납, >청구액=과오납", "src": "서버", "at": "finance/bill-st.js:3"},
-  {"id": "fin-fee-check", "screen": "feerec", "t": "청구 전 줄에 확인사유(일할·월 조정·정정안)가 있고 아직 확인 안 했으면 '확인 필요' — 일괄 확정에서 빠지고, 확인 창에서 체크해야 확정", "src": "서버 확인 필요", "at": "finance/fee-extra.js:44"},
+  {"id": "fin-fee-check", "screen": "feerec", "t": "청구 전 줄에 확인사유(일할·월 조정·정정안)가 있고 아직 확인 안 했으면 '확인 필요' — 일괄 확정에서 빠지고, 확인 창에서 체크해야 확정", "src": "화면", "at": "finance/fee-extra.js:44"},
   {"id": "fin-fee-fix-cancel", "screen": "feerec", "t": "청구 정정·취소는 원장·관리자만, 확정·완납 줄만, 이유 필수. 취소는 받은돈>0이면 불가(결제에서 환불 먼저)", "src": "서버", "at": "finance/fee-extra.js:58", "who": "원장 · 관리자"},
   {"id": "fin-fee-fix-amount", "screen": "feerec", "t": "정정 청구액은 0 이상 정수. 정정액<받은돈=과오납(거절 아님), =받은돈=완납, >받은돈=미납", "src": "서버", "at": "finance/fee-extra.js:60"},
   {"id": "fin-bill-pay-from", "screen": "bill", "t": "결제는 청구서의 '미납' 줄에서만 받음(결제 메뉴에서 직접 추가 불가)", "src": "서버", "at": "finance/bill-extra.js:31"},

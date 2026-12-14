@@ -4,5 +4,5 @@
 module.exports = [
   {"id": "home-branch-count", "screen": "brhome", "t": "관 현황: 재원생은 stuNamesBy('재원', 관), 미납은 청구의 클래스가 속한 관 기준, 결재 대기·관 칸이 빈 기록은 첫 운영 관 몫", "src": "서버 확인 필요", "at": "home/branch-extra.js:13"},
   {"id": "home-today-teacher", "screen": "today", "t": "강사는 맡은 반만 봄(원천 '주인 칸=강사'로 거름)", "src": "서버 확인 필요", "at": "home/today-extra.js:4", "who": "강사"},
-  {"id": "home-cal-readonly", "t": "홈 통합 일정은 읽기만(추가·수정·삭제·끌기 없음)", "src": "서버 확인 필요", "at": "home/homecal-extra.js:7"},
+  {"id": "home-cal-readonly", "t": "홈 통합 일정은 읽기만(추가·수정·삭제·끌기 없음)", "src": "화면", "at": "home/homecal-extra.js:7"},
 ];
