@@ -82,7 +82,8 @@
   "consultWin",
   "enrollWin",
   "makeupWin",
-  "sendCheckWin"
+  "sendCheckWin",
+  "rules"
  ],
  "addConfirm": [
   "decl",
@@ -584,5 +585,12 @@
   "source",
   "test",
   "to"
+ ],
+ "rules[]": [
+  "at",
+  "id",
+  "src",
+  "t",
+  "who"
  ]
 }
