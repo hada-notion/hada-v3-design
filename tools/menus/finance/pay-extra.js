@@ -7,10 +7,10 @@
   plBtns(r) {
     if (r.c1 !== '결제 완료') return [];
     const W = (n) => this.wonText(Number(n || 0)), nid = String(r.nid || ''), bid = /^pay-/.test(nid) ? nid.slice(4, nid.lastIndexOf('-')) : '', pay = Number(String(r.c3 || '').replace(/[^0-9]/g, '')) || 0, R = (() => { try { return window.hadaRole ? window.hadaRole.role() : '원장'; } catch (e) { return '원장'; } })(), boss = R === '원장' || R === '관리자', T = this.today().replace(/-/g, '.');
-    return [{ id: 'refund', t: '환불', tone: 'danger', off: !boss ? '환불은 원장만 할 수 있습니다' : !bid ? '청구서 `결제 받기`로 받은 결제만 환불할 수 있습니다(예시 줄)' : '',
-      confirm: (v) => { const n = Number(String((v && v.amt) != null ? v.amt : pay).replace(/[^0-9]/g, '')) || 0, why = String((v && v.why) || '').trim();
-        return { title: '환불', whoT: '학생', who: [String(r.name || '')], bodyT: '환불할 결제', body: String(r.c2 || '') + ' · ' + W(pay) + ' · ' + String(r.c5 || ''), fields: [{ id: 'amt', label: '환불 금액', kind: 'money', v: String(pay) }, { id: 'why', label: '이유 (필수)', kind: 'text', v: '' }],
-          okOff: n < 1 || n > pay ? '1원 이상 ' + W(pay) + ' 이하로 넣어 주세요' : !why ? '이유를 적어 주세요' : '', lnT: '이 일이 일으키는 것', lines: [{ t: '환불 ' + W(n) + ' 한 줄이 결제 메뉴에 남습니다(원래 결제 줄은 그대로)' }, { t: '청구의 받은 돈이 줄어 미납 · 부분 납부로 돌아갈 수 있습니다' }, { t: '손익 매출에서 환불 금액이 빠집니다' }], okT: '환불', okTone: 'danger', resultT: (X) => (X.ok ? '환불 ' + W(n) + ' 함' : '환불하지 못함'),
+    return [{ id: 'refund', t: '환불', tone: 'danger', off: !boss ? '환불 · 결제 취소는 원장' : !bid ? '청구서 `결제 받기`로 받은 결제만 환불할 수 있습니다(예시 줄)' : '',
+      confirm: (v) => { const cap = (() => { try { const o = JSON.parse(localStorage.getItem('hada-v3-bill') || 'null') || { L: [] }, b = (o.L || []).find((x) => x.id === bid); return b ? Number(b.got) || 0 : pay; } catch (e) { return pay; } })(), n = Number(String((v && v.amt) != null ? v.amt : Math.min(pay, cap)).replace(/[^0-9]/g, '')) || 0, why = String((v && v.why) || '').trim();
+        return { title: '환불', whoT: '학생', who: [String(r.name || '')], bodyT: '환불할 결제', body: String(r.c2 || '') + ' · ' + W(pay) + ' · ' + String(r.c5 || ''), fields: [{ id: 'amt', label: '환불 금액', kind: 'money', v: String(Math.min(pay, cap)) }, { id: 'why', label: '이유 (필수)', kind: 'text', v: '' }],
+          okOff: n < 1 ? '1원 이상으로 넣어 주세요' : n > cap ? '환불이 받은 돈보다 큼(청구에서 받은 돈 ' + W(cap) + ')' : !why ? '이유를 적어 주세요' : '', lnT: '이 일이 일으키는 것', lines: [{ t: '환불 ' + W(n) + ' 한 줄이 결제 메뉴에 남습니다(원래 결제 줄은 그대로)' }, { t: '청구의 받은 돈이 줄어 미납 · 부분 납부로 돌아갈 수 있습니다' }, { t: '손익 매출에서 환불 금액이 빠집니다' }], okT: '환불', okTone: 'danger', resultT: (X) => (X.ok ? '환불 ' + W(n) + ' 함' : '환불하지 못함'),
           ok: () => this.billRefund(bid, r, n, T, why) }; } }]; }
   billRefund(bid, r, amt, day, why) {
     try {
