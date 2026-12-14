@@ -1,17 +1,17 @@
   // ── 청구·결제 덧붙임(261210 대표 청구 메모 시나리오): 줄 원본 = 수강료 화면이 비춘 확정 청구(브라우저 hada-v3-bill — 확정 · 완납 줄, tools/std/fee-block.js feeBillSync)
   //   한 줄 = 확정 청구 한 건(학생 × 클래스 × 달). 탭: 확정 = 미납(미납) · 완납 = 완납. 청구는 고정 기록(명세 bills perm — 수정 · 삭제 · 탭 옮기기 없음, 추가 = 수강료에서 확정)
-  //   예외 칸 '청구 메모'(tools/std/bill-note.js): 고정 기록이지만 이 칸만 고침(명세 edX) — 미납 탭(과 전체)에만 열, 완납 줄은 보조창에 읽기만. 수강료 줄과 같은 값(청구 id가 같음)
+  //   예외 칸 '청구 메모'(bill-lib billNoteDecl · rel-lib rn*): 고정 기록이지만 이 칸만 고침(명세 edX) — 미납 탭(과 전체)에만 열, 완납 줄은 보조창에 읽기만. 수강료 줄과 같은 값(청구 id가 같음)
   //   서버 연결 때 rows = unpaidList · feeMonths.head
   srcData0() { const L = this.billAll();   /* 공용 tools/bill-lib.js */
     L.sort((a, b) => String(b.mon).localeCompare(String(a.mon)) || String(a.name).localeCompare(String(b.name), 'ko'));
     return L.map((b) => ({ k0: b.id, name: b.mon + ' 수강료 · ' + b.cls, status: this.billStView(b.st), got: Number(b.got) || 0, x: { bid: b.id },
-      f: { '학생': b.name, '청구일': String(b.at || '').slice(0, 10), '항목 수': 1, '금액': Number(b.amt) || 0, '결제 방법': b.st === '완납' ? '계좌이체' : '', '결제일': b.paid || '', '청구 메모': this.bnGet(b.id) } })); }
+      f: { '학생': b.name, '청구일': String(b.at || '').slice(0, 10), '항목 수': 1, '금액': Number(b.amt) || 0, '결제 방법': b.st === '완납' ? '계좌이체' : '', '결제일': b.paid || '', '청구 메모': this.rnGet(this.billNoteDecl(), b.id) } })); }
   /* 보조창 '결제' 탭(타고다니기 지도 261213 — 청구 → 결제): 결제 메뉴를 이 청구의 학생 · 달로 거른 것 */
   plZT() { return [{ tab: '결제', em: (r) => { const stu = String((r.f || {})['학생'] || this.attrText(r, '학생') || ''), mon = String(r.name || '').split(' ')[0];
     return this.zoneEm(r, 'emBlP', [{ t: '결제', at: '#/재무/결제', f: [['학생', '이다', stu], ['달', '이다', mon]], rows: () => this.scrRows('paystd').filter((x) => x.name === stu && x['달'] === mon), line: (x) => ({ t: x['청구서'] || '결제', s: [x['결제일'], x['결제 방법'], x['금액'] ? Number(x['금액']).toLocaleString('ko-KR') + '원' : ''].filter(Boolean).join(' · '), b: x['종류'] || '' }), none: '이 청구의 결제가 없습니다' }]); } }]; }
-  plColX(name) { return name === '청구 메모' ? { get: (r) => this.bnCell(r.bid, r.status === '완납'), ph: '예: 12/25에 낸다고 함', edX: (r) => this.bnEdX(r.bid, r.status === '완납'), asShow: (r) => this.bnCan('read') && !!this.bnGet(r.bid) } : null; }
+  plColX(name) { return name === '청구 메모' ? Object.assign(this.rnColX(this.billNoteDecl(), (r) => r.bid, (r) => r.status === '완납'), { ph: '예: 12/25에 낸다고 함' }) : null; }
   plEdX(e, before) { const k = (this.PS().cols.find((c) => c.name === '청구 메모') || {}).key, o0 = JSON.parse(e.orig || '{}'); if (!k || String(e[k] || '') === String(o0[k] || '')) return false;
-    const r = this.rows().find((x) => this.rowKey(x) === e.key); const why = r ? this.bnSave(r.bid, e[k], before) : '청구를 찾지 못했습니다'; if (why) this.flash(why); return true; }   /* 청구 메모만 저장(다른 칸은 고정 기록) */
+    const r = this.rows().find((x) => this.rowKey(x) === e.key); const why = r ? this.rnSave(this.billNoteDecl(), r.bid, e[k], before) : '청구를 찾지 못했습니다'; if (why) this.flash(why); return true; }   /* 청구 메모만 저장(다른 칸은 고정 기록) */
   plRowMenu() { return []; }   /* 탭 옮기기 없음 — 결제 상태는 결제 · 취소가 바꿈 */
   // 숫자 줄(대표 261211 "청구 화면에도 숫자 줄"): 표 위 대시보드 숫자 카드 4장 — 청구 총액 · 완납 · 미납 · 결제율. 원천 bill = 확정 청구 전체(탭과 상관없이 모든 줄)
   plStrip() {
@@ -55,6 +55,6 @@
       const PK = 'hada-v3-screen-paystd', sv = JSON.parse(localStorage.getItem(PK) || 'null') || { v: 2, s: {} }; sv.s = sv.s || {}; sv.s.lx = sv.s.lx || {}; sv.s.lx.add = (sv.s.lx.add || []).concat([{ nid: 'pay-' + bid + '-' + Date.now(), name: stu, status: '결제', c0: mon, c1: '결제 완료', c2: mon + ' 수강료', c3: String(amt), c4: mth || '계좌이체', c5: day, c6: '', c7: memo || '' }]);
       localStorage.setItem(PK, JSON.stringify(sv));
     } catch (e) { return { ok: 0, fail: [{ who: stu, why: '저장하지 못했습니다' }] }; }
-    this.setState({ bnv: Date.now() }); return { ok: 1, fail: [] }; }
+    return { ok: 1, fail: [] }; }
   plPerm() { const why = '고정 기록 — 고치지 · 지우지 않습니다(정정 · 취소는 수강료에서) · 청구 메모 칸만 고칩니다';
     return { make: { v: '불가', why: '확정 청구는 수강료에서 확정하면 생깁니다', go: { label: '수강료에서 확정', menu: ['재무', '수강료'] } }, edit: { v: '불가', why }, trash: { v: '불가', why }, trashKind: 'none' }; }
