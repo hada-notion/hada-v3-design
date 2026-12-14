@@ -35,7 +35,8 @@
     const setV = G.fix || CD.custom ? (o) => { const F = this.cfgOf(), dc = Object.assign({}, F.vw.dc || {}); dc[cid] = Object.assign({}, dc[cid] || {}, o); this.setCfg({ vw: Object.assign({}, F.vw, { dc }) }); } : (o) => { const F = this.cfgOf(); this.setCfg({ vw: Object.assign({}, F.vw, o) }); };
     const out = { id: cid, cs: CD.cs || 'flex:1;min-height:0;', chpXOn: !G.fix };
     const rows = rows0.filter((r) => r && !r.draft), EMP = '(비어 있음)', OTH = '그 밖', pad = (n) => String(n).padStart(2, '0');
-    const fmtN = (n) => (Math.round(n * 10) / 10).toLocaleString('ko-KR'), yU = !G.y ? (CD.u || unit) : (G.yR ? '%' : '');
+    const yU0 = !G.y ? (CD.u || unit) : (G.yR ? '%' : ''), yCol = G.y && !G.yR ? (this.COLS().find((x) => x.name === G.y) || (P.xcols || []).find((x) => x.name === G.y)) : null, won = yU0 === '원' || !!(yCol && yCol.numUnit === '원');   /* 돈 칸 · 단위 '원' = 돈 꼴 한 길 wonText(축 · 값 · 안내 글 모두, 단위 '원'은 wonText가 붙이니 따로 안 붙임) */
+    const fmtN = (n) => won ? this.wonText(n, { empty: '0원' }) : (Math.round(n * 10) / 10).toLocaleString('ko-KR'), yU = won ? '' : yU0;
     const dKey = (d) => { if (G.unit === 0) return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); if (G.unit === 1) { const m = this.weekStart(d); return m.getFullYear() + '-' + pad(m.getMonth() + 1) + '-' + pad(m.getDate()); } if (G.unit === 2) return d.getFullYear() + '-' + pad(d.getMonth() + 1); return String(d.getFullYear()); };
     const csrc = CD.csrc, AT = csrc ? (r, a) => { const v = this.dashSrcGet(csrc, r, a); return Array.isArray(v) ? v.join(', ') : v; } : (r, a) => this.attrText(r, a), NV = csrc ? (r, a) => this.dashSrcNum(csrc, r, a) || 0 : (r, a) => this.numVal(r, a);   /* 원천 차트(CD.csrc)면 칸 값을 원천 cols에서 */
     const xOf = (r) => { const t = AT(r, G.x); if (!G.dX) return t === '' || t == null ? EMP : String(t); const d = this.dParse(t); return d ? dKey(d) : null; };
