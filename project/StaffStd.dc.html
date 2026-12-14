@@ -6329,9 +6329,9 @@ class Component extends DCLogic {
     const src = {
       staff: { t: '직원', unit: '명', rows: (data) => this.stRows(data), cols: [{ n: '직원', k: 'text', get: (o) => o.name }, { n: '상태', k: 'opt', get: (o) => o.상태 }, { n: '역할', k: 'opt', get: (o) => o.역할 }, { n: '관', k: 'opt', get: (o) => o.관 }, { n: '오늘', k: 'opt', get: (o) => o.오늘 }, { n: '근무 요일', k: 'text', get: (o) => o.요일 }, { n: '출근', k: 'text', get: (o) => o.출근 }, { n: '퇴근', k: 'text', get: (o) => o.퇴근 }, { n: '입사일', k: 'text', get: (o) => o.입사 }],
         line: { t: '{직원}', s: '{역할} · {근무 요일} {출근}–{퇴근}', b: '{오늘}', dot: '#8DABE8', bBg: '#EFEEEB', bInk: '#2E2D29',
-          rules: [{ when: { 오늘: '근무' }, set: { dot: '#1E6B3A', bBg: '#DDF1E3', bInk: '#1E6B3A' } }, { when: { 오늘: '휴가' }, set: { dot: this.dotPal()['주황-진함'], bBg: '#FBEFD7', bInk: '#8A4A0B' } }] } },
+          rules: [{ when: { 오늘: '근무' }, set: { dot: '#1E6B3A', bBg: '#DDF1E3', bInk: '#1E6B3A' } }, { when: { 오늘: '휴가' }, set: { dot: this.dotPal()['주황-진함'], bBg: '#FDEBD9', bInk: '#8A4A0B' } }] } },
       leaveNow: { t: '오늘 휴가', unit: '명', rows: () => { const now = new Date(); return this.stRows(this.rows()).map((o) => ({ o, lv: this.stOnLeave(o.name, now) })).filter((x) => x.lv).map((x) => ({ name: x.o.name, 종류: x.lv.kind, 기간: String(x.lv.s || '').slice(5) + (x.lv.e && x.lv.e !== x.lv.s ? ' ~ ' + String(x.lv.e).slice(5) : '') })); },
-        cols: [{ n: '직원', k: 'text', get: (o) => o.name }, { n: '종류', k: 'opt', get: (o) => o.종류 }, { n: '기간', k: 'text', get: (o) => o.기간 }], line: { t: '{직원}', s: '{기간}', b: '{종류}', dot: this.dotPal()['주황-진함'], bBg: '#FBEFD7', bInk: '#8A4A0B' } } };
+        cols: [{ n: '직원', k: 'text', get: (o) => o.name }, { n: '종류', k: 'opt', get: (o) => o.종류 }, { n: '기간', k: 'text', get: (o) => o.기간 }], line: { t: '{직원}', s: '{기간}', b: '{종류}', dot: this.dotPal()['주황-진함'], bBg: '#FDEBD9', bInk: '#8A4A0B' } } };
     const cnt = (where) => Object.assign({ src: 'staff', agg: 'count' }, where ? { where } : {});
     return { periods: [], grid: { gap: 16, cardH: 300 }, months: 6, groups: [], tabL: '현황', unit: '명', src,
       kpi: [{ t: '재직', u: '명', drill: true, now: cnt({ 상태: '재직' }), sub: '입사 예정 {a}', vals: { a: cnt({ 상태: '입사 예정' }) } },
@@ -6360,7 +6360,7 @@ class Component extends DCLogic {
     const head = (r, extra) => { const R = (this.stRows([r]) || [])[0] || {}, CL = CLx(r); return Object.assign({ date: (R.입사 && R.입사 !== '-' ? '입사 ' + dt(R.입사) : ''), next: [R.역할, '담당 반 ' + CL.length + '개', R.오늘 && R.오늘 !== '-' ? '오늘 ' + R.오늘 : ''].filter(Boolean).join(' · '), acts: [{ t: '담당 반', go: go('#/클래스/클래스', [['담당 강사', '이다', r.name]]) }, { t: '수업', go: go('#/수업/수업일정', [['클래스', '이다', CL.length ? CL : ['—']]]) }] }, extra ? extra(R, CL) : {}); };
     const ym = T.slice(0, 7);
     return { state: (r) => r.status || '재직', src,
-      color: { '재직': ['#DDF1E3', '#1E6B3A'], '입사 예정': ['#E1EAFB', '#2349A3'], '휴직': ['#FBEEDB', '#8A4A0B'], '퇴사': ['#EFEEEB', '#6B6962'] },
+      color: { '재직': ['#DDF1E3', '#1E6B3A'], '입사 예정': ['#E1EAFB', '#2349A3'], '휴직': ['#FDEBD9', '#8A4A0B'], '퇴사': ['#EFEEEB', '#6B6962'] },
       byState: {
         '재직': { head: (r) => head(r, (R, CL) => (CL.length ? {} : { warn: '담당 반 없음' })),
           kpi: (r) => { const CL = CLx(r), F = flow(CL, ym), net = F.in - F.out; return [{ t: '담당 반 수강 중', u: '명', ink: '#1E6B3A', now: cnt('oStu'), sub: '담당 반 ' + CL.length + '개' }, { t: '이번 달 순증', u: '명', now: () => net, sub: '시작 ' + F.in + ' · 종료 ' + F.out }, { t: '이번 주 수업', u: '회', now: cnt('oLs') }, { t: '빈자리', u: '명', now: () => src(r).oCls.rows().reduce((a, x) => a + Math.max(0, x.cap - x.n), 0), sub: '담당 반마다 정원 − 수강 중' }]; },
