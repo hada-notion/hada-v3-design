@@ -58,7 +58,7 @@ const c05 = card("05", "쓰는 곳 · 명세 예", "손글이 같은 일을 하�
   "명세 예 3줄:<br>① <code>{ id:'sib', label:'형제/자매', kind:'rel', v: 열쇠들, rel:{ self: 내열쇠, rows: () =&gt; this.stuData().map(x =&gt; ({ v: this.rowKey(x), t: x.name })) } }</code> ② <code>ok: (vals) =&gt; { this.setState({ lx: this.relApply(this.state.lx, 'sibP', 내열쇠, vals.sib) }); }</code> ③ <code>note: this.billNoteDecl()</code> + 칸 <code>Object.assign({ name:'청구 메모' }, this.rnColX(this.billNoteDecl(), (r) =&gt; r.bid, (r) =&gt; r.status === '완납'))</code>",
   tbl(["메뉴", "지금", "옮길 때"], [
     ["학생 › 새 학생 · 정보 탭", "stu-block <code>sibSet</code> · <code>sibPairs</code> · <code>nwSibTog</code>", "저장 두 줄(342 · 789)을 <code>relApply(LX, 'sibP', e.key, e.sib)</code>로 — 찾기 칸 마크업은 그대로"],
-    ["재무 › 청구서 · 수강료", "옛 청구 메모 손글 · bill-extra <code>plColX</code> · <code>plEdX</code>", "<code>billNoteDecl()</code> 한 벌 + <code>rnColX</code> — 두 화면이 같은 열쇠 hada-v3-bn을 읽고 씀(시험: 같은 저장)"],
+    ["재무 › 청구서 · 수강료", "이미 옮김 — <code>billNoteDecl()</code> 한 벌 + <code>rnColX</code>가 '청구 메모' 칸을 그림(두 화면이 같은 열쇠 hada-v3-bn을 읽고 씀)", "— (남은 plColX · plEdX는 청구 메모 말고 다른 칸 규칙)"],
     ["다른 메뉴 줄 메모(예: 상담 · 결석 사유)", "화면마다 따로", "<code>N = { key, noun }</code> 선언만으로 같은 동작"],
   ], [160, 230, 230]));
 
