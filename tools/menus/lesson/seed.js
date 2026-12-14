@@ -45,7 +45,7 @@ var task = [
 // 학생별 제출 줄 hada-v3-task-sub = [{ tid, stu, day, st }]: 진행 중 = 앞 절반 제출 · 한 명 지각 · 나머지 미제출 / 채점 대기 · 완료 = 모두 제출(한 명 지각)
 var subs = [];
 task.forEach(function (a, i) { var who = roster(a[2] === NM('클래스', '중2 수학 A반') ? '중2 수학 A반' : a[2] === NM('클래스', '중1 영어 B반') ? '중1 영어 B반' : a[2] === NM('클래스', '중3 수학 심화반') ? '중3 수학 심화반' : '중3 영어 C반'), n = 0, half = Math.ceil(who.length / 2);
-  who.forEach(function (stu, j) { var late = j === 1 && who.length > 2 && a[6] < D(0), miss = a[1] === '진행 중' && j >= half; if (!miss) n++; subs.push({ tid: 'demo-tk-' + (i + 1), stu: NM('학생', stu), day: miss ? '' : late ? (function () { var x = new Date(a[6] + 'T00:00:00'); x.setDate(x.getDate() + 1); return ymd(x) > D(0) ? D(0) : ymd(x); })() : a[6] > D(0) ? D(0) : a[6], st: miss ? '미제출' : late ? '지각' : '제출' }); });
+  who.forEach(function (stu, j) { var late = j === 1 && who.length > 2 && a[6] < D(0), miss = a[1] === '진행 중' && j >= half; if (!miss) n++; subs.push({ tid: 'demo-tk-' + (i + 1), stu: NM('학생', stu), day: miss ? '' : late ? (function () { var x = new Date(a[6] + 'T00:00:00'); x.setDate(x.getDate() + 1); return ymd(x) > D(0) ? D(0) : ymd(x); })() : a[6] > D(0) ? D(0) : a[6], st: miss ? '미제출' : late ? '일부 제출' : '제출' }); });
   a[7] = n + '/' + who.length; });
 LS.setItem('hada-v3-task-sub', JSON.stringify(subs));
 scr('taskstd', { add: task.map(function (a, i) { return row('demo-tk-' + (i + 1), a); }) });
