@@ -41,7 +41,7 @@ module.exports = () => {
   ntWhy(r) { if (!this.ntSv(r)) return '서버 저장 없음 — 시안 표시만입니다(켜기 막음)'; if (!this.srvOn()) return ''; if (!this.ntBoss()) return '원장만 켤 수 있습니다'; const c = r.x && r.x.nt; if (c && !c.ch) return '채널 id가 없어 켤 수 없습니다'; if (c && !c.tp) return '템플릿 id가 없어 켤 수 없습니다'; return ''; }
   ntBoss() { try { return this.srvMe().role === '원장'; } catch (e) { return false; } }
   plColX(name) {
-    if (name === '보낼 수 있음') return { type: 'toggle', get: (r) => r.status === '보낼 수 있음', set: (r, on) => { if (on && this.ntWhy(r)) { this.notice(this.ntWhy(r)); return; } this.ntPut(r, on); }, ro: (r) => !!this.ntWhy(r) && r.status !== '보낼 수 있음', tgText: (r, on) => (this.ntSv(r) ? (on ? '' : (this.ntWhy(r) || '보내지 않음')) : '시안만') };
+    if (name === '보낼 수 있음') return { type: 'toggle', edX: () => true, get: (r) => r.status === '보낼 수 있음', set: (r, on) => { if (on && this.ntWhy(r)) { this.notice(this.ntWhy(r)); return; } this.ntPut(r, on); }, ro: (r) => !!this.ntWhy(r) && r.status !== '보낼 수 있음', tgText: (r, on) => (this.ntSv(r) ? (on ? '' : (this.ntWhy(r) || '보내지 않음')) : '시안만') };
     if (name === '템플릿 ID') return { chip: (r) => (/^비어 있음/.test(String(r[this.PS().cols.find((c) => c.name === '템플릿 ID').key] || '')) ? this.optClr('주황') : false) };
     if (name === '서버 저장') return { chip: (r) => (this.ntSv(r) ? false : this.optClr('회색')) };
     return null; }
