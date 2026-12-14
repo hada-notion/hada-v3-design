@@ -6,7 +6,7 @@
  * 데스크톱(768 이상)에서는 아무것도 하지 않음.
  */
 (function () {
-  const MQ = matchMedia('(max-width: 767px)'), MENU = __MENU__, ENTRY = __ENTRY__;   /* ENTRY = 시작하기 입구 칸 → 실제 자리(tools/base-links.cjs LINKS — PC 레일·주소와 같은 원본) */
+  const MQ = matchMedia('(max-width: ⟦값:폭-폰-끝⟧px)'), MENU = __MENU__, ENTRY = __ENTRY__;   /* ENTRY = 시작하기 입구 칸 → 실제 자리(tools/base-links.cjs LINKS — PC 레일·주소와 같은 원본) */
   const D = document, root = D.getElementById('m'), gate = D.getElementById('gate');
   if (!root) return;
   root.innerHTML = '<div id="m-v"></div><div id="m-sheet" hidden></div><div id="m-dlg" hidden></div><div id="m-toast" role="status" hidden></div>';

@@ -2,7 +2,7 @@
    좁은 폭(767 이하)에서만 보인다. 데스크톱(768 이상)에는 아무 규칙도 걸리지 않음 — 모든 규칙이 아래 @media 안.
    값 = 과제 261130-모바일UIUX조사 mobile-uiux-guide.md 1·2·4·6장(머리 56 · 탭 64 · 누를 거리 44 · 출결 48 · 입력 16) */
 #m{display:none}
-@media (max-width:767px){
+@media (max-width:⟦값:폭-폰-끝⟧px){
 :root{--m-pad:16px;--m-head:56px;--m-tab:64px;--m-act:48px;--m-ink:var(--ck-ink);--m-sub:var(--ck-sub);--m-line:var(--ck-line);--m-soft:var(--ck-soft);--m-edge:var(--ck-edge);--m-acc:var(--ck-acc);--m-accs:var(--ck-accs);--m-bg:var(--ck-bg);--m-on:var(--ck-on-dark)}   /* 공용 값 = 엔진에서 뽑은 변수(--ck-*, app/mobile-core-css.cjs VARS · PAL). 알림톡 미리보기 노랑 · 바탕은 부품 C-P23(parts/gen-p23.cjs) 말풍선에서 뽑음 — mobile.css 색 글 0 */
 html{-webkit-text-size-adjust:100%}
 #m:not([hidden]){display:block;position:fixed;inset:0;z-index:60;background:var(--m-bg);color:var(--m-ink);font-family:'Noto Sans KR',system-ui,sans-serif;font-size:14px;line-height:1.5;touch-action:manipulation;overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
