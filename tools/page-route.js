@@ -45,7 +45,7 @@
   }
   /* 끼움(대표 261213 규칙 3-2 "정보가 아닌 탭은 메뉴 페이지와 같은 레이아웃"): 개별 페이지 탭 = 그 줄을 가진 메뉴 화면 그대로 + 대상 필터 한 줄.
    *   hadaPage.embSrc(메뉴 주소 '#/큰/하위', 필터 [칸 이름, 조건, 값]) → 탭 본문 iframe 주소(그 메뉴의 앱 + ?emb=1) — 모르는 메뉴면 ''
-   *   끼운 앱(?emb=1): 틀(관 · 윗줄 · 사이드 · 화면 제목 줄)만 숨기고 보기 탭 · 도구 줄 · 표 · 보조창은 메뉴와 한 벌.
+   *   끼운 앱(?emb=1): 틀(관 · 윗줄 · 사이드 · 채팅 · 화면 제목 줄)만 숨기고 보기 탭 · 도구 줄 · 표 · 보조창은 메뉴와 한 벌.
    *   필터는 그 화면의 보기 탭마다 같은 규칙(사람이 필터 창에서 보고 고칠 수 있음 — 메뉴에서 거른 것과 같은 모양).
    *   저장: 화면 저장(hada-v3-screen-*)에는 데이터(s.lx)만 합쳐 쓰고 '어디'(rs · ss · 탭 · 필터 · 보조창)는 쓰지 않음 — 메뉴 화면 상태를 오염시키지 않게. */
   function embSrc(at, rule, tab, pd, open) {   /* rule = 한 줄 [칸, 조건, 값] 또는 여러 줄 [[...], [...]](모두 맞음) · tab = 끼울 보기 탭 이름(없으면 첫 탭 — 캘린더 같은 다른 레이아웃을 고를 때) · pd = 페이지 대시보드 이름(그 메뉴 현황 탭이 이 대상 몫 대시보드를 그림) */
@@ -82,7 +82,7 @@
     setTimeout(function () { try { if (window.frameElement && !window.frameElement.hasAttribute('data-ok')) window.frameElement.setAttribute('data-ok', '1'); } catch (e) { /* 그대로 */ } }, 5000);   /* 안전판: 엔진이 못 떠도 5초 뒤엔 보임(영영 빈 자리 방지) */
     var st = document.createElement('style');
     st.textContent = 'html[data-emb] [data-root]{grid-template-columns:0 1fr 0!important;grid-template-rows:0 auto 1fr!important;height:100vh!important;max-width:none!important;transition:none!important}'
-      + 'html[data-emb] [data-part="상단 바"],html[data-emb] [data-part="학원 칸"],html[data-emb] [data-part="사이드 칸"]{display:none!important}'   /* 틀 이름표(기본틀) */
+      + 'html[data-emb] [data-part="상단 바"],html[data-emb] [data-part="학원 칸"],html[data-emb] [data-part="사이드 칸"],html[data-emb] [data-part="채팅 칸"]{display:none!important}'   /* 틀 이름표(기본틀) */
       + 'html[data-emb] [data-pghead]>div:first-child,html[data-emb] [data-pghead]>[data-step]{display:none!important}'
       + 'html[data-emb] [data-pghead]{padding-top:0!important}html[data-emb] [role=tablist][data-tabl="1"]{visibility:hidden!important}';   /* 탭은 한 줄만(대표 261213 "탭이 2번 나올 필요 없어"): 끼운 화면의 보기 탭은 숨기고, 그 줄을 페이지 탭 줄과 겹쳐 도구 줄이 페이지 탭 줄 오른쪽에 오게 함(겹침 CSS = Full 개별 페이지 줄) */
     st.textContent += 'html[data-embopen] main,html[data-embopen] [data-pghead]{display:none!important}html[data-embopen] aside[data-aside]{width:100%!important;flex:1 1 0!important;border-left:0!important;animation:none}html[data-embopen] aside[data-aside] .awh{display:none}';
