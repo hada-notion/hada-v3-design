@@ -133,6 +133,9 @@
     return Object.assign({}, D0, { tabL: '개요', groups: [], periods: B.periods || [], months: B.months || D0.months, kpi: k(B.kpi), cards: k(B.cards).map((c, i) => Object.assign({ id: 'o' + i, grp: 0 }, c)), src: Object.assign({}, D0.src || {}, r && OV.src ? OV.src(r) || {} : {}),
       ovHead: r ? { st: st || '—', bg: C[0], ink: C[1], date: H.date || '', next: H.next || '', warn: H.warn || '', acts: (H.acts || []).map((a) => ({ t: a.t, go: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (a.go && a.go.at && window.hadaPage && window.hadaPage.goF) window.hadaPage.goF(a.go.at, a.go.f, a.go.tab); else if (typeof a.go === 'function') a.go(r); } })) } : { st: '대상 없음', bg: '⟦값:회색-2⟧', ink: '⟦값:회색-6⟧', date: '', next: '이 필터에 맞는 줄이 없습니다', warn: '', acts: [] } }); }
   dashView(data, VW, accent, stC, D) {
+    { const D0 = D || this.SPEC().dash;   /* 단형(대표 261214 '대시 두 형태'): 명세 dash.cols가 있으면 카드 격자 대신 세로 단 둘 — 머리 줄은 카드형 그대로, 본문만 dashCols */
+      if (D0 && D0.cols) { const base = this.dashView(data, VW, accent, stC, Object.assign({}, D0, { cols: undefined, kpi: [], cards: [], groups: undefined, periods: [] }));
+        return Object.assign(base, this.dashCols(D0), { chCards: [], chGrid: 'display:none', dEdOn: false, dEdOff: false, dAddOn: false, dAddPop: false, dKindOn: false, dPerOn: false }); } }
     const ov = (!D || D === this.SPEC().dash) && this.ovOn(); if (ov) { D = this.ovDash(D || this.SPEC().dash, data); VW = Object.assign({}, VW, { dl: undefined, dm: undefined }); }
     D = D || this.SPEC().dash; const DF = this.dashDef(D), G = DF.grid, WG = this.dashWidgets();
     D = Object.assign({}, D, { data, cards: (D.kpi || []).map((k, i) => Object.assign({ id: 'k' + i, type: 'num', grp: 0, big: i === 0, span: G.cols }, k)).concat(D.cards) });   /* 명세 kpi[] = 필수 숫자 카드(격자 맨 앞) */
@@ -182,6 +185,22 @@
     const t = new Date(); o.dAsOf = (t.getMonth() + 1) + '월 ' + t.getDate() + '일 기준';
     o.ovHdOn = !!(ov && D.ovHead); if (o.ovHdOn) { const h = D.ovHead; Object.assign(o, { ovSt: h.st, ovBg: h.bg, ovInk: h.ink, ovDate: h.date, ovDateOn: !!h.date, ovNext: h.next, ovNextOn: !!h.next, ovWarn: h.warn, ovWarnOn: !!h.warn, ovActs: h.acts, dEdOn: false, dEdOff: false, dAddOn: false, dAddPop: false, dKindOn: false }); }   /* 개요 = ① 상태 머리 + ② 숫자 + ③ 카드, 편집 · 카드 추가 없음 */
     return o;
+  }
+  // 단형 본문(대표 261214 '대시 두 형태'): 명세 dash = { cols: '1:3' | '2:2' | '3:1'(4칸 격자 왼쪽:오른쪽), left, right(블록 선언 = 보조창 끼움 선언 embedDecl 꼴: src · t · kinds · line · where …), link: '칸'(왼쪽 · 오른쪽 같은 칸 이름) | { l, r } }.
+  //   단마다 블록 하나(목록 · 표 · 캘린더 · 피드 — 공용 embedVals) 꽉 채움, 단 사이 세로 구분선 · 단 테두리 없음. link가 있으면 왼쪽 줄을 누른 값(dcSel)으로 오른쪽을 거름(다시 누르면 풀림). 폰 폭은 마크업(▼부품:dash-cols)이 위아래로 쌓음
+  dashCols(D) {
+    const S = this.state, RT = String(D.cols || '1:3').split(':').map(Number), ok = RT.length === 2 && RT.every((n) => n >= 1 && n <= 3) && RT[0] + RT[1] === 4, FR = ok ? RT : [1, 3];
+    const LK = D.link ? (typeof D.link === 'string' ? { l: D.link, r: D.link } : D.link) : null, sel = LK && S.dcSel ? S.dcSel : null;
+    const get = (x, k) => { if (x == null) return ''; if (x[k] != null) return x[k]; if (x.f && x.f[k] != null) return x.f[k]; let v; try { v = this.attrText ? this.attrText(x, k) : ''; } catch (e) { v = ''; } return v == null ? '' : v; };
+    const has = (x, k, v) => { const f = get(x, k), L = Array.isArray(f) ? f : String(f).split(/\s*[,·]\s*/).filter(Boolean); return L.map(String).indexOf(String(v)) >= 0; };
+    const one = (B, side) => {
+      const E = B ? this.embedDecl(Object.assign({ id: 'dc' + side + ':' + (B.src || '') }, B), {}) : null; if (!E) return { on: false, dcSide: String(side), dcSt: '' };
+      if (LK && side === 0) { const z0 = E.line; E.go = (x) => { const v = String(get(x, LK.l)); this.setState({ dcSel: sel && sel.v === v ? null : { v } }); };
+        E.line = (x) => { const z = z0(x); return sel && String(get(x, LK.l)) === sel.v ? Object.assign({}, z, { b: z.b || '보는 중', dot: this.accRes('⟦값:강조⟧') }) : z; }; }
+      if (LK && side === 1 && sel) { const r0 = E.rows; E.rows = () => r0().filter((x) => has(x, LK.r, sel.v)); E.t = (E.t || '') + ' · ' + sel.v; }
+      return Object.assign(this.embedVals(E, {}), { dcSide: String(side), dcSt: side === 0 ? 'padding-right:⟦값:간격-틀⟧px;' : 'border-left:⟦값:선-구분⟧;padding-left:⟦값:간격-틀⟧px;' });
+    };
+    return { dcOn: true, dcGrid: 'grid-template-columns:minmax(0,' + FR[0] + 'fr) minmax(0,' + FR[1] + 'fr);gap:0;', dcList: [one(D.left, 0), one(D.right, 1)] };
   }
   // 현황 편집(대표 261209): 카드 아무 데나 끌면 놓은 카드 자리로 옮김, 1 · 2 · 3칸, 빼기(빠진 카드는 [+ 카드 추가]에) — 배치 = vw.dl [{id, span}]
   edDdTog(key) { const on = this.state.edDd === key ? null : key; this.setState({ edDd: on }); if (typeof window === 'undefined' || !window.addEventListener) return; if (this._edAway) { window.removeEventListener('pointerdown', this._edAway, true); this._edAway = null; } if (!on) return; this._edAway = (ev) => { const t = ev && ev.target; if (t && t.closest && t.closest('[data-eddd]')) return; window.removeEventListener('pointerdown', this._edAway, true); this._edAway = null; if (this.state.edDd) this.setState({ edDd: null }); }; setTimeout(() => window.addEventListener('pointerdown', this._edAway, true), 0); }   /* 대시보드 편집 드롭다운(카드 크기·높이) = 공용 드롭다운 모양(버튼 + 목록 팝오버, 바깥 누르면 닫힘) */

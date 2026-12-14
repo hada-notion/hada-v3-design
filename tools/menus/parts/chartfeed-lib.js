@@ -35,7 +35,8 @@
     const setV = G.fix || CD.custom ? (o) => { const F = this.cfgOf(), dc = Object.assign({}, F.vw.dc || {}); dc[cid] = Object.assign({}, dc[cid] || {}, o); this.setCfg({ vw: Object.assign({}, F.vw, { dc }) }); } : (o) => { const F = this.cfgOf(); this.setCfg({ vw: Object.assign({}, F.vw, o) }); };
     const out = { id: cid, cs: CD.cs || 'flex:1;min-height:0;', chpXOn: !G.fix };
     const rows = rows0.filter((r) => r && !r.draft), EMP = '(비어 있음)', OTH = '그 밖', pad = (n) => String(n).padStart(2, '0');
-    const fmtN = (n) => (Math.round(n * 10) / 10).toLocaleString('ko-KR'), yU = !G.y ? (CD.u || unit) : (G.yR ? '%' : '');
+    const yU0 = !G.y ? (CD.u || unit) : (G.yR ? '%' : ''), yCol = G.y && !G.yR ? (this.COLS().find((x) => x.name === G.y) || (P.xcols || []).find((x) => x.name === G.y)) : null, won = yU0 === '원' || !!(yCol && yCol.numUnit === '원');   /* 돈 칸 · 단위 '원' = 돈 꼴 한 길 wonText(축 · 값 · 안내 글 모두, 단위 '원'은 wonText가 붙이니 따로 안 붙임) */
+    const fmtN = (n) => won ? this.wonText(n, { empty: '0원' }) : (Math.round(n * 10) / 10).toLocaleString('ko-KR'), yU = won ? '' : yU0;
     const dKey = (d) => { if (G.unit === 0) return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); if (G.unit === 1) { const m = this.weekStart(d); return m.getFullYear() + '-' + pad(m.getMonth() + 1) + '-' + pad(m.getDate()); } if (G.unit === 2) return d.getFullYear() + '-' + pad(d.getMonth() + 1); return String(d.getFullYear()); };
     const csrc = CD.csrc, AT = csrc ? (r, a) => { const v = this.dashSrcGet(csrc, r, a); return Array.isArray(v) ? v.join(', ') : v; } : (r, a) => this.attrText(r, a), NV = csrc ? (r, a) => this.dashSrcNum(csrc, r, a) || 0 : (r, a) => this.numVal(r, a);   /* 원천 차트(CD.csrc)면 칸 값을 원천 cols에서 */
     const xOf = (r) => { const t = AT(r, G.x); if (!G.dX) return t === '' || t == null ? EMP : String(t); const d = this.dParse(t); return d ? dKey(d) : null; };
@@ -354,7 +355,8 @@
     secs.forEach((g) => { const L = g.rr || []; g.cards.forEach((c, i) => { const r = L[i]; if (!r) return; c.ckn = tSt(r) === 'now' ? '1' : '0'; });
       const same = !!g.heads.length && W && L[0] && tk(L[0]) != null && L.every((r) => tk(r) === tk(L[0]));
       if (!same) g.cards.forEach((c, i) => { c.lateOn = !!L[i] && missR(L[i]); });
-      if (!g.heads.length || !L.length) return; const h = g.heads[g.heads.length - 1], o2 = cnt(L); h.xSum = sumT(o2); h.xBkOn = false; h.xTOn = false;
+      if (!g.heads.length || !L.length) return; const h = g.heads[g.heads.length - 1], o2 = cnt(L); h.xSum = sumT(o2);
+      if (P.rowHead && same) { const tch = (L[0].x && L[0].x.tch) || L[0].tch || '', okN = ST.filter((x) => /^(출석|지각)$/.test(x.v)).reduce((n, x) => n + (o2[x.v] || 0), 0); h.xSum = [tch ? '강사 ' + tch : '', '출석 ' + okN + '/' + L.length].filter(Boolean).concat(ST.filter((x) => !/^출석$/.test(x.v)).map((x) => x.v + ' ' + (o2[x.v] || 0)), [noneT + ' ' + (o2[''] || 0)]).join(' · '); }   /* 수업 머리 줄(⑥-02): 클래스 · 시각(머리 글) + 강사 · 출석 n/m(출석+지각 / 수강 학생) · 나머지 상태 수 */ h.xBkOn = false; h.xTOn = false;
       if (BK) { const gt = L.filter((r) => !valOf(r) && !ro(r)); h.xBkOn = true; h.xBkT = BK.label; h.xBkDis = gt.length ? '' : 'true'; h.xBkOp = gt.length ? '1' : '0.4'; h.xBkCur = gt.length ? 'pointer' : 'default'; h.xBkTip = gt.length ? '이 묶음 ' + noneT + ' ' + gt.length + P.unit + '만 ' + BK.to + this.ckRo2(BK.to) : (L.some((r) => !valOf(r)) ? '수정할 수 없는 줄입니다' : noneT + '인 줄이 없습니다');
         h.xBk = (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (!gt.length) return; const before = this.ckPut(gt, BK.to, null, true, C.col); if (before) this.notice(h.label + ' ' + noneT + ' ' + gt.length + P.unit + this.josa(P.unit, '을', '를') + ' ' + BK.to + this.ckRo2(BK.to) + ' 체크했습니다', before); }; }
       if (same) { const t = tSt(L[0]), m = L.filter(missR).length; h.xTOn = t !== 'now';
