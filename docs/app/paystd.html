@@ -6969,7 +6969,7 @@ class Component extends DCLogic {
       b.got = Math.max((Number(b.got) || 0) - amt, 0); if (b.got < (Number(b.amt) || 0)) b.st = '확정'; localStorage.setItem('hada-v3-bill', JSON.stringify(o));
     } catch (e) { return { ok: 0, fail: [{ who: r.name, why: '저장하지 못했습니다' }] }; }
     const LX = JSON.parse(JSON.stringify(this.state.lx || {})); LX.add = (LX.add || []).concat([{ nid: 'ref-' + bid + '-' + Date.now(), name: r.name, status: r.status, c0: r.c0, c1: '환불', c2: r.c2, c3: String(-amt), c4: r.c4 || '', c5: day, c6: '', c7: why }]);   /* 이 화면의 저장 상태에 바로 더함(다른 화면에서 쓰는 결제 받기와 달리 이 화면이 저장을 덮어쓰기 때문) */
-    this.setState({ lx: LX, bnv: Date.now() }); return { ok: 1, fail: [] }; }
+    this.setState({ lx: LX }); return { ok: 1, fail: [] }; }
   plStrip() {
     const K = (n) => (this.PS().cols.find((c) => c.name === n) || {}).key, amt = (r) => Number(String(r[K('금액')] || '').replace(/[^0-9-]/g, '')) || 0;
     const src = { pay: { t: '결제', unit: '건', rows: () => this.plData(), tbl: true, cols: [{ n: '달', k: 'opt', get: (r) => r[K('달')] }, { n: '금액', k: 'num', u: '원', get: amt }, { n: '종류', k: 'opt', get: (r) => r[K('종류')] }], line: 'row' } };
