@@ -93,7 +93,15 @@
       trashKind: Q.trashKind || 'trash', cascade: Q.cascade || [] }; }
   editNo() { const e = this.permOf().edit; return e.v === '불가' ? (e.why || '읽기 전용') : ''; }   /* 수정 막힘 이유(없으면 빈 글) */
   edXOf(r, name, key) { const P = this.SPEC(); { const m0 = typeof this.decEditNo === 'function' ? this.decEditNo(name) : null; if (m0) return m0; } if (r && name && P.tn && name === P.tn && this.plNameLock) { const m = this.plNameLock(r); if (m) return m; } if (r && name && P.inputCols && P.inputCols[name]) return true; const L = (P.cols || []).concat(P.xcols || [], ...(P.tabs || []).map((t) => t.cols || [])), c = L.find((x) => (x.edX || x.readOnly) && (name ? x.name === name : x.key === key)); return c && r ? (c.edX ? c.edX(r) : this.roColNo(c)) : null; }   /* 칸 readOnly { why } = 이유 글로 막음(ro-group-lib) */   /* 예외 칸 판정(명세 칸 edX(r) → true 고침 · 글 = 막는 이유 · 없으면 null) — 고정 기록 안의 메모 칸(청구 메모, 261210) */
-  trashNo() { const t = this.permOf().trash; return t.v === '불가' ? (t.why || '여기서는 삭제할 수 없습니다') : ''; }
+  trashNo() { const t = this.permOf().trash, k = this.trashPlan().kind; return t.v === '불가' ? (t.why || '여기서는 삭제할 수 없습니다') : (k === 'none' ? '여기서는 지우지 않습니다' : ''); }
+  /* 휴지통 모듈(3-06, 261214) — 지우기 종류 넷의 메뉴 글 · 끝 글 · 확인 글 한 곳. 종류 = 서버 trashKind(없으면 명세 perm.trashKind · '지우기' 선언) — trash 휴지통 · remove 빼기 · disable 사용 중지 · none 없음(고정 기록). 한글 이름(휴지통 · 빼기 · 사용 중지 · 없음)도 읽음 */
+  trashPlan() { const K = { '휴지통': 'trash', '빼기': 'remove', '사용 중지': 'disable', '없음': 'none' }, raw = this.permOf().trashKind, kind = K[raw] || (['trash', 'remove', 'disable', 'none'].indexOf(raw) >= 0 ? raw : 'trash');
+    const T = { trash: { label: '삭제', sub: '휴지통으로', done: '휴지통으로 이동했습니다', ask: '아래 줄도 같이 휴지통으로 갑니다', cf: '같이 휴지통', okT: '같이 지우기' },
+      remove: { label: '이 관에서 빼기', sub: '다른 관 기록은 남음', done: '이 관에서 뺐습니다', ask: '아래 줄도 이 관에서 같이 빠집니다', cf: '같이 빼기', okT: '같이 빼기' },
+      disable: { label: '사용 중지', sub: '이미 고른 줄은 그대로', done: '사용 중지했습니다', ask: '아래 줄도 같이 사용 중지합니다', cf: '같이 사용 중지', okT: '같이 중지' },
+      none: { label: '', sub: '', done: '', ask: '', cf: '', okT: '' } };
+    return Object.assign({ kind, show: kind !== 'none' }, T[kind]); }
+  trashMsg(one) { return one + ' · ' + this.trashPlan().done; }   /* 지운 뒤 알림 글 — 되돌리기 꾸러미와 같이 notice로 */
   goMenu(g) { const m = g && g.menu; if (!m) return null; if (typeof m[0] === 'number') return m; const M = this._frMenu || [], rs = M.findIndex(([x]) => x === m[0]), ss = rs < 0 ? -1 : M[rs][1].findIndex(([x]) => x === m[1]); return rs >= 0 && ss >= 0 ? [rs, ss] : null; }   /* 서버 go.menu = [묶음 이름, 메뉴 이름] → 자리 */
   makeOf() { const k = this.permOf().make, g = k.go && this.goMenu(k.go) ? { menu: this.goMenu(k.go), label: String(k.go.label || '').replace(/s*→s*$/, '') } : null; return { ok: k.v !== '불가', why: k.why, go: g }; }   /* 이 메뉴에서 만들 수 있나(서버 make 값이 오면 여기로 · 대표 261209 "생성 불가 = 가는 곳 단추") — noAdd = 이유 글, addGo = { menu: [rs, ss], label } */
   emptyOf(j) { const P = this.SPEC(), T = P.tabs, L = this.TL(), k = (L[j] || [])[1], M = this.makeOf();
