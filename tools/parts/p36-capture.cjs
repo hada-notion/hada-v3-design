@@ -92,5 +92,8 @@ const SNAPJS = fs.readFileSync(path.join(__dirname, "p37-snap.js"), "utf8").repl
   await snap(pg, "p36-print-card", PR);
   console.log(await pg.evaluate("[...document.querySelectorAll('[role=dialog][aria-label=\"인쇄 미리보기\"] label, [role=dialog][aria-label=\"인쇄 미리보기\"] input')].map(e=>(e.getAttribute('aria-label')||e.textContent.trim())+':'+e.tagName).slice(0,20)"));
   await pg.close();
-  await b.close(); saver.kill(); srv.close(); console.log("오류", errs);
+  await b.close(); saver.kill(); srv.close();
+  // 앱이 학원 색 변수로 낸 var(--강조, #hex)는 원본에 풀려 박힌 꼴이라 이름표로 되돌림(rebuild '원본 풀린 흔적 0' 검사)
+  if (!PROBE) for (const f of fs.readdirSync(OUT)) { const q = path.join(OUT, f), t = fs.readFileSync(q, "utf8"), u = t.replace(/var\(--강조[^)]*,\s*#[0-9A-Fa-f]{6}\)/g, "⟦값:강조|글자⟧"); if (u !== t) { fs.writeFileSync(q, u); console.log("이름표로", f); } }
+  console.log("오류", errs);
 })();
