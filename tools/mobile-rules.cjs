@@ -82,7 +82,7 @@ if (require.main === module) {
     // 시험의 시험: 깨끗한 원본에 어긴 줄 하나씩 넣고 그 검사가 잡는지
     const base = {}; FILES.forEach((f) => { base[f] = fs.readFileSync(path.join(__dirname, f), "utf8"); });
     const CASES = [
-      ["mobile.css 공용 부품 색 사본", "mobile.css", (t) => t.replace(/\}\s*$/, ".m-ckr{border-top:1px solid #EFEEEB}\n}"), /공용 부품 색 사본/],
+      ["mobile.css 공용 부품 색 사본", "mobile.css", (t) => t.replace(/\}\s*$/, ".m-ckr{border-top:⟦값:선-구분⟧}\n}"), /공용 부품 색 사본/],
       ["mobile.css 지금 묶음 색 사본", "mobile.css", (t) => t.replace(/\}\s*$/, ".m-ckg[data-now=\"1\"]{background:#F4F7FD}\n}"), /공용 부품 색 사본/],
       ["mobile.css 공용 클래스 고침", "mobile.css", (t) => t.replace(/\}\s*$/, ".ck-seg button{height:44px}\n}"), /공용 부품 클래스를 고침/],
       ["mobile.js rgb 색", "mobile.js", (t) => t.replace(/\}\)\(\);\s*$/, "  const zz = 'rgb(31,30,27)';\n})();"), /mobile\.js 색 값 사본/],
@@ -91,7 +91,7 @@ if (require.main === module) {
       ["E 밖 줄 칸 k0", "mobile.js", (t) => t.replace(/\}\)\(\);\s*$/, "  const zz = (x) => x.k0 + w.att;\n})();"), /줄 칸 직접 읽기/],
       ["E 밖 원본 줄 속", "mobile.js", (t) => t.replace(/\}\)\(\);\s*$/, "  const zz = (w) => w.ref.lesson;\n})();"), /줄 칸 직접 읽기/],
       // 3차 재검사 빈틈 5개(대표 작업 261213)
-      ["목록 밖 클래스 색(.m-ckh)", "mobile.css", (t) => t.replace(/\}\s*$/, ".m-ckh{border-top:1px solid #E3E1DC}\n}"), /공용 값 사본/],
+      ["목록 밖 클래스 색(.m-ckh)", "mobile.css", (t) => t.replace(/\}\s*$/, ".m-ckh{border-top:⟦값:선-구분⟧}\n}"), /공용 값 사본/],
       ["변수로 돌아간 사본(--m-soft)", "mobile.css", (t) => t.replace(/--m-soft:var\(--ck-soft\)/, "--m-soft:#EFEEEB"), /공용 값 사본/],
       ["css 이름 색(aliceblue)", "mobile.css", (t) => t.replace(/\}\s*$/, ".m-ckh{background:aliceblue}\n}"), /이름 색/],
       ["js 이름 색('aliceblue')", "app/mobile-parts.js", (t) => t + "\nconst zz = 'aliceblue';", /이름 색/],
