@@ -956,7 +956,9 @@
     const G = [['기본', [['school', '학교', fr.school], ['grade', '학년', fr.grade], ['gender', '성별', fr.gender], ['bd', '생년월일', ds(fr.bd)], ['addr', '주소', fr.addr], ['sib', '형제/자매', sibN]]],
       ['연락처', [['sp', '학생', fr.sp]].concat(gRows)],
       ['문의', [['iq', '문의 일시', ds(fr.iq)], ['src', '문의 경로', fr.src], ['want', '희망 시작일', ds(fr.want)]].concat(noE || part === 'inq' ? [['hold', '등록 보류', '']] : []).concat(part === 'inq' && hd ? [['hw', '보류 사유', fr.hw || '']] : [])   /* 보류를 켜면 아래 줄은 보류 사유 하나(대표 261214, 속성은 '긴 글' — prop-longtext가 main에 들어오면 선언을 그 이름으로, 지금은 한 줄 글) */]];
-    if (part === 'info') G.splice(2, 1); else if (part === 'inq') G.splice(0, 2);   /* 문의 탭 = 문의 묶음(문의일 · 경로 · 희망 시작일 · 등록 보류 스위치), 정보 탭 = 기본 · 연락처(대표 261214) — 문의 탭이 없는 상태(재원 · 퇴원 등)는 part 없이 옛 3묶음 그대로 */
+    const SC = isNw0 ? [] : (sel0.sch || []), mis = !isNw0 && this.stuSchMis(sel0);   /* 학적 묶음(대표 261214, 서버 판 83): 줄 = 학교 · 'YYYY.MM – 지금/YYYY.MM', 지금 학교가 맨 위 — 읽기(고치기 · 지난 학교 접힘 · [+ 지난 학교 더하기]는 다음 판) */
+    if (SC.length || mis) G.splice(1, 0, ['학적', SC.slice().sort((a, b) => (a.to ? 1 : 0) - (b.to ? 1 : 0) || String(b.from).localeCompare(String(a.from))).map((x, i) => ['sch:' + i, x.school || '-', (x.from || '') + ' – ' + (x.to || '지금')]).concat(mis ? [['schmis', '학교급 어긋남', '학년은 ' + (fr.grade || '-') + ', 학교는 ' + (fr.school || '-') + ' — 학교 바꾸기']] : [])]);
+    if (part === 'info') { const q = G.findIndex((g) => g[0] === '문의'); if (q >= 0) G.splice(q, 1); } else if (part === 'inq') { const q = G.findIndex((g) => g[0] === '문의'); G.splice(0, G.length, G[q]); }   /* 문의 탭 = 문의 묶음(문의일 · 경로 · 희망 시작일 · 등록 보류 스위치), 정보 탭 = 기본 · 연락처(대표 261214) — 문의 탭이 없는 상태(재원 · 퇴원 등)는 part 없이 옛 3묶음 그대로 */
     if (isNw0) G.splice(0, 3, G[1], G[2], G[0]);   /* 문의 접수(대표 261212 안 3): 새 학생은 보호자 번호 · 문의 경로가 먼저 — 통화 중에 적는 칸부터, 기본 정보는 아래 */
     // 설명은 줄 이름 옆 (?)에만(대표 261208)
     const HLP = { hold: '수강이 없는 학생만 씁니다. 켜면 신규문의에서 빠져 등록 보류로 가고, 끄면 신규문의로 돌아옵니다.', pr: '알림톡·연락을 이 보호자 번호로 먼저 발송합니다. 번호를 적은 보호자만 고를 수 있습니다.', addr: '등·하원 차량이나 우편 안내에 씁니다. 동·호수까지 적지 않아도 됩니다.', sib: '이 학원에 다니는 형제·자매를 이어 둡니다. 이름이나 학교로 찾아 추가하고, 이어 둔 학생은 서로의 정보에 함께 보입니다.' };
@@ -971,7 +973,7 @@
       return { id, k, lkS: lkd ? 'background:⟦값:파랑-2⟧' : 'outline:0', vS: cg ? this.asChipVS(cg) : '', omOn: !!cg, om: (e) => this.asOmOpen(CHC, x, cg, e), v: x || '비어 있음', sub: id === 'bd' && x ? (this.bdInfo(fr.bd).age || '') : '', ink: x ? '⟦값:회색-9⟧' : '⟦값:회색-6⟧', view: !act && !ro, act, actS: act || ro ? '1' : '0', hiS: S.ce && S.ce.k === id && S.ce.key === this.rowKey(sel0) ? '1' : '0', fl: act ? (FL[id] || []) : [], cur: ro ? 'default' : (act ? 'default' : 'pointer'), lpt: act && !['sib'].includes(id) ? '⟦값:간격-10⟧px' : '0', tip: ro ? '' : (act ? '' : '눌러서 수정'), hlpOn: !!HLP[id], hlpT: HLP[id] || '', hlpO: this.state.hlp === id && this._hlpOn === id ? '1' : '0', hlpX: this.state.hlp === id && this._hlpOn === id ? 'true' : 'false',
         hlpTog: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); this.hlpTog(id); },
         errOn: false, errT: e, hdOn: !!sw, hdP: sw ? sw.hdP : 'false', hdBg: sw ? sw.hdBg : '', hdX: sw ? sw.hdX : '0', hdSub: sw ? sw.hdSub : '', hdTog: sw ? (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); sw.hdTog(); } : () => {},
-        go: (ev) => { if (ro || act) return; if (ev && ev.target && ev.target.closest && ev.target.closest('button,input')) { if (ev.target.closest('[data-ierow] [data-ddpop]')) return; } this.ieGo(id, g); } };
+        go: (ev) => { if (ro || act || /^sch/.test(id)) return; if (ev && ev.target && ev.target.closest && ev.target.closest('button,input')) { if (ev.target.closest('[data-ierow] [data-ddpop]')) return; } this.ieGo(id, g); } };
     }) }));
   }
   GK() { return ['어머니', '아버지', '기타']; }
