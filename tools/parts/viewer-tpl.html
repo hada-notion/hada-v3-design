@@ -6,7 +6,7 @@
 <title>공용 부품 보기</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
-:root{--a:#2F4FA8;--ink:#1F1E1B;--g:#6B6962;--bd:#E3E1DC;--bg:#F7F7F5;--sel:#E8EDF8;--ok:#1E6B3A;--line:#CFCCC5;--hov:#F1F4FB;--card:#fff}
+:root{--a:#2F4FA8;--ink:#1F1E1B;--g:#6B6962;--bd:#E3E1DC;--bg:#F7F7F5;--sel:#E8EDF8;--ok:#1E6B3A;--line:#CFCCC5;--hov:#F1F4FB;--card:#fff;--bad:#9B2C20;--warn:#8A4A0B}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif}
 .app{display:grid;grid-template-columns:280px 1fr;height:100vh}
@@ -140,6 +140,14 @@ function drawInfo(it) {
   u.notes.forEach((n) => w.appendChild(el("div", "", n)));
   if (!u.list.length && !u.notes.length) w.textContent = "연결 안 적힘 (tools/parts/sheet-parts.json에 더하면 나옴)";
   box.appendChild(row("쓰는 화면", w));
+  if (it.tab === "new") {   /* 실제 화면과 맞음 / 다름 — tools/parts/real-check.json(Playwright로 실제 화면과 대조) */
+    const R = it.real, r = el("div"), tone = !R ? "var(--g)" : R.판정 === "맞음" ? "var(--ok)" : R.판정 === "다름" ? "var(--bad)" : "var(--warn)";
+    const b = el("b", "", R ? R.판정 : "아직 대조 안 함"); b.style.color = tone; r.appendChild(b);
+    if (R && R.다름) r.appendChild(document.createTextNode(" — " + R.다름));
+    if (R && R.날짜) r.appendChild(el("small", "", " (" + R.날짜 + " 대조)"));
+    if (R && R.열기) { const a = el("a", "", "실제 화면 열기 ↗"); a.href = "../" + R.열기; a.target = "_blank"; a.rel = "noopener"; a.style.marginLeft = "10px"; r.appendChild(a); }
+    box.appendChild(row("실제 화면", r));
+  }
 }
 function go(i) {
   cur = i;
