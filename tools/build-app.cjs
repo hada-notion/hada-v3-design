@@ -625,6 +625,13 @@ let BRS=[[0,'본관','','${HV("파랑-2.2")}','${HV("파랑-7.2")}'],[1,'2관','
 const PAL0=[['${HV("파랑-2.2")}','${HV("파랑-7.2")}'],['${HV("초록-2")}','${HV("초록-6")}'],['${HV("주황-2")}','${HV("주황-7")}'],['${HV("보라-2")}','${HV("보라-7")}']];
 function syncBrs(){ try{ if(SRV||!window.hadaBranch) return; const L=hadaBranch.list(); if(!L.length) return; const r=L.filter(b=>!b.closed).map(b=>[b.i,b.name,'',PAL0[b.i%PAL0.length][0],PAL0[b.i%PAL0.length][1]]); if(r.length>1) r.push([-1,'전체 관','모든 관 합계','${HV("회색-2")}','${HV("회색-8")}']); if(r.length) BRS=r; }catch(e){} }
 const d=new Date(), TODAY=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+/* 관별 재원 · 강사 수(대표 261214): 체험 · 로컬 = 화면이 셈해 적은 저장(hada-v3-br-stat, 값 = 화면 엔진 val-lib brStatPublish). 서버(?srv=1)는 서버 me의 관 목록(branch_names)이 {id, name}뿐이라 숫자가 없음 → 숨김(요청 = tools/modules/기획/서버-요청.md). 모르면 null → 그 말 · 그 칸만 숨김(0 · 가짜 숫자 안 씀) */
+function brStat(i){ if(SRV) return {s:null,t:null}; try{ const b=BRS.find(x=>x[0]===i), o=((JSON.parse(localStorage.getItem('hada-v3-br-stat')||'null')||{}).b||{})[b?b[1]:''];
+  return o?{s:Number.isFinite(o.s)?o.s:null,t:Number.isFinite(o.t)?o.t:null}:{s:null,t:null}; }catch(e){ return {s:null,t:null}; } }
+function brStatTot(){ const L=BRS.filter(x=>x[0]>=0), st=L.map(x=>brStat(x[0])); let s=null,t=null;
+  if(st.length&&st.every(x=>x.s!=null)) s=st.reduce((a,x)=>a+x.s,0);
+  if(!SRV){ try{ const T=(JSON.parse(localStorage.getItem('hada-v3-br-stat')||'null')||{}).T; if(Number.isFinite(T)) t=T; }catch(e){} }
+  return {s,t}; }
 function seenTxt(v){ if(!v) return ''; if(v===TODAY) return '최근 접속 오늘'; const p=v.split('-'); return '최근 접속 '+(+p[1])+'월 '+(+p[2])+'일'; }   // 앞 점은 부르는 쪽이 설명과 이을 때만(대표 261213)
 // 프로필: 틀 원본(Full.dc.html prof-btn · prof-menu)을 그대로 — 위 PROF. 자리만 입구 머리줄(.g-top)
 function profHtml(){ const n=G.name||'사용자';
@@ -761,18 +768,19 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S.prof){ e.prevent
 function phTarget(){ const r=BRS.filter(b=>b[0]>=0); if(S.pb!=null&&r.some(b=>b[0]===S.pb)) return S.pb; const l=lastOne(); return ((r.find(b=>b[0]===l)||r[0])||[0])[0]; }
 function phBoss(){ let r=''; try{ r=window.hadaRole?hadaRole.role():(localStorage.getItem('hada-v3-role')||'').trim(); }catch(e){} return !r||r==='원장'||r==='실장'; }   // 사진 변경 = 원장 · 실장만(입구엔 role.js가 없을 수 있어 같은 저장을 직접 읽음 — 없으면 원장)
 function heroB(){ const v=phTarget(), b=BRS.find(x=>x[0]===v)||[v,''], a=PH[v]||[], i=Math.min(S.pi||0,Math.max(a.length-1,0)); S.pb=v; S.pi=i;
-  return GP.bhero({phs:a.map((d,j)=>[j,phUrl(d)]),cur:i,btn:phBoss()?GP.phbtn(b[1],a.length>0):'',hi:esc(G.name||'사용자')+'님, 어서 오세요',aca:'하다학원',n:BRS.filter(x=>x[0]>=0).length,capt:esc(b[1])+(a.length>1?' · '+(i+1)+'/'+a.length:'')}); }
+  return GP.bhero({phs:a.map((d,j)=>[j,phUrl(d)]),cur:i,btn:phBoss()?GP.phbtn(b[1],a.length>0):'',hi:esc(G.name||'사용자')+'님, 어서 오세요',aca:'하다학원',stats:(()=>{ const k=brStatTot(), l=[[BRS.filter(x=>x[0]>=0).length,'관']]; if(k.s!=null) l.push([k.s,'재원생']); if(k.t!=null) l.push([k.t,'강사']); return l; })(),capt:esc(b[1])+(a.length>1?' · '+(i+1)+'/'+a.length:'')}); }
 /* 관 목록(대표 261213): 한 쪽 5개(첫 쪽 맨 위 = 마지막으로 쓴 관) · 6개부터 쪽 점 + ‹ › + ←/→ · 16개부터 점 위에 이름 찾기 · '전체 관' 줄은 넘기는 쪽 밖, 점 아래 고정 */
 const BPN=5;
 /* '전체 관 보기' 누름 = 이 한 함수(대표 261213). 지금은 준비 중 화면 — 전체 관 페이지가 합쳐지면 enterBr(-1)(또는 그 페이지 주소)로 바꿈 */
 function pickAll(){ if(ALL_READY) return enterBr(-1); S.view='allsoon'; paint(); const f=gEl.querySelector('[data-g="allback"]'); if(f) f.focus(); }
 function lastOne(){ const l=G.lastBr; return l==null||l<0?((G.lastOne!=null&&G.lastOne>=0)?G.lastOne:0):l; }   // 마지막으로 쓴 관(전체 관 제외)
 function bCalc(){ const last=lastOne(), all=BRS.filter(b=>b[0]>=0).sort((a,b)=>(b[0]===last)-(a[0]===last)), tot=BRS.find(b=>b[0]<0), many=all.length>=16, q=many?(S.bq||'').trim():'', L=q?all.filter(b=>b[1].indexOf(q)>=0):all, n=Math.max(1,Math.ceil(L.length/BPN)), cur=Math.min(Math.max(S.bpg||0,0),n-1); S.bpg=cur;
-  const row=([v,name,meta,bg,ink])=>GP.aca({v,name,bg,ink,on:v===last,meta:[esc(meta),seenTxt((G.seenBr||{})[v])].filter(Boolean).join(' · ')});   // 설명이 있을 때만 ' · '
+  const row=([v,name,meta,bg,ink])=>GP.aca({v,name,bg,ink,on:v===last,meta:[esc(meta),(()=>{ const k=brStat(v); return k.s!=null?'재원 '+k.s+'명':''; })(),(()=>{ const k=brStat(v); return k.t!=null?'강사 '+k.t+'명':''; })(),seenTxt((G.seenBr||{})[v])].filter(Boolean).join(' · ')});   // 설명이 있을 때만 ' · '
   return { rows:L.slice(cur*BPN,cur*BPN+BPN).map(row).join('')+(L.length?'':GP.bnone('이름에 “'+esc(q)+'”가 든 관이 없습니다.')), paged:all.length>BPN, many, n, cur, tot:tot?GP.allbr('모든 관 합계'):'' }; }
 function bList(){ const c=bCalc(); return GP.blist(c.rows,(c.paged?(c.many?GP.bfind(S.bq||''):'')+GP.pager(c.n,c.cur):'')+c.tot); }
 function bRefresh(focusG){ const c=bCalc(), r=gEl.querySelector('.g-brows'), w=gEl.querySelector('.g-bpgw'); if(r) r.innerHTML=c.rows; if(w) w.outerHTML=GP.pager(c.n,c.cur); if(focusG){ const f=gEl.querySelector('[data-g="'+focusG+'"]'); if(f&&!f.disabled) f.focus(); else { const r1=gEl.querySelector('.g-brows .g-aca'); if(r1) r1.focus(); } } }
 function bGo(d,focusG){ const c=bCalc(), k=Math.min(Math.max(c.cur+d,0),c.n-1); if(k===c.cur) return; S.bpg=k; bRefresh(focusG); }
+window.addEventListener('storage',e=>{ if(e.key!=='hada-v3-br-stat'||SRV) return; try{ if(!gEl||!gEl.querySelector('.g-brows')) return; const h=gEl.querySelector('.g-hero'); if(h) h.outerHTML=heroB(); bRefresh(); }catch(x){} });   /* 뒤에서 도는 화면이 관별 숫자를 적으면 입구 숫자도 따라 그림(체험 · 로컬) */
 function setPh(v){ if(v==null||v<0||S.pb===v) return; S.pb=v; S.pi=0; const h=gEl.querySelector('.g-hero'); if(h) h.outerHTML=heroB(); }
 function setPi(i){ const a=PH[phTarget()]||[]; if(a.length<2) return; S.pi=(i+a.length)%a.length; gEl.querySelectorAll('.g-hero .g-ph,.g-hero .g-dots i').forEach(e=>e.classList.toggle('on',+e.dataset.ph===S.pi)); const c=gEl.querySelector('.g-capt'), b=BRS.find(x=>x[0]===S.pb); if(c&&b) c.textContent=b[1]+' · '+(S.pi+1)+'/'+a.length; }
 // 외관 사진 업로드: 지금 보이는 관(사진이 없으면 마지막 관)에 올림. 긴 변 1600px JPEG로 줄여 저장, 알림에서 되돌리기
