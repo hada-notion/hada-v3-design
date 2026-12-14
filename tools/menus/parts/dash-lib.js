@@ -133,11 +133,11 @@
     return Object.assign({}, D0, { tabL: '개요', groups: [], periods: B.periods || [], months: B.months || D0.months, kpi: k(B.kpi), cards: k(B.cards).map((c, i) => Object.assign({ id: 'o' + i, grp: 0 }, c)), src: Object.assign({}, D0.src || {}, r && OV.src ? OV.src(r) || {} : {}),
       ovHead: r ? { st: st || '—', bg: C[0], ink: C[1], date: H.date || '', next: H.next || '', warn: H.warn || '', acts: (H.acts || []).map((a) => ({ t: a.t, go: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (a.go && a.go.at && window.hadaPage && window.hadaPage.goF) window.hadaPage.goF(a.go.at, a.go.f, a.go.tab); else if (typeof a.go === 'function') a.go(r); } })) } : { st: '대상 없음', bg: '⟦값:회색-2⟧', ink: '⟦값:회색-6⟧', date: '', next: '이 필터에 맞는 줄이 없습니다', warn: '', acts: [] } }); }
   dashView(data, VW, accent, stC, D) {
-    { const D0 = D || this.SPEC().dash;   /* 단형(대표 261214 '대시 두 형태'): 명세 dash.cols가 있으면 카드 격자 대신 세로 단 둘 — 머리 줄은 카드형 그대로, 본문만 dashCols */
+    { const D0 = D || this.dashSpec();   /* 단형(대표 261214 '대시 두 형태'): 명세 dash.cols가 있으면 카드 격자 대신 세로 단 둘 — 머리 줄은 카드형 그대로, 본문만 dashCols */
       if (D0 && D0.cols) { const base = this.dashView(data, VW, accent, stC, Object.assign({}, D0, { cols: undefined, kpi: [], cards: [], groups: undefined, periods: [] }));
         return Object.assign(base, this.dashCols(D0), { chCards: [], chGrid: 'display:none', dEdOn: false, dEdOff: false, dAddOn: false, dAddPop: false, dKindOn: false, dPerOn: false }); } }
-    const ov = (!D || D === this.SPEC().dash) && this.ovOn(); if (ov) { D = this.ovDash(D || this.SPEC().dash, data); VW = Object.assign({}, VW, { dl: undefined, dm: undefined }); }
-    D = D || this.SPEC().dash; const DF = this.dashDef(D), G = DF.grid, WG = this.dashWidgets();
+    const ov = (!D || D === this.SPEC().dash) && this.ovOn(); if (ov) { D = this.ovDash(D || this.dashSpec(), data); VW = Object.assign({}, VW, { dl: undefined, dm: undefined }); }
+    D = D || this.dashSpec(); const DF = this.dashDef(D), G = DF.grid, WG = this.dashWidgets();
     D = Object.assign({}, D, { data, cards: (D.kpi || []).map((k, i) => Object.assign({ id: 'k' + i, type: 'num', grp: 0, big: i === 0, span: G.cols }, k)).concat(D.cards) });   /* 명세 kpi[] = 필수 숫자 카드(격자 맨 앞) */
     const comp = (c) => { if (!c.src || !(D.src || {})[c.src]) return c; const s = D.src[c.src], o = {};   /* 카드 선언 → 틀이 부르는 함수: src · where · not · sort → rows, line(줄 모양 선언), sub(글틀 {n}), date(칸 이름), cb({col}), pts({x, s | sc, w}) */
       if (!c.rows) o.rows = () => this.dashSrcRows(D, c.src, c.where, c.sort, c.not, false, c.scope);
@@ -186,6 +186,8 @@
     o.ovHdOn = !!(ov && D.ovHead); if (o.ovHdOn) { const h = D.ovHead; Object.assign(o, { ovSt: h.st, ovBg: h.bg, ovInk: h.ink, ovDate: h.date, ovDateOn: !!h.date, ovNext: h.next, ovNextOn: !!h.next, ovWarn: h.warn, ovWarnOn: !!h.warn, ovActs: h.acts, dEdOn: false, dEdOff: false, dAddOn: false, dAddPop: false, dKindOn: false }); }   /* 개요 = ① 상태 머리 + ② 숫자 + ③ 카드, 편집 · 카드 추가 없음 */
     return o;
   }
+  // 탭마다 대시(대표 261214 tab-dash): 지금 탭이 탭 대시(번호 -2-i)이면 그 탭 선언 tabs[i].dash(단형 { cols, left, right, link? } — 카드형은 메뉴 대시 하나(번호 -1)로 충분, 이번 판은 단형만), 아니면 메뉴 대시 SPEC().dash. 개별 페이지 탭 본문도 같은 선언을 읽을 수 있게 j를 받음
+  dashSpec(j) { const k = this.tabK(j); if (k <= -2) { const t = (this.SPEC().tabs || [])[-2 - k]; return t && t.dash ? t.dash : undefined; } return this.SPEC().dash; }
   // 단형 본문(대표 261214 '대시 두 형태'): 명세 dash = { cols: '1:3' | '2:2' | '3:1'(4칸 격자 왼쪽:오른쪽), left, right(블록 선언 = 보조창 끼움 선언 embedDecl 꼴: src · t · kinds · line · where …), link: '칸'(왼쪽 · 오른쪽 같은 칸 이름) | { l, r } }.
   //   단마다 블록 하나(목록 · 표 · 캘린더 · 피드 — 공용 embedVals) 꽉 채움, 단 사이 세로 구분선 · 단 테두리 없음. link가 있으면 왼쪽 줄을 누른 값(dcSel)으로 오른쪽을 거름(다시 누르면 풀림). 폰 폭은 마크업(▼부품:dash-cols)이 위아래로 쌓음
   dashCols(D) {
