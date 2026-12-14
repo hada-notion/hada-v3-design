@@ -168,6 +168,7 @@
           let bad = 0; Promise.all(lk).then((xs) => { bad = xs.some((x) => !x.ok); return this.srvLoad(); }).then(() => { this._srvBusy = 0; const i = this.stuData().findIndex((x) => x.sid === id); if (i >= 0) this.setState({ row: i, none: false, aside: true, dtab: 0 }); this.notice(b.name + this.josa(b.name, '을', '를') + ' 추가했습니다' + (bad ? ' · 형제 일부는 다른 보호자가 있어 잇지 못했습니다' : '')); });
         });
       },
+      stuEnrOpen(o, nm) { this.enrGo({ nw: nm, add: 1 }); },   /* 수강등록 = 수강학생 화면의 같은 창(enrAddDecl)으로 건너가 서버에 저장 — 수강 탭 '+ 추가' · 단추 모두 이 길 */
       holdSet(o, r, on) { if (!r || !r.sid) return o.call(this, r, on); this.setState({ mm: null }); this.srvEdits([{ c: (r.srv || {})['보류'], col: '보류', val: on ? 'true' : 'false' }], "'" + r.name + "' · " + (on ? '등록 보류로 이동했습니다' : '신규문의로 되돌렸습니다')); },
       libAct(o, act, names) {
         if (act === 'hold' || act === 'unhold') { const D = this.stuData(), J = [];

@@ -3,7 +3,7 @@
  "base": "Full",
  "title": "설정",
  "menu": [
-  11,
+  12,
   5
  ],
  "state": "{ sTab: {}, sd: null }",
