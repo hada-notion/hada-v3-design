@@ -4,8 +4,8 @@
   //   보조창 = 정보 · 재원 명단(끼워 넣는 보기, 학생 > 수강학생 등록 줄). 종강하기 = 줄 메뉴(오늘로 종강일 + 공용 시간표 줄도 오늘로 끝냄, 되돌리기 가능)
   SPEC() { return this._spec || (this._spec = {
     noun: '클래스', unit: '개', tn: '클래스', add: { ways: '한 개' }, baseTab: '클래스 목록',
-    aside: { label: '클래스 상세 서랍', tabs: ['정보', '개요', '시간표', '수강학생', '수업'], em: (r, c, tab) => this.clAsEm(r, c, tab), head: (r) => ({ info: [r.subj, r.grade, r.tch].filter(Boolean) }), blocks: (r, c) => this.clBlocks(r, c),
-      page: { tabs: ['정보', '개요', '시간표', '수강학생', '수업', '기록'], em: (r, c, tab) => (tab === '기록' ? this.clRecEm(r) : this.clAsEm(r, c, tab)) } },   /* 개별 페이지(대표 261213): 기본 탭 정보 · 개요 · 연결 탭(시간표 · 수강학생 · 수업) · 기록 */
+    aside: { label: '클래스 상세 서랍', kpiTab: '개요', tabs: (r) => this.clTabs(r), em: (r, c, tab) => this.clAsEm(r, c, tab), head: (r) => ({ info: [r.subj, r.grade, r.tch].filter(Boolean) }), blocks: (r, c) => this.clBlocks(r, c),
+      page: { kpiTab: '개요', tabs: (r) => this.clTabs(r), em: (r, c, tab) => this.clAsEm(r, c, tab) } },   /* 개별 페이지(대표 261213): 기본 탭 정보 · 개요 · 연결 탭(시간표 · 수강학생 · 수업) · 기록 */
     view: 0,
     stChips: { vals: ['운영 중', '개강 예정', '종강'], now: ['운영 중', '개강 예정'], view: '클래스', label: '상태' },   /* R1: 상태 탭 → 칩(기본 = 지금 할 것) */
     tabs: [
@@ -275,7 +275,12 @@
         '종강': { head: (r) => ({ date: dt(r.sd) + ' ~ ' + dt(r.edd), next: '운영 ' + (mon(r.sd, r.edd) + 1) + '개월 · 수강했던 학생 ' + new Set(enr(r).map((x) => x.name)).size + '명', acts: [{ t: '수강 이력', go: go('#/클래스/수강학생', r.name) }] }),
           kpi: (r) => [{ t: '운영 기간', u: '개월', now: () => mon(r.sd, r.edd) + 1 }, { t: '수강했던 학생', u: '명', now: { src: 'oEnr', agg: 'uniq', col: '학생' } }, { t: '과제', u: '건', now: cnt('oTask') }, { t: '테스트 평균', u: '점', now: () => avg(r) }],
           cards: [L('o-enr', '수강 이력', 'oEnr', 2, '수강 기록이 없습니다'), L('o-exam', '테스트', 'oExam', 2, '테스트가 없습니다')] } } }; }
-  clAsEm(r, c, tab) { return tab === '개요' ? this.clOvEm(r) : tab === '수강학생' ? this.clStuEm(r) : tab === '시간표' ? this.clTtEm(r) : tab === '수업' ? this.clLessonEm(r) : null; }
+  // 클래스 개별 페이지 탭(탭설계-03 3-1, 대표 261214): 개요(속성 폼) · 시간표 · 교재 · 수강학생 — 개강 예정 · 운영 중 = 이 네 탭 / 종강 = 개요 · 수강학생 · 시간표(기록). 보조창 = 개별 페이지 축소형이라 같은 탭. 옛 '수업 · 기록' 탭은 뺌(수업 = 수업일정 메뉴를 이 반으로 거른 보기, 기록 원천 없음).
+  //   엔진 대기: 시간표 탭의 주 캘린더 · 수강학생 탭 3분할은 page-embed(E2) 뒤에 선언으로 바꿈. 지금은 기존 끼움(clTtEm · clStuEm) 그대로.
+  clTabs(r) { return r && r.status === '종강' ? ['개요', '수강학생', '시간표'] : ['개요', '시간표', '교재', '수강학생']; }
+  clBookEm(r) { const nm = r.name || '', L = this.cbBooks(nm) || [];
+    return { id: 'cl-book', t: '교재', unit: '권', kinds: ['list'], kind: 'list', rows: () => L.map((b) => ({ k: b, t: b })), key: (x) => x.k, line: (x) => ({ t: x.t }), none: '이 반에 연결된 교재가 없습니다', note: '반 교재는 클래스 표의 교재 칸에서 고릅니다.', perm: { add: false, edit: false } }; }
+  clAsEm(r, c, tab) { return tab === '교재' ? this.clBookEm(r) : tab === '수강학생' ? this.clStuEm(r) : tab === '시간표' ? this.clTtEm(r) : tab === '수업' ? this.clLessonEm(r) : null; }
   clRecEm(r) { return { t: '기록', id: 'cl-rec', kinds: ['list'], kind: 'list', rows: () => [], key: (x) => x.k, line: (x) => ({ t: x.t }), perm: { add: false, edit: false },
     rec: { rows: () => [], opt: { t: '기록', none: '이 클래스에 남긴 기록이 없습니다', addT: '기록 남기기', add: () => this.recFlash('클래스 기록 저장은 아직 서버 항목이 없어 열리지 않았습니다') } } }; }   /* 기록 탭 = 공용 기록 부품(rec-list, 대표 261213). 클래스에는 아직 기록 원천이 없어 줄은 비어 있음 — 원천(서버 항목)이 생기면 rows에 연결 */
   clOvEm(r) { return { t: '개요', id: 'cl-ov', kinds: ['list'], kind: 'list', rows: () => [{ k: 's', t: '상태', s: r.status || '' }, { k: 'n', t: '재원 / 정원', s: (Number(r.n) || 0) + ' / ' + (Number(r.cap) || 0) + '명' }, { k: 'tch', t: '담당 강사', s: r.tch || '없음' }], key: (x) => x.k, line: (x) => ({ t: x.t, s: x.s }), none: '', perm: { add: false, edit: false }, menu: { at: '#/클래스/클래스', f: [['클래스', '이다', r.name || '']], tab: '현황', pd: '개요' } }; }
