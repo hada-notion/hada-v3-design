@@ -145,7 +145,7 @@
       { name: '학년', prop: '선택', type: 'sel', get: (r) => r.grade, key: 'grade', kind: 'date', pair: 'single', src: 'calc', note: '생년월일로 계산하는 읽기 칸(학년·만 나이)' },
       { name: '성별', prop: '선택', type: 'sel', get: (r, e) => e[0], key: 'gender', alias: { '남학생': ['남', '남자', 'M'], '여학생': ['여', '여자', 'F'] }, chip: (r) => this.optColOf('성별', (r.ex || [])[0]) || ['⟦값:회색-2⟧', '⟦값:회색-7⟧'] },
       { name: '생년월일', prop: '날짜', type: 'date', get: (r, e) => e[1], key: 'bd', norm: 'bd', ph: '예: 2012.03.14', kind: 'date', pair: 'single', src: 'input' },
-      { name: '상태', prop: '상태', type: 'sel', get: (r) => r.status, badge: true, optChip: (v) => this.valStu(v) || this.STUC()[this.stuStKind(v)] || null },   /* 상태 점 색과 같은 칩 색 → 차트도 이 색(속성색). 색 원본 = val-lib STUC(서버 7상태) */
+      { name: '상태', prop: '상태', type: 'sel', get: (r) => r.status, badge: true, act: (r) => this.stuStPop(r), optChip: (v) => this.valStu(v) || this.STUC()[this.stuStKind(v)] || null },   /* 상태 점 색과 같은 칩 색 → 차트도 이 색(속성색). 색 원본 = val-lib STUC(서버 7상태) */
       { name: '학생 연락처', get: (r, e) => e[2], key: 'sp', norm: 'phone', ph: '예: 010-0000-0000', cardPre: '학생' },
       { name: '보호자 연락처', get: (r, e) => e[3], cardPre: '보호자' },
       { name: '우선 연락 대상', prop: '선택', type: 'sel', get: (r, e) => e[4], key: 'pr', noOpts: '보호자 번호를 먼저 적어 주세요(보조창 연락처)' },
@@ -335,6 +335,32 @@
     const e = this.stuZoneEm(r, sum);
     return Object.assign({}, e, { menu: M[cur], zones: Z.map((z) => ({ t: z, on: z === cur, pgOnly: z === '한눈에', at: (M[z] || {}).at, pick: () => this.setState({ [key]: z, emDr: null }) })) });
   }
+  // ── 학생 일정 합침(대표 261214 확정 · 보조창 일정 탭 원천, 2-3 em ['list','cal']이 읽음) ──
+  //   꼴 = (학생 열쇠 = nid 또는 rowKey, 주 시작 'YYYY-MM-DD' · 'YYYY.MM.DD') → [{ date 'YYYY-MM-DD', time 'HH:MM'(없으면 ''), kind '수업' | '상담' | '보강' | '시험', title, staff, state }] · 날짜 → 시간순
+  //   state = 예외만(결석 · 보강 · 예정), 보통은 ''. 수업 없는 날은 목록에서 빠짐 · 원천이 없으면 그 종류만 빠지고 전부 없으면 [] · 학생이 없어도 []
+  //   원천 = 각 메뉴의 공용 읽기 길로만(수업 lsRows ← calSrc_수업 · 출결 stuAttOf · 상담 recL · 보강 저장 hada-v3-screen-att · 학사일정 slL) — 서버 모드는 그 길이 서버 줄로 바뀌어 그대로 따라감
+  stuSchedD10(v) { const m = String(v || '').match(/(\d{4})\D(\d{1,2})\D(\d{1,2})/); return m ? m[1] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[3]).padStart(2, '0') : ''; }
+  stuSchedWeek(id, from) {
+    const D = (v) => this.stuSchedD10(v), a = D(from), k = String(id == null ? '' : id), r = this.stuData().find((q) => q && (String(q.nid || '') === k || String(this.rowKey(q)) === k)); if (!a || !r) return [];
+    const nm = this.stuN(r.name), t0 = new Date(a + 'T00:00:00'), days = [0, 1, 2, 3, 4, 5, 6].map((i) => { const d = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() + i); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }), z = days[6], inW = (d) => d >= a && d <= z, out = [], put = (date, time, kind, title, staff, state) => out.push({ date, time: time || '', kind, title: title || '', staff: staff || '', state: state || '' });
+    const AB = {}; (this.stuAttOf(nm) || []).forEach((x) => { if (x.att === '결석') AB[D(x.date) + '|' + String(x.k0 || '').split('|')[1]] = 1; });   /* 결석한 수업 = 출결 화면과 같은 생성기 + 고친 값 */
+    const MK = (this.stuLS('hada-v3-screen-att', {}).s || {}).mk || {}, MS = Object.keys(MK).filter((q) => this.stuN(q.split('|')[2]) === nm).map((q) => Object.assign({ d: D(q.split('|')[0]), c: q.split('|')[1] }, MK[q]));
+    // ① 수업 = 시간표 날짜별 줄(lsRows는 오늘 기준 날수) · 그날 수강 중인 반만 · 휴강은 뺌
+    const E = (r.enr || []).filter((e) => e && e[0]), n0 = new Date(), T = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate()), dd = Math.round((t0 - T) / 864e5), cl = {}; E.forEach((e) => { cl[this.stuN(e[0])] = 1; });
+    this.lsRows((x) => cl[x.sb] === 1, dd, dd + 6).forEach((x) => { if (x.skip || !inW(x.d)) return; if (!E.some((e) => this.stuN(e[0]) === x.name && (!D(e[1]) || D(e[1]) <= x.d) && (!D(e[2]) || x.d <= D(e[2])))) return;
+      const ab = AB[x.d + '|' + x.name] === 1, mk = MS.some((m) => m.d === x.d && m.c === x.name && m.s !== 'skip'); put(x.d, x.tm.slice(0, 5), '수업', x.name, x.who, ab ? (mk ? '보강' : '결석') : ''); });
+    // ② 상담 = 기록(recL) 이 학생 것 · 취소 뺌 · 예정이면 예외 글
+    this.recL().filter((x) => this.recIsC(x) && x.st !== '취소' && this.stuN((x.stu || [])[0]) === nm && inW(D(x.at))).forEach((x) => put(D(x.at), String(x.at).slice(11, 16), '상담', (x.step === '수강 예정' ? '오리엔테이션' : x.step) || x.sub || '상담', x.by, x.st === '예정' ? '예정' : ''));
+    // ③ 보강 = 배정됨(plan)은 보강 날 · 예정, 끝난 것은 보강 날 · 보통 · 안 함(skip)은 뺌. 보강 날 = date 칸, 없으면 when 글('12월 15일 (화) 17:00')의 월 · 일 + 결석한 날의 해
+    MS.forEach((m) => { if (m.s === 'skip') return; let d = D(m.date), tm = m.s0 || '', w = String(m.when || '').match(/(\d{1,2})월\s*(\d{1,2})일/), h = String(m.when || '').match(/(\d{1,2}):(\d{2})/);
+      if (!d && w) d = m.d.slice(0, 4) + '-' + String(w[1]).padStart(2, '0') + '-' + String(w[2]).padStart(2, '0'); if (!tm && h) tm = String(h[1]).padStart(2, '0') + ':' + h[2]; if (d && inW(d)) put(d, tm, '보강', m.c + ' 보강', m.who, m.s === 'plan' ? '예정' : ''); });
+    // ④ 학교 시험 = 이 학생 학교의 학사일정 시험 줄(slL events kind 시험) · 학년이 맞는 것(칸이 비면 전 학년) · 시험 기간 중 이 주의 날마다 한 줄 · 하루 종일(time '')
+    const gr = Number((String(r.grade || '').match(/(\d)/) || [])[1]) || 0, sch = this.slL().filter((s) => s && s.name && s.name === String(r.school || '').trim());
+    sch.forEach((s) => (s.events || []).forEach((e) => { if (e.kind !== '시험' || !D(e.on)) return; const g = String(e.grade || '').match(/(\d)\D*(\d)?/), lo = g ? +g[1] : 0, hi = g ? (g[2] ? +g[2] : lo) : 0; if (lo && gr && (gr < lo || gr > hi)) return;
+      days.forEach((d) => { if (d >= D(e.on) && d <= (D(e.end) || D(e.on))) put(d, '', '시험', e.name, '', ''); }); }));
+    const KO = { 시험: 0, 수업: 1, 보강: 2, 상담: 3 };
+    return out.sort((p, q) => p.date.localeCompare(q.date) || (p.time || '').localeCompare(q.time || '') || KO[p.kind] - KO[q.kind]);
+  }
   // ── 개별 페이지(대표 261211 학생 개별 페이지 · 틀 = 기본틀 aside.page): 보조창 요약 ↔ 페이지 전체. 탭 9 = 기본 정보 · 수강 · 출결 · 과제·테스트 · 성적 · 상담 · 청구·납부 · 보고·발송 · 메모 ──
   // 개별 페이지 정보 탭 = 공용 설정 폼(frmVals): 칸을 누르면 그 칸 입력 → Enter · 칸 밖 = 저장(보조창 edCommit과 같은 저장 — 되돌리기 알림). 형제/자매 · 기타 보호자 · 우선 연락 · 보류는 보조창 정보 탭에서
   stuSaveField(r, patch, label) {
@@ -501,6 +527,9 @@
   srcList() { return this.optNames('문의 경로').concat(((this.state.lx || {}).src || [])).filter((x, i, a) => a.indexOf(x) === i); }
   // 학년 색(카드 표지 · 인쇄 · 보조창)
   gradeC() { return { '초6': ['⟦값:주황-2⟧', '⟦값:주황-7⟧'], '중1': ['⟦값:초록-2⟧', '⟦값:초록-6⟧'], '중2': ['⟦값:파랑-1⟧', '⟦값:파랑-7.2⟧'], '중3': ['⟦값:보라-2⟧', '⟦값:보라-7⟧'], '고1': ['⟦값:청록-2⟧', '⟦값:청록-7⟧'] }; }
+  /* 상태 칸 → 상태 팝오버(모듈 ①-09 · 부품 status-pop: 이 글자 data-status-pop 이 있는 화면에 build-app이 STATUSPOP · POPSHELL을 넣음). 학생 상태는 stuState 판정으로 정해지는 자동 상태 = 단계 목록 없이 이유 한 줄. 칸을 고른 뒤 두 번 누름 · Enter(명세 act)로 열림 */
+  stuStPop(r) { const el = typeof document !== 'undefined' ? document.querySelector('[data-cs="1"]') : null; if (!el || !r) return; const K = this.STUK(), why = (r.enr || []).length ? '상태는 수강의 수강 시작일·수강 종료일로 저절로 정해집니다' : '수강이 아직 없습니다 · 정보 탭의 상태 줄에서 등록 보류를 켜고 끕니다';
+    this.statusPop(el, Object.keys(K).filter((t) => t !== '‹관› 재원' && t !== '미납').map((t) => ({ t, k: K[t] })), r.status, { auto: why }); }
   stuEx(name) {
     const E = {};
     return E[name] || ['', '', '', '', '', '', '', '', '', ''];
