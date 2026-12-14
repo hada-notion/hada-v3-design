@@ -6170,6 +6170,8 @@ class Component extends DCLogic {
     return C;
   }
   // ●공용창
+  // ○좁은꼴
+  // ●좁은꼴
   /* 옵션 색 메뉴 값(표 입력창 ⋯ · 보조창 ⋯ 공용, 대표 261211) */
   optMVals(v) { const S = this.state; v.fdInM = this.fieldInCss('M'); v.fdInL = this.fieldInCss('L'); v.fdInE = this.fieldEditCss(); v.fdInC = this.fieldCellCss(); v.fdBare = this.fieldBareCss(); v.fdBox = this.fieldBoxCss(); v.chipM = this.optChipCss('M'); v.chipS = this.optChipCss('S');
     { const M = S.optM; v.optMOn = !!M && (!!S.ce || !!M.as || !!M.ol); if (v.optMOn) { const u = this.optCS()[this.optKey(M.a, M.x)], col = (this.COLS() || []).find((y) => y.name === M.a) || {}, fx = M.ol ? (M.fix ? String(M.fix) : '') : (col.cfix ? String(col.cfix) : ''), cur = M.ol && M.cur !== undefined ? M.cur : (u !== undefined && !M.ol) ? u : this.optNear((M.cc && M.cc[0]) || ((this.optCur(M.a, M.x) || [])[0]) || '#EFEEEB'); v.optMT = M.x + ' 색'; v.optMX = M.X; v.optMY = M.Y;
