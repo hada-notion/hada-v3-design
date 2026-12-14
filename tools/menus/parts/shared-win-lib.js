@@ -46,6 +46,14 @@
         lnT: '이 일이 일으키는 것', lines: [this.winLine(o.nm + ' 학생의 문의가 종료됩니다', 'make', '서버 칸 inquiry_closed_on · inquiry_closed_reason'), this.winLine('사유 · ' + (why || '아직 안 고름'), 'ref'), this.winLine('상담 · 수강 기록은 그대로 남습니다', 'ref')], warn: '문의 종료 뒤에도 학생 줄은 남습니다 — 다시 문의가 오면 새로 잡으면 됩니다', resultT: o.nm + ' · 문의를 종료했습니다',
         ok: () => { const z = o.save ? o.save({ why, md, on: o.today }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
   }
+  // 보류(W-보류 · 창폭-작은) — 학생 · 보류 메모 · 다시 연락일. 서버 칸 students.on_hold(켬). 다시 연락일은 recontact_on에 같이 저장(비우면 안 바꿈). o = { nm, can, day0?, md0?, save({ md, day }) => void|{ ok, fail } }
+  winHold(o) {
+    return (v) => { const md = v.md === undefined ? o.md0 || '' : v.md, day = v.day === undefined ? o.day0 || '' : v.day;
+      return { title: '보류 · ' + o.nm, w: ⟦값:창폭-작은⟧, okT: '보류', okOff: o.can === false ? '보류는 원장 · 실장만 합니다' : '',
+        fields: [{ id: 'md', label: '보류 메모', kind: 'long', v: md }, { id: 'day', label: '다시 연락일(선택)', kind: 'date', v: day }],
+        lnT: '이 일이 일으키는 것', lines: [this.winLine(o.nm + ' 학생이 보류됩니다', 'make', '서버 칸 on_hold'), this.winLine(day ? String(day).replace(/-/g, '.') + '에 다시 연락 알림' : '다시 연락일 없음 — 알림 없이 보류만', 'ref'), this.winLine('수강 · 상담 기록은 그대로 남습니다', 'ref')], resultT: o.nm + ' · 보류했습니다',
+        ok: () => { const z = o.save ? o.save({ md, day }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
+  }
   // 수강등록 — 학생 고정 · 클래스 · 수강 시작일 · 수강 시간. o = { nm, today('YYYY-MM-DD'), can,
   //   classes:[{ k, t }](고를 수 있는 클래스), slots(k) => [{ k, day, s, e, room? }](그 클래스 시간표), cap(k) => { n(지금 수강 수), cap(정원 · 0이면 없음) },
   //   mine:[{ k, name, slots:[{ day, s, e }] }](이 학생이 지금 다니는 수업 — 겹침 계산), save({ cls, day, full(대기), sel(고른 시간 k 배열), all(시간표 전체인지) }) => void|{ ok, fail } }
