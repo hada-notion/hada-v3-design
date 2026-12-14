@@ -267,11 +267,15 @@
     return [
       { label: nd ? '보기 설정 (변경된 도구 ' + nd + '개)' : '보기 설정', icon: 'M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4', i: 's', on: open ? 'true' : 'false', bg: nd ? '#FDEBD9' : (open ? '⟦값:강조-연한바탕⟧' : 'transparent'), ic: nd ? '#8A4A0B' : (open ? accent : '#2E2D29'), bd: nd > 0, bt: String(nd), bc: this.OPTPAL0()[3][5], pick: () => this.sbToggle() },
       { label: '인쇄', icon: 'M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z', i: 5, on: 'false', bg: 'transparent', ic: '#2E2D29', bd: false, bt: '', bc: '', pick: () => this.openPrint() }
-    ]; }
+    ].filter((b) => !(b.i === 5 && this.toolDecl() && !this.toolDecl().includes('인쇄'))); }   /* 도구 선언에 인쇄가 없으면 인쇄 단추 없음 */
+  /* 도구 선언(⑤-01, 대표 261214): 명세 toolDecl = '필터, 정렬, 보기, 인쇄'(글 또는 목록) — 적은 도구만 · 적은 순서로 그림. 이름 = 필터 · 정렬 · 열(숨기기) · 보기(레이아웃) · 인쇄. 선언이 없으면 지금 순서 그대로(null) */
+  toolDecl() { const D = this.SPEC().toolDecl; if (!D) return null; return (Array.isArray(D) ? D : String(D).split(/[,·]/)).map((x) => String(x).trim()).filter(Boolean); }
   // 설정 줄 버튼: 아이콘 + 글자, 바뀐 도구는 주황 + 개수. 누르면 그 도구 팝오버가 버튼 아래(오른쪽 끝 맞춤)
   sbTools(accent) { const st = this.state, CF = this.cfgOf(), D = this.dirtyOf();
     return [{ label: '필터', i: 1, icon: 'M22 3H2l8 9.5V19l4 2v-8.5z' }, { label: '정렬', i: 2, icon: 'M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4' }, { label: '숨기기', i: 3, icon: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' }, { label: '레이아웃', i: 4, icon: [this.icn().tbl, this.icn().card, 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01', 'M3 4h18v18H3zM16 2v4M8 2v4M3 10h18', 'M18 20V10M12 20V4M6 20v-6', 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3', this.ckIcon(), null, 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM21 15l-5-5L5 21'][this.nvw(CF.vw).mode] || this.icn().tbl }].filter((t) => !(t.i === 6 && (this.nvw(CF.vw).mode === 3 || this.nvw(CF.vw).mode === 4)))   /* 캘린더 보기에는 그룹화 없음(대표 261209) · 레이아웃 단추 = 지금 보기 방식 모양(표 · 카드 · 목록) */
       .filter((b) => !this.isChart(st.stab || 0) || b.i === 1)
+      .filter((b) => { const T = this.toolDecl(); return !T || T.includes({ 1: '필터', 2: '정렬', 3: '열', 4: '보기' }[b.i]); })
+      .sort((p, q) => { const T = this.toolDecl(); if (!T) return 0; const N = { 1: '필터', 2: '정렬', 3: '열', 4: '보기' }; return T.indexOf(N[p.i]) - T.indexOf(N[q.i]); })
       .map((b) => { const i = b.i, cnt = i === 1 ? CF.fl.rules.length : (i === 2 ? CF.so.length : (i === 6 ? CF.gr.length : 0)), open = st.pop === 't' + i, dty = !!D['t' + i];
         return Object.assign({}, b, { k: 't' + i, on: open ? 'true' : 'false', dty: dty ? '1' : '0', bg: dty ? '#FDEBD9' : (open ? '⟦값:강조-연한바탕⟧' : 'transparent'), ink: dty ? '#8A4A0B' : (open || cnt > 0 ? accent : '#2E2D29'), cOn: cnt > 0, cnt: String(cnt), pick: (e) => this.popFrom(e, 't' + i) }); }); }
   sbOn() { return !!(this.state.sbT || {})[this.keyOf()]; }
