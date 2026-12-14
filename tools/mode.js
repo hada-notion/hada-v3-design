@@ -14,14 +14,15 @@
     var name = test ? '시험화면 · 서버 데이터' : '작업화면 · 예시 데이터';
     var other = test ? '작업화면' : '시험화면';
     function url(v) { var u = new URL(location.href); u.searchParams.set('srv', v); u.hash = ''; return u.toString(); }
-    var css = '#hada-mode{position:fixed;right:340px;top:14px;z-index:2147483000;font-family:⟦값:글꼴-기본⟧;⟦값:글자꼴-세부설명-강조⟧;line-height:1;padding:⟦값:간격-기본⟧px ⟦값:간격-칸여백⟧px;border-radius:⟦값:모서리-둥근⟧px;border:1px solid rgba(0,0,0,.12) /*직접 그림(대표 허락)*/;cursor:pointer;opacity:.85}' +
-      '#hada-mode:hover{opacity:1}#hada-mode.w{background:#fff;color:⟦값:회색-8⟧}#hada-mode.t{background:⟦값:회색-8⟧;color:#fff}' +
+    var css = '#hada-mode{position:fixed;right:340px;top:14px;z-index:2147483000;font-family:⟦값:글꼴-기본⟧;⟦값:글자꼴-세부설명-강조⟧;line-height:1;padding:⟦값:간격-기본⟧px ⟦값:간격-칸여백⟧px;border:0;background:transparent;color:⟦값:회색-8⟧;display:flex;align-items:center;gap:⟦값:간격-기본⟧px;cursor:pointer;opacity:.85}' +   /* 알약 배지 없음(대표 규칙): 점 + 글자 */
+      '#hada-mode::before{content:"";width:8px;height:8px;flex:none;border-radius:⟦값:모서리-작은⟧px;background:⟦값:초록-6⟧}#hada-mode.t::before{background:⟦값:주황-7⟧}' +
+      '#hada-mode:hover{opacity:1}' +
       '#hada-mode-stop{position:fixed;inset:0;z-index:2147483001;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font-family:⟦값:글꼴-기본⟧;⟦값:글자꼴-본문⟧;line-height:1.6;color:⟦값:회색-8⟧;text-align:center}' +
-      '#hada-mode-stop button{margin-top:12px;font-family:⟦값:글꼴-기본⟧;⟦값:글자꼴-본문-강조⟧;padding:8px 16px;border-radius:8px;border:1px solid ⟦값:회색-3⟧;background:#fff;cursor:pointer}' +
+      '#hada-mode-stop button{margin-top:12px;font-family:⟦값:글꼴-기본⟧;⟦값:글자꼴-본문-강조⟧;padding:8px 16px;border-radius:8px;border:⟦값:선-테두리⟧;background:#fff;cursor:pointer}' +
       '#hada-mode .s,#hada-mode .t{display:none}' +
       '@media (max-width:⟦값:폭-태블릿-끝⟧px){#hada-mode .l{display:none}#hada-mode .t{display:inline}#hada-mode{right:160px}}' +   /* 폭 이름(값 파일 폭 묶음, 대표 261214) — 옛 1279 · 1023 두 끊기를 태블릿 하나로 */
       '@media (max-width:⟦값:폭-폰-끝⟧px){#hada-mode{top:auto;right:8px;bottom:72px}#hada-mode .t{display:none}#hada-mode .s{display:inline}' +
-      'body:has(#m:not([hidden])) #hada-mode{top:0;left:0;right:0;bottom:auto;height:24px;padding:0;border:0;border-bottom:1px solid rgba(0,0,0,.08) /*직접 그림(대표 허락)*/;border-radius:0;⟦값:글자꼴-세부설명-강조⟧;opacity:1}' +
+      'body:has(#m:not([hidden])) #hada-mode{top:0;left:0;right:0;bottom:auto;height:24px;padding:0;border:0;border-bottom:1px solid rgba(0,0,0,.08) /*직접 그림(대표 허락)*/;border-radius:0;background:#fff;justify-content:center;⟦값:글자꼴-세부설명-강조⟧;opacity:1}' +
       'body:has(#m:not([hidden])) #hada-mode .l{display:inline}body:has(#m:not([hidden])) #hada-mode .s{display:none}#m:not([hidden]){top:24px!important}}';
     function put() {
       var s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);

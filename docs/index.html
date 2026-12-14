@@ -25,7 +25,7 @@ var hadaMode = (function () {   /* 맨 위 var = window.hadaMode(입구) — 검
 })();
 (function () {
   try {
-    var DEMO_V = 'demo-156llnc', MK = 'hada-v3-demo', LS = localStorage;
+    var DEMO_V = 'demo-1gx9ov2', MK = 'hada-v3-demo', LS = localStorage;
     var demo = hadaMode.demo;
     if (!demo) {
       if (LS.getItem(MK) == null) return;
@@ -126,7 +126,8 @@ var hadaMode = (function () {   /* 맨 위 var = window.hadaMode(입구) — 검
       scr('stu', { add: stu.map(function (s, i) {
         var iq = day(s[5]), t = s[5] === 0 ? p2(Math.max(9, new Date().getHours() - 1)) + ':10' : p2(14 + (i % 6)) + ':' + p2((i * 7) % 60);
         return { nid: 'demo-stu-' + (i + 1), name: NM('학생', s[0], 1), school: NM('학교', s[1]), grade: s[2], gender: s[3], bd: bd(s[2], s[4][0], s[4][1]), sp: s[2] === '초6' ? '' : ph(i + 1),
-          gp: { '어머니': ph(i + 4) }, gpo: ['어머니'], ge: '어머니', pr: '어머니', pp: ph(i + 4), iq: dot(iq) + ' ' + t, src: s[6], want: '', addr: '', hold: s[7] };
+          gp: { '어머니': ph(i + 4) }, gpo: ['어머니'], ge: '어머니', pr: '어머니', pp: ph(i + 4), iq: dot(iq) + ' ' + t, src: s[6], want: '', addr: '', hold: s[7],
+          cl: s[0] === '최민호' ? { on: day(-20), why: '비용' } : s[0] === '신유나' ? { on: day(-30), why: '다른 학원' } : null };   /* 문의 종료(inquiry_closed_on · reason) 예시 — 서버 모드는 srv-stu-fields가 같은 이름 r.cl로 채움 */
       }) });
     })();
 
@@ -249,9 +250,9 @@ var hadaMode = (function () {   /* 맨 위 var = window.hadaMode(입구) — 검
     (function () {
       // @order 70
       // 클래스 › 수강학생(수강학생) 예시 — 학생(40) × 클래스(60) 이름을 고름. 등록 상태 4종이 섞임:
-      //   수강 중 · 예정(시작 전 · 대기: 수강 시작일 비움) · 수강 종료(수강 줄 보류 없음 — 판 68). 여러 반 학생(이도윤 · 최준우 · 박하은 · 정예린) · 반 옮기기 1쌍(서시우).
-      //   신규문의 학생(한소율 · 오지후 · 문채원 · 조하람)은 등록이 전부 시작 전(예정 · 대기)이라 학생 상태가 신규문의(오리엔테이션)로 남음.
-      // [학생, 클래스, 수강 시작일, 수강 종료일(저장 열쇠 퇴원일)] — 수강 시작일 ''이면 대기
+      //   수강 중 · 예정(시작 전: 수강 시작일 비움) · 수강 종료(수강 줄 보류 없음 — 판 68). 여러 반 학생(이도윤 · 최준우 · 박하은 · 정예린) · 반 옮기기 1쌍(서시우).
+      //   신규문의 학생(한소율 · 오지후 · 문채원 · 조하람)은 등록이 전부 시작 전(예정)이라 학생 상태가 신규문의(오리엔테이션)로 남음.
+      // [학생, 클래스, 수강 시작일, 수강 종료일(저장 열쇠 퇴원일)] — 수강 시작일 ''이면 예정
       var R0 = ymd(X.sd0), RS = ymd(mon1(-3)), RK = ymd(mon1(-6)), R1 = ymd(mon1(-2)), RO = ymd(X.eddOld);
       var enr = [
         ['홍지민', '중2 수학 A반', R0], ['김서연', '중2 수학 A반', R0],
@@ -266,8 +267,8 @@ var hadaMode = (function () {   /* 맨 위 var = window.hadaMode(입구) — 검
         ['홍지민', '중3 과학 종강반', R0, RO], ['김서연', '중3 과학 종강반', R0, RO],
         ['고하준', '겨울방학 수학 특강', ymd(X.sdS)], ['오지후', '겨울방학 수학 특강', D(9)],
         ['한소율', '초6 영어 회화반', ymd(X.sdN)],
-        ['문채원', '고1 수학 1:1반', ''],   /* 대기 — 정원(1명) 참 */
-        ['조하람', '중1 영어 B반', '']       /* 대기 — 정원 초과 */
+        ['문채원', '고1 수학 1:1반', ''],   /* 예정 — 정원(1명) 참 */
+        ['조하람', '중1 영어 B반', '']       /* 예정 — 정원 초과 */
       ];
       LS.setItem('hada-v3-enr', JSON.stringify({ lx: { bx: enr.map(function (e) { return { name: e[0] + ' · ' + e[1], f: { '학생': NM('학생', e[0]), '클래스': NM('클래스', e[1]), '수강 시작일': e[2], '퇴원일': e[3] || '', '퇴원 사유': ({ '류태오 · 중3 영어 C반': '이사', '도하린 · 중3 영어 C반': '비용', '임건우 · 중2 수학 A반': '시간 · 일정' })[e[0] + ' · ' + e[1]] || '', enrollment_slots: [] } }; }) } }));
     })();
@@ -333,7 +334,7 @@ var hadaMode = (function () {   /* 맨 위 var = window.hadaMode(입구) — 검
       // 학생별 제출 줄 hada-v3-task-sub = [{ tid, stu, day, st }]: 진행 중 = 앞 절반 제출 · 한 명 지각 · 나머지 미제출 / 채점 대기 · 완료 = 모두 제출(한 명 지각)
       var subs = [];
       task.forEach(function (a, i) { var who = roster(a[2] === NM('클래스', '중2 수학 A반') ? '중2 수학 A반' : a[2] === NM('클래스', '중1 영어 B반') ? '중1 영어 B반' : a[2] === NM('클래스', '중3 수학 심화반') ? '중3 수학 심화반' : '중3 영어 C반'), n = 0, half = Math.ceil(who.length / 2);
-        who.forEach(function (stu, j) { var late = j === 1 && who.length > 2 && a[6] < D(0), miss = a[1] === '진행 중' && j >= half; if (!miss) n++; subs.push({ tid: 'demo-tk-' + (i + 1), stu: NM('학생', stu), day: miss ? '' : late ? (function () { var x = new Date(a[6] + 'T00:00:00'); x.setDate(x.getDate() + 1); return ymd(x) > D(0) ? D(0) : ymd(x); })() : a[6] > D(0) ? D(0) : a[6], st: miss ? '미제출' : late ? '지각' : '제출' }); });
+        who.forEach(function (stu, j) { var late = j === 1 && who.length > 2 && a[6] < D(0), miss = a[1] === '진행 중' && j >= half; if (!miss) n++; subs.push({ tid: 'demo-tk-' + (i + 1), stu: NM('학생', stu), day: miss ? '' : late ? (function () { var x = new Date(a[6] + 'T00:00:00'); x.setDate(x.getDate() + 1); return ymd(x) > D(0) ? D(0) : ymd(x); })() : a[6] > D(0) ? D(0) : a[6], st: miss ? '미제출' : late ? '일부 제출' : '제출' }); });
         a[7] = n + '/' + who.length; });
       LS.setItem('hada-v3-task-sub', JSON.stringify(subs));
       scr('taskstd', { add: task.map(function (a, i) { return row('demo-tk-' + (i + 1), a); }) });
@@ -682,7 +683,7 @@ var hadaMode = (function () {   /* 맨 위 var = window.hadaMode(입구) — 검
 <style>
 /* ▼틀:css 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것 */
 /* 층(z-index) 순서 한 곳(틀 몫, 대표 확정: 창 이어짐은 최대 둘 = 창 → 확인 창). 낮음→높음: 팝오버 100 · 단계 창 작은 창·선택 띠 150 · 인쇄 미리보기·관 추가 200 · 단계 창 270 · 확인 창 280(창 위에서 뜨는 확인이 안 가려짐) · 알림 띠·아이콘 고르기 300 · 우클릭 메뉴 9990 · 모드 표지 맨 위. 바꾸려면 여기 값만(단계 창·확인 창은 var로 부름) */
-:root{--z-단계창:270;--z-확인창:280}
+:root{--z-팝오버:100;--z-단계창:270;--z-확인창:280}
 /* ▼값:강조 원본 tools/parts/values/values.json 강조 · skin-css.cjs가 채움 — 여기서 고치지 말 것 */
 :root{--강조:#2F4FA8;--강조-연한바탕:#E8EDF8;--강조-누름:#083D92;--강조-위글자:#FFFFFF;--강조-진함:#2349A3;--강조-중간:#8DABE8;--강조-연함:#E1EAFB}
 /* ▲값:강조 */
@@ -703,7 +704,7 @@ button{font-family:inherit}
 .ticw.can .tic{transition:filter .12s}.ticw.can:hover .tic{filter:brightness(.93)}
 .ticw.can .tic:focus-visible{outline:2px solid #2349A3;outline-offset:2px}
 [data-root]{transition:grid-template-columns .15s cubic-bezier(.2,.7,.3,1)}
-aside[data-aside][data-pg="1"]{width:auto!important;flex:1 1 0!important;min-width:0;border-left:0!important;animation:none}aside[data-aside][data-pg="1"] .awh{display:none}main[data-pgmain="1"],[data-pghead="1"]{display:none!important}[data-pgwrap="1"]{grid-row:2 / 4!important}.crl:hover{background:#EFEEEB}aside[data-pg="1"] .asph,aside[data-pg="1"] .aspb{padding-left:24px!important;padding-right:24px!important}aside[data-pg="1"] .astl{padding-left:32px!important;padding-right:24px!important}aside[data-pg="1"][data-pgdr="1"] .aspb{padding-right:488px!important}aside[data-pg="1"] [data-emdr]{position:absolute;z-index:3;right:0;bottom:0;top:var(--pgt,130px);width:460px;box-sizing:border-box;overflow:auto;padding:16px 24px;background:#FFFFFF;border-left:1px solid #E3E1DC}aside[data-pg="1"] .aspb:has([data-pgemb]){padding:0!important;overflow:hidden!important}aside[data-pg="1"]:has([data-pgemb]) .astl{position:relative;z-index:4;pointer-events:none;background:transparent!important}aside[data-pg="1"]:has([data-pgemb]) .astl>*{pointer-events:auto}aside[data-pg="1"] [data-pgemb]{position:absolute;z-index:3;left:0;right:0;top:var(--pgtl,114px);height:calc(100% - var(--pgtl,114px))!important;width:100%!important}aside[data-pg="1"] [data-pgemb]:not([data-ok]){visibility:hidden}aside[data-pg="1"] [data-pgemb][data-zm="true"]{top:calc(var(--pgtl,114px) + var(--pgth,44px));height:calc(100% - var(--pgtl,114px) - var(--pgth,44px))!important}aside[data-pg="1"] [data-pgz]{position:absolute;z-index:4;left:32px;top:calc(var(--pgtl,114px) + var(--pgth,44px));height:var(--pgth,44px)}aside[data-aside]{animation:asin .15s cubic-bezier(.2,.7,.3,1)}@keyframes asin{from{width:0;opacity:0}}@keyframes asout{to{width:0;opacity:0}}aside[data-aside].asout{animation:asout .13s cubic-bezier(.4,0,.8,.4) forwards;pointer-events:none;overflow:hidden}
+aside[data-aside][data-pg="1"]{width:auto!important;flex:1 1 0!important;min-width:0;border-left:0!important;animation:none}aside[data-aside][data-pg="1"] .awh{display:none}main[data-pgmain="1"],[data-pghead="1"]{display:none!important}[data-pgwrap="1"]{grid-row:2 / 4!important}.crl:hover{background:#EFEEEB}aside[data-pg="1"] .asph,aside[data-pg="1"] .aspb{padding-left:24px!important;padding-right:24px!important}aside[data-pg="1"] .astl{padding-left:16px!important;padding-right:24px!important}aside[data-pg="1"][data-pgdr="1"] .aspb{padding-right:488px!important}aside[data-pg="1"] [data-emdr]{position:absolute;z-index:3;right:0;bottom:0;top:var(--pgt,130px);width:460px;box-sizing:border-box;overflow:auto;padding:16px 24px;background:#FFFFFF;border-left:1px solid #EFEEEB}aside[data-pg="1"] .aspb:has([data-pgemb]){padding:0!important;overflow:hidden!important}aside[data-pg="1"]:has([data-pgemb]) .astl{position:relative;z-index:4;pointer-events:none;background:transparent!important}aside[data-pg="1"]:has([data-pgemb]) .astl>*{pointer-events:auto}aside[data-pg="1"] [data-pgemb]{position:absolute;z-index:3;left:0;right:0;top:var(--pgtl,114px);height:calc(100% - var(--pgtl,114px))!important;width:100%!important}aside[data-pg="1"] [data-pgemb]:not([data-ok]){visibility:hidden}aside[data-pg="1"] [data-pgemb][data-zm="true"]{top:calc(var(--pgtl,114px) + var(--pgth,44px));height:calc(100% - var(--pgtl,114px) - var(--pgth,44px))!important}aside[data-pg="1"] [data-pgz]{position:absolute;z-index:4;left:32px;top:calc(var(--pgtl,114px) + var(--pgth,44px));height:var(--pgth,44px)}aside[data-aside]{animation:asin .15s cubic-bezier(.2,.7,.3,1)}@keyframes asin{from{width:0;opacity:0}}@keyframes asout{to{width:0;opacity:0}}aside[data-aside].asout{animation:asout .13s cubic-bezier(.4,0,.8,.4) forwards;pointer-events:none;overflow:hidden}
 @media (prefers-reduced-motion:reduce){[data-root]{transition:none!important}aside[data-aside],aside[data-aside].asout{animation:none!important}}
 /* 움직임(261211 대표): 보조창 닫기 X — 닫히는 동안 90° 돎. 동작 줄이기면 끔 */
 aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(360deg);transition:transform .14s cubic-bezier(.2,.7,.3,1)}
@@ -711,6 +712,23 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 /* 움직이는 동안(.24초) 칸이 좁아지며 글이 줄바꿈 · 깨졌다 돌아오는 것 막음 — 줄바꿈 끄고 넘친 곳은 자름 */
 [data-root].moving *{white-space:nowrap!important;flex-wrap:nowrap!important}
 [data-root].moving main,[data-root].moving [aria-label^="화면 머리"],[data-root].moving aside[data-aside]{overflow:hidden}
+@keyframes chatfade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.chatfade{animation:none!important}}
+@keyframes chshow{0%,82%{opacity:0}100%{opacity:1}}
+[data-chrot] button[aria-label="채팅 접기"] svg,[data-chrot] button[aria-label="채팅 펴기"] svg{animation:chshow .3s ease-out}
+@media (prefers-reduced-motion:reduce){[data-chrot] button[aria-label="채팅 접기"] svg,[data-chrot] button[aria-label="채팅 펴기"] svg{animation:none!important}}
+/* 채팅 접기 · 펴기 단추(« »): 평소엔 숨기고 채팅 칸에 마우스를 올릴 때만 보임(대표 261212) — 키보드로 닿으면(focus) · 터치 화면(hover 없음)은 항상 보임 */
+aside[aria-label^="채팅 ·"] button[aria-label="채팅 접기"],aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]{opacity:0;transition:opacity .15s}
+aside[aria-label^="채팅 ·"]:hover button[aria-label="채팅 접기"],aside[aria-label^="채팅 스레드 목록"]:hover button[aria-label="채팅 펴기"],aside[aria-label^="채팅 ·"] button[aria-label="채팅 접기"]:focus-visible,aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]:focus-visible{opacity:1}
+@media (hover:none){aside[aria-label^="채팅 ·"] button[aria-label="채팅 접기"],aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]{opacity:1}}
+@media (prefers-reduced-motion:reduce){aside[aria-label^="채팅 ·"] button[aria-label="채팅 접기"],aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]{transition:none}}
+/* 머리 접힘(7차): 본문을 위로 스크롤하면 머리의 제목 줄이 접혀 사라지고(탭·도구 줄은 남음) 되돌리면 펼침. 숫자(위줄 56 · 머리 134 · 접힘 44 · 거리 24/8 · 시간 180)는 코드 HF 한 곳 → 변수(--hm · --hdur)로 내려옴. 보조창은 같은 줄(행 3)이라 따라 길어지고 안쪽 스크롤은 그대로. 표·캘린더 고정 줄은 건드리지 않음 */
+[data-pghead]{transition:padding-top var(--hdur,180ms) ease}
+[data-pghead]>div:first-child{max-height:40px;transition:max-height var(--hdur,180ms) ease,opacity var(--hdur,180ms) ease,margin-bottom var(--hdur,180ms) ease,visibility 0s linear 0s}
+[data-root][data-hfold="1"] [data-pghead]{padding-top:0!important}
+[data-root][data-hfold="1"] [data-pghead]>div:first-child{max-height:0;opacity:0;margin-bottom:-24px;overflow:hidden;visibility:hidden;transition:max-height var(--hdur,180ms) ease,opacity var(--hdur,180ms) ease,margin-bottom var(--hdur,180ms) ease,visibility 0s linear var(--hdur,180ms)}
+[data-root][data-hfold="1"] [data-pghead]>[data-step]{display:none!important}
+@media (prefers-reduced-motion:reduce){[data-pghead],[data-pghead]>div:first-child{transition:none!important}}
 /* ▲틀:css */
 /* ▼표:css 원본 학생 표(Screens.dc.html) · tools/table-sync.cjs가 복사 — 여기서 고치지 말 것 */
 .amr:hover,.amr:focus-visible{background:#F1F4FB!important;outline:none}.amr:hover .amx[data-g="1"],.amr:focus-visible .amx[data-g="1"]{background:#D2E9DB!important}.sbb[aria-pressed="false"][data-dty="0"]:hover{background:#F4F3F0!important}.tsbox{animation:tsx .15s ease-out}.tsbox:focus-within{border-color:var(--강조, #2F4FA8)!important;box-shadow:0 0 0 3px #DCE5F8}@keyframes tsx{from{width:36px}to{width:200px}}@media (prefers-reduced-motion:reduce){.tsbox{animation:none}}.wzb:hover{background:#EFEEEB!important}.wzin:focus{border-bottom:2px solid var(--강조, #2F4FA8)!important}.nwn::placeholder{color:#9A978F}.nwn:not([data-err="1"]):hover{border-bottom-color:#CFCCC5!important}.nwn:not([data-err="1"]):focus{border-bottom:2px solid var(--강조, #2F4FA8)!important}.nwi:not([data-err="1"]):hover{border-color:#8A877F!important}.nwi:focus{border-color:var(--강조, #2F4FA8)!important;box-shadow:0 0 0 3px #DCE5F8}.nwi[data-err="1"]:focus{border-color:#9B2C20!important;box-shadow:0 0 0 3px #F6DCD8}.nwc[aria-pressed="false"]:hover{border-color:#8A877F!important}.nwc:focus-visible{outline:2px solid var(--강조, #2F4FA8);outline-offset:1px}.nwd:hover{background:#F1F4FB!important}
@@ -830,9 +848,9 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 .ck-pill[aria-pressed="true"]{border-color:#1F1E1B}
 .ck-r{display:flex;align-items:center;gap:12px;height:44px;padding:0 8px 0 12px;border-top:1px solid #EFEEEB;font-size:14px;font-weight:400;cursor:pointer;position:relative;box-sizing:border-box}
 .ck-r:hover{background:#F7F7F5}
-.fd-box{max-width:640px;margin:0 auto;box-sizing:border-box;border:1px solid #E3E1DC;border-radius:12px;background:#FFFFFF;overflow:hidden}
-.fd-cols{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:16px;container-type:inline-size}
-.fd-cols>.fd-box{flex:1 1 0;min-width:0;max-width:640px;margin:0}
+.fd-box{max-width:640px;margin:0 auto;box-sizing:border-box;border:1px solid #EFEEEB;border-radius:12px;background:#FFFFFF;overflow:hidden}
+.fd-cols{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:16px;container-type:inline-size}   /* 피드 = 한 열 · 가운데 · 최대 640(대표 261214 '2단 구조 없앰') — 고정 글 칸이 있으면 같은 열 위에 쌓음 */
+.fd-cols>.fd-box{flex:0 0 auto;width:100%;min-width:0;max-width:640px;margin:0}
 @container (max-width:679px){.fd-cols>.fd-box{flex:0 0 100%;width:100%;margin:0}}
 .fd-row{display:flex;align-items:flex-start;gap:12px;width:100%;box-sizing:border-box;padding:16px 24px;border:0;border-top:1px solid #EFEEEB;background:#FFFFFF;font:inherit;text-align:left}
 .fd-row:first-child{border-top:0}
@@ -879,7 +897,7 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 .fd-rp button:hover{background:#F4F3F0!important}
 .fd-col{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;height:32px;padding:0 12px;border:0;border-radius:8px;background:#F4F3F0;font:inherit;font-size:14px;font-weight:400;color:#4A4842;text-align:left;cursor:pointer}
 .fd-col:hover{background:#EFEEEB}
-.fd-att{display:inline-flex;align-items:center;gap:8px;max-width:220px;padding:4px 8px 4px 4px;border:1px solid #E3E1DC;border-radius:8px;background:#FFFFFF}
+.fd-att{display:inline-flex;align-items:center;gap:8px;max-width:220px;padding:4px 8px 4px 4px;border:1px solid #EFEEEB;border-radius:8px;background:#FFFFFF}
 .fd-chip{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 4px 0 12px;border-radius:4px;background:#E8EDF8;color:var(--강조, #2F4FA8);font-size:12px;font-weight:400}
 .fd-chip button{width:22px;height:22px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:16px;font-weight:400;cursor:pointer}
 .fd-chip button:hover{background:rgba(31,30,27,0.08)}
@@ -895,7 +913,7 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 .ck-r[data-act="1"]{background:#F1F4FB;box-shadow:inset 0 0 0 2px #2F4FA8}
 .ck-r[data-done="1"] .ck-nm{color:#8A877F;text-decoration:line-through}
 .ck-seg{display:inline-flex;border:1px solid #CFCCC5;border-radius:8px;overflow:hidden;flex:none;background:#FFFFFF}
-.ck-seg button{height:30px;min-width:60px;padding:0 12px;border:0;border-left:1px solid #E3E1DC;font-size:14px;font-weight:400;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.ck-seg button{height:30px;min-width:60px;padding:0 12px;border:0;border-left:1px solid #EFEEEB;font-size:14px;font-weight:400;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
 .ck-seg button:first-child{border-left:0}
 .ck-seg button[aria-pressed="false"]:hover{background:#F7F7F5 !important}
 .ck-cir{width:32px;height:32px;flex:none;border:0;background:transparent;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -1070,7 +1088,7 @@ html,body{height:100%;margin:0;overflow:hidden}
 .g-thadd:hover{background:#FFFFFF}
 .g-dlgf{display:flex;justify-content:flex-end}
 .g-dlgf button{height:40px;padding:0 18px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;font:inherit;font-size:14px;font-weight:400;cursor:pointer}
-</style></head><body><div id="out"><iframe id="f-stu" data-src="app/stu.html?v=ec4d7613" title="화면"></iframe><iframe id="f-dash" data-src="app/dash.html?v=562a6fad" title="화면"></iframe><iframe id="f-clsstd" data-src="app/clsstd.html?v=ec4e730d" title="화면"></iframe><iframe id="f-attck" data-src="app/attck.html?v=ded8587b" title="화면"></iframe><iframe id="f-feestd" data-src="app/feestd.html?v=20100aa5" title="화면"></iframe><iframe id="f-cnstd" data-src="app/cnstd.html?v=a971ec48" title="화면"></iframe><iframe id="f-snstd" data-src="app/snstd.html?v=0ff13de5" title="화면"></iframe><iframe id="f-flstd" data-src="app/flstd.html?v=ea9235a8" title="화면"></iframe><iframe id="f-igstd" data-src="app/igstd.html?v=904fe968" title="화면"></iframe><iframe id="f-rtstd" data-src="app/rtstd.html?v=5c3cf2da" title="화면"></iframe><iframe id="f-notestd" data-src="app/notestd.html?v=7c82d4e6" title="화면"></iframe><iframe id="f-noticestd" data-src="app/noticestd.html?v=399f8dbf" title="화면"></iframe><iframe id="f-todaystd" data-src="app/todaystd.html?v=c542422c" title="화면"></iframe><iframe id="f-menustd" data-src="app/menustd.html?v=0812d5f7" title="화면"></iframe><iframe id="f-legalstd" data-src="app/legalstd.html?v=c97a61d5" title="화면"></iframe><iframe id="f-reportstd" data-src="app/reportstd.html?v=8bb45405" title="화면"></iframe><iframe id="f-slogstd" data-src="app/slogstd.html?v=b00e3e2d" title="화면"></iframe><iframe id="f-examstd" data-src="app/examstd.html?v=b47aa278" title="화면"></iframe><iframe id="f-schcalstd" data-src="app/schcalstd.html?v=70989025" title="화면"></iframe><iframe id="f-pgmstd" data-src="app/pgmstd.html?v=494835e8" title="화면"></iframe><iframe id="f-currstd" data-src="app/currstd.html?v=fdbed6a9" title="화면"></iframe><iframe id="f-taskstd" data-src="app/taskstd.html?v=57f4750d" title="화면"></iframe><iframe id="f-schexamstd" data-src="app/schexamstd.html?v=96ee0399" title="화면"></iframe><iframe id="f-planstd" data-src="app/planstd.html?v=ac049ba7" title="화면"></iframe><iframe id="f-letterstd" data-src="app/letterstd.html?v=6e026aec" title="화면"></iframe><iframe id="f-certstd" data-src="app/certstd.html?v=95dcfc91" title="화면"></iframe><iframe id="f-paystd" data-src="app/paystd.html?v=6c7be7c7" title="화면"></iframe><iframe id="f-coststd" data-src="app/coststd.html?v=9d9f4cac" title="화면"></iframe><iframe id="f-billstd" data-src="app/billstd.html?v=e2074341" title="화면"></iframe><iframe id="f-leavestd" data-src="app/leavestd.html?v=5b778aab" title="화면"></iframe><iframe id="f-shiftstd" data-src="app/shiftstd.html?v=57238930" title="화면"></iframe><iframe id="f-tperfstd" data-src="app/tperfstd.html?v=d372b2ad" title="화면"></iframe><iframe id="f-todostd" data-src="app/todostd.html?v=b9837454" title="화면"></iframe><iframe id="f-ttstd" data-src="app/ttstd.html?v=ab8b6881" title="화면"></iframe><iframe id="f-lessonstd" data-src="app/lessonstd.html?v=a7d02cd7" title="화면"></iframe><iframe id="f-makeupstd" data-src="app/makeupstd.html?v=a480bd98" title="화면"></iframe><iframe id="f-optstd" data-src="app/optstd.html?v=acb947ee" title="화면"></iframe><iframe id="f-gradestd" data-src="app/gradestd.html?v=61bf4074" title="화면"></iframe><iframe id="f-enrstd" data-src="app/enrstd.html?v=8bfe6c58" title="화면"></iframe><iframe id="f-staffstd" data-src="app/staffstd.html?v=9a78a045" title="화면"></iframe><iframe id="f-slstd" data-src="app/slstd.html?v=27e0c632" title="화면"></iframe><iframe id="f-tdck" data-src="app/tdck.html?v=611477b0" title="화면"></iframe><iframe id="f-cal" data-src="app/cal.html?v=04ed4c7e" title="화면"></iframe><iframe id="f-basebranch" data-src="app/basebranch.html?v=b9a03904" title="화면"></iframe><iframe id="f-basecolor" data-src="app/basecolor.html?v=0cb18834" title="화면"></iframe><iframe id="f-seasonstd" data-src="app/seasonstd.html?v=d9288163" title="화면"></iframe><iframe id="f-roomstd" data-src="app/roomstd.html?v=56870d7b" title="화면"></iframe><iframe id="f-finschedstd" data-src="app/finschedstd.html?v=510ecca5" title="화면"></iframe><iframe id="f-materialstd" data-src="app/materialstd.html?v=8da19912" title="화면"></iframe><iframe id="f-homecalstd" data-src="app/homecalstd.html?v=338d1aa3" title="화면"></iframe><iframe id="f-brhomestd" data-src="app/brhomestd.html?v=e22638a3" title="화면"></iframe><iframe id="f-sendcalstd" data-src="app/sendcalstd.html?v=94a39265" title="화면"></iframe><iframe id="f-stuschedstd" data-src="app/stuschedstd.html?v=ab7411f5" title="화면"></iframe><iframe id="f-frame" data-src="app/frame.html?v=acc006c3" title="화면"></iframe><iframe id="f-set" data-src="app/set.html?v=4531e12b" title="화면"></iframe><iframe id="f-man" data-src="app/man.html?v=643b736c" title="화면"></iframe><iframe id="f-notifstd" data-src="app/notifstd.html?v=9316ff0d" title="화면"></iframe><iframe id="f-trashstd" data-src="app/trashstd.html?v=07cdc55c" title="화면"></iframe><iframe id="f-permstd" data-src="app/permstd.html?v=d57e8de7" title="화면"></iframe><iframe id="f-dbmstd" data-src="app/dbmstd.html?v=1e7d80b6" title="화면"></iframe><iframe id="f-lib" data-src="app/lib.html?v=03cfd9a9" title="화면"></iframe><iframe id="f-textbook" data-src="app/textbook.html?v=c14fb457" title="화면"></iframe><iframe id="f-pgm" data-src="app/pgm.html?v=a5eeaa51" title="화면"></iframe><iframe id="f-prog" data-src="app/prog.html?v=78e841af" title="화면"></iframe></div><script>// 서버 모드(입구 전용) — 로그인 · 처음 설정 · me · 창구 부르기를 실제 서버(academy-management)에 붙임.
+</style></head><body><div id="out"><iframe id="f-stu" data-src="app/stu.html?v=664fa2ef" title="화면"></iframe><iframe id="f-dash" data-src="app/dash.html?v=4b317e63" title="화면"></iframe><iframe id="f-clsstd" data-src="app/clsstd.html?v=edb23fca" title="화면"></iframe><iframe id="f-attck" data-src="app/attck.html?v=ef57bce6" title="화면"></iframe><iframe id="f-feestd" data-src="app/feestd.html?v=febd8018" title="화면"></iframe><iframe id="f-cnstd" data-src="app/cnstd.html?v=703d80eb" title="화면"></iframe><iframe id="f-snstd" data-src="app/snstd.html?v=b056d8e5" title="화면"></iframe><iframe id="f-flstd" data-src="app/flstd.html?v=abc0872b" title="화면"></iframe><iframe id="f-igstd" data-src="app/igstd.html?v=cee12cbc" title="화면"></iframe><iframe id="f-rtstd" data-src="app/rtstd.html?v=e4356a7d" title="화면"></iframe><iframe id="f-notestd" data-src="app/notestd.html?v=013746c1" title="화면"></iframe><iframe id="f-noticestd" data-src="app/noticestd.html?v=02f4d627" title="화면"></iframe><iframe id="f-todaystd" data-src="app/todaystd.html?v=00750073" title="화면"></iframe><iframe id="f-menustd" data-src="app/menustd.html?v=bf4d5cd8" title="화면"></iframe><iframe id="f-legalstd" data-src="app/legalstd.html?v=59f76822" title="화면"></iframe><iframe id="f-reportstd" data-src="app/reportstd.html?v=1203fb33" title="화면"></iframe><iframe id="f-slogstd" data-src="app/slogstd.html?v=67321b86" title="화면"></iframe><iframe id="f-examstd" data-src="app/examstd.html?v=a25bed19" title="화면"></iframe><iframe id="f-schcalstd" data-src="app/schcalstd.html?v=5ba91672" title="화면"></iframe><iframe id="f-pgmstd" data-src="app/pgmstd.html?v=07a0434c" title="화면"></iframe><iframe id="f-currstd" data-src="app/currstd.html?v=d2d094ea" title="화면"></iframe><iframe id="f-taskstd" data-src="app/taskstd.html?v=ebae36fd" title="화면"></iframe><iframe id="f-schexamstd" data-src="app/schexamstd.html?v=96fa20fc" title="화면"></iframe><iframe id="f-planstd" data-src="app/planstd.html?v=69fc74bd" title="화면"></iframe><iframe id="f-letterstd" data-src="app/letterstd.html?v=8798f5b8" title="화면"></iframe><iframe id="f-certstd" data-src="app/certstd.html?v=9c8455a3" title="화면"></iframe><iframe id="f-paystd" data-src="app/paystd.html?v=857ee3fd" title="화면"></iframe><iframe id="f-coststd" data-src="app/coststd.html?v=c4f1b91c" title="화면"></iframe><iframe id="f-billstd" data-src="app/billstd.html?v=0686ab4d" title="화면"></iframe><iframe id="f-leavestd" data-src="app/leavestd.html?v=020ca9a4" title="화면"></iframe><iframe id="f-shiftstd" data-src="app/shiftstd.html?v=cf7526ed" title="화면"></iframe><iframe id="f-tperfstd" data-src="app/tperfstd.html?v=d037688e" title="화면"></iframe><iframe id="f-todostd" data-src="app/todostd.html?v=1cde09a9" title="화면"></iframe><iframe id="f-ttstd" data-src="app/ttstd.html?v=f21c2a8c" title="화면"></iframe><iframe id="f-lessonstd" data-src="app/lessonstd.html?v=3b888c30" title="화면"></iframe><iframe id="f-makeupstd" data-src="app/makeupstd.html?v=4292fe20" title="화면"></iframe><iframe id="f-optstd" data-src="app/optstd.html?v=a15b4cff" title="화면"></iframe><iframe id="f-gradestd" data-src="app/gradestd.html?v=dcc3ede1" title="화면"></iframe><iframe id="f-enrstd" data-src="app/enrstd.html?v=f3d8ea89" title="화면"></iframe><iframe id="f-staffstd" data-src="app/staffstd.html?v=50f58c57" title="화면"></iframe><iframe id="f-slstd" data-src="app/slstd.html?v=72e66560" title="화면"></iframe><iframe id="f-tdck" data-src="app/tdck.html?v=80bda4f7" title="화면"></iframe><iframe id="f-cal" data-src="app/cal.html?v=2a7e337a" title="화면"></iframe><iframe id="f-basebranch" data-src="app/basebranch.html?v=e1510776" title="화면"></iframe><iframe id="f-basecolor" data-src="app/basecolor.html?v=ff32f83c" title="화면"></iframe><iframe id="f-seasonstd" data-src="app/seasonstd.html?v=1320577e" title="화면"></iframe><iframe id="f-roomstd" data-src="app/roomstd.html?v=7d60045e" title="화면"></iframe><iframe id="f-finschedstd" data-src="app/finschedstd.html?v=55225c0a" title="화면"></iframe><iframe id="f-materialstd" data-src="app/materialstd.html?v=8254b3b0" title="화면"></iframe><iframe id="f-homecalstd" data-src="app/homecalstd.html?v=cc6d2f57" title="화면"></iframe><iframe id="f-brhomestd" data-src="app/brhomestd.html?v=0bd7ef9d" title="화면"></iframe><iframe id="f-sendcalstd" data-src="app/sendcalstd.html?v=e47b8b5e" title="화면"></iframe><iframe id="f-stuschedstd" data-src="app/stuschedstd.html?v=8df29051" title="화면"></iframe><iframe id="f-frame" data-src="app/frame.html?v=1a099779" title="화면"></iframe><iframe id="f-set" data-src="app/set.html?v=0a92e00b" title="화면"></iframe><iframe id="f-man" data-src="app/man.html?v=5bec3bee" title="화면"></iframe><iframe id="f-notifstd" data-src="app/notifstd.html?v=8afb13c3" title="화면"></iframe><iframe id="f-trashstd" data-src="app/trashstd.html?v=b088d117" title="화면"></iframe><iframe id="f-permstd" data-src="app/permstd.html?v=805df201" title="화면"></iframe><iframe id="f-dbmstd" data-src="app/dbmstd.html?v=5eb649e0" title="화면"></iframe><iframe id="f-lib" data-src="app/lib.html?v=490a5dbe" title="화면"></iframe><iframe id="f-textbook" data-src="app/textbook.html?v=a92467ac" title="화면"></iframe><iframe id="f-pgm" data-src="app/pgm.html?v=09ae0354" title="화면"></iframe><iframe id="f-prog" data-src="app/prog.html?v=1e97bdae" title="화면"></iframe></div><script>// 서버 모드(입구 전용) — 로그인 · 처음 설정 · me · 창구 부르기를 실제 서버(academy-management)에 붙임.
 // 켜기: 주소에 ?srv=1 (이 브라우저에 기억), 끄기: ?srv=0(기억) — 판정은 window.hadaMode(tools/demo-seed.js 머리) 한 곳. 꺼져 있으면 window.hadaSrv = null → 입구는 시제품 그대로.
 // 배포 주소(hada-notion.github.io)는 기본 켬(261208 대표 "깃허브에 배포한 것과 서버 일치") — 로컬 · 시험 도구는 기본 끔 그대로.
 // 칸 · 문구 원본 = academy-management-v3 docs/화면-창구-연결.md. 키는 공개용(publishable) — 비밀값 아님.
@@ -1235,14 +1253,15 @@ window.hadaSrv = (function () {
     var name = test ? '시험화면 · 서버 데이터' : '작업화면 · 예시 데이터';
     var other = test ? '작업화면' : '시험화면';
     function url(v) { var u = new URL(location.href); u.searchParams.set('srv', v); u.hash = ''; return u.toString(); }
-    var css = '#hada-mode{position:fixed;right:340px;top:14px;z-index:2147483000;font-family:Noto Sans KR,system-ui,sans-serif;font-size:12px;font-weight:600;line-height:1;padding:8px 12px;border-radius:999px;border:1px solid rgba(0,0,0,.12) /*직접 그림(대표 허락)*/;cursor:pointer;opacity:.85}' +
-      '#hada-mode:hover{opacity:1}#hada-mode.w{background:#fff;color:#2E2D29}#hada-mode.t{background:#2E2D29;color:#fff}' +
+    var css = '#hada-mode{position:fixed;right:340px;top:14px;z-index:2147483000;font-family:Noto Sans KR,system-ui,sans-serif;font-size:12px;font-weight:600;line-height:1;padding:8px 12px;border:0;background:transparent;color:#2E2D29;display:flex;align-items:center;gap:8px;cursor:pointer;opacity:.85}' +   /* 알약 배지 없음(대표 규칙): 점 + 글자 */
+      '#hada-mode::before{content:"";width:8px;height:8px;flex:none;border-radius:4px;background:#1E6B3A}#hada-mode.t::before{background:#8A4A0B}' +
+      '#hada-mode:hover{opacity:1}' +
       '#hada-mode-stop{position:fixed;inset:0;z-index:2147483001;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font-family:Noto Sans KR,system-ui,sans-serif;font-size:14px;font-weight:400;line-height:1.6;color:#2E2D29;text-align:center}' +
       '#hada-mode-stop button{margin-top:12px;font-family:Noto Sans KR,system-ui,sans-serif;font-size:14px;font-weight:600;padding:8px 16px;border-radius:8px;border:1px solid #CFCCC5;background:#fff;cursor:pointer}' +
       '#hada-mode .s,#hada-mode .t{display:none}' +
       '@media (max-width:1099px){#hada-mode .l{display:none}#hada-mode .t{display:inline}#hada-mode{right:160px}}' +   /* 폭 이름(값 파일 폭 묶음, 대표 261214) — 옛 1279 · 1023 두 끊기를 태블릿 하나로 */
       '@media (max-width:767px){#hada-mode{top:auto;right:8px;bottom:72px}#hada-mode .t{display:none}#hada-mode .s{display:inline}' +
-      'body:has(#m:not([hidden])) #hada-mode{top:0;left:0;right:0;bottom:auto;height:24px;padding:0;border:0;border-bottom:1px solid rgba(0,0,0,.08) /*직접 그림(대표 허락)*/;border-radius:0;font-size:12px;font-weight:600;opacity:1}' +
+      'body:has(#m:not([hidden])) #hada-mode{top:0;left:0;right:0;bottom:auto;height:24px;padding:0;border:0;border-bottom:1px solid rgba(0,0,0,.08) /*직접 그림(대표 허락)*/;border-radius:0;background:#fff;justify-content:center;font-size:12px;font-weight:600;opacity:1}' +
       'body:has(#m:not([hidden])) #hada-mode .l{display:inline}body:has(#m:not([hidden])) #hada-mode .s{display:none}#m:not([hidden]){top:24px!important}}';
     function put() {
       var s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
@@ -1395,9 +1414,9 @@ const MDS = {
   subdot: "flex:none;width:5px;height:5px;margin:10px 4px 0 2px;border-radius:50%;border:1px solid #6B6962;box-sizing:border-box",
   code: "margin:0;padding:12px 14px;border-radius:8px;background:#F7F7F5;border:1px solid #EFEEEB;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.7;white-space:pre-wrap;word-break:break-all;color:#1F1E1B",
   table: "border-collapse:collapse;font-size:14px;line-height:1.6;width:100%",
-  th: "text-align:left;padding:8px 12px;background:#F7F7F5;border:1px solid #E3E1DC;font-weight:500;color:#6B6962;white-space:nowrap",
-  td: "padding:8px 12px;border:1px solid #E3E1DC;color:#2E2D29;vertical-align:top",
-  hr: "margin:8px 0;border:0;border-top:1px solid #E3E1DC",
+  th: "text-align:left;padding:8px 12px;background:#F7F7F5;border:1px solid #EFEEEB;font-weight:500;color:#6B6962;white-space:nowrap",
+  td: "padding:8px 12px;border:1px solid #EFEEEB;color:#2E2D29;vertical-align:top",
+  hr: "margin:8px 0;border:0;border-top:1px solid #EFEEEB",
   // 글 안 꾸밈
   t: "",
   b: "font-weight:700;color:#1F1E1B",
@@ -2005,13 +2024,13 @@ show(cur); if(SRV) srvBoot(); else paint();
   }
   /* 끼움(대표 261213 규칙 3-2 "정보가 아닌 탭은 메뉴 페이지와 같은 레이아웃"): 개별 페이지 탭 = 그 줄을 가진 메뉴 화면 그대로 + 대상 필터 한 줄.
    *   hadaPage.embSrc(메뉴 주소 '#/큰/하위', 필터 [칸 이름, 조건, 값]) → 탭 본문 iframe 주소(그 메뉴의 앱 + ?emb=1) — 모르는 메뉴면 ''
-   *   끼운 앱(?emb=1): 틀(관 · 윗줄 · 사이드 · 화면 제목 줄)만 숨기고 보기 탭 · 도구 줄 · 표 · 보조창은 메뉴와 한 벌.
+   *   끼운 앱(?emb=1): 틀(관 · 윗줄 · 사이드 · 채팅 · 화면 제목 줄)만 숨기고 보기 탭 · 도구 줄 · 표 · 보조창은 메뉴와 한 벌.
    *   필터는 그 화면의 보기 탭마다 같은 규칙(사람이 필터 창에서 보고 고칠 수 있음 — 메뉴에서 거른 것과 같은 모양).
    *   저장: 화면 저장(hada-v3-screen-*)에는 데이터(s.lx)만 합쳐 쓰고 '어디'(rs · ss · 탭 · 필터 · 보조창)는 쓰지 않음 — 메뉴 화면 상태를 오염시키지 않게. */
-  function embSrc(at, rule, tab, pd) {   /* rule = 한 줄 [칸, 조건, 값] 또는 여러 줄 [[...], [...]](모두 맞음) · tab = 끼울 보기 탭 이름(없으면 첫 탭 — 캘린더 같은 다른 레이아웃을 고를 때) · pd = 페이지 대시보드 이름(그 메뉴 현황 탭이 이 대상 몫 대시보드를 그림) */
+  function embSrc(at, rule, tab, pd, open) {   /* rule = 한 줄 [칸, 조건, 값] 또는 여러 줄 [[...], [...]](모두 맞음) · tab = 끼울 보기 탭 이름(없으면 첫 탭 — 캘린더 같은 다른 레이아웃을 고를 때) · pd = 페이지 대시보드 이름(그 메뉴 현황 탭이 이 대상 몫 대시보드를 그림) */
     try {
       var T = window.top, R = T && T.hadaRouteOf ? T.hadaRouteOf(at) : null; if (!R || !R.id) return '';
-      return R.id + '.html?emb=1&rs=' + R.rs + '&ss=' + R.ss + '&at=' + enc(at) + '&f=' + enc(JSON.stringify(rule || [])) + (tab ? '&vt=' + enc(tab) : '') + (pd ? '&pd=' + enc(pd) : '');
+      return R.id + '.html?emb=1&rs=' + R.rs + '&ss=' + R.ss + '&at=' + enc(at) + '&f=' + enc(JSON.stringify(rule || [])) + (tab ? '&vt=' + enc(tab) : '') + (pd ? '&pd=' + enc(pd) : '') + (open ? '&open=' + enc(open) : '');
     } catch (e) { return ''; }
   }
   /* 거른 메뉴로 가기(대표 261213 개별 페이지 대시보드 카드): 틀 주소를 그 메뉴로 옮기고, 그 화면이 자리에 오면 보기 탭마다 같은 필터를 건다(사람이 필터 창에서 보고 지울 수 있음 — 메뉴에서 직접 거른 것과 같은 모양) */
@@ -2042,9 +2061,10 @@ show(cur); if(SRV) srvBoot(); else paint();
     setTimeout(function () { try { if (window.frameElement && !window.frameElement.hasAttribute('data-ok')) window.frameElement.setAttribute('data-ok', '1'); } catch (e) { /* 그대로 */ } }, 5000);   /* 안전판: 엔진이 못 떠도 5초 뒤엔 보임(영영 빈 자리 방지) */
     var st = document.createElement('style');
     st.textContent = 'html[data-emb] [data-root]{grid-template-columns:0 1fr 0!important;grid-template-rows:0 auto 1fr!important;height:100vh!important;max-width:none!important;transition:none!important}'
-      + 'html[data-emb] [data-part="상단 바"],html[data-emb] [data-part="학원 칸"],html[data-emb] [data-part="사이드 칸"]{display:none!important}'   /* 틀 이름표(기본틀) */
+      + 'html[data-emb] [data-part="상단 바"],html[data-emb] [data-part="학원 칸"],html[data-emb] [data-part="사이드 칸"],html[data-emb] [data-part="채팅 칸"]{display:none!important}'   /* 틀 이름표(기본틀) */
       + 'html[data-emb] [data-pghead]>div:first-child,html[data-emb] [data-pghead]>[data-step]{display:none!important}'
       + 'html[data-emb] [data-pghead]{padding-top:0!important}html[data-emb] [role=tablist][data-tabl="1"]{visibility:hidden!important}';   /* 탭은 한 줄만(대표 261213 "탭이 2번 나올 필요 없어"): 끼운 화면의 보기 탭은 숨기고, 그 줄을 페이지 탭 줄과 겹쳐 도구 줄이 페이지 탭 줄 오른쪽에 오게 함(겹침 CSS = Full 개별 페이지 줄) */
+    st.textContent += 'html[data-embopen] main,html[data-embopen] [data-pghead]{display:none!important}html[data-embopen] aside[data-aside]{width:100%!important;flex:1 1 0!important;border-left:0!important;animation:none}html[data-embopen] aside[data-aside] .awh{display:none}';
     document.head.appendChild(st);
     var SI = Storage.prototype.setItem, mine = function (k) { return /^hada-v3-(screen-|count$|nav$)/.test(k); };
     localStorage.setItem = function (k, v) {
@@ -2067,6 +2087,13 @@ show(cur); if(SRV) srvBoot(); else paint();
         }
         return set0(o, cb);
       };
+      var openKey = qv('open');   /* 주인 보조창(대표 261214): ?open=<줄 id> = 그 줄의 보조창만 열린 채 시작(표 가림) · 부모가 {hadaOpen:id} 메시지로 줄만 바꿈(iframe은 다시 만들지 않음) */
+      if (openKey) {
+        document.documentElement.setAttribute('data-embopen', '1');
+        var openRow = function (k) { try { var R = typeof C.rows === 'function' ? C.rows() : (typeof C.stuData === 'function' ? C.stuData() : []), i = -1; for (var x = 0; x < R.length; x++) if (C.rowKey && String(C.rowKey(R[x])) === String(k)) { i = x; break; } if (i >= 0) set0({ row: i, aside: true, none: false, pg: false }); } catch (e) { /* 못 찾으면 그대로 */ } };
+        window.addEventListener('message', function (e) { if (e && e.data && e.data.hadaOpen != null) openRow(e.data.hadaOpen); });
+        var tries = 0, go = function () { if (++tries > 30) return; openRow(openKey); if (!C.state || C.state.row == null) setTimeout(go, 100); }; setTimeout(go, 0);
+      }
       if (pd || !rules.length || typeof C.cfgKeyOf !== 'function' || typeof C.TL !== 'function') { try { if (window.frameElement) window.frameElement.setAttribute('data-ok', '1'); } catch (e) { /* 그대로 */ } return; }   /* 페이지 대시보드(pd)는 화면이 규칙을 읽어 스스로 거름(hadaPage.rules) — 표 필터를 걸지 않음 */
       setTimeout(function () {
         putRules(C, rules);
@@ -2450,9 +2477,9 @@ html[data-mo-grid] #out>div:first-child{transition:grid-template-columns .15s ${
   }
   if (D.body) start(); else D.addEventListener('DOMContentLoaded', start);
 })();
-</script><style id="m-parts">@media (max-width:767px){:root{--ck-bg:#FFFFFF;--ck-edge:#CFCCC5;--ck-line:#E3E1DC;--ck-soft:#EFEEEB;--ck-hover:#F7F7F5;--ck-ink:#1F1E1B;--ck-acc:#2F4FA8;--ck-act:#F1F4FB;--ck-dark:#1F1E1B;--ck-on-dark:#FFFFFF;--ck-sub:#6B6962;--ck-text:#2E2D29;--ck-tag:#4A4842;--ck-muted:#9A978F;--ck-err:#9B2C20;--ck-accs:#E8EDF8;--ck-post:#F4F6FC;--ck-fill:#F4F3F0;--ck-press:#ECEBE7;--ck-shadow:rgba(31,30,27,0.16);--ck-shadow-lo:rgba(31,30,27,0.12);--ck-scrim:rgba(31,30,27,.32);--ck-kk-bg:#F2EFE6;--ck-kk-head:#FFE94A}
+</script><style id="m-parts">@media (max-width:767px){:root{--ck-bg:#FFFFFF;--ck-edge:#CFCCC5;--ck-line:#EFEEEB;--ck-soft:#EFEEEB;--ck-hover:#F7F7F5;--ck-ink:#1F1E1B;--ck-acc:#2F4FA8;--ck-act:#F1F4FB;--ck-dark:#1F1E1B;--ck-on-dark:#FFFFFF;--ck-sub:#6B6962;--ck-text:#2E2D29;--ck-tag:#4A4842;--ck-muted:#9A978F;--ck-err:#9B2C20;--ck-accs:#E8EDF8;--ck-post:#F4F6FC;--ck-fill:#F4F3F0;--ck-press:#ECEBE7;--ck-shadow:rgba(31,30,27,0.16);--ck-shadow-lo:rgba(31,30,27,0.12);--ck-scrim:rgba(31,30,27,.32);--ck-kk-bg:#F2EFE6;--ck-kk-head:#FFE94A}
 .ck-seg{display:inline-flex;border:1px solid #CFCCC5;border-radius:8px;overflow:hidden;flex:none;background:#FFFFFF}
-.ck-seg button{height:30px;min-width:60px;padding:0 12px;border:0;border-left:1px solid #E3E1DC;font-size:14px;font-weight:400;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.ck-seg button{height:30px;min-width:60px;padding:0 12px;border:0;border-left:1px solid #EFEEEB;font-size:14px;font-weight:400;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
 .ck-seg button:first-child{border-left:0}
 .ck-seg button[aria-pressed="false"]:hover{background:#F7F7F5 !important}
 .ck-pill{height:28px;padding:0 12px;border-radius:8px;border:1px solid transparent;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-family:inherit}

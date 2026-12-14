@@ -17,7 +17,7 @@ const fs = require("fs"), path = require("path");
 let cache = null;
 function all() {
   if (cache) return cache;
-  const out = { screens: [], specs: [], gens: [], extra: {}, blocks: [] };
+  const out = { screens: [], specs: [], gens: [], extra: {}, blocks: [], rules: [] };
   const seen = {};
   const dirs = fs.readdirSync(__dirname, { withFileTypes: true }).filter((d) => d.isDirectory() && !d.name.startsWith("_")).map((d) => d.name).sort();
   for (const name of dirs) {
@@ -28,6 +28,7 @@ function all() {
     for (const s of m.screens || []) { if (!s.id || !s.file) throw new Error(name + ": screens 항목에 id · file 필요"); out.screens.push({ ...s, from: name }); }
     for (const b of m.blocks || []) { if (!b.marker || !b.file) throw new Error(name + ": blocks 항목에 marker · file 필요"); out.blocks.push({ ...b, from: name, abs: path.join(__dirname, name, b.file) }); }
     for (const s of m.specs || []) { if (!s.id) throw new Error(name + ": specs 항목에 id 필요"); out.specs.push({ ...s, from: name }); }
+    { const rf = path.join(__dirname, name, "rules.cjs"); if (fs.existsSync(rf)) for (const r of require(rf)) { if (!r.id || !r.t) throw new Error(name + ": rules 항목에 id · t 필요"); out.rules.push({ ...r, menu: name }); } }   // 업무 규칙 선언(값만) — 메뉴 폴더 rules.cjs, 검사 = tools/rules-check.cjs
     for (const g of m.gens || []) { if (!g.out || !g.gen) throw new Error(name + ": gens 항목에 out · gen 필요"); out.gens.push({ ...g, from: name }); }
     for (const k of Object.keys(m.extra || {})) { if (seen[k]) throw new Error("extra 중복: " + k); seen[k] = 1; out.extra[k] = m.extra[k]; }
   }
@@ -62,6 +63,9 @@ module.exports = {
   specs: (central) => merge(central, all().specs, (x) => x.id, "명세"),
   // build-app SCREENS([id, file, menus]) + 메뉴 화면
   screens: (central) => merge(central, all().screens.map((s) => ({ ...s, __raw: [s.id, s.file, s.menus || []] })), (x) => (Array.isArray(x) ? x[0] : x.id), "화면"),
+  // 메뉴 업무 규칙(rules.cjs) — 전체 목록 · 명세 id 하나에 실을 것(SPEC().rules 로 가는 값: id · t · src · at · who)
+  rules: () => all().rules,
+  rulesOf: (specId) => all().rules.filter((r) => r.screen === specId).map(({ id, t, src, diff, at, who }) => { const o = { id, t, src, at }; if (diff) o.diff = diff; if (who) o.who = who; return o; }),
   // 화면 선언 store: "<원본 화면 id>" — 그 화면이 다른 화면의 저장 열쇠(hada-v3-screen-<원본 id>)를 그대로 씀(복사 없음)
   stores: () => { const o = {}; for (const s of all().screens) if (s.store) o[s.id] = s.store; return o; },
   // std-gens items + 메뉴 gens
