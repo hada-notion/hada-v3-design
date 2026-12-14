@@ -6,7 +6,7 @@
   tabRows(data, j) { const t = this.tabOf(j), R = t && t.groupBy && this.rgGroup ? this.rgGroup(this.tabRows0(data, j), t.groupBy) : this.tabRows0(data, j); return !t || (t.status == null && !t.rows) ? this.ccApply(R) : R; }   /* 조건 칩은 상태 고르기와 같은 탭(상태 없는 탭)에서만 */
   tabRows0(data, j) { const t = this.tabOf(j); if (this.isChart(j)) return []; data = this.pmRows(data, j); if (!t || t.rows || t.status == null) return this.scView(j) ? data.filter((d) => this.scSet().has(d.status)) : data.slice(); return data.filter((d) => d.status === t.status); }
   // 보기 거름(필터 규칙 — 끼움 주소 f= 포함 · 검색어)만 적용한 줄: 탭 개수 · 상태 칩 개수가 같이 씀(대표 작업 261213 — 끼운 수강학생 표 칩이 화면 전체 수를 세던 것)
-  flRows(L, j) { const F = (this.cfgOf(j) || {}).fl, AT = this.AT(); if (F && F.rules && F.rules.length) L = L.filter((r) => F.m === 0 ? F.rules.every((x) => this.fHit(r, x)) : F.rules.some((x) => this.fHit(r, x))); const q = j === (this.state.stab || 0) ? (this.state.tsq || '').trim() : ''; if (q) L = L.filter((r) => (r.name + ' ' + AT.map((a) => this.attrText(r, a)).join(' ')).includes(q)); return L; }
+  flRows(L, j) { const F = (this.cfgOf(j) || {}).fl, AT = this.AT(); if (F && F.rules && F.rules.length) L = L.filter((r) => F.m === 0 ? F.rules.every((x) => this.fHit(r, x)) : F.rules.some((x) => this.fHit(r, x))); const q = j === (this.state.stab || 0) ? (this.state.tsq || '').trim() : ''; if (q) L = L.filter((r) => this.srchHit(r, q, AT)); return L; }
   tabCount(j) { const n = this.flRows(this.tabRows(this.rows(j).filter((r) => !r.draft && this.brOk(r)), j), j).length, T = (this.TL && this.TL()[j]) || []; return T[0] === '전체' && typeof this.calOwnCount === 'function' ? n + this.calOwnCount() : n; }   /* 탭 숫자 = 그 탭 보기의 결과(탭마다 필터 · 지금 탭은 검색도) — 제목 수와 같게(261209-7) */
   tabView(j) {   /* 처음 보기(대표 261211 "탭마다"): 명세 tabs[].view(0 표 · 1 카드 · 2 목록 · 3 캘린더 · 5 피드 · 6 체크) → 없거나 그 메뉴에 없는 보기면 명세 view → 0. 사용자가 고른 값(저장된 cfgT)은 늘 이김 */
     const P = this.SPEC(), t = this.tabOf(j === undefined ? (this.state.stab || 0) : j), v = t && t.view, ok = (m) => m === 3 ? !!this.calCfg() : m === 5 ? !!P.feed : m === 6 ? !!P.check : m === 7 ? !!P.matrix : m === 4 ? false : (m === 0 || m === 1 || m === 2);
@@ -582,7 +582,7 @@
     const S = this.state, CF = this.cfgOf(), AT = this.AT(), TS = this.TS();
     const stab = S.stab || 0, chartTab = this.isChart(stab);
     let rows = this.tabRows(data, stab);
-    const q = (S.tsq || '').trim(); if (q) rows = rows.filter(r => (r.name + ' ' + AT.map(a => this.attrText(r, a)).join(' ')).includes(q));
+    const q = (S.tsq || '').trim(); if (q) rows = rows.filter(r => this.srchHit(r, q, AT));
     const hit = (r, rule) => this.fHit(r, rule);
     if (CF.fl.rules.length) rows = rows.filter(r => CF.fl.m === 0 ? CF.fl.rules.every(x => hit(r, x)) : CF.fl.rules.some(x => hit(r, x)));
     { const nw = S.nwId ? data.find((r) => r.nid === S.nwId) : null; this._nwOut = false; if (nw && !chartTab && !rows.includes(nw)) { rows = rows.concat([nw]); this._nwOut = this.tabRows([nw], stab).length > 0; } }
@@ -700,7 +700,8 @@
     if (!L) { const s = typeof S.seed === 'function' ? S.seed.call(this) : S.seed; L = Array.isArray(s) ? JSON.parse(JSON.stringify(s)) : []; }
     this.stoSave(L, S); return L;
   }
-  stoSave(L, S) { S = S || this.stoSpec(); if (!S || !S.key) return false; try { let o = L; if (S.wrap) { try { o = JSON.parse(localStorage.getItem(S.key) || '{}') || {}; } catch (e) { o = {}; } if (Array.isArray(o) || typeof o !== 'object') o = {}; o[S.wrap] = L; } localStorage.setItem(S.key, JSON.stringify(o)); } catch (e) { return false; } return true; }
+  stoSave(L, S) { S = S || this.stoSpec(); if (!S || !S.key) return false; if (this.stoSubK()[S.key]) return false;   /* 보조 저장 열쇠에는 화면 줄을 쓰지 않음(C-P46) */
+    try { let o = L; if (S.wrap) { try { o = JSON.parse(localStorage.getItem(S.key) || '{}') || {}; } catch (e) { o = {}; } if (Array.isArray(o) || typeof o !== 'object') o = {}; o[S.wrap] = L; } localStorage.setItem(S.key, JSON.stringify(o)); } catch (e) { return false; } return true; }
   stoMask(r, M) {
     if (!M) return r; const T = this.stoCtx(); if (typeof M === 'function') return M.call(this, r, T) || r;
     if (M.roles && M.roles.indexOf(T.role) < 0) return r;
@@ -733,6 +734,16 @@
     Object.keys(ED).forEach((k) => { if (!seen[k]) keepEd[k] = ED[k]; });
     this.stoSave(out, S); this.state.lx = Object.assign({}, X, { add: keepAdd, dup: [], del: {}, ed: keepEd }); return L0;
   }
+  /* 보조 저장(C-P46 sub, 261214) — 줄 모양이 아닌 꾸러미(과제 × 학생 제출 · 테스트 × 학생 점수). 화면 줄 저장(store.key)과 따로: stoFlush · stoNotice가 절대 건드리지 않음.
+     stoSubRead(열쇠, 되돌리기 꾸러미?) · stoSubSave(열쇠, 목록) · stoSubPut(열쇠, idF, 줄 열쇠, 학생, 기록 | null, 알림 글?, 되돌리기 꾸러미?) — 알림은 bare(코어 훅 안 거침)로 이 저장의 되돌리기만 실음.
+     한 번 보조 저장으로 쓴 열쇠는 _stoSubK에 적어 두고, 화면 줄 저장(stoSave)이 같은 열쇠에 쓰려 하면 막음(줄 모양이 달라 망가짐) */
+  stoSubK() { return this._stoSubK || (this._stoSubK = {}); }
+  stoSubRead(k, uk) { this.stoSubK()[k] = 1; const U = uk && this.undoTake ? this.undoTake(uk) : null; if (U) Object.keys(U).forEach((kk) => { try { if (U[kk] == null) localStorage.removeItem(kk); else localStorage.setItem(kk, U[kk]); } catch (e) {} });
+    try { const L = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(L) ? L : []; } catch (e) { return []; } }
+  stoSubSave(k, L) { this.stoSubK()[k] = 1; try { localStorage.setItem(k, JSON.stringify(Array.isArray(L) ? L : [])); } catch (e) {} this.setState({ ttRev: (this.state.ttRev || 0) + 1 }); }
+  stoSubPut(k, idF, key, n, rec, t, uk) { uk = uk || '__sb'; let raw0 = null; try { raw0 = localStorage.getItem(k); } catch (e) {}
+    const L = this.stoSubRead(k, uk).filter((x) => !(String(x[idF]) === String(key) && x.stu === n)); if (rec) L.push(Object.assign({ [idF]: key, stu: n }, rec)); this.stoSubSave(k, L);
+    if (this.notice) { const P = this.undoPut ? this.undoPut(JSON.parse(JSON.stringify(this.state.lx || {})), uk, { [k]: raw0 }) : null; this.notice(t || (n + ' · 저장했습니다'), P ? P.undo : null, undefined, true); } }
   stoNotice(t, undo) { const S = this.stoSpec(); if (!S || !S.undoKey) return null; return this.undoPut(undo, S.undoKey, this.stoFlush(S)); }   /* core notice가 noticeHook 없는 화면에서 부름 */
   stoPut(L, t, after) { const S = this.stoSpec(); if (!S) return; const before = this.undoPut(JSON.parse(JSON.stringify(this.state.lx || {})), S.undoKey || '__st', this.stoL(S)); this.stoSave(L, S); this.setState(Object.assign({ stoRev: (this.state.stoRev || 0) + 1 }, after || {})); this.notice(t, before ? before.undo : null); }   /* 화면이 저장을 바로 바꿀 때: 바뀌기 전 목록을 꾸러미에 싣고 알림 */
   /* 칸 계산 derive(cols[].derive) — 칸 명세에 get이 없고 derive: (줄, 맥락) => 값이면 get으로 만들고(오류 = 빈 글) 읽기 전용(ro)으로. 맥락 = stoCtx() { today · role · date(글) · days(a, b) · ls(열쇠) · scr(메뉴 id) · rows() } */
