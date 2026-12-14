@@ -40,11 +40,18 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 /* 움직이는 동안(.24초) 칸이 좁아지며 글이 줄바꿈 · 깨졌다 돌아오는 것 막음 — 줄바꿈 끄고 넘친 곳은 자름 */
 [data-root].moving *{white-space:nowrap!important;flex-wrap:nowrap!important}
 [data-root].moving main,[data-root].moving [aria-label^="화면 머리"],[data-root].moving aside[data-aside]{overflow:hidden}
+/* 머리 접힘(7차): 본문을 위로 스크롤하면 머리의 제목 줄이 접혀 사라지고(탭·도구 줄은 남음) 되돌리면 펼침. 숫자(위줄 56 · 머리 134 · 접힘 44 · 거리 24/8 · 시간 180)는 코드 HF 한 곳 → 변수(--hm · --hdur)로 내려옴. 보조창은 같은 줄(행 3)이라 따라 길어지고 안쪽 스크롤은 그대로. 표·캘린더 고정 줄은 건드리지 않음 */
+[data-pghead]{transition:padding-top var(--hdur,180ms) ease}
+[data-pghead]>div:first-child{max-height:40px;transition:max-height var(--hdur,180ms) ease,opacity var(--hdur,180ms) ease,margin-bottom var(--hdur,180ms) ease,visibility 0s linear 0s}
+[data-root][data-hfold="1"] [data-pghead]{padding-top:0!important}
+[data-root][data-hfold="1"] [data-pghead]>div:first-child{max-height:0;opacity:0;margin-bottom:-⟦값:간격-틀⟧px;overflow:hidden;visibility:hidden;transition:max-height var(--hdur,180ms) ease,opacity var(--hdur,180ms) ease,margin-bottom var(--hdur,180ms) ease,visibility 0s linear var(--hdur,180ms)}
+[data-root][data-hfold="1"] [data-pghead]>[data-step]{display:none!important}
+@media (prefers-reduced-motion:reduce){[data-pghead],[data-pghead]>div:first-child{transition:none!important}}
 /* ▲틀:css */
 </style>
 </helmet>
 <!-- ▼틀:위 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것 -->
-<div data-root="1" style="width:100%;max-width:1920px;height:1080px;box-sizing:border-box;display:grid;grid-template-columns:{{sideW}}px 1fr;grid-template-rows:56px minmax(134px,auto) minmax(0,1fr);position:relative;position:relative;background:#FFFFFF;color:⟦값:회색-9⟧;font-family:⟦값:글꼴-기본⟧;overflow:hidden">
+<div data-root="1" data-hfold="{{hfOn}}" style="width:100%;max-width:1920px;height:1080px;box-sizing:border-box;display:grid;grid-template-columns:{{sideW}}px 1fr;grid-template-rows:{{hfTop}}px minmax(var(--hm,134px),auto) minmax(0,1fr);--hm:{{hfMin}}px;--hdur:{{hfDur}}ms;position:relative;position:relative;background:#FFFFFF;color:⟦값:회색-9⟧;font-family:⟦값:글꼴-기본⟧;overflow:hidden">
 
 <!-- 1) 왼쪽 위 칸: 학원 칸 (메인 메뉴 칸 + 서브 메뉴 칸 위를 덮음) -->
 <button type="button" data-part="학원 칸" onClick="{{toggleOpen}}" aria-haspopup="menu" aria-expanded="{{open}}" aria-label="학원·관 전환" style="border:0;font-family:inherit;text-align:left;cursor:pointer;background:{{switcherBg}};grid-column:1;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:⟦값:간격-칸여백⟧px;padding:0 {{headPad}}px;background:#FFFFFF;border-right:1px solid #E3E1DC;border-bottom:1px solid #E3E1DC;justify-content:{{headJustify}}">
@@ -345,6 +352,7 @@ class Component extends DCLogic {
     v.titleText = pg.title; v.titleIcon = (this.mnIcAll()[this.mnKey()] || {}).d || pg.icon; v.headCount = pg.count; { const hOn = !!this.state.help, hT = (pg.help && pg.help.t) || (v.stepD !== 'none' && v.stepT ? String(v.stepT) : '') || '이 화면의 쓰는 방법과 칸 설명은 매뉴얼에서 볼 수 있습니다.', hM = (pg.help && pg.help.man) || ''; v.helpOn = hOn; v.helpBg = hOn ? '#EFEEEB' : 'transparent'; v.helpT = hT; v.helpToggle = () => this.setState({ help: !this.state.help, pop: null, bell: false, search: false }); v.helpGo = () => { this.setState({ help: false }); try { const w = window.parent && window.parent !== window ? window.parent : window; w.location.hash = '#/' + encodeURIComponent('설정') + '/' + encodeURIComponent('매뉴얼') + (hM ? '/' + hM.split('/').map(encodeURIComponent).join('/') : '');   /* 매뉴얼 = 설정 묶음의 하위 메뉴 */ } catch (e) { /* 이동 못 하면 그대로 */ } }; } v.pgSubD = pg.sub ? "inline-flex" : "none"; v.pgSubL = pg.sub ? pg.sub.label : ""; v.pgSubV = pg.sub ? pg.sub.value : ""; this.mnTitleVals(v);
     this.frAside(v, pg.aside.on, pg.aside.close, pg.aside.label);
     this.frChatFab(v);
+    this.frHeadFold(v);
     this.frRefPub(pg.refs);
     return v;
   }
@@ -474,6 +482,19 @@ class Component extends DCLogic {
     v.fabToggle = (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ chatFab: !this.state.chatFab }); if (!this.state.chatFab) this.frChatToBottom(); };
     v.fabClose = (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ chatFab: false }); };
     if (typeof window !== 'undefined' && window.addEventListener && !this._fabEsc) { this._fabEsc = (e) => { if (e.key === 'Escape' && this.state && this.state.chatFab) { e.stopPropagation(); this.setState({ chatFab: false }); } }; window.addEventListener('keydown', this._fabEsc, true); } }   /* Esc = 채팅 판만 닫음(열린 메뉴 겹 — 그 아래 보조창은 그대로) */
+  // ── 머리 접힘(7차, 대표 261214): 본문 스크롤 > 거리-머리접힘이면 제목 줄을 접고, <= 거리-머리펼침이면 펼침(되돌아옴 떨림 막는 두 문턱). 보조창은 같은 행이라 따라감(안쪽 스크롤 위치 그대로).
+  //   표·캘린더 고정 줄(머리 행)은 그대로, 카드·피드의 검색·필터 줄은 data-keep으로 남김(접힘은 제목 줄·단계 줄만 가림). 동작 줄이기는 CSS가 처리(애니메이션 없이 바로).
+  frHeadFold(v) {
+    const HF = { 위줄: 56, 머리: 134, 접힘: 44, 접힘거리: 24, 펼침거리: 8, 시간: 180 };   /* 크기 px는 숫자 그대로(값·부품 규칙) */
+    const on = !!(this.state && this.state.hfold);
+    v.hfOn = on ? '1' : '0'; v.hfTop = HF.위줄; v.hfMin = on ? HF.접힘 : HF.머리; v.hfDur = HF.시간;
+    if (typeof document !== 'undefined' && document.addEventListener && !this._hfScroll) {
+      this._hfScroll = (e) => { const t = e && e.target; if (!t || t === document || !t.closest || !t.closest('[data-pgmain]')) return;   /* 본문 안 스크롤만(보조창 · 머리 · 사이드는 뺌) */
+        const cur = !!(this.state && this.state.hfold), top = t.scrollTop || 0;
+        if (!cur && top > HF.접힘거리 && t.scrollHeight - t.clientHeight > HF.접힘거리 + (HF.머리 - HF.접힘)) this.setState({ hfold: true });   /* 접어서 늘어난 높이만큼 더 스크롤될 때만 접음(안 그러면 접자마자 맨 위로 되돌아가 떨림) */
+        else if (cur && top <= HF.펼침거리) this.setState({ hfold: false }); };
+      document.addEventListener('scroll', this._hfScroll, true);
+      if (window.addEventListener) window.addEventListener('hashchange', () => { if (this.state && this.state.hfold) this.setState({ hfold: false }); }); } }
   frChatToBottom() { if (typeof document === 'undefined') return; setTimeout(() => { const e = document.getElementById('chatScroll'); if (e) e.scrollTop = e.scrollHeight; }, 60); }
 
   // 사이드 메뉴 값(메뉴 3판, 대표 261209 — 원본 = 과제 261209-메뉴DB대조 / 결과 / sidebar-v3.html): 레일 · 서브 메뉴 · 경로 · 제목.
