@@ -8,5 +8,5 @@ module.exports = [
   {"id": "set-perm-default", "screen": "perm", "t": "강사 권한 기본값: 설정·재무 메뉴=안 보임, 직원=보기, 설정›매뉴얼=보기, 그 밖=수정. 원장은 모두 수정(잠김)", "src": "화면", "at": "settings/perm-extra.cjs:29"},
   {"id": "set-perf-view", "screen": "perm", "t": "강사 성과 보기 세 값(모두·자기 것만·없음). 기본 '없음', 원장은 모두", "src": "서버", "at": "settings/perm-extra.cjs:43"},
   {"id": "set-trash", "screen": "trash", "t": "삭제한 줄은 30일 보관 후 자동 영구 삭제. 영구 삭제는 원장만(확인 창 필수), 복원 가능", "src": "서버", "at": "settings/trash-extra.cjs:26", "who": "원장"},
-  {"id": "set-integ-key", "screen": "integ", "t": "연동 키 입력은 관리자·원장. 키 꼴은 영문·숫자·_- 16~128자. 삭제한 키는 복원 불가", "src": "서버 확인 필요", "at": "settings/integ-extra.cjs:48", "who": "관리자 · 원장"},
+  {"id": "set-integ-key", "screen": "integ", "t": "연동 키(판 43): 관리자·원장만 '연동 키는 관리자 · 원장', 꼴 ^[A-Za-z0-9_-]{16,128}$ '키 꼴이 아님 — …', 비우기만(되살리기 없음, 기록 남음)", "src": "서버", "at": "settings/integ-extra.cjs:48", "who": "관리자 · 원장"},
 ];
