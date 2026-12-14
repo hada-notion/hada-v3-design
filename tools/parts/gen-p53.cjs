@@ -24,7 +24,7 @@ const c02 = card("02", "짝 저장 — 한쪽에 넣으면 양쪽에", "짝 = <c
   ], [150, 280, 190]));
 
 const c03 = card("03", "덧붙임 메모 note — 입력 값 규격", "줄은 고정 기록이어도 <b>이 칸만</b> 따로 저장해 고치는 메모. 선언 <code>N</code> 한 벌 + 메서드 <code>rn*</code>.",
-  "손글은 청구 메모 <code>bill-note.js</code>의 <code>bn*</code>(청구 id 열쇠 · 역할 판정 · 되돌리기 표지). 같은 일을 어느 줄에든 선언만으로 — 줄 id를 돌려주는 함수만 화면이 넘김. 쓰는 곳 선언은 명세 맨 위 <code>note</code>(<code>this.rnN()</code>) 또는 공용 lib(<code>billNoteDecl()</code> — tools/bill-lib.js).",
+  "청구 메모 같은 일을 어느 줄에든 선언만으로 — 줄 id를 돌려주는 함수만 화면이 넘김. 쓰는 곳 선언은 명세 맨 위 <code>note</code>(<code>this.rnN()</code>) 또는 공용 lib(<code>billNoteDecl()</code> — tools/bill-lib.js).",
   tbl(["선언 칸", "뜻 · 값 꼴", "없으면"], [
     [m("key"), "저장 열쇠(글) — 값 <code>{ v:1, M:{ 줄 id: 글 } }</code> (청구 메모 = <code>hada-v3-bn</code>)", "필수"],
     [m("noun"), "알림 · 거절 글에 들어가는 이름 (예 '청구 메모')", "필수"],
@@ -48,9 +48,9 @@ const c04 = card("04", "키 표 — 이미 됨 · 부품에 더함 · 엔진 큰
     [m("짝 저장 relSet · relApply"), "더함", "stu-block <code>sibSet</code> · 짝 읽기 — 같은 입력 같은 출력(시험)"],
     [m("찾기 칸(검색 · 목록 · 방향키)"), "이미 됨", "core 06-js <code>sibKey</code> · stu-block <code>nwSibF</code>의 돋보기 칸 — 새 줄 폼 전용 마크업(02-markup dNwF)이라 그대로 둠"],
     [m("학생 줄 sib 읽기(rows)"), "이미 됨", "stu-block rows() 안 짝 → 이름 — 메뉴 몫(옮기기 = 학생 메뉴 세션)"],
-    [m("note.key · noun · ph · deny · msg"), "더함", "bill-note bn* 전부(bnGet · bnWrite · bnSave · bnCell · bnEdX · bnCan · bnUndoChk) 일반화"],
-    [m("되돌리기 표지 rnUndo"), "더함", "bnUndo와 같은 꼴 · 열쇠(k)를 함께 실어 메모 저장이 둘 이상이어도 안 섞임"],
-    [m("서버 bill_notes 저장"), "엔진 큰 일", "bill_notes 별도 줄 vs bills 칸은 서버 세션과 정할 일(bill-note.js 머리 글) — 이 부품은 브라우저 저장까지"],
+    [m("note.key · noun · ph · deny · msg"), "더함", "청구 메모 손글(bn*)을 일반화해 rn*로 옮김(rnGet · rnWrite · rnSave · rnCell · rnEdX · rnCan)"],
+    [m("되돌리기 표지 rnUndo"), "더함", "청구 메모 되돌리기 표지와 같은 꼴 · 열쇠(k)를 함께 실어 메모 저장이 둘 이상이어도 안 섞임"],
+    [m("서버 bill_notes 저장"), "엔진 큰 일", "bill_notes 별도 줄 vs bills 칸은 서버 세션과 정할 일 — 이 부품은 브라우저 저장까지"],
     [m("상대 줄 자동 갱신(서버 짝 테이블)"), "엔진 큰 일", "서버에 형제 짝 이름 · 값이 확정되면 relApply 결과를 서버 쓰기로 — srv 쓰기는 store와 같은 이유로 이번에 안 함"],
   ], [190, 90, 340]));
 
@@ -58,7 +58,7 @@ const c05 = card("05", "쓰는 곳 · 명세 예", "손글이 같은 일을 하�
   "명세 예 3줄:<br>① <code>{ id:'sib', label:'형제/자매', kind:'rel', v: 열쇠들, rel:{ self: 내열쇠, rows: () =&gt; this.stuData().map(x =&gt; ({ v: this.rowKey(x), t: x.name })) } }</code> ② <code>ok: (vals) =&gt; { this.setState({ lx: this.relApply(this.state.lx, 'sibP', 내열쇠, vals.sib) }); }</code> ③ <code>note: this.billNoteDecl()</code> + 칸 <code>Object.assign({ name:'청구 메모' }, this.rnColX(this.billNoteDecl(), (r) =&gt; r.bid, (r) =&gt; r.status === '완납'))</code>",
   tbl(["메뉴", "지금", "옮길 때"], [
     ["학생 › 새 학생 · 정보 탭", "stu-block <code>sibSet</code> · <code>sibPairs</code> · <code>nwSibTog</code>", "저장 두 줄(342 · 789)을 <code>relApply(LX, 'sibP', e.key, e.sib)</code>로 — 찾기 칸 마크업은 그대로"],
-    ["재무 › 청구서 · 수강료", "bill-note <code>bn*</code> · bill-extra <code>plColX</code> · <code>plEdX</code>", "<code>billNoteDecl()</code> 한 벌 + <code>rnColX</code> — 두 화면이 같은 열쇠 hada-v3-bn을 읽고 씀(시험: 같은 저장)"],
+    ["재무 › 청구서 · 수강료", "옛 청구 메모 손글 · bill-extra <code>plColX</code> · <code>plEdX</code>", "<code>billNoteDecl()</code> 한 벌 + <code>rnColX</code> — 두 화면이 같은 열쇠 hada-v3-bn을 읽고 씀(시험: 같은 저장)"],
     ["다른 메뉴 줄 메모(예: 상담 · 결석 사유)", "화면마다 따로", "<code>N = { key, noun }</code> 선언만으로 같은 동작"],
   ], [160, 230, 230]));
 

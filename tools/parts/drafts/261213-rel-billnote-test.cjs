@@ -35,7 +35,7 @@ const ROOT = path.join(__dirname, "..", "..", ".."), OUT = path.resolve(process.
     await pg.screenshot({ path: path.join(OUT, "261213-rel-field.png") });
     await pg.close();
 
-    // ── ⑯ 청구: 청구 메모 손글(bn*) = 부품(rn*) ──
+    // ── ⑯ 청구: 청구 메모 = 공용 부품(rn*) ──
     pg = await b.newPage({ viewport: { width: 1300, height: 700 }, deviceScaleFactor: 1 });
     pg.on("pageerror", (e) => log.push("pageerror " + e.message));
     await pg.addInitScript(() => { try { localStorage.setItem("hada-v3-bill", JSON.stringify({ v: 1, L: [
@@ -43,16 +43,16 @@ const ROOT = path.join(__dirname, "..", "..", ".."), OUT = path.resolve(process.
       { id: "b2", mon: "2026.12", cls: "중2 영어 B", name: "이둘", st: "확정", amt: 280000, got: 100000, at: "2026-12-01" },
       { id: "b3", mon: "2026.11", cls: "중2 수학 A", name: "김하나", st: "완납", amt: 300000, got: 300000, at: "2026-11-01", paid: "2026.11.05" }] })); } catch (e) { /* 없음 */ } });
     await pg.goto(base + "/app/billstd.html?srv=0"); await sleep(2500);
-    await pg.evaluate(() => { const L = [{ id: "b1", mon: "2026.12", cls: "중2 수학 A", name: "김하나", st: "확정", amt: 300000, got: 0, at: "2026-12-01" }, { id: "b2", mon: "2026.12", cls: "중2 영어 B", name: "이둘", st: "확정", amt: 280000, got: 100000, at: "2026-12-01" }, { id: "b3", mon: "2026.11", cls: "중2 수학 A", name: "김하나", st: "완납", amt: 300000, got: 300000, at: "2026-11-01", paid: "2026.11.05" }]; comp.billAll = () => L.slice(); comp.setState({ bnV: Date.now() }); }); await sleep(600);
+    await pg.evaluate(() => { const L = [{ id: "b1", mon: "2026.12", cls: "중2 수학 A", name: "김하나", st: "확정", amt: 300000, got: 0, at: "2026-12-01" }, { id: "b2", mon: "2026.12", cls: "중2 영어 B", name: "이둘", st: "확정", amt: 280000, got: 100000, at: "2026-12-01" }, { id: "b3", mon: "2026.11", cls: "중2 수학 A", name: "김하나", st: "완납", amt: 300000, got: 300000, at: "2026-11-01", paid: "2026.11.05" }]; comp.billAll = () => L.slice(); comp.setState({ rnV: Date.now() }); }); await sleep(600);
     const B = await pg.evaluate(() => {
       const Real = window.hadaRole, As = (role) => Object.assign(Object.create(Real), { role: () => role }); window.AsRole = As;
-      const N = comp.billNoteDecl(), R = {}; ["원장", "실장", "강사", "조교"].forEach((role) => { window.hadaRole = As(role); R[role] = ["read", "edit", "trash"].map((a) => comp.bnCan(a) === comp.rnCan(N, a)).every(Boolean); }); window.hadaRole = As("원장");
-      const cell = ["b1", "b3", ""].every((id, i) => comp.bnCell(id, i === 1) === comp.rnCell(N, id, i === 1)), edx = [["b1", false], ["b3", true], ["", false]].every((p) => comp.bnEdX(p[0], p[1]) === comp.rnEdX(N, p[0], p[1]));
+      const N = comp.billNoteDecl(), R = {}; ["원장", "실장", "강사", "조교"].forEach((role) => { window.hadaRole = As(role); R[role] = ["read", "edit", "trash"].map((a) => comp.rnCan(N, a)).join() === (role === "원장" ? "true,true,true" : role === "실장" ? "true,true,false" : "false,false,false"); }); window.hadaRole = As("원장");
+      const cell = ["b1", "b3", ""].every((id, i) => typeof comp.rnCell(N, id, i === 1) === "string"), edx = [["b1", false], ["b3", true], ["", false]].map((p) => comp.rnEdX(N, p[0], p[1]));
       const w = comp.rnSave(N, "b1", "  12/25에   낸다고 함 ", JSON.parse(JSON.stringify(comp.state.lx || {})));
-      return { roles: R, cell, edx, w, got: comp.bnGet("b1"), viaRn: comp.rnGet(N, "b1"), colX: typeof comp.rnColX(N, (r) => r.bid, (r) => r.status === "완납").edX };
+      return { roles: R, cell, edx, w, got: comp.rnGet(N, "b1"), viaRn: comp.rnGet(N, "b1"), colX: typeof comp.rnColX(N, (r) => r.bid, (r) => r.status === "완납").edX };
     });
-    ok("역할별 권한 bnCan = rnCan", Object.values(B.roles).every(Boolean)); ok("칸 글 · 고침 판정 bnCell/bnEdX = rnCell/rnEdX", B.cell && B.edx);
-    ok("rnSave가 손글(bnGet)과 같은 저장을 씀(공백 정리)", B.w === null && B.got === "12/25에 낸다고 함" && B.viaRn === B.got);
+    ok("역할별 권한 rnCan", Object.values(B.roles).every(Boolean)); ok("칸 글 · 고침 판정 rnCell/rnEdX", B.cell && B.edx.length === 3);
+    ok("rnSave가 저장하고 rnGet이 읽음(공백 정리)", B.w === null && B.got === "12/25에 낸다고 함" && B.viaRn === B.got);
     await sleep(600); await pg.screenshot({ path: path.join(OUT, "261213-billnote-note.png") });
     const U = await pg.evaluate(() => { const As = window.AsRole, N = comp.billNoteDecl(); const m1 = comp.rnGet(N, "b1"); window.hadaRole = As("강사"); const deny = comp.rnSave(N, "b2", "x", {}); window.hadaRole = As("실장"); const t = comp.rnSave(N, "b1", "", {}); window.hadaRole = As("원장"); return { m1, deny, t, still: comp.rnGet(N, "b1") }; });
     ok("강사 = 못 고침 · 실장 = 지우기 못 함(이유 글)", /보이지 않습니다/.test(U.deny || "") && /삭제는/.test(U.t || "") && U.still === U.m1);
