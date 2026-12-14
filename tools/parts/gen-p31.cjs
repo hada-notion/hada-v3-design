@@ -300,8 +300,48 @@ const p34c03 = card("03", "예정 등록은 옮기지 않고 바로 바꿈", "�
     "시작일 미정 예정도 같음(휴원 중인 수강은 01처럼 옮김). 종료된 등록에는 이 메뉴가 없음(새로 등록).",
   ]));
 
+
+// ---------- C-P31 = 앱에서 그대로 뜬 조각(tools/parts/p31/*.html, 대표 261214 "실제 앱 화면으로") ----------
+// 앱 docs/app/enrstd.html(예시 데이터)을 1440×900으로 열어 상태를 만들고 그려진 DOM을 계산된 CSS 그대로 뜬 것(뜨는 법 = tools/parts/p37-save.cjs 켜고 snap.js의 SNAP). 옛 손그림 장은 부품 보기 '이전' 탭.
+const css31 = new Map();
+const S31 = (n) => {
+  const h = L.fs.readFileSync(path.join(__dirname, "p31", n + ".html"), "utf8");
+  return `<div class="p31" style="display:contents">` + h.replace(/ style="([^"]*)"/g, (m, s2) => { if (!css31.has(s2)) css31.set(s2, "q31-" + css31.size.toString(36)); return ` class="${css31.get(s2)}"`; }) + `</div>`;
+};
+const aside31 = (n) => `<div style="width:379px;box-sizing:border-box;background:#FFFFFF;border:1px solid ${LBD};border-radius:12px;overflow:hidden">${S31("aside-head-" + n)}${S31("aside-" + n)}</div>`;
+const row31 = (...xs) => `<div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">${xs.join("")}</div>`;
+const r01 = card("01", "수강등록 창 — 학생 · 클래스 · 시작일 · 수강 시간", "클래스 > 수강학생 오른쪽 위 [수강등록].",
+  "가운데에 뜨는 확인 창. 학생 · 클래스 고르기(앱 기본 선택 칸) + 수강 시작일(기본 오늘) + 수강 시간(클래스 시간표 줄이 둘 이상일 때만, 하나 이상 골라야 함). 아래 '이 일이 일으키는 것'에 정원 · 시간표 · 시작 상태를 미리 보여 주고, 막히면 [등록]이 흐려지고 이유가 아래 한 줄로 나옴.",
+  well([
+    st("처음 — 첫 학생 · 첫 클래스가 미리 골라져 있음", S31("dlg-empty")),
+    st("정원이 찬 클래스를 고름 — 안내 줄이 '대기로 저장', 수강 시간은 아직 안 고름(등록 막힘)", S31("dlg-picked")),
+    st("수강 시간 하나를 고름 — 정원이 찼으면 단추가 [대기로 저장]으로 바뀌고 켜짐", S31("dlg-ready")),
+    st("이미 수강 중인 학생 · 클래스 — [등록] 막힘, 이유가 아래에", S31("dlg-dup")),
+  ].join(""), false) + ul([
+    "정원이 찬 클래스는 수강 시작일을 비운 대기로 저장(안내 줄에 정원 n/m명). 정원 여유가 있으면 [등록] · 시작일 오늘이면 수강 중, 앞날이면 예정.",
+    "저장 = 공용 수강 저장(hada-v3-enr)에 줄 하나. 수강 시작일 · 상태는 날짜로 계산(수강 중 · 예정).",
+    "근거: tools/menus/class/enr-extra.js(수강등록 창 선언 · 수강 시간 · 정원).",
+  ]), true);
+const r02 = card("02", "저장된 등록 — 오른쪽 보조창 · 상태 꼬리표", "클래스 > 수강학생 줄을 누를 때.",
+  "머리에 학생 이름 + 상태 꼬리표(수강 중 · 예정 · 수강 종료) · 한 줄 요약. 기본 정보 칸(클래스 · 수강 시작일 · 수강 종료일 · 수강 시간 · 수강 종료 사유)은 그 자리에서 고침. 아래 '이 등록이 일으키는 것'과 [수강 종료] · [수강 시작] 단추.",
+  well([
+    st("수강 중", aside31("on")),
+    st("예정 — 수강 시작일이 앞날", aside31("plan")),
+    st("대기 — 수강 시작일 비움(정원이 찼을 때 · 시작 단추가 보임)", aside31("wait")),
+    st("수강 종료 — 수강 종료일이 지남", aside31("end")),
+  ].join(""), false) + ul([
+    "상태는 저장하지 않고 날짜로 계산(수강 시작일 · 수강 종료일 · 휴원 기간).",
+    "휴원 꼬리표는 예시 데이터에 휴원 줄이 없어 뜨지 못함(앱 값에는 있음 — 아래 '앱에 없음' 참고).",
+  ]), true);
+const r03 = card("03", "상태 거르기", "수강학생 도구 줄 [상태 ○○ 외 ○].",
+  "수강 중 · 휴원 · 예정 · 수강 종료를 체크로 고름(오른쪽 숫자 = 줄 수). 처음은 수강 종료만 빠진 상태.",
+  well(st("상태 팝오버", S31("state-filter")), false), true);
+const r04 = card("04", "앱에 없음 — 옛 설계에 있던 것", "이 장을 앱 화면으로 바꾸며 뺀 그림.",
+  "옛 손그림 설계에만 있고 지금 앱에는 없는 것. 앱이 기준이라 다시 그리지 않음(옛 장은 부품 보기 '이전' 탭).",
+  well(`<div style="font-size:14px;line-height:1.7;color:#47453F">보조창으로 여는 새 등록 · 수강 종료일 칸이 있는 등록 폼 · 학생 · 클래스 찾기 팝오버(앱은 기본 선택 칸) · 시작일 미정 안내 글 · 휴원 꼬리표 그림(예시 데이터에 없음)</div>`, false), true);
+
 const TL = require("./sheet-tail.cjs");
-const tl31 = TL.tail({ id: "C-P31", no: ["06", "07"], title: "수강등록 창(enrAddDecl) · 수강 상태(enrState)",
+const tl31 = TL.tail({ id: "C-P31", no: ["05", "06"], title: "수강등록 창(enrAddDecl) · 수강 상태(enrState)",
   sources: ["tools/menus/class/enr-extra.js — 수강학생 덧붙임(enrAddDecl · enrBtns · plRowMenu · enrPatch · enrCap · enrSlotsOf)", "tools/menus/parts/val-lib.js — ENR()(상태 이름 4가지) · enrState(s, e, pz, day)", "tools/menus/parts/enr-terms.cjs · stu-judge.cjs — 위 val-lib 줄을 사본 없이 읽는 노드 쪽 통로(이 시트 견본이 씀)"],
   check: [{ file: "tools/menus/class/enr-extra.js" }, { file: "tools/menus/parts/val-lib.js" }],
   note: "앱은 새 수강을 확인 창(수강등록)으로 받음 — 학생 · 클래스 · 수강 시작일 · 수강 시간. 저장 줄은 공용 저장 hada-v3-enr의 lx.bx. 수강 종료일(c2)은 저장된 줄에서 날짜로 고침(enrPatch). 상태는 저장하지 않고 날짜로 계산(enrState).",
@@ -364,9 +404,14 @@ const tl34 = TL.tail({ id: "C-P34", no: ["04", "05"], title: "다른 반으로 �
   ] });
 
 const jobs = [
-  ["C-P31-enroll-aside-parts.dc.html", "C-P31 · 등록 보조창", "C-P31 · 등록 보조창 — 고르기 → 기간 → 저장 · 상태 꼬리표 4색", "클래스 > 수강학생의 새 수강 · 저장된 등록 보조창(앱 docs/app/enr.html 기준, 과제 261207 log ⓐ). 칸 수정 C-P27 · 날짜 C-P19 · 고르기 팝오버 C-P32. " + SUBNOTE, [p31c01, p31c02, p31c03, p31c04, p31c05, tl31], 5050],
+  ["C-P31-enroll-aside-parts.dc.html", "C-P31 · 등록 보조창", "C-P31 · 수강등록 창 · 저장된 등록 보조창 — 앱 화면 그대로", "클래스 > 수강학생의 수강등록 창 · 저장된 등록 보조창(앱 docs/app/enrstd.html에서 뜬 그림). 칸 수정 C-P27 · 날짜 C-P19 · 고르기 팝오버 C-P32. 예시 데이터만 사용(그림은 앱을 연 날 기준).", [r01, r02, r03, r04, tl31], 5050],
   ["C-P32-enroll-pickers-parts.dc.html", "C-P32 · 학생 고르기 · 클래스 고르기", "C-P32 · 학생 고르기 · 클래스 고르기 팝오버 — 찾기 + 최근 · 이미 등록된 클래스 흐리게", "등록 보조창 · 학생 보조창 수강 탭 · 다른 반으로 옮기기에서 쓰는 한 개 고르기 팝오버(과제 261207 log ⓑ). 틀은 C-P27 04 · 05. " + SUBNOTE, [p32c01, p32c02, p32c03, tl32], 2300],
   ["C-P33-enroll-end-parts.dc.html", "C-P33 · 종료하기 확인", "C-P33 · 종료하기 확인 — 마지막 수업 날 하나 · 기본 오늘", "클래스 > 수강학생 줄 메뉴 · 선택 막대 · 보조창 ··· 메뉴의 \"종료하기\"(과제 261207 log ⓒ, 앱 menuItems \"오늘까지 · 내일부터 종료\"). " + SUBNOTE, [p33c01, p33c02, p33c03, tl33], 2700],
   ["C-P34-enroll-move-parts.dc.html", "C-P34 · 다른 반으로 옮기기", "C-P34 · 다른 반으로 옮기기 — 이전 수강 종료 + 새 수강, 날짜 하나", "클래스 > 수강학생 줄 메뉴 · 보조창 ··· 메뉴(과제 261207 log ⓓ). 새 반 고르기는 C-P32 02. " + SUBNOTE, [p34c01, p34c02, p34c03, tl34], 2820],
 ];
-jobs.forEach(([f, , head, sub, cards, h], i) => { L.fs.writeFileSync(path.join(OUT, f), page(head.split(" — ")[0], head, sub, cards.join("\n"), H[i] || h)); console.log("ok", f); });
+const RESET31 = ":where(.p31) :where(button,input,select,textarea){border:0;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;text-transform:inherit;text-indent:inherit;word-spacing:inherit;text-shadow:inherit;white-space:nowrap}";
+jobs.forEach(([f, , head, sub, cards, h], i) => {
+  let out = page(head.split(" — ")[0], head, sub, cards.join("\n"), H[i] || h);
+  if (f.startsWith("C-P31")) { const st31 = RESET31 + "\n" + [...css31].map(([s2, c]) => `.${c}{${s2.replace(/&quot;/g, '"').replace(/&amp;/g, "&")}}`).join("\n"); out = out.replace("</style>\n</helmet>", st31 + "\n</style>\n</helmet>"); }
+  L.fs.writeFileSync(path.join(OUT, f), out); console.log("ok", f);
+});
