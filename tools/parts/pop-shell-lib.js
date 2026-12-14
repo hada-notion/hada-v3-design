@@ -9,7 +9,7 @@
 (function (root) {
   const LAYER = { 본문: 0, 고정머리: 10, 보조창: 100, 팝오버: 200, 선택막대: 300, 대화상자: 400, 알림: 500, 말풍선: 600 };
   const GAP = +"⟦값:간격-붙임⟧", MARGIN = +"⟦값:간격-기본⟧";
-  const SHELL = "position:fixed;box-sizing:border-box;overflow:auto;background:⟦값:회색-1⟧;border:1px solid ⟦값:회색-2⟧;border-radius:⟦값:모서리-기본⟧px;box-shadow:0 8px 28px ⟦값:그림자-회색9-16⟧;⟦값:글자꼴-본문⟧;color:⟦값:회색-9⟧";
+  const SHELL = "position:fixed;box-sizing:border-box;overflow:auto;background:⟦값:회색-1⟧;border:⟦값:선-구분⟧;border-radius:⟦값:모서리-기본⟧px;box-shadow:0 8px 28px ⟦값:그림자-회색9-16⟧;⟦값:글자꼴-본문⟧;color:⟦값:회색-9⟧";
   function place(a, size, vp, o) {
     o = o || {}; const gap = o.gap == null ? GAP : o.gap, m = o.margin == null ? MARGIN : o.margin;
     const below = vp.h - a.bottom - gap - m, above = a.top - gap - m;
