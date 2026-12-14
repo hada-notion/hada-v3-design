@@ -66,7 +66,17 @@
     return L; }
   // ── 수강학생 개별 페이지(대표 261212 "등록은 반드시 개별 페이지"): 탭 = 내용 구분. 공용 plain-block이 aside.page = plPage()를 읽음(page 선언 — 개별 페이지 틀 4장). 보조창은 '정보' 한 탭 그대로(축약판).
   //   지금 있는 자료로 채우는 탭: 정보 · 수업 시간 · 휴원 · 이력. 출석 · 진도/학습 · 수강료 탭은 그 자료의 원본(출결 · 진도 · 수강료 화면)이 이 화면에 없어 서버 연결 뒤에 더함(기획 플로우 4-5). 탭 안 줄을 누르면 그 줄의 자세히(detail)가 열림.
-  plPage() { const TB = ['정보', '수업 시간', '휴원', '진도/학습', '수강료', '이력']; return { tabs: TB, head: (r, c) => ({ info: [r.status].concat((this.SPEC().cols || []).slice(0, 2).map((x) => r[x.key]).filter(Boolean)), actions: TB[Math.min((c && c.dtab) || 0, TB.length - 1)] === '수강료' ? this.enrFeeActs(r) : [] }), blocks: (r, c, tab) => (tab === '정보' ? this.plBlocks(r, c) : { secs: null }), em: (r, c, tab) => (tab === '수업 시간' ? this.enrSlotEm(r) : tab === '휴원' ? this.enrPauseEm(r) : tab === '진도/학습' ? this.enrProgEm(r) : tab === '수강료' ? this.enrFeeEm(r) : tab === '이력' ? this.enrHistEm(r) : null) }; }
+  // P-수강(탭설계-02 3-2, 대표 261214): 수강 한 줄의 탭 = 관계 DB 하나, 상태별로 줄임 — 수강 예정(보류) = 정보 · 수업시간 · 이력 / 수강 중 = 정보 · 수업시간 · 진도 · 수강료 · 이력 / 휴원 = 수강 중 탭 + 휴원(정보 바로 뒤) / 수강 종료 = 정보 · 진도 · 수강료 · 이력. 보조창 = 개별 페이지 축소형이라 같은 탭(plZT)을 씀.
+  //   엔진 대기: '출석' 탭(단 3:1 = 출석 캘린더 | 보강 목록, E1 tab-dash · E2 page-embed) — 들어오면 수업시간 뒤에 한 줄 더함(예정 · 종료에서는 종료만 해당 없음: 종료 = 정보 · 출석 · 진도 · 수강료 · 이력).
+  plZT(r) {
+    const N = this.ENR(), st = r && r.status, plan = !st || st === N.plan || st === N.hold, T = (tab, em) => ({ tab, em }), L = [];
+    if (st === N.pause) L.push(T('휴원', (x) => this.enrPauseEm(x)));
+    if (st !== N.end) L.push(T('수업시간', (x) => this.enrSlotEm(x)));
+    if (!plan) L.push(T('진도', (x) => this.enrProgEm(x)), T('수강료', (x) => this.enrFeeEm(x)));
+    L.push(T('이력', (x) => this.enrHistEm(x)));
+    return L;
+  }
+  plPage() { const TB = (r) => ['정보'].concat(this.plZT(r).map((z) => z.tab)); return { tabs: TB, head: (r, c) => ({ info: [r.status].concat((this.SPEC().cols || []).slice(0, 2).map((x) => r[x.key]).filter(Boolean)), actions: TB(r)[Math.min((c && c.dtab) || 0, TB(r).length - 1)] === '수강료' ? this.enrFeeActs(r) : [] }), blocks: (r, c, tab) => (tab === '정보' ? this.plBlocks(r, c) : { secs: null }), em: (r, c, tab) => { const z = this.plZT(r).find((q) => q.tab === tab); return z ? z.em(r) : null; } }; }
   enrDot(s) { return String(s || '').replace(/-/g, '.'); }
   enrPal(n) { return this.optClr(n) || ['⟦값:회색-2|글자⟧', '⟦값:회색-7|글자⟧']; }
   // 수업 시간 = 이 수강이 다니는 시간표 줄(수강 시간이 비면 클래스 모든 시간) + 줄마다 앞으로 수업 날짜 3개
@@ -74,7 +84,7 @@
     const L = this.enrSlotsOf(r.c0), sel = (r.slots || []).map((x) => x.timetable_id), all = !sel.length, D = ['일', '월', '화', '수', '목', '금', '토'], T = this.today(), pk = this.rowKey(r);
     const next = (x) => { const di = D.indexOf(x.day); if (di < 0) return []; const o = [], d = new Date(T + 'T00:00:00'); for (let i = 0; i < 60 && o.length < 3; i++) { if (d.getDay() === di) { const s = d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0'); if (!x.to || s.replace(/\./g, '-') <= String(x.to).replace(/\./g, '-')) o.push(s); } d.setDate(d.getDate() + 1); } return o; };
     const rows = L.map((x) => ({ k: x.k, t: x.day + ' ' + (x.s || '') + '–' + (x.e || ''), room: x.room || '', on: all || sel.includes(x.k), nx: next(x) }));
-    return { id: 'enrslot', pk, t: '수업 시간', unit: '줄', kinds: ['list'], rows: () => rows, key: (x) => x.k, none: '이 클래스에는 아직 시간표가 없습니다', note: '수강 시간을 바꾸는 곳 = 수강학생 표의 줄 메뉴(수강 시간 고르기). 비어 있으면 클래스의 모든 시간입니다.',
+    return { id: 'enrslot', pk, t: '수업시간', unit: '줄', kinds: ['list'], rows: () => rows, key: (x) => x.k, none: '이 클래스에는 아직 시간표가 없습니다', note: '수강 시간을 바꾸는 곳 = 수강학생 표의 줄 메뉴(수강 시간 고르기). 비어 있으면 클래스의 모든 시간입니다.',
       line: (x) => { const C = x.on ? this.enrPal('초록') : this.enrPal('회색'); return { t: x.t, s: (x.room || '강의실 미정') + (x.nx.length ? ' · 다음 ' + x.nx[0].slice(5) : ''), b: x.on ? '다님' : '다니지 않음', bBg: C[0], bInk: C[1], dot: C[1] }; },
       detail: (x) => [['클래스', r.c0], ['시간', x.t], ['강의실', x.room || '미정'], ['이 수강', x.on ? (all ? '다님(클래스 모든 시간)' : '다님(고른 시간)') : '다니지 않음'], ['앞으로 수업', x.nx.length ? x.nx.join(' · ') : '없음']], perm: { add: false, edit: false } };
   }
@@ -111,7 +121,7 @@
     const P = this.cbProgRows().filter((x) => x.name === r.c0 && (!x.stu || x.stu === r.name)), g = (a, n) => this.calCol('slogstd', a, n), RC = this.calLxRows('slogstd').filter((a) => g(a, '학생') === r.name && g(a, '수업') === r.c0);   /* 학습기록 줄은 칸 이름으로(card-lib SCRC slogstd) */
     const CL = { '진행 중': '초록', '다음': '파랑', '종료': '회색', '완료': '회색', '사용 안 함': '노랑' }, pct = (x) => Math.round((Number(x.rate) || 0) * 100) + '%';
     const recs = (x) => RC.filter((a) => g(a, '교재') === x.book).sort((a, b) => String(g(b, '날짜')).localeCompare(String(g(a, '날짜'))));
-    return { id: 'enrprog', pk: this.rowKey(r), t: '진도/학습', unit: '건', kinds: ['list'], rows: () => P, key: (x) => x.book + '|' + (x.stu || ''), none: '이 클래스에는 반 교재가 없습니다 — 클래스의 교재 칸에서 정합니다', note: '반 교재마다 진도가 \'다음\'으로 저절로 생깁니다(이 등록 이전의 진도 값은 따라오지 않습니다). 위치 · 상태는 진도 화면에서 고칩니다.',
+    return { id: 'enrprog', pk: this.rowKey(r), t: '진도', unit: '건', kinds: ['list'], rows: () => P, key: (x) => x.book + '|' + (x.stu || ''), none: '이 클래스에는 반 교재가 없습니다 — 클래스의 교재 칸에서 정합니다', note: '반 교재마다 진도가 \'다음\'으로 저절로 생깁니다(이 등록 이전의 진도 값은 따라오지 않습니다). 위치 · 상태는 진도 화면에서 고칩니다.',
       line: (x) => { const C = this.enrPal(CL[x.status] || '회색'), n = recs(x).length; return { t: x.book + (x.stu ? ' (이 학생만)' : ''), s: (x.unit ? x.unit + ' · ' : '') + pct(x) + (n ? ' · 학습기록 ' + n : ''), b: x.status, bBg: C[0], bInk: C[1], dot: C[1] }; },
       detail: (x) => [['학생', r.name], ['클래스', r.c0], ['교재', x.book], ['상태', x.status], ['지금 위치', x.unit || '시작 전'], ['진도율', pct(x)]].concat(recs(x).slice(0, 3).map((a, i) => ['학습기록 ' + (i + 1), this.enrDot(g(a, '날짜')) + ' · ' + (g(a, '나간 단원') || '위치 없음')])), perm: { add: false, edit: false } };
   }
