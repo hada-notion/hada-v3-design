@@ -121,4 +121,37 @@
       tel: o.phone && d ? 'tel:' + d : '', telOn: !!d && !masked, smsOn: !!d && !masked, telT: '전화', smsT: '문자', sms: { confirm: true, to: d } }; }
   /* 좁은 화면 숨김 순위 4 */
   propPhRank() { return 4; }
+  // ── ○새 종류: 사진 · 파일 (기획 1-14, 한 모듈 · 이름표 둘) — 저장 자리(서버)는 서버 문서 그대로. 값 = 사진은 그림 주소 글(없으면 비어) · 파일은 { n 이름, s 바이트 } 목록 또는 이름 글(쉼표 · 줄 나눔) ──
+  /* 파일 값 → [{ n, ext, s }] */
+  propFiles(v) { if (v == null || v === '') return []; const L = Array.isArray(v) ? v : (typeof v === 'string' ? v.split(/[,\n]/) : [v]);
+    return L.map((x) => { const o = typeof x === 'object' && x ? x : { n: String(x).trim() }; const n = String(o.n == null ? (o.name || '') : o.n); return n ? { n, ext: (n.indexOf('.') > 0 ? n.split('.').pop() : '').toLowerCase(), s: Number(o.s == null ? o.size : o.s) || 0 } : null; }).filter(Boolean); }
+  /* 크기 글: 12KB · 1.4MB (0이면 빈 글) */
+  propFileSize(s) { s = Number(s) || 0; if (!s) return ''; return s < 1024 * 1024 ? Math.max(1, Math.round(s / 1024)) + 'KB' : (Math.round(s / 104857.6) / 10) + 'MB'; }
+  /* 확장자 → Feather 아이콘 이름 */
+  propFileIcon(ext) { return /^(jpe?g|png|gif|webp|bmp|heic)$/.test(ext) ? 'image' : /^(pdf|hwp|hwpx|docx?|txt|xlsx?|pptx?|csv)$/.test(ext) ? 'file-text' : 'file'; }
+  /* 올리기 선택 꼴(field-lib filePick · fileDrop에 그대로): 사진 = 그림만 · 파일 = 선언한 확장자(없으면 모두), 여럿 선언일 때만 여럿 */
+  propFileOpt(c, o) { const k = this.propOf(c); return Object.assign({ accept: k === '사진' ? 'image/*' : (c && c.accept) || undefined, multiple: k === '사진' ? false : !!(c && c.many), maxMB: (c && c.maxMB) || (k === '사진' ? 5 : 20) }, o || {}); }
+  /* 올리기 안내 한 줄: 못 쓴 파일이 있으면 개수를 알림 */
+  propFileMsg(skip, c) { if (!skip) return ''; const k = this.propOf(c); return k === '사진' ? '그림 파일이 아니거나 너무 큰 파일 ' + skip + '개는 올리지 않았습니다' : '꼴이나 크기가 맞지 않는 파일 ' + skip + '개는 올리지 않았습니다'; }
+  /* 올리기: 고르기 창 → 거름 → done(파일들) + 안내. 사진(네모)은 imgShrink({ square })로 가운데를 잘라 줄임 */
+  propUpload(c, done) { const k = this.propOf(c), O = this.propFileOpt(c); if (!this.filePick) return;
+    this.filePick(O, (P, skip) => { const m = this.propFileMsg(skip, c); if (m && this.notice) this.notice(m); if (!P.length) return;
+      if (k === '사진' && this.imgShrink) this.imgShrink(P[0], c && c.square ? { square: 96 } : { max: 800 }, (u) => done([{ n: P[0].name, s: P[0].size, src: u }]));
+      else done(P.map((p) => ({ n: p.name, s: p.size, file: p }))); }); }
+  /* 표 칸 값: 사진 = 작은 그림(없으면 이름 첫 글자) · 파일 = 아이콘 + 이름, 여럿이면 'n개' */
+  propFileVals(c, v, r, o) { o = o || {}; const k = this.propOf(c), nm = String(o.name == null ? (r && r.name) || '' : o.name);
+    if (k === '사진') { const src = String(v == null ? '' : v), has = !!src && !o.broken; return { photo: true, on: true, has, src: has ? src : '', ini: nm.slice(0, 1), alt: nm, broken: !!(src && o.broken), loading: !!o.loading, square: !!(c && c.square), person: !!o.person, big: has ? '크게 보기' : '' }; }
+    const L = this.propFiles(v), f = L[0]; return { photo: false, on: !!L.length, n: L.length, one: L.length === 1, t: L.length > 1 ? L.length + '개' : f ? f.n : '', ic: f ? this.propFileIcon(f.ext) : 'file', size: L.length === 1 ? this.propFileSize(f.s) : '', loading: !!o.loading, empty: !L.length }; }
+  /* 마크업 조각(tools/parts/tpl/file-cell.html)이 읽는 꼴로 마무리 — 아이콘 모양 · 사진 모서리(사람 사진 = 둥근) · 첫 글자 자리 · 올리는 중(o.up 0~100) */
+  propFileCell(c, v, r, o) { const x = this.propFileVals(c, v, r, o), F = (typeof window !== 'undefined' && window.HADA_FEATHER) || {}, ic = F[x.ic || 'file']; o = o || {};
+    return Object.assign({}, x, { fileOn: !x.photo && x.on, sizeOn: !!x.size, icd: ic ? ic[0] : '', rd: x.person ? '⟦값:모서리-둥근⟧px' : '⟦값:모서리-작은⟧px', iniOn: x.photo && !x.has && !x.broken && !x.loading, brokenT: '그림을 읽지 못했습니다', upOn: o.up != null, up: Math.max(0, Math.min(100, Number(o.up) || 0)), on: x.photo || x.on }); }
+  /* 정렬 · 필터: 있음 먼저 · 있음 / 없음 */
+  propFileHas(c, v) { return this.propOf(c) === '사진' ? !!String(v == null ? '' : v).trim() : this.propFiles(v).length > 0; }
+  propFileCmp(c, a, b) { const x = this.propFileHas(c, a), y = this.propFileHas(c, b); return x === y ? 0 : x ? -1 : 1; }
+  propFileOps() { return ['있음', '없음']; }
+  propFileHit(c, op, v) { const h = this.propFileHas(c, v); return op === '없음' ? !h : op === '있음' ? h : true; }
+  /* 켜는 보기: 사진 칸이 하나 이상 = 갤러리(세로 · 가로) · 카드 표지 */
+  propPhotoView(cols) { return (cols || []).some((c) => c && this.propOf(c) === '사진'); }
+  /* 좁은 화면: 사진은 이름 칸 앞으로 합침 · 파일은 숨김 순위 5 · 폰 카드는 사진 = 왼쪽 그림, 파일 = 숨김 */
+  propFileNarrow(c) { return this.propOf(c) === '사진' ? { merge: 'name', rank: 0, card: 'left' } : { merge: '', rank: 5, card: 'hide' }; }
   // ●속성
