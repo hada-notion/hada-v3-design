@@ -261,7 +261,7 @@
   resetCfg(keys) { const v = JSON.parse(JSON.stringify(this.svOf())); if (!keys) { this.setCfg(v); } else { const o = {}; keys.forEach((k) => { o[k] = v[k] !== undefined ? v[k] : (k === 'colW' ? {} : undefined); }); this.setCfg(o); } this.flash('설정 초기화'); }
   popDef(k) { return k === 't2' || k === 't3' ? [true, true, true, false] : [false, false, false, false]; }
   openPop(k) { const saved = (this.state.ovs || {})[k] || this.popDef(k); this.setState({ pop: k, ov: saved.slice(), bell: false, search: false }); }
-  flash(t) { this.setState({ ex: t }); clearTimeout(this._ft); this._ft = setTimeout(() => this.setState({ ex: '' }), 3000); }
+  flash(t) { /* 짧은 글 = 알림 한 길(4-04) · notice 없는 틀 화면만 옛 띠(exOn) */ if (typeof this.notice === 'function') { this.notice(t, null, 3000, true); return; } this.setState({ ex: t }); clearTimeout(this._ft); this._ft = setTimeout(() => this.setState({ ex: '' }), 3000); }
   // C-P04b 1-3 (대표 확정 261208): 도구 줄 = 돋보기 · 설정 · 인쇄(+ 추가). 설정을 누르면 탭 줄 바로 아래 오른쪽 정렬 설정 줄
   headTools(accent) { const D = this.dirtyOf(), nd = Object.keys(D).filter((k) => D[k]).length, open = this.sbOn();
     return [
