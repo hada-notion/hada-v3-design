@@ -121,7 +121,7 @@
       const pv = this.recPlain(x.md) || (this.recIsC(x) ? '본문이 아직 없습니다. 상담 뒤에 눌러서 기록을 남기세요.' : ''), sub = this.recIsC(x) ? [x.who, x.how].filter(Boolean).join(' · ') : '';
       return { tags: [Object.assign(tg(x.sub), { nm: x.kind + ' · 구분' })].concat(x.who ? [Object.assign(tg(x.who, 1), { nm: '상대' })] : [], x.how ? [Object.assign(tg(x.how, 1), { nm: '방식' })] : []), id: x.id, hd, hdOn: !!hd, ini: String(x.by || '').slice(0, 1), by: x.by, abg: this.recAv(x.by)[0], aink: this.recAv(x.by)[1], meta: this.recFmt(x.at), kind: x.kind + ' · ' + x.sub, kbg: this.recPal(COL[x.sub] || '회색')[0], kink: this.recPal(COL[x.sub] || '회색')[1],
         stOn: !!st, st, sbg: C[0], sink: C[1], stuOn: x.stu.length > 1, stuT: x.stu.join(' · '), subOn: !!sub, sub, pv, pvInk: x.md ? '⟦값:회색-8|글자⟧' : '#8A877F', open, closed: !open, blocks: this.recBlocks(x.md), hasBody: !!String(x.md || '').trim(),
-        box: 'box-sizing:border-box;display:flex;flex-direction:column;gap:8px;' + (false ? 'padding:12px 14px;border-radius:12px;background:#F1F4FB;border:1px solid #DCE5F8' : 'padding:12px 2px;border-bottom:1px solid #F1F0ED'), actOn: pend, edOn: S.recEd === x.id,
+        box: 'box-sizing:border-box;display:flex;flex-direction:column;gap:8px;' + (false ? 'padding:12px 14px;border-radius:12px;background:#F1F4FB;border:1px solid #DCE5F8' : 'padding:12px 2px;border-bottom:⟦값:선-구분⟧'), actOn: pend, edOn: S.recEd === x.id,
         toggle: () => this.setState({ recOpen: Object.assign({}, S.recOpen || {}, { [x.id]: !open }) }),
         write: (e) => { if (e && e.stopPropagation) e.stopPropagation(); openEd(x); },
         cnOn: this.recIsC(x), cnGo: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.recCnGo(x); },   /* 상담 항목 = 상담 화면 그 줄 · 기록 탭으로 넘어가는 표시(누를 때만 넘어감) */
