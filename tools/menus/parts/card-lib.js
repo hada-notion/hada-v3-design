@@ -3,12 +3,6 @@
   // 끼워 넣는 보기(대표 261209 "보조창에도 공용 보기가 맞게 최적화되어"): 명세 E = { id, t, unit, kinds['list' | 'table' | 'check' | 'cal' | 'chart'], kind, rows(), key(x), line(x) → {t, s, b, bBg, bInk, dot},
   //   cols[{h, v(x), w, hide(클수록 먼저 숨김)}], check{t, opts[[이름, 색]], get(x), set(x, 값), can(x)}, date(x), dot(x), leg[{t, c}], bar(x) → {t, s, v 0~1, lab, c}, detail(x) → [[k, v, 미리 채움]], acts(x) → [{t, go}], add{t, go}, perm{add, edit}, none, note }
   //   보조창 맞춤: 그룹화 · 도구 줄 없음, 표는 칸 3개까지(숨기기 순서), 줄 누름 = 보조창 안 상세 + ‹ 돌아가기, 모양 고름 = 상태 emK(저장 안 함)
-  lineSq(z, hasDate) { const c0 = z.dot || '⟦값:강조-중간|글자⟧'; return { sqOn: !hasDate, sqBg: /^#[0-9a-f]{6}$/i.test(c0) ? c0 + '33' : '⟦값:회색-2|글자⟧', ini: String(z.t || '').trim().charAt(0), dotD: hasDate ? 'block' : 'none' }; }   /* 앞 모양 = 날짜 없는 줄은 이니셜 네모 28, 날짜 있는 줄만 점(목록 한 줄 꼴 규격 261211) */
-  lineRow(z, o) {   /* 보조창 · 좁은 꼴 공용 줄 렌더(대표 평가셋 261214 · 좁은 꼴 나눔): 줄 데이터 z({ t, s, b, bBg, bInk, dot, who, at, meta, st, stInk })와 o({ pick, date })를 받아 마크업 값을 돌려줌 — 명세 em 줄 · narrow-lib rowsToLines 결과가 같은 렌더를 씀. 박스 없이 줄 + 구분선(둘째 꼴만) */
-    const AVP = this.avPal ? this.avPal() : [['⟦값:회색-2|글자⟧', '⟦값:회색-8|글자⟧']], avH = (n) => { let h = 0; String(n || '').split('').forEach((c) => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return AVP[h % AVP.length]; };   /* 사람 아바타 색 = 이름으로(기록 목록 recMake와 같은 방식) */
-    const v2 = !!(z.who || z.at || z.meta), wn = String(z.who || '').trim(), AV = avH(wn);   /* 목록 줄 둘째 꼴(대표 평가셋 261214): line { who(직원 이름) · at(날짜 시간) · meta } 중 하나라도 있으면 → 첫 줄 제목 굵게 · 둘째 줄 아바타 + 이름 → 날짜/시간 · 메타 · 오른쪽 상태(st = 예외만 점 + 글자, 색 = stInk) · › · 칩 없음. 없으면 옛 꼴 그대로 */
-      return Object.assign({ t: z.t, s: z.s || '', b: z.b || '', bOn: !v2 && !!z.b, bBg: z.bBg || '⟦값:회색-2|글자⟧', bInk: z.bInk || '⟦값:회색-8|글자⟧', dot: z.dot || '⟦값:강조-중간|글자⟧', pick: o.pick,
-        v2, v1: !v2, rh: v2 ? '56px' : '44px', whoOn: !!wn, who: wn, avIni: wn.slice(-1), avBg: AV[0], avInk: AV[1], atOn: !!z.at, at: z.at || '', metaOn: !!z.meta, meta: z.meta || '', stOn: v2 && !!z.st, st: z.st || '', stInk: z.stInk || z.dot || '⟦값:회색-8|글자⟧', bb: v2 ? '1px solid ⟦값:회색-2⟧' : '0' }, this.lineSq(z, !!o.date), v2 ? { sqOn: false, dotD: 'none' } : {}); }
   embedVals(E, c) {   /* 공용 보조창 규칙(대표 261214): 탭 본문의 유일한 블록(em은 asDeclBlocks가 다른 블록을 안 그리게 함)은 탭 이름과 같은 제목 · 개수('일정 2건')를 다시 쓰지 않음 — 머리 줄에는 모양 바꾸기 · [+ 추가]만, 둘 다 없으면 줄 자체를 안 그림. 개수 = 탭 이름 옆 숫자(aside.tabN). 이름 비교가 아니라 규칙으로 판정 */
     const o = this.embedVals1(E, c); if (o && o.on) { o.titTOn = false; o.titD = o.titD !== 'none' && (o.kOn || o.addOn) ? 'flex' : 'none'; } return o;
   }
