@@ -90,6 +90,7 @@
   "t"
  ],
  "aside": [
+  "av",
   "blocks",
   "doc",
   "em",
@@ -105,6 +106,7 @@
   "page",
   "pages",
   "rel",
+  "tabN",
   "tabT",
   "tabs",
   "vals"
@@ -435,6 +437,7 @@
  "tabs[]": [
   "color",
   "cols",
+  "dash",
   "empty",
   "label",
   "last",

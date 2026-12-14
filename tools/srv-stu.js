@@ -3,7 +3,7 @@
   // 관은 새 학생일 때만 고름(옮기기는 서버가 따로). 기록 · 수강 탭은 여기서 다루지 않음.
   // 서버에 없는 칸(성별 · 주소 · 형제/자매 · 문의 경로 · 희망 시작일)은 서버 모드 보조창에서 숨김.
   srvSlice() { return '학생목록'; }
-  srvWatch() { return /^(students|guardians|guardian_contacts|student_)/; }   // 실시간: 이 표들이 바뀌면 목록을 다시 읽음
+  srvWatch() { return /^(students|guardians|guardian_contacts|student_|enrollments)/; }   // 실시간: 이 표들이 바뀌면 목록을 다시 읽음
   // 서버 줄 → 학생 표 줄. ex = [성별, 생년월일, 학생 연락처, 보호자 연락처, 우선 연락, 문의일, 문의 경로, 희망 시작일, 주소, 형제/자매]
   srvStu(x) {
     const C = x.cells || {}, T = (k) => this.srvT(C[k]), ds = (k) => { const y = this.srvYmd(T(k)); return y ? y.replace(/-/g, '/') : ''; }, h = C['보류'] ? C['보류'].v : false;
@@ -14,7 +14,7 @@
       gp[K] = G[K].ph || ''; if (K === '기타') rel = rv; if (G[K].pri) { pr = K; pp = gp[K]; } });
     const gid = C['보호자'] ? C['보호자'].v || null : null;
     return { k0: 'srv:' + x.row, sid: x.row, srv: C, st0: T('상태'), name: T('이름'), school: T('학교선택'), grade: T('학년'), reg: '', att: '', enr: [], regCount: 0, hold: h === true || h === 'true',
-      gid, gc: G, gp, rel, pr, f: { '관': T('관') }, ex: [({ 남: '남학생', 여: '여학생' })[T('성별')] || T('성별'), ds('생년월일'), T('학생번호'), pp, pr === '기타' ? rel : pr, this.srvDt(T('문의일')), T('문의경로'), ds('희망시작일'), T('주소'), ''], cl: { on: this.srvYmd(T('문의종료일')) || '', why: T('문의종료사유') }, recontactOn: this.srvYmd(T('다시연락일')) || '' };   /* 다시연락일 = 서버 판 78 students.recontact_on(칸 이름 그대로) */
+      gid, gc: G, gp, rel, pr, f: { '관': T('관') }, ex: [({ 남: '남학생', 여: '여학생' })[T('성별')] || T('성별'), ds('생년월일'), T('학생번호'), pp, pr === '기타' ? rel : pr, this.srvDt(T('문의일')), T('문의경로'), ds('희망시작일'), T('주소'), ''], cl: { on: this.srvYmd(T('문의종료일')) || '', why: T('문의종료사유') } };
   }
   // 문의 종료(서버 판 75, 칸 이름 그대로 문의종료일 · 문의종료사유): 종료 = 종료일 먼저 · 사유 다음(사유는 종료일이 있을 때만), 되살리기 = 사유 먼저 비움 · 종료일 다음. 일감은 srvEdits에 넘김
   srvInqCloseJobs(r, on, why) {
@@ -237,6 +237,7 @@
   static {
     this.srvWrap({
       srvLoad(o) { return o.call(this).then((r) => (r && r.ok ? this.stuRegAtLoad().then(() => r) : r)); },
+      stuInqCloseSave(o, r, on, why) { return this.srvEdits(this.srvInqCloseJobs(r, on, why), r.name + ' · 문의를 종료했습니다'); },
       stuData0(o) { const M = this.state.srvRegAt || {}; return o.call(this).map((r) => (r && r.sid != null ? Object.assign(r, { regAt: M[String(r.sid)] || '' }) : r)); },
     });
   }

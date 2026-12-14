@@ -253,10 +253,11 @@ window.addEventListener('storage',e=>{ if(e.key===RKEY||e.key==='hada-v3-perm') 
 (()=>{ let q=0; const fit=()=>{ q=0; const vw=innerWidth, vh=innerHeight; document.querySelectorAll('[style*="position:fixed"][style*="box-shadow:0 8px 28px"]').forEach(el=>{ el.style.translate=''; const r=el.getBoundingClientRect(); if(!r.width||!r.height||(r.width>vw*0.9&&r.height>vh*0.9)) return; let dx=0, dy=0; if(r.bottom>vh-8) dy=(vh-8)-r.bottom; if(r.top+dy<8) dy=8-r.top; if(r.right>vw-8) dx=(vw-8)-r.right; if(r.left+dx<8) dx=8-r.left; if(dx||dy) el.style.translate=Math.round(dx)+'px '+Math.round(dy)+'px'; }); };
   const go=()=>{ if(!q){ q=1; requestAnimationFrame(fit); } };
   new MutationObserver(go).observe(document.body,{childList:true,subtree:true}); addEventListener('resize',go); addEventListener('scroll',go,true); addEventListener('input',go,true); })();
-/* 단축키(대표 261208): [ = 왼쪽 사이드 메뉴 열고 닫기(] = 채팅은 채팅 칸과 함께 뗌, 대표 261213). 글 쓰는 칸·조합 중·Ctrl/Alt/⌘ 함께면 무시 */
-document.addEventListener('keydown',e=>{ if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing) return; const k=e.code==='BracketLeft'?'[':e.key; if(k!=='[') return;
+/* 단축키(대표 261208): [ = 왼쪽 사이드 메뉴 열고 닫기 · ] = 오른쪽 채팅 열고 닫기. 글 쓰는 칸·조합 중·Ctrl/Alt/⌘ 함께면 무시 */
+document.addEventListener('keydown',e=>{ if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing) return; const k=e.code==='BracketLeft'?'[':e.code==='BracketRight'?']':e.key; if(k!=='['&&k!==']') return;
   const t=(e.composedPath&&e.composedPath()[0])||e.target; if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||(t.closest&&t.closest('hada-doc')))) return; const st=comp.state;   /* 그림자 안 편집기(hada-doc)에서 친 [ ]는 글자(대표 261211) */
-  if(!('wide' in st)) return; e.preventDefault(); comp.setState({wide:!st.wide}); });
+  if(k==='['){ if(!('wide' in st)) return; e.preventDefault(); comp.setState({wide:!st.wide}); }
+  else { if(!('chat' in st)) return; e.preventDefault(); comp.setState(st.chat?{chat:false, cuser:true}:{chat:true, cuser:true}); } });
 /* 사이드 메뉴 아래 [메뉴 편집] = 설정 > 메뉴(menustd, 대표 261208 — DB 관리의 메뉴 편집 탭은 261213 설정 › 메뉴 한 곳으로 모음) */
 document.addEventListener('click',e=>{ const b=e.target.closest('aside[aria-label="사이드 메뉴"] button'); if(!b || b.textContent.trim()!=='메뉴 편집') return; e.stopPropagation();
   const st=comp.state; if(ID==='menustd') return;
