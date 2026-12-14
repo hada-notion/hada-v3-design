@@ -105,8 +105,8 @@
       page: { blocks: (r, c, tab) => (tab === '정보' ? { form: this.stuPageForm(r) } : { secs: null }), head: (r, c) => Object.assign({}, this.stuHead(c.v), { actions: (() => { if (this.stuPageTabs(r)[Math.min((c && c.dtab) || 0, this.stuPageTabs(r).length - 1)] === '재무') return this.stuFinActs(r); return this.stuActions(r); })() }), kind: '학생', rows: () => this.SPEC1().rows(), sub: (r) => (r.status === '퇴원' ? '퇴원생' : r.status === '신규문의' || r.status === '수강 예정' ? '신규문의' : '재원생'), tabs: (r) => this.stuPageTabs(r), em: (r, c, tab) => this.stuPageEm(r, tab) } },   /* 개별 페이지(대표 261211): 전체 너비 · 탭 안 줄은 오른쪽 상세(기본틀 cal-pgaside) */   // 보조창 = 공용 틀(asideMake) + 학생 값
     tabs: [
       { label: '재원생', status: '재원', color: '⟦값:초록-6⟧', empty: { how: '신규문의 학생을 수강등록하면 여기로 옵니다', go: [{ tab: '신규문의', label: '최근 문의 학생 수강등록하러 가기' }, { tab: '등록 보류', label: '보류 학생 수강등록하러 가기' }] } },
-      { label: '신규문의', status: '신규문의', color: '⟦값:파랑-7.2⟧', empty: { add: true } },
-      { label: '수강 예정', status: '수강 예정', color: '⟦값:파랑-7.2⟧', empty: { how: '신규문의 학생의 상태를 수강 예정으로 변경하면 여기로 옵니다', go: [{ tab: '신규문의', label: '최근 문의 학생 보러 가기' }] } },
+      { label: '신규문의', status: '신규문의', color: '⟦값:상태-새로움|글자⟧', empty: { add: true } },
+      { label: '수강 예정', status: '수강 예정', color: '⟦값:상태-새로움|글자⟧', empty: { how: '신규문의 학생의 상태를 수강 예정으로 변경하면 여기로 옵니다', go: [{ tab: '신규문의', label: '최근 문의 학생 보러 가기' }] } },
       { label: '휴원', status: '휴원', color: '⟦값:보라-7⟧', empty: { how: '다니는 수강이 모두 휴원이면 여기로 옵니다(클래스 › 수강학생의 휴원 시작)', go: [{ tab: '재원생', label: '재원생 보러 가기' }] } },
       { label: '등록 보류', status: '등록 보류', color: '⟦값:주황-7⟧', empty: { how: '줄 메뉴 [등록 보류로 이동]로 옵니다', go: [{ tab: '신규문의', label: '최근 문의 학생 보러 가기' }] } },
       { label: '퇴원', status: '퇴원', color: '⟦값:회색-6⟧', empty: { how: '재원생을 퇴원 처리하면 여기로 옵니다', go: [{ tab: '재원생', label: '재원생 보러 가기' }] } }],
