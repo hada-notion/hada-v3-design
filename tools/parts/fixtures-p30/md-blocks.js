@@ -4,7 +4,7 @@
 // mdHtml(blocks) → 같은 모양의 HTML 문자열(로그인 전 화면처럼 틀 밖에서 그릴 때)
 const MDS = {
   h1: "margin:0;font-size:28px;line-height:1.35;font-weight:700;color:#1F1E1B",
-  h2: "margin:28px 0 0;padding-top:20px;border-top:1px solid #EFEEEB;font-size:20px;line-height:1.4;font-weight:700;color:#1F1E1B;scroll-margin-top:16px",
+  h2: "margin:28px 0 0;padding-top:20px;border-top:⟦값:선-구분⟧;font-size:20px;line-height:1.4;font-weight:700;color:#1F1E1B;scroll-margin-top:16px",
   h3: "margin:20px 0 0;font-size:16px;line-height:1.5;font-weight:700;color:#1F1E1B;scroll-margin-top:16px",
   p: "margin:0;font-size:15px;line-height:1.8;color:#2E2D29",
   quote: "margin:0;padding:10px 14px;border-radius:8px;background:#F7F7F5;border-left:3px solid #CFCCC5;font-size:14px;line-height:1.75;color:#2E2D29;display:flex;flex-direction:column;gap:4px",
@@ -15,11 +15,11 @@ const MDS = {
   sub: "margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px",
   subli: "display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.7;color:#2E2D29",
   subdot: "flex:none;width:5px;height:5px;margin:10px 4px 0 2px;border-radius:50%;border:1px solid #6B6962;box-sizing:border-box",
-  code: "margin:0;padding:12px 14px;border-radius:8px;background:#F7F7F5;border:1px solid #EFEEEB;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.7;white-space:pre-wrap;word-break:break-all;color:#1F1E1B",
+  code: "margin:0;padding:12px 14px;border-radius:8px;background:#F7F7F5;border:⟦값:선-구분⟧;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.7;white-space:pre-wrap;word-break:break-all;color:#1F1E1B",
   table: "border-collapse:collapse;font-size:14px;line-height:1.6;width:100%",
-  th: "text-align:left;padding:8px 12px;background:#F7F7F5;border:1px solid #E3E1DC;font-weight:500;color:#6B6962;white-space:nowrap",
-  td: "padding:8px 12px;border:1px solid #E3E1DC;color:#2E2D29;vertical-align:top",
-  hr: "margin:8px 0;border:0;border-top:1px solid #E3E1DC",
+  th: "text-align:left;padding:8px 12px;background:#F7F7F5;border:⟦값:선-구분⟧;font-weight:500;color:#6B6962;white-space:nowrap",
+  td: "padding:8px 12px;border:⟦값:선-구분⟧;color:#2E2D29;vertical-align:top",
+  hr: "margin:8px 0;border:0;border-top:⟦값:선-구분⟧",
   // 글 안 꾸밈
   t: "",
   b: "font-weight:700;color:#1F1E1B",

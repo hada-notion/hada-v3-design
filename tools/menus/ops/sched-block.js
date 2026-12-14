@@ -22,16 +22,16 @@
     rowMenu: () => [],
     rowAct: () => {},
     cols: [
-      { name: '종류', type: 'sel', get: (r) => r.kind, key: 'kind', ph: '종류', opts: () => { const n = this.optNames('일정 종류'); return (n.length ? n : ['학원 행사', '학원 휴원', '직원 회의', '할일']).filter((v) => v !== '상담' && v !== '테스트'); }, chip: (r) => this.kindC()[r.kind] },
-      { name: '일시', type: 'range', from: '날짜', to: '끝 날', st: '시작', et: '끝', get: (r) => this.schWhen(r), key: 'when', calOwn: true },   /* 노션 날짜 속성 하나 = 시작 날 · 끝 날 · 시각(대표 261209) */
-      { name: '장소', type: 'text', get: (r) => r.place, key: 'place', ph: '예: 본관 3층' },
-      { name: '대상', type: 'text', get: (r) => r.who, key: 'who', ph: '예: 중등 전체' }],
+      { name: '종류', prop: '선택', get: (r) => r.kind, key: 'kind', ph: '종류', opts: () => { const n = this.optNames('일정 종류'); return (n.length ? n : ['학원 행사', '학원 휴원', '직원 회의', '할일']).filter((v) => v !== '상담' && v !== '테스트'); }, chip: (r) => this.kindC()[r.kind] },
+      { name: '일시', prop: '기간', type: 'range', from: '날짜', to: '끝 날', st: '시작', et: '끝', get: (r) => this.schWhen(r), key: 'when', calOwn: true },   /* 노션 날짜 속성 하나 = 시작 날 · 끝 날 · 시각(대표 261209) */
+      { name: '장소', prop: '글', type: 'text', get: (r) => r.place, key: 'place', ph: '예: 본관 3층' },
+      { name: '대상', prop: '글', type: 'text', get: (r) => r.who, key: 'who', ph: '예: 중등 전체' }],
     icon: { '성격': '자동', '근거': '종류', '값표': { '학원 행사': { '모양': 'flag' }, '학원 휴원': { '모양': 'book' }, '직원 회의': { '모양': 'pen' }, '할일': { '모양': 'cap' }, '상담': { '모양': 'pen' }, '테스트': { '모양': 'book' } } },   /* 아이콘 = 자동(종류 → 모양) */
     chart: { x: '일시', split: '종류', unit: 2 },   /* 차트 보기 처음 값: 달별 일정 수 · 종류로 나눔 */
   list: { pre: '일시' },   /* 목록: 앞 칸 = 일시 */
     xcols: [   /* 표에 안 보이는 칸 — 캘린더가 읽고 씀(cal 명세 이름) */
-      { name: '날짜', type: 'date', get: (r) => r.date, key: 'date' }, { name: '끝 날', type: 'date', get: (r) => r.end, key: 'end' },
-      { name: '시작', type: 'time', get: (r) => r.st, key: 'st' }, { name: '끝', type: 'time', get: (r) => r.et, key: 'et' }]
+      { name: '날짜', prop: '날짜', type: 'date', get: (r) => r.date, key: 'date' }, { name: '끝 날', prop: '날짜', type: 'date', get: (r) => r.end, key: 'end' },
+      { name: '시작', prop: '시간', type: 'time', get: (r) => r.st, key: 'st' }, { name: '끝', prop: '시간', type: 'time', get: (r) => r.et, key: 'et' }]
   }); }
   schWhen(r) {   /* 일시 글: 2026.12.09 · 2026.12.09 10:00–11:00 · 2026.12.07 – 12.11 · 2026.12.07 09:00 – 12.08 18:00 (해가 바뀌면 끝 날에 해 붙임) */
     if (!r || !r.date) return ''; const d0 = r.date, d1 = r.end && r.end !== r.date ? r.end : '', sh = (d) => (d.slice(0, 4) === d0.slice(0, 4) ? d.slice(5) : d);

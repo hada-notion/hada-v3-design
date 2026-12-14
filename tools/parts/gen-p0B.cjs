@@ -7,7 +7,7 @@ const E = engine(["opt-lib", "val-lib", "field-lib", "confirm-lib"]);
 const BOX = tpl("confirm-box"), TOAST = tpl("toast");
 // 확인 창 값 = 엔진 asBtns가 만드는 ah 그대로(예시 선언을 넣어 실제 함수를 부름)
 const ah = (decl, cf) => { E.state.cf = Object.assign({ pk: "k", id: "b", step: "ask" }, cf || {}); return E.asBtns({ btns: [{ id: "b", t: "버튼", confirm: decl }] }, {}, "k"); };
-const put = (src, name, w, h) => src.replace(/\bah\./g, name + ".").replace("position:fixed;inset:0;z-index:260;", "position:relative;width:" + w + "px;height:" + h + "px;");
+const put = (src, name, w, h) => src.replace(/\bah\./g, name + ".").replace("position:fixed;inset:0;z-index:var(--z-확인창,280);", "position:relative;width:" + w + "px;height:" + h + "px;");
 const vals = {};
 vals.cf_del = ah({ title: "예시 학생 A를 삭제할까요?", body: "삭제하면 되돌릴 수 없습니다. 퇴원 처리만 하려면 상태를 바꾸세요.", bodyT: "안내", okT: "삭제", okTone: "danger" });
 vals.cf_in = ah({ title: "관 추가", okT: "추가", fields: [{ id: "n", label: "관 이름", kind: "text", ph: "예: 3관", req: true }, { id: "c", label: "설정 복사", kind: "sel", opts: ["복사 안 함", "본관 설정 복사"], v: "본관 설정 복사" }] });
