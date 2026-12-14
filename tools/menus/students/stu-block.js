@@ -146,15 +146,15 @@
       { name: '성별', prop: '선택', type: 'sel', get: (r, e) => e[0], key: 'gender', alias: { '남학생': ['남', '남자', 'M'], '여학생': ['여', '여자', 'F'] }, chip: (r) => this.optColOf('성별', (r.ex || [])[0]) || ['⟦값:회색-2⟧', '⟦값:회색-7⟧'] },
       { name: '생년월일', prop: '날짜', type: 'date', get: (r, e) => e[1], key: 'bd', norm: 'bd', ph: '예: 2012.03.14', kind: 'date', pair: 'single', src: 'input' },
       { name: '상태', prop: '상태', type: 'sel', get: (r) => r.status, badge: true, optChip: (v) => this.valStu(v) || this.STUC()[this.stuStKind(v)] || null },   /* 상태 점 색과 같은 칩 색 → 차트도 이 색(속성색). 색 원본 = val-lib STUC(서버 7상태) */
-      { name: '학생 연락처', get: (r, e) => e[2], key: 'sp', norm: 'phone', ph: '예: 010-0000-0000', cardPre: '학생' },
-      { name: '보호자 연락처', get: (r, e) => e[3], cardPre: '보호자' },
+      { name: '학생 연락처', prop: '전화', get: (r, e) => e[2], key: 'sp', norm: 'phone', ph: '예: 010-0000-0000', cardPre: '학생' },
+      { name: '보호자 연락처', prop: '전화', get: (r, e) => e[3], cardPre: '보호자' },
       { name: '우선 연락 대상', prop: '선택', type: 'sel', get: (r, e) => e[4], key: 'pr', noOpts: '보호자 번호를 먼저 적어 주세요(보조창 연락처)' },
       { name: '문의일', prop: '날짜', type: 'date', get: (r, e) => e[5], key: 'iq', ph: '예: 2026.12.08 14:30', kind: 'datetime', pair: 'single', src: 'input', note: '결정1: 입력, 새 줄에 지금 시각 미리 채움' },
       { name: '문의 경로', prop: '선택', type: 'sel', get: (r, e) => e[6], key: 'src', noGroup: true, chip: (r) => this.optColOf('문의 경로', r.src) || ['⟦값:회색-2⟧', '⟦값:회색-7⟧'], ph: '경로 찾기·직접 입력' },
       { name: '희망 시작일', prop: '날짜', type: 'date', get: (r, e) => e[7], key: 'want', ph: '예: 2027.01.05', kind: 'date', pair: 'single', src: 'input' },
-      { name: '주소', get: (r, e) => e[8], key: 'addr', ph: '예: 봄내시 새솔로 12' },
+      { name: '주소', prop: '글', get: (r, e) => e[8], key: 'addr', ph: '예: 봄내시 새솔로 12' },
       { name: '형제/자매', prop: '선택', type: 'sel', get: (r, e) => e[9], noGroup: true },
-      { name: '사진', type: 'img', get: (r) => r.img || '', key: 'img' }],
+      { name: '사진', prop: '사진', type: 'img', get: (r) => r.img || '', key: 'img' }],
     cardImg: '사진', icon: { '성격': '자동', '근거': '이름', '메뉴': ['학생', '재원생'], 색: (r) => { const c = (this.staffPp(String((r && r.name) || '').split('⁣')[0].trim(), 20)[0]) || null; return c ? [c.bg, c.ink] : ['⟦값:회색-2⟧', '⟦값:회색-6⟧']; } }   /* 카드 표지 = 사진(없으면 학년 색) · 보조창 머리 아이콘 = 학생 메뉴의 사람 모양(신규문의·재원생·퇴원생 어느 목록에서 열어도), 색 = 그 학생의 사람 색(사람 칩 ⋯ 색 편집과 같은 값, 없으면 회색) — icon을 두 번 적으면 뒤의 것이 앞을 덮어 색이 사라졌음 */
   }); }
   /* 학생 메뉴 5칸(대표 261211 메뉴 4판): 한 학생 DB를 메뉴마다 다르게 보임 — 학생 추가 [3,0] · 신규문의 [3,1] · 재원생 [3,2](기본) · 퇴원생 [3,3] · 학생현황 [3,4]. 데이터 · 저장은 하나(hada-v3-screen-stu), 메뉴마다 탭 · 처음 보기 · 덧붙는 열만 다름 */
