@@ -12,6 +12,7 @@
  "wrap": true,
  "src": "srcData0",
  "extras": [
+  "srv-rows.js",
   "bill-lib.js",
   "menus/settings/me-extra.cjs",
   "menus/staff/teacher-stats.js",
