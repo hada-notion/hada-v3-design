@@ -5,7 +5,7 @@ module.exports = [
   {"id": "sch-edit-admin", "screen": "slstd", "t": "학교 추가·수정·사용 중지는 관리자만(원장 불가) — 모든 관이 함께 쓰는 표", "src": "서버", "at": "school/school-extra.js:14", "who": "관리자"},
   {"id": "sch-cal-import", "screen": "slstd", "t": "학사일정 가져오기는 원장·실장·관리자만. 범위는 이번 학년도 3/1 ~ 다음 해 2월 말", "src": "서버", "at": "school/school-extra.js:87", "who": "원장 · 실장 · 관리자"},
   {"id": "sch-nice-key", "screen": "slstd", "t": "나이스 키가 없으면 가져오기를 거절하고 설정 › 연동으로 가는 단추를 보임", "src": "서버", "at": "school/school-extra.js:96"},
-  {"id": "sch-logo", "screen": "slstd", "t": "학교에 로고 칸 없음(아이콘 깃발 고정). 학교 줄 만들기·고치기=관리자만. 학원 로고도 관리자만 '학원 정보는 관리자만'", "src": "서버", "diff": "화면은 학교 아이콘·로고를 관리자만 고치는 창으로 둠(서버에 로고 칸 없음)", "at": "school/school-extra.js:81", "who": "관리자"},
+  {"id": "sch-logo", "screen": "slstd", "t": "학교에 로고 칸 없음(아이콘 깃발 고정). 학교 줄 만들기·고치기=관리자만. 학원 로고도 관리자만 '학원 정보는 관리자만' (화면: 로고 칸을 뺌 — 대표 261214)", "src": "서버", "at": "school/school-extra.js:81", "who": "관리자"},
   {"id": "sch-exam-auto", "screen": "schexam", "t": "학교 시험(판 41): 학사일정 시험×학년×교과×재원 학생으로 계산(저장 안 함, 보류·휴원·퇴원 제외). 고치는 것은 시험 메모·범위·점수만. 거절 '학교 시험은 학사일정 시험 줄에만'·'그 학년 시험이 아님'", "src": "서버", "at": "school/exam-extra.js:31"},
   {"id": "sch-cal-readonly", "screen": "schcal", "t": "학사일정은 읽기만(학교 메뉴에서 가져오기로만 생김)", "src": "서버", "at": "school/schcal-extra.js:4"},
 ];
