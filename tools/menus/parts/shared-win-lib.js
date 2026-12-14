@@ -46,6 +46,43 @@
         lnT: '이 일이 일으키는 것', lines: [this.winLine(o.nm + ' 학생이 보류됩니다', 'make', '서버 칸 on_hold'), this.winLine(day ? String(day).replace(/-/g, '.') + '에 다시 연락 알림' : '다시 연락일 없음 — 알림 없이 보류만', 'ref'), this.winLine('수강 · 상담 기록은 그대로 남습니다', 'ref')], resultT: o.nm + ' · 보류했습니다',
         ok: () => { const z = o.save ? o.save({ md, day }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
   }
+  // ── 수강 줄 창 넷(클래스 메뉴 소유 → 공용 승격 · 학생 메뉴에서도 엶): 휴원 시작 · 반 이동 · 수강 종료 · 복귀. 부르는 쪽이 읽기 값과 save 콜백만 넘김 ──
+  // 휴원 시작(W-휴원 · 창폭-기본) — o = { nm, cls, today, can, list:[{ from, to }](이 수강의 지금 휴원 — 겹침 계산), save({ from, to, why }) => void|{ ok, fail } }
+  winPause(o) {
+    const dd = (x) => String(x || '').replace(/\./g, '-'), dot = (x) => String(x || '').replace(/-/g, '.');
+    return (v) => { const from = v.from === undefined ? o.today : v.from, to = v.to === undefined ? '' : v.to, why = v.why === undefined ? '' : v.why, L = o.list || [],
+        rev = from && to && to < from, ov = from && L.find((p) => dd(p.from) <= (to || '9999-12-31') && (!p.to || dd(p.to) > from));
+      return { title: '휴원 시작 · ' + o.nm, w: ⟦값:창폭-기본⟧, okT: '휴원 시작', okOff: o.can === false ? '휴원은 원장 · 실장만 정합니다' : !from ? '시작일을 정해 주세요' : rev ? '휴원 기간이 거꾸로입니다' : ov ? '같은 수강의 휴원 기간이 겹칩니다' : '',
+        fields: [{ id: 'from', label: '휴원 시작', kind: 'date', pair: 'pair-start → 복귀 예정', src: 'input', v: from }, { id: 'to', label: '복귀 예정(비우면 미정)', kind: 'date', pair: 'pair-end', src: 'input', v: to }, { id: 'why', label: '이유(선택)', kind: 'text', v: why }],
+        lnT: '이 일이 일으키는 것', lines: [this.winLine(o.cls + ' 수강은 그대로 두고 ' + dot(from) + '부터 쉽니다', 'ref'), this.winLine(to ? dot(to) + ' 복귀 — 그날부터 다시 수강' : '복귀일 미정 — 돌아오면 복귀일을 넣습니다', 'ref'), this.winLine('휴원 중에는 이 수업 출결 명단에서 빠집니다', 'warn')], resultT: '휴원을 시작했습니다',
+        ok: () => { const z = o.save ? o.save({ from, to, why }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
+  }
+  // 반 이동(W-반이동 · 창폭-기본) — 옛 수강을 이동일에 닫고 새 반 수강을 이어서 만듦. o = { nm, cls(지금 클래스 이름), today, can, classes:[{ k, t }](옮길 수 있는 클래스 — 지금 반 뺀 것), save({ cls, day, cn }) => void|{ ok, fail } }
+  winMove(o) {
+    const CL = o.classes || [];
+    return (v) => { const cid = v.cls === undefined ? ((CL[0] || {}).k || '') : v.cls, day = v.day === undefined ? o.today : v.day, cn = (CL.find((x) => x.k === cid) || {}).t || '';
+      return { title: '반 이동 · ' + o.nm, w: ⟦값:창폭-기본⟧, okT: '반 이동', okOff: o.can === false ? '반 이동은 원장 · 실장만 합니다' : !CL.length ? '옮길 클래스가 없습니다' : !cid ? '옮길 클래스를 골라 주세요' : !day ? '이동일을 정해 주세요' : '',
+        fields: [{ id: 'cls', label: '옮길 클래스', kind: 'sel', v: cid, opts: CL.map((x) => ({ v: x.k, t: x.t })) }, { id: 'day', label: '이동일', kind: 'date', v: day }],
+        lnT: '이 일이 일으키는 것', lines: [this.winLine(o.cls + ' 수강을 닫고 ' + cn + ' 수강을 ' + String(day || '').replace(/-/g, '.') + '부터 이어 만듭니다', 'make'), this.winLine('거절되면 서버가 준 문구를 그대로 알려 드립니다', 'ref')], resultT: '반 이동을 보냈습니다',
+        ok: () => { const z = o.save ? o.save({ cls: cid, day, cn }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
+  }
+  // 수강 종료(W-수강종료 · 창폭-기본) — 종료일(마지막 수업 날, 처음 = 오늘) · 사유(선택). o = { nm, cls, today, can, save({ day, why }) => void|{ ok, fail } }
+  winEnd(o) {
+    return (v) => { const day = v.day === undefined ? o.today : v.day, why = v.why === undefined ? '' : v.why, T = o.today;
+      return { title: '수강 종료 · ' + o.nm, w: ⟦값:창폭-기본⟧, okT: '수강 종료', okTone: 'danger', okOff: o.can === false ? '수강 종료는 원장 · 실장만 합니다' : !day ? '종료일을 정해 주세요' : '',
+        fields: [{ id: 'day', label: '수강 종료일(마지막 수업 날)', kind: 'date', v: day }, { id: 'why', label: '종료 사유(선택)', kind: 'text', v: why }],
+        lnT: '이 일이 일으키는 것', lines: [this.winLine(String(day || '').replace(/-/g, '.') + '이 마지막 수업 날' + (day && day > T ? ' (그 전까지 수강 중)' : ''), 'make'), this.winLine('다음 날부터 출결 명단에서 빠집니다', 'ref'), this.winLine('다른 수강 중 등록이 없으면 퇴원 후보로 안내', 'ref')], warn: '이미 쌓인 출결·수강료 기록은 그대로 남습니다', resultT: o.nm + ' · 수강 종료일을 정했습니다',
+        ok: () => { const z = o.save ? o.save({ day, why }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
+  }
+  // 복귀(W-복귀 · 창폭-작은) — 휴원에서 돌아옴: 복귀일(처음 = 오늘) · 메모. 지금 휴원 줄의 복귀 예정일을 이 날로 채움. o = { nm, cls, today, can, from(휴원 시작일), save({ day, md }) => void|{ ok, fail } }
+  winBack(o) {
+    const dd = (x) => String(x || '').replace(/\./g, '-');
+    return (v) => { const day = v.day === undefined ? o.today : v.day, md = v.md === undefined ? '' : v.md, rev = !!(day && o.from && day < dd(o.from));
+      return { title: '복귀 · ' + o.nm, w: ⟦값:창폭-작은⟧, okT: '복귀', okOff: o.can === false ? '복귀는 원장 · 실장만 정합니다' : !day ? '복귀일을 정해 주세요' : rev ? '복귀일이 휴원 시작일보다 앞입니다' : '',
+        fields: [{ id: 'day', label: '복귀일', kind: 'date', v: day }, { id: 'md', label: '메모(선택)', kind: 'long', v: md }],
+        lnT: '이 일이 일으키는 것', lines: [this.winLine(o.cls + ' 수강이 ' + String(day || '').replace(/-/g, '.') + '부터 다시 시작됩니다', 'make'), this.winLine('그날부터 출결 명단에 다시 들어갑니다', 'ref')], resultT: o.nm + ' · 복귀를 저장했습니다',
+        ok: () => { const z = o.save ? o.save({ day, md }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
+  }
   // 수강등록 — 학생 고정 · 클래스 · 수강 시작일 · 수강 시간. o = { nm, today('YYYY-MM-DD'), can,
   //   classes:[{ k, t }](고를 수 있는 클래스), slots(k) => [{ k, day, s, e, room? }](그 클래스 시간표), cap(k) => { n(지금 수강 수), cap(정원 · 0이면 없음) },
   //   mine:[{ k, name, slots:[{ day, s, e }] }](이 학생이 지금 다니는 수업 — 겹침 계산), save({ cls, day, full(대기), sel(고른 시간 k 배열), all(시간표 전체인지) }) => void|{ ok, fail } }
