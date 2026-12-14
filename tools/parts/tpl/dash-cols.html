@@ -1,0 +1,4 @@
+<sc-if value="{{dcOn}}" hint-placeholder-val="{{ false }}"><style>.dcc{display:grid;align-items:stretch;min-height:0;flex:1}.dcc>[data-dcc]{min-width:0;overflow:auto;box-sizing:border-box}@media (max-width:⟦값:폭-폰-끝⟧px){.dcc{grid-template-columns:minmax(0,1fr) !important}.dcc>[data-dcc="1"]{border-left:0 !important;border-top:⟦값:선-구분⟧;padding-left:0 !important;padding-top:⟦값:간격-칸여백⟧px}.dcc>[data-dcc="0"]{padding-right:0 !important}}</style><div class="dcc" data-dccols="1" style="{{dcGrid}}"><sc-for list="{{dcList}}" as="em" hint-placeholder-count="2"><div data-dcc="{{em.dcSide}}" style="{{em.dcSt}}"><!-- ○자리:끼움 — 단 안 블록 = 보조창 끼움 부품(aside-embed)과 같은 마크업(em.* 값) 하나를 단마다 반복(rebuild · tpl-sync가 이 안은 그대로 둠) -->
+<!-- ▼부품:aside-embed 원본 tools/parts/tpl/aside-embed.html · tools/tpl-sync.cjs가 복사 — 여기서 고치지 말 것 -->
+<!-- ▲부품:aside-embed -->
+<!-- ●자리:끼움 --></div></sc-for></div></sc-if>

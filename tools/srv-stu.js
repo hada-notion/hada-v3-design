@@ -14,7 +14,14 @@
       gp[K] = G[K].ph || ''; if (K === '기타') rel = rv; if (G[K].pri) { pr = K; pp = gp[K]; } });
     const gid = C['보호자'] ? C['보호자'].v || null : null;
     return { k0: 'srv:' + x.row, sid: x.row, srv: C, st0: T('상태'), name: T('이름'), school: T('학교선택'), grade: T('학년'), reg: '', att: '', enr: [], regCount: 0, hold: h === true || h === 'true',
-      gid, gc: G, gp, rel, pr, f: { '관': T('관') }, ex: [({ 남: '남학생', 여: '여학생' })[T('성별')] || T('성별'), ds('생년월일'), T('학생번호'), pp, pr === '기타' ? rel : pr, this.srvDt(T('문의일')), T('문의경로'), ds('희망시작일'), T('주소'), ''] };
+      gid, gc: G, gp, rel, pr, f: { '관': T('관') }, ex: [({ 남: '남학생', 여: '여학생' })[T('성별')] || T('성별'), ds('생년월일'), T('학생번호'), pp, pr === '기타' ? rel : pr, this.srvDt(T('문의일')), T('문의경로'), ds('희망시작일'), T('주소'), ''], cl: { on: this.srvYmd(T('문의종료일')) || '', why: T('문의종료사유') }, recontactOn: this.srvYmd(T('다시연락일')) || '' };   /* 다시연락일 = 서버 판 78 students.recontact_on(칸 이름 그대로) */
+  }
+  // 문의 종료(서버 판 75, 칸 이름 그대로 문의종료일 · 문의종료사유): 종료 = 종료일 먼저 · 사유 다음(사유는 종료일이 있을 때만), 되살리기 = 사유 먼저 비움 · 종료일 다음. 일감은 srvEdits에 넘김
+  srvInqCloseJobs(r, on, why) {
+    const C = (r && r.srv) || {}, cur = r.cl || {}, J = [], put = (col, val) => { if (C[col]) J.push({ c: C[col], col, val }); };
+    if (on) { if ((cur.on || '') !== on) put('문의종료일', on); if ((cur.why || '') !== (why || '')) put('문의종료사유', why || null); }
+    else { if (cur.why) put('문의종료사유', null); if (cur.on) put('문의종료일', null); }
+    return J;
   }
   // 보호자 번호 · 우선 연락 수정 → 서버 일(차례대로). 보호자가 없으면 보호자를 만들고 학생에 이음(창구 문서 5-4)
   srvGpSteps(r, e, O0, ctx0) {
@@ -176,7 +183,7 @@
           this.setState({ mm: null }); if (J.length) this.srvEdits(J, (names.length === 1 ? "'" + names[0] + "'" : names.length + '명') + (act === 'hold' ? ' · 등록 보류로 이동했습니다' : ' · 신규문의로 되돌렸습니다')); return; }
         if (act === 'del') { const D = this.stuData(), ids = names.map((nm) => (D.find((x) => x.name === nm && x.sid) || {}).sid).filter(Boolean), sel = Object.assign({}, this.state.sel || {}); names.forEach((nm) => { delete sel[nm]; });
           this.setState({ mm: null, sel, row: -1, none: true, aside: false }); if (ids.length) this.srvTrash('students', ids, (names.length === 1 ? "'" + names[0] + "'" : names.length + '명') + ' · 휴지통으로 이동했습니다'); return; }
-        if (act === 'dup') { this.setState({ mm: null }); this.notice('서버에 연결된 화면에서는 아직 복제를 하지 않습니다'); return; }
+        if (act === 'dup') { this.setState({ mm: null }); this.notice('학생 복제는 아직 서버에서 하지 않습니다 · 인자 확인 필요(서버 문서에 학생 복제 길 없음 — 학생 만들기는 보호자와 함께 한 번에)'); return; }
         return o.call(this, act, names);
       },
       bkOpen() { this.setState({ am: false }); this.notice('서버에 연결된 화면에서는 아직 한 명씩 추가합니다'); },
