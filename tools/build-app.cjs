@@ -109,7 +109,7 @@ main [data-part="도넛 범례"] span{white-space:nowrap}
   const child = `<script>
 (function(){
 const ID=${JSON.stringify(id)}, SKEY='hada-v3-screen-'+${JSON.stringify(STORES[id] || id)}, VER=6, OWNER=${JSON.stringify(ownerFor(id))}; const SHARED=SKEY!=='hada-v3-screen-'+ID||/^base/.test(ID)||${JSON.stringify(require('./base-links.cjs').linked||[])}.indexOf(ID)>=0;   /* 기준정보 화면은 메뉴 자리를 저장하지 않음(자리는 선언 그대로, 자리 번호가 바뀌어도 옛 저장이 어긋나지 않게) */   /* 다른 화면과 저장을 같이 쓰는 기준정보 복사 화면: 메뉴 위치(rs·ss)는 읽지도 쓰지도 않음(그 화면의 것으로 덮이면 빈 화면) */
-const TRANS=${JSON.stringify(TRANS)}, SYNC=${JSON.stringify(SYNC)};
+const TRANS=${JSON.stringify(TRANS)}, SYNC=${JSON.stringify(SYNC)}, POS=['rs','ss','row','aside','pg'];   /* 마지막 자리(하위 메뉴 · 고른 줄 · 보조창 · 개별 페이지)는 기억하지 않음 — 메뉴는 늘 첫 모습으로(대표 261214). 보기 설정(열 · 필터 · 탭 등)만 남김 */
 const send=(m)=>{ try{ parent.postMessage(Object.assign({hada:1,from:ID},m),'*'); }catch(e){} };
 /* 주소 바로가기: 화면 첫 값(BASE)을 저장값을 덮기 전에 잡아 둠 — 주소에 없는 키는 이 값, 있는 키는 주소 값 */
 const LOC=${JSON.stringify(LOC)}, BASE=JSON.parse(JSON.stringify((()=>{ const o={}; LOC.forEach(k=>{ if(comp.state[k]!==undefined) o[k]=comp.state[k]; }); return o; })()));
@@ -170,7 +170,7 @@ if(sv&&sv.v===2&&sv.s){ const M3={"0,0":[1,1],"0,1":[2,1],"0,2":[2,2],"0,3":[2,3
 if(sv&&sv.v===3&&sv.s){ const r0=sv.s.rs, s0=sv.s.ss; if(r0===5){ if(s0===0){ delete sv.s.rs; delete sv.s.ss; } else if(s0>0) sv.s.ss=s0-1; } else if((r0===0&&s0>=6)||(r0===9&&s0===5)||(r0===10&&s0===2)){ delete sv.s.rs; delete sv.s.ss; } delete sv.s.cfgT; sv.v=4; }   /* 메뉴 5판(261211): 과목 · 청구 항목 · 휴가 종류 = 옵션(설정)으로 — 라이브러리 번호만 한 칸씩 당김 */
 if(sv&&sv.v===4&&sv.s){ const r1=sv.s.rs, s1=sv.s.ss; if(r1===11){ if(s1===8){ sv.s.rs=11; sv.s.ss=0; } else sv.s.rs=12; } delete sv.s.cfgT; sv.v=5; }   /* 메뉴 6판(261211): 메뉴얼 = 상위 메뉴 11(설정 › 메뉴얼 11,8 → 11,0) · 설정 = 12(11,x → 12,x) — 메뉴얼 먼저, 나머지 설정 */
 if(sv&&sv.v===5&&sv.s){ const r2=sv.s.rs; if(r2===11){ sv.s.rs=11; sv.s.ss=9; } else if(r2===12) sv.s.rs=11; delete sv.s.cfgT; sv.v=6; }   /* 메뉴 7판(261213): 메뉴얼 큰 메뉴 폐지 → 설정 맨 끝 칸(11,9)으로 · 설정 = 11(12,x → 11,x) — 메뉴얼(옛 11) 먼저 */
-if(sv&&sv.v===VER&&sv.s){ TRANS.forEach(k=>delete sv.s[k]); if(typeof comp.oldFix==='function') sv.s=comp.oldFix(sv.s);   /* 옛 저장값(줄 · 칩 선택 · 필터 · 탭) → 새 값, 표 = val-lib OLDV */ if(SHARED){ delete sv.s.rs; delete sv.s.ss; } if(sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.filter(x=>String(x.name||'').trim()); if(ID==='letterstd'&&sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.map(x=>('c5' in x&&['안내','일정','행사'].indexOf(x.c1)>=0)?{nid:x.nid,name:x.name,status:x.status,c0:x.c0,c1:x.c2,c2:x.c3,c3:x.c4,c4:x.c5}:x); Object.assign(comp.state, sv.s); } }catch(e){}
+if(sv&&sv.v===VER&&sv.s){ TRANS.forEach(k=>delete sv.s[k]); POS.forEach(k=>delete sv.s[k]); if(typeof comp.oldFix==='function') sv.s=comp.oldFix(sv.s);   /* 옛 저장값(줄 · 칩 선택 · 필터 · 탭) → 새 값, 표 = val-lib OLDV */ if(SHARED){ delete sv.s.rs; delete sv.s.ss; } if(sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.filter(x=>String(x.name||'').trim()); if(ID==='letterstd'&&sv.s.lx&&Array.isArray(sv.s.lx.add)) sv.s.lx.add=sv.s.lx.add.map(x=>('c5' in x&&['안내','일정','행사'].indexOf(x.c1)>=0)?{nid:x.nid,name:x.name,status:x.status,c0:x.c0,c1:x.c2,c2:x.c3,c3:x.c4,c4:x.c5}:x); Object.assign(comp.state, sv.s); } }catch(e){}
 /* 등록 저장은 하나(대표 261208): 수강 저장 hada-v3-enr = 클래스 › 수강학생(enrstd)이 쓰고(메뉴 enr-extra.js enrFlush가 lx.bx 꼴로), 학생 표 · 출결 · 수강료가 읽음.
    껍데기는 다른 탭에서 바뀌면 읽는 화면을 다시 그리게만 함 — 수강학생 화면 lx를 이 저장으로 덮거나 쓰지 않음(꼴이 달라 줄이 사라짐, 261213 enr-id-fix에서 확인) */
 const EKEY='hada-v3-enr'; let curSt='', ownLx=null;
@@ -230,7 +230,7 @@ const navCnt=()=>{ const st=comp.state, k=st.rs+','+st.ss, nv=NAV[k]; if(!active
   else if(nv.miss){ const b=[...document.querySelectorAll('button')].find(x=>/놓친/.test(x.textContent)); if(b){ const m=b.textContent.match(/(\\d+)/); n=m?+m[1]:0; } }
   if(n==null||lastNav===k+'='+n) return; lastNav=k+'='+n; try{ const m=JSON.parse(localStorage.getItem('hada-v3-nav')||'{}')||{}; if(m[k]!==n){ m[k]=n; localStorage.setItem('hada-v3-nav', JSON.stringify(m)); } }catch(e){} };
 const oDraw=draw; draw=function(){ oDraw(); mark(); fitChat(); fitAll(); setTimeout(navCnt,0); if(chk){ const c=chk; chk=null; setTimeout(()=>runChk(c),30); } };
-let svT=null; const persist=()=>{ clearTimeout(svT); svT=setTimeout(()=>{ try{ const o={}; Object.keys(comp.state).forEach(k=>{ if(SHARED&&(k==='rs'||k==='ss')) return; if(!TRANS.includes(k)) o[k]=(k==='lx'&&curSt)?ownLx:comp.state[k]; }); localStorage.setItem(SKEY, JSON.stringify({v:VER,s:o})); }catch(e){} },300); };
+let svT=null; const persist=()=>{ clearTimeout(svT); svT=setTimeout(()=>{ try{ const o={}; Object.keys(comp.state).forEach(k=>{ if(POS.includes(k)) return; if(!TRANS.includes(k)) o[k]=(k==='lx'&&curSt)?ownLx:comp.state[k]; }); localStorage.setItem(SKEY, JSON.stringify({v:VER,s:o})); }catch(e){} },300); };
 /* 탭별 원본 저장 열쇠(대표 261212 기준정보): 탭 선언 store:'<화면 id>' = 그 탭에 있는 동안 lx(줄 추가·고침·삭제)를 그 화면의 저장(hada-v3-screen-<id>.s.lx)에서 읽고 거기에 씀. 이 화면 자기 저장에는 자기 lx(ownLx)만 남김 */
 const oSet=comp.setState.bind(comp); const kOf=(id)=>'hada-v3-screen-'+id;
 const stOf=()=>{ try{ const t=typeof comp.tabOf==='function'?comp.tabOf(comp.state.stab||0):null; return (t&&t.store)||''; }catch(e){ return ''; } };
@@ -526,7 +526,7 @@ const SI=d=>'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke=
 const I_LOCK='M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', I_BOOK='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8', I_BACK='M19 12H5M12 19l-7-7 7-7';
 const gEl=document.getElementById('gate'), out=document.getElementById('out');
 // 화면 전환
-let cur=localStorage.getItem(CKEY); if(IDS.indexOf(cur)<0) cur=IDS[0];
+let cur=IDS[0]; try{ localStorage.removeItem(CKEY); }catch(e){}   // 지난 화면 기억 뺌(대표 261214): 첫 화면은 늘 홈 › 학원 현황(아래 HOME)
 /* 마지막 화면이 'frame'(틀 자리표시)으로 저장돼 있으면 그 화면이 보던 메뉴 자리(rs,ss)를 주인 화면으로 풀어 띄움 — 못 풀면 첫 화면(261211 대표 눈검수) */
 if(cur==='frame'){ let id2=''; try{ const s=(JSON.parse(localStorage.getItem('hada-v3-screen-frame')||'{}')||{}).s||{}; id2=OWNER[s.rs+','+s.ss]||''; }catch(e){} cur=(id2&&id2!=='frame'&&IDS.indexOf(id2)>=0)?id2:(IDS.filter(x=>x!=='frame')[0]||IDS[0]); }
 const fr=id=>document.getElementById('f-'+id);
@@ -561,8 +561,8 @@ const routeOf=(hash)=>{ const s=String(hash||'').split('#').join(''), qi=s.index
   const loc2=pgq?(loc?pgq+'&'+loc:pgq):(ch&&!/(^|&)stab=/.test(loc)?(loc?loc+'&':'')+'stab=5':loc);
   const AI=altIn(rs+','+ss,id,loc2); return {id:AI.id, rs, ss, k:rs+','+ss, loc:AI.loc}; };
 window.hadaRouteOf=routeOf;   /* 개별 페이지 탭 끼움(hadaPage.embSrc, 규칙 3-2): 메뉴 주소 → 그 메뉴의 앱 · 자리 */
-// 잘못된 주소 = 첫 화면(홈 › 오늘 수업)
-const HOME=()=>{ const g=MENU.find(x=>x[0]==='홈')||MENU[0]; return routeOf('#/'+encodeURIComponent(g[0])+'/'+encodeURIComponent(g[1][0])); };
+// 잘못된 주소 · 첫 화면 = 홈 › 학원 현황(대표 261214)
+const HOME=()=>{ const g=MENU.find(x=>x[0]==='홈')||MENU[0], n=g[1].indexOf('학원 현황')>=0?'학원 현황':g[1][0]; return routeOf('#/'+encodeURIComponent(g[0])+'/'+encodeURIComponent(n)); };
 /* 숨긴 메뉴 주소 막기(261213 틀 점검): 사이드에서 안 보이는 칸은 주소(첫 주소 · 뒤로 가기 · 주소 직접 수정 · 역할 바꿈)로도 못 엶 — 판정 한 곳.
    역할 = hadaRole.hides(큰 메뉴, 칸) · 관 = 전체 관이면 {only:'all'} 칸과 설정만, 관 하나면 {only:'all'} 칸 숨김(틀 frBrShow와 같은 규칙) · {hide:1}은 사이드에서만 숨김이라 주소로는 열림 */
 const seeRoute=(R)=>{ if(!R) return false; const g=(MENU[R.rs]||[])[0], n=((MENU[R.rs]||[])[1]||[])[R.ss], f=(MFLAG[R.rs]||[])[R.ss]||0, only=!!(f&&f.only==='all');
@@ -573,7 +573,7 @@ const homeOf=()=>{ let all=false; try{ all=!!(window.hadaBranch&&hadaBranch.isAl
 const guardRoute=(R,quiet)=>{ if(!R||seeRoute(R)) return R; if(!quiet) setTimeout(()=>toast('이 메뉴는 볼 수 없습니다.'),300); return homeOf(); };   // 막히면 그 역할 · 관의 첫 화면 + 알림 한 줄(관을 바꿔 숨은 것은 알림 없이)
 const goRoute=(R)=>{ NAV=true; clearTimeout(NAVT); NAVT=setTimeout(()=>{ NAV=false; },1500); const g={goto:1, rs:R.rs, ss:R.ss, sync:{}, loc:R.loc||''}; if(READY[R.id]) post(R.id,g); else PEND[R.id]=g; show(R.id); };
 { const h0=String(location.hash||'').replace(/^#\\/?/,''), R0=h0?guardRoute(routeOf(location.hash)||HOME()):null;   /* 첫 주소도 그리기 전에 막기(261213 재무 권한): role.js를 이 글 앞에 실어 역할을 바로 앎 — 막힌 칸 화면이 잠깐 뜨지 않게 */ if(R0){ cur=R0.id; PEND[R0.id]={goto:1, rs:R0.rs, ss:R0.ss, sync:{}, loc:R0.loc||''}; NAV=true; }
-  else if(!Object.keys(OWNER).some(k=>OWNER[k]===cur&&seeRoute({rs:+k.split(',')[0], ss:+k.split(',')[1]}))){ const H=homeOf(); cur=H.id; PEND[H.id]={goto:1, rs:H.rs, ss:H.ss, sync:{}, loc:H.loc||''}; NAV=true; } }   // 주소 없이 열면 지난 화면(hada-v3-cur) — 그 화면 칸이 하나도 안 보이는 역할이면 첫 화면으로(261213)   // 주소로 열면 그 자리부터(아직 안 불러온 화면은 ready가 오면 발송됨)
+  else { const H=homeOf(); cur=H.id; PEND[H.id]={goto:1, rs:H.rs, ss:H.ss, sync:{}, loc:H.loc||''}; NAV=true; } }   // 주소 없이 열면(새 탭 포함) 늘 첫 화면(대표 261214)
 { const recheck=(quiet)=>{ const R=routeOf(location.hash); if(R&&!seeRoute(R)) goRoute(guardRoute(R,quiet)); };   // role.js는 입구 앞에 한 번 더 실려 첫 주소부터 막음(위) · branch.js는 이 글 뒤에 실림 → 다 읽힌 뒤 첫 주소 다시 판정
   document.addEventListener('DOMContentLoaded',()=>recheck()); window.addEventListener('hada-role',()=>recheck()); window.addEventListener('hada-branch',()=>setTimeout(()=>recheck(true),0)); }
 // 주소 복사(보조창 메뉴): 틀 주소가 지금 자리로 바뀐 뒤 복사
@@ -586,7 +586,7 @@ let PRE=null; function preload(){ if(PRE) return; PRE=Object.keys(OWNER).filter(
   setTimeout(()=>{ (window.requestIdleCallback||setTimeout)(step); },1200); }
 /* Ctrl K 검색 창은 틀에서 뗌(대표 261213) — 껍데기 Ctrl K 넘기기도 뺌 */
 window.addEventListener('keydown',e=>{ if(e.key!=='Escape'||e.defaultPrevented||e.isComposing||!cur) return; const t=e.target; if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]')) return; if(document.querySelector('[role=dialog][aria-modal=true]')) return; post(cur,{key:'esc'}); });   /* Esc: 초점이 껍데기(메뉴 · 경로를 누른 뒤)에 있어도 지금 화면의 Esc 겹 순서대로(규칙 5-9, 대표 작업 261213 개별 페이지가 Esc로 안 닫힘) — 껍데기 자기 겹(프로필 메뉴 등)은 preventDefault로 먼저 */   /* Ctrl K: 초점이 껍데기에 있어도 지금 화면의 검색 창(대표 261209 범위 6) */
-function show(id){ cur=id; load(id); try{localStorage.setItem(CKEY,id);}catch(e){} IDS.forEach(x=>{ fr(x).classList.toggle('on',x===id); post(x,{act:x===id}); }); const f=fr(id); try{ f.focus(); f.contentWindow.focus(); }catch(e){} }
+function show(id){ cur=id; load(id); IDS.forEach(x=>{ fr(x).classList.toggle('on',x===id); post(x,{act:x===id}); }); const f=fr(id); try{ f.focus(); f.contentWindow.focus(); }catch(e){} }
 window.addEventListener('message',e=>{ const m=e.data; if(!m||!m.hada||!m.from) return;
   if(m.logout){ logout(); return; }
   if(m.ready){ READY[m.from]=1; preload(); if(typeof hookFrame==='function') hookFrame(fr(m.from)); if(G.br!=null) post(m.from,{setCur:G.br}); if(PEND[m.from]){ post(m.from,PEND[m.from]); delete PEND[m.from]; } post(m.from,{act:m.from===cur}); return; }
@@ -618,7 +618,7 @@ function profHtml(){ const n=G.name||'사용자';
   const V={accent:'⟦값:강조⟧',profImg:'none',profInit:esc(n.slice(0,1)),profName:esc(n),profMail:esc(G.user||''),profRole:rl,profRoleBg:RB[rl].bg,profRoleInk:RB[rl].ink,profOpen:S.prof?'true':'false',profBg:S.prof?'${HV("회색-2")}':'transparent'};
   return GP.top(${PROF.btn})+(S.prof?${PROF.menu}:'');
 }
-function enterBr(v){ try{ sessionStorage.setItem(INK,'1'); }catch(e){} S.prof=false; S.view=''; G.br=v; G.lastBr=v; if(v>=0) G.lastOne=v; G.seenBr=G.seenBr||{}; G.seenBr[v]=TODAY; save(); try{ if(window.hadaBranch) hadaBranch.set(v); }catch(e){} IDS.forEach(x=>post(x,{setCur:v})); paint(); }
+function enterBr(v){ try{ sessionStorage.setItem(INK,'1'); }catch(e){} S.prof=false; S.view=''; G.br=v; G.lastBr=v; if(v>=0) G.lastOne=v; G.seenBr=G.seenBr||{}; G.seenBr[v]=TODAY; save(); try{ if(window.hadaBranch) hadaBranch.set(v); }catch(e){} IDS.forEach(x=>post(x,{setCur:v})); paint(); goRoute(homeOf()); }   // 로그인 · 관 고른 뒤 = 늘 첫 화면(홈 › 학원 현황, 대표 261214) — 지난 주소로 가지 않음
 /* 관 사진 공용 키(설정 학원정보 '학원 사진'과 같은 사진): hada-v3-branch-photo = { "<관 이름>": dataURL } (사진 없음 = 키 없음). 대문은 이 값을 먼저, 없으면 이 화면에서 올린 값(phOwn), 그것도 없으면 기본 사진 */
 const BPK='hada-v3-branch-photo', BPS='hada-v3-branch-photos';   // 옛 키 = 첫 장 한 장(설정 학원정보 · 앱 관 메뉴가 읽음) · 새 키 = 관 이름 → 사진 목록(최대 3장)
 /* 관 사진 데이터 길(어댑터, 대표 261213): 지금은 기기 저장(localStorage)만. 서버에 관 사진 칸이 생기면 이 둘(bpList · bpSave)만 서버로 바꿈 */
