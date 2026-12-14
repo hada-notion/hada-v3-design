@@ -310,6 +310,12 @@ const PROF = (() => {
   const cut = (a, b) => { const i = F.indexOf(a), j = F.indexOf(b); if (i < 0 || j < i) throw new Error("틀 프로필 표지(" + a + ")를 못 찾음 — Full.dc.html 의 prof-btn · prof-menu 표지를 지키세요"); return F.slice(i, j).replace(/^<!--[\s\S]*?-->/, "").replace(/\n/g, ""); };
   const must = (s, a, b) => { if (!a.test(s)) throw new Error("틀 프로필에서 못 찾음: " + a); return s.replace(a, b); };
   let btn = must(cut("<!-- prof-btn", "<!-- /prof-btn -->"), /onClick="\{\{toggleProf\}\}"/, 'data-g="prof"');
+  /* 입구 쪽에서만 값 이름표로 바꿔 끼움(대표 261214 — 틀 원본 Full.dc.html은 그대로): 단추 간격 · 여백 · 모서리, 머리글자 동그라미 · 글자꼴 · 흰 글자, 이름 글자꼴 · 색. 높이 44 · 동그라미 32는 그대로 */
+  const HV0 = (n) => { const c = require("./parts/values/values.json").색[n]; if (!c) throw new Error("값 파일에 없는 색 " + n); return c; };
+  btn = must(btn, /gap:8px;padding:0 6px;border:0;border-radius:8px;/, "gap:⟦값:간격-기본⟧px;padding:0 ⟦값:간격-기본⟧px;border:0;border-radius:⟦값:모서리-기본⟧px;");
+  btn = must(btn, /(<span style="width:32px;height:32px;border-radius:)[^;]*px;/, "$1⟦값:모서리-둥근⟧px;");
+  btn = must(btn, /color:#FFFFFF;(display:flex;align-items:center;justify-content:center;)font-size:13px;font-weight:700/, "color:" + HV0("회색-1") + ";$1⟦값:글자꼴-세부설명-강조⟧");
+  btn = must(btn, /<span style="font-size:13px;font-weight:500;white-space:nowrap">/, '<span style="⟦값:글자꼴-본문-강조⟧;color:' + HV0("회색-9") + ';white-space:nowrap">');
   let menu = cut("<!-- prof-menu", "<!-- /prof-menu -->");
   menu = must(menu, /onClick="\{\{closeProf\}\}"/, 'data-g="profx"');
   menu = must(menu, /<sc-if value="\{\{roleTogOn\}\}"[\s\S]*?<\/sc-if>/, "");
@@ -387,13 +393,13 @@ ${TOAST_CSS}
 .g-nar{display:none}
 @media (max-width:900px){.g-hero{display:none}.g-rlogo{display:block}.g-nar{display:block}}
 .g-top{position:absolute;top:0;right:⟦값:간격-틀⟧px;height:55px;display:flex;align-items:center;z-index:6}
-.g-aca{box-sizing:border-box;border:1px solid ${HV("회색-2.2")};border-radius:⟦값:모서리-큰⟧px;background:${HV("회색-1")};width:100%;min-height:72px;padding:⟦값:간격-칸여백⟧px ⟦값:간격-묶음⟧px;display:flex;align-items:center;gap:⟦값:간격-묶음⟧px;cursor:pointer;text-align:left;font-family:inherit;color:inherit}
+.g-aca{box-sizing:border-box;border:1px solid ${HV("회색-2.2")};border-radius:⟦값:모서리-큰⟧px;background:${HV("회색-1")};width:100%;min-height:72px;padding:⟦값:간격-칸여백⟧px ⟦값:간격-묶음⟧px;display:flex;align-items:center;gap:⟦값:간격-묶음⟧px;cursor:pointer;text-align:left;font-family:inherit;⟦값:글자꼴-본문⟧;color:inherit}
 .g-aca:hover{background:${HV("회색-1.3")}}
 .g-aca.on{border-color:${HV("브랜드")};background:${HV("회색-1.6")}}
 .g-ini{width:40px;height:40px;border-radius:⟦값:모서리-큰⟧px;display:flex;align-items:center;justify-content:center;⟦값:글자꼴-소제목⟧;flex:none}
 .g-col{width:380px;display:flex;flex-direction:column;align-items:center;gap:⟦값:간격-틀⟧px}
 .g-card{box-sizing:border-box;border:1px solid ${HV("회색-2.2")};border-radius:⟦값:모서리-큰⟧px;background:${HV("회색-1")};width:100%;padding:⟦값:간격-틀⟧px;display:flex;flex-direction:column;gap:⟦값:간격-묶음⟧px}
-.g-btn{height:48px;border:1px solid ${HV("회색-3")};border-radius:⟦값:모서리-기본⟧px;background:${HV("회색-1")};display:flex;align-items:center;justify-content:center;gap:⟦값:간격-칸여백⟧px;⟦값:글자꼴-본문-강조⟧;color:${HV("회색-9")};cursor:pointer;font-family:inherit}
+.g-btn{height:48px;padding:0 ⟦값:간격-묶음⟧px;border:1px solid ${HV("회색-3")};border-radius:⟦값:모서리-기본⟧px;background:${HV("회색-1")};display:flex;align-items:center;justify-content:center;gap:⟦값:간격-칸여백⟧px;⟦값:글자꼴-본문-강조⟧;color:${HV("회색-9")};cursor:pointer;font-family:inherit}
 .g-btn:hover{background:${HV("회색-1.3")}}
 .g-err{padding:⟦값:간격-칸여백⟧px ⟦값:간격-칸여백⟧px;border-radius:⟦값:모서리-기본⟧px;background:${HV("빨강-2")};color:${HV("빨강-7")};⟦값:글자꼴-본문-강조⟧;line-height:1.6}
 /* 관리자 전용 · 처음 설정(원장이 없는 새 서버에서만) */
@@ -405,7 +411,7 @@ ${TOAST_CSS}
 .g-sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:⟦값:모서리-둥근⟧px;background:${HV("회색-1")};box-shadow:0 1px 2px rgba(31,30,27,0.25);transition:transform .15s}
 .g-sw[aria-checked="true"]::after{transform:translateX(16px)}
 .g-fld{display:flex;flex-direction:column;gap:⟦값:간격-기본⟧px}
-.g-fld label,.g-fld>span{⟦값:글자꼴-본문-강조⟧}
+.g-fld label,.g-fld>span:not(.g-help){⟦값:글자꼴-본문-강조⟧}
 .g-in{height:40px;box-sizing:border-box;border:1px solid ${HV("회색-3")};border-radius:⟦값:모서리-기본⟧px;padding:0 ⟦값:간격-칸여백⟧px;⟦값:글자꼴-본문⟧;font-family:inherit;color:${HV("회색-9")};background:${HV("회색-1")};width:100%}
 .g-in:focus{outline:2px solid ${HV("브랜드")};outline-offset:-1px;border-color:${HV("브랜드")}}
 .g-help{⟦값:글자꼴-세부설명⟧;color:${HV("회색-6")};line-height:1.6}
@@ -417,7 +423,7 @@ ${TOAST_CSS}
 .g-br button{border:0;background:transparent;width:28px;height:30px;cursor:pointer;color:${HV("회색-6")};⟦값:글자꼴-안내글⟧;font-family:inherit}
 .g-br button:hover{color:${HV("빨강-7")}}
 .g-add{height:32px;box-sizing:border-box;padding:0 ⟦값:간격-칸여백⟧px;border:1px dashed ${HV("회색-3")};border-radius:⟦값:모서리-기본⟧px;background:${HV("회색-1")};⟦값:글자꼴-본문⟧;font-family:inherit;color:${HV("회색-6")};cursor:pointer}
-.g-pri{height:44px;border:0;border-radius:⟦값:모서리-기본⟧px;background:${HV("브랜드")};color:${HV("회색-1")};⟦값:글자꼴-본문-강조⟧;font-family:inherit;cursor:pointer}
+.g-pri{height:44px;padding:0 ⟦값:간격-묶음⟧px;border:0;border-radius:⟦값:모서리-기본⟧px;background:${HV("브랜드")};color:${HV("회색-1")};⟦값:글자꼴-본문-강조⟧;font-family:inherit;cursor:pointer}
 .g-pri:hover{background:${HV("브랜드-진함")}}
 .g-pri[disabled]{opacity:.6;cursor:default}
 .g-ok{padding:⟦값:간격-칸여백⟧px ⟦값:간격-묶음⟧px;border-radius:⟦값:모서리-기본⟧px;background:${HV("초록-2")};color:${HV("초록-6")};⟦값:글자꼴-본문-강조⟧;line-height:1.7}
