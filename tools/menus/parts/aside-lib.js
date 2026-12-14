@@ -4,7 +4,7 @@
   //   마크업(보조창 구역)은 ▼표:보조창 구역이 따로 가짐 — 이 블록은 JS 몫.
   /* 발송 판정(4-05 쪼갬, 261214): 받는 사람 · 경고 줄 · 막음 · 이미 발송 · 막힌 이유 — 확인창 모듈이 쓰는 판정. 단추 꼴(asSendBtn)은 보조창 몫 */
   sendJudge(s) {
-    const T = this.today(), tail = (t) => { const d = String(t || '').replace(/\D/g, ''); return d ? '···' + d.slice(-4) : ''; }, LIM = s.max || 50, to0 = s.to || [], to = to0.slice(0, LIM), over = to0.length - to.length, srcOf = (x) => String(x.source || s.source || ''),
+    const T = this.today(), tail = (t) => { const d = String(t || '').replace(/\D/g, ''); return d ? '···' + d.slice(-4) : ''; }, LIM = s.max || 50, to0 = s.to || [], to = to0, over = 0, many = to0.length > LIM,   /* 6-05: 100건 넘어도 확인 창은 처음 한 번 — 전체를 100건씩 나눠 차례로 보냄(asRun이 한 건씩 차례로 돎) */ srcOf = (x) => String(x.source || s.source || ''),
       nTel = to.filter((x) => !x.tel).length, one = to0.length === 1;
     const logs = this.sendLogRead().filter((x) => x.kind === s.kind && (x.state === '발송 완료' || x.state === '발송됨')), before = to.filter((x) => logs.some((l) => l.source === srcOf(x) && l.to === x.name)), last = logs.filter((l) => l.source === String(s.source || '')).pop();
     const off = s.off || (s.enabled === false ? '알림톡 설정이 꺼져 있음 — 설정 › 알림톡에서 켠 뒤 발송할 수 있습니다' : !to0.length ? '받는 사람이 없습니다' : (one || nTel === to.length) && nTel ? '연락처가 없는 학생 ' + nTel + '명' : !to.some((x) => (x.body != null && x.body !== '') || (s.body != null && s.body !== '')) ? '보낼 내용이 아직 비어 있습니다' : '');
@@ -13,20 +13,20 @@
     const hasBody = (x) => (x.body != null && x.body !== '') || (s.body != null && s.body !== ''), warnOf = (x) => [!x.tel ? '연락처 없음' : '', !hasBody(x) ? '한마디 없음' : '', before.indexOf(x) >= 0 ? '이미 보낸 적 있음' : '', x.warn || ''].filter(Boolean);
     const WL = []; to.forEach((x) => { if (x.block) WL.push({ who: x.name, why: '막음 — ' + x.block }); else { const w = warnOf(x); if (w.length) WL.push({ who: x.name, why: w.join(' · ') }); } });
     const SEND = to.filter((x) => !x.block), CLEAN = SEND.filter((x) => !warnOf(x).length), ALT = WL.length && CLEAN.length && CLEAN.length < SEND.length ? { t: '경고 줄 빼고 보내기 (' + CLEAN.length + '건)', items: CLEAN.map((x) => ({ key: srcOf(x) + '|' + x.name, name: x.name, x })) } : null;
-    return { T, tail, LIM, to0, to, over, srcOf, nTel, one, logs, before, last, off, test, dd, hasBody, warnOf, WL, SEND, CLEAN, ALT };
+    return { T, tail, LIM, to0, to, over, many, srcOf, nTel, one, logs, before, last, off, test, dd, hasBody, warnOf, WL, SEND, CLEAN, ALT };
   }
   /* 메시지 보내기(6-05, 261214): 학부모 메시지는 담당자가 [보내기]를 눌러야만 나간다. 예외 둘(확인 없이 바로) = 키오스크 등하원 알림 · 상담 신청 접수 안내 — 설정 › 알림 화면 문구(notif-extra.cjs) 그대로. 이 길(asSendBtn → asRun)은 늘 눌러야 하고 예외 둘은 이 길을 지나지 않는다 */
   sendAutoKinds() { return ['등하원 알림', '상담 신청 접수 안내']; }
   sendAutoOk(kind) { return this.sendAutoKinds().indexOf(kind) >= 0; }
   sendOffLine() { return '설정 › 알림에서 켜면 보낼 수 있습니다 →'; }   /* 스위치 꺼짐 한 줄(단추는 숨김) */
   asSendBtn(s) {
-    const { T, tail, LIM, to0, to, over, srcOf, nTel, before, last, off, test, dd, WL, SEND, ALT } = this.sendJudge(s);
+    const { T, tail, LIM, to0, to, over, many, srcOf, nTel, before, last, off, test, dd, WL, SEND, ALT } = this.sendJudge(s);
     /* 6-05: 알림 구분 스위치가 꺼져 있으면 단추를 숨기고 한 줄만(흐리게 두지 않음). 보낼 사람 · 연락처 같은 그때그때 이유는 지금처럼 흐림 + 이유 */
     const hide = s.enabled === false && !s.off;
     return { id: 'send', kind: '학부모 발송', hide, hideMsg: hide ? this.sendOffLine() : '', t: s.label || (last || (before.length === to.length && before.length) ? '다시 보내기' : '알림톡 보내기'), tone: 'primary', off, msg: last ? '마지막 보낸 때 ' + dd(last.at) : '',
       confirm: { kind: '학부모 발송', sendKind: s.kind, title: s.kind + ' 게시', whoT: '받는 사람 ' + to0.length + '명' + (nTel && to.length > 1 ? ' · 연락처 없음 ' + nTel + '명(실패로 표시)' : ''), who: to0.map((x) => x.name + (x.tel ? ' (' + tail(x.tel) + ')' : '')),
         bodyT: to.length > 1 ? '보낼 내용 (첫 건 미리보기 · 학부모에게 보이는 그대로)' : '보낼 내용 (학부모에게 보이는 그대로)', body: s.body != null && s.body !== '' ? s.body : ((to[0] || {}).body || ''), okT: SEND.length > 1 ? SEND.length + '건 보내기' : '보내기', test,
-        warn: over > 0 ? '한 번에 ' + LIM + '건까지 보냅니다. 나머지 ' + over + '건은 이 단추를 한 번 더 눌러 확인한 뒤 보내세요.' : '',
+        warn: many ? '총 ' + to0.length + '건입니다 — ' + LIM + '건씩 나눠 차례로 보냅니다(확인은 이번 한 번만).' : '',
         warnList: WL, okAlt: ALT,
         items: SEND.map((x) => ({ key: srcOf(x) + '|' + x.name, name: x.name, x })).concat(s.skipRows ? to.filter((x) => x.block).map((x) => ({ key: srcOf(x) + '|' + x.name, name: x.name, x, skipWhy: x.block })) : []),   /* skipRows(흐름 12): 막은 건도 결과 줄에 '건너뜀 · 사유'로 보임(기본은 줄에 안 넣음) */
         each: (it, ctx) => (it.skipWhy ? { skip: true, why: it.skipWhy } : s.sendOne ? s.sendOne(it.x, ctx) : it.x.tel ? { ok: true, res: test ? '시험 · 발송하지 않음' : '' } : { ok: false, why: '연락처 없음' }),   /* 시험 모드(기본): 실제로 안 보냄 — 연락처 없으면 그 건만 실패. 실제 연결은 sendOne(받는 사람) => { ok, why } 로 */
