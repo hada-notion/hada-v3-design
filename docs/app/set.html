@@ -1063,7 +1063,7 @@ class Component extends DCLogic {
   }
 }
 ; return Component; })();
-comp = new C({}); if (comp.componentDidMount) setTimeout(()=>comp.componentDidMount(),0); draw();
+comp = new C({}); if (comp.componentDidMount) setTimeout(()=>comp.componentDidMount(),0);
 </script><script>/* 역할 한 곳(대표 261211 총괄 지시 "역할 한 값 + 그 값에서 파생") — build-app이 화면마다 · 입구에 같이 넣음(motion.js와 같은 길).
  * 모든 화면 · 입구는 역할을 이 길로만 읽는다: window.hadaRole.role() / scope() / perm(큰 메뉴, 칸) / hides(큰 메뉴, 칸).
  * 저장은 하나: 'hada-v3-role' = 원장 | 실장 | 강사 | 조교 (없거나 모르는 값이면 원장). 임시 — 서버 연결 때는 아래 me() 한 곳만 서버 권한(parent.hadaMe.role)으로 읽음.
