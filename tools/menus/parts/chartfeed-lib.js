@@ -118,10 +118,10 @@
     if (kind === 'hbar') { const mH = G.yR ? 100 : Math.max(1e-9, ...tot); out.chH = xs.map((k, i) => ({ t: xLab(k), v: fmtN(tot[i]) + yU, p: share(tot[i]), op: opOf(k, i), tip: tipOf(k, null, tot[i]), pick: pk(k, null), segs: (ser ? ss.map((q, j) => ({ w: (cv[i][j] / mH * 100).toFixed(3), c: sCol(q, ssAll.indexOf(q)), x: cv[i][j] })) : [{ w: (tot[i] / mH * 100).toFixed(3), c: xCol(k, i), x: tot[i] }]).filter((o) => o.x > 0) })); }
     if (kind === 'hbar') {   /* 261213 검수 '강사별 수업' 4번째 줄 잘림: 카드에 들어가는 줄 수(cap)를 그린 뒤 재서, 넘치면 그만큼만 + '더 보기' · 펼치면 모두(스크롤) + '접기' */
       const HX = (S.chHx || {})[cid] || {}, nH = out.chH.length, setHX = (o) => { const A = this.state.chHx || {}; this.setState({ chHx: Object.assign({}, A, { [cid]: Object.assign({}, A[cid] || {}, o) }) }); };
-      out.chHid = cid; out.chHMore = false; out.chHMoreT = ''; out.chHMoreAct = (e) => { if (e && e.stopPropagation) e.stopPropagation(); setHX({ all: !HX.all }); };
+      out.chHid = cid; out.chHMore = false; out.chHMoreT = ''; out.chHMoreN = 0; out.chHMoreAct = (e) => { if (e && e.stopPropagation) e.stopPropagation(); setHX({ all: !HX.all }); };
       if (HX.all) { if (HX.cap && nH > HX.cap) Object.assign(out, { chHMore: true, chHMoreT: '접기' }); }
       else {
-        if (HX.cap && nH > HX.cap) { out.chH = out.chH.slice(0, HX.cap); Object.assign(out, { chHMore: true, chHMoreT: '+' + (nH - HX.cap) + ' 더 보기' }); }
+        if (HX.cap && nH > HX.cap) { out.chH = out.chH.slice(0, HX.cap); Object.assign(out, { chHMore: true, chHMoreN: nH - HX.cap, chHMoreT: '+' + (nH - HX.cap) + ' 더 보기' }); }
         if (ctx && ctx.live !== false && typeof requestAnimationFrame !== 'undefined' && typeof document !== 'undefined') requestAnimationFrame(() => { try {
           const el = document.querySelector('[data-chh="' + cid + '"]'), r = el && el.querySelector('.chh'); if (!r || !el.clientHeight) return;
           const cap = Math.max(1, Math.floor((el.clientHeight - 16 + 10) / (r.offsetHeight + 10))), c0 = ((this.state.chHx || {})[cid] || {}).cap;
