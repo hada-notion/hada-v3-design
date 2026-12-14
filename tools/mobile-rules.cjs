@@ -99,7 +99,7 @@ if (require.main === module) {
       ["구조분해 ({draft,k0})=>", "mobile.js", (t) => t.replace(/\}\)\(\);\s*$/, "  const zz = ({ draft, k0 }) => k0;\n})();"), /줄 칸 직접 읽기/],
       ["구조분해 const { k0 } =", "mobile.js", (t) => t.replace(/\}\)\(\);\s*$/, "  const zz = (r) => { const { k0 } = r; return k0; };\n})();"), /줄 칸 직접 읽기/],
       // 4차 재검사: 체크 부품 밖 엔진 팔레트 값
-      ["팔레트 값 사본(--m-sub)", "mobile.css", (t) => t.replace(/--m-sub:var\(--ck-sub\)/, "--m-sub:⟦값:회색-6⟧"), /공용 값 사본/],
+      ["팔레트 값 사본(--m-sub)", "mobile.css", (t) => t.replace(/--m-sub:var\(--ck-sub\)/, "--m-sub:#6B6962"), /공용 값 사본/],
       ["팔레트 값 사본(오류 빨강)", "mobile.css", (t) => t.replace(/\}\s*$/, ".m-nb2{background:#9b2c20}\n}"), /공용 값 사본/],
       ["팔레트 값 사본(덮개 rgba 0.32)", "mobile.css", (t) => t.replace(/\}\s*$/, ".m-sc2{background:rgba(31, 30, 27, 0.32)}\n}"), /공용 값 사본/],
       ["부품 문서 색 사본(알림톡 노랑 C-P23)", "mobile.css", (t) => t.replace(/\}\s*$/, ".m-kkc>div:first-child{background:#FFE94A}\n}"), /공용 값 사본/],
