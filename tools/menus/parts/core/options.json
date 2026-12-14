@@ -102,11 +102,6 @@
     "file": "menus/ops/sched-block.js"
    }
   ],
-  "todo": [
-   {
-    "file": "menus/ops/todo-block.js"
-   }
-  ],
   "homecal": [
    {
     "file": "menus/ops/sched-block.js",

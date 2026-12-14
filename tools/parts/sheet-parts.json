@@ -27,7 +27,7 @@
  "C-P20": ["core/06-js.txt"],
  "C-P41": ["*엔진"],
  "C-P17": ["*엔진"],
- "C-P18": ["menus/lesson/att-block.js"],
+ "C-P18": ["menus/lesson/att-extra.js"],
  "C-P19": ["parts/field-lib.js", "=날짜 입력창 <hada-range> · 월 <hada-month>(build-app.cjs가 앱에 넣음)"],
  "C-P21": ["*전부"],
  "C-P22": ["=대상 고르기는 앱에 아직 없음 — 받는 쪽 aside-lib.js asSendBtn"],
