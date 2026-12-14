@@ -3,10 +3,11 @@
   //   선언: 명세 칸에 prop: '이름표' 또는 '이름표(옵션, 옵션)' 한 줄. 예 { name: '수업일', key, get, prop: '날짜' } · { name: '수강료', prop: '금액' } · { name: '점수', prop: '숫자(점, 합계 없음)' }
   //   propDecl(c)가 decCols(칸 정리 한 곳, COLS가 부름)에서 이름표를 옛 칸 꼴(type · badge · ref · multi · numUnit · sum)로 펴 줌 → 엔진의 나머지는 그대로 읽고 화면 모양은 같음.
   //   prop이 없는 옛 칸은 propOf가 옛 꼴에서 이름표를 읽음. 열 이름 추측(정규식)은 PROP_RX 한 곳에만 — 선언이 다 들어가면 여기서 지움(대표 261214 ②).
-  //   이 표의 12종 = 새 부품 없이 되는 것. 사람 · 전화 · 사진/파일은 고르기 · 누름 부품(기획 9장 (c))이 생긴 뒤 넣음(propOf는 지금도 이름은 돌려줌).
+  //   앞 12종 = 새 부품 없이 되는 것. 사람 · 전화 · 사진 · 파일(기획 1-11 · 1-13 · 1-14)은 뒤쪽 ○새 종류 구역에 값 · 모양 규칙(화면 없이 도는 것)과 마크업 조각 값(tools/parts/tpl/phone-cell · file-cell)이 있음.
   PROPS() { return this._propT || (this._propT = {
     '글': { t: 'text' }, '숫자': { t: 'num' }, '금액': { t: 'num', unit: '원' }, '날짜': { t: 'date' }, '기간': { t: 'range' }, '시간': { t: 'time' },
-    '선택': { t: 'sel' }, '여러 선택': { t: 'msel' }, '상태': { t: 'sel', badge: true }, '체크': { t: 'toggle' }, '연결': { t: 'sel', ref: true }, '계산': { t: 'num', ro: true } }); }
+    '선택': { t: 'sel' }, '여러 선택': { t: 'msel' }, '상태': { t: 'sel', badge: true }, '체크': { t: 'toggle' }, '연결': { t: 'sel', ref: true }, '계산': { t: 'num', ro: true },
+    '사람': { t: 'sel', person: true }, '전화': { t: 'text', phone: true }, '사진': { t: 'img' }, '파일': { t: 'text', file: true } }); }
   /* 필터 연산 = 안쪽 꼴마다(지금 화면과 같은 넷 — 여러 선택 · 시간 · 체크 연산은 기획 문서 규칙, 필터 창 부품 확인 뒤 여기에 더함) */
   PROP_OPS() { return { text: ['포함', '이다', '아님', '비어 있음'], num: ['같음', '이상', '이하', '사이'], date: ['이후', '이전', '기간'], sel: ['이다', '아님'] }; }
   /* 열 이름 추측 — 옮기는 동안만. 요일 · 달 · 학년은 선택(옵션 칩)으로 옮김(대표 261214 ⑥). staff = 사람(직원) 칸 · ref = 기준정보 글 칸(칩 아님) · cls = 클래스 점 · end = 캘린더 끝 날 · kind = 캘린더 종류 칸 */
@@ -20,14 +21,20 @@
     if (!D) throw new Error('속성 ' + (c.name || '') + ': 모르는 이름표 ' + P.k + ' (' + Object.keys(this.PROPS()).join(' · ') + ')');
     c._propDecl = P.k; if (!c.type) c.type = D.t; if (D.badge && c.badge == null) c.badge = true; if (D.ref && c.ref == null) c.ref = true; if (D.ro && c.ro == null) c.ro = true;
     const unit = P.o.find((x) => !/^합계/.test(x)) ; if (D.t === 'num' && c.numUnit == null && (D.unit || unit)) c.numUnit = D.unit || unit;
-    if (P.o.includes('합계 없음') && c.sum == null) c.sum = false; return this.propFix(c); }
+    if (P.o.includes('합계 없음') && c.sum == null) c.sum = false; if (D.file && c.file == null) c.file = true; if (D.person || D.phone || D.file || P.k === '사진') this.propDeclNew(c, P, D); return this.propFix(c); }
+  /* 새 종류 4개(사람 · 전화 · 사진 · 파일)의 옵션 → 칸 꼴. 이미 적힌 값은 덮지 않음 */
+  propDeclNew(c, P, D) { const O = P.o, has = (x) => O.includes(x);
+    if (D.person) { const k = O.find((x) => x === '직원' || x === '학생') || '직원'; if (c.link == null) c.link = k; if (k === '직원' && c.staff == null) c.staff = true; if (has('자동') && c.ro == null) c.ro = true; if (has('여럿') && c.many == null) c.many = true; }
+    if (D.phone) { if (has('가림') && c.mask == null) c.mask = true; if (c.ph == null) c.ph = '예: 010-0000-0000'; }
+    if (P.k === '사진') { if (has('네모') && c.square == null) c.square = true; if (c.accept == null) c.accept = 'image/*'; }
+    if (D.file) { const ex = O.filter((x) => !['여럿', '자동'].includes(x)); if (c.accept == null && ex.length) c.accept = ex.map((x) => x.toLowerCase()); if (has('여럿') && c.many == null) c.many = true; } }
   /* 이 칸의 이름표(선언이 없으면 옛 꼴에서) */
   propOf(c) { if (!c) return '글'; if (c._propDecl) return c._propDecl; if (c.prop) return this.propParse(c.prop).k;
     const t = c.type, R = this.PROP_RX(), n = c.name || '';
-    if (c.calc || c.roll || c.via) return '계산'; if (t === 'toggle') return '체크'; if (t === 'msel' || c.multi) return '여러 선택'; if (t === 'range') return '기간'; if (t === 'time') return '시간'; if (t === 'date') return '날짜'; if (t === 'img') return '사진';
+    if (c.calc || c.roll || c.via) return '계산'; if (t === 'toggle') return '체크'; if (t === 'msel' || c.multi) return '여러 선택'; if (t === 'range') return '기간'; if (t === 'time') return '시간'; if (t === 'date') return '날짜'; if (t === 'img') return '사진'; if (c.file) return '파일';
     if (t === 'num') return c.numUnit === '원' || c.fmt === 'won' ? '금액' : '숫자';
-    if (t === 'sel') { if (c.badge) return '상태'; if (c.staff || c.person || R.staff.test(n)) return '사람'; if (c.ref || R.ref.test(n)) return '연결'; return '선택'; }
-    if (String(c.key || '').indexOf('gp:') === 0) return '전화'; return '글'; }
+    if (t === 'sel') { if (c.badge) return '상태'; if (c.staff || c.person || c.link === '학생' || R.staff.test(n)) return '사람'; if (c.ref || R.ref.test(n)) return '연결'; return '선택'; }
+    if (c.phone || String(c.key || '').indexOf('gp:') === 0) return '전화'; return '글'; }
   /* 정렬 · 거르기 · 합계가 읽는 숫자(글에 붙은 쉼표 · 단위는 뺌) */
   propNum(t) { return Number(String(t == null ? '' : t).replace(/[^0-9.-]/g, '')); }
   /* 합계 줄에 더하는 칸 = 숫자 꼴이고 합계 없음이 아닌 칸 */
@@ -74,4 +81,27 @@
   propNameTail(r) { const P = this.SPEC(), k = P.tnLink || this.propLinkKind({ name: P.tn || '' }); if (!r || !r.name || (k !== '학생' && k !== '학교')) return {}; const L = this.propLink(k, r.name, r); return L && L.tail ? { nMetaOn: true, nMeta: L.tail, nName: L.name } : {}; }
   /* 확인창 대상 이름(대표 261214 ④): 대상 종류(whoK, 없으면 whoT 낱말)가 학생 · 학교 · 학부모면 이름 뒤 꼬리까지 글로(확인창은 글 한 줄) — 표 · 보조창과 같은 propLink */
   propWhoList(k, L) { const K = String(k || ''); if (!['학생', '학교', '학부모'].includes(K)) return L; return L.map((n) => { const x = this.propLink(K, n); return x ? x.name + (x.tail ? ' ' + x.tail : '') : n; }); }
+  // ── ○새 종류: 사람 (기획 1-11) — 화면 없이 도는 값 · 모양 규칙. 서버 값 꼴은 그대로(이름 글 또는 쉼표로 이은 이름들, 열쇠 저장은 서버가 열쇠를 줄 때 부르는 쪽 몫) ──
+  /* 사람 칸의 대상 종류 = 직원 | 학생 (선언 사람(학생) · 옛 꼴은 학생 칸 이름) */
+  propPersonKind(c) { const k = c && (c.link || (c.prop && this.propParse(c.prop).o.find((x) => x === '직원' || x === '학생'))); return k === '학생' ? '학생' : (k === '직원' || (c && c.staff) ? '직원' : (this.stuColQ && c && this.stuColQ(c.name || '') ? '학생' : '직원')); }
+  /* 값 → 사람 이름들(여럿 = 쉼표 · 가운뎃점 · 줄 나눔) */
+  propPersonList(v, many) { const t = String(v == null ? '' : v).trim(); if (!t) return []; return (many ? t.split(/[,·\n]/) : [t]).map((x) => x.trim()).filter(Boolean); }
+  /* 그만둔 사람인가 — o.gone = (이름) => 참/거짓 또는 이름 목록. 꼬리 글 = 직원 퇴사 · 학생 퇴원 */
+  propPersonGone(k, n, o) { const g = o && o.gone; return !!(g && (typeof g === 'function' ? g(n) : Array.isArray(g) && g.includes(n))); }
+  /* 칸 하나 → { items: [{ name, pre('av'|null), tail, gone, goneT }], more(+n 수), moreT } — 여럿이면 셋까지 아바타를 겹쳐 보이고 나머지는 +n(기획 3장).
+     직원 = 아바타 + 이름 · 학생 = 이름 + 학교 · 학년(짧게 = 이름만 · 폰 카드는 아바타 + 이름, 꼬리 숨김) */
+  propPersonShow(c, v, r, o) { const k = this.propPersonKind(c), L = this.propPersonList(v, !!(c && c.many)), short = !!(o && o.short), N = 3;
+    const items = L.slice(0, N).map((n) => { const p = this.propLink(k, n, r, short) || { pre: null, name: n, tail: '' }, gone = this.propPersonGone(k, n, o), gt = gone ? (k === '학생' ? '퇴원' : '퇴사') : '';
+      return { name: p.name, pre: k === '직원' ? p.pre : null, tail: gone ? gt : (p.tail || ''), gone, goneT: gt, ink: gone ? '⟦값:회색-6|글자⟧' : '' }; });
+    return { k, items, more: Math.max(0, L.length - N), moreT: L.length > N ? '+' + (L.length - N) : '', many: L.length > 1, empty: !L.length }; }
+  /* 사람 필터(기획 2장): 이 사람 · 아님 · 나 · 비어 있음. rule = [칸, 연산, 값] · me = 로그인한 사람 이름 */
+  propPersonOps() { return ['이다', '아님', '나', '비어 있음']; }
+  propPersonHit(op, v, want, me, many) { const L = this.propPersonList(v, many), w = op === '나' ? me : want; if (op === '비어 있음') return !L.length; if (op === '이다') return L.includes(w); if (op === '아님' || op === '나 아님') return !L.includes(w); if (op === '나') return !!me && L.includes(me); return true; }
+  /* 정렬 값 = 이름 가나다(여럿은 첫 사람), 빈 값은 맨 뒤 */
+  propPersonSort(v, many) { const L = this.propPersonList(v, many); return L.length ? L[0] : null; }
+  propPersonCmp(a, b) { const x = this.propPersonSort(a, true), y = this.propPersonSort(b, true); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return x.localeCompare(y, 'ko'); }
+  /* 보기 켜짐: 사람(직원) + 날짜 = 캘린더 겹침 후보 */
+  propPersonCalWho(cols) { const L = cols || []; return L.some((c) => c && this.propOf(c) === '사람' && this.propPersonKind(c) === '직원') && L.some((c) => c && (this.propOf(c) === '날짜' || this.propOf(c) === '기간')); }
+  /* 좁은 화면 숨김 순위(1이 끝까지 남음): 사람 2 · 학생 칸 1 */
+  propPersonRank(c) { return this.propPersonKind(c) === '학생' ? 1 : 2; }
   // ●속성
