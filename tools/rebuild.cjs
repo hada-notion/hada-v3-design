@@ -2,8 +2,10 @@
 // node tools/rebuild.cjs --check    — 아무것도 쓰지 않고 같은지만 검사(어긋나면 종료 1) — 작업 트리 대조(rebuild 뒤 통과)
 // node tools/rebuild.cjs --check --deploy — 배포용: 부품 시트 산출물을 git 인덱스(커밋된 것)와 대조(작업 트리에 만든 것이 아니라 올라가는 것)
 // node tools/rebuild.cjs --where <매니페스트 id>   — 그 화면이 어느 부품에서 몇 줄씩 왔는지(출처 표). id 없이 부르면 id 목록
+// node tools/rebuild.cjs --sync-src — 원본 사본 구역만 맞춤(원본을 고치는 유일한 길): 틀 머리 강조 변수(Full) · 주별 캘린더 부품 · 옵션 처음 값(OPTD) · 엔진 조각 안 부품 구역(▼부품). 맞춘 뒤 원본 변경을 커밋(대표 261214 ⑦)
+//   rebuild(인자 없음)는 생성물(docs/app · project/*.dc.html · docs/parts)에만 쓰고 원본은 안 고침 — 원본 사본이 다르면 끝 검사에서 ✗ + 위 명령을 알림(원본 안에 rebuild가 몰래 쓴 줄이 커밋에 섞이던 것, 7차-e · g).
 // 순서(틀리면 화면이 비거나 검사가 깨짐 — 그래서 이 파일이 한 곳):
-//   ① 주별 캘린더 부품 생성 ② 엔진 조각 안 부품 구역(▼부품:…) 갱신 — 원본 파일 내용을 그대로 복사 ③ assemble --write(조각 + 블록 + 틀 Full → Screens)
+//   (① 주별 캘린더 부품 생성 · ② 엔진 조각 안 부품 구역(▼부품:…) 갱신은 --sync-src 몫 — rebuild는 안 함) ③ assemble --write(조각 + 블록 + 틀 Full → Screens)
 //   ④ 표준 화면 다시 추가(parts-check --std --write) ⑤ 설정 · 매뉴얼 · 대시 생성기 ⑥ 표 구역 복사(table-sync) ⑦ 틀 구역 복사(frame-sync) ⑧ 앱 추가(build-app) ⑨ 보기 산출물(ignored-out → docs/range · editor · parts, 추적 안 함 — merge-in도 병합 뒤 메인 폴더에서 같은 것을 부름)
 //   끝에 같음 검사(assemble · tpl-sync · form-sync · frame-sync · table-sync · 부품 생성기 gen-p* ↔ project/C-P* · 출처 검사)를 한 번 더 돌림.
 //   부품 생성기(gen-p*)는 rebuild(인자 없음)가 gen-p-check --all로 돌려 project/C-P*를 채움(높이는 있던 값 유지 · 원본만 커밋하는 가지용, 261213) — 검사 설명은 tools/parts/gen-p-check.cjs 머리
@@ -39,13 +41,17 @@ function coreParts(dry) {   /* dry = 쓰지 않고 다른 곳만 셈(--check, �
       const keep = SC.holes(t.slice(h.end, a)), body2 = body.replace(SC.HOLE, (all, n, b) => n in keep ? all.slice(0, all.length - b.length) + keep[n] : all);   /* ○자리 ~ ●자리 안은 조각에 있던 글을 그대로 둠(대표 261213 view-pop-slot) */
       const next = t.slice(0, h.end) + "\n" + body2 + "\n" + t.slice(a); if (next !== t) { t = next; n++; } }
     if (t !== s && !dry) fs.writeFileSync(F, t); }
-  if (dry) { console.log((n ? "✗ " : "✓ ") + "엔진 조각 부품 구역 " + (n ? n + "곳이 원본과 다름(▼부품 원본 파일을 고친 뒤 rebuild를 안 돌림)" : "원본과 같음")); if (n) bad++; return; }
+  if (dry) { console.log((n ? "✗ " : "✓ ") + "엔진 조각 부품 구역 " + (n ? n + "곳이 원본과 다름(▼부품 원본 파일을 고친 뒤 사본을 안 맞춤 → node tools/rebuild.cjs --sync-src)" : "원본과 같음")); if (n) bad++; return; }
   console.log("✓ 엔진 조각 부품 구역 " + (n ? n + "곳 갱신" : "이미 같음")); }
-if (!CHECK) {
-  run("틀 머리 강조 변수(값 층 · values.json 강조)", "parts/values/skin-css.cjs");   /* 대표 261213 섞은 안 — 틀 구역 복사보다 먼저 */
+if (argv.includes("--sync-src")) {   /* 원본 사본 구역만 맞춤 — 생성물은 안 만듦(그건 rebuild) */
+  run("틀 머리 강조 변수(값 층 · values.json 강조)", "parts/values/skin-css.cjs");
   run("주별 캘린더 부품", "parts/gen-cal-week-em.cjs");
   run("옵션 처음 값 생성(설정 opt-spec → 공용 OPTD)", "menus/settings/gen-optd.cjs");
   coreParts();
+  console.log("원본 사본 구역을 맞췄습니다 — git diff로 확인하고 원본 변경을 커밋하세요(그다음 node tools/rebuild.cjs).");
+  process.exit(bad ? 1 : 0);
+}
+if (!CHECK) {
   run("엔진 조립 (조각 + 블록 + 틀 Full → Screens)", "menus/assemble.cjs", ["--write"]);
   run("표준 화면 다시 추가", "parts-check.cjs", ["--std", "--write"]);
   run("설정 생성", "gen-settings.cjs"); run("매뉴얼 생성", "menus/man/gen-manual.cjs"); run("대시 생성", "gen-dash.cjs");
@@ -55,7 +61,7 @@ if (!CHECK) {
   run("부품 넘겨 보기", "ignored-out.cjs", ["--viewer-only"]);   /* docs/parts/ — 부품 넘겨 보기 페이지(작업 가지는 add 안 함, 배포가 병합·rebuild 뒤 추적 — --check --deploy가 커밋본과 대조), 5192 /parts/ (261213). range · editor는 build-app이 --no-viewer로 */
 }
 console.log(CHECK ? "— 같음 검사 —" : "— 마무리 검사 —");
-if (CHECK) coreParts(true);
+coreParts(true);   /* 원본 사본이 다르면 ✗(rebuild는 원본을 안 고침 — node tools/rebuild.cjs --sync-src) */
 run("틀 머리 강조 변수 같음", "parts/values/skin-css.cjs", ["--check"], true);
 run("장 본문에 세션 번호 꼴 없음", "parts/session-no-check.cjs", [], true);   /* 공개 장에 내부 번호 새는 것(2-1-65) */
 if (CHECK) run(DEPLOY ? "부품표 생성물 = 커밋본(배포)" : "부품표 생성물 = 지금 원본 결과", "parts/build-viewer.cjs", DEPLOY ? ["--dry", "--deploy"] : ["--dry"], true);   /* docs/parts 빠짐 · 낡음 — 기본은 작업 트리, --deploy는 커밋본(2-1-65) */
