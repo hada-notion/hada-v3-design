@@ -216,6 +216,7 @@
   stuAddOnlyInq(S) { const tb = () => { try { return this.tabOf((this.state && this.state.stab) || 0); } catch (e) { return null; } };
     Object.defineProperty(S, 'readOnly', { enumerable: true, configurable: true, get: () => { const t = tb(); return t && t.label && t.label !== '문의학생' ? { why: '학생 추가는 문의학생 탭에서 합니다', only: 'add', go: { menu: ['학생', '신규문의'], label: '문의학생 탭으로' } } : undefined; } });
     return S; }
+  stuSchMis(r) { if (String(r.k0 || '').indexOf('srv:') === 0) return !!r.schMis; const c = String(r.grade || '').slice(0, 1), lv = this.schLv(r.school); return !!(lv && '초중고'.indexOf(c) >= 0 && c !== lv); }   /* 학교급 어긋남(서버 판 83 school_mismatch 같은 뜻): 서버 모드는 학생목록 열 '학교급어긋남'(r.schMis), 체험은 학년 글자(초 · 중 · 고)와 학교구분이 다를 때 */
   stuInqClosed() { return this.stuByStatus(['신규문의']).filter((r) => r.cl && r.cl.on); }   /* 문의 종료한 줄(서버 students.inquiry_closed_on 있음, r.cl = { on, why }) — 문의학생이 아니라 등록보류 표에서 봄 */
   stuInqRows() { return this.stuByStatus(['신규문의']).filter((r) => !(r.cl && r.cl.on)).map((r, i) => ({ r, i })).sort((a, b) => String(b.r.iq || '').localeCompare(String(a.r.iq || '')) || a.i - b.i).map((x) => x.r); }   /* 문의학생 표 처음 정렬 = 문의일 최신 위(대표 261214 — 연락 차례 개념 없앰) */
   stuByStatus(L) { const o = (r) => L.indexOf(r.status); return this.SPEC1().rows().filter((r) => o(r) >= 0).sort((a, b) => o(a) - o(b)); }   /* 지정한 상태들의 학생(상태 순서대로) — 탭 하나에 여러 상태를 담을 때 */
