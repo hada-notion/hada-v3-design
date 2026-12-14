@@ -74,12 +74,12 @@
       students: (c) => { const END = c.ENR().end;
         return live(c.stuData()).map((r) => ({ id: c.rowKey(r), name: r.name, school: r.school || '', grade: r.grade || '', status: r.status, statusC: statusC(c, r.status), enrolls: (r.enr || []).map((e) => ({ cls: e[0], end: e[2] || '' })), active: (r.enr || []).filter((e) => c.stuEnrSt(e) !== END).map((e) => e[0]), reg: r.reg || '', month: r.att || '' })); },
       /* 학생 한 명 속성 — 연락처 3칸(서버 칸 이름)은 따로 */
-      stuInfo: (c, id) => { const r = live(c.stuData()).find((x) => c.rowKey(x) === id); if (!r) return null; const tx = (a) => c.attrText(r, a) || '';
-        return { attrs: (c.AT ? c.AT() : []).filter((a) => !/연락처|우선 연락/.test(a)).map((a) => ({ name: a, text: tx(a) })), rel: tx('우선 연락 대상'), parent: tx('보호자 연락처'), self: tx('학생 연락처') }; },
+      stuInfo: (c, id) => { const r = live(c.stuData()).find((x) => c.rowKey(x) === id); if (!r) return null; const tx = (a) => c.attrText(r, a) || '', sh = (a, v, r0) => { try { const col = (c.COLS ? c.COLS() : []).find((x) => x.name === a), k = c.propLinkKind ? c.propLinkKind(col || { name: a }) : ''; return k ? c.propShort(k, v, r0) : v; } catch (e) { return v; } };   /* 폰 = 속성 모듈 짧은 꼴(propShort) */
+        return { attrs: (c.AT ? c.AT() : []).filter((a) => !/연락처|우선 연락/.test(a)).map((a) => ({ name: a, text: sh(a, tx(a), r) })), rel: tx('우선 연락 대상'), parent: tx('보호자 연락처'), self: tx('학생 연락처') }; },
       /* 수업 기록(수업 표 lessonstd) [{ id, status, statusC, cls, date('YYYY-MM-DD'), time, tch, cnt, note }] — 출결 줄이 없는 날도 같은 기록에 닿게 */
       lessons: (c) => live(c.rows()).map((r) => ({ id: c.rowKey(r), status: r.status, statusC: statusC(c, r.status), cls: field(c, r, '클래스'), date: field(c, r, '날짜').replace(/\./g, '-').slice(0, 10), time: field(c, r, '시간'), tch: field(c, r, '강사'), cnt: field(c, r, '출석 수'), note: field(c, r, '기록') })),
       /* 보강 [{ id, absKey(결석 출결 줄 열쇠), status, statusC, student, orig, date, time, reason }] */
-      makeups: (c) => live(c.rows()).map((r) => ({ id: c.rowKey(r), absKey: r.k0, status: r.status, statusC: statusC(c, r.status), student: field(c, r, '학생') || r.name || '', orig: field(c, r, '원래 수업'), date: field(c, r, '보강 날짜'), time: field(c, r, '시간'), reason: field(c, r, '사유') })),
+      makeups: (c) => live(c.rows()).map((r) => ({ id: c.rowKey(r), absKey: r.k0, status: r.status, statusC: statusC(c, r.status), student: (c.propShort ? c.propShort('학생', field(c, r, '학생') || r.name || '', r) : field(c, r, '학생') || r.name || ''), orig: field(c, r, '원래 수업'), date: field(c, r, '보강 날짜'), time: field(c, r, '시간'), reason: field(c, r, '사유') })),
       /* 보강 저장 한 칸 — rec = { s:'plan', date, s0, e0, who, room, n, g, note, when, what } | { s:'skip', why } | null(지움). mc = 보강 표 엔진(다시 그리기) */
       mkWrite: (k, rec, mc) => { let st = {}; try { st = JSON.parse(localStorage.getItem(MKS) || '{}') || {}; } catch (e) { st = {}; } const S = st.s || {}, mk = Object.assign({}, S.mk || {}); if (rec) mk[k] = rec; else delete mk[k];
         try { localStorage.setItem(MKS, JSON.stringify(Object.assign({ v: 2 }, st, { s: Object.assign({}, S, { mk }) }))); } catch (e) {} if (mc) mc.setState({ ttRev: (mc.state.ttRev || 0) + 1 }); },
@@ -89,7 +89,7 @@
       /* 학습기록 [{ student, lesson, hw, eval, date }] */
       slogs: (c) => live(c.rows()).map((r) => ({ student: field(c, r, '학생'), lesson: field(c, r, '수업'), hw: field(c, r, '과제'), eval: field(c, r, '평가'), date: field(c, r, '날짜') })),
       /* 발송 기록 [{ id, student, to, kind, status, statusC, day, by }] */
-      sends: (c) => live(c.rows()).map((r) => ({ id: c.rowKey(r), student: r.stuT || r.name || '', to: r.to || '', kind: r.kind || '', status: r.status, statusC: statusC(c, r.status), day: r.day || '', by: r.by || '' })),
+      sends: (c) => live(c.rows()).map((r) => ({ id: c.rowKey(r), student: (c.propShort ? c.propShort('학생', r.stuT || r.name || '', r) : r.stuT || r.name || ''), to: r.to || '', kind: r.kind || '', status: r.status, statusC: statusC(c, r.status), day: r.day || '', by: r.by || '' })),
       /* 확인할 것 [{ title, sub, tag, tagC, dotC }] */
       checks: (d) => (d.homeChecks ? d.homeChecks() : []).map((r) => ({ title: r.t || '', sub: r.s || '', tag: r.b || '', tagC: r.bBg ? near(r.bBg, 'bg') : 'base', dotC: r.dot ? near(r.dot, 'dot') : 'orange' }))
     };
