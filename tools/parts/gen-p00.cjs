@@ -12,8 +12,10 @@ const stone = Object.entries(ST).map(([k, t]) => `<div style="width:150px;displa
 const opts = P.map((p) => `<div style="width:112px;display:flex;flex-direction:column;gap:5px"><span style="display:inline-flex;align-items:center;box-sizing:border-box;height:24px;padding:0 8px;border-radius:4px;font-size:12px;font-weight:500;background:${p[2]};color:${p[3]};align-self:flex-start">${esc(p[4])}</span><span style="font-size:11px;color:${SUB}">${p[2]} / ${p[3]}</span></div>`).join("");
 const type = Object.entries(VAL.글자꼴 || {}).filter(([k]) => k[0] !== "_").map(([k, v]) => `<div style="display:flex;align-items:baseline;gap:16px;width:100%"><span style="width:130px;flex:none;font-size:12px;font-weight:600;color:${INK}">${k.replace(/^글자꼴-/, "")}</span><span style="width:90px;flex:none;font-size:12px;color:${SUB}">${v.크기} · ${v.굵기}</span><span style="flex:1;font-size:${v.크기}px;font-weight:${v.굵기};color:${INK};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">수요일 오후 4시 중등 수학 수업</span><span style="width:200px;flex:none;font-size:12px;color:${SUB}">${v["쓰는 곳"] || ""}</span></div>`).join("");
 const wt = Object.entries(VAL.굵기).filter(([k]) => k[0] !== "_").map(([k, v]) => `<div style="width:120px;font-size:15px;font-weight:${v};color:${INK}">가나다 Abc<div style="font-size:11px;font-weight:400;color:${SUB}">${k}</div></div>`).join("");
-const sp = Object.entries(VAL.간격).filter(([k]) => k[0] !== "_").map(([k, v]) => `<div style="display:flex;align-items:center;gap:10px;width:260px;font-size:12px"><span style="width:56px;color:${SUB}">${k}</span><span style="height:12px;border-radius:2px;background:${ACC};width:${v * 4}px"></span><span style="color:${SUB}">${v}px</span></div>`).join("");
-const rd = Object.entries(VAL.모서리).filter(([k]) => k[0] !== "_").map(([k, v]) => `<div style="width:84px;display:flex;flex-direction:column;gap:6px;font-size:11px;color:${SUB}"><div style="height:48px;border:2px solid ${C("회색-3")};border-radius:${v}px;background:${WELL}"></div>${k}</div>`).join("");
+/* 06 간격 · 모서리: 역할 이름만 보임(대표 261214) — 이름 = 간격-붙임 … / 모서리-작은 …, 쓰는 곳 = values.json 각 칸 _쓰는 곳. 옛 숫자 이름(간격-8 · 모서리-6 …)은 옮기는 동안만 남아 여기엔 안 그림 */
+const roles = (k) => Object.keys((VAL[k] || {})["_쓰는 곳"] || {}).filter((n) => n in VAL[k]).map((n) => [n, VAL[k][n], VAL[k]["_쓰는 곳"][n]]);
+const sp = roles("간격").map(([k, v, u]) => `<div style="display:flex;align-items:center;gap:16px;width:100%;font-size:12px"><span style="width:110px;flex:none;font-weight:600;color:${INK}">${k}</span><span style="width:50px;flex:none;color:${SUB}">${v}px</span><span style="width:120px;flex:none;display:flex;align-items:center"><span style="height:12px;border-radius:2px;background:${ACC};width:${v * 4}px"></span></span><span style="flex:1;color:${SUB}">${u}</span></div>`).join("");
+const rd = roles("모서리").map(([k, v, u]) => `<div style="display:flex;align-items:center;gap:16px;width:100%;font-size:12px"><span style="width:110px;flex:none;font-weight:600;color:${INK}">${k}</span><span style="width:50px;flex:none;color:${SUB}">${v}px</span><span style="width:120px;flex:none"><span style="display:block;width:72px;height:44px;border:2px solid ${C("회색-3")};border-radius:${v}px;background:${WELL}"></span></span><span style="flex:1;color:${SUB}">${u}</span></div>`).join("");
 const sh = oldPiece("Main.dc.html", '<div style="display:flex;gap:16px;margin-top:8px">', "</div>\n</div>\n<div").replace(/^/, '<div style="display:flex;gap:16px;margin-top:8px">') + "</div>";
 const wid = oldPiece("Main.dc.html", '<h2 style="margin:0;font-size:20px;font-weight:700">7. 화면 폭 기준</h2>', "</section>").replace(/<sc-for[\s\S]*?<\/sc-for>/, "");
 const WD = [["모바일", "~ 767", "사이드 메뉴는 아래 탭 · 펼침 메뉴, 보조창은 전체 화면 시트"], ["태블릿", "768 ~ 1199", "사이드 접힘(아이콘), 보조창은 본문 위에 덮음"], ["PC", "1200 ~", "사이드 펼침, 보조창은 오른쪽 서랍(본문 폭 유지)"]];
@@ -26,7 +28,7 @@ const secs = [
   section("03", "상태 뜻 4색 — 진행 · 대기 · 문제 · 끝 (엔진 STONE)", stone, "valMake('dot', 글, 뜻)의 점 · 글 색 — 서버 고정 OPTPAL0, 학원이 옵션 색을 바꿔도 안 따라감."),
   section("04", "선택 옵션 색 10 (엔진 OPTPAL0)", opts, "옵션 칩 — 학년 · 영역 · 클래스 · 상태 공통 10색. 바탕 / 글자."),
   section("05", "글자꼴 — 크기 + 굵기 한 묶음 (글꼴 " + String((VAL.글꼴 || {})["글꼴-기본"] || "").split(",")[0] + ")", type, "values.json 글자꼴 — 화면은 글자꼴 이름 하나로 씀(크기 · 굵기가 함께 들어감). 크기는 짝수만. 없는 꼴이 필요하면 여기에 새 꼴을 만든다."),
-  section("06", "간격 · 모서리", `<div style="display:flex;flex-direction:column;gap:8px;width:300px">${sp}</div><div style="display:flex;gap:10px;flex-wrap:wrap;width:620px;align-content:flex-start">${rd}</div>`, "values.json 간격(px) · 모서리(px)."),
+  section("06", "간격 · 모서리 — 역할 이름", `<div style="display:flex;flex-direction:column;gap:10px;width:100%"><div style="font-size:12px;font-weight:600;color:${SUB}">간격</div>${sp}<div style="font-size:12px;font-weight:600;color:${SUB};margin-top:12px">모서리</div>${rd}</div>`, "values.json 간격 · 모서리 — 역할 이름만 쓴다(대표 261214). 화면은 이름표(값:간격-묶음)로 씀. 숫자 이름(간격-8 · 모서리-6 …)은 옮기는 동안만 남고 여기엔 안 그림."),
   section("07", "그림자 (카드 · 서랍 · 모달)", sh, "값 표에 그림자 이름이 아직 없음 — 옛 그림 그대로(앱 화면은 그림자를 화면마다 직접 씀).", "", true),
   section("08", "화면 폭 기준", WD.map((w) => `<div style="width:340px;display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;font-size:13px"><b>${w[0]}</b><span style="color:${SUB}">${w[1]}</span></div><div style="font-size:12px;color:${SUB}">${w[2]}</div></div>`).join(""), "옛 시트 7번 글 그대로 — 폭 기준 값 표가 아직 없음(앱은 모바일 층 · 틀 규칙이 각자 가짐).", "", true),
   section("09", "지키는 규칙", ruleHtml, "옛 시트 글 그대로(규칙 글 — 앱 화면 그림 아님).", "", true),
@@ -37,8 +39,8 @@ const spec = specCard("C-P00", "10", "11", "값 파일 tools/parts/values/values
   ["강조", "{ 이름: '#RRGGBB' }", "'강조': '" + VAL.강조.강조 + "'", "학원 스킨 묶음 넷(강조 · 연한바탕 · 누름 · 위글자) — CSS 변수로 실행 중 바뀜"],
   ["글자", "{ 이름: 수 }", "'글자-14': 14", "글자 크기 px " + R("글자") + "개"],
   ["굵기", "{ 이름: 수 }", "'굵기-700': 700", "글자 굵기 " + R("굵기") + "개"],
-  ["간격", "{ 이름: 수 }", "'간격-8': 8", "안 여백 · 사이 간격 px " + R("간격") + "개"],
-  ["모서리", "{ 이름: 수 }", "'모서리-8': 8", "둥글기 px " + R("모서리") + "개"],
+  ["간격", "{ 이름: 수 }", "'간격-기본': 8", "안 여백 · 사이 간격 px — 역할 이름 " + roles("간격").length + "개(옮기는 동안 숫자 이름 " + (R("간격") - roles("간격").length) + "개 함께)"],
+  ["모서리", "{ 이름: 수 }", "'모서리-기본': 8", "둥글기 px — 역할 이름 " + roles("모서리").length + "개(옮기는 동안 숫자 이름 " + (R("모서리") - roles("모서리").length) + "개 함께)"],
   ["별칭 · 버림", "{ 이름 → 이름 }", "'회색-1.2': '회색-1'", "합친 이름 · 버린 색 값이 가리키는 남은 기둥"],
   ["투명도묶음", "{ 꼴 → 꼴 }", "'#000000/0.08': '#000000/0.12'", "버린 투명도 꼴 → 가장 많이 쓴 꼴"],
 ], "값 원본은 values.json 하나 — 손으로 고침. 고친 뒤 node tools/rebuild.cjs. OPTPAL0(옵션 10색) · STONE(상태 4뜻)은 엔진 core/04-js · val-lib.js가 원본.");
