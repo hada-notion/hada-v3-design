@@ -202,7 +202,7 @@
        line: { t, s, b, tone: { 배지글: 옵션 색 이름 } }('{칸}' 자리 채움) + 둘째 꼴 키(대표 평가셋 261214: who = 직원 이름 · at = 날짜 시간 · meta = 메타 · st = 오른쪽 상태 글 · ex = { 상태 값: 옵션 색 이름 }(예외 값만 점 + 글자로 보임, 없는 값은 안 보임)),
        fold: { t: '끝난', f: '칸', in: [값…] }(그 칸 값이 in에 있는 줄은 맨 아래 '▸ 끝난 n'으로 접음), sum: '다음 수업 {날짜} {시간} · {반}'(접히지 않은 첫 줄로 채운 맨 위 요약 한 줄 — 줄이 없으면 안 보임), detail: ['칸', …], menu: { at, f, tab }('$row.칸' 채움) } → 공용 embedVals가 읽는 꼴(E)로 바꿔 줌. 없는 탭 이름이면 null */
   /* 개별 페이지(⤢) 정보 탭: 속성 구역을 두 열로(대표 261214 보조창 정보 탭 공통 구조 3) — 구역 제목은 한 줄 가득, 속성 줄은 두 열. 틀(Full.dc.html) CSS 밖 — head에 한 번 */
-  asPgCss() { if (typeof document === 'undefined' || document.querySelector('style[data-aspg-css]')) return; const st = document.createElement('style'); st.setAttribute('data-aspg-css', '1'); st.textContent = 'aside[data-pg="1"] [data-assec]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;align-content:start}aside[data-pg="1"] [data-assec-t]{grid-column:1/-1}aside[data-pg="1"] section[data-frm]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;align-content:start}aside[data-pg="1"] section[data-frm]>*:not([data-frmh="false"]){grid-column:1/-1}'; document.head.appendChild(st); }
+  asPgCss() { if (typeof document === 'undefined' || document.querySelector('style[data-aspg-css]')) return; const st = document.createElement('style'); st.setAttribute('data-aspg-css', '1'); st.textContent = 'aside[data-pg="1"] [data-assec]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;align-content:start}aside[data-pg="1"] [data-assec-t]{grid-column:1/-1}aside[data-aside]:not([data-pg="1"]) iframe[data-pgemb]{height:calc(100vh - 290px)!important}aside[data-pg="1"] section[data-frm]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;align-content:start}aside[data-pg="1"] section[data-frm]>*:not([data-frmh="false"]){grid-column:1/-1}'; document.head.appendChild(st); }
   /* 정보 탭 요약 숫자 블록(대표 261214 보조창 정보 탭 공통 구조): 선언 aside.kpi = 숫자 선언 목록 또는 (줄) => 목록 | null(상태별로 끄기 — null이면 블록 없음), 넷까지.
      한 칸 = { t(작은 이름 12), now(큰 숫자 22 — 값 · 함수(줄) · 대시 계산 꼴), u(단위), sub(작은 설명 한 줄 — 글 · 함수(줄)), go }, go = { tab: '탭 이름' }(같은 보조창 탭으로) · { at, f, tab }(다른 메뉴 · 대시 go 꼴). 보조창 = 2×2 · 테두리 없음 · 아래 구분선, ⤢ 개별 페이지 = 테두리 카드 가로 넷.
      계산 원천 = aside.kpiSrc(줄) → 대시 src 묶음(where 거르기는 dash-lib dashSrcRows가 그대로) — now 가 { src, … } 계산 꼴이면 dashCalc로. 선언 없거나 줄이 새 줄이거나 첫 탭이 아니면 블록 없음 */
@@ -234,7 +234,8 @@
     if (!D || !(D.src || (D.edit && D.edit.field))) return null;
     const get = (x, k) => { if (x == null) return ''; if (x[k] != null) return x[k]; if (x.f && x.f[k] != null) return x.f[k]; let v; try { v = this.attrText ? this.attrText(x, k) : ''; } catch (e) { v = ''; } return v == null ? '' : v; };
     const fill = (t, x) => String(t == null ? '' : t).replace(/\{([^{}]+)\}/g, (m, k) => { const v = get(x, k); return Array.isArray(v) ? v.join(', ') : v == null ? '' : String(v); });
-    const row$ = (t) => (typeof t === 'string' && t.indexOf('$row.') === 0 ? get(r, t.slice(5)) : t);
+    const row$ = (t) => (t === '$key' ? this.rowKey(r) : t === '$id' ? (r && r.id != null ? r.id : this.rowKey(r)) : t === '$name' ? String((r && r.name) || '').split('\u2063')[0].trim() : typeof t === 'string' && t.indexOf('$row.') === 0 ? get(r, t.slice(5)) : t);   /* 줄 값 자리표: $row.칸 · $name(이름 — 보이지 않는 표지 뺀 것) · $id(줄 id, 없으면 줄 열쇠) · $key(줄 열쇠) — 끼움 거르기 f는 이름과 id를 같은 꼴로 받음(나중에 id 칸이 생기면 선언의 자리표만 바꿈, 261214) */
+    const rowF = (t) => { const v = row$(t); return typeof v === 'string' ? v.split('\u2063')[0].trim() : v; };   /* 끼움 거르기 f 값: 이름에 붙은 보이지 않는 표지는 뺌(stuN과 같음) */
     const W = Object.keys(D.where || {}).map((k) => [k, row$(D.where[k])]);
     const ED0 = D.edit && D.edit.field ? D.edit : null, pk0 = this.rowKey(r);
     /* 반복 행 편집 선언(embed.<탭>.edit = { field, cols, blank, max, addT, drag }, 대표 261213 2-3-22 ⑧): 줄 자기 칸 field(줄 목록)를 보조창에서 더하고 · 고치고 · 끌어 순서 바꿈 — 저장은 lx.ed[줄][field](공용 반복 행 em.edit). src 없이 쓰면 이 줄 자기 목록 */
@@ -253,7 +254,7 @@
       fold: D.fold ? { t: D.fold.t, on: (x) => [].concat(D.fold.in || []).map(String).indexOf(String(get(x, D.fold.f))) >= 0 } : undefined,
       sum: D.sum ? (L) => (L.length ? fill(D.sum, L[0]) : '') : undefined,
       detail: dt ? (x) => dt.map((k) => [k, get(x, k)]) : undefined,
-      menu: M ? { at: M.at, f: Array.isArray(M.f) ? M.f.map((q) => (Array.isArray(q) ? q.map(row$) : row$(q))) : M.f, tab: M.tab } : undefined };
+      menu: M ? { at: M.at, f: Array.isArray(M.f) ? M.f.map((q) => (Array.isArray(q) ? q.map(rowF) : rowF(q))) : M.f, tab: M.tab, pd: M.pd, aside: M.aside } : undefined };
   }
   /* 옵션 값 칩 읽는 줄 부품(대표 261212): 읽는 줄의 칩 모양 · ⋯ 색 메뉴 열기 — 보조창 값 줄(asSecs · 학생 ieSecs)이 같이 씀 */
   asChipVS(cg) { return 'display:inline-block;box-sizing:border-box;height:24px;margin:-1px 0;padding:0 ⟦값:간격-기본⟧px;border-radius:⟦값:모서리-작은⟧px;⟦값:글자꼴-세부설명-강조⟧;line-height:24px;vertical-align:top;background:' + (cg || ['⟦값:회색-2|글자⟧'])[0] + ';color:' + (cg || [0, '⟦값:회색-6|글자⟧'])[1]; }
