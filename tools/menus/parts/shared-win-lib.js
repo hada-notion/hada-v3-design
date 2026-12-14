@@ -10,19 +10,49 @@
   winLine(t, tone, s) { const D = { make: '⟦값:초록-5⟧', ref: '⟦값:파랑-4⟧', bad: '⟦값:빨강-5⟧', warn: '⟦값:주황-7⟧' }; const o = { t, dot: D[tone] || D.ref }; if (s) o.s = s; return o; }
   // 명세 값 + 그때 값을 합쳐 창을 엶: kind = 'consult' | 'enroll' | 'makeup' | 'sendCheck'. 명세에 그 칸이 없으면 그때 값만 씀.
   winOpen(kind, ctx) {
-    const K = { consult: 'consultWin', enroll: 'enrollWin', makeup: 'makeupWin', sendCheck: 'sendCheckWin' }[kind]; if (!K) return;
+    const K = { consult: 'consultWin', enroll: 'enrollWin', makeup: 'makeupWin', sendCheck: 'sendCheckWin', recall: 'recallWin', close: 'closeWin', hold: 'holdWin', pause: 'pauseWin', move: 'moveWin', end: 'endWin', back: 'backWin' }[kind]; if (!K) return;
     const o = Object.assign({}, (this.SPEC && this.SPEC()[K]) || {}, ctx || {});
-    const M = { consult: 'winConsult', enroll: 'winEnroll', makeup: 'winMakeup', sendCheck: 'winSendCheck' }[kind], d = this[M](o);
+    const M = 'win' + kind.charAt(0).toUpperCase() + kind.slice(1), d = this[M](o);
     if (typeof this.openConfirm === 'function') this.openConfirm(d, d && d.title ? undefined : o.title);
   }
-  // 상담 잡기 — 일시 한 칸. o = { nm(학생 이름), kd('전화 상담'|'방문 상담'|'오리엔테이션' …), can(참거짓: 원장 · 실장만), at0('YYYY-MM-DDTHH:MM' 처음 일시), pend?:{ step, at, st:'예정', md } (이미 잡힌 예정 상담), ok(at) => void|{ ok, fail } 저장 }
+  // 상담 잡기(W-상담잡기 · 창폭-넓은) — 구분 · 방식 · 일시 · 담당 · 메모. o = { nm(학생 이름), kd(구분 처음 값: '전화 상담'|'방문 상담'|'오리엔테이션' · 기본 '전화 상담'), kds?(구분 후보 · 기본 위 셋), hows?(방식 후보 글 배열 · 기본 ['전화','방문','온라인','문자']), how0?(방식 처음 값),
+  //   staff?(담당 후보 글 배열 — 없으면 글 칸), by0?(담당 처음 값), can(참거짓: 원장 · 실장만), at0('YYYY-MM-DDTHH:MM' 처음 일시), pend?:{ step, at, st:'예정', md } (이미 잡힌 예정 상담),
+  //   ok(at 글, { kd, how, at, by, md }) => void|{ ok, fail } 저장 — 첫 값은 옛 부르는 쪽 그대로, 둘째가 새 칸 전부 }
   winConsult(o) {
-    return (v) => { const at = v.at === undefined ? o.at0 || '' : v.at, pend = o.pend || null, open = !!(pend && !String(pend.md || '').trim() && pend.st === '예정'), kd = o.kd;
-      return { title: kd + ' 잡기 · ' + o.nm, okT: '잡기', okOff: o.can === false ? '상담은 원장 · 실장만 잡습니다' : !at ? '일시를 정해 주세요' : '',
-        fields: [{ id: 'at', label: '일시', kind: 'datetime', v: at }], lnT: '이 일이 일으키는 것',
-        lines: [this.winLine(o.nm + ' 학생에 ' + kd + ' 예정 한 건이 생깁니다', 'make', String(at).replace('T', ' ').replace(/-/g, '.')), this.winLine('학생 상태는 그대로(상담 단계만 ' + kd + '으로)', 'ref')].concat(open ? [this.winLine('이미 잡힌 ' + (pend.step === '수강 예정' ? '오리엔테이션' : pend.step) + ' 예정(' + this.winMD(pend.at) + ')이 있습니다 — 기록 전', 'warn')] : []),
+    const KD = o.kds || ['전화 상담', '방문 상담', '오리엔테이션'], HW = o.hows || ['전화', '방문', '온라인', '문자'];
+    return (v) => { const at = v.at === undefined ? o.at0 || '' : v.at, kd = v.kd === undefined ? (o.kd || KD[0]) : v.kd, how = v.how === undefined ? (o.how0 || (kd === '방문 상담' ? '방문' : kd === '전화 상담' ? '전화' : '')) : v.how,
+        by = v.by === undefined ? o.by0 || '' : v.by, md = v.md === undefined ? '' : v.md, pend = o.pend || null, open = !!(pend && !String(pend.md || '').trim() && pend.st === '예정');
+      return { title: '상담 잡기 · ' + o.nm, w: ⟦값:창폭-넓은⟧, okT: '잡기', okOff: o.can === false ? '상담은 원장 · 실장만 잡습니다' : !kd ? '구분을 골라 주세요' : !at ? '일시를 정해 주세요' : '',
+        fields: [{ id: 'kd', label: '구분', kind: 'sel', v: kd, opts: KD.map((x) => ({ v: x, t: x })) }, { id: 'how', label: '방식', kind: 'sel', v: how, opts: [{ v: '', t: '정하지 않음' }].concat(HW.map((x) => ({ v: x, t: x }))) }, { id: 'at', label: '일시', kind: 'datetime', v: at },
+          o.staff ? { id: 'by', label: '담당', kind: 'sel', v: by, opts: [{ v: '', t: '정하지 않음' }].concat(o.staff.map((x) => ({ v: x, t: x }))) } : { id: 'by', label: '담당', kind: 'text', v: by, ph: '담당자 이름' }, { id: 'md', label: '메모(선택)', kind: 'long', v: md }], lnT: '이 일이 일으키는 것',
+        lines: [this.winLine(o.nm + ' 학생에 ' + kd + ' 예정 한 건이 생깁니다', 'make', String(at).replace('T', ' ').replace(/-/g, '.') + (how ? ' · ' + how : '') + (by ? ' · ' + by : '')), this.winLine('학생 상태는 그대로(상담 단계만 ' + kd + '으로)', 'ref')].concat(open ? [this.winLine('이미 잡힌 ' + (pend.step === '수강 예정' ? '오리엔테이션' : pend.step) + ' 예정(' + this.winMD(pend.at) + ')이 있습니다 — 기록 전', 'warn')] : []),
         warn: open ? '이미 잡힌 상담이 있습니다 — 그래도 새로 잡을 수 있습니다' : '', resultT: o.nm + ' · ' + kd + ' 잡았습니다',
-        ok: () => { const z = o.ok ? o.ok(at) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
+        ok: () => { const z = o.ok ? o.ok(at, { kd, how, at, by, md }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
+  }
+  // 다시 연락(W-다시연락 · 창폭-작은) — 학생 · 다시 연락일 · 담당 · 메모. 서버 칸 students.recontact_on(날짜) 그대로 저장. o = { nm, can, day0('YYYY-MM-DD' 처음 값), staff?(담당 후보), by0?, save({ day, by, md }) => void|{ ok, fail } }
+  winRecall(o) {
+    return (v) => { const day = v.day === undefined ? o.day0 || '' : v.day, by = v.by === undefined ? o.by0 || '' : v.by, md = v.md === undefined ? '' : v.md;
+      return { title: '다시 연락 · ' + o.nm, w: ⟦값:창폭-작은⟧, okT: '저장', okOff: o.can === false ? '다시 연락일은 원장 · 실장만 정합니다' : !day ? '다시 연락할 날을 정해 주세요' : '',
+        fields: [{ id: 'day', label: '다시 연락일', kind: 'date', v: day }, o.staff ? { id: 'by', label: '담당', kind: 'sel', v: by, opts: [{ v: '', t: '정하지 않음' }].concat(o.staff.map((x) => ({ v: x, t: x }))) } : { id: 'by', label: '담당', kind: 'text', v: by }, { id: 'md', label: '메모(선택)', kind: 'long', v: md }],
+        lnT: '이 일이 일으키는 것', lines: [this.winLine(o.nm + ' 학생의 다시 연락일이 ' + String(day || '날짜 없음').replace(/-/g, '.') + '로 정해집니다', 'make', '서버 칸 recontact_on'), this.winLine('학생 상태는 그대로(신규문의 유지)', 'ref')], resultT: o.nm + ' · 다시 연락일을 저장했습니다',
+        ok: () => { const z = o.save ? o.save({ day, by, md }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
+  }
+  // 문의 종료(W-문의종료 · 창폭-작은) — 학생 · 사유 · 메모. 서버 칸 students.inquiry_closed_on(오늘) · inquiry_closed_reason(사유 글). o = { nm, today, can, why0?, whys?(기본 비용·시간·거리·다른 학원·기타), save({ why, md, on }) => void|{ ok, fail } }
+  winClose(o) {
+    const W = o.whys || ['비용', '시간', '거리', '다른 학원', '기타'];
+    return (v) => { const why = v.why === undefined ? o.why0 || '' : v.why, md = v.md === undefined ? '' : v.md;
+      return { title: '문의 종료 · ' + o.nm, w: ⟦값:창폭-작은⟧, okT: '문의 종료', okTone: 'danger', okOff: o.can === false ? '문의 종료는 원장 · 실장만 합니다' : !why ? '사유를 골라 주세요' : why === '기타' && !String(md).trim() ? '기타는 메모에 사유를 적어 주세요' : '',
+        fields: [{ id: 'why', label: '사유', kind: 'sel', v: why, opts: [{ v: '', t: '사유 고르기' }].concat(W.map((x) => ({ v: x, t: x }))) }, { id: 'md', label: '메모(선택)', kind: 'long', v: md }],
+        lnT: '이 일이 일으키는 것', lines: [this.winLine(o.nm + ' 학생의 문의가 종료됩니다', 'make', '서버 칸 inquiry_closed_on · inquiry_closed_reason'), this.winLine('사유 · ' + (why || '아직 안 고름'), 'ref'), this.winLine('상담 · 수강 기록은 그대로 남습니다', 'ref')], warn: '문의 종료 뒤에도 학생 줄은 남습니다 — 다시 문의가 오면 새로 잡으면 됩니다', resultT: o.nm + ' · 문의를 종료했습니다',
+        ok: () => { const z = o.save ? o.save({ why, md, on: o.today }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
+  }
+  // 보류(W-보류 · 창폭-작은) — 학생 · 보류 메모 · 다시 연락일. 서버 칸 students.on_hold(켬). 다시 연락일은 recontact_on에 같이 저장(비우면 안 바꿈). o = { nm, can, day0?, md0?, save({ md, day }) => void|{ ok, fail } }
+  winHold(o) {
+    return (v) => { const md = v.md === undefined ? o.md0 || '' : v.md, day = v.day === undefined ? o.day0 || '' : v.day;
+      return { title: '보류 · ' + o.nm, w: ⟦값:창폭-작은⟧, okT: '보류', okOff: o.can === false ? '보류는 원장 · 실장만 합니다' : '',
+        fields: [{ id: 'md', label: '보류 메모', kind: 'long', v: md }, { id: 'day', label: '다시 연락일(선택)', kind: 'date', v: day }],
+        lnT: '이 일이 일으키는 것', lines: [this.winLine(o.nm + ' 학생이 보류됩니다', 'make', '서버 칸 on_hold'), this.winLine(day ? String(day).replace(/-/g, '.') + '에 다시 연락 알림' : '다시 연락일 없음 — 알림 없이 보류만', 'ref'), this.winLine('수강 · 상담 기록은 그대로 남습니다', 'ref')], resultT: o.nm + ' · 보류했습니다',
+        ok: () => { const z = o.save ? o.save({ md, day }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
   }
   // 수강등록 — 학생 고정 · 클래스 · 수강 시작일 · 수강 시간. o = { nm, today('YYYY-MM-DD'), can,
   //   classes:[{ k, t }](고를 수 있는 클래스), slots(k) => [{ k, day, s, e, room? }](그 클래스 시간표), cap(k) => { n(지금 수강 수), cap(정원 · 0이면 없음) },

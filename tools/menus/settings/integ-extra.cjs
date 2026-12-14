@@ -54,7 +54,7 @@ module.exports = () => {
       .concat(r.set ? [{ label: '시험', sub: '지금 한 번', d: 'M22 11.1V12a10 10 0 1 1-5.9-9.1M22 4L12 14l-3-3', pick: () => this.igTest(r) },
         { label: '삭제', sub: '키만 삭제', d: 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6', pick: () => this.igClear(r) }] : []); }
   SPEC() { if (this._spX) return this._spX; const s = this.SPEC0();
-    s.noBulk = true; s.noMenu = true; s.addTip = '연동 종류는 정해져 있습니다'; s.mvText = '줄 메뉴에서 키를 입력합니다';   /* ⋯ 없음 — 키 칸 누름 → 키 입력 창(다시 시험 · 키 삭제도 그 창에, 대표 261210) */
+    s.add = Object.assign({}, s.add, { ways: '한 개' }); s.noMenu = true; s.addTip = '연동 종류는 정해져 있습니다'; s.mvText = '줄 메뉴에서 키를 입력합니다';   /* ⋯ 없음 — 키 칸 누름 → 키 입력 창(다시 시험 · 키 삭제도 그 창에, 대표 261210) */
     s.manual = { label: '연동 매뉴얼', at: [8, 3] };
     s.tabs = s.tabs.map((t) => Object.assign({}, t, ({ '미입력': { color: '⟦값:회색-6⟧', empty: { how: '모든 연동에 키를 입력했습니다', go: [] } }, '시험 실패': { color: '⟦값:빨강-6⟧', empty: { how: '시험에 실패한 키가 여기로 옵니다 — 줄 메뉴에서 다시 입력합니다', go: [] } }, '입력됨': { color: '⟦값:초록-6⟧', empty: { how: '키를 입력에 통과한 연동이 여기로 옵니다', go: [{ tab: '미입력', label: '키 입력할 연동 보기' }] } } })[t.label]));
     s.aside = Object.assign({}, s.aside, { head: (r) => ({ info: [r.stT, r.tailT, r.svc] }), blocks: (r, c) => this.igBlocks(r, c) });

@@ -16,8 +16,10 @@ for (const [n, ref] of Object.entries(V.뜻 || {})) { if (n[0] === "_" || !(ref 
 /* 선(대표 261214 선 위계 5단계): 이름 하나 = 굵기 + 색 → "Npx solid 색". 색은 ⟦값:색이름⟧과 같은 길(강조 = var(--강조, 기본값)) · ⟦값:선-…|글자⟧ = 변수 없이 hex */
 const lineOf = (v, lit) => { const c = v.색; return v.굵기 + "px solid " + (!lit && c in ACC ? ACC[c] : MAP[c]); };
 const LINES = {}; for (const [n, v] of Object.entries(V.선 || {})) if (n[0] !== "_" && v && v.굵기 && v.색 && v.색 in MAP) LINES[n] = v;
+for (const [n, v] of Object.entries(V.조각 || {})) if (n[0] !== "_" && typeof v === "string") MAP[n] = v;   /* 조각 = 여러 화면이 같이 부르는 글 한 덩이(도움말 자리 · 아이콘). 안에 이름표가 있으면 sub가 거듭 풀음 */
 const RE = /⟦값:([^⟦⟧()[\]|]+)(\|글자)?⟧/g   /* 이름에 괄호 · 대괄호가 없는 것만 = 코드가 이 꼴을 글자로 쓴 곳(정규식 예)은 건드리지 않음 */, TOK = Buffer.from("⟦값:");
-const sub = (s) => s.replace(RE, (m, n, lit) => { if (n in LINES) return lineOf(LINES[n], lit); return n in MAP ? (!lit && n in ACC ? ACC[n] : MAP[n]) : m;   /* 모르는 이름 = 그대로 둠(설명 글의 예시일 수 있음) — 결과 파일에 남으면 rebuild --check의 이름표 샘 0 검사가 잡음 */ });
+const sub1 = (s) => s.replace(RE, (m, n, lit) => { if (n in LINES) return lineOf(LINES[n], lit); return n in MAP ? (!lit && n in ACC ? ACC[n] : MAP[n]) : m;   /* 모르는 이름 = 그대로 둠(설명 글의 예시일 수 있음) — 결과 파일에 남으면 rebuild --check의 이름표 샘 0 검사가 잡음 */ });
+const sub = (s) => { for (let i = 0; i < 3; i++) { const r = sub1(s); if (r === s) break; s = r; } return s; };   /* 조각 안의 이름표까지 */
 if (!fs.readFileSync.__hadaInject) {   /* 두 번 걸어도 한 번만 */
 const orig = fs.readFileSync;
 fs.readFileSync = function (p, o) {
