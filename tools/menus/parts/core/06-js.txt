@@ -552,7 +552,7 @@
       v.bellList = readAll ? [] : BL.map((n, i) => ({ ...n, i })).filter(n => !gone.includes(n.i) && !(this.envGet && n.kind && this.envGet('nt:' + n.kind) === false)).map(n => ({ ...n, pick: () => { this.setState({ ngone: gone.concat(n.i) }); this.flash('알림 읽음'); } }));
       v.bellEmpty = v.bellList.length === 0;
       v.bellRead = () => this.setState({ nread: true });
-      { const nt = S.nt; v.ntOn = !!nt; v.ntText = nt ? nt.t : ''; v.ntCan = !!(nt && nt.undo); v.ntB = Math.max(v.barOn ? 84 : 24, this.fabPad()); v.mvB = v.ntB + (nt ? 48 : 0); v.ntUndo = () => { const u = this.state.nt; if (!u || !u.undo) return; const U = this._undo || [], top = U[U.length - 1]; if (top && top.lx === u.undo) { this.undoRedo(false); return; } this.keepAct(() => this.setState({ lx: u.undo, nt: null })); };   /* 알림 [되돌리기] = Ctrl+Z와 같은 목록 */ }
+      { const nt = S.nt; v.ntOn = !!nt; v.ntText = nt ? nt.t : ''; v.ntCan = !!(nt && nt.undo); v.ntOpenOn = !!(nt && nt.open); v.ntOpenT = nt && nt.open ? nt.open.t : ''; v.ntOpen = () => { const u = this.state.nt; if (u && u.open) { const g = u.open.go; this.setState({ nt: null }); g(); } }; v.ntB = Math.max(v.barOn ? 84 : 24, this.fabPad()); v.mvB = v.ntB + (nt ? 48 : 0); v.ntUndo = () => { const u = this.state.nt; if (!u || !u.undo) return; const U = this._undo || [], top = U[U.length - 1]; if (top && top.lx === u.undo) { this.undoRedo(false); return; } this.keepAct(() => this.setState({ lx: u.undo, nt: null })); };   /* 알림 [되돌리기] = Ctrl+Z와 같은 목록 */ }
      
     }
     return v;
