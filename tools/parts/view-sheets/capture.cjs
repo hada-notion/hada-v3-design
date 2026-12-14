@@ -76,7 +76,7 @@ function generic(prefix) {
     await p.mouse.click(1219, 165); await p.waitForTimeout(400); await p.keyboard.type("zzzz"); await p.waitForTimeout(800);
     await snap(p, "cal-month-empty", "일정");
     // 트레이: 주간 + 배정 대기 줄(보강 화면의 '전체' 탭)
-    await open(p, "makeupstd"); await p.getByText("전체 1").first().click(); await p.waitForTimeout(900); await snap(p, "cal-tray", "일정");
+    await open(p, "makeupstd"); await p.getByText(/^전체 \d+/).first().click(); await p.waitForTimeout(900); await snap(p, "cal-tray", "일정");
     await p.context().close();
   }
   if (OK("피드")) {
