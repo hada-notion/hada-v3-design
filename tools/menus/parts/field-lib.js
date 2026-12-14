@@ -13,7 +13,7 @@
   // 검색 · 필터 · 채팅 칸의 겉모양 두 벌(크기 · 글자 크기 · 색은 칸마다 달라 템플릿이 따로 붙임). 모양은 그대로, 코드만 한 곳.
   //   fieldBareCss = 테두리 없는 투명 칸(바깥 상자가 테두리를 가진 검색줄: 메뉴 찾기 · 이 화면 검색 · 대화 안 검색) / fieldBoxCss = 테두리 칸(높이 36 · 테두리 1px #CFCCC5 · 모서리 8: 아이콘 찾기 · 보기 이름)
   fieldBareCss() { return 'flex:1;min-width:0;border:0;outline:none;background:transparent;font-family:inherit;'; }
-  fieldBoxCss() { return 'box-sizing:border-box;height:36px;border:1px solid ⟦값:회색-3⟧;border-radius:⟦값:모서리-8⟧px;outline:0;font-family:inherit;'; }
+  fieldBoxCss() { return 'box-sizing:border-box;height:36px;border:⟦값:선-테두리⟧;border-radius:⟦값:모서리-8⟧px;outline:0;font-family:inherit;'; }
   // 파일 고르기 부품(대표 261213 직접 그린 곳 교체 8): 화면이 <input type=file>을 직접 만들지 않고 이것만 부름. Full 바탕 화면도 이 블록(field-lib.js)을 꽂으면 씀.
   //   filePick({ accept: 'image/*' | ['pdf','hwp',…](확장자), multiple?, maxMB? }, (고른 파일들, 못 쓴 개수) => …) — 꼴 · 크기가 안 맞는 파일은 빼고 개수만 넘김
   //   imgShrink(파일, { max: 긴 변 px(흰 바탕) } | { square: 한 변 px(가운데 자름) }, (dataURL) => …) — 그림이 아니거나 못 읽으면 notice 후 부르지 않음
