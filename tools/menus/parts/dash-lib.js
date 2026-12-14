@@ -220,7 +220,7 @@
   // 단 안 블록 하나(단형 단 · 좁은 꼴 카드 공용): 끼움 선언 E → embedVals 값 + 단 겉(구분선) + 좁으면 몇 줄만 + '모두 보기 ›'/'접기'. key = 펼침 상태 열쇠, o = { NW(좁은가), MX(몇 줄), top(위 구분선), go(있으면 모두 보기가 이동) }
   dcBlk(E, key, o) {
     const NW = !!o.NW, MX = o.MX || 3, ALL = !!(this.state.dcAll || {})[key], n = NW ? E.rows().length : 0, cut = NW && !ALL && n > MX; if (cut) E.max = MX;
-    return Object.assign((this.embedVals1 || this.embedVals).call(this, E, {}), { dcSide: o.top ? '1' : '0', dcSt: NW ? (o.top ? 'border-top:⟦값:선-구분⟧;padding-top:⟦값:간격-칸여백⟧px;' : '') : o.top ? 'border-left:⟦값:선-구분⟧;padding-left:⟦값:간격-틀⟧px;' : 'padding-right:⟦값:간격-틀⟧px;',
+    return Object.assign({ titTOn: true, titD: 'flex', titC: '⟦값:회색-9|글자⟧', titS: '⟦값:글자-14⟧px' }, (this.embedVals1 || this.embedVals).call(this, E, {}), { dcSide: o.top ? '1' : '0', dcSt: NW ? (o.top ? 'border-top:⟦값:선-구분⟧;padding-top:⟦값:간격-칸여백⟧px;' : '') : o.top ? 'border-left:⟦값:선-구분⟧;padding-left:⟦값:간격-틀⟧px;' : 'padding-right:⟦값:간격-틀⟧px;',
       dcMoreOn: NW && n > MX, dcMoreT: o.go ? '모두 보기 ›' : cut ? '모두 보기 ›' : '접기', dcMore: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (o.go) { o.go(e); return; } this.setState({ dcAll: Object.assign({}, this.state.dcAll || {}, { [key]: !ALL }) }); } });
   }
   dashNarrow() { try { return !!this.narrow(); } catch (e) { return typeof document !== 'undefined' && document.documentElement.getAttribute('data-narrow') === '1'; } }   /* narrow()가 던져도 대시는 안 깨짐(표지만 읽음) */
