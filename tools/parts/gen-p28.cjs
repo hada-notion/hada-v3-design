@@ -256,7 +256,7 @@ const tl = T.tail({ id: "C-P28", no: ["08", "09"], title: "서버 길(academy-se
     ["mailed", "참거짓", "true", "초대 답: 메일이 갔는지. false면 mail_why(메일 발송 연결 없음 · 메일을 보내지 못함)를 알림에 덧붙임"],
     ["mail_why", "글", "\"메일 발송 연결 없음\"", "메일이 안 간 이유(줄은 만들어졌음)"],
   ] });
-let out28 = page("C-P28 · 처음 설정 · 직원 초대 · 로그인 거절", "C-P28 · 처음 설정 · 직원 초대 · 로그인 거절", "서버가 정한 값(261208)을 그대로 쓰는 화면 부품. 로그인은 구글 버튼 하나, 처음 설정은 원장 없는 새 서버에서만, 초대로는 강사만. 로그인 꼴은 C-P01, 입력칸·칩·알림은 공용 부품. 예시 데이터만 사용.", [c01, c02, c03, r04, c05, c06, tl].join("\n"), process.argv[3] || 6000);
+let out28 = page("C-P28 · 처음 설정 · 직원 초대 · 로그인 거절", "C-P28 · 처음 설정 · 직원 초대 · 로그인 거절", "서버가 정한 값(261208)을 그대로 쓰는 화면 부품. 로그인은 구글 버튼 하나, 처음 설정은 원장 없는 새 서버에서만. 초대 창(04)은 앱 실제 화면, 서버 값 대조표(06)는 261208 서버 문서 값 그대로(초대 역할이 서버 값과 앱에서 다르면 서버 문서가 기준 — 확인 필요). 로그인 꼴은 C-P01, 입력칸·칩·알림은 공용 부품. 예시 데이터만 사용.", [c01, c02, c03, r04, c05, c06, tl].join("\n"), process.argv[3] || 6000);
 const RESET28 = ":where(.p28) :where(button,input,select,textarea){border:0;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;text-transform:inherit;text-indent:inherit;word-spacing:inherit;text-shadow:inherit;white-space:nowrap}";
 out28 = out28.replace("</style>\n</helmet>", RESET28 + "\n" + [...css28].map(([s2, c]) => `.${c}{${s2.replace(/&quot;/g, '"').replace(/&amp;/g, "&")}}`).join("\n") + "\n</style>\n</helmet>");
 L.fs.writeFileSync(process.argv[2], out28);
