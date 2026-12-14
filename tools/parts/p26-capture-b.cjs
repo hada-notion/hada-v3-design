@@ -1,0 +1,61 @@
+// node tools/parts/p26-capture-b.cjs [PROBE=1] — C-P26 03~07 조각 뜨기(학생 재원생 화면 docs/app/stu.html: 칸 선택 · 입력 · 오류 · 고르기 · 보조창 머리 고치기 · 열 머리 끌기). 앞에서 docs/index.html?srv=0&demo=1을 먼저 열어 예시 데이터를 채움. 조각 = tools/parts/p26/p26-*.html(env OUT으로 바꿈)
+const {chromium}=require("playwright"),http=require("http"),fs=require("fs"),path=require("path"),cp=require("child_process");
+const ROOT=path.join(__dirname,"..","..","docs"),OUT=process.env.OUT||path.join(__dirname,"p26");fs.mkdirSync(OUT,{recursive:true});
+const SH="/tmp/";
+const W=ms=>new Promise(r=>setTimeout(r,ms));
+const PROBE=!!process.env.PROBE;
+(async()=>{const srv=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split("?")[0]));fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end()}else{r.writeHead(200,{"content-type":f.endsWith(".html")?"text/html;charset=utf-8":"text/javascript"});r.end(d)}})});
+await new Promise(r=>srv.listen(0,"127.0.0.1",r));
+const saver=cp.spawn("node",[path.join(__dirname,"p37-save.cjs"),OUT,"5195"],{stdio:"ignore"});await W(700);
+const b=await chromium.launch();const errs=[];
+const base="http://127.0.0.1:"+srv.address().port;
+const fresh=async()=>{const pg=await b.newPage({viewport:{width:1440,height:900}});pg.on("pageerror",e=>errs.push(e.message));
+ await pg.goto(base+"/index.html?srv=0&demo=1");await W(3000);await pg.goto(base+"/app/stu.html?srv=0");await W(3200);
+ await pg.addScriptTag({url:"http://127.0.0.1:5195/snap.js"});await W(400);return pg};
+const snap=async(pg,js,name)=>{const r=await pg.evaluate("(()=>{const e="+js+";if(!e)return 'none';e.setAttribute('data-cap','1');const b=e.getBoundingClientRect();return Math.round(b.width)+'x'+Math.round(b.height)})()");console.log(name,r);if(r!=='none'&&!PROBE){console.log(await pg.evaluate("SNAP(document.querySelector('[data-cap]'),'p26-"+name+"')"));}await pg.evaluate("document.querySelector('[data-cap]')&&document.querySelector('[data-cap]').removeAttribute('data-cap')")};
+const TBL="(()=>[...document.querySelectorAll('div')].filter(x=>{const r=x.getBoundingClientRect();return r.left>298&&r.left<315&&r.top>195&&r.top<215&&r.width>690&&r.width<1140&&r.height>300&&(x.textContent.includes('홍지민')||x.textContent.includes('하다중학교'))}).sort((a,b)=>a.textContent.length-b.textContent.length)[0])()";
+const ASB="(()=>[...document.querySelectorAll('div')].filter(x=>{const r=x.getBoundingClientRect();return r.left>1040&&r.left<1080&&r.width>340&&r.width<400&&r.top>300&&r.height>400&&x.textContent.includes('기본')&&x.textContent.includes('연락처')}).sort((a,b)=>a.textContent.length-b.textContent.length)[0])()";
+const ASH="(()=>[...document.querySelectorAll('div')].filter(x=>{const r=x.getBoundingClientRect();return r.left>1040&&r.left<1080&&r.width>340&&r.width<400&&r.top>180&&r.top<200&&r.height>90&&r.height<190&&x.textContent.includes('재원')}).sort((a,b)=>a.textContent.length-b.textContent.length)[0])()";
+const shot=async(pg,n)=>pg.screenshot({path:SH+"c26-"+n+".png"});
+// ── 칸 선택 · 입력 · 오류 · 드롭다운 (표 칸 입력창)
+let pg=await fresh();
+await pg.mouse.click(420,320);await W(700);
+await snap(pg,TBL,"cell-sel-t");await snap(pg,ASB,"link-sel-a");
+await pg.keyboard.press("Enter");await W(500);await pg.keyboard.type(" B");await W(400);
+await snap(pg,TBL,"cell-edit-t");await snap(pg,ASH,"link-type-h");await shot(pg,"edit");
+await pg.keyboard.press("Control+A");await pg.keyboard.press("Backspace");await pg.keyboard.press("Enter");await W(700);
+await snap(pg,TBL,"cell-err-t");await shot(pg,"err");
+await pg.keyboard.press("Escape");await W(400);
+await pg.mouse.dblclick(740,320);await W(800);
+await snap(pg,TBL,"cell-dd-t");await shot(pg,"dd");
+await pg.close();
+// ── 표 칸 학년 선택 → 보조창 같은 줄 켜짐 / 보조창 학년 고르기
+pg=await fresh();
+await pg.mouse.click(420,320);await W(800);await pg.mouse.click(740,320);await W(800);
+await snap(pg,TBL,"link-sel-t");await snap(pg,ASB,"link-sel-a");await shot(pg,"link");
+await pg.mouse.click(1217,469);await W(800);
+await snap(pg,TBL,"link-pick-t");await snap(pg,ASB,"aside-pick-b");await shot(pg,"pick");
+await pg.close();
+// ── 보조창 제목 고치기 · 비움 경고
+pg=await fresh();
+await pg.mouse.click(420,320);await W(700);
+await snap(pg,ASH,"as-normal-h");
+await pg.mouse.click(1166,255);await W(700);
+await snap(pg,ASH,"as-edit-h");await shot(pg,"asedit");
+await pg.keyboard.press("Control+A");await pg.keyboard.type("김서연 B");await W(400);
+await snap(pg,ASH,"as-typing-h");
+await pg.keyboard.press("Enter");await W(500);
+await snap(pg,ASH,"as-saved-h");await shot(pg,"assaved");
+await pg.mouse.click(1166,255);await W(600);
+await pg.keyboard.press("Control+A");await pg.keyboard.press("Backspace");await pg.keyboard.press("Enter");await W(700);
+await snap(pg,ASH,"as-empty-h");await shot(pg,"asempty");
+await pg.close();
+// ── 열 최소 폭: 학교 열 머리 오른쪽 끝 끌기
+pg=await fresh();
+await snap(pg,TBL,"col-before-t");
+await pg.mouse.move(688,229);await W(300);await pg.mouse.down();
+await pg.mouse.move(660,229,{steps:5});await W(300);await snap(pg,TBL,"col-narrow-t");await shot(pg,"colnarrow");
+await pg.mouse.move(540,229,{steps:12});await W(400);await snap(pg,TBL,"col-min-t");await shot(pg,"colmin");
+await pg.mouse.up();await W(400);
+await pg.close();
+await b.close();saver.kill();srv.close();console.log(errs)})();

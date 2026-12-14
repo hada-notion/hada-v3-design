@@ -984,8 +984,15 @@
    "size": "160x39"
   },
   "cal-bar-list": {
-   "app": "cal",
-   "steps": [],
+   "app": "schcalstd",
+   "steps": [
+    {
+     "click": {
+      "label": "목록",
+      "k": 0
+     }
+    }
+   ],
    "pick": [
     1,
     0,
@@ -994,8 +1001,11 @@
     0,
     0
    ],
-   "score": 0.924,
-   "size": "1039x48"
+   "score": 0.925,
+   "size": "1111x48",
+   "manual": true,
+   "ok": true,
+   "demo": false
   },
   "cal-bar-month": {
    "app": "cal",
@@ -1033,7 +1043,7 @@
    "size": "1039x48"
   },
   "cal-bar-year": {
-   "app": "cal",
+   "app": "schcalstd",
    "steps": [
     {
      "click": {
@@ -1050,8 +1060,11 @@
     0,
     0
    ],
-   "score": 0.927,
-   "size": "1029x48"
+   "score": 0.924,
+   "size": "1101x48",
+   "manual": true,
+   "ok": true,
+   "demo": false
   },
   "cal-drag-month-bar": {
    "app": "cal",
@@ -1115,13 +1128,7 @@
   },
   "cal-month": {
    "app": "cal",
-   "steps": [
-    {
-     "click": {
-      "label": "채팅 펴기"
-     }
-    }
-   ],
+   "steps": [],
    "pick": [
     1,
     0,
@@ -1156,13 +1163,7 @@
   },
   "cal-views-month": {
    "app": "cal",
-   "steps": [
-    {
-     "click": {
-      "label": "채팅 펴기"
-     }
-    }
-   ],
+   "steps": [],
    "pick": [
     1,
     0,
@@ -1178,16 +1179,12 @@
    "ok": true
   },
   "cal-year": {
-   "app": "cal",
+   "app": "schcalstd",
    "steps": [
     {
      "click": {
-      "label": "채팅 펴기"
-     }
-    },
-    {
-     "click": {
-      "label": "연간"
+      "label": "연간",
+      "k": 0
      }
     }
    ],
@@ -1198,10 +1195,11 @@
     0,
     0
    ],
-   "score": 0.919,
-   "size": "763x694",
+   "score": 0.917,
+   "size": "1111x694",
    "manual": true,
-   "ok": true
+   "ok": true,
+   "demo": false
   },
   "toolrow-cal": {
    "app": "cal",
@@ -1228,13 +1226,13 @@
    "size": "1095x42"
   },
   "cal-monthpick": {
-   "app": "cal",
+   "app": "schcalstd",
    "steps": [
     {
-     "click": {
-      "label": "달 골라 가기",
-      "k": 0
-     }
+     "js": "[...document.querySelectorAll('div,span,button')].filter(e=>e.textContent.trim()==='2026년 12월'&&e.getBoundingClientRect().top>190&&e.getBoundingClientRect().top<260).pop().click()"
+    },
+    {
+     "wait": 600
     }
    ],
    "pick": [
@@ -1244,10 +1242,13 @@
     0,
     0,
     0,
-    2
+    1
    ],
    "score": 1,
-   "size": "248x166"
+   "size": "248x170",
+   "manual": true,
+   "ok": true,
+   "demo": false
   },
   "period-head": {
    "app": "feestd",
@@ -1295,16 +1296,12 @@
    "size": "248x166"
   },
   "cal-list": {
-   "app": "cal",
+   "app": "schcalstd",
    "steps": [
     {
      "click": {
-      "label": "채팅 펴기"
-     }
-    },
-    {
-     "click": {
-      "label": "목록"
+      "label": "목록",
+      "k": 0
      }
     }
    ],
@@ -1315,10 +1312,11 @@
     0,
     0
    ],
-   "score": 0.938,
-   "size": "763x694",
+   "score": 0.953,
+   "size": "1111x694",
    "manual": true,
-   "ok": true
+   "ok": true,
+   "demo": false
   },
   "cal-create-week": {
    "app": "cal",
@@ -1680,37 +1678,9 @@
    "ok": true,
    "demo": false
   },
-  "cal-legend": {
-   "app": "cal",
-   "steps": [
-    {
-     "click": {
-      "label": "채팅 펴기"
-     }
-    }
-   ],
-   "pick": [
-    1,
-    0,
-    4,
-    0,
-    0,
-    0,
-    4
-   ],
-   "score": 1,
-   "size": "223x22",
-   "manual": true,
-   "ok": true
-  },
   "cal-empty-search": {
    "app": "cal",
    "steps": [
-    {
-     "click": {
-      "label": "채팅 펴기"
-     }
-    },
     {
      "click": {
       "label": "검색 (Ctrl+F)"
@@ -1736,11 +1706,6 @@
   "cal-hover-card": {
    "app": "cal",
    "steps": [
-    {
-     "click": {
-      "label": "채팅 펴기"
-     }
-    },
     {
      "js": "const e=[...document.querySelectorAll(\"*\")].filter(x=>x.children.length==0&&(x.textContent||\"\").includes(\"강사 회의\")&&x.getBoundingClientRect().width>0)[0]; const r=e.getBoundingClientRect(); for(const t of [\"pointerover\",\"mouseover\",\"pointerenter\",\"mouseenter\",\"pointermove\",\"mousemove\"]) e.dispatchEvent(new MouseEvent(t,{bubbles:true,clientX:r.left+10,clientY:r.top+8}));"
     },
@@ -2878,6 +2843,89 @@
    "manual": true,
    "ok": true,
    "demo": true
+  },
+  "cal-filter-cat": {
+   "app": "cal",
+   "steps": [],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0,
+    1,
+    0
+   ],
+   "score": 1,
+   "size": "100x32",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "cal-filter-sub": {
+   "app": "cal",
+   "steps": [],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0,
+    1,
+    1
+   ],
+   "score": 1,
+   "size": "100x32",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "cal-filter-pop": {
+   "app": "cal",
+   "steps": [
+    {
+     "js": "[...document.querySelectorAll('div,span')].filter(e=>e.textContent.trim()==='분류'&&e.getBoundingClientRect().top>190)[0].click()"
+    },
+    {
+     "wait": 500
+    }
+   ],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0,
+    1,
+    0,
+    2
+   ],
+   "score": 0.981,
+   "size": "210x284",
+   "manual": true,
+   "ok": true,
+   "demo": false
+  },
+  "cal-views-4": {
+   "app": "schcalstd",
+   "steps": [],
+   "pick": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0,
+    2
+   ],
+   "score": 1,
+   "size": "211x32",
+   "manual": true,
+   "ok": true,
+   "demo": false
   }
  }
 }
