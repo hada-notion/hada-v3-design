@@ -14,7 +14,7 @@
     var name = test ? '시험화면 · 서버 데이터' : '작업화면 · 예시 데이터';
     var other = test ? '작업화면' : '시험화면';
     function url(v) { var u = new URL(location.href); u.searchParams.set('srv', v); u.hash = ''; return u.toString(); }
-    var css = '#hada-mode{position:fixed;right:340px;top:14px;z-index:2147483000;font-family:⟦값:글꼴-기본⟧;⟦값:글자꼴-세부설명-강조⟧;line-height:1;padding:7px 10px;border-radius:999px;border:1px solid rgba(0,0,0,.12);cursor:pointer;opacity:.85}' +
+    var css = '#hada-mode{position:fixed;right:340px;top:14px;z-index:2147483000;font-family:⟦값:글꼴-기본⟧;⟦값:글자꼴-세부설명-강조⟧;line-height:1;padding:⟦값:간격-기본⟧px ⟦값:간격-칸여백⟧px;border-radius:⟦값:모서리-둥근⟧px;border:1px solid rgba(0,0,0,.12);cursor:pointer;opacity:.85}' +
       '#hada-mode:hover{opacity:1}#hada-mode.w{background:#fff;color:#37352f}#hada-mode.t{background:#37352f;color:#fff}' +
       '#hada-mode-stop{position:fixed;inset:0;z-index:2147483001;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font-family:⟦값:글꼴-기본⟧;⟦값:글자꼴-본문⟧;line-height:1.6;color:#37352f;text-align:center}' +
       '#hada-mode-stop button{margin-top:12px;font-family:⟦값:글꼴-기본⟧;⟦값:글자꼴-본문-강조⟧;padding:8px 16px;border-radius:8px;border:1px solid #d3d1cb;background:#fff;cursor:pointer}' +

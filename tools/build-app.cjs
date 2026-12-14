@@ -344,10 +344,10 @@ html,body{height:100%;margin:0;overflow:hidden}
 #gate:focus{outline:none}
 .g-tag{position:absolute;left:32px;top:28px;padding:3px 10px;border-radius:999px;background:${HV("회색-2")};⟦값:글자꼴-세부설명-강조⟧;color:${HV("회색-8")}}
 .g-split{position:absolute;inset:0;display:flex}
-.g-hero{position:relative;overflow:hidden;flex:0 0 50%;box-sizing:border-box;padding:56px 72px;display:flex;flex-direction:column;justify-content:space-between;background:${HV("브랜드")};color:${HV("회색-1")}}
+.g-hero{position:relative;overflow:hidden;flex:0 0 50%;box-sizing:border-box;padding:56px 72px /*직접 그림(대표 허락)*/;display:flex;flex-direction:column;justify-content:space-between;background:${HV("브랜드")};color:${HV("회색-1")}}
 .g-ph{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity .7s ease}
 .g-ph.on{opacity:1}
-.g-phbtn{position:absolute;top:56px;right:72px;z-index:2;display:flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid rgba(255,255,255,0.4);border-radius:8px;background:rgba(16,28,70,0.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:${HV("회색-1")};font:inherit;⟦값:글자꼴-본문-강조⟧;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,0.4)}
+.g-phbtn{position:absolute;top:56px;right:72px;z-index:2;display:flex;align-items:center;gap:6px;padding:⟦값:간격-기본⟧px ⟦값:간격-칸여백⟧px;border:1px solid rgba(255,255,255,0.4);border-radius:⟦값:모서리-기본⟧px;background:rgba(16,28,70,0.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:${HV("회색-1")};font:inherit;⟦값:글자꼴-본문-강조⟧;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,0.4)}
 .g-phbtn:hover{background:rgba(16,28,70,0.7)}
 .g-phbtn:focus-visible{outline:2px solid ${HV("회색-1")};outline-offset:2px}
 .g-phbtn{opacity:0;pointer-events:none;transition:opacity .15s}.g-hero:hover .g-phbtn,.g-phbtn:focus-visible{opacity:1;pointer-events:auto}   /* 사진 변경 = 원장·실장만(부품이 역할 보고 넣음), 사진 위에 마우스 · 키보드 포커스일 때만(대표 261213) */
@@ -358,15 +358,15 @@ ${TOAST_CSS}
 .g-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,28,70,0.9) 0%,rgba(20,34,84,0.6) 30%,rgba(24,40,96,0.12) 55%,rgba(24,40,96,0) 100%)}
 .g-hero.g-photo::after{display:none}
 .g-hero.g-photo>*:not(.g-ph):not(.g-shade):not(.g-phbtn){position:relative}
-.g-bot{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.g-cap{display:flex;align-items:center;gap:10px;⟦값:글자꼴-세부설명-강조⟧;color:${HV("회색-1")};text-shadow:0 1px 2px rgba(0,0,0,0.6),0 0 8px rgba(0,0,0,0.45)}
-.g-dots{display:flex;gap:6px}
-.g-dots i{width:6px;height:6px;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,0.45);background:rgba(255,255,255,0.45);transition:width .3s,background .3s}
+.g-bot{display:flex;align-items:center;justify-content:space-between;gap:⟦값:간격-묶음⟧px}
+.g-cap{display:flex;align-items:center;gap:⟦값:간격-칸여백⟧px;⟦값:글자꼴-세부설명-강조⟧;color:${HV("회색-1")};text-shadow:0 1px 2px rgba(0,0,0,0.6),0 0 8px rgba(0,0,0,0.45)}
+.g-dots{display:flex;gap:⟦값:간격-기본⟧px}
+.g-dots i{width:6px;height:6px;border-radius:⟦값:모서리-작은⟧px;box-shadow:0 1px 3px rgba(0,0,0,0.45);background:rgba(255,255,255,0.45);transition:width .3s,background .3s}
 .g-dots i.on{width:18px;background:${HV("회색-1")}}
 @media (prefers-reduced-motion:reduce){.g-ph,.g-dots i{transition:none}}
 .g-hero::after{content:"";position:absolute;right:-180px;bottom:-180px;width:520px;height:520px;border-radius:50%;border:72px solid rgba(255,255,255,0.06);pointer-events:none}
 .g-logo svg{width:120px;height:auto;display:block}
-.g-pitch{display:flex;flex-direction:column;gap:16px;max-width:460px}
+.g-pitch{display:flex;flex-direction:column;gap:⟦값:간격-묶음⟧px;max-width:460px}
 .g-h1{⟦값:글자꼴-표지⟧;line-height:1.3;letter-spacing:-0.01em}
 .g-sub{⟦값:글자꼴-안내글⟧;line-height:1.6;color:rgba(255,255,255,0.8)}
 .g-feat{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-direction:column;gap:20px}
@@ -386,11 +386,11 @@ ${TOAST_CSS}
 .g-stat span{⟦값:글자꼴-본문⟧;color:rgba(255,255,255,0.75)}
 .g-nar{display:none}
 @media (max-width:900px){.g-hero{display:none}.g-rlogo{display:block}.g-nar{display:block}}
-.g-top{position:absolute;top:0;right:20px;height:55px;display:flex;align-items:center;z-index:6}
-.g-aca{box-sizing:border-box;border:1px solid ${HV("회색-2.2")};border-radius:12px;background:${HV("회색-1")};width:100%;min-height:72px;padding:12px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;text-align:left;font-family:inherit;color:inherit}
+.g-top{position:absolute;top:0;right:⟦값:간격-틀⟧px;height:55px;display:flex;align-items:center;z-index:6}
+.g-aca{box-sizing:border-box;border:1px solid ${HV("회색-2.2")};border-radius:⟦값:모서리-큰⟧px;background:${HV("회색-1")};width:100%;min-height:72px;padding:⟦값:간격-칸여백⟧px ⟦값:간격-묶음⟧px;display:flex;align-items:center;gap:⟦값:간격-묶음⟧px;cursor:pointer;text-align:left;font-family:inherit;color:inherit}
 .g-aca:hover{background:${HV("회색-1.3")}}
 .g-aca.on{border-color:${HV("브랜드")};background:${HV("회색-1.6")}}
-.g-ini{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;⟦값:글자꼴-소제목⟧;flex:none}
+.g-ini{width:40px;height:40px;border-radius:⟦값:모서리-큰⟧px;display:flex;align-items:center;justify-content:center;⟦값:글자꼴-소제목⟧;flex:none}
 .g-col{width:380px;display:flex;flex-direction:column;align-items:center;gap:28px}
 .g-card{box-sizing:border-box;border:1px solid ${HV("회색-2.2")};border-radius:12px;background:${HV("회색-1")};width:100%;padding:24px;display:flex;flex-direction:column;gap:14px}
 .g-btn{height:48px;border:1px solid ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};display:flex;align-items:center;justify-content:center;gap:12px;⟦값:글자꼴-본문-강조⟧;color:${HV("회색-9")};cursor:pointer;font-family:inherit}
@@ -442,7 +442,7 @@ ${TOAST_CSS}
 .g-load{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:${HV("회색-1.7")}}
 .g-load-t{⟦값:글자꼴-본문⟧;color:${HV("회색-6")}}
 .g-blogo{color:${HV("회색-9")}}
-.g-bcol{width:440px;display:flex;flex-direction:column;gap:16px}
+.g-bcol{width:440px;display:flex;flex-direction:column;gap:⟦값:간격-묶음⟧px}
 @media (max-width:767px){.g-col,.g-bcol{max-width:calc(100% - 32px)}}   /* 휴대폰 폭: 입구 칸(로그인 380 · 관 선택 440)이 화면 끝에 붙던 것 → 양옆 16px(대표 검수 261213) */
 .g-bk{⟦값:글자꼴-본문-강조⟧;color:${HV("회색-6")};margin-bottom:4px}
 .g-bs{⟦값:글자꼴-본문⟧;color:${HV("회색-6")};margin-top:4px}
@@ -450,11 +450,12 @@ ${TOAST_CSS}
 .g-ini{background:var(--bg);color:var(--ink)}
 .g-am{flex:1;display:flex;flex-direction:column;line-height:1.4}
 .g-an{⟦값:글자꼴-소제목⟧}
-.g-ad{⟦값:글자꼴-본문⟧;color:${HV("회색-6")}}
-.g-ac{color:${HV("회색-6")}}
+.g-ad{⟦값:글자꼴-세부설명⟧;color:${HV("회색-6")}}
+.g-ac{⟦값:글자꼴-본문⟧;color:${HV("회색-6")}}
 .g-bn{⟦값:글자꼴-세부설명⟧;color:${HV("회색-6")};line-height:1.6}
 /* 관이 많을 때(대표 261213): 한 쪽 5개 · 점(사진 점과 같은 모양) + 좌우 화살표 + ←/→ · 관 16개부터 점 위에 이름 찾기 · 전체 관 줄은 점 아래 고정 */
-.g-blist{display:flex;flex-direction:column;gap:16px}
+.g-blist{display:flex;flex-direction:column;gap:⟦값:간격-묶음⟧px}
+.g-brows{display:flex;flex-direction:column;gap:⟦값:간격-기본⟧px}
 .g-pg{display:flex;align-items:center;justify-content:center;gap:12px}
 .g-pg button{width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:${HV("회색-6")};font:inherit;⟦값:글자꼴-안내글⟧;line-height:1;cursor:pointer}
 .g-pg button:hover{background:${HV("회색-2")}}.g-pg button[disabled]{opacity:.35;cursor:default;background:transparent}
@@ -463,7 +464,7 @@ ${TOAST_CSS}
 .g-bfind{box-sizing:border-box;width:100%;height:40px;padding:0 12px;border:1px solid ${HV("회색-3")};border-radius:8px;background:${HV("회색-1")};font:inherit;⟦값:글자꼴-본문⟧;color:${HV("회색-9")}}
 .g-bfind:focus{outline:none;border-color:${HV("브랜드")}}
 .g-bnone{padding:16px 4px;⟦값:글자꼴-본문⟧;color:${HV("회색-6")}}
-.g-allbr{box-sizing:border-box;width:100%;height:48px;padding:0 16px;border:0;border-radius:10px;background:${HV("회색-2")};color:${HV("회색-8")};display:flex;align-items:center;gap:10px;font:inherit;⟦값:글자꼴-본문-강조⟧;cursor:pointer;text-align:left}
+.g-allbr{box-sizing:border-box;width:100%;height:48px;padding:0 ⟦값:간격-묶음⟧px;border:0;border-radius:⟦값:모서리-큰⟧px;background:${HV("회색-2")};color:${HV("회색-8")};display:flex;align-items:center;gap:⟦값:간격-칸여백⟧px;font:inherit;⟦값:글자꼴-본문-강조⟧;cursor:pointer;text-align:left}
 .g-allbr:hover{background:${HV("회색-2.2")}}.g-allbr:focus-visible{outline:2px solid ${HV("브랜드")};outline-offset:2px}
 .g-allbr .g-si{width:18px;height:18px;flex:none;color:${HV("회색-6")}}.g-allt{flex:1}.g-allm{⟦값:글자꼴-세부설명⟧;color:${HV("회색-6")}}
 .g-dlg{position:fixed;inset:0;z-index:300;background:rgba(31,30,27,0.32);display:flex;align-items:center;justify-content:center}
