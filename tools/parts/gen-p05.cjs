@@ -16,7 +16,7 @@ const TI = MONTH0.indexOf('<sc-if value="{{calTrayOn}}"'), MONTH = MONTH0.slice(
 const TPLS = { "cal-bar": BAR, "cal-list": LIST, "cal-month": MONTH0, "cal-week": WEEK, "cal-year": YEAR, "cal-roster": ROSTER };
 
 // ── 이름 바꾸기: 장면마다 값 이름 앞에 장면 열쇠를 붙여 한 장에 여러 장면이 같은 템플릿을 써도 값이 섞이지 않게 ──
-const TOP = /^(cal[A-Za-z0-9]*|cardsPb|chipM)$/;
+const TOP = /^(cal[A-Za-z0-9]*|cardsPb|chipM|pn|pm[A-Za-z0-9]*)$/;   // pn · pm* = 기간 넘김 머리 · 기간 새 키 값(21번 장)
 const put = (tpl, P) => tpl.replace(/\{\{(\s*!?\s*)([A-Za-z][A-Za-z0-9]*)/g, (m, a, n) => (TOP.test(n) ? "{{" + a + P + n : m));
 const NOOP = () => {};
 const VALS = {}, REAL = {};   // VALS = 산출물에 싣는 값(JSON) · REAL = 함수까지 든 원본(형 표시용)
@@ -242,6 +242,24 @@ if (process.env.P05_MISSING) console.log("뜻 빠짐", missing.join(" "));
 const specBody = `<div style="border:1px solid ${LINE};border-radius:10px;overflow:hidden">${rowH("이름", "형", "예", "뜻 [읽는 부품]", true)}${topRows.join("")}</div><div style="font-size:13px;font-weight:700;margin-top:6px">목록 안쪽 칸 — 이름 = 목록이름[].칸이름 (예는 첫 줄)</div><div style="border:1px solid ${LINE};border-radius:10px;overflow:hidden">${rowH("이름", "형", "예", "뜻", true)}${innerRows.join("")}</div>`;
 card("20", "입력 값 규격 — 템플릿이 읽는 {{값}} 이름 전부", `tpl 여섯 개에서 <code>｛｛이름｝｝</code>을 정규식으로 뽑아 자동으로 만든 표(템플릿이 바뀌면 생성기를 다시 돌려 따라옴). 값은 엔진 calView(cal-lib.js)가 만들어 줌 — 아래 '예'는 이 장 장면의 예시 값. 형 '함수'는 누르기 · 입력 동작(콜백, 장에서는 비어 있음). [ ] 안 = 그 이름을 읽는 tpl. 고르는 쪽 설정은 명세 cal 선언(공통틀표-규칙)이 정함.`, specBody);
 
+// 21 기간 새 키 — 일 · 학기 · 단위 칩 · 끝남 접힘 · 밀린 것 (대표 261214, 명세 period.unit '일' · '학기' · units · done:'fold' · overdue:true)
+{ const MENU = path.join(__dirname, "..", "menus", "parts"), val = (t) => t.replace(/⟦값:([^⟧]+)⟧/g, (m, k) => C(k)),
+    grab = (file, re) => { const m = val(fs.readFileSync(file, "utf8")).match(re); if (!m) throw new Error("기간 새 키 마크업을 못 찾음: " + file); return m[0]; },
+    CHIPS = grab(path.join(MENU, "title-row.html"), /<sc-if value="\{\{pmUnOn\}\}"[^\n]*<\/sc-if>/), BAND = grab(path.join(T, "table-cf.html"), /<sc-if value="\{\{pmBandOn\}\}"[^\n]*<\/sc-if>/), FOLD = grab(path.join(T, "table-grid.html"), /<sc-if value="\{\{pmFoldOn\}\}"[\s\S]*?<\/button><\/sc-if>/), PN = rd("period-nav");
+  const pn = (o) => ({ pn: LB.pnMake(Object.assign({ prev: NOOP, next: NOOP, today: NOOP }, o)) }), chips = (A, on) => ({ pmUnOn: true, pmUns: A.map((t, i) => ({ k: "u" + i, t, on: i === on ? "true" : "false", bg: i === on ? C("파랑-2") : C("회색-1"), line: i === on ? ACC : C("회색-3"), ink: i === on ? ACC : C("회색-8"), pick: NOOP })) });
+  const st = (t, h) => `<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:${SUB}">${esc(t)}</span>${h}</div>`, pageStack = (A) => `<div style="display:flex;flex-direction:column;gap:18px">${A.join("")}</div>`;
+  const none = { pmFoldOn: false, pmFoldTopOn: false, pmOdOn: false, pmBandOn: false, pmFoldExp: "false", pmFoldT: "", pmOdT: "", pmFoldTog: NOOP };
+  const row = (n, t, st) => `<div style="display:grid;grid-template-columns:140px 1fr 90px;align-items:center;height:40px;padding:0 16px;border-top:1px solid ${LINE};font-size:14px;background:${C("회색-1")};color:${INK}"><span>${n}</span><span style="color:${SUB}">${t}</span><span style="color:${st === "밀림" ? C("주황-7") : SUB}">${st}</span></div>`;
+  card("21", "기간 새 키 — 일 · 학기 · 단위 칩 · 끝남 접힘 · 밀린 것", "명세 period 에 키만 더해 켬(새 블록 없음). unit:'일'(‹ 12월 14일(일) › [오늘]) · unit:'학기'(시즌 목록 seasons 를 앞뒤로 넘김 · [지금 시즌]) · units:['일','주','달'](머리 아래 단위 칩 줄 · 고른 단위는 그 사람 · 그 메뉴 브라우저에 기억) · done:'fold' + doneIf(줄)(기간 안 끝난 줄은 목록 맨 아래 '끝남 n' 한 줄로 접힘 · 누르면 펼침 · 기간 밖 끝난 줄은 안 보임) · overdue:true(기간과 상관없이 안 끝난 지난 줄은 맨 위 '밀린 것 n'). 키가 없는 화면은 모양 그대로.",
+    pageStack([
+      st("일 — ‹ 12월 13일(토) › [오늘]", box("s21a", [PN], pn({ t: "12월 13일(토)", unit: "일" }), { bare: true, w: 520 })),
+      st("학기 — ‹ 이번 학기 › [지금 시즌] (시즌 목록 = 예시 데이터의 시즌)", box("s21b", [PN], pn({ t: "이번 학기", unit: "학기" }), { bare: true, w: 520 })),
+      st("보조창 안 — size:'mini' (28px 화살표 · 14px 제목)", box("s21c", [PN], pn({ t: "12월 13일(토)", unit: "일", size: "mini" }), { bare: true, w: 360 })),
+      st("단위 칩 줄 — units:['일','주','달'] (머리 아래 · 옵션 칩 모서리-칩 4)", box("s21d", [CHIPS], chips(["오늘", "주", "달"], 0), { bare: true, w: 520 })),
+      st("밀린 것 — overdue:true (목록 맨 위에 늘 보임 · 기간 밖 안 끝난 줄)", box("s21e", [BAND, row("예시 비용 A", "11월 28일", "밀림"), row("예시 비용 B", "12월 2일", "밀림"), row("예시 비용 C", "12월 14일", "오늘")], Object.assign({}, none, { pmBandOn: true, pmOdOn: true, pmOdT: "밀린 것 2" }), { w: 760 })),
+      st("끝남 접힘(닫힘) — done:'fold' (맨 아래 한 줄)", box("s21f", [row("예시 비용 C", "12월 14일", "진행"), FOLD], Object.assign({}, none, { pmFoldOn: true, pmFoldT: "끝남 2 · 눌러서 펼침" }), { w: 760 })),
+      st("끝남 접힘(열림) — 끝난 줄이 맨 아래에 나옴", box("s21g", [row("예시 비용 C", "12월 14일", "진행"), row("예시 비용 D", "12월 14일", "완료"), row("예시 비용 E", "12월 14일", "완료"), FOLD], Object.assign({}, none, { pmFoldOn: true, pmFoldT: "끝남 2 · 접기", pmFoldExp: "true" }), { w: 760 }))
+    ])); }
 const cardsHtml = cards.join("\n");
 const H = parseInt(process.argv[3]) || 21900;
 const dc = `<!doctype html>

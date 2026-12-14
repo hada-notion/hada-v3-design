@@ -4,7 +4,7 @@
   tabK(j) { return (this.TL()[j === undefined ? (this.state.stab || 0) : j] || [])[1]; }
   tabOf(j) { const T = this.SPEC().tabs, k = this.tabK(j); return (k >= 0 && k < T.length) ? T[k] : null; }
   tabRows(data, j) { const t = this.tabOf(j), R = t && t.groupBy && this.rgGroup ? this.rgGroup(this.tabRows0(data, j), t.groupBy) : this.tabRows0(data, j); return !t || (t.status == null && !t.rows) ? this.ccApply(R) : R; }   /* 조건 칩은 상태 고르기와 같은 탭(상태 없는 탭)에서만 */
-  tabRows0(data, j) { const t = this.tabOf(j); if (this.isChart(j)) return []; data = this.pmRows(data, j); if (!t || t.rows || t.status == null) return this.scView(j) ? data.filter((d) => this.scSet().has(d.status)) : data.slice(); return data.filter((d) => d.status === t.status); }
+  tabRows0(data, j, nf) { const t = this.tabOf(j); if (this.isChart(j)) return []; data = this.pmRows(data, j); if (!t || t.rows || t.status == null) return this.pmFold(this.scView(j) ? data.filter((d) => this.scSet().has(d.status)) : data.slice(), j, nf); return this.pmFold(data.filter((d) => d.status === t.status), j, nf); }   /* 끝난 줄 접기(period.done:'fold')는 탭 거름 뒤에 */
   // 보기 거름(필터 규칙 — 끼움 주소 f= 포함 · 검색어)만 적용한 줄: 탭 개수 · 상태 칩 개수가 같이 씀(대표 작업 261213 — 끼운 수강학생 표 칩이 화면 전체 수를 세던 것)
   flRows(L, j) { const F = (this.cfgOf(j) || {}).fl, AT = this.AT(); if (F && F.rules && F.rules.length) L = L.filter((r) => F.m === 0 ? F.rules.every((x) => this.fHit(r, x)) : F.rules.some((x) => this.fHit(r, x))); const q = j === (this.state.stab || 0) ? (this.state.tsq || '').trim() : ''; if (q) L = L.filter((r) => (r.name + ' ' + AT.map((a) => this.attrText(r, a)).join(' ')).includes(q)); return L; }
   tabCount(j) { const n = this.flRows(this.tabRows(this.rows(j).filter((r) => !r.draft && this.brOk(r)), j), j).length, T = (this.TL && this.TL()[j]) || []; return T[0] === '전체' && typeof this.calOwnCount === 'function' ? n + this.calOwnCount() : n; }   /* 탭 숫자 = 그 탭 보기의 결과(탭마다 필터 · 지금 탭은 검색도) — 제목 수와 같게(261209-7) */
@@ -591,6 +591,7 @@
     else if ((CF.ord || []).length) { const P = {}; this.orderNames().forEach((n, i) => { P[n] = i; }); rows = rows.slice().sort((a, b) => P[a.name] - P[b.name]); }
     const gl = CF.gr.map((i) => AT[i]); const items = []; let flat = [];
     if (gl.length) rows = this.ooRun(() => rows.slice().sort((x, y) => { for (const at of gl) { const c = this.cmpA(x, y, at); if (c) return c; } return 0; }));
+    else rows = this.pmFloat(rows);   /* 기간 새 키: 정렬해도 밀린 줄 맨 위 · 끝난 줄(펼침) 맨 아래 */
     // C-P14 05: 보조창이 열려 있는 동안 새 줄 줄은 정렬·필터와 상관없이 맨 위(묶음 보기에서는 제 묶음 안 맨 위)
     if (S.nwId) { const i = rows.findIndex((r) => r.nid === S.nwId); if (i > 0) { const nw = rows[i], rest = rows.slice(0, i).concat(rows.slice(i + 1));
       if (!gl.length) rows = [nw].concat(rest); else { const k = (r) => gl.map((at) => this.attrText(r, at)).join('\u0001'), j = rest.findIndex((r) => k(r) === k(nw)); rest.splice(j < 0 ? rest.length : j, 0, nw); rows = rest; } } }
