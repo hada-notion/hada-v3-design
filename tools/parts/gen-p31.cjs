@@ -343,7 +343,7 @@ const r04 = card("04", "앱에 없음 — 옛 설계에 있던 것", "이 장을
 const TL = require("./sheet-tail.cjs");
 const tl31 = TL.tail({ id: "C-P31", no: ["05", "06"], title: "수강등록 창(enrAddDecl) · 수강 상태(enrState)",
   sources: ["tools/menus/class/enr-extra.js — 수강학생 덧붙임(enrAddDecl · enrBtns · plRowMenu · enrPatch · enrCap · enrSlotsOf)", "tools/menus/parts/val-lib.js — ENR()(상태 이름 4가지) · enrState(s, e, pz, day)", "tools/menus/parts/enr-terms.cjs · stu-judge.cjs — 위 val-lib 줄을 사본 없이 읽는 노드 쪽 통로(이 시트 견본이 씀)"],
-  check: [{ file: "tools/menus/class/enr-extra.js" }, { file: "tools/menus/parts/val-lib.js" }],
+  check: [{ file: "tools/menus/class/enr-extra.js" }, { file: "tools/menus/parts/shared-win-lib.js" }, { file: "tools/menus/parts/val-lib.js" }],
   note: "앱은 새 수강을 확인 창(수강등록)으로 받음 — 학생 · 클래스 · 수강 시작일 · 수강 시간. 저장 줄은 공용 저장 hada-v3-enr의 lx.bx. 수강 종료일(c2)은 저장된 줄에서 날짜로 고침(enrPatch). 상태는 저장하지 않고 날짜로 계산(enrState).",
   notAvail: ["시트의 '보조창'에서 수강 종료일을 같이 적는 칸 — 앱 수강등록 창은 수강 시작일만 받음(종료일은 저장된 줄에서)", "(?) 도움말 · 시작일 미정 안내 글은 앱이 값으로 받지 않음"],
   vals: [
@@ -360,7 +360,7 @@ const tl31 = TL.tail({ id: "C-P31", no: ["05", "06"], title: "수강등록 창(e
   ] });
 const tl32 = TL.tail({ id: "C-P32", no: ["04", "05"], title: "학생 · 클래스 고르기 값(수강등록 창 sel 칸 · plOpts)",
   sources: ["tools/menus/class/enr-extra.js — 수강학생 덧붙임(enrAddDecl · enrBtns · plRowMenu · enrPatch · enrCap · enrSlotsOf)"],
-  check: [{ file: "tools/menus/class/enr-extra.js" }],
+  check: [{ file: "tools/menus/class/enr-extra.js" }, { file: "tools/menus/parts/shared-win-lib.js" }],
   note: "앱은 두 고르기를 확인 창의 고르기 칸(kind 'sel')으로 줌 — 칸 하나가 { id, label, kind, v, opts: [{ v, t }] }. 표의 칸 입력창은 plOpts(칸 이름)가 같은 목록을 돌려줌.",
   notAvail: ["찾기 입력 · 최근 목록 · 이미 등록된 클래스 흐림(지금 반 · 예정 · 지난 수강 꼬리표) — enr-extra.js 값에 없음. 앱은 이미 같은 반에 수강 중이면 [등록]만 막고 이유를 보임"],
   vals: [
@@ -374,14 +374,14 @@ const tl32 = TL.tail({ id: "C-P32", no: ["04", "05"], title: "학생 · 클래�
   ] });
 const tl33 = TL.tail({ id: "C-P33", no: ["04", "05"], title: "종료하기 확인 창(enrBtns · plRowMenu)",
   sources: ["tools/menus/class/enr-extra.js — 수강학생 덧붙임(enrAddDecl · enrBtns · plRowMenu · enrPatch · enrCap · enrSlotsOf)"],
-  check: [{ file: "tools/menus/class/enr-extra.js" }, { file: "tools/menus/parts/val-lib.js" }],
-  note: "앱 종료하기는 날짜를 고르지 않음 — 수강 종료일 = 오늘로 고정(오늘이 마지막 수업 날, 내일부터 출결 명단에서 빠짐). 보조창 단추와 줄 메뉴가 같은 enrPatch로 저장. 확인 창 선언 모양은 아래.",
-  notAvail: ["마지막 수업 날을 직접 고르는 날짜 칸 · 여러 건 종료(선택 막대 \"종료하기\") — enr-extra.js에 없음(여러 건은 일괄 이월 하나뿐)"],
+  check: [{ file: "tools/menus/class/enr-extra.js" }, { file: "tools/menus/parts/shared-win-lib.js" }, { file: "tools/menus/parts/val-lib.js" }],
+  note: "앱 종료하기 창(공용 shared-win-lib winEnd)은 수강 종료일 칸(처음 = 오늘 = 오늘이 마지막 수업 날, 다음 날부터 출결 명단에서 빠짐)과 종료 사유(선택) 칸을 가짐. 보조창 단추가 같은 enrPatch로 저장(줄 메뉴 [수강 종료]는 오늘 고정 그대로). 확인 창 선언 모양은 아래.",
+  notAvail: ["여러 건 종료(선택 막대 \"종료하기\") — enr-extra.js에 없음(여러 건은 일괄 이월 하나뿐)"],
   vals: [
     ["r", "묶음", "{ name, c0, status, wait }", "종료할 수강 줄. status가 수강 중 · 예정 · 휴원일 때만 종료하기가 보임. wait(시작일 비움)은 '수강 시작'이 대신 보임"],
     ["id", "글", "\"end\"", "단추 열쇠(보조창 단추줄). 종류 tone: plain"],
     ["title", "글", "ENR().end", "확인 창 제목 = 수강 종료"],
-    ["whoT · who", "글 · 목록", "[\"이름 · 클래스\"]", "'종료할 수강' 머리와 줄(학생 이름 · 클래스 이름)"],
+    ["day · why", "글", "\"2026-12-14\" · \"\"", "수강 종료일(처음 = 오늘) · 종료 사유(선택). 창 틀은 shared-win-lib winEnd"],
     ["lines", "목록", "[{ t, s? }]", "'이 일이 일으키는 것' 줄들: 오늘이 마지막 수업 날 · 내일부터 출결 명단에서 빠짐 · 다른 수강 중 등록이 없으면 퇴원 후보로 안내"],
     ["warn", "글", "\"이미 쌓인 출결·수강료 기록은 그대로 남습니다\"", "확인 창 경고 한 줄(기록은 지우지 않음)"],
     ["okT", "글", "ENR().end", "확인 단추 글 = 수강 종료"],
@@ -390,7 +390,7 @@ const tl33 = TL.tail({ id: "C-P33", no: ["04", "05"], title: "종료하기 확�
   ] });
 const tl34 = TL.tail({ id: "C-P34", no: ["04", "05"], title: "다른 반으로 옮기기 — 앱 원본 없음(수강 줄 값으로)",
   sources: ["tools/menus/class/enr-extra.js — 수강학생 덧붙임(enrAddDecl · enrBtns · plRowMenu · enrPatch · enrCap · enrSlotsOf)", "tools/menus/class/enr-extra.js — ttCpPrev(st)(전날 계산, 일괄 이월이 씀) · enrHistEm(반 이동 이력 읽기)"],
-  check: [{ file: "tools/menus/class/enr-extra.js" }, { file: "tools/parts/gen-p31.cjs" }],
+  check: [{ file: "tools/menus/class/enr-extra.js" }, { file: "tools/menus/parts/shared-win-lib.js" }, { file: "tools/parts/gen-p31.cjs" }],
   note: "옮기기 창은 앱에 아직 없음. 이 시트 규칙: 고르는 것은 새 반과 새 반 첫 수업 날 하나. [옮기기] = 이전 수강 종료일을 그 전날로 + 새 수강(같은 학생 · 새 반 · 시작일 = 그날). 아래 값은 그 두 줄이 쓰는 앱의 수강 줄 칸이며, 새 반 · 날짜 두 값 이름은 이 시트(gen-p31)의 규칙.",
   notAvail: ["다른 반으로 옮기기 창(새 반 · 첫 수업 날 · 지난날 경고) — 앱에 아직 없음. 앱은 이력에서 '종료 후 3일 안에 다른 반 시작'을 '반 이동'으로 읽기만 하고, 같은 반 이어가기는 일괄 이월(enrcarry)"],
   vals: [
