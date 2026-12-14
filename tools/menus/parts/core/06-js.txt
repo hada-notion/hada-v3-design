@@ -253,16 +253,31 @@
   // 필터 값 종류: 글자 · 숫자 · 날짜 · 선택값 (학생 칸에는 숫자 칸이 없음)
   fType(a) { if (this.isNum(a)) return 'num'; const c = this.COLS().find((x) => x.name === a); return (c && c.type) || 'text'; }
   fOps(t) { return this.PROP_OPS()[t]; }   /* 연산 목록 = 속성 모듈(prop-lib) */
-  defRule(a) { const t = this.fType(a); return t === 'sel' ? [a, '이다', []] : (t === 'num' ? [a, '이상', ''] : (t === 'date' ? [a, '이후', ''] : [a, '포함', ''])); }
+  defRule(a) { const t = this.fType(a), o0 = (this.fOps(t) || this.fOps('text'))[0]; return (t === 'sel' || t === 'msel') ? [a, o0, []] : [a, o0, '']; }
   fHit(r, rule) {
-    const a = rule[0], t = this.fType(a), ops = this.fOps(t), op = ops.includes(rule[1]) ? rule[1] : ops[0], v = rule[2], v2 = rule[3];
+    const a = rule[0], t = this.fType(a), ops = this.fOps(t) || this.fOps('text'), op = ops.includes(rule[1]) ? rule[1] : ops[0], v = rule[2], v2 = rule[3];
+    const ymd = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), D = (q) => String(q || '').replace(/[./]/g, '-').replace(/\s.*$/, '');
     if (t === 'num') { const x = this.propNum(this.attrText(r, a)), N = (q) => (q === '' || q == null || isNaN(Number(q)) ? null : Number(q)), n1 = N(v), n2 = N(v2);
       if (op === '사이') { const lo = n1 == null ? -Infinity : (n2 == null ? n1 : Math.min(n1, n2)), hi = n2 == null ? Infinity : (n1 == null ? n2 : Math.max(n1, n2)); return x >= lo && x <= hi; }
       if (n1 == null) return true; return op === '이상' ? x >= n1 : (op === '이하' ? x <= n1 : x === n1); }
-    if (t === 'date') { const D = (q) => String(q || '').replace(/[./]/g, '-'), x = D(this.attrText(r, a)), d1 = D(v), d2 = D(v2);
+    if (t === 'date') { const x = D(this.attrText(r, a)), d1 = D(v), d2 = D(v2), now = new Date();   /* 빠른 조건 = 오늘 · 이번 주(월~일) · 이번 달(대표 261214) */
+      if (op === '오늘') return x === ymd(now);
+      if (op === '이번 주') { const m = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7)), e = new Date(m.getFullYear(), m.getMonth(), m.getDate() + 6); return !!x && x >= ymd(m) && x <= ymd(e); }
+      if (op === '이번 달') return !!x && x.slice(0, 7) === ymd(now).slice(0, 7);
       if (op === '기간') { if (!d1 && !d2) return true; return !!x && (!d1 || x >= d1) && (!d2 || x <= d2); } if (!d1) return true; return !!x && (op === '이후' ? x >= d1 : x <= d1); }
     const tx = this.attrText(r, a);
+    if (t === 'time') { const T = (q) => { const m = String(q || '').match(/(\d{1,2}):(\d{2})/); return m ? m[1].padStart(2, '0') + ':' + m[2] : ''; }, x = T(tx), t1 = T(v), t2 = T(v2);
+      if (op === '비어 있음') return x === ''; if (op === '사이') { if (!t1 && !t2) return true; return !!x && (!t1 || x >= t1) && (!t2 || x <= t2); } if (!t1) return true; return !!x && (op === '이후' ? x >= t1 : x <= t1); }
+    if (t === 'range') { const o = this.rngParse(tx), s = D(o.s), e = D(o.e) || s, td = ymd(new Date());   /* 칸 하나에 시작 · 끝(끝 없음 = 시작 하루) */
+      if (op === '비어 있음') return !s; if (!s) return false;
+      if (op === '진행 중') return s <= td && td <= e; if (op === '지난') return e < td; if (op === '앞으로') return s > td;
+      const d1 = D(v), d2 = D(v2); if (!d1 && !d2) return true; return (!d2 || s <= d2) && (!d1 || e >= d1); }   /* 겹침 */
+    if (t === 'toggle') { const c = this.COLS().find((x) => x.name === a), on = !!(c && c.get && c.get(r)); return op === '켬' ? on : !on; }
+    if (t === 'img') { const has = tx.trim() !== ''; return op === '있음' ? has : !has; }
     if (t === 'sel') { const L = Array.isArray(v) ? v : (v ? [v] : []); if (!L.length) return true; return op === '아님' ? !L.includes(tx) : L.includes(tx); }
+    if (t === 'msel') { const have = tx.split(/\s*[,·]\s*/).filter(Boolean), L = Array.isArray(v) ? v : (v ? [v] : []);
+      if (op === '비어 있음') return have.length === 0; if (!L.length) return true;
+      return op === '모두 포함' ? L.every((x) => have.includes(x)) : (op === '포함 안 함' ? !L.some((x) => have.includes(x)) : L.some((x) => have.includes(x))); }
     if (op === '비어 있음') return tx.trim() === '';
     if (v == null || v === '') return true;
     return op === '포함' ? tx.toLowerCase().includes(String(v).toLowerCase()) : (op === '아님' ? tx !== v : tx === v);
