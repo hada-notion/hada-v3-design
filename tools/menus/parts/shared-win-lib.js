@@ -19,6 +19,7 @@
   //   staff?(담당 후보 글 배열 — 없으면 글 칸), by0?(담당 처음 값), can(참거짓: 원장 · 실장만), at0('YYYY-MM-DDTHH:MM' 처음 일시), pend?:{ step, at, st:'예정', md } (이미 잡힌 예정 상담),
   //   ok(at 글, { kd, how, at, by, md }) => void|{ ok, fail } 저장 — 첫 값은 옛 부르는 쪽 그대로, 둘째가 새 칸 전부 }
   winConsult(o) {
+    /* TODO(2-4): 구분 목록 = 학원 옵션 '상담 단계'(서버 consult_step, 판 80, 순서 = 상담 순서) — consult-extra.js stuStepOrder()가 들어오면 그 함수로. 지금은 고정 이름(기본 이름은 '전화 문의 · 방문 상담 · 오리엔테이션'으로 바뀔 예정) */
     const KD = o.kds || ['전화 상담', '방문 상담', '오리엔테이션'], HW = o.hows || ['전화', '방문', '온라인', '문자'];
     return (v) => { const at = v.at === undefined ? o.at0 || '' : v.at, kd = v.kd === undefined ? (o.kd || KD[0]) : v.kd, how = v.how === undefined ? (o.how0 || (kd === '방문 상담' ? '방문' : kd === '전화 상담' ? '전화' : '')) : v.how,
         by = v.by === undefined ? o.by0 || '' : v.by, md = v.md === undefined ? '' : v.md, pend = o.pend || null, open = !!(pend && !String(pend.md || '').trim() && pend.st === '예정');
