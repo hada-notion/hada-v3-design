@@ -35,11 +35,11 @@ const c03 = card("03", "키 표 — 이미 됨 · 부품에 더함 · 엔진 큰
   ], [190, 90, 340]));
 
 const c04 = card("04", "쓰는 곳", "손글이 같은 일을 하는 곳(옮기기는 각 메뉴 몫 — 이 장은 부품까지).",
-  "명세 예: <code>readOnly: { why: '시즌은 시간표에서 고릅니다', go: { menu: ['클래스', '시간표'], label: '시간표에서 고치기' } }</code> · 탭 <code>{ label: '수강 묶음', groupBy: { by: '학생', count: 'n', t: '묶인 수강' } }</code> · 칸 <code>{ name: '시즌', readOnly: { why: '시간표에서 따라옴' } }</code>",
+  "명세 예: <code>readOnly: { why: '시즌은 시간표에서 고릅니다', go: { menu: ['클래스', '시간표'], label: '시간표에서 고치기' } }</code> · 추가만 막기 <code>readOnly: { why, only: 'add' }</code>(없거나 '전부'면 추가 · 수정 · 삭제 다 막음) · 탭 <code>{ label: '수강 묶음', groupBy: { by: '학생', count: 'n', t: '묶인 수강' } }</code> · 칸 <code>{ name: '시즌', readOnly: { why: '시간표에서 따라옴' } }</code>",
   tbl(["메뉴", "지금", "옮길 때"], [
     ["클래스 › 시즌 · 강의실 · 클래스 · 시간표", "서버 모드 읽기 전용(season-extra · room-extra · class-block · tt-extra) — 서버일 때만 perm", "화면이 늘 읽기 전용이 아니므로 <code>store.srv.ro</code>(C-P46)로 — readOnly는 늘 읽기 전용인 화면(설정 › DB 관리)"],
     ["설정 › DB 관리", "perm 읽기 전용 + 안내", "readOnly { why, go: 변경 기록 메뉴 }"],
-    ["학생 › 퇴원 · 신규문의", "noAdd '학생 추가는 학생 › 신규문의의…'", "readOnly { why, go }"],
+    ["학생 › 재원생 · 퇴원생 · 학생현황", "noAdd '학생 추가는 학생 › 신규문의의…' · '퇴원 처리는 재원생에서…'", "readOnly { why, only: 'add' } — 추가만 막음(줄 고치기 · 삭제는 그대로, 261214 옮김)"],
     ["클래스 › 시즌 칸 '시간표에서 따라옴'", "칸 ro + 안내 글", "cols[].readOnly { why }"],
     ["묶어 보기 탭(수강 · 출결 묶음)", "tabs[].rows → this.groupRows(…)", "tabs[].groupBy"],
   ], [190, 230, 200]));
