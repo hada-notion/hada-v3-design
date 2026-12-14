@@ -3,7 +3,10 @@
   // 끼워 넣는 보기(대표 261209 "보조창에도 공용 보기가 맞게 최적화되어"): 명세 E = { id, t, unit, kinds['list' | 'table' | 'check' | 'cal' | 'chart'], kind, rows(), key(x), line(x) → {t, s, b, bBg, bInk, dot},
   //   cols[{h, v(x), w, hide(클수록 먼저 숨김)}], check{t, opts[[이름, 색]], get(x), set(x, 값), can(x)}, date(x), dot(x), leg[{t, c}], bar(x) → {t, s, v 0~1, lab, c}, detail(x) → [[k, v, 미리 채움]], acts(x) → [{t, go}], add{t, go}, perm{add, edit}, none, note }
   //   보조창 맞춤: 그룹화 · 도구 줄 없음, 표는 칸 3개까지(숨기기 순서), 줄 누름 = 보조창 안 상세 + ‹ 돌아가기, 모양 고름 = 상태 emK(저장 안 함)
-  embedVals(E, c) {   /* 개별 페이지(대표 261213): 탭 안 줄을 누르면 오른쪽 보조창 자리(본문은 그대로 + 오른쪽 상세, 닫으면 전체 폭) — 보조창 안에서는 예전 그대로(목록 → 상세 + 돌아가기) */
+  embedVals(E, c) {   /* 공용 보조창 규칙(대표 261214): 탭 본문의 유일한 블록(em은 asDeclBlocks가 다른 블록을 안 그리게 함)은 탭 이름과 같은 제목 · 개수('일정 2건')를 다시 쓰지 않음 — 머리 줄에는 모양 바꾸기 · [+ 추가]만, 둘 다 없으면 줄 자체를 안 그림. 개수 = 탭 이름 옆 숫자(aside.tabN). 이름 비교가 아니라 규칙으로 판정 */
+    const o = this.embedVals1(E, c); if (o && o.on) { o.titTOn = false; o.titD = o.titD !== 'none' && (o.kOn || o.addOn) ? 'flex' : 'none'; } return o;
+  }
+  embedVals1(E, c) {   /* 개별 페이지(대표 261213): 탭 안 줄을 누르면 오른쪽 보조창 자리(본문은 그대로 + 오른쪽 상세, 닫으면 전체 폭) — 보조창 안에서는 예전 그대로(목록 → 상세 + 돌아가기) */
     if (E && E.menu && c && c.pg && typeof window !== 'undefined' && window.hadaPage && window.hadaPage.embSrc) { const src = window.hadaPage.embSrc(E.menu.at, E.menu.f, E.menu.tab, E.menu.pd); if (src) { const Z = E.zones || [], stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
       /* 칩 + 끼움(대표 261213 B안): 칩 줄 = 끼운 메뉴의 보기 탭 자리(왼쪽), 그 메뉴 도구 줄은 같은 줄 오른쪽. 칩마다 menu가 다름(한눈에 = 페이지 대시보드). 끼운 대시보드 카드 → hadaPageZone(at) = 같은 탭의 그 칩으로 */
       if (Z.length) window.hadaPageZone = (at) => { const z = Z.find((q) => q.at === at); if (!z) return false; z.pick(); return true; };
