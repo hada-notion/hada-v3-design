@@ -193,13 +193,13 @@
   dashSpec(j) { const k = this.tabK(j); if (k <= -2) { const t = (this.SPEC().tabs || [])[-2 - k]; return t && t.dash ? t.dash : undefined; } return this.SPEC().dash; }
   // 단형 본문(대표 261214 '대시 두 형태'): 명세 dash = { cols: '1:3' | '2:2' | '3:1'(4칸 격자 왼쪽:오른쪽), left, right(블록 선언 = 보조창 끼움 선언 embedDecl 꼴: src · t · kinds · line · where …), link: '칸'(왼쪽 · 오른쪽 같은 칸 이름) | { l, r } }.
   //   단마다 블록 하나(목록 · 표 · 캘린더 · 피드 — 공용 embedVals) 꽉 채움, 단 사이 세로 구분선 · 단 테두리 없음. link가 있으면 왼쪽 줄을 누른 값(dcSel)으로 오른쪽을 거름(다시 누르면 풀림). 폰 폭은 마크업(▼부품:dash-cols)이 위아래로 쌓음
-  dashCols(D) {
-    this.dashNarrowCss(); const NW = this.dashNarrow(), S = this.state, RT = String(D.cols || '1:3').split(':').map(Number), ok = RT.length === 2 && RT.every((n) => n >= 1 && n <= 3) && RT[0] + RT[1] === 4, FR = ok ? RT : [1, 3];
+  dashCols(D, r0, nw0) {   /* r0 = 개별 페이지 탭 단(aside-lib asCols)이 주는 줄 — $id · $name 자리표용(메뉴 탭 단은 줄 없음) */
+    this.dashNarrowCss(); const NW = nw0 != null ? nw0 : this.dashNarrow(), S = this.state, RT = String(D.cols || '1:3').split(':').map(Number), ok = RT.length === 2 && RT.every((n) => n >= 1 && n <= 3) && RT[0] + RT[1] === 4, FR = ok ? RT : [1, 3];
     const LK = D.link ? (typeof D.link === 'string' ? { l: D.link, r: D.link } : D.link) : null, sel = LK && S.dcSel ? S.dcSel : null;
     const get = (x, k) => { if (x == null) return ''; if (x[k] != null) return x[k]; if (x.f && x.f[k] != null) return x.f[k]; let v; try { v = this.attrText ? this.attrText(x, k) : ''; } catch (e) { v = ''; } return v == null ? '' : v; };
     const has = (x, k, v) => { const f = get(x, k), L = Array.isArray(f) ? f : String(f).split(/\s*[,·]\s*/).filter(Boolean); return L.map(String).indexOf(String(v)) >= 0; };
     const one = (B, side) => {
-      const E = B ? this.embedDecl(Object.assign({ id: 'dc' + side + ':' + (B.src || '') }, B), {}) : null; if (!E) return { on: false, dcSide: String(side), dcSt: '' };
+      const E = B ? this.embedDecl(Object.assign({ id: 'dc' + side + ':' + (B.src || '') }, B), r0 || {}) : null; if (!E) return { on: false, dcSide: String(side), dcSt: '' };
       if (LK && side === 0) { const z0 = E.line; E.go = (x) => { const v = String(get(x, LK.l)); this.setState({ dcSel: sel && sel.v === v ? null : { v } }); };
         E.line = (x) => { const z = z0(x); return sel && String(get(x, LK.l)) === sel.v ? Object.assign({}, z, { b: z.b || '보는 중', dot: this.accRes('⟦값:강조⟧') }) : z; }; }
       if (LK && side === 1 && sel) { const r0 = E.rows; E.rows = () => r0().filter((x) => has(x, LK.r, sel.v)); E.t = (E.t || '') + ' · ' + sel.v; }
