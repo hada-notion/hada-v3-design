@@ -257,7 +257,7 @@ window.addEventListener('storage',e=>{ if(e.key===RKEY||e.key==='hada-v3-perm') 
 document.addEventListener('keydown',e=>{ if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing) return; const k=e.code==='BracketLeft'?'[':e.code==='BracketRight'?']':e.key; if(k!=='['&&k!==']') return;
   const t=(e.composedPath&&e.composedPath()[0])||e.target; if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||(t.closest&&t.closest('hada-doc')))) return; const st=comp.state;   /* 그림자 안 편집기(hada-doc)에서 친 [ ]는 글자(대표 261211) */
   if(k==='['){ if(!('wide' in st)) return; e.preventDefault(); comp.setState({wide:!st.wide}); }
-  else { if(!('chat' in st)) return; e.preventDefault(); comp.setState(st.chat?{chat:false, cuser:true}:{chat:true, cuser:true}); } });
+  else { if(!('chat' in st)) return; e.preventDefault(); const shown=!!st.chat && !(typeof comp.frFit==='function' && comp.frFit().chat); comp.setState(shown?{chat:false, cuser:true}:{chat:true, cuser:true}); } });   /* 눈에 보이는 상태 기준: 좁은 자리 자동 접힘(chat:true인데 64)에서는 ]가 펼침 — 보조창이 열려 있어도(대표 261214) */
 /* 사이드 메뉴 아래 [메뉴 편집] = 설정 > 메뉴(menustd, 대표 261208 — DB 관리의 메뉴 편집 탭은 261213 설정 › 메뉴 한 곳으로 모음) */
 document.addEventListener('click',e=>{ const b=e.target.closest('aside[aria-label="사이드 메뉴"] button'); if(!b || b.textContent.trim()!=='메뉴 편집') return; e.stopPropagation();
   const st=comp.state; if(ID==='menustd') return;

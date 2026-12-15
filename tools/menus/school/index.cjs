@@ -21,7 +21,7 @@ module.exports = {
     rows: [] },
   // 학교(slstd) — 옛 손글 블록 school-block.js를 명세로 옮김(261213): 일반 표 + 학교 명세(이름 · 단위 · 탭 · 칸). 칸 읽기 · 보조창 · 현황 · 개요 = 덧붙임 tools/menus/school/school-extra.js
   { id: "slstd", noScreen: true, after: "schcal", file: "SchoolStd.dc.html", m: [4, 0], title: "학교", tn: "학교", noun: "학교", unit: "곳",
-    tabs: ["초등학교", "중학교", "고등학교"], cols: ["학교 구분", "주소", "학교 URL", "학교 코드", "동기화", "학사일정", "로고", "사용"], sel: ["학교 구분", "사용"],
+    tabs: ["초등학교", "중학교", "고등학교"], cols: ["학교 구분", "주소", "학교 URL", "학교 코드", "동기화", "학사일정", "사용"], sel: ["학교 구분", "사용"],
     rows: [] },
   ],
   // tools/parts/std-gens.json 항목 그대로

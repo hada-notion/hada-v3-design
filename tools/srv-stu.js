@@ -234,10 +234,20 @@
         const d = this.srvYmd(this.srvT(C['등록일시'])) || this.srvYmd(this.srvT(C['시작'])); if (d && (!M[sid] || d < M[sid])) M[sid] = d; });
       this.setState({ srvRegAt: M }); return r; });
   }
+  // ── 학적(학교 이력, 서버 판 83): 보기 '학적목록'(학생 · 학생id · 학교 · 학교id · 학교구분 · 시작달 · 끝달 — 끝달이 비면 지금 줄) → 학생id별 줄 목록 r.sch ──
+  // 줄 = { id(학적 줄 id), school, schoolId, lv(학교구분), from('YYYY-MM' · 비면 모름), to('YYYY-MM' · 비면 지금) } — 지금 줄 먼저, 그다음 시작달 늦은 순(서버 문서 판 83 화면 정렬). 학교급 어긋남 = 학생목록 열 '학교급어긋남'(true → r.schMis).
+  stuSchoolHistLoad() {
+    return this.srvCall({ op: 'slice', name: '학적목록' }).then((r) => {
+      if (!r || !r.ok) return r; const M = {}, ym = (v) => { const d = this.srvYmd(this.srvT(v)); return d ? d.slice(0, 7) : ''; };
+      (r.rows || []).forEach((x) => { const C = x.cells || {}, sid = C['학생id'] && C['학생id'].v != null ? String(C['학생id'].v) : ''; if (!sid) return;
+        (M[sid] = M[sid] || []).push({ id: String(x.row), school: this.srvT(C['학교']), schoolId: C['학교id'] && C['학교id'].v != null ? String(C['학교id'].v) : '', lv: this.srvT(C['학교구분']), from: ym(C['시작달']), to: ym(C['끝달']), src: C }); });
+      Object.keys(M).forEach((k) => M[k].sort((a, b) => (a.to ? 1 : 0) - (b.to ? 1 : 0) || String(b.from).localeCompare(String(a.from))));
+      this.setState({ srvSch: M }); return r; });
+  }
   static {
     this.srvWrap({
-      srvLoad(o) { return o.call(this).then((r) => (r && r.ok ? this.stuRegAtLoad().then(() => r) : r)); },
+      srvLoad(o) { return o.call(this).then((r) => (r && r.ok ? Promise.all([this.stuRegAtLoad(), this.stuSchoolHistLoad()]).then(() => r) : r)); },
       stuInqCloseSave(o, r, on, why) { return this.srvEdits(this.srvInqCloseJobs(r, on, why), r.name + ' · 문의를 종료했습니다'); },
-      stuData0(o) { const M = this.state.srvRegAt || {}; return o.call(this).map((r) => (r && r.sid != null ? Object.assign(r, { regAt: M[String(r.sid)] || '' }) : r)); },
+      stuData0(o) { const M = this.state.srvRegAt || {}, H = this.state.srvSch || {}; return o.call(this).map((r) => (r && r.sid != null ? Object.assign(r, { regAt: M[String(r.sid)] || '', sch: H[String(r.sid)] || [], schMis: !!(r.srv && r.srv['학교급어긋남'] && String(r.srv['학교급어긋남'].v) === 'true') }) : r)); },
     });
   }

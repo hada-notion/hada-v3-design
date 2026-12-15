@@ -57,7 +57,7 @@ module.exports = {
     { out: "TodoPlainStd", gen: "build-std", args: ["todo"], after: "MenuStd" },
   ],
   extra: {
-    note: { wrap: true, files: ["../menus/ops/note-extra.js"] },
+    note: { wrap: true, files: ["../srv-rows.js", "../menus/ops/note-extra.js"] },
     todo: { wrap: true, files: ["../menus/ops/todo-mirror.js"] },
     tdck: { wrap: true, files: ["../menus/ops/todo-check-extra.js"] },
     flstd: { wrap: true, files: ["../rec-store.js", "../menus/ops/files-extra.js"] },
