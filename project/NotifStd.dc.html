@@ -4421,9 +4421,14 @@ class Component extends DCLogic {
     const d = this.embedVals0(E, c, false);
     return d.drOn ? Object.assign(o, d, { mainOn: true, backT: '닫기' }) : o;
   }
+  /* 끼움 거름 한 번만(토대 ②-1 · 대표 261215 '선언 한 곳'): 칩이 src(다른 메뉴 화면 id) + f(거름)만 선언하면 보조창 줄(rows)과 [모두 보기 ›] 이동 거름(menu.f)이 같은 f 하나에서 나옴 — 같은 거름을 rows와 f에 두 번 적지 않음.
+     f = [칸, 조건, 값] 또는 그 여러 개(모두 맞는 줄) · 조건 '이다'(같음) · '포함'(글에 든 것) · sort?(a, b) => 순서 · limit?(앞에서 n줄). 값은 줄 id 자리표 아님 — 서버 id 거름은 $id로(embedDecl) */
+  zoneRules(f) { return (Array.isArray(f) && Array.isArray(f[0]) ? f : [f]).filter((q) => Array.isArray(q) && q.length >= 3); }
+  zoneSrcRows(z) { const R = this.zoneRules(z.f), has = (x, q) => { const v = x[q[0]]; return q[1] === '포함' ? String(v == null ? '' : v).indexOf(String(q[2])) >= 0 : String(v == null ? '' : v) === String(q[2]); };
+    let out = this.scrRows(z.src).filter((x) => R.every((q) => has(x, q))); if (z.sort) out = out.sort(z.sort); return z.limit ? out.slice(0, z.limit) : out; }
   /* 탭 안 칩 + 끼움 공용(규칙 3-4 · 3-6, 타고다니기 지도 261213): Z = [{ t: 칩 이름, at: 메뉴 주소, f: 거르기 [칸, 조건, 값] 또는 여러 줄, rows(): 보조창 요약 줄, line(x), none, unit }].
      페이지 = 칩마다 그 메뉴를 거른 화면(menu), 보조창 = 같은 칩의 요약 목록. key = 지금 칩을 담는 상태 이름(화면마다 하나). 칩이 하나면 칩 줄 없이 그 메뉴만 */
-  zoneEm(r, key, Z) { const L = Z.map((z) => z.t), c0 = (this.state || {})[key], cur = L.indexOf(c0) >= 0 ? c0 : L[0], zc = Z.find((q) => q.t === cur), z = zc.pgOnly ? (Z.find((q) => !q.pgOnly) || zc) : zc, rows = (z.rows ? z.rows() : []) || [];   /* pgOnly(한눈에 = 페이지 대시보드) 칩은 보조창에 없음 — 보조창 요약은 다음 칩 것 */
+  zoneEm(r, key, Z) { const L = Z.map((z) => z.t), c0 = (this.state || {})[key], cur = L.indexOf(c0) >= 0 ? c0 : L[0], zc = Z.find((q) => q.t === cur), z = zc.pgOnly ? (Z.find((q) => !q.pgOnly) || zc) : zc, rows = (z.rows ? z.rows() : (z.src && z.f ? this.zoneSrcRows(z) : [])) || [];   /* pgOnly(한눈에 = 페이지 대시보드) 칩은 보조창에 없음 — 보조창 요약은 다음 칩 것 */
     return { id: key + ':' + z.t, pk: this.rowKey(r) || r.name, t: z.t, unit: z.unit || '건', kinds: ['list'], rows: () => rows, key: (x) => String(x.nid || x.k || x.name),
       line: z.line || ((x) => ({ t: x.name || '', s: '', b: x.status || '' })), none: z.none || (z.t + (typeof this.josa === 'function' ? this.josa(z.t, '이', '가') : '이') + ' 없습니다')   /* 조사 자동(2-01 자리 상태) */, note: z.note || '', perm: { add: false, edit: false }, menu: zc.at ? { at: zc.at, f: zc.f, tab: zc.tab, pd: zc.pd } : undefined,
       zones: Z.length > 1 ? Z.map((q) => ({ t: q.t, on: q.t === cur, pgOnly: !!q.pgOnly, at: q.at, pick: () => this.setState({ [key]: q.t, emDr: null }) })) : undefined }; }
