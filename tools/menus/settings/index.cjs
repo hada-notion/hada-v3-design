@@ -20,8 +20,9 @@ module.exports = {
     rows: M.GROUPS.map((g) => [g.n, g.v, g.f.join(" · "), Array.from(new Set(g.f.map((n) => M.USED[n] || "").join(" · ").split(" · ").filter(Boolean))).join(" · "), g.w]) }; })(),
   // 설정 › 연동(대표 261213 손글 블록 integ-block.js를 명세로 옮김): 줄 = 연동 종류(정해져 있음), 탭 = 미입력 · 시험 실패 · 입력됨. 줄 · 키 입력 · 시험 · 삭제 · 보조창 = integ-extra.cjs(값 = integ-how.json)
   { id: "integ", std: true, file: "IntegStd.dc.html", m: [12, 6], title: "연동", tn: "연동", noun: "연동", unit: "개",
+    noAll: true, stChips: { vals: ["미입력", "시험 실패", "입력됨"], now: ["미입력", "시험 실패", "입력됨"], view: "연동", label: "상태" },   // 카드 하나(대표 261214 탭 설계 16 1-2): 상태는 탭이 아니라 칩(처음에는 모두 켬)
     tabs: ["미입력", "시험 실패", "입력됨"], cols: ["상태", "키", "마지막 시험", "오류", "등록일시", "쓰는 곳"], sel: ["상태"],
-    icon: { "성격": "고정", "모양": "link" }, view: 0,
+    icon: { "성격": "고정", "모양": "link" }, view: 1,
     dateDecl: { "마지막 시험": { kind: "datetime", pair: "single", src: "fixed", note: "서버 integrations.tested_at — 시험을 돌린 시각(읽기)" }, "등록일시": { kind: "datetime", pair: "single", src: "fixed", note: "서버 integrations.set_at — 키를 등록한 시각(읽기)" } },
     ro: { "상태": "키를 입력하면 바뀝니다", "마지막 시험": "시험을 돌린 시각입니다", "오류": "시험 실패 때 오류 문구입니다", "등록일시": "키를 등록한 시각입니다", "쓰는 곳": "정해진 연결입니다" },
     rows: [] },
