@@ -779,8 +779,8 @@
       if (x && typeof x.then === 'function') { C.busy = true; const done = (a) => { if (this._lkC.q !== q) return; this._lkC.res = Array.isArray(a) ? a : []; this._lkC.busy = false; this.setState({ lkT: Date.now() }); }; x.then(done, () => done([])); } else C.res = Array.isArray(x) ? x : []; }
     if (C.hide || (!C.busy && !C.res.length)) return off;
     const ln = (x) => { let o = {}; try { o = (typeof L.line === 'function' ? L.line.call(this, x) : null) || {}; } catch (e) { o = {}; } return o; };
-    return Object.assign(off, { lkOn: true, lkBusy: C.busy, lkTitle: L.title || '같은 학생이 있나요?', lkNewT: L.newText || '새 학생으로 저장', lkNew: () => this.addLkHide(),
-      lkL: C.res.map((x) => { const o = ln(x); return { t: o.t || '', s: o.s || '', top: o.top || '', topOn: !!o.top, pick: () => { this.addLkHide(); if (typeof L.pick === 'function') L.pick.call(this, x); } }; }) });
+    return Object.assign(off, { lkOn: true, lkBusy: C.busy, lkTitle: L.title || '같은 학생이 있나요?', lkNewT: L.newText || '새 학생으로 저장', lkNew: (e) => { if (e && e.preventDefault) e.preventDefault(); this.addLkHide(); },
+      lkL: C.res.map((x) => { const o = ln(x); return { t: o.t || '', s: o.s || '', top: o.top || '', topOn: !!o.top, pick: (e) => { if (e && e.preventDefault) e.preventDefault(); this.addLkHide(); if (typeof L.pick === 'function') L.pick.call(this, x); } }   /* mousedown preventDefault = 누르는 순간 입력칸이 포커스를 잃어 목록이 먼저 사라지고 클릭이 뒤 요소로 새는 것 막음(2 화면 261215) */; }) });
   }
   addLkHide() { if (this._lkC) this._lkC.hide = true; this.setState({ lkT: Date.now() }); }
   addWay(w) { const N = this.addNorm(); if (N.ways) return N.ways.indexOf(w) >= 0; return w === '여러 개' ? !(this.SPEC() || {}).noBulk : true; }

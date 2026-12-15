@@ -22,7 +22,8 @@ const srv = http.createServer((q, s) => { let f = path.join(DOCS, decodeURICompo
     const a = await pg.locator("[data-addlk]").boundingBox(), b = await nm.boundingBox(); ok(a && b && a.y >= b.y + b.height - 2, "목록이 이름 칸 아래에 놓임");
     await pg.locator("[data-addlknew]").dispatchEvent("mousedown"); await pg.waitForTimeout(300); ok((await n("[data-addlk]")) === 0, "'새 학생으로 저장' = 목록 닫힘");
     await nm.fill("문채원"); await pg.waitForTimeout(300); ok((await n("[data-addlkrow]")) >= 1, "글자 바뀌면 목록 다시");
-    await pg.locator("[data-addlkrow]").first().dispatchEvent("mousedown"); await pg.waitForTimeout(800); ok((await n("[data-addlk]")) === 0, "후보 누름 → 목록 닫힘");
+    ok(await pg.evaluate(() => { const el = document.querySelector("[data-addlkrow]"), ev = new MouseEvent("mousedown", { bubbles: true, cancelable: true }); const noDef = el.dispatchEvent(ev) === false; return noDef; }), "후보 줄 mousedown = preventDefault(입력칸이 포커스를 잃어 목록이 먼저 사라지지 않음)");
+    await pg.waitForTimeout(800); ok((await n("[data-addlk]")) === 0, "후보 누름 → 목록 닫힘");
   } catch (e) { console.log("✗ 시험 실패: " + e.message.split("\n")[0]); bad.push("예외"); }
   await br.close(); srv.close(); console.log(bad.length ? "문제 " + bad.length + "개" : "문제 0개"); process.exit(bad.length ? 1 : 0);
 })();
