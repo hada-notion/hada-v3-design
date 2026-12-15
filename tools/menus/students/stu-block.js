@@ -524,7 +524,7 @@
   stuCanMake() { const R = this.stuRole(); return R === '원장' || R === '실장' || R === '관리자'; }   /* 새 수강 · 상담 줄 = 원장 · 실장만(서버 답 #46 · #50) */
   stuEnrCtx(nm) {   /* 수강등록 창에 그때그때 넘기는 값(명세 enrollWin 값과 합쳐짐) — 저장 = 수강 화면과 같은 hada-v3-enr(lx.bx) */
     const K = this.stuEnrKit();
-    return { nm, today: K.T, can: this.stuCanMake(), classes: K.clsList().map((k) => ({ k, t: K.nmOf(k) })),
+    return { nm, today: K.T, can: this.stuCanMake(), classes: K.clsList().map((k) => ({ k, t: K.nmOf(k), sub: this.clsTch ? this.clsTch(k) : '' })),   /* sub = 담당 강사(클래스 고르기 팝오버 둘째 줄 글) */
       mine: K.enr().filter((b) => this.stuN(b.f['학생']) === this.stuN(nm) && K.live(b.f)).map((b) => ({ k: b.f['클래스'], name: K.nmOf(b.f['클래스']), slots: K.slotsOf(b.f['클래스']) })),
       save: (z) => { let S = {}; try { S = JSON.parse(localStorage.getItem('hada-v3-enr') || '{}') || {}; } catch (e) { S = {}; } const LX = S.lx || {}, bx = (LX.bx || []).slice();
         bx.push({ name: nm + ' · ' + K.nmOf(z.cls) + ' · ' + Math.random().toString(36).slice(2, 6), f: { '학생': nm, '클래스': z.cls, '수강 시작일': z.day, '퇴원일': '', enrollment_slots: z.all ? [] : z.sel.map((k) => ({ timetable_id: k, valid_from: z.day, valid_to: '' })) } });
