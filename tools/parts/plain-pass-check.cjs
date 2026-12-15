@@ -28,6 +28,7 @@ try {
     const rows2 = t2.c.SPEC().rows(); ok(Array.isArray(rows2) && rows2.length === 1 && rows2[0].name === "가", "store.seed 줄이 표 줄로 읽힘(stoRows)");
     const E = t2.c.embedDecl({ src: "own:목록", line: { t: "{name}" }, add: { label: "항목 추가", go: "zzGo" } }, { nid: "z1", 목록: [{ name: "나" }, { name: "다" }] }); let hit = null; t2.c.zzGo = (r) => { hit = r.nid; };
     ok(E.add && E.add.t === "항목 추가" && E.perm.add === true && E.perm.edit === false && E.rows().length === 2 && E.rows()[0].name === "나", "끼워 보기 own:<칸> = 줄 자기 목록 · add 단추 선언"); E.add.go(); ok(hit === "z1", "add.go 이름의 엔진 메서드를 (이 줄)로 부름");
+    { let tg = null; t2.c.TL = () => [["다른", 0], ["법정 서류", 1]]; t2.c.tabGo = (j) => { tg = j; }; t2.c.dashGo({ go: "법정 서류" })({ stopPropagation() {} }); ok(tg === 1, "대시 카드 go:'탭 이름'(문자열) = 같은 메뉴 탭 이동(String.at이 goF 길로 새지 않음)"); }
     let msg = null; t2.c.flash = (m) => { msg = m; }; t2.c.embedDecl({ src: "own:목록", add: { go: "없는메서드" } }, { nid: "z1", 목록: [] }).add.go(); ok(/없는메서드/.test(msg || ""), "없는 이름 = 안내 글(조용히 안 넘어감)"); }
   { const r3 = run("S.colX={'정원':{readOnly:{why:'서버 값 — 고칠 수 없음'}}}", path.join(OUTD, "d.html")), t3 = spec(path.join(OUTD, "d.html")), c3 = t3.sp.cols.find((c) => c.name === "정원");
     ok(r3.status === 0 && c3.readOnly && c3.readOnly.why === "서버 값 — 고칠 수 없음" && t3.c.roColNo(c3) === "서버 값 — 고칠 수 없음", "열 readOnly{why} 값이 SPEC 열까지 · 이유 글로 막음(roColNo)"); }
