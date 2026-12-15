@@ -106,7 +106,9 @@ const done = new Set();
 for (let ti = 0; ti < Math.max(1, tabPaths.length); ti++) {
   await restore(s0); const rep0 = [];
   let tname = '(탭 없음)';
-  if (tabPaths.length) { await openMore(tabPaths[ti]); const t = byPath(tabPaths[ti]) || (!tabPaths[ti].startsWith('더§') && head ? [...head.querySelectorAll('[role=tab]')].filter(vis)[ti] : null); if (!t) continue;   /* 탭 이름에 붙은 줄 수가 빈 표 시험 줄 때문에 바뀌면 이름으로 못 찾음 → 같은 자리 탭(261213 enrstd 탭 0) */ tname = txt(t); rep0.push(tabPaths[ti]); await press(t); await sleep(150); }
+  if (tabPaths.length) { const hd = () => document.querySelector('[aria-label="화면 머리(제목·탭·도구)"]'); for (let w = 0; w < 15 && hd() && !hd().querySelector('[data-tmore]') && [...hd().querySelectorAll('[role=tab]')].some(e => !vis(e)); w++) await sleep(100);   /* 다시 그린 뒤에도 접힘 단추는 폭을 잰 뒤에 생김 — 기다림(7차-r legalstd: 마지막 탭 둘이 숨은 채라 못 찾고 건너뛰던 것) */
+    let tp = tabPaths[ti]; if (!tp.startsWith('더§') && hd() && hd().querySelector('[data-tmore]')) { const nm = tp.split('§')[0]; if ([...hd().querySelectorAll('[role=tab]')].some(e => !vis(e) && txt(e) === nm)) tp = '더§' + nm; }   /* 접혀 숨은 탭은 '… N개 더' 메뉴로 누름 */
+    await openMore(tp); const t = byPath(tp) || (!tp.startsWith('더§') && head ? [...head.querySelectorAll('[role=tab]')].filter(vis)[ti] : null); if (!t) continue;   /* 탭 이름에 붙은 줄 수가 빈 표 시험 줄 때문에 바뀌면 이름으로 못 찾음 → 같은 자리 탭(261213 enrstd 탭 0) */ tname = txt(t); rep0.push(tp); await press(t); await sleep(150); }
   check('탭 ' + tname, rep0.slice()); R.tabs.push(tname);
   const sT = snap();
   // 표 줄 → 보조창 → 보조창 탭
