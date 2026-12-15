@@ -44,7 +44,7 @@ module.exports = {
   ],
   extra: {
     feerec: { wrap: true, files: ["../menus/finance/bill-st.js", "../bill-lib.js", "../menus/finance/fee-extra.js"] },
-    bill: { files: ["../bill-lib.js", "../menus/finance/bill-extra.js"] },
+    bill: { files: ["../srv-rows.js", "../bill-lib.js", "../menus/finance/bill-extra.js"] },
     pay: { files: ["../menus/finance/pay-extra.js"] },
     cost: { files: ["../menus/finance/cost-extra.js"] },
   },

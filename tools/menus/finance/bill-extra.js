@@ -16,7 +16,7 @@
   // 숫자 줄(대표 261211 "청구 화면에도 숫자 줄"): 표 위 대시보드 숫자 카드 4장 — 청구 총액 · 완납 · 미납 · 결제율. 원천 bill = 확정 청구 전체(탭과 상관없이 모든 줄)
   plStrip() {
     const amt = (x) => Number(String((x.f || {})['금액'] || '').replace(/[^0-9]/g, '')) || 0;
-    const src = { bill: { t: '청구', unit: '건', rows: () => this.srcData0(), tbl: true, cols: [{ n: '학생', k: 'text', get: (x) => x.f['학생'] }, { n: '금액', k: 'num', u: '원', get: amt }, { n: '상태', k: 'opt', get: (x) => x.status }], line: 'row' } };
+    const src = { bill: { t: '청구', unit: '건', rows: () => this.srcData0(), tbl: true, cols: [{ n: '학생', k: 'text', get: (x) => x.f['학생'] }, { n: '금액', k: 'num', u: '원', get: amt }, { n: '잔액', k: 'num', u: '원', get: (x) => Math.max(amt(x) - (Number(x.got) || 0), 0) }, { n: '상태', k: 'opt', get: (x) => x.status }], line: 'row' } };
     const sum = (st) => ({ src: 'bill', where: st ? { 상태: st } : undefined, agg: 'sum', col: '금액' }), cnt = (st) => ({ src: 'bill', where: st ? { 상태: st } : undefined, agg: 'count' });
     return { periods: [], grid: { cols: 4, gap: 16, cardH: 'auto', max: 8 }, months: 6, groups: [], tabL: '청구', unit: '원', src, fmt: {}, tok: {},
       kpi: [
@@ -56,5 +56,17 @@
       localStorage.setItem(PK, JSON.stringify(sv));
     } catch (e) { return { ok: 0, fail: [{ who: stu, why: '저장하지 못했습니다' }] }; }
     return { ok: 1, fail: [] }; }
+  // ── 서버 모드 읽기만(대표 261214 · 재무 판 2b): ?srv=1이면 청구서 줄을 서버 op unpaidList{branch}(미납 · 부분 납부 · 과오납 — 학생 합 + 달 × 반 줄)와 feeMonths{branch, month}(이 달 완납)로 읽음. 체험 모드(?srv=0)는 위 srcData0 그대로.
+  //   한 줄 = 청구 하나(학생 × 반 × 달 · 서버 months[].classes[] 줄 id = 청구 id). 탭 = 미납(미납 · 부분 납부 · 과오납) · 완납. 결제 받기 · 안내 · 메모 고치기는 서버 모드에서 막음(판 2c)
+  //   창구 원본 academy-management-v3 docs/화면-창구-연결.md 5-13(unpaidList) · 5-11(feeMonths)
+  billSrvRows() { const S = this.state, mk = (id, stu, mon, cls, total, got, st, note, over) => ({ k0: String(id), name: String(mon).replace('-', '.').slice(0, 7) + ' 수강료 · ' + cls + (st === '미납' ? '' : ' · ' + st), status: st === '완납' ? '완납' : '미납', got: Number(got) || 0, x: { bid: String(id) },
+      f: { '학생': stu, '청구일': '', '항목 수': 1, '금액': Number(total) || 0, '결제 방법': '', '결제일': '', '청구 메모': note || '' }, srvState: st, over: !!over }), L = [];
+    ((S.srvUnpaid || {}).rows || []).forEach((u) => (u.months || []).forEach((m) => (m.classes || []).forEach((c) => L.push(mk(c.id, u.name || u.student || '', c.month || m.month, c.class_name || '', c.total, c.paid, c.state || '미납', (u.note || {}).body || '', u.ended)))));
+    (S.srvPaid || []).forEach((x) => { if (String(x.state) === '완납') L.push(mk(x.bill || x.id || (x.enrollment + '|' + x.month), x.student_name || x.name || '', x.month, x.class_name || '', x.total, x.paid, '완납', '', 0)); });
+    L.sort((a, b) => String(b.name).localeCompare(String(a.name), 'ko')); return L; }
+  billSrvLoad() { const br = this.srvBrDef(), mon = this.today().slice(0, 7), key = mon + '|' + (br ? br.id : ''); if (!br || this._bsk === key) return; this._bsk = key;
+    Promise.all([this.srvCall({ op: 'unpaidList', branch: br.id }), this.srvCall({ op: 'feeMonths', branch: br.id, month: mon })]).then(([u, p]) => { if (this._bsk !== key) return;
+      this.setState({ srvUnpaid: u.ok ? { summary: u.summary || {}, rows: u.rows || [] } : { summary: {}, rows: [] }, srvPaid: p.ok ? (p.rows || []) : [], srvE: u.ok ? '' : this.srvSay(u.why) }); }); }
+  static { this.srvWrap({ srcData0(o) { this.billSrvLoad(); return this.billSrvRows(); }, plBtns(o) { return []; }, plBulk(o) { return []; }, plStrip(o) { const D = o.call(this); D.kpi[2].now.col = '잔액'; D.kpi[2].t = '미납 잔액'; return D; }, plColX(o, name) { return name === '금액' ? o.call(this, name) : null; }, plEdX(o) { return false; } }); }
   plPerm() { const why = '고정 기록 — 고치지 · 지우지 않습니다(정정 · 취소는 수강료에서) · 청구 메모 칸만 고칩니다';
     return { make: { v: '불가', why: '확정 청구는 수강료에서 확정하면 생깁니다', go: { label: '수강료에서 확정', menu: ['재무', '수강료'] } }, edit: { v: '불가', why }, trash: { v: '불가', why }, trashKind: 'none' }; }
