@@ -579,7 +579,7 @@ const routeOf=(hash)=>{ const s=String(hash||'').split('#').join(''), qi=s.index
   const AI=altIn(rs+','+ss,id,loc2); return {id:AI.id, rs, ss, k:rs+','+ss, loc:AI.loc}; };
 window.hadaRouteOf=routeOf;   /* 개별 페이지 탭 끼움(hadaPage.embSrc, 규칙 3-2): 메뉴 주소 → 그 메뉴의 앱 · 자리 */
 // 잘못된 주소 · 첫 화면 = 홈 › 학원 현황(대표 261214)
-const HOME=()=>{ const g=MENU.find(x=>x[0]==='홈')||MENU[0], n=g[1].indexOf('학원 현황')>=0?'학원 현황':g[1][0]; return routeOf('#/'+encodeURIComponent(g[0])+'/'+encodeURIComponent(n)); };
+const HOME=()=>{ const g=MENU.find(x=>x[0]==='홈')||MENU[0], n=(matchMedia('(max-width: ⟦값:본문폭-좁은-끝⟧px)').matches&&g[1].indexOf('오늘 수업')>=0)?'오늘 수업':(g[1].indexOf('학원 현황')>=0?'학원 현황':g[1][0]);   /* 휴대폰 폭(≤679, 틀 좁은 꼴)의 첫 화면 = 홈 › 오늘 수업(대표 261215) */ return routeOf('#/'+encodeURIComponent(g[0])+'/'+encodeURIComponent(n)); };
 /* 숨긴 메뉴 주소 막기(261213 틀 점검): 사이드에서 안 보이는 칸은 주소(첫 주소 · 뒤로 가기 · 주소 직접 수정 · 역할 바꿈)로도 못 엶 — 판정 한 곳.
    역할 = hadaRole.hides(큰 메뉴, 칸) · 관 = 전체 관이면 {only:'all'} 칸과 설정만, 관 하나면 {only:'all'} 칸 숨김(틀 frBrShow와 같은 규칙) · {hide:1}은 사이드에서만 숨김이라 주소로는 열림 */
 const seeRoute=(R)=>{ if(!R) return false; const g=(MENU[R.rs]||[])[0], n=((MENU[R.rs]||[])[1]||[])[R.ss], f=(MFLAG[R.rs]||[])[R.ss]||0, only=!!(f&&f.only==='all');
