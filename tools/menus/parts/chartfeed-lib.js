@@ -23,7 +23,7 @@
     let kind = VW.gk || P.kind || 'bar'; if (!kinds.includes(kind)) kind = kinds[0];
     return { W: VW, fix: false, per, K, x, y, s, dX, yR, ag, kinds, kind, unit: VW.gu ?? (P.unit ?? 2), mode: s ? 'ser' : (dX ? 'one' : (['attr', 'size'].includes(VW.gm) ? VW.gm : 'attr')), modes: s ? ['ser'] : (dX ? ['one'] : ['attr', 'size']), cols: Array.isArray(VW.gc) ? VW.gc : [], seed: VW.gsd || 0, lab: VW.gv ?? 0 };
   }
-  chKpiOn() { return this.chCand().ys.length > 0; }   /* 요약 · 숫자 카드 = 숫자 칸이 하나라도 있을 때(2-2-4 팝오버가 읽음) */
+  chKpiOn() { return this.chSumOk(); }   /* 요약 · 숫자 카드 = 요약이 보이면 늘 보임(대표 261215): 숫자 칸이 없어도 '줄 수' 카드는 만들 수 있음 — 숫자 칸마다 합계 카드는 있을 때만 더해짐(2-2-4 팝오버가 읽음) */
   chPeriodOn() { const K = this.chCand(); return K.xs.some((n) => K.isDate(n)); }   /* 요약 · 기간 = 날짜 칸이 있을 때 */
   // 달 열쇠(YYYY-MM): 최근 n달(이번 달까지) · 날짜 글자 → 달 · 달 끝 날
   chMonths(n) { const t = new Date(), L = []; for (let i = n - 1; i >= 0; i--) { const d = new Date(t.getFullYear(), t.getMonth() - i, 1); L.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')); } return L; }
