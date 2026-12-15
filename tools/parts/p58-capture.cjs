@@ -33,13 +33,13 @@ const VIEWS = {
           const ROWS = st === "empty" ? [] : [1, 2, 3, 4, 5, 6].map((i) => ({ k0: "x" + i, name: "이름 " + "ABCDEF"[i - 1], status: "진행", c0: "항목 " + i, c1: dOf(i), c2: i * 10, c3: i % 2 ? "묶음 가" : "묶음 나", c4: ["확인", "보류", "", "확인", "", ""][i - 1] }));
           comp.__ROWS = ROWS;
           const om = comp.mnTitleVals.bind(comp); comp.mnTitleVals = (v) => { om(v); v.titleText = "화면 제목"; };
-          const MX = { row: "이름", cols: [1, 2, 3, 4].map((k) => ({ k, h: k + "회" })), val: "state", states: [{ v: "o", sym: "O", c: ["#E6F2EA", "#1E6B3A"] }, { v: "x", sym: "X", c: ["#FBE6E6", "#B3282D"] }], get: (r, k) => comp.__MX[r.k0 + "/" + k] || "", set: (r, k, v) => { comp.__MX[r.k0 + "/" + k] = v; comp.setState({}); } };
+          const MX = { row: "이름", cols: [1, 2, 3, 4].map((k) => ({ k, h: k + "회" })), val: "state", states: [{ v: "o", sym: "O", c: ["#E6F2EA", "⟦값:초록-6|글자⟧"] }, { v: "x", sym: "X", c: ["#FBE6E6", "#B3282D"] }], get: (r, k) => comp.__MX[r.k0 + "/" + k] || "", set: (r, k, v) => { comp.__MX[r.k0 + "/" + k] = v; comp.setState({}); } };
           comp.__MX = { "x1/1": "o", "x1/2": "o", "x2/1": "x", "x2/3": "o", "x3/2": "o" };
           comp.SPEC = () => Object.assign({}, o(), { noun: "항목", unit: "건", tn: "이름", slots: undefined, overview: undefined, store: undefined, cal: { off: true }, feed: undefined, baseOnly: undefined, perm: undefined, noAdd: undefined, noEdit: undefined, addGo: undefined, manual: undefined, menuLinks: undefined, noBulk: undefined, group: V.group, view: V.mode,
-            tabs: [{ label: "진행", status: "진행", color: "#2F4FA8", empty: { add: true } }],
+            tabs: [{ label: "진행", status: "진행", color: "⟦값:파랑-7|글자⟧", empty: { add: true } }],
             cols: [{ name: "항목", type: "text", key: "c0", get: (r) => r.c0 }, { name: "날짜", type: "date", key: "c1", get: (r) => r.c1 }, { name: "수량", type: "num", key: "c2", get: (r) => r.c2 }, { name: "구분", type: "text", key: "c3", get: (r) => r.c3 }, { name: "확인", type: "text", key: "c4", get: (r) => r.c4 }],
             xcols: [], period: { col: "날짜", unit: V.unit, units: { "진행": V.unit }, label: "기간" }, rows: () => comp.__ROWS,
-            check: V.mode === 2 ? { col: "확인", none: "미체크", states: [{ v: "확인", sym: "✓", c: ["#E6F2EA", "#1E6B3A", "#1E6B3A"] }, { v: "보류", sym: "!", c: ["#FFF4DD", "#8A4A0B", "#8A4A0B"] }], bulk: false } : undefined,
+            check: V.mode === 2 ? { col: "확인", none: "미체크", states: [{ v: "확인", sym: "✓", c: ["#E6F2EA", "⟦값:초록-6|글자⟧", "⟦값:초록-6|글자⟧"] }, { v: "보류", sym: "!", c: ["#FFF4DD", "⟦값:주황-7|글자⟧", "⟦값:주황-7|글자⟧"] }], bulk: false } : undefined,
             matrix: V.mode === 7 ? MX : undefined,
             aside: { label: "항목 상세", tabs: ["정보"], head: (r) => ({ info: [r.status, r.c0, r.c1] }), em: undefined, blocks: (r, c) => ({ secs: comp.asSecs([{ title: "기본 정보", rows: ["항목", "날짜", "수량", "구분", "확인"].map((n, i) => ({ id: "c" + i, k: n, v: comp.attrText(r, n) })) }], c, 0) }) } });
           comp.setCfg({ vw: Object.assign({}, comp.cfgOf().vw, { mode: V.mode, ce: V.ce || "" }), gr: comp.grDef() }); comp.setState({});

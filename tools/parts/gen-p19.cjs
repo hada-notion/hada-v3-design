@@ -177,7 +177,7 @@ const r01 = card("01", "날짜 입력창 + 달력 — 실제 화면", "날짜를
     "앱이 지금 그리는 모습 그대로(예시 학생). 없는 날을 쳐서 Enter하면 받지 않고 원래 날짜로 돌아감.",
     "표 칸 · 보조창 · 새 줄 폼은 모두 같은 입력창 — 한 곳에서 고치면 모두 바뀜(09 · 값 표).",
   ]), true);
-const note19 = (t) => `<div style="font-size:12px;color:#6B6962;line-height:1.5;margin-top:4px">${t}</div>`;
+const note19 = (t) => `<div style="font-size:12px;color:⟦값:회색-6⟧;line-height:1.5;margin-top:4px">${t}</div>`;
 const stk = (...a) => `<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start">${a.join("")}</div>`;
 const r02 = card("02", "기간 — 시작일 · 종료일 두 줄 입력창", "기간을 받는 칸 — 앱에서는 운영일정 표(보기 방식 > 표)의 일시 칸. 같은 입력창이 한 줄(날짜 + 시각)씩 두 줄. 앱 코드 tools/range/hada-range.js.",
   "시작일 줄과 종료일 줄이 위아래로, 줄마다 날짜 칸 + 시각 칸(비우면 종일). 어느 줄에 커서가 있든 달력은 하나이고, 달력에서 그냥 누르면 시작일 · Shift+누르면 종료일. 두 날짜 사이는 옅은 파랑 띠, 달력 아래 왼쪽에 '시작일만 · Shift+클릭 = 종료일' · '3일간' 같은 안내.",
