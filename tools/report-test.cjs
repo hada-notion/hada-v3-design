@@ -20,7 +20,8 @@ const CASES = [
   { name: '28b-bookrec0-open', q: `v=bkrec&ul=1&cls=${encodeURIComponent('중2 수학 A반')}&bk=${encodeURIComponent('개념원리 중학 수학 2-1')}`, has: ['12 / 12단원 마침', '1-1. 유리수와 순환소수', '3-6. 총정리'], not: ['undefined', 'NaN'] },
   { name: '29-bookrec-old', q: `t=old&v=bkrec&cls=${encodeURIComponent('중2 수학 A반')}&bk=${encodeURIComponent('쎈 중등 수학 2-2')}`, has: ['쎈 중등 수학 2-2', '단원 목록', '배운 단원', '학습 13', '과제 16', '테스트 0'], not: ['undefined', 'NaN', '배우는 중'], domNot: ['<img src="data:image'] },
   { name: '30-book-cover', q: `v=book&bt=${encodeURIComponent('전체')}&cls=${encodeURIComponent('중2 수학 A반')}`, has: ['쎈 중등 수학 2-2', '개념원리'], not: ['undefined', 'NaN'], count: ['class="cv has"><img src="data:image/svg+xml', 1] },
-  { name: '05-latest', q: '', has: ['2026년 11월', '중2 영어 클리닉'], not: ['undefined', 'NaN'] },
+  { name: '40-home', q: '', has: ['홈', '학습 리포트', '이번 주', '출석률', '과제 이행률', '평가 평균', '수강 중인 반', '선생님 한마디'], not: ['undefined', 'NaN'] },
+  { name: '05-latest', q: 'v=report', has: ['2026년 11월', '중2 영어 클리닉'], not: ['undefined', 'NaN'] },
   { name: '06-cal', q: `v=cal&cls=${encodeURIComponent('중2 수학 A반')}&m=2026-10&day=2026-10-10`, has: ['캘린더', '2026년 10월', '출석', '지각', '보강', '중2 수학 A반'], not: ['undefined', 'NaN'] },
   { name: '07-book', q: `v=book&bt=${encodeURIComponent('전체')}&cls=${encodeURIComponent('중2 수학 A반')}`, has: ['교재', '쎈 중등 수학 2-2', '53%', '개념원리 중학 수학 2-1', '✓ 수료', '수료 보고서 보기', '주별', '8 / 15단원'], not: ['undefined', 'NaN'] },
   { name: '07b-book-default', q: `v=book&cls=${encodeURIComponent('중2 수학 A반')}`, has: ['쎈 중등 수학 2-2', '53%', '주별'], not: ['개념원리 중학 수학 2-1', '수료 보고서 보기', 'undefined', 'NaN'] },
@@ -33,10 +34,10 @@ const CASES = [
   { name: '12-gone', q: 't=gone', has: ['링크가 꺼졌습니다'], not: [] },
   { name: '13-bad-key', q: '', demo: false, has: ['링크가 올바르지 않아요'], not: [] },
   // 다른 눈(checker) 지적 시험 — 숨김 · 반 하나 · 특수문자 · 겹치는 일정 · 요청 한도 · 꺼진 보고서 링크
-  { name: '14-edge', q: 't=edge', has: ['! 지각', '<img src=x onerror=alert(1)> 꺾쇠 & "따옴표"', '과제'], not: ['학습결과', '테스트', 'undefined'], domNot: ['<img', 'class="pick'] },
+  { name: '14-edge', q: 't=edge&v=report', has: ['! 지각', '<img src=x onerror=alert(1)> 꺾쇠 & "따옴표"', '과제'], not: ['학습결과', '테스트', 'undefined'], domNot: ['<img', 'class="pick'] },
   { name: '15-edge-letter', q: 't=edge&open=letter-2026-12', has: ['<img src=x onerror=alert(1)>특강', '중2 영어 클리닉 휴원'], not: ['undefined'], domNot: ['<img'], count: ['class="bar" style="top:', 5] },
   { name: '25-doc', q: 't=edge&open=letter-2026-12', has: ['보충 수업 안내', '굵게 쓴 글', '좋은 링크', '나쁜 링크', '첫째 줄', '준비물 챙기기', '기말 총정리'], not: ['undefined'], domNot: ['<img', 'javascript:', 'alert(1)</'], count: ['<li>', 4] },
-  { name: '16-busy', q: `t=busy&open=report-${id(27)}`.replace('open=report-' + id(27), ''), has: ['일부를 못 불러왔어요'], not: ['undefined'] },
+  { name: '16-busy', q: 't=busy&v=report', has: ['일부를 못 불러왔어요'], not: ['undefined'] },
   { name: '18-zero', q: `open=report-${id(28)}`, has: ['내준 과제 없음', '2026년 9월'], not: ['undefined', 'NaN'] },
   // 수강료 · 영수증(feeView · receiptView) · 판 39 값이 없는 옛 보고서
   { name: '19-fee', q: 'open=fee-2026-12', has: ['수강료', '납부할 금액', '380,000원', '미납', '12월 10일까지', '교습비', '이번 달 할인 (형제)', '−20,000원', '입금 안내', '학원에 전화'], not: ['undefined', 'NaN'] },

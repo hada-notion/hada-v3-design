@@ -177,7 +177,10 @@
   function head(title) {
     var cls = classes(), many = cls.length > 1 && S.view !== 'letter' && S.view !== 'fee' && S.view !== 'rcp';
     var mid = S.view === 'letter' ? '<b>가정통신문</b>' : S.view === 'fee' || S.view === 'rcp' ? '<b>수강료</b>' : (many ? '<button class="pick' + (S.pop === 'cls' ? ' on' : '') + '" data-a="pop" data-v="cls"><b>' + esc(S.cls) + '</b>' + (S.pop === 'cls' ? CHEU : CHEV) + '</button>' : '<b>' + esc(S.cls || title || '') + '</b>');
-    var h = '<div class="hd"><span class="bc">' + (S.student ? esc(S.student) + ' › ' : '') + mid + '</span></div>' + navHtml2();
+    if (S.view === 'home') mid = '<b>홈</b>';
+    app.className = S.view === 'home' ? 'home' : '';   // 대문 = 탭 밖 시작 화면(하단 · 왼쪽 탭 없음)
+    var hb = S.view === 'home' ? '' : '<button class="ic" data-a="view" data-v="home" aria-label="홈(대문)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + HOME_IC + '</svg></button>';
+    var h = '<div class="hd">' + hb + '<span class="bc">' + (S.student && S.view !== 'home' ? esc(S.student) + ' › ' : '') + mid + '</span></div>' + (S.view === 'home' ? '' : navHtml2());
     if (S.pop) h += '<div class="dim" data-a="pop" data-v=""></div>';
     if (S.pop === 'cls') h += '<div class="pop"><div class="ph2">' + esc(S.student) + ' 학생이 다니는 반</div>' + cls.map(function (c) {
       return '<button class="it' + (c.name === S.cls ? ' on' : '') + '" data-a="cls" data-v="' + esc(c.name) + '">' + esc(c.name) + '<span>' + esc(c.cycles.map(function (k) { return CYC[k]; }).join(' · ')) + ' 보고서</span></button>';
@@ -330,6 +333,40 @@
   function top(r) {
     var title = r.cycle === '수료' ? '수료 보고서' : '보고서';
     return '<div class="tt">' + title + '</div><div class="st">선생님이 보낸 보고서를 볼 수 있어요</div>' + tabsHtml(r) + sentHtml(r);
+  }
+
+  // ---------- 대문(261215 리뉴얼) — 열면 먼저 보이는 첫 화면: 학원 · 학생 · 이번 주 숫자 · 수강 반 · 선생님 한마디. 새 서버 요청 없음(reportView · letterView 기존 응답만) ----------
+  var HOME_IC = '<path d="M15 5l-7 7 7 7"/>'; // 머리 왼쪽 ← = 대문으로(대문은 탭 밖 시작 화면)
+  function newest(list) { return list.slice().sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : 0; }).slice(-1)[0] || null; }
+  function showHome() {
+    S.view = 'home'; var my = tick(); loading();
+    getReport(null).then(function (r) {
+      if (my !== S.seq) return;
+      S.rep = S.rep || r; S.cls = S.cls || r.class;
+      var wk = newest(rows('주간'));
+      return Promise.all([wk ? getReport(wk.id).catch(function () { return null; }) : null,
+        call({ op: 'letterView' }).then(function (j) { return (j.letter && j.letter.academy) || j.academy || ''; }).catch(function () { return ''; })])
+        .then(function (res) { if (my !== S.seq) return; S.home = { wk: res[0], academy: res[1] }; paint(homeHtml()); });
+    }).catch(function (e) { if (my === S.seq) fail(e); });
+  }
+  function homeHtml() {
+    var H = S.home || {}, w = H.wk, s = (w && w.summary) || {}, r = S.rep, cls = classes();
+    function rate(v, frac) { return /^0\/0$/.test(String(frac || '')) ? null : num(v); }
+    var h = GP.homeHead(H.academy, S.student) + '<div class="hm">';
+    if (w) {
+      var aR = rate(s.출석률, s.출석), hR = rate(s.과제이행률, s.과제);
+      h += '<section class="hs hn"><div class="sh">이번 주<span class="hsub">' + esc(periodLabel(w)) + ' · ' + esc(w.class) + '</span></div><div class="kpi">'
+        + kc('출석률', aR, '%', aR == null ? '수업 없음' : (s.출석 ? esc(s.출석) + '회' : ''))
+        + kc('과제 이행률', hR, '%', hR == null ? '이 주 마감 없음' : (s.과제 ? esc(s.과제) + '건' : ''))
+        + kc('평가 평균', num(s.평가평균), '점', num(s.평가평균) == null ? '이 주 테스트 없음' : '') + '</div>'
+        + '<button class="lk hgo" data-a="rep" data-v="' + esc(w.id) + '">주간 보고서 보기 ›</button></section>';
+    }
+    h += '<section class="hs hc"><div class="sh">수강 중인 반<span class="hsub">' + cls.length + '개</span></div><div class="cls">' + cls.map(function (c) {
+      var mine = S.list.filter(function (x) { return x.class === c.name; }), last = newest(mine.filter(function (x) { return x.cycle !== '수료'; })) || newest(mine);
+      return GP.homeCls(c.name, c.cycles.map(function (k) { return CYC[k]; }).join(' · '), last ? md(last.from) : '');
+    }).join('') + '</div></section>';
+    if (r && (r.memo || r.class_memo)) h += '<section class="hs hw"><div class="sh">선생님 한마디<span class="hsub">' + esc(CYC[r.cycle] + ' ' + periodLabel(r)) + '</span></div>' + notes(r) + '</section>';
+    return h + '</div>';
   }
 
   // ---------- 캘린더(그 달 일일 보고서를 모아 — 서버-요청 2) ----------
@@ -656,7 +693,7 @@
   // ---------- 실패 ----------
   function fail(e, id) {
     e = e || {};
-    if (e.status === 404 && S.view === 'report' && !id && !S.rep && !S.triedLetter) { S.triedLetter = true; showLetter(null); return; } // 보낸 보고서가 없으면 가정통신문으로
+    if (e.status === 404 && (S.view === 'report' || S.view === 'home') && !id && !S.rep && !S.triedLetter) { S.triedLetter = true; showLetter(null); return; } // 보낸 보고서가 없으면 가정통신문으로
     msg(e.why || '링크가 꺼졌습니다 — 학원에 문의', e.net ? '' : '받으신 링크를 다시 눌러 보거나 학원에 문의해 주세요');
   }
 
@@ -673,7 +710,9 @@
       if (S.view === 'report') { var want = S.cycle && rows(S.cycle, v).length ? S.cycle : (function (cs) { var k = cs.filter(function (z) { return z !== '수료'; }); return (k.length ? k : cs).slice(-1)[0]; })((classes().filter(function (c) { return c.name === v; })[0] || { cycles: [] }).cycles); var r2 = want ? rows(want, v) : []; if (r2.length) showReport(r2[r2.length - 1].id); return; }
       if (S.view === 'cal') showCal(); else if (S.view === 'book' || S.view === 'bkrec') showBook(); else rerender(); return;
     }
+    if (a === 'clsgo') { S.cls = v; S.calMonth = null; S.calDay = null; var mine2 = S.list.filter(function (x) { return x.class === v; }), t2 = newest(mine2.filter(function (x) { return x.cycle !== '수료'; })) || newest(mine2); if (t2) showReport(t2.id); return; }
     if (a === 'view') {
+      if (v === 'home') { showHome(); return; }
       if (v === 'report') { if (S.rep) showReport(S.rep.id); else { S.rep = null; S.triedLetter = false; showReport(null); } }
       else if (v === 'cal') { if (!S.list.length) return needList(showCal); showCal(); }
       else if (v === 'book') { if (!S.list.length) return needList(showBook); showBook(); }
@@ -710,6 +749,7 @@
   }
   function rerender() {
     if (S.view === 'report' && S.rep) showReport(S.rep.id);
+    else if (S.view === 'home' && S.home) paint(homeHtml());
     else if (S.view === 'cal') showCal();
     else if (S.view === 'book') showBook();
     else if (S.view === 'bkrec') showBookRec(S.bookSel, true);
@@ -733,10 +773,10 @@
         if (q.get('day')) S.calDay = q.get('day');
         if (q.get('bt')) { S.bookTab = q.get('bt'); S.bookTabSet = true; }
         var v = q.get('v');
-        if (v === 'cal') showCal(); else if (v === 'book') showBook(); else if (v === 'bkrec') { S.ulOpen = q.get('ul') === '1'; S.bkAll = q.get('xa') === '1'; showBookRec(q.get('bk') || ''); } else if (v === 'pop') { S.pop = 'cls'; showBook(); }
+        if (v === 'home') showHome(); else if (v === 'report') showReport(null); else if (v === 'cal') showCal(); else if (v === 'book') showBook(); else if (v === 'bkrec') { S.ulOpen = q.get('ul') === '1'; S.bkAll = q.get('xa') === '1'; showBookRec(q.get('bk') || ''); } else if (v === 'pop') { S.pop = 'cls'; showBook(); }
       });
     }
-    else showReport(null); // 판 37: 가장 최근 보낸 보고서. 없으면 가정통신문
+    else showHome(); // 261215 리뉴얼: 대문이 첫 화면(가장 최근 보고서는 보고서 탭 · 대문에서 바로 누름). 보고서가 없으면 가정통신문
   }
   if (DEMO) { var s = document.createElement('script'); s.src = 'demo.js'; s.onload = start; s.onerror = function () { msg('예시 데이터를 못 읽었어요'); }; document.head.appendChild(s); }
   else start();

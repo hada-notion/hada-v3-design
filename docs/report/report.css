@@ -230,3 +230,47 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .cd .today:has(.dot) span.n{background:var(--td);color:#fff}
 .wk .n{position:relative;z-index:1}
 .wk .one{top:-1px;bottom:auto;width:30px;height:30px;border-radius:50%;opacity:.28;margin-left:-12px}
+
+/* ===== 261215 리뉴얼(대표): 대문 · 구역 간격 · 구별 · PC ===== 모양은 지금 디자인 그대로(흰 카드 없이 구분선 · 간격) — 간격 변수만 새로 둠 */
+:root{--sp1:4px;--sp2:8px;--sp3:16px;--sp4:24px;--sp5:32px;--sp6:48px;--cv:#F4F2EC}
+.hd .ic{flex:none;margin-left:-8px}
+.hd .ic:active{background:var(--hv)}
+/* 구역 사이를 넓히고 머리를 또렷하게: 구역 머리 위 32 · 아래 12, 숫자 칸 아래 24, 카드 위 32 */
+.sh{margin:var(--sp5) 0 12px}
+.kpi{margin-bottom:var(--sp4)}
+.cc{margin-top:var(--sp5)}
+.st{margin-bottom:var(--sp4)}
+.hsub{margin-left:auto;font-size:13px;font-weight:400;color:var(--tx3)}
+/* 대문 */
+.cv{background:var(--cv);margin:calc(-1*var(--sp3)) -16px 0;padding:var(--sp6) 24px var(--sp5);border-bottom:1px solid var(--ln)}
+.cv .ac{font-size:13px;font-weight:600;color:var(--tx2);letter-spacing:.02em;margin-bottom:var(--sp3)}
+.cv h1{margin:0 0 var(--sp3);font-size:26px;line-height:1.4;font-weight:700;letter-spacing:-.02em;word-break:keep-all}
+.cv p{margin:0;font-size:14px;line-height:1.6;color:var(--tx2)}
+.hm{padding-top:var(--sp2)}
+.hs>.sh:first-child{margin-top:var(--sp5)}
+.hs .kpi{margin-bottom:var(--sp3)}
+.hs .hgo{display:block;margin-left:auto;padding:var(--sp2) 0}
+.cls{border-top:1px solid var(--ln)}
+.cl{display:flex;align-items:center;gap:var(--sp3);width:100%;padding:var(--sp3) 0;border-bottom:1px solid var(--ln);text-align:left}
+.cl:active{background:var(--hv)}
+.cl .cn{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--sp1)}
+.cl .cn b{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl .cn span{font-size:13px;color:var(--tx2)}
+.cl .go{flex:none}
+.hs.hw .nc:last-child{margin-bottom:0}
+/* PC(≥900): 왼쪽 세로 탭 + 가운데 본문, 대문은 두 단 */
+@media (min-width:900px){
+  #app:not(.home){max-width:1000px;padding-left:200px}
+  #app:not(.home) .hd{margin-left:-200px;padding-left:216px}
+  #app.home{max-width:880px}
+  .hd .ic{margin-left:-8px}
+  .nav{left:50%;margin-left:-500px;transform:none;top:52px;bottom:auto;width:200px;max-width:200px;height:calc(100vh - 52px);display:flex;flex-direction:column;gap:var(--sp1);padding:var(--sp3) 12px;border-top:0;border-right:1px solid var(--ln);background:#fff}
+  .nav button{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px;font-size:15px}
+  .bd,.load{padding:var(--sp4) 32px var(--sp6)}
+  .tabs{margin:0 -32px;padding:0 32px}
+  .cv{margin:calc(-1*var(--sp4)) -32px 0;padding:var(--sp6) 40px var(--sp5)}
+  .hm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"n c" "w c";column-gap:var(--sp6);align-items:start}
+  .hs.hn{grid-area:n}.hs.hc{grid-area:c}.hs.hw{grid-area:w}
+}
+#app.home .bd{padding-bottom:var(--sp6)}
+@media print{.hd .ic{display:none}}
