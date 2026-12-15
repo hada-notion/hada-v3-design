@@ -12,7 +12,19 @@
       "mcp__Notion__notion-update-data-source",
       "mcp__Notion__notion-create-view",
       "mcp__Notion__notion-update-view",
-      "mcp__Notion__notion-create-comment"
+      "mcp__Notion__notion-create-comment",
+      "Bash(git push origin main)",
+      "Bash(git push -q origin main)",
+      "Bash(git push -u origin main)",
+      "Bash(git push origin HEAD:main)"
+    ],
+    "deny": [
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push --force-with-lease:*)",
+      "Bash(git push origin --force:*)",
+      "Bash(git push origin -f:*)",
+      "Bash(git push origin +:*)"
     ]
   }
 }
