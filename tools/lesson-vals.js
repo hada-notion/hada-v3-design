@@ -18,6 +18,6 @@
         const dot = C.iso.replace(/-/g, '.'), off = (x.skip || []).indexOf(dot) >= 0, n = Object.keys(who).length, done = C.iso < T0 || (C.iso === T0 && (x.e || '') <= NOW), md = (+C.iso.slice(5, 7)) + '/' + (+C.iso.slice(8, 10));
         const cn = this.clsNm(x.cls), att = Object.keys(who).filter((nm) => (AI[C.iso + '|' + cn] || {})[nm]).length + '/' + n;
         let nm = cn + ' ' + md; if (used[nm]) nm += ' ' + x.s; used[nm] = 1;
-        return { k0: x.k + '|' + C.iso, name: nm, status: off ? '휴강' : done ? '완료' : '예정', school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0, srt: C.iso + ' ' + x.s,
+        return { k0: x.k + '|' + C.iso, name: nm, status: off ? '휴강' : done ? '완료' : '예정', school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0, stuIds: off ? [] : Object.keys(who).map((q) => this.attStuIds()[q]).filter(Boolean),   /* 학생id(판 88 수업목록 '학생id' · 그 회차에 수강 중인 학생, 여럿) */ srt: C.iso + ' ' + x.s,
           f: { '클래스': cn, '날짜': C.iso, '시간': x.s + '–' + x.e, '강사': this.clsTch(x.cls),   /* 담당 강사 = 공용 clsTch(클래스 화면 줄 · 직원 담당 반과 같은 함수) */ '출석 수': off ? '—' : att, '기록': off ? '' : !done ? '작성 전' : Object.keys(who).every((q) => SL[C.iso + '|' + cn + '|' + q]) ? '씀' : '작성 전' } }; } }; }
   stuData0() { return this.rwRows(this.lsRowsFrom()).sort((a, b) => (a.srt < b.srt ? 1 : a.srt > b.srt ? -1 : 0)); }
