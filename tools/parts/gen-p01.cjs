@@ -26,7 +26,7 @@ const SRVK = (on) => ({ keep: () => on });   // 서버 모드 흉내 — keep()�
 const css = gateCss();
 const W = 1920, H = 900, SC = 0.5, PAD = "gv";
 const view = (html, sc) => scaled(html, W, H, sc || SC, PAD);
-const frame = (html, w, h) => `<iframe title="입구 좁은 화면" style="width:${w}px;height:${h}px;border:1px solid ${C("회색-2.2")};border-radius:10px;background:${C("회색-1")};flex:none" srcdoc="${esc(`<!doctype html><meta charset=utf-8><style>html,body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:${C("회색-9")};background:${C("회색-1.5")}}.gx{position:relative;width:100%;height:${h}px}${css}</style><div class="gx">${html}</div>`).replace(/"/g, "&quot;")}"></iframe>`;
+const frame = (html, w, h) => `<iframe title="입구 좁은 화면" style="width:${w}px;height:${h}px;border:1px solid ${C("회색-2.2")};border-radius:10px;background:${C("회색-1")};flex:none" srcdoc="${esc(`<!doctype html><meta charset=utf-8><style>html,body{margin:0;font-family:⟦값:글꼴-기본⟧;color:${C("회색-9")};background:${C("회색-1.5")}}.gx{position:relative;width:100%;height:${h}px}${css}</style><div class="gx">${html}</div>`).replace(/"/g, "&quot;")}"></iframe>`;
 const lg = (o) => login(o);
 const ERRS = [["nouser", LERR.nouser], ["closed", LERR.closed], ["net", LERR.net], ["메일 확인 안 됨", MEERR["메일 확인 안 됨"]], ["이미 로그인이 붙은 직원", MEERR["이미 로그인이 붙은 직원"]]];
 

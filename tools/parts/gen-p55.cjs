@@ -2,7 +2,7 @@
 // 코드 = tools/menus/parts/col-aux-lib.js(블록 '칸 보조') + 코어 훅 두 줄(04-js colsWrap → auxCols · grid-lib ceCheck → auxCheck). 새 모양 없음 — 값 · 규칙만.
 const L = require("./parts-lib2.cjs");
 const { card, note, tbl, page } = L;
-const m = (t) => `<span style="font-family:ui-monospace,Consolas,monospace;font-size:11px">${t}</span>`;
+const m = (t) => `<span style="font-family:⟦값:글꼴-고정⟧;font-size:11px">${t}</span>`;
 
 const c01 = card("01", "입력 값 규격 — cols[] 보조 키", "칸 명세에 적으면 입력창 · 붙여넣기 · 채우기가 같은 규칙으로 값을 정리하고 검사한다. 손글 <code>ceCheck</code> 분기(생년월일 · 연락처 …)를 칸마다 늘리지 않고 값으로.",
   "키가 없는 칸은 동작 그대로. 정리 순서 = <code>norm</code> → <code>alias</code> → (비면 끝) → <code>posOnly</code> → <code>rule</code> → 그 뒤 기존 분기(생년월일 · 연락처 · 목록 안 값). 막는 글이 있으면 저장하지 않고 입력창 아래에 보임.",

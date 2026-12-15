@@ -2,7 +2,7 @@
 // 코드 = tools/menus/parts/shared-win-lib.js (엔진 마커 '공용창'): 확인 창(confirm-lib) 선언을 만드는 부품 — 입력 칸 → 오른쪽 '이 일이 일으키는 것' → 경고 → 단추. 저장 · 서버 쓰기는 콜백(메뉴 몫 = 엔진 큰 일).
 const L = require("./parts-lib2.cjs");
 const { note, tbl, page } = L, card = (a, b, c, d, e) => L.card(a, b, c, d, e, true);   // 표가 넓어 카드는 전체 폭
-const m = (t) => `<span style="font-family:ui-monospace,Consolas,monospace;font-size:11px">${t}</span>`;
+const m = (t) => `<span style="font-family:⟦값:글꼴-고정⟧;font-size:11px">${t}</span>`;
 const W = [190, 700, 330];
 
 const c01 = card("01", "consultWin — 상담 잡기(일시 한 칸)", "winConsult(o) → (입력 값) => 선언. 학생 상담 단계(전화 · 방문 · 오리엔테이션) 예정 한 건을 만듦. 원장 · 실장만(서버 답 #50).",

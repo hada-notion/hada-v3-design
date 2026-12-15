@@ -90,7 +90,7 @@ html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
 *:hover{scrollbar-color:⟦값:회색-3⟧ transparent}
 </style>
 </helmet>
-<div style="width:1920px;box-sizing:border-box;padding:48px 60px 64px;background:#F7F7F5;color:⟦값:회색-9⟧;font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
+<div style="width:1920px;box-sizing:border-box;padding:48px 60px 64px;background:#F7F7F5;color:⟦값:회색-9⟧;font-family:⟦값:글꼴-기본⟧;display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:700">공용 표 부품 — 열 · 체크박스 · 너비 · 순서</span><span style="font-size:14px;color:⟦값:회색-6⟧">표 화면(C-S04)에서 직접 눌러 볼 수 있습니다. 모든 공용 표가 같은 규칙을 씁니다. 도구 줄 팝오버와 저장·초기화 규칙은 C-P04b, 입력·표 기본 모양은 C-P04a.</span></div>
 <div style="display:grid;grid-template-columns:repeat(3,580px);gap:30px;align-items:stretch">${s1}${s2}${s3}${s4}${s5}${s6}${s7}${s8}</div>
 </div>

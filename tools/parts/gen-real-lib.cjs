@@ -22,7 +22,7 @@ const state = (name, inner, note) => `<div style="display:flex;flex-direction:co
 const code = (t) => `<code style="font-family:${MONO};font-size:12px;background:${OFFW};padding:2px 6px;border-radius:4px">${esc(t)}</code>`;
 
 // 화면 한 장(w×h)을 scale배로 줄여 보임 — 안쪽은 실제 앱 CSS가 그림. wrapCls = 앞에 붙는 격리 클래스
-const scaled = (inner, w, h, sc, cls) => `<div style="width:${Math.round(w * sc)}px;height:${Math.round(h * sc)}px;flex:none;overflow:hidden;border-radius:10px;border:1px solid ${LINE};position:relative;background:${WHITE}"><div class="${cls || "gv"}" style="width:${w}px;height:${h}px;transform:scale(${sc});transform-origin:0 0;position:relative;font-family:'Noto Sans KR',system-ui,sans-serif;color:${INK};overflow:hidden">${inner}</div></div>`;
+const scaled = (inner, w, h, sc, cls) => `<div style="width:${Math.round(w * sc)}px;height:${Math.round(h * sc)}px;flex:none;overflow:hidden;border-radius:10px;border:1px solid ${LINE};position:relative;background:${WHITE}"><div class="${cls || "gv"}" style="width:${w}px;height:${h}px;transform:scale(${sc});transform-origin:0 0;position:relative;font-family:⟦값:글꼴-기본⟧;color:${INK};overflow:hidden">${inner}</div></div>`;
 
 // '쓰는 곳' 카드 — sheet-parts.json 그 장 줄(손으로 적은 쓰는 곳) + rebuild --where 의 화면 이름 목록(*전부 · *엔진을 풀어 줌)
 const whereList = () => { const r = cp.spawnSync(process.execPath, [path.join(ROOT, "tools", "rebuild.cjs"), "--where"], { cwd: ROOT, encoding: "utf8" }); const m = (r.stdout || "").match(/매니페스트 \d+개:\n([\s\S]*?)(\n\n|$)/); return m ? m[1].split(/\s+/).filter(Boolean) : []; };
@@ -54,7 +54,7 @@ button,input,select,textarea{font-family:inherit}
 ${o.css || ""}
 </style>
 </helmet>
-<div style="width:1440px;box-sizing:border-box;padding:48px 60px 64px;background:${OFFW};color:${INK};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
+<div style="width:1440px;box-sizing:border-box;padding:48px 60px 64px;background:${OFFW};color:${INK};font-family:⟦값:글꼴-기본⟧;display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:700">${esc(o.title)}</span><span style="font-size:14px;color:${SUB};line-height:1.7">${o.lead}</span></div>
 ${o.body}
 </div>

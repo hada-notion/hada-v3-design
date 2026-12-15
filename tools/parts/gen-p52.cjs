@@ -2,7 +2,7 @@
 // 코드 = 엔진 lib `tools/menus/parts/rows-lib.js`(rw* — 마커 '행 합치기'). 코어 · 메뉴 파일 안 건드림 — 새 마크업 없음, 값 · 규칙만.
 const L = require("./parts-lib2.cjs");
 const { card, note, tbl, page } = L;
-const m = (t) => `<span style="font-family:ui-monospace,Consolas,monospace;font-size:11px">${t}</span>`;
+const m = (t) => `<span style="font-family:⟦값:글꼴-고정⟧;font-size:11px">${t}</span>`;
 
 const c01 = card("01", "손글 합친 줄 — 위치 · 벌 수 · 하는 일", "여러 저장(시간표 · 등록 · 출결 …)을 합쳐 줄을 만드는 손글을 코드에서 찾은 표(261213).",
   "한 코드가 여러 화면 파일에 복사로 들어가 있다(매니페스트 <code>extras</code>) — 아래 '벌'은 <code>docs/app/*.html</code>에 들어간 수. 같은 일을 하는 큰 덩이는 둘뿐이고, 나머지는 그 결과를 거르는 읽기다.",

@@ -4,7 +4,7 @@
 const L = require("./parts-lib2.cjs");
 const { INK, G, BD, LBD, LN, BG, PH, A, card, ul, st, note, well, tbl, page } = L;
 const PAL = { 파랑: ["⟦값:파랑-1|글자⟧", "⟦값:파랑-7.2|글자⟧"], 주황: ["#FBE8D6", "#9A5A12"], 초록: ["⟦값:초록-2|글자⟧", "#1F6B3A"], 회색: ["⟦값:회색-2|글자⟧", "⟦값:회색-7|글자⟧"], 기본: ["#F1F0ED", "⟦값:회색-7|글자⟧"] };
-const mono = (t) => `<span style="font-family:ui-monospace,Consolas,monospace;font-size:11px;color:${G}">${t}</span>`;
+const mono = (t) => `<span style="font-family:⟦값:글꼴-고정⟧;font-size:11px;color:${G}">${t}</span>`;
 const grip = `<span style="width:20px;height:36px;display:inline-flex;align-items:center;justify-content:center;color:⟦값:회색-5⟧"><svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></svg></span>`;
 const chip = (c, t, dim) => `<span style="display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;background:${PAL[c][0]};color:${PAL[c][1]};font-size:12px;font-weight:600;white-space:nowrap;${dim ? "opacity:.55;" : ""}">${t || c}</span>`;
 const dots = `<span style="width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;color:⟦값:회색-6⟧"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></span>`;

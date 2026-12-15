@@ -2,7 +2,7 @@
 // 코드 = 보조창 lib `tools/menus/parts/aside-lib.js` embedDecl(선언 → 공용 embedVals가 읽는 꼴) · 확인창 lib `tools/menus/parts/confirm-lib.js` asBtns(impact · goMenu). 마크업은 기존 aside-embed.html · confirm-box.html 그대로(새 마크업 없음).
 const L = require("./parts-lib2.cjs");
 const { G, card, ul, note, well, tbl, page } = L;
-const m = (t) => `<span style="font-family:ui-monospace,Consolas,monospace;font-size:11px">${t}</span>`;
+const m = (t) => `<span style="font-family:⟦값:글꼴-고정⟧;font-size:11px">${t}</span>`;
 
 const c01 = card("01", "끼워 보기 — 입력 값 규격", "보조창 탭 안에 '다른 화면 저장을 이 사람(반)으로 거른 읽기 목록'을 끼움. 명세 `aside.embed = { '<탭 이름>': 선언 }` 한 칸(없는 탭은 그대로).",
   "손글 `em(r, c, tab)`이 있으면 그것이 먼저, 그 탭이 null이면 embed 선언으로. 선언은 읽기 전용(줄 추가 · 고침 없음 — 그런 탭은 손글 em 그대로). 줄을 누르면 보조창 안 상세 + ‹ 돌아가기(공용 embedVals 그대로).",

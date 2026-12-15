@@ -2,7 +2,7 @@
 // 코드 = 단계 정의 `tools/menus/parts/find-add-lib.js`(find*) + 엔진 조각 두 곳(04-js wzVals가 W.id 'fnd'를 그림 + 오른쪽 칸 M.side · 02-markup 오른쪽 칸 자리). 단계 창 틀은 bulk-lib(bkx)와 같은 공용 단계 창.
 const L = require("./parts-lib2.cjs");
 const { card, note, tbl, page } = L;
-const m = (t) => `<span style="font-family:ui-monospace,Consolas,monospace;font-size:11px">${t}</span>`;
+const m = (t) => `<span style="font-family:⟦값:글꼴-고정⟧;font-size:11px">${t}</span>`;
 
 const c01 = card("01", "명세 findAdd — 입력 값 규격", "한 줄 선언으로 '찾아 추가하기' 단계 창(찾기 → 확인 → 반 배정)이 생김. 명세 `findAdd = { src, search, pick, assign, impact, add, … }` 한 칸(없는 화면은 그대로).",
   "열기는 <code>this.findOpen()</code> — 메뉴 단추 · 흐름 어디서나 부름(명세 findAdd가 있을 때만 열림). 저장은 메뉴 몫 — 창은 고른 줄 배열과 배정 값만 add에 넘김. 끝나면 창을 닫고 알림 '○권 추가했습니다 · 반' + 되돌리기.",

@@ -48,8 +48,8 @@ const need = [...TOP].filter((k) => !(k in VARS.g0));
 if (need.length) console.log("값 없는 이름(틀이 따로 채움):", need.join(" "));
 
 // ── 그림 상자 ──
-const sideBox = (K, h) => `<div style="width:281px;height:${h}px;box-sizing:border-box;display:grid;grid-template-columns:281px;grid-template-rows:0 minmax(0,1fr) 0;position:relative;background:${C("회색-1")};color:${INK};font-family:'Noto Sans KR',system-ui,sans-serif;overflow:hidden;box-shadow:0 0 0 1px ${C("회색-3")};transform:translateZ(0)">${put(SIDE, "v_" + K)}</div>`;
-const navBox = (K, h) => `<div style="width:80px;height:${h}px;box-sizing:border-box;display:flex;position:relative;background:${C("회색-1")};color:${INK};font-family:'Noto Sans KR',system-ui,sans-serif;overflow:hidden;box-shadow:0 0 0 1px ${C("회색-3")};transform:translateZ(0)">${put(NAV, "v_" + K)}</div>`;
+const sideBox = (K, h) => `<div style="width:281px;height:${h}px;box-sizing:border-box;display:grid;grid-template-columns:281px;grid-template-rows:0 minmax(0,1fr) 0;position:relative;background:${C("회색-1")};color:${INK};font-family:⟦값:글꼴-기본⟧;overflow:hidden;box-shadow:0 0 0 1px ${C("회색-3")};transform:translateZ(0)">${put(SIDE, "v_" + K)}</div>`;
+const navBox = (K, h) => `<div style="width:80px;height:${h}px;box-sizing:border-box;display:flex;position:relative;background:${C("회색-1")};color:${INK};font-family:⟦값:글꼴-기본⟧;overflow:hidden;box-shadow:0 0 0 1px ${C("회색-3")};transform:translateZ(0)">${put(NAV, "v_" + K)}</div>`;
 const shown = (K) => VARS[K].subs.length;
 const hBox = (K) => Math.max(VARS[K].rail.length * 58 + 24, 56 + 30 + (VARS[K].progOn ? 28 : 0) + shown(K) * 44 + (VARS[K].baseOn ? 40 : 0) + 64);
 const railH = 12 * 58 + 24;

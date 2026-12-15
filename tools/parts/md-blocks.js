@@ -15,7 +15,7 @@ const MDS = {
   sub: "margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px",
   subli: "display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.7;color:⟦값:회색-8⟧",
   subdot: "flex:none;width:5px;height:5px;margin:10px 4px 0 2px;border-radius:50%;border:1px solid ⟦값:회색-6⟧;box-sizing:border-box",
-  code: "margin:0;padding:12px 14px;border-radius:8px;background:#F7F7F5;border:⟦값:선-구분⟧;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.7;white-space:pre-wrap;word-break:break-all;color:⟦값:회색-9⟧",
+  code: "margin:0;padding:12px 14px;border-radius:8px;background:#F7F7F5;border:⟦값:선-구분⟧;font-family:⟦값:글꼴-고정⟧;font-size:13px;line-height:1.7;white-space:pre-wrap;word-break:break-all;color:⟦값:회색-9⟧",
   table: "border-collapse:collapse;font-size:14px;line-height:1.6;width:100%",
   th: "text-align:left;padding:8px 12px;background:#F7F7F5;border:⟦값:선-구분⟧;font-weight:500;color:⟦값:회색-6⟧;white-space:nowrap",
   td: "padding:8px 12px;border:⟦값:선-구분⟧;color:⟦값:회색-8⟧;vertical-align:top",
@@ -23,7 +23,7 @@ const MDS = {
   // 글 안 꾸밈
   t: "",
   b: "font-weight:700;color:⟦값:회색-9⟧",
-  c: "padding:1px 6px;border-radius:4px;background:⟦값:회색-2⟧;font-family:ui-monospace,Consolas,monospace;font-size:0.88em;color:⟦값:빨강-7⟧;overflow-wrap:anywhere",
+  c: "padding:1px 6px;border-radius:4px;background:⟦값:회색-2⟧;font-family:⟦값:글꼴-고정⟧;font-size:0.88em;color:⟦값:빨강-7⟧;overflow-wrap:anywhere",
   a: "color:⟦값:파랑-7⟧;text-decoration:underline;text-underline-offset:3px"
 };
 

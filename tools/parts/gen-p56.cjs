@@ -2,7 +2,7 @@
 // 코드 = tools/menus/parts/calc-lib.js (블록 '계산 칸' — cxNum · cxCalc · cxFn · cxCols). 코어는 안 바뀜 — 화면이 cols: this.cxCols([…]) 한 번 감쌈. 새 마크업 없음 — 값 · 규칙만.
 const L = require("./parts-lib2.cjs");
 const { card, note, tbl, page } = L;
-const m = (t) => `<span style="font-family:ui-monospace,Consolas,monospace;font-size:11px">${t}</span>`;
+const m = (t) => `<span style="font-family:⟦값:글꼴-고정⟧;font-size:11px">${t}</span>`;
 
 const c01 = card("01", "계산 칸 calc — 입력 값 규격", "칸 명세에 <code>calc: { op, of, … }</code> 한 줄 — 학교 시험 성적의 평균 · 합계 · 등급 · 백분률을 저장하지 않고 줄을 읽을 때 계산한다.",
   "<code>cols: this.cxCols([ … ])</code>로 칸 목록을 한 번 감싸면 get이 없는 calc 칸이 get으로 바뀌고 읽기 전용(ro)이 된다. 정렬 · 거르기 · 카드 · 보조창이 같은 get을 읽음. 화면에 새 계산 코드를 쓰지 않는다(손글 평균 · 등급 계산은 이 한 줄로).",

@@ -233,7 +233,7 @@ const spec = (names) => { const top = new Map(), inner = new Map();
       if (vars[f] !== undefined) { if (t.includes(".")) { const L = vars[f]; if (!inner.has(L)) inner.set(L, new Set()); inner.get(L).add(t.split(".").slice(1).join(".")); } } else top.set(t, n); } }
   return { top, inner }; };
 const SP2 = spec(["cal-bar", "cal-list", "cal-month", "cal-week", "cal-year", "cal-roster"]);
-const rowH = (a, b, c, d, hd) => `<div style="display:grid;grid-template-columns:170px 70px 230px 1fr;border-top:1px solid ${LINE};font-size:12px;${hd ? "background:" + C("회색-2") + ";font-weight:700;" : ""}"><span style="padding:5px 10px;font-family:ui-monospace,Consolas,monospace;word-break:break-all">${esc(a)}</span><span style="padding:5px 10px">${esc(b)}</span><span style="padding:5px 10px;color:${SUB};word-break:break-all">${esc(c)}</span><span style="padding:5px 10px;color:${C("회색-8")}">${esc(d)}</span></div>`;
+const rowH = (a, b, c, d, hd) => `<div style="display:grid;grid-template-columns:170px 70px 230px 1fr;border-top:1px solid ${LINE};font-size:12px;${hd ? "background:" + C("회색-2") + ";font-weight:700;" : ""}"><span style="padding:5px 10px;font-family:⟦값:글꼴-고정⟧;word-break:break-all">${esc(a)}</span><span style="padding:5px 10px">${esc(b)}</span><span style="padding:5px 10px;color:${SUB};word-break:break-all">${esc(c)}</span><span style="padding:5px 10px;color:${C("회색-8")}">${esc(d)}</span></div>`;
 const missing = [];
 const topRows = [...SP2.top.keys()].map((n) => { const v = exTop(n.includes(".") ? n : n); const mean = meanOf(n); if (mean == null) missing.push(n); return rowH(n, typeOf(v), exOf(v), (mean || "?") + "  [" + SP2.top.get(n) + "]"); });
 const innerRows = []; for (const [L, set] of SP2.inner) { const lst = exTop(L); const first = Array.isArray(lst) ? lst.find((x) => x && typeof x === "object") : null; const sorted = [...set].sort();
@@ -261,12 +261,12 @@ body{margin:0}
 html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
 *:hover{scrollbar-color:${C("회색-3")} transparent}
 button,input,select,textarea{font-family:inherit}
-code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:${C("회색-2")};padding:1px 5px;border-radius:4px}
+code{font-family:⟦값:글꼴-고정⟧;font-size:12px;background:${C("회색-2")};padding:1px 5px;border-radius:4px}
 .cal-ev[data-act="1"]{position:relative}
 [data-zone="list"] .cal-ev{position:relative}
 </style>
 </helmet>
-<div style="width:1440px;box-sizing:border-box;padding:48px 60px 64px;background:${C("회색-2")};color:${INK};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
+<div style="width:1440px;box-sizing:border-box;padding:48px 60px 64px;background:${C("회색-2")};color:${INK};font-family:⟦값:글꼴-기본⟧;display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:700">C-P05 · 캘린더 부품 (실제 부품 템플릿)</span><span style="font-size:14px;color:${SUB};line-height:1.7">앱이 캘린더를 그리는 부품 원본 tools/parts/tpl/cal-bar · cal-list · cal-month · cal-week · cal-year · cal-roster 를 생성기(gen-p05.cjs)가 읽어 예시 값으로 그린 장입니다 — 값은 엔진 calView(cal-lib.js)가 만드는 꼴 그대로(2026년 12월 고정 예시). 손으로 그린 옛 판은 부품 보기 '이전' 탭. 템플릿이 바뀌면 생성기를 다시 돌리면 이 장이 따라옵니다.</span></div>
 ${cardsHtml}
 </div>

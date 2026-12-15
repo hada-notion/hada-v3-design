@@ -2,7 +2,7 @@
 // 코드 = `tools/menus/parts/ro-group-lib.js`(roSpec · roColNo · rgGroup) + 코어 훅 셋(06-js permOf · edXOf, grid-lib tabRows). 새 마크업 없음 — 선언 값만(기존 [+ 추가] 자리 · 막힘 알림 · 묶음 줄을 씀).
 const L = require("./parts-lib2.cjs");
 const { card, note, tbl, page } = L;
-const m = (t) => `<span style="font-family:ui-monospace,Consolas,monospace;font-size:11px">${t}</span>`;
+const m = (t) => `<span style="font-family:⟦값:글꼴-고정⟧;font-size:11px">${t}</span>`;
 
 const c01 = card("01", "읽기 전용 선언 readOnly — 입력 값 규격", "화면(또는 칸)이 읽기 전용일 때 이유 글과 '어디서 고치나' 길을 한 칸으로. 명세 맨 위 <code>readOnly = { why, go? }</code> · 칸 <code>cols[].readOnly = { why }</code>.",
   "손글은 <code>noAdd: '글'</code> · <code>addGo: { menu, label }</code> · <code>noEdit: '글'</code>을 따로 적었다(없으면 [+ 추가] 자리가 회색 '읽기 전용', 이유는 마우스를 올리면). readOnly 하나가 셋을 같이 켠다. 이미 <code>perm</code> · <code>noAdd</code> · <code>noEdit</code>를 쓴 화면은 그것이 이기므로 동작 그대로.",

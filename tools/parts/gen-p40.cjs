@@ -13,7 +13,7 @@ const shadow = "0 8px 28px rgba(31,30,27,.16),0 0 0 1px #E3E1DC";
 const LB = require("./lib-bridge.cjs");   // 칩 모양 = 엔진 부품 소스 opt-lib.js 의 optChipCss (시트가 코드를 따름)
 const chip = (t, p, size = "M") => { const [bg, ink] = p ? [p[2], p[3]] : ["⟦값:회색-2|글자⟧", "⟦값:회색-7|글자⟧"]; return `<span style="${LB.optChipCss(size)}background:${bg};color:${ink}">${t}</span>`; };
 const P = (k) => PAL.find((x) => x[0] === k);
-const mono = (t) => `<span style="font-family:ui-monospace,Consolas,monospace;font-size:11px;color:${G}">${t}</span>`;
+const mono = (t) => `<span style="font-family:⟦값:글꼴-고정⟧;font-size:11px;color:${G}">${t}</span>`;
 
 // 01 팔레트
 const swatch = (p) => `<div style="display:flex;align-items:center;gap:10px;height:32px"><span style="width:18px;height:18px;border-radius:5px;background:${p[2]};box-shadow:inset 0 0 0 1px rgba(31,30,27,.1);flex:none"></span><span style="width:64px;font-size:13px;color:${INK}">${p[4]}</span>${chip(p[4], p)}<span style="flex:1"></span>${mono(p[2] + " / " + p[3])}${DOT[p[0]] ? `<span style="display:inline-flex;align-items:center;gap:4px">${`<span style="width:8px;height:8px;border-radius:⟦값:모서리-2⟧px;background:${DOT[p[0]]}"></span>`}${mono(DOT[p[0]])}</span>` : ""}</div>`;

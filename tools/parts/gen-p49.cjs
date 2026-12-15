@@ -2,7 +2,7 @@
 // 코드 = 순수 함수 `tools/parts/xlsx-lib.js`(xl*, 외부 라이브러리 없음) + 단계 창 `tools/menus/parts/bulk-lib.js`(bulk*) + 엔진 조각 두 곳(04-js 단계 창이 bkx를 그림 · 06-js '여러 … 추가' 메뉴). 마크업은 기존 단계 창(drop · map · grid) 그대로(새 마크업 없음).
 const L = require("./parts-lib2.cjs");
 const { card, note, tbl, page } = L;
-const m = (t) => `<span style="font-family:ui-monospace,Consolas,monospace;font-size:11px">${t}</span>`;
+const m = (t) => `<span style="font-family:⟦값:글꼴-고정⟧;font-size:11px">${t}</span>`;
 
 const c01 = card("01", "명세 bulkAdd — 입력 값 규격", "한 줄 선언으로 '여러 … 추가' 단계 창(파일 · 붙여넣기 → 칸 맞추기 → 확인)이 생김. 명세 `bulkAdd = { cols, check, key, have, add, … }` 한 칸(없는 화면은 그대로).",
   "'+ 추가 › 여러 … 추가'를 누르면 명세에 bulkAdd가 있는 화면은 hooks.bkOpen보다 먼저 이 창이 열림(손글 학생 창은 bulkAdd를 안 써서 그대로). 저장은 메뉴 몫 — 창은 다듬은 줄 배열만 add에 넘김. 같은 파일 · 이미 있는 줄 판별은 key · have.",

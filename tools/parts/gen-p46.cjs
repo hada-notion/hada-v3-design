@@ -2,7 +2,7 @@
 // 코드 = 표 칸 lib `tools/menus/parts/grid-lib.js` 끝 구역(sto* · drvCols · stApply) + 코어 훅 셋(03-js rows · COLS, 06-js notice). 새 마크업 없음 — 값 · 규칙만.
 const L = require("./parts-lib2.cjs");
 const { card, note, tbl, page } = L;
-const m = (t) => `<span style="font-family:ui-monospace,Consolas,monospace;font-size:11px">${t}</span>`;
+const m = (t) => `<span style="font-family:⟦값:글꼴-고정⟧;font-size:11px">${t}</span>`;
 
 const c01 = card("01", "저장 선언 store — 입력 값 규격", "화면 몫 저장(브라우저 저장 줄 배열) 한 길. 명세 맨 위 칸 <code>store = { … }</code> + <code>rows: () => this.stoRows()</code> 한 줄.",
   "손글이 화면마다 따로 쓰던 읽기 · 저장 · 처음 예시 채우기 · 되돌리기 꾸러미를 한 곳에서. store가 없는 화면은 동작 그대로(core 훅이 아무것도 안 함). 서버 전환: 같은 명세에서 <code>?srv=0</code> = 예시 · 브라우저 저장, <code>?srv=1</code> = 서버 보기 읽기(데이터만 다르고 코드는 같음).",

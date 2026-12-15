@@ -2,7 +2,7 @@
 // 코드 = 보조창 lib `tools/menus/parts/aside-lib.js` embedDecl(edit · has) · docDecl · relDecl · asDeclBlocks. 마크업은 기존 aside-embed.html(반복 행 편집) · 보조창 속성 묶음 · 공용 편집기 그대로(새 마크업 없음).
 const L = require("./parts-lib2.cjs");
 const { G, card, ul, note, well, tbl, page } = L;
-const m = (t) => `<span style="font-family:ui-monospace,Consolas,monospace;font-size:11px">${t}</span>`;
+const m = (t) => `<span style="font-family:⟦값:글꼴-고정⟧;font-size:11px">${t}</span>`;
 
 const c01 = card("01", "목록 편집 — aside.embed.<탭>.edit", "줄 자기 칸 안의 목록(예: 일정의 준비물, 교재의 단원)을 보조창 탭에서 더하고 · 고치고 · 끌어 순서를 바꿈. 손글 em 없이 선언 한 칸.",
   "저장 = 그 줄의 칸 <code>field</code>(줄 목록)에 통째로 — 편집 기록 <code>lx.ed[줄][field]</code>(손글 단원 편집과 같은 길). 화면 줄 읽기가 편집 기록을 겹쳐 주는 화면(모든 표준 화면)에서 바로 보임. src 없이 쓰면 이 줄 자기 목록 · 다른 칸(t · unit · none · note · kinds · detail)은 끼워 보기와 같음.",

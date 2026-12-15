@@ -144,7 +144,7 @@ const lab = (t, w) => `<div style="display:flex;flex-direction:column;gap:6px;wi
 const st = (t, id, w, cls) => lab(t, w) + well(id, w, cls) + "</div>";
 const note = (t) => `<div style="font-size:12px;line-height:1.7;color:${C("회색-6")}">${t}</div>`;
 const li = (arr) => `<ul style="margin:0;padding-left:18px;font-size:12px;line-height:1.8;color:${C("회색-8")}">${arr.map((x) => `<li>${x}</li>`).join("")}</ul>`;
-const tbl = (head, rows, w) => `<div style="border:1px solid ${C("회색-2.2")};border-radius:8px;overflow:hidden;background:${C("회색-1")}"><div style="display:flex;background:${C("회색-1.2") === C("회색-1") ? C("회색-2") : C("회색-1.2")};font-size:12px;font-weight:700;color:${C("회색-8")}">${head.map((h, i) => `<span style="${i === 0 ? "width:" + w[0] + "px;flex:none" : (w[i] ? "width:" + w[i] + "px;flex:none" : "flex:1")};padding:6px 10px">${esc(h)}</span>`).join("")}</div>${rows.map((r) => `<div style="display:flex;border-top:1px solid ${C("회색-2")};font-size:12px">${r.map((c, i) => `<span style="${i === 0 ? "width:" + w[0] + "px;flex:none;font-family:ui-monospace,Consolas,monospace;color:" + C("회색-8") : (w[i] ? "width:" + w[i] + "px;flex:none;" : "flex:1;") + "color:" + C("회색-6")};padding:5px 10px;word-break:break-all">${esc(c)}</span>`).join("")}</div>`).join("")}</div>`;
+const tbl = (head, rows, w) => `<div style="border:1px solid ${C("회색-2.2")};border-radius:8px;overflow:hidden;background:${C("회색-1")}"><div style="display:flex;background:${C("회색-1.2") === C("회색-1") ? C("회색-2") : C("회색-1.2")};font-size:12px;font-weight:700;color:${C("회색-8")}">${head.map((h, i) => `<span style="${i === 0 ? "width:" + w[0] + "px;flex:none" : (w[i] ? "width:" + w[i] + "px;flex:none" : "flex:1")};padding:6px 10px">${esc(h)}</span>`).join("")}</div>${rows.map((r) => `<div style="display:flex;border-top:1px solid ${C("회색-2")};font-size:12px">${r.map((c, i) => `<span style="${i === 0 ? "width:" + w[0] + "px;flex:none;font-family:⟦값:글꼴-고정⟧;color:" + C("회색-8") : (w[i] ? "width:" + w[i] + "px;flex:none;" : "flex:1;") + "color:" + C("회색-6")};padding:5px 10px;word-break:break-all">${esc(c)}</span>`).join("")}</div>`).join("")}</div>`;
 const where = (s) => `<b>쓰는 곳</b> · ${esc(s)}`;
 
 const W1 = 700;
@@ -238,7 +238,7 @@ cards.push(`<section style="width:100%;box-sizing:border-box;background:${C("회
 <div style="font-size:13px;line-height:1.7;color:${C("회색-8")}">tools/parts/tpl/table-cards.html 에서 읽는 값 이름을 생성기가 정규식으로 뽑은 표(이름 · 형 · 예 · 뜻). 값은 엔진(core/04-js.txt boardVals 카드 구역 · core/05-js.txt cardImgOf · cardBar · lstRow · core/06-js.txt menuItems)이 만듦. 점 앞 글자 = 반복 이름: g 묶음 · h 묶음 머리 · b 카드 · l 속성 줄 · m ⋯ 메뉴 항목 · p 합계 알약 · s 체크 단추. <b>뜻을 못 적은 이름 ${nMiss}개</b>.</div>
 ${th("① 장면 값(맨 위 이름)")}${tbl(["이름", "형", "예", "뜻"], rowsOf(top), [190, 70, 260])}
 ${th("② 반복 안 값(g · h · b · l · m · p · s 점 이름)")}${tbl(["이름", "형", "예", "뜻"], rowsOf(dotted), [190, 70, 260])}
-${th("③ 엔진이 같이 만들지만 이 템플릿이 읽지 않는 카드 값")}<div style="font-size:12px;line-height:1.9;color:${C("회색-6")};font-family:ui-monospace,Consolas,monospace">${esc(extraB.join(" · "))}</div></section>`);
+${th("③ 엔진이 같이 만들지만 이 템플릿이 읽지 않는 카드 값")}<div style="font-size:12px;line-height:1.9;color:${C("회색-6")};font-family:⟦값:글꼴-고정⟧">${esc(extraB.join(" · "))}</div></section>`);
 
 // 장면 CSS — 엔진 카드 CSS(core/01-markup.txt)에서 카드 관련 줄만 읽음 · :hover · 파일 끌기([data-dov])는 장면용 클래스(fxh · fxd)로 켬
 const CSS0 = fs.readFileSync(path.join(ENG_DIR, "core/01-markup.txt"), "utf8").replace(/⟦값:([^⟧]+)⟧/g, (m, n) => C(n));
@@ -270,7 +270,7 @@ button,input,select,textarea{font-family:inherit}
 ${CSSALL}
 </style>
 </helmet>
-<div style="width:1440px;box-sizing:border-box;padding:48px 60px 64px;background:${C("회색-1.2") === "⟦값:회색-1|글자⟧" ? C("회색-2") : C("회색-1.2")};color:${C("회색-9")};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
+<div style="width:1440px;box-sizing:border-box;padding:48px 60px 64px;background:${C("회색-1.2") === "⟦값:회색-1|글자⟧" ? C("회색-2") : C("회색-1.2")};color:${C("회색-9")};font-family:⟦값:글꼴-기본⟧;display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:700">C-P08 · 카드 부품 (실제 부품 템플릿)</span><span style="font-size:14px;color:${C("회색-6")};line-height:1.7">공용 표의 카드 보기 마크업 tools/parts/tpl/table-cards.html 을 생성기(gen-p08.cjs)가 읽어 예시 값으로 그린 장입니다 — 값 꼴은 엔진(core 04 · 05 · 06 js 조각 · card-lib.js)이 만드는 그대로. 손으로 그린 옛 판은 부품 보기 '이전' 탭. 템플릿이 바뀌면 생성기를 다시 돌리면 이 장이 따라옵니다. 짝 화면: C-S08.</span></div>
 ${cards.join("\n")}
 </div>

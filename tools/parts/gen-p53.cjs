@@ -2,7 +2,7 @@
 // 코드 = `tools/menus/parts/rel-lib.js`(relField · relOf · relSet · relApply · rn*) + 입력칸 `field-lib.js` fieldMake 두 줄 + 공용 `tools/bill-lib.js` billNoteDecl. 새 마크업 없음 — rel은 칩 칸 마크업 그대로.
 const L = require("./parts-lib2.cjs");
 const { card, note, tbl, page } = L;
-const m = (t) => `<span style="font-family:ui-monospace,Consolas,monospace;font-size:11px">${t}</span>`;
+const m = (t) => `<span style="font-family:⟦값:글꼴-고정⟧;font-size:11px">${t}</span>`;
 
 const c01 = card("01", "관계 칸 rel — 입력 값 규격", "입력칸 선언 한 줄: <code>{ id:'sib', label:'형제/자매', kind:'rel', rel:{ rows, self, max? }, v:'열쇠,열쇠' }</code>. 확인 창 · 새 줄 폼 · 보조창이 쓰는 입력칸(fieldMake) 한 곳.",
   "손글은 학생 새 줄 폼의 <code>nwSibF</code>(찾기 칸 · 칩 · 후보 목록)와 짝 저장 <code>sibSet</code> 두 곳. 이 부품은 칩 칸의 마크업을 그대로 쓰므로 새 마크업이 없고, 후보를 만들어 주는 <code>relField</code>와 양쪽 짝 저장 <code>relSet</code>이 새로 생긴 몫.",

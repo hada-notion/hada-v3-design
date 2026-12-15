@@ -4,7 +4,7 @@
 const L = require("./parts-lib2.cjs");
 const { INK, G, BD, LBD, LN, BG, PH, A, ic, card, ul, st, note, well, tbl, page } = L;
 const SH1 = "0 8px 28px rgba(31,30,27,.16),0 0 0 1px #E3E1DC";
-const mono = (t) => `<span style="font-family:ui-monospace,Consolas,monospace;font-size:11px;color:${G}">${t}</span>`;
+const mono = (t) => `<span style="font-family:⟦값:글꼴-고정⟧;font-size:11px;color:${G}">${t}</span>`;
 const btn = (t, o = {}) => `<span style="display:inline-flex;align-items:center;height:${o.h || 32}px;padding:0 ${o.px || 12}px;border-radius:${o.r || 8}px;font-size:13px;font-weight:500;${o.pri ? `background:${A};color:#fff;` : `background:#fff;color:${INK};box-shadow:inset 0 0 0 1px ${BD};`}">${t}</span>`;
 
 // 빈 상태 E1 한 줄 · E2 칸 안 · E3 본문 전체

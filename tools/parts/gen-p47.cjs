@@ -2,7 +2,7 @@
 // 코드 = 표 칸 lib `tools/menus/parts/grid-lib.js` '명세 선언 부품' 구역(dec* · rng* · optGrpDecl) + 코어 훅 몇 줄(06-js addNew · edXOf, 04-js addTip, 05-js optGroup) + 칸 입력창 마크업 한 줄(title-row.html ceRg2On). 새 모양 없음 — 값 · 규칙만.
 const L = require("./parts-lib2.cjs");
 const { card, note, tbl, page } = L;
-const m = (t) => `<span style="font-family:ui-monospace,Consolas,monospace;font-size:11px">${t}</span>`;
+const m = (t) => `<span style="font-family:⟦값:글꼴-고정⟧;font-size:11px">${t}</span>`;
 
 const c01 = card("01", "add · edit 선언 — 입력 값 규격", "명세 맨 위 두 칸. 새 줄 처음 값 · 추가를 맡는 곳 · 고칠 수 있는 칸 · 저장 전 검사를 손글 hooks 없이 값으로.",
   "없으면 동작 그대로. 화면 손글(<code>hooks.newRow</code> · <code>hooks.addRow</code> · <code>rowCheck</code>)이 있으면 그쪽이 먼저(합침 · 앞서 걸림) — 옮기는 것은 각 메뉴 몫.",
