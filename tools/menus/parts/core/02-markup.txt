@@ -507,9 +507,10 @@
 <!-- ▲부품:cal-week -->
 <!-- ▼부품:cal-list 원본 tools/parts/tpl/cal-list.html · tools/tpl-sync.cjs가 복사 — 여기서 고치지 말 것 -->
 <sc-if value="{{calIsList}}" hint-placeholder-val="{{ false }}">
-<div data-zone="list" style="box-sizing:border-box;border-bottom:⟦값:선-구분⟧;background:⟦값:회색-1⟧;flex:none">
+<div class="cal-nz"><div class="{{calListCls}}" data-zone="list" style="box-sizing:border-box;border-bottom:⟦값:선-구분⟧;background:⟦값:회색-1⟧;flex:none">
 <sc-if value="{{calListNone}}" hint-placeholder-val="{{ false }}"><div role="status" style="padding:⟦값:간격-묶음⟧px ⟦값:간격-틀⟧px;border-top:⟦값:선-구분⟧;⟦값:글자꼴-본문⟧;color:⟦값:회색-6⟧">이 달에는 일정이 없습니다.</div></sc-if>
 <sc-for list="{{calListDays}}" as="g" hint-placeholder-count="5">
+<sc-if value="{{g.mhOn}}" hint-placeholder-val="{{ false }}"><div style="padding:⟦값:간격-칸여백⟧px ⟦값:간격-틀⟧px;border-top:⟦값:선-구분⟧;⟦값:글자꼴-소제목⟧;color:⟦값:회색-9⟧;background:⟦값:회색-2⟧">{{g.mh}}</div></sc-if>
 <div style="display:flex;gap:⟦값:간격-틀⟧px;padding:⟦값:간격-칸여백⟧px ⟦값:간격-틀⟧px;border-top:⟦값:선-구분⟧;background:{{g.bg}};align-items:flex-start">
 <span class="lst-lc" style="width:120px;flex:none;display:flex;flex-direction:column;gap:⟦값:간격-붙임⟧px"><span style="⟦값:글자꼴-소제목⟧;color:{{g.ink}}">{{g.date}}</span><span style="⟦값:글자꼴-세부설명⟧;color:⟦값:회색-6⟧">{{g.sub}}</span></span>
 <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:⟦값:간격-기본⟧px">
@@ -517,7 +518,7 @@
 </span>
 </div>
 </sc-for>
-</div>
+</div></div>
 </sc-if>
 
 <!-- ▲부품:cal-list -->
@@ -533,7 +534,7 @@
 <!-- ▲부품:cal-roster -->
 <!-- ▼부품:cal-year 원본 tools/parts/tpl/cal-year.html · tools/tpl-sync.cjs가 복사 — 여기서 고치지 말 것 -->
 <sc-if value="{{calIsYear}}" hint-placeholder-val="{{ false }}">
-<div data-zone="year" style="box-sizing:border-box;border-top:⟦값:선-구분⟧;border-bottom:⟦값:선-구분⟧;background:⟦값:회색-1⟧;flex:none">
+<div class="cal-nz"><div class="cal-yr" data-zone="year" style="box-sizing:border-box;border-top:⟦값:선-구분⟧;border-bottom:⟦값:선-구분⟧;background:⟦값:회색-1⟧;flex:none">
 <sc-for list="{{calYrows}}" as="m" hint-placeholder-count="12">
 <div style="display:grid;grid-template-columns:56px minmax(0,1fr);height:{{calYrowH}}px;border-top:⟦값:선-구분⟧">
 <div style="background:⟦값:회색-1⟧;padding:⟦값:간격-기본⟧px 0 0 ⟦값:간격-칸여백⟧px;⟦값:글자꼴-본문-강조⟧;border-right:⟦값:선-구분⟧">{{m.label}}</div>
@@ -542,7 +543,7 @@
 <sc-for list="{{m.bars}}" as="b" hint-placeholder-count="2"><div class="cal-ev" data-act="{{b.act}}" title="{{b.t}}" data-drag="{{b.drag}}" onPointerDown="{{b.down}}" onClick="{{b.pick}}" role="button" title="{{b.t}}" style="position:absolute;left:{{b.left}}%;width:{{b.width}}%;top:{{b.top}}px;height:{{b.h}}px;box-sizing:border-box;padding:0 ⟦값:간격-기본⟧px 0 ⟦값:간격-기본⟧px;border-radius:⟦값:모서리-작은⟧px;background:{{b.bg}};color:⟦값:회색-9⟧;font-size:{{b.fs}}px;font-weight:⟦값:굵기-500⟧;line-height:{{b.h}}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer"><span style="position:absolute;left:0;top:0;bottom:0;width:3px;background:{{b.ink}}"></span>{{b.t}}</div></sc-for>
 </div></div>
 </sc-for>
-</div>
+</div></div>
 </sc-if>
 </div></sc-if>
 <!-- ▲부품:cal-year -->
