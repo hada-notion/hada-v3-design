@@ -89,7 +89,7 @@
   //   mine:[{ k, name, slots:[{ day, s, e }] }](이 학생이 지금 다니는 수업 — 겹침 계산), save({ cls, day, full(대기), sel(고른 시간 k 배열), all(시간표 전체인지) }) => void|{ ok, fail } }
   winEnroll(o) {
     const up = (x) => String(x || '').replace(/[-\/]/g, '.'), hm = (t) => String(t || '').slice(0, 5), nmOf = (k) => (o.classes.find((c) => c.k === k) || { t: k }).t;
-    return (v) => { const CL = o.classes || [], cls = v.cls === undefined ? (CL[0] ? CL[0].k : '') : v.cls, cp = cls ? (o.cap ? o.cap(cls) : { n: 0, cap: 0 }) : { n: 0, cap: 0 }, full = !!(cp.cap && cp.n >= cp.cap), day = v.day === undefined ? o.today : v.day,
+    return (v) => { const CL = o.classes || [], cls = v.cls === undefined ? (o.cls0 === undefined ? '' : o.cls0) : v.cls,   /* 처음 고른 클래스 = 비움(고르기 팝오버 '클래스 고르기' — 이미 수강 중인 반이 먼저 골라져 경고가 바로 뜨던 것, 2 화면 261215) · 부르는 쪽이 미리 골라 둘 때만 o.cls0 */ cp = cls ? (o.cap ? o.cap(cls) : { n: 0, cap: 0 }) : { n: 0, cap: 0 }, full = !!(cp.cap && cp.n >= cp.cap), day = v.day === undefined ? o.today : v.day,
         sl = cls ? (o.slots ? o.slots(cls) : []) : [], allK = sl.map((x) => x.k), pickK = v.slots === undefined ? allK : String(v.slots).split(',').filter((k) => allK.includes(k)), sel = sl.filter((x) => pickK.includes(x.k)),
         lab = (x) => (x.day || '') + ' ' + hm(x.s) + '–' + hm(x.e) + (x.room ? ' · ' + x.room : ''), busy = cls ? (o.mine || []).find((b) => b.k === cls) : null, clash = [];
       (o.mine || []).filter((b) => b.k !== cls).forEach((b) => (b.slots || []).forEach((y) => sel.forEach((x) => { if (y.day === x.day && hm(x.s) < hm(y.e) && hm(y.s) < hm(x.e)) clash.push(x.day + ' ' + hm(x.s) + '–' + hm(x.e) + ' · 지금 다니는 ' + b.name + ' ' + hm(y.s) + '–' + hm(y.e) + '와 겹침'); })));
