@@ -28,6 +28,7 @@
   "propShort": "연결 종류 · 값 → 짧은 꼴 글(속성 모듈 propLink 짧게)",
   "ENR": "수강 줄",
   "josa": "조사 한 곳 josa(낱말, 받침 있을 때, 없을 때)(core 06-js · 모바일 PC 안내 시트)",
+  "mkCanAssign": "보강 잡기 권한(원장 · 실장 · 관리자 — 보강 화면 mkup-assign, 모바일 보강 탭)",
   "frSubOrder": "하위 메뉴 숨김 · 순서(틀 Full · 설정 › 메뉴를 따름, 모바일 메뉴)"
  },
  "hooks": {
