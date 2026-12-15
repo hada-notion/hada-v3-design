@@ -154,7 +154,8 @@
         const items = (hol(d) ? [{ time: '공휴일', t: hol(d), kind: '', kOn: false, bg: '⟦값:빨강-2|글자⟧', ink: RED, act: '0', pick: () => {}, dotD: 'none', bandD: 'none', mild: this.dotPal().빨강 }] : []).concat(L.reduce((A, e) => A.concat(e.grp && e.grpOpen ? [e].concat(e.grp.map((m) => Object.assign({}, m, { grpLine: 1 }))) : [e]), []).map((e) => Object.assign({ time: e.grpLine ? '' : e.d1 ? ymd(e.d0).slice(5) + '–' + ymd(e.d1).slice(5) : (e.eo ? e.eoT : e.s != null ? fmt(e.s) + '–' + fmt(e.e) : '시간 없음'), t: e.t, kind: e.kind, kOn: !!e.kind, bg: e.bg, ink: e.ink, act: e.act, pick: e.pick }, mkD(e))));
         out.push({ date: (lm + 1) + '월 ' + n + '일', sub: DOW[d.getDay()] + '요일' + (o === 0 ? ' · 오늘' : ''), ink: ink(d, '⟦값:회색-9|글자⟧'), bg: '⟦값:회색-1|글자⟧', items, mhOn: !!mh && !out.length, mh: mh || '' }); }
       return out; };
-    v.calListDays = cv === 3 ? [] : dayRows(A.getFullYear(), A.getMonth(), '');
+    const lm = A.getMonth(), ly = A.getFullYear();
+    v.calListDays = cv === 3 ? [] : dayRows(ly, lm, '');
     v.calListNone = v.calListDays.length === 0;
     /* 연간: 12개월 · 반기 · 분기, 여러 날 일정 = 막대, 하루 일정 = 점 */
     const yc = VW.cy, m0 = Math.floor(A.getMonth() / yc) * yc, rowH = yc === 12 ? 56 : (yc === 6 ? 112 : 200), barH = yc === 12 ? 12 : (yc === 6 ? 18 : 22), bar0 = yc === 12 ? 27 : 32;
