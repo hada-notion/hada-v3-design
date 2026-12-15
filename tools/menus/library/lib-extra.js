@@ -160,7 +160,7 @@
   // 보조창 블록 = 공용 부품: 그림(표지) + 속성 묶음(기본 정보 — 그림 아닌 열 전부, 누르면 표 칸 수정)
   libBlocks(r, c) { const P = this.SPEC(), D = this.imgDrop(r);
     return { img: { title: '표지 그림', src: r.img || '', alt: (r.name || '') + ' 표지', pick: () => this.imgPick(r), del: () => this.libImg(r, null), drop: D },
-      secs: this.asSecs([{ title: '기본 정보', rows: P.cols.filter((col) => col.type !== 'img' && col.name !== P.tn).map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }].concat([{ title: '관련 자료', rows: this.libRelRows(r) }]), c, 0) }; }
+      secs: this.asSecs([{ title: '기본 정보', rows: P.cols.filter((col) => col.type !== 'img' && col.name !== P.tn).map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }; }
   // 보조창 '단원 목록' = 이 교재의 단원 이름(서버 book_units: 번호 1부터 · 이름 1~100자 · 단위가 '단원'일 때만). 줄 수 = '전체 분량' 숫자(칸을 고치면 줄이 따라 늘고 줄고, 줄을 더하거나 빼면 칸 숫자가 따라감). 이름은 교재 줄의 unitNames 에 둠
   // 보조창 단원 탭 이름 = 진도 단위에 맞춤(교재 '단원 목록' · 프로그램 '단계 목록' — 프로그램 변형이 이 줄을 바꿈)
   // 보조창 '관련 자료' 탭(탭설계-07, 원칙 B 탭 하나 = 관계 DB 하나): 자료(라이브러리 › 자료)를 이 교재로 거른 보기 — 자료 ↔ 교재 연결은 서버 칸이 없어 지금은 자료의 태그에 교재 이름이 든 것(임시 거름 · 이름이 바뀌면 끊김, 서버 칸이 생기면 교체).
