@@ -587,7 +587,7 @@
     let R = []; try { R = this.scrRows('staffstd') || []; } catch (e) { R = []; }
     const T = R.filter((r) => r && r.status === '재직' && ['원장', '실장', '강사'].indexOf(r.c0) >= 0); if (!T.length) return null;
     const by = {}; T.forEach((r) => { by[r.name] = r; });
-    return { who: () => T.map((r) => r.name), from: 9, to: 22, snap: 30, len: 40,
+    return { who: () => T.map((r) => r.name), from: 9, to: 22, snap: 30, len: 40, lens: [],   /* 상담 잡기 창은 시작 시각만 고름(대표 261215 · 261213 '소요분 제거') — 길이 단추 끔, 격자에는 기본 길이 블록으로만 보임 */
       busy: (day, w) => this.recL().filter((x) => this.recIsC(x) && x.st === '예정' && x.by === w && String(x.at || '').slice(0, 10) === day).map((x) => { const s = String(x.at).slice(11, 16), m = +s.slice(0, 2) * 60 + +s.slice(3, 5) + 40, f2 = (n) => String(n).padStart(2, '0'); return { s, e: f2(Math.floor(m / 60)) + ':' + f2(m % 60), t: '상담 · ' + (x.stu && x.stu[0] || ''), kind: 'consult' }; }),
       work: (w, day) => { const r = by[w]; if (!r || !r.c5 || !r.c6) return null; const d = new Date(day + 'T00:00:00'); return String(r.c4 || '').indexOf('일월화수목금토'.charAt(d.getDay())) >= 0 ? [{ s: r.c5, e: r.c6 }] : []; } };
   }
