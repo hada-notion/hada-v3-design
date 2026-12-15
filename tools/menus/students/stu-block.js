@@ -575,8 +575,17 @@
   // 상담 잡기 일시 한 칸 창(flow:'mid'): 단계(kd)만 고정 — 저장하면 그 단계 상담이 '예정'으로 생김(서버: 미래 at + 상태 '예정'). 원장 · 실장만(강사는 상담 줄을 못 만듦, 서버 답 #50)
   stuCnCtx(nm, kd) {
     const p = (k) => String(k).padStart(2, '0'), d0 = new Date(); d0.setDate(d0.getDate() + 1);
-    return { nm, kd, can: this.stuCanMake(), at0: d0.getFullYear() + '-' + p(d0.getMonth() + 1) + '-' + p(d0.getDate()) + 'T15:00', pend: this.stuLast(nm) || null,
-      ok: (at) => { const L = this.recL(); L.push(this.recTouch({ id: this.recNewId(), kind: '상담', sub: '학생 상담', at, st: '예정', stu: [nm], who: '', how: '', by: '', md: '', step: kd }, true)); this.recSave(L); return { ok: 1, fail: [] }; } };
+    return { nm, kd, can: this.stuCanMake(), at0: d0.getFullYear() + '-' + p(d0.getMonth() + 1) + '-' + p(d0.getDate()) + 'T15:00', pend: this.stuLast(nm) || null, slot: this.stuCnSlot(),
+      ok: (at, z) => { const L = this.recL(); L.push(this.recTouch({ id: this.recNewId(), kind: '상담', sub: '학생 상담', at, st: '예정', stu: [nm], who: '', how: '', by: (z && z.by) || '', md: '', step: kd }, true)); this.recSave(L); return { ok: 1, fail: [] }; } };
+  }
+  // 상담 잡기 창의 시간 격자(C-P58) 선언 — 줄 = 재직 원장 · 실장 · 강사(직원 화면 줄), 점유 = 이미 잡힌 예정 상담(상담 기록), 근무 = 직원 줄의 요일 · 시각. 직원 줄을 못 읽으면 null(옛 일시 칸 + 담당 칸 그대로). ?srv=1에서는 이 세 함수의 원천만 서버 데이터로 바뀜
+  stuCnSlot() {
+    let R = []; try { R = this.scrRows('staffstd') || []; } catch (e) { R = []; }
+    const T = R.filter((r) => r && r.status === '재직' && ['원장', '실장', '강사'].indexOf(r.c0) >= 0); if (!T.length) return null;
+    const by = {}; T.forEach((r) => { by[r.name] = r; });
+    return { who: () => T.map((r) => r.name), from: 9, to: 22, snap: 30, len: 40,
+      busy: (day, w) => this.recL().filter((x) => this.recIsC(x) && x.st === '예정' && x.by === w && String(x.at || '').slice(0, 10) === day).map((x) => { const s = String(x.at).slice(11, 16), m = +s.slice(0, 2) * 60 + +s.slice(3, 5) + 40, f2 = (n) => String(n).padStart(2, '0'); return { s, e: f2(Math.floor(m / 60)) + ':' + f2(m % 60), t: '상담 · ' + (x.stu && x.stu[0] || ''), kind: 'consult' }; }),
+      work: (w, day) => { const r = by[w]; if (!r || !r.c5 || !r.c6) return null; const d = new Date(day + 'T00:00:00'); return String(r.c4 || '').indexOf('일월화수목금토'.charAt(d.getDay())) >= 0 ? [{ s: r.c5, e: r.c6 }] : []; } };
   }
   // 상담 신청서 웹 폼(대표 261212, 시안 · 시험 모드): 설정 hada-v3-apply = { v:1, on:[칸 id], req:[필수 id], intro, done }. 외부 화면 docs/apply/ 가 같은 저장을 읽고, 제출하면 hada-v3-screen-stu 의 새 줄(상태 신규문의 · 문의 경로 '웹 신청서')로 들어감. 문자 · 알림톡 자동 발송 없음(접수 안내는 제출 뒤 화면 글만)
   stuApplyCat() { return [['name', '학생 이름'], ['school', '학교'], ['grade', '학년'], ['gender', '성별'], ['sp', '학생 연락처'], ['gname', '보호자 이름'], ['pp', '보호자 연락처'], ['pr', '보호자 관계'], ['inqx', '문의 내용'], ['wantAt', '희망 상담 일시'], ['want', '희망 수강 시작일']]; }
