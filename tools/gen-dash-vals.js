@@ -6,7 +6,15 @@
   ls(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   scrLx(id) { const o = this.ls('hada-v3-screen-' + id); return (o && o.s && o.s.lx) || {}; }
   addRows(id) { return this.scrLxRows(id).filter((a) => a.name); }   /* 다른 메뉴 줄 = card-lib scrLxRows 한 길(고친 값 · 지움 포함) — 이름 있는 줄만 */
-  storeStuRows() { const M = this.stuStMap(); return this.addRows('stu').map((r) => { const n = String(r.name).trim(); return { name: r.name, '구분': M[n] || '신규문의', '학교': String(r.school || '') }; }); }   /* 학생 한 줄씩 + 구분 = 공용 학생 상태(val-lib stuStMap → stuState, 서버 7상태 — 관 현황 재원생 · 문의와 같은 함수). 깔때기 단계는 신규문의 · 수강 예정 · 재원만 셈 */
+  // 서버 모드(입구 ?srv=1 로그인)의 학생 원천(대표 261215 "서버는 신규문의가 좀 이상하다"): 홈은 브라우저 저장(hada-v3-screen-stu · hada-v3-enr — 옛 체험이 남은 것)이 아니라 서버 보기 '학생목록'의 줄 · 상태(서버 student_status 글자 그대로)를 읽음.
+  //   읽기는 비동기 — 처음엔 빈 목록으로 그리고, 읽으면 setState로 다시 그림. 20초 지나면 뒤에서 다시 읽음(실시간 표지는 학생 화면 몫). 서버 모드가 아니면 null(=옛 길 그대로)
+  srvHomeStu() {
+    if (!(typeof this.srvOn === 'function' && this.srvOn())) return null;
+    const H = this._srvHome = this._srvHome || { rows: null, at: 0, busy: 0 }, now = Date.now();
+    if (!H.busy && (H.rows === null || now - H.at > 20000)) { H.busy = 1; this.srvCall({ op: 'slice', name: '학생목록' }).then((r) => { H.busy = 0; H.at = Date.now(); if (r && r.ok) { H.rows = r.rows || []; this.setState({ srvHomeAt: H.at }); } else if (H.rows === null) H.rows = []; }); }
+    return (H.rows || []).map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]); return { name: T('이름'), '구분': T('상태') || '신규문의', '학교': T('학교선택') }; });
+  }
+  storeStuRows() { const SV = this.srvHomeStu(); if (SV) return SV; const M = this.stuStMap(); return this.addRows('stu').map((r) => { const n = String(r.name).trim(); return { name: r.name, '구분': M[n] || '신규문의', '학교': String(r.school || '') }; }); }   /* 학생 한 줄씩 + 구분 = 공용 학생 상태(val-lib stuStMap → stuState, 서버 7상태 — 관 현황 재원생 · 문의와 같은 함수). 깔때기 단계는 신규문의 · 수강 예정 · 재원만 셈 */
   storeLessons() { const T = this.today(), W = '일월화수목금토', t0 = new Date(T + 'T00:00:00'), tt = this.ls('hada-v3-tt'), N = this.ls('hada-v3-cls') || {}, out = [];
     const f = (n) => (n < 10 ? '0' : '') + n; ((tt && tt.L) || []).forEach((x) => { const cn = N[x.cls] || x.cls || ''; if (!cn) return;
       for (let k = 0; k < 7; k++) { const d = new Date(t0.getTime() + k * 864e5), iso = d.getFullYear() + '-' + f(d.getMonth() + 1) + '-' + f(d.getDate()); if (String(x.day || '').indexOf(W[d.getDay()]) < 0) continue; if (x.from && iso < x.from) continue; if (x.to && iso > x.to) continue;
