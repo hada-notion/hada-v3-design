@@ -6,8 +6,8 @@
   const P = this.PS();   /* 값(이름 · 단위 · 탭 · 칸 이름)은 명세 slstd(tools/menus/school/index.cjs) — 아래는 명세에 없는 것만 */
   return this._spec || (this._spec = {
     noun: P.noun, unit: P.unit, tn: P.tn, add: { ways: '한 개' }, baseTab: '학교 목록', baseOnly: '전체',
-    aside: { label: '학교 상세 서랍', tabs: ['정보', '개요', '학생', '학사일정', '시험', '사용 교재'], em: (r, c, tab) => this.slAsEm(r, c, tab), head: (r) => ({ info: [r.level, r.useT, r.syncT], badge: r.inUse ? { t: '사용', ink: this.optClr('초록')[1], bg: this.optClr('초록')[0], tip: '' } : { t: '사용 중지', ink: this.dotPal()['회색-진함'], bg: this.optClr('기본')[0], tip: '' } }), blocks: (r, c) => this.slBlocks(r, c),
-      page: { tabs: ['정보', '개요', '학생', '학사일정', '시험', '사용 교재', '기록'], em: (r, c, tab) => (tab === '기록' ? this.slRecEm(r) : this.slAsEm(r, c, tab)) } },   /* 개별 페이지(대표 261213): 기본 탭 정보 · 개요 · 연결 탭 · 기록 */
+    aside: { label: '학교 상세 서랍', tabs: ['정보', '학생', '학사일정', '교과서'], em: (r, c, tab) => this.slAsEm(r, c, tab), head: (r) => ({ info: [r.level, r.useT, r.syncT], badge: r.inUse ? { t: '사용', ink: this.optClr('초록')[1], bg: this.optClr('초록')[0], tip: '' } : { t: '사용 중지', ink: this.dotPal()['회색-진함'], bg: this.optClr('기본')[0], tip: '' } }), blocks: (r, c) => this.slBlocks(r, c),
+      page: { tabs: ['정보', '학생', '학사일정', '교과서'], em: (r, c, tab) => this.slAsEm(r, c, tab) } },   /* P-학교 = 정보 · 학생 n · 학사일정 · 교과서(탭설계-13, 5 기획 261215: 개요→정보 · 시험→학사일정 탭 안 시험 줄 · 사용 교재→교과서 · 기록 뺌) */   /* 개별 페이지(대표 261213): 기본 탭 정보 · 개요 · 연결 탭 · 기록 */
     view: 0,
     tabs: P.tabs.map((t) => ({ label: t, status: t, color: this.slC()[t][1], empty: { how: t + '가 없습니다 — 학교 등록은 관리자가 합니다', go: [] } })),
     perm: {
@@ -121,7 +121,7 @@
   slOvEm(r) { return { t: '개요', id: 'sl-ov', kinds: ['list'], kind: 'list', rows: () => [{ k: 's', t: '상태', s: r.useT || '' }, { k: 'n', t: '다니는 학생', s: this.slExStu(r).length + '명' }, { k: 'e', t: '학사일정', s: (r.events || []).length + '개' }], key: (x) => x.k, line: (x) => ({ t: x.t, s: x.s }), none: '', perm: { add: false, edit: false }, menu: { at: '#/학교/학교', f: [['학교', '이다', r.name || '']], tab: '현황', pd: '개요' } }; }
   slRecEm(r) { return { t: '기록', id: 'sl-rec', kinds: ['list'], kind: 'list', rows: () => [], key: (x) => x.k, line: (x) => ({ t: x.t }), perm: { add: false, edit: false },
     rec: { rows: () => [], opt: { t: '기록', none: '이 학교에 남긴 기록이 없습니다', addT: '기록 남기기', add: () => this.recFlash('학교 기록 저장은 아직 서버 항목이 없어 열리지 않았습니다') } } }; }   /* 기록 탭 = 공용 기록 부품(rec-list, 대표 261213). 학교에는 아직 기록 원천이 없어 줄은 비어 있음 — 원천이 생기면 rows에 연결 */
-  slAsEm(r, c, tab) { return tab === '개요' ? this.slOvEm(r) : tab === '학생' ? Object.assign(this.stuListEm({ id: 'schstu', pk: this.rowKey(r), school: r.name }), { menu: { at: '#/학생/재원생', f: ['학교', '이다', r.name] } }) : tab === '학사일정' ? this.slEm(r) : tab === '시험' ? this.slExEm(r) : tab === '사용 교재' ? this.slTbEm(r) : null; }
+  slAsEm(r, c, tab) { return tab === '개요' ? this.slOvEm(r) : tab === '학생' ? Object.assign(this.stuListEm({ id: 'schstu', pk: this.rowKey(r), school: r.name }), { menu: { at: '#/학생/재원생', f: ['학교', '이다', r.name] } }) : tab === '학사일정' ? this.slEm(r) : tab === '교과서' ? this.slTbEm(r) : null; }
   slEvTab(r) { const i = this.rows().findIndex((x) => this.sk(x) === this.sk(r)); this.setState(Object.assign({ aside: true, none: false, dtab: 2 }, i >= 0 ? { row: i } : {})); }   // 학사일정(개수) 누름 = 보조창 학사일정 탭(대표 261210)
   slSyncGo(r) { if (r.inUse && r.code) this.slImport(r); else this.notice(r.inUse ? '학교 코드가 없어 가져올 수 없습니다' : '사용 중지된 학교는 가져오지 않습니다'); }
   slBlocks(r, c) { return { secs: this.asSecs([{ title: '기본 정보', rows: this.slInfo(r).map(([k, v]) => ((k === '학교 URL' && r.url ? { id: 'url', k, v, go: () => this.slUrlGo(r) } : { id: '', k, v: v || '-' }))) }, { title: '동기화', rows: this.slSyncInfo(r).map(([k, v]) => (k === '동기화' ? { id: 'sync', k, v, go: () => this.slSyncGo(r) } : k === '학사일정' ? { id: 'ev', k, v: v || '-', go: () => this.slEvTab(r) } : { id: '', k, v: v || '-' })) }], c, 0) }; }   // 동기화 줄 = 표 동기화 칸과 같은 글 · 눌러서 가져오기(연동 키 줄과 같은 방식)
