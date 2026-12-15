@@ -59,13 +59,20 @@ aside[aria-label^="채팅 ·"]:hover button[aria-label="채팅 접기"],aside[ar
 @media (prefers-reduced-motion:reduce){aside[aria-label^="채팅 ·"] button[aria-label="채팅 접기"],aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]{transition:none}}
 /* 접힘 띠의 「채팅 펴기」는 늘 보임(펴는 입구 — 아이콘이 안 보이면 못 찾음, 대표 261214). 숨김은 펼친 칸의 « 접기만 */
 aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]{opacity:1!important}
-/* 머리 접힘(7차): 본문을 위로 스크롤하면 머리의 제목 줄이 접혀 사라지고(탭·도구 줄은 남음) 되돌리면 펼침. 숫자(위줄 56 · 머리 134 · 접힘 44 · 거리 24/8 · 시간 180)는 코드 HF 한 곳 → 변수(--hm · --hdur)로 내려옴. 보조창은 같은 줄(행 3)이라 따라 길어지고 안쪽 스크롤은 그대로. 표·캘린더 고정 줄은 건드리지 않음 */
-[data-pghead]{transition:padding-top var(--hdur,180ms) ease}
-[data-pghead]>div:first-child{max-height:40px;transition:max-height var(--hdur,180ms) ease,opacity var(--hdur,180ms) ease,margin-bottom var(--hdur,180ms) ease,visibility 0s linear 0s}
-[data-root][data-hfold="1"] [data-pghead]{padding-top:0!important}
-[data-root][data-hfold="1"] [data-pghead]>div:first-child{max-height:0;opacity:0;margin-bottom:-24px;overflow:hidden;visibility:hidden;transition:max-height var(--hdur,180ms) ease,opacity var(--hdur,180ms) ease,margin-bottom var(--hdur,180ms) ease,visibility 0s linear var(--hdur,180ms)}
+/* 머리 접힘(대표 261215 "스크롤과 상관없이 접고 펼치는 단추로"): 넓은 꼴(≥680)은 머리 오른쪽 위 작은 ^ / ˅ 단추로만 접고 펴며 전환은 즉시. 접으면 제목 줄만 사라지고 탭·도구 줄은 남음(위 간격 = 펼친 상태와 같은 간격-틀). 좁은 꼴(≤679)은 지금처럼 본문 스크롤로 접힘(전환 180ms). 숫자는 코드 HF 한 곳 → 변수(--hdur). 접은 상태는 브라우저 저장 hada-v3-hfold(사용자 한 사람 · 메뉴 페이지와 개별 페이지가 같은 값) */
+[data-pghead]{position:relative}
+[data-part="머리 접기"]{position:absolute;right:6px;top:2px;width:20px;height:20px;padding:0;border:0;border-radius:4px;background:transparent;color:#6B6962;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;z-index:2}
+[data-part="머리 접기"]:hover{background:#FFFFFF}
+html[data-emb] [data-part="머리 접기"],[data-root][data-nar="1"] [data-part="머리 접기"]{display:none}
+[data-pghead]>div:first-child{max-height:40px}
+[data-root][data-hfold="1"] [data-pghead]{padding-top:24px!important}
+[data-root][data-hfold="1"] [data-pghead]>div:first-child{max-height:0;margin-bottom:-24px;overflow:hidden;visibility:hidden}
 [data-root][data-hfold="1"] [data-pghead]>[data-step]{display:none!important}
-@media (prefers-reduced-motion:reduce){[data-pghead],[data-pghead]>div:first-child{transition:none!important}}
+[data-root][data-nar="1"] [data-pghead]{transition:padding-top var(--hdur,180ms) ease}
+[data-root][data-nar="1"] [data-pghead]>div:first-child{transition:max-height var(--hdur,180ms) ease,opacity var(--hdur,180ms) ease,margin-bottom var(--hdur,180ms) ease,visibility 0s linear 0s}
+[data-root][data-nar="1"][data-hfold="1"] [data-pghead]{padding-top:0!important}
+[data-root][data-nar="1"][data-hfold="1"] [data-pghead]>div:first-child{opacity:0;transition:max-height var(--hdur,180ms) ease,opacity var(--hdur,180ms) ease,margin-bottom var(--hdur,180ms) ease,visibility 0s linear var(--hdur,180ms)}
+@media (prefers-reduced-motion:reduce){[data-root][data-nar="1"] [data-pghead],[data-root][data-nar="1"] [data-pghead]>div:first-child{transition:none!important}}
 /* 휴대폰 틀(경계 679 이하, 기획 대시보드-두형태 6장): 틀이 폭 ≤679에서 스스로 좁은 꼴 — 레일 · 서브 메뉴 = ☰ 서랍 · 보조창 · 채팅 = 전체 화면 시트 · 채팅 칸 = 상단 아이콘 하나. data-nar = JS(frNar)와 같은 판정 */
 .narOnly,[data-part="서랍 바깥"]{display:none}
 [data-root][data-nar="1"]{grid-template-columns:0 minmax(0,1fr) 0!important}
@@ -384,6 +391,7 @@ html[data-narrow] [data-cgrid] .lbc-cv{height:96px!important;aspect-ratio:auto!i
 <button type="button" onClick="{{nextGo}}" aria-label="{{nextTip}}" title="{{nextTip}}" style="display:{{nextD}};flex:none;align-items:center;border:0;background:none;padding:0;font-family:inherit;font-size:14px;font-weight:600;color:var(--강조-진함, #2349A3);cursor:pointer;white-space:nowrap">다음<span class="stNx">{{nextL}}</span> ›</button>
 </div>
 <div data-step="1" title="{{stepT}}" style="display:{{stepD}};margin-top:-8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:400;color:#6B6962">{{stepT}}</div>
+<button type="button" data-part="머리 접기" onClick="{{hfToggle}}" aria-expanded="{{hfExp}}" aria-label="{{hfLabel}}" title="{{hfLabel}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{hfIcon}}"></path></svg></button>
 <!-- ○자리:타이틀 — 탭 · 도구 줄은 각 화면이 채움 -->
 <!-- ▼표:타이틀 원본 학생 표(Screens.dc.html) · tools/table-sync.cjs가 복사 — 여기서 고치지 말 것 -->
 <!-- ▼부품:title-row 원본 tools/menus/parts/title-row.html · tools/rebuild.cjs가 복사 — 여기서 고치지 말 것(표 머리 줄 · 대시 시계 dClock 칸은 홈만 채움) -->
@@ -1728,16 +1736,19 @@ class Component extends DCLogic {
       if (sheet && !this._sheetPushed) { try { history.pushState({ hadaSheet: 1 }, ''); this._sheetPushed = true; } catch (e) { /* 못 쌓으면 X · Esc로만 */ } }
       else if (!sheet && this._sheetPushed) { this._sheetPushed = false; try { if (history.state && history.state.hadaSheet) history.back(); } catch (e) { /* 그대로 */ } } } }
   frHeadFold(v) {
-    const HF = { 위줄: 56, 머리: 134, 접힘: 44, 접힘거리: 24, 펼침거리: 8, 시간: 180 };   /* 크기 px는 숫자 그대로(값·부품 규칙) */
-    const on = !!(this.state && this.state.hfold);
+    const HF = { 위줄: 56, 머리: 134, 접힘: 44, 접힘거리: 24, 펼침거리: 8, 시간: 180 }, KEY = 'hada-v3-hfold';   /* 크기 px는 숫자 그대로(값·부품 규칙) */
+    const nar = this.frNar(), S = this.state || {}, on = nar ? !!S.hfold : !!S.hfu;   /* 좁은 꼴 = 본문 스크롤로(hfold), 넓은 꼴 = 단추로만(hfu, 브라우저 저장) */
     v.hfOn = on ? '1' : '0'; v.hfTop = HF.위줄; v.hfMin = on ? HF.접힘 : HF.머리; v.hfDur = HF.시간;
+    v.hfLabel = on ? '머리 펴기' : '머리 접기'; v.hfExp = on ? 'false' : 'true'; v.hfIcon = on ? 'M6 9l6 6 6-6' : 'M18 15l-6-6-6 6';
+    v.hfToggle = () => { const nx = !(this.state && this.state.hfu); try { localStorage.setItem(KEY, nx ? '1' : '0'); } catch (e) { /* 저장 못 해도 이번엔 동작 */ } this.setState({ hfu: nx }); };
+    if (!this._hfInit && typeof window !== 'undefined') { this._hfInit = true; try { if (localStorage.getItem(KEY) === '1') setTimeout(() => this.setState({ hfu: true }), 0); } catch (e) { /* 기본 펼침 */ } }   /* 저장 실패해도 기본 펼침 */
     if (typeof document !== 'undefined' && document.addEventListener && !this._hfScroll) {
-      this._hfScroll = (e) => { const t = e && e.target; if (!t || t === document || !t.closest || !t.closest('[data-pgmain]')) return;   /* 본문 안 스크롤만(보조창 · 머리 · 사이드는 뺌) */
+      this._hfScroll = (e) => { if (!this.frNar()) return; const t = e && e.target; if (!t || t === document || !t.closest || !t.closest('[data-pgmain]')) return;   /* 좁은 꼴만: 본문 안 스크롤(보조창 · 머리 · 사이드는 뺌) */
         const cur = !!(this.state && this.state.hfold), top = t.scrollTop || 0;
         if (!cur && top > HF.접힘거리 && t.scrollHeight - t.clientHeight > HF.접힘거리 + (HF.머리 - HF.접힘)) this.setState({ hfold: true });   /* 접어서 늘어난 높이만큼 더 스크롤될 때만 접음(안 그러면 접자마자 맨 위로 되돌아가 떨림) */
         else if (cur && top <= HF.펼침거리) this.setState({ hfold: false }); };
       document.addEventListener('scroll', this._hfScroll, true);
-      if (window.addEventListener) window.addEventListener('hashchange', () => { if (this.state && this.state.hfold) this.setState({ hfold: false }); }); } }
+      if (window.addEventListener) window.addEventListener('hashchange', () => { if (this.frNar() && this.state && this.state.hfold) this.setState({ hfold: false }); }); } }
   frChatSendTo(room, text, att, re) { const t = String(text == null ? '' : text).trim(); if (!t && !(att && att.length)) return null; const m = this.frSendTo(String(room), t, att, re); this.frChatToBottom(); return m; }
   frChatApi() { if (typeof window !== 'undefined' && !this._chatApi) { this._chatApi = true; const h = window.hadaChat = window.hadaChat || {}; h.open = (room, label) => this.frChatOpen(room, label); h.send = (room, text, att, re) => this.frChatSendTo(room, text, att, re); } }
   frChatToBottom() { if (typeof document === 'undefined') return; setTimeout(() => { const e = document.getElementById('chatScroll'); if (e) e.scrollTop = e.scrollHeight; }, 60); }
