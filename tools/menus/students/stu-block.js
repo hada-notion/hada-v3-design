@@ -140,6 +140,7 @@
       return []; },   /* 줄 ⋯ 의 상담 잡기 · 문의 종료는 공용 줄 동작(stuActions cn-plan · inq-close)이 이미 넣음 — 여기서 또 넣으면 같은 항목이 두 번(검수 261214) */
     // 열: 이름 · 종류 · 값(get: 줄 r, 덧붙은 값 e = extra) · 저장 열쇠(key, 없으면 표에서 못 고침)
     extra: (r) => r.ex || this.stuEx(r.name),
+    infoCard: 'P',   // 목록 > 카드 앞 아이콘 = 프로필(사람 DB, 대표 261215)
     cover: (r) => this.gradeC()[r.grade],   // 카드 표지 색 = 학년 색
     cols: [
       { name: '학교', prop: '연결(학교)', type: 'sel', ref: true, get: (r) => r.school, key: 'school', ph: '학교 이름' },
