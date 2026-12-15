@@ -213,6 +213,10 @@ html[data-narrow] [data-cgrid] .lbc-cv{height:96px!important;aspect-ratio:auto!i
 [data-ck] .ck-r[data-ckn="1"]:hover{background:#EAF0FC}
 .ck-r[data-act="1"][data-ckn="1"]{background:#EAF0FC}
 .chb{position:relative;cursor:pointer}.chb:hover{filter:brightness(0.94)}.chb:focus-visible,.chh:focus-visible,.chpi:focus-visible,.chgr:focus-visible{outline:⟦값:선-초점⟧;outline-offset:2px}
+.cal-nz{container-type:inline-size;container-name:calnz}.cal-cell,.cal-bl{container-type:inline-size;container-name:calcell}.cal-t2{display:none}
+@container calnz (max-width:⟦값:본문폭-좁은-끝⟧px){.cal-ev,.cal-ev *,.cal-hr{font-size:⟦값:글자-캘린더⟧px !important;line-height:12px !important}}
+@container calcell (max-width:43px){.cal-ev{padding-left:⟦값:간격-붙임⟧px !important;padding-right:⟦값:간격-붙임⟧px !important}.cal-t1{display:none}.cal-t2{display:block;white-space:nowrap;overflow:hidden}}
+@container calcell (max-width:23px){.cal-t2{display:none}}   /* 캘린더 좁은 꼴(대표 261215, 확정 3-4): 일정 글자는 칸 폭이 정함 — 약 60 이상 제목 · 40~60 앞 두 글자 + '…' · 40 미만 색만(누르면 작은 창). 문턱은 칸 안쪽 폭 기준(칸 여백 16 · 선 1을 뺀 43 · 23) · 좁은 꼴(그릇 폭 679 이하)은 일정 글자 · 여러 날 막대 · 시간 축 숫자 = 값 '글자-캘린더' */
 .chb:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#1F1E1B;color:#FFFFFF;⟦값:글자꼴-세부설명-강조⟧;line-height:1.4;padding:⟦값:간격-기본⟧px ⟦값:간격-기본⟧px;border-radius:⟦값:모서리-기본⟧px;white-space:nowrap;z-index:30;pointer-events:none}   /* 차트 풍선(C-P29 "12월 매출 2,480만원") */
 .chh:hover .chtr{filter:brightness(0.94)}.chgr:hover,.chpi:hover{background:#F7F7F5}.chvs:last-child{border-right:0 !important}
 /* ▼대시:css 원본 학생 표(Screens.dc.html) · tools/dash-sync.cjs가 복사 — 여기서 고치지 말 것 */
