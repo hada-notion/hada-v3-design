@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
 /* 층(z-index) 순서 한 곳(틀 몫, 대표 확정: 창 이어짐은 최대 둘 = 창 → 확인 창). 낮음→높음: 팝오버 100 · 단계 창 작은 창·선택 띠 150 · 인쇄 미리보기·관 추가 200 · 단계 창 270 · 확인 창 280(창 위에서 뜨는 확인이 안 가려짐) · 알림 띠·아이콘 고르기 300 · 우클릭 메뉴 9990 · 모드 표지 맨 위. 바꾸려면 여기 값만(단계 창·확인 창은 var로 부름) */
-:root{--z-팝오버:100;--z-단계창:270;--z-확인창:280}
+:root{--z-팝오버:100;--z-시트:110;--z-서랍:130;--z-단계창:270;--z-확인창:280}
 /* ▼값:강조 원본 tools/parts/values/values.json 강조 · skin-css.cjs가 채움 — 여기서 고치지 말 것 */
 :root{--강조:#2F4FA8;--강조-연한바탕:#E8EDF8;--강조-누름:#083D92;--강조-위글자:#FFFFFF;--강조-진함:#2349A3;--강조-중간:#8DABE8;--강조-연함:#E1EAFB}
 /* ▲값:강조 */
@@ -56,6 +56,19 @@ aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]{
 [data-root][data-hfold="1"] [data-pghead]>div:first-child{max-height:0;opacity:0;margin-bottom:-24px;overflow:hidden;visibility:hidden;transition:max-height var(--hdur,180ms) ease,opacity var(--hdur,180ms) ease,margin-bottom var(--hdur,180ms) ease,visibility 0s linear var(--hdur,180ms)}
 [data-root][data-hfold="1"] [data-pghead]>[data-step]{display:none!important}
 @media (prefers-reduced-motion:reduce){[data-pghead],[data-pghead]>div:first-child{transition:none!important}}
+/* 휴대폰 틀(경계 679 이하, 기획 대시보드-두형태 6장): 틀이 폭 ≤679에서 스스로 좁은 꼴 — 레일 · 서브 메뉴 = ☰ 서랍 · 보조창 · 채팅 = 전체 화면 시트 · 채팅 칸 = 상단 아이콘 하나. data-nar = JS(frNar)와 같은 판정 */
+.narOnly,[data-part="서랍 바깥"]{display:none}
+[data-root][data-nar="1"]{grid-template-columns:0 minmax(0,1fr) 0!important}
+[data-root][data-nar="1"] .narOnly{display:flex}
+[data-root][data-nar="1"] [data-part="학원 칸"]{position:fixed;left:0;top:0;width:min(88vw,320px);height:56px;box-sizing:border-box;z-index:var(--z-서랍,130);transform:translateX(-100%);visibility:hidden;transition:transform var(--hdur,180ms) ease,visibility 0s linear var(--hdur,180ms)}
+[data-root][data-nar="1"][data-drawer="1"] [data-part="학원 칸"]{transform:none;visibility:visible;transition:transform var(--hdur,180ms) ease,visibility 0s}
+[data-root][data-nar="1"] [data-part="사이드 칸"]{position:fixed;left:0;top:56px;bottom:0;width:min(88vw,320px);z-index:var(--z-서랍,130);background:#FFFFFF;transform:translateX(-100%);visibility:hidden;transition:transform var(--hdur,180ms) ease,visibility 0s linear var(--hdur,180ms)}
+[data-root][data-nar="1"][data-drawer="1"] [data-part="사이드 칸"]{transform:none;visibility:visible;transition:transform var(--hdur,180ms) ease,visibility 0s}
+[data-root][data-nar="1"][data-drawer="1"] [data-part="서랍 바깥"]{display:block;position:fixed;inset:0;z-index:calc(var(--z-서랍,130) - 1);border:0;background:rgba(31,30,27,0.32);cursor:default}
+[data-root][data-nar="1"] aside[data-aside],[data-root][data-nar="1"] [data-part="채팅 칸"] aside:not([aria-label^="채팅 스레드 목록"]){position:fixed!important;inset:0;width:auto!important;flex:none!important;border-left:0!important;z-index:var(--z-시트,110);background:#FFFFFF}
+[data-root][data-nar="1"] aside[data-aside] .awh,[data-root][data-nar="1"] aside[aria-label^="채팅 스레드 목록"]{display:none}
+[data-root][data-nar="1"] nav[aria-label="이동 경로"]>*:not(:first-child){display:none}   /* 좁은 꼴: 이동 경로는 첫 칸(메뉴 › 화면) 하나만 — 뒤쪽 세부 칸은 접음 */
+@media (prefers-reduced-motion:reduce){[data-root][data-nar="1"] [data-part="사이드 칸"],[data-root][data-nar="1"] [data-part="학원 칸"]{transition:none!important}}
 
 button,input,select,textarea{font-family:inherit}
 </style>
