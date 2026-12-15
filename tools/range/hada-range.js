@@ -155,7 +155,7 @@ function renderPop(){
     h+='<button type="button" class="'+cls.join(' ')+'" data-k="'+o.y+'-'+o.m+'-'+o.d+'"><span>'+o.d+'</span></button>';
   }
   SR.getElementById('pd').innerHTML=h;
-  SR.getElementById('pi').textContent=R?(days()===1?'하루':days()+'일간'):(st.s?'시작일만 · Shift+클릭 = 종료일':(st.e?'종료일만 · 클릭 = 시작일':'날짜를 고르세요 · Shift+클릭 = 종료일'));
+  SR.getElementById('pi').textContent=R?(days()===1?'하루':days()+'일간'):(SINGLE()?(st.s?'선택됨 · '+lab(st.s):'날짜를 고르세요'):(st.s?'시작일만 · Shift+클릭 = 종료일':(st.e?'종료일만 · 클릭 = 시작일':'날짜를 고르세요 · Shift+클릭 = 종료일')));
   renderMode();
 }
 /* 시간 입력으로 넘어가면 아래 캘린더가 시간 선택 창으로 바뀜 */
