@@ -17,11 +17,11 @@ const srv = http.createServer((q, s) => { let f = path.join(DOCS, decodeURICompo
       await pg.goto(B + "/index.html?demo=1"); await pg.waitForTimeout(1000); await pg.goto(B + "/app/stu.html?srv=0"); await pg.waitForTimeout(1500);
       await pg.getByRole("button", { name: "재원생" }).first().click(); await pg.waitForTimeout(1200);
       const cell = pg.getByText(/\d{4}\/\d{1,2}\/\d{1,2}\(.\)/).nth(2);
-      const info = () => cell.evaluate((e) => { const c = e.closest("[data-colid]") || e.parentElement, r = document.querySelector("hada-range"); if (!r) return { rg: 0 }; const a = c.getBoundingClientRect(), b = r.getBoundingClientRect(); return { rg: document.querySelectorAll("hada-range").length, dx: Math.round(b.left - a.left), dy: Math.round(b.top - a.top) }; });
+      const info = () => cell.evaluate((e) => { const c = e.closest("[data-colid]") || e.parentElement, r = document.querySelector("hada-range"); if (!r) return { rg: 0 }; const a = c.getBoundingClientRect(), b = r.getBoundingClientRect(); return { rg: document.querySelectorAll("hada-range").length, dx: Math.round(b.left - a.left), dy: Math.round(b.top - a.top), dw: Math.round(b.width - a.width), pi: (r.shadowRoot.getElementById('pi') || {}).textContent || '' }; });
       await pg.getByText(/^(남|여)학생$/).first().click(); await pg.waitForTimeout(400);
       await cell.click(); await pg.waitForTimeout(600); await cell.click(); await pg.waitForTimeout(1500);
       let g = await info(); const near = (x) => x.rg === 1 && Math.abs(x.dx) <= 2 && Math.abs(x.dy) <= 2;
-      ok(g.rg === 1, W + ": 한 번 더 누른 날짜 입력창이 1.5초 뒤에도 남음"); ok(near(g), W + ": 입력창이 칸과 ±2px 겹침 " + JSON.stringify(g));
+      ok(g.rg === 1, W + ": 한 번 더 누른 날짜 입력창이 1.5초 뒤에도 남음"); ok(near(g), W + ": 입력창이 칸과 ±2px 겹침 " + JSON.stringify(g)); ok(g.dw <= 4, W + ": 날짜만인 칸은 입력창 폭이 칸 폭 안(시간 자리 없음) " + g.dw); ok(!/Shift/.test(g.pi), W + ": 날짜 하나 칸은 기간 안내 숨김 '" + g.pi + "'");
       await pg.evaluate(() => { const t = [...document.querySelectorAll("*")].find((x) => x.scrollWidth > x.clientWidth + 5 && /auto|scroll/.test(getComputedStyle(x).overflowX) && x.querySelector("[data-cs]")); if (t) t.scrollLeft += 60; });
       await pg.waitForTimeout(500); g = await info(); ok(near(g), W + ": 표를 밀어도 입력창이 칸을 따라감 " + JSON.stringify(g));
       await pg.keyboard.press("Escape"); await pg.keyboard.press("Escape"); await pg.waitForTimeout(500);
