@@ -4799,6 +4799,14 @@ class Component extends DCLogic {
   /* 긴 글 칸 판정(prop '긴 글') — 보조창 줄 x의 칸 명세에 long 깃발이 있나. asLongMenu = 높이 기억 열쇠의 메뉴 이름(속성 모듈 긴 글) */
   asLongCol(r0, x) { const cN = (x && x.id != null && this.lnkCol(r0 || {}, x.id)) || (x && x.k), c = cN && (this.COLS() || []).concat(this.SPEC().cols || []).find((y) => y.name === cN); return !!(c && c.long); }
   asLongMenu() { return String((this.PS ? this.PS().id : this.SPEC().id) || ''); }
+  /* ieSecs(학생 정보 · 문의 탭 손글 묶음) 줄에서 긴 글 편집기 쓰기(조립 학생 요청 · 2 화면 261214): ieSecs 줄은 열 명세의 long 깃발을 안 타므로, 줄 id를 알려 주면 asSecs와 같은 긴 글 줄(ltL — 3줄 + 더 보기 · 누르면 여러 줄 · Ctrl+Enter 저장 · Esc 취소 · 높이 기억)을 돌려줌. 돌려준 값을 줄 객체에 덮어 씀. 저장 = save(값) · 취소 = cancel() — 줄 값 직접 수정(ieGo · ieCommit)과 같은 길 */
+  ieLongVals(id, label, v, editing, save, cancel) {
+    const S = this.state;
+    if (editing && this._inFoc !== id && typeof requestAnimationFrame !== 'undefined' && typeof document !== 'undefined') { this._inFoc = id; requestAnimationFrame(() => { const lt = document.querySelector('[data-lt-edit]'); if (lt) { lt.focus(); const n = lt.value.length; if (lt.setSelectionRange) lt.setSelectionRange(n, n); this.propLongBind(lt, { menu: this.asLongMenu(), col: label, min: 88 }); } }); } else if (!editing && this._inFoc === id) this._inFoc = null;
+    return { view: false, inOn: false, act: false, actS: '0', fl: [], ltL: [this.propLongVals(v, { editing, expanded: !!((S.ltExp || {})[id]), label, emptyT: '비어 있음', v: String(v == null ? '' : v),
+      moreGo: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); this.setState({ ltExp: Object.assign({}, S.ltExp || {}, { [id]: !((S.ltExp || {})[id]) }) }); },
+      inKey: (ev) => { const a = this.propLongKey(ev); if (a === 'save') { if (ev.preventDefault) ev.preventDefault(); save(ev.target.value); } else if (a === 'cancel') { if (ev.preventDefault) ev.preventDefault(); this._inFoc = null; cancel(); } },
+      inBlur: (ev) => { if (this.state.ie === id) save(ev && ev.target ? ev.target.value : ''); } })] }; }
   asSecs(G, c, from) {
     const { S, sel0, accent } = c, r0 = sel0 || {}, lk = S.ce && !S.ce.ghost && S.ce.key === this.rowKey(r0) ? S.ce.k : (S.cs && (!S.ce || S.ce.ghost) && sel0 && S.cs.key === this.sk(r0) ? this.cellKey(r0, S.cs.a) : null), n0 = from || 0;   /* 표에서 고른 칸 = 보조창 같은 칸도 강조(대표 261210 '같은 속성 하이라이트') */
     return G.map((g, gi) => ({ title: g.title, tc: accent, bt: gi + n0 ? '1px solid #DAD8D2' : '0', pt: gi + n0 ? '16px' : '0', rows: g.rows.map((x) => { const on = lk ? lk === x.id : !!(S.cs && sel0 && S.cs.key === this.sk(r0) && (!S.ce || S.ce.ghost) && x.k === S.cs.a), hp = S.hlp === x.id && this._hlpOn === x.id;

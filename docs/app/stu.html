@@ -5647,6 +5647,14 @@ class Component extends DCLogic {
   /* 긴 글 칸 판정(prop '긴 글') — 보조창 줄 x의 칸 명세에 long 깃발이 있나. asLongMenu = 높이 기억 열쇠의 메뉴 이름(속성 모듈 긴 글) */
   asLongCol(r0, x) { const cN = (x && x.id != null && this.lnkCol(r0 || {}, x.id)) || (x && x.k), c = cN && (this.COLS() || []).concat(this.SPEC().cols || []).find((y) => y.name === cN); return !!(c && c.long); }
   asLongMenu() { return String((this.PS ? this.PS().id : this.SPEC().id) || ''); }
+  /* ieSecs(학생 정보 · 문의 탭 손글 묶음) 줄에서 긴 글 편집기 쓰기(조립 학생 요청 · 2 화면 261214): ieSecs 줄은 열 명세의 long 깃발을 안 타므로, 줄 id를 알려 주면 asSecs와 같은 긴 글 줄(ltL — 3줄 + 더 보기 · 누르면 여러 줄 · Ctrl+Enter 저장 · Esc 취소 · 높이 기억)을 돌려줌. 돌려준 값을 줄 객체에 덮어 씀. 저장 = save(값) · 취소 = cancel() — 줄 값 직접 수정(ieGo · ieCommit)과 같은 길 */
+  ieLongVals(id, label, v, editing, save, cancel) {
+    const S = this.state;
+    if (editing && this._inFoc !== id && typeof requestAnimationFrame !== 'undefined' && typeof document !== 'undefined') { this._inFoc = id; requestAnimationFrame(() => { const lt = document.querySelector('[data-lt-edit]'); if (lt) { lt.focus(); const n = lt.value.length; if (lt.setSelectionRange) lt.setSelectionRange(n, n); this.propLongBind(lt, { menu: this.asLongMenu(), col: label, min: 88 }); } }); } else if (!editing && this._inFoc === id) this._inFoc = null;
+    return { view: false, inOn: false, act: false, actS: '0', fl: [], ltL: [this.propLongVals(v, { editing, expanded: !!((S.ltExp || {})[id]), label, emptyT: '비어 있음', v: String(v == null ? '' : v),
+      moreGo: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); this.setState({ ltExp: Object.assign({}, S.ltExp || {}, { [id]: !((S.ltExp || {})[id]) }) }); },
+      inKey: (ev) => { const a = this.propLongKey(ev); if (a === 'save') { if (ev.preventDefault) ev.preventDefault(); save(ev.target.value); } else if (a === 'cancel') { if (ev.preventDefault) ev.preventDefault(); this._inFoc = null; cancel(); } },
+      inBlur: (ev) => { if (this.state.ie === id) save(ev && ev.target ? ev.target.value : ''); } })] }; }
   asSecs(G, c, from) {
     const { S, sel0, accent } = c, r0 = sel0 || {}, lk = S.ce && !S.ce.ghost && S.ce.key === this.rowKey(r0) ? S.ce.k : (S.cs && (!S.ce || S.ce.ghost) && sel0 && S.cs.key === this.sk(r0) ? this.cellKey(r0, S.cs.a) : null), n0 = from || 0;   /* 표에서 고른 칸 = 보조창 같은 칸도 강조(대표 261210 '같은 속성 하이라이트') */
     return G.map((g, gi) => ({ title: g.title, tc: accent, bt: gi + n0 ? '1px solid #DAD8D2' : '0', pt: gi + n0 ? '16px' : '0', rows: g.rows.map((x) => { const on = lk ? lk === x.id : !!(S.cs && sel0 && S.cs.key === this.sk(r0) && (!S.ce || S.ce.ghost) && x.k === S.cs.a), hp = S.hlp === x.id && this._hlpOn === x.id;
@@ -10190,12 +10198,14 @@ class Component extends DCLogic {
       const lkd = lk === id && ie !== id;
       const act = ie === id, ro = id === 'hold', e = eOf(id), sw = ro ? (!this.stuHoldLocked(isNw0 ? null : sel0) ? this.holdSw(hd, () => (isNw0 ? this.nwSet('hold', !hd) : this.holdSet(sel0, !hd))) : Object.assign(this.holdSw(hd, () => this.flash(this.stuHoldLockNotice())), { hdSub: this.stuHoldLockWhy() })) : null;
       const CHC = x && !act && ({ gender: '성별', src: '문의 경로' })[id], cg = CHC ? (this.optCur(CHC, x) || this.optChip(CHC, x, null)) : null;   /* 옵션 칸(성별 · 문의 경로)은 표와 같은 색 칩 + ⋯ 색 메뉴(대표 261212) */
-      return { id, k, lkS: lkd ? 'background:var(--강조-연한바탕, #E8EDF8)' : 'outline:0', vS: cg ? this.asChipVS(cg) : '', omOn: !!cg, om: (e) => this.asOmOpen(CHC, x, cg, e), v: x || '비어 있음', sub: id === 'bd' && x ? (this.bdInfo(fr.bd).age || '') : '', ink: x ? '#1F1E1B' : '#6B6962', view: !act && !ro, act, actS: act || ro ? '1' : '0', hiS: S.ce && S.ce.k === id && S.ce.key === this.rowKey(sel0) ? '1' : '0', fl: act ? (FL[id] || []) : [], cur: ro ? 'default' : (act ? 'default' : 'pointer'), lpt: act && !['sib'].includes(id) ? '10px' : '0', tip: ro ? '' : (act ? '' : '눌러서 수정'), hlpOn: !!HLP[id], hlpT: HLP[id] || '', hlpO: this.state.hlp === id && this._hlpOn === id ? '1' : '0', hlpX: this.state.hlp === id && this._hlpOn === id ? 'true' : 'false',
+      const o = { id, k, lkS: lkd ? 'background:var(--강조-연한바탕, #E8EDF8)' : 'outline:0', vS: cg ? this.asChipVS(cg) : '', omOn: !!cg, om: (e) => this.asOmOpen(CHC, x, cg, e), v: x || '비어 있음', sub: id === 'bd' && x ? (this.bdInfo(fr.bd).age || '') : '', ink: x ? '#1F1E1B' : '#6B6962', view: !act && !ro, act, actS: act || ro ? '1' : '0', hiS: S.ce && S.ce.k === id && S.ce.key === this.rowKey(sel0) ? '1' : '0', fl: act ? (FL[id] || []) : [], cur: ro ? 'default' : (act ? 'default' : 'pointer'), lpt: act && !['sib'].includes(id) ? '10px' : '0', tip: ro ? '' : (act ? '' : '눌러서 수정'), hlpOn: !!HLP[id], hlpT: HLP[id] || '', hlpO: this.state.hlp === id && this._hlpOn === id ? '1' : '0', hlpX: this.state.hlp === id && this._hlpOn === id ? 'true' : 'false',
         hlpTog: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); this.hlpTog(id); },
         errOn: false, errT: e, hdOn: !!sw, hdP: sw ? sw.hdP : 'false', hdBg: sw ? sw.hdBg : '', hdX: sw ? sw.hdX : '0', hdSub: sw ? sw.hdSub : '', hdTog: sw ? (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); sw.hdTog(); } : () => {},
         go: (ev) => { if (ro || act || /^(sch|rq$)/.test(id)) return; if (ev && ev.target && ev.target.closest && ev.target.closest('button,input')) { if (ev.target.closest('[data-ierow] [data-ddpop]')) return; } this.ieGo(id, g); } };
+      return this.ieLongIds().indexOf(id) >= 0 ? Object.assign(o, this.ieLongVals(id, k, x, act, (v) => { this.nwSet(id, v); this.ieCommit(); }, () => this.ieCancel())) : o;   /* 긴 글 줄(ieLongIds) = 여러 줄 편집기 */
     }) }));
   }
+  ieLongIds() { return ['hw']; }   /* 정보 · 문의 탭 손글 줄 중 긴 글(여러 줄) 편집기로 쓰는 줄 id — 보류 사유(hw). 조립 학생이 특이사항 줄을 더하면 그 줄 id를 여기에 */
   GK() { return ['어머니', '아버지', '기타']; }
   // 기타 보호자 관계(예시) + 직접 넣은 것(학원별 기억)
   relList() { return this.optNames('보호자 관계').concat(((this.state.lx || {}).rel || [])).filter((x, i, a) => a.indexOf(x) === i); }
