@@ -246,7 +246,7 @@
       if (en && en > T) L.push(Object.assign({}, base, { 상태: '퇴원 예정', 변동일: en, k0: this.rowKey(r) + '|퇴원|' + e[0] })); }));
     return L.sort((a, b) => String(a.변동일).localeCompare(String(b.변동일))); }
   stuChgDash() { const C = { '시작': '초록', '휴원': '노랑', '복귀': '파랑', '퇴원': '회색' };
-    return { label: '변동일정', dash: { cols: '1:3',
+    return { label: '변동일정', last: true, dash: { cols: '1:3',
       left: { id: 'cg-list', src: 'fn:stuChgRows', t: '바뀔 학생', unit: '건', kinds: ['list'], none: '곧 바뀔 학생이 없습니다', line: { t: '{이름}', s: '{반} · {변동일}', b: '{상태}' } },
       right: { id: 'cg-cal', src: 'fn:stuChgCal', t: '수강 변동', unit: '건', kinds: ['cal'], calMode: '월간', none: '이번 달 변동이 없습니다', line: { t: '{학생}', s: '{구분} · {반}' },
         cal: { date: '일', dot: { by: '구분', map: C, none: '회색' }, leg: Object.keys(C).map((x) => ({ t: x, c: C[x] })) } } } }; }
