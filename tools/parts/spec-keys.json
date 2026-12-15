@@ -85,7 +85,13 @@
   "enrollWin",
   "makeupWin",
   "sendCheckWin",
-  "rules"
+  "rules",
+  "closeWin",
+  "holdWin",
+  "pauseWin",
+  "moveWin",
+  "endWin",
+  "backWin"
  ],
  "addConfirm": [
   "decl",
@@ -578,6 +584,52 @@
   "slots",
   "today",
   "tomorrow"
+ ],
+ "closeWin": [
+  "can",
+  "nm",
+  "save",
+  "today",
+  "why0",
+  "whys"
+ ],
+ "holdWin": [
+  "can",
+  "day0",
+  "md0",
+  "nm",
+  "save"
+ ],
+ "pauseWin": [
+  "can",
+  "cls",
+  "list",
+  "nm",
+  "save",
+  "today"
+ ],
+ "moveWin": [
+  "can",
+  "classes",
+  "cls",
+  "nm",
+  "save",
+  "today"
+ ],
+ "endWin": [
+  "can",
+  "cls",
+  "nm",
+  "save",
+  "today"
+ ],
+ "backWin": [
+  "can",
+  "enr0",
+  "enrolls",
+  "nm",
+  "save",
+  "today"
  ],
  "sendCheckWin": [
   "body",

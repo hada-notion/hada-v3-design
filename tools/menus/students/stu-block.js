@@ -100,7 +100,7 @@
   SPEC1() { return this._spec1 || (this._spec1 = {
     noun: '학생', unit: '명', stDot: true, tn: '이름', baseTab: '학생 목록', baseOnly: '신규문의',
     enrollWin: { slots: (k) => this.stuEnrKit().slotsOf(k), cap: (k) => this.stuEnrKit().capOf(k) },   /* 수강등록 공용 창(C-P51)이 읽는 시간표 · 정원 — 나머지(학생 · 클래스 · 저장)는 stuEnrCtx가 그때그때 넘김 */
-    aside: { label: '학생 상세 서랍', tabs: (r) => this.stuTabs(r), tabT: (r, label) => ({ '수강학생': '수강', '기록': '메모' })[label] || label, em: (r, c, tab) => this.stuEm(r, tab), pages: { 'P-상담': this.cnPage() },   /* 화면 이름 수강 · 메모(대표 261214 · 조립 01 §10) — 탭 열쇠는 수강학생 · 기록 그대로 */   /* 학생 보조창 안 하위 페이지: 상담 줄을 누르면 같은 보조창이 상담 상세로(정보 · 기록 · 이전 상담, 공용 consult-lib cnPage, 대표 261214) */ vals: (v, c) => this.stuAside(v, c), head: (r, c) => this.stuHead(c.v), foot: (c) => this.stuFoot(c.v),
+    aside: { label: '학생 상세 서랍', tabs: (r) => this.stuTabs(r), tabT: (r, label) => ({ '수강학생': '수강', '기록': '메모' })[label] || label, em: (r, c, tab) => this.stuEm(r, tab), pages: { 'P-상담': Object.assign({}, this.cnPage(), { head: (r) => ({ info: [r.kd, this.recFmt(r.at)], actions: this.stuCnActs(r) }) }) },   /* 화면 이름 수강 · 메모(대표 261214 · 조립 01 §10) — 탭 열쇠는 수강학생 · 기록 그대로 */   /* 학생 보조창 안 하위 페이지: 상담 줄을 누르면 같은 보조창이 상담 상세로(정보 · 기록 · 이전 상담, 공용 consult-lib cnPage, 대표 261214) */ vals: (v, c) => this.stuAside(v, c), head: (r, c) => this.stuHead(c.v), foot: (c) => this.stuFoot(c.v),
       blocks: (r, c) => { const TB = c.isNw0 ? ['정보'] : this.stuTabs(c.sel0 || r), tn = TB[c.dtab || 0]; return { secs: c.isNw0 ? this.ieSecs(c.sel0, c.isNw0, c.edOn, c.ie, c.accent, c.all) : tn === '정보' || tn === '문의' ? this.ieSecs(c.sel0, c.isNw0, c.edOn, c.ie, c.accent, c.all, tn === '문의' ? 'inq' : TB.indexOf('문의') >= 0 ? 'info' : undefined) : null }; },
       page: { blocks: (r, c, tab) => (tab === '정보' ? { form: this.stuPageForm(r) } : tab === '문의' ? { secs: this.ieSecs((c && c.sel0) || r, false, c && c.edOn, c && c.ie, c && c.accent, c && c.all, 'inq') } : { secs: null }), head: (r, c) => Object.assign({}, this.stuHead(c.v), { actions: (() => { if (this.stuPageTabs(r)[Math.min((c && c.dtab) || 0, this.stuPageTabs(r).length - 1)] === '재무') return this.stuFinActs(r); return this.stuActions(r); })() }), kind: '학생', rows: () => this.SPEC1().rows(), sub: (r) => (r.status === '퇴원' ? '퇴원생' : r.status === '신규문의' || r.status === '수강 예정' ? '신규문의' : '재원생'), tabs: (r) => this.stuPageTabs(r), em: (r, c, tab) => this.stuPageEm(r, tab) } },   /* 개별 페이지(대표 261211): 전체 너비 · 탭 안 줄은 오른쪽 상세(기본틀 cal-pgaside) */   // 보조창 = 공용 틀(asideMake) + 학생 값
     tabs: [
@@ -195,7 +195,7 @@
   }
   stuStepNames() { const L = this.optNames('상담 단계'); return L.length ? L : ['전화', '방문', '오리엔테이션']; }   /* 상담 단계 이름 = 옵션 › 상담 단계(서버 판 80 consult_step 처음 값 '전화 · 방문 · 오리엔테이션' · 순서 1 · 2 · 3) 한 곳 — 이 밖에 단계 이름을 코드에 적지 않음(대표 261215) */
   stuStepC() { const P = ['노랑', '초록', '보라'], o = {}; this.stuStepNames().forEach((n, k) => { o[n] = this.recPal(P[k] || '회색'); }); return o; }
-  stuLast(nm) { const n = (v) => String(v || '').split('\u2063')[0].trim(); return this.recL().filter((x) => this.recIsC(x) && x.st !== '취소' && n((x.stu || [])[0]) === nm).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0] || null; }
+  stuLast(nm) { return this.recL().filter((x) => this.recIsC(x) && x.st !== '취소' && String((x.stu || [])[0] || '').trim() === String(nm || '').trim()).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0] || null; }
   stuStep(r) { const x = this.stuLast(r.name); return x ? (x.step === '수강 예정' ? '오리엔테이션' : (x.step || this.stuStepNames()[0])) : (r.status === '수강 예정' ? '오리엔테이션' : ''); }   /* 신규문의 단계 = 그 학생 가장 최근 상담의 단계(없으면 빈칸) */
   stuStepSet(nm, v) { const L = this.recL(), x0 = this.stuLast(nm), x = x0 && L.find((y) => y.id === x0.id);
     if (x && !String(x.md || '').trim()) { x.step = v; this.recTouch(x); } else { const d = new Date(), p = (k) => String(k).padStart(2, '0'); d.setHours(d.getHours() + 1); L.push(this.recTouch({ id: this.recNewId(), kind: '상담', sub: '학생 상담', at: d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':00', st: '예정', stu: [nm], who: '', how: '', by: '', md: '', step: v }, true)); }   /* 아직 안 쓴 최근 상담이면 그 단계를 바꿈 · 이미 쓴 상담이면 새 상담(예정)을 그 단계로 만듦 */
@@ -358,8 +358,8 @@
     if (tab === '문의') return null;
     if (tab === '개요') return this.stuOvEm(r);
     if (tab === '수업' || tab === '성적' || tab === '재무') return this.stuZoneTab(r, tab);
-    if (tab === '상담') { const nm = r.name, my = this.meName(), only = this.stuRole() === '강사', n = (v) => String(v || '').split('\u2063')[0].trim(), K = { '전화': this.recPal('노랑'), '방문': this.recPal('초록'), '오리엔테이션': this.recPal('보라'), '학생 상담': this.recPal('파랑'), '학부모 상담': this.recPal('주황') }, kd = (x) => (x.step === '수강 예정' ? '오리엔테이션' : x.step) || x.sub || '상담', dts = (x) => String(x.at || '').slice(0, 16).replace('T', ' ').replace(/-/g, '.');
-      return { id: 'cn', pk: this.rowKey(r) || nm, t: '상담', unit: '건', kinds: ['list'], page: { kind: 'P-상담', key: (x) => x.id }, menu: { at: '#/학생/상담', f: ['학생', '이다', this.stuN(nm)], tab: '피드' }, rows: () => this.recL().filter((x) => this.recIsC(x) && x.st !== '취소' && n((x.stu || [])[0]) === nm && (!only || x.by === my)).sort((a, b) => String(b.at).localeCompare(String(a.at))), key: (x) => x.id, none: only ? '내가 맡은 상담이 없습니다' : '상담 기록이 없습니다',
+    if (tab === '상담') { const nm = r.name, my = this.meName(), only = this.stuRole() === '강사', n = (v) => String(v || '').split('\u2063')[0].trim(), same = (a) => String(a || '').trim() === String(nm || '').trim(), K = { '전화': this.recPal('노랑'), '방문': this.recPal('초록'), '오리엔테이션': this.recPal('보라'), '학생 상담': this.recPal('파랑'), '학부모 상담': this.recPal('주황') }, kd = (x) => (x.step === '수강 예정' ? '오리엔테이션' : x.step) || x.sub || '상담', dts = (x) => String(x.at || '').slice(0, 16).replace('T', ' ').replace(/-/g, '.');
+      return { id: 'cn', pk: this.rowKey(r) || nm, t: '상담', unit: '건', kinds: ['list'], page: { kind: 'P-상담', key: (x) => x.id }, menu: { at: '#/학생/상담', f: ['학생', '이다', this.stuN(nm)], tab: '피드' }, rows: () => this.recL().filter((x) => this.recIsC(x) && x.st !== '취소' && same((x.stu || [])[0]) && (!only || x.by === my)).sort((a, b) => String(b.at).localeCompare(String(a.at))), key: (x) => x.id, none: only ? '내가 맡은 상담이 없습니다' : '상담 기록이 없습니다',
         line: (x) => { const c = K[kd(x)] || ['⟦값:회색-2⟧', '⟦값:회색-7⟧']; return { t: kd(x), s: dts(x) + (x.by ? ' · ' + x.by : ''), b: x.st || '', bBg: c[0], bInk: c[1], dot: c[2] || c[1] }; },
         detail: (x) => [['구분', kd(x)], ['일시', dts(x)], ['상태', x.st || ''], ['담당자', x.by || '—'], ['내용', String(x.md || '').trim() || '—']],
         acts: (x) => [{ t: '상담 메뉴에서 열기', go: () => this.recCnGo(x) }], add: { t: '새 상담', go: () => { const nx = this.stuNext(r); this.stuCnNew(nm, nx.kd); } }, perm: { add: true, edit: false },
@@ -498,7 +498,7 @@
     const inP = (p) => p.from <= T && (!p.to || p.to >= T), YD = (() => { const d = new Date(T + 'T00:00:00'); d.setDate(d.getDate() - 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();   /* 휴원 기간(서버 enrollment_pauses): 시작 · 복귀 예정(비면 미정, 서버처럼 끝날 당일까지 휴원 — 오늘 복귀 = 어제로 닫음). 기간은 enrMix가 수강학생 휴원 + 이 화면 기억을 합쳐 e[5]에 */
     const EN = (r.enr || []).map((e) => { const nm0 = e[4] || (nm + ' · ' + e[0]), ps = e[5] || []; const bx = (((this.stuLS('hada-v3-enr', {}) || {}).lx || {}).bx || []).filter((q) => q && q.name === nm0)[0]; return { cls: CN[e[0]] || e[0], st: e[1] || '', en: e[2] || '', why: e[2] && bx && bx.f ? (bx.f['퇴원 사유'] || '') : '', ps, own: ((this.state.lx || {}).pause || {})[nm0] || [], state: this.stuEnrSt(e), nm: nm0 }; });
     const LX = this.state.lx || {}, put = (f, k, v) => { const X = JSON.parse(JSON.stringify(this.state.lx || {})); X[f] = Object.assign({}, X[f] || {}); X[f][k] = v; this.setState({ lx: X }); };
-    if (tab === '수강학생') return { id: 'enr', pk, t: '수강학생', menu: { at: '#/클래스/수강학생', f: ['학생', '이다', nm] }, unit: '건', kinds: ['list', 'table'], rows: () => EN, key: (x) => x.nm, none: '수강이 없습니다',
+    if (tab === '수강학생') return { id: 'enr', pk, t: '수강학생', go: (x) => this.enrGo({ name: nm, cls: x.cls }), menu: { at: '#/클래스/수강학생', f: ['학생', '이다', nm] }, unit: '건', kinds: ['list', 'table'], rows: () => EN, key: (x) => x.nm, none: '수강이 없습니다',
       line: (x) => ({ t: x.cls, s: x.st ? dt(x.st) + ' ~ ' + (x.en ? dt(x.en) : '진행 중') : '시작일 미정', b: x.state, bBg: SK[x.state] + '1F', bInk: SK[x.state], dot: SK[x.state] }),
       cols: [{ h: '클래스', v: (x) => x.cls }, { h: '상태', v: (x) => x.state, w: '64px' }, { h: '수강 시작', v: (x) => dt(x.st), w: '88px', hide: 1 }, { h: '수강 종료일', v: (x) => dt(x.en), w: '88px', hide: 2 }],
       detail: (x) => [['학생', nm], ['클래스', x.cls], ['상태', x.state], ['수강 시작일', dt(x.st)], ['수강 종료일', x.en ? dt(x.en) : '진행 중']].concat(x.en && this.stuRole() !== '강사' && this.stuRole() !== '조교' ? [['수강 종료 사유', x.why || '—']] : []).concat(x.ps.map((p, i) => ['휴원 ' + (i + 1), dt(p.from) + ' ~ ' + (p.to ? dt(p.to) : '복귀 미정')])),
@@ -513,7 +513,7 @@
   // 주 단추 = 위에서부터 when이 맞는 첫 primary(primaryBy). who에 없는 역할은 숨김, when이 안 맞는 단추는 목록에 안 듦(회색+이유는 공용 머리가 생기면 why를 씀).
   // flow:'screen' = 지금은 상담 화면으로 넘어가 새 상담 줄을 엶 — 규약의 confirm/mid(일시 한 칸 창)가 공용 머리에 들어오면 그 창으로 바꿈(총괄 261212).
   stuActions(s) { const nm = (s && s.name) || '', st = (s && s.status) || '', n = (v) => String(v || '').split('\u2063')[0].trim(), so = (x) => (x.step === '수강 예정' ? '오리엔테이션' : x.step), SF = ['원장', '실장'];
-    const L = this.recL().filter((x) => this.recIsC(x) && x.st !== '취소' && n((x.stu || [])[0]) === nm && x.step).sort((a, b) => String(b.at).localeCompare(String(a.at))), last = L[0], cur = last ? so(last) : '';
+    const L = this.recL().filter((x) => this.recIsC(x) && x.st !== '취소' && String((x.stu || [])[0] || '').trim() === nm.trim() && x.step).sort((a, b) => String(b.at).localeCompare(String(a.at))), last = L[0], cur = last ? so(last) : '';
     const hold = st === '등록 보류', inq = st === '신규문의' || st === '수강 예정' || hold, unwritten = !!last && !String(last.md || '').trim();
     const SL = this.stuStepNames(), si = SL.indexOf(cur), lab = (n) => (n === SL[SL.length - 1] ? n + ' 잡기' : n + ' 상담 잡기'), NX = si >= 0 && si < SL.length - 1 ? [SL[si + 1], lab(SL[si + 1])] : [SL[0], SL[0] + ' 상담 기록'];
     const toEnr = inq && (hold || (!unwritten && (cur === '오리엔테이션' || st === '수강 예정')));   /* 보류 학생은 단계 단추 없이 수강등록이 주 단추(수강 탭 빈 안내 '보류 학생 수강등록하러 가기'와 같음) */
@@ -526,6 +526,10 @@
       { id: 'inq-close', label: '문의 종료', tier: 'more', when: (st === '신규문의' || hold) && !(s && s.cl && s.cl.on), who: SF, flow: 'mid', at: 'both', kd: '', go: () => this.stuCloseOpen(s) },   /* 공용 창 close — 사유 고르기, 보류는 문의 탭 토글이 맡음(⋯에 안 둠) */
       { id: 'enr-more', label: '수강등록', tier: 'more', when: !toEnr && st !== '퇴원', who: SF, flow: 'mid', at: 'both', kd: '', go: () => this.stuEnrOpen(nm) }
     ]; }
+  // P-상담 ⋯ 결과 넷(조립 01 §2 · 261214): 수강등록 · 등록 보류 · 문의 종료 · 다음 상담 잡기 — 학생 동작(stuActions)과 같은 함수를 부름(새 동작 없음), 학생 줄은 상담 기록의 학생 이름으로 찾음
+  stuCnActs(r) { const n = (v) => String(v || '').split('\u2063')[0].trim(), T = (r && r.stuT) || '', s = (this.stuData() || []).find((q) => q.name === T) || (this.stuData() || []).find((q) => n(q.name) === n(T)); if (!s) return [];
+    const st = s.status, SF = ['원장', '실장'], inq = st === '신규문의' || st === '수강 예정', A = this.stuActions(s), ar = A.filter((a) => a.id === 'enr' || a.id === 'enr-more' || a.id === 'rejoin')[0], pl = A.filter((a) => a.id === 'cn-plan')[0], cl = A.filter((a) => a.id === 'inq-close')[0], M = (a, o) => Object.assign({}, a, o, { tier: 'more', when: true });
+    return [].concat(ar ? [M(ar, { id: 'cnr-enr', label: '수강등록' })] : [], inq ? [{ id: 'cnr-hold', label: '등록 보류', tier: 'more', when: true, who: SF, flow: 'mid', at: 'both', kd: '', go: () => this.holdSet(s, true) }] : [], cl ? [M(cl, { id: 'cnr-close' })] : [], pl ? [M(pl, { id: 'cnr-plan', label: '다음 상담 잡기' })] : []); }
   stuVisAct(s) { const role = this.stuRole(); return this.stuActions(s).filter((a) => a.when && (!a.who || a.who.indexOf(role) >= 0 || role === '관리자')); }
   // 재무 탭 머리 단추(대표 J1 · 부록 B 4단계): 읽기 + 단추 3개 — 주 '수강료 보기' · 보조 '결제 보기' · ⋯ '청구서 보기'. 모두 재무 화면으로 이동(원본은 재무), 학부모 발송 단추는 두지 않음(담당자 확인 창을 거치는 재무 화면에서만). 위험 동작(정정 · 취소 · 환불)은 재무 보조창 본문
   stuFinActs(s) { const SF = ['원장', '실장'], go = (id, ss) => () => { if (typeof window !== 'undefined' && window.hadaGo) window.hadaGo(id, 9, ss, {}, (s && s.name) || ''); else this.flash('재무 화면에서 엽니다'); };
@@ -575,8 +579,17 @@
   // 상담 잡기 일시 한 칸 창(flow:'mid'): 단계(kd)만 고정 — 저장하면 그 단계 상담이 '예정'으로 생김(서버: 미래 at + 상태 '예정'). 원장 · 실장만(강사는 상담 줄을 못 만듦, 서버 답 #50)
   stuCnCtx(nm, kd) {
     const p = (k) => String(k).padStart(2, '0'), d0 = new Date(); d0.setDate(d0.getDate() + 1);
-    return { nm, kd, can: this.stuCanMake(), at0: d0.getFullYear() + '-' + p(d0.getMonth() + 1) + '-' + p(d0.getDate()) + 'T15:00', pend: this.stuLast(nm) || null,
-      ok: (at) => { const L = this.recL(); L.push(this.recTouch({ id: this.recNewId(), kind: '상담', sub: '학생 상담', at, st: '예정', stu: [nm], who: '', how: '', by: '', md: '', step: kd }, true)); this.recSave(L); return { ok: 1, fail: [] }; } };
+    return { nm, kd, can: this.stuCanMake(), at0: d0.getFullYear() + '-' + p(d0.getMonth() + 1) + '-' + p(d0.getDate()) + 'T15:00', pend: this.stuLast(nm) || null, slot: this.stuCnSlot(),
+      ok: (at, z) => { const L = this.recL(); L.push(this.recTouch({ id: this.recNewId(), kind: '상담', sub: '학생 상담', at, st: '예정', stu: [nm], who: '', how: '', by: (z && z.by) || '', md: '', step: kd }, true)); this.recSave(L); return { ok: 1, fail: [] }; } };
+  }
+  // 상담 잡기 창의 시간 격자(C-P58) 선언 — 줄 = 재직 원장 · 실장 · 강사(직원 화면 줄), 점유 = 이미 잡힌 예정 상담(상담 기록), 근무 = 직원 줄의 요일 · 시각. 직원 줄을 못 읽으면 null(옛 일시 칸 + 담당 칸 그대로). ?srv=1에서는 이 세 함수의 원천만 서버 데이터로 바뀜
+  stuCnSlot() {
+    let R = []; try { R = this.scrRows('staffstd') || []; } catch (e) { R = []; }
+    const T = R.filter((r) => r && r.status === '재직' && ['원장', '실장', '강사'].indexOf(r.c0) >= 0); if (!T.length) return null;
+    const by = {}; T.forEach((r) => { by[r.name] = r; });
+    return { who: () => T.map((r) => r.name), from: 9, to: 22, snap: 30, len: 40,
+      busy: (day, w) => this.recL().filter((x) => this.recIsC(x) && x.st === '예정' && x.by === w && String(x.at || '').slice(0, 10) === day).map((x) => { const s = String(x.at).slice(11, 16), m = +s.slice(0, 2) * 60 + +s.slice(3, 5) + 40, f2 = (n) => String(n).padStart(2, '0'); return { s, e: f2(Math.floor(m / 60)) + ':' + f2(m % 60), t: '상담 · ' + (x.stu && x.stu[0] || ''), kind: 'consult' }; }),
+      work: (w, day) => { const r = by[w]; if (!r || !r.c5 || !r.c6) return null; const d = new Date(day + 'T00:00:00'); return String(r.c4 || '').indexOf('일월화수목금토'.charAt(d.getDay())) >= 0 ? [{ s: r.c5, e: r.c6 }] : []; } };
   }
   // 상담 신청서 웹 폼(대표 261212, 시안 · 시험 모드): 설정 hada-v3-apply = { v:1, on:[칸 id], req:[필수 id], intro, done }. 외부 화면 docs/apply/ 가 같은 저장을 읽고, 제출하면 hada-v3-screen-stu 의 새 줄(상태 신규문의 · 문의 경로 '웹 신청서')로 들어감. 문자 · 알림톡 자동 발송 없음(접수 안내는 제출 뒤 화면 글만)
   stuApplyCat() { return [['name', '학생 이름'], ['school', '학교'], ['grade', '학년'], ['gender', '성별'], ['sp', '학생 연락처'], ['gname', '보호자 이름'], ['pp', '보호자 연락처'], ['pr', '보호자 관계'], ['inqx', '문의 내용'], ['wantAt', '희망 상담 일시'], ['want', '희망 수강 시작일']]; }

@@ -200,7 +200,7 @@
   clBtns(r) {
     if (r.status === '종강') return [];
     const pk = this.rowKey(r), cur = this.clEnr().filter((e) => e.cls === pk && this.enrState(e.s, e.e, e.pz) !== this.ENR().end).map((e) => e.stu);
-    const opts = this.stuIdx().filter((x) => !cur.includes(x.v)).map((x) => ({ v: x.v, t: x.v }));
+    const opts = this.stuIdx().filter((x) => !cur.includes(x.v)).map((x) => ({ v: x.v, t: x.name, sub: x.meta }));   /* t = 이름 · sub = 학교 학년(고르기 팝오버 둘째 글) — v는 같은 이름 구분 열쇠 그대로 */
     return [{ id: 'addstu', t: '학생 넣기', tone: 'plain', off: !this.clCanEnr() ? '학생을 수강에 넣는 일은 원장·실장만 합니다' : opts.length ? undefined : '넣을 수 있는 학생이 없습니다', confirm: this.enrRegConfirm({ row: r, stuOpts: opts }) }]; }
   // 수강등록 중형 창 선언 추가(클래스 보조창 · 학생 보조창 같이 씀). 인자: row(클래스 줄, 고정) 또는 clsOpts(고를 클래스), stu(고정 학생 이름) 또는 stuOpts(고를 학생), 반환 = (입력 값) => 확인 창 선언
   enrRegConfirm(o) {
@@ -216,7 +216,7 @@
         .concat(sel.length ? sel.map((x) => ({ t: lab(x), s: '이 클래스 시간표', dot: '⟦값:파랑-4|글자⟧' })) : (r ? [{ t: '이 클래스에는 아직 시간표가 없습니다', dot: this.STONE().새로움[5] }] : []))
         .concat(clash.map((t) => ({ t, dot: this.STONE().끝[5] })))
         .concat([{ t: (full ? '수강 시작일 비움 · 예정' : (day || T).replace(/-/g, '.') + '부터 수강 중') }, { t: '출결 명단에 ' + (full ? '자리가 나면 ' : '') + '들어갑니다' }]);
-      const fields = [].concat(o.stu ? [] : [{ id: 'stu', label: '학생', kind: 'sel', v: stu, opts: o.stuOpts || [] }], o.row ? [] : [{ id: 'cls', label: '클래스', kind: 'sel', v: r ? this.rowKey(r) : '', opts: o.clsOpts || [] }],
+      const fields = [].concat(o.stu ? [] : [{ id: 'stu', label: '학생', kind: 'pick', ph: '학생 고르기', phSearch: '이름 · 학교로 찾기', v: stu, recent: 'hada-v3-recent-stu', opts: o.stuOpts || [] }], o.row ? [] : [{ id: 'cls', label: '클래스', kind: 'pick', ph: '클래스 고르기', phSearch: '클래스 · 과목 · 강사로 찾기', v: r ? this.rowKey(r) : '', recent: 'hada-v3-recent-cls', opts: o.clsOpts || [] }],   /* 학생 · 클래스 고르기 팝오버(C-P32 01 · 02) */
         [{ id: 'day', label: '수강 시작일', kind: 'date', v: day }], tt.length > 1 ? [{ id: 'slots', label: '수강 시간(기본 전체)', kind: 'multi', v: pickK.join(','), opts: tt.map((x) => ({ v: x.k, t: lab(x) })) }] : []);
       return { title: (o.title || '수강등록') + ' · ' + (o.stu || (r ? r.name : '')), okT: full ? '예정으로 저장' : '등록', okOff: !stu ? '학생을 골라 주세요' : !r ? '클래스를 골라 주세요' : (tt.length > 1 && !sel.length ? '수강 시간을 하나 이상 골라 주세요' : (!full && !day ? '수강 시작일을 골라 주세요' : '')),
         fields, lnT: '이 일이 일으키는 것', lines: L1, warn: clash.length ? '시간이 겹치는 수업이 있습니다 — 그래도 등록할 수 있습니다' : '',

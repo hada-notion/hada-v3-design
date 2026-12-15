@@ -1,72 +1,48 @@
-// node gen-p66.cjs <out> [높이] — C-P66 정보 카드 부품 장: 학생 P · 클래스 L · 직원 E · 교재 A · 보고서 N · 청구 F (대표 261215 "목록 > 카드 = 정보 카드 부품")
-// 그리는 부품 원본 = 앱 목록 > 카드가 쓰는 마크업 tools/parts/tpl/info-card.html(DC 템플릿)을 **복사하지 않고 읽어서** 예시 값으로 그린다 — 템플릿을 고치면 이 생성기를 다시 돌리면 장이 따라옴(rebuild가 같음 검사).
-// 이미지 · 표지 · 색 띠 없음: 제목 + 정보 줄 + 상태 점 글자, 카드 전체 누르면 보조창. 이미지가 필요한 곳은 갤러리(C-P08). 이전 손그림 판 = parts/old/p/CardParts(부품 보기 '이전' 탭).
-// 그리는 법 = gen-p08과 같음(산출물 .dc.html 안에 템플릿 글을 싣고 renderVals()가 예시 값을 돌려줌). 값은 값 이름(색)으로만 · 간격은 간격 이름이 템플릿 안에서 풀림.
-const fs = require("fs"), path = require("path");
-const V = require("./values/values.json"), VC = V.색, C = (n) => { if (!VC[n]) throw new Error("값 이름 없음: " + n); return VC[n]; };
-const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\{\{/g, "{&#8203;{");
-const TPL = fs.readFileSync(path.join(__dirname, "tpl", "info-card.html"), "utf8").replace(/⟦값:([^⟧]+)⟧/g, (m, n) => C(n));
-const ENG_DIR = path.join(__dirname, "../menus/parts"), ACC = C("파랑-7");
-const ln = (t, o) => Object.assign({ chipOn: false, txtOn: true, cbg: "", cink: "", t, ink: C("회색-6"), num: false, w: 0, trOut: "transparent" }, o || {});
-const chip = (t, bg, ink) => ln(t, { chipOn: true, txtOn: false, cbg: C(bg), cink: C(ink) });
-const bar = (t, w) => ln(t, { num: true, w, trOut: C("회색-2") });
-// 카드 한 장(boardVals가 cur.cards.push({…})로 만드는 꼴 중 정보 카드가 읽는 값) · 값은 예시
-const card = (name, st, stC, lines, o) => { o = o || {}; const chk = !!o.chk, mOn = !!o.menu;
-  return { rsk: name, name, nmT: name, nInk: C("회색-9"), aBg: ACC, lines, icStOn: !!st, icSt: st || "", icStC: stC ? C(stC) : C("회색-4"), icLnOn: lines.length > 0,
-    ck: chk ? "1" : "0", chk, ob: o.act ? "inset 0 0 0 2px " + ACC : "none", mShow: true, mOn, mOnS: mOn ? "1" : "0", mItems: mOn ? [{ label: "열기", sub: "", d: "M5 12h14M12 5l7 7-7 7", ink: C("회색-9"), pick: () => {}, sep: false }, { label: "삭제", sub: "", d: "M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14", ink: C("빨강-7"), pick: () => {}, sep: true }] : [], dg: "", dpos: "" }; };
-const KIND = {
-  P: ["학생 카드 (P01 · P04)", "명단 · 선택 · 읽기 전용. 번호 · 이름 · 학교 학년 반 · 상태", [card("예시 학생 가", "재원", "초록-6", [ln("예시중 · 중2 · 수학 A반 외 1")]), card("예시 학생 나", "대기", "주황-7", [ln("예시중 · 중3 · 수학 A반")], { chk: true }), card("예시 학생 다", "퇴원", "회색-4", [ln("예시고 · 고1 · 영어 (종료)")])]],
-  L: ["클래스 카드 (L11 · L12)", "이름 · 인원 · 운영 상태. 다중 선택에서는 체크가 앞에 붙음", [card("예시 중2 수학 A반", "운영 중", "초록-6", [ln("월 · 수 16:00–17:30"), ln("8명 · 예시 강사 가")]), card("예시 중3 영어 클리닉", "운영 중", "초록-6", [ln("금 18:00 · 5명")]), card("예시 고1 과학반", "종료", "회색-4", [ln("2026.08 종료 · 0명")])]],
-  E: ["직원 카드 (E01 · E02)", "이름 · 직책 · 연락처(예시)", [card("예시 직원 가", "재직", "초록-6", [ln("강사 · 010-0000-0004")]), card("예시 직원 나", "재직", "초록-6", [ln("행정 · 010-0000-0005")])]],
-  A: ["교재 · 시험 카드 (A01 · A02 · A13 · A14)", "교재명 · 과목 · 사용 여부 / 시험은 학교 · 학년 · 시험 기간 · 과목. 표지 그림이 꼭 필요하면 갤러리", [card("예시 수학 문제집 중2", "사용 중", "초록-6", [chip("수학", "파랑-2", "파랑-7.2"), bar("6단원", 60)]), card("예시 서현중 2학년 중간고사", "지필", "파랑-7", [ln("12월 8일 – 10일"), ln("수학 · 영어 · 과학")])]],
-  N: ["보고서 · 안내문 카드 (N01 ~ N03)", "기간 · 대상 · 상태. 초안은 점선 대신 상태 글자로", [card("예시 11월 월간 리포트", "발송 완료", "초록-6", [ln("예시 학생 가 · 출석 12/12 · 진도 3단원")]), card("예시 12월 1주 주간 리포트", "초안", "회색-4", [ln("대상 8명 · 미리보기 후 발송")])]],
-  F: ["청구 카드 (F01 ~ F04)", "학생 · 기간 · 항목 · 금액 · 잔액", [card("예시 학생 가 · 12월", "부분 납부", "주황-7", [ln("수업료 · 청구 480,000원"), ln("잔액 240,000원", { ink: C("빨강-7") })]), card("예시 학생 나 · 12월", "납부 완료", "초록-6", [ln("수업료 · 청구 360,000원")])]],
-};
-const scenes = [], put = (id) => TPL.replace(/\{\{(\s*)([A-Za-z_]\w*)/g, (m, sp, r) => (LOOP.has(r) || /^(true|false|null)$/.test(r) ? m : "{{" + sp + id + "_" + r));
-const LOOP = new Set([...TPL.matchAll(/ as="(\w+)"/g)].map((m) => m[1]));
-const well = (id, w) => `<div style="flex:none;width:${w}px;box-sizing:border-box;background:${C("회색-1")};border:1px solid ${C("회색-2.2")};border-radius:12px;padding:12px">${put(id).replace(/\{\{b\./g, "{{" + id + "_b.")}</div>`;
-const one = (id, c, w) => { scenes.push({ id, v: { noun: "항목", cardInfoK: id.slice(0, 1).toUpperCase() } }); const t = put(id).replace(/\{\{(\s*)b\./g, "{{$1" + id + "_b."); return { id, c, html: `<div style="flex:none;width:${w}px;box-sizing:border-box;background:${C("회색-1")};border:1px solid ${C("회색-2.2")};border-radius:12px;padding:12px">${t.replace(/<sc-for list="\{\{\s*b\.lines\s*\}\}"/g, '<sc-for list="{{' + id + '_b.lines}}"')}</div>` }; };
-const secBox = (no, title, body, where) => `<section style="width:100%;box-sizing:border-box;background:${C("회색-1")};border:1px solid ${C("회색-2.2")};border-radius:16px;padding:24px 28px;display:flex;flex-direction:column;gap:16px"><div style="display:flex;align-items:baseline;gap:12px"><span style="font-size:13px;font-weight:700;color:${C("회색-6")}">${no}</span><span style="font-size:18px;font-weight:700">${esc(title)}</span></div>${body}<div style="font-size:12px;line-height:1.7;color:${C("회색-6")}">${where}</div></section>`;
-const vals = {}, cards = [];
-// 장면마다 카드 한 장을 b로 쓰는 값 묶음 — 템플릿이 {{b.값}}을 읽으므로 장면 id_b 로 한 겹 감쌈
-let n = 0; const sceneCard = (c, o) => { const id = "k" + (++n); vals[id + "_b"] = c; vals[id + "_cardInfoK"] = o.k; vals[id + "_noun"] = "항목"; return id; };
-const draw = (c, k, w) => { const id = sceneCard(c, { k }); const body = TPL.replace(/\{\{(\s*)([A-Za-z_]\w*)/g, (m, sp, r) => (LOOP.has(r) || /^(true|false|null)$/.test(r) ? m : "{{" + sp + id + "_" + r)); return `<div style="flex:none;width:${w}px;box-sizing:border-box;background:${C("회색-2")};border-radius:12px;padding:12px">${body}</div>`; };
-Object.keys(KIND).forEach((k, i) => { const [title, note, cs] = KIND[k]; cards.push(secBox("0" + (i + 1), title, `<div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">${cs.map((c) => draw(c, k, 300)).join("")}</div>`, `<b>쓰는 곳</b> · 보기 설정 '목록 &gt; 카드'. ${esc(note)}. 메뉴는 명세 <code>infoCard: '${k}'</code> 한 칸으로 꼴을 고름.`)); });
-cards.push(secBox("07", "카드 상태 — 평소 · 고름 · 지금 줄 · ⋯ 메뉴", `<div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">${[["평소", {}], ["고름(체크)", { chk: true }], ["지금 줄(보조창에 열림)", { act: true }], ["⋯ 메뉴 열림", { menu: true }]].map(([t, o]) => `<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:${C("회색-6")}">${t}</span>${draw(card("예시 학생 가", "재원", "초록-6", [ln("예시중 · 중2 · 수학 A반 외 1")], o), "P", 300)}</div>`).join("")}</div>`, `카드 전체가 눌리는 대상(누르면 보조창) · 상태는 색 점 + 글자 · 이미지 · 표지 · 색 띠 없음.`));
-const CSS0 = fs.readFileSync(path.join(ENG_DIR, "core/01-markup.txt"), "utf8").replace(/⟦값:([^⟧]+)⟧/g, (m, n2) => C(n2));
-const css = CSS0.split("\n").filter((l) => /\.lbc|\.lst-bd|\.lbm|\.lbmi/.test(l) && !/^\s*(<|\{\{)/.test(l) && /[{}]/.test(l) && !/\.tbx-|\.aicw|@keyframe/.test(l)).map((l) => l.replace(/\/\*[\s\S]*?\*\//g, "")).join("\n");
-const H = parseInt(process.argv[3]) || 2600;
-const dc = `<!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<title>C-P66 정보 카드 부품</title>
-<script src="./support.js"></script>
-</head>
-<body>
-<x-dc>
-<helmet>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<style>
-body{margin:0}
-button,input,select,textarea{font-family:inherit}
-${css}
-</style>
-</helmet>
-<div style="width:1440px;box-sizing:border-box;padding:48px 60px 64px;background:${C("회색-2")};color:${C("회색-9")};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
-<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:700">C-P66 · 정보 카드 부품 (실제 부품 템플릿)</span><span style="font-size:14px;color:${C("회색-6")};line-height:1.7">보기 설정 '목록 &gt; 카드'가 그리는 카드. 앱 마크업 tools/parts/tpl/info-card.html을 읽어서 예시 값으로 그림 — 이미지 · 표지 · 색 띠 없음, 제목 + 정보 줄 + 상태 점 글자. '카드로 만들어줘' = 이 장. 그림이 필요한 곳은 갤러리(C-P08).</span></div>
-${cards.join("\n")}
-</div>
-</x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":${H}}}'>
-const VALS = ${JSON.stringify(vals).replace(/<\//g, "<\\/")};
-class Component extends DCLogic {
-  renderVals() { return VALS; }
-}
-</script>
-</body>
-</html>
-`;
-fs.writeFileSync(process.argv[2], dc);
+// node gen-p66.cjs <out> — C-P66 시간 격자 칸(창 안 시간·직원 판, field kind 'slot') (대표 261215 · 흐름화면-01 §2 C-P58 시간·직원 판 · 끼움-좁은꼴-규칙 4-1)
+// 그림 = 앱 원본 tools/menus/parts/field-lib.js(fieldSlot)의 칸 모양 그대로(칸 상태 색 = values.json 이름) — 시트는 상태 · 동작 · 선언 표. 창에서 열린 모습은 상담 잡기 창(C-P51)
+const L = require("./parts-lib2.cjs"), fs = require("fs"), path = require("path");
+const { card, ul, well, st, note, tbl, page } = L;
+const VAL = JSON.parse(fs.readFileSync(path.join(__dirname, "values/values.json"), "utf8"));
+const c = (n) => { const v = VAL.색[n]; if (!v) throw new Error("값 이름 없음: " + n); return v; };
+const acc = VAL.강조.강조;
+const cell = (bg, extra = "") => `<span style="display:inline-block;width:22px;height:24px;border-radius:4px;border:1px solid transparent;background-color:${bg};${extra}"></span>`;
+const hatch = `background-image:repeating-linear-gradient(135deg,${c("회색-3")} 0,${c("회색-3")} 1px,transparent 1px,transparent 4px)`;
+const ST = [
+  ["빈 칸", cell(c("회색-1")), "누르면 시작 · 담당이 정해짐(막지 않음)", "흰 바탕 · 회색 테두리 없음"],
+  ["점유(수업 · 상담)", cell(c("회색-3")), "누르면 고를 수 있음 + 아래 경고 줄 '○○ 시~시 수업과 겹칩니다'. 칸 위에 마우스를 올리면 이유 말풍선", "회색 3. 이유 = 부르는 쪽이 busy()로 넘긴 글"],
+  ["휴가", cell(c("주황-2")), "같음(막지 않음) — 경고 줄에 '휴가'", "주황 2"],
+  ["근무 아님", cell(c("회색-2"), hatch), "같음 — 경고 줄 '근무 시간이 아닙니다'", "빗금(근무 시각 밖 · 근무 없는 요일). work()가 null이면 모두 근무로 봄"],
+  ["고른 구간", cell(acc), "시작 칸부터 길이만큼(30 · 40 · 60 · 90분 단추)이 강조색. 아래에 '담당 · 날짜 시작~끝' 한 줄", "강조"],
+];
+const c01 = card("01", "칸 상태 다섯 — 빈 · 점유 · 휴가 · 근무 아님 · 고른 구간", "줄 = 직원, 칸 = 시각(처음 30분 간격, 9~22시). 막지 않고 경고만(C-P58).",
+  "색은 값 이름(회색 · 주황 · 강조). 점유 칸의 이유와 칸 시각은 말풍선(title)으로.",
+  tbl(["칸", "모양", "누르면 · 올리면", "색 · 비고"], ST.map((r) => [r[0], r[1], r[2], r[3]]), [150, 70, 520, 520]));
+const c02 = card("02", "동작 — 날 바꾸기 · 길이 · 키보드 · 경고", "창 안에서 한 칸으로 일시와 담당을 같이 고름(상담 잡기 창의 '일시 · 담당').",
+  "끌어 늘이기는 없음 — 길이 단추로 대신(엔진 이벤트가 onMouseDown 중심). 키보드는 격자에 커서가 있을 때.",
+  tbl(["동작", "방법", "결과"], [
+    ["날 바꾸기", "‹ 오늘 날짜 (요일) › 단추", "보는 날이 바뀜. 고른 시각이 있으면 값의 날짜도 같이 바뀜"],
+    ["시작 고르기", "빈 칸을 누름 / ←→(시각) ↑↓(직원) 로 옮긴 뒤 Enter", "값 = 'YYYY-MM-DDTHH:MM'(칸 id), 담당 = whoId 칸"],
+    ["길이", "30분 · 40분 · 60분 · 90분 단추(기본 40)", "값 id~len = 분. 고른 구간 끝이 바뀜"],
+    ["경고", "점유 · 휴가 · 근무 아님 칸을 고름", "아래 경고 줄 한 줄(주황). 저장은 막지 않음"],
+    ["직원이 없을 때", "who가 비어 있음", "'고를 수 있는 직원이 없습니다' — 부르는 쪽이 slot을 안 넘기면 옛 일시 칸 + 담당 칸 그대로"],
+  ], [150, 520, 590]));
+const c03 = card("03", "좁은 꼴(보조창 · 휴대폰) — 규칙 4-1", "임계폭 679 하나. 날 하나 · 직원 하나씩 세로 시각 목록으로(끼움-좁은꼴-규칙 4-1 '시간 격자' 줄).",
+  "아직 앱에 없음 — 지금은 격자가 가로로 스크롤. 좁은 꼴 부품 추가(규칙 6장 코드 5번)에서 같이 만듦.",
+  tbl(["넓을 때", "좁은 꼴", "상태"], [["요일 · 직원 × 시각 칸 판(창 안)", "날 하나 · 직원 하나씩 세로 시각 목록. 길이 단추 그대로. 끌어 늘이기 없음", "앱에 없음(좁은 꼴 판에서)"]], [420, 640, 200]));
+const T = require("./sheet-tail.cjs");
+const tl = T.tail({ id: "C-P66", no: ["04", "05"], title: "confirm.fields[] — kind 'slot'",
+  sources: ["tools/menus/parts/field-lib.js — fieldSlot(q, o, val) · fieldMake(kind 'slot')", "tools/parts/tpl/confirm-box.html — slot 블록(data-fd-slot)", "tools/menus/parts/shared-win-lib.js — winConsult o.slot(상담 잡기) · tools/menus/students/stu-block.js stuCnSlot(선언)"],
+  check: [{ file: "tools/menus/parts/field-lib.js" }],
+  note: "칸 종류 'slot' = confirm.fields[] 항목 { id, label, kind:'slot', slot:{…} }. 값은 세 곳에 나뉨: 칸 id = 시작 'YYYY-MM-DDTHH:MM' · id~len = 길이(분) · slot.whoId 칸 = 담당. busy · work · who는 함수 옵션이라 ?srv=1에서 원천만 서버 데이터로 바꿈(코드 같음). 끼움 · 창 공용 — 쓰는 창은 상담 잡기(winConsult)부터, 시간표 창은 2-8이 붙임.",
+  vals: [
+    ["slot.whoId", "글", "\"by\"", "고른 담당을 받는 다른 칸 id(없으면 담당 안 받음)"],
+    ["slot.who", "글 배열 · 함수", "[\"양가윤\", \"박도현\"]", "줄 = 직원 이름. 함수면 그릴 때마다 읽음"],
+    ["slot.day0", "글", "\"2026-12-16\"", "처음 보이는 날(없으면 값의 날짜 · 오늘)"],
+    ["slot.from · slot.to", "수(시)", "9 · 22", "보이는 시각 범위(처음 9~21)"],
+    ["slot.snap", "수(분)", "30", "칸 간격(분)"],
+    ["slot.len · slot.lens", "수(분) · 배열", "40 · [30,40,60,90]", "처음 길이 · 길이 단추"],
+    ["slot.busy", "함수", "(day, who) => [{ s, e, t, kind }]", "점유 칸: 시작 · 끝('HH:MM') · 말풍선 글 · 종류('class' 수업 · 'consult' 상담 · 'leave' 휴가). 읽는 자리 = 부르는 쪽"],
+    ["slot.work", "함수", "(who, day) => [{ s, e }] | null", "근무 시각. 없으면(null) 모두 근무로 봄 — 근무 밖 칸은 빗금"],
+  ] });
+fs.writeFileSync(process.argv[2], page("C-P66 · 시간 격자 칸", "C-P66 · 시간 격자 칸 - 칸 상태 다섯 · 날 · 길이 · 키보드 · 선언 (새로 만듦)", "창 안에서 요일 · 직원 × 시각 칸으로 일시 · 담당을 한 번에 고름. 점유 · 휴가 · 근무 아님은 막지 않고 경고만.", [c01, c02, c03, tl].join("\n")));
 console.log("ok");
