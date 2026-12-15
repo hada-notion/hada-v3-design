@@ -218,10 +218,15 @@
     return S; }
   stuSchMis(r) { if (String(r.k0 || '').indexOf('srv:') === 0) return !!r.schMis; const c = String(r.grade || '').slice(0, 1), lv = this.schLv(r.school); return !!(lv && '초중고'.indexOf(c) >= 0 && c !== lv); }   /* 학교급 어긋남(서버 판 83 school_mismatch 같은 뜻): 서버 모드는 학생목록 열 '학교급어긋남'(r.schMis), 체험은 학년 글자(초 · 중 · 고)와 학교구분이 다를 때 */
   // 등록일정 탭(대표 261214 탭 설계, 엔진 tab-dash): 단 1:3 — 왼쪽 지금 문의 중인 학생(문의학생 · 신규학생)을 상담 단계 순으로 · 오른쪽 상담 주간 캘린더(전화 상담 노랑 · 방문 상담 초록 · 오리엔테이션 보라, 서로 안 거름). 끌어 놓기(1단 → 2단 칸 → W-상담잡기)는 엔진 몫(link 없음). 단 묶음 머리글(group 키)은 아직 없어 상담 단계 칸 정렬 + 줄 배지로 보임
+  // 등록일정 탭 줄(엔진 tab-dash · 끼움 src 'fn:' — 대시 판 embed-engine): 왼쪽 = 문의학생 + 신규학생을 상담 단계 순(stuStepOrder)으로, 오른쪽 = 상담 일정 중 세 단계(전화 · 방문 · 오리엔테이션)만 — 날짜 칸 '일시'
+  stuRegRows() { const ord = this.stuStepOrder(), seen = {}, so = (r) => { const i = ord.indexOf(this.stuStep(r)); return i < 0 ? 99 : i; };
+    return this.stuInqRows().concat(this.stuNewRows()).filter((r) => { const k = this.rowKey(r); if (seen[k]) return false; seen[k] = 1; return true; }).sort((a, b) => so(a) - so(b)).map((r) => Object.assign({}, r, { 이름: r.name, 상태: r.status, '상담 단계': this.stuStep(r) || '단계 없음', 문의일: String((r.ex || [])[5] || ''), k0: this.rowKey(r) })); }
+  stuRegCal() { const p = (n) => String(n).padStart(2, '0'), ST = ['전화 상담', '방문 상담', '오리엔테이션'];
+    return (this.calSrc_상담() || []).filter((e) => ST.indexOf(e.sb) >= 0).map((e) => { const h = Math.floor(e.s), d = e.d0; return { 학생: ((e.scope || {}).학생 || [])[0] || '', 구분: e.sb, 일시: d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(h) + ':' + p(Math.round((e.s - h) * 60)), 담당자: e.who || '', k0: e.key }; }); }
   stuRegDash() { const C = this.stuStepC(), nm = Object.keys(C);
     return { label: '등록일정', dash: { cols: '1:3',
-      left: { id: 'rs-list', src: 'screen:stu', t: '문의 중인 학생', unit: '명', kinds: ['list'], sort: '상담 단계', where: { '상태': ['신규문의', '수강 예정'] }, none: '문의 중인 학생이 없습니다', line: { t: '{이름}', s: '{상담 단계} · 문의 {문의일}', b: '{상태}' } },
-      right: { id: 'rs-cal', src: 'screen:cnstd', t: '상담 주간', unit: '건', kinds: ['cal'], calMode: '주간', none: '이번 주 상담이 없습니다', line: { t: '{학생}', s: '{구분}' },
+      left: { id: 'rs-list', src: 'fn:stuRegRows', t: '문의 중인 학생', unit: '명', kinds: ['list'], none: '문의 중인 학생이 없습니다', line: { t: '{이름}', s: '{상담 단계} · 문의 {문의일}', b: '{상태}' } },
+      right: { id: 'rs-cal', src: 'fn:stuRegCal', t: '상담 주간', unit: '건', kinds: ['cal'], calMode: '주간', none: '이번 주 상담이 없습니다', line: { t: '{학생}', s: '{구분}' },
         cal: { date: '일시', dot: { by: '구분', map: { '전화 상담': '노랑', '방문 상담': '초록', '오리엔테이션': '보라' }, none: '회색' }, leg: nm.map((x) => ({ t: x, c: ({ '전화 상담': '노랑', '방문 상담': '초록', '오리엔테이션': '보라' })[x] })) } } } }; }
   // 같은 학생 찾기(대표 261214 · 조립-01 13장 · 서버 판 85): 새 줄 이름 칸에 2자 이상(번호는 4자리 이상) 적으면 같은 이름 · 같은 번호 학생을 보임(등록 보류 · 문의 종료 · 퇴원 · 지금 진행 중 모두) — 번호까지 같으면 맨 위 + '번호 같음'. 체험 = 이 학원 학생 줄, 서버 모드는 srv-stu.js가 findSame op로 덮음
   stuSameFind(q) { const t = String(q || '').trim(), dq = t.replace(/\D/g, ''), tl = (r) => [(r.ex || [])[2], (r.ex || [])[3], r.sp, r.pp].concat(Object.values(r.gp || {})).map((v) => String(v || '').replace(/\D/g, '')).filter(Boolean);
