@@ -203,7 +203,9 @@
       if (LK && side === 0) { const z0 = E.line; E.go = (x) => { const v = String(get(x, LK.l)); this.setState({ dcSel: sel && sel.v === v ? null : { v } }); };
         E.line = (x) => { const z = z0(x); return sel && String(get(x, LK.l)) === sel.v ? Object.assign({}, z, { b: z.b || '보는 중', dot: this.accRes('⟦값:강조⟧') }) : z; }; }
       if (LK && side === 1 && sel) { const r0 = E.rows; E.rows = () => r0().filter((x) => has(x, LK.r, sel.v)); E.t = (E.t || '') + ' · ' + sel.v; }
-      return this.dcBlk(E, 'c' + side, { NW, MX: D.narrowMax || 3, top: side === 1 });
+      if (B.order && B.order.col) { const r1 = E.rows, ord = B.order.vals || []; E.rows = () => { const ix = (x) => { const i = ord.indexOf(String(get(x, B.order.col))); return i < 0 ? ord.length : i; }; return r1().map((x, i) => [x, i]).sort((a, b) => ix(a[0]) - ix(b[0]) || a[1] - b[1]).map((q) => q[0]); }; }   /* 묶음 순서(order = { col, vals:[…] }): 칸 값이 vals 앞쪽일수록 위 · 나머지는 뒤 · 같으면 원래 순서 */
+      const FDe = B.fold ? (Array.isArray(B.fold) || typeof B.fold === 'string' ? { vals: [].concat(B.fold) } : B.fold) : null;   /* 접힘(fold = ['끝남'] | { col, vals, label }): 그 값의 줄은 '▸ 끝남 n' 아래로 접음 */
+      return this.dcBlk(E, 'c' + side, { NW, MX: D.narrowMax || 3, top: side === 1, fold: FDe ? { vals: FDe.vals.map(String), label: FDe.label || FDe.vals[0], get: (x) => get(x, FDe.col || (B.order && B.order.col)) } : null });
     };
     return { dcOn: true, dcGrid: 'grid-template-columns:' + (NW ? 'minmax(0,1fr)' : 'minmax(0,' + FR[0] + 'fr) minmax(0,' + FR[1] + 'fr)') + ';gap:0;', dcList: [one(D.left, 0), one(D.right, 1)] };
   }
@@ -219,8 +221,11 @@
   }
   // 단 안 블록 하나(단형 단 · 좁은 꼴 카드 공용): 끼움 선언 E → embedVals 값 + 단 겉(구분선) + 좁으면 몇 줄만 + '모두 보기 ›'/'접기'. key = 펼침 상태 열쇠, o = { NW(좁은가), MX(몇 줄), top(위 구분선), go(있으면 모두 보기가 이동) }
   dcBlk(E, key, o) {
+    const FD = o.fold, FK = key + ':f', FO = !!(this.state.dcFold || {})[FK]; let fn = 0;
+    if (FD) { const r2 = E.rows, isF = (x) => FD.vals.indexOf(String(FD.get(x))) >= 0; fn = r2().filter(isF).length; E.rows = () => (FO ? r2() : r2().filter((x) => !isF(x))); }
     const NW = !!o.NW, MX = o.MX || 3, ALL = !!(this.state.dcAll || {})[key], n = NW ? E.rows().length : 0, cut = NW && !ALL && n > MX; if (cut) E.max = MX;
     return Object.assign({ titTOn: true, titD: 'flex', titC: '⟦값:회색-9|글자⟧', titS: '⟦값:글자-14⟧px' }, (this.embedVals1 || this.embedVals).call(this, E, {}), { dcSide: o.top ? '1' : '0', dcSt: NW ? (o.top ? 'border-top:⟦값:선-구분⟧;padding-top:⟦값:간격-칸여백⟧px;' : '') : o.top ? 'border-left:⟦값:선-구분⟧;padding-left:⟦값:간격-틀⟧px;' : 'padding-right:⟦값:간격-틀⟧px;',
+      dcFoldOn: fn > 0, dcFoldT: FO ? '접기' : '▸ ' + (FD ? FD.label : '') + ' ' + fn, dcFold: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ dcFold: Object.assign({}, this.state.dcFold || {}, { [FK]: !FO }) }); },
       dcMoreOn: NW && n > MX, dcMoreT: o.go ? '모두 보기 ›' : cut ? '모두 보기 ›' : '접기', dcMore: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (o.go) { o.go(e); return; } this.setState({ dcAll: Object.assign({}, this.state.dcAll || {}, { [key]: !ALL }) }); } });
   }
   dashNarrow() { try { return !!this.narrow(); } catch (e) { return typeof document !== 'undefined' && document.documentElement.getAttribute('data-narrow') === '1'; } }   /* narrow()가 던져도 대시는 안 깨짐(표지만 읽음) */

@@ -238,11 +238,12 @@
     return o;
   }
   embedDecl(D, r) {
-    if (!D || !(D.src || (D.edit && D.edit.field))) return null;
+    if (!D || !(D.src || (D.edit && D.edit.field) || D.menu)) return null;
     const get = (x, k) => { if (x == null) return ''; if (x[k] != null) return x[k]; if (x.f && x.f[k] != null) return x.f[k]; let v; try { v = this.attrText ? this.attrText(x, k) : ''; } catch (e) { v = ''; } return v == null ? '' : v; };
     const fill = (t, x) => String(t == null ? '' : t).replace(/\{([^{}]+)\}/g, (m, k) => { const v = get(x, k); return Array.isArray(v) ? v.join(', ') : v == null ? '' : String(v); });
     const row$ = (t) => (t === '$key' ? this.rowKey(r) : t === '$id' ? (r && r.id != null ? r.id : this.rowKey(r)) : t === '$name' ? String((r && r.name) || '').split('\u2063')[0].trim() : typeof t === 'string' && t.indexOf('$row.') === 0 ? get(r, t.slice(5)) : t);   /* 줄 값 자리표: $row.칸 · $name(이름 — 보이지 않는 표지 뺀 것) · $id(줄 id, 없으면 줄 열쇠) · $key(줄 열쇠) — 끼움 거르기 f는 이름과 id를 같은 꼴로 받음(나중에 id 칸이 생기면 선언의 자리표만 바꿈, 261214) */
     const rowF = (t) => { const v = row$(t); return typeof v === 'string' ? v.split('\u2063')[0].trim() : v; };   /* 끼움 거르기 f 값: 이름에 붙은 보이지 않는 표지는 뺌(stuN과 같음) */
+    if (!D.src && !(D.edit && D.edit.field) && D.menu) { const M1 = D.menu; return { id: D.id || ('emb:' + M1.at), pk: this.rowKey(r) || (r && r.name), t: D.t || '', unit: D.unit || '건', kinds: ['list'], rows: () => [], key: () => '', none: D.none || '화면을 불러올 수 없습니다', perm: { add: false, edit: false }, line: () => ({ t: '' }), menu: { at: M1.at, f: Array.isArray(M1.f) ? M1.f.map((q) => (Array.isArray(q) ? q.map(row$) : row$(q))) : (M1.f || []), tab: M1.tab, aside: M1.aside !== false } }; }   /* 메뉴만 선언(src 없이) = 그 메뉴 화면을 그대로 끼움(iframe, 도구 숨김) — 요일 주 시간표 같은 자체 보기를 새로 그리지 않고 부름(대표 261215) */
     const W = Object.keys(D.where || {}).map((k) => [k, row$(D.where[k])]);
     const ED0 = D.edit && D.edit.field ? D.edit : null, pk0 = this.rowKey(r);
     /* 반복 행 편집 선언(embed.<탭>.edit = { field, cols, blank, max, addT, drag }, 대표 261213 2-3-22 ⑧): 줄 자기 칸 field(줄 목록)를 보조창에서 더하고 · 고치고 · 끌어 순서 바꿈 — 저장은 lx.ed[줄][field](공용 반복 행 em.edit). src 없이 쓰면 이 줄 자기 목록 */
@@ -251,7 +252,7 @@
     const sm = String(D.src || 'own:').split(':'), kind = sm.shift(), id = sm.join(':');   /* src 'own:<칸 이름>' = 이 줄 자기 목록(읽기 · edit 선언이 있으면 편집) */
     if (kind === 'own' && !ED0 && !id) throw new Error('끼워 보기 src own: 에는 칸 이름이 필요(own:<칸>)');
     const src = () => { if (kind === 'own') return own(); if (kind === 'screen') return this.scrRows(id); if (kind === 'ls') { try { const a = JSON.parse(localStorage.getItem(id) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } } throw new Error('끼워 보기 src 꼴 아님: ' + D.src); };
-    const HS = [].concat(D.has || []), hit = (x) => W.every(([k, t]) => { if (t == null || t === '') return false; let f = get(x, k); if (HS.indexOf(k) >= 0 && !Array.isArray(f)) f = String(f).split(/\s*[,·]\s*/).filter(Boolean); return Array.isArray(f) ? f.map(String).indexOf(String(t)) >= 0 : String(f) === String(t); });
+    const HS = [].concat(D.has || []), hit = (x) => W.every(([k, t0]) => { const TV = [].concat(t0 == null ? [] : t0).filter((q) => q != null && q !== ''); if (!TV.length) return false; let f = get(x, k); if (HS.indexOf(k) >= 0 && !Array.isArray(f)) f = String(f).split(/\s*[,·]\s*/).filter(Boolean); return Array.isArray(f) ? f.map(String).some((v) => TV.some((t) => String(t) === v)) : TV.some((t) => String(f) === String(t)); });   /* where 값이 목록이면 그 중 하나라도 맞으면 됨(OR, 대표 261215) */
     const rows = () => { let L = src().filter(hit).map((x, i) => (x._ek != null ? x : Object.assign({}, x, { _ek: String(x.nid || x.k0 || x.id || 'i' + i) }))); if (D.sort) { const d = D.sort.charAt(0) === '-' ? -1 : 1, k = D.sort.replace(/^-/, ''); L = L.slice().sort((a, b) => d * String(get(a, k)).localeCompare(String(get(b, k)))); } return L; };
     const ln = D.line || {}, tone = ln.tone || {}, dt = D.detail ? [].concat(D.detail) : null, M = D.menu, EC = ED0 ? ED0.cols || [{ h: '이름', f: 'name', k: 'text' }] : null;
     const edit = ED0 ? { fresh: own, cols: EC, drag: ED0.drag !== false, reorder: put, set: put, blank: ED0.blank || (() => EC.reduce((o, q) => { o[q.f] = ''; return o; }, {})), max: ED0.max || 50, addT: ED0.addT || '추가' } : undefined;
