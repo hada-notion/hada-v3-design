@@ -817,7 +817,7 @@ class Component extends DCLogic {
     this._narKey = key;
     const dr = nar && !!S.drawer;
     { const M = this._frMenu || [], ix = (g, n) => { const r = M.findIndex((m) => m[0] === g); if (r < 0) return null; const s = M[r][1].findIndex((x) => x[0] === n); return s < 0 ? null : { r, s, ic: M[r][1][s][1] }; };   /* 서랍 맨 위 고정 셋: 홈(오늘 수업) · 출결 · 학생(학생현황) — 대표 261215 */
-      v.pins = [['홈', '오늘 수업'], ['출결', '출결', '수업'], ['학생', '학생현황', '학생']].map((d) => { const t = ix(d[2] || d[0], d[1]); if (!t) return null; const cur = S.rs === t.r && S.ss === t.s, ac = '⟦값:강조⟧'; return { label: d[0], icon: t.ic, cur: cur ? 'page' : 'false', bg: cur ? '⟦값:강조-연한바탕⟧' : 'transparent', ink: cur ? ac : '⟦값:회색-8|글자⟧', pick: () => this.setState({ rs: t.r, ss: t.s, aside: false, none: true, drawer: false }) }; }).filter(Boolean); }
+      v.pins = [['홈', '오늘 수업'], ['출결', '출결', '수업'], ['학생', '재원생', '학생']].map((d) => { const t = ix(d[2] || d[0], d[1]); if (!t) return null; const cur = S.rs === t.r && S.ss === t.s, ac = '⟦값:강조⟧'; return { label: d[0], icon: t.ic, cur: cur ? 'page' : 'false', bg: cur ? '⟦값:강조-연한바탕⟧' : 'transparent', ink: cur ? ac : '⟦값:회색-8|글자⟧', pick: () => this.setState({ rs: t.r, ss: t.s, aside: false, none: true, drawer: false }) }; }).filter(Boolean); }
     v.narOn = nar ? '1' : '0'; v.drawerOn = dr ? '1' : '0'; v.drawerClose = () => this.setState({ drawer: false });
     if (nar) { v.sideW = 0; v.chatW = 0; v.txt = 'flex'; v.panel = 'flex'; v.panelOn = dr; v.sideLabel = dr ? '메뉴 닫기' : '메뉴 열기'; v.toggleSide = () => this.setState({ drawer: !this.state.drawer }); v.chatOn = !!S.chat; v.railOn = false; }
     if (typeof window !== 'undefined' && !this._narEv) {
