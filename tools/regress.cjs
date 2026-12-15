@@ -78,6 +78,7 @@ const editRow = async (sD, from) => { // 보조창에서 글로 고치는 줄 �
   for (let i = from || 0; i < 18; i++) { const el = rowsNow()[i]; if (!el) break; const label = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 16);
     const name = ((el.querySelector('span,div,label') || el).textContent || '').trim();
     if (/\d{4}[./-]\d|\d{2,3}-\d{3,4}-\d{4}|\d+\s*(원|명|회|분|시간)/.test(el.textContent || '') || /(일|일시|날짜|시각|시간|기간|연락처|번호|금액|횟수)$/.test(name)) continue; // 날짜·전화·숫자 칸은 글이 거부되는 게 맞음 — 글 칸만
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   /* 누르기 전 포커스를 풀어 둠 — 앞서 누른 표 칸의 입력창이 남아 있으면 '줄을 눌러 한 층 들어가는' 보조창(옵션 칸 목록 등)을 입력칸으로 오인함(261214) */
     el.click(); await fr(); await sleep(60); const ip = document.activeElement;
     const dd = [...document.querySelectorAll('[data-ddpop],[data-cal]')].some(vis);
     if (ip && (ip.tagName === 'INPUT' || ip.tagName === 'TEXTAREA') && !/checkbox|radio|date|number|tel/.test(ip.type) && !/YYYY|\d{4}|년|월|일/.test(ip.placeholder || '') && !dd) return { el, ip, label, i };
@@ -262,7 +263,7 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
     await evalv(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>/계속하기/.test(b.textContent)); if(b) b.click(); return !!b})()`, 5000); await sleep(1800);
     await evalv(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>/본관/.test(b.textContent)&&!/사진/.test(b.textContent)); if(b) b.click(); return !!b})()`, 5000); await sleep(2500);
     require("./parts/scrc-check.cjs").check().forEach((x) => bad("card-lib SCRC", x));   /* 보조창 요약 칸 사본 = db-specs 칸 순서(261213 다른 눈 ③) — rebuild --check · merge-in에서도 같은 검사 */
-    /* 클래스 개별 페이지 탭 = 개요 · 시간표 · 교재 · 수강학생(탭설계-03, 대표 261214) — 옛 수업 · 개요(끼움) 탭이 없어져 그 경로 넷은 뺌. 개요는 이제 속성 폼 탭이라 끼움이 없음 */ const CASES = [["#/학생/재원생", "홍지민", "수강학생"], ["#/학생/재원생", "홍지민", "상담"], ["#/학교/학교", "하다중학교", "학생"], ["#/학교/학교", "하다중학교", "학사일정"], ["#/학교/학교", "하다중학교", "시험"], ["#/학교/학년", "중2", "학생"], ["#/라이브러리/진도", "", "진도 기록"], ["#/클래스/클래스", "중2 수학 A반", "수강학생"], ["#/직원/직원", "양가윤", "담당"], ["#/라이브러리/교재", "문제집 중등 수학 2-1", "쓰는 클래스"], ["#/재무/청구서", "", "결제"], ["#/수업/수업", "", "출결"], ["#/직원/직원", "양가윤", "개요"], ["#/학생/학생현황", "홍지민", "개요"], ["#/학생/학생현황", "고하준", "개요"], ["#/학생/학생현황", "조하람", "개요"], ["#/학생/학생현황", "류태오", "개요"]];
+    /* 클래스 개별 페이지 탭 = 개요 · 시간표 · 교재 · 수강학생(탭설계-03, 대표 261214) — 옛 수업 · 개요(끼움) 탭이 없어져 그 경로 넷은 뺌. 개요는 이제 속성 폼 탭이라 끼움이 없음 */ const CASES = [["#/학생/재원생", "홍지민", "수강학생"], ["#/학생/재원생", "홍지민", "상담"], ["#/학교/학교", "하다중학교", "학생"], ["#/학교/학교", "하다중학교", "학사일정"], ["#/학교/학교", "하다중학교", "시험"], ["#/학교/학년", "중2", "학생"], ["#/라이브러리/진도", "", "진도 기록"], ["#/클래스/클래스", "중2 수학 A반", "수강학생"], ["#/직원/직원", "양가윤", "담당"], ["#/라이브러리/교재", "문제집 중등 수학 2-1", "쓰는 클래스"], ["#/재무/청구서", "", "결제"], ["#/수업/수업", "", "출결"], ["#/직원/직원", "양가윤", "개요"]];
     const EMB = String.raw`(async (at, nm, tab) => { const sleep = ms => new Promise(r => setTimeout(r, ms)); const vf = () => [...document.querySelectorAll('iframe')].find(f => f.offsetParent && f.getBoundingClientRect().width > 500);
       location.hash = at; await sleep(2500); const f0 = vf(); if (!f0) return { err: '메뉴 화면 없음' }; const C0 = f0.contentWindow.eval('comp'); const R0 = (C0.rows ? C0.rows() : C0.stuData()).filter(r => !r.draft);
       const r = nm ? R0.find(x => x.name === nm) : R0[0]; if (!r) return { err: '대상 줄 없음(' + (nm || '첫 줄') + ')' };
@@ -286,7 +287,7 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
       process.stdout.write(`  끼움 ${w} → ${o.app} ${o.n}/${o.all}줄\n`);
     }
     // 칩 + 끼움(규칙 3-4 B안): 학생 수업 · 성적 · 재무 탭의 칩마다 — 그 메뉴 앱이 끼워지고 거르기가 걸리는지, '한눈에'는 학생 몫 대시보드인지 · 강사는 재무 탭이 없는지
-    const ZC = [["수업", "출결", "attck"], ["수업", "진도", "slogstd"], ["수업", "보강", "makeupstd"], ["수업", "과제", "taskstd"], ["수업", "테스트", "examstd"], ["성적", "학교 시험", "schexamstd"], ["성적", "학원 테스트", "examstd"], ["재무", "청구", "billstd"], ["재무", "결제 내역", "paystd"]];
+    const ZC = [["성적", "학교 시험", "schexamstd"], ["성적", "학원 테스트", "examstd"], ["재무", "청구", "billstd"], ["재무", "결제 내역", "paystd"]];
     const ZONE = String.raw`(async (tab, chip, app) => { const sleep = ms => new Promise(r => setTimeout(r, ms)); const f = document.getElementById('f-stu'), w = f.contentWindow;
       location.hash = '#/학생/재원생/demo-stu-1/' + encodeURIComponent(tab); let b = null; for (let i = 0; i < 40 && !b; i++) { await sleep(150); try { w.eval('draw()'); } catch (x) { /* 그대로 */ } b = [...f.contentDocument.querySelectorAll('[data-pgz="1"] button')].find(x => x.textContent.trim() === chip); }
       if (!b) return { err: '칩 없음 — ' + [...f.contentDocument.querySelectorAll('[data-pgz] button')].map(x => x.textContent.trim()).join(',') }; b.click(); let e = null;

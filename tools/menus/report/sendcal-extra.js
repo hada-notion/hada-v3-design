@@ -21,7 +21,7 @@
       out.push(this.scLine((this.calCol('reportstd', r, '학생') || r.name || '보고서') + ' ' + u + ' 보고서 (' + st + ')', d0, r.nid, u, this.calCol('reportstd', r, '작성자'))); }); return out; }
   /* 가정통신문 — 아직 공개 안 한 것(작성 중): 보낼 날 = 그 달 월초(1일) */
   calSrc_발송통신문() { const out = [];
-    this.scRows('letterstd').forEach((r) => { if (r.status === '공개') return; const m = /^(\d{4})[.-](\d{1,2})/.exec(String(this.calCol('letterstd', r, '달') || '')); if (!m) return;
+    this.scRows('letterstd').forEach((r) => { if (r.status === '발송됨') return; const m = /^(\d{4})[.-](\d{1,2})/.exec(String(this.calCol('letterstd', r, '달') || '')); if (!m) return;
       out.push(this.scLine((r.name || '가정통신문') + ' (' + (this.calCol('letterstd', r, '대상') || '전체') + ')', new Date(+m[1], +m[2] - 1, 1), r.nid, this.calCol('letterstd', r, '대상') || '전체', this.calCol('letterstd', r, '작성자'))); }); return out; }
   /* 학습계획 — 아직 공개 안 한 반(작성 중): 날짜 = 그 주 월요일(기간 시작) */
   calSrc_발송계획() { const out = [];
@@ -29,7 +29,7 @@
       out.push(this.scLine(cls + ' 학습계획 ' + (this.calCol('planstd', r, '주차') || ''), d0, r.nid, cls, this.calCol('planstd', r, '강사'))); }); return out; }
   /* 수료 — 보낼 차례(확인 대기): 날짜 = 수료일 */
   calSrc_발송수료() { const out = [];
-    this.scRows('certstd').forEach((r) => { if (r.status !== '확인 대기') return; const d0 = this.scPd(this.calCol('certstd', r, '수료일')); if (!d0) return; const cls = this.calCol('certstd', r, '클래스') || '';
+    this.scRows('certstd').forEach((r) => { if (r.status !== '발송 전') return; const d0 = this.scPd(this.calCol('certstd', r, '수료일')); if (!d0) return; const cls = this.calCol('certstd', r, '클래스') || '';
       out.push(this.scLine((r.name || '학생') + ' 수료보고서', d0, r.nid, cls, this.calCol('certstd', r, '작성자'))); }); return out; }
   /* 보낸 기록 — 발송 기록 저장(hada-v3-sent): 실패는 제목에 표시 · 시각 있으면 그 시각(한 시간) */
   calSrc_발송기록() { let L = []; try { L = JSON.parse(localStorage.getItem('hada-v3-sent') || '[]') || []; } catch (e) { L = []; } const out = [];
