@@ -219,14 +219,20 @@
   stuSchMis(r) { if (String(r.k0 || '').indexOf('srv:') === 0) return !!r.schMis; const c = String(r.grade || '').slice(0, 1), lv = this.schLv(r.school); return !!(lv && '초중고'.indexOf(c) >= 0 && c !== lv); }   /* 학교급 어긋남(서버 판 83 school_mismatch 같은 뜻): 서버 모드는 학생목록 열 '학교급어긋남'(r.schMis), 체험은 학년 글자(초 · 중 · 고)와 학교구분이 다를 때 */
   // 같은 학생 찾기(대표 261214 · 조립-01 13장 · 서버 판 85): 새 줄 이름 칸에 2자 이상(번호는 4자리 이상) 적으면 같은 이름 · 같은 번호 학생을 보임(등록 보류 · 문의 종료 · 퇴원 · 지금 진행 중 모두) — 번호까지 같으면 맨 위 + '번호 같음'. 체험 = 이 학원 학생 줄, 서버 모드는 srv-stu.js가 findSame op로 덮음
   stuSameFind(q) { const t = String(q || '').trim(), dq = t.replace(/\D/g, ''), tl = (r) => [(r.ex || [])[2], (r.ex || [])[3], r.sp, r.pp].concat(Object.values(r.gp || {})).map((v) => String(v || '').replace(/\D/g, '')).filter(Boolean);
-    return this.stuData().filter((r) => !r.draft && r.name).map((r) => { const nm = String(r.name).indexOf(t) >= 0, ph = dq.length >= 4 && tl(r).some((v) => v.slice(-dq.length) === dq || v.indexOf(dq) >= 0), tails = tl(r);
+    const me = this.state.nwId; return this.stuData().filter((r) => !r.draft && r.name && !(me && r.nid === me)).map((r) => { const nm = String(r.name).indexOf(t) >= 0, ph = dq.length >= 4 && tl(r).some((v) => v.slice(-dq.length) === dq || v.indexOf(dq) >= 0), tails = tl(r);
       return nm || ph ? { name: r.name, school: r.school, grade: r.grade, status: this.stuSameSt(r), tail: tails[1] ? tails[1].slice(-4) : tails[0] ? tails[0].slice(-4) : '', last: String((r.ex || [])[5] || ''), same: ph, ref: r } : null; }).filter(Boolean).sort((a, b) => (b.same ? 1 : 0) - (a.same ? 1 : 0)).slice(0, 8); }
   stuSameSt(r) { return r.cl && r.cl.on ? '문의 종료' : r.status; }
   // 후보를 고르면(같은 학생으로): 등록 보류 · 문의 종료 · 퇴원 → 문의학생으로 다시 문의(옛 기록 그대로) / 지금 진행 중이면 그 학생 보조창으로(새로 만들지 않음) / 다른 관 학생은 관 잇기가 먼저(실장 이상)
   stuSamePick(x) { const r = x && (x.ref || this.stuData().find((q) => q.sid != null && String(q.sid) === String(x.sid))); if (!r) { this.flash('이 관에 연결되지 않은 학생입니다 — 실장 이상이 관을 먼저 이어야 합니다'); return; }
     const k = this.stuStKind(r.status), back = (r.cl && r.cl.on) || r.status === '등록 보류' || k === '퇴원';
     if (back) { this.stuReInquire(r); return; }
-    const kk = this.rowKey(r), i = this.stuData().findIndex((q) => this.rowKey(q) === kk); if (i >= 0) this.nwOpenDup(i); }   /* stuData()는 부를 때마다 새 줄 객체라 indexOf가 아니라 열쇠로 찾음 — 진행 중 학생은 같은 이름 카드를 거치지 않고 바로 그 학생 보조창 */
+    const k2 = this.stuStKind(r.status), M = k2 === '퇴원' ? '퇴원생' : (k2 === '재원' || k2 === '휴원' || k2 === '‹관› 재원') ? '재원생' : '';
+    if (M) { this.stuSameGo(r, M); return; }   /* 다른 메뉴 학생(재원 · 휴원 · 퇴원)은 그 학생이 속한 메뉴 주소로 — 이 화면 지금 탭 거르기에 안 맞아 바로 숨겨지던 것(검수 261215) */
+    const kk = this.rowKey(r), i = this.stuData().findIndex((q) => this.rowKey(q) === kk); if (i >= 0) this.nwOpenDup(i); }
+  stuSameGo(r, menu) { const S = this.state, LX = JSON.parse(JSON.stringify(S.lx || {})); LX.add = (LX.add || []).filter((a) => a.nid !== S.nwId);
+    if (typeof clearTimeout !== 'undefined') { clearTimeout(this._sv1); clearTimeout(this._sv2); }
+    this.setState({ lx: LX, nwId: null, nwu: null });   /* 새 줄은 버림 — 같은 학생이라 새로 만들지 않음 */
+    try { const w = window.parent && window.parent !== window ? window.parent : window, e = encodeURIComponent; w.location.hash = '#/' + e('학생') + '/' + e(menu) + '/' + e(this.rowKey(r)); } catch (x) { this.flash('학생 > ' + menu + '에서 ' + r.name + ' 학생을 열어 주세요'); } }
   stuReInquire(r) { const S = this.state, before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), key = this.rowKey(r), d = new Date(), p2 = (n) => String(n).padStart(2, '0');
     if (typeof clearTimeout !== 'undefined') { clearTimeout(this._sv1); clearTimeout(this._sv2); }
     LX.add = (LX.add || []).filter((a) => a.nid !== S.nwId);
