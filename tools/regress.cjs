@@ -321,12 +321,16 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
       for (const [kn, id] of PG) {
         await open({ id }); await sleep(500);
         const r = await evalv(`(async () => { const sl = (ms) => new Promise((r) => setTimeout(r, ms)); const rt = document.querySelector('[data-root]'), h = document.querySelector('[data-pghead]'), m = document.querySelector('[data-pgmain]'); if (!rt || !h || !m) return { bad: '틀 없음' };
-          const hh = () => Math.round(h.getBoundingClientRect().height), st = () => rt.dataset.hfold;
+          const hh = () => Math.round(h.getBoundingClientRect().height), st = () => rt.dataset.hfold, bt = () => document.querySelector('[data-part="머리 접기"]');
           const box = document.createElement('div'); box.setAttribute('data-foldtest', '1'); box.style.cssText = 'flex:1 1 0;min-height:0;overflow:auto'; const inner = document.createElement('div'); inner.style.height = '4000px'; box.appendChild(inner); m.appendChild(box);
-          await sl(200); const o = { h0: hh(), f0: st() }; box.scrollTop = 300; await sl(400); o.h1 = hh(); o.f1 = st(); const ttl = h.firstElementChild, tv = getComputedStyle(ttl).visibility; o.tv = tv; if (!document.contains(box)) { document.querySelector('[data-pgmain]').appendChild(box); await sl(100); box.scrollTop = 300; await sl(200); } /* 접히며 본문이 다시 그려져 끼운 칸이 빠지면 다시 끼움 */ box.scrollTop = 0; await sl(400); o.h2 = hh(); o.f2 = st(); box.remove(); return o; })()`, 20000);
+          const o = { }; try { localStorage.removeItem('hada-v3-hfold'); } catch (e) {}
+          await sl(200); o.h0 = hh(); o.f0 = st(); o.btn = !!bt(); box.scrollTop = 300; await sl(400); o.hs = hh(); o.fs = st();   /* 넓은 꼴: 스크롤해도 머리는 그대로 */
+          box.remove(); if (bt()) bt().click(); await sl(300); o.h1 = hh(); o.f1 = st(); o.tv = getComputedStyle(h.firstElementChild).visibility; o.ls1 = (() => { try { return localStorage.getItem('hada-v3-hfold'); } catch (e) { return null; } })();
+          const rows = [...h.children].filter((c) => c.tagName !== 'BUTTON' && c !== h.firstElementChild && getComputedStyle(c).display !== 'none' && c.getBoundingClientRect().height > 0); o.gap = rows.length ? Math.round(rows[0].getBoundingClientRect().top - h.getBoundingClientRect().top) : -1;   /* 접었을 때 도구 줄 위 간격 = 간격-틀(24) */
+          if (bt()) bt().click(); await sl(300); o.h2 = hh(); o.f2 = st(); o.ls2 = (() => { try { return localStorage.getItem('hada-v3-hfold'); } catch (e) { return null; } })(); return o; })()`, 20000);
         const w = zn + " · " + kn + "(" + id + ")";
         if (!r || r.__fail || r.bad) bad(w, (r && (r.__fail || r.bad)) || "읽지 못함");
-        else { if (r.f0 !== "0" || r.h0 !== 134) bad(w, "처음 머리가 134 펼침이 아님: " + r.h0 + "/" + r.f0); if (r.f1 !== "1" || r.h1 !== 44) bad(w, "스크롤 300인데 머리가 44로 안 접힘: " + r.h1 + "/" + r.f1); if (r.tv !== "hidden") bad(w, "접힌 제목 줄이 안 숨겨짐(" + r.tv + ")"); if (r.f2 !== "0" || r.h2 !== 134) bad(w, "맨 위로 올렸는데 134로 안 펼쳐짐: " + r.h2 + "/" + r.f2); }
+        else { if (r.f0 !== "0" || r.h0 !== 134) bad(w, "처음 머리가 134 펼침이 아님: " + r.h0 + "/" + r.f0); if (!r.btn) bad(w, "접기 단추가 없음"); if (r.fs !== "0" || r.hs !== 134) bad(w, "스크롤했는데 머리가 변함(넓은 꼴은 단추로만): " + r.hs + "/" + r.fs); if (r.f1 !== "1" || r.h1 >= 134) bad(w, "단추를 눌렀는데 안 접힘: " + r.h1 + "/" + r.f1); if (r.tv !== "hidden") bad(w, "접힌 제목 줄이 안 숨겨짐(" + r.tv + ")"); if (r.gap < 23 || r.gap > 25) bad(w, "접힌 도구 줄 위 간격이 24가 아님: " + r.gap); if (r.ls1 !== "1" || r.ls2 !== "0") bad(w, "접은 상태 저장이 안 됨: " + r.ls1 + "/" + r.ls2); if (r.f2 !== "0" || r.h2 !== 134) bad(w, "다시 눌렀는데 134로 안 펼쳐짐: " + r.h2 + "/" + r.f2); }
       }
     }
     await send("Emulation.clearDeviceMetricsOverride");
