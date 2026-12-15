@@ -76,7 +76,7 @@
     L.push(T('이력', (x) => this.enrHistEm(x)));
     return L;
   }
-  plPage() { const TB = (r) => ['정보'].concat(this.plZT(r).map((z) => z.tab)); return { tabs: TB, head: (r, c) => ({ info: [r.status].concat((this.SPEC().cols || []).slice(0, 2).map((x) => r[x.key]).filter(Boolean)), actions: TB(r)[Math.min((c && c.dtab) || 0, TB(r).length - 1)] === '수강료' ? this.enrFeeActs(r) : [] }), blocks: (r, c, tab) => (tab === '정보' ? this.plBlocks(r, c) : { secs: null }), em: (r, c, tab) => { const z = this.plZT(r).find((q) => q.tab === tab); return z ? z.em(r) : null; } }; }
+  plPage() { const TB = (r) => ['정보'].concat(this.plZT(r).map((z) => z.tab)); return { tabs: TB, head: (r, c) => ({ info: [r.status].concat((this.SPEC().cols || []).slice(0, 2).map((x) => r[x.key]).filter(Boolean)), actions: (TB(r)[Math.min((c && c.dtab) || 0, TB(r).length - 1)] === '수강료' ? this.enrFeeActs(r) : []).concat([{ id: 'stu-open', label: '학생 열기', tier: 'more', when: true, flow: 'screen', at: 'both', go: () => { if (typeof window !== 'undefined' && window.hadaGo) window.hadaGo('stu', 3, 1, {}, r.name || ''); else this.flash('학생 화면에서 엽니다'); } }]) }),   /* 학생과 수강 왕래(대표 261215): 수강 보조창 · 개별 페이지 ⋯ '학생 열기' = 학생 메뉴로 옮겨 A-학생 */ blocks: (r, c, tab) => (tab === '정보' ? this.plBlocks(r, c) : { secs: null }), em: (r, c, tab) => { const z = this.plZT(r).find((q) => q.tab === tab); return z ? z.em(r) : null; } }; }
   enrDot(s) { return String(s || '').replace(/-/g, '.'); }
   enrPal(n) { return this.optClr(n) || ['⟦값:회색-2|글자⟧', '⟦값:회색-7|글자⟧']; }
   // 수업 시간 = 이 수강이 다니는 시간표 줄(수강 시간이 비면 클래스 모든 시간) + 줄마다 앞으로 수업 날짜 3개
