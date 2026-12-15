@@ -1,5 +1,6 @@
 // 일반 표 화면이 명세 값을 그대로 넘기는 길 시험(메뉴 4차): node tools/parts/plain-pass-check.cjs
 //   강의실(room) 화면을 임시 매니페스트 없이, 명세에 noBulk · baseOnly · aside · perm · overview · colX(칸 chip · act)를 메모리에서만 끼워 조립 → 화면 SPEC()에 값 그대로 오는지 · 함수 꼴 · findAdd · store는 조립이 멈추는지
+require("./values/inject-hook.cjs");   /* 값 이름표 ⟦값:…⟧ 풀기 — 혼자 돌려도 SyntaxError 없이(rebuild 안에서는 NODE_OPTIONS로 이미 걸려 있어 같은 모듈이라 한 번만) */
 const fs = require("fs"), path = require("path"), os = require("os"), cp = require("child_process");
 const ROOT = path.join(__dirname, "../.."), OUTD = fs.mkdtempSync(path.join(os.tmpdir(), "pp-"));
 let bad = 0; const ok = (c, t) => { if (!c) { bad++; console.log("✗ " + t); } else console.log("✓ " + t); };
