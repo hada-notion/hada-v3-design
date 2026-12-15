@@ -4,8 +4,8 @@
 module.exports = [
   {"id": "les-att-edit", "screen": "attck", "t": "출석 고치기: 원장·실장은 관 전체, 강사·조교는 배정 반(보강은 배정 반 학생)만", "src": "서버", "at": "lesson/att-extra.js:17"},
   {"id": "les-dash-attrate", "t": "출석률(보고서 요약만): round((출석+지각)×100/(출석+지각+결석)), 미체크 제외, 분모 0이면 null. 서버에 대시보드 집계는 없고 화면이 같은 식으로 셈", "src": "서버", "at": "lesson/dash.cjs:12"},
-  {"id": "les-makeup-need", "screen": "makeup", "t": "보강 필요 줄 자동 생성 없음 — 계산 칸 makeup_needed(결석∧보강 필요∧보강 출석 없음)·makeup_waiting(보강 여부 빈 결석 포함), 보강 줄은 assignMakeup", "src": "서버", "diff": "화면은 결석 줄(보강으로 온 줄·삭제 줄 제외)에서 보강 필요(배정 전) 줄을 저절로 만듦", "at": "lesson/mkup-vals.js:15"},
-  {"id": "les-makeup-state", "screen": "makeup", "t": "3단계 보강 상태 없음 — 보기 '보강'=보강여부·보강필요·대기·메운결석날", "src": "서버", "diff": "화면은 배정 전·배정됨·완료 3단계로 판정(보강 안 함·끝시각 지남=완료)", "at": "lesson/mkup-vals.js:31"},
+  {"id": "les-makeup-need", "screen": "makeup", "t": "보강 필요 줄 자동 생성 없음(서버 판 92): 서버 보기 '보강'의 보강여부 · 보강필요 · 대기 · 보강줄id · 보강결과를 그대로 읽고 화면은 줄을 만들지 않음(?srv=1). 체험 데이터는 출결 결석 줄에서 같은 결과를 만듦", "src": "화면", "at": "lesson/mkup-vals.js:15"},
+  {"id": "les-makeup-state", "screen": "makeup", "t": "보강 3단계는 화면이 계산(서버 판 92, 대표 261214): 보강여부 '없음' = 완료 · 가리키는 보강 줄의 결과 출석 · 지각 = 완료 · 가리키는 보강 줄이 있고 결과 빈 값 = 배정됨 · 그 밖의 대기 = 배정 전", "src": "화면", "at": "lesson/mkup-vals.js:31"},
   {"id": "les-makeup-assign", "screen": "makeup", "t": "보강 잡기는 원장·실장·관리자만. 과거 날짜는 경고만 하고 막지 않으며 바로 '완료'", "src": "서버", "at": "lesson/mkup-assign.js:5", "who": "원장 · 실장 · 관리자"},
   {"id": "les-cancel", "screen": "lesson", "t": "휴강·휴강 취소는 조교 제외(강사 이상). 예정 수업만 휴강, 휴강 수업만 취소. 입력된 출석은 남기고 학부모 알림은 자동 발송 안 함", "src": "서버", "at": "lesson/lesson-extra.js:15", "who": "원장 · 실장 · 강사"},
   {"id": "les-no-add", "screen": "lesson", "t": "정규 수업은 직접 추가·삭제 불가 — 시간표에서 만들고 끝 날짜로 닫음(보강만 직접 생성)", "src": "서버", "at": "lesson/lesson-extra.js:4"},

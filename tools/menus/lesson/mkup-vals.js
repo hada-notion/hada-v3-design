@@ -40,3 +40,22 @@
       row(x.id + '|' + w.k, w.n, w.cls, w.note, past(x) ? '완료' : '배정됨', iso(x.day), hm(x.s) + '–' + hm(x.e), x.t, '결석'); }));
     return out.sort((a, b) => (a.srt < b.srt ? -1 : a.srt > b.srt ? 1 : 0));
   }
+  // ── 서버 모드(입구 ?srv=1, 서버 판 92): 줄 = 서버 보기 '보강'(출석 줄 전부 — 화면이 결석만 거름). 읽기만, 보강 필요 줄을 화면이 만들지 않음(대표 261214).
+  //   칸: 학생 · 날짜 · 결과 · 보강여부('필요' · '없음' · 빈 값, 결석에만) · 보강필요 · 대기(계산, 'true'/'false') · 수업 · 반 · 시작 · 끝 · 수업담당 · 강의실 · 사유 · 보강선(보강 줄 쪽: 메운 결석 id) · 보강줄id · 보강수업날 · 보강결과(결석 줄 쪽, 여럿)
+  //   3단계는 화면이 계산: 보강여부 '없음' = 완료(보강 안 함) · 가리키는 보강 줄의 결과가 출석 · 지각 = 완료 · 가리키는 보강 줄이 있고 결과가 빈 값 = 배정됨 · 그 밖의 대기 = 배정 전
+  srvSlice() { return '보강'; }
+  srvWatch() { return /^(attendances|lessons|enrollments)/; }   // 실시간: 출석 · 수업이 바뀌면 다시 읽음
+  mkSrvRows() {
+    const R = this.srvRows0(), by = {}, tm = (v) => String(v || '').slice(0, 5), md = (d) => { const m = /(\d{4})-(\d\d)-(\d\d)/.exec(String(d || '')); return m ? (+m[2]) + '/' + (+m[3]) : ''; }, many = (c) => (c && c.many ? (c.items || []) : []);
+    R.forEach((x) => { by[String(x.row)] = x.cells || {}; });
+    const out = [], used = {};
+    R.forEach((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]); if (T('결과') !== '결석') return;
+      const kind = T('보강여부'), ptr = many(C['보강줄id']).map((i) => String(i.v)).filter((i) => by[i]), res = many(C['보강결과']).map((i) => String(i.text != null ? i.text : i.v)), done = res.some((r) => r === '출석' || r === '지각');
+      const st = kind === '없음' || done ? '완료' : ptr.length ? '배정됨' : '배정 전';
+      const B = ptr.length ? by[ptr[0]] : null, TB = (k) => (B ? this.srvT(B[k]) : '');
+      const cls = T('반') || T('수업'), nm0 = T('학생'), subj = (String(cls).match(/수학|영어|국어|과학/) || ['수업'])[0]; let nm = nm0 + ' ' + subj + ' 보강'; if (used[nm]) nm += ' ' + md(T('날짜')); used[nm] = 1;
+      const d = B ? TB('날짜') : '';
+      out.push({ k0: 'srv:' + x.row, name: nm, status: st, school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0, srt: (d || '9') + tm(TB('시작')),
+        f: { '학생': nm0, '원래 수업': cls + ' ' + md(T('날짜')), '보강 날짜': d, '시간': B ? tm(TB('시작')) + '–' + tm(TB('끝')) : '', '강사': TB('수업담당'), '사유': kind === '없음' ? '보강 안 함' : (T('사유') || '결석'), '강의실': TB('강의실') } }); });
+    return out.sort((a, b) => (a.srt < b.srt ? -1 : a.srt > b.srt ? 1 : 0)); }
+  static { this.srvWrap({ srcData0() { return this.mkSrvRows(); }, renderVals(o) { return this.srvEmpty(o.call(this)); } }); }

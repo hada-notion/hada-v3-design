@@ -20,3 +20,4 @@
   plBtns(r) {
     if (!r || r.status !== '배정 전') return [];
     return [{ id: 'assign', t: '보강 잡기', tone: 'primary', off: this.mkCanAssign() ? undefined : '보강을 잡는 일은 원장·실장만 합니다', go: () => this.winOpen('makeup', this.mkAssignCtx(r)) }]; }
+  static { this.srvWrap({ plBtns() { return []; } }); }   // 서버 모드(?srv=1)는 읽기만 — 보강 잡기 단추 없음(서버 판 92 · 쓰기 단추는 대표 확인 뒤 다음 판)
