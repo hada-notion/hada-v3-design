@@ -2,7 +2,7 @@
 const L = require("./parts-lib2.cjs");
 const { A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ERRB, OK, OKB, WARN, WARNB, INFO, INFOB, GRAY, PUR, PURB, CL, ic, card, ul, well, st, note, tag, pop, dot, pill, tbl, btn, box2, page } = L;
 
-const T = { move: tag("이 주만 옮김", INFO, INFOB), off: tag("휴강", GRAY, "#EFEEEB"), mk: tag("보강", PUR, PURB), time: tag("시간 바뀜", WARN, WARNB) };
+const T = { move: tag("이 주만 옮김", INFO, INFOB), off: tag("휴강", GRAY, "⟦값:회색-2|글자⟧"), mk: tag("보강", PUR, PURB), time: tag("시간 바뀜", WARN, WARNB) };
 // 블록: 옅은 바탕 + 왼쪽 띠 3px. ghost = 계획 자리(점선 테두리, 바탕 없음)
 const blk = (o) => {
   const c = CL[o.c || "green"], h = o.h || 64, w = o.w ? `width:${o.w}px;` : "";
@@ -13,7 +13,7 @@ const blk = (o) => {
 // 작은 주간 판: cols = [{d, items:[{top, ...blk}]}]
 const week = (cols, o = {}) => {
   const hours = o.hours || ["16:00", "17:00", "18:00"], rowH = 48, H = hours.length * rowH, cw = o.cw || 150;
-  return `<div style="display:flex;background:#FFFFFF;border:1px solid ${LBD};border-radius:10px;overflow:hidden"><div style="width:44px;flex:none"><div style="height:30px;border-bottom:1px solid ${LBD}"></div>${hours.map((h) => `<div style="height:${rowH}px;box-sizing:border-box;font-size:10px;color:${G};text-align:right;padding:2px 6px 0 0">${h}</div>`).join("")}</div>${cols.map((c) => `<div style="width:${cw}px;flex:none;border-left:1px solid ${LN}"><div style="height:30px;box-sizing:border-box;border-bottom:1px solid ${LBD};font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:4px;color:${c.d.startsWith("토") ? "⟦값:파랑-7.2|글자⟧" : INK}">${c.d}</div><div style="position:relative;height:${H}px;background:repeating-linear-gradient(to bottom,transparent 0 ${rowH - 1}px,${LN} ${rowH - 1}px ${rowH}px)">${c.items.map((b) => `<div style="position:absolute;left:4px;right:4px;top:${b.top}px">${blk(b)}</div>`).join("")}</div></div>`).join("")}</div>`;
+  return `<div style="display:flex;background:⟦값:회색-1⟧;border:1px solid ${LBD};border-radius:10px;overflow:hidden"><div style="width:44px;flex:none"><div style="height:30px;border-bottom:1px solid ${LBD}"></div>${hours.map((h) => `<div style="height:${rowH}px;box-sizing:border-box;font-size:10px;color:${G};text-align:right;padding:2px 6px 0 0">${h}</div>`).join("")}</div>${cols.map((c) => `<div style="width:${cw}px;flex:none;border-left:1px solid ${LN}"><div style="height:30px;box-sizing:border-box;border-bottom:1px solid ${LBD};font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:4px;color:${c.d.startsWith("토") ? "⟦값:파랑-7.2|글자⟧" : INK}">${c.d}</div><div style="position:relative;height:${H}px;background:repeating-linear-gradient(to bottom,transparent 0 ${rowH - 1}px,${LN} ${rowH - 1}px ${rowH}px)">${c.items.map((b) => `<div style="position:absolute;left:4px;right:4px;top:${b.top}px">${blk(b)}</div>`).join("")}</div></div>`).join("")}</div>`;
 };
 
 // 01 수업 블록 종류
@@ -55,7 +55,7 @@ const c02 = card("02", "계획 vs 실제 — 캘린더에서", "일정 > 캘린�
     st(`<span style="display:flex;align-items:center;gap:10px">계획과 비교 켬 ${seg("계획과 비교")}</span>`, planOn),
     st(`<span style="display:flex;align-items:center;gap:10px">실제만(기본) ${seg("실제")}</span>`, planOff),
   ].join("")) + ul([
-    "점선 칸(계획 자리): 바탕 없음, 1.5px 점선 #CFCCC5, 회색 글자 \"화 17:00로 옮김\". 누르면 옮겨 간 블록이 1초 파랑 테두리로 깜빡이고 그쪽으로 스크롤.",
+    "점선 칸(계획 자리): 바탕 없음, 1.5px 점선 ⟦값:회색-3⟧, 회색 글자 \"화 17:00로 옮김\". 누르면 옮겨 간 블록이 1초 파랑 테두리로 깜빡이고 그쪽으로 스크롤.",
     "(대표 확정 261208) \"계획과 비교\" 보기를 둠. 기본은 \"실제\"(점선 칸 숨김, 꼬리표만). \"계획과 비교\"는 보기 설정(C-P04b 레이아웃)에 두고 탭마다 기억.",
     "같은 칸에 점선 칸과 실제 블록이 겹치면 실제 블록이 위, 점선 칸은 왼쪽 절반으로 좁힘.",
   ]), true);
@@ -93,7 +93,7 @@ const SRC = {
   neis: ["나이스", "school", GRAY, "#F1F0EC", true], acad: ["학원 일정", "home", GRAY, "#F1F0EC"], todo: ["할 일", "todo", GRAY, "#F1F0EC"],
 };
 const src = (k, mode) => { const s = SRC[k]; const hv = mode === "hover"; return `<span style="height:22px;box-sizing:border-box;padding:0 7px;border-radius:5px;background:${hv ? "#E6E4DF" : s[3]};color:${s[2]};font-size:12px;font-weight:500;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;${mode === "focus" ? `outline:2px solid ${A};outline-offset:1px;` : ""}">${ic(s[1], 12, s[2], 2)}${s[0]}${s[4] ? ic("lock", 11, s[2], 2) : ""}</span>`; };
-const tip = (t) => `<div style="max-width:280px;box-sizing:border-box;background:⟦값:회색-8⟧;color:#FFFFFF;border-radius:6px;padding:8px 10px;font-size:12px;line-height:1.55;position:relative;z-index:100">${t}</div>`;
+const tip = (t) => `<div style="max-width:280px;box-sizing:border-box;background:⟦값:회색-8⟧;color:⟦값:회색-1⟧;border-radius:6px;padding:8px 10px;font-size:12px;line-height:1.55;position:relative;z-index:100">${t}</div>`;
 const c05 = card("05", "일정 출처 칩", "수업·일정 보조창 제목 아래 · 목록 \"출처\" 열 · 일정 카드(CalParts O02~O06) 아래.",
   "이 일정이 어디서 왔는지 한눈에 — 그리고 어디서 고쳐야 하는지. 22px 칩, 아이콘 + 글자, 회색이 기본이고 계획과 다른 것(이 주만·보강)만 색. 캘린더 블록 안에는 넣지 않음(꼬리표로 충분).",
   well([
@@ -109,8 +109,8 @@ const c05 = card("05", "일정 출처 칩", "수업·일정 보조창 제목 아
   ]));
 
 // 06 보조창 머리 — 계획·실제 두 줄
-const asideHead = `<div style="width:400px;box-sizing:border-box;background:#FFFFFF;border:1px solid ${LBD};border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px;font-weight:700;flex:1">중2 수학 A반</span>${src("move")}</div><div style="display:flex;flex-direction:column;gap:4px;font-size:13px"><div style="display:flex;gap:10px"><span style="width:40px;color:${G}">실제</span><b style="font-weight:500">12월 8일 (화) 17:00–18:30</b>${T.move}</div><div style="display:flex;gap:10px;color:${G}"><span style="width:40px">계획</span><span>12월 7일 (월) 16:00–17:30 · 시간표</span></div></div><div style="display:flex;gap:8px">${btn("원래대로", "line", { icon: "undo" })}${btn("수업 안내 전송 · 6명", "pri", { icon: "send" })}</div></div>`;
-const asideSame = `<div style="width:400px;box-sizing:border-box;background:#FFFFFF;border:1px solid ${LBD};border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px;font-weight:700;flex:1">고1 과학</span>${src("tt")}</div><div style="display:flex;gap:10px;font-size:13px"><span style="width:40px;color:${G}">일시</span><b style="font-weight:500">12월 11일 (금) 16:00–17:30</b></div></div>`;
+const asideHead = `<div style="width:400px;box-sizing:border-box;background:⟦값:회색-1⟧;border:1px solid ${LBD};border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px;font-weight:700;flex:1">중2 수학 A반</span>${src("move")}</div><div style="display:flex;flex-direction:column;gap:4px;font-size:13px"><div style="display:flex;gap:10px"><span style="width:40px;color:${G}">실제</span><b style="font-weight:500">12월 8일 (화) 17:00–18:30</b>${T.move}</div><div style="display:flex;gap:10px;color:${G}"><span style="width:40px">계획</span><span>12월 7일 (월) 16:00–17:30 · 시간표</span></div></div><div style="display:flex;gap:8px">${btn("원래대로", "line", { icon: "undo" })}${btn("수업 안내 전송 · 6명", "pri", { icon: "send" })}</div></div>`;
+const asideSame = `<div style="width:400px;box-sizing:border-box;background:⟦값:회색-1⟧;border:1px solid ${LBD};border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px;font-weight:700;flex:1">고1 과학</span>${src("tt")}</div><div style="display:flex;gap:10px;font-size:13px"><span style="width:40px;color:${G}">일시</span><b style="font-weight:500">12월 11일 (금) 16:00–17:30</b></div></div>`;
 const c06 = card("06", "수업 보조창 머리 — 계획·실제", "수업 블록·목록 줄을 눌러 여는 보조창 맨 위.",
   "계획과 다르면 \"실제\"·\"계획\" 두 줄, 같으면 \"일시\" 한 줄. 다를 때만 \"원래대로\"(계획으로 되돌림, 휴강·보강은 없음).",
   well([st("이 주만 옮김", asideHead), st("그대로", asideSame)].join(""), true) + ul([

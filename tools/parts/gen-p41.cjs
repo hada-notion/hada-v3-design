@@ -13,9 +13,9 @@ const e1c = (t) => `<div style="width:300px;box-sizing:border-box;text-align:cen
 const e2 = (title, t) => `<div style="width:340px;box-sizing:border-box;padding:24px 16px;border:1px dashed ${BD};border-radius:12px;text-align:center;font-size:13px;line-height:1.7;color:${G}">${title ? `<div style="font-size:14px;font-weight:700;color:${INK};margin-bottom:4px">${title}</div>` : ""}${t}</div>`;
 const e3 = `<div style="width:420px;box-sizing:border-box;padding:36px 20px;border:1px solid ${LBD};border-radius:12px;background:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px"><span style="width:44px;height:44px;border-radius:50%;background:${LN};display:inline-flex;align-items:center;justify-content:center">${ic("search", 20, G)}</span><div style="font-size:15px;font-weight:700;color:${INK}">보이는 줄이 없습니다</div><div style="font-size:13px;line-height:1.6;color:${G}">조건에 맞는 줄이 없습니다. 필터를 지우거나 새 줄을 추가해 보세요.</div>${btn("+ 줄 추가", { pri: true })}</div>`;
 const c01 = card("01", "빈 상태 — 세 단계", "표 · 카드 · 목록 · 체크 · 차트 본문 · 보조창 안 · 캘린더 빈 달 · 채팅 · 기록 없음. 지금은 13곳 이상이 점선 색 2 · 둥글기 3~4 · 안 여백 6~7가지로 따로 그림.",
-  "E1 한 줄 — 상자 없음 또는 회색 띠(실선 #E3E1DC · 둥글기 8 · 바탕 #F7F7F5 · 안 10 14 · 글 13 ⟦값:회색-6⟧). 캘린더 빈 달 띠의 '가는 곳' 단추는 높이 28 · 안 0 10 · 둥글기 6 · 흰 바탕 + inset 1px #CFCCC5. 카드 안 한 줄(차트 `chNone`)은 점선 상자 없이 가운데 13px ⟦값:회색-6⟧. E2 칸 안 — 점선 #CFCCC5 · 둥글기 12 · 안 24 16 · 글 13/1.7 ⟦값:회색-6⟧, 제목이 있으면 14/700 ⟦값:회색-9⟧. E3 본문 전체 — 실선 #E3E1DC · 둥글기 12 · 안 36 20 · 아이콘 원 44 + 제목 + 설명 + 단추. 글자색은 ⟦값:회색-6⟧ 하나(#8A877F · ⟦값:회색-7⟧는 합침), 점선은 #CFCCC5 하나.",
+  "E1 한 줄 — 상자 없음 또는 회색 띠(실선 #E3E1DC · 둥글기 8 · 바탕 #F7F7F5 · 안 10 14 · 글 13 ⟦값:회색-6⟧). 캘린더 빈 달 띠의 '가는 곳' 단추는 높이 28 · 안 0 10 · 둥글기 6 · 흰 바탕 + inset 1px ⟦값:회색-3⟧. 카드 안 한 줄(차트 `chNone`)은 점선 상자 없이 가운데 13px ⟦값:회색-6⟧. E2 칸 안 — 점선 ⟦값:회색-3⟧ · 둥글기 12 · 안 24 16 · 글 13/1.7 ⟦값:회색-6⟧, 제목이 있으면 14/700 ⟦값:회색-9⟧. E3 본문 전체 — 실선 #E3E1DC · 둥글기 12 · 안 36 20 · 아이콘 원 44 + 제목 + 설명 + 단추. 글자색은 ⟦값:회색-6⟧ 하나(⟦값:회색-5⟧ · ⟦값:회색-7⟧는 합침), 점선은 ⟦값:회색-3⟧ 하나.",
   well(st("E1 한 줄(띠)", e1("이 달에는 일정이 없습니다", "일정 있는 달로")) + st("E1 카드 안(차트)", e1c("그릴 줄이 없습니다")) + st("E2 칸 안", e2("이 날 기록이 없습니다", "새 기록을 남기면 여기에 보입니다.")) + st("E3 본문 전체", e3)) +
-  ul(["표 · 카드 · 목록은 같은 상자(E3)를 `emptyOn`으로 같이 씀 — 카드 전용 코드는 없음.", "체크: 합계 줄(알약 · 키 안내)이 빈 보기에도 sticky로 남으므로 E3 위 여백은 그 줄 아래부터 계산.", "목록 보기 빈 달(위 선만 #EFEEEB)을 E1 띠로 바꾸면 모양이 바뀜 → 대표 눈 확인 1회."]));
+  ul(["표 · 카드 · 목록은 같은 상자(E3)를 `emptyOn`으로 같이 씀 — 카드 전용 코드는 없음.", "체크: 합계 줄(알약 · 키 안내)이 빈 보기에도 sticky로 남으므로 E3 위 여백은 그 줄 아래부터 계산.", "목록 보기 빈 달(위 선만 ⟦값:회색-2⟧)을 E1 띠로 바꾸면 모양이 바뀜 → 대표 눈 확인 1회."]));
 
 // 안내 상자 N1~N3
 const nbox = (bg, ink, ic_, t, bd) => `<div style="width:380px;box-sizing:border-box;display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:8px;background:${bg};${bd ? `border:1px dashed ${bd};` : ""}font-size:12px;line-height:1.6;color:${ink}"><span style="flex:none;margin-top:2px">${ic_}</span><span>${t}</span></div>`;
@@ -39,7 +39,7 @@ const c04 = card("04", "층(z-index) — 떠 있는 것의 순서", "기본틀 �
 
 // 쓰는 곳 · 대기
 const c05 = card("05", "쓰는 곳 · 아직 코드에 안 들어간 것", "이 시트는 설계(공용-빈상태-안내-팝오버-규격)의 값. 코드 클래스는 `.hp-empty` · `.hp-note` · `.hp-pop` · `.hp-menu` 이름으로 제안.",
-  "코드는 공용 표 구역(Screens.dc.html)이라 table-sync로 30화면에 같이 퍼짐 — 단계 4(직렬)에서 한 번에 한 곳씩, 값은 이 시트가 기준. 색 값(#CFCCC5 등)은 옵션 팔레트 합치기가 끝나 확정됨.",
+  "코드는 공용 표 구역(Screens.dc.html)이라 table-sync로 30화면에 같이 퍼짐 — 단계 4(직렬)에서 한 번에 한 곳씩, 값은 이 시트가 기준. 색 값(⟦값:회색-3⟧ 등)은 옵션 팔레트 합치기가 끝나 확정됨.",
   tbl(["부품", "코드 지금", "상태"], [["빈 상태 E1~E3", "13곳 이상 인라인", "클래스 대기"], ["안내 상자 N1~N3", "3~4벌 인라인", "클래스 대기"], ["팝오버 P1~P3", "그림자 30곳+ · z 4가지", "클래스 · z 100 통일 대기"], ["층 표", "9990 · 1200 · 301 · 100", "100 통일 대기"], ["대화 창 · 알림 · 말풍선", "기본틀 별도", "값만 표에 적음"]], [220, 240, 200]), true);
 
 // ---------- 06 · 07 쓰는 곳 · 입력 값 규격 (sheet-tail.cjs) ----------

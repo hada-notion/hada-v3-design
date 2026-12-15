@@ -92,8 +92,8 @@ const c07 = card("07", "직원 초대 — 연결할 직원 줄", "설정 > 권�
 const c08 = card("08", "학생 보조창 머리", "학생 보조창(서랍) 맨 위 이름 · 상태 꼬리표 · 한 줄 요약, 그 아래 탭 줄.",
   "이름 · 상태 꼬리표(재원) 아래 한 줄에 \"학교 · 학년 · 학생 연락처\". 탭은 정보 · 개요 · 수강학생 · 수업 · 성적 · 상담 · 재무 · 기록 8개. 닫기는 보조창 오른쪽 위 X.",
   well([
-    st("머리 — 이름 · 요약 줄", `<div style="width:379px;background:#FFFFFF;border-radius:10px;overflow:hidden">${S36("aside-head")}</div>`),
-    st("탭 줄 — 8개", `<div style="width:379px;background:#FFFFFF;border-radius:10px;overflow:hidden">${S36("aside-tabs")}</div>`),
+    st("머리 — 이름 · 요약 줄", `<div style="width:379px;background:⟦값:회색-1⟧;border-radius:10px;overflow:hidden">${S36("aside-head")}</div>`),
+    st("탭 줄 — 8개", `<div style="width:379px;background:⟦값:회색-1⟧;border-radius:10px;overflow:hidden">${S36("aside-tabs")}</div>`),
   ].join(""), true) + ul([
     SRC + "docs/app/stu.html에서 학생 줄(예시 학생)을 눌러 연 보조창.",
     "연락처는 \"연락처 번호\" 따로 줄이 아니라 학교 · 학년 뒤 \" · \"로 이어 붙은 값(번호가 없으면 빠짐). 옛 시안의 \"(예시)\" 글자는 앱에 없음.",
@@ -110,7 +110,7 @@ const c09 = card("09", "홈 숫자 카드", "홈 > 학원 현황 맨 위 한 줄
 // ---------- 10 메뉴 편집 링크 ----------
 const c10 = card("10", "메뉴 편집 링크", "사이드 메뉴(작은 메뉴 목록) 맨 아래.",
   "\"메뉴 편집\"을 누르면 설정 > 메뉴로 이동(원장이 메뉴를 보고 숨김을 확인하는 읽기 전용 표). 어느 화면에서나 같은 자리.",
-  well(st("사이드 메뉴 아래 링크", `<div style="width:200px;background:#FFFFFF;border-radius:10px;padding:8px">${S36("menulink")}</div>`), true) + ul([
+  well(st("사이드 메뉴 아래 링크", `<div style="width:200px;background:⟦값:회색-1⟧;border-radius:10px;padding:8px">${S36("menulink")}</div>`), true) + ul([
     SRC + "docs/app/stu.html 왼쪽 사이드 메뉴 맨 아래. 연필 아이콘 + 글 \"메뉴 편집\"(14px · 회색 글 · 모서리 8).",
     "옛 \"DB 관리 > 메뉴 편집\" 탭의 편집 표(스위치 · 위로/아래로 · [학원 기본으로 저장])는 앱에 없음(04).",
   ]), true);

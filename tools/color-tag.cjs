@@ -6,6 +6,9 @@ const fs = require("fs"), path = require("path"), cp = require("child_process");
 const ROOT = path.join(__dirname, ".."), WRITE = process.argv.includes("--write");
 const V = require("./parts/values/values.json").색, byHex = {};
 for (const [n, h] of Object.entries(V)) if (n[0] !== "_") (byHex[h.toUpperCase()] = byHex[h.toUpperCase()] || []).push(n);
+/* 같은 값에 이름 둘 이상: 별칭 표(합쳐 없앤 이름 → 남은 기둥)에서 남은 기둥 이름 하나를 씀(대표 위임 261215). 별칭에 없으면 건너뜀 */
+const AL = require("./parts/values/values.json").별칭 || {}, pillar = {};
+for (const [h, ns] of Object.entries(byHex)) if (ns.length > 1) { const keep = ns.filter((n) => !AL[n]); if (keep.length === 1) pillar[h] = keep[0]; }
 const files = cp.execSync("git ls-files tools project", { cwd: ROOT, encoding: "utf8" }).split("\n").filter((f) => /\.(js|cjs|html|css)$/.test(f) && !f.startsWith("tools/parts/values/") && !f.startsWith("tools/parts/drafts/") && !f.startsWith("tools/parts/fixtures") && !f.startsWith("tools/editor/") && !f.startsWith("tools/range/") && (f.startsWith("tools/") || f === "project/Full.dc.html"));
 /* 주석 자리 가림(같은 길이의 공백으로) */
 function mask(s, ext) {
@@ -24,10 +27,11 @@ for (const f of files) {
   const M = mask(src, path.extname(f).slice(1)); let out = "", last = 0, m, n = 0; HEX.lastIndex = 0;
   const lines = src.split("\n");
   while ((m = HEX.exec(M))) {
-    const hex = "#" + m[1].toUpperCase(), names = byHex[hex], at = m.index;
+    const hex = "#" + m[1].toUpperCase(), at = m.index; let names = byHex[hex];
     const lineNo = src.slice(0, at).split("\n").length;
     if (!names) { (none[hex] = none[hex] || []).push(f + ":" + lineNo); stat.noName++; continue; }
-    if (names.length > 1) { (dup[hex] = dup[hex] || { names, at: [] }).at.push(f); stat.dupSkip++; continue; }
+    if (names.length > 1 && pillar[hex]) names = [pillar[hex]];
+    else if (names.length > 1) { (dup[hex] = dup[hex] || { names, at: [] }).at.push(f); stat.dupSkip++; continue; }
     if (m[1] !== m[1].toUpperCase()) { stat.lower++; continue; }   /* 소문자 = 생성물 바이트가 달라지므로 건너뜀 */
     if (/--강조[^:;{}]*:$/.test(src.slice(Math.max(0, at - 24), at))) { stat.head = (stat.head || 0) + 1; continue; }   /* 틀 머리 ▼값:강조 = 생성기가 값에서 써 넣는 자리 */
     const prev = src[at - 1], lit = /["'`]/.test(prev || "") ? "|글자" : "";

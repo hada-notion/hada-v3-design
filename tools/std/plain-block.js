@@ -50,7 +50,7 @@
     return (P.rows || []).map((a, i) => Object.assign({ k0: 'r' + i, name: a[0], status: a[1] }, Object.fromEntries(P.cols.map((c, j) => [c.key, a[j + 2] == null ? '' : a[j + 2]])), TK && TK[a[1]] ? Object.fromEntries(this.plTC(a[1]).map((c) => [c.key, (a[P.cols.findIndex((x) => x.name === c.name) + 2]) == null ? '' : a[P.cols.findIndex((x) => x.name === c.name) + 2]])) : {})); }
   /* 옵션 색 · 연동(대표 261211): '색' 칸 = 색 목록(칩) · 연동 칸(명세 links — 같은 화면 탭 이름 칸 = 그 탭 줄, 예: 과목의 영역 ← 영역 탭) = 그 줄 이름이 옵션, 칩 색 = 그 줄 색. 사용 중지 줄은 새로 못 고름 */
   /* 공용 칸 색(대표 261211 "사용은 모든 옵션에 관통 — 다 같은 색값, 학교 구분도 학교와 같게"): 이름이 '사용'인 칸 = 사용 초록 · 그 밖(사용 중지 · 사용 안 함) 기본 회색, '학교 구분' 칸 = 학교 화면과 같은 구분 색 */
-  plUseC(v) { return String(v) === '사용' ? (this.optClr('초록') || ['⟦값:초록-2|글자⟧', '⟦값:초록-6|글자⟧']) : (this.optClr('기본') || ['#EFEEEB', '⟦값:회색-6|글자⟧']); }
+  plUseC(v) { return String(v) === '사용' ? (this.optClr('초록') || ['⟦값:초록-2|글자⟧', '⟦값:초록-6|글자⟧']) : (this.optClr('기본') || ['⟦값:회색-2|글자⟧', '⟦값:회색-6|글자⟧']); }
   plLvC(v) { const n = this.lvClrName(v); return n ? (this.optClr(n) || false) : false; }   /* 학교 구분 칸 = 옵션 '학교 구분' 줄 색(대표 261212 — 색 원본은 옵션 한 곳) */
   plColC(n, col) { if (n === '사용') return { chip: (r) => this.plUseC(r[col.key]), optChip: (x) => this.plUseC(x) }; if (n === '학교 구분') return { chip: (r) => this.plLvC(r[col.key]), optChip: (x) => this.plLvC(x) }; return null; }
   plOptX(n, cc) { const P = this.PS(), col = cc || P.cols.find((y) => y.name === n);

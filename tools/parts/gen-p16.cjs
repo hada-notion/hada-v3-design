@@ -3,7 +3,7 @@ const L = require("./parts-lib.cjs");
 const { A, INK, G, LBD, LN, BG, OK, INFO, INFOB, ic, card, ul, well, st, note, band, page } = L;
 const TEAL = "⟦값:청록-7|글자⟧", GRAY = "⟦값:회색-7|글자⟧";
 // 학생 상태 = val-lib stuState(서버 7상태 — 261213 대표 작업: 견본도 옛 판단 말고 같은 판정으로). 보는 관 = 본관. 색 = val-lib STUC
-const J = require("../menus/parts/stu-judge.cjs")("2026.12.08"), SU = (E, o) => J.stuState(false, E, Object.assign({ br: "본관" }, o || {})), CC = (s) => J.STUC()[J.stuStKind(s)] || ["#EFEEEB", GRAY];
+const J = require("../menus/parts/stu-judge.cjs")("2026.12.08"), SU = (E, o) => J.stuState(false, E, Object.assign({ br: "본관" }, o || {})), CC = (s) => J.STUC()[J.stuStKind(s)] || ["⟦값:회색-2|글자⟧", GRAY];
 const on = (br) => ({ s: "2026.03.02", br }), MG = { mgr: true };
 const sst = (s) => stat(s, CC(s)[1]), spill = (s) => pill(s, CC(s)[1], CC(s)[0]);
 const stat = (t, c) => `<span style="display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:500;color:${c};white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis"><span style="width:7px;height:7px;border-radius:50%;background:${c};flex:none"></span><span style="overflow:hidden;text-overflow:ellipsis">${t}</span></span>`;
@@ -11,8 +11,8 @@ const pill = (t, c, bg) => `<span style="display:inline-flex;align-items:center;
 const branch = (t) => `<span style="display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:4px;border:1px solid ${LBD};background:${BG};font-size:11px;font-weight:500;color:${GRAY};white-space:nowrap">${t}</span>`;
 const other = `<span style="display:inline-flex;align-items:center;gap:4px;font-size:13px;color:⟦값:회색-4⟧;white-space:nowrap">${ic("info", 13)}다른 관 수업</span>`;
 const cl = (t) => `<span style="padding:3px 8px;border-radius:6px;font-size:12px;font-weight:500;background:${INFOB};color:${INFO};white-space:nowrap">${t}</span>`;
-const row = (cells, ws) => `<div style="display:flex;align-items:center;border-top:1px solid ${LN};background:#FFFFFF">${cells.map((c, i) => `<div style="width:${ws[i]}px;flex:none;box-sizing:border-box;padding:10px 12px;font-size:13px;display:flex;align-items:center;gap:6px;overflow:hidden;${i === 0 ? "font-weight:500;" : `color:${G};`}">${c}</div>`).join("")}</div>`;
-const tbl = (hd, rows, ws) => `<div style="background:#FFFFFF;border-top:1px solid ${LBD};display:inline-flex;flex-direction:column"><div style="display:flex;background:${BG}">${hd.map((h, i) => `<div style="width:${ws[i]}px;box-sizing:border-box;padding:8px 12px;font-size:12px;font-weight:500;color:${G}">${h}</div>`).join("")}</div>${rows.map((r) => row(r, ws)).join("")}</div>`;
+const row = (cells, ws) => `<div style="display:flex;align-items:center;border-top:1px solid ${LN};background:⟦값:회색-1⟧">${cells.map((c, i) => `<div style="width:${ws[i]}px;flex:none;box-sizing:border-box;padding:10px 12px;font-size:13px;display:flex;align-items:center;gap:6px;overflow:hidden;${i === 0 ? "font-weight:500;" : `color:${G};`}">${c}</div>`).join("")}</div>`;
+const tbl = (hd, rows, ws) => `<div style="background:⟦값:회색-1⟧;border-top:1px solid ${LBD};display:inline-flex;flex-direction:column"><div style="display:flex;background:${BG}">${hd.map((h, i) => `<div style="width:${ws[i]}px;box-sizing:border-box;padding:8px 12px;font-size:12px;font-weight:500;color:${G}">${h}</div>`).join("")}</div>${rows.map((r) => row(r, ws)).join("")}</div>`;
 
 const c01 = card("01", "수강 상태 — 관 기준", "학생 목록 상태 열 · 학생 보조창 머리 · 학생 카드.", "보는 관(본관) 기준 학생 상태 = val-lib stuState(서버 7상태). 이 관에 수강 중이면 재원(초록), 이 관에 수강이 없고 다른 관에만 다니면 원장 · 실장에게 \"‹관› 재원\"(청록), 강사 · 조교에게는 이 관 기준 상태(신규문의 · 퇴원).",
   well([
@@ -32,8 +32,8 @@ const c02 = card("02", "다른 관 학생 표시", "학생 목록 · 출석부 �
       [`윤민준 ${branch("2관")}`, "서현중 · 중3", sst(SU([on("본관"), on("2관")], MG))],
       [`고하준 ${branch("2관")}`, "한빛고 · 고1", sst(SU([on("2관")], MG))],
     ], [150, 130, 120])),
-    st("출석부 이름 칸", `<div style="display:flex;flex-direction:column;gap:8px">${["김서연", `윤민준 ${branch("2관")}`].map((n) => `<div style="width:200px;height:40px;box-sizing:border-box;border-top:1px solid ${LN};background:#FFFFFF;padding:0 12px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500">${n}</div>`).join("")}</div>`),
-    st("전화번호부 줄", `<div style="width:300px;box-sizing:border-box;border:1px solid ${LBD};border-radius:12px;background:#FFFFFF;display:flex;align-items:center;gap:10px;padding:10px 14px"><span style="width:32px;height:32px;border-radius:50%;background:${INFOB};color:${INFO};font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">윤</span><div style="flex:1;line-height:1.4"><div style="font-size:14px;font-weight:500;display:flex;gap:6px;align-items:center">윤민준 ${branch("2관")}</div><div style="font-size:12px;color:${G}">010-0000-0031 · 어머니</div></div></div>`),
+    st("출석부 이름 칸", `<div style="display:flex;flex-direction:column;gap:8px">${["김서연", `윤민준 ${branch("2관")}`].map((n) => `<div style="width:200px;height:40px;box-sizing:border-box;border-top:1px solid ${LN};background:⟦값:회색-1⟧;padding:0 12px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500">${n}</div>`).join("")}</div>`),
+    st("전화번호부 줄", `<div style="width:300px;box-sizing:border-box;border:1px solid ${LBD};border-radius:12px;background:⟦값:회색-1⟧;display:flex;align-items:center;gap:10px;padding:10px 14px"><span style="width:32px;height:32px;border-radius:50%;background:${INFOB};color:${INFO};font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">윤</span><div style="flex:1;line-height:1.4"><div style="font-size:14px;font-weight:500;display:flex;gap:6px;align-items:center">윤민준 ${branch("2관")}</div><div style="font-size:12px;color:${G}">010-0000-0031 · 어머니</div></div></div>`),
   ].join("")) + ul([
     "관 표는 \"소속\"만 알립니다. 누를 수 없고, 마우스를 올리면 \"2관 소속 · 우리 관 수학 A반 수강\".",
     "고친 값은 두 관 화면에 바로 반영됩니다(C-P15 04 방금 바뀜).",
@@ -42,8 +42,8 @@ const c02 = card("02", "다른 관 학생 표시", "학생 목록 · 출석부 �
 const c03 = card("03", "다른 관 클래스 — 빈칸 대신", "다른 관 학생의 등록·시간표·출석에서 다른 관 클래스 이름이 서버에서 빈칸으로 올 때.", "빈칸으로 두지 않고 회색 \"다른 관 수업\" + 정보 아이콘. 누를 수 없음.",
   well([
     st("등록 칸", `<div style="display:flex;gap:6px;align-items:center">${cl("수학 A반")}${other}</div>`),
-    st("시간표 블록", `<div style="display:flex;gap:8px">${`<div style="width:130px;box-sizing:border-box;border-radius:6px;background:${INFOB};color:${INFO};padding:6px 8px;font-size:12px;font-weight:500">월 16:00<div>수학 A반</div></div>`}${`<div style="width:130px;box-sizing:border-box;border-radius:6px;border:1px dashed #CFCCC5;background:${BG};color:⟦값:회색-4⟧;padding:6px 8px;font-size:12px;font-weight:500">수 18:00<div>다른 관 수업</div></div>`}</div>`),
-    st("마우스 올림", `<span style="padding:4px 8px;border-radius:6px;background:⟦값:회색-8⟧;color:#FFFFFF;font-size:12px;position:relative;z-index:100">2관 수업이라 이름은 2관에서만 보입니다</span>`),
+    st("시간표 블록", `<div style="display:flex;gap:8px">${`<div style="width:130px;box-sizing:border-box;border-radius:6px;background:${INFOB};color:${INFO};padding:6px 8px;font-size:12px;font-weight:500">월 16:00<div>수학 A반</div></div>`}${`<div style="width:130px;box-sizing:border-box;border-radius:6px;border:1px dashed ⟦값:회색-3⟧;background:${BG};color:⟦값:회색-4⟧;padding:6px 8px;font-size:12px;font-weight:500">수 18:00<div>다른 관 수업</div></div>`}</div>`),
+    st("마우스 올림", `<span style="padding:4px 8px;border-radius:6px;background:⟦값:회색-8⟧;color:⟦값:회색-1⟧;font-size:12px;position:relative;z-index:100">2관 수업이라 이름은 2관에서만 보입니다</span>`),
   ].join("")) + ul([
     "다른 관 수업 블록은 점선 테두리 + 회색 바탕으로 \"자리만 차지함\"을 알립니다(시간이 겹치는지 보는 데 필요).",
     "출석 칸에는 다른 관 수업의 출석을 보이지 않습니다. 개수는 \"다른 관 1\"처럼 회색 글자로만.",

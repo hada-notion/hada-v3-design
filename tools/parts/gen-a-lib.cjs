@@ -59,7 +59,7 @@ const page = (o) => `<!doctype html>
 <style>
 body{margin:0}
 html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
-*:hover{scrollbar-color:#CFCCC5 transparent}
+*:hover{scrollbar-color:⟦값:회색-3⟧ transparent}
 button,input,select,textarea{font-family:inherit}
 </style>
 </helmet>
