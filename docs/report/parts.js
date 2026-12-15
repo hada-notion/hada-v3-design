@@ -206,5 +206,16 @@
     return h + '</div></div><div style="height:18px"></div></div>';
   };
 
+  // ---- 대문(261215 리뉴얼) — 서버 값 없이 화면이 이미 읽은 값(학원 이름 · 학생 이름 · 반 목록 · 최근 보고서 날짜)만 받음
+  // 대문 머리: 베이지 띠 — 학원 이름(작게) · 'OO 학생의 학습 리포트'(크게) · 안내 한 줄
+  GP.homeHead = function (academy, student) {
+    return '<div class="hm-hero"><div class="hm-ac">' + esc(academy || '') + '</div><h1>' + (student ? esc(student) + ' 학생의<br>' : '') + '학습 리포트</h1><p>선생님이 보낸 보고서 · 캘린더 · 교재 진도를 한곳에서 봐요</p></div>';
+  };
+  // 수강 반 줄: 반 이름 · 받은 보고서 종류 · 최근 날짜 → 누르면 그 반 최신 보고서(구분선 목록, 둥근 상자 없음)
+  GP.homeCls = function (name, kinds, last) {
+    return '<button class="hm-cl" data-a="clsgo" data-v="' + esc(name) + '"><span class="hm-cn"><b>' + esc(name) + '</b><span>' + esc(kinds) + ' 보고서' + (last ? ' · 최근 ' + esc(last) : '') + '</span></span>' +
+      '<svg class="hm-go" width="10" height="14" viewBox="0 0 10 14"><path d="M3 2.5l4 4.5-4 4.5" fill="none" stroke="#9B9A96" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+  };
+
   root.GP = GP;
 })(window);
