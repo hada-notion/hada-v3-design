@@ -35,7 +35,7 @@
   SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(), K = (n) => this.attK(n), ST = this.attSt(), P = this.PS(), NO = this.optClr('기본'), cc = (r) => { const d = this.attDot(r[K('출결')], false); return d.empty ? NO : d.c.slice(0, 2); };
     s.period = { col: '날짜', units: { '출결': 'day' }, label: '출결 날짜' };   /* 탭은 하나 + 날짜 선택(대표 261211 · 오늘 기본, ‹ 어제 · 내일 › · 오늘로) */
     s.tabs = s.tabs.map((t) => Object.assign({}, t, { status: undefined, color: this.dotPal()['파랑-진함'], empty: { how: '이 날 수업에 학생이 들어오면 출결 줄이 생깁니다', go: [{ menu: [7, 0], label: '수업 보러 가기' }] } }));
-    s.cols.forEach((c) => { if (c.name === '출결') Object.assign(c, { cfix: '출결', ph: '출결', chip: cc }); if (c.name === '메모') c.ph = '예: 병결 연락 받음'; });
+    s.cols.forEach((c) => { if (c.name === '출결') Object.assign(c, { cfix: '출결', ph: '출결', chip: cc, type: 'cyc', states: ST.map((x) => ({ v: x.v, t: x.v, c: x.c.slice(0, 2) })).concat([{ v: '', t: '미체크', c: NO }]), get: (r) => r[K('출결')] || '', set: (r, v) => this.attCkSet([r], { '출결': v }), ro: (r) => r.mine === false, empty: '미체크' });   /* 출결 칩(탭설계-04 · 대표 261214 칩 칸): 표 보기에서 칩 한 번 = 다음 상태(출석→지각→결석→미체크), 읽기만(다른 선생님 반)은 안 눌림 — 저장은 체크 보기와 같은 attCkSet */ if (c.name === '메모') c.ph = '예: 병결 연락 받음'; });
     s.xcols = s.cols.filter((c) => c.name === '날짜'); s.cols = s.cols.filter((c) => c.name !== '날짜');   /* 날짜 = 기간 머리가 거는 칸(표 열 아님) */
     s.cover = cc; s.addTip = '출결은 수업에서 생깁니다'; s.mvText = '출결은 수업에서 생깁니다'; s.cardNote = '출결 상태 색 표지';
     s.aside.head = (r) => ({ info: [r[K('수업')], r[K('날짜')], r[K('출결')] || '미체크'] });
