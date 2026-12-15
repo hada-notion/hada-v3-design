@@ -226,12 +226,12 @@
   stuSamePick(x) { const r = x && (x.ref || this.stuData().find((q) => q.sid != null && String(q.sid) === String(x.sid))); if (!r) { this.flash('이 관에 연결되지 않은 학생입니다 — 실장 이상이 관을 먼저 이어야 합니다'); return; }
     const k = this.stuStKind(r.status), back = (r.cl && r.cl.on) || r.status === '등록 보류' || k === '퇴원';
     if (back) { this.stuReInquire(r); return; }
-    const i = this.stuData().indexOf(r); if (i >= 0) this.nwOpenDup(i); }
+    const kk = this.rowKey(r), i = this.stuData().findIndex((q) => this.rowKey(q) === kk); if (i >= 0) this.nwOpenDup(i); }   /* stuData()는 부를 때마다 새 줄 객체라 indexOf가 아니라 열쇠로 찾음 — 진행 중 학생은 같은 이름 카드를 거치지 않고 바로 그 학생 보조창 */
   stuReInquire(r) { const S = this.state, before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), key = this.rowKey(r), d = new Date(), p2 = (n) => String(n).padStart(2, '0');
     if (typeof clearTimeout !== 'undefined') { clearTimeout(this._sv1); clearTimeout(this._sv2); }
     LX.add = (LX.add || []).filter((a) => a.nid !== S.nwId);
     LX.hold = Object.assign({}, LX.hold || {}, { [key]: false }); LX.cl = Object.assign({}, LX.cl || {}, { [key]: { on: '', why: '' } }); LX.rq = Object.assign({}, LX.rq || {}, { [key]: d.getFullYear() + '.' + p2(d.getMonth() + 1) + '.' + p2(d.getDate()) });
-    this.keepAct(() => this.setState({ lx: LX, nwId: null, nwu: null, mm: null })); this.notice("'" + r.name + "' · 다시 문의로 돌렸습니다 (문의학생)", before); }   /* 체험 = 브라우저 저장(lx.rq = 다시 문의한 날, 서버 students.reinquired_on) — 보류 풀기 · 문의 종료 지우기 · 문의일 = 오늘 · 퇴원이면 문의학생. 서버 모드는 srv-stu.js가 reInquire op로 덮음 */
+    this.keepAct(() => this.setState({ lx: LX, nwId: null, nwu: null, mm: null })); this.notice("'" + r.name + "' · 다시 문의로 돌렸습니다 (" + ((this.stuData().find((q) => this.rowKey(q) === key) || {}).status === '수강 예정' ? '신규학생' : '문의학생') + ')', before); }   /* 체험 = 브라우저 저장(lx.rq = 다시 문의한 날, 서버 students.reinquired_on) — 보류 풀기 · 문의 종료 지우기 · 문의일 = 오늘 · 퇴원이면 문의학생. 서버 모드는 srv-stu.js가 reInquire op로 덮음 */
   stuInqClosed() { return this.stuByStatus(['신규문의']).filter((r) => r.cl && r.cl.on); }   /* 문의 종료한 줄(서버 students.inquiry_closed_on 있음, r.cl = { on, why }) — 문의학생이 아니라 등록보류 표에서 봄 */
   stuInqRows() { return this.stuByStatus(['신규문의']).filter((r) => !(r.cl && r.cl.on)).map((r, i) => ({ r, i })).sort((a, b) => String(b.r.iq || '').localeCompare(String(a.r.iq || '')) || a.i - b.i).map((x) => x.r); }   /* 문의학생 표 처음 정렬 = 문의일 최신 위(대표 261214 — 연락 차례 개념 없앰) */
   stuByStatus(L) { const o = (r) => L.indexOf(r.status); return this.SPEC1().rows().filter((r) => o(r) >= 0).sort((a, b) => o(a) - o(b)); }   /* 지정한 상태들의 학생(상태 순서대로) — 탭 하나에 여러 상태를 담을 때 */
