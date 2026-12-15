@@ -47,6 +47,13 @@ button,input,select,textarea{font-family:inherit}
 .gv .g-stat{flex:1;box-sizing:border-box;padding:16px 16px;border-radius:12px;background:rgba(255,255,255,0.12);display:flex;flex-direction:column;gap:4px}
 .gv .g-stat b{font-size:28px;font-weight:700;line-height:1.2}
 .gv .g-stat span{font-size:14px;font-weight:400;color:rgba(255,255,255,0.8)}
+/* 대문 흰 바탕(대표 261215 "지금 파랑이 좋다 · 대문만 흰 바탕"): 사진 없는 소개 칸(.g-hero:not(.g-photo))만 연한 종이 바탕 + 진한 글자 + 강조색 로고 · 아이콘 칸. 사진이 있는 관 선택은 지금처럼 사진 + 어두운 그림자. 안쪽 화면은 그대로 */
+.gv .g-hero:not(.g-photo){background:#F7F7F5 /*직접 그림(대표 허락 261215 하다 종이)*/;color:${HV("회색-9")}}
+.gv .g-hero:not(.g-photo) .g-logo{color:${HV("강조")}}
+.gv .g-hero:not(.g-photo) .g-sub,.gv .g-hero:not(.g-photo) .g-feat b+span,.gv .g-hero:not(.g-photo) .g-foot,.gv .g-hero:not(.g-photo) .g-hi,.gv .g-hero:not(.g-photo) .g-bcnt,.gv .g-hero:not(.g-photo) .g-stat span{color:${HV("회색-6")}}
+.gv .g-hero:not(.g-photo) .g-fi{background:${HV("강조-연한바탕")};color:${HV("강조")}}
+.gv .g-hero:not(.g-photo) .g-stat{background:${HV("회색-1")}}
+.gv .g-hero:not(.g-photo)::after{border-color:rgba(47,79,168,0.04) /*직접 그림(대표 허락 261215 거의 안 보이게)*/}
 .gv .g-nar{display:none}
 @media (max-width:${require("./parts/values/values.json").폭["폭-태블릿-끝"]}px){.g-hero{display:none}.g-rlogo{display:block}.g-nar{display:block}}
 .gv .g-top{position:absolute;top:0;right:24px;height:55px;display:flex;align-items:center;z-index:6}
