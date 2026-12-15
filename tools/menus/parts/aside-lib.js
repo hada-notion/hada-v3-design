@@ -236,6 +236,8 @@
   embedCal(C, get) {
     const dv = (x, k) => String(get(x, k) == null ? '' : get(x, k)).trim().replace(/[./]/g, '-').replace(/-(\d)(?=-|$| )/g, '-0$1').slice(0, 10), o = {};
     if (C.date) o.date = (x) => dv(x, C.date); if (C.end) o.end = (x) => dv(x, C.end);
+    const dt = (x, k) => String(get(x, k) == null ? '' : get(x, k)).trim().replace(/(\d{4})[./](\d{1,2})[./](\d{1,2})/, (m, y, mo, d) => y + '-' + mo.padStart(2, '0') + '-' + d.padStart(2, '0'));   /* 시각 붙은 원 글(YYYY-MM-DD HH:MM) — 공용 주간(calEmbedCw)이 시간 블록으로 그릴 때만 읽음 */
+    if (C.date) o.dt = (x) => dt(x, C.date); if (C.end) o.dtEnd = (x) => dt(x, C.end);
     if (C.dot) { const Dt = C.dot, by = typeof Dt === 'object' ? Dt.by : null, map = typeof Dt === 'object' ? Dt.map || {} : null; o.dot = (x) => { if (x && x.__dot) return x.__dot; const col = typeof Dt === 'string' ? Dt : (by && map[String(get(x, by)).trim()] != null ? map[String(get(x, by)).trim()] : Dt.none || '⟦값:강조-중간|글자⟧'); return /^#|^rgb/.test(col) ? col : this.dotPal ? (this.dotPal()[col] || this.optClr && (this.optClr(col) || [])[2] || col) : col; }; }
     if (C.leg) o.leg = C.leg;
     return o;

@@ -545,4 +545,14 @@
   //   calNarrowMonth(o) · calNarrowWeek(o) = 끼움 선언 E를 돌려줌(o = { id, t, unit, rows(), key(x), date(x), end?(x), dot?(x), line(x), none, base? }) — 보조창 · 대시 카드가 this.embedVals(E, c)로 값을 만들고 같은 마크업(aside-embed)으로 그림. 도구 단추 없음 · 박스 없음(간소).
   calNarrowMonth(o) { return Object.assign({ kinds: ['cal'], kind: 'cal', calMode: 'month' }, o); }
   calNarrowWeek(o) { return Object.assign({ kinds: ['cal'], kind: 'cal', calMode: 'week' }, o); }
+  // ── 끼움 캘린더 주간 → 공용 주간(calView) 어댑터(①-b′-1, 대표 261215 '보조창 캘린더 = 공용 보기'): 끼움 선언 E(date · end · dot · line)의 줄을 출처 줄로 바꿔 calWeekFn(= calView 주간)에 넘김 — 새 그림 없음, 마크업은 끼움 em.cw 그대로. 읽기 전용: 끌기 · ＋ 없음(calWeekFn은 calA 말고 상태를 안 바꿈), 블록 누름 = 그 줄 열기(openRow(줄)).
+  //   시간 없는 줄(날짜만) = 타임라인 위 '시간 없음' 칸(calAdBars)에 뜸. 색 = E.dot(줄)이 돌려주는 점 색 → 같은 점 색의 옵션 색(OPTPAL)으로 바탕 · 글자.
+  calEmbedCw(E, all, o) {
+    o = o || {}; const p2 = (n) => String(n).padStart(2, '0'), ymd = (t) => { const m = /(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(t || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }, hm = (t) => { const m = /[ T](\d{1,2}):(\d{2})/.exec(String(t || '')); return m ? +m[1] + (+m[2]) / 60 : null; };
+    const PAL = this.OPTPAL(), cOf = (dot) => { const q = dot ? PAL.find((z) => String(z[5]).toUpperCase() === String(dot).toUpperCase()) : null; return q ? [q[2], q[3], q[5]] : null; };
+    const rk = (x) => String(E.key(x)), by = {}; all.forEach((x) => { by[rk(x)] = x; });
+    const lines = () => (E.rows() || []).map((x) => { const t0 = E.dt ? E.dt(x) : E.date(x), d0 = ymd(t0); if (!d0) return null; const s = hm(t0), te = E.dtEnd ? E.dtEnd(x) : E.end ? E.end(x) : '', d1 = ymd(te), e = hm(te), k = rk(x), c = cOf(E.dot ? E.dot(x) : null);
+      return Object.assign({ t: (E.line(x) || {}).t || '', d0, d1: d1 && d1 > d0 ? d1 : null, s, e: s != null ? (e != null && e > s && (!d1 || +d1 === +d0) ? e : s + 1) : null, key: k }, c ? { c } : {}); }).filter(Boolean);
+    return { lines, name: E.t || '일정', pick: (pop) => { const x = pop && by[pop.key]; if (x && o.openRow) o.openRow(x)(); }, accent: o.accent };
+  }
   // ●캘린더
