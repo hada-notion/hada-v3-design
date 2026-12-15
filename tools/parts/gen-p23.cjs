@@ -46,33 +46,31 @@ const c02 = card("02", "발송 확인 창", "수업·출결 [수업 안내 전�
   ]), true);
 
 // 03 결과 줄
-const RS = { busy: [INFO, "보내는 중", "spin"], ok: [OK, "성공"], fail: [ERR, "실패"], unk: [WARN, "결과 미확인"], skip: [G, "건너뜀"], ex: [G, "제외"] };
-const rrow = (i, name, ph, msg, k, act) => { const s = RS[k]; return `<div style="display:flex;align-items:center;gap:12px;padding:9px 14px;border-top:1px solid ${LN};${k === "fail" ? "background:#FDF4F3;" : k === "unk" ? "background:#FEF8F1;" : ""}"><span style="width:28px;height:28px;flex:none;border-radius:50%;background:${INFOB};color:${INFO};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">${i}</span><div style="width:110px;line-height:1.35;flex:none"><div style="font-size:14px;font-weight:500">${name}</div><div style="font-size:12px;color:${G}">${ph}</div></div><div style="flex:1;font-size:12px;color:${G};line-height:1.5;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${msg}${act || ""}</div><span style="width:96px;flex:none;display:inline-flex;justify-content:flex-end;align-items:center;gap:5px;font-size:13px;font-weight:500;color:${s[0]}">${s[2] ? ic("spin", 13, s[0], 2) : `<span style="width:8px;height:8px;border-radius:50%;background:${s[0]}"></span>`}${s[1]}</span></div>`; };
-const rhead = (o = {}) => `<div style="display:flex;align-items:center;gap:14px;padding:12px 14px;background:${BG};font-size:13px;flex-wrap:wrap"><b style="font-size:14px">8명 중</b>${dot(OK, "성공 4")}${dot(ERR, "실패 1")}${dot(WARN, "결과 미확인 1")}${dot(INFO, "보내는 중 0")}${dot(G, "제외·건너뜀 2")}<span style="flex:1"></span>${o.btn || btn("실패만 재발송", "line")}</div>`;
+// 받는 사람 한 줄 상태 = 서버가 정한 세 가지만(대표 확정 흐름 12 · 기획 64742700, 서버 판 95): 발송됨 · 오류(+ why 꼬리표) · 건너뜀(+ 사유 꼬리표). 보내는 중은 창이 요청 중일 때 단추 자리에서만 돌고 상태 칩은 없음(서버 기록이 고정이라 결과 미확인도 없음)
+const RS = { ok: [OK, "발송됨"], fail: [ERR, "오류"], skip: [G, "건너뜀"] };
+const rrow = (i, name, ph, msg, k, act) => { const s = RS[k]; return `<div style="display:flex;align-items:center;gap:12px;padding:9px 14px;border-top:1px solid ${LN};${k === "fail" ? "background:#FDF4F3;" : ""}"><span style="width:28px;height:28px;flex:none;border-radius:50%;background:${INFOB};color:${INFO};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">${i}</span><div style="width:110px;line-height:1.35;flex:none"><div style="font-size:14px;font-weight:500">${name}</div><div style="font-size:12px;color:${G}">${ph}</div></div><div style="flex:1;font-size:12px;color:${G};line-height:1.5;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${msg}${act || ""}</div><span style="width:96px;flex:none;display:inline-flex;justify-content:flex-end;align-items:center;gap:5px;font-size:13px;font-weight:500;color:${s[0]}">${s[2] ? ic("spin", 13, s[0], 2) : `<span style="width:8px;height:8px;border-radius:50%;background:${s[0]}"></span>`}${s[1]}</span></div>`; };
+const rhead = (o = {}) => `<div style="display:flex;align-items:center;gap:14px;padding:12px 14px;background:${BG};font-size:13px;flex-wrap:wrap"><b style="font-size:14px">5명 중</b>${dot(OK, "발송됨 2")}${dot(ERR, "오류 1")}${dot(G, "건너뜀 2")}<span style="flex:1"></span>${o.btn || btn("오류만 다시 보내기", "line")}</div>`;
 const results = box2(rhead() + [
   rrow(1, "김서연", "010-0000-0001", "12월 8일 15:12 · 수업 일정 안내", "ok"),
   rrow(2, "윤민준", "010-0000-0002", "12월 8일 15:12 · 수업 일정 안내", "ok"),
-  rrow(3, "고하준", "010-0000-0003", "받는 번호 오류 · 번호를 고친 뒤 이 사람만 다시 보낼 수 있습니다", "fail", L.textBtn("번호 수정")),
-  rrow(4, "노서윤", "010-0000-0004", "결과를 받지 못했습니다. 다시 보내지 말고 먼저 확인하세요", "unk", btn("결과 확인", "warn", { h: 28 })),
-  rrow(5, "서시우", "010-0000-0005", "보내는 중… 창을 닫아도 계속됩니다", "busy"),
-  rrow(6, "권지우", "-", "결석이라 제외", "ex"),
-  rrow(8, "남궁도윤", "010-0000-0008", "같은 일시 안내를 12월 8일 14:50에 이미 받음", "skip"),
+  rrow(3, "고하준", "010-0000-0003", tag("받는 번호 오류", ERR, ERRB) + " 번호를 고친 뒤 이 사람만 다시 보낼 수 있습니다", "fail", L.textBtn("번호 수정")),
+  rrow(4, "권지우", "-", tag("결석", G, "#EFEEEB") + " 수업 안내는 결석한 학생에게 안 보냄", "skip"),
+  rrow(5, "남궁도윤", "010-0000-0008", tag("이미 받음", G, "#EFEEEB") + " 같은 일시 안내를 12월 8일 14:50에 받음", "skip"),
 ].join(""), 860);
 const c03 = card("03", "발송 결과 줄", "발송 확인 창이 끝난 뒤 그 자리 · 발송 기록 보조창 · 수업 안내 현황.",
-  "한 사람 한 줄. 오른쪽 끝에 상태(점 + 글자, 폭 96 고정), 가운데에 이유와 할 일 하나. 실패 줄은 옅은 빨강, 결과 미확인은 옅은 주황 바탕.",
+  "한 사람 한 줄. 오른쪽 끝에 상태(점 + 글자, 폭 96 고정), 가운데에 이유와 할 일 하나. 오류 줄은 옅은 빨강 바탕.",
   well(results, true) + ul([
-    "상태 6가지: 보내는 중(파랑, 도는 아이콘) · 성공(초록) · 실패(빨강, 사유) · 결과 미확인(주황) · 제외 · 건너뜀(회색). 색만으로 구분하지 않고 글자를 늘 같이.",
-    "결과 미확인은 \"재발송\" 대신 \"결과 확인\"을 먼저 — 두 번 가는 것을 막음. 확인 뒤 성공·실패로 바뀜.",
-    "실패 사유는 정해진 말로: 받는 번호 오류 · 템플릿 막힘 · 잔액 부족 · 그 밖(문자 업체가 준 말 그대로). 담당이 고칠 수 있는 것만 할 일 버튼.",
+    "상태 세 가지(서버 값 그대로): 발송됨(초록) · 오류(빨강, 이유는 꼬리표) · 건너뜀(회색, 사유는 꼬리표 — 결석 · 연락처 없음 · 이미 받음 · 막음). 색만으로 구분하지 않고 글자를 늘 같이. 묶음 줄(받는 사람 둘 이상)만 \"일부 발송\"을 쓰고, 보내는 중은 창이 요청 중일 때 단추 자리에서만 돎(상태 칩 없음).",
+    "서버 기록은 고정이라 나중에 바뀌지 않음 — \"결과 확인 중\" · \"결과 확인\" 단추는 없음. 수강료 안내: 학생 상태 \"다시 안내 필요\" = \"발송 전\" 칩 + 회색 꼬리말 \"청구 바뀜 — 다시 안내\".",
+    "오류 사유는 정해진 말로: 받는 번호 오류 · 템플릿 막힘 · 잔액 부족 · 그 밖(문자 업체가 준 말 그대로). 담당이 고칠 수 있는 것만 할 일 버튼.",
     "번호는 늘 010-0000-xxxx 꼴 예시. 실제 화면은 학부모 번호 끝 4자리만 보이고 나머지는 가림.",
   ]), true);
 
 // 04 재발송
-const c04 = card("04", "재발송", "결과 머리 오른쪽.", "\"실패만 재발송\"는 실패한 사람만. 결과 미확인이 남아 있으면 막고 이유를 말함. 누르면 작은 확인 팝오버 — 여기서도 사람 수를 보여 줌.",
+const c04 = card("04", "다시 보내기", "결과 머리 오른쪽.", "\"오류만 다시 보내기\"는 오류가 난 사람 줄에만(다시 보내기는 오류 줄에만 둠). 누르면 작은 확인 팝오버 — 여기서도 사람 수를 보여 줌.",
   well([
-    st("실패만 있음", `<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">${btn("실패만 재발송", "line")}${pop(`<div style="font-size:14px;font-weight:700">1명에게 다시 보냅니다</div><div style="font-size:12px;color:${G};line-height:1.6">고하준 · 받는 번호를 고친 뒤 보냅니다. 성공한 4명에게는 다시 가지 않습니다.</div><div style="display:flex;justify-content:flex-end;gap:8px">${L.textBtn("취소", G)}${btn("1명에게 발송", "pri")}</div>`, 300)}</div>`),
-    st("결과 미확인 있음 — 막힘", `<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;width:300px">${btn("실패만 재발송", "off")}${note("결과 미확인 1명을 먼저 확인하세요. 두 번 갈 수 있습니다.")}</div>`),
-    st("모두 성공", `<div style="display:flex;flex-direction:column;gap:6px">${pill(OKB, OK, "5명 모두 성공")}${note("재발송 버튼 없음")}</div>`),
+    st("오류만 있음", `<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">${btn("오류만 다시 보내기", "line")}${pop(`<div style="font-size:14px;font-weight:700">1명에게 다시 보냅니다</div><div style="font-size:12px;color:${G};line-height:1.6">고하준 · 받는 번호를 고친 뒤 보냅니다. 성공한 4명에게는 다시 가지 않습니다.</div><div style="display:flex;justify-content:flex-end;gap:8px">${L.textBtn("취소", G)}${btn("1명에게 발송", "pri")}</div>`, 300)}</div>`),
+    st("모두 발송됨", `<div style="display:flex;flex-direction:column;gap:6px">${pill(OKB, OK, "5명 모두 발송됨")}${note("다시 보내기 버튼 없음")}</div>`),
   ].join("")));
 
 // 05 발송 버튼·현황 줄
@@ -94,8 +92,8 @@ const c06 = card("06", "어디서 뗐나", "정리 기록.", "WorkParts1(C-P09) 
   tbl(["무엇", "전(WorkParts1)", "지금(C-P23)"], [
     ["본문", "변경 전·변경 후 줄", "원본 템플릿 구역([기본 정보]·[수업 정보]·[전달 사항])"],
     ["대상 넘김", "‹ 1/8 › + 전체 폭 버튼", "확인 창 안 — 받는 사람 목록 + 미리보기"],
-    ["제외", "제외 1(이유 없음)", "결석·연락처 없음·빈 값 + 건너뜀 따로"],
-    ["재발송", "실패만 재발송", "확인 팝오버, 결과 미확인 있으면 막힘"],
+    ["제외", "제외 1(이유 없음)", "건너뜀 + 사유 꼬리표(결석·연락처 없음·이미 받음·막음)"],
+    ["재발송", "실패만 재발송", "오류 줄에만 · 확인 팝오버"],
     ["발송 버튼", "없음", "버튼 + 현황 줄 4상태(관리 앱 수업 안내 그대로)"],
   ], [90, 180, 260]));
 
@@ -103,7 +101,7 @@ const T = require("./sheet-tail.cjs");
 const tl = T.tail({ id: "C-P23", no: ["07", "08"], title: "asSendBtn(s) — 발송 확인 창 · 결과",
   sources: ["tools/menus/parts/aside-lib.js — asSendBtn(s): 발송 확인 창 선언(받는 사람 · 경고 줄 · 보내기 · 이력 쓰기)", "tools/menus/report/send-lib.js — rpBulk · rpSendWrap(줄 · 일괄 막대에 붙이기) · rpNotifOn(설정 알림 스위치 읽기)", "tools/menus/parts/core/03-js.txt — sendLogRead · sendLogAdd(발송 이력 hada-v3-sendlog)", "tools/menus/settings/notif-extra.cjs — 알림톡 템플릿 목록(이름 · 구분 · 코드 · 본문 첫 줄)"],
   check: [{ file: "tools/menus/parts/aside-lib.js" }, { file: "tools/menus/report/send-lib.js" }, { file: "tools/menus/parts/core/03-js.txt" }],
-  notAvail: ["01 카카오 말풍선 미리보기(채워진 값 파랑 바탕 · 빈 값 '값 없음') · 03 결과 줄 6상태(보내는 중 · 결과 미확인 …) · 04 '실패만 재발송' 팝오버 · 05 현황 줄 — 앱에 이 모양을 그리는 부품 없음. 앱의 발송 확인 창은 받는 사람 목록 + 보낼 내용 글 + 경고 줄만(시험 모드: 실제로 안 보냄). 결과 6상태 이름은 이 장 규칙이고 앱 근거 없음"],
+  notAvail: ["01 카카오 말풍선 미리보기(채워진 값 파랑 바탕 · 빈 값 '값 없음') · 03 결과 줄 상태 3가지(발송됨 · 오류 · 건너뜀 + 꼬리표) · 04 '오류만 다시 보내기' 팝오버 · 05 현황 줄 — 앱에 이 모양을 그리는 부품 없음. 앱의 발송 확인 창은 받는 사람 목록 + 보낼 내용 글 + 경고 줄만(시험 모드: 실제로 안 보냄). 결과 상태 이름은 서버 값(판 95) · 흐름 12 그대로"],
   note: "그림 중 앱에 있는 것은 02 발송 확인 창의 뼈대. 값은 asSendBtn의 인자 s와 받는 사람 한 줄 to[] 항목.",
   vals: [
     ["kind", "글", "\"알림톡\"", "발송 구분. 확인 창 제목 '‹kind› 게시' · 발송 이력 거르기에 씀"],
