@@ -91,6 +91,8 @@
   // 휴원 = 수강 단위 기간 여러 건(서버 enrollment_pauses — 수강 줄 보류는 없음, 판 68). 휴원 추가 · 삭제 = 원장·실장(서버 답 #4), 겹침 · 거꾸로는 서버 문구 그대로 거절
   enrCanWrite() { let ro = '원장'; try { ro = window.hadaRole ? window.hadaRole.role() : ((localStorage.getItem('hada-v3-role') || '').trim() || '원장'); } catch (e) { ro = '원장'; } return ['원장', '실장', '관리자'].indexOf(ro) >= 0; }
   enrPauseList(r) { const k = this.rowKey(r), P = ((this.enrStore().lx || {}).pause || {})[k] || ((this.state.lx || {}).pause || {})[k] || []; return Array.isArray(P) ? P : []; }   /* 휴원 원본 = 공용 저장 hada-v3-enr lx.pause[수강 열쇠](enrAll · 학생 화면 · 클래스 재원이 같은 것을 읽음) — 옛 화면 판 lx.pause는 읽기만 */
+  pauseListRows() {   /* 휴원목록 보기(서버 판 90 새 보기 '휴원목록' 칸 이름 그대로): 학생 · 학생id · 수강id · 반 · 반id · 휴원시작 · 복귀예정 · 사유 — 휴원 기간 한 건당 한 줄(수강 줄 pz). 체험 = 공용 등록(enrAll)의 pause · 서버 모드는 같은 이름의 보기 값이 대신함 */
+    const SID = this.attStuIds ? this.attStuIds() : {}, out = []; this.enrAll({}).forEach((e) => (e.pz || []).forEach((p) => out.push({ '학생': e.stu, '학생id': SID[e.stu] || '', '수강id': e.id || '', '반': this.clsNm ? this.clsNm(e.cls) : e.cls, '반id': e.cls, '휴원시작': p.from || '', '복귀예정': p.to || '', '사유': p.why || '' }))); return out; }
   enrPauseSave(r, L) { const S = this.enrStore(), X = Object.assign({}, S.lx || {}); X.pause = Object.assign({}, X.pause || {}); if (L.length) X.pause[this.rowKey(r)] = L; else delete X.pause[this.rowKey(r)]; try { localStorage.setItem('hada-v3-enr', JSON.stringify(Object.assign({}, S, { lx: X }))); } catch (e) { } this.setState({ pzRev: (this.state.pzRev || 0) + 1 }); }
   enrPauseAddDecl(r) {
     const T = this.today(), dd = (x) => String(x || '').replace(/\./g, '-');
