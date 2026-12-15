@@ -341,7 +341,7 @@
   attrText(r, a) {
     if (!r) return '';
     const P = this.SPEC(); if (a === P.tn) return r.name == null ? '' : String(r.name);
-    const c = this.COLS().find((x) => x.name === a) || (P.xcols || []).find((x) => x.name === a); if (!c || !c.get) return ''; if (c.type === 'toggle') { const on = !!c.get(r); return c.tgText ? String(c.tgText(r, on) || (on ? '켜짐' : '꺼짐')) : (on ? '켜짐' : '꺼짐'); }   /* 칸 종류 toggle = 보조창 · 정렬 · 거르기도 켜짐/꺼짐 글(대표 261213) */   /* xcols = 표에 안 보이는 칸(캘린더가 읽고 씀, 예: 일정의 날짜 · 시간 → 표는 '일시' 한 칸) */
+    const c = this.COLS().find((x) => x.name === a) || (P.xcols || []).find((x) => x.name === a); if (!c || !c.get) return ''; if (c.type === 'cyc') { const v = c.get(r); return v == null ? '' : String(v); }   /* 칸 종류 cyc = 지금 상태 글(보조창 · 정렬 · 거르기) */ if (c.type === 'toggle') { const on = !!c.get(r); return c.tgText ? String(c.tgText(r, on) || (on ? '켜짐' : '꺼짐')) : (on ? '켜짐' : '꺼짐'); }   /* 칸 종류 toggle = 보조창 · 정렬 · 거르기도 켜짐/꺼짐 글(대표 261213) */   /* xcols = 표에 안 보이는 칸(캘린더가 읽고 씀, 예: 일정의 날짜 · 시간 → 표는 '일시' 한 칸) */
     const v = c.get(r, P.extra ? P.extra(r) : null); return v == null ? '' : String(v);
   }
   /* 숫자 열 표시(대표 261213 '숫자 열 표시는 명세 값으로'): 열 numUnit(예 '원' · '명' · '' = 쉼표만)이 있으면 그릴 때만 쉼표 + 단위. 줄 데이터는 숫자 그대로(정렬 · 합계 · 거르기는 attrText 숫자 기준) — 이미 단위가 붙은 글(예 '320,000원')은 그대로 */
