@@ -9,7 +9,7 @@ var row = function (id, a) { var o = { nid: id, name: a[0], status: a[1] }; for 
 // 기록 날짜 = 그 클래스 수업이 있는 날(시간표 hada-v3-tt 요일) — off에서 거꾸로 가장 가까운 수업 날(수업 없는 날 기록이 생기지 않게, 261213 교차 검수 ⑤)
 var TTL = []; try { TTL = ((JSON.parse(LS.getItem('hada-v3-tt') || 'null') || {}).L) || []; } catch (e) { TTL = []; }
 var onDay = function (cls, off) { var DK = '일월화수목금토', ds = TTL.filter(function (x) { return x.cls === NM('클래스', cls); }).map(function (x) { return x.day; }); if (!ds.length) return off; for (var o = off; o > off - 7; o--) { if (ds.indexOf(DK[day(o).getDay()]) >= 0) return o; } return off; };
-var sl = function (st, stu, cls, off, unit, hw, ev, pub, body) { off = onDay(cls, off); return [NM('클래스', cls) + ' ' + Dd(off).slice(5), st, NM('학생', stu), NM('클래스', cls), D(off), bk(cls), unit, hw, ev, pub, body]; };
+var sl = function (st, stu, cls, off, unit, hw, ev, pub, body) { off = onDay(cls, off); return [NM('클래스', cls) + ' ' + Dd(off).slice(5), st, NM('학생', stu), NM('클래스', cls), D(off), bk(cls), unit, hw, ev, pub, body, X.enrIdOf(stu, cls)]; };
 var slog = [
   sl('이번 주', '홍지민', '중2 수학 A반', 0, '3단원 일차함수', '제출', '잘함', '예', '그래프 그리기를 정확히 해요. 기울기 부호만 한 번 더 확인하면 좋아요.'),
   sl('이번 주', '김서연', '중2 수학 A반', 0, '3단원 일차함수', '제출', '보통', '예', '식을 세우는 데 시간이 걸렸어요. 숙제로 연습 문제를 더 풀어 오기로 했어요.'),
@@ -22,7 +22,7 @@ var slog = [
   sl('지난 기록', '윤서진', '중2 수학 A반', -12, '2단원 연립방정식', '제출', '보통', '아니오', '계산 실수가 잦아 검산 습관을 안내했어요.'),
   sl('지난 기록', '최민호', '중1 영어 B반', -14, 'Day 15', '미제출', '노력 필요', '아니오', '결석 후 첫 수업이라 앞 내용을 다시 설명했어요.')
 ];
-scr('slogstd', { add: slog.map(function (a, i) { return row('demo-sl-' + (i + 1), a); }) });
+scr('slogstd', { add: slog.map(function (a, i) { var o = row('demo-sl-' + (i + 1), a); o.enrId = a[11]; delete o.c11; return o; }) });   /* 줄의 수강id(판 90 진도목록 '수강id') = 표 칸이 아니라 줄 값 enrId */
 
 // 명단 = 등록 저장(클래스 조각 70이 만든 hada-v3-enr)에서 오늘 수강 중인 학생 — 학생별 제출 · 점수 줄이 이 명단으로 만들어짐
 var enrLx = {}; try { enrLx = (JSON.parse(LS.getItem('hada-v3-enr') || '{}') || {}).lx || {}; } catch (e) { enrLx = {}; } var enrBx = enrLx.bx || [], enrPz = enrLx.pause || {};

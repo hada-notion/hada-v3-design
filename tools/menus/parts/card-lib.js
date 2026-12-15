@@ -46,9 +46,9 @@
   enrAll(o) { const O = o || {}, X = this.enrLx(), ED = X.ed || {}, del = X.del || {}, end = X.end || {}, PZ = X.pause || {}, R = [];
     (O.src || []).forEach((s) => (s.enr || []).forEach((e) => R.push({ k0: s.name + ' · ' + e[0], f: { '학생': s.name, '클래스': e[0], '수강 시작일': e[1] || '', '퇴원일': e[2] || '' } })));
     (X.dup || []).forEach((d) => { const i = R.findIndex((r) => r.k0 === d.src); if (i >= 0) R.splice(i + 1, 0, { k0: d.name, f: Object.assign({}, R[i].f) }); });
-    (X.bx || []).forEach((a) => R.push({ k0: a.name, f: Object.assign({}, a.f || {}) }));
+    (X.bx || []).forEach((a) => R.push({ k0: a.name, id: a.id || '', f: Object.assign({}, a.f || {}) }));   /* 수강 id(서버 enrollment id 자리, 체험 demo-enr-N) — 줄 밖 id로 통과(판 90 '수강id') */
     return R.map((r) => { const q = ED[r.k0], f = Object.assign({}, r.f, (q && q.f) || {}); if (end[r.k0]) f['퇴원일'] = f['종료일'] = end[r.k0]; const P = PZ[r.k0];
-      return { k0: r.k0, name: f['학생'] && f['클래스'] ? f['학생'] + ' · ' + f['클래스'] : ((q && q.name) || r.k0), f, stu: f['학생'] || '', cls: f['클래스'] || '', s: f['수강 시작일'] || '', e: f['퇴원일'] || f['종료일'] || '', pz: Array.isArray(P) ? P : [], br: f['관'] || '' }; })
+      return { k0: r.k0, id: r.id || '', name: f['학생'] && f['클래스'] ? f['학생'] + ' · ' + f['클래스'] : ((q && q.name) || r.k0), f, stu: f['학생'] || '', cls: f['클래스'] || '', s: f['수강 시작일'] || '', e: f['퇴원일'] || f['종료일'] || '', pz: Array.isArray(P) ? P : [], br: f['관'] || '' }; })
       .filter((r) => !del[r.k0] && (O.all || (r.stu && r.cls))); }   /* pz = enrState · enrOnNow에 그대로 넘기는 휴원 기간(수강 줄 보류는 없음) */
   scrAdd(id) { try { const o = JSON.parse(localStorage.getItem('hada-v3-screen-' + id) || 'null'); return ((((o || {}).s || {}).lx || {}).add || []).filter((x) => x && !x.draft); } catch (e) { return []; } }   /* 다른 메뉴 화면 저장의 줄(요약 목록 원천) */
   ttRows(f) { try { return ((JSON.parse(localStorage.getItem('hada-v3-tt') || 'null') || {}).L || []).filter((x) => x && f(x)); } catch (e) { return []; } }   /* 공용 시간표 줄 */
