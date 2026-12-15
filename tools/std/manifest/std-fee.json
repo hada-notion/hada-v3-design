@@ -11,6 +11,7 @@
  "domain": "plain",
  "wrap": true,
  "extras": [
+  "srv-rows.js",
   "menus/finance/bill-st.js",
   "bill-lib.js",
   "menus/finance/fee-extra.js"
