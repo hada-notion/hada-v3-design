@@ -58,6 +58,10 @@
   scrAdd(id) { try { const o = JSON.parse(localStorage.getItem('hada-v3-screen-' + id) || 'null'); return ((((o || {}).s || {}).lx || {}).add || []).filter((x) => x && !x.draft); } catch (e) { return []; } }   /* 다른 메뉴 화면 저장의 줄(요약 목록 원천) */
   ttRows(f) { try { return ((JSON.parse(localStorage.getItem('hada-v3-tt') || 'null') || {}).L || []).filter((x) => x && f(x)); } catch (e) { return []; } }   /* 공용 시간표 줄 */
   embZs(Z) { return Z.map((z) => ({ label: z.t, on: z.on ? 'true' : 'false', bg: z.on ? '⟦값:강조-연한바탕⟧' : '⟦값:회색-2|글자⟧', ink: z.on ? '⟦값:강조⟧' : '⟦값:회색-7|글자⟧', wt: z.on ? 700 : 500, pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); z.pick(); } })); }   /* 탭 안 칩 줄 값 하나(보조창 요약 · 개별 페이지 끼움 같이 — 261213 다른 눈 ②) */
+  cardFace(o) {   /* 카드 한 장의 얼굴(이름 · 머리글자 · 표지 색) 한 길 — 싱글 본문 카드(core/04-js)와 보조창 카드(embedVals0)가 같이 씀(대표 261215 '공용 보기 먼저') */
+    const nm = o.name || '';
+    return { nmT: nm || o.ph || '', nInk: nm ? '#1F1E1B' : '#9A978F', ini: nm ? Array.from(nm)[0] : '새', aBg: nm ? o.ink : '#9A978F', bg: o.bg, ink: o.ink };
+  }
   embedVals0(E, c, noDr) {
     if (!E) return { on: false };
     const S = this.state, stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); }, ek = E.id || E.t, K0 = E.kinds || ['list'], NOTB = !(c && c.pg) || (typeof this.narrow === 'function' && this.narrow()), K = NOTB && K0.indexOf('table') >= 0 ? K0.filter((q) => q !== 'table').concat(K0.indexOf('list') >= 0 ? [] : ['list']) : K0, k0 = (S.emK || {})[ek], kind = K.indexOf(k0) >= 0 ? k0 : (NOTB && E.kind === 'table' ? 'list' : (E.kind || K[0]));   /* 좁게 들어오는 곳(보조창 · 좁은 꼴, 대표 261215 '표는 안 들어오도록'): 표 모양은 빼고 표가 필요한 선언은 목록으로 대신 보임 */
@@ -85,7 +89,7 @@
     const fo = !!(S.emFo || {})[ek]; o.fdOn = RF.length > 0; o.fdT = (FD ? FD.t || '끝난' : '') + ' ' + RF.length; o.fdMark = fo ? '▾' : '▸'; o.fdOpen = RF.length > 0 && fo; o.fd = o.fdOpen ? RF.map(line) : []; o.fdTog = (e) => { stop(e); this.setState({ emFo: Object.assign({}, this.state.emFo || {}, { [ek]: !fo }) }); };
     /* ③ 맨 위 요약 한 줄(대표 평가셋 261214): 명세 sum = 글 | (접히지 않은 줄들) → 글(예: '다음 수업 12.15 10:00 · 중2 수학'). 빈 글이면 안 보임 */
     const sm = o.lsOn && E.sum ? String(typeof E.sum === 'function' ? E.sum(RM) : E.sum || '') : ''; o.smOn = !!sm; o.sm = sm;
-    o.cdOn = !!n && kind === 'card' && !E.edit && !E.grid; o.cd = o.cdOn ? R.map((x) => { const z = E.line(x), c = (E.card ? E.card(x) : null) || {}; return { t: this.propTitleShort ? this.propTitleShort(z.t, x) : z.t, s: z.s || '', img: c.img || '', imgOn: !!c.img, imgOff: !c.img, bg: c.bg || '⟦값:옵션-파랑-바탕⟧', ink: c.ink || '⟦값:옵션-파랑-글자⟧', pick: open(x) }; }) : [];   /* 카드 = 표지 그림(명세 card(x) = { img, bg, ink } · 그림이 없으면 색 표지에 제목) + 제목 + 보조 글, 누르면 상세(대표 261211 학교 › 교과서) */
+    o.cdOn = !!n && kind === 'card' && !E.edit && !E.grid; o.cd = o.cdOn ? R.map((x) => { const z = E.line(x), c = (E.card ? E.card(x) : null) || {}; return Object.assign({ t: this.propTitleShort ? this.propTitleShort(z.t, x) : z.t, s: z.s || '', img: c.img || '', imgOn: !!c.img, imgOff: !c.img, pick: open(x) }, this.cardFace({ name: z.t, bg: c.bg || '⟦값:옵션-파랑-바탕⟧', ink: c.ink || '⟦값:옵션-파랑-글자⟧' })); }) : [];   /* 카드 = 표지 그림(명세 card(x) = { img, bg, ink } · 그림이 없으면 색 표지에 제목) + 제목 + 보조 글, 누르면 상세(대표 261211 학교 › 교과서) */
     o.tbOn = !!n && kind === 'table' && !E.edit && !E.grid; o.tbH = []; o.tbR = []; o.tbCols = '1fr';
     if (o.tbOn) { const C = (E.cols || []).slice(); while (C.length > (E.maxCols || 3)) { let j = -1, hi = -1; C.forEach((col, i) => { if (i && (col.hide || 0) >= hi) { hi = col.hide || 0; j = i; } }); C.splice(j, 1); }
       o.tbCols = C.map((col, j) => (j === 0 ? 'minmax(0,1fr)' : (col.w || 'minmax(0,1fr)'))).join(' '); o.tbH = C.map((col) => ({ h: col.h })); o.tbR = R.map((x) => ({ c: C.map((col, j) => ({ v: col.v(x) || '—', fw: j === 0 ? 600 : 400 })), pick: open(x) })); }
