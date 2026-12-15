@@ -253,7 +253,7 @@
     const T = this.today(), CL = (this._srvCl || []).filter((x) => x.t !== r.c0), id = String(this.rowKey(r)).slice(4);
     return (v) => { const cid = v.cls === undefined ? ((CL[0] || {}).v || '') : v.cls, day = v.day === undefined ? T : v.day, cn = (CL.find((x) => x.v === cid) || {}).t || '';
       return { title: '반 이동 · ' + r.name, okT: '반 이동', okOff: !cid ? '옮길 클래스를 골라 주세요' : !day ? '이동일을 정해 주세요' : '', fields: [{ id: 'cls', label: '옮길 클래스', kind: 'sel', v: cid, opts: CL.map((x) => ({ v: x.v, t: x.t })) }, { id: 'day', label: '이동일', kind: 'date', v: day }],
-        lnT: '이 일이 일으키는 것', lines: [{ t: r.c0 + ' 수강을 닫고 ' + cn + ' 수강을 ' + (day || '').replace(/-/g, '.') + '부터 이어 만듭니다' }, { t: '거절되면 서버가 준 문구를 그대로 알려 드립니다', dot: '⟦값:파랑-4|글자⟧' }], resultT: '반 이동을 보냈습니다',
+        lnT: '이 일이 일으키는 것', lines: [{ t: r.c0 + ' 수강을 닫고 ' + cn + ' 수강을 ' + (day || '').replace(/-/g, '.') + '부터 이어 만듭니다' }, { t: '거절되면 서버가 준 문구를 그대로 알려 드립니다', dot: '⟦값:파랑-4|글자⟧' }], warn: '수강 시간 · 휴원 기록은 새 수강으로 옮겨지지 않습니다 — 새 클래스에서 수강 시간을 다시 고르세요(대표 261214 02·D: 옮기지 않고 경고)', resultT: '반 이동을 보냈습니다',
         ok: () => { this.srvSeq([() => this.enrSrvMove({ eid: id, cid, day })], r.name + ' · ' + r.c0 + ' → ' + cn + ' 반 이동을 저장했습니다'); return { ok: 1, fail: [] }; } }; };
   }
   // 단추 목록(누가 보이는지): 수강 시작 · 수강 종료 · 반 이동 · + 추가(수강등록) = 원장 · 실장(관리자) — 강사 · 조교는 읽기만
