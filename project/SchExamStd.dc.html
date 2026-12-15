@@ -7463,7 +7463,7 @@ class Component extends DCLogic {
         const R = S.filter((x) => x.grade === g), av = R.map((x) => avg(sub.map((b) => this.slScore(x.k, y, q.sk, b)))), inN = R.filter((x) => sub.some((b) => { const v = this.slScore(x.k, y, q.sk, b); return v !== '' && v != null; })).length;   /* 입력 n명 = 점수가 하나라도 있는 학생(서버 판 95 '학교시험메모' 입력수와 같은 정의 — 점수 칸이 있는 줄) */
         out.push({ k0: 'ex:' + s.id + ':' + y + ':' + q.sk + ':' + g, name: y + '학년도 ' + q.rd, status: kind,
           x: { exSid: s.id, exSn: s.name, exY: y, exSk: q.sk, exG: g, exP: q.past, exK: kind },
-          f: { '회차': q.rd, '학교': s.name, '학년': g, '시험일': q.on, '진행': !q.past ? '예정' : (R.length && inN >= R.length ? '입력 완료' : '입력 대기'), '학년도': y + '학년도', '응시': R.length, '입력': inN, '평균': q.past ? avg(av) : '' } });   /* 상태(탭설계-13): 예정 · 입력 대기 · 입력 완료 = 입력수 = 대상수(체험은 응시 수) */
+          f: { '회차': q.rd, '학교': s.name, '학년': g, '시험일': q.on, '진행': (new Date(String(q.on) + 'T00:00:00') > new Date(new Date().setHours(0, 0, 0, 0))) ? '예정' : (R.length && inN >= R.length ? '입력 완료' : '입력 대기'), '학년도': y + '학년도', '응시': R.length, '입력': inN, '평균': q.past ? avg(av) : '' } });   /* 상태(탭설계-13, 검수 261215): 시험일(시작) 전 = 예정 · 시작했고 입력이 덜 찼으면 입력 대기 · 모두 찼으면 입력 완료(입력수 = 대상수, 체험은 응시 수). 기간 시험은 끝나기 전이라도 시작했으면 예정이 아님 */
       });
     }))));
     return out.sort((a, b) => String(b.f['학년도']).localeCompare(String(a.f['학년도'])) || String(a.f['시험일']).localeCompare(String(b.f['시험일'])) || a.f['학교'].localeCompare(b.f['학교']) || this.exGr(a.f['학년']) - this.exGr(b.f['학년']));
