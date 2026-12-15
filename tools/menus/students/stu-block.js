@@ -251,9 +251,9 @@
   stuSamePick(x) { const r = x && (x.ref || this.stuData().find((q) => q.sid != null && String(q.sid) === String(x.sid))); if (!r) { this.flash('이 관에 연결되지 않은 학생입니다 — 실장 이상이 관을 먼저 이어야 합니다'); return; }
     const k = this.stuStKind(r.status), back = (r.cl && r.cl.on) || r.status === '등록 보류' || k === '퇴원';
     if (back) { this.stuReInquire(r); return; }
-    const k2 = this.stuStKind(r.status), M = k2 === '퇴원' ? '퇴원생' : (k2 === '재원' || k2 === '휴원' || k2 === '‹관› 재원') ? '재원생' : '';
-    if (M) { this.stuSameGo(r, M); return; }   /* 다른 메뉴 학생(재원 · 휴원 · 퇴원)은 그 학생이 속한 메뉴 주소로 — 이 화면 지금 탭 거르기에 안 맞아 바로 숨겨지던 것(검수 261215) */
+    const M = this.stuMenuOf(r); if (M) { this.stuSameGo(r, M); return; }   /* 다른 메뉴 학생(재원 · 휴원 · 퇴원)은 그 학생이 속한 메뉴 주소로 — 이 화면 지금 탭 거르기에 안 맞아 바로 숨겨지던 것(검수 261215) */
     const kk = this.rowKey(r), i = this.stuData().findIndex((q) => this.rowKey(q) === kk); if (i >= 0) this.nwOpenDup(i); }
+  stuMenuOf(r) { const k = this.stuStKind(r && r.status); return k === '퇴원' ? '퇴원생' : (k === '재원' || k === '휴원' || k === '‹관› 재원') ? '재원생' : ''; }   /* 학생이 속한 학생 메뉴(신규문의 메뉴에서 못 여는 상태만) */
   stuSameGo(r, menu) { const S = this.state, LX = JSON.parse(JSON.stringify(S.lx || {})); LX.add = (LX.add || []).filter((a) => a.nid !== S.nwId);
     if (typeof clearTimeout !== 'undefined') { clearTimeout(this._sv1); clearTimeout(this._sv2); }
     this.setState({ lx: LX, nwId: null, nwu: null });   /* 새 줄은 버림 — 같은 학생이라 새로 만들지 않음 */
@@ -864,6 +864,7 @@
   }
   nwOpenDup(i) {
     const S = this.state, before = JSON.parse(JSON.stringify(S.lx || {})), D0 = this.stuData(), r = D0[i]; if (!r) return;
+    const M0 = this.stuMenuOf(r); if (M0) { this.stuSameGo(r, M0); return; }   /* 재원 · 휴원 · 퇴원 학생은 이 메뉴 지금 탭 거르기에 안 맞아 열자마자 숨겨짐(검수 261215) — 그 학생이 속한 메뉴 주소로 이동해 엶 */
     const LX = JSON.parse(JSON.stringify(S.lx || {})); LX.add = (LX.add || []).filter((x) => x.nid !== S.nwId);
     if (typeof clearTimeout !== 'undefined') { clearTimeout(this._sv1); clearTimeout(this._sv2); }
     this.setState({ lx: LX, nwId: null, nwu: null });
