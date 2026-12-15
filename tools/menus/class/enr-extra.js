@@ -62,7 +62,7 @@
           lnT: '이 일이 일으키는 것', lines: [{ t: (day || '').replace(/-/g, '.') + (day > T ? '부터 수강(그 전까지 예정)' : '부터 수강 중') }, { t: '출결 명단에 ' + (day > T ? '그 날부터 ' : '') + '들어갑니다' }, { t: '학생 상태: ' + (day > T ? '신규문의 → 수강 시작일에 재원생' : '신규문의 → 재원생') }],
           ok: (w) => this.enrPatch(r, { c1: w.day === undefined ? day : w.day }, r.name + ' · 수강등록했습니다') }; } });
     if (r.status === '수강 중' || r.status === '예정' || r.status === this.ENR().pause) L.push({ id: 'end', t: this.ENR().end, tone: 'plain', msg: '수강 종료일 오늘',
-      confirm: { title: this.ENR().end, whoT: '종료할 수강', who: [r.name + ' · ' + r.c0], lnT: '이 일이 일으키는 것', lines: [{ t: '오늘(' + T.replace(/-/g, '.') + ')이 마지막 수업 날' }, { t: '내일부터 출결 명단에서 빠집니다' }, { t: '다른 수강 중 등록이 없으면 퇴원 후보로 안내' }], warn: '이미 쌓인 출결·수강료 기록은 그대로 남습니다', okT: this.ENR().end, ok: () => this.enrPatch(r, { c2: T }, r.name + ' · 수강 종료일을 오늘로 정했습니다') } });
+      confirm: this.winEnd({ nm: r.name, cls: r.c0, today: T, can: this.enrCanWrite(), save: (z) => this.enrPatch(r, Object.assign({ c2: z.day }, z.why ? { c4: z.why } : {}), r.name + ' · 수강 종료일을 ' + z.day.replace(/-/g, '.') + '로 정했습니다') }) });
     return L; }
   // ── 수강학생 개별 페이지(대표 261212 "등록은 반드시 개별 페이지"): 탭 = 내용 구분. 공용 plain-block이 aside.page = plPage()를 읽음(page 선언 — 개별 페이지 틀 4장). 보조창은 '정보' 한 탭 그대로(축약판).
   //   지금 있는 자료로 채우는 탭: 정보 · 수업 시간 · 휴원 · 이력. 출석 · 진도/학습 · 수강료 탭은 그 자료의 원본(출결 · 진도 · 수강료 화면)이 이 화면에 없어 서버 연결 뒤에 더함(기획 플로우 4-5). 탭 안 줄을 누르면 그 줄의 자세히(detail)가 열림.
@@ -94,16 +94,8 @@
   pauseListRows() {   /* 휴원목록 보기(서버 판 90 새 보기 '휴원목록' 칸 이름 그대로): 학생 · 학생id · 수강id · 반 · 반id · 휴원시작 · 복귀예정 · 사유 — 휴원 기간 한 건당 한 줄(수강 줄 pz). 체험 = 공용 등록(enrAll)의 pause · 서버 모드는 같은 이름의 보기 값이 대신함 */
     const SID = this.attStuIds ? this.attStuIds() : {}, out = []; this.enrAll({}).forEach((e) => (e.pz || []).forEach((p) => out.push({ '학생': e.stu, '학생id': SID[e.stu] || '', '수강id': e.id || '', '반': this.clsNm ? this.clsNm(e.cls) : e.cls, '반id': e.cls, '휴원시작': p.from || '', '복귀예정': p.to || '', '사유': p.why || '' }))); return out; }
   enrPauseSave(r, L) { const S = this.enrStore(), X = Object.assign({}, S.lx || {}); X.pause = Object.assign({}, X.pause || {}); if (L.length) X.pause[this.rowKey(r)] = L; else delete X.pause[this.rowKey(r)]; try { localStorage.setItem('hada-v3-enr', JSON.stringify(Object.assign({}, S, { lx: X }))); } catch (e) { } this.setState({ pzRev: (this.state.pzRev || 0) + 1 }); }
-  enrPauseAddDecl(r) {
-    const T = this.today(), dd = (x) => String(x || '').replace(/\./g, '-');
-    return (v) => {
-      const from = v.from === undefined ? T : v.from, to = v.to === undefined ? '' : v.to, why = v.why === undefined ? '' : v.why, L = this.enrPauseList(r),
-        rev = from && to && to < from, ov = from && L.find((p) => dd(p.from) <= (to || '9999-12-31') && (!p.to || dd(p.to) > from));
-      return { title: '휴원 시작 · ' + r.name, okT: '휴원 시작', okOff: !from ? '시작일을 정해 주세요' : rev ? '휴원 기간이 거꾸로입니다' : ov ? '같은 수강의 휴원 기간이 겹칩니다' : '',
-        fields: [{ id: 'from', label: '휴원 시작', kind: 'date', pair: 'pair-start → 복귀 예정', src: 'input', v: from }, { id: 'to', label: '복귀 예정(비우면 미정)', kind: 'date', pair: 'pair-end', src: 'input', v: to }, { id: 'why', label: '이유(선택)', kind: 'text', v: why }],
-        lnT: '이 일이 일으키는 것', lines: [{ t: r.c0 + ' 수강은 그대로 두고 ' + this.enrDot(from) + '부터 쉽니다', dot: '⟦값:파랑-4|글자⟧' }, { t: to ? this.enrDot(to) + ' 복귀 — 그날부터 다시 수강' : '복귀일 미정 — 돌아오면 복귀일을 넣습니다', dot: '⟦값:파랑-4|글자⟧' }, { t: '휴원 중에는 이 수업 출결 명단에서 빠집니다', dot: this.OPTPAL0()[4][5] }], resultT: '휴원을 시작했습니다',
-        ok: () => { this.enrPauseSave(r, L.concat([{ k: 'p' + Date.now().toString(36), from, to, why }])); return { ok: 1, fail: [] }; } };
-    };
+  enrPauseAddDecl(r) {   /* 창 틀 = 공용 shared-win-lib winPause(학생 메뉴도 같은 창) — 여기는 읽기 값 + 저장만 */
+    return this.winPause({ nm: r.name, cls: r.c0, today: this.today(), can: this.enrCanWrite(), list: this.enrPauseList(r), save: (z) => { this.enrPauseSave(r, this.enrPauseList(r).concat([{ k: 'p' + Date.now().toString(36), from: z.from, to: z.to, why: z.why }])); return { ok: 1, fail: [] }; } });
   }
   enrPauseDelDecl(r, p) {
     return (v) => ({ title: '휴원 삭제 · ' + r.name, okT: '삭제', okOff: '', fields: [{ id: 'why', label: '이유(선택)', kind: 'text', v: v.why === undefined ? '' : v.why }],
@@ -254,7 +246,7 @@
   enrSrvMoveDecl(r) {
     const T = this.today(), CL = (this._srvCl || []).filter((x) => x.t !== r.c0), id = String(this.rowKey(r)).slice(4);
     return (v) => { const cid = v.cls === undefined ? ((CL[0] || {}).v || '') : v.cls, day = v.day === undefined ? T : v.day, cp = v.copy === undefined ? '' : v.copy, cn = (CL.find((x) => x.v === cid) || {}).t || '';
-      return { title: '반 이동 · ' + r.name, okT: '반 이동', okOff: !cid ? '옮길 클래스를 골라 주세요' : !day ? '이동일을 정해 주세요' : '', fields: [{ id: 'cls', label: '옮길 클래스', kind: 'sel', v: cid, opts: CL.map((x) => ({ v: x.v, t: x.t })) }, { id: 'day', label: '이동일', kind: 'date', v: day }, { id: 'copy', label: '수강 시간도 같은 요일 시간표로 이어 주기', kind: 'check', v: cp }],
+      return { title: '반 이동 · ' + r.name, okT: '반 이동', okOff: !cid ? '옮길 클래스를 골라 주세요' : !day ? '이동일을 정해 주세요' : '', fields: [{ id: 'cls', label: '옮길 클래스', kind: 'pick', ph: '클래스 고르기', phSearch: '클래스 · 과목 · 강사로 찾기', v: cid, recent: 'hada-v3-recent-cls', opts: [{ v: '__cur', t: r.c0, dim: true, right: '지금 반', tip: r.name + '은(는) 지금 이 반을 수강 중입니다 — 다른 반을 고르세요' }].concat(CL.map((x) => ({ v: x.v, t: x.t }))) }, { id: 'day', label: '이동일', kind: 'date', v: day }, { id: 'copy', label: '수강 시간도 같은 요일 시간표로 이어 주기', kind: 'check', v: cp }],
         lnT: '이 일이 일으키는 것', lines: [{ t: r.c0 + ' 수강을 닫고 ' + cn + ' 수강을 ' + (day || '').replace(/-/g, '.') + '부터 이어 만듭니다' }, { t: '거절되면 서버가 준 문구를 그대로 알려 드립니다', dot: '⟦값:파랑-4|글자⟧' }], warn: '수강 시간 · 휴원 기록은 새 수강으로 옮겨지지 않습니다 — 수강 시간은 아래 선택 칸을 켜면 같은 요일 시간표로 이어 주고, 휴원은 옮기지 않습니다(대표 261214 02·D)', resultT: '반 이동을 보냈습니다',
         ok: () => { this.srvSeq([() => this.enrSrvMove({ eid: id, cid, day, copy: cp === '1' })], r.name + ' · ' + r.c0 + ' → ' + cn + ' 반 이동을 저장했습니다', (res) => { const sl = res && (res.slots || (res.data && res.data.slots)), sk = (sl && sl.skipped) || []; if (sk.length) this.notice('수강 시간 ' + sk.length + '줄은 이어지지 않았습니다 · ' + sk.map((q) => q.weekday + ' ' + q.start + '(' + q.why + ')').join(', ')); }); return { ok: 1, fail: [] }; } }; };
   }
