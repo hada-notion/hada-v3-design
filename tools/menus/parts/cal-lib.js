@@ -379,7 +379,7 @@
     else if (VW.cv === 3) { const Y = [12, 6, 3], x = Y[Math.max(0, Math.min(2, Y.indexOf(VW.cy) + dir))]; if (x !== VW.cy) this.calSetV({ cy: x }); } }
   calSet(NV, v, setV) {   /* 보기 설정 창의 캘린더 칸: 모양별 설정(주간 = 보이는 요일 · 시간 단위, 월간 = 보이는 요일 · 보이는 주, 연간 = 보이는 달) · 주 시작 */
     const sg = (opts, cur, k) => opts.map(([l, x]) => ({ label: l, bg: x === cur ? '⟦값:강조-연한바탕⟧' : '⟦값:회색-1|글자⟧', ink: x === cur ? v.accent : '⟦값:회색-8|글자⟧', wt: x === cur ? ⟦값:굵기-700⟧ : ⟦값:굵기-500⟧, bd: x === cur ? 'none' : 'inset 0 0 0 1px ⟦값:회색-2|글자⟧', pick: () => setV({ [k]: x }) }));
-    v.vIsCal = NV.mode === 3; v.vCv = sg([['목록', 0], ['주간', 1], ['월간', 2], ['연간', 3], ['근무표', 4]].filter(([l, i]) => this.calViewOk(this.calCfg() || {}).includes(i)), NV.cv, 'cv');
+    v.vIsCal = NV.mode === 3;   /* 캘린더 모양(목록 · 주간 · 월간 · 연간 · 근무표)은 팝오버 묶음 아래 세부 칩 한 곳에서만 고름(대표 261215) — 이 칸 지움. 캘린더 머리 단추는 같은 값(vw.cv)을 바꾸는 빠른 단추 */
     { const cc = this.calCfg(), ds = (cc && cc.dates) || []; v.vCdcOn = !this.SPEC().cal && ds.length > 1; v.vCdc = sg(ds.map((n) => [n, n]), (cc && cc['날짜']) || '', 'cdc'); }
     v.vCalW = NV.cv === 1; v.vCalM = NV.cv === 2; v.vCalY = NV.cv === 3;   /* 주 시작은 학원 설정에서만(화면별 덮어쓰기 없앰, 대표 261213) — 보기 설정 '주 시작' 칸 지움 */
     v.vCresOn = NV.cv === 1 && NV.cd === 1; v.vCres = sg([['나누지 않음', ''], ['강사별', '강사'], ['강의실별', '강의실']], NV.cres, 'cres');
