@@ -1,5 +1,6 @@
 // 일반 표 화면이 명세 값을 그대로 넘기는 길 시험(메뉴 4차): node tools/parts/plain-pass-check.cjs
 //   강의실(room) 화면을 임시 매니페스트 없이, 명세에 noBulk · baseOnly · aside · perm · overview · colX(칸 chip · act)를 메모리에서만 끼워 조립 → 화면 SPEC()에 값 그대로 오는지 · 함수 꼴 · findAdd · store는 조립이 멈추는지
+require("./values/inject-hook.cjs");   /* 값 이름표 ⟦값:…⟧ 풀기 — 혼자 돌려도 SyntaxError 없이(rebuild 안에서는 NODE_OPTIONS로 이미 걸려 있어 같은 모듈이라 한 번만) */
 const fs = require("fs"), path = require("path"), os = require("os"), cp = require("child_process");
 const ROOT = path.join(__dirname, "../.."), OUTD = fs.mkdtempSync(path.join(os.tmpdir(), "pp-"));
 let bad = 0; const ok = (c, t) => { if (!c) { bad++; console.log("✗ " + t); } else console.log("✓ " + t); };
@@ -29,6 +30,9 @@ try {
     const E = t2.c.embedDecl({ src: "own:목록", line: { t: "{name}" }, add: { label: "항목 추가", go: "zzGo" } }, { nid: "z1", 목록: [{ name: "나" }, { name: "다" }] }); let hit = null; t2.c.zzGo = (r) => { hit = r.nid; };
     ok(E.add && E.add.t === "항목 추가" && E.perm.add === true && E.perm.edit === false && E.rows().length === 2 && E.rows()[0].name === "나", "끼워 보기 own:<칸> = 줄 자기 목록 · add 단추 선언"); E.add.go(); ok(hit === "z1", "add.go 이름의 엔진 메서드를 (이 줄)로 부름");
     { let tg = null; t2.c.TL = () => [["다른", 0], ["법정 서류", 1]]; t2.c.tabGo = (j) => { tg = j; }; t2.c.dashGo({ go: "법정 서류" })({ stopPropagation() {} }); ok(tg === 1, "대시 카드 go:'탭 이름'(문자열) = 같은 메뉴 탭 이동(String.at이 goF 길로 새지 않음)"); }
+    { const W = global.window, HS = {}, W0 = [W.addEventListener, W.removeEventListener]; W.addEventListener = (n, f) => { HS[n] = f; }; W.removeEventListener = () => {}; global.document.body = global.document.body || { style: {} }; let got = null, put = null; const TR = { put: (k) => { put = k; }, open: (k) => { got = k; } };
+      t2.c.calTrayDown({ button: 0, clientX: 5, clientY: 5, preventDefault() {} }, { key: "k1", t: "x" }, TR); HS.pointerup && HS.pointerup(); ok(got === "k1" && put === null, "트레이 칩 움직임 없이 뗌 = tray.open(key) 호출 · 끌기(put)는 안 부름"); got = null;
+      t2.c.calTrayDown({ button: 0, clientX: 5, clientY: 5, preventDefault() {} }, { key: "k2", t: "x" }, { put() {} }); HS.pointerup && HS.pointerup(); ok(got === null, "open이 없으면 지금 동작 그대로(뗌 = 아무 일 없음)"); W.addEventListener = W0[0]; W.removeEventListener = W0[1]; }
     { const CL = fs.readFileSync(path.join(ROOT, "tools/menus/parts/cal-lib.js"), "utf8"), TP = (f) => fs.readFileSync(path.join(ROOT, "tools/parts/tpl", f), "utf8");
       ok(!/\b(?:td|today\(d\)|o === 0) \? '(?:#E8EDF8|var\(--강조-연한바탕[^']*)'/i.test(CL), "캘린더 오늘 칸 · 머리 · 목록에 배경색 없음(오늘 = 날짜 숫자만 · 대표 261215)");
       ok(["cal-month.html", "cal-week.html"].every((f) => /border-radius:999px[^"]*background:\{\{(?:c|col)\.dbg\}\}/.test(TP(f))) && /dbg: td \? accent/.test(CL), "캘린더 오늘 날짜 숫자 = 강조색 채운 원(모서리-둥근 + dbg)"); }
