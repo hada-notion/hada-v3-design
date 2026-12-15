@@ -16,15 +16,16 @@
     if (typeof this.openConfirm === 'function') this.openConfirm(d, d && d.title ? undefined : o.title);
   }
   // 상담 잡기(W-상담잡기 · 창폭-넓은) — 구분 · 방식 · 일시 · 담당 · 메모. o = { nm(학생 이름), kd(구분 처음 값: '전화 상담'|'방문 상담'|'오리엔테이션' · 기본 '전화 상담'), kds?(구분 후보 · 기본 위 셋), hows?(방식 후보 글 배열 · 기본 ['전화','방문','온라인','문자']), how0?(방식 처음 값),
-  //   staff?(담당 후보 글 배열 — 없으면 글 칸), by0?(담당 처음 값), can(참거짓: 원장 · 실장만), at0('YYYY-MM-DDTHH:MM' 처음 일시), pend?:{ step, at, st:'예정', md } (이미 잡힌 예정 상담),
+  //   staff?(담당 후보 글 배열 — 없으면 글 칸), slot?(시간 격자 선언 { who, busy, work, from, to, snap, len } — 있으면 일시 · 담당을 시간 격자 한 칸으로), by0?(담당 처음 값), can(참거짓: 원장 · 실장만), at0('YYYY-MM-DDTHH:MM' 처음 일시), pend?:{ step, at, st:'예정', md } (이미 잡힌 예정 상담),
   //   ok(at 글, { kd, how, at, by, md }) => void|{ ok, fail } 저장 — 첫 값은 옛 부르는 쪽 그대로, 둘째가 새 칸 전부 }
   winConsult(o) {
     const KD = o.kds || ['전화 상담', '방문 상담', '오리엔테이션'], HW = o.hows || ['전화', '방문', '온라인', '문자'];
+    const SL = o.slot && ((typeof o.slot.who === 'function' ? o.slot.who() : o.slot.who) || []).length ? o.slot : null;   /* slot = 시간 격자(C-P58) 선언(field-lib fieldSlot) — 있으면 일시 · 담당을 한 칸의 시간 격자로 고름 */
     return (v) => { const at = v.at === undefined ? o.at0 || '' : v.at, kd = v.kd === undefined ? (o.kd || KD[0]) : v.kd, how = v.how === undefined ? (o.how0 || (kd === '방문 상담' ? '방문' : kd === '전화 상담' ? '전화' : '')) : v.how,
         by = v.by === undefined ? o.by0 || '' : v.by, md = v.md === undefined ? '' : v.md, pend = o.pend || null, open = !!(pend && !String(pend.md || '').trim() && pend.st === '예정');
       return { title: '상담 잡기 · ' + o.nm, w: ⟦값:창폭-넓은⟧, okT: '잡기', okOff: o.can === false ? '상담은 원장 · 실장만 잡습니다' : !kd ? '구분을 골라 주세요' : !at ? '일시를 정해 주세요' : '',
-        fields: [{ id: 'kd', label: '구분', kind: 'sel', v: kd, opts: KD.map((x) => ({ v: x, t: x })) }, { id: 'how', label: '방식', kind: 'sel', v: how, opts: [{ v: '', t: '정하지 않음' }].concat(HW.map((x) => ({ v: x, t: x }))) }, { id: 'at', label: '일시', kind: 'datetime', v: at },
-          o.staff ? { id: 'by', label: '담당', kind: 'sel', v: by, opts: [{ v: '', t: '정하지 않음' }].concat(o.staff.map((x) => ({ v: x, t: x }))) } : { id: 'by', label: '담당', kind: 'text', v: by, ph: '담당자 이름' }, { id: 'md', label: '메모(선택)', kind: 'long', v: md }], lnT: '이 일이 일으키는 것',
+        fields: [{ id: 'kd', label: '구분', kind: 'sel', v: kd, opts: KD.map((x) => ({ v: x, t: x })) }, { id: 'how', label: '방식', kind: 'sel', v: how, opts: [{ v: '', t: '정하지 않음' }].concat(HW.map((x) => ({ v: x, t: x }))) }, SL ? { id: 'at', label: '일시 · 담당', kind: 'slot', v: at, slot: Object.assign({ whoId: 'by', day0: String(at).slice(0, 10) || undefined }, SL) } : { id: 'at', label: '일시', kind: 'datetime', v: at },
+          SL ? null : o.staff ? { id: 'by', label: '담당', kind: 'sel', v: by, opts: [{ v: '', t: '정하지 않음' }].concat(o.staff.map((x) => ({ v: x, t: x }))) } : { id: 'by', label: '담당', kind: 'text', v: by, ph: '담당자 이름' }, { id: 'md', label: '메모(선택)', kind: 'long', v: md }].filter(Boolean), lnT: '이 일이 일으키는 것',
         lines: [this.winLine(o.nm + ' 학생에 ' + kd + ' 예정 한 건이 생깁니다', 'make', String(at).replace('T', ' ').replace(/-/g, '.') + (how ? ' · ' + how : '') + (by ? ' · ' + by : '')), this.winLine('학생 상태는 그대로(상담 단계만 ' + kd + '으로)', 'ref')].concat(open ? [this.winLine('이미 잡힌 ' + (pend.step === '수강 예정' ? '오리엔테이션' : pend.step) + ' 예정(' + this.winMD(pend.at) + ')이 있습니다 — 기록 전', 'warn')] : []),
         warn: open ? '이미 잡힌 상담이 있습니다 — 그래도 새로 잡을 수 있습니다' : '', resultT: o.nm + ' · ' + kd + ' 잡았습니다',
         ok: () => { const z = o.ok ? o.ok(at, { kd, how, at, by, md }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
