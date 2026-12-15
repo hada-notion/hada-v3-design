@@ -10,6 +10,7 @@
  },
  "domain": "plain",
  "extras": [
+  "srv-rows.js",
   "bill-lib.js",
   "menus/finance/bill-extra.js"
  ]
