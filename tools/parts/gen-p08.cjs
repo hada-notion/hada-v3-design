@@ -40,7 +40,7 @@ const sceneVals = (VW, secs, extra) => {
   const mode = VW.mode, cardBook = VW.ar > 0;
   return Object.assign({
     cardsOn: true, cardsPb: 24, ctOn: false, ctPills: [], ctKeys: "", ctBulkOn: false, cardSecs: secs, cardMin: [150, 190, 250][VW.cs] || 190,
-    cardBook, cardBand: !cardBook, cardLst: mode === 2 ? "1" : "0", lstBw: 420, lstPw: 96,
+    cardInfo: false, cardCover: true, cardBook, cardBand: !cardBook, cardLst: mode === 2 ? "1" : "0", lstBw: 420, lstPw: 96,
     cardSqS: VW.ar || mode === 2 ? "0" : (VW.gr || VW.bn ? "2" : "1"), cardBn: !VW.ar && mode !== 2 && VW.bn ? "1" : "0", cardCvH: "auto", cardCvAr: ["auto", "16 / 9", "3 / 4"][VW.ar] || "auto", cardFit: VW.fit === 1 ? "contain" : "cover",
     noun: "교재", addLabel: "+ 교재 추가", addTile: "새 교재",
   }, extra || {});
