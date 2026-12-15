@@ -80,6 +80,8 @@
       lessons: (c) => live(c.rows()).map((r) => ({ id: c.rowKey(r), status: r.status, statusC: statusC(c, r.status), cls: field(c, r, '클래스'), date: field(c, r, '날짜').replace(/\./g, '-').slice(0, 10), time: field(c, r, '시간'), tch: field(c, r, '강사'), cnt: field(c, r, '출석 수'), note: field(c, r, '기록') })),
       /* 보강 [{ id, absKey(결석 출결 줄 열쇠), status, statusC, student, orig, date, time, reason }] */
       makeups: (c) => live(c.rows()).map((r) => ({ id: c.rowKey(r), absKey: r.k0, status: r.status, statusC: statusC(c, r.status), student: (c.propShort ? c.propShort('학생', field(c, r, '학생') || r.name || '', r) : field(c, r, '학생') || r.name || ''), orig: field(c, r, '원래 수업'), date: field(c, r, '보강 날짜'), time: field(c, r, '시간'), reason: field(c, r, '사유') })),
+      /* 보강 잡기 권한(원장 · 실장 · 관리자) — 보강 화면 mkCanAssign 그대로, 못 부르면 막음 */
+      canMakeup: (c) => !!(c && typeof c.mkCanAssign === 'function' && c.mkCanAssign()),
       /* 보강 저장 한 칸 — rec = { s:'plan', date, s0, e0, who, room, n, g, note, when, what } | { s:'skip', why } | null(지움). mc = 보강 표 엔진(다시 그리기) */
       mkWrite: (k, rec, mc) => { let st = {}; try { st = JSON.parse(localStorage.getItem(MKS) || '{}') || {}; } catch (e) { st = {}; } const S = st.s || {}, mk = Object.assign({}, S.mk || {}); if (rec) mk[k] = rec; else delete mk[k];
         try { localStorage.setItem(MKS, JSON.stringify(Object.assign({ v: 2 }, st, { s: Object.assign({}, S, { mk }) }))); } catch (e) {} if (mc) mc.setState({ ttRev: (mc.state.ttRev || 0) + 1 }); },
@@ -281,7 +283,7 @@
   const RSN = ['병원', '학교 행사', '개인 사정', '연락 없음'];   // 사유 고르기 목록 — 고른 글은 출결 표 메모 칸에 저장
   const SKIP_WHY = ['개인 사정', '진도 따라옴', '환불·이월'];   // 보강 안 함 사유
   const setRs = (c, w, t) => E.attMemo(c, w.row, t);
-  function canMk() { try { const c = C('makeupstd'); return c && typeof c.mkCanAssign === 'function' ? !!c.mkCanAssign() : /원장|실장|관리자/.test(localStorage.getItem('hada-v3-role') || '원장'); } catch (e) { return true; } }   /* 보강 잡기 · 안 함 = 원장 · 실장 · 관리자만 — 데스크톱 mkup-assign mkCanAssign을 그대로 부름 */
+  function canMk() { return E.canMakeup(C('makeupstd')); }   /* 보강 잡기 · 안 함 = 원장 · 실장 · 관리자만 — 데스크톱 mkup-assign mkCanAssign을 E 어댑터로 부름 */
   const NOMK = '보강을 잡는 일은 원장·실장만 합니다';
   const setMk = (k, rec) => (canMk() ? E.mkWrite(k, rec, C('makeupstd')) : toast(NOMK));
   const setSkip = (k, why) => setMk(k, why ? { s: 'skip', why } : null);
