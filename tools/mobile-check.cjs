@@ -1,5 +1,5 @@
 // 모바일 층 시험(261213, 직접그린 분담표 18~20번): node tools/mobile-check.cjs [--keep] [--out <폴더>]
-// regress.cjs · parts-check.cjs는 데스크톱 폭(1440~1600)만 돌아 모바일 층(tools/mobile.js, 767 이하)은 시험이 없었다 — 이 도구가 그 몫.
+// regress.cjs · parts-check.cjs는 데스크톱 폭(1440~1600)만 돌아 모바일 층(tools/mobile.js, 679 이하)은 시험이 없었다 — 이 도구가 그 몫.
 // 먼저 build-app이 돌아 있어야 한다(docs/index.html · docs/app). 폰 폭 390×844 · 날짜 고정(2026-12-10 17:30) · 예시 데이터(?demo=1).
 // 잡는 것:
 //   ① 엔진 이름 약속 — 모바일 어댑터(mobile.js 의 E)가 부르는 데스크톱 화면 메서드가 모두 있는지(이름이 바뀌면 모바일만 조용히 멈추던 곳)
