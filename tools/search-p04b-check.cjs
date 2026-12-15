@@ -25,6 +25,13 @@ const srv = http.createServer((q, s) => { let f = path.join(DOCS, decodeURICompo
     ok(nB > 0 && nB <= nA && cB === nB + "건", "두 낱말(모두 맞는 줄): '" + cB + "'");
     const rowsTxt = await pg.locator(".tbx-row[data-rsk]").allInnerTexts();
     ok(rowsTxt.every((t) => /하다중/.test(t) && /중2/.test(t)), "남은 줄마다 두 낱말이 다 있음");
+    await inp.fill("중2"); await pg.waitForTimeout(700);
+    const sg = pg.locator("[data-tssg] [role=option]"), sgN = await sg.count(), sgT = sgN ? (await sg.first().innerText()).replace(/\s+/g, " ") : "";
+    ok(sgN > 0 && /학년/.test(sgT) && /중2/.test(sgT), "속성 제안: '" + sgT + "'");
+    const want = +((/(\d+)건/.exec(sgT) || [])[1] || -1);
+    await sg.first().dispatchEvent("mousedown"); await pg.waitForTimeout(900);
+    ok((await inp.inputValue()) === "", "제안을 고르면 낱말이 검색어에서 빠짐");
+    ok((await pg.locator(".tbx-row[data-rsk]").count()) === want, "그 칸 필터로 바뀌어 " + want + "줄만 남음");
     await inp.fill(""); await pg.waitForTimeout(700);
     const hl2 = await pg.evaluate(() => (CSS.highlights && CSS.highlights.get("srch") ? CSS.highlights.get("srch").size : 0));
     ok(hl2 === 0 && (await pg.locator("[data-tscnt]").count()) === 0, "지우면 표시 · 개수 사라짐");
