@@ -16,6 +16,7 @@ const srv = http.createServer((q, s) => { let f = path.join(DOCS, decodeURICompo
     await pg.getByRole("tab", { name: /^문의학생/ }).first().click(); await pg.waitForTimeout(800); await pg.getByRole("button", { name: /학생 추가/ }).first().click({ timeout: 5000 }); await pg.waitForTimeout(800);
     await pg.getByText("한 명 추가").first().click(); await pg.waitForTimeout(800);
     const nm = pg.locator("[data-nwname]").first(); await nm.waitFor({ timeout: 5000 });
+    await nm.fill("시험생"); await pg.waitForTimeout(300); ok((await n("[data-addlk]")) === 0, "새 줄 자기 자신은 후보에 안 나옴(같은 이름 학생이 없으면 목록 없음)");
     await nm.fill("문"); await pg.waitForTimeout(300); ok((await n("[data-addlk]")) === 0, "1자 = 목록 없음");
     await nm.fill("문채"); await pg.waitForTimeout(300); ok((await n("[data-addlkrow]")) >= 1, "2자 = 후보 목록(이름 칸 아래)");
     const a = await pg.locator("[data-addlk]").boundingBox(), b = await nm.boundingBox(); ok(a && b && a.y >= b.y + b.height - 2, "목록이 이름 칸 아래에 놓임");
