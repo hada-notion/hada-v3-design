@@ -406,6 +406,25 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
     results.push({ id: "chat", rs: "-", ss: "-", title: "채팅 펴기", tabs: [], clicks: 0, pops: {}, ms: Date.now() - ts, issues: ci });
     process.stdout.write(`chat [-,-] 채팅 펴기 — 문제 ${ci.length} (${Math.round((Date.now() - ts) / 1000)}s)\n`);
   }
+  // 화면 이동 시 창 닫기(급행 261215, 대표 "페이지를 옮길 때 열려 있던 창이 닫혀야 한다"): 재원생에서 개별 페이지를 연 채 왼쪽 메뉴 '학생현황'을 누르면 창 없는 새 화면 · 주소에 /<id> 없음, 뒤로 가기로 돌아오면 그 창이 다시 열림
+  if (!ONLY.length || ONLY.includes("menuleave")) {
+    const ts = Date.now(), mi = []; const bad = (w, d) => mi.push({ kind: "화면 이동 창 닫기", where: w, detail: d, rep: null });
+    await front();
+    await send("Page.navigate", { url: base + "/index.html?demo=1&srv=0#/%ED%95%99%EC%83%9D/%EC%9E%AC%EC%9B%90%EC%83%9D" }); await sleep(3500);
+    const FR = `(document.querySelector('iframe.on').contentWindow)`;
+    const st = `(() => { const w = ${FR}, c = w.eval('comp'); return { hash: decodeURIComponent(location.hash), aside: (() => { const e = w.document.querySelector('aside[data-aside]'); return !!(e && e.getBoundingClientRect().width > 0); })(), pg: !!w.document.querySelector('aside[data-pg="1"]'), s: [c.state.rs, c.state.ss] }; })()`;
+    const r0 = await evalv(`(async () => { const w = ${FR}, c = w.eval('comp'); c.setState({ row: 0, aside: true, none: false }); await new Promise((r) => setTimeout(r, 800)); const b = [...w.document.querySelectorAll('aside[data-aside] button')].find((x) => /개별 페이지|펼쳐|넓게/.test((x.getAttribute('aria-label') || '') + (x.title || ''))); if (!b) return 'no-btn'; b.click(); await new Promise((r) => setTimeout(r, 1200)); return 'ok'; })()`, 8000);
+    if (r0 !== "ok") bad("개별 페이지 열기", "열지 못함: " + JSON.stringify(r0));
+    else {
+      const o = await evalv(st, 5000); if (!o || o.__fail || !o.pg || !/demo-stu-1/.test(o.hash)) bad("열린 상태", "개별 페이지·주소 id가 안 보임: " + JSON.stringify(o));
+      await evalv(`(() => { const b = [...${FR}.document.querySelectorAll('[data-part="사이드 칸"] button')].find((x) => /학생현황/.test(x.textContent)); if (b) b.click(); return !!b; })()`, 5000); await sleep(1500);
+      const n = await evalv(st, 5000); if (!n || n.__fail || n.aside || n.pg) bad("다른 메뉴 누른 뒤", "창이 안 닫힘: " + JSON.stringify(n)); if (n && n.hash && /demo-stu-1/.test(n.hash)) bad("다른 메뉴 누른 뒤", "주소에 id가 남음: " + n.hash);
+      await send("Runtime.evaluate", { expression: "history.back()" }); await sleep(1800);
+      const bk = await evalv(st, 5000); if (!bk || bk.__fail || !bk.aside) bad("뒤로 가기", "열려 있던 창이 다시 안 열림: " + JSON.stringify(bk));
+    }
+    results.push({ id: "menuleave", rs: "-", ss: "-", title: "화면 이동 창 닫기", tabs: [], clicks: 0, pops: {}, ms: Date.now() - ts, issues: mi });
+    process.stdout.write(`menuleave [-,-] 화면 이동 창 닫기 — 문제 ${mi.length} (${Math.round((Date.now() - ts) / 1000)}s)\n`);
+  }
   // 보조창 줄 높이: 모든 화면에서 가장 많은 높이를 기준으로, 다른 줄은 "줄 높이"
   const hc = {}; results.forEach((r) => (r.rows || []).forEach((x) => { hc[x.h] = (hc[x.h] || 0) + 1; }));
   const ROWH = +(Object.entries(hc).sort((a, b) => b[1] - a[1])[0] || [44])[0];
