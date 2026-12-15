@@ -8549,10 +8549,16 @@ class Component extends DCLogic {
             line: (r) => ({ t: r.name, s: (r.cap - r.n) + '자리 남음 · ' + r.n + '/' + r.cap + '명', b: r.status, dot: '#8DABE8' }) },
           sem: { t: '새 학기 세팅', unit: '단계', cols: base,
             rows: () => { const sea = (() => { try { const L = JSON.parse(localStorage.getItem('hada-v3-season') || '[]'); return Array.isArray(L) ? L.length : 0; } catch (e) { return 0; } })(), D = (s) => String(s || '').replace(/\./g, '-'), cl = this.clData(), soon = cl.filter((r) => r.status === '개강 예정').length, tt = this.ttL().filter((x) => x.from && D(x.from) > T).length, en = this.clEnr().filter((e) => e.s && D(e.s) > T).length;
-              return [{ name: '시즌 추가', status: sea ? '끝' : '', s: sea ? '시즌 ' + sea + '개' : '새 학기 기간(시즌)을 먼저 만듭니다', go: ['클래스', '시즌'], done: sea > 0 },
-                { name: '클래스 열기', status: '', s: soon ? '개강 예정 ' + soon + '개' : '새 반을 만들거나 종강한 반을 복사합니다', go: ['클래스', '클래스'], done: soon > 0 },
-                { name: '시간표 추가', status: '', s: tt ? '앞으로 시작하는 시간표 ' + tt + '줄' : '지난 시간표를 복사하거나 새로 만듭니다(시간표 > 줄 체크 > 시간표 복사)', go: ['클래스', '시간표'], done: tt > 0 },
-                { name: '수강 넣기', status: '', s: en ? '예정 수강 ' + en + '건' : '학생을 새 반에 넣습니다(수강학생 > + 수강등록)', go: ['클래스', '수강학생'], done: en > 0 }]; },
+              const live = cl.filter((r) => r.status === '개강 예정' || r.status === '운영 중'), nm = (r) => String(r.name || ''), liveN = new Set(live.map(nm)), imp = cl.filter((r) => r.status === '종강' && !liveN.has(nm(r))).length, noTt = live.filter((r) => !(r.ttl || []).length).length, noBk = live.filter((r) => !(this.cbBooks(r.name) || []).length).length;
+              const EN = this.clEnr(), endK = new Set(cl.filter((r) => r.status === '종강').map((r) => r.k0 || r.nid)), liveK = new Set(live.map((r) => r.k0 || r.nid)), had = new Set(EN.filter((e) => endK.has(e.cls)).map((e) => e.stu)), now = new Set(EN.filter((e) => liveK.has(e.cls)).map((e) => e.stu)), carry = [...had].filter((x) => x && !now.has(x)).length;   /* 이월 안 한 학생 = 종강한 반에 있었는데 지금·예정 반에는 없는 학생(계산, 저장 안 함) */
+              const L = (name, s, done, go) => ({ name, status: '', s, go, done });
+              return [L('시즌 만들기', sea ? '시즌 ' + sea + '개' : '새 학기 기간(시즌)을 먼저 만듭니다', sea > 0, ['클래스', '시즌']),
+                L('지난 시즌에서 가져오기', imp ? '가져올 반 ' + imp + '개' : '가져올 반이 없습니다', imp === 0, ['클래스', '클래스']),
+                L('반 개강 준비', soon ? '개강 예정 ' + soon + '개' : '새 반을 만들거나 종강한 반을 복사합니다', soon > 0, ['클래스', '클래스']),
+                L('시간표', noTt ? '시간표 없는 반 ' + noTt + '개' : (live.length ? '모든 반에 시간표가 있습니다' : '반을 먼저 엽니다'), live.length > 0 && noTt === 0, ['클래스', '시간표']),
+                L('교재', noBk ? '교재 없는 반 ' + noBk + '개' : (live.length ? '모든 반에 교재가 있습니다' : '반을 먼저 엽니다'), live.length > 0 && noBk === 0, ['클래스', '클래스']),
+                L('재원생 이월', carry ? '이월 안 한 학생 ' + carry + '명' : '이월할 학생이 없습니다', carry === 0, ['클래스', '수강학생']),
+                L('신규 학생', en ? '예정 수강 ' + en + '건' : '학생을 새 반에 넣습니다(수강학생 › + 수강등록)', en > 0, ['클래스', '수강학생'])]; },
             line: (r) => ({ t: r.name, s: r.s, done: r.done, go: r.go }) },
           wk: { t: '이번 주 시간표', unit: '회', cols: base.concat([{ n: '요일', k: 'opt', get: (r) => r.day }]),
             rows: () => { const W = '일월화수목금토', cn = (k) => this.clsNm(k); return this.ttL().filter((x) => (!x.from || String(x.from).replace(/\./g, '-') <= T) && (!x.to || String(x.to).replace(/\./g, '-') >= T)).map((x) => ({ name: cn(x.cls) + ' ' + x.day, status: x.s + '–' + x.e, day: x.day, room: x.room, o: W.indexOf(x.day) * 1440 + (parseInt(String(x.s).slice(0, 2), 10) || 0) * 60 + (parseInt(String(x.s).slice(3, 5), 10) || 0) })).sort((a, b) => ((a.o + 6 * 1440) % (7 * 1440)) - ((b.o + 6 * 1440) % (7 * 1440))); },
