@@ -3583,13 +3583,16 @@ class Component extends DCLogic {
     if (G.legacy && !(VW.dv >= 3)) lay = lay.map((x) => { const c0 = spec(x); return c0 && c0.type !== 'num' && (x.span || 1) >= 3 ? Object.assign({}, x, { span: 4 }) : x; });   /* 옛 3칸 배치의 전체(3) → 4칸 전체 — 한 번만(저장하면 dv 3) */
     const NU = [3, 6], SP0 = (x) => Math.max(1, x.span || 1), isNum = (c) => c.type === 'num', unitsOf = (c, x) => (isNum(c) ? (NU.includes(x.span) ? x.span : (NU.includes(c.span) ? c.span : 3)) : Math.max(1, Math.min(G.cols, SP0(x))) * 3);
     const setLay = (L, dcx) => { const F = this.cfgOf(), w = Object.assign({}, F.vw, { dl: L.map((x) => Object.assign({}, x)), dv: 3 }); if (dcx) w.dc = dcx; this.setCfg({ vw: w }); };
-    const cards = lay.filter((x) => ed || !dg || x.cust || isNum(spec(x)) || spec(x).grp === dg).map((x) => { const c = spec(x), k = key(x), un = unitsOf(c, x), sp = isNum(c) ? un : un / 3, over = !!(dd && dd.over === k && dd.id !== k), me = !!(dd && dd.id === k);
+    const NWC = this.dashNarrow() && !ed, nwKind = (x) => { const c = spec(x); if (!c || c.type !== 'list') return null; const W = ((VW.dc || {})[key(x)]) || {}; return W.gk === 'week' && c.date && c.views && c.views.includes('week') ? 'week' : 'list'; };   /* 좁은 꼴(대표 261214): 목록 카드는 카드 박스 대신 끼움 블록(dcList) 한 열로 */
+    const inDg = (x) => !dg || x.cust || isNum(spec(x)) || spec(x).grp === dg;
+    const cards = lay.filter((x) => (ed || inDg(x)) && !(NWC && nwKind(x))).map((x) => { const c = spec(x), k = key(x), un = unitsOf(c, x), sp = isNum(c) ? un : un / 3, over = !!(dd && dd.over === k && dd.id !== k), me = !!(dd && dd.id === k);
       const roster = c.type === 'cal' && (c.view === '근무표' || c.view === '월간'), hh = isNum(c) ? 'auto' : (x.h === 'auto' ? 'auto' : (G.heights[x.h] || (roster ? 'auto' : (c.h || G.cardH))));   /* 근무표 카드는 직원 수만큼 늘어남(대표 261212 "4번째 줄 잘림") — 높이를 직접 고르면 그 높이 */
       const CD = Object.assign({}, c, { id: k, D, span: sp, fix: !c.custom, cs: 'grid-column:span ' + un + ';' + (hh === 'auto' ? (isNum(c) ? '' : 'min-height:120px;') : 'height:' + hh + 'px;') + 'min-width:0;' + (me ? 'opacity:0.45;' : '') }, c.dX ? { months: per } : {});
       const q = (WG[c.type || 'chart'] || WG.chart)(c, data, VW, accent, stC, CD, ctx);
       q.dk = isNum(c) ? 'n' : 'c'; q.dsp = isNum(c) ? 0 : sp;
       return Object.assign(q, { edGearOn: !!ed && q.chGearOn !== false && typeof q.chGear === 'function' }, this.dashEd(x, sp, lay, setLay, ed, over, G.cols, { key, heights: G.heights, max: G.max, auto: c.type === 'list' || (c.type === 'cal' && (c.view === '근무표' || c.view === '월간')), dfH: c.type === 'cal' && (c.view === '근무표' || c.view === '월간') ? 'auto' : 'm', cust: !!x.uid, num: isNum(c), nu: NU, numCfg: isNum(c) && !!c.custom, setDNum: (v) => this.setState({ dNumPop: v }) })); });
     const o = this.chWrap(cards, true, G), seg = (on) => ({ bg: on ? '#EFEEEB' : '#FFFFFF', ink: on ? '#1F1E1B' : '#2E2D29' });
+    if (NWC) { const bl = lay.filter((x) => nwKind(x) && inDg(x)).map((x, bi) => this.dashNarrowCard(spec(x), x, nwKind(x), data, VW, G, D, bi)); if (bl.length) Object.assign(o, { dcOn: true, dcGrid: 'grid-template-columns:minmax(0,1fr);gap:0;order:1;flex:none;', dcList: bl }); }
     Object.assign(o, this.dashDrill(D, VW)); if (o.chgDr) o.chgOn = true; o.dEdOn = ed; o.dEdOff = !ed; o.dEdGo = (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ dEd: true, dg: 0, chg: null, chPop: false, dAdd: false }); };
     o.dEdEnd = (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ dEd: false, dAdd: false, dDrag: null }); };
     o.dEdReset = (e) => { if (e && e.stopPropagation) e.stopPropagation(); const F = this.cfgOf(), w = Object.assign({}, F.vw), us = lay.filter((x) => x.uid); if (us.length && typeof window !== 'undefined' && window.confirm && !window.confirm('직접 만든 · 복제한 카드 ' + us.length + '장도 지워집니다. 기본 배치로 되돌리시겠습니까?')) return; delete w.dl; if (us.length) { const dc = Object.assign({}, w.dc || {}); us.forEach((x) => { delete dc[x.uid]; }); w.dc = dc; } this.setState({ dAdd: false }); this.setCfg({ vw: w }); };
@@ -3619,13 +3622,26 @@ class Component extends DCLogic {
       if (LK && side === 0) { const z0 = E.line; E.go = (x) => { const v = String(get(x, LK.l)); this.setState({ dcSel: sel && sel.v === v ? null : { v } }); };
         E.line = (x) => { const z = z0(x); return sel && String(get(x, LK.l)) === sel.v ? Object.assign({}, z, { b: z.b || '보는 중', dot: this.accRes('var(--강조, #2F4FA8)') }) : z; }; }
       if (LK && side === 1 && sel) { const r0 = E.rows; E.rows = () => r0().filter((x) => has(x, LK.r, sel.v)); E.t = (E.t || '') + ' · ' + sel.v; }
-      const MX = D.narrowMax || 3, ALL = !!(S.dcAll || {})[side], n = NW ? E.rows().length : 0, cut = NW && !ALL && n > MX; if (cut) E.max = MX;
-      return Object.assign(this.embedVals(E, {}), { dcSide: String(side), dcSt: NW ? (side === 0 ? '' : 'border-top:1px solid #EFEEEB;padding-top:12px;') : side === 0 ? 'padding-right:24px;' : 'border-left:1px solid #EFEEEB;padding-left:24px;',
-        dcMoreOn: NW && n > MX, dcMoreT: cut ? '모두 보기 ›' : '접기', dcMore: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ dcAll: Object.assign({}, this.state.dcAll || {}, { [side]: !ALL }) }); } });
+      return this.dcBlk(E, 'c' + side, { NW, MX: D.narrowMax || 3, top: side === 1 });
     };
     return { dcOn: true, dcGrid: 'grid-template-columns:' + (NW ? 'minmax(0,1fr)' : 'minmax(0,' + FR[0] + 'fr) minmax(0,' + FR[1] + 'fr)') + ';gap:0;', dcList: [one(D.left, 0), one(D.right, 1)] };
   }
   // 좁은 꼴(대표 261214 '보조창 = 개별 페이지의 축소형'): 판정 = 공용 this.narrow()(narrow-lib.js) 한 곳. 좁으면 단은 위아래로 쌓고 단마다 몇 줄만 + '모두 보기', 카드 격자는 한 열(숫자 카드 2×2)
+  // 좁은 꼴 목록 카드(대표 261214): 카드(list · 주 일정)를 끼움 블록으로 — 줄 모양 · 주 띠는 공용(embedVals · calNarrowWeek), 카드 박스 없이 줄 + 구분선, 카드 높이 s · m · l에 맞춰 4 · 6 · 8줄 + '모두 보기 ›'(카드의 이동 칸이 있으면 거기로, 없으면 펼침)
+  dashNarrowCard(c, x, kind, data, VW, G, D, bi) {
+    const k = x.uid || x.id, CD = Object.assign({}, c, { id: k, D }), all = CD.rows(data), ix = new Map(all.map((r, i) => [r, i])), hv = G.heights[x.h] || c.h || G.cardH, MX = typeof hv === 'number' ? (hv <= 220 ? 4 : hv <= 300 ? 6 : 8) : 6;
+    const open = (r) => { const D0 = this.rows(), q = this.sk(r), i = D0.findIndex((y) => y === r || (q && this.sk(y) === q)); if (i >= 0) this.setState({ row: i, none: false, aside: true, dtab: 0, chg: null, chPop: false }); }, goW = CD.go ? this.dashGo(CD) : null;
+    const L = this.TL(), mi = CD.more ? L.findIndex((y) => y[0] === CD.more) : -1, line = (r) => (CD.line ? CD.line(r) : { t: r.name || '' });
+    const base = { id: 'nw' + k, pk: String(k), t: CD.t, unit: CD.unit || '건', rows: () => all, key: (r) => String(ix.get(r)), none: CD.none || '해당하는 줄이 없습니다', line };
+    const E = kind === 'week' ? this.calNarrowWeek(Object.assign(base, { date: (r) => CD.date(r), dot: (r) => (line(r) || {}).dot })) : Object.assign(base, { kinds: ['list'], go: (r) => { if (goW) goW({}); else open(r); } });
+    return this.dcBlk(E, 'k' + k, { NW: true, MX, top: bi > 0, go: mi >= 0 ? () => this.tabGo(mi) : goW ? (e) => goW(e) : null });
+  }
+  // 단 안 블록 하나(단형 단 · 좁은 꼴 카드 공용): 끼움 선언 E → embedVals 값 + 단 겉(구분선) + 좁으면 몇 줄만 + '모두 보기 ›'/'접기'. key = 펼침 상태 열쇠, o = { NW(좁은가), MX(몇 줄), top(위 구분선), go(있으면 모두 보기가 이동) }
+  dcBlk(E, key, o) {
+    const NW = !!o.NW, MX = o.MX || 3, ALL = !!(this.state.dcAll || {})[key], n = NW ? E.rows().length : 0, cut = NW && !ALL && n > MX; if (cut) E.max = MX;
+    return Object.assign({ titTOn: true, titD: 'flex', titC: '#1F1E1B', titS: '14px' }, (this.embedVals1 || this.embedVals).call(this, E, {}), { dcSide: o.top ? '1' : '0', dcSt: NW ? (o.top ? 'border-top:1px solid #EFEEEB;padding-top:12px;' : '') : o.top ? 'border-left:1px solid #EFEEEB;padding-left:24px;' : 'padding-right:24px;',
+      dcMoreOn: NW && n > MX, dcMoreT: o.go ? '모두 보기 ›' : cut ? '모두 보기 ›' : '접기', dcMore: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (o.go) { o.go(e); return; } this.setState({ dcAll: Object.assign({}, this.state.dcAll || {}, { [key]: !ALL }) }); } });
+  }
   dashNarrow() { try { return !!this.narrow(); } catch (e) { return typeof document !== 'undefined' && document.documentElement.getAttribute('data-narrow') === '1'; } }   /* narrow()가 던져도 대시는 안 깨짐(표지만 읽음) */
   dashNarrowCss() { if (typeof document === 'undefined' || document.getElementById('dash-narrow-css')) return; try { const s = document.createElement('style'); s.id = 'dash-narrow-css'; s.textContent = 'html[data-narrow="1"] .chdg{--dc:4}html[data-narrow="1"] .chdg>[data-k="c"]{grid-column:1/-1 !important}html[data-narrow="1"] .chdg>[data-k="n"]{grid-column:span 2 !important}html[data-narrow="1"] .dcc{grid-template-columns:minmax(0,1fr) !important}html[data-narrow="1"] .dcc>[data-dcc="1"]{border-left:0 !important;padding-left:0 !important}'; document.head.appendChild(s); } catch (e) { /* 못 넣으면 폭 기준 규칙만 */ } }
   // 현황 편집(대표 261209): 카드 아무 데나 끌면 놓은 카드 자리로 옮김, 1 · 2 · 3칸, 빼기(빠진 카드는 [+ 카드 추가]에) — 배치 = vw.dl [{id, span}]
@@ -4154,7 +4170,7 @@ class Component extends DCLogic {
     const first = this.stuBrMain().name, T = (this.calLxRows('staffstd') || []).filter((a) => a && !a.draft && a.name && a.status === '재직' && a.c0 === '강사').length, b = {};
     R.forEach((r) => { const k = String(r.c0 || r.name), o = { s: this.stuNamesBy('재원', { br: r.name }).length }; if (String(r.name).trim() === first) o.t = T; b[k] = o; });
     const j = JSON.stringify({ b, T }); if (localStorage.getItem('hada-v3-br-stat') !== j) localStorage.setItem('hada-v3-br-stat', j); } catch (e) { /* 못 적으면 입구가 숫자를 숨김 */ } }
-  OLDV() { return { '쓰는 중': '사용 중', '발송됨': '발송 완료' }; }   /* 옛 저장값 → 새 값(값 이름이 바뀐 것만 · 정확히 그 값인 칸만, 261213 용어표). 화면 저장 · 보기 설정을 읽을 때 oldFix로 */
+  OLDV() { return { '쓰는 중': '사용 중' }; }   /* 옛 저장값 → 새 값(값 이름이 바뀐 것만 · 정확히 그 값인 칸만, 261213 용어표). 발송됨 → 발송 완료 옛 변환은 뺌(261214 발송 상태 이름이 발송 전 · 발송됨 · 일부 발송 · 오류 · 건너뜀으로 정해져 '발송됨'이 새 이름). 화면 저장 · 보기 설정을 읽을 때 oldFix로 */
   oldFix(x) { if (x == null) return x; const M = this.OLDV(); let j = JSON.stringify(x); Object.keys(M).forEach((a) => { j = j.split(JSON.stringify(a)).join(JSON.stringify(M[a])); }); return JSON.parse(j); }
   enrOld(v, vals) { const n = this.ENR().old[v]; return n && (vals || []).includes(n) && !(vals || []).includes(v) ? n : v; }   /* 저장된 옛 상태 이름(칩 고르기 · 주소) → 지금 이름 — 그 화면 칩 목록에 새 이름만 있을 때(시즌 · 클래스 '종료'는 그대로) */
   valMake(kind, a, b, c) { if (kind === 'chip') return this.valChip(a, b); if (kind === 'dot') return this.valDot(a, b); if (kind === 'av') return this.valAvatars(a, b, c); if (kind === 'msel') return this.valMsel(a, b); if (kind === 'opt') return this.valOpt(a, b, c); if (kind === 'tag') return this.valTag(a, b); return null; }
@@ -8000,7 +8016,7 @@ class Component extends DCLogic {
       out.push(this.scLine((this.calCol('reportstd', r, '학생') || r.name || '보고서') + ' ' + u + ' 보고서 (' + st + ')', d0, r.nid, u, this.calCol('reportstd', r, '작성자'))); }); return out; }
   /* 가정통신문 — 아직 공개 안 한 것(작성 중): 보낼 날 = 그 달 월초(1일) */
   calSrc_발송통신문() { const out = [];
-    this.scRows('letterstd').forEach((r) => { if (r.status === '공개') return; const m = /^(\d{4})[.-](\d{1,2})/.exec(String(this.calCol('letterstd', r, '달') || '')); if (!m) return;
+    this.scRows('letterstd').forEach((r) => { if (r.status === '발송됨') return; const m = /^(\d{4})[.-](\d{1,2})/.exec(String(this.calCol('letterstd', r, '달') || '')); if (!m) return;
       out.push(this.scLine((r.name || '가정통신문') + ' (' + (this.calCol('letterstd', r, '대상') || '전체') + ')', new Date(+m[1], +m[2] - 1, 1), r.nid, this.calCol('letterstd', r, '대상') || '전체', this.calCol('letterstd', r, '작성자'))); }); return out; }
   /* 학습계획 — 아직 공개 안 한 반(작성 중): 날짜 = 그 주 월요일(기간 시작) */
   calSrc_발송계획() { const out = [];
@@ -8008,7 +8024,7 @@ class Component extends DCLogic {
       out.push(this.scLine(cls + ' 학습계획 ' + (this.calCol('planstd', r, '주차') || ''), d0, r.nid, cls, this.calCol('planstd', r, '강사'))); }); return out; }
   /* 수료 — 보낼 차례(확인 대기): 날짜 = 수료일 */
   calSrc_발송수료() { const out = [];
-    this.scRows('certstd').forEach((r) => { if (r.status !== '확인 대기') return; const d0 = this.scPd(this.calCol('certstd', r, '수료일')); if (!d0) return; const cls = this.calCol('certstd', r, '클래스') || '';
+    this.scRows('certstd').forEach((r) => { if (r.status !== '발송 전') return; const d0 = this.scPd(this.calCol('certstd', r, '수료일')); if (!d0) return; const cls = this.calCol('certstd', r, '클래스') || '';
       out.push(this.scLine((r.name || '학생') + ' 수료보고서', d0, r.nid, cls, this.calCol('certstd', r, '작성자'))); }); return out; }
   /* 보낸 기록 — 발송 기록 저장(hada-v3-sent): 실패는 제목에 표시 · 시각 있으면 그 시각(한 시간) */
   calSrc_발송기록() { let L = []; try { L = JSON.parse(localStorage.getItem('hada-v3-sent') || '[]') || []; } catch (e) { L = []; } const out = [];
