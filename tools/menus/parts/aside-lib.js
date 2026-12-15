@@ -117,6 +117,7 @@
     const te = isNw ? null : (H.edit || this.ttlEd()), nw = isNw ? (H.nw || {}) : null, tabs = (typeof A.tabs === 'function' ? A.tabs(r, c) : A.tabs) || [], ti = Math.min(c.dtab || 0, Math.max(tabs.length - 1, 0));   /* 탭이 함수면 보기에 따라(피드 보기 = 기록 탭 없음, 대표 261210) */
     if (this.fkArm && typeof setTimeout !== 'undefined') { this.fkArm(); setTimeout(() => this.fkApply(), 0); }   /* 보조창 칸 공통 키보드(field-lib fk*, 대표 261213 '한번 선택, 두번 닫기') */
     this._dtabs = tabs.slice(); if (c.S.dtabL !== undefined) { const L0 = c.S.dtabL, k0 = tabs.indexOf(L0); setTimeout(() => { if (this.state.dtabL === L0) this.setState({ dtab: k0 >= 0 ? k0 : 0, dtabL: undefined }); }, 0); }
+    if (!isNw && sel0 && A.embed) this.embWarm(A, r, tabs, ti);
     const isCl = (x) => !!x && typeof x.cols === 'string' && !!(x.left || x.right), EX0 = !isNw && sel0 ? (A.em ? A.em(r, c, tabs[ti]) || null : null) : null, CL = isCl(EX0) ? EX0 : (!isNw && sel0 && A.embed && isCl(A.embed[tabs[ti]]) ? A.embed[tabs[ti]] : null);   /* 단 선언 = cols 가 '3:1' 같은 글 + left · right (끼움 명세의 cols 는 표 칸 배열이라 구별) */   /* 개별 페이지 탭 = 단(대표 261214 '대시 두 형태'): 탭 선언 { cols:'3:1', left:{끼움 선언}, right:{…} } → 메뉴 탭 단(dashCols)과 같은 모양 — 마크업 부품 aside-cols */
     if (CL) Object.assign(v, this.asCols(CL, r, !!(c && c.pg))); else Object.assign(v, { acOn: false, acGrid: '', acList: [] });
     v.em = this.embedVals(!CL && !isNw && sel0 ? EX0 || (A.embed ? this.embedDecl(A.embed[tabs[ti]], r) : null) : null, c); v.rc = v.em.rc || { on: false };   // 끼워 넣는 보기(대시보드 카드와 같은 명세 꼴) · 기록 부품 값(명세 em.rec → 틀 아래 ▼부품:rec-list)
@@ -240,6 +241,14 @@
     return o;
   }
   asCols(D, r, pg) { const o = this.dashCols(D, r, pg ? undefined : true); return { acOn: !!o.dcOn, acGrid: o.dcGrid, acList: o.dcList }; }   /* 탭 단 값(dashCols 그대로, 이름만 ac*) */
+  embWarm(A, r, tabs, ti) {   /* 미리 만들기(2 화면 지시 261214): 보이는 탭 + 옆 탭의 menu.aside 끼움을 안 보이게 먼저 한 번 불러 둠(브라우저 캐시를 데움 — 탭을 누르면 더 빨리 뜸). 놀 때(requestIdleCallback)만, 주소마다 한 번, 최대 4개(메모리) */
+    if (typeof document === 'undefined' || !window.hadaPage || !window.hadaPage.embSrc) return;
+    const W = (this._warm = this._warm || { on: {}, n: 0 });
+    [ti, ti + 1, ti - 1].forEach((i) => { const D = A.embed[tabs[i]]; if (!D || !D.menu || D.menu.aside !== true || W.n >= 4) return;
+      let src; try { const E = this.embedDecl(D, r); if (!E || !E.menu) return; src = window.hadaPage.embSrc(E.menu.at, E.menu.f, E.menu.tab, E.menu.pd, undefined, 0); } catch (e) { return; }
+      if (!src || W.on[src]) return; W.on[src] = 1; W.n++;
+      const go = () => { try { const f = document.createElement('iframe'); f.setAttribute('data-pgwarm', '1'); f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.src = src; f.style.cssText = 'position:fixed;left:-9999px;top:0;width:480px;height:600px;border:0;visibility:hidden;pointer-events:none'; document.body.appendChild(f); setTimeout(() => { try { f.remove(); } catch (e) { /* 이미 없음 */ } }, 8000); } catch (e) { /* 못 만들면 그냥 둠 */ } };
+      if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 800); }); }
   embedDecl(D, r) {
     if (!D || !(D.src || (D.edit && D.edit.field) || D.menu)) return null;
     let SCN = null;   /* screen: 출처의 칸 이름표(SCRC) — 이름표에 없는 자리표({할 일} 같은 그 화면의 이름 칸 제목)는 줄 이름으로 읽음 */
