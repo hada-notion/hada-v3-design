@@ -72,10 +72,12 @@
     const N = this.ENR(), st = r && r.status, plan = !st || st === N.plan || st === N.hold, T = (tab, em) => ({ tab, em }), L = [];
     if (st === N.pause) L.push(T('휴원', (x) => this.enrPauseEm(x)));
     if (st !== N.end) L.push(T('수업시간', (x) => this.enrSlotEm(x)));
-    if (!plan) L.push(T('진도', (x) => this.enrProgEm(x)), T('수강료', (x) => this.enrFeeEm(x)));
+    if (!plan) L.push(T('출석', (x) => this.enrAttEm(x)), T('진도', (x) => this.enrProgEm(x)), T('수강료', (x) => this.enrFeeEm(x)));
     L.push(T('이력', (x) => this.enrHistEm(x)));
     return L;
   }
+  // 출석 탭 = 단 3:1(탭설계-02 3-2, 대표 261214 · page-tab-cols3): 왼쪽 = 출석 DB(이 수강) 공용 캘린더 달(출석 · 지각 · 결석 점) · 오른쪽 = 보강 DB 목록. 거름: 출석은 수강id(enrId = 체험 demo-enr-N · 서버 판 90 출석목록 수강id), 보강은 보강 줄에 수강id가 아직 없어 학생 이름(임시 거름 — 서버 판 90 보강 수강id가 오면 교체). 보조창에서는 위아래로 쌓이고 ⤢ 개별 페이지에서 3:1.
+  enrAttEm(r) { return { cols: '3:1', left: { id: 'enrAtt', src: 'screen:attck', t: '출석', unit: '회', kinds: ['cal'], where: { enrId: '$row.id' }, cal: { date: '날짜', dot: { by: '출결', map: { '출석': '초록', '지각': '주황', '결석': '빨강' }, none: '회색' } }, line: { t: '{날짜}', s: '{수업}', b: '{출결}' }, none: '출석 기록이 없습니다' }, right: { id: 'enrAttMk', src: 'screen:makeupstd', t: '보강', unit: '건', kinds: ['list'], where: { '학생': '$row.학생' }, line: { t: '{원래 수업}', s: '{보강 날짜}', b: '{상태}' }, none: '보강이 없습니다' } }; }
   plPage() { const TB = (r) => ['정보'].concat(this.plZT(r).map((z) => z.tab)); return { tabs: TB, head: (r, c) => ({ info: [r.status].concat((this.SPEC().cols || []).slice(0, 2).map((x) => r[x.key]).filter(Boolean)), actions: TB(r)[Math.min((c && c.dtab) || 0, TB(r).length - 1)] === '수강료' ? this.enrFeeActs(r) : [] }), blocks: (r, c, tab) => (tab === '정보' ? this.plBlocks(r, c) : { secs: null }), em: (r, c, tab) => { const z = this.plZT(r).find((q) => q.tab === tab); return z ? z.em(r) : null; } }; }
   enrDot(s) { return String(s || '').replace(/-/g, '.'); }
   enrPal(n) { return this.optClr(n) || ['⟦값:회색-2|글자⟧', '⟦값:회색-7|글자⟧']; }
