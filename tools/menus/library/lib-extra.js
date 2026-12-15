@@ -53,7 +53,7 @@
   libShape() { return this.libWhich() === 'pgm' ? 'star' : 'book'; }
   libLx() { return this.libWhich() === 'lib' ? (this.state.lx || {}) : this.tbLx(); }   /* 교과서 · 프로그램 화면은 교재 저장(lib)을 읽고 씀 — 각 덧붙임이 이 줄을 바꿈 */
   // 현황(총괄 261211): 사용 중·보관 + 유형별·과목별. 교과서 화면도 같은 블록에서 만들어져 같은 모양(줄 = 그 화면 줄)
-  libDashOn() { return this.libWhich() === 'textbook' ? this.libDash() : null; }   /* 교재 화면은 현황 탭 없음(대표 261212) — 교과서 화면은 부품 변형(lib-block.variants.json)이 libDash 로 되돌려 그대로 둠 */
+  libDashOn() { return this.libWhich() === 'textbook' ? this.libDash() : this.libWhich() === 'lib' ? this.libDashBook() : null; }   /* 교재 화면은 현황 탭 없음(대표 261212) — 교과서 화면은 부품 변형(lib-block.variants.json)이 libDash 로 되돌려 그대로 둠 */
   libDash() { return this.libDashX({ first: true, t: '현황', line: { t: '{교재}', s: '{과목} · {교재 유형}', b: '{상태}' },
     kpi: [
       { t: '사용 중', u: '권', ink: this.optBy('초록').ink, now: { src: 'self', where: { 상태: '사용 중' }, agg: 'count' }, sub: '지금 수업에 쓰는 것', drill: true },
@@ -62,9 +62,14 @@
     cards: [
       { id: 'lb-b1', type: 'chart', grp: 0, span: 1, t: '유형별', x: '교재 유형', src: 'self', kinds: ['pie', 'hbar'], kind: 'pie' },
       { id: 'lb-b2', type: 'chart', grp: 0, span: 1, t: '과목별', x: '과목', src: 'self', kinds: ['hbar', 'pie'], kind: 'hbar' }] }); }
+  // 교재 '현황' 카드형 탭(탭설계-07 1장, 대표 261214 카드형 탭 이름은 모두 '현황'): 숫자(교재 수 · 쓰는 반 없는 교재) + 과목별 교재 수 차트 + 쓰는 반 없는 교재 두 줄 목록. '시작 안 한 교재'(진도 DB '다음')는 교재 줄에 그 값이 없어 진도 쪽 칸이 생긴 뒤(부품 · 서버 대기).
+  libDashBook() { return { first: true, t: '현황', periods: [], months: 6, groups: [], grid: { cols: 3, gap: 16, cardH: 280, max: 12 }, fmt: {}, tok: {}, unit: '권',
+    kpi: [{ t: '교재 수', u: '권', now: { src: 'self', agg: 'count' }, subZero: '교재가 없습니다' }, { t: '쓰는 반 없는 교재', u: '권', ink: this.optBy('주황').ink, now: { src: 'self', where: { '쓰는 클래스 수': 0 }, agg: 'count' }, sub: '어느 반도 안 쓰는 것', subZero: '모든 교재를 반에서 씁니다' }],
+    cards: [{ id: 'lb-c1', type: 'chart', grp: 0, span: 2, t: '과목별 교재 수', x: '과목', src: 'self', kinds: ['hbar', 'pie'], kind: 'hbar' },
+      { id: 'lb-c2', type: 'list', grp: 0, span: 2, t: '쓰는 반 없는 교재', sub: '{n}권', none: '모든 교재를 반에서 씁니다', src: 'self', where: { '쓰는 클래스 수': 0 }, line: { t: '{교재}', s: '{과목} · {교재 유형}' }, cols: [{ h: '교재', col: '교재' }, { h: '과목', col: '과목' }] }] }; }
   libDashX(d) { if (this.libWhich() === 'textbook') d.cards = d.cards.map((c) => (c.id === 'lb-b1' ? Object.assign({}, c, { t: '학교별', x: '사용 학교', kinds: ['hbar'], kind: 'hbar' }) : c)); return d; }   /* 갈래별 현황 카드 바꿈(교과서 덧붙임이 이 줄을 바꿈) */
   libDashM(P) { return { t: P.noun, unit: P.unit, rows: () => this.rows().filter((r) => !r.draft),
-    cols: [{ name: '교재', type: 'text', get: (r) => r.name }, { name: '과목', type: 'sel', get: (r) => r.subject }, { name: '교재 유형', type: 'sel', get: (r) => r.kind }, { name: '사용 학교', type: 'sel', get: (r) => this.libSchGet(r) }] }; }
+    cols: [{ name: '교재', type: 'text', get: (r) => r.name }, { name: '과목', type: 'sel', get: (r) => r.subject }, { name: '교재 유형', type: 'sel', get: (r) => r.kind }, { name: '사용 학교', type: 'sel', get: (r) => this.libSchGet(r) }, { name: '쓰는 클래스 수', type: 'num', get: (r) => (this.libClsUse(r) || []).length }] }; }
   libData() { return this.libWhich() === 'lib' ? this.libDataX(this.state.lx || {}).filter((r) => (r.bk || '교재') !== '프로그램') : this.tbRows(); }   /* 데이터 = tools/std/lib-seed.js(학교 화면도 같이 씀) */
   // 아이콘 고르기(공용 표 hooks.icoSet — 'book' 같은 모양 이름 · 'img' 표지 그림 · '' 처음 모양) · 되돌리기 가능
   libIco(r, k) { const S = this.state, before = JSON.parse(JSON.stringify(this.libLx())), LX = JSON.parse(JSON.stringify(this.libLx())), key = this.rowKey(r); LX.ico = Object.assign({}, LX.ico || {});
