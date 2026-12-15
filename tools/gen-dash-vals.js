@@ -43,7 +43,16 @@
     this.dbRows('leave').filter((r) => r.status === '신청').forEach((r) => C.push({ t: '휴가 신청 · ' + r.name, s: r['종류'] + ' ' + r['일수'] + '일 · 결재 ' + r['결재자'], b: '결재', go: ['직원', '휴가'] }));
     this.dbRows('exam').filter((r) => r.status === '채점 중').forEach((r) => C.push({ t: '채점 중 · ' + r.name, s: r['대상 클래스'] + ' · 응시 ' + r['응시'], b: '성적 입력', go: ['학교', '시험성적'] }));
     return C; }
-  homeDash() {
+  // 서버 모드(입구가 서버로 로그인) = srv-rows.js srvOn과 같은 판정 — 홈은 srv-rows를 안 싣고 있어 여기서 직접 물음
+  dashSrv() { try { return !!(typeof parent !== 'undefined' && parent !== window && parent.hadaSrv && parent.hadaMe); } catch (e) { return false; } }
+  // 홈 카드 원천이 서버 모드에서 읽는 곳(대표 261215 "체험 값이 섞여 보이면 안 됨"): 서버 보기로 아직 안 이은 원천(수업 · 보강 · 진도 · 수강료 · 상담 · 할 일 · 확인할 것)은 브라우저 저장 · 예시를 읽지 않고 '서버 연결 전' 빈 상태.
+  // 학생 단계(student) · 학교(school) 원천은 건드리지 않음 — 학생 목록 서버 보기 연결은 따로 맡은 판이 고침
+  homeDash() { const R = this.homeDash0(); if (!this.dashSrv()) return R; const OFF = '서버 연결 전', KEEP = { student: 1, school: 1 };
+    Object.keys(R.src || {}).forEach((k) => { if (!KEEP[k] && R.src[k]) R.src[k] = Object.assign({}, R.src[k], { rows: () => [] }); });
+    R.kpi = (R.kpi || []).map((c) => Object.assign({}, c, { srvOff: OFF }));
+    R.cards = (R.cards || []).map((c) => (c.type === 'funnel' ? c : Object.assign({}, c, { none: OFF, sub: OFF })));
+    return R; }
+  homeDash0() {
     const won = (x) => Number(String(x || '0').replace(/[^0-9]/g, '')), hd = () => this.state.hd || {};
     const toggle = (r) => { const h = Object.assign({}, this.state.hd || {}); h[r.name] = !h[r.name]; this.setState({ hd: h }); };
     const checks = () => this.homeChecks();
