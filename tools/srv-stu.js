@@ -246,6 +246,10 @@
   }
   static {
     this.srvWrap({
+      stuSameFind(o, q) { const t = String(q || '').trim(), dq = t.replace(/\D/g, '');   /* 서버 판 85 findSame(q = 이름 일부 또는 번호 4자리 이상, 학원 전체) — 줄 = id · 이름 · 학교 · 학년 · 이어진 관 · 상태(다른 관 학생은 null) · 번호 끝 4자리 · 마지막 문의 일시 */
+        return this.srvCall({ op: 'findSame', q: t }).then((r) => (r && r.ok ? (r.rows || []).map((x) => { const tl = [x.guardian_tail, x.phone_tail].filter(Boolean).map(String); return { name: x.name, school: x.school || '', grade: x.grade || '', status: x.status || '다른 관', tail: tl[0] || '', last: String(x.inquired_at || '').slice(0, 10).replace(/-/g, '.'), same: dq.length >= 4 && tl.some((v) => v.slice(-dq.length) === dq.slice(-4)), sid: x.id, other: x.status == null }; }).sort((a, b) => (b.same ? 1 : 0) - (a.same ? 1 : 0)) : [])); },
+      stuReInquire(o, r) { const id = r && (r.sid != null ? r.sid : r.id); if (id == null) return o.call(this, r);   /* 서버 reInquire(보류 · 문의 종료 · 퇴원 → 신규문의, 문의 일시 = 지금, 옛 기록 그대로 · 원장 · 실장 · 관리자) */
+        return this.srvCall({ op: 'reInquire', student: String(id) }).then((x) => { if (x && x.ok) { this.flash("'" + (r.name || '') + "' · 다시 문의로 돌렸습니다 (문의학생)"); return this.srvLoad(); } this.flash((x && x.why) || '다시 문의로 돌리지 못함'); }); },
       srvLoad(o) { return o.call(this).then((r) => (r && r.ok ? Promise.all([this.stuRegAtLoad(), this.stuSchoolHistLoad()]).then(() => r) : r)); },
       stuInqCloseSave(o, r, on, why) { return this.srvEdits(this.srvInqCloseJobs(r, on, why), r.name + ' · 문의를 종료했습니다'); },
       stuData0(o) { const M = this.state.srvRegAt || {}, H = this.state.srvSch || {}; return o.call(this).map((r) => (r && r.sid != null ? Object.assign(r, { regAt: M[String(r.sid)] || '', sch: H[String(r.sid)] || [], schMis: !!(r.srv && r.srv['학교급어긋남'] && String(r.srv['학교급어긋남'].v) === 'true') }) : r)); },

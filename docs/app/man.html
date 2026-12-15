@@ -597,7 +597,7 @@ class Component extends DCLogic {
     { // 채팅 '이 화면' = 보조창에 연 줄의 스레드, 연 줄이 없으면 지금 메뉴의 스레드(화면검사 묶음 바, 대표 261208)
       // 아이콘 = 지금 메뉴 아이콘(타이틀과 같음), 경로 = 큰 메뉴 › 메뉴 (A2: 메뉴 묶음을 학생 · 일정 아이콘으로 바꾸던 표를 없앰)
       const row = this._page ? this._page.chat.row : null, path = [v.crumbA, v.titleText].filter(Boolean).join(' › ');
-      const cr = this.state.chatRoom, cs = cr && cr.at === this.state.rs + ',' + this.state.ss ? { name: cr.name, school: '', grade: '', type: '메뉴', icon: v.titleIcon, path: cr.label } : row ? { name: row, school: '', grade: '', type: '메뉴', icon: v.titleIcon, path: path + ' · 줄' } : { name: v.titleText || '이 화면', school: '', grade: '', type: '메뉴', icon: v.titleIcon, path };
+      const cr = this.state.chatRoom, cs = cr && cr.at === this.state.rs + ',' + this.state.ss ? { name: cr.name, label: cr.label, school: '', grade: '', type: '메뉴', icon: v.titleIcon, path: '기록 스레드' } : row ? { name: row, school: '', grade: '', type: '메뉴', icon: v.titleIcon, path: path + ' · 줄' } : { name: v.titleText || '이 화면', school: '', grade: '', type: '메뉴', icon: v.titleIcon, path };
       Object.assign(v, this.frChatVals(v.accent, cs)); }
     const W = Math.min(this.state.vw || (typeof window !== 'undefined' && window.innerWidth) || 1920, 1920), avail = W - (this.state.wide ? 281 : 81), cw0 = this.state.cw || 340;
     const cw1 = avail - cw0 < 640 ? Math.min(cw0, 340) : cw0, autoRail = this.frFit().chat;
@@ -743,7 +743,7 @@ class Component extends DCLogic {
     const { threads, P } = this.frChatData();
     const st = this.state;
     const ico = (t, icon) => P[t] ? ({ bg: P[t][0], ink: P[t][1], icon: P[t][2] }) : ({ bg: '#E1EAFB', ink: '#2349A3', icon: icon || P.학생[2] });   // '메뉴' = 그 메뉴 아이콘(타이틀 아이콘과 같은 색)
-    const curT = threads.find(t => t.name === sel.name) || { id: -1, type: sel.type === '메뉴' || P[sel.type] ? sel.type : '학생', icon: sel.icon, path: sel.path, name: sel.name, sub: sel.path || (sel.school + ' · ' + sel.grade), unread: 0, mention: false, at: '', msgs: [] };
+    const curT = threads.find(t => t.name === sel.name) || { id: -1, type: sel.type === '메뉴' || P[sel.type] ? sel.type : '학생', icon: sel.icon, path: sel.path, name: sel.name, label: sel.label, sub: sel.path || (sel.school + ' · ' + sel.grade), unread: 0, mention: false, at: '', msgs: [] };
     const openT = st.openId != null ? threads.find(t => t.id === st.openId) : null;
     const shown = openT || (st.ctab === 0 ? curT : null);
     const tabs = ['이 화면', '전체', '내 멘션'];
@@ -795,7 +795,7 @@ class Component extends DCLogic {
       pinOff: () => { const np = { ...(st.pins || {}) }; delete np[shown.name]; this.setState({ pins: np }); this.frFlash('고정을 풀었습니다'); },
       chatBack: !!shown,
       backToList: () => this.setState({ openId: null, ctab: st.ctab === 2 ? 2 : 1 }),
-      th: shown ? { resolved: false, name: shown.name, status: shown.status || '재원', type: shown.type, sub: shown.sub, parent: shown.parent || '', hasParent: !!shown.parent, line: shown.type === '메뉴' ? shown.sub : (shown.parent ? '' : shown.type + ' · ') + shown.sub + ' · ' + (shown.status || '재원'), go: () => this.frFlash(shown.name + ' 열기'), goParent: () => this.frFlash((shown.parent || '') + ' 열기'), ...ico(shown.type, shown.icon) } : { resolved: false, name: '', status: '', type: '', sub: '', bg: '#EFEEEB', ink: '#2E2D29', icon: '', parent: '', hasParent: false, line: '', go: () => {}, goParent: () => {} },
+      th: shown ? { resolved: false, name: shown.label || shown.name, status: shown.status || '재원', type: shown.type, sub: shown.sub, parent: shown.parent || '', hasParent: !!shown.parent, line: shown.type === '메뉴' ? shown.sub : (shown.parent ? '' : shown.type + ' · ') + shown.sub + ' · ' + (shown.status || '재원'), go: () => this.frFlash(shown.name + ' 열기'), goParent: () => this.frFlash((shown.parent || '') + ' 열기'), ...ico(shown.type, shown.icon) } : { resolved: false, name: '', status: '', type: '', sub: '', bg: '#EFEEEB', ink: '#2E2D29', icon: '', parent: '', hasParent: false, line: '', go: () => {}, goParent: () => {} },
       noMsgs: shown && !loading ? msgsAll.length === 0 : false,
       messages: (() => {
         if (!shown) return [];
