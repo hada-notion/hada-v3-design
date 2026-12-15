@@ -117,8 +117,10 @@
     const te = isNw ? null : (H.edit || this.ttlEd()), nw = isNw ? (H.nw || {}) : null, tabs = (typeof A.tabs === 'function' ? A.tabs(r, c) : A.tabs) || [], ti = Math.min(c.dtab || 0, Math.max(tabs.length - 1, 0));   /* 탭이 함수면 보기에 따라(피드 보기 = 기록 탭 없음, 대표 261210) */
     if (this.fkArm && typeof setTimeout !== 'undefined') { this.fkArm(); setTimeout(() => this.fkApply(), 0); }   /* 보조창 칸 공통 키보드(field-lib fk*, 대표 261213 '한번 선택, 두번 닫기') */
     this._dtabs = tabs.slice(); if (c.S.dtabL !== undefined) { const L0 = c.S.dtabL, k0 = tabs.indexOf(L0); setTimeout(() => { if (this.state.dtabL === L0) this.setState({ dtab: k0 >= 0 ? k0 : 0, dtabL: undefined }); }, 0); }
-    v.em = this.embedVals(!isNw && sel0 ? (A.em ? A.em(r, c, tabs[ti]) || null : null) || (A.embed ? this.embedDecl(A.embed[tabs[ti]], r) : null) : null, c); v.rc = v.em.rc || { on: false };   // 끼워 넣는 보기(대시보드 카드와 같은 명세 꼴) · 기록 부품 값(명세 em.rec → 틀 아래 ▼부품:rec-list)
-    const K = this.asDeclBlocks(A, r, c, tabs[ti], isNw, v.em.on, sel0, tabs[0]), DC = K.doc || null, I = K.img || null, D = (I && I.drop) || {}, Fo = isNw && A.foot ? A.foot(c) || null : null, no = () => {};
+    const isCl = (x) => !!x && typeof x.cols === 'string' && !!(x.left || x.right), EX0 = !isNw && sel0 ? (A.em ? A.em(r, c, tabs[ti]) || null : null) : null, CL = isCl(EX0) ? EX0 : (!isNw && sel0 && A.embed && isCl(A.embed[tabs[ti]]) ? A.embed[tabs[ti]] : null);   /* 단 선언 = cols 가 '3:1' 같은 글 + left · right (끼움 명세의 cols 는 표 칸 배열이라 구별) */   /* 개별 페이지 탭 = 단(대표 261214 '대시 두 형태'): 탭 선언 { cols:'3:1', left:{끼움 선언}, right:{…} } → 메뉴 탭 단(dashCols)과 같은 모양 — 마크업 부품 aside-cols */
+    if (CL) Object.assign(v, this.asCols(CL, r, !!(c && c.pg))); else Object.assign(v, { acOn: false, acGrid: '', acList: [] });
+    v.em = this.embedVals(!CL && !isNw && sel0 ? EX0 || (A.embed ? this.embedDecl(A.embed[tabs[ti]], r) : null) : null, c); v.rc = v.em.rc || { on: false };   // 끼워 넣는 보기(대시보드 카드와 같은 명세 꼴) · 기록 부품 값(명세 em.rec → 틀 아래 ▼부품:rec-list)
+    const K = this.asDeclBlocks(A, r, c, tabs[ti], isNw, v.em.on || !!CL, sel0, tabs[0]), DC = K.doc || null, I = K.img || null, D = (I && I.drop) || {}, Fo = isNw && A.foot ? A.foot(c) || null : null, no = () => {};
     /* 개별 페이지(대표 261211): 보조창과 한 선언 — 보조창을 넓은 전체 페이지로 보임(표 자리를 덮음). aside.page로 탭 · 머리 · 칸 · 보기를 페이지용으로 덮어씀, 주소 #/큰메뉴/메뉴/<id> */
     if (pgOn) { const M = this._frMenu || [], grp = M[this.state.rs], list = () => this.setState({ pg: false, aside: false, none: true });
       v.crumbTOn = true; v.crumbTOff = false; v.crumbT = r.name || ''; v.crumbPickB = list;
@@ -237,6 +239,7 @@
     if (C.leg) o.leg = C.leg;
     return o;
   }
+  asCols(D, r, pg) { const o = this.dashCols(D, r, pg ? undefined : true); return { acOn: !!o.dcOn, acGrid: o.dcGrid, acList: o.dcList }; }   /* 탭 단 값(dashCols 그대로, 이름만 ac*) */
   embedDecl(D, r) {
     if (!D || !(D.src || (D.edit && D.edit.field))) return null;
     const get = (x, k) => { if (x == null) return ''; if (x[k] != null) return x[k]; if (x.f && x.f[k] != null) return x.f[k]; let v; try { v = this.attrText ? this.attrText(x, k) : ''; } catch (e) { v = ''; } return v == null ? '' : v; };
