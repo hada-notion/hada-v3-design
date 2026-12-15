@@ -156,7 +156,7 @@
       { name: '희망 시작일', prop: '날짜', type: 'date', get: (r, e) => e[7], key: 'want', ph: '예: 2027.01.05', kind: 'date', pair: 'single', src: 'input' },
       { name: '주소', prop: '글', get: (r, e) => e[8], key: 'addr', ph: '예: 봄내시 새솔로 12' },
       { name: '형제/자매', prop: '선택', type: 'sel', get: (r, e) => e[9], noGroup: true },
-      { name: '사진', prop: '사진', type: 'img', get: (r) => r.img || '', key: 'img' }],
+      { name: '사진', prop: '사진', type: 'img', get: (r) => this.stuPhotoUrl(r), key: 'img' }],
     cardImg: '사진', icon: { '성격': '자동', '근거': '이름', '메뉴': ['학생', '재원생'], 색: (r) => { const c = (this.staffPp(String((r && r.name) || '').split('⁣')[0].trim(), 20)[0]) || null; return c ? [c.bg, c.ink] : ['⟦값:회색-2⟧', '⟦값:회색-6⟧']; } }   /* 카드 표지 = 사진(없으면 학년 색) · 보조창 머리 아이콘 = 학생 메뉴의 사람 모양(신규문의·재원생·퇴원생 어느 목록에서 열어도), 색 = 그 학생의 사람 색(사람 칩 ⋯ 색 편집과 같은 값, 없으면 회색) — icon을 두 번 적으면 뒤의 것이 앞을 덮어 색이 사라졌음 */
   }); }
   /* 학생 메뉴 5칸(대표 261211 메뉴 4판): 한 학생 DB를 메뉴마다 다르게 보임 — 학생 추가 [3,0] · 신규문의 [3,1] · 재원생 [3,2](기본) · 퇴원생 [3,3] · 학생현황 [3,4]. 데이터 · 저장은 하나(hada-v3-screen-stu), 메뉴마다 탭 · 처음 보기 · 덧붙는 열만 다름 */
@@ -1102,6 +1102,24 @@
   }
   // 서버 판 70 꼴: edit {src:{t:'students', id, c:'photo_consent'}, value:'true'|'false', expect}(실장 이상). 끄면 서버가 사진을 지움 → 확인창에서 먼저 알리고, 저장 뒤 목록을 다시 읽음
   //   사진 올리기 길(imageUpload → PUT → imageSave)은 이번 범위 아님
+  // 학생 사진 보이기(대표 261215 · 서버 docs/화면-창구-연결.md 4장 '그림'): 있으면 그 사진, 없거나 동의 꺼짐 · 불러오기 실패면 '' (카드 프로필 40 · 목록 앞 칸이 사람 아이콘으로)
+  //   r.img = 이 화면에서 바로 넣은 그림(체험 · 방금 올린 것) 먼저. 서버 줄은 칸 '사진'(경로) + '사진동의'(true)가 있을 때만 imageUrl{t,id,col}로 5분 서명 주소를 받아 둠 — 화면이 그리는 줄만(이 함수를 부를 때) 부르고, 같은 줄 · 같은 경로는 만료 30초 전까지 다시 안 부름(동시 4건까지, 실패하면 1분 쉼)
+  stuPhotoUrl(r) {
+    if (r && r.img) return r.img;
+    const C = r && r.srv, p = C && C['사진'] && C['사진'].v, ok = !!C && String((C['사진동의'] || {}).v) === 'true';
+    if (!r.sid || !p || !ok) return '';
+    const M = this._phC || (this._phC = {}), k = r.sid + '|' + p, e = M[k], now = Date.now();
+    if (e && e.url && now < e.exp) return e.url;
+    if (e && (e.pend || now < (e.retry || 0))) return '';
+    if ((this._phN || 0) >= 4) return '';
+    this._phN = (this._phN || 0) + 1; M[k] = { pend: true, url: '', exp: 0 };
+    this.srvCall({ op: 'imageUrl', t: 'students', id: r.sid, col: 'image' }).then((x) => {
+      this._phN = Math.max(0, (this._phN || 1) - 1);
+      M[k] = x && x.ok && x.url ? { url: x.url, exp: Date.now() + Math.max(30, (x.expiresIn || 300) - 30) * 1000 } : { url: '', exp: 0, retry: Date.now() + 60000 };
+      this.setState({ phT: Date.now() });
+    });
+    return '';
+  }
   stuSrvPhotoConsent(r, on) {
     if (!r || !r.sid) return Promise.resolve({ ok: false, why: '서버에 있는 학생만 바꿉니다' });
     const cur = ((r.srv || {})['사진동의'] || {}).v, op = { op: 'edit', src: { t: 'students', id: r.sid, c: 'photo_consent' }, value: on ? 'true' : 'false' }; if (cur != null) op.expect = String(cur);   // expect = 학생목록 '사진동의' 현재값('true' | 'false')
