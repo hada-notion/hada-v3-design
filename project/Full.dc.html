@@ -75,6 +75,7 @@ aside[aria-label^="채팅 ·"]:hover button[aria-label="채팅 접기"],aside[ar
 [data-root][data-nar="1"][data-drawer="1"] [data-part="서랍 바깥"]{display:block;position:fixed;inset:0;z-index:calc(var(--z-서랍,130) - 1);border:0;background:rgba(31,30,27,0.32);cursor:default}
 [data-root][data-nar="1"] aside[data-aside],[data-root][data-nar="1"] [data-part="채팅 칸"] aside:not([aria-label^="채팅 스레드 목록"]){position:fixed!important;inset:0;width:auto!important;flex:none!important;border-left:0!important;z-index:var(--z-시트,110);background:#FFFFFF}
 [data-root][data-nar="1"] aside[data-aside] .awh,[data-root][data-nar="1"] aside[aria-label^="채팅 스레드 목록"]{display:none}
+[data-root][data-nar="1"] nav[aria-label="이동 경로"]>*:not(:first-child){display:none}   /* 좁은 꼴: 이동 경로는 첫 칸(메뉴 › 화면) 하나만 — 뒤쪽 세부 칸은 접음 */
 @media (prefers-reduced-motion:reduce){[data-root][data-nar="1"] [data-part="사이드 칸"],[data-root][data-nar="1"] [data-part="학원 칸"]{transition:none!important}}
 /* ▲틀:css */
 </style>
