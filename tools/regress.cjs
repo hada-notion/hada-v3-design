@@ -358,6 +358,21 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
       if (!o2 || o2.__fail || !o2.range) bad(w, "입력창이 3초 안에 사라짐(유지 안 됨)");
       process.stdout.write(`  결함 ${w} → 입력창 ${o1.range.l},${o1.range.t} · 셀 ${c.l},${c.t} · 보조창 ${o1.aside}\n`);
     }
+    // ② 운영일정(cal) 월간 격자(대표 261214 · 조립 운영 asm-05-cal이 화면을 미니 달력 + 제목 없는 목록으로 바꿔 예시 일정이 사라졌던 결함): 처음 열면 월간 격자 칸 28개 이상 · 예시 일정 칩 1개 이상 · 칩마다 제목 글이 있어야 함. 월간이 아닌 새 꼴이 확정되면 이 기대값을 새 꼴에 맞게 고침(고치는 사람이 같은 자리에서).
+    {
+      const w = "운영일정(cal) 처음 화면";
+      await send("Page.navigate", { url: base + "/index.html?demo=1&srv=0" }); await sleep(1500);
+      await evalv(`localStorage.removeItem('hada-v3-app'); sessionStorage.clear(); 1`, 5000);
+      await send("Page.navigate", { url: base + "/app/cal.html?srv=0" }); await sleep(1800);
+      const o = await evalv(`(() => { const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }; const days = [...document.querySelectorAll('[data-day]')].filter(vis), chips = [...document.querySelectorAll('.cal-ev')].filter(vis); return { days: days.length, chips: chips.length, blank: chips.filter(c => !(c.textContent || '').trim()).length, none: (document.body.innerText.match(/이날은 없습니다/g) || []).length }; })()`, 8000);
+      if (!o || o.__fail) bad(w, (o && o.__fail) || "읽지 못함");
+      else {
+        if (o.days < 28) bad(w, "월간 격자 칸이 " + o.days + "개(28개 이상이어야 함) — 미니 달력 · 목록 꼴로 바뀌었거나 달력이 안 그려짐");
+        if (o.chips < 1) bad(w, "예시 일정이 한 개도 안 보임(일정 칩 0개)");
+        if (o.blank > 0) bad(w, "제목 없는 일정 칩 " + o.blank + "개(칩 글이 비어 있음)");
+      }
+      process.stdout.write(`  결함 ${w} → 칸 ${o && o.days} · 일정 칩 ${o && o.chips} · 빈 칩 ${o && o.blank}\n`);
+    }
     await evalv(`localStorage.removeItem('hada-v3-app'); sessionStorage.clear(); 1`, 5000);
     results.push({ id: "defect", rs: "-", ss: "-", title: "결함 줄", tabs: [], clicks: 0, pops: {}, ms: Date.now() - ts, issues: fi });
     process.stdout.write(`defect [-,-] 결함 줄 — 문제 ${fi.length} (${Math.round((Date.now() - ts) / 1000)}s)\n`);
