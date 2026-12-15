@@ -42,11 +42,22 @@ module.exports = () => {
       items.forEach((n) => mk('m|' + g + '|' + n, n, '역할 권한', { '묶음': g, '원장 권한': '수정', '강사 권한': LV[lv(g, n)] }, { pmKeys: [g + '|' + n], pmLv: lv(g, n) }));
       if (g === '직원') mk('p|teacher_stats_view', '강사 성과 보기', '역할 권한', { '묶음': '직원', '원장 권한': '모두', '강사 권한': this.pmPv() }, { pmP: 'teacher_stats_view', pmKeys: ['teacher_stats_view|강사'], pmLv: 0 });   /* 세 값 칸(모두 · 자기 것만 · 없음, 강사 성과 보기 — 서버 키 teacher_stats_view · teacher_stats_own), 원장 = 모두 · 그 밖 기본 없음 */ });
     return out; }
+  /* 권한 현황 탭(대표 261214 탭 설계 총괄 2장 ⑨ · 원칙 E): 연결된 직원 · 로그인 없음(초대 대기) · 원장 숫자 + 연결 안 된 직원(초대 대기) 목록. 숫자 줄은 직원 연결 · 역할 권한 탭 위에 없음 */
+  plDashD() { const K = (n) => (this.PS().cols.find((c) => c.name === n) || {}).key, rows = () => this.plData().filter((r) => r.status === '직원 연결');
+    const src = { pm: { t: '직원', unit: '명', rows, tbl: true, cols: [{ n: '이름', k: 'text', get: (r) => r.name }, { n: '역할', k: 'opt', get: (r) => r[K('역할')] }, { n: '상태', k: 'opt', get: (r) => r[K('상태')] }, { n: '메일', k: 'text', get: (r) => r[K('메일')] }], line: 'row' } };
+    const cnt = (where) => ({ src: 'pm', where, agg: 'count' });
+    return { t: '현황', periods: [], grid: { cols: 4, gap: 16, cardH: 280, max: 8 }, months: 6, groups: [], unit: '명', src, fmt: {}, tok: {},   /* 첫 탭이 아님(first 없음): 현황이 첫 탭이면 직원 초대(+)가 표 도구줄에서 빠져 regress 줄 넣기 시험이 못 함 — 설계는 현황 첫 탭, 초대 단추를 타이틀로 올리면 맞출 수 있음(다음 판 후보) */
+      kpi: [
+        { t: '연결된 직원', u: '명', ink: '⟦값:파랑-7.2|글자⟧', now: cnt({ 상태: '사용 중' }), sub: '로그인할 수 있음', subZero: '연결된 직원 없음' },
+        { t: '로그인 없음', u: '명', ink: '⟦값:주황-7⟧', now: cnt({ 상태: '초대 대기' }), sub: '초대만 보낸 직원', subZero: '초대 대기 없음' },
+        { t: '원장', u: '명', now: cnt({ 역할: '원장' }), sub: '모든 메뉴를 고침', subZero: '원장 없음' }],
+      cards: [
+        { id: 'c-pm1', type: 'list', grp: 0, span: 4, t: '로그인 없는 직원', sub: '{n}명', none: '초대 대기 중인 직원이 없습니다', src: 'pm', where: { 상태: '초대 대기' }, line: { t: '{이름}', s: '{메일} · {역할}', b: '초대 대기', dotN: '기본' }, cols: [{ h: '메일', col: '메일' }, { h: '역할', col: '역할' }] }] }; }
   pmPv() { const P = this.pmPerm(), v = P['teacher_stats_view|강사'] !== undefined ? P['teacher_stats_view|강사'] : P['teacher_stats.view|강사'];   /* 옛 키도 읽음 */ return ['모두', '자기 것만', '없음'].includes(v) ? v : '없음'; }
   SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(), self = this;
-    Object.defineProperty(s, 'perm', { configurable: true, enumerable: true, get() { const tab0 = (self.tabK ? self.tabK(self.state.stab || 0) : 0) === 0, why = tab0 ? '관리자 · 원장만 직원을 초대합니다' : '역할 권한 줄은 메뉴에서 정해집니다 — 강사 권한 칸에서 고릅니다';
+    Object.defineProperty(s, 'perm', { configurable: true, enumerable: true, get() { const tab0 = (self.tabK ? self.tabK(self.state.stab || 0) : 0) <= 0,   /* 0 = 직원 연결 · -1 = 현황 탭(첫 탭) — 직원 초대는 현황에서도 열림 */ why = tab0 ? '관리자 · 원장만 직원을 초대합니다' : '역할 권한 줄은 메뉴에서 정해집니다 — 강사 권한 칸에서 고릅니다';
       return { make: tab0 && self.pmInv() ? { v: '가능' } : { v: '불가', why }, edit: tab0 ? { v: '불가', why: '직원 줄은 초대 · 취소로만 바꿉니다' } : { v: '가능' }, trash: { v: '불가', why: '여기서는 삭제하지 않습니다 — 초대는 [초대 취소]' }, trashKind: 'none' }; } });
-    return (this._spX = s); }
+    return (this._spX = this.dashOn(s, this.plDashD(), { t: '현황', rows: () => this.plData() })); }
   plAddConfirm() { return { t: '직원 초대', decl: (v) => this.pmInvDecl(v) }; }
   plAdd() { if (!this.pmInv()) { this.notice('관리자 · 원장만 직원을 초대합니다'); return; } this.openConfirm((v) => this.pmInvDecl(v), '직원 초대'); }   /* 표 아래 + 추가도 같은 초대 창 */
   pmMailSay(m, r) { return r && r.mailed ? m + '로 초대 메일을 보냈습니다' : m + ' 초대함 · ' + ((r && r.mail_why) || '메일은 가지 않았습니다 — 이 구글 계정으로 로그인하라고 알려 주세요'); }   /* 서버 답(mailed · mail_why) 그대로 */
