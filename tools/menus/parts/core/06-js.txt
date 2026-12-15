@@ -397,8 +397,8 @@
   // 줄 높이가 하나로 정해질 때만(묶음 없음 · 줄바꿈 없음 · 표 보기): 묶음 칸 합치기 · 줄마다 다른 높이는 전부 그대로 그림
   vWin(n, rowH, ok) {
     const VO = 12;
-    const WR = typeof WINROWS !== 'undefined' ? WINROWS : null;   /* 나눠 그리기 부품(win-rows, 대표 261214 문턱 500줄): 줄 자르기 계산은 WINROWS.range 한 곳 — 위·아래 빈 줄(vTop · vBot)은 02-markup */
-    if (!ok || n < (WR ? 500 : 41) || typeof document === 'undefined' || !document.querySelector) { this._vw = null; return { on: false, s: 0, e: n, vTop: 0, vBot: 0 }; }
+    const WR = typeof WINROWS !== 'undefined' ? WINROWS : null;   /* 나눠 그리기 부품(win-rows, 대표 261214 문턱 100줄 — 표는 오늘 · 기간 · 캘린더로 먼저 줄여 봄): 줄 자르기 계산은 WINROWS.range 한 곳 — 위·아래 빈 줄(vTop · vBot)은 02-markup */
+    if (!ok || n < (WR ? 100 : 41) || typeof document === 'undefined' || !document.querySelector) { this._vw = null; return { on: false, s: 0, e: n, vTop: 0, vBot: 0 }; }
     const b = document.querySelector('[data-tbxbox]'), hr = b && b.querySelector('.tbx-row'), sm = b && b.querySelector('.tbx-sum'), hh = ((hr && hr.offsetHeight) || 41) + (sm ? sm.offsetHeight : 0);   /* 머리 + 합계 줄(명세 sumTop) */
     const top = b ? b.scrollTop : 0, h = (b && b.clientHeight) || (typeof window !== 'undefined' && window.innerHeight) || 900;
     let s, e; if (WR) { const R = WR.range(Math.max(0, top - hh), h, rowH, n, VO); s = R.from; e = Math.max(s + 1, R.to); } else { s = Math.max(0, Math.floor((top - hh) / rowH) - VO); e = Math.min(n, Math.max(s + 1, Math.ceil((top + h - hh) / rowH) + VO)); }
