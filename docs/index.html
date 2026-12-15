@@ -1635,12 +1635,16 @@ const goRoute=(R)=>{ NAV=true; clearTimeout(NAVT); NAVT=setTimeout(()=>{ NAV=fal
 // 주소 복사(보조창 메뉴): 틀 주소가 지금 자리로 바뀐 뒤 복사
 function copyUrl(){ const u=location.href, ok=()=>toast('주소를 복사했습니다. 붙여넣으면 이 자리로 바로 열립니다.'), old=()=>{ const t=document.createElement('textarea'); t.value=u; t.style.cssText='position:fixed;opacity:0'; document.body.appendChild(t); t.select(); let r=false; try{ r=document.execCommand('copy'); }catch(e){} t.remove(); if(r) ok(); else toast('복사하지 못했습니다. 주소 창에서 복사해 주세요.'); };
   try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, old); else old(); }catch(e){ old(); } }
-const load=id=>{ const f=fr(id); if(f&&!f.getAttribute('src')&&f.dataset.src) f.setAttribute('src',f.dataset.src); };
+const load=id=>{ const f=fr(id), s=f&&f.getAttribute('src'); if(f&&(!s||s==='about:blank')&&f.dataset.src) f.setAttribute('src',f.dataset.src); };
+/* 살아 있는 화면 iframe은 최근 6개만(LRU, 대표 승인 261215 성능): 메뉴를 돌수록 숨은 iframe(화면 하나 평균 2MB · 노드 수천~수만)이 쌓여 문서 70개+ — 오래된 것은 src를 about:blank로 바꿔 닫음(READY도 지움). 지금 화면은 뺌. 다시 열면 새로 읽고 화면 상태는 주소 · 저장값으로 복원(PEND로 ready 뒤 자리 보냄). 되돌리기 = 이 커밋 되돌림 */
+const LRUMAX=6, LRU=[];
+const unload=id=>{ const f=fr(id), s=f&&f.getAttribute('src'); if(f&&s&&s!=='about:blank'){ f.setAttribute('src','about:blank'); READY[id]=0; } };
+const touch=id=>{ const i=LRU.indexOf(id); if(i>=0) LRU.splice(i,1); LRU.push(id); while(LRU.length>LRUMAX){ const v=LRU.find(x=>x!==cur); if(v==null) break; LRU.splice(LRU.indexOf(v),1); unload(v); } };
 /* 미리 불러오기 뺌(261214 화면 속도): 들어가자마자 시작하기 화면 11개를 몰래 불러 CPU를 6초 넘게 씀(4배 느린 CPU에서 스크립트 3.4~3.8초) — 그동안 누른 화면이 2~3배 느려짐.
    화면은 처음 누를 때 불러옴(PEND로 ready 뒤 자리 보냄). 재 본 숫자: 과제 log · 2-4 보고 */
 /* Ctrl K 검색 창은 틀에서 뗌(대표 261213) — 껍데기 Ctrl K 넘기기도 뺌 */
 window.addEventListener('keydown',e=>{ if(e.key!=='Escape'||e.defaultPrevented||e.isComposing||!cur) return; const t=e.target; if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]')) return; if(document.querySelector('[role=dialog][aria-modal=true]')) return; post(cur,{key:'esc'}); });   /* Esc: 초점이 껍데기(메뉴 · 경로를 누른 뒤)에 있어도 지금 화면의 Esc 겹 순서대로(규칙 5-9, 대표 작업 261213 개별 페이지가 Esc로 안 닫힘) — 껍데기 자기 겹(프로필 메뉴 등)은 preventDefault로 먼저 */   /* Ctrl K: 초점이 껍데기에 있어도 지금 화면의 검색 창(대표 261209 범위 6) */
-function show(id){ cur=id; load(id); IDS.forEach(x=>{ fr(x).classList.toggle('on',x===id); post(x,{act:x===id}); }); const f=fr(id); try{ f.focus(); f.contentWindow.focus(); }catch(e){} }
+function show(id){ cur=id; load(id); touch(id); IDS.forEach(x=>{ fr(x).classList.toggle('on',x===id); post(x,{act:x===id}); }); const f=fr(id); try{ f.focus(); f.contentWindow.focus(); }catch(e){} }
 window.addEventListener('message',e=>{ const m=e.data; if(!m||!m.hada||!m.from) return;
   if(m.logout){ logout(); return; }
   if(m.ready){ READY[m.from]=1; if(typeof hookFrame==='function') hookFrame(fr(m.from)); if(G.br!=null) post(m.from,{setCur:G.br}); if(PEND[m.from]){ post(m.from,PEND[m.from]); delete PEND[m.from]; } post(m.from,{act:m.from===cur}); return; }
