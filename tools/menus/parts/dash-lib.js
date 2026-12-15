@@ -23,6 +23,7 @@
   // 숫자 카드(대표 261211 "격자로 옮기고 직접 추가까지"): 명세 kpi[] = 필수 숫자 카드, 직접 만든 숫자 카드 = vw.dc[uid]{ nagg: 'count'|'sum'|'avg', ncol: 숫자 칸, nfc: 조건 칸, nfv: 조건 값 }
   numCalc(c, data, CD, VW, DF) {
     const W = ((VW.dc || {})[CD.id]) || {};
+    if (c.srvOff) return { t: c.t, v: '–', u: '', d: String(c.srvOff), dc: '⟦값:회색-6|글자⟧', ink: '⟦값:회색-6|글자⟧' };   /* 서버 모드에서 서버 보기로 아직 안 이은 숫자 = 숫자 대신 – 와 '서버 연결 전'(체험 값을 안 섞음) */
     if (!c.custom && c.now && (typeof c.now === 'object' || typeof c.now === 'function')) {   /* 선언 숫자 카드(대표 261211): now · prev = 계산(dashCalc), sub = 글틀 {이름} + vals{이름: 계산}, subAlt = prev가 없을 때 글틀, good:'down' = 줄어야 좋은 숫자, inkPos = 0보다 크면 이 글자색 */
       const Dd = CD.D, fv = (x) => this.dashFmtN(x), nowV = this.dashCalc(Dd, c.now), env = { now: nowV }, u = c.u || DF.unit, tp = (t) => { const o = {}; Object.keys(c.vals || {}).forEach((k) => { o[k] = fv(this.dashCalc(Dd, c.vals[k], env)); }); return this.dashTpl(Dd, t, (k) => o[k]); };
       const ink = c.inkPos && nowV > 0 ? c.inkPos : (c.ink || '⟦값:회색-9|글자⟧'), hasPrev = c.prev != null, pv = hasPrev ? this.dashCalc(Dd, c.prev, env) : null;
