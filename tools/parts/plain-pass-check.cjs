@@ -36,6 +36,10 @@ try {
     { const CL = fs.readFileSync(path.join(ROOT, "tools/menus/parts/cal-lib.js"), "utf8"), TP = (f) => fs.readFileSync(path.join(ROOT, "tools/parts/tpl", f), "utf8");
       ok(!/\b(?:td|today\(d\)|o === 0|ymd\(d\) === T) \? '(?:#E8EDF8|var\(--강조-연한바탕[^']*)'/i.test(CL), "캘린더 오늘 칸 · 머리 · 목록 · 근무표 머리에 배경색 없음(오늘 = 날짜 숫자만 · 대표 261215)");
       ok(["cal-month.html", "cal-week.html"].every((f) => /border-radius:999px[^"]*background:\{\{(?:c|col)\.dbg\}\}/.test(TP(f))) && /dbg: td \? accent/.test(CL), "캘린더 오늘 날짜 숫자 = 강조색 채운 원(모서리-둥근 + dbg)"); }
+      { const C6 = fs.readFileSync(path.join(ROOT, "tools/menus/parts/core/06-js.txt"), "utf8"), M2 = fs.readFileSync(path.join(ROOT, "tools/menus/parts/core/02-markup.txt"), "utf8"), P5 = fs.readFileSync(path.join(ROOT, "tools/menus/parts/core/05-js.txt"), "utf8");   /* 보기 설정 팝오버 = 한 설정 한 곳(대표 261215) */
+        ok(!/aria-label="캘린더 모양" style="[^"]*"><sc-for list="\{\{vCv\}\}"/.test(M2) && !/v\.vCv\b/.test(fs.readFileSync(path.join(ROOT, "tools/menus/parts/cal-lib.js"), "utf8")), "보기 설정 팝오버에 '캘린더 모양' 칸 없음(세부 칩 한 곳)");
+        ok(!/\{\{vArOn\}\}|\{\{vAr\}\}/.test(M2) && !/v\.vAr\b/.test(C6) && /g === '갤러리' \? \{ mode: 8, ar: 1 \}/.test(P5), "갤러리 = 가로 하나(표지 모양 칸 없음 · 세로 세부 없음)");
+        ok(/vIsGal/.test(M2) && /v\.vCiOn = IC2\.length > 0 && NV\.mode === 8/.test(C6) && fs.existsSync(path.join(ROOT, "tools/parts/tpl/info-card.html")), "목록>카드 = 정보 카드 부품(info-card) · 표지 설정은 갤러리만"); }
     let msg = null; t2.c.flash = (m) => { msg = m; }; t2.c.embedDecl({ src: "own:목록", add: { go: "없는메서드" } }, { nid: "z1", 목록: [] }).add.go(); ok(/없는메서드/.test(msg || ""), "없는 이름 = 안내 글(조용히 안 넘어감)"); }
   { const r3 = run("S.colX={'정원':{readOnly:{why:'서버 값 — 고칠 수 없음'}}}", path.join(OUTD, "d.html")), t3 = spec(path.join(OUTD, "d.html")), c3 = t3.sp.cols.find((c) => c.name === "정원");
     ok(r3.status === 0 && c3.readOnly && c3.readOnly.why === "서버 값 — 고칠 수 없음" && t3.c.roColNo(c3) === "서버 값 — 고칠 수 없음", "열 readOnly{why} 값이 SPEC 열까지 · 이유 글로 막음(roColNo)"); }
