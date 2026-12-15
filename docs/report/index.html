@@ -352,20 +352,20 @@
   function homeHtml() {
     var H = S.home || {}, w = H.wk, s = (w && w.summary) || {}, r = S.rep, cls = classes();
     function rate(v, frac) { return /^0\/0$/.test(String(frac || '')) ? null : num(v); }
-    var h = GP.homeHead(H.academy, S.student) + '<div class="hm">';
+    var h = GP.homeHead(H.academy, S.student) + '<div class="hm-wrap">';
     if (w) {
       var aR = rate(s.출석률, s.출석), hR = rate(s.과제이행률, s.과제);
-      h += '<section class="hs hn"><div class="sh">이번 주<span class="hsub">' + esc(periodLabel(w)) + ' · ' + esc(w.class) + '</span></div><div class="kpi">'
+      h += '<section class="hm-s hm-n"><div class="sh">이번 주<span class="hm-sub">' + esc(periodLabel(w)) + ' · ' + esc(w.class) + '</span></div><div class="kpi">'
         + kc('출석률', aR, '%', aR == null ? '수업 없음' : (s.출석 ? esc(s.출석) + '회' : ''))
         + kc('과제 이행률', hR, '%', hR == null ? '이 주 마감 없음' : (s.과제 ? esc(s.과제) + '건' : ''))
         + kc('평가 평균', num(s.평가평균), '점', num(s.평가평균) == null ? '이 주 테스트 없음' : '') + '</div>'
-        + '<button class="lk hgo" data-a="rep" data-v="' + esc(w.id) + '">주간 보고서 보기 ›</button></section>';
+        + '<button class="lk hm-more" data-a="rep" data-v="' + esc(w.id) + '">주간 보고서 보기 ›</button></section>';
     }
-    h += '<section class="hs hc"><div class="sh">수강 중인 반<span class="hsub">' + cls.length + '개</span></div><div class="cls">' + cls.map(function (c) {
+    h += '<section class="hm-s hm-c"><div class="sh">수강 중인 반<span class="hm-sub">' + cls.length + '개</span></div><div class="hm-cls">' + cls.map(function (c) {
       var mine = S.list.filter(function (x) { return x.class === c.name; }), last = newest(mine.filter(function (x) { return x.cycle !== '수료'; })) || newest(mine);
       return GP.homeCls(c.name, c.cycles.map(function (k) { return CYC[k]; }).join(' · '), last ? md(last.from) : '');
     }).join('') + '</div></section>';
-    if (r && (r.memo || r.class_memo)) h += '<section class="hs hw"><div class="sh">선생님 한마디<span class="hsub">' + esc(CYC[r.cycle] + ' ' + periodLabel(r)) + '</span></div>' + notes(r) + '</section>';
+    if (r && (r.memo || r.class_memo)) h += '<section class="hm-s hm-w"><div class="sh">선생님 한마디<span class="hm-sub">' + esc(CYC[r.cycle] + ' ' + periodLabel(r)) + '</span></div>' + notes(r) + '</section>';
     return h + '</div>';
   }
 
