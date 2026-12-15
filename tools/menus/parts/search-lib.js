@@ -18,9 +18,8 @@
     if (ty === 'date') { const m = /^(\d{4})\D(\d{1,2})(?:\D(\d{1,2}))?/.exec(t); if (m) { o.push(m[1] + '.' + m[2].padStart(2, '0') + (m[3] ? '.' + m[3].padStart(2, '0') : ''), (+m[2]) + '월'); const sh = this.propDateShow ? this.propDateShow(t) : null; if (sh) o.push(sh); } }   /* 화면에 보이는 꼴('2012/3/14(수)')로도 맞음 — 표시와 검색이 같은 날짜 함수(propDateShow) */
     return o;
   }
-  srchHit(r, q, AT) {   /* 줄 r이 검색어 q에 맞나. AT = 표의 칸 이름들 */
-    q = String(q || '').trim(); if (!q) return true; const P = this.SPEC(), qc = /^[ㄱ-ㅎ]+$/.test(q);
-    const cols = this.srchCols(AT || this.AT()); if (!cols.includes(P.tn)) cols.unshift(P.tn);
-    return cols.some((a) => this.srchTexts(r, a).some((x) => x.includes(q)) || (qc && a === P.tn && this.srchCho(this.srchTexts(r, a)[0]).includes(q)));
+  srchHit(r, q, AT) {   /* 줄 r이 검색어 q에 맞나. AT = 표의 칸 이름들 — 낱말을 띄어 쓰면 모두 맞는 줄만(P04b '고1 수학', 낱말마다 어느 칸이든) */
+    q = String(q || '').trim(); if (!q) return true; const P = this.SPEC(), cols = this.srchCols(AT || this.AT()); if (!cols.includes(P.tn)) cols.unshift(P.tn);
+    return q.split(/\s+/).every((w) => { const qc = /^[ㄱ-ㅎ]+$/.test(w); return cols.some((a) => this.srchTexts(r, a).some((x) => x.includes(w)) || (qc && a === P.tn && this.srchCho(this.srchTexts(r, a)[0]).includes(w))); });
   }
   // ●검색

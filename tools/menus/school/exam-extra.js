@@ -20,10 +20,10 @@
     this.exYears().forEach((y) => ['지필고사', '모의고사'].forEach((kind) => SC.forEach((s) => this.exRounds(s, y).filter((q) => q.kind === kind).forEach((q) => {
       const S = this.slExStu(s).filter((x) => kind === '지필고사' || /^고/.test(x.grade)), G = {}; S.forEach((x) => { if (x.grade) G[x.grade] = 1; });
       Object.keys(G).sort((a, b) => this.exGr(a) - this.exGr(b) || a.localeCompare(b)).forEach((g) => {
-        const R = S.filter((x) => x.grade === g), av = R.map((x) => avg(sub.map((b) => this.slScore(x.k, y, q.sk, b))));
+        const R = S.filter((x) => x.grade === g), av = R.map((x) => avg(sub.map((b) => this.slScore(x.k, y, q.sk, b)))), inN = R.filter((x) => sub.some((b) => { const v = this.slScore(x.k, y, q.sk, b); return v !== '' && v != null; })).length;   /* 입력 n명 = 점수가 하나라도 있는 학생(서버 판 95 '학교시험메모' 입력수와 같은 정의 — 점수 칸이 있는 줄) */
         out.push({ k0: 'ex:' + s.id + ':' + y + ':' + q.sk + ':' + g, name: y + '학년도 ' + q.rd, status: kind,
           x: { exSid: s.id, exSn: s.name, exY: y, exSk: q.sk, exG: g, exP: q.past, exK: kind },
-          f: { '회차': q.rd, '학교': s.name, '학년': g, '시험일': q.on, '진행': q.past ? '완료' : '예정', '학년도': y + '학년도', '응시': R.length, '평균': q.past ? avg(av) : '' } });
+          f: { '회차': q.rd, '학교': s.name, '학년': g, '시험일': q.on, '진행': !q.past ? '예정' : (R.length && inN >= R.length ? '입력 완료' : '입력 대기'), '학년도': y + '학년도', '응시': R.length, '입력': inN, '평균': q.past ? avg(av) : '' } });   /* 상태(탭설계-13): 예정 · 입력 대기 · 입력 완료 = 입력수 = 대상수(체험은 응시 수) */
       });
     }))));
     return out.sort((a, b) => String(b.f['학년도']).localeCompare(String(a.f['학년도'])) || String(a.f['시험일']).localeCompare(String(b.f['시험일'])) || a.f['학교'].localeCompare(b.f['학교']) || this.exGr(a.f['학년']) - this.exGr(b.f['학년']));
