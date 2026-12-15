@@ -35,6 +35,7 @@
 .lbc[data-sq="1"][data-chk="1"]{outline:1px solid rgba(47,79,168,0.35)}
 .lbc[data-sq="1"][data-chk="0"]:hover{background:#F7F8FC}
 html[data-narrow] [data-cgrid]{grid-template-columns:1fr!important;gap:⟦값:간격-기본⟧px!important;padding-left:0!important}   /* 좁은 꼴(보조창 · 폰, 대표 261214): 카드는 한 열 줄 — 박스 격자 없이 폭 가득 */
+html[data-narrow] [data-cgrid]:not([data-lst="1"]) .lbc[data-sq="0"] .lbc-cv{aspect-ratio:auto!important;height:128px!important}html[data-narrow] [data-cgrid]:not([data-lst="1"]) .lbc[data-sq="0"][data-img="1"] .lbc-cv{height:160px!important}   /* 좁은 꼴 카드 표지 띠(대표 261214 간소화): 한 열이면 세로 비율 표지가 화면보다 커져 높이를 고정 */
 .lbc[data-sq="1"] .lbc-cv{flex:1;min-height:56px;border-radius:0 !important;box-shadow:none !important}
 .lbc[data-sq="1"] .lbc-tx{padding:⟦값:간격-칸여백⟧px ⟦값:간격-칸여백⟧px ⟦값:간격-칸여백⟧px}
 .lbc[data-sq="2"]{padding:0 !important;gap:0 !important;overflow:hidden;background:#FFFFFF;filter:drop-shadow(0 1px 2px rgba(31,30,27,0.16))}   /* 정보만큼 길어지는 카드(대표 261211): 띠는 같은 높이, 글만 아래로 */
