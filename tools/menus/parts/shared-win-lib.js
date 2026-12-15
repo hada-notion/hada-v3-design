@@ -63,7 +63,7 @@
     const CL = o.classes || [];
     return (v) => { const cid = v.cls === undefined ? ((CL[0] || {}).k || '') : v.cls, day = v.day === undefined ? o.today : v.day, cn = (CL.find((x) => x.k === cid) || {}).t || '';
       return { title: '반 이동 · ' + o.nm, w: ⟦값:창폭-기본⟧, okT: '반 이동', okOff: o.can === false ? '반 이동은 원장 · 실장만 합니다' : !CL.length ? '옮길 클래스가 없습니다' : !cid ? '옮길 클래스를 골라 주세요' : !day ? '이동일을 정해 주세요' : '',
-        fields: [{ id: 'cls', label: '옮길 클래스', kind: 'sel', v: cid, opts: CL.map((x) => ({ v: x.k, t: x.t })) }, { id: 'day', label: '이동일', kind: 'date', v: day }],
+        fields: [{ id: 'cls', label: '옮길 클래스', kind: 'pick', ph: '클래스 고르기', phSearch: '클래스 · 과목 · 강사로 찾기', v: cid, recent: 'hada-v3-recent-cls', opts: [{ v: '__cur', t: o.cls || '지금 반', dim: true, right: '지금 반', tip: o.nm + '은(는) 지금 이 반을 수강 중입니다 — 다른 반을 고르세요' }].concat(CL.map((x) => { const b = (o.mine || []).find((m) => m.k === x.k); return { v: x.k, t: x.t, sub: x.sub || '', lead: x.lead || '', group: x.group || '', dim: !!b, right: b ? '수강 중' : '', tip: b ? o.nm + '은(는) 이미 이 클래스에 수강 중입니다' : '' }; })) }, { id: 'day', label: '이동일', kind: 'date', v: day }],   /* 새 반 고르기 팝오버(C-P32 02): 지금 반은 '지금 반'으로 흐림 · 이미 수강 중인 반도 흐림(o.mine) */
         lnT: '이 일이 일으키는 것', lines: [this.winLine(o.cls + ' 수강을 닫고 ' + cn + ' 수강을 ' + String(day || '').replace(/-/g, '.') + '부터 이어 만듭니다', 'make'), this.winLine('거절되면 서버가 준 문구를 그대로 알려 드립니다', 'ref')], resultT: '반 이동을 보냈습니다',
         ok: () => { const z = o.save ? o.save({ cls: cid, day, cn }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
   }
