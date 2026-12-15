@@ -8616,9 +8616,18 @@ class Component extends DCLogic {
         mk[N.k] = { s: 'plan', date, s0, e0, who: ex ? ex.who : '', room, n: N.n, g: N.g, note: N.cls + ' ' + N.when + ' 결석분', when: a[1] + '월 ' + a[2] + '일 ' + s0, what: '보강 시간 ' + s0 + '–' + e0 };
         try { localStorage.setItem('hada-v3-screen-att', JSON.stringify(Object.assign({ v: 2 }, st, { s: Object.assign({}, S, { mk }) }))); } catch (e) { return { ok: 0, fail: ['저장하지 못했습니다 — 다시 시도해 주세요'] }; }
         this.setState({ ttRev: (this.state.ttRev || 0) + 1 }); return { ok: 1, fail: [] }; } }; }
+  // W-보강안함(조립-04 4장 · 대표 261214 '보강 안 함 사유 = 자유 한 줄'): 배정 전 줄에서 보강을 안 하기로 함 — 단계 '보강 안 함'(완료 쪽으로 빠짐) · 보강 필요 목록에서 빠짐. 저장 = hada-v3-screen-att mk[결석키] = { s: 'skip', why }(보강 표가 읽는 모양 그대로). 서버 칸(보강 안 함 · 사유 저장)은 요청 전 — 서버 모드는 읽기만.
+  mkSkipDecl(r) { const key = r.k0, who = (r.f && r.f['학생']) || r.name;
+    return (v) => ({ title: '보강 안 함 · ' + who, okT: '보강 안 함', okOff: '', whoT: '보강 안 할 결석', who: [who + ' · ' + ((r.f && r.f['원래 수업']) || '')], fields: [{ id: 'why', label: '사유(한 줄, 선택)', kind: 'text', v: v.why === undefined ? '' : v.why }],
+      lnT: '이 일이 일으키는 것', lines: [{ t: "보강 단계가 '보강 안 함'으로 바뀌고 보강 필요 목록에서 빠집니다" }, { t: '이미 입력된 출결 기록은 그대로 남습니다' }], resultT: '보강 안 함으로 정했습니다',
+      ok: (w) => { let st = {}; try { st = JSON.parse(localStorage.getItem('hada-v3-screen-att') || '{}') || {}; } catch (e) { st = {}; }
+        const S = st.s || {}, mk = Object.assign({}, S.mk || {}); mk[key] = { s: 'skip', why: String((w && w.why) || '').trim() };
+        try { localStorage.setItem('hada-v3-screen-att', JSON.stringify(Object.assign({ v: 2 }, st, { s: Object.assign({}, S, { mk }) }))); } catch (e) { return { ok: 0, fail: ['저장하지 못했습니다 — 다시 시도해 주세요'] }; }
+        this.setState({ ttRev: (this.state.ttRev || 0) + 1 }); return { ok: 1, fail: [] }; } }); }
   plBtns(r) {
     if (!r || r.status !== '배정 전') return [];
-    return [{ id: 'assign', t: '보강 잡기', tone: 'primary', off: this.mkCanAssign() ? undefined : '보강을 잡는 일은 원장·실장만 합니다', go: () => this.winOpen('makeup', this.mkAssignCtx(r)) }]; }
+    const can = this.mkCanAssign(), off = can ? undefined : '보강을 잡는 일은 원장·실장만 합니다';
+    return [{ id: 'assign', t: '보강 잡기', tone: 'primary', off, go: () => this.winOpen('makeup', this.mkAssignCtx(r)) }, { id: 'skip', t: '보강 안 함', tone: 'plain', off, go: () => this.openConfirm(this.mkSkipDecl(r), '보강 안 함') }]; }
   static { this.srvWrap({ plBtns() { return []; } }); }   // 서버 모드(?srv=1)는 읽기만 — 보강 잡기 단추 없음(서버 판 92 · 쓰기 단추는 대표 확인 뒤 다음 판)
 
 }
