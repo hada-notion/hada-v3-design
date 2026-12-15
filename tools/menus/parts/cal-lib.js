@@ -27,7 +27,7 @@
     const n0 = new Date(), T = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate());
     const day = (o) => new Date(T.getFullYear(), T.getMonth(), T.getDate() + o);
     const offOf = (d) => Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(T.getFullYear(), T.getMonth(), T.getDate())) / 86400000);
-    const BLUE$ = ['⟦값:옵션-파랑-바탕⟧', '⟦값:파랑-1⟧', '⟦값:파랑-2⟧', '⟦값:강조-연한바탕⟧'].map((x) => String(x).toLowerCase().replace(/\s+/g, '')), ev$ = (bg) => (typeof bg === 'string' && BLUE$.indexOf(bg.toLowerCase().replace(/\s+/g, '')) >= 0 ? '⟦값:파랑-4|글자⟧' : bg);   /* 오늘 칸 배경(강조-연한바탕 · 파랑-2)과 거의 같은 파랑 계열 블록 · 막대 바탕만 한 단계 진한 파랑-4로 — 회색(기타) 분류와 구분되고 어느 칸에서나 같게(대표 총괄 · 2 261215) */
+    const hx$ = (c) => { const t = String(c == null ? '' : c).trim(), m = /^(?:#([0-9a-f]{6})|var\([^)]*,\s*#([0-9a-f]{6})\s*\))$/i.exec(t); return m ? '#' + (m[1] || m[2]).toLowerCase() : t.toLowerCase().replace(/\s+/g, ''); }, BLUE$ = ['⟦값:옵션-파랑-바탕⟧', '⟦값:파랑-1⟧', '⟦값:파랑-2⟧', '⟦값:강조-연한바탕⟧'].map(hx$), ev$ = (bg) => (typeof bg === 'string' && BLUE$.indexOf(hx$(bg)) >= 0 ? '⟦값:파랑-4|글자⟧' : bg);   /* 오늘 칸 배경(강조-연한바탕 · 파랑-2)과 같은 파랑 계열 블록 · 막대 바탕만 한 단계 진한 파랑-4로 — 값 표기(#hex · var(--강조-연한바탕, #hex) · 대소문자)와 무관하게 색으로 비교, 그라데이션 바탕은 그대로(대표 총괄 · 2 261215) */
     const key = (d) => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), md = (d) => (d.getMonth() + 1) + '-' + d.getDate();
     const HOL = { '12-25': '크리스마스', '1-1': '신정', '3-1': '삼일절', '5-5': '어린이날', '6-6': '현충일', '8-15': '광복절', '10-3': '개천절', '10-9': '한글날' };
     const hol = (d) => (this.envGet && this.envGet('calHol') === false ? '' : HOL[md(d)] || ''), ink = (d, base) => (hol(d) || d.getDay() === 0 ? RED : (d.getDay() === 6 ? BLUE : base));
