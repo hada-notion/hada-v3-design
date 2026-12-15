@@ -33,7 +33,7 @@ const srv = http.createServer((q, s) => { let f = path.join(DOCS, decodeURICompo
       let s = await sum(); ok(/\d\d:\d\d~\d\d:\d\d/.test(s) && s.includes(info.who[w0]), T + "빈 칸을 누르면 시작 · 담당이 요약됨 · " + s);
       await cell(w0, 0).click(); await pg.waitForTimeout(400); const w1 = await warn(); ok(/근무 시간이 아닙니다/.test(w1), T + "근무 아님 칸을 고르면 경고 줄만(막지 않음) · " + w1);
       await cell(w0, 14).click(); await pg.waitForTimeout(300);
-      const before = await sum(); await pg.getByRole("button", { name: "60분" }).click(); await pg.waitForTimeout(300); const after = await sum(); ok(before !== after && /~/.test(after), T + "길이 단추가 구간 끝을 바꿈 · " + before + " → " + after);
+      ok((await pg.locator("[data-fd-slot]").getByRole("button", { name: /^\d+분$/ }).count()) === 0, T + "길이 단추 없음(상담 잡기 창은 시작 시각만 고름)"); ok(/\d\d:\d\d~\d\d:\d\d/.test(await sum()), T + "격자에는 기본 길이 블록(40분)으로 보임 · " + (await sum()));
       const day0 = await pg.evaluate(() => { const g = document.querySelector("[data-fd-slot]"); return [...g.querySelectorAll("span")].map((x) => x.textContent).find((t) => /\d{4}\.\d{2}\.\d{2} \(.\)/.test(t)); });
       await pg.getByRole("button", { name: "다음날" }).click(); await pg.waitForTimeout(300);
       const day1 = await pg.evaluate(() => { const g = document.querySelector("[data-fd-slot]"); return [...g.querySelectorAll("span")].map((x) => x.textContent).find((t) => /\d{4}\.\d{2}\.\d{2} \(.\)/.test(t)); });
