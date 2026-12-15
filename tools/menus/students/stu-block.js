@@ -304,7 +304,7 @@
   stuZoneEm(r, z) {
     const nm = this.stuN(r.name), id = r.nid || this.rowKey(r), P = (c) => this.recPal(c) || ['⟦값:회색-2⟧', '⟦값:회색-7⟧', '⟦값:회색-4⟧'], W = (v) => Number(v || 0).toLocaleString('ko-KR') + '원', cl = this.stuCls(r);
     const B = (t, c) => { const q = P(c); return { b: t, bBg: q[0], bInk: q[1], dot: q[2] || q[1] }; };
-    const SC = { '예정': '파랑', '진행 중': '노랑', '채점 대기': '주황', '채점 중': '주황', '완료': '초록' };
+    const SC = { '예정': '파랑', '진행 중': '노랑', '마감 지남': '주황', '모두 제출': '초록', '채점 대기': '주황', '채점 중': '주황', '완료': '초록' };
     if (z === '출결') { const AC = { '출석': '초록', '지각': '주황', '결석': '빨강' }, L = this.stuAttOf(nm).map((x) => Object.assign({ k: x.k0 }, x));
       return this.stuZ(r, 'z-at', '출결', L, { none: '최근 수업 출결이 없습니다', note: '출결의 원본은 수업 › 출결입니다(체크는 그 화면에서).', line: (x) => Object.assign({ t: String(x.date || '') + ' · ' + String(x.lesson || '').replace(/^\S+\s/, ''), s: x.memo || '' }, B(x.att || '미체크', AC[x.att] || '회색')), detail: (x) => [['날짜', x.date || '—'], ['수업', x.lesson || '—'], ['출결', x.att || '미체크'], ['메모', x.memo || '—']] }); }
     if (z === '진도') return this.embedDecl({ id: 'z-sl', src: 'screen:slogstd', where: { '학생': '$row.name' }, t: '진도', unit: '건', sort: '-날짜', none: '학습기록이 없습니다', note: '진도의 원본은 수업 › 학습기록입니다.', line: { t: '{교재} · {나간 단원}', s: '{날짜} · {수업}' }, detail: ['날짜', '수업', '교재', '나간 단원', '과제', '평가'] }, r);   /* 진도 = 끼워 보기 선언(C-P45 embed) — 수업 › 학습기록 저장의 이 학생 줄 */
