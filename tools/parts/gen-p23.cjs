@@ -30,7 +30,7 @@ const dialog = (...a) => dialog0(...a).replace(`border-bottom:1px solid ${LN}`, 
 
 // 02 발송 확인 창
 const who = (name, sub, kind) => {
-  const k = { send: [OK, "발송 완료"], skip: [G, "이미 받음 · 건너뜀"], abs: [GRAY, "결석 · 제외"], no: [WARN, "연락처 없음 · 제외"] }[kind];
+  const k = { send: [OK, "발송됨"], skip: [OK, "발송됨 · 이미 받음"], abs: [GRAY, "건너뜀 · 결석"], no: [WARN, "건너뜀 · 연락처 없음"] }[kind];   /* 결과 줄과 같은 단어(서버 값): 이미 보낸 것 = 발송됨 · 보내기 전 제외 대상 = 건너뜀 + 사유 꼬리표 */
   return `<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-top:1px solid ${LN};${kind === "send" ? "" : `color:${G};`}${name === "김서연" ? "background:#F1F4FB;" : ""}"><span style="font-size:13px;font-weight:500;width:56px">${name}</span><span style="flex:1;font-size:12px;color:${G}">${sub}</span>${dot(k[0], k[1])}</div>`;
 };
 const memo = `<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:500;color:${G}">수업 안내 메모 → 전달 사항 <span style="font-weight:400">· 50자, 비우면 구역째 빠짐</span></span><div style="min-height:44px;box-sizing:border-box;border:1px solid ${BD};border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.5">이번 주만 월 16:00에서 화 17:00으로 옮깁니다.</div><span style="font-size:11px;color:${G};text-align:right">24/50</span></div>`;
@@ -39,8 +39,8 @@ const confirm = dialog("수업 일정 안내 발송", `<div style="display:flex;
 const c02 = card("02", "발송 확인 창", "수업·출결 [수업 안내 전송] · 대상 고르기(C-P22) 다음 · 리포트·수강료 안내 발송.",
   "발송은 늘 이 창의 파란 버튼 하나로만(예약·자동 발송 없음). 왼쪽 = 무엇을·누구에게(제외·건너뜀 이유 포함), 오른쪽 = 지금 고른 사람의 실제 미리보기. 가운데 큰 창 폭 760, 덮개 200. 머리 아래 선은 #E3E1DC(영역 경계, 앱 큰 창 머리와 같음).",
   well(st("확인 창", confirm), true) + ul([
-    "받는 사람 줄을 누르면 오른쪽 미리보기가 그 사람으로 바뀜(‹ › 로도 넘김, 파랑 바탕 = 지금 보는 사람). 제외된 사람도 눌러 볼 수 있지만 버튼 숫자에는 안 셈.",
-    "제외 이유는 정해진 것만: 결석(수업 안내만, 휴강 안내는 포함) · 연락처 없음 · 빈 값. 건너뜀 = 같은 일시로 이미 받은 사람(수업 시간이 바뀌면 다시 0부터).",
+    "받는 사람 줄을 누르면 오른쪽 미리보기가 그 사람으로 바뀜(‹ › 로도 넘김, 파랑 바탕 = 지금 보는 사람). 건너뜀(제외) 대상도 눌러 볼 수 있지만 버튼 숫자에는 안 셈.",
+    "건너뜀 사유 꼬리표는 정해진 것만: 결석(수업 안내만, 휴강 안내는 포함) · 연락처 없음 · 빈 값. 같은 일시로 이미 받은 사람은 발송됨(꼬리표 이미 받음 — 수업 시간이 바뀌면 다시 0부터).",
     "버튼 글자에 늘 사람 수(\"5명에게 발송\"). 0명이면 버튼 막힘 + 이유 한 줄. 누르면 버튼 자리 \"보내는 중…\" 후 창이 결과 줄(03)로 바뀜.",
     "메모는 이 수업에 저장됨(다음에 열면 남아 있음). 메모를 고치면 미리보기가 바로 바뀜.",
   ]), true);
