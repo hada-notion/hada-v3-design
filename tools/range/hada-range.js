@@ -13,6 +13,7 @@
 .rows{position:relative}
 .pop{left:88px;top:100%;margin-top:4px}
 :host([single]) .row:nth-child(2),:host([single]) .hint{display:none}
+:host([single]) .pop{top:48px}   /* 한 줄(날짜 하나)이면 달력이 입력줄 바로 아래(두 줄 기간 입력의 112px 자리 아님) */
 :host([notime]:not([notime="0"])) .tm{display:none}
 :host([readonly]) .clr{display:none}
 :host([nolabel]) .lb{display:none}
