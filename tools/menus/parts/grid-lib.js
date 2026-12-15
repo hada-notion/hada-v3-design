@@ -586,7 +586,7 @@
     const S = this.state, CF = this.cfgOf(), AT = this.AT(), TS = this.TS();
     const stab = S.stab || 0, chartTab = this.isChart(stab);
     let rows = this.tabRows(data, stab);
-    const q = (S.tsq || '').trim(); if (q) rows = rows.filter(r => this.srchHit(r, q, AT));
+    const q = (S.tsq || '').trim(); this._srchSug = q && S.tsOn ? this.srchSug(rows, q, AT) : []; if (q) rows = rows.filter(r => this.srchHit(r, q, AT));
     const hit = (r, rule) => this.fHit(r, rule);
     if (CF.fl.rules.length) rows = rows.filter(r => CF.fl.m === 0 ? CF.fl.rules.every(x => hit(r, x)) : CF.fl.rules.some(x => hit(r, x)));
     this._srchN = rows.length;   /* 검색창 안 개수(P04b): 검색 · 필터를 거친 줄 수 */

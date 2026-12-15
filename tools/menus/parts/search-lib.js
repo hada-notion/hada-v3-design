@@ -22,4 +22,12 @@
     q = String(q || '').trim(); if (!q) return true; const P = this.SPEC(), cols = this.srchCols(AT || this.AT()); if (!cols.includes(P.tn)) cols.unshift(P.tn);
     return q.split(/\s+/).every((w) => { const qc = /^[ㄱ-ㅎ]+$/.test(w); return cols.some((a) => this.srchTexts(r, a).some((x) => x.includes(w)) || (qc && a === P.tn && this.srchCho(this.srchTexts(r, a)[0]).includes(w))); });
   }
+  /* 속성으로 좁히기 제안(P04b 2차): 마지막 낱말이 어떤 칸의 값과 맞으면(예 '고1' = 학년 고1) 아래에 '학년 = 고1 · n명'을 내고, 누르면 그 칸의 필터 조건으로 바꿈(낱말은 검색어에서 빠짐). 후보 칸 = 고르기(sel) 칸 + 값 종류가 12개 이하인 글 칸(이름 칸 · 날짜 · 숫자 · 그림은 뺌). 줄 = 검색 전 이 탭의 줄 */
+  srchSug(rows, q, AT) {
+    const w = String(q || '').trim().split(/\s+/).pop().toLowerCase(); if (!w) return []; const P = this.SPEC(), out = [];
+    (AT || []).forEach((a) => { if (a === P.tn) return; const ty = this.fType(a); if (ty !== 'sel' && ty !== 'text') return; const M = new Map(); rows.forEach((r) => { const t = String(this.attrText(r, a) == null ? '' : this.attrText(r, a)).trim(); if (!t || t === '숨김' || t.indexOf('⁣') >= 0) return; M.set(t, (M.get(t) || 0) + 1); }); if (ty === 'text' && M.size > 12) return;
+      M.forEach((n, v) => { const lv = v.toLowerCase(); if (lv === w || lv.startsWith(w) || (w.length >= 2 && lv.indexOf(w) >= 0)) out.push({ a, v, n, rank: lv === w ? 0 : lv.startsWith(w) ? 1 : 2, ty }); }); });
+    return out.sort((x, y) => x.rank - y.rank || y.n - x.n).slice(0, 4);
+  }
+  srchSugPick(s, q) { const CF = this.cfgOf(), fl = JSON.parse(JSON.stringify(CF.fl)); fl.rules = (fl.rules || []).filter((x) => !(x[0] === s.a && String(x[1]) === (s.ty === 'sel' ? '이다' : '포함'))); fl.rules.push(s.ty === 'sel' ? [s.a, '이다', [s.v]] : [s.a, '포함', s.v]); this.setCfg({ fl }, {}); const ws = String(q || '').trim().split(/\s+/); ws.pop(); this.setState({ tsq: ws.join(' ') }); }
   // ●검색
