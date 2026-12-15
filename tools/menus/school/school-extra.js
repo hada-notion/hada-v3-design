@@ -19,7 +19,7 @@
     addTip: '학교 등록은 관리자가 합니다', mvText: '학교 등록은 관리자가 합니다', cardNote: '구분 색 표지',
     rows: () => this.slRows(),
     cover: (r) => this.slC()[r.level],
-    icon: { '성격': '원본', '모양': 'school', '그림': '로고' },   // 줄 아이콘 = 원본(관리자가 고름 · 학교 로고 그림도 가능) — 안 고르면 학교 구분 색(slC) 학사모(대표 261211: 노랑·초록·파랑·갈색)
+    icon: { '성격': '원본', '모양': 'school' },   // 줄 아이콘 = 원본(관리자가 고름 · 로고 그림은 서버에 칸이 없어 뺌, 대표 261214) — 안 고르면 학교 구분 색(slC) 학사모(대표 261211: 노랑·초록·파랑·갈색)
     hooks: {
       addRow: () => this.notice('학교 등록 · 학교 검색 연결은 관리자가 합니다'), newRow: () => ({}),
       endNew: (st) => { if (st) this.setState(st); }, edBuild: () => null, edCommit: () => this.setState({ ed: null }),
@@ -43,7 +43,6 @@
     '학교 코드': { get: (r) => r.codeT },
     '동기화': { key: 'sync', kind: 'datetime', pair: 'single', src: 'fixed', note: '서버 schools.calendar_synced_at(마지막 동기화 시각) · 글 칸이라 누르면 가져오기', get: (r) => r.syncCT, act: (r) => this.slSyncGo(r) },   // 연동 '키' 칸과 같은 방식: 안 했으면 '＋ 가져오기', 하면 그 동기화 정보(시각 · 오류) — 누르면 가져오기(대표 261210)
     '학사일정': { get: (r) => r.evT, act: (r) => this.slEvTab(r) },
-    '로고': { type: 'img', get: (r) => r.img || '', key: 'img' },
     '사용': { get: (r) => r.useT, cfix: '사용 여부', chip: (r) => (r.inUse ? this.optClr('초록') : this.optClr('기본')) } })[n]; }
   /* 학교 구분 색 [바탕, 글자] = 옵션 '학교 구분' 줄의 색(대표 261212 — 색 원본은 옵션 한 곳, 옵션 색을 바꾸면 학교 · 학년 · 학생 칩이 같이 바뀜) — 표 · 보조창 · 카드 표지가 모두 여기서. 공용 저장 hada-v3-opt.opt · 저장이 아직 없으면 옵션 처음 값 */
   slClrName(lv) { let st = null; try { st = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-opt')) || 'null'); } catch (e) { st = null; } const m = ((st && st.opt && st.opt['학교 구분']) || []).find((x) => x.n === lv); if (m) return m.c || ''; return ({ '유치원/어린이집': '분홍', '초등학교': '초록', '중학교': '파랑', '고등학교': '보라' })[lv] || ''; }
