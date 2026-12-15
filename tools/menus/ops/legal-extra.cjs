@@ -13,9 +13,9 @@ module.exports = () => {
   srcData0() { return ${JSON.stringify(rows)}; }
   plPerm() { const why = '법정 서류는 출결 · 등록 · 수강료 · 결제에서 계산해 보여 줍니다 — 고치지 않고 인쇄 · 엑셀로 내보냅니다'; return { make: { v: '불가', why }, edit: { v: '불가', why }, trash: { v: '불가', why }, trashKind: 'none' }; }
   // 서류 준비 현황 카드(대표 261211 확정 · 운영 기획서 1-6): 조회 기간(‹ 월 ›) 기준 서류 4종의 줄 수 — 비어 있으면 아직 준비 안 됨
-  plStrip() { const K = (n) => (this.PS().cols.find((c) => c.name === n) || {}).key, src = { lg: { t: '서류', unit: '건', rows: () => this.plData(), tbl: true, cols: [{ n: '기간', k: 'opt', get: (r) => r[K('기간')] }, { n: '서류', k: 'opt', get: (r) => r.status }], line: 'row' } };
+  plDashD() { const K = (n) => (this.PS().cols.find((c) => c.name === n) || {}).key, src = { lg: { t: '서류', unit: '건', rows: () => this.plData(), tbl: true, cols: [{ n: '기간', k: 'opt', get: (r) => r[K('기간')] }, { n: '서류', k: 'opt', get: (r) => r.status }], line: 'row' } };
     const cnt = (t) => ({ src: 'lg', where: { 기간: '$pm', 서류: t }, agg: 'count' });
-    return { periods: [], grid: { cols: 4, gap: 16, cardH: 'auto', max: 8 }, months: 6, groups: [], tabL: '서류', unit: '건', src, fmt: {}, tok: { pm: () => this.pmVal() },
-      kpi: ['출석부', '수강생 대장', '영수증 원부', '금전출납부'].map((t) => ({ t, u: '건', ink: '⟦값:초록-6⟧', now: cnt(t), sub: '이 기간 준비됨', subZero: '이 기간 줄 없음' })), cards: [] }; }
-  SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(); s.period = { col: '기간', unit: 'month', units: { '출석부': 'month', '수강생 대장': 'month', '영수증 원부': 'month', '금전출납부': 'month' }, label: '조회 기간' }; return (this._spX = s); }`;
+    return { t: '법정 서류', first: true, periods: [], grid: { cols: 4, gap: 16, cardH: 'auto', max: 8 }, months: 6, groups: [], unit: '건', src, fmt: {}, tok: { pm: () => this.pmVal() },
+      kpi: ['출석부', '수강생 대장', '영수증 원부', '금전출납부'].map((t) => ({ t, u: '건', ink: '⟦값:초록-6⟧', now: cnt(t), sub: '이 기간 준비됨 · 누르면 미리 보기', subZero: '이 기간 줄 없음', go: t })), cards: [] }; }   /* 카드형 첫 탭(대표 261214 탭 설계 15 1-6 · 질문 묶음 E 예외 = 탭 이름 '법정 서류'): 서류 넷의 이 기간 준비 현황 — 카드를 누르면 그 서류 미리 보기 탭으로. 인쇄 창 · 원천 보조창은 다음 판 */
+  SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(); s.period = { col: '기간', unit: 'month', units: { '출석부': 'month', '수강생 대장': 'month', '영수증 원부': 'month', '금전출납부': 'month' }, label: '조회 기간' }; return (this._spX = this.dashOn(s, this.plDashD(), { t: '법정 서류', rows: () => this.plData() })); }`;
 };
