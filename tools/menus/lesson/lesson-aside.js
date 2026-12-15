@@ -11,7 +11,7 @@
   lsAttTab(r) { return this.lsAttEm(r); }   /* 출결 탭 = 출결 메뉴를 이 수업으로 거른 끼움(예정 회차도 같은 끼움 — 칩 잠금은 출결 칩 칸 부품이 들어오면 거기서, 끼움이 있어야 regress emb가 통과) */
   lsRecEm(r) { const I = this.lsInfo(r); return this.zoneEm(r, 'emLsR', [{ t: '기록', at: '#/수업/학습기록', f: [['수업', '포함', I.cn || '—']], unit: '건', rows: () => this.scrRows('slogstd').filter((x) => String(x['수업']).indexOf(I.cn) >= 0 && String(x['날짜']) === I.dt), line: (x) => ({ t: x['학생'] || x.name, s: [x['교재'], x['나간 단원']].filter(Boolean).join(' · ') }), none: '이 수업의 학습기록이 없습니다', note: '학습기록 메뉴를 이 회차로 거른 보기입니다(임시 거름: 클래스 이름 + 날짜 — 서버 회차 id가 오면 교체).' }]); }
   lsRelEm(r, tab) { const I = this.lsInfo(r), M = { 과제: ['taskstd', '클래스', '#/수업/과제'], 테스트: ['examstd', '대상 클래스', '#/수업/테스트'], 루틴: ['rtstd', '클래스', '#/수업/루틴'] }[tab];
-    return this.zoneEm(r, 'emLs' + tab, [{ t: tab, at: M[2], f: [M[1], '이다', I.cn], unit: '건', rows: () => this.scrRows(M[0]).filter((x) => x[M[1]] === I.cn), line: (x) => ({ t: x.name, s: x.status || '' }), none: '이 반의 ' + tab + '이(가) 없습니다', note: '끼움 자리 — 본문은 흐름 06(과제 · 테스트 · 루틴)이 맡습니다. 지금은 이 반의 줄을 보여 줍니다.' }]); }
+    return this.zoneEm(r, 'emLs' + tab, [{ t: tab, at: M[2], f: [M[1], '이다', I.cn], unit: '건', src: M[0], line: (x) => ({ t: x.name, s: x.status || '' }), none: '이 반의 ' + tab + '이(가) 없습니다', note: '끼움 자리 — 본문은 흐름 06(과제 · 테스트 · 루틴)이 맡습니다. 지금은 이 반의 줄을 보여 줍니다.' }]); }
   SPEC() { if (this._spL) return this._spL; const s = this.SPEC0(), a = s.aside, em0 = a.em;
     if (s.dash && s.dash.src) s.dash.src.att = this.attSrc();
     { const K = s.dash && (s.dash.kpi || []).find((k) => k.t === '오늘 수업'); if (K) K.now = () => this.todayLessonCount(); }   /* 오늘 수업 = 공용 셈(lesson-count.js, 홈 › 관 현황과 같은 함수) */
