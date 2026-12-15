@@ -234,7 +234,8 @@
   /* 끼움 캘린더 선언(대표 261214 · 조립 운영일정 3:1 · 휴가 결재 1:3): 선언 cal = { date: '<날짜 칸>', end?: '<끝 날짜 칸>', dot?: '<색>' | { by: '<칸>', map: { 값: 색 이름 }, none?: '<색>' }, leg?: [{ t, c }…] } → E.date(x) · E.end(x) · E.dot(x) · E.leg(범례). 칸 값은 YYYY-MM-DD · YYYY.MM.DD · 시각 붙은 글 모두 받아 'YYYY-MM-DD'로 맞춤. kinds에 'cal'을 넣으면 같은 끼움 보기가 작은 달 · 고른 날 목록으로 그림(주 띠 = calMode:'week'). */
   embedCal(C, get) {
     const dv = (x, k) => String(get(x, k) == null ? '' : get(x, k)).trim().replace(/[./]/g, '-').replace(/-(\d)(?=-|$| )/g, '-0$1').slice(0, 10), o = {};
-    if (C.date) o.date = (x) => dv(x, C.date); if (C.end) o.end = (x) => dv(x, C.end);
+    o.date = (x) => dv(x, C.date || '날짜'); if (C.end) o.end = (x) => dv(x, C.end);   /* 날짜 칸 이름은 안 적으면 '날짜'('E.date is not a function' 방지) — 끝 날은 선언했을 때만(self-cal은 아래서 '끝 날'을 채움) */
+    if (C.mode) o.calMode = C.mode;   /* mode:'month' = 넓은 단(3:1 왼쪽)에서 칸 안에 이름 칩 + 여러 날 막대인 월간 격자, 'week' = 좁은 꼴 주 띠 */
     if (C.dot) { const Dt = C.dot, by = typeof Dt === 'object' ? Dt.by : null, map = typeof Dt === 'object' ? Dt.map || {} : null; o.dot = (x) => { if (x && x.__dot) return x.__dot; const col = typeof Dt === 'string' ? Dt : (by && map[String(get(x, by)).trim()] != null ? map[String(get(x, by)).trim()] : Dt.none || '⟦값:강조-중간|글자⟧'); return /^#|^rgb/.test(col) ? col : this.dotPal ? (this.dotPal()[col] || this.optClr && (this.optClr(col) || [])[2] || col) : col; }; }
     if (C.leg) o.leg = C.leg;
     return o;
@@ -268,7 +269,7 @@
       add: D.add ? { t: D.add.label || '추가', go: () => { const fn = this[D.add.go]; if (typeof fn !== 'function') { this.flash('연결된 동작이 없습니다: ' + D.add.go); return; } fn.call(this, r); } } : undefined,   /* 추가 단추 선언 add = { label, go: '엔진 메서드 이름' } — 누르면 그 메서드를 (이 줄)로 부름 */
       line: (x) => { const b = fill(ln.b, x), C = b && tone[b] ? this.optClr(tone[b]) : null, st = ln.st ? fill(ln.st, x) : '', X = st && ln.ex && ln.ex[st] ? this.optClr(ln.ex[st]) : null; return { t: fill(ln.t || (EC ? '{' + EC[0].f + '}' : '{이름}'), x), s: fill(ln.s, x), b, bBg: C ? C[0] : undefined, bInk: C ? C[1] : undefined, dot: C ? C[1] : undefined, who: ln.who ? fill(ln.who, x) : undefined, at: ln.at ? fill(ln.at, x) : undefined, meta: ln.meta ? fill(ln.meta, x) : undefined, st: X ? st : undefined, stInk: X ? X[1] : undefined }; },
       fold: D.fold ? { t: D.fold.t, on: (x) => [].concat(D.fold.in || []).map(String).indexOf(String(get(x, D.fold.f))) >= 0 } : undefined,
-      ...(D.cal ? this.embedCal(D.cal, get) : {}),   /* 캘린더 보기 선언 cal:{ date, end?, dot?, leg? } → E.date · E.end · E.dot · E.leg(끼움 'cal' 꼴이 읽는 함수) */
+      ...(D.cal || kind === 'self-cal' ? this.embedCal(Object.assign(kind === 'self-cal' ? { end: '끝 날', dot: { by: '종류', map: {}, none: '회색' } } : {}, D.cal || {}), get) : {}),   /* 캘린더 보기 선언 cal:{ date, end?, dot?, leg? } → E.date · E.end · E.dot · E.leg(끼움 'cal' 꼴이 읽는 함수) */
       sum: D.sum ? (L) => (L.length ? fill(D.sum, L[0]) : '') : undefined,
       detail: dt ? (x) => dt.map((k) => [k, get(x, k)]) : undefined,
       menu: M ? { at: M.at, f: Array.isArray(M.f) ? M.f.map((q) => (Array.isArray(q) ? q.map(rowF) : rowF(q))) : M.f, tab: M.tab, pd: M.pd, aside: M.aside } : undefined };
