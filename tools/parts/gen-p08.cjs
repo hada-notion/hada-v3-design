@@ -270,7 +270,7 @@ button,input,select,textarea{font-family:inherit}
 ${CSSALL}
 </style>
 </helmet>
-<div style="width:1440px;box-sizing:border-box;padding:48px 60px 64px;background:${C("회색-1.2") === "#FFFFFF" ? C("회색-2") : C("회색-1.2")};color:${C("회색-9")};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
+<div style="width:1440px;box-sizing:border-box;padding:48px 60px 64px;background:${C("회색-1.2") === "⟦값:회색-1|글자⟧" ? C("회색-2") : C("회색-1.2")};color:${C("회색-9")};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:700">C-P08 · 카드 부품 (실제 부품 템플릿)</span><span style="font-size:14px;color:${C("회색-6")};line-height:1.7">공용 표의 카드 보기 마크업 tools/parts/tpl/table-cards.html 을 생성기(gen-p08.cjs)가 읽어 예시 값으로 그린 장입니다 — 값 꼴은 엔진(core 04 · 05 · 06 js 조각 · card-lib.js)이 만드는 그대로. 손으로 그린 옛 판은 부품 보기 '이전' 탭. 템플릿이 바뀌면 생성기를 다시 돌리면 이 장이 따라옵니다. 짝 화면: C-S08.</span></div>
 ${cards.join("\n")}
 </div>

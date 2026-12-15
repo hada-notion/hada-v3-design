@@ -38,7 +38,7 @@
     return (Array.isArray(S) ? S : []).filter((x) => x && x.name).map((x) => ({ name: x.name, '학교급': String(x.level || ''), '학생 수': C[x.name] || 0 })); }
   // 확인할 것 줄 모음(홈 목록 카드 '확인할 것' 원천 · 모바일 오늘 화면도 이 함수를 읽음) — 줄 = { t, s, b, bBg?, bInk?, dot?, go }
   homeChecks() { const C = [], md = (d) => this.md(d);
-    this.dbRows('sends').filter((r) => r.status === '실패').forEach((r) => C.push({ t: '발송 실패 · ' + r.name, s: r['받는 사람'] + ' · ' + r['종류'] + ' · ' + md(r['발송일']), b: '재발송', bBg: '#FBE4E1', bInk: '⟦값:빨강-7|글자⟧', dot: '⟦값:빨강-7|글자⟧', go: ['보고안내', '발송 기록'] }));
+    this.dbRows('sends').filter((r) => r.status === '실패').forEach((r) => C.push({ t: '발송 실패 · ' + r.name, s: r['받는 사람'] + ' · ' + r['종류'] + ' · ' + md(r['발송일']), b: '재발송', bBg: '⟦값:빨강-2|글자⟧', bInk: '⟦값:빨강-7|글자⟧', dot: '⟦값:빨강-7|글자⟧', go: ['보고안내', '발송 기록'] }));
     this.dbRows('report').filter((r) => r.status === '확인 대기').forEach((r) => C.push({ t: '보고서 확인 대기 · ' + r.name, s: r['작성자'] + ' 작성', b: '확인', go: ['보고안내', '학습보고서'] }));
     this.dbRows('leave').filter((r) => r.status === '신청').forEach((r) => C.push({ t: '휴가 신청 · ' + r.name, s: r['종류'] + ' ' + r['일수'] + '일 · 결재 ' + r['결재자'], b: '결재', go: ['직원', '휴가'] }));
     this.dbRows('exam').filter((r) => r.status === '채점 중').forEach((r) => C.push({ t: '채점 중 · ' + r.name, s: r['대상 클래스'] + ' · 응시 ' + r['응시'], b: '성적 입력', go: ['학교', '시험성적'] }));
@@ -47,7 +47,7 @@
     const won = (x) => Number(String(x || '0').replace(/[^0-9]/g, '')), hd = () => this.state.hd || {};
     const toggle = (r) => { const h = Object.assign({}, this.state.hd || {}); h[r.name] = !h[r.name]; this.setState({ hd: h }); };
     const checks = () => this.homeChecks();
-    const st = { n: '상태', k: 'opt', get: (r) => r.status }, BG = '#EFEEEB', INK = '⟦값:회색-8|글자⟧';
+    const st = { n: '상태', k: 'opt', get: (r) => r.status }, BG = '⟦값:회색-2|글자⟧', INK = '⟦값:회색-8|글자⟧';
     const src = {
       student: { t: '학생', unit: '명', go: ['학생', '재원생'], rows: () => this.storeStuRows(), cols: [{ n: '구분', k: 'opt' }, { n: '학교', k: 'opt' }], line: { t: '{name}', s: '{구분}', dot: '⟦값:파랑-4|글자⟧' } },
       school: { t: '학교', unit: '곳', rows: () => this.schoolRows(), cols: [{ n: '학교급', k: 'opt' }, { n: '학생 수', k: 'num', u: '명' }], line: { t: '{name}', s: '{학교급}', b: '{학생 수}명' } },   /* 학교 저장(hada-v3-schools) + 학교별 학생 수 */
@@ -55,7 +55,7 @@
         line: { t: '{클래스}', s: '{시간} · {강사} · {상태}', b: '{날짜|tag}', bBg: BG, bInk: INK, go: ['수업', '수업일정'], rules: [{ when: { 날짜: '$today' }, set: { bBg: '⟦값:파랑-1|글자⟧', bInk: '⟦값:파랑-7.2|글자⟧' } }] } },
       todo: { t: '할 일', unit: '건', go: ['운영', '할 일'], own: '담당', rows: () => this.dbRows('todo'), toggle, cols: [{ n: '담당', k: 'opt' }, { n: '우선순위', k: 'opt' }, { n: '마감일', k: 'date' }, st, { n: '완료', k: 'flag', get: (r) => !!hd()[r.name] }],
         line: { t: '{name}', s: '{담당}{관련 학생|dot} · {상태}', b: '마감 {마감일|tag}', bBg: BG, bInk: INK, dot: '⟦값:강조⟧', strike: 'none', ink: '⟦값:회색-9|글자⟧',
-          rules: [{ when: { 우선순위: '높음' }, set: { bBg: '⟦값:주황-2|글자⟧', bInk: '⟦값:주황-7|글자⟧', dot: this.OPTPAL0()[3][5] } }, { when: { 완료: true }, set: { dot: '#C9C6BF', strike: 'line-through', ink: '#8A877F' } }] } },
+          rules: [{ when: { 우선순위: '높음' }, set: { bBg: '⟦값:주황-2|글자⟧', bInk: '⟦값:주황-7|글자⟧', dot: this.OPTPAL0()[3][5] } }, { when: { 완료: true }, set: { dot: '#C9C6BF', strike: 'line-through', ink: '⟦값:회색-5|글자⟧' } }] } },
       consult: { t: '상담', unit: '건', go: ['학생', '상담'], own: '작성자', rows: () => this.dbRows('consult'), cols: [{ n: '대상', k: 'opt' }, { n: '방식', k: 'opt' }, { n: '날짜', k: 'date' }, st],
         line: { t: '{name}', s: '{학생} {대상} · {방식} · {작성자}', b: '{날짜|tag}', bBg: BG, bInk: INK, rules: [{ when: { 상태: '후속 필요' }, set: { b: '후속 필요', bBg: '⟦값:주황-2|글자⟧', bInk: '⟦값:주황-7|글자⟧' } }] } },
       makeup: { t: '보강', unit: '건', go: ['수업', '보강'], rows: () => this.dbRows('makeup'), cols: [st], line: { t: '{name}', s: '', b: '{상태}', dot: '⟦값:파랑-4|글자⟧' } },

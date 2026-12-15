@@ -21,8 +21,8 @@ function sheet(def) {
     }) + `</div>`;
   };
   // 한 화면 = 타이틀 줄(134) + 본문(710, 보조창 포함) — 1440 화면에서 왼쪽 메뉴 · 위 바를 뺀 오른쪽 1159 폭. 이 뜬 그림이 곧 엔진 결과
-  const frame = (state) => `<div style="width:1159px;max-width:100%;overflow:hidden;border:⟦값:선-구분⟧;border-radius:8px;background:#FFFFFF">${S(state + "-t")}${S(state + "-b")}</div>`;
-  const slot = (title, why) => `<div style="width:1159px;max-width:100%;box-sizing:border-box;border:1.5px dashed #CFCCC5;border-radius:8px;background:#FFFFFF;padding:28px 24px;display:flex;flex-direction:column;gap:6px;color:⟦값:회색-6⟧;font-size:13px;line-height:1.7"><span style="font-size:14px;font-weight:700;color:⟦값:회색-8⟧">${title}</span><span>${why}</span></div>`;
+  const frame = (state) => `<div style="width:1159px;max-width:100%;overflow:hidden;border:⟦값:선-구분⟧;border-radius:8px;background:⟦값:회색-1⟧">${S(state + "-t")}${S(state + "-b")}</div>`;
+  const slot = (title, why) => `<div style="width:1159px;max-width:100%;box-sizing:border-box;border:1.5px dashed ⟦값:회색-3⟧;border-radius:8px;background:⟦값:회색-1⟧;padding:28px 24px;display:flex;flex-direction:column;gap:6px;color:⟦값:회색-6⟧;font-size:13px;line-height:1.7"><span style="font-size:14px;font-weight:700;color:⟦값:회색-8⟧">${title}</span><span>${why}</span></div>`;
   const cards = [];
   cards.push(card("01", "타이틀 줄 + 기간 머리 · 보조창 닫힘", def.where, def.rule,
     well(st("처음 모습 — 예시 줄 6개 · 보조창 닫힘", frame("base")), true) + ul(def.base), true));

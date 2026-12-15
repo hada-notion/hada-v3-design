@@ -4,7 +4,7 @@ const { A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ERRB, OK, OKB, WARN, WAR
 
 const v = (t, k) => { const s = { fill: [SEL, INFO], name: [SEL, INFO], miss: [ERRB, ERR] }[k || "fill"]; return `<span style="background:${s[0]};color:${s[1]};border-radius:4px;padding:0 4px">${k === "name" ? `#{${t}}` : t}</span>`; };
 const sec = (t, lines) => `<div style="display:flex;flex-direction:column;gap:2px"><div style="font-size:12px;font-weight:700;color:${GRAY}">[${t}]</div>${lines.map((x) => `<div style="font-size:13px;line-height:1.7">• ${x}</div>`).join("")}</div>`;
-const phone = (o) => `<div style="width:${o.w || 300}px;box-sizing:border-box;border-radius:14px;background:#F2EFE6;padding:14px;display:flex;flex-direction:column;gap:8px"><div style="font-size:11px;color:${G}">알림톡 도착 · 예시학원</div><div style="border-radius:10px;background:#FFFFFF;overflow:hidden;box-shadow:0 1px 3px rgba(31,30,27,.12)"><div style="padding:8px 14px;background:#FFE94A;font-size:12px;font-weight:700;color:${INK}">알림톡</div><div style="padding:14px;display:flex;flex-direction:column;gap:10px"><div style="font-size:15px;font-weight:700">${o.title}</div>${o.body}<div style="font-size:12px;color:${G};border-top:1px solid ${LN};padding-top:8px">문의: 예시학원 010-0000-0000</div></div></div></div>`;
+const phone = (o) => `<div style="width:${o.w || 300}px;box-sizing:border-box;border-radius:14px;background:#F2EFE6;padding:14px;display:flex;flex-direction:column;gap:8px"><div style="font-size:11px;color:${G}">알림톡 도착 · 예시학원</div><div style="border-radius:10px;background:⟦값:회색-1⟧;overflow:hidden;box-shadow:0 1px 3px rgba(31,30,27,.12)"><div style="padding:8px 14px;background:#FFE94A;font-size:12px;font-weight:700;color:${INK}">알림톡</div><div style="padding:14px;display:flex;flex-direction:column;gap:10px"><div style="font-size:15px;font-weight:700">${o.title}</div>${o.body}<div style="font-size:12px;color:${G};border-top:1px solid ${LN};padding-top:8px">문의: 예시학원 010-0000-0000</div></div></div></div>`;
 const lessonBody = (k) => {
   const f = (a, n) => (k === "name" ? v(n, "name") : k === "miss" && n === "전달사항" ? v("값 없음", "miss") : v(a));
   return sec("기본 정보", [`학생: ${f("김서연", "학생이름")}`, `클래스: ${f("중2 수학 A반", "클래스")}`]) + sec("수업 정보", [f("12월 9일 (화) 17:00–18:30", "수업일정")]) + sec("전달 사항", [f("이번 주만 월 16:00에서 화 17:00으로 옮깁니다.", "전달사항")]);
@@ -16,7 +16,7 @@ const c01 = card("01", "알림톡 미리보기 — 네 가지", "발송 확인 �
   "카카오 말풍선 꼴(폭 300, 바탕 #F2EFE6, 머리 #FFE94A). 채워진 값은 옅은 파랑 바탕으로 \"어디가 바뀌는 칸인지\" 보이게. 템플릿 본문 구조는 원본 docs/알림톡-기준.md 그대로(제목 고정 · [구역] 마다 변수 하나).",
   well([
     st(stHead("지금 미리보기", badge("학생마다", INFOB, INFO)), phone({ title: "수업 일정 안내", body: lessonBody() })),
-    st(stHead("설정 예시", badge("보내지 않음", "#EFEEEB", GRAY)), phone({ title: "수업 일정 안내", body: lessonBody("name") })),
+    st(stHead("설정 예시", badge("보내지 않음", "⟦값:회색-2|글자⟧", GRAY)), phone({ title: "수업 일정 안내", body: lessonBody("name") })),
     st(stHead("보낸 그때", badge("12월 8일 15:12 발송 완료", OKB, OK), `<span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:${G}">${ic("lock", 12)}읽기 전용</span>`), phone({ title: "수업 일정 안내", body: lessonBody().replace(new RegExp(SEL, "g"), "transparent").replace(new RegExp(INFO, "g"), INK) })),
     st(stHead("빈 값", badge("이 학생은 못 보냄", ERRB, ERR)), phone({ title: "수업 일정 안내", body: lessonBody("miss") })),
   ].join("")) + ul([
@@ -54,8 +54,8 @@ const results = box2(rhead() + [
   rrow(1, "김서연", "010-0000-0001", "12월 8일 15:12 · 수업 일정 안내", "ok"),
   rrow(2, "윤민준", "010-0000-0002", "12월 8일 15:12 · 수업 일정 안내", "ok"),
   rrow(3, "고하준", "010-0000-0003", tag("받는 번호 오류", ERR, ERRB) + " 번호를 고친 뒤 이 사람만 다시 보낼 수 있습니다", "fail", L.textBtn("번호 수정")),
-  rrow(4, "권지우", "-", tag("결석", G, "#EFEEEB") + " 수업 안내는 결석한 학생에게 안 보냄", "skip"),
-  rrow(5, "남궁도윤", "010-0000-0008", tag("이미 받음", G, "#EFEEEB") + " 같은 일시 안내를 12월 8일 14:50에 받음", "skip"),
+  rrow(4, "권지우", "-", tag("결석", G, "⟦값:회색-2|글자⟧") + " 수업 안내는 결석한 학생에게 안 보냄", "skip"),
+  rrow(5, "남궁도윤", "010-0000-0008", tag("이미 받음", G, "⟦값:회색-2|글자⟧") + " 같은 일시 안내를 12월 8일 14:50에 받음", "skip"),
 ].join(""), 860);
 const c03 = card("03", "발송 결과 줄", "발송 확인 창이 끝난 뒤 그 자리 · 발송 기록 보조창 · 수업 안내 현황.",
   "한 사람 한 줄. 오른쪽 끝에 상태(점 + 글자, 폭 96 고정), 가운데에 이유와 할 일 하나. 오류 줄은 옅은 빨강 바탕.",
@@ -74,8 +74,8 @@ const c04 = card("04", "다시 보내기", "결과 머리 오른쪽.", "\"오류
   ].join("")));
 
 // 05 발송 버튼·현황 줄
-const sendBtn = (t, kind, sent) => `<span style="height:32px;box-sizing:border-box;padding:0 12px;border-radius:6px;border:1px solid ${kind === "off" ? LN : sent ? BD : A};background:${kind === "off" ? LN : sent ? "#FFFFFF" : A};color:${kind === "off" ? PH : sent ? INK : "#FFFFFF"};font-size:13px;font-weight:${sent || kind === "off" ? 500 : 700};display:inline-flex;align-items:center;gap:6px;white-space:nowrap">${ic("send", 14)}${t}</span>`;
-const line = (b, hint, mut) => `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:#FFFFFF;border:1px solid ${LBD};border-radius:8px;width:440px;box-sizing:border-box"><span style="font-size:12px;color:${G};width:96px;flex:none">수업 일정 안내</span>${b}<span style="font-size:12px;color:${mut ? G : INK}">${hint}</span></div>`;
+const sendBtn = (t, kind, sent) => `<span style="height:32px;box-sizing:border-box;padding:0 12px;border-radius:6px;border:1px solid ${kind === "off" ? LN : sent ? BD : A};background:${kind === "off" ? LN : sent ? "⟦값:회색-1|글자⟧" : A};color:${kind === "off" ? PH : sent ? INK : "⟦값:회색-1|글자⟧"};font-size:13px;font-weight:${sent || kind === "off" ? 500 : 700};display:inline-flex;align-items:center;gap:6px;white-space:nowrap">${ic("send", 14)}${t}</span>`;
+const line = (b, hint, mut) => `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:⟦값:회색-1⟧;border:1px solid ${LBD};border-radius:8px;width:440px;box-sizing:border-box"><span style="font-size:12px;color:${G};width:96px;flex:none">수업 일정 안내</span>${b}<span style="font-size:12px;color:${mut ? G : INK}">${hint}</span></div>`;
 const c05 = card("05", "발송 버튼 · 현황 줄", "수업·출결 보조창 [정보] 수업 안내 · 리포트·수강료 줄.", "버튼 하나 + 현황 한 줄. 버튼 글자에 아직 안 받은 사람 수. 모두 받았으면 흰 버튼 \"재발송\"(누르면 02 창, 기본 대상 0명 — 직접 고름).",
   well([
     st("발송 전", line(sendBtn("수업 안내 전송 · 5명"), "발송 전 · 제외 2명", true)),

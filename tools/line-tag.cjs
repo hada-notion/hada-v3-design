@@ -9,7 +9,7 @@ const ROOT = path.join(__dirname, "..");
 const DRY = process.argv.includes("--dry");
 const files = cp.execSync("git -c core.quotepath=off ls-files tools project/Full.dc.html", { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 26 }).split("\n").filter(Boolean)
   .filter((f) => /\.(js|cjs|html|txt|css)$/.test(f) && !/(drafts|fixtures)\//.test(f) && !/values\.json|선-위계|선-건너뜀|line-tag\.cjs/.test(f));
-const LIGHT = "(?:⟦값:회색-2⟧|#EFEEEB|#E3E1DC|#F1F0ED)", DARK = "(?:⟦값:회색-3⟧|#CFCCC5)", ACC = "(?:⟦값:강조⟧)";
+const LIGHT = "(?:⟦값:회색-2⟧|⟦값:회색-2⟧|#E3E1DC|#F1F0ED)", DARK = "(?:⟦값:회색-3⟧|⟦값:회색-3⟧)", ACC = "(?:⟦값:강조⟧)";
 const RE = new RegExp("(border(?:-top|-bottom|-left|-right)?|outline)(\\s*:\\s*)(1|2)px solid (" + LIGHT.slice(3, -1) + "|" + DARK.slice(3, -1) + "|" + ACC.slice(3, -1) + ")(?![0-9A-Fa-f])", "gi");
 const NAMED = /card-|tool-filter|confirm|<input|<textarea|<select|data-f=|type="(?:text|search|number|tel|date)"/i;
 const cnt = { 구분: 0, 테두리: 0, 선택: 0, 초점: 0, 건너뜀: 0 }, skip = [];

@@ -202,7 +202,7 @@ const c09 = card("13", "보기 설정 — 캘린더 칸", "[레이아웃] 팝오
   ].join(""), false), true);
 
 // ---------- 빈 보기 ----------
-const clip = (n, h) => `<div style="height:${h}px;overflow:hidden;border-radius:8px;background:#FFFFFF">${S(n)}</div>`;
+const clip = (n, h) => `<div style="height:${h}px;overflow:hidden;border-radius:8px;background:⟦값:회색-1⟧">${S(n)}</div>`;
 const c09b = card("14", "빈 보기 — 표", "공용 표 탭에 줄이 하나도 없을 때(학생 재원생 · 신규문의 탭, 예시 데이터를 비운 상태).",
   "명세 tabs[].empty 하나로: 추가 되는 탭 = 빈 줄 안내 + [+ 추가], 추가 안 되는 탭 = 안내(이 탭에 오는 법 how) + 하러 갈 일 단추(go) + 화면 매뉴얼. 옆으로 넘겨도 왼쪽에 남음(sticky).",
   well([

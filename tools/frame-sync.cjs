@@ -29,7 +29,7 @@ const R = [
 const { run } = require("./sync-core.cjs");
 // 처음 한 번: 구조로 경계를 찾아 표시를 넣음
 const fnEnd = (s, st) => { let d = 0; for (let k = s.indexOf("{", st); k < s.length; k++) { if (s[k] === "{") d++; else if (s[k] === "}") { d--; if (d === 0) return k + 1; } } throw new Error("함수 끝 못 찾음"); };
-const CSS = ["body{margin:0;overflow-x:hidden}", "html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}", "*:hover{scrollbar-color:#CFCCC5 transparent}", "*::-webkit-scrollbar{width:8px;height:8px;background:transparent}", "*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent}", "*::-webkit-scrollbar-thumb{background:transparent;border-radius:4px}", "*:hover::-webkit-scrollbar-thumb{background:#CFCCC5}", "button{font-family:inherit}", "@keyframes chatfade{from{opacity:0}to{opacity:1}}", "@media (prefers-reduced-motion:reduce){.chatfade{animation:none!important}}"];
+const CSS = ["body{margin:0;overflow-x:hidden}", "html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}", "*:hover{scrollbar-color:⟦값:회색-3⟧ transparent}", "*::-webkit-scrollbar{width:8px;height:8px;background:transparent}", "*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent}", "*::-webkit-scrollbar-thumb{background:transparent;border-radius:4px}", "*:hover::-webkit-scrollbar-thumb{background:⟦값:회색-3⟧}", "button{font-family:inherit}", "@keyframes chatfade{from{opacity:0}to{opacity:1}}", "@media (prefers-reduced-motion:reduce){.chatfade{animation:none!important}}"];
 function mark(f) {
   let s = fs.readFileSync(P + f, "utf8");
   if (s.includes("▼틀:")) throw new Error(f + ": 이미 표시가 있음");

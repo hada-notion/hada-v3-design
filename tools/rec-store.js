@@ -30,8 +30,8 @@
   recFlash(t) { if (this.flash) this.flash(t); else if (this.frFlash) this.frFlash(t); }
   // 화면에 보일 상태: 저장된 상태 + 계산한 '후속 필요'
   recIsC(x) { return x.kind === '상담'; }
-  recAv(by) { const A = this.avPal ? this.avPal() : [['#EFEEEB', '⟦값:회색-7|글자⟧']]; let h = 0; String(by || '').split('').forEach((c) => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return A[h % A.length]; }   /* 쓴 사람 아바타 색 = 피드 카드와 같은 팔레트 · 같은 해시 */
-  recPal(n) { return (this.optClr && this.optClr(n)) || ['#EFEEEB', '⟦값:회색-7|글자⟧']; }   /* 옵션 팔레트 이름 → [바탕, 글자] */
+  recAv(by) { const A = this.avPal ? this.avPal() : [['⟦값:회색-2|글자⟧', '⟦값:회색-7|글자⟧']]; let h = 0; String(by || '').split('').forEach((c) => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return A[h % A.length]; }   /* 쓴 사람 아바타 색 = 피드 카드와 같은 팔레트 · 같은 해시 */
+  recPal(n) { return (this.optClr && this.optClr(n)) || ['⟦값:회색-2|글자⟧', '⟦값:회색-7|글자⟧']; }   /* 옵션 팔레트 이름 → [바탕, 글자] */
   recStC() { return { '예정': this.recPal('주황'), '완료': this.recPal('초록'), '취소': this.recPal('회색'), '후속 필요': this.recPal('빨강') }; }
   recSt(x) { if (!this.recIsC(x)) return ''; if (x.st === '예정' && x.at < this.recNow() && !String(x.md || '').trim()) return '후속 필요'; return x.st || '완료'; }
   recFmt(at) { const m = /^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/.exec(at || ''); if (!m) return at || ''; const h = +m[4]; return (+m[2]) + '월 ' + (+m[3]) + '일 ' + (h < 12 ? '오전 ' : '오후 ') + (h % 12 || 12) + ':' + m[5]; }
@@ -49,9 +49,9 @@
       else if ((m = /^(#{1,3}) (.*)$/.exec(t))) { ol = 0; mk('font-size:' + [17, 15, 14][m[1].length - 1] + 'px;font-weight:700;line-height:1.5;color:⟦값:회색-9⟧;margin-top:4px;overflow-wrap:anywhere', m[2]); }
       else if ((m = /^[-*] (.*)$/.exec(t))) { ol = 0; mk(P, m[1], { mk: '•', mkOn: true }); }
       else if ((m = /^(\d+)\. (.*)$/.exec(t))) { ol++; mk(P, m[2], { mk: ol + '.', mkOn: true }); }
-      else if ((m = /^\[( |x|X)?\] ?(.*)$/.exec(t))) { ol = 0; const on = /x/i.test(m[1] || ''); mk(P + (on ? ';color:#8A877F' : ''), m[2], { mk: on ? '☑' : '☐', mkOn: true, mks: MK + ';font-size:15px;color:' + (on ? '⟦값:초록-6|글자⟧' : '⟦값:회색-6|글자⟧') }); }
+      else if ((m = /^\[( |x|X)?\] ?(.*)$/.exec(t))) { ol = 0; const on = /x/i.test(m[1] || ''); mk(P + (on ? ';color:⟦값:회색-5⟧' : ''), m[2], { mk: on ? '☑' : '☐', mkOn: true, mks: MK + ';font-size:15px;color:' + (on ? '⟦값:초록-6|글자⟧' : '⟦값:회색-6|글자⟧') }); }
       else if ((m = /^> \[!(\w*)\|([^\]]*)\] ?(.*)$/.exec(t))) { ol = 0; const BGC = { '': '#F1F1EF', gray: '#F1F1EF', brown: '#F4EEEE', orange: '#FBECDD', yellow: '#FBF3DB', green: '#EDF3EC', blue: '#E7F3F8', purple: '#F6F3F9', pink: '#FAF1F5', red: '#FDEBEC' }; mk('padding:8px 12px;background:' + (BGC[m[1]] || BGC['']) + ';border-radius:6px;font-size:14px;line-height:1.7;color:⟦값:회색-8⟧;overflow-wrap:anywhere', (m[2] ? m[2] + ' ' : '') + m[3]); }   /* 알림 상자 */
-      else if ((m = /^> ?(.*)$/.exec(t))) { ol = 0; mk('padding:6px 12px;border-left:3px solid #CFCCC5;background:#F7F7F5;border-radius:4px;font-size:14px;line-height:1.7;color:⟦값:회색-8⟧;overflow-wrap:anywhere', m[1]); }
+      else if ((m = /^> ?(.*)$/.exec(t))) { ol = 0; mk('padding:6px 12px;border-left:3px solid ⟦값:회색-3⟧;background:#F7F7F5;border-radius:4px;font-size:14px;line-height:1.7;color:⟦값:회색-8⟧;overflow-wrap:anywhere', m[1]); }
       else { ol = 0; mk('font-size:14px;line-height:1.7;color:⟦값:회색-8⟧;overflow-wrap:anywhere', t); }
     });
     return B;
@@ -82,8 +82,8 @@
     const stu = S.recStuFor === name && S.recStu ? S.recStu : [meV], md = S.recDraft || '', can = !!md.trim() || (isC && !edx && at > now);
     const sig = this.recSlashList(S.recSl);
     // 칩 = 부품 결정 4 선택 색(#E8EDF8 · #2F4FA8 · 700), 안 고른 칩은 옅은 회색 바탕 · 테두리 없음
-    const chip = (label, on, pick, extra) => Object.assign({ label, pick, on: on ? 'true' : 'false', bg: on ? '⟦값:강조-연한바탕⟧' : '#F1F0ED', bg2: on ? '⟦값:강조-연한바탕⟧' : '#FFFFFF', ink: on ? '⟦값:강조⟧' : '⟦값:회색-8|글자⟧', wt: on ? 700 : 500, cur: edx ? 'default' : 'pointer',
-      sbg: on ? '#FFFFFF' : 'transparent', sink: on ? '⟦값:회색-9|글자⟧' : '⟦값:회색-6|글자⟧', ssh: on ? '0 1px 2px rgba(31,30,27,.08)' : 'none' }, extra || {});   /* s* = 알약 묶음(탭 층 규칙 8, 대표 261209) */
+    const chip = (label, on, pick, extra) => Object.assign({ label, pick, on: on ? 'true' : 'false', bg: on ? '⟦값:강조-연한바탕⟧' : '#F1F0ED', bg2: on ? '⟦값:강조-연한바탕⟧' : '⟦값:회색-1|글자⟧', ink: on ? '⟦값:강조⟧' : '⟦값:회색-8|글자⟧', wt: on ? 700 : 500, cur: edx ? 'default' : 'pointer',
+      sbg: on ? '⟦값:회색-1|글자⟧' : 'transparent', sink: on ? '⟦값:회색-9|글자⟧' : '⟦값:회색-6|글자⟧', ssh: on ? '0 1px 2px rgba(31,30,27,.08)' : 'none' }, extra || {});   /* s* = 알약 묶음(탭 층 규칙 8, 대표 261209) */
     // ── 속성 태그 한 줄(대표 261209 "라벨 없이 바로 선택" · "열리는 창은 실제 입력창 디자인으로") — 값은 recSubs · 상대 · 방식 · 일시(대표 확정 261208), 색 하나씩 ──
     const COL = { '학생 상담': '파랑', '학부모 상담': '주황', '등록 상담': '보라', '학습': '보라', '생활': '초록', '연락': '파랑', '행정': '회색', '어머니': '분홍', '아버지': '파랑', '기타': '회색', '방문': '보라', '전화': '파랑', '문자': '노랑' };   /* 색은 옵션 팔레트 이름으로(상담 구분 = 상담 표 기준: 학생 파랑 · 학부모 주황, 대표 261211) */
     const tg = (label, dot) => { const c = this.recPal(COL[label] || '회색'); return { label, bg: c[0], ink: c[1], dot: c[1], dotOn: !!dot }; };
@@ -117,10 +117,10 @@
       this.recSave(Lx); reset(); this.recFlash(e2 ? '상담을 완료로 남겼습니다' : '기록을 남겼습니다');
     };
     const openEd = (x) => this.setState({ recW: true, recEd: x.id, recKind: x.kind, recSub: x.sub, recAt: x.at, recWho: x.who, recHow: x.how, recStu: x.stu.slice(), recStuFor: name, recDraft: x.md || '', recSl: null });
-    const cardOf = (x, hd) => { const st = this.recSt(x), pend = st === '예정' || st === '후속 필요', open = !!(S.recOpen || {})[x.id], C = this.recStC()[st] || ['#EFEEEB', '⟦값:회색-6|글자⟧'];
+    const cardOf = (x, hd) => { const st = this.recSt(x), pend = st === '예정' || st === '후속 필요', open = !!(S.recOpen || {})[x.id], C = this.recStC()[st] || ['⟦값:회색-2|글자⟧', '⟦값:회색-6|글자⟧'];
       const pv = this.recPlain(x.md) || (this.recIsC(x) ? '본문이 아직 없습니다. 상담 뒤에 눌러서 기록을 남기세요.' : ''), sub = this.recIsC(x) ? [x.who, x.how].filter(Boolean).join(' · ') : '';
       return { tags: [Object.assign(tg(x.sub), { nm: x.kind + ' · 구분' })].concat(x.who ? [Object.assign(tg(x.who, 1), { nm: '상대' })] : [], x.how ? [Object.assign(tg(x.how, 1), { nm: '방식' })] : []), id: x.id, hd, hdOn: !!hd, ini: String(x.by || '').slice(0, 1), by: x.by, abg: this.recAv(x.by)[0], aink: this.recAv(x.by)[1], meta: this.recFmt(x.at), kind: x.kind + ' · ' + x.sub, kbg: this.recPal(COL[x.sub] || '회색')[0], kink: this.recPal(COL[x.sub] || '회색')[1],
-        stOn: !!st, st, sbg: C[0], sink: C[1], stuOn: x.stu.length > 1, stuT: x.stu.join(' · '), subOn: !!sub, sub, pv, pvInk: x.md ? '⟦값:회색-8|글자⟧' : '#8A877F', open, closed: !open, blocks: this.recBlocks(x.md), hasBody: !!String(x.md || '').trim(),
+        stOn: !!st, st, sbg: C[0], sink: C[1], stuOn: x.stu.length > 1, stuT: x.stu.join(' · '), subOn: !!sub, sub, pv, pvInk: x.md ? '⟦값:회색-8|글자⟧' : '⟦값:회색-5|글자⟧', open, closed: !open, blocks: this.recBlocks(x.md), hasBody: !!String(x.md || '').trim(),
         box: 'box-sizing:border-box;display:flex;flex-direction:column;gap:8px;' + (false ? 'padding:12px 14px;border-radius:12px;background:#F1F4FB;border:1px solid #DCE5F8' : 'padding:12px 2px;border-bottom:⟦값:선-구분⟧'), actOn: pend, edOn: S.recEd === x.id,
         toggle: this.recIsC(x) ? () => { const pg = (((this.SPEC && this.SPEC().aside) || {}).pages || {})['P-상담']; if (pg) this.setState({ apg: { kind: 'P-상담', key: x.id, dtab: (this.state || {}).dtab || 0 }, dtab: 0, emDr: null }); else this.recCnGo(x); } : () => this.setState({ recOpen: Object.assign({}, S.recOpen || {}, { [x.id]: !open }) }),   /* 상담 카드 본문을 눌러도 '상담에서 보기 →'와 같은 상담 하위 페이지로 */
         write: (e) => { if (e && e.stopPropagation) e.stopPropagation(); openEd(x); },
@@ -133,7 +133,7 @@
     const feedL = L0.filter(inTab(tab)).sort((a, b) => String(b.at).localeCompare(String(a.at))), cards = feedL.map((x) => cardOf(x, ''));   /* ⑧ 대표 261211: 예정 · 후속 필요도 피드 안 상태 태그로 */
     const V = ['피드', '목록', '캘린더'].includes(S.recV) ? S.recV : '피드';
     const p2 = (n) => String(n).padStart(2, '0'), stC = this.recStC();
-    const rowOf = (x) => { const st = this.recSt(x), m = /^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/.exec(x.at || ''), open = !!(S.recLOpen || {})[x.id], pv = this.recPlain(x.md), C = stC[st] || ['#EFEEEB', '⟦값:회색-6|글자⟧'];
+    const rowOf = (x) => { const st = this.recSt(x), m = /^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/.exec(x.at || ''), open = !!(S.recLOpen || {})[x.id], pv = this.recPlain(x.md), C = stC[st] || ['⟦값:회색-2|글자⟧', '⟦값:회색-6|글자⟧'];
       return { id: x.id, d: m ? (+m[2]) + '/' + (+m[3]) + (this.recIsC(x) ? ' ' + m[4] + ':' + m[5] : '') : '', k: this.recIsC(x) ? x.sub : '메모 · ' + x.sub, kbg: this.recPal(COL[x.sub] || '회색')[0], kink: this.recPal(COL[x.sub] || '회색')[1],
         stOn: !!st, st, sbg: C[0], sink: C[1], sum: (pv.split('\n').find((t) => t.trim()) || '').trim() || '본문 없음', sumInk: pv.trim() ? '⟦값:회색-8|글자⟧' : '⟦값:회색-4|글자⟧', pv: pv.trim() || '본문이 아직 없습니다', meta: [x.by, this.recFmt(x.at), x.who, x.how].filter(Boolean).join(' · '),
         open, openA: open ? 'true' : 'false', tog: () => this.setState({ recLOpen: Object.assign({}, this.state.recLOpen || {}, { [x.id]: !open }) }),
@@ -148,17 +148,17 @@
       cells.push({ n: String(d), dots: xs.slice(0, 3).map((x) => ({ c: this.recIsC(x) ? '⟦값:강조⟧' : '#A3A19B' })), bg: on ? '⟦값:강조-연한바탕⟧' : (xs.length ? '#F7F7F5' : 'transparent'), ink: on ? '⟦값:강조⟧' : dw === 0 ? '#C0392B' : dw === 6 ? '⟦값:요일-토|글자⟧' : '⟦값:회색-8|글자⟧', wt: on || td ? 700 : 400, ol: td ? '1.5px solid ⟦값:강조⟧' : 'none', aria: cmo + '월 ' + d + '일 기록 ' + xs.length + '건', onA: on ? 'true' : 'false', pick: () => this.setState({ recCd: on ? '' : k }) }); }
     const mv = (n) => () => { const z = new Date(cy, cmo - 1 + n, 1); this.setState({ recCm: z.getFullYear() + '-' + p2(z.getMonth() + 1), recCd: '' }); };
     const cdRows = cd ? (byDay[cd] || []).map(rowOf) : feedL.filter((x) => String(x.at || '').slice(0, 7) === cm).map(rowOf);
-    const viewVals = { recViewL: ['피드', '목록', '캘린더'].map((t) => ({ t, on: V === t ? 'true' : 'false', bg: V === t ? '#FFFFFF' : 'transparent', ink: V === t ? '⟦값:회색-9|글자⟧' : '⟦값:회색-6|글자⟧', wt: V === t ? 700 : 500, sh: V === t ? '0 1px 2px rgba(31,30,27,.10)' : 'none', pick: () => this.setState({ recV: t }) })),
+    const viewVals = { recViewL: ['피드', '목록', '캘린더'].map((t) => ({ t, on: V === t ? 'true' : 'false', bg: V === t ? '⟦값:회색-1|글자⟧' : 'transparent', ink: V === t ? '⟦값:회색-9|글자⟧' : '⟦값:회색-6|글자⟧', wt: V === t ? 700 : 500, sh: V === t ? '0 1px 2px rgba(31,30,27,.10)' : 'none', pick: () => this.setState({ recV: t }) })),
       recVFeed: V === '피드', recVList: V === '목록', recVCal: V === '캘린더', recRows: rows, recRowsNone: rows.length === 0,
       recCmT: cy + '년 ' + cmo + '월', recPn: this.pnMake({ t: cy + '년 ' + cmo + '월', prev: mv(-1), next: mv(1), size: 'mini' }),   /* 머리 = 공용 기간 넘김 부품 작은 크기(대표 작업 261213) */ recCmHead: '일월화수목금토'.split('').map((t, i) => ({ t, ink: i === 0 ? '#C0392B' : i === 6 ? '⟦값:강조|글자⟧' : '#8F8C85' })), recCmCells: cells,
       recCdT: cd ? (+cd.slice(5, 7)) + '월 ' + (+cd.slice(8, 10)) + '일 기록 ' + cdRows.length + '건' : cmo + '월 기록 ' + cdRows.length + '건 · 날짜를 누르면 그날만', recCdRows: cdRows, recCdNone: cdRows.length === 0 };
     const nOf = (t) => L0.filter(inTab(t)).length;
     return Object.assign(ddVals, viewVals, { recDocV: docV, recDocIn: docIn }, {
       showMemo: false, showRec: !sel0.draft && S.dtab === 1,
-      recTabs: ['전체', '상담', '메모'].map((k) => Object.assign(chip(k, tab === k, () => this.setState({ recTab: k, recSl: null })), { n: String(nOf(k)), line: tab === k ? '⟦값:회색-9|글자⟧' : 'transparent', ink2: tab === k ? '⟦값:회색-9|글자⟧' : '⟦값:회색-6|글자⟧', fbg: tab === k ? '#EFEEEB' : 'transparent' })), recIsP: isP,
+      recTabs: ['전체', '상담', '메모'].map((k) => Object.assign(chip(k, tab === k, () => this.setState({ recTab: k, recSl: null })), { n: String(nOf(k)), line: tab === k ? '⟦값:회색-9|글자⟧' : 'transparent', ink2: tab === k ? '⟦값:회색-9|글자⟧' : '⟦값:회색-6|글자⟧', fbg: tab === k ? '⟦값:회색-2|글자⟧' : 'transparent' })), recIsP: isP,
       recWOn: wOn, recWOpen: () => { if (!this.state.recW) this.setState({ recW: true }); }, recBoxPad: wOn ? '10px 12px' : '6px 12px', recBoxBd: wOn ? '#C9D6F2' : '#E3E1DC', recTaH: wOn ? Math.min(320, Math.max(76, md.split('\n').length * 22 + 8)) + 'px' : '24px',
       recPh: wOn ? '기록을 적어 두세요 · / 로 블록 고르기' : '기록을 적어 두세요…',
-      recHelpOn: !!S.recHelp, recHelpTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ recHelp: !this.state.recHelp, recW: true }); }, recHelpBg: S.recHelp ? '⟦값:강조-연한바탕⟧' : 'transparent', recHelpInk: S.recHelp ? '⟦값:강조⟧' : '#8A877F',
+      recHelpOn: !!S.recHelp, recHelpTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ recHelp: !this.state.recHelp, recW: true }); }, recHelpBg: S.recHelp ? '⟦값:강조-연한바탕⟧' : 'transparent', recHelpInk: S.recHelp ? '⟦값:강조⟧' : '⟦값:회색-5|글자⟧',
       recSubs: SB.map((k) => chip(k, sub === k, () => { if (edx) return; this.setState({ recSub: k }); })), recDayOn: !isC, recIsC: isC, recEdOn: !!edx, recFeedOn: V === '피드', recEdT: edx ? this.recShort(edx.at) + ' 예정 상담을 열었습니다' : '', recEdOff: reset, recCancel: (e) => { if (e && e.stopPropagation) e.stopPropagation(); reset(); },
       recAt: at, recAtIn: (e) => this.setState({ recAt: (e && e.target && e.target.value) || '' }),
       recWhos: ['어머니', '아버지', '기타'].map((k) => chip(k, who === k, () => this.setState({ recWho: k }))), recHows: ['방문', '전화', '문자'].map((k) => chip(k, how === k, () => this.setState({ recHow: k }))),
@@ -170,8 +170,8 @@
         if (k === 'Enter' && (e.ctrlKey || e.metaKey)) { if (e.preventDefault) e.preventDefault(); add(); return; }
         if (k === 'Escape' && !sl && !String(this.state.recDraft || '').trim() && !this.state.recEd) { this.setState({ recW: false, recHelp: false, recPick: false }); if (e.target && e.target.blur) e.target.blur(); return; }
         if (sl) { const li = this.recSlashList(sl); if (k === 'Escape') { if (e.preventDefault) e.preventDefault(); this.setState({ recSl: null }); } else if (k === 'ArrowDown' || k === 'ArrowUp') { if (e.preventDefault) e.preventDefault(); this.setState({ recSl: Object.assign({}, sl, { i: (sl.i + (k === 'ArrowDown' ? 1 : li.length - 1)) % Math.max(1, li.length) }) }); } else if (k === 'Enter' && li.length) { if (e.preventDefault) e.preventDefault(); this.recSlashPick(li[sl.i % li.length]); } } },
-      recSlOn: !!S.recSl && sig.length > 0, recSlItems: sig.map((x, i) => ({ name: x[0], sub: x[1], ic: x[2], key: x[3].trim() || '—', bg: S.recSl && i === (S.recSl.i % sig.length) ? '#EFEEEB' : 'transparent', pick: () => this.recSlashPick(x) })),
-      recAdd: add, recBtn: edx ? '상담 완료로 남기기' : '기록 남기기', recBtnBg: can ? accent : '#E3E1DC', recBtnInk: can ? '#FFFFFF' : '#8A877F', recBtnCur: can ? 'pointer' : 'default',
+      recSlOn: !!S.recSl && sig.length > 0, recSlItems: sig.map((x, i) => ({ name: x[0], sub: x[1], ic: x[2], key: x[3].trim() || '—', bg: S.recSl && i === (S.recSl.i % sig.length) ? '⟦값:회색-2|글자⟧' : 'transparent', pick: () => this.recSlashPick(x) })),
+      recAdd: add, recBtn: edx ? '상담 완료로 남기기' : '기록 남기기', recBtnBg: can ? accent : '#E3E1DC', recBtnInk: can ? '⟦값:회색-1|글자⟧' : '⟦값:회색-5|글자⟧', recBtnCur: can ? 'pointer' : 'default',
       recNone: cards.length === 0, recNoneT: L0.length ? '이 보기에 맞는 기록이 없습니다' : '아직 기록이 없습니다 · 위 칸에 첫 기록을 남겨 보세요', recCards: cards
     });
   }

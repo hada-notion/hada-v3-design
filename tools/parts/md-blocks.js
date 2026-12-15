@@ -7,10 +7,10 @@ const MDS = {
   h2: "margin:28px 0 0;padding-top:20px;border-top:⟦값:선-구분⟧;font-size:20px;line-height:1.4;font-weight:700;color:⟦값:회색-9⟧;scroll-margin-top:16px",
   h3: "margin:20px 0 0;font-size:16px;line-height:1.5;font-weight:700;color:⟦값:회색-9⟧;scroll-margin-top:16px",
   p: "margin:0;font-size:15px;line-height:1.8;color:⟦값:회색-8⟧",
-  quote: "margin:0;padding:10px 14px;border-radius:8px;background:#F7F7F5;border-left:3px solid #CFCCC5;font-size:14px;line-height:1.75;color:⟦값:회색-8⟧;display:flex;flex-direction:column;gap:4px",
+  quote: "margin:0;padding:10px 14px;border-radius:8px;background:#F7F7F5;border-left:3px solid ⟦값:회색-3⟧;font-size:14px;line-height:1.75;color:⟦값:회색-8⟧;display:flex;flex-direction:column;gap:4px",
   list: "margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px",
   li: "display:flex;align-items:flex-start;gap:10px;font-size:15px;line-height:1.75;color:⟦값:회색-8⟧",
-  num: "flex:none;width:24px;height:24px;margin-top:2px;border-radius:12px;background:#E8EDF8;color:⟦값:파랑-7.2⟧;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center",
+  num: "flex:none;width:24px;height:24px;margin-top:2px;border-radius:12px;background:⟦값:파랑-2⟧;color:⟦값:파랑-7.2⟧;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center",
   dot: "flex:none;width:6px;height:6px;margin:11px 9px 0;border-radius:3px;background:⟦값:회색-6⟧",
   sub: "margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px",
   subli: "display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.7;color:⟦값:회색-8⟧",
@@ -23,7 +23,7 @@ const MDS = {
   // 글 안 꾸밈
   t: "",
   b: "font-weight:700;color:⟦값:회색-9⟧",
-  c: "padding:1px 6px;border-radius:4px;background:#EFEEEB;font-family:ui-monospace,Consolas,monospace;font-size:0.88em;color:⟦값:빨강-7⟧;overflow-wrap:anywhere",
+  c: "padding:1px 6px;border-radius:4px;background:⟦값:회색-2⟧;font-family:ui-monospace,Consolas,monospace;font-size:0.88em;color:⟦값:빨강-7⟧;overflow-wrap:anywhere",
   a: "color:⟦값:파랑-7⟧;text-decoration:underline;text-underline-offset:3px"
 };
 

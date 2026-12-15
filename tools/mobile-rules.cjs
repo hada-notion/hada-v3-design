@@ -92,7 +92,7 @@ if (require.main === module) {
       ["E 밖 원본 줄 속", "mobile.js", (t) => t.replace(/\}\)\(\);\s*$/, "  const zz = (w) => w.ref.lesson;\n})();"), /줄 칸 직접 읽기/],
       // 3차 재검사 빈틈 5개(대표 작업 261213)
       ["목록 밖 클래스 색(.m-ckh)", "mobile.css", (t) => t.replace(/\}\s*$/, ".m-ckh{border-top:⟦값:선-구분⟧}\n}"), /공용 값 사본/],
-      ["변수로 돌아간 사본(--m-soft)", "mobile.css", (t) => t.replace(/--m-soft:var\(--ck-soft\)/, "--m-soft:#EFEEEB"), /공용 값 사본/],
+      ["변수로 돌아간 사본(--m-soft)", "mobile.css", (t) => t.replace(/--m-soft:var\(--ck-soft\)/, "--m-soft:⟦값:회색-2⟧"), /공용 값 사본/],
       ["css 이름 색(aliceblue)", "mobile.css", (t) => t.replace(/\}\s*$/, ".m-ckh{background:aliceblue}\n}"), /이름 색/],
       ["js 이름 색('aliceblue')", "app/mobile-parts.js", (t) => t + "\nconst zz = 'aliceblue';", /이름 색/],
       ["대괄호 읽기 r['draft']", "mobile.js", (t) => t.replace(/\}\)\(\);\s*$/, "  const zz = (r) => r['draft'];\n})();"), /줄 칸 직접 읽기/],
