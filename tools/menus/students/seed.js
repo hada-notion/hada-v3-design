@@ -31,6 +31,7 @@ var stu = [
   ['안서아', '새봄중학교', '중2', '여학생', [9, 30], -3, '신청서', false],
   ['마도현', '푸른숲중학교', '중3', '남학생', [1, 12], -1, '인스타그램', false]
 ];
+X.stuIdOf = function (name) { for (var i = 0; i < stu.length; i++) if (stu[i][0] === name) return 'demo-stu-' + (i + 1); return ''; };   /* 체험 학생 id(서버 학생 id 자리) — 뒤 조각(등록 70 · 수업 80)이 이름 → id로 씀 */
 scr('stu', { add: stu.map(function (s, i) {
   var iq = day(s[5]), t = s[5] === 0 ? p2(Math.max(9, new Date().getHours() - 1)) + ':10' : p2(14 + (i % 6)) + ':' + p2((i * 7) % 60);
   return { nid: 'demo-stu-' + (i + 1), name: NM('학생', s[0], 1), school: NM('학교', s[1]), grade: s[2], gender: s[3], bd: bd(s[2], s[4][0], s[4][1]), sp: s[2] === '초6' ? '' : ph(i + 1),
