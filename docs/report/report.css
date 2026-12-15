@@ -274,3 +274,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 }
 #app.home .bd{padding-bottom:var(--sp6)}
 @media print{.hd .ic{display:none}}
+/* 둥근 테두리 상자 → 평평한 구분선(261210 규칙 · 대표 261215): 카드 안쪽 16 · 사이 24. 안내(.nc.soft)는 연한 바탕만 */
+.nc{border:0;border-bottom:1px solid var(--ln);border-radius:0;padding:var(--sp3) 0;margin-bottom:0}
+.nc.soft{border-bottom:0;border-radius:8px;padding:var(--sp3);margin-bottom:var(--sp3)}
+.cc{border:0;border-top:1px solid var(--ln);border-radius:0;padding:var(--sp4) 0 0;margin-top:var(--sp5)}
+.att{border-width:1px 0;border-radius:0;margin-bottom:var(--sp4)}
+.cal{border:0;border-radius:0;padding:var(--sp2) 0 var(--sp1);margin-bottom:var(--sp4)}
+.fsum{border:0;border-bottom:1px solid var(--ln);border-radius:0;padding:var(--sp3) 0 var(--sp4);margin-bottom:var(--sp4)}
+.fm{border:0;border-bottom:1px solid var(--ln);border-radius:0;margin-bottom:0}
+.li{padding:var(--sp3) 0}
