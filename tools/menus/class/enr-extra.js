@@ -196,7 +196,7 @@
     return this.srvCall({ op: 'create', items: IT });
   }
   // op moveClass · 표 enrollments(옛 수강 닫고 새로). 서버 판 70 꼴: { op, enrollment, class, date } → { ok, id }
-  enrSrvMove(v) { return this.srvCall({ op: 'moveClass', enrollment: v.eid, class: v.cid, date: v.day }); }
+  enrSrvMove(v) { return this.srvCall(Object.assign({ op: 'moveClass', enrollment: v.eid, class: v.cid, date: v.day }, v.copy ? { copySlots: true } : {})); }   /* copySlots = 판 93: 켜면 같은 거래에서 수강 시간을 새 클래스 같은 요일 시간표로 이어 줌(답 slots { copied, skipped: [{ weekday, start, why }] }), 휴원은 안 옮김 */
   // op edit · 표 enrollments(칸 고치기). 일감 = srvEdits 꼴 { c: 칸(src 있는), col, val }. 인자 확인 필요(docs/화면-창구-연결.md): 수강 줄 칸 src를 받을 보기(수강목록)
   enrSrvEdit(J, msg) { return this.srvEdits(J, msg); }
   // 중복 수강: 같은 학생 · 같은 반 · 기간이 겹치는 수강 줄(서버가 안 막아서 화면이 경고). from · to = 'YYYY-MM-DD'(to 비면 열려 있음)
@@ -251,10 +251,10 @@
   // 반 이동: { op:'moveClass', enrollment, class, date } — 옛 수강을 이동일에 닫고 새 반 수강을 이어서 만듦(서버)
   enrSrvMoveDecl(r) {
     const T = this.today(), CL = (this._srvCl || []).filter((x) => x.t !== r.c0), id = String(this.rowKey(r)).slice(4);
-    return (v) => { const cid = v.cls === undefined ? ((CL[0] || {}).v || '') : v.cls, day = v.day === undefined ? T : v.day, cn = (CL.find((x) => x.v === cid) || {}).t || '';
-      return { title: '반 이동 · ' + r.name, okT: '반 이동', okOff: !cid ? '옮길 클래스를 골라 주세요' : !day ? '이동일을 정해 주세요' : '', fields: [{ id: 'cls', label: '옮길 클래스', kind: 'sel', v: cid, opts: CL.map((x) => ({ v: x.v, t: x.t })) }, { id: 'day', label: '이동일', kind: 'date', v: day }],
+    return (v) => { const cid = v.cls === undefined ? ((CL[0] || {}).v || '') : v.cls, day = v.day === undefined ? T : v.day, cp = v.copy === undefined ? '' : v.copy, cn = (CL.find((x) => x.v === cid) || {}).t || '';
+      return { title: '반 이동 · ' + r.name, okT: '반 이동', okOff: !cid ? '옮길 클래스를 골라 주세요' : !day ? '이동일을 정해 주세요' : '', fields: [{ id: 'cls', label: '옮길 클래스', kind: 'sel', v: cid, opts: CL.map((x) => ({ v: x.v, t: x.t })) }, { id: 'day', label: '이동일', kind: 'date', v: day }, { id: 'copy', label: '수강 시간도 같은 요일 시간표로 이어 주기', kind: 'check', v: cp }],
         lnT: '이 일이 일으키는 것', lines: [{ t: r.c0 + ' 수강을 닫고 ' + cn + ' 수강을 ' + (day || '').replace(/-/g, '.') + '부터 이어 만듭니다' }, { t: '거절되면 서버가 준 문구를 그대로 알려 드립니다', dot: '⟦값:파랑-4|글자⟧' }], resultT: '반 이동을 보냈습니다',
-        ok: () => { this.srvSeq([() => this.enrSrvMove({ eid: id, cid, day })], r.name + ' · ' + r.c0 + ' → ' + cn + ' 반 이동을 저장했습니다'); return { ok: 1, fail: [] }; } }; };
+        ok: () => { this.srvSeq([() => this.enrSrvMove({ eid: id, cid, day, copy: cp === '1' })], r.name + ' · ' + r.c0 + ' → ' + cn + ' 반 이동을 저장했습니다', (res) => { const sl = res && (res.slots || (res.data && res.data.slots)), sk = (sl && sl.skipped) || []; if (sk.length) this.notice('수강 시간 ' + sk.length + '줄은 이어지지 않았습니다 · ' + sk.map((q) => q.weekday + ' ' + q.start + '(' + q.why + ')').join(', ')); }); return { ok: 1, fail: [] }; } }; };
   }
   // 단추 목록(누가 보이는지): 수강 시작 · 수강 종료 · 반 이동 · + 추가(수강등록) = 원장 · 실장(관리자) — 강사 · 조교는 읽기만
   enrSrvBtns(r, base) {
