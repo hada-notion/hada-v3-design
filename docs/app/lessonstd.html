@@ -5470,9 +5470,14 @@ class Component extends DCLogic {
     const d = this.embedVals0(E, c, false);
     return d.drOn ? Object.assign(o, d, { mainOn: true, backT: '닫기' }) : o;
   }
+  /* 끼움 거름 한 번만(토대 ②-1 · 대표 261215 '선언 한 곳'): 칩이 src(다른 메뉴 화면 id) + f(거름)만 선언하면 보조창 줄(rows)과 [모두 보기 ›] 이동 거름(menu.f)이 같은 f 하나에서 나옴 — 같은 거름을 rows와 f에 두 번 적지 않음.
+     f = [칸, 조건, 값] 또는 그 여러 개(모두 맞는 줄) · 조건 '이다'(같음) · '포함'(글에 든 것) · sort?(a, b) => 순서 · limit?(앞에서 n줄). 값은 줄 id 자리표 아님 — 서버 id 거름은 $id로(embedDecl) */
+  zoneRules(f) { return (Array.isArray(f) && Array.isArray(f[0]) ? f : [f]).filter((q) => Array.isArray(q) && q.length >= 3); }
+  zoneSrcRows(z) { const R = this.zoneRules(z.f), has = (x, q) => { const v = x[q[0]]; return q[1] === '포함' ? String(v == null ? '' : v).indexOf(String(q[2])) >= 0 : String(v == null ? '' : v) === String(q[2]); };
+    let out = this.scrRows(z.src).filter((x) => R.every((q) => has(x, q))); if (z.sort) out = out.sort(z.sort); return z.limit ? out.slice(0, z.limit) : out; }
   /* 탭 안 칩 + 끼움 공용(규칙 3-4 · 3-6, 타고다니기 지도 261213): Z = [{ t: 칩 이름, at: 메뉴 주소, f: 거르기 [칸, 조건, 값] 또는 여러 줄, rows(): 보조창 요약 줄, line(x), none, unit }].
      페이지 = 칩마다 그 메뉴를 거른 화면(menu), 보조창 = 같은 칩의 요약 목록. key = 지금 칩을 담는 상태 이름(화면마다 하나). 칩이 하나면 칩 줄 없이 그 메뉴만 */
-  zoneEm(r, key, Z) { const L = Z.map((z) => z.t), c0 = (this.state || {})[key], cur = L.indexOf(c0) >= 0 ? c0 : L[0], zc = Z.find((q) => q.t === cur), z = zc.pgOnly ? (Z.find((q) => !q.pgOnly) || zc) : zc, rows = (z.rows ? z.rows() : []) || [];   /* pgOnly(한눈에 = 페이지 대시보드) 칩은 보조창에 없음 — 보조창 요약은 다음 칩 것 */
+  zoneEm(r, key, Z) { const L = Z.map((z) => z.t), c0 = (this.state || {})[key], cur = L.indexOf(c0) >= 0 ? c0 : L[0], zc = Z.find((q) => q.t === cur), z = zc.pgOnly ? (Z.find((q) => !q.pgOnly) || zc) : zc, rows = (z.rows ? z.rows() : (z.src && z.f ? this.zoneSrcRows(z) : [])) || [];   /* pgOnly(한눈에 = 페이지 대시보드) 칩은 보조창에 없음 — 보조창 요약은 다음 칩 것 */
     return { id: key + ':' + z.t, pk: this.rowKey(r) || r.name, t: z.t, unit: z.unit || '건', kinds: ['list'], rows: () => rows, key: (x) => String(x.nid || x.k || x.name),
       line: z.line || ((x) => ({ t: x.name || '', s: '', b: x.status || '' })), none: z.none || (z.t + (typeof this.josa === 'function' ? this.josa(z.t, '이', '가') : '이') + ' 없습니다')   /* 조사 자동(2-01 자리 상태) */, note: z.note || '', perm: { add: false, edit: false }, menu: zc.at ? { at: zc.at, f: zc.f, tab: zc.tab, pd: zc.pd } : undefined,
       zones: Z.length > 1 ? Z.map((q) => ({ t: q.t, on: q.t === cur, pgOnly: !!q.pgOnly, at: q.at, pick: () => this.setState({ [key]: q.t, emDr: null }) })) : undefined }; }
@@ -8636,7 +8641,7 @@ class Component extends DCLogic {
   lsAttTab(r) { return this.lsAttEm(r); }   /* 출결 탭 = 출결 메뉴를 이 수업으로 거른 끼움(예정 회차도 같은 끼움 — 칩 잠금은 출결 칩 칸 부품이 들어오면 거기서, 끼움이 있어야 regress emb가 통과) */
   lsRecEm(r) { const I = this.lsInfo(r); return this.zoneEm(r, 'emLsR', [{ t: '기록', at: '#/수업/학습기록', f: [['수업', '포함', I.cn || '—']], unit: '건', rows: () => this.scrRows('slogstd').filter((x) => String(x['수업']).indexOf(I.cn) >= 0 && String(x['날짜']) === I.dt), line: (x) => ({ t: x['학생'] || x.name, s: [x['교재'], x['나간 단원']].filter(Boolean).join(' · ') }), none: '이 수업의 학습기록이 없습니다', note: '학습기록 메뉴를 이 회차로 거른 보기입니다(임시 거름: 클래스 이름 + 날짜 — 서버 회차 id가 오면 교체).' }]); }
   lsRelEm(r, tab) { const I = this.lsInfo(r), M = { 과제: ['taskstd', '클래스', '#/수업/과제'], 테스트: ['examstd', '대상 클래스', '#/수업/테스트'], 루틴: ['rtstd', '클래스', '#/수업/루틴'] }[tab];
-    return this.zoneEm(r, 'emLs' + tab, [{ t: tab, at: M[2], f: [M[1], '이다', I.cn], unit: '건', rows: () => this.scrRows(M[0]).filter((x) => x[M[1]] === I.cn), line: (x) => ({ t: x.name, s: x.status || '' }), none: '이 반의 ' + tab + '이(가) 없습니다', note: '끼움 자리 — 본문은 흐름 06(과제 · 테스트 · 루틴)이 맡습니다. 지금은 이 반의 줄을 보여 줍니다.' }]); }
+    return this.zoneEm(r, 'emLs' + tab, [{ t: tab, at: M[2], f: [M[1], '이다', I.cn], unit: '건', src: M[0], line: (x) => ({ t: x.name, s: x.status || '' }), none: '이 반의 ' + tab + '이(가) 없습니다', note: '끼움 자리 — 본문은 흐름 06(과제 · 테스트 · 루틴)이 맡습니다. 지금은 이 반의 줄을 보여 줍니다.' }]); }
   SPEC() { if (this._spL) return this._spL; const s = this.SPEC0(), a = s.aside, em0 = a.em;
     if (s.dash && s.dash.src) s.dash.src.att = this.attSrc();
     { const K = s.dash && (s.dash.kpi || []).find((k) => k.t === '오늘 수업'); if (K) K.now = () => this.todayLessonCount(); }   /* 오늘 수업 = 공용 셈(lesson-count.js, 홈 › 관 현황과 같은 함수) */

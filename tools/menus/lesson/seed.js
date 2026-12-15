@@ -28,7 +28,7 @@ scr('slogstd', { add: slog.map(function (a, i) { var o = row('demo-sl-' + (i + 1
 var enrLx = {}; try { enrLx = (JSON.parse(LS.getItem('hada-v3-enr') || '{}') || {}).lx || {}; } catch (e) { enrLx = {}; } var enrBx = enrLx.bx || [], enrPz = enrLx.pause || {};
 // 휴원 = 수강 줄의 휴원 기간 안(lx.pause[줄 열쇠], 휴원 끝 당일까지 휴원 — 학생 세션 판정과 같게, 261213). 수강 줄 '보류'는 서버 · 학생 7상태에 없어 보지 않음
 var paused = function (e) { return (enrPz[e.k0] || enrPz[e.nid] || []).some(function (p) { return p && p.from && p.from <= D(0) && (!p.to || p.to >= D(0)); }); };
-var roster = function (cls) { var out = []; enrBx.forEach(function (e) { var f = e.f || {}; if (f['클래스'] === NM('클래스', cls) && f['수강 시작일'] && f['수강 시작일'] <= D(0) && (!f['퇴원일'] || f['퇴원일'] >= D(0)) && !paused(e) && out.indexOf(f['학생']) < 0) out.push(f['학생']); }); return out; };
+var roster = function (cls) { var out = []; enrBx.forEach(function (e) { var f = e.f || {}; if (f['클래스'] === NM('클래스', cls) && f['수강 시작일'] && f['수강 시작일'] <= D(0) && (!f['퇴원일'] || f['퇴원일'] >= D(0)) && !paused(e) && String(f['학생']).indexOf('\u2063') < 0 && out.indexOf(f['학생']) < 0) out.push(f['학생']); }); return out; };
 
 // ② 과제: [제목, 단계, 클래스, 교재, 범위, 출제일, 마감일, 제출] — 제출 칸은 아래 학생별 제출 줄에서 센 값
 var tk = function (t, st, cls, rng, from, to) { return [t, st, NM('클래스', cls), bk(cls), rng, D(from), D(to), '']; };
