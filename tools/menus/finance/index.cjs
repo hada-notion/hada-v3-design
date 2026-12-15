@@ -31,7 +31,7 @@ module.exports = {
     tabs: ["결제"], cols: ["달", "종류", "청구서", "금액", "결제 방법", "결제일", "처리자", "메모"], num: ["금액"], numUnit: { "금액": "원" }, date: ["결제일"], dateDecl: { "달": { kind: "month", pair: "single", src: "fixed", note: "기간 머리 = 결제한 달(hada-month) · 초안 번호 없음(payments.paid_on의 달)" }, "결제일": { kind: "date", pair: "single", src: "input", note: "30 payments.paid_on(결정8: 날짜만) · 결제 받기 창에서 입력, 이 표(고정 기록)에서는 읽기" } }, sel: ["종류", "결제 방법", "처리자"],
     rows: [] },   // 예시 줄은 tools/menus/finance/seed.js(체험 데이터)로 옮김
   // 재무 › 비용(대표 261211 "비용 = 학원이 쓴 비용"): 한 줄 = 지출 한 건 · 기간 머리 = 지출한 달 · 탭 = 지출 · 정기 비용(매달 나가는 고정비) · 구분은 기타경비 옵션과 따로 이 표의 칩 · 손익 화면이 이 줄의 금액을 달 단위로 더함
-  { id: "cost", after: "pay", std: true, file: "CostStd.dc.html", m: [9, 3], menuLinks: [{ label: "금전출납부", menu: [2, 5], tab: "금전출납부" }], title: "비용", tn: "항목", noun: "비용", unit: "건", period: { col: "달", unit: "month", label: "비용 달" },
+  { id: "cost", after: "pay", std: true, file: "CostStd.dc.html", m: [9, 3], menuLinks: [{ label: "금전출납부", menu: [2, 5], tab: "금전출납부" }], title: "비용", tn: "항목", noun: "비용", unit: "건",
     tabs: ["지출", "정기 비용"], cols: ["달", "구분", "금액", "지출일", "결제 수단", "담당", "영수증", "메모", "납부"], num: ["금액"], numUnit: { "금액": "원" }, date: ["지출일"], dateDecl: { "달": { kind: "month", pair: "single", src: "input", note: "22 class_charges.month(결정5: 월 선택기 hada-month, 비우면 매달) — 이 표 달은 기간 머리가 고름" }, "지출일": { kind: "date", pair: "single", src: "input", note: "39 cash_entries.paid_on(금전출납부 결제일)과 같은 값으로 추정 — 초안에 이 칸 이름 없음, 확인 필요" } }, sel: ["구분", "결제 수단", "담당", "영수증", "납부"], check: { col: "납부", none: "안 냄", states: ["냈음"], memo: "메모", day: "지출일" },   /* 정기 비용 월별 체크(공용 체크 · 261211) */
     rows: [] },   // 예시 줄은 tools/menus/finance/seed.js(체험 데이터)로 옮김
   ],
@@ -46,6 +46,6 @@ module.exports = {
     feerec: { wrap: true, files: ["../menus/finance/bill-st.js", "../bill-lib.js", "../menus/finance/fee-extra.js"] },
     bill: { files: ["../bill-lib.js", "../menus/finance/bill-extra.js"] },
     pay: { files: ["../menus/finance/pay-extra.js"] },
-    cost: { files: ["../menus/finance/cost-extra.js"] },
+    cost: { wrap: true, files: ["../menus/finance/cost-extra.js"] },
   },
 };

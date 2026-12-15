@@ -9,7 +9,7 @@
   "표-일괄": "none"
  },
  "domain": "plain",
- "period": "@period",
+ "wrap": true,
  "extras": [
   "menus/finance/cost-extra.js"
  ]
