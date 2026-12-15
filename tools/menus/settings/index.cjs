@@ -15,9 +15,9 @@ module.exports = {
   ],
   specs: [
   // 설정 › 옵션 표(대표 261212 "옵션을 다 표의 항목으로, 누르면 보조창에서 옵션 설정"): 줄 = 옵션 하나(33), 값 개수 · 값 칩 · 사용은 값 목록에서 계산. 화면 id에 위치(설정)를 박지 않음
-  (() => { const M = require("./opt-meta.cjs"); return { id: "optlist", std: true, file: "OptStd.dc.html", m: [12, 4], title: "옵션", tn: "옵션 이름", noun: "옵션", unit: "개", tabs: M.CTABS, cols: ["값 개수", "값", "쓰이는 곳", "값 관리", "사용"], num: ["값 개수"], sel: ["사용"],
-    ro: { "값 개수": "값 목록에서 세는 수입니다", "값": "줄을 누르면 값을 고칩니다", "쓰이는 곳": "정해진 연결입니다", "값 관리": "값을 어떻게 바꾸는지입니다", "사용": "값이 하나라도 사용 중이면 사용, 전부 사용 안 함이면 사용 안 함입니다" },
-    rows: M.NAMES.map((n) => [n, M.CAT[n], String(M.OPT.rowsBy[n].length), "", M.USED[n] || "", M.SRV[n] || "이 화면에만 저장", "사용"]).concat(M.LNAMES.map((n) => [n, M.CAT[n], "0", "", M.LINKED[n].used, M.LINKED[n].srv, "사용"])) }; })(),
+  (() => { const M = require("./opt-meta.cjs"); return { id: "optlist", std: true, file: "OptStd.dc.html", m: [12, 4], title: "옵션", tn: "옵션 이름", noun: "옵션", unit: "개", tabs: M.CTABS, cols: ["칸", "쓰이는 곳", "누가 고침"],
+    ro: { "칸": "줄을 누르면 칸을 고릅니다 — 칸을 누르면 값을 고칩니다", "쓰이는 곳": "정해진 연결입니다", "누가 고침": "이 항목의 값을 바꿀 수 있는 직책입니다" },
+    rows: M.GROUPS.map((g) => [g.n, g.v, g.f.join(" · "), Array.from(new Set(g.f.map((n) => M.USED[n] || "").join(" · ").split(" · ").filter(Boolean))).join(" · "), g.w]) }; })(),
   // 설정 › 연동(대표 261213 손글 블록 integ-block.js를 명세로 옮김): 줄 = 연동 종류(정해져 있음), 탭 = 미입력 · 시험 실패 · 입력됨. 줄 · 키 입력 · 시험 · 삭제 · 보조창 = integ-extra.cjs(값 = integ-how.json)
   { id: "integ", std: true, file: "IntegStd.dc.html", m: [12, 6], title: "연동", tn: "연동", noun: "연동", unit: "개",
     tabs: ["미입력", "시험 실패", "입력됨"], cols: ["상태", "키", "마지막 시험", "오류", "등록일시", "쓰는 곳"], sel: ["상태"],

@@ -34,6 +34,8 @@
 .lbc[data-sq="1"]{aspect-ratio:1 / 1;padding:0 !important;gap:0 !important;overflow:hidden;background:#FFFFFF;filter:drop-shadow(0 1px 2px rgba(31,30,27,0.16))}   /* 그림자 — 줄 인라인 box-shadow(지금 줄 테)와 겹치지 않게 filter */
 .lbc[data-sq="1"][data-chk="1"]{outline:1px solid rgba(47,79,168,0.35)}
 .lbc[data-sq="1"][data-chk="0"]:hover{background:#F7F8FC}
+html[data-narrow] [data-cgrid]{grid-template-columns:1fr!important;gap:⟦값:간격-기본⟧px!important;padding-left:0!important}   /* 좁은 꼴(보조창 · 폰, 대표 261214): 카드는 한 열 줄 — 박스 격자 없이 폭 가득 */
+html[data-narrow] [data-cgrid] .lbc-cv{height:96px!important;aspect-ratio:auto!important}   /* 한 열 줄 카드는 표지 띠를 낮게(간소) */
 .lbc[data-sq="1"] .lbc-cv{flex:1;min-height:56px;border-radius:0 !important;box-shadow:none !important}
 .lbc[data-sq="1"] .lbc-tx{padding:⟦값:간격-칸여백⟧px ⟦값:간격-칸여백⟧px ⟦값:간격-칸여백⟧px}
 .lbc[data-sq="2"]{padding:0 !important;gap:0 !important;overflow:hidden;background:#FFFFFF;filter:drop-shadow(0 1px 2px rgba(31,30,27,0.16))}   /* 정보만큼 길어지는 카드(대표 261211): 띠는 같은 높이, 글만 아래로 */
@@ -134,7 +136,6 @@
 .fd-box{max-width:640px;margin:0 auto;box-sizing:border-box;border:⟦값:선-구분⟧;border-radius:⟦값:모서리-큰⟧px;background:#FFFFFF;overflow:hidden}
 .fd-cols{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:⟦값:간격-묶음⟧px;container-type:inline-size}   /* 피드 = 한 열 · 가운데 · 최대 640(대표 261214 '2단 구조 없앰') — 고정 글 칸이 있으면 같은 열 위에 쌓음 */
 .fd-cols>.fd-box{flex:0 0 auto;width:100%;min-width:0;max-width:640px;margin:0}
-html[data-narrow] .fd-box,html[data-embnotb] .fd-box{border:0;border-radius:0;background:transparent;max-width:none;overflow:visible}   /* 보조창(좁은 꼴)에 들어간 피드는 박스를 만들어 넣지 않고 줄만 그대로(대표 261214) */
 @container (max-width:⟦값:본문폭-좁은-끝⟧px){.fd-cols>.fd-box{flex:0 0 100%;width:100%;margin:0}}
 .fd-row{display:flex;align-items:flex-start;gap:⟦값:간격-칸여백⟧px;width:100%;box-sizing:border-box;padding:⟦값:간격-묶음⟧px ⟦값:간격-틀⟧px;border:0;border-top:⟦값:선-구분⟧;background:#FFFFFF;font:inherit;text-align:left}
 .fd-row:first-child{border-top:0}

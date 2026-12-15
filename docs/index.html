@@ -25,7 +25,7 @@ var hadaMode = (function () {   /* 맨 위 var = window.hadaMode(입구) — 검
 })();
 (function () {
   try {
-    var DEMO_V = 'demo-hc0nqe', MK = 'hada-v3-demo', LS = localStorage;
+    var DEMO_V = 'demo-b4oimt', MK = 'hada-v3-demo', LS = localStorage;
     var demo = hadaMode.demo;
     if (!demo) {
       if (LS.getItem(MK) == null) return;
@@ -121,7 +121,10 @@ var hadaMode = (function () {   /* 맨 위 var = window.hadaMode(입구) — 검
         ['임건우', '하다중학교', '중2', '남학생', [10, 2], -230, '블로그', false],
         ['송다온', '하다고등학교', '고1', '여학생', [2, 9], -240, '지인소개', false, '진학 · 졸업'],
         ['백지안', '새봄중학교', '중1', '여학생', [6, 21], -200, '방문', false, '시간 · 일정'],
-        ['배도영', '하다중학교', '중2', '남학생', [12, 14], -190, '전화', false, '기타']
+        ['배도영', '하다중학교', '중2', '남학생', [12, 14], -190, '전화', false, '기타'],
+        ['노지호', '하다중학교', '중1', '남학생', [5, 16], -5, '블로그', false],   /* 문의학생 예시(수강 없음 · 보류 아님 · 문의 종료 아님) — 문의 종료 · 등록 보류 토글 · 잠김 없음 검수용 */
+        ['안서아', '새봄중학교', '중2', '여학생', [9, 30], -3, '신청서', false],
+        ['마도현', '푸른숲중학교', '중3', '남학생', [1, 12], -1, '인스타그램', false]
       ];
       scr('stu', { add: stu.map(function (s, i) {
         var iq = day(s[5]), t = s[5] === 0 ? p2(Math.max(9, new Date().getHours() - 1)) + ':10' : p2(14 + (i % 6)) + ':' + p2((i * 7) % 60);
@@ -270,7 +273,7 @@ var hadaMode = (function () {   /* 맨 위 var = window.hadaMode(입구) — 검
         ['문채원', '고1 수학 1:1반', ''],   /* 예정 — 정원(1명) 참 */
         ['조하람', '중1 영어 B반', '']       /* 예정 — 정원 초과 */
       ];
-      LS.setItem('hada-v3-enr', JSON.stringify({ lx: { bx: enr.map(function (e) { return { name: e[0] + ' · ' + e[1], f: { '학생': NM('학생', e[0]), '클래스': NM('클래스', e[1]), '수강 시작일': e[2], '퇴원일': e[3] || '', '퇴원 사유': ({ '류태오 · 중3 영어 C반': '이사', '도하린 · 중3 영어 C반': '비용', '임건우 · 중2 수학 A반': '시간 · 일정' })[e[0] + ' · ' + e[1]] || '', enrollment_slots: [] } }; }) } }));
+      LS.setItem('hada-v3-enr', JSON.stringify({ lx: { bx: enr.map(function (e) { return { name: e[0] + ' · ' + e[1], f: { '학생': NM('학생', e[0]), '클래스': NM('클래스', e[1]), '수강 시작일': e[2], '퇴원일': e[3] || '', '퇴원 사유': ({ '류태오 · 중3 영어 C반': '이사', '도하린 · 중3 영어 C반': '비용', '임건우 · 중2 수학 A반': '시간 · 일정' })[e[0] + ' · ' + e[1]] || '', enrollment_slots: [] } }; }), pause: { '박하은 · 중1 국어 독해반': [{ from: D(-6), to: D(9), why: '가족 여행' }] } } }));   /* 휴원 중 학생 1명(복귀 예정일 있음) — 학생 › 재원생 휴원 · 개요 '휴원 YYYY.MM.DD부터 · 복귀 예정' 검수용(대표 261214) */
     })();
 
     // ── students/seed-leave.js (order 72) ──
@@ -569,14 +572,14 @@ var hadaMode = (function () {   /* 맨 위 var = window.hadaMode(입구) — 검
       // ② 가정통신문: [제목, 상태, 달, 대상, 작성자, 공개일, 내용] — 대상 = 전체 또는 클래스
       var mm = function (o) { return dot(mon1(o)).slice(0, 7); };
       var letter = [
-        ['겨울방학 운영 안내', '공개', mm(0), '전체', '강하다', Dd(-8), '겨울방학 시간표는 12월 22일부터 적용됩니다.\n방학 중 특강 신청은 이번 주까지 받습니다.'],
-        ['중3 기말 대비 보충 수업', '공개', mm(0), NM('클래스', '중3 수학 심화반'), '양가윤', Dd(-6), '기말 시험 대비 보충 수업이 토요일 10시에 있습니다.\n준비물: 오답 노트, 필기구'],
-        ['겨울방학 수학 특강 모집', '공개', mm(0), '전체', '김미소', Dd(-3), '겨울방학 수학 특강을 모집합니다. 정원 10명, 선착순 마감입니다.'],
-        ['중3 영어 시험 일정 안내', '공개', mm(0), NM('클래스', '중3 영어 C반'), '박도현', Dd(-2), '다음 주 수요일 단원 평가가 있습니다.\n범위: 본문 4과 ~ 6과'],
-        ['영어 말하기 발표 행사', '작성 중', mm(0), NM('클래스', '중1 영어 B반'), '박도현', Dd(6), '이번 달 마지막 주 토요일 오후 4시에 발표회를 합니다.\n학부모님 참관은 자유입니다.'],
-        ['수학 경시 대회 참가 안내', '작성 중', mm(0), NM('클래스', '중2 수학 A반'), '양가윤', Dd(8), '교내 수학 경시 대회 참가 신청을 받습니다.'],
-        ['지난달 학원 운영 안내', '공개', mm(-1), '전체', '강하다', Dd(-38), '셋째 주 수요일은 정기 점검으로 오후 수업이 1시간 늦게 시작했습니다.'],
-        ['지난달 학부모 상담 주간', '공개', mm(-1), '전체', '김미소', Dd(-42), '상담은 강사별로 일정표를 나누어 안내했습니다.']
+        ['겨울방학 운영 안내', '발송됨', mm(0), '전체', '강하다', Dd(-8), '겨울방학 시간표는 12월 22일부터 적용됩니다.\n방학 중 특강 신청은 이번 주까지 받습니다.'],
+        ['중3 기말 대비 보충 수업', '발송됨', mm(0), NM('클래스', '중3 수학 심화반'), '양가윤', Dd(-6), '기말 시험 대비 보충 수업이 토요일 10시에 있습니다.\n준비물: 오답 노트, 필기구'],
+        ['겨울방학 수학 특강 모집', '발송됨', mm(0), '전체', '김미소', Dd(-3), '겨울방학 수학 특강을 모집합니다. 정원 10명, 선착순 마감입니다.'],
+        ['중3 영어 시험 일정 안내', '발송됨', mm(0), NM('클래스', '중3 영어 C반'), '박도현', Dd(-2), '다음 주 수요일 단원 평가가 있습니다.\n범위: 본문 4과 ~ 6과'],
+        ['영어 말하기 발표 행사', '발송 전', mm(0), NM('클래스', '중1 영어 B반'), '박도현', Dd(6), '이번 달 마지막 주 토요일 오후 4시에 발표회를 합니다.\n학부모님 참관은 자유입니다.'],
+        ['수학 경시 대회 참가 안내', '발송 전', mm(0), NM('클래스', '중2 수학 A반'), '양가윤', Dd(8), '교내 수학 경시 대회 참가 신청을 받습니다.'],
+        ['지난달 학원 운영 안내', '발송됨', mm(-1), '전체', '강하다', Dd(-38), '셋째 주 수요일은 정기 점검으로 오후 수업이 1시간 늦게 시작했습니다.'],
+        ['지난달 학부모 상담 주간', '발송됨', mm(-1), '전체', '김미소', Dd(-42), '상담은 강사별로 일정표를 나누어 안내했습니다.']
       ];
       scr('letterstd', { add: letter.map(function (a, i) { return row('demo-lt-' + (i + 1), [a[0], a[1], a[2], a[3], NM('직원', a[4]), a[5], a[6]], [1, 2, 3, 0, 4]); }) });
 
@@ -605,14 +608,14 @@ var hadaMode = (function () {   /* 맨 위 var = window.hadaMode(입구) — 검
       scr('reportstd', { add: rep.map(function (a, i) { return row('demo-rp-' + (i + 1), a, [3, 2, 1, 0, 4, 5, 6]); }) });
 
       // ④ 수료보고서(학생 × 클래스 한 건): [학생, 단계, 클래스, 수강 기간, 수료일, 출석률, 평균 성적, 작성자, 내용] — 종료한 등록(70)과 같은 짝
-      var rg = function (n, cls, per, end, att, avg, st, body) { return [NM('학생', n), st, NM('클래스', cls), per, end, att, avg, st === '수료 대상' ? '' : NM('직원', TCH[cls]), body]; };
+      var rg = function (n, cls, per, end, att, avg, st, body) { return [NM('학생', n), st, NM('클래스', cls), per, end, att, avg, body === '' ? '' : NM('직원', TCH[cls]), body]; };
       var cert = [
-        rg('홍지민', '중2 수학 A반', dot(X.sd0).slice(0, 7) + '~' + dot(mon1(0)).slice(0, 7), Dd(10), 96, 88, '수료 대상', ''),
-        rg('최준우', '중3 수학 심화반', dot(mon1(-3)).slice(0, 7) + '~' + dot(mon1(0)).slice(0, 7), Dd(12), 94, 90, '수료 대상', ''),
-        rg('이도윤', '중1 영어 B반', dot(mon1(-4)).slice(0, 7) + '~' + dot(mon1(0)).slice(0, 7), Dd(5), 91, 84, '작성 중', '· 문법 기초를 다짐\n· 다음 과정: 중2 영어'),
-        rg('류태오', '중3 영어 C반', dot(X.sd0).slice(0, 7) + '~' + dot(mon1(0)).slice(0, 7), Dd(-20), 89, 79, '확인 대기', '· 독해 기초를 다짐\n· 말하기 발표에 적극 참여'),
-        rg('도하린', '중3 영어 C반', dot(X.sd0).slice(0, 7) + '~' + dot(mon1(-1)).slice(0, 7), Dd(-45), 98, 85, '확인 대기', '· 어휘와 읽기가 꾸준히 올랐음\n· 서술형 쓰기에 자신감이 생김'),
-        rg('임건우', '중2 수학 A반', dot(X.sd0).slice(0, 7) + '~' + dot(mon1(-2)).slice(0, 7), Dd(-70), 100, 94, '발송 완료', '· 분수와 비례를 빠르게 이해함\n· 다음 과정: 중3 수학 심화반')
+        rg('홍지민', '중2 수학 A반', dot(X.sd0).slice(0, 7) + '~' + dot(mon1(0)).slice(0, 7), Dd(10), 96, 88, '발송 전', ''),
+        rg('최준우', '중3 수학 심화반', dot(mon1(-3)).slice(0, 7) + '~' + dot(mon1(0)).slice(0, 7), Dd(12), 94, 90, '발송 전', ''),
+        rg('이도윤', '중1 영어 B반', dot(mon1(-4)).slice(0, 7) + '~' + dot(mon1(0)).slice(0, 7), Dd(5), 91, 84, '발송 전', '· 문법 기초를 다짐\n· 다음 과정: 중2 영어'),
+        rg('류태오', '중3 영어 C반', dot(X.sd0).slice(0, 7) + '~' + dot(mon1(0)).slice(0, 7), Dd(-20), 89, 79, '오류', '· 독해 기초를 다짐\n· 말하기 발표에 적극 참여'),
+        rg('도하린', '중3 영어 C반', dot(X.sd0).slice(0, 7) + '~' + dot(mon1(-1)).slice(0, 7), Dd(-45), 98, 85, '발송 전', '· 어휘와 읽기가 꾸준히 올랐음\n· 서술형 쓰기에 자신감이 생김'),
+        rg('임건우', '중2 수학 A반', dot(X.sd0).slice(0, 7) + '~' + dot(mon1(-2)).slice(0, 7), Dd(-70), 100, 94, '발송됨', '· 분수와 비례를 빠르게 이해함\n· 다음 과정: 중3 수학 심화반')
       ];
       scr('certstd', { add: cert.map(function (a, i) { return row('demo-ct-' + (i + 1), a, [0, 2, 3, 4, 1, 5, 6]); }) });
 
@@ -757,6 +760,8 @@ aside[aria-label^="채팅 ·"]:hover button[aria-label="채팅 접기"],aside[ar
 .lbc[data-sq="1"]{aspect-ratio:1 / 1;padding:0 !important;gap:0 !important;overflow:hidden;background:#FFFFFF;filter:drop-shadow(0 1px 2px rgba(31,30,27,0.16))}   /* 그림자 — 줄 인라인 box-shadow(지금 줄 테)와 겹치지 않게 filter */
 .lbc[data-sq="1"][data-chk="1"]{outline:1px solid rgba(47,79,168,0.35)}
 .lbc[data-sq="1"][data-chk="0"]:hover{background:#F7F8FC}
+html[data-narrow] [data-cgrid]{grid-template-columns:1fr!important;gap:8px!important;padding-left:0!important}   /* 좁은 꼴(보조창 · 폰, 대표 261214): 카드는 한 열 줄 — 박스 격자 없이 폭 가득 */
+html[data-narrow] [data-cgrid] .lbc-cv{height:96px!important;aspect-ratio:auto!important}   /* 한 열 줄 카드는 표지 띠를 낮게(간소) */
 .lbc[data-sq="1"] .lbc-cv{flex:1;min-height:56px;border-radius:0 !important;box-shadow:none !important}
 .lbc[data-sq="1"] .lbc-tx{padding:12px 12px 12px}
 .lbc[data-sq="2"]{padding:0 !important;gap:0 !important;overflow:hidden;background:#FFFFFF;filter:drop-shadow(0 1px 2px rgba(31,30,27,0.16))}   /* 정보만큼 길어지는 카드(대표 261211): 띠는 같은 높이, 글만 아래로 */
@@ -857,7 +862,6 @@ aside[aria-label^="채팅 ·"]:hover button[aria-label="채팅 접기"],aside[ar
 .fd-box{max-width:640px;margin:0 auto;box-sizing:border-box;border:1px solid #EFEEEB;border-radius:12px;background:#FFFFFF;overflow:hidden}
 .fd-cols{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:16px;container-type:inline-size}   /* 피드 = 한 열 · 가운데 · 최대 640(대표 261214 '2단 구조 없앰') — 고정 글 칸이 있으면 같은 열 위에 쌓음 */
 .fd-cols>.fd-box{flex:0 0 auto;width:100%;min-width:0;max-width:640px;margin:0}
-html[data-narrow] .fd-box,html[data-embnotb] .fd-box{border:0;border-radius:0;background:transparent;max-width:none;overflow:visible}   /* 보조창(좁은 꼴)에 들어간 피드는 박스를 만들어 넣지 않고 줄만 그대로(대표 261214) */
 @container (max-width:679px){.fd-cols>.fd-box{flex:0 0 100%;width:100%;margin:0}}
 .fd-row{display:flex;align-items:flex-start;gap:12px;width:100%;box-sizing:border-box;padding:16px 24px;border:0;border-top:1px solid #EFEEEB;background:#FFFFFF;font:inherit;text-align:left}
 .fd-row:first-child{border-top:0}
@@ -1095,7 +1099,7 @@ html,body{height:100%;margin:0;overflow:hidden}
 .g-thadd:hover{background:#FFFFFF}
 .g-dlgf{display:flex;justify-content:flex-end}
 .g-dlgf button{height:40px;padding:0 18px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;font:inherit;font-size:14px;font-weight:400;cursor:pointer}
-</style></head><body><div id="out"><iframe id="f-stu" data-src="app/stu.html?v=14e06bf2" title="화면"></iframe><iframe id="f-dash" data-src="app/dash.html?v=d037b03d" title="화면"></iframe><iframe id="f-clsstd" data-src="app/clsstd.html?v=f272038c" title="화면"></iframe><iframe id="f-attck" data-src="app/attck.html?v=ba5e44d7" title="화면"></iframe><iframe id="f-feestd" data-src="app/feestd.html?v=77ed4d6d" title="화면"></iframe><iframe id="f-cnstd" data-src="app/cnstd.html?v=5bc0fff6" title="화면"></iframe><iframe id="f-snstd" data-src="app/snstd.html?v=66252121" title="화면"></iframe><iframe id="f-flstd" data-src="app/flstd.html?v=d32daa16" title="화면"></iframe><iframe id="f-igstd" data-src="app/igstd.html?v=95360858" title="화면"></iframe><iframe id="f-rtstd" data-src="app/rtstd.html?v=73f85e7e" title="화면"></iframe><iframe id="f-notestd" data-src="app/notestd.html?v=cd8ba51c" title="화면"></iframe><iframe id="f-noticestd" data-src="app/noticestd.html?v=f0cbecd0" title="화면"></iframe><iframe id="f-todaystd" data-src="app/todaystd.html?v=05f6d2de" title="화면"></iframe><iframe id="f-menustd" data-src="app/menustd.html?v=ae0872be" title="화면"></iframe><iframe id="f-legalstd" data-src="app/legalstd.html?v=1cac2870" title="화면"></iframe><iframe id="f-reportstd" data-src="app/reportstd.html?v=0799901a" title="화면"></iframe><iframe id="f-slogstd" data-src="app/slogstd.html?v=8c33726b" title="화면"></iframe><iframe id="f-examstd" data-src="app/examstd.html?v=fd3c3139" title="화면"></iframe><iframe id="f-schcalstd" data-src="app/schcalstd.html?v=4c2940fa" title="화면"></iframe><iframe id="f-pgmstd" data-src="app/pgmstd.html?v=73411801" title="화면"></iframe><iframe id="f-currstd" data-src="app/currstd.html?v=402215dc" title="화면"></iframe><iframe id="f-taskstd" data-src="app/taskstd.html?v=388e69af" title="화면"></iframe><iframe id="f-schexamstd" data-src="app/schexamstd.html?v=42ae8a1a" title="화면"></iframe><iframe id="f-planstd" data-src="app/planstd.html?v=81c181cd" title="화면"></iframe><iframe id="f-letterstd" data-src="app/letterstd.html?v=b12e1b0c" title="화면"></iframe><iframe id="f-certstd" data-src="app/certstd.html?v=561d9aec" title="화면"></iframe><iframe id="f-paystd" data-src="app/paystd.html?v=a830f7b2" title="화면"></iframe><iframe id="f-coststd" data-src="app/coststd.html?v=445d1526" title="화면"></iframe><iframe id="f-billstd" data-src="app/billstd.html?v=cbcfa314" title="화면"></iframe><iframe id="f-leavestd" data-src="app/leavestd.html?v=8387649e" title="화면"></iframe><iframe id="f-shiftstd" data-src="app/shiftstd.html?v=ce8ddc7e" title="화면"></iframe><iframe id="f-tperfstd" data-src="app/tperfstd.html?v=d34e18cc" title="화면"></iframe><iframe id="f-todostd" data-src="app/todostd.html?v=6d1e0a44" title="화면"></iframe><iframe id="f-ttstd" data-src="app/ttstd.html?v=8feb58df" title="화면"></iframe><iframe id="f-lessonstd" data-src="app/lessonstd.html?v=7cffac9f" title="화면"></iframe><iframe id="f-makeupstd" data-src="app/makeupstd.html?v=7a458650" title="화면"></iframe><iframe id="f-optstd" data-src="app/optstd.html?v=a3dc3b97" title="화면"></iframe><iframe id="f-gradestd" data-src="app/gradestd.html?v=b35fd1fb" title="화면"></iframe><iframe id="f-enrstd" data-src="app/enrstd.html?v=cf686899" title="화면"></iframe><iframe id="f-staffstd" data-src="app/staffstd.html?v=04502290" title="화면"></iframe><iframe id="f-slstd" data-src="app/slstd.html?v=d4a1561d" title="화면"></iframe><iframe id="f-tdck" data-src="app/tdck.html?v=00fecbeb" title="화면"></iframe><iframe id="f-cal" data-src="app/cal.html?v=94da04e4" title="화면"></iframe><iframe id="f-basebranch" data-src="app/basebranch.html?v=f6906794" title="화면"></iframe><iframe id="f-basecolor" data-src="app/basecolor.html?v=4a6f76a1" title="화면"></iframe><iframe id="f-seasonstd" data-src="app/seasonstd.html?v=94e86556" title="화면"></iframe><iframe id="f-roomstd" data-src="app/roomstd.html?v=c5dbc06f" title="화면"></iframe><iframe id="f-finschedstd" data-src="app/finschedstd.html?v=17f6c889" title="화면"></iframe><iframe id="f-materialstd" data-src="app/materialstd.html?v=a3eec76d" title="화면"></iframe><iframe id="f-homecalstd" data-src="app/homecalstd.html?v=83a99316" title="화면"></iframe><iframe id="f-brhomestd" data-src="app/brhomestd.html?v=73d2d728" title="화면"></iframe><iframe id="f-sendcalstd" data-src="app/sendcalstd.html?v=da93176b" title="화면"></iframe><iframe id="f-stuschedstd" data-src="app/stuschedstd.html?v=e016754b" title="화면"></iframe><iframe id="f-frame" data-src="app/frame.html?v=31e90813" title="화면"></iframe><iframe id="f-set" data-src="app/set.html?v=f23dd052" title="화면"></iframe><iframe id="f-man" data-src="app/man.html?v=d9e2c947" title="화면"></iframe><iframe id="f-notifstd" data-src="app/notifstd.html?v=684d7fce" title="화면"></iframe><iframe id="f-trashstd" data-src="app/trashstd.html?v=ca3ee9a0" title="화면"></iframe><iframe id="f-permstd" data-src="app/permstd.html?v=c9efcef3" title="화면"></iframe><iframe id="f-dbmstd" data-src="app/dbmstd.html?v=4a297ccd" title="화면"></iframe><iframe id="f-lib" data-src="app/lib.html?v=0efa232d" title="화면"></iframe><iframe id="f-textbook" data-src="app/textbook.html?v=c06f112e" title="화면"></iframe><iframe id="f-pgm" data-src="app/pgm.html?v=f62de49c" title="화면"></iframe><iframe id="f-prog" data-src="app/prog.html?v=e9a68dd8" title="화면"></iframe></div><script>// 서버 모드(입구 전용) — 로그인 · 처음 설정 · me · 창구 부르기를 실제 서버(academy-management)에 붙임.
+</style></head><body><div id="out"><iframe id="f-stu" data-src="app/stu.html?v=923ddb72" title="화면"></iframe><iframe id="f-dash" data-src="app/dash.html?v=32fc40eb" title="화면"></iframe><iframe id="f-clsstd" data-src="app/clsstd.html?v=d1ceec20" title="화면"></iframe><iframe id="f-attck" data-src="app/attck.html?v=92a90c07" title="화면"></iframe><iframe id="f-feestd" data-src="app/feestd.html?v=2346d21b" title="화면"></iframe><iframe id="f-cnstd" data-src="app/cnstd.html?v=60f9aa09" title="화면"></iframe><iframe id="f-snstd" data-src="app/snstd.html?v=abb7544b" title="화면"></iframe><iframe id="f-flstd" data-src="app/flstd.html?v=b7030f62" title="화면"></iframe><iframe id="f-igstd" data-src="app/igstd.html?v=b900d65a" title="화면"></iframe><iframe id="f-rtstd" data-src="app/rtstd.html?v=d8d34151" title="화면"></iframe><iframe id="f-notestd" data-src="app/notestd.html?v=b1393e0a" title="화면"></iframe><iframe id="f-noticestd" data-src="app/noticestd.html?v=b5ff090d" title="화면"></iframe><iframe id="f-todaystd" data-src="app/todaystd.html?v=ca3f4431" title="화면"></iframe><iframe id="f-menustd" data-src="app/menustd.html?v=b008d444" title="화면"></iframe><iframe id="f-legalstd" data-src="app/legalstd.html?v=ac73598e" title="화면"></iframe><iframe id="f-reportstd" data-src="app/reportstd.html?v=c10105e7" title="화면"></iframe><iframe id="f-slogstd" data-src="app/slogstd.html?v=5a3da685" title="화면"></iframe><iframe id="f-examstd" data-src="app/examstd.html?v=30f312f1" title="화면"></iframe><iframe id="f-schcalstd" data-src="app/schcalstd.html?v=cef0f537" title="화면"></iframe><iframe id="f-pgmstd" data-src="app/pgmstd.html?v=a63014f4" title="화면"></iframe><iframe id="f-currstd" data-src="app/currstd.html?v=463ed5d3" title="화면"></iframe><iframe id="f-taskstd" data-src="app/taskstd.html?v=f827b910" title="화면"></iframe><iframe id="f-schexamstd" data-src="app/schexamstd.html?v=050c2ad7" title="화면"></iframe><iframe id="f-planstd" data-src="app/planstd.html?v=594e33e9" title="화면"></iframe><iframe id="f-letterstd" data-src="app/letterstd.html?v=ddcd102a" title="화면"></iframe><iframe id="f-certstd" data-src="app/certstd.html?v=880c566f" title="화면"></iframe><iframe id="f-paystd" data-src="app/paystd.html?v=6b8d1baf" title="화면"></iframe><iframe id="f-coststd" data-src="app/coststd.html?v=6dfa04a7" title="화면"></iframe><iframe id="f-billstd" data-src="app/billstd.html?v=264a3e91" title="화면"></iframe><iframe id="f-leavestd" data-src="app/leavestd.html?v=3a71a90e" title="화면"></iframe><iframe id="f-shiftstd" data-src="app/shiftstd.html?v=d54eaf6a" title="화면"></iframe><iframe id="f-tperfstd" data-src="app/tperfstd.html?v=7a34d4bf" title="화면"></iframe><iframe id="f-todostd" data-src="app/todostd.html?v=fe53b423" title="화면"></iframe><iframe id="f-ttstd" data-src="app/ttstd.html?v=2094c525" title="화면"></iframe><iframe id="f-lessonstd" data-src="app/lessonstd.html?v=eeb18351" title="화면"></iframe><iframe id="f-makeupstd" data-src="app/makeupstd.html?v=2d19f5c3" title="화면"></iframe><iframe id="f-optstd" data-src="app/optstd.html?v=6c0b9807" title="화면"></iframe><iframe id="f-gradestd" data-src="app/gradestd.html?v=92764870" title="화면"></iframe><iframe id="f-enrstd" data-src="app/enrstd.html?v=8906162c" title="화면"></iframe><iframe id="f-staffstd" data-src="app/staffstd.html?v=9759435b" title="화면"></iframe><iframe id="f-slstd" data-src="app/slstd.html?v=dfdf9f68" title="화면"></iframe><iframe id="f-tdck" data-src="app/tdck.html?v=b48ebeb3" title="화면"></iframe><iframe id="f-cal" data-src="app/cal.html?v=ee30dafc" title="화면"></iframe><iframe id="f-basebranch" data-src="app/basebranch.html?v=56856e2c" title="화면"></iframe><iframe id="f-basecolor" data-src="app/basecolor.html?v=cfc5f616" title="화면"></iframe><iframe id="f-seasonstd" data-src="app/seasonstd.html?v=d3dfa072" title="화면"></iframe><iframe id="f-roomstd" data-src="app/roomstd.html?v=9da775eb" title="화면"></iframe><iframe id="f-finschedstd" data-src="app/finschedstd.html?v=3c9154f3" title="화면"></iframe><iframe id="f-materialstd" data-src="app/materialstd.html?v=c4845d33" title="화면"></iframe><iframe id="f-homecalstd" data-src="app/homecalstd.html?v=dd706bda" title="화면"></iframe><iframe id="f-brhomestd" data-src="app/brhomestd.html?v=03c935fd" title="화면"></iframe><iframe id="f-sendcalstd" data-src="app/sendcalstd.html?v=3602a5c5" title="화면"></iframe><iframe id="f-stuschedstd" data-src="app/stuschedstd.html?v=a2158244" title="화면"></iframe><iframe id="f-frame" data-src="app/frame.html?v=22792be3" title="화면"></iframe><iframe id="f-set" data-src="app/set.html?v=968c7dd9" title="화면"></iframe><iframe id="f-man" data-src="app/man.html?v=8361a4e9" title="화면"></iframe><iframe id="f-notifstd" data-src="app/notifstd.html?v=8bc8a351" title="화면"></iframe><iframe id="f-trashstd" data-src="app/trashstd.html?v=6eedfc87" title="화면"></iframe><iframe id="f-permstd" data-src="app/permstd.html?v=39d0450e" title="화면"></iframe><iframe id="f-dbmstd" data-src="app/dbmstd.html?v=db19d0a3" title="화면"></iframe><iframe id="f-lib" data-src="app/lib.html?v=e27a3fd1" title="화면"></iframe><iframe id="f-textbook" data-src="app/textbook.html?v=25bf7717" title="화면"></iframe><iframe id="f-pgm" data-src="app/pgm.html?v=6292b7e6" title="화면"></iframe><iframe id="f-prog" data-src="app/prog.html?v=91dac7e6" title="화면"></iframe></div><script>// 서버 모드(입구 전용) — 로그인 · 처음 설정 · me · 창구 부르기를 실제 서버(academy-management)에 붙임.
 // 켜기: 주소에 ?srv=1 (이 브라우저에 기억), 끄기: ?srv=0(기억) — 판정은 window.hadaMode(tools/demo-seed.js 머리) 한 곳. 꺼져 있으면 window.hadaSrv = null → 입구는 시제품 그대로.
 // 배포 주소(hada-notion.github.io)는 기본 켬(261208 대표 "깃허브에 배포한 것과 서버 일치") — 로컬 · 시험 도구는 기본 끔 그대로.
 // 칸 · 문구 원본 = academy-management-v3 docs/화면-창구-연결.md. 키는 공개용(publishable) — 비밀값 아님.
@@ -2119,6 +2123,8 @@ show(cur); if(SRV) srvBoot(); else paint();
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onF); else onF();
     window.addEventListener('storage', function (e) { if (e.key === PGF && e.newValue) takeF(); });   /* 이미 불러 둔 화면 = 다른 창의 저장 알림으로 받음 */
   }
+  /* 좁은 꼴 표지 켜기(대표 261214): 화면 엔진의 narrow()는 처음 부를 때 html[data-narrow] 표지를 달고 창 크기를 지켜봄 — 아무 보기도 안 부르는 화면(카드 · 표)에서도 표지가 서게 시작할 때 한 번 부름 */
+  (function () { var n = 0, boot = function () { var C; try { C = comp; } catch (e) { C = null; } if (C && typeof C.narrow === 'function') { try { C.narrow(); } catch (e) { /* 표지만 못 달 뿐 */ } return; } if (++n < 40) setTimeout(boot, 150); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 0); }); else setTimeout(boot, 0); })();
   window.hadaPage = { route: route, routeByMenu: routeByMenu, go: go, goF: goF, publish: publish, embSrc: embSrc, emb: EMB, pd: EMB ? pd : '', rules: EMB ? rules : [] };
 })();
 </script><script>/* 하다 v3 앱 움직임 층 (tools/build-app.cjs가 화면마다·입구에 넣음)
