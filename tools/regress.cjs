@@ -311,6 +311,21 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
     results.push({ id: "emb", rs: "-", ss: "-", title: "개별 페이지 끼움", tabs: [], clicks: 0, pops: {}, ms: Date.now() - ts, issues: ei });
     process.stdout.write(`emb [-,-] 개별 페이지 끼움 — 문제 ${ei.length} (${Math.round((Date.now() - ts) / 1000)}s)\n`);
   }
+  // 화면 iframe 제한(LRU, 261215 성능): 메뉴 12개를 차례로 연 뒤 살아 있는 문서(최상위 + 화면 iframe + 그 안 끼움)가 8 이하인지, 처음 화면을 다시 열면 새로 읽혀 그려지는지(주소·저장값 복원). 숨은 iframe이 쌓이면 문서 70개+(2 측정)
+  if (!ONLY.length || ONLY.includes("lru")) {
+    const ts = Date.now(), li = []; const bad = (w, d) => li.push({ kind: "화면 iframe 제한", where: w, detail: d, rep: null });
+    await front();
+    await send("Page.navigate", { url: base + "/index.html?demo=1&srv=0" }); await sleep(2500);
+    const PK = [["todaystd", 1, 0], ["dash", 1, 1], ["stu", 3, 2], ["cnstd", 3, 5], ["clsstd", 6, 0], ["attck", 7, 1], ["makeupstd", 7, 2], ["lessonstd", 7, 0], ["noticestd", 2, 0], ["notestd", 2, 3], ["feestd", 9, 0], ["staffstd", 10, 0]];
+    const cnt = (t) => (t.frame && t.frame.url && !/about:blank/.test(t.frame.url) ? 1 : 0) + (t.childFrames || []).reduce((n, c) => n + cnt(c), 0);
+    const live = async () => cnt((await send("Page.getFrameTree", {})).result.frameTree);
+    for (const [id, rs, ss] of PK) { const r = await evalv(`(() => { const a = document.querySelector('iframe.on'); if (!a || !a.contentWindow.hadaGo) return 'no'; a.contentWindow.hadaGo(${JSON.stringify(id)}, ${rs}, ${ss}); return 'ok'; })()`, 5000); if (r !== "ok") { bad("메뉴 12개 열기", id + " 이동 실패: " + JSON.stringify(r)); break; } await sleep(1500); }
+    const n = await live(); if (n > 8) bad("메뉴 12개 연 뒤", "살아 있는 문서 " + n + "개(8 이하여야 함)");
+    const f0 = PK[0]; await evalv(`(() => { document.querySelector('iframe.on').contentWindow.hadaGo(${JSON.stringify(f0[0])}, ${f0[1]}, ${f0[2]}); })()`, 5000); await sleep(3000);
+    const back = await evalv(`(() => { const f = document.getElementById('f-${f0[0]}'); const d = f && f.contentDocument; return !!(d && d.body && d.body.innerText.length > 20 && f.classList.contains('on')); })()`, 5000); if (back !== true) bad("처음 화면 다시 열기", "내려놓은 화면이 다시 안 그려짐");
+    results.push({ id: "lru", rs: "-", ss: "-", title: "화면 iframe 제한", tabs: [], clicks: 0, pops: {}, ms: Date.now() - ts, issues: li });
+    process.stdout.write(`lru [-,-] 화면 iframe 제한(문서 ${n}) — 문제 ${li.length} (${Math.round((Date.now() - ts) / 1000)}s)\n`);
+  }
   // 머리 접힘(7차, 261214): 화면 크기 셋(기본 · 작게 · 세로 모니터)마다 대표 화면(표 · 캘린더 · 카드 · 피드)에서 — 본문 안 스크롤 칸을 아래로 내리면 머리가 접히고(제목 줄 사라짐, 머리 높이 44) 맨 위로 올리면 펼쳐지는지(134). 데이터와 무관하게 하려고 본문 안에 긴 스크롤 칸을 하나 끼워 시험(틀 약속: 본문 안 아무 스크롤 칸). 시험 브라우저는 동작 줄이기라 움직임 없이 바로 바뀜
   if (!ONLY.length || ONLY.includes("fold")) {
     const ts = Date.now(), fi = []; const bad = (w, d) => fi.push({ kind: "머리 접힘", where: w, detail: d, rep: null });
@@ -321,12 +336,16 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
       for (const [kn, id] of PG) {
         await open({ id }); await sleep(500);
         const r = await evalv(`(async () => { const sl = (ms) => new Promise((r) => setTimeout(r, ms)); const rt = document.querySelector('[data-root]'), h = document.querySelector('[data-pghead]'), m = document.querySelector('[data-pgmain]'); if (!rt || !h || !m) return { bad: '틀 없음' };
-          const hh = () => Math.round(h.getBoundingClientRect().height), st = () => rt.dataset.hfold;
+          const hh = () => Math.round(h.getBoundingClientRect().height), st = () => rt.dataset.hfold, bt = () => document.querySelector('[data-part="머리 접기"]');
           const box = document.createElement('div'); box.setAttribute('data-foldtest', '1'); box.style.cssText = 'flex:1 1 0;min-height:0;overflow:auto'; const inner = document.createElement('div'); inner.style.height = '4000px'; box.appendChild(inner); m.appendChild(box);
-          await sl(200); const o = { h0: hh(), f0: st() }; box.scrollTop = 300; await sl(400); o.h1 = hh(); o.f1 = st(); const ttl = h.firstElementChild, tv = getComputedStyle(ttl).visibility; o.tv = tv; if (!document.contains(box)) { document.querySelector('[data-pgmain]').appendChild(box); await sl(100); box.scrollTop = 300; await sl(200); } /* 접히며 본문이 다시 그려져 끼운 칸이 빠지면 다시 끼움 */ box.scrollTop = 0; await sl(400); o.h2 = hh(); o.f2 = st(); box.remove(); return o; })()`, 20000);
+          const o = { }; try { localStorage.removeItem('hada-v3-hfold'); } catch (e) {}
+          await sl(200); o.h0 = hh(); o.f0 = st(); o.btn = !!bt(); box.scrollTop = 300; await sl(400); o.hs = hh(); o.fs = st();   /* 넓은 꼴: 스크롤해도 머리는 그대로 */
+          box.remove(); if (bt()) bt().click(); await sl(300); o.h1 = hh(); o.f1 = st(); o.tv = getComputedStyle(h.firstElementChild).visibility; o.ls1 = (() => { try { return localStorage.getItem('hada-v3-hfold'); } catch (e) { return null; } })();
+          const rows = [...h.children].filter((c) => c.tagName !== 'BUTTON' && c !== h.firstElementChild && getComputedStyle(c).display !== 'none' && c.getBoundingClientRect().height > 0); o.gap = rows.length ? Math.round(rows[0].getBoundingClientRect().top - h.getBoundingClientRect().top) : -1;   /* 접었을 때 도구 줄 위 간격 = 간격-틀(24) */
+          if (bt()) bt().click(); await sl(300); o.h2 = hh(); o.f2 = st(); o.ls2 = (() => { try { return localStorage.getItem('hada-v3-hfold'); } catch (e) { return null; } })(); return o; })()`, 20000);
         const w = zn + " · " + kn + "(" + id + ")";
         if (!r || r.__fail || r.bad) bad(w, (r && (r.__fail || r.bad)) || "읽지 못함");
-        else { if (r.f0 !== "0" || r.h0 !== 134) bad(w, "처음 머리가 134 펼침이 아님: " + r.h0 + "/" + r.f0); if (r.f1 !== "1" || r.h1 !== 44) bad(w, "스크롤 300인데 머리가 44로 안 접힘: " + r.h1 + "/" + r.f1); if (r.tv !== "hidden") bad(w, "접힌 제목 줄이 안 숨겨짐(" + r.tv + ")"); if (r.f2 !== "0" || r.h2 !== 134) bad(w, "맨 위로 올렸는데 134로 안 펼쳐짐: " + r.h2 + "/" + r.f2); }
+        else { if (r.f0 !== "0" || r.h0 !== 134) bad(w, "처음 머리가 134 펼침이 아님: " + r.h0 + "/" + r.f0); if (!r.btn) bad(w, "접기 단추가 없음"); if (r.fs !== "0" || r.hs !== 134) bad(w, "스크롤했는데 머리가 변함(넓은 꼴은 단추로만): " + r.hs + "/" + r.fs); if (r.f1 !== "1" || r.h1 >= 134) bad(w, "단추를 눌렀는데 안 접힘: " + r.h1 + "/" + r.f1); if (r.tv !== "hidden") bad(w, "접힌 제목 줄이 안 숨겨짐(" + r.tv + ")"); if (r.gap < 23 || r.gap > 25) bad(w, "접힌 도구 줄 위 간격이 24가 아님: " + r.gap); if (r.ls1 !== "1" || r.ls2 !== "0") bad(w, "접은 상태 저장이 안 됨: " + r.ls1 + "/" + r.ls2); if (r.f2 !== "0" || r.h2 !== 134) bad(w, "다시 눌렀는데 134로 안 펼쳐짐: " + r.h2 + "/" + r.f2); }
       }
     }
     await send("Emulation.clearDeviceMetricsOverride");
