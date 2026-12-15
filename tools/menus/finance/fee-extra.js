@@ -84,8 +84,8 @@
   }
   feeData() {
     const X = this.state.lx || {}, ED = X.ed || {}, D = this.feeData0();
-    const L = D.map((r) => { const o = ED[this.rowKey(r)], x = o ? Object.assign({}, r, o) : r; return Object.assign({}, x, { status: this.feeStView(x) }); });   /* 저장값 확정 · 완납은 그대로, 화면 상태 이름은 4값(확정 전 · 결제 대기 · 결제됨) */
-    this.feeBillSync(L); return L;
+    const L = D.map((r) => { const o = ED[this.rowKey(r)], x = o ? Object.assign({}, r, o) : r; return Object.assign({}, x, { status: x.srvState ? x.srvState : this.feeStView(x) }); });   /* 서버 줄 = 서버가 계산한 상태 6값 그대로(srvState) */   /* 저장값 확정 · 완납은 그대로, 화면 상태 이름은 4값(확정 전 · 결제 대기 · 결제됨) */
+    if (!this.srvOn || !this.srvOn()) this.feeBillSync(L); return L;   /* 서버 모드에서는 청구서 · 재무일정으로 비추지 않음(판 2b에서 서버 읽기로) */
   }
   // 확정 청구 = 확정 · 완납 줄(서버 bills 머리 줄). 청구 id = 'b:' + 줄 열쇠(달|학생|클래스). 청구·결제 화면이 읽도록 브라우저 hada-v3-bill에 비춤(바뀔 때만 씀) — 서버 연결 때 feeMonths.head
   // 학생별 보기(대표 J1 · 부록 B 3단계): 한 줄 = 학생 한 명의 그 달 수강료(여러 반 합) · 미납 합 · 확인 필요 건수. 읽기 전용 — 수정은 줄별 보기에서. 서버 연결 때 = unpaidList rows(학생 · 합) + feeMonths 줄 묶음
@@ -119,3 +119,15 @@
     const LX = JSON.parse(JSON.stringify(this.state.lx || {})), mon = this.pmVal(), had = !!(LX.rc || {})[mon];
     LX.rc = Object.assign({}, LX.rc || {}, { [mon]: true }); this.setState({ lx: LX });
     return had ? '다시 계산했습니다 — 변경된 줄 없음' : '다시 계산했습니다 — 새 수강 1건(윤서아)이 더해졌습니다 · 수정한 값은 남김'; }
+
+  // ── 서버 모드 읽기만(대표 261214 · 재무 판 2a): ?srv=1이면 수강료 줄을 서버 op feeMonths{branch, month}로 읽음(수강마다 청구 줄 = 수강 × 달). 체험 모드(?srv=0)는 위 feeData0 그대로.
+  //   서버 칸(창구 원본 academy-management-v3 docs/화면-창구-연결.md): enrollment · student · class · month · total(청구액) · paid · balance · state(청구 전 · 취소 · 미납 · 부분 납부 · 완납 · 과오납)
+  //   줄 열쇠 = 두 길을 한 곳(feeK0)에서: 서버 = 수강id|달, 체험 = 달|학생|클래스. 확정 · 정정 · 결제 · 안내는 서버 모드에서 막음(srvReadOnly) — 판 2b~
+  feeK0(mon, name, cls, enr) { return enr ? enr + '|' + mon : mon + '|' + name + '|' + cls; }
+  feeSrvSt(s) { return s === '청구 전' ? '확정 전' : s === '취소' ? '취소' : s === '완납' ? '완납' : '확정'; }
+  feeSrvRows() { return (this.state.srvRows || []).map((x) => { const st0 = String(x.state || ''), mon = String(x.month || '').replace('-', '.').slice(0, 7), enr = String(x.enrollment || '');
+      return { k0: this.feeK0(mon, '', '', enr), name: String(x.student_name || x.name || x.student || ''), cls: String(x.class_name || x.class || ''), mon, fee: Number(x.total) || 0, dc: '', st: this.feeSrvSt(st0), paid: '', got: Number(x.paid) || 0, chk: '', srvState: st0 }; }); }
+  feeSrvLoad() { const mon = String(this.pmVal() || '').replace('.', '-'), br = this.srvBrDef(), key = mon + '|' + (br ? br.id : ''); if (!br || !mon || this._fsk === key) return; this._fsk = key;
+    this.srvCall({ op: 'feeMonths', branch: br.id, month: mon }).then((r) => { if (this._fsk !== key) return; this.setState({ srvRows: r.ok ? (r.rows || []) : [], srvE: r.ok ? '' : this.srvSay(r.why) }); }); }
+  plPerm() { return this.srvOn() ? this.srvReadOnly('수강료') : {}; }   /* 서버 모드에서만 읽기만(확정 · 정정 · 결제 · 안내는 판 2b~) — 체험 모드는 빈 값 = 기본 권한 그대로 */
+  static { this.srvWrap({ feeData0(o) { this.feeSrvLoad(); return this.feeSrvRows(); } }); }
