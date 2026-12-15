@@ -4,7 +4,7 @@ const { KS } = require("./kbd.cjs");
 const SP = require("./values/values.json").간격;   // 값 이름 → 값(gen-p10과 같은 길)
 const { A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ERRB, OK, WARN, WARNB, INFO, INFOB, GRAY, ic, card, ul, well, st, note, tag, tbl, page } = L;
 Object.assign(L.P, { bin: "M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6", dots: "M5 12h.01M12 12h.01M19 12h.01" });
-const ORANGE = "#C9721A", RED = "⟦값:빨강-7|글자⟧";
+const ORANGE = "⟦값:주황-5|글자⟧", RED = "⟦값:빨강-7|글자⟧";
 
 // 줄 끝 단추 — 평소(숨김) · 줄 올림 · 휴지통 올림
 const binBtn = (mode) => {
@@ -79,7 +79,7 @@ const aside = (o) => {
 const c03 = card("05", "줄 보조창 — 네 가지 상태 · 옛 설계 견본", "청구 항목에서 줄을 누르면 표 오른쪽에 열림(폭 380).", "표 옆에 붙어서 열림. 이름·칸을 그 자리에서 고치고 저장 단추 없음 — Enter 또는 칸을 벗어나면 바로 저장.",
   well([
     st("평소 — 줄을 누르면 열림", aside({ title: "서현중학교", name: "서현중학교" }), 380),
-    st("고치는 중 — 아직 저장 전", aside({ title: "서현중학교", name: "서현중학교 본관", nameLine: ORANGE, ring: "#F8E4CC", caret: 1 }) + note("저장 전 칸 테두리 주황 #C9721A. 칸을 벗어나거나 Enter."), 380),
+    st("고치는 중 — 아직 저장 전", aside({ title: "서현중학교", name: "서현중학교 본관", nameLine: ORANGE, ring: "#F8E4CC", caret: 1 }) + note("저장 전 칸 테두리 주황 ⟦값:주황-5⟧. 칸을 벗어나거나 Enter."), 380),
     st("저장됨 — 1.5초 보임", aside({ title: "서현중학교 본관", name: "서현중학교 본관", saved: 1 }) + note("머리 오른쪽에 초록 점 + \"저장됨\", 1.5초 뒤 사라짐. 제목도 새 이름으로 바뀜."), 380),
     st("경고 — 이름을 비움", aside({ title: "서현중학교", name: "", nameLine: RED, err: "이름은 비울 수 없습니다" }) + note("저장하지 않음. 수정 전 값은 그대로 두고, 칸 아래 빨강 12px 글."), 380),
   ].join("")) + ul([
