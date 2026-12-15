@@ -34,7 +34,7 @@ try {
       t2.c.calTrayDown({ button: 0, clientX: 5, clientY: 5, preventDefault() {} }, { key: "k1", t: "x" }, TR); HS.pointerup && HS.pointerup(); ok(got === "k1" && put === null, "트레이 칩 움직임 없이 뗌 = tray.open(key) 호출 · 끌기(put)는 안 부름"); got = null;
       t2.c.calTrayDown({ button: 0, clientX: 5, clientY: 5, preventDefault() {} }, { key: "k2", t: "x" }, { put() {} }); HS.pointerup && HS.pointerup(); ok(got === null, "open이 없으면 지금 동작 그대로(뗌 = 아무 일 없음)"); W.addEventListener = W0[0]; W.removeEventListener = W0[1]; }
     { const CL = fs.readFileSync(path.join(ROOT, "tools/menus/parts/cal-lib.js"), "utf8"), TP = (f) => fs.readFileSync(path.join(ROOT, "tools/parts/tpl", f), "utf8");
-      ok(!/\b(?:td|today\(d\)|o === 0) \? '(?:#E8EDF8|var\(--강조-연한바탕[^']*)'/i.test(CL), "캘린더 오늘 칸 · 머리 · 목록에 배경색 없음(오늘 = 날짜 숫자만 · 대표 261215)");
+      ok(!/\b(?:td|today\(d\)|o === 0|ymd\(d\) === T) \? '(?:#E8EDF8|var\(--강조-연한바탕[^']*)'/i.test(CL), "캘린더 오늘 칸 · 머리 · 목록 · 근무표 머리에 배경색 없음(오늘 = 날짜 숫자만 · 대표 261215)");
       ok(["cal-month.html", "cal-week.html"].every((f) => /border-radius:999px[^"]*background:\{\{(?:c|col)\.dbg\}\}/.test(TP(f))) && /dbg: td \? accent/.test(CL), "캘린더 오늘 날짜 숫자 = 강조색 채운 원(모서리-둥근 + dbg)"); }
     let msg = null; t2.c.flash = (m) => { msg = m; }; t2.c.embedDecl({ src: "own:목록", add: { go: "없는메서드" } }, { nid: "z1", 목록: [] }).add.go(); ok(/없는메서드/.test(msg || ""), "없는 이름 = 안내 글(조용히 안 넘어감)"); }
   { const r3 = run("S.colX={'정원':{readOnly:{why:'서버 값 — 고칠 수 없음'}}}", path.join(OUTD, "d.html")), t3 = spec(path.join(OUTD, "d.html")), c3 = t3.sp.cols.find((c) => c.name === "정원");
