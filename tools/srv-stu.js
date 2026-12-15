@@ -14,7 +14,7 @@
       gp[K] = G[K].ph || ''; if (K === '기타') rel = rv; if (G[K].pri) { pr = K; pp = gp[K]; } });
     const gid = C['보호자'] ? C['보호자'].v || null : null;
     return { k0: 'srv:' + x.row, sid: x.row, srv: C, st0: T('상태'), name: T('이름'), school: T('학교선택'), grade: T('학년'), reg: '', att: '', enr: [], regCount: 0, hold: h === true || h === 'true',
-      gid, gc: G, gp, rel, pr, f: { '관': T('관') }, ex: [({ 남: '남학생', 여: '여학생' })[T('성별')] || T('성별'), ds('생년월일'), T('학생번호'), pp, pr === '기타' ? rel : pr, this.srvDt(T('문의일')), T('문의경로'), ds('희망시작일'), T('주소'), ''], cl: { on: this.srvYmd(T('문의종료일')) || '', why: T('문의종료사유') } };
+      gid, gc: G, gp, rel, pr, f: { '관': T('관') }, ex: [({ 남: '남학생', 여: '여학생' })[T('성별')] || T('성별'), ds('생년월일'), T('학생번호'), pp, pr === '기타' ? rel : pr, this.srvDt(T('문의일')), T('문의경로'), ds('희망시작일'), T('주소'), ''], memo: T('메모'), cl: { on: this.srvYmd(T('문의종료일')) || '', why: T('문의종료사유') } };   /* 특이사항 = 보기 '학생목록' 열 '메모'(students.memo, 판 94 — 강사는 숨김) */
   }
   // 문의 종료(서버 판 75, 칸 이름 그대로 문의종료일 · 문의종료사유): 종료 = 종료일 먼저 · 사유 다음(사유는 종료일이 있을 때만), 되살리기 = 사유 먼저 비움 · 종료일 다음. 일감은 srvEdits에 넘김
   srvInqCloseJobs(r, on, why) {
@@ -126,6 +126,7 @@
         if (e.sp !== O0.sp) put('학생번호', String(e.sp || '').trim() || null);
         if ((e.gender || '') !== (O0.gender || '')) put('성별', this.srvGender(e.gender));
         if (String(e.addr || '').trim() !== String(O0.addr || '').trim()) put('주소', String(e.addr || '').trim() || null);
+        if (String(e.memo || '').trim() !== String(O0.memo || '').trim()) put('메모', String(e.memo || '').trim() || null);
         if ((e.src || '') !== (O0.src || '')) put('문의경로', String(e.src || '').trim() || null);
         if ((e.want || '') !== (O0.want || '')) put('희망시작일', this.srvYmd(e.want));
         if (e.noEnr && !!e.hold !== !!O0.hold) put('보류', e.hold ? 'true' : 'false');
