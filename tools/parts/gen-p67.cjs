@@ -7,7 +7,7 @@ const V = require("./values/values.json"), VC = V.색, C = (n) => { if (!VC[n]) 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\{\{/g, "{&#8203;{");
 const TPL = fs.readFileSync(path.join(__dirname, "tpl", "info-card.html"), "utf8").replace(/⟦값:([^⟧]+)⟧/g, (m, n) => C(n));
 const ENG_DIR = path.join(__dirname, "../menus/parts"), ACC = C("파랑-7");
-const ln = (t, o) => Object.assign({ chipOn: false, txtOn: true, cbg: "", cink: "", t, ink: C("회색-6"), num: false, w: 0, trOut: "transparent" }, o || {});
+const ln = (t, o) => Object.assign({ preDot: false, preAv: false, preC: "", preIni: "", chipOn: false, txtOn: true, cbg: "", cink: "", t, ink: C("회색-6"), num: false, w: 0, trOut: "transparent" }, o || {});
 const chip = (t, bg, ink) => ln(t, { chipOn: true, txtOn: false, cbg: C(bg), cink: C(ink) });
 const bar = (t, w) => ln(t, { num: true, w, trOut: C("회색-2") });
 // 카드 한 장(boardVals가 cur.cards.push({…})로 만드는 꼴 중 정보 카드가 읽는 값) · 값은 예시
@@ -16,7 +16,7 @@ const card = (name, st, stC, lines, o) => { o = o || {}; const chk = !!o.chk, mO
     ck: chk ? "1" : "0", chk, ob: o.act ? "inset 0 0 0 2px " + ACC : "none", mShow: true, mOn, mOnS: mOn ? "1" : "0", mItems: mOn ? [{ label: "열기", sub: "", d: "M5 12h14M12 5l7 7-7 7", ink: C("회색-9"), pick: () => {}, sep: false }, { label: "삭제", sub: "", d: "M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14", ink: C("빨강-7"), pick: () => {}, sep: true }] : [], dg: "", dpos: "" }; };
 const KIND = {
   P: ["학생 카드 (P01 · P04)", "명단 · 선택 · 읽기 전용. 번호 · 이름 · 학교 학년 반 · 상태", [card("예시 학생 가", "재원", "초록-6", [ln("예시중 · 중2 · 수학 A반 외 1")], { icP: true }), card("예시 학생 나", "대기", "주황-7", [ln("예시중 · 중3 · 수학 A반")], { chk: true, icP: true }), card("예시 학생 다", "퇴원", "회색-4", [ln("예시고 · 고1 · 영어 (종료)")])]],
-  L: ["클래스 카드 (L11 · L12)", "이름 · 인원 · 운영 상태. 다중 선택에서는 체크가 앞에 붙음", [card("예시 중2 수학 A반", "운영 중", "초록-6", [ln("월 · 수 16:00–17:30"), ln("8명 · 예시 강사 가")]), card("예시 중3 영어 클리닉", "운영 중", "초록-6", [ln("금 18:00 · 5명")]), card("예시 고1 과학반", "종료", "회색-4", [ln("2026.08 종료 · 0명")])]],
+  L: ["클래스 카드 (L11 · L12)", "이름 · 인원 · 운영 상태. 다중 선택에서는 체크가 앞에 붙음", [card("예시 중2 수학 A반", "운영 중", "초록-6", [ln("월 · 수 16:00–17:30", { preDot: true, preC: C("파랑-7") }), ln("예시 강사 가", { preAv: true, preIni: "예" }), ln("8명")]), card("예시 중3 영어 클리닉", "운영 중", "초록-6", [ln("금 18:00 · 5명")]), card("예시 고1 과학반", "종료", "회색-4", [ln("2026.08 종료 · 0명")])]],
   E: ["직원 카드 (E01 · E02)", "이름 · 직책 · 연락처(예시)", [card("예시 직원 가", "재직", "초록-6", [ln("강사 · 010-0000-0004")], { icP: true }), card("예시 직원 나", "재직", "초록-6", [ln("행정 · 010-0000-0005")])]],
   A: ["교재 · 시험 카드 (A01 · A02 · A13 · A14)", "교재명 · 과목 · 사용 여부 / 시험은 학교 · 학년 · 시험 기간 · 과목. 표지 그림이 꼭 필요하면 갤러리", [card("예시 수학 문제집 중2", "사용 중", "초록-6", [chip("수학", "파랑-2", "파랑-7.2"), bar("6단원", 60)], { icI: true }), card("예시 서현중 2학년 중간고사", "지필", "파랑-7", [ln("12월 8일 – 10일"), ln("수학 · 영어 · 과학")])]],
   N: ["보고서 · 안내문 카드 (N01 ~ N03)", "기간 · 대상 · 상태. 초안은 점선 대신 상태 글자로", [card("예시 11월 월간 리포트", "발송 완료", "초록-6", [ln("예시 학생 가 · 출석 12/12 · 진도 3단원")]), card("예시 12월 1주 주간 리포트", "초안", "회색-4", [ln("대상 8명 · 미리보기 후 발송")])]],
