@@ -133,5 +133,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onF); else onF();
     window.addEventListener('storage', function (e) { if (e.key === PGF && e.newValue) takeF(); });   /* 이미 불러 둔 화면 = 다른 창의 저장 알림으로 받음 */
   }
+  /* 좁은 꼴 표지 켜기(대표 261214): 화면 엔진의 narrow()는 처음 부를 때 html[data-narrow] 표지를 달고 창 크기를 지켜봄 — 아무 보기도 안 부르는 화면(카드 · 표)에서도 표지가 서게 시작할 때 한 번 부름 */
+  (function () { var n = 0, boot = function () { var C; try { C = comp; } catch (e) { C = null; } if (C && typeof C.narrow === 'function') { try { C.narrow(); } catch (e) { /* 표지만 못 달 뿐 */ } return; } if (++n < 40) setTimeout(boot, 150); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 0); }); else setTimeout(boot, 0); })();
   window.hadaPage = { route: route, routeByMenu: routeByMenu, go: go, goF: goF, publish: publish, embSrc: embSrc, emb: EMB, pd: EMB ? pd : '', rules: EMB ? rules : [] };
 })();

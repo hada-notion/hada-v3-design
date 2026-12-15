@@ -133,7 +133,7 @@
     return Object.assign({}, D0, { tabL: '개요', groups: [], periods: B.periods || [], months: B.months || D0.months, kpi: k(B.kpi), cards: k(B.cards).map((c, i) => Object.assign({ id: 'o' + i, grp: 0 }, c)), src: Object.assign({}, D0.src || {}, r && OV.src ? OV.src(r) || {} : {}),
       ovHead: r ? { st: st || '—', bg: C[0], ink: C[1], date: H.date || '', next: H.next || '', warn: H.warn || '', acts: (H.acts || []).map((a) => ({ t: a.t, go: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (a.go && a.go.at && window.hadaPage && window.hadaPage.goF) window.hadaPage.goF(a.go.at, a.go.f, a.go.tab); else if (typeof a.go === 'function') a.go(r); } })) } : { st: '대상 없음', bg: '⟦값:회색-2⟧', ink: '⟦값:회색-6⟧', date: '', next: '이 필터에 맞는 줄이 없습니다', warn: '', acts: [] } }); }
   dashView(data, VW, accent, stC, D) {
-    { const D0 = D || this.dashSpec();   /* 단형(대표 261214 '대시 두 형태'): 명세 dash.cols가 있으면 카드 격자 대신 세로 단 둘 — 머리 줄은 카드형 그대로, 본문만 dashCols */
+    this.dashNarrowCss(); { const D0 = D || this.dashSpec();   /* 단형(대표 261214 '대시 두 형태'): 명세 dash.cols가 있으면 카드 격자 대신 세로 단 둘 — 머리 줄은 카드형 그대로, 본문만 dashCols */
       if (D0 && D0.cols) { const base = this.dashView(data, VW, accent, stC, Object.assign({}, D0, { cols: undefined, kpi: [], cards: [], groups: undefined, periods: [] }));
         return Object.assign(base, this.dashCols(D0), { chCards: [], chGrid: 'display:none', dEdOn: false, dEdOff: false, dAddOn: false, dAddPop: false, dKindOn: false, dPerOn: false }); } }
     const ov = (!D || D === this.SPEC().dash) && this.ovOn(); if (ov) { D = this.ovDash(D || this.dashSpec(), data); VW = Object.assign({}, VW, { dl: undefined, dm: undefined }); }
@@ -164,13 +164,16 @@
     if (G.legacy && !(VW.dv >= 3)) lay = lay.map((x) => { const c0 = spec(x); return c0 && c0.type !== 'num' && (x.span || 1) >= 3 ? Object.assign({}, x, { span: 4 }) : x; });   /* 옛 3칸 배치의 전체(3) → 4칸 전체 — 한 번만(저장하면 dv 3) */
     const NU = [3, 6], SP0 = (x) => Math.max(1, x.span || 1), isNum = (c) => c.type === 'num', unitsOf = (c, x) => (isNum(c) ? (NU.includes(x.span) ? x.span : (NU.includes(c.span) ? c.span : 3)) : Math.max(1, Math.min(G.cols, SP0(x))) * 3);
     const setLay = (L, dcx) => { const F = this.cfgOf(), w = Object.assign({}, F.vw, { dl: L.map((x) => Object.assign({}, x)), dv: 3 }); if (dcx) w.dc = dcx; this.setCfg({ vw: w }); };
-    const cards = lay.filter((x) => ed || !dg || x.cust || isNum(spec(x)) || spec(x).grp === dg).map((x) => { const c = spec(x), k = key(x), un = unitsOf(c, x), sp = isNum(c) ? un : un / 3, over = !!(dd && dd.over === k && dd.id !== k), me = !!(dd && dd.id === k);
+    const NWC = this.dashNarrow() && !ed, nwKind = (x) => { const c = spec(x); if (!c || c.type !== 'list') return null; const W = ((VW.dc || {})[key(x)]) || {}; return W.gk === 'week' && c.date && c.views && c.views.includes('week') ? 'week' : 'list'; };   /* 좁은 꼴(대표 261214): 목록 카드는 카드 박스 대신 끼움 블록(dcList) 한 열로 */
+    const inDg = (x) => !dg || x.cust || isNum(spec(x)) || spec(x).grp === dg;
+    const cards = lay.filter((x) => (ed || inDg(x)) && !(NWC && nwKind(x))).map((x) => { const c = spec(x), k = key(x), un = unitsOf(c, x), sp = isNum(c) ? un : un / 3, over = !!(dd && dd.over === k && dd.id !== k), me = !!(dd && dd.id === k);
       const roster = c.type === 'cal' && (c.view === '근무표' || c.view === '월간'), hh = isNum(c) ? 'auto' : (x.h === 'auto' ? 'auto' : (G.heights[x.h] || (roster ? 'auto' : (c.h || G.cardH))));   /* 근무표 카드는 직원 수만큼 늘어남(대표 261212 "4번째 줄 잘림") — 높이를 직접 고르면 그 높이 */
       const CD = Object.assign({}, c, { id: k, D, span: sp, fix: !c.custom, cs: 'grid-column:span ' + un + ';' + (hh === 'auto' ? (isNum(c) ? '' : 'min-height:120px;') : 'height:' + hh + 'px;') + 'min-width:0;' + (me ? 'opacity:0.45;' : '') }, c.dX ? { months: per } : {});
       const q = (WG[c.type || 'chart'] || WG.chart)(c, data, VW, accent, stC, CD, ctx);
       q.dk = isNum(c) ? 'n' : 'c'; q.dsp = isNum(c) ? 0 : sp;
       return Object.assign(q, { edGearOn: !!ed && q.chGearOn !== false && typeof q.chGear === 'function' }, this.dashEd(x, sp, lay, setLay, ed, over, G.cols, { key, heights: G.heights, max: G.max, auto: c.type === 'list' || (c.type === 'cal' && (c.view === '근무표' || c.view === '월간')), dfH: c.type === 'cal' && (c.view === '근무표' || c.view === '월간') ? 'auto' : 'm', cust: !!x.uid, num: isNum(c), nu: NU, numCfg: isNum(c) && !!c.custom, setDNum: (v) => this.setState({ dNumPop: v }) })); });
     const o = this.chWrap(cards, true, G), seg = (on) => ({ bg: on ? '⟦값:회색-2⟧' : '⟦값:회색-1⟧', ink: on ? '⟦값:회색-9⟧' : '⟦값:회색-8⟧' });
+    if (NWC) { const bl = lay.filter((x) => nwKind(x) && inDg(x)).map((x, bi) => this.dashNarrowCard(spec(x), x, nwKind(x), data, VW, G, D, bi)); if (bl.length) Object.assign(o, { dcOn: true, dcGrid: 'grid-template-columns:minmax(0,1fr);gap:0;order:1;flex:none;', dcList: bl }); }
     Object.assign(o, this.dashDrill(D, VW)); if (o.chgDr) o.chgOn = true; o.dEdOn = ed; o.dEdOff = !ed; o.dEdGo = (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ dEd: true, dg: 0, chg: null, chPop: false, dAdd: false }); };
     o.dEdEnd = (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ dEd: false, dAdd: false, dDrag: null }); };
     o.dEdReset = (e) => { if (e && e.stopPropagation) e.stopPropagation(); const F = this.cfgOf(), w = Object.assign({}, F.vw), us = lay.filter((x) => x.uid); if (us.length && typeof window !== 'undefined' && window.confirm && !window.confirm('직접 만든 · 복제한 카드 ' + us.length + '장도 지워집니다. 기본 배치로 되돌리시겠습니까?')) return; delete w.dl; if (us.length) { const dc = Object.assign({}, w.dc || {}); us.forEach((x) => { delete dc[x.uid]; }); w.dc = dc; } this.setState({ dAdd: false }); this.setCfg({ vw: w }); };
@@ -191,7 +194,7 @@
   // 단형 본문(대표 261214 '대시 두 형태'): 명세 dash = { cols: '1:3' | '2:2' | '3:1'(4칸 격자 왼쪽:오른쪽), left, right(블록 선언 = 보조창 끼움 선언 embedDecl 꼴: src · t · kinds · line · where …), link: '칸'(왼쪽 · 오른쪽 같은 칸 이름) | { l, r } }.
   //   단마다 블록 하나(목록 · 표 · 캘린더 · 피드 — 공용 embedVals) 꽉 채움, 단 사이 세로 구분선 · 단 테두리 없음. link가 있으면 왼쪽 줄을 누른 값(dcSel)으로 오른쪽을 거름(다시 누르면 풀림). 폰 폭은 마크업(▼부품:dash-cols)이 위아래로 쌓음
   dashCols(D) {
-    const S = this.state, RT = String(D.cols || '1:3').split(':').map(Number), ok = RT.length === 2 && RT.every((n) => n >= 1 && n <= 3) && RT[0] + RT[1] === 4, FR = ok ? RT : [1, 3];
+    this.dashNarrowCss(); const NW = this.dashNarrow(), S = this.state, RT = String(D.cols || '1:3').split(':').map(Number), ok = RT.length === 2 && RT.every((n) => n >= 1 && n <= 3) && RT[0] + RT[1] === 4, FR = ok ? RT : [1, 3];
     const LK = D.link ? (typeof D.link === 'string' ? { l: D.link, r: D.link } : D.link) : null, sel = LK && S.dcSel ? S.dcSel : null;
     const get = (x, k) => { if (x == null) return ''; if (x[k] != null) return x[k]; if (x.f && x.f[k] != null) return x.f[k]; let v; try { v = this.attrText ? this.attrText(x, k) : ''; } catch (e) { v = ''; } return v == null ? '' : v; };
     const has = (x, k, v) => { const f = get(x, k), L = Array.isArray(f) ? f : String(f).split(/\s*[,·]\s*/).filter(Boolean); return L.map(String).indexOf(String(v)) >= 0; };
@@ -200,10 +203,28 @@
       if (LK && side === 0) { const z0 = E.line; E.go = (x) => { const v = String(get(x, LK.l)); this.setState({ dcSel: sel && sel.v === v ? null : { v } }); };
         E.line = (x) => { const z = z0(x); return sel && String(get(x, LK.l)) === sel.v ? Object.assign({}, z, { b: z.b || '보는 중', dot: this.accRes('⟦값:강조⟧') }) : z; }; }
       if (LK && side === 1 && sel) { const r0 = E.rows; E.rows = () => r0().filter((x) => has(x, LK.r, sel.v)); E.t = (E.t || '') + ' · ' + sel.v; }
-      return Object.assign(this.embedVals(E, {}), { dcSide: String(side), dcSt: side === 0 ? 'padding-right:⟦값:간격-틀⟧px;' : 'border-left:⟦값:선-구분⟧;padding-left:⟦값:간격-틀⟧px;' });
+      return this.dcBlk(E, 'c' + side, { NW, MX: D.narrowMax || 3, top: side === 1 });
     };
-    return { dcOn: true, dcGrid: 'grid-template-columns:minmax(0,' + FR[0] + 'fr) minmax(0,' + FR[1] + 'fr);gap:0;', dcList: [one(D.left, 0), one(D.right, 1)] };
+    return { dcOn: true, dcGrid: 'grid-template-columns:' + (NW ? 'minmax(0,1fr)' : 'minmax(0,' + FR[0] + 'fr) minmax(0,' + FR[1] + 'fr)') + ';gap:0;', dcList: [one(D.left, 0), one(D.right, 1)] };
   }
+  // 좁은 꼴(대표 261214 '보조창 = 개별 페이지의 축소형'): 판정 = 공용 this.narrow()(narrow-lib.js) 한 곳. 좁으면 단은 위아래로 쌓고 단마다 몇 줄만 + '모두 보기', 카드 격자는 한 열(숫자 카드 2×2)
+  // 좁은 꼴 목록 카드(대표 261214): 카드(list · 주 일정)를 끼움 블록으로 — 줄 모양 · 주 띠는 공용(embedVals · calNarrowWeek), 카드 박스 없이 줄 + 구분선, 카드 높이 s · m · l에 맞춰 4 · 6 · 8줄 + '모두 보기 ›'(카드의 이동 칸이 있으면 거기로, 없으면 펼침)
+  dashNarrowCard(c, x, kind, data, VW, G, D, bi) {
+    const k = x.uid || x.id, CD = Object.assign({}, c, { id: k, D }), all = CD.rows(data), ix = new Map(all.map((r, i) => [r, i])), hv = G.heights[x.h] || c.h || G.cardH, MX = typeof hv === 'number' ? (hv <= 220 ? 4 : hv <= 300 ? 6 : 8) : 6;
+    const open = (r) => { const D0 = this.rows(), q = this.sk(r), i = D0.findIndex((y) => y === r || (q && this.sk(y) === q)); if (i >= 0) this.setState({ row: i, none: false, aside: true, dtab: 0, chg: null, chPop: false }); }, goW = CD.go ? this.dashGo(CD) : null;
+    const L = this.TL(), mi = CD.more ? L.findIndex((y) => y[0] === CD.more) : -1, line = (r) => (CD.line ? CD.line(r) : { t: r.name || '' });
+    const base = { id: 'nw' + k, pk: String(k), t: CD.t, unit: CD.unit || '건', rows: () => all, key: (r) => String(ix.get(r)), none: CD.none || '해당하는 줄이 없습니다', line };
+    const E = kind === 'week' ? this.calNarrowWeek(Object.assign(base, { date: (r) => CD.date(r), dot: (r) => (line(r) || {}).dot })) : Object.assign(base, { kinds: ['list'], go: (r) => { if (goW) goW({}); else open(r); } });
+    return this.dcBlk(E, 'k' + k, { NW: true, MX, top: bi > 0, go: mi >= 0 ? () => this.tabGo(mi) : goW ? (e) => goW(e) : null });
+  }
+  // 단 안 블록 하나(단형 단 · 좁은 꼴 카드 공용): 끼움 선언 E → embedVals 값 + 단 겉(구분선) + 좁으면 몇 줄만 + '모두 보기 ›'/'접기'. key = 펼침 상태 열쇠, o = { NW(좁은가), MX(몇 줄), top(위 구분선), go(있으면 모두 보기가 이동) }
+  dcBlk(E, key, o) {
+    const NW = !!o.NW, MX = o.MX || 3, ALL = !!(this.state.dcAll || {})[key], n = NW ? E.rows().length : 0, cut = NW && !ALL && n > MX; if (cut) E.max = MX;
+    return Object.assign({ titTOn: true, titD: 'flex', titC: '⟦값:회색-9|글자⟧', titS: '⟦값:글자-14⟧px' }, (this.embedVals1 || this.embedVals).call(this, E, {}), { dcSide: o.top ? '1' : '0', dcSt: NW ? (o.top ? 'border-top:⟦값:선-구분⟧;padding-top:⟦값:간격-칸여백⟧px;' : '') : o.top ? 'border-left:⟦값:선-구분⟧;padding-left:⟦값:간격-틀⟧px;' : 'padding-right:⟦값:간격-틀⟧px;',
+      dcMoreOn: NW && n > MX, dcMoreT: o.go ? '모두 보기 ›' : cut ? '모두 보기 ›' : '접기', dcMore: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (o.go) { o.go(e); return; } this.setState({ dcAll: Object.assign({}, this.state.dcAll || {}, { [key]: !ALL }) }); } });
+  }
+  dashNarrow() { try { return !!this.narrow(); } catch (e) { return typeof document !== 'undefined' && document.documentElement.getAttribute('data-narrow') === '1'; } }   /* narrow()가 던져도 대시는 안 깨짐(표지만 읽음) */
+  dashNarrowCss() { if (typeof document === 'undefined' || document.getElementById('dash-narrow-css')) return; try { const s = document.createElement('style'); s.id = 'dash-narrow-css'; s.textContent = 'html[data-narrow="1"] .chdg{--dc:4}html[data-narrow="1"] .chdg>[data-k="c"]{grid-column:1/-1 !important}html[data-narrow="1"] .chdg>[data-k="n"]{grid-column:span 2 !important}html[data-narrow="1"] .dcc{grid-template-columns:minmax(0,1fr) !important}html[data-narrow="1"] .dcc>[data-dcc="1"]{border-left:0 !important;padding-left:0 !important}'; document.head.appendChild(s); } catch (e) { /* 못 넣으면 폭 기준 규칙만 */ } }
   // 현황 편집(대표 261209): 카드 아무 데나 끌면 놓은 카드 자리로 옮김, 1 · 2 · 3칸, 빼기(빠진 카드는 [+ 카드 추가]에) — 배치 = vw.dl [{id, span}]
   edDdTog(key) { const on = this.state.edDd === key ? null : key; this.setState({ edDd: on }); if (typeof window === 'undefined' || !window.addEventListener) return; if (this._edAway) { window.removeEventListener('pointerdown', this._edAway, true); this._edAway = null; } if (!on) return; this._edAway = (ev) => { const t = ev && ev.target; if (t && t.closest && t.closest('[data-eddd]')) return; window.removeEventListener('pointerdown', this._edAway, true); this._edAway = null; if (this.state.edDd) this.setState({ edDd: null }); }; setTimeout(() => window.addEventListener('pointerdown', this._edAway, true), 0); }   /* 대시보드 편집 드롭다운(카드 크기·높이) = 공용 드롭다운 모양(버튼 + 목록 팝오버, 바깥 누르면 닫힘) */
   dashEd(x, sp, lay, setLay, ed, over, cols, X) {
@@ -229,7 +250,7 @@
   listCard(data, VW, CD) {
     const cid = CD.id, W = ((VW.dc || {})[cid]) || {}, wk = !!(CD.date && CD.views && CD.views.includes('week')), kind = W.gk === 'table' && CD.cols ? 'table' : (W.gk === 'week' && wk ? 'week' : 'list');
     const setV = (o) => { const F = this.cfgOf(), dc = Object.assign({}, F.vw.dc || {}); dc[cid] = Object.assign({}, dc[cid] || {}, o); this.setCfg({ vw: Object.assign({}, F.vw, { dc }) }); };
-    const all = CD.rows(data), n = all.length, R = CD.steps ? all : all.slice(0, CD.max || (CD.span >= 2 ? 5 : 5)), stDone = CD.steps ? all.filter((r) => CD.line(r).done).length : 0, stNext = CD.steps ? all.findIndex((r) => !CD.line(r).done) : -1;   /* 단계 목록(체크리스트 카드, 261212): 카드 선언 steps:true — 줄 line(r)에 done:true면 ✓·흐리게, 첫 안 끝난 줄에 '다음' 표시, sub(n, 끝난 수) */
+    const all = CD.rows(data), n = all.length, NWX = this.dashNarrow() ? (((+(/height:(\d+)px/.exec(CD.cs || '') || [0, 300])[1]) <= 220) ? 3 : ((+(/height:(\d+)px/.exec(CD.cs || '') || [0, 300])[1]) <= 300) ? 4 : 6) : 0, R = CD.steps ? all : all.slice(0, NWX || CD.max || 5), stDone = CD.steps ? all.filter((r) => CD.line(r).done).length : 0, stNext = CD.steps ? all.findIndex((r) => !CD.line(r).done) : -1;   /* 단계 목록(체크리스트 카드, 261212): 카드 선언 steps:true — 줄 line(r)에 done:true면 ✓·흐리게, 첫 안 끝난 줄에 '다음' 표시, sub(n, 끝난 수) */
     const open = (r) => { const D = this.rows(), k = this.sk(r), i = D.findIndex((y) => y === r || (k && this.sk(y) === k)); if (i < 0) return; this.setState({ row: i, none: false, aside: true, dtab: 0, chg: null, chPop: false }); }, goW = CD.go ? this.dashGo(CD) : null;
     const L = this.TL(), mi = CD.more ? L.findIndex((y) => y[0] === CD.more) : -1, KN = { list: '목록', table: '표', week: '일정' }, KS = ['list'].concat(CD.cols ? ['table'] : [], wk ? ['week'] : []);
     const o = { id: cid, cs: CD.cs, chT: CD.t, chSub: typeof CD.sub === 'function' ? CD.sub(n, stDone) : (CD.sub || ''), chLeg: [], chGearOn: false, chPop: false, chGear: () => {}, chGearBg: '⟦값:회색-1⟧', chNone: !n, chNoneT: this.dataLoading() ? this.slotSay('loading') : CD.none || this.slotSay('noneShort'), chIsCol: false, chIsH: false, chIsP: false,

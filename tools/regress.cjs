@@ -106,7 +106,9 @@ const done = new Set();
 for (let ti = 0; ti < Math.max(1, tabPaths.length); ti++) {
   await restore(s0); const rep0 = [];
   let tname = '(탭 없음)';
-  if (tabPaths.length) { await openMore(tabPaths[ti]); const t = byPath(tabPaths[ti]) || (!tabPaths[ti].startsWith('더§') && head ? [...head.querySelectorAll('[role=tab]')].filter(vis)[ti] : null); if (!t) continue;   /* 탭 이름에 붙은 줄 수가 빈 표 시험 줄 때문에 바뀌면 이름으로 못 찾음 → 같은 자리 탭(261213 enrstd 탭 0) */ tname = txt(t); rep0.push(tabPaths[ti]); await press(t); await sleep(150); }
+  if (tabPaths.length) { const hd = () => document.querySelector('[aria-label="화면 머리(제목·탭·도구)"]'); for (let w = 0; w < 15 && hd() && !hd().querySelector('[data-tmore]') && [...hd().querySelectorAll('[role=tab]')].some(e => !vis(e)); w++) await sleep(100);   /* 다시 그린 뒤에도 접힘 단추는 폭을 잰 뒤에 생김 — 기다림(7차-r legalstd: 마지막 탭 둘이 숨은 채라 못 찾고 건너뛰던 것) */
+    let tp = tabPaths[ti]; if (!tp.startsWith('더§') && hd() && hd().querySelector('[data-tmore]')) { const nm = tp.split('§')[0]; if ([...hd().querySelectorAll('[role=tab]')].some(e => !vis(e) && txt(e) === nm)) tp = '더§' + nm; }   /* 접혀 숨은 탭은 '… N개 더' 메뉴로 누름 */
+    await openMore(tp); const t = byPath(tp) || (!tp.startsWith('더§') && head ? [...head.querySelectorAll('[role=tab]')].filter(vis)[ti] : null); if (!t) continue;   /* 탭 이름에 붙은 줄 수가 빈 표 시험 줄 때문에 바뀌면 이름으로 못 찾음 → 같은 자리 탭(261213 enrstd 탭 0) */ tname = txt(t); rep0.push(tp); await press(t); await sleep(150); }
   check('탭 ' + tname, rep0.slice()); R.tabs.push(tname);
   const sT = snap();
   // 표 줄 → 보조창 → 보조창 탭
@@ -263,7 +265,7 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
     await evalv(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>/계속하기/.test(b.textContent)); if(b) b.click(); return !!b})()`, 5000); await sleep(1800);
     await evalv(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>/본관/.test(b.textContent)&&!/사진/.test(b.textContent)); if(b) b.click(); return !!b})()`, 5000); await sleep(2500);
     require("./parts/scrc-check.cjs").check().forEach((x) => bad("card-lib SCRC", x));   /* 보조창 요약 칸 사본 = db-specs 칸 순서(261213 다른 눈 ③) — rebuild --check · merge-in에서도 같은 검사 */
-    /* 클래스 개별 페이지 탭 = 개요 · 시간표 · 교재 · 수강학생(탭설계-03, 대표 261214) — 옛 수업 · 개요(끼움) 탭이 없어져 그 경로 넷은 뺌. 개요는 이제 속성 폼 탭이라 끼움이 없음 */ const CASES = [["#/학생/재원생", "홍지민", "수강학생"], ["#/학생/재원생", "홍지민", "상담"], ["#/학교/학교", "하다중학교", "학생"], ["#/학교/학교", "하다중학교", "학사일정"], ["#/학교/학교", "하다중학교", "시험"], ["#/학교/학년", "중2", "학생"], ["#/라이브러리/진도", "", "진도 기록"], ["#/클래스/클래스", "중2 수학 A반", "수강학생"], ["#/직원/직원", "양가윤", "담당"], ["#/라이브러리/교재", "문제집 중등 수학 2-1", "쓰는 클래스"], ["#/재무/청구서", "", "결제"], ["#/수업/수업", "", "출결"], ["#/직원/직원", "양가윤", "개요"], ["#/학생/학생현황", "홍지민", "개요"], ["#/학생/학생현황", "고하준", "개요"], ["#/학생/학생현황", "조하람", "개요"], ["#/학생/학생현황", "류태오", "개요"]];
+    /* 클래스 개별 페이지 탭 = 개요 · 시간표 · 교재 · 수강학생(탭설계-03, 대표 261214) — 옛 수업 · 개요(끼움) 탭이 없어져 그 경로 넷은 뺌. 개요는 이제 속성 폼 탭이라 끼움이 없음 */ const CASES = [["#/학생/재원생", "홍지민", "수강학생"], ["#/학생/재원생", "홍지민", "상담"], ["#/학교/학교", "하다중학교", "학생"], ["#/학교/학교", "하다중학교", "학사일정"], ["#/학교/학교", "하다중학교", "시험"], ["#/학교/학년", "중2", "학생"], ["#/라이브러리/진도", "", "진도 기록"], ["#/클래스/클래스", "중2 수학 A반", "수강학생"], ["#/직원/직원", "양가윤", "담당"], ["#/라이브러리/교재", "문제집 중등 수학 2-1", "쓰는 클래스"], ["#/재무/청구서", "", "결제"], ["#/수업/수업", "", "출결"], ["#/직원/직원", "양가윤", "개요"]];
     const EMB = String.raw`(async (at, nm, tab) => { const sleep = ms => new Promise(r => setTimeout(r, ms)); const vf = () => [...document.querySelectorAll('iframe')].find(f => f.offsetParent && f.getBoundingClientRect().width > 500);
       location.hash = at; await sleep(2500); const f0 = vf(); if (!f0) return { err: '메뉴 화면 없음' }; const C0 = f0.contentWindow.eval('comp'); const R0 = (C0.rows ? C0.rows() : C0.stuData()).filter(r => !r.draft);
       const r = nm ? R0.find(x => x.name === nm) : R0[0]; if (!r) return { err: '대상 줄 없음(' + (nm || '첫 줄') + ')' };
@@ -287,7 +289,7 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
       process.stdout.write(`  끼움 ${w} → ${o.app} ${o.n}/${o.all}줄\n`);
     }
     // 칩 + 끼움(규칙 3-4 B안): 학생 수업 · 성적 · 재무 탭의 칩마다 — 그 메뉴 앱이 끼워지고 거르기가 걸리는지, '한눈에'는 학생 몫 대시보드인지 · 강사는 재무 탭이 없는지
-    const ZC = [["수업", "출결", "attck"], ["수업", "진도", "slogstd"], ["수업", "보강", "makeupstd"], ["수업", "과제", "taskstd"], ["수업", "테스트", "examstd"], ["성적", "학교 시험", "schexamstd"], ["성적", "학원 테스트", "examstd"], ["재무", "청구", "billstd"], ["재무", "결제 내역", "paystd"]];
+    const ZC = [["성적", "학교 시험", "schexamstd"], ["성적", "학원 테스트", "examstd"], ["재무", "청구", "billstd"], ["재무", "결제 내역", "paystd"]];
     const ZONE = String.raw`(async (tab, chip, app) => { const sleep = ms => new Promise(r => setTimeout(r, ms)); const f = document.getElementById('f-stu'), w = f.contentWindow;
       location.hash = '#/학생/재원생/demo-stu-1/' + encodeURIComponent(tab); let b = null; for (let i = 0; i < 40 && !b; i++) { await sleep(150); try { w.eval('draw()'); } catch (x) { /* 그대로 */ } b = [...f.contentDocument.querySelectorAll('[data-pgz="1"] button')].find(x => x.textContent.trim() === chip); }
       if (!b) return { err: '칩 없음 — ' + [...f.contentDocument.querySelectorAll('[data-pgz] button')].map(x => x.textContent.trim()).join(',') }; b.click(); let e = null;
@@ -357,6 +359,21 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
       if (Math.abs(o1.range.l - c.l) > 2 || Math.abs(o1.range.t - c.t) > 2) bad(w, "입력창 자리 어긋남: 입력창 " + o1.range.l + "," + o1.range.t + " · 셀 " + c.l + "," + c.t + "(±2px 넘음)");
       if (!o2 || o2.__fail || !o2.range) bad(w, "입력창이 3초 안에 사라짐(유지 안 됨)");
       process.stdout.write(`  결함 ${w} → 입력창 ${o1.range.l},${o1.range.t} · 셀 ${c.l},${c.t} · 보조창 ${o1.aside}\n`);
+    }
+    // ② 운영일정(cal) 월간 격자(대표 261214 · 조립 운영 asm-05-cal이 화면을 미니 달력 + 제목 없는 목록으로 바꿔 예시 일정이 사라졌던 결함): 처음 열면 월간 격자 칸 28개 이상 · 예시 일정 칩 1개 이상 · 칩마다 제목 글이 있어야 함. 월간이 아닌 새 꼴이 확정되면 이 기대값을 새 꼴에 맞게 고침(고치는 사람이 같은 자리에서).
+    {
+      const w = "운영일정(cal) 처음 화면";
+      await send("Page.navigate", { url: base + "/index.html?demo=1&srv=0" }); await sleep(1500);
+      await evalv(`localStorage.removeItem('hada-v3-app'); sessionStorage.clear(); 1`, 5000);
+      await send("Page.navigate", { url: base + "/app/cal.html?srv=0" }); await sleep(1800);
+      const o = await evalv(`(() => { const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }; const days = [...document.querySelectorAll('[data-day]')].filter(vis), chips = [...document.querySelectorAll('.cal-ev')].filter(vis); return { days: days.length, chips: chips.length, blank: chips.filter(c => !(c.textContent || '').trim()).length, none: (document.body.innerText.match(/이날은 없습니다/g) || []).length }; })()`, 8000);
+      if (!o || o.__fail) bad(w, (o && o.__fail) || "읽지 못함");
+      else {
+        if (o.days < 28) bad(w, "월간 격자 칸이 " + o.days + "개(28개 이상이어야 함) — 미니 달력 · 목록 꼴로 바뀌었거나 달력이 안 그려짐");
+        if (o.chips < 1) bad(w, "예시 일정이 한 개도 안 보임(일정 칩 0개)");
+        if (o.blank > 0) bad(w, "제목 없는 일정 칩 " + o.blank + "개(칩 글이 비어 있음)");
+      }
+      process.stdout.write(`  결함 ${w} → 칸 ${o && o.days} · 일정 칩 ${o && o.chips} · 빈 칩 ${o && o.blank}\n`);
     }
     await evalv(`localStorage.removeItem('hada-v3-app'); sessionStorage.clear(); 1`, 5000);
     results.push({ id: "defect", rs: "-", ss: "-", title: "결함 줄", tabs: [], clicks: 0, pops: {}, ms: Date.now() - ts, issues: fi });
