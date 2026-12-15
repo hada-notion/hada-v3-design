@@ -67,7 +67,7 @@ const row = (...caps) => stage(caps.join(""), { gap: 28, pad: "20px" });
 const W = 340;
 
 // ── 3. 옛 카드의 글(규격 설명)을 그대로 살려 씀 ──
-const oldTA = (n) => { const s = L.old("C-P03d", n), m = /<div style="font-size:15px;font-weight:700">([\s\S]*?)<\/div><div style="font-size:12px;color:#6B6962;line-height:1\.6;margin-top:2px;max-width:1100px">([\s\S]*?)<\/div><\/div>/.exec(s); if (!m) throw new Error("옛 카드 글 못 읽음 " + n); return { title: m[1], about: m[2] }; };
+const oldTA = (n) => { const s = L.old("C-P03d", n), m = /<div style="font-size:15px;font-weight:700">([\s\S]*?)<\/div><div style="font-size:12px;color:⟦값:회색-6⟧;line-height:1\.6;margin-top:2px;max-width:1100px">([\s\S]*?)<\/div><\/div>/.exec(s); if (!m) throw new Error("옛 카드 글 못 읽음 " + n); return { title: m[1], about: m[2] }; };
 const HOVER = " <b>그림에서 안 보이는 것</b> — 접기 · 펴기 단추(« »)는 틀 CSS(대표 261212)로 평소엔 숨기고 채팅 칸에 마우스를 올릴 때만 보인다(고정 그림이라 이 칸에는 안 보임).";
 const mkCard = (no, n, body, o) => { const t = oldTA(n); return card(no, t.title, esc0(t.about) + ((o && o.hover) ? HOVER : ""), body, o); };
 const esc0 = (s) => s;                                                                 // 옛 글은 이미 HTML 안전(그대로)
@@ -156,7 +156,7 @@ cards.push(notYet("C-P03d", 11, "11", "코딩 때 넣을 것 · 디자인 견본
 }
 // 12b 공지 댓글 칩 — 원본이 피드 쪽(tpl/feed-view.html fd-cms · fd-rx). 그 줄만 옛 그림으로 둠.
 {
-  const s = L.old("C-P03d", 12), i = s.indexOf('<div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:12px;font-weight:700;color:#2E2D29">3) 공지 댓글');
+  const s = L.old("C-P03d", 12), i = s.indexOf('<div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:12px;font-weight:700;color:⟦값:회색-8⟧">3) 공지 댓글');
   if (i < 0) throw new Error("옛 12번 3) 못 찾음");
   let frag = s.slice(i).replace(/<\/section>\s*$/, "").replace("3) 공지 댓글", "공지 댓글"); frag = frag.replace(/<\/div>$/, "");            // 카드 바깥 · 한 줄 껍데기 닫는 태그 하나 덜어냄
   const cnt = (x) => [(x.match(/<div[\s>]/g) || []).length, (x.match(/<\/div>/g) || []).length];

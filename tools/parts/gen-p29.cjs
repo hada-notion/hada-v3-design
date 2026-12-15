@@ -89,7 +89,7 @@ const lessonRows = [
   hrow({ t: "고1 과학", s: "17:00–18:30 · 이서준 · 출석 미체크", tag: "내일", tb: GR[0], ti: GR[1], hv: false }),
 ];
 const todoRows = [
-  hrow({ cb: true, t: "출석부 인쇄 준비", s: "이서준 · 김서연 · 진행 중", tag: "마감 오늘", tb: HI[0], ti: HI[1], dot: "#C9721A" }),
+  hrow({ cb: true, t: "출석부 인쇄 준비", s: "이서준 · 김서연 · 진행 중", tag: "마감 오늘", tb: HI[0], ti: HI[1], dot: "⟦값:주황-5|글자⟧" }),
   hrow({ cb: true, t: "수강료 안내 발송", s: "박하린 · 윤민준 · 시작 전", tag: "마감 내일", tb: GR[0], ti: GR[1] }),
   hrow({ cb: true, done: true, t: "상담 일지 정리", s: "이서준 · 권지우 · 완료", tag: "마감 어제", tb: GR[0], ti: GR[1], dot: "#C9C6BF" }),
 ];
