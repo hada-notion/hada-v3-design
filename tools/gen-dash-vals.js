@@ -38,6 +38,7 @@
     return (Array.isArray(S) ? S : []).filter((x) => x && x.name).map((x) => ({ name: x.name, '학교급': String(x.level || ''), '학생 수': C[x.name] || 0 })); }
   // 확인할 것 줄 모음(홈 목록 카드 '확인할 것' 원천 · 모바일 오늘 화면도 이 함수를 읽음) — 줄 = { t, s, b, bBg?, bInk?, dot?, go }
   homeChecks() { const C = [], md = (d) => this.md(d);
+    if (this.dashSrv()) return C;   /* 서버 모드 = 서버 보기로 안 이음 → 빈 줄(체험 값 안 섞음). 홈 카드 · 모바일 오늘 화면이 같이 읽음 */
     this.dbRows('sends').filter((r) => r.status === '실패').forEach((r) => C.push({ t: '발송 실패 · ' + r.name, s: r['받는 사람'] + ' · ' + r['종류'] + ' · ' + md(r['발송일']), b: '재발송', bBg: '#FBE4E1', bInk: '⟦값:빨강-7|글자⟧', dot: '⟦값:빨강-7|글자⟧', go: ['보고안내', '발송 기록'] }));
     this.dbRows('report').filter((r) => r.status === '확인 대기').forEach((r) => C.push({ t: '보고서 확인 대기 · ' + r.name, s: r['작성자'] + ' 작성', b: '확인', go: ['보고안내', '학습보고서'] }));
     this.dbRows('leave').filter((r) => r.status === '신청').forEach((r) => C.push({ t: '휴가 신청 · ' + r.name, s: r['종류'] + ' ' + r['일수'] + '일 · 결재 ' + r['결재자'], b: '결재', go: ['직원', '휴가'] }));

@@ -190,7 +190,7 @@
     const todo = L.reduce((a, l) => a + (l.n - l.done), 0), wait = E.makeups(H.makeupstd).filter((r) => r.status === '배정 전').length;
     let body = MP.sum([{ a: 'tab', v: 'cls', label: '오늘 수업', n: L.length, unit: '회' }, { a: 'tab', v: 'cls', label: '출결 안 찍음', n: todo, unit: '명', c: todo ? S.L.c : S.A.c }, { a: 'tab', v: 'mk', label: '보강 대기', n: wait, unit: '건', c: wait ? S.L.c : '' }]);
     body += MP.sec('오늘 수업', '지금 ' + hm(NOW)) + (all.length ? all.map((l) => lessonRow(l, S, 0)).join('') : MP.note('오늘 수업이 없습니다.'));   /* 빈 구역 = 확인할 것과 같은 안내 부품 */
-    body += MP.sec('확인할 것', ck.length + '건') + (ck.length ? ck.map((r, i) => MP.row({ a: 'check', v: i, left: MP.dot(r.dotC), name: r.title, sub: r.sub, right: pill(r.tag, r.tagC) })).join('') : MP.note('확인할 것이 없습니다.'));
+    body += MP.sec('확인할 것', ck.length + '건') + (ck.length ? ck.map((r, i) => MP.row({ a: 'check', v: i, left: MP.dot(r.dotC), name: r.title, sub: r.sub, right: pill(r.tag, r.tagC) })).join('') : MP.note(H.dash && H.dash.dashSrv && H.dash.dashSrv() ? '서버 연결 전' : '확인할 것이 없습니다.'));   /* 서버 모드 = 홈 확인할 것 원천이 서버가 아직 아님(체험 값 안 섞음) */
     return { title, icons, body };
   };
 
