@@ -83,7 +83,7 @@
   "tools/std/build-blocks.cjs": 8
  },
  "c": {
-  "tools/menus/parts/core/02-markup.txt": 80,
+  "tools/menus/parts/core/02-markup.txt": 17,
   "tools/value-name-tag.cjs": 1
  }
 }
