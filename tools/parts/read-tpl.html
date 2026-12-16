@@ -1,8 +1,8 @@
-<div id="rd-scroll" style="flex:1;min-height:0;overflow:auto;margin:0 -⟦값:여백-화면⟧px;padding:⟦값:간격-8⟧px ⟦값:여백-화면⟧px 64px;display:flex;align-items:flex-start;gap:40px">
+<div id="rd-scroll" style="flex:1;min-height:0;overflow:auto;margin:0 -⟦값:여백-화면⟧px;padding:⟦값:간격-기본⟧px ⟦값:여백-화면⟧px 64px;display:flex;align-items:flex-start;gap:40px">
 <nav aria-label="{{rdListLabel}}" style="position:sticky;top:0;width:196px;flex:none;display:{{rdListDisp}};flex-direction:column;gap:⟦값:간격-2⟧px">
-<sc-for list="{{rdList}}" as="m" hint-placeholder-count="6"><sc-if value="{{m.isHead}}" hint-placeholder-val="{{ false }}"><div style="padding:⟦값:간격-12⟧px ⟦값:간격-10⟧px ⟦값:간격-4⟧px;font-size:⟦값:글자-12⟧px;font-weight:⟦값:굵기-500⟧;color:⟦값:회색-6⟧">{{m.text}}</div></sc-if><sc-if value="{{m.isItem}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{m.pick}}" aria-current="{{m.cur}}" style="border:0;background:{{m.bg}};font-family:inherit;cursor:pointer;text-align:left;padding:⟦값:간격-7⟧px ⟦값:간격-10⟧px;border-radius:⟦값:모서리-8⟧px;font-size:⟦값:글자-13⟧px;color:⟦값:회색-8⟧;font-weight:{{m.weight}}">{{m.text}}</button></sc-if></sc-for>
+<sc-for list="{{rdList}}" as="m" hint-placeholder-count="6"><sc-if value="{{m.isHead}}" hint-placeholder-val="{{ false }}"><div style="padding:⟦값:간격-칸여백⟧px ⟦값:간격-10⟧px ⟦값:간격-붙임⟧px;font-size:⟦값:글자-12⟧px;font-weight:⟦값:굵기-500⟧;color:⟦값:회색-6⟧">{{m.text}}</div></sc-if><sc-if value="{{m.isItem}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{m.pick}}" aria-current="{{m.cur}}" style="border:0;background:{{m.bg}};font-family:inherit;cursor:pointer;text-align:left;padding:⟦값:간격-7⟧px ⟦값:간격-10⟧px;border-radius:⟦값:모서리-8⟧px;font-size:⟦값:글자-13⟧px;color:⟦값:회색-8⟧;font-weight:{{m.weight}}">{{m.text}}</button></sc-if></sc-for>
 </nav>
-<sc-if value="{{rdStOn}}" hint-placeholder-val="{{ false }}"><div role="status" style="margin:40px auto;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:⟦값:간격-12⟧px;text-align:center">
+<sc-if value="{{rdStOn}}" hint-placeholder-val="{{ false }}"><div role="status" style="margin:40px auto;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:⟦값:간격-칸여백⟧px;text-align:center">
 <span style="width:48px;height:48px;border-radius:⟦값:모서리-12⟧px;background:⟦값:회색-2⟧;color:⟦값:회색-6⟧;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{rdStIcon}}"></path></svg></span>
 <div style="font-size:⟦값:글자-16⟧px;font-weight:⟦값:굵기-700⟧">{{rdStTitle}}</div>
 <div style="font-size:⟦값:글자-13⟧px;color:⟦값:회색-6⟧;line-height:1.7">{{rdStSub}}</div>
@@ -21,8 +21,8 @@
 <sc-if value="{{b.isTable}}" hint-placeholder-val="{{ false }}"><div style="overflow:auto;order:2"><div role="table" style="display:table;width:100%;border-collapse:collapse;font-size:⟦값:글자-14⟧px;line-height:1.6"><div role="row" style="display:table-row"><sc-for list="{{b.head}}" as="hc" hint-placeholder-count="3"><div role="columnheader" style="display:table-cell;{{hc.style}}">{{hc.text}}</div></sc-for></div><sc-for list="{{b.rows}}" as="tr" hint-placeholder-count="2"><div role="row" style="display:table-row"><sc-for list="{{tr.cells}}" as="tc" hint-placeholder-count="3"><div role="cell" style="display:table-cell;{{tc.style}}">{{tc.text}}</div></sc-for></div></sc-for></div></div></sc-if>
 </sc-for>
 </article>
-<nav aria-label="이 문서 목차" style="position:sticky;top:0;width:220px;flex:none;display:{{rdTocDisp}};flex-direction:column;gap:⟦값:간격-2⟧px;padding-left:⟦값:간격-16⟧px;border-left:⟦값:선-구분⟧">
-<div style="padding:⟦값:간격-4⟧px 0 ⟦값:간격-8⟧px;font-size:⟦값:글자-12⟧px;font-weight:⟦값:굵기-500⟧;color:⟦값:회색-6⟧">이 문서 목차</div>
+<nav aria-label="이 문서 목차" style="position:sticky;top:0;width:220px;flex:none;display:{{rdTocDisp}};flex-direction:column;gap:⟦값:간격-2⟧px;padding-left:⟦값:간격-묶음⟧px;border-left:⟦값:선-구분⟧">
+<div style="padding:⟦값:간격-붙임⟧px 0 ⟦값:간격-기본⟧px;font-size:⟦값:글자-12⟧px;font-weight:⟦값:굵기-500⟧;color:⟦값:회색-6⟧">이 문서 목차</div>
 <sc-for list="{{rdToc}}" as="t" hint-placeholder-count="5"><button type="button" onClick="{{t.pick}}" style="border:0;background:transparent;font-family:inherit;cursor:pointer;text-align:left;padding:⟦값:간격-5⟧px 0 ⟦값:간격-5⟧px {{t.pad}}px;font-size:⟦값:글자-13⟧px;line-height:1.5;color:{{t.ink}};font-weight:{{t.weight}}">{{t.text}}</button></sc-for>
 </nav></sc-if>
 </div>
