@@ -26,7 +26,7 @@ const TOAST_CSS = (() => { const T = fs.readFileSync(path.join(__dirname, "menus
   const m = T.match(/\{\{ntOn\}\}[^>]*><div[^>]*style="([^"]*)"><span style="([^"]*)">\{\{ntText\}\}<\/span>[\s\S]*?<button[^>]*style="([^"]*)"/);
   if (!m) throw new Error("알림 띠 원본(core/02 ntOn)을 못 찾음 — 토스트 부품 마크업이 바뀌었으면 build-app TOAST_CSS도 맞출 것");
   const box = m[1].split(";").filter((d) => d && !/^(position|z-index|left|bottom|transform)\s*:/.test(d)).join(";");
-  return `.g-toast{position:fixed;left:50%;bottom:28px;z-index:1000;transform:translate(-50%,12px);${box};opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+  return `.g-toast{position:fixed;left:50%;bottom:28px;z-index:1000;transform:translate(-50%,12px);${box};opacity:0;pointer-events:none;transition:opacity ⟦값:시간-보통⟧,transform ⟦값:시간-보통⟧}
 .g-toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .g-toast>span{${m[2]}}
 .g-toast button{${m[3]}}`; })();
@@ -366,7 +366,7 @@ html,body{height:100%;margin:0;overflow:hidden}
 .g-phbtn{position:absolute;top:56px;right:72px;z-index:2;display:flex;align-items:center;gap:⟦값:간격-기본⟧px;padding:⟦값:간격-기본⟧px ⟦값:간격-칸여백⟧px;border:1px solid rgba(255,255,255,0.4) /*직접 그림(대표 허락)*/;border-radius:⟦값:모서리-기본⟧px;background:rgba(16,28,70,0.45) /*직접 그림(대표 허락)*/;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:${HV("회색-1")};font:inherit;⟦값:글자꼴-본문-강조⟧;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,0.4)}
 .g-phbtn:hover{background:rgba(16,28,70,0.7) /*직접 그림(대표 허락)*/}
 .g-phbtn:focus-visible{outline:2px solid ${HV("회색-1")};outline-offset:2px}
-.g-phbtn{opacity:0;pointer-events:none;transition:opacity .15s}.g-hero:hover .g-phbtn,.g-phbtn:focus-visible{opacity:1;pointer-events:auto}   /* 사진 변경 = 원장·실장만(부품이 역할 보고 넣음), 사진 위에 마우스 · 키보드 포커스일 때만(대표 261213) */
+.g-phbtn{opacity:0;pointer-events:none;transition:opacity ⟦값:시간-빠름⟧}.g-hero:hover .g-phbtn,.g-phbtn:focus-visible{opacity:1;pointer-events:auto}   /* 사진 변경 = 원장·실장만(부품이 역할 보고 넣음), 사진 위에 마우스 · 키보드 포커스일 때만(대표 261213) */
 @media (prefers-reduced-motion:reduce){.g-phbtn{transition:none}}
 .g-hero.g-photo .g-hi,.g-hero.g-photo .g-h1,.g-hero.g-photo .g-foot,.g-hero.g-photo .g-stat{text-shadow:0 1px 3px rgba(0,0,0,0.35) /*직접 그림(대표 허락)*/}
 .g-hero.g-photo .g-logo svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,0.35)) /*직접 그림(대표 허락)*/}
@@ -377,7 +377,7 @@ ${TOAST_CSS}
 .g-bot{display:flex;align-items:center;justify-content:space-between;gap:⟦값:간격-묶음⟧px}
 .g-cap{display:flex;align-items:center;gap:⟦값:간격-칸여백⟧px;⟦값:글자꼴-세부설명-강조⟧;color:${HV("회색-1")};text-shadow:0 1px 2px rgba(0,0,0,0.6),0 0 8px rgba(0,0,0,0.45) /*직접 그림(대표 허락)*/}
 .g-dots{display:flex;gap:⟦값:간격-기본⟧px}
-.g-dots i{width:6px;height:6px;border-radius:⟦값:모서리-작은⟧px;box-shadow:0 1px 3px rgba(0,0,0,0.45) /*직접 그림(대표 허락)*/;background:rgba(255,255,255,0.45);transition:width .3s,background .3s}
+.g-dots i{width:6px;height:6px;border-radius:⟦값:모서리-작은⟧px;box-shadow:0 1px 3px rgba(0,0,0,0.45) /*직접 그림(대표 허락)*/;background:rgba(255,255,255,0.45);transition:width ⟦값:시간-느림⟧,background ⟦값:시간-느림⟧}
 .g-dots i.on{width:18px;background:${HV("회색-1")}}
 @media (prefers-reduced-motion:reduce){.g-ph,.g-dots i{transition:none}}
 .g-hero::after{content:"";position:absolute;right:-180px;bottom:-180px;width:520px;height:520px;border-radius:⟦값:모서리-둥근⟧px;border:72px solid rgba(255,255,255,0.06) /*직접 그림(대표 허락)*/;pointer-events:none}
@@ -425,7 +425,7 @@ ${TOAST_CSS}
 .g-proto{align-self:center;display:flex;align-items:center;gap:⟦값:간격-기본⟧px;padding:⟦값:간격-붙임⟧px ⟦값:간격-기본⟧px ⟦값:간격-붙임⟧px ⟦값:간격-칸여백⟧px;border-radius:⟦값:모서리-둥근⟧px;background:${HV("회색-2")};⟦값:글자꼴-세부설명⟧;color:${HV("회색-8")}}
 .g-sw{width:36px;height:20px;flex:none;border:0;border-radius:⟦값:모서리-둥근⟧px;padding:0;position:relative;cursor:pointer;background:${HV("회색-3")}}
 .g-sw[aria-checked="true"]{background:${HV("브랜드")}}
-.g-sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:⟦값:모서리-둥근⟧px;background:${HV("회색-1")};box-shadow:0 1px 2px rgba(31,30,27,0.25);transition:transform .15s}
+.g-sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:⟦값:모서리-둥근⟧px;background:${HV("회색-1")};box-shadow:0 1px 2px rgba(31,30,27,0.25);transition:transform ⟦값:시간-빠름⟧}
 .g-sw[aria-checked="true"]::after{transform:translateX(16px)}
 .g-fld{display:flex;flex-direction:column;gap:⟦값:간격-기본⟧px}
 .g-fld label,.g-fld>span:not(.g-help){⟦값:글자꼴-본문-강조⟧}
