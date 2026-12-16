@@ -3,7 +3,7 @@
 //   node tools/parts/values/skin-css.cjs --check  — 구역이 values.json과 같은지만(rebuild --check)
 // 구역은 Full의 ▼틀:css 안에 있어 frame-sync가 표준 화면 · 엔진(Screens) 틀 복사본까지 옮김. 학원 스킨은 실행 때 documentElement의 같은 변수를 덮으면 됨.
 const fs = require("fs"), path = require("path");
-const F = path.join(__dirname, "../../../project/Full.dc.html"), V = require("./accent-lib.cjs").accent(JSON.parse(fs.readFileSync(path.join(__dirname, "values.json"), "utf8")));   /* hex는 뜻 → 색에서(accent-lib) */
+const F = process.env.HADA_FRAME || path.join(__dirname, "../../../project/Full.dc.html"), V = require("./accent-lib.cjs").accent(JSON.parse(fs.readFileSync(process.env.HADA_VALUES || path.join(__dirname, "values.json"), "utf8")));   /* HADA_VALUES · HADA_FRAME = 값 연결 시험(value-link-check.cjs)이 임시 사본으로 돌리는 길 */   /* hex는 뜻 → 색에서(accent-lib) */
 const VARS = [["강조", "강조"], ["강조-연한바탕", "연한바탕"], ["강조-누름", "누름"], ["강조-위글자", "위글자"], ["강조-진함", "진함"], ["강조-중간", "중간"], ["강조-연함", "연함"]];
 const line = ":root{" + VARS.map(([n, k]) => { if (!/^#[0-9A-F]{6}$/i.test(V[k] || "")) throw new Error("values.json 강조." + k + " 값이 #RRGGBB가 아님"); return "--" + n + ":" + V[k].toUpperCase(); }).join(";") + "}";
 const A = "/* ▼값:강조 원본 tools/parts/values/values.json 강조 · skin-css.cjs가 채움 — 여기서 고치지 말 것 */", B = "/* ▲값:강조 */";
