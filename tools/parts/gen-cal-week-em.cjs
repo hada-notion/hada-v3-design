@@ -13,7 +13,7 @@ if (body === src) { console.error('✗ cal-week.html 꼴이 달라 사본을 못
 NAMES.forEach((n) => { body = body.split('{{' + n + '}}').join('{{em.cw.' + n + '}}'); });
 body = body.replace('position:sticky;top:var(--calbar-h,48px);z-index:6;', '');
 const PN = rawRead(path.join(TPL, 'period-nav.html')).replace(/\n+$/, ''), pnCopy = (pre, pad) => PN.split('{{pn.').join('{{' + pre + '.').replace(/padding:0 0 (?:8px|\u27E6\uAC12:\uAC04\uACA9-\uAE30\uBCF8\u27E7px)/, pad);   /* 기간 넘김 머리 = 공용 부품 period-nav 사본(대표 261213 원본 하나) */
-const NAV = pnCopy('em.cw.pn', 'padding:0 0 8px');
+const NAV = pnCopy('em.cw.pn', 'padding:0 0 \u27E6\uAC12:\uAC04\uACA9-\uAE30\uBCF8\u27E7px');
 const block = '<!--cw:start-->\n<sc-if value="{{em.cwOn}}" hint-placeholder-val="{{ false }}"><div data-emcw="1" style="display:flex;flex-direction:column">' + NAV + '\n' + body + '\n</div></sc-if>\n<!--cw:end-->';
 function put(file, label, k, blk) {
   k = k || 'cw'; blk = blk || block; const S0 = '<!--' + k + ':start-->', E0 = '<!--' + k + ':end-->';
