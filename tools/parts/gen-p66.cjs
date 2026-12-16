@@ -3,6 +3,7 @@
 const L = require("./parts-lib2.cjs"), fs = require("fs"), path = require("path");
 const { card, ul, well, st, note, tbl, page } = L;
 const VAL = JSON.parse(fs.readFileSync(path.join(__dirname, "values/values.json"), "utf8"));
+VAL.강조 = Object.assign({}, VAL.강조, require("./values/accent-lib.cjs").accent(VAL));   /* 묶음 hex = 뜻 → 색(accent-lib) */
 const c = (n) => { const v = VAL.색[n]; if (!v) throw new Error("값 이름 없음: " + n); return v; };
 const acc = VAL.강조.강조;
 const cell = (bg, extra = "") => `<span style="display:inline-block;width:22px;height:24px;border-radius:4px;border:1px solid transparent;background-color:${bg};${extra}"></span>`;

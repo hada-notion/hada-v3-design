@@ -10,6 +10,7 @@ const fs = require("fs"), path = require("path"), cp = require("child_process");
 require("./values/inject-hook.cjs");
 const HERE = __dirname, ROOT = path.join(HERE, "..", "..");
 const VAL = JSON.parse(fs.readFileSync(path.join(HERE, "values/values.json"), "utf8"));
+VAL.강조 = Object.assign({}, VAL.강조, require("./values/accent-lib.cjs").accent(VAL));   /* 묶음 hex = 뜻 → 색(accent-lib) */
 const C = (n) => { const v = VAL.색[n]; if (!v) throw new Error("값 이름 없음: " + n); return v; };
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const named = (s) => s.replace(/⟦값:([^⟧]+)⟧/g, (m, n) => C(n));

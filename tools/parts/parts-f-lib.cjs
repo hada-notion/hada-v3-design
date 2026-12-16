@@ -2,6 +2,7 @@
 // 쓰는 법: gen-p11·p12·p13이 부른다. 템플릿을 읽어 {{값}} 이름을 뽑고(입력 값 규격 표), 장 바닥(page) · 칸(section) · 끝 카드 둘(쓰는 곳 · 입력 값 규격)을 같은 꼴로 만든다.
 const fs = require("fs"), path = require("path"), cp = require("child_process");
 const ROOT = path.join(__dirname, "../.."), VAL = require("./values/values.json");
+VAL.강조 = Object.assign({}, VAL.강조, require("./values/accent-lib.cjs").accent(VAL));   /* 묶음 hex = 뜻 → 색(accent-lib) */
 const C = (n) => { if (!VAL.색[n]) throw new Error("값 이름 없음: " + n); return VAL.색[n]; };
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const INK = C("회색-9"), SUB = C("회색-6"), LINE = C("회색-2.2"), BAR = C("회색-2"), ACC = C("파랑-7"), WHITE = C("회색-1"), BG = C("회색-2"), HEAD = C("회색-8"), MUTE = C("회색-4");
