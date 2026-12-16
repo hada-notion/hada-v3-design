@@ -23,7 +23,7 @@ html{-webkit-text-size-adjust:100%}
 /* M3 본문 */
 .m-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:0 0 calc(var(--m-tab) + 16px + env(safe-area-inset-bottom))}
 .m-body.m-noTab{padding-bottom:16px}
-.m-sec{display:flex;align-items:center;gap:8px;min-height:44px;padding:12px var(--m-pad) 4px;font-size:15px;font-weight:700;position:sticky;top:0;background:var(--m-bg);z-index:1}
+.m-sec{display:flex;align-items:center;gap:8px;min-height:44px;padding:12px var(--m-pad) 4px;font-size:15px;font-weight:700;position:sticky;top:0;background:var(--m-bg);z-index:⟦값:층-겹침⟧}
 .m-sec small{font-size:12px;font-weight:500;color:var(--m-sub)}
 .m-sec .m-sp{flex:1}
 /* 목록 줄: [왼쪽 40] [이름 14/700 · 보조 13] [오른쪽 알약·›] — 한 줄 44 · 두 줄 56 */

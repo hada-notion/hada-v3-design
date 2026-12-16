@@ -87,7 +87,7 @@
     // 카드 보기 (C-S08 카드 부품 · 띠 표지): 표와 같은 필터·정렬·묶음·표시할 정보로 그린다
     const AT = this.AT(); let visA = this.visOf(CF).filter((id) => id !== -1).map((id) => AT[id]);
     const VW = this.nvw(CF.vw), coverTop = VW.ct >= 0 ? AT[VW.ct] : null, coverBot = VW.cb >= 0 ? AT[VW.cb] : null, unit = this.SPEC().unit;
-    if (this.visMax(VW) != null) { const stc = this.visStruct(VW, CF), cn = (a) => !stc.includes(a) && this.fType(a) !== 'img', pk = this.visPick(visA.filter(cn), VW); visA = visA.filter((a) => !cn(a) || pk.includes(a)); }   /* 표 아닌 보기: 켠 속성이 상한을 넘으면 명세 처음 켤 속성 우선으로 N개만 */
+    if (this.visMax(VW) != null) { const stc = this.visStruct(VW, CF), cn = (a) => !stc.includes(a) && this.fType(a) !== 'img', pk = this.visPick(visA.filter(cn), VW); visA = VW.mode === 1 && (this.SPEC().cardOn || []).some((n) => pk.includes(n)) ? pk.concat(visA.filter((a) => !cn(a))) : visA.filter((a) => !cn(a) || pk.includes(a)); }   /* 표 아닌 보기: 켠 속성이 상한을 넘으면 명세 처음 켤 속성 우선으로 N개만 */
     const act = (!S.none && data[S.row]) ? this.sk(data[S.row]) : null, sel = S.sel || {}, gl = CF.gr.map((i) => AT[i]), nL = gl.length, FS = [14, 13, 12];
     let secs = []; let cur = null;
     const LC = VW.mode === 2 ? this.lstCfg(VW, gl) : null, numOf = (r) => { const x = parseFloat(String(this.attrText(r, LC.val)).replace(/,/g, '')); return isNaN(x) ? 0 : x; };

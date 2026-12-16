@@ -93,7 +93,7 @@ const SRC = {
   neis: ["나이스", "school", GRAY, "#F1F0EC", true], acad: ["학원 일정", "home", GRAY, "#F1F0EC"], todo: ["할 일", "todo", GRAY, "#F1F0EC"],
 };
 const src = (k, mode) => { const s = SRC[k]; const hv = mode === "hover"; return `<span style="height:22px;box-sizing:border-box;padding:0 7px;border-radius:5px;background:${hv ? "#E6E4DF" : s[3]};color:${s[2]};font-size:12px;font-weight:500;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;${mode === "focus" ? `outline:2px solid ${A};outline-offset:1px;` : ""}">${ic(s[1], 12, s[2], 2)}${s[0]}${s[4] ? ic("lock", 11, s[2], 2) : ""}</span>`; };
-const tip = (t) => `<div style="max-width:280px;box-sizing:border-box;background:⟦값:회색-8⟧;color:#FFFFFF;border-radius:6px;padding:8px 10px;font-size:12px;line-height:1.55;position:relative;z-index:100">${t}</div>`;
+const tip = (t) => `<div style="max-width:280px;box-sizing:border-box;background:⟦값:회색-8⟧;color:#FFFFFF;border-radius:6px;padding:8px 10px;font-size:12px;line-height:1.55;position:relative;z-index:⟦값:층-팝오버⟧">${t}</div>`;
 const c05 = card("05", "일정 출처 칩", "수업·일정 보조창 제목 아래 · 목록 \"출처\" 열 · 일정 카드(CalParts O02~O06) 아래.",
   "이 일정이 어디서 왔는지 한눈에 — 그리고 어디서 고쳐야 하는지. 22px 칩, 아이콘 + 글자, 회색이 기본이고 계획과 다른 것(이 주만·보강)만 색. 캘린더 블록 안에는 넣지 않음(꼬리표로 충분).",
   well([
