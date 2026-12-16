@@ -66,7 +66,7 @@ function search(P) {
 }
 function skins() {
   const P = optPal(), V = JSON.parse(fs.readFileSync(path.join(__dirname, "values.json"), "utf8"));
-  const A = V.강조, base = { id: "하다", 강조: A.강조, 연한바탕: A.연한바탕, 누름: A.누름, 그위글자: A.위글자 };   /* 기본 = values.json 강조 묶음(틀 머리 :root에 들어가는 값) */
+  const A = require("./accent-lib.cjs").accent(V), base = { id: "하다", 강조: A.강조, 연한바탕: A.연한바탕, 누름: A.누름, 그위글자: A.위글자 };   /* 기본 = values.json 강조 묶음(틀 머리 :root에 들어가는 값) */
   base.check = check(base, P);
   const SKIN = require("./skin-lib.js");
   const 후보 = P.map((p) => { const m = SKIN.make(p.ink, p.bg); return Object.assign({ id: p.name, from: "옵션 " + p.name + " 글자 " + p.ink + " · 바탕 " + p.bg, 강조: m.강조, 연한바탕: m.연한바탕, 누름: m.누름, 그위글자: m.위글자 }, { 대비: m.대비, 메모: m.메모 }); });

@@ -18,7 +18,7 @@ const serve = (dir, port) => cp.spawn(process.execPath, [path.join(ROOT, "tools/
     // ② 값 바꿈 — 임시 폴더에서 values.json 강조를 후보 스킨으로 바꾸고 rebuild
     const SK = JSON.parse(fs.readFileSync(path.join(ROOT, "tools/parts/values/skins.json"), "utf8")), alt = SK.후보.find((x) => x.id === "초록") || SK.후보[0];
     const VP = path.join(wc, "tools/parts/values/values.json"), V = JSON.parse(fs.readFileSync(VP, "utf8"));
-    Object.assign(V.강조, { 강조: alt.강조, 연한바탕: alt.연한바탕, 누름: alt.누름, 위글자: alt.그위글자 }); fs.writeFileSync(VP, JSON.stringify(V, null, 1) + "\n");
+    Object.assign(V.색, { [V.뜻["강조"]]: alt.강조, [V.뜻["강조-연한바탕"]]: alt.연한바탕, [V.뜻["강조-누름"]]: alt.누름, [V.뜻["강조-위글자"]]: alt.그위글자 });   /* 묶음은 뜻 → 색에서 읽으므로 ① 색 값을 바꿈 */ fs.writeFileSync(VP, JSON.stringify(V, null, 1) + "\n");
     const rb = cp.spawnSync(process.execPath, ["tools/rebuild.cjs"], { cwd: wc, encoding: "utf8", maxBuffer: 1 << 26 });
     out.값바꿈 = { 스킨: alt.id, 강조: alt.강조, rebuild: rb.status === 0 ? "통과" : "실패", 바뀐_결과파일: sh("git status --porcelain -- docs/app project", { cwd: wc }).split("\n").filter(Boolean).length };
     procs.push(serve(path.join(wb, "docs"), 5181), serve(path.join(ROOT, "docs"), 5182), serve(path.join(wc, "docs"), 5183));

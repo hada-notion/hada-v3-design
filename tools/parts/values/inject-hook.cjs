@@ -11,7 +11,7 @@ for (const k of ["색", "글꼴", "글자", "굵기", "간격", "모서리", "�
 const LINE_HEIGHT = false;
 for (const [n, v] of Object.entries(V.글자꼴 || {})) if (n[0] !== "_" && v && v.크기) MAP[n] = "font-size:" + v.크기 + "px;font-weight:" + v.굵기 + (LINE_HEIGHT && v.줄높이 ? ";line-height:" + v.줄높이 : "");
 /* 강조 묶음 이름표(values.json 강조.변수로): 이름 값이 묶음 열쇠의 값과 같으면 var(--변수, 기본값)로 내보냄 → 학원 스킨이 실행 때 덮음. ⟦값:이름|글자⟧ = 변수 말고 hex 그대로(JS 글자 계산 · canvas 자리) */
-const ACC = {}, VARN = { "강조": "강조", "연한바탕": "강조-연한바탕", "누름": "강조-누름", "위글자": "강조-위글자" }, AC = V.강조 || {};
+const ACC = {}, VARN = { "강조": "강조", "연한바탕": "강조-연한바탕", "누름": "강조-누름", "위글자": "강조-위글자" }, AC = Object.assign({}, V.강조 || {}, require("./accent-lib.cjs").accent(V));   /* 묶음 hex = 뜻 → 색(accent-lib) 한 곳에서 */
 for (const [n, k] of Object.entries(AC.변수로 || {})) if (n !== "_설명" && VARN[k] && MAP[n] && AC[k] && MAP[n].toUpperCase() === String(AC[k]).toUpperCase()) ACC[n] = "var(--" + VARN[k] + ", " + MAP[n] + ")";
 /* ②층 뜻 값(값 3층, 대표 261213): values.json 뜻 = 이름 → ① 이름. ②는 hex를 안 갖고 ①(색 …)을 거쳐 값을 얻음. 강조 계열 넷(강조 · 강조-연한바탕 · 강조-누름 · 강조-위글자)은 var(--이름, ①값)로 나감 · ⟦값:이름|글자⟧는 hex */
 for (const [n, ref] of Object.entries(V.뜻 || {})) { if (n[0] === "_" || !(ref in MAP)) continue; MAP[n] = MAP[ref]; if (n === "강조" || n.startsWith("강조-")) ACC[n] = "var(--" + n + ", " + MAP[n] + ")"; }

@@ -8,7 +8,7 @@ const L = require("./p03-lib.cjs");
 const { C, esc, card, stage, cap, specCard, usesCard, page, tbl, INK, SUB, MID, LINE, OFFW } = L;
 const MENU_FILE = process.env.P21_MENU ? path.resolve(process.env.P21_MENU) : path.join(__dirname, "p21-menu.json");
 const J = JSON.parse(fs.readFileSync(MENU_FILE, "utf8")), MENU = J.menu, RAIL = J.rail, MANUAL = J.manual || [];
-const ACCENT = require("./values/values.json").강조.강조;
+const ACCENT = require("./values/accent-lib.cjs").accent(require("./values/values.json")).강조;
 
 // ── 틀 구역 읽기(파일은 읽기만) ──
 const UP = L.frame("위");
