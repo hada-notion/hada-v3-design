@@ -71,11 +71,5 @@
   "간격-16": 2,
   "간격-2": 1,
   "간격-6": 1
- },
- "tools/parts/tpl/offline-band.html": {
-  "간격-20": 1
- },
- "tools/parts/tpl/print-dialog.html": {
-  "간격-20": 3
  }
 }
