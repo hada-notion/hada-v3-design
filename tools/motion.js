@@ -13,14 +13,14 @@
   let FE = null; try { FE = W.frameElement; } catch (e) {}   // 화면 iframe(입구는 없음)
   const css = D.createElement('style'); css.id = 'hada-motion-css';
   css.textContent = `
-button,a,input,select,textarea,label,summary,[role=tab],[role=menuitem],[role=menuitemcheckbox],[role=option],[role=row],[role=gridcell],[role=switch],[data-press]{transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .18s ease,opacity .15s ease}
-button svg,[role=tab] svg,[data-press]>svg{transition:color .15s ease,stroke .15s ease,fill .15s ease,transform .2s ${E_OUT}}
-input[type=checkbox],input[type=radio]{transition:background-color .15s,border-color .15s,box-shadow .15s}
+button,a,input,select,textarea,label,summary,[role=tab],[role=menuitem],[role=menuitemcheckbox],[role=option],[role=row],[role=gridcell],[role=switch],[data-press]{transition:background-color ⟦값:시간-빠름⟧ ease,border-color ⟦값:시간-빠름⟧ ease,color ⟦값:시간-빠름⟧ ease,box-shadow .18s ease,opacity ⟦값:시간-빠름⟧ ease}
+button svg,[role=tab] svg,[data-press]>svg{transition:color ⟦값:시간-빠름⟧ ease,stroke ⟦값:시간-빠름⟧ ease,fill ⟦값:시간-빠름⟧ ease,transform ⟦값:시간-보통⟧ ${E_OUT}}
+input[type=checkbox],input[type=radio]{transition:background-color ⟦값:시간-빠름⟧,border-color ⟦값:시간-빠름⟧,box-shadow ⟦값:시간-빠름⟧}
 :focus-visible{outline-color:⟦값:파랑-7⟧}
-.g-aca,.g-btn,.g-pri,.g-card{transition:background-color .15s,border-color .15s,box-shadow .2s,transform .2s ${E_OUT}}
+.g-aca,.g-btn,.g-pri,.g-card{transition:background-color ⟦값:시간-빠름⟧,border-color ⟦값:시간-빠름⟧,box-shadow ⟦값:시간-보통⟧,transform ⟦값:시간-보통⟧ ${E_OUT}}
 .g-aca:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(31,30,27,.08)}
 .g-aca:active,.g-btn:active,.g-pri:active{transform:scale(.98)}
-html[data-mo-grid] #out>div:first-child{transition:grid-template-columns .15s ${E_STD}}
+html[data-mo-grid] #out>div:first-child{transition:grid-template-columns ⟦값:시간-빠름⟧ ${E_STD}}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.1s}
 `;
   (D.head || D.documentElement).appendChild(css);
