@@ -27,7 +27,7 @@ const T = {
   fields: cut(CB, '<sc-if value="{{ah.cfFdOn}}"', '<sc-if value="{{ah.cfBodyOn}}"', 0, "확인 창 입력 칸"),      // 입력 칸 묶음(fieldMake 값)
   warn: cut(CB, '<sc-if value="{{ah.cfWarnOn}}"', '<sc-if value="{{ah.cfWlOn}}"', 0, "확인 창 경고 상자"),
   btns: cut(CB, '<div style="display:flex;justify-content:flex-end;gap:8px"><sc-for list="{{ah.cfX}}"', '<sc-if value="{{ah.cfOffOn}}"', 0, "확인 창 단추 줄") + CB.slice(CB.indexOf('<sc-if value="{{ah.cfOffOn}}"'), CB.indexOf("</sc-if>", CB.indexOf('<sc-if value="{{ah.cfOffOn}}"')) + 8),
-  tools: cut(TR, '<sc-if value="{{tsIcOn}}"', '<sc-if value="{{addSlotOn}}"', 0, "화면 헤드 검색 · 도구"),
+  tools: cut(TR, '<sc-if value="{{tsIcOn}}"', '<span class="addw"', 0, "화면 헤드 검색 · 도구"),
   tabs: cut(AH, '<sc-if value="{{ah.tabsOn}}"', '<sc-if value="{{ah.lineOn}}"', 0, "서랍 탭줄"),
   grid: TG, form: FT, notice: NT, reg: RG,
 };
