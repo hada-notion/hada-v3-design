@@ -60,6 +60,7 @@
     addTip: '운영 중 탭에서 추가합니다(개강일은 오늘)', mvText: '운영 중 탭으로 추가합니다', cardNote: '클래스 색 표지',
     rows: () => this.clData(),
     infoCard: 'L',   // 목록 > 카드 앞 아이콘 = 클래스 색 아이콘(확정 6장, 대표 261215)
+    cardOn: ['시간표', '재원', '담당 강사'],   // 클래스 카드 정보 줄 = 요일 · 인원 · 담당 강사(기획 레이아웃-정리 2장 L 꼴, 대표 261216)
     cover: (r) => (r.colorN && this.optClr(r.colorN)) || [this.clsFill(r.name), this.clsColor(r.name)],   /* 표지 · 보조창 머리 아이콘 색 = 그 클래스의 색(색 설정 등록 색, 대표 261212) */
     hooks: {
       addRow: () => this.clAdd(), newRow: () => ({}),
