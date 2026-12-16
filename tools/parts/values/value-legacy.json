@@ -76,7 +76,7 @@
   "날 border": 99,
   "날 font-size": 1,
   "날 font-weight": 13,
-  "날 hex": 489,
+  "날 hex": 483,
   "날 px 여백": 69
  },
  "tools/menus/parts/core/03-js.txt": {
@@ -811,5 +811,8 @@
  },
  "tools/std/plain-block.js": {
   "날 hex": 1
+ },
+ "tools/value-link-check.cjs": {
+  "날 hex": 6
  }
 }
