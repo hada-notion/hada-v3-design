@@ -9,7 +9,7 @@ const key = (y, m, d) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).pad
 const DAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
 // 팝오버 껍데기 — z-index 100, 폭 252, 모서리 10, 그림자 + 1px 테두리
-const shell = (inner, w = 252, extra = "") => `<div role="dialog" aria-label="날짜 고르기" style="position:relative;z-index:100;width:${w}px;box-sizing:border-box;background:#FFFFFF;border-radius:10px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px ${LBD};padding:10px;${extra}">${inner}</div>`;
+const shell = (inner, w = 252, extra = "") => `<div role="dialog" aria-label="날짜 고르기" style="position:relative;z-index:⟦값:층-팝오버⟧;width:${w}px;box-sizing:border-box;background:#FFFFFF;border-radius:10px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px ${LBD};padding:10px;${extra}">${inner}</div>`;
 const navBtn = (d, dim) => `<span style="width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:${dim ? PH : G}">${ic(d, 16)}</span>`;
 const head = (label, open) => `<div style="display:flex;align-items:center;gap:4px;margin-bottom:6px"><span style="flex:1;display:flex;align-items:center;gap:4px;font-size:14px;font-weight:700;padding:4px 6px;border-radius:6px;${open ? `background:${SEL};color:${A}` : ""}">${label}<span style="font-size:10px;color:${open ? A : G}">${open ? "▴" : "▾"}</span></span>${navBtn("left")}${navBtn("right")}</div>`;
 const foot = (left = "오늘", right = "초기화") => `<div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;padding-top:6px;border-top:1px solid ${LN}">${textBtn(left)}${right ? textBtn(right, G) : ""}</div>`;

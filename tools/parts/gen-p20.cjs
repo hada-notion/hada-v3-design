@@ -4,7 +4,7 @@ const { KS } = require("./kbd.cjs");
 const { A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ERRB, OK, OKB, WARN, WARNB, INFO, INFOB, ic, card, ul, well, st, note, errLine, toast, smallBtn, textBtn, chip, page } = L;
 
 const plusBtn = (on) => `<span style="height:36px;box-sizing:border-box;padding:0 14px;border-radius:8px;background:${A};${on ? `box-shadow:0 0 0 3px ${RING};` : ""}color:#FFFFFF;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;white-space:nowrap">+ 학생 추가</span>`;
-const pop = (inner, w = 300) => `<div role="menu" style="width:${w}px;box-sizing:border-box;background:#FFFFFF;border-radius:10px;box-shadow:0 8px 28px rgba(31,30,27,.16),0 0 0 1px ${LBD};padding:6px;display:flex;flex-direction:column;gap:2px;position:relative;z-index:100">${inner}</div>`;
+const pop = (inner, w = 300) => `<div role="menu" style="width:${w}px;box-sizing:border-box;background:#FFFFFF;border-radius:10px;box-shadow:0 8px 28px rgba(31,30,27,.16),0 0 0 1px ${LBD};padding:6px;display:flex;flex-direction:column;gap:2px;position:relative;z-index:⟦값:층-팝오버⟧">${inner}</div>`;
 // 엑셀 초록(대표 261208): 여러 명 추가 아이콘은 늘 초록 칸 + 표 모양 파일
 L.P.xls = "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8v6H8zM12 12v6M8 15h8";
 const XG = "#1D6F42", XB = "#E3F1E8", XBH = "#D2E9DB";
