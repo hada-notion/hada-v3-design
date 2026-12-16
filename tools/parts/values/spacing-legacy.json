@@ -107,38 +107,6 @@
   "간격-10": 4,
   "간격-6": 1
  },
- "tools/parts/tpl/tool-eye.html": {
-  "간격-10": 3,
-  "간격-14": 1,
-  "간격-2": 3,
-  "간격-6": 3,
-  "간격-9": 2
- },
- "tools/parts/tpl/tool-filter.html": {
-  "간격-10": 6,
-  "간격-14": 1,
-  "간격-2": 4,
-  "간격-6": 9
- },
- "tools/parts/tpl/tool-group.html": {
-  "간격-10": 3,
-  "간격-14": 1,
-  "간격-2": 1,
-  "간격-6": 3
- },
- "tools/parts/tpl/tool-sbrow.html": {
-  "간격-10": 2,
-  "간격-14": 1,
-  "간격-2": 1,
-  "간격-6": 2,
-  "여백-화면": 1
- },
- "tools/parts/tpl/tool-sort.html": {
-  "간격-10": 3,
-  "간격-14": 1,
-  "간격-2": 2,
-  "간격-6": 6
- },
  "tools/parts/tpl/val-badges.html": {
   "간격-5": 1,
   "간격-7": 1
