@@ -1,5 +1,5 @@
 {
- "_설명": "값 연결 시험 기준선(value-link-check.cjs --write) — (a) 강조 계열 색을 바꿔도 옛 hex가 남는 곳(파일별 개수 = 이름표 밖 날 hex · 별개 칸) · (b) 간격-붙임 4→6 · 간격-기본 8→10을 해도 안 바뀌는 날 px(margin · padding · gap의 4px · 8px, 숫자 이름 칸 포함). 늘면 ✗, 줄면 통과(→ --write로 줄여 고정).",
+ "_설명": "값 연결 시험 기준선(value-link-check.cjs --write) — (a) 강조 계열 색을 바꿔도 옛 hex가 남는 곳(파일별 개수 = 이름표 밖 날 hex · 별개 칸) · (b) 간격-붙임 4→6 · 간격-기본 8→10을 해도 안 바뀌는 날 px(margin · padding · gap의 4px · 8px, 숫자 이름 칸 포함) · (c) 층 5 · 시간 3 값을 다 바꿔도 옛 숫자(z-index 1 · 4 · 100 · 150 · 1200 · transition .15s · .2s · .3s)로 남는 곳. 늘면 ✗, 줄면 통과(→ --write로 줄여 고정).",
  "a": {
   "project/Full.dc.html": 6,
   "tools/gen-table.cjs": 4,
@@ -26,7 +26,6 @@
   "tools/app/mobile-core-css.cjs": 1,
   "tools/build-app.cjs": 4,
   "tools/gen-table.cjs": 3,
-  "tools/menus/parts/core/02-markup.txt": 6,
   "tools/menus/parts/core/04-js.txt": 1,
   "tools/menus/settings/set-head.html": 2,
   "tools/mobile.css": 36,
@@ -75,16 +74,6 @@
   "tools/parts/md-blocks.js": 8,
   "tools/parts/parts-lib.cjs": 11,
   "tools/parts/parts-lib2.cjs": 2,
-  "tools/parts/read-tpl.html": 3,
-  "tools/parts/tpl/aside-head.html": 6,
-  "tools/parts/tpl/form-reg-card.html": 3,
-  "tools/parts/tpl/offline-band.html": 2,
-  "tools/parts/tpl/print-dialog.html": 9,
-  "tools/parts/tpl/tool-eye.html": 1,
-  "tools/parts/tpl/tool-filter.html": 12,
-  "tools/parts/tpl/tool-group.html": 1,
-  "tools/parts/tpl/tool-sbrow.html": 1,
-  "tools/parts/tpl/tool-sort.html": 3,
   "tools/parts/values/values-tpl.html": 10,
   "tools/parts/view-pop-lib.js": 2,
   "tools/parts/viewer-tpl.html": 16,
@@ -92,5 +81,9 @@
   "tools/rec-store.js": 4,
   "tools/server-check.html": 4,
   "tools/std/build-blocks.cjs": 8
+ },
+ "c": {
+  "tools/menus/parts/core/02-markup.txt": 80,
+  "tools/value-name-tag.cjs": 1
  }
 }
