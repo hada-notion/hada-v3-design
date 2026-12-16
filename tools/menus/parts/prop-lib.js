@@ -184,7 +184,7 @@
     el.addEventListener('input', fit); el.addEventListener('mouseup', grown); el.addEventListener('touchend', grown); fit();
     return () => { el.removeEventListener('input', fit); el.removeEventListener('mouseup', grown); el.removeEventListener('touchend', grown); el._plBound = false; }; }
   /* 입력칸 겉모양(세로로만 끄는 손잡이 · 최소 3줄 · 모서리-작은 · 테두리 강조) — 보조창 · 폼이 같이 씀 */
-  propLongCss() { return 'display:block;width:100%;box-sizing:border-box;min-height:88px;padding:⟦값:간격-10⟧px ⟦값:간격-12⟧px;border:0;border-radius:⟦값:모서리-작은⟧px;box-shadow:inset 0 0 0 2px ⟦값:강조⟧;background:⟦값:회색-1⟧;color:⟦값:회색-9⟧;font:inherit;line-height:22px;outline:0;resize:vertical;overflow:auto;'; }
+  propLongCss() { return 'display:block;width:100%;box-sizing:border-box;min-height:88px;padding:⟦값:간격-칸여백⟧px ⟦값:간격-칸여백⟧px;border:0;border-radius:⟦값:모서리-작은⟧px;box-shadow:inset 0 0 0 2px ⟦값:강조⟧;background:⟦값:회색-1⟧;color:⟦값:회색-9⟧;font:inherit;line-height:22px;outline:0;resize:vertical;overflow:auto;'; }
   /* 마크업 조각(tools/parts/tpl/long-text.html) 값 — 보기 · 편집 둘 다. o = { expanded, editing, v, label, ph, moreGo, inKey, inBlur, emptyT } */
   propLongVals(v, o) { o = o || {}; const V = this.propLongView(v, o.expanded);
     return { view: !o.editing, edit: !!o.editing, empty: V.empty, emptyT: o.emptyT || '비어 있음', hasT: !V.empty, t: V.t, moreOn: V.moreOn, moreT: V.moreT, exp: !!o.expanded, moreGo: o.moreGo || (() => {}), v: String(v == null ? '' : v), label: o.label || '', ph: o.ph || '', inKey: o.inKey || (() => {}), inBlur: o.inBlur || (() => {}), css: this.propLongCss() }; }
