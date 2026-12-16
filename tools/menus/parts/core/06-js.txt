@@ -305,7 +305,7 @@
       this.openConfirm({ title: one + '와(과) ' + this.trashPlan().ask, lines: L.map((t) => ({ t: t + ' — ' + this.trashPlan().cf })), okT: this.trashPlan().okT, okClose: true, ok: again }, this.trashPlan().cf); return true; }
     if (AK === '되돌릴 수 없음' || AK === '학부모 발송') { this.openConfirm({ title: one + ' — ' + (AK === '학부모 발송' ? '학부모에게 보냅니다' : '되돌릴 수 없습니다'), okT: '확인', okTone: AK === '되돌릴 수 없음' ? 'danger' : undefined, okClose: true, ok: again }, AK); return true; }
     return false; }
-  fabPad() { const W = (this.state && this.state.vw) || (typeof window !== 'undefined' && window.innerWidth) || 1440; return W > 767 ? 88 : 0; }   /* 채팅 동그라미(4-06) 자리: 넓은 폭이면 표 · 카드 아래 여백과 알림 띠를 그 위로(동그라미 52 + 아래 24 + 틈 12) */
+  fabPad() { const W = (this.state && this.state.vw) || (typeof window !== 'undefined' && window.innerWidth) || 1440; return W > ⟦값:폭-폰-끝⟧ ? 88 : 0; }   /* 채팅 동그라미(4-06) 자리: 넓은 폭이면 표 · 카드 아래 여백과 알림 띠를 그 위로(동그라미 52 + 아래 24 + 틈 12) */
   /* 자리 상태 말 표(2-01, 대표 261214) — 빈 · 불러오는 중 · 못 읽음 · 볼 수 없음 문구 한 곳. k = 열쇠, o = { noun, tab, x, why } */
   slotSay(k, o) { o = o || {}; const N = o.noun || '줄', J = (a, b) => this.josa(N, a, b);
     return ({ loading: '불러오는 중…', loadingSub: '목록을 읽고 있습니다.', filterLine: '검색·필터에 맞는 줄이 없습니다', filtered: '조건에 맞는 ' + N + J('이', '가') + ' 없습니다', feedFiltered: '검색 · 필터에 맞는 ' + N + J('이', '가') + ' 없습니다',
