@@ -3,10 +3,10 @@
  "project/Full.dc.html": {
   "날 border": 15,
   "날 border-radius": 10,
-  "날 box-shadow": 13,
+  "날 box-shadow": 14,
   "날 font-size": 1,
-  "날 font-weight": 10,
-  "날 hex": 201,
+  "날 font-weight": 11,
+  "날 hex": 202,
   "날 line-height": 21,
   "날 px 여백": 8,
   "날 transition": 10,
@@ -87,7 +87,7 @@
   "날 box-shadow": 15,
   "날 font-size": 3,
   "날 font-weight": 3,
-  "날 hex": 120,
+  "날 hex": 119,
   "날 line-height": 3,
   "날 px 여백": 5,
   "날 transition": 13,
@@ -95,14 +95,14 @@
  },
  "tools/menus/parts/core/02-markup.txt": {
   "날 border": 99,
-  "날 box-shadow": 48,
+  "날 box-shadow": 46,
   "날 font-size": 1,
-  "날 font-weight": 13,
-  "날 hex": 483,
+  "날 font-weight": 12,
+  "날 hex": 475,
   "날 line-height": 154,
   "날 px 여백": 35,
   "날 transition": 4,
-  "날 z-index": 42
+  "날 z-index": 41
  },
  "tools/menus/parts/core/03-js.txt": {
   "날 hex": 5
@@ -149,11 +149,11 @@
   "날 hex": 2
  },
  "tools/menus/parts/title-row.html": {
-  "날 border": 2,
-  "날 box-shadow": 8,
+  "날 border": 3,
+  "날 box-shadow": 9,
   "날 font-weight": 1,
-  "날 hex": 14,
-  "날 line-height": 4,
+  "날 hex": 15,
+  "날 line-height": 5,
   "날 px 여백": 2,
   "날 z-index": 2
  },
@@ -801,9 +801,9 @@
   "날 z-index": 1
  },
  "tools/parts/tpl/cal-bar.html": {
-  "날 line-height": 4,
+  "날 line-height": 2,
   "날 px 여백": 1,
-  "날 z-index": 8
+  "날 z-index": 7
  },
  "tools/parts/tpl/cal-list.html": {
   "날 px 여백": 1

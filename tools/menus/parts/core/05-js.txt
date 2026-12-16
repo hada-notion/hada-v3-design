@@ -310,7 +310,7 @@
   tabsFit() {
     if (typeof document === 'undefined') return; const tl = document.querySelector('[data-tabl]'); if (!tl) return;
     const W = this._tabW || (this._tabW = {}); tl.querySelectorAll('[role=tab][data-tk]').forEach((b) => { if (b.offsetWidth) W[b.getAttribute('data-tk')] = b.offsetWidth + 2; });
-    const more = document.querySelector('[data-tmore]'), total = tl.clientWidth + (more ? more.parentNode.offsetWidth + 8 : 0), TL = this.TL(), cur = this.state.stab || 0, ws = TL.map((_, j) => W[j] || 100);
+    const more = document.querySelector('[data-tmore]'), total = (() => { const row = tl.parentNode, cs = getComputedStyle(row), gap = parseFloat(cs.columnGap) || 0, ml = parseFloat(getComputedStyle(tl).marginLeft) || 0; let used = 0; Array.prototype.forEach.call(row.children, (k) => { if (k === tl || k.hasAttribute('data-tsp') || k.querySelector('[data-tmore]')) return; used += k.offsetWidth; }); return row.clientWidth - used - gap * (row.children.length - 1) - ml; })(), TL = this.TL(), cur = this.state.stab || 0, ws = TL.map((_, j) => W[j] || 100);
     let hide = [];
     if (ws.reduce((a, b) => a + b, 0) > total) { const avail = total - 96; let sum = ws[cur]; const keep = [cur]; for (let j = 0; j < TL.length; j++) { if (j === cur) continue; if (sum + ws[j] <= avail) { sum += ws[j]; keep.push(j); } else break; } hide = TL.map((_, j) => j).filter((j) => !keep.includes(j)); }
     if (JSON.stringify(hide) !== JSON.stringify(this.state.tHide || [])) this.setState({ tHide: hide, tmOpen: hide.length ? this.state.tmOpen : false });

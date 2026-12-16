@@ -418,6 +418,7 @@
     if (c.k === 'name') this.setState({ cs: { rk: v, a: c.a } });
     this.ceGhost(); return true;
   }
+  tabClick(j) { if (j === (this.state.stab || 0)) { if (this.state.uvP === 'menu') this.setState({ uvP: null }); else this.uvOpenP('menu'); return; } this.tabGo(j); }   /* 지금 보기 탭을 다시 누르면 보기 메뉴(추가 · 이름 · 복제 · 공유 · 삭제) — 다른 탭을 누르면 이동 */
   tabGo(j) { if (j !== (this.state.stab || 0)) this.cbFlash(); clearTimeout(this._mvT); this.HK().endNew(); this.setState({ uvPlus: true, mv: null, stab: j, row: 0, none: true, aside: false, sel: {}, anc: null, pop: null, hm: null, mm: null, fm: null }); }
   // ── 사용자 보기(대표 261211): 개인 보기가 기본 · 관에 공유 · 명세 탭은 잠금. 저장 hada-v3-views = { v:2, L:[{id, src(메뉴 rs-ss), br(관 이름), owner, shared, name, base(바탕 명세 탭 번호), at}], hide:{사용자:[공유 보기 id]} } · 보기 설정은 cfgT['메뉴-u:id'] ──
   uvAll() { let raw = ''; try { raw = localStorage.getItem('hada-v3-views') || ''; } catch (e) { raw = ''; } if (raw === this._uvRaw && this._uvO) return this._uvO; let o = null; try { o = raw ? JSON.parse(raw) : null; } catch (e) { o = null; } if (o && this.oldFix) o = this.oldFix(o);   /* 저장한 보기의 필터 값도 옛 값 → 새 값 */ if (!o || o.v !== 2 || !Array.isArray(o.L)) o = { v: 2, L: [], hide: {} }; if (!o.hide) o.hide = {}; this._uvRaw = raw; this._uvO = o; return o; }
@@ -445,13 +446,13 @@
     setTimeout(() => { if (this._uvAway) window.addEventListener('pointerdown', this._uvAway, true); if (typeof document !== 'undefined') { const i = document.querySelector('[data-uvin]'); if (i && i.focus) { i.focus(); if (i.select) i.select(); } } }, 0); }
   uvSubmit() { const S = this.state; if (S.uvP === 'rename') this.uvRename(S.uvN); else this.uvSaveNow(S.uvN); }
   uvVals(v, S, cur) { const U = this.uvCur(), P = S.uvP || null, me = this.meName(), I = { ren: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z', cp: 'M8 8h12v12H8zM4 16V4h12', sh: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75', del: 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6', hd: 'M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M1 1l22 22' };
-    v.uvIs = !!U; v.uvPlusOn = !!S.uvPlus || !!P;   /* 보기 추가 +는 보기(탭)를 누르면 나옴(대표 261211) */ v.uvOpen = !!P; v.uvIsForm = P === 'new' || P === 'rename'; v.uvIsMenu = P === 'menu'; v.uvName = S.uvN || '';
+    v.uvIs = false; v.uvPlusOn = false;   /* 따로 떠 있던 [+] · […] 단추는 없앰 — 보기 추가 · 삭제는 지금 보기 탭을 누르면 나오는 메뉴에서(대표 261216) */   /* 보기 추가 +는 보기(탭)를 누르면 나옴(대표 261211) */ v.uvOpen = !!P; v.uvIsForm = P === 'new' || P === 'rename'; v.uvIsMenu = P === 'menu'; v.uvName = S.uvN || '';
     v.uvFormT = P === 'rename' ? '이름 바꾸기' : '보기로 저장'; v.uvFormB = P === 'rename' ? '바꾸기' : '추가'; v.uvFormS = P === 'rename' ? '' : '지금 필터 · 정렬 · 열 · 모양을 새 보기로 저장합니다. 명세 탭은 그대로 남습니다.';
     v.uvPlusTog = () => (P === 'new' ? this.setState({ uvP: null }) : this.uvOpenP('new')); v.uvMoreTog = () => (P === 'menu' ? this.setState({ uvP: null }) : this.uvOpenP('menu'));
     v.uvType = (e) => this.setState({ uvN: e && e.target ? e.target.value : '' }); v.uvGo = () => this.uvSubmit(); v.uvCancel = () => this.setState({ uvP: null });
     v.uvKey = (e) => { if (!e) return; if (e.key === 'Enter' && !(e.nativeEvent && e.nativeEvent.isComposing) && !e.isComposing) { if (e.preventDefault) e.preventDefault(); this.uvSubmit(); } else if (e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); this.setState({ uvP: null }); } };
     v.uvOwnerT = U ? (U.owner === me ? (U.shared ? '내 보기 · 관에 공유 중' : '내 보기 · 나만 보임') : '공유 받은 보기 · 만든 사람 ' + U.owner) : '';
-    v.uvItems = !U ? [] : U.owner === me ? [{ label: '이름 바꾸기', ip: I.ren, pick: () => this.uvOpenP('rename') }, { label: '복제', ip: I.cp, pick: () => this.uvCopy() }, { label: U.shared ? '공유 끄기' : '관에 공유', ip: I.sh, pick: () => this.uvShare(!U.shared) }, { label: '삭제', ip: I.del, pick: () => this.uvDel() }] : [{ label: '내 보기로 복사', ip: I.cp, pick: () => this.uvCopy() }, { label: '숨기기', ip: I.hd, pick: () => this.uvHide() }];
+    v.uvItems = [{ label: '보기 추가', ip: 'M12 5v14M5 12h14', pick: () => this.uvOpenP('new') }].concat(!U ? [] : U.owner === me ? [{ label: '이름 바꾸기', ip: I.ren, pick: () => this.uvOpenP('rename') }, { label: '복제', ip: I.cp, pick: () => this.uvCopy() }, { label: U.shared ? '공유 끄기' : '관에 공유', ip: I.sh, pick: () => this.uvShare(!U.shared) }, { label: '삭제', ip: I.del, pick: () => this.uvDel() }] : [{ label: '내 보기로 복사', ip: I.cp, pick: () => this.uvCopy() }, { label: '숨기기', ip: I.hd, pick: () => this.uvHide() }]);
     const H = this.uvHidden(); v.uvHidOn = H.length > 0 && P === 'new'; v.uvHid = H.map((u) => ({ label: u.name, sub: u.owner, pick: () => this.uvUnhide(u.id) })); }
   tabFit() {
     if (typeof document === 'undefined') return;
