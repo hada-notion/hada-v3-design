@@ -28,8 +28,6 @@
  },
  "tools/menus/parts/core/02-markup.txt": {
   "간격-10": 1,
-  "간격-5": 1,
-  "간격-6": 2,
   "여백-화면": 3
  },
  "tools/menus/parts/field-lib.js": {
@@ -73,80 +71,5 @@
   "간격-16": 2,
   "간격-2": 1,
   "간격-6": 1
- },
- "tools/parts/read-tpl.html": {
-  "간격-10": 3,
-  "간격-14": 2,
-  "간격-2": 3,
-  "간격-3": 2,
-  "간격-5": 2,
-  "간격-6": 1,
-  "간격-7": 1,
-  "여백-화면": 2
- },
- "tools/parts/tpl/aside-head.html": {
-  "간격-6": 2
- },
- "tools/parts/tpl/aside-media.html": {
-  "간격-5": 1
- },
- "tools/parts/tpl/form-notice.html": {
-  "간격-10": 3,
-  "간격-6": 1
- },
- "tools/parts/tpl/form-reg-card.html": {
-  "간격-10": 2
- },
- "tools/parts/tpl/offline-band.html": {
-  "간격-20": 1
- },
- "tools/parts/tpl/print-dialog.html": {
-  "간격-10": 7,
-  "간격-14": 2,
-  "간격-2": 4,
-  "간격-20": 3,
-  "간격-5": 3,
-  "간격-6": 3,
-  "여백-화면": 3
- },
- "tools/parts/tpl/toast.html": {
-  "간격-10": 4,
-  "간격-6": 1
- },
- "tools/parts/tpl/tool-eye.html": {
-  "간격-10": 3,
-  "간격-14": 1,
-  "간격-2": 3,
-  "간격-6": 3,
-  "간격-9": 2
- },
- "tools/parts/tpl/tool-filter.html": {
-  "간격-10": 6,
-  "간격-14": 1,
-  "간격-2": 4,
-  "간격-6": 9
- },
- "tools/parts/tpl/tool-group.html": {
-  "간격-10": 3,
-  "간격-14": 1,
-  "간격-2": 1,
-  "간격-6": 3
- },
- "tools/parts/tpl/tool-sbrow.html": {
-  "간격-10": 2,
-  "간격-14": 1,
-  "간격-2": 1,
-  "간격-6": 2,
-  "여백-화면": 1
- },
- "tools/parts/tpl/tool-sort.html": {
-  "간격-10": 3,
-  "간격-14": 1,
-  "간격-2": 2,
-  "간격-6": 6
- },
- "tools/parts/tpl/val-badges.html": {
-  "간격-5": 1,
-  "간격-7": 1
  }
 }
