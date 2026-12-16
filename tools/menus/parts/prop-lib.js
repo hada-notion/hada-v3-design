@@ -43,6 +43,7 @@
      고른 색 = ① ⋯ 색 창으로 고른 색(hada-v3-optc) ② 설정 › 옵션 저장(hada-v3-opt)에서 처음 값(OPTD)과 다른 색. 처음 값에 붙은 색은 고른 색이 아님(추천안 A) */
   propChipOf(col, v, orig) { const G = ['#EFEEEB', '⟦값:회색-7|글자⟧'], c = ((this.COLS && this.COLS()) || []).concat((this.SPEC && this.SPEC().cols) || []).find((y) => y && y.name === col);
     if (c && c.badge) { const d = this.optChipOf ? this.optChipOf(col, v) : null; return orig || d || G; }
+    if (c && c.color) return this.optClr(v) || orig || G;   /* 색 칸(명세 color:true): 값 = 색 이름 → 값 표(OPTPAL) 색 한 길 — 클래스 · 강의실 · 시즌 같은 길(대표 261215 '색은 하나로') */
     const k = this.optCS()[this.optKey(col, v)]; if (k !== undefined) { const p = this.OPTPAL().find((x) => x[0] === k); if (p) return [p[2], p[3]]; }
     return this.propUserClr(v) || G; }
   /* 설정 › 옵션에서 사용자가 바꾼 색(처음 값과 다른 색)만 — 값 이름으로 찾음, 저장 글이 같으면 한 번만 계산 */
