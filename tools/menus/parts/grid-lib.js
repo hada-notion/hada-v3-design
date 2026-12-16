@@ -39,7 +39,7 @@
   // 칸 입력창 ↔ 보조창(대표 261208 "셀의 입력창이 열리면 보조창도 열어서 같은 정보 하이라이트"): 그 줄로 보조창을 열고(정보 탭)
   // 같은 칸 줄(data-ierow = 칸 열쇠)을 보이게 굴림. 강조는 보조창 쪽이 state.ce(k · key)를 보고 그림(data-hi)
   ceAside(r, k) { const D = this.rows(), i = D.findIndex((x) => this.rowKey(x) === this.rowKey(r)); if (i < 0) return;
-    const S = this.state, o = {}; if (S.row !== i || S.none || S.aside === false) Object.assign(o, { row: i, none: false, aside: true }); if ((S.dtab || 0) !== 0) o.dtab = 0;
+    const S = this.state, o = {}; if (this.asideBlock()) return; if (S.row !== i || S.none || S.aside === false) Object.assign(o, { row: i, none: false, aside: true }); if ((S.dtab || 0) !== 0) o.dtab = 0;
     if (Object.keys(o).length) this.setState(o);
     if (typeof document === 'undefined' || typeof setTimeout === 'undefined') return;
     let n = 0; const go = () => { const el = document.querySelector('aside[data-aside] [data-ierow="' + k + '"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); else if (n++ < 20) setTimeout(go, 30); }; setTimeout(go, 40); }
@@ -103,7 +103,7 @@
     const S = this.state;
     if (r.draft || (S.nwId && r.nid === S.nwId)) return false;
     { const cA = (this.SPEC().cols || []).find((x) => x.name === a); if (cA && cA.act) { if (!(typeof document !== 'undefined' && document.querySelector('[role=dialog][aria-modal=true]'))) cA.act(r); return false; } }   // 동작 칸(명세 act) = 한 번 누르면 칸 선택, 두 번 누름 · Enter면 그 동작(예: 연동 키 칸 = 키 입력 창, 대표 261210)
-    const peek = () => { const i = this.rows().findIndex((x) => this.sk(x) === this.sk(r)); this.setState(Object.assign({ aside: true, none: false, dtab: 0 }, i >= 0 ? { row: i } : {})); return false; };   // 수정 못 하는 칸 = 보조창 정보에서 그 항목을 보여 줌
+    const peek = () => { if (this.asideBlock()) return false; const i = this.rows().findIndex((x) => this.sk(x) === this.sk(r)); this.setState(Object.assign({ aside: true, none: false, dtab: 0 }, i >= 0 ? { row: i } : {})); return false; };   // 수정 못 하는 칸 = 보조창 정보에서 그 항목을 보여 줌
     { const X = this.edXOf(r, a, null); if (typeof X === 'string') { this.flash(X); return peek(); } if (this.editNo() && X !== true) { this.flash(this.editNo()); return peek(); } }   /* 수정 불가(권한 edit 불가 · noEdit) = 칸 입력창 없음, 이유만 — 예외 칸(명세 칸 edX(r) = true)은 고정 기록에서도 고침, 글이면 그 이유로 막음(예: 청구 메모, 261210) */
     if (this.fType(a) === 'img') { this.imgPick(r); return false; }   /* 그림 칸 = 그림 고르기 */
     const SC = this.colSet(a), k = SC ? (SC.key || this.cellKey(r, a) || 'set:' + a) : this.cellKey(r, a); if (!k) return (init == null && this.ceRoOk(a, r)) ? this.ceOpenRo(e, r, a) : peek();   /* 자동 계산 · 고정 값 옵션 칸 = 값 목록 열어 보기 + 색만 고침(선택 · 바꾸기 불가, 대표 261212) */
