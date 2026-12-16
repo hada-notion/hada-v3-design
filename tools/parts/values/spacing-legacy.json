@@ -14,12 +14,6 @@
  "tools/menus/class/class-block.js": {
   "간격-2": 1
  },
- "tools/menus/home/dash-body.html": {
-  "간격-16": 1
- },
- "tools/menus/parts/cal-lib.js": {
-  "간격-2": 2
- },
  "tools/menus/parts/core/01-markup.txt": {
   "간격-1": 2,
   "간격-12": 1,
@@ -27,49 +21,24 @@
   "간격-24": 2
  },
  "tools/menus/parts/core/02-markup.txt": {
-  "간격-10": 1,
-  "여백-화면": 3
+  "여백-화면": 2
  },
  "tools/menus/parts/field-lib.js": {
-  "간격-10": 2,
-  "간격-12": 2,
-  "간격-8": 1
- },
- "tools/menus/parts/opt-lib.js": {
-  "간격-6": 1,
-  "간격-8": 1
- },
- "tools/menus/parts/prop-lib.js": {
-  "간격-10": 1,
-  "간격-12": 1
- },
- "tools/menus/parts/title-row.html": {
   "간격-10": 1
  },
- "tools/menus/settings/set-body-a.html": {
-  "간격-16": 1,
-  "간격-24": 1,
-  "여백-화면": 2
+ "tools/menus/parts/opt-lib.js": {
+  "간격-6": 1
  },
  "tools/menus/settings/set-body-b.html": {
   "간격-1": 1,
-  "간격-10": 1,
-  "간격-16": 2,
-  "간격-24": 1,
   "간격-8": 1
  },
  "tools/menus/settings/set-head.html": {
   "간격-1": 2,
-  "간격-12": 2,
-  "간격-2": 2,
-  "간격-6": 2,
-  "간격-8": 2
+  "간격-2": 1
  },
  "tools/menus/students/stu-block.js": {
   "간격-1": 4,
-  "간격-10": 1,
-  "간격-16": 2,
-  "간격-2": 1,
-  "간격-6": 1
+  "간격-2": 1
  }
 }
