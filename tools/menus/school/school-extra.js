@@ -31,7 +31,7 @@
         .concat(on.ev ? [{ title: '학사일정', rows: (d.events.length ? d.events : [{ name: '-', on: '' }]).map((e) => ({ k: e.name, v: [this.slDay(e.on, e.end), e.kind].filter(Boolean).join(' · ') || '-' })) }] : []) },
     rowMenu: () => [],
     rowAct: () => {},
-    cols: P.cols.map((c) => Object.assign({ name: c.name, type: c.type }, this.slColX(c.name))),   /* 칸 이름 · 종류 = 명세, 값 읽기 · 누르면 · 칩 = 아래 slColX */
+    cols: P.cols.map((c) => Object.assign({ name: c.name, type: c.type, prop: c.prop }, this.slColX(c.name))),   /* 칸 이름 · 종류 = 명세, 값 읽기 · 누르면 · 칩 = 아래 slColX */
     xcols: [],
     list: { pre: '', badge: (r) => (r.inUse ? null : ['사용 중지', this.optClr('기본')[0]]) }
   }); }
