@@ -300,7 +300,7 @@
       icoPReset: () => { this.setState({ icoQ: '' }); set(''); } });
   }
   galBadges(r, G, imgOn, stC) {   /* 갤러리 배지 자리 셋의 값(확정 3-3): 상태 = 점 + 글자 · 그 밖 = 글자 — 값 모양은 infoVal 한 길. 제목 · 제목 아래 글자색은 바탕이 정함(그림 위 흰색 · 판위-보조글자 / 표지 없음 회색-2 위 기본 글자색) */
-    const one = (a) => { if (!a) return { on: false, t: '', dot: false, c: '' }; const iv = this.infoVal(r, a); const bd = this.isBadge(a); return { on: !!iv.t, t: iv.t || '', dot: bd || !!(iv.pre && iv.pre.dot), c: bd ? ((stC && stC[r.status]) || '#9A978F') : (iv.pre ? iv.pre.c : '') }; }, L = one(G.l), R = one(G.r), T = one(G.t);
+    const one = (a) => { if (!a) return { on: false, t: '', dot: false, c: '' }; const iv = this.infoVal(r, a); const bd = this.isBadge(a); return { on: !!iv.t, t: iv.t || '', dot: bd || !!(iv.pre && iv.pre.dot), c: bd ? ((stC && stC[r.status]) || '⟦값:회색-4|글자⟧') : (iv.pre ? iv.pre.c : '') }; }, L = one(G.l), R = one(G.r), T = one(G.t);
     return { bgLOn: L.on, bgLT: L.t, bgLDot: L.dot, bgLC: L.c, bgROn: R.on, bgRT: R.t, bgRDot: R.dot, bgRC: R.c, bgtOn: T.on, bgtT: T.t, gTi: imgOn ? '⟦값:회색-1⟧' : '⟦값:회색-9|글자⟧', gSi: imgOn ? '⟦값:판위-보조글자⟧' : '⟦값:회색-6⟧' };
   }
   isBadge(a) { return !!(this.COLS().find((c) => c.name === a) || {}).badge; }   /* 상태 배지 열 = 명세 열 badge(칸 이름으로 찾지 않음) */
