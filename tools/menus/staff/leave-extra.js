@@ -35,7 +35,7 @@
   plRowMenu(r) { return ['승인', '반려'].filter((t) => t !== r.status).map((t) => ({ label: t + '…', sub: '결재 창', d: 'M5 12h14M12 5l7 7-7 7', pick: () => this.openConfirm(this.lvDecl(r, t), '휴가 ' + t) })); }   /* 줄 메뉴 '○(으)로 이동'(plMove)을 덮음 — 사유 · 결재자 · 결재한 때를 건너뛰는 입구 없음 */
   plAddInit() { return { status: '신청' }; }   /* 반려 · 승인 탭의 + 추가도 신청으로 시작(결재는 결재 창에서만) */
   SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(); s.stChips = { vals: ['신청', '승인', '반려'], now: ['신청', '승인'], view: '신청', label: '상태' }; s.chartTab = '현황'; s.chartFirst = true; s.noAll = true; s.dash = this.lvDash();
-    s.tabs = [{ label: '결재', dash: { cols: '1:3',
+    s.tabs = [{ label: '결재', dash: { cols: 'R', link: { l: '직원', r: '직원' },
       left: { id: 'lv-ask', src: 'screen:leavestd', t: '결재 기다림', unit: '건', kinds: ['list'], sort: '시작일', where: { '상태': '신청' }, none: '결재 기다리는 신청이 없습니다', line: { t: '{직원}', s: '{종류} · {시작일}' } },
       right: { id: 'lv-cal', src: 'screen:leavestd', t: '휴가 달', unit: '건', kinds: ['cal'], none: '휴가가 없습니다', line: { t: '{직원}', s: '{종류}' },
         cal: { date: '시작일', end: '끝일', dot: { by: '상태', map: { '승인': '파랑', '신청': '회색' }, none: '회색' }, leg: [{ t: '승인', c: '파랑' }, { t: '신청 중', c: '회색' }] } } } }].concat(s.tabs || []);   /* 결재 탭 = 단 1:3(대표 261214 탭 설계 14 1-2): 왼쪽 결재 기다리는 신청 목록 · 오른쪽 휴가 달 캘린더(승인 파랑 · 신청 중 옅게), 서로 안 거름 */

@@ -8,7 +8,7 @@
   lineRow(z, o) {   /* 보조창 · 좁은 꼴 공용 줄 렌더(대표 평가셋 261214 · 좁은 꼴 나눔): 줄 데이터 z({ t, s, b, bBg, bInk, dot, who, at, meta, st, stInk })와 o({ pick, date })를 받아 마크업 값을 돌려줌 — 명세 em 줄 · narrow-lib rowsToLines 결과가 같은 렌더를 씀. 박스 없이 줄 + 구분선(둘째 꼴만) */
     const AVP = this.avPal ? this.avPal() : [['⟦값:회색-2|글자⟧', '⟦값:회색-8|글자⟧']], avH = (n) => { let h = 0; String(n || '').split('').forEach((c) => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return AVP[h % AVP.length]; };   /* 사람 아바타 색 = 이름으로(기록 목록 recMake와 같은 방식) */
     const v2 = !!o.two || !!(z.who || z.at || z.meta), wn = String(z.who || '').trim(), AV = avH(wn);   /* 목록 줄 둘째 꼴(대표 평가셋 261214): line { who(직원 이름) · at(날짜 시간) · meta } 중 하나라도 있으면 → 첫 줄 제목 굵게 · 둘째 줄 아바타 + 이름 → 날짜/시간 · 메타 · 오른쪽 상태(st = 예외만 점 + 글자, 색 = stInk) · › · 칩 없음. 없으면 옛 꼴 그대로 */
-      return Object.assign({ t: z.t, s: z.s || '', b: z.b || '', bOn: !v2 && !!z.b, bBg: z.bBg || '⟦값:회색-2|글자⟧', bInk: z.bInk || '⟦값:회색-8|글자⟧', dot: z.dot || '⟦값:강조-중간|글자⟧', pick: o.pick,
+      return Object.assign({ t: z.t, s: z.s || '', b: z.b || '', sel: z.sel ? '1' : '0', bOn: !v2 && !!z.b, bBg: z.bBg || '⟦값:회색-2|글자⟧', bInk: z.bInk || '⟦값:회색-8|글자⟧', dot: z.dot || '⟦값:강조-중간|글자⟧', pick: o.pick,
         v2, v1: !v2, rh: v2 ? '56px' : '44px', whoOn: !!wn, who: wn, avIni: wn.slice(-1), avBg: AV[0], avInk: AV[1], atOn: !!z.at, at: z.at || '', metaOn: !!z.meta, meta: z.meta || '', stOn: v2 && !!z.st, st: z.st || '', stInk: z.stInk || z.dot || '⟦값:회색-8|글자⟧', bb: v2 ? '1px solid ⟦값:회색-2⟧' : '0' }, this.lineSq(z, !!o.date), v2 ? { sqOn: false, dotD: 'none' } : {}); }
 
   narrowPick(cols, spec) {

@@ -226,7 +226,7 @@
     (this.calSrc_상담() || []).forEach((e) => { const nm = ((e.scope || {}).학생 || [])[0] || ''; if (!names[this.stuN(nm)]) return; const h = Math.floor(e.s), d = e.d0; out.push({ 학생: nm, 구분: e.sb === '오리엔테이션' ? '오리엔테이션' : '정착 상담', 일시: d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(h) + ':' + p(Math.round((e.s - h) * 60)), k0: e.key }); });
     return out; }
   stuNewDash() { const C = { '첫 수업': '초록', '오리엔테이션': '보라', '정착 상담': '노랑' };
-    return { label: '신규학생', dash: { cols: '1:3',
+    return { label: '신규학생', dash: { cols: 'R', link: { l: '이름', r: '학생' },
       left: { id: 'ns-list', src: 'fn:stuNewList', t: '신규학생', unit: '명', kinds: ['list'], none: '신규학생이 없습니다 — 수강등록을 하면 여기 보입니다', line: { t: '{이름}', s: '{구분} · 첫 수업 {첫수업}', b: '{상태}' } },
       right: { id: 'ns-cal', src: 'fn:stuNewCal', t: '신규학생 일정', unit: '건', kinds: ['cal'], calMode: '주간', none: '이번 주 일정이 없습니다', line: { t: '{학생}', s: '{구분}' },
         cal: { date: '일시', dot: { by: '구분', map: C, none: '회색' }, leg: Object.keys(C).map((x) => ({ t: x, c: this.stuDotC(C[x]) })) } } } }; }
@@ -236,7 +236,7 @@
     return (this.calSrc_상담() || []).filter((e) => ST.indexOf(e.sb) >= 0).map((e) => { const h = Math.floor(e.s), d = e.d0; return { 학생: ((e.scope || {}).학생 || [])[0] || '', 구분: e.sb, 일시: d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(h) + ':' + p(Math.round((e.s - h) * 60)), 담당자: e.who || '', k0: e.key }; }); }
   stuDotC(n) { return (this.dotPal ? this.dotPal()[n] : null) || (this.optClr && (this.optClr(n) || [])[2]) || n; }   /* 캘린더 범례 점 색 — 날짜 아래 점(embedCal dot)과 같은 풀이(범례는 색 이름을 안 풀고 그대로 배경에 씀, 검수 261215) */
   stuRegDash() { const nm = this.stuStepNames(), CN = {}; nm.forEach((x, k) => { CN[x] = ['노랑', '초록', '보라'][k] || '회색'; });   /* 점 · 범례 색 = 옵션 순서대로 노랑 · 초록 · 보라 */
-    return { label: '등록일정', dash: { cols: '1:3',
+    return { label: '등록일정', dash: { cols: 'R', link: { l: '이름', r: '학생' },
       left: { id: 'rs-list', src: 'fn:stuRegRows', t: '문의 중인 학생', unit: '명', kinds: ['list'], none: '문의 중인 학생이 없습니다', line: { t: '{이름}', s: '{상담 단계} · 문의 {문의일}', b: '{상태}' } },
       right: { id: 'rs-cal', src: 'fn:stuRegCal', t: '상담 주간', unit: '건', kinds: ['cal'], calMode: '주간', none: '이번 주 상담이 없습니다', line: { t: '{학생}', s: '{구분}' },
         cal: { date: '일시', dot: { by: '구분', map: CN, none: '회색' }, leg: nm.map((x) => ({ t: x, c: this.stuDotC(CN[x]) })) } } } }; }
@@ -275,7 +275,7 @@
       if (en && en > T) L.push(Object.assign({}, base, { 상태: '퇴원 예정', 변동일: en, k0: this.rowKey(r) + '|퇴원|' + e[0] })); }));
     return L.sort((a, b) => String(a.변동일).localeCompare(String(b.변동일))); }
   stuChgDash() { const C = { '시작': '초록', '휴원': '노랑', '복귀': '파랑', '퇴원': '회색' };
-    return { label: '변동일정', last: true, dash: { cols: '1:3',
+    return { label: '변동일정', last: true, dash: { cols: 'R', link: { l: '이름', r: '학생' },
       left: { id: 'cg-list', src: 'fn:stuChgRows', t: '바뀔 학생', unit: '건', kinds: ['list'], none: '곧 바뀔 학생이 없습니다', line: { t: '{이름}', s: '{반} · {변동일}', b: '{상태}' } },
       right: { id: 'cg-cal', src: 'fn:stuChgCal', t: '수강 변동', unit: '건', kinds: ['cal'], calMode: '월간', none: '이번 달 변동이 없습니다', line: { t: '{학생}', s: '{구분} · {반}' },
         cal: { date: '일', dot: { by: '구분', map: C, none: '회색' }, leg: Object.keys(C).map((x) => ({ t: x, c: this.stuDotC(C[x]) })) } } } }; }
