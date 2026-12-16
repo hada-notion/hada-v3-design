@@ -8,6 +8,6 @@ const DC = rawRead(path.join(TPL, 'dash-cols.html')).replace(/\n+$/, ''), AE = r
 const a = DC.indexOf('<!-- ○자리:끼움'), a1 = DC.indexOf('-->', a) + 3, b = DC.indexOf('<!-- ●자리:끼움 -->');
 if (a < 0 || b < a) { console.error('✗ dash-cols.html 에 끼움 자리가 없음'); process.exit(1); }
 let out = DC.slice(0, a) + '\n' + AE + '\n' + DC.slice(b + '<!-- ●자리:끼움 -->'.length);
-out = out.split('{{dcOn}}').join('{{acOn}}').split('{{dcGrid}}').join('{{acGrid}}').split('{{dcList}}').join('{{acList}}');
+out = out.split('{{dcSegRow}}').join('{{dcSegOn}}').split('{{dcOn}}').join('{{acOn}}').split('{{dcGrid}}').join('{{acGrid}}').split('{{dcList}}').join('{{acList}}');
 const T = path.join(TPL, 'aside-cols.html'), cur = fs.existsSync(T) ? rawRead(T).replace(/\n+$/, '') : '';
 if (cur !== out) { if (check) { console.error('✗ 다름 aside-cols.html (dash-cols + aside-embed 사본) — node tools/parts/gen-aside-cols.cjs'); process.exit(1); } fs.writeFileSync(T, out + '\n'); console.log('썼음 aside-cols.html'); }
