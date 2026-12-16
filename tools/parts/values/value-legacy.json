@@ -19,7 +19,7 @@
  "tools/build-app.cjs": {
   "날 border": 11,
   "날 border-radius": 9,
-  "날 font-size": 4,
+  "날 font-size": 2,
   "날 font-weight": 2,
   "날 hex": 9,
   "날 px 여백": 19
@@ -37,8 +37,7 @@
  "tools/gen-table.cjs": {
   "날 border": 3,
   "날 border-radius": 15,
-  "날 font-size": 13,
-  "날 font-weight": 8,
+  "날 font-size": 1,
   "날 hex": 48,
   "날 px 여백": 27
  },
@@ -791,8 +790,6 @@
  "tools/rec-store.js": {
   "날 border": 2,
   "날 border-radius": 3,
-  "날 font-size": 6,
-  "날 font-weight": 2,
   "날 hex": 43,
   "날 px 여백": 7
  },
@@ -802,16 +799,13 @@
  "tools/server-check.html": {
   "날 border": 2,
   "날 border-radius": 4,
-  "날 font-size": 6,
-  "날 font-weight": 1,
   "날 hex": 14,
   "날 px 여백": 12
  },
  "tools/std/build-blocks.cjs": {
   "날 border": 3,
   "날 border-radius": 3,
-  "날 font-size": 8,
-  "날 font-weight": 5,
+  "날 font-size": 1,
   "날 hex": 4,
   "날 px 여백": 21
  },
