@@ -91,7 +91,8 @@
   "pauseWin",
   "moveWin",
   "endWin",
-  "backWin"
+  "backWin",
+  "rowHead"
  ],
  "addConfirm": [
   "decl",
@@ -125,7 +126,8 @@
   "d",
   "id",
   "label",
-  "unit"
+  "unit",
+  "hide"
  ],
  "bulkAdd": [
   "add",
@@ -274,7 +276,11 @@
   "calc",
   "roll",
   "via",
-  "sum"
+  "sum",
+  "_propDecl",
+  "_rg",
+  "empty",
+  "states"
  ],
  "condChips[]": [
   "id",
@@ -462,7 +468,8 @@
   "key",
   "name",
   "ph",
-  "type"
+  "type",
+  "prop"
  ],
  "baseAlt": [
   "first",
@@ -491,7 +498,9 @@
  "add": [
   "defaults",
   "msg",
-  "open"
+  "open",
+  "no",
+  "ways"
  ],
  "edit": [
   "cols",
