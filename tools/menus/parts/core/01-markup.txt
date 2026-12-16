@@ -52,8 +52,6 @@ html[data-narrow] [data-cgrid] .lbc-cv{height:96px!important;aspect-ratio:auto!i
 [data-lst="1"] .lbc-top,[data-lst="1"] .lbc-book{display:none !important}
 .lbc-cv .lbc-bk-t{flex:none}
 /* 표지 그림 위 글자: 위 · 아래를 어둡게 한 막 한 장 + 흰 글자(그림 색과 상관없이 읽힘, 대표 261209) */
-.lbc[data-img="1"] .lbc-book{z-index:0;background:linear-gradient(180deg,rgba(20,19,17,.52) 0%,rgba(20,19,17,.16) 34%,rgba(20,19,17,.16) 52%,rgba(20,19,17,.62) 100%)}
-.lbc[data-img="1"] .lbc-book span{color:#FFFFFF !important;opacity:1 !important;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .lbc[data-img="1"] .lbc-book .lbc-nb{background:rgba(255,255,255,.32) !important}
 .lbc[data-img="1"] .lbc-book .lbc-nb i{background:#FFFFFF !important}
 .lbc-cv .lbc-bk-n{flex:0 1 auto;min-height:20px}
