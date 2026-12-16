@@ -85,7 +85,7 @@ run("틀 구역 같음", "frame-sync.cjs", ["--check"], true); run("표 구역 �
   const full = path.join(ROOT, "project/Full.dc.html"); if (fs.existsSync(full) && !fs.readFileSync(full, "utf8").includes("⟦값:")) hit.push("project/Full.dc.html(이름표 0개)");
   console.log((hit.length ? "✗ " : "✓ ") + "원본 풀린 흔적 0" + (hit.length ? " — " + hit.length + "개: " + hit.slice(0, 6).join(" ") : "")); bad += hit.length ? 1 : 0; }
 run("메서드 겹침 0", "dup-methods-check.cjs", [], true);
-run("받침 계산 사본 0", "josa-copy-check.cjs", [], true); run("숫자 간격 늘지 않음", "spacing-check.cjs", [], true);
+run("받침 계산 사본 0", "josa-copy-check.cjs", [], true); run("숫자 간격 늘지 않음", "spacing-check.cjs", [], true); run("날 값 늘지 않음", "value-check.cjs", [], true);
 run("업무 규칙 선언 맞음", "rules-check.cjs", [], true);
 run("학생 상태 판정 = 서버 식", "stu-state-check.cjs", [], true);   /* val-lib [학생상태] 사례표 + 판정 사본 0(261213) */   /* 조사 원본 = core josa(261213) */   /* 조립 화면 같은 이름 메서드(261213) */
 console.log(bad ? "✗ 문제 " + bad + "건" : "✓ 모두 맞음");
