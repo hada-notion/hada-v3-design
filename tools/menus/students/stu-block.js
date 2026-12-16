@@ -237,7 +237,7 @@
   stuDotC(n) { return (this.dotPal ? this.dotPal()[n] : null) || (this.optClr && (this.optClr(n) || [])[2]) || n; }   /* 캘린더 범례 점 색 — 날짜 아래 점(embedCal dot)과 같은 풀이(범례는 색 이름을 안 풀고 그대로 배경에 씀, 검수 261215) */
   stuRegDash() { const nm = this.stuStepNames(), CN = {}; nm.forEach((x, k) => { CN[x] = ['노랑', '초록', '보라'][k] || '회색'; });   /* 점 · 범례 색 = 옵션 순서대로 노랑 · 초록 · 보라 */
     return { label: '등록일정', dash: { cols: 'R', link: { l: '이름', r: '학생' },
-      left: { id: 'rs-list', src: 'fn:stuRegRows', acts: [{ t: '열기', go: 'dashOpenRow' }], t: '문의 중인 학생', unit: '명', kinds: ['list'], none: '문의 중인 학생이 없습니다', line: { t: '{이름}', s: '{상담 단계} · 문의 {문의일}', b: '{상태}' } },
+      left: { id: 'rs-list', src: 'fn:stuRegRows', acts: [{ t: '열기', go: 'dashOpenRow', tab: '문의학생' }], t: '문의 중인 학생', unit: '명', kinds: ['list'], none: '문의 중인 학생이 없습니다', line: { t: '{이름}', s: '{상담 단계} · 문의 {문의일}', b: '{상태}' } },
       right: { id: 'rs-cal', src: 'fn:stuRegCal', t: '상담 주간', unit: '건', kinds: ['cal'], calMode: '주간', none: '이번 주 상담이 없습니다', line: { t: '{학생}', s: '{구분}' },
         cal: { date: '일시', dot: { by: '구분', map: CN, none: '회색' }, leg: nm.map((x) => ({ t: x, c: this.stuDotC(CN[x]) })) } } } }; }
   // 같은 학생 찾기(대표 261214 · 조립-01 13장 · 서버 판 85): 새 줄 이름 칸에 2자 이상(번호는 4자리 이상) 적으면 같은 이름 · 같은 번호 학생을 보임(등록 보류 · 문의 종료 · 퇴원 · 지금 진행 중 모두) — 번호까지 같으면 맨 위 + '번호 같음'. 체험 = 이 학원 학생 줄, 서버 모드는 srv-stu.js가 findSame op로 덮음
