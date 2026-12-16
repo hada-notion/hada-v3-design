@@ -74,31 +74,10 @@
   "간격-2": 1,
   "간격-6": 1
  },
- "tools/parts/tpl/aside-head.html": {
-  "간격-6": 2
- },
- "tools/parts/tpl/aside-media.html": {
-  "간격-5": 1
- },
- "tools/parts/tpl/form-notice.html": {
-  "간격-10": 3,
-  "간격-6": 1
- },
- "tools/parts/tpl/form-reg-card.html": {
-  "간격-10": 2
- },
  "tools/parts/tpl/offline-band.html": {
   "간격-20": 1
  },
  "tools/parts/tpl/print-dialog.html": {
   "간격-20": 3
- },
- "tools/parts/tpl/toast.html": {
-  "간격-10": 4,
-  "간격-6": 1
- },
- "tools/parts/tpl/val-badges.html": {
-  "간격-5": 1,
-  "간격-7": 1
  }
 }
