@@ -9,5 +9,6 @@
     if (SC) out.push({ id: 'st', attr: '상태', by: (r) => r.status, label: SC.label || '거르기', vals: SC.vals || [], now: SC.now || SC.vals || [], multi: true });
     return out.slice(0, this.qfMax());
   }
+  qfSt() { return this.qfOf().find((f) => f.id === 'st') || null; }   /* 상태 거름 하나(없으면 null) — 옛 scView · scSet · scTog가 이 값으로 읽음 */
   qfHit(r, f, set) { return set.has(f.by(r)); }
   // ●거름

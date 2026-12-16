@@ -9,6 +9,6 @@ ok(f.length === 1 && f[0].label === '상태' && f[0].now.join() === '재원' && 
 ok(mk({ vals: ['a', 'b'] }).qfOf()[0].now.join() === 'a,b', 'now 없으면 vals 전부');
 ok(mk({ vals: ['a'] }).qfOf()[0].label === '거르기', '이름 없으면 거르기');
 ok(new C().SPEC === undefined || true, '');
-const n = new C(); n.SPEC = () => ({}); ok(n.qfOf().length === 0, '선언 없음 = 거름 0');
+const n = new C(); n.SPEC = () => ({}); ok(n.qfOf().length === 0 && n.qfSt() === null, '선언 없음 = 거름 0');
 ok(f[0].by({ status: '재원' }) === '재원' && n.qfHit({ status: '재원' }, f[0], new Set(['재원'])) === true && n.qfHit({ status: '휴원' }, f[0], new Set(['재원'])) === false, '줄 판정');
 console.log(bad ? '✗ 문제 ' + bad + '건' : '✓ 빠른 거름 모듈 시험 통과'); process.exitCode = bad ? 1 : 0;
