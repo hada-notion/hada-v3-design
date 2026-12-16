@@ -23,11 +23,11 @@ module.exports = {
           { id: "lb-m2", type: "chart", grp: 0, span: 2, t: "올린 사람별", x: "업로드자", src: "self", kinds: ["hbar", "pie"], kind: "hbar" }] } } } }),
   // 교재 · 교과서 · 프로그램(옛 손글 블록 lib-block.js를 명세로 옮김 261213): 일반 표 + 명세 값(낱말 · 단위 · 열 이름 · 갈래) · 동작은 덧붙임 lib-extra.js(+ 교과서 · 프로그램 몫 textbook-extra.js · pgm-extra.js). 갈래 = 매니페스트 "variant"
   { id: "lib", after: "tt", std: 1, file: "Library.dc.html",   // 표준 카드 페이지(261208 공통틀표) — gen-db가 생성하지 않음
-    m: [5, 0], title: "교재", tn: "교재", noun: "교재", unit: "권",
+    m: [5, 0], infoCard: "A", title: "교재", tn: "교재", noun: "교재", unit: "권",
     tabs: ["사용 중", "보관"], cols: LIB_COLS, num: ["전체 분량"], sel: ["과목", "학년", "출판사"],
     rows: [] },
   { id: "textbook", after: "lib", std: 1, file: "TextbookStd.dc.html",   // 교과서 = 교재 줄 중 유형=교과서만 보는 카드 페이지(원본은 교재 저장 한 곳 · 261211 대표)
-    m: [5, 4], title: "교과서", tn: "교재", noun: "교과서", unit: "권",
+    m: [5, 4], infoCard: "A", title: "교과서", tn: "교재", noun: "교과서", unit: "권",
     tabs: ["사용 중", "보관"], cols: LIB_COLS, num: ["전체 분량"], sel: ["과목", "학년", "출판사"],
     variant: { "교과서": { noun: "교과서", unit: "권", newRow: { kind: "교과서" }, cols: { move: [["사용 학교", "쓰는 클래스"]] } } },
     rows: [] },
