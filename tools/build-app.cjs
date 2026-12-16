@@ -837,7 +837,7 @@ show(cur); if(SRV) srvBoot(); else paint();
 </script>`;
 const page = `<!doctype html><html lang="ko"><head><meta charset="utf-8">${DATA_RESET}${DEMO_SEED}<title>하다 학원관리 v3 · 프로토타입</title>${helm}${css}</head><body><div id="out">${frames}</div><script>${fs.readFileSync(path.join(__dirname, "server.js"), "utf8")}</script><script>${fs.readFileSync(path.join(__dirname, "mode.js"), "utf8")}</script><script>${fs.readFileSync(path.join(__dirname, "role.js"), "utf8")}</script>${gate}${MOTION}</body></html>`;
 fs.writeFileSync(OUT, page); console.log("ok", page.length, SCREENS.map(([id]) => id).join(","));
-// 모바일 1차(과제 261208-v3모바일1차): 좁은 폭(767 이하)에서만 하단 탭 층을 덧붙임 — 데스크톱 화면은 그대로(tools/mobile.cjs · mobile.js · mobile.css)
+// 모바일 1차(과제 261208-v3모바일1차): 좁은 폭(679 이하)에서만 하단 탭 층을 덧붙임 — 데스크톱 화면은 그대로(tools/mobile.cjs · mobile.js · mobile.css)
 require("./mobile.cjs")(OUT, MENU21);
 // 공용 편집기(tools/editor, 261209 대표 "공용 편집기도 제작하자" — 배치는 나중): 부품 + 보기 페이지를 docs/editor/로
 // 서버 연결 확인 페이지(읽기 전용 · 개발 서버 · 261212 대표 "서버 연결 시작해"): 로그인 · me · 보기 목록 · 실시간 알림을 눈으로 확인. 입구 server.js를 그대로 넣고 기억 없이 켬
