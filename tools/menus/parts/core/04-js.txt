@@ -75,7 +75,7 @@
   boardVals() {
     const accent = this.accRes(this.props.accent ?? '⟦값:강조⟧'), S = this.state;
     const stC = this.stC(), TS = this.TS();
-    { let K = ''; try { K = sessionStorage.getItem('hada-v3-openreq') || ''; } catch (e) { } if (K && !this._openBusy) { this._openBusy = 1; setTimeout(() => { this._openBusy = 0; const D = this.rows(), i = D.findIndex((x) => this.sk(x) === K || x.id === K || x.nid === K || x.k0 === K); if (i < 0) return; try { sessionStorage.removeItem('hada-v3-openreq'); } catch (e) { } this.setState({ row: i, none: false, aside: true, dtab: 0 }); }, 60); } }   /* 다른 메뉴에서 '원본에서 열기'로 온 줄 열기 */
+    { let K = ''; try { K = sessionStorage.getItem('hada-v3-openreq') || ''; } catch (e) { } if (K && !this._openBusy) { this._openBusy = 1; setTimeout(() => { this._openBusy = 0; const D = this.rows(), i = D.findIndex((x) => this.sk(x) === K || x.id === K || x.nid === K || x.k0 === K); if (i < 0) return; try { sessionStorage.removeItem('hada-v3-openreq'); } catch (e) { } if (!this.asideBlock()) this.setState({ row: i, none: false, aside: true, dtab: 0 }); }, 60); } }   /* 다른 메뉴에서 '원본에서 열기'로 온 줄 열기 */
     const all = this.rows(), data = all.filter((r) => !r.draft && this.brOk(r)), stab = S.stab || 0, chartTab = this.isChart(stab);
     const TB = this.tblVals(data, stC), shown = TB.shown, CF = this.cfgOf();
     const base = this.tabRows(data, stab);
@@ -171,7 +171,7 @@
       v.barActs = [{ label: '인쇄', d: 'M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z', pick: () => this.openPrint() }, { label: '메시지 발송', d: 'M22 2 11 13M22 2l-7 20-4-9-9-4z', pick: () => this.flash(n + '명 메시지 발송 · 실제로 발송하지 않습니다') }].concat(this.trashNo() ? [] : [{ label: '휴지통', d: 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6', pick: () => this.libAct('del', data.filter((r) => sel[this.sk(r)])) }]); v.barActs = this.bulkActs(data.filter((r) => sel[this.sk(r)])).concat(v.barCf, v.barActs);
       v.barClear = () => this.setState({ sel: {}, anc: null }); }
     // 학생 상세 서랍 (등록·시간표·학습기록·수강료) + 새 줄 상태
-    const asideOn = S.aside !== false && !S.none && !!all[S.row];
+    const asideOn = S.aside !== false && !S.none && !!all[S.row] && !this.asideBlock();
     const sel0 = all[S.row] || all[0] || { name: '', school: '', grade: '', status: '', regCount: 0, ex: [], enr: [] }; this._sel0 = sel0;
     const isNw0 = !!(asideOn && S.nwId && sel0.nid === S.nwId), dtab = S.dtab || 0;
     // 정보 수정(대표 261208): [수정]을 누르면 새 줄과 같은 입력 칸 + 아래 [취소][저장], 저장 전엔 표가 안 바뀜

@@ -87,7 +87,7 @@
     const cg = S.chg && S.chg.cid === cid && (ctx && ctx.live) ? S.chg : null, nX = xs.length;
     const opOf = (k, i) => (cg ? (k === cg.x ? 1 : 0.45) : (G.dX && nX > 1 ? (i === nX - 1 ? 1 : 0.45) : 1));
     const labOn = (i) => G.lab === 2 || (G.lab === 0 && (!G.dX || i === nX - 1));
-    const pk = (k, q) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); const c0 = this.state.chg; if (c0 && c0.list && c0.cid === cid && c0.x === k && c0.s === q) { this.setState({ chg: null }); return; } this.setState({ chg: { cid, x: k, s: q, list: true }, none: true, aside: true, chPop: false, chSel: null }); };   /* 누르기 = 보조창에 그 묶음 줄 목록(A안), 같은 것을 다시 누르면 닫음 */
+    const pk = (k, q) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (this.asideBlock()) return; const c0 = this.state.chg; if (c0 && c0.list && c0.cid === cid && c0.x === k && c0.s === q) { this.setState({ chg: null }); return; } this.setState({ chg: { cid, x: k, s: q, list: true }, none: true, aside: true, chPop: false, chSel: null }); };   /* 누르기 = 보조창에 그 묶음 줄 목록(A안), 같은 것을 다시 누르면 닫음 */
     const tipOf = (k, q, x) => xLab(k) + (q != null && q !== '' ? ' · ' + q : '') + ' ' + fmtN(x) + yU;
     // 눈금: 작은 값(0 또는 음수) ~ 큰 값, 0선 = z
     const stack = ser && !G.ag && G.kind !== 'line', flat = stack || !ser ? tot : cv.reduce((a, r) => a.concat(r), []), mx0 = Math.max(0, ...flat), mn0 = Math.min(0, ...flat);
@@ -184,7 +184,7 @@
     if (cg) { const L0 = (byX.get(cg.x) || []).filter((c) => cg.s == null || !ser || sm[c.s] === cg.s), L = []; L0.forEach((c) => { if (!L.includes(c.r)) L.push(c.r); });
       const g = { chgL: L, chgT: (CD.t && G.fix ? '' : '') + xLab(cg.x) + (cg.s != null && cg.s !== '' ? ' · ' + cg.s : ''), chgN: L.length + unit };
       g.chgInfo = [G.fix ? CD.t : G.x + ' ' + xLab(cg.x), G.s && !CD.ss && cg.s != null ? G.s + ' ' + cg.s : '', tabL ? tabL + (G.fix ? '' : ' 탭') : '', G.y ? G.y + ' ' + fmtN(val(L0)) + yU : (CD.pn ? '순증 ' + fmtN(val(L0)) + yU : '')].filter(Boolean).join(' · ');
-      g.chgRows = L.map((r) => { const gc = this.coverOf(r), b = stC && stC[r.status] ? r.status : ''; const own = L0.filter((c) => c.r === r); return { t: r.name || this.nwPh(), ini: r.name ? Array.from(r.name)[0] : '?', bg: gc[0], ink: gc[1], sub: G.y ? AT(r, G.y) : (CD.rowSub ? CD.rowSub(r, own, cg) : (ser && cg.s == null && !CD.ss ? own[0].s : '')), bOn: !!b, b, bBg: '⟦값:회색-2⟧', bInk: b ? stC[r.status] : '⟦값:회색-6⟧', pick: () => { const D = this.rows(), k = this.sk(r), i = D.findIndex((x) => x === r || (k && this.sk(x) === k)); if (i < 0) return; this.setState({ row: i, none: false, aside: true, dtab: 0, chg: Object.assign({}, this.state.chg, { list: false }) }); } }; });   /* 줄 = 같은 보조창(줄 찾기는 열쇠로 — 보이는 줄은 복사본일 수 있음) */
+      g.chgRows = L.map((r) => { const gc = this.coverOf(r), b = stC && stC[r.status] ? r.status : ''; const own = L0.filter((c) => c.r === r); return { t: r.name || this.nwPh(), ini: r.name ? Array.from(r.name)[0] : '?', bg: gc[0], ink: gc[1], sub: G.y ? AT(r, G.y) : (CD.rowSub ? CD.rowSub(r, own, cg) : (ser && cg.s == null && !CD.ss ? own[0].s : '')), bOn: !!b, b, bBg: '⟦값:회색-2⟧', bInk: b ? stC[r.status] : '⟦값:회색-6⟧', pick: () => { if (this.asideBlock()) return; const D = this.rows(), k = this.sk(r), i = D.findIndex((x) => x === r || (k && this.sk(x) === k)); if (i < 0) return; this.setState({ row: i, none: false, aside: true, dtab: 0, chg: Object.assign({}, this.state.chg, { list: false }) }); } }; });   /* 줄 = 같은 보조창(줄 찾기는 열쇠로 — 보이는 줄은 복사본일 수 있음) */
       g.chgNone = L.length === 0; g.chgHint = '줄을 누르면 그 ' + (this.SPEC().noun || '항목') + ' 보조창이 열립니다 · 보조창 위 ‹ 로 이 목록'; out._grp = g; }
     return out;
   }
@@ -323,7 +323,7 @@
       if (key(F.at)) o[key(F.at)] = ymd; if (key(F.by)) o[key(F.by)] = me; if (key(F.body)) o[key(F.body)] = body;
       LX.add = (LX.add || []).concat([o]); this._fdMd = ''; this._fdJson = ''; this.setState({ fdPn: null, lx: LX, fdW: false, fdHas: false, fdSt: null, fdTi: '', fdIc: '' });
       this.notice(P.noun + this.josa(P.noun, '을', '를') + ' 남겼습니다', before);
-      setTimeout(() => { const D = this.rows(), kk = this.sk(o), i = D.findIndex((y) => y === o || (kk && this.sk(y) === kk)); if (i >= 0) this.setState({ row: i, none: false, aside: true, dtab: 0, chg: null, chPop: false }); }, 80);   /* 새 글도 카드를 누른 것처럼 보조창을 엶(대표 261211 "이미 작성된 피드 · 새로 작성하는 피드 둘 다 보조창") */
+      setTimeout(() => { const D = this.rows(), kk = this.sk(o), i = D.findIndex((y) => y === o || (kk && this.sk(y) === kk)); if (i >= 0 && !this.asideBlock()) this.setState({ row: i, none: false, aside: true, dtab: 0, chg: null, chPop: false }); }, 80);   /* 새 글도 카드를 누른 것처럼 보조창을 엶(대표 261211 "이미 작성된 피드 · 새로 작성하는 피드 둘 다 보조창") */
     };
     const PNK = [F.by, F.at, F.body].filter(Boolean), pnTab = (P.tabs || [])[stab], pnCols = (((pnTab && pnTab.cols) || P.cols) || []).filter((c) => c && c.key && !c.ro && !PNK.includes(c.name) && c.type !== 'img' && c.name !== P.tn), PNV = S.fdPn || {};
     const pnL = pnCols.map((c) => { const op = Array.isArray(c.opts) ? c.opts : (typeof c.opts === 'function' ? (c.opts() || []) : []), sel = c.type === 'sel' && op.length > 0; const set = (e) => { const t = e && e.target, vv = t ? t.value : ''; this.setState({ fdPn: Object.assign({}, this.state.fdPn || {}, { [c.key]: vv }) }); }; return { label: c.name, val: PNV[c.key] == null ? '' : String(PNV[c.key]), set, selOn: sel, inOn: !sel, ty: c.type === 'date' ? 'date' : c.type === 'num' ? 'number' : 'text', opts: [{ t: '', l: '선택 안 함' }].concat(op.map((x) => ({ t: String(x), l: String(x) }))).map((x) => Object.assign(x, { sel: String(PNV[c.key] == null ? '' : PNV[c.key]) === x.t })) }; });
@@ -387,10 +387,10 @@
     const t = e.target; if (t && t.closest && t.closest('input,textarea,select,[contenteditable="true"],[data-mm]')) return false;
     const K = e.key, O = this._ckListOrder || [], D = this.rows(), S = this.state, ST = C.states || []; if (!O.length) return false;
     const ck = !S.none && D[S.row] ? this.sk(D[S.row]) : null, p = O.indexOf(ck);
-    const go = (k) => { const i = D.findIndex((r) => this.sk(r) === k); if (i < 0) return; this.setState({ row: i, none: false, aside: S.aside !== false && !S.none, mm: null }); if (typeof setTimeout !== 'undefined' && typeof document !== 'undefined') setTimeout(() => { const el = document.querySelector('.lbc[data-rsk="' + String(k).replace(/"/g, '\\"') + '"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }, 0); };
+    const go = (k) => { const i = D.findIndex((r) => this.sk(r) === k); if (i < 0 || this.asideBlock()) return; this.setState({ row: i, none: false, aside: S.aside !== false && !S.none, mm: null }); if (typeof setTimeout !== 'undefined' && typeof document !== 'undefined') setTimeout(() => { const el = document.querySelector('.lbc[data-rsk="' + String(k).replace(/"/g, '\\"') + '"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }, 0); };
     if (K === 'ArrowDown' || K === 'ArrowUp') { go(O[p < 0 ? 0 : Math.max(0, Math.min(O.length - 1, p + (K === 'ArrowDown' ? 1 : -1)))]); return true; }
     if (p < 0) return false; const r = D.find((x) => this.sk(x) === O[p]);
-    if (K === 'Enter') { if (t && t.closest && t.closest('button,a,[role=tab]')) return false; this.setState({ aside: true, none: false }); return true; }
+    if (K === 'Enter') { if (t && t.closest && t.closest('button,a,[role=tab]')) return false; if (!this.asideBlock()) this.setState({ aside: true, none: false }); return true; }
     if (/^[0-9]$/.test(K) && !e.shiftKey) { const n = +K; if (n > ST.length) return false; const cv = this.attrText(r, C.col) || '', nv = n === 0 ? '' : (cv === ST[n - 1].v ? '' : ST[n - 1].v); if (!this.ckPut([r], nv, null, false, cn)) return true; if (n > 0 && nv && p + 1 < O.length) go(O[p + 1]); return true; }
     return false;
   }
