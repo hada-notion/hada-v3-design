@@ -10,7 +10,7 @@ const tbl = (rows, cols) => `<div style="background:#FFFFFF;border-top:1px solid
 const who = (t) => `<span style="font-size:11px;color:${G};white-space:nowrap">${t}</span>`;
 
 // 충돌 팝오버
-const conflict = (w = 300) => `<div role="alertdialog" aria-label="다른 사람이 먼저 고침" style="position:relative;z-index:100;width:${w}px;box-sizing:border-box;background:#FFFFFF;border-radius:10px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px ${LBD};padding:14px;display:flex;flex-direction:column;gap:10px">
+const conflict = (w = 300) => `<div role="alertdialog" aria-label="다른 사람이 먼저 고침" style="position:relative;z-index:⟦값:층-팝오버⟧;width:${w}px;box-sizing:border-box;background:#FFFFFF;border-radius:10px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px ${LBD};padding:14px;display:flex;flex-direction:column;gap:10px">
 <div style="display:flex;align-items:flex-start;gap:8px;color:${WARN}">${ic("alert", 16)}<div style="flex:1"><div style="font-size:14px;font-weight:700;color:${INK}">다른 사람이 먼저 고쳤습니다</div><div style="font-size:12px;color:${G}">박선생 · 방금 · 내 값은 아직 저장되지 않았습니다</div></div></div>
 <div style="display:flex;flex-direction:column;gap:6px">
 <div style="border:1px solid ${A};background:${SEL};border-radius:8px;padding:8px 10px;display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><div style="font-size:11px;color:${G}">지금 값 (저장됨)</div><div style="font-size:14px;font-weight:500">010-0000-0021</div></div>${smallBtn("이 값으로", true)}</div>
@@ -53,7 +53,7 @@ const c03 = card("03", "고른 뒤 · 여러 칸 충돌", "02에서 고른 다�
 const c04 = card("04", "방금 바뀜 강조 — 실시간", "같은 줄을 보고 있는 모든 화면(표·카드·보조창·캘린더).", "다른 사람이 바꾼 칸만 따뜻한 노랑(#FFF3D1)으로 2초 칠했다가 서서히 흰색으로. 마우스를 올리면 누가·언제.",
   well([
     st("표 칸", tbl([[cell("김서연", { w: 110 }), cell("서현중", { w: 100, bg: HL }), cell("중2", { w: 70 })], [cell("윤민준", { w: 110 }), cell("서현중", { w: 100 }), cell("중3", { w: 70, bg: HL })]], [["이름", 110], ["학교", 100], ["학년", 70]])),
-    st("마우스 올림", `<div style="display:flex;flex-direction:column;gap:6px">${cell("서현중", { w: 150, bg: HL })}<span style="align-self:flex-start;padding:4px 8px;border-radius:6px;background:⟦값:회색-8⟧;color:#FFFFFF;font-size:12px;position:relative;z-index:100">박선생이 바꿈 · 방금 (전: 한빛중)</span></div>`),
+    st("마우스 올림", `<div style="display:flex;flex-direction:column;gap:6px">${cell("서현중", { w: 150, bg: HL })}<span style="align-self:flex-start;padding:4px 8px;border-radius:6px;background:⟦값:회색-8⟧;color:#FFFFFF;font-size:12px;position:relative;z-index:⟦값:층-팝오버⟧">박선생이 바꿈 · 방금 (전: 한빛중)</span></div>`),
     st("보조창 칸", `<div style="width:240px">${label("학교")}<div style="height:44px;margin-top:6px;box-sizing:border-box;border:1px solid ${HLB};background:${HL};border-radius:8px;padding:0 12px;display:flex;align-items:center;font-size:14px">서현중</div></div>`),
     st("캘린더 블록", `<div style="width:180px;box-sizing:border-box;border-radius:6px;background:${INFOB};color:${INFO};padding:6px 8px;font-size:12px;font-weight:500;box-shadow:0 0 0 2px ${HLB}">16:30 수학 A반<div style="font-weight:400;color:${G}">시간 바뀜 · 방금</div></div>`),
   ].join("")) + ul([

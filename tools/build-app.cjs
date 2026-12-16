@@ -355,7 +355,7 @@ html,body{height:100%;margin:0;overflow:hidden}
 #out{position:fixed;inset:0}
 #out iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:${HV("회색-1")}}
 #out iframe.on{display:block;visibility:visible}
-#gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:${HV("회색-1.2")};color:${HV("회색-9")};font-family:⟦값:글꼴-기본⟧;overflow:auto}
+#gate{position:fixed;inset:0;z-index:⟦값:층-팝오버⟧;display:flex;align-items:center;justify-content:center;background:${HV("회색-1.2")};color:${HV("회색-9")};font-family:⟦값:글꼴-기본⟧;overflow:auto}
 #gate[hidden]{display:none}
 #gate:focus{outline:none}
 .g-tag{position:absolute;left:32px;top:28px;padding:⟦값:간격-붙임⟧px ⟦값:간격-칸여백⟧px;border-radius:⟦값:모서리-둥근⟧px;background:${HV("회색-2")};⟦값:글자꼴-세부설명-강조⟧;color:${HV("회색-8")}}

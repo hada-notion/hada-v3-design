@@ -43,7 +43,7 @@ const c03 = card("03", "다른 관 클래스 — 빈칸 대신", "다른 관 학
   well([
     st("등록 칸", `<div style="display:flex;gap:6px;align-items:center">${cl("수학 A반")}${other}</div>`),
     st("시간표 블록", `<div style="display:flex;gap:8px">${`<div style="width:130px;box-sizing:border-box;border-radius:6px;background:${INFOB};color:${INFO};padding:6px 8px;font-size:12px;font-weight:500">월 16:00<div>수학 A반</div></div>`}${`<div style="width:130px;box-sizing:border-box;border-radius:6px;border:1px dashed #CFCCC5;background:${BG};color:⟦값:회색-4⟧;padding:6px 8px;font-size:12px;font-weight:500">수 18:00<div>다른 관 수업</div></div>`}</div>`),
-    st("마우스 올림", `<span style="padding:4px 8px;border-radius:6px;background:⟦값:회색-8⟧;color:#FFFFFF;font-size:12px;position:relative;z-index:100">2관 수업이라 이름은 2관에서만 보입니다</span>`),
+    st("마우스 올림", `<span style="padding:4px 8px;border-radius:6px;background:⟦값:회색-8⟧;color:#FFFFFF;font-size:12px;position:relative;z-index:⟦값:층-팝오버⟧">2관 수업이라 이름은 2관에서만 보입니다</span>`),
   ].join("")) + ul([
     "다른 관 수업 블록은 점선 테두리 + 회색 바탕으로 \"자리만 차지함\"을 알립니다(시간이 겹치는지 보는 데 필요).",
     "출석 칸에는 다른 관 수업의 출석을 보이지 않습니다. 개수는 \"다른 관 1\"처럼 회색 글자로만.",
