@@ -142,17 +142,17 @@ header{padding:16px;border-bottom:1px solid var(--ln)}h1{font-size:18px;margin:0
 nav{position:sticky;top:0;background:var(--bg);padding:8px 16px;border-bottom:1px solid var(--ln);display:flex;flex-wrap:wrap;gap:4px 12px;z-index:2}nav a{color:var(--fg)}
 .wrap{overflow-x:auto;padding:0 16px 32px}table{border-collapse:collapse;width:100%;min-width:1180px}
 td,th{border-bottom:1px solid var(--ln);padding:6px 8px;vertical-align:top;text-align:left}
-thead th{background:var(--g);font-weight:600}
-tr.g{scroll-margin-top:40px}tr.g th{background:var(--g);font-size:14px;padding-top:14px}
+thead th{background:var(--g);font-weight:⟦값:굵기-600⟧}
+tr.g{scroll-margin-top:40px}tr.g th{background:var(--g);font-size:⟦값:글자-14⟧px;padding-top:14px}
 tr.h td:last-child{background:var(--hd)}
-.mn{white-space:nowrap;font-weight:600}.hid{color:var(--mut);font-weight:400}
-.sub,.fl,.no,.n,.lb{color:var(--mut);font-size:12px;font-weight:400}.sub{margin-left:6px}.fl{display:block}
-.sc a{font-weight:600}code{font-size:12px}
-.cp{display:inline-block;margin:1px 2px;padding:0 6px;border-radius:9px;background:var(--cp);color:var(--cpf);text-decoration:none;font-size:12px}
-.vw{display:inline-block;padding:0 6px;border-radius:4px;background:var(--vw);color:var(--vwf);font-size:12px;margin-right:2px}
+.mn{white-space:nowrap;font-weight:⟦값:굵기-600⟧}.hid{color:var(--mut);font-weight:⟦값:굵기-400⟧}
+.sub,.fl,.no,.n,.lb{color:var(--mut);font-size:⟦값:글자-12⟧px;font-weight:⟦값:굵기-400⟧}.sub{margin-left:6px}.fl{display:block}
+.sc a{font-weight:⟦값:굵기-600⟧}code{font-size:⟦값:글자-12⟧px}
+.cp{display:inline-block;margin:1px 2px;padding:0 6px;border-radius:9px;background:var(--cp);color:var(--cpf);text-decoration:none;font-size:⟦값:글자-12⟧px}
+.vw{display:inline-block;padding:0 6px;border-radius:4px;background:var(--vw);color:var(--vwf);font-size:⟦값:글자-12⟧px;margin-right:2px}
 .sep{display:block;height:2px}
-.tag{display:inline-block;padding:0 6px;border-radius:4px;background:var(--hdf);color:var(--bg);font-size:11px;margin-left:4px}
-.dm{display:block;font-size:12px;color:var(--mut)}.dm.sp{color:var(--vwf)}.bad{color:var(--bad);display:block}
+.tag{display:inline-block;padding:0 6px;border-radius:4px;background:var(--hdf);color:var(--bg);font-size:⟦값:글자-11⟧px;margin-left:4px}
+.dm{display:block;font-size:⟦값:글자-12⟧px;color:var(--mut)}.dm.sp{color:var(--vwf)}.bad{color:var(--bad);display:block}
 .fr{margin:1px 0}.fr code{margin-right:4px}.fr .n{margin-right:4px}.lb{margin-right:4px}
 .all{margin-top:6px}
 </style></head><body>

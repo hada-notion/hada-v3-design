@@ -38,21 +38,21 @@
   recShort(at) { const m = /^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/.exec(at || ''); return m ? (+m[2]) + '/' + (+m[3]) + ' ' + m[4] + ':' + m[5] : at || ''; }
   // ── 마크다운 본문 → 블록(저장된 카드·펼침) ──
   recInline(s) { s = String(s || '').replace(/<\/?(?:i|u|s)>|<span data-[fb]c="\w+"(?: data-bc="\w+")?>|<\/span>/g, '');   /* 편집기 서식 꼬리표(기울임 · 밑줄 · 색)는 글만 */
-    const out = [], re = /\*\*([^*]+)\*\*/g; let i = 0, m; while ((m = re.exec(s))) { if (m.index > i) out.push({ text: s.slice(i, m.index), s: '' }); out.push({ text: m[1], s: 'font-weight:700;color:⟦값:회색-9⟧' }); i = m.index + m[0].length; } if (i < s.length || !out.length) out.push({ text: s.slice(i), s: '' }); return out; }
+    const out = [], re = /\*\*([^*]+)\*\*/g; let i = 0, m; while ((m = re.exec(s))) { if (m.index > i) out.push({ text: s.slice(i, m.index), s: '' }); out.push({ text: m[1], s: 'font-weight:⟦값:굵기-700⟧;color:⟦값:회색-9⟧' }); i = m.index + m[0].length; } if (i < s.length || !out.length) out.push({ text: s.slice(i), s: '' }); return out; }
   recBlocks(md) {
-    const B = [], P = 'display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.7;color:⟦값:회색-8⟧;overflow-wrap:anywhere', MK = 'flex:none;min-width:18px;color:⟦값:회색-6⟧;font-size:13px;line-height:1.85';
+    const B = [], P = 'display:flex;align-items:flex-start;gap:8px;font-size:⟦값:글자-14⟧px;line-height:1.7;color:⟦값:회색-8⟧;overflow-wrap:anywhere', MK = 'flex:none;min-width:18px;color:⟦값:회색-6⟧;font-size:⟦값:글자-13⟧px;line-height:1.85';
     let ol = 0;
     String(md || '').split('\n').forEach((ln) => {
       const t = ln.replace(/\s+$/, ''); if (!t.trim()) { ol = 0; return; }
       let m; const mk = (st, text, o) => B.push(Object.assign({ st, hr: false, txt: true, mk: '', mkOn: false, mks: MK, parts: this.recInline(text) }, o || {}));
       if (/^---+$/.test(t.trim())) { ol = 0; B.push({ hr: true, txt: false, st: '', mk: '', mkOn: false, mks: '', parts: [] }); }
-      else if ((m = /^(#{1,3}) (.*)$/.exec(t))) { ol = 0; mk('font-size:' + [17, 15, 14][m[1].length - 1] + 'px;font-weight:700;line-height:1.5;color:⟦값:회색-9⟧;margin-top:4px;overflow-wrap:anywhere', m[2]); }
+      else if ((m = /^(#{1,3}) (.*)$/.exec(t))) { ol = 0; mk('font-size:' + [17, 15, 14][m[1].length - 1] + 'px;font-weight:⟦값:굵기-700⟧;line-height:1.5;color:⟦값:회색-9⟧;margin-top:4px;overflow-wrap:anywhere', m[2]); }
       else if ((m = /^[-*] (.*)$/.exec(t))) { ol = 0; mk(P, m[1], { mk: '•', mkOn: true }); }
       else if ((m = /^(\d+)\. (.*)$/.exec(t))) { ol++; mk(P, m[2], { mk: ol + '.', mkOn: true }); }
-      else if ((m = /^\[( |x|X)?\] ?(.*)$/.exec(t))) { ol = 0; const on = /x/i.test(m[1] || ''); mk(P + (on ? ';color:#8A877F' : ''), m[2], { mk: on ? '☑' : '☐', mkOn: true, mks: MK + ';font-size:15px;color:' + (on ? '⟦값:초록-6|글자⟧' : '⟦값:회색-6|글자⟧') }); }
-      else if ((m = /^> \[!(\w*)\|([^\]]*)\] ?(.*)$/.exec(t))) { ol = 0; const BGC = { '': '#F1F1EF', gray: '#F1F1EF', brown: '#F4EEEE', orange: '#FBECDD', yellow: '#FBF3DB', green: '#EDF3EC', blue: '#E7F3F8', purple: '#F6F3F9', pink: '#FAF1F5', red: '#FDEBEC' }; mk('padding:8px 12px;background:' + (BGC[m[1]] || BGC['']) + ';border-radius:6px;font-size:14px;line-height:1.7;color:⟦값:회색-8⟧;overflow-wrap:anywhere', (m[2] ? m[2] + ' ' : '') + m[3]); }   /* 알림 상자 */
-      else if ((m = /^> ?(.*)$/.exec(t))) { ol = 0; mk('padding:6px 12px;border-left:3px solid #CFCCC5;background:#F7F7F5;border-radius:4px;font-size:14px;line-height:1.7;color:⟦값:회색-8⟧;overflow-wrap:anywhere', m[1]); }
-      else { ol = 0; mk('font-size:14px;line-height:1.7;color:⟦값:회색-8⟧;overflow-wrap:anywhere', t); }
+      else if ((m = /^\[( |x|X)?\] ?(.*)$/.exec(t))) { ol = 0; const on = /x/i.test(m[1] || ''); mk(P + (on ? ';color:#8A877F' : ''), m[2], { mk: on ? '☑' : '☐', mkOn: true, mks: MK + ';font-size:⟦값:글자-15⟧px;color:' + (on ? '⟦값:초록-6|글자⟧' : '⟦값:회색-6|글자⟧') }); }
+      else if ((m = /^> \[!(\w*)\|([^\]]*)\] ?(.*)$/.exec(t))) { ol = 0; const BGC = { '': '#F1F1EF', gray: '#F1F1EF', brown: '#F4EEEE', orange: '#FBECDD', yellow: '#FBF3DB', green: '#EDF3EC', blue: '#E7F3F8', purple: '#F6F3F9', pink: '#FAF1F5', red: '#FDEBEC' }; mk('padding:8px 12px;background:' + (BGC[m[1]] || BGC['']) + ';border-radius:6px;font-size:⟦값:글자-14⟧px;line-height:1.7;color:⟦값:회색-8⟧;overflow-wrap:anywhere', (m[2] ? m[2] + ' ' : '') + m[3]); }   /* 알림 상자 */
+      else if ((m = /^> ?(.*)$/.exec(t))) { ol = 0; mk('padding:6px 12px;border-left:3px solid #CFCCC5;background:#F7F7F5;border-radius:4px;font-size:⟦값:글자-14⟧px;line-height:1.7;color:⟦값:회색-8⟧;overflow-wrap:anywhere', m[1]); }
+      else { ol = 0; mk('font-size:⟦값:글자-14⟧px;line-height:1.7;color:⟦값:회색-8⟧;overflow-wrap:anywhere', t); }
     });
     return B;
   }
