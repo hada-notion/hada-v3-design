@@ -67,7 +67,7 @@
   addNew(tk, by) {
     { const AO = typeof this.decOpen === 'function' ? this.decOpen() : this.HK().addRow; if (AO) { AO(Object.assign({}, this.preOf(by))); return; } }   /* 추가를 화면이 맡음(명세 hooks.addRow — 보조창 새 줄 입력이 없는 화면) */
     const S = this.state, cur = S.nwId;
-    if (cur && tk == null) { const D0 = this.rows(), i0 = D0.findIndex((r) => r.nid === cur); if (i0 >= 0) { this.setState({ row: i0, none: false, aside: true, mm: null, pop: null }); this.nwFocus(); setTimeout(() => this.nwFlash(), 60); return; } }
+    if (cur && tk == null) { const D0 = this.rows(), i0 = D0.findIndex((r) => r.nid === cur); if (i0 >= 0 && !this.asideBlock()) { this.setState({ row: i0, none: false, aside: true, mm: null, pop: null }); this.nwFocus(); setTimeout(() => this.nwFlash(), 60); return; } }
     if (cur) this.HK().endNew();
     const tab0 = this.state.stab || 0, mvG = !this.canAdd(tab0), tab = mvG ? this.addAt() : tab0, TS = this.TS();
     if (mvG) { clearTimeout(this._mvT); this.setState({ mv: { j: tab0, l: this.TL()[tab0][0] } }); this.cbFlash(); } else if (this.state.mv) { clearTimeout(this._mvT); this.setState({ mv: null }); }
@@ -78,7 +78,7 @@
     LX.add = LX.add.filter((x) => !x.draft);
     LX.add.push(Object.assign({ name: '' }, typeof this.decDefs === 'function' ? this.decDefs() : (this.HK().newRow ? this.HK().newRow() : {}), from ? {} : this.preOf(by), from || {}, { nid, draft: true }));   /* 누른 자리 값 = preOf */   /* 새 줄 기본값 = 명세 hooks.newRow(대표 261208 "기본값은 각 DB나 메뉴 보기에서") */
     this.setState({ lx: LX, nwId: nid, stab: tab, mm: null, pop: null, fm: null, prOpen: false, nwu: from ? { any: true } : null });
-    const D = this.rows(); this.setState({ row: D.findIndex((r) => r.nid === nid), none: false, aside: true, dtab: 0 });
+    const D = this.rows(); if (!this.asideBlock()) this.setState({ row: D.findIndex((r) => r.nid === nid), none: false, aside: true, dtab: 0 });
     this.nwFocus();
   }
   TLabel(i) { return (this.TL()[i] || [''])[0]; }
@@ -320,7 +320,7 @@
     if (!n) return;
     if (!(o && o.cf) && this.actAsk(act, list, R)) return;   /* 동작 성격 · 같이 휴지통 확인(4-05): 물어야 하면 확인 창을 열고 여기서 멈춤 — 확인 뒤 cf:1로 다시 */
     const one = "'" + (names[0] || this.nwPh()) + "'";
-    if (act === 'open') { this.setState({ row: D.findIndex((r) => this.sk(r) === this.sk(R[0])), none: false, aside: true, mm: null }); return; }
+    if (act === 'open') { if (this.asideBlock()) return; this.setState({ row: D.findIndex((r) => this.sk(r) === this.sk(R[0])), none: false, aside: true, mm: null }); return; }
     let msg = '';
     if (act === 'dup') { { const H = this.HK(), L = R.map((r0) => ({ r: { name: r0.name + ' 사본', dup: true }, next: Object.assign({}, (H.edBuild && H.edBuild(r0)) || {}) })), e = L.map((x) => this.rowRule(x.r, x.next, { by: 'dup' })).find(Boolean) || this.rowsRule(L); if (e) { this.notice('복제하지 않았습니다 — ' + e); return; } }   /* 사본도 줄 규칙을 거침(모든 입구) */
       R.forEach((r0) => { const nm = r0.name; let k = 1, nn = nm + ' 사본'; while (D.some((r) => r.name === nn) || LX.dup.some((d) => d.name === nn)) { k++; nn = nm + ' 사본 ' + k; } LX.dup.push({ src: nm, k: this.sk(r0), name: nn }); }); msg = (n === 1 ? one + ' 사본을' : n + this.SPEC().unit + ' 사본을') + ' 생성했습니다'; }
@@ -589,7 +589,7 @@
   }
   renderVals0() {
     const v = Object.assign({}, this.shellVals(), this.boardVals());
-    if (v.rows) v.rows = v.rows.map(r => ({ ...r, pick: () => { if (r.pick) r.pick(); this.setState({ aside: true, none: false }); } }));
+    if (v.rows) v.rows = v.rows.map(r => ({ ...r, pick: () => { if (r.pick) r.pick(); if (!this.asideBlock()) this.setState({ aside: true, none: false }); } }));
     return v;
   }
   // 공용 보조창(대표 261209 카드 머리, 과제 261209-보조창공용기준) — 화면은 명세 aside만 적는다:

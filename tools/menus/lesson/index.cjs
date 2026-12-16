@@ -29,7 +29,7 @@ module.exports = {
   { id: "slog", noScreen: true, dash: DASH.slog, after: "prog", file: "StudyLogs.dc.html", m: [7, 3], title: "학습기록", tn: "기록", noun: "기록", unit: "건",
     tabs: ["학습기록", "이번 주", "지난 기록"], stChips: { vals: ["이번 주", "지난 기록"], now: ["이번 주"], view: "전체", label: "기간" },
     /* 학습기록 1:3(탭설계-05 1-1): 왼쪽 = 쓰기 전 수업(수업 DB, 끝난 수업 중 기록 안 쓴 것) · 오른쪽 = 학습기록 목록. 단끼리 거르지 않음(link 없음) */
-    tabDash: { "학습기록": { cols: "1:3", left: { src: "screen:lessonstd", t: "쓰기 전 수업", unit: "회", kinds: ["list"], where: { "상태": "완료", "기록": "작성 전" }, line: { t: "{클래스}", s: "{날짜} {시간}", b: "작성 전" }, sort: "날짜", none: "기록 쓸 수업이 없습니다" }, right: { src: "screen:slogstd", t: "학습기록", unit: "건", kinds: ["list"], line: { t: "{학생}", s: "{날짜} · {교재}" }, sort: "-날짜", none: "아직 학습기록이 없습니다" } } },
+    tabDash: { "학습기록": { cols: "R", left: { src: "screen:lessonstd", t: "쓰기 전 수업", unit: "회", kinds: ["list"], where: { "상태": "완료", "기록": "작성 전" }, line: { t: "{클래스}", s: "{날짜} {시간}", b: "작성 전" }, sort: "날짜", none: "기록 쓸 수업이 없습니다" }, right: { src: "screen:slogstd", t: "학습기록", unit: "건", kinds: ["list"], line: { t: "{학생}", s: "{날짜} · {교재}" }, sort: "-날짜", none: "아직 학습기록이 없습니다" } } },
     cols: ["학생", "수업", "날짜", "교재", "나간 단원", "과제", "평가", "학부모에게 보임", "내용"], date: ["날짜"], sel: ["학생", "과제", "평가", "학부모에게 보임"],
     doc: "내용",   // 기록 탭 편집기(대표 261211)
     rows: [] },
