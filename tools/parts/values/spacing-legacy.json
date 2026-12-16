@@ -28,8 +28,6 @@
  },
  "tools/menus/parts/core/02-markup.txt": {
   "간격-10": 1,
-  "간격-5": 1,
-  "간격-6": 2,
   "여백-화면": 3
  },
  "tools/menus/parts/field-lib.js": {
