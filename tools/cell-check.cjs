@@ -19,7 +19,11 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
   const ev0 = async (expr) => { const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }); if (r.result && r.result.exceptionDetails) throw new Error("평가 오류: " + JSON.stringify(r.result.exceptionDetails.exception || r.result.exceptionDetails.text).slice(0, 300)); return r.result && r.result.result ? r.result.result.value : undefined; };
   const shot = async (name) => { const s = await send("Page.captureScreenshot", { format: "png" }); fs.writeFileSync(path.join(OUT, name), Buffer.from(s.result.data, "base64")); };
   const res = []; const ok = (name, cond, note) => { res.push([name, !!cond, note || ""]); console.log((cond ? "통과 " : "실패 ") + name + (note ? " — " + note : "")); };
-  const go = async (scr) => { await send("Page.navigate", { url: base + "/app/" + scr + ".html" }); await sleep(1200); for (let i = 0; i < 60 && !(await ev("document.body && document.body.innerText.length > 300")); i++) await sleep(100); await sleep(800); };
+  /* 시작 화면(학생 메뉴가 신규문의 · 재원생 …으로 쪼개진 뒤엔 "처음 화면 = 추가되는 표"가 아님): regress.cjs와 같은 길 — 데이터 표지를 먼저 넣고(안 넣으면 저장이 비워짐) 화면을 연 뒤, 같이 쓰는 화면(stu · clsstd …)은 껍데기가 메뉴를 열 때 보내는 goto 메시지로 [rs, ss] 메뉴를 엶 */
+  const SRC0 = fs.readFileSync(path.join(ROOT, "app", "stu.html"), "utf8"), DMARK = SRC0.match(/M='hada-v3-data',V='([^']+)'/)[1];
+  const go = async (scr, rs, ss, tab) => { const pre = (await send("Page.addScriptToEvaluateOnNewDocument", { source: `try{ localStorage.setItem('hada-v3-data','${DMARK}'); }catch(e){}` })).result.identifier; await send("Page.navigate", { url: base + "/app/" + scr + ".html" }); await sleep(1200); for (let i = 0; i < 60 && !(await ev("document.body && document.body.innerText.length > 300")); i++) await sleep(100); await sleep(800); await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: pre });
+    if (typeof rs === "number") { const m = await ev(`(async () => { const get = () => { try { return eval('comp'); } catch (e) { return null; } }; let c = get(); for (let i = 0; i < 100 && !(c && c.state); i++) { await new Promise((r) => setTimeout(r, 100)); c = get(); } if (!c) return 'comp 없음(10초)'; if (c.state.rs === ${rs} && c.state.ss === ${ss}) return 'ok'; window.postMessage({ hada: 1, goto: 1, rs: ${rs}, ss: ${ss} }, '*'); for (let i = 0; i < 30 && !(c.state.rs === ${rs} && c.state.ss === ${ss}); i++) await new Promise((r) => setTimeout(r, 100)); return c.state.rs === ${rs} && c.state.ss === ${ss} ? 'ok' : '메뉴 ' + c.state.rs + ',' + c.state.ss; })()`); if (m !== "ok") throw new Error("시작 메뉴를 못 엶 [" + rs + "," + ss + "]: " + m); await sleep(600); }
+    if (tab) { const t = await ev(`(async () => { const t = [...document.querySelectorAll('[role=tab]')].find((x) => x.textContent.trim().startsWith(${JSON.stringify(tab)})); if (!t) return '탭 없음'; const r = t.getBoundingClientRect(), o = { bubbles: true, cancelable: true, clientX: r.left + 10, clientY: r.top + r.height / 2, button: 0, pointerId: 1, pointerType: 'mouse' }; if (t.__h && t.__h.pointerdown && !t.__h.click) { t.dispatchEvent(new PointerEvent('pointerdown', o)); await new Promise((r2) => setTimeout(r2, 80)); window.dispatchEvent(new PointerEvent('pointerup', o)); } else t.click(); return 'ok'; })()`); if (t !== "ok") throw new Error("시작 탭을 못 엶 " + tab + ": " + t); await sleep(800); } };   /* 신규문의 메뉴는 문의현황(대시) 탭으로 열려서 [+ 추가]가 되는 문의학생 탭을 눌러 둠 */
   const D = (js) => ev(`(async()=>{ const sl=(m)=>new Promise(r=>setTimeout(r,m)); const B=()=>document.querySelector('[data-addbtn]');
     const cell=(rn,col)=>{ const row=document.querySelector('.tbx-row[data-rn="'+rn+'"]'); if(!row) return null; if(col==='이름') return row.querySelector('[data-colid="-1"]'); const hs=[...document.querySelectorAll('.tbx-hc')]; const h=hs.find(x=>x.textContent.trim().startsWith(col)); if(!h) return null; return row.querySelector('[data-colid="'+h.dataset.colid+'"]'); };
     const VE=()=>{ const i=document.querySelector('input[data-ce]'); return !!i && getComputedStyle(i).opacity!=='0'; };
@@ -29,7 +33,7 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
     const key=async(k)=>{ const i=document.querySelector('input[data-ce]'); i.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true})); await sl(1300); };
     ${js} })()`);
   // 할 일(바로 줄이 생기는 표)
-  await go("todo");
+  await go("todostd", 2, 2, "표");
   await D(`B().click(); for(let i=0;i<30&&!document.querySelector('.tbx-row[data-rn]');i++) await sl(1300); await sl(1300); return 1;`);
   const hd = await D(`return [...document.querySelectorAll('.tbx-hc')].map(x=>x.textContent.trim().split(/\\s/)[0]);`);
   ok("할 일: 새 줄 · 머리 열", (hd || []).length >= 3, JSON.stringify(hd));
@@ -81,7 +85,7 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
   const hv = await D(`const row=document.querySelector('.tbx-row[data-rn]'); row.dispatchEvent(new MouseEvent('mouseover',{bubbles:true})); await sl(300); return getComputedStyle(row).backgroundColor;`);
   ok("줄에 마우스를 올려도 줄 바탕은 그대로(흰색)", /255, 255, 255/.test(hv), hv);
   // 학생 표: 새 학생 저장 뒤 학교 칸 수정 · 상태 칸은 보조창 안내
-  await go("stu");
+  await go("stu", 3, 1, "문의학생");
   await D(`B().click(); await sl(1300); const m=document.querySelector('[data-ami="0"]'); if(m) m.click(); await sl(700); const i=document.querySelector('[data-nw] input'); const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; set.call(i,'하시현'); i.dispatchEvent(new Event('input',{bubbles:true})); await sl(1300); document.querySelector('.nwft3').click(); await sl(700); return 1;`);
   const t0 = await D(`const tabs=[...document.querySelectorAll('[role=tab],button')].filter(b=>/^전체/.test(b.textContent.trim())); if(tabs[0]) tabs[0].click(); await sl(500); return !!document.querySelector('.tbx-row[data-rn="하시현"]');`);
   ok("학생: 새 학생 줄", t0, String(t0));
