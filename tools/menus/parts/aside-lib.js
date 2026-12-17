@@ -92,14 +92,17 @@
   ieCancel() { this.ieAwayOff(); if (this.state.nwu && this.state.nwu.sp) this.nwDdPop(false); if (this.state.nwId) this.setState({ ie: null }); else this.setState({ ed: null, nwu: null, ie: null }); }
   asDocMode(DC, r, tab) {
     this._docShown = !!DC;   /* 보조창에 기록 칸이 보이면 글자 키는 표 칸에 쓰지 않음(_kd) */
-    if (!DC) return { docView: false, docEdOn: false, docEmpty: false, docEdKey: () => {}, docEdit: () => {}, docSave: () => {}, docCancel: () => {}, docDraft: () => {} };
+    if (!DC) return { docTi: '', docEye: () => {}, docPen: () => {}, docView: false, docEdOn: false, docEmpty: false, docEdKey: () => {}, docEdit: () => {}, docSave: () => {}, docCancel: () => {}, docDraft: () => {} };
     let empty = true; try { const B = JSON.parse(DC.v || '[]'); empty = !(Array.isArray(B) && B.some((b) => String((b && (b.h || b.t2 || b.text)) || '').replace(/<[^>]*>/g, '').trim() || (b && b.t && !/^(p|h1|h2|h3|ul|ol|todo|quote|call)$/.test(b.t)))); } catch (e) { empty = !String(DC.v || '').trim(); }
     const key = this.rowKey(r) + ':' + (tab || ''), M = this._docDrafts || (this._docDrafts = {}), dr = M[key];
     const ed = !!dr || (this.state.docEd === key && this._docLive === key);   /* 편집 = 이 화면에서 누른 때 · 저장 안 한 글이 남은 때 */
     this._docKey = key; this._docDC = DC;   /* 단추 손잡이는 처음 그린 때 것이 남을 수 있어 지금 줄 · 칸을 this에서 읽음 */
     const out = () => { delete M[this._docKey]; this._docLive = null; this.setState({ docEd: null, docN: (this.state.docN || 0) + 1 }); };
     const go0 = () => { this._docLive = this._docKey; this.setState({ docEd: this._docKey, cs: null }); let n = 0; const go = () => { const el = document.querySelector('[data-asdoc="edit"] hada-doc'), e2 = el && el.shadowRoot && el.shadowRoot.querySelector('.ed'); if (!e2 || !el._ready) { if (n++ < 30) setTimeout(go, 40); return; } e2.focus(); if (el._caret) el._caret(e2.lastElementChild || e2, true); }; setTimeout(go, 120); };   /* 누르면 글 끝에 커서 */
-    return { docView: !ed, docEdOn: ed, docEmpty: !ed && empty, docEdV: dr ? JSON.stringify(dr) : (DC.v || '[]'),
+    const on1 = '⟦값:회색-1|글자⟧', off = 'transparent';   /* 기록 탭 제목 줄 오른쪽 눈(보기)·펜(편집) — 탭 안 도구는 그 탭 본문 오른쪽 위(대표 261217 작은 창 시안) */
+    return { docTi: DC.title || DC.label || '기록', docEyeBg: ed ? off : on1, docPenBg: ed ? on1 : off, docEyeInk: ed ? '⟦값:회색-6|글자⟧' : '⟦값:회색-9|글자⟧', docPenInk: ed ? '⟦값:강조|글자⟧' : '⟦값:회색-6|글자⟧', docEyeP: String(!ed), docPenP: String(ed),
+      docEye: () => { if (!ed) return; const el = document.querySelector('[data-asdoc="edit"] hada-doc'); if (el && el.flush) el.flush(); const B = M[this._docKey], D = this._docDC; if (B && D && D.change) D.change({ detail: { value: B } }); out(); }, docPen: () => { if (!ed) go0(); },
+      docView: !ed, docEdOn: ed, docEmpty: !ed && empty, docEdV: dr ? JSON.stringify(dr) : (DC.v || '[]'),
       docEdKey: (e) => { if (e && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go0(); } },
       docDraft: (e) => { const B = e && e.detail && e.detail.value; if (B) M[this._docKey] = B; },   /* 적는 동안은 모아 두기만(줄 · 탭마다) */
       docSave: () => { const el = document.querySelector('[data-asdoc="edit"] hada-doc'); if (el && el.flush) el.flush(); const B = M[this._docKey], D = this._docDC; if (B && D && D.change) D.change({ detail: { value: B } }); out(); },
@@ -152,7 +155,7 @@
     { const M = !isNw && sel0 && typeof this.SPEC().meta === 'function' ? this.SPEC().meta(r) || null : null;   /* 보조창 하단 메타데이터(공용, 대표 261211 ⑥): 명세 meta(r) = { cb, ca, ub, ua } 있으면 모든 탭 아래 고정 · 없으면 줄 없음 */
       Object.assign(v.ah, { mtOn: !!M, mt1: M ? '생성 ' + (M.cb || '—') + ' · ' + (M.ca || '—') : '', mt2: M ? '최종 편집 ' + (M.ub || '—') + ' · ' + (M.ua || '—') : '' }); }
     Object.assign(v.ah, this.cfmOpenVals() || (!isNw && sel0 ? this.asBtns(K, r) : { pvOn: false, btnsOn: false, cfOn: false }));   /* 영향 미리보기 · 단추 줄 · 확인 창(공용 슬롯) — 명세 blocks의 pv · btns · send */
-    if (v.ah.docEdOn) Object.assign(v.ah, { ftOn: true, ftMsg: 'Ctrl+Enter 저장 · Esc 블록 선택 · / 블록', ftInk: '#8F8C85', ftErr: '0', ftCancel: v.ah.docCancel, ftTempOn: false, ftSave: v.ah.docSave, ftKey: no });   /* 기록 편집 중 = 보조창 아래 취소 · 저장 */
+    if (v.ah.docEdOn) Object.assign(v.ah, { ftOn: true, ftMsg: '', ftInk: '#8F8C85', ftErr: '0', ftCancel: v.ah.docCancel, ftTempOn: false, ftSave: v.ah.docSave, ftKey: no });   /* 기록 편집 중 = 보조창 아래 취소 · 저장 */
   }
   // 보조창 기록 탭 편집기 위 칸 줄(blocks.doc.top = [[칸…]…], 줄마다 한 줄): 칸 = { key, nm, label, pill(고정 알약) | chip(고정 칩) | link(글자 단추) | 기본 태그(bg · ink · dot),
   //   opts[{ label, on, bg, ink, dot, go }] 고르기 · at{ v, input(값) } 날짜 시간 } — 누르면 아래에 목록이 열리고 고르면 go 뒤 닫힘, 바깥을 누르거나 Esc면 닫힘(열린 칸 = 상태 asFd)
