@@ -598,8 +598,9 @@
   // 상담 잡기 일시 한 칸 창(flow:'mid'): 단계(kd)만 고정 — 저장하면 그 단계 상담이 '예정'으로 생김(서버: 미래 at + 상태 '예정'). 원장 · 실장만(강사는 상담 줄을 못 만듦, 서버 답 #50)
   stuCnCtx(nm, kd) {
     const p = (k) => String(k).padStart(2, '0'), d0 = new Date(); d0.setDate(d0.getDate() + 1);
-    return { nm, kd, can: this.stuCanMake(), at0: d0.getFullYear() + '-' + p(d0.getMonth() + 1) + '-' + p(d0.getDate()) + 'T15:00', pend: this.stuLast(nm) || null, slot: this.stuCnSlot(),
-      ok: (at, z) => { const L = this.recL(); L.push(this.recTouch({ id: this.recNewId(), kind: '상담', sub: '학생 상담', at, st: '예정', stu: [nm], who: '', how: '', by: (z && z.by) || '', md: '', step: kd }, true)); this.recSave(L); return { ok: 1, fail: [] }; } };
+    const RG = this.optNames('정규상담 세부');
+    return { nm, kd, kds: this.stuStepNames(), regs: RG.length ? RG : ['학생 상담', '학부모 상담'], can: this.stuCanMake(), at0: d0.getFullYear() + '-' + p(d0.getMonth() + 1) + '-' + p(d0.getDate()) + 'T15:00', pend: this.stuLast(nm) || null, slot: this.stuCnSlot(),
+      ok: (at, z) => { const L = this.recL(); L.push(this.recTouch({ id: this.recNewId(), kind: '상담', sub: z && z.gu === '정규상담' ? z.kd : '', at, st: '예정', stu: [nm], who: '', how: (z && z.how) || '', by: (z && z.by) || '', md: (z && z.md) || '', step: z ? (z.gu === '정규상담' ? '' : z.kd) : kd }, true)); this.recSave(L); return { ok: 1, fail: [] }; } };
   }
   // 상담 잡기 창의 시간 격자(C-P58) 선언 — 줄 = 재직 원장 · 실장 · 강사(직원 화면 줄), 점유 = 이미 잡힌 예정 상담(상담 기록), 근무 = 직원 줄의 요일 · 시각. 직원 줄을 못 읽으면 null(옛 일시 칸 + 담당 칸 그대로). ?srv=1에서는 이 세 함수의 원천만 서버 데이터로 바뀜
   stuCnSlot() {
@@ -624,7 +625,7 @@
   stuNextStepKd(r) { const L = this.stuStepNames(), k = L.indexOf(this.stuStep(r)); return k >= 0 && k < L.length - 1 ? L[k + 1] : L[0]; }   /* 다음 상담 단계(보조창 ⋯ · 줄 ⋯ '상담 잡기'가 미리 채움) — 옵션 › 상담 단계 순서(2-4 opt-inq-steps 자리) */
   stuCloseOpen(r, after) { if (typeof this.openConfirm !== 'function') return; this.winOpen('close', { nm: r.name, can: this.stuCanMake(), today: this.today(), save: ({ why, on }) => { this.stuInqCloseSave(r, on, why); if (after) after(); return { ok: 1, fail: [] }; } }); }
   stuInqCloseSave(r, on, why) { const S = this.state, before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})); LX.cl = Object.assign({}, LX.cl || {}, { [this.rowKey(r)]: { on, why } }); this.keepAct(() => this.setState({ lx: LX, mm: null })); this.notice("'" + r.name + "' · 문의를 종료했습니다 (등록보류 탭에서 봄)", before); }   /* 체험 = 브라우저 저장(lx.cl) — 서버 모드는 srv-stu.js가 문의종료일 · 문의종료사유로 바꿔 끼움 */
-  stuCnOpen(nm, kd, after) { if (typeof this.openConfirm === 'function') { const c = this.stuCnCtx(nm, kd), ok = c.ok; if (after) c.ok = (at) => { const r = ok(at); if (r && r.ok) after(); return r; }; this.winOpen('consult', c); } else this.stuCnNew(nm, kd); }
+  stuCnOpen(nm, kd, after) { if (typeof this.openConfirm === 'function') { const c = this.stuCnCtx(nm, kd), ok = c.ok; if (after) c.ok = (at, z) => { const r = ok(at, z); if (r && r.ok) after(); return r; }; this.winOpen('consult', c); } else this.stuCnNew(nm, kd); }
   stuEnrOpen(nm, after) { if (typeof this.openConfirm === 'function') this.winOpen('enroll', this.stuEnrCtxIeum(nm, after)); else this.enrGo({ nw: nm }); }
   // 이음 2→3(조립-01b 4장): 상담 결과 → 수강등록 — 시작일 미리 채움 = 희망 시작일(없으면 오늘) · 저장하면 등록 보류를 끄고 이 상담을 완료로(after)
   stuWish(s) { const m = String(this.attrText(s, '희망 시작일') || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); return m ? m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2) : ''; }
