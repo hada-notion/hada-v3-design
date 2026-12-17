@@ -14,7 +14,7 @@ const FRAME_PIECES = { frame: FR, edit: ED, num: NU, rows: RO, chart: CH };
 
 // ── 예시 값 (색은 values.json 이름) ──
 const INK = C("회색-9"), SUB = C("회색-6"), LINE = C("회색-2.2"), OFFW = C("회색-1.2"), ACC = C("파랑-7"), ACCB = C("파랑-2");
-const card0 = { id: "c", dk: "", dsp: "", cs: "", numOn: false, numOff: true, chPop: false, chGearOn: false, chGear: null, chGearBg: C("회색-1"), chVsOn: false, chVs: [], chLeg: [], chSub: "", chT: "", edOn: false };
+const card0 = { id: "c", dk: "", dsp: "", cs: "", numOn: false, numOff: true, chPop: false, chGearOn: false, chGear: null, chGearBg: C("회색-1"), chVsOn: false, chVs: [], chVwOn: false, chVw: "", chVsPOn: false, chVsPT: "", chLeg: [], chSub: "", chT: "", edOn: false };
 const leg = (c, t, tip) => ({ c, t, on: true, cur: "pointer", op: 1, td: "none", tip: tip || t + " 보이기·감추기" });
 const seg = (f, c, rad, tip) => ({ f, c, bt: "0", rad, tip });
 const pk = (t) => ({ label: t, on: false, bg: C("회색-1"), ink: C("회색-8") });
