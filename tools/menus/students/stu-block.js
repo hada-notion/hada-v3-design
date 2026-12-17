@@ -136,6 +136,10 @@
     rowAct: (act, names, LX, D, who, R) => { if (act !== 'hold' && act !== 'unhold') return null;
       LX.hold = LX.hold || {}; (R || []).forEach((r) => { if (!(r.enr || []).length) LX.hold[this.rowKey(r)] = act === 'hold'; });
       return who + (act === 'hold' ? ' · 등록 보류로 이동했습니다' : ' · 신규문의로 되돌렸습니다'); },
+    // 줄 끝 단추(대표 261217 '문의학생 표 줄에 [⏸ 보류] [✓ 등록] — 아이콘 + 글자'): 신규문의 · 수강 예정 줄만. 보류 = 켜고 끄기(holdSet), 등록 = 공용 수강등록 창(stuEnrOpen)
+    rowBtnsOn: () => (this.rows() || []).some((r) => r && (r.status === '신규문의' || r.status === '수강 예정') && !(r.enr || []).length),
+    rowBtns: (r) => { if (!r || !(r.status === '신규문의' || r.status === '수강 예정') || (r.enr || []).length || !this.stuCanMake()) return []; const h = this.holdOf(r), nm = this.stuN(r.name);
+      return [{ t: h ? '보류 풀기' : '보류', ic: 'M9 5v14M15 5v14', go: () => this.holdSet(r, !h) }, { t: '등록', ic: 'M20 6 9 17l-5-5', tone: 'main', go: () => this.stuEnrOpen(nm) }]; },
     rowMenu: (r, go) => { const k = this.stuStKind(r.status), me = this.stuCanMake(), pick = (f) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ mm: null }); f(); }; if (!me) return [];
       return []; },   /* 줄 ⋯ 의 상담 잡기 · 문의 종료는 공용 줄 동작(stuActions cn-plan · inq-close)이 이미 넣음 — 여기서 또 넣으면 같은 항목이 두 번(검수 261214) */
     // 열: 이름 · 종류 · 값(get: 줄 r, 덧붙은 값 e = extra) · 저장 열쇠(key, 없으면 표에서 못 고침)
