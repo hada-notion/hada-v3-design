@@ -77,7 +77,7 @@
     const mine = (x) => x.stu.includes(name) || x.stu.includes(k0) || x.stu.includes(meV), all = this.recL(), L0 = all.filter(mine);
     const edx = S.recEd ? L0.find((x) => x.id === S.recEd) : null;
     // 대표 261208 "기록 탭 세련되게" — 1안: 피드 맨 위 입력칸 하나(누르면 펼침) · 보기는 밑줄 탭(전체 · 상담 · 메모) · 예정 · 후속 필요는 목록 맨 위
-    const kind = edx ? edx.kind : this.recKindOf(S.recSub), isC = kind === '상담', SB = this.recSubs()[kind], sub = edx ? edx.sub : (SB.includes(S.recSub) ? S.recSub : SB[0]), isP = isC && sub === '학부모 상담', tab = ['전체', '상담', '메모'].includes(S.recTab) ? S.recTab : '전체';
+    const kind = edx ? edx.kind : this.recKindOf(S.recSub), isC = kind === '상담', SB = this.recSubs()[kind], sub = edx ? edx.sub : (SB.includes(S.recSub) ? S.recSub : SB[0]), isP = isC && sub === '학부모 상담', tab = '전체';
     const at = S.recAt || (edx && edx.at) || now, who = S.recWho || (edx && edx.who) || '어머니', how = S.recHow || (edx && edx.how) || '전화';
     const stu = S.recStuFor === name && S.recStu ? S.recStu : [meV], md = S.recDraft || '', can = !!md.trim() || (isC && !edx && at > now);
     const sig = this.recSlashList(S.recSl);
@@ -119,7 +119,7 @@
     const openEd = (x) => this.setState({ recW: true, recEd: x.id, recKind: x.kind, recSub: x.sub, recAt: x.at, recWho: x.who, recHow: x.how, recStu: x.stu.slice(), recStuFor: name, recDraft: x.md || '', recSl: null });
     const cardOf = (x, hd) => { const st = this.recSt(x), pend = st === '예정' || st === '후속 필요', open = !!(S.recOpen || {})[x.id], C = this.recStC()[st] || ['#EFEEEB', '⟦값:회색-6|글자⟧'];
       const pv = this.recPlain(x.md) || (this.recIsC(x) ? '본문이 아직 없습니다. 상담 뒤에 눌러서 기록을 남기세요.' : ''), sub = this.recIsC(x) ? [x.who, x.how].filter(Boolean).join(' · ') : '';
-      return { tags: [Object.assign(tg(x.sub), { nm: x.kind + ' · 구분' })].concat(x.who ? [Object.assign(tg(x.who, 1), { nm: '상대' })] : [], x.how ? [Object.assign(tg(x.how, 1), { nm: '방식' })] : []), id: x.id, hd, hdOn: !!hd, ini: String(x.by || '').slice(0, 1), by: x.by, abg: this.recAv(x.by)[0], aink: this.recAv(x.by)[1], meta: this.recFmt(x.at), kind: x.kind + ' · ' + x.sub, mmOn: !this.recIsC(x), metaT: [this.recFmt(x.at), x.by].filter(Boolean).join(' · '), tagT: [x.sub, x.who, x.how].filter(Boolean).join(' · ') + (x.stu.length > 1 ? ' · 함께 ' + x.stu.join(' · ') : ''),   /* 태그 칩 3개 → 회색 한 줄(대표 261217 '메모탭 디자인 매우 안좋아') */ kbg: this.recPal(COL[x.sub] || '회색')[0], kink: this.recPal(COL[x.sub] || '회색')[1],
+      return { tags: [Object.assign(tg(x.sub), { nm: x.kind + ' · 구분' })].concat(x.who ? [Object.assign(tg(x.who, 1), { nm: '상대' })] : [], x.how ? [Object.assign(tg(x.how, 1), { nm: '방식' })] : []), id: x.id, hd, hdOn: !!hd, ini: String(x.by || '').slice(0, 1), by: x.by, abg: this.recAv(x.by)[0], aink: this.recAv(x.by)[1], meta: this.recFmt(x.at), kind: x.kind + ' · ' + x.sub, mmOn: !this.recIsC(x), metaT: [this.recFmt(x.at), x.by, st].filter(Boolean).join(' · '), tagT: [x.sub, x.who, x.how].filter(Boolean).join(' · ') + (x.stu.length > 1 ? ' · 함께 ' + x.stu.join(' · ') : ''),   /* 태그 칩 3개 → 회색 한 줄(대표 261217 '메모탭 디자인 매우 안좋아') */ kbg: this.recPal(COL[x.sub] || '회색')[0], kink: this.recPal(COL[x.sub] || '회색')[1],
         stOn: !!st, st, sbg: C[0], sink: C[1], stuOn: x.stu.length > 1, stuT: x.stu.join(' · '), subOn: !!sub, sub, pv, pvInk: x.md ? '⟦값:회색-8|글자⟧' : '#8A877F', open, closed: !open, blocks: this.recBlocks(x.md), hasBody: !!String(x.md || '').trim(),
         box: 'box-sizing:border-box;display:flex;flex-direction:column;gap:8px;' + (false ? 'padding:12px 14px;border-radius:12px;background:#F1F4FB;border:1px solid #DCE5F8' : 'padding:16px 2px;border-bottom:⟦값:선-구분⟧'), actOn: pend, edOn: S.recEd === x.id,
         toggle: this.recIsC(x) ? () => { const pg = (((this.SPEC && this.SPEC().aside) || {}).pages || {})['P-상담']; if (pg) this.setState({ apg: { kind: 'P-상담', key: x.id, dtab: (this.state || {}).dtab || 0 }, dtab: 0, emDr: null }); else this.recCnGo(x); } : () => this.setState({ recOpen: Object.assign({}, S.recOpen || {}, { [x.id]: !open }) }),   /* 상담 카드 본문을 눌러도 '상담에서 보기 →'와 같은 상담 하위 페이지로 */
@@ -131,7 +131,7 @@
     const inTab = (t) => (x) => t === '전체' || (t === '상담' ? this.recIsC(x) : x.kind === '메모');
     const lst = L0.filter(inTab(tab)).filter((x) => !isPend(x)).sort((a, b) => b.at.localeCompare(a.at)), pinT = pin.filter(inTab(tab));
     const feedL = L0.filter(inTab(tab)).sort((a, b) => String(b.at).localeCompare(String(a.at))), cards = feedL.map((x) => cardOf(x, ''));   /* ⑧ 대표 261211: 예정 · 후속 필요도 피드 안 상태 태그로 */
-    const V = ['피드', '목록', '캘린더'].includes(S.recV) ? S.recV : '피드';
+    const V = '피드';   /* 메모 탭 = 피드 하나(대표 261217 '불필요한 칩 다 빼 · 처음부터') — 보기 바꾸기 · 거르기 칩 없음 */
     const p2 = (n) => String(n).padStart(2, '0'), stC = this.recStC();
     const rowOf = (x) => { const st = this.recSt(x), m = /^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/.exec(x.at || ''), open = !!(S.recLOpen || {})[x.id], pv = this.recPlain(x.md), C = stC[st] || ['#EFEEEB', '⟦값:회색-6|글자⟧'];
       return { id: x.id, d: m ? (+m[2]) + '/' + (+m[3]) + (this.recIsC(x) ? ' ' + m[4] + ':' + m[5] : '') : '', k: this.recIsC(x) ? x.sub : '메모 · ' + x.sub, kbg: this.recPal(COL[x.sub] || '회색')[0], kink: this.recPal(COL[x.sub] || '회색')[1],
@@ -154,7 +154,7 @@
       recCdT: cd ? (+cd.slice(5, 7)) + '월 ' + (+cd.slice(8, 10)) + '일 기록 ' + cdRows.length + '건' : cmo + '월 기록 ' + cdRows.length + '건 · 날짜를 누르면 그날만', recCdRows: cdRows, recCdNone: cdRows.length === 0 };
     const nOf = (t) => L0.filter(inTab(t)).length;
     return Object.assign(ddVals, viewVals, { recDocV: docV, recDocIn: docIn }, {
-      showMemo: false, showRec: !sel0.draft && S.dtab === 1,
+      showMemo: false, showRec: false,   /* 메모 탭 비움(대표 261217 다시 디자인 앞) */
       recTabs: ['전체', '상담', '메모'].map((k) => Object.assign(chip(k, tab === k, () => this.setState({ recTab: k, recSl: null })), { n: String(nOf(k)), line: 'transparent', ink2: tab === k ? '⟦값:옵션-파랑-글자⟧' : '⟦값:회색-8|글자⟧', fbg: tab === k ? '⟦값:옵션-파랑-바탕⟧' : '⟦값:회색-2⟧', wt: tab === k ? 700 : 500 })), recIsP: isP,
       recWOn: wOn, recWOpen: () => { if (!this.state.recW) this.setState({ recW: true }); }, recBoxPad: wOn ? '10px 12px' : '14px 16px', recBoxBd: wOn ? '#C9D6F2' : '#D3D1CB', recBoxBs: wOn ? 'solid' : 'dashed',   /* 접힘 = 폭 채운 점선 칸 '+ 새 기록'(대표 261217 피드 시안) */ recTaH: wOn ? Math.min(320, Math.max(76, md.split('\n').length * 22 + 8)) + 'px' : '24px',
       recPh: wOn ? '기록을 적어 두세요 · / 로 블록 고르기' : '+ 새 기록',
