@@ -71,10 +71,10 @@
   coverOf(r) { return this.lvColor(r); }   /* 줄 색 = 보기 색 규칙(대표 261217) — 카드 표지 · 아이콘 상자 · 목록 선이 모두 이것만 읽음 */
   coverBase(r) { const P = this.SPEC(); return (P.cover && P.cover(r)) || this.colorCover(r) || ['#EFEEEB', '#6B6962']; }   /* 명세 cover · 색 칸(color:true) — 캘린더 기본(분류 · 세부, cal-lib) 몫 */
   /* 보기 색 규칙(대표 261217, 서버 docs/결정/화면/보기-색-규칙.md): 저장한 필터의 앞 '선택' 칸 두 개 = 1단계 · 2단계(머리 줄 필터 칩과 같은 칸).
-     보이는 줄이 1단계에서 갈리면 1단계 색, 1단계 하나로 걸러지면 2단계 색 · 상태 칸은 색을 안 줌(상태가 1단계면 2단계 색) · 단계 칸이 없으면 회색(캘린더 화면은 캘린더 기본 = 분류 · 세부 → coverBase) */
+     보이는 줄이 1단계에서 갈리면 1단계 색, 1단계 하나로 걸러지면 2단계 색 · 상태 칸은 색을 안 줌(상태가 1단계면 2단계 색) · 단계 칸이 없으면(필터를 저장하지 않음) 그 메뉴가 원래 색을 내던 칸 = coverBase(명세 cover · 색 칸, 회색 아님 — 대표 261217 캘린더-단계-통합과-개별) */
   flLv() { const R = ((this.cfgOf().fl || {}).rules) || []; return R.filter((r) => this.fType(r[0]) === 'sel' && (r[1] === '이다' || !r[1])).slice(0, 2).map((r) => r[0]); }
   lvPick(rows) { const st = this.SPEC().statusCol || (typeof this.statusBadgeCol === 'function' ? this.statusBadgeCol() : ''), L = this.flLv().filter((c) => c && c !== st); let c = L[0] || ''; if (L.length > 1 && new Set((rows || []).map((r) => this.attrText(r, L[0]))).size <= 1) c = L[1]; this._lvC = c; return c; }   /* 한 번 그릴 때 보이는 줄(검색 · 필터 뒤)로 한 번 고름 */
-  lvColor(r) { const G = ['⟦값:회색-2|글자⟧', '⟦값:회색-6|글자⟧'], c = this._lvC; if (c && typeof this.propChipOf === 'function') { const v = String(this.attrText(r || {}, c) || '').split(',')[0].trim(); return v ? this.propChipOf(c, v) : G; } if (!c && this.SPEC().cal) return this.coverBase(r); return G; }
+  lvColor(r) { const G = ['⟦값:회색-2|글자⟧', '⟦값:회색-6|글자⟧'], c = this._lvC; if (c && typeof this.propChipOf === 'function') { const v = String(this.attrText(r || {}, c) || '').split(',')[0].trim(); return v ? this.propChipOf(c, v) : G; } if (!c) return this.coverBase(r); return G; }
   colorCover(r) { const c = (P0 => (P0.cols || []).find((x) => x && x.color))(this.SPEC()); if (!c) return null; let v = ''; try { v = c.get ? c.get(r) : r[c.key]; } catch (e) { v = ''; } return v ? this.optClr(v) : null; }   /* 줄 색 한 길(대표 261215): 색 칸(color:true)의 값 이름 → 값 표(OPTPAL) [바탕, 글자] — 표 셀 · 아이콘 · 카드 · 캘린더가 모두 이것만 읽음 */
   iconColor(r) { const I = this.SPEC().icon || {}, f = I['색']; if (typeof f === 'function') { const c = f(r); if (c && c.length >= 2) return c; } return this.coverOf(r); }   /* 아이콘 색 공용 훅(대표 261212): 줄의 색만 넘기면 됨 — 명세 icon.색(r) 또는 cover(r) = [연한 바탕, 진한 선]. 없으면 회색 */
   HK() { return this.SPEC().hooks; }
