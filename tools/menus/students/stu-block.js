@@ -294,13 +294,16 @@
     if (u) LX.img[k] = u; else delete LX.img[k]; this.setState({ lx: LX, mm: null }); this.notice((r.name || '학생') + ' 사진을 ' + (u ? (r.img ? '변경했습니다' : '업로드했습니다') : '뺐습니다'), before); }
   // 학생 보조창 안: 머리(이름 · 상태 · 학교 · 학년) · 탭(정보 · 기록 · 등록 · 알림톡) · 새 학생 입력 — boardVals에서 옮김
   /* 학생 일정 탭(대표 261217 '학생일정에서 그 학생으로 거른 캘린더'): 출처 = 학생 › 학생일정과 같은 겹쳐 보기 출처(상담 · 신규문의 · 등록 · 종료 · 휴원 — students/index.cjs stusched cal.merge와 같은 id · 이름 · 색) 중 학생(scope.학생)이 이 줄인 것 */
-  stuSchedSrc() { return [{ id: '상담', name: '상담', c: ['⟦값:청록-2|글자⟧', '⟦값:청록-7|글자⟧'] }, { id: '문의', name: '신규문의', c: ['⟦값:초록-2|글자⟧', '⟦값:초록-6|글자⟧'] }, { id: '등록', name: '등록 · 종료', c: ['⟦값:주황-2|글자⟧', '⟦값:주황-7|글자⟧'] }, { id: '휴원', name: '휴원', c: ['⟦값:보라-2|글자⟧', '⟦값:보라-7|글자⟧'] }]; }
-  stuSchedEm(r) {
-    const nm = String((r && r.name) || '').split('\u2063')[0].trim(), p2 = (n) => String(n).padStart(2, '0'), ymd = (d) => (d instanceof Date ? d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) : ''), hm = (h) => (h == null || h === '' ? '' : p2(Math.floor(h)) + ':' + p2(Math.round((h % 1) * 60)));
-    const D = this.stuSchedSrc().filter((d) => typeof this['calSrc_' + d.id] === 'function'), mine = (x) => { const s = x.scope && x.scope.학생; return [].concat(s == null ? [] : s).map((q) => String(q).split('\u2063')[0].trim()).indexOf(nm) >= 0; };
-    const rows = () => D.reduce((A, d) => A.concat(this.calSrcLines(d).filter(mine).map((x, i) => ({ _ek: d.id + ':' + (x.key != null ? x.key : i) + ':' + ymd(x.d0), 이름: x.t, 날짜: ymd(x.d0), '끝 날': x.d1 && x.d1 > x.d0 ? ymd(x.d1) : '', 종류: d.name, 시간: x.s != null && x.e != null ? hm(x.s) + '–' + hm(x.e) : '', 담당: x.who || '', __dot: d.c[1] }))), []).sort((a, b) => String(a.날짜).localeCompare(String(b.날짜)));
+  stuSchedSrc() { return [{ id: '상담', name: '상담', split: 'stage', vals: ['문의', '방문', '오리엔테이션'], c: ['⟦값:청록-2|글자⟧', '⟦값:청록-7|글자⟧'] }, { id: '문의', name: '신규문의', c: ['⟦값:초록-2|글자⟧', '⟦값:초록-6|글자⟧'] }, { id: '등록', name: '등록 · 종료', c: ['⟦값:주황-2|글자⟧', '⟦값:주황-7|글자⟧'] }, { id: '휴원', name: '휴원', c: ['⟦값:보라-2|글자⟧', '⟦값:보라-7|글자⟧'] }]; }   /* students/index.cjs stusched cal.merge와 같은 id · 이름 · 색 · 나누기(모두 켬 = 그 학생의 모든 일정) */
+  stuSchedEm(r) {   /* 개별페이지 = 기본 공용 캘린더(월간 · 주간, calWeekFn 사본 — 대표 261217 '보조창 버전 말고') · 출처 = 학생일정 출처 중 학생(scope.학생)이 이 줄인 것 */
+    const nm = String((r && r.name) || '').split('\u2063')[0].trim(), mine = (x) => { const q = x.scope && x.scope.학생; return [].concat(q == null ? [] : q).map((z) => String(z).split('\u2063')[0].trim()).indexOf(nm) >= 0; };
+    if (this.state.pg) return { id: 'stu-sched', pk: this.rowKey(r) || nm, t: '일정', unit: '건', menu: { at: '#/학생/학생일정', f: ['학생', '이다', nm] }, rows: () => [], key: (x) => x._ek };   /* 개별페이지 = 학생일정 메뉴 화면 그대로 + 그 학생 필터(대표 261217 '학생일정 메뉴에 해당 학생 필터가 걸린 게 전부') */
+    /* 보조창 = 공용 보조창 캘린더(칸에는 점 · 아래 고른 날) — 같은 출처 · 같은 거르기 */
+    const p2 = (n) => String(n).padStart(2, '0'), ymd = (d) => (d instanceof Date ? d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) : ''), hm = (h) => (h == null || h === '' ? '' : p2(Math.floor(h)) + ':' + p2(Math.round((h % 1) * 60)));
+    const D = this.stuSchedSrc().filter((d) => typeof this['calSrc_' + d.id] === 'function');
+    const rows = () => D.reduce((A, d) => A.concat(this.calSrcLines(d).filter(mine).map((x, i) => ({ _ek: d.id + ':' + (x.key != null ? x.key : i) + ':' + ymd(x.d0), 이름: x.t, 날짜: ymd(x.d0), '끝 날': x.d1 && x.d1 > x.d0 ? ymd(x.d1) : '', 시간: x.s != null ? hm(x.s) : '', __dot: d.c[1] }))), []).sort((a, b) => String(a.날짜).localeCompare(String(b.날짜)));
     return { id: 'stu-sched', pk: this.rowKey(r) || nm, t: '일정', unit: '건', kinds: ['cal'], kind: 'cal', calView: '월', rows, key: (x) => x._ek, none: '이 학생의 일정이 없습니다', perm: { add: false, edit: false },
-      line: (x) => ({ t: x.이름, s: [x.종류, x.시간, x.담당].filter(Boolean).join(' · '), dot: x.__dot }), date: (x) => x.날짜, end: (x) => x['끝 날'] || x.날짜, dot: (x) => x.__dot, leg: D.map((d) => ({ t: d.name, c: d.c[1] })) };
+      line: (x) => ({ t: x.이름, s: '', dot: x.__dot }), date: (x) => x.날짜, end: (x) => x['끝 날'] || x.날짜, dot: (x) => x.__dot, tm: (x) => x.시간 || '' };
   }
   stuAside(v, c) { const { S, all, sel0, isNw0, isNw, isEd, fr, edOn, ie, dtab, accent, stC } = c;
     const ceNm = S.ce && !S.ce.ghost && S.ce.k === 'name' && S.ce.key === this.rowKey(sel0) ? String(S.cv || '') : null;   // 표 이름 칸에서 치는 동안 보조창 머리 이름도 같이
