@@ -66,7 +66,7 @@ aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]{
 html[data-emb] [data-part="머리 접기"],[data-root][data-nar="1"] [data-part="머리 접기"]{display:none}
 [data-part="접힌 제목"]{display:none;position:absolute;left:⟦값:간격-틀⟧px;top:2px;height:20px;padding:0 ⟦값:간격-붙임⟧px;margin-left:-⟦값:간격-붙임⟧px;border:0;border-radius:⟦값:모서리-작은⟧px;background:transparent;color:⟦값:회색-8⟧;⟦값:글자꼴-본문-강조⟧;line-height:20px;cursor:pointer;align-items:center;gap:⟦값:간격-붙임⟧px;white-space:nowrap}   /* 접혔을 때 제목을 돌아가기 단추 크기로(대표 261217 "접혀있을때 타이틀 정보가 아예 없으니 불편") — 누르면 펼침 */
 [data-part="접힌 제목"]:hover{background:⟦값:회색-1⟧}
-[data-root][data-hfold="1"]:not([data-nar="1"]) [data-part="접힌 제목"]{display:inline-flex}
+/* 접힌 머리의 작은 제목은 안 보임(대표 261217 "별로네 그냥 빼자") — 펴기는 오른쪽 ⌄ 단추 */
 html[data-emb] [data-part="접힌 제목"]{display:none!important}
 [data-pghead]>div:first-child{max-height:40px}
 [data-root][data-hfold="1"] [data-pghead]{padding-top:⟦값:간격-틀⟧px!important}
