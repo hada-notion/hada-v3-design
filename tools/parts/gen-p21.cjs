@@ -84,7 +84,7 @@ const sheet = [["큰 메뉴(레일)", RAIL.map((p, i) => [p, MENU[i][0], ""])]].
 const s04 = card("04", `아이콘 한눈에 — 큰 메뉴 ${RAIL.length} · 칸 ${total - RAIL.length - MANUAL.length} · 매뉴얼 갈래 ${MANUAL.length}`, `아이콘은 Feather 선(24칸 · 굵기 1.8 · 둥근 끝)이고 색은 곁 글자색 · 이름으로(동그란 면 없음). 주황 칸 = 같은 path 를 둘 이상 자리가 씀(05). 칸 아래 작은 글 = 칸 옵션(hide · ord · only).`,
   `<div style="display:flex;flex-direction:column;gap:16px">${sheet.map(([g, items]) => `<div><div style="font-size:12px;font-weight:700;color:${C("회색-8")};margin-bottom:6px">${esc(g)}</div>${stage(items.map(([p, n, o]) => cell(p, n, o, dupOf(p))).join(""), { pad: "12px", gap: 8 })}</div>`).join("")}</div>`);
 
-const s05 = card("05", `겹쳐 쓰인 아이콘 — 같은 path ${dups.length}묶음`, `같은 모양을 서로 다른 자리가 쓰고 있는 것(p21-menu.json 한 곳을 읽어 자동으로 셈 — 아이콘을 고치면 목록이 따라옴). <b>시작하기 입구</b>는 원래 칸과 같은 화면의 다른 입구라 같은 아이콘이 맞음(틀이 원래 칸의 아이콘을 따라감). 그 밖의 겹침은 서로 다른 화면이 같은 모양을 쓴 것 — <b>학생 › 학생현황 = 큰 메뉴 재무</b>와 같은 path(강사 성과 아이콘 보고)가 그 하나.`,
+const s05 = card("05", `겹쳐 쓰인 아이콘 — 같은 path ${dups.length}묶음`, `같은 모양을 서로 다른 자리가 쓰고 있는 것(p21-menu.json 한 곳을 읽어 자동으로 셈 — 아이콘을 고치면 목록이 따라옴). <b>시작하기 입구</b>는 원래 칸과 같은 화면의 다른 입구라 같은 아이콘이 맞음(틀이 원래 칸의 아이콘을 따라감). 그 밖의 겹침은 서로 다른 화면이 같은 모양을 쓴 것 — <b>학생 › 학생현황 = 큰 메뉴 재무</b>와 같은 path(강사성과 아이콘 보고)가 그 하나.`,
   tbl(["같은 path", "쓰는 자리", "종류"], dups.map(([p, v]) => [p.length > 34 ? p.slice(0, 32) + "…" : p, v.map(who).join("  =  "), entryOf(v) ? "시작하기 입구" : "다른 화면끼리 겹침"]), [260, 0, 160]));
 
 const rows = [

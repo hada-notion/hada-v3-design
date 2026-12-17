@@ -86,7 +86,7 @@
           kpi: () => [{ t: '넘길 반', u: '개', ink: '⟦값:빨강-7⟧', now: cnt('oCls') }, { t: '담당 반 학생', u: '명', now: cnt('oStu') }, { t: '이번 주 수업', u: '회', now: cnt('oLs') }],
           cards: [L('o-cls', '넘겨야 할 반', 'oCls', 2, '넘길 반이 없습니다', '개'), L('o-stu', '담당 반 학생', 'oStu', 2, '학생이 없습니다', '명')] } } }; }
   stOvEm(r) { const CL = this.stMineCls(r.name || ''); return { t: '개요', id: 'st-ov', kinds: ['list'], kind: 'list', rows: () => [{ k: 's', t: '상태', s: r.status || '재직' }, { k: 'c', t: '담당 반', s: CL.length + '개' }], key: (x) => x.k, line: (x) => ({ t: x.t, s: x.s }), none: '', perm: { add: false, edit: false }, menu: { at: '#/직원/직원', f: [['이름', '이다', r.name || '']], tab: '현황', pd: '개요' } }; }
-  /* '성과' 탭(대표 261213 강사 성과 기획) — 강사 줄에만 · 권한 '강사 성과 보기'(meScope): 모두 = 모든 강사 줄 · 자기 것만 = 내 줄 · 없음 = 탭 숨김. 카드 = 강사 성과 화면과 같은 함수(tpCard · teacher-stats.js), 기간 = 이번 달 */
+  /* '성과' 탭(대표 261213 강사성과 기획) — 강사 줄에만 · 권한 '강사성과 보기'(meScope): 모두 = 모든 강사 줄 · 자기 것만 = 내 줄 · 없음 = 탭 숨김. 카드 = 강사성과 화면과 같은 함수(tpCard · teacher-stats.js), 기간 = 이번 달 */
   stPerfOn(r) { if (!r || r.draft || r.c0 !== '강사') return false; const sc = this.meScope('teacher_stats_view', 'teacher_stats_own'); return sc === '모두' || (sc === '자기 것만' && r.name === this.meName()); }
   /* 휴가 탭(대표 261214 탭 설계 14 2장): 재직 · 휴직만 — 입사 예정 · 퇴사는 휴가 기록이 없어 탭을 뺌 */
   stLvTabs(T, r) { const st = r && r.status; return st === '입사 예정' || st === '퇴사' ? T.filter((x) => x !== '휴가') : T; }

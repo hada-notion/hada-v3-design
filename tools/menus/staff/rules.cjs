@@ -9,5 +9,5 @@ module.exports = [
   {"id": "stf-leave-new", "screen": "leave", "t": "새 휴가 줄 기본 상태 '신청', 상태 직접 변경 거절 — '결재 · 취소는 decideLeave · cancelLeave로'", "src": "서버", "at": "staff/leave-extra.js:36"},
   {"id": "stf-leave-dash", "screen": "leave", "t": "휴가 대시보드(오늘·이번 주·이번 달·일수 합)는 상태 '승인' 건만 집계", "src": "화면", "at": "staff/leave-extra.js:5"},
   {"id": "stf-today", "screen": "staff", "t": "직원 오늘 상태: 재직이 아니면 '-', 휴가 중이면 '휴가', 근무 요일이면 '근무', 아니면 '쉼'", "src": "화면", "at": "staff/staff-extra.js:36"},
-  {"id": "stf-perf-scope", "screen": "tperf", "t": "강사 성과 보기 범위는 모두·자기 것만·없음(없음이면 탭 숨김). 매출 숫자는 원장(마스터)만", "src": "서버", "at": "staff/perf-extra.js:17", "who": "원장"},
+  {"id": "stf-perf-scope", "screen": "tperf", "t": "강사성과 보기 범위는 모두·자기 것만·없음(없음이면 탭 숨김). 매출 숫자는 원장(마스터)만", "src": "서버", "at": "staff/perf-extra.js:17", "who": "원장"},
 ];

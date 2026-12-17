@@ -12,7 +12,7 @@ const lessonBody = (k) => {
 const stHead = (t, b, extra) => `<div style="display:flex;align-items:center;gap:8px"><span style="font-size:13px;font-weight:700">${t}</span>${b}${extra || ""}</div>`;
 const badge = (t, bg, c) => `<span style="display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:500;background:${bg};color:${c};white-space:nowrap">${t}</span>`;
 
-const c01 = card("01", "알림톡 미리보기 — 네 가지", "발송 확인 창 오른쪽 · 설정 > 알림톡(템플릿 보기) · 발송 기록 보조창.",
+const c01 = card("01", "알림톡 미리보기 — 네 가지", "발송 확인 창 오른쪽 · 설정 > 알림톡(템플릿 보기) · 발송기록 보조창.",
   "카카오 말풍선 꼴(폭 300, 바탕 #F2EFE6, 머리 #FFE94A). 채워진 값은 옅은 파랑 바탕으로 \"어디가 바뀌는 칸인지\" 보이게. 템플릿 본문 구조는 원본 docs/알림톡-기준.md 그대로(제목 고정 · [구역] 마다 변수 하나).",
   well([
     st(stHead("지금 미리보기", badge("학생마다", INFOB, INFO)), phone({ title: "수업 일정 안내", body: lessonBody() })),
@@ -57,7 +57,7 @@ const results = box2(rhead() + [
   rrow(4, "권지우", "-", tag("결석", G, "#EFEEEB") + " 수업 안내는 결석한 학생에게 안 보냄", "skip"),
   rrow(5, "남궁도윤", "010-0000-0008", tag("이미 받음", G, "#EFEEEB") + " 같은 일시 안내를 12월 8일 14:50에 받음", "skip"),
 ].join(""), 860);
-const c03 = card("03", "발송 결과 줄", "발송 확인 창이 끝난 뒤 그 자리 · 발송 기록 보조창 · 수업 안내 현황.",
+const c03 = card("03", "발송 결과 줄", "발송 확인 창이 끝난 뒤 그 자리 · 발송기록 보조창 · 수업 안내 현황.",
   "한 사람 한 줄. 오른쪽 끝에 상태(점 + 글자, 폭 96 고정), 가운데에 이유와 할 일 하나. 오류 줄은 옅은 빨강 바탕.",
   well(results, true) + ul([
     "상태 세 가지(서버 값 그대로): 발송됨(초록) · 오류(빨강, 이유는 꼬리표) · 건너뜀(회색, 사유는 꼬리표 — 결석 · 연락처 없음 · 이미 받음 · 막음). 색만으로 구분하지 않고 글자를 늘 같이. 묶음 줄(받는 사람 둘 이상)만 \"일부 발송\"을 쓰고, 보내는 중은 창이 요청 중일 때 단추 자리에서만 돎(상태 칩 없음).",

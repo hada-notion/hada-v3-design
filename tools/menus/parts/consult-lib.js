@@ -32,7 +32,7 @@
       { n: '구분', k: 'opt', get: (r) => r.kd }, { n: '기간', k: 'opt', get: (r) => r.per || '이전' }, { n: '진행', k: 'opt', get: (r) => PH[r.ph] || '' }, { n: '담당자', k: 'opt', get: (r) => r.by || '담당자 없음' },
       { n: '일시', k: 'text', get: (r) => r.day }, { n: '학생', k: 'text', get: (r) => r.stuT || r.name }] } };
     const cnt = (where) => Object.assign({ src: 'cn', agg: 'count' }, where ? { where } : {});
-    return { periods: [], grid: { cols: 4, gap: 16, cardH: 280, max: 12 }, months: 6, groups: [], tabL: '상담 현황', unit: '건', src, fmt: {}, tok: {},
+    return { periods: [], grid: { cols: 4, gap: 16, cardH: 280, max: 12 }, months: 6, groups: [], tabL: '상담현황', unit: '건', src, fmt: {}, tok: {},
       kpi: [{ t: '이번 주 상담', drill: true, u: '건', now: cnt({ 기간: '이번 주' }), sub: '취소 제외', subZero: '이번 주 상담 없음' },
         { t: '기록 필요', drill: true, u: '건', ink: '⟦값:빨강-7|글자⟧', now: cnt({ 진행: '기록 필요' }), sub: '지난 상담 중 내용이 없는 것', subZero: '기록 필요 없음' },
         { t: '이번 주 예정', drill: true, u: '건', ink: '⟦값:파랑-7.2|글자⟧', now: cnt({ 기간: '이번 주', 진행: '예정' }), sub: '아직 하지 않은 것', subZero: '예정 없음' },

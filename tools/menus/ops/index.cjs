@@ -1,4 +1,4 @@
-// 운영 메뉴 폴더 — 운영(레일 2) 아래 6칸: 공지사항 2,0 · 일정 2,1 · 할 일 2,2 · 기록장 2,3 · 자료 2,4 · 법정 서류 2,5 (+ 메뉴 없는 체크 예시 tdck)
+// 운영 메뉴 폴더 — 운영(레일 2) 아래 6칸: 공지사항 2,0 · 일정 2,1 · 할 일 2,2 · 기록장 2,3 · 자료 2,4 · 법정서류 2,5 (+ 메뉴 없는 체크 예시 tdck)
 // 규칙: 과제 261208-v3공통틀표\결과\메뉴폴더-규칙-261211.md · 합치는 곳: tools/menus/load.cjs · 화면은 tools/std/build-std.cjs + 매니페스트로 조립(옛 mksched·mktodo·mkfiles 생성기는 261213 지움)
 module.exports = {
   menu: "ops",
@@ -6,7 +6,7 @@ module.exports = {
     { id: "flstd", file: "FilesStd.dc.html", menus: [[2,4]], after: "snstd" },   // 운영 › 자료실 = 표준 표 페이지(데이터 = 자료 저장 hada-v3-files · 예시 6개, tools/std/build-std.cjs · 261209 대표 "다음 메뉴로") — 옛 DB 화면 files는 메뉴에서 뺌
     { id: "notestd", file: "NoteStd.dc.html", menus: [[2,3]], after: "rtstd" },   // 기록장 = 일반 표 페이지(명세 db-specs 그대로, tools/std/build-std.cjs(일반 표) · 261210 대표 "전부 옮기고")
     { id: "noticestd", file: "NoticeStd.dc.html", menus: [[2,0]], after: "notestd", store: "notestd" },   // 운영 › 공지사항 = 기록장의 공지 줄만 따로 뺀 읽기 표 페이지(공지 중 · 이전 공지, tools/std/notice-extra.js · 261211 대표)
-    { id: "legalstd", file: "LegalStd.dc.html", menus: [[2,5]], after: "menustd" },   // 운영 › 법정 서류 = 4개 서류 탭 + 기간 머리 미리보기 표(tools/std/legal-extra.cjs · 261211 대표)
+    { id: "legalstd", file: "LegalStd.dc.html", menus: [[2,5]], after: "menustd" },   // 운영 › 법정서류 = 4개 서류 탭 + 기간 머리 미리보기 표(tools/std/legal-extra.cjs · 261211 대표)
     { id: "todostd", file: "TodoPlainStd.dc.html", menus: [[2,2]], after: "billstd" },   // 할 일 = 일반 표 페이지(명세 db-specs 그대로, tools/std/build-std.cjs(일반 표) · 261210 대표 "전부 옮기고")
     { id: "tdck", file: "TodoStd.dc.html", menus: [], after: "slstd" },   // 할 일 표준 체크 페이지(둘째 예시 — 같은 공용 표, 명세만 다름: 완료 하나 · 마감일 · 일괄 자동, tools/std/build-std.cjs)   // 수업 > 출결 표준 체크 페이지(공용 표 체크 보기 + 출결 명세, tools/std/build-std.cjs, 과제 261208-v3공통틀표) — 대표 확인 뒤 출결 메뉴로
     { id: "cal", file: "SchedStd.dc.html", menus: [[2,1]], after: "tdck" },   // 운영 > 일정 = 표준 캘린더 페이지(공용 표 + 일정 명세, 과제 261208-v3공통틀표 · 대표 사용성 시험 261209 "막힘부터 고쳐"로 일정 메뉴가 됨)
@@ -33,8 +33,8 @@ module.exports = {
     tabs: ["공지 중", "이전 공지"], cols: ["종류", "날짜", "작성자", "관련 학생", "내용"], date: ["날짜"], sel: ["종류", "작성자", "관련 학생"],
     view: 5, feed: { by: "작성자", at: "날짜", body: "내용" },
     rows: [] },
-  // 운영 › 법정 서류(대표 261211): 원본(project1 legal_documents) 4개 서류를 탭으로 — 출석부 · 수강생 대장 · 영수증 원부 · 금전출납부. 기간 머리로 조회, 미리보기 표는 읽기만. 화면 덧붙임 tools/std/legal-extra.cjs
-  { id: "legal", after: "menu", std: true, menuLinks: [{ label: "결제 · 영수증", menu: [9, 2] }, { label: "비용 · 출납", menu: [9, 3] }], file: "LegalStd.dc.html", m: [2, 5], title: "법정 서류", tn: "서류", noun: "서류", unit: "건",
+  // 운영 › 법정서류(대표 261211): 원본(project1 legal_documents) 4개 서류를 탭으로 — 출석부 · 수강생 대장 · 영수증 원부 · 금전출납부. 기간 머리로 조회, 미리보기 표는 읽기만. 화면 덧붙임 tools/std/legal-extra.cjs
+  { id: "legal", after: "menu", std: true, menuLinks: [{ label: "결제 · 영수증", menu: [9, 2] }, { label: "비용 · 출납", menu: [9, 3] }], file: "LegalStd.dc.html", m: [2, 5], title: "법정서류", tn: "서류", noun: "서류", unit: "건",
     tabs: ["출석부", "수강생 대장", "영수증 원부", "금전출납부"], cols: ["학생", "클래스", "기간", "출석", "지각", "결석", "입원일", "퇴원일", "교습비", "결제일", "금액", "결제 방법", "적요", "입금", "출금"], num: ["출석", "지각", "결석", "교습비", "금액", "입금", "출금"], date: ["입원일", "퇴원일", "결제일"], dateDecl: { "기간": { kind: "month", pair: "single", src: "fixed", note: "35 receipts.month(결정5: hada-month) · 조회 기간 머리" }, "결제일": { kind: "date", pair: "single", src: "fixed", note: "33 receipts.paid_on · 39 cash_entries.paid_on — 영수증 원부·금전출납부 두 탭이 같은 칸을 씀, 미리보기는 읽기" } }, sel: ["학생", "클래스", "결제 방법"],
     tabCols: { "출석부": ["학생", "클래스", "기간", "출석", "지각", "결석"], "수강생 대장": ["학생", "클래스", "기간", "입원일", "퇴원일", "교습비"], "영수증 원부": ["학생", "기간", "결제일", "금액", "결제 방법"], "금전출납부": ["기간", "결제일", "적요", "입금", "출금"] },
     rows: [] },

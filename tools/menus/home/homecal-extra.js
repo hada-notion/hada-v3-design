@@ -17,7 +17,7 @@
       { id: '할일', name: '할 일', c: C('분홍', [this.OPTPAL0()[8][2], this.dotPal()['분홍-진함']]), off: true, go: '할 일', menu: ['운영', '할 일'] },
       { id: '근무', name: '직원 근무', c: this.optClr('파랑'), off: true, go: '근무일정', menu: ['직원', '근무일정'] },
       { id: '휴가', name: '직원 휴가', c: '휴가', off: true, go: '휴가', menu: ['직원', '휴가'] },
-      { id: '문의', name: '신규 문의', c: this.optClr('초록'), off: true, go: '신규문의', menu: ['학생', '신규문의'] }];
+      { id: '문의', name: '신규문의', c: this.optClr('초록'), off: true, go: '신규문의', menu: ['학생', '신규문의'] }];
   }
   SPEC() { if (this._spH) return this._spH; const s = this.SPEC0(), why = '홈 캘린더는 보기만 합니다 — 일정은 운영 › 운영일정에서 추가하고 수정합니다', go = { label: '운영일정으로 가기', menu: ['운영', '운영일정'] };
     s.perm = { make: { v: '불가', why, go }, edit: { v: '불가', why, go }, trash: { v: '불가', why, go }, trashKind: 'none' };

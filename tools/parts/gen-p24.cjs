@@ -90,7 +90,7 @@ const c04 = card("04", "계획 vs 실제 — 목록에서", "수업 목록(표) 
 // 05 출처 칩
 const SRC = {
   tt: ["시간표", "repeat", GRAY, "#F1F0EC"], move: ["이 주만", "move", INFO, INFOB], mk: ["보강", "undo", PUR, PURB], me: ["직접 추가", "pen", GRAY, "#F1F0EC"],
-  neis: ["나이스", "school", GRAY, "#F1F0EC", true], acad: ["학원 일정", "home", GRAY, "#F1F0EC"], todo: ["할 일", "todo", GRAY, "#F1F0EC"],
+  neis: ["나이스", "school", GRAY, "#F1F0EC", true], acad: ["학원일정", "home", GRAY, "#F1F0EC"], todo: ["할 일", "todo", GRAY, "#F1F0EC"],
 };
 const src = (k, mode) => { const s = SRC[k]; const hv = mode === "hover"; return `<span style="height:22px;box-sizing:border-box;padding:0 7px;border-radius:5px;background:${hv ? "#E6E4DF" : s[3]};color:${s[2]};font-size:12px;font-weight:500;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;${mode === "focus" ? `outline:2px solid ${A};outline-offset:1px;` : ""}">${ic(s[1], 12, s[2], 2)}${s[0]}${s[4] ? ic("lock", 11, s[2], 2) : ""}</span>`; };
 const tip = (t) => `<div style="max-width:280px;box-sizing:border-box;background:⟦값:회색-8⟧;color:#FFFFFF;border-radius:6px;padding:8px 10px;font-size:12px;line-height:1.55;position:relative;z-index:⟦값:층-팝오버⟧">${t}</div>`;
@@ -104,7 +104,7 @@ const c05 = card("05", "일정 출처 칩", "수업·일정 보조창 제목 아
     st("시간표 칩에 마우스", `<div style="display:flex;flex-direction:column;gap:6px">${src("tt", "hover")}${tip("중2 수학 A반 시간표에서 생김 · 매주 월·수 16:00<br>이 수업만 고치면 \"이 주만\"으로 바뀝니다. 매주 바꾸려면 클래스 시간표에서.")}</div>`),
     st("나이스 칩에 마우스", `<div style="display:flex;flex-direction:column;gap:6px">${src("neis", "hover")}${tip("나이스 학사 일정에서 가져옴 · 잠김<br>학원에서 고치지 않습니다. 다음 가져오기 때 나이스 값으로 맞춰집니다.")}</div>`),
   ].join("")) + ul([
-    "칩을 누르면 원본으로: 시간표 → 클래스 시간표, 이 주만 → 원래 자리(계획) 날짜, 보강 → 결석한 원 수업, 나이스 → 학교 페이지. 직접 추가·학원 일정·할 일은 누를 곳이 없어 마우스 말풍선만.",
+    "칩을 누르면 원본으로: 시간표 → 클래스 시간표, 이 주만 → 원래 자리(계획) 날짜, 보강 → 결석한 원 수업, 나이스 → 학교 페이지. 직접 추가·학원일정·할 일은 누를 곳이 없어 마우스 말풍선만.",
     "잠김(자물쇠): 이 화면에서 못 고치는 것. 칸들이 읽기 전용 회색(C-P14 lock)으로 바뀌고 고칠 곳 링크 하나.",
   ]));
 

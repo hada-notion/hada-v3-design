@@ -1,4 +1,4 @@
-  // ── 강사 성과 계산 어댑터(대표 261213 · 2-3-6) — 이 파일이 '데이터 길' 한 곳 ──
+  // ── 강사성과 계산 어댑터(대표 261213 · 2-3-6) — 이 파일이 '데이터 길' 한 곳 ──
   //   teacherStats({ from, to, staff_id? }) = 서버 판 teacherStats와 같은 이름 · 같은 식(강사별 학생 수 · 수업 수 · 매출 + 월별). 서버 판이 오면 이 함수 몸통만 서버 호출(srvCall)로 바꿈 — 화면(perf-extra.js)은 안 바뀜.
   //   지금(예시 데이터)은 공용 함수로 계산: 담당 반 = clsOfTch · 수강 줄 = enrAll · 수강 판정 = enrOnAt(서버 식) · 청구 = billAll · 시간표 = ttRows. 저장 없음.
   //   값이 없는 묶음(기록 · 출결 · 학부모 안내 · 상담)은 공용 집계 함수가 아직 없어 null → 화면은 '—'.
@@ -33,7 +33,7 @@
   tsMonthP(ym) { const a = String(ym).replace(/[./]/g, '-').split('-').map(Number), f = (n) => (n < 10 ? '0' : '') + n, from = a[0] + '-' + f(a[1]) + '-01', last = new Date(a[0], a[1], 0).getDate(), pa = new Date(a[0], a[1] - 2, 1);   /* 달 → 기간(이번 · 지난달) */
     return { from, to: a[0] + '-' + f(a[1]) + '-' + f(last), pFrom: this.tsIso(pa), pTo: this.tsIso(new Date(pa.getFullYear(), pa.getMonth() + 1, 0)) }; }
   tpFmt(n) { return n == null ? '—' : (this.numUnit ? this.numUnit(n, '원') : Number(n).toLocaleString('ko-KR') + '원'); }
-  tpCard(name, P, c) {   /* 강사 성과 카드(묶음 7개) 한 곳 — 강사 성과 보조창(tpBlocks)과 직원 보조창 · 개별 페이지 '성과' 탭(stPerfBlocks)이 같이 부름 */
+  tpCard(name, P, c) {   /* 강사성과 카드(묶음 7개) 한 곳 — 강사성과 보조창(tpBlocks)과 직원 보조창 · 개별 페이지 '성과' 탭(stPerfBlocks)이 같이 부름 */
     const me = this.tsTeachers().find((t) => t.name === name); if (!me) return { secs: [] };
     const A = this.teacherStats({ from: P.from, to: P.to, staff_id: me.id }).rows[0], B = this.teacherStats({ from: P.pFrom, to: P.pTo, staff_id: me.id }).rows[0];
     const n = (v, u) => (v == null ? '—' : v + (u || '')), pv = (a, b, u) => ({ sub: b == null || b === undefined ? '' : '지난달 ' + n(b, u) });

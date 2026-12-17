@@ -47,7 +47,7 @@
 | 2 | menus/parts/cal-lib.js×2 | C | `값 #6FC2BB 되풀이` |
 | 2 | menus/parts/card-lib.js, menus/parts/dash-lib.js | 월 | `값 #B9B6AE 되풀이` |
 | 2 | menus/parts/grid-lib.js, menus/students/stu-block.js | C | `값 #B7B4AD 되풀이` |
-| 2 | menus/report/index.cjs, menus/report/report-extra.js | 수료 현황 | `값 #9B5A00 되풀이` |
+| 2 | menus/report/index.cjs, menus/report/report-extra.js | 수료현황 | `값 #9B5A00 되풀이` |
 | 1 | menus/parts/cal-lib.js | 휴가 | `값 #6B4A2B 되풀이` |
 | 1 | menus/parts/chartfeed-lib.js | 파랑 | `값 #E58AB0 되풀이` |
 | 1 | menus/parts/chartfeed-lib.js | 파랑 | `값 #E3C65C 되풀이` |

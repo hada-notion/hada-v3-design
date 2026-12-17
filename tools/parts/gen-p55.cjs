@@ -33,7 +33,7 @@ const c03 = card("03", "명세 예 · 쓰는 곳", "손글이 같은 일을 하�
   tbl(["메뉴", "지금", "옮길 때"], [
     ["학생 · 보호자 연락처 · 생년월일", "ceCheck 분기 <code>'sp'</code> · <code>'bd'</code> (key로 박힘)", "<code>norm: 'phone'</code> · <code>'bd'</code> 선언(분기는 학생 메뉴가 옮기기 전까지 그대로)"],
     ["재무 · 수납 금액 · 정원 같은 숫자 열", "선언 없이도 숫자가 아니면 막음(ceCheck 한 곳 · 입력 · 붙여넣기 · 채우기, 261214) · 단위 글자(numUnit)와 쉼표는 떼고 검사 — 숫자만 아니면 '숫자로 적어 주세요'", "<code>posOnly: true, fmt: 'won'</code> 두 칸"],
-    ["운영 › 자료 · 법정 서류 첨부", "<code>files-extra</code> 손글 <code>filePick({ accept, maxMB: 20 })</code>", "<code>upload: { accept, maxMB }</code> 선언 + <code>auxUpload</code> — 서버 올리기는 메뉴 몫"],
+    ["운영 › 자료 · 법정서류 첨부", "<code>files-extra</code> 손글 <code>filePick({ accept, maxMB: 20 })</code>", "<code>upload: { accept, maxMB }</code> 선언 + <code>auxUpload</code> — 서버 올리기는 메뉴 몫"],
     ["성별 · 학년 같은 짧은 값 입력", "목록 안 값만 받음", "<code>alias: { '남자': ['남', 'M'] }</code>"],
   ], [190, 210, 220]));
 

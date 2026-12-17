@@ -184,7 +184,7 @@ let active=false, lastKey=null, lastAt=null, atT=null, atMsg=null;
 const sendAt=()=>{ clearTimeout(atT); atT=null; if(atMsg){ const m=atMsg; atMsg=null; send(m); } };
 /* 옛 stats 화면이 없어져 학생 현황 탭 넘김은 항상 꺼짐(CH = false) — 아래 mark 의 ch 갈래는 죽은 길 */
 const CH=()=>false;
-const mark=()=>{ if(ID==="frame"||ID==="tdck"){ document.body.dataset.built=(ID==="frame"&&OWNER[comp.state.rs+','+comp.state.ss]==="frame")?'0':'1'; return; } /* 아직 화면 없는 칸(법정 서류 · 관 정보 · 가정통신문 · 결제 · 근무)은 기본 틀이 맡아 '준비 중' 빈 화면(눈검수 261211 #4) */ /* 기본 틀 · 체크(출결) 표준 페이지: 메뉴와 상관없이 늘 보임(cal은 261209부터 일정 메뉴, attck는 대표 확인 뒤 출결 메뉴로) */ const st=comp.state, ch=CH(st), k=st.rs+','+st.ss+(ch?':c':''), own=ch?'stats':OWNER[st.rs+','+st.ss];
+const mark=()=>{ if(ID==="frame"||ID==="tdck"){ document.body.dataset.built=(ID==="frame"&&OWNER[comp.state.rs+','+comp.state.ss]==="frame")?'0':'1'; return; } /* 아직 화면 없는 칸(법정서류 · 관 정보 · 가정통신문 · 결제 · 근무)은 기본 틀이 맡아 '준비 중' 빈 화면(눈검수 261211 #4) */ /* 기본 틀 · 체크(출결) 표준 페이지: 메뉴와 상관없이 늘 보임(cal은 261209부터 일정 메뉴, attck는 대표 확인 뒤 출결 메뉴로) */ const st=comp.state, ch=CH(st), k=st.rs+','+st.ss+(ch?':c':''), own=ch?'stats':OWNER[st.rs+','+st.ss];
   document.body.dataset.built = own===ID ? '1' : (own ? '2' : '0');
   if(active && own && own!==ID && k!==lastKey){ const sync={}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); send({go:own, rs:st.rs, ss:st.ss, sync}); }
   if(active && own===ID){ const loc=locOf(), at=k+'?'+loc; if(at!==lastAt){ lastAt=at; atMsg={at:k, loc, rs:st.rs, ss:st.ss, stab:st.stab}; clearTimeout(atT); atT=setTimeout(sendAt,120); } }   /* 뒤로가기·주소용: 지금 메뉴와 '어디'를 틀에 알림 */
@@ -550,7 +550,7 @@ const SI=d=>'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke=
 const I_LOCK='M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', I_BOOK='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8', I_BACK='M19 12H5M12 19l-7-7 7-7';
 const gEl=document.getElementById('gate'), out=document.getElementById('out');
 // 화면 전환
-let cur=IDS[0]; try{ localStorage.removeItem(CKEY); }catch(e){}   // 지난 화면 기억 뺌(대표 261214): 첫 화면은 늘 홈 › 학원 현황(아래 HOME)
+let cur=IDS[0]; try{ localStorage.removeItem(CKEY); }catch(e){}   // 지난 화면 기억 뺌(대표 261214): 첫 화면은 늘 홈 › 학원현황(아래 HOME)
 /* 마지막 화면이 'frame'(틀 자리표시)으로 저장돼 있으면 그 화면이 보던 메뉴 자리(rs,ss)를 주인 화면으로 풀어 띄움 — 못 풀면 첫 화면(261211 대표 눈검수) */
 if(cur==='frame'){ let id2=''; try{ const s=(JSON.parse(localStorage.getItem('hada-v3-screen-frame')||'{}')||{}).s||{}; id2=OWNER[s.rs+','+s.ss]||''; }catch(e){} cur=(id2&&id2!=='frame'&&IDS.indexOf(id2)>=0)?id2:(IDS.filter(x=>x!=='frame')[0]||IDS[0]); }
 const fr=id=>document.getElementById('f-'+id);
@@ -576,7 +576,7 @@ const urlOf=(st)=>{ const g=MENU[st.rs]; if(!g||!g[1][st.ss]) return location.pa
   return '#/'+[gn, sub].concat(/:c$/.test(st.k)?[CHART]:pgid!=null?(pgdt!=null?[pgid,pgdt]:[pgid]):[]).map(encodeURIComponent).join('/')+(loc?'?'+loc:''); };
 const routeOf=(hash)=>{ const s=String(hash||'').split('#').join(''), qi=s.indexOf('?'), loc=qi<0?'':s.slice(qi+1);
   const p=(qi<0?s:s.slice(0,qi)).split('/').filter(Boolean).map(x=>{ try{ return decodeURIComponent(x); }catch(e){ return x; } }); if(p.length<2||p.length>4) return null; if(p.length>=3){ const e=ENTRY_REAL(p[0],p[1]); if(e) p[0]=e; }   /* 입구(시작하기) 주소로 들어와도 원래 경로로 */
-  const AL={'설정/메뉴얼':'매뉴얼','라이브러리/과정':'프로그램','수업/수업 기록':'학습기록','클래스/수강관리':'수강학생','클래스/등록':'수강학생','보고안내/학습계획':'월별 학습계획','보고안내/학습보고서':'주간/월간 보고서','직원/근무/휴가':'휴가','운영/일정':'운영일정','홈/캘린더':'통합일정','수업/수업':'수업일정'}; if(p[1]!=null&&AL[p[0]+'/'+p[1]]) p[1]=AL[p[0]+'/'+p[1]]; /* 이름만 바뀐 칸의 옛 주소 */ if(p[0]==='설정'&&p[1]==='매뉴얼'){ p[0]='매뉴얼'; p[1]='로그인'; }   /* 매뉴얼 = 상위 메뉴(261214) — 옛 주소 #/설정/매뉴얼 */
+  const AL={'설정/메뉴얼':'매뉴얼','라이브러리/과정':'프로그램','수업/수업 기록':'학습기록','클래스/수강관리':'수강학생','클래스/등록':'수강학생','보고안내/월별 학습계획':'학습계획','보고안내/주간/월간 보고서':'학습보고서','홈/학원 현황':'학원현황','운영/법정 서류':'법정서류','보고안내/발송 기록':'발송기록','직원/강사 성과':'강사성과','직원/근무/휴가':'휴가','운영/일정':'운영일정','홈/캘린더':'통합일정','수업/수업':'수업일정'}; if(p[1]!=null&&AL[p[0]+'/'+p[1]]) p[1]=AL[p[0]+'/'+p[1]]; /* 이름만 바뀐 칸의 옛 주소 */ if(p[0]==='설정'&&p[1]==='매뉴얼'){ p[0]='매뉴얼'; p[1]='로그인'; }   /* 매뉴얼 = 상위 메뉴(261214) — 옛 주소 #/설정/매뉴얼 */
   /* 한 대상 = 경로 하나(대표 261211): 개별 페이지 · ?id= 주소가 그 대상의 지금 분류(하위 메뉴)와 다르면 canonical로 자동 이동(tools/page-route.js) */
   { const q0=loc.split('&').filter(Boolean).find(x=>x.indexOf('id=')===0), pid=p.length>=3&&p[2]!==CHART?p[2]:(q0?(()=>{ try{ return decodeURIComponent(q0.slice(3)); }catch(e){ return ''; } })():''); if(pid&&window.hadaPage){ const c=window.hadaPage.routeByMenu(p[0],p[1],pid); if(c&&c.moved) p[1]=c.sub; } }
   const rs=MENU.findIndex(g=>g[0]===p[0]); if(rs<0) return null; const ss=MENU[rs][1].indexOf(p[1]); if(ss<0) return null;
@@ -585,8 +585,8 @@ const routeOf=(hash)=>{ const s=String(hash||'').split('#').join(''), qi=s.index
   const loc2=pgq?(loc?pgq+'&'+loc:pgq):(ch&&!/(^|&)stab=/.test(loc)?(loc?loc+'&':'')+'stab=5':loc);
   const AI=altIn(rs+','+ss,id,loc2); return {id:AI.id, rs, ss, k:rs+','+ss, loc:AI.loc}; };
 window.hadaRouteOf=routeOf;   /* 개별 페이지 탭 끼움(hadaPage.embSrc, 규칙 3-2): 메뉴 주소 → 그 메뉴의 앱 · 자리 */
-// 잘못된 주소 · 첫 화면 = 홈 › 학원 현황(대표 261214)
-const HOME=()=>{ const g=MENU.find(x=>x[0]==='홈')||MENU[0], n=g[1].indexOf('학원 현황')>=0?'학원 현황':g[1][0]; return routeOf('#/'+encodeURIComponent(g[0])+'/'+encodeURIComponent(n)); };
+// 잘못된 주소 · 첫 화면 = 홈 › 학원현황(대표 261214)
+const HOME=()=>{ const g=MENU.find(x=>x[0]==='홈')||MENU[0], n=g[1].indexOf('학원현황')>=0?'학원현황':g[1][0]; return routeOf('#/'+encodeURIComponent(g[0])+'/'+encodeURIComponent(n)); };
 /* 숨긴 메뉴 주소 막기(261213 틀 점검): 사이드에서 안 보이는 칸은 주소(첫 주소 · 뒤로 가기 · 주소 직접 수정 · 역할 바꿈)로도 못 엶 — 판정 한 곳.
    역할 = hadaRole.hides(큰 메뉴, 칸) · 관 = 전체 관이면 {only:'all'} 칸과 설정만, 관 하나면 {only:'all'} 칸 숨김(틀 frBrShow와 같은 규칙) · {hide:1}은 사이드에서만 숨김이라 주소로는 열림 */
 const seeRoute=(R)=>{ if(!R) return false; const g=(MENU[R.rs]||[])[0], n=((MENU[R.rs]||[])[1]||[])[R.ss], f=(MFLAG[R.rs]||[])[R.ss]||0, only=!!(f&&f.only==='all');
@@ -651,7 +651,7 @@ function profHtml(){ const n=G.name||'사용자';
   const V={accent:'⟦값:강조⟧',profImg:'none',profInit:esc(n.slice(0,1)),profName:esc(n),profMail:esc(G.user||''),profRole:rl,profRoleBg:RB[rl].bg,profRoleInk:RB[rl].ink,profOpen:S.prof?'true':'false',profBg:S.prof?'${HV("회색-2")}':'transparent'};
   return GP.top(${PROF.btn})+(S.prof?${PROF.menu}:'');
 }
-function enterBr(v){ try{ sessionStorage.setItem(INK,'1'); }catch(e){} S.prof=false; S.view=''; G.br=v; G.lastBr=v; if(v>=0) G.lastOne=v; G.seenBr=G.seenBr||{}; G.seenBr[v]=TODAY; save(); try{ if(window.hadaBranch) hadaBranch.set(v); }catch(e){} IDS.forEach(x=>post(x,{setCur:v})); paint(); goRoute(homeOf()); }   // 로그인 · 관 고른 뒤 = 늘 첫 화면(홈 › 학원 현황, 대표 261214) — 지난 주소로 가지 않음
+function enterBr(v){ try{ sessionStorage.setItem(INK,'1'); }catch(e){} S.prof=false; S.view=''; G.br=v; G.lastBr=v; if(v>=0) G.lastOne=v; G.seenBr=G.seenBr||{}; G.seenBr[v]=TODAY; save(); try{ if(window.hadaBranch) hadaBranch.set(v); }catch(e){} IDS.forEach(x=>post(x,{setCur:v})); paint(); goRoute(homeOf()); }   // 로그인 · 관 고른 뒤 = 늘 첫 화면(홈 › 학원현황, 대표 261214) — 지난 주소로 가지 않음
 /* 관 사진 공용 키(설정 학원정보 '학원 사진'과 같은 사진): hada-v3-branch-photo = { "<관 이름>": dataURL } (사진 없음 = 키 없음). 대문은 이 값을 먼저, 없으면 이 화면에서 올린 값(phOwn), 그것도 없으면 기본 사진 */
 const BPK='hada-v3-branch-photo', BPS='hada-v3-branch-photos';   // 옛 키 = 첫 장 한 장(설정 학원정보 · 앱 관 메뉴가 읽음) · 새 키 = 관 이름 → 사진 목록(최대 3장)
 /* 관 사진 데이터 길(어댑터, 대표 261213): 지금은 기기 저장(localStorage)만. 서버에 관 사진 칸이 생기면 이 둘(bpList · bpSave)만 서버로 바꿈 */

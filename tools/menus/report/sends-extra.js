@@ -1,14 +1,14 @@
-  // ── 발송 기록(snstd) 덧붙임 — 일반 표 위에 얹는 것만(옛 손글 블록 sends-block.js를 명세 snrec로 옮김, 261213). 탭 · 칸 · 상태 칩 · 현황 탭 · 메뉴 링크는 명세 값 ──
-  //   고정 기록(서버 sent_messages) — 추가 · 수정 · 삭제 없음. 줄은 보내기(수강료 안내 · 보고서 · 가정통신문)가 남기고, 재발송은 새 줄을 덧쌓음. 데이터 = 발송 기록 저장(localStorage 'hada-v3-sent')
+  // ── 발송기록(snstd) 덧붙임 — 일반 표 위에 얹는 것만(옛 손글 블록 sends-block.js를 명세 snrec로 옮김, 261213). 탭 · 칸 · 상태 칩 · 현황 탭 · 메뉴 링크는 명세 값 ──
+  //   고정 기록(서버 sent_messages) — 추가 · 수정 · 삭제 없음. 줄은 보내기(수강료 안내 · 보고서 · 가정통신문)가 남기고, 재발송은 새 줄을 덧쌓음. 데이터 = 발송기록 저장(localStorage 'hada-v3-sent')
   //   메뉴 배지 = 오늘 · 어제 보낸 줄 중 실패(SB 4-2.4) → snNav(명세 sends nav)
   SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(), P = this.PS();
     s.add = Object.assign({}, s.add, { ways: '한 개' }); s.manual = { label: '발송 매뉴얼', at: [8, 1] }; s.addTip = '발송에서 남깁니다'; s.mvText = '발송에서 남깁니다'; s.cardNote = '접수 색 표지';
     s.cols = s.cols.map((c) => Object.assign({}, c, c.name === '접수' ? { badge: true } : {}));
-    s.tabs = s.tabs.map((t, i) => Object.assign({}, t, { empty: i ? { how: '접수되지 않은 발송이 여기로 옵니다 — 줄 메뉴에서 다시 보냅니다', go: [{ tab: '발송 완료', label: '발송 기록 보기' }] } : { how: '수강료 안내 · 보고서 · 가정통신문을 발송하면 여기에 남습니다', go: [] } }));
-    s.perm = { make: { v: '불가', why: '발송 기록은 발송이 남깁니다 — 여기서 생성하지 않습니다', go: { label: '청구에서 안내 발송 →', menu: ['재무', '청구'] } }, edit: { v: '불가', why: '고정 기록 — 수정하지 않습니다(다시 발송하면 새 줄이 쌓입니다)' }, trash: { v: '불가', why: '고정 기록 — 삭제하지 않습니다' }, trashKind: 'none' };
+    s.tabs = s.tabs.map((t, i) => Object.assign({}, t, { empty: i ? { how: '접수되지 않은 발송이 여기로 옵니다 — 줄 메뉴에서 다시 보냅니다', go: [{ tab: '발송 완료', label: '발송기록 보기' }] } : { how: '수강료 안내 · 보고서 · 가정통신문을 발송하면 여기에 남습니다', go: [] } }));
+    s.perm = { make: { v: '불가', why: '발송기록은 발송이 남깁니다 — 여기서 생성하지 않습니다', go: { label: '청구에서 안내 발송 →', menu: ['재무', '청구'] } }, edit: { v: '불가', why: '고정 기록 — 수정하지 않습니다(다시 발송하면 새 줄이 쌓입니다)' }, trash: { v: '불가', why: '고정 기록 — 삭제하지 않습니다' }, trashKind: 'none' };
     s.aside = { label: '발송 상세 서랍', tabs: ['정보', '같은 학생'], em: (r, c, tab) => (tab === '같은 학생' ? this.snEm(r) : null), head: (r) => ({ info: [r.kind, r.when, r.ok] }), blocks: (r, c) => this.snBlocks(r, c) };
     s.cover = (r) => this.snC()[r.ok];
-    s.hooks = Object.assign({}, s.hooks, { addRow: () => this.flash('발송 기록은 발송이 남깁니다'), edBuild: () => null, edCommit: () => this.setState({ ed: null }) });
+    s.hooks = Object.assign({}, s.hooks, { addRow: () => this.flash('발송기록은 발송이 남깁니다'), edBuild: () => null, edCommit: () => this.setState({ ed: null }) });
     s.print = { sens: /$^/, warn: '', sub: (d) => [d.kind, d.when, d.ok], boxes: [['info', '기본 정보'], ['md', '본문']],
       detail: (d, on) => [].concat(on.info ? [{ title: '기본 정보', rows: this.snInfo(d).map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [])
         .concat(on.md ? [{ title: '본문', rows: [{ k: '본문', v: d.body || '-' }] }] : []) };
@@ -36,7 +36,7 @@
       f: { '받는 사람': x.to || '', '구분': x.kind || '', '종류': this.snGrp(x.kind), '발송일시': day, '접수': ok, '발송자': x.by || '' } }; }
   // 발송 확인 단추(보조창 슬롯)가 남긴 줄(hada-v3-sendlog {at, kind, to, source, state, test})도 같은 이력으로 읽음 — 읽기만, 이 화면 저장(hada-v3-sent)에는 안 섞음
   snSl() { let S = []; try { S = JSON.parse(localStorage.getItem('hada-v3-sendlog') || '[]') || []; } catch (e) { S = []; } return S.map((x, i) => ({ id: 'sl-' + i, stu: [String(x.to || '').replace(/ 학부모$/, '')], to: x.to || '', kind: x.kind || '', at: String(x.at || '') + ' 12:00', by: x.by || '', mon: '', ok: x.state !== '실패', body: (x.test ? '(시험 모드) ' : '') + (x.kind || '') })); }
-  // 강사·조교는 수강료 안내·월간 일정 안내(가정통신문) 발송 기록을 읽지 못함(서버 sent_messages 읽기 규칙, 서버 답 #79) → 그 줄을 목록에서 뺌
+  // 강사·조교는 수강료 안내·월간 일정 안내(가정통신문) 발송기록을 읽지 못함(서버 sent_messages 읽기 규칙, 서버 답 #79) → 그 줄을 목록에서 뺌
   snHid(kind) { let ro = '원장'; try { ro = window.hadaRole ? window.hadaRole.role() : ((localStorage.getItem('hada-v3-role') || '').trim() || '원장'); } catch (e) { ro = '원장'; } return (ro === '강사' || ro === '조교') && this.snGrp(kind) !== '보고서 계열' && this.snGrp(kind) !== '기타'; }
   srcData0() { this.snUndoIn(); const L = this.snL(); return L.concat(this.snSl()).filter((x) => !this.snHid(x.kind)).sort((a, b) => String(b.at).localeCompare(String(a.at))).map((x) => this.snRow(x, L)); }
   // 메뉴 배지: 오늘 · 어제 보낸 줄 중 실패(다시 보낸 것 빼고, build-app navCnt가 명세 sends nav.fn으로 부름)

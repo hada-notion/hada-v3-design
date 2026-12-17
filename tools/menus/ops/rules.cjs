@@ -6,5 +6,5 @@ module.exports = [
   {"id": "ops-todo-hold", "screen": "todo", "t": "할 일 '보류'를 켜면 마감일·완료를 비워 읽음(저장은 안 바꿈). 보드·목록엔 남고 달력에서는 빠짐", "src": "서버", "at": "ops/todo-mirror.js:17"},
   {"id": "ops-sched-state", "t": "일정 상태: 끝날(없으면 날짜)이 오늘보다 이전=지난, 아니면 다가오는", "src": "화면", "at": "ops/sched-block.js:11"},
   {"id": "ops-files-owner", "screen": "files", "t": "자료 수정은 올린 사람 본인만. 남이 올린 자료는 서버가 거절 → 그 문구를 보이고 되돌림", "src": "서버", "at": "ops/files-extra.js:59", "who": "올린 사람"},
-  {"id": "ops-legal-readonly", "screen": "legal", "t": "법정 서류(출석부·수강생 대장·영수증 원부·금전출납부)는 읽기만, 인쇄·엑셀로만 내보냄", "src": "서버", "at": "ops/legal-extra.cjs:14"},
+  {"id": "ops-legal-readonly", "screen": "legal", "t": "법정서류(출석부·수강생 대장·영수증 원부·금전출납부)는 읽기만, 인쇄·엑셀로만 내보냄", "src": "서버", "at": "ops/legal-extra.cjs:14"},
 ];

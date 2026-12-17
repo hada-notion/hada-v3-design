@@ -39,7 +39,7 @@
    * E 바깥은 E가 돌려준 모바일 모양만 씀. 코어에 '공개 메서드 이름표'가 생기면(분담표 19번, 표 세션) E만 고친다. tools/mobile-check.cjs가 여기 이름들을 켜서 확인.
    *   출결 = 출결 표(attck) attData · attCkSet(체크 · 메모 = 사유) · attSt(상태 3개 · 색) / 보강 = 보강 표(makeupstd) rows + 보강 저장 hada-v3-screen-att 의 mk(보강 캘린더와 같은 저장)
    *   학생 = 학생 표(stu) stuData · AT · attrText · enrState · ENR / 시간표 = 클래스 표(clsstd) ttL · rows / 학습기록 = slogstd rows / 확인할 것 = 홈(dash) homeChecks
-   *   발송 = 발송 기록 표(snstd) rows / 색 = 엔진 옵션 팔레트 OPTPAL(서버 10색) · 옵션 칩 색 optChip */
+   *   발송 = 발송기록 표(snstd) rows / 색 = 엔진 옵션 팔레트 OPTPAL(서버 10색) · 옵션 칩 색 optChip */
   const E = (function () {
     let PAL = [];
     const hexRgb = (s) => { const m = /^#?([0-9a-f]{6})$/i.exec(String(s || '').trim()); if (!m) return null; const n = parseInt(m[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
@@ -90,7 +90,7 @@
       timetable: (c) => c.ttL().map((x) => ({ day: x.day, cls: x.cls, s: x.s, e: x.e, room: x.room || '', from: x.from || '', to: x.to || '' })),
       /* 학습기록 [{ student, lesson, hw, eval, date }] */
       slogs: (c) => live(c.rows()).map((r) => ({ student: field(c, r, '학생'), lesson: field(c, r, '수업'), hw: field(c, r, '과제'), eval: field(c, r, '평가'), date: field(c, r, '날짜') })),
-      /* 발송 기록 [{ id, student, to, kind, status, statusC, day, by }] */
+      /* 발송기록 [{ id, student, to, kind, status, statusC, day, by }] */
       sends: (c) => live(c.rows()).map((r) => ({ id: c.rowKey(r), student: (c.propShort ? c.propShort('학생', r.stuT || r.name || '', r) : r.stuT || r.name || ''), to: r.to || '', kind: r.kind || '', status: r.status, statusC: statusC(c, r.status), day: r.day || '', by: r.by || '' })),
       /* 확인할 것 [{ title, sub, tag, tagC, dotC }] */
       checks: (d) => (d.homeChecks ? d.homeChecks() : []).map((r) => ({ title: r.t || '', sub: r.s || '', tag: r.b || '', tagC: r.bBg ? near(r.bBg, 'bg') : 'base', dotC: r.dot ? near(r.dot, 'dot') : 'orange' }))
@@ -340,7 +340,7 @@
   };
   VIEWS.kk = function (t) {
     const H = need(['snstd', 'stu']); if (!H) return { title: '알림톡', back: true, body: SKEL };
-    const r = E.sends(H.snstd).find((x) => x.id === t.id); if (!r) return { title: '알림톡', back: true, body: MP.empty('이 발송 기록을 찾지 못했습니다.') };
+    const r = E.sends(H.snstd).find((x) => x.id === t.id); if (!r) return { title: '알림톡', back: true, body: MP.empty('이 발송기록을 찾지 못했습니다.') };
     const s = E.students(H.stu).find((x) => x.name === r.student), cls = s ? s.enrolls.map((e) => e.cls).join(', ') : '';
     const body = MP.kv('받는 사람', r.to) + MP.kv('종류', r.kind + ' · ' + r.day + ' 실패') + MP.kv('발송자', r.by) +
       MP.kakao('알림톡 도착 · 하다학원', r.kind || '알림톡', '기본 정보', ['학생: ' + r.student].concat(cls ? ['클래스: ' + cls] : []));
@@ -348,7 +348,7 @@
   };
 
   /* ── 메뉴 — PC 사이드 메뉴와 같은 순서·이름. 폰에 있는 화면은 그 탭으로, 나머지는 PC 안내 ── */
-  const MOB = { '홈/오늘 수업': ['tab', 'today'], '수업/출결': ['tab', 'cls'], '수업/수업일정': ['tab', 'cls'], '수업/보강': ['tab', 'mk'], '학생/학생현황': ['tab', 'stu'], '보고안내/발송 기록': ['alim'] };   /* 메뉴 이름 = 지금 메뉴(p21-menu.json) */
+  const MOB = { '홈/오늘 수업': ['tab', 'today'], '수업/출결': ['tab', 'cls'], '수업/수업일정': ['tab', 'cls'], '수업/보강': ['tab', 'mk'], '학생/학생현황': ['tab', 'stu'], '보고안내/발송기록': ['alim'] };   /* 메뉴 이름 = 지금 메뉴(p21-menu.json) */
   VIEWS.menu = function () {
     const H = need(['dash']); if (!H) return { title: '메뉴', body: SKEL };   /* 칸 보이기 · 순서는 화면 틀(PC 레일)에서 — 설정 › 메뉴 숨김 · 순서 그대로 */
     let G = {}; try { G = JSON.parse(localStorage.getItem('hada-v3-app') || '{}') || {}; } catch (e) {}
@@ -424,7 +424,7 @@
     if (a === 'check') { const H = need(['dash']); if (!H) return; const r = E.checks(H.dash)[+v]; if (!r) return; if (/발송 실패/.test(r.title)) return go({ v: 'alim' }); return sheet({ k: 'pc', title: r.title, text: '이 일은 PC에서 합니다. PC 주소를 복사해 두고 PC에서 여세요.', url: pcUrl(r.title) }); }
     if (a === 'kk') return go({ v: 'kk', id: v });
     if (a === 'kkGo') { const H = need(['snstd']); const r = H && E.sends(H.snstd).find((x) => x.id === v);
-      return dialog({ title: '알림톡을 다시 발송하시겠습니까?', text: (r ? r.to + ' · ' + snT(r) + '. ' : '') + '관리 앱에서는 알림톡을 발송하지 않습니다(지금 규칙). PC [보고안내 › 발송 기록]에서 담당자가 확인하고 발송합니다.', btns: [{ label: '닫기', kind: 'tx' }, { label: 'PC 주소 복사', go: () => copy(menuUrl('보고안내', '발송 기록')) }] }); }
+      return dialog({ title: '알림톡을 다시 발송하시겠습니까?', text: (r ? r.to + ' · ' + snT(r) + '. ' : '') + '관리 앱에서는 알림톡을 발송하지 않습니다(지금 규칙). PC [보고안내 › 발송기록]에서 담당자가 확인하고 발송합니다.', btns: [{ label: '닫기', kind: 'tx' }, { label: 'PC 주소 복사', go: () => copy(menuUrl('보고안내', '발송기록')) }] }); }
     if (a === 'mn') { const [g0, n0] = v.split('/'); return openMenu(g0, n0); }
     if (a === 'copy') { copy(v); return; }
     if (a === 'logout') { if (window.hadaLogout) window.hadaLogout(); return; }
@@ -437,7 +437,7 @@
     const w = '‘' + g + ' › ' + n + '’';
     return sheet({ k: 'pc', title: n, text: w + E.josa(c, w, '은', '는') + ' PC에서 사용합니다. 폰에는 오늘·출결·학생 찾기·보강 배정·알림만 있습니다.', url: menuUrl(g, n) }); }
   /* 확인할 것 → PC 자리(메뉴 이름 = p21-menu.json, mobile-rules가 이름을 대조) */
-  function pcUrl(title) { const m = { '보고서': ['보고안내', '학습보고서'], '휴가': ['직원', '휴가'], '채점': ['학교', '시험성적'] }; const k = Object.keys(m).find((x) => title.includes(x)); const p = k ? m[k] : ['홈', '학원 현황']; return menuUrl(p[0], p[1]); }
+  function pcUrl(title) { const m = { '보고서': ['보고안내', '학습보고서'], '휴가': ['직원', '휴가'], '채점': ['학교', '시험성적'] }; const k = Object.keys(m).find((x) => title.includes(x)); const p = k ? m[k] : ['홈', '학원현황']; return menuUrl(p[0], p[1]); }
   root.addEventListener('input', (e) => { if (e.target.id === 'm-rs-t' && SHEET && SHEET.k === 'rs') { const c = C('attck'); if (c) { const w = attDay(c)[SHEET.li].who[SHEET.si]; setRs(c, w, e.target.value.trim()); } return; } if (e.target.id !== 'm-q') return; M.q = e.target.value; const H = need(['stu']), L = D.getElementById('m-list'); if (L) L.innerHTML = H ? stuList(H.stu) : SKEL; });
   D.addEventListener('keydown', (e) => { if (e.key === 'Escape' && on() && (DLG || SHEET)) { e.preventDefault(); back(); } });
 

@@ -46,7 +46,7 @@
     return (Array.isArray(S) ? S : []).filter((x) => x && x.name).map((x) => ({ name: x.name, '학교급': String(x.level || ''), '학생 수': C[x.name] || 0 })); }
   // 확인할 것 줄 모음(홈 목록 카드 '확인할 것' 원천 · 모바일 오늘 화면도 이 함수를 읽음) — 줄 = { t, s, b, bBg?, bInk?, dot?, go }
   homeChecks() { const C = [], md = (d) => this.md(d);
-    this.dbRows('sends').filter((r) => r.status === '실패').forEach((r) => C.push({ t: '발송 실패 · ' + r.name, s: r['받는 사람'] + ' · ' + r['종류'] + ' · ' + md(r['발송일']), b: '재발송', bBg: '#FBE4E1', bInk: '⟦값:빨강-7|글자⟧', dot: '⟦값:빨강-7|글자⟧', go: ['보고안내', '발송 기록'] }));
+    this.dbRows('sends').filter((r) => r.status === '실패').forEach((r) => C.push({ t: '발송 실패 · ' + r.name, s: r['받는 사람'] + ' · ' + r['종류'] + ' · ' + md(r['발송일']), b: '재발송', bBg: '#FBE4E1', bInk: '⟦값:빨강-7|글자⟧', dot: '⟦값:빨강-7|글자⟧', go: ['보고안내', '발송기록'] }));
     this.dbRows('report').filter((r) => r.status === '확인 대기').forEach((r) => C.push({ t: '보고서 확인 대기 · ' + r.name, s: r['작성자'] + ' 작성', b: '확인', go: ['보고안내', '학습보고서'] }));
     this.dbRows('leave').filter((r) => r.status === '신청').forEach((r) => C.push({ t: '휴가 신청 · ' + r.name, s: r['종류'] + ' ' + r['일수'] + '일 · 결재 ' + r['결재자'], b: '결재', go: ['직원', '휴가'] }));
     this.dbRows('exam').filter((r) => r.status === '채점 중').forEach((r) => C.push({ t: '채점 중 · ' + r.name, s: r['대상 클래스'] + ' · 응시 ' + r['응시'], b: '성적 입력', go: ['학교', '시험성적'] }));
@@ -140,7 +140,7 @@
     const S = this.state, home = !(S.rs === 9 && S.ss === 4);
     const v = {};
     v.isHome = home; v.isPnl = !home;
-    v.dTitle = home ? '학원 현황' : '손익';
+    v.dTitle = home ? '학원현황' : '손익';
     v.dClock = home ? this.clock() : '';   /* 홈 머리 인사 한 줄(대표 261211): '이름 직책님, 환영합니다' — 이름은 로그인 계정(서버 모드 hadaMe), 없으면 직책만 */
     // 설명 문장은 화면에 두지 않고 제목 옆 (?)에(화면검사 묶음 다)
     // 탭 없는 화면(홈)은 탭 줄 자리를 비워 두지 않음(화면검사 묶음 라)
@@ -149,8 +149,8 @@
     v.dIcon = home ? 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z' : 'M3 3v18h18M7 14l4-4 4 4 5-6';
     const T = this.today().split('-');
     v.dNote = home ? (+T[1]) + '월 ' + (+T[2]) + '일' : [this.today().slice(0, 4) + '년 ' + (+T[1]) + '월', (T[1] > 1 ? this.today().slice(0, 4) + '년 ' + (T[1] - 1) + '월' : (T[0] - 1) + '년 12월'), this.today().slice(0, 4) + '년'][S.per || 0];
-    /* 탭 줄 = 공용 머리 줄 부품(tools/menus/parts/title-row.html)의 값 v.tabs — 홈 = '학원 현황' 한 칸, 손익 = 기간 세 칸 */
+    /* 탭 줄 = 공용 머리 줄 부품(tools/menus/parts/title-row.html)의 값 v.tabs — 홈 = '학원현황' 한 칸, 손익 = 기간 세 칸 */
     const tab = (label, on, i, ip) => ({ k: String(i), label, on, ip: ip || '', disp: 'flex', line: on ? accent : 'transparent', ink: on ? '⟦값:회색-9|글자⟧' : '⟦값:회색-6|글자⟧', weight: on ? 700 : 500, pick: () => { if (!home) this.setState({ per: i }); } });
-    v.tabs = home ? [tab('학원 현황', true, 0, 'M18 20V10M12 20V4M6 20v-6')] : ['이번 달', '지난달', '올해'].map((label, i) => tab(label, (S.per || 0) === i, i));
+    v.tabs = home ? [tab('학원현황', true, 0, 'M18 20V10M12 20V4M6 20v-6')] : ['이번 달', '지난달', '올해'].map((label, i) => tab(label, (S.per || 0) === i, i));
     return v;
   }

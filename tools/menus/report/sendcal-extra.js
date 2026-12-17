@@ -1,15 +1,15 @@
   // ── 보고안내 › 발송일정 덧붙임(대표 261213 "메뉴마다 캘린더 하나"): 보기 전용 · 홈 통합일정(homecal-extra.js)과 같은 틀 — 바탕 = 운영 sched-block(캘린더 부품), 줄은 이 화면 자기 것 없이 겹쳐 보기(cal.merge)만.
   //   예약 발송이 아님 — 날짜에 '보낼 차례'로 보일 뿐, 누르면 원본 메뉴로 가서 사람이 보냄. 칩 = 보낼 차례 4종(go.menu = 칸 번호 [레일, 하위] — 메뉴 이름 바뀜에 안 흔들림)(보고서 · 통신문 · 학습계획 · 수료) + 보낸 기록(종류별 = 칩마다 가는 원본 메뉴가 다름).
-  //   출처는 이미 있는 저장을 읽기만(새 저장 키 없음): 주간/월간 보고서 reportstd · 가정통신문 letterstd · 월별 학습계획 planstd · 수료보고서 certstd(각 화면 저장 hada-v3-screen-<id>) · 발송 기록 hada-v3-sent(sends-block.js 저장).
+  //   출처는 이미 있는 저장을 읽기만(새 저장 키 없음): 학습보고서 reportstd · 가정통신문 letterstd · 학습계획 planstd · 수료보고서 certstd(각 화면 저장 hada-v3-screen-<id>) · 발송기록 hada-v3-sent(sends-block.js 저장).
   schData() { return []; }   /* 이 화면 자기 일정 줄은 없음 — 겹쳐 보기만 */
   scPd(t) { const m = /^(\d{4})[.-](\d{1,2})[.-](\d{1,2})/.exec(t || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
   scMerge() {
     return [
-      { id: '발송보고서', name: '보고서 보낼 차례', c: this.optClr('주황'), go: '주간/월간 보고서', menu: [8, 2] },
+      { id: '발송보고서', name: '보고서 보낼 차례', c: this.optClr('주황'), go: '학습보고서', menu: [8, 2] },
       { id: '발송통신문', name: '통신문 보낼 차례', c: this.optClr('노랑'), go: '가정통신문', menu: [8, 1] },
-      { id: '발송계획', name: '학습계획 보낼 차례', c: this.optClr('갈색'), go: '월별 학습계획', menu: [8, 0] },
+      { id: '발송계획', name: '학습계획 보낼 차례', c: this.optClr('갈색'), go: '학습계획', menu: [8, 0] },
       { id: '발송수료', name: '수료 보낼 차례', c: this.optClr('보라'), go: '수료보고서', menu: [8, 3] },
-      { id: '발송기록', name: '보낸 기록', c: this.optClr('초록'), rowC: true, go: '발송 기록', menu: [8, 4] }];
+      { id: '발송기록', name: '보낸 기록', c: this.optClr('초록'), rowC: true, go: '발송기록', menu: [8, 4] }];
   }
   /* 보낼 차례 줄 하나(하루 종일 · 읽기만) */
   scLine(t, d0, key, sb, who) { return { t, d0, d1: null, s: null, e: null, key: key || '', who: who || '', scope: {}, imp: false, sb }; }
@@ -31,11 +31,11 @@
   calSrc_발송수료() { const out = [];
     this.scRows('certstd').forEach((r) => { if (r.status !== '발송 전') return; const d0 = this.scPd(this.calCol('certstd', r, '수료일')); if (!d0) return; const cls = this.calCol('certstd', r, '클래스') || '';
       out.push(this.scLine((r.name || '학생') + ' 수료보고서', d0, r.nid, cls, this.calCol('certstd', r, '작성자'))); }); return out; }
-  /* 보낸 기록 — 발송 기록 저장(hada-v3-sent): 실패는 제목에 표시 · 시각 있으면 그 시각(한 시간) */
+  /* 보낸 기록 — 발송기록 저장(hada-v3-sent): 실패는 제목에 표시 · 시각 있으면 그 시각(한 시간) */
   calSrc_발송기록() { let L = []; try { L = JSON.parse(localStorage.getItem('hada-v3-sent') || '[]') || []; } catch (e) { L = []; } const out = [];
     L.forEach((x) => { if (!x) return; const d0 = this.scPd(x.at); if (!d0) return; const m = /[T ](\d{1,2}):(\d{2})/.exec(x.at || ''), s = m ? +m[1] + (+m[2]) / 60 : null, stu = (x.stu || []).filter(Boolean);
       out.push({ t: (stu[0] || x.to || '받는 사람 없음') + ' ' + (x.kind || '발송') + (x.ok === false ? ' 실패' : ''), d0, d1: null, s, e: null, key: x.id || '', who: x.by || '', scope: { 학생: stu }, imp: false, sb: x.kind || '기타', c: x.ok === false ? this.optClr('빨강') : null });   /* 실패 = 빨강 줄 색(줄 색이 분류 색보다 먼저 — cal-row-color) + '실패' 글자 */ }); return out; }   /* 실패 = 빨강 칩 + '실패' 글자 */
-  SPEC() { if (this._spS) return this._spS; const s = this.SPEC0(), why = '발송일정은 보기만 합니다 — 보내는 일은 각 원본 메뉴에서 사람이 합니다', go = { label: '발송 기록으로 가기', menu: [8, 4] };
+  SPEC() { if (this._spS) return this._spS; const s = this.SPEC0(), why = '발송일정은 보기만 합니다 — 보내는 일은 각 원본 메뉴에서 사람이 합니다', go = { label: '발송기록으로 가기', menu: [8, 4] };
     s.perm = { make: { v: '불가', why, go }, edit: { v: '불가', why, go }, trash: { v: '불가', why, go }, trashKind: 'none' };
     s.add = Object.assign({}, s.add, { no: why }); s.addTip = ''; s.mvText = '';
     s.cal = Object.assign({}, s.cal, { move: false, ownOff: true, view: 2, views: ['월간', '주간'], top: { name: '발송', c: [...this.optClr('파랑'), this.dotPal()['파랑-분류']] }, merge: this.scMerge() });

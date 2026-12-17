@@ -96,7 +96,7 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
     await go("cnstd"); await ev(H); await ev(`window.__h.click([...document.querySelectorAll("[role=tab]")].find(e => /^피드/.test(window.__h.txt(e))))`); await sleep(1000);
     const cons = await ev("document.body.innerText");
     ok("상담 메뉴 피드에 두 상담(김서연 학부모 상담 · 김서연 상담)이 일시와 함께 보임, 메모는 없음", /김서연 학부모 상담/.test(cons) && /김서연 상담/.test(cons) && cons.includes(PAST.dot) && cons.includes(FUT.dot) && !/생활/.test(cons) && /학생 상담/.test(cons));
-    ok("상담 메뉴 보기 탭(이번주 · 캘린더 · 피드 · 상담 현황)과 카드의 상태 태그(예정 · 완료)", ["이번주", "캘린더", "피드", "상담 현황"].every((t) => cons.includes(t)) && /예정/.test(cons) && /완료/.test(cons));
+    ok("상담 메뉴 보기 탭(이번주 · 캘린더 · 피드 · 상담현황)과 카드의 상태 태그(예정 · 완료)", ["이번주", "캘린더", "피드", "상담현황"].every((t) => cons.includes(t)) && /예정/.test(cons) && /완료/.test(cons));
     await shot("rec-5-consult.png");
     // 6) 홈 › 캘린더(보기 전용, 옛 일정 Sched 은퇴 261212 뒤 상담 블록을 이어받음): 상담 두 건이 칩으로 보이고, 누르면 안내창(저장 · 삭제 단추 없음)
     await go("homecalstd"); await ev(H);

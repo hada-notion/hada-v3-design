@@ -486,11 +486,11 @@
     const P = (c) => this.recPal(c) || ['⟦값:회색-2⟧', '⟦값:회색-7⟧', '⟦값:회색-4⟧'], C = { '수강': P('초록'), [this.ENR().end]: P('회색'), '반 이동': P('파랑'), '휴원': P('보라') || P('주황'), '복귀 예정': P('초록'), '예정': P('노랑') };
     return this.stuZ(r, 'z-tl', '수강 이력', this.stuTimeline(r), { none: '수강 이력이 없습니다', note: '이력의 원본은 클래스 › 수강학생입니다(등록·' + this.ENR().end + '·보류 시작·재개 날짜).', line: (x) => { const q = C[x.kind] || P('회색'); return { t: x.t, s: [x.at, x.s].filter(Boolean).join(' · ') || '날짜 미정', b: x.kind, bBg: q[0], bInk: q[1], dot: q[2] || q[1] }; }, detail: (x) => [['사건', x.kind], ['내용', x.t], ['날짜', x.at || '—'], ['메모', x.s || '—']] });
   }
-  // 보고·발송 = 발송 기록(hada-v3-sent의 stu[] + 발송 확인 단추가 남긴 hada-v3-sendlog의 '<학생> 학부모')
+  // 보고·발송 = 발송기록(hada-v3-sent의 stu[] + 발송 확인 단추가 남긴 hada-v3-sendlog의 '<학생> 학부모')
   stuSendEm(r) {
     const nm = this.stuN(r.name), P = (c) => this.recPal(c) || ['⟦값:회색-2⟧', '⟦값:회색-7⟧', '⟦값:회색-4⟧'], A = this.stuLS('hada-v3-sent', []).filter((x) => (x.stu || []).some((y) => this.stuN(y) === nm)).map((x) => ({ k: x.id, at: String(x.at || '').replace('T', ' ').replace(/-/g, '.').slice(0, 16), kind: x.kind || '', to: x.to || '', ok: x.ok !== false, body: x.body || '' })),
       B = this.stuLS('hada-v3-sendlog', []).filter((x) => this.stuN(String(x.to || '').replace(/ 학부모$/, '')) === nm).map((x, i) => ({ k: 'sl' + i, at: String(x.at || '').replace(/-/g, '.').slice(0, 16), kind: x.kind || '', to: x.to || '', ok: x.state !== '실패', body: (x.test ? '(시험 모드) ' : '') + (x.kind || '') })), L = A.concat(B).sort((a, b) => b.at.localeCompare(a.at));
-    return this.stuZ(r, 'z-sn', '보고·발송', L, { none: '보낸 기록이 없습니다', note: '발송의 원본은 보고안내 › 발송 기록입니다.', line: (x) => Object.assign({ t: x.kind || '발송', s: x.at + (x.to ? ' · ' + x.to : '') }, x.ok ? { b: '발송 완료', bBg: P('초록')[0], bInk: P('초록')[1], dot: P('초록')[2] || P('초록')[1] } : { b: '실패', bBg: (P('빨강') || P('주황'))[0], bInk: (P('빨강') || P('주황'))[1], dot: '⟦값:빨강-6⟧' }), detail: (x) => [['종류', x.kind || '—'], ['일시', x.at], ['받는 사람', x.to || '—'], ['결과', x.ok ? '발송 완료' : '실패'], ['내용', x.body || '—']] });
+    return this.stuZ(r, 'z-sn', '보고·발송', L, { none: '보낸 기록이 없습니다', note: '발송의 원본은 보고안내 › 발송기록입니다.', line: (x) => Object.assign({ t: x.kind || '발송', s: x.at + (x.to ? ' · ' + x.to : '') }, x.ok ? { b: '발송 완료', bBg: P('초록')[0], bInk: P('초록')[1], dot: P('초록')[2] || P('초록')[1] } : { b: '실패', bBg: (P('빨강') || P('주황'))[0], bInk: (P('빨강') || P('주황'))[1], dot: '⟦값:빨강-6⟧' }), detail: (x) => [['종류', x.kind || '—'], ['일시', x.at], ['받는 사람', x.to || '—'], ['결과', x.ok ? '발송 완료' : '실패'], ['내용', x.body || '—']] });
   }
   stuEm0(r, tab) {
     if (!r || !r.name) return null;

@@ -1,5 +1,5 @@
 {
- "note": "법정 서류 화면 소스 = 값만. 코드 문자열 없음. 덧붙임 = 부품 파일 경로. 조립기 tools/std/build-std.cjs · 선언된 자리 tools/menus/parts/core/options.json",
+ "note": "법정서류 화면 소스 = 값만. 코드 문자열 없음. 덧붙임 = 부품 파일 경로. 조립기 tools/std/build-std.cjs · 선언된 자리 tools/menus/parts/core/options.json",
  "spec": "legal",
  "title": "@title — 표준 표 페이지",
  "menu": "@m",

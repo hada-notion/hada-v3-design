@@ -803,7 +803,7 @@
 <div style="display:flex;align-items:center;justify-content:space-between;gap:⟦값:간격-기본⟧px"><div style="⟦값:글자꼴-본문-강조⟧;color:#1F1E1B">발송한 알림톡 {{alimN}}건</div><span style="⟦값:글자꼴-세부설명⟧;color:#6B6962">최근 것이 위</span></div>
 <sc-if value="{{alimNone}}" hint-placeholder-val="{{ false }}"><div style="border:1px dashed #CFCCC5;border-radius:⟦값:모서리-큰⟧px;padding:⟦값:간격-틀⟧px ⟦값:간격-묶음⟧px;text-align:center;⟦값:글자꼴-본문⟧;color:#6B6962">아직 발송한 알림톡이 없습니다</div></sc-if>
 <sc-for list="{{alims}}" as="a" hint-placeholder-count="3"><div style="border:⟦값:선-구분⟧;border-radius:⟦값:모서리-큰⟧px;padding:⟦값:간격-칸여백⟧px ⟦값:간격-묶음⟧px;display:flex;flex-direction:column;gap:⟦값:간격-기본⟧px"><div style="display:flex;align-items:center;gap:⟦값:간격-기본⟧px"><span style="flex:1;min-width:0;⟦값:글자꼴-본문-강조⟧;color:#1F1E1B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{a.tp}}</span><span style="flex:none;height:22px;padding:0 ⟦값:간격-기본⟧px;border-radius:⟦값:모서리-작은⟧px;background:{{a.sbg}};color:{{a.sink}};⟦값:글자꼴-세부설명-강조⟧;display:inline-flex;align-items:center">{{a.st}}</span></div><div style="⟦값:글자꼴-세부설명⟧;color:#6B6962">{{a.meta}}</div><div style="⟦값:글자꼴-본문⟧;line-height:1.6;color:#2E2D29;white-space:pre-line">{{a.txt}}</div></div></sc-for>
-<div style="⟦값:글자꼴-세부설명⟧;color:#6B6962;line-height:1.6">발송은 수업·출결 화면에서 담당자가 누를 때만 나갑니다. 여기는 이 학생에게 발송 기록입니다.</div>
+<div style="⟦값:글자꼴-세부설명⟧;color:#6B6962;line-height:1.6">발송은 수업·출결 화면에서 담당자가 누를 때만 나갑니다. 여기는 이 학생에게 발송기록입니다.</div>
 </sc-if>
 <sc-if value="{{showOther}}" hint-placeholder-val="{{ false }}">
 <div style="border:1px dashed #CFCCC5;border-radius:⟦값:모서리-큰⟧px;padding:32px ⟦값:간격-틀⟧px;text-align:center;⟦값:글자꼴-본문⟧;line-height:1.7;color:#6B6962">{{otherLabel}} 탭은 다음 단계에서 만듭니다.<br>같은 서랍 틀을 그대로 씁니다.</div>

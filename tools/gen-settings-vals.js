@@ -42,7 +42,7 @@
       const BOSS = ['선택 안 함'].concat(STF.filter((n, i) => STF.indexOf(n) === i), saved.boss && STF.indexOf(saved.boss) < 0 ? [saved.boss] : []);
       const F = [['H', '기본 정보'], ['name', '관 이름', '예: 하다학원 본관', '서류와 안내에 쓰는 정식 이름입니다.', 1], ['sn', '약칭', '예: 본관', '위쪽 관 선택에 보이는 짧은 이름입니다.'], ['boss', '대표자', '', '직원 화면에 있는 직원 중에서 고릅니다.', 1, '', 'sel'], ['kind', '학원 구분', '', '', 0, '', 'sel'],
         ['H', '연락처 · 주소'], ['tel', '대표 전화', '예: 02-000-0001', '', 1], ['cs', '상담 전화', '예: 02-000-0002', '학부모 상담 안내에 쓰입니다.'], ['addr', '주소', '예: 예시시 하다로 12', ''],
-        ['H', '등록 · 사업자'], ['biz', '사업자 등록번호', '예: 000-00-00001', '법정 서류에 찍힙니다.', 1], ['reg', '학원 등록번호', '예: 제 0000호', ''],
+        ['H', '등록 · 사업자'], ['biz', '사업자 등록번호', '예: 000-00-00001', '법정서류에 찍힙니다.', 1], ['reg', '학원 등록번호', '예: 제 0000호', ''],
         ['H', '학원 사진'], ['photo', '학원 사진', '', '대문(입구 첫 화면)의 관 사진으로도 쓰입니다. 300KB 안으로 자동 줄여 저장합니다.', 0, '', 'img'],
         ['H', '알림 · 연동'], ['kk', '카카오 채널 ID', '예: @hada-main', '알림톡을 보낼 카카오 채널입니다.', 0, '발송 키는 설정 › 연동에서 따로 등록합니다.']];   /* 리포트 표시 이름 · 리포트에 학원명 표시는 알림톡 템플릿에서 정해져 학원정보에서 뺌(대표 261211) */
       const MUST = ['kk', 'biz'], miss = F.filter((f) => MUST.includes(f[0]) && !String(saved[f[0]] || '').trim()).map((f) => f[1]);
@@ -57,7 +57,7 @@
       F.forEach((f) => { if (f[0] === 'H') { secs.push({ title: f[1], rows: [] }); return; } const k = f[0];
         secs[secs.length - 1].rows.push({ id: 'br-' + k, label: f[1], type: TY[f[6]] || 'text', value: k === 'boss' && !saved.boss ? '선택 안 함' : k === 'photo' ? PH0 : saved[k], options: f[6] === 'sel' ? (k === 'boss' ? BOSS.map((n) => (n === '선택 안 함' ? n : { v: n, ic: String(n).slice(0, 1) })) : KINDS) : undefined, req: !!f[4], hint: f[3] || '', ph: f[2] || '', help: f[5] || '', save: (x) => { if (k === 'photo') { phSet(x); flashSave(f[1]); return; } commit(k, k === 'boss' && x === '선택 안 함' ? '' : x); flashSave(f[1]); } }); });
       Object.assign(v, this.frmVals({ title: (saved.name || nm) + ' 정보',
-        warn: miss.length ? '비어 있으면 곤란한 칸: ' + miss.join(' · ') + ' — 알림톡 · 법정 서류가 읽습니다.' : '', sections: secs }, accent));
+        warn: miss.length ? '비어 있으면 곤란한 칸: ' + miss.join(' · ') + ' — 알림톡 · 법정서류가 읽습니다.' : '', sections: secs }, accent));
       v.frmOn = ci >= 0;
       v.headNote = ci < 0 ? '' : F.filter((f) => f[0] !== 'H' && f[6] !== 'tog' && f[0] !== 'kind' && f[0] !== 'photo' && String(saved[f[0]] || '').trim()).length + '개 채움';
       v.emptyOn = ci < 0; v.emptyText = '전체 관을 보고 있습니다. 위쪽 관 선택에서 관 하나를 고르면 그 관의 정보를 적습니다. 관 추가 · 순서 · 휴관은 홈 › 관 현황에서 합니다.';
