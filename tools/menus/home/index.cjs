@@ -9,7 +9,7 @@ module.exports = {
   ],
   specs: [
   // 홈 › 오늘 수업(= 오늘 학습관리, 대표 261211): 수업 표의 오늘 줄만 — 시간 · 강사 · 출석 수 · 학습기록 여부를 한눈에. 홈에서 가장 먼저 보임. 화면 덧붙임 tools/menus/home/today-extra.js
-  { id: "today", after: "notice", std: true, inj: true, file: "TodayStd.dc.html", m: [1, 0], title: "오늘 수업", tn: "수업", noun: "수업", unit: "회",
+  { id: "today", after: "notice", std: true, inj: true, file: "TodayStd.dc.html", m: [1, 0], title: "오늘 수업", tn: "수업", ttl: { t: ['클래스'], s: ['시간'] }, noun: "수업", unit: "회",
     ro: { '출석 수': '출결 줄에서 센 수로 저절로 채워집니다(출석·지각 / 그 날 수강 중인 학생).', '클래스': '수업은 시간표에서 저절로 생깁니다.', '시간': '시간표의 시작·끝 시각입니다.', '강사': '클래스 담당 강사입니다.', '기록': '수업이 끝나면 학습기록을 썼는지 표시합니다.' }, help: { '기록': '수업이 끝나면 학습기록을 썼는지 표시합니다.' },
     tabs: ["예정", "완료"], cols: ["클래스", "시간", "강사", "출석 수", "기록"], sel: ["클래스", "강사", "기록"],
     rows: [] },

@@ -22,7 +22,7 @@ module.exports = {
     view: 6, check: { col: "상태", none: "할 일", states: [{ v: "완료", sym: "\u2713", color: "초록" }], memo: "메모", day: "마감일", bulk: { label: "모두 완료", to: "완료" } },
     noAll: true, list: { noIni: true },   // 전체 탭 없음 · 줄 앞 이니셜 칩 없음(체크 동그라미와 겹침)
     rows: [] },   // 예시 줄은 tools/menus/ops/seed.js(체험 데이터)
-  { id: "note", noScreen: true, after: "todo", file: "Notebook.dc.html", m: [2, 3], title: "기록장", tn: "제목", noun: "기록", unit: "건",
+  { id: "note", noScreen: true, after: "todo", file: "Notebook.dc.html", m: [2, 3], title: "기록장", tn: "제목", ttl: { t: ['@'], s: ['작성자', '날짜'] }, noun: "기록", unit: "건",
     // 탭 = 노션 "v3 메뉴 정리 메모"의 기록장 쓰임(공지·인수인계·회의록·수업계획·홍보 …) 중 대표 261210 "공지사항이 필요해 · 인수인계" 먼저. 공지는 피드 맨 위 고정
     // 대표 261211: 기록장 → 운영 기록 · 구분(탭) = 업무 · 시설 · 업무 아래 종류 = 공지 · 인수인계 · 회의록 · '학생' 구분은 빠짐(학생 글은 학생 기록 메모로)
     tabs: ["업무", "시설"], cols: ["종류", "날짜", "작성자", "관련 학생", "내용"], date: ["날짜"], sel: ["종류", "작성자", "관련 학생"],
@@ -34,7 +34,7 @@ module.exports = {
     view: 5, feed: { by: "작성자", at: "날짜", body: "내용" },
     rows: [] },
   // 운영 › 법정서류(대표 261211): 원본(project1 legal_documents) 4개 서류를 탭으로 — 출석부 · 수강생 대장 · 영수증 원부 · 금전출납부. 기간 머리로 조회, 미리보기 표는 읽기만. 화면 덧붙임 tools/std/legal-extra.cjs
-  { id: "legal", after: "menu", std: true, menuLinks: [{ label: "결제 · 영수증", menu: [9, 2] }, { label: "비용 · 출납", menu: [9, 3] }], file: "LegalStd.dc.html", m: [2, 5], title: "법정서류", tn: "서류", noun: "서류", unit: "건",
+  { id: "legal", after: "menu", std: true, menuLinks: [{ label: "결제 · 영수증", menu: [9, 2] }, { label: "비용 · 출납", menu: [9, 3] }], file: "LegalStd.dc.html", m: [2, 5], title: "법정서류", tn: "서류", ttl: { t: ['@'], s: ['학생', '기간'] }, noun: "서류", unit: "건",
     tabs: ["출석부", "수강생 대장", "영수증 원부", "금전출납부"], cols: ["학생", "클래스", "기간", "출석", "지각", "결석", "입원일", "퇴원일", "교습비", "결제일", "금액", "결제 방법", "적요", "입금", "출금"], num: ["출석", "지각", "결석", "교습비", "금액", "입금", "출금"], date: ["입원일", "퇴원일", "결제일"], dateDecl: { "기간": { kind: "month", pair: "single", src: "fixed", note: "35 receipts.month(결정5: hada-month) · 조회 기간 머리" }, "결제일": { kind: "date", pair: "single", src: "fixed", note: "33 receipts.paid_on · 39 cash_entries.paid_on — 영수증 원부·금전출납부 두 탭이 같은 칸을 씀, 미리보기는 읽기" } }, sel: ["학생", "클래스", "결제 방법"],
     tabCols: { "출석부": ["학생", "클래스", "기간", "출석", "지각", "결석"], "수강생 대장": ["학생", "클래스", "기간", "입원일", "퇴원일", "교습비"], "영수증 원부": ["학생", "기간", "결제일", "금액", "결제 방법"], "금전출납부": ["기간", "결제일", "적요", "입금", "출금"] },
     rows: [] },
