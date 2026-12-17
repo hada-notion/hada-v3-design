@@ -1,5 +1,5 @@
 <sc-if value="{{calIsYear}}" hint-placeholder-val="{{ false }}">
-<div class="cal-nz"><div class="cal-yr" data-zone="year" style="box-sizing:border-box;border-top:⟦값:선-구분⟧;border-bottom:⟦값:선-구분⟧;background:⟦값:회색-1⟧;flex:none">
+<div class="cal-nz"><div class="cal-yr" data-zone="year" style="box-sizing:border-box;background:⟦값:회색-1⟧;flex:none">
 <sc-for list="{{calYrows}}" as="m" hint-placeholder-count="12">
 <div style="display:grid;grid-template-columns:56px minmax(0,1fr);height:{{calYrowH}}px;border-top:⟦값:선-구분⟧">
 <div style="background:⟦값:회색-1⟧;padding:⟦값:간격-기본⟧px 0 0 ⟦값:간격-칸여백⟧px;⟦값:글자꼴-본문-강조⟧;border-right:⟦값:선-구분⟧">{{m.label}}</div>
