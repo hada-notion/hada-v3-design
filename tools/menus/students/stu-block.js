@@ -238,8 +238,10 @@
   stuRegDash() { const nm = this.stuStepNames(), CN = {}; nm.forEach((x, k) => { CN[x] = ['노랑', '초록', '보라'][k] || '회색'; });   /* 점 · 범례 색 = 옵션 순서대로 노랑 · 초록 · 보라 */
     return { label: '등록일정', dash: { cols: 'R', link: { l: '이름', r: '학생' },
       left: { id: 'rs-list', src: 'fn:stuRegRows', acts: [{ t: '열기', go: 'dashOpenRow' }], t: '문의 중인 학생', unit: '명', kinds: ['list'], none: '문의 중인 학생이 없습니다', line: { t: '{이름}', s: '{상담 단계} · 문의 {문의일}', b: '{상태}' } },
-      right: { id: 'rs-cal', src: 'fn:stuRegCal', t: '상담 주간', unit: '건', kinds: ['cal'], calMode: '주간', none: '이번 주 상담이 없습니다', line: { t: '{학생}', s: '{구분}' },
-        cal: { date: '일시', dot: { by: '구분', map: CN, none: '회색' }, leg: nm.map((x) => ({ t: x, c: this.stuDotC(CN[x]) })) } } } }; }
+      right: { id: 'rs-cal', src: 'fn:stuRegCal', t: '상담 주간', unit: '건', none: '이번 주 상담이 없습니다', line: { t: '{학생}', s: '{구분}' },
+        cw: { id: 'rs-cal', name: '상담', lines: () => this.stuRegLines(CN), vw: { cd: 7 } } } } }; }   /* 오른쪽 단 = 공용 주간 캘린더(calWeekFn — 페이지 캘린더와 같은 타임라인, 대표 261217 '단 전용 디자인 말고 공용 보기와 동일') · 블록 색 = 상담 단계 색 · 왼쪽 학생을 누르면 그 학생 상담만 */
+  stuRegLines(CN) { const ST = this.stuStepNames(), sel = this.state.dcSel, P = this.OPTPAL(), col = (n) => { const r = P.find((x) => x[4] === n || x[1] === n); return r ? [r[2], r[3]] : null; };
+    return (this.calSrc_상담() || []).filter((e) => ST.indexOf(e.sb) >= 0 && (!sel || ((e.scope || {}).학생 || []).indexOf(sel.v) >= 0)).map((e) => Object.assign({}, e, { t: ((e.scope || {}).학생 || [])[0] || e.t, c: col(CN[e.sb]) || e.c })); }
   // 같은 학생 찾기(대표 261214 · 조립-01 13장 · 서버 판 85): 새 줄 이름 칸에 2자 이상(번호는 4자리 이상) 적으면 같은 이름 · 같은 번호 학생을 보임(등록 보류 · 문의 종료 · 퇴원 · 지금 진행 중 모두) — 번호까지 같으면 맨 위 + '번호 같음'. 체험 = 이 학원 학생 줄, 서버 모드는 srv-stu.js가 findSame op로 덮음
   stuSameFind(q) { const t = String(q || '').trim(), dq = t.replace(/\D/g, ''), tl = (r) => [(r.ex || [])[2], (r.ex || [])[3], r.sp, r.pp].concat(Object.values(r.gp || {})).map((v) => String(v || '').replace(/\D/g, '')).filter(Boolean);
     const me = this.state.nwId; return this.stuData().filter((r) => !r.draft && r.name && !(me && r.nid === me)).map((r) => { const nm = String(r.name).indexOf(t) >= 0, ph = dq.length >= 4 && tl(r).some((v) => v.slice(-dq.length) === dq || v.indexOf(dq) >= 0), tails = tl(r);
