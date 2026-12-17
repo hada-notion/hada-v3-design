@@ -65,6 +65,10 @@ aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]{
 [data-part="머리 접기"]{position:absolute;right:6px;top:2px;width:20px;height:20px;padding:0;border:0;border-radius:⟦값:모서리-작은⟧px;background:transparent;color:⟦값:회색-6⟧;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;z-index:2}
 [data-part="머리 접기"]:hover{background:⟦값:회색-1⟧}
 html[data-emb] [data-part="머리 접기"],[data-root][data-nar="1"] [data-part="머리 접기"]{display:none}
+[data-part="접힌 제목"]{display:none;position:absolute;left:⟦값:간격-틀⟧px;top:2px;height:20px;padding:0 ⟦값:간격-붙임⟧px;margin-left:-⟦값:간격-붙임⟧px;border:0;border-radius:⟦값:모서리-작은⟧px;background:transparent;color:⟦값:회색-8⟧;⟦값:글자꼴-본문-강조⟧;line-height:20px;cursor:pointer;align-items:center;gap:⟦값:간격-붙임⟧px;white-space:nowrap}   /* 접혔을 때 제목을 돌아가기 단추 크기로(대표 261217 "접혀있을때 타이틀 정보가 아예 없으니 불편") — 누르면 펼침 */
+[data-part="접힌 제목"]:hover{background:⟦값:회색-1⟧}
+[data-root][data-hfold="1"]:not([data-nar="1"]) [data-part="접힌 제목"]{display:inline-flex}
+html[data-emb] [data-part="접힌 제목"]{display:none!important}
 [data-pghead]>div:first-child{max-height:40px}
 [data-root][data-hfold="1"] [data-pghead]{padding-top:⟦값:간격-틀⟧px!important}
 [data-root][data-hfold="1"] [data-pghead]>div:first-child{max-height:0;margin-bottom:-⟦값:간격-틀⟧px;overflow:hidden;visibility:hidden}
@@ -188,6 +192,7 @@ html:not([data-bbk="t"]) [data-bbs="t"]{display:none!important}html:not([data-bb
 </div>
 <div data-step="1" title="{{stepT}}" style="display:{{stepD}};margin-top:-⟦값:간격-기본⟧px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;⟦값:글자꼴-본문⟧;color:⟦값:회색-6⟧">{{stepT}}</div>
 <button type="button" data-part="머리 접기" onClick="{{hfToggle}}" aria-expanded="{{hfExp}}" aria-label="{{hfLabel}}" title="{{hfLabel}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{hfIcon}}"></path></svg></button>
+<button type="button" data-part="접힌 제목" onClick="{{hfToggle}}" aria-label="머리 펴기" title="머리 펴기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{titleIcon}}"></path></svg><span>{{titleText}}</span></button>
 <!-- ○자리:타이틀 — 탭 · 도구 줄은 각 화면이 채움 -->
 <!-- ●자리:타이틀 -->
 </div>
