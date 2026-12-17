@@ -28,7 +28,7 @@
       extra: { slow: { t: '진도가 더딘 반', unit: '건', rows: slow, cols: [{ n: '클래스', k: 'text', get: (r) => r.name }, { n: '상태', k: 'opt', get: (r) => r.status }], line: (r) => ({ t: r.name, s: r.book + ' · ' + (r.unit || '단원 전'), b: pct(r), dot: this.optClr('빨강')[1] }) } } });   /* 현황: 클래스별 진도율 막대는 공용 값 막대 차트가 나오면 바꿈(그동안 목록) */
     return (this._spX = s); }
   // 과목 → 영역: 옵션 읽기 optSubjInfo(subj-pick)가 조립돼 있으면 그것, 없으면 옵션 과목 줄의 소속(p) · 옵션 처음 값
-  progArea(s) { if (!s) return ''; if (this.optSubjInfo) { const i = this.optSubjInfo(s); return (i && i.cat) || ''; } const m = this.optRows('과목').find((x) => String(x.n) === String(s)), d = (this.OPTD()['과목'] || []).find((x) => x.n === s); return String((m && m.p) || (d && d.p) || ''); }
+  progArea(s) { if (!s) return ''; if (this.optSubjInfo) { const i = this.optSubjInfo(s); return (i && i.cat) || ''; } const m = this.optRows('과목').find((x) => String(x.n) === String(s)), d = ((this.optD0 ? this.optD0() : this.OPTD())['과목'] || []).find((x) => x.n === s); return String((m && m.p) || (d && d.p) || ''); }
   // 줄 계산 = 공용 lib-seed.js progRowsX(홈 같은 다른 화면도 progRows()로 같은 값을 읽음 — 계산 한 벌). 예시는 tools/menus/library/seed-prog.js(체험 데이터)
   progData() { return this.progRowsX(this.state.lx || {}); }
   progRowMenu(r) { return [{ label: r.status === '다음' ? '진행 중으로 시작' : r.status === '진행 중' ? '완료로 이동' : '진행 중으로 되돌리기', sub: '', d: 'M21 8v13H3V8M1 3h22v5H1zM10 12h4', pick: () => this.progMove(r) }].concat(r.status !== '사용 안 함' ? [{ label: '사용 안 함으로 표시', sub: '이 학생은 안 씀 — 교재비에서 빠집니다', d: 'M18 6L6 18M6 6l12 12', pick: () => this.progMove(r, '사용 안 함') }] : []); }

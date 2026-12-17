@@ -1,7 +1,7 @@
   // ── 수강학생 덧붙임: 줄 원본 = 등록 공용 저장(hada-v3-enr · 학생 보조창 수강 탭과 클래스 재원 명단이 같은 것을 읽음). 수정 · 복제 · 삭제 · 추가는 이 화면 판(lx)에 얹혔다가 알림(notice) 때 공용 저장으로 옮겨짐 ──
   //   줄 = 등록 한 건(학생 × 클래스 × 기간). 이름 칸 = 학생. 칸 키: c0 클래스 · c1 수강 시작일 · c2 수강 종료일(저장 열쇠 '퇴원일') · c3 수강 시간(계산, 읽기만) · c4 수강 종료 사유(저장 열쇠 '퇴원 사유'). 상태는 날짜로 저절로(시작일 비움/오늘 뒤 → 예정 · 수강 종료일 지남 → 수강 종료). 수강 줄에는 보류가 없음(서버 판 68 — 보류는 학생 '등록 보류'만, 수강은 휴원 enrollment_pauses)
   //   줄 열쇠 x.slots = 이 등록이 다니는 시간표 줄(저장 이름 enrollment_slots) — 비면 클래스 모든 시간. 클래스는 저장에 열쇠(clsK0)로, 화면에는 지금 이름(clsNm)으로
-  enrStore() { let X = {}; try { X = JSON.parse(localStorage.getItem('hada-v3-enr') || '{}') || {}; } catch (e) { X = {}; } return X; }
+  enrStore() { let r = ''; try { r = localStorage.getItem('hada-v3-enr') || ''; } catch (e) { r = ''; } if (r !== this._enrR || !this._enrX) { this._enrR = r; let X = {}; try { X = JSON.parse(r || '{}') || {}; } catch (e) { X = {}; } this._enrX = X; } return this._enrX; }   /* 같은 글이면 다시 풀지 않음(읽기만 — 고칠 때는 Object.assign으로 새로, 속도 261217) */
   enrSlotsOf(cls) { const k0 = this.clsK0(cls || ''); return this.ttL().filter((x) => x.cls === k0 && !(x.to && x.to < this.today())); }
   enrSlotText(r) { const L = this.enrSlotsOf(r.c0), sel = (r.slots || []).map((x) => x.timetable_id), got = L.filter((x) => sel.includes(x.k)), lab = (x) => x.day + ' ' + x.s;
     if (!L.length) return ''; return got.length ? got.map(lab).join(' · ') : '클래스 모든 시간(' + L.map(lab).join(' · ') + ')'; }
@@ -9,8 +9,9 @@
     if (a === '클래스') return Object.values(this.clsNames());
     if (a === '수강 종료 사유') return this.optNames('수강 종료 사유');   /* 닫힌 목록 withdraw_reason의 사용 중인 값만(판 67) */
     if (a !== '학생') return null;
-    let add = []; try { const o = JSON.parse(localStorage.getItem('hada-v3-screen-stu') || 'null'); add = (((o || {}).s || {}).lx || {}).add || []; } catch (e) { add = []; }
-    return add.map((x) => String(x.name || '').trim()).concat(((this.enrStore().lx || {}).bx || []).map((a) => (a.f || {})['학생'])).filter(Boolean).filter((x, i, L) => L.indexOf(x) === i);
+    let rs = ''; try { rs = localStorage.getItem('hada-v3-screen-stu') || ''; } catch (e) { rs = ''; } const E = this.enrStore(); if (this._poK === rs && this._poE === E) return this._poL.slice();   /* 같은 저장이면 다시 만들지 않음(속도 261217) */
+    let add = []; try { const o = JSON.parse(rs || 'null'); add = (((o || {}).s || {}).lx || {}).add || []; } catch (e) { add = []; }
+    this._poK = rs; this._poE = E; this._poL = add.map((x) => String(x.name || '').trim()).concat(((this.enrStore().lx || {}).bx || []).map((a) => (a.f || {})['학생'])).filter(Boolean).filter((x, i, L) => L.indexOf(x) === i); return this._poL.slice();
   }
   srcData0() {
     return this.enrAll({ all: true })   /* 공용 수강 줄 조립(card-lib, 261213 다른 눈) — 편집 화면이라 학생 · 클래스가 빈 줄도 */

@@ -20,7 +20,7 @@
   ttSave(L) { const raw = JSON.stringify({ v: 1, L }); try { localStorage.setItem('hada-v3-tt', raw); } catch (e) {} this._ttRaw = null; }
   ttNewK() { this._ttSeq = (this._ttSeq || 0) + 1; return 'n' + Date.now().toString(36) + this._ttSeq; }
   // 클래스 이름 표: 처음 이름 → 지금 이름(없으면 처음 이름 그대로)
-  clsNames() { let o = null; try { o = JSON.parse(this.ttLS('hada-v3-cls') || 'null'); } catch (e) {} return o && typeof o === 'object' ? o : {}; }
+  clsNames() { const raw = this.ttLS('hada-v3-cls'); if (raw !== this._clsR || !this._clsN) { this._clsR = raw; let o = null; try { o = JSON.parse(raw || 'null'); } catch (e) {} this._clsN = o && typeof o === 'object' ? o : {}; } return this._clsN; }   /* 같은 글이면 다시 풀지 않음(읽기만 — 속도 261217) */
   clsNm(k0) { const N = this.clsNames(); return N[k0] || k0; }
   clsK0(name) { const N = this.clsNames(), k = Object.keys(N).find((x) => N[x] === name); return k || name; }
   // 되돌리기로 돌아온 판에 실린 시간표(lx.__tt)를 저장에 되돌림 — 그리기 중이라 state를 바로 고침

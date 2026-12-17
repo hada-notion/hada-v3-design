@@ -59,6 +59,7 @@ html[data-narrow] [data-cgrid] .lbc-cv{height:96px!important;aspect-ratio:auto!i
 .lbc-cv .lbc-bk-ln>span{width:100%}
 .lbc-cv .lbc-bk-ln~span{flex:none}
 [data-lst="1"] .lbc-li{display:block;⟦값:글자꼴-본문-강조⟧;line-height:1}
+[data-lst="1"] .lbc-cv{background:var(--ibg) !important;color:var(--iink)}   /* 목록 앞 아이콘 색 = 줄 아이콘(상태 색, 대표 261217) */
 [data-lst="1"] .lbc-cb{top:8px !important}
 [data-lst="1"] .lbc[data-mk="none"]{padding-left:calc(⟦값:간격-24⟧px + ⟦값:간격-틀⟧px + ⟦값:간격-16⟧px) !important}[data-lst="1"] .lbc[data-mk="bar"] .lbc-cv{margin-right:calc(⟦값:간격-24⟧px + ⟦값:간격-1⟧px)}
 [data-lst="1"] .lbc [data-mm]{top:8px !important}
@@ -73,7 +74,7 @@ html[data-narrow] [data-cgrid] .lbc-cv{height:96px!important;aspect-ratio:auto!i
 [data-lst="1"] .lbc[data-dpos="l"]::before,[data-lst="1"] .lbc[data-dpos="r"]::before{left:6px;right:6px;width:auto;height:2px}
 [data-lst="1"] .lbc[data-dpos="l"]::before{top:-1px;bottom:auto}
 [data-lst="1"] .lbc[data-dpos="r"]::before{bottom:-1px;top:auto}
-[data-cgrid]:not([data-lst="1"]) .lbadd{align-self:stretch;justify-content:center;align-items:center;gap:⟦값:간격-기본⟧px !important;min-height:calc(⟦값:간격-12⟧px * 10);box-sizing:border-box;border:⟦값:간격-1⟧px dashed ⟦값:회색-3⟧;border-radius:⟦값:모서리-큰⟧px}[data-cgrid]:not([data-lst="1"]) .lbadd>div{border:0 !important;height:auto !important;flex:none}   /* 새 카드 '＋' 칸 = 이웃 카드와 같은 격자 칸 크기 점선 카드 */
+[data-cgrid]:not([data-lst="1"]) .lbadd{align-self:stretch;flex-direction:row !important;justify-content:center;align-items:center;gap:⟦값:간격-기본⟧px !important;min-height:0;box-sizing:border-box;border:⟦값:간격-1⟧px dashed ⟦값:회색-3⟧;border-radius:⟦값:모서리-큰⟧px}[data-cgrid]:not([data-lst="1"]) .lbadd>div{border:0 !important;height:auto !important;flex:none}   /* 새 카드 '＋' 칸 = 이웃 카드와 같은 격자 칸 크기 점선 카드 */
 [data-lst="1"] .lbadd{flex-direction:row !important;align-items:center;height:44px;box-sizing:border-box;padding:0 ⟦값:간격-기본⟧px 0 ⟦값:간격-틀⟧px !important;gap:⟦값:간격-칸여백⟧px !important}[data-lst="1"] .lbadd>div{aspect-ratio:auto !important;flex:none}
 [data-lst="1"] .lbadd>div{width:28px;height:28px !important;border-radius:⟦값:모서리-기본⟧px !important}
 [data-lst="1"] .lbadd>div svg{width:16px;height:16px}
@@ -138,7 +139,7 @@ html[data-narrow] [data-cgrid] .lbc-cv{height:96px!important;aspect-ratio:auto!i
 @container (max-width:⟦값:본문폭-좁은-끝⟧px){.fd-cols>.fd-box{flex:0 0 100%;width:100%;margin:0}}
 .fd-row{display:flex;align-items:flex-start;gap:⟦값:간격-칸여백⟧px;width:100%;box-sizing:border-box;padding:⟦값:간격-묶음⟧px ⟦값:간격-틀⟧px;border:0;border-top:⟦값:선-구분⟧;background:#FFFFFF;font:inherit;text-align:left}
 .fd-row:first-child{border-top:0}
-.fd-av{width:40px;height:40px;flex:none;border-radius:⟦값:모서리-둥근⟧px;display:flex;align-items:center;justify-content:center;⟦값:글자꼴-본문-강조⟧}
+.fd-av{width:40px;height:40px;flex:none;border-radius:⟦값:모서리-큰⟧px;display:flex;align-items:center;justify-content:center;⟦값:글자꼴-본문-강조⟧}
 .fd-new{align-items:center;cursor:text;color:#8A877F;⟦값:글자꼴-안내글⟧}
 .fd-ic{width:40px;height:40px;flex:none;box-sizing:border-box;border:0;padding:0;border-radius:⟦값:모서리-큰⟧px;display:flex;align-items:center;justify-content:center;font:inherit;⟦값:글자꼴-소제목⟧;overflow:hidden}
 .fd-ic[data-can="1"]:hover,.fd-ic[data-can="true"]:hover{box-shadow:0 0 0 2px #C9D6F2}
