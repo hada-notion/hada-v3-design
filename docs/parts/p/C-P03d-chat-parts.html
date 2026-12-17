@@ -77,6 +77,11 @@ html[data-emb] [data-part="머리 접기"],[data-root][data-nar="1"] [data-part=
 [data-root][data-nar="1"] aside[data-aside] .awh,[data-root][data-nar="1"] aside[aria-label^="채팅 스레드 목록"]{display:none}
 [data-root][data-nar="1"] nav[aria-label="이동 경로"]>*:not(:first-child){display:none}   /* 좁은 꼴: 이동 경로는 첫 칸(메뉴 › 화면) 하나만 — 뒤쪽 세부 칸은 접음 */
 @media (prefers-reduced-motion:reduce){[data-root][data-nar="1"] [data-part="사이드 칸"],[data-root][data-nar="1"] [data-part="학원 칸"]{transition:none!important}}
+/* 상단 이동 · 되돌리기 단추(대표 261217): 올리면 연한 바탕 · 누르면(단축키 포함 tbn-hit) 한 단계 진하게 살짝 눌림 */
+[data-root] .tbn{transition:background .15s,transform .15s}
+[data-root] .tbn:hover{background:#EFEEEB!important}
+[data-root] .tbn:active,[data-root] .tbn.tbn-hit{background:#CFCCC5!important;transform:scale(.92)}
+[data-root] .tbn[aria-disabled="true"]:hover,[data-root] .tbn[aria-disabled="true"]:active{background:transparent!important;transform:none}
 
 button,input,select,textarea{font-family:inherit}
 </style>
