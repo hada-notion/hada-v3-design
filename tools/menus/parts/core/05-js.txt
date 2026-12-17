@@ -131,7 +131,7 @@
     const L = lines.filter((l) => l.a !== dc && !(r.status && l.t === r.status)), l2 = [pre].concat(L.filter((l) => !l.num).map((l) => l.t)).filter(Boolean);
     const sv = r.status && typeof this.valStu === 'function' ? this.valStu(r.status) : null, IO = typeof this.iconOf === 'function' && r.name ? (this.iconOf(r) || {}) : {}, pc = C.find((c) => this.propOf(c) === '사진'), im = LC && LC.preImg ? String(this.attrText(r, LC.pre) || '') : (IO.img || (pc ? String(this.attrText(r, pc.name) || '') : '')), noI = !!LC && !!(this.SPEC().list || {}).noIni;
     return { iOn: !noI, iBg: IO.bg || gc[0], iInk: IO.ink || gc[1], iImgOn: !!im, iImg: im, iDOn: !im && !!IO.d, iD: IO.d || '', iTOn: !im && !IO.d,
-      icStOn: !!r.status, icSt: VW.mode === 1 && VW.cs === 0 ? '' : (r.status || ''), icStC: sv ? sv.cdot : (stC[r.status] || '⟦값:회색-4⟧'), icStInk: sv ? sv.cink : (stC[r.status] || '⟦값:회색-8⟧'),
+      icStOn: !!r.status && !(() => { const P = this.SPEC(), t = this.tabOf(this.state.stab || 0); return [typeof t === 'string' ? t : t && t.label, P.noun, P.title, P.tn].includes(r.status); })(),   /* 상태 글이 탭 · 메뉴 이름과 같으면(출결 '출결' · 할 일 '할 일') 군더더기 — 뺌(대표 261217 1단 완성) */ icSt: VW.mode === 1 && VW.cs === 0 ? '' : (r.status || ''), icStC: sv ? sv.cdot : (stC[r.status] || '⟦값:회색-4⟧'), icStInk: sv ? sv.cink : (stC[r.status] || '⟦값:회색-8⟧'),
       l2On: l2.length > 0, l2T: l2.join(' · '), nbRows: L.filter((l) => l.num), rtOn: !!rt, rtT: rt ? rt.t : '', rtInk: rt ? rt.ink : '', rtSubOn: !!(rt && rt.sub), rtSub: rt ? rt.sub : '' };
   }
   licDate(t) {   /* 오른쪽 날짜 글: '12월 25일 (금)' 굵게(일요일 · 양력 공휴일 빨강) + 아래 '오전 3:00 · 3일 전' */
