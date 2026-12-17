@@ -157,8 +157,8 @@
     /* 목록: 이 달의 일정 있는 날만(왼쪽 날짜 칸 = 공용 목록 D 모양) */
     const dayRows = (ly, lm, mh) => { const out = [];
       for (let n = 1; n <= new Date(ly, lm + 1, 0).getDate(); n++) { const d = new Date(ly, lm, n), o = offOf(d), L = evOf(d).filter((e) => !e.d1 || key(e.d0) === key(d) || (n === 1 && e.d0 < d)); if (!L.length && !hol(d)) continue;   /* 여러 날 일정은 시작하는 날(이 달 앞에서 시작했으면 1일)에 한 번 */
-        const items = (hol(d) ? [{ time: '공휴일', t: hol(d), kind: '', kOn: false, bg: '⟦값:빨강-2|글자⟧', ink: RED, act: '0', pick: () => {}, dotD: 'none', bandD: 'none', mild: this.dotPal().빨강 }] : []).concat(L.reduce((A, e) => A.concat(e.grp && e.grpOpen ? [e].concat(e.grp.map((m) => Object.assign({}, m, { grpLine: 1 }))) : [e]), []).map((e) => Object.assign({ time: e.grpLine ? '' : e.d1 ? ymd(e.d0).slice(5) + '–' + ymd(e.d1).slice(5) : (e.eo ? e.eoT : e.s != null ? fmt(e.s) + '–' + fmt(e.e) : '시간 없음'), t: e.t, kind: e.kind, kOn: !!e.kind, bg: e.bg, ink: e.ink, act: e.act, pick: e.pick }, mkD(e))));
-        out.push({ date: (lm + 1) + '월 ' + n + '일', sub: DOW[d.getDay()] + '요일' + (o === 0 ? ' · 오늘' : ''), ink: ink(d, '⟦값:회색-9|글자⟧'), bg: '⟦값:회색-1|글자⟧', items, mhOn: !!mh && !out.length, mh: mh || '' }); }
+        const items = [].concat(   /* 공휴일은 줄이 아니라 날짜 칸 요일 옆(대표 261217 "날짜에 맺혀 있게") */ L.reduce((A, e) => A.concat(e.grp && e.grpOpen ? [e].concat(e.grp.map((m) => Object.assign({}, m, { grpLine: 1 }))) : [e]), []).map((e) => Object.assign({ time: e.grpLine ? '' : e.d1 ? ymd(e.d0).slice(5) + '–' + ymd(e.d1).slice(5) : (e.eo ? e.eoT : e.s != null ? fmt(e.s) + '–' + fmt(e.e) : '시간 없음'), t: e.t, kind: e.kind, kOn: !!e.kind, bg: e.bg, ink: e.ink, act: e.act, pick: e.pick }, mkD(e))));
+        out.push({ date: (lm + 1) + '월 ' + n + '일', sub: DOW[d.getDay()] + '요일' + (o === 0 ? ' · 오늘' : ''), ink: ink(d, '⟦값:회색-9|글자⟧'), bg: '⟦값:회색-1|글자⟧', items, hol: hol(d) ? ' · ' + hol(d) : '', holOn: !!hol(d), mhOn: !!mh && !out.length, mh: mh || '' }); }
       return out; };
     const lm = A.getMonth(), ly = A.getFullYear();
     v.calListDays = cv === 3 ? [] : dayRows(ly, lm, '');
