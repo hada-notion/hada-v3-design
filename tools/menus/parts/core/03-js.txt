@@ -47,7 +47,6 @@ class Component extends DCLogic {
   stuSplit(v) { const t = String(v == null ? '' : v), i = t.indexOf('\u2063'); return i < 0 ? { name: t.trim(), k: '' } : { name: t.slice(0, i).trim(), k: t.slice(i + 1) }; }
   stuValOf(k, name) { const x = this.stuIdx().find((y) => y.k === k); return x ? x.v : name; }   /* 학생 줄 열쇠 → 저장 값(겹치면 열쇠 붙음) */
   stuMeta(v) { const p = this.stuSplit(v); if (!p.name) return ''; const L = this.stuIdx(), x = (p.k && L.find((y) => y.k === p.k)) || L.find((y) => y.name === p.name); return x ? x.meta : ''; }
-  stuMetaMap() { const M = {}; this.stuIdx().forEach((x) => { if (x.meta && !M[x.name]) M[x.name] = x.meta; }); return M; }
   /* 학생 목록 부품(공용 보조창 끼움, 대표 261211 — 학교·클래스·수업 보조창이 같은 부품): 학생 저장 원본(stuIdx)을 읽기만 하고 새 값은 만들지 않음.
      쓰는 법 = 화면 명세 aside.em(r, c, tab)에서 `return this.stuListEm({ id, pk: this.rowKey(r), school: r.name, grade: '중2' })` (school · grade · names[] · filter(x) 중 필요한 것만, t = 탭 이름, none = 빈 안내).
      줄을 누르면 학생 메뉴로 가서 그 학생 보조창이 열림(stuOpenGo). 목록 · 표 두 보기. */

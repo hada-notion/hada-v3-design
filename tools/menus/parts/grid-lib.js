@@ -706,7 +706,6 @@
   stoRole() { try { if (typeof this.role === 'function') return String(this.role() || ''); return (localStorage.getItem('hada-v3-role') || '').trim() || '원장'; } catch (e) { return '원장'; } }
   stoDate(v) { const m = /(\d{4})\D(\d{1,2})\D(\d{1,2})/.exec(String(v == null ? '' : v)); return m ? m[1] + '-' + String(+m[2]).padStart(2, '0') + '-' + String(+m[3]).padStart(2, '0') : ''; }   /* 2026.12.9 · 2026-12-09 · 2026-12-09T10:00 → 2026-12-09(못 읽으면 빈 글) */
   stoCtx() { return { today: this.today(), role: this.stoRole(), date: (v) => this.stoDate(v), days: (a, b) => { const p = (v) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(this.stoDate(v)); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000 : null; }, x = p(a), y = p(b); return x == null || y == null ? null : Math.round(y - x); }, ls: (k) => { try { const a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }, scr: (id) => this.scrRows(id), rows: () => this.rows(this.state.stab || 0) }; }
-  stoKey(x) { return String((x && (x.nid || x.k0 || x.id)) || ''); }
   stoRow(x, i) { return x && (x.nid || x.k0) ? x : Object.assign({}, x, { k0: String(x && x.id != null ? x.id : 'i' + i) }); }
   stoParse(t, W) { let v = null; try { v = JSON.parse(t); } catch (e) { return null; } if (W) v = v && v[W]; return Array.isArray(v) ? v : null; }
   stoL(S) {

@@ -282,10 +282,6 @@
     const L = this.calOff(who, d, 0, 24, mine), pri = ['휴가', '휴무', '근무시간 밖', '수업 있음', '일정 있음', '상담 있음'];
     return L.filter((x) => x.s < ee && x.e > s).sort((a, b) => pri.indexOf(a.why) - pri.indexOf(b.why))[0] || null; }
   calWhyMsg(x) { return '그 시간은 ' + x.why + ' — ' + x.t + ' · 겹쳐도 등록됩니다'; }
-  calOvHit(who, day, s, e) {   /* 그 사람의 연한 일정 중 [s, e) 시간과 겹치는 첫 것(시각 없는 하루 일정은 겹침으로 안 봄) */
-    const d = this.dParse(day); if (!who || !d || s == null) return null; const n0 = new Date(), T = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate()), o = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(T.getFullYear(), T.getMonth(), T.getDate())) / 86400000);
-    const ee = e != null && e > s ? e : s + 1; return this.calOvEv(who, o, o).find((x) => x.s != null && x.s < ee && x.e > s) || null; }
-  calOvMsg(x) { const f = (h) => Math.floor(h) + ':' + String(Math.round((h % 1) * 60)).padStart(2, '0'); return '그 시간에 ' + (x.kind === '수업' ? '수업이' : '일정이') + ' 있습니다 — ' + x.t.replace(/^[^·]*· /, '') + ' ' + f(x.s) + '–' + f(x.e) + ' · 겹쳐도 등록됩니다'; }
   calMove(r, P) {   /* 칸 이름 → 값을 그 줄에 저장(표 칸 수정과 같은 길 = 되돌리기 됨) */
     const K = {}; (this.SPEC().cols || []).concat(this.SPEC().xcols || []).forEach((c) => { K[c.name] = c.key; }); const ed = this.HK().edBuild(r); let ch = false;
     Object.keys(P).forEach((n) => { const k = K[n]; if (k && String(ed[k] == null ? '' : ed[k]) !== P[n]) { ed[k] = P[n]; ch = true; } }); if (!ch) return true;

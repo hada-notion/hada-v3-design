@@ -5,7 +5,6 @@
   //   메서드: winOpen(종류, 그때 값) · winConsult(o) · winEnroll(o) · winMakeup(o) · winSendCheck(o) · winLines(…). 앞 셋은 (입력 값) => 선언(입력 값이 바뀔 때마다 줄 · 경고 · 막기가 다시 계산됨), winSendCheck은 선언 객체.
   //   '엔진 큰 일'(이 부품이 안 하는 것): 서버에 쓰기(수강 줄 · 상담 줄 · 보강 수업 · 알림톡 발송 호출) — 콜백 save · ok · sendOne 안에서 메뉴가 함. 메뉴 블록의 손글 선언을 이 부품으로 옮기는 일도 메뉴 몫.
   //   색 점 = 기존 값 이름표만(새 이름 · hex 없음): 초록-5(생김) · 파랑-4(참고) · 빨강-5(막힘 · 겹침) · 주황-7(주의 — 노랑 이름이 없어 가장 가까운 기존 이름). 옮기기 전 손글 선언의 점 색(#2F8F5B · #C9A21A 등)과 아주 조금 다름.
-  winP2(x) { return String(x).padStart(2, '0'); }
   winMD(s) { return String(s || '').slice(5, 10).replace('-', '/'); }
   winLine(t, tone, s) { const D = { make: '⟦값:초록-5⟧', ref: '⟦값:파랑-4⟧', bad: '⟦값:빨강-5⟧', warn: '⟦값:주황-7⟧' }; const o = { t, dot: D[tone] || D.ref }; if (s) o.s = s; return o; }
   // 명세 값 + 그때 값을 합쳐 창을 엶: kind = 'consult' | 'enroll' | 'makeup' | 'sendCheck'. 명세에 그 칸이 없으면 그때 값만 씀.
