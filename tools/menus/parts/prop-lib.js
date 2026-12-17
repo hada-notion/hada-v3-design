@@ -56,11 +56,11 @@
   propLinkKind(c) { if (!c) return ''; if (c.link) return c.link; if (c.prop) { const P = this.propParse(c.prop); if (P.k === '연결' && P.o[0]) return P.o[0]; if (P.k === '날짜') return '날짜'; }
     const n = c.name || ''; if (c.type === 'date') return '날짜'; if (this.stuColQ && this.stuColQ(n)) return '학생'; if (c.staff || c.person || this.PROP_RX().staff.test(n)) return '직원'; if (c.cls || (c.cls !== false && this.PROP_RX().cls.test(n))) return '클래스';
     if (n === '학교') return '학교'; if (n === '관') return '관'; return ''; }
-  /* 날짜 전체 꼴: 어제 · 오늘 · 내일 + (요일), 그 밖 12/18(금) — 올해가 아니면 연도 붙임 · 시각이 있으면 뒤에 그대로. 날짜 꼴이 아니면 null(그대로 그림) */
+  /* 날짜 전체 꼴: 2026.12.18(금) · 시각이 있으면 2026.12.18(금) 09:05. 날짜 꼴이 아니면 null(그대로 그림) */
   propDateShow(v) { const m = /^\s*(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?:\s+(\d{1,2}:\d{2}))?\s*$/.exec(String(v == null ? '' : v)); if (!m) return null;
     const d = new Date(+m[1], +m[2] - 1, +m[3]), t0 = new Date(), t = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate()), dd = Math.round((d - t) / 864e5), W = '일월화수목금토'[d.getDay()];
-    const day = (d.getFullYear() !== t.getFullYear() ? d.getFullYear() + '/' : '') + (d.getMonth() + 1) + '/' + d.getDate();   /* 절대 날짜만 — 오늘 · 내일 · 어제 안 씀(대표 261214) */
-    return day + '(' + W + ')' + (m[4] ? ' ' + m[4] : ''); }
+    const f2 = (n) => (+n < 10 ? '0' : '') + (+n), day = d.getFullYear() + '.' + f2(d.getMonth() + 1) + '.' + f2(d.getDate());   /* 절대 날짜만 — 오늘 · 내일 · 어제 안 씀(대표 261214) · 꼴 하나 YYYY.MM.DD(요일) HH:mm 24시(대표 261217) */
+    return day + '(' + W + ')' + (m[4] ? ' ' + m[4].replace(/^(\d):/, '0$1:') : ''); }
   /* 피드 꼴(기록 피드 · 댓글 · 채팅 스레드 — 시간순으로 흐르는 보기만): 절대 날짜 뒤 괄호로 상대 — '12/16(수) 14:05 (방금)' · '12/15(화) (어제)'. 방금 = 같은 날 · 시각이 1분 안(now = 밀리초, 안 주면 지금). 상대가 없으면 절대 그대로 */
   propDateFeed(v, now) { const s = this.propDateShow(v); if (!s) return null; const m = /^\s*(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?\s*$/.exec(String(v)), n = new Date(now == null ? Date.now() : now), d0 = new Date(+m[1], +m[2] - 1, +m[3]), n0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()), dd = Math.round((d0 - n0) / 864e5);
     let rel = ''; if (dd === 0) { rel = m[4] != null && Math.abs(n - new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5])) < 60000 ? '방금' : '오늘'; } else if (dd === -1) rel = '어제'; else if (dd === 1) rel = '내일';

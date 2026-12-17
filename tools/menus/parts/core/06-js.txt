@@ -575,6 +575,7 @@
     if (k != null && was != null && typeof document !== 'undefined') setTimeout(() => { const b = document.querySelector('[data-aside] > .aspb'); if (b) b.scrollTop = 0; }, 0); }
   renderVals() { this.asRecGuard(); const v = this.renderVals0(); this.frameApply(v); this.headApply(v); this.hpLift(v);
     const pgM = this._frMenu || [], pgG = pgM[this.state.rs], pgU = pgG && pgG[1][this.state.ss];
+    if (!v.crumbTOn && pgG && pgU) { v.crumbA = pgG[0]; v.crumbB = pgU[0]; }   /* 타이틀 위 경로 = 큰 메뉴 › 메뉴(탭 이름은 탭 줄에 — 대표 261217) */
     if (v.crumbTOn && pgG && pgU) { v.crumbA = pgG[0]; v.crumbB = pgU[0]; const list = v.crumbPickB, G = pgG[0]; v.crumbPickA = () => { list(); try { const grp = (this._frMenu || []).find((x) => x[0] === G), j = grp ? this.frFirstSub(grp[1], G) : 0, w = window.parent && window.parent !== window ? window.parent : window; if (grp && grp[1][j]) w.location.hash = '#/' + encodeURIComponent(G) + '/' + encodeURIComponent(grp[1][j][0]); } catch (e) { /* 이동 못 하면 목록만 */ } }; }   /* 개별 페이지 경로 = 큰 메뉴 › 하위 메뉴 › 대상(표 엔진이 붙인 보기 탭 이름을 덮음) */    this.ringFit(); this.tabFit(); this.cbSync(); return v; }
   // 체크박스: 화면 속성(checked)을 상태(data-on)에 맞춤 — 같은 칸을 다시 쓰는 그리기에서 속성이 어긋나지 않게
   cbSync() {
