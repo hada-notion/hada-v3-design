@@ -154,7 +154,7 @@
       recCdT: cd ? (+cd.slice(5, 7)) + '월 ' + (+cd.slice(8, 10)) + '일 기록 ' + cdRows.length + '건' : cmo + '월 기록 ' + cdRows.length + '건 · 날짜를 누르면 그날만', recCdRows: cdRows, recCdNone: cdRows.length === 0 };
     const nOf = (t) => L0.filter(inTab(t)).length;
     return Object.assign(ddVals, viewVals, { recDocV: docV, recDocIn: docIn }, {
-      showMemo: false, showRec: !sel0.draft && S.dtab === 1,
+      showMemo: false, showRec: false,   /* 메모 탭 비움(대표 261217 다시 디자인 앞) */
       recTabs: ['전체', '상담', '메모'].map((k) => Object.assign(chip(k, tab === k, () => this.setState({ recTab: k, recSl: null })), { n: String(nOf(k)), line: 'transparent', ink2: tab === k ? '⟦값:옵션-파랑-글자⟧' : '⟦값:회색-8|글자⟧', fbg: tab === k ? '⟦값:옵션-파랑-바탕⟧' : '⟦값:회색-2⟧', wt: tab === k ? 700 : 500 })), recIsP: isP,
       recWOn: wOn, recWOpen: () => { if (!this.state.recW) this.setState({ recW: true }); }, recBoxPad: wOn ? '10px 12px' : '14px 16px', recBoxBd: wOn ? '#C9D6F2' : '#D3D1CB', recBoxBs: wOn ? 'solid' : 'dashed',   /* 접힘 = 폭 채운 점선 칸 '+ 새 기록'(대표 261217 피드 시안) */ recTaH: wOn ? Math.min(320, Math.max(76, md.split('\n').length * 22 + 8)) + 'px' : '24px',
       recPh: wOn ? '기록을 적어 두세요 · / 로 블록 고르기' : '+ 새 기록',
