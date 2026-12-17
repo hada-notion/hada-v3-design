@@ -118,12 +118,15 @@
     const st = r.status, ink0 = stC[st];   // 배지 기본 = 줄 상태가 탭 상태(tabs[].status · color)에 있으면 그 색, 바탕은 같은 색 옅게
     const B0 = H.badge !== undefined ? H.badge : (st && ink0 ? { t: st, ink: ink0, bg: ink0 + '1F', tip: '' } : null), Bs = this.SPEC().stDot && B0 && B0.t && !B0.isC ? this.dotForm(this.statusChip(B0.t)) : null, Bf = !Bs && B0 && B0.t && !B0.isC && typeof B0.ink === 'string' && B0.ink ? { t: B0.t, dot: B0.ink, ink: B0.ink, bg: 'transparent', tip: B0.tip || '', fb: 1 } : null, B1 = Bs ? { t: B0.t, dot: Bs.cdot, ink: Bs.cink || '⟦값:회색-9|글자⟧', bg: 'transparent', tip: B0.tip || '' } : Bf ? Bf : B0 && B0.isC && B0.cdot && !B0.t ? { t: B0.text, dot: B0.cdot, ink: B0.cink || '⟦값:회색-9|글자⟧', bg: 'transparent', tip: B0.tip || '' } : B0;   /* 머리 배지 = 어디서나 점 + 글자(레이아웃 확정 6장 '상태 칩 → 상태 점', 대표 261215): stDot 없는 메뉴도 칩 색(ink)을 점 · 글자 색으로(학생 점과 같은 꼴) · 알약 바탕 없음(Bf). 배지 값이 점 꼴(valMake('dot') = { isC, text, cdot, cink })이면 바탕 없는 점 + 글자, 옛 칩 꼴({ t, bg, ink })이면 칩 */
     const bcN = this.statusBadgeCol(), bK = B1 && bcN ? this.optCS()[this.optKey(bcN, B1.t)] : undefined, bP = bK !== undefined ? this.OPTPAL().find((x) => x[0] === bK) : null, B = bP && B1.fb ? Object.assign({}, B1, { dot: bP[3], ink: bP[3] }) : bP && !B1.dot ? Object.assign({}, B1, { bg: bP[2], ink: bP[3] }) : B1;   /* 상태 배지 색 = ⋯ 로 고른 색이 먼저(대표 261212) */
-    const te = isNw ? null : (H.edit || this.ttlEd()), nw = isNw ? (H.nw || {}) : null, BLK = !isNw && !!sel0 && !pgOn, tabs = BLK ? [] : ((typeof A.tabs === 'function' ? A.tabs(r, c) : A.tabs) || []).slice(0, pgOn && !isNw ? 1 : 99), ti = Math.min(c.dtab || 0, Math.max(tabs.length - 1, 0));   /* 다시 디자인 앞 비움(대표 261217 '기존 보조창 디자인 모두 제거 · 개별 페이지 탭은 기본만'): 보조창 = 머리만(본문 · 탭 없음), 개별 페이지 = 첫 탭(기본) 하나. 새 줄 입력은 그대로 */   /* 탭이 함수면 보기에 따라(피드 보기 = 기록 탭 없음, 대표 261210) */
+    const te = isNw ? null : (H.edit || this.ttlEd()), nw = isNw ? (H.nw || {}) : null, ALLT = this.ptAllTabs(), BLK = !ALLT && !isNw && !!sel0 && !pgOn, tabs = BLK ? [] : ((typeof A.tabs === 'function' ? A.tabs(r, c) : A.tabs) || []).slice(0, pgOn && !isNw && !ALLT ? 1 : 99), ti = Math.min(c.dtab || 0, Math.max(tabs.length - 1, 0));   /* 다시 디자인 앞 비움(대표 261217 '기존 보조창 디자인 모두 제거 · 개별 페이지 탭은 기본만'): 보조창 = 머리만(본문 · 탭 없음), 개별 페이지 = 첫 탭(기본) 하나. 새 줄 입력은 그대로 */   /* 탭이 함수면 보기에 따라(피드 보기 = 기록 탭 없음, 대표 261210) */
     if (this.fkArm && typeof setTimeout !== 'undefined') { this.fkArm(); setTimeout(() => this.fkApply(), 0); }   /* 보조창 칸 공통 키보드(field-lib fk*, 대표 261213 '한번 선택, 두번 닫기') */
     this._dtabs = tabs.slice(); if (c.S.dtabL !== undefined) { const L0 = c.S.dtabL, k0 = tabs.indexOf(L0); setTimeout(() => { if (this.state.dtabL === L0) this.setState({ dtab: k0 >= 0 ? k0 : 0, dtabL: undefined }); }, 0); }
     const isCl = (x) => !!x && typeof x.cols === 'string' && !!(x.left || x.right), EX0 = !isNw && sel0 && !BLK ? (A.em ? A.em(r, c, tabs[ti]) || null : null) : null, CL = isCl(EX0) ? EX0 : (!isNw && sel0 && A.embed && isCl(A.embed[tabs[ti]]) ? A.embed[tabs[ti]] : null);   /* 단 선언 = cols 가 '3:1' 같은 글 + left · right (끼움 명세의 cols 는 표 칸 배열이라 구별) */   /* 개별 페이지 탭 = 단(대표 261214 '대시 두 형태'): 탭 선언 { cols:'3:1', left:{끼움 선언}, right:{…} } → 메뉴 탭 단(dashCols)과 같은 모양 — 마크업 부품 aside-cols */
     if (CL) Object.assign(v, this.asCols(CL, r, !!(c && c.pg))); else Object.assign(v, { acOn: false, acGrid: '', acList: [] });
-    v.em = this.embedVals(!CL && !isNw && sel0 && !BLK ? EX0 || (A.embed ? this.embedDecl(A.embed[tabs[ti]], r) : null) : null, c); v.rc = v.em.rc || { on: false };   // 끼워 넣는 보기(대시보드 카드와 같은 명세 꼴) · 기록 부품 값(명세 em.rec → 틀 아래 ▼부품:rec-list)
+    const E0 = !CL && !isNw && sel0 && !BLK ? EX0 || (A.embed ? this.embedDecl(A.embed[tabs[ti]], r) : null) : null, PTK = E0 && tabs[ti] ? this.ptKey(tabs[ti]) : '';
+    if (E0 && PTK) this.tabAuto(E0, PTK);   /* 탭 보기 재료 자동(대표 261217) + 탭 설정(필터 · 정렬 · 숨기기 · 보기 모양) — 개별 페이지와 보조창이 같은 열쇠 */
+    v.em = this.embedVals(E0, c);
+    if (E0 && E0.cfgK && pgOn && v.em && v.em.on) { const KS = (v.em.ks || []).map((k) => ({ label: k.label, on: k.on, pick: k.pick })); Object.assign(v.em, this.dcCfgVals(PTK, false), { kOn: false, titD: 'flex', titTOn: true, dcCks: KS, dcCkNone: KS.length < 2, dcMenu: this.bcfgMenu(PTK, E0, KS, null) }); }   /* 개별 페이지 탭 = 설정 단추(보기 모양 · 필터 · 정렬 · 숨기기 · 저장 · 초기화), 보조창 = 설정 없이 그 값을 읽기만 */ else if (E0 && E0.cfgK && v.em) { v.em.kOn = false; } v.rc = v.em.rc || { on: false };   // 끼워 넣는 보기(대시보드 카드와 같은 명세 꼴) · 기록 부품 값(명세 em.rec → 틀 아래 ▼부품:rec-list)
     const K = BLK ? {} : this.asDeclBlocks(A, r, c, tabs[ti], isNw, v.em.on || !!CL, sel0, tabs[0]), DC = K.doc || null, I = K.img || null, D = (I && I.drop) || {}, Fo = isNw && A.foot ? A.foot(c) || null : null, no = () => {};
     /* 개별 페이지(대표 261211): 보조창과 한 선언 — 보조창을 넓은 전체 페이지로 보임(표 자리를 덮음). aside.page로 탭 · 머리 · 칸 · 보기를 페이지용으로 덮어씀, 주소 #/큰메뉴/메뉴/<id> */
     if (pgOn) { const M = this._frMenu || [], grp = M[this.state.rs], list = () => this.setState({ pg: false, aside: false, none: true });
@@ -247,6 +250,36 @@
     if (typeof document === 'undefined' || document.querySelector('style[data-pgfold-css]')) return; const st = document.createElement('style'); st.setAttribute('data-pgfold-css', '1');
     st.textContent = 'aside[data-aside]:not([data-pg="1"]) [data-pgfold]{display:none!important}aside[data-pg="1"] [data-pgfold]{position:static!important;flex:none;margin:0 4px 0 0}[data-root][data-hfold="1"] aside[data-pg="1"] .asph{padding-bottom:0!important}[data-root][data-hfold="1"] aside[data-pg="1"] .asph>:not([data-ahtop]){display:none!important}'; document.head.appendChild(st); }
   asCols(D, r, pg) { const o = this.dashCols(D, r, pg ? undefined : true); return { acOn: !!o.dcOn, acGrid: o.dcGrid, acList: o.dcList }; }   /* 탭 단 값(dashCols 그대로, 이름만 ac*) */
+  /* 개별 페이지 탭 설정(대표 261217 docs/결정/화면/개별페이지-탭-설정.md): 열쇠 pt:<메뉴 id>:<탭 이름> = { w: 지금 값, sv: 저장 값(학원 공통) } — 값 꼴은 블록 설정(bcfg)과 같음 { k 보기 모양, bf 거르기, bs 정렬, bh 숨김 }.
+     저장 = 브라우저 저장 hada-v3-tabcfg(서버 연결 전 학원 공통 자리), 지금 값 = 이 세션(state.ptC). 개별 페이지 탭에서만 고치고 보조창은 같은 열쇠를 읽기만 */
+  ptAllTabs() { try { const q = (window.top && window.top.location ? window.top.location.search : '') + (window.location ? window.location.search : ''); return /[?&]alltabs=1/.test(q); } catch (e) { return false; } }   /* 탭 비움(261217) 중 시험용: 주소 ?alltabs=1 이면 원래 탭을 보임 */
+  ptKey(tab) { let m = ''; try { m = String((this.PS ? (this.PS() || {}).id : '') || (this.SPEC() || {}).id || (this.SPEC() || {}).file || (this.SPEC() || {}).tn || ''); } catch (e) { m = ''; } return 'pt:' + m + ':' + tab; }   /* 메뉴 열쇠 = 화면 id(PS) → 명세 id → 파일 · 제목 칸 이름 */
+  ptLS() { try { return JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-tabcfg')) || '{}') || {}; } catch (e) { return {}; } }
+  ptCfg(key) { const C = (this.state.ptC || {})[key]; if (C) return C; const sv = this.ptLS()[key] || {}; return { w: JSON.parse(JSON.stringify(sv)), sv }; }
+  ptSet(key, patch) { const P = this.ptCfg(key), w = Object.assign({}, P.w || {}); Object.keys(patch).forEach((k) => { if (patch[k] == null) delete w[k]; else w[k] = patch[k]; }); this.setState({ ptC: Object.assign({}, this.state.ptC || {}, { [key]: { w, sv: P.sv } }) }); }
+  ptSave(key) { const P = this.ptCfg(key), L = this.ptLS(), w = JSON.parse(JSON.stringify(P.w || {})); L[key] = w; try { localStorage.setItem('hada-v3-tabcfg', JSON.stringify(L)); } catch (e) { /* 저장 못 하면 이 세션만 */ } this.setState({ ptC: Object.assign({}, this.state.ptC || {}, { [key]: { w, sv: JSON.parse(JSON.stringify(w)) } }) }); this.flash('탭 설정 저장 · 학원 공통'); if (this.dcCfgOpen) this.dcCfgOpen(null); }
+  ptReset(key) { const P = this.ptCfg(key); this.setState({ ptC: Object.assign({}, this.state.ptC || {}, { [key]: { w: JSON.parse(JSON.stringify(P.sv || {})), sv: P.sv } }) }); this.flash('탭 설정 초기화'); if (this.dcCfgOpen) this.dcCfgOpen(null); }
+  /* 탭 보기 재료 자동(대표 261217 '명세만 꽂으면'): 관계 탭 줄의 칸 값으로 종류를 읽음 — 날짜(YYYY-MM-DD) · 숫자 · 그림 주소 · 긴 글. 명세에 이미 있으면(cols · date · card · feed) 그대로 둠.
+     표 = 이름 + 칸 6개까지 · 캘린더 = 첫 날짜 칸 · 갤러리 = 그림 칸(없으면 빈 표지) · 피드 = 긴 글 칸. 보기 모양 후보 = 목록 · 표 · 카드 · 캘린더 · 갤러리 가로 · 세로 · 피드(재료 있는 것만) */
+  tabAuto(E, key) {
+    if (!E || typeof E.rows !== 'function' || E.edit || E.menu) return E;
+    let L = []; try { L = (E.rows() || []).slice(0, 40); } catch (e) { L = []; }
+    const SKIP = /^_|^(f|id|nid|k0|key|sel|uid|name|status|cl|ex|enr|draft|이름|상태)$|^c\d+$/, val = (x, k) => { const v = x[k] != null ? x[k] : (x.f ? x.f[k] : null); return Array.isArray(v) ? v.join(', ') : v; }, ks = [];
+    L.forEach((x) => Object.keys(x || {}).concat(Object.keys((x && x.f) || {})).forEach((k) => { if (SKIP.test(k) || ks.indexOf(k) >= 0) return; const v = val(x, k); if (v == null || typeof v === 'object') return; ks.push(k); }));
+    const ty = (k) => { const V = L.map((x) => val(x, k)).filter((v) => v != null && v !== '').map(String); if (!V.length) return 'text';
+      if (V.every((v) => /^\d{4}[-.]\d{1,2}[-.]\d{1,2}/.test(v))) return 'date'; if (V.every((v) => /^(data:image\/|https?:\/\/\S+\.(png|jpe?g|webp|gif)(\?|$))/i.test(v))) return 'img';
+      if (V.every((v) => /^-?[\d,]+(\.\d+)?\s*(원|점|%|명|회|건)?$/.test(v))) return 'num'; return V.reduce((a, v) => a + v.length, 0) / V.length > 30 ? 'long' : 'text'; };
+    const F = ks.map((k) => ({ k, t: ty(k) })), D = F.find((f) => f.t === 'date'), I = F.find((f) => f.t === 'img'), G = F.find((f) => f.t === 'long'), WHO = F.find((f) => /작성자|처리자|담당|강사|쓴 사람|선생/.test(f.k));
+    const d10 = (v) => String(v || '').slice(0, 10).replace(/\./g, '-').replace(/-(\d)(?=-|$)/g, '-0$1');
+    const nm = (x) => { try { return (E.line(x) || {}).t || ''; } catch (e) { return ''; } };
+    if (!E.cols) E.cols = [{ h: '이름', v: nm }].concat(F.filter((f) => f.t !== 'long' && f.t !== 'img').slice(0, 6).map((f) => ({ h: f.k, num: f.t === 'num', v: (x) => { const v = val(x, f.k); return v == null ? '' : String(v); } })));
+    if (!E.date && D) E.date = (x) => d10(val(x, D.k));
+    if (!E.card) E.card = (x) => ({ img: I ? val(x, I.k) || '' : '' });
+    if (!E.feed && G) E.feed = (x) => ({ who: WHO ? String(val(x, WHO.k) || '') : nm(x), at: D ? String(val(x, D.k) || '') : '', tags: [], body: String(val(x, G.k) || ''), foot: '' });
+    const K0 = E.kinds || ['list'], ALL = ['list', 'table', 'card'].concat(E.date ? ['cal'] : [], ['gh', 'gv'], E.feed ? ['feed'] : [], E.mx ? ['mx'] : []);
+    E.kinds = ALL.concat(K0.filter((k) => ALL.indexOf(k) < 0)); if (!E.kind) E.kind = K0[0];
+    E.cfgK = key; this.bcfgWrap(E, key); return E;
+  }
   embedDecl(D, r) {
     if (!D || !(D.src || (D.edit && D.edit.field) || D.menu)) return null;
     let SCN = null;   /* screen: 출처의 칸 이름표(SCRC) — 이름표에 없는 자리표({할 일} 같은 그 화면의 이름 칸 제목)는 줄 이름으로 읽음 */

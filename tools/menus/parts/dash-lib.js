@@ -265,11 +265,11 @@
   }
   dcCfgOpen(key) { this.setState({ dcCfg: key }); if (typeof window === 'undefined' || !window.addEventListener) return; if (this._dcAway) { window.removeEventListener('pointerdown', this._dcAway, true); this._dcAway = null; } if (!key) return; this._dcAway = (ev) => { const t = ev && ev.target; if (t && t.closest && t.closest('[data-dccfg]')) return; window.removeEventListener('pointerdown', this._dcAway, true); this._dcAway = null; if (this.state.dcCfg) this.setState({ dcCfg: null }); }; setTimeout(() => window.addEventListener('pointerdown', this._dcAway, true), 0); }
   /* 단 · 격자 카드마다 설정(대표 261217 '단이나 격자 카드의 설정 단추로 필터 · 정렬 · 숨기기 · 레이아웃' + 카드는 관련 메뉴 링크): 저장 = 보기 설정 vw.dc[열쇠] = { bf:{k, v:[…]} 거르기 · bs:[칸, 'asc'|'desc'] 정렬 · bh:[줄 조각] 숨김 } — 칸 후보는 그 블록 줄에서 읽음(출처마다 칸이 달라서) */
-  bcfgOf(key) { return ((((this.cfgOf() || {}).vw || {}).dc || {})[key]) || {}; }
-  bcfgSet(key, patch) { const F = this.cfgOf(), dc = Object.assign({}, (F.vw || {}).dc || {}), o = Object.assign({}, dc[key] || {}); Object.keys(patch).forEach((k) => { if (patch[k] == null) delete o[k]; else o[k] = patch[k]; }); dc[key] = o; this.setCfg({ vw: Object.assign({}, F.vw, { dc }) }); }
+  bcfgOf(key) { if (String(key).indexOf('pt:') === 0) return this.ptCfg(key).w; return ((((this.cfgOf() || {}).vw || {}).dc || {})[key]) || {}; }   /* pt: = 개별 페이지 탭 설정(aside-lib ptCfg) */
+  bcfgSet(key, patch) { if (String(key).indexOf('pt:') === 0) { this.ptSet(key, patch); return; } const F = this.cfgOf(), dc = Object.assign({}, (F.vw || {}).dc || {}), o = Object.assign({}, dc[key] || {}); Object.keys(patch).forEach((k) => { if (patch[k] == null) delete o[k]; else o[k] = patch[k]; }); dc[key] = o; this.setCfg({ vw: Object.assign({}, F.vw, { dc }) }); }
   bcfgGet(x, k) { if (x == null) return ''; let v = x[k]; if (v == null && x.f) v = x.f[k]; if (v == null && this.attrText) { try { v = this.attrText(x, k); } catch (e) { v = ''; } } return v == null ? '' : v; }
-  bcfgFields(L) { const ks = [], NM = { name: '이름', status: '상태', kind: '종류', date: '날짜' }; (L || []).slice(0, 40).forEach((x) => { Object.keys(x || {}).concat(Object.keys((x && x.f) || {})).forEach((k) => { if (/^_|^(f|id|nid|k0|key|sel|uid)$/.test(k) || ks.indexOf(k) >= 0) return; ks.push(k); }); });
-    return ks.map((k) => { const vals = [...new Set((L || []).map((x) => this.bcfgGet(x, k)).filter((v) => v !== '' && (typeof v === 'string' || typeof v === 'number')).map(String))]; return { k, n: NM[k] || k, vals }; }).filter((o) => o.vals.length >= 2); }
+  bcfgFields(L) { const ks = [], NM = { name: '이름', status: '상태', kind: '종류', date: '날짜' }; (L || []).slice(0, 40).forEach((x) => { Object.keys(x || {}).concat(Object.keys((x && x.f) || {})).forEach((k) => { if (/^_|^(f|id|nid|k0|key|sel|uid)$|^c\d+$/.test(k) || ks.indexOf(k) >= 0) return; ks.push(k); }); });
+    const seen = {}; return ks.map((k) => { const vals = [...new Set((L || []).map((x) => this.bcfgGet(x, k)).filter((v) => v !== '' && (typeof v === 'string' || typeof v === 'number')).map(String))]; return { k, n: NM[k] || k, vals }; }).filter((o) => o.vals.length >= 2 && !seen[o.n] && (seen[o.n] = 1)); }   /* 같은 이름(name · 이름) 한 번만 */
   bcfgWrap(E, key) {
     const C = this.bcfgOf(key), r0 = E.rows; E._rows0 = r0;
     if (C.bf && C.bf.k && (C.bf.v || []).length) { const k = C.bf.k, V = C.bf.v.map(String); E.rows = (...a) => r0(...a).filter((x) => { const f = this.bcfgGet(x, k); return (Array.isArray(f) ? f.map(String) : [String(f)]).some((q) => V.indexOf(q) >= 0); }); }
@@ -293,6 +293,7 @@
       if (P.length) { hd('숨기기'); P.forEach(([p, n]) => { const hid = H.indexOf(p) >= 0; it(n, false, hid ? '숨김' : '✓', () => this.bcfgSet(key, { bh: hid ? (H.filter((q) => q !== p).length ? H.filter((q) => q !== p) : null) : H.concat([p]) })); }); } }
     if ((ks || []).length > 1) { hd('보기 방식'); ks.forEach((k) => it(k.label, k.on === 'true', k.on === 'true' ? '✓' : '', () => k.pick({}))); }
     if (link) { hd('관련 메뉴'); it(link.t + ' ›', false, '', link.go); }
+    if (String(key).indexOf('pt:') === 0) { const P = this.ptCfg(key), dirty = JSON.stringify(P.w || {}) !== JSON.stringify(P.sv || {}); hd('탭 설정' + (dirty ? ' · 바뀜' : '')); it('저장 · 학원 공통', false, '', () => this.ptSave(key)); it('초기화', false, '', () => this.ptReset(key)); }   /* 탭 설정 저장 · 초기화(대표 261217 — 메뉴 페이지 설정처럼, 저장하면 학원 공통) */
     if (!out.length) hd('고를 설정이 없습니다');
     return out;
   }
