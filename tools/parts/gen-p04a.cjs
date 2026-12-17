@@ -26,7 +26,7 @@ const cut = (src, a, b, incl, what) => { const i = src.indexOf(a); if (i < 0) th
 const T = {
   fields: cut(CB, '<sc-if value="{{ah.cfFdOn}}"', '<sc-if value="{{ah.cfBodyOn}}"', 0, "확인 창 입력 칸"),      // 입력 칸 묶음(fieldMake 값)
   warn: cut(CB, '<sc-if value="{{ah.cfWarnOn}}"', '<sc-if value="{{ah.cfWlOn}}"', 0, "확인 창 경고 상자"),
-  btns: cut(CB, '<div style="display:flex;justify-content:flex-end;gap:8px"><sc-for list="{{ah.cfX}}"', '<sc-if value="{{ah.cfOffOn}}"', 0, "확인 창 단추 줄") + CB.slice(CB.indexOf('<sc-if value="{{ah.cfOffOn}}"'), CB.indexOf("</sc-if>", CB.indexOf('<sc-if value="{{ah.cfOffOn}}"')) + 8),
+  btns: cut(CB, '<div data-cfft="1"', '</div></sc-if>\n<sc-if value="{{ah.cfDoneOn}}"', 0, "확인 창 단추 줄") + '</div>',   // 바닥 줄(공통창 B안 261217: 왼쪽 ⚠ 까닭 · Esc 닫기 · 오른쪽 단추)
   tools: cut(TR, '<sc-if value="{{tsIcOn}}"', '<sc-if value="{{addSlotOn}}"', 0, "화면 헤드 검색 · 도구"),
   tabs: cut(AH, '<sc-if value="{{ah.tabsOn}}"', '<sc-if value="{{ah.lineOn}}"', 0, "서랍 탭줄"),
   grid: TG, form: FT, notice: NT, reg: RG,
@@ -79,7 +79,7 @@ const stp = (name, inner) => st(name, inner);
 // ═══ 예시 값 ═══
 const fd = (q, vals) => LB.fieldMake(q, { vals: vals || {}, set() {} });
 const fdInM = LB.fieldInCss("M");
-const confirmBase = (o) => Object.assign({ cfOn: true, cfT: "", cfAskOn: true, cfFdOn: false, cfFd: [], cfWarnOn: false, cfWarn: "", cfX: [], cfCancelT: "취소", cfAltOn: false, cfAltT: "", cfOkT: "확인", cfOkDis: "false", cfOkBg: ACC, cfOkBd: ACC, cfOkInk: C("회색-1"), cfOkCur: "pointer", cfOffOn: false, cfOff: "" }, o);
+const confirmBase = (o) => Object.assign({ cfOn: true, cfT: "", cfAskOn: true, cfFdOn: false, cfFd: [], cfWarnOn: false, cfWarn: "", cfX: [], cfCancelT: "취소", cfAltOn: false, cfAltT: "", cfOkT: "확인", cfOkDis: "false", cfOkBg: ACC, cfOkBd: ACC, cfOkInk: C("회색-1"), cfOkCur: "pointer", cfOffOn: false, cfOff: "", cfOffNo: !(o && o.cfOffOn), cfOkIc: (o && o.cfOkT === "삭제") ? "M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" : "M20 6 9 17l-5-5", cfBtnOn: true }, o);
 // 비활성 단추 색은 confirm-lib 원본 글에서 읽음(offW ? '…')
 const CLIB = fs.readFileSync(path.join(HERE, "../menus/parts/confirm-lib.js"), "utf8");
 const offOf = (k) => { const m = CLIB.match(new RegExp(k + ": offW \\? '(#[0-9A-Fa-f]{6})'")); if (!m) throw new Error("비활성 값 못 찾음: " + k); return m[1]; };
