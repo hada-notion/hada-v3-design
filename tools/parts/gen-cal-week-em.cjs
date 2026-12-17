@@ -14,7 +14,15 @@ NAMES.forEach((n) => { body = body.split('{{' + n + '}}').join('{{em.cw.' + n + 
 body = body.replace('position:sticky;top:var(--calbar-h,48px);z-index:6;', '');
 const PN = rawRead(path.join(TPL, 'period-nav.html')).replace(/\n+$/, ''), pnCopy = (pre, pad) => PN.split('{{pn.').join('{{' + pre + '.').replace(/padding:0 0 (?:8px|\u27E6\uAC12:\uAC04\uACA9-\uAE30\uBCF8\u27E7px)/, pad);   /* 기간 넘김 머리 = 공용 부품 period-nav 사본(대표 261213 원본 하나) */
 const NAV = pnCopy('em.cw.pn', 'padding:0 0 \u27E6\uAC12:\uAC04\uACA9-\uAE30\uBCF8\u27E7px');
-const block = '<!--cw:start-->\n<sc-if value="{{em.cwOn}}" hint-placeholder-val="{{ false }}"><div data-emcw="1" style="display:flex;flex-direction:column">' + NAV + '\n' + body + '\n</div></sc-if>\n<!--cw:end-->';
+/* 월간 사본(대표 261217 '개별페이지는 기본 공용 캘린더'): 원본 = cal-month.html, 변수만 em.cw.* · 고정 머리 해제 */
+const MS = rawRead(path.join(TPL, 'cal-month.html')).replace(/\n+$/, ''), MN = ['calIsMonth', 'calCellH', 'calDows', 'calMcols', 'calTrayL', 'calTrayNoneD', 'calTrayOn', 'calTrayT', 'calWeeks'];
+let mbody = MS; MN.forEach((n) => { mbody = mbody.split('{{' + n + '}}').join('{{em.cw.' + n + '}}'); }); mbody = mbody.split('position:sticky;top:var(--calbar-h,48px);z-index:6;').join('');
+if (mbody.indexOf('{{em.cw.calIsMonth}}') < 0) { console.error('✗ cal-month.html 꼴이 달라 사본을 못 만듦'); process.exit(1); }
+/* 보기 바꾸기(주간 · 월간) = 캘린더 막대 calViews 단추와 같은 꼴 */
+const VS = '<sc-if value="{{em.cw.vsOn}}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:\u27E6\uAC12:\uAC04\uACA9-\uBD99\uC784\u27E7px;margin-left:auto"><sc-for list="{{em.cw.calViews}}" as="o" hint-placeholder-count="2"><button type="button" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="height:32px;min-width:44px;padding:0 \u27E6\uAC12:\uAC04\uACA9-\uCE78\uC5EC\uBC31\u27E7px;border:0;border-radius:\u27E6\uAC12:\uBAA8\uC11C\uB9AC-\uAE30\uBCF8\u27E7px;box-shadow:{{o.bd}};background:{{o.bg}};color:{{o.ink}};\u27E6\uAC12:\uAE00\uC790\uAF34-\uBCF8\uBB38\u27E7;font-weight:{{o.wt}};font-family:inherit;cursor:pointer">{{o.label}}</button></sc-for></div></sc-if>';
+const NAV2 = NAV.replace(/<\/div><\/sc-if>$/, VS + '</div></sc-if>');
+if (NAV2 === NAV) { console.error('✗ period-nav 끝 꼴이 달라 보기 단추를 못 붙임'); process.exit(1); }
+const block = '<!--cw:start-->\n<sc-if value="{{em.cwOn}}" hint-placeholder-val="{{ false }}"><div data-emcw="1" style="display:flex;flex-direction:column">' + NAV2 + '\n<sc-if value="{{em.cw.calIsWeek}}" hint-placeholder-val="{{ true }}">' + body + '</sc-if>\n' + mbody + '\n</div></sc-if>\n<!--cw:end-->';
 function put(file, label, k, blk) {
   k = k || 'cw'; blk = blk || block; const S0 = '<!--' + k + ':start-->', E0 = '<!--' + k + ':end-->';
   let s = rawRead(file); const a = s.indexOf(S0), b = s.indexOf(E0);
@@ -29,6 +37,8 @@ const M = path.join(ROOT, 'tools', 'menus', 'parts', 'core', '02-markup.txt'), r
 if (r2 && r2.next !== r2.s) { if (check) { console.error('✗ 다름 02-markup.txt (캘린더 주간 사본)'); bad++; } else { fs.writeFileSync(M, r2.next); console.log('썼음 02-markup.txt'); } }
 // 보조창 월 달력(em.cal — 기록 탭 달력 보기)의 이전 · 제목 · 다음 · 이번 달 = 같은 공용 부품 사본(값 em.calPn, 대표 작업 261213)
 for (const F2 of [T1, M]) { const r = put(F2, '', 'pnc', pnCopy('em.calPn', 'padding:0')); if (!r) { console.error('✗ <!--pnc:start--> 자리가 없음: ' + F2); bad++; continue; } if (r.next !== r.s) { if (check) { console.error('✗ 다름 ' + path.basename(F2) + ' (보조창 월 달력 기간 넘김 사본)'); bad++; } else { fs.writeFileSync(F2, r.next); console.log('썼음 ' + path.basename(F2) + ' (pnc)'); } } }
+// 개별페이지 탭 줄 오른쪽 = 같은 기간 넘김 · 보기 단추(값 ah.cw, 대표 261217 '공용 버튼들은 버튼 그룹 자리에')
+{ const blk = '<sc-if value="{{ah.cwOn}}" hint-placeholder-val="{{ false }}"><div data-ahcw="1" style="margin-left:auto;align-self:center;display:flex;align-items:center">' + NAV2.split('{{em.cw.').join('{{ah.cw.').replace(/padding:0 0 \u27E6\uAC12:\uAC04\uACA9-\uAE30\uBCF8\u27E7px/, 'padding:0') + '</div></sc-if>'; const AH = path.join(TPL, 'aside-head.html'), r = put(AH, '', 'ahcw', blk); if (!r) { console.error('✗ <!--ahcw:start--> 자리가 없음'); bad++; } else if (r.next !== r.s) { if (check) { console.error('✗ 다름 aside-head.html (탭 줄 캘린더 단추)'); bad++; } else { fs.writeFileSync(AH, r.next); console.log('썼음 aside-head.html (탭 줄)'); } } }
 // 캘린더 막대(cal-bar)의 이전 · 제목 · 다음 · 오늘 = 같은 공용 부품 사본(값 calPn)
 for (const F2 of [path.join(TPL, 'cal-bar.html'), M]) { const r = put(F2, '', 'pn', pnCopy('calPn', 'padding:0')); if (!r) { console.error('✗ <!--pn:start--> 자리가 없음: ' + F2); bad++; continue; } if (r.next !== r.s) { if (check) { console.error('✗ 다름 ' + path.basename(F2) + ' (기간 넘김 사본)'); bad++; } else { fs.writeFileSync(F2, r.next); console.log('썼음 ' + path.basename(F2) + ' (기간 넘김)'); } } }
 // 머리 줄 본문 전환 자리(title-row hpl = 탭 자리 · hpr = 필터칩 자리)의 이전 · 제목 · 다음 · 오늘 = 같은 공용 부품 사본(값 hp, 대표 261217 — 02-markup 사본은 rebuild가 title-row를 복사해 맞춤)
