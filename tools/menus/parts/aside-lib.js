@@ -92,14 +92,17 @@
   ieCancel() { this.ieAwayOff(); if (this.state.nwu && this.state.nwu.sp) this.nwDdPop(false); if (this.state.nwId) this.setState({ ie: null }); else this.setState({ ed: null, nwu: null, ie: null }); }
   asDocMode(DC, r, tab) {
     this._docShown = !!DC;   /* 보조창에 기록 칸이 보이면 글자 키는 표 칸에 쓰지 않음(_kd) */
-    if (!DC) return { docView: false, docEdOn: false, docEmpty: false, docEdKey: () => {}, docEdit: () => {}, docSave: () => {}, docCancel: () => {}, docDraft: () => {} };
+    if (!DC) return { docTi: '', docEye: () => {}, docPen: () => {}, docView: false, docEdOn: false, docEmpty: false, docEdKey: () => {}, docEdit: () => {}, docSave: () => {}, docCancel: () => {}, docDraft: () => {} };
     let empty = true; try { const B = JSON.parse(DC.v || '[]'); empty = !(Array.isArray(B) && B.some((b) => String((b && (b.h || b.t2 || b.text)) || '').replace(/<[^>]*>/g, '').trim() || (b && b.t && !/^(p|h1|h2|h3|ul|ol|todo|quote|call)$/.test(b.t)))); } catch (e) { empty = !String(DC.v || '').trim(); }
     const key = this.rowKey(r) + ':' + (tab || ''), M = this._docDrafts || (this._docDrafts = {}), dr = M[key];
     const ed = !!dr || (this.state.docEd === key && this._docLive === key);   /* 편집 = 이 화면에서 누른 때 · 저장 안 한 글이 남은 때 */
     this._docKey = key; this._docDC = DC;   /* 단추 손잡이는 처음 그린 때 것이 남을 수 있어 지금 줄 · 칸을 this에서 읽음 */
     const out = () => { delete M[this._docKey]; this._docLive = null; this.setState({ docEd: null, docN: (this.state.docN || 0) + 1 }); };
     const go0 = () => { this._docLive = this._docKey; this.setState({ docEd: this._docKey, cs: null }); let n = 0; const go = () => { const el = document.querySelector('[data-asdoc="edit"] hada-doc'), e2 = el && el.shadowRoot && el.shadowRoot.querySelector('.ed'); if (!e2 || !el._ready) { if (n++ < 30) setTimeout(go, 40); return; } e2.focus(); if (el._caret) el._caret(e2.lastElementChild || e2, true); }; setTimeout(go, 120); };   /* 누르면 글 끝에 커서 */
-    return { docView: !ed, docEdOn: ed, docEmpty: !ed && empty, docEdV: dr ? JSON.stringify(dr) : (DC.v || '[]'),
+    const on1 = '⟦값:회색-1|글자⟧', off = 'transparent';   /* 기록 탭 제목 줄 오른쪽 눈(보기)·펜(편집) — 탭 안 도구는 그 탭 본문 오른쪽 위(대표 261217 작은 창 시안) */
+    return { docTi: DC.title || DC.label || '기록', docEyeBg: ed ? off : on1, docPenBg: ed ? on1 : off, docEyeInk: ed ? '⟦값:회색-6|글자⟧' : '⟦값:회색-9|글자⟧', docPenInk: ed ? '⟦값:강조|글자⟧' : '⟦값:회색-6|글자⟧', docEyeP: String(!ed), docPenP: String(ed),
+      docEye: () => { if (!ed) return; const el = document.querySelector('[data-asdoc="edit"] hada-doc'); if (el && el.flush) el.flush(); const B = M[this._docKey], D = this._docDC; if (B && D && D.change) D.change({ detail: { value: B } }); out(); }, docPen: () => { if (!ed) go0(); },
+      docView: !ed, docEdOn: ed, docEmpty: !ed && empty, docEdV: dr ? JSON.stringify(dr) : (DC.v || '[]'),
       docEdKey: (e) => { if (e && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go0(); } },
       docDraft: (e) => { const B = e && e.detail && e.detail.value; if (B) M[this._docKey] = B; },   /* 적는 동안은 모아 두기만(줄 · 탭마다) */
       docSave: () => { const el = document.querySelector('[data-asdoc="edit"] hada-doc'); if (el && el.flush) el.flush(); const B = M[this._docKey], D = this._docDC; if (B && D && D.change) D.change({ detail: { value: B } }); out(); },

@@ -855,7 +855,7 @@ class Component extends DCLogic {
     v.hfOn = on ? '1' : '0'; v.hfTop = HF.위줄; v.hfMin = on ? HF.접힘 : HF.머리; v.hfDur = HF.시간;
     v.hfLabel = on ? '머리 펴기' : '머리 접기'; v.hfExp = on ? 'false' : 'true'; v.hfIcon = on ? 'M6 9l6 6 6-6' : 'M18 15l-6-6-6 6';
     v.hfToggle = () => { const nx = !(this.state && this.state.hfu); try { localStorage.setItem(KEY, nx ? '1' : '0'); } catch (e) { /* 저장 못 해도 이번엔 동작 */ } this.setState({ hfu: nx }); };
-    if (!this._hfInit && typeof window !== 'undefined') { this._hfInit = true; try { if (localStorage.getItem(KEY) === '1') setTimeout(() => this.setState({ hfu: true }), 0); } catch (e) { /* 기본 펼침 */ } }   /* 저장 실패해도 기본 펼침 */
+    if (!this._hfInit && typeof window !== 'undefined') { this._hfInit = true; const rd = () => { try { const on1 = localStorage.getItem(KEY) === '1'; if (!!(this.state && this.state.hfu) !== on1) this.setState({ hfu: on1 }); } catch (e) { /* 기본 펼침 */ } }; setTimeout(rd, 0); window.addEventListener('storage', (e) => { if (!e || e.key === KEY) rd(); }); window.addEventListener('focus', rd); document.addEventListener('visibilitychange', rd); }   /* 머리 접기는 모든 메뉴 · 개별 페이지 한 값(대표 261217) — 다른 창에서 바꾸면 열린 페이지도 바로 따라감 */   /* 저장 실패해도 기본 펼침 */
     if (typeof document !== 'undefined' && document.addEventListener && !this._hfScroll) {
       this._hfScroll = (e) => { if (!this.frNar()) return; const t = e && e.target; if (!t || t === document || !t.closest || !t.closest('[data-pgmain]')) return;   /* 좁은 꼴만: 본문 안 스크롤(보조창 · 머리 · 사이드는 뺌) */
         const cur = !!(this.state && this.state.hfold), top = t.scrollTop || 0;
