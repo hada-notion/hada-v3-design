@@ -61,15 +61,15 @@ html aside[data-aside][data-pg="1"]:not([data-pgdr="1"]):has(iframe[data-pgown]:
 aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]{opacity:1!important}
 /* 머리 접힘(대표 261215 "스크롤과 상관없이 접고 펼치는 단추로"): 넓은 꼴(≥680)은 머리 오른쪽 위 작은 ^ / ˅ 단추로만 접고 펴며 전환은 즉시. 접으면 제목 줄만 사라지고 탭·도구 줄은 남음(위 간격 = 펼친 상태와 같은 간격-틀). 좁은 꼴(≤679)은 지금처럼 본문 스크롤로 접힘(전환 180ms). 숫자는 코드 HF 한 곳 → 변수(--hdur). 접은 상태는 브라우저 저장 hada-v3-hfold(사용자 한 사람 · 메뉴 페이지와 개별 페이지가 같은 값) */
 [data-pghead]{position:relative}
-[data-part="머리 접기"]{position:absolute;right:6px;top:2px;width:20px;height:20px;padding:0;border:0;border-radius:4px;background:transparent;color:#6B6962;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;z-index:2}
-[data-part="머리 접기"]:hover{background:#FFFFFF}
+[data-part="머리 접기"]{position:absolute;right:24px;bottom:6px;width:36px;height:36px;padding:0;border:0;border-radius:8px;background:transparent;color:#6B6962;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;z-index:2}
+[data-part="머리 접기"]:hover{background:#EFEEEB}[data-part="머리 접기"] svg{width:18px;height:18px}[data-root]:not([data-nar="1"]) [data-pghead]>div:last-child{padding-right:calc(24px + 16px)}html[data-emb] [data-pghead]>div:last-child{padding-right:0}   /* 접기 단추 = 탭 줄 오른쪽 끝, ＋ 추가 옆 도구 단추 꼴(대표 261217 "+ 추가 버튼 오른쪽에") — 위 띠를 없애 머리 공간을 줄임 */
 html[data-emb] [data-part="머리 접기"],[data-root][data-nar="1"] [data-part="머리 접기"]{display:none}
 [data-part="접힌 제목"]{display:none;position:absolute;left:24px;top:2px;height:20px;padding:0 4px;margin-left:-4px;border:0;border-radius:4px;background:transparent;color:#2E2D29;font-size:14px;font-weight:600;line-height:20px;cursor:pointer;align-items:center;gap:4px;white-space:nowrap}   /* 접혔을 때 제목을 돌아가기 단추 크기로(대표 261217 "접혀있을때 타이틀 정보가 아예 없으니 불편") — 누르면 펼침 */
 [data-part="접힌 제목"]:hover{background:#FFFFFF}
-[data-root][data-hfold="1"]:not([data-nar="1"]) [data-part="접힌 제목"]{display:inline-flex}
+/* 접힌 머리의 작은 제목은 안 보임(대표 261217 "별로네 그냥 빼자") — 펴기는 오른쪽 ⌄ 단추 */
 html[data-emb] [data-part="접힌 제목"]{display:none!important}
 [data-pghead]>div:first-child{max-height:40px}
-[data-root][data-hfold="1"] [data-pghead]{padding-top:24px!important}
+[data-root][data-hfold="1"] [data-pghead]{padding-top:8px!important}[data-root][data-hfold="1"] [data-part="머리 접기"]{bottom:4px}
 [data-root][data-hfold="1"] [data-pghead]>div:first-child{max-height:0;margin-bottom:-24px;overflow:hidden;visibility:hidden}
 [data-root][data-hfold="1"] [data-pghead]>[data-step]{display:none!important}
 [data-root][data-nar="1"] [data-pghead]{transition:padding-top var(--hdur,180ms) ease}
