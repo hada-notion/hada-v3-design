@@ -57,9 +57,9 @@ function cut() {
   const box = N[1].split(";").filter((d) => d && !/^(position|z-index|left|bottom|transform)\s*:/.test(d)).join(";");
   out.push("#m-toast{" + box + "}#m-toast>span{" + N[2] + "}#m-toast button{" + N[3] + "}");
   /* 확인 창(표 세션 확인창 부품 parts/tpl/confirm-box.html, 261213): 창 상자 · 제목 · 본문 글 모양 — 자리 · 폭(width · max-height)만 빼고. 자리 · 터치 단추는 mobile.css */
-  const C = fs.readFileSync(CFM, "utf8"), cb = C.match(/role="dialog"[^>]*style="([^"]*)"><div style="([^"]*)">\{\{ah\.cfT\}\}/), cr = C.match(/<div style="([^"]*)">\{\{ah\.cfRes\}\}/);
+  const C = fs.readFileSync(CFM, "utf8"), cb0 = C.match(/role="dialog"[^>]*style="([^"]*)">/), ct = C.match(/<div style="([^"]*)">\{\{ah\.cfT\}\}/), cb = cb0 && ct ? [null, cb0[1], ct[1]] : null, cr = C.match(/<div style="([^"]*)">\{\{ah\.cfRes\}\}/);
   if (!cb || !cr) throw new Error("mobile: 확인 창 원본(parts/tpl/confirm-box.html 상자 · 제목 · 결과 글)을 못 찾음 — 확인창 부품 마크업이 바뀌었으면 mobile-core-css도 맞출 것");
-  out.push(".m-dl{" + cb[1].split(";").filter((d) => d && !/^(width|max-height)\s*:/.test(d)).join(";") + "}.m-dl>b{" + cb[2] + "}.m-dl>p{" + cr[1] + "}");
+  out.push(".m-dl{" + cb[1].split(";").filter((d) => d && !/^(width|max-height|padding|gap)\s*:/.test(d)).join(";") + ";padding:⟦값:간격-틀⟧px;gap:⟦값:간격-묶음⟧px}.m-dl>b{" + cb[2] + "}.m-dl>p{" + cr[1] + "}");
   /* 기간 넘김 머리(표 세션 부품 parts/tpl/period-nav.html · pnMake, 261213): 줄 · 화살표 · 기간 글 · 오늘 단추 모양 그대로. 터치 크기는 mobile.css */
   const pn = fs.readFileSync(PNV, "utf8"), pb = pn.match(/data-pernav="1" style="([^"]*)"/), pa = pn.match(/onClick="\{\{pn\.prev\}\}"[^>]*style="([^"]*)"/), pt = pn.match(/<span style="([^"]*)">\{\{pn\.t\}\}/), pd = pn.match(/onClick="\{\{pn\.today\}\}" style="([^"]*)"/);
   if (!pb || !pa || !pt || !pd) throw new Error("mobile: 기간 넘김 원본(parts/tpl/period-nav.html 줄 · 화살표 · 기간 글 · 오늘)을 못 찾음 — 부품 마크업이 바뀌었으면 mobile-core-css도 맞출 것");
