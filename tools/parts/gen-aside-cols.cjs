@@ -11,3 +11,9 @@ let out = DC.slice(0, a) + '\n' + AE + '\n' + DC.slice(b + '<!-- ●자리:끼�
 out = out.split('{{dcSegRow}}').join('{{dcSegOn}}').split('{{dcOn}}').join('{{acOn}}').split('{{dcGrid}}').join('{{acGrid}}').split('{{dcList}}').join('{{acList}}');
 const T = path.join(TPL, 'aside-cols.html'), cur = fs.existsSync(T) ? rawRead(T).replace(/\n+$/, '') : '';
 if (cur !== out) { if (check) { console.error('✗ 다름 aside-cols.html (dash-cols + aside-embed 사본) — node tools/parts/gen-aside-cols.cjs'); process.exit(1); } fs.writeFileSync(T, out + '\n'); console.log('썼음 aside-cols.html'); }
+// 격자 카드 끼움(대표 261217 '격자 카드에 공용 보기 다'): card-em.html = 카드 틀(card-frame의 q) 안에 aside-embed 사본 하나 — 목록 카드(listCard)가 카드 · 갤러리 · 캘린더 · 교차표 · 피드 보기를 고르면 q.emL(끼움 값 하나)로 그림. 손으로 고치지 않는다.
+{ const CR = rawRead(path.join(TPL, 'card-rows.html')), mI = CR.lastIndexOf('<sc-if value="{{q.moreOn}}"'); if (mI < 0) { console.error('✗ card-rows.html 에 모두 보기 단추가 없음'); process.exit(1); }
+  const MORE = CR.slice(mI).replace(/\n+$/, '').split('{{q.moreOn}}').join('{{q.emMoreOn}}');
+  const out2 = '<sc-if value="{{q.emOn}}" hint-placeholder-val="{{ false }}"><div data-cardem="1" style="flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column"><sc-for list="{{q.emL}}" as="em" hint-placeholder-count="1">\n' + AE + '\n</sc-for></div></sc-if>\n' + MORE;
+  const T2 = path.join(TPL, 'card-em.html'), cur2 = fs.existsSync(T2) ? rawRead(T2).replace(/\n+$/, '') : '';
+  if (cur2 !== out2) { if (check) { console.error('✗ 다름 card-em.html (aside-embed 사본) — node tools/parts/gen-aside-cols.cjs'); process.exit(1); } fs.writeFileSync(T2, out2 + '\n'); console.log('썼음 card-em.html'); } }

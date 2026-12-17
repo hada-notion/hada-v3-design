@@ -5,7 +5,7 @@
   "날 border-radius": 10,
   "날 box-shadow": 14,
   "날 font-size": 1,
-  "날 font-weight": 11,
+  "날 font-weight": 9,
   "날 hex": 202,
   "날 line-height": 21,
   "날 px 여백": 8,
@@ -94,15 +94,15 @@
   "날 z-index": 8
  },
  "tools/menus/parts/core/02-markup.txt": {
-  "날 border": 99,
-  "날 box-shadow": 46,
+  "날 border": 107,
+  "날 box-shadow": 47,
   "날 font-size": 1,
   "날 font-weight": 12,
-  "날 hex": 475,
-  "날 line-height": 154,
-  "날 px 여백": 35,
-  "날 transition": 4,
-  "날 z-index": 41
+  "날 hex": 501,
+  "날 line-height": 165,
+  "날 px 여백": 38,
+  "날 transition": 5,
+  "날 z-index": 43
  },
  "tools/menus/parts/core/03-js.txt": {
   "날 hex": 5
@@ -149,11 +149,11 @@
   "날 hex": 2
  },
  "tools/menus/parts/title-row.html": {
-  "날 border": 3,
-  "날 box-shadow": 9,
+  "날 border": 2,
+  "날 box-shadow": 8,
   "날 font-weight": 1,
-  "날 hex": 15,
-  "날 line-height": 5,
+  "날 hex": 14,
+  "날 line-height": 4,
   "날 px 여백": 2,
   "날 z-index": 2
  },
@@ -294,7 +294,7 @@
   "날 font-size": 22,
   "날 font-weight": 15,
   "날 line-height": 6,
-  "날 px 여백": 40
+  "날 px 여백": 39
  },
  "tools/parts/gen-p05.cjs": {
   "날 border": 7,
@@ -760,7 +760,7 @@
  "tools/parts/tpl/aside-cols.html": {
   "날 border": 9,
   "날 box-shadow": 1,
-  "날 hex": 35,
+  "날 hex": 33,
   "날 line-height": 13,
   "날 px 여백": 3,
   "날 transition": 1,
@@ -769,7 +769,7 @@
  "tools/parts/tpl/aside-embed.html": {
   "날 border": 9,
   "날 box-shadow": 1,
-  "날 hex": 35,
+  "날 hex": 33,
   "날 line-height": 13,
   "날 px 여백": 3,
   "날 transition": 1,
@@ -815,7 +815,7 @@
  "tools/parts/tpl/cal-week.html": {
   "날 border": 1,
   "날 hex": 2,
-  "날 line-height": 2,
+  "날 line-height": 1,
   "날 z-index": 3
  },
  "tools/parts/tpl/cal-year.html": {
@@ -861,7 +861,7 @@
   "날 px 여백": 3
  },
  "tools/parts/tpl/feed-view.html": {
-  "날 hex": 3,
+  "날 hex": 2,
   "날 line-height": 10
  },
  "tools/parts/tpl/form-notice.html": {
