@@ -213,7 +213,7 @@
   }
   chWrap(cards, dash, G) {
     G = G || { cols: 3, gap: 16 };
-    cards.forEach((c) => { if (c.chGearOn === undefined) c.chGearOn = true; ['lsOn', 'tbOn', 'moreOn', 'edOn', 'numOn', 'nGear', 'nOpen', 'wkOn', 'fnOn', 'cdOn'].forEach((k) => { if (c[k] === undefined) c[k] = false; }); if (c.numOff === undefined) c.numOff = true; });
+    cards.forEach((c) => { if (c.chGearOn === undefined) c.chGearOn = true; ['bcOpen', 'lsOn', 'tbOn', 'moreOn', 'edOn', 'numOn', 'nGear', 'nOpen', 'wkOn', 'fnOn', 'cdOn'].forEach((k) => { if (c[k] === undefined) c[k] = false; }); if (c.numOff === undefined) c.numOff = true; if (!c.bcMenu) c.bcMenu = []; });
     const o = { chgDr: false, chOn: true, chDash: dash, chCards: cards, chgOn: false, chgL: [], dEdOn: false, dEdOff: false, dAddOn: false };
     o.chOuter = dash ? 'flex:1;min-height:0;overflow:auto;margin-right:-⟦값:간격-칸여백⟧px;display:flex;flex-direction:column;gap:' + G.gap + 'px;padding-top:' + (this.state.dEd ? ⟦값:간격-묶음|글자⟧ : 0) + 'px;padding-bottom:' + (this.state.dNumPop ? 400 : ⟦값:간격-틀|글자⟧) + 'px' : 'flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:⟦값:간격-틀⟧px';
     o.chGrid = dash ? '--dcn:' + G.cols * 3 + ';display:grid;grid-template-columns:repeat(var(--dc),minmax(0,1fr));gap:' + G.gap + 'px;align-items:stretch;flex:none' : 'flex:1;min-height:0;display:flex;flex-direction:column';

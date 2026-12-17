@@ -248,12 +248,13 @@
   dcBlk(E, key, o) {
     const FD = o.fold, FK = key + ':f', FO = !!(this.state.dcFold || {})[FK]; let fn = 0;
     if (FD) { const r2 = E.rows, isF = (x) => FD.vals.indexOf(String(FD.get(x))) >= 0; fn = r2().filter(isF).length; E.rows = () => (FO ? r2() : r2().filter((x) => !isF(x))); }
+    this.bcfgWrap(E, key);
     const NW = !!o.NW, MX = o.MX || 3, ALL = !!(this.state.dcAll || {})[key], n = NW ? E.rows().length : 0, cut = NW && !ALL && n > MX; if (cut) E.max = MX;
     const R0 = Object.assign({ titTOn: true, titD: 'flex', titC: '⟦값:회색-9|글자⟧', titS: '⟦값:글자-14⟧px' }, (this.embedVals1 || this.embedVals).call(this, E, {}), { titBd: NW ? '' : 'border-bottom:⟦값:선-구분⟧;padding-bottom:⟦값:간격-기본⟧px;', dcSide: o.top ? '1' : '0', dcSt: NW ? (o.top ? 'border-top:⟦값:선-구분⟧;padding-top:⟦값:간격-칸여백⟧px;' : '') : o.top ? 'border-left:⟦값:선-구분⟧;padding-left:⟦값:간격-틀⟧px;' : 'padding-right:⟦값:간격-틀⟧px;',
       dcFoldOn: fn > 0, dcFoldT: FO ? '접기' : '▸ ' + (FD ? FD.label : '') + ' ' + fn, dcFold: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ dcFold: Object.assign({}, this.state.dcFold || {}, { [FK]: !FO }) }); },
       ...this.dcCfgVals(key, NW),
       dcMoreOn: NW && n > MX, dcMoreT: o.go ? '모두 보기 ›' : cut ? '모두 보기 ›' : '접기', dcMore: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (o.go) { o.go(e); return; } this.setState({ dcAll: Object.assign({}, this.state.dcAll || {}, { [key]: !ALL }) }); } });
-    if (!NW) { const K = R0.ks || []; R0.titD = 'flex'; R0.kOn = false; R0.dcCks = K.map((k) => ({ label: k.label, on: k.on, pick: (e) => { k.pick(e); this.dcCfgOpen(null); }, bg: k.on === 'true' ? '⟦값:강조-연한바탕⟧' : 'transparent', fw: k.on === 'true' ? 700 : 400, mk: k.on === 'true' ? '✓' : '' })); R0.dcCkNone = K.length < 2; }   /* 단 제목 줄 = 제목 · 숫자 … 설정(모양 단추 묶음은 설정 창 안으로) */
+    if (!NW) { const K = R0.ks || []; R0.titD = 'flex'; R0.kOn = false; R0.dcCks = K.map((k) => ({ label: k.label, on: k.on, pick: (e) => { k.pick(e); this.dcCfgOpen(null); }, bg: k.on === 'true' ? '⟦값:강조-연한바탕⟧' : 'transparent', fw: k.on === 'true' ? 700 : 400, mk: k.on === 'true' ? '✓' : '' })); R0.dcCkNone = K.length < 2; R0.dcMenu = this.bcfgMenu(key, E, R0.dcCks.map((k) => ({ label: k.label, on: k.on, pick: k.pick })), null); }   /* 단 제목 줄 = 제목 · 숫자 … 설정(모양 단추 묶음은 설정 창 안으로) */
     return R0;
   }
   dcCfgVals(key, NW) {   /* 단마다 제목 줄 오른쪽 끝 설정 단추(대표 261217 '단 타이틀 … 설정' + 아래 선): 그 단의 보기 방식(모양 바꾸기 ks)을 창으로 — 단추 묶음 대신 */
@@ -262,6 +263,38 @@
     return { dcCfgOn: true, dcCfgOpen: open, dcCfgTog: tog, dcCfgBg: open ? '⟦값:강조-연한바탕⟧' : 'transparent', dcCfgIc: 'M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4' };
   }
   dcCfgOpen(key) { this.setState({ dcCfg: key }); if (typeof window === 'undefined' || !window.addEventListener) return; if (this._dcAway) { window.removeEventListener('pointerdown', this._dcAway, true); this._dcAway = null; } if (!key) return; this._dcAway = (ev) => { const t = ev && ev.target; if (t && t.closest && t.closest('[data-dccfg]')) return; window.removeEventListener('pointerdown', this._dcAway, true); this._dcAway = null; if (this.state.dcCfg) this.setState({ dcCfg: null }); }; setTimeout(() => window.addEventListener('pointerdown', this._dcAway, true), 0); }
+  /* 단 · 격자 카드마다 설정(대표 261217 '단이나 격자 카드의 설정 단추로 필터 · 정렬 · 숨기기 · 레이아웃' + 카드는 관련 메뉴 링크): 저장 = 보기 설정 vw.dc[열쇠] = { bf:{k, v:[…]} 거르기 · bs:[칸, 'asc'|'desc'] 정렬 · bh:[줄 조각] 숨김 } — 칸 후보는 그 블록 줄에서 읽음(출처마다 칸이 달라서) */
+  bcfgOf(key) { return ((((this.cfgOf() || {}).vw || {}).dc || {})[key]) || {}; }
+  bcfgSet(key, patch) { const F = this.cfgOf(), dc = Object.assign({}, (F.vw || {}).dc || {}), o = Object.assign({}, dc[key] || {}); Object.keys(patch).forEach((k) => { if (patch[k] == null) delete o[k]; else o[k] = patch[k]; }); dc[key] = o; this.setCfg({ vw: Object.assign({}, F.vw, { dc }) }); }
+  bcfgGet(x, k) { if (x == null) return ''; let v = x[k]; if (v == null && x.f) v = x.f[k]; if (v == null && this.attrText) { try { v = this.attrText(x, k); } catch (e) { v = ''; } } return v == null ? '' : v; }
+  bcfgFields(L) { const ks = [], NM = { name: '이름', status: '상태', kind: '종류', date: '날짜' }; (L || []).slice(0, 40).forEach((x) => { Object.keys(x || {}).concat(Object.keys((x && x.f) || {})).forEach((k) => { if (/^_|^(f|id|nid|k0|key|sel|uid)$/.test(k) || ks.indexOf(k) >= 0) return; ks.push(k); }); });
+    return ks.map((k) => { const vals = [...new Set((L || []).map((x) => this.bcfgGet(x, k)).filter((v) => v !== '' && (typeof v === 'string' || typeof v === 'number')).map(String))]; return { k, n: NM[k] || k, vals }; }).filter((o) => o.vals.length >= 2); }
+  bcfgWrap(E, key) {
+    const C = this.bcfgOf(key), r0 = E.rows; E._rows0 = r0;
+    if (C.bf && C.bf.k && (C.bf.v || []).length) { const k = C.bf.k, V = C.bf.v.map(String); E.rows = (...a) => r0(...a).filter((x) => { const f = this.bcfgGet(x, k); return (Array.isArray(f) ? f.map(String) : [String(f)]).some((q) => V.indexOf(q) >= 0); }); }
+    if (C.bs && C.bs[0]) { const r1 = E.rows, k = C.bs[0], m = C.bs[1] === 'desc' ? -1 : 1; E.rows = (...a) => r1(...a).slice().sort((p, q) => m * String(this.bcfgGet(p, k)).localeCompare(String(this.bcfgGet(q, k)), 'ko', { numeric: true })); }
+    if ((C.bh || []).length && E.line) { const l0 = E.line, H = C.bh; E.line = (x) => { const z = Object.assign({}, l0(x)); H.forEach((p) => { z[p] = undefined; if (p === 'b') { z.bBg = undefined; z.bInk = undefined; } if (p === 'st') z.stInk = undefined; }); return z; }; }
+    return E;
+  }
+  bcfgMenu(key, E, ks, link, data) {   /* 설정 창 줄 목록: 머리(hdOn) · 고르는 줄(itOn) — 필터(칸 누르면 값 펼침, 여러 개) · 정렬(누를 때마다 오름 → 내림 → 기본) · 숨기기(줄 조각) · 보기 방식(ks) · 관련 메뉴(link) */
+    const C = this.bcfgOf(key), S = this.state, L = (E._rows0 || E.rows)(data) || [], FL = this.bcfgFields(L), out = [], A = '⟦값:강조-연한바탕⟧';
+    const hd = (t) => out.push({ hdOn: true, itOn: false, hd: t, label: '', mk: '', bg: 'transparent', fw: 400, pl: 0, pick: () => {} });
+    const it = (label, on, mk, pick, pl) => out.push({ hdOn: false, itOn: true, hd: '', label, mk: mk || '', bg: on ? A : 'transparent', fw: on ? 700 : 400, pl: pl || 0, pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); pick(); } });
+    const FC = FL.filter((o) => o.vals.length <= 12).slice(0, 5);
+    if (FC.length) { hd('필터'); const ex = S.bcFx && S.bcFx.key === key ? S.bcFx.k : null;
+      FC.forEach((f) => { const on = C.bf && C.bf.k === f.k && (C.bf.v || []).length; it(f.n + (on ? ' · ' + C.bf.v.join(', ') : ''), !!on, ex === f.k ? '⌄' : '›', () => this.setState({ bcFx: ex === f.k ? null : { key, k: f.k } }));
+        if (ex === f.k) { const cur = C.bf && C.bf.k === f.k ? (C.bf.v || []) : []; it('전체', !cur.length, !cur.length ? '✓' : '', () => this.bcfgSet(key, { bf: null }), 16);
+          f.vals.forEach((v) => { const has = cur.indexOf(v) >= 0; it(v, has, has ? '✓' : '', () => { const nx = has ? cur.filter((q) => q !== v) : cur.concat([v]); this.bcfgSet(key, { bf: nx.length ? { k: f.k, v: nx } : null }); }, 16); }); } }); }
+    if (FL.length) { hd('정렬'); it('기본 순서', !C.bs, !C.bs ? '✓' : '', () => this.bcfgSet(key, { bs: null }));
+      FL.slice(0, 8).forEach((f) => { const on = C.bs && C.bs[0] === f.k, d = on ? C.bs[1] : ''; it(f.n, !!on, d === 'desc' ? '↓' : d ? '↑' : '', () => this.bcfgSet(key, { bs: !on ? [f.k, 'asc'] : d === 'asc' ? [f.k, 'desc'] : null })); }); }
+    if (E.line && L.length) { const PN = [['s', '부제'], ['b', '배지'], ['meta', '정보'], ['at', '시각'], ['who', '담당'], ['st', '상태']], z0 = L.slice(0, 12).map((x) => { try { return E.line(x) || {}; } catch (e) { return {}; } }), H = C.bh || [];
+      const P = PN.filter(([p]) => H.indexOf(p) >= 0 || z0.some((z) => z[p] != null && z[p] !== ''));
+      if (P.length) { hd('숨기기'); P.forEach(([p, n]) => { const hid = H.indexOf(p) >= 0; it(n, false, hid ? '숨김' : '✓', () => this.bcfgSet(key, { bh: hid ? (H.filter((q) => q !== p).length ? H.filter((q) => q !== p) : null) : H.concat([p]) })); }); } }
+    if ((ks || []).length > 1) { hd('보기 방식'); ks.forEach((k) => it(k.label, k.on === 'true', k.on === 'true' ? '✓' : '', () => k.pick({}))); }
+    if (link) { hd('관련 메뉴'); it(link.t + ' ›', false, '', link.go); }
+    if (!out.length) hd('고를 설정이 없습니다');
+    return out;
+  }
   dashNarrow() { try { return !!this.narrow(); } catch (e) { return typeof document !== 'undefined' && document.documentElement.getAttribute('data-narrow') === '1'; } }   /* narrow()가 던져도 대시는 안 깨짐(표지만 읽음) */
   dashNarrowCss() { if (typeof document === 'undefined' || document.getElementById('dash-narrow-css')) return; try { const s = document.createElement('style'); s.id = 'dash-narrow-css'; s.textContent = 'html[data-narrow="1"] .chdg{--dc:4}html[data-narrow="1"] .chdg>[data-k="c"]{grid-column:1/-1 !important}html[data-narrow="1"] .chdg>[data-k="n"]{grid-column:span 2 !important}html[data-narrow="1"] .dcc{grid-template-columns:minmax(0,1fr) !important}html[data-narrow="1"] .dcc>[data-dcc="1"]{border-left:0 !important;padding-left:0 !important}.dcc{container-type:inline-size}@container (max-width:' + (2 * ⟦값:보조창-폭-최소⟧ + ⟦값:간격-틀⟧) + 'px){.dcc>[data-dcc]{grid-column:1/-1 !important}.dcc>[data-dcc="1"]{border-left:0 !important;border-top:⟦값:선-구분⟧;padding-left:0 !important;padding-top:⟦값:간격-칸여백⟧px}.dcc>[data-dcc="0"]{padding-right:0 !important}}'; document.head.appendChild(s); } catch (e) { /* 못 넣으면 폭 기준 규칙만 */ } }
   // 현황 편집(대표 261209): 카드 아무 데나 끌면 놓은 카드 자리로 옮김, 1 · 2 · 3칸, 빼기(빠진 카드는 [+ 카드 추가]에) — 배치 = vw.dl [{id, span}]
@@ -295,11 +328,15 @@
   listCard(data, VW, CD) {
     const cid = CD.id, W = ((VW.dc || {})[cid]) || {}, wk = !!(CD.date && CD.views && CD.views.includes('week')), kind = W.gk === 'table' && CD.cols ? 'table' : (W.gk === 'week' && wk ? 'week' : 'list');
     const setV = (o) => { const F = this.cfgOf(), dc = Object.assign({}, F.vw.dc || {}); dc[cid] = Object.assign({}, dc[cid] || {}, o); this.setCfg({ vw: Object.assign({}, F.vw, { dc }) }); };
+    { const EB = this.bcfgWrap({ rows: CD.rows, line: CD.line }, cid); CD = Object.assign({}, CD, { rows: EB.rows, line: EB.line, _rows0: EB._rows0 }); }   /* 카드마다 필터 · 정렬 · 숨기기(bcfg) */
     const all = CD.rows(data), n = all.length, NWX = this.dashNarrow() ? (((+(/height:(\d+)px/.exec(CD.cs || '') || [0, 300])[1]) <= 220) ? 3 : ((+(/height:(\d+)px/.exec(CD.cs || '') || [0, 300])[1]) <= 300) ? 4 : 6) : 0, R = CD.steps ? all : all.slice(0, NWX || CD.max || 5), stDone = CD.steps ? all.filter((r) => CD.line(r).done).length : 0, stNext = CD.steps ? all.findIndex((r) => !CD.line(r).done) : -1;   /* 단계 목록(체크리스트 카드, 261212): 카드 선언 steps:true — 줄 line(r)에 done:true면 ✓·흐리게, 첫 안 끝난 줄에 '다음' 표시, sub(n, 끝난 수) */
     const open = (r, e) => { if (this.asideBlock()) { this.dashRowInfo(e, r, CD, mi, goW); return; } const D = this.rows(), k = this.sk(r), i = D.findIndex((y) => y === r || (k && this.sk(y) === k)); if (i < 0) return; this.setState({ row: i, none: false, aside: true, dtab: 0, chg: null, chPop: false }); }, goW = CD.go ? this.dashGo(CD) : null;
     const L = this.TL(), mi = CD.more ? L.findIndex((y) => y[0] === CD.more) : -1, KN = { list: '목록', table: '표', week: '일정' }, KS = ['list'].concat(CD.cols ? ['table'] : [], wk ? ['week'] : []);
+    const S0bc = this.state;
     const o = { id: cid, cs: CD.cs, chT: CD.t, chSub: typeof CD.sub === 'function' ? CD.sub(n, stDone) : (CD.sub || ''), chLeg: [], chGearOn: false, chPop: false, chGear: () => {}, chGearBg: '⟦값:회색-1⟧', chNone: !n, chNoneT: this.dataLoading() ? this.slotSay('loading') : CD.none || this.slotSay('noneShort'), chIsCol: false, chIsH: false, chIsP: false,
       chVsOn: KS.length > 1, chVs: KS.length > 1 ? KS.map((k) => ({ label: KN[k], on: k === kind ? 'true' : 'false', bg: k === kind ? '⟦값:회색-2⟧' : '⟦값:회색-1⟧', ink: k === kind ? '⟦값:회색-9⟧' : '⟦값:회색-8⟧', pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); setV({ gk: k }); } })) : [],
+      ...(() => { const op = S0bc.dcCfg === cid, ks = KS.length > 1 ? KS.map((k) => ({ label: KN[k], on: k === kind ? 'true' : 'false', pick: () => setV({ gk: k }) })) : [], LM = mi >= 0 ? { t: CD.more + ' 열기', go: () => this.tabGo(mi) } : goW ? { t: '관련 메뉴 열기', go: () => goW({}) } : null;
+        return { chGearOn: !this.dashNarrow(), chGear: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.dcCfgOpen(op ? null : cid); }, chGearBg: op ? '⟦값:강조-연한바탕⟧' : '⟦값:회색-1⟧', chVsOn: false, bcOpen: op, bcMenu: op ? this.bcfgMenu(cid, { rows: CD._rows0 || CD.rows, line: CD.line }, ks, LM, data) : [] }; })(),
       lsOn: !!n && kind === 'list', tbOn: !!n && kind === 'table', wkOn: kind === 'week', moreOn: (mi >= 0 || !!CD.go) && n > 0 && kind !== 'week', moreT: '모두 보기 ›', more: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (mi >= 0) this.tabGo(mi); else if (goW) goW(e); } };
     if (kind === 'week') { const T = this.today(), p2 = (x) => String(x).padStart(2, '0'), WD = ['일', '월', '화', '수', '목', '금', '토'], t0 = new Date(T + 'T00:00:00'), iso = (d) => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
       const days = [0, 1, 2, 3, 4, 5, 6].map((k) => { const d = new Date(t0.getTime() + k * 864e5); return { iso: iso(d), w: WD[d.getDay()], n: d.getDate(), wd: d.getDay() }; }), hs = Math.min(6, Math.max(0, ((this.state.wkD || {})[cid]) || 0));
