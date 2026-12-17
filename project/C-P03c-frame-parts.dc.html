@@ -69,6 +69,7 @@ html[data-emb] [data-part="머리 접기"],[data-root][data-nar="1"] [data-part=
 html[data-emb] [data-part="접힌 제목"]{display:none!important}
 [data-pghead]>div:first-child{max-height:40px}
 [data-root][data-hfold="1"] [data-pghead]{padding-top:8px!important}[data-root][data-hfold="1"] [data-part="머리 접기"]{bottom:4px}
+[data-pghead]:has(>[data-sbrow]) [data-part="머리 접기"]{bottom:51px}[data-root][data-hfold="1"] [data-pghead]:has(>[data-sbrow]) [data-part="머리 접기"]{bottom:49px}   /* 보기 설정 줄이 머리 안 맨 아래로 들어와도 접기 단추는 탭 줄(＋ 추가 옆)에 그대로(대표 261217) */
 [data-root][data-hfold="1"] [data-pghead]>div:first-child{max-height:0;margin-bottom:-24px;overflow:hidden;visibility:hidden}
 [data-root][data-hfold="1"] [data-pghead]>[data-step]{display:none!important}
 [data-root][data-nar="1"] [data-pghead]{transition:padding-top var(--hdur,180ms) ease}

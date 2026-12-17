@@ -70,6 +70,7 @@ html[data-emb] [data-part="머리 접기"],[data-root][data-nar="1"] [data-part=
 html[data-emb] [data-part="접힌 제목"]{display:none!important}
 [data-pghead]>div:first-child{max-height:40px}
 [data-root][data-hfold="1"] [data-pghead]{padding-top:8px!important}[data-root][data-hfold="1"] [data-part="머리 접기"]{bottom:4px}
+[data-pghead]:has(>[data-sbrow]) [data-part="머리 접기"]{bottom:51px}[data-root][data-hfold="1"] [data-pghead]:has(>[data-sbrow]) [data-part="머리 접기"]{bottom:49px}   /* 보기 설정 줄이 머리 안 맨 아래로 들어와도 접기 단추는 탭 줄(＋ 추가 옆)에 그대로(대표 261217) */
 [data-root][data-hfold="1"] [data-pghead]>div:first-child{max-height:0;margin-bottom:-24px;overflow:hidden;visibility:hidden}
 [data-root][data-hfold="1"] [data-pghead]>[data-step]{display:none!important}
 [data-root][data-nar="1"] [data-pghead]{transition:padding-top var(--hdur,180ms) ease}
@@ -100,7 +101,7 @@ html:not([data-bbk="t"]) [data-bbs="t"]{display:none!important}html:not([data-bb
 </style>
 </helmet>
 <!-- ▼틀:위 원본 Full.dc.html · tools/frame-sync.cjs가 복사 — 여기서 고치지 말 것 -->
-<div data-root="1" data-hfold="{{hfOn}}" data-nar="{{narOn}}" data-drawer="{{drawerOn}}" style="width:100%;max-width:1920px;height:1080px;box-sizing:border-box;display:grid;grid-template-columns:{{sideW}}px 1fr {{chatW}}px;grid-template-rows:{{hfTop}}px minmax(var(--hm,134px),auto) minmax(0,1fr);--hm:{{hfMin}}px;--hdur:{{hfDur}}ms;position:relative;position:relative;background:#FFFFFF;color:#1F1E1B;font-family:Noto Sans KR,system-ui,sans-serif;overflow:hidden">
+<div data-root="1" data-hfold="{{hfOn}}" data-nar="{{narOn}}" data-drawer="{{drawerOn}}" style="width:100%;max-width:1920px;height:1080px;box-sizing:border-box;display:grid;grid-template-columns:{{sideW}}px minmax(0,1fr) {{chatW}}px;grid-template-rows:{{hfTop}}px minmax(var(--hm,134px),auto) minmax(0,1fr);--hm:{{hfMin}}px;--hdur:{{hfDur}}ms;position:relative;position:relative;background:#FFFFFF;color:#1F1E1B;font-family:Noto Sans KR,system-ui,sans-serif;overflow:hidden">
 
 <!-- 1) 왼쪽 위 칸: 학원 칸 (메인 메뉴 칸 + 서브 메뉴 칸 위를 덮음) -->
 <button type="button" data-part="학원 칸" onClick="{{toggleOpen}}" aria-haspopup="menu" aria-expanded="{{open}}" aria-label="학원·관 전환" style="border:0;font-family:inherit;text-align:left;cursor:pointer;background:{{switcherBg}};grid-column:1;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 {{headPad}}px;background:#FFFFFF;border-right:1px solid #EFEEEB;border-bottom:1px solid #EFEEEB;justify-content:{{headJustify}}">
