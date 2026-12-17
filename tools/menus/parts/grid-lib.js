@@ -569,7 +569,7 @@
   }
   // ⋯ 메뉴 · 끌어서 순서 · 알림(되돌리기) · 동작(예시: 로컬 상태만, 실제 삭제·발송 없음)
   rowExtra(r) { const S = this.state, on = S.mm === this.sk(r), o = S.dgO === r.name;
-    return { rsk: this.sk(r), mShow: !this.SPEC().noMenu && this.menuItems(r).length > 1,   /* 열기 하나뿐이면 ⋯ 숨김 — 눌러도 할 일 없는 단추 없음(대표 261210) */   /* 명세 noMenu = ⋯ 줄 메뉴 없음(할 일이 칸 · 창에 다 있을 때, 대표 261210) */ mOn: on, mOnS: on ? '1' : '0', mTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.openMenu(on ? null : this.sk(r)); }, mItems: on ? this.menuItems(r) : [], dn: this.rowDrag(r.name), dg: S.dg === r.name ? '1' : '', dposT: o ? (S.dgA ? 'b' : 't') : '', dposC: o ? (S.dgA ? 'r' : 'l') : '' }; }
+    return { rsk: this.sk(r), mShow: false,   /* 줄 ⋯ 없음 — 줄 메뉴는 우클릭 · 길게 누르기 · Shift+F10(대표 261217 "우클릭으로 가자 — ⋯이 정보 가리지 않게"). 옛 조건: !noMenu && menuItems(r).length > 1 */   /* 열기 하나뿐이면 ⋯ 숨김 — 눌러도 할 일 없는 단추 없음(대표 261210) */   /* 명세 noMenu = ⋯ 줄 메뉴 없음(할 일이 칸 · 창에 다 있을 때, 대표 261210) */ mOn: on, mOnS: on ? '1' : '0', mTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.openMenu(on ? null : this.sk(r)); }, mItems: on ? this.menuItems(r) : [], dn: this.rowDrag(r.name), dg: S.dg === r.name ? '1' : '', dposT: o ? (S.dgA ? 'b' : 't') : '', dposC: o ? (S.dgA ? 'r' : 'l') : '' }; }
   rowDrag(name) { return (e) => {
     if (typeof window === 'undefined' || !window.addEventListener || !e || (e.button != null && e.button > 0)) return;
     const t0 = e.target; if (t0 && t0.closest && t0.closest('input,button,[data-mm]')) return;
