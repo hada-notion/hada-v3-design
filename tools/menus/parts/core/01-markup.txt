@@ -76,7 +76,7 @@ html[data-narrow] [data-cgrid] .lbc-cv{height:96px!important;aspect-ratio:auto!i
 [data-lst="1"] .lbc[data-dpos="r"]::before{bottom:-1px;top:auto}
 [data-cgrid]:not([data-lst="1"]) .lbadd{align-self:stretch;flex-direction:row !important;justify-content:center;align-items:center;gap:⟦값:간격-기본⟧px !important;min-height:0;box-sizing:border-box;border:⟦값:간격-1⟧px dashed ⟦값:회색-3⟧;border-radius:⟦값:모서리-큰⟧px}[data-cgrid]:not([data-lst="1"]) .lbadd>div{border:0 !important;height:auto !important;flex:none}   /* 새 카드 '＋' 칸 = 이웃 카드와 같은 격자 칸 크기 점선 카드 */
 [data-lst="1"] .lbadd{flex-direction:row !important;align-items:center;height:64px;box-sizing:border-box;padding:0 ⟦값:간격-기본⟧px !important;gap:⟦값:간격-칸여백⟧px !important;border-radius:0 !important}[data-lst="1"] .lbadd>div{aspect-ratio:auto !important;flex:none}
-[data-lst="1"] .lbadd>div{width:36px;height:36px !important;border-radius:⟦값:모서리-큰⟧px !important}
+[data-lst="1"] .lbadd>div{width:36px;height:36px !important;border:0 !important;background:transparent !important}   /* 목록 새 줄 = 그냥 ＋ 새 학생(점선 상자 없음, 대표 261217) */
 [data-lst="1"] .lbadd>div svg{width:16px;height:16px}
 [data-lst="1"] .lbc-ic{min-height:64px;box-sizing:border-box;padding:⟦값:간격-칸여백⟧px 40px ⟦값:간격-칸여백⟧px ⟦값:간격-기본⟧px !important;border:0 !important;border-bottom:⟦값:선-구분⟧ !important;border-radius:0 !important;background:transparent !important}   /* 목록 = 같은 정보 카드를 줄로: 상자 없이 줄 사이 구분선(대표 261217 '카드는 상자 · 리스트는 구분선') · 오른쪽 40 = ⋯ 자리 */
 [data-lst="1"] .lbc-ic[data-chk="0"]:hover{background:⟦값:회색-1.5⟧ !important}[data-lst="1"] .lbc-ic[data-chk="1"]{background:⟦값:강조-연한바탕⟧ !important}

@@ -646,13 +646,18 @@
     const w = this._vw, b = document.querySelector('[data-tbxbox]'), i = (this._flat || []).findIndex(find); if (!w || !b || i < 0) return;
     const y = w.hh + i * w.rowH; if (y < b.scrollTop + w.hh) b.scrollTop = y - w.hh; else if (y + w.rowH > b.scrollTop + b.clientHeight) b.scrollTop = y + w.rowH - b.clientHeight;
   }
+  domFitW(id) {   /* 화면에 그려진 그 열 칸들을 잘림 없이 늘어놓았을 때의 폭(가장 긴 것) — 줄 목록을 못 읽는 화면도 같은 길(대표 261217) */
+    if (typeof document === 'undefined') return 0; let m = 0;
+    if (!document.getElementById('fitm-css')) { const st = document.createElement('style'); st.id = 'fitm-css'; st.textContent = '.fitm,.fitm *{max-width:none!important;flex-shrink:0!important;overflow:visible!important;text-overflow:clip!important}'; document.head.appendChild(st); }
+    document.querySelectorAll('.tbx-row [data-colid="' + id + '"]').forEach((c) => { const k = c.cloneNode(true); k.classList.add('fitm'); k.style.cssText += ';position:absolute;left:-99999px;top:0;width:max-content!important;min-width:0!important;visibility:hidden'; c.parentElement.appendChild(k); const w = k.getBoundingClientRect().width; k.remove(); if (w > m) m = w; });
+    return Math.ceil(m) + 2; }
   colResize(id) {
     return (e) => {
       if (typeof window === 'undefined' || typeof document === 'undefined') return;
       if (e && e.stopPropagation) e.stopPropagation(); if (e && e.preventDefault) e.preventDefault();
       const nowT = Date.now(), last = this._lastRs;
       this._lastRs = { id, t: nowT };
-      if (last && last.id === id && nowT - last.t < 450) { this._lastRs = null; this.setCfg({ colW: Object.assign({}, this.cfgOf().colW || {}, { [id]: this.fitW(id) }) }); return; }
+      if (last && last.id === id && nowT - last.t < 450) { this._lastRs = null; const fw = Math.min(this.colMaxW(), Math.max(this.colMinW(id), this.fitW(id), this.domFitW(id))); this.setCfg({ colW: Object.assign({}, this.cfgOf().colW || {}, { [id]: fw }) }); return; }   /* 두 번 누르기 = 칸에서 가장 긴 글에 맞춤 · 열 이름보다 좁지 않게 · 약 30자(colMaxW)에서 끊고 …(대표 261217) */
       const th = e && e.currentTarget && e.currentTarget.parentElement; const x0 = e ? e.clientX : 0;
       const w0 = (this.cfgOf().colW || {})[id] || (id === -1 ? 180 : 0) || (th && th.getBoundingClientRect ? Math.round(th.getBoundingClientRect().width) : 160);
       this.setState({ colRs: id });
