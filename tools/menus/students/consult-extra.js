@@ -9,7 +9,7 @@
       head: (r) => ({ info: [r.kd, this.recFmt(r.at)] }), blocks: (r, c, tab) => (tab === '기록' ? this.cnDocBlock(r) : this.cnBlocks(r, c)) },
     view: 0, chartTab: '상담현황', chartNote: '상담현황', dash: this.cnDash(),   /* 상담현황(대표 261211): 이번 주 상담 · 기록 필요 · 이번 달 완료 · 구분별 · 상담자별 — 공용 대시보드 틀(dash) */
     feed: { by: '담당자', at: '일시', body: '본문', open: 'both' },   /* 피드 보기(대표 261211 "상담 표에 피드 보기"): 쓴 사람 = 담당자 · 날짜 = 일시 · 본문 = 상담 내용 전체(표 '내용' 칸은 첫 줄 요약이라 따로 xcols '본문') */
-    cal: { '날짜': '날짜', '시작': '시작', '일시': '일시', '종류': '구분', '색': '구분', view: 2, views: ['월간', '주간'], ov: { who: '담당자' } },   /* ov = 연한 겹침 보기(공용): 사람 칸 = 작성자(서버 = 쓴 사람이 담당 강사) */   /* 캘린더 보기(규칙 R9, 대표 261211 상담이 모범): 날짜 · 시각(xcols, 일시에서 나눔) · 종류(범례) = 구분 · 색 = 구분 칩 · 처음 모양 = 월간. 끝 시각이 없어 한 시간 칸 */
+    cal: { '날짜': '날짜', '시작': '시작', '일시': '일시', '종류': '세부', '색': '세부', view: 2, views: ['월간', '주간'], ov: { who: '담당자' } },   /* ov = 연한 겹침 보기(공용): 사람 칸 = 작성자(서버 = 쓴 사람이 담당 강사) */   /* 캘린더 보기(규칙 R9, 대표 261211 상담이 모범): 날짜 · 시각(xcols, 일시에서 나눔) · 종류(범례) = 구분 · 색 = 구분 칩 · 처음 모양 = 월간. 끝 시각이 없어 한 시간 칸 */
     tabs: [   /* 탭 4개(대표 261211 "이번주 · 캘린더 · 피드 · 현황") — 저장해도 탭은 옮기지 않음. 줄 목록은 탭마다 rows */
       { label: '이번주', view: 2, color: '⟦값:파랑-7|글자⟧', rows: () => this.cnRows().filter((r) => r.ph !== 'cx' && r.per === '이번 주'), empty: { add: true } },
       { label: '캘린더', view: 3, color: '⟦값:파랑-7|글자⟧', rows: () => this.cnRows().filter((r) => r.ph !== 'cx'), empty: { add: true } },   /* 전체 상담(취소 제외)을 달력으로 — 일정 확인 + 강사 빈 시간 보고 잡기(대표 261211) */
@@ -29,7 +29,7 @@
       amBkKd: () => false, nwVals: () => ({})
     },
     print: { sens: /$^/, warn: '', sub: (d) => [d.kd, this.recFmt(d.at)], boxes: [['info', '기본 정보'], ['md', '상담 내용']],
-      detail: (d, on) => [].concat(on.info ? [{ title: '기본 정보', rows: [['학생', d.stuT ? d.stuT + (this.stuMeta && this.stuMeta(d.stuT) ? '  ·  ' + this.stuMeta(d.stuT) : '') : ''], ['일시', this.recFmt(d.at)], ['구분', d.sub], ['방식', d.how], ['담당자', d.by], ['상태', d.status]].map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [])
+      detail: (d, on) => [].concat(on.info ? [{ title: '기본 정보', rows: [['학생', d.stuT ? d.stuT + (this.stuMeta && this.stuMeta(d.stuT) ? '  ·  ' + this.stuMeta(d.stuT) : '') : ''], ['일시', this.recFmt(d.at)], ['구분', d.gu], ['세부', this.cnKdNm(d.kd)], ['방식', d.how], ['담당자', d.by], ['상태', d.status]].map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [])
         .concat(on.md ? [{ title: '상담 내용', rows: [{ k: '내용', v: this.recPlain(d.md) || '-' }] }] : []) },
     rowMenu: () => [], rowAct: () => {},
     cols: this.cnCols(),   /* 칸 선언은 공용 부품 consult-lib.js cnCols(판2 — 학생 보조창 하위 페이지도 같은 칸을 씀) */
@@ -39,7 +39,7 @@
       { name: '완료', type: 'sel', get: (r) => (r.ph === 'done' ? '완료' : '') }],
     list: { pre: '', badge: (r) => (r.ph === 'todo' ? ['기록 필요', (this.optClr('빨강') || ['⟦값:빨강-2|글자⟧'])[0]] : null) }
   }); }
-  optGroup(a, x) { if (a !== '구분') return ''; return ['전화', '방문', '오리엔테이션'].includes(x) ? '신규' : '일반'; }   /* 구분 고르기 목록의 묶음 머리: 신규(문의 단계) / 일반(대상) — 같은 묶음이 이어진 순서(261211 대표) */
+  optGroup(a, x) { if (a !== '세부') return ''; return this.cnStepL().includes(x) ? '등록상담' : '정규상담'; }   /* 구분 고르기 목록의 묶음 머리: 신규(문의 단계) / 일반(대상) — 같은 묶음이 이어진 순서(261211 대표) */
   // 상담 순서 = 옵션 › 상담 단계의 순서(사용 중인 값만, 서버 option_items consult_step · ord) — 등록일정 묶음 · 상담 잡기 '다음 단계' · 신규문의 현황 · 보조창 상담 탭이 이 함수만 봄(대표 261214). 옵션을 못 읽으면 기본 3개
   stuStepOrder() { const L = this.optNames('상담 단계'); return L.length ? L : ['전화', '방문', '오리엔테이션']; }
   recUndoIn() { const L = this.undoTake('__rec'); if (L) this.recSave(L); }   // 공용 undoTake(코어 06-js)
