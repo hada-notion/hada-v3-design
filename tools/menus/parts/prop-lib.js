@@ -89,7 +89,12 @@
     if (k === '관' && c && !c.chip && !c.btn && !c.badge) { const t = this.attrText(r, a); if (!t) return null; return { isP: true, pp: [{ t, rd: '⟦값:모서리-작은⟧px', ini: t.slice(0, 1), bgi: 'none', bg: '⟦값:강조-연한바탕⟧', ink: '⟦값:강조⟧', sz: 20, fs: 11, cur: 'inherit', tip: '', go: () => {} }] }; }   /* 관 = 머리글자 배지(모서리-작은) + 이름 — 아바타 조각에 모서리만 바꿔 씀(대표 261214 ⑤) */
     if (k !== '날짜' && k !== '학교') return null; const L = this.propLinkText(c, this.attrText(r, a), r); return L ? { isX: true, text: L.name, meta: L.tail } : null; }
   /* 이름 칸 꼬리(표 isN · 대표 261214 ②): 이름 칸이 학생이면 학교 · 학년, 학교면 초 · 중 · 고. 이름 칸 종류 = 명세 tnLink('학생' 등) → 없으면 이름 칸 이름(SPEC().tn)으로 */
-  propNameTail(r) { const P = this.SPEC(), k = P.tnLink || this.propLinkKind({ name: P.tn || '' }); if (!r || !r.name || (k !== '학생' && k !== '학교')) return {}; const L = this.propLink(k, r.name, r); return L && L.tail ? { nMetaOn: true, nMeta: L.tail, nName: L.name } : {}; }
+  ttlOf(r) {   /* 줄 제목 = 큰 글씨 무엇 + 작은 글씨 누구 · 언제(대표 261217 '진행시켜' — 서버 제목 틀의 두 부분): 명세 ttl { t: [칸 이름 | '@'(줄 이름)], tSuf?, strip?(앞에서 뺄 칸), tDef?, s: [칸 이름 | '@'] } — 화면 표시만, 줄 이름(저장 열쇠)은 그대로 */
+    const D = this.SPEC().ttl; if (!D || !r || !r.name) return null;
+    const val = (k) => (k === '@' ? String(r.name) : String(this.attrShow(r, k) || '').trim()), J = (L) => (L || []).map(val).filter(Boolean);
+    let t = J(D.t).join(' '); if (D.strip) { const x = val(D.strip); if (x && t.indexOf(x) === 0) t = t.slice(x.length).trim(); } if (t && D.tSuf) t += D.tSuf; if (!t) t = D.tDef || String(r.name);
+    const s = J(D.s).filter((x) => x !== t && t.indexOf(x) < 0).join(' · '); return { t, s }; }
+  propNameTail(r) { { const T = this.ttlOf(r); if (T) return { nName: T.t, nMetaOn: !!T.s, nMeta: T.s }; } const P = this.SPEC(), k = P.tnLink || this.propLinkKind({ name: P.tn || '' }); if (!r || !r.name || (k !== '학생' && k !== '학교')) return {}; const L = this.propLink(k, r.name, r); return L && L.tail ? { nMetaOn: true, nMeta: L.tail, nName: L.name } : {}; }
   /* 확인창 대상 이름(대표 261214 ④): 대상 종류(whoK, 없으면 whoT 낱말)가 학생 · 학교 · 학부모면 이름 뒤 꼬리까지 글로(확인창은 글 한 줄) — 표 · 보조창과 같은 propLink */
   propWhoList(k, L) { const K = String(k || ''); if (!['학생', '학교', '학부모'].includes(K)) return L; return L.map((n) => { const x = this.propLink(K, n); return x ? x.name + (x.tail ? ' ' + x.tail : '') : n; }); }
   // ── ○새 종류: 사람 (기획 1-11) — 화면 없이 도는 값 · 모양 규칙. 서버 값 꼴은 그대로(이름 글 또는 쉼표로 이은 이름들, 열쇠 저장은 서버가 열쇠를 줄 때 부르는 쪽 몫) ──

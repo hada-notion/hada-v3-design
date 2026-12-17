@@ -10,11 +10,11 @@ module.exports = {
     { id: "finschedstd", file: "FinSchedStd.dc.html", menus: [[9,5]], after: "billstd" },   // 재무 › 재무일정 = 보기 전용 캘린더(청구서 결제일 · 결제 수입 · 비용 지출을 합치기로 겹쳐 봄, tools/menus/finance/finsched-extra.js · 대표 261213)
   ],
   specs: [
-  { id: "fee", noScreen: true, after: "task", help: { '금액': '클래스 > 수강학생에서 이 학생만 수강료를 적었으면 그 값을 먼저 씁니다(청구 전·미납 줄). 비어 있으면 클래스 수강료입니다.', '청구액': '금액에서 할인을 뺀 값입니다.', '달': '어느 달 수강료인지 적습니다. 예: 2026-12' }, file: "Tuition.dc.html", m: [9, 0], nav: { tab: ['확정 전', '청구 전'] }, title: "수강료", period: { col: "달", fmt: "dash", label: "수강료 달" }, tn: "수강료", noun: "수강료", unit: "건",
+  { id: "fee", noScreen: true, after: "task", help: { '금액': '클래스 > 수강학생에서 이 학생만 수강료를 적었으면 그 값을 먼저 씁니다(청구 전·미납 줄). 비어 있으면 클래스 수강료입니다.', '청구액': '금액에서 할인을 뺀 값입니다.', '달': '어느 달 수강료인지 적습니다. 예: 2026-12' }, file: "Tuition.dc.html", m: [9, 0], nav: { tab: ['확정 전', '청구 전'] }, title: "수강료", period: { col: "달", fmt: "dash", label: "수강료 달" }, tn: "수강료", ttl: { t: ['달'], tSuf: ' 수강료', tDef: '수강료', s: ['학생', '클래스'] }, noun: "수강료", unit: "건",
     tabs: ["청구 전", "미납", "완납"], cols: ["학생", "클래스", "달", "청구액", "납부일", "금액", "할인"], num: ["금액", "할인", "청구액"], numUnit: { "금액": "원", "할인": "원", "청구액": "원" }, date: ["납부일"], sel: ["학생", "클래스", "달"],
     rows: [] },
   // 재무 › 수강료(feestd) — 옛 손글 블록 fee-block.js를 명세로 옮김(261213): 일반 기간 표 + 상태 칩 + 달 머리. 줄 계산 · 보조창 · 확정 · 정정 · 숫자 줄 = 덧붙임 tools/menus/finance/fee-extra.js (위 fee = 옛 DB 이름 · 배지 nav만 남김)
-  { id: "feerec", noScreen: true, after: "fee", file: "FeeStd.dc.html", m: [9, 0], title: "수강료", tn: "학생", noun: "수강료", unit: "건",
+  { id: "feerec", noScreen: true, after: "fee", file: "FeeStd.dc.html", m: [9, 0], title: "수강료", tn: "학생", ttl: { t: ['달'], tSuf: ' 수강료', tDef: '수강료', s: ['@', '클래스'] }, tnShow: '수강료', noun: "수강료", unit: "건",
     tabs: ["청구 전", "미납", "완납"], tabColor: { "청구 전": "⟦값:회색-6⟧", "미납": "⟦값:파랑-7⟧", "완납": "⟦값:초록-6⟧" }, cols: ["클래스", "달", "청구액", "상태", "확인", "납부일", "수강료", "할인"], colX: { "클래스": { prop: "연결" }, "달": { prop: "연결" }, "청구액": { prop: "숫자" }, "상태": { prop: "선택" }, "확인": { prop: "선택" }, "납부일": { prop: "날짜" }, "수강료": { prop: "숫자" }, "할인": { prop: "숫자" } },
     view: 0, noAll: true, stChips: { vals: ["청구 전", "미납", "부분 납부", "완납", "과오납", "취소"], now: ["청구 전", "미납"], view: "수강료", label: "상태" },   // 상태는 탭이 아니라 칩(대표 261211 R1) — 처음에는 지금 할 것(확정 전 · 결제 대기)만 켬
     rows: [] },
@@ -27,7 +27,7 @@ module.exports = {
     rows: [] },
   // 재무 › 결제(대표 261211 메뉴 구조): 한 줄 = 청구서 하나에 대한 결제 한 번(청구서 화면에서 결제하면 한 줄이 생김) · 고정 기록 · 기간 머리 = 결제한 달 · 탭 = 결제 완료 · 환불 · 취소
   //   결제 때 남기는 메모(payments.memo)가 메모 칸 · 금액은 청구서 금액과 같고 청구서와 이어 보는 칸 = 청구서(청구일 글)
-  { id: "pay", after: "cert", std: true, file: "PayStd.dc.html", m: [9, 2], menuLinks: [{ label: "영수증 원부", menu: [2, 5], tab: "영수증 원부" }], title: "결제", tn: "학생", noun: "결제", unit: "건", icon: { "성격": "고정", "모양": "calc" }, period: { col: "달", unit: "month", label: "결제 달" },
+  { id: "pay", after: "cert", std: true, file: "PayStd.dc.html", m: [9, 2], menuLinks: [{ label: "영수증 원부", menu: [2, 5], tab: "영수증 원부" }], title: "결제", tn: "학생", ttl: { t: ['달', '종류'], tDef: '결제', s: ['@', '결제일'] }, tnShow: '결제', noun: "결제", unit: "건", icon: { "성격": "고정", "모양": "calc" }, period: { col: "달", unit: "month", label: "결제 달" },
     tabs: ["결제"], cols: ["달", "종류", "청구서", "금액", "결제 방법", "결제일", "처리자", "메모"], colX: { "달": { prop: "글" }, "종류": { prop: "선택" }, "청구서": { prop: "글" }, "금액": { prop: "금액" }, "결제 방법": { prop: "선택" }, "결제일": { prop: "날짜" }, "처리자": { prop: "선택" }, "메모": { prop: "글" } }, num: ["금액"], numUnit: { "금액": "원" }, date: ["결제일"], dateDecl: { "달": { kind: "month", pair: "single", src: "fixed", note: "기간 머리 = 결제한 달(hada-month) · 초안 번호 없음(payments.paid_on의 달)" }, "결제일": { kind: "date", pair: "single", src: "input", note: "30 payments.paid_on(결정8: 날짜만) · 결제 받기 창에서 입력, 이 표(고정 기록)에서는 읽기" } }, sel: ["종류", "결제 방법", "처리자"],
     rows: [] },   // 예시 줄은 tools/menus/finance/seed.js(체험 데이터)로 옮김
   // 재무 › 비용(대표 261211 "비용 = 학원이 쓴 비용"): 한 줄 = 지출 한 건 · 기간 머리 = 지출한 달 · 탭 = 지출 · 정기 비용(매달 나가는 고정비) · 구분은 기타경비 옵션과 따로 이 표의 칩 · 손익 화면이 이 줄의 금액을 달 단위로 더함

@@ -133,6 +133,7 @@
     const o = { iOn: !noI, iBg: IO.bg || gc[0], iInk: IO.ink || gc[1], iImgOn: !!im, iImg: im, iDOn: !im && !!IO.d, iD: IO.d || '', iTOn: !im && !IO.d,
       icStOn: !!r.status && !(() => { const P = this.SPEC(), t = this.tabOf(this.state.stab || 0); return [typeof t === 'string' ? t : t && t.label, P.noun, P.title, P.tn].includes(r.status); })(),   /* 상태 글이 탭 · 메뉴 이름과 같으면(출결 '출결' · 할 일 '할 일') 군더더기 — 뺌(대표 261217 1단 완성) */ icSt: VW.mode === 1 && VW.cs === 0 ? '' : (r.status || ''), icStC: sv ? sv.cdot : (stC[r.status] || '⟦값:회색-4⟧'), icStInk: sv ? sv.cink : (stC[r.status] || '⟦값:회색-8⟧'),
       l2On: l2.length > 0, l2T: l2.join(' · '), nbRows: L.filter((l) => l.num), rtOn: !!rt, rtT: rt ? rt.t : '', rtInk: rt ? rt.ink : '', rtSubOn: !!(rt && rt.sub), rtSub: rt ? rt.sub : '' };
+    { const T = typeof this.ttlOf === 'function' ? this.ttlOf(r) : null; o.nsOn = !!(T && T.s); o.nsT = T ? T.s : ''; if (T) o.nmT = T.t; }   /* 제목 = 큰 글씨 무엇 + 작은 글씨 누구 · 언제(명세 ttl, 대표 261217) */
     if (VW.mode === 1 && VW.cs !== 0) {   /* 카드 = 자리 3칸까지(대표 261217): 자리 1 오른쪽 위(날짜) · 2 상태 · 3 속성. 켠 속성이 2개 이하면 A(아이콘 36 왼쪽), 3개면 C(아이콘 20 제목 옆 · 이름표 붙인 줄) — 보기마다 같은 꼴 */
       const stSh = o.icStOn && !!o.icSt, items = (pre ? [{ lab: (LC && LC.pre) || '', t: pre }] : []).concat(L.map((l) => ({ lab: l.a, t: l.t }))).filter((x) => x.t), room = Math.max(0, 3 - (rt ? 1 : 0) - (stSh ? 1 : 0)), O = items.slice(0, room), tot = (rt ? 1 : 0) + (stSh ? 1 : 0) + O.length;
       o.nbRows = [];
