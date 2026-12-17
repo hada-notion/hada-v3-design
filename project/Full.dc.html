@@ -53,10 +53,7 @@ html aside[data-aside][data-pg="1"]:not([data-pgdr="1"]):has(iframe[data-pgown]:
 @keyframes chshow{0%,82%{opacity:0}100%{opacity:1}}
 [data-chrot] button[aria-label="채팅 접기"] svg,[data-chrot] button[aria-label="채팅 펴기"] svg{animation:chshow .3s ease-out}
 @media (prefers-reduced-motion:reduce){[data-chrot] button[aria-label="채팅 접기"] svg,[data-chrot] button[aria-label="채팅 펴기"] svg{animation:none!important}}
-/* 채팅 접기 · 펴기 단추(« »): 평소엔 숨기고 채팅 칸에 마우스를 올릴 때만 보임(대표 261212) — 키보드로 닿으면(focus) · 터치 화면(hover 없음)은 항상 보임 */
-aside[aria-label^="채팅 ·"] button[aria-label="채팅 접기"],aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]{opacity:0;transition:opacity ⟦값:시간-빠름⟧}
-aside[aria-label^="채팅 ·"]:hover button[aria-label="채팅 접기"],aside[aria-label^="채팅 스레드 목록"]:hover button[aria-label="채팅 펴기"],aside[aria-label^="채팅 ·"] button[aria-label="채팅 접기"]:focus-visible,aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]:focus-visible{opacity:1}
-@media (hover:none){aside[aria-label^="채팅 ·"] button[aria-label="채팅 접기"],aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]{opacity:1}}
+/* 채팅 접기 · 펴기 단추(« »): 늘 보임(대표 261217 — Alt+] 눌림 효과가 보이게, 261212 마우스 올림 때만 보이던 것 바꿈) */
 @media (prefers-reduced-motion:reduce){aside[aria-label^="채팅 ·"] button[aria-label="채팅 접기"],aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]{transition:none}}
 /* 접힘 띠의 「채팅 펴기」는 늘 보임(펴는 입구 — 아이콘이 안 보이면 못 찾음, 대표 261214). 숨김은 펼친 칸의 « 접기만 */
 aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]{opacity:1!important}
