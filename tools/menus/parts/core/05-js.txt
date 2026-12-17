@@ -297,7 +297,7 @@
       .map((b) => { const i = b.i, cnt = i === 1 ? CF.fl.rules.length : (i === 2 ? CF.so.length : (i === 6 ? CF.gr.length : 0)), open = st.pop === 't' + i, dty = !!D['t' + i];
         return Object.assign({}, b, { k: 't' + i, on: open ? 'true' : 'false', dty: dty ? '1' : '0', bg: dty ? '#FDEBD9' : (open ? '⟦값:강조-연한바탕⟧' : 'transparent'), ink: dty ? '#8A4A0B' : (open || cnt > 0 ? accent : '#2E2D29'), cOn: cnt > 0, cnt: String(cnt), tip: '', pick: (e) => this.popFrom(e, 't' + i) }); }); return this.lyTools(accent).concat(L0, this.sbEdTool(accent)); }
   /* 설정 줄 첫 묶음 = 1단 · 2단 · 격자(대표 261217 '설정 단추를 누르면 가장 먼저'): 지금 탭의 그릇 — 2단 = 명세 dash.cols, 격자 = 카드 대시 탭, 그 밖 1단. 그릇은 탭 명세가 정하고(소스 그대로) 다른 그릇은 흐리게 · 까닭 풍선 */
-  lyCur() { const j = this.state.stab || 0; if (!this.isChart(j)) return 1; const D = this.dashSpec(j); return D && D.cols ? 2 : 3; }
+  lyCur() { const j = (this.state || {}).stab || 0; if (!this.isChart || !this.isChart(j)) return 1; const D = this.dashSpec ? this.dashSpec(j) : null; return D && D.cols ? 2 : 3; }
   lyKind() { return ['', '1단', '2단', '격자'][this.lyCur()]; }
   lyTools(accent) { const cur = this.lyCur(), FE = (typeof window !== 'undefined' && window.HADA_FEATHER) || {}, ic = (n, d) => (FE[n] ? FE[n][0] : d);
     const T = [[1, '1단', 'square', 'M3 3h18v18H3z', '이 탭은 ' + this.lyKind() + '입니다'], [2, '2단', 'columns', 'M3 3h18v18H3zM12 3v18', '2단은 단형 탭(예: 신규문의 › 등록일정)에서 씁니다'], [3, '격자', 'grid', 'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z', '격자는 현황 탭(카드)에서 씁니다']];
