@@ -155,7 +155,7 @@
     { const M = !isNw && sel0 && typeof this.SPEC().meta === 'function' ? this.SPEC().meta(r) || null : null;   /* 보조창 하단 메타데이터(공용, 대표 261211 ⑥): 명세 meta(r) = { cb, ca, ub, ua } 있으면 모든 탭 아래 고정 · 없으면 줄 없음 */
       Object.assign(v.ah, { mtOn: !!M, mt1: M ? '생성 ' + (M.cb || '—') + ' · ' + (M.ca || '—') : '', mt2: M ? '최종 편집 ' + (M.ub || '—') + ' · ' + (M.ua || '—') : '' }); }
     Object.assign(v.ah, this.cfmOpenVals() || (!isNw && sel0 ? this.asBtns(K, r) : { pvOn: false, btnsOn: false, cfOn: false }));   /* 영향 미리보기 · 단추 줄 · 확인 창(공용 슬롯) — 명세 blocks의 pv · btns · send */
-    if (v.ah.docEdOn) Object.assign(v.ah, { ftOn: true, ftMsg: 'Ctrl+Enter 저장 · Esc 블록 선택 · / 블록', ftInk: '#8F8C85', ftErr: '0', ftCancel: v.ah.docCancel, ftTempOn: false, ftSave: v.ah.docSave, ftKey: no });   /* 기록 편집 중 = 보조창 아래 취소 · 저장 */
+    if (v.ah.docEdOn) Object.assign(v.ah, { ftOn: true, ftMsg: '', ftInk: '#8F8C85', ftErr: '0', ftCancel: v.ah.docCancel, ftTempOn: false, ftSave: v.ah.docSave, ftKey: no });   /* 기록 편집 중 = 보조창 아래 취소 · 저장 */
   }
   // 보조창 기록 탭 편집기 위 칸 줄(blocks.doc.top = [[칸…]…], 줄마다 한 줄): 칸 = { key, nm, label, pill(고정 알약) | chip(고정 칩) | link(글자 단추) | 기본 태그(bg · ink · dot),
   //   opts[{ label, on, bg, ink, dot, go }] 고르기 · at{ v, input(값) } 날짜 시간 } — 누르면 아래에 목록이 열리고 고르면 go 뒤 닫힘, 바깥을 누르거나 Esc면 닫힘(열린 칸 = 상태 asFd)
