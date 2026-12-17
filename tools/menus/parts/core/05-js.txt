@@ -203,7 +203,7 @@
     window.addEventListener('keydown', this._kd);
     this._cnD = (e) => this.calNewDown(e); window.addEventListener('pointerdown', this._cnD); this._csP = (e) => this.csPtr(e); window.addEventListener('pointerdown', this._csP, true); this._cmC = (e) => this.cmCtx(e); window.addEventListener('contextmenu', this._cmC); this._cmA = (e) => { const t = e && e.target; if (this.state.cm && !(t && t.closest && t.closest('[data-cm],[data-cmb]'))) this.setState({ cm: null }); }; window.addEventListener('pointerdown', this._cmA, true); this._cnB = (e) => this.calDbl(e); window.addEventListener('dblclick', this._cnB);   /* 캘린더 빈 곳 끌기 · 두 번 누르기 = 새 일정(대표 261209) */
     this._ctOv = (e) => this.calTipOn(e); window.addEventListener('pointerover', this._ctOv); window.addEventListener('scroll', () => this.calTipOff(), true);   /* 캘린더 일정에 마우스 올리면 정보(대표 261209) */
-    this._cwh = (e) => this.calWheel(e); window.addEventListener('wheel', this._cwh, { passive: false });   /* 캘린더 Ctrl+스크롤 */
+    this._cwh = (e) => this.calWheel(e); window.addEventListener('wheel', this._cwh, { passive: false });   /* 캘린더 Alt+휠 */
   }
   /* 클래스 담당 강사(261213 다른 눈 — 읽는 곳 하나): 원천 = 클래스 화면 줄(calLxRows('clsstd'), 고친 값 포함)의 tch → 없으면 저장 hada-v3-clscap[k0 · nid · 이름].tch. 열쇠 = 지금 이름 · k0 · nid 모두.
      clsTch(클래스 이름 또는 k0) = 담당 강사 이름('' = 없음) · clsOfTch(강사 이름) = 그 강사가 담당한 클래스 이름들(직원 '담당 반'). 수업 · 출결 · 직원이 같이 씀 */

@@ -125,10 +125,11 @@
           items: [mk(ALL, !CTPL.length, () => { setV({ ctp: '', ctps: [], cts: [] }); shut(); })].concat(TOPC.map((t) => mk(t, CTPL.includes(t.name), () => { setV({ ctp: '', ctps: tgl(CTPL, t.name), cts: [] }); }, t.name))) }),
         this.optListMake({ id: 'sub', label: '세부', show: SL.length > (LV1 ? 0 : 1), open: FT === 'sub' && SL.length > 0, tog: () => this.setState({ calFt: FT === 'sub' ? '' : 'sub' }), close: shut, trigT: lab(SSL2),
           items: [mk(ALL, !SSL2.length, () => { setV({ cts: [] }); shut(); })].concat(SL.map((q) => mk({ name: q.t, c: q.c }, SSL2.includes(q.t), () => { setV({ cts: tgl(SSL2, q.t) }); }, (q.k || SEL) + '|' + q.t))) })]; { const SV = ((this.SPEC().stChips || {}).vals || []), NM = (LV1 ? TOPC.map((t) => t.name) : []).concat(SL.map((q) => q.t)); this._calDup = !!(SV.length && SV.some((x) => NM.includes(x))); if (this._calDup) v.scOls = []; v._calHead = v.calOls; v.calOls = []; }   /* 캘린더 분류 · 세부 = 머리 줄 필터 칩(돋보기 왼쪽, 대표 261217) — 캘린더 위 줄에는 안 둠 */   /* 캘린더의 분류 · 세부와 같은 값을 거르는 윗줄 상태 칩은 감춤(중복 없게, 대표 261217) */ } }   /* 위 줄 { const seen … 블록을 닫음 */
-    /* 주간: 시간 칸(시간 단위 확대 = 60 · 30 · 15 · 10 · 5분), 보이는 요일 1 · 5 · 7 */
-    const RES = [60, 30, 15, 10, 5], HH = [44, 64, 96, 132, 192];
-    const tS = EV.filter((e) => e.s != null && !e.d1), h0 = Math.min(this.envGet ? +this.envGet('calFrom') : 9, ...tS.map((e) => Math.floor(e.s))), h1 = Math.max(this.envGet ? +this.envGet('calTo') : 21, ...tS.map((e) => Math.ceil(e.e)));
-    const FT = this._calFitW, hourH = !VW.cr && FT && FT.avail > 0 ? Math.max(24, Math.floor((FT.avail - FT.head - 1) / Math.max(1, h1 - h0))) : (HH[VW.cr] || 44);   /* 가장 좁은 간격(60분)은 스크롤 없이 화면 높이에 가득(대표 261217 — 머리 접힘 · 펼침 모두) */
+    /* 주간: 시간 칸(간격 = 60 · 30 · 20 · 15 · 10 · 5분, Alt+휠), 보이는 요일 1 · 5 · 7 — 하루 0시–24시 전부(대표 261217) */
+    const RES = this.calRES();
+    const tS = EV.filter((e) => e.s != null && !e.d1), h0 = 0, h1 = 24; void tS;
+    const FT = this._calFitW, tick = FT && FT.avail > 0 ? Math.max(18, Math.floor((FT.avail - FT.head - 1) / Math.max(1, h1 - h0))) : 32, rs = RES[VW.cr] || 60, hourH = tick * 60 / rs;   /* 눈금 간격(px)은 늘 같음 = 60분에서 24시간이 스크롤 없이 화면에 가득 찬 한 시간 높이(대표 261217 — 머리 접힘 · 펼침 모두). 간격을 줄이면 한 시간 = 눈금 × (60 / 간격) */
+    v.calTickBg = rs >= 60 ? 'none' : 'url("data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='6' height='" + tick + "'><rect width='3' height='1' fill='rgba(0,0,0,0.10)'/></svg>") + '")';   /* 눈금 = 점선(간격마다), 정시 = 실선(칸 배경 첫 층) */
     let ws; if (VW.cd === 7) ws = sow(A); else if (VW.cd === 5) { const s0 = sow(A); ws = new Date(s0.getFullYear(), s0.getMonth(), s0.getDate() + (VW.cws === 1 ? 0 : 1)); } else ws = A;
     const wDays = Array.from({ length: VW.cd }, (_, i) => new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + i)), wsg = segs(wDays);
     v.calAdBars = wsg.bars.map((b) => Object.assign(b, { top: 6 + b.ln * 23 })); v.calAdPadD = wsg.L ? 'block' : 'none'; v.calAdPadH = wsg.L ? wsg.L * 23 - 4 : 0; v.calH0 = h0; v.calH1 = h1;
@@ -151,7 +152,7 @@
         return { o, n: d.getDate(), aria: (d.getMonth() + 1) + '월 ' + d.getDate() + '일' + (all.length ? ' 일정 ' + all.length + '개' : ''), holiday: hol(d), tdBd: 'none', pick: (e) => { if (this._calNoClick) return; const t = e && e.target; if (t && t.closest && t.closest('.cal-ev,[data-calmore]')) return; if (cv === 2 && typeof history !== 'undefined') { (this._calHist = this._calHist || []).push({ cv: VW.cv, cd: VW.cd, a }); try { history.pushState({ hadaCal: this._calHist.length }, ''); } catch (e) { this._calHist.pop(); } } setV({ cv: 1, cd: 1 }); setA(o); }   /* 날짜 칸 누름 = 주간 · 보이는 요일 1일로 그날(막대 · 칩 · +n은 제 동작 — 261214) */, numGo: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (this._calNoClick) return; if (cv === 2 && typeof history !== 'undefined') { (this._calHist = this._calHist || []).push({ cv: VW.cv, cd: VW.cd, a }); try { history.pushState({ hadaCal: this._calHist.length }, ''); } catch (e2) { this._calHist.pop(); } } setV({ cv: 1, cd: 7 }); setA(o); }   /* 날짜 숫자 누름 = 그 주 주간(보이는 요일 7일, 확정 3-4 대표 261215) */, bg: '⟦값:회색-1|글자⟧'   /* 오늘 = 칸 배경 없이 날짜 숫자만 채운 원(dbg, 대표 261215) */, outline: o === a && !td && !DG ? '2px solid ' + accent : 'none',
           dbg: td ? accent : 'transparent', dw: td || hol(d) || d.getDay() % 6 === 0 ? ⟦값:굵기-700⟧ : ⟦값:굵기-500⟧, dink: td ? '⟦값:회색-1|글자⟧' : (inM ? ink(d, '⟦값:회색-9|글자⟧') : '⟦값:회색-3|글자⟧'), ev: one.slice(0, room), more, moreDisp: more ? 'block' : 'none', moreOpen: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); const R = ev && ev.currentTarget && ev.currentTarget.getBoundingClientRect ? ev.currentTarget.getBoundingClientRect() : { left: 0, bottom: 0 }; this.setState({ calMore: { o, x: R.left, y: R.bottom + 4 } }); } }; });
       v.calWeeks.push({ cells, bars, padD: Ls ? 'block' : 'none', padH: Ls ? Ls * 23 - 3 : 0 }); }
-    v.calMcols = VW.cmd; { const FM = this._calFitM, nW = Math.max(1, v.calWeeks.length); v.calCellH = VW.cw === 5 ? (FM && FM.avail > 0 ? Math.max(56, Math.floor((FM.avail - FM.head - 1) / nW)) : 112) : [0, 0, 240, 170, 140][VW.cw]; }   /* 월간 한 달(가장 좁은 간격)은 스크롤 없이 화면 높이에 가득(대표 261217) */
+    v.calMcols = VW.cmd; { const FM = this._calFitM, nW = Math.max(1, v.calWeeks.length); v.calCellH = FM && FM.avail > 0 ? Math.max(56, Math.floor((FM.avail - FM.head - 1) / nW)) : (VW.cw === 5 ? 112 : [0, 0, 240, 170, 140][VW.cw]); }   /* 월간 한 달 · 4 · 3 · 2주 모두 스크롤 없이 화면 높이에 가득(대표 261217) */
     v.calDows = Array.from({ length: 7 }, (_, i) => { const di = (i + (VW.cws === 1 ? 1 : 0)) % 7; return { di, label: DOW[di], ink: di === 0 ? RED : (di === 6 ? BLUE : '⟦값:회색-6|글자⟧') }; }).filter((o) => VW.cmd === 7 || (o.di !== 0 && o.di !== 6));
     /* 목록: 이 달의 일정 있는 날만(왼쪽 날짜 칸 = 공용 목록 D 모양) */
     const dayRows = (ly, lm, mh) => { const out = [];
@@ -204,7 +205,7 @@
     const hm = (t) => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? +m[1] + (+m[2]) / 60 : null; }, d1x = this.dParse(at(C['끝날'])), d1 = d1x && d1x > d0 ? d1x : null, s = hm(at(C['시작'])), e0 = hm(at(C['끝']));
     const dur = s != null && e0 != null && e0 > s ? e0 - s : null, len = d1 ? Math.round((d1 - d0) / 86400000) : 0, n0 = new Date(), T = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate());
     const offOf = (d) => Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(T.getFullYear(), T.getMonth(), T.getDate())) / 86400000), O = offOf(d0);
-    const step = ([60, 30, 15, 10, 5][this.nvw(this.cfgOf().vw).cr] || 30) / 60, rk = this.rowKey(r), x0 = e.clientX, y0 = e.clientY; let on = false, cur = null, sig = '';
+    const step = (this.calRES()[this.nvw(this.cfgOf().vw).cr] || 30) / 60, rk = this.rowKey(r), x0 = e.clientX, y0 = e.clientY; let on = false, cur = null, sig = '';
     const ghMake = () => { this.calTipOff(); document.body.style.cursor = 'grabbing'; }, ghEnd = () => { document.body.style.cursor = ''; };   /* 따라오는 복제는 없음(대표 261210 1안 '하나만 움직이기') — 놓을 곳 미리 보기 하나만 움직임 */
     const calc = (h) => { if (!h) return null; const o0 = O + (h.o - g.o);
       if (kind === 'rs' || kind === 're') { const eO = O + len, a = kind === 'rs' ? Math.min(h.o, eO) : O, b = kind === 're' ? Math.max(h.o, O) : eO; return { k: rk, mode: 'day', o0: a, o1: b, s: null, dur, kind }; }
@@ -312,7 +313,7 @@
     const t = e && e.target; if (!t || !t.closest) return; if (this.state.calMore && !t.closest('[data-calmorepop],[data-calmore]')) this.setState({ calMore: null }); if (this.state.calSrcPop && !t.closest('[data-calsrcpop],.cal-ev') && Date.now() - (this._infoT || 0) > 150) this.setState({ calSrcPop: null }); if (this.state.calPick && !t.closest('[data-calpickpop],[data-calpick]')) this.setState({ calPick: null });
     if (e.button !== 0 || this.nvw(this.cfgOf().vw).mode !== 3) return; const cell = t.closest('[data-cal] [data-day]'); if (!cell || t.closest('.cal-ev,button,a,input,[data-calmore]')) return; const C0 = this.calCfg() || {}, DR = typeof C0.drop === 'function' ? C0.drop : null; if (DR && typeof C0.can === 'function') { let ok = true; try { ok = C0.can() !== false; } catch (er) { ok = true; } if (!ok) return; }   /* cal.can() false = 끌어 추가 끔(조교 · 강사) */
     if (!DR && !this.calAddOk(true)) return;   /* 추가 불가면 끌어도 잔상 없음 */
-    const C = this.calCfg() || {}, h0 = this.calHit(e.clientX, e.clientY); if (!h0) return; const step = ([60, 30, 15, 10, 5][this.nvw(this.cfgOf().vw).cr] || 30) / 60, x0 = e.clientX, y0 = e.clientY; let on = false, cur = null;
+    const C = this.calCfg() || {}, h0 = this.calHit(e.clientX, e.clientY); if (!h0) return; const step = (this.calRES()[this.nvw(this.cfgOf().vw).cr] || 30) / 60, x0 = e.clientX, y0 = e.clientY; let on = false, cur = null;
     const calc = (h) => { if (!h) return null; if (h0.t != null) { if (h.t == null) return cur; const a = Math.min(h0.t, h.t), b = Math.max(h0.t, h.t), s = Math.floor(a / step) * step, en = Math.max(s + step, Math.ceil(b / step) * step); return { k: '__new', mode: 'time', o0: h0.o, o1: h0.o, s, dur: Math.min(24, en) - s }; } if (h.t != null || !!h.ad !== !!h0.ad) return cur; return { k: '__new', mode: h0.ad ? 'allday' : 'day', o0: Math.min(h0.o, h.o), o1: Math.max(h0.o, h.o), s: null }; };
     const stop = () => { this.calEdgeOff(); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('keydown', esc); };
     const esc = (ev) => { if (ev.key === 'Escape') { stop(); if (on) this.setState({ calDrag: null }); } };
@@ -323,7 +324,7 @@
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('keydown', esc); }
   calTrayDown(e, x, TR) {   /* 트레이 카드 끌기: 주간 시간 칸에 놓을 때만 — 놓으면 점유(강사 · 강의실)를 보고 거절하거나 put(key, {day, s, e, who, room}) 호출 */
     if (!e || (e.button != null && e.button !== 0) || typeof window === 'undefined' || !TR || (typeof TR.put !== 'function' && typeof TR.open !== 'function')) return; if (e.preventDefault) e.preventDefault(); const canPut = typeof TR.put === 'function';   /* 트레이 선언 tray = { rows, put?, open?, title }: put = 주간 칸에 끌어 놓기 · open(key) = 움직임 없이 떼는 클릭(둘 중 하나만 있어도 됨) */
-    const step = ([60, 30, 15, 10, 5][this.nvw(this.cfgOf().vw).cr] || 30) / 60, dur = x.dur || 1, x0 = e.clientX, y0 = e.clientY; let on = false, cur = null, h1 = null;
+    const step = (this.calRES()[this.nvw(this.cfgOf().vw).cr] || 30) / 60, dur = x.dur || 1, x0 = e.clientX, y0 = e.clientY; let on = false, cur = null, h1 = null;
     const calc = (h) => (h && h.t != null ? { k: '__new', mode: 'time', o0: h.o, o1: h.o, s: Math.max(0, Math.min(24 - dur, Math.round(h.t / step) * step)), dur, t: x.t } : null);
     const stop = () => { this.calEdgeOff(); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', cancel); window.removeEventListener('keydown', esc); document.body.style.cursor = ''; };
     const cancel = () => { stop(); if (on) this.setState({ calDrag: null }); }, esc = (ev) => { if (ev.key === 'Escape') cancel(); };
@@ -350,7 +351,7 @@
     return { cols, rows }; }
   calDbl(e) {   /* 빈 곳 두 번 누르기: 시간 칸 = 그 시각부터 1시간, 날짜 칸 = 그 날 */
     const t = e && e.target; if (!t || !t.closest || this.nvw(this.cfgOf().vw).mode !== 3) return; const cell = t.closest('[data-cal] [data-day]'); if (!cell || t.closest('.cal-ev,button,a,input,[data-calmore]')) return;
-    const C = this.calCfg() || {}, h = this.calHit(e.clientX, e.clientY); if (!h) return; const step = ([60, 30, 15, 10, 5][this.nvw(this.cfgOf().vw).cr] || 30) / 60, P = { [C['날짜']]: this.calDd(h.o) };
+    const C = this.calCfg() || {}, h = this.calHit(e.clientX, e.clientY); if (!h) return; const step = (this.calRES()[this.nvw(this.cfgOf().vw).cr] || 30) / 60, P = { [C['날짜']]: this.calDd(h.o) };
     if (h.t != null) { const s = Math.min(23, Math.floor(h.t / step) * step); if (C['시작']) P[C['시작']] = this.calTm(s); if (C['끝']) P[C['끝']] = this.calTm(Math.min(24, s + 1)); } this.calNew(P); }
   calOrd() {   /* 캘린더 정보 순서 = 숨기기 창의 높낮이(대표 261209): -1 제목 · -2 시간 · 그 밖 칸. 위일수록 먼저 보이고, 좁아지면 아래 것부터 잘림 */
     const F = this.cfgOf(), V = this.nvw(F.vw), skip = this.calHovSkip(), base = [-1, -2].concat((F.ordE || []).filter((id) => id !== -1 && !skip.includes(id))), cur = (V.cor || []).filter((id) => base.includes(id)); return cur.concat(base.filter((id) => !cur.includes(id))); }
@@ -381,10 +382,11 @@
       if (!st) { const d = new Date(T.getFullYear(), T.getMonth(), T.getDate() + a), dir = K === 'PageDown' ? 1 : -1, last = new Date(d.getFullYear(), d.getMonth() + dir + 1, 0).getDate(), nd = new Date(d.getFullYear(), d.getMonth() + dir, Math.min(d.getDate(), last)); o = Math.round((Date.UTC(nd.getFullYear(), nd.getMonth(), nd.getDate()) - Date.UTC(T.getFullYear(), T.getMonth(), T.getDate())) / 86400000); }
       this.setState({ calA: o }); return true; }
     const n = Number(e.key); if (VW.cv === 1 && [1, 5, 7].includes(n)) { if (VW.cd !== n) this.calSetV({ cd: n }); return true; } if (VW.cv === 2 && [5, 7].includes(n)) { if (VW.cmd !== n) this.calSetV({ cmd: n }); return true; } return false; }
-  calWheel(e) {   /* Ctrl+스크롤(캘린더 칸 위에서만) = 확대 · 축소: 주간 시간 단위 · 월간 보이는 주 · 연간 보이는 달. 위로 굴림 = 크게 */
-    if (!e || !e.ctrlKey) return; const t = e.target, z = t && t.closest ? t.closest('[data-cal] [data-zone]') : null; if (!z) return; const VW = this.nvw(this.cfgOf().vw); if (VW.mode !== 3) return;
+  calRES() { return [60, 30, 20, 15, 10, 5]; }   /* 주간 간격(분) 단계 한 곳 — 칸 높이 · 끌기 맞춤 · 보기 설정 · Alt+휠이 같이 읽음(대표 261217) */
+  calWheel(e) {   /* Alt+휠(캘린더 칸 위에서만 · Ctrl+휠은 브라우저 확대에 맡김, 대표 261217) = 확대 · 축소: 주간 시간 단위 · 월간 보이는 주 · 연간 보이는 달. 위로 굴림 = 크게 */
+    if (!e || !e.altKey) return; const t = e.target, z = t && t.closest ? t.closest('[data-cal] [data-zone]') : null; if (!z) return; const VW = this.nvw(this.cfgOf().vw); if (VW.mode !== 3) return;
     if (e.preventDefault) e.preventDefault(); const now = Date.now(); if (this._cwT && now - this._cwT < 180) return; this._cwT = now; const dir = e.deltaY < 0 ? 1 : -1;
-    if (VW.cv === 1) { const x = Math.max(0, Math.min(4, VW.cr + dir)); if (x !== VW.cr) this.calSetV({ cr: x }); }
+    if (VW.cv === 1) { const x = Math.max(0, Math.min(this.calRES().length - 1, VW.cr + dir)); if (x !== VW.cr) this.calSetV({ cr: x }); }
     else if (VW.cv === 2) { const W = [5, 4, 3, 2], x = W[Math.max(0, Math.min(3, W.indexOf(VW.cw) + dir))]; if (x !== VW.cw) this.calSetV({ cw: x }); }
     else if (VW.cv === 3) { const Y = [12, 6, 3], x = Y[Math.max(0, Math.min(2, Y.indexOf(VW.cy) + dir))]; if (x !== VW.cy) this.calSetV({ cy: x }); } }
   calSet(NV, v, setV) {   /* 보기 설정 창의 캘린더 칸: 모양별 설정(주간 = 보이는 요일 · 시간 단위, 월간 = 보이는 요일 · 보이는 주, 연간 = 보이는 달) · 주 시작 */
@@ -393,7 +395,7 @@
     { const cc = this.calCfg(), ds = (cc && cc.dates) || []; v.vCdcOn = !this.SPEC().cal && ds.length > 1; v.vCdc = sg(ds.map((n) => [n, n]), (cc && cc['날짜']) || '', 'cdc'); }
     v.vCalW = NV.cv === 1; v.vCalM = NV.cv === 2; v.vCalY = NV.cv === 3;   /* 주 시작은 학원 설정에서만(화면별 덮어쓰기 없앰, 대표 261213) — 보기 설정 '주 시작' 칸 지움 */
     v.vCresOn = NV.cv === 1 && NV.cd === 1; v.vCres = sg([['나누지 않음', ''], ['강사별', '강사'], ['강의실별', '강의실']], NV.cres, 'cres');
-    v.vCd = sg([['1일', 1], ['5일(평일)', 5], ['7일', 7]], NV.cd, 'cd'); v.vCr = sg([['60분', 0], ['30분', 1], ['15분', 2], ['10분', 3], ['5분', 4]], NV.cr, 'cr');
+    v.vCd = sg([['1일', 1], ['5일(평일)', 5], ['7일', 7]], NV.cd, 'cd'); v.vCr = sg(this.calRES().map((m, i) => [m + '분', i]), NV.cr, 'cr');
     v.vCmd = sg([['5일(평일)', 5], ['7일', 7]], NV.cmd, 'cmd'); v.vCw = sg([['한 달', 5], ['4주', 4], ['3주', 3], ['2주', 2]], NV.cw, 'cw');
     v.vCy = sg([['12개월', 12], ['반기', 6], ['분기', 3]], NV.cy, 'cy');
     v.vCalTm = NV.cv !== 3; v.vCtm = sg([['숨김', 0], ['시작만', 1], ['시작–끝', 2]], NV.ctm, 'ctm'); v.vCdt = sg([['숨김', 0], ['잘릴 때만', 1], ['항상', 2]], NV.cdt, 'cdt');   /* 시간 표기 · 기간 날짜(대표 261209) */
@@ -498,7 +500,7 @@
     const T0 = new Date(), T = new Date(T0.getFullYear(), T0.getMonth(), T0.getDate()), dOf = (o) => new Date(T.getFullYear(), T.getMonth(), T.getDate() + o), fm = (d) => (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
     const label = v.calTitle || (c0 && c1 ? fm(dOf(c0.o)) + ' – ' + fm(dOf(c1.o)) : '');   /* 머리 글 = 페이지 캘린더 주간과 같은 꼴 */
     if (opt.act && v.calWcols) { const AW = opt.act.who !== undefined ? opt.act.who : opt.who, h0 = v.calH0, h1 = v.calH1, hH = v.calHourH; v.calWcols.forEach((col) => { const d = dOf(col.o), Rg = opt.act.ranges ? opt.act.ranges(d) : undefined; if (!AW && Rg === undefined) return; col.off = this.calActOff(AW, d, h0, h1, Rg).L.map((z) => ({ top: (Math.max(z.s, h0) - h0) * hH, h: Math.max(0, (Math.min(z.e, h1) - Math.max(z.s, h0)) * hH), tip: z.why + ' · ' + z.t })).filter((z) => z.h > 0); }); }   /* 활성 캘린더: 근무 안 = 흰 바탕, 근무 밖 · 휴무 · 휴가 = 비활성 면(페이지 캘린더 상담 강사 보기와 같은 면) */
-    return { on: true, label, pn: this.pnMake({ t: label, prev: () => S(a - 7), next: () => S(a + 7), today: () => S(0), unit: '주' }), prev: () => S(a - 7), next: () => S(a + 7), today: () => S(0), calWcols: v.calWcols, calNcols: v.calNcols, calHours: v.calHours, calHourH: v.calHourH, calTotalH: v.calTotalH, calH0: v.calH0, calH1: v.calH1, calAdBars: v.calAdBars, calAdPadD: v.calAdPadD, calAdPadH: v.calAdPadH };
+    return { on: true, label, pn: this.pnMake({ t: label, prev: () => S(a - 7), next: () => S(a + 7), today: () => S(0), unit: '주' }), prev: () => S(a - 7), next: () => S(a + 7), today: () => S(0), calWcols: v.calWcols, calNcols: v.calNcols, calHours: v.calHours, calHourH: v.calHourH, calTickBg: v.calTickBg, calTotalH: v.calTotalH, calH0: v.calH0, calH1: v.calH1, calAdBars: v.calAdBars, calAdPadD: v.calAdPadD, calAdPadH: v.calAdPadH };
   }
   // 보조창 주간 시각 틀(대표 261211 · 직원 근무): 명세 E.wk = { days:'월화수목금토일', from:9, to:22, snap:15, hourPx:28, rows():[{d,s,e}], set([{d,s,e}]), bg():[{d,s,e,t}] 읽기 전용 배경, note } — 빈 곳 끌기 = 새 구간 · 구간 끌기 = 옮기기 · 위 · 아래 끝 끌기 = 늘이기 · 구간 누르기 = 선택(× 로 지움). 같은 요일에 겹치거나 맞닿으면 하나로 합쳐 set 에 넘김
   wkVals(WK, ek, stop) {
