@@ -119,7 +119,6 @@
   openAt(m, key) { this.HK().endNew(); try { if (key) sessionStorage.setItem('hada-v3-openreq', String(key)); } catch (e) { } this.setState({ rs: m[0], ss: m[1] }); }   /* 다른 메뉴 줄 열기: 그 메뉴로 가고, 줄 key를 sessionStorage에 두면 받는 메뉴 화면(boardVals 첫머리)이 맞는 줄의 보조창을 엶 */
   menuGo(m) { this.HK().endNew(); this.setState({ rs: m[0], ss: m[1] }); }
   /* 다른 메뉴 바로가기(명세 menuLinks = [{label, menu:[상위,하위], tab?}], 261211 총괄): 도구줄 [+ 추가] 옆 작은 링크 단추. tab이 있으면 도착한 화면이 그 탭을 엶 */
-  lkGo(l) { this._lkSent = true; try { if (l.tab) sessionStorage.setItem('hada-v3-gotab', l.menu.join('-') + '|' + l.tab); } catch (e) { } this.menuGo(l.menu); }
   lkArrive(TL) { if (this._lkSent) return; let g = null; try { g = sessionStorage.getItem('hada-v3-gotab'); } catch (e) { } if (!g) return; const [m, lab] = g.split('|'); if (m !== this.state.rs + '-' + this.state.ss) return; try { sessionStorage.removeItem('hada-v3-gotab'); } catch (e) { } const i = TL.findIndex((x) => x[0] === lab); if (i >= 0 && i !== (this.state.stab || 0)) setTimeout(() => this.tabGo(i), 0); }
   // ── 기간 머리(대표 261209 "수강료는 년도 월로 들어가야"): 명세 period{col, unit:'month', fmt?} → 탭 줄 오른쪽 ‹ 2026년 12월 ›, 그 달 줄만(모든 보기 · 탭 개수 · 차트 같이, R1). 상태 pm = 'YYYY-MM'(주소에 남음), 없으면 이번 달
   pmSpec() { const P = this.SPEC().period; return P && P.col ? P : null; }

@@ -42,7 +42,6 @@
   }
   // 양식 내려받기: 열 이름 + 예시 줄(.xlsx) — 예시 데이터만
   bulkTpl() { const D = this.bulkD(); this.xlSave((D.tplName || 'template') + '.xlsx', this.xlBook([D.cols.map((c) => c.t)].concat(D.sample || []), '양식'), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); }
-  bulkSamples() { const D = this.bulkD(), head = D.cols.map((c) => c.t), body = (D.sample || [D.cols.map(() => '')]).concat(), m = this.xlAuto(head, D.cols, {}), base = { id: 'bkx', st: 'ok', fname: 'sample.csv', head, body, map: m.map, how: m.how, edits: {}, rm: {}, dupAdd: {} }; return [Object.assign({}, base, { step: 1 }), Object.assign({}, base, { step: 2 }), Object.assign({}, base, { step: 3 })]; }
   // 단계 창 모델(엔진 wzVals가 그림): 1 파일 · 붙여넣기(drop) → 2 칸 맞추기(map) → 3 확인(grid)
   bulkWizard(W, ctl) {
     const D = this.bulkD(), b = W && W.id === 'bkx' ? W : { id: 'bkx', step: 1 }, st = b.step >= 1 && b.step <= 3 ? b.step : 1, ready = !!(b.head && b.body && b.map), U = D.unit || this.SPEC().unit || '건', mx = D.max || 500, req = D.cols.filter((c) => c.req);

@@ -24,11 +24,6 @@
   cnNm(x) { return this.cnName(x.stu, x.sub || '', this.cnKind(x)); }
   cnMdC(md) { const t = String(this.recPlain(md || '') || '').trim().split(/\n/)[0].trim(); return t ? (t.length > 40 ? t.slice(0, 40) + '…' : t) : '＋ 내용 작성'; }   // 내용 칸 = 첫 줄(요약은 AI 연결 뒤) · 비면 ＋ 내용 작성(261210 대표)
   // 표 위 숫자 줄(strip) — '기록 필요' 숫자를 누르면 표를 [진행 이다 기록 필요]로 거름(hit, 수강료 feeStrip과 같은 방식)
-  cnStrip() {
-    const D = this.cnDash();
-    return Object.assign({}, D, { cards: [], kpi: [{ t: '기록 필요', hit: { col: '진행', val: '기록 필요' }, u: '건', ink: '⟦값:빨강-7|글자⟧', now: D.kpi[1].now, sub: '지난 상담 중 내용이 없는 것 · 누르면 거릅니다', subZero: '기록 필요 없음' },
-      { t: '이번 주 상담', u: '건', now: D.kpi[0].now, sub: '취소 제외', subZero: '이번 주 상담 없음' }] });
-  }
   cnOrd(L) { const O = ['구분', '세부', '일시', '담당자', '진행', '학생', '방식', '내용'], i = (c) => { const k = O.indexOf(c.name); return k < 0 ? 99 : k; }; return L.map((c, n) => [c, n]).sort((a, b) => i(a[0]) - i(b[0]) || a[1] - b[1]).map((x) => x[0]); }
   cnDash() {
     const PH = { done: '완료', todo: '기록 필요', up: '예정' };
