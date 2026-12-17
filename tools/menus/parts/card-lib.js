@@ -4,7 +4,7 @@
   //   cols[{h, v(x), w, hide(클수록 먼저 숨김)}], check{t, opts[[이름, 색]], get(x), set(x, 값), can(x)}, date(x), dot(x), leg[{t, c}], bar(x) → {t, s, v 0~1, lab, c}, detail(x) → [[k, v, 미리 채움]], acts(x) → [{t, go}], add{t, go}, perm{add, edit}, none, note }
   //   보조창 맞춤: 그룹화 · 도구 줄 없음, 표는 칸 3개까지(숨기기 순서), 줄 누름 = 보조창 안 상세 + ‹ 돌아가기, 모양 고름 = 상태 emK(저장 안 함)
   embedVals(E, c) {   /* 공용 보조창 규칙(대표 261214): 탭 본문의 유일한 블록(em은 asDeclBlocks가 다른 블록을 안 그리게 함)은 탭 이름과 같은 제목 · 개수('일정 2건')를 다시 쓰지 않음 — 머리 줄에는 모양 바꾸기 · [+ 추가]만, 둘 다 없으면 줄 자체를 안 그림. 개수 = 탭 이름 옆 숫자(aside.tabN). 이름 비교가 아니라 규칙으로 판정 */
-    const o = this.embedVals1(E, c); if (o && o.on) { o.titTOn = false; o.titD = o.titD !== 'none' && (o.kOn || o.addOn) ? 'flex' : 'none'; } return o;
+    const o = this.embedVals1(E, c); if (o && o.on) { const ZI = !!o.zOn && !o.drOn && o.titD !== 'none'; o.zIn = ZI; if (ZI) o.zOn = false; o.titTOn = !ZI && o.titD !== 'none' && !o.drOn && !!o.t; o.titD = o.titD !== 'none' && (o.titTOn || ZI || o.kOn || o.addOn) ? 'flex' : 'none'; } return o;   /* 보조창 본문 첫 줄(대표 261217 시안): 왼쪽 = 제목 · 숫자(구역 칩이 있으면 칩) / 오른쪽 = 보기 바꾸기 · 추가 */
   }
   emCalSet(ek, x) { const A = Object.assign({}, this.state.emCal || {}); A[ek] = Object.assign({}, A[ek] || {}, x); this.setState({ emCal: A }); }   /* 끼운 캘린더 상태(달 넘김 m · 고른 날 d · 보기 v)를 블록마다 따로(대표 261217 보조창 · 격자 카드 — 캘린더 카드 둘이 같이 넘어가던 것) */
   embedVals1(E, c) {   /* 개별 페이지(대표 261213): 탭 안 줄을 누르면 오른쪽 보조창 자리(본문은 그대로 + 오른쪽 상세, 닫으면 전체 폭) — 보조창 안에서는 예전 그대로(목록 → 상세 + 돌아가기) */
