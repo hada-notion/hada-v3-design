@@ -167,7 +167,7 @@
     /* 연간: 12개월 · 반기 · 분기, 여러 날 일정 = 막대, 하루 일정 = 점 */
     const yc = VW.cy, m0 = Math.floor(A.getMonth() / yc) * yc, rowH = yc === 12 ? 56 : (yc === 6 ? 112 : 200), barH = yc === 12 ? ⟦값:간격-기본⟧ : (yc === 6 ? 18 : 22), bar0 = yc === 12 ? 22 : 32, line = yc === 12;   /* 12개월 = 날짜 숫자만(요일 뺌) · 막대 대신 굵은 선(글자 없음, 대표 261215 연간 추가 결정 — 제목은 마우스 올림 title · 누르면 기존 상세) */
     if (cv === 3) { v.calListDays = []; for (let m = m0; m < m0 + yc; m++) v.calListDays = v.calListDays.concat(dayRows(A.getFullYear(), m, (m + 1) + '월')); v.calListNone = v.calListDays.length === 0; }   /* 좁은 꼴 연간 = 달로 묶은 목록(대표 261215, 확정 7장): 같은 목록 부품에 달 머리 한 줄 — 넓으면 연간 표(cal-yr), 그릇 폭 679 이하면 이 목록(cal-yl)을 CSS가 고름 */
-    v.calYrowH = rowH;
+    { const FY = this._calFitY; v.calYrowH = FY && FY.avail > 0 ? Math.max(yc === 12 ? 40 : 56, Math.floor((FY.avail - yc + 1) / yc * 100) / 100) : rowH; }   /* 연간도 화면 높이에 딱(대표 261217) — 줄 사이 선 yc−1개를 빼고 나눔 */
     v.calYrows = Array.from({ length: yc }, (_, i) => { const m = m0 + i, dim = new Date(ly, m + 1, 0).getDate(), mS = new Date(ly, m, 1), mE = new Date(ly, m, dim);
       const cells = Array.from({ length: 31 }, (_, j) => { const nn = j + 1; if (nn > dim) return { o: '', n: '', dow: '', aria: '', bg: '⟦값:회색-1|글자⟧', ink: '⟦값:회색-3|글자⟧', dowInk: '⟦값:회색-3|글자⟧', w: ⟦값:굵기-500⟧, dbg: 'transparent', dot: 'none', dotBg: 'transparent', pick: () => {} };
         const d = new Date(ly, m, nn), o = offOf(d), td = o === 0, wk = d.getDay() % 6 === 0, h = !!hol(d), one = evOf(d).some((e) => !e.d1);
@@ -479,10 +479,10 @@
     const h = Math.round(b.getBoundingClientRect().height * 100) / 100, root = b.parentElement; if (root.style.getPropertyValue('--calbar-h') !== h + 'px') root.style.setProperty('--calbar-h', h + 'px');   /* 막대 높이(아래 12px 여백 포함) 그대로 — 막대 밑 여백(12)이 위 간격(12)과 겹쳐 있어, 머리가 흐름에서 놓인 자리와 붙는 자리가 같음 → 스크롤해도 머리가 움직이지 않음 */
     if (typeof ResizeObserver !== 'undefined' && this._csEl !== b) { if (this._csRO) this._csRO.disconnect(); this._csEl = b; this._csRO = new ResizeObserver(() => requestAnimationFrame(() => this.calStickFit())); this._csRO.observe(b); } this.calScreenFit(); }
   calScreenFit() {   /* 달력이 들어갈 높이를 재 둠(본문 스크롤 칸 높이 − 달력 위 거리 − 아래 여백) → 주간 60분 · 월간 한 달은 이 높이에 맞춰 그림. 본문 칸 크기가 바뀌면(창 크기 · 머리 접기) 다시 잼 */
-    if (typeof document === 'undefined') return; const z = document.querySelector('[data-zone="week"],[data-zone="month"]'); if (!z) return;
+    if (typeof document === 'undefined') return; const z = [...document.querySelectorAll('[data-zone="week"],[data-zone="month"],[data-zone="year"]')].find((q) => q.offsetParent); if (!z) return;
     let sc = z.parentElement; while (sc && sc !== document.body) { const o = getComputedStyle(sc).overflowY; if (o === 'auto' || o === 'scroll') break; sc = sc.parentElement; } if (!sc || sc === document.body) return;
     const R = sc.getBoundingClientRect(), off = z.getBoundingClientRect().top - R.top + sc.scrollTop, pb = parseFloat(getComputedStyle(sc).paddingBottom) || 0, hd = z.querySelector('[data-whead],[data-mhead]');
-    const m = { avail: Math.floor(sc.clientHeight - off - pb), head: hd ? Math.ceil(hd.getBoundingClientRect().height) : 0 }, k = z.getAttribute('data-zone') === 'week' ? '_calFitW' : '_calFitM', o0 = this[k];
+    const m = { avail: Math.floor(sc.clientHeight - off - pb), head: hd ? Math.ceil(hd.getBoundingClientRect().height) : 0 }, k = { week: '_calFitW', month: '_calFitM', year: '_calFitY' }[z.getAttribute('data-zone')], o0 = this[k];
     if (!o0 || Math.abs(o0.avail - m.avail) > 1 || Math.abs(o0.head - m.head) > 1) { this[k] = m; this.setState({ calFitN: (this.state.calFitN || 0) + 1 }); }
     if (typeof ResizeObserver !== 'undefined' && this._cfEl !== sc) { if (this._cfRO) this._cfRO.disconnect(); this._cfEl = sc; this._cfRO = new ResizeObserver(() => requestAnimationFrame(() => this.calScreenFit())); this._cfRO.observe(sc); } }
   // 주간 변수를 인자로 받는 함수(대표 261213 '개별 페이지 = 레이아웃의 필터된 버전'): 캘린더 주간 부품을 그 화면의 명세 · 상태 없이, 줄 목록 · 기준 주 · 사람 필터로 만들어 줌. 같은 calView 를 그대로 돌리되 상태는 따로(state.cwSt[id]) — 한 페이지 캘린더에는 영향 없음
