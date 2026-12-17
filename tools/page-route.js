@@ -111,12 +111,13 @@
         if (o && o.pg === true && at) {
           try { var R = typeof C.rows === 'function' ? C.rows() : (typeof C.stuData === 'function' ? C.stuData() : []), i = 'row' in o ? o.row : C.state.row, key = R && R[i] && C.rowKey ? C.rowKey(R[i]) : ''; if (key) { window.top.location.hash = at + '/' + enc(key); return; } } catch (e) { /* 못 찾으면 그대로 */ }
         }
+        if (qv('open') && o && o.aside === false) { try { window.parent.postMessage({ hadaAsClose: 1 }, '*'); } catch (e) { /* 부모 없음 */ } }   /* 끼운 원본 보조창의 ✕ = 부모 보조창 닫기(공통 캘린더 블록 누름, 대표 261217) */
         return set0(o, cb);
       };
       var openKey = qv('open');   /* 주인 보조창(대표 261214): ?open=<줄 id> = 그 줄의 보조창만 열린 채 시작(표 가림) · 부모가 {hadaOpen:id} 메시지로 줄만 바꿈(iframe은 다시 만들지 않음) */
       if (openKey) {
         document.documentElement.setAttribute('data-embopen', '1');
-        var openRow = function (k) { try { var R = typeof C.rows === 'function' ? C.rows() : (typeof C.stuData === 'function' ? C.stuData() : []), i = -1; for (var x = 0; x < R.length; x++) if (C.rowKey && String(C.rowKey(R[x])) === String(k)) { i = x; break; } if (i >= 0) set0({ row: i, aside: true, none: false, pg: false }); } catch (e) { /* 못 찾으면 그대로 */ } };
+        var openRow = function (k) { try { var R = typeof C.rows === 'function' ? C.rows() : (typeof C.stuData === 'function' ? C.stuData() : []), i = -1; for (var x = 0; x < R.length; x++) if (C.rowKey && String(C.rowKey(R[x])) === String(k)) { i = x; break; } if (i >= 0) { set0({ row: i, aside: true, none: false, pg: false }); return; } var n = typeof C.TL === 'function' ? (C.TL() || []).length : 0; for (var j = 0; j < n; j++) { var Rj = C.rows(j) || []; for (var y = 0; y < Rj.length; y++) if (C.rowKey && String(C.rowKey(Rj[y])) === String(k)) { set0({ stab: j }); setTimeout(function (jj, yy) { return function () { set0({ row: yy, aside: true, none: false, pg: false }); }; }(j, y), 0); return; } } } catch (e) { /* 못 찾으면 그대로 */ } };   /* 지금 탭에 없으면 다른 보기 탭에서 찾아 그 탭으로(공통 캘린더 블록 누름 — 완료 · 다른 상태 줄, 대표 261217) */
         window.addEventListener('message', function (e) { if (e && e.data && e.data.hadaOpen != null) openRow(e.data.hadaOpen); });
         var tries = 0, go = function () { if (++tries > 30) return; openRow(openKey); if (!C.state || C.state.row == null) setTimeout(go, 100); }; setTimeout(go, 0);
       }
