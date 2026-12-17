@@ -303,7 +303,7 @@
   gridMin(c, W) {   /* 격자 카드 보기 최소 크기(대표 261217 '작은 버전 말고 최소 크기만' — academy-management-v3 docs/결정/화면/격자-카드-최소-크기.md): w = 4열 중 칸 수 · h = 낮게(s) · 보통(m) · 높게(l). 2칸 ≥ 보조창 최소 폭이라 리스트 · 표 · 캘린더는 2칸부터 */
     const t = c && c.type, k = String((W && W.gk) || (c && (c.kind || c.gk)) || '');
     if (!c || t === 'num') return { w: 1, h: 's' }; if (t === 'cal') return { w: 2, h: 'l' }; if (t === 'funnel') return { w: 2, h: 'm' };
-    if (t === 'list') return k === 'card' ? { w: 1, h: 'm' } : { w: 2, h: k === 'week' ? 'l' : 'm' };
+    if (t === 'list') return k === 'card' ? { w: 1, h: 'm' } : { w: 2, h: k === 'week' || k === 'cal' ? 'l' : 'm' };
     return k === 'pie' || k === 'kpi' ? { w: 1, h: 'm' } : { w: 2, h: 'm' }; }   /* 차트: 원 · 숫자 = 1칸, 막대 · 선 · 기간 = 2칸 */
   dashEd(x, sp, lay, setLay, ed, over, cols, X) {
     X = X || { key: (y) => y.uid || y.id, heights: { s: 220, m: 300, l: 420 }, max: 12, auto: false, cust: false };
@@ -327,12 +327,12 @@
   }
   // 현황 목록 카드(부품 C-P29 홈 목록 카드): 명세 { type:'list', t, sub(n), rows(D), line(r) → {t, s, b, bc}, cols[{h, v(r), w}], more: 탭 이름, max } — 줄을 누르면 그 줄 보조창, 모양 목록 ↔ 표 = vw.dc[카드].gk
   listCard(data, VW, CD) {
-    const cid = CD.id, W = ((VW.dc || {})[cid]) || {}, wk = !!(CD.date && CD.views && CD.views.includes('week')), kind = W.gk === 'table' && CD.cols ? 'table' : (W.gk === 'week' && wk ? 'week' : 'list');
+    const cid = CD.id, W = ((VW.dc || {})[cid]) || {}, wk = !!(CD.date && CD.views && CD.views.includes('week')), EMK = ['card', 'gh', 'gv'].concat(CD.date ? ['cal'] : [], CD.mx ? ['mx'] : [], CD.feed ? ['feed'] : []), kind = W.gk === 'table' && CD.cols ? 'table' : (W.gk === 'week' && wk ? 'week' : (EMK.indexOf(W.gk) >= 0 ? W.gk : 'list'));   /* 격자 카드 공용 보기(대표 261217 '격자 카드로 다'): 목록 · 표 · 일정(주) = 카드 자체 그림, 카드 · 갤러리 가로 · 세로 · 캘린더(목록 · 주 · 월 · 연) · 교차표(mx) · 피드(feed) = 보조창 끼움 부품 사본(card-em) */
     const setV = (o) => { const F = this.cfgOf(), dc = Object.assign({}, F.vw.dc || {}); dc[cid] = Object.assign({}, dc[cid] || {}, o); this.setCfg({ vw: Object.assign({}, F.vw, { dc }) }); };
     { const EB = this.bcfgWrap({ rows: CD.rows, line: CD.line }, cid); CD = Object.assign({}, CD, { rows: EB.rows, line: EB.line, _rows0: EB._rows0 }); }   /* 카드마다 필터 · 정렬 · 숨기기(bcfg) */
     const all = CD.rows(data), n = all.length, NWX = this.dashNarrow() ? (((+(/height:(\d+)px/.exec(CD.cs || '') || [0, 300])[1]) <= 220) ? 3 : ((+(/height:(\d+)px/.exec(CD.cs || '') || [0, 300])[1]) <= 300) ? 4 : 6) : 0, R = CD.steps ? all : all.slice(0, NWX || CD.max || 5), stDone = CD.steps ? all.filter((r) => CD.line(r).done).length : 0, stNext = CD.steps ? all.findIndex((r) => !CD.line(r).done) : -1;   /* 단계 목록(체크리스트 카드, 261212): 카드 선언 steps:true — 줄 line(r)에 done:true면 ✓·흐리게, 첫 안 끝난 줄에 '다음' 표시, sub(n, 끝난 수) */
     const open = (r, e) => { if (this.asideBlock()) { this.dashRowInfo(e, r, CD, mi, goW); return; } const D = this.rows(), k = this.sk(r), i = D.findIndex((y) => y === r || (k && this.sk(y) === k)); if (i < 0) return; this.setState({ row: i, none: false, aside: true, dtab: 0, chg: null, chPop: false }); }, goW = CD.go ? this.dashGo(CD) : null;
-    const L = this.TL(), mi = CD.more ? L.findIndex((y) => y[0] === CD.more) : -1, KN = { list: '목록', table: '표', week: '일정' }, KS = ['list'].concat(CD.cols ? ['table'] : [], wk ? ['week'] : []);
+    const L = this.TL(), mi = CD.more ? L.findIndex((y) => y[0] === CD.more) : -1, KN = { list: '목록', table: '표', week: '일정', card: '카드', gh: '갤러리 가로', gv: '갤러리 세로', cal: '캘린더', mx: '교차표', feed: '피드' }, KS = ['list'].concat(CD.cols ? ['table'] : [], wk ? ['week'] : [], EMK);
     const S0bc = this.state;
     const o = { id: cid, cs: CD.cs, chT: CD.t, chSub: typeof CD.sub === 'function' ? CD.sub(n, stDone) : (CD.sub || ''), chLeg: [], chGearOn: false, chPop: false, chGear: () => {}, chGearBg: '⟦값:회색-1⟧', chNone: !n, chNoneT: this.dataLoading() ? this.slotSay('loading') : CD.none || this.slotSay('noneShort'), chIsCol: false, chIsH: false, chIsP: false,
       chVsOn: KS.length > 1, chVs: KS.length > 1 ? KS.map((k) => ({ label: KN[k], on: k === kind ? 'true' : 'false', bg: k === kind ? '⟦값:회색-2⟧' : '⟦값:회색-1⟧', ink: k === kind ? '⟦값:회색-9⟧' : '⟦값:회색-8⟧', pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); setV({ gk: k }); } })) : [],
@@ -349,6 +349,13 @@
     const CC = !CD.cols ? [] : (CD.span || 1) >= 2 || CD.cols.length <= 2 ? CD.cols : [CD.cols[0], CD.cols[CD.cols.length - 1]];   /* 한 칸 카드 = 첫 칸 + 끝 칸만 */
     o.tbCols = CC.map((c, j) => (j === 0 ? '1fr' : (c.w || '1fr'))).join(' '); o.tbH = CC.map((c) => ({ h: c.h }));
     o.tbR = R.map((r) => ({ c: CC.map((c, j) => ({ v: c.v(r) || '—', fw: j === 0 ? 600 : 400 })), pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (goW) goW(e); else open(r, e); } }));
+    o.emOn = false; o.emL = []; o.emMoreOn = false;
+    if (EMK.indexOf(kind) >= 0) { const ix = new Map(all.map((r, i) => [r, i])), pk = (r) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (goW) goW(e); else open(r, e); };
+      const E = { id: 'gc:' + cid, pk: String(cid), t: CD.t, unit: CD.unit || '건', rows: () => all, key: (r) => String(ix.get(r)), none: CD.none || '해당하는 줄이 없습니다', line: CD.line, kinds: [kind], kind, go: (r, e) => pk(r)(e), cols: CD.cols, mx: CD.mx, feed: CD.feed, card: CD.card, calView: CD.calView || '목록', max: kind === 'cal' || kind === 'mx' ? undefined : 6 };
+      if (CD.date) E.date = (r) => CD.date(r);
+      const V = (this.embedVals1 || this.embedVals).call(this, E, {});
+      o.emL = [Object.assign({}, V, { titD: 'none', titTOn: false, kOn: false, addHdOn: false, dcCfgOn: false, zOn: false, zIn: false })]; o.emOn = true;
+      o.lsOn = false; o.tbOn = false; o.chNone = false; o.emMoreOn = o.moreOn; o.moreOn = false; }
     return o;
   }
   // ●대시
