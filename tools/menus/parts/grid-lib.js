@@ -596,6 +596,7 @@
     const hit = (r, rule) => this.fHit(r, rule);
     if (CF.fl.rules.length) rows = rows.filter(r => CF.fl.m === 0 ? CF.fl.rules.every(x => hit(r, x)) : CF.fl.rules.some(x => hit(r, x)));
     this._srchN = rows.length;   /* 검색창 안 개수(P04b): 검색 · 필터를 거친 줄 수 */
+    if (typeof this.lvPick === 'function') this.lvPick(rows);   /* 보기 색 규칙(대표 261217): 보이는 줄로 1단계 · 2단계 색 칸을 고름 → coverOf */
     { const nw = S.nwId ? data.find((r) => r.nid === S.nwId) : null; this._nwOut = false; if (nw && !chartTab && !rows.includes(nw)) { rows = rows.concat([nw]); this._nwOut = this.tabRows([nw], stab).length > 0; } }
     if (CF.so.length) rows = this.ooRun(() => rows.slice().sort((a, b) => { for (const [at, dir] of CF.so) { const ea = this.attrText(a, at) === '', eb = this.attrText(b, at) === ''; if (ea !== eb) return ea ? 1 : -1; if (ea) continue; const c = this.cmpA(a, b, at); if (c) return dir === 'asc' ? c : -c; } return 0; }));   /* 빈 값은 ↑ ↓ 모두 맨 아래(③-03) */
     else if (this.SPEC().orderCol) { const oc = this.SPEC().orderCol, nv = (r) => { const q = parseFloat(this.attrText(r, oc)); return isNaN(q) ? 1e9 : q; }; rows = rows.slice().sort((a, b) => nv(a) - nv(b)); }   /* 순서 칸(명세 orderCol)이 있으면 그 번호 순서가 기본 — 끌기는 번호를 다시 매김(총괄 261212) */
