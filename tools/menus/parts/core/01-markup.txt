@@ -59,6 +59,7 @@ html[data-narrow] [data-cgrid] .lbc-cv{height:96px!important;aspect-ratio:auto!i
 .lbc-cv .lbc-bk-ln>span{width:100%}
 .lbc-cv .lbc-bk-ln~span{flex:none}
 [data-lst="1"] .lbc-li{display:block;⟦값:글자꼴-본문-강조⟧;line-height:1}
+[data-lst="1"] .lbc-cv{background:var(--ibg) !important;color:var(--iink)}   /* 목록 앞 아이콘 색 = 줄 아이콘(상태 색, 대표 261217) */
 [data-lst="1"] .lbc-cb{top:8px !important}
 [data-lst="1"] .lbc[data-mk="none"]{padding-left:calc(⟦값:간격-24⟧px + ⟦값:간격-틀⟧px + ⟦값:간격-16⟧px) !important}[data-lst="1"] .lbc[data-mk="bar"] .lbc-cv{margin-right:calc(⟦값:간격-24⟧px + ⟦값:간격-1⟧px)}
 [data-lst="1"] .lbc [data-mm]{top:8px !important}
