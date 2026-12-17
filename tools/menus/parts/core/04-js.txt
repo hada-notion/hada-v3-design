@@ -163,7 +163,7 @@
     const em0 = !chartTab && shown.length === 0 && VW.mode !== 3 && VW.mode !== 7 && !(VW.mode === 5 && this.feedOf()), emLine = em0 && !!v.tblOn;
     v.emLineOn = emLine; v.emptyOn = em0 && !emLine; if (v.emptyOn) { v.tblOn = false; v.cardsOn = false; }
     
-    v.mxOn = false; v.pn = this.pnMake(null); if (VW.mode === 7 && !chartTab && this.SPEC().matrix) Object.assign(v, this.mxView(shown));   /* 매트릭스 보기(총괄 261211): 줄 × 열 교차 입력 */
+    v.mxOn = false; v.pn = this.pnMake(null); if (VW.mode === 7 && !chartTab && this.SPEC().matrix) Object.assign(v, this.mxView(shown)); else if (VW.mode === 7 && !chartTab && this.mxAuto()) Object.assign(v, this.mxAutoView(shown, VW));   /* 명세 matrix가 없으면 자동 교차표(칸에서 행 × 열, 대표 261217) */   /* 매트릭스 보기(총괄 261211): 줄 × 열 교차 입력 */
     v.fdOn = false; v.fdPnOn = false; if (VW.mode === 5 && !chartTab && this.feedOf() && !v.emptyOn) Object.assign(v, this.feedView(TB, act, CF, visA)); if (v.fdPnOn) v.asRowOn = false;   /* 피드 보기 = 같은 줄을 글 카드로 */
     const scHid = this.scView(stab) && (this.SPEC().stChips.vals || []).some((x) => !this.scSet().has(x) && this.rows(stab).some((r) => !r.draft && r.status === x));   /* 상태 칩이 꺼서 안 보이는 줄이 있음 */
     const SN = { noun: this.SPEC().noun, tab: TN }; v.emLineT = (q || nf) ? this.slotSay('filterLine', SN) : scHid ? this.slotSay('chipHid', SN) : this.slotSay('tabEmpty', SN) + (this.emptyOf(stab).how ? ' · ' + this.emptyOf(stab).how : ''); v.emLineX = !!(q || nf);
