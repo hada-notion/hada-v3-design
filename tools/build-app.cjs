@@ -255,14 +255,16 @@ window.addEventListener('storage',e=>{ if(e.key===RKEY||e.key==='hada-v3-perm') 
   new MutationObserver(go).observe(document.body,{childList:true,subtree:true}); addEventListener('resize',go); addEventListener('scroll',go,true); addEventListener('input',go,true); })();
 /* 단축키(대표 261208): [ = 왼쪽 사이드 메뉴 열고 닫기 · ] = 오른쪽 채팅 열고 닫기. 글 쓰는 칸·조합 중·Ctrl/Alt/⌘ 함께면 무시 */
 document.addEventListener('keydown',e=>{ if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing) return; const k=e.code==='BracketLeft'?'[':e.code==='BracketRight'?']':e.key; if(k!=='['&&k!==']') return;
-  const t=(e.composedPath&&e.composedPath()[0])||e.target; if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||(t.closest&&t.closest('hada-doc')))) return; const st=comp.state;   /* 그림자 안 편집기(hada-doc)에서 친 [ ]는 글자(대표 261211) */
-  if(k==='['){ if(!('wide' in st)) return; e.preventDefault(); comp.setState({wide:!st.wide}); }
-  else { if(!('chat' in st)) return; e.preventDefault(); const shown=!!st.chat && !(typeof comp.frFit==='function' && comp.frFit().chat); comp.setState(shown?{chat:false, cuser:true}:{chat:true, cuser:true}); } });   /* 눈에 보이는 상태 기준: 좁은 자리 자동 접힘(chat:true인데 64)에서는 ]가 펼침 — 보조창이 열려 있어도(대표 261214) */
+  const t=(e.composedPath&&e.composedPath()[0])||e.target; if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||(t.closest&&t.closest('hada-doc')))) return;   /* 그림자 안 편집기(hada-doc)에서 친 [ ]는 글자(대표 261211) */
+  if(brk(k)) e.preventDefault(); });
+function brk(k){ const st=comp.state; if(k==='['){ if(!('wide' in st)) return false; comp.setState({wide:!st.wide}); return true; }
+  if(!('chat' in st)) return false; const shown=!!st.chat && !(typeof comp.frFit==='function' && comp.frFit().chat); comp.setState(shown?{chat:false, cuser:true}:{chat:true, cuser:true}); return true; }   /* 눈에 보이는 상태 기준: 좁은 자리 자동 접힘(chat:true인데 64)에서는 ]가 펼침 — 보조창이 열려 있어도(대표 261214) */
 /* 사이드 메뉴 아래 [메뉴 편집] = 설정 > 메뉴(menustd, 대표 261208 — DB 관리의 메뉴 편집 탭은 261213 설정 › 메뉴 한 곳으로 모음) */
 document.addEventListener('click',e=>{ const b=e.target.closest('aside[aria-label="사이드 메뉴"] button'); if(!b || b.textContent.trim()!=='메뉴 편집') return; e.stopPropagation();
   const st=comp.state; if(ID==='menustd') return;
   const sync={}; SYNC.forEach(x=>{ if(x in st) sync[x]=st[x]; }); lastKey='12,3'; send({go:'menustd', rs:12, ss:3, sync}); },true);
 window.addEventListener('message',e=>{ const d=e.data; if(!d||!d.hada||d.from) return;
+  if(d.key==='['||d.key===']'){ brk(d.key); return; }   /* 껍데기에서 누른 [ ] (메뉴 · 빈 곳을 누른 뒤 초점이 껍데기에 있을 때, 대표 261217 '[ ] 단축키 사라졌어?') */
   if(d.key==='esc'){ try{ window.focus(); }catch(e){} (document.activeElement||document.body).dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true})); return; }   /* 껍데기에서 누른 Esc — 화면 안에서 누른 것과 같은 길, 다음 Esc부터는 화면이 바로 받음 */
   if('act' in d){ active=!!d.act; if(active){ lastAt=null; mark(); } }
   if('setCur' in d) comp.setState('f_cur' in comp.state ? {f_cur:d.setCur, f_open:false} : {cur:d.setCur, open:false});   // 관 칸: 틀 공용 화면은 f_cur, 학생 표 계열은 cur
@@ -611,7 +613,8 @@ const touch=id=>{ const i=LRU.indexOf(id); if(i>=0) LRU.splice(i,1); LRU.push(id
 /* 미리 불러오기 뺌(261214 화면 속도): 들어가자마자 시작하기 화면 11개를 몰래 불러 CPU를 6초 넘게 씀(4배 느린 CPU에서 스크립트 3.4~3.8초) — 그동안 누른 화면이 2~3배 느려짐.
    화면은 처음 누를 때 불러옴(PEND로 ready 뒤 자리 보냄). 재 본 숫자: 과제 log · 2-4 보고 */
 /* Ctrl K 검색 창은 틀에서 뗌(대표 261213) — 껍데기 Ctrl K 넘기기도 뺌 */
-window.addEventListener('keydown',e=>{ if(e.key!=='Escape'||e.defaultPrevented||e.isComposing||!cur) return; const t=e.target; if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]')) return; if(document.querySelector('[role=dialog][aria-modal=true]')) return; post(cur,{key:'esc'}); });   /* Esc: 초점이 껍데기(메뉴 · 경로를 누른 뒤)에 있어도 지금 화면의 Esc 겹 순서대로(규칙 5-9, 대표 작업 261213 개별 페이지가 Esc로 안 닫힘) — 껍데기 자기 겹(프로필 메뉴 등)은 preventDefault로 먼저 */   /* Ctrl K: 초점이 껍데기에 있어도 지금 화면의 검색 창(대표 261209 범위 6) */
+window.addEventListener('keydown',e=>{ if(e.key!=='Escape'||e.defaultPrevented||e.isComposing||!cur) return; const t=e.target; if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]')) return; if(document.querySelector('[role=dialog][aria-modal=true]')) return; post(cur,{key:'esc'}); });
+window.addEventListener('keydown',e=>{ if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.defaultPrevented||!cur) return; const k=e.code==='BracketLeft'?'[':e.code==='BracketRight'?']':e.key; if(k!=='['&&k!==']') return; const t=e.target; if(t&&(t.isContentEditable||(t.closest&&t.closest('input,textarea,select,[contenteditable="true"]')))) return; e.preventDefault(); post(cur,{key:k}); });   /* [ ] = 사이드 메뉴 · 채팅 열고 닫기 — 초점이 껍데기에 있어도 지금 화면으로 넘김 */   /* Esc: 초점이 껍데기(메뉴 · 경로를 누른 뒤)에 있어도 지금 화면의 Esc 겹 순서대로(규칙 5-9, 대표 작업 261213 개별 페이지가 Esc로 안 닫힘) — 껍데기 자기 겹(프로필 메뉴 등)은 preventDefault로 먼저 */   /* Ctrl K: 초점이 껍데기에 있어도 지금 화면의 검색 창(대표 261209 범위 6) */
 function show(id){ cur=id; load(id); touch(id); IDS.forEach(x=>{ fr(x).classList.toggle('on',x===id); post(x,{act:x===id}); }); const f=fr(id); try{ f.focus(); f.contentWindow.focus(); }catch(e){} }
 window.addEventListener('message',e=>{ const m=e.data; if(!m||!m.hada||!m.from) return;
   if(m.logout){ logout(); return; }
