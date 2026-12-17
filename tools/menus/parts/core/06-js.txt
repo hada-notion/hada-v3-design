@@ -570,7 +570,7 @@
     if (this._asRec === undefined || this._asRec === k) { this._asRec = k; return; } const was = this._asRec; this._asRec = k;
     const ceOn = S.ce && !S.ce.ghost && !(nm != null && (String(S.ce.rk) === nm || String(S.ce.key) === nm)), clr = ceOn || S.asFd || S.emDr;   /* 칸 편집이 새 보조창 기록의 것이면(표에서 그 줄 칸을 고치다 보조창이 따라온 경우) 둠 */ if (clr) setTimeout(() => { const T = this.state, o = {}; if (ceOn && T.ce && !T.ce.ghost) Object.assign(o, { ce: null, cv: '', cvErr: '', ceCal: null }); if (T.asFd) o.asFd = null; if (T.emDr) o.emDr = null; if (Object.keys(o).length) this.setState(o); }, 0);
     if (k != null && was != null && typeof document !== 'undefined') setTimeout(() => { const b = document.querySelector('[data-aside] > .aspb'); if (b) b.scrollTop = 0; }, 0); }
-  renderVals() { this.asRecGuard(); const v = this.renderVals0(); this.frameApply(v); this.headApply(v);
+  renderVals() { this.asRecGuard(); const v = this.renderVals0(); this.frameApply(v); this.headApply(v); this.hpLift(v);
     const pgM = this._frMenu || [], pgG = pgM[this.state.rs], pgU = pgG && pgG[1][this.state.ss];
     if (v.crumbTOn && pgG && pgU) { v.crumbA = pgG[0]; v.crumbB = pgU[0]; const list = v.crumbPickB, G = pgG[0]; v.crumbPickA = () => { list(); try { const grp = (this._frMenu || []).find((x) => x[0] === G), j = grp ? this.frFirstSub(grp[1], G) : 0, w = window.parent && window.parent !== window ? window.parent : window; if (grp && grp[1][j]) w.location.hash = '#/' + encodeURIComponent(G) + '/' + encodeURIComponent(grp[1][j][0]); } catch (e) { /* 이동 못 하면 목록만 */ } }; }   /* 개별 페이지 경로 = 큰 메뉴 › 하위 메뉴 › 대상(표 엔진이 붙인 보기 탭 이름을 덮음) */    this.ringFit(); this.tabFit(); this.cbSync(); return v; }
   // 체크박스: 화면 속성(checked)을 상태(data-on)에 맞춤 — 같은 칸을 다시 쓰는 그리기에서 속성이 어긋나지 않게
@@ -588,6 +588,10 @@
     if (typeof ResizeObserver !== 'undefined') { const RO = window.__tbxRO || (window.__tbxRO = new ResizeObserver(() => requestAnimationFrame(fit))), SEEN = window.__tbxSeen || (window.__tbxSeen = new WeakSet()); document.querySelectorAll('[data-tbxbox]').forEach((b) => { if (!SEEN.has(b)) { SEEN.add(b); RO.observe(b); } }); if (!window.__tbxGc) { window.__tbxGc = 1; setTimeout(() => { window.__tbxGc = 0; RO.disconnect(); window.__tbxSeen = new WeakSet(); document.querySelectorAll('[data-tbxbox]').forEach((b) => { window.__tbxSeen.add(b); RO.observe(b); }); }, 5000); } }   /* 5초마다 지금 있는 상자로 다시 붙임(사라진 표 상자 관찰 정리) */   /* 창 크기는 그대로인데 표 폭만 바뀔 때(사이드 메뉴 · 보조창 열고 닫기, 대표 261211)도 테두리를 다시 잼 */
     setTimeout(fit, 0);
   }
+  /* 머리 줄 본문 전환(대표 261217 결정 머리줄-본문전환): 메뉴마다 탭 / 기간 / 없음. 명세 sw로 정하고, 없으면 보이는 탭이 둘 이상 = '탭', 아니면 '기간'(기간 넘김이 있는 보기일 때만 보임 — 없으면 '없음'과 같음).
+     보기의 기간 넘김(캘린더 calPn · 매트릭스 pn)은 머리 줄로 올림: '기간' = 탭 자리(왼쪽, hpL) · '탭' = 필터칩 자리(돋보기 왼쪽, hpR). '없음' = 올리지 않음. 끼워 넣은 화면(emb)은 그대로 */
+  swKind(v) { const P = this.SPEC(); if (P.sw) return P.sw; return (v.tabs || []).filter((t) => t.disp !== 'none').length > 1 ? '탭' : '기간'; }
+  hpLift(v) { v.hpL = false; v.hpR = false; v.hp = this.pnMake ? this.pnMake(null) : { on: false }; if (typeof window !== 'undefined' && window.hadaPage && window.hadaPage.emb) return; const K = v.calOn && v.calPn && v.calPn.on ? 'calPn' : (v.mxOn && v.pn && v.pn.on ? 'pn' : ''); if (!K) return; const SW = this.swKind(v); if (SW === '없음') return; v.hp = v[K]; v[K] = Object.assign({}, v[K], { on: false }); if (SW === '기간') v.hpL = true; else v.hpR = true; }
   renderVals0() {
     const v = Object.assign({}, this.shellVals(), this.boardVals());
     if (v.rows) v.rows = v.rows.map(r => ({ ...r, pick: () => { if (r.pick) r.pick(); if (!this.asideBlock()) this.setState({ aside: true, none: false }); } }));
