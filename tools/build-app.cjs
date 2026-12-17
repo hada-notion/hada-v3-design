@@ -256,8 +256,8 @@ window.addEventListener('storage',e=>{ if(e.key===RKEY||e.key==='hada-v3-perm') 
 /* 단축키(대표 261217 — 맨 [ ]는 글자 입력과 겹쳐 Alt를 붙임): Alt+[ = 왼쪽 사이드 메뉴 열고 닫기 · Alt+] = 오른쪽 채팅 열고 닫기. 글 쓰는 칸 안에서도 됨(Alt 조합은 글자가 아님) · 조합 중·Ctrl/⌘ 함께면 무시. 자판 자리(e.code)로 봄 — 맥 Option+[는 다른 글자를 냄 */
 document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey||e.isComposing) return; const k=e.code==='BracketLeft'?'[':e.code==='BracketRight'?']':''; if(!k) return;
   if(brk(k)) e.preventDefault(); });
-function brk(k){ const st=comp.state; if(k==='['){ if(!('wide' in st)) return false; comp.setState({wide:!st.wide}); return true; }
-  if(!('chat' in st)) return false; const shown=!!st.chat && !(typeof comp.frFit==='function' && comp.frFit().chat); comp.setState(shown?{chat:false, cuser:true}:{chat:true, cuser:true}); return true; }   /* 눈에 보이는 상태 기준: 좁은 자리 자동 접힘(chat:true인데 64)에서는 ]가 펼침 — 보조창이 열려 있어도(대표 261214) */
+function brk(k){ const st=comp.state; if(!((k==='['?'wide':'chat') in st)) return false; const b=[...document.querySelectorAll(k==='['?'[data-sidetg]':'[data-chattg]')].find(x=>x.getClientRects().length); if(b) b.classList.add('tbn-hit');   /* 단축키로 눌러도 단추가 눌린 모양(되돌리기 단추와 같은 tbn) — 눌린 모양을 보인 뒤 열고 닫음 */
+  setTimeout(()=>{ if(b) b.classList.remove('tbn-hit'); const s2=comp.state; if(k==='['){ comp.setState({wide:!s2.wide}); return; } const shown=!!s2.chat && !(typeof comp.frFit==='function' && comp.frFit().chat); comp.setState(shown?{chat:false, cuser:true}:{chat:true, cuser:true}); }, b?120:0); return true; }   /* 눈에 보이는 상태 기준: 좁은 자리 자동 접힘(chat:true인데 64)에서는 ]가 펼침 — 보조창이 열려 있어도(대표 261214) */
 /* 사이드 메뉴 아래 [메뉴 편집] = 설정 > 메뉴(menustd, 대표 261208 — DB 관리의 메뉴 편집 탭은 261213 설정 › 메뉴 한 곳으로 모음) */
 document.addEventListener('click',e=>{ const b=e.target.closest('aside[aria-label="사이드 메뉴"] button'); if(!b || b.textContent.trim()!=='메뉴 편집') return; e.stopPropagation();
   const st=comp.state; if(ID==='menustd') return;
