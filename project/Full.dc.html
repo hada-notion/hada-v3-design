@@ -45,7 +45,7 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 /* 움직이는 동안(.24초) 칸이 좁아지며 글이 줄바꿈 · 깨졌다 돌아오는 것 막음 — 줄바꿈 끄고 넘친 곳은 자름 */
 [data-root].moving *{white-space:nowrap!important;flex-wrap:nowrap!important}
 [data-root].moving main,[data-root].moving [aria-label^="화면 머리"],[data-root].moving aside[data-aside]{overflow:hidden}
-/* 개별 페이지(⤢) 주인 보조창 폭(7차-d): 틀의 보조창 폭 한 값(--ow = awNow: 처음 380 · 손으로 340~760 · 저장 lx.aw)을 주인 보조창(iframe)에도 같게. 손잡이(.awh)는 주인 보조창 왼쪽 가장자리로 옮겨 같은 손잡이 · 끌기 · 두 번 누르면 기본 · 화살표 키 */
+/* 개별 페이지(⤢) 주인 보조창 폭(7차-d): 틀의 보조창 폭 한 값(--ow = awNow: 처음 380 · 손으로 380~760 · 저장 lx.aw)을 주인 보조창(iframe)에도 같게. 손잡이(.awh)는 주인 보조창 왼쪽 가장자리로 옮겨 같은 손잡이 · 끌기 · 두 번 누르면 기본 · 화살표 키 */
 @keyframes chatfade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.chatfade{animation:none!important}}
 @keyframes chshow{0%,82%{opacity:0}100%{opacity:1}}
@@ -1049,7 +1049,7 @@ class Component extends DCLogic {
       v.asClosing = !on && this._asClosing > Date.now(); v.asideCls = v.asClosing ? 'asout' : ''; }
     v.asideDisp = on || v.asClosing ? 'flex' : 'none';
     { const k = v.sideW + ',' + v.chatW + ',' + (on ? 1 : 0) + (v.asClosing ? 'c' : ''), mk = this._mvK; this._mvK = k;   /* 열고 닫는 움직임 동안 글줄바꿈 · 깨짐 막기(대표 261211): 레이아웃이 바뀌면 루트에 moving을 잠깐 붙임 */
-      if (mk !== undefined && mk !== k && typeof document !== 'undefined' && document.querySelector) { const r = document.querySelector('[data-root]'); if (r) { r.classList.add('moving'); clearTimeout(this._mvT); this._mvT = setTimeout(() => r.classList.remove('moving'), 320); } } } v.asideW = flip && on ? this.awNow() : Math.min(this.awNow(), this.awMax()); v.asOwW = this.awNow(); v.asAwV = v.asPg === '1' ? v.asOwW : v.asideW;   /* 개별 페이지(⤢)의 주인 보조창도 같은 폭 값(처음 380 · 손으로 340~760 · 같은 저장 lx.aw) — --ow로 css가 받음 */ v.awDown = (e) => this.awStart(e); v.awKey = (e) => this.awKeyH(e); v.closeAside = close; v.asideLabel = label || '보조창'; }
+      if (mk !== undefined && mk !== k && typeof document !== 'undefined' && document.querySelector) { const r = document.querySelector('[data-root]'); if (r) { r.classList.add('moving'); clearTimeout(this._mvT); this._mvT = setTimeout(() => r.classList.remove('moving'), 320); } } } v.asideW = flip && on ? this.awNow() : Math.min(this.awNow(), this.awMax()); v.asOwW = this.awNow(); v.asAwV = v.asPg === '1' ? v.asOwW : v.asideW;   /* 개별 페이지(⤢)의 주인 보조창도 같은 폭 값(처음 380 · 손으로 380~760 · 같은 저장 lx.aw) — --ow로 css가 받음 */ v.awDown = (e) => this.awStart(e); v.awKey = (e) => this.awKeyH(e); v.closeAside = close; v.asideLabel = label || '보조창'; }
   // 메뉴 아이콘 바꾸기(대표 261211 "제목 아이콘도 눌러서 바꾸게"): 제목 아이콘 = 지금 메뉴 아이콘 = 사이드 메뉴 칸 아이콘. 고른 것은 'hada-v3-menuic' = { "큰,작은": {k: 모양 이름, d: path} }
   mnKey() { const S = this.state || {}; return (S.rs ?? 2) + ',' + (S.ss ?? 0); }
   menuIconOf(g, sub) { const M = this._frMenu || [], gi = M.findIndex((x) => x[0] === g), it = gi < 0 ? null : (M[gi][1] || []).find((x) => x[0] === sub); return it ? it[1] : ''; }   /* 큰 메뉴·칸 이름으로 사이드 아이콘 경로 — 줄이 무엇인가(대상 종류)에 따라 대표 메뉴 아이콘을 쓸 때(명세 icon.메뉴 = [큰 메뉴, 칸], 대표 261212) */
