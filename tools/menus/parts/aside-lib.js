@@ -331,9 +331,14 @@
       inKey: (ev) => { const a = this.propLongKey(ev); if (a === 'save') { if (ev.preventDefault) ev.preventDefault(); save(ev.target.value); } else if (a === 'cancel') { if (ev.preventDefault) ev.preventDefault(); this._inFoc = null; cancel(); } },
       inBlur: (ev) => { if (this.state.ie === id) save(ev && ev.target ? ev.target.value : ''); } })] }; }
   /* 보조창 정보 묶음 = 세그먼트 탭(대표 261217 '보조창에서는 세그먼트 탭으로'): 묶음이 둘 이상이면 머리 이름을 알약 단추로 늘어놓고 고른 묶음 하나만 보임 · 고른 이름은 줄을 옮겨도 유지(state.asSeg) · 개별 페이지 · 새 줄은 전부 펼침(off) */
-  asSegVals(G, off) { const L = (G || []).filter((g) => g && g.title), on = !off && L.length > 1; if (!on) return { secs: G || [], segOn: false, segs: [] };
+  /* 세그먼트 탭 값 = 하나(대표 261218 '동일 소스로 동일하게'): 마크업 원본 tools/parts/tpl/seg.html · 쓰는 곳 = 보조창 정보 묶음(ah.segSg) · 보조창 캘린더 보기(em.cvSeg)
+     L = [{ t, on, go }], o = { aria, full(폭 채움), st(덧붙일 꼴) } → [{ … }] (마크업이 sc-for 한 번으로 받음) */
+  segMake(L, o) { o = o || {}; return [{ aria: o.aria || '', wfx: 'none', bfx: o.full ? '1 0 auto' : '0 0 auto', st: (o.full ? 'width:100%;box-sizing:border-box;' : '') + (o.st || ''),
+    L: (L || []).map((x) => ({ t: x.t, on: x.on ? 'true' : 'false', bg: x.on ? '⟦값:회색-1⟧' : 'transparent', ink: x.on ? '⟦값:회색-9|글자⟧' : '⟦값:회색-6|글자⟧', sh: x.on ? '⟦값:그림자-작게⟧' : 'none', go: x.go })) }]; }
+  /* 보조창 정보 묶음 = 세그먼트 탭(대표 261217 '보조창에서는 세그먼트 탭으로'): 묶음이 둘 이상이면 고른 묶음 하나만 보임 · 고른 이름은 줄을 옮겨도 유지(state.asSeg) · 개별 페이지 · 새 줄은 전부 펼침(off) */
+  asSegVals(G, off) { const L = (G || []).filter((g) => g && g.title), on = !off && L.length > 1; if (!on) return { secs: G || [], segOn: false, segSg: [] };
     const cur = L.find((g) => g.title === this.state.asSeg) || L[0];
-    return { secs: [Object.assign({}, cur, { bt: '0', pt: '0', td: 'none' })], segOn: true, segs: L.map((g) => { const o = g === cur; return { t: g.title, on: o ? 'true' : 'false', bg: o ? '⟦값:회색-1⟧' : 'transparent', ink: o ? '⟦값:회색-9|글자⟧' : '⟦값:회색-6|글자⟧', sh: o ? '⟦값:그림자-작게⟧' : 'none', go: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ asSeg: g.title, ie: null }); } }; }) }; }
+    return { secs: [Object.assign({}, cur, { bt: '0', pt: '0', td: 'none' })], segOn: true, segSg: this.segMake(L.map((g) => ({ t: g.title, on: g === cur, go: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ asSeg: g.title, ie: null }); } })), { aria: '정보 묶음', full: true, st: 'margin-bottom:⟦값:간격-기본⟧px' }) }; }
   asSecs(G, c, from) {
     const { S, sel0, accent } = c, r0 = sel0 || {}, lk = S.ce && !S.ce.ghost && S.ce.key === this.rowKey(r0) ? S.ce.k : (S.cs && (!S.ce || S.ce.ghost) && sel0 && S.cs.key === this.sk(r0) ? this.cellKey(r0, S.cs.a) : null), n0 = from || 0;   /* 표에서 고른 칸 = 보조창 같은 칸도 강조(대표 261210 '같은 속성 하이라이트') */
     return G.map((g, gi) => ({ title: g.title, tc: accent, bt: gi + n0 ? '1px solid #DAD8D2' : '0', pt: gi + n0 ? '⟦값:간격-묶음⟧px' : '0', rows: g.rows.map((x) => { const on = lk ? lk === x.id : !!(S.cs && sel0 && S.cs.key === this.sk(r0) && (!S.ce || S.ce.ghost) && x.k === S.cs.a), hp = S.hlp === x.id && this._hlpOn === x.id;

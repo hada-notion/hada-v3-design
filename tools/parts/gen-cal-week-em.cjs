@@ -30,6 +30,12 @@ function put(file, label, k, blk) {
   const next = s.slice(0, a) + S0 + (k === 'cw' ? blk.slice(S0.length, -E0.length) : blk) + E0 + s.slice(b + E0.length); return { s, next };
 }
 let bad = 0;
+// 세그먼트 탭 = 원본 하나(대표 261218 '정보의 세그먼트 탭과 다른 탭의 세그먼트 탭 동일 소스로'): tools/parts/tpl/seg.html → <!--seg:<값 이름>:start-->…<!--seg:end--> 자리마다 사본(목록 값 이름만 바꿈). 값은 엔진 segMake 하나.
+{ const SG = rawRead(path.join(TPL, 'seg.html')).replace(/\n+$/, '');
+  for (const f of ['aside-embed.html', 'aside-props.html']) { const F = path.join(TPL, f), s0 = rawRead(F);
+    const s1 = s0.replace(/<!--seg:([\w.]+):start-->[\s\S]*?<!--seg:end-->/g, (all, v) => '<!--seg:' + v + ':start-->' + SG.split('{{sgL}}').join('{{' + v + '}}') + '<!--seg:end-->');
+    if (s1 !== s0) { if (check) { console.error('✗ 다름 ' + f + ' (세그먼트 탭 사본)'); bad++; } else { fs.writeFileSync(F, s1); console.log('썼음 ' + f + ' (세그먼트 탭)'); } } } }
+
 const T1 = path.join(TPL, 'aside-embed.html'), r1 = put(T1);
 if (!r1) { console.error('✗ aside-embed.html 에 <!--cw:start--> 자리가 없음'); process.exit(1); }
 if (r1.next !== r1.s) { if (check) { console.error('✗ 다름 aside-embed.html (캘린더 주간 사본)'); bad++; } else { fs.writeFileSync(T1, r1.next); console.log('썼음 aside-embed.html'); } }
