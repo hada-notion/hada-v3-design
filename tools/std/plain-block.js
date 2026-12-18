@@ -125,7 +125,7 @@
       col = (n) => { const x = this.optBy ? this.optBy(n) : null; return x ? [x.bg, x.ink, x.dot] : (FB[n] || FB['초록']); }, SY = ['\u2713', '!', '\u00d7'];
     const st = (C.states || []).map((x, i) => { const o = typeof x === 'string' ? { v: x } : x; return { v: o.v, sym: o.sym || SY[i] || '\u2713', c: col(o.color || ['초록', '주황', '빨강'][i] || '초록') }; });
     const dk = C.day ? K(C.day) : null, d10 = (r) => String(r[dk] || '').replace(/[-/]/g, '.').slice(0, 10);
-    return Object.assign({ col: C.col, none: C.none || '미체크', states: st, bulk: C.bulk === undefined ? false : C.bulk, memo: C.memo || false }, dk ? { when: { day: d10 } } : {});
+    return Object.assign({ col: C.col, none: C.none || '미체크', states: st, bulk: C.bulk === undefined ? false : C.bulk, memo: C.memo }, dk ? { when: { day: d10 } } : {});
   }
   plFeedOn() { return this.feedOn(); }
   /* 기록 탭 = 본문 칸(명세 feed.body)을 공용 편집기(hada-doc)로 — 쓰는 대로 lx.ed에 저장(0.6초 쉬면), 되돌리기는 보조창을 닫을 때 한 번 알림 */
