@@ -121,12 +121,13 @@
         document.documentElement.setAttribute('data-embopen', '1');
         var openRow = function (k) { try { var R = typeof C.rows === 'function' ? C.rows() : (typeof C.stuData === 'function' ? C.stuData() : []), i = -1; for (var x = 0; x < R.length; x++) if (C.rowKey && String(C.rowKey(R[x])) === String(k)) { i = x; break; } if (i >= 0) { set0(Object.assign({ row: i, aside: true, none: false, pg: false }, PC ? { dtab: 0, apg: null } : {})); return; } var n = typeof C.TL === 'function' ? (C.TL() || []).length : 0; for (var j = 0; j < n; j++) { var Rj = C.rows(j) || []; for (var y = 0; y < Rj.length; y++) if (C.rowKey && String(C.rowKey(Rj[y])) === String(k)) { set0({ stab: j }); setTimeout(function (jj, yy) { return function () { set0(Object.assign({ row: yy, aside: true, none: false, pg: false }, PC ? { dtab: 0, apg: null } : {})); }; }(j, y), 0); return; } } } catch (e) { /* 못 찾으면 그대로 */ } };   /* 지금 탭에 없으면 다른 보기 탭에서 찾아 그 탭으로(공통 캘린더 블록 누름 — 완료 · 다른 상태 줄, 대표 261217) */
         window.addEventListener('message', function (e) { if (e && e.data && e.data.hadaOpen != null) openRow(e.data.hadaOpen); });
-        var tries = 0, go = function () { if (++tries > 30) return; openRow(openKey); if (!C.state || C.state.row == null) setTimeout(go, 100); }; setTimeout(go, 0);
+        var okSet = function () { try { if (window.frameElement) window.frameElement.setAttribute('data-ok', '1'); } catch (e) { /* 다른 출처면 그대로 */ } };   /* 줄 페이지가 열린 뒤에 보임 — 그 메뉴의 메인 캘린더 · 표가 먼저 비치지 않게(대표 261218 '블록을 누르면 메인 캘린더가 한번 보이고 넘어감') */
+        var tries = 0, go = function () { if (++tries > 30) { okSet(); return; } openRow(openKey); if (!C.state || C.state.row == null) setTimeout(go, 100); else requestAnimationFrame(function () { requestAnimationFrame(okSet); }); }; setTimeout(go, 0);
       }
-      if (pd || !rules.length || typeof C.cfgKeyOf !== 'function' || typeof C.TL !== 'function') { try { if (window.frameElement) window.frameElement.setAttribute('data-ok', '1'); } catch (e) { /* 그대로 */ } return; }   /* 페이지 대시보드(pd)는 화면이 규칙을 읽어 스스로 거름(hadaPage.rules) — 표 필터를 걸지 않음 */
+      if (pd || !rules.length || typeof C.cfgKeyOf !== 'function' || typeof C.TL !== 'function') { if (!openKey) try { if (window.frameElement) window.frameElement.setAttribute('data-ok', '1'); } catch (e) { /* 그대로 */ } return; }   /* 줄 열기(open)는 위 go가 줄을 연 뒤 data-ok */   /* 페이지 대시보드(pd)는 화면이 규칙을 읽어 스스로 거름(hadaPage.rules) — 표 필터를 걸지 않음 */
       setTimeout(function () {
         putRules(C, rules);
-        setTimeout(function () { try { if (window.frameElement) window.frameElement.setAttribute('data-ok', '1'); } catch (e) { /* 다른 출처면 그대로 */ } }, 30);   /* 틀을 숨기고 필터까지 건 뒤에 보임(불러오는 동안 메뉴 틀이 비치지 않게) */
+        if (!openKey) setTimeout(function () { try { if (window.frameElement) window.frameElement.setAttribute('data-ok', '1'); } catch (e) { /* 다른 출처면 그대로 */ } }, 30);   /* 틀을 숨기고 필터까지 건 뒤에 보임(불러오는 동안 메뉴 틀이 비치지 않게) */
       }, 0);
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else setTimeout(apply, 0);
