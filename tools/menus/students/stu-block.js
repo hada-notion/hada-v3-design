@@ -221,8 +221,10 @@
       stChips: { vals: ['문의 중', '등록 보류'], now: ['문의 중'], label: '구분', key: (r) => (hold(r) ? '등록 보류' : '문의 중') }, empty: { how: '문의 중인 학생이 없습니다 — 새 문의는 [+]로 추가합니다' } });
     const on = Object.assign({}, t2, { label: '재원생', status: undefined, rows: () => this.stuByStatus(['재원', '휴원']), stChips: { get vals() { return [...new Set(self.stuByStatus(['재원', '휴원']).flatMap(cls))].sort((a, b) => (a === '반 없음') - (b === '반 없음') || a.localeCompare(b)); }, label: '클래스', key: cls }, empty: { how: '신규문의 학생을 수강등록하면 여기로 옵니다' } }), self = this;
     const off = Object.assign({}, t3, { label: '퇴원생' });
+    const XF = { name: '첫 수업', prop: '날짜', type: 'date', get: (r) => this.stuNewFirst(r), ph: '', noGroup: true, calNo: true, note: '화면 계산 칸 — 가장 이른 수강 시작일(읽기만)' };
+    const pre = Object.assign({}, B.tabs.find((t) => t.status === '수강 예정') || {}, { label: '수강 예정', status: undefined, rows: () => this.stuByStatus(['수강 예정']), cols: [XF].concat(t2.cols || []), empty: { how: '신규문의 학생을 수강등록하면 첫 수업 전까지 여기 보입니다' } });   /* 수강 예정 = 첫 수업 준비 대상(대표 261218 '수강 예정만 탭', 등록 보류는 신규문의 칩) */
     const more = S1.tabs.slice(1).filter((t) => t && t.label !== '등록보류').concat(S2.tabs.slice(1).filter((t) => t && t.label !== '휴원'));
-    const S = Object.assign({}, S1, { tabs: [inq, on, off].concat(more), chartTab: S1.chartTab, chartFirst: false, group: undefined, groupDays: undefined, noAll: true, stChips: undefined, view: 2, xcols: (S1.xcols || []).concat((S3.xcols || []).filter((c) => !(S1.xcols || []).some((x) => x.name === c.name))) });
+    const S = Object.assign({}, S1, { tabs: [inq, pre, on, off].concat(more), chartTab: S1.chartTab, chartFirst: false, group: undefined, groupDays: undefined, noAll: true, stChips: undefined, view: 2, xcols: (S1.xcols || []).concat([XF], (S3.xcols || []).filter((c) => !(S1.xcols || []).some((x) => x.name === c.name))) });
     Object.defineProperty(S, 'readOnly', { enumerable: true, configurable: true, get: () => { let t = null; try { t = this.tabOf((this.state && this.state.stab) || 0); } catch (e) { t = null; } return t && t.label && t.label !== '신규문의' ? { why: '학생 추가는 신규문의 탭에서 합니다', only: 'add' } : (t && t.label === '퇴원생' ? S3.readOnly : undefined); } });
     return S; }
   stuAddOnlyInq(S) { const tb = () => { try { return this.tabOf((this.state && this.state.stab) || 0); } catch (e) { return null; } };
