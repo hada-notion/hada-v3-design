@@ -12,7 +12,8 @@
       return this.libKind(this.libSchFix(q)); });
   }
   // 사용 학교 = 학교 열쇠(id) 배열(대표 261211 합동 설계): 옛 이름 글('하다중학교, 새봄중학교')은 읽을 때 id로 한 번 바꿈 — 이름을 못 찾으면 비움(저장은 다음 고침 때 id로 남음)
-  libSchL() { if (typeof this.slL === 'function') return this.slL(); try { const L = JSON.parse(localStorage.getItem('hada-v3-schools') || 'null'); if (Array.isArray(L)) return L; } catch (e) { } return [['s1', '하다초등학교'], ['s2', '하다중학교'], ['s3', '새봄중학교'], ['s4', '하다고등학교'], ['s5', '새봄고등학교']].map((a) => ({ id: a[0], name: a[1], inUse: true })); }   /* 학교 목록 = 학교 화면의 저장 한 곳(라이브러리 화면엔 학교 코드가 없어 같은 저장을 직접 읽음 · 처음이면 학교 예시) */
+  libSchL() { if (this._lsl) return this._lsl; const L = this.libSchL0(); this._lsl = L; Promise.resolve().then(() => { this._lsl = null; }); return L; }   /* 한 번 그리는 동안은 한 번만 읽음 */
+  libSchL0() { if (typeof this.slL === 'function') return this.slL(); try { const L = JSON.parse(localStorage.getItem('hada-v3-schools') || 'null'); if (Array.isArray(L)) return L; } catch (e) { } return [['s1', '하다초등학교'], ['s2', '하다중학교'], ['s3', '새봄중학교'], ['s4', '하다고등학교'], ['s5', '새봄고등학교']].map((a) => ({ id: a[0], name: a[1], inUse: true })); }   /* 학교 목록 = 학교 화면의 저장 한 곳(라이브러리 화면엔 학교 코드가 없어 같은 저장을 직접 읽음 · 처음이면 학교 예시) */
   libSchIds(v) { const L = this.libSchL(), out = []; (Array.isArray(v) ? v : String(v == null ? '' : v).split(/\s*,\s*/)).forEach((x) => { x = String(x).trim(); const o = x && (L.find((s) => s.id === x) || L.find((s) => s.name === x)); if (o && out.indexOf(o.id) < 0) out.push(o.id); }); return out; }
   libSchFix(r) { const a = this.libSchIds(r.sch), same = Array.isArray(r.sch) && r.sch.length === a.length && r.sch.every((x, i) => x === a[i]); return same || (!r.sch && !a.length) ? r : Object.assign({}, r, { sch: a }); }
   // 사용 학교는 유형과 상관없이 어느 교재에서나 고름(대표 261212 — 학교 부교재·연계 교재도 있음). 학교를 골라도 교재 유형은 바뀌지 않음(교과서 보기 = 유형 걸러 보기 그대로)
@@ -37,4 +38,5 @@
   }
   // 다른 화면용: 진도 화면의 저장(lx)을 읽어 같은 계산 → [{클래스, 교재, 진도율 0~1, 상태, 단원, 개별학생}]
   progRows() { return this.progRowsX(this.calLx('prog')).map((r) => ({ '클래스': r.name, '교재': r.book, '진도율': Number(r.rate) || 0, '상태': r.status, '단원': r.unit || '', '개별학생': r.stu || '' })); }
-  subC() { const o = { '수학': this.optClr('파랑'), '영어': this.optClr('주황'), '국어': this.optClr('초록'), '과학': this.optClr('청록') }; if (this.subjRows) this.subjRows().forEach((r) => { const c = this.optColOf('영역', r[1]) || this.optColOf('교과', r[1]) || o[r[1]]; if (c) o[r[0]] = c; }); return o; }   /* 과목 색 = 그 과목 영역의 색(옵션 영역 · 옛 키 교과 · 없으면 큰 과목 처음 색) */   /* 과목 색(라이브러리 · 학교 화면이 함께) */
+  subC() { if (this._subC) return this._subC; const o = this.subC0(); this._subC = o; Promise.resolve().then(() => { this._subC = null; }); return o; }   /* 한 번 그리는 동안은 한 번만 셈(카드마다 다시 세면 무거웠음, 대표 261218) */
+  subC0() { const o = { '수학': this.optClr('파랑'), '영어': this.optClr('주황'), '국어': this.optClr('초록'), '과학': this.optClr('청록') }; if (this.subjRows) this.subjRows().forEach((r) => { const c = this.optColOf('영역', r[1]) || this.optColOf('교과', r[1]) || o[r[1]]; if (c) o[r[0]] = c; }); return o; }   /* 과목 색 = 그 과목 영역의 색(옵션 영역 · 옛 키 교과 · 없으면 큰 과목 처음 색) */   /* 과목 색(라이브러리 · 학교 화면이 함께) */
