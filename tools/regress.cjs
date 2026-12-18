@@ -265,7 +265,7 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
     await evalv(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>/계속하기/.test(b.textContent)); if(b) b.click(); return !!b})()`, 5000); await sleep(1800);
     await evalv(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>/본관/.test(b.textContent)&&!/사진/.test(b.textContent)); if(b) b.click(); return !!b})()`, 5000); await sleep(2500);
     require("./parts/scrc-check.cjs").check().forEach((x) => bad("card-lib SCRC", x));   /* 보조창 요약 칸 사본 = db-specs 칸 순서(261213 다른 눈 ③) — rebuild --check · merge-in에서도 같은 검사 */
-    /* 개별 페이지 탭(페이지-단면과-탭 · 대표 261218) = 정보(자기 메뉴) + 다른 메뉴를 거른 탭 — 지금 다른 메뉴를 끼우는 탭은 학생 › 일정(학생일정을 그 학생으로 거름)뿐. 옛 수강학생 · 상담 · 학교 학생 · 담당 · 칩 탭은 없어져 뺌 */ const CASES = [["#/학생/재원생", "홍지민", "일정"], ["#/학생/재원생", "", "일정"]];
+    /* 개별 페이지 탭(페이지-단면과-탭 · 대표 261218) = 정보(자기 메뉴) + 다른 메뉴를 거른 탭 — 지금 다른 메뉴를 끼우는 탭은 학생 › 일정(학생일정을 그 학생으로 거름)뿐. 옛 수강학생 · 상담 · 학교 학생 · 담당 · 칩 탭은 없어져 뺌 */ const CASES = [["#/학생/학생 목록", "홍지민", "일정"], ["#/학생/학생 목록", "", "일정"]];
     const EMB = String.raw`(async (at, nm, tab) => { const sleep = ms => new Promise(r => setTimeout(r, ms)); const vf = () => [...document.querySelectorAll('iframe')].find(f => f.offsetParent && f.getBoundingClientRect().width > 500);
       location.hash = at; await sleep(2500); const f0 = vf(); if (!f0) return { err: '메뉴 화면 없음' }; const C0 = f0.contentWindow.eval('comp'); const R0 = (C0.rows ? C0.rows() : C0.stuData()).filter(r => !r.draft);
       const r = nm ? R0.find(x => x.name === nm) : R0[0]; if (!r) return { err: '대상 줄 없음(' + (nm || '첫 줄') + ')' };
@@ -290,16 +290,16 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
     }
     // 개별 페이지 탭 바꾸기 = 본문만 바뀜(페이지-단면과-탭 · 대표 261218): 정보 → 일정을 눌러도 미리 띄운 끼움 화면을 보이기만 바꿈 — 다시 읽지 않음(창에 남긴 표시가 그대로)
     { const o = await evalv(String.raw`(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms)); const vf = () => [...document.querySelectorAll('iframe')].find(f => f.offsetParent && f.getBoundingClientRect().width > 500);
-      location.hash = '#/학생/재원생/demo-stu-1/정보'; let F = []; for (let i = 0; i < 60 && F.length < 2; i++) { await sleep(150); const f = vf(); try { f.contentWindow.eval('typeof draw === "function" && draw()'); } catch (x) { /* 그대로 */ } F = f ? [...f.contentDocument.querySelectorAll('iframe[data-pgemb][data-ok]')] : []; }
+      location.hash = '#/학생/학생 목록/demo-stu-1/정보'; let F = []; for (let i = 0; i < 60 && F.length < 2; i++) { await sleep(150); const f = vf(); try { f.contentWindow.eval('typeof draw === "function" && draw()'); } catch (x) { /* 그대로 */ } F = f ? [...f.contentDocument.querySelectorAll('iframe[data-pgemb][data-ok]')] : []; }
       if (F.length < 2) return { err: '일정 탭 화면을 미리 띄우지 않음 — 끼움 ' + F.length }; F.forEach((e, i) => { e.contentWindow.__rgMk = 'm' + i; });
       const on = F.find(e => e.getAttribute('data-pgoff') !== '1'), b = on && [...on.contentDocument.querySelectorAll('[role=tab],button')].find(x => x.textContent.trim() === '일정'); if (!b) return { err: '일정 탭 단추 없음' }; b.click();
       let e = null; for (let i = 0; i < 30; i++) { await sleep(100); const f = vf(); try { f.contentWindow.eval('typeof draw === "function" && draw()'); } catch (x) { /* 그대로 */ } e = f && f.contentDocument.querySelector('iframe[data-pgemb][data-ok]:not([data-pgoff="1"])'); if (e && e.getAttribute('src').indexOf('stuschedstd.html') === 0) break; }
       if (!e || e.getAttribute('src').indexOf('stuschedstd.html') !== 0) return { err: '일정 탭으로 안 바뀜' }; let mk = null; try { mk = e.contentWindow.__rgMk || null; } catch (x) { /* 그대로 */ } return { mk }; })()`, 30000);
-      const w = "#/학생/재원생/홍지민 정보 → 일정"; if (!o || o.__fail || o.err) bad(w, (o && (o.err || o.__fail)) || "응답 없음"); else if (!o.mk) bad(w, "탭을 바꾸면 끼운 화면을 다시 읽음(본문만 바뀌어야 함)"); else process.stdout.write(`  탭 바꾸기 ${w} → 다시 읽지 않음\n`); }
+      const w = "#/학생/학생 목록/홍지민 정보 → 일정"; if (!o || o.__fail || o.err) bad(w, (o && (o.err || o.__fail)) || "응답 없음"); else if (!o.mk) bad(w, "탭을 바꾸면 끼운 화면을 다시 읽음(본문만 바뀌어야 함)"); else process.stdout.write(`  탭 바꾸기 ${w} → 다시 읽지 않음\n`); }
     // 칩 + 끼움(규칙 3-4 B안): 학생 수업 · 성적 · 재무 탭의 칩마다 — 그 메뉴 앱이 끼워지고 거르기가 걸리는지, '한눈에'는 학생 몫 대시보드인지 · 강사는 재무 탭이 없는지
     const ZC = [];   /* 칩 탭(성적 · 재무)은 개별 페이지에서 없어짐(대표 261218) — 칩 시험은 탭이 다시 생기면 채움 */
     const ZONE = String.raw`(async (tab, chip, app) => { const sleep = ms => new Promise(r => setTimeout(r, ms)); const f = document.getElementById('f-stu'), w = f.contentWindow;
-      location.hash = '#/학생/재원생/demo-stu-1/' + encodeURIComponent(tab); let b = null; for (let i = 0; i < 40 && !b; i++) { await sleep(150); try { w.eval('draw()'); } catch (x) { /* 그대로 */ } b = [...f.contentDocument.querySelectorAll('[data-pgz="1"] button')].find(x => x.textContent.trim() === chip); }
+      location.hash = '#/학생/학생 목록/demo-stu-1/' + encodeURIComponent(tab); let b = null; for (let i = 0; i < 40 && !b; i++) { await sleep(150); try { w.eval('draw()'); } catch (x) { /* 그대로 */ } b = [...f.contentDocument.querySelectorAll('[data-pgz="1"] button')].find(x => x.textContent.trim() === chip); }
       if (!b) return { err: '칩 없음 — ' + [...f.contentDocument.querySelectorAll('[data-pgz] button')].map(x => x.textContent.trim()).join(',') }; b.click(); let e = null;
       for (let i = 0; i < 60; i++) { await sleep(150); try { w.eval('draw()'); } catch (x) { /* 그대로 */ } e = f.contentDocument.querySelector('[data-pgemb][data-ok]:not([data-pgoff="1"])'); if (e && e.getAttribute('src').indexOf(app + '.html') === 0 && e.contentWindow.location.href === e.src && (() => { try { return e.contentWindow.eval('typeof comp') === 'object'; } catch (x) { return false; } })()) break; e = null; }
       if (!e) { const e2 = f.contentDocument.querySelector('[data-pgemb]'); return { err: '끼운 화면이 안 뜸 — ' + (e2 ? e2.getAttribute('src').split('?')[0] : '없음') }; }
@@ -307,12 +307,12 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
       const C = e.contentWindow.eval('comp'), RL = ((C.cfgOf(C.state.stab || 0) || {}).fl || {}).rules || [], tx = e.contentDocument.body.innerText;
       return { rules: RL.length, dash: /최근 출석률/.test(tx) && /과제 미제출/.test(tx) }; })`;
     for (const [tab, chip, app] of ZC) {
-      const w = "#/학생/재원생/홍지민/" + tab + " › " + chip, o = await evalv(ZONE + `(${JSON.stringify(tab)},${JSON.stringify(chip)},${JSON.stringify(app)})`, 30000);
+      const w = "#/학생/학생 목록/홍지민/" + tab + " › " + chip, o = await evalv(ZONE + `(${JSON.stringify(tab)},${JSON.stringify(chip)},${JSON.stringify(app)})`, 30000);
       if (!o || o.__fail || o.err) { bad(w, (o && (o.err || o.__fail)) || "응답 없음"); continue; }
       if (chip === "한눈에" ? !o.dash : !o.rules) bad(w, app + (chip === "한눈에" ? ": 학생 몫 대시보드가 아님" : ": 필터가 안 걸림"));
       process.stdout.write(`  칩 ${w} → ${app}${chip === "한눈에" ? " 대시보드" : " 거르기 " + o.rules}\n`);
     }
-    { const o = await evalv(String.raw`(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms)); localStorage.setItem('hada-v3-role', '강사'); const f = document.getElementById('f-stu'), w = f.contentWindow; location.hash = '#/학생/재원생/demo-stu-1/정보'; let T = null; for (let i = 0; i < 30; i++) { await sleep(150); try { w.eval('draw()'); } catch (x) { /* 그대로 */ } T = w.eval('comp')._dtabs; if (T && T.length) break; } localStorage.removeItem('hada-v3-role'); return { tabs: T || [] }; })()`, 20000);
+    { const o = await evalv(String.raw`(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms)); localStorage.setItem('hada-v3-role', '강사'); const f = document.getElementById('f-stu'), w = f.contentWindow; location.hash = '#/학생/학생 목록/demo-stu-1/정보'; let T = null; for (let i = 0; i < 30; i++) { await sleep(150); try { w.eval('draw()'); } catch (x) { /* 그대로 */ } T = w.eval('comp')._dtabs; if (T && T.length) break; } localStorage.removeItem('hada-v3-role'); return { tabs: T || [] }; })()`, 20000);
       if (!o || !o.tabs || !o.tabs.length) bad("강사 · 학생 페이지", "탭을 못 읽음"); else if (o.tabs.indexOf("재무") >= 0) bad("강사 · 학생 페이지", "강사에게 재무 탭이 보임 — " + o.tabs.join(","));
       else process.stdout.write(`  강사 학생 페이지 탭 → ${o.tabs.join(" · ")}\n`); }
     await evalv(`localStorage.removeItem('hada-v3-app'); sessionStorage.clear(); 1`, 5000);
@@ -374,12 +374,11 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
     const RNG = `(() => { const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }; const a = [...document.querySelectorAll('hada-range')].filter(vis)[0]; if (!a) return { range: null, aside: 0 }; const r = a.getBoundingClientRect(); return { range: { l: Math.round(r.left), t: Math.round(r.top) }, aside: [...document.querySelectorAll('aside')].filter(x => /상세|서랍/.test(x.getAttribute('aria-label') || '') && vis(x)).length }; })()`;
     const CASES = [["고른 셀 한 번 더 누름", async (c) => { await mouse(c.x, c.y, 1); await sleep(900); await mouse(c.x, c.y, 1); }], ["더블클릭", async (c) => { await mouse(c.x, c.y, 1); await mouse(c.x, c.y, 2); }], ["클릭 + Enter", async (c) => { await mouse(c.x, c.y, 1); await sleep(700); await key("Enter", "Enter", 13); }], ["클릭 + F2", async (c) => { await mouse(c.x, c.y, 1); await sleep(700); await key("F2", "F2", 113); }]];
     for (const [cn, act] of CASES) {
-      const w = "신규문의 › 신규학생 문의일 · " + cn;
+      const w = "학생 목록 › 신규문의 문의일 · " + cn;
       await send("Page.navigate", { url: base + "/index.html?demo=1&srv=0" }); await sleep(1500);   /* 예시 데이터 채움 */
       await evalv(`localStorage.removeItem('hada-v3-app'); sessionStorage.clear(); 1`, 5000);
       await send("Page.navigate", { url: base + "/app/stu.html?srv=0" }); await sleep(1500);
-      if (!(await clickText("신규문의", 0))) { bad(w, "사이드 메뉴 '신규문의'를 못 누름"); continue; }
-      await clickText("신규학생", 280);   /* 신규학생 탭이 없던 앞 판은 첫 탭(신규문의)의 줄을 씀 — 줄이 없으면 아래 CELL 이 '줄 없음/셀 없음'으로 알림 */
+      if (!(await clickText("학생 목록", 0))) { bad(w, "사이드 메뉴 '학생 목록'을 못 누름"); continue; }   /* 학생 목록 첫 탭 = 신규문의(문의일 칸 · 대표 261218 메뉴 합침) */
       const c = await evalv(CELL, 5000); if (!c || c.__fail || c.err) { bad(w, (c && (c.err || c.__fail)) || "셀 읽기 실패"); continue; }
       await act(c); await sleep(1200); const o1 = await evalv(RNG, 5000); await sleep(1800); const o2 = await evalv(RNG, 5000);
       if (!o1 || o1.__fail || !o1.range) { bad(w, "날짜 입력창(hada-range)이 안 열림"); continue; }
@@ -437,7 +436,7 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
   if (!ONLY.length || ONLY.includes("menuleave")) {
     const ts = Date.now(), mi = []; const bad = (w, d) => mi.push({ kind: "화면 이동 창 닫기", where: w, detail: d, rep: null });
     await front();
-    await send("Page.navigate", { url: base + "/index.html?demo=1&srv=0#/%ED%95%99%EC%83%9D/%EC%9E%AC%EC%9B%90%EC%83%9D" }); await sleep(3500);
+    await send("Page.navigate", { url: base + "/index.html?demo=1&srv=0#/%ED%95%99%EC%83%9D/%ED%95%99%EC%83%9D%20%EB%AA%A9%EB%A1%9D?stab=3" }); await sleep(3500);
     const FR = `(document.querySelector('iframe.on').contentWindow)`;
     const st = `(() => { const w = ${FR}, c = w.eval('comp'); return { hash: decodeURIComponent(location.hash), aside: (() => { const e = w.document.querySelector('aside[data-aside]'); return !!(e && e.getBoundingClientRect().width > 0); })(), pg: !!w.document.querySelector('aside[data-pg="1"]'), s: [c.state.rs, c.state.ss] }; })()`;
     const r0 = await evalv(`(async () => { const w = ${FR}, c = w.eval('comp'); c.setState({ row: 0, aside: true, none: false }); await new Promise((r) => setTimeout(r, 800)); const b = [...w.document.querySelectorAll('aside[data-aside] button')].find((x) => /개별 페이지|펼쳐|넓게/.test((x.getAttribute('aria-label') || '') + (x.title || ''))); if (!b) return 'no-btn'; b.click(); await new Promise((r) => setTimeout(r, 1200)); return 'ok'; })()`, 8000);

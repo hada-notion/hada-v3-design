@@ -85,7 +85,7 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
   const hv = await D(`const row=document.querySelector('.tbx-row[data-rn]'); row.dispatchEvent(new MouseEvent('mouseover',{bubbles:true})); await sl(300); return getComputedStyle(row).backgroundColor;`);
   ok("줄에 마우스를 올려도 줄 바탕은 그대로(흰색)", /255, 255, 255/.test(hv), hv);
   // 학생 표: 새 학생 저장 뒤 학교 칸 수정 · 상태 칸은 보조창 안내
-  await go("stu", 3, 1, "문의학생");
+  await go("stu", 3, 7, "신규문의");   /* 학생 › 학생 목록 › 신규문의(대표 261218 메뉴 합침) */
   await D(`B().click(); await sl(1300); const m=document.querySelector('[data-ami="0"]'); if(m) m.click(); await sl(700); const i=document.querySelector('[data-nw] input'); const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; set.call(i,'하시현'); i.dispatchEvent(new Event('input',{bubbles:true})); await sl(1300); document.querySelector('.nwft3').click(); await sl(700); return 1;`);
   const t0 = await D(`const tabs=[...document.querySelectorAll('[role=tab],button')].filter(b=>/^전체/.test(b.textContent.trim())); if(tabs[0]) tabs[0].click(); await sl(500); return !!document.querySelector('.tbx-row[data-rn="하시현"]');`);
   ok("학생: 새 학생 줄", t0, String(t0));
