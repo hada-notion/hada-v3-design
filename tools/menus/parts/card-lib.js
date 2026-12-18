@@ -185,6 +185,17 @@
             return { wd: WD[i], wdInk: wdInk(i), n: d.getDate(), nBg: td ? '⟦값:강조⟧' : 'transparent', nInk: td ? '⟦값:강조-위글자⟧' : wdInk(i) === '⟦값:회색-6|글자⟧' ? '⟦값:회색-9|글자⟧' : wdInk(i), colBg: td ? '⟦값:강조-연한바탕⟧' : 'transparent', bl: i ? '⟦값:선-구분⟧' : '0', l: pc(i), w: pc(1), aria: (d.getMonth() + 1) + '월 ' + d.getDate() + '일',
               pick: (e) => { stop(e); this.emCalSet(ek, { v: '월', d: k, m: (d.getFullYear() - +B0.slice(0, 4)) * 12 + d.getMonth() - (+B0.slice(5, 7) - 1) }); } }; });
           o.calT = ds(w0).slice(5).replace('-', '.') + ' – ' + ds(new Date(w0.getFullYear(), w0.getMonth(), w0.getDate() + 6)).slice(5).replace('-', '.'); }
+        if (o.cvMonth) {   /* 월 = 칸 안 블록(대표 261218 '이렇게 하자' — 월 시안: 주와 같은 블록 · 종일 막대 · 오늘 표시), 칸마다 블록 2개 + n, 칸 안에 시각 없음(고른 날 목록에 시각) */
+          const gry = this.dotPal().회색; o.moW = [];
+          for (let w = 0; w * 7 < o.calDays.length; w++) { const D7 = o.calDays.slice(w * 7, w * 7 + 7), k0 = D7[0].key, k6 = D7[6].key, lanes = [], bars = [];
+            all.filter((x) => multi(x) && E.date(x) <= k6 && eOf(x) >= k0).sort((a, b) => (E.date(a) < E.date(b) ? -1 : E.date(a) > E.date(b) ? 1 : eOf(b) > eOf(a) ? 1 : -1)).forEach((x) => {
+              const c0 = Math.max(0, D7.findIndex((d) => d.key >= E.date(x))), c1 = (() => { let j = 6; while (j > 0 && D7[j].key > eOf(x)) j--; return j; })();
+              let L = lanes.findIndex((e1) => e1 < c0); if (L < 0) { if (lanes.length >= 2) return; L = lanes.length; lanes.push(c1); } else lanes[L] = c1; const z = row2(x);
+              bars.push({ t: z.t, tip: z.t + ' · ' + E.date(x).slice(5).replace('-', '/') + '–' + eOf(x).slice(5).replace('-', '/'), l: 'calc(' + (c0 * 100 / 7) + '% + 2px)', w: 'calc(' + ((c1 - c0 + 1) * 100 / 7) + '% - 4px)', top: (28 + L * 17) + 'px', bg: tint(z.c) }); });
+            const pad = lanes.length * 17;
+            o.moW.push({ h: '84px', pad: pad + 'px', bars, cells: D7.map((d) => { const L = all.filter((x) => !multi(x) && E.date(x) === d.key).map(row2).sort(bytm), sh = L.slice(0, 2), td = d.key === T;
+              return { d: d.d, pick: d.pick, on: d.on, aria: d.aria, fw: d.fw, dbg: d.dbg, dink: d.key === T ? d.dink : d.ink, op: d.ink === gry ? '0.45' : '1', cbg: td ? '⟦값:강조-연한바탕⟧' : '⟦값:회색-2⟧99', ring: d.on === 'true' && !td ? 'inset 0 0 0 1px ⟦값:강조⟧' : 'none',
+                evs: sh.map((z) => ({ t: z.t, tip: z.tm + ' ' + z.t, bg: tint(z.c), bl: z.c })), moreOn: L.length > sh.length, more: '+' + (L.length - sh.length) }; }) }); } }
         if (o.cvYear) { const tk = T.slice(0, 7), ym0 = (+B0.slice(0, 4)) * 12 + (+B0.slice(5, 7) - 1);
           o.yrM = Array.from({ length: 12 }, (_, i) => { const f = new Date(y, i, 1), nd = new Date(y, i + 1, 0).getDate(), now = y + '-' + p(i + 1) === tk, cells = [];
             for (let b = 0; b < f.getDay(); b++) cells.push({ bg: 'transparent', tip: '' });
