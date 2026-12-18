@@ -110,7 +110,7 @@
       docEdit: () => { go0(); } };
   }
   asideMake(v, c) {
-    const A0 = this.SPEC().aside || {}, pgOn = !!c.pg, pgL = pgOn || !!this.pcInfo(), { S, sel0, isNw, accent } = c, AP = S.apg, PGS = AP && A0.pages ? A0.pages[AP.kind] : null, PGR = PGS && sel0 && !isNw ? (PGS.row ? PGS.row(AP.key, sel0, c) : sel0) : null;   /* 보조창 안 하위 페이지(조립 01 ①, 대표 261214): 줄 선언 page{kind,key(x)}를 누르면 같은 보조창 몸통을 명세 pages[kind]로 바꿈(‹ 뒤로) — 같은 선언으로 ⤢ 전체 폭 */
+    const A0 = this.SPEC().aside || {}, pgOn = !!c.pg, pgL = pgOn || !!(typeof this.pcInfo === 'function' && this.pcInfo()), { S, sel0, isNw, accent } = c, AP = S.apg, PGS = AP && A0.pages ? A0.pages[AP.kind] : null, PGR = PGS && sel0 && !isNw ? (PGS.row ? PGS.row(AP.key, sel0, c) : sel0) : null;   /* 보조창 안 하위 페이지(조립 01 ①, 대표 261214): 줄 선언 page{kind,key(x)}를 누르면 같은 보조창 몸통을 명세 pages[kind]로 바꿈(‹ 뒤로) — 같은 선언으로 ⤢ 전체 폭 */
     if (AP && !(PGS && PGR) && !this._apgFix) { this._apgFix = 1; setTimeout(() => { this._apgFix = 0; if (this.state.apg) this.setState({ apg: null }); }, 0); }   /* 줄이 바뀌었거나 보조창이 닫혔으면 하위 페이지를 놓음 */
     const A = PGS && PGR ? Object.assign({}, A0, pgL && A0.page ? A0.page : {}, PGS) : pgL && A0.page ? Object.assign({}, A0, A0.page) : A0, r = PGR || sel0 || {}, H = A.head ? A.head(r, c) || {} : {}, stC = c.stC || {};
     const tk = (this.COLS().find((x) => x.name === this.SPEC().tn) || {}).key || 'name';
@@ -337,7 +337,7 @@
   segMake(L, o) { o = o || {}; return [{ aria: o.aria || '', wfx: 'none', bfx: o.full ? '1 0 auto' : '0 0 auto', st: (o.full ? 'width:100%;box-sizing:border-box;' : '') + (o.st || ''),
     L: (L || []).map((x) => ({ t: x.t, on: x.on ? 'true' : 'false', bg: x.on ? '⟦값:회색-1⟧' : 'transparent', ink: x.on ? '⟦값:회색-9|글자⟧' : '⟦값:회색-6|글자⟧', sh: x.on ? '⟦값:그림자-작게⟧' : 'none', go: x.go })) }]; }
   /* 보조창 정보 묶음 = 세그먼트 탭(대표 261217 '보조창에서는 세그먼트 탭으로'): 묶음이 둘 이상이면 고른 묶음 하나만 보임 · 고른 이름은 줄을 옮겨도 유지(state.asSeg) · 개별 페이지 · 새 줄은 전부 펼침(off) */
-  asSegVals(G, off) { const L = (G || []).filter((g) => g && g.title), on = !off && !this.pcInfo() && L.length > 1; if (!on) return { secs: G || [], segOn: false, segSg: [] };
+  asSegVals(G, off) { const L = (G || []).filter((g) => g && g.title), on = !off && !(typeof this.pcInfo === 'function' && this.pcInfo()) && L.length > 1; if (!on) return { secs: G || [], segOn: false, segSg: [] };
     const cur = L.find((g) => g.title === this.state.asSeg) || L[0];
     return { secs: [Object.assign({}, cur, { bt: '0', pt: '0', td: 'none' })], segOn: true, segSg: this.segMake(L.map((g) => ({ t: g.title, on: g === cur, go: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ asSeg: g.title, ie: null }); } })), { aria: '정보 묶음', full: true, st: 'max-width:⟦값:보조창-폭-최소⟧px;margin-bottom:⟦값:간격-기본⟧px' }) }; }
   asSecs(G, c, from) {
