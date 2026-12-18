@@ -131,7 +131,10 @@ const toIds=(st, ks)=>{ const out=[]; let L; const ls=()=>L!==undefined?L:(L=att
     out.push(k+'='+encodeURIComponent(encV(st[k]))); });
   return out; };
 /* 주소의 열쇠를 지금 데이터의 자리로: 없는 열쇠면 null(→ 첫 화면) */
-const fromIds=(ids, o)=>{ if(ids.dt!=null){ o.dtabL=ids.dt; }   /* 탭 이름 → 번호는 프레임이 탭 목록을 그린 뒤(asideMake) */ if(ids.sc!=null){ if(typeof comp.keyOf!=='function') return null; o.scOn=Object.assign({}, comp.state.scOn||{}, {[comp.keyOf()]:[ids.sc]}); }   /* sc = 상태 칩(고르기) 값 하나만 켜서 열기 */ if(ids.id!=null){ const R=rowsOf(); if(!R) return null; const i=R.findIndex(r=>comp.rowKey(r)===ids.id); if(i<0) return null; o.row=i; }
+const fromIds=(ids, o)=>{ if(ids.dt!=null){ o.dtabL=ids.dt; }   /* 탭 이름 → 번호는 프레임이 탭 목록을 그린 뒤(asideMake) */ if(ids.sc!=null){ if(typeof comp.keyOf!=='function') return null; o.scOn=Object.assign({}, comp.state.scOn||{}, {[comp.keyOf()]:[ids.sc]}); }   /* sc = 상태 칩(고르기) 값 하나만 켜서 열기 */ if(ids.id!=null){ const hit=(A)=>Array.isArray(A)?A.findIndex(r=>comp.rowKey(r)===ids.id):-1, tl=typeof comp.TL==='function'&&typeof comp.rows==='function'; let i=-1;   /* 줄 순번 = 그 탭 rows() 기준: 주소의 탭 → 지금 탭 → 그 줄이 있는 첫 탭(합친 메뉴 · 대표 261218 — 재원생 학생을 신규문의 탭 순번으로 열던 것) */
+    if(tl&&typeof o.stab==='number'){ try{ i=hit(comp.rows(o.stab)); }catch(e){} } if(i<0&&typeof o.stab!=='number'){ const R=rowsOf(); if(!R) return null; i=hit(R); if(i>=0&&tl) o.stab=comp.state.stab||0; }
+    if(i<0&&tl){ const L=comp.TL(); for(let j=0;j<L.length&&i<0;j++){ try{ const k=hit(comp.rows(j)); if(k>=0){ i=k; o.stab=j; } }catch(e){} } }
+    if(i<0) return null; o.row=i; }
   if(ids.lk!=null||ids.sk!=null||ids.ck!=null){ const L=attLs(Object.assign({}, comp.state, {dayOff:'dayOff' in o?o.dayOff:(BASE.dayOff||0)})); if(!L) return null;
     if(ids.ck!=null){ const i=L.findIndex(l=>LKEY(l)===ids.ck); if(i<0) return null; o.clsSel=i; }
     if(ids.lk!=null||ids.sk!=null){ if(ids.lk==null||ids.sk==null) return null; const li=L.findIndex(l=>LKEY(l)===ids.lk), si=li<0?-1:(L[li].who||[]).findIndex(w=>w[0]===ids.sk); if(si<0) return null; o.sel=[li,si]; } }
@@ -159,9 +162,9 @@ const locParse=(q)=>{ const o={}, ids={}; try{ for(const p of String(q||'').spli
 /* 적용 전 확인: 없는 줄(표 엔진 데이터 수)·없는 탭(학생 표 탭 줄 수)·그 값으로 그리면 오류 → false */
 const locOk=(q, nx)=>{ if(!q) return false; try{
   if(typeof q.row==='number'){ const R=rowsOf(); if(R&&q.row>=R.length) return false; }
-  if(typeof q.stab==='number'){ const n=document.querySelectorAll('[data-tabl] [role="tab"]').length; if(n&&q.stab>=n) return false; }
+  if(typeof q.stab==='number'&&!(nx&&(nx.rs!==comp.state.rs||nx.ss!==comp.state.ss))){ const n=document.querySelectorAll('[data-tabl] [role="tab"]').length; if(n&&q.stab>=n) return false; }   /* 다른 메뉴로 가면 그려진 탭은 앞 메뉴 것 — 아래에서 그 메뉴 탭 수로 봄 */
   }catch(e){ return false; }
-  const prev=comp.state; try{ comp.state=Object.assign({}, prev, nx); const v=comp.renderVals();
+  const prev=comp.state; try{ comp.state=Object.assign({}, prev, nx); if(typeof q.stab==='number'&&nx&&(nx.rs!==prev.rs||nx.ss!==prev.ss)&&typeof comp.TL==='function'){ const n=comp.TL().length; if(n&&q.stab>=n) return false; } const v=comp.renderVals();
     if(Array.isArray(q.sel)&&Array.isArray(v.listGroups)){ const g=v.listGroups[q.sel[0]]; if(!g||!Array.isArray(g.rows)||q.sel[1]>=g.rows.length) return false; }   /* 출결 [수업, 학생]: 그날 없는 수업·학생 */
     return true; }catch(e){ return false; }finally{ comp.state=prev; } };
 try{ if(ID==='stu'&&!localStorage.getItem(SKEY)&&localStorage.getItem('hada-v3-screen')) localStorage.setItem(SKEY, localStorage.getItem('hada-v3-screen')); }catch(e){}
@@ -576,11 +579,17 @@ const urlOf=(st)=>{ const g=MENU[st.rs]; if(!g||!g[1][st.ss]) return location.pa
   let sub=g[1][st.ss]; if(pgid!=null&&window.hadaPage){ const c=window.hadaPage.routeByMenu(g[0],sub,pgid); if(c&&c.moved) sub=c.sub; }   /* 분류가 바뀌면 주소도 따라감 */
   const gn=pgid!=null?(ENTRY_REAL(g[0],sub)||g[0]):g[0];
   return '#/'+[gn, sub].concat(/:c$/.test(st.k)?[CHART]:pgid!=null?(pgdt!=null?[pgid,pgdt]:[pgid]):[]).map(encodeURIComponent).join('/')+(loc?'?'+loc:''); };
-const routeOf=(hash)=>{ const s=String(hash||'').split('#').join(''), qi=s.indexOf('?'), loc=qi<0?'':s.slice(qi+1);
+/* 합친 메뉴의 옛 칸 → [새 칸, 탭 자리](대표 261218) */
+const MV={'학생/신규문의':['학생 목록',0],'학생/재원생':['학생 목록',3],'학생/퇴원생':['학생 목록',4],'라이브러리/교과서':['교재',1],'라이브러리/프로그램':['교재',2]};
+const routeOf=(hash)=>{ const s=String(hash||'').split('#').join(''), qi=s.indexOf('?'); let loc=qi<0?'':s.slice(qi+1);
   const p=(qi<0?s:s.slice(0,qi)).split('/').filter(Boolean).map(x=>{ try{ return decodeURIComponent(x); }catch(e){ return x; } }); if(p.length<2||p.length>4) return null; if(p.length>=3){ const e=ENTRY_REAL(p[0],p[1]); if(e) p[0]=e; }   /* 입구(시작하기) 주소로 들어와도 원래 경로로 */
-  const AL={'설정/메뉴얼':'매뉴얼','라이브러리/과정':'프로그램','수업/수업 기록':'학습기록','클래스/수강관리':'수강학생','클래스/등록':'수강학생','보고안내/월별 학습계획':'학습계획','보고안내/주간/월간 보고서':'학습보고서','홈/학원 현황':'학원현황','운영/법정 서류':'법정서류','보고안내/발송 기록':'발송기록','직원/강사 성과':'강사성과','직원/근무/휴가':'휴가','운영/일정':'운영일정','홈/캘린더':'통합일정','수업/수업':'수업일정'}; if(p[1]!=null&&AL[p[0]+'/'+p[1]]) p[1]=AL[p[0]+'/'+p[1]]; /* 이름만 바뀐 칸의 옛 주소 */ if(p[0]==='설정'&&p[1]==='매뉴얼'){ p[0]='매뉴얼'; p[1]='로그인'; }   /* 매뉴얼 = 상위 메뉴(261214) — 옛 주소 #/설정/매뉴얼 */
+  const AL={'설정/메뉴얼':'매뉴얼','라이브러리/과정':'프로그램','수업/수업 기록':'학습기록','클래스/수강관리':'수강학생','클래스/등록':'수강학생','보고안내/월별 학습계획':'학습계획','보고안내/주간/월간 보고서':'학습보고서','홈/학원 현황':'학원현황','운영/법정 서류':'법정서류','보고안내/발송 기록':'발송기록','직원/강사 성과':'강사성과','직원/근무/휴가':'휴가','운영/일정':'운영일정','홈/캘린더':'통합일정','수업/수업':'수업일정'}; if(p[1]!=null&&AL[p[0]+'/'+p[1]]) p[1]=AL[p[0]+'/'+p[1]];
+  /* 합친 메뉴(대표 261218 같은 DB = 메뉴 하나 · 갈래 = 탭): 옛 메뉴 주소 → 새 메뉴의 그 탭. 개별 페이지 주소는 메뉴 칸만 바꿈(탭 없음) */
+  { const mv=p[1]!=null&&MV[p[0]+'/'+p[1]];
+    if(mv){ p[1]=mv[0]; if(p.length===2) loc=['stab='+mv[1]].concat(loc.split('&').filter(x=>x&&x.indexOf('stab=')!==0&&x.indexOf('sc=')!==0)).join('&'); } } /* 이름만 바뀐 칸의 옛 주소 */ if(p[0]==='설정'&&p[1]==='매뉴얼'){ p[0]='매뉴얼'; p[1]='로그인'; }   /* 매뉴얼 = 상위 메뉴(261214) — 옛 주소 #/설정/매뉴얼 */
   /* 한 대상 = 경로 하나(대표 261211): 개별 페이지 · ?id= 주소가 그 대상의 지금 분류(하위 메뉴)와 다르면 canonical로 자동 이동(tools/page-route.js) */
   { const q0=loc.split('&').filter(Boolean).find(x=>x.indexOf('id=')===0), pid=p.length>=3&&p[2]!==CHART?p[2]:(q0?(()=>{ try{ return decodeURIComponent(q0.slice(3)); }catch(e){ return ''; } })():''); if(pid&&window.hadaPage){ const c=window.hadaPage.routeByMenu(p[0],p[1],pid); if(c&&c.moved) p[1]=c.sub; } }
+  if(p.length>=3&&MV[p[0]+'/'+p[1]]) p[1]=MV[p[0]+'/'+p[1]][0];   /* 브라우저에 남은 옛 분류(학생 페이지 지도)가 옛 메뉴를 가리켜도 새 메뉴로 */
   const rs=MENU.findIndex(g=>g[0]===p[0]); if(rs<0) return null; const ss=MENU[rs][1].indexOf(p[1]); if(ss<0) return null;
   const ch=rs+','+ss==='3,2'&&p[2]===CHART; let pgq=''; if(p.length>=3&&!ch){ if(!p[2]||p[2].length>200) return null; pgq='id='+encodeURIComponent(p[2])+'&aside=true&none=false&pg=true'; if(p.length===4){ if(!p[3]||p[3].length>40) return null; pgq+='&dt='+encodeURIComponent(p[3]); } }   /* 셋째 칸이 학생 현황 말고 다른 것 = 개별 페이지의 줄 열쇠 */ const id=OWNER[rs+','+ss]; if(!id||IDS.indexOf(id)<0) return null;   /* 옛 주소 /학생 현황 = 학생 표 탭 5(공용 차트 현황) */
   if(loc.split('&').filter(Boolean).some(x=>LOC.indexOf(x.split('=')[0])<0&&['id','lk','sk','ck','sc','dt'].indexOf(x.split('=')[0])<0)) return null;
