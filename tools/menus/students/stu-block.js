@@ -138,7 +138,7 @@
       return who + (act === 'hold' ? ' · 등록 보류로 이동했습니다' : ' · 신규문의로 되돌렸습니다'); },
     // 줄 끝 단추 없앰(대표 261217 '보류는 토글 칸, 등록은 수강 탭에서') — 보류 = 칸 '보류'(XH)
     rowMenu: (r, go) => { const k = this.stuStKind(r.status), me = this.stuCanMake(), pick = (f) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ mm: null }); f(); }; if (!me) return [];
-      return []; },   /* 줄 ⋯ 의 상담 잡기 · 문의 종료는 공용 줄 동작(stuActions cn-plan · inq-close)이 이미 넣음 — 여기서 또 넣으면 같은 항목이 두 번(검수 261214) */
+      return []; },   /* 줄 ⋯ 의 상담 잡기는 공용 줄 동작(stuActions cn-plan)이 이미 넣음 — 여기서 또 넣으면 같은 항목이 두 번(검수 261214) */
     // 열: 이름 · 종류 · 값(get: 줄 r, 덧붙은 값 e = extra) · 저장 열쇠(key, 없으면 표에서 못 고침)
     extra: (r) => r.ex || this.stuEx(r.name),
     infoCard: 'P',   // 목록 > 카드 앞 아이콘 = 프로필(사람 DB, 대표 261215)
@@ -541,14 +541,13 @@
       { id: 'cn-new', label: '상담 남기기', tier: 'primary', when: !inq && st !== '퇴원', who: SF, flow: 'screen', at: 'both', kd: '', go: () => this.stuCnNew(nm, '') },
       { id: 'cn-more', label: '상담 남기기', tier: 'more', when: inq || st === '퇴원', who: SF, flow: 'screen', at: 'both', kd: '', go: () => this.stuCnNew(nm, '') },
       { id: 'cn-plan', label: '상담 잡기', tier: 'more', when: ['신규문의', '수강 예정', '등록 보류'].indexOf(this.stuStKind(st)) >= 0, who: SF, flow: 'mid', at: 'both', kd: '', go: () => this.stuCnOpen(nm, this.stuNextStepKd(s)) },   /* 상담 예정 만들기(공용 창 consult) — '상담 남기기'(기록)는 따로 */
-      { id: 'inq-close', label: '문의 종료', tier: 'more', when: (st === '신규문의' || hold) && !(s && s.cl && s.cl.on), who: SF, flow: 'mid', at: 'both', kd: '', go: () => this.stuCloseOpen(s) },   /* 공용 창 close — 사유 고르기, 보류는 문의 탭 토글이 맡음(⋯에 안 둠) */
       { id: 'enr-more', label: '수강등록', tier: 'more', when: !toEnr && st !== '퇴원', who: SF, flow: 'mid', at: 'both', kd: '', go: () => this.stuEnrOpen(nm) }
     ]; }
   // P-상담 ⋯ 결과 넷(조립 01 §2 · 261214): 수강등록 · 등록 보류 · 문의 종료 · 다음 상담 잡기 — 학생 동작(stuActions)과 같은 함수를 부름(새 동작 없음), 학생 줄은 상담 기록의 학생 이름으로 찾음
   stuCnActs(r) { const n = (v) => String(v || '').split('\u2063')[0].trim(), T = (r && r.stuT) || '', s = (this.stuData() || []).find((q) => q.name === T) || (this.stuData() || []).find((q) => n(q.name) === n(T)); if (!s) return [];
-    const st = s.status, SF = ['원장', '실장'], inq = st === '신규문의' || st === '수강 예정', A = this.stuActions(s), ar = A.filter((a) => a.id === 'enr' || a.id === 'enr-more' || a.id === 'rejoin')[0], pl = A.filter((a) => a.id === 'cn-plan')[0], cl = A.filter((a) => a.id === 'inq-close')[0], M = (a, o) => Object.assign({}, a, o, { tier: 'more', when: true });
+    const st = s.status, SF = ['원장', '실장'], inq = st === '신규문의' || st === '수강 예정', A = this.stuActions(s), ar = A.filter((a) => a.id === 'enr' || a.id === 'enr-more' || a.id === 'rejoin')[0], pl = A.filter((a) => a.id === 'cn-plan')[0], M = (a, o) => Object.assign({}, a, o, { tier: 'more', when: true });
     const done = () => this.stuCnDone(r.id), X = (id, label, go) => ({ id, label, tier: 'more', when: true, who: SF, flow: 'mid', at: 'both', kd: '', tag: '이음 2→3', go });
-    return [].concat(ar ? [X('cnr-enr', '수강등록', () => this.stuEnrOpen(s.name, done))] : [], inq ? [X('cnr-hold', '등록 보류', () => { if (this.stuHoldLocked(s)) { this.flash(this.stuHoldLockNotice()); return; } this.holdSet(s, true); done(); })] : [], cl ? [X('cnr-close', '문의 종료', () => this.stuCloseOpen(s, done))] : [], pl ? [X('cnr-plan', '다음 상담 잡기', () => this.stuCnOpen(s.name, this.stuNextStepKd(s), done))] : []); }
+    return [].concat(ar ? [X('cnr-enr', '수강등록', () => this.stuEnrOpen(s.name, done))] : [], inq ? [X('cnr-hold', '등록 보류', () => { if (this.stuHoldLocked(s)) { this.flash(this.stuHoldLockNotice()); return; } this.holdSet(s, true); done(); })] : [], pl ? [X('cnr-plan', '다음 상담 잡기', () => this.stuCnOpen(s.name, this.stuNextStepKd(s), done))] : []); }
   stuVisAct(s) { const role = this.stuRole(); return this.stuActions(s).filter((a) => a.when && (!a.who || a.who.indexOf(role) >= 0 || role === '관리자')); }
   // 재무 탭 머리 단추(대표 J1 · 부록 B 4단계): 읽기 + 단추 3개 — 주 '수강료 보기' · 보조 '결제 보기' · ⋯ '청구서 보기'. 모두 재무 화면으로 이동(원본은 재무), 학부모 발송 단추는 두지 않음(담당자 확인 창을 거치는 재무 화면에서만). 위험 동작(정정 · 취소 · 환불)은 재무 보조창 본문
   stuFinActs(s) { const SF = ['원장', '실장'], go = (id, ss) => () => { if (typeof window !== 'undefined' && window.hadaGo) window.hadaGo(id, 9, ss, {}, (s && s.name) || ''); else this.flash('재무 화면에서 엽니다'); };
@@ -623,8 +622,6 @@
         ok: () => { try { localStorage.setItem('hada-v3-apply', JSON.stringify({ v: 1, on: ['name'].concat(on), req: req.indexOf('name') < 0 ? ['name'].concat(req) : req, intro, done })); } catch (e) { return { ok: 0, fail: ['저장하지 못했습니다'] }; } try { if (navigator.clipboard) navigator.clipboard.writeText(this.stuApplyUrl()); } catch (e) {} return { ok: 1, fail: [] }; } }; }; }
   stuApplyOpen() { if (typeof this.openConfirm === 'function') this.openConfirm(this.stuApplyDecl(), '상담 신청서 폼'); }
   stuNextStepKd(r) { const L = this.stuStepNames(), k = L.indexOf(this.stuStep(r)); return k >= 0 && k < L.length - 1 ? L[k + 1] : L[0]; }   /* 다음 상담 단계(보조창 ⋯ · 줄 ⋯ '상담 잡기'가 미리 채움) — 옵션 › 상담 단계 순서(2-4 opt-inq-steps 자리) */
-  stuCloseOpen(r, after) { if (typeof this.openConfirm !== 'function') return; this.winOpen('close', { nm: r.name, can: this.stuCanMake(), today: this.today(), save: ({ why, on }) => { this.stuInqCloseSave(r, on, why); if (after) after(); return { ok: 1, fail: [] }; } }); }
-  stuInqCloseSave(r, on, why) { const S = this.state, before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})); LX.cl = Object.assign({}, LX.cl || {}, { [this.rowKey(r)]: { on, why } }); this.keepAct(() => this.setState({ lx: LX, mm: null })); this.notice("'" + r.name + "' · 문의를 종료했습니다 (등록보류 탭에서 봄)", before); }   /* 체험 = 브라우저 저장(lx.cl) — 서버 모드는 srv-stu.js가 문의종료일 · 문의종료사유로 바꿔 끼움 */
   stuCnOpen(nm, kd, after) { if (typeof this.openConfirm === 'function') { const c = this.stuCnCtx(nm, kd), ok = c.ok; if (after) c.ok = (at, z) => { const r = ok(at, z); if (r && r.ok) after(); return r; }; this.winOpen('consult', c); } else this.stuCnNew(nm, kd); }
   stuEnrOpen(nm, after) { if (typeof this.openConfirm === 'function') this.winOpen('enroll', this.stuEnrCtxIeum(nm, after)); else this.enrGo({ nw: nm }); }
   // 이음 2→3(조립-01b 4장): 상담 결과 → 수강등록 — 시작일 미리 채움 = 희망 시작일(없으면 오늘) · 저장하면 등록 보류를 끄고 이 상담을 완료로(after)

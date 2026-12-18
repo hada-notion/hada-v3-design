@@ -16,13 +16,6 @@
     return { k0: 'srv:' + x.row, sid: x.row, srv: C, st0: T('상태'), name: T('이름'), school: T('학교선택'), grade: T('학년'), reg: '', att: '', enr: [], regCount: 0, hold: h === true || h === 'true',
       gid, gc: G, gp, rel, pr, f: { '관': T('관') }, ex: [({ 남: '남학생', 여: '여학생' })[T('성별')] || T('성별'), ds('생년월일'), T('학생번호'), pp, pr === '기타' ? rel : pr, this.srvDt(T('문의일')), T('문의경로'), ds('희망시작일'), T('주소'), ''], memo: T('메모'), cl: { on: this.srvYmd(T('문의종료일')) || '', why: T('문의종료사유') } };   /* 특이사항 = 보기 '학생목록' 열 '메모'(students.memo, 판 94 — 강사는 숨김) */
   }
-  // 문의 종료(서버 판 75, 칸 이름 그대로 문의종료일 · 문의종료사유): 종료 = 종료일 먼저 · 사유 다음(사유는 종료일이 있을 때만), 되살리기 = 사유 먼저 비움 · 종료일 다음. 일감은 srvEdits에 넘김
-  srvInqCloseJobs(r, on, why) {
-    const C = (r && r.srv) || {}, cur = r.cl || {}, J = [], put = (col, val) => { if (C[col]) J.push({ c: C[col], col, val }); };
-    if (on) { if ((cur.on || '') !== on) put('문의종료일', on); if ((cur.why || '') !== (why || '')) put('문의종료사유', why || null); }
-    else { if (cur.why) put('문의종료사유', null); if (cur.on) put('문의종료일', null); }
-    return J;
-  }
   // 보호자 번호 · 우선 연락 수정 → 서버 일(차례대로). 보호자가 없으면 보호자를 만들고 학생에 이음(창구 문서 5-4)
   srvGpSteps(r, e, O0, ctx0) {
     const GK = this.GK(), G = r.gc || {}, gp = e.gp || {}, gp0 = O0.gp || {}, S = [], ctx = ctx0 || { gid: r.gid }, br = this.srvBrId((r.f || {})['관']);
@@ -252,7 +245,6 @@
       stuReInquire(o, r) { const id = r && (r.sid != null ? r.sid : r.id); if (id == null) return o.call(this, r);   /* 서버 reInquire(보류 · 문의 종료 · 퇴원 → 신규문의, 문의 일시 = 지금, 옛 기록 그대로 · 원장 · 실장 · 관리자) */
         return this.srvCall({ op: 'reInquire', student: String(id) }).then((x) => { if (x && x.ok) { this.flash("'" + (r.name || '') + "' · 다시 문의로 돌렸습니다 (문의학생)"); return this.srvLoad(); } this.flash((x && x.why) || '다시 문의로 돌리지 못함'); }); },
       srvLoad(o) { return o.call(this).then((r) => (r && r.ok ? Promise.all([this.stuRegAtLoad(), this.stuSchoolHistLoad()]).then(() => r) : r)); },
-      stuInqCloseSave(o, r, on, why) { return this.srvEdits(this.srvInqCloseJobs(r, on, why), r.name + ' · 문의를 종료했습니다'); },
       stuData0(o) { const M = this.state.srvRegAt || {}, H = this.state.srvSch || {}; return o.call(this).map((r) => (r && r.sid != null ? Object.assign(r, { regAt: M[String(r.sid)] || '', sch: H[String(r.sid)] || [], schMis: !!(r.srv && r.srv['학교급어긋남'] && String(r.srv['학교급어긋남'].v) === 'true') }) : r)); },
     });
   }
