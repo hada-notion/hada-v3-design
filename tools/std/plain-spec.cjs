@@ -13,17 +13,7 @@ const PS = { id: sp.id, title: sp.title, noun: sp.noun, unit: sp.unit, tn: sp.tn
   const DEF = {}; Object.values(LK).forEach(([sid, tab]) => { if (sid === ID) return; const b = BS.find((x) => x.id === sid), ci = b.cols.indexOf('색'), cu = b.cols.indexOf('사용'); DEF[sid] = DEF[sid] || {}; DEF[sid][tab] = b.rows.filter((r) => r[1] === tab).map((r) => ({ n: r[0], c: ci < 0 ? '' : r[ci + 2] || '', on: cu < 0 || r[cu + 2] !== '사용 중지' })); });
   PS.links = LK; PS.optDef = DEF; PS.master = isB; }
 { const RL = require('../menus/load.cjs').rulesOf(ID); if (RL.length) PS.rules = RL; }   /* 메뉴 업무 규칙(값만 — 화면 동작 0, 매뉴얼 · 점검용 선언) */
-PS.linked = linkedOf(sp);   /* 개별 페이지 [+] 탭 추가(대표 261218 '연결된 DB 중에서 선택'): 이 DB를 가리키는 다른 DB 목록 */
   return { sp, PS };
-}
-// 연결된 DB(대표 261218): 다른 DB 중 이 DB 이름(title)과 같은 열 — 제목 칸(tn) · 일반 열 · '관련 ○○' 꼴 — 을 가진 것. 메뉴 자리(m)가 있는 것만, 한 자리에 둘이면 앞의 것.
-//   [{ id, t: 그 DB 이름, at: '#/큰 메뉴/메뉴', by: 이 DB를 가리키는 열 }] — 개별 페이지 탭이 at 메뉴를 끼우고 by 열 = 이 줄 이름으로 거름
-function linkedOf(sp) {
-  const T = sp.title, MENU = require('../parts/p21-menu.json').menu, seen = new Set(), L = [];
-  require('../db-specs.cjs').concat(require('./base-specs.cjs')).forEach((s) => { if (!s.m || s.id === sp.id) return; const k = s.m.join(','); if (seen.has(k)) return; seen.add(k);
-    const by = [s.tn].concat(s.cols || []).find((c) => c === T || String(c).endsWith(' ' + T)), g = MENU[s.m[0]], sub = g && g[1][s.m[1]];
-    if (by && sub) L.push({ id: s.id, t: s.title, at: '#/' + g[0] + '/' + sub[0], by }); });
-  return L;
 }
 // 학생 묶음 자리에 들어가는 일반 표 블록 글(plain-block.js에 제목 · id · 명세 JSON을 채움). SPEC → SPEC0 감싸기는 options.json wrap 선언 한 곳(build-std가 씀, 이름표 engine-api.json hooks)
 function block(sp, PS) {

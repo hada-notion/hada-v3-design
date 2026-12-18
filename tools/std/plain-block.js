@@ -8,8 +8,7 @@
     cal: P.cal ? (this.plCal ? Object.assign({}, P.cal, this.plCal()) : P.cal) : undefined,   /* 캘린더 보기 선언(공용 · 날짜 열이 없어도 출처만으로 캘린더를 켬 — 예: 시간표 = cal { view, views, ov, merge: [수업] }) */
     /* 보조창 탭(대표 261210 "정보 · 기록 · 관련 기록 — 상담도 비슷, 피드 보기면 기록 탭만 제외"): 명세 feed.body가 있으면 기록(본문 편집기) · rel이 있으면 관련 기록. 피드 보기에서는 본문이 피드에 보이므로 기록 탭을 뺌 */
     aside: { label: P.noun + ' 상세 서랍',
-      tabs: (P.feed && P.feed.body) || P.doc ? (r) => ['정보'].concat(this.plFeedOn() ? [] : ['기록'], P.rel ? ['관련 기록'] : [], this.plZT ? this.plZT(r).map((z) => z.tab) : []) : (this.plZT ? (r) => ['정보'].concat(this.plZT(r).map((z) => z.tab)) : ['정보']),
-      ntabs: (r) => this.plUT().map((u) => u.t), ntEm: (r, tab) => { const u = this.plUT().find((q) => q.t === tab); if (!u) return null; const s0 = u.slots[0]; return u.lay === '1' && s0 ? this.plUEm(s0, r) : { utBoard: u }; },   /* 1단 + DB = 그 메뉴 끼움(설정 단추로 보기 모양) · 그 밖(빈 칸 · 2단 · 격자) = 칸 판(utBoard) */   /* 사용자 탭(개별 페이지 [+], 대표 261218) = 틀의 '새로 만든 탭' 자리(aside.ntabs · ntEm) */   /* 명세 doc = 피드 없이 기록 탭만(할 일 · 보고서 · 학습기록, 대표 261211) · 화면 extra의 plZT() = 아래 기록 탭 [{ tab, em(r) }](칩 + 끼움, 타고다니기 지도 261213) */
+      tabs: (P.feed && P.feed.body) || P.doc ? (r) => ['정보'].concat(this.plFeedOn() ? [] : ['기록'], P.rel ? ['관련 기록'] : [], this.plZT ? this.plZT(r).map((z) => z.tab) : []) : (this.plZT ? (r) => ['정보'].concat(this.plZT(r).map((z) => z.tab)) : ['정보']),   /* 명세 doc = 피드 없이 기록 탭만(할 일 · 보고서 · 학습기록, 대표 261211) · 화면 extra의 plZT() = 아래 기록 탭 [{ tab, em(r) }](칩 + 끼움, 타고다니기 지도 261213) */
       em: (r, c, tab) => { const z = this.plZT ? this.plZT(r).find((q) => q.tab === tab) : null; return z ? z.em(r) : (tab === '관련 기록' ? this.plRelEm(r) : null); }, tabT: (r, t) => (t === '관련 기록' && P.rel && r[(P.cols.find((x) => x.name === P.rel.by) || {}).key] ? r[(P.cols.find((x) => x.name === P.rel.by) || {}).key] + ' 관련 기록' : ''),
       head: (r) => ({ info: [r.status].concat(P.cols.slice(0, 2).map((c) => r[c.key]).filter(Boolean)) }), blocks: (r, c, tab) => (tab === '기록' ? this.plDocBlock(r) : this.plBlocks(r, c)), page: this.plPage ? this.plPage() : undefined, ...(P.aside || {}) },   /* 명세 aside(JSON 값만 — label · tabs · page 등)를 칸 단위로 덮음(함수 꼴 em · blocks · head · vals는 화면 덧붙임) */   /* 개별 페이지 선언(aside.page) — 화면 extra의 plPage(예: 수강학생 = 탭 구분) */
     addConfirm: this.plAddConfirm ? this.plAddConfirm() : undefined,   /* 머리 '+ 추가' = 확인 창(명세 addConfirm {t, decl} — 화면 extra의 plAddConfirm, 예: 수강학생 = 수강등록 중형 창) */
@@ -146,45 +145,9 @@
     return { id: 'plrel', pk, t: (v || R.by) + ' 관련 기록', unit: '건', kinds: ['list'], rows: () => L, key: (x) => x.id, none: v ? '이 ' + R.by + '의 다른 기록이 없습니다' : R.by + '을(를) 먼저 정하면 같은 ' + R.by + '의 기록과 상담이 모입니다',
       line: (x) => { const C = KC[x.kind] || (this.optClr('파랑') || ['⟦값:옵션-파랑-바탕⟧', '⟦값:옵션-파랑-글자⟧']); return { t: x.t, s: [x.at, plain(x.md).slice(0, 40)].filter(Boolean).join(' · '), b: x.kind === '상담' ? x.sub : x.kind + ' · ' + x.sub, bBg: C[0], bInk: C[1], dot: C[1] }; },
       detail: (x) => [['종류', x.kind + ' · ' + x.sub], ['날짜', x.at || '-'], ['내용', plain(x.md) || '-']], perm: { add: false, edit: false } }; }
-  /* 정보 탭 구간 · 사용자 탭(대표 261218 '정보 탭 편집: 구간 나누기 · 구간 이름 · 끌어 옮기기' · '마지막 탭 옆 [+] — 연결된 DB 중에서'):
-     한 DB에 한 벌(열쇠 hada-v3-lay-<명세 id>) — 보조창 · 개별 페이지가 같은 값을 읽음(같은 명세). { secs: [{ t: 구간 이름, cols: [열 이름] }], tabs: [{ id, t, at, by }] }
-     다른 창(개별 페이지 탭 액자)에서 바꾸면 storage 알림으로 다시 그림. 구간에 없는 열은 마지막 구간 끝에(새 열이 생겨도 안 빠짐) */
-  plLayK() { return 'hada-v3-lay-' + this.PS().id; }
-  plLay() { if (!this._layL && typeof window !== 'undefined' && window.addEventListener) { this._layL = 1; window.addEventListener('storage', (e) => { if (e && e.key === this.plLayK()) { this._lay = undefined; this.setState({ layV: Date.now() }); } }); }
-    if (this._lay === undefined) { try { this._lay = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem(this.plLayK())) || 'null') || {}; } catch (e) { this._lay = {}; } } return this._lay; }
-  plLaySave(o) { this._lay = o; try { localStorage.setItem(this.plLayK(), JSON.stringify(o)); } catch (e) { /* 저장 못 하면 이 창 안에서만 */ } this.setState({ layV: Date.now() }); }
-  plLaySecs(ROWS) { const LY = this.plLay().secs || [], ed = !!this.state.secEd; let G;
-    if (LY.length) { const used = new Set(), take = (n) => { const x = ROWS.find((q) => q.k === n); if (!x || used.has(n)) return null; used.add(n); return x; };
-      G = LY.map((s, i) => ({ title: s.t || '이름 없는 구간', li: i, rows: (s.cols || []).map(take).filter(Boolean) })); const rest = ROWS.filter((x) => !used.has(x.k)); if (rest.length) G[G.length - 1].rows = G[G.length - 1].rows.concat(rest); }
-    else G = [{ title: '기본 정보', li: 0, rows: ROWS }];
-    this._layNow = G.map((g) => ({ t: g.title, cols: g.rows.map((x) => x.k) }));
-    return ed ? G : G.filter((g, i) => g.rows.length || (i === 0 && G.length === 1)); }
-  plLayOps() { const cur = () => JSON.parse(JSON.stringify(this._layNow || [])), put = (S) => this.plLaySave(Object.assign({}, this.plLay(), { secs: S }));
-    return { rename: (i, t) => { const S = cur(); if (!S[i]) return; S[i].t = t; put(S); },
-      merge: (i) => { const S = cur(); if (i <= 0 || !S[i]) return; S[i - 1].cols = S[i - 1].cols.concat(S[i].cols); S.splice(i, 1); put(S); },
-      add: () => { const S = cur(); S.push({ t: '새 구간', cols: [] }); put(S); },
-      move: (col, i, ref, after) => { const S = cur(); S.forEach((s) => { s.cols = s.cols.filter((n) => n !== col); }); const s = S[i]; if (!s) return; let at = ref == null ? 0 : s.cols.indexOf(ref); if (at < 0) at = s.cols.length; else if (after) at += 1; s.cols.splice(at, 0, col); put(S); } }; }
-  /* 사용자 탭 꼴(대표 261218 '[+] → 1단 · 2단 · 격자 먼저 → 칸마다 DB → 보기 모양은 설정 단추'): { t: 탭 이름, lay: '1' | '2' | 'g', slots: [{ id, t, at, by } | null], auto: 이름을 칸 DB로 지을지 }
-     옛 꼴({ id, t, at, by } — DB 하나)은 1단 한 칸으로 읽음. 보조창은 칸들을 세그먼트로 한 칸씩(정보 구간과 같은 규칙) */
-  plUT() { return (this.plLay().tabs || []).map((u) => (u.lay ? u : { t: u.t, lay: '1', slots: [{ id: u.id, t: u.t, at: u.at, by: u.by }], auto: false })); }
-  plUEm(s, r) { return { id: 'ut-' + s.id, t: s.t, menu: { at: s.at, f: [s.by, '이다', String((r && r.name) || '').split('\u2063')[0].trim()], aside: true } }; }   /* 칸 DB = 그 DB 메뉴를 끼워 가리키는 열 = 이 줄 이름으로 거름(학교 → 학생 탭과 같은 길) · 보조창도 같은 끼움(aside) */
-  plUTSet(name, fn) { const L = this.plUT().map((u) => (u.t === name ? fn(JSON.parse(JSON.stringify(u))) : u)); this.plLaySave(Object.assign({}, this.plLay(), { tabs: L })); }
-  plUTName(u) { if (!u.auto) return u; const N = u.slots.filter(Boolean).map((s) => s.t), base = N.length ? N.slice(0, 2).join(' · ') + (N.length > 2 ? ' 외' : '') : '새 탭', used = this.plUT().filter((x) => x.t !== u.t).map((x) => x.t).concat(['정보']); let n = base, k = 2; while (used.includes(n)) n = base + ' ' + k++; u.t = n; return u; }   /* 자동 이름 = 칸 DB 이름(겹치면 번호) */
-  plUTNew(lay) { const used = this.plUT().map((x) => x.t).concat(['정보']); let n = '새 탭', k = 2; while (used.includes(n)) n = '새 탭 ' + k++; const u = { t: n, lay, slots: Array(lay === '1' ? 1 : lay === '2' ? 2 : 4).fill(null), auto: true }; this.plLaySave(Object.assign({}, this.plLay(), { tabs: (this.plLay().tabs || []).concat([u]) })); return n; }
-  /* 칸 판 값(개별 페이지 = 고른 꼴 그대로 · 보조창 = 세그먼트로 한 칸) — 마크업 aside-props ah.ut* */
-  plUTBoard(u, r, seg) { const name = String((r && r.name) || '').split('\u2063')[0].trim(), HP = typeof window !== 'undefined' ? window.hadaPage : null, LK = this.PS().linked || [];
-    const set = (i, s) => this.plUTSet(u.t, (x) => { x.slots[i] = s; return this.plUTName(x); });
-    const all = u.slots.map((s, i) => { const lab = s ? s.t : (u.lay === 'g' ? '카드 ' : '단 ') + (i + 1);
-      if (!s) return { i, t: lab, pickOn: true, frOn: false, src: '', dbs: LK.map((d) => ({ t: d.t, pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); set(i, { id: d.id, t: d.t, at: d.at, by: d.by }); } })), clear: () => {} };
-      const src = HP && HP.embSrc ? HP.embSrc(s.at, [s.by, '이다', name], '', '', undefined, seg ? 0 : undefined) || '' : '';
-      return { i, t: lab, pickOn: false, frOn: !!src, src, dbs: [], clear: (e) => { if (e && e.stopPropagation) e.stopPropagation(); set(i, null); } }; });
-    const cur = Math.min(this.state.utSeg || 0, all.length - 1), H = seg ? '480px' : u.lay === 'g' ? '440px' : 'calc(100vh - var(--pgt,130px) - 76px)';
-    return { utOn: true, utCols: seg || u.lay === '1' ? '1fr' : 'repeat(2, minmax(0, 1fr))', utSlots: (seg ? [all[cur]] : all).map((x) => Object.assign(x, { h: H, bd: seg ? '' : (x.i % 2 ? 'border-left:⟦값:선-구분⟧;' : '') + (x.i > 1 ? 'border-top:⟦값:선-구분⟧;' : '') })),   /* 단 = 상자 없이 사이 구분선만(대표 261218 '보조창과 거의 같은 느낌') */
-      segOn: seg && all.length > 1, segSg: seg && all.length > 1 ? this.segMake(all.map((x, j) => ({ t: x.t, on: j === cur, go: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ utSeg: j }); } })), { aria: '탭 칸', full: true, st: 'max-width:⟦값:보조창-폭-최소⟧px;margin-bottom:⟦값:간격-기본⟧px' }) : [] }; }
   plBlocks(r, c) { const P = this.SPEC(), TC = (P.tabs.find((x) => x.status === r.status) || {}).cols || P.cols, BD = (this.PS().feed || {}).body;   /* 본문 칸은 기록 탭(또는 피드)에 — 정보에서 뺌 */
     const XT = TC === P.cols ? [] : P.cols.filter((col) => col.asShow && col.asShow(r) && !TC.some((x) => x.name === col.name));   /* 그 탭 열에 없어도 줄마다 보이는 칸(명세 asShow — 예: 완납 청구의 청구 메모, 읽기만) */
     const X = (this.plExtra ? this.plExtra(r, c) : null) || {};   /* 화면 훅 plExtra(r, c) => { secs?: 기본 정보 뒤에 붙는 구역들, pv?: 영향 미리보기, btns?: 단추 줄 } — plBlocks를 덮어쓰지 않고 이것만 줌(261212 부품 업로드) */
     const BT = X.btns || (this.plBtns ? this.plBtns(r) : null);   /* 화면 덧붙임 단추(명세 아님 — 화면 extra의 plBtns · plExtra.btns: 예 청구서 `결제 받기`) */
-    const ROWS = TC.filter((col) => col.name !== P.tn && col.name !== BD).map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })).concat(XT.map((col) => ({ id: col.key, k: col.name, v: String(col.get(r) || '') })));
-    return Object.assign({ secs: this.asSecs(this.plLaySecs(ROWS).concat(X.secs || []), c, 0) }, BT && BT.length ? { btns: BT } : {}, X.pv ? { pv: X.pv } : {}); }
+    return Object.assign({ secs: this.asSecs([{ title: '기본 정보', rows: TC.filter((col) => col.name !== P.tn && col.name !== BD).map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })).concat(XT.map((col) => ({ id: col.key, k: col.name, v: String(col.get(r) || '') }))) }].concat(X.secs || []), c, 0) }, BT && BT.length ? { btns: BT } : {}, X.pv ? { pv: X.pv } : {}); }
   // ●__TITLE__
