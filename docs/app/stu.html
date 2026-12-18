@@ -4524,11 +4524,11 @@ class Component extends DCLogic {
     if (LC) {
       const bcn = LC.re ? LC.rdc : (!LC.badge && !LC.ce && !LC.val ? LC.badgeCol : '');
       if (isD(bcn)) dc = bcn; else if (LC.badge || bcn) { const bd = LC.badge ? LC.badge(r) : null, t = bd ? bd[0] : this.infoVal(r, bcn).t; if (t && t !== r.status) rt = { t, ink: '#2E2D29', sub: '' }; }
-      if (LC.pre && !LC.preImg) { if (!dc && !rt && isD(LC.pre)) dc = LC.pre; else pre = isD(LC.pre) ? String(this.attrText(r, LC.pre) || '') : this.infoVal(r, LC.pre).t; }
+      if (LC.pre && !LC.preImg) pre = this.infoVal(r, LC.pre).t;
     }
-    if (!dc && !rt) { const l = lines.find((x) => isD(x.a) && String(this.attrText(r, x.a) || '').trim()); if (l) dc = l.a; }
+    if (!LC && !dc && !rt) { const l = lines.find((x) => isD(x.a) && String(this.attrText(r, x.a) || '').trim()); if (l) dc = l.a; }
     const dt = dc ? String(this.attrText(r, dc) || '').trim() : ''; if (dt) rt = this.licDate(dt);
-    const L = lines.filter((l) => l.a !== dc && !(r.status && l.t === r.status)), l2 = [pre].concat(L.filter((l) => !l.num).map((l) => l.t)).filter(Boolean);
+    const L = lines.filter((l) => l.a !== dc && !(LC && LC.pre && l.a === LC.pre) && !(r.status && l.t === r.status)), l2 = [pre].concat(L.filter((l) => !l.num).map((l) => l.t)).filter(Boolean);
     const sv = r.status && typeof this.valStu === 'function' ? this.valStu(r.status) : null, IO = typeof this.iconOf === 'function' && r.name ? (this.iconOf(r) || {}) : {}, pc = C.find((c) => this.propOf(c) === '사진'), im = LC && LC.preImg ? String(this.attrText(r, LC.pre) || '') : (IO.img || (pc ? String(this.attrText(r, pc.name) || '') : '')), noI = !!LC && !!(this.SPEC().list || {}).noIni;
     const o = { iOn: !noI, iBg: IO.bg || gc[0], iInk: IO.ink || gc[1], iImgOn: !!im, iImg: im, iDOn: !im && !!IO.d, iD: IO.d || '', iTOn: !im && !IO.d,
       icStOn: !!r.status && !(() => { const P = this.SPEC(), t = this.tabOf(this.state.stab || 0); return [typeof t === 'string' ? t : t && t.label, P.noun, P.title, P.tn].includes(r.status); })(), icSt: VW.mode === 1 && VW.cs === 0 ? '' : (r.status || ''), icStC: sv ? sv.cdot : (stC[r.status] || '#9A978F'), icStInk: sv ? sv.cink : (stC[r.status] || '#2E2D29'),
