@@ -8669,7 +8669,7 @@ class Component extends DCLogic {
     actKinds: { hold: '되돌릴 수 있음', unhold: '되돌릴 수 있음' },
     list: { pre: '' },
     manual: { label: '학생 매뉴얼', at: [8, 1] },
-    chartTab: '학생 현황', chartNote: '학생 현황 차트 화면(C-S09)이 이 탭에 연결됩니다.', chart: { x: '학년' }, dash: this.stuDash(), overview: this.stuOverview(),
+    chartTab: '학생 현황', chartNote: '학생 현황 차트 화면(C-S09)이 이 탭에 연결됩니다.', chart: { x: '학년' }, dash: this.stuDashAll(), overview: this.stuOverview(),
     addTip: '신규문의 탭에서 추가합니다', mvText: '신규문의 탭으로 이동해 추가합니다', cardNote: '사진 대신 학년 색 띠 표지 · 최소 폭을 지키며 열 수가 맞춰짐',
     rows: () => this.stuData(),
     hooks: {
@@ -8734,6 +8734,8 @@ class Component extends DCLogic {
     if (k === 4) return N({ tabs: [], baseTab: '전체 학생', stChips: { vals: ['신규문의', '수강 예정', '재원', '휴원', '퇴원', '등록 보류'], now: ['신규문의', '수강 예정', '재원', '휴원', '퇴원', '등록 보류'], view: '전체 학생', label: '상태' }, view: 0, noAll: false, readOnly: { why: '학생 추가는 문의학생 탭에서 합니다', only: 'add', go: { menu: ['학생', '신규문의'], label: '문의학생 탭으로' } } });
     return N({ tabs: [{ label: '최근 한 달', status: '', color: '#2349A3', rows: () => this.stuRecent(30), empty: { add: true }, cols: C(['문의일', '상태', '학교', '학년', '학생 연락처', '보호자 연락처', '문의 경로']) }], view: 2, chartTab: undefined, dash: undefined, noAll: false });
   }
+  stuDashAll() { const A = this.stuDash(); if (A.tabL !== '학생 현황') return A; const Q = this.stuInqDash(), g = A.groups.length + 1;
+    return Object.assign({}, A, { src: Q.src, tok: Q.tok, groups: A.groups.concat(['신규문의']), cards: (() => { const C = A.cards.slice(), i = C.findIndex((c) => c.type === 'list'), Q2 = Q.cards.map((c) => Object.assign({}, c, { id: 'i' + c.id, grp: g })); C.splice(i < 0 ? C.length : i, 0, ...Q2); return C; })() }); }
   stuInqDash() {
     const B = this.stuDash(), src = Object.assign({}, B.src), S0 = src.student, ST = this.stuStepNames().concat(['등록']), inqSet = () => new Set(this.stuInqRows().map((r) => this.rowKey(r)));
     src.student = Object.assign({}, S0, { cols: S0.cols.concat([{ n: '진행 단계', k: 'opt', get: (r) => (inqSet().has(this.rowKey(r)) ? this.stuStep(r) : (['재원', '휴원', '등록 보류', '‹관› 재원', '퇴원'].includes(this.stuStKind(r.status))) ? '수강' : '') }, { n: '문의 중', k: 'opt', get: (r) => (inqSet().has(this.rowKey(r)) ? '문의 중' : '') }, { n: '등록함', k: 'opt', get: (r) => (this.stuRegDay(r) ? '등록함' : '') }, { n: '문의 경로', k: 'opt', get: (r) => r.src || '' }, { n: '등록 달', k: 'date', get: (r) => { const d = this.stuRegDay(r); return d ? this.chMk(d) : ''; } }, { n: '최근 6달 문의', k: 'opt', get: (r) => { const q = this.chMk(this.stuLife(r).iq || ''); return q && q >= this.chMonths(6)[0] ? '최근 6달 문의' : ''; } }]) });
@@ -8769,8 +8771,7 @@ class Component extends DCLogic {
     const off = Object.assign({}, t3, { label: '퇴원생' });
     const XF = { name: '첫 수업', prop: '날짜', type: 'date', get: (r) => this.stuNewFirst(r), ph: '', noGroup: true, calNo: true, note: '화면 계산 칸 — 가장 이른 수강 시작일(읽기만)' };
     const pre = Object.assign({}, B.tabs.find((t) => t.status === '수강 예정') || {}, { label: '수강 예정', status: undefined, rows: () => this.stuByStatus(['수강 예정']), cols: [XF].concat(t2.cols || []), empty: { how: '신규문의 학생을 수강등록하면 첫 수업 전까지 여기 보입니다' } });
-    const more = S1.tabs.slice(1).filter((t) => t && t.label !== '등록보류').concat(S2.tabs.slice(1).filter((t) => t && t.label !== '휴원'));
-    const S = Object.assign({}, S1, { tabs: [inq, pre, on, off].concat(more), chartTab: S1.chartTab, chartFirst: false, group: undefined, groupDays: undefined, noAll: true, stChips: undefined, view: 2, xcols: (S1.xcols || []).concat([XF], (S3.xcols || []).filter((c) => !(S1.xcols || []).some((x) => x.name === c.name))) });
+    const S = Object.assign({}, S1, { tabs: [inq, pre, on, off], chartTab: undefined, dash: undefined, chartFirst: false, group: undefined, groupDays: undefined, noAll: true, stChips: undefined, view: 2, xcols: (S1.xcols || []).concat([XF], (S3.xcols || []).filter((c) => !(S1.xcols || []).some((x) => x.name === c.name))) });
     Object.defineProperty(S, 'readOnly', { enumerable: true, configurable: true, get: () => { let t = null; try { t = this.tabOf((this.state && this.state.stab) || 0); } catch (e) { t = null; } return t && t.label && t.label !== '신규문의' ? { why: '학생 추가는 신규문의 탭에서 합니다', only: 'add' } : (t && t.label === '퇴원생' ? S3.readOnly : undefined); } });
     return S; }
   stuAddOnlyInq(S) { const tb = () => { try { return this.tabOf((this.state && this.state.stab) || 0); } catch (e) { return null; } };
