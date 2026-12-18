@@ -7374,7 +7374,7 @@ class Component extends DCLogic {
   pmVal(k) { if (this.pmUM()) return this.pmValU(k || this.pmCur(), this.pmU()); const P = this.pmSpec(); if (P && P.unit === 'year') return (k || this.pmCur()) + (P.suffix || ''); const [y, m] = (k || this.pmCur()).split('-'); return (P && P.fmt === 'dash') ? y + '-' + m : y + '.' + m; }
   pmLabel(k) { if (this.pmUM()) return this.pmLabelU(k || this.pmCur(), this.pmU()); const P0 = this.pmSpec(); if (P0 && P0.unit === 'year') return (k || this.pmCur()) + (P0.suffix || '년'); const [y, m] = (k || this.pmCur()).split('-'); return y + '년 ' + Number(m) + '월'; }
   pmAdd(k, n) { if (this.pmUM()) return this.pmAddU(k, n, this.pmU()); const P0 = this.pmSpec(); if (P0 && P0.unit === 'year') return String(Number(k) + n); const [y, m] = k.split('-').map(Number), d = new Date(y, m - 1 + n, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
-  pmRows(data, j) { const P = this.pmSpec(); if (!P) return data; if (P.units) { const u = this.pmU(j), k = this.pmKeyD(this.pmS2D(this.pmAnchor()), u), nw0 = this.state.nwId; return data.filter((r) => (nw0 && r.nid === nw0) || this.pmKeyT(this.attrText(r, P.col), u) === k); } const k = this.pmCur(), nw = this.state.nwId; return data.filter((r) => (nw && r.nid === nw) || this.pmKey(this.attrText(r, P.col)) === k); }
+  pmRows(data, j) { const P = this.pmSpec(); if (!P || P.keep) return data; if (P.units) { const u = this.pmU(j), k = this.pmKeyD(this.pmS2D(this.pmAnchor()), u), nw0 = this.state.nwId; return data.filter((r) => (nw0 && r.nid === nw0) || this.pmKeyT(this.attrText(r, P.col), u) === k); } const k = this.pmCur(), nw = this.state.nwId; return data.filter((r) => (nw && r.nid === nw) || this.pmKey(this.attrText(r, P.col)) === k); }
   pmGo(k, a0) { if (!k || (k === this.pmCur() && !a0)) { this.setState({ pmPop: null }); return; } let pmv = k === this.pmNow() ? undefined : k; if (this.pmUM()) { const a = a0 || this.pmAnchorOf(k, this.pmU()); pmv = this.pmKeyD(this.pmS2D(a), this.pmU()) === this.pmNow() ? undefined : a; } clearTimeout(this._mvT); this.HK().endNew(); this.setState({ pm: pmv, pmPop: null, mv: null, row: 0, none: true, aside: false, sel: {}, anc: null, pop: null, hm: null, mm: null, fm: null }); }
   pmVals(v) { const P = this.pmSpec(); v.pmOn = !!P && !this.isChart(this.state.stab || 0) && this.nvw(this.cfgOf().vw).mode !== 3; if (!P || !v.pmOn) return; const S = this.state, k = this.pmCur(), now = this.pmNow(), YR = this.pmU() === 'year', sf = P.suffix || '년', UM = !!P.units, U = this.pmU(), y = S.pmPop ? S.pmPop : (YR ? Number(k) - 4 : Number(k.slice(0, 4)));
     { const Z = this.pnSize ? this.pnSize() : { bh: 36, ic: 20, fs: 16, tw: '140px' }; v.pmBh = Z.bh; v.pmIc = Z.ic; v.pmFs = Z.fs; v.pmTw = Z.tw; }
@@ -8160,6 +8160,7 @@ class Component extends DCLogic {
   }
 
   SPEC() { if (this._spX) return this._spX; const s = this.SPEC0();
+    s.period = { col: '이번 주', keep: true, unit: 'week', units: {}, label: '루틴 주' };
     s.add = Object.assign({}, s.add, { ways: '한 개' }); s.addTip = '진행 중 탭에서 추가합니다'; s.mvText = '진행 중 탭으로 이동해 추가합니다';
     s.tabs = s.tabs.map((t, i) => Object.assign({}, t, { color: (this.optBy(i ? '기본' : '초록') || {}).ink, empty: i ? { how: '쉬게 한 루틴이 여기로 옵니다 — 줄 메뉴 [쉬기]', go: [{ tab: '진행 중', label: '진행 중 루틴 보기' }] } : { add: true } }));
     s.cover = (r) => this.rtC()[r.status];
@@ -8190,7 +8191,7 @@ class Component extends DCLogic {
   rtCls() { return { '중2 수학 A반': { stu: ['홍지민', '김서연'], les: 2 }, '중1 영어 B반': { stu: ['이도윤', '박하은'], les: 2 }, '중3 영어 C반': { stu: ['최준우', '정예린'], les: 3 } }; }
   rtToday() { return this.recToday ? this.recToday() : '2026-12-09'; }
   rtIso(t) { return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
-  rtWeek0() { const t = new Date(this.rtToday() + 'T00:00:00'), k = (t.getDay() - this.weekStart(t).getDay() + 7) % 7; t.setDate(t.getDate() - k); return this.rtIso(t); }
+  rtWeek0() { const t = this.pmSpec && this.pmSpec() ? this.pmS2D(this.pmAnchor()) : new Date(this.rtToday() + 'T00:00:00'), k = (t.getDay() - this.weekStart(t).getDay() + 7) % 7; t.setDate(t.getDate() - k); return this.rtIso(t); }
   rtSeed() { const c = (stu, day) => ({ stu, day });
     return [
       { id: 'r1', cls: '중2 수학 A반', name: '오답 노트 3문제', ord: 1, note: '수업 시작 전', paused: false, checks: [c('홍지민', '2026-12-08'), c('김서연', '2026-12-08'), c('홍지민', '2026-12-04')] },
@@ -8200,7 +8201,7 @@ class Component extends DCLogic {
       { id: 'r5', cls: '중3 영어 C반', name: '듣기 한 회', ord: 1, note: '', paused: false, checks: [c('최준우', '2026-12-08')] }]; }
   rtL() { try { const v = localStorage.getItem('hada-v3-routine'); if (v == null) { const L = this.rtSeed(); this.rtSave(L); return L; } const L = JSON.parse(v); return Array.isArray(L) ? L : []; } catch (e) { return this.rtSeed(); } }
   rtSave(L) { try { localStorage.setItem('hada-v3-routine', JSON.stringify(L)); } catch (e) {} }
-  rtStu(r) { const C = this.rtCls()[r.cls] || { stu: [], les: 0 }, w0 = this.rtWeek0(); return C.stu.map((s) => ({ stu: s, n: (r.checks || []).filter((x) => x.stu === s && x.day >= w0).length, need: C.les })); }
+  rtStu(r) { const C = this.rtCls()[r.cls] || { stu: [], les: 0 }, w0 = this.rtWeek0(), w1 = this.rtIso(new Date(this.pmS2D(w0).getTime() + 7 * 864e5)); return C.stu.map((s) => ({ stu: s, n: (r.checks || []).filter((x) => x.stu === s && x.day >= w0 && x.day < w1).length, need: C.les })); }
   srcData0() { this.rtUndoIn();
     return this.rtL().slice().sort((a, b) => String(a.cls).localeCompare(String(b.cls)) || (+a.ord || 0) - (+b.ord || 0)).map((x) => {
       const r0 = { cls: x.cls || '', checks: x.checks || [] }, S = this.rtStu(r0), done = S.reduce((a, s) => a + Math.min(s.n, s.need), 0), need = S.reduce((a, s) => a + s.need, 0), st = x.paused ? '쉬기' : '진행 중', week = x.paused ? '-' : need ? done + ' / ' + need : '학생 없음';
