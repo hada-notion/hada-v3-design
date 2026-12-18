@@ -41,7 +41,7 @@ if (process.argv.includes("--gen")) for (const g of ["gen-dash", "gen-settings",
 // 앱에 들어간 화면: [id, 디자인 파일, 이 화면이 맡는 메뉴 [rs,ss] 목록]
 const SCREENS = [
   // 메뉴 3판(대표 261209, 원본 과제\261209-메뉴DB대조\결과\sidebar-v3.html · tools/parts/p21-menu.json): 0 운영 · 1 기준정보(다른 메뉴 칸의 링크 모음 — 아래 BASE_LINK) · 2 학생 · 3 수업 · 4 학습 · 5 재무 · 6 직원 · 7 설정 · 8 매뉴얼
-  ["stu", "Screens.dc.html", [[3,0], [3,1], [3,2], [3,3], [3,4]]],   // 학생 > 학생 (C-S04 표) — 첫 화면(index.html 틀 원본)이라 맨 앞 자리가 필요해 중앙에 둠(메뉴 폴더 틀에 first 지원이 생기면 tools/menus/students로)
+  ["stu", "Screens.dc.html", [[3,0], [3,1], [3,2], [3,3], [3,4], [3,7]]],   // 학생 > 학생 (C-S04 표) — 첫 화면(index.html 틀 원본)이라 맨 앞 자리가 필요해 중앙에 둠(메뉴 폴더 틀에 first 지원이 생기면 tools/menus/students로)
   ["dash", "Dash.dc.html", [[1,1], [9,4]]],   // 운영 > 홈 · 재무 > 손익 (대시보드, tools/gen-dash.cjs)
   ["frame", "Full.dc.html", []],   // 기본 틀 표준 페이지(C-S03) — 메뉴 없음, 틀 원본(tools/frame-sync.cjs) 확인용   // 학생 > 학생 > 학생 현황 탭 (C-S09 공용 차트) — 메뉴는 stu가 맡고 탭 5만 이 화면
 ];
