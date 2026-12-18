@@ -25,13 +25,20 @@ const fpOf = (a, b) => { const cnt = (s) => { const m = new Map(); norm(s).split
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "gen-p-check-"));
 const P = fs.readdirSync(PROJ).filter((f) => /^C-P\d+[A-Za-z]?-.*\.dc\.html$/.test(f));
 const GENS = fs.readdirSync(HERE).filter((f) => /^gen-p\d+[A-Za-z]?\.cjs$/.test(f)).sort();
+/* 생성기를 동시에 여러 개 돌림(대표 261218 '병목 간소화' — 69개를 하나씩 돌려 한 번에 5분, rebuild가 두 번 부름). 생성기는 저마다 자기 출력만 씀 · 결과는 아래 고리가 같은 순서로 읽음 */
+const JOBS = GENS.map((g) => { const src = fs.readFileSync(path.join(HERE, g), "utf8"), td = path.join(tmp, g.replace(/\.cjs$/, "")); fs.mkdirSync(td); return { g, td, tf: /path\.join\(OUT,/.test(src) ? td : path.join(td, "out.html") }; });
+const PAR = Math.max(1, Math.min(8, Number(process.env.GEN_P_JOBS) || os.cpus().length || 1)), RES = path.join(tmp, "res.json");
+process.env.GEN_P_ORIGIN = path.join(tmp, "origin.json"); cp.spawnSync(process.execPath, ["-e", "require(process.argv[1]).originTable()", path.join(HERE, "gen-a-lib.cjs")], { stdio: "inherit" });   /* 출처 표 한 번만(생성기들이 나눠 읽음) */
+fs.writeFileSync(path.join(tmp, "jobs.json"), JSON.stringify(JOBS.map((j) => [path.join(HERE, j.g), j.tf])));
+cp.spawnSync(process.execPath, ["-e", `const cp=require("child_process"),fs=require("fs"),J=JSON.parse(fs.readFileSync(process.argv[1],"utf8")),R=new Array(J.length);let i=0;const one=()=>{if(i>=J.length)return Promise.resolve();const k=i++,[f,t]=J[k];return new Promise((ok)=>{let o="",e="";const c=cp.spawn(process.execPath,[f,t],{cwd:process.argv[3]});c.stdout.on("data",(d)=>{o+=d;});c.stderr.on("data",(d)=>{e+=d;});c.on("close",(st)=>{R[k]={status:st,stdout:o,stderr:e};ok();});}).then(one);};Promise.all(Array.from({length:+process.argv[4]},one)).then(()=>fs.writeFileSync(process.argv[2],JSON.stringify(R)));`, path.join(tmp, "jobs.json"), RES, HERE, String(PAR)], { stdio: "inherit" });
+const RUN = JSON.parse(fs.readFileSync(RES, "utf8"));
 let bad = 0, warn = 0, wrote = 0, n = 0; const out = [];
 try {
   for (const g of GENS) {
     const src = fs.readFileSync(path.join(HERE, g), "utf8"), dirMode = /path\.join\(OUT,/.test(src), nn = g.match(/^gen-p(\d+[A-Za-z]?)\.cjs$/)[1];
-    const td = path.join(tmp, g.replace(/\.cjs$/, "")); fs.mkdirSync(td);
+    const J = JOBS.find((x) => x.g === g), td = J.td;
     const tf = dirMode ? td : path.join(td, "out.html");
-    const r = cp.spawnSync(process.execPath, [path.join(HERE, g), tf], { cwd: HERE, encoding: "utf8" });
+    const r = RUN[JOBS.indexOf(J)] || { status: 1, stderr: "결과 없음" };
     if (r.status !== 0) { bad++; out.push("✗ " + g + " 실행 실패: " + ((r.stderr || "") + (r.stdout || "")).trim().split("\n").slice(-2).join(" / ")); continue; }
     const made = dirMode ? fs.readdirSync(td).map((f) => [f, path.join(td, f)]) : [[P.find((f) => f.startsWith("C-P" + nn + "-")) || NAMES.find((f) => f.startsWith("C-P" + nn + "-")) || "", tf]];
     for (const [name, file] of made) {

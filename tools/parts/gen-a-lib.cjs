@@ -21,13 +21,20 @@ const engine = (libs, extra) => {
   return e;
 };
 // 쓰는 화면 이름 목록: sheet-parts.json 그 장 줄 × rebuild --where(build-std --origin 출처 표) — build-viewer와 같은 계산
-const usesOf = (id) => {
+/* 출처 표(화면마다 build-std --origin) — 생성기마다 61번씩 다시 돌던 것을 gen-p-check가 한 번 만들어 둔 파일(GEN_P_ORIGIN)로 나눠 씀(대표 261218 '병목 간소화'). 파일이 없으면 예전처럼 직접 셈 */
+const originTable = () => {
+  const C0 = process.env.GEN_P_ORIGIN; if (C0 && fs.existsSync(C0)) { const o = JSON.parse(fs.readFileSync(C0, "utf8")); return { all: o.all, engineIds: o.engineIds, uses: Object.fromEntries(Object.entries(o.uses).map(([k, v]) => [k, new Set(v)])) }; }
   const MAN = path.join(ROOT, "tools/std/manifest"), uses = {}, engineIds = [], all = [];
   for (const f of fs.readdirSync(MAN).filter((f) => f.endsWith(".json")).sort()) {
     const sid = f.replace(/\.json$/, ""), r = cp.spawnSync(process.execPath, [path.join(ROOT, "tools/std/build-std.cjs"), "--origin", sid], { encoding: "utf8" });
     if (r.status !== 0) continue; all.push(sid);
     for (const l of r.stdout.split("\n")) { const m = l.match(/^\s*\d+줄\s+\d+자\s+(.+?)\s*$/); if (!m) continue; const k = m[1].replace(/^(블록|부품|틀 원본) /, "").replace(/\s*\[.*\]$/, ""); if (k === "core/01-markup.txt" && !engineIds.includes(sid)) engineIds.push(sid); (uses[k] = uses[k] || new Set()).add(sid); }
   }
+  if (C0) fs.writeFileSync(C0, JSON.stringify({ all, engineIds, uses: Object.fromEntries(Object.entries(uses).map(([k, v]) => [k, [...v]])) }));
+  return { all, engineIds, uses };
+};
+const usesOf = (id) => {
+  const { all, engineIds, uses } = originTable();
   const keys = JSON.parse(fs.readFileSync(path.join(__dirname, "sheet-parts.json"), "utf8"))[id] || [], ids = new Set(), notes = [];
   { const Rz = require("./screen-views.cjs").resolve(keys, { all, engine: engineIds, uses }); Rz.ids.forEach((x) => ids.add(x)); Rz.notes.forEach((n) => notes.push(n)); }   /* 키 뒤 ":cal" 등 = 그 보기 종류가 켜지는 화면만(screen-views.cjs) */
   const list = all.filter((x) => ids.has(x));
@@ -83,3 +90,4 @@ module.exports = { fs, path, VAL, C, esc, INK, SUB, LINE, WHITE, WELL, ACC, BODY
 // 앱에 아직 없는 부품 = 옛 손그림 시트(지우지 않고 project/에 둠)의 그 조각을 그대로 읽어 옴(추측으로 새로 그리지 않음)
 const oldPiece = (file, from, to) => { const s = fs.readFileSync(path.join(ROOT, "project", file), "utf8"), a = s.indexOf(from); if (a < 0) throw new Error("옛 조각 없음: " + from); const b = s.indexOf(to, a + from.length); if (b < 0) throw new Error("옛 조각 끝 없음: " + to); return s.slice(a + from.length, b); };
 module.exports.oldPiece = oldPiece;
+module.exports.originTable = originTable;
