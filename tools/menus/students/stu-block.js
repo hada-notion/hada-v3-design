@@ -285,7 +285,7 @@
         cal: { date: '일', dot: { by: '구분', map: C, none: '회색' }, leg: Object.keys(C).map((x) => ({ t: x, c: this.stuDotC(C[x]) })) } } } }; }
   stuChgCal() { return this.stuChgEv(); }
   stuInqClosed() { return this.stuByStatus(['신규문의']).filter((r) => r.cl && r.cl.on); }   /* 문의 종료한 줄(서버 students.inquiry_closed_on 있음, r.cl = { on, why }) — 문의학생이 아니라 등록보류 표에서 봄 */
-  stuInqRows() { return this.stuByStatus(['신규문의']).filter((r) => !(r.cl && r.cl.on)).map((r, i) => ({ r, i })).sort((a, b) => String(b.r.iq || '').localeCompare(String(a.r.iq || '')) || a.i - b.i).map((x) => x.r); }   /* 문의학생 표 처음 정렬 = 문의일 최신 위(대표 261214 — 연락 차례 개념 없앰) */
+  stuInqRows() { return this.stuByStatus(['신규문의', '등록 보류']).filter((r) => (r.status === '신규문의' || this.stayHas(r)) && !(r.cl && r.cl.on)).map((r, i) => ({ r, i })).sort((a, b) => String(b.r.iq || '').localeCompare(String(a.r.iq || '')) || a.i - b.i).map((x) => x.r); }   /* 문의학생 표 처음 정렬 = 문의일 최신 위(대표 261214 — 연락 차례 개념 없앰) */
   stuByStatus(L) { const o = (r) => L.indexOf(r.status); return this.SPEC1().rows().filter((r) => o(r) >= 0).sort((a, b) => o(a) - o(b)); }   /* 지정한 상태들의 학생(상태 순서대로) — 탭 하나에 여러 상태를 담을 때 */
   stuRecent(n) { const t = Date.now() - n * 86400000; return this.SPEC1().rows().filter((r) => { const ex = r.ex || this.stuEx(r.name) || [], d = this.dParse(ex[5]); return d && d.getTime() >= t; }); }
   stuImg(r, u) { const S = this.state, before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), k = this.rowKey(r); LX.img = Object.assign({}, LX.img || {});   /* 학생 사진 넣기 · 빼기(공용 표 hooks.imgSet) */
@@ -641,7 +641,7 @@
   stuHoldLockNotice() { return '수강 탭에서 수강을 먼저 끝내세요'; }
   stuHoldLocked(r) { return !!r && (r.enr || []).some((e) => ['수강 중', '예정', '휴원'].indexOf(this.stuEnrSt(e)) >= 0); }   /* 잠김 = 수강 중이거나 예정 · 휴원 수강이 있을 때만 — 끝난 수강만 있는 학생(퇴원 뒤 다시 문의 등)은 보류할 수 있음 */
   holdSw(on, tog) { return { hdOn: true, hdP: on ? 'true' : 'false', hdBg: on ? '⟦값:주황-7⟧' : '⟦값:회색-3⟧', hdX: on ? '14' : '0', hdTog: tog, hdSub: '' }; }
-  holdSet(r, on) { if (on && this.stuHoldLocked(r)) { this.flash(this.stuHoldLockNotice()); return; } const S = this.state, before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})); LX.hold = Object.assign({}, LX.hold || {}, { [this.rowKey(r)]: !!on }); this.keepAct(() => this.setState({ lx: LX, mm: null })); this.notice("'" + r.name + "' · " + (on ? '등록 보류로 이동했습니다' : '신규문의로 되돌렸습니다'), before); }
+  holdSet(r, on) { if (on && this.stuHoldLocked(r)) { this.flash(this.stuHoldLockNotice()); return; } const S = this.state, before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})); LX.hold = Object.assign({}, LX.hold || {}, { [this.rowKey(r)]: !!on }); const op = this.stayMove(r, this.stOf(r.enr, !!on)); this.keepAct(() => this.setState({ lx: LX, mm: null })); this.notice("'" + r.name + "' · " + (on ? '등록 보류' : '신규문의') + (op ? ' 탭으로 이동했습니다' : (on ? '로 이동했습니다' : '로 되돌렸습니다')), before, 6000, false, op); }
   // 형제/자매 짝(열쇠|열쇠)
   sibPairs(LX) { const X = LX || this.state.lx || {}; return X.sibP || []; }
   nwSibTog(k) { const a = this.nwCur(); if (!a) return; const L = (a.sib || []).slice(), i = L.indexOf(k); if (i >= 0) L.splice(i, 1); else L.push(k); this.nwSet('sib', L); }
