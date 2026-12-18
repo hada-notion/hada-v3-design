@@ -136,7 +136,7 @@
     if (o.calOn) { const T = this.today(), B0 = E.base || T, base = new Date(+B0.slice(0, 4), +B0.slice(5, 7) - 1 + (CS.m || 0), 1), y = base.getFullYear(), m = base.getMonth(), p = (q) => String(q).padStart(2, '0'), ds = (d) => d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
       const sel = CS.d || (CS.m ? ds(base) : B0), st = new Date(y, m, 1 - base.getDay()), wks = Math.ceil((base.getDay() + new Date(y, m + 1, 0).getDate()) / 7), WD = ['일', '월', '화', '수', '목', '금', '토'];
       o.calT = y + '년 ' + (m + 1) + '월'; o.calWk = WD.map((t, i) => ({ t, ink: i === 0 ? '⟦값:빨강-7|글자⟧' : '⟦값:회색-6|글자⟧' }));
-      const CV = CS.v || E.calView || (E.calMode === 'week' ? '주' : '월'), WKM = CV === '주', mv = (dd) => (e) => { stop(e); if (CV === '연') dd *= 12; if (WKM) { const q = new Date(+sel.slice(0, 4), +sel.slice(5, 7) - 1, +sel.slice(8, 10) + dd * 7), qk = ds(q); this.emCalSet(ek, { m: (q.getFullYear() - +B0.slice(0, 4)) * 12 + q.getMonth() - (+B0.slice(5, 7) - 1), d: qk }); return; } this.emCalSet(ek, { m: (CS.m || 0) + dd, d: null }); }; o.calPrev = mv(-1); o.calNext = mv(1);   /* 좁은 꼴 주 띠(calMode:'week', 대표 261214): 같은 작은 달 부품에서 고른 날이 든 한 주(요일 7칸)만 보이고 이전 · 다음 = 한 주 */
+      const CV = CS.v || ({ 목록: '목록', 주: '주', 주간: '주', week: '주', 월: '월', 월간: '월', month: '월', 연: '연', 연간: '연' })[E.calView || E.calMode] || '월',   /* 처음 보기 = calView · calMode(한글 '주간' · 영문 'week' 모두) */ WKM = CV === '주', mv = (dd) => (e) => { stop(e); if (CV === '연') dd *= 12; if (WKM) { const q = new Date(+sel.slice(0, 4), +sel.slice(5, 7) - 1, +sel.slice(8, 10) + dd * 7), qk = ds(q); this.emCalSet(ek, { m: (q.getFullYear() - +B0.slice(0, 4)) * 12 + q.getMonth() - (+B0.slice(5, 7) - 1), d: qk }); return; } this.emCalSet(ek, { m: (CS.m || 0) + dd, d: null }); }; o.calPrev = mv(-1); o.calNext = mv(1);   /* 좁은 꼴 주 띠(calMode:'week', 대표 261214): 같은 작은 달 부품에서 고른 날이 든 한 주(요일 7칸)만 보이고 이전 · 다음 = 한 주 */
       o.calPn = this.pnMake ? this.pnMake({ t: o.calT, prev: o.calPrev, next: o.calNext, today: (e) => { stop(e); this.emCalSet(ek, { m: 0, d: null }); }, unit: WKM ? '주' : CV === '연' ? '해' : '달', todayT: '오늘', size: 'mini' }) : { on: false };   /* 머리 = 공용 기간 넘김 부품(tpl period-nav, 표지 pnc) */
       const eOf = (x) => { const e = E.end ? E.end(x) : ''; return e && e > E.date(x) ? e : E.date(x); }, multi = (x) => eOf(x) !== E.date(x), covers = (x, k) => E.date(x) <= k && k <= eOf(x);
       for (let i = 0; i < wks * 7; i++) { const d = new Date(st.getFullYear(), st.getMonth(), st.getDate() + i), key = ds(d), its = all.filter((x) => covers(x, key)), on = key === sel, inM = d.getMonth() === m;
@@ -174,7 +174,7 @@
           const lanes = []; o.wkAd = ad.sort((a, b) => (E.date(a.x) < E.date(b.x) ? -1 : E.date(a.x) > E.date(b.x) ? 1 : eOf(b.x) > eOf(a.x) ? 1 : -1)).map((q) => {
             const c0 = Math.max(0, K7.findIndex((k) => k >= E.date(q.x))), c1 = (() => { let j = 6; while (j > 0 && K7[j] > eOf(q.x)) j--; return j; })();
             let L = lanes.findIndex((e1) => e1 < c0); if (L < 0) { L = lanes.length; lanes.push(c1); } else lanes[L] = c1;
-            return { t: q.z.t, tip: q.z.t + (multi(q.x) ? ' · ' + E.date(q.x).slice(5).replace('-', '/') + '–' + eOf(q.x).slice(5).replace('-', '/') : ' · 종일'), l: 'calc(' + pc(c0) + ' + 1px)', w: 'calc(' + pc(c1 - c0 + 1) + ' - 2px)', top: (2 + L * 17) + 'px', bg: tint(q.z.c), pick: q.z.pick }; });
+            return { t: q.z.t, tip: q.z.t + (multi(q.x) ? ' · ' + E.date(q.x).slice(5).replace('-', '/') + '–' + eOf(q.x).slice(5).replace('-', '/') : ' · 종일'), l: 'calc(' + pc(c0) + ' + 1px)', w: 'calc(' + pc(c1 - c0 + 1) + ' - 2px)', top: (2 + L * 17) + 'px', bg: tint(q.z.c), c: q.z.c, pick: q.z.pick }; });
           o.wkAdOn = !!o.wkAd.length; o.wkAdH = (lanes.length * 17 + 4) + 'px';
           o.wkHrs = Array.from({ length: h1 - h0 }, (_, i) => ({ t: (h0 + i) + '시', top: (i * HH) + 'px' })); o.wkGH = ((h1 - h0) * HH) + 'px';
           o.wkBlk = []; for (let i = 0; i < 7; i++) { const D = tb.filter((q) => q.i === i).sort((a, b) => a.sp[0] - b.sp[0] || b.sp[1] - a.sp[1]), ln = [];
@@ -185,12 +185,25 @@
             return { wd: WD[i], wdInk: wdInk(i), n: d.getDate(), nBg: td ? '⟦값:강조⟧' : 'transparent', nInk: td ? '⟦값:강조-위글자⟧' : wdInk(i) === '⟦값:회색-6|글자⟧' ? '⟦값:회색-9|글자⟧' : wdInk(i), colBg: td ? '⟦값:강조-연한바탕⟧' : 'transparent', bl: i ? '⟦값:선-구분⟧' : '0', l: pc(i), w: pc(1), aria: (d.getMonth() + 1) + '월 ' + d.getDate() + '일',
               pick: (e) => { stop(e); this.emCalSet(ek, { v: '월', d: k, m: (d.getFullYear() - +B0.slice(0, 4)) * 12 + d.getMonth() - (+B0.slice(5, 7) - 1) }); } }; });
           o.calT = ds(w0).slice(5).replace('-', '.') + ' – ' + ds(new Date(w0.getFullYear(), w0.getMonth(), w0.getDate() + 6)).slice(5).replace('-', '.'); }
+        if (o.cvMonth) {   /* 월 = 칸 안 블록(대표 261218 '이렇게 하자' — 월 시안: 주와 같은 블록 · 종일 막대 · 오늘 표시), 칸마다 블록 2개 + n, 칸 안에 시각 없음(고른 날 목록에 시각) */
+          const gry = this.dotPal().회색; o.moW = [];
+          for (let w = 0; w * 7 < o.calDays.length; w++) { const D7 = o.calDays.slice(w * 7, w * 7 + 7), k0 = D7[0].key, k6 = D7[6].key, lanes = [], bars = [];
+            all.filter((x) => multi(x) && E.date(x) <= k6 && eOf(x) >= k0).sort((a, b) => (E.date(a) < E.date(b) ? -1 : E.date(a) > E.date(b) ? 1 : eOf(b) > eOf(a) ? 1 : -1)).forEach((x) => {
+              const c0 = Math.max(0, D7.findIndex((d) => d.key >= E.date(x))), c1 = (() => { let j = 6; while (j > 0 && D7[j].key > eOf(x)) j--; return j; })();
+              let L = lanes.findIndex((e1) => e1 < c0); if (L < 0) { if (lanes.length >= 2) return; L = lanes.length; lanes.push(c1); } else lanes[L] = c1; const z = row2(x);
+              bars.push({ t: z.t, tip: z.t + ' · ' + E.date(x).slice(5).replace('-', '/') + '–' + eOf(x).slice(5).replace('-', '/'), l: 'calc(' + (c0 * 100 / 7) + '% + 2px)', w: 'calc(' + ((c1 - c0 + 1) * 100 / 7) + '% - 4px)', top: (28 + L * 17) + 'px', bg: tint(z.c), c: z.c }); });
+            const pad = lanes.length * 17;
+            o.moW.push({ h: '96px', pad: pad + 'px', bars, cells: D7.map((d) => { const L = all.filter((x) => !multi(x) && E.date(x) === d.key).map(row2).sort(bytm), sh = L.slice(0, 2), td = d.key === T;
+              return { d: d.d, pick: d.pick, on: d.on, aria: d.aria, fw: d.fw, dbg: d.dbg, dink: d.key === T ? d.dink : d.ink, op: d.ink === gry ? '0.45' : '1', cbg: td ? '⟦값:강조-연한바탕⟧' : 'transparent', ring: d.on === 'true' && !td ? 'inset 0 0 0 1px ⟦값:강조⟧' : 'none',
+                evs: sh.map((z) => ({ t: z.t, tip: z.tm + ' ' + z.t, bg: tint(z.c), bl: z.c })), moreOn: L.length > sh.length, more: '+' + (L.length - sh.length) }; }) }); } }
         if (o.cvYear) { const tk = T.slice(0, 7), ym0 = (+B0.slice(0, 4)) * 12 + (+B0.slice(5, 7) - 1);
           o.yrM = Array.from({ length: 12 }, (_, i) => { const f = new Date(y, i, 1), nd = new Date(y, i + 1, 0).getDate(), now = y + '-' + p(i + 1) === tk, cells = [];
             for (let b = 0; b < f.getDay(); b++) cells.push({ bg: 'transparent', tip: '' });
             for (let dd = 1; dd <= nd; dd++) { const k = y + '-' + p(i + 1) + '-' + p(dd), n = all.filter((x) => covers(x, k)).length; cells.push({ bg: k === T ? '⟦값:강조⟧' : n ? '⟦값:파랑-4|글자⟧' : '⟦값:회색-2|글자⟧', tip: (i + 1) + '/' + dd + (n ? ' · ' + n + (E.unit || '건') : '') }); }
             return { t: (i + 1) + '월', ink: now ? '⟦값:강조|글자⟧' : '⟦값:회색-9|글자⟧', fw: now ? 700 : 500, cells, pick: (e) => { stop(e); this.emCalSet(ek, { v: '월', m: y * 12 + i - ym0, d: null }); } }; });
           o.calT = y + '년'; }
+        o.calToday = (e) => { stop(e); this.emCalSet(ek, { m: 0, d: null }); };   /* 머리 = ‹ 기간 › 오늘(대표 261218 월 시안) */
+        const LG = (E.leg || []).filter((l) => l && l.t); o.calLegOn = !!LG.length; o.calLegL = LG.map((l) => ({ t: l.t, c: l.c || '⟦값:회색-5|글자⟧' }));   /* 범례 = 명세 leg(분류 색) — 없으면 안 그림 */
         o.calTitle = o.calT; }
       o.calYrOn = false; o.calYr = [];
       if (CV === '목록') { const mk = y + '-' + p(m + 1), L = all.filter((x) => E.date(x).slice(0, 7) <= mk && eOf(x).slice(0, 7) >= mk).sort((a, b) => (E.date(a) < E.date(b) ? -1 : 1));
