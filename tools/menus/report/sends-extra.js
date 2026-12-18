@@ -2,6 +2,7 @@
   //   고정 기록(서버 sent_messages) — 추가 · 수정 · 삭제 없음. 줄은 보내기(수강료 안내 · 보고서 · 가정통신문)가 남기고, 재발송은 새 줄을 덧쌓음. 데이터 = 발송기록 저장(localStorage 'hada-v3-sent')
   //   메뉴 배지 = 오늘 · 어제 보낸 줄 중 실패(SB 4-2.4) → snNav(명세 sends nav)
   SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(), P = this.PS();
+    s.period = { col: '발송일시', unit: 'month', label: '발송 달' };   /* 보고안내 하위 = 탭 없이 날짜 전환(대표 261218) */
     s.add = Object.assign({}, s.add, { ways: '한 개' }); s.manual = { label: '발송 매뉴얼', at: [8, 1] }; s.addTip = '발송에서 남깁니다'; s.mvText = '발송에서 남깁니다'; s.cardNote = '접수 색 표지';
     s.cols = s.cols.map((c) => Object.assign({}, c, c.name === '접수' ? { badge: true } : {}));
     s.tabs = s.tabs.map((t, i) => Object.assign({}, t, { empty: i ? { how: '접수되지 않은 발송이 여기로 옵니다 — 줄 메뉴에서 다시 보냅니다', go: [{ tab: '발송 완료', label: '발송기록 보기' }] } : { how: '수강료 안내 · 보고서 · 가정통신문을 발송하면 여기에 남습니다', go: [] } }));
