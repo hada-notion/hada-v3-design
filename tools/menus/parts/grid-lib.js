@@ -419,7 +419,7 @@
     this.ceGhost(); return true;
   }
   stayHas(r) { const Y = this._stay; return !!(Y && r && Y.j === (this.state.stab || 0) && Y.k[this.rowKey(r)]); }
-  stayMove(r, st, what) {   /* 값을 바꿔 줄이 지금 탭을 떠나게 될 때(대표 261218): 줄은 이 탭을 떠날 때까지 그대로 · 알림 '… 탭으로 이동했습니다' + 그 탭 열기 단추. 돌려줌 = 알림 open 값(이동 없으면 null) */
+  stayMove(r, st, what) { if (this.pcInfo && this.pcInfo()) return null;   /* 끼운 정보 탭은 줄 하나만 보므로 남김 · 이동 안내 없음 */   /* 값을 바꿔 줄이 지금 탭을 떠나게 될 때(대표 261218): 줄은 이 탭을 떠날 때까지 그대로 · 알림 '… 탭으로 이동했습니다' + 그 탭 열기 단추. 돌려줌 = 알림 open 값(이동 없으면 null) */
     const j0 = this.state.stab || 0, t = this.tabOf(j0); if (!t || t.status == null || t.status === st) return null; const TL = this.TL(), j = TL.findIndex(([, k]) => { const x = this.tabOf(k); return x && x.status === st; }); this._stay = { j: j0, k: Object.assign({}, this._stay && this._stay.j === j0 ? this._stay.k : {}, { [this.rowKey(r)]: 1 }) }; { const kk = this.rowKey(r), Y0 = this._stay; if (typeof setTimeout !== 'undefined') setTimeout(() => { if (this._stay === Y0 || (this._stay && this._stay.k[kk])) { if (this._stay) delete this._stay.k[kk]; this.setState({}); } }, 6000); }   /* 알림이 떠 있는 동안(6초)만 남았다가 사라짐(대표 261218) */ return j < 0 ? null : { t: (what || TL[j][0]) + ' 보기', go: () => { this._stay = null; this.tabGo(j); } }; }
   tabClick(j) { if (j === (this.state.stab || 0)) { if (this.state.uvP === 'menu') this.setState({ uvP: null }); else this.uvOpenP('menu'); return; } this.tabGo(j); }   /* 지금 보기 탭을 다시 누르면 보기 메뉴(추가 · 이름 · 복제 · 공유 · 삭제) — 다른 탭을 누르면 이동 */
   /* 보이지 않게 할 탭(대표 261216 "겹치거나 불필요한 탭 삭제 · 전체는 거의 다") — 메뉴 번호(큰 메뉴-작은 메뉴: uvMenuK) → 탭 이름들. 탭 줄을 만드는 TL() 한 곳에서만 거름 → 명세 · 줄 · 현황 코드는 그대로이고 이 표만 지우면 되돌아옴 */
