@@ -132,7 +132,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else setTimeout(apply, 0);
   } else {
     /* 끼움 첫 그리기 가리기(대표 작업 261213 교차 검수 — 칩을 누르면 1초쯤 앱 틀 · 거르지 않은 목록이 비침): 끼운 화면이 틀을 숨기고 필터를 건 뒤 data-ok를 달 때까지 자리만 보임. 주소(src)가 바뀌면 바로 data-ok를 떼어 옛 표시가 남지 않게 */
-    var est = document.createElement('style'); est.textContent = 'iframe[data-pgemb]:not([data-ok]){visibility:hidden}'; (document.head || document.documentElement).appendChild(est);
+    var est = document.createElement('style'); est.textContent = 'iframe[data-pgemb]:not([data-ok]){visibility:hidden}iframe[data-pgemb][data-pgoff="1"]{visibility:hidden!important;pointer-events:none!important}';   /* 개별 페이지의 다른 탭 창(미리 띄움) = 숨김 · 누르지 못함, 탭을 누르면 표지만 바뀜(aside-lib pgFrames, 대표 261218) */ (document.head || document.documentElement).appendChild(est);
     try { new MutationObserver(function (L) { L.forEach(function (m) { var t = m.target; if (t && t.tagName === 'IFRAME' && t.hasAttribute('data-pgemb') && m.attributeName === 'src') t.removeAttribute('data-ok'); }); }).observe(document.documentElement, { attributes: true, attributeFilter: ['src'], subtree: true }); } catch (e) { /* 그대로 */ }
     var onF = function () { setTimeout(takeF, 0); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onF); else onF();

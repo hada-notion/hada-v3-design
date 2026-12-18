@@ -3,12 +3,12 @@
  "project/Full.dc.html": {
   "날 border": 15,
   "날 border-radius": 10,
-  "날 box-shadow": 14,
+  "날 box-shadow": 13,
   "날 font-size": 1,
-  "날 font-weight": 9,
-  "날 hex": 202,
+  "날 font-weight": 8,
+  "날 hex": 200,
   "날 line-height": 21,
-  "날 px 여백": 8,
+  "날 px 여백": 7,
   "날 transition": 10,
   "날 z-index": 18
  },
@@ -64,8 +64,7 @@
  },
  "tools/menus/parts/aside-lib.js": {
   "날 hex": 9,
-  "날 px 여백": 4,
-  "날 z-index": 1
+  "날 px 여백": 3
  },
  "tools/menus/parts/cal-lib.js": {
   "날 border": 1,
@@ -87,18 +86,18 @@
   "날 box-shadow": 15,
   "날 font-size": 3,
   "날 font-weight": 3,
-  "날 hex": 119,
+  "날 hex": 116,
   "날 line-height": 3,
   "날 px 여백": 5,
-  "날 transition": 13,
+  "날 transition": 12,
   "날 z-index": 8
  },
  "tools/menus/parts/core/02-markup.txt": {
-  "날 border": 107,
-  "날 box-shadow": 47,
+  "날 border": 106,
+  "날 box-shadow": 48,
   "날 font-size": 1,
-  "날 font-weight": 11,
-  "날 hex": 492,
+  "날 font-weight": 12,
+  "날 hex": 489,
   "날 line-height": 164,
   "날 px 여백": 42,
   "날 transition": 5,
@@ -135,9 +134,6 @@
   "날 px 여백": 2,
   "날 z-index": 1
  },
- "tools/menus/parts/narrow-rows.js": {
-  "날 px 여백": 1
- },
  "tools/menus/parts/opt-lib.js": {
   "날 hex": 17,
   "날 line-height": 1
@@ -150,9 +146,9 @@
  },
  "tools/menus/parts/title-row.html": {
   "날 border": 2,
-  "날 box-shadow": 8,
-  "날 font-weight": 1,
-  "날 hex": 14,
+  "날 box-shadow": 9,
+  "날 font-weight": 2,
+  "날 hex": 15,
   "날 line-height": 4,
   "날 px 여백": 2,
   "날 z-index": 2
@@ -760,7 +756,7 @@
  "tools/parts/tpl/aside-cols.html": {
   "날 border": 9,
   "날 box-shadow": 1,
-  "날 hex": 32,
+  "날 hex": 31,
   "날 line-height": 13,
   "날 px 여백": 4,
   "날 transition": 1,
@@ -769,7 +765,7 @@
  "tools/parts/tpl/aside-embed.html": {
   "날 border": 9,
   "날 box-shadow": 1,
-  "날 hex": 32,
+  "날 hex": 31,
   "날 line-height": 13,
   "날 px 여백": 4,
   "날 transition": 1,
@@ -794,7 +790,7 @@
   "날 z-index": 1
  },
  "tools/parts/tpl/aside-props.html": {
-  "날 border": 6,
+  "날 border": 5,
   "날 box-shadow": 3,
   "날 line-height": 13,
   "날 px 여백": 2,
@@ -835,7 +831,7 @@
  "tools/parts/tpl/card-em.html": {
   "날 border": 9,
   "날 box-shadow": 1,
-  "날 hex": 32,
+  "날 hex": 31,
   "날 line-height": 13,
   "날 px 여백": 4,
   "날 transition": 1,

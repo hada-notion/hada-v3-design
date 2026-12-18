@@ -130,6 +130,7 @@
     if (pgOn && E0 && E0.menu && !isNw) { let ic = ''; try { ic = (this.mnIcAll()[this.mnKey()] || {}).d || ''; } catch (e) { ic = ''; } if (!ic && typeof document !== 'undefined') { const q = document.querySelector('[data-pghead] .tic path'); ic = q ? q.getAttribute('d') || '' : ''; }   /* 아이콘 = 이 메뉴(줄이 속한 메뉴) 제목 아이콘 */ E0.menu = Object.assign({}, E0.menu, { pc: { t: String((r && r.name) || '').split('\u2063')[0].trim(), ic, bg: this.iconColor(r)[0], ink: this.iconColor(r)[1], tabs: tabs.slice(), ips: tabs.map((t) => (/일정|캘린더/.test(t) ? 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z' : '')), on: ti } }); if (!this._pcMsg && typeof window !== 'undefined') { this._pcMsg = 1; window.addEventListener('message', (e) => { if (e && e.data && e.data.hadaLx && this.state.pg) { this.setState({ lx: e.data.hadaLx }); return; }   /* 끼운 정보 탭에서 고친 값 = 이 화면 값으로(같은 메뉴라 두 벌이 어긋나지 않게) */ const j = e && e.data && e.data.hadaPgTab; if (j == null || !this.state.pg) return; this.setState({ dtab: j, emDr: null, cs: null }); }); } }   /* 개별 페이지 관계 탭 = 메뉴 화면 그대로(끼움) — 제목 · 아이콘 · 탭 줄만 이 줄 것으로(pc), 다른 탭을 누르면 끼운 화면이 알림(대표 261217) */
     /* 옛 개별 페이지 정보 탭 길(_pgPc: 보조창을 늘려 덮고 머리 값만 바꿔 끼움)은 폐기(대표 261218 '정보 탭 다시 짜기 1번') — 정보 · 일정 모두 끼운 메뉴 화면(pc) 한 길 */
     v.em = this.embedVals(E0, c);
+    if (pgOn && !isNw && E0 && E0.menu && E0.menu.pc && v.em && v.em.mOn) v.em.mFr = this.pgFrames(A, r, c, tabs, ti, NT, E0, v.em.mSrc);   /* 개별 페이지 탭 = 탭마다 끼운 창 하나(미리 띄움) · 누르면 보이는 창만 바꿈 — 메뉴 페이지 탭처럼 머리 · 탭 줄은 그대로, 본문만(대표 261218 '페이지 = 단면, 탭은 본문만') */
     const CWP = pgOn && v.em && v.em.cwOn ? v.em.cw : null; if (CWP) v.em.cw = Object.assign({}, CWP, { pn: { on: false } });   /* 개별페이지 캘린더: 기간 넘김 · 보기 단추 = 탭 줄 오른쪽 버튼 그룹 자리(메뉴 머리 줄과 같은 자리, 대표 261217) */
     if (E0 && E0.cfgK && !E0.cw && pgOn && v.em && v.em.on) { const KS = (v.em.ks || []).map((k) => ({ label: k.label, on: k.on, pick: k.pick })); Object.assign(v.em, this.dcCfgVals(PTK, false), { kOn: false, titD: 'flex', titTOn: true, dcCks: KS, dcCkNone: KS.length < 2, dcMenu: this.bcfgMenu(PTK, E0, KS, null) }); }   /* 개별 페이지 탭 = 설정 단추(보기 모양 · 필터 · 정렬 · 숨기기 · 저장 · 초기화), 보조창 = 설정 없이 그 값을 읽기만 */ else if (E0 && E0.cfgK && v.em) { v.em.kOn = false; } if (!pgOn && v.em && v.em.on && tabs.length) { v.em.titTOn = false; v.em.titD = v.em.titD !== 'none' && (v.em.zIn || v.em.kOn || v.em.addOn) ? 'flex' : 'none'; }   /* 보조창 탭 아래 소제목(제목 · 개수) 없음 — 탭 이름이 이미 말함, 본문이 탭 바로 아래(대표 261217) */ v.rc = v.em.rc || { on: false };   // 끼워 넣는 보기(대시보드 카드와 같은 명세 꼴) · 기록 부품 값(명세 em.rec → 틀 아래 ▼부품:rec-list)
     const K = BLK ? {} : this.asDeclBlocks(A, r, c, tabs[ti], isNw, v.em.on || !!CL, sel0, tabs[0]), DC = K.doc || null, I = K.img || null, D = (I && I.drop) || {}, Fo = isNw && A.foot ? A.foot(c) || null : null, no = () => {};
@@ -256,6 +257,25 @@
   /* 개별 페이지 탭 설정(대표 261217 docs/결정/화면/개별페이지-탭-설정.md): 열쇠 pt:<메뉴 id>:<탭 이름> = { w: 지금 값, sv: 저장 값(학원 공통) } — 값 꼴은 블록 설정(bcfg)과 같음 { k 보기 모양, bf 거르기, bs 정렬, bh 숨김 }.
      저장 = 브라우저 저장 hada-v3-tabcfg(서버 연결 전 학원 공통 자리), 지금 값 = 이 세션(state.ptC). 개별 페이지 탭에서만 고치고 보조창은 같은 열쇠를 읽기만 */
   ptAllTabs() { try { const q = (window.top && window.top.location ? window.top.location.search : '') + (window.location ? window.location.search : ''); return /[?&]alltabs=1/.test(q); } catch (e) { return false; } }   /* 탭 비움(261217) 중 시험용: 주소 ?alltabs=1 이면 원래 탭을 보임 */
+  pgFrames(A, r, c, tabs, ti, NT, E0, src0) {   /* 개별 페이지 탭 창 목록: 지금 탭 = 바로, 다른 탭 = 지금 창이 뜬 뒤 미리 띄움(처음 누를 때도 머리가 다시 그려지지 않게). 줄이 바뀌면 처음부터 */
+    const PC = E0.menu.pc, key = String(this.rowKey(r)) + '|' + JSON.stringify(Object.assign({}, PC, { on: 0 })), out = [];
+    if (this._pgFrK !== key) { this._pgFrK = key; this._pgFrAll = false; clearTimeout(this._pgFrT); this._pgFrT = setTimeout(() => { if (this._pgFrK === key && this.state.pg) { this._pgFrAll = true; this.setState({}); } }, 900); }
+    const isCl = (x) => !!x && typeof x.cols === 'string' && !!(x.left || x.right);
+    tabs.forEach((t, j) => {
+      if (j === ti) { out.push({ k: 'p' + j, src: src0, off: '0' }); return; }
+      if (!this._pgFrAll) return;
+      try {
+        const EX = NT.indexOf(t) >= 0 && A.ntEm ? A.ntEm(r, t, c) || null : (A.em ? A.em(r, c, t) || null : null);
+        if (isCl(EX) || (!EX && A.embed && isCl(A.embed[t]))) return;
+        let E = EX || (A.embed ? this.embedDecl(A.embed[t], r) : null);
+        if (!E && this._frMenu) { const g = this._frMenu[this.state.rs], m = g && g[1][this.state.ss]; if (m) E = { id: 'pg-info', t: t || '정보', menu: { at: '#/' + g[0] + '/' + m[0], f: [], open: String(this.rowKey(r)) } }; }   /* 정보 탭 = 이 메뉴 화면(renderVals의 pg-info와 같은 선언) */
+        if (!E || !E.menu || (E.zones && E.zones.length)) return;   /* 칩 탭은 누를 때 그림(칩마다 주소가 다름) */
+        const src = this.embSrcOf(Object.assign({}, E, { menu: Object.assign({}, E.menu, { pc: Object.assign({}, PC, { on: j }) }) }), false);
+        if (src) out.push({ k: 'p' + j, src, off: '1' });
+      } catch (e) { /* 그 탭은 누를 때 그림 */ }
+    });
+    return out;
+  }
   ptKey(tab) { let m = ''; try { m = String((this.PS ? (this.PS() || {}).id : '') || (this.SPEC() || {}).id || (this.SPEC() || {}).file || (this.SPEC() || {}).tn || ''); } catch (e) { m = ''; } return 'pt:' + m + ':' + tab; }   /* 메뉴 열쇠 = 화면 id(PS) → 명세 id → 파일 · 제목 칸 이름 */
   ptLS() { try { return JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-tabcfg')) || '{}') || {}; } catch (e) { return {}; } }
   ptCfg(key) { const C = (this.state.ptC || {})[key]; if (C) return C; const sv = this.ptLS()[key] || {}; return { w: JSON.parse(JSON.stringify(sv)), sv }; }
