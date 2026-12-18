@@ -174,7 +174,7 @@
           const lanes = []; o.wkAd = ad.sort((a, b) => (E.date(a.x) < E.date(b.x) ? -1 : E.date(a.x) > E.date(b.x) ? 1 : eOf(b.x) > eOf(a.x) ? 1 : -1)).map((q) => {
             const c0 = Math.max(0, K7.findIndex((k) => k >= E.date(q.x))), c1 = (() => { let j = 6; while (j > 0 && K7[j] > eOf(q.x)) j--; return j; })();
             let L = lanes.findIndex((e1) => e1 < c0); if (L < 0) { L = lanes.length; lanes.push(c1); } else lanes[L] = c1;
-            return { t: q.z.t, tip: q.z.t + (multi(q.x) ? ' · ' + E.date(q.x).slice(5).replace('-', '/') + '–' + eOf(q.x).slice(5).replace('-', '/') : ' · 종일'), l: 'calc(' + pc(c0) + ' + 1px)', w: 'calc(' + pc(c1 - c0 + 1) + ' - 2px)', top: (2 + L * 17) + 'px', bg: tint(q.z.c), pick: q.z.pick }; });
+            return { t: q.z.t, tip: q.z.t + (multi(q.x) ? ' · ' + E.date(q.x).slice(5).replace('-', '/') + '–' + eOf(q.x).slice(5).replace('-', '/') : ' · 종일'), l: 'calc(' + pc(c0) + ' + 1px)', w: 'calc(' + pc(c1 - c0 + 1) + ' - 2px)', top: (2 + L * 17) + 'px', bg: tint(q.z.c), c: q.z.c, pick: q.z.pick }; });
           o.wkAdOn = !!o.wkAd.length; o.wkAdH = (lanes.length * 17 + 4) + 'px';
           o.wkHrs = Array.from({ length: h1 - h0 }, (_, i) => ({ t: (h0 + i) + '시', top: (i * HH) + 'px' })); o.wkGH = ((h1 - h0) * HH) + 'px';
           o.wkBlk = []; for (let i = 0; i < 7; i++) { const D = tb.filter((q) => q.i === i).sort((a, b) => a.sp[0] - b.sp[0] || b.sp[1] - a.sp[1]), ln = [];
@@ -191,10 +191,10 @@
             all.filter((x) => multi(x) && E.date(x) <= k6 && eOf(x) >= k0).sort((a, b) => (E.date(a) < E.date(b) ? -1 : E.date(a) > E.date(b) ? 1 : eOf(b) > eOf(a) ? 1 : -1)).forEach((x) => {
               const c0 = Math.max(0, D7.findIndex((d) => d.key >= E.date(x))), c1 = (() => { let j = 6; while (j > 0 && D7[j].key > eOf(x)) j--; return j; })();
               let L = lanes.findIndex((e1) => e1 < c0); if (L < 0) { if (lanes.length >= 2) return; L = lanes.length; lanes.push(c1); } else lanes[L] = c1; const z = row2(x);
-              bars.push({ t: z.t, tip: z.t + ' · ' + E.date(x).slice(5).replace('-', '/') + '–' + eOf(x).slice(5).replace('-', '/'), l: 'calc(' + (c0 * 100 / 7) + '% + 2px)', w: 'calc(' + ((c1 - c0 + 1) * 100 / 7) + '% - 4px)', top: (28 + L * 17) + 'px', bg: tint(z.c) }); });
+              bars.push({ t: z.t, tip: z.t + ' · ' + E.date(x).slice(5).replace('-', '/') + '–' + eOf(x).slice(5).replace('-', '/'), l: 'calc(' + (c0 * 100 / 7) + '% + 2px)', w: 'calc(' + ((c1 - c0 + 1) * 100 / 7) + '% - 4px)', top: (28 + L * 17) + 'px', bg: tint(z.c), c: z.c }); });
             const pad = lanes.length * 17;
-            o.moW.push({ h: '84px', pad: pad + 'px', bars, cells: D7.map((d) => { const L = all.filter((x) => !multi(x) && E.date(x) === d.key).map(row2).sort(bytm), sh = L.slice(0, 2), td = d.key === T;
-              return { d: d.d, pick: d.pick, on: d.on, aria: d.aria, fw: d.fw, dbg: d.dbg, dink: d.key === T ? d.dink : d.ink, op: d.ink === gry ? '0.45' : '1', cbg: td ? '⟦값:강조-연한바탕⟧' : '⟦값:회색-2⟧99', ring: d.on === 'true' && !td ? 'inset 0 0 0 1px ⟦값:강조⟧' : 'none',
+            o.moW.push({ h: '96px', pad: pad + 'px', bars, cells: D7.map((d) => { const L = all.filter((x) => !multi(x) && E.date(x) === d.key).map(row2).sort(bytm), sh = L.slice(0, 2), td = d.key === T;
+              return { d: d.d, pick: d.pick, on: d.on, aria: d.aria, fw: d.fw, dbg: d.dbg, dink: d.key === T ? d.dink : d.ink, op: d.ink === gry ? '0.45' : '1', cbg: td ? '⟦값:강조-연한바탕⟧' : 'transparent', ring: d.on === 'true' && !td ? 'inset 0 0 0 1px ⟦값:강조⟧' : 'none',
                 evs: sh.map((z) => ({ t: z.t, tip: z.tm + ' ' + z.t, bg: tint(z.c), bl: z.c })), moreOn: L.length > sh.length, more: '+' + (L.length - sh.length) }; }) }); } }
         if (o.cvYear) { const tk = T.slice(0, 7), ym0 = (+B0.slice(0, 4)) * 12 + (+B0.slice(5, 7) - 1);
           o.yrM = Array.from({ length: 12 }, (_, i) => { const f = new Date(y, i, 1), nd = new Date(y, i + 1, 0).getDate(), now = y + '-' + p(i + 1) === tk, cells = [];
@@ -202,6 +202,8 @@
             for (let dd = 1; dd <= nd; dd++) { const k = y + '-' + p(i + 1) + '-' + p(dd), n = all.filter((x) => covers(x, k)).length; cells.push({ bg: k === T ? '⟦값:강조⟧' : n ? '⟦값:파랑-4|글자⟧' : '⟦값:회색-2|글자⟧', tip: (i + 1) + '/' + dd + (n ? ' · ' + n + (E.unit || '건') : '') }); }
             return { t: (i + 1) + '월', ink: now ? '⟦값:강조|글자⟧' : '⟦값:회색-9|글자⟧', fw: now ? 700 : 500, cells, pick: (e) => { stop(e); this.emCalSet(ek, { v: '월', m: y * 12 + i - ym0, d: null }); } }; });
           o.calT = y + '년'; }
+        o.calToday = (e) => { stop(e); this.emCalSet(ek, { m: 0, d: null }); };   /* 머리 = ‹ 기간 › 오늘(대표 261218 월 시안) */
+        const LG = (E.leg || []).filter((l) => l && l.t); o.calLegOn = !!LG.length; o.calLegL = LG.map((l) => ({ t: l.t, c: l.c || '⟦값:회색-5|글자⟧' }));   /* 범례 = 명세 leg(분류 색) — 없으면 안 그림 */
         o.calTitle = o.calT; }
       o.calYrOn = false; o.calYr = [];
       if (CV === '목록') { const mk = y + '-' + p(m + 1), L = all.filter((x) => E.date(x).slice(0, 7) <= mk && eOf(x).slice(0, 7) >= mk).sort((a, b) => (E.date(a) < E.date(b) ? -1 : 1));
