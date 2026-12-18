@@ -31,7 +31,7 @@
     const ob = O.mgr ? L.filter((x) => !here(x) && on(x)).map((x) => x.br).filter((b, i, a) => a.indexOf(b) === i).sort() : []; if (ob.length) return ob.join('·') + ' 재원';
     return H.length ? '퇴원' : '신규문의'; }
   stuStKind(s) { return /^.+ 재원$/.test(String(s || '')) ? '‹관› 재원' : String(s || ''); }   /* 상태 → 종류(‹관› 재원은 관 이름이 붙어 글자가 여럿 — 색 · 탭 규칙은 종류로) */
-  STUK() { return { '신규문의': '새로움', '수강 예정': '새로움', '재원': '정상', '‹관› 재원': '정상', '휴원': '비활성', '등록 보류': '비활성', '퇴원': '끝', '미납': '경고' }; }   /* 학생 상태 → 뜻(대표 261213 확정: 새로움 · 정상 · 완료 · 경고 · 끝 · 비활성 — 미납(경고)은 학생 상태에 아직 없어 표에만 둠). 표시 = valStu */
+  STUK() { return { '신규문의': '새로움', '수강 예정': '정상', '재원': '완료', '‹관› 재원': '완료', '휴원': '비활성', '등록 보류': '비활성', '퇴원': '끝', '미납': '경고' }; }   /* 학생 상태 → 뜻(대표 261213 확정: 새로움 · 정상 · 완료 · 경고 · 끝 · 비활성 — 미납(경고)은 학생 상태에 아직 없어 표에만 둠). 색 나눔(대표 261218): 신규문의 노랑 · 등록 보류 회색 · 수강 예정 초록 · 재원 파랑 · 퇴원 빨강. 표시 = valStu */
   valStu(st) { const k = this.STUK()[this.stuStKind(st)]; return k ? this.valMake('dot', st, k) : null; }   /* 학생 상태 표시 = 바탕 없는 점 + 글자(칩 아님). 표에 없는 글자는 null → 부르는 쪽이 예전 모양 */
   /* 상태 바꾸기 팝오버(모듈 ①-09 · 4-01 · 부품 tools/parts/status-pop-lib.js STATUSPOP — 껍데기는 pop-shell). 선언 stages = [{ t 단계 글, k 뜻(새로움 · 정상 · 완료 · 경고 · 끝 · 비활성), notify? 학부모 알림이 걸린 단계 }] 선언한 순서 그대로.
      statusPopSpec(stages, cur, o) → STATUSPOP 입력(점 색 = valMake('dot') 한 길 · 빈 값 점 = 뜻 비활성). o = { auto 판정 함수로 정해지는 값이면 true | 이유 글, can 권한(false면 못 바꿈), whyNo, onPick(단계 글) }.
