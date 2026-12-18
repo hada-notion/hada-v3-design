@@ -59,6 +59,7 @@ if (!CHECK) {
   run("앱 추가", "build-app.cjs");
   run("빈 판(DB 고르기)", "proto/build-blank.cjs");   /* docs/app/blank.html = 표 화면 엔진 그대로 + 고른 DB 명세 · 줄 비움(대표 261218) */
   run("학생 빈 판", "proto/build-blank-stu.cjs");   /* docs/app/blank-stu.html = 학생 칸만 든 빈 판(공용 틀 조립 시험) */
+  run("학생 날것 판", "proto/build-blank-raw.cjs");   /* docs/app/blank-raw.html = 학생 하위 메뉴 비우고 [학생] 하나 · 학생 DB(서버 보기 학생목록) 조건 없이 */
   run("부품 시트 산출물(project/C-P*) 만들기", "parts/gen-p-check.cjs", ["--all"]);   /* 원본(생성기)만 커밋하는 가지(261213): 작업 트리에 시트를 채워 같음 검사가 작업 트리 대조로 통과 */
   run("부품 넘겨 보기", "ignored-out.cjs", ["--viewer-only"]);   /* docs/parts/ — 부품 넘겨 보기 페이지(작업 가지는 add 안 함, 배포가 병합·rebuild 뒤 추적 — --check --deploy가 커밋본과 대조), 5192 /parts/ (261213). range · editor는 build-app이 --no-viewer로 */
 }
