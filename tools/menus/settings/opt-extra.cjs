@@ -4,7 +4,7 @@
 module.exports = () => {
   const M = require('./opt-meta.cjs'), seed = {}, cols = {};
   M.NAMES.forEach((n) => { const C = M.OPT.tabCols[n]; cols[n] = C; seed[n] = M.seedOf(n); });
-  const OPS = { items: Object.fromEntries(Object.keys(M.ITEMS).map((n) => [n, M.ITEMS[n][1] ? 'closed' : 'open'])), names: M.NAMES, linked: M.LINKED, lnames: M.LNAMES, seed, cols, used: M.USED, fixv: M.FIXV, ren: M.REN, lock: M.LOCK, srv: M.SRV, srvn: Object.fromEntries(Object.keys(M.SRV).map((n) => [n, M.srvNote(n)])), cat: M.CAT, groups: M.GROUPS, groupOf: M.GROUP_OF, seedNames: Object.fromEntries(Object.keys(seed).map((k) => [k, seed[k].map((x) => x.n)])) };
+  const OPS = { items: Object.fromEntries(Object.keys(M.ITEMS).map((n) => [n, M.ITEMS[n][1] ? 'closed' : 'open'])), names: M.NAMES, linked: M.LINKED, lnames: M.LNAMES, seed, cols, used: M.USED, fixv: M.FIXV, ren: M.REN, lock: M.LOCK, srv: M.SRV, srvn: Object.fromEntries(Object.keys(M.SRV).map((n) => [n, M.srvNote(n)])), cat: M.CAT, groups: M.GROUPS, prep: M.PREP, groupOf: M.GROUP_OF, seedNames: Object.fromEntries(Object.keys(seed).map((k) => [k, seed[k].map((x) => x.n)])) };
   return `  // ── 설정 › 옵션 덧붙임(tools/menus/settings/opt-extra.cjs) ──
   OPS() { return ${JSON.stringify(OPS)}; }
   srcData0() { const O = this.OPS(); return O.groups.map((g) => ({ k0: 'op|' + g.n, name: g.n, status: g.v, school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0, f: { '칸': g.f.join(' · '), '쓰이는 곳': Array.from(new Set(g.f.map((n) => (O.linked[n] ? O.linked[n].used : O.used[n]) || '').join(' · ').split(' · ').filter(Boolean))).join(' · ') || '—', '누가 고침': g.w } })); }   /* 줄 = 설정 항목(칸 여러 개) — 값 목록은 칸 이름 그대로(opL) */
@@ -25,7 +25,7 @@ module.exports = () => {
   opAllOn(n, z) { const L = this.opL(n).map((x) => (x['x:영역'] === z && x.u === '사용 중지' ? Object.assign({}, x, { u: '사용' }) : x)); this.opSet(n, L); }   /* 영역 줄 일괄 켜기 — 개별 끄기는 그대로 */
   opSort(n, L) { if (!this.OPS().cols[n] || !this.OPS().cols[n].includes('순서')) return L; const q = (x) => (x.o === '' || x.o == null || isNaN(+x.o) ? 1e9 : +x.o); const G = n === '과목' ? this.opL('영역').map((z) => z.n) : null, g = (x) => (G ? (G.indexOf(x['x:영역']) < 0 ? 99 : G.indexOf(x['x:영역'])) : 0); return L.map((x, i) => [x, i]).sort((a, b) => g(a[0]) - g(b[0]) || q(a[0]) - q(b[0]) || a[1] - b[1]).map((a) => a[0]); }
   opOn(x) { return x.u !== '사용 중지'; }
-  plColX(name) { if (name !== '칸') return null; return { type: 'msel', opts: (r) => this.opKans(r).map((n) => ({ id: n, name: n, inUse: true })), get: (r) => this.opKans(r) }; }
+  plColX(name) { if (name !== '칸') return null; return { type: 'msel', opts: (r) => this.opKans(r).map((n) => ({ id: n, name: n, inUse: !this.OPS().prep[n] })), get: (r) => this.opKans(r) }; }
   opKans(r) { const g = this.OPS().groups.find((x) => x.n === (r && r.name)); return g ? g.f.slice() : []; }
   plPost(r) { return r; }
   /* 다른 화면이 읽는 공용 저장(hada-v3-opt['opt']) — 옛 탭 화면과 같은 꼴 */
@@ -38,7 +38,7 @@ module.exports = () => {
   opKanRow(key) { const O = this.OPS(); return { k0: 'op|' + key, name: key, status: O.cat[key] || '', school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0, f: {} }; }
   SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(); const H0 = s.aside && s.aside.head; s.aside = Object.assign({}, s.aside, { head: (r) => { const h = (H0 ? H0.call(this, r) : {}) || {}; const O = this.OPS(), g = O.groups.find((x) => x.n === (r && r.name)), t = g ? '누가 고침: ' + g.w : (r && r.name && O.srv[r.name] ? '서버: ' + String(O.srv[r.name]).split(' — ')[0] : ''); return Object.assign({}, h, { info: g ? [g.v, t] : (h.info || []).concat(t ? [t] : []) }); }, label: '옵션 설정 서랍', tabs: ['칸'], em: (r) => this.opKanEm(r), noPage: true,
     pages: { '칸': { row: (key) => this.opKanRow(key), tabs: ['값'], em: (r) => this.opEm(r) } } }); return (this._spX = s); }   /* 개별 페이지 없음(대표 261214 원칙 H) — 확대 단추는 두지 않고 보조창 폭 조절만 */
-  opEm(r) { if (this.OPS().linked[r.name]) return this.opEmLink(r); const n = r.name, O = this.OPS(), C = O.cols[n] || [], fixed = n === '연차 기준', K0 = { '구분': ['교과', '비교과'], '받는 방식': ['한 번', '매달'], '연차 차감': ['차감', '안 함'], '기본 단위': ['일', '반차'], '유급': ['유급', '무급'] };
+  opEm(r) { if (this.OPS().linked[r.name]) return this.opEmLink(r); if (this.OPS().prep[r.name]) return this.opEmPrep(r); const n = r.name, O = this.OPS(), C = O.cols[n] || [], fixed = n === '연차 기준', K0 = { '구분': ['교과', '비교과'], '받는 방식': ['한 번', '매달'], '연차 차감': ['차감', '안 함'], '기본 단위': ['일', '반차'], '유급': ['유급', '무급'] };
     const pal = this.OPTPAL().map((x) => x[4]), ec = [{ h: fixed ? '항목' : '이름', f: 'n', k: fixed ? 'ro' : 'text', w: fixed ? '120px' : 'minmax(0,1.2fr)' }];
     C.forEach((c) => { if (c === '색' && n === '영역') { /* 영역은 색 칸 없음 — 구분 색을 따름(opClrFollow) */ } else if (c === '색') ec.push({ h: '색', f: 'c', k: 'sel', opts: [['', '기본']].concat(pal.filter((x) => x !== '기본').map((x) => [x, x])), sw: (v) => this.optClr(v || '기본') || null, w: '86px' });
       else if (c === '순서') { /* 순서 칸 없음 — 순번은 줄 위치로 자동(끌어 옮기기, 대표 261212) */ }
@@ -55,6 +55,10 @@ module.exports = () => {
       line: (x) => ({ t: x.n, s: '' }), perm: { add: false, edit: false },
       edit: { fresh: () => this.opVis(n), drag: !fixed, reorder: (L) => this.opSet(n, this.opMerge(n, L), true), cols: ec, pill: fixed ? null : { label: n, noAdd: O.fixv.includes(n), noName: O.items[n] ? (x) => !this.opDraft(x) && !this.opRenOk(n, x) : O.fixv.includes(n), lock: (x) => O.items[n] ? !this.opDraft(x) : O.fixv.includes(n) || !!x.d || (O.seedNames[n] || []).includes(x.n), on: (x) => x.u !== '사용 중지', noOff: (x) => (O.lock[n] || []).includes(x.n), clr: (x) => (x.c ? this.optClr(x.c) : this.optClr('기본')), clrName: (x) => x.c || '기본', cfix: () => (n === '영역' ? '영역 구분' : n === '과목' ? '영역' : ''), delAsk: (x, i) => this.opDelAsk(n, x) }, per: (() => { const k = fixed ? ec.length - 1 : ec.length - 2; return Math.max(1, k <= 3 ? k : k === 4 ? 2 : 3); })(), set: (L) => this.opSet(n, this.opMerge(n, L)), fixed, max: fixed ? C.length && O.seed[n].length : 60, addT: '추가',
         blank: (L) => { const b = { n: '새 값 ' + (L.length + 1), c: '', o: L.reduce((m, x) => Math.max(m, +x.o || 0), 0) + 1, u: '사용' }; C.forEach((c) => { if (!['색', '순서', '사용'].includes(c)) b['x:' + c] = c === '영역' ? (n === '과목' ? this.opZsel(n) : '') : (c === '구분' && n === '단위 목록' ? '진도량' : K0[c] ? K0[c][0] : ''); }); return b; } } }; }
+  /* 준비 중 칸(서버 칸 없음, 대표 261218 옵션 정리 2번): 처음 값만 보기 — 더하기 · 고치기 없음 */
+  opEmPrep(r) { const n = r.name, L = this.OPS().seed[n] || [];
+    return { id: 'opvals', pk: this.rowKey(r), t: n + ' 값', unit: '개', kinds: ['list'], rows: () => L, key: (x) => x.n, none: '값이 없습니다', note: this.OPS().srvn[n] || '준비 중입니다',
+      line: (x) => { const c = x.c ? this.optClr(x.c) : null; return Object.assign({ t: x.n, s: '' }, c ? { b: x.c, bBg: c[0], bInk: c[1] } : {}); }, perm: { add: false, edit: false } }; }
   /* 원래 칸이 원본인 옵션(단위 목록): 값만 읽어 보여 주고 수정은 원래 칸에서 */
   opEmLink(r) { const n = r.name, h = this.OPS().linked[n].home, L = this.opL(n);
     return { id: 'opvals', pk: this.rowKey(r), t: n + ' 값', unit: '개', kinds: ['list'], rows: () => L, key: (x) => x.n, none: '값이 없습니다', note: '값 원본은 ' + h + '입니다 — 여기서는 보기만 합니다',
