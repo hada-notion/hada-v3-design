@@ -20,7 +20,7 @@
 body{margin:0;overflow-x:hidden}
 html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
 /* 스크롤이 생겼다 없어져도 안 흔들리게: 스크롤 되는 칸(overflow auto·scroll)만 자리를 비워 둠 — 가려 두는 칸(hidden)에 걸면 오른쪽이 비어 정렬이 어긋남(261211) */
-[style*="overflow:auto"],[style*="overflow-y:auto"],[style*="overflow: auto"],[style*="overflow-y: auto"],[style*="overflow:scroll"],[style*="overflow-y:scroll"]{scrollbar-gutter:stable} [data-tbxbox]{scrollbar-gutter:auto!important} /* 표 상자는 세로 스크롤이 생길 때만 자리 — 늘 비워 두면 보조창 앞에 빈 띠(대표 261217) */
+[style*="overflow:auto"],[style*="overflow-y:auto"],[style*="overflow: auto"],[style*="overflow-y: auto"],[style*="overflow:scroll"],[style*="overflow-y:scroll"]{scrollbar-gutter:stable} [data-tbxbox],nav[aria-label="메인 메뉴"],[aria-label="서브 메뉴"] [style*="overflow-y:auto"]{scrollbar-gutter:auto!important} /* 표 상자는 세로 스크롤이 생길 때만 자리 — 늘 비워 두면 보조창 앞에 빈 띠(대표 261217) · 메뉴 띠 · 서브 메뉴도 같음(늘 비우면 오른쪽 11px가 비어 왼쪽으로 쏠림, 261218) */
 @media (max-width:1099px){.stNx{display:none}}   /* 좁은 창: 제목 옆 '다음: ○○ ›' → '다음 ›'만(대표 261212) */
 *:hover{scrollbar-color:#CFCCC5 transparent}
 *::-webkit-scrollbar{width:8px;height:8px;background:transparent}
@@ -6860,7 +6860,7 @@ class Component extends DCLogic {
   winLine(t, tone, s) { const D = { make: '#2E9E57', ref: '#8DABE8', bad: '#D8483A', warn: '#8A4A0B' }; const o = { t, dot: D[tone] || D.ref }; if (s) o.s = s; return o; }
   // 명세 값 + 그때 값을 합쳐 창을 엶: kind = 'consult' | 'enroll' | 'makeup' | 'sendCheck'. 명세에 그 칸이 없으면 그때 값만 씀.
   winOpen(kind, ctx) {
-    const K = { consult: 'consultWin', enroll: 'enrollWin', makeup: 'makeupWin', sendCheck: 'sendCheckWin', close: 'closeWin', hold: 'holdWin', pause: 'pauseWin', move: 'moveWin', end: 'endWin', back: 'backWin' }[kind]; if (!K) return;
+    const K = { consult: 'consultWin', enroll: 'enrollWin', makeup: 'makeupWin', sendCheck: 'sendCheckWin', hold: 'holdWin', pause: 'pauseWin', move: 'moveWin', end: 'endWin', back: 'backWin' }[kind]; if (!K) return;
     const o = Object.assign({}, (this.SPEC && this.SPEC()[K]) || {}, ctx || {});
     const M = 'win' + kind.charAt(0).toUpperCase() + kind.slice(1), d = this[M](o);
     if (typeof this.openConfirm === 'function') this.openConfirm(d, d && d.title ? undefined : o.title);
@@ -6882,15 +6882,6 @@ class Component extends DCLogic {
         lines: [this.winLine(o.nm + ' 학생에 ' + gu + ' · ' + kn + ' 예정 한 건이 생깁니다', 'make', String(at).replace('T', ' ').replace(/-/g, '.') + (how ? ' · ' + how : '') + (by ? ' · ' + by : '')), (gu === '등록상담' ? this.winLine('학생 상태는 그대로(상담 단계만 ' + kd + '으로)', 'ref') : this.winLine('학생 상태 · 상담 단계는 그대로', 'ref'))].concat(open ? [this.winLine('이미 잡힌 ' + (pend.step === '수강 예정' ? '오리엔테이션' : pend.step) + ' 예정(' + this.winMD(pend.at) + ')이 있습니다 — 기록 전', 'warn')] : []),
         warn: open ? '이미 잡힌 상담이 있습니다 — 그래도 새로 잡을 수 있습니다' : '', resultT: o.nm + ' · ' + kn + ' 잡았습니다',
         ok: () => { const z = o.ok ? o.ok(at, { gu, kd, how, at, by, md }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
-  }
-  // 문의 종료(W-문의종료 · 창폭-작은) — 학생 · 사유 · 메모. 서버 칸 students.inquiry_closed_on(오늘) · inquiry_closed_reason(사유 글). o = { nm, today, can, why0?, whys?(기본 비용·시간·거리·다른 학원·기타), save({ why, md, on }) => void|{ ok, fail } }
-  winClose(o) {
-    const W = o.whys || ['비용', '시간', '거리', '다른 학원', '기타'];
-    return (v) => { const why = v.why === undefined ? o.why0 || '' : v.why, md = v.md === undefined ? '' : v.md;
-      return { title: '문의 종료 · ' + o.nm, w: 440, okT: '문의 종료', okTone: 'danger', okOff: o.can === false ? '문의 종료는 원장 · 실장만 합니다' : !why ? '사유를 골라 주세요' : why === '기타' && !String(md).trim() ? '기타는 메모에 사유를 적어 주세요' : '',
-        fields: [{ id: 'why', label: '사유', kind: 'sel', v: why, opts: [{ v: '', t: '사유 고르기' }].concat(W.map((x) => ({ v: x, t: x }))) }, { id: 'md', label: '메모(선택)', kind: 'long', v: md }],
-        lnT: '이 일이 일으키는 것', lines: [this.winLine(o.nm + ' 학생의 문의가 종료됩니다', 'make', '서버 칸 inquiry_closed_on · inquiry_closed_reason'), this.winLine('사유 · ' + (why || '아직 안 고름'), 'ref'), this.winLine('상담 · 수강 기록은 그대로 남습니다', 'ref')], warn: '문의 종료 뒤에도 학생 줄은 남습니다 — 다시 문의가 오면 새로 잡으면 됩니다', resultT: o.nm + ' · 문의를 종료했습니다',
-        ok: () => { const z = o.save ? o.save({ why, md, on: o.today }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
   }
   // 보류(W-보류 · 창폭-작은) — 학생 · 보류 메모 · 다시 연락일. 서버 칸 students.on_hold(켬). 다시 연락일은 recontact_on에 같이 저장(비우면 안 바꿈). o = { nm, can, day0?, md0?, save({ md, day }) => void|{ ok, fail } }
   winHold(o) {
