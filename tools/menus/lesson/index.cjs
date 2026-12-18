@@ -6,7 +6,7 @@ module.exports = {
   menu: "lesson",
   screens: [
     { id: "attck", file: "AttStd.dc.html", menus: [[7,1]], after: "clsstd" },   // 수업 > 출결 = 표준 체크 페이지(대표 261209 "출결만 변경")
-    { id: "rtstd", file: "RoutineStd.dc.html", menus: [[7,5]], after: "igstd" },   // 학습 › 루틴 = 표준 표 페이지(한 줄 = 클래스 아래 루틴, 학생 체크는 보조창, 데이터 = hada-v3-routine 예시 5개, tools/std/build-std.cjs · 261210 대표 "다음 메뉴로") — 옛 DB 화면 routine은 메뉴에서 뺌
+    { id: "rtstd", file: "RoutineStd.dc.html", menus: [[7,5]], after: "igstd" },   // 학습 › 루틴(사이드 메뉴에서 숨김 — 대표 261218 "루틴 메뉴 빼기": 루틴 등록은 클래스 옵션 · 달성은 출결 아래로 옮길 예정, 주소 · 수업 보조창 루틴 탭에서는 열림) = 표준 표 페이지(한 줄 = 클래스 아래 루틴, 학생 체크는 보조창, 데이터 = hada-v3-routine 예시 5개, tools/std/build-std.cjs · 261210 대표 "다음 메뉴로") — 옛 DB 화면 routine은 메뉴에서 뺌
     { id: "slogstd", file: "SlogStd.dc.html", menus: [[7,3]], after: "reportstd" },   // 학습기록 = 일반 표 페이지(명세 db-specs 그대로, tools/std/build-std.cjs(일반 표) · 261210 대표 "전부 옮기고")
     { id: "examstd", file: "ExamStd.dc.html", menus: [[7,6]], after: "slogstd" },   // 시험 = 일반 표 페이지(명세 db-specs 그대로, tools/std/build-std.cjs(일반 표) · 261210 대표 "전부 옮기고")
     { id: "taskstd", file: "TaskStd.dc.html", menus: [[7,4]], after: "currstd" },   // 수업 › 과제 = 일반 표 페이지(클래스에 낸 과제, 명세 db-specs task · 261211 대표 "학습활동 중 과제")
