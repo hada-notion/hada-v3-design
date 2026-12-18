@@ -63,5 +63,6 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 })()</script>`;
 const bi = t.lastIndexOf('</body>'); if (bi < 0) throw new Error('</body> 못 찾음');
 t = t.slice(0, bi) + PICK + t.slice(bi);
+{ const r = require('./blank-frame.cjs').frame(t); t = r.t; }   /* 남의 창(아티팩트) 안에서도 혼자 열린 판처럼 */
 fs.writeFileSync(OUT, t);
 console.log('ok', path.relative(ROOT, OUT), t.length + '자 · DB ' + Object.keys(CAT).length + '개');
