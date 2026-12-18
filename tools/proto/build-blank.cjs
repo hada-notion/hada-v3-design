@@ -25,7 +25,7 @@ swap('const ID="currstd", SKEY=\'hada-v3-screen-\'+"currstd"', 'const ID=window.
 { const m = t.match(/VER=7, OWNER=(\{[^}]*\})/g); if (!m || m.length !== 1) throw new Error('자리 주인: ' + (m ? m.length : 0) + '곳'); t = t.replace(/VER=7, OWNER=(\{[^}]*\})/, (all, o) => 'VER=7, OWNER=(function(o){o[window.__BLANK.m.join(",")]=window.__BLANK.sid;return o;})(' + o + ')'); }   /* 고른 DB 자리 = 이 판 몫(다른 자리를 누르면 엔진이 '가자' 말을 보냄 → 아래에서 받아 DB 바꿈) */
 swap('<title>하다 학원관리 v3 · currstd</title>', '<title>하다 학원관리 v3 · 빈 판</title>', '제목');
 // 머리(엔진보다 먼저): 고른 DB 정하기 — 주소 ?db= > 끼운 판의 자리(rs · ss) > 지난번 고른 것. 개별 페이지 탭 길(hadaRouteOf)도 빈 판으로
-const HEAD = '<script>(function(){var C=' + JSON.stringify(CAT) + ',MENU=' + JSON.stringify(MENU) + ',K="hada-blank-db",Q=new URLSearchParams(location.search),id=Q.get("db"),emb=Q.get("emb")==="1";'
+const HEAD = '<script>(function(){var C=' + JSON.stringify(CAT) + ',MENU=' + JSON.stringify(MENU) + ',K="hada-blank-db",Q=new URLSearchParams(location.search),HM=/^#db-([a-z0-9_-]+)/i.exec(location.hash||""),id=Q.get("db")||(HM&&HM[1]),emb=Q.get("emb")==="1";'
   + 'var bySlot=function(rs,ss){for(var k in C)if(C[k].m[0]===rs&&C[k].m[1]===ss)return k;return null;};'
   + 'if(!C[id]&&emb)id=bySlot(+Q.get("rs"),+Q.get("ss"));'
   + 'if(C[id]&&!emb){try{localStorage.setItem(K,id)}catch(e){}}'
@@ -39,7 +39,7 @@ t = t.replace(/^(<!doctype html><html lang="ko"><head>)/i, (all) => all + HEAD);
 if (!t.includes('window.__BLANK={')) throw new Error('머리 자리 못 찾음');
 // 몸 끝: DB 고르기(창 · 아래 칩 · 왼쪽 메뉴 누름) — 엔진 코드는 안 건드림. 메뉴 누름 = 엔진이 다른 화면으로 가자고 보내는 말(go)을 받아 그 자리의 DB로
 const PICK = fs.readFileSync(path.join(__dirname, 'blank-pick.html'), 'utf8') + `<script>(function(){var B=window.__BLANK,C=B.cat,ov=document.getElementById('bk-ov'),chip=document.getElementById('bk-chip'),L=document.getElementById('bk-list');
-var go=function(id){if(!C[id]||id===B.id){ov.classList.remove('on');return;}var q=new URLSearchParams(location.search);q.set('db',id);location.href=location.pathname+'?'+q.toString();};
+var go=function(id){if(!C[id]||id===B.id){ov.classList.remove('on');return;}var q=new URLSearchParams(location.search);q.set('db',id);location.href=location.pathname+'?'+q.toString()+'#db-'+id;};   /* #db- = 주소 뒤 ?가 안 넘어가는 곳(아티팩트)에서도 고른 DB를 앎 */
 chip.querySelector('b').textContent=C[B.id].t;chip.onclick=function(){ov.classList.add('on');};
 ov.onclick=function(e){if(e.target===ov&&B.chosen)ov.classList.remove('on');};
 var G={};Object.keys(C).forEach(function(k){(G[C[k].g]=G[C[k].g]||[]).push(k);});
@@ -59,7 +59,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   var back=b.getAttribute('aria-label')==='뒤로',st={};try{st=comp.state||{};}catch(x){}
   if(back&&st.pg){esc();return;}if(back&&st.aside&&!st.none&&st.row!=null){var cx=document.querySelector('button[aria-label^="보조창 닫기"]');if(cx){cx.click();return;}}
   var h=rd(),from=back?h.b:h.f,to=back?h.f:h.b;if(!from.length){say(back?'처음 본 DB입니다':'앞으로 갈 DB가 없습니다');return;}
-  var id=from.pop();to.push(h.cur);h.cur=id;h.nav=1;wr(h);var q=new URLSearchParams(location.search);q.set('db',id);location.replace(location.pathname+'?'+q.toString());},true);
+  var id=from.pop();to.push(h.cur);h.cur=id;h.nav=1;wr(h);var q=new URLSearchParams(location.search);q.set('db',id);location.replace(location.pathname+'?'+q.toString()+'#db-'+id);},true);
 })()</script>`;
 const bi = t.lastIndexOf('</body>'); if (bi < 0) throw new Error('</body> 못 찾음');
 t = t.slice(0, bi) + PICK + t.slice(bi);
