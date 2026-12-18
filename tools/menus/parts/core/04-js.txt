@@ -202,7 +202,7 @@
   // 명세 읽기(공용 표): 탭 상태값 · 탭 글 · 상태 색 · 열 — 값은 화면 명세 SPEC()
   TS() { return this.SPEC().tabs.map((t) => t.status); }
   scTagC(x) { try { const bc = (this.COLS().find((c) => c.badge) || {}).name, M = this.optCS(), k = bc ? M[this.optKey(bc, x)] : undefined, P = k !== undefined ? this.OPTPAL().find((r) => r[0] === k) : null; return P ? { bg: P[2], ink: P[3] } : null; } catch (e) { return null; } }   /* 상태 칩 메뉴의 값 칩 색 = 그 상태의 옵션 색(없으면 기본 회색) */
-  stC() { const o = {}, bc = (this.COLS().find((c) => c.badge) || {}).name, M = this.optCS(); this.SPEC().tabs.forEach((t) => { const k = bc ? M[this.optKey(bc, t.status)] : undefined, p = k !== undefined ? this.OPTPAL().find((x) => x[0] === k) : null; o[t.status] = p ? p[3] : t.color; }); return o; }   /* 상태 점 · 글자 색 = ⋯ 로 고른 색이 먼저(대표 261212 상태 칩도 ⋯) */
+  stC() { const o = {}, bc = (this.COLS().find((c) => c.badge) || {}).name, M = this.optCS(); (this.SPEC().stTabs || this.SPEC().tabs).forEach((t) => { const k = bc ? M[this.optKey(bc, t.status)] : undefined, p = k !== undefined ? this.OPTPAL().find((x) => x[0] === k) : null; o[t.status] = p ? p[3] : t.color; }); return o; }   /* 상태 점 · 글자 색 = ⋯ 로 고른 색이 먼저(대표 261212 상태 칩도 ⋯) */
   // 오늘 날짜(YYYY-MM-DD)
   today() { const t = new Date(), p = (x) => String(x).padStart(2, '0'); return t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate()); }
   // 문의 일시: 'YYYY.MM.DD HH:MM'(입력) ↔ 'YYYY/MM/DD HH:MM'(보기)

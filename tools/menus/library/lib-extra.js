@@ -1,8 +1,22 @@
   // ○라이브러리 — 표준 카드 페이지(261208 공통틀표): 기본 틀 + 공용 표(처음 보기 = 카드) + 라이브러리 명세. 데이터 = 예시 + 브라우저 저장(lx)
   // 이 파일 = 라이브러리(교재 · 교과서 · 프로그램) 덧붙임 — 낱말 · 단위 · 열 · 새 줄 기본값은 명세(tools/menus/library/index.cjs specs lib · textbook · pgm + 갈래)에서 오고, 여기는 명세로 못 하는 동작(훅 · 단계 창 · 보조창 · 표지 · 되돌리기)만
-  SPEC() { return this._spX || (this._spX = this.libSpec(this.SPEC0())); }
+  SPEC() { return this._spX || (this._spX = this.libOne(this.libSpec(this.SPEC0()))); }
+  // 교재 메뉴 하나(대표 261218 '같은 DB = 메뉴 하나'): 교재 저장 한 곳을 탭 셋(교재 · 교과서 · 프로그램)으로 — 한 줄은 한 탭에만(교재 탭은 교과서를 뺌) · 탭마다 칩 사용 중 / 보관(처음엔 사용 중만). 옛 교과서 · 프로그램 메뉴는 사이드에서 숨김(주소는 열림)
+  libOne(S) { if (this.libWhich() !== 'lib') return S;
+    const SC = { vals: ['사용 중', '보관'], now: ['사용 중'], label: '상태' }, all = () => { this.libCbUndo(); return this.libDataX(this.state.lx || {}); }, isP = (r) => (r.bk || '교재') === '프로그램';
+    const cT = S.cols.filter((c) => c.name !== '사용 학교'), iT = cT.findIndex((c) => c.name === '쓰는 클래스'), sch = S.cols.find((c) => c.name === '사용 학교');
+    if (sch) cT.splice(iT < 0 ? cT.length : iT, 0, sch);   /* 교과서 탭 = 사용 학교를 쓰는 클래스 앞으로(옛 교과서 갈래) */
+    const PD = ['교재 유형', '출판사', '사용 학교', '영역', '구분', 'ISBN13'], cP = S.cols.filter((c) => !PD.includes(c.name));   /* 프로그램 탭 = 책 몫 칸 뺌(옛 과정 갈래) */
+    const tab = () => { try { return (this.tabOf((this.state && this.state.stab) || 0) || {}).label; } catch (e) { return ''; } }, nr = S.hooks.newRow;
+    return Object.assign({}, S, { stChips: undefined, baseAlt: undefined, noAll: true, rows: all, stTabs: S.tabs,   /* 상태 색 = 옛 상태 탭 색(엔진 stC) */
+      tabs: [
+        { label: '교재', rows: () => all().filter((r) => !isP(r) && r.kind !== '교과서'), stChips: SC, empty: { add: true } },
+        { label: '교과서', rows: () => all().filter((r) => !isP(r) && r.kind === '교과서'), cols: cT, stChips: SC, empty: { add: true } },
+        { label: '프로그램', rows: () => all().filter(isP), cols: cP, stChips: SC, empty: { add: true } }],
+      hooks: Object.assign({}, S.hooks, { newRow: () => Object.assign(nr(), ({ '교과서': { kind: '교과서' }, '프로그램': { bk: '프로그램', unit: 'n단계' } })[tab()] || {}) }),
+      aside: Object.assign({}, S.aside, { tabs: (r) => ['정보', this.libUnitTab(r), '쓰는 클래스'].concat(r && isP(r) ? [] : ['관련 자료']) }) }); }
   libSpec(P) { return this.dashOn({
-    noun: P.noun, unit: P.unit, tn: P.tn, infoCard: P.infoCard || undefined, aside: { label: P.noun + ' 상세 서랍', tabs: ['정보', this.libUnitTab(), '쓰는 클래스'].concat(this.libWhich() === 'pgm' ? [] : ['관련 자료']), em: (r, c, tab) => (tab === this.libUnitTab() ? this.libUnitEm(r) : tab === '관련 자료' ? this.libRelMatEm(r) : tab === '쓰는 클래스' ? this.zoneEm(r, 'emLbC', [{ t: '쓰는 클래스', at: '#/라이브러리/진도', f: ['교재', '이다', r.name], rows: () => this.scrAdd('prog').filter((x) => x.book === r.name), line: (x) => ({ t: x.name, s: [x.unit, x.status].filter(Boolean).join(' · ') }), none: '이 교재로 진도를 나가는 클래스가 없습니다' }]) : null),   /* 쓰는 클래스 탭 = 진도 메뉴를 이 교재로 거른 것(타고다니기 지도 261213) — 정보 탭 '쓰는 클래스' 칸과 같은 원천(libClsUse) */ head: (r) => ({ info: [r.subject, r.grade, r.pub] }), blocks: (r, c) => this.libBlocks(r, c) },   // 보조창 = 공용 틀 · 배지는 상태 열(badge) 색
+    noun: P.noun, unit: P.unit, tn: P.tn, infoCard: P.infoCard || undefined, aside: { label: P.noun + ' 상세 서랍', tabs: ['정보', this.libUnitTab(), '쓰는 클래스'].concat(this.libWhich() === 'pgm' ? [] : ['관련 자료']), em: (r, c, tab) => (tab === this.libUnitTab(r) ? this.libUnitEm(r) : tab === '관련 자료' ? this.libRelMatEm(r) : tab === '쓰는 클래스' ? this.zoneEm(r, 'emLbC', [{ t: '쓰는 클래스', at: '#/라이브러리/진도', f: ['교재', '이다', r.name], rows: () => this.scrAdd('prog').filter((x) => x.book === r.name), line: (x) => ({ t: x.name, s: [x.unit, x.status].filter(Boolean).join(' · ') }), none: '이 교재로 진도를 나가는 클래스가 없습니다' }]) : null),   /* 쓰는 클래스 탭 = 진도 메뉴를 이 교재로 거른 것(타고다니기 지도 261213) — 정보 탭 '쓰는 클래스' 칸과 같은 원천(libClsUse) */ head: (r) => ({ info: [r.subject, r.grade, r.pub] }), blocks: (r, c) => this.libBlocks(r, c) },   // 보조창 = 공용 틀 · 배지는 상태 열(badge) 색
     stChips: { vals: ['사용 중', '보관'], now: ['사용 중'], view: P.noun, label: '상태' },   /* 상태는 탭이 아니라 칩(결정 R1) */
     view: 1, baseView: 0, baseTab: this.libBase().baseTab, baseAlt: this.libBase().baseAlt, cardAr: 2, cardLnOut: true,   // 처음 보기 = 카드(시작하기 › 교재로 들어오면 표 — 대표 261212 "시작하기 8칸은 전부 표") · 표지 = 세로 3:4(책)
     tabs: [
@@ -165,7 +179,7 @@
   // 보조창 단원 탭 이름 = 진도 단위에 맞춤(교재 '단원 목록' · 프로그램 '단계 목록' — 프로그램 변형이 이 줄을 바꿈)
   // 보조창 '관련 자료' 탭(탭설계-07, 원칙 B 탭 하나 = 관계 DB 하나): 자료(라이브러리 › 자료)를 이 교재로 거른 보기 — 자료 ↔ 교재 연결은 서버 칸이 없어 지금은 자료의 태그에 교재 이름이 든 것(임시 거름 · 이름이 바뀌면 끊김, 서버 칸이 생기면 교체).
   libRelMatEm(r) { const nm = r.name; return this.zoneEm(r, 'emLbM', [{ t: '관련 자료', at: '#/라이브러리/자료', f: ['태그', '포함', nm], unit: '건', rows: () => this.scrRows('materialstd').filter((x) => String(x['태그'] || '').split(/\s*,\s*/).indexOf(nm) >= 0), line: (x) => ({ t: x.name, s: [x['업로드자'], x['태그']].filter(Boolean).join(' · ') }), none: '이 교재 이름이 태그로 붙은 자료가 없습니다 — 자료의 태그에 교재 이름을 적으세요' }]); }
-  libUnitTab() { return this.libWhich() === 'pgm' ? '단계 목록' : '단원 목록'; }
+  libUnitTab(r) { return (r && this.libWhich() === 'lib' ? (r.bk || '교재') === '프로그램' : this.libWhich() === 'pgm') ? '단계 목록' : '단원 목록'; }
   // 단원 이름 = 앞 번호를 뗀 이름(번호는 목록의 번호 칸이 가짐): '1. 유리수와 순환소수' · 'Unit 2. 환경' · '3단원 식' → 이름만
   libUnitClean(x) { return String(x || '').replace(/^\s*(unit|lesson|chapter)?\s*\d+\s*(단원|과|장|강)?\s*[.)·:-]?\s*/i, '').trim() || String(x || '').trim(); }
   // 쓰는 클래스(한 원천 — 표 칸 · 보조창 정보 · 쓰는 클래스 탭이 같이 읽음) = 교재에 적은 클래스 + 반 교재(클래스 '교재' 칸 · hada-v3-cb) + 진도 줄의 클래스(개별 학생 줄 포함). 서버: class_books → progresses
