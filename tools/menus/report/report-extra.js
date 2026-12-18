@@ -7,7 +7,8 @@
   plInputCols() { return { '내용': { set: (r, v) => { if (r[this.rpK('진행')] === '발송 완료') throw new Error('보낸 보고서는 고칠 수 없습니다'); this.rpSet(r, { [this.rpK('내용')]: v }); return (r[this.rpK('학생')] || r.name || '') + ' 한마디 저장했습니다'; } } }; }
   SPEC() { if (this._spX) return this._spX; const s = this.SPEC0();
     s.period = { col: '기간', unit: 'month', units: { '일간': 'day', '주간': 'week', '월간': 'month' }, label: '보고 기간', now: (u) => { const d = new Date(); if (u === 'week') d.setDate(d.getDate() - 7); else if (u === 'month') d.setMonth(d.getMonth() - 1, 1); return d; } };   /* 탭별 기본 기간: 일간 오늘 · 주간 지난 주 · 월간 지난 달(주가 끝난 뒤 보내므로, 표 세션 b330c74ff) */
-    s.chartTab = '보고 현황'; s.chartFirst = true; s.dash = this.rpRepDash();
+    s.dash = this.rpRepDash();   /* 보고안내 하위 = 탭 없이 날짜 전환(대표 261218): 현황 탭 · 일간 · 주간 · 월간 탭을 한 보기 '보고서'로 — 종류는 칩, 기간 머리 = 달 */
+    s.period = { col: '기간', unit: 'month', label: '보고 달' }; s.stChips = { vals: ['일간', '주간', '월간'], now: ['일간', '주간', '월간'], view: '보고서', label: '종류' };
     s.condChips = [{ id: 'nonote', label: '한마디 없음', test: (r) => !r[this.rpK('내용')] }, { id: 'tosend', label: '보낼 것', test: (r) => r[this.rpK('진행')] === '확인 대기' }];
     s.bulk = [this.rpBulk('알림톡 발송', (r) => r[this.rpK('진행')] === '확인 대기', (r) => this.rpRepSend(r), (L) => this.rpSetEdMany(L, { [this.rpK('진행')]: '발송 완료', [this.rpK('발송일')]: this.rpToday() }), (rows) => (rows || []).map((r) => this.rpRepKind(r)))];
     return (this._spX = this.rpSendWrap(s, (r) => this.rpRepSend(r))); }

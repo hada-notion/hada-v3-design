@@ -1,6 +1,7 @@
   // ── 루틴(rtstd) 덧붙임 — 명세 rtstd(일반 표 + 현황) 위에 얹는 것만: 루틴 저장(hada-v3-routine · 체크는 수업이 남김) · 줄 읽기 · 삭제 규칙(체크 있는 루틴은 쉬기로) · 보조창 '학생 체크' 탭 · 교차표(루틴 × 학생 체크).
   //   옛 손글 블록 routine-block.js를 옮김(261213). 칸 · 탭 · 값은 명세, 색은 값 층 이름(optClr · optBy)만 쓴다. 체크는 수업에서(saveRoutineChecks) — 이 화면은 읽기 + 교차표에서만 켜고 끔
   SPEC() { if (this._spX) return this._spX; const s = this.SPEC0();
+    s.period = { col: '이번 주', keep: true, unit: 'week', units: {}, label: '루틴 주' };   /* 수업 하위 = 탭 없이 날짜 전환(대표 261218): 고른 주의 한 횟수 / 해야 할 횟수 */
     s.add = Object.assign({}, s.add, { ways: '한 개' }); s.addTip = '진행 중 탭에서 추가합니다'; s.mvText = '진행 중 탭으로 이동해 추가합니다';
     s.tabs = s.tabs.map((t, i) => Object.assign({}, t, { color: (this.optBy(i ? '기본' : '초록') || {}).ink, empty: i ? { how: '쉬게 한 루틴이 여기로 옵니다 — 줄 메뉴 [쉬기]', go: [{ tab: '진행 중', label: '진행 중 루틴 보기' }] } : { add: true } }));
     s.cover = (r) => this.rtC()[r.status];
@@ -33,7 +34,7 @@
   rtCls() { return { '중2 수학 A반': { stu: ['홍지민', '김서연'], les: 2 }, '중1 영어 B반': { stu: ['이도윤', '박하은'], les: 2 }, '중3 영어 C반': { stu: ['최준우', '정예린'], les: 3 } }; }
   rtToday() { return this.recToday ? this.recToday() : '2026-12-09'; }
   rtIso(t) { return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
-  rtWeek0() { const t = new Date(this.rtToday() + 'T00:00:00'), k = (t.getDay() - this.weekStart(t).getDay() + 7) % 7; t.setDate(t.getDate() - k); return this.rtIso(t); }
+  rtWeek0() { const t = this.pmSpec && this.pmSpec() ? this.pmS2D(this.pmAnchor()) : new Date(this.rtToday() + 'T00:00:00'), k = (t.getDay() - this.weekStart(t).getDay() + 7) % 7; t.setDate(t.getDate() - k); return this.rtIso(t); }
   // 저장 = [{ id, cls, name, ord, note, paused, checks:[{ stu, day }] }] — 체크는 수업(saveRoutineChecks)이 남김. 예시 줄은 tools/menus/lesson/seed.js(체험 데이터) · 저장이 비면 아래 처음 5개
   rtSeed() { const c = (stu, day) => ({ stu, day });
     return [
@@ -45,7 +46,7 @@
   rtL() { try { const v = localStorage.getItem('hada-v3-routine'); if (v == null) { const L = this.rtSeed(); this.rtSave(L); return L; } const L = JSON.parse(v); return Array.isArray(L) ? L : []; } catch (e) { return this.rtSeed(); } }
   rtSave(L) { try { localStorage.setItem('hada-v3-routine', JSON.stringify(L)); } catch (e) {} }
   // 학생별 이번 주 = 한 횟수 / 해야 할 횟수(이번 주 수업 수) — 서버 계산 없음(체크 줄을 세는 보기 후보)
-  rtStu(r) { const C = this.rtCls()[r.cls] || { stu: [], les: 0 }, w0 = this.rtWeek0(); return C.stu.map((s) => ({ stu: s, n: (r.checks || []).filter((x) => x.stu === s && x.day >= w0).length, need: C.les })); }
+  rtStu(r) { const C = this.rtCls()[r.cls] || { stu: [], les: 0 }, w0 = this.rtWeek0(), w1 = this.rtIso(new Date(this.pmS2D(w0).getTime() + 7 * 864e5)); return C.stu.map((s) => ({ stu: s, n: (r.checks || []).filter((x) => x.stu === s && x.day >= w0 && x.day < w1).length, need: C.les })); }
   // 표 줄 = 루틴 저장 → 일반 표 줄(srcData0 · 칸 이름 → 값). 줄 나머지(id · 체크 …)는 x로 실음
   srcData0() { this.rtUndoIn();
     return this.rtL().slice().sort((a, b) => String(a.cls).localeCompare(String(b.cls)) || (+a.ord || 0) - (+b.ord || 0)).map((x) => {

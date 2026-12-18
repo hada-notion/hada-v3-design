@@ -13,6 +13,7 @@
   lsRelEm(r, tab) { const I = this.lsInfo(r), M = { 과제: ['taskstd', '클래스', '#/수업/과제'], 테스트: ['examstd', '대상 클래스', '#/수업/테스트'], 루틴: ['rtstd', '클래스', '#/수업/루틴'] }[tab];
     return this.zoneEm(r, 'emLs' + tab, [{ t: tab, at: M[2], f: [M[1], '이다', I.cn], unit: '건', src: M[0], line: (x) => ({ t: x.name, s: x.status || '' }), none: '이 반의 ' + tab + '이(가) 없습니다', note: '끼움 자리 — 본문은 흐름 06(과제 · 테스트 · 루틴)이 맡습니다. 지금은 이 반의 줄을 보여 줍니다.' }]); }
   SPEC() { if (this._spL) return this._spL; const s = this.SPEC0(), a = s.aside, em0 = a.em;
+    s.period = { col: '날짜', unit: 'week', units: {}, label: '수업 주' };   /* 수업 하위 = 탭 없이 날짜 전환(대표 261218) */
     if (s.dash && s.dash.src) s.dash.src.att = this.attSrc();
     { const K = s.dash && (s.dash.kpi || []).find((k) => k.t === '오늘 수업'); if (K) K.now = () => this.todayLessonCount(); }   /* 오늘 수업 = 공용 셈(lesson-count.js, 홈 › 관 현황과 같은 함수) */
     s.clsOf = (r) => { const c = this.PS().cols.find((y) => y.name === '클래스'); return (r.f && r.f['클래스']) || (c && r[c.key]) || r.name; };   /* 줄 앞 점 = 그 수업의 클래스 색(클래스 칩과 같은 clsColor, 261213 교차 검수 ④) */

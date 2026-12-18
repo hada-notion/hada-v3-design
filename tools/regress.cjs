@@ -265,7 +265,7 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
     await evalv(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>/계속하기/.test(b.textContent)); if(b) b.click(); return !!b})()`, 5000); await sleep(1800);
     await evalv(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>/본관/.test(b.textContent)&&!/사진/.test(b.textContent)); if(b) b.click(); return !!b})()`, 5000); await sleep(2500);
     require("./parts/scrc-check.cjs").check().forEach((x) => bad("card-lib SCRC", x));   /* 보조창 요약 칸 사본 = db-specs 칸 순서(261213 다른 눈 ③) — rebuild --check · merge-in에서도 같은 검사 */
-    /* 클래스 개별 페이지 탭 = 개요 · 시간표 · 교재 · 수강학생(탭설계-03, 대표 261214) — 옛 수업 · 개요(끼움) 탭이 없어져 그 경로 넷은 뺌. 개요는 이제 속성 폼 탭이라 끼움이 없음 */ const CASES = [["#/학생/재원생", "홍지민", "수강학생"], ["#/학생/재원생", "홍지민", "상담"], ["#/학교/학교", "하다중학교", "학생"], ["#/학교/학교", "하다중학교", "학사일정"], ["#/학교/학년", "중2", "학생"], ["#/라이브러리/진도", "", "진도 기록"], ["#/클래스/클래스", "중2 수학 A반", "수강학생"], ["#/직원/직원", "양가윤", "담당"], ["#/라이브러리/교재", "문제집 중등 수학 2-1", "쓰는 클래스"], ["#/재무/청구서", "", "결제"], ["#/수업/수업", "", "출결"], ["#/직원/직원", "양가윤", "개요"]];
+    /* 개별 페이지 탭(페이지-단면과-탭 · 대표 261218) = 정보(자기 메뉴) + 다른 메뉴를 거른 탭 — 지금 다른 메뉴를 끼우는 탭은 학생 › 일정(학생일정을 그 학생으로 거름)뿐. 옛 수강학생 · 상담 · 학교 학생 · 담당 · 칩 탭은 없어져 뺌 */ const CASES = [["#/학생/재원생", "홍지민", "일정"], ["#/학생/재원생", "", "일정"]];
     const EMB = String.raw`(async (at, nm, tab) => { const sleep = ms => new Promise(r => setTimeout(r, ms)); const vf = () => [...document.querySelectorAll('iframe')].find(f => f.offsetParent && f.getBoundingClientRect().width > 500);
       location.hash = at; await sleep(2500); const f0 = vf(); if (!f0) return { err: '메뉴 화면 없음' }; const C0 = f0.contentWindow.eval('comp'); const R0 = (C0.rows ? C0.rows() : C0.stuData()).filter(r => !r.draft);
       const r = nm ? R0.find(x => x.name === nm) : R0[0]; if (!r) return { err: '대상 줄 없음(' + (nm || '첫 줄') + ')' };
@@ -277,19 +277,27 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
       const n = C.tabCount(j), all = (C.rows(j) || []).filter(x => !x.draft).length; const wrap = (e.contentDocument.querySelector('[data-pgwrap]') || e.contentDocument.body).innerText;
       const tv = String((RL[0] || [])[2] || ''), others = tv === r.name ? R0.map(x => x.name).filter(x => x && x.length > 1 && x !== tv && tv.indexOf(x) < 0 && x.indexOf(tv) < 0 && wrap.indexOf(x) >= 0) : [];
       const off = (C.rows(j) || []).filter(x => !x.draft && RL.every(q => C.fHit(x, q))).filter(x => RL.some(q => { if (q[1] !== '이다') return false; const v = C.attrText(x, q[0]); return Array.isArray(q[2]) ? q[2].indexOf(v) < 0 : v !== String(q[2]); })).length;   /* '이다'만 값과 같은지 봄('포함'은 fHit이 이미 거름) */
-      const pd = /[?&]pd=/.test(e.getAttribute('src')); const ovE = e.contentDocument.querySelector('[data-ovhead]'), ov = ovE ? ovE.innerText.replace(/\s*\n\s*/g, ' · ') : ''; return { app: e.getAttribute('src').split('.')[0], rules: RL.length, pd, ov, dash: pd ? !!e.contentDocument.querySelector('[data-kpi], [data-dash]') || /\d/.test(wrap) : false, miss, n, all, others: others.slice(0, 5), off }; })`;
+      const pd = /[?&]pd=/.test(e.getAttribute('src')); const ovE = e.contentDocument.querySelector('[data-ovhead]'), ov = ovE ? ovE.innerText.replace(/\s*\n\s*/g, ' · ') : ''; return { app: e.getAttribute('src').split('.')[0], cal: (() => { try { return C.nvw(C.cfgOf(j).vw).mode === 3; } catch (x) { return false; } })(), rules: RL.length, pd, ov, dash: pd ? !!e.contentDocument.querySelector('[data-kpi], [data-dash]') || /\d/.test(wrap) : false, miss, n, all, others: others.slice(0, 5), off }; })`;
     for (const [at, nm, tab] of CASES) {
       const w = at + "/" + (nm || "첫 줄") + "/" + tab, o = await evalv(EMB + `(${JSON.stringify(at)},${JSON.stringify(nm)},${JSON.stringify(tab)})`, 30000);
       if (!o || o.__fail || o.err) { bad(w, (o && (o.err || o.__fail)) || "응답 없음"); continue; }
       if (o.pd) { if (!o.dash) bad(w, o.app + ": 페이지 대시보드가 안 그려짐"); if (tab === "개요" && !o.ov) bad(w, o.app + ": 개요 상태 머리가 없음"); process.stdout.write(`  끼움 ${w} → ${o.app} 대시보드\n`); if (tab === "개요") process.stdout.write(`    머리 ${o.ov}\n`); continue; }   /* 첫 칩 '한눈에' = 대상 몫 대시보드(필터 대신 hadaPage.rules) */
       if (!o.rules) bad(w, o.app + ": 필터가 안 걸림");
-      if (o.miss.length) bad(w, o.app + ": 그 화면에 없는 칸으로 거름 — " + o.miss.join(", "));
+      if (o.miss.length && !o.cal) bad(w, o.app + ": 그 화면에 없는 칸으로 거름 — " + o.miss.join(", "));   /* 캘린더(합친 일정) = 표 칸이 아니라 일정 소스 칸으로 거름 — 다른 대상이 안 보이는지(others)로 봄 */
       if (o.others.length) bad(w, o.app + ": 다른 대상이 보임 — " + o.others.join(", "));
       if (o.off) bad(w, o.app + ": 필터 값과 다른 줄 " + o.off + "개");
       process.stdout.write(`  끼움 ${w} → ${o.app} ${o.n}/${o.all}줄\n`);
     }
+    // 개별 페이지 탭 바꾸기 = 본문만 바뀜(페이지-단면과-탭 · 대표 261218): 정보 → 일정을 눌러도 미리 띄운 끼움 화면을 보이기만 바꿈 — 다시 읽지 않음(창에 남긴 표시가 그대로)
+    { const o = await evalv(String.raw`(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms)); const vf = () => [...document.querySelectorAll('iframe')].find(f => f.offsetParent && f.getBoundingClientRect().width > 500);
+      location.hash = '#/학생/재원생/demo-stu-1/정보'; let F = []; for (let i = 0; i < 60 && F.length < 2; i++) { await sleep(150); const f = vf(); try { f.contentWindow.eval('typeof draw === "function" && draw()'); } catch (x) { /* 그대로 */ } F = f ? [...f.contentDocument.querySelectorAll('iframe[data-pgemb][data-ok]')] : []; }
+      if (F.length < 2) return { err: '일정 탭 화면을 미리 띄우지 않음 — 끼움 ' + F.length }; F.forEach((e, i) => { e.contentWindow.__rgMk = 'm' + i; });
+      const on = F.find(e => e.getAttribute('data-pgoff') !== '1'), b = on && [...on.contentDocument.querySelectorAll('[role=tab],button')].find(x => x.textContent.trim() === '일정'); if (!b) return { err: '일정 탭 단추 없음' }; b.click();
+      let e = null; for (let i = 0; i < 30; i++) { await sleep(100); const f = vf(); try { f.contentWindow.eval('typeof draw === "function" && draw()'); } catch (x) { /* 그대로 */ } e = f && f.contentDocument.querySelector('iframe[data-pgemb][data-ok]:not([data-pgoff="1"])'); if (e && e.getAttribute('src').indexOf('stuschedstd.html') === 0) break; }
+      if (!e || e.getAttribute('src').indexOf('stuschedstd.html') !== 0) return { err: '일정 탭으로 안 바뀜' }; let mk = null; try { mk = e.contentWindow.__rgMk || null; } catch (x) { /* 그대로 */ } return { mk }; })()`, 30000);
+      const w = "#/학생/재원생/홍지민 정보 → 일정"; if (!o || o.__fail || o.err) bad(w, (o && (o.err || o.__fail)) || "응답 없음"); else if (!o.mk) bad(w, "탭을 바꾸면 끼운 화면을 다시 읽음(본문만 바뀌어야 함)"); else process.stdout.write(`  탭 바꾸기 ${w} → 다시 읽지 않음\n`); }
     // 칩 + 끼움(규칙 3-4 B안): 학생 수업 · 성적 · 재무 탭의 칩마다 — 그 메뉴 앱이 끼워지고 거르기가 걸리는지, '한눈에'는 학생 몫 대시보드인지 · 강사는 재무 탭이 없는지
-    const ZC = [["성적", "학교 시험", "schexamstd"], ["성적", "학원 테스트", "examstd"], ["재무", "청구", "billstd"], ["재무", "결제 내역", "paystd"]];
+    const ZC = [];   /* 칩 탭(성적 · 재무)은 개별 페이지에서 없어짐(대표 261218) — 칩 시험은 탭이 다시 생기면 채움 */
     const ZONE = String.raw`(async (tab, chip, app) => { const sleep = ms => new Promise(r => setTimeout(r, ms)); const f = document.getElementById('f-stu'), w = f.contentWindow;
       location.hash = '#/학생/재원생/demo-stu-1/' + encodeURIComponent(tab); let b = null; for (let i = 0; i < 40 && !b; i++) { await sleep(150); try { w.eval('draw()'); } catch (x) { /* 그대로 */ } b = [...f.contentDocument.querySelectorAll('[data-pgz="1"] button')].find(x => x.textContent.trim() === chip); }
       if (!b) return { err: '칩 없음 — ' + [...f.contentDocument.querySelectorAll('[data-pgz] button')].map(x => x.textContent.trim()).join(',') }; b.click(); let e = null;
@@ -304,7 +312,7 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
       if (chip === "한눈에" ? !o.dash : !o.rules) bad(w, app + (chip === "한눈에" ? ": 학생 몫 대시보드가 아님" : ": 필터가 안 걸림"));
       process.stdout.write(`  칩 ${w} → ${app}${chip === "한눈에" ? " 대시보드" : " 거르기 " + o.rules}\n`);
     }
-    { const o = await evalv(String.raw`(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms)); localStorage.setItem('hada-v3-role', '강사'); const f = document.getElementById('f-stu'), w = f.contentWindow; location.hash = '#/학생/재원생/demo-stu-1/수업'; let T = null; for (let i = 0; i < 30; i++) { await sleep(150); try { w.eval('draw()'); } catch (x) { /* 그대로 */ } T = w.eval('comp')._dtabs; if (T && T.length) break; } localStorage.removeItem('hada-v3-role'); return { tabs: T || [] }; })()`, 20000);
+    { const o = await evalv(String.raw`(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms)); localStorage.setItem('hada-v3-role', '강사'); const f = document.getElementById('f-stu'), w = f.contentWindow; location.hash = '#/학생/재원생/demo-stu-1/정보'; let T = null; for (let i = 0; i < 30; i++) { await sleep(150); try { w.eval('draw()'); } catch (x) { /* 그대로 */ } T = w.eval('comp')._dtabs; if (T && T.length) break; } localStorage.removeItem('hada-v3-role'); return { tabs: T || [] }; })()`, 20000);
       if (!o || !o.tabs || !o.tabs.length) bad("강사 · 학생 페이지", "탭을 못 읽음"); else if (o.tabs.indexOf("재무") >= 0) bad("강사 · 학생 페이지", "강사에게 재무 탭이 보임 — " + o.tabs.join(","));
       else process.stdout.write(`  강사 학생 페이지 탭 → ${o.tabs.join(" · ")}\n`); }
     await evalv(`localStorage.removeItem('hada-v3-app'); sessionStorage.clear(); 1`, 5000);

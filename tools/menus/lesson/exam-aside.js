@@ -7,7 +7,7 @@
     if (n === '과목') return { opts: () => this.optNames('과목'), chip: (r) => this.exChip(this.exCat(r[col.key])), optChip: (x) => this.exChip(this.exCat(x)) };
     if (n === '영역') return { opts: () => this.optNames('영역'), chip: (r) => this.exChip(this.exCat(r[sk])), optChip: (x) => this.exChip(x) };
   }
-  SPEC() { if (this._spE) return this._spE; const s = this.SPEC0(), a = s.aside, em0 = a.em;
+  SPEC() { if (this._spE) return this._spE; const s = this.SPEC0(), a = s.aside, em0 = a.em; s.period = { col: '날짜', unit: 'month', label: '테스트 달' };   /* 수업 하위 = 탭 없이 날짜 전환(대표 261218) */
     const O = { id: 'examscore', t: '학생별 점수', clsCol: '대상 클래스', store: 'hada-v3-exam-score', idF: 'eid', ct: '결과', val: (x) => x.res, opts: [['통과', this.optClr('초록')[1]], ['재시험', this.optClr('주황')[1]], ['결시', this.optClr('회색')[1]]],
       sub: (x) => (x ? (x.res === '결시' ? '결시' : x.score + '점') : '입력 전'), dot: (x) => (!x ? this.optBy('회색').dot : x.res === '통과' ? this.optBy('초록').dot : x.res === '재시험' ? this.optBy('주황').dot : this.optBy('기본').dot),
       set: (key, n, v) => { if (!v) return this.sbPut('hada-v3-exam-score', 'eid', key, n, null); if (v === '결시') return this.sbPut('hada-v3-exam-score', 'eid', key, n, { score: null, res: '결시' });
