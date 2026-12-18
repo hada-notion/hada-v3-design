@@ -164,6 +164,7 @@
   SPEC() { const k = this.state && this.state.ss != null ? this.state.ss : 2; if (this._spec && this._speck === k) return this._spec; if (this._speck !== undefined && this.state && this.state.stab) this.state.stab = 0;   /* 메뉴를 옮기면 탭 번호는 처음으로(탭 수가 달라 번호가 범위를 넘지 않게) */
     this._speck = k; return (this._spec = this.stuMenuSpec(k, this.SPEC1())); }
   stuMenuSpec(k, B) {
+    if (k === 7) return this.stuOneMenu(B);   /* 학생 목록(대표 261218 '같은 DB = 메뉴 하나') */
     if (![0, 1, 2, 3, 4].includes(k)) return B;
     const X5 = { name: '상담 단계', prop: '선택', type: 'sel', get: (r) => this.stuStep(r), opts: this.stuStepNames(), chip: (r) => this.stuStepC()[this.stuStep(r)] || ['⟦값:회색-2⟧', '⟦값:회색-7⟧'], ph: '', noGroup: false, calNo: true, readOnly: { why: '상담 단계는 마지막 상담 기록을 따라 정해집니다 — 보조창 상담 탭에서 상담을 잡으세요' }, note: '읽기 칸(롤업) — 그 학생 마지막 상담 기록의 상담 단계(records.step), 상담이 없으면 빈칸. 칸을 누르면 보조창 상담 탭이 열림(대표 261214)' };
     const X9 = { name: '문의 종료', prop: '날짜', type: 'date', get: (r) => (r.cl && r.cl.on ? String(r.cl.on).slice(0, 10) : ''), ph: '', noGroup: true, calNo: true, note: '서버 students.inquiry_closed_on(문의 종료일) — 읽기만' },
@@ -212,6 +213,18 @@
   stuNewRows() { const T = this.today(), N = this.stuNewDays(), d = (v) => String(v || '').replace(/\./g, '-').slice(0, 10), gap = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5);
     return this.stuByStatus(['수강 예정', '재원']).filter((r) => { if (r.status === '수강 예정') return true; const st = (r.enr || []).map((e) => d(e[1])).filter(Boolean).sort()[0]; return !!st && st <= T && gap(st, T) <= N; }); }   /* 첫 수업 = 그 학생 수강의 가장 이른 시작일 */
   // 학생 추가 입구 = 문의학생 탭 하나(대표 261214): 신규문의 메뉴는 지금 탭이 문의학생일 때만 [+ 추가]를 열고, 그 밖의 탭(등록일정 · 신규학생 · 등록보류)은 안내 + 문의학생으로 가는 단추. 문의현황 탭은 표가 없어 [+ 추가]가 안 보임.
+  // 학생 목록(대표 261218 학생-메뉴-한-곳): 탭 셋 = 신규문의 · 재원생 · 퇴원생(1단 목록), 탭마다 칩 — 신규문의 = 문의 중 · 등록 보류(등록 보류 체크 · 문의 종료면 보류 쪽) · 재원생 = 클래스 · 퇴원생 = 없음.
+  //   옛 메뉴의 다른 탭(등록 · 신규 현황 · 다른 관 재원 · 변동일정 · 문의현황)은 뒤에 그대로 — 어디에 둘지는 다음 논의(대표 261218). 옛 메뉴 셋(신규문의 · 재원생 · 퇴원생)은 사이드에서 숨김, 주소로는 열림
+  stuOneMenu(B) { const S1 = this.stuMenuSpec(1, B), S2 = this.stuMenuSpec(2, B), S3 = this.stuMenuSpec(3, B), t1 = S1.tabs[0], t3 = S3.tabs[0], t2 = S2.tabs[0];
+    const hold = (r) => r.status === '등록 보류' || !!(r.cl && r.cl.on), cls = (r) => { const L = (r.enr || []).filter((e) => ['수강 중', '휴원'].includes(this.enrState(e[1], e[2], this.stuPz(e)))).map((e) => e[0]); return L.length ? L : ['반 없음']; };
+    const inq = Object.assign({}, t1, { label: '신규문의', cols: (t1.cols || []).filter((c) => c.name !== '보류'), rows: () => { const A = this.stuInqRows(), K = new Set(A.map((r) => this.rowKey(r))); return A.concat(this.stuByStatus(['등록 보류']).concat(this.stuInqClosed()).filter((r) => !K.has(this.rowKey(r)))); },
+      stChips: { vals: ['문의 중', '등록 보류'], now: ['문의 중'], label: '구분', key: (r) => (hold(r) ? '등록 보류' : '문의 중') }, empty: { how: '문의 중인 학생이 없습니다 — 새 문의는 [+]로 추가합니다' } });
+    const on = Object.assign({}, t2, { label: '재원생', status: undefined, rows: () => this.stuByStatus(['재원', '휴원']), stChips: { get vals() { return [...new Set(self.stuByStatus(['재원', '휴원']).flatMap(cls))].sort((a, b) => (a === '반 없음') - (b === '반 없음') || a.localeCompare(b)); }, label: '클래스', key: cls }, empty: { how: '신규문의 학생을 수강등록하면 여기로 옵니다' } }), self = this;
+    const off = Object.assign({}, t3, { label: '퇴원생' });
+    const more = S1.tabs.slice(1).filter((t) => t && t.label !== '등록보류').concat(S2.tabs.slice(1).filter((t) => t && t.label !== '휴원'));
+    const S = Object.assign({}, S1, { tabs: [inq, on, off].concat(more), chartTab: S1.chartTab, chartFirst: false, group: undefined, groupDays: undefined, noAll: true, stChips: undefined, view: 2, xcols: (S1.xcols || []).concat((S3.xcols || []).filter((c) => !(S1.xcols || []).some((x) => x.name === c.name))) });
+    Object.defineProperty(S, 'readOnly', { enumerable: true, configurable: true, get: () => { let t = null; try { t = this.tabOf((this.state && this.state.stab) || 0); } catch (e) { t = null; } return t && t.label && t.label !== '신규문의' ? { why: '학생 추가는 신규문의 탭에서 합니다', only: 'add' } : (t && t.label === '퇴원생' ? S3.readOnly : undefined); } });
+    return S; }
   stuAddOnlyInq(S) { const tb = () => { try { return this.tabOf((this.state && this.state.stab) || 0); } catch (e) { return null; } };
     Object.defineProperty(S, 'readOnly', { enumerable: true, configurable: true, get: () => { const t = tb(); return t && t.label && t.label !== '문의학생' ? { why: '학생 추가는 문의학생 탭에서 합니다', only: 'add', go: { menu: ['학생', '신규문의'], label: '문의학생 탭으로' } } : undefined; } });
     return S; }
