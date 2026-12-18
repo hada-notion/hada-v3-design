@@ -383,6 +383,7 @@ function expand(node, sc, out){
   if(node.nodeType!==1) return;
   const tag=node.__tag||(node.__tag=node.tagName.toLowerCase());
   if(tag==='sc-if'){ const x=get(sc,(node.getAttribute('value')||'').replace(/[{}]/g,'')); if(x) for(const ch of node.childNodes) expand(ch,sc,out); return; }
+  if(tag==='sc-part'){ const t=document.getElementById('scp-'+node.getAttribute('name')); if(t) for(const ch of t.content.childNodes) expand(ch,sc,out); return; }
   if(tag==='sc-for'){ const list=get(sc,(node.getAttribute('list')||'').replace(/[{}]/g,''))||[]; const as=node.getAttribute('as'); for(const it of list){ const n={}; n[as]=it; for(const ch of node.childNodes) expand(ch,sc.concat([n]),out); } return; }
   const v={t:1, src:node, tag, svg:node.namespaceURI==='http://www.w3.org/2000/svg', a:{}, h:null, k:[]};
   for(const a of node.attributes){
