@@ -342,9 +342,17 @@
         if (k === 'Escape') { const h = ed(); if (h && h.flush) h.flush(); if (empty()) close(); } },
       fdNone: cards.length === 0, fdNoneT: this.dataLoading() ? this.slotSay('loading') : q || (CF.fl && CF.fl.rules && CF.fl.rules.length) ? this.slotSay('feedFiltered', { noun: P.noun }) : this.slotSay('feedNone', { noun: P.noun }) };
   }
+  ckFilterOl(C, CF, base) {   /* 목록 뒷칸(체크 · 옵션 4개 이하 선택)의 값 거름 = 머리 줄 알약 단추(돋보기 왼쪽, 출결 알약과 같은 꼴 · 대표 261218). 누르면 그 값만 · 다시 누르면 풂 */
+    if (!C || C.filter === false) return null;
+    const fl = CF.fl || { m: 0, rules: [] }, valOf = (r) => this.attrText(r, C.col) || '', others = (fl.rules || []).filter((x) => x[0] !== C.col), fr = (fl.rules || []).find((x) => x[0] === C.col && x[1] === '이다'), fv = fr && Array.isArray(fr[2]) && fr[2].length === 1 ? fr[2][0] : (fr && !Array.isArray(fr[2]) ? fr[2] : null), noneT = C.none || '미체크';
+    const pool = (base || []).filter((r) => !others.length || (fl.m === 1 ? others.some((x) => this.fHit(r, x)) : others.every((x) => this.fHit(r, x)))), o = {}; pool.forEach((r) => { const x = valOf(r); o[x] = (o[x] || 0) + 1; });
+    const setF = (val) => { const n = JSON.parse(JSON.stringify(fl)); n.rules = (n.rules || []).filter((x) => x[0] !== C.col); if (fv !== val) n.rules.push([C.col, '이다', [val]]); this.setCfg({ fl: n }, {}); };
+    return { col: C.col, pills: (C.states || []).map((s) => ({ v: s.v, label: s.v, bg: s.c[0], ink: s.c[1] })).concat([{ v: '', label: noneT, bg: '⟦값:회색-2|글자⟧', ink: '⟦값:회색-7|글자⟧' }]).map((p) => ({ label: p.label, n: String(o[p.v] || 0), bg: p.bg, ink: p.ink, on: fv === p.v ? 'true' : 'false', tip: fv === p.v ? '다시 누르면 필터를 풉니다' : p.label + '만 보기', pick: () => setF(p.v) })) };
+  }
   ckListX(LC, secs, CF, base, TB, nL) {   /* 목록 오른쪽 끝 체크(메뉴 명세 check)일 때 보기 6이 하던 일: 구역 머리 합계·시간 꼬리표·구역 일괄 + 위 합계 줄(알약 필터 · 키 안내 · 전체 일괄) + 지금 줄 표시(261213 대표 2c) */
-    const out = { ctOn: false }, C = LC && LC.ce ? this.ckSpecOf(LC.ce) : null; this._ckListOrder = secs.flatMap((g) => (g.rr || []).map((r) => this.sk(r)));   /* 키 이동 순서(보이는 순서) */
-    if (!C || C.plain) return out;
+    const out = { ctOn: false, ckl: '0' }, C = LC && LC.ce ? this.ckSpecOf(LC.ce) : null; this._ckListOrder = secs.flatMap((g) => (g.rr || []).map((r) => this.sk(r)));   /* 키 이동 순서(보이는 순서) */
+    if (!C) return out; out.ckl = '1'; out.ctOl = this.ckFilterOl(C, CF, base);   /* 목록 끝 체크 · 선택 칸 = 머리 줄 '칸 이름 ▾' 거름 자동(대표 261218) — 명세 check.filter:false면 안 만듦 */
+    if (C.plain) return out;
     const P = this.SPEC(), ST = C.states || [], noneT = C.none || '미체크', one = ST.length === 1, valOf = (r) => this.attrText(r, C.col) || '', ro = (r) => this.ckRo(r, C.col);
     const cnt = (L) => { const o = {}; L.forEach((r) => { const x = valOf(r); o[x] = (o[x] || 0) + 1; }); return o; };
     const sumT = (o) => ST.map((x) => x.v + ' ' + (o[x.v] || 0)).concat([noneT + ' ' + (o[''] || 0)]).join(' · ');
@@ -358,7 +366,7 @@
       if (!g.heads.length || !L.length) return; const h = g.heads[g.heads.length - 1], o2 = cnt(L); h.xSum = sumT(o2);
       if (P.rowHead && same) { const tch = (L[0].x && L[0].x.tch) || L[0].tch || '', okN = ST.filter((x) => /^(출석|지각)$/.test(x.v)).reduce((n, x) => n + (o2[x.v] || 0), 0); h.xSum = [tch ? '강사 ' + tch : '', '출석 ' + okN + '/' + L.length].filter(Boolean).concat(ST.filter((x) => !/^출석$/.test(x.v)).map((x) => x.v + ' ' + (o2[x.v] || 0)), [noneT + ' ' + (o2[''] || 0)]).join(' · '); }   /* 수업 머리 줄(⑥-02): 클래스 · 시각(머리 글) + 강사 · 출석 n/m(출석+지각 / 수강 학생) · 나머지 상태 수 */ h.xBkOn = false; h.xTOn = false;
       if (BK) { const gt = L.filter((r) => !valOf(r) && !ro(r)); h.xBkOn = true; h.xBkT = BK.label; h.xBkDis = gt.length ? '' : 'true'; h.xBkOp = gt.length ? '1' : '0.4'; h.xBkCur = gt.length ? 'pointer' : 'default'; h.xBkTip = gt.length ? '이 묶음 ' + noneT + ' ' + gt.length + P.unit + '만 ' + BK.to + this.ckRo2(BK.to) : (L.some((r) => !valOf(r)) ? '수정할 수 없는 줄입니다' : noneT + '인 줄이 없습니다');
-        h.xBk = (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (!gt.length) return; const before = this.ckPut(gt, BK.to, null, true, C.col); if (before) this.notice(h.label + ' ' + noneT + ' ' + gt.length + P.unit + this.josa(P.unit, '을', '를') + ' ' + BK.to + this.ckRo2(BK.to) + ' 체크했습니다', before); }; }
+        h.xBk = (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (!gt.length) return; const before = this.ckPut(gt, BK.to, null, true, C.col); if (before) this.notice(h.label + ' ' + noneT + ' ' + gt.length + P.unit + this.josa(P.unit, '을', '를') + ' ' + BK.to + this.ckRo2(BK.to) + ' 체크했습니다', before); }; } h.xBks = ST.map((x) => { const tg = L.filter((r) => !ro(r) && valOf(r) !== x.v); return { label: x.v, bg: x.c[0], ink: x.c[1], op: tg.length ? '1' : '0.45', tip: tg.length ? '이 묶음 ' + tg.length + P.unit + this.josa(P.unit, '을', '를') + ' 모두 ' + x.v + this.josa(x.v, '으로', '로') : '모두 ' + x.v + '입니다', pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (!tg.length) return; const before = this.ckPut(tg, x.v, null, true, C.col); if (before) this.notice(h.label + ' ' + tg.length + P.unit + this.josa(P.unit, '을', '를') + ' ' + x.v + this.josa(x.v, '으로', '로') + ' 체크했습니다', before); } }; });   /* 묶음 일괄 = 머리 줄 알약과 같은 꼴의 상태 단추(전원 출석 대신, 대표 261218) */
       if (same) { const t = tSt(L[0]), m = L.filter(missR).length; h.xTOn = t !== 'now';
         if (t === 'end') { h.xTT = m ? '놓침 ' + m + P.unit : '완료'; h.xTBg = m ? '⟦값:빨강-2⟧' : '⟦값:회색-2⟧'; h.xTInk = m ? '⟦값:빨강-7⟧' : '⟦값:회색-6⟧'; }
         else if (t === 'next') { const a0 = W.s ? W.s(L[0]) : null; h.xTT = '예정 · ' + (a0 == null || a0 === '' ? String(W.day(L[0])).slice(5) : hm(a0)); h.xTBg = '⟦값:회색-1⟧'; h.xTInk = '⟦값:회색-6⟧'; } } });
@@ -366,8 +374,7 @@
     const pool = base.filter((r) => !others.length || (fl.m === 1 ? others.some((x) => this.fHit(r, x)) : others.every((x) => this.fHit(r, x)))), o = cnt(pool);
     const setF = (val) => { const n = JSON.parse(JSON.stringify(fl)); n.rules = (n.rules || []).filter((x) => x[0] !== C.col); if (fv !== val) n.rules.push([C.col, '이다', [val]]); this.setCfg({ fl: n }, {}); };
     const NONE = ['⟦값:회색-2|글자⟧', '⟦값:회색-7|글자⟧'];
-    out.ctOn = true; out.ctPills = ST.map((s) => ({ v: s.v, label: s.v, bg: s.c[0], ink: s.c[1] })).concat([{ v: '', label: noneT, bg: NONE[0], ink: NONE[1] }]).map((p) => ({ label: p.label, n: String(o[p.v] || 0), bg: p.bg, ink: p.ink, on: fv === p.v ? 'true' : 'false', tip: fv === p.v ? '다시 누르면 필터를 풉니다' : p.label + '만 보기', pick: () => setF(p.v) }));
-    out.ctKeys = '키: ↑↓ 줄 · ' + (one ? '1 = ' + ST[0].v : ST.map((x, j) => (j + 1) + ' = ' + x.v).join(' · ')) + ' · 0 = ' + noneT + ' · Enter 열기';
+    out.ctOn = true;   /* 알약 줄 · 키 안내는 없앰 — 거름 = 머리 줄 칩(ctOl), 키 = 하단바(대표 261218) */
     const tg = BK ? TB.items.map((it) => it.r).filter((r) => !valOf(r) && !ro(r)) : [];
     out.ctBulkOn = !!BK && !nL; out.ctBulkT = BK ? BK.label : ''; out.ctBulkDis = tg.length ? '' : 'true'; out.ctBulkOp = tg.length ? '1' : '0.4'; out.ctBulkCur = tg.length ? 'pointer' : 'default'; out.ctBulkTip = BK ? (tg.length ? noneT + ' ' + tg.length + P.unit + '만 ' + BK.to + this.ckRo2(BK.to) + ' · 이미 고른 줄은 그대로' : noneT + '인 줄이 없습니다') : '';
     out.ctBulk = () => { if (!tg.length) return; const before = this.ckPut(tg, BK.to, null, true, C.col); this.notice(noneT + ' ' + tg.length + P.unit + this.josa(P.unit, '을', '를') + ' ' + BK.to + this.ckRo2(BK.to) + ' 체크했습니다', before); };
