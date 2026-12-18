@@ -8458,6 +8458,7 @@ class Component extends DCLogic {
       page: { tabs: ['정보', '학생', '학사일정', '교과서'], em: (r, c, tab) => this.slAsEm(r, c, tab) } },   /* P-학교 = 정보 · 학생 n · 학사일정 · 교과서(탭설계-13, 5 기획 261215: 개요→정보 · 시험→학사일정 탭 안 시험 줄 · 사용 교재→교과서 · 기록 뺌) */   /* 개별 페이지(대표 261213): 기본 탭 정보 · 개요 · 연결 탭 · 기록 */
     view: 0,
     tabs: P.tabs.map((t) => ({ label: t, status: t, color: this.slC()[t][1], empty: { how: t + '가 없습니다 — 학교 등록은 관리자가 합니다', go: [] } })),
+    stChips: { vals: P.tabs.slice(), now: P.tabs.slice(), view: '학교', label: '학교 구분' },   /* 초 · 중 · 고는 탭이 아니라 칩(대표 261218 — 하는 일 · 칸이 같고 학교 수가 적어 한 표에, 처음엔 모두 켬) */
     perm: {
       make: { v: '불가', why: '학교 등록 · 학교 검색 연결은 관리자가 합니다(모든 관이 함께 쓰는 표)' },
       edit: { v: '불가', why: "'학교'는 모든 관이 함께 쓰는 표 — 관리자만 수정됨" },
