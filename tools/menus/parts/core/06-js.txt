@@ -66,7 +66,7 @@
     { const P = this.pmSpec(); if (P) put(P.col, this.pmVal()); }
     Object.keys(by || {}).forEach((nm) => put(nm, by[nm])); return pre; }
   addNew(tk, by) {
-    { const AO = typeof this.decOpen === 'function' ? this.decOpen() : this.HK().addRow; if (AO) { AO(Object.assign({}, this.preOf(by))); return; } }   /* 추가를 화면이 맡음(명세 hooks.addRow — 보조창 새 줄 입력이 없는 화면) */
+    { const AO = typeof this.decOpen === 'function' ? this.decOpen() : this.HK().addRow; if (AO) { const n0 = this.rows().length; AO(Object.assign({}, this.preOf(by))); if (typeof this.addEdit === 'function') this.addEdit(n0); return; } }   /* 추가를 화면이 맡음(명세 hooks.addRow — 보조창 새 줄 입력이 없는 화면) */
     const S = this.state, cur = S.nwId;
     if (cur && tk == null) { const D0 = this.rows(), i0 = D0.findIndex((r) => r.nid === cur); if (i0 >= 0 && !this.asideBlock()) { this.setState({ row: i0, none: false, aside: true, mm: null, pop: null }); this.nwFocus(); setTimeout(() => this.nwFlash(), 60); return; } }
     if (cur) this.HK().endNew();

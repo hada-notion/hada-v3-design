@@ -359,8 +359,12 @@
     const S = this.state, c = S.cs, fl = this._flat || [], C = this._csCols || []; if (!c || !fl.length || !C.length) return false;
     const ri = fl.findIndex((x) => (c.key ? this.sk(x) === c.key : x.name === c.rk)); if (ri !== fl.length - 1) return false;
     if (((this.cfgOf().vw || {}).mode ?? 0) !== 0 || !this.emptyOf(S.stab || 0).add || this.addBusy()) return true;
-    const n0 = this.rows().length; this.setState({ cs: null, ce: null }); this.addNew();   /* 숨은 표 칸 입력창이 포커스를 붙잡지 않게 먼저 풀기 */
-    if (typeof setTimeout === 'undefined') return true;
+    const n0 = this.rows().length, t0 = Date.now(); this.setState({ cs: null, ce: null }); this.addNew();   /* 숨은 표 칸 입력창이 포커스를 붙잡지 않게 먼저 풀기 */
+    return (this._aeAt || 0) >= t0 ? true : this.addEdit(n0);   /* 추가가 이미 새 줄 칸을 열었으면 그대로 */
+  }
+  /* 새 줄을 넣은 뒤 그 줄의 첫 고칠 수 있는 칸(보통 이름)을 바로 입력 상태로(대표 261218 사용성 시험: 추가 뒤 바로 이름을 치면 글이 안 들어가고 추가 단추만 다시 눌림) — n0 = 넣기 전 줄 수 */
+  addEdit(n0) {
+    this._aeAt = Date.now(); if (typeof setTimeout === 'undefined') return true;
     if (this.state.nwId) { let k = 0; const fo = () => { const el = document.querySelector('[data-nwname]'); if (el && el.focus) el.focus(); if ((!el || document.activeElement !== el) && k++ < 20) setTimeout(fo, 40); }; setTimeout(fo, 60); return true; }   /* 보조창 새 줄 입력(학생 등) = 그 이름 칸에(보조창이 그려질 때까지 다시 해 봄) */
     let n = 0; const go = () => { const S2 = this.state, D = this.rows(), r = D.length > n0 ? D[S2.row] : null, C2 = this._csCols || [], f2 = this._flat || [];
       if (!r || !f2.some((x) => this.sk(x) === this.sk(r))) { if (n++ < 30) setTimeout(go, 30); return; }

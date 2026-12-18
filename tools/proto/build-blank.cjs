@@ -3,8 +3,9 @@
 //   명세(PS) · 메뉴 자리 · 저장 열쇠만 '고른 DB'로 바꿔 끼운다. 줄은 모두 비움(rows = []).
 //   node tools/proto/build-blank.cjs   → docs/app/blank.html (생성물 — rebuild가 앱 추가 뒤에 부름, 손으로 고치지 않음)
 // DB 목록 = 명세(tools/db-specs.cjs + tools/std/base-specs.cjs) 중 메뉴 자리(m)가 있는 것 — 같은 자리에 둘이면 화면(매니페스트)이 있는 쪽.
-// 고르기: ① 처음엔 DB 고르기 창 ② 왼쪽 메뉴를 누르면 그 자리의 DB로 바뀜 ③ 주소 ?db=<id>. 개별 페이지 탭(관계 DB 끼움)도 같은 빈 판(?emb=1&rs&ss)으로 열림.
+// 칩 · 고르기 창 모양 = tools/proto/blank-pick.html(값 이름으로). 고르기: ① 처음엔 DB 고르기 창 ② 왼쪽 메뉴를 누르면 그 자리의 DB로 바뀜 ③ 주소 ?db=<id>. 개별 페이지 탭(관계 DB 끼움)도 같은 빈 판(?emb=1&rs&ss)으로 열림.
 // 덜어 낸 것(다이어트): 메뉴별 덧붙임(extras · wrap · inj) · 예시 줄 · 학생 묶음 — 공용 엔진만 남김.
+require('../parts/values/inject-hook.cjs');   /* 값 이름표(⟦값:이름⟧)를 읽을 때 풀기 — rebuild가 걸어 주지만 혼자 돌려도 같게 */
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..'), SRC = path.join(ROOT, 'docs/app/currstd.html'), OUT = path.join(ROOT, 'docs/app/blank.html');
 if (!fs.existsSync(SRC)) { console.error('docs/app/currstd.html 없음 — 먼저 node tools/rebuild.cjs'); process.exit(1); }
@@ -30,29 +31,14 @@ const HEAD = '<script>(function(){var C=' + JSON.stringify(CAT) + ',MENU=' + JSO
   + 'if(C[id]&&!emb){try{localStorage.setItem(K,id)}catch(e){}}'
   + 'var chosen=!!C[id];if(!chosen){try{id=localStorage.getItem(K)}catch(e){id=null}chosen=!!C[id];}'
   + 'if(!C[id])id=Object.keys(C)[0];'
-  + 'window.__BLANK={id:id,chosen:chosen,emb:emb,ps:C[id].ps,m:C[id].m,sid:"blank-"+id,cat:C,bySlot:bySlot};'
+  + 'window.__BLANK={id:id,chosen:chosen,emb:emb,menu:MENU,ps:C[id].ps,m:C[id].m,sid:"blank-"+id,cat:C,bySlot:bySlot};'
   + 'if(!emb)window.hadaRouteOf=function(h){var s=String(h||"").split("#").join(""),qi=s.indexOf("?"),p=(qi<0?s:s.slice(0,qi)).split("/").filter(Boolean).map(function(x){try{return decodeURIComponent(x)}catch(e){return x}});'
   + 'var rs=MENU.findIndex(function(g){return g[0]===p[0]});if(rs<0)return null;var ss=MENU[rs][1].indexOf(p[1]);if(ss<0||!bySlot(rs,ss))return null;return {id:"blank",rs:rs,ss:ss,k:rs+","+ss,loc:""};};'
   + '})()</script>';
 t = t.replace(/^(<!doctype html><html lang="ko"><head>)/i, (all) => all + HEAD);
 if (!t.includes('window.__BLANK={')) throw new Error('머리 자리 못 찾음');
 // 몸 끝: DB 고르기(창 · 아래 칩 · 왼쪽 메뉴 누름) — 엔진 코드는 안 건드림. 메뉴 누름 = 엔진이 다른 화면으로 가자고 보내는 말(go)을 받아 그 자리의 DB로
-const PICK = `<style>
-#bk-chip{position:fixed;left:296px;bottom:7px;z-index:9000;display:flex;gap:6px;align-items:center;font:500 12px/1 'Noto Sans KR',sans-serif;color:#1F1E1B;background:#fff;border:1px solid #CFCCC5;border-radius:999px;padding:6px 10px;cursor:pointer}
-#bk-chip b{color:#2F4FA8}
-#bk-ov{position:fixed;inset:0;z-index:9001;background:rgba(31,30,27,.32);display:none;align-items:center;justify-content:center}
-#bk-ov.on{display:flex}
-#bk-box{background:#fff;border-radius:12px;width:min(760px,92vw);max-height:84vh;overflow:auto;padding:22px 24px;font:14px/1.5 'Noto Sans KR',sans-serif;color:#1F1E1B;box-shadow:0 12px 40px rgba(0,0,0,.18)}
-#bk-box h2{margin:0 0 4px;font-size:18px}#bk-box p{margin:0 0 14px;color:#6B6862;font-size:13px}
-#bk-box .g{margin:12px 0 6px;font-size:12px;color:#6B6862}
-#bk-box .l{display:flex;flex-wrap:wrap;gap:6px}
-#bk-box button{border:1px solid #EFEEEB;background:#F7F7F5;border-radius:8px;padding:7px 11px;font:inherit;font-size:13px;cursor:pointer;color:#1F1E1B}
-#bk-box button:hover{border-color:#2F4FA8}#bk-box button.on{background:#2F4FA8;color:#fff;border-color:#2F4FA8}
-html[data-emb] #bk-chip{display:none}
-</style>
-<div id="bk-chip" title="DB 바꾸기">빈 판 · DB <b></b> ▾</div>
-<div id="bk-ov"><div id="bk-box"><h2>DB 고르기</h2><p>고른 DB의 메뉴 페이지가 빈 채로 열립니다. 왼쪽 메뉴를 눌러도 그 자리의 DB로 바뀝니다.</p><div id="bk-list"></div></div></div>
-<script>(function(){var B=window.__BLANK,C=B.cat,ov=document.getElementById('bk-ov'),chip=document.getElementById('bk-chip'),L=document.getElementById('bk-list');
+const PICK = fs.readFileSync(path.join(__dirname, 'blank-pick.html'), 'utf8') + `<script>(function(){var B=window.__BLANK,C=B.cat,ov=document.getElementById('bk-ov'),chip=document.getElementById('bk-chip'),L=document.getElementById('bk-list');
 var go=function(id){if(!C[id]||id===B.id){ov.classList.remove('on');return;}var q=new URLSearchParams(location.search);q.set('db',id);location.href=location.pathname+'?'+q.toString();};
 chip.querySelector('b').textContent=C[B.id].t;chip.onclick=function(){ov.classList.add('on');};
 ov.onclick=function(e){if(e.target===ov&&B.chosen)ov.classList.remove('on');};
@@ -61,7 +47,19 @@ L.innerHTML=Object.keys(G).map(function(g){return '<div class="g">'+g+'</div><di
 L.onclick=function(e){var b=e.target.closest('[data-db]');if(b)go(b.dataset.db);};
 if(!B.chosen&&!B.emb)ov.classList.add('on');
 if(!B.emb)window.postMessage({hada:1,act:true},'*');   /* 혼자 열린 판: 틀이 없으니 스스로 '보이는 중'이라 알림 → 메뉴를 누르면 엔진이 '가자' 말을 보냄 */
-window.addEventListener('message',function(e){var d=e.data;if(!d||!d.hada||d.go==null||e.source!==window)return;var id=B.bySlot(d.rs,d.ss);if(id)go(id);else{chip.animate&&chip.animate([{transform:'translateX(0)'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],{duration:240});chip.title='이 메뉴는 표 DB가 아니라 빈 판에서 못 엽니다';try{comp.setState({rs:B.m[0],ss:B.m[1]});}catch(x){}}});
+var say=function(t){try{comp.flash(t);}catch(x){alert(t);}};
+var nameAt=function(rs,ss){var M=B.menu||[];return M[rs]&&M[rs][1][ss]||'이 메뉴';};
+window.addEventListener('message',function(e){var d=e.data;if(!d||!d.hada||d.go==null||e.source!==window)return;var id=B.bySlot(d.rs,d.ss);if(id){go(id);return;}
+  try{comp.setState({rs:B.m[0],ss:B.m[1]});}catch(x){}say('\u2018'+nameAt(d.rs,d.ss)+'\u2019 메뉴는 표 DB가 아니라 빈 판에서 열 수 없습니다 · 아래 [빈 판 · DB]에서 고르세요');});
+/* 윗줄 ← → (혼자 열린 판): 앱 틀이 없으니 판 안에서 — ← = 열린 개별 페이지 · 보조창을 먼저 닫고, 없으면 앞서 본 DB로. 처음이면 알림만(판을 떠나지 않음) */
+var HK='hada-blank-hist',rd=function(){try{return JSON.parse(sessionStorage.getItem(HK)||'null')||{b:[],f:[]};}catch(x){return {b:[],f:[]};}},wr=function(h){try{sessionStorage.setItem(HK,JSON.stringify(h));}catch(x){}};
+var H=rd();if(H.cur!==B.id){if(H.cur&&!H.nav){H.b.push(H.cur);H.f=[];}H.cur=B.id;}H.nav=0;wr(H);
+var esc=function(){(document.activeElement||document.body).dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));};
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[aria-label="뒤로"],button[aria-label="앞으로"]');if(!b||B.emb)return;e.preventDefault();e.stopPropagation();
+  var back=b.getAttribute('aria-label')==='뒤로',st={};try{st=comp.state||{};}catch(x){}
+  if(back&&st.pg){esc();return;}if(back&&st.aside&&!st.none&&st.row!=null){var cx=document.querySelector('button[aria-label^="보조창 닫기"]');if(cx){cx.click();return;}}
+  var h=rd(),from=back?h.b:h.f,to=back?h.f:h.b;if(!from.length){say(back?'처음 본 DB입니다':'앞으로 갈 DB가 없습니다');return;}
+  var id=from.pop();to.push(h.cur);h.cur=id;h.nav=1;wr(h);var q=new URLSearchParams(location.search);q.set('db',id);location.replace(location.pathname+'?'+q.toString());},true);
 })()</script>`;
 const bi = t.lastIndexOf('</body>'); if (bi < 0) throw new Error('</body> 못 찾음');
 t = t.slice(0, bi) + PICK + t.slice(bi);
