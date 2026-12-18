@@ -949,7 +949,7 @@ class Component extends DCLogic {
   frSide(menu, RI, rs0, ss0, accent, live) { this._frMenu = menu; if (live) this.frBrWatch();
     const BI = menu.findIndex(([g]) => g === '시작하기'), rs = Math.min(Math.max(0, rs0), menu.length - 1), subs = menu[rs][1], ss = Math.min(Math.max(0, ss0), subs.length - 1), inBase = rs === BI;
     const MI = this.mnIcAll(), mnIc = (j, d) => (MI[rs + ',' + j] || {}).d || d;
-    const RP = { '옵션': ['설정', '옵션'], '학교': ['학교', '학교'], '직원': ['직원', '직원'], '라이브러리': ['라이브러리', '교재'], '클래스': ['클래스', '클래스'], '시간표': ['클래스', '시간표'], '학생': ['학생', '재원생'] };
+    const RP = { '옵션': ['설정', '옵션'], '학교': ['학교', '학교'], '직원': ['직원', '직원'], '라이브러리': ['라이브러리', '교재'], '클래스': ['클래스', '클래스'], '시간표': ['클래스', '시간표'], '학생': ['학생', '학생 목록'] };
     const ST = {'학원정보': '학원 이름·연락처·사업자 정보를 채웁니다', '색 설정': '칩·클래스·차트에 쓰는 색을 등록합니다', '옵션': '고르기 칸에 나오는 값을 정합니다', '학교': '다니는 학교(구분·주소·학교 URL)를 입력합니다', '직원': '직원과 근무일정을 입력합니다', '라이브러리': '쓰는 교재와 프로그램을 입력합니다', '클래스': '클래스를 만듭니다', '시간표': '시즌(학기·방학)과 시간표를 정합니다', '학생': '학생을 줄줄이 입력합니다'};
     const NI = {'정보': 'M22 12a10 10 0 1 1-20 0a10 10 0 0 1 20 0z M12 16v-4 M12 8h.01', '설정': 'M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z', '옵션': 'M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z M7 7h.01', '등록': 'M12 20h9 M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z'};
     const BN = { '학원정보': ['정보', '학원 이름·대표자·연락처·사업자 정보를 한 번 채웁니다'], '색 설정': ['설정', '칩·클래스·차트에 쓰는 색을 등록합니다'], '옵션': ['옵션', '고르기 칸에 나오는 값(영역·과목 등)을 정합니다'], '학교': ['등록', '다니는 학교(구분·주소·학교 URL)를 줄로 입력합니다'], '직원': ['등록', '직원을 입력하고 근무일정까지 이어서 채웁니다'], '라이브러리': ['등록', '쓰는 교재와 프로그램을 입력합니다'], '클래스': ['등록', '클래스를 만듭니다'], '시간표': ['등록', '시즌(학기·방학)과 시간표를 정합니다'], '학생': ['등록', '학생을 줄줄이 입력합니다'] };
@@ -1152,7 +1152,10 @@ const toIds=(st, ks)=>{ const out=[]; let L; const ls=()=>L!==undefined?L:(L=att
     if(k==='clsSel'&&typeof st.clsSel==='number'&&ls()){ const l=ls()[st.clsSel]; if(LKEY(l)){ out.push('ck='+encodeURIComponent(LKEY(l))); return; } }
     out.push(k+'='+encodeURIComponent(encV(st[k]))); });
   return out; };
-const fromIds=(ids, o)=>{ if(ids.dt!=null){ o.dtabL=ids.dt; } if(ids.sc!=null){ if(typeof comp.keyOf!=='function') return null; o.scOn=Object.assign({}, comp.state.scOn||{}, {[comp.keyOf()]:[ids.sc]}); } if(ids.id!=null){ const R=rowsOf(); if(!R) return null; const i=R.findIndex(r=>comp.rowKey(r)===ids.id); if(i<0) return null; o.row=i; }
+const fromIds=(ids, o)=>{ if(ids.dt!=null){ o.dtabL=ids.dt; } if(ids.sc!=null){ if(typeof comp.keyOf!=='function') return null; o.scOn=Object.assign({}, comp.state.scOn||{}, {[comp.keyOf()]:[ids.sc]}); } if(ids.id!=null){ const hit=(A)=>Array.isArray(A)?A.findIndex(r=>comp.rowKey(r)===ids.id):-1, tl=typeof comp.TL==='function'&&typeof comp.rows==='function'; let i=-1;
+    if(tl&&typeof o.stab==='number'){ try{ i=hit(comp.rows(o.stab)); }catch(e){} } if(i<0&&typeof o.stab!=='number'){ const R=rowsOf(); if(!R) return null; i=hit(R); if(i>=0&&tl) o.stab=comp.state.stab||0; }
+    if(i<0&&tl){ const L=comp.TL(); for(let j=0;j<L.length&&i<0;j++){ try{ const k=hit(comp.rows(j)); if(k>=0){ i=k; o.stab=j; } }catch(e){} } }
+    if(i<0) return null; o.row=i; }
   if(ids.lk!=null||ids.sk!=null||ids.ck!=null){ const L=attLs(Object.assign({}, comp.state, {dayOff:'dayOff' in o?o.dayOff:(BASE.dayOff||0)})); if(!L) return null;
     if(ids.ck!=null){ const i=L.findIndex(l=>LKEY(l)===ids.ck); if(i<0) return null; o.clsSel=i; }
     if(ids.lk!=null||ids.sk!=null){ if(ids.lk==null||ids.sk==null) return null; const li=L.findIndex(l=>LKEY(l)===ids.lk), si=li<0?-1:(L[li].who||[]).findIndex(w=>w[0]===ids.sk); if(si<0) return null; o.sel=[li,si]; } }
@@ -1177,9 +1180,9 @@ const locParse=(q)=>{ const o={}, ids={}; try{ for(const p of String(q||'').spli
   return r; }catch(e){ return null; } };
 const locOk=(q, nx)=>{ if(!q) return false; try{
   if(typeof q.row==='number'){ const R=rowsOf(); if(R&&q.row>=R.length) return false; }
-  if(typeof q.stab==='number'){ const n=document.querySelectorAll('[data-tabl] [role="tab"]').length; if(n&&q.stab>=n) return false; }
+  if(typeof q.stab==='number'&&!(nx&&(nx.rs!==comp.state.rs||nx.ss!==comp.state.ss))){ const n=document.querySelectorAll('[data-tabl] [role="tab"]').length; if(n&&q.stab>=n) return false; }
   }catch(e){ return false; }
-  const prev=comp.state; try{ comp.state=Object.assign({}, prev, nx); const v=comp.renderVals();
+  const prev=comp.state; try{ comp.state=Object.assign({}, prev, nx); if(typeof q.stab==='number'&&nx&&(nx.rs!==prev.rs||nx.ss!==prev.ss)&&typeof comp.TL==='function'){ const n=comp.TL().length; if(n&&q.stab>=n) return false; } const v=comp.renderVals();
     if(Array.isArray(q.sel)&&Array.isArray(v.listGroups)){ const g=v.listGroups[q.sel[0]]; if(!g||!Array.isArray(g.rows)||q.sel[1]>=g.rows.length) return false; }
     return true; }catch(e){ return false; }finally{ comp.state=prev; } };
 try{ if(ID==='stu'&&!localStorage.getItem(SKEY)&&localStorage.getItem('hada-v3-screen')) localStorage.setItem(SKEY, localStorage.getItem('hada-v3-screen')); }catch(e){}
