@@ -9,21 +9,20 @@
     aside: { label: '학교 상세 서랍', tabs: ['정보', '학생', '학사일정', '교과서'], em: (r, c, tab) => this.slAsEm(r, c, tab), head: (r) => ({ info: [r.level, r.useT, r.syncT], badge: r.inUse ? { t: '사용', ink: this.optClr('초록')[1], bg: this.optClr('초록')[0], tip: '' } : { t: '사용 중지', ink: this.dotPal()['회색-진함'], bg: this.optClr('기본')[0], tip: '' } }), blocks: (r, c) => this.slBlocks(r, c),
       page: { tabs: ['정보', '학생', '학사일정', '교과서'], em: (r, c, tab) => this.slAsEm(r, c, tab) } },   /* P-학교 = 정보 · 학생 n · 학사일정 · 교과서(탭설계-13, 5 기획 261215: 개요→정보 · 시험→학사일정 탭 안 시험 줄 · 사용 교재→교과서 · 기록 뺌) */   /* 개별 페이지(대표 261213): 기본 탭 정보 · 개요 · 연결 탭 · 기록 */
     view: 0,
-    tabs: P.tabs.map((t) => ({ label: t, status: t, color: this.slC()[t][1], empty: { how: t + '가 없습니다 — 학교 등록은 관리자가 합니다', go: [] } })),
+    tabs: P.tabs.map((t) => ({ label: t, status: t, color: this.slC()[t][1], empty: { how: t + '가 없습니다 — ＋ 새로 만들기로 학교를 더합니다', go: [] } })),
     stChips: { vals: P.tabs.slice(), now: P.tabs.slice(), view: '학교', label: '학교 구분' },   /* 초 · 중 · 고는 탭이 아니라 칩(대표 261218 — 하는 일 · 칸이 같고 학교 수가 적어 한 표에, 처음엔 모두 켬) */
     perm: {
-      make: { v: '불가', why: '학교 등록 · 학교 검색 연결은 관리자가 합니다(모든 관이 함께 쓰는 표)' },
-      edit: { v: '불가', why: "'학교'는 모든 관이 함께 쓰는 표 — 관리자만 수정됨" },
-      trash: { v: '불가', why: '사용 중지는 관리자만' }, trashKind: 'disable' },
+      make: { v: '가능', why: '' }, edit: { v: '가능', why: '' },   /* 1차 배포는 권한 설정 없이(대표 261218 "학교 관리자만 제한 풀기") — 서버 권한은 서버 기준 그대로 */
+      trash: { v: '불가', why: "사용 중지는 '사용' 칸에서 바꿉니다" }, trashKind: 'disable' },
     chartTab: '현황', chartNote: '학교 현황', chart: { x: '학교 구분' }, dash: this.slDash(), overview: this.slOverview(),   /* 차트 탭 = 학교 현황(대표 261211 "하나의 보기보다 대시보드") — 원천 school = 학교 + 학교별 학생 수 */
     manual: { label: '학교 매뉴얼', at: [8, 1] },
-    addTip: '학교 등록은 관리자가 합니다', mvText: '학교 등록은 관리자가 합니다', cardNote: '구분 색 표지',
+    addTip: '새 학교 더하기', mvText: '', cardNote: '구분 색 표지',
     rows: () => this.slRows(),
     cover: (r) => this.slC()[r.level],
     icon: { '성격': '원본', '모양': 'school' },   // 줄 아이콘 = 원본(관리자가 고름 · 로고 그림은 서버에 칸이 없어 뺌, 대표 261214) — 안 고르면 학교 구분 색(slC) 학사모(대표 261211: 노랑·초록·파랑·갈색)
     hooks: {
-      addRow: () => this.notice('학교 등록 · 학교 검색 연결은 관리자가 합니다'), newRow: () => ({}),
-      endNew: (st) => { if (st) this.setState(st); }, edBuild: () => null, edCommit: () => this.setState({ ed: null }),
+      addRow: () => this.slAdd(), newRow: () => ({}),
+      endNew: (st) => { if (st) this.setState(st); }, edBuild: (r) => { this._slEd = r ? r.id : null; return r ? { name: r.name } : null; }, edCommit: () => this.slEdName(),
       GK: () => [], relList: () => [], srcList: () => [], nwSchool: () => {}, sibL2: () => [], sibPick: () => {},
       amBkKd: () => false, nwVals: () => ({})
     },
@@ -38,13 +37,13 @@
   }); }
   /* 칸마다 명세에 없는 것(값 읽기 get · 칩 · 누르면 act · 저장 열쇠 key). 기준정보 칸 = 글자만(배지 없음, 대표 261211) — 구분 색은 학교 아이콘 색(slC 한 곳) */
   slColX(n) { return ({
-    '학교 구분': { get: (r) => r.level, chip: (r) => this.slC()[r.level] },
-    '주소': { get: (r) => r.addr },
-    '학교 URL': { key: 'url', get: (r) => r.url, act: (r) => this.slUrlGo(r) },   // 학교 URL = 서버부터 학교가 가진 칸(한 줄 주소) — 누르면 새 창으로 열림, 시작하기 › 학교 · 학교 메뉴 · 보조창이 같은 칸
+    '학교 구분': { get: (r) => r.level, chip: (r) => this.slC()[r.level], set: (r, v) => this.slSet(r, { level: v }, '학교 구분을 바꿨습니다') },
+    '주소': { get: (r) => r.addr, set: (r, v) => this.slSet(r, { addr: v }, '주소를 바꿨습니다') },
+    '학교 URL': { key: 'url', get: (r) => r.url, set: (r, v) => this.slSet(r, { url: v }, '학교 URL을 바꿨습니다'), act: (r) => this.slUrlGo(r) },   // 학교 URL = 서버부터 학교가 가진 칸(한 줄 주소) — 누르면 새 창으로 열림, 시작하기 › 학교 · 학교 메뉴 · 보조창이 같은 칸
     '학교 코드': { get: (r) => r.codeT },
     '동기화': { key: 'sync', kind: 'datetime', pair: 'single', src: 'fixed', note: '서버 schools.calendar_synced_at(마지막 동기화 시각) · 글 칸이라 누르면 가져오기', get: (r) => r.syncCT, act: (r) => this.slSyncGo(r) },   // 연동 '키' 칸과 같은 방식: 안 했으면 '＋ 가져오기', 하면 그 동기화 정보(시각 · 오류) — 누르면 가져오기(대표 261210)
     '학사일정': { get: (r) => r.evT, act: (r) => this.slEvTab(r) },
-    '사용': { get: (r) => r.useT, cfix: '사용 여부', chip: (r) => (r.inUse ? this.optClr('초록') : this.optClr('기본')) } })[n]; }
+    '사용': { get: (r) => r.useT, set: (r, v) => this.slSet(r, { inUse: v !== '사용 중지' }, v === '사용 중지' ? '사용 중지했습니다' : '다시 사용합니다'), cfix: '사용 여부', chip: (r) => (r.inUse ? this.optClr('초록') : this.optClr('기본')) } })[n]; }
   /* 학교 구분 색 [바탕, 글자] = 옵션 '학교 구분' 줄의 색(대표 261212 — 색 원본은 옵션 한 곳, 옵션 색을 바꾸면 학교 · 학년 · 학생 칩이 같이 바뀜) — 표 · 보조창 · 카드 표지가 모두 여기서. 공용 저장 hada-v3-opt.opt · 저장이 아직 없으면 옵션 처음 값 */
   slClrName(lv) { let st = null; try { st = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-opt')) || 'null'); } catch (e) { st = null; } const m = ((st && st.opt && st.opt['학교 구분']) || []).find((x) => x.n === lv); if (m) return m.c || ''; return ({ '유치원/어린이집': '분홍', '초등학교': '초록', '중학교': '파랑', '고등학교': '보라' })[lv] || ''; }
   slC() { const o = {}; ['유치원/어린이집', '초등학교', '중학교', '고등학교'].forEach((lv) => { o[lv] = this.optClr(this.slClrName(lv) || '기본') || [this.optClr('기본')[0], this.dotPal()['회색-진함']]; }); return o; }
@@ -80,6 +79,10 @@
   slRows() { this.slUndoIn(); return this.slL().slice().sort((a, b) => (a.inUse === false) - (b.inUse === false) || String(a.name).localeCompare(String(b.name))).map((x) => this.slRow(x)); }
   // 아이콘 · 로고 = 관리자만 고침(대표 261211) — 원장 보기엔 hooks.icoSet · imgSet을 두지 않아 고르는 창이 안 열림. 저장된 icon · img(관리자 값)는 그대로 그려짐. 관리자 보기에서 hooks에 icoSet(r,k)·imgSet(r,u)로 slL 저장 + slPut(되돌리기)을 연결
   // 되돌리기 = 공용 꾸러미(코어 undoPut · undoTake, 열쇠 '__sl')
+  /* 학교 더하기 · 고치기(1차 배포 권한 없이, 대표 261218) — 저장은 학교 저장(slSave) 한 곳, 되돌리기 = slPut */
+  slSet(r, o, t) { const L = this.slL().map((x) => (x.id === r.id ? Object.assign({}, x, o) : x)); this.slPut(L, t); }
+  slEdName() { const ed = this.state.ed || {}, id = this._slEd, nm = String(ed.name == null ? '' : ed.name).trim(); this.setState({ ed: null }); if (!nm || id == null) return; const x = this.slL().find((y) => y.id === id); if (!x || x.name === nm) return; if (this.slL().some((y) => y.id !== id && y.name === nm)) { this.flash('같은 이름의 학교가 이미 있습니다'); return; } this.slSet(x, { name: nm }, '학교 이름을 바꿨습니다'); }
+  slAdd() { const L = this.slL(), T = this.PS().tabs, tb = this.tabOf ? this.tabOf(this.state.stab || 0) : null, lv = tb && T.includes(tb.status) ? tb.status : '중학교'; let n = 1; while (L.some((x) => x.name === '새 학교 ' + n)) n++; const x = { id: 'sl-' + Date.now().toString(36), name: '새 학교 ' + n, level: lv, addr: '', url: '', office: '', code: '', inUse: true, sync: null, events: [] }; this.slPut(L.concat([x]), '새 학교를 더했습니다'); }
   slUndoIn() { const L = this.undoTake('__sl'); if (L) this.slSave(L); }
   slPut(L, t) { const U = this.undoPut(JSON.parse(JSON.stringify(this.state.lx || {})), '__sl', this.slL()); this.slSave(L); this.setState({ slRev: (this.state.slRev || 0) + 1, pop: null, mm: null }); this.notice(t, U ? U.undo : null); }
   // 나이스 키 = 설정 › 연동에 넣은 키(시험 실패가 아니면) 또는 서버 키(fallback)

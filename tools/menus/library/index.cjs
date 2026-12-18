@@ -34,7 +34,7 @@ module.exports = {
   { id: "prog", after: "textbook", std: 1, file: "Progress.dc.html",   // 표준 페이지(261209 공통틀표, tools/std/build-std.cjs) — gen-db가 생성하지 않음
     m: [5, 3], title: "진도", tn: "클래스", ttl: { t: ['교재'], tDef: '진도', s: ['@'] }, tnShow: '진도', noun: "진도", unit: "건",
     // 옛 손글 블록 prog-block.js를 명세로 옮김(261213): 단계 칩(stChips) + 현황(dash) + 목록 처음 보기(view 2). 덧붙임 tools/menus/library/prog-extra.js(단계 색 · 빈 화면 안내 · 진도 기록 탭 · 줄 메뉴 · 값 막대 · 진도 계산 연결)
-    tabs: ["진행 중", "다음", "사용 안 함", "완료"], stChips: { vals: ["다음", "진행 중", "완료", "사용 안 함"], now: ["다음", "진행 중"], view: "진도", label: "단계" }, view: 2,
+    tabs: ["진행 중", "다음", "미사용", "완료"], stChips: { vals: ["다음", "진행 중", "완료", "미사용"], now: ["다음", "진행 중"], view: "진도", label: "단계" }, view: 2,
     cols: ["교재", "현재 단원", "진도율", "개별 학생"], num: ["진도율"], sel: ["교재"],
     dash: { first: true, t: "현황", line: { t: "{클래스}", s: "{교재} · {현재 단원}", b: "{진도율}", rules: [{ when: { "현재 단원": "" }, set: { s: "{교재} · 단원 전" } }] },
       kpi: [

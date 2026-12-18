@@ -9,8 +9,8 @@
       '개별 학생': { get: (r) => r.stu, key: 'stu', ph: '비우면 클래스 전체' } };
     return X[n] || null; }
   SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(), P = this.PS(), ST = (n, fb) => (this.optColOf('진도 단계', n) || ['', fb])[1];
-    const color = { '진행 중': ST('진행 중', this.optClr('초록')[1]), '다음': ST('다음', this.optClr('파랑')[1]), '사용 안 함': ST('사용 안 함', this.optClr('노랑')[1]), '완료': ST('완료', this.optClr('기본')[1]) };
-    const go = [{ tab: '진행 중', label: '진행 중 진도 보러 가기' }], how = { '사용 안 함': '이 학생이 안 쓰는 교재는 줄 메뉴 [사용 안 함으로 표시]로 여기에 둡니다(교재비에서 빠집니다)', '완료': '진행 중 진도를 줄 메뉴 [완료로 이동]로 이동하면 여기로 옵니다' };
+    const color = { '진행 중': ST('진행 중', this.optClr('초록')[1]), '다음': ST('다음', this.optClr('파랑')[1]), '미사용': ST('미사용', this.optClr('노랑')[1]), '완료': ST('완료', this.optClr('기본')[1]) };
+    const go = [{ tab: '진행 중', label: '진행 중 진도 보러 가기' }], how = { '미사용': '이 학생이 안 쓰는 교재는 줄 메뉴 [미사용으로 표시]로 여기에 둡니다(교재비에서 빠집니다)', '완료': '진행 중 진도를 줄 메뉴 [완료로 이동]로 이동하면 여기로 옵니다' };
     s.tabs = s.tabs.map((t) => Object.assign({}, t, { color: color[t.label], empty: how[t.label] ? { how: how[t.label], go } : { add: true } }));
     s.cardAr = 1; s.addTip = '진도는 학습기록에 나간 단원을 적으면 저절로 올라갑니다 · 여기서는 교재 줄과 단계만 생성합니다'; s.mvText = '단계 칩에서 이동합니다'; s.cardNote = '과목 색 표지';
     s.rows = () => this.progData(); s.cover = (r) => this.subC()[r.subject];
@@ -31,7 +31,7 @@
   progArea(s) { if (!s) return ''; if (this.optSubjInfo) { const i = this.optSubjInfo(s); return (i && i.cat) || ''; } const m = this.optRows('과목').find((x) => String(x.n) === String(s)), d = ((this.optD0 ? this.optD0() : this.OPTD())['과목'] || []).find((x) => x.n === s); return String((m && m.p) || (d && d.p) || ''); }
   // 줄 계산 = 공용 lib-seed.js progRowsX(홈 같은 다른 화면도 progRows()로 같은 값을 읽음 — 계산 한 벌). 예시는 tools/menus/library/seed-prog.js(체험 데이터)
   progData() { return this.progRowsX(this.state.lx || {}); }
-  progRowMenu(r) { return [{ label: r.status === '다음' ? '진행 중으로 시작' : r.status === '진행 중' ? '완료로 이동' : '진행 중으로 되돌리기', sub: '', d: 'M21 8v13H3V8M1 3h22v5H1zM10 12h4', pick: () => this.progMove(r) }].concat(r.status !== '사용 안 함' ? [{ label: '사용 안 함으로 표시', sub: '이 학생은 안 씀 — 교재비에서 빠집니다', d: 'M18 6L6 18M6 6l12 12', pick: () => this.progMove(r, '사용 안 함') }] : []); }
+  progRowMenu(r) { return [{ label: r.status === '다음' ? '진행 중으로 시작' : r.status === '진행 중' ? '완료로 이동' : '진행 중으로 되돌리기', sub: '', d: 'M21 8v13H3V8M1 3h22v5H1zM10 12h4', pick: () => this.progMove(r) }].concat(r.status !== '미사용' ? [{ label: '미사용으로 표시', sub: '이 학생은 안 씀 — 교재비에서 빠집니다', d: 'M18 6L6 18M6 6l12 12', pick: () => this.progMove(r, '미사용') }] : []); }
   // 추가 = 단계 칩에서 '새 진도' 한 줄(제목 = 클래스 이름 — 이름 칸에서 고름)
   progAdd() {
     const S = this.state, at = this.addAt(), LX = JSON.parse(JSON.stringify(S.lx || {})), before = JSON.parse(JSON.stringify(S.lx || {}));
