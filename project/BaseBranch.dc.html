@@ -1317,6 +1317,7 @@ class Component extends DCLogic {
   }
   fkKey(e) {
     const K = e && e.key, S = this.state; if (!K || e.isComposing || e.keyCode === 229) return;
+    { const t0 = e.target; if (t0 && t0.closest && t0.closest('[data-info]')) return; }   /* 정보 줄(info-lib P44) 안의 키는 그 부품 몫 — 개별 페이지 정보 탭 Esc가 입력칸을 흐리게 해 저장되던 결함(261219) */
     if (S.aside === false || S.none || S.cm || (S.wz && !S.wz.hide)) { if (this._fkSel) { this._fkSel = null; this.fkApply(); } return; }
     const A = document.querySelector('aside[data-aside]'); if (!A) return;
     const t = e.target, mod = e.ctrlKey || e.metaKey || e.altKey, inA = !!(t && t.closest && t.closest('aside[data-aside]'));

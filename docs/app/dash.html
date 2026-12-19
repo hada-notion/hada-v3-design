@@ -2706,6 +2706,7 @@ class Component extends DCLogic {
   }
   fkKey(e) {
     const K = e && e.key, S = this.state; if (!K || e.isComposing || e.keyCode === 229) return;
+    { const t0 = e.target; if (t0 && t0.closest && t0.closest('[data-info]')) return; }
     if (S.aside === false || S.none || S.cm || (S.wz && !S.wz.hide)) { if (this._fkSel) { this._fkSel = null; this.fkApply(); } return; }
     const A = document.querySelector('aside[data-aside]'); if (!A) return;
     const t = e.target, mod = e.ctrlKey || e.metaKey || e.altKey, inA = !!(t && t.closest && t.closest('aside[data-aside]'));
@@ -4303,7 +4304,7 @@ class Component extends DCLogic {
       me._infEsc = 0; me.setState({ infSel: id, infEd: id, infV: v, infDt: false }); focus(r.edit.type === 'long' ? '[data-infta="' + id + '"]' : '[data-infin="' + id + '"]'); };
     return { infOn: !!secs.length, infTitle: S.title || '정보', infSecs: secs.map((s, i) => ({ t: s.t || '', bt: i ? '1px solid #EFEEEB' : '0', pt: i ? '16px' : '0', mt: i ? '16px' : '0',
       rows: s.rows.map((r) => { const id = r.id || r.label, E = r.edit, on = sel === id, editing = on && ed === id, open = on && op === id, kind = r.kind || (E ? '입력' : '고정'), cur = E ? String(E.value == null ? '' : E.value) : '';
-        const ring = editing || open ? 'var(--강조, #2F4FA8)' : on ? (me.INFRING()[kind] || '#6B6962') : '';
+        const ring = editing || open ? (me.INFRING()[kind] || 'var(--강조, #2F4FA8)') : '', bg = on && !editing && !open ? 'var(--강조-연한바탕, #E8EDF8)' : '';
         const opts = E && E.type === 'sel' ? (E.options || []) : [], hi = st.infHi || 0;
         const rowKey = (e) => { if (!e || e.isComposing) return; if (me.state.infEd === id && me.state.infDt) return; const k = e.key;
           if (open) { if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); me.setState({ infHi: Math.max(0, Math.min(opts.length - 1, hi + (k === 'ArrowDown' ? 1 : -1))) }); return; }
@@ -4312,7 +4313,7 @@ class Component extends DCLogic {
           if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); move(id, k === 'ArrowDown' ? 1 : -1); return; }
           if (k === 'Escape') { e.preventDefault(); me.setState({ infSel: null }); return; }
           if ((k === 'Enter' || k === 'F2') && E) { e.preventDefault(); startEd(r, id, cur); } };
-        return { id, label: r.label || '', hintOn: !!r.hint && !editing, hint: r.hint || '', act: on ? '1' : '0', ring: ring ? 'inset 0 0 0 2px ' + ring : 'none', kind,
+        return { id, label: r.label || '', hintOn: !!r.hint && !editing, hint: r.hint || '', act: on ? '1' : '0', ring: ring ? 'inset 0 0 0 2px ' + ring : 'none', bg, kind,
           pick: (e) => { if (editing) return; if (!on) { pickRow(id); return; } if (E) startEd(r, id, cur); },
           key: rowKey, blur: () => leaveOut(),
           viewOn: !editing, inOn: on && isTxt(r) && !(editing && st.infDt), dtOn: editing && !!st.infDt,

@@ -1336,6 +1336,7 @@ class Component extends DCLogic {
   }
   fkKey(e) {
     const K = e && e.key, S = this.state; if (!K || e.isComposing || e.keyCode === 229) return;
+    { const t0 = e.target; if (t0 && t0.closest && t0.closest('[data-info]')) return; }
     if (S.aside === false || S.none || S.cm || (S.wz && !S.wz.hide)) { if (this._fkSel) { this._fkSel = null; this.fkApply(); } return; }
     const A = document.querySelector('aside[data-aside]'); if (!A) return;
     const t = e.target, mod = e.ctrlKey || e.metaKey || e.altKey, inA = !!(t && t.closest && t.closest('aside[data-aside]'));
