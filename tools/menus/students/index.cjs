@@ -17,11 +17,7 @@ module.exports = {
     { id: "stusched", std: true, m: [3, 6], title: "학생일정", tn: "항목", noun: "일정", unit: "건", after: "cnstd",
       tabs: ["일정"], cols: ["날짜", "구분"], date: ["날짜"], sel: ["구분"], view: 3, noAll: true,
       cal: { "날짜": "날짜", view: 2, views: ["월간", "주간"], move: false, ownOff: true,
-        merge: [
-          { id: "상담", name: "상담", split: "stage", vals: ["문의", "방문", "오리엔테이션"], c: ["⟦값:청록-2|글자⟧", "⟦값:청록-7|글자⟧"], go: "상담", menu: ["학생", "상담"] },
-          { id: "문의", name: "신규문의", c: ["⟦값:초록-2|글자⟧", "⟦값:초록-6|글자⟧"], off: true, go: "신규문의", menu: ["학생", "학생 목록", "신규문의"] },
-          { id: "등록", name: "등록 · 종료", c: ["⟦값:주황-2|글자⟧", "⟦값:주황-7|글자⟧"], off: true, go: "수강학생", menu: ["클래스", "수강학생"] },
-          { id: "휴원", name: "휴원", c: ["⟦값:보라-2|글자⟧", "⟦값:보라-7|글자⟧"], off: true, go: "수강학생", menu: ["클래스", "수강학생"] }] },
+        pool: { id: "학생일정", on: ["학생"] } },
       perm: { make: { v: "불가", why: "학생일정은 보기만 합니다 — 상담 · 문의 · 수강은 원래 메뉴에서 추가하고 고칩니다" }, edit: { v: "불가", why: "학생일정은 보기만 합니다 — 원래 메뉴에서 고칩니다" }, trash: { v: "불가", why: "학생일정은 보기만 합니다 — 원래 메뉴에서 지웁니다" }, trashKind: "none" },
       rows: [] },
   ],  // tools/parts/std-gens.json 항목 그대로(생성기 위치가 이 폴더라 tools/std 기준 상대 경로로 적음)
