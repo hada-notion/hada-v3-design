@@ -18,7 +18,7 @@
 :host([readonly]) .clr{display:none}
 :host([nolabel]) .lb{display:none}
 :host([nolabel]) .pop{left:var(--pop-x,0px)}
-.pop.up{top:auto;bottom:100%;margin:0 0 4px}
+.pop.up{top:auto!important;bottom:100%!important;margin:0 0 4px!important}
 :host([nolabel]) .hint{margin-left:0}
 :host([boxed]) .ig{background:#fff;border-color:⟦값:강조⟧;box-shadow:0 0 0 3px rgba(47,79,168,.16),0 6px 16px rgba(31,30,27,.10)}
 .hint{margin:2px 0 0 88px}
@@ -128,7 +128,7 @@
       host._cur = () => ({ s: iso(st.s), ts: st.ts || '', e: SINGLE() ? '' : iso(st.e), te: SINGLE() ? '' : (st.te || '') });
       host._apply = (v) => { loading = true; st.s = fromIso(v.s); st.e = fromIso(v.e); st.ts = v.ts || null; st.te = v.te || null; const x = st.s || st.e; if (x) { st.py = x.y; st.pm = x.m; } renderField(); if (st.open) renderPop(); loading = false; };
       const done = (k, p) => { if (loading) return; host.dispatchEvent(new CustomEvent('range-done', { detail: { value: host._cur(), kind: k, part: p || '' }, bubbles: true, composed: true })); };
-      const place = () => { const p = SR.getElementById('pop'); p.classList.remove('up'); p.style.marginLeft = ''; { let lim = innerWidth, a = host.parentElement; while (a) { const c = getComputedStyle(a); if (c.overflowX !== 'visible') { lim = Math.min(lim, a.getBoundingClientRect().right); } a = a.parentElement; } const r0 = p.getBoundingClientRect(); if (r0.right > lim - 8) p.style.marginLeft = (lim - 8 - r0.right) + 'px'; } const r = p.getBoundingClientRect(), h = host.getBoundingClientRect(); if (r.bottom > innerHeight - 8 && h.top > r.height + 12) p.classList.add('up'); };
+      const place = () => { const p = SR.getElementById('pop'); p.classList.remove('up'); p.style.marginLeft = ''; { let lim = innerWidth, a = host.parentElement; while (a) { const c = getComputedStyle(a); if (c.overflowX !== 'visible') { lim = Math.min(lim, a.getBoundingClientRect().right); } a = a.parentElement; } const r0 = p.getBoundingClientRect(); if (r0.right > lim - 8) p.style.marginLeft = (lim - 8 - r0.right) + 'px'; } const r = p.getBoundingClientRect(), h = host.getBoundingClientRect(); let lb = innerHeight, lt = 0; { let a = host.parentElement; while (a) { const c = getComputedStyle(a); if (c.overflowY !== 'visible') { const q = a.getBoundingClientRect(); lb = Math.min(lb, q.bottom); lt = Math.max(lt, q.top); } a = a.parentElement; } } if (r.bottom > lb - 8 && h.top - lt > r.height + 12) p.classList.add('up'); };   /* 아래가 굴림 칸 · 창 밖으로 나가고 위에 자리가 있으면 위로 엶(굴림 칸 안에서도 — 대표 261219 날짜 판 잘림) */
       const ORD = () => (NOTIME() ? (SINGLE() ? ['i1'] : ['i1', 'i2']) : (SINGLE() ? ['i1', 't1'] : ['i1', 't1', 'i2', 't2']));
       var W=['일','월','화','수','목','금','토'];
 function ymd(o){return o.y+'.'+('0'+o.m).slice(-2)+'.'+('0'+o.d).slice(-2)}
