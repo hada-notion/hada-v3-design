@@ -16,7 +16,7 @@
     this.dupFix(D, X, (o) => ({ ex: o.ex.slice(), reg: '수강 전', regCount: 0, att: '해당 없음', enr: [], hold: false }));   /* 사본 = 새 학생 다음에도, 열쇠로 */
     // 정보 수정 덧씌움(LX.ed[열쇠]) — 예시 학생은 처음 이름, 새 학생은 nid가 열쇠
     const ED = X.ed || {};
-    return D.filter((r) => !this.isDel(r, del)).map((r) => { const o = ED[this.rowKey(r)]; if (!o) return r; const ex = (r.ex || []).slice(); ex[0] = o.gender || ''; ex[1] = this.bdInfo(o.bd).ymd || ''; ex[2] = o.sp || ''; ex[3] = o.pp || ''; ex[4] = o.pr || ''; if ('iq' in o) ex[5] = this.dtShow(o.iq); if ('addr' in o) ex[8] = o.addr || ''; if ('src' in o) ex[6] = o.src || ''; if ('want' in o) ex[7] = this.dtShow(o.want); return Object.assign({}, r, { name: o.name, school: o.school, grade: o.grade, gp: o.gp, gpo: o.gpo, rel: o.rel, pr: o.pr, ex }, 'hw' in o ? { hw: o.hw } : {}, 'memo' in o ? { memo: o.memo } : {}); }).map((r) => { const hold = this.holdOf(r), rq = (X.rq || {})[this.rowKey(r)], st = this.stOf(r.enr, hold); return Object.assign({}, r, { hold, status: rq && this.stuStKind(st) === '퇴원' ? '신규문의' : st }, rq ? { rq, ex: (r.ex || []).map((v, i) => (i === 5 ? this.dtShow(rq) : v)) } : {}, (X.cl || {})[this.rowKey(r)] !== undefined ? { cl: X.cl[this.rowKey(r)] } : {}); }).map((r, i, L) => {
+    return D.filter((r) => !this.isDel(r, del)).map((r) => { const o = ED[this.rowKey(r)]; if (!o) return r; const ex = (r.ex || []).slice(); ex[0] = o.gender || ''; ex[1] = this.bdInfo(o.bd).ymd || ''; ex[2] = o.sp || ''; ex[3] = o.pp || ''; ex[4] = o.pr || ''; if ('iq' in o) ex[5] = this.dtShow(o.iq); if ('addr' in o) ex[8] = o.addr || ''; if ('src' in o) ex[6] = o.src || ''; if ('want' in o) ex[7] = this.dtShow(o.want); return Object.assign({}, r, { name: o.name, school: o.school, grade: o.grade, gp: o.gp, gpo: o.gpo, rel: o.rel, pr: o.pr, ex }, 'hw' in o ? { hw: o.hw } : {}, 'memo' in o ? { memo: o.memo } : {}, 'remarks' in o ? { remarks: o.remarks } : {}, 'no' in o ? { no: o.no } : {}); }).map((r) => { const hold = this.holdOf(r), rq = (X.rq || {})[this.rowKey(r)], st = this.stOf(r.enr, hold); return Object.assign({}, r, { hold, status: rq && this.stuStKind(st) === '퇴원' ? '신규문의' : st }, rq ? { rq, ex: (r.ex || []).map((v, i) => (i === 5 ? this.dtShow(rq) : v)) } : {}, (X.cl || {})[this.rowKey(r)] !== undefined ? { cl: X.cl[this.rowKey(r)] } : {}); }).map((r, i, L) => {
       // 형제/자매(대표 261208): 학생끼리 짝으로 이어 둠 — 한쪽에서 넣으면 다른 쪽에도 보임. 저장 전 새 학생은 고른 목록 그대로
       if (r.draft) return r; const K = this._sibK || (this._sibK = {}); if (i === 0) { Object.keys(K).forEach((x) => delete K[x]); L.forEach((x) => { if (!x.draft) K[this.rowKey(x)] = x; }); }
       const k = this.rowKey(r), sib = this.sibPairs().map((p) => p.split('|')).filter((p) => p.includes(k)).map((p) => (p[0] === k ? p[1] : p[0])).filter((x, j, a) => K[x] && a.indexOf(x) === j), ex = (r.ex || []).slice(); ex[9] = sib.map((x) => K[x].name).join(', ');
@@ -452,38 +452,32 @@
   //   state = 예외만(결석 · 보강 · 예정), 보통은 ''. 수업 없는 날은 목록에서 빠짐 · 원천이 없으면 그 종류만 빠지고 전부 없으면 [] · 학생이 없어도 []
   //   원천 = 각 메뉴의 공용 읽기 길로만(수업 lsRows ← calSrc_수업 · 출결 stuAttOf · 상담 recL · 보강 저장 hada-v3-screen-att · 학사일정 slL) — 서버 모드는 그 길이 서버 줄로 바뀌어 그대로 따라감
   // ── 개별 페이지(대표 261211 학생 개별 페이지 · 틀 = 기본틀 aside.page): 보조창 요약 ↔ 페이지 전체. 탭 9 = 기본 정보 · 수강 · 출결 · 과제·테스트 · 성적 · 상담 · 청구·납부 · 보고·발송 · 메모 ──
-  // 개별 페이지 정보 탭 = 공용 설정 폼(frmVals): 칸을 누르면 그 칸 입력 → Enter · 칸 밖 = 저장(보조창 edCommit과 같은 저장 — 되돌리기 알림). 형제/자매 · 기타 보호자 · 우선 연락 · 보류는 보조창 정보 탭에서
+  // 개별 페이지 정보 탭 저장 = 보조창 edCommit과 같은 저장(되돌리기 알림) — 줄 그림은 stuInfo(정보 줄 부품). 형제/자매 · 기타 보호자 · 우선 연락 · 보류는 보조창 정보 탭에서
   stuSaveField(r, patch, label) {
     const e = Object.assign({}, this.edBuild(r), patch), S = this.state, LX = JSON.parse(JSON.stringify(S.lx || {})), before = JSON.parse(JSON.stringify(S.lx || {})), pr = this.nwPr(e), o9 = JSON.parse(e.orig || '{}');
     if (JSON.stringify(Object.assign({}, e, { orig: '' })) === JSON.stringify(Object.assign({}, o9, { orig: '' }))) return;
-    const o = { name: String(e.name).trim(), school: e.school, grade: e.grade, gender: e.gender, bd: e.bd, sp: e.sp, gp: e.gp, gpo: e.gpo, rel: e.rel, prK: pr, pr: pr === '기타' ? (e.rel || '기타') : pr, pp: pr ? e.gp[pr] : '', iq: e.iq, src: e.src || '', want: e.want || '', addr: String(e.addr || '').trim(), inqx: e.inqx || '', hw: String(e.hw || '').trim(), memo: String(e.memo || '').trim() };
+    const o = { name: String(e.name).trim(), school: e.school, grade: e.grade, gender: e.gender, bd: e.bd, sp: e.sp, gp: e.gp, gpo: e.gpo, rel: e.rel, prK: pr, pr: pr === '기타' ? (e.rel || '기타') : pr, pp: pr ? e.gp[pr] : '', iq: e.iq, src: e.src || '', want: e.want || '', addr: String(e.addr || '').trim(), inqx: e.inqx || '', hw: String(e.hw || '').trim(), memo: String(e.memo || '').trim(), remarks: String(e.remarks || '').trim(), no: String(e.no || '').trim() };
     LX.ed = Object.assign({}, LX.ed || {}, { [e.key]: o }); LX.sibP = this.relApply(LX, 'sibP', e.key, e.sib).sibP;
     if (e.school &&!this.SCH0.concat(LX.sch || []).includes(e.school)) LX.sch = (LX.sch || []).concat([e.school]);
     this.setState({ lx: LX }); this.notice(o.name + ' ' + (label || '정보') + this.josa(label || '정보', '을', '를') + ' 저장했습니다', before);
   }
-  stuPageForm(r) {
-    const e = this.edBuild(r), me = this;
-    const txt = (id, label, key, kind, o) => ({ id, label, type: 'text', value: e[key] || '', ph: (o && o.ph) || '', save: (v) => { const m = kind ? me.errOf(kind, v) : ''; if (m) { me.flash(m); return; } me.stuSaveField(r, { [key]: v }, label); } });
-    const sel = (id, label, key, options) => ({ id, label, type: 'select', value: e[key] || '', options, save: (v) => me.stuSaveField(r, Object.assign({ [key]: v }, key === 'school' && e.grade && me.gradesOf(v).indexOf(e.grade) < 0 ? { grade: '' } : {}), label) });
-    const ph = (g) => ({ id: 'gp:' + g, label: g, type: 'text', value: (e.gp || {})[g] || '', ph: '010-0000-0000', save: (v) => { const m = me.errOf('ph', v); if (m) { me.flash(m); return; } const gp = Object.assign({}, e.gp || {}, { [g]: v }), gpo = (e.gpo || []).filter((x) => x !== g); if (v) gpo.push(g); me.stuSaveField(r, { gp, gpo }, g + ' 연락처'); } });
-    const sib = (e.sib || []).map((k) => { const x = (me.stuData() || []).find((q) => me.rowKey(q) === k); return x ? x.name : ''; }).filter(Boolean).join(', ');
-    return { sections: [
-      { title: '기본', rows: [sel('school', '학교', 'school', me.schList().map((x) => (typeof x === 'string' ? x : x.x || x.name || String(x)))), sel('grade', '학년', 'grade', me.gradesOf(e.school, e.grade)), sel('gender', '성별', 'gender', ['여학생', '남학생']), txt('bd', '생년월일', 'bd', 'bd', { ph: '2012.03.14' }), txt('addr', '주소', 'addr', null, { ph: '동·호수까지 적지 않아도 됩니다' }), { id: 'sib', label: '형제/자매', type: 'readonly', value: sib, help: '이어 두거나 끊는 것은 보조창 정보 탭에서 합니다' }] },
-      { title: '연락처', rows: [txt('sp', '학생', 'sp', 'ph', { ph: '010-0000-0000' }), ph('어머니'), ph('아버지'), { id: 'pr', label: '우선 연락', type: 'readonly', value: e.pr || '', help: '번호를 적은 보호자 중 먼저 연락할 사람(보조창 정보 탭에서 바꿈)' }] },
-      { title: '문의', rows: [{ id: 'iq', label: '문의 일시', type: 'readonly', value: e.iq || '' }, sel('src', '문의 경로', 'src', me.srcList()), txt('want', '희망 시작일', 'want', 'day', { ph: '2026.12.20' })] }] };
-  }
-  /* 정보 탭 1단계 1-1판(대표 261219): 공용 정보 줄(info-lib P51) + 값 모양(P43). 순서 문서 §3 ③ 생년 '2012(추정)' · ④ 학생 번호 기본 구역 맨 아래 · ⑥ 특이사항 · ⑦ 학생 꼬리 · 날짜 한 꼴. 편집은 1-2판(P44) */
+  /* 정보 탭 1단계(대표 261219): 공용 정보 줄(info-lib P51) + 값 모양(P43) + 제자리 편집(P44, 1-2판). 순서 문서 §3 ③ 생년 '2012(추정)' · ④ 학생 번호 기본 구역 맨 아래(자동이되 고칠 수 있음) · ⑥ 특이사항 · ⑦ 학생 꼬리 · 날짜 한 꼴.
+     kind = 고른 줄 링 색(입력 파랑 · 자동 주황 · 연결/고정 회색). edit 없는 줄(형제/자매 · 우선 연락 · 문의 일시)은 고르기만 — 이유 한 줄 · 가기는 1-4판(P49 · P47) */
   stuInfo(r) {
-    const e = this.edBuild(r), me = this, C = (col, v) => me.ivChip(v, me.optColOf(col, v) || null), gp = e.gp || {};
+    const e = this.edBuild(r), me = this, C = (col, v) => me.ivChip(v, me.optColOf(col, v) || null), gp = e.gp || {}, sv = (key, label) => (v) => { me.stuSaveField(r, { [key]: v }, label); return ''; };
+    const T = (key, label, kind, ph) => ({ type: 'text', value: e[key] || '', ph: ph || '', save: (v) => { const m = kind ? me.errOf(kind, v) : ''; if (m) return m; return sv(key, label)(v); } });
+    const SEL = (key, label, options) => ({ type: 'sel', value: e[key] || '', options, chip: (o) => me.optColOf(label, o), save: (v) => { me.stuSaveField(r, Object.assign({ [key]: v }, key === 'school' && e.grade && me.gradesOf(v).indexOf(e.grade) < 0 ? { grade: '' } : {}), label); return ''; } });
+    const PH = (g) => ({ type: 'text', value: gp[g] || '', ph: '010-0000-0000', save: (v) => { const m = me.errOf('ph', v); if (m) return m; const gp2 = Object.assign({}, gp, { [g]: v }), gpo = (e.gpo || []).filter((x) => x !== g); if (v) gpo.push(g); me.stuSaveField(r, { gp: gp2, gpo }, g + ' 연락처'); return ''; } });
     const bd = e.bd ? me.ivText(me.ivDay(e.bd)) : (me.ivBirthGuess(e.grade) ? me.ivText(me.ivBirthGuess(e.grade) + '(추정)') : me.ivEmpty());
     const sib = (e.sib || []).map((k) => (me.stuData() || []).find((q) => me.rowKey(q) === k)).filter(Boolean).map((x) => me.ivPer(me.ivStuTail(x.name, x.school, x.grade)));
-    const no = String(r.no || r.stuNo || '').trim();
+    const schools = me.schList().map((x) => (typeof x === 'string' ? x : x.x || x.name || String(x)));
     return { title: '학생 정보', secs: [
-      { t: '기본', rows: [{ id: 'school', label: '학교', v: me.ivLink(e.school, '학교') }, { id: 'grade', label: '학년', v: C('학년', e.grade) }, { id: 'gender', label: '성별', v: C('성별', e.gender) },
-        { id: 'bd', label: '생년월일', v: bd, hint: e.bd ? me.ivAge(e.bd) : '' }, { id: 'addr', label: '주소', v: me.ivText(e.addr) }, { id: 'sib', label: '형제/자매', v: sib },
-        { id: 'remarks', label: '특이사항', v: me.ivLong(r.remarks) }, { id: 'no', label: '학생 번호', v: no ? me.ivText(no) : me.ivDim('첫 등원 때 자동') }] },
-      { t: '연락처', rows: [{ id: 'sp', label: '학생', v: me.ivText(e.sp) }, { id: 'gp:어머니', label: '어머니', v: me.ivText(gp['어머니']) }, { id: 'gp:아버지', label: '아버지', v: me.ivText(gp['아버지']) }, { id: 'pr', label: '우선 연락', v: me.ivChip(e.pr) }] },
-      { t: '문의', rows: [{ id: 'iq', label: '문의 일시', v: me.ivText(me.ivDay(e.iq)) }, { id: 'src', label: '문의 경로', v: C('문의 경로', e.src) }, { id: 'want', label: '희망 시작일', v: me.ivText(me.ivDay(e.want)) }] }] };
+      { t: '기본', rows: [{ id: 'school', label: '학교', v: me.ivLink(e.school, '학교'), edit: SEL('school', '학교', schools) }, { id: 'grade', label: '학년', kind: '자동', v: C('학년', e.grade), edit: SEL('grade', '학년', me.gradesOf(e.school, e.grade)) }, { id: 'gender', label: '성별', v: C('성별', e.gender), edit: SEL('gender', '성별', ['여학생', '남학생']) },
+        { id: 'bd', label: '생년월일', v: bd, hint: e.bd ? me.ivAge(e.bd) : '', edit: T('bd', '생년월일', 'bd', '2012.03.14') }, { id: 'addr', label: '주소', v: me.ivText(e.addr), edit: T('addr', '주소', null, '동·호수까지 적지 않아도 됩니다') }, { id: 'sib', label: '형제/자매', kind: '연결', v: sib },
+        { id: 'remarks', label: '특이사항', v: me.ivLong(e.remarks), edit: { type: 'long', value: e.remarks || '', ph: '강사도 보는 특이사항(2000자까지)', max: 2000, save: (v) => (String(v).length > 2000 ? '특이사항은 2000자까지' : sv('remarks', '특이사항')(v)) } },
+        { id: 'no', label: '학생 번호', kind: '자동', v: e.no ? me.ivText(e.no) : me.ivDim('첫 등원 때 자동'), edit: T('no', '학생 번호', null, '첫 등원 때 자동') }] },
+      { t: '연락처', rows: [{ id: 'sp', label: '학생', v: me.ivText(e.sp), edit: T('sp', '학생 연락처', 'ph', '010-0000-0000') }, { id: 'gp:어머니', label: '어머니', v: me.ivText(gp['어머니']), edit: PH('어머니') }, { id: 'gp:아버지', label: '아버지', v: me.ivText(gp['아버지']), edit: PH('아버지') }, { id: 'pr', label: '우선 연락', kind: '고정', v: me.ivChip(e.pr) }] },
+      { t: '문의', rows: [{ id: 'iq', label: '문의 일시', kind: '자동', v: me.ivText(me.ivDay(e.iq)) }, { id: 'src', label: '문의 경로', v: C('문의 경로', e.src), edit: SEL('src', '문의 경로', me.srcList()) }, { id: 'want', label: '희망 시작일', v: me.ivText(me.ivDay(e.want)), edit: T('want', '희망 시작일', 'day', '2026.12.20') }] }] };
   }
   stuPageTabs(s) { const k = s && this.stuStKind(s.status), q = this.attrText(s, '문의일'); return this.stuTabs(s).concat(k !== '신규문의' && k !== '등록 보류' && q && q !== '—' ? ['문의'] : []); }   /* ⤢ 개별 페이지 탭(대표 261214 판 3): 기록 있는 탭 전부 = 보조창 탭 + 맨 뒤 문의(등록 뒤 · 문의일이 있으면) */
   stuPageEm(r, tab) {
@@ -860,7 +854,7 @@
   edBuild(r) {
     const ex = r.ex || [], GK = this.GK(), prv = r.pr || ex[4] || '', gp = Object.assign({}, r.gp || {}); let rel = r.rel || '', pk = GK.includes(prv) ? prv : (prv ? '기타' : '');
     if (!r.gp && ex[3]) { if (!pk) pk = '어머니'; gp[pk] = ex[3]; if (pk === '기타' && !rel) rel = prv; }
-    const ed = { key: this.rowKey(r), name: r.name || '', school: r.school || '', grade: r.grade || '', gender: ex[0] || '', bd: String(ex[1] || '').replace(/\//g, '.'), sp: ex[2] || '', gp, gpo: Object.keys(gp).filter((g) => gp[g]), ge: pk || '어머니', pr: pk, rel, iq: String(ex[5] || '').replace(/\//g, '.'), addr: ex[8] || '', src: ex[6] || '', want: String(ex[7] || '').replace(/\//g, '.'), sib: (r.sib || []).slice(), hold: !!r.hold, hw: r.hw || '', memo: r.memo || '', inqx: r.inqx || '', stp: this.stuStep(r), noEnr: !(r.enr || []).length };
+    const ed = { key: this.rowKey(r), name: r.name || '', school: r.school || '', grade: r.grade || '', gender: ex[0] || '', bd: String(ex[1] || '').replace(/\//g, '.'), sp: ex[2] || '', gp, gpo: Object.keys(gp).filter((g) => gp[g]), ge: pk || '어머니', pr: pk, rel, iq: String(ex[5] || '').replace(/\//g, '.'), addr: ex[8] || '', src: ex[6] || '', want: String(ex[7] || '').replace(/\//g, '.'), sib: (r.sib || []).slice(), hold: !!r.hold, hw: r.hw || '', memo: r.memo || '', remarks: r.remarks || '', no: String(r.no || ''), inqx: r.inqx || '', stp: this.stuStep(r), noEnr: !(r.enr || []).length };
     ed.orig = JSON.stringify(ed); return ed;
   }
   // C-P14 08 저장 표시: 입력이 멈추고 0.6초 뒤 저장, 0.4초 넘을 때만 '저장 중'
@@ -922,7 +916,7 @@
   edCommit() {
     const S = this.state, e = S.ed; if (!e) return; if (!this.edDirty()) { this.setState({ ed: null, nwu: null }); this.flash('변경된 것이 없습니다'); return; }
     const before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), pr = this.nwPr(e);
-    const o = { name: String(e.name).trim(), school: e.school, grade: e.grade, gender: e.gender, bd: e.bd, sp: e.sp, gp: e.gp, gpo: e.gpo, rel: e.rel, prK: pr, pr: pr === '기타' ? (e.rel || '기타') : pr, pp: pr ? e.gp[pr] : '', iq: e.iq, src: e.src || '', want: e.want || '', addr: String(e.addr || '').trim(), inqx: e.inqx || '', hw: String(e.hw || '').trim(), memo: String(e.memo || '').trim() };
+    const o = { name: String(e.name).trim(), school: e.school, grade: e.grade, gender: e.gender, bd: e.bd, sp: e.sp, gp: e.gp, gpo: e.gpo, rel: e.rel, prK: pr, pr: pr === '기타' ? (e.rel || '기타') : pr, pp: pr ? e.gp[pr] : '', iq: e.iq, src: e.src || '', want: e.want || '', addr: String(e.addr || '').trim(), inqx: e.inqx || '', hw: String(e.hw || '').trim(), memo: String(e.memo || '').trim(), remarks: String(e.remarks || '').trim(), no: String(e.no || '').trim() };
     { let o9 = {}; try { o9 = JSON.parse(e.orig || '{}'); } catch (x9) { o9 = {}; } if (e.stp && e.stp !== o9.stp) this.stuStepSet(String(e.name).trim(), e.stp); }   /* 상담 단계 바꾸기(신규문의 · 카드 끌기) → 그 학생 상담 기록 */
     LX.ed = Object.assign({}, LX.ed || {}, { [e.key]: o }); LX.sibP = this.relApply(LX, 'sibP', e.key, e.sib).sibP; if (e.noEnr) LX.hold = Object.assign({}, LX.hold || {}, { [e.key]: !!e.hold });
     this.setState({ lx: LX, ed: null, nwu: null });

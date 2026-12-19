@@ -21,10 +21,51 @@
   ivBirthGuess(g) { const n = this.ivGradeN(g); return n ? this.ivSchYear() - n - 6 : 0; }
   /* 학생 꼬리(⑦): 이름(학교 줄임 + 학년 수) — '하다중학교' · '중2' → 김하늘(하다중2) */
   ivStuTail(name, school, grade) { const nm = String(name || '').trim(), sc = String(school || '').trim().replace(/학교$/, ''), g = String(grade || '').match(/(\d)/); const tail = sc ? sc + (g ? g[1] : '') : String(grade || '').trim(); return tail ? nm + '(' + tail + ')' : nm; }
+  /* 1-2판 제자리 편집(P44): 줄 spec에 kind(입력 · 자동 · 연결 · 고정 — 고른 줄 링 색)와 edit = { type: 'text' | 'long' | 'sel', value, options, ph, max, save(v) → 오류 글 | 없음 }.
+     한 번 누름 = 고름(링) · 한 번 더 · Enter · 글자 = 그 자리 편집. 글 줄은 고른 순간부터 줄 안에 보이지 않는 입력칸이 있어 첫 글자(한글 조합 포함)부터 받음 — 덧대는 입력창 없음.
+     Enter = 저장 · Esc = 취소 · ↑↓ = 위아래 줄 · 바깥 누름 = 저장 후 고름 풂. 긴 글은 Ctrl+Enter · 바깥 누름 저장. 고르기 칸은 줄 아래 옵션 판(모양 다듬기는 1-3판 P45) */
+  INFRING() { return { 입력: '⟦값:강조⟧', 자동: '⟦값:주황-7⟧', 연결: '⟦값:회색-6⟧', 고정: '⟦값:회색-6⟧' }; }
   infoVals(spec) {
-    const S = spec || {}, secs = (S.secs || []).filter((x) => x && (x.rows || []).length);
+    const S = spec || {}, st = this.state || {}, secs = (S.secs || []).filter((x) => x && (x.rows || []).length), me = this;
+    const ids = [].concat(...secs.map((s) => s.rows.map((r) => r.id || r.label))), sel = st.infSel, ed = st.infEd, op = st.infOpen;
+    const focus = (q) => { if (typeof requestAnimationFrame === 'undefined' || typeof document === 'undefined') return; requestAnimationFrame(() => { const el = document.querySelector(q); if (el && el.focus) { el.focus({ preventScroll: true }); if (el.setSelectionRange && el.value != null) { const n = el.value.length; el.setSelectionRange(n, n); } } }); };
+    const rowOf = (id) => { for (const s of secs) for (const r of s.rows) if ((r.id || r.label) === id) return r; return null; };
+    const isTxt = (r) => !!(r && r.edit && r.edit.type === 'text');
+    const pickRow = (id) => { const r = rowOf(id); me.setState({ infSel: id, infEd: null, infV: null, infOpen: null, infHi: 0 }); focus(isTxt(r) ? '[data-infin="' + id + '"]' : '[data-inf="' + id + '"]'); };
+    const move = (id, d) => { const i = ids.indexOf(id), j = i + d; if (j >= 0 && j < ids.length) pickRow(ids[j]); };
+    const commit = (r, id, v) => { const cur = String(r.edit.value == null ? '' : r.edit.value).trim(), nv = String(v == null ? '' : v).trim(); me.setState({ infEd: null, infV: null, infOpen: null });
+      if (nv !== cur) { const m = r.edit.save ? r.edit.save(nv) : ''; if (m && me.flash) me.flash(m); } };
+    const leaveOut = () => setTimeout(() => { if (typeof document === 'undefined') return; const a = document.activeElement; if (!(a && a.closest && a.closest('[data-info]')) && me.state.infSel && !me.state.infEd) me.setState({ infSel: null, infOpen: null }); }, 0);
+    const startEd = (r, id, v) => { if (r.edit.type === 'sel') { me.setState({ infOpen: id, infHi: Math.max(0, (r.edit.options || []).indexOf(r.edit.value)) }); return; }
+      me._infEsc = 0; me.setState({ infSel: id, infEd: id, infV: v }); focus(r.edit.type === 'long' ? '[data-infta="' + id + '"]' : '[data-infin="' + id + '"]'); };
     return { infOn: !!secs.length, infTitle: S.title || '정보', infSecs: secs.map((s, i) => ({ t: s.t || '', bt: i ? '1px solid ⟦값:회색-2⟧' : '0', pt: i ? '⟦값:간격-묶음⟧px' : '0', mt: i ? '⟦값:간격-묶음⟧px' : '0',
-      rows: s.rows.map((r) => ({ id: r.id || r.label, label: r.label || '', hintOn: !!r.hint, hint: r.hint || '', act: '0',
-        items: (Array.isArray(r.v) ? (r.v.length ? r.v : [this.ivEmpty()]) : [r.v || this.ivEmpty()]).map((x) => Object.assign({ isT: false, isL: false, isC: false, isK: false, isP: false, t: '', bg: '', ink: '' }, x, { ink2: x.dim ? '⟦값:회색-5⟧' : '⟦값:회색-9⟧' })) })) })) };
+      rows: s.rows.map((r) => { const id = r.id || r.label, E = r.edit, on = sel === id, editing = on && ed === id, open = on && op === id, kind = r.kind || (E ? '입력' : '고정'), cur = E ? String(E.value == null ? '' : E.value) : '';
+        const ring = editing || open ? '⟦값:강조⟧' : on ? (me.INFRING()[kind] || '⟦값:회색-6⟧') : '';
+        const opts = E && E.type === 'sel' ? (E.options || []) : [], hi = st.infHi || 0;
+        const rowKey = (e) => { if (!e || e.isComposing) return; const k = e.key;
+          if (open) { if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); me.setState({ infHi: Math.max(0, Math.min(opts.length - 1, hi + (k === 'ArrowDown' ? 1 : -1))) }); return; }
+            if (k === 'Enter') { e.preventDefault(); const o = opts[hi]; me.setState({ infOpen: null }); if (o != null && o !== E.value && E.save) { const m = E.save(o); if (m && me.flash) me.flash(m); } focus('[data-inf="' + id + '"]'); return; }
+            if (k === 'Escape') { e.preventDefault(); me.setState({ infOpen: null }); return; } return; }
+          if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); move(id, k === 'ArrowDown' ? 1 : -1); return; }
+          if (k === 'Escape') { e.preventDefault(); me.setState({ infSel: null }); return; }
+          if ((k === 'Enter' || k === 'F2') && E) { e.preventDefault(); startEd(r, id, cur); } };
+        return { id, label: r.label || '', hintOn: !!r.hint && !editing, hint: r.hint || '', act: on ? '1' : '0', ring: ring ? 'inset 0 0 0 2px ' + ring : 'none', kind,
+          pick: (e) => { if (editing) return; if (!on) { pickRow(id); return; } if (E) startEd(r, id, cur); },
+          key: rowKey, blur: () => leaveOut(),
+          viewOn: !editing, inOn: on && isTxt(r), inCss: editing ? 'display:block;position:static;width:100%;opacity:1;pointer-events:auto' : 'position:absolute;left:0;top:0;width:1px;opacity:0;pointer-events:none',
+          val: editing ? (st.infV == null ? cur : st.infV) : '', ph: (E && E.ph) || '', max: (E && E.max) || 524288,
+          inInput: (e) => { const v = (e && e.target && e.target.value) || ''; if (me.state.infEd !== id) { me._infEsc = 0; me.setState({ infEd: id, infV: v }); } else me.setState({ infV: v }); },
+          inKey: (e) => { if (!e) return; if (e.stopPropagation) e.stopPropagation(); if (e.isComposing) return; const k = e.key;
+            if (me.state.infEd !== id) { if (k === 'Backspace' || k === 'Delete') { e.preventDefault(); startEd(r, id, ''); return; } rowKey(e); return; }
+            if (k === 'Enter') { e.preventDefault(); me._infEsc = 1; commit(r, id, e.target.value); e.target.value = ''; focus('[data-infin="' + id + '"]'); }
+            else if (k === 'Escape') { e.preventDefault(); me._infEsc = 1; me.setState({ infEd: null, infV: null }); e.target.value = ''; focus('[data-infin="' + id + '"]'); } },
+          inBlur: (e) => { if (me._infEsc) { me._infEsc = 0; leaveOut(); return; } if (me.state.infEd === id) commit(r, id, e && e.target ? e.target.value : cur); leaveOut(); },
+          taOn: editing && E && E.type === 'long',
+          taKey: (e) => { if (!e) return; if (e.stopPropagation) e.stopPropagation(); if (e.isComposing) return; if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); me._infEsc = 1; commit(r, id, e.target.value); focus('[data-inf="' + id + '"]'); } else if (e.key === 'Escape') { e.preventDefault(); me._infEsc = 1; me.setState({ infEd: null, infV: null }); focus('[data-inf="' + id + '"]'); } },
+          taBlur: (e) => { if (me._infEsc) { me._infEsc = 0; return; } if (me.state.infEd === id) commit(r, id, e && e.target ? e.target.value : cur); leaveOut(); },
+          taInput: (e) => me.setState({ infV: (e && e.target && e.target.value) || '' }),
+          openOn: open, opts: opts.map((o, j) => { const c = (E.chip && E.chip(o)) || ['⟦값:회색-2⟧', '⟦값:회색-7⟧']; return { t: o, bg: c[0], ink: c[1], hl: j === hi ? '⟦값:회색-1⟧' : 'transparent', ck: o === E.value ? '⟦값:강조⟧' : 'transparent',
+            pick: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); me.setState({ infOpen: null }); if (o !== E.value && E.save) { const m = E.save(o); if (m && me.flash) me.flash(m); } focus('[data-inf="' + id + '"]'); } }; }),
+          items: (Array.isArray(r.v) ? (r.v.length ? r.v : [this.ivEmpty()]) : [r.v || this.ivEmpty()]).map((x) => Object.assign({ isT: false, isL: false, isC: false, isK: false, isP: false, t: '', bg: '', ink: '' }, x, { ink2: x.dim ? '⟦값:회색-5⟧' : '⟦값:회색-9⟧' })) }; }) })) };
   }
   // ●정보줄

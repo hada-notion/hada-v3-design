@@ -196,6 +196,7 @@
       if (this.HK().amBkKd(e)) return;
       const t = e && e.target; if (t && t.closest && t.closest('[data-ddpop],[data-dd],[data-nw] [role=group]')) return; // 드롭다운·칩 줄 안의 키는 표로 발송하지 않음
       if (t && t.closest && t.closest('hada-doc')) return;
+      if (t && t.closest && t.closest('[data-info]')) return;   // 정보 줄(info-lib P44) 안의 키는 부품이 받음 — Esc가 페이지 · 보조창까지 닫지 않게
       if (this._docShown && this.state.aside !== false && e && String(e.key).length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && !(this.state.ce && !this.state.ce.ghost)) return;   // 기록 탭이 열려 있으면 글자 키로 표 칸 수정 시작 안 함   // 기록 편집기(그림자 안 글칸) 키는 표 칸으로 보내지 않음(대표 261211 — 칸에 글이 들어가던 결함)
       if (t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]') && !(e.key === 'Delete' && t.type === 'checkbox')) { if (e.key === 'Escape' && t.closest('[data-nw]') && this.state.aside !== false) this.HK().endNew({ aside: false }); return; }
       if (e && (e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z' || e.key === 'y' || e.key === 'Y')) { const redo = e.key === 'y' || e.key === 'Y' || e.shiftKey; if (this.undoRedo(redo) && e.preventDefault) e.preventDefault(); return; }
