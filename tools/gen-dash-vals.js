@@ -26,7 +26,6 @@
     if (id === 'fee') return this.billUnpaidList().map((b) => ({ name: b.mon + ' ' + b.cls, status: this.billStView(b.st), '학생': b.name, '청구액': String(this.billLeft(b)) }));   /* 남은 금액 = 공용 bill-lib billLeft */
     return null; }
   dbRows(id) { const q = this.storeRows(id); if (q) return q; const d = this.DB()[id]; return d.rows.map((r) => Object.assign({ name: r[0], status: r[1] }, Object.fromEntries(d.cols.map((c, j) => [c, r[j + 2]])))); }
-  goTo(rs, ss) { return (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ rs, ss }); }; }
   md(d) { if (!d) return ''; const p = d.split('-'); return (+p[1]) + '/' + (+p[2]); }
   dayTag(d) { if (!d) return ''; return this.md(d); }   /* 절대 날짜만 — 오늘 · 내일 · 어제 안 씀(대표 261214) */
   man(n) { n = Math.round(n); if (n >= 10000) { const e = Math.floor(n / 10000), r = n % 10000; return e + '억' + (r ? ' ' + r.toLocaleString() + '만' : ''); } return n.toLocaleString() + '만'; }

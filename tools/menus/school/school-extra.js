@@ -131,16 +131,6 @@
   slBlocks(r, c) { return { secs: this.asSecs([{ title: '기본 정보', rows: this.slInfo(r).map(([k, v]) => ((k === '학교 URL' && r.url ? { id: 'url', k, v, go: () => this.slUrlGo(r) } : { id: '', k, v: v || '-' }))) }, { title: '동기화', rows: this.slSyncInfo(r).map(([k, v]) => (k === '동기화' ? { id: 'sync', k, v, go: () => this.slSyncGo(r) } : k === '학사일정' ? { id: 'ev', k, v: v || '-', go: () => this.slEvTab(r) } : { id: '', k, v: v || '-' })) }], c, 0) }; }   // 동기화 줄 = 표 동기화 칸과 같은 글 · 눌러서 가져오기(연동 키 줄과 같은 방식)
 
   // 보조창 '시험' = 학년도마다 4회차 목록(학사일정 탭과 같은 끼움 보기) — 줄을 누르면 보조창 안 상세(‹ 돌아가기가 맨 위) = 시험일 · 응시 학생 + 성적
-  slExEm(r) { const pk = this.rowKey(r), sub = this.slSubjs(), RS = this.slRounds(), L = [];
-    this.slYears().forEach((y) => RS.forEach((rd, i) => L.push({ id: y + '-' + i, y, i, name: y + '학년도 ' + rd })));
-    return { id: 'slex', pk, menu: { at: '#/학교/시험성적', f: ['학교', '이다', r.name] }, t: (r.name || '학교') + ' 시험', unit: '회차', kinds: ['list'], rows: () => L, key: (x) => x.id, none: '시험 회차가 없습니다', perm: { add: false, edit: false },
-      line: (x) => { const e = this.slExEv(r, x.y, RS[x.i]), q = this.slExList(r, x.y, x.i), past = q.past;
-        return { t: x.name, s: [e ? this.slDay(e.on, e.end) : '일정 없음', '응시 ' + q.rows.length + '명', q.avg != null ? '평균 ' + q.avg : ''].filter(Boolean).join(' · '), b: past ? '완료' : '예정', bBg: this.optClr(past ? '기본' : '파랑')[0], bInk: this.optClr(past ? '기본' : '파랑')[1], dot: past ? this.optBy('기본').dot : this.optClr('파랑')[1] }; },
-      detail: (x) => { const e = this.slExEv(r, x.y, RS[x.i]), q = this.slExList(r, x.y, x.i);
-        return [['시험일', e ? this.slDay(e.on, e.end) : '학사일정에 없음'], ['응시 학생', q.rows.length ? q.rows.length + '명' + (q.avg != null ? ' · 평균 ' + q.avg : (q.past ? '' : ' · 아직 보기 전')) : '없음']]
-; },
-      // 응시 학생 = 목록 줄(이름 · 학년 / 영역 점수 / 평균 칩) — 상세 위쪽 k/v 줄은 시험일 · 응시 수 · 영역 순서만
-      detailLines: (x) => this.slExList(r, x.y, x.i).rows.map((z) => ({ t: z.name + (z.grade ? ' · ' + z.grade : ''), s: z.avg == null ? '성적 없음' : sub.map((b, j) => b[0] + ' ' + z.sc[j]).join(' · '), b: z.avg == null ? '' : '평균 ' + z.avg, bBg: this.optClr('파랑')[0], bInk: this.optClr('파랑')[1], dot: z.avg == null ? this.optBy('기본').dot : this.optClr('파랑')[1] })) }; }
   // 보조창 '사용 교재' = 라이브러리 교재 중 '사용 학교'에 이 학교가 든 것(유형 상관없이 — 교과서 · 부교재 · 연계 교재, 사용 중) — 처음 보기 = 카드(교재 표지), 목록으로도 봄. 수정은 라이브러리 교재에서(대표 261211)
   libSchNames(v) { const L = this.libSchL(); return (Array.isArray(v) ? v : String(v || '').split(/\s*,\s*/)).filter(Boolean).map((i) => (L.find((s) => s.id === i) || { name: i }).name).join(', '); }   /* 학교 열쇠 → 이름(보조창 표시용) */
   slTbEm(r) { const pk = this.rowKey(r), L = this.libTextbooks(r.name, this.calLx('lib'), r.id), nm = (x) => x.name, C0 = (x) => this.subC()[x.subject] || this.optClr('기본');
