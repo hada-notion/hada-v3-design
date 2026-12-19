@@ -111,7 +111,6 @@
         if (o && o.pg === true && at) {
           try { var R = typeof C.rows === 'function' ? C.rows() : (typeof C.stuData === 'function' ? C.stuData() : []), i = 'row' in o ? o.row : C.state.row, key = R && R[i] && C.rowKey ? C.rowKey(R[i]) : ''; if (key) { window.top.location.hash = at + '/' + enc(key); return; } } catch (e) { /* 못 찾으면 그대로 */ }
         }
-        if (qv('open') && o && o.aside === false) { try { window.parent.postMessage({ hadaAsClose: 1 }, '*'); } catch (e) { /* 부모 없음 */ } }   /* 끼운 원본 보조창의 ✕ = 부모 보조창 닫기(공통 캘린더 블록 누름, 대표 261217) */
         var rv = set0(o, cb); if (qv('open') && PC && o && o.lx) { try { window.parent.postMessage({ hadaLx: o.lx }, '*'); } catch (e) { /* 부모 없음 */ } }   /* 개별 페이지 정보 탭(끼운 같은 메뉴): 고친 값을 부모 화면에도(대표 261218) */
         if (qv('open') && PC) setTimeout(function () { try { var R = C.rows(), r = R && C.state.row != null ? R[C.state.row] : null, k = qv('open'); if (C.state.aside !== false && (!r || String(C.rowKey(r)) !== String(k)) && typeof openRow === 'function') openRow(k); } catch (e) { /* 다음 그리기에 */ } }, 0);   /* 정보 탭 = 늘 그 줄(값을 바꿔 줄이 다른 보기 탭으로 가도 따라감) */
         return rv;
