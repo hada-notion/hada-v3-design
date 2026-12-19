@@ -62,9 +62,6 @@
     const f2 = (n) => (+n < 10 ? '0' : '') + (+n), day = d.getFullYear() + '.' + f2(d.getMonth() + 1) + '.' + f2(d.getDate());   /* 절대 날짜만 — 오늘 · 내일 · 어제 안 씀(대표 261214) · 꼴 하나 YYYY.MM.DD(요일) HH:mm 24시(대표 261217) */
     return day + '(' + W + ')' + (m[4] ? ' ' + m[4].replace(/^(\d):/, '0$1:') : ''); }
   /* 피드 꼴(기록 피드 · 댓글 · 채팅 스레드 — 시간순으로 흐르는 보기만): 절대 날짜 뒤 괄호로 상대 — '12/16(수) 14:05 (방금)' · '12/15(화) (어제)'. 방금 = 같은 날 · 시각이 1분 안(now = 밀리초, 안 주면 지금). 상대가 없으면 절대 그대로 */
-  propDateFeed(v, now) { const s = this.propDateShow(v); if (!s) return null; const m = /^\s*(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?\s*$/.exec(String(v)), n = new Date(now == null ? Date.now() : now), d0 = new Date(+m[1], +m[2] - 1, +m[3]), n0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()), dd = Math.round((d0 - n0) / 864e5);
-    let rel = ''; if (dd === 0) { rel = m[4] != null && Math.abs(n - new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5])) < 60000 ? '방금' : '오늘'; } else if (dd === -1) rel = '어제'; else if (dd === 1) rel = '내일';
-    return rel ? s + ' (' + rel + ')' : s; }
   /* 학교 꼬리표 = 학교급 한 글자(초 · 중 · 고) */
   propSchoolLv(n) { const t = String(n || ''); return /초등학교$|초$/.test(t) ? '초' : /중학교$|중$/.test(t) ? '중' : /고등학교$|고$/.test(t) ? '고' : ''; }
   propLink(k, v, r, short) { const t = String(v == null ? '' : v).trim(); if (!t) return null;
@@ -130,13 +127,11 @@
   /* 가림: 가운데 네 자리를 별로 — 010-****-0000 */
   propPhMask(v) { const d = this.propPhDigits(v); if (d.length < 10) return this.propPhShow(d); const e = d.slice(-4), m = d.slice(3, d.length - 4).replace(/./g, '*'); return d.slice(0, 3) + '-' + m + '-' + e; }
   /* 끝 네 자리로 찾기 — 필터 '포함'이 숫자만 · 하이픈 있는 글 둘 다 맞게 */
-  propPhHit(v, q) { const t = String(q == null ? '' : q).trim(); if (!t) return true; const d = this.propPhDigits(v), qd = t.replace(/\D/g, ''); return !!d && (qd ? d.indexOf(qd) >= 0 : false) || this.propPhShow(v).indexOf(t) >= 0; }
   /* 전화 칸 마크업 조각(tools/parts/tpl/phone-cell.html) 값 — c = 칸 · v = 저장 값 · o = { can: 권한 있는 사람인가(가림 풀기), seen: 눌러 보는 중, phone: 폰인가, hover } */
   propPhVals(c, v, o) { o = o || {}; const d = this.propPhDigits(v), masked = !!(c && c.mask) && !(o.can && o.seen);
     return { on: !!d, t: d ? (masked ? this.propPhMask(d) : this.propPhShow(d)) : '', warn: !this.propPhOk(d) /* 상태-경고 자리 */, warnT: '확인 필요', masked, canSee: masked && !!o.can, seeT: '보기',
       tel: o.phone && d ? 'tel:' + d : '', telOn: !!d && !masked, smsOn: !!d && !masked, telT: '전화', smsT: '문자', sms: { confirm: true, to: d } }; }
   /* 좁은 화면 숨김 순위 4 */
-  propPhRank() { return 4; }
   // ── ○새 종류: 사진 · 파일 (기획 1-14, 한 모듈 · 이름표 둘) — 저장 자리(서버)는 서버 문서 그대로. 값 = 사진은 그림 주소 글(없으면 비어) · 파일은 { n 이름, s 바이트 } 목록 또는 이름 글(쉼표 · 줄 나눔) ──
   /* 파일 값 → [{ n, ext, s }] */
   propFiles(v) { if (v == null || v === '') return []; const L = Array.isArray(v) ? v : (typeof v === 'string' ? v.split(/[,\n]/) : [v]);
@@ -164,12 +159,8 @@
   /* 정렬 · 필터: 있음 먼저 · 있음 / 없음 */
   propFileHas(c, v) { return this.propOf(c) === '사진' ? !!String(v == null ? '' : v).trim() : this.propFiles(v).length > 0; }
   propFileCmp(c, a, b) { const x = this.propFileHas(c, a), y = this.propFileHas(c, b); return x === y ? 0 : x ? -1 : 1; }
-  propFileOps() { return ['있음', '없음']; }
-  propFileHit(c, op, v) { const h = this.propFileHas(c, v); return op === '없음' ? !h : op === '있음' ? h : true; }
   /* 켜는 보기: 사진 칸이 하나 이상 = 갤러리(세로 · 가로) · 카드 표지 */
-  propPhotoView(cols) { return (cols || []).some((c) => c && this.propOf(c) === '사진'); }
   /* 좁은 화면: 사진은 이름 칸 앞으로 합침 · 파일은 숨김 순위 5 · 폰 카드는 사진 = 왼쪽 그림, 파일 = 숨김 */
-  propFileNarrow(c) { return this.propOf(c) === '사진' ? { merge: 'name', rank: 0, card: 'left' } : { merge: '', rank: 5, card: 'hide' }; }
   // ── ○새 종류: 긴 글 (기획 1-01 글의 옵션 long을 공용 종류로 — 메모 · 비고 · 특이사항 · 보류 사유). 선언 `prop: '긴 글'` ──
   //   보기: 줄바꿈 그대로, 3줄까지만 보이고 넘으면 '더 보기'(누르면 펼침 · '접기'). 편집: 누르면 여러 줄 입력칸 — 자동 높이 · Shift+Enter 줄바꿈 · 바깥 누름 또는 Ctrl+Enter 저장 · Esc 취소 · 오른쪽 아래 크기 손잡이(세로만, 최소 3줄) · 늘린 높이는 그 칸에 기억(보는 사람별 편의값 localStorage, 열쇠 = 메뉴 + 칸 이름).
   /* 보기 값: { empty, t(보일 글), clip(잘렸나), moreOn, moreT } — N줄 넘는 글만 잘림. 줄 수 · 빈 줄은 글 그대로 셈 */

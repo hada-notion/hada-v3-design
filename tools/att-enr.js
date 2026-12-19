@@ -1,9 +1,8 @@
   // ── 출결 화면에 덧붙임(tools/build-app.cjs가 Attendance의 frameInit 앞에 넣음, 261208 예시 맞춤) ──
   // 수업 목록 = 공용 시간표 저장(hada-v3-tt, tools/tt-store.js) 중 그 날 요일·적용 기간에 걸린 줄
   // 명단 = 학생 표 예시 등록(Screens stuData0의 enr — 빌드 때 옮겨 옴) + 클래스 > 수강학생 화면 저장(hada-v3-enr)
-  // 클래스 담당 강사·색 = 비어 있음(옛 등록 화면 표는 261212 은퇴) · 학년 색 = 학생 표 gradeC)
+  // 클래스 담당 강사·색 = 비어 있음(옛 등록 화면 표는 261212 은퇴)
   attStu() { return __STU__; }
-  attGRC() { return __GRC__; }
   attClsC(k0) { const P = {};
     return P[k0] || ['#EFEEEB', '⟦값:회색-7|글자⟧', '#F7F6F3']; }
   // 등록 줄 = 공용 조립 enrAll(card-lib, 학생 표 예시 포함) + 클래스 칸만 클래스 열쇠로(출결 시간표 줄이 열쇠로 비교)
@@ -18,5 +17,3 @@
       E.forEach((r) => { if (r.f['클래스'] !== x.cls || (r.f['퇴원일'] && r.f['퇴원일'] < T0) || this.enrState(r.f['수강 시작일'] || '', r.f['퇴원일'] || '', r.pz || [], T0) === this.ENR().pause) return; if (who.some((w) => w[0] === r.f['학생'])) return; who.push([r.f['학생'], this.attGrade(r.f['학생'])]); });
       return { s: hn(x.s), e: hn(x.e), t: x.s + '–' + x.e, name: this.clsNm(x.cls), cls: x.cls, day: x.day, from: x.from || '', to: x.to || '', room: x.room || '', teacher: this.clsTch(x.cls), n: who.length, bg: cc[0], ink: cc[1], band: cc[2], who }; });
   }
-  // 그 날 이 클래스에 수강 중인 학생 { 이름: true/false } — 등록이 있는 학생만 값이 있음
-  enrRoster(cls, d) { const R = {}; this.attEnr().forEach((r) => { if (r.f['클래스'] !== cls) return; const nm = r.f['학생']; R[nm] = R[nm] || this.attOnDay(r.f, d, r.pz); }); return R; }

@@ -125,9 +125,7 @@
   DAYS() { return ['월', '화', '수', '목', '금', '토', '일']; }
   ttSort(L) { const D = this.DAYS(); return (L || []).slice().sort((a, b) => D.indexOf(a[0]) - D.indexOf(b[0]) || String(a[1]).localeCompare(String(b[1]))); }
   ttDays(L) { const O = '월화수목금토일', ix = [...new Set((L || []).map((t) => O.indexOf(t[0])).filter((i) => i >= 0))].sort((a, b) => a - b); if (!ix.length) return '+ 시간표 입력'; const runs = []; ix.forEach((i) => { const t = runs[runs.length - 1]; if (t && t[1] === i - 1) t[1] = i; else runs.push([i, i]); }); return runs.map(([a, b]) => (b - a >= 2 ? O[a] + '~' + O[b] : O.slice(a, b + 1).split('').join('·'))).join('·'); }   /* 표 '시간표' 칸 = 요일만(직원 '근무 시간' 칸과 같은 나열 · 구분 점 · 3일 이상 이어지면 월~수, 대표 261213) — 시각 · 강의실은 보조창 시간표 탭 */
-  ttText(L) { const G = []; this.ttSort(L).filter((t) => t[0]).forEach((t) => { const k = t[1] + '–' + t[2], g = G.find((x) => x.k === k); if (g) g.d.push(t[0]); else G.push({ k, d: [t[0]] }); }); return G.map((g) => g.d.join('·') + ' ' + g.k).join(', '); }
   // 이 클래스의 시간표 줄(공용 저장) — 끝난 줄은 빼되, 종강한 클래스는 마지막 시간표. 줄 = [요일, 시작, 끝, 강의실, 줄 열쇠]
-  clSea(k0, L) { let S = []; try { S = JSON.parse(localStorage.getItem('hada-v3-season') || '[]') || []; } catch (e) { S = []; } const out = []; (L || []).filter((x) => x.cls === k0 && x.season).forEach((x) => { const m = S.find((y) => y.id === x.season), n = m ? m.name : x.season; if (!out.includes(n)) out.push(n); }); return out.join(' · '); }
   ttOf(k0, edd, L) { const T = this.today(), thr = edd && edd < T ? edd : T;
     return this.ttSort((L || this.ttL()).filter((x) => x.cls === k0 && (!x.to || x.to >= thr)).map((x) => [x.day, x.s, x.e, x.room, x.k])); }
   // ── 등록(공용 등록 저장 hada-v3-enr) — 클래스별 수강 중 수 · 명단 ──
@@ -236,7 +234,6 @@
     this.setState({ enrRev: (this.state.enrRev || 0) + 1 }); this.flash(stu + ' · ' + (day ? '수강등록했습니다' : '예정으로 저장했습니다')); return { ok: 1, fail: [] }; }
   // 보조창 '수강학생' = 이 클래스를 지금 다니는 학생(수강 중) — 공용 학생 목록 부품(stuListEm)에 이름만 넘김. 등록 줄 자체는 클래스 › 수강학생
   // 보조창 '시간표' 탭 = 이 클래스의 시간표 줄(요일 · 시작 · 끝 · 강의실)을 바로 더하고 지우고 고침(공용 반복 행 편집 em.edit) — 저장은 공용 시간표 hada-v3-tt(수업 > 시간표와 같은 줄). 끝난 줄은 그대로 둠
-  clRooms() { try { const L = JSON.parse(localStorage.getItem('hada-v3-room') || '[]'); return (Array.isArray(L) ? L : []).filter((x) => x.on !== false).map((x) => x.name); } catch (e) { return []; } }
   clTtLines(k0) { const T = this.today(); return this.ttL().filter((x) => x.cls === k0 && (!x.to || String(x.to).replace(/\./g, '-') >= T)); }
   clTtEm(r) {   /* 보조창 '시간표' 탭 = 직원 근무 탭과 같은 요일 × 시간 격자(공용 wkVals): 끌어 추가 · 옮기기 · 늘이기 · 눌러 고르면 × 로 지움 · 강의실은 구간을 눌러 고름(대표 261212). 구간 색 = 이 클래스의 색 */
     const k0 = this.rowKey(r), T = this.today(), tn = (t) => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); return m ? +m[1] + (+m[2]) / 60 : null; };
@@ -291,7 +288,6 @@
   clAsEm(r, c, tab) { return tab === '교재' ? this.clBookEm(r) : tab === '수강학생' ? this.clStuEm(r) : tab === '시간표' ? this.clTtEm(r) : tab === '수업' ? this.clLessonEm(r) : null; }
   clRecEm(r) { return { t: '기록', id: 'cl-rec', kinds: ['list'], kind: 'list', rows: () => [], key: (x) => x.k, line: (x) => ({ t: x.t }), perm: { add: false, edit: false },
     rec: { rows: () => [], opt: { t: '기록', none: '이 클래스에 남긴 기록이 없습니다', addT: '기록 남기기', add: () => this.recFlash('클래스 기록 저장은 아직 서버 항목이 없어 열리지 않았습니다') } } }; }   /* 기록 탭 = 공용 기록 부품(rec-list, 대표 261213). 클래스에는 아직 기록 원천이 없어 줄은 비어 있음 — 원천(서버 항목)이 생기면 rows에 연결 */
-  clOvEm(r) { return { t: '개요', id: 'cl-ov', kinds: ['list'], kind: 'list', rows: () => [{ k: 's', t: '상태', s: r.status || '' }, { k: 'n', t: '재원 / 정원', s: (Number(r.n) || 0) + ' / ' + (Number(r.cap) || 0) + '명' }, { k: 'tch', t: '담당 강사', s: r.tch || '없음' }], key: (x) => x.k, line: (x) => ({ t: x.t, s: x.s }), none: '', perm: { add: false, edit: false }, menu: { at: '#/클래스/클래스', f: [['클래스', '이다', r.name || '']], tab: '현황', pd: '개요' } }; }
   clLessonEm(r) { const nm = r.name || '', SC = (s) => ((this.optClr && this.optClr({ '예정': '파랑', '진행 중': '노랑', '채점 중': '주황', '완료': '초록' }[s] || '기본')) || this.OPTPAL0()[0].slice(2, 4));
     const B = (s) => { const q = SC(s); return { b: s || '', bBg: q[0], bInk: q[1], dot: q[1] }; };
     return this.zoneEm(r, 'emClL', [

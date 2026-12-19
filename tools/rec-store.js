@@ -177,26 +177,4 @@
   }
   // ── 일정(옛 Sched는 261212 은퇴 — 홈 전체 캘린더가 이어받을 때 쓸 상담 블록 표시) ──
   // 시간 칸에 상담 표시: TIMED['월-일'] = [[시작 시, 끝 시, 글, 색, 기록 id]…] — 2026년 · 취소 아님 · 한 시간
-  recAddTimed(T) {
-    this.recL().forEach((x) => { const m = /^2026-(\d+)-(\d+)T(\d+):(\d+)$/.exec(x.at || ''); if (!this.recIsC(x) || x.st === '취소' || !m) return;
-      const s = +m[3] + (+m[4] >= 30 ? 0.5 : 0); if (s < 9 || s >= 21) return; const k = +m[1] + '-' + +m[2]; (T[k] = T[k] || []).push([s, Math.min(21, s + 1), x.sub + ' · ' + x.stu.join('·'), 'c', x.id]); });
-  }
   // 보조창: 눌러 본 상담 · 새 상담 잡기
-  recViews() {
-    const x = this.recL().find((y) => y.id === this.state.recId), st = x ? this.recSt(x) : '';
-    return {
-      rec: x ? { type: '상담', bg: '⟦값:청록-2|글자⟧', ink: '⟦값:청록-7|글자⟧', title: x.sub + ' · ' + x.stu.join(', '), sub: this.recFmt(x.at) + ' · ' + st,
-        f: [['kind', '종류', x.kind + ' · ' + x.sub], ['stu', '학생', x.stu.join(', ')], ['at', '일시', x.at.replace('T', ' ')], ['who', '상대', x.who || '-'], ['how', '방식', x.how || '-'], ['st', '상태', st], ['by', '작성자', x.by || '-'], ['md', '본문', this.recPlain(x.md) || '(아직 없음 — 학생 기록에서 남깁니다)']], l: [] } : { type: '상담', bg: '⟦값:청록-2|글자⟧', ink: '⟦값:청록-7|글자⟧', title: '상담', sub: '기록이 없습니다', f: [], l: [] },
-      recNew: { type: '새 일정', bg: '⟦값:청록-2|글자⟧', ink: '⟦값:청록-7|글자⟧', title: '상담 잡기', sub: '저장하면 기록에 예정으로 남습니다',
-        f: [['kind', '종류', '상담'], ['sub', '구분', '학부모 상담'], ['stu', '학생', '김서연'], ['at', '일시', '2026-12-11 16:00'], ['who', '상대(학부모 상담)', '어머니'], ['how', '방식', '전화']], l: [] }
-    };
-  }
-  recSchedNew() {
-    const S = this.state, g = (k, d) => { const v = S.vals && S.vals['recNew' + k]; return v === undefined ? d : String(v).trim(); };
-    const sub = g('sub', '학부모 상담'); if (g('kind', '상담') !== '상담' || !this.recSubs()['상담'].includes(sub)) { this.recFlash('종류는 상담, 구분은 학생 상담 · 학부모 상담 중에서 적어 주세요'); return; }
-    const stu = g('stu', '김서연').split(/[,·]\s*/).map((t) => t.trim()).filter(Boolean), at = g('at', '2026-12-11 16:00').replace(' ', 'T');
-    if (!stu.length) { this.recFlash('학생 이름을 적어 주세요'); return; }
-    if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(at)) { this.recFlash('일시를 2026-12-11 16:00 처럼 적어 주세요'); return; }
-    const L = this.recL(), id = this.recNewId(); L.push({ id, kind: '상담', sub, at, st: '예정', stu, who: sub === '학부모 상담' ? g('who', '어머니') : '', how: g('how', '전화'), by: '강하다', md: '' });
-    this.recSave(L); this.reset({ stack: ['rec'], recId: id, mode: 'saved' }); this.recFlash('상담을 잡았습니다');
-  }
