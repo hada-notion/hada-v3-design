@@ -604,7 +604,6 @@
       busy: (day, w) => this.recL().filter((x) => this.recIsC(x) && x.st === '예정' && x.by === w && String(x.at || '').slice(0, 10) === day).map((x) => { const s = String(x.at).slice(11, 16), m = +s.slice(0, 2) * 60 + +s.slice(3, 5) + 40, f2 = (n) => String(n).padStart(2, '0'); return { s, e: f2(Math.floor(m / 60)) + ':' + f2(m % 60), t: '상담 · ' + (x.stu && x.stu[0] || ''), kind: 'consult' }; }),
       work: (w, day) => { const r = by[w]; if (!r || !r.c5 || !r.c6) return null; const d = new Date(day + 'T00:00:00'); return String(r.c4 || '').indexOf('일월화수목금토'.charAt(d.getDay())) >= 0 ? [{ s: r.c5, e: r.c6 }] : []; } };
   }
-  // 상담 신청서 웹 폼(대표 261212, 시안 · 시험 모드): 설정 hada-v3-apply = { v:1, on:[칸 id], req:[필수 id], intro, done }. 외부 화면 docs/apply/ 가 같은 저장을 읽고, 제출하면 hada-v3-screen-stu 의 새 줄(상태 신규문의 · 문의 경로 '웹 신청서')로 들어감. 문자 · 알림톡 자동 발송 없음(접수 안내는 제출 뒤 화면 글만)
   stuNextStepKd(r) { const L = this.stuStepNames(), k = L.indexOf(this.stuStep(r)); return k >= 0 && k < L.length - 1 ? L[k + 1] : L[0]; }   /* 다음 상담 단계(보조창 ⋯ · 줄 ⋯ '상담 잡기'가 미리 채움) — 옵션 › 상담 단계 순서(2-4 opt-inq-steps 자리) */
   stuCnOpen(nm, kd, after) { if (typeof this.openConfirm === 'function') { const c = this.stuCnCtx(nm, kd), ok = c.ok; if (after) c.ok = (at, z) => { const r = ok(at, z); if (r && r.ok) after(); return r; }; this.winOpen('consult', c); } else this.stuCnNew(nm, kd); }
   stuEnrOpen(nm, after) { if (typeof this.openConfirm === 'function') this.winOpen('enroll', this.stuEnrCtxIeum(nm, after)); else this.enrGo({ nw: nm }); }
