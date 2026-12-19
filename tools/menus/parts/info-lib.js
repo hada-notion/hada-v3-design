@@ -30,19 +30,20 @@
     const ids = [].concat(...secs.map((s) => s.rows.map((r) => r.id || r.label))), sel = st.infSel, ed = st.infEd, op = st.infOpen;
     const focus = (q) => { if (typeof requestAnimationFrame === 'undefined' || typeof document === 'undefined') return; requestAnimationFrame(() => { const el = document.querySelector(q); if (el && el.focus) { el.focus({ preventScroll: true }); if (el.setSelectionRange && el.value != null) { const n = el.value.length; el.setSelectionRange(n, n); } } }); };
     const rowOf = (id) => { for (const s of secs) for (const r of s.rows) if ((r.id || r.label) === id) return r; return null; };
-    const isTxt = (r) => !!(r && r.edit && r.edit.type === 'text');
+    const isTxt = (r) => !!(r && r.edit && (r.edit.type === 'text' || r.edit.type === 'date'));   /* 날짜 줄도 고른 순간 줄 안 입력칸이 있음 — 숫자를 바로 치면 글로, Enter · 한 번 더 누름이면 날짜 판(P46) */
     const pickRow = (id) => { const r = rowOf(id); me.setState({ infSel: id, infEd: null, infV: null, infOpen: null, infHi: 0 }); focus(isTxt(r) ? '[data-infin="' + id + '"]' : '[data-inf="' + id + '"]'); };
     const move = (id, d) => { const i = ids.indexOf(id), j = i + d; if (j >= 0 && j < ids.length) pickRow(ids[j]); };
-    const commit = (r, id, v) => { const cur = String(r.edit.value == null ? '' : r.edit.value).trim(), nv = String(v == null ? '' : v).trim(); me.setState({ infEd: null, infV: null, infOpen: null });
+    const commit = (r, id, v) => { const cur = String(r.edit.value == null ? '' : r.edit.value).trim(), nv = String(v == null ? '' : v).trim(); me.setState({ infEd: null, infV: null, infOpen: null, infDt: false });
       if (nv !== cur) { const m = r.edit.save ? r.edit.save(nv) : ''; if (m && me.flash) me.flash(m); } };
     const leaveOut = () => setTimeout(() => { if (typeof document === 'undefined') return; const a = document.activeElement; if (!(a && a.closest && a.closest('[data-info]')) && me.state.infSel && !me.state.infEd) me.setState({ infSel: null, infOpen: null }); }, 0);
     const startEd = (r, id, v) => { if (r.edit.type === 'sel') { me.setState({ infOpen: id, infHi: Math.max(0, (r.edit.options || []).indexOf(r.edit.value)) }); return; }
-      me._infEsc = 0; me.setState({ infSel: id, infEd: id, infV: v }); focus(r.edit.type === 'long' ? '[data-infta="' + id + '"]' : '[data-infin="' + id + '"]'); };
+      if (r.edit.type === 'date') { me._infEsc = 0; me.setState({ infSel: id, infEd: id, infV: null, infDt: true }); return; }   /* 날짜 판 = 공용 날짜 부품 hada-range(autofocus → 달력이 줄 아래로 열림) */
+      me._infEsc = 0; me.setState({ infSel: id, infEd: id, infV: v, infDt: false }); focus(r.edit.type === 'long' ? '[data-infta="' + id + '"]' : '[data-infin="' + id + '"]'); };
     return { infOn: !!secs.length, infTitle: S.title || '정보', infSecs: secs.map((s, i) => ({ t: s.t || '', bt: i ? '1px solid ⟦값:회색-2⟧' : '0', pt: i ? '⟦값:간격-묶음⟧px' : '0', mt: i ? '⟦값:간격-묶음⟧px' : '0',
       rows: s.rows.map((r) => { const id = r.id || r.label, E = r.edit, on = sel === id, editing = on && ed === id, open = on && op === id, kind = r.kind || (E ? '입력' : '고정'), cur = E ? String(E.value == null ? '' : E.value) : '';
         const ring = editing || open ? '⟦값:강조⟧' : on ? (me.INFRING()[kind] || '⟦값:회색-6⟧') : '';
         const opts = E && E.type === 'sel' ? (E.options || []) : [], hi = st.infHi || 0;
-        const rowKey = (e) => { if (!e || e.isComposing) return; const k = e.key;
+        const rowKey = (e) => { if (!e || e.isComposing) return; if (me.state.infEd === id && me.state.infDt) return; const k = e.key;   /* 날짜 판이 열려 있으면 키는 날짜 부품 몫 */
           if (open) { if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); me.setState({ infHi: Math.max(0, Math.min(opts.length - 1, hi + (k === 'ArrowDown' ? 1 : -1))) }); return; }
             if (k === 'Enter') { e.preventDefault(); const o = opts[hi]; me.setState({ infOpen: null }); if (o != null && o !== E.value && E.save) { const m = E.save(o); if (m && me.flash) me.flash(m); } focus('[data-inf="' + id + '"]'); return; }
             if (k === 'Escape') { e.preventDefault(); me.setState({ infOpen: null }); return; } return; }
@@ -52,9 +53,12 @@
         return { id, label: r.label || '', hintOn: !!r.hint && !editing, hint: r.hint || '', act: on ? '1' : '0', ring: ring ? 'inset 0 0 0 2px ' + ring : 'none', kind,
           pick: (e) => { if (editing) return; if (!on) { pickRow(id); return; } if (E) startEd(r, id, cur); },
           key: rowKey, blur: () => leaveOut(),
-          viewOn: !editing, inOn: on && isTxt(r), inCss: editing ? 'display:block;position:static;width:100%;opacity:1;pointer-events:auto' : 'position:absolute;left:0;top:0;width:1px;opacity:0;pointer-events:none',
+          viewOn: !editing, inOn: on && isTxt(r) && !(editing && st.infDt), dtOn: editing && !!st.infDt,
+          dtV: JSON.stringify({ s: (cur.match(/^(\d{4})[.\-\/](\d{2})[.\-\/](\d{2})/) || []).slice(1).join('-'), ts: '', e: '', te: '' }),
+          dtDone: (ev) => { const d = ev && ev.detail; if (!d || me.state.infEd !== id) return; if (d.kind === 'cancel') { me.setState({ infEd: null, infDt: false }); focus('[data-infin="' + id + '"]'); return; }
+            const x = d.value || {}, v = x.s ? String(x.s).replace(/-/g, '.') : ''; commit(r, id, v); if (d.kind === 'enter') focus('[data-infin="' + id + '"]'); else leaveOut(); }, inCss: editing ? 'display:block;position:static;width:100%;opacity:1;pointer-events:auto' : 'position:absolute;left:0;top:0;width:1px;opacity:0;pointer-events:none',
           val: editing ? (st.infV == null ? cur : st.infV) : '', ph: (E && E.ph) || '', max: (E && E.max) || 524288,
-          inInput: (e) => { const v = (e && e.target && e.target.value) || ''; if (me.state.infEd !== id) { me._infEsc = 0; me.setState({ infEd: id, infV: v }); } else me.setState({ infV: v }); },
+          inInput: (e) => { const v = (e && e.target && e.target.value) || ''; if (me.state.infEd !== id) { me._infEsc = 0; me.setState({ infEd: id, infV: v, infDt: false }); } else me.setState({ infV: v }); },
           inKey: (e) => { if (!e) return; if (e.stopPropagation) e.stopPropagation(); if (e.isComposing) return; const k = e.key;
             if (me.state.infEd !== id) { if (k === 'Backspace' || k === 'Delete') { e.preventDefault(); startEd(r, id, ''); return; } rowKey(e); return; }
             if (k === 'Enter') { e.preventDefault(); me._infEsc = 1; commit(r, id, e.target.value); e.target.value = ''; focus('[data-infin="' + id + '"]'); }
