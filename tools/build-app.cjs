@@ -284,6 +284,9 @@ window.addEventListener('message',e=>{ const d=e.data; if(!d||!d.hada||d.from) r
     if(d.sync&&d.sync.cnNew&&comp.cnNewFor) setTimeout(()=>comp.cnNewFor(d.sync.cnNew),60); } });  /* 학생 기록 탭 '상담에서 보기' → 상담 화면 그 줄 보조창 · 기록 탭(261210 대표) */
 /* 줄 ⋯ 메뉴 '주소 복사'는 엔진 메뉴 부품(core/06 menuItems)에 있음 — 앱은 훅만 줌: 그 줄을 보조창으로 연 뒤 그 주소를 복사(대표 261213 직접그린) */
 comp.urlCopyHook=()=>setTimeout(()=>{ mark(); sendAt(); send({copy:1}); },0);
+/* 떠나기 전 묻기(대표 261219): 개별 페이지 · 보조창에서 고친 칸이 남은 채 메뉴 · 줄 · 페이지를 떠나는 상태 바꿈은 껍데기 확인 창을 먼저 거침(껍데기 hadaLeave). 끼운 화면(emb)은 자기 줄을 떠나지 않으므로 걸지 않음 */
+if(!(window.hadaPage&&window.hadaPage.emb)){ const set0=comp.setState.bind(comp), LV=()=>{ try{ return window.top!==window&&window.top.hadaLeave||null; }catch(e){ return null; } }, KS=['rs','ss','pg','row','aside'];
+  comp.setState=function(o,cb){ const S0=comp.state||{}; if(o&&typeof o==='object'&&(S0.pg||S0.aside)&&KS.some(k=>k in o&&o[k]!==S0[k])){ const L=LV(); if(L&&L.dirty()){ L.run(()=>set0(o,cb)); return; } } return set0(o,cb); }; }
 draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
 })();
 </script>`;
@@ -384,6 +387,14 @@ html,body{height:100%;margin:0;overflow:hidden}
 .g-hero.g-photo .g-logo svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,0.35)) /*직접 그림(대표 허락)*/}
 ${TOAST_CSS}
 .g-shade{position:absolute;inset:0;background:⟦값:그늘-사진⟧}
+/* 떠나기 전 묻기 확인 창(대표 261219 시안 ⑨) — 창 모양은 화면 확인 창(confirm-box)과 같은 값 이름 */
+.g-lv{position:fixed;inset:0;z-index:⟦값:층-알림⟧;background:⟦값:그림자-회색9-32⟧;display:flex;align-items:center;justify-content:center;font-family:⟦값:글꼴-기본⟧}
+.g-lvbox{width:min(400px,calc(100vw - 32px));background:${HV("회색-1")};color:${HV("회색-9")};border-radius:⟦값:모서리-큰⟧px;box-shadow:⟦값:그림자-창⟧;overflow:hidden}
+.g-lvt{padding:⟦값:간격-20⟧px ⟦값:간격-틀⟧px ⟦값:간격-기본⟧px;⟦값:글자꼴-소제목⟧}
+.g-lvm{padding:0 ⟦값:간격-틀⟧px ⟦값:간격-묶음⟧px;⟦값:글자꼴-본문⟧;color:${HV("회색-7")}}
+.g-lvf{display:flex;align-items:center;gap:⟦값:간격-기본⟧px;padding:⟦값:간격-칸여백⟧px ⟦값:간격-틀⟧px;border-top:⟦값:선-구분⟧}.g-lvf>span{flex:1}
+.g-lvb{height:36px;padding:0 ⟦값:간격-묶음⟧px;border:⟦값:선-테두리⟧;border-radius:⟦값:모서리-기본⟧px;background:${HV("회색-1")};color:${HV("회색-9")};font-family:inherit;⟦값:글자꼴-본문⟧;cursor:pointer}
+.g-lvb0{border-color:transparent;background:transparent;color:${HV("회색-7")};padding:0 ⟦값:간격-기본⟧px}.g-lvb1{border-color:transparent;background:${HV("강조")};color:${HV("회색-1")};⟦값:글자꼴-본문-강조⟧}
 .g-hero.g-photo::after{display:none}
 .g-hero.g-photo>*:not(.g-ph):not(.g-shade):not(.g-phbtn){position:relative}
 .g-bot{display:flex;align-items:center;justify-content:space-between;gap:⟦값:간격-묶음⟧px}
@@ -602,7 +613,25 @@ const routeOf=(hash)=>{ const s=String(hash||'').split('#').join(''), qi=s.index
   if(loc.split('&').filter(Boolean).some(x=>LOC.indexOf(x.split('=')[0])<0&&['id','lk','sk','ck','sc','dt'].indexOf(x.split('=')[0])<0)) return null;
   const loc2=pgq?(loc?pgq+'&'+loc:pgq):(ch&&!/(^|&)stab=/.test(loc)?(loc?loc+'&':'')+'stab=5':loc);
   const AI=altIn(rs+','+ss,id,loc2); return {id:AI.id, rs, ss, k:rs+','+ss, loc:AI.loc}; };
-window.hadaRouteOf=routeOf;   /* 개별 페이지 탭 끼움(hadaPage.embSrc, 규칙 3-2): 메뉴 주소 → 그 메뉴의 앱 · 자리 */
+window.hadaRouteOf=routeOf;
+/* 떠나기 전 묻기(대표 261219 '모든 길에 걸기'): 편집 모드에서 고친 칸이 남은 채 다른 곳으로 가려 하면 확인 창 하나 — 저장 · 저장 안 함 · 계속 편집.
+   화면(정보 부품 등)은 hadaLeave.add({ dirty, count, label, save, drop })로 '고친 것이 있는지'만 알리고, 가는 쪽(메뉴 · 뒤로 · 주소 · 로그아웃)은 hadaLeave.run(가는 일)로 감싼다. 창 닫기 · 새로 고침은 브라우저 기본 물음(beforeunload). */
+window.hadaLeave={ L:[], q:null,
+  add(g){ if(this.L.indexOf(g)<0) this.L.push(g); },
+  cur(){ for(let i=this.L.length-1;i>=0;i--){ let d=false; try{ d=!!this.L[i].dirty(); }catch(e){ this.L.splice(i,1); continue; } if(d) return this.L[i]; } return null; },
+  dirty(){ return !!this.cur(); },
+  run(go){ const g=this.cur(); if(!g){ go(); return; } if(this.q){ this.q.push(go); return; } const q=this.q=[go], me=this; let n=0, who=''; try{ n=g.count(); who=g.label(); }catch(e){}
+    const el=document.createElement('div'); el.setAttribute('data-leave','1'); el.className='g-lv';
+    el.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="lvT" class="g-lvbox"><div id="lvT" class="g-lvt">고친 내용을 저장할까요?</div><div data-lvmsg="1" class="g-lvm"></div><div class="g-lvf"><button type="button" data-lv="stay" class="g-lvb g-lvb0">계속 편집</button><span></span><button type="button" data-lv="drop" class="g-lvb">저장 안 함</button><button type="button" data-lv="save" class="g-lvb g-lvb1">저장</button></div></div>';
+    el.querySelector('[data-lvmsg]').textContent=(who?who+'에서 ':'')+'고친 칸 '+(n||'')+(n?'개가':'이')+' 아직 저장되지 않았습니다.';
+    const key=e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); end(false); } else if(e.key==='Tab'){ const bs=[].slice.call(el.querySelectorAll('button')), i=bs.indexOf(document.activeElement); e.preventDefault(); bs[(i+(e.shiftKey?bs.length-1:1))%bs.length].focus(); } };
+    const end=(leave)=>{ document.removeEventListener('keydown',key,true); el.remove(); me.q=null; if(leave) setTimeout(()=>q.forEach(f=>{ try{ f(); }catch(e){} }),200); };   /* 화면이 저장 · 되돌림을 자기 저장소와 부모 화면에 넘길 틈을 준 뒤 감 */
+    el.addEventListener('click',e=>{ const b=e.target&&e.target.closest?e.target.closest('[data-lv]'):null, k=b?b.getAttribute('data-lv'):''; if(!k) return;
+      if(k==='stay'){ end(false); return; } if(k==='drop'){ try{ g.drop(); }catch(x){} end(true); return; }
+      let ok=false; try{ ok=g.save()!==false; }catch(x){} end(ok); });   /* 꼴이 틀린 칸이 있으면 저장하지 않고 창만 닫음 — 화면이 그 칸을 보여 줌 */
+    document.addEventListener('keydown',key,true); document.body.appendChild(el); try{ window.focus(); el.querySelector('[data-lv="save"]').focus(); }catch(e){} } };
+window.addEventListener('beforeunload',e=>{ if(window.hadaLeave.dirty()){ e.preventDefault(); e.returnValue=''; } });
+let LASTST=null;   /* 지금 자리의 기록 값 — 뒤로 가기를 묻는 동안 주소를 제자리로 돌려놓는 데 씀 */   /* 개별 페이지 탭 끼움(hadaPage.embSrc, 규칙 3-2): 메뉴 주소 → 그 메뉴의 앱 · 자리 */
 // 잘못된 주소 · 첫 화면 = 홈 › 학원현황(대표 261214)
 const HOME=()=>{ const g=MENU.find(x=>x[0]==='홈')||MENU[0], n=g[1].indexOf('학원현황')>=0?'학원현황':g[1][0]; return routeOf('#/'+encodeURIComponent(g[0])+'/'+encodeURIComponent(n)); };
 /* 숨긴 메뉴 주소 막기(261213 틀 점검): 사이드에서 안 보이는 칸은 주소(첫 주소 · 뒤로 가기 · 주소 직접 수정 · 역할 바꿈)로도 못 엶 — 판정 한 곳.
@@ -635,17 +664,19 @@ window.addEventListener('keydown',e=>{ if(e.key!=='Escape'||e.defaultPrevented||
 window.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.defaultPrevented||!cur) return; const k=e.code==='BracketLeft'?'[':e.code==='BracketRight'?']':''; if(!k) return; e.preventDefault(); post(cur,{key:k}); });   /* Alt+[ · Alt+] = 사이드 메뉴 · 채팅 열고 닫기 — 초점이 껍데기에 있어도 지금 화면으로 넘김 */   /* Esc: 초점이 껍데기(메뉴 · 경로를 누른 뒤)에 있어도 지금 화면의 Esc 겹 순서대로(규칙 5-9, 대표 작업 261213 개별 페이지가 Esc로 안 닫힘) — 껍데기 자기 겹(프로필 메뉴 등)은 preventDefault로 먼저 */   /* Ctrl K: 초점이 껍데기에 있어도 지금 화면의 검색 창(대표 261209 범위 6) */
 function show(id){ cur=id; load(id); touch(id); IDS.forEach(x=>{ fr(x).classList.toggle('on',x===id); post(x,{act:x===id}); }); const f=fr(id); try{ f.focus(); f.contentWindow.focus(); }catch(e){} }
 window.addEventListener('message',e=>{ const m=e.data; if(!m||!m.hada||!m.from) return;
-  if(m.logout){ logout(); return; }
+  if(m.logout){ window.hadaLeave.run(logout); return; }
   if(m.ready){ READY[m.from]=1; if(typeof hookFrame==='function') hookFrame(fr(m.from)); if(G.br!=null) post(m.from,{setCur:G.br}); if(PEND[m.from]){ post(m.from,PEND[m.from]); delete PEND[m.from]; } post(m.from,{act:m.from===cur}); return; }
   // 뒤로가기·앞으로가기(대표 261208 "홈에서 클릭해서 이동했을 때 뒤로가기 하면 다시 홈으로 안 가네"): 메뉴가 바뀔 때마다 브라우저 기록에 한 칸
   if(m.bad && m.from===cur){ const R=HOME(); NAV=true; goRoute(R); return; }   // 주소 값이 화면에 맞지 않음 → 첫 화면(그 칸은 기록을 바꿔 씀)
   if(m.copy && m.from===cur){ copyUrl(); return; }
   if(m.at && m.from===cur && !seeRoute({rs:m.rs, ss:m.ss})){ goRoute(guardRoute({id:m.from, rs:m.rs, ss:m.ss})); return; }   // 화면이 막힌 칸에 섰다고 알리면 기록에 남기지 않고 첫 화면으로(마지막 그물, 261213)
   if(m.at && m.from===cur){ const st={hada:1, id:m.from, k:m.at, loc:altOut(m.at,m.from,m.loc||''), rs:m.rs, ss:m.ss, stab:m.stab}, h=history.state;
-    if(!h||!h.hada||NAV) { history.replaceState(st,'',urlOf(st)); NAV=false; } else if(h.k!==st.k||h.id!==st.id||(h.loc||'')!==st.loc) history.pushState(st,'',urlOf(st)); return; }
+    if(!h||!h.hada||NAV) { history.replaceState(st,'',urlOf(st)); NAV=false; } else if(h.k!==st.k||h.id!==st.id||(h.loc||'')!==st.loc) history.pushState(st,'',urlOf(st)); LASTST=history.state; return; }
   if(m.go && IDS.indexOf(m.go)>=0 && m.from===cur){ const g={goto:1, rs:m.rs, ss:m.ss, sync:m.sync, open:m.open}; if(READY[m.go]) post(m.go,g); else PEND[m.go]=g; show(m.go); }
 });
-window.addEventListener('popstate',e=>{ const h=e.state; if(h&&h.hada&&IDS.indexOf(h.id)>=0){ { const hl=h.loc!=null?h.loc:((h.k==='3,2'&&h.stab!=null)?'stab='+h.stab:''), AI=altIn(h.rs+','+h.ss,h.id,hl); goRoute(guardRoute({id:AI.id, rs:h.rs, ss:h.ss, loc:AI.loc})); } return; } goRoute(guardRoute(routeOf(location.hash))||HOME()); });   // 주소 창을 직접 고쳐도 여기로(잘못되면 첫 화면)
+window.addEventListener('popstate',e=>{ const h=e.state; let R; if(h&&h.hada&&IDS.indexOf(h.id)>=0){ const hl=h.loc!=null?h.loc:((h.k==='3,2'&&h.stab!=null)?'stab='+h.stab:''), AI=altIn(h.rs+','+h.ss,h.id,hl); R=guardRoute({id:AI.id, rs:h.rs, ss:h.ss, loc:AI.loc}); } else R=guardRoute(routeOf(location.hash))||HOME();
+  if(window.hadaLeave.dirty()&&LASTST){ try{ history.pushState(LASTST,'',urlOf(LASTST)); }catch(x){} window.hadaLeave.run(()=>goRoute(R)); return; }   /* 고친 것이 남았으면 주소를 제자리로 돌려놓고 먼저 물음 */
+  goRoute(R); });   // 주소 창을 직접 고쳐도 여기로(잘못되면 첫 화면)
 // 관 선택(C-S02): 로그인 뒤 관이 여러 개일 때만(하나면 paint에서 바로 들어감). 고른 관을 모든 화면 틀의 관 칸(cur)으로 넘김. -1 = 전체 관
 const PH={0:[${JSON.stringify(PHOTOS.uri(PHOTOS.main))}],1:[${JSON.stringify(PHOTOS.uri(PHOTOS.second))}]};   // 관 번호 → 외관 사진 목록(최대 3장, 대표 261213 · 없는 관은 파랑 바탕)
 /* 관 고르기 화면 깜빡임(대표 261210): 사진이 data 글 160KB로 들어 있어 화면을 그릴 때마다 풀리느라 잠깐 파랑 바탕만 보였음 → 처음에 한 번 blob 주소로 바꾸고 미리 풀어 둠(바뀐 사진은 새로 만듦). 아직 안 풀렸으면 data 글 그대로 */
