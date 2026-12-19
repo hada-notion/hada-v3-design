@@ -132,6 +132,6 @@
           taInput: (e) => me.setState({ infV: (e && e.target && e.target.value) || '' }),
           openOn: open, opts: opts.map((o, j) => { const c = (E.chip && E.chip(o)) || ['⟦값:회색-2⟧', '⟦값:회색-7⟧']; return { t: o, bg: c[0], ink: c[1], hl: j === hi ? '⟦값:회색-2⟧' : 'transparent', ck: o === E.value ? '⟦값:강조⟧' : 'transparent',
             pick: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); commit(r, id, o); focus('[data-inf="' + id + '"]'); } }; }),
-          items: (Array.isArray(r.v) ? (r.v.length ? r.v : [this.ivEmpty()]) : [r.v || this.ivEmpty()]).map((x) => Object.assign({ isT: false, isL: false, isC: false, isK: false, isP: false, t: '', bg: '', ink: '' }, x, { ink2: x.dim ? '⟦값:회색-5⟧' : '⟦값:회색-9⟧' })) }; }) })) };
+          items: (Array.isArray(r.v) ? (r.v.length ? r.v : [this.ivEmpty()]) : [r.v || this.ivEmpty()]).map((x) => Object.assign({ isT: false, isL: false, isC: false, isK: false, isP: false, t: '', bg: '', ink: '' }, x, { ink2: x.dim ? '⟦값:회색-5⟧' : lnk ? '⟦값:강조⟧' : '⟦값:회색-9⟧' })) }; }) })) };
   }
   // ●정보줄
