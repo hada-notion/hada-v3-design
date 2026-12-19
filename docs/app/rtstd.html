@@ -4243,9 +4243,6 @@ class Component extends DCLogic {
     const d = new Date(+m[1], +m[2] - 1, +m[3]), t0 = new Date(), t = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate()), dd = Math.round((d - t) / 864e5), W = '일월화수목금토'[d.getDay()];
     const f2 = (n) => (+n < 10 ? '0' : '') + (+n), day = d.getFullYear() + '.' + f2(d.getMonth() + 1) + '.' + f2(d.getDate());
     return day + '(' + W + ')' + (m[4] ? ' ' + m[4].replace(/^(\d):/, '0$1:') : ''); }
-  propDateFeed(v, now) { const s = this.propDateShow(v); if (!s) return null; const m = /^\s*(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?\s*$/.exec(String(v)), n = new Date(now == null ? Date.now() : now), d0 = new Date(+m[1], +m[2] - 1, +m[3]), n0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()), dd = Math.round((d0 - n0) / 864e5);
-    let rel = ''; if (dd === 0) { rel = m[4] != null && Math.abs(n - new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5])) < 60000 ? '방금' : '오늘'; } else if (dd === -1) rel = '어제'; else if (dd === 1) rel = '내일';
-    return rel ? s + ' (' + rel + ')' : s; }
   propSchoolLv(n) { const t = String(n || ''); return /초등학교$|초$/.test(t) ? '초' : /중학교$|중$/.test(t) ? '중' : /고등학교$|고$/.test(t) ? '고' : ''; }
   propLink(k, v, r, short) { const t = String(v == null ? '' : v).trim(); if (!t) return null;
     if (k === '학생') { const p = this.stuSplit ? this.stuSplit(t) : { name: t }; return { pre: null, name: p.name, tail: short ? '' : (this.stuMeta ? this.stuMeta(t) : '') }; }
@@ -4287,11 +4284,9 @@ class Component extends DCLogic {
   propPhShow(v) { const d = this.propPhDigits(v); if (d.length <= 3) return d; if (d.length <= 7) return d.slice(0, 3) + '-' + d.slice(3); if (d.length === 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6); return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7); }
   propPhOk(v) { const d = this.propPhDigits(v); return !d || (/^01/.test(d) && d.length >= 10); }
   propPhMask(v) { const d = this.propPhDigits(v); if (d.length < 10) return this.propPhShow(d); const e = d.slice(-4), m = d.slice(3, d.length - 4).replace(/./g, '*'); return d.slice(0, 3) + '-' + m + '-' + e; }
-  propPhHit(v, q) { const t = String(q == null ? '' : q).trim(); if (!t) return true; const d = this.propPhDigits(v), qd = t.replace(/\D/g, ''); return !!d && (qd ? d.indexOf(qd) >= 0 : false) || this.propPhShow(v).indexOf(t) >= 0; }
   propPhVals(c, v, o) { o = o || {}; const d = this.propPhDigits(v), masked = !!(c && c.mask) && !(o.can && o.seen);
     return { on: !!d, t: d ? (masked ? this.propPhMask(d) : this.propPhShow(d)) : '', warn: !this.propPhOk(d), warnT: '확인 필요', masked, canSee: masked && !!o.can, seeT: '보기',
       tel: o.phone && d ? 'tel:' + d : '', telOn: !!d && !masked, smsOn: !!d && !masked, telT: '전화', smsT: '문자', sms: { confirm: true, to: d } }; }
-  propPhRank() { return 4; }
   propFiles(v) { if (v == null || v === '') return []; const L = Array.isArray(v) ? v : (typeof v === 'string' ? v.split(/[,\n]/) : [v]);
     return L.map((x) => { const o = typeof x === 'object' && x ? x : { n: String(x).trim() }; const n = String(o.n == null ? (o.name || '') : o.n); return n ? { n, ext: (n.indexOf('.') > 0 ? n.split('.').pop() : '').toLowerCase(), s: Number(o.s == null ? o.size : o.s) || 0 } : null; }).filter(Boolean); }
   propFileSize(s) { s = Number(s) || 0; if (!s) return ''; return s < 1024 * 1024 ? Math.max(1, Math.round(s / 1024)) + 'KB' : (Math.round(s / 104857.6) / 10) + 'MB'; }
@@ -4309,10 +4304,6 @@ class Component extends DCLogic {
     return Object.assign({}, x, { fileOn: !x.photo && x.on, sizeOn: !!x.size, icd: ic ? ic[0] : '', rd: x.person ? '999px' : '4px', iniOn: x.photo && !x.has && !x.broken && !x.loading, brokenT: '그림을 읽지 못했습니다', upOn: o.up != null, up: Math.max(0, Math.min(100, Number(o.up) || 0)), on: x.photo || x.on }); }
   propFileHas(c, v) { return this.propOf(c) === '사진' ? !!String(v == null ? '' : v).trim() : this.propFiles(v).length > 0; }
   propFileCmp(c, a, b) { const x = this.propFileHas(c, a), y = this.propFileHas(c, b); return x === y ? 0 : x ? -1 : 1; }
-  propFileOps() { return ['있음', '없음']; }
-  propFileHit(c, op, v) { const h = this.propFileHas(c, v); return op === '없음' ? !h : op === '있음' ? h : true; }
-  propPhotoView(cols) { return (cols || []).some((c) => c && this.propOf(c) === '사진'); }
-  propFileNarrow(c) { return this.propOf(c) === '사진' ? { merge: 'name', rank: 0, card: 'left' } : { merge: '', rank: 5, card: 'hide' }; }
   propLongView(v, expanded, N) { const t = String(v == null ? '' : v).replace(/\r\n?/g, '\n').replace(/\s+$/, ''), L = t.split('\n'), n = N || 3, over = L.length > n;
     return { empty: !t.trim(), t: over && !expanded ? L.slice(0, n).join('\n') : t, clip: over && !expanded, moreOn: over, moreT: expanded ? '접기' : '더 보기', lines: L.length }; }
   propLongKey(e) { if (!e || e.isComposing || e.keyCode === 229) return ''; if (e.key === 'Escape') return 'cancel'; if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) return 'save'; return ''; }
@@ -6605,7 +6596,6 @@ class Component extends DCLogic {
     const g = cards.map((c) => c._grp).find(Boolean); if (g) Object.assign(o, g);
     return o;
   }
-  ckRo2(w) { return this.josa(w, '으로', '로'); }
   ckIcon() { return 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'; }
   ckBulk(C0) { const C = C0 || this.ckSpec() || {}, ST = C.states || []; if (C.bulk === false) return null; if (C.bulk) return C.bulk; return ST[0] ? { label: '모두 ' + ST[0].v, to: ST[0].v } : null; }
   ckRo(r, cn) { const P = this.SPEC(), C = P.check && (cn ? cn === P.check.col : this.ckPick() === P.check.col) ? P.check : { col: cn || this.ckPick() }, col = (P.cols || []).concat(P.xcols || []).find((c) => c.name === C.col) || {}; if (this.editNo()) return this.editNo(); if (!col.key) return '자동 계산 칸이라 여기서 수정하지 않습니다'; const w = C.can ? C.can(r) : true; return w === true || w == null || w === '' ? '' : (typeof w === 'string' ? w : '읽기 전용'); }
@@ -8242,28 +8232,6 @@ class Component extends DCLogic {
       recAdd: add, recBtn: edx ? '상담 완료로 남기기' : '기록 남기기', recBtnBg: can ? accent : '#E3E1DC', recBtnInk: can ? '#FFFFFF' : '#8A877F', recBtnCur: can ? 'pointer' : 'default',
       recNone: cards.length === 0, recNoneT: L0.length ? '이 보기에 맞는 기록이 없습니다' : '아직 기록이 없습니다 · 위 칸에 첫 기록을 남겨 보세요', recCards: cards
     });
-  }
-  recAddTimed(T) {
-    this.recL().forEach((x) => { const m = /^2026-(\d+)-(\d+)T(\d+):(\d+)$/.exec(x.at || ''); if (!this.recIsC(x) || x.st === '취소' || !m) return;
-      const s = +m[3] + (+m[4] >= 30 ? 0.5 : 0); if (s < 9 || s >= 21) return; const k = +m[1] + '-' + +m[2]; (T[k] = T[k] || []).push([s, Math.min(21, s + 1), x.sub + ' · ' + x.stu.join('·'), 'c', x.id]); });
-  }
-  recViews() {
-    const x = this.recL().find((y) => y.id === this.state.recId), st = x ? this.recSt(x) : '';
-    return {
-      rec: x ? { type: '상담', bg: '#D8F0EE', ink: '#14625D', title: x.sub + ' · ' + x.stu.join(', '), sub: this.recFmt(x.at) + ' · ' + st,
-        f: [['kind', '종류', x.kind + ' · ' + x.sub], ['stu', '학생', x.stu.join(', ')], ['at', '일시', x.at.replace('T', ' ')], ['who', '상대', x.who || '-'], ['how', '방식', x.how || '-'], ['st', '상태', st], ['by', '작성자', x.by || '-'], ['md', '본문', this.recPlain(x.md) || '(아직 없음 — 학생 기록에서 남깁니다)']], l: [] } : { type: '상담', bg: '#D8F0EE', ink: '#14625D', title: '상담', sub: '기록이 없습니다', f: [], l: [] },
-      recNew: { type: '새 일정', bg: '#D8F0EE', ink: '#14625D', title: '상담 잡기', sub: '저장하면 기록에 예정으로 남습니다',
-        f: [['kind', '종류', '상담'], ['sub', '구분', '학부모 상담'], ['stu', '학생', '김서연'], ['at', '일시', '2026-12-11 16:00'], ['who', '상대(학부모 상담)', '어머니'], ['how', '방식', '전화']], l: [] }
-    };
-  }
-  recSchedNew() {
-    const S = this.state, g = (k, d) => { const v = S.vals && S.vals['recNew' + k]; return v === undefined ? d : String(v).trim(); };
-    const sub = g('sub', '학부모 상담'); if (g('kind', '상담') !== '상담' || !this.recSubs()['상담'].includes(sub)) { this.recFlash('종류는 상담, 구분은 학생 상담 · 학부모 상담 중에서 적어 주세요'); return; }
-    const stu = g('stu', '김서연').split(/[,·]\s*/).map((t) => t.trim()).filter(Boolean), at = g('at', '2026-12-11 16:00').replace(' ', 'T');
-    if (!stu.length) { this.recFlash('학생 이름을 적어 주세요'); return; }
-    if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(at)) { this.recFlash('일시를 2026-12-11 16:00 처럼 적어 주세요'); return; }
-    const L = this.recL(), id = this.recNewId(); L.push({ id, kind: '상담', sub, at, st: '예정', stu, who: sub === '학부모 상담' ? g('who', '어머니') : '', how: g('how', '전화'), by: '강하다', md: '' });
-    this.recSave(L); this.reset({ stack: ['rec'], recId: id, mode: 'saved' }); this.recFlash('상담을 잡았습니다');
   }
 
   SPEC() { if (this._spX) return this._spX; const s = this.SPEC0();
