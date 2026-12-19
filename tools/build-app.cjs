@@ -650,7 +650,7 @@ let BRS=[[0,'본관','','${HV("파랑-2.2")}','${HV("파랑-7.2")}'],[1,'2관','
 const PAL0=[['${HV("파랑-2.2")}','${HV("파랑-7.2")}'],['${HV("초록-2")}','${HV("초록-6")}'],['${HV("주황-2")}','${HV("주황-7")}'],['${HV("보라-2")}','${HV("보라-7")}']];
 function syncBrs(){ try{ if(SRV||!window.hadaBranch) return; const L=hadaBranch.list(); if(!L.length) return; const r=L.filter(b=>!b.closed).map(b=>[b.i,b.name,'',PAL0[b.i%PAL0.length][0],PAL0[b.i%PAL0.length][1]]); if(r.length>1) r.push([-1,'전체 관','모든 관 합계','${HV("회색-2")}','${HV("회색-8")}']); if(r.length) BRS=r; }catch(e){} }
 const d=new Date(), TODAY=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-/* 관별 재원 · 강사 수(대표 261214): 체험 · 로컬 = 화면이 셈해 적은 저장(hada-v3-br-stat, 값 = 화면 엔진 val-lib brStatPublish). 서버(?srv=1)는 서버 me의 관 목록(branch_names)이 {id, name}뿐이라 숫자가 없음 → 숨김(요청 = tools/modules/기획/서버-요청.md). 모르면 null → 그 말 · 그 칸만 숨김(0 · 가짜 숫자 안 씀) */
+/* 관별 재원 · 강사 수(대표 261214): 체험 · 로컬 = 화면이 셈해 적은 저장(hada-v3-br-stat, 값 = 화면 엔진 val-lib brStatPublish). 서버(?srv=1)는 서버 me의 관 목록(branch_names)이 {id, name}뿐이라 숫자가 없음 → 숨김(요청 = 서버 저장소(academy-management-v3) docs/기준/화면/모듈기획/서버-요청.md). 모르면 null → 그 말 · 그 칸만 숨김(0 · 가짜 숫자 안 씀) */
 function brStat(i){ if(SRV) return {s:null,t:null}; try{ const b=BRS.find(x=>x[0]===i), o=((JSON.parse(localStorage.getItem('hada-v3-br-stat')||'null')||{}).b||{})[b?b[1]:''];
   return o?{s:Number.isFinite(o.s)?o.s:null,t:Number.isFinite(o.t)?o.t:null}:{s:null,t:null}; }catch(e){ return {s:null,t:null}; } }
 function brStatTot(){ const L=BRS.filter(x=>x[0]>=0), st=L.map(x=>brStat(x[0])); let s=null,t=null;

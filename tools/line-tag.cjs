@@ -3,7 +3,7 @@
 //   한 변 1px 옅은색(회색-2 · #EFEEEB · #E3E1DC · #F1F0ED) → border-변:⟦값:선-구분⟧
 //   전체 상자 1px 옅은색 → 이름이 확실한 곳(card-* · tool-filter · 입력 칸 · confirm-box)만 ⟦값:선-테두리⟧, 나머지는 ⟦값:선-구분⟧(대표 중간안)
 //   1px 진한색(회색-3 · #CFCCC5) → ⟦값:선-테두리⟧ · 2px 강조 border/outline → ⟦값:선-초점⟧ · 1px 강조 → ⟦값:선-선택⟧
-//   건너뜀(목록 → tools/modules/기획/선-건너뜀.md): 점선 · 흰 고리 · 빨강 · 반투명 · 1.5px · 변수/코드 상수(${…} · var(…)) · 그 밖의 색
+//   건너뜀(설계 = 서버 저장소(academy-management-v3) docs/기준/화면/모듈기획/선-위계-설계.md): 점선 · 흰 고리 · 빨강 · 반투명 · 1.5px · 변수/코드 상수(${…} · var(…)) · 그 밖의 색
 const fs = require("fs"), path = require("path"), cp = require("child_process");
 const ROOT = path.join(__dirname, "..");
 const DRY = process.argv.includes("--dry");
