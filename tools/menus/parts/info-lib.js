@@ -23,7 +23,7 @@
   ivStuTail(name, school, grade) { const nm = String(name || '').trim(), sc = String(school || '').trim().replace(/학교$/, ''), g = String(grade || '').match(/(\d)/); const tail = sc ? sc + (g ? g[1] : '') : String(grade || '').trim(); return tail ? nm + '(' + tail + ')' : nm; }
   /* 1-2판 제자리 편집(P44): 줄 spec에 kind(입력 · 자동 · 연결 · 고정 — 고른 줄 링 색)와 edit = { type: 'text' | 'long' | 'sel', value, options, ph, max, save(v) → 오류 글 | 없음 }.
      한 번 누름 = 고름(링) · 한 번 더 · Enter · 글자 = 그 자리 편집. 글 줄은 고른 순간부터 줄 안에 보이지 않는 입력칸이 있어 첫 글자(한글 조합 포함)부터 받음 — 덧대는 입력창 없음.
-     Enter = 저장 · Esc = 취소 · ↑↓ = 위아래 줄 · 바깥 누름 = 저장 후 고름 풂. 긴 글은 Ctrl+Enter · 바깥 누름 저장. 고르기 칸은 줄 아래 옵션 판(모양 다듬기는 1-3판 P45) */
+     선택 모드 = 연한 바탕 · 편집 모드 = 성격 색 테두리(대표 261219). Enter = 저장 · Esc = 취소 · ↑↓ = 위아래 줄 · 바깥 누름 = 저장 후 고름 풂. 긴 글은 Ctrl+Enter · 바깥 누름 저장. 고르기 칸은 줄 아래 옵션 판(모양 다듬기는 1-3판 P45) */
   INFRING() { return { 입력: '⟦값:강조⟧', 자동: '⟦값:주황-7⟧', 연결: '⟦값:회색-6⟧', 고정: '⟦값:회색-6⟧' }; }
   infoVals(spec) {
     const S = spec || {}, st = this.state || {}, secs = (S.secs || []).filter((x) => x && (x.rows || []).length), me = this;
@@ -41,7 +41,7 @@
       me._infEsc = 0; me.setState({ infSel: id, infEd: id, infV: v, infDt: false }); focus(r.edit.type === 'long' ? '[data-infta="' + id + '"]' : '[data-infin="' + id + '"]'); };
     return { infOn: !!secs.length, infTitle: S.title || '정보', infSecs: secs.map((s, i) => ({ t: s.t || '', bt: i ? '1px solid ⟦값:회색-2⟧' : '0', pt: i ? '⟦값:간격-묶음⟧px' : '0', mt: i ? '⟦값:간격-묶음⟧px' : '0',
       rows: s.rows.map((r) => { const id = r.id || r.label, E = r.edit, on = sel === id, editing = on && ed === id, open = on && op === id, kind = r.kind || (E ? '입력' : '고정'), cur = E ? String(E.value == null ? '' : E.value) : '';
-        const ring = editing || open ? '⟦값:강조⟧' : on ? (me.INFRING()[kind] || '⟦값:회색-6⟧') : '';
+        const ring = editing || open ? (me.INFRING()[kind] || '⟦값:강조⟧') : '', bg = on && !editing && !open ? '⟦값:강조-연한바탕⟧' : '';   /* 대표 261219: 선택 모드 = 연한 바탕(예전 정보 탭 방식, 테두리 없음) · 편집 모드 = 성격 색 테두리(입력 파랑 · 자동 주황) */
         const opts = E && E.type === 'sel' ? (E.options || []) : [], hi = st.infHi || 0;
         const rowKey = (e) => { if (!e || e.isComposing) return; if (me.state.infEd === id && me.state.infDt) return; const k = e.key;   /* 날짜 판이 열려 있으면 키는 날짜 부품 몫 */
           if (open) { if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); me.setState({ infHi: Math.max(0, Math.min(opts.length - 1, hi + (k === 'ArrowDown' ? 1 : -1))) }); return; }
@@ -50,7 +50,7 @@
           if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); move(id, k === 'ArrowDown' ? 1 : -1); return; }
           if (k === 'Escape') { e.preventDefault(); me.setState({ infSel: null }); return; }
           if ((k === 'Enter' || k === 'F2') && E) { e.preventDefault(); startEd(r, id, cur); } };
-        return { id, label: r.label || '', hintOn: !!r.hint && !editing, hint: r.hint || '', act: on ? '1' : '0', ring: ring ? 'inset 0 0 0 2px ' + ring : 'none', kind,
+        return { id, label: r.label || '', hintOn: !!r.hint && !editing, hint: r.hint || '', act: on ? '1' : '0', ring: ring ? 'inset 0 0 0 2px ' + ring : 'none', bg, kind,
           pick: (e) => { if (editing) return; if (!on) { pickRow(id); return; } if (E) startEd(r, id, cur); },
           key: rowKey, blur: () => leaveOut(),
           viewOn: !editing, inOn: on && isTxt(r) && !(editing && st.infDt), dtOn: editing && !!st.infDt,
