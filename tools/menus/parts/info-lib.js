@@ -33,7 +33,8 @@
   infGo(g, here) { if (!g) return; const row = g.row != null ? String(g.row) : (here && here.row), col = g.col || '';
     if (here && row === here.row) { if (col) this.infMark(col); return; }
     try { if (typeof sessionStorage !== 'undefined') sessionStorage.setItem('hada-inf-go', JSON.stringify({ row, col, t: Date.now() })); } catch (e) { /* 저장 못 하면 줄만 엶 */ }
-    try { const w = window.parent && window.parent !== window ? window.parent : window, E = encodeURIComponent; w.location.hash = '#/' + [].concat(g.menu || (here && here.menu) || []).map(E).join('/') + '/' + E(row); } catch (e) { if (this.flash) this.flash('그 줄을 열 수 없습니다'); } }
+    try { const w = window.top || window, E = encodeURIComponent; w.location.hash = '#/' + [].concat(g.menu || (here && here.menu) || []).map(E).join('/') + '/' + E(row); } catch (e) { if (this.flash) this.flash('그 줄을 열 수 없습니다'); } }
+  /* 개별 페이지는 틀 두 겹 안이라 바로 위(parent)가 아니라 앱 창(top)의 주소를 바꾼다 */
   infMark(id) { this.setState({ infSel: id, infEd: null, infV: null, infOpen: null, infWhy: null, infMark: id, infDt: false });
     if (typeof requestAnimationFrame === 'undefined' || typeof document === 'undefined') return;
     requestAnimationFrame(() => { const el = document.querySelector('[data-inf="' + id + '"]'); if (!el) return; if (el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); const fin = el.querySelector('[data-infin]'); (fin || el).focus({ preventScroll: true }); }); }
@@ -51,7 +52,7 @@
       if (nv !== cur) { const m = r.edit.save ? r.edit.save(nv) : ''; if (m && me.flash) me.flash(m); } };
     const leaveOut = () => setTimeout(() => { if (typeof document === 'undefined') return; const a = document.activeElement; if (!(a && a.closest && a.closest('[data-info]')) && me.state.infSel && !me.state.infEd) me.setState({ infSel: null, infOpen: null, infWhy: null, infMark: null }); }, 0);
     const startEd = (r, id, v) => { if (r.edit.type === 'sel') { me.setState({ infOpen: id, infHi: Math.max(0, (r.edit.options || []).indexOf(r.edit.value)) }); return; }
-      if (r.edit.type === 'date') { me._infEsc = 0; me.setState({ infSel: id, infEd: id, infV: null, infDt: true }); return; }   /* 날짜 판 = 공용 날짜 부품 hada-range(autofocus → 달력이 줄 아래로 열림) */
+      if (r.edit.type === 'date') { me._infEsc = 0; me.setState({ infSel: id, infEd: id, infV: null, infDt: true }); if (typeof document !== 'undefined') setTimeout(() => { const h = document.querySelector('[data-inf="' + id + '"] hada-range'), p = h && h.shadowRoot && h.shadowRoot.getElementById('pop'); if (p && p.scrollIntoView) p.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 150); return; }   /* 아래쪽 줄(문의 일시 · 희망 시작일)에서 날짜 판이 창 밖으로 잘리지 않게 판 전체가 보이도록 굴림 */   /* 날짜 판 = 공용 날짜 부품 hada-range(autofocus → 달력이 줄 아래로 열림) */
       me._infEsc = 0; me.setState({ infSel: id, infEd: id, infV: v, infDt: false }); focus(r.edit.type === 'long' ? '[data-infta="' + id + '"]' : '[data-infin="' + id + '"]'); };
     return { infOn: !!secs.length, infTitle: S.title || '정보', infSecs: secs.map((s, i) => ({ t: s.t || '', bt: i ? '1px solid ⟦값:회색-2⟧' : '0', pt: i ? '⟦값:간격-묶음⟧px' : '0', mt: i ? '⟦값:간격-묶음⟧px' : '0',
       rows: s.rows.map((r) => { const id = r.id || r.label, E = r.edit, on = sel === id, editing = on && ed === id, open = on && op === id, kind = r.kind || (E ? '입력' : '고정'), cur = E ? String(E.value == null ? '' : E.value) : '';
