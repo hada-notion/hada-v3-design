@@ -4519,7 +4519,7 @@ class Component extends DCLogic {
   srcAsVals(SA) {
     const off = { on: false, src: '', t: '', hide: '0' }; if (!SA || typeof window === 'undefined' || !window.hadaPage) return off;
     if (!this._sa || this._sa.at !== SA.at) { const src = window.hadaPage.embSrc(SA.at, [], '', '', SA.key); if (!src) return off; this._sa = { at: SA.at, src, key: SA.key }; } else if (this._sa.key !== SA.key) { this._sa.key = SA.key; setTimeout(() => { try { const f = document.querySelector('iframe[data-pgown-hide="s"]'); if (f && f.contentWindow) f.contentWindow.postMessage({ hadaOpen: SA.key }, '*'); } catch (e) { } }, 0); }
-    if (typeof document !== 'undefined' && !document.querySelector('style[data-srcas-css]')) { const st = document.createElement('style'); st.setAttribute('data-srcas-css', '1'); st.textContent = 'aside[data-aside] iframe[data-pgown][data-pgown-hide="s"]{display:block!important;visibility:visible!important;position:absolute;inset:0;width:100%!important;height:100%!important;z-index:4;border:0!important;background:#FFFFFF}'; document.head.appendChild(st); }
+    if (typeof document !== 'undefined' && !document.querySelector('style[data-srcas-css]')) { const st = document.createElement('style'); st.setAttribute('data-srcas-css', '1'); st.textContent = 'aside[data-aside] iframe[data-pgown][data-pgown-hide="s"]{display:block!important;visibility:visible!important;position:absolute;inset:0;width:100%!important;height:100%!important;z-index:4;border:0!important;background:#FFFFFF}aside[data-aside] iframe[data-pgown][data-pgown-hide="s"]:not([data-ok]){visibility:hidden!important}aside[data-aside]:has(iframe[data-pgown-hide="s"]:not([data-ok])) *{visibility:hidden!important}'; document.head.appendChild(st); }
     return { on: true, src: this._sa.src, t: '원본 보조창', hide: 's' }; }
 
   embedCal(C, get) {
@@ -5099,7 +5099,7 @@ class Component extends DCLogic {
   calSrcLines(d) { try { return (this['calSrc_' + d.id]() || []).filter((x) => x && x.d0).filter((x) => d.sVal != null ? x[d.sKey] === d.sVal : !(d.sRest && x[d.sKey] != null && d.sRest.includes(x[d.sKey]))); } catch (e) { return []; } }
   calSrc_학사() {
     let L = []; try { L = JSON.parse(localStorage.getItem('hada-v3-schools') || '[]') || []; } catch (e) { L = []; } const out = [], IMP = /시험|방학|소풍|휴무|축제|학교 행사|단축|개교기념/;
-    L.forEach((sc) => (sc.events || []).forEach((ev) => { const d0 = this.dParse(ev.on), d1 = this.dParse(ev.end); if (!d0) return; out.push({ t: (L.length > 1 ? sc.name + ' · ' : '') + ev.name, d0, d1: d1 && d1 > d0 ? d1 : null, s: null, e: null, key: sc.id + ':' + ev.id, scope: { 학교: [sc.name] }, ek: ev.kind || '기타', sb: ev.kind || '기타', imp: IMP.test(ev.kind || '') || IMP.test(ev.name || '') }); })); return out; }
+    L.forEach((sc) => (sc.events || []).forEach((ev) => { const d0 = this.dParse(ev.on), d1 = this.dParse(ev.end); if (!d0) return; out.push({ t: (L.length > 1 ? sc.name + ' · ' : '') + ev.name, d0, d1: d1 && d1 > d0 ? d1 : null, s: null, e: null, key: 'sc:' + sc.id + ':' + ev.id, scope: { 학교: [sc.name] }, ek: ev.kind || '기타', sb: ev.kind || '기타', imp: IMP.test(ev.kind || '') || IMP.test(ev.name || '') }); })); return out; }
   calSrc_시험() { return (this.calSrc_학사() || []).filter((x) => x.ek === '시험'); }
   calSrc_학사일정() { return (this.calSrc_학사() || []).filter((x) => x.ek !== '시험'); }
   calSrc_상담() {
