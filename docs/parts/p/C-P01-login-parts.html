@@ -19,6 +19,14 @@ button,input,select,textarea{font-family:inherit}
 .gv .g-hero.g-photo .g-hi,.gv .g-hero.g-photo .g-h1,.gv .g-hero.g-photo .g-foot,.gv .g-hero.g-photo .g-stat{text-shadow:0 1px 3px rgba(0,0,0,0.35) /*직접 그림(대표 허락)*/}
 .gv .g-hero.g-photo .g-logo svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,0.35)) /*직접 그림(대표 허락)*/}
 .gv .g-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,28,70,0.9) 0%,rgba(20,34,84,0.6) 30%,rgba(24,40,96,0.12) 55%,rgba(24,40,96,0) 100%)}
+/* 떠나기 전 묻기 확인 창(대표 261219 시안 ⑨) — 창 모양은 화면 확인 창(confirm-box)과 같은 값 이름 */
+.gv .g-lv{position:fixed;inset:0;z-index:1200;background:rgba(31,30,27,0.32);display:flex;align-items:center;justify-content:center;font-family:Noto Sans KR,system-ui,sans-serif}
+.gv .g-lvbox{width:min(400px,calc(100vw - 32px));background:${HV("회색-1")};color:${HV("회색-9")};border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,0.2);overflow:hidden}
+.gv .g-lvt{padding:20px 24px 8px;font-size:16px;font-weight:700}
+.gv .g-lvm{padding:0 24px 16px;font-size:14px;font-weight:400;color:${HV("회색-7")}}
+.gv .g-lvf{display:flex;align-items:center;gap:8px;padding:12px 24px;border-top:1px solid #EFEEEB}.g-lvf>span{flex:1}
+.gv .g-lvb{height:36px;padding:0 16px;border:1px solid #CFCCC5;border-radius:8px;background:${HV("회색-1")};color:${HV("회색-9")};font-family:inherit;font-size:14px;font-weight:400;cursor:pointer}
+.gv .g-lvb0{border-color:transparent;background:transparent;color:${HV("회색-7")};padding:0 8px}.g-lvb1{border-color:transparent;background:${HV("강조")};color:${HV("회색-1")};font-size:14px;font-weight:600}
 .gv .g-hero.g-photo::after{display:none}
 .gv .g-hero.g-photo>*:not(.g-ph):not(.g-shade):not(.g-phbtn){position:relative}
 .gv .g-bot{display:flex;align-items:center;justify-content:space-between;gap:16px}
@@ -169,6 +177,14 @@ button,input,select,textarea{font-family:inherit}
 .g-hero.g-photo .g-hi,.g-hero.g-photo .g-h1,.g-hero.g-photo .g-foot,.g-hero.g-photo .g-stat{text-shadow:0 1px 3px rgba(0,0,0,0.35) /*직접 그림(대표 허락)*/}
 .g-hero.g-photo .g-logo svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,0.35)) /*직접 그림(대표 허락)*/}
 .g-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,28,70,0.9) 0%,rgba(20,34,84,0.6) 30%,rgba(24,40,96,0.12) 55%,rgba(24,40,96,0) 100%)}
+/* 떠나기 전 묻기 확인 창(대표 261219 시안 ⑨) — 창 모양은 화면 확인 창(confirm-box)과 같은 값 이름 */
+.g-lv{position:fixed;inset:0;z-index:1200;background:rgba(31,30,27,0.32);display:flex;align-items:center;justify-content:center;font-family:Noto Sans KR,system-ui,sans-serif}
+.g-lvbox{width:min(400px,calc(100vw - 32px));background:${HV(&quot;회색-1&quot;)};color:${HV(&quot;회색-9&quot;)};border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,0.2);overflow:hidden}
+.g-lvt{padding:20px 24px 8px;font-size:16px;font-weight:700}
+.g-lvm{padding:0 24px 16px;font-size:14px;font-weight:400;color:${HV(&quot;회색-7&quot;)}}
+.g-lvf{display:flex;align-items:center;gap:8px;padding:12px 24px;border-top:1px solid #EFEEEB}.g-lvf&gt;span{flex:1}
+.g-lvb{height:36px;padding:0 16px;border:1px solid #CFCCC5;border-radius:8px;background:${HV(&quot;회색-1&quot;)};color:${HV(&quot;회색-9&quot;)};font-family:inherit;font-size:14px;font-weight:400;cursor:pointer}
+.g-lvb0{border-color:transparent;background:transparent;color:${HV(&quot;회색-7&quot;)};padding:0 8px}.g-lvb1{border-color:transparent;background:${HV(&quot;강조&quot;)};color:${HV(&quot;회색-1&quot;)};font-size:14px;font-weight:600}
 .g-hero.g-photo::after{display:none}
 .g-hero.g-photo&gt;*:not(.g-ph):not(.g-shade):not(.g-phbtn){position:relative}
 .g-bot{display:flex;align-items:center;justify-content:space-between;gap:16px}
@@ -312,6 +328,14 @@ button,input,select,textarea{font-family:inherit}
 .g-hero.g-photo .g-hi,.g-hero.g-photo .g-h1,.g-hero.g-photo .g-foot,.g-hero.g-photo .g-stat{text-shadow:0 1px 3px rgba(0,0,0,0.35) /*직접 그림(대표 허락)*/}
 .g-hero.g-photo .g-logo svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,0.35)) /*직접 그림(대표 허락)*/}
 .g-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,28,70,0.9) 0%,rgba(20,34,84,0.6) 30%,rgba(24,40,96,0.12) 55%,rgba(24,40,96,0) 100%)}
+/* 떠나기 전 묻기 확인 창(대표 261219 시안 ⑨) — 창 모양은 화면 확인 창(confirm-box)과 같은 값 이름 */
+.g-lv{position:fixed;inset:0;z-index:1200;background:rgba(31,30,27,0.32);display:flex;align-items:center;justify-content:center;font-family:Noto Sans KR,system-ui,sans-serif}
+.g-lvbox{width:min(400px,calc(100vw - 32px));background:${HV(&quot;회색-1&quot;)};color:${HV(&quot;회색-9&quot;)};border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,0.2);overflow:hidden}
+.g-lvt{padding:20px 24px 8px;font-size:16px;font-weight:700}
+.g-lvm{padding:0 24px 16px;font-size:14px;font-weight:400;color:${HV(&quot;회색-7&quot;)}}
+.g-lvf{display:flex;align-items:center;gap:8px;padding:12px 24px;border-top:1px solid #EFEEEB}.g-lvf&gt;span{flex:1}
+.g-lvb{height:36px;padding:0 16px;border:1px solid #CFCCC5;border-radius:8px;background:${HV(&quot;회색-1&quot;)};color:${HV(&quot;회색-9&quot;)};font-family:inherit;font-size:14px;font-weight:400;cursor:pointer}
+.g-lvb0{border-color:transparent;background:transparent;color:${HV(&quot;회색-7&quot;)};padding:0 8px}.g-lvb1{border-color:transparent;background:${HV(&quot;강조&quot;)};color:${HV(&quot;회색-1&quot;)};font-size:14px;font-weight:600}
 .g-hero.g-photo::after{display:none}
 .g-hero.g-photo&gt;*:not(.g-ph):not(.g-shade):not(.g-phbtn){position:relative}
 .g-bot{display:flex;align-items:center;justify-content:space-between;gap:16px}
