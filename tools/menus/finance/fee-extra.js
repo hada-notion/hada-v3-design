@@ -88,18 +88,6 @@
     this.feeBillSync(L); return L;
   }
   // 확정 청구 = 확정 · 완납 줄(서버 bills 머리 줄). 청구 id = 'b:' + 줄 열쇠(달|학생|클래스). 청구·결제 화면이 읽도록 브라우저 hada-v3-bill에 비춤(바뀔 때만 씀) — 서버 연결 때 feeMonths.head
-  // 학생별 보기(대표 J1 · 부록 B 3단계): 한 줄 = 학생 한 명의 그 달 수강료(여러 반 합) · 미납 합 · 확인 필요 건수. 읽기 전용 — 수정은 줄별 보기에서. 서버 연결 때 = unpaidList rows(학생 · 합) + feeMonths 줄 묶음
-  feeStuRows() {
-    const M = {}; this.feeData().forEach((r) => { const k = r.mon + '|' + r.name; (M[k] = M[k] || []).push(r); });
-    return Object.keys(M).map((k) => { const L = M[k], amt = (r) => (Number(r.fee) || 0) - (Number(r.dc) || 0), due = L.filter((r) => r.st === '확정'), got = L.filter((r) => r.st === '완납');
-      return { k0: 'stu|' + k, name: L[0].name, mon: L[0].mon, stu: true, ro: true, cls: L.length + '개 반', fee: L.reduce((a, r) => a + amt(r), 0), dc: '', paid: '', st: due.length ? '확정' : L.some((r) => r.st === '확정 전') ? '확정 전' : '완납', total: L.reduce((a, r) => a + amt(r), 0), dueSum: due.reduce((a, r) => a + amt(r), 0), gotSum: got.reduce((a, r) => a + amt(r), 0), ckN: L.filter((r) => this.feeChkOpen(r)).length }; }); }
-  feeStuCols() { return this._fsc || (this._fsc = [{ name: '달', prop: '글', type: 'text', get: (r) => r.mon, kind: 'month', pair: 'single', src: 'fixed', note: '27 month_adjusts.month · 28 bills.month' },
-      { name: '반', prop: '글', type: 'text', get: (r) => r.cls },
-      { name: '청구 합계', prop: '숫자', type: 'num', get: (r) => this.won(r.total) },
-      { name: '입금 합계', prop: '숫자', type: 'num', get: (r) => this.won(r.gotSum) },
-      { name: '미납 합계', prop: '숫자', type: 'num', get: (r) => (r.dueSum ? this.won(r.dueSum) : '') },
-      { name: '확인 필요', prop: '숫자', type: 'num', get: (r) => (r.ckN ? r.ckN + '건' : '') },
-      { name: '상태', prop: '선택', type: 'sel', get: (r) => this.billStView(r.st), opts: ['청구 전', '미납', '완납'], chip: (r) => this.feeC()[r.st] }]); }
   feeBid(r) { return r && !r.stu && r.st && r.st !== '확정 전' ? 'b:' + this.rowKey(r) : ''; }
   feeBillSync(L) { const B = L.filter((r) => r.st !== '확정 전' && r.st !== '취소').map((r) => ({ id: this.feeBid(r), name: r.name, cls: r.cls, mon: r.mon, amt: (Number(r.fee) || 0) - (Number(r.dc) || 0), st: r.st, paid: r.paid || '', got: r.got || 0, at: r.cfAt || r.mon + '.01' })), t = JSON.stringify({ v: 1, L: B });
     if (t === this._fbs) return; this._fbs = t; try { if (typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-bill') !== t) localStorage.setItem('hada-v3-bill', t); } catch (e) {} }

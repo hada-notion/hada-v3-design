@@ -221,7 +221,6 @@
     const g = cards.map((c) => c._grp).find(Boolean); if (g) Object.assign(o, g);
     return o;
   }
-  ckRo2(w) { return this.josa(w, '으로', '로'); }   /* 조사 '(으)로' — 받침 없음 · ㄹ = 로 */
   ckIcon() { return 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'; }   /* 체크 보기 모양(보기 방식 · 레이아웃 단추) */
   ckBulk(C0) { const C = C0 || this.ckSpec() || {}, ST = C.states || []; if (C.bulk === false) return null; if (C.bulk) return C.bulk; return ST[0] ? { label: '모두 ' + ST[0].v, to: ST[0].v } : null; }   /* 일괄 = 명세 bulk{label, to} · 없으면 첫 상태(목표 — 출결 출석 · 할 일 완료) · false면 없음(수납처럼 위험한 화면) */
   ckRo(r, cn) { const P = this.SPEC(), C = P.check && (cn ? cn === P.check.col : this.ckPick() === P.check.col) ? P.check : { col: cn || this.ckPick() }, col = (P.cols || []).concat(P.xcols || []).find((c) => c.name === C.col) || {}; if (this.editNo()) return this.editNo(); if (!col.key) return '자동 계산 칸이라 여기서 수정하지 않습니다'; const w = C.can ? C.can(r) : true; return w === true || w == null || w === '' ? '' : (typeof w === 'string' ? w : '읽기 전용'); }   /* 수정할 수 없는 줄 = 칩만(R4 · 서버 권한 '수정 불가 · 일부') */

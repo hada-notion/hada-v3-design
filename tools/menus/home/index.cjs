@@ -22,5 +22,5 @@ module.exports = {
     { out: "HomeCalStd", gen: "build-std", args: ["std-homecal"], after: "TodayStd" },
     { out: "BranchHomeStd", gen: "build-std", args: ["brhome"], after: "HomeCalStd" },
   ],
-  extra: { brhome: { wrap: true, inj: true, files: ["att-rows.js", "../lesson-count.js", "../menus/home/stu-on.js", "../bill-lib.js", "../leave-lib.js", "../menus/home/branch-extra.js"], src: true }, today: { wrap: true, inj: true, files: ["att-rows.js", "../lesson-vals.js", "../menus/home/today-extra.js"], src: true } },
+  extra: { brhome: { wrap: true, inj: true, files: ["att-rows.js", "../lesson-count.js", "../bill-lib.js", "../leave-lib.js", "../menus/home/branch-extra.js"], src: true }, today: { wrap: true, inj: true, files: ["att-rows.js", "../lesson-vals.js", "../menus/home/today-extra.js"], src: true } },
 };
