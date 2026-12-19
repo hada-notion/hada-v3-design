@@ -90,7 +90,8 @@ const restore = async s => { esc(); comp.state = JSON.parse(JSON.stringify(s)); 
 const press = async el => { if (!el || el.nodeType !== 1) return; const r = el.getBoundingClientRect(), x = r.left + Math.min(r.width / 2, 20), y = r.top + r.height / 2, o = { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0, pointerId: 1, pointerType: 'mouse' };
   if (el.__h && el.__h.pointerdown && !el.__h.click) { el.dispatchEvent(new PointerEvent('pointerdown', o)); await fr(); window.dispatchEvent(new PointerEvent('pointerup', o)); } else el.click();
   await fr(); await sleep(40); };
-const clickables = (root) => [...(root || out).querySelectorAll('*')].filter(e => e.__h && (e.__h.click || e.__h.pointerdown) && vis(e) && !e.closest('aside[aria-label="사이드 메뉴"]') && !DANGER.test(txt(e)) && e.tagName !== 'INPUT');
+/* 뒤로 · 앞으로(상단, 261219)는 누르지 않음 — 화면 하나만 연 시험에서는 history.back()이 진짜 이전 페이지(about:blank)로 가서 시험 문맥이 사라짐('Inspected target navigated or closed') */
+const clickables = (root) => [...(root || out).querySelectorAll('*')].filter(e => e.__h && (e.__h.click || e.__h.pointerdown) && vis(e) && !e.closest('aside[aria-label="사이드 메뉴"]') && !e.closest('[data-nvback],[data-nvfwd]') && !DANGER.test(txt(e)) && e.tagName !== 'INPUT');
 const openMore = async (st) => { if (!st.startsWith('더§') || document.querySelector('[data-tmenu]')) return; const b = document.querySelector('[data-tmore]'); if (b) { await press(b); await sleep(100); } };
 window.__go = async (rep) => { const s0 = window.__s0; await restore(s0); for (const st of rep) { await openMore(st); const el = byPath(st); if (el) await press(el); await sleep(120); } await sleep(300); };
 
