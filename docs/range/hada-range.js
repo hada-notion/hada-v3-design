@@ -2,7 +2,7 @@
  * 화면 틀(live 렌더러)이 다시 그려도 입력 중 상태가 지워지지 않게 자기 그림자 DOM을 가진 웹 부품(hada-doc과 같은 방식).
  * 쓰는 법: <hada-range value='{"s":"2026-12-12","ts":"09:00","e":"2026-12-13","te":""}' labels="시작,종료" ondoc-change="…"></hada-range>
  *   사건: range-change(값이 바뀔 때마다) · range-done(e.detail.kind = enter 입력 완료 | cancel Esc로 나감 | blur 밖으로 나감)
- *   속성: autofocus(켜지면 날짜 칸에 커서 + 보드 열림) · nolabel(줄 이름 없음) · boxed(늘 입력 모드 틀) · single(한 줄 — 시작 값 하나만, 짝 아닌 날짜 칸) · notime(시각 칸 없음) · labels="윗줄 이름,아랫줄 이름" · readonly
+ *   속성: bare(상자 없이 글자만 — 정보 줄 제자리 편집) · autofocus(켜지면 날짜 칸에 커서 + 보드 열림) · nolabel(줄 이름 없음) · boxed(늘 입력 모드 틀) · single(한 줄 — 시작 값 하나만, 짝 아닌 날짜 칸) · notime(시각 칸 없음) · labels="윗줄 이름,아랫줄 이름" · readonly
  *   값 = { s, ts, e, te } (날짜 'YYYY-MM-DD', 시각 'HH:mm', 없으면 ''). el.value = 값(객체 또는 JSON 글) · 'range-change' 사건 e.detail.value
  * 몸짓: 입력 모드(클릭·Tab, 보드 열림) ⇄ 선택 모드(Esc, 칸만 선택) · Enter = 완료+선택 모드, 선택 모드 Enter = 다시 입력 · ↑↓←→ · Shift+방향 = 기간 · Shift+Enter = 시작↔종료 뒤집기 · 숫자 YYYYMMDD · HHmm */
 (function () {
@@ -77,6 +77,11 @@
 .ig:not(:focus-within) .fi.tm::placeholder{color:#6B6962;font-weight:600}   /* 시각이 비면 '종일'이 값처럼 보임 */
 .clr{flex:0 0 30px;border:0;background:transparent;color:#9B988F;cursor:pointer;visibility:hidden;font-size:12px;padding:0}
 .clr:hover{color:#1F1E1B}
+/* bare(정보 줄 · 표 칸 제자리 편집 P44 · P46, 261219): 상자 없이 글자만 — 줄 높이 그대로, 고른 줄 링이 틀 몫. 달력은 줄 바로 아래 */
+:host([bare]) .row{min-height:22px;gap:0}
+:host([bare]) .ig,:host([bare]) .ig:hover,:host([bare]) .ig:focus-within,:host([bare][boxed]) .ig{height:22px;border-color:transparent;background:transparent;box-shadow:none;border-radius:0}
+:host([bare]) .fi{padding:0;font-size:inherit;line-height:22px}
+:host([bare][single]) .pop{top:30px}
 .ig.hasv:hover .clr,.ig.hasv:focus-within .clr{visibility:visible}
 .fi.fc{background:rgba(47,79,168,.06)}
 .fi.sel{background:rgba(47,79,168,.06);caret-color:transparent;cursor:default}   /* 선택 모드 = 입력 모드와 같은 틀(파란 테두리 + 고리 + 활성 칸 옅은 바탕), 깜빡이는 커서만 없음 */

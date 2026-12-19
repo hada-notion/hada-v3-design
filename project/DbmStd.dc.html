@@ -1151,6 +1151,7 @@ html[data-narrow] [data-cgrid] .lbc-cv{height:96px!important;aspect-ratio:auto!i
 <span class="ifl" style="width:104px;flex:none;min-height:36px;display:flex;align-items:center;color:#6B6962;font-size:14px;font-weight:400">{{f.label}}</span>
 <div style="flex:1;min-width:0;min-height:36px;padding:4px 0;box-sizing:border-box;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:14px;font-weight:400;line-height:22px">
 <sc-if value="{{f.inOn}}" hint-placeholder-val="{{ false }}"><input data-infin="{{f.id}}" type="text" aria-label="{{f.label}}" value="{{f.val}}" placeholder="{{f.ph}}" maxlength="{{f.max}}" onInput="{{f.inInput}}" onKeyDown="{{f.inKey}}" onBlur="{{f.inBlur}}" style="{{f.inCss}};height:22px;box-sizing:border-box;padding:0;margin:0;border:0;outline:0;background:transparent;color:#1F1E1B;font:inherit;line-height:22px"></sc-if>
+<sc-if value="{{f.dtOn}}" hint-placeholder-val="{{ false }}"><hada-range single nolabel bare autofocus notime aria-label="{{f.label}}" value="{{f.dtV}}" onrange-done="{{f.dtDone}}" style="display:block;width:240px"></hada-range></sc-if>
 <sc-if value="{{f.taOn}}" hint-placeholder-val="{{ false }}"><textarea data-infta="{{f.id}}" aria-label="{{f.label}}" placeholder="{{f.ph}}" maxlength="{{f.max}}" rows="2" onInput="{{f.taInput}}" onKeyDown="{{f.taKey}}" onBlur="{{f.taBlur}}" style="display:block;width:100%;box-sizing:border-box;padding:0;margin:0;border:0;outline:0;background:transparent;color:#1F1E1B;font:inherit;line-height:22px;resize:vertical;height:52px;min-height:52px;max-height:480px;padding:4px 8px;border-radius:8px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #CFCCC5">{{f.val}}</textarea></sc-if>
 <sc-if value="{{f.viewOn}}" hint-placeholder-val="{{ true }}"><sc-for list="{{f.items}}" as="x" hint-placeholder-count="1">
 <sc-if value="{{x.isT}}" hint-placeholder-val="{{ true }}"><span style="color:{{x.ink2}};word-break:break-all">{{x.t}}</span></sc-if>
@@ -1161,7 +1162,7 @@ html[data-narrow] [data-cgrid] .lbc-cv{height:96px!important;aspect-ratio:auto!i
 </sc-for></sc-if>
 <sc-if value="{{f.hintOn}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:400;color:#6B6962">{{f.hint}}</span></sc-if>
 </div>
-<sc-if value="{{f.openOn}}" hint-placeholder-val="{{ false }}"><div role="listbox" aria-label="{{f.label}}" data-infop="{{f.id}}" style="position:absolute;left:116px;top:100%;margin-top:4px;z-index:100;min-width:200px;box-sizing:border-box;padding:4px;border-radius:12px;background:#FFFFFF;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #EFEEEB;display:flex;flex-direction:column"><sc-for list="{{f.opts}}" as="o" hint-placeholder-count="3"><button type="button" role="option" tabindex="-1" onClick="{{o.pick}}" style="height:36px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 8px;border:0;border-radius:8px;background:{{o.hl}};cursor:pointer;font-family:inherit;text-align:left"><span style="display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:4px;background:{{o.bg}};color:{{o.ink}};font-size:14px;font-weight:400;white-space:nowrap">{{o.t}}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{o.ck}}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></button></sc-for></div></sc-if>
+<sc-if value="{{f.openOn}}" hint-placeholder-val="{{ false }}"><div role="listbox" aria-label="{{f.label}}" data-infop="{{f.id}}" style="position:absolute;left:116px;top:100%;margin-top:4px;z-index:100;min-width:200px;box-sizing:border-box;padding:4px;border-radius:12px;background:#FFFFFF;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px #EFEEEB;display:flex;flex-direction:column;max-height:320px;overflow:auto"><sc-for list="{{f.opts}}" as="o" hint-placeholder-count="3"><button type="button" role="option" tabindex="-1" onClick="{{o.pick}}" style="height:36px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 8px;border:0;border-radius:8px;background:{{o.hl}};cursor:pointer;font-family:inherit;text-align:left"><span style="display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:4px;background:{{o.bg}};color:{{o.ink}};font-size:14px;font-weight:400;white-space:nowrap">{{o.t}}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{o.ck}}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></button></sc-for></div></sc-if>
 </div></sc-for>
 </div></sc-for>
 </section></sc-if>
@@ -4280,19 +4281,20 @@ class Component extends DCLogic {
     const ids = [].concat(...secs.map((s) => s.rows.map((r) => r.id || r.label))), sel = st.infSel, ed = st.infEd, op = st.infOpen;
     const focus = (q) => { if (typeof requestAnimationFrame === 'undefined' || typeof document === 'undefined') return; requestAnimationFrame(() => { const el = document.querySelector(q); if (el && el.focus) { el.focus({ preventScroll: true }); if (el.setSelectionRange && el.value != null) { const n = el.value.length; el.setSelectionRange(n, n); } } }); };
     const rowOf = (id) => { for (const s of secs) for (const r of s.rows) if ((r.id || r.label) === id) return r; return null; };
-    const isTxt = (r) => !!(r && r.edit && r.edit.type === 'text');
+    const isTxt = (r) => !!(r && r.edit && (r.edit.type === 'text' || r.edit.type === 'date'));   /* 날짜 줄도 고른 순간 줄 안 입력칸이 있음 — 숫자를 바로 치면 글로, Enter · 한 번 더 누름이면 날짜 판(P46) */
     const pickRow = (id) => { const r = rowOf(id); me.setState({ infSel: id, infEd: null, infV: null, infOpen: null, infHi: 0 }); focus(isTxt(r) ? '[data-infin="' + id + '"]' : '[data-inf="' + id + '"]'); };
     const move = (id, d) => { const i = ids.indexOf(id), j = i + d; if (j >= 0 && j < ids.length) pickRow(ids[j]); };
-    const commit = (r, id, v) => { const cur = String(r.edit.value == null ? '' : r.edit.value).trim(), nv = String(v == null ? '' : v).trim(); me.setState({ infEd: null, infV: null, infOpen: null });
+    const commit = (r, id, v) => { const cur = String(r.edit.value == null ? '' : r.edit.value).trim(), nv = String(v == null ? '' : v).trim(); me.setState({ infEd: null, infV: null, infOpen: null, infDt: false });
       if (nv !== cur) { const m = r.edit.save ? r.edit.save(nv) : ''; if (m && me.flash) me.flash(m); } };
     const leaveOut = () => setTimeout(() => { if (typeof document === 'undefined') return; const a = document.activeElement; if (!(a && a.closest && a.closest('[data-info]')) && me.state.infSel && !me.state.infEd) me.setState({ infSel: null, infOpen: null }); }, 0);
     const startEd = (r, id, v) => { if (r.edit.type === 'sel') { me.setState({ infOpen: id, infHi: Math.max(0, (r.edit.options || []).indexOf(r.edit.value)) }); return; }
-      me._infEsc = 0; me.setState({ infSel: id, infEd: id, infV: v }); focus(r.edit.type === 'long' ? '[data-infta="' + id + '"]' : '[data-infin="' + id + '"]'); };
+      if (r.edit.type === 'date') { me._infEsc = 0; me.setState({ infSel: id, infEd: id, infV: null, infDt: true }); return; }   /* 날짜 판 = 공용 날짜 부품 hada-range(autofocus → 달력이 줄 아래로 열림) */
+      me._infEsc = 0; me.setState({ infSel: id, infEd: id, infV: v, infDt: false }); focus(r.edit.type === 'long' ? '[data-infta="' + id + '"]' : '[data-infin="' + id + '"]'); };
     return { infOn: !!secs.length, infTitle: S.title || '정보', infSecs: secs.map((s, i) => ({ t: s.t || '', bt: i ? '1px solid #EFEEEB' : '0', pt: i ? '16px' : '0', mt: i ? '16px' : '0',
       rows: s.rows.map((r) => { const id = r.id || r.label, E = r.edit, on = sel === id, editing = on && ed === id, open = on && op === id, kind = r.kind || (E ? '입력' : '고정'), cur = E ? String(E.value == null ? '' : E.value) : '';
         const ring = editing || open ? 'var(--강조, #2F4FA8)' : on ? (me.INFRING()[kind] || '#6B6962') : '';
         const opts = E && E.type === 'sel' ? (E.options || []) : [], hi = st.infHi || 0;
-        const rowKey = (e) => { if (!e || e.isComposing) return; const k = e.key;
+        const rowKey = (e) => { if (!e || e.isComposing) return; if (me.state.infEd === id && me.state.infDt) return; const k = e.key;   /* 날짜 판이 열려 있으면 키는 날짜 부품 몫 */
           if (open) { if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); me.setState({ infHi: Math.max(0, Math.min(opts.length - 1, hi + (k === 'ArrowDown' ? 1 : -1))) }); return; }
             if (k === 'Enter') { e.preventDefault(); const o = opts[hi]; me.setState({ infOpen: null }); if (o != null && o !== E.value && E.save) { const m = E.save(o); if (m && me.flash) me.flash(m); } focus('[data-inf="' + id + '"]'); return; }
             if (k === 'Escape') { e.preventDefault(); me.setState({ infOpen: null }); return; } return; }
@@ -4302,9 +4304,12 @@ class Component extends DCLogic {
         return { id, label: r.label || '', hintOn: !!r.hint && !editing, hint: r.hint || '', act: on ? '1' : '0', ring: ring ? 'inset 0 0 0 2px ' + ring : 'none', kind,
           pick: (e) => { if (editing) return; if (!on) { pickRow(id); return; } if (E) startEd(r, id, cur); },
           key: rowKey, blur: () => leaveOut(),
-          viewOn: !editing, inOn: on && isTxt(r), inCss: editing ? 'display:block;position:static;width:100%;opacity:1;pointer-events:auto' : 'position:absolute;left:0;top:0;width:1px;opacity:0;pointer-events:none',
+          viewOn: !editing, inOn: on && isTxt(r) && !(editing && st.infDt), dtOn: editing && !!st.infDt,
+          dtV: JSON.stringify({ s: (cur.match(/^(\d{4})[.\-\/](\d{2})[.\-\/](\d{2})/) || []).slice(1).join('-'), ts: '', e: '', te: '' }),
+          dtDone: (ev) => { const d = ev && ev.detail; if (!d || me.state.infEd !== id) return; if (d.kind === 'cancel') { me.setState({ infEd: null, infDt: false }); focus('[data-infin="' + id + '"]'); return; }
+            const x = d.value || {}, v = x.s ? String(x.s).replace(/-/g, '.') : ''; commit(r, id, v); if (d.kind === 'enter') focus('[data-infin="' + id + '"]'); else leaveOut(); }, inCss: editing ? 'display:block;position:static;width:100%;opacity:1;pointer-events:auto' : 'position:absolute;left:0;top:0;width:1px;opacity:0;pointer-events:none',
           val: editing ? (st.infV == null ? cur : st.infV) : '', ph: (E && E.ph) || '', max: (E && E.max) || 524288,
-          inInput: (e) => { const v = (e && e.target && e.target.value) || ''; if (me.state.infEd !== id) { me._infEsc = 0; me.setState({ infEd: id, infV: v }); } else me.setState({ infV: v }); },
+          inInput: (e) => { const v = (e && e.target && e.target.value) || ''; if (me.state.infEd !== id) { me._infEsc = 0; me.setState({ infEd: id, infV: v, infDt: false }); } else me.setState({ infV: v }); },
           inKey: (e) => { if (!e) return; if (e.stopPropagation) e.stopPropagation(); if (e.isComposing) return; const k = e.key;
             if (me.state.infEd !== id) { if (k === 'Backspace' || k === 'Delete') { e.preventDefault(); startEd(r, id, ''); return; } rowKey(e); return; }
             if (k === 'Enter') { e.preventDefault(); me._infEsc = 1; commit(r, id, e.target.value); e.target.value = ''; focus('[data-infin="' + id + '"]'); }
