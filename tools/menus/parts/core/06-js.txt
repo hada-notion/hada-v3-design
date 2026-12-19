@@ -214,16 +214,16 @@
     return j === 0 || (j === 8 && a === '으로') ? b : a; }
   // C-P14 05 연락처: 숫자만, 하이픈 자동, +82 → 0
   fmtPh(s) { let d = String(s || '').replace(/[^0-9+]/g, ''); if (d.indexOf('+82') === 0) d = '0' + d.slice(3); d = d.replace(/\D/g, '').slice(0, 11); if (d.length <= 3) return d; if (d.length <= 7) return d.slice(0, 3) + '-' + d.slice(3); return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7); }
-  phErr(v) { const d = String(v || '').replace(/\D/g, ''); if (!d) return ''; if (!/^01/.test(d)) return '번호 꼴이 맞지 않습니다. 010-0000-0000 꼴로 적어 주세요.'; if (d.length < 10) return '번호가 짧습니다. 010-0000-0000 꼴로 적어 주세요.'; return ''; }
+  phErr(v) { const d = String(v || '').replace(/\D/g, ''); if (!d) return ''; if (!/^01/.test(d)) return '번호 꼴이 맞지 않아요. 010-0000-0000 꼴로 적어 주세요.'; if (d.length < 10) return '번호가 짧아요. 010-0000-0000 꼴로 적어 주세요.'; return ''; }
   // C-P14 06 생년월일: 입력 먼저, 점 자동, 만 나이
   fmtBd(s) { const d = String(s || '').replace(/\D/g, '').slice(0, 8); if (d.length <= 4) return d; if (d.length <= 6) return d.slice(0, 4) + '.' + d.slice(4); return d.slice(0, 4) + '.' + d.slice(4, 6) + '.' + d.slice(6); }
   bdInfo(v) {
     const d = String(v || '').replace(/\D/g, ''); if (!d) return {};
     if (d.length < 8) return { err: '날짜를 끝까지 적어 주세요. 예: 2012.03.14' };
     const y = +d.slice(0, 4), m = +d.slice(4, 6), dd = +d.slice(6, 8);
-    if (m < 1 || m > 12) return { err: '없는 날짜입니다. 월은 1~12로 적어 주세요.' };
-    const max = new Date(y, m, 0).getDate(); if (dd < 1 || dd > max) return { err: '없는 날짜입니다. ' + m + '월은 ' + max + '일까지입니다.' };
-    const t = new Date(); if (new Date(y, m - 1, dd) > t) return { err: '오늘 뒤 날짜는 적을 수 없습니다.' };
+    if (m < 1 || m > 12) return { err: '없는 날짜예요. 월은 1~12로 적어 주세요.' };
+    const max = new Date(y, m, 0).getDate(); if (dd < 1 || dd > max) return { err: '없는 날짜예요. ' + m + '월은 ' + max + '일까지입니다.' };
+    const t = new Date(); if (new Date(y, m - 1, dd) > t) return { err: '오늘 뒤 날짜는 적을 수 없어요.' };
     let age = t.getFullYear() - y; if (t.getMonth() + 1 < m || (t.getMonth() + 1 === m && t.getDate() < dd)) age--;
     return { age: '만 ' + age + '세', ymd: d.slice(0, 4) + '/' + d.slice(4, 6) + '/' + d.slice(6, 8) };
   }

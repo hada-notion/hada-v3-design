@@ -47,7 +47,7 @@ const c01 = card("01", "칸 바로 수정 — 여섯 가지 모양", "학생 보
     st("보기", panel(irow("학교", "새봄중학교", "view") + irow("생년월일", "", "view")), 440),
     st("마우스 올림 — 회색 " + HOVER, panel(irow("학교", "새봄중학교", "hover")), 440),
     st("고치는 중 — 글자 칸(주소 · 연락처)", panel(irow("주소", "새봄시 가온", "edit")), 440),
-    st("오류 — 칸 아래 한 줄", panel(irow("생년월일", "2012.13.40", "err", { cal: true, errT: "없는 날짜입니다. 월은 1~12로 적어 주세요." })), 440),
+    st("오류 — 칸 아래 한 줄", panel(irow("생년월일", "2012.13.40", "err", { cal: true, errT: "없는 날짜예요. 월은 1~12로 적어 주세요." })), 440),
     st("저장됨 + 되돌리기 토스트", panel(irow("학교", "새봄고등학교", "saved")) + `<div style="margin-top:8px">${undoToast("학교를 바꿨습니다")}</div>`, 440),
     st("성별 — 칩이 아니라 드롭다운(닫힘)", panel(ddRow("성별", ddBtn("여학생", { empty: "성별 고르기" }))), 440),
   ].join("")) + ul([
@@ -142,7 +142,7 @@ const newBox = (inner, foot) => `<div style="width:440px;box-sizing:border-box;b
 const c07 = card("07", "새 학생 저장 줄 — 취소 · 임시 저장 · 저장", "학생 > 학생 > \"+ 학생 추가\" 보조창(C-P14를 이 규칙으로 바꿈).", "새 학생은 [저장]을 눌러야만 표에 들어감. 입력하는 동안은 표 · 탭 개수에 안 들어가고(\"저장 전\"), 칸 모양은 02와 같음.",
   well([
     st("막 열림", newBox(newTop("") + `<div style="padding:12px 18px">${grp("기본", [irow("학교", ""), irow("학년", ""), irow("성별", ""), irow("상태", "", "view", { node: `<span style="display:inline-flex;align-items:center;gap:5px;color:${INK}"><span style="width:7px;height:7px;border-radius:50%;background:${INFO}"></span>신규문의</span><span style="font-size:12px;color:${G}">· 자동</span>` })], true)}</div>`, nfoot({ t: "이름을 적으면 저장됩니다", noTemp: false })), 440),
-    st("저장할 때 — 오류 칸을 열어 줌", newBox(newTop("김하늘") + `<div style="padding:12px 18px">${grp("기본", [irow("학교", "새봄중학교"), irow("생년월일", "2012.13.40", "err", { errT: "없는 날짜입니다. 월은 1~12로 적어 주세요." })], true)}${grp("문의", [irow("문의 일시", "2026.12.08 09:40", "view", { node: `<span style="color:${INK}">2026.12.08 09:40</span><span style="font-size:12px;color:${G}">만든 때로 자동 · 고칠 수 있음</span>` })])}</div>`, nfoot({ t: "고칠 곳이 있습니다", warn: true })), 440),
+    st("저장할 때 — 오류 칸을 열어 줌", newBox(newTop("김하늘") + `<div style="padding:12px 18px">${grp("기본", [irow("학교", "새봄중학교"), irow("생년월일", "2012.13.40", "err", { errT: "없는 날짜예요. 월은 1~12로 적어 주세요." })], true)}${grp("문의", [irow("문의 일시", "2026.12.08 09:40", "view", { node: `<span style="color:${INK}">2026.12.08 09:40</span><span style="font-size:12px;color:${G}">만든 때로 자동 · 고칠 수 있음</span>` })])}</div>`, nfoot({ t: "고칠 곳이 있습니다", warn: true })), 440),
     st("닫으면 — 임시 저장 토스트", `<div style="width:440px;display:flex;flex-direction:column;gap:8px">${toast("임시 저장했습니다 · + 학생 추가에서 이어 씁니다", "열기")}</div>`, 440),
   ].join("")) + ul([
     "[취소] 글자 단추(" + GRAY + ") · [임시 저장] 흰 바탕 테두리 · [저장] 파랑 채움 700, 모두 36px · 모서리 8px. " + KS("Ctrl", "Enter") + " = 저장. 새 학생에는 [수정] · 입력하면 바로 저장이 없음.",
@@ -199,7 +199,7 @@ const c10 = card("10", "생년월일 줄의 만 나이", "정보 탭 · 새 학�
   well([
     st("닫힌 줄 — 값 옆에 붙음", panel(irow("생년월일", "2012.03.14", "view", { age: "만 14세" })), 440),
     st("고치는 중 — 칸 안 오른쪽, 달력 단추 왼쪽", panel(irow("생년월일", "2012.03.14", "edit", { age: "만 14세", cal: true })), 440),
-    st("오류 · 비어 있음 — 나이 없음", panel(irow("생년월일", "2012.13.40", "err", { cal: true, errT: "없는 날짜입니다. 월은 1~12로 적어 주세요." }) + irow("생년월일", "")), 440),
+    st("오류 · 비어 있음 — 나이 없음", panel(irow("생년월일", "2012.13.40", "err", { cal: true, errT: "없는 날짜예요. 월은 1~12로 적어 주세요." }) + irow("생년월일", "")), 440),
   ].join("")) + ul([
     "닫힌 줄: 값 뒤 8px 띄워 12px 회색 " + G + ". 고치는 중: 칸 안 오른쪽 끝에서 44px(달력 단추 32px 왼쪽), 12px 회색, 클릭은 칸으로 통과.",
     "나이는 오늘 날짜 기준 만 나이(생일 지나야 한 살 더).",
