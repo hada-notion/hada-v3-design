@@ -1076,8 +1076,7 @@ class Component extends DCLogic {
   awKeep() { const LX = Object.assign({}, this.state.lx || {}, { aw: this.awNow() }); this.setState({ lx: LX }); }
   awStart(e) { if (e && e.preventDefault) e.preventDefault(); const t = Date.now(); if (this._awT && t - this._awT < 350) { this._awT = 0; this.setState({ aw: 380 }); this.awKeep(); return; } this._awT = t;
     const el = this.awEl(), own = !!(el && el.getAttribute('data-pg') === '1'), sc = !own && el && el.offsetWidth ? (el.getBoundingClientRect().width / el.offsetWidth) || 1 : 1, w0 = el && !own ? el.offsetWidth : this.awNow(), x0 = e.clientX;
-    const ifr = own && el ? el.querySelector('iframe[data-pgown]') : null; if (ifr) ifr.style.pointerEvents = 'none';
-    const mv = (ev) => this.setState({ aw: this.awClamp(w0 + (x0 - ev.clientX) / sc) }); const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (ifr) ifr.style.pointerEvents = ''; this.awKeep(); };
+    const mv = (ev) => this.setState({ aw: this.awClamp(w0 + (x0 - ev.clientX) / sc) }); const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); this.awKeep(); };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); }
   awKeyH(e) { const k = e && e.key; if (k !== 'ArrowLeft' && k !== 'ArrowRight') return; if (e.preventDefault) e.preventDefault(); this.setState({ aw: this.awClamp(this.awNow() + (k === 'ArrowLeft' ? 24 : -24)) }); this.awKeep(); }
   frProf() { let m = null; try { m = (typeof parent !== 'undefined' && parent !== window && parent.hadaSrv && parent.hadaMe) || null; } catch (e) { m = null; }
@@ -1824,7 +1823,6 @@ draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
         if (o && o.pg === true && at) {
           try { var R = typeof C.rows === 'function' ? C.rows() : (typeof C.stuData === 'function' ? C.stuData() : []), i = 'row' in o ? o.row : C.state.row, key = R && R[i] && C.rowKey ? C.rowKey(R[i]) : ''; if (key) { window.top.location.hash = at + '/' + enc(key); return; } } catch (e) { }
         }
-        if (qv('open') && o && o.aside === false) { try { window.parent.postMessage({ hadaAsClose: 1 }, '*'); } catch (e) { } }
         var rv = set0(o, cb); if (qv('open') && PC && o && o.lx) { try { window.parent.postMessage({ hadaLx: o.lx }, '*'); } catch (e) { } }
         if (qv('open') && PC) setTimeout(function () { try { var R = C.rows(), r = R && C.state.row != null ? R[C.state.row] : null, k = qv('open'); if (C.state.aside !== false && (!r || String(C.rowKey(r)) !== String(k)) && typeof openRow === 'function') openRow(k); } catch (e) { } }, 0);
         return rv;

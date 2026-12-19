@@ -1030,8 +1030,7 @@ class Component extends DCLogic {
   awKeep() { const LX = Object.assign({}, this.state.lx || {}, { aw: this.awNow() }); this.setState({ lx: LX }); }
   awStart(e) { if (e && e.preventDefault) e.preventDefault(); const t = Date.now(); if (this._awT && t - this._awT < 350) { this._awT = 0; this.setState({ aw: 380 }); this.awKeep(); return; } this._awT = t;
     const el = this.awEl(), own = !!(el && el.getAttribute('data-pg') === '1'), sc = !own && el && el.offsetWidth ? (el.getBoundingClientRect().width / el.offsetWidth) || 1 : 1, w0 = el && !own ? el.offsetWidth : this.awNow(), x0 = e.clientX;   /* 개별 페이지(⤢)에서는 보조창 칸이 쪽 전체 폭이라 재지 않고 저장값에서 시작 */
-    const ifr = own && el ? el.querySelector('iframe[data-pgown]') : null; if (ifr) ifr.style.pointerEvents = 'none';   /* 끄는 동안 끼움 화면이 마우스를 가로채지 않게 */
-    const mv = (ev) => this.setState({ aw: this.awClamp(w0 + (x0 - ev.clientX) / sc) }); const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (ifr) ifr.style.pointerEvents = ''; this.awKeep(); };
+    const mv = (ev) => this.setState({ aw: this.awClamp(w0 + (x0 - ev.clientX) / sc) }); const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); this.awKeep(); };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); }
   awKeyH(e) { const k = e && e.key; if (k !== 'ArrowLeft' && k !== 'ArrowRight') return; if (e.preventDefault) e.preventDefault(); this.setState({ aw: this.awClamp(this.awNow() + (k === 'ArrowLeft' ? 24 : -24)) }); this.awKeep(); }
   // 좁은 폭 규칙(대표 261208 A안 → 기본 틀): 본문(보조창 뺀 폭)이 680보다 좁으면 서브 메뉴를 접음(채팅 칸은 뗌 261213 — o.chat은 늘 false).
