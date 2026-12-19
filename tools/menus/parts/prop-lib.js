@@ -91,9 +91,9 @@
     const val = (k) => (k === '@' ? String(r.name) : String(this.attrShow(r, k) || '').trim()), J = (L) => (L || []).map(val).filter(Boolean);
     let t = J(D.t).join(' '); if (D.strip) { const x = val(D.strip); if (x && t.indexOf(x) === 0) t = t.slice(x.length).trim(); } if (t && D.tSuf) t += D.tSuf; if (!t) t = D.tDef || String(r.name);
     const s = J(D.s).filter((x) => x !== t && t.indexOf(x) < 0).join(' · '); return { t, s }; }
-  propNameTail(r) { { const T = this.ttlOf(r); if (T) return { nName: T.t, nMetaOn: !!T.s, nMeta: T.s }; } const P = this.SPEC(), k = P.tnLink || this.propLinkKind({ name: P.tn || '' }); if (!r || !r.name || (k !== '학생' && k !== '학교')) return {}; const L = this.propLink(k, r.name, r); return L && L.tail ? { nMetaOn: true, nMeta: L.tail, nName: L.name } : {}; }
+  propNameTail(r) { { const T = this.ttlOf(r); if (T) return { nName: T.t, nMetaOn: !!T.s, nMeta: T.s }; } const P = this.SPEC(), k = P.tnLink || this.propLinkKind({ name: P.tn || '' }); if (!r || !r.name || (k !== '학생' && k !== '학교')) return {}; const L = this.propLink(k, r.name, r); return L && L.tail ? (k === '학생' ? { nMetaOn: false, nMeta: '', nName: L.name + '(' + L.tail + ')' } : { nMetaOn: true, nMeta: L.tail, nName: L.name }) : {}; }
   /* 확인창 대상 이름(대표 261214 ④): 대상 종류(whoK, 없으면 whoT 낱말)가 학생 · 학교 · 학부모면 이름 뒤 꼬리까지 글로(확인창은 글 한 줄) — 표 · 보조창과 같은 propLink */
-  propWhoList(k, L) { const K = String(k || ''); if (!['학생', '학교', '학부모'].includes(K)) return L; return L.map((n) => { const x = this.propLink(K, n); return x ? x.name + (x.tail ? ' ' + x.tail : '') : n; }); }
+  propWhoList(k, L) { const K = String(k || ''); if (!['학생', '학교', '학부모'].includes(K)) return L; return L.map((n) => { const x = this.propLink(K, n); return x ? x.name + (x.tail ? (K === '학생' ? '(' + x.tail + ')' : ' ' + x.tail) : '') : n; }); }
   // ── ○새 종류: 사람 (기획 1-11) — 화면 없이 도는 값 · 모양 규칙. 서버 값 꼴은 그대로(이름 글 또는 쉼표로 이은 이름들, 열쇠 저장은 서버가 열쇠를 줄 때 부르는 쪽 몫) ──
   /* 사람 칸의 대상 종류 = 직원 | 학생 (선언 사람(학생) · 옛 꼴은 학생 칸 이름) */
   propPersonKind(c) { const k = c && (c.link || (c.prop && this.propParse(c.prop).o.find((x) => x === '직원' || x === '학생'))); return k === '학생' ? '학생' : (k === '직원' || (c && c.staff) ? '직원' : (this.stuColQ && c && this.stuColQ(c.name || '') ? '학생' : '직원')); }
