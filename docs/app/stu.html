@@ -6100,7 +6100,7 @@ class Component extends DCLogic {
     return { nmT: nm || o.ph || '', nInk: nm ? '#1F1E1B' : '#9A978F', ini: nm ? Array.from(nm)[0] : '새', aBg: nm ? o.ink : '#9A978F', bg: o.bg, ink: o.ink };
   }
   embedVals0(E, c, noDr) {
-    if (!E) return { on: false };
+    if (!E || typeof E.rows !== 'function') return { on: false };
     const S = this.state, CS = (S.emCal || {})[(E.id || E.t)] || {}, stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); }, ek = E.id || E.t, K0 = E.kinds || ['list'], NOTB = !(c && c.pg) || (typeof this.narrow === 'function' && this.narrow()), K = K0, k0 = E.cfgK ? this.bcfgOf(E.cfgK).k : (S.emK || {})[ek], kind = K.indexOf(k0) >= 0 ? k0 : (E.kind || K[0]);
     const all = E.rows() || [], n = all.length, KN = { list: '목록', card: '카드', table: '표', mx: '교차표', check: '체크', cal: '캘린더', chart: '차트', gh: '갤러리 가로', gv: '갤러리 세로', feed: '피드' }, P = E.perm || {}, rk = (x) => String(E.key(x));
     const open = (x) => (e) => { stop(e); if (E.go) { E.go(x, e); return; } if (E.page && E.page.kind) { this.setState({ apg: { kind: E.page.kind, key: E.page.key ? E.page.key(x) : rk(x), dtab: (this.state || {}).dtab || 0 }, dtab: 0, emDr: null }); return; } this.setState({ emDr: { ek, pk: E.pk, k: rk(x) } }); };

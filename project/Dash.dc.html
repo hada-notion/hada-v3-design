@@ -4535,7 +4535,7 @@ class Component extends DCLogic {
     return { nmT: nm || o.ph || '', nInk: nm ? '#1F1E1B' : '#9A978F', ini: nm ? Array.from(nm)[0] : '새', aBg: nm ? o.ink : '#9A978F', bg: o.bg, ink: o.ink };
   }
   embedVals0(E, c, noDr) {
-    if (!E) return { on: false };
+    if (!E || typeof E.rows !== 'function') return { on: false };   /* 끼움 탭(E.menu — 줄 목록 없음)을 끼울 수 없을 때(껍데기 없이 화면만 연 경우) = 그리지 않음, 오류 대신(회귀 261219 '확대' 15곳) */
     const S = this.state, CS = (S.emCal || {})[(E.id || E.t)] || {}, stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); }, ek = E.id || E.t, K0 = E.kinds || ['list'], NOTB = !(c && c.pg) || (typeof this.narrow === 'function' && this.narrow()), K = K0, k0 = E.cfgK ? this.bcfgOf(E.cfgK).k : (S.emK || {})[ek], kind = K.indexOf(k0) >= 0 ? k0 : (E.kind || K[0]);   /* 보조창 · 격자 카드에도 표 · 교차표가 들어감(대표 261217 '표도 넣자' — 261215 '표는 안 들어오도록'을 바꿈 · 서버 docs/결정/화면/작은창-공용보기.md): 좁으면 첫 칸 고정 + 옆으로 밀기 */   /* 좁게 들어오는 곳(보조창 · 좁은 꼴, 대표 261215 '표는 안 들어오도록'): 표 모양은 빼고 표가 필요한 선언은 목록으로 대신 보임 */
     const all = E.rows() || [], n = all.length, KN = { list: '목록', card: '카드', table: '표', mx: '교차표', check: '체크', cal: '캘린더', chart: '차트', gh: '갤러리 가로', gv: '갤러리 세로', feed: '피드' }, P = E.perm || {}, rk = (x) => String(E.key(x));
     const open = (x) => (e) => { stop(e); if (E.go) { E.go(x, e); return; } if (E.page && E.page.kind) { this.setState({ apg: { kind: E.page.kind, key: E.page.key ? E.page.key(x) : rk(x), dtab: (this.state || {}).dtab || 0 }, dtab: 0, emDr: null }); return; } this.setState({ emDr: { ek, pk: E.pk, k: rk(x) } }); };   /* 줄 선언 page{kind, key(x)} = 보조창 안 하위 페이지로(aside-lib pages) */   /* 명세 go(줄) = 줄을 누르면 보조창 안 상세 대신 그 줄의 원본 화면으로(학생 목록 부품) */
