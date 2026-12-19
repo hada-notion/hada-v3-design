@@ -1876,6 +1876,7 @@ class Component extends DCLogic {
     this._fkSel = s ? s.key : null; setTimeout(() => this.fkApply(), 0); this.fkApply();
   }
   fkRangeEsc2(host) {   /* 날짜 칸 선택 모드의 둘째 Esc = 보조창 닫기(옛 '편집 취소'는 그 칸 값을 그대로 두는 것까지만 하고 이어 닫음) */
+    if (host && host.closest && host.closest('[data-info]')) return;   /* 정보 줄(info-lib P46) 날짜 판의 Esc는 그 줄 편집 취소까지만 — 개별 페이지가 닫혀 정보 탭이 비던 결함(261219) */
     const A = typeof document !== 'undefined' ? document.querySelector('aside[data-aside]') : null; if (!A || this.state.aside === false) return;
     const r = host && host.getBoundingClientRect ? host.getBoundingClientRect() : null, R = A.getBoundingClientRect();
     if (!(host.closest && host.closest('aside[data-aside]')) && !(r && r.left + r.width / 2 >= R.left && r.left + r.width / 2 <= R.right && r.top + r.height / 2 >= R.top && r.top + r.height / 2 <= R.bottom)) return;
@@ -3776,14 +3777,15 @@ class Component extends DCLogic {
       rows: s.rows.map((r) => { const id = r.id || r.label, E = r.edit, on = sel === id, editing = on && ed === id, open = on && op === id, kind = r.kind || (E ? '입력' : '고정'), cur = E ? String(E.value == null ? '' : E.value) : '';
         const ring = editing || open ? (me.INFRING()[kind] || 'var(--강조, #2F4FA8)') : '', bg = on && !editing && !open ? 'var(--강조-연한바탕, #E8EDF8)' : '';   /* 대표 261219: 선택 모드 = 연한 바탕(예전 정보 탭 방식, 테두리 없음) · 편집 모드 = 성격 색 테두리(입력 파랑 · 자동 주황) */
         const opts = E && E.type === 'sel' ? (E.options || []) : [], hi = st.infHi || 0;
-        const rowKey = (e) => { if (!e || e.isComposing) return; if (me.state.infEd === id && me.state.infDt) return; const k = e.key;   /* 날짜 판이 열려 있으면 키는 날짜 부품 몫 */
+        const rowKey = (e) => { if (!e || e.isComposing) return; if (me.state.infEd === id && me.state.infDt) { if (e.key === 'Escape' && e.preventDefault) e.preventDefault(); return; } const k = e.key;   /* 날짜 판 Esc는 날짜 부품이 받음 — 처리됨 표시만(앱 틀의 페이지 닫기 Esc가 같이 돌지 않게) */   /* 날짜 판이 열려 있으면 키는 날짜 부품 몫 */
           if (open) { if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); me.setState({ infHi: Math.max(0, Math.min(opts.length - 1, hi + (k === 'ArrowDown' ? 1 : -1))) }); return; }
             if (k === 'Enter') { e.preventDefault(); const o = opts[hi]; me.setState({ infOpen: null }); if (o != null && o !== E.value && E.save) { const m = E.save(o); if (m && me.flash) me.flash(m); } focus('[data-inf="' + id + '"]'); return; }
             if (k === 'Escape') { e.preventDefault(); me.setState({ infOpen: null }); return; } return; }
           if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); move(id, k === 'ArrowDown' ? 1 : -1); return; }
           if (k === 'Escape') { e.preventDefault(); me.setState({ infSel: null }); return; }
           if ((k === 'Enter' || k === 'F2') && E) { e.preventDefault(); startEd(r, id, cur); } };
-        return { id, label: r.label || '', hintOn: !!r.hint && !editing, hint: r.hint || '', act: on ? '1' : '0', ring: ring ? 'inset 0 0 0 2px ' + ring : 'none', bg, kind,
+        const vw = r.w === 'L' || (E && E.type === 'long') ? 480 : 280;   /* 값 칸 폭 = 유형별 고정(대표 261219 '창이 넓어져도 최대 크기') — 짧은 값(칩 · 날짜 · 번호 · 전화) 280 · 긴 값(주소 · 특이사항) 480. 표 열 폭도 이 두 가지로 */
+        return { id, label: r.label || '', vw, hintOn: !!r.hint && !editing, hint: r.hint || '', act: on ? '1' : '0', ring: ring ? 'inset 0 0 0 2px ' + ring : 'none', bg, kind,
           pick: (e) => { if (editing) return; if (!on) { pickRow(id); return; } if (E) startEd(r, id, cur); },
           key: rowKey, blur: () => leaveOut(),
           viewOn: !editing, inOn: on && isTxt(r) && !(editing && st.infDt), dtOn: editing && !!st.infDt,

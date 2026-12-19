@@ -1310,6 +1310,7 @@ class Component extends DCLogic {
     this._fkSel = s ? s.key : null; setTimeout(() => this.fkApply(), 0); this.fkApply();
   }
   fkRangeEsc2(host) {   /* 날짜 칸 선택 모드의 둘째 Esc = 보조창 닫기(옛 '편집 취소'는 그 칸 값을 그대로 두는 것까지만 하고 이어 닫음) */
+    if (host && host.closest && host.closest('[data-info]')) return;   /* 정보 줄(info-lib P46) 날짜 판의 Esc는 그 줄 편집 취소까지만 — 개별 페이지가 닫혀 정보 탭이 비던 결함(261219) */
     const A = typeof document !== 'undefined' ? document.querySelector('aside[data-aside]') : null; if (!A || this.state.aside === false) return;
     const r = host && host.getBoundingClientRect ? host.getBoundingClientRect() : null, R = A.getBoundingClientRect();
     if (!(host.closest && host.closest('aside[data-aside]')) && !(r && r.left + r.width / 2 >= R.left && r.left + r.width / 2 <= R.right && r.top + r.height / 2 >= R.top && r.top + r.height / 2 <= R.bottom)) return;

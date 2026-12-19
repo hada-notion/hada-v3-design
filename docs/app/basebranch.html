@@ -1329,6 +1329,7 @@ class Component extends DCLogic {
     this._fkSel = s ? s.key : null; setTimeout(() => this.fkApply(), 0); this.fkApply();
   }
   fkRangeEsc2(host) {
+    if (host && host.closest && host.closest('[data-info]')) return;
     const A = typeof document !== 'undefined' ? document.querySelector('aside[data-aside]') : null; if (!A || this.state.aside === false) return;
     const r = host && host.getBoundingClientRect ? host.getBoundingClientRect() : null, R = A.getBoundingClientRect();
     if (!(host.closest && host.closest('aside[data-aside]')) && !(r && r.left + r.width / 2 >= R.left && r.left + r.width / 2 <= R.right && r.top + r.height / 2 >= R.top && r.top + r.height / 2 <= R.bottom)) return;
