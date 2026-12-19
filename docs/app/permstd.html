@@ -1,4 +1,15 @@
-<!doctype html><html lang="ko"><head><script>(function(){try{var M='hada-v3-data',V='empty-261208';if(localStorage.getItem(M)===V)return;Object.keys(localStorage).forEach(function(k){if(k.indexOf('hada-v3')===0&&k!=='hada-v3-auth'&&k!=='hada-v3-srv'&&k!=='hada-v3-keep'&&k!=='hada-v3-zoom')localStorage.removeItem(k)});Object.keys(sessionStorage).forEach(function(k){if(k.indexOf('hada-v3')===0)sessionStorage.removeItem(k)});localStorage.setItem(M,V)}catch(e){}})()</script><script>(function(){var F={'작게':0.9,'보통':1,'크게':1.15,'아주 크게':1.3},cur=1,W=Object.getOwnPropertyDescriptor(window,'innerWidth'),H=Object.getOwnPropertyDescriptor(window,'innerHeight');if(W&&W.get&&H&&H.get){Object.defineProperty(window,'innerWidth',{configurable:true,get:function(){return Math.round(W.get.call(window)/cur)}});Object.defineProperty(window,'innerHeight',{configurable:true,get:function(){return Math.round(H.get.call(window)/cur)}})}var E=Element.prototype,R=Range.prototype,D=window.Document&&Document.prototype,K=['clientX','clientY','pageX','pageY','x','y'],O={},sc=function(r){return r&&new DOMRect(r.x/cur,r.y/cur,r.width/cur,r.height/cur)},scl=function(l){return Array.prototype.map.call(l,sc)};function inst(){if(O.on===(cur!==1))return;O.on=cur!==1;if(!O.s){O.s=1;O.g1=E.getBoundingClientRect;O.g2=E.getClientRects;if(R.getBoundingClientRect){O.r1=R.getBoundingClientRect;O.r2=R.getClientRects}O.d={};K.forEach(function(k){var d=Object.getOwnPropertyDescriptor(MouseEvent.prototype,k);if(d&&d.get)O.d[k]=d});if(D){O.ef=D.elementFromPoint;O.es=D.elementsFromPoint}}if(O.on){E.getBoundingClientRect=function(){return sc(O.g1.call(this))};E.getClientRects=function(){return scl(O.g2.call(this))};if(O.r1){R.getBoundingClientRect=function(){return sc(O.r1.call(this))};R.getClientRects=function(){return scl(O.r2.call(this))}}K.forEach(function(k){var d=O.d[k];if(d)Object.defineProperty(MouseEvent.prototype,k,{configurable:true,enumerable:d.enumerable,get:function(){return d.get.call(this)/cur}})});if(D){D.elementFromPoint=function(x,y){return O.ef.call(this,x*cur,y*cur)};D.elementsFromPoint=function(x,y){return O.es.call(this,x*cur,y*cur)}}}else{E.getBoundingClientRect=O.g1;E.getClientRects=O.g2;if(O.r1){R.getBoundingClientRect=O.r1;R.getClientRects=O.r2}K.forEach(function(k){if(O.d[k])Object.defineProperty(MouseEvent.prototype,k,O.d[k])});if(D){D.elementFromPoint=O.ef;D.elementsFromPoint=O.es}}}function ap(){try{var z=localStorage.getItem('hada-v3-zoom')||'보통',f=F[z]||1,d=document.documentElement;if(d.dataset.hzoom!==String(f)){d.dataset.hzoom=String(f);d.style.zoom=f===1?'':String(f);d.style.setProperty('--hz',String(f));cur=f;inst();try{window.dispatchEvent(new Event('resize'))}catch(e){}}}catch(e){}}window.__hzoom=ap;ap();window.addEventListener('storage',function(e){if(e.key==='hada-v3-zoom')ap()})})()</script><meta charset="utf-8"><title>하다 학원관리 v3 · permstd</title>
+<!doctype html><html lang="ko"><head><script>(function () {
+  if (typeof Storage === 'undefined' || window.__hadaLsCache) return; window.__hadaLsCache = 1;
+  var P = Storage.prototype, G = P.getItem, S = P.setItem, R = P.removeItem, C = P.clear, M = typeof WeakMap === 'function' ? new WeakMap() : null, due = false;
+  var all = []; function memo(s) { var x = M.get(s); if (!x) { x = new Map(); M.set(s, x); all.push(x); } return x; }
+  function later() { if (due) return; due = true; (typeof queueMicrotask === 'function' ? queueMicrotask : function (f) { Promise.resolve().then(f); })(function () { due = false; for (var i = 0; i < all.length; i++) all[i].clear(); }); }
+  if (!M) return;
+  P.getItem = function (k) { var x = memo(this), key = String(k); if (x.has(key)) return x.get(key); var v = G.call(this, key); x.set(key, v); later(); return v; };
+  P.setItem = function (k, v) { var x = memo(this), key = String(k); x.delete(key); try { return S.call(this, key, v); } finally { x.delete(key); } };
+  P.removeItem = function (k) { var x = memo(this), key = String(k); x.delete(key); try { return R.call(this, key); } finally { x.delete(key); } };
+  P.clear = function () { memo(this).clear(); return C.call(this); };
+})();
+</script><script>(function(){try{var M='hada-v3-data',V='empty-261208';if(localStorage.getItem(M)===V)return;Object.keys(localStorage).forEach(function(k){if(k.indexOf('hada-v3')===0&&k!=='hada-v3-auth'&&k!=='hada-v3-srv'&&k!=='hada-v3-keep'&&k!=='hada-v3-zoom')localStorage.removeItem(k)});Object.keys(sessionStorage).forEach(function(k){if(k.indexOf('hada-v3')===0)sessionStorage.removeItem(k)});localStorage.setItem(M,V)}catch(e){}})()</script><script>(function(){var F={'작게':0.9,'보통':1,'크게':1.15,'아주 크게':1.3},cur=1,W=Object.getOwnPropertyDescriptor(window,'innerWidth'),H=Object.getOwnPropertyDescriptor(window,'innerHeight');if(W&&W.get&&H&&H.get){Object.defineProperty(window,'innerWidth',{configurable:true,get:function(){return Math.round(W.get.call(window)/cur)}});Object.defineProperty(window,'innerHeight',{configurable:true,get:function(){return Math.round(H.get.call(window)/cur)}})}var E=Element.prototype,R=Range.prototype,D=window.Document&&Document.prototype,K=['clientX','clientY','pageX','pageY','x','y'],O={},sc=function(r){return r&&new DOMRect(r.x/cur,r.y/cur,r.width/cur,r.height/cur)},scl=function(l){return Array.prototype.map.call(l,sc)};function inst(){if(O.on===(cur!==1))return;O.on=cur!==1;if(!O.s){O.s=1;O.g1=E.getBoundingClientRect;O.g2=E.getClientRects;if(R.getBoundingClientRect){O.r1=R.getBoundingClientRect;O.r2=R.getClientRects}O.d={};K.forEach(function(k){var d=Object.getOwnPropertyDescriptor(MouseEvent.prototype,k);if(d&&d.get)O.d[k]=d});if(D){O.ef=D.elementFromPoint;O.es=D.elementsFromPoint}}if(O.on){E.getBoundingClientRect=function(){return sc(O.g1.call(this))};E.getClientRects=function(){return scl(O.g2.call(this))};if(O.r1){R.getBoundingClientRect=function(){return sc(O.r1.call(this))};R.getClientRects=function(){return scl(O.r2.call(this))}}K.forEach(function(k){var d=O.d[k];if(d)Object.defineProperty(MouseEvent.prototype,k,{configurable:true,enumerable:d.enumerable,get:function(){return d.get.call(this)/cur}})});if(D){D.elementFromPoint=function(x,y){return O.ef.call(this,x*cur,y*cur)};D.elementsFromPoint=function(x,y){return O.es.call(this,x*cur,y*cur)}}}else{E.getBoundingClientRect=O.g1;E.getClientRects=O.g2;if(O.r1){R.getBoundingClientRect=O.r1;R.getClientRects=O.r2}K.forEach(function(k){if(O.d[k])Object.defineProperty(MouseEvent.prototype,k,O.d[k])});if(D){D.elementFromPoint=O.ef;D.elementsFromPoint=O.es}}}function ap(){try{var z=localStorage.getItem('hada-v3-zoom')||'보통',f=F[z]||1,d=document.documentElement;if(d.dataset.hzoom!==String(f)){d.dataset.hzoom=String(f);d.style.zoom=f===1?'':String(f);d.style.setProperty('--hz',String(f));cur=f;inst();try{window.dispatchEvent(new Event('resize'))}catch(e){}}}catch(e){}}window.__hzoom=ap;ap();window.addEventListener('storage',function(e){if(e.key==='hada-v3-zoom')ap()})})()</script><meta charset="utf-8"><title>하다 학원관리 v3 · permstd</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -2349,8 +2360,10 @@ class Component extends DCLogic {
     v.togglePres = () => this.setState({ pres: !this.state.pres });
     return v;
   }
-  frBrNames() { let L = []; try { L = window.hadaBranch ? window.hadaBranch.list() : []; } catch (e) { L = []; } return L.length ? L.map((b) => ({ name: b.name, meta: b.closed ? '휴관' : '' })) : [{ name: '본관', meta: '' }, { name: '2관', meta: '' }]; }
-  brName(i) { return this.frBrNames().concat((this.state && this.state.extra) || []).map((x) => x.name)[i]; }
+  tickMemo(k, f) { const s = this.state || null; if (this._tmS !== s || !this._tmOn) { this._tmS = s; this._tm = {}; this._tmOn = true; Promise.resolve().then(() => { this._tmOn = false; }); } if (!(k in this._tm)) this._tm[k] = f(); return this._tm[k]; }
+  frBrNames() { return this.tickMemo('frBr', () => this.frBrNames0()).slice(); }
+  frBrNames0() { let L = []; try { L = window.hadaBranch ? window.hadaBranch.list() : []; } catch (e) { L = []; } return L.length ? L.map((b) => ({ name: b.name, meta: b.closed ? '휴관' : '' })) : [{ name: '본관', meta: '' }, { name: '2관', meta: '' }]; }
+  brName(i) { return this.tickMemo('brN', () => this.frBrNames0().concat((this.state && this.state.extra) || []).map((x) => x.name))[i]; }
   brOk(r) { const c = this.state ? this.state.cur : -1; if (c == null || c < 0) return true; const b = this.brName(c), x = r && r.f ? r.f['관'] : ''; return !x || !b || x === b; }
   frPage(v) { const f = this.frShellVals(), p = (v && v.page) || {}, a = p.aside || {}, c = p.chat || {};
     return { title: p.title || f.titleText || '', icon: p.icon || f.titleIcon, count: p.count == null ? '' : String(p.count),
@@ -5925,10 +5938,11 @@ class Component extends DCLogic {
   tabPrune() { return {"0-2": ["전체"], "0-7": ["전체"], "2-2": ["현황"], "2-3": ["전체"], "2-5": ["전체"], "3-0": ["전체"], "3-1": ["전체", "문의현황"], "3-4": ["전체 학생"], "3-5": ["상담현황"], "4-0": ["전체", "현황"], "4-1": ["전체"], "4-3": ["전체"], "5-0": ["현황"], "5-2": ["전체"], "5-3": ["현황"], "5-4": ["현황"], "5-5": ["전체", "현황"], "6-0": ["현황"], "6-1": ["현황"], "6-3": ["전체"], "6-4": ["전체"], "7-0": ["현황"], "7-1": ["현황"], "7-2": ["현황"], "7-3": ["전체", "현황"], "7-4": ["현황"], "7-5": ["현황"], "7-6": ["현황"], "8-0": ["계획현황"], "8-1": ["통신문현황"], "8-3": ["수료현황"], "8-4": ["발송현황"], "9-2": ["전체"], "9-3": ["전체"], "10-0": ["현황"], "10-1": ["현황"], "12-2": ["전체"], "12-3": ["전체"], "12-4": ["전체"], "12-5": ["전체"], "12-6": ["전체"], "12-7": ["전체"], "12-8": ["전체"]}; }
   tabGo(j) { this._stay = null; if (j !== (this.state.stab || 0)) this.cbFlash(); clearTimeout(this._mvT); this.HK().endNew(); this.setState({ uvPlus: true, mv: null, stab: j, row: 0, none: true, aside: false, sel: {}, anc: null, pop: null, hm: null, mm: null, fm: null }); }
   uvAll() { let raw = ''; try { raw = localStorage.getItem('hada-v3-views') || ''; } catch (e) { raw = ''; } if (raw === this._uvRaw && this._uvO) return this._uvO; let o = null; try { o = raw ? JSON.parse(raw) : null; } catch (e) { o = null; } if (o && this.oldFix) o = this.oldFix(o); if (!o || o.v !== 2 || !Array.isArray(o.L)) o = { v: 2, L: [], hide: {} }; if (!o.hide) o.hide = {}; this._uvRaw = raw; this._uvO = o; return o; }
-  uvPut(o) { try { localStorage.setItem('hada-v3-views', JSON.stringify(o)); } catch (e) { } this._uvRaw = null; this.setState({ uvT: Date.now() }); }
+  uvPut(o) { try { localStorage.setItem('hada-v3-views', JSON.stringify(o)); } catch (e) { } this._uvRaw = null; this._tmS = null; this.setState({ uvT: Date.now() }); }
   uvMenuK() { const S = this.state; return (S.rs ?? 2) + '-' + (S.ss ?? 0); }
   uvBr() { const c = this.state ? this.state.cur : -1; return c == null || c < 0 ? '' : String(this.brName(c) || ''); }
-  uvMine() { if (!this.state) return []; const A = this.uvAll(), me = this.meName(), m = this.uvMenuK(), br = this.uvBr(), hide = A.hide[me] || []; return A.L.filter((x) => x.src === m && x.br === br && (x.owner === me || (x.shared && !hide.includes(x.id)))); }
+  uvMine() { if (!this.state) return []; return (this.tickMemo ? this.tickMemo('uvMine', () => this.uvMine0()) : this.uvMine0()).slice(); }
+  uvMine0() { const A = this.uvAll(), me = this.meName(), m = this.uvMenuK(), br = this.uvBr(), hide = A.hide[me] || []; return A.L.filter((x) => x.src === m && x.br === br && (x.owner === me || (x.shared && !hide.includes(x.id)))); }
   uvShared(id) { const u = this.uvAll().L.find((x) => x.id === id); return !!(u && u.shared); }
   uvCur() { const e = this.TL()[(this.state && this.state.stab) || 0]; return e && e[2] ? this.uvAll().L.find((x) => x.id === e[2]) || null : null; }
   uvNameOk(n) { const used = this.TL().map((x) => x[0]); let m = n, i = 2; while (used.includes(m)) m = n + ' ' + (i++); return m; }
@@ -7498,7 +7512,8 @@ class Component extends DCLogic {
     v.cfRedo = () => { const before = JSON.parse(JSON.stringify(this.state.lx || {})); const m = C.redo(); this.notice(m || '다시 계산했습니다', before); }; }
   cfgKeyOf(j) { const S = this.state, jj = j === undefined ? (S.stab || 0) : j, e = this.TL()[jj], b = this.cfgKeyBase(j); return e && e[1] < 0 ? b + '@' + this.meName() : b; }
   cfgKeyBase(j) { const S = this.state, jj = j === undefined ? (S.stab || 0) : j, e = this.TL()[jj]; return (S.rs ?? 2) + '-' + (S.ss ?? 0) + '-' + (e && e[2] ? 'u:' + e[2] : e && e[0] ? 't:' + e[0] : jj); }
-  TL() { const P = this.SPEC(), SC = P.stChips, L = P.tabs.map((t, i) => [t.label, i]).filter(([, i]) => !(SC && (SC.vals || []).includes(P.tabs[i].status) && !P.tabs[i].dash) && !P.tabs[i].last).map(([lb, i]) => [lb, P.tabs[i].dash ? -2 - i : i]); if (P.chartTab && !(this.state.rs === 0 && !P.baseKeepChart)) L[P.chartFirst ? 'unshift' : 'push']([P.chartTab, -1]); if (!P.noAll || SC) L.push([SC && SC.view ? SC.view : '전체', P.tabs.length]); P.tabs.forEach((x, i) => { if (x.last) L.push([x.label, x.dash ? -2 - i : i]); }); { const PR = (this.tabPrune() || {})[this.uvMenuK()]; if (PR) for (let q = L.length - 1; q >= 0; q--) if (PR.includes(L[q][0])) L.splice(q, 1); } this.uvMine().forEach((u) => L.push([u.name, u.base, u.id])); return this.baseTabs(L, P); }
+  TL() { return (this.tickMemo ? this.tickMemo('TL', () => this.TL0()) : this.TL0()).map((x) => x.slice()); }
+  TL0() { const P = this.SPEC(), SC = P.stChips, L = P.tabs.map((t, i) => [t.label, i]).filter(([, i]) => !(SC && (SC.vals || []).includes(P.tabs[i].status) && !P.tabs[i].dash) && !P.tabs[i].last).map(([lb, i]) => [lb, P.tabs[i].dash ? -2 - i : i]); if (P.chartTab && !(this.state.rs === 0 && !P.baseKeepChart)) L[P.chartFirst ? 'unshift' : 'push']([P.chartTab, -1]); if (!P.noAll || SC) L.push([SC && SC.view ? SC.view : '전체', P.tabs.length]); P.tabs.forEach((x, i) => { if (x.last) L.push([x.label, x.dash ? -2 - i : i]); }); { const PR = (this.tabPrune() || {})[this.uvMenuK()]; if (PR) for (let q = L.length - 1; q >= 0; q--) if (PR.includes(L[q][0])) L.splice(q, 1); } this.uvMine().forEach((u) => L.push([u.name, u.base, u.id])); return this.baseTabs(L, P); }
   pcTabs(v, cur) {
     const PC = (typeof window !== 'undefined' && window.hadaPage && window.hadaPage.pc); if (!PC || !Array.isArray(PC.tabs) || !v.tabs) return; const me = v.tabs[cur] || v.tabs[0] || {};
     v.tabs = PC.tabs.map((lab, j) => (j === PC.on ? Object.assign({}, me, { label: lab, disp: 'inline-flex', k: 'pc' + j }, PC.go || PC.ips ? { ip: (PC.ips && PC.ips[j]) || 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8' } : {}) : { label: lab, ip: (PC.ips && PC.ips[j]) || 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8', on: false, k: 'pc' + j, disp: 'inline-flex', line: 'transparent', ink: '#6B6962', weight: 500, pick: () => { if (PC.go) { PC.go(j); return; } try { window.parent.postMessage({ hadaPgTab: j }, '*'); } catch (e) { } } })); }
@@ -8278,18 +8293,21 @@ comp = new C({}); if (comp.componentDidMount) setTimeout(()=>comp.componentDidMo
   if (window.hadaRole) return;
   var KEY = 'hada-v3-role', PERM = 'hada-v3-perm', ROLES = ['원장', '실장', '강사', '조교'];
   function me() { try { var m = (window.parent && window.parent.hadaMe) || window.hadaMe; return m && m.role ? String(m.role) : ''; } catch (e) { return ''; } }
-  function role() { var r = me(); if (!r) { try { r = (localStorage.getItem(KEY) || '').trim(); } catch (e) { r = ''; } } return ROLES.indexOf(r) >= 0 ? r : '원장'; }
+  var rMemo = null;
+  function role() { if (rMemo != null) return rMemo; rMemo = role0(); Promise.resolve().then(function () { rMemo = null; }); return rMemo; }
+  function role0() { var r = me(); if (!r) { try { r = (localStorage.getItem(KEY) || '').trim(); } catch (e) { r = ''; } } return ROLES.indexOf(r) >= 0 ? r : '원장'; }
   function boss() { var r = role(); return r === '원장' || r === '실장'; }
   function scope() { return role() === '강사' || role() === '조교' ? 'mine' : 'all'; }
   function P0(g, n) { if (g === '매뉴얼') return n === '직원 초대' || n === '설정' || n === '배포 · 업데이트' ? 0 : 1; return g === '재무' || g === '설정' ? 0 : g === '직원' ? 1 : 2; }
+  var pRaw = null, pObj = null;
   function perm(g, n) {
     if (boss()) return 2;
-    try { var o = JSON.parse(localStorage.getItem(PERM) || 'null'), v = o && o[g + '|' + n]; if (v != null) return Number(v); } catch (e) { }
+    try { var raw = localStorage.getItem(PERM) || 'null'; if (raw !== pRaw) { pRaw = raw; pObj = JSON.parse(raw); } var o = pObj, v = o && o[g + '|' + n]; if (v != null) return Number(v); } catch (e) { pRaw = null; pObj = null; }
     return P0(g, n);
   }
   function hides(g, n) { return perm(g, n) === 0; }
   function fire() { try { window.dispatchEvent(new Event('hada-role')); } catch (e) { } }
-  function set(r) { if (ROLES.indexOf(r) < 0) return; try { localStorage.setItem(KEY, r); } catch (e) { } fire(); }
+  function set(r) { if (ROLES.indexOf(r) < 0) return; rMemo = null; try { localStorage.setItem(KEY, r); } catch (e) { } fire(); }
   function setPerm(o) { try { localStorage.setItem(PERM, JSON.stringify(o || {})); } catch (e) { } fire(); }
   window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === PERM) fire(); });
   window.hadaRole = { ROLES: ROLES, role: role, boss: boss, scope: scope, perm: perm, hides: hides, set: set, setPerm: setPerm };
@@ -8467,13 +8485,18 @@ draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
     if (f === 'all') return -1; var n = parseInt(f, 10); return isFinite(n) && n >= 0 ? n : 0;
   }
   function isAll() { return cur() === -1; }
+  var lsRaw = null, lsOut = [];
   function list() {
-    var out = [];
-    try {
-      var o = JSON.parse(localStorage.getItem('hada-v3-screen-brhomestd') || 'null'), s = (o || {}).s || {}, a = ((s.lx || {}).add) || s.add || [];
-      (Array.isArray(a) ? a : []).forEach(function (x) { if (x && x.name) out.push({ i: out.length, name: String(x.c0 || x.name), closed: /휴관/.test(String(x.status || '')) }); });
-    } catch (e) { }
-    return out;
+    var raw = null; try { raw = localStorage.getItem('hada-v3-screen-brhomestd'); } catch (e) { raw = null; }
+    if (raw !== lsRaw) {
+      var out = [];
+      try {
+        var o = JSON.parse(raw || 'null'), s = (o || {}).s || {}, a = ((s.lx || {}).add) || s.add || [];
+        (Array.isArray(a) ? a : []).forEach(function (x) { if (x && x.name) out.push({ i: out.length, name: String(x.c0 || x.name), closed: /휴관/.test(String(x.status || '')) }); });
+      } catch (e) { }
+      lsRaw = raw; lsOut = out;
+    }
+    return lsOut.map(function (x) { return { i: x.i, name: x.name, closed: x.closed }; });
   }
   function fire() { try { window.dispatchEvent(new Event('hada-branch')); } catch (e) { } }
   function set(v) {

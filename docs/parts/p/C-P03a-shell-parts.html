@@ -579,8 +579,10 @@ class Component extends DCLogic {
     return v;
   }
   // 관 고르기(화면검사 묶음 바, 대표 261208): 한 관을 고르면 '관' 값이 다른 줄은 숨김, 전체 관이면 모두. 관 값이 없는 줄은 어느 관에서나 보임
-  frBrNames() { let L = []; try { L = window.hadaBranch ? window.hadaBranch.list() : []; } catch (e) { L = []; } return L.length ? L.map((b) => ({ name: b.name, meta: b.closed ? '휴관' : '' })) : [{ name: '본관', meta: '' }, { name: '2관', meta: '' }]; }   /* 관 목록 원본 = 홈 › 관 현황 저장(hadaBranch.list), 없으면 예시 기본 */
-  brName(i) { return this.frBrNames().concat((this.state &amp;&amp; this.state.extra) || []).map((x) => x.name)[i]; }
+  tickMemo(k, f) { const s = this.state || null; if (this._tmS !== s || !this._tmOn) { this._tmS = s; this._tm = {}; this._tmOn = true; Promise.resolve().then(() => { this._tmOn = false; }); } if (!(k in this._tm)) this._tm[k] = f(); return this._tm[k]; }   /* 한 번의 그리기(같은 state · 같은 작업) 안에서만 기억(다이어트 A 261219) — 칸 · 줄마다 불리는 관 이름 · 탭 목록 · 내 보기가 그리기 한 번에 수만 번 계산되던 것. state가 바뀌거나 작업이 끝나면 버림 */
+  frBrNames() { return this.tickMemo('frBr', () => this.frBrNames0()).slice(); }
+  frBrNames0() { let L = []; try { L = window.hadaBranch ? window.hadaBranch.list() : []; } catch (e) { L = []; } return L.length ? L.map((b) => ({ name: b.name, meta: b.closed ? '휴관' : '' })) : [{ name: '본관', meta: '' }, { name: '2관', meta: '' }]; }   /* 관 목록 원본 = 홈 › 관 현황 저장(hadaBranch.list), 없으면 예시 기본 */
+  brName(i) { return this.tickMemo('brN', () => this.frBrNames0().concat((this.state &amp;&amp; this.state.extra) || []).map((x) => x.name))[i]; }
   brOk(r) { const c = this.state ? this.state.cur : -1; if (c == null || c < 0) return true; const b = this.brName(c), x = r &amp;&amp; r.f ? r.f['관'] : ''; return !x || !b || x === b; }
   // 틀↔화면 약속(하나뿐, 대표 261208 &quot;연결의 모듈화&quot;): 화면은 그리기 값에 v.page 하나만 적고 틀은 v.page만 읽는다.
   //   v.page = { title, icon, count, aside: { on, label, close }, chat: { row } } — 비운 칸은 틀 기본값(메뉴 이름 · 메뉴 아이콘 · 알약 없음 · 보조창 닫힘 · 채팅은 메뉴 스레드)
