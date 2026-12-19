@@ -94,7 +94,7 @@ const hdr = (P, tabs, o, sb) => hd(P, Object.assign({ tabs }, o || {}), sb);
 { COLSV = [{ name: "수업", chip: () => chipCols.수업 }, { name: "재무", chip: () => chipCols.재무 }];
   const G = [{ title: "기본 정보", rows: [{ id: "school", k: "학교", v: "예시중학교" }, { id: "grade", k: "학년", v: "중2" }, { id: "ph", k: "연락처", v: "010-0000-0001" }] }, { title: "관련 항목", rows: [{ id: "cls", k: "수업", v: "수학 A반 · 월·수 16:00" }, { id: "fin", k: "재무", v: "12월 수강료 미납 1건" }] }];
   const sv = secs(G, {}, 0), sEd = secs(G, { ie: "ph", ed: { ph: "010-0000-00" } }, 1);
-  const bad = sEd[0].rows.find((r) => r.id === "ph"); bad.errOn = true; bad.errT = "번호가 짧습니다. 010-0000-0000 꼴로 적어 주세요.";   // 문구 = core 06-js phErr(번호가 짧을 때) · 표시 칸 r.errOn/r.errT는 템플릿이 받는 값
+  const bad = sEd[0].rows.find((r) => r.id === "ph"); bad.errOn = true; bad.errT = "번호가 짧아요. 010-0000-0000 꼴로 적어 주세요.";   // 문구 = core 06-js phErr(번호가 짧을 때) · 표시 칸 r.errOn/r.errT는 템플릿이 받는 값
   const a1 = asideHtml("c02_a", { parts: ["head", "props"], ah: ahBase({ tabsOn: false, lineOn: true, secs: sv, propsOn: true }) });
   const a2 = asideHtml("c02_b", { parts: ["head", "props"], ah: ahBase({ tabsOn: false, lineOn: true, secs: sEd, propsOn: true, bT: "재원" }) });
   const a3 = asideHtml("c02_c", { extraBody: `<div style="font-size:12px;line-height:1.6;color:${SUB}">이름 아래 입력 칸 줄(학교 · 연락처 …)은 엔진 마크업(02-markup 표:보조창 새 줄 칸)이 그림 — 이 장의 부품 밖.</div>`, parts: ["head", "props", "foot"], ah: ahBase({ tabsOn: false, lineOn: true, bOn: false, tView: false, nwOn: true, nwErr: "1", nwLine: "1px solid " + C("빨강-6"), errOn: true, errT: "필수 항목입니다. 값을 입력해 주세요.", info: "새 학생", mOn: false, pgBtnOn: false, secs: [], propsOn: false, ftOn: true, ftTempOn: true, ftMsg: "", ftErr: "1" }) });

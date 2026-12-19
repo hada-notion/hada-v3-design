@@ -465,7 +465,7 @@
      kind = 고른 줄 링 색(입력 파랑 · 자동 주황 · 연결/고정 회색). edit 없는 줄(형제/자매 · 우선 연락 · 문의 일시)은 고르기만 — 이유 한 줄 · 가기는 1-4판(P49 · P47) */
   stuInfo(r) {
     const e = this.edBuild(r), me = this, C = (col, v) => me.ivChip(v, me.optColOf(col, v) || null), gp = e.gp || {}, sv = (key, label) => (v) => { me.stuSaveField(r, { [key]: v }, label); return ''; };
-    const PHX = '번호 꼴이 맞지 않습니다. 010-0000-0000 꼴로 적어 주세요.';   /* 숫자가 하나도 없는 글(예 abc)은 공용 판정이 빈 값으로 봐서 통과 — 여기서 막음 */
+    const PHX = '번호 꼴이 맞지 않아요. 010-0000-0000 꼴로 적어 주세요.';   /* 숫자가 하나도 없는 글(예 abc)은 공용 판정이 빈 값으로 봐서 통과 — 여기서 막음 */
     const T = (key, label, kind, ph) => ({ type: 'text', value: e[key] || '', ph: ph || '', save: (v) => { const m = kind === 'ph' && v && !/\d/.test(v) ? PHX : kind ? me.errOf(kind, v) : ''; if (m) return m; return sv(key, label)(v); } });
     const SEL = (key, label, options) => ({ type: 'sel', value: e[key] || '', options, chip: (o) => me.optColOf(label, o), save: (v) => { me.stuSaveField(r, Object.assign({ [key]: v }, key === 'school' && e.grade && me.gradesOf(v).indexOf(e.grade) < 0 ? { grade: '' } : {}), label); return ''; } });
     const PH = (g) => ({ type: 'text', value: gp[g] || '', ph: '010-0000-0000', save: (v) => { const m = v && !/\d/.test(v) ? PHX : me.errOf('ph', v); if (m) return m; const gp2 = Object.assign({}, gp, { [g]: v }), gpo = (e.gpo || []).filter((x) => x !== g); if (v) gpo.push(g); me.stuSaveField(r, { gp: gp2, gpo }, g + ' 연락처'); return ''; } });

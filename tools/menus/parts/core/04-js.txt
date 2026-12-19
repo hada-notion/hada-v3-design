@@ -216,7 +216,7 @@
   // 문의 일시: 'YYYY.MM.DD HH:MM'(입력) ↔ 'YYYY/MM/DD HH:MM'(보기)
   nowDt() { const t = new Date(), p = (x) => String(x).padStart(2, '0'); return t.getFullYear() + '.' + p(t.getMonth() + 1) + '.' + p(t.getDate()) + ' ' + p(t.getHours()) + ':' + p(t.getMinutes()); }
   fmtDt(raw) { const d = String(raw || '').replace(/\D/g, '').slice(0, 12); let o = d.slice(0, 4); if (d.length > 4) o += '.' + d.slice(4, 6); if (d.length > 6) o += '.' + d.slice(6, 8); if (d.length > 8) o += ' ' + d.slice(8, 10); if (d.length > 10) o += ':' + d.slice(10, 12); return o; }
-  dtErr(v) { const x = String(v || '').trim(); if (!x) return ''; const m = x.match(/^(\d{4})\.(\d{2})\.(\d{2})(?: (\d{2}):(\d{2}))?$/); if (!m) return '예: 2026.12.08 14:30 꼴로 적어 주세요'; const dt = new Date(+m[1], +m[2] - 1, +m[3]); if (dt.getMonth() !== +m[2] - 1 || dt.getDate() !== +m[3] || (m[4] && (+m[4] > 23 || +m[5] > 59))) return '없는 날짜·시각입니다'; return ''; }
+  dtErr(v) { const x = String(v || '').trim(); if (!x) return ''; const m = x.match(/^(\d{4})\.(\d{2})\.(\d{2})(?: (\d{2}):(\d{2}))?$/); if (!m) return '예: 2026.12.08 14:30 꼴로 적어 주세요'; const dt = new Date(+m[1], +m[2] - 1, +m[3]); if (dt.getMonth() !== +m[2] - 1 || dt.getDate() !== +m[3] || (m[4] && (+m[4] > 23 || +m[5] > 59))) return '없는 날짜·시각이에요'; return ''; }
   dtShow(v) { return String(v || '').replace(/\./g, '/'); }
   errOf(kind, v) { if (kind === 'ph') return this.phErr(v); if (kind === 'bd') return this.bdInfo(v).err || ''; if (kind === 'dt' || kind === 'day') return this.dtErr(v); return ''; }
   /* 아이콘 = 자주 쓰는 13개(ICOS0) + Feather 전체(window.HADA_FEATHER, build-app이 넣음 · 261210 대표 "feathericon 다 · 검색도") — [이름, 한글 이름, path d, 찾기 낱말] */

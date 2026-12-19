@@ -105,7 +105,7 @@
     attributeChangedCallback(n, o, v) { if (n === 'value' && v !== o) this.value = v; if (n === 'labels' && this._init) this._labels(); }
     get value() { return this._cur ? this._cur() : this._v; }
     set value(v) { if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = {}; } } this._v = v || {}; if (this._init) this._apply(this._v); }
-    _labels() { const L = (this.getAttribute('labels') || '시작,종료').split(','); const a = this.shadowRoot.querySelectorAll('.lb'); if (a[0]) a[0].textContent = L[0] || '시작'; if (a[1]) a[1].textContent = L[1] || '종료'; }
+    _labels() { const L = (this.getAttribute('labels') || '시작,종료').split(','); const a = this.shadowRoot.querySelectorAll('.lb'); if (a[0]) a[0].textContent = L[0] || '시작'; if (a[1]) a[1].textContent = L[1] || '종료'; const i1 = this.shadowRoot.getElementById('i1'); if (i1 && this.hasAttribute('single')) { i1.placeholder = 'YYYYMMDD'; i1.setAttribute('aria-label', '날짜'); } }   /* 하루만 고르는 칸에는 '시작일'이 없음(대표 261219) */
     _build() {
       const SR = this.attachShadow({ mode: 'open' }), host = this;
       SR.innerHTML = '<style>' + CSS + '</style><div class="rows">' + `      <div class="row"><span class="lb">시작</span><div class="ig"><input id="i1" class="fi" aria-label="시작일" placeholder="시작일 YYYYMMDD" maxlength="10" autocomplete="off"><input id="t1" class="fi tm" aria-label="시작 시각" placeholder="종일" maxlength="5" autocomplete="off"><button type="button" class="clr" id="c1" tabindex="-1" aria-label="시작 비우기" title="시작 비우기 (Shift+Delete)">✕</button></div></div>
