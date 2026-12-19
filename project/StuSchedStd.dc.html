@@ -2452,7 +2452,7 @@ class Component extends DCLogic {
   optListMake(o) { const I = o.items || [], hasSel = Array.isArray(o.sel);
     const rows = I.map((x, ix) => { const on = hasSel ? o.sel.includes(x.v === undefined ? x.t : x.v) : !!x.on, key = x.v === undefined ? x.t : x.v;
       const pick = hasSel ? () => { const cur = o.sel.slice(), j = cur.indexOf(key), next = o.multi ? (j < 0 ? cur.concat([key]) : cur.filter((y) => y !== key)) : [key]; if (o.onChange) o.onChange(next, x); if (!o.multi && o.close) o.close(); } : x.pick;
-      return { t: x.t, bg: x.bg || '#EFEEEB', ink: x.ink || '#4A4842', on: on ? 'true' : 'false', ck: on ? '✓' : '', rowBg: on ? '#F1F0EC' : 'transparent', mD: x.setCol ? 'inline-flex' : 'none', dgD: o.move && ix > 0 ? 'inline-flex' : 'none', dg: (e) => this.olDrag(e, ix, o.move), pick,
+      return { t: x.t, bg: x.bg || '#EFEEEB', ink: x.ink || '#4A4842', on: on ? 'true' : 'false', ck: on ? '✓' : '', rowBg: on ? '#F1F0EC' : 'transparent', mD: x.setCol ? 'inline-flex' : 'none', dgD: o.move && ix > 0 && !x.noDrag ? 'inline-flex' : 'none', dg: (e) => this.olDrag(e, ix, o.move), pick,
         more: (e) => { if (e) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); } const el0 = e && ((e.currentTarget && e.currentTarget.getBoundingClientRect && e.currentTarget.getBoundingClientRect().width > 0) ? e.currentTarget : (e.target && e.target.closest ? e.target.closest('button') : null)), R = el0 ? el0.getBoundingClientRect() : { right: 300, top: 200 }, vw = typeof window !== 'undefined' ? window.innerWidth : 1200, vh = typeof window !== 'undefined' ? window.innerHeight : 800;
           this.optMArm(); this.setState({ optM: { ol: 1, a: o.label || '', x: x.t, cc: [x.bg || '#EFEEEB'], cur: x.cur, set: x.setCol, ...this.popPlace(R.right + 6, R.top - 8) } }); } }; });
     return { id: o.id, label: o.label || '', d: o.show === false ? 'none' : 'inline-flex', open: !!o.open, tog: o.tog, close: o.close, trigT: o.trigT, tBg: o.trigC ? o.trigC[0] : 'transparent', tInk: o.trigC ? o.trigC[1] : 'inherit', tPad: o.trigC ? '0 8px' : '0', rows }; }   /* trigC = [바탕, 글자] — 고른 값을 그 값의 색 칩으로(범례처럼, 대표 261217) · 없으면 글자만('전체') */
@@ -4413,7 +4413,7 @@ class Component extends DCLogic {
       const shut = () => this.setState({ calFt: '' }), tgl = (L, n) => (L.includes(n) ? L.filter((x) => x !== n) : L.concat([n])), lab = (L) => (L.length === 0 ? '전체' : L.length === 1 ? L[0] : L[0] + ' 외 ' + (L.length - 1));
       v.calOls = [
         this.optListMake({ id: 'top', label: '분류', show: LV1 && TOPC.length > 1, move: C.pref && C.pref.move ? (i, j) => { const L = TOPC.map((t) => t.name), a = i - 1, b = j - 1; if (a < 0 || b < 0 || a >= L.length || b >= L.length || a === b) return; const [x] = L.splice(a, 1); L.splice(b, 0, x); C.pref.move(L.concat(TORD.filter((n) => !L.includes(n)))); this.setState({ optN: (this.state.optN || 0) + 1 }); } : null,   /* 칩 끌기 = 우선순위(대표 261219, 첫 줄 '전체'는 고정) */ open: FT === 'top', tog: () => this.setState({ calFt: FT === 'top' ? '' : 'top' }), close: shut, trigT: lab(CTPL), trigC: CTPL.length && TOP[CTPL[0]] ? TOP[CTPL[0]].c : null,
-          items: [mk(ALL, !CTPL.length, () => { setV({ ctp: '', ctps: [], cts: [] }); shut(); })].concat(TOPC.map((t) => mk(t, CTPL.includes(t.name), () => { { const n = tgl(CTPL, t.name); setV({ ctp: '', ctps: n.length >= TOPC.length ? [] : n, cts: [] }); }   /* 다 고르면 = 전체(대표 261217) */ }, t.name))) }),
+          items: [mk(ALL, !CTPL.length, () => { setV({ ctp: '', ctps: [], cts: [] }); shut(); })].concat(TOPC.map((t) => mk(t, CTPL.includes(t.name), () => { { const n = tgl(CTPL, t.name); setV({ ctp: '', ctps: n.length >= TOPC.length ? [] : n, cts: [] }); }   /* 다 고르면 = 전체(대표 261217) */ }, t.name))).concat(C.pref && C.pref.reset ? [{ t: '처음 상태로', bg: '#EFEEEB', ink: '#4A4842', on: false, noDrag: 1, pick: () => { C.pref.reset(); this.setState({ optN: (this.state.optN || 0) + 1 }); shut(); } }] : []) }),   /* 목록 끝 = 이 캘린더 처음 칩 · 순서로(대표 261219) */
         this.optListMake({ id: 'sub', label: '세부', show: SL.length > (LV1 ? 0 : 1), open: FT === 'sub' && SL.length > 0, tog: () => this.setState({ calFt: FT === 'sub' ? '' : 'sub' }), close: shut, trigT: lab(SSL2), trigC: SSL2.length ? ((SL.find((q) => q.t === SSL2[0]) || {}).c || null) : null,
           items: [mk(ALL, !SSL2.length, () => { setV({ cts: [] }); shut(); })].concat(SL.map((q) => mk({ name: q.t, c: q.c }, SSL2.includes(q.t), () => { { const n = tgl(SSL2, q.t); setV({ cts: n.length >= SL.length ? [] : n }); } }, (q.k || SEL) + '|' + q.t))) })]; { const SV = ((this.SPEC().stChips || {}).vals || []), NM = (LV1 ? TOPC.map((t) => t.name) : []).concat(SL.map((q) => q.t)); this._calDup = !!(SV.length && SV.some((x) => NM.includes(x))); if (this._calDup) v.scOls = []; v._calHead = v.calOls; v.calOls = []; }   /* 캘린더 분류 · 세부 = 머리 줄 필터 칩(돋보기 왼쪽, 대표 261217) — 캘린더 위 줄에는 안 둠 */   /* 캘린더의 분류 · 세부와 같은 값을 거르는 윗줄 상태 칩은 감춤(중복 없게, 대표 261217) */ } }   /* 위 줄 { const seen … 블록을 닫음 */
     /* 주간: 시간 칸(간격 = 60 · 30 · 20 · 15 · 10 · 5분, Alt+휠), 보이는 요일 1 · 5 · 7 — 하루 0시–24시 전부(대표 261217) */
@@ -4584,7 +4584,7 @@ class Component extends DCLogic {
     const P = this.SPEC(), M = this.permOf().make; if (M.v === '불가' || !this.HK().addRow) { if (!quiet) this.flash((M.v === '불가' && M.why) || (P.noun + '은 여기서 생성하지 않습니다')); return false; }   /* 추가 막힘 = permOf 한 곳(noAdd · readOnly · perm.make — C-P54 261214) */
     if (this.addBusy && this.addBusy()) { if (!quiet && this.nwFlash) this.nwFlash(); return false; } return true; }
   calNew(P) {   /* 칸 이름 → 값으로 새 줄(메뉴 hooks.addRow(init)) */
-    const K = {}; (this.SPEC().cols || []).concat(this.SPEC().xcols || []).forEach((c) => { K[c.name] = c.key; }); const init = {}; Object.keys(P).forEach((n) => { if (K[n]) init[K[n]] = P[n]; }); if (!this.calAddOk()) return; Object.keys(this.preOf()).forEach((k2) => { if (!(k2 in init)) init[k2] = this.preOf()[k2]; });   /* 필터 · 탭 값도(누른 날 · 시각이 이김) */ const tabOk = this.emptyOf(this.state.stab || 0).add; this.HK().addRow(init); if (!tabOk && this.SPEC().mvText) this.flash(this.SPEC().mvText);
+    const K = {}; (this.SPEC().cols || []).concat(this.SPEC().xcols || []).forEach((c) => { K[c.name] = c.key; }); const init = {}; Object.keys(P).forEach((n) => { if (K[n]) init[K[n]] = P[n]; }); if (!this.calAddOk()) return; Object.keys(this.preOf()).forEach((k2) => { if (!(k2 in init)) init[k2] = this.preOf()[k2]; });   /* 필터 · 탭 값도(누른 날 · 시각이 이김) */ const tabOk = this.emptyOf(this.state.stab || 0).add; { const C = this.calCfg() || {}, tt = C.top && C.top.top; if (C.pref && C.pref.ensure) { const n = tt && typeof tt === 'object' ? ((tt.map || {})[init[tt.by]] || tt.else) : (C.top && C.top.name); if (n) C.pref.ensure([n]); } }   /* 만든 줄의 분류가 꺼져 있으면 다시 켬(대표 261219) */ this.HK().addRow(init); if (!tabOk && this.SPEC().mvText) this.flash(this.SPEC().mvText);
     if (typeof setTimeout !== 'undefined') setTimeout(() => { if (!this.state.aside) return; this.ieGo('name'); let n = 0; const sel = () => { const el = typeof document !== 'undefined' && document.querySelector('input[data-ierow="name"]'); if (el) { el.focus(); el.select(); return; } if (++n < 60) setTimeout(sel, 50); }; setTimeout(sel, 0); }, 0); }   /* 만들자마자 제목 칸 입력 상태 · 글 전체 골라 둠(바로 치면 바뀜, 사용성 시험 261209 6) */
   calDd(o) { const n0 = new Date(), d = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate() + o), f2 = (n) => (n < 10 ? '0' : '') + n; return d.getFullYear() + '.' + f2(d.getMonth() + 1) + '.' + f2(d.getDate()); }
   calTm(h) { const m = Math.round(h * 60), f2 = (n) => (n < 10 ? '0' : '') + n; return f2(Math.floor(m / 60)) + ':' + f2(m % 60); }
@@ -4692,7 +4692,7 @@ class Component extends DCLogic {
   }
   calViewOk(C) { const N = ['목록', '주간', '월간', '연간', '근무표'], L = ((C && C.views) || []).map((n) => N.indexOf(n)).filter((i) => i >= 0); return L.length ? L : [0, 1, 2, 3]; }   /* 명세 cal.views(보이는 모양 이름들) — 없으면 전부 */
   calCfg() {   /* 캘린더 켜는 법 B(대표 261211): 명세 cal 선언이 있으면 그대로(cal.off = 끔), 없으면 날짜 열(type 'date')이 있으면 자동 — 날짜 = 끝 말이 없는 첫 날짜 열, 끝 날 = 이름에 끝 · 종료 · 종강이 든 날짜 열, 시작 · 끝 = type time 열, 종류 = 종류 · 구분 선택 열. 날짜 열이 없으면 null(R9). 탭마다 열이 달라 탭 열 배열 기준으로 캐시 */
-    const P = this.SPEC(); if (P.cal) return P.cal.off ? null : P.cal;
+    const P = this.SPEC(); if (P.cal) { if (P.cal.off) return null; if (P.cal.pool && !P.cal._pooled) this.calPoolApply(P.cal); return P.cal; }   /* 명세 cal.pool = 날짜 통(대표 261219) — 처음 한 번 펼침 */
     const L = this.COLS(); if (!L || !L.filter) return null; const M = this._calCfgM || (this._calCfgM = new WeakMap()); if (!M.has(L)) M.set(L, this.calCfgOf(P, L)); const b = M.get(L); return b;   /* 날짜 고르기(vw.cdc) 없앰(대표 261217) — 날짜 칸 모두 그림 */
     const k = (((this.state.cfgT || {})[this.cfgKeyOf()] || {}).vw || {}).cdc; if (!k || k === b['날짜'] || !b.dates.includes(k)) return b; const o = Object.assign({}, b, { '날짜': k }); if (o['끝날'] === k) delete o['끝날']; return o; }
   calSrcDefs(C) {   /* 일정 통합 출처(명세 cal.merge = [{ id, name, c: [바탕, 글자], off, go, rowC }]) — 어댑터는 calSrc_<id>() 가 공통 줄 [{ t, d0, d1, s, e, key, who, scope, imp }]을 돌려줌. 어댑터가 없는 출처는 건너뜀 */
@@ -4707,11 +4707,114 @@ class Component extends DCLogic {
     const R = ((this.cfgOf && this.cfgOf().fl) || {}).rules || [], sc = x && x.scope; if (!R.length || !sc) return true; const nm = (q) => String(q).split('\u2063')[0].trim();
     return R.every((r) => !Array.isArray(r) || !(r[0] in sc) || r[1] !== '이다' || [].concat(sc[r[0]] == null ? [] : sc[r[0]]).map(nm).indexOf(nm(r[2])) >= 0); }
   calSrcLines(d) { try { return (this['calSrc_' + d.id]() || []).filter((x) => x && x.d0).filter((x) => d.sVal != null ? x[d.sKey] === d.sVal : !(d.sRest && x[d.sKey] != null && d.sRest.includes(x[d.sKey]))); } catch (e) { return []; } }
+  // ── 날짜 통 = 날짜 속성 표 한 장(대표 261219 '캘린더는 정보의 단면 · 메뉴와 상관없이 혼자 작동하는 부품') ──
+  //   모든 통합 캘린더(명세 cal.pool = { id, on, own? })가 같은 표를 읽음 — 다른 것은 처음 켜진 칩(on)뿐. 1단계 8분류(근무를 업무에서 뗌) · 2단계 = 표의 이름(sbN) 또는 줄 값.
+  //   칩 순서 = 우선순위(끌어서 바꿈, 넘치면 뒤 분류부터 +n 더보기 — 막대 포함) · 순서 · 켜고 끈 상태 = 캘린더 · 사용자마다(이 기기) · 목록 끝 '처음 상태로'.
+  //   기록(rec) = 편집 불가 · 공통 일정 보조창 정보의 이동 = { menu, row, col }. 같은 날짜를 비추는 화면(수강료 납부일 · 연락처·발송기록 · 자료실 · 할 일 체크 · 법정서류)은 원본 하나만.
+  //   빼 둔 것: 학원 일정 종류 '테스트' · 가정통신문 공개일(서버 일 뒤) · 공용 저장이 없는 날짜(보강 · 학생일정 · 자료 업로드 · 출결 · 시험성적 시험일 · 퇴사일)
+  calPoolTop() { return ['학원', '업무', '근무', '학생', '학사', '수업', '재무', '발송']; }
+  calPoolC() { const P = { '학원': '파랑', '업무': '갈색', '근무': '빨강', '학생': '초록', '학사': '보라', '수업': '주황', '재무': '노랑', '발송': '분홍' }, o = {}; Object.keys(P).forEach((k) => { o[k] = this.optClr(P[k]) || this.optClr('기본'); }); return o; }
+  calPd(t) { const m = /^(\d{4})[.\/-](\d{1,2})[.\/-](\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/.exec(String(t || '').trim()); return m ? { d: new Date(+m[1], +m[2] - 1, +m[3]), s: m[4] != null ? +m[4] + (+m[5]) / 60 : null } : null; }
+  calSum(t) { const L = String(t || '').split('\n').map((x) => x.trim()).filter(Boolean); return L[0] ? (L[0].length > 60 ? L[0].slice(0, 60) + '…' : L[0]) : ''; }
+  calLs(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  calWon(n) { const v = Number(String(n == null ? '' : n).replace(/[^0-9-]/g, '')) || 0; return v.toLocaleString() + '원'; }
+  calBills() { try { if (this.billAll) return this.billAll() || []; } catch (e) { } const o = this.calLs('hada-v3-bill'); return (o && o.L) || []; }   /* 청구서 줄(재무 화면이면 그 화면 한 길 billAll) */
+  calFin(menu) { try { return window.hadaRole ? window.hadaRole.perm('재무', menu) : 2; } catch (e) { return 2; } }   /* 재무 줄 = 재무 메뉴와 같은 권한 키(보기 이상만 줄을 줌) */
+  calScr(scr, o) {   /* 화면 저장(hada-v3-screen-<scr>)의 줄을 칸 이름으로 읽는 한 길 — o = { date, end?, rec?, title?(a, v), sb?(a, v), who?, stu?, sum?, ok?(a, v) } */
+    let R = []; try { R = this.calLxRows(scr) || []; } catch (e) { R = []; } const out = [];
+    R.forEach((a) => { if (!a || !a.name) return; const v = (n) => { try { return this.calCol(scr, a, n); } catch (e) { return undefined; } }; if (o.ok && !o.ok(a, v)) return; const p = this.calPd(v(o.date)); if (!p) return; const q = o.end ? this.calPd(v(o.end)) : null;
+      out.push({ t: o.title ? o.title(a, v) : a.name, d0: p.d, d1: q && q.d > p.d ? q.d : null, s: o.end ? null : p.s, e: null, key: a.nid || a.name, who: o.who ? v(o.who) || '' : '', scope: o.stu && v(o.stu) ? { 학생: [v(o.stu)] } : {}, imp: false, sb: o.sb ? o.sb(a, v) : '', rec: !!o.rec, col: o.date, sum: o.sum ? this.calSum(typeof o.sum === 'function' ? o.sum(a, v) : v(o.sum)) : '' }); }); return out; }
+  calPool() {   /* 날짜 속성 표 — id = 어댑터 calSrc_<id> · top 1차(문자열 또는 { by, map, else }) · name 2차(sbN = 2차 이름이 이 이름, 없으면 줄 값) · menu 원본 · skip = 이 캘린더 id에서는 뺌(자기 줄로 그리는 캘린더) */
+    const W = this.calOpsWork(), WM = {}; W.forEach((k) => { WM[k] = '업무'; });
+    return [
+      { id: '운영', top: { by: 'kind', map: WM, else: '학원' }, name: '운영일정', menu: ['운영', '운영일정'], skip: ['운영일정', 'homecal'] },
+      { id: '공지', top: '학원', name: '공지', sbN: true, menu: ['운영', '공지사항'] },
+      { id: '시즌', top: '학원', name: '시즌', sbN: true, menu: ['클래스', '시즌'] },
+      { id: '할일', top: '업무', name: '할 일', sbN: true, menu: ['운영', '할 일'] },
+      { id: '기록장', top: '업무', name: '기록장', menu: ['운영', '기록장'] },
+      { id: '근무', top: '근무', name: '근무', sbN: true, menu: ['직원', '근무일정'] },
+      { id: '휴가', top: '근무', name: '휴가', sbN: true, menu: ['직원', '휴가'] },
+      { id: '휴가결재', top: '근무', name: '휴가 결재', sbN: true, menu: ['직원', '휴가'] },
+      { id: '입사', top: '근무', name: '입사', sbN: true, menu: ['직원', '직원'] },
+      { id: '상담', top: '학생', name: '상담', sbN: true, menu: ['학생', '상담'] },
+      { id: '문의', top: '학생', name: '신규문의', sbN: true, menu: ['학생', '학생 목록', '신규문의'] },
+      { id: '등록', top: '학생', name: '수강 시작 · 종료', sbN: true, menu: ['클래스', '수강학생'] },
+      { id: '휴원', top: '학생', name: '휴원', sbN: true, menu: ['클래스', '수강학생'] },
+      { id: '학사', top: '학사', name: '학사일정', menu: ['학교', '학사일정'] },
+      { id: '수업', top: '수업', name: '수업', sbN: true, rowC: true, menu: ['수업', '수업일정'] },
+      { id: '테스트', top: '수업', name: '테스트', sbN: true, menu: ['수업', '테스트'] },
+      { id: '과제', top: '수업', name: '과제', sbN: true, menu: ['수업', '과제'] },
+      { id: '학습기록', top: '수업', name: '학습기록', sbN: true, menu: ['수업', '학습기록'] },
+      { id: '납부전', top: '재무', name: '납부 전', sbN: true, menu: ['재무', '청구서'] },
+      { id: '청구', top: '재무', name: '청구', sbN: true, menu: ['재무', '청구서'] },
+      { id: '수입', top: '재무', name: '수입', sbN: true, menu: ['재무', '결제'] },
+      { id: '지출', top: '재무', name: '지출', sbN: true, menu: ['재무', '비용'] },
+      { id: '보낼보고서', top: '발송', name: '보고서 보낼 차례', sbN: true, menu: [8, 2] },
+      { id: '보낼통신문', top: '발송', name: '통신문 보낼 차례', sbN: true, menu: [8, 1] },
+      { id: '보낼계획', top: '발송', name: '학습계획 보낼 차례', sbN: true, menu: [8, 0] },
+      { id: '보낼수료', top: '발송', name: '수료 보낼 차례', sbN: true, menu: [8, 3] },
+      { id: '보고서', top: '발송', name: '보고서 보냄', sbN: true, menu: [8, 2] },
+      { id: '발송기록', top: '발송', name: '발송기록', sbN: true, rowC: true, menu: [8, 4] }]; }
+  calPoolMerge(cid) { const C = this.calPoolC(); return this.calPool().filter((d) => typeof this['calSrc_' + d.id] === 'function' && !(d.skip || []).includes(cid)).map((d) => Object.assign({ id: d.id, name: d.name, top: d.top, c: C[typeof d.top === 'string' ? d.top : d.top.else], off: false, go: d.menu[1], menu: d.menu }, d.sbN ? { sbN: true } : {}, d.rowC ? { rowC: true } : {})); }
+  calUser() { const o = this.calLs('hada-v3-app') || {}; return String(o.user || o.name || '나'); }
+  calPrefK(cid) { return 'hada-v3-calpref:' + this.calUser() + ':' + cid; }
+  calPref(cid) { const o = this.calLs(this.calPrefK(cid)); return o && typeof o === 'object' ? o : {}; }
+  calPrefPut(cid, o) { try { localStorage.setItem(this.calPrefK(cid), JSON.stringify(Object.assign({}, this.calPref(cid), o))); } catch (e) { } }
+  calPoolOrd(cid) { const T = this.calPoolTop(), P = (this.calPref(cid).ord || []).filter((n) => T.includes(n)); return P.concat(T.filter((n) => !P.includes(n))); }
+  calPoolApply(C) {   /* 명세 cal.pool → 합치기 · 분류 · 우선순위 · 저장(한 번) */
+    if (C._pooled) return C; const self = this, P = C.pool, cid = P.id, T = this.calPoolTop(), ON = (P.on || T).filter((n) => T.includes(n));
+    Object.assign(C, { _pooled: 1, lv1: true, topC: Object.assign({}, C.topC || {}, this.calPoolC()), merge: this.calPoolMerge(cid), prio: true, info: true });
+    if (P.own && !C.top) C.top = { name: P.own };
+    C.pref = { on: ON,
+      get: () => { const Q = self.calPref(cid); return Q.on ? { ctps: Q.on.length >= T.length ? [] : Q.on } : { ctps: ON.length >= T.length ? [] : ON }; },
+      put: (o) => { if ('ctps' in o) self.calPrefPut(cid, { on: o.ctps.length ? o.ctps : T }); },
+      move: (L) => self.calPrefPut(cid, { ord: L }),
+      reset: () => { try { localStorage.removeItem(self.calPrefK(cid)); } catch (e) { } },
+      ensure: (L) => { const Q = self.calPref(cid), cur = Q.on || ON; if (L.every((n) => cur.includes(n))) return; self.calPrefPut(cid, { on: cur.concat(L.filter((n) => !cur.includes(n))) }); } };
+    Object.defineProperty(C, 'topOrder', { get: () => self.calPoolOrd(cid), enumerable: true, configurable: true });
+    return C; }
+  calOpsWork() { try { const L = (this.optRows ? this.optRows('업무 일정 종류', true) : []).map((x) => String(x.n)); return L.length ? L : ['직원 회의', '할일', '청소']; } catch (e) { return ['직원 회의', '할일', '청소']; } }
+  calOpsSeed() {   /* 운영일정 예시 줄(운영 sched-block schData0이 부름) — 다른 캘린더도 운영 줄을 같은 꼴로 읽음 */
+    return [
+      ['강사 회의', '학원', '2026.12.09', '', '10:00', '11:00', '본관 교무실', '강사 전체'], ['중2 수학 A반 보강', '수업', '2026.12.10', '', '16:00', '17:30', '본관 2강의실', '중2 수학 A반'],
+      ['겨울방학 특강 설명회', '학원', '2026.12.12', '', '14:00', '15:30', '본관 3층', '중등 학부모'],
+      ['상담 주간', '학원', '2026.12.14', '2026.12.18', '', '', '상담실', '재원생 학부모'], ['2학기 성적 입력 마감', '할 일', '2026.12.16', '', '', '', '', '강사 전체'],
+      ['신입생 레벨 테스트', '수업', '2026.12.19', '', '10:00', '12:00', '본관 1강의실', '신규문의'], ['크리스마스 휴원', '학원', '2026.12.25', '', '', '', '', '전체'],
+      ['송년 발표회', '학원', '2026.12.26', '', '15:00', '17:00', '본관 3층', '초 · 중등'], ['12월 리포트 발송', '할 일', '2026.12.28', '', '', '', '', '재원생'],
+      ['12월 수강료 청구', '할 일', '2026.12.01', '', '', '', '', '재원생'],
+      ['중1 영어 B반 보강', '수업', '2026.12.03', '', '17:00', '18:30', '본관 2강의실', '중1 영어 B반'],
+      ['여름방학 특강', '학원', '2026.07.27', '2026.08.14', '', '', '본관', '중등'],
+      ['추석 연휴 휴원', '학원', '2026.09.24', '2026.09.27', '', '', '', '전체']
+    ].map(([name, kind, date, end, st, et, place, who]) => ({ k0: name, name, kind, date, end, st, et, place, who })); }
+  calOpsKind(k, name) { if (this.kindNew) return this.kindNew(k, name); const m = { '행사': '학원 행사', '학원': '학원 행사', '휴원': '학원 휴원', '회의': '직원 회의', '할 일': '할일', '기타': '할일', '학사': '학원 행사', '수업': '학원 행사' }, n = String(name || ''); if (/휴원|휴무/.test(n) && !k) return '학원 휴원'; return m[k] || k || '할일'; }
+  calSrc_운영() {   /* 운영일정 줄(예시 + 저장 hada-v3-screen-cal — 고친 값 · 지움 포함) — 종류가 업무 일정 종류면 업무, 아니면 학원 · '테스트' 종류는 빼 둠(대표 261219) */
+    const X = this.calLx('cal') || {}, del = X.del || {}, ED = X.ed || {}, D = this.calOpsSeed(); (X.add || []).forEach((a) => { if (a && !a.draft) D.push(Object.assign({}, a)); }); if (this.dupFix) this.dupFix(D, X);
+    const hm = (t) => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? +m[1] + (+m[2]) / 60 : null; }, out = [];
+    D.forEach((r0) => { if (this.isDel && this.isDel(r0, del)) return; const r = Object.assign({}, r0, ED[this.rowKey ? this.rowKey(r0) : r0.k0] || {}), kd = this.calOpsKind(r.kind, r.name); if (kd === '테스트') return; const p = this.calPd(r.date); if (!p) return; const q = this.calPd(r.end), s = hm(r.st), e = hm(r.et);
+      out.push({ t: r.name, d0: p.d, d1: q && q.d > p.d ? q.d : null, s, e: s != null && e != null && e > s ? e : null, key: this.rowKey ? this.rowKey(r0) : r.k0, who: r.who || '', room: r.place || '', scope: {}, imp: /휴원/.test(kd), sb: kd, col: '날짜', sum: this.calSum(r.memo || '') }); }); return out; }
+  calSrc_공지() { return this.calScr('notestd', { date: '날짜', rec: true, ok: (a, v) => v('종류') === '공지', who: '작성자', sum: '내용' }); }
+  calSrc_시즌() { return this.calScr('seasonstd', { date: '시작일', end: '끝일', title: (a) => a.name + ' 시즌' }); }
+  calSrc_기록장() { return this.calScr('notestd', { date: '날짜', rec: true, ok: (a, v) => v('종류') !== '공지', who: '작성자', stu: '관련 학생', sb: (a, v) => v('종류') || '기타', sum: '내용' }); }
+  calSrc_휴가결재() { return this.calScr('leavestd', { date: '결재한 때', rec: true, who: '결재자', title: (a, v) => (v('직원') || a.name) + ' ' + (v('종류') || '휴가') + ' ' + (a.status || '결재') }); }
+  calSrc_입사() { return this.calScr('staffstd', { date: '입사일', rec: true, title: (a) => a.name + ' 입사' }); }
+  calSrc_과제() { const sum = (a, v) => [v('클래스'), v('범위')].filter(Boolean).join(' · '); return [].concat(this.calScr('taskstd', { date: '출제일', title: (a) => a.name + ' 출제', sum }), this.calScr('taskstd', { date: '마감일', title: (a) => a.name + ' 마감', sum })); }
+  calSrc_학습기록() { return this.calScr('slogstd', { date: '날짜', rec: true, stu: '학생', title: (a, v) => (v('학생') || '') + ' 학습기록', sum: '내용' }); }
+  calSrc_청구() { if (this.calFin('청구서') < 1) return []; const out = []; this.calBills().forEach((x) => { const p = x && this.calPd(x.at); if (!p) return; out.push({ t: (x.name || '') + ' 청구' + (x.mon ? ' · ' + x.mon : ''), d0: p.d, d1: null, s: null, e: null, key: x.id, who: '', scope: x.name ? { 학생: [x.name] } : {}, imp: false, rec: true, col: '청구일', sum: [x.cls, x.amt ? this.calWon(x.amt) : '', x.st].filter(Boolean).join(' · ') }); }); return out; }
+  calSrc_납부전() {   /* 청구서 중 아직 안 낸 것(확정)만 청구일에 '납부 전'(청구서에 납부 기한 칸이 없음) — 재무일정에서 옮김 */
+    if (this.calFin('청구서') < 1) return []; const out = []; this.calBills().forEach((b) => { if (!b || !b.name || b.st !== '확정') return; const p = this.calPd(b.at); if (!p) return; out.push({ t: b.name + ' 납부 전 · ' + this.calWon(b.amt), d0: p.d, d1: null, s: null, e: null, key: b.id, who: '', scope: { 학생: [b.name] }, imp: true, sb: '납부 전', col: '청구일', sum: [b.cls, b.mon].filter(Boolean).join(' · ') }); }); return out; }
+  calSrc_수입() {   /* 결제 줄(paystd — 결제 완료 · 환불, 취소는 뺌) — 결제일 · 환불은 제목에 표시 = 기록 */
+    if (this.calFin('결제') < 1) return []; return this.calScr('paystd', { date: '결제일', rec: true, who: '처리자', ok: (a, v) => v('종류') === '결제 완료' || v('종류') === '환불', title: (a, v) => (a.name || '학생') + (v('종류') === '환불' ? ' 환불 · ' : ' 입금 · ') + this.calWon(v('금액')), sum: (a, v) => [v('청구서'), v('결제 방법')].filter(Boolean).join(' · ') }).map((x) => Object.assign(x, { scope: { 학생: [x.t.split(' ')[0]] } })); }
+  calSrc_지출() { if (this.calFin('비용') < 1) return []; return this.calScr('coststd', { date: '지출일', rec: true, who: '담당', title: (a, v) => a.name + ' · ' + this.calWon(v('금액')), sum: (a, v) => [v('구분'), v('결제 수단')].filter(Boolean).join(' · ') }); }
+  calSrc_보낼보고서() {   /* 주간 · 월간 보고서 중 아직 안 보낸 것 — 보낼 날 = 보고 기간 끝(주간 = 그 주 일요일 · 월간 = 말일) · 발송일정에서 옮김 */
+    return this.calScr('reportstd', { date: '기간', ok: (a, v) => (a.status === '주간' || a.status === '월간') && v('진행') !== '발송 완료', who: '작성자', stu: '학생', title: (a, v) => (v('학생') || a.name || '보고서') + ' ' + a.status + ' 보고서 (' + (v('진행') || '') + ')' }).map((x, i, L) => { const d = x.d0, u = /주간/.test(x.t) ? 'w' : 'm'; return Object.assign(x, { d0: u === 'w' ? new Date(d.getFullYear(), d.getMonth(), d.getDate() + 6) : new Date(d.getFullYear(), d.getMonth() + 1, 0), col: '기간' }); }); }
+  calSrc_보낼통신문() { const out = []; (this.calLxRows('letterstd') || []).forEach((r) => { if (r.status === '발송됨') return; let v = (n) => { try { return this.calCol('letterstd', r, n); } catch (e) { return ''; } }; const m = /^(\d{4})[.-](\d{1,2})/.exec(String(v('달') || '')); if (!m) return; out.push({ t: (r.name || '가정통신문') + ' (' + (v('대상') || '전체') + ')', d0: new Date(+m[1], +m[2] - 1, 1), d1: null, s: null, e: null, key: r.nid, who: v('작성자') || '', scope: {}, imp: false, col: '달', sum: '' }); }); return out; }
+  calSrc_보낼계획() { return this.calScr('planstd', { date: '기간', ok: (a) => a.status !== '공개', who: '강사', title: (a, v) => (v('클래스') || '') + ' 학습계획 ' + (v('주차') || '') }); }
+  calSrc_보낼수료() { return this.calScr('certstd', { date: '수료일', ok: (a) => a.status === '발송 전', who: '작성자', title: (a) => (a.name || '학생') + ' 수료보고서' }); }
+  calSrc_보고서() { return this.calScr('reportstd', { date: '발송일', rec: true, stu: '학생', who: '작성자', sum: '내용' }); }
+  calSrc_발송기록() { const L = this.calLs('hada-v3-sent') || [], out = []; (Array.isArray(L) ? L : []).forEach((x) => { const p = x && this.calPd(x.at); if (!p) return; const stu = (x.stu || []).filter(Boolean); out.push({ t: (stu[0] || x.to || '받는 사람 없음') + ' ' + (x.kind || '발송') + (x.ok === false ? ' 실패' : ''), d0: p.d, d1: null, s: p.s, e: null, key: x.id, who: x.by || '', scope: { 학생: stu }, imp: false, rec: true, col: '발송일시', sum: this.calSum(x.body), c: x.ok === false ? this.optClr('빨강') : null }); }); return out; }
   calSrc_학사() {   /* 학교 학사일정(저장 hada-v3-schools의 각 학교 events) — 등원 스케줄이 흔들리는 종류는 imp(먼저 · 접히지 않음) */
     let L = []; try { L = JSON.parse(localStorage.getItem('hada-v3-schools') || '[]') || []; } catch (e) { L = []; } const out = [], IMP = /시험|방학|소풍|휴무|축제|학교 행사|단축|개교기념/;
     L.forEach((sc) => (sc.events || []).forEach((ev) => { const d0 = this.dParse(ev.on), d1 = this.dParse(ev.end); if (!d0) return; out.push({ t: (L.length > 1 ? sc.name + ' · ' : '') + ev.name, d0, d1: d1 && d1 > d0 ? d1 : null, s: null, e: null, key: 'sc:' + sc.id + ':' + ev.id,   /* 학사일정 화면 줄 열쇠(schcal-extra k0)와 같게 — 블록을 누르면 그 줄이 보조창에 열림 */ scope: { 학교: [sc.name] }, ek: ev.kind || '기타', sb: ev.kind || '기타', imp: IMP.test(ev.kind || '') || IMP.test(ev.name || '') }); })); return out; }
-  calSrc_시험() { return (this.calSrc_학사() || []).filter((x) => x.ek === '시험'); }   /* 홈 캘린더(대표 261212): 학사일정 중 구분이 시험인 것 */
-  calSrc_학사일정() { return (this.calSrc_학사() || []).filter((x) => x.ek !== '시험'); }   /* 홈 캘린더: 시험을 뺀 학사일정 */
   calSrc_상담() {   /* 상담 기록(저장 hada-v3-rec의 상담 줄) — 취소 제외 · 한 시간 · 담당자 = who · 학생 = scope. 상담 줄은 일정에서 읽기 전용(원본 = 학생 › 상담) */
     let L = []; try { const o = JSON.parse(localStorage.getItem('hada-v3-rec') || 'null'); L = (o && o.L) || []; } catch (e) { L = []; } const out = [];
     L.forEach((x) => { if (!x || x.kind !== '상담' || x.st === '취소') return; const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{1,2}):(\d{2})/.exec(x.at || ''); if (!m) return; const stu = (x.stu || []).filter(Boolean), s0 = +m[4] + (+m[5]) / 60;
@@ -4738,28 +4841,23 @@ class Component extends DCLogic {
         if (LV.some((l) => l.who === x.who && pk(l.s) && pk(l.s) <= k && k <= (pk(l.e) || pk(l.s)))) return;
         out.push({ t: (x.who || '직원') + ' ' + (x.s || '') + (x.e ? '–' + x.e : ''), d0: d, d1: null, s, e: e != null && e > s ? e : s + 1, key: x.k || x.who, who: x.who || '', room: '', scope: {}, imp: false, sb: '근무' }); }); }
     return out; }
-  calSrc_할일() {   /* 할 일(저장 hada-v3-todo의 줄) — 마감일 있는 줄만 · 하루 종일 · 완료는 제목 끝에 표시 · 담당자 = who · 학생 = scope(원본 = 운영 › 할 일) */
-    let L = []; try { const o = JSON.parse(localStorage.getItem('hada-v3-todo') || 'null'); L = (o && o.L) || []; } catch (e) { L = []; } const out = [];
-    L.forEach((x) => { const m = /^(\d{4})[.-](\d{1,2})[.-](\d{1,2})/.exec((x && x.due) || ''); if (!m || !x.name) return; const stu = x.student ? [x.student] : [];
-      out.push({ t: x.name + (x.st === '완료' ? ' (완료)' : ''), d0: new Date(+m[1], +m[2] - 1, +m[3]), d1: null, s: null, e: null, key: x.id, who: x.who || '', scope: { 학생: stu }, imp: false, sb: x.st === '완료' ? '완료' : '진행 중' }); }); return out; }
+  calSrc_할일() {   /* 할 일(화면 저장 todostd — 마감일 있는 줄) — 하루 종일 · 완료는 제목 끝에 표시 · 담당자 = 담당 · 학생 = scope(원본 = 운영 › 할 일, 대표 261219 날짜 통: 화면 저장 한 길) */
+    return this.calScr('todostd', { date: '마감일', who: '담당', stu: '관련 학생', title: (a) => a.name + (a.status === '완료' ? ' (완료)' : ''), sb: (a) => (a.status === '완료' ? '완료' : '진행 중'), sum: '내용' }); }
   calSrc_휴가() {   /* 직원 휴가(calLeaveL — 휴가 화면 저장 원본) — 승인된 것만 · 시작일~끝일 기간 막대 · 담당자 = 휴가 직원 · 기본 꺼짐(원본 = 직원 › 근무/휴가) */
     const L = this.calLeaveL(); const out = [], pd = (t) => { const m = /^(\d{4})[.-](\d{1,2})[.-](\d{1,2})/.exec(t || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
     L.forEach((x) => { const d0 = pd(x.s); if (!d0) return; const d1 = pd(x.e);
       out.push({ t: (x.who || '직원') + (x.kind ? ' ' + x.kind : ' 휴가'), d0, d1: d1 && d1 > d0 ? d1 : null, s: null, e: null, key: x.id, who: x.who || '', scope: {}, imp: false, sb: x.kind || '휴가' }); }); return out; }
-  calSrc_휴직() {   /* 휴직 직원(저장 hada-v3-staff 의 상태 '휴직') — 월간 겹쳐 보기용, 휴가 출처와 같은 꼴 · 기본 꺼짐 */
-    let L = []; try { L = ((JSON.parse(localStorage.getItem('hada-v3-staff') || '{}') || {}).L) || []; } catch (e) { L = []; } const T0 = new Date(), d0 = new Date(T0.getFullYear(), T0.getMonth(), 1), d1 = new Date(T0.getFullYear(), T0.getMonth() + 1, 0);   /* 직원 줄에 휴직 날짜 칸이 없어 이번 달 띠로(날짜 칸이 생기면 여기서 읽음) */
-    return L.filter((x) => x && x.name && x.status === '휴직').map((x) => ({ t: x.name + ' 휴직', d0, d1, s: null, e: null, key: String(x.nid || x.id || x.name), who: x.name, scope: {}, imp: false, sb: '휴직' })); }
   calSrc_휴원() {   /* 수강학생 휴원 기간(등록 거울 hada-v3-enrrows 줄의 pz: [{ from, to }] — 수강학생 원본 lx.pause 와 같은 꼴, to 비면 미정 = 오늘까지) — 휴가 출처와 같은 꼴 · 학생 = scope */
     let L = []; try { L = ((JSON.parse(localStorage.getItem('hada-v3-enrrows') || '{}') || {}).L) || []; } catch (e) { L = []; } const out = [], pd = (t) => { const m = /^(\d{4})[.\/-](\d{1,2})[.\/-](\d{1,2})/.exec(t || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }, T0 = new Date(), TD = new Date(T0.getFullYear(), T0.getMonth(), T0.getDate());
     L.forEach((x) => { if (!x || !x.who || !Array.isArray(x.pz)) return; x.pz.forEach((q, i) => { const d0 = pd(q && q.from); if (!d0) return; let d1 = pd(q.to); if (!d1) d1 = TD > d0 ? TD : null; out.push({ t: x.who + ' 휴원', d0, d1: d1 && d1 > d0 ? d1 : null, s: null, e: null, key: String(x.id || '') + '#' + i, who: '', scope: { 학생: [x.who] }, imp: false, sb: x.cls ? '휴원 · ' + x.cls : '휴원' }); }); }); return out; }
   calSrc_문의() {   /* 학생 문의(저장 hada-v3-inq의 신규문의 줄) — 문의일 하루 종일 점 · 상태가 수강 예정이면 제목에 표시 · 담당자 = 마지막 상담 담당 · 학생 = scope · 기본 꺼짐(원본 = 학생 › 신규문의) */
     let L = []; try { const o = JSON.parse(localStorage.getItem('hada-v3-inq') || 'null'); L = (o && o.L) || []; } catch (e) { L = []; } const out = [], pd = (t) => { const m = /^(\d{4})[.-](\d{1,2})[.-](\d{1,2})/.exec(t || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
     L.forEach((x) => { if (!x || !x.name) return; const d0 = pd(x.date); if (!d0) return; out.push({ t: x.name + (x.st === '수강 예정' ? ' 수강 예정' : ' 문의'), d0, d1: null, s: null, e: null, key: x.id, who: x.who || '', scope: { 학생: [x.name] }, imp: false, sb: x.st === '수강 예정' ? '수강 예정' : '문의일' }); }); return out; }
-  calSrc_등록() {   /* 수강등록·종료(저장 hada-v3-enrrows의 줄) — 수강 시작일 · 퇴원일 각각 하루 종일 표시 · 날짜 없는(대기) 쪽은 건너뜀 · 학생 = scope · 기본 꺼짐(원본 = 클래스 › 수강학생) */
-    let L = []; try { const o = JSON.parse(localStorage.getItem('hada-v3-enrrows') || 'null'); L = (o && o.L) || []; } catch (e) { L = []; } const out = [], pd = (t) => { const m = /^(\d{4})[.-](\d{1,2})[.-](\d{1,2})/.exec(t || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
-    L.forEach((x) => { if (!x || !x.who) return; const stu = { 학생: [x.who] }, nm = x.who + (x.cls ? ' · ' + x.cls : ''), a = pd(x.s), b = pd(x.e);
-      if (a) out.push({ t: nm + ' 등록', d0: a, d1: null, s: null, e: null, key: x.id, who: '', scope: stu, imp: false, sb: '등록' });
-      if (b) out.push({ t: nm + ' 종료', d0: b, d1: null, s: null, e: null, key: x.id, who: '', scope: stu, imp: false, sb: '종료' }); }); return out; }
+  calSrc_등록() {   /* 수강 시작일 · 퇴원일(저장 hada-v3-enr lx.bx — 수강학생 원본, 법정서류 입원일 · 퇴원일과 같은 값) = 기록 · 학생 = scope(원본 = 클래스 › 수강학생) */
+    const o = this.calLs('hada-v3-enr'), L = (o && o.lx && o.lx.bx) || [], out = [];
+    L.forEach((x) => { const f = (x && x.f) || {}; if (!f['학생']) return; const nm = f['학생'] + (f['클래스'] ? ' · ' + f['클래스'] : ''), st = { 학생: [f['학생']] }, a = this.calPd(f['수강 시작일']), b = this.calPd(f['퇴원일']);
+      if (a) out.push({ t: nm + ' 수강 시작', d0: a.d, d1: null, s: null, e: null, key: x.id, who: '', scope: st, imp: false, sb: '등록', rec: true, col: '수강 시작일', sum: '' });
+      if (b) out.push({ t: nm + ' 수강 종료', d0: b.d, d1: null, s: null, e: null, key: x.id, who: '', scope: st, imp: false, sb: '종료', rec: true, col: '퇴원일', sum: f['퇴원 사유'] || '' }); }); return out; }
   calCfgOf(P, L) {   /* 날짜 열로 만든 기본 캘린더 명세(탭 열 배열마다 한 번) — dates = 날짜로 고를 수 있는 열 이름들 */
     const A = L.filter((c) => !c.hidden && c.type !== 'img').concat(P.xcols || []), D = A.filter((c) => c.type === 'date' && !c.calNo), E = this.PROP_RX().end;
     let out = null; if (D.length) { const d0 = D.find((c) => !E.test(c.name)) || D[0], e0 = D.find((c) => c !== d0 && E.test(c.name)), T = A.filter((c) => c.type === 'time'), sel = A.find((c) => c.type === 'sel' && this.PROP_RX().kind.test(c.name));
@@ -7849,7 +7947,7 @@ class Component extends DCLogic {
   actMoreItems(r) { const M = this._actMore || []; if (!M.length) return []; return M.map((a, i) => ({ label: a.label, d: 'M5 12h14', sub: a.off ? '못 함' : '', ink: a.off ? '#9A978F' : '#1F1E1B', sep: false, pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (a.off) this.flash(a.off); else if (a.go) a.go(); } })); }
   // ○학생일정 — 표준 표 페이지(261210 대표 "전부 옮기고"): 기본 틀 + 공용 표 + 메뉴 명세(tools/db-specs.cjs "stusched"의 탭 · 열을 그대로). 데이터 = 예시 + 브라우저 저장(lx)
   //   tools/std/build-std.cjs(일반 표)가 명세를 읽어 이 자리를 채움 — 명세를 고치면 다시 돌린다. 시제품은 줄이 비어 있고(서버에 연결하며 채움) 줄 추가 · 수정 · 탭 옮기기 · 삭제 · 복제는 공용 표가 한다.
-  PS() { return {"id":"stusched","title":"학생일정","noun":"일정","unit":"건","tn":"항목","tabs":["일정"],"slots":null,"tabStore":null,"tabDash":null,"tabKeys":null,"rows":[],"tabCols":null,"view":3,"stChips":null,"tabColor":null,"infoCard":null,"cardOn":null,"listOn":null,"feedOn":null,"checkOn":null,"dash":null,"cal":{"날짜":"날짜","view":2,"views":["월간","주간"],"move":false,"ownOff":true,"merge":[{"id":"상담","name":"상담","split":"stage","vals":["문의","방문","오리엔테이션"],"c":["#D8F0EE","#14625D"],"go":"상담","menu":["학생","상담"]},{"id":"문의","name":"신규문의","c":["#DDF1E3","#1E6B3A"],"off":true,"go":"신규문의","menu":["학생","학생 목록","신규문의"]},{"id":"등록","name":"등록 · 종료","c":["#FDEBD9","#8A4A0B"],"off":true,"go":"수강학생","menu":["클래스","수강학생"]},{"id":"휴원","name":"휴원","c":["#ECE3F8","#5B3499"],"off":true,"go":"수강학생","menu":["클래스","수강학생"]}]},"menuLinks":null,"feed":null,"doc":null,"icon":null,"rel":null,"check":null,"noAll":true,"cols":[{"name":"날짜","key":"c0","ro":false,"type":"date"},{"name":"구분","key":"c1","ro":false,"type":"sel"}],"perm":{"make":{"v":"불가","why":"학생일정은 보기만 합니다 — 상담 · 문의 · 수강은 원래 메뉴에서 추가하고 고칩니다"},"edit":{"v":"불가","why":"학생일정은 보기만 합니다 — 원래 메뉴에서 고칩니다"},"trash":{"v":"불가","why":"학생일정은 보기만 합니다 — 원래 메뉴에서 지웁니다"},"trashKind":"none"},"links":{},"optDef":{},"master":false}; }
+  PS() { return {"id":"stusched","title":"학생일정","noun":"일정","unit":"건","tn":"항목","tabs":["일정"],"slots":null,"tabStore":null,"tabDash":null,"tabKeys":null,"rows":[],"tabCols":null,"view":3,"stChips":null,"tabColor":null,"infoCard":null,"cardOn":null,"listOn":null,"feedOn":null,"checkOn":null,"dash":null,"cal":{"날짜":"날짜","view":2,"views":["월간","주간"],"move":false,"ownOff":true,"pool":{"id":"학생일정","on":["학생"]}},"menuLinks":null,"feed":null,"doc":null,"icon":null,"rel":null,"check":null,"noAll":true,"cols":[{"name":"날짜","key":"c0","ro":false,"type":"date"},{"name":"구분","key":"c1","ro":false,"type":"sel"}],"perm":{"make":{"v":"불가","why":"학생일정은 보기만 합니다 — 상담 · 문의 · 수강은 원래 메뉴에서 추가하고 고칩니다"},"edit":{"v":"불가","why":"학생일정은 보기만 합니다 — 원래 메뉴에서 고칩니다"},"trash":{"v":"불가","why":"학생일정은 보기만 합니다 — 원래 메뉴에서 지웁니다"},"trashKind":"none"},"links":{},"optDef":{},"master":false}; }
   SPEC() { return this.slotSpec(this._spec || (this._spec = (() => { const P = this.PS(), CS = (c) => { const o = Object.assign({ name: c.name, type: c.type, get: (r) => r[c.key], ph: c.name }, (c.ro && !(this.plInputCols && (this.plInputCols() || {})[c.name])) ? {} : { key: c.key }); if (c.calNo) o.calNo = true; if (c.numUnit !== undefined) o.numUnit = c.numUnit; if (c.color) o.color = true;   /* 색 칸(명세 colX color:true) — 값 이름 → 값 표 색 한 길 */   /* 숫자 열 표시(명세 numUnit → attrShow) */   ['kind', 'pair', 'src', 'note', 'chip', 'act', 'roll', 'upload', 'readOnly', 'prop'].forEach((k) => { if (c[k] != null) o[k] = c[k]; });   /* 날짜 칸 선언(규칙 5-10, 대표 261213): 명세 dateDecl → 칸에 kind · pair · src · note */   /* 캘린더 날짜 후보에서 뺌(명세 calNo:[열 이름]) */ const OX = this.plOptX(c.name, c); if (OX) Object.assign(o, OX); if ((!OX || !OX.opts) && this.plOpts) Object.defineProperty(o, 'opts', { enumerable: true, get: () => this.plOpts(c.name) || undefined }); if (this.plColX) Object.assign(o, this.plColX(c.name) || {}); return o; }   /* plColX = 화면 덧붙임이 칸 하나를 바꿈(예: 청구 메모 칸 get · act) */, C = ['#1E6B3A', '#2349A3', '#8A4A0B', '#6B6962', '#5B3499'];
     return {
     noun: P.noun, unit: P.unit, tn: P.tn, slots: P.slots || undefined,   /* 공유 화면 + 칸별 차이(2-2-17): 명세 slots = { 메뉴 칸 이름: { tabs | tab | cols | filter | title … } } — 엔진 slotSpec이 얹음 */
