@@ -461,7 +461,7 @@
     if (e.school &&!this.SCH0.concat(LX.sch || []).includes(e.school)) LX.sch = (LX.sch || []).concat([e.school]);
     this.setState({ lx: LX }); this.notice(o.name + ' ' + (label || '정보') + this.josa(label || '정보', '을', '를') + ' 저장했습니다', before);
   }
-  /* 정보 탭 1단계(대표 261219): 공용 정보 줄(info-lib P51) + 값 모양(P43) + 제자리 편집(P44, 1-2판). 순서 문서 §3 ③ 생년 '2012(추정)' · ④ 학생 번호 기본 구역 맨 아래(자동이되 고칠 수 있음) · ⑥ 특이사항 · ⑦ 학생 꼬리 · 날짜 한 꼴.
+  /* 정보 탭 1단계(대표 261219): 공용 정보 줄(info-lib P51) + 값 모양(P43) + 제자리 편집(P44, 1-2판). 순서 문서 §3 ③ 생년 '2012(추정)' · ④ 학생 번호 기본 구역 맨 위(자동이되 고칠 수 있음 · 대표 261219 뒤 '처음으로') · 특이사항 기본 구역 맨 아래 · ⑥ 특이사항 · ⑦ 학생 꼬리 · 날짜 한 꼴.
      kind = 고른 줄 링 색(입력 파랑 · 자동 주황 · 연결/고정 회색). edit 없는 줄(형제/자매 · 우선 연락 · 문의 일시)은 고르기만 — 이유 한 줄 · 가기는 1-4판(P49 · P47) */
   stuInfo(r) {
     const e = this.edBuild(r), me = this, C = (col, v) => me.ivChip(v, me.optColOf(col, v) || null), gp = e.gp || {}, sv = (key, label) => (v) => { me.stuSaveField(r, { [key]: v }, label); return ''; };
@@ -472,10 +472,9 @@
     const sib = (e.sib || []).map((k) => (me.stuData() || []).find((q) => me.rowKey(q) === k)).filter(Boolean).map((x) => me.ivPer(me.ivStuTail(x.name, x.school, x.grade)));
     const schools = me.schList().map((x) => (typeof x === 'string' ? x : x.x || x.name || String(x)));
     return { title: '학생 정보', secs: [
-      { t: '기본', rows: [{ id: 'school', label: '학교', v: me.ivLink(e.school, '학교'), edit: SEL('school', '학교', schools) }, { id: 'grade', label: '학년', kind: '자동', v: C('학년', e.grade), edit: SEL('grade', '학년', me.gradesOf(e.school, e.grade)) }, { id: 'gender', label: '성별', v: C('성별', e.gender), edit: SEL('gender', '성별', ['여학생', '남학생']) },
+      { t: '기본', rows: [{ id: 'no', label: '학생 번호', kind: '자동', v: e.no ? me.ivText(e.no) : me.ivDim('첫 등원 때 자동'), edit: T('no', '학생 번호', null, '첫 등원 때 자동') }, { id: 'school', label: '학교', v: me.ivLink(e.school, '학교'), edit: SEL('school', '학교', schools) }, { id: 'grade', label: '학년', kind: '자동', v: C('학년', e.grade), edit: SEL('grade', '학년', me.gradesOf(e.school, e.grade)) }, { id: 'gender', label: '성별', v: C('성별', e.gender), edit: SEL('gender', '성별', ['여학생', '남학생']) },
         { id: 'bd', label: '생년월일', v: bd, hint: e.bd ? me.ivAge(e.bd) : '', edit: T('bd', '생년월일', 'bd', '2012.03.14') }, { id: 'addr', label: '주소', v: me.ivText(e.addr), edit: T('addr', '주소', null, '동·호수까지 적지 않아도 됩니다') }, { id: 'sib', label: '형제/자매', kind: '연결', v: sib },
-        { id: 'remarks', label: '특이사항', v: me.ivLong(e.remarks), edit: { type: 'long', value: e.remarks || '', ph: '강사도 보는 특이사항(2000자까지)', max: 2000, save: (v) => (String(v).length > 2000 ? '특이사항은 2000자까지' : sv('remarks', '특이사항')(v)) } },
-        { id: 'no', label: '학생 번호', kind: '자동', v: e.no ? me.ivText(e.no) : me.ivDim('첫 등원 때 자동'), edit: T('no', '학생 번호', null, '첫 등원 때 자동') }] },
+        { id: 'remarks', label: '특이사항', v: me.ivLong(e.remarks), edit: { type: 'long', value: e.remarks || '', ph: '강사도 보는 특이사항(2000자까지)', max: 2000, save: (v) => (String(v).length > 2000 ? '특이사항은 2000자까지' : sv('remarks', '특이사항')(v)) } }] },
       { t: '연락처', rows: [{ id: 'sp', label: '학생', v: me.ivText(e.sp), edit: T('sp', '학생 연락처', 'ph', '010-0000-0000') }, { id: 'gp:어머니', label: '어머니', v: me.ivText(gp['어머니']), edit: PH('어머니') }, { id: 'gp:아버지', label: '아버지', v: me.ivText(gp['아버지']), edit: PH('아버지') }, { id: 'pr', label: '우선 연락', kind: '고정', v: me.ivChip(e.pr) }] },
       { t: '문의', rows: [{ id: 'iq', label: '문의 일시', kind: '자동', v: me.ivText(me.ivDay(e.iq)) }, { id: 'src', label: '문의 경로', v: C('문의 경로', e.src), edit: SEL('src', '문의 경로', me.srcList()) }, { id: 'want', label: '희망 시작일', v: me.ivText(me.ivDay(e.want)), edit: T('want', '희망 시작일', 'day', '2026.12.20') }] }] };
   }
