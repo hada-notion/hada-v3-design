@@ -6,7 +6,7 @@
     const L = (D || []).filter((r) => r && !r.draft && r.name && (r.status === '신규문의' || r.status === '수강 예정')).map((r) => { const m = String(this.attrText(r, '문의일') || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/), x = this.stuLast(r.name); return { id: String(this.rowKey(r)), name: String(r.name), date: m ? m[1] + '.' + ('0' + m[2]).slice(-2) + '.' + ('0' + m[3]).slice(-2) : '', st: r.status, who: x ? n(x.by) : '' }; }).filter((x) => x.date);
     const j = JSON.stringify({ v: 1, L }); if (j === this._inqMirJ) return; this._inqMirJ = j;
     try { if (localStorage.getItem('hada-v3-inq') !== j) localStorage.setItem('hada-v3-inq', j); } catch (e) {} }
-  stuData() { const o = this.stuData1(); this.stuInqMirror(o); return o; }
+  stuData() { if (!this.tickMemo) { const o = this.stuData1(); this.stuInqMirror(o); return o; } return this.tickMemo('stuData', () => { const o = this.stuData1(); this.stuInqMirror(o); return o; }).slice(); }   /* 학생 줄 = 한 번의 그리기 안에서 한 번 계산(다이어트 A 261219 — 그리기마다 여러 번 계산) */
   stuData1() {
     const X = this.state.lx || {}, del = X.del || {};
     const D = this.enrMix(this.stuData0());

@@ -27,13 +27,18 @@
     if (f === 'all') return -1; var n = parseInt(f, 10); return isFinite(n) && n >= 0 ? n : 0;
   }
   function isAll() { return cur() === -1; }
+  var lsRaw = null, lsOut = [];   /* 관 목록 해석 기억(다이어트 A 261219) — 저장 글이 같으면 다시 해석하지 않음(칸마다 불려 그리기 한 번에 수만 번) */
   function list() {
-    var out = [];
-    try {
-      var o = JSON.parse(localStorage.getItem('hada-v3-screen-brhomestd') || 'null'), s = (o || {}).s || {}, a = ((s.lx || {}).add) || s.add || [];
-      (Array.isArray(a) ? a : []).forEach(function (x) { if (x && x.name) out.push({ i: out.length, name: String(x.c0 || x.name), closed: /휴관/.test(String(x.status || '')) }); });
-    } catch (e) { /* 저장이 없으면 빈 목록 */ }
-    return out;
+    var raw = null; try { raw = localStorage.getItem('hada-v3-screen-brhomestd'); } catch (e) { raw = null; }
+    if (raw !== lsRaw) {
+      var out = [];
+      try {
+        var o = JSON.parse(raw || 'null'), s = (o || {}).s || {}, a = ((s.lx || {}).add) || s.add || [];
+        (Array.isArray(a) ? a : []).forEach(function (x) { if (x && x.name) out.push({ i: out.length, name: String(x.c0 || x.name), closed: /휴관/.test(String(x.status || '')) }); });
+      } catch (e) { /* 저장이 없으면 빈 목록 */ }
+      lsRaw = raw; lsOut = out;
+    }
+    return lsOut.map(function (x) { return { i: x.i, name: x.name, closed: x.closed }; });   /* 부르는 쪽이 고쳐도 기억은 그대로(새 사본) */
   }
   function fire() { try { window.dispatchEvent(new Event('hada-branch')); } catch (e) { /* 알림 못 보내도 저장은 됨 */ } }
   function set(v) {
