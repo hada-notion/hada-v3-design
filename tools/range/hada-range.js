@@ -114,7 +114,7 @@
           <div class="pw"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
           <div class="pd" id="pd"></div></div>
           <div class="tp" id="tp"><div class="tc" id="th" role="listbox" aria-label="시"></div><div class="tc" id="tm" role="listbox" aria-label="분"></div></div>
-          <div class="pf"><span id="pi">시작일을 고르세요</span><span class="sp"></span><button class="tx" id="pc">초기화</button><button class="tx pri" id="po">확인</button></div>
+          <div class="pf"><span id="pi">시작일을 고르세요</span><span class="sp"></span><button class="tx" id="pc">취소</button><button class="tx pri" id="po">확인</button></div>
       </div>
       <div class="hint" id="hint"></div>` + '</div>' + `    </div>`;
       this._labels();
@@ -188,7 +188,7 @@ function setTime(which,v){if(which==='t1')st.ts=v;else st.te=v;
   if(!v)fillAllDay();
   if(v){var td=fromDate(new Date());if(which==='t1'&&!st.s){st.s=td;st.py=td.y;st.pm=td.m;goBody(td)}else if(which==='t2'&&!st.e){st.e=st.s||td;st.py=st.e.y;st.pm=st.e.m;goBody(st.e)}}}
 function all(){renderField();if(st.open)renderPop();emit()}
-function setOpen(v){st.open=v;st.mode='d';SR.getElementById('pop').className='pop'+(v?' on':'');if(v)place();if(v){var b=st.s||TODAY;st.py=b.y;st.pm=b.m;st.pick='s';renderPop()}renderField()}
+function setOpen(v){if(v&&!st.open)st.o0={s:st.s,e:st.e,ts:st.ts,te:st.te};st.open=v;st.mode='d';SR.getElementById('pop').className='pop'+(v?' on':'');if(v)place();if(v){var b=st.s||TODAY;st.py=b.y;st.pm=b.m;st.pick='s';renderPop()}renderField()}
 function goBody(o){}
 
 ['i1','i2','t1','t2'].forEach(function(id){var el=SR.getElementById(id);el.addEventListener('input',function(){this.dataset.d=1});el.addEventListener('change',function(){delete this.dataset.d});el.addEventListener('blur',function(){delete this.dataset.d})});
@@ -284,7 +284,7 @@ SR.addEventListener('keydown',function(e){if(e.key!=='Tab'||!st.open||st.mode!==
   if(!a||a===document.body||(a.closest&&a.closest('#pd'))||a.id==='fd'){e.preventDefault();var L=st.last||'s';SR.getElementById(e.shiftKey?(L==='s'?'i1':'i2'):(L==='s'?'t1':'t2')).focus()}});
 SR.getElementById('pp').onclick=function(){st.pm--;if(st.pm<1){st.pm=12;st.py--}renderPop()};
 SR.getElementById('pn').onclick=function(){st.pm++;if(st.pm>12){st.pm=1;st.py++}renderPop()};
-SR.getElementById('pc').onclick=function(){st.s=st.e=st.ts=st.te=null;st.mode='d';st.pick='s';all()};
+SR.getElementById('pc').onclick=function(){var o=st.o0||{};st.s=o.s||null;st.e=o.e||null;st.ts=o.ts||null;st.te=o.te||null;st.mode='d';st.pick='s';all();var a=SR.activeElement;if(a&&a.blur)a.blur();setOpen(false);done('cancel')};   /* [취소](대표 261219 — 예전 [초기화]): 판을 열 때 값으로 돌리고 닫음. 비우기는 줄 끝 ✕ */
 SR.getElementById('po').onclick=function(){setOpen(false)};
 /* 입력 모드 / 선택 모드. 클릭·Tab = 입력 모드(보조 보드 열림) · Esc = 선택 모드(보드 닫힘, 칸만 선택) · ↑↓ 시작↔종료 · ←→ 날짜↔시각 · Enter = 다시 입력 · 선택 모드에서 Esc = 완전히 나감 */
 var nav=false,IDS=['i1','t1','i2','t2'];
