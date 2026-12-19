@@ -86,6 +86,7 @@ const APPINJ = require("./app-inject.cjs");
   const r = cp.spawnSync("node", [path.join(__dirname, "par-spawn.cjs"), jf], { encoding: "utf8" });
   fs.unlinkSync(jf); injs.forEach((f) => fs.unlinkSync(f));
   if (r.status !== 0) { console.error(r.stderr); process.exit(1); } }
+const APP_OUT = [];   /* 다 만든 화면 글 — 아래에서 한 번에 나눠 씀(split-eng) */
 for (const [id, file] of SCREENS) {
   const tmp = path.join(os.tmpdir(), "app-" + process.pid + "-" + id + ".html");   /* 작업 폴더 여럿이 같이 돌려도 섞이지 않게 pid를 붙임 */
   let html = fs.readFileSync(tmp, "utf8"); fs.unlinkSync(tmp);   /* 이 실행이 만든 임시 글 — 읽고 지움 */
@@ -307,8 +308,13 @@ draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
     if (need.length) html = html.replace("</head>", () => need.map(([, f]) => "<script>" + fs.readFileSync(path.join(__dirname, "parts", f), "utf8") + "</script>").join("") + (tip ? "<script>" + TIP + "</script>" : "") + "</head>"); }
   if (html.includes("{{icoPList}}") || html.includes("icoPList")) html = html.replace("</head>", () => "<script>" + fs.readFileSync(path.join(__dirname, "icons-feather.js"), "utf8") + "</script></head>");
   html = require("./slim.cjs").slim(html, id);   /* 끼움 사본 한 벌 · 주석 빼기(tools/slim.cjs, 대표 261218 다이어트 2차) */
-  fs.writeFileSync(DOCS + "app/" + id + ".html", html);
+  APP_OUT.push({ id, html });
 }
+/* 엔진 파일 나누기(tools/split-eng.cjs, 다이어트 B 261219): 화면마다 같은 엔진 · 틀 마크업 · 부품 글을 공용 파일 docs/app/x/*.js 로 빼고 화면은 불러 씀 — 지난 공용 파일은 지움 */
+{ const r = require("./split-eng.cjs").split(APP_OUT), X = DOCS + "app/x/";
+  fs.rmSync(X, { recursive: true, force: true }); fs.mkdirSync(X, { recursive: true });
+  for (const [f, c] of Object.entries(r.files)) fs.writeFileSync(DOCS + "app/" + f, c);
+  for (const { id, html } of r.out) fs.writeFileSync(DOCS + "app/" + id + ".html", html); }
 // 입구 관 선택 그리기(C-S02) = 부품 파일 tools/app/gate-branch.js (앞 주석 두 줄은 빼고 끼움)
 // 입구 부품(로그인 · 처음 설정 · 매뉴얼 읽기 · 불러오는 중) = tools/app/gate-parts.js (앞 주석 줄은 빼고 끼움)
 const GATE_PARTS = fs.readFileSync(path.join(__dirname, "app", "gate-parts.js"), "utf8").split("\n").filter((l) => !l.startsWith("//")).join("\n").replace(/\n$/, "");
@@ -616,6 +622,8 @@ const goRoute=(R)=>{ NAV=true; clearTimeout(NAVT); NAVT=setTimeout(()=>{ NAV=fal
 function copyUrl(){ const u=location.href, ok=()=>toast('주소를 복사했습니다. 붙여넣으면 이 자리로 바로 열립니다.'), old=()=>{ const t=document.createElement('textarea'); t.value=u; t.style.cssText='position:fixed;opacity:0'; document.body.appendChild(t); t.select(); let r=false; try{ r=document.execCommand('copy'); }catch(e){} t.remove(); if(r) ok(); else toast('복사하지 못했습니다. 주소 창에서 복사해 주세요.'); };
   try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, old); else old(); }catch(e){ old(); } }
 const load=id=>{ const f=fr(id), s=f&&f.getAttribute('src'); if(f&&(!s||s==='about:blank')&&f.dataset.src) f.setAttribute('src',f.dataset.src); };
+/* 화면 글 미리 받기(대표 261219 "첫 로딩 때 많이 불러오자"): 첫 화면이 뜬 뒤 다른 화면 글을 받아만 둠(실행 안 함 — 261214에 뺀 것은 화면을 몰래 '실행'해 CPU를 쓰던 것). 공용 엔진(app/x)은 첫 화면이 이미 받음 */
+window.addEventListener('load',()=>setTimeout(()=>{ try{ document.querySelectorAll('iframe[data-src]').forEach(f=>{ const l=document.createElement('link'); l.rel='prefetch'; l.href=f.dataset.src; document.head.appendChild(l); }); }catch(e){} },1500));
 /* 살아 있는 화면 iframe은 최근 6개만(LRU, 대표 승인 261215 성능): 메뉴를 돌수록 숨은 iframe(화면 하나 평균 2MB · 노드 수천~수만)이 쌓여 문서 70개+ — 오래된 것은 src를 about:blank로 바꿔 닫음(READY도 지움). 지금 화면은 뺌. 다시 열면 새로 읽고 화면 상태는 주소 · 저장값으로 복원(PEND로 ready 뒤 자리 보냄). 되돌리기 = 이 커밋 되돌림 */
 const LRUMAX=6, LRU=[];
 const unload=id=>{ const f=fr(id), s=f&&f.getAttribute('src'); if(f&&s&&s!=='about:blank'){ f.setAttribute('src','about:blank'); READY[id]=0; } };

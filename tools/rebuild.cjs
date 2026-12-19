@@ -76,7 +76,7 @@ run("틀 구역 같음", "frame-sync.cjs", ["--check"], true); run("표 구역 �
   console.log((o ? "✗ " : "✓ ") + "출처 검사 " + ids.length + "개 " + (o ? o + "개 실패" : "모두 통과")); bad += o; }
 { /* 이름표 샘 0(값 층 2단계): 결과 파일에 ⟦값:이름⟧이 남으면 ✗ — 한 곳(inject-hook)을 안 거친 것 */
   const leak = [], walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name);
-      if (e.isDirectory()) { if (e.name !== "node_modules") walk(f); } else if (/\.html$/.test(e.name) && !/^Full\.dc\.html$/.test(e.name) && fs.readFileSync(f, "utf8").includes("⟦값:")) leak.push(path.relative(ROOT, f)); } };
+      if (e.isDirectory()) { if (e.name !== "node_modules") walk(f); } else if (/\.(html|js)$/.test(e.name) && !/^Full\.dc\.html$/.test(e.name) && fs.readFileSync(f, "utf8").includes("⟦값:")) leak.push(path.relative(ROOT, f)); } };
   for (const d of ["docs/app", "project"]) if (fs.existsSync(path.join(ROOT, d))) walk(path.join(ROOT, d));
   if (fs.existsSync(path.join(ROOT, "docs/index.html")) && fs.readFileSync(path.join(ROOT, "docs/index.html"), "utf8").includes("⟦값:")) leak.push("docs/index.html");
   console.log((leak.length ? "✗ " : "✓ ") + "이름표 샘 0" + (leak.length ? " — ⟦값:이 남은 결과 파일 " + leak.length + "개: " + leak.slice(0, 6).join(" ") : "")); bad += leak.length ? 1 : 0; }
