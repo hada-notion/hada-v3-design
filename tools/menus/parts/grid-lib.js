@@ -427,10 +427,11 @@
   tabGo(j) { this._stay = null; if (j !== (this.state.stab || 0)) this.cbFlash(); clearTimeout(this._mvT); this.HK().endNew(); this.setState({ uvPlus: true, mv: null, stab: j, row: 0, none: true, aside: false, sel: {}, anc: null, pop: null, hm: null, mm: null, fm: null }); }
   // ── 사용자 보기(대표 261211): 개인 보기가 기본 · 관에 공유 · 명세 탭은 잠금. 저장 hada-v3-views = { v:2, L:[{id, src(메뉴 rs-ss), br(관 이름), owner, shared, name, base(바탕 명세 탭 번호), at}], hide:{사용자:[공유 보기 id]} } · 보기 설정은 cfgT['메뉴-u:id'] ──
   uvAll() { let raw = ''; try { raw = localStorage.getItem('hada-v3-views') || ''; } catch (e) { raw = ''; } if (raw === this._uvRaw && this._uvO) return this._uvO; let o = null; try { o = raw ? JSON.parse(raw) : null; } catch (e) { o = null; } if (o && this.oldFix) o = this.oldFix(o);   /* 저장한 보기의 필터 값도 옛 값 → 새 값 */ if (!o || o.v !== 2 || !Array.isArray(o.L)) o = { v: 2, L: [], hide: {} }; if (!o.hide) o.hide = {}; this._uvRaw = raw; this._uvO = o; return o; }
-  uvPut(o) { try { localStorage.setItem('hada-v3-views', JSON.stringify(o)); } catch (e) { /* 저장 못 해도 화면은 계속 */ } this._uvRaw = null; this.setState({ uvT: Date.now() }); }
+  uvPut(o) { try { localStorage.setItem('hada-v3-views', JSON.stringify(o)); } catch (e) { /* 저장 못 해도 화면은 계속 */ } this._uvRaw = null; this._tmS = null; this.setState({ uvT: Date.now() }); }
   uvMenuK() { const S = this.state; return (S.rs ?? 2) + '-' + (S.ss ?? 0); }
   uvBr() { const c = this.state ? this.state.cur : -1; return c == null || c < 0 ? '' : String(this.brName(c) || ''); }
-  uvMine() { if (!this.state) return []; const A = this.uvAll(), me = this.meName(), m = this.uvMenuK(), br = this.uvBr(), hide = A.hide[me] || []; return A.L.filter((x) => x.src === m && x.br === br && (x.owner === me || (x.shared && !hide.includes(x.id)))); }
+  uvMine() { if (!this.state) return []; return (this.tickMemo ? this.tickMemo('uvMine', () => this.uvMine0()) : this.uvMine0()).slice(); }
+  uvMine0() { const A = this.uvAll(), me = this.meName(), m = this.uvMenuK(), br = this.uvBr(), hide = A.hide[me] || []; return A.L.filter((x) => x.src === m && x.br === br && (x.owner === me || (x.shared && !hide.includes(x.id)))); }
   uvShared(id) { const u = this.uvAll().L.find((x) => x.id === id); return !!(u && u.shared); }
   uvCur() { const e = this.TL()[(this.state && this.state.stab) || 0]; return e && e[2] ? this.uvAll().L.find((x) => x.id === e[2]) || null : null; }
   uvNameOk(n) { const used = this.TL().map((x) => x[0]); let m = n, i = 2; while (used.includes(m)) m = n + ' ' + (i++); return m; }
