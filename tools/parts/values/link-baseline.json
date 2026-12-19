@@ -19,8 +19,7 @@
   "tools/parts/values/skin-lib.js": 7,
   "tools/parts/values/values-tpl.html": 2,
   "tools/parts/viewer-tpl.html": 1,
-  "tools/rec-store.js": 2,
-  "tools/std/build-blocks.cjs": 1
+  "tools/rec-store.js": 2
  },
  "b": {
   "tools/app/mobile-core-css.cjs": 1,
@@ -79,8 +78,7 @@
   "tools/parts/viewer-tpl.html": 16,
   "tools/pnl-charts.cjs": 15,
   "tools/rec-store.js": 4,
-  "tools/server-check.html": 4,
-  "tools/std/build-blocks.cjs": 8
+  "tools/server-check.html": 4
  },
  "c": {
   "tools/value-name-tag.cjs": 1

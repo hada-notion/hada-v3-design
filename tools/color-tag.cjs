@@ -1,6 +1,6 @@
 // node tools/color-tag.cjs [--write]   — 원본의 직접 색(#RRGGBB) 중 values.json 색 이름과 값이 같은 것만 ⟦값:색-…⟧로(다시 돌려도 같은 결과)
 //   대상: tools/ · project/ · tpl 의 원본(.js .cjs .html .css). 제외: tools/parts/values/ · drafts · fixtures · editor · range(브라우저가 그대로 읽음) · 생성물(docs/ · project/*.dc.html 중 틀 Full 말고는 조립 결과라 안 건드림) · 주석 · .json · .md
-//   같은 값에 이름 둘 이상 / 이름 없는 색은 건너뛰고 tools/modules/기획/색-이름없음.md 에 목록만(--write 일 때 씀)
+//   같은 값에 이름 둘 이상 / 이름 없는 색은 건너뛰고 목록만 찍음(옛 목록 = 서버 저장소(academy-management-v3) docs/기준/화면/모듈기획/색-이름없음.md)
 //   꼴: 따옴표 바로 뒤(JS 글자 · 비교 · 색 배열 · 속성)는 ⟦값:이름|글자⟧, CSS 자리는 ⟦값:이름⟧(강조 계열은 inject-hook이 var(--강조, …)로 내보냄)
 const fs = require("fs"), path = require("path"), cp = require("child_process");
 const ROOT = path.join(__dirname, ".."), WRITE = process.argv.includes("--write");
@@ -43,5 +43,5 @@ if (WRITE) {
   md.push("", "## 이름 없는 색 (건너뜀 " + stat.noName + "곳)", "");
   for (const [h, a] of Object.entries(none).sort((x, y) => y[1].length - x[1].length)) md.push("- `" + h + "` — " + a.length + "곳 (예: " + a.slice(0, 3).join(", ") + ")");
   md.push("", "## 소문자로 적힌 이름 있는 색 (건너뜀 " + stat.lower + "곳)", "", "소문자 hex는 값이 같아도 생성물 글자가 달라져 건드리지 않음.", "");
-  fs.writeFileSync(path.join(__dirname, "modules/기획/색-이름없음.md"), md.join("\n"));
+  console.log(md.join("\n"));   /* 건너뛴 색 목록은 찍기만(옛 tools/modules/기획 → 서버 저장소로 옮김 261219) */
 }
