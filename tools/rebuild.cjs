@@ -49,6 +49,7 @@ function coreParts(dry) {   /* dry = 쓰지 않고 다른 곳만 셈(--check, �
 if (argv.includes("--sync-src")) {   /* 원본 사본 구역만 맞춤 — 생성물은 안 만듦(그건 rebuild) */
   run("틀 머리 강조 변수(값 층 · values.json 강조)", "parts/values/skin-css.cjs");
   run("주별 캘린더 부품", "parts/gen-cal-week-em.cjs");
+  run("고르기 줄 사본", "parts/gen-pick-rows.cjs");
   run("옵션 처음 값 생성(설정 opt-spec → 공용 OPTD)", "menus/settings/gen-optd.cjs");
   coreParts();
   console.log("원본 사본 구역을 맞췄습니다 — git diff로 확인하고 원본 변경을 커밋하세요(그다음 node tools/rebuild.cjs).");
