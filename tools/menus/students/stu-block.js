@@ -142,7 +142,7 @@
     // 열: 이름 · 종류 · 값(get: 줄 r, 덧붙은 값 e = extra) · 저장 열쇠(key, 없으면 표에서 못 고침)
     extra: (r) => r.ex || this.stuEx(r.name),
     infoCard: 'P',   // 목록 > 카드 앞 아이콘 = 프로필(사람 DB, 대표 261215)
-    mark: { clr: (r) => this.markClr('학년', r.grade), aff: (r) => [{ t: r.school, go: { menu: ['학교', '학교'], row: this.schKeyOf(r.school) } }, r.grade] },   // 머리 얼굴: 색 = 학년 → 학교 구분, 아랫줄 = 학교 · 학년(기준 아이콘-제목-경로)
+    mark: { noSt: true, clr: (r) => this.iconColor(r), aff: (r) => [{ t: r.school, go: { menu: ['학교', '학교'], row: this.schKeyOf(r.school) } }, r.grade] },   // 머리 얼굴(대표 261220 '학생은 상태 따라서'): 색 = 상태 색(목록 줄 아이콘과 같은 색) · 상태 점 + 글자는 머리에서 뺌(noSt) · 아랫줄 = 학교 · 학년
     cover: (r) => (r.grade ? this.markClr('학년', r.grade) : undefined),   // 카드 표지 색 = 학년 색 = 학교 구분 색(결정 넘겨받은-색, 표지 부품 propMark와 같은 원본)
     cols: [
       { name: '학교', prop: '연결(학교)', type: 'sel', ref: true, get: (r) => r.school, key: 'school', ph: '학교 이름' },

@@ -6,8 +6,8 @@
   const P = this.PS();   /* 값(이름 · 단위 · 탭 · 칸 이름)은 명세 slstd(tools/menus/school/index.cjs) — 아래는 명세에 없는 것만 */
   return this._spec || (this._spec = {
     noun: P.noun, unit: P.unit, tn: P.tn, add: { ways: '한 개' }, baseTab: '학교 목록', baseOnly: '전체',
-    aside: { label: '학교 상세 서랍', tabs: ['정보', '학생', '학사일정', '교과서'], em: (r, c, tab) => this.slAsEm(r, c, tab), head: (r) => ({ info: [r.level, r.useT, r.syncT], badge: r.inUse ? { t: '사용', ink: this.optClr('초록')[1], bg: this.optClr('초록')[0], tip: '' } : { t: '사용 중지', ink: this.dotPal()['회색-진함'], bg: this.optClr('기본')[0], tip: '' } }), blocks: (r, c) => this.slBlocks(r, c),
-      page: { tabs: ['정보', '학생', '학사일정', '교과서'], em: (r, c, tab) => this.slAsEm(r, c, tab) } },   /* P-학교 = 정보 · 학생 n · 학사일정 · 교과서(탭설계-13, 5 기획 261215: 개요→정보 · 시험→학사일정 탭 안 시험 줄 · 사용 교재→교과서 · 기록 뺌) */   /* 개별 페이지(대표 261213): 기본 탭 정보 · 개요 · 연결 탭 · 기록 */
+    aside: { label: '학교 상세 서랍', tabs: ['정보', '학생', '학사일정', '교과서'], em: (r, c, tab) => this.slAsEm(r, c, tab), head: (r) => ({ info: [r.level, r.useT, r.syncT], badge: r.inUse ? { t: '사용', ink: this.optClr('초록')[1], bg: this.optClr('초록')[0], tip: '' } : { t: '사용 중지', ink: this.dotPal()['회색-진함'], bg: this.optClr('기본')[0], tip: '' } }), infoAside: true, blocks: (r, c) => ({ info: Object.assign(this.slInfoSpec(r), { narrow: true }) }),
+      page: { blocks: (r) => ({ info: this.slInfoSpec(r) }), tabs: ['정보', '학생', '학사일정', '교과서'], em: (r, c, tab) => this.slAsEm(r, c, tab) } },   /* P-학교 = 정보 · 학생 n · 학사일정 · 교과서(탭설계-13, 5 기획 261215: 개요→정보 · 시험→학사일정 탭 안 시험 줄 · 사용 교재→교과서 · 기록 뺌) */   /* 개별 페이지(대표 261213): 기본 탭 정보 · 개요 · 연결 탭 · 기록 */
     view: 0,
     tabs: P.tabs.map((t) => ({ label: t, status: t, color: this.markLvClr(t)[1], empty: { how: t + '가 없습니다 — ＋ 새로 만들기로 학교를 더합니다', go: [] } })),
     stChips: { vals: P.tabs.slice(), now: P.tabs.slice(), view: '학교', label: '학교 구분' },   /* 초 · 중 · 고는 탭이 아니라 칩(대표 261218 — 하는 일 · 칸이 같고 학교 수가 적어 한 표에, 처음엔 모두 켬) */
@@ -74,7 +74,7 @@
   slSrvL() { return this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]), st = T('가져오기상태');
     return { id: 'srv:' + x.row, name: T('이름'), level: T('학교구분') || '중학교', addr: T('주소'), url: T('URL'), office: T('교육청코드'), code: T('학교코드'), inUse: T('사용') !== 'false', sync: st ? { st, at: T('마지막동기화'), from: T('가져온시작'), to: T('가져온끝'), err: T('오류') } : null, events: [] }; }); }
   static { this.srvWrap({ slL() { return this.slSrvL(); }, renderVals(o) { return this.srvEmpty(o.call(this)); } }); }
-  slRows() { this.slUndoIn(); return this.slL().slice().sort((a, b) => (a.inUse === false) - (b.inUse === false) || String(a.name).localeCompare(String(b.name))).map((x) => this.slRow(x)); }
+  slRows() { this.slUndoIn(); const D = this.state.slD || {}; return this.slL().map((x) => (D[x.id] ? Object.assign({}, x, D[x.id]) : x)).sort((a, b) => (a.inUse === false) - (b.inUse === false) || String(a.name).localeCompare(String(b.name))).map((x) => this.slRow(x)); }
   // 아이콘 · 로고 = 관리자만 고침(대표 261211) — 원장 보기엔 hooks.icoSet · imgSet을 두지 않아 고르는 창이 안 열림. 저장된 icon · img(관리자 값)는 그대로 그려짐. 관리자 보기에서 hooks에 icoSet(r,k)·imgSet(r,u)로 slL 저장 + slPut(되돌리기)을 연결
   // 되돌리기 = 공용 꾸러미(코어 undoPut · undoTake, 열쇠 '__sl')
   /* 학교 더하기 · 고치기(1차 배포 권한 없이, 대표 261218) — 저장은 학교 저장(slSave) 한 곳, 되돌리기 = slPut */
@@ -126,6 +126,20 @@
   slAsEm(r, c, tab) { return tab === '개요' ? this.slOvEm(r) : tab === '학생' ? Object.assign(this.stuListEm({ id: 'schstu', pk: this.rowKey(r), school: r.name }), { menu: { at: '#/학생/재원생', f: ['학교', '이다', r.name] } }) : tab === '학사일정' ? this.slEm(r) : tab === '교과서' ? this.slTbEm(r) : null; }
   slEvTab(r) { const i = this.rows().findIndex((x) => this.sk(x) === this.sk(r)); this.setState(Object.assign({ aside: true, none: false, dtab: 2 }, i >= 0 ? { row: i } : {})); }   // 학사일정(개수) 누름 = 보조창 학사일정 탭(대표 261210)
   slSyncGo(r) { if (r.inUse && r.code) this.slImport(r); else this.notice(r.inUse ? '학교 코드가 없어 가져올 수 없습니다' : '사용 중지된 학교는 가져오지 않습니다'); }
+  /* 학교 정보 탭 = 정보 줄 부품(대표 261220 '학교와 학생 개별페이지 정보탭까지'): 보기 ↔ [편집] · 고친 값은 화면 자료(slD)에만 얹었다가 [저장]에서 한 번에 학교 저장 + 알림(되돌리기). 색 = 학교 구분 색 */
+  slInfoSpec(r) { const me = this, id = r.id, put = (o) => { const D = Object.assign({}, me.state.slD || {}); D[id] = Object.assign({}, D[id] || {}, o); me.setState({ slD: D }); return ''; };
+    const useC = (t) => (t === '사용' ? me.optClr('초록') : [me.optClr('기본')[0], me.dotPal()['회색-진함']]), useT = r.inUse ? '사용' : '사용 중지';
+    const done = () => { const D = (me.state.slD || {})[id]; me.setState({ slD: null }); if (!D) return; const x = me.slL().find((y) => y.id === id); if (!x) return; me.slSet(x, D, r.name + ' 정보를 저장했습니다'); me.setState({ lx: Object.assign({}, me.state.lx || {}) }); };
+    return { title: '학교 정보', row: me.rowKey(r), menu: ['학교', '학교'], mode: { label: r.name + ' 정보', snap: () => null, restore: () => me.setState({ slD: null }), done }, secs: [
+      { t: '기본', rows: [
+        { id: 'level', label: '학교 구분', v: me.ivChip(r.level, me.markLvClr(r.level)), edit: { type: 'sel', value: r.level || '', options: me.PS().tabs.slice(), chip: (o) => me.markLvClr(o), save: (v) => put({ level: v }) } },
+        { id: 'addr', label: '주소', v: me.ivText(r.addr), edit: { type: 'text', value: r.addr || '', ph: '주소', save: (v) => put({ addr: v }) } },
+        { id: 'url', label: '학교 URL', v: me.ivText(r.url), tel: false, act: () => me.slUrlGo(r), edit: { type: 'text', value: r.url || '', ph: 'https://', save: (v) => put({ url: v }) } },
+        { id: 'code', label: '학교 코드', kind: '고정', v: r.code ? me.ivText(r.codeT) : me.ivDim(r.codeT || '코드 없음'), why: { k: 'given', ic: 'lock', t: '학교 검색으로 연결되는 값 — 여기서 안 고쳐요' } },
+        { id: 'use', label: '사용', v: me.ivChip(useT, useC(useT)), edit: { type: 'sel', value: useT, options: ['사용', '사용 중지'], chip: (o) => useC(o), save: (v) => put({ inUse: v === '사용' }) } }] },
+      { t: '동기화', rows: [
+        { id: 'sync', label: '동기화', kind: '고정', v: me.ivText(r.syncCT), act: () => me.slSyncGo(r), why: { k: 'given', ic: 'lock', t: '가져온 결과 — 보기 모드에서 눌러 다시 가져와요' } },
+        { id: 'ev', label: '학사일정', kind: '고정', v: me.ivText(r.evT), why: { k: 'collect', ic: 'lock', t: '학사일정 탭에서 고쳐요' } }] }] }; }
   slBlocks(r, c) { return { secs: this.asSecs([{ title: '기본 정보', rows: this.slInfo(r).map(([k, v]) => ((k === '학교 URL' && r.url ? { id: 'url', k, v, go: () => this.slUrlGo(r) } : { id: '', k, v: v || '-' }))) }, { title: '동기화', rows: this.slSyncInfo(r).map(([k, v]) => (k === '동기화' ? { id: 'sync', k, v, go: () => this.slSyncGo(r) } : k === '학사일정' ? { id: 'ev', k, v: v || '-', go: () => this.slEvTab(r) } : { id: '', k, v: v || '-' })) }], c, 0) }; }   // 동기화 줄 = 표 동기화 칸과 같은 글 · 눌러서 가져오기(연동 키 줄과 같은 방식)
 
   // 보조창 '시험' = 학년도마다 4회차 목록(학사일정 탭과 같은 끼움 보기) — 줄을 누르면 보조창 안 상세(‹ 돌아가기가 맨 위) = 시험일 · 응시 학생 + 성적
