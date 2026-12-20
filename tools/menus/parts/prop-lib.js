@@ -39,17 +39,18 @@
   propNum(t) { return Number(String(t == null ? '' : t).replace(/[^0-9.-]/g, '')); }
   /* 합계 줄에 더하는 칸 = 숫자 꼴이고 합계 없음이 아닌 칸 */
   propSum(c) { return !!c && c.type === 'num' && c.sum !== false; }
-  /* 칩 색 규칙(대표 261214 최종): 상태 = 값마다 정해진 고정색(명세 chip/optChip · 옵션 색 편집으로 못 바꿈) · 선택 · 여러 선택 = 사용자가 고른 색만, 아니면 회색.
-     고른 색 = ① ⋯ 색 창으로 고른 색(hada-v3-optc) ② 설정 › 옵션 저장(hada-v3-opt)에서 처음 값(OPTD)과 다른 색. 처음 값에 붙은 색은 고른 색이 아님(추천안 A) */
+  /* 칩 색 규칙(대표 261220 '옵션에서 정한 색이 어디서나 같은 색'): 상태 = 값마다 정해진 고정색(명세 chip/optChip).
+     고르기 칸 = 그 칸의 옵션 목록 색 — ① 명세가 준 옵션 색(optColOf · 연결 목록, 표시 _opt) ② 칸 선언 opt:'목록 이름' 또는 칸 이름과 같은 옵션 목록(optColOf). 처음 색도 그대로 보이고, 이름이 같아도 목록이 다르면 따로.
+     화면별 ⋯ 색(hada-v3-optc)은 목록이 없는 칸에만 남음 — 고르기 판을 하나로 합치는 판에서 지움. 목록에 없는 값 · 색 없는 값 = 회색 */
   propChipOf(col, v, orig) { const G = ['#EFEEEB', '⟦값:회색-7|글자⟧'], c = ((this.COLS && this.COLS()) || []).concat((this.SPEC && this.SPEC().cols) || []).find((y) => y && y.name === col);
     if (c && c.badge) { const d = this.optChipOf ? this.optChipOf(col, v) : null; return orig || d || G; }
     if (c && c.color) return this.optClr(v) || orig || G;   /* 색 칸(명세 color:true): 값 = 색 이름 → 값 표(OPTPAL) 색 한 길 — 클래스 · 강의실 · 시즌 같은 길(대표 261215 '색은 하나로') */
+    if (orig && orig._opt) return orig;
+    const L = this.propOptList(c, col); if (L) return this.optColOf(L, v) || G;
     const k = this.optCS()[this.optKey(col, v)]; if (k !== undefined) { const p = this.OPTPAL().find((x) => x[0] === k); if (p) return [p[2], p[3]]; }
-    return this.propUserClr(v) || G; }
-  /* 설정 › 옵션에서 사용자가 바꾼 색(처음 값과 다른 색)만 — 값 이름으로 찾음, 저장 글이 같으면 한 번만 계산 */
-  propUserClr(v) { let raw = ''; try { raw = (typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-opt')) || ''; } catch (e) { raw = ''; } if (!raw) return null;
-    if (!this._puc || this._puc.raw !== raw) { const M = {}; try { const st = JSON.parse(raw), O = (st && st.opt) || {}, D = this.OPTD ? this.OPTD() : {}; Object.keys(O).forEach((tab) => { (Array.isArray(O[tab]) ? O[tab] : []).forEach((x) => { if (!x || !x.c || M[x.n] !== undefined) return; const s0 = (D[tab] || []).find((y) => y.n === x.n); if (!s0 || s0.c !== x.c) M[x.n] = x.c; }); }); } catch (e) {} this._puc = { raw, M }; }
-    const n = this._puc.M[String(v == null ? '' : v)]; if (!n) return null; const o = this.optBy(n); return o ? [o.bg, o.ink] : null; }
+    return G; }
+  /* 고르기 칸 → 옵션 목록 이름: 칸 선언 opt:'목록' 먼저, 없으면 칸 이름과 같은 옵션 목록. 없으면 '' */
+  propOptList(c, col) { const n = (c && c.opt) || col, t = this.optTab ? this.optTab(n) : n, st = this.optSt ? this.optSt() : null; return ((this.optD0 && this.optD0()[t]) || (st && st.opt && st.opt[t])) ? t : ''; }
   /* ── 연결 표시 규칙(대표 261214 '특수 속성' — 대상 9 · 전체 꼴 / 짧은 꼴, 자리가 고름) ──
      propLinkKind(칸) = 학생 · 클래스 · 직원 · 학부모 · 관 · 수업 · 교재 · 학교 · 날짜 | ''  (선언 prop '연결(학생)' 또는 옛 꼴에서)
      propLink(종류, 값, 줄, 짧게?) → { pre: { t: 'dot'|'av'|'img'|'badge', c?, src?, txt? } | null, name, tail } — 전체 꼴 = 꾸밈 + 이름 + 꼬리, 짧은 꼴 = 꾸밈 + 이름(학생은 이름만 · 수업은 색 점 + 시간 · 날짜는 그대로) */
@@ -73,7 +74,7 @@
   markLvName(kind, v) { const t = String(v == null ? '' : v).trim(), F = { 초: '초등학교', 중: '중학교', 고: '고등학교' }, ALL = ['유치원/어린이집', '초등학교', '중학교', '고등학교']; if (!t) return ''; if (ALL.indexOf(t) >= 0) return t;
     if (kind === '학년') { const st = this.markLs('hada-v3-opt'), g = ((st && st.grade && st.grade['학년']) || []).find((x) => x && x.n === t); if (g && g.lv) return F[g.lv] || g.lv; const m = /^(초|중|고)\d/.exec(t); return m ? F[m[1]] : ''; }
     const L = this.markLs('hada-v3-schools'), sc = (Array.isArray(L) ? L : []).find((x) => x && x.name === t), lv = (sc && sc.level) || ''; return F[lv] || (ALL.indexOf(lv) >= 0 ? lv : '') || F[this.propSchoolLv(t)] || ''; }
-  markLvClr(lv) { const G = ['⟦값:회색-2⟧', '⟦값:회색-7⟧']; if (!lv) return G; const st = this.markLs('hada-v3-opt'), m = ((st && st.opt && st.opt['학교 구분']) || []).find((x) => x && x.n === lv), nm = m ? m.c : ({ '유치원/어린이집': '분홍', '초등학교': '초록', '중학교': '파랑', '고등학교': '보라' })[lv]; return (nm && this.optClr(nm)) || G; }
+  markLvClr(lv) { const G = ['⟦값:회색-2⟧', '⟦값:회색-7⟧']; if (!lv) return G; const st = this.markLs('hada-v3-opt'), m = ((st && st.opt && st.opt['학교 구분']) || []).find((x) => x && x.n === lv), nm = m ? m.c : ({ '유치원/어린이집': '분홍', '초등학교': '초록', '중학교': '파랑', '고등학교': '보라' })[lv]; return (this.optMark ? this.optMark(nm && this.optClr(nm)) : (nm && this.optClr(nm))) || G; }
   markClr(kind, v) { if (kind === '학교' || kind === '학년') return this.markLvClr(this.markLvName(kind, v)); if (kind === '학생') { const t = String(v == null ? '' : v), F = { 초: '초등학교', 중: '중학교', 고: '고등학교' }; let lv = this.markLvName('학년', t); if (!lv) { const m = /(초|중|고)\d\)?$/.exec(t.trim()); if (m) lv = F[m[1]]; } if (!lv && typeof this.rows === 'function') { let R = []; try { R = this.rows() || []; } catch (e) { R = []; } const nm = t.split('(')[0].trim(), x = R.find((q) => q && q.name === nm), MK = (this.SPEC() || {}).mark; if (x && MK && MK.noSt && typeof this.iconColor === 'function') return this.iconColor(x);   /* 학생 = 상태 색(대표 261220) — 학생 줄을 가진 화면에서만 찾을 수 있음 */ if (x && x.grade) lv = this.markLvName('학년', x.grade); } return this.markLvClr(lv); }   /* 학생 색 = 학년 → 학교 구분 색(주인의 색). 값 = 학년 · '이름(학교학년)' · 이름 */
     if (kind === '직원') return ['⟦값:강조-연한바탕⟧', '⟦값:강조-진함⟧']; return ['⟦값:회색-2⟧', '⟦값:회색-7⟧']; }
   /* 머리(개별 페이지 · 보조창)의 얼굴: 색 = 줄기 주인의 색, 아랫줄 = 소속 둘까지 — 명세 mark { clr(줄) → [바탕, 선], aff(줄) → [글…] } (기준 아이콘-제목-경로 3 · 4장) */

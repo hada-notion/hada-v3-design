@@ -85,8 +85,8 @@
     const chip = (label, on, pick, extra) => Object.assign({ label, pick, on: on ? 'true' : 'false', bg: on ? '⟦값:강조-연한바탕⟧' : '#F1F0ED', bg2: on ? '⟦값:강조-연한바탕⟧' : '#FFFFFF', ink: on ? '⟦값:강조⟧' : '⟦값:회색-8|글자⟧', wt: on ? 700 : 500, cur: edx ? 'default' : 'pointer',
       sbg: on ? '#FFFFFF' : 'transparent', sink: on ? '⟦값:회색-9|글자⟧' : '⟦값:회색-6|글자⟧', ssh: on ? '0 1px 2px rgba(31,30,27,.08)' : 'none' }, extra || {});   /* s* = 알약 묶음(탭 층 규칙 8, 대표 261209) */
     // ── 속성 태그 한 줄(대표 261209 "라벨 없이 바로 선택" · "열리는 창은 실제 입력창 디자인으로") — 값은 recSubs · 상대 · 방식 · 일시(대표 확정 261208), 색 하나씩 ──
-    const COL = { '학생 상담': '파랑', '학부모 상담': '주황', '등록 상담': '보라', '학습': '보라', '생활': '초록', '연락': '파랑', '행정': '회색', '어머니': '분홍', '아버지': '파랑', '기타': '회색', '방문': '보라', '전화': '파랑', '문자': '노랑' };   /* 색은 옵션 팔레트 이름으로(상담 구분 = 상담 표 기준: 학생 파랑 · 학부모 주황, 대표 261211) */
-    const tg = (label, dot) => { const c = this.recPal(COL[label] || '회색'); return { label, bg: c[0], ink: c[1], dot: c[1], dotOn: !!dot }; };
+    const COL = { '등록 상담': '보라', '어머니': '분홍', '아버지': '파랑', '기타': '회색' }, OC = [this.optColMap ? this.optColMap('정규상담 세부', '상담 단계', '학생 메모 구분') : {}, this.optColMap ? this.optColMap('상담 방식') : {}];   /* 구분 · 세부 · 방식 색 = 옵션 목록(대표 261220) — 목록이 없는 것(상대)만 여기   /* 색은 옵션 팔레트 이름으로(상담 구분 = 상담 표 기준: 학생 파랑 · 학부모 주황, 대표 261211) */
+    const tg = (label, dot) => { const c = OC[dot ? 1 : 0][label] || this.recPal(COL[label] || '회색'); return { label, bg: c[0], ink: c[1], dot: c[1], dotOn: !!dot }; };
     const dd = S.recDd && S.recDdFor === name && this._rddAway ? S.recDd : null;   /* 다시 연 화면에서 저장된 '열림'은 닫힌 것으로 */
     const ddClose = () => { this.setState({ recDd: null }); if (this._rddAway && typeof window !== 'undefined') { window.removeEventListener('pointerdown', this._rddAway, true); window.removeEventListener('keydown', this._rddKey, true); this._rddAway = null; } };
     const ddOpen = (key) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (edx && key !== 'at' && key !== 'how' && key !== 'who') return; if (dd && dd.k === key) { ddClose(); return; }

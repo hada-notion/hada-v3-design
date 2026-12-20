@@ -201,7 +201,7 @@
       ] };   /* 문의현황 카드 = 숫자 넷 + 월별 문의 · 등록 + 채널 + 상담 단계. 달력 3칸(전화 · 방문 · 오리엔테이션) · 연락할 문의 목록은 영구 제거(대표 261215 · 조립 01 §10 4) */
   }
   stuStepNames() { const L = this.optNames('상담 단계'); return L.length ? L : ['전화', '방문', '오리엔테이션']; }   /* 상담 단계 이름 = 옵션 › 상담 단계(서버 판 80 consult_step 처음 값 '전화 · 방문 · 오리엔테이션' · 순서 1 · 2 · 3) 한 곳 — 이 밖에 단계 이름을 코드에 적지 않음(대표 261215) */
-  stuStepC() { const P = ['노랑', '초록', '보라'], o = {}; this.stuStepNames().forEach((n, k) => { o[n] = this.recPal(P[k] || '회색'); }); return o; }
+  stuStepC() { return this.optColMap('상담 단계'); }
   stuLast(nm) { return this.recL().filter((x) => this.recIsC(x) && x.st !== '취소' && String((x.stu || [])[0] || '').trim() === String(nm || '').trim()).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0] || null; }
   stuStep(r) { const x = this.stuLast(r.name); return x ? (x.step === '수강 예정' ? '오리엔테이션' : (x.step || this.stuStepNames()[0])) : (r.status === '수강 예정' ? '오리엔테이션' : ''); }   /* 신규문의 단계 = 그 학생 가장 최근 상담의 단계(없으면 빈칸) */
   stuStepSet(nm, v) { const L = this.recL(), x0 = this.stuLast(nm), x = x0 && L.find((y) => y.id === x0.id);
@@ -393,7 +393,7 @@
     if (tab === '문의') return null;
     if (tab === '개요') return this.stuOvEm(r);
     if (tab === '수업' || tab === '성적' || tab === '재무') return this.stuZoneTab(r, tab);
-    if (tab === '상담') { const nm = r.name, my = this.meName(), only = this.stuRole() === '강사', n = (v) => String(v || '').split('\u2063')[0].trim(), same = (a) => String(a || '').trim() === String(nm || '').trim(), K = { '전화': this.recPal('노랑'), '방문': this.recPal('초록'), '오리엔테이션': this.recPal('보라'), '학생 상담': this.recPal('파랑'), '학부모 상담': this.recPal('주황') }, kd = (x) => (x.step === '수강 예정' ? '오리엔테이션' : x.step) || x.sub || '상담', dts = (x) => String(x.at || '').slice(0, 16).replace('T', ' ').replace(/-/g, '.');
+    if (tab === '상담') { const nm = r.name, my = this.meName(), only = this.stuRole() === '강사', n = (v) => String(v || '').split('\u2063')[0].trim(), same = (a) => String(a || '').trim() === String(nm || '').trim(), K = this.optColMap('상담 단계', '정규상담 세부'), kd = (x) => (x.step === '수강 예정' ? '오리엔테이션' : x.step) || x.sub || '상담', dts = (x) => String(x.at || '').slice(0, 16).replace('T', ' ').replace(/-/g, '.');
       return { id: 'cn', pk: this.rowKey(r) || nm, t: '상담', unit: '건', kinds: ['cal'], calView: '목록', date: (x) => String(x.at || '').slice(0, 10), dot: (x) => (K[kd(x)] || [0, 0, '⟦값:회색-5⟧'])[2] || (K[kd(x)] || [])[1],   /* 보조창 상담 탭 = 목록 · 캘린더(대표 261217 '보조창 탭마다 공용 보기') */ page: { kind: 'P-상담', key: (x) => x.id }, menu: { at: '#/학생/상담', f: ['학생', '이다', this.stuN(nm)], tab: '피드' }, rows: () => this.recL().filter((x) => this.recIsC(x) && x.st !== '취소' && same((x.stu || [])[0]) && (!only || x.by === my)).sort((a, b) => String(b.at).localeCompare(String(a.at))), key: (x) => x.id, none: only ? '내가 맡은 상담이 없습니다' : '상담 기록이 없습니다',
         line: (x) => { const c = K[kd(x)] || ['⟦값:회색-2⟧', '⟦값:회색-7⟧']; return { t: kd(x), s: dts(x) + (x.by ? ' · ' + x.by : ''), b: x.st || '', bBg: c[0], bInk: c[1], dot: c[2] || c[1] }; },
         detail: (x) => [['구분', kd(x)], ['일시', dts(x)], ['상태', x.st || ''], ['담당자', x.by || '—'], ['내용', String(x.md || '').trim() || '—']],

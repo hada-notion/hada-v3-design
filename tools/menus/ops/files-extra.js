@@ -22,7 +22,7 @@
           .concat(on.fl ? [{ title: '파일', rows: (d.files.length ? d.files : [{ name: '-', type: '', size: 0 }]).map((f) => ({ k: f.name, v: [f.type, this.mtSize(f.size)].filter(Boolean).join(' · ') || '-' })) }] : []) } });
     if (lib) { s.cardAr = 2; s.cardLnOut = true; const D = s.dash; delete s.dash; this.dashOn(s, D, { rows: () => this.mtRows().filter((r) => !r.draft && r.kind === '학습 자료'), t: '자료', unit: '건' }); }   /* 라이브러리 › 학습자료: 카드 모양 = 교재 · 교과서 · 프로그램과 같은 세로 표지 + 현황 탭(명세 variant 학습자료의 dash) */
     return (this._spF = s); }
-  mtC() { const S = this.STONE(), c = (p) => [p[2], p[3]], o = { '운영 자료': (this.optClr('파랑') || c(S.완료)), '학습 자료': (this.optClr('초록') || c(S.정상)) }; [['운영', '운영 자료'], ['학습', '학습 자료']].forEach(([n, k]) => { const c = this.optColOf('자료 구분', n); if (c) o[k] = c; }); return o; }   /* 색 = 설정 › 옵션 '자료 구분'(운영 · 학습) */
+  mtC() { const S = this.STONE(), c = (p) => [p[2], p[3]], o = { '운영 자료': (this.optClr('파랑') || c(S.완료)), '학습 자료': (this.optClr('초록') || c(S.정상)) }; ['운영 자료', '학습 자료'].forEach((k) => { const c = this.optColOf('자료 구분', k); if (c) o[k] = c; }); return o; }   /* 색 = 설정 › 옵션 '자료 구분'(운영 · 학습) */
   mtMe() { return '강하다'; }
   // 저장 = [{ id, name, kind, tags, by, at:'YYYY-MM-DDTHH:MM', files:[{ id, name, type, size, at }] }] — 처음 읽을 때 예시를 한 번 씀
   mtSeed() { const f = (id, name, size, at) => ({ id, name, type: name.split('.').pop(), size, at });
