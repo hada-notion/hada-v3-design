@@ -41,7 +41,7 @@
   propSum(c) { return !!c && c.type === 'num' && c.sum !== false; }
   /* 칩 색 규칙(대표 261220 '옵션에서 정한 색이 어디서나 같은 색'): 상태 = 값마다 정해진 고정색(명세 chip/optChip).
      고르기 칸 = 그 칸의 옵션 목록 색 — ① 명세가 준 옵션 색(optColOf · 연결 목록, 표시 _opt) ② 칸 선언 opt:'목록 이름' 또는 칸 이름과 같은 옵션 목록(optColOf). 처음 색도 그대로 보이고, 이름이 같아도 목록이 다르면 따로.
-     화면별 ⋯ 색(hada-v3-optc)은 목록이 없는 칸에만 남음 — 고르기 판을 하나로 합치는 판에서 지움. 목록에 없는 값 · 색 없는 값 = 회색 */
+     목록이 없는 칸 = 칸이 가진 원본 색, 없으면 회색. 화면별 ⋯ 색 저장(hada-v3-optc)은 지움(대표 261220) */
   optGrey() { return ['#EFEEEB', '⟦값:회색-7|글자⟧']; }   /* 색 없는 값의 회색 칩 한 쌍(표 칸 · 고르기 창 · 정보 탭 같은 것) */
   propChipOf(col, v, orig) { const G = this.optGrey(), c = ((this.COLS && this.COLS()) || []).concat((this.SPEC && this.SPEC().cols) || []).find((y) => y && y.name === col);
     if (c && this.colSt(c)) return this.stChip(this.colSt(c), v) || G;   /* 상태 칸 = 상태 장부 뜻의 색(필터칩 · 범례) */
@@ -50,7 +50,7 @@
     const L = this.propOptList(c, col, v); if (L) { const o = this.optColOf(L, v); if (o) return o; }   /* 옵션 목록이 있는 칸 = 늘 '보이는 값'의 색을 옵션 원본에서(대표 261220 '전화 색이 3개' — 화면이 준 색(orig)은 고치기 전 줄 값으로 찾은 것이라 뒤로) */
     if (orig && orig._opt) return orig;
     if (L) return G;
-    const k = this.optCS()[this.optKey(col, v)]; if (k !== undefined) { const p = this.OPTPAL().find((x) => x[0] === k); if (p) return [p[2], p[3]]; }
+    if (orig) return orig;   /* 옵션 목록 · 상태 장부가 아닌 칸 = 그 칸이 가진 원본 색(시즌 줄 색 · 기간처럼) — 옛 ⋯ 색 저장(hada-v3-optc)은 지움(대표 261220) */
     return G; }
   /* 고르기 칸 → 옵션 목록 이름: 칸 선언 opt:'목록' 먼저, 없으면 칸 이름과 같은 옵션 목록. 없으면 '' */
   /* 칸이 두 목록을 읽는 경우(opt: ['학원 일정 종류', '업무 일정 종류'] — 대표 261220 '모든 값은 연결') = 그 값이 든 목록, 값을 모르면 첫 목록 */
