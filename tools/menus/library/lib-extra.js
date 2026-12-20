@@ -45,17 +45,17 @@
   list: { pre: '', badge: (r) => (r.status === '보관' ? ['보관', (this.optClr('기본') || [''])[0]] : null) }   /* 목록: 처음엔 앞 칸 없음(A) · 보관 교재만 배지 */
   }, this.libDashOn(), this.libDashM(P)); }
   libCols0() { return [
-      { name: '과목', type: 'sel', get: (r) => r.subject, key: 'subject', ph: '과목', chip: (r) => this.subC()[r.subject] },
+      { name: '과목', type: 'sel', get: (r) => r.subject, key: 'subject', ph: '과목', opt: '과목' },
       { name: '학년', type: 'sel', get: (r) => r.grade, key: 'grade', ph: '예: 중1' },
-      { name: '종류', type: 'sel', get: (r) => r.bk || '교재', key: 'bk', opts: () => this.optNames('교재 종류'), chip: (r) => this.optColOf('교재 종류', r.bk || '교재') || this.optClr('기본'), ph: '교재 · 프로그램' },   /* 서버 books.kind — 값은 서버 그대로(이름 바꾸지 않음). 바꾸면 줄이 교재 목록 ↔ 프로그램 목록으로 옮겨 감 */
+      { name: '종류', type: 'sel', get: (r) => r.bk || '교재', key: 'bk', opt: '교재 종류', opts: () => this.optNames('교재 종류'), ph: '교재 · 프로그램' },   /* 서버 books.kind — 값은 서버 그대로(이름 바꾸지 않음). 바꾸면 줄이 교재 목록 ↔ 프로그램 목록으로 옮겨 감 */
       { name: '쓰는 클래스', type: 'msel', opts: () => this.libClsOpts(), get: (r) => this.libClsUse(r), key: 'cls', clsChip: true, ph: '클래스를 고르세요(여러 개 가능)' },   /* 클래스 칩(클래스 색) 다중 선택 — 값은 클래스 이름 목록(저장은 쉼표 글자) */
       { name: '전체 분량', type: 'num', get: (r) => (r.units === '' || r.units == null ? '' : this.unitText(r.units, r.unit)), key: 'units', ph: '예: 12', cardPre: '' },   /* 숫자 + 진도 단위(서버 books.units · unit) — 단위가 '단원'이면 보조창 '단원 목록' 줄 수 = 이 숫자 */
-      { name: '교재 유형', type: 'sel', get: (r) => r.kind, key: 'kind', opts: () => this.optNames('교재 유형'), chip: (r) => this.optColOf('교재 유형', r.kind) || this.optClr('기본'), ph: '교재 유형' },
+      { name: '교재 유형', type: 'sel', get: (r) => r.kind, key: 'kind', opt: '교재 유형', opts: () => this.optNames('교재 유형'), ph: '교재 유형' },
       { name: '출판사', type: 'sel', ref: true, get: (r) => r.pub, key: 'pub', opts: () => this.libPubOpts(), ph: '출판사 이름' },
       { name: '사용 학교', type: 'msel', opts: () => this.libSchL().map((x) => ({ id: x.id, name: x.name, inUse: x.inUse !== false })), get: (r) => this.libSchGet(r), key: 'sch', ph: '예: 하다중학교, 새봄중학교' },
       { name: '교재비', type: 'text', ro: true, get: (r) => this.libFee(r), key: 'charge', ph: '교재비 항목의 금액을 읽어 보입니다 · 금액을 바꾸면 확정 전 달부터 바뀝니다(확정한 달은 그대로)' },   /* 읽기 칸 — 서버 교재비 항목(charge_items) price */
       { name: '정가', type: 'text', hide: true, get: (r) => (Number(r.price) > 0 ? Number(r.price).toLocaleString('ko-KR') + '원' : ''), key: 'price', ph: '예: 15000' },   /* 서버 books.price — 교재 추가에서 들어온 값, 표 · 보조창에서 고침 */
-      { name: '진도 단위', type: 'sel', get: (r) => r.unit || 'n단원', key: 'unit', opts: (r) => this.libUnitOpts(r), ph: 'n쪽 · P.n · n단원 …' },   /* 값 = 설정 › 옵션 '단위 목록'(진도량) 읽기 — 서버 unit_lists progress */
+      { name: '진도 단위', type: 'sel', get: (r) => r.unit || 'n단원', key: 'unit', opt: '단위 목록', opts: (r) => this.libUnitOpts(r), ph: 'n쪽 · P.n · n단원 …' },   /* 값 = 설정 › 옵션 '단위 목록'(진도량) 읽기 — 서버 unit_lists progress */
       { name: '영역', type: 'text', ro: true, hide: true, get: (r) => this.libSubjCat(r, 'cat'), ph: '과목의 영역' },   /* 사용자는 '과목'만 고름(대표 261213) — 영역 · 구분은 옵션에서 과목을 따라 자동으로 읽는 읽기 칸. 옵션 시드(구분→영역→과목)가 들어오면 채워짐 */
       { name: '구분', type: 'text', ro: true, hide: true, get: (r) => this.libSubjCat(r, 'div'), ph: '교과 · 비교과' },
       { name: 'ISBN13', type: 'text', hide: true, get: (r) => r.isbn || '', key: 'isbn', ph: '978 · 979로 시작하는 13자리' },

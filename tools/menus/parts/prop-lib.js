@@ -42,16 +42,20 @@
   /* 칩 색 규칙(대표 261220 '옵션에서 정한 색이 어디서나 같은 색'): 상태 = 값마다 정해진 고정색(명세 chip/optChip).
      고르기 칸 = 그 칸의 옵션 목록 색 — ① 명세가 준 옵션 색(optColOf · 연결 목록, 표시 _opt) ② 칸 선언 opt:'목록 이름' 또는 칸 이름과 같은 옵션 목록(optColOf). 처음 색도 그대로 보이고, 이름이 같아도 목록이 다르면 따로.
      화면별 ⋯ 색(hada-v3-optc)은 목록이 없는 칸에만 남음 — 고르기 판을 하나로 합치는 판에서 지움. 목록에 없는 값 · 색 없는 값 = 회색 */
-  propChipOf(col, v, orig) { const G = ['#EFEEEB', '⟦값:회색-7|글자⟧'], c = ((this.COLS && this.COLS()) || []).concat((this.SPEC && this.SPEC().cols) || []).find((y) => y && y.name === col);
+  optGrey() { return ['#EFEEEB', '⟦값:회색-7|글자⟧']; }   /* 색 없는 값의 회색 칩 한 쌍(표 칸 · 고르기 창 · 정보 탭 같은 것) */
+  propChipOf(col, v, orig) { const G = this.optGrey(), c = ((this.COLS && this.COLS()) || []).concat((this.SPEC && this.SPEC().cols) || []).find((y) => y && y.name === col);
+    if (c && this.colSt(c)) return this.stChip(this.colSt(c), v) || G;   /* 상태 칸 = 상태 장부 뜻의 색(필터칩 · 범례) */
     if (c && c.badge) { const d = this.optChipOf ? this.optChipOf(col, v) : null; return orig || d || G; }
     if (c && c.color) return this.optClr(v) || orig || G;   /* 색 칸(명세 color:true): 값 = 색 이름 → 값 표(OPTPAL) 색 한 길 — 클래스 · 강의실 · 시즌 같은 길(대표 261215 '색은 하나로') */
-    const L = this.propOptList(c, col); if (L) { const o = this.optColOf(L, v); if (o) return o; }   /* 옵션 목록이 있는 칸 = 늘 '보이는 값'의 색을 옵션 원본에서(대표 261220 '전화 색이 3개' — 화면이 준 색(orig)은 고치기 전 줄 값으로 찾은 것이라 뒤로) */
+    const L = this.propOptList(c, col, v); if (L) { const o = this.optColOf(L, v); if (o) return o; }   /* 옵션 목록이 있는 칸 = 늘 '보이는 값'의 색을 옵션 원본에서(대표 261220 '전화 색이 3개' — 화면이 준 색(orig)은 고치기 전 줄 값으로 찾은 것이라 뒤로) */
     if (orig && orig._opt) return orig;
     if (L) return G;
     const k = this.optCS()[this.optKey(col, v)]; if (k !== undefined) { const p = this.OPTPAL().find((x) => x[0] === k); if (p) return [p[2], p[3]]; }
     return G; }
   /* 고르기 칸 → 옵션 목록 이름: 칸 선언 opt:'목록' 먼저, 없으면 칸 이름과 같은 옵션 목록. 없으면 '' */
-  propOptList(c, col) { const K = this.PS ? ((this.PS() || {}).links || {})[col] : null, n = (c && c.opt) || (K && K[0] === 'opt' ? K[1] : col), t = this.optTab ? this.optTab(n) : n, st = this.optSt ? this.optSt() : null; return ((this.optD0 && this.optD0()[t]) || (st && st.opt && st.opt[t])) ? t : ''; }
+  /* 칸이 두 목록을 읽는 경우(opt: ['학원 일정 종류', '업무 일정 종류'] — 대표 261220 '모든 값은 연결') = 그 값이 든 목록, 값을 모르면 첫 목록 */
+  propOptList(c, col, v) { if (c && Array.isArray(c.opt)) { const st = this.optSt ? this.optSt() : null, has = (t) => (this.optD0 && this.optD0()[t]) || (st && st.opt && st.opt[t]), T = c.opt.map((n) => (this.optTab ? this.optTab(n) : n)).filter(has); if (v == null || v === '') return T[0] || ''; return T.find((t) => this.optL(t).some((x) => x && String(x.n) === String(v))) || T[0] || ''; } return this.propOptList1(c, col); }
+  propOptList1(c, col) { const K = this.PS ? ((this.PS() || {}).links || {})[col] : null, n = (c && c.opt) || (K && K[0] === 'opt' ? K[1] : col), t = this.optTab ? this.optTab(n) : n, st = this.optSt ? this.optSt() : null; return ((this.optD0 && this.optD0()[t]) || (st && st.opt && st.opt[t])) ? t : ''; }
   /* ── 연결 표시 규칙(대표 261214 '특수 속성' — 대상 9 · 전체 꼴 / 짧은 꼴, 자리가 고름) ──
      propLinkKind(칸) = 학생 · 클래스 · 직원 · 학부모 · 관 · 수업 · 교재 · 학교 · 날짜 | ''  (선언 prop '연결(학생)' 또는 옛 꼴에서)
      propLink(종류, 값, 줄, 짧게?) → { pre: { t: 'dot'|'av'|'img'|'badge', c?, src?, txt? } | null, name, tail } — 전체 꼴 = 꾸밈 + 이름 + 꼬리, 짧은 꼴 = 꾸밈 + 이름(학생은 이름만 · 수업은 색 점 + 시간 · 날짜는 그대로) */

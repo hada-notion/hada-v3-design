@@ -407,7 +407,7 @@
   /* 옵션 순번(대표 261212 "옵션의 순번을 실제 정렬 기준으로" — 알파벳 순이 아니라 옵션 값 순서): optRank(옵션 줄 이름, 값) = 설정 › 옵션에서 정한 순서의 1부터 번호(사용 안 함 값도 자리 유지) · 옵션에 없는 값 · 빈 값은 맨 뒤(1000+). 저장 위치 하나 = hada-v3-opt.opt[옵션 줄] 의 값 순서, 저장이 없으면 처음 값 순서 */
   optRank(tab, name) { tab = this.optTab(tab); const L = this.optL(tab); const i = L.findIndex((x) => x && String(x.n) === String(name == null ? '' : name)); return i < 0 ? 1000 : i + 1; }
   optRankCmp(tab) { return (a, b) => this.optRank(tab, a) - this.optRank(tab, b); }   /* 정렬 비교 함수: arr.sort(this.optRankCmp('우선순위')) */
-  optColOf(tab, name) { const m = this.optRows(tab, true).find((x) => String(x.n) === String(name || '')); return this.optMark(m && m.c && this.optClr(m.c)); }   /* 옵션 목록의 값 색(사용 중지 값도 제 색) — _opt 표시 = 옵션 원본에서 읽은 색(propChipOf가 그대로 씀) */
+  optColOf(tab, name) { tab = this.optTab(tab); const m = this.optRows(tab, true).find((x) => String(x.n) === String(name || '')); if (m && !m.c && (tab === '과목' || tab === '영역')) { const up = (m.x && (tab === '과목' ? m.x['영역'] : m.x['구분'])) || m.p; if (up) return this.optColOf(tab === '과목' ? '영역' : '영역 구분', up); } return this.optMark(m && m.c && this.optClr(m.c)); }   /* 옵션 목록의 값 색(사용 중지 값도 제 색) — _opt 표시 = 옵션 원본에서 읽은 색(propChipOf가 그대로 씀) */
   optMark(c) { if (!c) return null; c._opt = 1; return c; }
   optColMap() { const o = {}; Array.prototype.slice.call(arguments).forEach((t) => this.optRows(t, true).forEach((x) => { const c = this.optColOf(t, x.n); if (c && !o[x.n]) o[x.n] = c; })); return o; }   /* 옵션 목록(여럿) → { 값: 색 } — 화면에 색표를 따로 두지 않고 이것만(대표 261220) */
   optClr(n) { const o = this.optBy(n); return o ? [o.bg, o.ink] : null; }

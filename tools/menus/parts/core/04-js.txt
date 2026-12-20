@@ -73,7 +73,7 @@
       const k = 'hada-v3-screen-optstd', o = JSON.parse(localStorage.getItem(k) || 'null') || { v: 7, s: {} }; o.s = o.s || {}; o.s.lx = o.s.lx || {}; o.s.lx.ov = o.s.lx.ov || {}; const old = o.s.lx.ov[tab] || [];
       o.s.lx.ov[tab] = R.map((x, i) => { const p = old.find((y) => y && y.n === x.n), y = Object.assign(p ? {} : (D0.some((z) => z.n === x.n) ? { d: 1 } : {}), p || {}, { n: x.n, c: x.c || '', o: i + 1, u: x.on === false ? '사용 중지' : '사용' }); if (!p && x.x) Object.keys(x.x).forEach((q) => { y['x:' + q] = x.x[q]; }); return y; });
       localStorage.setItem(k, JSON.stringify(o)); } catch (e) { return false; } return true; }
-  optColorSet(col, v, k) { { const c = ((this.COLS && this.COLS()) || []).find((y) => y && y.name === col), L = this.propOptList ? this.propOptList(c, col) : '';   /* 옵션 목록이 있는 칸 = 그 목록의 값 색을 고침(모든 화면이 따라옴) */
+  optColorSet(col, v, k) { { const c = ((this.COLS && this.COLS()) || []).find((y) => y && y.name === col), L = this.propOptList ? this.propOptList(c, col, v) : '';   /* 옵션 목록이 있는 칸 = 그 목록의 값 색을 고침(모든 화면이 따라옴) */
       if (L) { const P = this.OPTPAL().find((q) => q[0] === k); let hit = false; const ok = !!P && this.optPut(L, (R) => { const m = R.find((x) => String(x.n) === String(v)); if (m) { m.c = P[4]; hit = true; } });
         if (!ok || !hit) { if (this.flash) this.flash(!ok ? (L === '과목' ? '과목 색은 영역 색을 따릅니다' : L === '영역' ? '영역 색은 영역 구분 색을 따릅니다' : '이 목록의 색은 여기서 바꿀 수 없습니다') : '옵션 목록에 없는 값입니다'); this.setState({ optM: null }); return; }
         this._puc = null; this.setState({ optM: null, optN: (this.state.optN || 0) + 1 }); if (this.notice) this.notice(L + ' · ' + v + ' 색을 바꿨습니다'); return; } }

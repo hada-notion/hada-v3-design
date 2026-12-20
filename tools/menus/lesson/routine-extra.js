@@ -4,13 +4,13 @@
     s.period = { col: '이번 주', keep: true, unit: 'week', units: {}, label: '루틴 주' };   /* 수업 하위 = 탭 없이 날짜 전환(대표 261218): 고른 주의 한 횟수 / 해야 할 횟수 */
     s.add = Object.assign({}, s.add, { ways: '한 개' }); s.addTip = '진행 중 탭에서 추가합니다'; s.mvText = '진행 중 탭으로 이동해 추가합니다';
     s.tabs = s.tabs.map((t, i) => Object.assign({}, t, { color: (this.optBy(i ? '기본' : '초록') || {}).ink, empty: i ? { how: '쉬게 한 루틴이 여기로 옵니다 — 줄 메뉴 [쉬기]', go: [{ tab: '진행 중', label: '진행 중 루틴 보기' }] } : { add: true } }));
-    s.cover = (r) => this.rtC()[r.status];
+    s.cover = (r) => this.stChip('루틴 상태', r.status);
     s.aside = Object.assign({}, s.aside, { head: (r) => ({ info: [r.cls, r.status, '이번 주 ' + r.week] }), blocks: (r, c) => this.rtBlocks(r, c) });
     s.hooks = Object.assign({}, s.hooks, { addRow: () => this.rtAdd() });
     s.print = { sens: /$^/, warn: '', sub: (d) => [d.cls, d.status, '이번 주 ' + d.week], boxes: [['info', '기본 정보'], ['ck', '학생 체크']],
       detail: (d, on) => [].concat(on.info ? [{ title: '기본 정보', rows: this.rtInfo(d).map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [])
         .concat(on.ck ? [{ title: '이번 주 학생 체크', rows: this.rtStu(d).map((q) => ({ k: q.stu, v: q.n + ' / ' + q.need })) }] : []) };
-    s.list = Object.assign({}, s.list, { badge: (r) => (r.paused ? ['쉬기', this.rtC()['쉬기'][0]] : null) });
+    s.list = Object.assign({}, s.list, { badge: (r) => (r.paused ? ['쉬기', this.stChip('루틴 상태', '쉬기')[0]] : null) });
     const D = s.dash; if (D) { D.kpi.forEach((k) => { if (k.inkN) k.ink = (this.optBy(k.inkN) || {}).ink; }); D.cards.forEach((c) => { if (c.line && c.line.dotN) c.line.dot = (this.optBy(c.line.dotN) || {}).dot; });
       const sc = D.src.self.cols; sc.unshift({ n: '루틴', k: 'text', get: (r) => r.name }); sc.push({ n: '이번 주 다 함', k: 'opt', get: (r) => { const m = String(r.week || '').match(/^(\d+) \/ (\d+)$/); return m && Number(m[2]) > 0 && m[1] === m[2] ? '예' : '아니오'; } }); }
     return (this._spX = s); }
@@ -21,7 +21,7 @@
     '클래스': { ref: true, opts: Object.keys(this.rtCls()) },
     '순서': { ph: '예: 1' },
     '설명': { ph: '예: 수업 전 10분' },
-    '상태': { opts: ['진행 중', '쉬기'], cfix: '상태', chip: (r) => this.rtC()[r.status || r.st] },
+    '상태': { opts: ['진행 중', '쉬기'], cfix: '상태', st: '루틴 상태', chip: undefined },
     '이번 주': { act: (r) => this.asideTab(r, 1) } })[n]; }
   // 삭제 = 체크가 있는 루틴은 빼고(서버 거절) 알림을 바꿈 — 공용 표 libAct가 R(지울 줄)을 그대로 씀
   plRowAct(act, names, LX, D, who, R) { if (act !== 'del') return null; const no = R.filter((r) => r.ckN > 0); this._rtNo = no.map((r) => r.name); for (let i = R.length - 1; i >= 0; i--) if (R[i].ckN > 0) R.splice(i, 1); this._rtGo = R.map((r) => r.name); return null; }
@@ -29,7 +29,6 @@
     x.name = String(e.name || '').trim() || x.name; if (this.rtCls()[e.c0]) x.cls = e.c0; const o = parseInt(e.c1, 10); if (!isNaN(o) && o > 0) x.ord = o; x.note = String(e.c2 || '').trim();
     if (e.c3 === '쉬기' || e.c3 === '진행 중') x.paused = e.c3 === '쉬기';
     this.rtPut(L, "'" + x.name + "' 루틴을 저장했습니다", { ed: null }); return true; }
-  rtC() { return { '진행 중': this.optClr('초록'), '쉬기': this.optClr('기본') }; }
   // 예시 클래스 = 학생 · 이번 주 수업 수(다른 표준 페이지와 같은 반)
   rtCls() { return { '중2 수학 A반': { stu: ['홍지민', '김서연'], les: 2 }, '중1 영어 B반': { stu: ['이도윤', '박하은'], les: 2 }, '중3 영어 C반': { stu: ['최준우', '정예린'], les: 3 } }; }
   rtToday() { return this.recToday ? this.recToday() : '2026-12-09'; }

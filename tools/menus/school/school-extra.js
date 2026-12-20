@@ -44,7 +44,7 @@
     '학교 코드': { get: (r) => r.codeT },
     '동기화': { key: 'sync', kind: 'datetime', pair: 'single', src: 'fixed', note: '서버 schools.calendar_synced_at(마지막 동기화 시각) · 글 칸이라 누르면 가져오기', get: (r) => r.syncCT, act: (r) => this.slSyncGo(r) },   // 연동 '키' 칸과 같은 방식: 안 했으면 '＋ 가져오기', 하면 그 동기화 정보(시각 · 오류) — 누르면 가져오기(대표 261210)
     '학사일정': { get: (r) => r.evT, act: (r) => this.slEvTab(r) },
-    '사용': { get: (r) => r.useT, set: (r, v) => this.slSet(r, { inUse: v !== '사용 중지' }, v === '사용 중지' ? '사용 중지했습니다' : '다시 사용합니다'), cfix: '사용 여부', chip: (r) => (r.inUse ? this.optClr('초록') : this.optClr('기본')) } })[n]; }
+    '사용': { get: (r) => r.useT, set: (r, v) => this.slSet(r, { inUse: v !== '사용 중지' }, v === '사용 중지' ? '사용 중지했습니다' : '다시 사용합니다'), cfix: '사용 여부', st: '사용' } })[n]; }
   slWhen(at) { const s = String(at || ''); return s.length >= 16 ? s.slice(0, 10).replace(/-/g, '.') + ' ' + s.slice(11, 16) : s.slice(0, 10).replace(/-/g, '.'); }
   slRow(x) { const S = x.sync || null, hasCode = !!x.code, st = !hasCode ? '코드 없음' : S ? S.st : '안 함', ev = x.events || [];
     return { k0: x.id, id: x.id, name: x.name || '', level: x.level || '중학교', status: x.level || '중학교', addr: x.addr || '', url: x.url || '', office: x.office || '', code: x.code || '', codeT: hasCode ? x.office + ' · ' + x.code : '없음',
@@ -128,7 +128,7 @@
   slSyncGo(r) { if (r.inUse && r.code) this.slImport(r); else this.notice(r.inUse ? '학교 코드가 없어 가져올 수 없습니다' : '사용 중지된 학교는 가져오지 않습니다'); }
   /* 학교 정보 탭 = 정보 줄 부품(대표 261220 '학교와 학생 개별페이지 정보탭까지'): 보기 ↔ [편집] · 고친 값은 화면 자료(slD)에만 얹었다가 [저장]에서 한 번에 학교 저장 + 알림(되돌리기). 색 = 학교 구분 색 */
   slInfoSpec(r) { const me = this, id = r.id, put = (o) => { const D = Object.assign({}, me.state.slD || {}); D[id] = Object.assign({}, D[id] || {}, o); me.setState({ slD: D }); return ''; };
-    const useC = (t) => (t === '사용' ? me.optClr('초록') : [me.optClr('기본')[0], me.dotPal()['회색-진함']]), useT = r.inUse ? '사용' : '사용 중지';
+    const useC = (t) => me.stChip('사용', t) || me.optGrey(), useT = r.inUse ? '사용' : '사용 중지';
     const done = () => { const D = (me.state.slD || {})[id]; me.setState({ slD: null }); if (!D) return; const x = me.slL().find((y) => y.id === id); if (!x) return; me.slSet(x, D, r.name + ' 정보를 저장했습니다'); me.setState({ lx: Object.assign({}, me.state.lx || {}) }); };
     return { title: '학교 정보', row: me.rowKey(r), menu: ['학교', '학교'], mode: { label: r.name + ' 정보', snap: () => null, restore: () => me.setState({ slD: null }), done }, secs: [
       { t: '기본', rows: [

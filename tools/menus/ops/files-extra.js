@@ -2,7 +2,7 @@
   //   저장 = 자료 저장(localStorage 'hada-v3-files', 처음엔 예시 6개) · 서버 materials + material_files 이름 그대로(구분 · 태그 · 올린 사람 · 파일 종류 · 크기 · 올린 때) · 수정 일부(자기가 올린 자료만) · 삭제(cascade 자료 파일)
   SPEC() { if (this._spF) return this._spF; const s = this.SPEC0(), lib = this.PS().id === 'materialstd';
     const X = {
-      '구분': { type: 'sel', get: (r) => r.kind, key: 'kind', opts: this.optNames('자료 구분'), ph: '운영 자료 · 학습 자료', chip: (r) => this.mtC()[r.kind] },
+      '구분': { type: 'sel', get: (r) => r.kind, key: 'kind', opt: '자료 구분', opts: () => this.optNames('자료 구분'), ph: '운영 자료 · 학습 자료' },
       '태그': { type: 'text', get: (r) => r.tags, key: 'tags', ph: '예: 양식, 중2' },
       '파일': { type: 'text', get: (r) => r.fileC, key: undefined, ph: undefined, act: (r) => this.mtFileGo(r) },
       '업로드자': { type: 'text', get: (r) => r.by, key: undefined, ph: undefined, ro: true },
@@ -11,7 +11,7 @@
       '크기': { type: 'text', get: (r) => r.size, key: undefined, ph: undefined, ro: true } };
     s.cols = s.cols.map((c) => Object.assign({}, c, X[c.name] || {})); s.xcols = [];
     s.tabs = s.tabs.map((t) => (t.status === '운영 자료' ? Object.assign({}, t, { label: '전체' }) : t));   /* 운영 자료 화면 = 탭 하나 '전체'(구분 운영 자료) */
-    Object.assign(s, { add: { ways: '한 개' }, rows: () => this.mtRows(), store: { key: 'hada-v3-files', undoKey: '__mt', seed: () => this.mtSeed() },   /* 저장 = 선언 store(읽기 · 쓰기 · 처음 예시 · 되돌리기 꾸러미 열쇠) */ cover: (r) => this.mtC()[r.kind], rowMenu: () => [], rowAct: () => {},   /* 파일 업로드 = 파일 칸 · 파일 탭 [파일 업로드](규칙 '메뉴 검토 판단 기준' 1, 261210) */
+    Object.assign(s, { add: { ways: '한 개' }, rows: () => this.mtRows(), store: { key: 'hada-v3-files', undoKey: '__mt', seed: () => this.mtSeed() },   /* 저장 = 선언 store(읽기 · 쓰기 · 처음 예시 · 되돌리기 꾸러미 열쇠) */ cover: (r) => this.optColMap('자료 구분')[r.kind], rowMenu: () => [], rowAct: () => {},   /* 파일 업로드 = 파일 칸 · 파일 탭 [파일 업로드](규칙 '메뉴 검토 판단 기준' 1, 261210) */
       perm: { make: { v: '가능' }, edit: { v: '일부', why: '자기가 업로드한 자료만 수정합니다' }, trash: { v: '가능' }, trashKind: 'trash', cascade: ['material_files'] },
       addTip: '자료를 생성한 뒤 줄 메뉴에서 파일을 업로드합니다', mvText: '이 탭 구분으로 추가합니다', cardNote: '구분 색 표지',
       list: { pre: '', badge: (r) => (r.files.length ? null : ['파일 없음', (this.optClr('기본') || this.STONE().비활성.slice(2, 4))[0]]) },
@@ -22,7 +22,6 @@
           .concat(on.fl ? [{ title: '파일', rows: (d.files.length ? d.files : [{ name: '-', type: '', size: 0 }]).map((f) => ({ k: f.name, v: [f.type, this.mtSize(f.size)].filter(Boolean).join(' · ') || '-' })) }] : []) } });
     if (lib) { s.cardAr = 2; s.cardLnOut = true; const D = s.dash; delete s.dash; this.dashOn(s, D, { rows: () => this.mtRows().filter((r) => !r.draft && r.kind === '학습 자료'), t: '자료', unit: '건' }); }   /* 라이브러리 › 학습자료: 카드 모양 = 교재 · 교과서 · 프로그램과 같은 세로 표지 + 현황 탭(명세 variant 학습자료의 dash) */
     return (this._spF = s); }
-  mtC() { const S = this.STONE(), c = (p) => [p[2], p[3]], o = { '운영 자료': (this.optClr('파랑') || c(S.완료)), '학습 자료': (this.optClr('초록') || c(S.정상)) }; ['운영 자료', '학습 자료'].forEach((k) => { const c = this.optColOf('자료 구분', k); if (c) o[k] = c; }); return o; }   /* 색 = 설정 › 옵션 '자료 구분'(운영 · 학습) */
   mtMe() { return '강하다'; }
   // 저장 = [{ id, name, kind, tags, by, at:'YYYY-MM-DDTHH:MM', files:[{ id, name, type, size, at }] }] — 처음 읽을 때 예시를 한 번 씀
   mtSeed() { const f = (id, name, size, at) => ({ id, name, type: name.split('.').pop(), size, at });
