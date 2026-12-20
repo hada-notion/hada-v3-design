@@ -14,6 +14,7 @@
     if (K === 'Delete' || K === 'Backspace') { if (e.preventDefault) e.preventDefault(); const c = this.state.cs, r = c && (this._flat || []).find((x) => (c.key ? this.sk(x) === c.key : x.name === c.rk)); if (!r) return;
       if (K === 'Backspace') { const el = document.querySelector('[data-cs="1"]'); this.ceOpen({ target: el }, r, c.a, ''); return; }
       const R = this.csRect(); this.csPut(R ? Array.from({ length: R.r1 - R.r0 + 1 }, () => Array(R.c1 - R.c0 + 1).fill('')) : [['']], 1, R ? { ri: R.r0, ci: R.c0 } : null); return; }
+    if (K && K.length === 1 && e.target && e.target.matches && e.target.matches('input[data-cein]')) return;   /* 글자 키 = 칸 안 입력이 그대로 받음(입력 이벤트 → ceType). 막고 상태로만 넘기면 0ms 다음 글자가 앞 글자를 덮음(빠른 입력 글자 빠짐, 대표 261220 제자리 편집) */
     if (this.csKey(e)) { if (e.stopPropagation) e.stopPropagation(); }
   }
   // 엑셀 · 구글 시트에서 복사한 글(칸 = 탭, 줄 = 줄바꿈, 줄바꿈 · 탭이 든 칸은 " "로 묶임)을 표로 풀기
