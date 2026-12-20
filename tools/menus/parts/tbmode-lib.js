@@ -18,5 +18,5 @@
   tbmQuiet(undo) { return !!(this.state.tbm && undo && !this._tbmOutQ); }   /* 편집 중 = 칸마다 알림 · 되돌리기 목록 없음(저장에서 한 번) */
   tbmGuard() { if (this._tbmG || typeof window === 'undefined') return; let T = null; try { T = window.top.hadaLeave || null; } catch (e) { T = null; } if (!T) return;
     this._tbmG = { dirty: () => !window.closed && !!document.defaultView && !!this.state.tbm && this.tbmDiff().n > 0, count: () => this.tbmDiff().n, label: () => { try { return this.SPEC().tn || '표'; } catch (e) { return '표'; } }, save: () => this.tbmOut(true), drop: () => { this.tbmOut(false); } }; T.add(this._tbmG); }
-  tbmVals() { const has = this.tbmHas(), on = has && !!this.state.tbm, n = on ? this.tbmDiff().n : 0; return { tbmOn: has, tbmView: has && !on, tbmEdit: on, tbmChT: on ? (n ? '고친 칸 ' + n + '개' : '편집 중') : '', tbmPen: () => this.tbmIn(), tbmCancel: () => { this.tbmOut(false); }, tbmSave: () => { this.tbmOut(true); } }; }
+  tbmVals() { const has = this.tbmHas(), on = has && !!this.state.tbm, n = on ? this.tbmDiff().n : 0; return { tbmOn: has, tbmView: has && !on, tbmEdit: on, tbmChT: on ? (n ? '편집 중입니다 · 고친 칸 ' + n + '개' : '편집 중입니다') : '', tbmPen: () => this.tbmIn(), tbmCancel: () => { this.tbmOut(false); }, tbmSave: () => { this.tbmOut(true); } }; }
   // ●표편집
