@@ -91,10 +91,11 @@
     st.textContent += 'html[data-emb] [data-chatfab],html[data-emb] [data-chatpop]{display:none!important}';   /* 끼운 앱의 채팅 단추 · 창은 숨김 — 바깥 틀의 것 하나만(끼움 때문에 단추가 둘 보이던 것, 261214) */
     st.textContent += 'html[data-embopen]:not([data-embpc]) [data-pghead]{display:none!important}html[data-embopen] main{position:absolute!important;flex:none!important;width:0!important;height:0!important;padding:0!important;overflow:hidden!important;visibility:hidden!important}html[data-embopen] main [role="status"]{visibility:visible!important}html[data-embopen][data-embpc] [data-pgwrap]{grid-row:3!important}html[data-embopen][data-embpc] aside[data-aside] .asph,html[data-embopen][data-embpc] aside[data-aside] .astl{display:none!important}html[data-embopen] aside[data-aside]{width:100%!important;flex:1 1 0!important;border-left:0!important;animation:none}html[data-embopen] aside[data-aside] .awh{display:none}';
     document.head.appendChild(st);
-    var SI = Storage.prototype.setItem, mine = function (k) { return /^hada-v3-(screen-|count$|nav$)/.test(k); };
+    var INFMD = false, SI = Storage.prototype.setItem, mine = function (k) { return /^hada-v3-(screen-|count$|nav$)/.test(k); };
     localStorage.setItem = function (k, v) {
       if (!mine(String(k))) return SI.call(this, k, v);
       if (!/^hada-v3-screen-/.test(k)) return;
+      if (INFMD) return;   /* 편집 모드(펜) 동안 고친 값은 화면에만 — 저장소에는 [저장] 뒤에 적음(취소하면 아무것도 남지 않음 · 부모 화면이 편집 중에 다시 읽히지 않음, 대표 261220 1-6판) */
       try { var nw = JSON.parse(v), od = JSON.parse(localStorage.getItem(k) || 'null'); if (!nw || !nw.s || !('lx' in nw.s)) return; if (!od) return; od.s = od.s || {}; if (JSON.stringify(od.s.lx) === JSON.stringify(nw.s.lx)) return; od.s.lx = nw.s.lx; return SI.call(this, k, JSON.stringify(od)); } catch (e) { /* 못 합치면 쓰지 않음 */ }
     };
     var rs = +qv('rs'), ss = +qv('ss'), vt = qv('vt'), pd = qv('pd'), rule = null; try { rule = JSON.parse(qv('f') || 'null'); } catch (e) { rule = null; }
@@ -111,7 +112,7 @@
         if (o && o.pg === true && at) {
           try { var R = typeof C.rows === 'function' ? C.rows() : (typeof C.stuData === 'function' ? C.stuData() : []), i = 'row' in o ? o.row : C.state.row, key = R && R[i] && C.rowKey ? C.rowKey(R[i]) : ''; if (key) { window.top.location.hash = at + '/' + enc(key); return; } } catch (e) { /* 못 찾으면 그대로 */ }
         }
-        var rv = set0(o, cb); if (qv('open') && PC && o && o.lx) { try { window.parent.postMessage({ hadaLx: o.lx }, '*'); } catch (e) { /* 부모 없음 */ } }   /* 개별 페이지 정보 탭(끼운 같은 메뉴): 고친 값을 부모 화면에도(대표 261218) */
+        if (o && 'infMode' in o) { C._infMd = !!o.infMode; INFMD = C._infMd; } var rv = set0(o, cb); if (qv('open') && PC && o) { if (o.lx && C._infMd) C._lxHold = o.lx; else if (o.lx || (C._lxHold && !C._infMd)) { var L9 = o.lx || C._lxHold; C._lxHold = null; try { window.parent.postMessage({ hadaLx: L9 }, '*'); } catch (e) { /* 부모 없음 */ } } }   /* 편집 모드(펜) 동안 고친 값은 모아 두었다가 [저장] · [취소]로 모드가 끝날 때 한 번만 부모에 알림 — 머리 글(소속 · 상태)이 편집 중에 바뀌어 끼운 화면이 다시 읽히지 않게(대표 261220 1-6판) */   /* 개별 페이지 정보 탭(끼운 같은 메뉴): 고친 값을 부모 화면에도(대표 261218) */
         if (qv('open') && PC) setTimeout(function () { try { var R = C.rows(), r = R && C.state.row != null ? R[C.state.row] : null, k = qv('open'); if (C.state.aside !== false && (!r || String(C.rowKey(r)) !== String(k)) && typeof openRow === 'function') openRow(k); } catch (e) { /* 다음 그리기에 */ } }, 0);   /* 정보 탭 = 늘 그 줄(값을 바꿔 줄이 다른 보기 탭으로 가도 따라감) */
         return rv;
       };
