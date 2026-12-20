@@ -33,6 +33,10 @@ var hadaMode = (function () {   /* 맨 위 var = window.hadaMode(입구) — 검
       Object.keys(sessionStorage).forEach(function (k) { if (k.indexOf('hada-v3') === 0) sessionStorage.removeItem(k); });
       return;
     }
+    if (new URLSearchParams(location.search).get('demo') === 'reset') {   /* 예시 데이터 다시 채우기(대표 261220 '예시 데이터가 다 빠졌다'): 주소 ?srv=0&demo=reset — 이 브라우저의 체험 저장을 비우고 처음 예시로 */
+      Object.keys(LS).forEach(function (k) { if (k.indexOf('hada-v3') === 0 && k !== 'hada-v3-auth' && k !== 'hada-v3-srv' && k !== 'hada-v3-keep' && k !== 'hada-v3-data' && k !== 'hada-v3-demo-on') LS.removeItem(k); });
+      Object.keys(sessionStorage).forEach(function (k) { if (k.indexOf('hada-v3') === 0) sessionStorage.removeItem(k); });
+    }
     if (LS.getItem(MK) === DEMO_V) return;
 
     // ── 조각이 같이 쓰는 도구 ──
