@@ -3658,7 +3658,7 @@ class Component extends DCLogic {
   //   pkRow(o) → 템플릿 한 줄 값. o = { t 글, c [바탕, 글자](칩 색 — 없거나 transparent면 글), on 고른 값, act 방향키 자리, off 흐림, hd 묶음 머리, meta 꼬리, i 번호,
   //     dot { c, w, r }(색 점), mark { d, ink }(표지 그림), kind(data-iok), link(밑줄 글), pd(누르는 순간 고름 — 입력창이 포커스를 안 잃게) | pick(클릭), tab(탭으로 닿음), dg(손잡이 끌기), more(⋯) }
   pkRow(o) { const N = () => {}, c = o.c && o.c[0] && o.c[0] !== 'transparent' ? o.c : null, on = !!o.on, act = !!o.act, D = o.dot || null, M = o.mark || null;
-    return { hdOn: !!o.hd, hd: o.hd || '', rowBg: act ? '#E8EDF8' : on ? '#EFEEEB' : 'transparent', dgD: o.dg ? 'inline-flex' : 'none', dg: o.dg || N,
+    return { hdOn: !!o.hd, hd: o.hd || '', rowBg: act ? '#E8EDF8' : 'transparent'   /* 고른 값 = ✓만(줄 바탕을 칠하면 칩 색이 묻힘, 대표 261220) */, dgD: o.dg ? 'inline-flex' : 'none', dg: o.dg || N,
       on: on ? 'true' : 'false', aria: o.aria || (o.t + (o.meta ? ' · ' + o.meta : '')), ti: o.tab ? '0' : '-1', i: o.i == null ? '' : String(o.i), a: act ? '1' : '0', pd: o.pd || N, pick: o.pick || N,
       ink: o.off ? '#9A978F' : '#1F1E1B', dotD: D ? 'inline-block' : 'none', dotC: D ? D.c : 'transparent', dotW: D ? D.w || 10 : 10, dotR: D ? D.r || '50%' : '50%',
       mkOn: !!M, md: M ? M.d : '', mink: M ? M.ink : '', kind: o.kind || '',
@@ -3666,7 +3666,7 @@ class Component extends DCLogic {
       t: o.t, meta: o.meta || '', ck: on ? '✓' : '', mOn: !!o.more, more: o.more || N, stop: (e) => { if (e) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); } } }; }
   // pkLook(칸 이름, 값) → 고유 속성(클래스 · 학생 · 학교 · 사람)의 줄 꼴 = 속성 규칙 그대로(대표 261220 '고유 속성은 속성 규칙에 따라'): 클래스 = 색 점 + 이름, 학생 · 학교 = 표지 + 이름 + 꼬리, 사람 = 사람 칩. 옵션 칸이면 null(칩 색 = 옵션 목록 색).
   pkLook(a, x) { if (!a || x == null || x === '') return null;
-    if (this.clsCol && this.clsCol(a)) return { dot: { c: this.valMake('dot', x).cdot } };
+    if (this.clsCol && this.clsCol(a)) { const h = this.valMake('dot', x).cdot; return h ? { dot: { c: h }, c: ['color-mix(in srgb, ' + h + ' 16%, transparent)', '#1F1E1B'] } : null; }   /* 클래스 = 색 점 + 그 클래스 색 연한 칩(대표 261220 '칩 배경색도 색깔로') */
     if (this.stuColQ && this.stuColQ(a)) { const M = this.propMark('학생', x); return { kind: '학생', mark: { d: M.d, ink: M.ink }, t: this.stuSplit ? this.stuSplit(x).name : x, meta: this.stuMeta ? this.stuMeta(x) : '' }; }
     if (a === '학교') { const M = this.propMark('학교', x); return { kind: '학교', mark: { d: M.d, ink: M.ink }, meta: (this.propLink('학교', x) || {}).tail || '' }; }
     if (this.staffCol && this.staffCol(a)) { const p = this.valMake('av', x, 20).pp[0]; return p ? { c: [p.bg, p.ink] } : null; }
