@@ -67,7 +67,7 @@
      propMark(종류, 값) → { d: 메뉴 아이콘 길, bg, ink }. 아이콘 원본 = 사이드 메뉴(p21-menu, 관리자가 바꾼 것 먼저). 색 원본 = 원본 표 한 곳(결정 넘겨받은-색):
      학교 · 학년 = 옵션 '학교 구분' 색(학년은 학교 › 학년의 학교 구분, 비면 회색 = N수) · 학생 = 사람 색(강조). 그 밖 종류는 붙이는 판에서 더함 */
   markMenuOf() { return { 학교: ['학교', '학교'], 학년: ['학교', '학년'], 학생: ['학생', '학생 목록'], 클래스: ['클래스', '클래스'], 수업: ['수업', '수업일정'], 교재: ['라이브러리', '교재'], 강의실: ['클래스', '강의실'], 직원: ['직원', '직원'] }; }
-  markD(kind) { const P = this.markMenuOf()[kind]; return P ? this.markDOf(P[0], P[1]) : ''; }
+  markD(kind) { if (kind === '수강') return 'M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M4.5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M17 11L19 13L23 9';   /* 수강 계열 = user-check(대표 261220) — 메뉴 아이콘이 아니라 고정 그림 */ const P = this.markMenuOf()[kind]; return P ? this.markDOf(P[0], P[1]) : ''; }
   markDOf(g, sub) { const P = [g, sub]; const M = this._frMenu || [], gi = M.findIndex((x) => x[0] === P[0]), L = gi < 0 ? [] : (M[gi][1] || []), si = L.findIndex((x) => x[0] === P[1]); if (si < 0) return ''; const u = typeof this.mnIcAll === 'function' ? this.mnIcAll()[gi + ',' + si] : null; return (u && u.d) || L[si][1] || ''; }
   markLs(k) { try { return JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem(k)) || 'null'); } catch (e) { return null; } }
   /* 값(학교 구분 이름 · 학교 이름 · 학년 이름) → 학교 구분 이름. 모르면 '' */
