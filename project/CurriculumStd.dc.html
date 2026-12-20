@@ -2506,7 +2506,19 @@ class Component extends DCLogic {
     document.addEventListener('pointermove', mvf); document.addEventListener('pointerup', up); }
   clsColorN(name) { try { const cap = JSON.parse(localStorage.getItem('hada-v3-clscap') || '{}') || {}, k0 = this.clsK0 ? this.clsK0(name) : name, h = cap[k0] || cap[name]; return (h && h.colorN) || ''; } catch (e) { return ''; } }
   clsColorPut(name, key) { const P = this.OPTPAL().find((q) => q[0] === key); if (!P) return; try { const sid = 'hada-v3-screen-clsstd', o = JSON.parse(localStorage.getItem(sid) || '{}') || {}; o.s = o.s || {}; o.s.lx = o.s.lx || {}; const X = o.s.lx, row = (X.add || []).find((a) => a && !a.draft && String(Object.assign({}, a, (X.ed || {})[a.nid] || {}).name) === String(name)); if (row) { X.ed = X.ed || {}; X.ed[row.nid] = Object.assign({}, X.ed[row.nid], { colorN: P[4] }); localStorage.setItem(sid, JSON.stringify(o)); } const cap = JSON.parse(localStorage.getItem('hada-v3-clscap') || '{}') || {}, k0 = this.clsK0 ? this.clsK0(name) : name; cap[k0] = Object.assign({}, cap[k0], { colorN: P[4], color: P[5] || P[3] || '' }); localStorage.setItem('hada-v3-clscap', JSON.stringify(cap)); } catch (e) {} this.setState({ optM: null, optN: (this.state.optN || 0) + 1 }); }   /* 클래스 색 바꿈(표 칸 목록 ⋯) — 클래스 화면의 '색'과 같은 값(colorN)을 씀 */
-  optColorSet(col, v, k) { const M = this.optCS(); M[this.optKey(col, v)] = k; try { localStorage.setItem('hada-v3-optc', JSON.stringify(M)); } catch (e) {} this.setState({ optM: null, optN: (this.state.optN || 0) + 1 }); }
+  /* 옵션 원본에 쓰기 한 길(대표 261220 '어디서 고치든 같은 원본'): optPut(목록, (줄들) => 고친 줄들) — 공용 저장 hada-v3-opt.opt[목록]에 쓰고, 설정 › 옵션 화면의 자기 저장(ov)에도 같은 값을 남겨 그 화면이 열려도 덮어쓰지 않게 함.
+     영역 · 과목(색이 윗칸을 따름) · 단위 목록은 여기서 못 고침 → false */
+  optPut(tab, fn) { tab = this.optTab(tab); if (['영역', '과목', '단위 목록'].includes(tab) || typeof localStorage === 'undefined') return false;
+    const L = this.optL(tab).map((x) => Object.assign({}, x)), R = fn(L) || L, D0 = this.optD0()[tab] || [];
+    try { const st = JSON.parse(localStorage.getItem('hada-v3-opt') || '{}') || {}; st.opt = st.opt || {}; st.opt[tab] = R; localStorage.setItem('hada-v3-opt', JSON.stringify(st));
+      const k = 'hada-v3-screen-optstd', o = JSON.parse(localStorage.getItem(k) || 'null') || { v: 7, s: {} }; o.s = o.s || {}; o.s.lx = o.s.lx || {}; o.s.lx.ov = o.s.lx.ov || {}; const old = o.s.lx.ov[tab] || [];
+      o.s.lx.ov[tab] = R.map((x, i) => { const p = old.find((y) => y && y.n === x.n), y = Object.assign(p ? {} : (D0.some((z) => z.n === x.n) ? { d: 1 } : {}), p || {}, { n: x.n, c: x.c || '', o: i + 1, u: x.on === false ? '사용 중지' : '사용' }); if (!p && x.x) Object.keys(x.x).forEach((q) => { y['x:' + q] = x.x[q]; }); return y; });
+      localStorage.setItem(k, JSON.stringify(o)); } catch (e) { return false; } return true; }
+  optColorSet(col, v, k) { { const c = ((this.COLS && this.COLS()) || []).find((y) => y && y.name === col), L = this.propOptList ? this.propOptList(c, col) : '';   /* 옵션 목록이 있는 칸 = 그 목록의 값 색을 고침(모든 화면이 따라옴) */
+      if (L) { const P = this.OPTPAL().find((q) => q[0] === k); let hit = false; const ok = !!P && this.optPut(L, (R) => { const m = R.find((x) => String(x.n) === String(v)); if (m) { m.c = P[4]; hit = true; } });
+        if (!ok || !hit) { if (this.flash) this.flash(!ok ? (L === '과목' ? '과목 색은 영역 색을 따릅니다' : L === '영역' ? '영역 색은 영역 구분 색을 따릅니다' : '이 목록의 색은 여기서 바꿀 수 없습니다') : '옵션 목록에 없는 값입니다'); this.setState({ optM: null }); return; }
+        this._puc = null; this.setState({ optM: null, optN: (this.state.optN || 0) + 1 }); if (this.notice) this.notice(L + ' · ' + v + ' 색을 바꿨습니다'); return; } }
+    const M = this.optCS(); M[this.optKey(col, v)] = k; try { localStorage.setItem('hada-v3-optc', JSON.stringify(M)); } catch (e) {} this.setState({ optM: null, optN: (this.state.optN || 0) + 1 }); }
   // 조건 칩(보고안내 요청 261212): 명세 condChips: [{ id, label, test:(줄)=>bool }] — 계산 조건으로 거르는 칩. 도구줄 거르기 메뉴에 상태 고르기와 같이 나오고, 켠 조건은 모두 맞는 줄만(상태와 AND). 상태 고르기(stChips)가 없어도 쓸 수 있다.
   ccSet() { return new Set(((this.state.ccOn || {})[this.keyOf()]) || []); }
   ccTog(id) { const on = this.ccSet(), M = Object.assign({}, this.state.ccOn || {}); if (on.has(id)) on.delete(id); else on.add(id); M[this.keyOf()] = [...on]; this.setState({ ccOn: M, row: 0, none: true, sel: {}, anc: null }); }
@@ -3762,7 +3774,7 @@ class Component extends DCLogic {
     const k = this.optCS()[this.optKey(col, v)]; if (k !== undefined) { const p = this.OPTPAL().find((x) => x[0] === k); if (p) return [p[2], p[3]]; }
     return G; }
   /* 고르기 칸 → 옵션 목록 이름: 칸 선언 opt:'목록' 먼저, 없으면 칸 이름과 같은 옵션 목록. 없으면 '' */
-  propOptList(c, col) { const n = (c && c.opt) || col, t = this.optTab ? this.optTab(n) : n, st = this.optSt ? this.optSt() : null; return ((this.optD0 && this.optD0()[t]) || (st && st.opt && st.opt[t])) ? t : ''; }
+  propOptList(c, col) { const K = this.PS ? ((this.PS() || {}).links || {})[col] : null, n = (c && c.opt) || (K && K[0] === 'opt' ? K[1] : col), t = this.optTab ? this.optTab(n) : n, st = this.optSt ? this.optSt() : null; return ((this.optD0 && this.optD0()[t]) || (st && st.opt && st.opt[t])) ? t : ''; }
   /* ── 연결 표시 규칙(대표 261214 '특수 속성' — 대상 9 · 전체 꼴 / 짧은 꼴, 자리가 고름) ──
      propLinkKind(칸) = 학생 · 클래스 · 직원 · 학부모 · 관 · 수업 · 교재 · 학교 · 날짜 | ''  (선언 prop '연결(학생)' 또는 옛 꼴에서)
      propLink(종류, 값, 줄, 짧게?) → { pre: { t: 'dot'|'av'|'img'|'badge', c?, src?, txt? } | null, name, tail } — 전체 꼴 = 꾸밈 + 이름 + 꼬리, 짧은 꼴 = 꾸밈 + 이름(학생은 이름만 · 수업은 색 점 + 시간 · 날짜는 그대로) */
@@ -7514,7 +7526,7 @@ class Component extends DCLogic {
       { name: '일시', type: 'date', get: (r) => r.day, key: 'day', calKind: 'dtf', ph: '예: 2026.12.09 15:00', kind: 'datetime', pair: 'single', src: 'input', note: '결정9: 날짜+시각 단일, 소요분 제거(대표 261213)' },
       { name: '구분', type: 'sel', get: (r) => r.gu, key: 'gu', opts: ['등록상담', '정규상담'], opt: '상담 구분', chip: (r) => this.optColOf('상담 구분', r.gu) || false, optChip: (v) => this.optColOf('상담 구분', v), note: '고정 둘(대표 261217) — 바꾸면 세부가 그 구분의 첫 값으로' },
       { name: '세부', type: 'sel', get: (r) => r.kd, key: 'kdv', opts: () => this.cnStepL().concat(this.cnRegL()), chip: (r) => this.cnK()[r.kd] || ['#EFEEEB', '#4A4842'], optChip: (v) => this.cnK()[v], note: '입력 옵션 — 등록상담 세부 = 옵션 › 상담 단계 · 정규상담 세부 = 옵션 › 정규상담 세부(서버 판 107)' },
-      { name: '방식', prop: '선택', get: (r) => r.how, key: 'how', opts: () => this.optNames('상담 방식'), chip: (r) => this.optColOf('상담 방식', r.how) || ['#EFEEEB', '#4A4842'], ph: '방문 · 전화 · 문자' },
+      { name: '방식', prop: '선택', opt: '상담 방식', get: (r) => r.how, key: 'how', opts: () => this.optNames('상담 방식'), chip: (r) => this.optColOf('상담 방식', r.how) || ['#EFEEEB', '#4A4842'], ph: '방문 · 전화 · 문자' },
       { name: '내용', type: 'text', get: (r) => r.mdC, act: (r) => this.cnRecOpen(r) },   // 비면 ＋ 내용 작성 · 있으면 첫 줄 — 두 번 누르면 이 화면 보조창 '기록' 탭(261210 대표)
       { name: '담당자', type: 'sel', get: (r) => r.by, key: 'by', opts: () => { const L = this.calStaff ? this.calStaff() : []; return L.length ? L : ['강하다']; }, ph: '직원 고르기' },   // 담당자 = 상담 맡은 직원(캘린더 강사 겹침의 강사와 같은 칸, 대표 261211 ⑥ — 저장 이름 by 그대로)
       { name: '진행', type: 'sel', get: (r) => ({ done: '완료', todo: '기록 필요', up: '예정' })[r.ph] || '', chip: (r) => (r.ph === 'done' ? this.recPal('초록') : r.ph === 'todo' ? this.recPal('빨강') || this.recPal('주황') : r.ph === 'up' ? this.recPal('파랑') : null), optChip: (v) => (v === '완료' ? this.recPal('초록') : v === '기록 필요' ? this.recPal('빨강') || this.recPal('주황') : this.recPal('파랑')), opts: ['완료', '기록 필요', '예정'], ph: '자동 계산', calNo: true }   /* 상담 진행 = 자동(내용 있으면 완료 · 지난 일시인데 비면 기록 필요 · 앞 일시면 예정) — 표 위 숫자 줄의 거르기 칸 */
