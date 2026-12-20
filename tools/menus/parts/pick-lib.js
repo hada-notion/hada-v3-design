@@ -4,7 +4,7 @@
   //   pkRow(o) → 템플릿 한 줄 값. o = { t 글, c [바탕, 글자](칩 색 — 없거나 transparent면 글), on 고른 값, act 방향키 자리, off 흐림, hd 묶음 머리, meta 꼬리, i 번호,
   //     dot { c, w, r }(색 점), mark { d, ink }(표지 그림), kind(data-iok), link(밑줄 글), pd(누르는 순간 고름 — 입력창이 포커스를 안 잃게) | pick(클릭), tab(탭으로 닿음), dg(손잡이 끌기), more(⋯) }
   pkRow(o) { const N = () => {}, c = o.c && o.c[0] && o.c[0] !== 'transparent' ? o.c : null, on = !!o.on, act = !!o.act, D = o.dot || null, M = o.mark || null;
-    return { hdOn: !!o.hd, hd: o.hd || '', rowBg: act ? '#F1F4FB' : on ? '#F1F0EC' : 'transparent', dgD: o.dg ? 'inline-flex' : 'none', dg: o.dg || N,
+    return { hdOn: !!o.hd, hd: o.hd || '', rowBg: act ? '⟦값:파랑-2|글자⟧' : on ? '⟦값:회색-2|글자⟧' : 'transparent', dgD: o.dg ? 'inline-flex' : 'none', dg: o.dg || N,
       on: on ? 'true' : 'false', aria: o.aria || (o.t + (o.meta ? ' · ' + o.meta : '')), ti: o.tab ? '0' : '-1', i: o.i == null ? '' : String(o.i), a: act ? '1' : '0', pd: o.pd || N, pick: o.pick || N,
       ink: o.off ? '⟦값:회색-4|글자⟧' : '⟦값:회색-9|글자⟧', dotD: D ? 'inline-block' : 'none', dotC: D ? D.c : 'transparent', dotW: D ? D.w || 10 : 10, dotR: D ? D.r || '50%' : '50%',
       mkOn: !!M, md: M ? M.d : '', mink: M ? M.ink : '', kind: o.kind || '',
