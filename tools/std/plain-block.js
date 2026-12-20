@@ -66,7 +66,7 @@
     const R = (st && st[L[0]] && st[L[0]][L[1]]) || (((P.optDef || {})[L[0]] || {})[L[1]]) || [];
     return L[0] === 'grade' ? R.map((x) => (x.lv === undefined ? x : Object.assign({}, x, { c: this.lvClrName(x.lv) }))) : R; }   /* 학년 줄은 색을 그때그때 학교 구분 색에서(저장된 색이 낡아도 따라감) */
   /* 학교 구분 → 색 이름(대표 261212 "학년 색은 학교 구분 색을 자동으로 따라감"): 옵션 '학교 구분' 줄의 색(공용 저장 hada-v3-opt.opt) · 저장이 아직 없으면 옵션 처음 값 */
-  lvClrName(lv) { let st = null; try { st = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-opt')) || 'null'); } catch (e) { st = null; } const m = ((st && st.opt && st.opt['학교 구분']) || []).find((x) => x.n === lv); if (m) return m.c || ''; return ({ '유치원/어린이집': '분홍', '초등학교': '초록', '중학교': '파랑', '고등학교': '보라' })[lv] || ''; }
+  lvClrName(lv) { const m = (this.optRows('학교 구분', true) || []).find((x) => x && x.n === lv); return m ? m.c || '' : ''; }   /* 학교 구분 색 이름 = 옵션 원본 한 곳(optRows — 저장이 없으면 처음 값) */
   plPub(D) { const P = this.PS(), H = this.plPubMap ? this.plPubMap(D) : null; if ((!H && !P.master) || typeof localStorage === 'undefined') return; const o = H ? H.rows : {}; if (!H) P.tabs.forEach((t) => { o[t] = this.plOptRows(D, t); });   /* 화면 훅 plPubMap() => { key, rows } = 공용 저장 hada-v3-opt[key]에 남길 줄(없으면 탭별 옵션 줄 · key = 화면 id) — 261212 */
     const j = JSON.stringify(o); if (j === this._pubJ) return; this._pubJ = j;
     try { const st = JSON.parse(localStorage.getItem('hada-v3-opt') || '{}') || {}; st[H ? H.key : P.id] = o; localStorage.setItem('hada-v3-opt', JSON.stringify(st)); } catch (e) {} }
