@@ -10,4 +10,11 @@
       mkOn: !!M, md: M ? M.d : '', mink: M ? M.ink : '', kind: o.kind || '',
       tS: c ? this.optChipCss('M') + 'background:' + c[0] + ';color:' + c[1] : 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' + (on ? ';font-weight:⟦값:굵기-600⟧' : '') + (o.link ? ';text-decoration:underline;text-decoration-color:⟦값:회색-4|글자⟧;text-underline-offset:3px' : ''),
       t: o.t, meta: o.meta || '', ck: on ? '✓' : '', mOn: !!o.more, more: o.more || N, stop: (e) => { if (e) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); } } }; }
+  // pkLook(칸 이름, 값) → 고유 속성(클래스 · 학생 · 학교 · 사람)의 줄 꼴 = 속성 규칙 그대로(대표 261220 '고유 속성은 속성 규칙에 따라'): 클래스 = 색 점 + 이름, 학생 · 학교 = 표지 + 이름 + 꼬리, 사람 = 사람 칩. 옵션 칸이면 null(칩 색 = 옵션 목록 색).
+  pkLook(a, x) { if (!a || x == null || x === '') return null;
+    if (this.clsCol && this.clsCol(a)) return { dot: { c: this.valMake('dot', x).cdot } };
+    if (this.stuColQ && this.stuColQ(a)) { const M = this.propMark('학생', x); return { kind: '학생', mark: { d: M.d, ink: M.ink }, t: this.stuSplit ? this.stuSplit(x).name : x, meta: this.stuMeta ? this.stuMeta(x) : '' }; }
+    if (a === '학교') { const M = this.propMark('학교', x); return { kind: '학교', mark: { d: M.d, ink: M.ink }, meta: (this.propLink('학교', x) || {}).tail || '' }; }
+    if (this.staffCol && this.staffCol(a)) { const p = this.valMake('av', x, 20).pp[0]; return p ? { c: [p.bg, p.ink] } : null; }
+    return null; }
   // ●고르기줄
