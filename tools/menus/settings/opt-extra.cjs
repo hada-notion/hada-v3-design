@@ -35,12 +35,12 @@ module.exports = () => {
   /* 항목 보조창 = 이 항목의 칸 목록(두 줄 목록 — 칸 이름 / 값 수 · 어떻게 바꾸나), 칸 줄을 누르면 같은 보조창 안에서 한 층 들어가 그 칸의 값 목록(aside.pages['칸'], ‹ 뒤로). 사슬 항목(영역 구분 → 영역 → 과목)도 칸 순서대로 한 층씩 */
   opKanEm(r) { const O = this.OPS(); return { id: 'opkans', pk: this.rowKey(r), t: r.name + ' 칸', unit: '개', kinds: ['list'], rows: () => this.opKans(r).map((n) => ({ n })), key: (x) => x.n, none: '칸이 없습니다', page: { kind: '칸', key: (x) => x.n },
     line: (x) => { const L = this.opL(x.n), k = L.filter((y) => this.opOn(y)).length, lk = O.fixv.includes(x.n); return { t: x.n, s: '값 ' + k + (L.length !== k ? ' (사용 안 함 ' + (L.length - k) + ')' : '') + ' · ' + (lk ? '정해진 값' : (O.linked[x.n] ? O.linked[x.n].srv : O.srv[x.n]) || '이 화면에만 저장') }; }, perm: { add: false, edit: false } }; }
-  /* 항목 화면 = 정보 줄 부품(대표 261220 · 시안 ⑭ ⑮): 구역 = 항목의 s, 줄 = 칸. 값 자리에는 값 칩 앞 셋 + '외 N' + 값 수가 미리 보이고, 칸을 누르면 그 칸의 고르기 창(표 칸 · 정보 탭 · 필터와 같은 부품)이 열려 끌어서 순서를 바꿈.
-     정해진 값 · 준비 중 칸은 열리지 않음(보기만). 여기서 고른 값은 저장하지 않음. 이름 · 색 · 사용 · 새 값은 다음 판에서 고르기 창의 ⋯ · '+ 새 값'으로 옮기고, 그때 '값 고치기' 탭(옛 꼴)을 지움 */
+  /* 항목 화면 = 정보 줄 부품(대표 261220 · 시안 ⑭ ⑮): 구역 = 항목의 s, 줄 = 칸. 값 자리에는 필터 칩 꼴의 닫힌 드롭다운 단추(값 수 ∨ · 정해진 값은 자물쇠)가 있고, 한 번 누르면 그 칸의 고르기 창(표 칸 · 정보 탭 · 필터와 같은 부품)이 열려 끌어서 순서를 바꿈.
+     정해진 값 칸은 열어 보기만(끌기 없음), 준비 중 칸은 열리지 않음. 여기서 고른 값은 저장하지 않음. 이름 · 색 · 사용 · 새 값은 다음 판에서 고르기 창의 ⋯ · '+ 새 값'으로 옮기고, 그때 '값 고치기' 탭(옛 꼴)을 지움 */
   opInfo(r) { const O = this.OPS(), g = O.groups.find((x) => x.n === (r && r.name)); if (!g) return { secs: [] };
     const row = (n) => { const prep = !!O.prep[n], fix = O.fixv.includes(n) || n === '연차 기준', L = this.opL(n).filter((x) => x.n), on = L.filter((x) => this.opOn(x)), col = (x) => (x.c && this.optClr(x.c)) || null, cOf = (o) => { const m = L.find((x) => String(x.n) === String(o)); return (m && col(m)) || null; };
-      const v = prep ? [this.ivDim('준비 중')] : on.slice(0, 3).map((x) => this.ivChip(x.n, col(x))).concat(on.length > 3 ? [this.ivDim('외 ' + (on.length - 3))] : [], [this.ivDim(fix ? '정해진 값' : String(on.length))]);
-      return Object.assign({ id: 'opk:' + n, label: n === '기타경비' ? '청구 항목' : n === '단위 목록' ? '단위' : n, opt: n, noDg: fix, v, hint: prep ? '서버 자리가 생기면 열려요' : '' }, prep || fix || !on.length ? {} : { edit: { type: 'sel', value: '', options: on.map((x) => String(x.n)), chip: cOf, save: () => '' } }); };
+      const v = prep ? [this.ivDim('준비 중')] : [this.ivDrop(fix ? '정해진 값' : '값', on.length, fix)];
+      return Object.assign({ id: 'opk:' + n, label: n === '기타경비' ? '청구 항목' : n === '단위 목록' ? '단위' : n, opt: n, noDg: fix, open1: true, v, hint: prep ? '서버 자리가 생기면 열려요' : '' }, prep || !on.length ? {} : { edit: { type: 'sel', value: '', options: on.map((x) => String(x.n)), chip: cOf, save: () => '' } }); };
     return { title: g.n, row: 'op|' + g.n, narrow: true, secs: g.s.map((x) => ({ t: x[0], rows: x[1].map(row) })) }; }
   /* 이 화면이 옵션 원본을 쥐고 있는 동안에는 공용 쓰기(optPut)가 이리로 옴 — 화면 상태(ov)에 써야 다시 덮어쓰지 않음. 다음 판에서 화면 상태를 없애고 공용 원본만 읽고 쓰게 바꾸며 지움 */
   opPutHere(n, fn) { const O = this.OPS(); if (!O.names.includes(n) || O.prep[n] || O.fixv.includes(n)) return false; const cur = this.opL(n), P = cur.map((x) => ({ n: String(x.n), c: String(x.c || ''), on: this.opOn(x) })), R = fn(P) || P;
