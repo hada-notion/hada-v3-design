@@ -122,7 +122,7 @@
           if (k === 'Escape') { e.preventDefault(); if (me.state.infWhy === id) { me.setState({ infWhy: null }); return; } me.setState({ infSel: null, infMark: null }); return; }
           if ((k === 'Enter' || k === 'F2') && E) { e.preventDefault(); startEd(r, id, cur); return; }
           if (!E && W0 && (k === 'Enter' || k === 'F2' || (k && k.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey))) { e.preventDefault(); me.setState({ infWhy: id }); } };
-        const lnk = edM ? null : r.tel && (cur || r.telV) ? () => telGo(cur || r.telV) : r.go && r.go.row ? () => me.infGo(r.go, here) : W0 && W0.go ? () => me.infGo(W0.go, here) : null;   /* 보기 모드에서 눌리는 값: 전화 · 연결 */
+        const lnk = edM ? null : r.tel && (cur || r.telV) ? () => telGo(cur || r.telV) : r.go && r.go.row ? () => me.infGo(r.go, here) : r.act && (cur || !E) ? () => r.act() : W0 && W0.go ? () => me.infGo(W0.go, here) : null;   /* 보기 모드에서 눌리는 값: 전화 · 연결 */
         const unit = String(r.unit || ''), tk = unit || mk === 'go' || mk === 'lock' || mk === 'calc' ? '' : mk === 'dn' || mk === 'cal' ? mk : '';   /* 대표 261219(뒤 결정): 값 칸 오른쪽 끝 = 고르기는 모두 ∨ · 날짜는 달력 · 글은 아무것도 없음 · 단위가 있는 값(원 · 회 · 쪽 …)은 그 단위 글(명세 unit, 늘 보임) */
         const perm = mk === 'go' || mk === 'lock' || mk === 'calc';   /* 대표 261219: 권한 표지(연결 · 고정 · 자동)는 이름 칸 오른쪽 끝, 유형 표지(글 · 긴 글 · 고르기 · 날짜)는 값 칸 안 왼쪽 — 둘 다 올렸거나 고른 줄에만 보임 */
         const vw = (NR && r.wN) || r.w || 292;   /* 값 칸 폭 = 한 가지 292(대표 261219 '290' — 날짜 판 폭과 같아 판이 값 칸과 좌우가 맞음) */
