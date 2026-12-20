@@ -27,7 +27,7 @@
     /* 선 없이 줄 자체가 따라 움직임(대표 261220): 잡은 줄은 포인터를 따라가고, 지나친 줄들이 한 칸씩 비켜 섬 */
     let j = i; const CS = R.map((r) => r.style.cssText), B = R.map((r) => r.getBoundingClientRect()), y0 = e.clientY, lo = B[0].top - B[i].top, hi = B[B.length - 1].top - B[i].top, st = B.length > 1 ? B[1].top - B[0].top : B[0].height;
     R.forEach((r, n) => { r.style.transition = n === i ? 'none' : 'transform ⟦값:시간-빠름⟧'; }); me.style.position = 'relative'; me.style.zIndex = '2'; me.style.background = '⟦값:회색-1⟧'; me.style.boxShadow = '⟦값:그림자-팝오버⟧'; me.style.cursor = 'grabbing';
-    const mvf = (ev) => { const dy = Math.max(lo, Math.min(hi, ev.clientY - y0)), mid = B[i].top + dy + B[i].height / 2; let k = i; B.forEach((b, n) => { if (n < i && mid < b.top + b.height / 2 && n < k) k = n; if (n > i && mid > b.top + b.height / 2) k = n; }); j = k; me.style.transform = 'translateY(' + Math.round(dy) + 'px)';
+    const mvf = (ev) => { const dy = Math.max(lo, Math.min(hi, ev.clientY - y0)), mid = B[i].top + (ev.clientY - y0) + B[i].height / 2; let k = i; B.forEach((b, n) => { if (n < i && mid < b.top + b.height / 2 && n < k) k = n; if (n > i && mid > b.top + b.height / 2) k = n; }); j = k; me.style.transform = 'translateY(' + Math.round(dy) + 'px)';
       R.forEach((r, n) => { if (n === i) return; r.style.transform = n >= k && n < i ? 'translateY(' + st + 'px)' : n <= k && n > i ? 'translateY(-' + st + 'px)' : ''; }); };
     const clr = () => R.forEach((r, n) => { r.style.cssText = CS[n]; });
     const up = () => { document.removeEventListener('pointermove', mvf); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); const a = nm(R[i]), b = nm(R[j]); clr(); if (j !== i) this.optMove(L, a, b); };
