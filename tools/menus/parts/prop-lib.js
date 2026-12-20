@@ -50,7 +50,7 @@
     const k = this.optCS()[this.optKey(col, v)]; if (k !== undefined) { const p = this.OPTPAL().find((x) => x[0] === k); if (p) return [p[2], p[3]]; }
     return G; }
   /* 고르기 칸 → 옵션 목록 이름: 칸 선언 opt:'목록' 먼저, 없으면 칸 이름과 같은 옵션 목록. 없으면 '' */
-  propOptList(c, col) { const n = (c && c.opt) || col, t = this.optTab ? this.optTab(n) : n, st = this.optSt ? this.optSt() : null; return ((this.optD0 && this.optD0()[t]) || (st && st.opt && st.opt[t])) ? t : ''; }
+  propOptList(c, col) { const K = this.PS ? ((this.PS() || {}).links || {})[col] : null, n = (c && c.opt) || (K && K[0] === 'opt' ? K[1] : col), t = this.optTab ? this.optTab(n) : n, st = this.optSt ? this.optSt() : null; return ((this.optD0 && this.optD0()[t]) || (st && st.opt && st.opt[t])) ? t : ''; }
   /* ── 연결 표시 규칙(대표 261214 '특수 속성' — 대상 9 · 전체 꼴 / 짧은 꼴, 자리가 고름) ──
      propLinkKind(칸) = 학생 · 클래스 · 직원 · 학부모 · 관 · 수업 · 교재 · 학교 · 날짜 | ''  (선언 prop '연결(학생)' 또는 옛 꼴에서)
      propLink(종류, 값, 줄, 짧게?) → { pre: { t: 'dot'|'av'|'img'|'badge', c?, src?, txt? } | null, name, tail } — 전체 꼴 = 꾸밈 + 이름 + 꼬리, 짧은 꼴 = 꾸밈 + 이름(학생은 이름만 · 수업은 색 점 + 시간 · 날짜는 그대로) */
