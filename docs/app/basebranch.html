@@ -113,7 +113,7 @@ svg.cfit text:not([text-anchor]),svg.cfit text[text-anchor="start"]{transform-or
 svg.cfit line,svg.cfit path,svg.cfit rect,svg.cfit polyline,svg.cfit circle{vector-effect:non-scaling-stroke}
 /* 도넛 범례: 글자가 세로로 쪼개지지 않게(3번). 좁으면 도넛 아래로 내려가는 것은 차트 부품(tpl/card-chart 범례 flex:0 1 260px · 바깥 flex-wrap)이 함 — 이름표 data-part(261213 직접그린 21) */
 main [data-part="도넛 범례"] span{white-space:nowrap}
-</style></head><body style="margin:0"><script src="x/t-a2bffdd08c.js"></script><template id="tpl"></template><script>__HT(["","",0,"","",[1,4],"</button>","","",[5,9],"</header>","",14,"",[15,6],"</div>",[21,6],"</div>","","</sc-if>","","",[27,2],"",[29,4],"</sc-for>","</nav>",[33,7],"</sc-for>",40,"</div>",41,"</div>","</aside>","",[42,5],"</div>","</sc-if>",47,"",[48,2],"</sc-if>","","","","",[50,7],"<span style=\"flex:1 1 auto\"></span>","</div>",[57,3],"",[592,3],"</div>",[595,2],"</div>","</div>","","","</div>","","","","",[186,2],"",597,[429,15],"</div></div></sc-if>","</div></sc-for>","</section></sc-if>",[598,3],"</div>","",387,"</main>","",[388,2],"",[601,4],"</div>","","</aside>","</div>","","","","",[481,10],"</sc-for>","</div>","</div></sc-if>","",[491,9],"</div>",[500,2],"</div>",[502,16],"</div>","</div>","</sc-if>",518,"</div>","</sc-for>","</div>",[519,6],"</sc-for>","</div>","</sc-if>",[525,7],"</div>","</sc-if>",[532,5],"<span style=\"flex:1\"></span>",537,"</div>","</div>","</div>","</sc-if>","</sc-if>","",[538,6],"</div>","</sc-if>","",[544,11],"</button>","</sc-for>","</div>","</sc-if>","</sc-if>","</aside>","</sc-if>","",[555,6],"</sc-for>",561,"</aside>","</sc-if>","</div>","",[562,8],"</div>","</sc-for>","</div>","</sc-if>","",570,"",[571,9],"</button></div>","</sc-for>",[580,4],"</div>","</sc-if>","",[584,8],"</div>","</div>","</sc-if>","","","</div>",""])</script><div id="out"></div><script>
+</style></head><body style="margin:0"><script src="x/t-28be75eb92.js"></script><template id="tpl"></template><script>__HT(["","",0,"","",[1,4],"</button>","","",[5,9],"</header>","",14,"",[15,6],"</div>",[21,6],"</div>","","</sc-if>","","",[27,2],"",[29,4],"</sc-for>","</nav>",[33,7],"</sc-for>",40,"</div>",41,"</div>","</aside>","",[42,5],"</div>","</sc-if>",47,"",[48,2],"</sc-if>","","","","",[50,7],"<span style=\"flex:1 1 auto\"></span>","</div>",[57,3],"",[593,3],"</div>",[596,2],"</div>","</div>","","","</div>","","","","",[186,2],"",598,[429,15],"</div></div></sc-if>","</div></sc-for>","</section></sc-if>",[599,3],"</div>","",387,"</main>","",[388,2],"",[602,4],"</div>","","</aside>","</div>","","","","",[482,10],"</sc-for>","</div>","</div></sc-if>","",[492,9],"</div>",[501,2],"</div>",[503,16],"</div>","</div>","</sc-if>",519,"</div>","</sc-for>","</div>",[520,6],"</sc-for>","</div>","</sc-if>",[526,7],"</div>","</sc-if>",[533,5],"<span style=\"flex:1\"></span>",538,"</div>","</div>","</div>","</sc-if>","</sc-if>","",[539,6],"</div>","</sc-if>","",[545,11],"</button>","</sc-for>","</div>","</sc-if>","</sc-if>","</aside>","</sc-if>","",[556,6],"</sc-for>",562,"</aside>","</sc-if>","</div>","",[563,8],"</div>","</sc-for>","</div>","</sc-if>","",571,"",[572,9],"</button></div>","</sc-for>",[581,4],"</div>","</sc-if>","",[585,8],"</div>","</div>","</sc-if>","","","</div>",""])</script><div id="out"></div><script>
 class DCLogic { constructor(p){ this.props = p || {}; this.state = {}; } setState(o, cb){ this.state = Object.assign({}, this.state, typeof o === 'function' ? o(this.state) : o); schedule(); if (cb) setTimeout(cb, 0); } }
 let C = null, comp = null, pend = false;
 let composing = false;
@@ -186,7 +186,7 @@ function draw(){
   if(ap && !ae.isConnected){ const n=byPath(holder,ap); if(n&&n.focus){ n.focus(); if(sel&&n.setSelectionRange) try{ n.setSelectionRange(sel[0],sel[1]); }catch(e){} } }
 }
 
-</script><script src="x/e-7f9d130cc3.js"></script><script>C = (function(){ 
+</script><script src="x/e-660b09a959.js"></script><script>C = (function(){ 
 class Component extends DCLogic {
   static { __HM(this,[0,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,1446,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,1447,1448,1449,1450,390,1451]); }
   constructor(props) { super(props); this.state = Object.assign({ wide: true, rf: 0 }, { sTab: {}, sd: null });  this.frameInit(0, 0); }
@@ -542,10 +542,11 @@ draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
     st.textContent += 'html[data-emb] [data-chatfab],html[data-emb] [data-chatpop]{display:none!important}';
     st.textContent += 'html[data-embopen]:not([data-embpc]) [data-pghead]{display:none!important}html[data-embopen] main{position:absolute!important;flex:none!important;width:0!important;height:0!important;padding:0!important;overflow:hidden!important;visibility:hidden!important}html[data-embopen] main [role="status"]{visibility:visible!important}html[data-embopen][data-embpc] [data-pgwrap]{grid-row:3!important}html[data-embopen][data-embpc] aside[data-aside] .asph,html[data-embopen][data-embpc] aside[data-aside] .astl{display:none!important}html[data-embopen] aside[data-aside]{width:100%!important;flex:1 1 0!important;border-left:0!important;animation:none}html[data-embopen] aside[data-aside] .awh{display:none}';
     document.head.appendChild(st);
-    var SI = Storage.prototype.setItem, mine = function (k) { return /^hada-v3-(screen-|count$|nav$)/.test(k); };
+    var INFMD = false, SI = Storage.prototype.setItem, mine = function (k) { return /^hada-v3-(screen-|count$|nav$)/.test(k); };
     localStorage.setItem = function (k, v) {
       if (!mine(String(k))) return SI.call(this, k, v);
       if (!/^hada-v3-screen-/.test(k)) return;
+      if (INFMD) return;
       try { var nw = JSON.parse(v), od = JSON.parse(localStorage.getItem(k) || 'null'); if (!nw || !nw.s || !('lx' in nw.s)) return; if (!od) return; od.s = od.s || {}; if (JSON.stringify(od.s.lx) === JSON.stringify(nw.s.lx)) return; od.s.lx = nw.s.lx; return SI.call(this, k, JSON.stringify(od)); } catch (e) { }
     };
     var rs = +qv('rs'), ss = +qv('ss'), vt = qv('vt'), pd = qv('pd'), rule = null; try { rule = JSON.parse(qv('f') || 'null'); } catch (e) { rule = null; }
@@ -561,7 +562,7 @@ draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
         if (o && o.pg === true && at) {
           try { var R = typeof C.rows === 'function' ? C.rows() : (typeof C.stuData === 'function' ? C.stuData() : []), i = 'row' in o ? o.row : C.state.row, key = R && R[i] && C.rowKey ? C.rowKey(R[i]) : ''; if (key) { window.top.location.hash = at + '/' + enc(key); return; } } catch (e) { }
         }
-        var rv = set0(o, cb); if (qv('open') && PC && o && o.lx) { try { window.parent.postMessage({ hadaLx: o.lx }, '*'); } catch (e) { } }
+        if (o && 'infMode' in o) { C._infMd = !!o.infMode; INFMD = C._infMd; } var rv = set0(o, cb); if (qv('open') && PC && o) { if (o.lx && C._infMd) C._lxHold = o.lx; else if (o.lx || (C._lxHold && !C._infMd)) { var L9 = o.lx || C._lxHold; C._lxHold = null; try { window.parent.postMessage({ hadaLx: L9 }, '*'); } catch (e) { } } }
         if (qv('open') && PC) setTimeout(function () { try { var R = C.rows(), r = R && C.state.row != null ? R[C.state.row] : null, k = qv('open'); if (C.state.aside !== false && (!r || String(C.rowKey(r)) !== String(k)) && typeof openRow === 'function') openRow(k); } catch (e) { } }, 0);
         return rv;
       };
