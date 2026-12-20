@@ -244,6 +244,7 @@
   iconOf(r) {   /* 줄 아이콘 = 명세 icon.성격: 고정(모양 하나) · 원본(사람이 고른 줄 값 icon — 모양 이름 · 'img' 그림 · 비움 = 처음 모양) · 자동(근거 칸 값 → 값표 {값: {모양, bg, ink}}, 근거 '이름' = 첫 글자) */
     r = r || {}; const I = this.SPEC().icon || {}, k = I['성격'] || '자동', cv = this.iconColor(r), ini = r.name ? Array.from(r.name)[0] : '-', mi = (I['메뉴'] && typeof this.menuIconOf === 'function' && this.menuIconOf(I['메뉴'][0], I['메뉴'][1])) || (typeof this.menuIconD === 'function' ? this.menuIconD() : ''), base = { img: '', d: '', t: '', bg: cv[0], ink: cv[1] }, shp = (n) => ((this.ICOS().find((x) => x[0] === n) || [])[2] || '');
     /* 보조창 머리 아이콘(대표 261212): 모양 = 지금 메뉴 칸의 사이드 아이콘(menuIconD), 색 = iconColor(r) — 글자 아바타는 성격 '글자'일 때만. 사진·그림(원본)과 눌러 고른 모양(r.icon)은 그대로 */
+    { let own = ''; try { own = typeof I.d === 'function' ? I.d(r) || '' : ''; } catch (e) { own = ''; } if (own) return Object.assign(base, { d: own }); }   /* 줄마다 목적에 맞는 모양(명세 icon.d(줄) → 아이콘 길, 대표 261220 '다 tag 아이콘 말고') */
     if (k === '글자') return Object.assign(base, { t: ini });
     if (k === '고정') { const d = mi || I['경로'] || shp(I['모양']); return Object.assign(base, { d, t: d ? '' : ini }); }
     if (k === '원본') { const p = r.icon || '', ic = I['그림'] || this.imgCols()[0] || '', im = p === 'img' && ic ? this.attrText(r, ic) : ''; if (im) return Object.assign(base, { img: im }); const d = shp(p) || mi || shp(I['모양']); return Object.assign(base, { d, t: d ? '' : ini }); }
