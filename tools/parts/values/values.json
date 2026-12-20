@@ -441,6 +441,7 @@
   "얼굴-머리-소속": "⟦값:글자꼴-본문⟧;line-height:18px;color:⟦값:회색-7⟧",
   "얼굴-보조창-제목": "⟦값:글자꼴-소제목⟧;line-height:18px",
   "얼굴-보조창-소속": "⟦값:글자꼴-세부설명⟧;line-height:14px;color:⟦값:회색-7⟧",
+  "얼굴-세션명": "⟦값:글자꼴-본문-강조⟧",
   "얼굴-상태": "⟦값:글자꼴-세부설명⟧;color:⟦값:회색-8⟧",
   "도움말-자리": "width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;color:⟦값:회색-4⟧",
   "도움말-아이콘": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.5\"></circle><path d=\"M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6\"></path><circle cx=\"12\" cy=\"17\" r=\".6\" fill=\"currentColor\"></circle></svg>"
