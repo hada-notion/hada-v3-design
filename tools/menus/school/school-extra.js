@@ -9,7 +9,7 @@
     aside: { label: '학교 상세 서랍', tabs: ['정보', '학생', '학사일정', '교과서'], em: (r, c, tab) => this.slAsEm(r, c, tab), head: (r) => ({ info: [r.level, r.useT, r.syncT], badge: r.inUse ? { t: '사용', ink: this.optClr('초록')[1], bg: this.optClr('초록')[0], tip: '' } : { t: '사용 중지', ink: this.dotPal()['회색-진함'], bg: this.optClr('기본')[0], tip: '' } }), blocks: (r, c) => this.slBlocks(r, c),
       page: { tabs: ['정보', '학생', '학사일정', '교과서'], em: (r, c, tab) => this.slAsEm(r, c, tab) } },   /* P-학교 = 정보 · 학생 n · 학사일정 · 교과서(탭설계-13, 5 기획 261215: 개요→정보 · 시험→학사일정 탭 안 시험 줄 · 사용 교재→교과서 · 기록 뺌) */   /* 개별 페이지(대표 261213): 기본 탭 정보 · 개요 · 연결 탭 · 기록 */
     view: 0,
-    tabs: P.tabs.map((t) => ({ label: t, status: t, color: this.slC()[t][1], empty: { how: t + '가 없습니다 — ＋ 새로 만들기로 학교를 더합니다', go: [] } })),
+    tabs: P.tabs.map((t) => ({ label: t, status: t, color: this.markLvClr(t)[1], empty: { how: t + '가 없습니다 — ＋ 새로 만들기로 학교를 더합니다', go: [] } })),
     stChips: { vals: P.tabs.slice(), now: P.tabs.slice(), view: '학교', label: '학교 구분' },   /* 초 · 중 · 고는 탭이 아니라 칩(대표 261218 — 하는 일 · 칸이 같고 학교 수가 적어 한 표에, 처음엔 모두 켬) */
     perm: {
       make: { v: '가능', why: '' }, edit: { v: '가능', why: '' },   /* 1차 배포는 권한 설정 없이(대표 261218 "학교 관리자만 제한 풀기") — 서버 권한은 서버 기준 그대로 */
@@ -18,7 +18,8 @@
     manual: { label: '학교 매뉴얼', at: [8, 1] },
     addTip: '새 학교 더하기', mvText: '', cardNote: '구분 색 표지',
     rows: () => this.slRows(),
-    cover: (r) => this.slC()[r.level],
+    mark: { clr: (r) => this.markLvClr(r.level), aff: (r) => [r.level] },   // 머리 얼굴: 색 = 학교 구분 색, 아랫줄 = 학교 구분(기준 아이콘-제목-경로)
+    cover: (r) => this.markLvClr(r.level),
     icon: { '성격': '원본', '모양': 'school' },   // 줄 아이콘 = 원본(관리자가 고름 · 로고 그림은 서버에 칸이 없어 뺌, 대표 261214) — 안 고르면 학교 구분 색(slC) 학사모(대표 261211: 노랑·초록·파랑·갈색)
     hooks: {
       addRow: () => this.slAdd(), newRow: () => ({}),
@@ -37,16 +38,13 @@
   }); }
   /* 칸마다 명세에 없는 것(값 읽기 get · 칩 · 누르면 act · 저장 열쇠 key). 기준정보 칸 = 글자만(배지 없음, 대표 261211) — 구분 색은 학교 아이콘 색(slC 한 곳) */
   slColX(n) { return ({
-    '학교 구분': { get: (r) => r.level, chip: (r) => this.slC()[r.level], set: (r, v) => this.slSet(r, { level: v }, '학교 구분을 바꿨습니다') },
+    '학교 구분': { get: (r) => r.level, chip: (r) => this.markLvClr(r.level), set: (r, v) => this.slSet(r, { level: v }, '학교 구분을 바꿨습니다') },
     '주소': { get: (r) => r.addr, set: (r, v) => this.slSet(r, { addr: v }, '주소를 바꿨습니다') },
     '학교 URL': { key: 'url', get: (r) => r.url, set: (r, v) => this.slSet(r, { url: v }, '학교 URL을 바꿨습니다'), act: (r) => this.slUrlGo(r) },   // 학교 URL = 서버부터 학교가 가진 칸(한 줄 주소) — 누르면 새 창으로 열림, 시작하기 › 학교 · 학교 메뉴 · 보조창이 같은 칸
     '학교 코드': { get: (r) => r.codeT },
     '동기화': { key: 'sync', kind: 'datetime', pair: 'single', src: 'fixed', note: '서버 schools.calendar_synced_at(마지막 동기화 시각) · 글 칸이라 누르면 가져오기', get: (r) => r.syncCT, act: (r) => this.slSyncGo(r) },   // 연동 '키' 칸과 같은 방식: 안 했으면 '＋ 가져오기', 하면 그 동기화 정보(시각 · 오류) — 누르면 가져오기(대표 261210)
     '학사일정': { get: (r) => r.evT, act: (r) => this.slEvTab(r) },
     '사용': { get: (r) => r.useT, set: (r, v) => this.slSet(r, { inUse: v !== '사용 중지' }, v === '사용 중지' ? '사용 중지했습니다' : '다시 사용합니다'), cfix: '사용 여부', chip: (r) => (r.inUse ? this.optClr('초록') : this.optClr('기본')) } })[n]; }
-  /* 학교 구분 색 [바탕, 글자] = 옵션 '학교 구분' 줄의 색(대표 261212 — 색 원본은 옵션 한 곳, 옵션 색을 바꾸면 학교 · 학년 · 학생 칩이 같이 바뀜) — 표 · 보조창 · 카드 표지가 모두 여기서. 공용 저장 hada-v3-opt.opt · 저장이 아직 없으면 옵션 처음 값 */
-  slClrName(lv) { let st = null; try { st = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-opt')) || 'null'); } catch (e) { st = null; } const m = ((st && st.opt && st.opt['학교 구분']) || []).find((x) => x.n === lv); if (m) return m.c || ''; return ({ '유치원/어린이집': '분홍', '초등학교': '초록', '중학교': '파랑', '고등학교': '보라' })[lv] || ''; }
-  slC() { const o = {}; ['유치원/어린이집', '초등학교', '중학교', '고등학교'].forEach((lv) => { o[lv] = this.optClr(this.slClrName(lv) || '기본') || [this.optClr('기본')[0], this.dotPal()['회색-진함']]; }); return o; }
   slWhen(at) { const s = String(at || ''); return s.length >= 16 ? s.slice(0, 10).replace(/-/g, '.') + ' ' + s.slice(11, 16) : s.slice(0, 10).replace(/-/g, '.'); }
   slRow(x) { const S = x.sync || null, hasCode = !!x.code, st = !hasCode ? '코드 없음' : S ? S.st : '안 함', ev = x.events || [];
     return { k0: x.id, id: x.id, name: x.name || '', level: x.level || '중학교', status: x.level || '중학교', addr: x.addr || '', url: x.url || '', office: x.office || '', code: x.code || '', codeT: hasCode ? x.office + ' · ' + x.code : '없음',
