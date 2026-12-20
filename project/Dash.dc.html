@@ -3129,13 +3129,13 @@ class Component extends DCLogic {
   // ── 고르기 줄 한 벌 pick-rows(대표 261220 '필터칩과 입력창의 부품을 한 부품으로'): 이 파일이 값의 원본, 마크업 원본 = tools/parts/tpl/pick-rows.html(사본 = <!--pick:값:start--> 자리, gen-pick-rows.cjs) ──
   //   쓰는 곳 = 표 칸 입력창(ceList) · 보조창 드롭다운(d.spList) · 필터칩 · 범례 목록(ol.rows) · 정보 줄 고르기(f.pk) — 어디서 열어도 같은 줄(손잡이 · 점/표지 · 칩 · 꼬리 · ✓ · ⋯).
   //   pkRow(o) → 템플릿 한 줄 값. o = { t 글, c [바탕, 글자](칩 색 — 없거나 transparent면 글), on 고른 값, act 방향키 자리, off 흐림, hd 묶음 머리, meta 꼬리, i 번호,
-  //     dot { c, w, r }(색 점), mark { d, ink }(표지 그림), kind(data-iok), link(밑줄 글), pd(누르는 순간 고름 — 입력창이 포커스를 안 잃게) | pick(클릭), tab(탭으로 닿음), dg(손잡이 끌기), more(⋯) }
+  //     dot { c, w, r }(색 점), mark { d, ink }(표지 그림), kind(data-iok), pd(누르는 순간 고름 — 입력창이 포커스를 안 잃게) | pick(클릭), tab(탭으로 닿음), dg(손잡이 끌기), more(⋯) }
   pkRow(o) { const N = () => {}, c = o.c && o.c[0] && o.c[0] !== 'transparent' ? o.c : null, on = !!o.on, act = !!o.act, D = o.dot || null, M = o.mark || null;
     return { hdOn: !!o.hd, hd: o.hd || '', rowBg: act ? '#E8EDF8' : 'transparent'   /* 고른 값 = ✓만(줄 바탕을 칠하면 칩 색이 묻힘, 대표 261220) */, dgD: o.dg ? 'inline-flex' : 'none', dg: o.dg || N,
       on: on ? 'true' : 'false', aria: o.aria || (o.t + (o.meta ? ' · ' + o.meta : '')), ti: o.tab ? '0' : '-1', i: o.i == null ? '' : String(o.i), a: act ? '1' : '0', pd: o.pd || N, pick: o.pick || N,
       ink: o.off ? '#9A978F' : '#1F1E1B', dotD: D ? 'inline-block' : 'none', dotC: D ? D.c : 'transparent', dotW: D ? D.w || 10 : 10, dotR: D ? D.r || '50%' : '50%',
       mkOn: !!M, md: M ? M.d : '', mink: M ? M.ink : '', kind: o.kind || '',
-      tS: c ? this.optChipCss('M') + 'background:' + c[0] + ';color:' + c[1] : 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' + (on ? ';font-weight:600' : '') + (o.link ? ';text-decoration:underline;text-decoration-color:#9A978F;text-underline-offset:3px' : ''),
+      tS: c ? this.optChipCss('M') + 'background:' + c[0] + ';color:' + c[1] : 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' + (on ? ';font-weight:600' : ''),
       t: o.t, meta: o.meta || '', ck: on ? '✓' : '', mOn: !!o.more, more: o.more || N, stop: (e) => { if (e) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); } } }; }
   // pkLook(칸 이름, 값) → 고유 속성(클래스 · 학생 · 학교 · 사람)의 줄 꼴 = 속성 규칙 그대로(대표 261220 '고유 속성은 속성 규칙에 따라'): 클래스 = 색 점 + 이름, 학생 · 학교 = 표지 + 이름 + 꼬리, 사람 = 사람 칩. 옵션 칸이면 null(칩 색 = 옵션 목록 색).
   pkLook(a, x) { if (!a || x == null || x === '') return null;
@@ -3284,7 +3284,7 @@ class Component extends DCLogic {
      propMark(종류, 값) → { d: 메뉴 아이콘 길, bg, ink }. 아이콘 원본 = 사이드 메뉴(p21-menu, 관리자가 바꾼 것 먼저). 색 원본 = 원본 표 한 곳(결정 넘겨받은-색):
      학교 · 학년 = 옵션 '학교 구분' 색(학년은 학교 › 학년의 학교 구분, 비면 회색 = N수) · 학생 = 사람 색(강조). 그 밖 종류는 붙이는 판에서 더함 */
   markMenuOf() { return { 학교: ['학교', '학교'], 학년: ['학교', '학년'], 학생: ['학생', '학생 목록'], 클래스: ['클래스', '클래스'], 수업: ['수업', '수업일정'], 교재: ['라이브러리', '교재'], 강의실: ['클래스', '강의실'], 직원: ['직원', '직원'] }; }
-  markD(kind) { const P = this.markMenuOf()[kind]; return P ? this.markDOf(P[0], P[1]) : ''; }
+  markD(kind) { if (kind === '수강') return 'M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M4.5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M17 11L19 13L23 9';   /* 수강 계열 = user-check(대표 261220) — 메뉴 아이콘이 아니라 고정 그림 */ const P = this.markMenuOf()[kind]; return P ? this.markDOf(P[0], P[1]) : ''; }
   markDOf(g, sub) { const P = [g, sub]; const M = this._frMenu || [], gi = M.findIndex((x) => x[0] === P[0]), L = gi < 0 ? [] : (M[gi][1] || []), si = L.findIndex((x) => x[0] === P[1]); if (si < 0) return ''; const u = typeof this.mnIcAll === 'function' ? this.mnIcAll()[gi + ',' + si] : null; return (u && u.d) || L[si][1] || ''; }
   markLs(k) { try { return JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem(k)) || 'null'); } catch (e) { return null; } }
   /* 값(학교 구분 이름 · 학교 이름 · 학년 이름) → 학교 구분 이름. 모르면 '' */
