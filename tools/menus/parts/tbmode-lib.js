@@ -18,5 +18,14 @@
   tbmQuiet(undo) { return !!(this.state.tbm && undo && !this._tbmOutQ); }   /* 편집 중 = 칸마다 알림 · 되돌리기 목록 없음(저장에서 한 번) */
   tbmGuard() { if (this._tbmG || typeof window === 'undefined') return; let T = null; try { T = window.top.hadaLeave || null; } catch (e) { T = null; } if (!T) return;
     this._tbmG = { dirty: () => !window.closed && !!document.defaultView && !!this.state.tbm && this.tbmDiff().n > 0, count: () => this.tbmDiff().n, label: () => { try { return this.SPEC().tn || '표'; } catch (e) { return '표'; } }, save: () => this.tbmOut(true), drop: () => { this.tbmOut(false); } }; T.add(this._tbmG); }
-  tbmVals() { const has = this.tbmHas(), on = has && !!this.state.tbm, n = on ? this.tbmDiff().n : 0; return { tbmOn: has, tbmView: has && !on, tbmEdit: on, tbmChT: on ? (n ? '편집 중입니다 · 고친 칸 ' + n + '개' : '편집 중입니다') : '', tbmPen: () => this.tbmIn(), tbmCancel: () => { this.tbmOut(false); }, tbmSave: () => { this.tbmOut(true); } }; }
+  /* 편집 단추 하나(대표 261220 '편집 버튼이 2개일 필요가 있을까 · 둘 다 한 번에'): 하단바 오른쪽 끝 [편집] = 표 편집 + 열린 보조창의 정보 편집을 같이 켬. [취소] · [저장]도 한 번에.
+     보조창 정보 쪽은 info-lib가 그릴 때마다 emMark({ in, out, n, fail })로 알려 줌. 고친 칸 수 = 표 + 보조창(같은 줄의 겹치는 칸은 한 번만 어림) */
+  emMark(M) { const had = !!this._infM; this._infM = M || null; if (had !== !!M && !this._emQ) { this._emQ = 1; setTimeout(() => { this._emQ = 0; if (!window.closed && document.defaultView) this.setState({ emT: Date.now() }); }, 0); } }
+  emInf() { return (this._asOn && this._infM) || null; }
+  emVals() { const I = this.emInf(), tHas = this.tbmHas(), has = tHas || !!I, tOn = tHas && !!this.state.tbm, iOn = !!I && !!this.state.infMode, on = tOn || iOn, tn = tOn ? this.tbmDiff().n : 0, inn = iOn ? I.n() : 0; let tr = 0;
+    if (tOn && iOn && this._sel0) { const k = this.sk(this._sel0) + '\u0001', K = this.tbmDiff().k; tr = Object.keys(K).filter((x) => x.indexOf(k) === 0).length; } const n = tn - tr + Math.max(tr, inn);
+    return { emOn: has, emView: has && !on, emEdit: on, emChT: on ? (n ? '편집 중입니다 · 고친 칸 ' + n + '개' : '편집 중입니다') : '', emPen: () => this.emIn(), emCancel: () => { this.emOut(false); }, emSave: () => { this.emOut(true); } }; }
+  emIn() { if (this.tbmHas()) this.tbmIn(); const I = this.emInf(); if (I && !this.state.infMode) I.in(); }
+  emOut(save) { const I = this.emInf(), iOn = !!I && !!this.state.infMode; if (save && iOn && I.fail()) { I.out(true); return; }   /* 꼴이 틀린 칸이 남아 있으면 그 칸을 보여 주고 멈춤 */
+    const tn = this.state.tbm ? this.tbmDiff().n : 0; if (iOn) I.out(save, save && tn > 0); if (this.state.tbm) this.tbmOut(save); }
   // ●표편집
