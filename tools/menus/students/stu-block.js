@@ -142,7 +142,8 @@
     // 열: 이름 · 종류 · 값(get: 줄 r, 덧붙은 값 e = extra) · 저장 열쇠(key, 없으면 표에서 못 고침)
     extra: (r) => r.ex || this.stuEx(r.name),
     infoCard: 'P',   // 목록 > 카드 앞 아이콘 = 프로필(사람 DB, 대표 261215)
-    cover: (r) => this.gradeC()[r.grade],   // 카드 표지 색 = 학년 색
+    mark: { clr: (r) => this.markClr('학년', r.grade), aff: (r) => [r.school, r.grade] },   // 머리 얼굴: 색 = 학년 → 학교 구분, 아랫줄 = 학교 · 학년(기준 아이콘-제목-경로)
+    cover: (r) => (r.grade ? this.markClr('학년', r.grade) : undefined),   // 카드 표지 색 = 학년 색 = 학교 구분 색(결정 넘겨받은-색, 표지 부품 propMark와 같은 원본)
     cols: [
       { name: '학교', prop: '연결(학교)', type: 'sel', ref: true, get: (r) => r.school, key: 'school', ph: '학교 이름' },
       { name: '학년', prop: '선택', type: 'sel', get: (r) => r.grade, key: 'grade', kind: 'date', pair: 'single', src: 'calc', note: '생년월일로 계산하는 읽기 칸(학년·만 나이)' },
@@ -466,10 +467,10 @@
      kind = 고른 줄 링 색(입력 파랑 · 자동 주황 · 연결/고정 회색). edit 없는 줄(형제/자매 · 우선 연락 · 문의 일시)은 고르기만 — 이유 한 줄 · 가기는 1-4판(P49 · P47) */
   schKeyOf(name) { if (!name) return ''; try { const S = typeof this.srvSchools === 'function' ? (this.srvSchools() || []) : [], L = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-schools')) || '[]'), x = S.concat(Array.isArray(L) ? L : []).find((w) => w && w.name === name); return x ? String(x.nid || x.id || '') : ''; } catch (e) { return ''; } }   /* 학교 이름 → 학교 메뉴 줄 열쇠(보기 모드에서 학교 값을 누르면 그 학교 페이지로) — 못 찾으면 안 눌림 */
   stuInfo(r) {
-    const e = this.edBuild(r), me = this, C = (col, v) => me.ivChip(v, me.optColOf(col, v) || null), gp = e.gp || {}, sv = (key, label) => (v) => { me.stuSaveField(r, { [key]: v }, label); return ''; };
+    const e = this.edBuild(r), me = this, C = (col, v) => me.ivChip(v, (col === '학년' && v ? me.markClr('학년', v) : me.optColOf(col, v)) || null), gp = e.gp || {}, sv = (key, label) => (v) => { me.stuSaveField(r, { [key]: v }, label); return ''; };
     const PHX = '번호 꼴이 맞지 않아요. 010-0000-0000 꼴로 적어 주세요.';   /* 숫자가 하나도 없는 글(예 abc)은 공용 판정이 빈 값으로 봐서 통과 — 여기서 막음 */
     const T = (key, label, kind, ph) => ({ type: 'text', value: e[key] || '', ph: ph || '', fmt: kind === 'ph' ? (x) => me.fmtPh(x) : null, save: (v) => { const m = kind === 'ph' && v && !/\d/.test(v) ? PHX : kind ? me.errOf(kind, v) : ''; if (m) return m; return sv(key, label)(v); } });
-    const SEL = (key, label, options) => ({ type: 'sel', value: e[key] || '', options, chip: (o) => me.optColOf(label, o), save: (v) => { me.stuSaveField(r, Object.assign({ [key]: v }, key === 'school' && e.grade && me.gradesOf(v).indexOf(e.grade) < 0 ? { grade: '' } : {}), label); return ''; } });
+    const SEL = (key, label, options) => ({ type: 'sel', value: e[key] || '', options, chip: (o) => (key === 'grade' ? me.markClr('학년', o) : me.optColOf(label, o)), save: (v) => { me.stuSaveField(r, Object.assign({ [key]: v }, key === 'school' && e.grade && me.gradesOf(v).indexOf(e.grade) < 0 ? { grade: '' } : {}), label); return ''; } });
     const PH = (g) => ({ type: 'text', value: gp[g] || '', ph: '010-0000-0000', fmt: (x) => me.fmtPh(x), save: (v) => { const m = v && !/\d/.test(v) ? PHX : me.errOf('ph', v); if (m) return m; const gp2 = Object.assign({}, gp, { [g]: v }), gpo = (e.gpo || []).filter((x) => x !== g); if (v) gpo.push(g); me.stuSaveField(r, { gp: gp2, gpo }, g + ' 연락처'); return ''; } });
     const bdG = !e.bd && me.ivBirthGuess(e.grade), bd = e.bd ? me.ivText(me.ivDay(e.bd)) : (bdG ? me.ivDim(bdG + '(추정)') : me.ivEmpty());
     /* 학년 ↔ 생년(③): 생년월일로 계산한 학년과 고른 학년이 다르면 줄 아래에서 물음 — '학년 유지'(보정 gk) / '생년월일대로'. 생년월일을 고치면 보정은 풀림 */
@@ -641,7 +642,6 @@
   // 문의 경로 목록(예시 + 학원이 직접 넣은 것)
   srcList() { return this.optNames('문의 경로').concat(((this.state.lx || {}).src || [])).filter((x, i, a) => a.indexOf(x) === i); }
   // 학년 색(카드 표지 · 인쇄 · 보조창)
-  gradeC() { return { '초6': ['⟦값:주황-2⟧', '⟦값:주황-7⟧'], '중1': ['⟦값:초록-2⟧', '⟦값:초록-6⟧'], '중2': ['⟦값:파랑-1⟧', '⟦값:파랑-7.2⟧'], '중3': ['⟦값:보라-2⟧', '⟦값:보라-7⟧'], '고1': ['⟦값:청록-2⟧', '⟦값:청록-7⟧'] }; }
   /* 상태 칸 → 상태 팝오버(모듈 ①-09 · 부품 status-pop: 이 글자 data-status-pop 이 있는 화면에 build-app이 STATUSPOP · POPSHELL을 넣음). 학생 상태는 stuState 판정으로 정해지는 자동 상태 = 단계 목록 없이 이유 한 줄. 칸을 고른 뒤 두 번 누름 · Enter(명세 act)로 열림 */
   stuStPop(r) { const el = typeof document !== 'undefined' ? document.querySelector('[data-cs="1"]') : null; if (!el || !r) return; const K = this.STUK(), why = (r.enr || []).length ? '상태는 수강의 수강 시작일·수강 종료일로 저절로 정해집니다' : '수강이 아직 없습니다 · 정보 탭의 상태 줄에서 등록 보류를 켜고 끕니다';
     this.statusPop(el, Object.keys(K).filter((t) => t !== '‹관› 재원' && t !== '미납').map((t) => ({ t, k: K[t] })), r.status, { auto: why }); }
