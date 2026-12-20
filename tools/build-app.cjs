@@ -163,7 +163,7 @@ const locParse=(q)=>{ const o={}, ids={}; try{ for(const p of String(q||'').spli
   return r; }catch(e){ return null; } };
 /* 적용 전 확인: 없는 줄(표 엔진 데이터 수)·없는 탭(학생 표 탭 줄 수)·그 값으로 그리면 오류 → false */
 const locOk=(q, nx)=>{ if(!q) return false; try{
-  if(typeof q.row==='number'){ const R=rowsOf(); if(R&&q.row>=R.length) return false; }
+  if(typeof q.row==='number'){ let R=rowsOf(); if(typeof q.stab==='number'&&typeof comp.TL==='function'&&typeof comp.rows==='function'){ try{ const T=comp.rows(q.stab); if(Array.isArray(T)) R=T; }catch(e){} }   /* 줄 순번은 주소가 가리키는 탭의 줄 기준(fromIds와 같은 기준) — 지금 탭 줄 수로 재면 다른 탭의 줄(재원생 · 퇴원생)이 '없는 줄'로 걸려 첫 화면으로 튕김 */ if(R&&q.row>=R.length) return false; }
   if(typeof q.stab==='number'&&!(nx&&(nx.rs!==comp.state.rs||nx.ss!==comp.state.ss))){ const n=document.querySelectorAll('[data-tabl] [role="tab"]').length; if(n&&q.stab>=n) return false; }   /* 다른 메뉴로 가면 그려진 탭은 앞 메뉴 것 — 아래에서 그 메뉴 탭 수로 봄 */
   }catch(e){ return false; }
   const prev=comp.state; try{ comp.state=Object.assign({}, prev, nx); if(typeof q.stab==='number'&&nx&&(nx.rs!==prev.rs||nx.ss!==prev.ss)&&typeof comp.TL==='function'){ const n=comp.TL().length; if(n&&q.stab>=n) return false; } const v=comp.renderVals();
