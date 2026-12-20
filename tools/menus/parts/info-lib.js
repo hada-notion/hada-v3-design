@@ -62,11 +62,11 @@
     if (segOn && st.infSeg === undefined && !me._infSegR) { me._infSegR = 1; try { const t0 = localStorage.getItem(segK); if (t0 && secs.some((s) => s.t === t0)) setTimeout(() => me.setState({ infSeg: t0 }), 0); } catch (e) { /* 기억이 없으면 첫 구역 */ } }
     const segT = segOn ? ((sel && secOfId(sel)) || (op && secOfId(op)) || (st.infFail && secOfId(st.infFail.id)) || (secs.some((s) => s.t === st.infSeg) ? st.infSeg : secs[0].t)) : '';
     const CLR = { infSel: null, infEd: null, infV: null, infOpen: null, infWhy: null, infMark: null, infFail: null, infDt: false };
-    const modeIn = () => { const o = {}; chRows().forEach((x) => { o[x.id] = x.cur; }); me._infSnap = M.snap ? M.snap() : null; me.setState(Object.assign({}, CLR, { infMode: true, infO: o })); };
+    const modeIn = () => { const o = {}; chRows().forEach((x) => { o[x.id] = x.cur; }); me._infSnap = M.snap ? M.snap() : null; me._infIn = 1; me.setState(Object.assign({}, CLR, { infMode: true, infO: o })); };
     const modeOut = (save) => { const f = me.state.infFail; if (save && f) { me.setState({ infSel: f.id }); return; }   /* 꼴이 틀린 칸이 남아 있으면 저장하지 않고 그 칸을 보여 줌 */
-      const snap = me._infSnap; me._infSnap = null;
+      const snap = me._infSnap, wasIn = me._infIn; me._infSnap = null; me._infIn = 0;
       if (save) { const n = chIds.length, ok = {}; chIds.forEach((id) => { ok[id] = 1; }); me.setState(Object.assign({}, CLR, { infMode: false, infO: null, infOkAll: n ? ok : null })); if (n) { clearTimeout(me._infOkT2); me._infOkT2 = setTimeout(() => me.setState({ infOkAll: null }), 1000); if (M.done) M.done(snap, n); } }
-      else { if (chIds.length && M.restore && snap) M.restore(snap);   /* 떠 둔 값이 없으면(새로고침 등) 덮어쓰지 않음 — 빈 값으로 되돌려 줄이 사라지던 것 */ me.setState(Object.assign({}, CLR, { infMode: false, infO: null })); } };
+      else { if (chIds.length && M.restore && wasIn) M.restore(snap);   /* 이 화면에서 편집을 켠 적이 없으면(새로고침 등) 덮어쓰지 않음 — 빈 값으로 되돌려 줄이 사라지던 것 */ me.setState(Object.assign({}, CLR, { infMode: false, infO: null })); } };
     const penAct = () => { if (!me.state.infMode) modeIn(); };   /* 편집 단추 = 하단바 오른쪽 끝(저장 단추와 같은 자리, 대표 261219) — 편집 중에는 그 자리가 취소 · 저장 */
     /* 떠나기 전 묻기(대표 261219 '모든 길에 걸기'): 고친 칸이 남은 채 다른 곳으로 가려 하면 껍데기(top.hadaLeave)가 확인 창을 띄움 — 이 부품은 '고친 것이 있는지 · 저장 · 버리기'만 알려 줌 */
     if (modeOn && typeof window !== 'undefined') {
