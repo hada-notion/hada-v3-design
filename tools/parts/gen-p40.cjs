@@ -18,7 +18,7 @@ const mono = (t) => `<span style="font-family:ui-monospace,Consolas,monospace;fo
 // 01 팔레트
 const swatch = (p) => `<div style="display:flex;align-items:center;gap:10px;height:32px"><span style="width:18px;height:18px;border-radius:5px;background:${p[2]};box-shadow:inset 0 0 0 1px rgba(31,30,27,.1);flex:none"></span><span style="width:64px;font-size:13px;color:${INK}">${p[4]}</span>${chip(p[4], p)}<span style="flex:1"></span>${mono(p[2] + " / " + p[3])}${DOT[p[0]] ? `<span style="display:inline-flex;align-items:center;gap:4px">${`<span style="width:8px;height:8px;border-radius:⟦값:모서리-2⟧px;background:${DOT[p[0]]}"></span>`}${mono(DOT[p[0]])}</span>` : ""}</div>`;
 const c01 = card("01", "옵션 색 팔레트 — 이름 하나에 색 한 벌", "표 칸 · 보조창 값 · 목록 창 · 필터 · 기록 피드 · 캘린더 범례 · 체크 상태. 값 원본은 코드 `OPTPAL()`(이 시트가 읽어 옴).",
-  "칸 = [키, 이름, 바탕, 글자, 짧은 이름]. 명세는 hex 대신 짧은 이름('주황')으로 적고 `optClr(이름)`이 쌍을 줌. 칩이 색을 얻는 순서: ① 데이터가 정한 색(hada-v3-opt) ② ⋯ 에서 고른 색(hada-v3-optc) ③ 칸 명세 ④ 기본(회색). 점(체크 상태 · 범례)은 이름별 넷째 값 — 지금은 초록 · 주황 · 빨강만 값이 있고 나머지는 코드 단계에서 정함. 청록은 11번째(끝에 추가, 차트 저장 번호 0~9 순서는 그대로).",
+  "칸 = [키, 이름, 바탕, 글자, 짧은 이름]. 명세는 hex 대신 짧은 이름('주황')으로 적고 `optClr(이름)`이 쌍을 줌. 칩이 색을 얻는 순서: ① 상태 칸 = 상태 장부의 뜻 색 ② 옵션 칸 = 옵션 원본 색(hada-v3-opt) ③ 그 칸이 가진 원본 색(시즌 줄 색처럼) ④ 기본(회색). 점(체크 상태 · 범례)은 이름별 넷째 값 — 지금은 초록 · 주황 · 빨강만 값이 있고 나머지는 코드 단계에서 정함. 청록은 11번째(끝에 추가, 차트 저장 번호 0~9 순서는 그대로).",
   well(`<div style="display:flex;flex-direction:column;gap:2px;width:520px">${PAL.map(swatch).join("")}</div>`));
 
 // 02 칩 모양 · 크기
@@ -70,7 +70,7 @@ const tl = T.tail({ id: "C-P40", no: ["08", "09"], title: "옵션 칩 · 팔레�
     ["sz", "글", "\"M\" | \"S\"", "optChipCss(sz) — M(기본) 높이 24 · 좌우 8 · 모서리 6 · 12px/600 · S 높이 20 · 좌우 6 · 모서리 5 · 11px/600. 템플릿은 chipM · chipS(optMVals가 넣음)를 style 앞에 붙임"],
     ["OPTPAL0 줄", "목록", "[\"orange\", \"주황색\", 바탕, 글자, \"주황\", 점]", "팔레트 한 줄 6칸 = [저장 키, 색 창 이름, 바탕, 글자, 명세 짧은 이름, 점 색]. 명세는 hex가 아니라 짧은 이름으로 적고 optClr(이름)이 [바탕, 글자]를 줌"],
     ["n", "글", "\"주황\"", "optClr(n) — 색 이름 하나 → [바탕, 글자] (없으면 null)"],
-    ["col · v · orig", "글 · 글 · 쌍", "\"상태\" · \"재원\" · [바탕, 글자]", "optChip(col, v, orig) — 칩 색을 얻는 한 길: ⋯에서 고른 색(hada-v3-optc) → 데이터 색(hada-v3-opt) → 열 명세 색 orig → 기본 회색"],
+    ["col · v · orig", "글 · 글 · 쌍", "\"상태\" · \"재원\" · [바탕, 글자]", "optChip(col, v, orig) — 칩 색을 얻는 한 길: 상태 장부 → 옵션 원본(hada-v3-opt) → 칸 원본 색 orig → 기본 회색"],
     ["text · c", "글 · 쌍", "\"재원\" · [바탕, 글자]", "valChip(text, c) — 값 칩. c 없으면 기본 회색 쌍"],
     ["a · t · r", "글 · 글 · 줄", "\"상태\" · \"재원\"", "valOpt(a, t, r) — 옵션 칸 값 칩(색이 없으면 null = 글자로 그림)"],
     ["text · color", "글", "\"진행\"", "valDot(text, color) — 상태 점. color가 뜻(진행 · 대기 · 문제 · 끝)이면 고정 4색, 아니면 그 색 점"],
