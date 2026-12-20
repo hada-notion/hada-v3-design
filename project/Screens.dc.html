@@ -3939,7 +3939,7 @@ class Component extends DCLogic {
     if (k === '학생') { const p = this.stuSplit ? this.stuSplit(t) : { name: t }; return { pre: null, name: p.name, tail: short ? '' : (this.stuMeta ? this.stuMeta(t) : '') }; }
     if (k === '클래스') return { pre: { t: 'dot', c: this.valMake ? this.valMake('dot', t).cdot : '' }, name: t, tail: '' };
     if (k === '직원') return { pre: { t: 'av', txt: t.slice(0, 1) }, name: t, tail: '' };
-    if (k === '학교') { const lv = this.propSchoolLv(t); return { pre: null, name: t, tail: short ? '' : lv }; }
+    if (k === '학교') return { pre: null, name: t, tail: '' };   /* 학교 뒤 초 · 중 · 고 글은 뺌 — 아이콘 색이 학교 구분을 말함(대표 261220) */
     if (k === '관') return { pre: { t: 'badge', txt: t.slice(0, 1) }, name: t, tail: '' };
     if (k === '날짜') { const s = this.propDateShow(t); return { pre: null, name: s || t, tail: '' }; }
     if (k === '학부모') { const rel = r && (r.rel || r.relation) || '', ch = r && (r.child || r.stu) || ''; return { pre: null, name: t, tail: short ? '' : [rel, ch ? '(' + ch + ')' : ''].filter(Boolean).join(' ') }; }   /* 관계 · 자녀 필드가 없으면 이름만 */
