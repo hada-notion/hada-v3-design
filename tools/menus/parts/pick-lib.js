@@ -9,7 +9,7 @@
       ink: o.off ? '⟦값:회색-4|글자⟧' : '⟦값:회색-9|글자⟧', dotD: D ? 'inline-block' : 'none', dotC: D ? D.c : 'transparent', dotW: D ? D.w || 10 : 10, dotR: D ? D.r || '50%' : '50%',
       mkOn: !!M, md: M ? M.d : '', mink: M ? M.ink : '', kind: o.kind || '',
       tS: c ? this.optChipCss('M') + 'background:' + c[0] + ';color:' + c[1] : 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' + (on ? ';font-weight:⟦값:굵기-600⟧' : ''),
-      t: o.t, meta: o.meta || '', ck: on ? '✓' : '', mOn: !!o.more, more: o.more || N, stop: (e) => { if (e) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); } } }; }
+      t: o.t, n: String(o.n == null ? o.t : o.n), meta: o.meta || '', ck: on ? '✓' : '', mOn: !!o.more, more: o.more || N, stop: (e) => { if (e) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); } } }; }
   // pkLook(칸 이름, 값) → 고유 속성(클래스 · 학생 · 학교 · 사람)의 줄 꼴 = 속성 규칙 그대로(대표 261220 '고유 속성은 속성 규칙에 따라'): 클래스 = 색 점 + 이름, 학생 · 학교 = 표지 + 이름 + 꼬리, 사람 = 사람 칩. 옵션 칸이면 null(칩 색 = 옵션 목록 색).
   pkLook(a, x) { if (!a || x == null || x === '') return null;
     if (this.clsCol && this.clsCol(a)) { const h = this.valMake('dot', x).cdot; const d = this.markD ? this.markD('클래스') : ''; return h ? { dot: d ? null : { c: h }, mark: d ? { d, ink: h } : null, c: ['color-mix(in srgb, ' + h + ' 16%, transparent)', '⟦값:회색-9|글자⟧'] } : null; }   /* 클래스 = 클래스 아이콘(그 클래스 색) + 그 클래스 색 연한 칩(대표 261220 '칩 배경색도 색깔로' · '점 말고 클래스 아이콘에 색') — 메뉴 아이콘이 없으면 색 점 */
@@ -17,4 +17,20 @@
     if (a === '학교') { const M = this.propMark('학교', x); return { kind: '학교', mark: { d: M.d, ink: M.ink }, meta: (this.propLink('학교', x) || {}).tail || '' }; }
     if (this.staffCol && this.staffCol(a)) { const p = this.valMake('av', x, 20).pp[0]; return p ? { c: [p.bg, p.ink] } : null; }
     return null; }
+  /* 끌어 순서 바꾸기 한 길(대표 261220 '입력창에서 바꾸면 필터도, 필터에서 바꾸면 입력창도'): 옵션 목록이 있는 칸의 고르기 줄 = 손잡이를 끌면 옵션 원본(optPut)의 순서를 바꿈 → 모든 고르기 창 · 필터 · 정렬이 따라옴.
+     pkDg(칸, 값) → 손잡이 누름 함수 | null(옵션 목록이 없거나 목록에 없는 값 · 순서를 못 바꾸는 목록) */
+  pkDgList(a) { if (!a || !this.propOptList) return ''; let c = null; try { c = ((this.COLS && this.COLS()) || []).find((y) => y && y.name === a) || null; } catch (e) { c = null; } const L = this.propOptList(c, a); return !L || ['영역', '과목', '단위 목록'].includes(L) ? '' : L; }
+  pkDg(a, x) { const L = this.pkDgList(a); if (!L || !this.optL(L).some((q) => q && String(q.n) === String(x))) return null; return (e) => this.pkDrag(e, L); }
+  pkDrag(e, L) { if (!e || typeof document === 'undefined') return; if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation();
+    const me = e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest('[data-olrow]') : null, box = me && me.parentElement; if (!box) return;
+    const NM = this.optL(L).map((q) => String(q.n)), nm = (r) => r.getAttribute('data-pkn') || '', R = [...box.querySelectorAll('[data-olrow]')].filter((r) => NM.includes(nm(r))), i = R.indexOf(me); if (i < 0 || R.length < 2) return;
+    let j = i; const line = (k) => R.forEach((r, n) => { r.style.boxShadow = n === k && k !== i ? (k < i ? 'inset 0 2px 0 ⟦값:강조⟧' : 'inset 0 -2px 0 ⟦값:강조⟧') : ''; }); me.style.opacity = '0.5';
+    const mvf = (ev) => { const y = ev.clientY; let k = j; R.forEach((r, n) => { const b = r.getBoundingClientRect(); if (y >= b.top && y < b.bottom) k = n; }); if (y < R[0].getBoundingClientRect().top) k = 0; if (y >= R[R.length - 1].getBoundingClientRect().bottom) k = R.length - 1; j = k; line(k); };
+    const up = () => { document.removeEventListener('pointermove', mvf); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); R.forEach((r) => { r.style.boxShadow = ''; r.style.opacity = ''; }); if (j !== i) this.optMove(L, nm(R[i]), nm(R[j])); };
+    document.addEventListener('pointermove', mvf); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up); }
+  optMove(L, a, b) { let hit = false; const ok = this.optPut(L, (R) => { const i = R.findIndex((x) => String(x.n) === String(a)), j = R.findIndex((x) => String(x.n) === String(b)); if (i < 0 || j < 0 || i === j) return; const [x] = R.splice(i, 1); R.splice(j, 0, x); hit = true; });
+    if (!ok || !hit) { if (this.flash) this.flash('이 목록의 순서는 여기서 바꿀 수 없습니다'); return false; }
+    this._puc = null; const S = { optN: (this.state.optN || 0) + 1 }, c = this.state.ce;
+    if (c && Array.isArray(c.opts)) { const o = c.opts.map((x, n) => [x, n]).sort((p, q) => (this.optRank(L, p[0]) - this.optRank(L, q[0])) || (p[1] - q[1])).map((p) => p[0]); S.ce = Object.assign({}, c, { opts: o }); S.ceA = Math.max(0, o.indexOf(String(a))); }   /* 열려 있는 칸 입력창의 목록도 바로 새 순서로 */
+    this.setState(S); if (this.notice) this.notice(L + ' 순서를 바꿨습니다'); return true; }
   // ●고르기줄
