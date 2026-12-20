@@ -12,7 +12,7 @@
       t: o.t, meta: o.meta || '', ck: on ? '✓' : '', mOn: !!o.more, more: o.more || N, stop: (e) => { if (e) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); } } }; }
   // pkLook(칸 이름, 값) → 고유 속성(클래스 · 학생 · 학교 · 사람)의 줄 꼴 = 속성 규칙 그대로(대표 261220 '고유 속성은 속성 규칙에 따라'): 클래스 = 색 점 + 이름, 학생 · 학교 = 표지 + 이름 + 꼬리, 사람 = 사람 칩. 옵션 칸이면 null(칩 색 = 옵션 목록 색).
   pkLook(a, x) { if (!a || x == null || x === '') return null;
-    if (this.clsCol && this.clsCol(a)) { const h = this.valMake('dot', x).cdot; return h ? { dot: { c: h }, c: ['color-mix(in srgb, ' + h + ' 16%, transparent)', '⟦값:회색-9|글자⟧'] } : null; }   /* 클래스 = 색 점 + 그 클래스 색 연한 칩(대표 261220 '칩 배경색도 색깔로') */
+    if (this.clsCol && this.clsCol(a)) { const h = this.valMake('dot', x).cdot; const d = this.markD ? this.markD('클래스') : ''; return h ? { dot: d ? null : { c: h }, mark: d ? { d, ink: h } : null, c: ['color-mix(in srgb, ' + h + ' 16%, transparent)', '⟦값:회색-9|글자⟧'] } : null; }   /* 클래스 = 클래스 아이콘(그 클래스 색) + 그 클래스 색 연한 칩(대표 261220 '칩 배경색도 색깔로' · '점 말고 클래스 아이콘에 색') — 메뉴 아이콘이 없으면 색 점 */
     if (this.stuColQ && this.stuColQ(a)) { const M = this.propMark('학생', x); return { kind: '학생', mark: { d: M.d, ink: M.ink }, t: this.stuSplit ? this.stuSplit(x).name : x, meta: this.stuMeta ? this.stuMeta(x) : '' }; }
     if (a === '학교') { const M = this.propMark('학교', x); return { kind: '학교', mark: { d: M.d, ink: M.ink }, meta: (this.propLink('학교', x) || {}).tail || '' }; }
     if (this.staffCol && this.staffCol(a)) { const p = this.valMake('av', x, 20).pp[0]; return p ? { c: [p.bg, p.ink] } : null; }
