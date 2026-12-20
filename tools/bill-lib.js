@@ -2,7 +2,7 @@
   // 청구 상태 이름 창구(대표 261211): 저장 값은 서버 모양 그대로 확정 · 완납 · 취소, 화면 이름(서버 6값 중 청구 전 · 미납 · 완납 · 취소, 대표 261212)은 이 한 곳에서만 바꿈
   billStView(st) { return ({ '확정 전': '청구 전', '확정': '미납', '완납': '완납', '취소': '취소' })[st] || st; }
   // 청구 상태 한 규칙(6-04): 서버 값 → 화면 이름은 billStView 한 곳, 화면 이름 → 뜻(칩 색)은 여기 한 곳. 청구 전 = 기본 · 미납 = 상태-경고 · 완납 = 상태-정상 · 취소 = 상태-비활성(글자-보조). 줄긋기 = billStStrike(셀에 적용하는 길은 엔진 몫 — 6-04 질문)
-  billStChip(st) { const v = this.billStView(st), S = this.STONE(); return ({ '청구 전': this.optClr('기본'), '미납': S.경고.slice(2, 4), '완납': this.optClr('초록') || S.정상.slice(2, 4), '취소': S.비활성.slice(2, 4) })[v] || this.optClr('기본'); }
+  billStChip(st) { return this.stChip ? (this.stChip('수강료 상태', this.billStView(st)) || this.optClr('기본')) : this.optClr('기본'); }   /* 청구 상태 색 = 상태 장부 '수강료 상태' 한 곳(val-lib STK, 대표 261220) */
   billStStrike(st) { return this.billStView(st) === '취소'; }
   // 확정 청구 저장(hada-v3-bill, 수강료 확정이 채움 — 서버 연결 때 = bills) 전체. 저장이 없으면 빈 목록
   billAll() { let o = null; try { o = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-bill')) || 'null'); } catch (e) { o = null; } return o && Array.isArray(o.L) ? o.L.slice() : []; }

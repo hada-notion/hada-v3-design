@@ -75,7 +75,7 @@
     rowAct: () => {},
     cols: [
       { name: '관', type: 'sel', get: (r) => r.br || this.clBrDef(), key: 'br', ph: '비우면 첫 운영 관', opts: () => this.clBrL() },   /* 서버 classes.branch_id(필수, 판 69) — 관 하나 고름, 비우면 첫 운영 관. 관 현황 오늘 수업 · 출결은 이 값으로 관을 나눔(lesson-count lcBrOf) */
-      { name: '과목', type: 'sel', get: (r) => r.subj, key: 'subj', ph: '과목 고르기', opts: () => this.clSubL(), chip: (r) => this.clSubChip(r.subj) },   /* 사용자는 과목만 고름(대표 261213) — 영역(영역)·구분은 옵션에서 과목을 따라 자동으로 읽음 */
+      { name: '과목', type: 'sel', get: (r) => r.subj, key: 'subj', ph: '과목 고르기', opts: () => this.clSubL(), opt: '과목' },   /* 사용자는 과목만 고름(대표 261213) — 영역(영역)·구분은 옵션에서 과목을 따라 자동으로 읽음 */
       { name: '영역', type: 'text', ro: true, get: (r) => this.clCat(r.subj), ph: '과목의 영역' },
       { name: '학년', type: 'msel', opts: () => this.clGradeL().map((n) => ({ id: n, name: n })), get: (r) => this.clGradeA(r.grade), key: 'grade', ph: '학년 고르기(여러 개 가능)' },   /* 서버 학년ids(학년 표 id 목록, 판 67) — 여러 개 고름, 학년 옵션(학교 › 학년) 사용 중인 값만 */
       Object.assign({ name: '담당 강사', type: 'sel', get: (r) => r.tch }, this.srvOn() ? { type: 'msel', key: 'tch', ph: '담당 고르기(여러 명 가능)', opts: () => (this._srvStf || []).map((x) => ({ id: x.v, name: x.t, inUse: true })), get: (r) => this.clSrvTchIds(r) } : {}),   /* 서버 계산 칸(판 67: 담당 · 담당id)이지만 정보 칸에서 고르면 서버 assign · unassign(4-2)으로 감 — 서버 모드만(예시는 시간표 줄에서 계산) */
@@ -117,7 +117,6 @@
   clGradeA(v) { return (Array.isArray(v) ? v : String(v == null ? '' : v).split(/\s*,\s*/)).map((x) => String(x).trim()).filter(Boolean); }
   clSubL() { return this.optNames('과목'); }   /* 쓰는 과목만(옵션 › 과목에서 사용 중인 값) */
   clCat(sub) { if (!sub) return ''; const cats = this.optNames('영역'), x = this.optRows('과목').find((y) => String(y.n) === String(sub)); if (!x) return ''; const v = [x.p, x['x:영역'], x['x:분류'], x['x:교과'], x.c].find((z) => z && cats.includes(String(z))); return v ? String(v) : ''; }   /* 과목 → 영역(영역) 자동 읽기 */
-  clSubChip(sub) { const g = this.clCat(sub), c = g && (this.optRows('영역').find((y) => String(y.n) === g) || {}).c; return (c && this.optClr(c)) || false; }
   clDot(x) { return String(x || '').replace(/-/g, '.'); }
   clUnd(x) { return String(x || '').replace(/\./g, '-'); }
   clSt(s, e) { const T = this.today(); if (s && s > T) return '개강 예정'; if (e && e < T) return '종강'; return '운영 중'; }

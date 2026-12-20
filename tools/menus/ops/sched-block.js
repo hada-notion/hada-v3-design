@@ -23,7 +23,7 @@
     rowMenu: () => [],
     rowAct: () => {},
     cols: [
-      { name: '종류', prop: '선택', get: (r) => r.kind, key: 'kind', ph: '종류', opts: () => { const K = this.schKinds(); return K.acad.concat(K.work); }, chip: (r) => this.kindC()[r.kind] },
+      { name: '종류', prop: '선택', type: 'sel', get: (r) => r.kind, key: 'kind', ph: '종류', opt: ['학원 일정 종류', '업무 일정 종류'], opts: () => { const K = this.schKinds(); return K.acad.concat(K.work); } },
       { name: '일시', prop: '기간', type: 'range', from: '날짜', to: '끝 날', st: '시작', et: '끝', get: (r) => this.schWhen(r), key: 'when', calOwn: true },   /* 노션 날짜 속성 하나 = 시작 날 · 끝 날 · 시각(대표 261209) */
       { name: '장소', prop: '글', type: 'text', get: (r) => r.place, key: 'place', ph: '예: 본관 3층' },
       { name: '대상', prop: '글', type: 'text', get: (r) => r.who, key: 'who', ph: '예: 중등 전체' }],
@@ -42,7 +42,7 @@
     while ((m = re.exec(s))) { const y = m[1] || (D[0] ? D[0].slice(0, 4) : String(base && base.date ? base.date.slice(0, 4) : new Date().getFullYear())); let d = y + '.' + f2(m[2]) + '.' + f2(m[3]); if (!m[1] && D[0] && d < D[0]) d = (+y + 1) + d.slice(4); D.push(d); }
     if (!D.length) return null; const T = (s.match(/[0-9]{1,2}:[0-9]{2}/g) || []).map((x) => { const [h, mi] = x.split(':'); return f2(h) + ':' + mi; });
     return { date: D[0], end: D[1] && D[1] !== D[0] ? D[1] : '', st: T[0] || '', et: T[1] || '' }; }
-  kindC() { const o = { '학원 행사': this.optClr('파랑'), '학원 휴원': this.optClr('빨강'), '테스트': this.optClr('보라'), '세미나': this.optClr('기본'), '직원 회의': this.optClr('노랑'), '할일': this.optClr('기본'), '청소': this.optClr('기본'), '상담': this.optClr('초록') }; ['학원 일정 종류', '업무 일정 종류'].forEach((t) => this.optRows(t, true).forEach((x) => { const c = x.c && this.optClr(x.c); if (c) o[String(x.n)] = c; })); return o; }   /* 색 = 설정 › 옵션 '학원 일정 종류' · '업무 일정 종류'(서버 판 105 event_kind_academy · event_kind_work, 대표 261217) — 옵션이 비어 있으면 처음 값. 옛 '상담'은 서버가 사용 중지로 남긴 값이라 색만 */
+  kindC() { return Object.assign({ '상담': this.optClr('초록') }, this.optColMap('학원 일정 종류', '업무 일정 종류')); }   /* 종류 색 = 설정 › 옵션 '학원 일정 종류' · '업무 일정 종류' 한 곳(서버 판 105 event_kinds) — 상담은 옵션이 아닌 고정 종류 */
   schKinds() { const A = this.optNames('학원 일정 종류'), W = this.optNames('업무 일정 종류'); return { acad: A.length ? A : ['학원 행사', '학원 휴원', '테스트', '세미나'], work: W.length ? W : ['직원 회의', '할일', '청소'] }; }   /* 종류 고르기 = 학원 목록 다음 업무 목록(서버 판 105: 두 목록 ord 순, 학원 · 업무로 나눠 보임) */
   schWorkAll() { const L = this.optRows('업무 일정 종류', true).map((x) => String(x.n)); return L.length ? L : ['직원 회의', '할일', '청소']; }   /* 업무 일정 = 업무 목록 값 전부(사용 중지 · 더한 값 포함, 서버 판 106 — 가정통신문에 안 나감) */
   /* 통합 캘린더 7분류(대표 261217 일정-분류-7가지 · 캘린더-단계-통합과-개별): 1단계 = 분류, 2단계 = 그 안 종류. 분류 색 = 옵션 팔레트에서 겹치지 않게 고정 —
@@ -74,11 +74,11 @@
     LX.ed = Object.assign({}, LX.ed || {}, { [e.key]: { memo: ((LX.ed || {})[e.key] || {}).memo, name: String(e.name).trim(), kind: e.kind, date: dt.date, end: dt.end, st: dt.st, et: dt.et, place: e.place, who: e.who } });
     this.setState({ lx: LX, ed: null }); this.notice(String(e.name).trim() + ' 일정을 저장했습니다', before); }
   // 보조창 '같은 달' = 일정 표를 이 일정의 달로 거른 끼워 넣는 보기(작은 캘린더 · 목록), 캘린더는 이 일정 날에서 엶
-  schEm(r) { const pk = this.rowKey(r), d0 = String(r.date || '').replace(/\./g, '-'), ym = d0.slice(0, 7), dd = (x) => String(x.date || '').replace(/\./g, '-'), KC = { '행사': '⟦값:파랑-7.2|글자⟧', '휴원': '⟦값:빨강-6|글자⟧', '회의': this.dotPal()['노랑-진함'], '기타': '⟦값:회색-6|글자⟧' };
+  schEm(r) { const pk = this.rowKey(r), d0 = String(r.date || '').replace(/\./g, '-'), ym = d0.slice(0, 7), dd = (x) => String(x.date || '').replace(/\./g, '-'), KC = ((M) => { const o = {}; Object.keys(M).forEach((k) => { o[k] = M[k][1]; }); return o; })(this.kindC()), KN = (k) => (this.kindNew ? this.kindNew(k) : k);
     const L = this.schData().filter((x) => dd(x).slice(0, 7) === ym || (x.end && String(x.end || '').replace(/\./g, '-').slice(0, 7) >= ym && dd(x).slice(0, 7) <= ym)).sort((a, b) => (dd(a) < dd(b) ? -1 : 1));
     return { id: 'schmon', pk, base: d0 || undefined, t: (+ym.slice(5, 7) || '') + '월 일정', unit: '개', kinds: ['cal', 'list'], rows: () => L, key: (x) => this.rowKey(x), none: '이달 일정이 없습니다',
       line: (x) => ({ t: x.name, s: [x.kind, (+dd(x).slice(5, 7)) + '/' + (+dd(x).slice(8, 10)) + (x.end ? ' – ' + (+String(x.end || '').replace(/\./g, '-').slice(5, 7)) + '/' + (+String(x.end || '').replace(/\./g, '-').slice(8, 10)) : ''), x.st ? x.st + '–' + x.et : ''].filter(Boolean).join(' · '), dot: KC[x.kind] || '⟦값:회색-6|글자⟧' }),
-      date: (x) => dd(x), end: (x) => (x.end ? dd({ date: x.end }) : ''), dot: (x) => KC[x.kind] || '⟦값:회색-6|글자⟧', leg: Object.keys(KC).map((t) => ({ t, c: KC[t] })),
+      date: (x) => dd(x), end: (x) => (x.end ? dd({ date: x.end }) : ''), dot: (x) => KC[KN(x.kind)] || '⟦값:회색-6|글자⟧', leg: Object.keys(KC).map((t) => ({ t, c: KC[t] })),
       detail: (x) => [['일정', x.name], ['종류', x.kind], ['날짜', x.date + (x.end ? ' – ' + x.end : ''), !!x.em], ['시간', x.st ? x.st + '–' + x.et : ''], ['장소', x.place], ['대상', x.who]],
       add: { t: '일정 추가', go: () => this.emAdd('schmon', pk, { date: r.date, kind: r.kind }) }, perm: { add: true, edit: true }, note: '여러 날 일정은 막대로 이어집니다.' }; }
   // ●일정

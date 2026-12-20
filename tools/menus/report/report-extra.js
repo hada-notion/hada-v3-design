@@ -1,8 +1,7 @@
   // ── 보고·안내 덧붙임(대표 261211 "주간·월간 보고서가 한 메뉴 — 탭으로, 주간 단위 추가, 일일 학습보고서도"): 탭 = 주간 · 월간(일일은 학습기록이 원본, 대표 261211 폐지), 기간 머리 단위가 탭마다 다름(‹ 2026년 12월 2주 (12.7~12.13) ›)
   //   진행(작성 중 · 확인 대기 · 발송 완료)은 탭이 아니라 열 — 칩 색은 이름으로(optClr). 기간 열 값 = 일 '2026.12.11' · 주 '2026.12.07~12.13' · 월 '2026.12'
-  rpSt() { return { '작성 중': '회색', '확인 대기': '주황', '발송 완료': '초록' }; }
-  plOpts(a) { return a === '진행' ? Object.keys(this.rpSt()) : null; }
-  plColX(n) { if (n !== '진행') return null; const k = (this.PS().cols.find((y) => y.name === n) || {}).key; return { chip: (r) => this.optClr(this.rpSt()[r[k]] || '회색') || false, optChip: (x) => this.optClr(this.rpSt()[x] || '회색') }; }
+  plOpts(a) { return a === '진행' ? Object.keys(this.STK()['보고서 진행']) : null; }
+  plColX(n) { if (n !== '진행') return null; const k = (this.PS().cols.find((y) => y.name === n) || {}).key; return k ? { st: '보고서 진행', chip: undefined, optChip: undefined } : null; }
   // 입력 격자(공용 표 P3, 261212): 내용(한마디)을 표 칸에서 바로 고침 — 저장은 그 줄 고친 값(rpSet), 비우면 「한마디 없음」 경고가 확인 창에 다시 뜸. 보낸 줄(발송 완료)은 고치지 않음
   plInputCols() { return { '내용': { set: (r, v) => { if (r[this.rpK('진행')] === '발송 완료') throw new Error('보낸 보고서는 고칠 수 없습니다'); this.rpSet(r, { [this.rpK('내용')]: v }); return (r[this.rpK('학생')] || r.name || '') + ' 한마디 저장했습니다'; } } }; }
   SPEC() { if (this._spX) return this._spX; const s = this.SPEC0();

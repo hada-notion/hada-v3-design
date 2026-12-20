@@ -32,6 +32,33 @@
     return H.length ? '퇴원' : '신규문의'; }
   stuStKind(s) { return /^.+ 재원$/.test(String(s || '')) ? '‹관› 재원' : String(s || ''); }   /* 상태 → 종류(‹관› 재원은 관 이름이 붙어 글자가 여럿 — 색 · 탭 규칙은 종류로) */
   STUK() { return { '신규문의': '새로움', '수강 예정': '정상', '재원': '완료', '‹관› 재원': '완료', '휴원': '비활성', '등록 보류': '비활성', '퇴원': '끝', '미납': '경고' }; }   /* 학생 상태 → 뜻(대표 261213 확정: 새로움 · 정상 · 완료 · 경고 · 끝 · 비활성 — 미납(경고)은 학생 상태에 아직 없어 표에만 둠). 색 나눔(대표 261218): 신규문의 노랑 · 등록 보류 회색 · 수강 예정 초록 · 재원 파랑 · 퇴원 빨강. 표시 = valStu */
+  /* 상태 장부 한 곳(대표 261220 '속성값 통일' — 상태 = 점 + 글자, 색은 뜻 6가지에서). 칸 선언 st: '목록 이름' → 표 칸 · 고르기 창 · 정보 탭 · 필터가 여기서 뜻을 읽음.
+     뜻: 새로움(노랑) · 정상(초록) · 완료(파랑) · 경고(주황) · 끝(빨강) · 비활성(회색). 상태 색은 고정(옵션에서 바꾸지 않음) */
+  STK() { return {
+    '수강료 상태': { '청구 전': '비활성', '미납': '경고', '부분 납부': '경고', '완납': '정상', '과오납': '끝', '취소': '비활성' },
+    '수강료 확인': { '확인 필요': '새로움', '확인함': '정상' },
+    '할 일 단계': { '할 일': '새로움', '진행 중': '정상', '완료': '완료' },
+    '할 일 보류': { '보류': '비활성' },
+    '상담 진행': { '예정': '정상', '기록 필요': '경고', '완료': '완료' },
+    '루틴 상태': { '진행 중': '정상', '쉬기': '비활성' },
+    '보고서 진행': { '작성 중': '비활성', '확인 대기': '경고', '발송 완료': '완료' },
+    '발송 접수': { '발송 완료': '완료', '실패': '끝' },
+    '공개': { '예': '정상', '아니오': '비활성' },
+    '사용': { '사용': '정상', '사용 중지': '비활성' },
+    '수강 상태': { '수강 중': '완료', '예정': '정상', '보류': '비활성', '휴원': '비활성', '수강 종료': '끝' },
+    '과제 제출': { '제출': '정상', '일부 제출': '경고', '미제출': '끝' },
+    '수업 기록': { '작성 전': '새로움', '씀': '완료' },
+    '시험 진행': { '예정': '정상', '입력 대기': '경고', '입력 완료': '완료' },
+    '비용 납부': { '냈음': '완료', '안 냄': '경고', '지남': '끝' },
+    '영수증': { '받음': '정상', '없음': '경고' },
+    '결제 종류': { '결제 완료': '완료', '환불': '경고', '취소': '비활성' } }; }
+  /* 명세에 st를 적지 않은 칸 = 화면 id | 칸 이름 → 상태 목록(어느 칸이 어느 상태를 쓰는지도 이 장부 한 곳) */
+  STCOL() { return { 'slog|과제': '과제 제출', 'lesson|기록': '수업 기록', 'today|기록': '수업 기록', 'schexam|진행': '시험 진행', 'grade|사용': '사용', 'cost|납부': '비용 납부', 'cost|영수증': '영수증', 'pay|종류': '결제 종류' }; }
+  colSt(c) { if (!c) return ''; if (c.st) return c.st; const id = this.PS ? (this.PS() || {}).id : ''; return this.STCOL()[id + '|' + c.name] || ''; }
+  stTone(L, v) { if (L === '학생 상태') return this.STUK()[this.stuStKind(v)] || ''; const M = this.STK()[L]; return (M && M[String(v)]) || ''; }
+  stLook(L, v) { const k = this.stTone(L, v); return k ? this.valDot(v, k) : null; }   /* → { cdot 점 색, cink 글자 색 } | null */
+  stInkMap(L) { const o = {}; Object.keys(this.STK()[L] || {}).forEach((k) => { o[k] = this.stLook(L, k).cink; }); return o; }   /* { 값: 글자 색 } — 줄 꼴이 색만 받는 자리 */
+  stChip(L, v) { const T = this.STONE()[this.stTone(L, v)]; return T ? [T[2], T[3]] : null; }   /* 필터칩처럼 칩이 필요한 자리 = 같은 뜻의 바탕 · 글자 */
   valStu(st) { const k = this.STUK()[this.stuStKind(st)]; return k ? this.valMake('dot', st, k) : null; }   /* 학생 상태 표시 = 바탕 없는 점 + 글자(칩 아님). 표에 없는 글자는 null → 부르는 쪽이 예전 모양 */
   /* 상태 바꾸기 팝오버(모듈 ①-09 · 4-01 · 부품 tools/parts/status-pop-lib.js STATUSPOP — 껍데기는 pop-shell). 선언 stages = [{ t 단계 글, k 뜻(새로움 · 정상 · 완료 · 경고 · 끝 · 비활성), notify? 학부모 알림이 걸린 단계 }] 선언한 순서 그대로.
      statusPopSpec(stages, cur, o) → STATUSPOP 입력(점 색 = valMake('dot') 한 길 · 빈 값 점 = 뜻 비활성). o = { auto 판정 함수로 정해지는 값이면 true | 이유 글, can 권한(false면 못 바꿈), whyNo, onPick(단계 글) }.
@@ -39,7 +66,7 @@
   statusPopSpec(stages, cur, o) { const O = o || {}, L = (Array.isArray(stages) ? stages : []).map((x) => { const d = this.valMake('dot', x.t, x.k || '비활성'); return { t: x.t, dot: d.cdot, ink: d.cink, notify: !!x.notify }; }); return { stages: L, cur: cur == null ? '' : String(cur), auto: O.auto, can: O.can, whyNo: O.whyNo, dotOff: this.valMake('dot', '', '비활성').cdot }; }
   statusPop(e, stages, cur, o) { const O = o || {}, SP = typeof window !== 'undefined' ? window.STATUSPOP : null, A = e && e.currentTarget ? e.currentTarget : (e && e.getBoundingClientRect ? e : null); if (!SP || !A) return null; if (e.stopPropagation) e.stopPropagation();   /* e = 누른 사건 또는 anchor 칸 요소(칸 선택 뒤 act로 여는 길) */
     const I = this.statusPopSpec(stages, cur, O); return SP.open(Object.assign(I, { anchor: A, onPick: O.onPick, onConfirm: (t, go) => this.openConfirm({ title: "'" + t + "'(으)로 바꾸기", bodyT: '알림', body: '학부모 알림이 걸린 단계입니다. 알림은 자동으로 나가지 않습니다.', cancelT: '취소', okT: '바꾸기', okClose: true, ok: () => { go(); return { ok: 1, fail: [] }; } }, '상태 바꾸기') })); }
-  STUC() { return { '재원': ['⟦값:초록-2|글자⟧', '⟦값:초록-6|글자⟧'], '휴원': ['#ECE4F7', '⟦값:보라-7|글자⟧'], '수강 예정': ['⟦값:옵션-파랑-바탕⟧', '⟦값:옵션-파랑-글자⟧'], '신규문의': ['⟦값:옵션-파랑-바탕⟧', '⟦값:옵션-파랑-글자⟧'], '등록 보류': ['#FADEC9', '⟦값:주황-7|글자⟧'], '‹관› 재원': ['⟦값:청록-2|글자⟧', '⟦값:청록-7|글자⟧'], '퇴원': ['#E3E2E0', '#5A5955'] }; }   /* 학생 상태 칩 색 [바탕, 글자] — ‹관› 재원 청록 = 부품 P16 */
+  STUC() { const o = {}; Object.keys(this.STUK()).forEach((k) => { o[k] = this.stChip('학생 상태', k === '‹관› 재원' ? '본관 재원' : k); }); return o; }   /* 학생 상태 칩 색 [바탕, 글자] = 상태 장부(STUK 뜻) 한 곳에서 — 따로 두던 색표는 지움(대표 261220 '속성값 통일') */
   /* 학생 화면 밖에서 학생 상태 세기(홈 대시 · 관 현황 · 직원 등 — 판정은 위 stuState 하나, 여기는 저장을 모으기만): 이름 → 상태.
      학생 = 등록 줄 학생(card-lib enrAll) + 학생 표 열쇠 목록(stuIdx) + 학생 화면이 내보낸 문의 목록(hada-v3-inq) + 보류를 켠 학생. 등록 보류 = 학생 화면 저장 hold(열쇠 = 예시는 이름 · 새 학생은 nid) · 새 학생 hold · o = { br 지금 관 } — 등록 줄 관(enrAll br = 수강 줄 '관' 칸)이 다르면 이 관 재원에 안 셈(‹관› 재원은 원장 · 실장만 = 서버 status 식) */
   stuStMap(o) { const O = o || {}; const n = (v) => String(v == null ? '' : v).split('⁣')[0].trim(), J = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, X = (((J('hada-v3-screen-stu') || {}).s || {}).lx) || {}, HK = X.hold || {}, H = {}, E = {}, N = {}, M = {};

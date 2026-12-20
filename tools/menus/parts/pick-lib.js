@@ -12,7 +12,7 @@
       t: o.t, n: String(o.n == null ? o.t : o.n), meta: o.meta || '', ck: on ? '✓' : '', mOn: !!o.more, more: o.more || N, stop: (e) => { if (e) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); } } }; }
   /* 끌어 순서 바꾸기 한 길(대표 261220 '입력창에서 바꾸면 필터도, 필터에서 바꾸면 입력창도'): 옵션 목록이 있는 칸의 고르기 줄 = 손잡이를 끌면 옵션 원본(optPut)의 순서를 바꿈 → 모든 고르기 창 · 필터 · 정렬이 따라옴.
      pkDg(칸, 값) → 손잡이 누름 함수 | null(옵션 목록이 없거나 목록에 없는 값 · 순서를 못 바꾸는 목록) */
-  pkDgList(a) { if (!a || !this.propOptList) return ''; let c = null; try { c = ((this.COLS && this.COLS()) || []).find((y) => y && y.name === a) || null; } catch (e) { c = null; } const L = this.propOptList(c, a); return !L || ['영역', '과목', '단위 목록'].includes(L) ? '' : L; }
+  pkDgList(a) { if (!a || !this.propOptList) return ''; let c = null; try { c = ((this.COLS && this.COLS()) || []).find((y) => y && y.name === a) || null; } catch (e) { c = null; } const L = c && Array.isArray(c.opt) ? '' : this.propOptList(c, a); return !L || ['영역', '과목', '단위 목록'].includes(L) ? '' : L; }
   pkDg(a, x) { const L = this.pkDgList(a); if (!L || !this.optL(L).some((q) => q && String(q.n) === String(x))) return null; return (e) => this.pkDrag(e, L); }
   pkDrag(e, L) { if (!e || typeof document === 'undefined') return; if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation();
     const me = e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest('[data-olrow]') : null, box = me && me.parentElement; if (!box) return;

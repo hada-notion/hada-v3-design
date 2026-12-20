@@ -8,7 +8,7 @@
     s.confirm = { tab: '청구 전', label: '확정', can: (r) => !this.feeChkOpen(r), hint: (n) => '이 달 수강료 ' + n + '건은 수강에서 계산된 줄입니다 — 금액 · 할인을 확인하고 확정하면 청구할 수 있습니다' + (this.feeChkN() ? ' · 확인 필요 ' + this.feeChkN() + '건은 확인한 뒤 확정합니다' : ''),
       run: (list) => this.feeCfm(list), redo: () => this.feeRedo(), edited: (r) => (r.dcEd ? ['할인'] : []).concat(r.fixed ? ['청구액'] : []) };
     s.manual = { label: '수강료 매뉴얼', at: [8, 1] }; s.addTip = '수강료'; s.mvText = '수강료'; s.cardNote = '수강료 상태 색 표지';
-    s.rows = () => this.feeData(); s.strip = this.feeStrip(); s.cover = (r) => this.feeC()[r.st] || this.optClr('기본');
+    s.rows = () => this.feeData(); s.strip = this.feeStrip(); s.cover = (r) => this.stChip('수강료 상태', this.feeStView(r)) || this.optClr('기본');
     s.hooks = Object.assign({}, s.hooks, { addRow: () => this.flash('수강료는 수강에서 저절로 생깁니다'), nameLock: true, edBuild: (r) => this.feeEdBuild(r), edCommit: () => this.feeEdCommit(), bkOpen: () => this.flash('수강료는 수강에서 저절로 생깁니다') });
     s.print = { sens: /$^/, warn: '', sub: (d) => [d.cls, d.mon, this.billStView(d.st)], boxes: [['info', '기본 정보']],
       detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['클래스', d.cls], ['달', d.mon], ['수강료', this.won(d.fee)], ['할인', this.won(d.dc)], ['청구액', this.won(d.fee - (Number(d.dc) || 0))], ['상태', this.billStView(d.st)], ['납부일', d.paid]].map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] };
@@ -17,8 +17,8 @@
   feeCols() { return this._fc || (this._fc = [{ name: '클래스', prop: '연결', type: 'sel', ref: true, get: (r) => r.cls },
       { name: '달', prop: '연결', type: 'sel', ref: true, get: (r) => r.mon, kind: 'month', pair: 'single', src: 'fixed', note: '27 month_adjusts.month · 28 bills.month(결정5: hada-month) — 기간 머리가 고름, 줄에서는 읽기' },
       { name: '청구액', prop: '숫자', type: 'num', get: (r) => this.won(r.fee - (Number(r.dc) || 0)) },
-      { name: '상태', prop: '선택', type: 'sel', get: (r) => this.feeStView(r), opts: ['청구 전', '미납', '부분 납부', '완납', '과오납', '취소'], chip: (r) => this.feeC()[r.status === '부분 납부' || r.status === '과오납' ? r.status : r.st] },
-      { name: '확인', prop: '선택', type: 'sel', get: (r) => this.feeChkT(r), opts: ['확인 필요', '확인함'], chip: (r) => (this.feeChkT(r) === '확인함' ? this.optClr('초록') : this.optClr('노랑')) },
+      { name: '상태', prop: '선택', type: 'sel', get: (r) => this.feeStView(r), opts: ['청구 전', '미납', '부분 납부', '완납', '과오납', '취소'], st: '수강료 상태' },
+      { name: '확인', prop: '선택', type: 'sel', get: (r) => this.feeChkT(r), opts: ['확인 필요', '확인함'], st: '수강료 확인' },
       { name: '납부일', prop: '날짜', type: 'date', get: (r) => r.paid, key: 'paid', ph: '예: 2026.12.05', kind: 'date', pair: 'single', src: 'input', note: '30 payments.paid_on(결정8: 날짜만)' },
       { name: '수강료', prop: '숫자', type: 'num', get: (r) => this.won(r.fee) },
       { name: '할인', prop: '숫자', type: 'num', get: (r) => (Number(r.dc) ? this.won(r.dc) : '') + (r.dcEd && r.st === '확정 전' ? ' · 수정됨' : ''), key: 'dc', ph: '예: 20000', posOnly: true }]); }
@@ -38,7 +38,6 @@
         { t: '수납', hit: { col: '상태', val: ['미납', '부분 납부'] }, u: '원', ink: '⟦값:빨강-7⟧', now: sum('잔액', '확정'), sub: '미납 {n}건 (부분 납부 {p}건 포함) · 잔액', subZero: '받을 돈 없음', vals: { n: cnt('확정'), p: { src: 'fee', where: Object.assign({}, pm, { '화면 상태': '부분 납부' }), agg: 'count' } } },
         { t: '완납', hit: { col: '상태', val: ['완납', '과오납'] }, u: '원', ink: '⟦값:초록-6⟧', now: sum('입금액'), sub: '완납 {n}건', vals: { n: cnt('완납') } }],
       cards: [] }; }
-  feeC() { const o = {}; ['확정 전', '확정', '완납', '취소'].forEach((k) => { o[k] = this.billStChip(k); }); o['부분 납부'] = this.optClr('주황'); o['과오납'] = this.optClr('빨강'); return o; }   /* 청구 상태 색 = bill-lib billStChip 한 규칙(미납 = 상태-경고) */
   // 확인 필요 줄(대표 J1 · 부록 B 1단계): 계산에 사람이 한 번 봐야 할 사유가 있는 청구 전 줄(일할 · 월 조정 · 정정안). 확인하기 전에는 일괄 확정에서 빠짐 — 확인은 줄 보조창 단추(확인 창 · 체크 칸)
   //   사유는 예시 값(줄 chk). 서버 연결 때 = feeMonths 줄의 prorated · month_adj · draft
   feeChkOpen(r) { return !!(r && r.st === '확정 전' && r.chk && !r.ckd); }
