@@ -45,8 +45,9 @@
   propChipOf(col, v, orig) { const G = ['#EFEEEB', '⟦값:회색-7|글자⟧'], c = ((this.COLS && this.COLS()) || []).concat((this.SPEC && this.SPEC().cols) || []).find((y) => y && y.name === col);
     if (c && c.badge) { const d = this.optChipOf ? this.optChipOf(col, v) : null; return orig || d || G; }
     if (c && c.color) return this.optClr(v) || orig || G;   /* 색 칸(명세 color:true): 값 = 색 이름 → 값 표(OPTPAL) 색 한 길 — 클래스 · 강의실 · 시즌 같은 길(대표 261215 '색은 하나로') */
+    const L = this.propOptList(c, col); if (L) { const o = this.optColOf(L, v); if (o) return o; }   /* 옵션 목록이 있는 칸 = 늘 '보이는 값'의 색을 옵션 원본에서(대표 261220 '전화 색이 3개' — 화면이 준 색(orig)은 고치기 전 줄 값으로 찾은 것이라 뒤로) */
     if (orig && orig._opt) return orig;
-    const L = this.propOptList(c, col); if (L) return this.optColOf(L, v) || G;
+    if (L) return G;
     const k = this.optCS()[this.optKey(col, v)]; if (k !== undefined) { const p = this.OPTPAL().find((x) => x[0] === k); if (p) return [p[2], p[3]]; }
     return G; }
   /* 고르기 칸 → 옵션 목록 이름: 칸 선언 opt:'목록' 먼저, 없으면 칸 이름과 같은 옵션 목록. 없으면 '' */
