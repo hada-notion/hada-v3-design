@@ -52,13 +52,13 @@
   /* 옵션 색 · 연동(대표 261211): '색' 칸 = 색 목록(칩) · 연동 칸(명세 links — 같은 화면 탭 이름 칸 = 그 탭 줄, 예: 과목의 영역 ← 영역 탭) = 그 줄 이름이 옵션, 칩 색 = 그 줄 색. 사용 중지 줄은 새로 못 고름 */
   /* 공용 칸 색(대표 261211 "사용은 모든 옵션에 관통 — 다 같은 색값, 학교 구분도 학교와 같게"): 이름이 '사용'인 칸 = 사용 초록 · 그 밖(사용 중지 · 사용 안 함) 기본 회색, '학교 구분' 칸 = 학교 화면과 같은 구분 색 */
   plUseC(v) { return String(v) === '사용' ? (this.optClr('초록') || ['⟦값:초록-2|글자⟧', '⟦값:초록-6|글자⟧']) : (this.optClr('기본') || ['#EFEEEB', '⟦값:회색-6|글자⟧']); }
-  plLvC(v) { const n = this.lvClrName(v); return n ? (this.optClr(n) || false) : false; }   /* 학교 구분 칸 = 옵션 '학교 구분' 줄 색(대표 261212 — 색 원본은 옵션 한 곳) */
+  plLvC(v) { const n = this.lvClrName(v); return n ? (this.optMark(this.optClr(n)) || false) : false; }   /* 학교 구분 칸 = 옵션 '학교 구분' 줄 색(대표 261212 — 색 원본은 옵션 한 곳) */
   plColC(n, col) { if (n === '사용') return { chip: (r) => this.plUseC(r[col.key]), optChip: (x) => this.plUseC(x) }; if (n === '학교 구분') return { chip: (r) => this.plLvC(r[col.key]), optChip: (x) => this.plLvC(x) }; return null; }
   plOptX(n, cc) { const P = this.PS(), col = cc || P.cols.find((y) => y.name === n);
     const H = this.plOptHook ? this.plOptHook(n, col) : null; if (H) return H;   /* 화면 훅 plOptHook(n, col) => 그 칸만의 { opts, chip, optChip } (없으면 undefined) — plOptX를 덮어쓰지 않고 이것만 줌(261212) */
     if (n === '색') { return { opts: () => this.OPTPAL().map((x) => x[4]), chip: (r) => this.optClr(r[col.key]) || false, optChip: (x) => this.optClr(x) }; }
     const L = (P.links || {})[n]; if (!L) return this.plColC(n, col); const find = (v) => this.plLinkRows(L).find((x) => x.n === String(v || ''));
-    return { opts: () => this.plLinkRows(L).filter((x) => x.on).map((x) => x.n), chip: (r) => { const m = find(r[col.key]); return (m && m.c && this.optClr(m.c)) || false; }, optChip: (x) => { const m = find(x); return (m && m.c && this.optClr(m.c)) || null; } }; }
+    return { opts: () => this.plLinkRows(L).filter((x) => x.on).map((x) => x.n), chip: (r) => { const m = find(r[col.key]); return this.optMark(m && m.c && this.optClr(m.c)) || false; }, optChip: (x) => { const m = find(x); return this.optMark(m && m.c && this.optClr(m.c)); } }; }
   plOptRows(D, tab) { const P = this.PS(), ci = P.cols.find((c) => c.name === '색'), cu = P.cols.find((c) => c.name === '사용'); return D.filter((r) => r.status === tab).map((r) => ({ n: String(r.name || ''), c: ci ? String(r[ci.key] || '') : '', on: !cu || r[cu.key] !== '사용 중지' })).filter((x) => x.n); }
   /* 연동 줄: 같은 화면이면 지금 줄, 다른 화면이면 그 화면이 남긴 공용 저장(hada-v3-opt) · 없으면 명세 처음 값(optDef) */
   plLinkRows(L) { const P = this.PS(); if (L[0] === P.id) return this.plOptRows(this.plData(), L[1]);

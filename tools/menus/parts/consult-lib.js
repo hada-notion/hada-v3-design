@@ -2,7 +2,7 @@
   // ── 상담 공용 부품(consult-shared 판1 · 대표 261214 "상담 보조창을 학생 보조창 안 하위 페이지로도"): 상담 메뉴(cnstd)의 계산 · 저장 · 보조창 블록 · 추가 · 고침 · 옮기기를 모든 메뉴가 싣는 공용 부품으로 옮김.
   //   옮기기만 — 동작 · 화면은 그대로(상담 메뉴 = 이 위의 얇은 층: SPEC · optGroup · stuStepOrder · recUndoIn · noticeHook은 consult-extra.js에 남음). 데이터 = 공용 기록 저장(tools/rec-store.js) — 이 부품을 쓰는 화면은 그 파일도 싣는 화면.
   //   원본 = 이 파일(Screens의 이 자리는 assemble 결과). 다른 메뉴에서 쓰는 연결(학생 보조창 하위 페이지 aside.pages 'P-상담')은 판2.
-  cnK() { return { '전화': this.recPal('노랑'), '방문': this.recPal('초록'), '오리엔테이션': this.recPal('보라'), '등록 상담': this.recPal('보라'), '학생 상담': this.recPal('파랑'), '학부모 상담': this.recPal('주황') }; }   /* 팔레트 이름으로(261211 옵션 색 한 벌) */
+  cnK() { return this.optColMap('상담 단계', '정규상담 세부'); }   /* 세부 색 = 옵션 › 상담 단계 · 정규상담 세부(색표 따로 없음, 대표 261220) */
   cnC() { return { '예정': (this.optClr('파랑') || ['⟦값:파랑-2|글자⟧', '⟦값:파랑-7.2|글자⟧']), '후속 필요': (this.optClr('빨강') || ['⟦값:빨강-2|글자⟧', '⟦값:빨강-6|글자⟧']), '완료': (this.optClr('초록') || ['⟦값:초록-2|글자⟧', '⟦값:초록-6|글자⟧']), '취소': (this.optClr('기본') || ['⟦값:회색-2|글자⟧', '⟦값:회색-6|글자⟧']) }; }
   cnRow(x) { const day = ((x.at || '').slice(0, 10).replace(/-/g, '.') + ' ' + (x.at || '').slice(11, 16)).trim(), stuT = (x.stu || [])[0] || '';
     return { k0: x.id, id: x.id, name: this.cnNm(x), stuT, stu: x.stu || [], at: x.at, day, sub: x.sub || '', gu: this.cnGu(x), who: x.who || '', how: x.how || '', by: x.by || '', mcb: x.createdBy || x.by || '', mca: x.createdAt || x.at || '', mub: x.updatedBy || x.createdBy || x.by || '', mua: x.updatedAt || x.createdAt || x.at || '', st: x.st || '완료', md: x.md || '', mdC: this.cnMdC(x.md), status: this.recSt(x), kd: this.cnKind(x), ph: this.cnPhase(x), per: this.cnPer(x) }; }
@@ -121,7 +121,7 @@
   cnCols() { return this.cnOrd([
       { name: '학생', type: 'text', get: (r) => r.stuT, key: 'stuT', ph: '이름을 치면 학생 목록에서 찾음', opts: () => this.cnStuList() },   // 학생 = 학생 표에서 찾아 한 명 고름(상담은 학생 한 명만, 대표 261210)
       { name: '일시', type: 'date', get: (r) => r.day, key: 'day', calKind: 'dtf', ph: '예: 2026.12.09 15:00', kind: 'datetime', pair: 'single', src: 'input', note: '결정9: 날짜+시각 단일, 소요분 제거(대표 261213)' },
-      { name: '구분', type: 'sel', get: (r) => r.gu, key: 'gu', opts: ['등록상담', '정규상담'], chip: (r) => (r.gu === '등록상담' ? this.recPal('보라') : this.recPal('파랑')), optChip: (v) => (v === '등록상담' ? this.recPal('보라') : this.recPal('파랑')), note: '고정 둘(대표 261217) — 바꾸면 세부가 그 구분의 첫 값으로' },
+      { name: '구분', type: 'sel', get: (r) => r.gu, key: 'gu', opts: ['등록상담', '정규상담'], opt: '상담 구분', chip: (r) => this.optColOf('상담 구분', r.gu) || false, optChip: (v) => this.optColOf('상담 구분', v), note: '고정 둘(대표 261217) — 바꾸면 세부가 그 구분의 첫 값으로' },
       { name: '세부', type: 'sel', get: (r) => r.kd, key: 'kdv', opts: () => this.cnStepL().concat(this.cnRegL()), chip: (r) => this.cnK()[r.kd] || ['⟦값:회색-2|글자⟧', '⟦값:회색-7|글자⟧'], optChip: (v) => this.cnK()[v], note: '입력 옵션 — 등록상담 세부 = 옵션 › 상담 단계 · 정규상담 세부 = 옵션 › 정규상담 세부(서버 판 107)' },
       { name: '방식', prop: '선택', get: (r) => r.how, key: 'how', opts: () => this.optNames('상담 방식'), chip: (r) => this.optColOf('상담 방식', r.how) || ['⟦값:회색-2|글자⟧', '⟦값:회색-7|글자⟧'], ph: '방문 · 전화 · 문자' },
       { name: '내용', type: 'text', get: (r) => r.mdC, act: (r) => this.cnRecOpen(r) },   // 비면 ＋ 내용 작성 · 있으면 첫 줄 — 두 번 누르면 이 화면 보조창 '기록' 탭(261210 대표)
