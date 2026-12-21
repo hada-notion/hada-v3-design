@@ -13,6 +13,7 @@
   "srv-rows.js",
   "tt-store.js",
   "bill-lib.js",
+  "std/plain-info.js",
   "menus/class/enr-extra.js"
  ]
 }
