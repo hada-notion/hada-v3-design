@@ -17,7 +17,7 @@
     var css = '#hada-mode{position:fixed;right:340px;top:14px;z-index:2147483000;font-family:⟦값:글꼴-기본⟧;⟦값:글자꼴-세부설명-강조⟧;line-height:1;padding:⟦값:간격-기본⟧px ⟦값:간격-칸여백⟧px;border:0;background:transparent;color:⟦값:회색-8⟧;display:flex;align-items:center;gap:⟦값:간격-기본⟧px;cursor:pointer;opacity:.85}' +   /* 알약 배지 없음(대표 규칙): 점 + 글자 */
       '#hada-mode::before{content:"";width:8px;height:8px;flex:none;border-radius:⟦값:모서리-작은⟧px;background:⟦값:초록-6⟧}#hada-mode.t::before{background:⟦값:주황-7⟧}' +
       '#hada-mode:hover{opacity:1}' +
-      '#hada-mode-stop{position:fixed;inset:0;z-index:2147483001;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font-family:⟦값:글꼴-기본⟧;⟦값:글자꼴-본문⟧;line-height:1.6;color:⟦값:회색-8⟧;text-align:center}' +
+      '#hada-mode-stop{position:fixed;inset:0;z-index:2147483001;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font-family:⟦값:글꼴-기본⟧;⟦값:글자꼴-본문⟧;line-height:1.5;color:⟦값:회색-8⟧;text-align:center}' +
       '#hada-mode-stop button{margin-top:12px;font-family:⟦값:글꼴-기본⟧;⟦값:글자꼴-본문-강조⟧;padding:8px 16px;border-radius:8px;border:⟦값:선-테두리⟧;background:#fff;cursor:pointer}' +
       '#hada-mode .s,#hada-mode .t{display:none}' +
       '@media (max-width:⟦값:폭-태블릿-끝⟧px){#hada-mode .l{display:none}#hada-mode .t{display:inline}#hada-mode{right:160px}}' +   /* 폭 이름(값 파일 폭 묶음, 대표 261214) — 옛 1279 · 1023 두 끊기를 태블릿 하나로 */
