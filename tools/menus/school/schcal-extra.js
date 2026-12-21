@@ -23,7 +23,7 @@
     return { title: '학사일정 정보', row: me.rowKey(r), menu: ['학교', '학사일정'], secs: [
       { t: '기본', rows: [
         { id: '구분', label: '구분', kind: '고정', v: me.ivChip(kd, me.optChip('구분', kd, null) || me.optGrey()), why: W },
-        { id: '학교', label: '학교', kind: '연결', v: me.ivLink(sc, '학교'), why: { k: 'link', go } },
+        { id: '학교', label: '학교', kind: '연결', v: me.ivLx('학교', sc), why: { k: 'link', go } },
         { id: '학년', label: '학년', kind: '고정', v: A('학년') ? me.ivText(A('학년')) : me.ivDim('전 학년'), why: W },
         { id: '시작일', label: '시작일', kind: '고정', v: me.ivText(me.ivDay(d0)), why: W },
         { id: '종료일', label: '종료일', kind: '고정', v: d1 ? me.ivText(me.ivDay(d1)) : me.ivDim('하루'), why: W },

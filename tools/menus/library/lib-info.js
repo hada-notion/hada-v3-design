@@ -6,7 +6,7 @@
     const row = (c) => { const a = c.name, mk = MK[a] || '', cm = me.ceMselCol ? me.ceMselCol(a) : null, txt = String(me.attrText(r, a) || '').trim();
       const SC = me.colSet ? me.colSet(a) : null, X = me.edXOf ? me.edXOf(r, a, null) : null, k = SC ? (SC.key || 'set:' + a) : me.cellKey(r, a), ed = k && !SC ? (me.HK().edBuild(r) || {}) : {};
       const names = cm ? txt.split(/\s*,\s*/).filter(Boolean) : [];
-      const v = cm ? (names.length ? names.map((n) => (mk ? me.ivLink(n, mk) : me.ivChip(n, me.propChipOf(a, n)))) : me.ivEmpty()) : mk ? me.ivLink(txt, mk) : (me.ceIsSel && me.ceIsSel(a)) ? me.ivChip(txt, me.propChipOf(a, txt)) : me.ivText(txt);
+      const v = cm ? (names.length ? names.map((n) => (mk ? me.ivLx(mk, n) : me.ivChip(n, me.propChipOf(a, n)))) : me.ivEmpty()) : mk ? me.ivLx(mk, txt) : (me.ceIsSel && me.ceIsSel(a)) ? me.ivChip(txt, me.propChipOf(a, txt)) : me.ivText(txt);
       const base = { id: c.key || a, label: a, v, ic: mk || undefined };
       if (c.act) return Object.assign(base, { kind: '연결', act: () => c.act(r), why: { k: 'link', t: '칸을 누르면 그 일로 갑니다' } });   /* 동작 칸(예: 자료 파일) = 누르면 그 동작 */
       if (typeof X === 'string' || !k || (!SC && !(k in ed))) return Object.assign(base, { kind: typeof X === 'string' ? '고정' : '자동', why: typeof X === 'string' ? { k: 'given', t: X.slice(0, 30) } : { k: 'auto' } });

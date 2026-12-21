@@ -56,7 +56,7 @@
     return { title: '시험 정보', row: me.rowKey(r), menu: ['학교', '시험성적'], secs: [
       { t: '기본', rows: [
         { id: '회차', label: '회차', kind: '고정', v: me.ivChip(rd, me.optChip('회차', rd, null) || me.optGrey()), why: W },
-        { id: '학교', label: '학교', kind: '연결', v: me.ivLink(A('학교'), '학교'), why: { k: 'link', go } },
+        { id: '학교', label: '학교', kind: '연결', v: me.ivLx('학교', A('학교')), why: { k: 'link', go } },
         { id: '학년', label: '학년', kind: '고정', v: me.ivText(A('학년')), why: W },
         { id: '시험일', label: '시험일', kind: '고정', v: me.ivText(me.ivDay(A('시험일'))), why: W },
         { id: '학년도', label: '학년도', kind: '고정', v: me.ivText(A('학년도')), why: W },
