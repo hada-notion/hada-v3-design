@@ -54,7 +54,7 @@ class Component extends DCLogic {
     o = o || {}; const lc = (t) => String(t || '').replace(/\s/g, ''), nm = Array.isArray(o.names) ? o.names.map(String) : null;
     const rows = () => this.stuIdx().filter((x) => (!o.school || lc(x.school) === lc(o.school) || lc(x.meta.split(' ')[0]) === lc(o.school)) && (!o.grade || x.grade === o.grade) && (!nm || nm.indexOf(x.name) >= 0 || nm.indexOf(x.v) >= 0) && (!o.filter || o.filter(x)));
     return { id: o.id || 'stulist', pk: o.pk || '', t: o.t || '학생', unit: '명', kinds: ['list', 'table'], rows, key: (x) => x.k, none: o.none || '해당하는 학생이 없습니다', max: o.max || 200,
-      line: (x) => ({ t: x.name, s: x.meta || '', dot: '⟦값:강조-중간|글자⟧' }),
+      line: (x) => { const C = this.markClr ? this.markClr('학년', x.grade) : ['⟦값:회색-2⟧', '⟦값:회색-7⟧']; const sub = [o.school ? '' : x.school, o.grade ? '' : x.grade].filter(Boolean).join(' · '); return { t: x.name, meta: sub || ' ', dot: C[1], ic: { d: this.markD ? this.markD('학생') : '', bg: C[0], ink: C[1] } }; },   /* 학생 줄 = 사람 그림(학생 메뉴 아이콘) + 그 학생 색(학년 → 학교 구분, N수 회색) · 제목 두 줄(윗줄 이름 / 아랫줄 소속 둘 — 그 자리가 아는 학교 · 학년은 뺌). 이니셜 네모 아님(대표 261221, 기준 아이콘-제목-6판) */
       cols: [{ h: '학생', v: (x) => x.name }, { h: '학교', v: (x) => x.school, w: '112px' }, { h: '학년', v: (x) => x.grade, w: '56px', hide: 1 }],
       go: (x) => this.stuOpenGo(x.k, x.name), perm: { add: false, edit: false } };
   }
