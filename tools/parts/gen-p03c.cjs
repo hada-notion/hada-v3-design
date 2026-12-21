@@ -25,7 +25,7 @@ const S = {
   add: seg(CH, '<sc-if value="{{adding}}"', null).replace(/\s+$/, ""),
 };
 // 마크업 글 속 값 이름 앞에 상태 접두를 붙임(sc-for의 as 이름은 그대로)
-const put = (t, K) => { const lv = new Set([...t.matchAll(/\bas="(\w+)"/g)].map((m) => m[1])); return t.replace(/\{\{(\s*)(\w+)/g, (m, sp, n) => (lv.has(n) || n === "true" || n === "false") ? m : "{{" + sp + K + "." + n); };
+const { put } = L;
 
 // ── 값: Full 틀 코드를 그대로 불러 만듦 ──
 const FULL = fs.readFileSync(path.join(L.ROOT, "project", "Full.dc.html"), "utf8");

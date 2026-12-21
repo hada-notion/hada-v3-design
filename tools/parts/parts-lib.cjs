@@ -97,4 +97,9 @@ class Component extends DCLogic {
 </body>
 </html>
 `;
-module.exports = { fs, A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ERRB, OK, OKB, WARN, WARNB, INFO, INFOB, P, ic, card, ul, well, st, note, label, errLine, nameIn, box, field, chip, chips, toast, foot, band, sameRow, smallBtn, textBtn, page };
+// 부품 안내 시트(gen-p05·p06·p08·p09) 공용 — 값 종류 글 · 예시 글 · 부품 제목(manifest)
+const typeOf = (v) => v === undefined ? "—" : typeof v === "function" ? "함수" : typeof v === "boolean" ? "참/거짓" : typeof v === "number" ? "숫자" : Array.isArray(v) ? "목록" : v === null ? "null" : typeof v === "object" ? "묶음" : "글";
+const exOf = (v) => v === undefined ? "" : typeof v === "function" ? "(콜백)" : Array.isArray(v) ? "목록 " + v.length + "개" : typeof v === "object" ? "묶음 " + Object.keys(v).slice(0, 3).join(" · ") + "…" : String(v).length > 34 ? String(v).slice(0, 32) + "…" : String(v);
+const kind = (v) => v === undefined ? "—" : typeof v === "function" ? "콜백" : Array.isArray(v) ? "목록" : typeof v === "boolean" ? "참/거짓" : typeof v === "number" ? "숫자" : typeof v === "object" ? "묶음" : "글";
+const nameOf = (id) => { try { const m = JSON.parse(fs.readFileSync(require("path").join(__dirname, "../..", "tools/std/manifest", id + ".json"), "utf8")); return String(m.title || "").replace(/\s*—.*$/, "").replace(/^@title$/, "").trim(); } catch (e) { return ""; } };
+module.exports = { fs, typeOf, exOf, kind, nameOf, A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ERRB, OK, OKB, WARN, WARNB, INFO, INFOB, P, ic, card, ul, well, st, note, label, errLine, nameIn, box, field, chip, chips, toast, foot, band, sameRow, smallBtn, textBtn, page };

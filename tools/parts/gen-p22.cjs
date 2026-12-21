@@ -3,7 +3,7 @@ const L = require("./parts-lib2.cjs");
 const { KS } = require("./kbd.cjs");
 const { A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ERRB, OK, WARN, WARNB, INFO, INFOB, GRAY, ic, card, ul, well, st, note, chip, tag, pop, dot, tbl, btn: btn0, range, page } = L;
 // 체크박스 = 앱 값(16 · 둥글기 4 · 테두리 1.5 #8A877F, 점검 E22)
-const cb = (on, part) => `<span style="width:16px;height:16px;box-sizing:border-box;border-radius:4px;flex:none;display:inline-flex;align-items:center;justify-content:center;${on || part ? `background:${A};` : `border:1.5px solid #8A877F;background:#FFFFFF;`}">${on ? ic("check", 12, "#FFFFFF", 3) : part ? ic("minus", 12, "#FFFFFF", 3) : ""}</span>`;
+const cb = L.cbSheet;
 // 비활성 주 버튼 = #EFEEEB + #6B6962(점검 E13)
 const btn = (t, kind, o) => kind === "off" ? btn0(t, kind, o).replace(`color:${PH}`, `color:${G}`) : btn0(t, kind, o);
 

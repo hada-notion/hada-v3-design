@@ -5,6 +5,7 @@
 // 그리는 법 = gen-p07과 같음(산출물 .dc.html 안에 템플릿 글을 싣고 renderVals()가 예시 값을 돌려줌 → tools/live.cjs가 sc-for · sc-if · {{값}}을 펼침). 한 장에 같은 템플릿을 여러 장면으로 쓰므로 값 이름 앞에 장면 이름(s01a_…)을 붙임.
 // 이전 손그림 판 = git show HEAD:project/C-P08-gallery-parts.dc.html (부품 보기 '이전' 탭).
 const fs = require("fs"), path = require("path"), cp = require("child_process");
+const { kind, nameOf } = require("./parts-lib.cjs");
 const V = require("./values/values.json"), VC = V.색, C = (n) => { if (!VC[n]) throw new Error("값 이름 없음: " + n); return VC[n]; };
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\{\{/g, "{&#8203;{");
 const TPLF = path.join(__dirname, "tpl", "table-cards.html");
@@ -200,7 +201,6 @@ NO.forEach((n, i) => cards.push(nox("14", n[0], n[1], n[2])));
 // (a) 쓰는 곳 — sheet-parts.json C-P08 줄 + rebuild --where
 const SP = JSON.parse(fs.readFileSync(path.join(__dirname, "sheet-parts.json"), "utf8"))["C-P08"] || [];
 const ids = (() => { const r = cp.spawnSync(process.execPath, [path.join(ROOT, "tools/rebuild.cjs"), "--where"], { cwd: ROOT, encoding: "utf8" }); return (r.stdout.trim().split("\n").pop() || "").trim().split(/\s+/).filter(Boolean); })();
-const nameOf = (id) => { try { const m = JSON.parse(fs.readFileSync(path.join(ROOT, "tools/std/manifest", id + ".json"), "utf8")); return String(m.title || "").replace(/\s*—.*$/, "").replace(/^@title$/, "").trim(); } catch (e) { return ""; } };
 const users = ids.filter((id) => { const r = cp.spawnSync(process.execPath, [path.join(ROOT, "tools/rebuild.cjs"), "--where", id], { cwd: ROOT, encoding: "utf8" }); const t = r.stdout || ""; return SP.every((f) => t.indexOf(f) >= 0); });
 cards.push(secBox("15", "쓰는 곳 — 부품 파일 · 화면", `<div style="display:flex;flex-direction:column;gap:8px;width:420px"><span style="font-size:12px;color:${C("회색-6")}">sheet-parts.json C-P08 줄 (부품 파일)</span>${tbl(["파일", "구실"], SP.map((f) => [f, "카드 이미지 · 막대 · 숫자 · 카드 글(cardT) · 보조창 목록(embedVals)"]).concat([["parts/tpl/table-cards.html", "카드 격자 마크업(이 장이 그리는 템플릿)"]]), [230])}</div>`,
   where("rebuild --where 로 찾은 화면(출처 표에 " + SP.join(" · ") + "가 들어온 화면): 표준 표 화면 전부 — 카드 보기는 공용 표를 쓰는 모든 화면이 가짐(처음 보기가 카드인 화면 = 라이브러리 · 프로그램 …)."),
@@ -225,7 +225,6 @@ const sample = (nm) => {
   for (const v of v0) { const x = pool(v).find((o) => o && o[key] !== undefined); if (x) return x[key]; }
   return undefined;
 };
-const kind = (v) => v === undefined ? "—" : typeof v === "function" ? "콜백" : Array.isArray(v) ? "목록" : typeof v === "boolean" ? "참/거짓" : typeof v === "number" ? "숫자" : typeof v === "object" ? "묶음" : "글";
 const prev = (v) => v === undefined ? "(앱에서 줌 · 이 장에서는 비움)" : typeof v === "function" ? "함수" : Array.isArray(v) ? "[" + v.length + "개]" : typeof v === "object" ? "{…}" : typeof v === "string" && v.length > 40 ? v.slice(0, 38) + "…" : String(v);
 const names = [...new Set([...TPL.matchAll(/\{\{\s*([A-Za-z_][\w.]*)\s*\}\}/g)].map((m) => m[1]))].filter((n) => !/^(true|false|null)$/.test(n));
 const top = names.filter((n) => !n.includes(".")).sort(), dotted = names.filter((n) => n.includes(".")).sort((a, b) => a.localeCompare(b));

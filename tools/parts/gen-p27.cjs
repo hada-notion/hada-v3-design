@@ -6,7 +6,7 @@ const SP = require("./values/values.json").간격;   // 값 이름 → 값(gen-p
 const { A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ERRB, OK, OKB, WARN, WARNB, INFO, INFOB, GRAY, ic, card, ul, well, st, note, chip, tag, pop, dot, tbl, btn, page, errLine, toast } = L;
 
 // 체크박스 = 앱 값(16 · 둥글기 4 · 테두리 1.5 #8A877F, 점검 E22)
-const cb = (on, part) => `<span style="width:16px;height:16px;box-sizing:border-box;border-radius:4px;flex:none;display:inline-flex;align-items:center;justify-content:center;${on || part ? `background:${A};` : `border:1.5px solid #8A877F;background:#FFFFFF;`}">${on ? ic("check", 12, "#FFFFFF", 3) : part ? ic("minus", 12, "#FFFFFF", 3) : ""}</span>`;
+const cb = L.cbSheet;
 const HOVER = "#F4F3F0", SEC = "#DAD8D2", HINT = "#A3A099";
 const panel = (inner, w = 440) => `<div style="width:${w}px;box-sizing:border-box;background:#FFFFFF;border:1px solid ${LBD};border-radius:12px;padding:12px 18px;display:flex;flex-direction:column">${inner}</div>`;
 

@@ -88,4 +88,6 @@ class Component extends DCLogic {
 </body>
 </html>
 `; };
-module.exports = { C, esc, tpl, frame, frameCss, block, old, names, prev, tbl, card, stage, cap, notYet, specCard, usesCard, uses, page, INK, SUB, LINE, OFFW, ACC, MID, ROOT, HERE };
+// 부품 템플릿의 {{이름}}을 K. 앞붙이로(gen-p03c · gen-p21 공용)
+const put = (t, K) => { const lv = new Set([...t.matchAll(/\bas="(\w+)"/g)].map((m) => m[1])); return t.replace(/\{\{(\s*)(\w+)/g, (m, sp, n) => (lv.has(n) || n === "true" || n === "false") ? m : "{{" + sp + K + "." + n); };
+module.exports = { put, C, esc, tpl, frame, frameCss, block, old, names, prev, tbl, card, stage, cap, notYet, specCard, usesCard, uses, page, INK, SUB, LINE, OFFW, ACC, MID, ROOT, HERE };

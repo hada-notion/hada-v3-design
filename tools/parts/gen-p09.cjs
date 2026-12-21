@@ -5,6 +5,7 @@
 // C-P07이 이미 다룬 카드 부품(카드 머리 · 숫자 카드 · 가로 막대 · 카드 편집 · 끝 상태)은 'C-P07 참고' 한 줄 카드로 넘기고 다시 그리지 않음. 알림톡 · 발송 결과 · 다중 대상 선택기 · 권한 매트릭스는 옛 판에 같이 있었지만 다른 장(C-P23 · C-P22 · C-P38)으로 옮겨 가 있음.
 // 그리는 법 = gen-p07과 같음(산출물 .dc.html 안에 템플릿 글을 싣고 renderVals()가 예시 값을 돌려줌 → tools/live.cjs가 펼침). 이전 손그림 판 = project/WorkParts1.dc.html (지우지 않음 · 부품 보기 '이전' 탭).
 const fs = require("fs"), path = require("path"), cp = require("child_process");
+const { kind, nameOf } = require("./parts-lib.cjs");
 const VC = require("./values/values.json").색, C = (n) => { if (!VC[n]) throw new Error("값 이름 없음: " + n); return VC[n]; };
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\{\{/g, "{&#8203;{");
 const T = path.join(__dirname, "tpl"), rd = (n) => fs.readFileSync(path.join(T, n + ".html"), "utf8").replace(/⟦값:([^⟧]+)⟧/g, (m, k) => C(k));
@@ -131,7 +132,6 @@ cards.push(refCard("15", "순위 색 — 색 코드 입력 · 기타 색", "옛 
 // (a) 쓰는 곳
 const SP = JSON.parse(fs.readFileSync(path.join(__dirname, "sheet-parts.json"), "utf8"))["C-P09"] || [];
 const ids = (() => { const r = cp.spawnSync(process.execPath, [path.join(ROOT, "tools/rebuild.cjs"), "--where"], { cwd: ROOT, encoding: "utf8" }); return (r.stdout.trim().split("\n").pop() || "").trim().split(/\s+/).filter(Boolean); })();
-const nameOf = (id) => { try { const m = JSON.parse(fs.readFileSync(path.join(ROOT, "tools/std/manifest", id + ".json"), "utf8")); return String(m.title || "").replace(/\s*—.*$/, "").replace(/^@title$/, "").trim(); } catch (e) { return ""; } };
 const users = ids.filter((id) => { const r = cp.spawnSync(process.execPath, [path.join(ROOT, "tools/rebuild.cjs"), "--where", id], { cwd: ROOT, encoding: "utf8" }); const t = r.stdout || ""; return SP.every((f) => t.indexOf(f) >= 0); });
 cards.push(secBox("16", "쓰는 곳 — 부품 파일 · 화면", `<div style="display:flex;flex-direction:column;gap:8px;width:780px"><span style="font-size:12px;color:${SUB}">sheet-parts.json C-P09 줄 (부품 파일) + 이 장이 읽는 템플릿</span>${tbl(["파일", "구실"], SP.map((f) => [f, f.indexOf("chartfeed") >= 0 ? "차트 카드(chartCard) · 색 팔레트(chPAL) · 순위(chRanks) · 차트 보기(chartView)" : "현황 카드 묶음(dashView) · 숫자 계산(numCalc) · 편집(dashEd)"]).concat([["parts/tpl/dash-head.html", "개요 머리 · 현황 종류 알약"], ["parts/tpl/dash-tool.html", "기간 · 편집 도구 줄(새로 뜬 원본)"], ["parts/tpl/card-frame · card-rows · card-chart.html", "카드 틀 · 머리 · 차트 그림 · 설정 팝오버(C-P07과 같은 템플릿)"], ["parts/tpl/chart-note.html", "차트 안내 상자 · 구역(sections)"]]), [330])}</div>`,
   "rebuild --where 로 찾은 화면(출처 표에 " + SP.join(" · ") + "가 모두 들어온 화면) = 공용 표를 쓰는 표준 화면 전부.",
@@ -151,7 +151,6 @@ const topNames = [...new Set([...HEAD.matchAll(/\{\{\s*([A-Za-z_]\w*)\s*\}\}/g),
 const pool = Object.keys(O).length ? O.chCards.concat(["c1", "c2", "c3", "c6"].map((id) => card(dash({ chPop: id, chSel: id + ":o" }, id === "c3" ? { dc: { c3: { gc: [0, 1, 9] } } } : {}), id))) : [];
 const sampleQ = (n) => { for (const q of pool) if (q[n] !== undefined && q[n] !== "" && !(Array.isArray(q[n]) && !q[n].length)) return q[n]; for (const q of pool) if (q[n] !== undefined) return q[n]; return undefined; };
 const sampleTop = (n) => { if (vals[n] !== undefined) return vals[n]; if (O[n] !== undefined) return O[n]; return undefined; };
-const kind = (v) => v === undefined ? "—" : typeof v === "function" ? "콜백" : Array.isArray(v) ? "목록" : typeof v === "boolean" ? "참/거짓" : typeof v === "number" ? "숫자" : typeof v === "object" ? "묶음" : "글";
 const prev = (v) => v === undefined ? "(해당 때만 줌)" : typeof v === "function" ? "함수" : Array.isArray(v) ? "[" + v.length + "개]" : typeof v === "object" ? "{…}" : typeof v === "string" && v.length > 44 ? v.slice(0, 42) + "…" : String(v);
 const rowsQ = qNames.map((n) => { const s = sampleQ(n); return ["q." + n, kind(s), prev(s), MEAN[n] || "(뜻 미기재)"]; });
 const rowsT = topNames.map((n) => { const s = sampleTop(n); return [n, kind(s), prev(s), MEAN[n] || "(뜻 미기재)"]; });

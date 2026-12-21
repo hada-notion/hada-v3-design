@@ -53,9 +53,6 @@
   "날 px 여백": 27,
   "날 z-index": 1
  },
- "tools/line-tag.cjs": {
-  "날 hex": 8
- },
  "tools/menus/base/color-extra.js": {
   "날 hex": 2
  },
@@ -374,14 +371,13 @@
   "날 px 여백": 5
  },
  "tools/parts/gen-p14.cjs": {
-  "날 border": 7,
-  "날 border-radius": 12,
-  "날 box-shadow": 2,
-  "날 font-size": 29,
-  "날 font-weight": 21,
-  "날 hex": 25,
-  "날 line-height": 6,
-  "날 px 여백": 47
+  "날 border": 3,
+  "날 border-radius": 3,
+  "날 font-size": 10,
+  "날 font-weight": 5,
+  "날 hex": 5,
+  "날 line-height": 1,
+  "날 px 여백": 15
  },
  "tools/parts/gen-p15.cjs": {
   "날 border": 7,
@@ -443,12 +439,12 @@
   "날 px 여백": 5
  },
  "tools/parts/gen-p22.cjs": {
-  "날 border": 17,
-  "날 border-radius": 13,
+  "날 border": 16,
+  "날 border-radius": 12,
   "날 box-shadow": 1,
   "날 font-size": 21,
   "날 font-weight": 12,
-  "날 hex": 17,
+  "날 hex": 13,
   "날 line-height": 2,
   "날 px 여백": 33
  },
@@ -484,12 +480,12 @@
   "날 z-index": 3
  },
  "tools/parts/gen-p27.cjs": {
-  "날 border": 17,
-  "날 border-radius": 23,
+  "날 border": 16,
+  "날 border-radius": 22,
   "날 box-shadow": 9,
   "날 font-size": 40,
   "날 font-weight": 14,
-  "날 hex": 36,
+  "날 hex": 32,
   "날 line-height": 4,
   "날 px 여백": 71,
   "날 z-index": 1
@@ -707,12 +703,12 @@
   "날 px 여백": 40
  },
  "tools/parts/parts-lib2.cjs": {
-  "날 border": 8,
-  "날 border-radius": 8,
+  "날 border": 9,
+  "날 border-radius": 9,
   "날 box-shadow": 3,
   "날 font-size": 7,
   "날 font-weight": 5,
-  "날 hex": 17,
+  "날 hex": 21,
   "날 line-height": 1,
   "날 px 여백": 18,
   "날 z-index": 1

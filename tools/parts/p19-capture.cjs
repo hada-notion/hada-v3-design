@@ -1,5 +1,5 @@
 // node tools/parts/p19-capture.cjs [PROBE=1] — C-P19 날짜 입력창 · 달력 조각 뜨기(앱 실제 화면: 학생 재원생 보조창 생년월일 · 같은 화면 표 칸)
-// 앞에서 docs/index.html?srv=0&demo=1을 먼저 열어 예시 데이터를 채움. <hada-range>는 그림자 DOM이라 p19-snap.js(p37-snap.js 사본 — 그림자 안쪽을 풀어서 뜸)를 씀.
+// 앞에서 docs/index.html?srv=0&demo=1을 먼저 열어 예시 데이터를 채움. <hada-range>는 그림자 DOM이라 real-snap.js(p37-snap.js 사본 — 그림자 안쪽을 풀어서 뜸)를 씀.
 // 조각 = tools/parts/p19/p19-*.html(env OUT으로 바꿈). 장에서 손으로 따로 그리지 않음.
 const fs = require("fs"), path = require("path"), http = require("http"), cp = require("child_process");
 const { chromium } = require("playwright");

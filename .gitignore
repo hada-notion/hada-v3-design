@@ -9,3 +9,5 @@ docs/editor/
 *.tmp
 probe-*.html
 _*
+# 다시 만들기: node tools/parts/values/scatter.cjs  (scatter.json은 추적 안 함)
+tools/parts/values/scatter.json
