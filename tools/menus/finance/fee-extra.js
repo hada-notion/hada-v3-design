@@ -41,7 +41,7 @@
   // 확인 필요 줄(대표 J1 · 부록 B 1단계): 계산에 사람이 한 번 봐야 할 사유가 있는 청구 전 줄(일할 · 월 조정 · 정정안). 확인하기 전에는 일괄 확정에서 빠짐 — 확인은 줄 보조창 단추(확인 창 · 체크 칸)
   //   사유는 예시 값(줄 chk). 서버 연결 때 = feeMonths 줄의 prorated · month_adj · draft
   feeChkOpen(r) { return !!(r && r.st === '확정 전' && r.chk && !r.ckd); }
-  feeChkT(r) { return !r || r.st !== '확정 전' || !r.chk ? '' : (r.ckd ? '확인함' : '확인 필요'); }
+  feeChkT(r) { return !r || r.st !== '확정 전' || !r.chk ? '해당 없음' : (r.ckd ? '확인함' : '확인 필요'); }   /* 확인할 것이 없는 줄 = '해당 없음'(빈 상태값 금지, 대표 261221 Q39) */
   feeChkN() { const m = this.pmVal(); return this.feeData().filter((r) => r.mon === m && this.feeChkOpen(r)).length; }
   feeChkWhy(r) { return ({ '일할': '일할 줄 — 중간에 수강을 시작해 이 달 횟수만큼만 계산됩니다', '월 조정': '이 달만 고친 금액(월 조정)이 들어 있습니다', '정정안': '확정 뒤 횟수가 바뀌어 금액이 달라질 수 있는 줄입니다' })[r.chk] || r.chk; }
   feeBtns(r) {
