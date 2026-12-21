@@ -25,6 +25,7 @@ const SHEETS = DEPLOY || !(argv.includes("--no-sheets") || process.env.HADA_SHEE
 const CENV = Object.assign({}, process.env, { NODE_OPTIONS: ((process.env.NODE_OPTIONS || "") + " --require " + T("parts/values/inject-hook.cjs")).trim() });
 const run = (label, file, args, soft) => { const t0 = Date.now(), r = cp.spawnSync(process.execPath, [T(file)].concat(args || []), { cwd: ROOT, encoding: "utf8", env: CENV }), ok = r.status === 0;
   console.log((ok ? "✓ " : "✗ ") + label + " (" + ((Date.now() - t0) / 1000).toFixed(1) + "초)");
+  if (ok) { let w = false; (r.stdout || "").split("\n").forEach((l) => { if (l.startsWith("△")) w = true; else if (!/^\s/.test(l)) w = false; if (w && l.trim()) console.log("    " + l); }); }   /* 통과해도 경고(△) 줄과 그 아래 들여쓴 줄은 보임(261221) */
   if (!ok) { bad++; const tail = ((r.stdout || "") + (r.stderr || "")).trim().split("\n").slice(-6).join("\n"); console.log(tail.replace(/^/gm, "    ")); if (!soft) process.exit(1); } return r; };
 const runS = (label, file, args, soft) => (SHEETS ? run(label, file, args, soft) : (console.log("– " + label + " (건너뜀: 부품 시트 끔)"), null));
 // ② 엔진 조각 안 부품 구역 갱신: 표지 ▼부품:<이름> 원본 <경로> · … ~ ▲부품:<이름> 사이를 원본 파일 내용으로 덮음
