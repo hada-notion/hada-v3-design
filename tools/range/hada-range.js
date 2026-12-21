@@ -81,6 +81,9 @@
 :host([bare]) .row{min-height:22px;gap:0}
 :host([bare]) .ig,:host([bare]) .ig:hover,:host([bare]) .ig:focus-within,:host([bare][boxed]) .ig{height:22px;border-color:transparent;background:transparent;box-shadow:none;border-radius:0}
 :host([bare]) .fi{padding:0;font-size:inherit;line-height:22px}
+:host([bare][single]) .fi:not(.tm){flex:0 0 10ch}   /* 표 칸 · 정보 줄: 날짜 글자 폭에 맞춰 시각이 바로 옆(대표 261221 '왜 이만큼 떨어뜨려') */
+:host([bare][single]) .fi.tm{flex:0 0 7ch;padding-left:1ch}
+:host([bare]) .clr{display:none}   /* 지우기 ×는 틀(정보 줄 오른쪽 밖 · 표 칸 Delete) 몫 */
 :host([bare][single]) .pop{top:30px}
 .ig.hasv:hover .clr,.ig.hasv:focus-within .clr{visibility:visible}
 .fi.fc{background:rgba(47,79,168,.06)}
