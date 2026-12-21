@@ -69,7 +69,7 @@ module.exports = {
   // build-std 덧붙임(경로는 tools/std 기준)
   extra: {
     snrec: { wrap: true, files: ["../rec-store.js", "../menus/report/sends-extra.js"] },
-    report: { wrap: true, files: ["../menus/report/send-lib.js", "../menus/report/dash-lib.js", "../menus/report/report-extra.js"] },
+    report: { wrap: true, files: ["../menus/report/send-lib.js", "../menus/report/report-extra.js"] },
     cert: { wrap: true, files: ["../menus/report/send-lib.js", "../menus/report/cert-extra.js"] },
     letter: { wrap: true, files: ["../menus/report/send-lib.js", "../menus/report/letter-extra.js"] },
   },

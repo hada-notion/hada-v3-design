@@ -1,4 +1,4 @@
-// 수업 메뉴 대시보드(현황 탭) 명세 — 표준 표 페이지 dash(총괄 261211): 줄이 원천 self(칸 = 표 칸 + 상태). 다른 원천 att(출결)는 lesson-aside.js 가 더함.
+// 수업 메뉴 대시보드(현황 탭) 명세 — 표준 표 페이지 dash(총괄 261211): 줄이 원천 self(칸 = 표 칸 + 상태). 수업일정(lesson)은 현황 탭 없음(대표 261221 Q37).
 // 눌러 가기 go = 이 표 탭 이름 또는 [메뉴 큰 번호, 작은 번호]. 날짜는 'YYYY-MM-DD'(내장 $today).
 const g = { periods: [], months: 6, groups: [], grid: { cols: 3, gap: 16, cardH: 280, max: 12 }, fmt: {}, tok: {} };
 const cnt = (src, where, not) => Object.assign({ src, agg: 'count' }, where ? { where } : {}, not ? { not } : {});
@@ -6,17 +6,6 @@ const list = (id, t, sub, none, where, line, cols, extra) => Object.assign({ id,
 const chart = (id, t, x, kinds, kind, extra) => Object.assign({ id, grp: 0, t, sub: '건', x, src: 'self', kinds, kind }, extra || {});
 
 module.exports = {
-  lesson: Object.assign({}, g, { t: '현황', first: true, unit: '회',
-    kpi: [
-      { t: '오늘 수업', u: '회', now: cnt('self', { 날짜: '$today' }, { 상태: '휴강' }), sub: '예정 {a}회 · 완료 {b}회', subZero: '오늘은 수업이 없습니다', vals: { a: cnt('self', { 날짜: '$today', 상태: '예정' }), b: cnt('self', { 날짜: '$today', 상태: '완료' }) } },
-      { t: '오늘 출석률', u: '%', ink: '⟦값:초록-6⟧', now: { op: 'pct', a: cnt('att', { 날짜: '$today', 출결: ['출석', '지각'] }), b: cnt('att', { 날짜: '$today' }, { 출결: '미체크' }) }, sub: '체크한 {n}명 중 {p}명 출석 · 지각 포함', subZero: '아직 체크한 출결이 없습니다', vals: { n: cnt('att', { 날짜: '$today' }, { 출결: '미체크' }), p: cnt('att', { 날짜: '$today', 출결: ['출석', '지각'] }) } },
-      { t: '오늘 미체크', u: '명', ink: '⟦값:빨강-7⟧', now: cnt('att', { 날짜: '$today', 출결: '미체크' }), sub: '출결에서 체크', subZero: '모두 체크했습니다', go: ['수업', '출결'] },
-      { t: '기록 작성 전', u: '회', drill: true, ink: '⟦값:주황-7⟧', now: cnt('self', { 상태: '완료', 기록: '작성 전' }), sub: '끝난 수업 중', subZero: '모두 기록했습니다', go: ['수업', '학습기록'] }],
-    cards: [
-      chart('l1', '클래스별 수업', '클래스', ['hbar', 'pie'], 'hbar'),
-      chart('l2', '강사별 수업', '강사', ['hbar', 'pie'], 'hbar'),
-      chart('l4', '상태별 수업', '상태', ['pie', 'bar'], 'pie'),
-      list('l3', '기록 작성 전 수업', '{n}회 · 학습기록에서 씁니다', '작성 전인 수업이 없습니다', { 상태: '완료', 기록: '작성 전' }, { t: '{클래스} · {날짜}', s: '{시간} · {강사}', b: '작성 전', dot: '⟦값:주황-7⟧', go: ['수업', '학습기록'] }, [{ h: '클래스', col: '클래스' }, { h: '날짜', col: '날짜' }, { h: '강사', col: '강사' }])] }),
   makeup: Object.assign({}, g, { t: '현황', first: true, unit: '건',
     kpi: [
       { t: '배정 전', u: '건', drill: true, ink: '⟦값:빨강-7⟧', now: cnt('self', { 상태: '배정 전' }), sub: '캘린더에서 끌어 배정', subZero: '배정할 보강이 없습니다' },
@@ -74,8 +63,8 @@ module.exports = {
 };
 
 // 격자 = 한 줄 4칸(대표 261211): 한 줄 span 합이 4가 되게 — 차트 2 · 목록 2, 또는 차트 2+1+1 · 목록 4
-const SP = { lesson: { l1: 2, l2: 1, l4: 1, l3: 4 }, makeup: { m1: 2, m4: 2, m2: 2, m3: 2 }, slog: { s1: 2, s2: 2, s3: 4 }, task: { t1: 2, t5: 1, t2: 1, t3: 2, t4: 2 }, exam: { e1: 2, e2: 2, e3: 2, e4: 2 } };
+const SP = { makeup: { m1: 2, m4: 2, m2: 2, m3: 2 }, slog: { s1: 2, s2: 2, s3: 4 }, task: { t1: 2, t5: 1, t2: 1, t3: 2, t4: 2 }, exam: { e1: 2, e2: 2, e3: 2, e4: 2 } };
 Object.keys(SP).forEach((k) => (module.exports[k].cards || []).forEach((c) => { if (SP[k][c.id]) c.span = SP[k][c.id]; }));
-const NONE = { lesson: '아직 수업이 없습니다', makeup: '아직 보강이 없습니다', slog: '아직 기록이 없습니다', task: '아직 과제가 없습니다', exam: '아직 테스트가 없습니다' };
+const NONE = { makeup: '아직 보강이 없습니다', slog: '아직 기록이 없습니다', task: '아직 과제가 없습니다', exam: '아직 테스트가 없습니다' };
 // 차트 부제 단위 = 값 단위 = 그 현황의 단위(수업 회 · 나머지 건, KPI와 같음 — 261213 교차 검수 ⑩) · 빈 차트 글(⑪)
 Object.keys(module.exports).forEach((k) => { const D = module.exports[k]; (D.cards || []).forEach((c) => { if (c.type === 'list') return; c.sub = D.unit; c.u = D.unit; if (!c.none) c.none = NONE[k]; }); });

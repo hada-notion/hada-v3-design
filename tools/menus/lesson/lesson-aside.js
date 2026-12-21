@@ -10,13 +10,11 @@
     return this.zoneEm(r, 'emLs' + tab, [{ t: tab, at: M[2], f: [M[1], '이다', I.cn], unit: '건', src: M[0], line: (x) => ({ t: x.name, s: x.status || '' }), none: '이 반의 ' + tab + '이(가) 없습니다', note: '끼움 자리 — 본문은 흐름 06(과제 · 테스트 · 루틴)이 맡습니다. 지금은 이 반의 줄을 보여 줍니다.' }]); }
   SPEC() { if (this._spL) return this._spL; const s = this.SPEC0(), a = s.aside, em0 = a.em;
     s.period = { col: '날짜', unit: 'week', units: {}, label: '수업 주' };   /* 수업 하위 = 탭 없이 날짜 전환(대표 261218) */
-    if (s.dash && s.dash.src) s.dash.src.att = this.attSrc();
-    { const K = s.dash && (s.dash.kpi || []).find((k) => k.t === '오늘 수업'); if (K) K.now = () => this.todayLessonCount(); }   /* 오늘 수업 = 공용 셈(lesson-count.js, 홈 › 관 현황과 같은 함수) */
     s.clsOf = (r) => { const c = this.PS().cols.find((y) => y.name === '클래스'); return (r.f && r.f['클래스']) || (c && r[c.key]) || r.name; };   /* 줄 앞 점 = 그 수업의 클래스 색(클래스 칩과 같은 clsColor, 261213 교차 검수 ④) */
     a.tabs = (r) => this.lsTabs(r);   /* P-회차(탭설계-04, 대표 261214 '다 추천대로'): 탭 하나 = 관계 DB 하나 — 정보 · 출결 · 기록 · 과제 · 테스트 · 루틴. 예정 = 정보 · 출결(칩 잠김) · 과제 · 테스트 · 루틴 / 완료 · 진행 중 = 6개 / 휴강 = 정보만 */
     a.em = (r, c, tab) => (tab === '출결' ? this.lsAttTab(r) : tab === '기록' ? this.lsRecEm(r) : tab === '과제' || tab === '테스트' || tab === '루틴' ? this.lsRelEm(r, tab) : (em0 ? em0(r, c, tab) : null));
     const b0 = a.blocks; a.blocks = (r, c, tab) => { const o = b0(r, c, tab); if (tab === '정보') o.btns = (o.btns || []).concat([{ id: 'cal', t: '일정에서 보기', tone: 'plain', go: () => this.menuGo([2, 1]) }]); return o; };   /* 일정(운영)의 수업 출처로 가는 바로가기(S1, 대표 261211) */
     return (this._spL = s); }
-  // 현황(대시보드) 원천 att = 출결 줄(오늘 출석률 · 미체크) — 출결 화면과 같은 줄 + 고친 값(hada-v3-screen-attck의 ed · del)
+  // 출결 줄 원천(보조창 출결 탭이 읽음) — 출결 화면과 같은 줄 + 고친 값(hada-v3-screen-attck의 ed · del)
   attSrc() { return { t: '출결', unit: '명', rows: () => this.attRowsNow().map((x) => { const r = x; return { 학생: x.name, 클래스: String(r.k0 || '').split('|')[1] || '', 날짜: String(x.date || '').replace(/\./g, '-'), 출결: x.att || '미체크' }; }),
     cols: [{ n: '날짜', k: 'text' }, { n: '출결', k: 'opt' }, { n: '학생', k: 'text' }, { n: '클래스', k: 'text' }] }; }

@@ -1,4 +1,4 @@
-  // ○라이브러리 — 표준 카드 페이지(261208 공통틀표): 기본 틀 + 공용 표(처음 보기 = 카드) + 라이브러리 명세. 데이터 = 예시 + 브라우저 저장(lx)
+  // ○라이브러리 — 표준 카드 페이지(261208 공통틀표): 기본 틀 + 공용 표(처음 보기: 교재 메뉴 = 표 · 옛 교과서 · 프로그램 화면 = 카드) + 라이브러리 명세. 데이터 = 예시 + 브라우저 저장(lx)
   // 이 파일 = 라이브러리(교재 · 교과서 · 프로그램) 덧붙임 — 낱말 · 단위 · 열 · 새 줄 기본값은 명세(tools/menus/library/index.cjs specs lib · textbook · pgm + 갈래)에서 오고, 여기는 명세로 못 하는 동작(훅 · 단계 창 · 보조창 · 표지 · 되돌리기)만
   SPEC() { return this._spX || (this._spX = this.libOne(this.libSpec(this.SPEC0()))); }
   // 교재 메뉴 하나(대표 261218 '같은 DB = 메뉴 하나'): 교재 저장 한 곳을 탭 셋(교재 · 교과서 · 프로그램)으로 — 한 줄은 한 탭에만(교재 탭은 교과서를 뺌) · 탭마다 칩 사용 중 / 보관(처음엔 사용 중만). 옛 교과서 · 프로그램 메뉴는 사이드에서 숨김(주소는 열림)
@@ -8,7 +8,7 @@
     if (sch) cT.splice(iT < 0 ? cT.length : iT, 0, sch);   /* 교과서 탭 = 사용 학교를 쓰는 클래스 앞으로(옛 교과서 갈래) */
     const PD = ['교재 유형', '출판사', '사용 학교', '영역', '구분', 'ISBN13'], cP = S.cols.filter((c) => !PD.includes(c.name));   /* 프로그램 탭 = 책 몫 칸 뺌(옛 과정 갈래) */
     const tab = () => { try { return (this.tabOf((this.state && this.state.stab) || 0) || {}).label; } catch (e) { return ''; } }, nr = S.hooks.newRow;
-    return Object.assign({}, S, { stChips: undefined, baseAlt: undefined, noAll: true, rows: all, stTabs: S.tabs,   /* 상태 색 = 옛 상태 탭 색(엔진 stC) */
+    return Object.assign({}, S, { view: 0,   /* 처음 보기 = 표(대표 261221 Q36 — 표지 카드는 보기 전환으로) */ stChips: undefined, baseAlt: undefined, noAll: true, rows: all, stTabs: S.tabs,   /* 상태 색 = 옛 상태 탭 색(엔진 stC) */
       tabs: [
         { label: '교재', rows: () => all().filter((r) => !isP(r) && r.kind !== '교과서'), stChips: SC, empty: { add: true } },
         { label: '교과서', rows: () => all().filter((r) => !isP(r) && r.kind === '교과서'), cols: cT, stChips: SC, empty: { add: true } },
@@ -67,7 +67,7 @@
   libShape() { return this.libWhich() === 'pgm' ? 'star' : 'book'; }
   libLx() { return this.libWhich() === 'lib' ? (this.state.lx || {}) : this.tbLx(); }   /* 교과서 · 프로그램 화면은 교재 저장(lib)을 읽고 씀 — 각 덧붙임이 이 줄을 바꿈 */
   // 현황(총괄 261211): 사용 중·보관 + 유형별·과목별. 교과서 화면도 같은 블록에서 만들어져 같은 모양(줄 = 그 화면 줄)
-  libDashOn() { return this.libWhich() === 'textbook' ? this.libDash() : this.libWhich() === 'lib' ? this.libDashBook() : null; }   /* 교재 화면은 현황 탭 없음(대표 261212) — 교과서 화면은 부품 변형(lib-block.variants.json)이 libDash 로 되돌려 그대로 둠 */
+  libDashOn() { return this.libWhich() === 'textbook' ? this.libDash() : null; }   /* 교재 메뉴(lib)는 현황 탭 없음(대표 261221 Q37) — 교과서 화면만 현황 */
   libDash() { return this.libDashX({ first: true, t: '현황', line: { t: '{교재}', s: '{과목} · {교재 유형}', b: '{상태}' },
     kpi: [
       { t: '사용 중', u: '권', ink: this.optBy('초록').ink, now: { src: 'self', where: { 상태: '사용 중' }, agg: 'count' }, sub: '지금 수업에 쓰는 것', drill: true },
@@ -76,11 +76,6 @@
     cards: [
       { id: 'lb-b1', type: 'chart', grp: 0, span: 1, t: '유형별', x: '교재 유형', src: 'self', kinds: ['pie', 'hbar'], kind: 'pie' },
       { id: 'lb-b2', type: 'chart', grp: 0, span: 1, t: '과목별', x: '과목', src: 'self', kinds: ['hbar', 'pie'], kind: 'hbar' }] }); }
-  // 교재 '현황' 카드형 탭(탭설계-07 1장, 대표 261214 카드형 탭 이름은 모두 '현황'): 숫자(교재 수 · 쓰는 반 없는 교재) + 과목별 교재 수 차트 + 쓰는 반 없는 교재 두 줄 목록. '시작 안 한 교재'(진도 DB '다음')는 교재 줄에 그 값이 없어 진도 쪽 칸이 생긴 뒤(부품 · 서버 대기).
-  libDashBook() { return { first: true, t: '현황', periods: [], months: 6, groups: [], grid: { cols: 3, gap: 16, cardH: 280, max: 12 }, fmt: {}, tok: {}, unit: '권',
-    kpi: [{ t: '사용 중 교재', u: '권', now: { src: 'self', where: { 상태: '사용 중' }, agg: 'count' }, sub: '보관한 교재는 빼고 셉니다(표의 교재 탭과 같은 기준)', subZero: '사용 중인 교재가 없습니다' }, { t: '쓰는 반 없는 교재', u: '권', ink: this.optBy('주황').ink, now: { src: 'self', where: { 상태: '사용 중', '쓰는 클래스 수': 0 }, agg: 'count' }, sub: '사용 중 교재 중 어느 반도 안 쓰는 것', subZero: '모든 교재를 반에서 씁니다' }],
-    cards: [{ id: 'lb-c1', type: 'chart', grp: 0, span: 2, t: '과목별 교재 수(사용 중)', x: '과목', src: 'self', where: { 상태: '사용 중' }, kinds: ['hbar', 'pie'], kind: 'hbar' },
-      { id: 'lb-c2', type: 'list', grp: 0, span: 2, t: '쓰는 반 없는 교재', sub: '{n}권', none: '모든 교재를 반에서 씁니다', src: 'self', where: { 상태: '사용 중', '쓰는 클래스 수': 0 }, line: { t: '{교재}', s: '{과목} · {교재 유형}' }, cols: [{ h: '교재', col: '교재' }, { h: '과목', col: '과목' }] }] }; }
   libDashX(d) { if (this.libWhich() === 'textbook') d.cards = d.cards.map((c) => (c.id === 'lb-b1' ? Object.assign({}, c, { t: '학교별', x: '사용 학교', kinds: ['hbar'], kind: 'hbar' }) : c)); return d; }   /* 갈래별 현황 카드 바꿈(교과서 덧붙임이 이 줄을 바꿈) */
   libDashM(P) { return { t: P.noun, unit: P.unit, rows: () => this.rows().filter((r) => !r.draft),
     cols: [{ name: '교재', type: 'text', get: (r) => r.name }, { name: '과목', type: 'sel', get: (r) => r.subject }, { name: '교재 유형', type: 'sel', get: (r) => r.kind }, { name: '사용 학교', type: 'sel', get: (r) => this.libSchGet(r) }, { name: '쓰는 클래스 수', type: 'num', get: (r) => (this.libClsUse(r) || []).length }] }; }
@@ -120,7 +115,7 @@
   libClsIds(v) { return (Array.isArray(v) ? v : String(v == null ? '' : v).split(/\s*,\s*/)).map((x) => String(x).trim()).filter(Boolean); }
   libClsOpts() { return this.libClsL().map((n) => { const ink = this.clsColor(n), m = /^#([0-9a-f]{6})$/i.exec(ink), f = (c) => Math.round(c + (255 - c) * 0.88).toString(16).padStart(2, '0'), v = m ? parseInt(m[1], 16) : 0; return { id: n, name: n, ink, bg: m ? '#' + f(v >> 16) + f((v >> 8) & 255) + f(v & 255) : this.optBy('파랑').bg }; }); }
   libAdd() { this.setState({ wz: { id: 'lib', step: 0, q: '', ran: false, src: '', vals: {}, cls: [] }, mm: null, pop: null }); }
-  libWzAt() { const c = this.state.stab || 0; return c > 0 ? c : (this.SPEC().chartFirst ? 1 : 0); }   /* 현황 탭이 맨 앞(0)이라 줄 탭은 1부터 — 지금 줄 탭에 있으면 그대로 */
+  libWzAt() { const c = this.state.stab || 0; return c > 0 ? c : (this.isChart(0) ? 1 : 0); }   /* 현황 탭이 맨 앞(0)인 화면(교과서)은 줄 탭이 1부터 — 지금 줄 탭에 있으면 그대로 */
   libWzOpen(nid) { const at = this.libWzAt(); this.setState({ wz: null, stab: at, mm: null, pop: null }); const i = this.rows().findIndex((r) => r.nid === nid); if (i >= 0) this.setState({ row: i, none: false, aside: true, dtab: 0 }); }
   libWzVals(W) { const v = Object.assign({}, W.vals || {}); const price = v.price === '' || v.price == null ? 0 : Number(v.price) || 0;
     if (v.kind == null) v.kind = (this.HK().newRow() || {}).kind || '';   /* 교과서 화면은 유형 '교과서'가 처음 값 */
