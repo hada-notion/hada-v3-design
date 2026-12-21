@@ -463,6 +463,7 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
   // 화면 이동 시 창 닫기(급행 261215, 대표 "페이지를 옮길 때 열려 있던 창이 닫혀야 한다"): 등록 학생에서 개별 페이지를 연 채 왼쪽 메뉴 '학생현황'을 누르면 창 없는 새 화면 · 주소에 /<id> 없음, 뒤로 가기로 돌아오면 그 창이 다시 열림
   if (!ONLY.length || ONLY.includes("menuleave")) {
     const ts = Date.now(), mi = []; const bad = (w, d) => mi.push({ kind: "화면 이동 창 닫기", where: w, detail: d, rep: null });
+    if (preId) { await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: preId }); preId = null; }   /* 앞 시험(open)이 건 '새 문서마다 저장소 비우기'를 걷음 — 껍데기 안 앱 창 · 개별 페이지 창이 뜰 때마다 저장소가 비워져 개별 페이지가 안 열리던 것(앞 시험 뒤에만 문제 2) */
     await front();
     await send("Page.navigate", { url: base + "/index.html?demo=1&srv=0#/%ED%95%99%EC%83%9D/%ED%95%99%EC%83%9D%20%EB%AA%A9%EB%A1%9D?stab=3" }); await sleep(3500);
     const FR = `(document.querySelector('iframe.on').contentWindow)`;

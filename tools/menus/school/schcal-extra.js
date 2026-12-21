@@ -25,7 +25,7 @@
     g.split(/\s*,\s*/).forEach((p) => { const m = p.match(/(\d+)\s*[~\-]\s*(\d+)/), o = p.match(/(\d+)/); if (m) { for (let i = +m[1]; i <= +m[2]; i++) N.push(i); } else if (o) N.push(+o[1]); });
     return N.length ? N.map((n) => lv + n) : null; }
   scStuEm(r) { const sc = String(this.attrText(r, '학교') || ''), G = this.scGrades(r), f = [['학교', '이다', sc]].concat(G ? [['학년', '이다', G]] : []);
-    return Object.assign(this.stuListEm({ id: 'scstu', pk: this.rowKey(r), school: sc, filter: G ? (x) => G.indexOf(x.grade) >= 0 : null, t: '영향 학생', none: sc + (G ? ' ' + G.join(' · ') : '') + ' 학생이 없습니다' }), { menu: { at: '#/학생/재원생', f } }); }
+    return Object.assign(this.stuListEm({ id: 'scstu', pk: this.rowKey(r), school: sc, filter: G ? (x) => G.indexOf(x.grade) >= 0 : null, t: '영향 학생', none: sc + (G ? ' ' + G.join(' · ') : '') + ' 학생이 없습니다' }), { menu: { at: '#/학생/학생 목록', f } }); }
   scInfoSpec(r) { const me = this, A = (c) => String(me.attrText(r, c) || ''), sc = A('학교'), go = r.scSid ? { menu: ['학교', '학교'], row: r.scSid } : null;
     const W = { k: 'collect', t: '학교 메뉴에서 가져오거나 고쳐요', go }, kd = A('구분'), d0 = A('시작일'), d1 = A('종료일');
     return { title: '학사일정 정보', row: me.rowKey(r), menu: ['학교', '학사일정'], secs: [

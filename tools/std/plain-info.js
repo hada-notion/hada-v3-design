@@ -9,7 +9,7 @@
       this.setState({ ed, nwu: null }); this.HK().edCommit(); return ''; };
     const row = (col) => { const t = this.csTrait(r, col.name), raw = r[col.key] == null ? '' : String(r[col.key]), tx = String(this.attrText(r, col.name) || ''), kind = TR[t] || (t === 'in' && col.key && !ro ? '입력' : '고정');
       const sel = this.ceIsSel(col.name), ms = this.ceMselCol(col.name), isD = col.type === 'date' || col.kind === 'date', chip = (o) => (col.chip && col.chip(r, o)) || this.optCur(col.name, o) || this.optChip(col.name, o, null) || this.optGrey();
-      const v = !tx ? this.ivEmpty() : isD ? this.ivText(this.ivDay(tx)) : this.stuColQ && this.stuColQ(col.name) ? this.ivPer(tx) : sel && !ms ? this.ivChip(tx, chip(tx)) : this.ivText(tx);
+      const v = !tx ? this.ivEmpty() : isD ? this.ivText(this.ivDay(tx)) : this.stuColQ && this.stuColQ(col.name) ? this.ivLx(col.name, tx) : sel && !ms ? this.ivChip(tx, chip(tx)) : this.ivText(tx);
       const o = { id: col.key || col.name, label: col.name, kind, v };
       if (kind !== '입력') { o.why = { k: WK[t] || 'given' }; return o; }
       if (col.type === 'cyc' && col.set) { const S = col.states || [], cy = (q) => (S.find((s) => s.v === q) || {}).c || this.optGrey();   /* 순환 칩 칸(출결 등) = 표 칩과 같은 상태 · 같은 저장(col.set) */

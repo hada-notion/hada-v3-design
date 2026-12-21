@@ -7,7 +7,7 @@ const serve = (root) => http.createServer((q, s) => { let f = path.join(root, de
 const CHIPS = ["수업", "과제", "테스트", "진도"];
 async function grab(br, B, errs) {
   const pg = await (await br.newContext({ viewport: { width: 1800, height: 1000 } })).newPage(); pg.on("pageerror", (e) => errs.push(e.message)); const out = {};
-  await pg.goto(B + "/index.html?demo=1"); await pg.waitForTimeout(1000); await pg.goto(B + "/app/clsstd.html?srv=0"); await pg.waitForTimeout(1800); await pg.getByRole("tab", { name: /^클래스 \d+$/ }).click(); await pg.waitForTimeout(1000);
+  await pg.goto(B + "/index.html?demo=1"); await pg.waitForTimeout(1000); await pg.goto(B + "/app/clsstd.html?srv=0"); await pg.waitForTimeout(1800); await pg.getByRole("tab", { name: /^클래스( \d+)?$/ }).click(); await pg.waitForTimeout(1000);
   const rows = pg.locator(".tbx-row[data-rsk]"), n = Math.min(await rows.count(), 3);
   for (let i = 0; i < n; i++) {
     await rows.nth(i).locator("[data-cs]").nth(1).click(); await pg.waitForTimeout(500); await rows.nth(i).locator("[data-cs]").nth(0).click(); await pg.waitForTimeout(1000);
@@ -17,7 +17,7 @@ async function grab(br, B, errs) {
       if (!(await b.count())) { out[i + ":" + c] = null; continue; }
       await b.click(); await pg.waitForTimeout(500); out[i + ":" + c] = (await pg.locator("body").innerText()).replace(/\s+/g, " ").trim();
     }
-    await pg.goto(pg.url().split("#")[0]); await pg.waitForTimeout(1500); await pg.getByRole("tab", { name: /^클래스 \d+$/ }).click(); await pg.waitForTimeout(800);
+    await pg.goto(pg.url().split("#")[0]); await pg.waitForTimeout(1500); await pg.getByRole("tab", { name: /^클래스( \d+)?$/ }).click(); await pg.waitForTimeout(800);
   }
   await pg.close(); return out;
 }

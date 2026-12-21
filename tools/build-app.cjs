@@ -231,8 +231,8 @@ let chk=null; const runChk=(q)=>{ const as=[...document.querySelectorAll('aside'
 const NAV=${JSON.stringify(NAV)}; let lastNav=null;
 const navCnt=()=>{ const st=comp.state, k=st.rs+','+st.ss, nv=NAV[k]; if(!active||!nv||OWNER[k]!==ID) return; let n=null;
   if(nv.fn&&typeof comp[nv.fn]==='function'){ try{ n=+comp[nv.fn]()||0; }catch(e){ n=null; } }
-  else if(nv.tab){ const want=[].concat(nv.tab), tabs=[...document.querySelectorAll('[role="tab"]')].map(b=>{ const t=b.textContent.replace(/\\s+/g,' ').trim(), m=t.match(/^(.*?)\\s*(\\d+)$/); return m?{name:m[1].trim(), n:+m[2]}:{name:t, n:null}; });
-    for(const w of want){ const t=tabs.find(x=>x.name===w); if(t){ n=t.n==null?0:t.n; break; } } }
+  else if(nv.tab){ const want=[].concat(nv.tab); let TL=[]; try{ TL=typeof comp.TL==='function'?(comp.TL()||[]):[]; }catch(e){ TL=[]; }   /* 탭 글자에는 숫자가 없음(대표 261221) — 그 탭의 줄 수를 엔진에서 바로 읽음 */
+    for(const w of want){ const j=TL.findIndex(x=>x&&x[0]===w); if(j>=0){ let c=0; try{ c=TL[j][1]>=0&&typeof comp.tabCount==='function'?(+comp.tabCount(j)||0):0; }catch(e){ c=0; } n=c; break; } } }
   else if(nv.miss){ const b=[...document.querySelectorAll('button')].find(x=>/놓친/.test(x.textContent)); if(b){ const m=b.textContent.match(/(\\d+)/); n=m?+m[1]:0; } }
   if(n==null||lastNav===k+'='+n) return; lastNav=k+'='+n; try{ const m=JSON.parse(localStorage.getItem('hada-v3-nav')||'{}')||{}; if(m[k]!==n){ m[k]=n; localStorage.setItem('hada-v3-nav', JSON.stringify(m)); } }catch(e){} };
 const oDraw=draw; draw=function(){ oDraw(); mark(); fitChat(); fitAll(); setTimeout(navCnt,0); if(chk){ const c=chk; chk=null; setTimeout(()=>runChk(c),30); } };

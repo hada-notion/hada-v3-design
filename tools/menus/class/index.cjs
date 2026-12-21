@@ -30,7 +30,7 @@ module.exports = {
   ],
   extra: {
     enr: { files: ["../srv-rows.js", "../tt-store.js", "../bill-lib.js", "plain-info.js", "../menus/class/enr-extra.js"] },
-    tt: { wrap: true, files: ["../srv-rows.js", "../tt-store.js", "../menus/class/tt-extra.js"] },
+    tt: { wrap: true, files: ["../srv-rows.js", "../tt-store.js", "plain-info.js", "../menus/class/tt-extra.js"] },
     season: { files: ["../srv-rows.js", "../tt-store.js", "plain-info.js", "../menus/class/season-extra.js"] },
     room: { files: ["../srv-rows.js", "../tt-store.js", "plain-info.js", "../menus/class/room-extra.js"] },
   },
