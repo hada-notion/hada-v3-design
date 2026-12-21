@@ -28,7 +28,7 @@
   recToday() { const d = new Date(), p = (x) => String(x).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }   /* 실제 오늘(옛: 시제품 고정 12-09 — 새 상담이 어제로 찍히던 원인, 대표 261211) */
   recNow() { const d = new Date(), p = (x) => String(x).padStart(2, '0'); return this.recToday() + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()); }
   recFlash(t) { if (this.flash) this.flash(t); else if (this.frFlash) this.frFlash(t); }
-  // 화면에 보일 상태: 저장된 상태 + 계산한 '후속 필요'
+  // 안에서만 쓰는 구분(쓰기 자리 · 순서) — 화면에는 취소 표시만 보임(대표 261221 '상담에도 상태 빼줘')
   recIsC(x) { return x.kind === '상담'; }
   recAv(by) { const A = this.avPal ? this.avPal() : [['⟦값:회색-2⟧', '⟦값:회색-7|글자⟧']]; let h = 0; String(by || '').split('').forEach((c) => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return A[h % A.length]; }   /* 쓴 사람 아바타 색 = 피드 카드와 같은 팔레트 · 같은 해시 */
   recPal(n) { return (this.optClr && this.optClr(n)) || ['⟦값:회색-2⟧', '⟦값:회색-7|글자⟧']; }   /* 옵션 팔레트 이름 → [바탕, 글자] */
@@ -114,13 +114,13 @@
       const k2 = e2 ? e2.kind : this.recKindOf(s2.recSub), SB2 = this.recSubs()[k2], b2 = e2 ? e2.sub : (SB2.includes(s2.recSub) ? s2.recSub : SB2[0]), c2 = k2 === '상담', a2 = s2.recAt || (e2 && e2.at) || nw, w2 = s2.recWho || (e2 && e2.who) || '어머니', h2 = s2.recHow || (e2 && e2.how) || '전화', st2 = s2.recStuFor === name && s2.recStu ? s2.recStu : [name];
       if (e2) { if (!text) return; Object.assign(e2, { md: text, st: '완료', at: a2, who: b2 === '학부모 상담' ? w2 : '', how: h2, stu: st2 }); }
       else { if (!text && !(c2 && a2 > nw)) return; Lx.push({ id: this.recNewId(), kind: k2, sub: b2, at: c2 ? a2 : nw, st: c2 ? (a2 > nw ? '예정' : '완료') : '', stu: st2, who: b2 === '학부모 상담' ? w2 : '', how: c2 ? h2 : '', by: me, md: text }); }
-      this.recSave(Lx); reset(); this.recFlash(e2 ? '상담을 완료로 남겼습니다' : '기록을 남겼습니다');
+      this.recSave(Lx); reset(); this.recFlash(e2 ? '상담 내용을 남겼습니다' : '기록을 남겼습니다');
     };
     const openEd = (x) => this.setState({ recW: true, recEd: x.id, recKind: x.kind, recSub: x.sub, recAt: x.at, recWho: x.who, recHow: x.how, recStu: x.stu.slice(), recStuFor: name, recDraft: x.md || '', recSl: null });
-    const cardOf = (x, hd) => { const st = this.recSt(x), pend = st === '예정' || st === '후속 필요', open = !!(S.recOpen || {})[x.id], C = this.recStC()[st] || ['⟦값:회색-2⟧', '⟦값:회색-6|글자⟧'];
+    const cardOf = (x, hd) => { const st = this.recSt(x), sv = st === '취소' ? st : '',   /* 보이는 표시 = 취소뿐(진행 상태는 보이지 않음, 대표 261221) */ pend = st === '예정' || st === '후속 필요', open = !!(S.recOpen || {})[x.id], C = this.recStC()[st] || ['⟦값:회색-2⟧', '⟦값:회색-6|글자⟧'];
       const pv = this.recPlain(x.md) || (this.recIsC(x) ? '본문이 아직 없습니다. 상담 뒤에 눌러서 기록을 남기세요.' : ''), sub = this.recIsC(x) ? [x.who, x.how].filter(Boolean).join(' · ') : '';
-      return { tags: [Object.assign(tg(x.sub), { nm: x.kind + ' · 구분' })].concat(x.who ? [Object.assign(tg(x.who, 1), { nm: '상대' })] : [], x.how ? [Object.assign(tg(x.how, 1), { nm: '방식' })] : []), id: x.id, hd, hdOn: !!hd, ini: String(x.by || '').slice(0, 1), by: x.by, abg: this.recAv(x.by)[0], aink: this.recAv(x.by)[1], meta: this.recFmt(x.at), kind: x.kind + ' · ' + x.sub, mmOn: !this.recIsC(x), metaT: [this.recFmt(x.at), x.by, st].filter(Boolean).join(' · '), tagT: [x.sub, x.who, x.how].filter(Boolean).join(' · ') + (x.stu.length > 1 ? ' · 함께 ' + x.stu.join(' · ') : ''),   /* 태그 칩 3개 → 회색 한 줄(대표 261217 '메모탭 디자인 매우 안좋아') */ kbg: this.recPal(COL[x.sub] || '회색')[0], kink: this.recPal(COL[x.sub] || '회색')[1],
-        stOn: !!st, st, sbg: C[0], sink: C[1], stuOn: x.stu.length > 1, stuT: x.stu.join(' · '), subOn: !!sub, sub, pv, pvInk: x.md ? '⟦값:회색-8|글자⟧' : '⟦값:회색-5⟧', open, closed: !open, blocks: this.recBlocks(x.md), hasBody: !!String(x.md || '').trim(),
+      return { tags: [Object.assign(tg(x.sub), { nm: x.kind + ' · 구분' })].concat(x.who ? [Object.assign(tg(x.who, 1), { nm: '상대' })] : [], x.how ? [Object.assign(tg(x.how, 1), { nm: '방식' })] : []), id: x.id, hd, hdOn: !!hd, ini: String(x.by || '').slice(0, 1), by: x.by, abg: this.recAv(x.by)[0], aink: this.recAv(x.by)[1], meta: this.recFmt(x.at), kind: x.kind + ' · ' + x.sub, mmOn: !this.recIsC(x), metaT: [this.recFmt(x.at), x.by, sv].filter(Boolean).join(' · '), tagT: [x.sub, x.who, x.how].filter(Boolean).join(' · ') + (x.stu.length > 1 ? ' · 함께 ' + x.stu.join(' · ') : ''),   /* 태그 칩 3개 → 회색 한 줄(대표 261217 '메모탭 디자인 매우 안좋아') */ kbg: this.recPal(COL[x.sub] || '회색')[0], kink: this.recPal(COL[x.sub] || '회색')[1],
+        stOn: !!sv, st: sv, sbg: C[0], sink: C[1], stuOn: x.stu.length > 1, stuT: x.stu.join(' · '), subOn: !!sub, sub, pv, pvInk: x.md ? '⟦값:회색-8|글자⟧' : '⟦값:회색-5⟧', open, closed: !open, blocks: this.recBlocks(x.md), hasBody: !!String(x.md || '').trim(),
         box: 'box-sizing:border-box;display:flex;flex-direction:column;gap:⟦값:간격-기본⟧px;' + (false ? 'padding:12px 14px;border-radius:⟦값:모서리-큰⟧px;background:#F1F4FB;border:1px solid #DCE5F8' : 'padding:16px 2px;border-bottom:⟦값:선-구분⟧'), actOn: pend, edOn: S.recEd === x.id,
         toggle: this.recIsC(x) ? () => { const pg = (((this.SPEC && this.SPEC().aside) || {}).pages || {})['P-상담']; if (pg) this.setState({ apg: { kind: 'P-상담', key: x.id, dtab: (this.state || {}).dtab || 0 }, dtab: 0, emDr: null }); else this.recCnGo(x); } : () => this.setState({ recOpen: Object.assign({}, S.recOpen || {}, { [x.id]: !open }) }),   /* 상담 카드 본문을 눌러도 '상담에서 보기 →'와 같은 상담 하위 페이지로 */
         write: (e) => { if (e && e.stopPropagation) e.stopPropagation(); openEd(x); },
@@ -133,9 +133,9 @@
     const feedL = L0.filter(inTab(tab)).sort((a, b) => String(b.at).localeCompare(String(a.at))), cards = feedL.map((x) => cardOf(x, ''));   /* ⑧ 대표 261211: 예정 · 후속 필요도 피드 안 상태 태그로 */
     const V = '피드';   /* 메모 탭 = 피드 하나(대표 261217 '불필요한 칩 다 빼 · 처음부터') — 보기 바꾸기 · 거르기 칩 없음 */
     const p2 = (n) => String(n).padStart(2, '0'), stC = this.recStC();
-    const rowOf = (x) => { const st = this.recSt(x), m = /^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/.exec(x.at || ''), open = !!(S.recLOpen || {})[x.id], pv = this.recPlain(x.md), C = stC[st] || ['⟦값:회색-2⟧', '⟦값:회색-6|글자⟧'];
+    const rowOf = (x) => { const st = this.recSt(x), sv = st === '취소' ? st : '', m = /^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/.exec(x.at || ''), open = !!(S.recLOpen || {})[x.id], pv = this.recPlain(x.md), C = stC[st] || ['⟦값:회색-2⟧', '⟦값:회색-6|글자⟧'];
       return { id: x.id, d: m ? (+m[2]) + '/' + (+m[3]) + (this.recIsC(x) ? ' ' + m[4] + ':' + m[5] : '') : '', k: this.recIsC(x) ? x.sub : '메모 · ' + x.sub, kbg: this.recPal(COL[x.sub] || '회색')[0], kink: this.recPal(COL[x.sub] || '회색')[1],
-        stOn: !!st, st, sbg: C[0], sink: C[1], sum: (pv.split('\n').find((t) => t.trim()) || '').trim() || '본문 없음', sumInk: pv.trim() ? '⟦값:회색-8|글자⟧' : '⟦값:회색-4|글자⟧', pv: pv.trim() || '본문이 아직 없습니다', meta: [x.by, this.recFmt(x.at), x.who, x.how].filter(Boolean).join(' · '),
+        stOn: !!sv, st: sv, sbg: C[0], sink: C[1], sum: (pv.split('\n').find((t) => t.trim()) || '').trim() || '본문 없음', sumInk: pv.trim() ? '⟦값:회색-8|글자⟧' : '⟦값:회색-4|글자⟧', pv: pv.trim() || '본문이 아직 없습니다', meta: [x.by, this.recFmt(x.at), x.who, x.how].filter(Boolean).join(' · '),
         open, openA: open ? 'true' : 'false', tog: () => this.setState({ recLOpen: Object.assign({}, this.state.recLOpen || {}, { [x.id]: !open }) }),
         feed: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ recV: '피드', recTab: '전체', recOpen: Object.assign({}, this.state.recOpen || {}, { [x.id]: true }) }); if (typeof setTimeout !== 'undefined') setTimeout(() => { const el = typeof document !== 'undefined' && document.querySelector('[data-recid="' + x.id + '"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' }); }, 60); },
         cnOn: this.recIsC(x), cnGo: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.recCnGo(x); } }; };
@@ -159,7 +159,7 @@
       recWOn: wOn, recWOpen: () => { if (!this.state.recW) this.setState({ recW: true }); }, recBoxPad: wOn ? '10px 12px' : '14px 16px', recBoxBd: wOn ? '#C9D6F2' : '#D3D1CB', recBoxBs: wOn ? 'solid' : 'dashed',   /* 접힘 = 폭 채운 점선 칸 '+ 새 기록'(대표 261217 피드 시안) */ recTaH: wOn ? Math.min(320, Math.max(76, md.split('\n').length * 22 + 8)) + 'px' : '24px',
       recPh: wOn ? '기록을 적어 두세요 · / 로 블록 고르기' : '+ 새 기록',
       recHelpOn: !!S.recHelp, recHelpTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ recHelp: !this.state.recHelp, recW: true }); }, recHelpBg: S.recHelp ? '⟦값:강조-연한바탕⟧' : 'transparent', recHelpInk: S.recHelp ? '⟦값:강조⟧' : '⟦값:회색-5⟧',
-      recSubs: SB.map((k) => chip(k, sub === k, () => { if (edx) return; this.setState({ recSub: k }); })), recDayOn: !isC, recIsC: isC, recEdOn: !!edx, recFeedOn: V === '피드', recEdT: edx ? this.recShort(edx.at) + ' 예정 상담을 열었습니다' : '', recEdOff: reset, recCancel: (e) => { if (e && e.stopPropagation) e.stopPropagation(); reset(); },
+      recSubs: SB.map((k) => chip(k, sub === k, () => { if (edx) return; this.setState({ recSub: k }); })), recDayOn: !isC, recIsC: isC, recEdOn: !!edx, recFeedOn: V === '피드', recEdT: edx ? this.recShort(edx.at) + ' 상담을 열었습니다' : '', recEdOff: reset, recCancel: (e) => { if (e && e.stopPropagation) e.stopPropagation(); reset(); },
       recAt: at, recAtIn: (e) => this.setState({ recAt: (e && e.target && e.target.value) || '' }),
       recWhos: ['어머니', '아버지', '기타'].map((k) => chip(k, who === k, () => this.setState({ recWho: k }))), recHows: ['방문', '전화', '문자'].map((k) => chip(k, how === k, () => this.setState({ recHow: k }))),
       // 학생: 학생 화면에서 쓰면 그 학생 고정(빼기 · 추가 없음), 상담 화면에서 쓰면 한 명을 바꿀 수 있음(대표 261210 '상담은 학생 한 명만')
@@ -171,7 +171,7 @@
         if (k === 'Escape' && !sl && !String(this.state.recDraft || '').trim() && !this.state.recEd) { this.setState({ recW: false, recHelp: false, recPick: false }); if (e.target && e.target.blur) e.target.blur(); return; }
         if (sl) { const li = this.recSlashList(sl); if (k === 'Escape') { if (e.preventDefault) e.preventDefault(); this.setState({ recSl: null }); } else if (k === 'ArrowDown' || k === 'ArrowUp') { if (e.preventDefault) e.preventDefault(); this.setState({ recSl: Object.assign({}, sl, { i: (sl.i + (k === 'ArrowDown' ? 1 : li.length - 1)) % Math.max(1, li.length) }) }); } else if (k === 'Enter' && li.length) { if (e.preventDefault) e.preventDefault(); this.recSlashPick(li[sl.i % li.length]); } } },
       recSlOn: !!S.recSl && sig.length > 0, recSlItems: sig.map((x, i) => ({ name: x[0], sub: x[1], ic: x[2], key: x[3].trim() || '—', bg: S.recSl && i === (S.recSl.i % sig.length) ? '⟦값:회색-2⟧' : 'transparent', pick: () => this.recSlashPick(x) })),
-      recAdd: add, recBtn: edx ? '상담 완료로 남기기' : '기록 남기기', recBtnBg: can ? accent : '#E3E1DC', recBtnInk: can ? '⟦값:회색-1⟧' : '⟦값:회색-5⟧', recBtnCur: can ? 'pointer' : 'default',
+      recAdd: add, recBtn: edx ? '상담 내용 남기기' : '기록 남기기', recBtnBg: can ? accent : '#E3E1DC', recBtnInk: can ? '⟦값:회색-1⟧' : '⟦값:회색-5⟧', recBtnCur: can ? 'pointer' : 'default',
       recNone: cards.length === 0, recNoneT: L0.length ? '이 보기에 맞는 기록이 없습니다' : '아직 기록이 없습니다 · 위 칸에 첫 기록을 남겨 보세요', recCards: cards
     });
   }

@@ -6,8 +6,8 @@
 // 학생·클래스·강사 이름은 학생 표·클래스 표와 같은 예시를 쓴다. 홈·손익은 표가 아니라 대시보드라 뺌.
 module.exports = require("./menus/load.cjs").specs([   // 중앙 목록 + 메뉴 폴더(tools/menus/<메뉴>/index.cjs)의 명세를 합침 — 합치기만
   // 운영 › 법정서류(대표 261211): 원본(project1 legal_documents) 4개 서류를 탭으로 — 출석부 · 수강생 대장 · 영수증 원부 · 금전출납부. 기간 머리로 조회, 미리보기 표는 읽기만. 화면 덧붙임 tools/std/legal-extra.cjs
-  { id: "consult", noScreen: true, x: ["rec-store.js"], file: "Consult.dc.html", m: [3, 5], nav: { tab: '후속 필요' }, title: "상담", tn: "상담", noun: "상담", unit: "건",
-    tabs: ["예정", "완료", "후속 필요", "취소"], cols: ["학생", "날짜", "방식", "작성자", "대상", "종류"], date: ["날짜"], sel: ["학생", "방식", "대상", "종류"],
+  { id: "consult", noScreen: true, x: ["rec-store.js"], file: "Consult.dc.html", m: [3, 5], title: "상담", tn: "상담", noun: "상담", unit: "건",
+    tabs: ["상담", "취소"], cols: ["학생", "날짜", "방식", "작성자", "대상", "종류"], date: ["날짜"], sel: ["학생", "방식", "대상", "종류"],
     rows: [] },
   { id: "routine", noScreen: true, ro: { '이번 주': '이번 주에 한 횟수 / 해야 할 횟수입니다. 학생이 체크하면 저절로 바뀝니다.' }, file: "Routines.dc.html", m: [7, 5], title: "루틴", tn: "루틴", noun: "루틴", unit: "개",
     tabs: ["진행 중", "멈춤"], cols: ["학생", "내용", "주기", "시작일", "이번 주"], date: ["시작일"], sel: ["학생", "주기"],

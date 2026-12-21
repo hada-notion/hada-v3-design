@@ -1,6 +1,6 @@
   // ── 수업 > 수업 표 = 공용 시간표 × 날짜 (db-specs "lesson"의 x, inj로 출결 공용 글과 같이 붙음) ──
   // 한 줄 = 그 날 그 시간표 줄의 수업 한 회. 날짜 = 오늘 앞 9일 ~ 뒤 7일, 그 날 요일 · 적용 기간에 걸린 시간표 줄만.
-  // 상태 = 지금보다 앞서 끝났으면 완료, 아니면 예정, 시간표 줄의 skip 날짜(클래스 › 시간표 휴강)면 휴강. 강사 = 클래스 담당. 정원 = 그 날 수강 중인 수강 학생 수.
+  // 구분(줄 status) = 시간표 줄의 skip 날짜(클래스 › 시간표 휴강)면 휴강 · 시간표가 안 붙은 수업이면 보강 · 나머지 정규(대표 261221 — 진행 상태는 두지 않음, 지난 회인지는 날짜로 봄). 강사 = 클래스 담당. 정원 = 그 날 수강 중인 수강 학생 수.
   // 출석 수 = 출결 줄(날짜 · 수업별 상태)에서 센 출석 · 지각 수 / 정원 — 같은 날 · 같은 클래스 이름의 출결 줄 중 그 날 수강 중인 학생만(예시 + 고친 것 hada-v3-screen-attck의 lx.ed, 지운 줄 제외). 옛 marks 저장은 읽지 않음(쓰는 화면 없음). 출결 줄이 없는 수업도 0/정원
   lsT0() { const d = new Date(), p = (x) => String(x).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }   /* 기준일 = 실제 오늘(출결 줄 attDay(0)과 같음 — 홈 오늘 수업 출석이 맞게) */
   lsDays() { const R = [], DK = ['일', '월', '화', '수', '목', '금', '토'], p = (x) => String(x).padStart(2, '0');
@@ -18,6 +18,6 @@
         const dot = C.iso.replace(/-/g, '.'), off = (x.skip || []).indexOf(dot) >= 0, n = Object.keys(who).length, done = C.iso < T0 || (C.iso === T0 && (x.e || '') <= NOW), md = (+C.iso.slice(5, 7)) + '/' + (+C.iso.slice(8, 10));
         const cn = this.clsNm(x.cls), att = Object.keys(who).filter((nm) => (AI[C.iso + '|' + cn] || {})[nm]).length + '/' + n;
         let nm = cn + ' ' + md; if (used[nm]) nm += ' ' + x.s; used[nm] = 1;
-        return { k0: x.k + '|' + C.iso, name: nm, status: off ? '휴강' : done ? '완료' : '예정', school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0, stuIds: off ? [] : Object.keys(who).map((q) => this.attStuIds()[q]).filter(Boolean),   /* 학생id(판 88 수업목록 '학생id' · 그 회차에 수강 중인 학생, 여럿) */ srt: C.iso + ' ' + x.s,
-          f: { '클래스': cn, '날짜': C.iso, '시간': x.s + '–' + x.e, '강사': this.clsTch(x.cls),   /* 담당 강사 = 공용 clsTch(클래스 화면 줄 · 직원 담당 반과 같은 함수) */ '출석 수': off ? '—' : att, '기록': off ? '' : !done ? '작성 전' : Object.keys(who).every((q) => SL[C.iso + '|' + cn + '|' + q]) ? '씀' : '작성 전' } }; } }; }
+        return { k0: x.k + '|' + C.iso, name: nm, status: off ? '휴강' : x.k ? '정규' : '보강', school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0, stuIds: off ? [] : Object.keys(who).map((q) => this.attStuIds()[q]).filter(Boolean),   /* 학생id(판 88 수업목록 '학생id' · 그 회차에 수강 중인 학생, 여럿) */ srt: C.iso + ' ' + x.s,
+          f: { '클래스': cn, '날짜': C.iso, '시간': x.s + '–' + x.e, '강사': this.clsTch(x.cls),   /* 담당 강사 = 공용 clsTch(클래스 화면 줄 · 직원 담당 반과 같은 함수) */ '출석 수': off ? '—' : att, '구분': off ? '휴강' : x.k ? '정규' : '보강', '기록': off ? '' : !done ? '작성 전' : Object.keys(who).every((q) => SL[C.iso + '|' + cn + '|' + q]) ? '씀' : '작성 전' } }; } }; }
   stuData0() { return this.rwRows(this.lsRowsFrom()).sort((a, b) => (a.srt < b.srt ? 1 : a.srt > b.srt ? -1 : 0)); }
