@@ -4,20 +4,16 @@
   SPEC() { return this._spec || (this._spec = {
     noun: '상담', unit: '건', tn: '상담', add: { ways: '한 개' }, nmAuto: true,   // 제목 = '<학생> 상담' · '<학생> 학부모 상담' 자동(cnName) — 사람이 고치지 않음, 같은 제목 줄은 열쇠(k0 = 기록 id)로 구분(대표 261210)
     icon: { '성격': '고정', '경로': 'M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z' },   // 보조창 머리 = 메뉴 상담과 같은 말풍선 고정(icon.경로 = 모양표 밖 경로, 대표 261210)
-    // 보조창 탭 = 정보 · 기록 · 이전 상담(이름 고정, 대표 261210). 기록 = 이 상담의 내용 — 기록장과 같은 공용 장치(blocks → doc 편집기 칸, plain-block.js plDocBlock과 같은 방식) · 저장 = cnPut
-    aside: { label: '상담 상세 서랍', tabs: () => ['정보'].concat(this.cnFeedOn() ? [] : ['기록'], ['이전 상담']), em: (r, c, tab) => (tab === '이전 상담' ? this.cnEm(r) : null),
-      head: (r) => ({ info: [r.kd, this.recFmt(r.at)] }), blocks: (r, c, tab) => (tab === '기록' ? this.cnDocBlock(r) : this.cnBlocks(r, c)) },
-    view: 0, chartTab: '상담현황', chartNote: '상담현황', dash: this.cnDash(),   /* 상담현황(대표 261211): 이번 주 상담 · 기록 필요 · 이번 달 완료 · 구분별 · 상담자별 — 공용 대시보드 틀(dash) */
+    // 보조창 · 개별 페이지 = 정보 줄 부품(5-1 상담, 학생 · 학교와 같은 꼴): 정보 탭 하나 — 상담 내용은 정보 줄 '내용'(긴 글)에서 바로 씀. 이전 상담 탭은 2차(보조창 탭 비움 261217)
+    aside: { label: '상담 상세 서랍', tabs: ['정보'], infoAside: true, head: (r) => ({ info: [r.kd, this.recFmt(r.at)] }),
+      blocks: (r) => ({ info: Object.assign(this.cnInfoSpec(r), { narrow: true }) }), page: { blocks: (r) => ({ info: this.cnInfoSpec(r) }), tabs: ['정보'] } },
+    view: 0,
     feed: { by: '담당자', at: '일시', body: '본문', open: 'both' },   /* 피드 보기(대표 261211 "상담 표에 피드 보기"): 쓴 사람 = 담당자 · 날짜 = 일시 · 본문 = 상담 내용 전체(표 '내용' 칸은 첫 줄 요약이라 따로 xcols '본문') */
-    cal: { '날짜': '날짜', '시작': '시작', '일시': '일시', '종류': '세부', '색': '세부', view: 2, views: ['월간', '주간'], ov: { who: '담당자' } },   /* ov = 연한 겹침 보기(공용): 사람 칸 = 작성자(서버 = 쓴 사람이 담당 강사) */   /* 캘린더 보기(규칙 R9, 대표 261211 상담이 모범): 날짜 · 시각(xcols, 일시에서 나눔) · 종류(범례) = 구분 · 색 = 구분 칩 · 처음 모양 = 월간. 끝 시각이 없어 한 시간 칸 */
-    tabs: [   /* 탭 4개(대표 261211 "이번주 · 캘린더 · 피드 · 현황") — 저장해도 탭은 옮기지 않음. 줄 목록은 탭마다 rows */
-      { label: '이번주', view: 2, color: '⟦값:파랑-7|글자⟧', rows: () => this.cnRows().filter((r) => r.ph !== 'cx' && r.per === '이번 주'), empty: { add: true } },
-      { label: '캘린더', view: 3, color: '⟦값:파랑-7|글자⟧', rows: () => this.cnRows().filter((r) => r.ph !== 'cx'), empty: { add: true } },   /* 전체 상담(취소 제외)을 달력으로 — 일정 확인 + 강사 빈 시간 보고 잡기(대표 261211) */
-      { label: '피드', view: 5, color: '⟦값:파랑-7|글자⟧', rows: () => this.cnRows().filter((r) => r.ph !== 'cx'), empty: { add: true } }],   /* 최신순으로 쭉(cnRows가 일시 내림차순) · 새 글은 맨 위 카드. 현황 체크 탭은 없앰 — 이번 주·이번 달 완료 수는 대시보드 KPI로(공용 혼합 대시보드가 되면, 대표 261211) */
+    tabs: [   /* 탭 하나(5-1 상담, 결정 메뉴-탭-칩-기준 · 메인-캘린더): 처음 보기 = 표(Q36). 피드 · 목록은 보기 전환, 상담 일정 캘린더는 학생 › 학생일정. 줄 = 취소 뺀 전체(일시 내림차순) */
+      { label: '상담', view: 0, color: '⟦값:파랑-7|글자⟧', rows: () => this.cnRows().filter((r) => r.ph !== 'cx'), empty: { add: true } }],
     noAll: true,
-    check: { col: '완료', none: '기록 전', states: [{ v: '완료', sym: '✓', c: (() => { const x = this.optBy ? this.optBy('초록') : null; return x ? [x.bg, x.ink, x.dot] : ['⟦값:초록-2|글자⟧', '⟦값:초록-6|글자⟧', '⟦값:초록-5|글자⟧']; })() }], bulk: false, memo: false, when: { day: (r) => String(r.day || '').slice(0, 10) } },   /* 현황 = 체크 보기(대표 261211): 상담 기록에 내용이 있으면 자동 완료(직접 체크 없음) · 묶음 = 이번 주 / 이번 달 */
     manual: { label: '상담 매뉴얼', at: [8, 1] },
-    addTip: '이 탭에서는 추가하지 않습니다', mvText: '피드 · 캘린더 탭에서 추가합니다', cardNote: '구분 색 표지',
+    addTip: '새 상담 더하기', mvText: '', cardNote: '구분 색 표지',
     rows: () => this.cnRows(),
     cover: (r) => this.cnK()[r.kd],
     meta: (r) => { const f = (t) => String(t || '').replace('T', ' ').replace(/-/g, '.').slice(0, 16); return { cb: r.mcb, ca: f(r.mca), ub: r.mub, ua: f(r.mua) }; },   /* 보조창 하단 메타데이터(공용 장치, 대표 261211 ⑥) */
@@ -33,12 +29,24 @@
         .concat(on.md ? [{ title: '상담 내용', rows: [{ k: '내용', v: this.recPlain(d.md) || '-' }] }] : []) },
     rowMenu: () => [], rowAct: () => {},
     cols: this.cnCols(),   /* 칸 선언은 공용 부품 consult-lib.js cnCols(판2 — 학생 보조창 하위 페이지도 같은 칸을 씀) */
-    xcols: [   /* 표에 안 보이는 칸 — 캘린더가 읽고 씀(일시 = 날짜 + 시각, 끌면 cnEdCommit이 일시로 합침) */
-      { name: '본문', type: 'text', get: (r) => r.md || '', key: 'mdF' }, { name: '기간', type: 'sel', get: (r) => r.per || '', chip: (r) => (r.per === '이번 주' ? this.recPal('파랑') : r.per ? this.recPal('회색') : null) },   /* 현황 묶음 전용 — 일시에서 계산, 표·보조창·피드 줄에는 안 보임(대표 261211) */
-      { name: '날짜', type: 'date', get: (r) => String(r.day || '').slice(0, 10), key: 'cD' }, { name: '시작', type: 'time', get: (r) => (String(r.day || '').match(/\d{1,2}:\d{2}/) || [''])[0], key: 'cT' },
-      { name: '완료', type: 'sel', get: (r) => (r.ph === 'done' ? '완료' : '') }],
+    xcols: [{ name: '본문', type: 'text', get: (r) => r.md || '', key: 'mdF' }],   /* 표에 안 보이는 칸 — 피드 보기 본문(상담 내용 전체, 표 '내용' 칸은 첫 줄 요약) */
     list: { pre: '', badge: (r) => (r.ph === 'todo' ? ['기록 필요', (this.optClr('빨강') || ['⟦값:빨강-2|글자⟧'])[0]] : null) }
   }); }
+  /* 상담 정보 탭(5-1 상담) = 정보 줄 부품: 칸 이름 = 표 칸 이름(표에서 고른 칸이 보조창 같은 줄로 이어짐) · 고치면 바로 상담 기록에 저장 + 알림(되돌리기). 진행 = 자동(내용 · 일시로 계산) */
+  cnInfoSpec(r) { const me = this, id = r.id, gC = (c) => (o) => me.optChip(c, o, null) || me.optGrey(), K = me.cnK(), SL = me.cnStepL(), RL = me.cnRegL();
+    const set = (what, f) => (v) => { const L = me.recL(), x = L.find((y) => y.id === id); if (!x) return '상담을 찾지 못했습니다'; const m = f(x, v); if (m) return m; me.recTouch(x); me.cnPut(L, what + me.josa(what, '을', '를') + ' 바꿨습니다'); return ''; };
+    const kd = (x, k) => { if (SL.includes(k)) { x.step = k; x.sub = ''; } else if (RL.includes(k)) { x.sub = k; x.step = ''; } };   /* 세부 = 등록상담이면 step · 정규상담이면 sub(서버 판 107, cnEdCommit과 같은 규칙) */
+    const ph = ({ done: '완료', todo: '기록 필요', up: '예정' })[r.ph] || '예정', meta = r.stuT && me.stuMeta ? me.stuMeta(r.stuT) : '', staff = (() => { const L = me.calStaff ? me.calStaff() : []; return L.length ? L : ['강하다']; })();
+    return { title: '상담 정보', row: me.rowKey(r), menu: ['학생', '상담'], secs: [
+      { t: '기본', rows: [
+        { id: 'gu', label: '구분', v: me.ivChip(r.gu, gC('구분')(r.gu)), edit: { type: 'sel', value: r.gu || '', options: ['등록상담', '정규상담'], chip: gC('구분'), save: set('구분', (x, v) => { kd(x, (v === '등록상담' ? SL : RL)[0]); }) } },
+        { id: 'kdv', label: '세부', v: me.ivChip(r.kd, K[r.kd] || me.optGrey()), edit: { type: 'sel', value: r.kd || '', options: r.gu === '등록상담' ? SL : RL, chip: (o) => K[o] || me.optGrey(), save: set('세부', (x, v) => { kd(x, v); }) } },
+        { id: 'day', label: '일시', v: me.ivText(me.ivDay(r.day)), edit: { type: 'date', time: true, value: r.day || '', ph: '예: 2026.12.09 15:00', save: set('일시', (x, v) => { const m = /^(\d{4})\.(\d{2})\.(\d{2})(?: (\d{2}):(\d{2}))?$/.exec(v || ''); if (!m) return '날짜를 2026.12.09 15:00 꼴로 적어 주세요'; x.at = m[1] + '-' + m[2] + '-' + m[3] + 'T' + (m[4] ? m[4] + ':' + m[5] : String(x.at || 'T09:00').slice(11, 16) || '09:00'); }) } },
+        { id: 'by', label: '담당자', v: me.ivText(r.by), edit: { type: 'sel', value: r.by || '', options: staff, save: set('담당자', (x, v) => { x.by = v; }) } },
+        { id: '진행', label: '진행', kind: '자동', v: me.ivChip(ph, me.stChip('상담 진행', ph) || gC('진행')(ph)), why: { k: 'auto', t: '내용을 쓰면 완료 · 지난 일시인데 비면 기록 필요' } },
+        { id: 'stuT', label: '학생', v: r.stuT ? me.ivLx('학생', r.stuT) : me.ivEmpty(), edit: { type: 'sel', value: r.stuT || '', options: me.cnStuList(), save: set('학생', (x, v) => { x.stu = v ? [v] : []; }) } },
+        { id: 'how', label: '방식', v: me.ivChip(r.how, gC('방식')(r.how)), edit: { type: 'sel', value: r.how || '', options: me.optNames('상담 방식'), chip: gC('방식'), save: set('방식', (x, v) => { x.how = v; }) } },
+        { id: 'md', label: '내용', v: me.ivLong(me.recPlain(r.md)), edit: { type: 'long', value: r.md || '', ph: '상담 내용을 적어 보세요', save: set('내용', (x, v) => { x.md = String(v || '').trim(); if (x.md && x.st === '예정') x.st = '완료'; }) } }] }] }; }
   optGroup(a, x) { if (a !== '세부') return ''; return this.cnStepL().includes(x) ? '등록상담' : '정규상담'; }   /* 구분 고르기 목록의 묶음 머리: 신규(문의 단계) / 일반(대상) — 같은 묶음이 이어진 순서(261211 대표) */
   // 상담 순서 = 옵션 › 상담 단계의 순서(사용 중인 값만, 서버 option_items consult_step · ord) — 등록일정 묶음 · 상담 잡기 '다음 단계' · 신규문의 현황 · 보조창 상담 탭이 이 함수만 봄(대표 261214). 옵션을 못 읽으면 기본 3개
   stuStepOrder() { const L = this.optNames('상담 단계'); return L.length ? L : ['전화상담', '방문상담', '오리엔테이션']; }

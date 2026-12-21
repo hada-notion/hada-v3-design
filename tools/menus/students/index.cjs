@@ -11,7 +11,7 @@ module.exports = {
   specs: [
     // 학생 › 상담(cnstd) — 명세 뼈대(이름 · 탭 · 칸 이름). 칸 · 탭 · 보조창 선언 전부와 기록 저장 계산은 덧붙임 consult-extra.js(옛 손글 블록 consult-block.js 옮김 261213)
     { id: "cnstd", noScreen: true, file: "ConsultStd.dc.html", m: [3, 5], title: "상담", tn: "상담", ttl: { t: ['구분'], tDef: '상담', s: ['학생', '일시'] }, noun: "상담", unit: "건",
-      tabs: ["이번주", "캘린더", "피드"], cols: ["학생", "일시", "구분", "대상", "방식", "내용", "담당자", "진행"], date: ["일시"], sel: ["구분", "대상", "방식", "담당자", "진행"],
+      tabs: ["상담"], cols: ["학생", "일시", "구분", "대상", "방식", "내용", "담당자", "진행"], date: ["일시"], sel: ["구분", "대상", "방식", "담당자", "진행"],
       rows: [] },
     // 학생 › 학생일정(stusched) — 일반 표 + 캘린더 명세 값만(cal.merge = 기존 캘린더 출처 어댑터 calSrc_상담 · 문의 · 등록). 표 줄은 비어 있고 달력만 보임, 추가 · 고침은 원본 메뉴로 안내
     { id: "stusched", std: true, m: [3, 6], title: "학생일정", tn: "항목", noun: "일정", unit: "건", after: "cnstd",

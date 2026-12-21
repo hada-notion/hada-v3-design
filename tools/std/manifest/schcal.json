@@ -9,6 +9,7 @@
   "표-일괄": "none"
  },
  "domain": "plain",
+ "wrap": true,
  "extras": [
   "menus/school/school-data.js",
   "menus/school/schcal-extra.js"

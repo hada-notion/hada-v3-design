@@ -16,6 +16,7 @@
  "variant": "교과서",
  "extras": [
   "std/lib-seed.js",
+  "menus/library/lib-info.js",
   "menus/library/lib-extra.js",
   "menus/library/textbook-extra.js",
   "menus/library/subj-pick.cjs"

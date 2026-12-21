@@ -13,6 +13,7 @@
  "wrap": true,
  "extras": [
   "rec-store.js",
+  "menus/library/lib-info.js",
   "menus/ops/files-extra.js"
  ]
 }

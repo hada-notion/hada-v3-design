@@ -7,10 +7,24 @@
     const out = [], K = this.schKinds();
     this.slL().filter((s) => s.inUse !== false).forEach((s) => (s.events || []).forEach((e) => {
       const k = K.includes(e.kind) ? e.kind : '학교 행사';   /* 모르는 값은 서버 기본값 '학교 행사' */
-      out.push({ k0: 'sc:' + s.id + ':' + e.id, name: s.name + ' ' + e.name, status: k, f: { '구분': k, '학교': s.name, '학년': e.grade || '', '시작일': e.on, '종료일': e.end && e.end !== e.on ? e.end : '', '출처': e.src || '직접' } });
+      out.push({ k0: 'sc:' + s.id + ':' + e.id, name: s.name + ' ' + e.name, status: k, x: { scSid: s.id }, f: { '구분': k, '학교': s.name, '학년': e.grade || '', '시작일': e.on, '종료일': e.end && e.end !== e.on ? e.end : '', '출처': e.src || '직접' } });
     }));
     return out.sort((a, b) => String(a.f['시작일']).localeCompare(String(b.f['시작일'])) || String(a.f['학교']).localeCompare(String(b.f['학교'])));
   }
   plPerm() { const why = '학사일정은 학교 메뉴에서 고릅니다 — 학교를 열어 학사일정 탭에서 나이스로 가져오거나 고칩니다';
     return { make: { v: '불가', why }, edit: { v: '불가', why }, trash: { v: '불가', why }, trashKind: 'none' }; }
   plAddOff() { return '학사일정은 학교 메뉴의 학교 보조창(학사일정 탭)에서 가져오거나 고칩니다'; }
+  /* 보조창 · 개별 페이지 = 정보 줄 부품(5-2 학사일정, 학생 · 학교와 같은 꼴). 줄은 학교 저장에서 오는 읽기 칸 — 모두 고정 + 이유 한 줄 · 학교 줄은 ↗ 그 학교로 */
+  SPEC() { if (this._spS) return this._spS; const s = this.SPEC0(), a = s.aside || {};
+    s.aside = Object.assign({}, a, { tabs: ['정보'], infoAside: true, blocks: (r) => ({ info: Object.assign(this.scInfoSpec(r), { narrow: true }) }), page: { blocks: (r) => ({ info: this.scInfoSpec(r) }), tabs: ['정보'] } });
+    return (this._spS = s); }
+  scInfoSpec(r) { const me = this, A = (c) => String(me.attrText(r, c) || ''), sc = A('학교'), go = r.scSid ? { menu: ['학교', '학교'], row: r.scSid } : null;
+    const W = { k: 'collect', t: '학교 메뉴에서 가져오거나 고쳐요', go }, kd = A('구분'), d0 = A('시작일'), d1 = A('종료일');
+    return { title: '학사일정 정보', row: me.rowKey(r), menu: ['학교', '학사일정'], secs: [
+      { t: '기본', rows: [
+        { id: '구분', label: '구분', kind: '고정', v: me.ivChip(kd, me.optChip('구분', kd, null) || me.optGrey()), why: W },
+        { id: '학교', label: '학교', kind: '연결', v: me.ivLx('학교', sc), why: { k: 'link', go } },
+        { id: '학년', label: '학년', kind: '고정', v: A('학년') ? me.ivText(A('학년')) : me.ivDim('전 학년'), why: W },
+        { id: '시작일', label: '시작일', kind: '고정', v: me.ivText(me.ivDay(d0)), why: W },
+        { id: '종료일', label: '종료일', kind: '고정', v: d1 ? me.ivText(me.ivDay(d1)) : me.ivDim('하루'), why: W },
+        { id: '출처', label: '출처', kind: '고정', v: me.ivText(A('출처')), why: W }] }] }; }
