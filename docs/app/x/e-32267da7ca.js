@@ -1322,7 +1322,7 @@ const E=[
     o = o || {}; const lc = (t) => String(t || '').replace(/\s/g, ''), nm = Array.isArray(o.names) ? o.names.map(String) : null;
     const rows = () => this.stuIdx().filter((x) => (!o.school || lc(x.school) === lc(o.school) || lc(x.meta.split(' ')[0]) === lc(o.school)) && (!o.grade || x.grade === o.grade) && (!nm || nm.indexOf(x.name) >= 0 || nm.indexOf(x.v) >= 0) && (!o.filter || o.filter(x)));
     return { id: o.id || 'stulist', pk: o.pk || '', t: o.t || '학생', unit: '명', kinds: ['list', 'table'], rows, key: (x) => x.k, none: o.none || '해당하는 학생이 없습니다', max: o.max || 200,
-      line: (x) => ({ t: x.name, s: x.meta || '', dot: '#8DABE8' }),
+      line: (x) => { const C = this.markClr ? this.markClr('학년', x.grade) : ['#EFEEEB', '#4A4842']; const sub = [o.school ? '' : x.school, o.grade ? '' : x.grade].filter(Boolean).join(' · '); return { t: x.name, meta: sub || ' ', dot: C[1], ic: { d: this.markD ? this.markD('학생') : '', bg: C[0], ink: C[1] } }; },
       cols: [{ h: '학생', v: (x) => x.name }, { h: '학교', v: (x) => x.school, w: '112px' }, { h: '학년', v: (x) => x.grade, w: '56px', hide: 1 }],
       go: (x) => this.stuOpenGo(x.k, x.name), perm: { add: false, edit: false } };
   }
@@ -2269,38 +2269,17 @@ const E=[
 },
 {
   dashCols(D, r0, nw0) {
-    this.dashNarrowCss(); const NW = nw0 != null ? nw0 : this.dashNarrow(), S = this.state, DL = ['R', 'M', 'L'], F0 = this.cfgOf(), dlK = 'dcl:' + ((D.left || {}).id || ''), dlNow = (((F0.vw || {}).dc || {})[dlK] || {}).dcl, DM = DL.indexOf(dlNow) >= 0 ? dlNow : (DL.indexOf(D.cols) >= 0 ? D.cols : 'R');
-    const LK = D.link ? (typeof D.link === 'string' ? { l: D.link, r: D.link } : D.link) : null, sel = LK && S.dcSel ? S.dcSel : null;
+    this.dashNarrowCss(); const NW = nw0 != null ? nw0 : this.dashNarrow();
     const get = (x, k) => { if (x == null) return ''; if (x[k] != null) return x[k]; if (x.f && x.f[k] != null) return x.f[k]; let v; try { v = this.attrText ? this.attrText(x, k) : ''; } catch (e) { v = ''; } return v == null ? '' : v; };
-    const has = (x, k, v) => { const f = get(x, k), L = Array.isArray(f) ? f : String(f).split(/\s*[,·]\s*/).filter(Boolean); return L.map(String).indexOf(String(v)) >= 0; };
     const one = (B, side) => {
       const E = B ? this.embedDecl(Object.assign({ id: 'dc' + side + ':' + (B.src || '') }, B), r0 || {}) : null; if (!E) return { on: false, dcSide: String(side), dcSt: '' };
-      if (LK && side === 0) { const z0 = E.line; E.go = (x) => { const v = String(get(x, LK.l)); this.setState({ dcSel: sel && sel.v === v ? null : { v } }); };
-        E.line = (x) => { const z = z0(x); return sel && String(get(x, LK.l)) === sel.v ? Object.assign({}, z, { sel: true }) : z; }; }
-      if (LK && side === 1 && sel) { const r0 = E.rows; E.rows = () => r0().filter((x) => has(x, LK.r, sel.v)); E.t = (E.t || '') + ' · ' + sel.v; }
       if (B.order && B.order.col) { const r1 = E.rows, ord = B.order.vals || []; E.rows = () => { const ix = (x) => { const i = ord.indexOf(String(get(x, B.order.col))); return i < 0 ? ord.length : i; }; return r1().map((x, i) => [x, i]).sort((a, b) => ix(a[0]) - ix(b[0]) || a[1] - b[1]).map((q) => q[0]); }; }
       const FDe = B.fold ? (Array.isArray(B.fold) || typeof B.fold === 'string' ? { vals: [].concat(B.fold) } : B.fold) : null;
-      return this.dcBlk(E, 'c' + side, { NW, MX: D.narrowMax || 3, top: side === 1, fold: FDe ? { vals: FDe.vals.map(String), label: FDe.label || FDe.vals[0], get: (x) => get(x, FDe.col || (B.order && B.order.col)) } : null });
+      return this.dcBlk(E, 'c' + side, { NW, MX: 1e9, top: false, solo: true, fold: FDe ? { vals: FDe.vals.map(String), label: FDe.label || FDe.vals[0], get: (x) => get(x, FDe.col || (B.order && B.order.col)) } : null });
     };
-    const LF = S.dcLfK === dlK && S.dcLfT != null ? S.dcLfT : (((F0.vw || {}).dc || {})[dlK] || {}).lf, MN = '380px';
-    const dcDragX = LF != null ? 'clamp(' + MN + ', ' + (LF * 100).toFixed(2) + '%, calc(100% - ' + MN + '))' : DM === 'R' ? MN : DM === 'L' ? 'calc(100% - ' + MN + ')' : '50%';
-    return { dcOn: true, dcSegRow: false, dcDragOn: !NW, dcDragX, dcDrag: (e) => this.dcDragStart(e, dlK), dcGrid: 'position:relative;grid-template-columns:' + (NW ? 'minmax(0,1fr)' : LF != null ? 'minmax(' + MN + ',' + (LF * 1000).toFixed(0) + 'fr) minmax(' + MN + ',' + ((1 - LF) * 1000).toFixed(0) + 'fr)' : DM === 'R' ? MN + ' minmax(0,1fr)' : DM === 'L' ? 'minmax(0,1fr) ' + MN : 'minmax(0,1fr) minmax(0,1fr)') + ';gap:0;', dcSegOn: false, dcSeg: [['R', '우측 본문', 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 3v18'], ['M', '1:1', 'M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7m0-18H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7m0-18v18'], ['L', '좌측 본문', 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM15 3v18']].map(([m, label, d]) => ({ label, d, tip: label + '(왼쪽 단 ' + (m === 'R' ? '고정 · 오른쪽 본문' : m === 'L' ? '본문 · 오른쪽 단 고정' : '반 · 오른쪽 단 반') + ')', on: m === DM ? 'true' : 'false', bg: m === DM ? '#EFEEEB' : '#FFFFFF', ink: m === DM ? '#1F1E1B' : '#2E2D29', pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const F = this.cfgOf(), dc = Object.assign({}, (F.vw || {}).dc || {}); dc[dlK] = Object.assign({}, dc[dlK] || {}, { dcl: m }); this.setCfg({ vw: Object.assign({}, F.vw, { dc }) }); } })), dcList: [one(D.left, 0), one(D.right, 1)] };
+    const M = D.right ? [D.right, 1] : [D.left, 0];
+    return { dcOn: true, dcSegRow: false, dcDragOn: false, dcDragX: '0', dcDrag: null, dcGrid: 'position:relative;grid-template-columns:minmax(0,1fr);gap:0;', dcSegOn: false, dcSeg: [], dcList: [one(M[0], M[1])] };
   }
-},
-{
-  dcDragStart(e, key) {
-    if (e && e.preventDefault) e.preventDefault(); if (e && e.stopPropagation) e.stopPropagation();
-    const box = e && e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest('[data-dccols]') : null; if (!box) return;
-    const t = Date.now(); if (this._dcT && t - this._dcT < 350) { this._dcT = 0; this.dcLfSave(key, null); return; } this._dcT = t;
-    const R = box.getBoundingClientRect(), MIN = 380, ifr = [...box.querySelectorAll('iframe')]; ifr.forEach((f) => { f.style.pointerEvents = 'none'; });
-    const frac = (x) => { const w = R.width; if (w < MIN * 2) return 0.5; const lo = MIN / w, hi = 1 - MIN / w; let f = Math.max(lo, Math.min(hi, (x - R.left) / w)); const sn = [0.25, 1 / 3, 0.5, 2 / 3, 0.75].find((q) => q >= lo && q <= hi && Math.abs(q - f) * w < 12); return sn != null ? sn : f; };
-    const mv = (ev) => this.setState({ dcLfK: key, dcLfT: frac(ev.clientX) });
-    const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); ifr.forEach((f) => { f.style.pointerEvents = ''; }); const v = this.state.dcLfK === key ? this.state.dcLfT : null; this.setState({ dcLfK: null, dcLfT: null }); if (v != null) this.dcLfSave(key, Math.round(v * 1000) / 1000); };
-    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
-  }
-},
-{
-  dcLfSave(key, lf) { const F = this.cfgOf(), dc = Object.assign({}, (F.vw || {}).dc || {}), o = Object.assign({}, dc[key] || {}); if (lf == null) delete o.lf; else o.lf = lf; dc[key] = o; this.setCfg({ vw: Object.assign({}, F.vw, { dc }) }); }
 },
 {
   dashNarrowCard(c, x, kind, data, VW, G, D, bi) {
@@ -2318,7 +2297,7 @@ const E=[
     if (FD) { const r2 = E.rows, isF = (x) => FD.vals.indexOf(String(FD.get(x))) >= 0; fn = r2().filter(isF).length; E.rows = () => (FO ? r2() : r2().filter((x) => !isF(x))); }
     this.bcfgWrap(E, key);
     const NW = !!o.NW, MX = o.MX || 3, ALL = !!(this.state.dcAll || {})[key], n = NW ? E.rows().length : 0, cut = NW && !ALL && n > MX; if (cut) E.max = MX;
-    const R0 = Object.assign({ titTOn: true, titD: 'flex', titC: '#1F1E1B', titS: '14px' }, (this.embedVals1 || this.embedVals).call(this, E, {}), { titBd: NW ? '' : 'border-bottom:1px solid #EFEEEB;padding-bottom:8px;', dcSide: o.top ? '1' : '0', dcSt: NW ? (o.top ? 'border-top:1px solid #EFEEEB;padding-top:12px;' : '') : o.top ? 'border-left:1px solid #EFEEEB;padding-left:24px;' : 'padding-right:24px;',
+    const R0 = Object.assign({ titTOn: true, titD: 'flex', titC: '#1F1E1B', titS: '14px' }, (this.embedVals1 || this.embedVals).call(this, E, {}), { titBd: NW ? '' : 'border-bottom:1px solid #EFEEEB;padding-bottom:8px;', dcSide: o.top ? '1' : '0', dcSt: o.solo ? '' : NW ? (o.top ? 'border-top:1px solid #EFEEEB;padding-top:12px;' : '') : o.top ? 'border-left:1px solid #EFEEEB;padding-left:24px;' : 'padding-right:24px;',
       dcFoldOn: fn > 0, dcFoldT: FO ? '접기' : '▸ ' + (FD ? FD.label : '') + ' ' + fn, dcFold: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ dcFold: Object.assign({}, this.state.dcFold || {}, { [FK]: !FO }) }); },
       ...this.dcCfgVals(key, NW),
       dcMoreOn: NW && n > MX, dcMoreT: o.go ? '모두 보기 ›' : cut ? '모두 보기 ›' : '접기', dcMore: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (o.go) { o.go(e); return; } this.setState({ dcAll: Object.assign({}, this.state.dcAll || {}, { [key]: !ALL }) }); } });
@@ -2927,26 +2906,38 @@ const E=[
     ]; }
 },
 {
+  asTgOk() { if (typeof this.pcInfo === 'function' && this.pcInfo()) return false; const A = this.SPEC().aside; if (!A || this.asideBlock()) return false; return (this.rows() || []).length > 0; }
+},
+{
+  asTgOpen() { const S = this.state; return S.aside !== false && !S.none && !!(this.rows() || [])[S.row]; }
+},
+{
+  asTgGo() { if (!this.asTgOk()) return false; if (this.asTgOpen()) { this.setState({ aside: false, none: true }); return true; } const n = (this.rows() || []).length, r = typeof this.state.row === 'number' && this.state.row >= 0 && this.state.row < n ? this.state.row : 0; this.setState({ row: r, aside: true, none: false, dtab: 0 }); return true; }
+},
+{
+  asTgVals(v, accent) { const ok = this.asTgOk(), on = ok && this.asTgOpen(); v.asTgOn = ok; v.asTgP = on ? 'true' : 'false'; v.asTgT = (on ? '보조창 닫기' : '보조창 열기') + ' (Alt+])'; v.asTgBg = on ? 'var(--강조-연한바탕, #E8EDF8)' : 'transparent'; v.asTgIc = on ? accent : '#2E2D29'; v.asTg = () => this.asTgGo(); }
+},
+{
   sbTools(accent) { const st = this.state, CF = this.cfgOf(), D = this.dirtyOf();
     const L0 = [{ label: '필터', i: 1, icon: 'M22 3H2l8 9.5V19l4 2v-8.5z' }, { label: '정렬', i: 2, icon: 'M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4' }, { label: '그룹화', i: 6, icon: 'M12 2 2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5', gr: 1 }, { label: '숨기기', i: 3, icon: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' }, { label: '레이아웃', i: 4, icon: [this.icn().tbl, this.icn().card, 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01', 'M3 4h18v18H3zM16 2v4M8 2v4M3 10h18', 'M18 20V10M12 20V4M6 20v-6', 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3', this.ckIcon(), null, 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM21 15l-5-5L5 21'][this.nvw(CF.vw).mode] || this.icn().tbl }].filter((t) => !(t.i === 6 && (this.nvw(CF.vw).mode === 3 || this.nvw(CF.vw).mode === 4)))
       .filter((b) => !b.gr || [0, 1, 2, 6, 8].includes(this.nvw(CF.vw).mode))
-      .filter(() => this.lyCur() === 1)
+      .filter(() => !(this.isChart && this.isChart((this.state || {}).stab || 0)))
       .map((b) => { const i = b.i, act = i === 1 ? CF.fl.rules.length > 0 : (i === 2 ? CF.so.length > 0 : (i === 6 ? CF.gr.length > 0 : false)), cnt = i === 1 ? CF.fl.rules.length : (i === 2 ? CF.so.length : (i === 6 ? CF.gr.length : 0)), open = st.pop === 't' + i, dty = !!D['t' + i];
         return Object.assign({}, b, { k: 't' + i, on: open ? 'true' : 'false', dty: dty ? '1' : '0', bg: dty ? '#FDEBD9' : (open ? 'var(--강조-연한바탕, #E8EDF8)' : 'transparent'), ink: dty ? '#8A4A0B' : (open || act ? accent : '#2E2D29'), cOn: cnt > 0, cnt: String(cnt), tip: '', pick: (e) => this.popFrom(e, 't' + i) }); }); return L0.concat(this.sbEdTool(accent)); }
 },
 {
-  lyCur() { const j = (this.state || {}).stab || 0; if (!this.isChart || !this.isChart(j)) return 1; const D = this.dashSpec ? this.dashSpec(j) : null; return D && D.cols ? 2 : 3; }
+  lyCur() { const j = (this.state || {}).stab || 0; if (!this.isChart || !this.isChart(j)) return 1; const D = this.dashSpec ? this.dashSpec(j) : null; return D && D.cols ? 1 : 2; }
 },
 {
-  lyKind() { return ['', '1단', '2단', '격자'][this.lyCur()]; }
+  lyKind() { return ['', '데이터베이스', '대시보드'][this.lyCur()]; }
 },
 {
   sbLy() { const cur = this.lyCur(), stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
-    const T = [[1, '1단', '이 탭은 ' + this.lyKind() + '입니다'], [2, '2단', '2단은 단형 탭(예: 신규문의 › 등록일정)에서 씁니다'], [3, '격자', '격자는 현황 탭(카드)에서 씁니다']];
-    return this.segMake(T.map(([k, t, tip]) => ({ t, on: cur === k, dim: cur !== k, go: (e) => { stop(e); if (cur !== k) this.flash(tip); } })), { aria: '화면 나눔', st: 'flex:none;margin-right:8px' }); }
+    const T = [[1, '데이터베이스', '데이터베이스는 보기 하나가 페이지를 채우는 탭(표 · 목록 · 캘린더)에서 씁니다'], [2, '대시보드', '대시보드는 현황 탭(격자 카드)에서 씁니다']];
+    return this.segMake(T.map(([k, t, tip]) => ({ t, on: cur === k, dim: cur !== k, go: (e) => { stop(e); if (cur !== k) this.flash(tip); } })), { aria: '레이아웃', st: 'flex:none;margin-right:8px' }); }
 },
 {
-  sbEdTool(accent) { const st = this.state; if (!this.isChart(st.stab || 0) || !this.dashSpec || !this.dashSpec() || this.lyCur() !== 3) return []; const ed = !!st.dEd;
+  sbEdTool(accent) { const st = this.state; if (!this.isChart(st.stab || 0) || !this.dashSpec || !this.dashSpec() || this.lyCur() !== 2) return []; const ed = !!st.dEd;
     return [{ label: ed ? '완료' : '편집', i: 'ed', k: 'ted', icon: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z', on: ed ? 'true' : 'false', dty: '0', bg: ed ? 'var(--강조-연한바탕, #E8EDF8)' : 'transparent', ink: ed ? accent : '#2E2D29', cOn: false, cnt: '0', tip: '', pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState(ed ? { dEd: false, dAdd: false, dDrag: null } : { dEd: true, dg: 0, chg: null, chPop: false, dAdd: false, pop: null }); } }]; }
 },
 {
@@ -3135,7 +3126,7 @@ const E=[
 {
   vpGroups() { const NV = this.nvw(this.cfgOf().vw), cC = this.calCfg(), okC = cC ? this.calViewOk(cC) : [], CVN = ['일정 목록', '주간', '월간', '연간', '근무표']; let kd = []; try { kd = this.chSumOk() ? (this.chCfg(NV).kinds || []) : []; } catch (e) { kd = []; }
     const D = (a) => a.map(([k, show]) => ({ k, show: !!show }));
-    return [{ k: '표', show: true, details: D([['표', 1], ['교차표', this.SPEC().matrix || this.mxAuto()]]) }, { k: '목록', show: true, details: D([['목록', 1], ['카드', 1]]) }, { k: '갤러리', show: this.imgCols().length > 0, details: D([['가로', 1], ['세로', 1]]) }, { k: '캘린더', show: !!cC, details: D(CVN.map((n, i) => [n, okC.includes(i)])) }, { k: '피드', show: !!this.feedOf(), details: D([['속성 줄', typeof this.fdLineOn === 'function' && this.fdLineOn()], ['댓글', 1]]) }, { k: '요약', show: typeof this.lyKind === 'function' && this.lyKind() === '격자' && this.chSumOk(), details: D([['숫자 카드', typeof this.chKpiOn === 'function' && this.chKpiOn()], ['막대', kd.some((x) => x === 'bar' || x === 'hbar')], ['선', kd.includes('line')], ['원', kd.includes('pie')], ['기간', typeof this.chPeriodOn === 'function' && this.chPeriodOn()]]) }]; }
+    return [{ k: '표', show: true, details: D([['표', 1], ['교차표', this.SPEC().matrix || this.mxAuto()]]) }, { k: '목록', show: true, details: D([['목록', 1], ['카드', 1]]) }, { k: '갤러리', show: this.imgCols().length > 0, details: D([['가로', 1], ['세로', 1]]) }, { k: '캘린더', show: !!cC, details: D(CVN.map((n, i) => [n, okC.includes(i)])) }, { k: '피드', show: !!this.feedOf(), details: D([['속성 줄', typeof this.fdLineOn === 'function' && this.fdLineOn()], ['댓글', 1]]) }, { k: '요약', show: typeof this.lyKind === 'function' && this.lyKind() === '대시보드' && this.chSumOk(), details: D([['숫자 카드', typeof this.chKpiOn === 'function' && this.chKpiOn()], ['막대', kd.some((x) => x === 'bar' || x === 'hbar')], ['선', kd.includes('line')], ['원', kd.includes('pie')], ['기간', typeof this.chPeriodOn === 'function' && this.chPeriodOn()]]) }]; }
 },
 {
   lyPop(v) {
@@ -3863,7 +3854,7 @@ const E=[
     if (!E0 && !CL && pgOn && !isNw && sel0 && this._frMenu) { const g = this._frMenu[this.state.rs], m = g && g[1][this.state.ss]; if (m) E0 = { id: 'pg-info', t: tabs[ti] || '정보', menu: { at: '#/' + g[0] + '/' + m[0], f: [], open: String(this.rowKey(r)) } }; }
     const PTK = E0 && E0.id !== 'pg-info' && tabs[ti] ? this.ptKey(tabs[ti]) : '';
     if (E0 && PTK) this.tabAuto(E0, PTK);
-    if (pgOn && E0 && E0.menu && !isNw) { let ic = ''; try { const G0 = (this._frMenu || [])[this.state.rs], M0 = G0 && G0[1][this.state.ss]; ic = (G0 && M0 && this.markDOf(G0[0], M0[0])) || (this.mnIcAll()[this.mnKey()] || {}).d || ''; } catch (e) { ic = ''; } if (!ic && typeof document !== 'undefined') { const q = document.querySelector('[data-pghead] .tic path'); ic = q ? q.getAttribute('d') || '' : ''; } E0.menu = Object.assign({}, E0.menu, { pc: Object.assign({ t: String((r && r.name) || '').split('\u2063')[0].trim(), ic, tabs: tabs.slice(), ips: tabs.map((t) => (/일정|캘린더/.test(t) ? 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z' : '')), on: ti }, ((MH) => (MH ? { bg: MH.bg, ink: MH.ink, sub: MH.sub, st: B && B.t && !(this.SPEC().mark || {}).noSt ? { t: String(B.t), dot: B.dot || B.ink || '' } : null } : { bg: this.iconColor(r)[0], ink: this.iconColor(r)[1] }))(typeof this.markHead === 'function' ? this.markHead(r) : null)) }); if (!this._pcMsg && typeof window !== 'undefined') { this._pcMsg = 1; window.addEventListener('message', (e) => { if (e && e.data && e.data.hadaLx && this.state.pg) { this.setState({ lx: e.data.hadaLx }); return; } const j = e && e.data && e.data.hadaPgTab; if (j == null || !this.state.pg) return; this.setState({ dtab: j, emDr: null, cs: null }); }); } }
+    if (pgOn && E0 && E0.menu && !isNw) { let ic = ''; try { const G0 = (this._frMenu || [])[this.state.rs], M0 = G0 && G0[1][this.state.ss]; ic = (G0 && M0 && this.markDOf(G0[0], M0[0])) || (this.mnIcAll()[this.mnKey()] || {}).d || ''; } catch (e) { ic = ''; } if (!ic && typeof document !== 'undefined') { const q = document.querySelector('[data-pghead] .tic path'); ic = q ? q.getAttribute('d') || '' : ''; } E0.menu = Object.assign({}, E0.menu, { pc: Object.assign({ t: String((r && r.name) || '').split('\u2063')[0].trim(), ic, tabs: tabs.slice(), ips: tabs.map((t) => (/일정|캘린더/.test(t) ? 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z' : '')), on: ti, rk: String((r && this.rowKey(r)) || '') }, ((MH) => (MH ? { bg: MH.bg, ink: MH.ink, sub: MH.sub, st: B && B.t && !(this.SPEC().mark || {}).noSt ? { t: String(B.t), dot: B.dot || B.ink || '' } : null } : { bg: this.iconColor(r)[0], ink: this.iconColor(r)[1] }))(typeof this.markHead === 'function' ? this.markHead(r) : null)) }); if (!this._pcMsg && typeof window !== 'undefined') { this._pcMsg = 1; window.addEventListener('message', (e) => { if (e && e.data && e.data.hadaLx && this.state.pg) { this.setState({ lx: e.data.hadaLx }); return; } const j = e && e.data && e.data.hadaPgTab; if (j == null || !this.state.pg) return; this.setState({ dtab: j, emDr: null, cs: null }); }); } }
     v.em = this.embedVals(E0, c);
     if (pgOn && !isNw && E0 && E0.menu && E0.menu.pc && v.em && v.em.mOn) v.em.mFr = this.pgFrames(A, r, c, tabs, ti, NT, E0, v.em.mSrc);
     const CWP = pgOn && v.em && v.em.cwOn ? v.em.cw : null; if (CWP) v.em.cw = Object.assign({}, CWP, { pn: { on: false } });
@@ -3889,7 +3880,7 @@ const E=[
       errOn: !!(nw && nw.errOn), errT: nw ? nw.errT || '' : '',
       bOn: !!B && !(!isNw && (this.SPEC().mark || {}).noSt), bT: B ? B.t : '', bBg: B ? B.bg : '', bInk: B ? B.ink : '', bTip: B ? B.tip || '' : '', bChipOn: false, bDotOn: !!B && !(!isNw && (this.SPEC().mark || {}).noSt), bDot: B ? B.dot || B.ink || '' : '',      info: (() => { const L = ((isNw ? H.nwInfo : H.info) || []).filter(Boolean), i = !isNw && B && B.t && (bcN || String(B.t) === String(r.status)) ? L.findIndex((x) => String(x) === String(B.t)) : -1; return (i >= 0 ? L.filter((x, k) => k !== i) : L).join(' · ') || ' '; })(),
       tabsOn: !isNw && tabs.length > 1, cwOn: !!CWP, cw: CWP || { pn: { on: false }, vsOn: false, calViews: [] }, lineOn: isNw || tabs.length < 2,
-      tabs: tabs.map((label, i) => ({ label: (A.tabT && sel0 && !isNw ? A.tabT(r, label) : '') || label, on: ti === i, nOn: !!(A.tabN && sel0 && !isNw && A.tabN(r, label, c) !== '' && A.tabN(r, label, c) != null), n: A.tabN && sel0 && !isNw ? String(A.tabN(r, label, c) ?? '') : '', line: ti === i ? accent : 'transparent', ink: ti === i ? '#1F1E1B' : '#6B6962', weight: ti === i ? 700 : 500, pick: () => { const g = this.state.ce && this.state.ce.ghost; this.setState(Object.assign({ dtab: i, emDr: null, cs: null }, g ? { ce: null } : {})); if (g && typeof document !== 'undefined' && document.activeElement && document.activeElement.matches && document.activeElement.matches('input[data-ce]')) document.activeElement.blur(); } })),
+      tabs: tabs.map((label, i) => ({ label: (A.tabT && sel0 && !isNw ? A.tabT(r, label) : '') || label, on: ti === i, line: ti === i ? accent : 'transparent', ink: ti === i ? '#1F1E1B' : '#6B6962', weight: ti === i ? 700 : 500, pick: () => { const g = this.state.ce && this.state.ce.ghost; this.setState(Object.assign({ dtab: i, emDr: null, cs: null }, g ? { ce: null } : {})); if (g && typeof document !== 'undefined' && document.activeElement && document.activeElement.matches && document.activeElement.matches('input[data-ce]')) document.activeElement.blur(); } })),
       imgOn: !!I, imgT: I ? I.title || '그림' : '', imgSrc: I ? I.src || '' : '', imgHas: !!(I && I.src), imgNo: !!(I && !I.src), imgAlt: I ? I.alt || '' : '', imgPick: (I && I.pick) || no, imgDel: (I && I.del) || no, imgDov: D.dov || no, imgDlv: D.dlv || no, imgDrop: D.drop || no,
       propsOn: !!(K.secs && K.secs.length), ...this.asSegVals(K.secs || [], pgOn || isNw),
       docOn: !!DC, docV: DC ? DC.v || '[]' : '[]', docPh: DC ? DC.ph || '' : '', docLb: DC ? DC.label || '기록' : '', docIn: (DC && DC.change) || no,
@@ -5104,7 +5095,7 @@ const E=[
 {
   embSrcOf(E, nt) {
     if (!E || !E.menu || typeof window === 'undefined' || !window.hadaPage || !window.hadaPage.embSrc) return '';
-    const EC = (this._embC = this._embC || {}), ck = (E.id || E.t) + '|' + E.menu.at + '|' + (E.menu.tab || '') + '|' + (nt ? 1 : 0) + '|' + (E.menu.pc ? JSON.stringify({ tabs: E.menu.pc.tabs, on: E.menu.pc.on }) : '') + '|' + (E.menu.open || ''), fj = JSON.stringify(E.menu.f || []), pj = E.menu.pc ? JSON.stringify(E.menu.pc) : '';
+    const EC = (this._embC = this._embC || {}), ck = (E.id || E.t) + '|' + E.menu.at + '|' + (E.menu.tab || '') + '|' + (nt ? 1 : 0) + '|' + (E.menu.pc ? JSON.stringify({ tabs: E.menu.pc.tabs, on: E.menu.pc.on, rk: E.menu.pc.rk }) : '') + '|' + (E.menu.open || ''), fj = JSON.stringify(E.menu.f || []), pj = E.menu.pc ? JSON.stringify(E.menu.pc) : '';
     let src; if (EC[ck]) { src = EC[ck].src; if (EC[ck].pj !== pj) { EC[ck].pj = pj; const pc = E.menu.pc; setTimeout(() => { try { const fr = [...document.querySelectorAll('iframe[data-pgemb]')].find((q) => q.getAttribute('src') === src); if (fr && fr.contentWindow) fr.contentWindow.postMessage({ hadaPc: pc }, '*'); } catch (e) { } }, 0); } if (EC[ck].fj !== fj) { EC[ck].fj = fj; setTimeout(() => { try { const fr = [...document.querySelectorAll('iframe[data-pgemb]')].find((q) => q.getAttribute('src') === src); if (fr && fr.contentWindow) fr.contentWindow.postMessage({ hadaFilter: E.menu.f || [] }, '*'); } catch (e) { } }, 0); } } else { src = window.hadaPage.embSrc(E.menu.at, E.menu.f, E.menu.tab, E.menu.pd, E.menu.open || undefined, nt ? 0 : undefined, E.menu.pc); if (src) EC[ck] = { src, fj, pj }; }
     return src || '';
   }
@@ -7825,7 +7816,7 @@ const E=[
 },
 {
   cnEm(r) { const pk = this.rowKey(r), s0 = (r.stu || [])[0], L = s0 ? this.recL().filter((x) => (x.stu || []).includes(s0) && x.id !== r.id && x.kind === '상담' && String(x.at || '') < String(r.at || '')) .sort((a, b) => b.at.localeCompare(a.at)) : [];
-    return { id: 'cnstu', pk, t: s0 ? s0 + ' 학생의 이전 상담' : '이전 상담', unit: '건', kinds: ['list', 'cal'], rows: () => L, key: (x) => x.id, date: (x) => String(x.at || '').slice(0, 10), base: L.length ? L.map((x) => String(x.at || '').slice(0, 10)).sort().pop() : undefined, dot: (x) => (this.cnC()[this.recSt(x)] || ['', '#8DABE8'])[1], none: s0 ? '이 학생의 이전 상담이 없습니다' : '학생을 먼저 고릅니다',
+    return { id: 'cnstu', pk, t: s0 ? s0 + ' 학생의 이전 상담' : '이전 상담', unit: '건', kinds: ['cal'], calView: '목록', rows: () => L, key: (x) => x.id, date: (x) => String(x.at || '').slice(0, 10), base: L.length ? L.map((x) => String(x.at || '').slice(0, 10)).sort().pop() : undefined, dot: (x) => (this.cnC()[this.recSt(x)] || ['', '#8DABE8'])[1], none: s0 ? '이 학생의 이전 상담이 없습니다' : '학생을 먼저 고릅니다',
       line: (x) => { const st = this.cnKind(x), C = this.cnK()[st] || (this.optClr('기본') || ['#EFEEEB', '#6B6962']); return { t: this.cnNm(x), s: [this.recFmt(x.at), this.recPlain(x.md).slice(0, 40)].filter(Boolean).join(' · '), b: st, bBg: C[0], bInk: C[1], dot: C[1] }; },
       detail: (x) => [['일시', this.recFmt(x.at)], ['담당자', x.by || '']],
       doc: (x) => { const HD = typeof window !== 'undefined' && window.HadaDocMd, md = String(x.md || '').trim(); return HD ? HD.fromMd(md || '내용이 없습니다') : [{ t: 'p', h: md || '내용이 없습니다' }]; },
@@ -7849,14 +7840,14 @@ const E=[
     head: (r) => ({ info: [r.kd, this.recFmt(r.at)] }), blocks: (r, c, tab) => (tab === '기록' ? this.cnDocBlock(r) : this.cnBlocks(r, c, this.cnCols())) }; }
 },
 {
-  lineSq(z, hasDate) { const c0 = z.dot || '#8DABE8'; return { sqOn: !hasDate, sqBg: /^#[0-9a-f]{6}$/i.test(c0) ? c0 + '33' : '#EFEEEB', ini: z.ini != null ? String(z.ini) : String(z.t || '').trim().charAt(0), dotD: hasDate ? 'block' : 'none' }; }
+  lineSq(z, hasDate) { const c0 = z.dot || '#8DABE8', IC = z.ic && z.ic.d ? z.ic : null; if (IC) return { sqOn: !hasDate, sqBg: IC.bg || '#EFEEEB', icOn: true, icD: IC.d, icInk: IC.ink || '#4A4842', ini: '', dotD: hasDate ? 'block' : 'none' }; return { sqOn: !hasDate, sqBg: /^#[0-9a-f]{6}$/i.test(c0) ? c0 + '33' : '#EFEEEB', icOn: false, icD: '', icInk: '', ini: z.ini != null ? String(z.ini) : String(z.t || '').trim().charAt(0), dotD: hasDate ? 'block' : 'none' }; }
 },
 {
   lineRow(z, o) {
     const AVP = this.avPal ? this.avPal() : [['#EFEEEB', '#2E2D29']], avH = (n) => { let h = 0; String(n || '').split('').forEach((c) => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return AVP[h % AVP.length]; };
     const v2 = !!o.two || !!(z.who || z.at || z.meta), wn = String(z.who || '').trim(), AV = avH(wn);
       return Object.assign({ t: z.t, s: z.s || '', b: z.b || '', sel: z.sel ? '1' : '0', key: (e) => { if (e && e.target !== e.currentTarget) return; if (e && (e.key === 'Enter' || e.key === ' ')) { if (e.preventDefault) e.preventDefault(); if (o.pick) o.pick(e); } }, actsOn: !!(z.acts && z.acts.length), acts: (z.acts || []).map((a) => ({ t: a.t, label: a.label || a.t, go: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (a.go) a.go(e); } })), bOn: !v2 && !!z.b, bBg: z.bBg || '#EFEEEB', bInk: z.bInk || '#2E2D29', dot: z.dot || '#8DABE8', pick: o.pick,
-        v2, v1: !v2, rh: v2 ? '56px' : '44px', whoOn: !!wn, who: wn, avIni: wn.slice(-1), avBg: AV[0], avInk: AV[1], atOn: !!z.at, at: z.at || '', metaOn: !!z.meta, meta: z.meta || '', stOn: v2 && !!z.st, st: z.st || '', stInk: z.stInk || z.dot || '#2E2D29', bb: v2 ? '1px solid #EFEEEB' : '0' }, this.lineSq(z, !!o.date), v2 ? { sqOn: false, dotD: 'none' } : {}); }
+        v2, v1: !v2, rh: v2 ? '56px' : '44px', whoOn: !!wn, who: wn, avIni: wn.slice(-1), avBg: AV[0], avInk: AV[1], atOn: !!z.at, at: z.at || '', metaOn: !!z.meta, meta: z.meta || '', stOn: v2 && !!z.st, st: z.st || '', stInk: z.stInk || z.dot || '#2E2D29', bb: v2 ? '1px solid #EFEEEB' : '0' }, this.lineSq(z, !!o.date), v2 ? { sqOn: false, dotD: 'none' } : {}, { sq2On: v2 && !!(z.ic && z.ic.d) }); }
 },
 {
   optMVals(v) { const S = this.state; v.fdInM = this.fieldInCss('M'); v.fdInL = this.fieldInCss('L'); v.fdInE = this.fieldEditCss(); v.fdInC = this.fieldCellCss(); v.fdBare = this.fieldBareCss(); v.fdBox = this.fieldBoxCss(); v.chipM = this.optChipCss('M'); v.chipS = this.optChipCss('S');
@@ -8526,7 +8517,7 @@ const E=[
   headApply(v) {
     const S = this.state, accent = v.accent, IC = this.icn();
     this.lkArrive(this.TL()); v.lkBtns = [];
-    { const TL = this.TL(); const cur = Math.min(S.stab || 0, Math.max(TL.length - 1, 0)); v.tabs = TL.map(([label, k, uid], j) => { const on = cur === j; return { label: k >= 0 ? label + ' ' + (uid ? this.tabCount(j) : this.tabCount(j)) : label, ip: (uid && this.uvShared(uid)) ? 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75' : k === -1 ? 'M18 20V10M12 20V4M6 20v-6' : ([IC.tbl, IC.card, 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01', 'M3 4h18v18H3zM16 2v4M8 2v4M3 10h18', 'M18 20V10M12 20V4M6 20v-6', 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3', this.ckIcon(), null, 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM21 15l-5-5L5 21'][this.cfgOf(j).vw.mode] || IC.tbl), on, k: String(j), disp: (S.tHide || []).includes(j) && !on ? 'none' : 'inline-flex', line: 'transparent', ink: on ? '#1F1E1B' : '#6B6962', weight: on ? 700 : 500, pick: () => this.tabClick(j) }; }); if (v.tabs.length === 1 && !(this.state.rs === 0 && this.SPEC().baseAlt)) v.tabs[0].disp = 'none'; this.baseAltTab(v); this.pcTabs(v, cur); v.tools = this.headTools(accent); v.sbTools = this.sbTools(accent); v.sbLy = this.sbLy(); v.sbOn = this.sbOn();
+    { const TL = this.TL(); const cur = Math.min(S.stab || 0, Math.max(TL.length - 1, 0)); v.tabs = TL.map(([label, k, uid], j) => { const on = cur === j; return { label: k >= 0 ? label + ' ' + (uid ? this.tabCount(j) : this.tabCount(j)) : label, ip: (uid && this.uvShared(uid)) ? 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75' : k === -1 ? 'M18 20V10M12 20V4M6 20v-6' : ([IC.tbl, IC.card, 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01', 'M3 4h18v18H3zM16 2v4M8 2v4M3 10h18', 'M18 20V10M12 20V4M6 20v-6', 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3', this.ckIcon(), null, 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM21 15l-5-5L5 21'][this.cfgOf(j).vw.mode] || IC.tbl), on, k: String(j), disp: (S.tHide || []).includes(j) && !on ? 'none' : 'inline-flex', line: 'transparent', ink: on ? '#1F1E1B' : '#6B6962', weight: on ? 700 : 500, pick: () => this.tabClick(j) }; }); if (v.tabs.length === 1 && !(this.state.rs === 0 && this.SPEC().baseAlt)) v.tabs[0].disp = 'none'; this.baseAltTab(v); this.pcTabs(v, cur); v.tools = this.headTools(accent); this.asTgVals(v, accent); v.sbTools = this.sbTools(accent); v.sbLy = this.sbLy(); v.sbOn = this.sbOn();
       { const SC = this.scSc() || null, CC = this.SPEC().condChips || [], tt = this.tabOf(S.stab || 0), on = this.scView() || (!SC && CC.length > 0 && (!tt || (tt.status == null && !tt.rows)) && !this.isChart(S.stab || 0)); v.scOn = on; v.scLabel = (SC && SC.label) || '거르기'; v.scChips = []; if (on) { const j = S.stab || 0, pool = this.flRows(this.pmRows(this.rows(j).filter((r) => !r.draft && this.brOk(r)), j), j), sel = SC ? this.scSet() : new Set(), ccs = this.ccSet(), SV = SC ? (SC.vals || []) : []; v.scChips = SV.map((x) => { const n = pool.filter((r) => [].concat(this.scK(r)).includes(x)).length, o = sel.has(x); return { v: x, label: x, n: String(n), on: o ? 'true' : 'false', mk: o ? '✓' : '', cbg: o ? accent : 'transparent', bd: o ? accent : '#CFCCC5', pick: () => this.scTog(x) }; }).concat(CC.map((c) => { const n = pool.filter((r) => { try { return !!c.test(r); } catch (e) { return false; } }).length, o = ccs.has(c.id); return { v: 'cc:' + c.id, label: c.label, n: String(n), on: o ? 'true' : 'false', mk: o ? '✓' : '', cbg: o ? accent : 'transparent', bd: o ? accent : '#CFCCC5', pick: () => this.ccTog(c.id) }; })); const sOn = SV.filter((x) => sel.has(x)), cOn = CC.filter((c) => ccs.has(c.id)).map((c) => c.label), sT = sOn.length === SV.length ? '전체' : (sOn.length === 0 ? '없음' : (sOn.length <= 2 ? sOn.join('·') : sOn[0] + ' 외 ' + (sOn.length - 1))); v.scSum = SC ? sT + (cOn.length ? ' · ' + cOn.join('·') : '') : (cOn.length ? cOn.join('·') : '전체'); } v.scOpen = !!S.scMenu && v.scOn; v.scExp = v.scOpen ? 'true' : 'false'; v.scMenuTog = () => this.scMenuTog(); v.scOls = v.scOn && !(this._calDup && this.nvw(this.cfgOf().vw).mode === 3) ? [this.optListMake({ id: "st", col: v.scLabel, label: v.scLabel, show: true, open: v.scOpen, tog: v.scMenuTog, close: () => this.setState({ scMenu: false }), trigT: v.scSum, items: v.scChips.map((c) => Object.assign({ t: c.label, on: c.on === "true", pick: c.pick }, this.scTagC(c.v) || {})) })] : []; }
       this.pmVals(v);  v.addSlotOn = true; v.vhOn = !!( v.dcSegOn || (v.lkBtns || []).length); v.tsIcOn = !S.tsOn && !this.isChart(cur) && this.srchOn(); v.tsOpen = () => this.tsOpen(); v.tsIcC = (S.tsq || '').trim() ? this.OPTPAL0()[3][5] : '#6B6962'; v.wzWarnInk = this.OPTPAL0()[3][3]; v.wzWarnBg = this.OPTPAL0()[4][2];
       v.tsKey = (e) => { if (!e || e.key !== 'Escape') return; if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); if ((this.state.tsq || '').trim()) this.setState({ tsq: '' }); else this.tsClose(true); };
@@ -10023,7 +10014,7 @@ const E=[
 {
   schEm(r) { const pk = this.rowKey(r), d0 = String(r.date || '').replace(/\./g, '-'), ym = d0.slice(0, 7), dd = (x) => String(x.date || '').replace(/\./g, '-'), KC = ((M) => { const o = {}; Object.keys(M).forEach((k) => { o[k] = M[k][1]; }); return o; })(this.kindC()), KN = (k) => (this.kindNew ? this.kindNew(k) : k);
     const L = this.schData().filter((x) => dd(x).slice(0, 7) === ym || (x.end && String(x.end || '').replace(/\./g, '-').slice(0, 7) >= ym && dd(x).slice(0, 7) <= ym)).sort((a, b) => (dd(a) < dd(b) ? -1 : 1));
-    return { id: 'schmon', pk, base: d0 || undefined, t: (+ym.slice(5, 7) || '') + '월 일정', unit: '개', kinds: ['cal', 'list'], rows: () => L, key: (x) => this.rowKey(x), none: '이달 일정이 없습니다',
+    return { id: 'schmon', pk, base: d0 || undefined, t: (+ym.slice(5, 7) || '') + '월 일정', unit: '개', kinds: ['cal'], rows: () => L, key: (x) => this.rowKey(x), none: '이달 일정이 없습니다',
       line: (x) => ({ t: x.name, s: [x.kind, (+dd(x).slice(5, 7)) + '/' + (+dd(x).slice(8, 10)) + (x.end ? ' – ' + (+String(x.end || '').replace(/\./g, '-').slice(5, 7)) + '/' + (+String(x.end || '').replace(/\./g, '-').slice(8, 10)) : ''), x.st ? x.st + '–' + x.et : ''].filter(Boolean).join(' · '), dot: KC[x.kind] || '#6B6962' }),
       date: (x) => dd(x), end: (x) => (x.end ? dd({ date: x.end }) : ''), dot: (x) => KC[KN(x.kind)] || '#6B6962', leg: Object.keys(KC).map((t) => ({ t, c: KC[t] })),
       detail: (x) => [['일정', x.name], ['종류', x.kind], ['날짜', x.date + (x.end ? ' – ' + x.end : ''), !!x.em], ['시간', x.st ? x.st + '–' + x.et : ''], ['장소', x.place], ['대상', x.who]],
