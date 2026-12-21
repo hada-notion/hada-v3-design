@@ -12,6 +12,9 @@
       const v = !tx ? this.ivEmpty() : isD ? this.ivText(this.ivDay(tx)) : this.stuColQ && this.stuColQ(col.name) ? this.ivPer(tx) : sel && !ms ? this.ivChip(tx, chip(tx)) : this.ivText(tx);
       const o = { id: col.key || col.name, label: col.name, kind, v };
       if (kind !== '입력') { o.why = { k: WK[t] || 'given' }; return o; }
+      if (col.type === 'cyc' && col.set) { const S = col.states || [], cy = (q) => (S.find((s) => s.v === q) || {}).c || this.optGrey();   /* 순환 칩 칸(출결 등) = 표 칩과 같은 상태 · 같은 저장(col.set) */
+        if (col.ro && col.ro(r)) { o.kind = '고정'; o.why = { k: 'given' }; return o; }
+        o.v = raw ? this.ivChip(raw, cy(raw)) : this.ivEmpty(); o.edit = { type: 'sel', value: raw, options: S.filter((s) => s.v).map((s) => s.v), chip: cy, save: (x) => { col.set(r, x); return ''; } }; return o; }
       if (ms) { const L = this.ceOptsOf(col.name, r) || []; o.edit = { type: 'pick', value: tx, on: tx.split(/\s*,\s*/).filter(Boolean), cands: L.map((q) => ({ k: q, t: q })), save: (x) => put(col, x) }; }
       else if (sel) o.edit = { type: 'sel', value: raw || tx, options: this.ceOptsOf(col.name, r) || [], chip, save: (x) => put(col, x) };
       else if (isD) { const dash = String((this.rows().map((x) => x[col.key]).find(Boolean)) || '').indexOf('-') > 0; o.edit = { type: 'date', value: raw, save: (x) => put(col, dash ? String(x).replace(/\./g, '-') : x) }; }   /* 날짜 글 꼴 = 그 칸에 이미 쓰인 꼴(- 또는 .) */
