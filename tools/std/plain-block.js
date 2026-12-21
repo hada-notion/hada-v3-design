@@ -10,7 +10,7 @@
     aside: { label: P.noun + ' 상세 서랍',
       tabs: (P.feed && P.feed.body) || P.doc ? (r) => ['정보'].concat(this.plFeedOn() ? [] : ['기록'], P.rel ? ['관련 기록'] : [], this.plZT ? this.plZT(r).map((z) => z.tab) : []) : (this.plZT ? (r) => ['정보'].concat(this.plZT(r).map((z) => z.tab)) : ['정보']),   /* 명세 doc = 피드 없이 기록 탭만(할 일 · 보고서 · 학습기록, 대표 261211) · 화면 extra의 plZT() = 아래 기록 탭 [{ tab, em(r) }](칩 + 끼움, 타고다니기 지도 261213) */
       em: (r, c, tab) => { const z = this.plZT ? this.plZT(r).find((q) => q.tab === tab) : null; return z ? z.em(r) : (tab === '관련 기록' ? this.plRelEm(r) : null); }, tabT: (r, t) => (t === '관련 기록' && P.rel && r[(P.cols.find((x) => x.name === P.rel.by) || {}).key] ? r[(P.cols.find((x) => x.name === P.rel.by) || {}).key] + ' 관련 기록' : ''),
-      infoAside: !!this.plInfo || undefined, head: (r) => ({ info: [r.status].concat(P.cols.slice(0, 2).map((c) => r[c.key]).filter(Boolean)) }), blocks: (r, c, tab) => (tab === '기록' ? this.plDocBlock(r) : this.plBlocks(r, c)), page: this.plPage ? this.plPage() : undefined, ...(P.aside || {}) },   /* 명세 aside(JSON 값만 — label · tabs · page 등)를 칸 단위로 덮음(함수 꼴 em · blocks · head · vals는 화면 덧붙임) */   /* 개별 페이지 선언(aside.page) — 화면 extra의 plPage(예: 수강학생 = 탭 구분) */
+      infoAside: !!this.plInfo || undefined, head: (r) => ({ info: [r.status].concat(P.cols.slice(0, 2).map((c) => r[c.key]).filter(Boolean)) }), blocks: (r, c, tab) => (tab === '기록' ? this.plDocBlock(r) : this.plBlocks(r, c)), page: this.plPage ? this.plPage() : undefined, ...(this.plAsideX ? this.plAsideX() || {} : {}), ...(P.aside || {}) },   /* 화면 덧붙임 plAsideX() = 보조창 선언에 얹을 것(ntabs · ntEm · head · help · page — 6-2 클래스, 함수 꼴) */   /* 명세 aside(JSON 값만 — label · tabs · page 등)를 칸 단위로 덮음(함수 꼴 em · blocks · head · vals는 화면 덧붙임) */   /* 개별 페이지 선언(aside.page) — 화면 extra의 plPage(예: 수강학생 = 탭 구분) */
     addConfirm: this.plAddConfirm ? this.plAddConfirm() : undefined,   /* 머리 '+ 추가' = 확인 창(명세 addConfirm {t, decl} — 화면 extra의 plAddConfirm, 예: 수강학생 = 수강 추가 중형 창) */
     bulk: this.plBulk ? this.plBulk() : undefined,   /* 일괄 막대 선언(공용 bulk — 화면 extra의 plBulk, 예: 시간표 = 시간표 복사) */
     perm: this.plPerm ? Object.assign({}, P.perm || {}, this.plPerm()) : (P.perm || undefined),   /* 명세 perm(JSON 값) 위에 화면 덧붙임 권한(예: 청구 = 고정 기록, 추가는 수강료에서 확정) */
@@ -20,6 +20,7 @@
     cardOn: P.cardOn || undefined, listOn: P.listOn || undefined, feedOn: P.feedOn || undefined, checkOn: P.checkOn || undefined,   /* 처음 켤 속성(보기별, 상한 안에서 앞에서부터) */
     baseTab: P.baseTab || undefined, baseAlt: P.baseAlt || undefined, baseView: P.baseView != null ? P.baseView : undefined,   /* 시작하기(rs 0) 전용: 첫 탭 이름 · 다른 화면 탭 · 처음 보기 */
     group: P.group || undefined, rowHead: P.rowHead || undefined, noAll: P.noAll || undefined,   /* 처음 묶음 칸 · '전체' 탭 없음(명세 group · noAll — 메뉴 덧붙임 없이 값만) */
+    condChips: this.plCond ? this.plCond() : undefined,   /* 조건 칩(화면 덧붙임 plCond() = [{ id, label, test(줄) }], 04-js ccApply) */
     stChips: P.stChips || undefined,   /* 상태 칩(R1): 명세 stChips = {vals, now, view, label} */
     check: P.check ? this.plCheck(P) : undefined,   /* 체크 보기(명세 check = {col, none, states, memo, day, bulk}) — 아래 plCheck가 공용 체크 명세로 바꿈 */
     chartTab: P.dash && !P.dash.mixed ? (P.dash.t || '현황') : undefined, chartFirst: P.dash && !P.dash.mixed ? !!P.dash.first : undefined, dash: P.dash && !P.dash.mixed ? this.dashTable(P.dash, { t: P.title, unit: P.unit, cols: P.cols.map((c) => ({ name: c.name, type: c.type, get: (r) => r[c.key] })), rows: () => this.plData() }) : undefined, strip: P.dash && P.dash.mixed ? Object.assign(this.dashTable(P.dash, { t: P.title, unit: P.unit, cols: P.cols.map((c) => ({ name: c.name, type: c.type, get: (r) => r[c.key] })), rows: () => this.plData() }), { mixed: true }) : (this.plStrip ? this.plStrip() : undefined),   /* mixed: true = 혼합 첫 탭 안 B(카드 격자 위 + 표 아래, 탭 하나) */   /* 명세 dash = 현황 탭(대시보드 구역, first = 맨 앞 첫 화면) — 같은 줄이 원천 self */
@@ -29,7 +30,7 @@
     manual: { label: P.title + ' 매뉴얼', at: [8, 1] },
     addTip: P.noun + ' 추가', mvText: '이 탭 상태로 추가합니다', cardNote: '상태 색 표지',
     rows: P.store ? () => this.stoRows() : () => this.plData(),   /* 명세 store(JSON 값만)가 있으면 화면 몫 저장 한 길(grid-lib sto*) */
-    cover: (r) => { const i = Math.max(0, P.tabs.indexOf(r.status)); return i % 2 ? (this.optClr('파랑') || ['⟦값:옵션-파랑-바탕⟧', '⟦값:옵션-파랑-글자⟧']) : (this.optClr('초록') || ['⟦값:초록-2|글자⟧', '⟦값:초록-6|글자⟧']); },
+    cover: (r) => { const pc = this.plCover ? this.plCover(r) : null; if (pc) return pc;   /* 화면 덧붙임 plCover(r) = 줄 색(예: 시즌 = 띠 색) */ const i = Math.max(0, P.tabs.indexOf(r.status)); return i % 2 ? (this.optClr('파랑') || ['⟦값:옵션-파랑-바탕⟧', '⟦값:옵션-파랑-글자⟧']) : (this.optClr('초록') || ['⟦값:초록-2|글자⟧', '⟦값:초록-6|글자⟧']); },
     hooks: {
       addRow: () => this.plAdd(), newRow: () => ({}), icoSet: P.icon && P.icon['성격'] === '원본' ? (r, k) => this.plIco(r, k) : undefined,
       endNew: (st) => { if (st) this.setState(st); }, edBuild: (r) => this.plEdBuild(r), edCommit: () => this.plEdCommit(),
@@ -40,7 +41,8 @@
       detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['상태', d.status]].concat(P.cols.map((c) => [c.name, d[c.key]])).map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] },
     rowMenu: (r, go) => this.plRowMenu ? this.plRowMenu(r, go) : P.tabs.filter((t) => t !== r.status).map((t) => ({ label: t + this.josa(t, '으로', '로') + ' 이동', sub: '', d: 'M5 12h14M12 5l7 7-7 7', pick: () => this.plMove(r, t) })),
     rowAct: (act, names, LX, D, who, R) => this.plRowAct ? this.plRowAct(act, names, LX, D, who, R) : null,
-    cols: P.cols.map(CS),
+    cols: (P.colOrder ? P.colOrder.map((n) => P.cols.find((c) => c.name === n)).filter(Boolean).concat(P.cols.filter((c) => P.colOrder.indexOf(c.name) < 0)) : P.cols).map(CS),   /* 명세 colOrder = 처음 보이는 칸 순서(칸 열쇠 c0…은 cols 순서 그대로 — 저장된 줄을 안 건드리고 순서만) */
+    orderCol: P.orderCol || undefined,   /* 순서 칸 끌기(명세 orderCol = 번호 칸 이름, 아래 ordMove) */
     xcols: [],
     list: Object.assign({ pre: '', badge: () => null }, P.list || {})   /* 명세 list 값(val · lm · noIni …)을 그대로 얹음 */
   }; })())); }
@@ -75,7 +77,7 @@
     (X.add || []).forEach((a) => D.push(Object.assign({ status: P.tabs[0] }, a))); this.dupFix(D, X);
     const ICO = X.ico || {};
     const OUT = D.filter((r) => !this.isDel(r, del)).map((r) => { const k = this.rowKey(r), o = ED[k], st = MV[k], ic = ICO[k], q = (o || st || ic) ? Object.assign({}, r, o || {}, st ? { status: st } : {}, ic ? { icon: ic } : {}) : r; return this.plPost ? this.plPost(q) : q; }).filter((q) => q != null);   /* plPost가 null을 돌려주면 이 화면에서 뺌(기록장의 공지 — 공지사항 메뉴에서만 봄) */
-    this.plPub(OUT); if (this.plMirror) this.plMirror(OUT); return OUT;   /* plMirror = 화면이 줄을 공용 저장에 남길 때(할 일 → hada-v3-todo, 일정 통합 출처) */
+    this.plPub(OUT); if (this.plMirror) this.plMirror(OUT); return this.plSort ? this.plSort(OUT) : OUT;   /* plSort = 화면이 정하는 처음 순서(예: 수강 = 클래스 → 이름) */   /* plMirror = 화면이 줄을 공용 저장에 남길 때(할 일 → hada-v3-todo, 일정 통합 출처) */
   }
   // 아이콘 고르기(공용 표 hooks.icoSet — 모양 이름 · '' 처음 모양) · 되돌리기 가능
   plIco(r, k) { const S = this.state, before = JSON.parse(JSON.stringify(S.lx || {})), LX = JSON.parse(JSON.stringify(S.lx || {})), key = this.rowKey(r); LX.ico = Object.assign({}, LX.ico || {});

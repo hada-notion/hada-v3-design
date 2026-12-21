@@ -2,7 +2,7 @@
   //   이 파일을 덧붙인 화면은 공용 plain-block의 plBlocks가 옛 '기본 정보' 줄 대신 plInfo(r)를 씀(보조창 = 좁은 꼴, 개별 페이지 = 넓은 꼴).
   //   줄 = 표 칸 그대로(제목 칸 · 본문 칸 빼고). 성격 = 표 칸과 같은 판정(csTrait: 입력 · 자동 · 연결 · 고정), 고르기 목록 = 표 칸과 같은 목록(ceOptsOf), 값 검사 = 표 칸과 같은 검사(ceCheck · rowRule), 저장 = 표 칸과 같은 길(edBuild → edCommit).
   //   화면 훅 plInfoSecs(r) => [{ t, rows }] = 기본 구역 뒤에 붙는 구역(정보 줄 꼴).
-  plInfo(r) { const me = this, P = this.SPEC(), TC = (P.tabs.find((x) => x.status === r.status) || {}).cols || P.cols, BD = (this.PS().feed || {}).body, ro = !!(this.editNo && this.editNo());
+  plInfo(r) { const me = this, P = this.SPEC(), TC = (P.tabs.find((x) => x.status === r.status) || {}).cols || P.cols, BD = ((this.PS ? this.PS() : {}).feed || {}).body, ro = !!(this.editNo && this.editNo());
     const TR = { auto: '자동', link: '연결' }, WK = { auto: 'auto', link: 'link' };
     const put = (col, v) => { const opts = this.ceIsSel(col.name) ? this.ceOptsOf(col.name, r) : null, z = this.ceCheck(col.key, col.name, v, opts); if (z.err) return z.err;
       const ed = this.HK().edBuild(r) || {}; ed[col.key] = z.v; const e = this.rowRule(r, ed, { k: col.key, v: z.v, by: 'aside' }) || this.cellRule(r, col.key, col.name, z.v, ed); if (e) return e;

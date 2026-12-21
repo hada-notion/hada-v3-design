@@ -4,8 +4,8 @@
   //   보조창 = 정보 · 등록 명단(끼워 넣는 보기, 학생 > 수강학생 등록 줄). 종강하기 = 줄 메뉴(오늘로 종강일 + 공용 시간표 줄도 오늘로 끝냄, 되돌리기 가능)
   SPEC() { return this._spec || (this._spec = {
     noun: '클래스', unit: '개', tn: '클래스', add: { ways: '한 개' }, baseTab: '클래스 목록',
-    aside: { label: '클래스 상세 서랍', kpiTab: '개요', tabs: (r) => this.clTabs(r), em: (r, c, tab) => this.clAsEm(r, c, tab), head: (r) => ({ info: [r.subj, r.grade, r.tch].filter(Boolean) }), blocks: (r, c) => this.clBlocks(r, c),
-      page: { kpiTab: '개요', tabs: (r) => this.clTabs(r), em: (r, c, tab) => this.clAsEm(r, c, tab) } },   /* 개별 페이지(대표 261213): 기본 탭 정보 · 개요 · 연결 탭(시간표 · 수강학생 · 수업) · 기록 */
+    aside: { label: '클래스 상세 서랍', tabs: ['정보'], ntabs: ['수강학생', '시간표'], ntEm: (r, tab, c) => this.clAsEm(r, c, tab), infoAside: true, head: (r) => ({ info: [r.subj, r.grade, r.tch].filter(Boolean) }), blocks: (r, c) => ({ info: this.plInfo(r) }), help: this.clHelp(),
+      page: { blocks: (r) => ({ info: this.plInfo(r) }), tabs: ['정보'] } },   /* 6-2 클래스(대표 261221 메뉴-탭 초안): 보조창 = 개별 페이지 = 정보(정보 줄 부품 plain-info) · 수강학생 · 시간표(읽기). 커리큘럼 탭은 서버 판 뒤. 빈 보조창 = 할 일 도우미(help) */
     view: 0,
     stChips: { vals: ['운영 중', '개강 예정', '종강'], now: ['운영 중', '개강 예정'], view: '클래스', label: '상태' },   /* R1: 상태 탭 → 칩(기본 = 지금 할 것) */
     tabs: [
@@ -29,21 +29,22 @@
         .concat(on.tt ? [{ title: '시간표', rows: (d.ttl.length ? d.ttl : [['-', '', '', '']]).map((t) => ({ k: t[0] === '-' ? '-' : t[0] + '요일', v: t[0] === '-' ? '-' : [t[1] + '–' + t[2], t[3]].filter(Boolean).join(' · ') })) }] : []) },
     rowMenu: (r) => [].concat(r.status !== '종강' ? [{ label: '종강하기', sub: '오늘까지 · 내일부터 종강', d: 'M5 12h14M12 5l7 7-7 7', pick: () => this.clEnd(r) }] : []),
     rowAct: () => {},
-    cols: [
-      { name: '관', type: 'sel', get: (r) => r.br || this.clBrDef(), key: 'br', ph: '비우면 첫 운영 관', opts: () => this.clBrL() },   /* 서버 classes.branch_id(필수, 판 69) — 관 하나 고름, 비우면 첫 운영 관. 관 현황 오늘 수업 · 출결은 이 값으로 관을 나눔(lesson-count lcBrOf) */
+    cols: [   /* 6-2 초안 앞 열: 이름(색) · 과목 · 담당강사 · 인원/정원 · 수업 시간 · 강의실 · 개강 · 종강 — 나머지는 뒤 */
       { name: '과목', type: 'sel', get: (r) => r.subj, key: 'subj', ph: '과목 고르기', opts: () => this.clSubL(), opt: '과목' },   /* 사용자는 과목만 고름(대표 261213) — 영역(영역)·구분은 옵션에서 과목을 따라 자동으로 읽음 */
+      Object.assign({ name: '담당 강사', type: 'sel', get: (r) => r.tch }, this.srvOn() ? { type: 'msel', key: 'tch', ph: '담당 고르기(여러 명 가능)', opts: () => (this._srvStf || []).map((x) => ({ id: x.v, name: x.t, inUse: true })), get: (r) => this.clSrvTchIds(r) } : {}),   /* 서버 계산 칸(판 67: 담당 · 담당id)이지만 정보 칸에서 고르면 서버 assign · unassign(4-2)으로 감 — 서버 모드만(예시는 시간표 줄에서 계산) */
+      { name: '등록', type: 'num', get: (r) => (r.n == null ? '' : r.n + (r.cap ? '/' + r.cap : '') + '명' + (r.cap && r.n > r.cap ? ' · 정원 초과' : '')) },   /* 인원/정원 한 칸(초안 6-2) */   /* 서버 계산 칸(재원수) — 정원을 넘으면 경고 글(서버는 막지 않음, 판 67) */
+      { name: '시간표', type: 'text', get: (r) => r.ttT, act: (r) => { this.asideTab(r, /^\+/.test(String(r.ttT || '')) ? 2 : 0); } },   /* 빈 값 '+ 시간표 입력'을 두 번 누르면 보조창이 시간표 탭(1)으로, 값이 있으면 정보 탭(0) — 직원 근무 시간 칸과 같은 방식(대표 261213). 값은 보조창 격자에서만 */
+      { name: '강의실', type: 'text', get: (r) => (r.ttl || []).map((t) => t[3]).filter((x, i, a) => x && a.indexOf(x) === i).join(', ') },   /* 읽기 — 이 클래스 시간표 줄이 고른 방(6-2 초안 앞 열) */
+      { name: '개강일', type: 'date', get: (r) => r.sd, kind: 'date', pair: 'pair-start → 종강일', src: 'calc', note: '서버 계산(시간표 적용 시작의 가장 이른 날) — 읽기(판 67, 날짜 선언 5-10)' },
+      { name: '종강일', type: 'date', get: (r) => r.edd, kind: 'date', pair: 'pair-end', src: 'calc', note: '서버 계산(시간표 적용 끝의 가장 늦은 날, 끝이 비면 계속) — 읽기' },
+      { name: '관', type: 'sel', get: (r) => r.br || this.clBrDef(), key: 'br', ph: '비우면 첫 운영 관', opts: () => this.clBrL() },   /* 서버 classes.branch_id(필수, 판 69) — 관 하나 고름, 비우면 첫 운영 관. 관 현황 오늘 수업 · 출결은 이 값으로 관을 나눔(lesson-count lcBrOf) */
       { name: '영역', type: 'text', ro: true, get: (r) => this.clCat(r.subj), ph: '과목의 영역' },
       { name: '학년', type: 'msel', opts: () => this.clGradeL().map((n) => ({ id: n, name: n })), get: (r) => this.clGradeA(r.grade), key: 'grade', ph: '학년 고르기(여러 개 가능)' },   /* 서버 학년ids(학년 표 id 목록, 판 67) — 여러 개 고름, 학년 옵션(학교 › 학년) 사용 중인 값만 */
-      Object.assign({ name: '담당 강사', type: 'sel', get: (r) => r.tch }, this.srvOn() ? { type: 'msel', key: 'tch', ph: '담당 고르기(여러 명 가능)', opts: () => (this._srvStf || []).map((x) => ({ id: x.v, name: x.t, inUse: true })), get: (r) => this.clSrvTchIds(r) } : {}),   /* 서버 계산 칸(판 67: 담당 · 담당id)이지만 정보 칸에서 고르면 서버 assign · unassign(4-2)으로 감 — 서버 모드만(예시는 시간표 줄에서 계산) */
-      { name: '교재', hide: true, type: 'msel', opts: () => (this.srvOn() ? (this._srvLib || []).map((x) => ({ id: x.v, name: x.t, inUse: true })) : this.clBookL().map((n) => ({ id: n, name: n, inUse: true }))), get: (r) => (this.srvOn() && this.clSrvId(r) ? this.clSrvBkIds(r) : this.cbBooks(r.name)), key: 'bk', ph: '예: 예시 중등수학 2-2' },   /* 반 교재 = 라이브러리 교재를 여러 개 고름(공용 저장 hada-v3-cb · 서버 class_books). 고르면 그 반 수강생마다 진도가 '다음'으로 생김(진도 화면) */
       { name: '색', type: 'sel', get: (r) => r.colorN || '', key: 'colorN', ph: '비우면 자동', opts: () => this.OPTPAL().map((p) => p[4]), color: true },
-      { name: '시간표', type: 'text', get: (r) => r.ttT, act: (r) => { this.asideTab(r, /^\+/.test(String(r.ttT || '')) ? 1 : 0); } },   /* 빈 값 '+ 시간표 입력'을 두 번 누르면 보조창이 시간표 탭(1)으로, 값이 있으면 정보 탭(0) — 직원 근무 시간 칸과 같은 방식(대표 261213). 값은 보조창 격자에서만 */
       { name: '시즌', type: 'sel', get: (r) => r.sea || '상시', key: 'seaN', ph: '상시', opts: () => ['상시'].concat(this.clSeaL().map((x) => x.name)), chip: (r, x) => this.seaChip(x != null && x !== '' ? x : (r && r.sea) || '상시') },   /* 시즌 연결 칸(시즌 표 줄 하나 고르기) — 비우면 상시 · 고르면 개강일 · 종강일이 시즌 기간 안에서만(대표 261212) */
-      { name: '등록', type: 'num', get: (r) => (r.n == null ? '' : r.n + '명' + (r.cap && r.n > r.cap ? ' · 정원 초과' : '')) },   /* 서버 계산 칸(재원수) — 정원을 넘으면 경고 글(서버는 막지 않음, 판 67) */
       { name: '정원', type: 'num', get: (r) => (r.cap === '' || r.cap == null ? '' : r.cap + '명'), key: 'cap', ph: '예: 8' },
       { name: '수강료(월)', type: 'num', get: (r) => (r.fee === '' || r.fee == null ? '' : Number(r.fee).toLocaleString('ko-KR') + '원'), key: 'fee', ph: '예: 320000' },
-      { name: '개강일', type: 'date', get: (r) => r.sd, kind: 'date', pair: 'pair-start → 종강일', src: 'calc', note: '서버 계산(시간표 적용 시작의 가장 이른 날) — 읽기(판 67, 날짜 선언 5-10)' },
-      { name: '종강일', type: 'date', get: (r) => r.edd, kind: 'date', pair: 'pair-end', src: 'calc', note: '서버 계산(시간표 적용 끝의 가장 늦은 날, 끝이 비면 계속) — 읽기' }],
+      { name: '교재', hide: true, type: 'msel', opts: () => (this.srvOn() ? (this._srvLib || []).map((x) => ({ id: x.v, name: x.t, inUse: true })) : this.clBookL().map((n) => ({ id: n, name: n, inUse: true }))), get: (r) => (this.srvOn() && this.clSrvId(r) ? this.clSrvBkIds(r) : this.cbBooks(r.name)), key: 'bk', ph: '예: 예시 중등수학 2-2' }],   /* 반 교재 = 라이브러리 교재를 여러 개 고름(공용 저장 hada-v3-cb · 서버 class_books). 고르면 그 반 수강생마다 진도가 '다음'으로 생김(진도 화면) */
     xcols: [],
     list: { pre: '', badge: (r) => (r.cap && r.n > r.cap ? ['정원 초과', (this.optClr('빨강') || [this.STONE().끝[2]])[0]] : null) }
   }); }
@@ -97,7 +98,7 @@
       return Object.assign({}, f, { k0: r.k0, nid: r.nid, edd, sd, tch, grade: this.clGradeA(f.grade).join(', '), ttl: tt, ttT: this.ttDays(tt), sea: f.seaN && f.seaN !== '상시' ? f.seaN : '', n: N[k] || 0, status: this.clSt(this.clUnd(sd), this.clUnd(edd)) }); });
     { const M = {}; R.forEach((r) => { M[r.k0 || r.nid] = r.name; }); const raw = JSON.stringify(M); if (raw !== this.ttLS('hada-v3-cls')) { try { localStorage.setItem('hada-v3-cls', raw); } catch (e) {} } }   /* 클래스 이름 표를 공용 저장에 — 시간표 · 등록 화면이 따라 보여 줌 */
     { const M = {}; R.forEach((r) => { M[r.k0 || r.nid] = { tch: r.tch || '', cap: r.cap === '' || r.cap == null ? 0 : Number(r.cap), fee: r.fee === '' || r.fee == null ? 0 : Number(r.fee), n: r.n || 0, color: this.clColors()[r.colorN] || '', colorN: r.colorN || '' }; }); const raw = JSON.stringify(M); if (raw !== this.ttLS('hada-v3-clscap')) { try { localStorage.setItem('hada-v3-clscap', raw); } catch (e) {} } }   /* 정원 · 수강료 · 수강 중 수 — 수강학생가 정원 · 영향 미리보기에 씀 */
-    return R;
+    return R.slice().sort((a, b) => (!!a.tmp - !!b.tmp) || String(a.subj || '').localeCompare(String(b.subj || ''), 'ko') || String(a.name || '').localeCompare(String(b.name || ''), 'ko'));   /* 처음 순서 = 과목 → 이름(6-2 초안) · 막 만든 임시 줄은 맨 아래 */
   }
   // 추가 = 개강일 오늘 · 운영 중 탭에 '새 클래스' 한 줄을 바로 넣고 보조창을 엶
   clAdd() {
@@ -141,12 +142,6 @@
     info.forEach((x) => x.P.forEach((p) => { if (!p.derived) return; if (clean && x.unused.indexOf(p) >= 0) { this._cbCleaned += Math.max(1, (this.clData().find((q) => q.name === g.cls) || {}).n || 1); return; } this._nseq = (this._nseq || 0) + 1; add.push({ nid: 'n-' + Date.now().toString(36) + '-' + this._nseq, name: p.name, book: p.book, stu: '', unit: '', rate: 0, status: p.status }); }));
     o.s.lx.add = add; try { localStorage.setItem(K, JSON.stringify(o)); } catch (e) { }
   }
-  // 보조창 '정보' = 기본 정보(고칠 수 있는 칸) + 시간표(읽기만) + 등록
-  clBlocks(r, c) { const P = this.SPEC(), tt = (r.ttl || []).map((t) => ({ id: undefined, k: t[0] + '요일', v: [t[1] + '–' + t[2], t[3]].filter(Boolean).join(' · ') }));
-    return { secs: this.asSecs([
-      { title: '기본 정보', rows: P.cols.filter((col) => col.key && ['br', 'subj', 'grade', 'tch', 'bk', 'seaN', 'colorN'].includes(col.key)).map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) },
-      { title: '시간표', rows: tt.length ? tt : [{ id: undefined, k: '시간표', v: '', help: '시간표 줄은 수업 > 시간표에서 넣고 수정합니다' }] },
-      { title: '운영', rows: [{ id: 'cap', k: '정원', v: r.cap ? r.cap + '명' : '', sub: r.cap ? (r.n > r.cap ? '정원보다 ' + (r.n - r.cap) + '명 많음' : '등록 ' + r.n + '명') : '' }, { id: 'fee', k: '수강료(월)', v: r.fee === '' || r.fee == null ? '' : Number(r.fee).toLocaleString('ko-KR') + '원' }, { id: 'sd', k: '개강일', v: r.sd }, { id: 'edd', k: '종강일', v: r.edd }] }], c, 0) }; }
   // 담당 강사 값 목록 = 직원 저장 hada-v3-staff의 names(재직 강사, 직원 화면을 한 번 열어야 채워짐). 비면 지금 클래스에 적힌 이름으로 대신
   clStaffNames() {
     { const L = this.calStaff ? this.calStaff() : []; if (L.length) return L.slice(); }
@@ -179,10 +174,17 @@
   /* 보조창 '수업' 탭(타고다니기 지도 261213 — 클래스 → 수업 · 과제 · 테스트 · 진도): 칩마다 그 메뉴를 이 클래스로 거른 것(페이지 = 끼움, 보조창 = 요약) */
   // 클래스 개별 페이지 탭(탭설계-03 3-1, 대표 261214): 개요(속성 폼) · 시간표 · 교재 · 수강학생 — 개강 예정 · 운영 중 = 이 네 탭 / 종강 = 개요 · 수강학생 · 시간표(기록). 보조창 = 개별 페이지 축소형이라 같은 탭. 옛 '수업 · 기록' 탭은 뺌(수업 = 수업일정 메뉴를 이 반으로 거른 보기, 기록 원천 없음).
   //   엔진 대기: 시간표 탭의 주 캘린더 · 수강학생 탭 3분할은 page-embed(E2) 뒤에 선언으로 바꿈. 지금은 기존 끼움(clTtEm · clStuEm) 그대로.
-  clTabs(r) { return r && r.status === '종강' ? ['개요', '수강학생', '시간표'] : ['개요', '시간표', '교재', '수강학생']; }
-  clBookEm(r) { const nm = r.name || '', L = this.cbBooks(nm) || [];
-    return { id: 'cl-book', t: '교재', unit: '권', kinds: ['list'], kind: 'list', rows: () => L.map((b) => ({ k: b, t: b })), key: (x) => x.k, line: (x) => ({ t: x.t }), none: '이 반에 연결된 교재가 없습니다', note: '반 교재는 클래스 표의 교재 칸에서 고릅니다.', perm: { add: false, edit: false } }; }
-  clAsEm(r, c, tab) { return tab === '교재' ? this.clBookEm(r) : tab === '수강학생' ? this.clStuEm(r) : tab === '시간표' ? this.clTtEm(r) : tab === '수업' ? this.clLessonEm(r) : null; }
+  /* 6-2: 보조창 '시간표' = 읽기(공용 tt-store ttRoEm — 요일 × 시각 격자에 이 클래스 줄만). 고치기 · 끌어 넣기는 클래스 › 시간표(6-7 판). 위 clTtEm(고치는 격자)은 6-7에서 다시 쓸 때까지 부르지 않음 */
+  clTtRoEm(r) { const k0 = this.rowKey(r); return this.ttRoEm({ id: 'clsttro', pk: k0, on: (x) => x.cls === k0, label: (x) => x.room || '', note: '읽기 전용입니다 — 시간표는 클래스 › 시간표에서 넣고 고칩니다.' }); }
+  /* 빈 보조창 할 일 도우미 묶음(6-2 초안 — 커리큘럼 칸은 커리큘럼 판 뒤에 더함) */
+  clHelp() { const T = () => this.today(), dd = (v) => String(v || '').replace(/\./g, '-').slice(0, 10), in7 = (v) => { const d = dd(v); if (!d) return false; const n = Math.round((new Date(d + 'T00:00:00') - new Date(T() + 'T00:00:00')) / 86400000); return n >= 0 && n <= 7; };
+    return [
+      { t: '정원 초과', test: (r) => r.status !== '종강' && !!r.cap && r.n > r.cap, sub: (r) => r.n + '/' + r.cap + '명' },
+      { t: '담당강사 없음', test: (r) => r.status !== '종강' && !String(r.tch || '').trim() },
+      { t: '시간표 없음', test: (r) => r.status !== '종강' && !(r.ttl || []).length },
+      { t: '곧 개강', test: (r) => r.status === '개강 예정' && in7(r.sd), sub: (r) => r.sd },
+      { t: '곧 종강', test: (r) => r.status === '운영 중' && in7(r.edd), sub: (r) => r.edd }]; }
+  clAsEm(r, c, tab) { return tab === '수강학생' ? this.clStuEm(r) : tab === '시간표' ? this.clTtRoEm(r) : null; }
   clRecEm(r) { return { t: '기록', id: 'cl-rec', kinds: ['list'], kind: 'list', rows: () => [], key: (x) => x.k, line: (x) => ({ t: x.t }), perm: { add: false, edit: false },
     rec: { rows: () => [], opt: { t: '기록', none: '이 클래스에 남긴 기록이 없습니다', addT: '기록 남기기', add: () => this.recFlash('클래스 기록 저장은 아직 서버 항목이 없어 열리지 않았습니다') } } }; }   /* 기록 탭 = 공용 기록 부품(rec-list, 대표 261213). 클래스에는 아직 기록 원천이 없어 줄은 비어 있음 — 원천(서버 항목)이 생기면 rows에 연결 */
   clLessonEm(r) { const nm = r.name || '', SC = (s) => ((this.optClr && this.optClr({ '예정': '파랑', '진행 중': '노랑', '채점 중': '주황', '완료': '초록' }[s] || '기본')) || this.OPTPAL0()[0].slice(2, 4));

@@ -6,7 +6,7 @@
   seaCols() { const C = {}; this.PS().cols.forEach((c) => { C[c.name] = c.key; }); return C; }
   seaTtCount(id) { try { return ((JSON.parse(localStorage.getItem('hada-v3-tt') || '{}') || {}).L || []).filter((x) => x.season === id).length; } catch (e) { return 0; } }
   seaClsCount(name) { try { return (this.calLxRows ? this.calLxRows('clsstd') : []).filter((a) => a.seaN === name).length; } catch (e) { return 0; } }
-  plPost(r) { const C = this.seaCols(), n = this.seaClsCount(String(r.name || '')); return Object.assign({}, r, { status: this.seaSt(r[C['시작일']], r[C['끝일']]), [C['클래스']]: n ? n + '개' : '' }); }   /* 클래스 수 = 이 시즌을 고른 클래스(서버 seasons 클래스 수) */
+  plPost(r) { const C = this.seaCols(), n = this.seaClsCount(String(r.name || '')); return Object.assign({}, r, { status: this.seaSt(r[C['시작일']], r[C['끝일']]), [C['클래스']]: n ? n + '개' : '', [C['시간표']]: ((t) => (t ? t + '줄' : ''))(this.seaTtCount(String(this.rowKey(r)))) }); }   /* 클래스 수 = 이 시즌을 고른 클래스(서버 seasons 클래스 수) */
   plMirror(D) {
     if (typeof localStorage === 'undefined') return; const P = this.PS(); if (P.id !== 'season') return; const C = this.seaCols();
     const dd = (v) => String(v || '').replace(/[-\/]/g, '.');
@@ -16,6 +16,16 @@
   plExtra(r) { const n = this.seaTtCount(String(this.rowKey(r))), m = this.seaClsCount(String(r.name || ''));   // 공용 plBlocks 훅
     const lines = [{ t: '클래스 ' + m + '개가 이 시즌을 고르고 있습니다', s: m ? '시즌을 삭제하기 전에 클래스의 시즌 칸을 바꾸세요(비우면 상시)' : '클래스의 시즌 칸에서 이 시즌을 고르면 여기에 모입니다' }, { t: '시간표 ' + n + '줄이 이 시즌에 속해 있습니다', s: n ? '시즌을 삭제하기 전에 시간표의 시즌 칸을 바꾸세요' : '시간표에서 이 시즌을 고르면 여기에 모입니다' }, { t: '상태 · ' + r.status, s: '기간(시작일 · 끝일)으로 저절로 정해집니다 — 수업 생성에는 쓰이지 않습니다' }];
     return { pv: { t: '이 시즌에 속한 것', lines, note: '' } }; }
+  // ── 6-2 클래스 › 시즌(대표 261221 메뉴-탭 초안): 보조창만(개별 페이지 없음) · 탭 = 정보 · 시간표(읽기) · 처음 순서 = 시작 늦은 순 · 줄 색 = 띠 색 · 빈 보조창 = 할 일 도우미 ──
+  plSort(D) { const k = this.seaCols()['시작일'], s = (r) => String(r[k] || '').replace(/[-\/]/g, '.'); return D.slice().sort((a, b) => (!!a.draft - !!b.draft) || s(b).localeCompare(s(a))); }
+  plCover(r) { const c = r[this.seaCols()['색']]; return (c && this.optClr(c)) || null; }
+  plAsideX() { const C = this.seaCols(), d7 = (v) => { const d = String(v || '').replace(/[.\/]/g, '-').slice(0, 10); if (!d) return false; const n = Math.round((new Date(d + 'T00:00:00') - new Date(this.today() + 'T00:00:00')) / 86400000); return n >= 0 && n <= 7; }, T = this.PS().tabs;
+    return { ntabs: () => (this.srvOn() ? [] : ['시간표']),   /* 서버 길은 시간표 줄을 이 화면이 아직 못 읽어 탭을 두지 않음 */
+      ntEm: (r, tab) => (tab === '시간표' ? this.ttRoEm({ id: 'seatt', pk: this.rowKey(r), all: r.status === T[2], on: (x) => x.season === String(this.rowKey(r)), label: (x) => this.clsNm(x.cls), note: '이 시즌에 속한 시간표 줄입니다(읽기 전용) — 시간표는 클래스 › 시간표에서 넣고 고칩니다.' }) : null),
+      help: [
+        { t: '곧 끝남', test: (r) => r.status === T[1] && d7(r[C['끝일']]), sub: (r) => String(r[C['끝일']] || '') },
+        { t: '곧 시작', test: (r) => r.status === T[0] && d7(r[C['시작일']]), sub: (r) => String(r[C['시작일']] || '') },
+        { t: '다음 시즌 없음', test: (r) => r.status === T[1] && !!r[C['끝일']] && !this.plData().some((x) => x.status === T[0]), sub: (r) => String(r[C['끝일']] || '') + ' 끝' }] }; }
   // ── 서버 모드(입구 ?srv=1 로그인, 대표 261214): 줄을 서버 보기 '시즌목록'(이름 · 관 · 시작 · 끝 · 상태 · 시간표수 · 색)에서 읽고(tools/srv-rows.js), 추가 · 수정 · 복제 · 삭제는 예시 길과 같은 창 · 같은 줄에서 알림 때 서버로 보냄(srvPlFlush). 상태 · 시간표 수는 서버 계산 그대로 ──
   //   서버 문서 판 63: 표 seasons · 만들기 = op create(칸 name · branch_id · starts_on · ends_on(둘 다 꼭) · color) · 칸 고치기 = op edit(보기 칸의 src) · 삭제 = op trash(휴지통). 막히면 서버 why를 그대로 알림(예: 끝일이 시작일보다 앞 · 이름 겹침)
   srvSlice() { return '시즌목록'; }

@@ -11,6 +11,12 @@
       // 이름이 바뀐 방 = 그 방을 고른 시간표 줄의 room 이름도 같이
       const T = JSON.parse(localStorage.getItem('hada-v3-tt') || '{}') || {}; let ch = 0; (T.L || []).forEach((x) => { const m = x.rid && L.find((y) => y.id === x.rid); if (m && m.name !== x.room) { x.room = m.name; ch = 1; } }); if (ch) localStorage.setItem('hada-v3-tt', JSON.stringify(T));
     } catch (e) {} }
+  // ── 6-2 클래스 › 강의실(대표 261221 메뉴-탭 초안): 보조창만(개별 페이지 없음) · 탭 = 정보 · 시간표(빈 시간 보기) · 칸 = 정원 · 시간표(이번 주 블록 수) · 순서 끌기(명세 orderCol '순서', 칸은 처음엔 숨김). 도우미 없음(초안) ──
+  rmTtNow(id) { const T = this.today(); try { return ((JSON.parse(localStorage.getItem('hada-v3-tt') || '{}') || {}).L || []).filter((x) => x.rid === id && (!x.to || String(x.to).replace(/\./g, '-') >= T)).length; } catch (e) { return 0; } }
+  plPost(r) { const n = this.rmTtNow(String(this.rowKey(r))); return Object.assign({}, r, { [this.rmCols()['시간표']]: n ? n + '줄' : '' }); }
+  plColX(a) { return a === '순서' ? { hide: true } : null; }
+  plAsideX() { return { ntabs: () => (this.srvOn() ? [] : ['시간표']),   /* 서버 길은 시간표 줄을 이 화면이 아직 못 읽어 탭을 두지 않음 */
+    ntEm: (r, tab) => (tab === '시간표' ? this.ttRoEm({ id: 'rmtt', pk: this.rowKey(r), on: (x) => x.rid === String(this.rowKey(r)), label: (x) => this.clsNm(x.cls), note: '회색 = 수업이 있는 시간 · 빈 곳 = 빈 시간입니다(읽기 전용) — 시간표는 클래스 › 시간표에서 넣고 고칩니다.' }) : null) }; }
   plExtra(r) { const n = this.rmTtCount(String(this.rowKey(r)));   // 공용 plBlocks 훅
     return { pv: { t: '이 강의실을 쓰는 것', lines: [{ t: '시간표 ' + n + '줄이 이 강의실을 씁니다', s: n ? '사용 안 함으로 바꾸면 새 시간표에서 고를 수 없습니다(기존 줄은 그대로)' : '시간표에서 이 강의실을 고르면 여기에 모입니다' }], note: '' } }; }
   // ── 서버 모드(입구 ?srv=1 로그인, 대표 261214): 줄을 서버 보기 '강의실목록'(이름 · 관 · 정원 · 층 · 순서 · 사용 · 색)에서 읽고(tools/srv-rows.js), 추가 · 수정 · 복제 · 삭제는 예시 길과 같은 창 · 같은 줄에서 알림 때 서버로 보냄(srvPlFlush). 서버 모드가 꺼져 있으면 아래는 모두 원래 그대로 ──
@@ -20,22 +26,23 @@
   srcData0() { return []; }   // 예시 길: 계산 줄 없음 — 서버 길은 아래 srvWrap
   srcDataSrv() {
     const P = this.PS(), rows = this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]);
-      return { o: Number(T('순서')) || 0, r: { k0: 'srv:' + x.row, name: T('이름'), status: T('사용') === 'false' ? P.tabs[1] : P.tabs[0], f: { '정원': T('정원'), '층': T('층'), '색': T('색') } } }; });
+      return { o: Number(T('순서')) || 0, r: { k0: 'srv:' + x.row, name: T('이름'), status: T('사용') === 'false' ? P.tabs[1] : P.tabs[0], f: { '정원': T('정원'), '층': T('층'), '색': T('색'), '순서': T('순서') } } }; });
     return rows.sort((a, b) => a.o - b.o).map((x) => x.r);
   }
   plPerm() { return undefined; }
   noticeHook(t, undo) { return this.stoNotice ? this.stoNotice(t, undo) : null; }   // 예시 길: 원래 알림 그대로 — 서버 길은 아래 srvWrap
   srvPlCfg() {
     const P = this.PS(), C = this.rmCols(), dg = (v) => String(v == null ? '' : v).replace(/[^0-9]/g, ''), tx = (v) => String(v == null ? '' : v).trim();
-    const vals = (r) => ({ name: tx(r.name), capacity: dg(r[C['정원']]), floor: tx(r[C['층']]), color: tx(r[C['색']]), in_use: r.status === P.tabs[1] ? 'false' : 'true' });
+    const vals = (r) => ({ name: tx(r.name), capacity: dg(r[C['정원']]), floor: tx(r[C['층']]), color: tx(r[C['색']]), ord: dg(r[C['순서']]), in_use: r.status === P.tabs[1] ? 'false' : 'true' });
     return { t: 'rooms',
       make: (r) => { const br = this.srvBrDef(), v = vals(r); if (!br) return { why: '볼 수 있는 관이 없어 추가하지 못했습니다' };
-        const o = { name: v.name, branch_id: br.id, in_use: v.in_use }; if (v.capacity) o.capacity = v.capacity; if (v.floor) o.floor = v.floor; if (v.color) o.color = v.color; return { values: o }; },
+        const o = { name: v.name, branch_id: br.id, in_use: v.in_use }; if (v.capacity) o.capacity = v.capacity; if (v.floor) o.floor = v.floor; if (v.color) o.color = v.color; if (v.ord) o.ord = v.ord; return { values: o }; },
       jobs: (r, x) => { const K = x.cells || {}, T = (k) => this.srvT(K[k]), v = vals(r), J = [], put = (col, val) => { if (K[col]) J.push({ c: K[col], col, val }); };
         if (v.name && v.name !== tx(T('이름'))) put('이름', v.name);
         if (v.capacity !== dg(T('정원'))) put('정원', v.capacity || null);
         if (v.floor !== tx(T('층'))) put('층', v.floor || null);
         if (v.color !== tx(T('색'))) put('색', v.color || null);
+        if (v.ord && v.ord !== dg(T('순서'))) put('순서', v.ord);   /* 순서 끌기(6-2) = 서버 순서 칸 */
         if ((v.in_use === 'true') !== (T('사용') !== 'false')) put('사용', v.in_use);
         return J; } };
   }
