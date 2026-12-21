@@ -464,7 +464,7 @@ const E=[
   attLS() {
     const T0 = '2026-12-09', hn = (t) => { const p = String(t || '0:0').split(':'); return +p[0] + (+p[1] || 0) / 60; }, E = this.attEnr();
     return this.ttL().map((x) => { const cc = this.attClsC(x.cls), who = [];
-      E.forEach((r) => { if (r.f['클래스'] !== x.cls || (r.f['퇴원일'] && r.f['퇴원일'] < T0) || this.enrState(r.f['수강 시작일'] || '', r.f['퇴원일'] || '', r.pz || [], T0) === this.ENR().pause) return; if (who.some((w) => w[0] === r.f['학생'])) return; who.push([r.f['학생'], this.attGrade(r.f['학생'])]); });
+      E.forEach((r) => { if (r.f['클래스'] !== x.cls || (r.f['퇴원일'] && r.f['퇴원일'] < T0) || this.enrPaused(r.f['수강 시작일'] || '', r.f['퇴원일'] || '', r.pz || [], T0)) return; if (who.some((w) => w[0] === r.f['학생'])) return; who.push([r.f['학생'], this.attGrade(r.f['학생'])]); });
       return { s: hn(x.s), e: hn(x.e), t: x.s + '–' + x.e, name: this.clsNm(x.cls), cls: x.cls, day: x.day, from: x.from || '', to: x.to || '', room: x.room || '', teacher: this.clsTch(x.cls), n: who.length, bg: cc[0], ink: cc[1], band: cc[2], who }; });
   }
 
@@ -3322,29 +3322,34 @@ const E=[
   valMselPick(opts, ids) { const sel = new Set((Array.isArray(ids) ? ids : []).map(String)); return (Array.isArray(opts) ? opts : []).filter((o) => o.inUse !== false || sel.has(String(o.id))); }
 },
 {
-  ENR() { return {"on":"수강 중","plan":"예정","hold":"보류","pause":"휴원","end":"수강 종료","old":{"종료":"수강 종료","퇴원":"수강 종료","끝남":"수강 종료"}}; }
+  ENR() { return {"on":"수강","plan":"수강예정","hold":"보류","pause":"휴원 중","end":"종료","old":{"수강 중":"수강","예정":"수강예정","휴원":"수강","수강 종료":"종료","퇴원":"종료","끝남":"종료"}}; }
 },
 {
-  enrState(s, e, pz, day) { const N = this.ENR(), d = (v) => String(v || '').replace(/[./]/g, '-').slice(0, 10), T = d(day || this.today()); if (!d(s) || d(s) > T) return N.plan; if (d(e) && d(e) < T) return N.end; if (Array.isArray(pz) && pz.some((p) => p && !!d(p.from) && d(p.from) <= T && (!d(p.to) || d(p.to) >= T))) return N.pause; return N.on; }
+  enrState(s, e, pz, day) { const N = this.ENR(), d = (v) => String(v || '').replace(/[./]/g, '-').slice(0, 10), T = d(day || this.today()); if (!d(s) || d(s) > T) return N.plan; if (d(e) && d(e) < T) return N.end; return N.on; }
+},
+{
+  enrPaused(s, e, pz, day) { const d = (v) => String(v || '').replace(/[./]/g, '-').slice(0, 10), T = d(day || this.today()); return this.enrState(s, e, pz, day) === this.ENR().on && Array.isArray(pz) && pz.some((p) => p && !!d(p.from) && d(p.from) <= T && (!d(p.to) || d(p.to) >= T)); }
 },
 {
   enrOnNow(s, e, pz, stuHold) { return this.enrOnAt(s, e, pz, stuHold, this.today()); }
 },
 {
-  enrOnAt(s, e, pz, stuHold, day) { const d = (v) => String(v || '').replace(/[./]/g, '-').slice(0, 10), D = d(day || this.today()); if (stuHold && D === this.today()) return false; return this.enrState(s, e, pz, D) === this.ENR().on; }
+  enrOnAt(s, e, pz, stuHold, day) { const d = (v) => String(v || '').replace(/[./]/g, '-').slice(0, 10), D = d(day || this.today()); if (stuHold && D === this.today()) return false; return this.enrState(s, e, pz, D) === this.ENR().on && !this.enrPaused(s, e, pz, D); }
 },
 {
-  stuState(hold, E, o) { const O = o || {}, N = this.ENR(), L = E || [], here = (x) => !x.br || !O.br || x.br === O.br, H = L.filter(here), st = (x) => this.enrState(x.s, x.e, x.pz, O.day),
-      on = (x) => st(x) === N.on, cur = (x) => st(x) === N.on || st(x) === N.pause;
-    if (hold) return '등록 보류'; if (H.some(on)) return '재원'; if (H.some(cur)) return '휴원'; if (H.some((x) => st(x) === N.plan)) return '수강 예정';
-    const ob = O.mgr ? L.filter((x) => !here(x) && on(x)).map((x) => x.br).filter((b, i, a) => a.indexOf(b) === i).sort() : []; if (ob.length) return ob.join('·') + ' 재원';
-    return H.length ? '퇴원' : '신규문의'; }
+  stuState(hold, E, o) { const O = o || {}, N = this.ENR(), L = E || [], here = (x) => !x.br || !O.br || x.br === O.br, H = L.filter(here), st = (x) => this.enrState(x.s, x.e, x.pz, O.day), on = (x) => st(x) === N.on;
+    if (H.some(on)) return '등록'; if (H.some((x) => st(x) === N.plan)) return '등록예정';
+    const ob = O.mgr ? L.filter((x) => !here(x) && on(x)).map((x) => x.br).filter((b, i, a) => a.indexOf(b) === i).sort() : []; if (ob.length) return ob.join('·') + ' 등록';
+    if (H.length) return '퇴원'; return hold ? '등록보류' : '신규문의'; }
 },
 {
-  stuStKind(s) { return /^.+ 재원$/.test(String(s || '')) ? '‹관› 재원' : String(s || ''); }
+  stuPausedNow(E, o) { const O = o || {}, L = (E || []).filter((x) => !x.br || !O.br || x.br === O.br); return L.some((x) => this.enrPaused(x.s, x.e, x.pz, O.day)); }
 },
 {
-  STUK() { return { '신규문의': '새로움', '수강 예정': '정상', '재원': '완료', '‹관› 재원': '완료', '휴원': '비활성', '등록 보류': '비활성', '퇴원': '끝', '미납': '경고' }; }
+  stuStKind(s) { return /^.+ 등록$/.test(String(s || '')) ? '‹관› 등록' : String(s || ''); }
+},
+{
+  STUK() { return { '신규문의': '새로움', '등록보류': '비활성', '등록예정': '정상', '등록': '완료', '‹관› 등록': '완료', '퇴원': '끝', '미납': '경고' }; }
 },
 {
   STK() { return {
@@ -3358,7 +3363,8 @@ const E=[
     '발송 접수': { '발송 완료': '완료', '실패': '끝' },
     '공개': { '예': '정상', '아니오': '비활성' },
     '사용': { '사용': '정상', '사용 중지': '비활성' },
-    '수강 상태': { '수강 중': '완료', '예정': '정상', '보류': '비활성', '휴원': '비활성', '수강 종료': '끝' },
+    '수강 상태': { '수강예정': '정상', '수강': '완료', '종료': '끝' },
+    '휴원 표시': { '휴원 중': '비활성' },
     '과제 제출': { '제출': '정상', '일부 제출': '경고', '미제출': '끝' },
     '수업 기록': { '작성 전': '새로움', '씀': '완료' },
     '시험 진행': { '예정': '정상', '입력 대기': '경고', '입력 완료': '완료' },
@@ -3395,7 +3401,7 @@ const E=[
     const I = this.statusPopSpec(stages, cur, O); return SP.open(Object.assign(I, { anchor: A, onPick: O.onPick, onConfirm: (t, go) => this.openConfirm({ title: "'" + t + "'(으)로 바꾸기", bodyT: '알림', body: '학부모 알림이 걸린 단계입니다. 알림은 자동으로 나가지 않습니다.', cancelT: '취소', okT: '바꾸기', okClose: true, ok: () => { go(); return { ok: 1, fail: [] }; } }, '상태 바꾸기') })); }
 },
 {
-  STUC() { const o = {}; Object.keys(this.STUK()).forEach((k) => { o[k] = this.stChip('학생 상태', k === '‹관› 재원' ? '본관 재원' : k); }); return o; }
+  STUC() { const o = {}; Object.keys(this.STUK()).forEach((k) => { o[k] = this.stChip('학생 상태', k === '‹관› 등록' ? '본관 등록' : k); }); return o; }
 },
 {
   stuStMap(o) { const O = o || {}; const n = (v) => String(v == null ? '' : v).split('⁣')[0].trim(), J = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, X = (((J('hada-v3-screen-stu') || {}).s || {}).lx) || {}, HK = X.hold || {}, H = {}, E = {}, N = {}, M = {};
@@ -3421,7 +3427,7 @@ const E=[
 {
   brStatPublish() { try { if (window.hadaMode && window.hadaMode.srv) return; const R = (this.calLxRows ? this.calLxRows('brhomestd') || [] : []).filter((a) => a && !a.draft && a.name); if (!R.length || !this.stuNamesBy) return;
     const first = this.stuBrMain().name, T = (this.calLxRows('staffstd') || []).filter((a) => a && !a.draft && a.name && a.status === '재직' && a.c0 === '강사').length, b = {};
-    R.forEach((r) => { const k = String(r.c0 || r.name), o = { s: this.stuNamesBy('재원', { br: r.name }).length }; if (String(r.name).trim() === first) o.t = T; b[k] = o; });
+    R.forEach((r) => { const k = String(r.c0 || r.name), o = { s: this.stuNamesBy('등록', { br: r.name }).length }; if (String(r.name).trim() === first) o.t = T; b[k] = o; });
     const j = JSON.stringify({ b, T }); if (localStorage.getItem('hada-v3-br-stat') !== j) localStorage.setItem('hada-v3-br-stat', j); } catch (e) { } }
 },
 {
@@ -4474,7 +4480,7 @@ const E=[
     { const TR = (this.calCfg() || {}).tray; v.calTrayOn = !!TR && cv === 1 && !this.editNo(); let TL = []; if (v.calTrayOn) { try { TL = TR.rows() || []; } catch (e) { TL = []; } }
       v.calTrayT = (TR && TR.title ? TR.title : '배정 전') + ' ' + TL.length; v.calTrayNoneD = TL.length ? 'none' : 'inline'; v.calTrayL = TL.map((x) => ({ t: x.t, sub: x.sub || '', subD: x.sub ? 'block' : 'none', tip: x.t + (x.sub ? ' · ' + x.sub : ''), down: (ev) => this.calTrayDown(ev, x, TR) })); }
     v.calWhoT = /^room:/.test(OVW) ? '줄무늬 = ' + OVW.slice(5) + ' 강의실을 쓰는 시간(수업 · 일정) · 흰 칸 = 비어 있는 시간' : OVW ? '흰 칸 = ' + OVW + ' 상담 잡을 수 있는 시간 · 줄무늬 = 근무시간 밖 · 휴무 · 휴가 · 수업 · 일정' + (this.calWork(OVW) ? '' : ' · ' + OVW + ' 근무시간 확인 전(직원 표에 근무 요일 · 출근 · 퇴근)') : '강사를 고르면 상담을 잡을 수 있는 시간(근무시간 중 빈 때)만 흰 칸으로 보입니다';
-    const LIC = { '학원 행사': 'M4 22V4M4 4h13l-2 4 2 4H4', '학원 휴원': 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', '직원 회의': 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8', '할일': 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11', '테스트': 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V4.5A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5z', '행사': 'M4 22V4M4 4h13l-2 4 2 4H4', '휴원': 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', '회의': 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8', '기타': 'M5 12h.01M12 12h.01M19 12h.01', '상담': 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z', '학교 학사': 'M22 10 12 5 2 10l10 5zM6 12v5c3 3 9 3 12 0v-5', '학생 문의': 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z', '수강등록·종료': 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M22 11h-6', '직원 휴가': 'M12 3v3M12 18v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M3 12h3M18 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', '할 일': 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11', '수업': 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V4.5A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5z' };
+    const LIC = { '학원 행사': 'M4 22V4M4 4h13l-2 4 2 4H4', '학원 휴원': 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', '직원 회의': 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8', '할일': 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11', '테스트': 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V4.5A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5z', '행사': 'M4 22V4M4 4h13l-2 4 2 4H4', '휴원': 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', '회의': 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8', '기타': 'M5 12h.01M12 12h.01M19 12h.01', '상담': 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z', '학교 학사': 'M22 10 12 5 2 10l10 5zM6 12v5c3 3 9 3 12 0v-5', '학생 문의': 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z', '수강 추가·종료': 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M22 11h-6', '직원 휴가': 'M12 3v3M12 18v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M3 12h3M18 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', '할 일': 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11', '수업': 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V4.5A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5z' };
     const LGD = {}; this.OPTPAL().forEach((o) => { LGD[String(o[2]).toUpperCase()] = o[5]; });
     { const setV = (o) => { if (C.pref && C.pref.put) C.pref.put(o); const F = this.cfgOf(); this.setCfg({ vw: Object.assign({}, F.vw, o) }); }, SL = !LV1 ? SUBU : SEL ? SUBS[SEL] || [] : [], SSL2 = (VW.cts || []).filter((t) => LV1 || SUBU.some((u) => u.t === t)), FT = S.calFt || '';
       const ALL = { name: '전체', c: ['#EFEEEB', '#4A4842'] }, palK = (key) => { const o = key && CCL[key] ? PALC.find((x) => x[1] === CCL[key]) : null; return o ? o[0] : undefined; };
@@ -4979,10 +4985,10 @@ const E=[
     return [
       ['강사 회의', '학원', '2026.12.09', '', '10:00', '11:00', '본관 교무실', '강사 전체'], ['중2 수학 A반 보강', '수업', '2026.12.10', '', '16:00', '17:30', '본관 2강의실', '중2 수학 A반'],
       ['겨울방학 특강 설명회', '학원', '2026.12.12', '', '14:00', '15:30', '본관 3층', '중등 학부모'],
-      ['상담 주간', '학원', '2026.12.14', '2026.12.18', '', '', '상담실', '재원생 학부모'], ['2학기 성적 입력 마감', '할 일', '2026.12.16', '', '', '', '', '강사 전체'],
+      ['상담 주간', '학원', '2026.12.14', '2026.12.18', '', '', '상담실', '등록 학생 학부모'], ['2학기 성적 입력 마감', '할 일', '2026.12.16', '', '', '', '', '강사 전체'],
       ['신입생 레벨 테스트', '수업', '2026.12.19', '', '10:00', '12:00', '본관 1강의실', '신규문의'], ['크리스마스 휴원', '학원', '2026.12.25', '', '', '', '', '전체'],
-      ['송년 발표회', '학원', '2026.12.26', '', '15:00', '17:00', '본관 3층', '초 · 중등'], ['12월 리포트 발송', '할 일', '2026.12.28', '', '', '', '', '재원생'],
-      ['12월 수강료 청구', '할 일', '2026.12.01', '', '', '', '', '재원생'],
+      ['송년 발표회', '학원', '2026.12.26', '', '15:00', '17:00', '본관 3층', '초 · 중등'], ['12월 리포트 발송', '할 일', '2026.12.28', '', '', '', '', '등록'],
+      ['12월 수강료 청구', '할 일', '2026.12.01', '', '', '', '', '등록'],
       ['중1 영어 B반 보강', '수업', '2026.12.03', '', '17:00', '18:30', '본관 2강의실', '중1 영어 B반'],
       ['여름방학 특강', '학원', '2026.07.27', '2026.08.14', '', '', '본관', '중등'],
       ['추석 연휴 휴원', '학원', '2026.09.24', '2026.09.27', '', '', '', '전체']
@@ -7588,7 +7594,7 @@ const E=[
     const CL = o.classes || [];
     return (v) => { const cid = v.cls === undefined ? ((CL[0] || {}).k || '') : v.cls, day = v.day === undefined ? o.today : v.day, cn = (CL.find((x) => x.k === cid) || {}).t || '';
       return { title: '반 이동 · ' + o.nm, w: 560, okT: '반 이동', okOff: o.can === false ? '반 이동은 원장 · 실장만 합니다' : !CL.length ? '옮길 클래스가 없습니다' : !cid ? '옮길 클래스를 골라 주세요' : !day ? '이동일을 정해 주세요' : '',
-        fields: [{ id: 'cls', label: '옮길 클래스', kind: 'pick', ph: '클래스 고르기', phSearch: '클래스 · 과목 · 강사로 찾기', v: cid, recent: 'hada-v3-recent-cls', opts: [{ v: '__cur', t: o.cls || '지금 반', dim: true, right: '지금 반', tip: o.nm + '은(는) 지금 이 반을 수강 중입니다 — 다른 반을 고르세요' }].concat(CL.map((x) => { const b = (o.mine || []).find((m) => m.k === x.k); return { v: x.k, t: x.t, sub: x.sub || '', lead: x.lead || '', group: x.group || '', dim: !!b, right: b ? '수강 중' : '', tip: b ? o.nm + '은(는) 이미 이 클래스에 수강 중입니다' : '' }; })) }, { id: 'day', label: '이동일', kind: 'date', v: day }],
+        fields: [{ id: 'cls', label: '옮길 클래스', kind: 'pick', ph: '클래스 고르기', phSearch: '클래스 · 과목 · 강사로 찾기', v: cid, recent: 'hada-v3-recent-cls', opts: [{ v: '__cur', t: o.cls || '지금 반', dim: true, right: '지금 반', tip: o.nm + '은(는) 지금 이 반을 수강 중입니다 — 다른 반을 고르세요' }].concat(CL.map((x) => { const b = (o.mine || []).find((m) => m.k === x.k); return { v: x.k, t: x.t, sub: x.sub || '', lead: x.lead || '', group: x.group || '', dim: !!b, right: b ? '수강' : '', tip: b ? o.nm + '은(는) 이미 이 클래스에 수강 중입니다' : '' }; })) }, { id: 'day', label: '이동일', kind: 'date', v: day }],
         lnT: '이 일이 일으키는 것', lines: [this.winLine(o.cls + ' 수강을 닫고 ' + cn + ' 수강을 ' + String(day || '').replace(/-/g, '.') + '부터 이어 만듭니다', 'make'), this.winLine('거절되면 서버가 준 문구를 그대로 알려 드립니다', 'ref')], resultT: '반 이동을 보냈습니다',
         ok: () => { const z = o.save ? o.save({ cls: cid, day, cn }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
   }
@@ -7596,7 +7602,7 @@ const E=[
 {
   winEnd(o) {
     return (v) => { const day = v.day === undefined ? o.today : v.day, why = v.why === undefined ? '' : v.why, T = o.today;
-      return { title: '수강 종료 · ' + o.nm, w: 560, okT: '수강 종료', okTone: 'danger', okOff: o.can === false ? '수강 종료는 원장 · 실장만 합니다' : !day ? '종료일을 정해 주세요' : '',
+      return { title: '종료 · ' + o.nm, w: 560, okT: '종료', okTone: 'danger', okOff: o.can === false ? '수강 종료는 원장 · 실장만 합니다' : !day ? '종료일을 정해 주세요' : '',
         fields: [{ id: 'day', label: '수강 종료일(마지막 수업 날)', kind: 'date', v: day }, { id: 'why', label: '종료 사유(선택)', kind: 'text', v: why }],
         lnT: '이 일이 일으키는 것', lines: [this.winLine(String(day || '').replace(/-/g, '.') + '이 마지막 수업 날' + (day && day > T ? ' (그 전까지 수강 중)' : ''), 'make'), this.winLine('다음 날부터 출결 명단에서 빠집니다', 'ref'), this.winLine('다른 수강 중 등록이 없으면 퇴원 후보로 안내', 'ref')], warn: '이미 쌓인 출결·수강료 기록은 그대로 남습니다', resultT: o.nm + ' · 수강 종료일을 정했습니다',
         ok: () => { const z = o.save ? o.save({ day, why }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
@@ -7622,10 +7628,10 @@ const E=[
       const lines = [this.winLine(cls ? (full ? '정원이 찼습니다(' + cp.n + '/' + cp.cap + '명) — 예정으로 저장, 자리가 나면 수강 시작' : '정원 ' + cp.n + ' → ' + (cp.n + 1) + (cp.cap ? ' / ' + cp.cap + '명' : '명')) : '클래스를 고르면 정원이 보입니다', full ? 'bad' : 'make')]
         .concat(sel.length ? sel.map((x) => this.winLine(lab(x), 'ref', '이 클래스 시간표')) : (cls ? [this.winLine('이 클래스에는 아직 시간표가 없습니다', 'warn')] : [])).concat(clash.map((t) => this.winLine(t, 'bad')))
         .concat([this.winLine(full ? '수강 시작일 비움 · 예정' : up(day || o.today) + '부터 수강 중', 'ref')]);
-      return { title: '수강등록 · ' + o.nm, okT: full ? '예정으로 저장' : '등록',
+      return { title: '수강 추가 · ' + o.nm, okT: full ? '예정으로 저장' : '등록',
         okOff: o.can === false ? '새 수강은 원장 · 실장만 등록합니다' : !cls ? '클래스를 골라 주세요' : busy ? o.nm + '은(는) 이미 ' + nmOf(cls) + '을(를) 수강 중입니다' : sl.length > 1 && !sel.length ? '수강 시간을 하나 이상 골라 주세요' : !full && !day ? '수강 시작일을 정해 주세요' : '',
-        fields: [{ id: 'cls', label: '클래스', kind: 'pick', ph: '클래스 고르기', phSearch: '클래스 · 과목 · 강사로 찾기', v: cls, recent: 'hada-v3-recent-cls', opts: CL.map((c) => { const b = (o.mine || []).find((m) => m.k === c.k); return { v: c.k, t: c.t, sub: c.sub || '', lead: c.lead || '', group: c.group || '', dim: !!b, right: b ? '수강 중' : '', tip: b ? o.nm + '은(는) 이미 이 클래스에 수강 중입니다. 기간을 바꾸려면 그 등록을 여세요.' : '' }; }) }, { id: 'day', label: '수강 시작일', kind: 'date', pair: 'pair-start → 수강 종료일', src: 'input', v: day }].concat(sl.length > 1 ? [{ id: 'slots', label: '수강 시간(기본 전체)', kind: 'multi', v: pickK.join(','), opts: sl.map((x) => ({ v: x.k, t: lab(x) })) }] : []),
-        lnT: '이 일이 일으키는 것', lines, warn: clash.length ? '시간이 겹치는 수업이 있습니다 — 그래도 등록할 수 있습니다' : '', resultT: o.nm + ' · ' + (full ? '예정으로 저장했습니다' : '수강등록했습니다'),
+        fields: [{ id: 'cls', label: '클래스', kind: 'pick', ph: '클래스 고르기', phSearch: '클래스 · 과목 · 강사로 찾기', v: cls, recent: 'hada-v3-recent-cls', opts: CL.map((c) => { const b = (o.mine || []).find((m) => m.k === c.k); return { v: c.k, t: c.t, sub: c.sub || '', lead: c.lead || '', group: c.group || '', dim: !!b, right: b ? '수강' : '', tip: b ? o.nm + '은(는) 이미 이 클래스에 수강 중입니다. 기간을 바꾸려면 그 등록을 여세요.' : '' }; }) }, { id: 'day', label: '수강 시작일', kind: 'date', pair: 'pair-start → 수강 종료일', src: 'input', v: day }].concat(sl.length > 1 ? [{ id: 'slots', label: '수강 시간(기본 전체)', kind: 'multi', v: pickK.join(','), opts: sl.map((x) => ({ v: x.k, t: lab(x) })) }] : []),
+        lnT: '이 일이 일으키는 것', lines, warn: clash.length ? '시간이 겹치는 수업이 있습니다 — 그래도 등록할 수 있습니다' : '', resultT: o.nm + ' · ' + (full ? '예정으로 저장했습니다' : '수강 추가했습니다'),
         ok: () => { const z = o.save ? o.save({ cls, day: full ? '' : day, full, sel: sel.map((x) => x.k), all: !(sl.length > 1 && sel.length < sl.length) }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
   }
 },
@@ -7983,7 +7989,7 @@ const E=[
   goMenu(g) { const m = g && g.menu; if (!m) return null; if (typeof m[0] === 'number') return m; const mv = this.movedMenus()[m[0] + '/' + m[1]], n1 = mv ? mv[0] : m[1], tab = m[2] || (mv && mv[1]), M = this._frMenu || [], rs = M.findIndex(([x]) => x === m[0]), ss = rs < 0 ? -1 : M[rs][1].findIndex(([x]) => x === n1); return rs >= 0 && ss >= 0 ? (tab ? [rs, ss, tab] : [rs, ss]) : null; }
 },
 {
-  movedMenus() { return { '학생/신규문의': ['학생 목록', '신규문의'], '학생/재원생': ['학생 목록', '재원생'], '학생/퇴원생': ['학생 목록', '퇴원생'], '라이브러리/교과서': ['교재', '교과서'], '라이브러리/프로그램': ['교재', '프로그램'] }; }
+  movedMenus() { return { '학생/신규문의': ['학생 목록', '신규문의'], '학생/재원생': ['학생 목록', '등록'], '학생/퇴원생': ['학생 목록', '퇴원'], '라이브러리/교과서': ['교재', '교과서'], '라이브러리/프로그램': ['교재', '프로그램'] }; }
 },
 {
   makeOf() { const k = this.permOf().make, g = k.go && this.goMenu(k.go) ? { menu: this.goMenu(k.go), label: String(k.go.label || '').replace(/s*→s*$/, '') } : null; return { ok: k.v !== '불가', why: k.why, go: g }; }
@@ -9883,7 +9889,7 @@ const E=[
 },
 {
   tsOne(t, from, to, money) {
-    const CL = this.clsOfTch(t.name), SM = this.stuStMap(), hold = (x) => SM[String(x.stu == null ? '' : x.stu).split('⁣')[0].trim()] === '등록 보류', E = this.enrAll().filter((x) => CL.indexOf(x.cls) >= 0);
+    const CL = this.clsOfTch(t.name), SM = this.stuStMap(), hold = (x) => SM[String(x.stu == null ? '' : x.stu).split('⁣')[0].trim()] === '등록보류', E = this.enrAll().filter((x) => CL.indexOf(x.cls) >= 0);
     const on = (d) => { const S = {}; E.forEach((x) => { if (this.enrOnAt(x.s, x.e, x.pz, hold(x), d)) S[x.stu] = 1; }); return S; };
     const s0 = on(this.tsAdd(from, -1)), s1 = on(to), inR = (v) => { const d = this.tsNorm(v); return d && d >= from && d <= to; };
     const nw = {}, gone = {}; E.forEach((x) => { if (inR(x.s)) nw[x.stu] = 1; if (inR(x.e)) gone[x.stu] = 1; });

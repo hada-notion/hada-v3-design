@@ -186,9 +186,9 @@ function draw(){
   if(ap && !ae.isConnected){ const n=byPath(holder,ap); if(n&&n.focus){ n.focus(); if(sel&&n.setSelectionRange) try{ n.setSelectionRange(sel[0],sel[1]); }catch(e){} } }
 }
 
-</script><script src="x/e-c8540b72b5.js"></script><script>C = (function(){ 
+</script><script src="x/e-53314e0b83.js"></script><script>C = (function(){ 
 class Component extends DCLogic {
-  static { __HM(this,[0,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,1470,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,1471,1472,1473,1474,393,1475]); }
+  static { __HM(this,[0,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,1472,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,1473,1474,1475,1476,393,1477]); }
   constructor(props) { super(props); this.state = Object.assign({ wide: true, rf: 0 }, { sTab: {}, sd: null });  this.frameInit(0, 0); }
 }
 ; return Component; })();
@@ -361,7 +361,7 @@ window.addEventListener('message',e=>{ const d=e.data; if(!d||!d.hada||d.from) r
     if(typeof d.loc==='string'&&!locOk(locParse(d.loc), nx)){ send({bad:1}); return; }
     lastKey=d.rs+','+d.ss; lastAt=null; if(typeof d.loc==='string') chk=locParse(d.loc); comp.setState(nx);
     if(d.sync&&d.sync.staffGo&&comp.staffGoTo) setTimeout(()=>comp.staffGoTo(d.sync.staffGo),30);
-    if(d.sync&&d.sync.enrGo&&comp.enrGoTo) setTimeout(()=>comp.enrGoTo(d.sync.enrGo),30); if(d.open&&comp.stuData){ const D=comp.stuData(), i=D.findIndex(r=>(comp.rowKey(r)||r.name)===d.open||r.name===d.open); if(i>=0){ const st={row:i, aside:true, none:false, dtab:0, ie:null, ed:null}; if(ID==='stu'){ const PL={'재원':[2,0],'휴원':[2,0],'등록 보류':[2,0],'‹관› 재원':[2,3],'수강 예정':[1,0],'신규문의':[1,0],'퇴원':[3,0]}[comp.stuStKind?comp.stuStKind(D[i].status):D[i].status]; if(PL){ st.rs=3; st.ss=PL[0]; st.stab=PL[1]; } else { st.stab=3; } } if(ID==='stu'){ comp.setState({rs:st.rs!=null?st.rs:comp.state.rs, ss:st.ss!=null?st.ss:comp.state.ss, stab:st.stab}); const R2=rowsOf()||D, k=comp.rowKey(D[i])||D[i].name, i2=R2.findIndex(r=>(comp.rowKey(r)||r.name)===k); if(i2>=0) st.row=i2; } comp.setState(st); } }
+    if(d.sync&&d.sync.enrGo&&comp.enrGoTo) setTimeout(()=>comp.enrGoTo(d.sync.enrGo),30); if(d.open&&comp.stuData){ const D=comp.stuData(), i=D.findIndex(r=>(comp.rowKey(r)||r.name)===d.open||r.name===d.open); if(i>=0){ const st={row:i, aside:true, none:false, dtab:0, ie:null, ed:null}; if(ID==='stu'){ const PL={'등록':[2,0],'등록보류':[2,0],'‹관› 등록':[2,3],'등록예정':[1,0],'신규문의':[1,0],'퇴원':[3,0]}[comp.stuStKind?comp.stuStKind(D[i].status):D[i].status]; if(PL){ st.rs=3; st.ss=PL[0]; st.stab=PL[1]; } else { st.stab=3; } } if(ID==='stu'){ comp.setState({rs:st.rs!=null?st.rs:comp.state.rs, ss:st.ss!=null?st.ss:comp.state.ss, stab:st.stab}); const R2=rowsOf()||D, k=comp.rowKey(D[i])||D[i].name, i2=R2.findIndex(r=>(comp.rowKey(r)||r.name)===k); if(i2>=0) st.row=i2; } comp.setState(st); } }
     if(d.sync&&d.sync.cnGo&&comp.cnGoTo) setTimeout(()=>comp.cnGoTo(d.sync.cnGo),40);
     if(d.sync&&d.sync.cnNew&&comp.cnNewFor) setTimeout(()=>comp.cnNewFor(d.sync.cnNew),60); } });
 comp.urlCopyHook=()=>setTimeout(()=>{ mark(); sendAt(); send({copy:1}); },0);
