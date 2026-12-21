@@ -581,16 +581,16 @@
     const nm = r.name, pk = this.rowKey(r) || nm, T = this.today(), dt = (x) => (x ? this.propDateShow(String(x).slice(0, 10)) || String(x).replace(/-/g, '.') : ''), SK = this.stInkMap('수강 상태');   /* 날짜 = YYYY.MM.DD(요일) 한 꼴(결정 날짜-꼴) */   /* 수강 상태 색·이름 = 상태 배지 정리 수강 상태 이름 원본 = val-lib ENR(), 휴원 보라 */
     let CN = {}; try { CN = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('hada-v3-cls')) || '{}') || {}; } catch (x) { CN = {}; }
     const inP = (p) => p.from <= T && (!p.to || p.to >= T), YD = (() => { const d = new Date(T + 'T00:00:00'); d.setDate(d.getDate() - 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();   /* 휴원 기간(서버 enrollment_pauses): 시작 · 복귀 예정(비면 미정, 서버처럼 끝날 당일까지 휴원 — 오늘 복귀 = 어제로 닫음). 기간은 enrMix가 수강학생 휴원 + 이 화면 기억을 합쳐 e[5]에 */
-    const EN = (r.enr || []).map((e) => { const nm0 = e[4] || (nm + ' · ' + e[0]), ps = e[5] || []; const bx = (((this.stuLS('hada-v3-enr', {}) || {}).lx || {}).bx || []).filter((q) => q && q.name === nm0)[0]; return { cls: CN[e[0]] || e[0], st: e[1] || '', en: e[2] || '', why: e[2] && bx && bx.f ? (bx.f['퇴원 사유'] || '') : '', ps, own: ((this.state.lx || {}).pause || {})[nm0] || [], state: this.stuEnrSt(e), paused: this.stuEnrPaused(e), nm: nm0 }; });
+    const EN = (r.enr || []).map((e) => { const nm0 = e[4] || (nm + ' · ' + e[0]), ps = e[5] || []; const bx = (((this.stuLS('hada-v3-enr', {}) || {}).lx || {}).bx || []).filter((q) => q && q.name === nm0)[0]; return { cls: CN[e[0]] || e[0], nt: !e[6] && this.stuEnrSt(e) !== this.ENR().end, st: e[1] || '', en: e[2] || '', why: e[2] && bx && bx.f ? (bx.f['퇴원 사유'] || '') : '', ps, own: ((this.state.lx || {}).pause || {})[nm0] || [], state: this.stuEnrSt(e), paused: this.stuEnrPaused(e), nm: nm0 }; });
     const LX = this.state.lx || {}, put = (f, k, v) => { const X = JSON.parse(JSON.stringify(this.state.lx || {})); X[f] = Object.assign({}, X[f] || {}); X[f][k] = v; this.setState({ lx: X }); };
     if (tab === '수강학생') return { id: 'enr', pk, t: '수강학생', go: (x) => this.enrGo({ name: nm, cls: x.cls }), menu: { at: '#/클래스/수강학생', f: ['학생', '이다', nm] }, unit: '건', kinds: ['list', 'table'], rows: () => EN, key: (x) => x.nm, none: '수강이 없습니다',
-      line: (x) => ({ t: x.cls, s: x.st ? (x.en ? dt(x.st) + ' ~ ' + dt(x.en) : dt(x.st) + '부터') : '시작일 미정', b: x.state, bBg: SK[x.state] + '1F', bInk: SK[x.state], dot: SK[x.state], ic: { d: this.markD('수강'), bg: this.clsFill(x.cls), ink: this.clsColor(x.cls) } }),   /* 줄 아이콘 = 수강 그림 + 클래스 색(결정 줄-아이콘 — 상태는 오른쪽 글자) */
+      line: (x) => ({ t: x.cls, s: (x.st ? (x.en ? dt(x.st) + ' ~ ' + dt(x.en) : dt(x.st) + '부터') : '시작일 미정') + (x.nt ? ' · 시간 없음' : ''), b: x.state, bBg: SK[x.state] + '1F', bInk: SK[x.state], dot: SK[x.state], ic: { d: this.markD('수강'), bg: this.clsFill(x.cls), ink: this.clsColor(x.cls) } }),   /* 줄 아이콘 = 수강 그림 + 클래스 색(결정 줄-아이콘 — 상태는 오른쪽 글자) */
       cols: [{ h: '클래스', v: (x) => x.cls }, { h: '상태', v: (x) => x.state, w: '64px' }, { h: '수강 시작', v: (x) => dt(x.st), w: '88px', hide: 1 }, { h: '수강 종료일', v: (x) => dt(x.en), w: '88px', hide: 2 }],
-      detail: (x) => [['학생', nm], ['클래스', x.cls], ['상태', x.state], ['수강 시작일', dt(x.st)], ['수강 종료일', x.en ? dt(x.en) : '진행 중']].concat(x.en && this.stuRole() !== '강사' && this.stuRole() !== '조교' ? [['수강 종료 사유', x.why || '—']] : []).concat(x.ps.map((p, i) => ['휴원 ' + (i + 1), dt(p.from) + ' ~ ' + (p.to ? dt(p.to) : '복귀 미정')])),
+      detail: (x) => [['학생', nm], ['클래스', x.cls], ['상태', x.state], ['수강 시작일', dt(x.st)], ['수강 종료일', x.en ? dt(x.en) : '진행 중']].concat(x.nt ? [['수강 시간', '시간 없음']] : []).concat(x.en && this.stuRole() !== '강사' && this.stuRole() !== '조교' ? [['수강 종료 사유', x.why || '—']] : []).concat(x.ps.map((p, i) => ['휴원 ' + (i + 1), dt(p.from) + ' ~ ' + (p.to ? dt(p.to) : '복귀 미정')])),
       acts: (x) => [{ t: '수강학생에서 열기', go: () => this.enrGo({ name: nm, cls: x.cls }) }].concat(
         x.state === this.ENR().on && !x.paused ? [{ t: '오늘부터 휴원', go: () => put('pause', x.nm, x.own.concat([{ from: T, to: '' }])) }] : [],
         x.paused && x.own.some(inP) ? [{ t: '오늘 복귀', go: () => put('pause', x.nm, x.own.map((p) => (inP(p) ? Object.assign({}, p, { to: YD }) : p))) }] : []), add: { t: '수강 추가', go: () => this.stuEnrOpen(nm) }, perm: { add: true, edit: true },
-      note: '새 수강 · 퇴원 · 반 이동은 수강학생에서 저장합니다(이 학생이 미리 채워짐). 휴원은 여기서 시작 · 복귀.' };
+      note: '수강 추가는 여기 한 곳입니다 · 새 수강은 시간 없음으로 생기고 시간표에서 넣습니다 · 반 이동 · 종료는 수강 줄을 눌러 수강 보조창에서 · 휴원은 여기서 시작 · 복귀.' };
     return null;   /* 출결 · 진도 = stuZoneEm(출결 · 학습기록 메뉴 원천 — 해시로 만든 예시 emAtt · emProg는 지움, 261213 다른 눈 ①) */
   }
   // 학생 보조창 머리 · 바닥 = 공용 틀 값(stuAside가 만든 v에서)
@@ -638,7 +638,7 @@
   // 등록 줄 = 공용 조립 enrAll(card-lib — 예시 → 사본 → 새 수강 → 고친 값 · 종료 · 지움, 261213 다른 눈: 사본 넷을 하나로)
   enrRows() { return this.enrAll({ src: this.stuSrc0 ? this.stuSrc0() : this.stuData0() }); }
   // 학생 줄의 enr = [클래스, 수강 시작일, 퇴원일, 비움(옛 수강 줄 보류 자리 — 늘 false, 자리 번호 지키려고 남김), 등록 줄 이름, 휴원 [{ from, to }](수강학생 휴원 저장 enrLX().pause[줄 열쇠])]
-  enrMix(D) { const R = this.enrRows(), PZ = this.enrLX().pause || {}, PS = (this.state.lx || {}).pause || {}, A = (x) => (Array.isArray(x) ? x : []); D.forEach((r) => { r.enr = R.filter((x) => x.f['학생'] === r.name).map((x) => [x.f['클래스'], x.f['수강 시작일'] || '', x.f['퇴원일'] || '', false, x.name, A(PZ[x.k0]).concat(x.k0 !== x.name ? A(PZ[x.name]) : [], A(PS[x.name]))]); r.regCount = r.enr.length; }); return D; }   /* 휴원 = 수강학생 휴원(줄 열쇠) + 학생 수강 탭에서 시작한 휴원(이 화면 기억) */
+  enrMix(D) { const R = this.enrRows(), PZ = this.enrLX().pause || {}, PS = (this.state.lx || {}).pause || {}, A = (x) => (Array.isArray(x) ? x : []); D.forEach((r) => { r.enr = R.filter((x) => x.f['학생'] === r.name).map((x) => [x.f['클래스'], x.f['수강 시작일'] || '', x.f['퇴원일'] || '', false, x.name, A(PZ[x.k0]).concat(x.k0 !== x.name ? A(PZ[x.name]) : [], A(PS[x.name])), A(x.f.enrollment_slots).length]); r.regCount = r.enr.length; }); return D; }   /* e[6] = 수강 시간 줄 수(0 = 시간 없음 — 6-5) */   /* 휴원 = 수강학생 휴원(줄 열쇠) + 학생 수강 탭에서 시작한 휴원(이 화면 기억) */
   // 학생 보조창 수강 탭 → 클래스 > 수강학생 화면(그 줄 · 새 수강 · 종료하기). 저장은 등록 화면에서만
   // ── 수강 추가 중형 창(대표 261212 J8) — 학생을 고정하고 클래스 · 수강 시작일 · 수강 시간을 고르면 정원 · 클래스 시간표 · 이 학생 기존 수업과의 겹침이 같은 창에 미리 보임. 저장 = 수강 화면과 같은 hada-v3-enr(lx.bx). 새 수강 줄은 원장 · 실장만(서버 답 #46) · 같은 학생 × 클래스 활동 수강은 막고 · 정원 초과는 경고만(대기로 저장 = 수강 시작일 비움)
   // 수강 추가 · 상담 잡기 = 공용 창(C-P51 shared-win-lib winOpen('enroll' | 'consult')). 이 메뉴가 넘기는 것: 읽기(클래스 · 시간표 · 정원 · 이 학생 수강)와 저장 콜백만 — 창 틀 · 줄 · 막기 판정은 부품이 함
@@ -654,12 +654,13 @@
   stuCanMake() { const R = this.stuRole(); return R === '원장' || R === '실장' || R === '관리자'; }   /* 새 수강 · 상담 줄 = 원장 · 실장만(서버 답 #46 · #50) */
   stuEnrCtx(nm) {   /* 수강 추가 창에 그때그때 넘기는 값(명세 enrollWin 값과 합쳐짐) — 저장 = 수강 화면과 같은 hada-v3-enr(lx.bx) */
     const K = this.stuEnrKit();
-    return { nm, today: K.T, can: this.stuCanMake(), classes: K.clsList().map((k) => ({ k, t: K.nmOf(k), sub: this.clsTch ? this.clsTch(k) : '' })),   /* sub = 담당 강사(클래스 고르기 팝오버 둘째 줄 글) */
+    return { nm, today: K.T, can: this.stuCanMake(), cells: (k) => this.enrCells([k, K.nmOf(k)]).length, classes: K.clsList().map((k) => ({ k, t: K.nmOf(k), sub: this.clsTch ? this.clsTch(k) : '' })),   /* sub = 담당 강사(클래스 고르기 팝오버 둘째 줄 글) */
       mine: K.enr().filter((b) => this.stuN(b.f['학생']) === this.stuN(nm) && K.live(b.f)).map((b) => ({ k: b.f['클래스'], name: K.nmOf(b.f['클래스']), slots: K.slotsOf(b.f['클래스']) })),
       save: (z) => { let S = {}; try { S = JSON.parse(localStorage.getItem('hada-v3-enr') || '{}') || {}; } catch (e) { S = {}; } const LX = S.lx || {}, bx = (LX.bx || []).slice();
-        bx.push({ name: nm + ' · ' + K.nmOf(z.cls) + ' · ' + Math.random().toString(36).slice(2, 6), f: { '학생': nm, '클래스': z.cls, '수강 시작일': z.day, '퇴원일': '', enrollment_slots: z.all ? [] : z.sel.map((k) => ({ timetable_id: k, valid_from: z.day, valid_to: '' })) } });
+        bx.push({ name: nm + ' · ' + K.nmOf(z.cls) + ' · ' + Math.random().toString(36).slice(2, 6), f: { '학생': nm, '클래스': z.cls, '수강 시작일': z.day, '퇴원일': '', enrollment_slots: [] } });   /* 새 수강 = 시간 없음(시간은 시간표에서 — 결정 화면/시간표-짜기-한-곳) */
         try { localStorage.setItem('hada-v3-enr', JSON.stringify({ lx: Object.assign({}, LX, { bx }) })); } catch (e) { return { ok: 0, fail: ['저장하지 못했습니다'] }; }
-        this.setState({ enrRev: (this.state.enrRev || 0) + 1 }); return { ok: 1, fail: [] }; } };
+        this.enrGiveNext(nm, [z.cls, K.nmOf(z.cls)]);   /* 받은 커리큘럼 칸마다 진도교재 '다음'(공용 card-lib — 6-5) */
+        this.setState({ enrRev: (this.state.enrRev || 0) + 1 }); this.notice(nm + ' · ' + K.nmOf(z.cls) + (z.full ? ' 수강예정으로 저장했습니다' : ' 수강 추가했습니다'), null, 8000, true, { t: '시간표에 넣기 ↗', go: () => { try { (window.top || window).location.hash = '#/' + encodeURIComponent('클래스') + '/' + encodeURIComponent('시간표'); } catch (e) { /* 못 옮기면 그대로 */ } } }); return { ok: 1, fail: [] }; } };
   }
   // 상담 잡기 일시 한 칸 창(flow:'mid'): 단계(kd)만 고정 — 저장하면 그 단계 상담이 '예정'으로 생김(서버: 미래 at + 상태 '예정'). 원장 · 실장만(강사는 상담 줄을 못 만듦, 서버 답 #50)
   stuCnCtx(nm, kd) {
@@ -1160,7 +1161,7 @@
   stuNTEm(r, tab) { return tab === '일정' ? this.stuSchedEm(r) : tab === '수강' ? Object.assign({}, this.stuEm0(r, '수강학생'), { t: '수강' }) : tab === '진도' ? this.stuProgEm(r) : tab === '상담' ? this.stuEm(r, '상담') : null; }
   // 지금 수강(수강 · 수강예정 — 끝난 수강 뺌): [{ k(클래스 열쇠), t(이름), st(수강 상태) }]. 수강 줄의 클래스 값은 이름일 수도 열쇠일 수도 있어 공용 이름 표(hada-v3-cls)로 둘 다 맞춤
   stuClsNow(r) { const N = this.ENR(), CN = this.stuLS('hada-v3-cls', {}) || {}; return ((r && r.enr) || []).filter((e) => e[0] && this.stuEnrSt(e) !== N.end).map((e) => { const v = this.stuN(e[0]), k = CN[v] ? v : (Object.keys(CN).find((x) => CN[x] === v) || v); return { k, t: this.stuN(CN[k] || v), st: this.stuEnrSt(e) }; }).filter((c, i, a) => a.findIndex((q) => q.k === c.k) === i); }
-  stuNoTime(r) { const K = this.stuEnrKit(); return this.stuClsNow(r).filter((c) => !K.slotsOf(c.k).length).map((c) => c.t); }   /* 지금 수강인데 그 클래스에 지금 시간표 줄이 없음 = '시간 없음'(수강학생 도우미와 같은 뜻) */
+  stuNoTime(r) { const N = this.ENR(), CN = this.stuLS('hada-v3-cls', {}) || {}; return ((r && r.enr) || []).filter((e) => e[0] && this.stuEnrSt(e) !== N.end && !e[6]).map((e) => this.stuN(CN[e[0]] || e[0])).filter((t, i, a) => a.indexOf(t) === i); }   /* 지금 수강(수강 · 수강예정)인데 수강 시간 줄이 없음 = '시간 없음'(수강학생 표 · 도우미와 같은 뜻 — 결정 db/시간표-시간줄-채워-옮김, 6-5) */
   // 할 일 도우미(결정 빈-보조창-도우미): 지금 탭의 줄 중 손볼 것 — 수강 없음 · 수강 시간 없음 · 보호자 연락처 없음 · 곧 복귀(휴원 끝 14일 안) · 상담 일정 없음(신규문의)
   stuHelp() { const T = () => this.today(), dd = (v) => String(v || '').replace(/[./]/g, '-').slice(0, 10), nd = (v) => Math.round((new Date(dd(v) + 'T00:00:00') - new Date(T() + 'T00:00:00')) / 86400000), on = (r) => !!r && !r.draft && (r.status === '등록' || r.status === '등록예정');
     const pz = (r) => { let out = null; ((r && r.enr) || []).forEach((e) => { if (this.stuEnrPaused(e)) this.stuPz(e).forEach((p) => { if (p && dd(p.from) && dd(p.from) <= T() && (!dd(p.to) || dd(p.to) >= T())) out = p; }); }); return out; };
