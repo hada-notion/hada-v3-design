@@ -210,7 +210,7 @@
   VIEWS.lsn = function (t) {
     const H = need(['lessonstd']); if (!H) return { title: '수업', back: true, body: SKEL };
     const r = E.lessons(H.lessonstd).find((x) => x.id === t.id); if (!r) return { title: '수업', back: true, body: MP.empty('이 수업을 찾지 못했습니다.') };
-    const body = MP.kv('상태', r.status) + MP.kv('날짜', lab(r.date)) + MP.kv('시간', r.time || '-') + MP.kv('강사', r.tch || '-') + MP.kv('출석 수', r.cnt || '-') + MP.kv('기록', r.note || '-') +
+    const body = MP.kv('구분', r.status) + MP.kv('날짜', lab(r.date)) + MP.kv('시간', r.time || '-') + MP.kv('강사', r.tch || '-') + MP.kv('출석 수', r.cnt || '-') + MP.kv('기록', r.note || '-') +
       MP.note(r.date > TODAY ? '출결은 수업 날에 수업 탭에서 체크합니다.' : '이 수업의 출결 줄은 PC 출결 표에서 확인합니다.');
     return { title: r.cls || '수업', back: true, body };
   };

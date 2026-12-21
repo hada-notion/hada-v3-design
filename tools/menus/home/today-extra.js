@@ -2,7 +2,7 @@
   //   데이터 = 수업(시간표 × 날짜) 줄 중 '오늘'(출결 화면 기준일) 것만. 수업 표와 같은 원천이라 출석 수 · 기록 칸이 출결 · 학습기록과 같이 바뀜. 수업은 시간표에서 저절로 생기므로 여기서 만들 · 고치지 않음.
   //   첫 화면 = 대시보드(기획서 1-홈, 대표 261211 확정): 상태 탭(예정 · 완료 · 전체)과 시간표(표) 탭은 없앰 — 상태는 점 · 배지, 전체 표는 수업 › 수업에서 오늘 줄로 봄. 보조창 = 줄 누르면 그 수업.
   //   범위: 강사는 맡은 반만(대표 261211) — 공용 대시보드 scope('auto')가 원천 own(주인 칸 = 강사)으로 걸러 줌. 판정 D.scope() = this.dashScope()(서버 연결 때 권한 답).
-  srcData0() { const T = this.lsT0(); return this.srcData00().filter((x) => (x.f || {})['날짜'] === T).sort((a, b) => (a.srt > b.srt ? 1 : a.srt < b.srt ? -1 : 0)); }
+  srcData0() { const T = this.lsT0(), N = this.tdNow(); return this.srcData00().filter((x) => (x.f || {})['날짜'] === T).map((x) => (x.status === '휴강' ? x : Object.assign({}, x, { status: (String((x.f || {})['시간'] || '').split('–')[1] || '') <= N ? '완료' : '예정' }))).sort((a, b) => (a.srt > b.srt ? 1 : a.srt < b.srt ? -1 : 0)); }
   plPerm() { const why = '오늘 수업은 시간표에서 저절로 생깁니다 — 출석은 수업 › 출결, 기록은 수업 › 학습기록에서 합니다';
     return { make: { v: '불가', why, go: { label: '출결로 가기', menu: ['수업', '출결'] } }, edit: { v: '불가', why }, trash: { v: '불가', why }, trashKind: 'none' }; }
   tdNow() { const d = new Date(), p = (x) => String(x).padStart(2, '0'); return p(d.getHours()) + ':' + p(d.getMinutes()); }   /* 수업 표(lesson-vals)의 '지금'과 같음 — 실제 시각 */

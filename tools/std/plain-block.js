@@ -39,7 +39,7 @@
       amBkKd: () => false, bkOpen: () => this.flash(P.noun + '은(는) 한 개씩 추가합니다'), nwVals: () => ({})
     },
     print: { sens: /$^/, warn: '', sub: (d) => [d.status].concat(P.cols.slice(0, 2).map((c) => d[c.key]).filter(Boolean)), boxes: [['info', '기본 정보']],
-      detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['상태', d.status]].concat(P.cols.map((c) => [c.name, d[c.key]])).map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] },
+      detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [[(P.stChips && P.stChips.label) || '상태', d.status]].concat(P.cols.filter((c) => !(P.stChips && c.name === P.stChips.label)).map((c) => [c.name, d[c.key]])).map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] },
     rowMenu: (r, go) => this.plRowMenu ? this.plRowMenu(r, go) : P.tabs.filter((t) => t !== r.status).map((t) => ({ label: t + this.josa(t, '으로', '로') + ' 이동', sub: '', d: 'M5 12h14M12 5l7 7-7 7', pick: () => this.plMove(r, t) })),
     rowAct: (act, names, LX, D, who, R) => this.plRowAct ? this.plRowAct(act, names, LX, D, who, R) : null,
     cols: (P.colOrder ? P.colOrder.map((n) => P.cols.find((c) => c.name === n)).filter(Boolean).concat(P.cols.filter((c) => P.colOrder.indexOf(c.name) < 0)) : P.cols).map(CS),   /* 명세 colOrder = 처음 보이는 칸 순서(칸 열쇠 c0…은 cols 순서 그대로 — 저장된 줄을 안 건드리고 순서만) */

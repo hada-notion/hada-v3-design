@@ -64,7 +64,7 @@
         line: { t: '{name}', s: '{담당}{관련 학생|dot} · {상태}', b: '마감 {마감일|tag}', bBg: BG, bInk: INK, dot: '⟦값:강조⟧', strike: 'none', ink: '⟦값:회색-9|글자⟧',
           rules: [{ when: { 우선순위: '높음' }, set: { bBg: '⟦값:주황-2|글자⟧', bInk: '⟦값:주황-7|글자⟧', dot: this.OPTPAL0()[3][5] } }, { when: { 완료: true }, set: { dot: '#C9C6BF', strike: 'line-through', ink: '#8A877F' } }] } },
       consult: { t: '상담', unit: '건', go: ['학생', '상담'], own: '작성자', rows: () => this.dbRows('consult'), cols: [{ n: '대상', k: 'opt' }, { n: '방식', k: 'opt' }, { n: '날짜', k: 'date' }, st],
-        line: { t: '{name}', s: '{학생} {대상} · {방식} · {작성자}', b: '{날짜|tag}', bBg: BG, bInk: INK, rules: [{ when: { 상태: '후속 필요' }, set: { b: '후속 필요', bBg: '⟦값:주황-2|글자⟧', bInk: '⟦값:주황-7|글자⟧' } }] } },
+        line: { t: '{name}', s: '{학생} {대상} · {방식} · {작성자}', b: '{날짜|tag}', bBg: BG, bInk: INK } },
       makeup: { t: '보강', unit: '건', go: ['수업', '보강'], rows: () => this.dbRows('makeup'), cols: [st], line: { t: '{name}', s: '', b: '{상태}', dot: '⟦값:파랑-4|글자⟧' } },
       fee: { t: '수강료 청구', unit: '건', go: ['재무', '수강료'], rows: () => this.dbRows('fee'), cols: [{ n: '청구액', k: 'num', u: '원', get: (r) => won(r['청구액']) }, st],
         line: { t: '{학생}', s: '{청구액}원', b: '{상태}', dot: '⟦값:파랑-4|글자⟧', rules: [{ when: { 상태: '미납' }, set: { dot: '⟦값:빨강-7|글자⟧' } }] } },
