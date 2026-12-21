@@ -20,10 +20,10 @@
   /* 칸 색(구분 · 종류 · 접수) — 명세 옵션 훅(plOptHook): 칩 = 접수 색 · 구분 색 */
   plOptHook(n, col) { const P = this.PS(), K = (m) => P.cols.find((c) => c.name === m).key;
     if (n === '접수') return { st: '발송 접수', chip: undefined, optChip: undefined };
-    if (n === '구분' || n === '종류') return { chip: (r) => this.snKc(r[K('구분')]), optChip: (x) => this.snKc(x) };
+    if (n === '구분') return { chip: (r) => this.snKc(r[K('구분')]), optChip: (x) => this.snKc(x) };   /* 구분 색 = 그 구분이 드는 발송 종류의 색(옵션 목록 '발송 종류' 한 길). 종류 칸은 목록에 바로 이어짐(GLX) */
     return null; }
   snGrp(k) { k = String(k || ''); return /수강료|청구/.test(k) ? '수강료 안내' : /보고서|리포트/.test(k) ? '보고서 계열' : /일정 안내|가정통신문/.test(k) ? '월간 일정 안내' : '기타'; }   /* 서버 알림 구분 12종을 3묶음으로 거름 — 서버에 거르기 인자가 없어 구분 이름 글자 비교(서버 답 #79) */
-  snKc(k) { const g = this.snGrp(k); return this.optClr(g === '수강료 안내' ? '보라' : g === '보고서 계열' ? '파랑' : g === '월간 일정 안내' ? '주황' : '기본'); }   /* 같은 값 = 같은 색: 표 칩 · 현황 차트 막대가 이 한 길(차트는 칩 색을 읽고, '기본' 회색은 속성색으로 안 쳐서 월간 일정 안내가 칩은 회색 · 막대는 팔레트색으로 갈렸음) */
+  snKc(k) { return this.optColOf('발송 종류', this.snGrp(k)) || this.optGrey(); }   /* 같은 값 = 같은 색: 표 칩 · 현황 차트 막대가 이 한 길(차트는 칩 색을 읽고, '기본' 회색은 속성색으로 안 쳐서 월간 일정 안내가 칩은 회색 · 막대는 팔레트색으로 갈렸음) */
   // 저장 = [{ id, at:'YYYY-MM-DDTHH:MM', stu:[이름], to, kind, ok:true|false, by, body, mon, again }] — 보내기 흐름이 여기에 덧쌓음
   snL() { try { const L = JSON.parse(localStorage.getItem('hada-v3-sent') || '[]'); return Array.isArray(L) ? L : []; } catch (e) { return []; } }
   snSave(L) { try { localStorage.setItem('hada-v3-sent', JSON.stringify(L)); } catch (e) {} }

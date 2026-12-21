@@ -38,7 +38,7 @@
   optNear(bg) { const P = this.OPTPAL(), h = (s) => { const m = /^#?([0-9a-f]{6})$/i.exec(String(s || '').trim()); if (!m) return null; const n = parseInt(m[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }, q = h(bg); if (!q) return '';
     let best = '', bd = 1e9; P.forEach(([k, t, b]) => { const p = h(b); if (!p) return; const d = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2; if (d < bd) { bd = d; best = k; } }); return best; }
   statusBadgeCol() { return (this.COLS().find((c) => c.badge) || {}).name || ''; }   /* 상태 배지 열 이름(⋯ 색 편집이 붙는 열) */
-  statusChip(v) { const bc = this.statusBadgeCol(), c = bc && (this.COLS() || []).find((y) => y.name === bc), L = c && this.colSt ? this.colSt(c) : ''; if (L && this.stChip(L, v)) return this.stChip(L, v); if (!bc) return this.optGrey(); const stc = this.stC()[v]; return this.optCur(bc, v) || (stc ? [stc + '1F', stc] : this.optGrey()); }   /* 상태 칩 = 상태 장부 먼저 */
+  statusChip(v) { { const SC = this.scSc(); if (SC && SC.opt) return this.optColOf(SC.opt, v) || this.optGrey(); }   /* 필터칩 값이 옵션 목록이면 그 목록 색(D1) */ const bc = this.statusBadgeCol(), c = bc && (this.COLS() || []).find((y) => y.name === bc), L = c && this.colSt ? this.colSt(c) : ''; if (L && this.stChip(L, v)) return this.stChip(L, v); if (!bc) return this.optGrey(); const stc = this.stC()[v]; return this.optCur(bc, v) || (stc ? [stc + '1F', stc] : this.optGrey()); }   /* 상태 칩 = 상태 장부 먼저 */
   optChip(col, v, orig) {   /* 칩 색 = 속성 모듈 propChipOf 한 길(상태 장부 → 옵션 원본 → 칸 원본 색 → 회색) */
     return this.propChipOf(col, v, orig); }
   /* 옵션 색 창 = 바깥 아무 곳 누르거나 Esc면 고르지 않고 닫힘(대표 261211) */
@@ -81,7 +81,7 @@
   ccTog(id) { const on = this.ccSet(), M = Object.assign({}, this.state.ccOn || {}); if (on.has(id)) on.delete(id); else on.add(id); M[this.keyOf()] = [...on]; this.setState({ ccOn: M, row: 0, none: true, sel: {}, anc: null }); }
   ccApply(R) { const CC = this.SPEC().condChips; if (!CC || !CC.length) return R; const on = this.ccSet(); if (!on.size) return R; const T = CC.filter((c) => on.has(c.id)); return R.filter((r) => T.every((c) => { try { return !!c.test(r); } catch (e) { return false; } })); }
   // 탭마다 칩(대표 261218 학생 메뉴 '각 탭에 필터 칩'): 탭 { stChips: { vals, now, label, key?(줄) } } 이 있으면 그 탭은 자기 칩을 씀 — key가 줄 → 칩 값(없으면 상태). 칩 켬 상태는 탭마다 따로 저장
-  scSc(j) { const t = this.tabOf(j == null ? (this.state.stab || 0) : j); return (t && t.stChips) || this.SPEC().stChips || null; }
+  scSc(j) { const t = this.tabOf(j == null ? (this.state.stab || 0) : j), SC = (t && t.stChips) || this.SPEC().stChips || null; if (!SC || !SC.opt) return SC; const O = this.optNames(SC.opt), rk = (x) => { const i = O.indexOf(String(x)); return i < 0 ? 1000 : i; }, so = (L) => (L ? L.slice().sort((x, y) => rk(x) - rk(y)) : L); return Object.assign({}, SC, { vals: so(SC.vals), now: so(SC.now) }); }   /* 필터칩 값이 옵션 목록(stChips.opt)이면 순서도 그 목록 순서(D1 — 색뿐 아니라 순서도 한 길) */
   scK(r, j) { const SC = this.scSc(j); return SC && SC.key ? SC.key(r) : r.status; }
   scHas(on, r, j) { return [].concat(this.scK(r, j)).some((x) => on.has(x)); }   /* 줄 값이 여럿(학생 = 반 여럿)이면 하나라도 켜져 있으면 보임 */
   scKeyN(j) { const t = this.tabOf(j == null ? (this.state.stab || 0) : j); return this.keyOf() + (t && t.stChips ? '|' + t.label : ''); }

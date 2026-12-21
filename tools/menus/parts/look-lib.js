@@ -3,6 +3,7 @@
   //   표 칸 · 고르기 창(표 칸 입력창 · 보조창 드롭다운 · 필터 칩 · 범례)이 모두 lookOf만 부름. 정보 탭 · 화면별 chip 함수는 2판에서 이리로 옮기고 지움.
   //   lookOf(칸 이름, 값) → { c [바탕, 글자](칩), mark { d, ink }(표지 그림), dot { c }(색 점), kind, t(보일 글), meta(꼬리) } | null(꼴이 따로 없는 값 = 글자)
   //   원본: 옵션 값 = 옵션 목록(hada-v3-opt → 서버 옵션 표의 색 칸) · 학교 · 학년 = 학교 구분 색 · 클래스 = 클래스 줄의 색 · 학생 = 상태 색 · 직원 = 이름 색
+  seaChip(n) { if (!n || n === '상시') return this.optClr('회색') || this.optGrey(); let s = null; try { s = (JSON.parse(localStorage.getItem('hada-v3-season') || '[]') || []).find((x) => x && x.name === n); } catch (e) { s = null; } return (s && s.color && this.optClr(s.color)) || this.optGrey(); }   /* 시즌 값 색 한 길(D1): 시즌 줄(hada-v3-season)의 색 — 클래스 · 시간표 표가 같이 씀. 비움 · 상시 · 색 없는 시즌 = 회색 */
   lookOf(a, x) { if (!a || x == null || x === '') return null;
     if (this.clsCol && this.clsCol(a)) { const h = this.valMake('dot', x).cdot; const d = this.markD ? this.markD('클래스') : ''; return h ? { kind: '클래스', dot: d ? null : { c: h }, mark: d ? { d, ink: h } : null, c: ['color-mix(in srgb, ' + h + ' 16%, transparent)', '⟦값:회색-9|글자⟧'] } : null; }   /* 클래스 = 클래스 아이콘(그 클래스 색) + 그 색 연한 칩 — 메뉴 아이콘이 없으면 색 점 */
     if (this.stuColQ && this.stuColQ(a)) { const M = this.propMark('학생', x); return { kind: '학생', mark: { d: M.d, ink: M.ink }, t: this.stuSplit ? this.stuSplit(x).name : x, meta: this.stuMeta ? this.stuMeta(x) : '' }; }
