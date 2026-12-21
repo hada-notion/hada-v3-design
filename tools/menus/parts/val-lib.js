@@ -5,7 +5,7 @@
   valChip(text, c) { const g = c || ['⟦값:회색-2|글자⟧', '⟦값:회색-6|글자⟧']; return { isG: true, text, gbg: g[0], gink: g[1] }; }
   /* 칩·배지 3가지(대표 261213 확정, 시안 S-261213-badge-3kinds 채택): ① 옵션 칩 = valMake('opt') 그대로(높이 24 · 모서리 4) · ② 상태 표시 = valMake('dot', 글, 뜻) — 점 8 · 모서리 2 사각 + 글 13/600 · 바탕 없음 · 뜻 고정 6색 · ③ 꼬리표 = valMake('tag', 글, 톤) — 높이 18 · 모서리 4 · 11/700.
      상태 뜻 6개(대표 261213) = 새로움(노랑) · 정상(초록) · 완료(파랑) · 경고(주황) · 끝(빨강) · 비활성(회색) 옛 이름 진행 → 정상 · 대기 → 새로움 · 문제 → 경고로 읽음. 색은 서버 고정 OPTPAL0(학원이 옵션 색을 바꿔도 안 따라감). 뜻이 아닌 색(클래스 점 등)을 주면 예전처럼 그 색 점 */
-  STONE() { const P = this.OPTPAL0(), f = (k) => P.find((x) => x[0] === k) || P[0]; const O = { 새로움: f('yellow'), 정상: f('green'), 완료: f('blue'), 경고: f('orange'), 끝: f('red'), 비활성: f('gray') }; return Object.assign({}, O, { 진행: O.정상, 대기: O.새로움, 문제: O.경고 }); }   /* 옛 이름 3개 = 읽기 호환 */
+  STONE() { const P = this.OPTPAL0(), f = (k) => P.find((x) => x[0] === k) || P[0]; const O = { 새로움: f('yellow'), 정상: f('green'), 완료: f('blue'), 경고: f('orange'), 끝: f('red'), 비활성: f('gray'), 쉼: f('brown') }; return Object.assign({}, O, { 진행: O.정상, 대기: O.새로움, 문제: O.경고 }); }   /* 옛 이름 3개 = 읽기 호환 */
   valDot(text, color) { const T = this.STONE()[color]; if (T) return { isC: true, isSt: true, text, cdot: T[5], cink: T[3] }; return { isC: true, text, cdot: color || this.clsColor(text) }; }
   valTag(text, tone) { const P = this.OPTPAL0(), f = (k) => P.find((x) => x[0] === k) || P[0], T = { 보통: ['#F7F7F5', '⟦값:회색-6|글자⟧', '#E3E1DC'], 강조: ['var(--강조)', 'var(--강조-위글자)', 'transparent'], 주의: [f('orange')[2], f('orange')[3], 'transparent'], 문제: [f('red')[2], f('red')[3], 'transparent'] }[tone || '보통'] || null; return T ? { isT: true, text: String(text), tbg: T[0], tink: T[1], tbd: T[2] } : null; }   /* 꼬리표 톤 = 보통 · 강조(학원 색 — 강조 묶음 변수) · 주의 · 문제 */
   valOpt(a, t, r) { const o = this.optCur(a, t, r), c = t ? this.optChip(a, t, Array.isArray(o) ? o : undefined) : null; return c ? this.valChip(t, c) : null; }   /* 옵션 칸 색 칩 = 고른 색(⋯ 색 바꾸기) → 데이터 색 → 명세 색 한 길(optCur · optChip). 색이 없으면 null(글자로) — 목록 · 피드 · 카드가 부름 */
@@ -49,7 +49,7 @@
     '공개': { '예': '정상', '아니오': '비활성' },
     '사용': { '사용': '정상', '사용 중지': '비활성' },
     '수강 상태': { '수강예정': '정상', '수강': '완료', '종료': '끝' },
-    '휴원 표시': { '휴원 중': '비활성' },   /* 휴원은 상태가 아니라 수강 안의 기간(대표 261221) — 학생 · 수강 표의 '휴원 중' 표시 색만 */
+    '휴원 표시': { '휴원 중': '쉼' },   /* 휴원 = 갈색(대표 261221) · 휴원은 상태가 아니라 수강 안의 기간(대표 261221) — 학생 · 수강 표의 '휴원 중' 표시 색만 */
     '과제 제출': { '제출': '정상', '일부 제출': '경고', '미제출': '끝' },
     '수업 기록': { '작성 전': '새로움', '씀': '완료' },
     '시험 진행': { '예정': '정상', '입력 대기': '경고', '입력 완료': '완료' },

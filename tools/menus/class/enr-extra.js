@@ -104,7 +104,7 @@
   enrPauseEm(r) {
     const can = this.enrCanWrite(), rows = this.enrPauseList(r).map((p) => Object.assign({}, p, { now: p.from <= this.today() && (!p.to || p.to > this.today()) }));
     return { id: 'enrpause', pk: this.rowKey(r), t: '휴원', unit: '건', kinds: ['list'], rows: () => rows, key: (x) => x.k, none: '휴원 기록이 없습니다', note: '휴원은 아래 + 휴원 시작에서 만듭니다. 휴원 추가·삭제는 원장·실장만 합니다.',
-      line: (x) => { const C = x.now ? this.enrPal('주황') : this.enrPal('회색'); return { t: (x.from ? this.enrDot(x.from) : '시작일 미정') + ' ~ ' + (x.to ? this.enrDot(x.to) : '복귀 미정'), s: '휴원' + (x.why ? ' · ' + x.why : ''), b: x.now ? '지금 휴원 중' : '종료', bBg: C[0], bInk: C[1], dot: C[1] }; },
+      line: (x) => { const C = x.now ? this.enrPal('갈색') : this.enrPal('회색'); return { t: (x.from ? this.enrDot(x.from) : '시작일 미정') + ' ~ ' + (x.to ? this.enrDot(x.to) : '복귀 미정'), s: '휴원' + (x.why ? ' · ' + x.why : ''), b: x.now ? '지금 휴원 중' : '종료', bBg: C[0], bInk: C[1], dot: C[1] }; },
       detail: (x) => [['학생', r.name], ['클래스', r.c0], ['시작', x.from ? this.enrDot(x.from) : '미정'], ['복귀', x.to ? this.enrDot(x.to) : '미정'], ['이유', x.why || '-']],
       acts: (x) => (!can ? [] : [{ t: '휴원 삭제', go: () => this.openConfirm(this.enrPauseDelDecl(r, x), '휴원 삭제') }]),
       add: can ? { t: '휴원 시작', confirm: this.enrPauseAddDecl(r) } : undefined, perm: { add: can, edit: false } };

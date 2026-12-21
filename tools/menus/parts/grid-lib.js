@@ -702,7 +702,8 @@
       const th = e && e.currentTarget && e.currentTarget.parentElement; const x0 = e ? e.clientX : 0;
       const w0 = (this.cfgOf().colW || {})[id] || (id === -1 ? 180 : 0) || (th && th.getBoundingClientRect ? Math.round(th.getBoundingClientRect().width) : 160);
       this.setState({ colRs: id });
-      const mv = (ev) => { const w = Math.max(this.colMinW(id), Math.min(this.colMaxW(), Math.round(w0 + ev.clientX - x0))); this.setCfg({ colW: Object.assign({}, this.cfgOf().colW || {}, { [id]: w }) }); };
+      const fmin = Math.min(this.colMaxW(), Math.max(this.colMinW(id), this.fitW(id), this.domFitW(id)));   /* 줄일 때 하한 = 두 번 누르기로 맞추는 폭(대표 261221) */
+      const mv = (ev) => { const w = Math.max(fmin, Math.min(this.colMaxW(), Math.round(w0 + ev.clientX - x0))); this.setCfg({ colW: Object.assign({}, this.cfgOf().colW || {}, { [id]: w }) }); };
       const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); this.setState({ colRs: null }); };
       window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
     };
@@ -713,11 +714,11 @@
       if (e && e.preventDefault) e.preventDefault();
       const C = this.cfgOf(), vis = this.visOf(C), a = vis.indexOf(id); if (a < 0) return;
       const WD = vis.map((x) => this.cw(C, x)), pre = []; let acc = 0; WD.forEach((w) => { pre.push(acc); acc += w; });
-      const total = acc, x0 = e ? e.clientX : 0, sc = this.scrollerOf(e && e.currentTarget), sc0 = sc ? sc.scrollLeft : 0;
+      const total = acc, x0 = e ? e.clientX : 0, sc = this.scrollerOf(e && e.currentTarget), sc0 = sc ? sc.scrollLeft : 0; const FZd = this.frzOf(C, vis, WD, false), fzN = vis.filter((x) => FZd.m[x] != null).length, fzMe = FZd.m[id] != null, lo = fzN && !fzMe ? pre[fzN] - pre[a] : -pre[a];   /* 고정 열은 끌어 옮기지 않음 · 다른 열도 고정 구역 안으로 못 들어감(대표 261221) */
       let lastX = x0, live = true, b = a;
-      const calc = () => { const sh = sc ? sc.scrollLeft - sc0 : 0, dx = Math.max(-pre[a], Math.min(total - pre[a] - WD[a], lastX - x0 + sh)), c0 = pre[a] + dx + WD[a] / 2; b = vis.length - 1; for (let k = 0; k < vis.length; k++) if (c0 < pre[k] + WD[k]) { b = k; break; } this.setState({ colDx: dx, colB: b }); };
+      const calc = () => { const sh = sc ? sc.scrollLeft - sc0 : 0, dx = Math.max(lo, Math.min(total - pre[a] - WD[a], lastX - x0 + sh)), c0 = pre[a] + dx + WD[a] / 2; b = vis.length - 1; for (let k = 0; k < vis.length; k++) if (c0 < pre[k] + WD[k]) { b = k; break; } this.setState({ colDx: dx, colB: b }); };
       this.setState({ colDrag: id, colDx: 0, colB: a, colSettle: false });
-      let moved = false; const mv = (ev) => { lastX = ev.clientX; if (Math.abs(lastX - x0) > 3) moved = true; if (moved) calc(); };
+      let moved = false; const mv = (ev) => { lastX = ev.clientX; if (!fzMe && Math.abs(lastX - x0) > 3) moved = true; if (moved) calc(); };
       const tick = () => { if (!live) return; if (sc && sc.getBoundingClientRect) { const r = sc.getBoundingClientRect(), E = 56; let d = 0; if (lastX < r.left + E) d = -Math.ceil(18 * Math.min(1, (r.left + E - lastX) / E)); else if (lastX > r.right - E) d = Math.ceil(18 * Math.min(1, (lastX - (r.right - E)) / E)); if (d) { const b0 = sc.scrollLeft; sc.scrollLeft = b0 + d; if (sc.scrollLeft !== b0) calc(); } } if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(tick); };
       if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(tick);
       const up = () => {
