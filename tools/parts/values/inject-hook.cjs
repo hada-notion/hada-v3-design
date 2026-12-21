@@ -5,7 +5,7 @@
 //   rebuild --check는 결과 파일(docs/app · docs/index.html · project 화면)에 이름표가 남았으면 ✗.
 const fs = require("fs"), path = require("path");
 const V = require(process.env.HADA_VALUES || path.join(__dirname, "values.json")), MAP = {};
-for (const k of ["색", "글꼴", "글자", "굵기", "간격", "모서리", "투명", "폭", "층", "그림자", "시간"]) for (const [n, v] of Object.entries(V[k] || {})) if (n[0] !== "_") MAP[n] = String(v);
+for (const k of ["색", "글꼴", "글자", "굵기", "간격", "모서리", "투명", "폭", "층", "그림자", "시간", "고정색", "줄높이"]) for (const [n, v] of Object.entries(V[k] || {})) if (n[0] !== "_") MAP[n] = String(v);
 /* 글자꼴(대표 261214): 이름 하나 = 크기 + 굵기 → "font-size:Npx;font-weight:W" 한 줄로 풀림.
    줄높이(대표 261216): values.json 글자꼴의 줄높이 속성은 LINE_HEIGHT를 켜야 ";line-height:배수"로 같이 풀림 — 지금 꺼 둠(이미 쓰는 글자꼴 이름표 수백 곳의 줄 높이가 한꺼번에 바뀌므로, 줄 높이 판에서 대표 시안 검수 뒤 켬). 층 · 그림자 · 시간(대표 261216)은 위 묶음 목록에서 값 그대로(그림자 안의 ⟦값:…⟧는 sub가 거듭 풀음) */
 const LINE_HEIGHT = false;
