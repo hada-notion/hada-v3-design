@@ -1831,7 +1831,7 @@ const E=[
     const em0 = !chartTab && shown.length === 0 && VW.mode !== 3 && VW.mode !== 7 && !(VW.mode === 5 && this.feedOf()), emLine = em0 && !!v.tblOn;
     v.emLineOn = emLine; v.emptyOn = em0 && !emLine; if (v.emptyOn) { v.tblOn = false; v.cardsOn = false; }
     
-    v.mxOn = false; v.pn = this.pnMake(null); if (VW.mode === 7 && !chartTab && this.SPEC().matrix) Object.assign(v, this.mxView(shown)); else if (VW.mode === 7 && !chartTab && this.mxAuto()) Object.assign(v, this.mxAutoView(shown, VW));
+    v.mxOn = false; v.mxAddOn = false; v.pn = this.pnMake(null); if (VW.mode === 7 && !chartTab && this.SPEC().cross) Object.assign(v, this.mxCrossView(shown)); else if (VW.mode === 7 && !chartTab && this.SPEC().matrix) Object.assign(v, this.mxView(shown)); else if (VW.mode === 7 && !chartTab && this.mxAuto()) Object.assign(v, this.mxAutoView(shown, VW));
     v.fdOn = false; v.fdPnOn = false; if (VW.mode === 5 && !chartTab && this.feedOf() && !v.emptyOn) Object.assign(v, this.feedView(TB, act, CF, visA)); if (v.fdPnOn) v.asRowOn = false;
     const scHid = this.scView(stab) && (this.scSc(stab).vals || []).some((x) => !this.scSet(stab).has(x) && this.rows(stab).some((r) => !r.draft && [].concat(this.scK(r, stab)).includes(x)));
     const SN = { noun: this.SPEC().noun, tab: TN, chip: scHid ? (this.scSc(stab).label || '상태') : '' }; const condT = [q ? "검색어 '" + q + "'" : '', nf ? '필터 ' + nf + '개' : ''].filter(Boolean).join(' · '), condX = () => { this.setCfg({ fl: { m: CF.fl.m, rules: [] } }, { tsq: '' }); this.flash('검색·필터를 초기화했습니다'); };
@@ -3150,7 +3150,7 @@ const E=[
 {
   vpGroups() { const NV = this.nvw(this.cfgOf().vw), cC = this.calCfg(), okC = cC ? this.calViewOk(cC) : [], CVN = ['일정 목록', '주간', '월간', '연간', '근무표']; let kd = []; try { kd = this.chSumOk() ? (this.chCfg(NV).kinds || []) : []; } catch (e) { kd = []; }
     const D = (a) => a.map(([k, show]) => ({ k, show: !!show }));
-    return [{ k: '표', show: true, details: D([['표', 1], ['교차표', this.SPEC().matrix || this.mxAuto()]]) }, { k: '목록', show: true, details: D([['목록', 1], ['카드', 1]]) }, { k: '갤러리', show: this.imgCols().length > 0, details: D([['가로', 1], ['세로', 1]]) }, { k: '캘린더', show: !!cC, details: D(CVN.map((n, i) => [n, okC.includes(i)])) }, { k: '피드', show: !!this.feedOf(), details: D([['속성 줄', typeof this.fdLineOn === 'function' && this.fdLineOn()], ['댓글', 1]]) }, { k: '요약', show: typeof this.lyKind === 'function' && this.lyKind() === '대시보드' && this.chSumOk(), details: D([['숫자 카드', typeof this.chKpiOn === 'function' && this.chKpiOn()], ['막대', kd.some((x) => x === 'bar' || x === 'hbar')], ['선', kd.includes('line')], ['원', kd.includes('pie')], ['기간', typeof this.chPeriodOn === 'function' && this.chPeriodOn()]]) }]; }
+    return [{ k: '표', show: true, details: D([['표', 1], ['교차표', this.SPEC().matrix || this.SPEC().cross || this.mxAuto()]]) }, { k: '목록', show: true, details: D([['목록', 1], ['카드', 1]]) }, { k: '갤러리', show: this.imgCols().length > 0, details: D([['가로', 1], ['세로', 1]]) }, { k: '캘린더', show: !!cC, details: D(CVN.map((n, i) => [n, okC.includes(i)])) }, { k: '피드', show: !!this.feedOf(), details: D([['속성 줄', typeof this.fdLineOn === 'function' && this.fdLineOn()], ['댓글', 1]]) }, { k: '요약', show: typeof this.lyKind === 'function' && this.lyKind() === '대시보드' && this.chSumOk(), details: D([['숫자 카드', typeof this.chKpiOn === 'function' && this.chKpiOn()], ['막대', kd.some((x) => x === 'bar' || x === 'hbar')], ['선', kd.includes('line')], ['원', kd.includes('pie')], ['기간', typeof this.chPeriodOn === 'function' && this.chPeriodOn()]]) }]; }
 },
 {
   lyPop(v) {
@@ -5399,7 +5399,7 @@ const E=[
 },
 {
   tabView(j) {
-    const P = this.SPEC(), t = this.tabOf(j === undefined ? (this.state.stab || 0) : j), v = t && t.view, ok = (m) => m === 3 ? !!this.calCfg() : m === 5 ? !!P.feed : m === 6 ? !!P.check : m === 7 ? !!(P.matrix || this.mxAuto()) : m === 4 ? false : (m === 0 || m === 1 || m === 2);
+    const P = this.SPEC(), t = this.tabOf(j === undefined ? (this.state.stab || 0) : j), v = t && t.view, ok = (m) => m === 3 ? !!this.calCfg() : m === 5 ? !!P.feed : m === 6 ? !!P.check : m === 7 ? !!(P.matrix || P.cross || this.mxAuto()) : m === 4 ? false : (m === 0 || m === 1 || m === 2);
     return (v != null && ok(v)) ? v : ((this.state.rs === 0 && P.baseView != null) ? P.baseView : (P.view || 0)); }
 },
 {
@@ -7108,6 +7108,25 @@ const E=[
     return { pn: pn || this.pnMake(null), mxOn: true, mxCols: Math.max(96, Math.min(240, GR.concat(K.s ? [{ t: '합계' }] : []).reduce((m, g) => Math.max(m, String(g.t || '').length), String(K.r).length) * 15 + (K.r === tn ? 40 : 16))) + 'px ' + cw.map((w) => w + 'px').join(' ') + KH.map((h) => ' ' + wOf(h) + 'px').join(''), mxRowH: K.r, mxH: H, mxR: R, mxNoneOn: !GR.length, mxHint: '기록이 있는 칸을 누르면 그 기록이 열립니다 · 행 · 열 · 칸 값은 보기 설정에서 고릅니다' }; }
 },
 {
+  mxCrossView(shown) { const X = this.SPEC().cross, S = this.state, nop = () => {}, stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); }, RW = X.rows() || [], CL = X.cols() || [], AX = X.axis || {}, AR = AX.row || null, AC = AX.col || null, CELL = new Map(), ON = new Set(shown.map((r) => this.sk(r)));
+    (X.all ? X.all() || [] : shown).forEach((r) => { const a = X.at(r); if (a) CELL.set(a[0] + '\u0001' + a[1], r); });
+    const D = this.rows(), cur = S.aside !== false && !S.none && D[S.row] ? this.sk(D[S.row]) : '', open = (r) => { if (this.asideBlock()) return; const i = this.rows().findIndex((x) => this.sk(x) === this.sk(r)); if (i >= 0) this.setState({ row: i, none: false, aside: true, dtab: 0 }); else this.flash('거르기 · 검색에 가려진 칸입니다'); };
+    const pd = (kind, k) => (e) => { if (!AX.move || !e || e.button || typeof window === 'undefined') return; const x0 = e.clientX, y0 = e.clientY; let on = false;
+      const mv = (ev) => { if (!on && Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) > 6) { on = true; document.body.style.cursor = 'grabbing'; } };
+      const up = (ev) => { window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', up, true); document.body.style.cursor = ''; if (!on) return; this._mxDragAt = Date.now();
+        const L = [...document.querySelectorAll('[data-mxgrid] [data-mxax="' + kind + '"]')].map((el) => ({ k: el.getAttribute('data-mxk'), R: el.getBoundingClientRect() })), p = kind === 'col' ? ev.clientX : ev.clientY, mid = (q) => (kind === 'col' ? q.R.left + q.R.width / 2 : q.R.top + q.R.height / 2);
+        if (!L.length) return; const t = L.reduce((a, b) => (Math.abs(mid(b) - p) < Math.abs(mid(a) - p) ? b : a)); if (t.k == null || t.k === String(k)) return; AX.move(kind, String(k), t.k, p > mid(t)); };
+      window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', up, true); };
+    const wOf = (L) => Math.max(72, Math.min(240, L.reduce((m, t) => Math.max(m, String(t || '').length), 0) * 15 + 24));
+    const ax = (A, kind, k, t) => (A && A.go ? { axOn: true, axK: String(k), axT: t, axTip: A.tip || '', axGo: (e) => { stop(e); if (Date.now() - (this._mxDragAt || 0) < 300) return; A.go(String(k)); }, axPd: pd(kind, k) } : { axOn: false });
+    const H = CL.map((c) => Object.assign({ h: AC && AC.go ? '' : c.h, hl: 'transparent', hInk: '#6B6962', bulkOn: false, bulkT: '', bulk: nop, addOn: false }, ax(AC, 'col', c.k, c.h))).concat(AC && AC.add ? [{ h: '', hl: 'transparent', hInk: '#6B6962', bulkOn: false, bulkT: '', bulk: nop, axOn: false, addOn: true, addT: AC.add.t, add: (e) => { stop(e); AC.add.go(); } }] : []);
+    const R = RW.map((g, ri) => Object.assign({ t: AR && AR.go ? '' : g.t, nIcOn: false, rbulkOn: false, rbulkT: '', rbulk: nop, k: [], c: CL.map((c, ci) => { const r = CELL.get(g.k + '\u0001' + c.k), base = { h: g.t + ' ' + c.h, ri, ci, v: '', isIn: false, isRg: false, isTx: false, isCx: false, isAdd: false };
+        if (!r) return X.add ? Object.assign(base, { isAdd: true, t: X.add.t, click: (e) => { stop(e); X.add.go(String(g.k), String(c.k)); } }) : Object.assign(base, { isTx: true, show: '·', bg: 'transparent', ink: '#CFCCC5', bds: 'solid', bdc: 'transparent', sbg: 'transparent', foc: nop, paste: nop, click: nop, key: nop });
+        const q = X.cell(r) || {}, sel = cur !== '' && this.sk(r) === cur, go = () => open(r);
+        return Object.assign(base, { isCx: true, t: q.t || '', s: q.s || '', d: q.d || '', ibg: q.ibg || '#EFEEEB', ink: q.ink || '#4A4842', bg: sel ? 'var(--강조-연한바탕, #E8EDF8)' : '#FFFFFF', bd: sel ? '1px solid var(--강조, #2F4FA8)' : '1px solid #CFCCC5', op: ON.has(this.sk(r)) ? '1' : '.4', click: (e) => { stop(e); go(); }, key: (e) => { if (e && (e.key === 'Enter' || e.key === ' ')) { if (e.preventDefault) e.preventDefault(); stop(e); go(); } } }); }) }, ax(AR, 'row', g.k, g.t)));
+    return { pn: this.pnMake(null), mxOn: true, mxCols: wOf(RW.map((g) => g.t).concat([X.rowH || '', AR && AR.add ? AR.add.t : ''])) + 'px ' + CL.map(() => 'minmax(calc(24px * 6), 1fr)').join(' ') + (AC && AC.add ? ' ' + wOf([AC.add.t]) + 'px' : ''), mxRowH: X.rowH || '', mxH: H, mxR: R, mxNoneOn: false, mxHint: X.hint || '', mxAddOn: !!(AR && AR.add), mxAddT: AR && AR.add ? AR.add.t : '', mxAdd: (e) => { stop(e); if (AR && AR.add) AR.add.go(); } }; }
+},
+{
   colIc(n) {
     const P = { lay: 'M12 2 2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5', user: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8', cal: 'M3 4h18v18H3zM16 2v4M8 2v4M3 10h18', clock: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 6v6l4 2', hash: 'M4 9h16M4 15h16M10 3 8 21M16 3l-2 18', tag: 'M12 2H2v10l9.3 9.3a1 1 0 0 0 1.4 0l8.6-8.6a1 1 0 0 0 0-1.4zM7 7h.01', pen: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z', flag: 'M4 22V4M4 4h13l-2 4 2 4H4', check: 'M20 6 9 17l-5-5', book: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5', txt: 'M4 6h16M4 12h16M4 18h10' };
     if (n === '#') return P.hash; if (n === '✓') return P.check; const nm = String(n || ''), c = (this.COLS() || []).find((x) => x.name === nm) || {}, k = typeof this.propLinkKind === 'function' ? this.propLinkKind(c.name ? c : { name: nm }) : '';
@@ -7124,7 +7143,7 @@ const E=[
 },
 {
   mxSet(NV, v, setV) {
-    const B = this.mxAuto(), K = B && NV.mode === 7 && !this.SPEC().matrix ? this.mxAutoCfg(NV) : null; v.vIsMx = !!K; v.mxSel = []; v.mxUnit = []; v.mxEmp = []; v.mxSum = []; v.mxDOn = false; if (!K) return;
+    const B = this.mxAuto(), K = B && NV.mode === 7 && !this.SPEC().matrix && !this.SPEC().cross ? this.mxAutoCfg(NV) : null; v.vIsMx = !!K; v.mxSel = []; v.mxUnit = []; v.mxEmp = []; v.mxSum = []; v.mxDOn = false; if (!K) return;
     const sg = (opts, cur, k) => opts.map(([l, x]) => ({ label: l, bg: x === cur ? 'var(--강조-연한바탕, #E8EDF8)' : '#FFFFFF', ink: x === cur ? v.accent : '#2E2D29', wt: x === cur ? 700 : 500, bd: x === cur ? 'none' : 'inset 0 0 0 1px #EFEEEB', pick: () => setV({ [k]: x }) })), ev = (e) => (e && e.target && e.target.value) || '';
     const dd = (key, lab, cur, opts, sk) => this.ddMake('mx' + key, lab, cur, opts, (x) => setV({ [sk]: x }), v.accent);
     v.mxSel = [dd('r', '행', K.r, B.rowsC.map((n) => ({ v: n, t: n, dis: n === K.c })), 'mr'), dd('c', '열', K.c, B.axes.map((n) => ({ v: n, t: n, dis: n === K.r })), 'mc'), dd('v', '칸 값', K.v, B.vals.map((n) => ({ v: n, t: n === '#' ? '개수' : n === '✓' ? '체크(있으면 ✓)' : n })), 'mv')];
@@ -8631,7 +8650,7 @@ const E=[
         const GRY = { '회색-1': '#FFFFFF', '회색-2': '#EFEEEB', '회색-2.2': '#E3E1DC', '회색-3': '#CFCCC5', '회색-6': '#6B6962', '회색-8': '#2E2D29', '회색-9': '#1F1E1B' };
         const pickVp = (g, d) => () => { const cur = this.vpOf(NV), gg = VG.find((x) => x.k === g), ds = gg ? gg.details.filter((x) => x.show) : [], dd = d || (ds.find((x) => x.k === VGS[g]) || ds.find((x) => x.k === this.vpDet(g, NV)) || ds[0] || {}).k; if (!dd || (!d && cur.g === g) || (cur.g === g && cur.d === dd)) return; setV(Object.assign({}, this.vpPatch(g, dd, NV), { vg: Object.assign({}, VGS, { [cur.g]: cur.d, [g]: dd }) })); };
         const RV = typeof VIEWPOP !== 'undefined' ? VIEWPOP.vals({ groups: VG, cur: CUR, pick: pickVp }, { c: (n) => GRY[n], ca: (n, al) => { const [r, g2, b2] = HX(GRY[n]); return 'rgba(' + r + ',' + g2 + ',' + b2 + ',' + al + ')'; }, icon: (n) => (FE[n] ? FE[n][0] : ''), acc: { 강조: v.accent, 연한바탕: this.accRes('var(--강조-연한바탕, #E8EDF8)') } }) : { vp: { on: false, tops: [], subs: [] } };
-        v.vp = Object.assign(RV.vp, { phOn: CUR.g === '피드' || (CUR.d === '교차표' && !!this.SPEC().matrix), ph: '이 보기는 고를 옵션이 없습니다' }); v.vpOff = typeof VIEWPOP === 'undefined'; if (v.lyOn) v.vp.shadow = 'none';
+        v.vp = Object.assign(RV.vp, { phOn: CUR.g === '피드' || (CUR.d === '교차표' && !!(this.SPEC().matrix || this.SPEC().cross)), ph: '이 보기는 고를 옵션이 없습니다' }); v.vpOff = typeof VIEWPOP === 'undefined'; if (v.lyOn) v.vp.shadow = 'none';
         const GI = { 표: 'table', 목록: 'list', 갤러리: 'image', 캘린더: 'calendar', 피드: 'message-square', 요약: 'bar-chart-2' }; v.vModes = !v.vpOff ? [] : VG.filter((g) => g.show).map((g) => { const on = g.k === CUR.g; return { label: g.k, d: FE[GI[g.k]] ? FE[GI[g.k]][0] : '', bw: on ? 2 : 1, line: on ? v.accent : '#CFCCC5', bg: on ? '#F4F6FC' : '#FFFFFF', ink: on ? v.accent : '#2E2D29', pick: pickVp(g.k) }; }); }
       const seg = (labels, cur, key) => labels.map((l, i) => ({ label: l, bg: i === cur ? 'var(--강조-연한바탕, #E8EDF8)' : '#FFFFFF', ink: i === cur ? v.accent : '#2E2D29', wt: i === cur ? 700 : 500, bd: i === cur ? 'none' : 'inset 0 0 0 1px #E3E1DC', pick: () => setV({ [key]: i }) }));
       v.vCs = seg(['작게', '보통', '크게'], NV.cs, 'cs'); v.vTp = seg(['표지에', '아래에', '둘 다'], NV.tp, 'tp'); v.vTpOn = NV.ar > 0 && NV.mode === 8; v.vAl = seg(['기본', '표지 위', '카드 아래'], NV.al, 'al'); v.vAlOn = NV.ar > 0 && NV.mode === 8; v.vGrOn = NV.ar === 0 && NV.mode === 8; v.vGr = seg(['정사각 고정', '정보만큼 길어짐'], NV.gr || NV.bn ? 1 : 0, 'gr'); v.vBn = seg(['위 이미지 띠 보임', '숨김'], NV.bn ? 1 : 0, 'bn');
@@ -9824,6 +9843,11 @@ const E=[
     if (a !== '과목') return have.sort((x, y) => x.localeCompare(y, 'ko'));
     const S = this.subjNames(); return S.concat(have.filter((t) => !S.includes(t)).sort((x, y) => x.localeCompare(y, 'ko')));
   }
+
+},
+{
+  subC0() { const o = { '수학': this.optClr('파랑'), '영어': this.optClr('주황'), '국어': this.optClr('초록'), '과학': this.optClr('청록') }; if (this.subjRows) this.subjRows().forEach((r) => { const c = this.optColOf('영역', r[1]) || this.optColOf('교과', r[1]) || o[r[1]]; if (c) o[r[0]] = c; }); return o; }
+
 
 },
 {
