@@ -197,7 +197,7 @@
       const t = e && e.target; if (t && t.closest && t.closest('[data-ddpop],[data-dd],[data-nw] [role=group]')) return; // 드롭다운·칩 줄 안의 키는 표로 발송하지 않음
       if (t && t.closest && t.closest('hada-doc')) return;
       if (t && t.closest && t.closest('[data-info]')) return;   // 정보 줄(info-lib P44) 안의 키는 부품이 받음 — Esc가 페이지 · 보조창까지 닫지 않게
-      if (this._docShown && this.state.aside !== false && e && String(e.key).length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && !(this.state.ce && !this.state.ce.ghost)) return;   // 기록 탭이 열려 있으면 글자 키로 표 칸 수정 시작 안 함   // 기록 편집기(그림자 안 글칸) 키는 표 칸으로 보내지 않음(대표 261211 — 칸에 글이 들어가던 결함)
+      if (this._docShown && this.state.aside !== false && e && String(e.key).length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey && !(this.state.ce && !this.state.ce.ghost)) return;   // 기록 탭이 열려 있으면 글자 키로 표 칸 수정 시작 안 함   // 기록 편집기(그림자 안 글칸) 키는 표 칸으로 보내지 않음(대표 261211 — 칸에 글이 들어가던 결함)
       if (t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]') && !(e.key === 'Delete' && t.type === 'checkbox')) { if (e.key === 'Escape' && t.closest('[data-nw]') && this.state.aside !== false) this.HK().endNew({ aside: false }); return; }
       if (e && (e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z' || e.key === 'y' || e.key === 'Y')) { const redo = e.key === 'y' || e.key === 'Y' || e.shiftKey; if (this.undoRedo(redo) && e.preventDefault) e.preventDefault(); return; }
       if (e && e.key === 'Escape' && this.state.cm) { this.setState({ cm: null }); return; }
@@ -478,9 +478,9 @@
     if (this._noClick || !r || (e && (e.shiftKey || e.ctrlKey || e.metaKey))) return;
     if (this.state.ce) this.ceCommit();
     const was = !!(this.state.cs && this.state.cs.key === this.sk(r) && this.state.cs.a === a);   /* 공용 표 규칙(대표 261214): 첫 누름 = 고르기만 · 이미 고른 칸을 한 번 더 누름(더블클릭 포함) = 그 칸 편집 + 보조창 같이 — 편집이 없는 칸(상태 배지 · 읽기 전용 · 롤업)은 보조창만(ceOpen이 가름) · 이름 칸은 첫 누름에 보조창 */
-    this._csKeep = a !== this.SPEC().tn;   // 이름 칸만 보조창을 엶 — 다른 칸은 고르기만(열린 보조창은 그 줄로 바뀜). 첫 누름에 보조창이 열려 표 폭이 줄면 두 번째 누름이 다른 칸에 떨어지므로
+    this._csKeep = a !== this.SPEC().tn;   // 이름 칸만 보조창을 엶 — 다른 칸은 고르기만(열린 보조창은 그 줄 그대로). 첫 누름에 보조창이 열려 표 폭이 줄면 두 번째 누름이 다른 칸에 떨어지므로
     this.setState({ cs: { rk: r.name, a, key: this.sk(r) } });
-    if ((e && e.detail >= 2) || this.actEmpty(r, a) || was) { this.ceOpen(e, r, a); const c2 = this.state.ce; if ((!c2 || c2.ghost || c2.ro) && !this.asideBlock()) { const i2 = this.rows().findIndex((x) => this.sk(x) === this.sk(r)); this.setState(Object.assign({ aside: true, none: false, dtab: 0 }, i2 >= 0 ? { row: i2 } : {})); } } else this.ceGhost();   /* 편집이 없는 칸(읽기 전용 · 자동 상태 · 롤업)은 보조창만 열림 */
+    if ((e && e.detail >= 2) || this.actEmpty(r, a) || was) { this.ceOpen(e, r, a); if (!this.state.ce) this.ceGhost(); } else this.ceGhost();   /* 칸 누름은 보조창을 열지 않음(B7 · Q8) — 줄 열기 = 이름 칸 · '열기' 단추 · Space */
     if (typeof requestAnimationFrame !== 'undefined' && typeof document !== 'undefined') requestAnimationFrame(() => this.cellFit(document.querySelector('[data-cs="1"]'), 0));
   }
   actEmpty(r, a) { const c = (this.SPEC().cols || []).find((x) => x.name === a); if (!c || !c.act) return false; let v = ''; try { v = typeof c.get === 'function' ? c.get(r) : ''; } catch (x) { v = ''; } return /^\s*[+＋]\s/.test(String(v == null ? '' : v)); }   /* 동작(act) 칸이 빈 값 안내('+ …')로 보이면 한 번 누름으로 바로 실행 — 값이 있는 칸은 그대로(한 번 = 칸 선택, 두 번 · Enter = 실행), 261213 대표 */
