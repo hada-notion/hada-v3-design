@@ -166,6 +166,26 @@
     { const col = id === -1 ? null : this.COLS()[id]; if (col && col.type === 'num') { const m = this.nbMode(CF, col), seq = col.ratio ? ['', 'n', 'p'] : ['', 'n'], nx = seq[(seq.indexOf(m) + 1) % seq.length]; out.push({ label: '막대', sub: { '': '끔', n: '숫자', p: '퍼센트' }[m], on: !!m, pick: () => this.setCfg({ nb: Object.assign({}, CF.nb || {}, { [nm]: nx }) }, {}), d: 'M3 12h12M3 6h18M3 18h7' }); } }
     return out.map((o) => Object.assign(o, { ink: o.off ? '#9A978F' : (o.on ? '⟦값:강조⟧' : '#1F1E1B') }));
   }
+  /* 표 위 '켜진 것 칩'(표-기준 7장 '켜진 것 칩' · 보기-어긋남 7장): 정렬 → 필터(조건마다) → 그룹화 → 숨김 순서, ×로 끈다. 열 머리 메뉴 · 설정 줄과 같은 상태(cfgOf so · fl · gr · onE → setCfg).
+     머리 줄 필터칩으로 이미 보이는 조건(저장한 필터의 앞 '선택' 칸 둘 — 06-js _flLv와 같은 판정)은 다시 그리지 않는다. 값이 비어 거르지 않는 조건도 뺀다.
+     명세가 정한 처음 꼴(hide 열 · rowHead 묶음)은 사람이 켠 것이 아니라 칩이 없다 — 숨김 칩은 처음 꼴보다 더 숨긴 열만 세고, ×는 그 열만 다시 보인다 */
+  flLive(rule) { const t0 = this.fType(rule[0]), t = this.fOps(t0) ? t0 : (Array.isArray(rule[2]) ? 'sel' : 'text'), ops = this.fOps(t), op = ops.includes(rule[1]) ? rule[1] : ops[0], has = (q) => !(q == null || q === ''), N = (q) => has(q) && !isNaN(Number(q));   /* 이 조건이 줄을 거르는가(fHit가 늘 참이면 거짓) */
+    if (t === 'sel') return Array.isArray(rule[2]) ? rule[2].length > 0 : has(rule[2]);
+    if (t === 'num') return op === '사이' ? N(rule[2]) || N(rule[3]) : N(rule[2]);
+    if (t === 'date') return op === '기간' ? has(rule[2]) || has(rule[3]) : has(rule[2]);
+    return op === '비어 있음' || has(rule[2]); }
+  flSay(rule) { const a = rule[0], t0 = this.fType(a), t = this.fOps(t0) ? t0 : (Array.isArray(rule[2]) ? 'sel' : 'text'), ops = this.fOps(t), op = ops.includes(rule[1]) ? rule[1] : ops[0], v = rule[2], v2 = rule[3], has = (q) => !(q == null || q === ''), D = (q) => String(q).replace(/-/g, '.');   /* 칩 글의 조건 부분: 선택 칸 = 'n개 뺌', 그 밖 = 값 + 조건 */
+    if (t === 'sel') { const L = Array.isArray(v) ? v : [v], all = (this.VLM()[a] || []).length, out = op === '아님' ? L.length : all - L.length; return out > 0 ? out + '개 뺌' : L.join('·'); }
+    if (t === 'num') return op === '사이' ? (has(v) ? v : '') + '~' + (has(v2) ? v2 : '') : (op === '같음' ? '= ' + v : v + ' ' + op);
+    if (t === 'date') return op === '기간' ? (has(v) ? D(v) : '') + '~' + (has(v2) ? D(v2) : '') : D(v) + ' ' + op;
+    return op === '비어 있음' ? op : (op === '포함' ? "'" + v + "' 포함" : (op === '아님' ? "≠ '" + v + "'" : "= '" + v + "'")); }
+  flHeadIdx(fl) { return ((fl || {}).rules || []).map((r, i) => [r, i]).filter(([r]) => this.fType(r[0]) === 'sel' && (r[1] === '이다' || !r[1])).slice(0, 2).map(([, i]) => i); }   /* 머리 줄 필터칩이 맡는 조건 자리(앞 '선택' 칸 둘) */
+  onChips() { const CF = this.cfgOf(), AT = this.AT(), hz = (n) => (CF.onE && CF.onE[AT.indexOf(n)] === false ? ' (숨김)' : ''), out = [];
+    if (CF.so.length) out.push({ k: 'so', t: '정렬 · ' + CF.so.map((x) => x[0] + ' ' + (x[1] === 'asc' ? '↑' : '↓') + hz(x[0])).join(' › '), x: () => this.setCfg({ so: [] }) });
+    { const HD = this.isChart(this.state.stab || 0) ? [] : this.flHeadIdx(CF.fl); (CF.fl.rules || []).forEach((r, i) => { if (HD.includes(i) || !this.flLive(r)) return; out.push({ k: 'fl' + i, t: '필터 · ' + r[0] + ' ' + this.flSay(r) + hz(r[0]), x: () => { const fl = JSON.parse(JSON.stringify(this.cfgOf().fl)); fl.rules.splice(i, 1); this.setCfg({ fl }); } }); }); }
+    if (CF.gr.length && JSON.stringify(CF.gr) !== JSON.stringify(this.grDef())) out.push({ k: 'gr', t: '그룹화 · ' + CF.gr.map((i) => AT[i]).join(' › '), x: () => this.setCfg({ gr: [] }) });
+    { const D = this.colDef().onE, H = (CF.onE || []).map((on, i) => (on === false && D[i] !== false ? i : -1)).filter((i) => i >= 0); if (H.length) out.push({ k: 'hid', t: '숨김 열 ' + H.length, x: () => { const onE = this.cfgOf().onE.slice(); H.forEach((i) => { onE[i] = true; }); this.setCfg({ onE }); } }); }
+    return out.map((c) => Object.assign(c, { aria: c.t + ' 풀기', x: ((f) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); f(); })(c.x) })); }
   undoRedo(redo) {
     const src = redo ? this._redo : this._undo, dst = redo ? this._undo : this._redo; if (!src || !src.length) return false;
     const u = src.pop(), S = this.state; if (u.lx !== undefined) { (redo ? (this._undo = this._undo || []) : (this._redo = this._redo || [])).push({ lx: S.lx || {} }); this.keepAct(() => this.setState({ lx: u.lx, nt: null, ed: null, pop: null })); this.flash(redo ? '다시 실행' : '실행 취소'); return true; }   /* 값 수정 · 삭제 · 이동 되돌리기 */
@@ -336,19 +356,20 @@
       { label: nd ? '보기 설정 (변경된 도구 ' + nd + '개)' : '보기 설정', icon: 'M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4', i: 's', on: open ? 'true' : 'false', bg: nd ? '#FDEBD9' : (open ? '⟦값:강조-연한바탕⟧' : 'transparent'), ic: nd ? '#8A4A0B' : (open ? accent : '#2E2D29'), bd: nd > 0, bt: String(nd), bc: this.OPTPAL0()[3][5], pick: () => this.sbToggle() },
       { label: '인쇄', icon: 'M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z', i: 5, on: 'false', bg: 'transparent', ic: '#2E2D29', bd: false, bt: '', bc: '', pick: () => this.openPrint() }
     ]; }
-  // 설정 줄 버튼: 아이콘 + 글자, 바뀐 도구는 주황 + 개수. 누르면 그 도구 팝오버가 버튼 아래(오른쪽 끝 맞춤)
+  // 설정 줄 버튼: 아이콘 + 글자, 바뀐 도구는 주황. 켜진 도구(필터 · 정렬 · 그룹화)는 강조 색 글자, 개수는 그룹화에만('그룹화 2' — 표-기준 7장 설정 줄). 누르면 그 도구 팝오버가 버튼 아래(오른쪽 끝 맞춤)
   sbTools(accent) { const st = this.state, CF = this.cfgOf(), D = this.dirtyOf();
     const L0 = [{ label: '필터', i: 1, icon: 'M22 3H2l8 9.5V19l4 2v-8.5z' }, { label: '정렬', i: 2, icon: 'M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4' }, { label: '그룹화', i: 6, icon: 'M12 2 2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5', gr: 1 }, { label: '숨기기', i: 3, icon: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' }, { label: '레이아웃', i: 4, icon: [this.icn().tbl, this.icn().card, 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01', 'M3 4h18v18H3zM16 2v4M8 2v4M3 10h18', 'M18 20V10M12 20V4M6 20v-6', 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3', this.ckIcon(), null, 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM21 15l-5-5L5 21'][this.nvw(CF.vw).mode] || this.icn().tbl }].filter((t) => !(t.i === 6 && (this.nvw(CF.vw).mode === 3 || this.nvw(CF.vw).mode === 4)))   /* 캘린더 보기에는 그룹화 없음(대표 261209) · 레이아웃 단추 = 지금 보기 방식 모양(표 · 카드 · 목록) */
       .filter((b) => !b.gr || [0, 1, 2, 6, 8].includes(this.nvw(CF.vw).mode))   /* 그룹화(대표 261217 다시 살림) = 표 · 목록 · 카드 · 갤러리만 — 캘린더 · 차트 · 피드 · 교차표는 자리를 데이터가 정해 없음(공통틀표 R10) */
       .filter(() => this.lyCur() === 1)   /* 필터 · 정렬 · 숨기기 · 레이아웃 = 1단일 때만(2단 · 격자는 단 · 카드 설정 단추에서, 대표 261217) */
-      .map((b) => { const i = b.i, cnt = i === 1 ? CF.fl.rules.length : (i === 2 ? CF.so.length : (i === 6 ? CF.gr.length : 0)), open = st.pop === 't' + i, dty = !!D['t' + i];
-        return Object.assign({}, b, { k: 't' + i, on: open ? 'true' : 'false', dty: dty ? '1' : '0', bg: dty ? '#FDEBD9' : (open ? '⟦값:강조-연한바탕⟧' : 'transparent'), ink: dty ? '#8A4A0B' : (open || cnt > 0 ? accent : '#2E2D29'), cOn: cnt > 0, cnt: String(cnt), tip: '', pick: (e) => this.popFrom(e, 't' + i) }); }); return this.lyTools(accent).concat(L0, this.sbEdTool(accent)); }
-  /* 설정 줄 첫 묶음 = 1단 · 2단 · 격자(대표 261217 '설정 단추를 누르면 가장 먼저'): 지금 탭의 그릇 — 2단 = 명세 dash.cols, 격자 = 카드 대시 탭, 그 밖 1단. 그릇은 탭 명세가 정하고(소스 그대로) 다른 그릇은 흐리게 · 까닭 풍선 */
+      .map((b) => { const i = b.i, act = i === 1 ? CF.fl.rules.length > 0 : (i === 2 ? CF.so.length > 0 : (i === 6 ? CF.gr.length > 0 : false)), cnt = i === 1 ? CF.fl.rules.length : (i === 2 ? CF.so.length : (i === 6 ? CF.gr.length : 0)), open   /* 켜진 개수 = 필터 · 정렬 · 그룹화 셋 다(표-기준 3장 31 추천) */ = st.pop === 't' + i, dty = !!D['t' + i];
+        return Object.assign({}, b, { k: 't' + i, on: open ? 'true' : 'false', dty: dty ? '1' : '0', bg: dty ? '#FDEBD9' : (open ? '⟦값:강조-연한바탕⟧' : 'transparent'), ink: dty ? '#8A4A0B' : (open || act ? accent : '#2E2D29'), cOn: cnt > 0, cnt: String(cnt), tip: '', pick: (e) => this.popFrom(e, 't' + i) }); }); return L0.concat(this.sbEdTool(accent)); }
+  /* 설정 줄 첫 묶음 = 1단 · 2단 · 격자(대표 261217 '설정 단추를 누르면 가장 먼저'): 지금 탭의 그릇 — 2단 = 명세 dash.cols, 격자 = 카드 대시 탭, 그 밖 1단. 그릇은 탭 명세가 정하고(소스 그대로) 다른 그릇은 흐리게 · 누르면 까닭 알림.
+     꼴 = 회색 틀 묶음(결정 단추-크기와-종류 · 표-기준 7장 설정 줄): 세그먼트 부품(tools/parts/tpl/seg.html · segMake) 그대로 — 고른 것만 흰 바탕 · 그림자, 못 고르는 것은 흐린 글자 */
   lyCur() { const j = (this.state || {}).stab || 0; if (!this.isChart || !this.isChart(j)) return 1; const D = this.dashSpec ? this.dashSpec(j) : null; return D && D.cols ? 2 : 3; }
   lyKind() { return ['', '1단', '2단', '격자'][this.lyCur()]; }
-  lyTools(accent) { const cur = this.lyCur(), FE = (typeof window !== 'undefined' && window.HADA_FEATHER) || {}, ic = (n, d) => (FE[n] ? FE[n][0] : d);
-    const T = [[1, '1단', 'square', 'M3 3h18v18H3z', '이 탭은 ' + this.lyKind() + '입니다'], [2, '2단', 'columns', 'M3 3h18v18H3zM12 3v18', '2단은 단형 탭(예: 신규문의 › 등록일정)에서 씁니다'], [3, '격자', 'grid', 'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z', '격자는 현황 탭(카드)에서 씁니다']];
-    return T.map(([k, label, n, d, tip]) => { const on = cur === k; return { label, i: 'l' + k, k: 'tl' + k, icon: ic(n, d), on: on ? 'true' : 'false', dty: '0', bg: on ? '⟦값:강조-연한바탕⟧' : 'transparent', ink: on ? accent : '⟦값:회색-5⟧', cOn: false, cnt: '0', tip: on ? '' : tip, pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (!on) this.flash(tip); } }; }); }
+  sbLy() { const cur = this.lyCur(), stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
+    const T = [[1, '1단', '이 탭은 ' + this.lyKind() + '입니다'], [2, '2단', '2단은 단형 탭(예: 신규문의 › 등록일정)에서 씁니다'], [3, '격자', '격자는 현황 탭(카드)에서 씁니다']];
+    return this.segMake(T.map(([k, t, tip]) => ({ t, on: cur === k, dim: cur !== k, go: (e) => { stop(e); if (cur !== k) this.flash(tip); } })), { aria: '화면 나눔', st: 'flex:none;margin-right:⟦값:간격-기본⟧px' }); }
   /* 현황(대시) 탭의 편집 = 설정 줄 필터 옆(대표 261217) — 윗줄 편집 단추는 엔진 현황 탭에서 감춤(06-js dEdOff). 편집 중이면 눌린 모양 · 다시 누르면 완료 */
   sbEdTool(accent) { const st = this.state; if (!this.isChart(st.stab || 0) || !this.dashSpec || !this.dashSpec() || this.lyCur() !== 3) return []; const ed = !!st.dEd;
     return [{ label: ed ? '완료' : '편집', i: 'ed', k: 'ted', icon: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z', on: ed ? 'true' : 'false', dty: '0', bg: ed ? '⟦값:강조-연한바탕⟧' : 'transparent', ink: ed ? accent : '⟦값:회색-8⟧', cOn: false, cnt: '0', tip: '', pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState(ed ? { dEd: false, dAdd: false, dDrag: null } : { dEd: true, dg: 0, chg: null, chPop: false, dAdd: false, pop: null }); } }]; }
@@ -453,7 +474,7 @@
     const D = (a) => a.map(([k, show]) => ({ k, show: !!show }));   /* 보임 판정 = 명세 칸으로만(화면 · 메뉴 id 판정 없음 — 근무표도 calViewOk가 정함) */
     return [{ k: '표', show: true, details: D([['표', 1], ['교차표', this.SPEC().matrix || this.mxAuto()]]) }, { k: '목록', show: true, details: D([['목록', 1], ['카드', 1]]) }, { k: '갤러리', show: this.imgCols().length > 0, details: D([['가로', 1], ['세로', 1]]) }, { k: '캘린더', show: !!cC, details: D(CVN.map((n, i) => [n, okC.includes(i)])) }, { k: '피드', show: !!this.feedOf(), details: D([['속성 줄', typeof this.fdLineOn === 'function' && this.fdLineOn()], ['댓글', 1]]) }, { k: '요약', show: typeof this.lyKind === 'function' && this.lyKind() === '격자' && this.chSumOk(),   /* 1단 · 2단에는 요약 없음 — 격자 카드 몫(대표 261217) */ details: D([['숫자 카드', typeof this.chKpiOn === 'function' && this.chKpiOn()], ['막대', kd.some((x) => x === 'bar' || x === 'hbar')], ['선', kd.includes('line')], ['원', kd.includes('pie')], ['기간', typeof this.chPeriodOn === 'function' && this.chPeriodOn()]]) }]; }
   /* 레이아웃 첫 줄(대표 261217 '1단 · 2단 · 격자' · 확정 2장 그릇): 지금 탭의 그릇을 보여 줌 — 소스는 그대로(2단 = 명세 dash.cols 단형 탭, 대표 261217 "기존 소스 그대로 · 설정 단추만"). 고를 수 없는 그릇은 흐리게 · 격자는 다음 단계 */
-  lyPop(v) {   /* 레이아웃 창 = 보기 방식만(1단 · 2단 · 격자는 설정 줄 첫 묶음 lyTools로 옮김, 대표 261217) */
+  lyPop(v) {   /* 레이아웃 창 = 보기 방식만(1단 · 2단 · 격자는 설정 줄 첫 묶음 sbLy로 옮김, 대표 261217) */
     v.lyOn = false; v.lyTops = [];
   }
   amOpen(on, kb) {

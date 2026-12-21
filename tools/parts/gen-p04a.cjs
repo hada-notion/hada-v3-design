@@ -270,7 +270,7 @@ function gridVals({ cols, rows }) {
       if (c.k === "C") return Object.assign(b, LB.valMake("dot", v[0], v[1]));
       if (c.k === "V") return Object.assign(b, { isV: true, text: v[0], vWt: 500, vInk: C("회색-9"), vTr: C("회색-2"), vW: v[1], vBg: C(({ 초록: "초록-5", 주황: "주황-7", 회색: "회색-4" })[v[2]]) });
       throw new Error("칸 종류 없음"); }) }));
-  return { tblOn: true, tblMb: 0, scrR: null, scrL: null, gcols, hrZ: 6, allInp: true, allChk: false, allMid: false, tcols, colsOnS: "false", colsOn: false, colsList: [], vTop: 0, vBot: 0, trows, rowH, rowHs: rowH + "px", rhPad: "12px 16px", rhCS: "padding-top:0;padding-bottom:0;align-self:stretch;display:flex;align-items:center;", rhCL: "padding-top:0;padding-bottom:0;align-self:stretch;line-height:" + (rowH - 1) + "px;", wrapWs: "nowrap", rowW: 96 + W.reduce((a, b) => a + b, 0), emLineOn: false, rowAddOn: false, rowGoOn: false, rowGo: [], noun: "학생" };
+  return { tblOn: true, tblMb: 0, scrR: null, scrL: null, gcols, hrZ: 6, allInp: true, allChk: false, allMid: false, tcols, colsOnS: "false", colsOn: false, colsList: [], vTop: 0, vBot: 0, trows, rowH, rowHs: rowH + "px", rhPad: "12px 16px", rhCS: "padding-top:0;padding-bottom:0;align-self:stretch;display:flex;align-items:center;", rhCL: "padding-top:0;padding-bottom:0;align-self:stretch;line-height:" + (rowH - 1) + "px;", wrapWs: "nowrap", rowW: 96 + W.reduce((a, b) => a + b, 0), tonOn: false, tonL: [], emLineOn: false, rowAddOn: false, rowGoOn: false, rowGo: [], noun: "학생" };
 }
 
 const body = build();

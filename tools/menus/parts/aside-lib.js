@@ -332,11 +332,11 @@
   asLongCol(r0, x) { const cN = (x && x.id != null && this.lnkCol(r0 || {}, x.id)) || (x && x.k), c = cN && (this.COLS() || []).concat(this.SPEC().cols || []).find((y) => y.name === cN); return !!(c && c.long); }
   asLongMenu() { return String((this.PS ? this.PS().id : this.SPEC().id) || ''); }
   /* 보조창 정보 묶음 = 세그먼트 탭(대표 261217 '보조창에서는 세그먼트 탭으로'): 묶음이 둘 이상이면 머리 이름을 알약 단추로 늘어놓고 고른 묶음 하나만 보임 · 고른 이름은 줄을 옮겨도 유지(state.asSeg) · 개별 페이지 · 새 줄은 전부 펼침(off) */
-  /* 세그먼트 탭 값 = 하나(대표 261218 '동일 소스로 동일하게'): 마크업 원본 tools/parts/tpl/seg.html · 쓰는 곳 = 보조창 정보 묶음(ah.segSg) · 보조창 캘린더 보기(em.cvSeg)
-     L = [{ t, on, go }], o = { aria, full(폭 채움), st(덧붙일 꼴) } → [{ … }] (마크업이 sc-for 한 번으로 받음) */
+  /* 세그먼트 탭 값 = 하나(대표 261218 '동일 소스로 동일하게'): 마크업 원본 tools/parts/tpl/seg.html · 쓰는 곳 = 보조창 정보 묶음(ah.segSg) · 보조창 캘린더 보기(em.cvSeg) · 설정 줄 첫 묶음 1단 · 2단 · 격자(sbLy)
+     L = [{ t, on, go, dim(못 고르는 칸 = 흐린 글자) }], o = { aria, full(폭 채움), st(덧붙일 꼴) } → [{ … }] (마크업이 sc-for 한 번으로 받음) */
   /* 정보 묶음 세그먼트 = 폭 가득이되 보조창 기본 폭까지만(대표 261218 '늘리는 만큼 따라오면 보기 안좋아 — 적당한 크기 유지') */
   segMake(L, o) { o = o || {}; return [{ aria: o.aria || '', wfx: 'none', bfx: o.full ? '1 0 auto' : '0 0 auto', st: (o.full ? 'width:100%;box-sizing:border-box;' : '') + (o.st || ''),
-    L: (L || []).map((x) => ({ t: x.t, on: x.on ? 'true' : 'false', bg: x.on ? '⟦값:회색-1⟧' : 'transparent', ink: x.on ? '⟦값:회색-9|글자⟧' : '⟦값:회색-6|글자⟧', sh: x.on ? '⟦값:그림자-작게⟧' : 'none', go: x.go })) }]; }
+    L: (L || []).map((x) => ({ t: x.t, on: x.on ? 'true' : 'false', bg: x.on ? '⟦값:회색-1⟧' : 'transparent', ink: x.on ? '⟦값:회색-9|글자⟧' : (x.dim ? '⟦값:회색-4|글자⟧' : '⟦값:회색-6|글자⟧'), sh: x.on ? '⟦값:그림자-작게⟧' : 'none', go: x.go })) }]; }
   /* 보조창 정보 묶음 = 세그먼트 탭(대표 261217 '보조창에서는 세그먼트 탭으로'): 묶음이 둘 이상이면 고른 묶음 하나만 보임 · 고른 이름은 줄을 옮겨도 유지(state.asSeg) · 개별 페이지 · 새 줄은 전부 펼침(off) */
   asSegVals(G, off) { const L = (G || []).filter((g) => g && g.title), on = !off && !(typeof this.pcInfo === 'function' && this.pcInfo()) && L.length > 1; if (!on) return { secs: G || [], segOn: false, segSg: [] };
     const cur = L.find((g) => g.title === this.state.asSeg) || L[0];

@@ -21,7 +21,7 @@ for (const k in MOCK) if (!(k in LB)) LB[k] = MOCK[k];
 const ENG = "tools/menus/parts/core/02-markup.txt", E05 = "tools/menus/parts/core/05-js.txt";
 const ENGC = new (new Function("return (class{" + L.block(E05, "  headTools(accent)", "  // 설정 줄 버튼") + L.block(E05, "  sbTools(accent)", "  sbOn()") + L.block(E05, "  icn() {", "\n") + "})")())();
 const GA = require("./gen-a-lib.cjs");   /* OPTPAL0(옵션 색 목록)는 core/04-js.txt에 있음(261214 위치 바뀜) — gen-a-lib이 뜬 글을 그대로 씀 */
-Object.assign(ENGC, { OPTPAL0: () => eval(GA.OPTPAL0), state: { stab: 0, pop: null }, dirtyOf: () => ({}), sbOn: () => false, sbToggle() {}, openPrint() {}, cfgOf: () => CFG, nvw: (x) => x, ckIcon: LB.ckIcon, isChart: () => false, popFrom() {} });
+Object.assign(ENGC, { OPTPAL0: () => eval(GA.OPTPAL0), state: { stab: 0, pop: null }, dirtyOf: () => ({}), sbOn: () => false, sbToggle() {}, openPrint() {}, cfgOf: () => CFG, nvw: (x) => x, ckIcon: LB.ckIcon, isChart: () => false, popFrom() {}, segMake: LB.segMake, flash() {} });   /* segMake = 설정 줄 첫 묶음(sbLy)의 회색 틀 묶음 값 */
 
 // ── 템플릿 글 · 값 이름 접두 붙이기 ──
 const TP = {}; for (const n of ["head", "props", "foot", "embed", "feed", "media"]) TP[n] = L.tpl("aside-" + n);
@@ -67,8 +67,8 @@ const TIC = "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 
 const CHARTIC = "M18 20V10M12 20V4M6 20v-6", SHAREIC = TIC;
 const tabsOf = (L0) => L0.map(([label, ip, on, extra]) => Object.assign({ label, ip, on, k: label, disp: "inline-flex", line: on ? acc : "transparent", ink: on ? C("회색-9") : C("회색-6"), weight: on ? 700 : 500 }, extra || {}));   // line: 움직이는 밑줄 막대는 JS(tabsFit)가 놓음 — 그림에서는 같은 자리에 밑줄을 줌
 const headVals = (o) => Object.assign({ accent: acc, pgMain: "0", titleIcCls: "", titleIcTip: "", titleIcCur: "default", titleIcCan: false, titleIcon: TIC, titleText: "학생", helpBg: "transparent", helpOn: false, helpT: "", pgSubD: "none", pgSubL: "", pgSubV: "", nextD: "none", nextL: "", nextTip: "", stepD: "none", stepT: "",
-  uvIs: false, uvPlusOn: true, uvOpen: false, tmOn: false, tsIcOn: true, tsIcC: C("회색-6"), tsOn: false, chDash: false, pmOn: false, scOn: false, lkBtns: [], addDisp: "flex", amHas: "false", amExp: "false", addBusyA: "false", addBusyTip: "", addCur: "pointer", addOp: "1", addBg: acc, addInk: C("회색-1"), addSh: "none", addBtnT: "+ 학생 추가", addTipOn: false, amOn: false, sbOn: false, sbTools: [], dAny: false }, o || {});
-const toolsOf = (S, chart, cfg, dirty, sbOn) => { ENGC.state = Object.assign({ stab: 0, pop: null }, S || {}); ENGC.isChart = () => !!chart; ENGC.dirtyOf = () => dirty || {}; ENGC.sbOn = () => !!sbOn; Object.assign(CFG, { fl: { rules: [] }, so: [], gr: [], vw: { mode: 0 } }, cfg || {}); return { tools: ENGC.headTools(acc), sbTools: ENGC.sbTools(acc) }; };
+  uvIs: false, uvPlusOn: true, uvOpen: false, tmOn: false, tsIcOn: true, tsIcC: C("회색-6"), tsOn: false, chDash: false, pmOn: false, scOn: false, lkBtns: [], addDisp: "flex", amHas: "false", amExp: "false", addBusyA: "false", addBusyTip: "", addCur: "pointer", addOp: "1", addBg: acc, addInk: C("회색-1"), addSh: "none", addBtnT: "+ 학생 추가", addTipOn: false, amOn: false, sbOn: false, sbTools: [], sbLy: [], dAny: false }, o || {});
+const toolsOf = (S, chart, cfg, dirty, sbOn) => { ENGC.state = Object.assign({ stab: 0, pop: null }, S || {}); ENGC.isChart = () => !!chart; ENGC.dirtyOf = () => dirty || {}; ENGC.sbOn = () => !!sbOn; Object.assign(CFG, { fl: { rules: [] }, so: [], gr: [], vw: { mode: 0 } }, cfg || {}); return { tools: ENGC.headTools(acc), sbTools: ENGC.sbTools(acc), sbLy: ENGC.sbLy() }; };
 const titleHtml = (P, o, sb) => {
   const inner = TR + (sb ? SBROW : "");
   const html = FT.replace(/<!-- ○자리:타이틀[^\n]*\n<!-- ●자리:타이틀 -->/, inner);
@@ -136,8 +136,8 @@ cards.push(notYet("C-P03b", 3, "03", "상태 뱃지 · 알약", "앱 보조창 �
 { const tb = tabsOf([["재원생 4", IC.tbl, true], ["신규문의 1", IC.tbl, false], ["학생 현황", CHARTIC, false], ["전체 8", IC.tbl, false]]);
   const A = toolsOf({ stab: 0 }, false, null, null, false);
   const B = toolsOf({ stab: 0, pop: "t1" }, false, { fl: { rules: [1] }, so: [1], gr: [] }, { t1: true }, true);
-  cards.push(card("05", "도구 줄 · 앱 머리 오른쪽", oldAbout(5) + `<br><b>앱 원본</b> · 머리 오른쪽 = title-row.html의 tools(headTools: 검색 · 보기 설정 · 인쇄 · core 05-js) + 주 버튼 · 설정 줄 = 엔진 02-markup 표:타이틀의 sbOn 줄(템플릿 없이 엔진에 박힌 마크업, sbTools: 필터 · 정렬 · 그룹화 · 숨기기 · 레이아웃). 앱은 옛 글의 도구 7개를 이렇게 나눠 두었음 — 걸린 개수는 파란 숫자, 바뀐 뒤 저장 안 한 도구는 주황 + 초기화 · 저장 단추.`,
-    stage(panel("기본 — 검색 · 보기 설정 · 인쇄 · + 추가", hdr("c05_a", tb, { tools: A.tools }, false)) + panel("보기 설정을 켠 설정 줄 — 필터 1 · 정렬 1 걸림, 필터는 저장 안 한 변경(주황)", hdr("c05_b", tb, { tools: B.tools, sbOn: true, sbTools: B.sbTools, dAny: true }, true)), { gap: 28 })));
+  cards.push(card("05", "도구 줄 · 앱 머리 오른쪽", oldAbout(5) + `<br><b>앱 원본</b> · 머리 오른쪽 = title-row.html의 tools(headTools: 검색 · 보기 설정 · 인쇄 · core 05-js) + 주 버튼 · 설정 줄 = 엔진 02-markup 표:타이틀의 sbOn 줄(템플릿 없이 엔진에 박힌 마크업, sbLy: 1단 · 2단 · 격자 회색 틀 묶음 = seg.html 사본 / sbTools: 필터 · 정렬 · 그룹화 · 숨기기 · 레이아웃). 앱은 옛 글의 도구 7개를 이렇게 나눠 두었음 — 켜진 도구는 강조 색 글자 · 개수는 그룹화에만, 바뀐 뒤 저장 안 한 도구는 주황 + 초기화 · 저장 단추.`,
+    stage(panel("기본 — 검색 · 보기 설정 · 인쇄 · + 추가", hdr("c05_a", tb, { tools: A.tools }, false)) + panel("보기 설정을 켠 설정 줄 — 필터 · 정렬 걸림(강조 색 글자), 필터는 저장 안 한 변경(주황)", hdr("c05_b", tb, { tools: B.tools, sbOn: true, sbTools: B.sbTools, sbLy: B.sbLy, dAny: true }, true)), { gap: 28 })));
 }
 
 // 06 탭 · 학생 메뉴 탭 순서
@@ -154,7 +154,7 @@ cards.push(card("06", "탭 · 학생 메뉴 탭 순서", oldAbout(6) + `<br><b>�
 { const tb = tabsOf([["재원생 4", IC.tbl, true], ["학생 현황", CHARTIC, false], ["전체 8", IC.tbl, false]]), tc = tabsOf([["재원생 4", IC.tbl, false], ["학생 현황", CHARTIC, true], ["전체 8", IC.tbl, false]]);
   const A = toolsOf({ stab: 0 }, false, null, null, true), B = toolsOf({ stab: 1 }, true, null, null, true);
   cards.push(card("08", "차트 탭의 도구 줄", oldAbout(8) + `<br><b>앱 원본</b> · 같은 title-row.html — 차트 탭이면 검색 아이콘(tsIcOn)이 빠지고, 설정 줄(sbTools)에는 필터만 남음(core 05-js sbTools: 차트이면 필터만).`,
-    stage(panel("표 탭 — 검색 · 보기 설정 · 인쇄 / 설정 줄 5개", hdr("c08_a", tb, { tools: A.tools, sbOn: true, sbTools: A.sbTools }, true)) + panel("차트 탭 — 보기 설정 · 인쇄 / 설정 줄 필터만", hdr("c08_b", tc, { tools: B.tools, tsIcOn: false, sbOn: true, sbTools: B.sbTools }, true)), { gap: 28 })));
+    stage(panel("표 탭 — 검색 · 보기 설정 · 인쇄 / 설정 줄 5개", hdr("c08_a", tb, { tools: A.tools, sbOn: true, sbTools: A.sbTools, sbLy: A.sbLy }, true)) + panel("차트 탭 — 보기 설정 · 인쇄 / 설정 줄 필터만", hdr("c08_b", tc, { tools: B.tools, tsIcOn: false, sbOn: true, sbTools: B.sbTools, sbLy: B.sbLy }, true)), { gap: 28 })));
 }
 
 // 09 사진 칸 · 기록 편집기 (aside-media)
