@@ -50,7 +50,24 @@
       line: (x) => r.exP ? ({ t: x.name + ' · ' + x.sb, s: (x.grade || '') + ' · ' + x.sc[x.sj] + '점', b: gv(x) ? gv(x) + '등급' : '', bBg: (this.optClr('파랑') || ['⟦값:파랑-1|글자⟧', '⟦값:파랑-7.2|글자⟧'])[0], bInk: (this.optClr('파랑') || ['⟦값:파랑-1|글자⟧', '⟦값:파랑-7.2|글자⟧'])[1], dot: gv(x) ? GC[+gv(x) - 1] : '⟦값:회색-4⟧' })
         : ({ t: x.name + (x.grade ? ' · ' + x.grade : ''), s: '아직 보기 전', b: '', bBg: '⟦값:회색-2⟧', bInk: '⟦값:회색-6⟧', dot: '⟦값:회색-4⟧' }),
       detail: (x) => r.exP ? [['학생', x.name], ['과목', x.sb], ['학년', x.grade || '-'], ['점수', x.sc[x.sj] + '점'], ['등급', gv(x) ? gv(x) + '등급' : '입력 전']] : [['학교', r.exSn], ['학년', x.grade || '-'], ['성적', '없음 — ' + r.name + '은(는) 아직 보기 전입니다']] }; }
+  /* 시험 정보 탭: 줄은 학사일정(시험 줄) × 학생의 학교 · 학년으로 저절로 생김 — 모두 고정 · 자동(이유 한 줄), 학교 줄은 ↗ 그 학교 */
+  exInfoSpec(r) { const me = this, A = (c) => String(me.attrText(r, c) == null ? '' : me.attrText(r, c)), go = r.exSid ? { menu: ['학교', '학교'], row: r.exSid } : null, rd = A('회차'), st = A('진행');
+    const W = { k: 'collect', t: '학사일정 시험 줄 · 학생의 학교 · 학년에서 와요', go }, U = (t) => ({ k: 'auto', t });
+    return { title: '시험 정보', row: me.rowKey(r), menu: ['학교', '시험성적'], secs: [
+      { t: '기본', rows: [
+        { id: '회차', label: '회차', kind: '고정', v: me.ivChip(rd, me.optChip('회차', rd, null) || me.optGrey()), why: W },
+        { id: '학교', label: '학교', kind: '연결', v: me.ivLink(A('학교'), '학교'), why: { k: 'link', go } },
+        { id: '학년', label: '학년', kind: '고정', v: me.ivText(A('학년')), why: W },
+        { id: '시험일', label: '시험일', kind: '고정', v: me.ivText(me.ivDay(A('시험일'))), why: W },
+        { id: '학년도', label: '학년도', kind: '고정', v: me.ivText(A('학년도')), why: W },
+        { id: '진행', label: '진행', kind: '자동', v: me.ivChip(st, me.optChip('진행', st, null) || me.optGrey()), why: U('시험일 · 성적 입력 수로 정해져요') }] },
+      { t: '성적', rows: [
+        { id: '응시', label: '응시', kind: '자동', v: me.ivText(A('응시') !== '' ? A('응시') + '명' : ''), why: U('이 학교 · 학년 학생 수예요') },
+        { id: '입력', label: '입력', kind: '자동', v: me.ivText(A('입력') !== '' ? A('입력') + '명' : ''), why: U('성적이 입력된 학생 수예요 — 응시 학생 탭에서 넣어요') },
+        { id: '평균', label: '평균', kind: '자동', v: A('평균') !== '' ? me.ivText(A('평균')) : me.ivDim(r.exP ? '입력 전' : '시험 전'), why: U('응시 학생 성적의 평균이에요') }] }] }; }
   SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(), a = s.aside || {};
-    s.aside = Object.assign({}, a, { tabs: ['정보', '응시 학생'], em: (r, c, tab) => (tab === '응시 학생' ? this.exEm(r) : null) });
+    /* 보조창 · 개별 페이지 = 정보 줄 부품(5-2 시험·성적) + 새 탭 '응시 학생'(과목별 등급 입력 격자 exEm) — 기본 탭만 두던 보조창(261217)에 ntabs로 되살림 */
+    s.aside = Object.assign({}, a, { tabs: ['정보'], infoAside: true, ntabs: ['응시 학생'], ntEm: (r, tab) => (tab === '응시 학생' ? this.exEm(r) : null),
+      blocks: (r) => ({ info: Object.assign(this.exInfoSpec(r), { narrow: true }) }), page: { blocks: (r) => ({ info: this.exInfoSpec(r) }), tabs: ['정보'] } });
     s.period = { col: '학년도', unit: 'year', suffix: '학년도', label: '시험 학년도', now: () => this.slYear() };   /* ‹ 2026학년도 › 로 년도 넘기기(대표 261211) */
     return (this._spX = s); }
