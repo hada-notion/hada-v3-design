@@ -25,7 +25,8 @@ LS.setItem('hada-v3-room', JSON.stringify(RM.map(function (a, i) { return { id: 
 var RID = {}; RM.forEach(function (a, i) { RID[a[0]] = 'demo-room-' + (i + 1); });
 var tt = [], tk = 0;
 var SEA = { '겨울방학 수학 특강': 'demo-season-3', '초6 영어 회화반': 'demo-season-3', '중3 과학 종강반': 'demo-season-2' };   /* 시간표 줄의 시즌 — 나머지는 지금 운영 중인 학기 */
-var slot = function (c, days, s, e, room, from, to) { days.split('').forEach(function (d) { tk++; tt.push({ k: 'demo-tt-' + tk, cls: NM('클래스', c), season: SEA[c] || 'demo-season-1', day: d, s: s, e: e, room: room, rid: RID[room] || '', from: ymd(from), to: to ? ymd(to) : '' }); }); };
+var TCH = {}; cls.forEach(function (c) { TCH[c[0]] = c[3] ? NM('직원', c[3]) : ''; });   /* 시간표 강사 = 그 반 담당(서버 timetables.staff_id 는 선택 칸 — 예시는 담당과 같게, 담당 미정 반은 빈칸) */
+var slot = function (c, days, s, e, room, from, to) { days.split('').forEach(function (d) { tk++; tt.push({ k: 'demo-tt-' + tk, cls: NM('클래스', c), season: SEA[c] || 'demo-season-1', day: d, s: s, e: e, room: room, rid: RID[room] || '', tch: TCH[c] || '', from: ymd(from), to: to ? ymd(to) : '' }); }); };
 slot('중2 수학 A반', '월수금', '16:00', '17:30', '2강의실', sd0);
 slot('중1 영어 B반', '화목', '17:00', '18:30', '3강의실', sd0);
 slot('중1 국어 독해반', '화목', '17:00', '18:30', '세미나실', mon1(-6));
