@@ -3889,7 +3889,7 @@ const E=[
     v.em = this.embedVals(E0, c);
     if (pgOn && !isNw && E0 && E0.menu && E0.menu.pc && v.em && v.em.mOn) v.em.mFr = this.pgFrames(A, r, c, tabs, ti, NT, E0, v.em.mSrc);
     const CWP = pgOn && v.em && v.em.cwOn ? v.em.cw : null; if (CWP) v.em.cw = Object.assign({}, CWP, { pn: { on: false } });
-    if (E0 && E0.cfgK && !E0.cw && pgOn && v.em && v.em.on) { const KS = (v.em.ks || []).map((k) => ({ label: k.label, on: k.on, pick: k.pick })); Object.assign(v.em, this.dcCfgVals(PTK, false), { kOn: false, titD: 'flex', titTOn: true, dcCks: KS, dcCkNone: KS.length < 2, dcMenu: this.bcfgMenu(PTK, E0, KS, null) }); } else if (E0 && E0.cfgK && v.em) { v.em.kOn = false; } if (!pgOn && v.em && v.em.on && tabs.length) { v.em.titTOn = false; v.em.titD = v.em.titD !== 'none' && (v.em.zIn || v.em.kOn || v.em.addOn) ? 'flex' : 'none'; } v.rc = v.em.rc || { on: false };
+    if (E0 && E0.cfgK && !E0.cw && pgOn && v.em && v.em.on) { const KS = (v.em.ks || []).map((k) => ({ label: k.label, on: k.on, pick: k.pick })); Object.assign(v.em, this.dcCfgVals(PTK, false), { kOn: false, titD: 'flex', titTOn: true, dcCks: KS, dcCkNone: KS.length < 2, dcMenu: this.bcfgMenu(PTK, E0, KS, null) }); } else if (E0 && E0.cfgK && v.em) { v.em.kOn = false; } if (!pgOn && v.em && v.em.on && tabs.length) { v.em.titTOn = false; v.em.titD = v.em.titD !== 'none' && (v.em.zIn || v.em.kOn || v.em.addHdOn) ? 'flex' : 'none'; } v.rc = v.em.rc || { on: false };
     const K = BLK ? {} : this.asDeclBlocks(A, r, c, tabs[ti], isNw, v.em.on || !!CL, sel0, tabs[0]), DC = K.doc || null, I = K.img || null, D = (I && I.drop) || {}, Fo = isNw && A.foot ? A.foot(c) || null : null, no = () => {};
     if (pgOn) { const M = this._frMenu || [], grp = M[this.state.rs], list = () => this.setState({ pg: false, aside: false, none: true });
       v.crumbTOn = true; v.crumbTOff = false; v.crumbT = r.name || ''; v.crumbPickB = list;
@@ -5367,7 +5367,7 @@ const E=[
           return { t: (i + 1) + '월', n: n ? n + (E.unit || '건') : '—', aria: (i + 1) + '월 ' + n + (E.unit || '건'), bg: now ? '#E8EDF8' : 'transparent', ink: now ? '#2F4FA8' : '#1F1E1B', pick: (e) => { stop(e); this.emCalSet(ek, { v: '월', m: y * 12 + i - ym, d: null }); } }; });
         o.calDay = y + '년 · ' + tot + (E.unit || '건'); }
     }
-    o.chOn = !!n && kind === 'chart' && !!E.bar; o.bars = o.chOn ? R.map((x) => { const z = E.bar(x); return { t: z.t, s: z.s || '', lab: z.lab, tip: z.t + ' ' + z.lab, w: Math.round(Math.max(0, Math.min(1, z.v || 0)) * 100) + '%', c: z.c || '#8DABE8', icOn: !!(z.ic && z.ic.d), icD: (z.ic && z.ic.d) || '', icBg: (z.ic && z.ic.bg) || '#EFEEEB', icInk: (z.ic && z.ic.ink) || '#4A4842', al: z.ic && z.ic.d ? 'center' : 'baseline', pick: open(x) }; }) : [];
+    o.chOn = !!n && kind === 'chart' && !!E.bar; o.bars = o.chOn ? R.map((x) => { const z = E.bar(x); return { t: z.t, s: z.s || '', lab: z.lab, tip: z.t + ' ' + z.lab, w: Math.round(Math.max(0, Math.min(1, z.v || 0)) * 100) + '%', c: z.c || '#8DABE8', icOn: !!(z.ic && z.ic.d), icD: (z.ic && z.ic.d) || '', icBg: (z.ic && z.ic.bg) || '#EFEEEB', icInk: (z.ic && z.ic.ink) || '#4A4842', al: z.ic && z.ic.d ? 'center' : 'baseline', hOn: !!z.h, h: z.h || '', pick: open(x) }; }) : [];
     o.ghOn = !!(o.addOn && !o.calOn && !o.cwOn && !o.wkOn && !o.grOn); o.addHdOn = !!(o.addOn && !o.ghOn);
     return o;
   }

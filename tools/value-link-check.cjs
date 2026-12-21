@@ -22,7 +22,7 @@ if (process.argv[2] === "--child") {   /* 자식: inject-hook이 걸린 채 목�
   console.log(JSON.stringify(out)); process.exit(0);
 }
 const files = cp.execSync("git -c core.quotepath=off ls-files tools project/Full.dc.html", { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 26 }).split("\n").filter(Boolean)
-  .filter((f) => /\.(js|cjs|html|txt|css|json)$/.test(f) && !/(drafts|fixtures)\//.test(f) && !/^tools\/(editor|range)\//.test(f) && !/^tools\/parts\/(values\/(values|skins|scatter|connect|badges|routes|spacing-legacy|link-baseline)\.|values\/decide\.txt|p\d|preal\/|fixtures|spec\/|std-gens|spec-keys|parts-spec|real-check|view-sheets|sheet-parts)/.test(f) && f !== "tools/value-link-check.cjs" && !/^tools\/(app|std)\/.*\.html$/.test(f));
+  .filter((f) => /\.(js|cjs|html|txt|css|json)$/.test(f) && !/(drafts|fixtures)\//.test(f) && !/^tools\/(editor|range)\//.test(f) && !/^tools\/screen-style-baseline\.json$/.test(f) && !/^tools\/parts\/(values\/(values|skins|scatter|connect|badges|routes|spacing-legacy|link-baseline)\.|values\/decide\.txt|p\d|preal\/|fixtures|spec\/|std-gens|spec-keys|parts-spec|real-check|view-sheets|sheet-parts)/.test(f) && f !== "tools/value-link-check.cjs" && !/^tools\/(app|std)\/.*\.html$/.test(f));
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "hada-link-")), V0 = JSON.parse(fs.readFileSync(path.join(VD, "values.json"), "utf8"));
 const writeVals = (name, fn) => { const V = JSON.parse(JSON.stringify(V0)); fn(V); const p = path.join(tmp, name); fs.writeFileSync(p, JSON.stringify(V)); return p; };
 const ACC_NEW = { "파랑-7": "#0E7A5F", "파랑-2": "#E3F3EE", "파랑-9": "#04503E", "파랑-7.2": "#0A6650", "파랑-4": "#6FC2AB", "파랑-1": "#D2EEE6" };
