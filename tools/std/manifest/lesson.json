@@ -16,6 +16,7 @@
   "std/att-rows.js",
   "lesson-vals.js",
   "lesson-count.js",
+  "std/plain-info.js",
   "menus/lesson/lesson-open.js",
   "menus/lesson/lesson-aside.js",
   "menus/lesson/lesson-extra.js"

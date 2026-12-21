@@ -122,7 +122,8 @@ html[data-narrow] [data-cgrid] .lbc-cv{height:96px!important;aspect-ratio:auto!i
 .cal-ev[data-drag="1"]{visibility:hidden}   /* 끄는 중 원래 일정 = 자리만(대표 261210 1안) */
 [data-cal][data-ro="1"] [data-rz]{display:none!important}
 .cal-ev[data-drag="2"]{pointer-events:none;z-index:5;box-shadow:0 4px 14px rgba(23,22,20,.22)}   /* 미리 보기 = 진짜 일정 모양 · 그림자만 */
-.cal-tip{position:fixed;z-index:9998;pointer-events:none;box-sizing:border-box;max-width:280px;padding:⟦값:간격-칸여백⟧px ⟦값:간격-칸여백⟧px;background:#FFFFFF;border-radius:⟦값:모서리-기본⟧px;box-shadow:0 6px 20px rgba(23,22,20,.16),0 0 0 1px #E3E1DC;opacity:0;transition:opacity .12s ease-out}
+[data-cmeta]:empty{display:none}   /* 칸 꼬리 글(c.meta)이 비면 자리(왼쪽 여백)도 없음 — 빈 꼬리 여백만큼 날짜 · 시간이 잘렸음 */
+.cal-tip{font-family:⟦값:글꼴-기본⟧;position:fixed;z-index:9998;pointer-events:none;box-sizing:border-box;max-width:280px;padding:⟦값:간격-칸여백⟧px ⟦값:간격-칸여백⟧px;background:#FFFFFF;border-radius:⟦값:모서리-기본⟧px;box-shadow:0 6px 20px rgba(23,22,20,.16),0 0 0 1px #E3E1DC;opacity:0;transition:opacity .12s ease-out}
 [data-cal] .cal-ev{user-select:none;-webkit-user-drag:none}
 [data-cal] .cal-ev [data-rz]:hover{background:rgba(47,79,168,0.25)}
 .cal-ev:hover{filter:brightness(0.97)}

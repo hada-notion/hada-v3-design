@@ -24,6 +24,7 @@
     if (id === 'todo') return this.scrRows('todostd').filter((r) => r.name).map((r) => { const g = (k) => r[k]; return { name: r.name, status: r.status || '할 일', '담당': g('담당'), '마감일': g('마감일'), '관련 학생': g('관련 학생'), '우선순위': g('우선순위') }; });
     if (id === 'consult') return ((this.ls('hada-v3-rec') || {}).L || []).filter((r) => r.kind === '상담' && r.st !== '취소').map((r) => ({ name: (r.stu || []).join(', ') + ' · ' + (r.sub || '상담'), status: r.st || '예정', '날짜': String(r.at || '').slice(0, 10), '학생': (r.stu || []).join(', '), '대상': r.who || '학생', '방식': r.how || '', '작성자': r.by || '' }));
     if (id === 'fee') return this.billUnpaidList().map((b) => ({ name: b.mon + ' ' + b.cls, status: this.billStView(b.st), '학생': b.name, '청구액': String(this.billLeft(b)) }));   /* 남은 금액 = 공용 bill-lib billLeft */
+    if (id === 'makeup' && !(typeof this.srvOn === 'function' && this.srvOn())) { try { return this.stuData0().map((r) => ({ name: r.name, status: r.status })); } catch (e) { return null; } }   /* 보강 = 보강 메뉴와 같은 줄(mkup-vals stuData0: 출결 결석 줄 + 배정 저장) — 예시 표(빈 줄)를 세면 늘 0건이었음. 서버 모드는 예전 길 그대로 */
     return null; }
   dbRows(id) { const q = this.storeRows(id); if (q) return q; const d = this.DB()[id]; return d.rows.map((r) => Object.assign({ name: r[0], status: r[1] }, Object.fromEntries(d.cols.map((c, j) => [c, r[j + 2]])))); }
   md(d) { if (!d) return ''; const p = d.split('-'); return (+p[1]) + '/' + (+p[2]); }
