@@ -18,5 +18,4 @@
       return Object.assign(E, { grid: { rowH: '학생', cols: [{ k: 's', h: '점수' }], val: 'num', get: (x) => (x.s && x.s.score != null ? x.s.score : ''), set: (x, k, v) => this.sbPut(O.store, O.idF, key, x.n, v === '' ? null : { score: v, res: v >= 70 ? '통과' : '재시험' }), calc: [{ h: '결과', fn: (vs, x) => (vs[0] === '' ? (x && x.s && x.s.res === '결시' ? '결시' : '') : vs[0] >= 70 ? '통과' : '재시험') }] } }); };
     const tot = (r) => this.sbWho(this.sbCol(r, '대상 클래스')).length;
     s.cols.forEach((c) => { if (c.name === '영역') { const sk = (this.PS().cols.find((y) => y.name === '과목') || {}).key; c.get = (r) => this.exCat(r[sk]); } if (c.name === '응시') c.get = (r) => this.sbRead(O.store).filter((x) => String(x.eid) === String(this.rowKey(r)) && x.score != null).length + '/' + tot(r); if (c.name === '평균') c.get = this.calcOf({ from: O.store, by: 'eid', agg: 'avg', field: 'score' }); });
-    { const sk = (this.PS().cols.find((y) => y.name === '과목') || {}).key, sc = s.dash && s.dash.src && s.dash.src.self;  if (sc) sc.cols.forEach((c) => { if (c.n === '영역') c.get = (r) => this.exCat(r[sk]); }); }   /* 현황 카드도 영역를 과목에서 읽음(저장값 아님) */
     return (this._spE = s); }

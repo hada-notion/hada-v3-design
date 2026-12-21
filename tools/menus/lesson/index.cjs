@@ -44,8 +44,8 @@ module.exports = {
         { id: 'c-r1', grp: 0, span: 2, t: '클래스별 루틴', sub: '개', x: '클래스', src: 'self', kinds: ['hbar', 'pie'], kind: 'hbar' },
         { id: 'c-r2', type: 'list', grp: 0, span: 2, t: '쉬는 루틴', sub: '{n}개', none: '쉬는 루틴이 없습니다', src: 'self', where: { 상태: '쉬기' }, line: { t: '{루틴}', s: '{클래스} · {설명}', b: '쉬기', dotN: '기본' }, cols: [{ h: '루틴', col: '루틴' }, { h: '클래스', col: '클래스' }, { h: '설명', col: '설명' }] }] },
     rows: [] },
-  { id: "exam", noScreen: true, dash: DASH.exam, after: "routine", file: "Exams.dc.html", m: [7, 6], title: "테스트", tn: "테스트", noun: "테스트", unit: "개",
-    tabs: ["예정", "채점 중", "완료"], stChips: { vals: ["예정", "채점 중", "완료"], now: ["예정", "채점 중"], view: "전체", label: "상태" }, cols: ["종류", "과목", "영역", "날짜", "대상 클래스", "응시", "평균"], date: ["날짜"], num: ["평균"], sel: ["종류", "과목", "영역", "대상 클래스"], ro: { "영역": "과목을 따라 저절로 정해집니다(옵션 > 과목의 영역)." },
+  { id: "exam", noScreen: true, after: "routine", file: "Exams.dc.html", m: [7, 6], title: "테스트", tn: "테스트", noun: "테스트", unit: "개",
+    tabs: ["예정", "채점 중", "완료"], stChips: { vals: ["예정", "채점 중", "완료"], now: ["예정", "채점 중"], view: "전체", label: "상태" }, cols: ["종류", "과목", "영역", "날짜", "대상 클래스", "응시", "평균"], date: ["날짜"], num: ["평균"], sel: ["종류", "과목", "영역", "대상 클래스"], ro: { "영역": "과목을 따라 저절로 정해집니다(옵션 > 과목의 영역).", "응시": "보조창 학생별 점수에서 저절로 셉니다(점수 넣은 학생 / 대상 학생).", "평균": "보조창 학생별 점수의 평균입니다." },
     rows: [] },
   { id: "task", after: "curr", std: true, ro: { "제출": "보조창 학생별 제출 체크에서 저절로 셉니다(제출 / 수강 학생)." }, file: "Tasks.dc.html", m: [7, 4], title: "과제", tn: "과제", noun: "과제", unit: "개",   // 수업 › 과제 = 학습활동 중 과제(대표 261211) — 줄 하나 = 클래스에 낸 과제, 학생별 제출은 보조창에서(다음 단계)
     tabs: ["진행 중", "채점 대기", "완료"], stChips: { vals: ["진행 중", "채점 대기", "완료"], now: ["진행 중", "채점 대기"], view: "전체", label: "상태" }, cols: ["클래스", "교재", "범위", "출제일", "마감일", "제출"], date: ["출제일", "마감일"], sel: ["클래스", "교재"],
@@ -62,7 +62,7 @@ module.exports = {
   ],
   extra: {
     task: { inj: true, wrap: true, files: ["plain-info.js", "../menus/lesson/sub-store.js", "../menus/lesson/task-aside.js"] },
-    exam: { inj: true, wrap: true, files: ["../menus/lesson/sub-store.js", "../menus/lesson/exam-aside.js"] },
+    exam: { inj: true, wrap: true, files: ["plain-info.js", "../menus/lesson/sub-store.js", "../menus/lesson/exam-aside.js"] },
     slog: { wrap: true, files: ["plain-info.js", "../menus/lesson/sub-store.js", "../menus/lesson/slog-extra.js"] },
     lesson: { inj: true, wrap: true, files: ["att-rows.js", "../lesson-vals.js", "../lesson-count.js", "../menus/lesson/lesson-open.js", "../menus/lesson/lesson-aside.js", "../menus/lesson/lesson-extra.js"], src: true },
     rtstd: { wrap: true, files: ["../rec-store.js", "../menus/lesson/routine-extra.js"] },

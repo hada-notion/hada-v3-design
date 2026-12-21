@@ -12,6 +12,7 @@
  "wrap": true,
  "inj": true,
  "extras": [
+  "std/plain-info.js",
   "menus/lesson/sub-store.js",
   "menus/lesson/exam-aside.js"
  ]
