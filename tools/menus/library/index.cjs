@@ -11,16 +11,11 @@ module.exports = {
   ],
   // lib · prog는 std: 1 — SCREENS 줄 없이 build-app이 화면을 자동 추가
   specs: [
-  // 라이브러리 › 자료(materialstd) — 옛 손글 블록 files-block.js(+ 변형 학습자료)를 명세로 옮김(261213): 운영 자료 명세 flstd와 같은 자료 저장 · 같은 덧붙임(tools/menus/ops/files-extra.js), 갈래 '학습자료'만 덮음(탭 하나 · 구분 칸 자리 · 현황 탭). 명세 별칭 = 운영 flstd를 읽어 씀
-  Object.assign({}, require("../ops/index.cjs").specs.find((x) => x.id === "flstd"), { id: "materialstd", after: "curr", file: "MaterialStd.dc.html", m: [5, 5], title: "자료",
+  // 라이브러리 › 자료(materialstd) — 옛 손글 블록 files-block.js(+ 변형 학습자료)를 명세로 옮김(261213): 운영 자료 명세 flstd와 같은 자료 저장 · 같은 덧붙임(tools/menus/ops/files-extra.js), 갈래 '학습자료'만 덮음(탭 하나 · 구분 칸 자리) · 처음 보기 = 표(5-5, 현황 탭 걷어 냄). 명세 별칭 = 운영 flstd를 읽어 씀
+  Object.assign({}, require("../ops/index.cjs").specs.find((x) => x.id === "flstd"), { id: "materialstd", after: "curr", file: "MaterialStd.dc.html", m: [5, 5], title: "자료", view: 0,
     variant: { "학습자료": {
       tabs: [{ label: "학습 자료", status: "학습 자료", color: "⟦값:초록-6⟧", empty: { add: true } }],
-      cols: { move: [["구분", "업로드일시"]] },
-      dash: { first: true, t: "현황", line: { t: "{name}", s: "{태그} · {업로드자}", b: "{파일}" },
-        kpi: [{ t: "자료", u: "건", ink: "⟦값:초록-6⟧", now: { src: "self", agg: "count" }, sub: "올려 둔 학습 자료" },
-          { t: "파일 없음", u: "건", ink: "⟦값:주황-7⟧", now: { src: "self", agg: "count", where: { "파일": "" } }, sub: "파일을 올려야 합니다", subZero: "모두 파일이 있습니다" }],
-        cards: [{ id: "lb-m1", type: "list", grp: 0, span: 2, t: "최근 올린 자료", sub: "{n}건", max: 8, none: "올린 자료가 없습니다", src: "self", sort: ["-업로드일시"] },
-          { id: "lb-m2", type: "chart", grp: 0, span: 2, t: "올린 사람별", x: "업로드자", src: "self", kinds: ["hbar", "pie"], kind: "hbar" }] } } } }),
+      cols: { move: [["구분", "업로드일시"]] } } } }),
   // 교재 · 교과서 · 프로그램(옛 손글 블록 lib-block.js를 명세로 옮김 261213): 일반 표 + 명세 값(낱말 · 단위 · 열 이름 · 갈래) · 동작은 덧붙임 lib-extra.js(+ 교과서 · 프로그램 몫 textbook-extra.js · pgm-extra.js). 갈래 = 매니페스트 "variant"
   { id: "lib", after: "tt", std: 1, file: "Library.dc.html",   // 표준 카드 페이지(261208 공통틀표) — gen-db가 생성하지 않음
     m: [5, 0], infoCard: "A", title: "교재", tn: "교재", noun: "교재", unit: "권",
@@ -33,18 +28,9 @@ module.exports = {
     rows: [] },
   { id: "prog", after: "textbook", std: 1, file: "Progress.dc.html",   // 표준 페이지(261209 공통틀표, tools/std/build-std.cjs) — gen-db가 생성하지 않음
     m: [5, 3], title: "진도", tn: "클래스", ttl: { t: ['교재'], tDef: '진도', s: ['@'] }, tnShow: '진도', noun: "진도", unit: "건",
-    // 옛 손글 블록 prog-block.js를 명세로 옮김(261213): 단계 칩(stChips) + 현황(dash) + 목록 처음 보기(view 2). 덧붙임 tools/menus/library/prog-extra.js(단계 색 · 빈 화면 안내 · 진도 기록 탭 · 줄 메뉴 · 값 막대 · 진도 계산 연결)
-    tabs: ["진행 중", "다음", "미사용", "완료"], stChips: { vals: ["다음", "진행 중", "완료", "미사용"], now: ["다음", "진행 중"], view: "진도", label: "단계" }, view: 2,
+    // 옛 손글 블록 prog-block.js를 명세로 옮김(261213): 단계 칩(stChips) + 처음 보기 = 표(view 0, 대표 261221 Q37 — 현황 탭 걷어 냄 · 목록은 보기 전환). 덧붙임 tools/menus/library/prog-extra.js(단계 색 · 빈 화면 안내 · 진도 기록 탭 · 줄 메뉴 · 값 막대 · 진도 계산 연결)
+    tabs: ["진행 중", "다음", "미사용", "완료"], stChips: { vals: ["다음", "진행 중", "완료", "미사용"], now: ["다음", "진행 중"], view: "진도", label: "단계" }, view: 0,
     cols: ["교재", "현재 단원", "진도율", "개별 학생"], num: ["진도율"], sel: ["교재"],
-    dash: { first: true, t: "현황", line: { t: "{클래스}", s: "{교재} · {현재 단원}", b: "{진도율}", rules: [{ when: { "현재 단원": "" }, set: { s: "{교재} · 단원 전" } }] },
-      kpi: [
-        { t: "진행 중", u: "건", now: { src: "self", where: { 상태: "진행 중" }, agg: "count" }, sub: "학습기록으로 올라가는 중", drill: true },
-        { t: "다음", u: "건", now: { src: "self", where: { 상태: "다음" }, agg: "count" }, sub: "곧 시작할 교재", subZero: "대기 중인 진도가 없습니다", drill: true },
-        { t: "진도 목록", u: "건", span: 6, now: { src: "self", where: { 상태: ["다음", "진행 중"] }, agg: "count" }, sub: "다음 · 진행 중 · 완료 {n}건은 단계 칩에서 켭니다", vals: { n: { src: "self", where: { 상태: "완료" }, agg: "count" } }, drill: true }],
-      cards: [
-        { id: "lb-p1", type: "list", grp: 0, span: 2, t: "클래스별 진도율", sub: "{n}건 · 진행 중", max: 12, none: "진행 중인 진도가 없습니다", src: "self", where: { 상태: "진행 중" } },
-        { id: "lb-p2", type: "chart", grp: 0, span: 1, t: "영역별 진도", x: "영역", src: "self", where: { 상태: ["다음", "진행 중"] }, kinds: ["hbar", "pie"], kind: "hbar" },
-        { id: "lb-p3", type: "list", grp: 0, span: 1, t: "진도가 더딘 반", sub: "{n}건 · 진도율 30% 미만", max: 8, none: "더딘 진도가 없습니다", src: "slow" }] },
     rows: [] },
   { id: "pgm", after: "textbook", std: 1, file: "ProgramStd.dc.html",   // 프로그램(옛 과정) = 교재 저장(lib)에서 종류='프로그램'만 보는 카드 페이지(대표 261213 안 A — 서버 값 books.kind '프로그램'(판 69))
     m: [5, 1], title: "프로그램", tn: "교재", noun: "프로그램", unit: "개",
@@ -65,10 +51,10 @@ module.exports = {
     { out: "CurriculumStd", gen: "build-std", args: ["curr"], after: "ProgramStd" },
   ],
   extra: {
-    prog: { wrap: true, files: ["lib-seed.js", "../menus/library/subj-pick.cjs", "../menus/library/prog-extra.js"] },
-    materialstd: { wrap: true, files: ["../rec-store.js", "../menus/ops/files-extra.js"] },
-    lib: { wrap: true, files: ["lib-seed.js", "../menus/library/lib-extra.js", "../menus/library/subj-pick.cjs"] },
-    textbook: { wrap: true, files: ["lib-seed.js", "../menus/library/lib-extra.js", "../menus/library/textbook-extra.js", "../menus/library/subj-pick.cjs"] },
-    pgm: { wrap: true, files: ["lib-seed.js", "../menus/library/lib-extra.js", "../menus/library/pgm-extra.js", "../menus/library/subj-pick.cjs"] },
+    prog: { wrap: true, files: ["lib-seed.js", "../menus/library/subj-pick.cjs", "../menus/library/lib-info.js", "../menus/library/prog-extra.js"] },
+    materialstd: { wrap: true, files: ["../rec-store.js", "../menus/library/lib-info.js", "../menus/ops/files-extra.js"] },
+    lib: { wrap: true, files: ["lib-seed.js", "../menus/library/lib-info.js", "../menus/library/lib-extra.js", "../menus/library/subj-pick.cjs"] },
+    textbook: { wrap: true, files: ["lib-seed.js", "../menus/library/lib-info.js", "../menus/library/lib-extra.js", "../menus/library/textbook-extra.js", "../menus/library/subj-pick.cjs"] },
+    pgm: { wrap: true, files: ["lib-seed.js", "../menus/library/lib-info.js", "../menus/library/lib-extra.js", "../menus/library/pgm-extra.js", "../menus/library/subj-pick.cjs"] },
   },
 };
