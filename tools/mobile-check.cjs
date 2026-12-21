@@ -75,7 +75,7 @@ const ok = (m) => { notes.push(m); console.log("  ✓ " + m); };
   // ── ⓪ 부품 규칙(대표 261213 "막히는 지점은 부품으로"): 모바일 마크업은 모바일 부품(tools/app/mobile-parts.js MP)에만 — mobile.js에는 이름표(c-l-a-s-s)·style 붙은 태그를 쓰지 않음
   console.log("모바일 층 (390×844, 2026-12-10 17:30, ?demo=1)");
   require("./mobile-rules.cjs")(ok, fail);   // ⓪ 글 규칙(마크업 MP로만 · 색 값 사본 · style 글 0 · 엔진은 E로만) — 읽기만 하는 정적 검사
-  { const r = cp.spawnSync(process.execPath, [path.join(__dirname, "mobile-rules.cjs"), "--self"], { encoding: "utf8" }), last = String(r.stdout || "").trim().split("\n").pop();   // 시험의 시험(어긴 줄을 실제로 잡는지)
+  { const r = cp.spawnSync(process.execPath, [path.join(__dirname, "mobile-rules.cjs"), "--self"], { encoding: "utf8", env: Object.assign({}, process.env, { NODE_OPTIONS: ((process.env.NODE_OPTIONS || "") + " --require " + path.join(__dirname, "parts/values/inject-hook.cjs")).trim() }) }), last = String(r.stdout || "").trim().split("\n").pop();   // 시험의 시험(어긴 줄을 실제로 잡는지) — 원본이 ⟦값:…⟧이라 rebuild처럼 이름표 풀이(inject-hook)를 걸고 띄움(261221)
     if (r.status !== 0) fail("글 규칙 시험의 시험: " + last); else ok(last); }
   { const r = cp.spawnSync(process.execPath, [path.join(__dirname, "engine-api-check.cjs")], { encoding: "utf8" }), out = (String(r.stdout || "") + String(r.stderr || "")).trim();   // 표 세션의 엔진 이름표 검사(이름표 이름이 엔진에 있는가)
     if (r.status !== 0) fail("엔진 이름표 검사: " + out.split("\n").slice(0, 3).join(" | ")); else ok(out.split("\n").pop()); }
@@ -154,7 +154,7 @@ const ok = (m) => { notes.push(m); console.log("  ✓ " + m); };
     else if (!att.markBg || /rgba\(0, 0, 0, 0\)|rgb\(255, 255, 255\)/.test(att.markBg)) fail("고른 출결 단추에 색 토큰이 안 먹음 " + att.markBg); else ok("색 토큰(엔진 팔레트) · 공용 체크 부품 모양 실림 — 고른 출석 " + att.markBg);
     if (att.dlg === undefined) { warns.push("오늘 수업마다 모두 찍혀 있어(전원 출석 단추 꺼짐) 확인 창은 못 봄"); console.log("  ! " + warns[warns.length - 1]); }
     else if (!att.dlg || !att.dlgClosed) fail("전원 출석 확인 창 " + JSON.stringify(att)); else ok("전원 출석 확인 창 열고 닫기 [" + att.dlgBtns.join(" | ") + "]");
-    if (att.dlg !== undefined) { if (att.dlgShape !== "22px 14px flex 16px") fail("확인 창 모양이 확인창 부품(confirm-box)에서 안 실림: " + att.dlgShape); else ok("확인 창 모양 = 확인창 부품(상자 22px · 둥글기 14px · 제목 16px)"); } }
+    if (att.dlg !== undefined) { const VV = require("./parts/values/values.json"), DS = VV.간격["간격-틀"] + "px " + VV.모서리["모서리-큰"] + "px flex 16px";   /* 확인창 부품 = 값 규칙(상자 간격-틀 · 둥글기 모서리-큰, 261221) — 값 표에서 읽어 기대값이 낡지 않게 */ if (att.dlgShape !== DS) fail("확인 창 모양이 확인창 부품(confirm-box)에서 안 실림: " + att.dlgShape + " (기대 " + DS + ")"); else ok("확인 창 모양 = 확인창 부품(" + DS + ")"); } }
 
   const mk = await ev(`(async()=>{ ${H} await tap(document.querySelector('.m-tab button[data-v="mk"]')); await ready();
       const b=body().querySelector('[data-a="mkB"]'); if(!b) return {skip:'배정 전 보강 없음'}; await tap(b); await sleep(400);
