@@ -6,7 +6,7 @@
   plColX(n) { return n === '시험일' ? { kind: 'date', pair: 'single', src: 'input', note: '서버 exam_notes.exam_on · 화면은 학사일정 시험 줄에서 저절로(읽기 칸 ro) — 서버가 직접 받으면 입력' } : null; }
   exGr(g) { const m = String(g || '').match(/(\d)/); return m ? +m[1] : 0; }
   exYears() { const y = this.slYear(); return [y, y - 1]; }   // 올해 + 지난해(예시 — 성적이 저장되면 성적 있는 해만, 대표 261211 연도 필터)
-  exMock() { return [['3월 모의고사', '03-26'], ['6월 모의고사', '06-04'], ['9월 모의고사', '09-02'], ['11월 모의고사', '11-12']]; }
+  exMock() { return [['3월 모의고사', '03-26'], ['6월 모의고사', '06-04'], ['9월 모의고사', '09-02'], ['수능', '11-12']]; }
   // 그 학교의 회차 목록 = [{ rd 이름, kind, sk 점수 열쇠, on 시험일, past }] (지필 = 4회차, 모의 = 기본 4 + 학사일정 모의고사 줄)
   exRounds(s, y) {
     const t = new Date(), out = []; t.setHours(0, 0, 0, 0);

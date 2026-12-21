@@ -49,7 +49,7 @@ module.exports = {
   { id: "pgm", after: "textbook", std: 1, file: "ProgramStd.dc.html",   // 프로그램(옛 과정) = 교재 저장(lib)에서 종류='프로그램'만 보는 카드 페이지(대표 261213 안 A — 서버 값 books.kind '프로그램'(판 69))
     m: [5, 1], title: "프로그램", tn: "교재", noun: "프로그램", unit: "개",
     tabs: ["사용 중", "보관"], cols: LIB_COLS, num: ["전체 분량"], sel: ["과목", "학년"],
-    variant: { "과정": { noun: "프로그램", unit: "개", newRow: { bk: "프로그램", unit: "n단계" }, cols: { drop: ["교재 유형", "출판사", "사용 학교", "영역", "구분", "ISBN13"] } } },
+    variant: { "과정": { noun: "프로그램", unit: "개", newRow: { bk: "프로그램", unit: "n강" }, cols: { drop: ["교재 유형", "출판사", "사용 학교", "영역", "구분", "ISBN13"] } } },
     rows: [] },
   { id: "curr", after: "pgm", std: true, file: "Curricula.dc.html", m: [5, 2], title: "커리큘럼", tn: "커리큘럼", noun: "커리큘럼", unit: "개",   // 라이브러리 › 커리큘럼 = 원장이 교재 줄을 순서대로 이어 만드는 표(대표 261211 "나중 기능 — 쉬운 표", 지금은 자리 설계: 줄 하나 = 교재를 이은 학습 경로)
     tabs: ["사용중", "보관"], cols: ["과목", "대상", "교재 순서", "교재 수", "쓰는 클래스"], num: ["교재 수"], sel: ["과목", "대상"],

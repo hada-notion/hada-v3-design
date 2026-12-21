@@ -15,7 +15,7 @@ module.exports = {
   // tools/db-specs.cjs 항목 그대로
   specs: [
   { id: "report", noScreen: true, after: "consult", file: "Reports.dc.html", m: [8, 2], infoCard: "N", title: "보고·안내", tn: "보고·안내", ttl: { t: ['@'], strip: '학생', s: ['학생', '기간'] }, noun: "보고서", unit: "건",
-    tabs: ["일간", "주간", "월간"], cols: ["학생", "진행", "기간", "종류", "작성자", "발송일", "내용"], colX: { "학생": { prop: "선택" }, "진행": { prop: "선택" }, "기간": { prop: "글" }, "종류": { prop: "선택" }, "작성자": { prop: "사람" }, "발송일": { prop: "날짜" }, "내용": { prop: "글" } }, date: ["발송일"], sel: ["종류", "진행", "학생", "작성자"],
+    tabs: ["일일", "주간", "월간"], cols: ["학생", "진행", "기간", "종류", "작성자", "발송일", "내용"], colX: { "학생": { prop: "선택" }, "진행": { prop: "선택" }, "기간": { prop: "글" }, "종류": { prop: "선택" }, "작성자": { prop: "사람" }, "발송일": { prop: "날짜" }, "내용": { prop: "글" } }, date: ["발송일"], sel: ["종류", "진행", "학생", "작성자"],
     dateDecl: { "기간": { kind: "date", pair: "single", src: "input", note: "초안 46·48·49: 입력 = 시작(+단위), 끝은 자동 표시 · 보낸 줄(발송 완료)은 period→period_end 읽기 짝(결정6)" }, "발송일": { kind: "datetime", pair: "single", src: "fixed", note: "초안 50: reports.sent_at, 보내면 채워짐(읽기)" } },
     doc: "내용",   // 기록 탭 편집기(대표 261211)
     rows: [] },
