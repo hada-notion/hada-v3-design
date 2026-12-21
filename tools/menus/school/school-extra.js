@@ -6,7 +6,7 @@
   const P = this.PS();   /* 값(이름 · 단위 · 탭 · 칸 이름)은 명세 slstd(tools/menus/school/index.cjs) — 아래는 명세에 없는 것만 */
   return this._spec || (this._spec = {
     noun: P.noun, unit: P.unit, tn: P.tn, add: { ways: '한 개' }, baseTab: '학교 목록', baseOnly: '전체',
-    aside: { label: '학교 상세 서랍', tabs: ['정보'], ntabs: ['학생', '학사일정', '교과서'], ntEm: (r, tab, c) => this.slAsEm(r, c, tab), tabN: (r, t) => (t === '학생' ? this.stuListEm({ school: r.name }).rows().length : ''), head: (r) => ({ info: [r.level, r.useT, r.syncT], badge: r.inUse ? { t: '사용', ink: this.optClr('초록')[1], bg: this.optClr('초록')[0], tip: '' } : { t: '사용 중지', ink: this.dotPal()['회색-진함'], bg: this.optClr('기본')[0], tip: '' } }), infoAside: true, blocks: (r, c) => ({ info: Object.assign(this.slInfoSpec(r), { narrow: true }) }),
+    aside: { label: '학교 상세 서랍', tabs: ['정보'], ntabs: ['학생', '학사일정', '교과서'], ntEm: (r, tab, c) => this.slAsEm(r, c, tab), head: (r) => ({ info: [r.level, r.useT, r.syncT], badge: r.inUse ? { t: '사용', ink: this.optClr('초록')[1], bg: this.optClr('초록')[0], tip: '' } : { t: '사용 중지', ink: this.dotPal()['회색-진함'], bg: this.optClr('기본')[0], tip: '' } }), infoAside: true, blocks: (r, c) => ({ info: Object.assign(this.slInfoSpec(r), { narrow: true }) }),
       page: { blocks: (r) => ({ info: this.slInfoSpec(r) }), tabs: ['정보'] } },   /* 6-1 학교(대표 261221 흐름 순서): 숨겼던 탭(261217)을 기획서 1-1 ⑤대로 ntabs로 되살림 — 정보 · 학생 n · 학사일정 · 교과서. 보조창 = 개별 페이지 같은 탭(page는 ntabs를 물려받음) */   /* P-학교 = 정보 · 학생 n · 학사일정 · 교과서(탭설계-13, 5 기획 261215: 개요→정보 · 시험→학사일정 탭 안 시험 줄 · 사용 교재→교과서 · 기록 뺌) */   /* 개별 페이지(대표 261213): 기본 탭 정보 · 개요 · 연결 탭 · 기록 */
     view: 0,
     tabs: P.tabs.map((t) => ({ label: t, status: t, color: this.markLvClr(t)[1], empty: { how: t + '가 없습니다 — ＋ 새로 만들기로 학교를 더합니다', go: [] } })),
@@ -104,12 +104,12 @@
   slTbEm(r) { const pk = this.rowKey(r), L = this.libTextbooks(r.name, this.calLx('lib'), r.id), nm = (x) => x.name, C0 = (x) => this.subC()[x.subject] || this.optClr('기본');
     return { id: 'sltb', pk, t: (r.name || '학교') + ' 사용 교재', unit: '권', kinds: ['card', 'list'], rows: () => L, key: (x) => this.rowKey(x), none: '이 학교가 쓰는 교재가 없습니다 — 라이브러리 교재에서 사용 학교를 고르면 여기에 나옵니다', perm: { add: false, edit: false },
       card: (x) => ({ img: x.img || '', bg: C0(x)[0], ink: C0(x)[1] }),
-      line: (x) => ({ t: nm(x), s: [x.subject, x.grade, x.pub].filter(Boolean).join(' · '), b: x.subject || '', bBg: C0(x)[0], bInk: C0(x)[1], dot: C0(x)[1] }),
+      line: (x) => ({ t: nm(x), s: [x.subject, x.grade, x.pub].filter(Boolean).join(' · '), b: x.subject || '', bBg: C0(x)[0], bInk: C0(x)[1], dot: C0(x)[1], ic: { d: this.markD ? this.markD('교재') : '', bg: C0(x)[0], ink: C0(x)[1] } }),   /* 교재 줄 = 교재 메뉴 아이콘 + 과목 색(이름 첫 글자 네모 아님, 261221) */
       detail: (x) => [['교재', nm(x)], ['과목', x.subject], ['학년', x.grade], ['출판사', x.pub], ['단원', x.units ? this.unitText(x.units, x.unit) : ''], ['교재 유형', x.kind], ['쓰는 학교', this.libSchNames(x.sch)], ['보는 곳', '교재 정보는 라이브러리 › 교재에서 고칩니다']] }; }
   // 보조창 '학사일정' = 그 학교 학사일정(날짜 순) — 수정 · 숨김 · 학부모 공개는 일정 메뉴(학사일정 줄)에서
   slEm(r) { const pk = this.rowKey(r), L = (r.events || []).slice().sort((a, b) => String(a.on).localeCompare(String(b.on)));
     const K = this.optColMap('학사일정 구분'), G = this.optGrey();   /* 색 · 순서 = 옵션 목록 '학사일정 구분' 한 길(D1) */
-    return { id: 'slev', pk, menu: { at: '#/학교/학사일정', f: ['학교', '이다', r.name] }, t: (r.name || '학교') + ' 학사일정', unit: '개', kinds: ['cal', 'list'], rows: () => L, key: (x) => x.id, date: (x) => String(x.on || ''), end: (x) => String(x.end || ''), dot: (x) => (K[x.kind] || G)[1], leg: this.optNames('학사일정 구분').filter((t) => K[t]).map((t) => ({ t, c: K[t][1] })), note: '여러 날 일정은 막대로 이어집니다. 목록은 날짜 순.',   /* 학사일정 = 달력 먼저(1년 수십~수백 개, 대표 261210 "캘린더로 두는건") */ none: r.code ? (r.inUse ? '가져온 학사일정이 없습니다 — 표의 [가져오기]' : '사용 중지된 학교 — 가져오지 않습니다') : '학교 코드가 없어 가져올 수 없습니다',
+    return { id: 'slev', pk, menu: { at: '#/학교/학사일정', f: ['학교', '이다', r.name] }, t: (r.name || '학교') + ' 학사일정', unit: '개', kinds: ['cal'], rows: () => L, key: (x) => x.id, date: (x) => String(x.on || ''), end: (x) => String(x.end || ''), dot: (x) => (K[x.kind] || G)[1], leg: this.optNames('학사일정 구분').filter((t) => K[t]).map((t) => ({ t, c: K[t][1] })), note: '여러 날 일정은 막대로 이어집니다. 목록은 날짜 순.',   /* 학사일정 = 달력 먼저(1년 수십~수백 개, 대표 261210 "캘린더로 두는건") */ none: r.code ? (r.inUse ? '가져온 학사일정이 없습니다 — 표의 [가져오기]' : '사용 중지된 학교 — 가져오지 않습니다') : '학교 코드가 없어 가져올 수 없습니다',
       line: (x) => { const C = K[x.kind] || G; return { t: x.name, s: [this.slDay(x.on, x.end), x.grade].filter(Boolean).join(' · '), b: x.kind, bBg: C[0], bInk: C[1], dot: C[1] }; },
       detail: (x) => [['이름', x.name], ['세부 구분', x.kind], ['날짜', this.slDay(x.on, x.end)], ['학년', x.grade || '모든 학년'], ['출처', x.src || '-']], perm: { add: false, edit: false } }; }
   // ●학교
