@@ -5,7 +5,7 @@
   SPEC() { return this._spec || (this._spec = {
     noun: '클래스', unit: '개', tn: '클래스', add: { ways: '한 개' }, baseTab: '클래스 목록',
     help: { t: '클래스를 누르면 정보 · 수강학생 · 커리큘럼 · 시간표가 열립니다. 커리큘럼 탭은 이 클래스가 고른 칸만 보이고, 전체 보기를 켜면 진한 칸이 고른 칸입니다. 흐린 칸을 누르면 그 칸을 받고, 고른 칸을 누르면 학생이 사용 중 · 사용 안 함으로 나뉘어 열립니다.' },   /* 제목 옆 ⓘ 도움말(커리큘럼 탭 아래 안내 문장을 여기로, 대표 261221 커리큘럼-지도-배치) */
-    aside: { label: '클래스 상세 서랍', tabs: ['정보'], ntabs: ['수강학생', '커리큘럼', '시간표'], ntEm: (r, tab, c) => this.clAsEm(r, c, tab), infoAside: true, head: (r) => ({ info: [r.subj, r.grade, r.tch].filter(Boolean) }), blocks: (r, c) => ({ info: this.plInfo(r) }), help: this.clHelp(),
+    aside: { label: '클래스 상세 서랍', tabs: ['정보'], ntabs: ['수강학생', '커리큘럼', '시간표'], ntEm: (r, tab, c) => this.clAsEm(r, c, tab), infoAside: true, kpi: (r) => (r.n == null || r.n === '' ? null : [{ t: '수강 학생', u: '명', now: () => r.n, sub: r.cap ? '정원 ' + r.cap + '명' : '', go: { tab: '수강학생' } }]),   /* 요약 구역(정보탭-점검 P54 · 시안 4판 '수강 학생 / 정원') — 누르면 수강학생 탭 */ head: (r) => ({ info: [r.subj, r.grade, r.tch].filter(Boolean) }), blocks: (r, c) => ({ info: this.plInfo(r) }), help: this.clHelp(),
       page: { blocks: (r) => ({ info: this.plInfo(r) }), tabs: ['정보'] } },   /* 6-2 클래스(대표 261221 메뉴-탭 초안): 보조창 = 개별 페이지 = 정보(정보 줄 부품 plain-info) · 수강학생 · 커리큘럼(6-3b — 과목 지도 화면을 이 클래스로 끼움) · 시간표(읽기). 빈 보조창 = 할 일 도우미(help) */
     view: 0,
     stChips: { vals: ['운영 중', '개강 예정', '종강'], now: ['운영 중', '개강 예정'], view: '클래스', label: '상태' },   /* R1: 상태 탭 → 칩(기본 = 지금 할 것) */

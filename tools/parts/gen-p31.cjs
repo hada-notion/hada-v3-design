@@ -235,24 +235,23 @@ const p33c01 = card("01", "종료하기 확인 — 한 건", "클래스 > 수강
   ]), true);
 
 const multiWho = `<div style="display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:8px;background:${BG};font-size:13px">${[["김서연", "중2 수학 A반"], ["윤민준", "중2 수학 A반"], ["박도윤", "중3 수학 A반"]].map(([n, c]) => `<div style="display:flex;align-items:center;gap:8px">${csq(c)}<span style="font-weight:700">${n}</span><span style="color:${G}">·</span><span>${c}</span></div>`).join("")}<div style="display:flex;align-items:center;gap:6px;color:${G};font-size:12px;padding-top:4px;border-top:1px solid ${LN};margin-top:4px">${ic("info", 14)}이미 종료 1건(이하은 · 고1 영어 독해반)은 빼고 3건</div></div>`;
-const p33c02 = card("02", "여러 건 · 막힘", "클래스 > 수강학생 선택 막대 \"종료하기\"(여러 줄 체크).",
+const p33c02 = card("02", "여러 건 · 막힘", "여러 건을 한 창에서 끝낼 때의 창 꼴 — 앱에는 없음(표 체크 칸 · 선택 막대는 두지 않음, 대표 261221 표-체크-없음).",
   "여러 건도 날짜 하나. 고른 줄 가운데 종료할 수 없는 것(이미 종료)은 빼고 몇 건인지 알려 줌. 예정 등록을 시작일보다 앞 날로 끝내려 하면 막고 \"삭제\"를 권함.",
   well([
     st("여러 건 — 3건 종료", endDlg({ title: "등록 3건 종료하기", who: multiWho, btnT: "3건 종료하기" }), 420),
     st("예정 등록 — 시작 전 날짜", endDlg({ who: `<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:8px;background:${BG};font-size:14px">${csq("초6 수학 기초반")}<span style="font-weight:700">김서진</span><span style="color:${G}">·</span><span>초6 수학 기초반</span><span style="flex:1"></span>${stPill(N.plan, { h: 22 })}</div>`, err: "시작일(2027.03.02)보다 앞입니다 · 시작 전 등록은 ··· → 삭제로 지우세요", dsub: "" }), 420),
     st("끝난 뒤 — 토스트", `<div style="display:flex;flex-direction:column;gap:8px;width:420px">${toast("3건 12월 9일부터 종료", "되돌리기")}${toast("김서연 · 중2 수학 A반 12월 9일부터 종료", "되돌리기")}</div>`, 420),
   ].join("")) + ul([
-    "목록은 5건까지 줄로, 넘으면 \"… 외 n건\". 맨 아래 회색 한 줄 = 뺀 것(왜 뺐는지). 고른 줄이 모두 뺄 것이면 선택 막대에서 \"종료하기\"가 막힘(회색, 말풍선 \"수강 중 · 예정인 등록이 없습니다\").",
+    "목록은 5건까지 줄로, 넘으면 \"… 외 n건\". 맨 아래 회색 한 줄 = 뺀 것(왜 뺐는지). 고른 줄이 모두 뺄 것이면 \"종료하기\"가 막힘(회색, 말풍선 \"수강 중 · 예정인 등록이 없습니다\").",
     "예정 등록: 마지막 수업 날이 시작일보다 앞이면 오류 한 줄 + [종료하기] 막힘. 같은 날이면 \"하루만 수업\"으로 받아 줌.",
     "여러 건 종료의 되돌리기 = 그 건들의 종료일을 모두 원래대로(비움 또는 전 값).",
   ]), true);
 
 const tr = (cells, o = {}) => `<div style="display:flex;align-items:center;height:40px;border-top:1px solid ${LN};font-size:13px;${o.hl ? `background:#FFFBEA;` : ""}${o.gray ? `color:${G};` : ""}">${cells.map(([c, w]) => `<div style="width:${w}px;flex:none;box-sizing:border-box;padding:0 10px;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden">${c}</div>`).join("")}</div>`;
 const thd = (cols) => `<div style="display:flex;height:34px;align-items:center;background:${BG};font-size:12px;font-weight:500;color:${G}">${cols.map(([c, w]) => `<div style="width:${w}px;flex:none;box-sizing:border-box;padding:0 10px">${c}</div>`).join("")}</div>`;
-const p33c03 = card("03", "여는 곳 — 줄 메뉴 · 선택 막대", "클래스 > 수강학생 표.", "줄 메뉴의 \"종료하기\"는 앱 그대로(아래 작은 글 \"오늘까지 · 내일부터 종료\"), 누르면 바로 끝내지 않고 이 창을 엶. 선택 막대도 같은 창.",
+const p33c03 = card("03", "여는 곳 — 줄 메뉴", "클래스 > 수강학생 표.", "줄 메뉴의 \"종료하기\"는 앱 그대로(아래 작은 글 \"오늘까지 · 내일부터 종료\"), 누르면 바로 끝내지 않고 이 창을 엶. 표 체크 칸 · 선택 막대는 두지 않음(대표 261221 표-체크-없음).",
   well([
     st("줄 메뉴", menu([["copy", "복제", ""], ["end", "종료하기", "오늘까지 · 내일부터 종료", { hv: 1 }], ["swap", "다른 반으로 옮기기", "이전 수강 종료 + 새 수강", { new: 1 }], ["trash", "삭제", "휴지통으로", { sep: 1, red: 1 }]]), 260),
-    st("선택 막대 — 3건", `<div style="width:220px;display:flex;flex-direction:column;gap:8px"><div style="height:40px;box-sizing:border-box;padding:0 12px;border-radius:10px;background:⟦값:회색-8⟧;color:#FFFFFF;display:flex;align-items:center;gap:12px;font-size:13px;white-space:nowrap"><b>3건 선택</b><span style="display:flex;align-items:center;gap:4px;color:#BFD0F5;font-weight:700">${ic("end", 14)}종료하기</span><span style="display:flex;align-items:center;gap:4px">${ic("trash", 14)}삭제</span></div>${note("메시지 발송은 등록 화면에서 뺌(앱 그대로).")}</div>`, 220),
   ].join("")) + ul([
     "앱 endEnr()는 지금 누르자마자 오늘로 넣음 → 이 창을 거쳐 고른 날로. 줄 메뉴 작은 글은 그대로 둠(기본값을 알려 주는 말).",
     "종료하기는 수강 중 · 예정 줄에만, 다른 반으로 옮기기는 수강 중 · 예정 · 휴원 줄에만(C-P34 03). 종료 줄에는 대신 \"다시 수강\"(종료일 비움)을 둘지는 앱 손시험 뒤에.",
@@ -376,7 +375,7 @@ const tl33 = TL.tail({ id: "C-P33", no: ["04", "05"], title: "종료하기 확�
   sources: ["tools/menus/class/enr-extra.js — 수강학생 덧붙임(enrAddDecl · enrBtns · plRowMenu · enrPatch · enrCap · enrSlotsOf)"],
   check: [{ file: "tools/menus/class/enr-extra.js" }, { file: "tools/menus/parts/shared-win-lib.js" }, { file: "tools/menus/parts/val-lib.js" }],
   note: "앱 종료하기 창(공용 shared-win-lib winEnd)은 수강 종료일 칸(처음 = 오늘 = 오늘이 마지막 수업 날, 다음 날부터 출결 명단에서 빠짐)과 종료 사유(선택) 칸을 가짐. 보조창 단추가 같은 enrPatch로 저장(줄 메뉴 [수강 종료]는 오늘 고정 그대로). 확인 창 선언 모양은 아래.",
-  notAvail: ["여러 건 종료(선택 막대 \"종료하기\") — enr-extra.js에 없음(여러 건은 일괄 이월 하나뿐)"],
+  notAvail: ["여러 건 종료 — enr-extra.js에 없음(표 체크 칸 · 선택 막대는 두지 않음 · 여러 건은 일괄 이월 하나뿐)"],
   vals: [
     ["r", "묶음", "{ name, c0, status, wait }", "종료할 수강 줄. status가 수강 중 · 예정 · 휴원일 때만 종료하기가 보임. wait(시작일 비움)은 '수강 시작'이 대신 보임"],
     ["id", "글", "\"end\"", "단추 열쇠(보조창 단추줄). 종류 tone: plain"],
@@ -406,7 +405,7 @@ const tl34 = TL.tail({ id: "C-P34", no: ["04", "05"], title: "다른 반으로 �
 const jobs = [
   ["C-P31-enroll-aside-parts.dc.html", "C-P31 · 등록 보조창", "C-P31 · 수강등록 창 · 저장된 등록 보조창 — 앱 화면 그대로", "클래스 > 수강학생의 수강등록 창 · 저장된 등록 보조창(앱 docs/app/enrstd.html에서 뜬 그림). 칸 수정 C-P27 · 날짜 C-P19 · 고르기 팝오버 C-P32. 예시 데이터만 사용(그림은 앱을 연 날 기준).", [r01, r02, r03, r04, tl31], 5050],
   ["C-P32-enroll-pickers-parts.dc.html", "C-P32 · 학생 고르기 · 클래스 고르기", "C-P32 · 학생 고르기 · 클래스 고르기 팝오버 — 찾기 + 최근 · 이미 등록된 클래스 흐리게", "등록 보조창 · 학생 보조창 수강 탭 · 다른 반으로 옮기기에서 쓰는 한 개 고르기 팝오버(과제 261207 log ⓑ). 틀은 C-P27 04 · 05. " + SUBNOTE, [p32c01, p32c02, p32c03, tl32], 2300],
-  ["C-P33-enroll-end-parts.dc.html", "C-P33 · 종료하기 확인", "C-P33 · 종료하기 확인 — 마지막 수업 날 하나 · 기본 오늘", "클래스 > 수강학생 줄 메뉴 · 선택 막대 · 보조창 ··· 메뉴의 \"종료하기\"(과제 261207 log ⓒ, 앱 menuItems \"오늘까지 · 내일부터 종료\"). " + SUBNOTE, [p33c01, p33c02, p33c03, tl33], 2700],
+  ["C-P33-enroll-end-parts.dc.html", "C-P33 · 종료하기 확인", "C-P33 · 종료하기 확인 — 마지막 수업 날 하나 · 기본 오늘", "클래스 > 수강학생 줄 메뉴 · 보조창 ··· 메뉴의 \"종료하기\"(과제 261207 log ⓒ, 앱 menuItems \"오늘까지 · 내일부터 종료\"). " + SUBNOTE, [p33c01, p33c02, p33c03, tl33], 2700],
   ["C-P34-enroll-move-parts.dc.html", "C-P34 · 다른 반으로 옮기기", "C-P34 · 다른 반으로 옮기기 — 이전 수강 종료 + 새 수강, 날짜 하나", "클래스 > 수강학생 줄 메뉴 · 보조창 ··· 메뉴(과제 261207 log ⓓ). 새 반 고르기는 C-P32 02. " + SUBNOTE, [p34c01, p34c02, p34c03, tl34], 2820],
 ];
 const RESET31 = ":where(.p31) :where(button,input,select,textarea){border:0;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;text-transform:inherit;text-indent:inherit;word-spacing:inherit;text-shadow:inherit;white-space:nowrap}";

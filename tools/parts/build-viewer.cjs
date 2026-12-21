@@ -35,7 +35,7 @@ const EXTRA_SHEETS = [
  ["C-P33-enroll-end-parts.dc.html", "C-P33 · 수강 종료하기 확인 - 마지막 수업 날"],
  ["C-P34-enroll-move-parts.dc.html", "C-P34 · 다른 반으로 옮기기 - 날짜 하나"],
  ["C-P35-motion-parts.dc.html", "C-P35 · 움직임 - 길이·세기"],
- ["C-P36-app-parts.dc.html", "C-P36 · 앱에서 온 부품 - 선택 막대·관 전환·동시 접속·메뉴 편집 등 11"],
+ ["C-P36-app-parts.dc.html", "C-P36 · 앱에서 온 부품 - 관 전환·동시 접속·메뉴 편집 등 11"],
  ["C-P37-table-views-parts.dc.html", "C-P37 · 공용 표 보기 · 캘린더 · 체크 - 카드 표지·그림·목록 다섯 모양·아이콘 고르기·캘린더 네 모양·체크"],
  ["C-P38-perm-parts.dc.html", "C-P38 · 권한 설정 보기 - 3칸 · 일괄 · 아이콘 칸 · 줄기 · 통로"],
  ["C-P40-option-parts.dc.html", "C-P40 · 옵션 부품 - 팔레트 11색 · 칩 M/S · 색 창 · 목록 창 · 메타 줄 · 차트 색 짝"],

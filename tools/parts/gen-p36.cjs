@@ -13,7 +13,7 @@ const SRC = "그림은 앱 실제 화면(예시 데이터)에서 뜬 것 — ";
 
 // ---------- 01 선택 막대 ----------
 const c01 = card("01", "선택 막대 — 뺌", "표에 줄 체크 칸 · 선택 막대를 두지 않음(대표 261221 표-체크-없음).",
-  "인쇄는 도구 줄 인쇄가 지금 필터에 걸린 목록을 그대로 찍고, 지우기는 한 줄씩(보조창 · 오른쪽 누르기 · Delete).",
+  "인쇄는 도구 줄 인쇄가 지금 필터에 걸린 목록을 그대로 찍고, 지우기는 한 줄씩(보조창 · 오른쪽 누르기 · Delete). 여러 줄 일(알림톡 발송 · 시간표 복사 등 명세 bulk)은 도구 줄 여러 줄 일 단추(Alt+M) → 확인 창 대상 줄 목록에서 줄마다 켜고 끄고 이름으로 찾아 더함.",
   ul([
     "앱 화면에 없어 그림을 두지 않음(앱의 실제 모습이 기준).",
   ]));
@@ -168,7 +168,7 @@ const tl = T.tail({ id: "C-P36", no: ["13", "14"], title: "앱에서 온 11부�
     ["prChk.head · prChk.page", "참 · 거짓", "true", "미리보기 머리 · 쪽 표시 켜고 끔"],
     ["cards", "목록", "[{ name, ini, bg, ink, top, lines }]", "카드 한 장 — 이름 · 이니셜 · 띠 바탕 · 글자색 · 위 칸 글 · 정보 줄 2칸. 한 쪽 24명(per)"],
   ] });
-let out36 = page("C-P36 · 앱에서 온 부품", "C-P36 · 앱에서 온 부품 — 선택 막대 · 관 전환 · 탭 더보기 · 추가 안내 · 직원 줄 연결 · 보조창 머리 · 홈 숫자 · 인쇄 카드 격자", "앱에는 있는데 공용 부품 시트에 없던 것을 앱 실제 화면에서 뜬 그림으로 보여 줌(앱의 실제 모습이 최신). 앱에 없는 것은 04에 글로 모음. 예시 데이터만 사용(이름 · 번호는 예시).", [c01, c02, c03, c04, c05, c06, c07, c08, c09, c10, c11, c12, tl].join("\n"), process.argv[3] || 5200);
+let out36 = page("C-P36 · 앱에서 온 부품", "C-P36 · 앱에서 온 부품 — 관 전환 · 탭 더보기 · 추가 안내 · 직원 줄 연결 · 보조창 머리 · 홈 숫자 · 인쇄 카드 격자", "앱에는 있는데 공용 부품 시트에 없던 것을 앱 실제 화면에서 뜬 그림으로 보여 줌(앱의 실제 모습이 최신). 앱에 없는 것은 04에 글로 모음. 예시 데이터만 사용(이름 · 번호는 예시).", [c01, c02, c03, c04, c05, c06, c07, c08, c09, c10, c11, c12, tl].join("\n"), process.argv[3] || 5200);
 const RESET36 = ":where(.p36) :where(button,input,select,textarea){border:0;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;text-transform:inherit;text-indent:inherit;word-spacing:inherit;text-shadow:inherit;white-space:nowrap}";
 out36 = out36.replace("</style>\n</helmet>", RESET36 + "\n" + [...css36].map(([s2, c]) => `.${c}{${s2.replace(/&quot;/g, '"').replace(/&amp;/g, "&")}}`).join("\n") + "\n</style>\n</helmet>");
 L.fs.writeFileSync(process.argv[2], out36);
