@@ -95,6 +95,12 @@
    },
    {
     "file": "menus/class/class-block.js"
+   },
+   {
+    "nl": 1
+   },
+   {
+    "file": "std/plain-info.js"
    }
   ],
   "sched": [

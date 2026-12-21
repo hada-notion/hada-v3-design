@@ -37,3 +37,9 @@
   }
   cbRecs(cls, book, stu) { const g = (a, n) => this.calCol('slogstd', a, n); return this.calLxRows('slogstd').filter((a) => g(a, '수업') === cls && g(a, '교재') === book && (!stu || g(a, '학생') === stu)).sort((a, b) => String(g(b, '날짜')).localeCompare(String(g(a, '날짜')))); }   /* 학습기록 줄을 칸 이름으로(card-lib SCRC slogstd) */
 
+  // 읽기 전용 주간 시간표(6-2 — 클래스 · 시즌 · 강의실 보조창 '시간표' 탭): 요일 × 시각 격자(공용 wk)에 줄을 배경 블록으로만 그림. o = { id, pk, on(줄) => bool, label?(줄) => 블록 글, note, all?(끝난 줄도) } — 넣기 · 고치기는 클래스 › 시간표
+  ttRoEm(o) { const tn = (t) => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); return m ? +m[1] + (+m[2]) / 60 : null; }, D = '월화수목금토일', T = this.today(), dd = (v) => String(v || '').replace(/\./g, '-');
+    const LN = () => this.ttL().filter((x) => (o.all || !x.to || dd(x.to) >= T) && o.on(x)).sort((a, b) => D.indexOf(a.day) - D.indexOf(b.day) || String(a.s).localeCompare(String(b.s))), L0 = LN();
+    const lo = Math.min(9, Math.floor(Math.min.apply(null, [9].concat(L0.map((x) => tn(x.s)).filter((v) => v != null))))), hi = Math.max(22, Math.ceil(Math.max.apply(null, [22].concat(L0.map((x) => tn(x.e)).filter((v) => v != null)))));
+    return { id: o.id, pk: o.pk, t: '시간표', unit: '줄', none: '', key: (x) => x.k, line: (x) => ({ t: x.day + ' ' + x.s + '–' + x.e }), rows: LN, perm: { add: false, edit: false },
+      wk: { days: D, from: lo, to: Math.min(24, hi), snap: 15, merge: false, rows: () => [], set: () => {}, bg: () => LN().map((x) => ({ d: x.day, s: x.s, e: x.e, t: o.label ? o.label(x) : (x.room || '') })), note: o.note || '읽기 전용입니다 — 시간표는 클래스 › 시간표에서 넣고 고칩니다.' } }; }

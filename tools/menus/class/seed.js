@@ -20,7 +20,7 @@ scr('clsstd', { add: cls.map(function (c, i) { return { nid: c[0], colorN: ['파
 var clsNames = {}; cls.forEach(function (c) { clsNames[c[0]] = c[0]; });
 LS.setItem('hada-v3-cls', JSON.stringify(clsNames));
 var RM = [['1강의실', 10, '2층', '파랑'], ['2강의실', 8, '2층', '초록'], ['3강의실', 8, '3층', '주황'], ['세미나실', 6, '3층', '보라'], ['온라인', 0, '', '분홍']];   /* 강의실 5개 — 시간표 줄이 이 방을 고름(rid) */
-scr('roomstd', { add: RM.map(function (a, i) { return { nid: 'demo-room-' + (i + 1), name: a[0], status: '사용 중', c0: a[1] ? String(a[1]) : '', c1: a[2], c2: a[3] }; }) });
+scr('roomstd', { add: RM.map(function (a, i) { return { nid: 'demo-room-' + (i + 1), name: a[0], status: '사용 중', c0: a[1] ? String(a[1]) : '', c1: a[2], c2: a[3], c4: String(i + 1) }; }) });
 LS.setItem('hada-v3-room', JSON.stringify(RM.map(function (a, i) { return { id: 'demo-room-' + (i + 1), name: a[0], cap: a[1], on: true, color: a[3], floor: a[2] }; })));
 var RID = {}; RM.forEach(function (a, i) { RID[a[0]] = 'demo-room-' + (i + 1); });
 var tt = [], tk = 0;
