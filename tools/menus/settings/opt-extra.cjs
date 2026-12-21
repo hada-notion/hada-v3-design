@@ -13,7 +13,7 @@ module.exports = () => {
   /* ── 요약표(D2a): 줄 = 옵션 목록 하나(묶음 순서) + 상태 목록(F1 · 자물쇠) ── */
   opStLists() { if (this._opSt) return this._opSt; const K = this.STK(), o = { '학생 상태': Object.keys(this.STUK()).filter((k) => !/^‹/.test(k)) }; Object.keys(K).forEach((k) => { o[k] = Object.keys(K[k]); }); return (this._opSt = o); }   /* 상태 장부(val-lib STK · 학생 상태 STUK) — 값 · 순서 · 색 모두 장부 그대로 */
   opLabel(n) { return n === '기타경비' ? '청구 항목' : n === '단위 목록' ? '단위' : n; }   /* 화면에 보이는 항목 이름(기획서 2장) — 저장 · 서버 이름은 그대로 */
-  srcData0() { const O = this.OPS(), row = (n, g, st) => ({ k0: 'op|' + n, name: st ? n : this.opLabel(n), status: '옵션', school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0, x: { list: n, st: !!st }, f: { '묶음': g, '값': '', '고칠 수 있는 정도': this.opLvT(st ? 'lock' : this.opLv(n)), '쓰이는 곳': this.opUsed(n, st).length + '곳' } });
+  srcData0() { const O = this.OPS(), row = (n, g, st) => ({ k0: 'op|' + n, name: st ? n : this.opLabel(n), status: st ? '상태' : (O.grpV[g] || '학습'),   /* 탭 = 큰 묶음 넷 + 상태(대표 261221 '예전처럼 탭으로') */ school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0, x: { list: n, st: !!st }, f: { '묶음': g, '값': '', '고칠 수 있는 정도': this.opLvT(st ? 'lock' : this.opLv(n)), '쓰이는 곳': this.opUsed(n, st).length + '곳' } });
     return O.order.map((n) => row(n, O.grp[n], false)).concat(Object.keys(this.opStLists()).map((n) => row(n, '상태', true))); }
   plPerm() { const why = '옵션 목록은 정해져 있습니다 — 줄을 열어 값을 고칩니다'; return { make: { v: '불가', why }, trash: { v: '불가', why }, trashKind: 'none' }; }
   plPost(r) { return r; }
@@ -40,9 +40,9 @@ module.exports = () => {
   opIcMenu() { return { '학습': ['라이브러리', '교재'], '학생·학교': ['학생', '학생 목록'], '재무': ['재무', '수강료'], '직원·운영': ['직원', '직원'] }; }   /* 줄 아이콘 = 그 묶음이 쓰이는 메뉴의 사이드 아이콘 */
   SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(), O = this.OPS();
     s.icon = Object.assign({}, s.icon, { d: (r) => { const P = r && !r.st ? this.opIcMenu()[O.grpV[O.grp[r.list]]] : null; return P ? this.markDOf(P[0], P[1]) : ''; } });
-    s.headChips = () => this.opHeadChips(); s.headFilter = (r) => this.opFlHit(r);
+    s.rowOpen = true; s.headChips = () => this.opHeadChips(); s.headFilter = (r) => this.opFlHit(r);
     const H0 = s.aside && s.aside.head;
-    s.aside = Object.assign({}, s.aside, { head: (r) => Object.assign({}, (H0 ? H0.call(this, r) : {}) || {}, { info: [] }), label: '옵션 값 판', infoAside: true, tabs: ['값'], em: () => null, blocks: (r) => (!r ? {} : { ov: this.opPanel(r) }), noPage: true });   /* 개별 페이지 없음(대표 261214 원칙 H) — 보조창 값 판 하나 */
+    s.aside = Object.assign({}, s.aside, { head: (r) => Object.assign({}, (H0 ? H0.call(this, r) : {}) || {}, { info: [] }), label: '옵션 값 판', infoAside: true, tabs: ['옵션 수정', '쓰이는 곳'], em: () => null, blocks: (r, c, tab) => (!r ? {} : { ov: this.opPanel(r, tab === 1 || tab === '쓰이는 곳') }),   /* 보조창 탭 둘(대표 261221): 옵션 수정 = 값 판 · 쓰이는 곳 = 그 목록을 쓰는 화면 */ noPage: true });   /* 개별 페이지 없음(대표 261214 원칙 H) — 보조창 값 판 하나 */
     return (this._spX = s); }
   /* ── 보조창 값 판(D2b): 공용 부품 opt-vals에 넘기는 값 ── */
   opUpOf(n) { return n === '영역' ? { list: '영역 구분', f: 'x:구분', hit: (x, v) => String(x['x:구분'] || '') === v } : n === '과목' ? { list: '영역', f: 'x:영역', hit: (x, v) => String(x['x:영역'] || '') === v }
@@ -50,8 +50,9 @@ module.exports = () => {
   opCfix(n) { return n === '영역' ? '영역 구분' : n === '과목' ? '영역' : ''; }   /* 색을 윗칸에서 넘겨받는 목록 */
   opDotOf(x, c) { const P = x && x.c ? this.OPTPAL().find((q) => q[4] === x.c || q[1] === x.c) : null; return (P && P[5]) || (c && c[1]) || '⟦값:회색-5|글자⟧'; }
   opAt(e) { const el = e && e.currentTarget, R = el && el.getBoundingClientRect ? el.getBoundingClientRect() : { right: 300, top: 200 }; return this.popPlace(R.right + 6, R.top - 8); }
-  opPanel(r) { const O = this.OPS(), n = r.list, st = !!r.st, lv = this.opLvOf(r), V = this.opVals(n, st), S = this.state, G = this.optGrey(), stop = (e) => { if (e) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); } };
-    const up = st ? null : this.opUpOf(n), cur = up ? String((this._opUp || {})[n] || '') : '', vis = (v) => !cur || up.hit(v.x, cur), on = V.filter((v) => v.on && vis(v)), off = V.filter((v) => !v.on && vis(v));
+  opPanel(r, usedTab) { const O = this.OPS(), n = r.list, st = !!r.st, lv = this.opLvOf(r), V = this.opVals(n, st), S = this.state, G = this.optGrey(), stop = (e) => { if (e) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); } };
+    const up = st ? null : this.opUpOf(n), UPS = this._opUp || {}, up0 = up && this.opUpOf(up.list) ? this.opUpOf(up.list) : null, cur0 = up0 ? String(UPS[n + '|0'] || '') : '', in0 = (nm) => !cur0 || this.opL(up.list).some((y) => String(y.n) === String(nm) && up0.hit(y, cur0));   /* 윗칸의 윗칸(과목 → 영역 → 영역 구분): 2단계로 좁힘 */
+    const cur = up ? String(UPS[n] || '') : '', vis = (v) => (cur ? up.hit(v.x, cur) : (!cur0 || in0(v.x[up.f]))), on = V.filter((v) => v.on && vis(v)), off = V.filter((v) => !v.on && vis(v));
     const can = lv === 'plus' || lv === 'pen', plus = lv === 'plus', lockV = O.lock[n] || [], fol = this.opCfix(n), ED = S.opEd && S.opEd.a === n ? S.opEd : null, AD = S.opAdd && S.opAdd.a === n ? S.opAdd : null;
     const put = (nm, fn, re) => this.opSet(n, this.opL(n).map((y) => (String(y.n) === String(nm) ? fn(Object.assign({}, y)) : y)), re);
     const clr = (v, e) => { this.optMArm(); this.setState({ optM: Object.assign({ ol: 1, a: n, x: v.n, ttl: v.n + ' 색', cc: [v.c[0]], cur: ((this.OPTPAL().find((q) => q[4] === v.x.c || q[1] === v.x.c) || [])[0]) || '', fix: fol, set: (k, t) => { const q = this.OPTPAL().find((z) => z[0] === k); put(v.n, (y) => { y.c = (q && (q[4] || q[1])) || t || k; return y; }, true); } }, this.opAt(e)) }); };
@@ -69,9 +70,11 @@ module.exports = () => {
     const addEnd = (save) => { const A = this.state.opAdd; if (!A) return; this.setState({ opAdd: null }); const t = String(A.v || '').trim(); if (!save || !t) return; if (this.opL(n).some((y) => String(y.n) === t)) { this.flash('이미 있는 값입니다 — ' + t); return; }
       const y = { n: t, c: '', u: '사용' }; if (n === '영역') y['x:구분'] = cur || String((this.opL('영역 구분')[0] || {}).n || ''); if (n === '과목') y['x:영역'] = cur || String((this.opL('영역')[0] || {}).n || ''); if (n === '단위 목록') { y['x:구분'] = cur ? '진도량' : String((this.opL(n)[0] || {})['x:구분'] || ''); y['x:교재 종류'] = cur || (y['x:구분'] === '진도량' ? '공통' : ''); }   /* 새 값은 고른 윗칸 아래로 */
       this.opSet(n, this.opL(n).concat([y])); };
-    const U = up ? { label: this.opLabel(up.list), cur, items: this.opVals(up.list, false).filter((v) => v.on).map((v) => ({ t: v.n, c: v.c })), pick: (v) => { this._opUp = Object.assign({}, this._opUp || {}, { [n]: v }); this.setState({ opEd: null, opAdd: null }); } } : null;   /* 윗칸 고르기 = 좁혀 보기만 — 화면 상태에 두지 않아 저장되지 않음(기획서 3장) */
+    const U1 = up ? { label: this.opLabel(up.list), cur, items: this.opVals(up.list, false).filter((v) => v.on && in0(v.n)).map((v) => ({ t: v.n, c: v.c })), pick: (v) => { this._opUp = Object.assign({}, this._opUp || {}, { [n]: v }); this.setState({ opEd: null, opAdd: null }); } } : null;
+    const U0 = up0 ? { label: this.opLabel(up0.list), cur: cur0, items: this.opVals(up0.list, false).filter((v) => v.on).map((v) => ({ t: v.n, c: v.c })), pick: (v) => { this._opUp = Object.assign({}, this._opUp || {}, { [n + '|0']: v, [n]: '' }); this.setState({ opEd: null, opAdd: null }); } } : null, U = [U0, U1].filter(Boolean);   /* 윗칸 고르기 = 좁혀 보기만 — 화면 상태에 두지 않아 저장되지 않음(기획서 3장) */
+    if (usedTab) { const UL = this.opUsed(n, st).map((u) => ({ t: u.t, go: u.m ? () => this.menuGo(u.m) : null })); return { list: n, crumb: (st ? '상태' : O.grp[n]) + ' › ' + r.name, name: r.name, lv, lvT: { plus: '값까지 고칠 수 있음', pen: '색 · 순서만 고칠 수 있음', lock: '보기만', prep: '준비 중' }[lv], cntT: UL.length + '곳', used: UL, rows: [], none: UL.length ? '' : '이 목록을 쓰는 화면이 아직 없습니다' }; }
     return { list: n, crumb: (st ? '상태' : O.grp[n]) + ' › ' + r.name, name: r.name, lv, lvT: { plus: '값까지 고칠 수 있음', pen: '색 · 순서만 고칠 수 있음', lock: '보기만', prep: '준비 중' }[lv], cntT: '값 ' + on.length + (off.length ? ' · 사용 중지 ' + off.length : ''),
-      used: this.opUsed(n, st).map((u) => ({ t: u.t, go: u.m ? () => this.menuGo(u.m) : null })),
+      used: [],
       note: lv === 'prep' ? '준비 중입니다 — 서버 자리가 생기면 열려요. 지금은 처음 값만 보여 줍니다.' : lv === 'lock' ? '시스템이 정한 값이라 보기만 합니다 — 이름 · 색 · 순서를 바꿀 수 없어요.' : lv === 'pen' ? '값은 시스템이 정했어요 — 색 점을 눌러 색을, 손잡이를 끌어 순서를 바꿉니다.' : fol ? this.opClrWhy(n) + '.' : '',
       up: U, rows, none: plus ? '값이 없습니다 — 아래 ‘새 값’으로 더합니다' : '값이 없습니다',
       hint: ED ? '이 값을 쓰는 줄의 글자도 같이 바뀌어요.' : plus && rows.length ? '끌어서 순서 · 색 점을 눌러 색 · 이름을 눌러 고치기 — 바로 저장됩니다.' : '',
