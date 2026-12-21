@@ -1,5 +1,5 @@
   // ○공용창
-  // ── 공용 창 묶음 나머지 넷(C-P51 · 기획 '차례 4' · 대표 261213): 상담 잡기 · 수강등록 · 보강 잡기 · 발송 확인 — 확인 창(confirm-lib asBtns · openConfirm) 선언을 만드는 부품 ──
+  // ── 공용 창 묶음 나머지 넷(C-P51 · 기획 '차례 4' · 대표 261213): 상담 잡기 · 수강 추가 · 보강 잡기 · 발송 확인 — 확인 창(confirm-lib asBtns · openConfirm) 선언을 만드는 부품 ──
   //   창 틀 = 확인 창 그대로(입력 칸 fields → 오른쪽 '이 일이 일으키는 것' lines → 경고 warn → 단추). 이 파일은 '선언 만들기'만: 저장 · 읽기는 부르는 쪽이 콜백으로 넘김(localStorage · 화면 상태를 직접 읽지 않음).
   //   명세 칸(spec-keys 등록): consultWin · enrollWin · makeupWin · sendCheckWin — 값 = 아래 각 메서드의 옵션 한 덩이. 화면은 this.winOpen('enroll', { nm: '예시 학생' })처럼 명세 값 + 그때그때 값을 합쳐 엶.
   //   메서드: winOpen(종류, 그때 값) · winConsult(o) · winEnroll(o) · winMakeup(o) · winSendCheck(o) · winLines(…). 앞 셋은 (입력 값) => 선언(입력 값이 바뀔 때마다 줄 · 경고 · 막기가 다시 계산됨), winSendCheck은 선언 객체.
@@ -56,14 +56,14 @@
     const CL = o.classes || [];
     return (v) => { const cid = v.cls === undefined ? ((CL[0] || {}).k || '') : v.cls, day = v.day === undefined ? o.today : v.day, cn = (CL.find((x) => x.k === cid) || {}).t || '';
       return { title: '반 이동 · ' + o.nm, w: ⟦값:창폭-기본⟧, okT: '반 이동', okOff: o.can === false ? '반 이동은 원장 · 실장만 합니다' : !CL.length ? '옮길 클래스가 없습니다' : !cid ? '옮길 클래스를 골라 주세요' : !day ? '이동일을 정해 주세요' : '',
-        fields: [{ id: 'cls', label: '옮길 클래스', kind: 'pick', ph: '클래스 고르기', phSearch: '클래스 · 과목 · 강사로 찾기', v: cid, recent: 'hada-v3-recent-cls', opts: [{ v: '__cur', t: o.cls || '지금 반', dim: true, right: '지금 반', tip: o.nm + '은(는) 지금 이 반을 수강 중입니다 — 다른 반을 고르세요' }].concat(CL.map((x) => { const b = (o.mine || []).find((m) => m.k === x.k); return { v: x.k, t: x.t, sub: x.sub || '', lead: x.lead || '', group: x.group || '', dim: !!b, right: b ? '수강 중' : '', tip: b ? o.nm + '은(는) 이미 이 클래스에 수강 중입니다' : '' }; })) }, { id: 'day', label: '이동일', kind: 'date', v: day }],   /* 새 반 고르기 팝오버(C-P32 02): 지금 반은 '지금 반'으로 흐림 · 이미 수강 중인 반도 흐림(o.mine) */
+        fields: [{ id: 'cls', label: '옮길 클래스', kind: 'pick', ph: '클래스 고르기', phSearch: '클래스 · 과목 · 강사로 찾기', v: cid, recent: 'hada-v3-recent-cls', opts: [{ v: '__cur', t: o.cls || '지금 반', dim: true, right: '지금 반', tip: o.nm + '은(는) 지금 이 반을 수강 중입니다 — 다른 반을 고르세요' }].concat(CL.map((x) => { const b = (o.mine || []).find((m) => m.k === x.k); return { v: x.k, t: x.t, sub: x.sub || '', lead: x.lead || '', group: x.group || '', dim: !!b, right: b ? '수강' : '', tip: b ? o.nm + '은(는) 이미 이 클래스에 수강 중입니다' : '' }; })) }, { id: 'day', label: '이동일', kind: 'date', v: day }],   /* 새 반 고르기 팝오버(C-P32 02): 지금 반은 '지금 반'으로 흐림 · 이미 수강 중인 반도 흐림(o.mine) */
         lnT: '이 일이 일으키는 것', lines: [this.winLine(o.cls + ' 수강을 닫고 ' + cn + ' 수강을 ' + String(day || '').replace(/-/g, '.') + '부터 이어 만듭니다', 'make'), this.winLine('거절되면 서버가 준 문구를 그대로 알려 드립니다', 'ref')], resultT: '반 이동을 보냈습니다',
         ok: () => { const z = o.save ? o.save({ cls: cid, day, cn }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
   }
   // 수강 종료(W-수강종료 · 창폭-기본) — 종료일(마지막 수업 날, 처음 = 오늘) · 사유(선택). o = { nm, cls, today, can, save({ day, why }) => void|{ ok, fail } }
   winEnd(o) {
     return (v) => { const day = v.day === undefined ? o.today : v.day, why = v.why === undefined ? '' : v.why, T = o.today;
-      return { title: '수강 종료 · ' + o.nm, w: ⟦값:창폭-기본⟧, okT: '수강 종료', okTone: 'danger', okOff: o.can === false ? '수강 종료는 원장 · 실장만 합니다' : !day ? '종료일을 정해 주세요' : '',
+      return { title: '종료 · ' + o.nm, w: ⟦값:창폭-기본⟧, okT: '종료', okTone: 'danger', okOff: o.can === false ? '수강 종료는 원장 · 실장만 합니다' : !day ? '종료일을 정해 주세요' : '',
         fields: [{ id: 'day', label: '수강 종료일(마지막 수업 날)', kind: 'date', v: day }, { id: 'why', label: '종료 사유(선택)', kind: 'text', v: why }],
         lnT: '이 일이 일으키는 것', lines: [this.winLine(String(day || '').replace(/-/g, '.') + '이 마지막 수업 날' + (day && day > T ? ' (그 전까지 수강 중)' : ''), 'make'), this.winLine('다음 날부터 출결 명단에서 빠집니다', 'ref'), this.winLine('다른 수강 중 등록이 없으면 퇴원 후보로 안내', 'ref')], warn: '이미 쌓인 출결·수강료 기록은 그대로 남습니다', resultT: o.nm + ' · 수강 종료일을 정했습니다',
         ok: () => { const z = o.save ? o.save({ day, why }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
@@ -77,7 +77,7 @@
         lnT: '이 일이 일으키는 것', lines: [this.winLine((E ? E.t : '수강') + ' 수강이 ' + String(day || '').replace(/-/g, '.') + '부터 다시 시작됩니다', 'make'), this.winLine('그날부터 출결 명단에 다시 들어갑니다', 'ref')], resultT: o.nm + ' · 복귀를 저장했습니다',
         ok: () => { const z = o.save ? o.save({ enr, day }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
   }
-  // 수강등록 — 학생 고정 · 클래스 · 수강 시작일 · 수강 시간. o = { nm, today('YYYY-MM-DD'), can,
+  // 수강 추가 — 학생 고정 · 클래스 · 수강 시작일 · 수강 시간. o = { nm, today('YYYY-MM-DD'), can,
   //   classes:[{ k, t }](고를 수 있는 클래스), slots(k) => [{ k, day, s, e, room? }](그 클래스 시간표), cap(k) => { n(지금 수강 수), cap(정원 · 0이면 없음) },
   //   mine:[{ k, name, slots:[{ day, s, e }] }](이 학생이 지금 다니는 수업 — 겹침 계산), save({ cls, day, full(대기), sel(고른 시간 k 배열), all(시간표 전체인지) }) => void|{ ok, fail } }
   winEnroll(o) {
@@ -89,10 +89,10 @@
       const lines = [this.winLine(cls ? (full ? '정원이 찼습니다(' + cp.n + '/' + cp.cap + '명) — 예정으로 저장, 자리가 나면 수강 시작' : '정원 ' + cp.n + ' → ' + (cp.n + 1) + (cp.cap ? ' / ' + cp.cap + '명' : '명')) : '클래스를 고르면 정원이 보입니다', full ? 'bad' : 'make')]
         .concat(sel.length ? sel.map((x) => this.winLine(lab(x), 'ref', '이 클래스 시간표')) : (cls ? [this.winLine('이 클래스에는 아직 시간표가 없습니다', 'warn')] : [])).concat(clash.map((t) => this.winLine(t, 'bad')))
         .concat([this.winLine(full ? '수강 시작일 비움 · 예정' : up(day || o.today) + '부터 수강 중', 'ref')]);
-      return { title: '수강등록 · ' + o.nm, okT: full ? '예정으로 저장' : '등록',
+      return { title: '수강 추가 · ' + o.nm, okT: full ? '예정으로 저장' : '등록',
         okOff: o.can === false ? '새 수강은 원장 · 실장만 등록합니다' : !cls ? '클래스를 골라 주세요' : busy ? o.nm + '은(는) 이미 ' + nmOf(cls) + '을(를) 수강 중입니다' : sl.length > 1 && !sel.length ? '수강 시간을 하나 이상 골라 주세요' : !full && !day ? '수강 시작일을 정해 주세요' : '',
-        fields: [{ id: 'cls', label: '클래스', kind: 'pick', ph: '클래스 고르기', phSearch: '클래스 · 과목 · 강사로 찾기', v: cls, recent: 'hada-v3-recent-cls', opts: CL.map((c) => { const b = (o.mine || []).find((m) => m.k === c.k); return { v: c.k, t: c.t, sub: c.sub || '', lead: c.lead || '', group: c.group || '', dim: !!b, right: b ? '수강 중' : '', tip: b ? o.nm + '은(는) 이미 이 클래스에 수강 중입니다. 기간을 바꾸려면 그 등록을 여세요.' : '' }; }) },   /* 클래스 고르기 팝오버(C-P32 02): 찾기 · 최근 · 이미 수강 중인 클래스는 흐림 + 말풍선 — 묶음(group) · 과목 · 강사(sub) · 색(lead)은 부르는 쪽이 classes[]에 담음 */ { id: 'day', label: '수강 시작일', kind: 'date', pair: 'pair-start → 수강 종료일', src: 'input', v: day }].concat(sl.length > 1 ? [{ id: 'slots', label: '수강 시간(기본 전체)', kind: 'multi', v: pickK.join(','), opts: sl.map((x) => ({ v: x.k, t: lab(x) })) }] : []),
-        lnT: '이 일이 일으키는 것', lines, warn: clash.length ? '시간이 겹치는 수업이 있습니다 — 그래도 등록할 수 있습니다' : '', resultT: o.nm + ' · ' + (full ? '예정으로 저장했습니다' : '수강등록했습니다'),
+        fields: [{ id: 'cls', label: '클래스', kind: 'pick', ph: '클래스 고르기', phSearch: '클래스 · 과목 · 강사로 찾기', v: cls, recent: 'hada-v3-recent-cls', opts: CL.map((c) => { const b = (o.mine || []).find((m) => m.k === c.k); return { v: c.k, t: c.t, sub: c.sub || '', lead: c.lead || '', group: c.group || '', dim: !!b, right: b ? '수강' : '', tip: b ? o.nm + '은(는) 이미 이 클래스에 수강 중입니다. 기간을 바꾸려면 그 등록을 여세요.' : '' }; }) },   /* 클래스 고르기 팝오버(C-P32 02): 찾기 · 최근 · 이미 수강 중인 클래스는 흐림 + 말풍선 — 묶음(group) · 과목 · 강사(sub) · 색(lead)은 부르는 쪽이 classes[]에 담음 */ { id: 'day', label: '수강 시작일', kind: 'date', pair: 'pair-start → 수강 종료일', src: 'input', v: day }].concat(sl.length > 1 ? [{ id: 'slots', label: '수강 시간(기본 전체)', kind: 'multi', v: pickK.join(','), opts: sl.map((x) => ({ v: x.k, t: lab(x) })) }] : []),
+        lnT: '이 일이 일으키는 것', lines, warn: clash.length ? '시간이 겹치는 수업이 있습니다 — 그래도 등록할 수 있습니다' : '', resultT: o.nm + ' · ' + (full ? '예정으로 저장했습니다' : '수강 추가했습니다'),
         ok: () => { const z = o.save ? o.save({ cls, day: full ? '' : day, full, sel: sel.map((x) => x.k), all: !(sl.length > 1 && sel.length < sl.length) }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
   }
   // 보강 잡기 — 기존 보강 수업 고르기 또는 새 보강 수업(날짜 · 시작 · 끝 · 강의실). o = { need:{ n(학생), cls, when(결석 날) }|null(없으면 '이미 배정됐거나 없는 줄'), today, tomorrow('YYYY-MM-DD'), can,

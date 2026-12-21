@@ -31,7 +31,7 @@
     try { w.location.hash = r.hash; } catch (e) { /* 이동 못 하면 그대로 */ }
     return r;
   }
-  /* 화면마다 자기 줄만 올릴 수 있어(학생 표는 재원생 · 신규문의 · 퇴원생 화면으로 나뉨) 화면(scope)별 조각으로 두고 합침 — 같은 id가 여러 조각에 있으면 가장 늦게 올린 쪽(분류가 바뀐 뒤의 화면) */
+  /* 화면마다 자기 줄만 올릴 수 있어(학생 표는 등록 학생 · 신규문의 · 퇴원 학생 화면으로 나뉨) 화면(scope)별 조각으로 두고 합침 — 같은 id가 여러 조각에 있으면 가장 늦게 올린 쪽(분류가 바뀐 뒤의 화면) */
   function publish(kind, g, def, rows, scope) {
     if (!kind || !g) return;
     var M = read(), K = M[kind] || { g: g, def: def || '', rows: {}, parts: {} }; K.g = g; K.def = K.def || def || ''; K.parts = K.parts || {};

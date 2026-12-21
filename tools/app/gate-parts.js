@@ -44,7 +44,7 @@ const GP={
   loading:(t,logo)=>'<div class="g-load"><div class="'+(logo?'g-blogo':'g-rlogo')+'">'+LOGO+'</div><div role="status" class="g-load-t">'+t+'</div></div>',
   // 맞이 칸 숫자 칸들(C-P02 '화면 구성'): list = [[숫자, 이름], …] — 모르는 숫자는 부르는 쪽이 빼고 넘김
   stats:(l)=>l&&l.length?'<div class="g-stats">'+l.map(x=>'<div class="g-stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('')+'</div>':'',
-  // 관 선택 왼쪽 소개: 가리키는 관의 외관 사진들(최대 3) · 그늘 · 사진 단추 · 로고 · 인사 · 학원 이름 · 숫자 칸(관 · 재원생 · 강사) · 아래(만든 곳 · '관 · 1/3' · 점). o = {phs:[[번호,url]], cur, btn, hi, aca, stats, capt}
+  // 관 선택 왼쪽 소개: 가리키는 관의 외관 사진들(최대 3) · 그늘 · 사진 단추 · 로고 · 인사 · 학원 이름 · 숫자 칸(관 · 등록 학생 · 강사) · 아래(만든 곳 · '관 · 1/3' · 점). o = {phs:[[번호,url]], cur, btn, hi, aca, stats, capt}
   bhero:(o)=>GP.heroBox({photo:o.phs.length,pre:o.phs.map(p=>GP.ph(p[0],p[1],p[0]===o.cur)).join('')+(o.phs.length?'<div class="g-shade"></div>':'')+o.btn,pitch:'<div class="g-hi">'+o.hi+'</div><div class="g-h1">'+o.aca+'</div>'+GP.stats(o.stats),bot:'<div class="g-bot">'+GP.hfoot()+(o.phs.length?'<div class="g-cap"><span class="g-capt">'+o.capt+'</span><span class="g-dots"'+(o.phs.length<2?' hidden':'')+'>'+o.phs.map(p=>'<i class="'+(p[0]===o.cur?'on':'')+'" data-ph="'+p[0]+'"></i>').join('')+'</span></div>':'')+'</div>'}),
   // 관 선택(gate-branch.js)이 쓰는 칸: 기둥 · 머리(학원 이름 · 질문 · 설명) · 관 줄 · 아래 안내
   bcol:(inner)=>'<div class="g-bcol">'+inner+'</div>',

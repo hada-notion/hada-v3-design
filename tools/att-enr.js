@@ -14,6 +14,6 @@
   attLS() {
     const T0 = '2026-12-09', hn = (t) => { const p = String(t || '0:0').split(':'); return +p[0] + (+p[1] || 0) / 60; }, E = this.attEnr();
     return this.ttL().map((x) => { const cc = this.attClsC(x.cls), who = [];
-      E.forEach((r) => { if (r.f['클래스'] !== x.cls || (r.f['퇴원일'] && r.f['퇴원일'] < T0) || this.enrState(r.f['수강 시작일'] || '', r.f['퇴원일'] || '', r.pz || [], T0) === this.ENR().pause) return; if (who.some((w) => w[0] === r.f['학생'])) return; who.push([r.f['학생'], this.attGrade(r.f['학생'])]); });
+      E.forEach((r) => { if (r.f['클래스'] !== x.cls || (r.f['퇴원일'] && r.f['퇴원일'] < T0) || this.enrPaused(r.f['수강 시작일'] || '', r.f['퇴원일'] || '', r.pz || [], T0)) return; if (who.some((w) => w[0] === r.f['학생'])) return; who.push([r.f['학생'], this.attGrade(r.f['학생'])]); });
       return { s: hn(x.s), e: hn(x.e), t: x.s + '–' + x.e, name: this.clsNm(x.cls), cls: x.cls, day: x.day, from: x.from || '', to: x.to || '', room: x.room || '', teacher: this.clsTch(x.cls), n: who.length, bg: cc[0], ink: cc[1], band: cc[2], who }; });
   }

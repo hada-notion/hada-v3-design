@@ -17,7 +17,7 @@ Object.assign(L.P, {
 const HOVER = "#F4F3F0", SEC = "#DAD8D2", HINT = "#A3A099";
 
 // ── 예시 데이터(앱 등록 화면과 같은 이름)
-const PZC = J.STUC()["휴원"];
+const PZC = J.STUC()["등록보류"];   /* 휴원 중 표시 = 회색(학생 상태 휴원은 없음 — 대표 261221, 등록보류와 같은 비활성 색) */
 const STC = { [N.on]: [OK, OKB], [N.plan]: [INFO, INFOB], [N.pause]: [PZC[1], PZC[0]], [N.end]: [G, LN] };
 const SC = new Proxy({}, { get: (o, s) => (J.STUC()[J.stuStKind(s)] || ["", GRAY])[1] });   /* 학생 상태 점 색 = val-lib STUC */
 const CLS = {

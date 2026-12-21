@@ -158,7 +158,7 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
   const front = async () => { await send("Page.bringToFront", {}); await send("Emulation.setFocusEmulationEnabled", { enabled: true }); };
   const open = async (p) => { if (preId) await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: preId }); preId = (await send("Page.addScriptToEvaluateOnNewDocument", { source: PRE(p) })).result.identifier;
     await send("Page.navigate", { url: base + "/app/" + p.id + ".html" }); await sleep(1500);
-    /* 같이 쓰는 화면(SHARED: stu · optstd · lib · clsstd …)은 저장된 메뉴 자리(rs · ss)를 읽지 않음(build-app) — 껍데기가 메뉴를 열 때 보내는 것과 같은 goto로 그 메뉴를 엶(261213 대표 작업: 학생 [3,x]가 모두 기본 메뉴로 열려 '재원생 0') */
+    /* 같이 쓰는 화면(SHARED: stu · optstd · lib · clsstd …)은 저장된 메뉴 자리(rs · ss)를 읽지 않음(build-app) — 껍데기가 메뉴를 열 때 보내는 것과 같은 goto로 그 메뉴를 엶(261213 대표 작업: 학생 [3,x]가 모두 기본 메뉴로 열려 '등록 학생 0') */
     if (typeof p.rs === "number") { const m = await evalv(`(async () => { const get = () => { try { return eval('comp'); } catch (e) { return null; } }; let c = get(); for (let i = 0; i < 100 && !(c && c.state); i++) { await new Promise((r) => setTimeout(r, 100)); c = get(); } if (!c) return 'comp 없음(10초)'; if (c.state.rs === ${p.rs} && c.state.ss === ${p.ss}) return 'ok'; window.postMessage({ hada: 1, goto: 1, rs: ${p.rs}, ss: ${p.ss} }, '*'); for (let i = 0; i < 30 && !(c.state.rs === ${p.rs} && c.state.ss === ${p.ss}); i++) await new Promise((r) => setTimeout(r, 100)); return c.state.rs === ${p.rs} && c.state.ss === ${p.ss} ? 'ok' : '메뉴 ' + c.state.rs + ',' + c.state.ss; })()`, 15000);
       p.menuOk = m === "ok" ? true : String(m && m.__fail || m); if (m !== "ok") await sleep(300); else await sleep(400); } };
   const evalv = async (expr, ms) => { const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }, ms); if (r.error) return { __fail: r.error.message }; const x = r.result; return x.exceptionDetails ? { __fail: (x.exceptionDetails.exception && x.exceptionDetails.exception.description || x.exceptionDetails.text).slice(0, 300) } : x.result.value; };
@@ -460,7 +460,7 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
     results.push({ id: "chat", rs: "-", ss: "-", title: "채팅 펴기", tabs: [], clicks: 0, pops: {}, ms: Date.now() - ts, issues: ci });
     process.stdout.write(`chat [-,-] 채팅 펴기 — 문제 ${ci.length} (${Math.round((Date.now() - ts) / 1000)}s)\n`);
   }
-  // 화면 이동 시 창 닫기(급행 261215, 대표 "페이지를 옮길 때 열려 있던 창이 닫혀야 한다"): 재원생에서 개별 페이지를 연 채 왼쪽 메뉴 '학생현황'을 누르면 창 없는 새 화면 · 주소에 /<id> 없음, 뒤로 가기로 돌아오면 그 창이 다시 열림
+  // 화면 이동 시 창 닫기(급행 261215, 대표 "페이지를 옮길 때 열려 있던 창이 닫혀야 한다"): 등록 학생에서 개별 페이지를 연 채 왼쪽 메뉴 '학생현황'을 누르면 창 없는 새 화면 · 주소에 /<id> 없음, 뒤로 가기로 돌아오면 그 창이 다시 열림
   if (!ONLY.length || ONLY.includes("menuleave")) {
     const ts = Date.now(), mi = []; const bad = (w, d) => mi.push({ kind: "화면 이동 창 닫기", where: w, detail: d, rep: null });
     await front();

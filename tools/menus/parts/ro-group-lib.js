@@ -6,7 +6,7 @@
   //   ⑰ 탭 tabs[].groupBy: '줄 키' | (줄) => 묶음 열쇠 | { by, make?, t?, line?, count? } — 그 탭의 줄을 열쇠로 묶어 한 줄로 보이는 읽기 보기(묶음 줄은 ro, 보조창에 묶인 원래 줄이 접혀 나옴 = 코어 groupRows).
   //      make 없으면 묶음 첫 줄을 그대로 쓰고, count: '줄 키'를 주면 그 칸에 묶인 줄 수를 넣음. 상태(status) 탭이면 상태로 거른 뒤 묶음.
   //   메서드: roSpec(P) · roOnlyAdd(R) · roColNo(c) · rgGroup(줄들, 선언). 기대는 것 = 코어 groupRows · permOf · edXOf · tabRows(훅 한 줄씩).
-  //      막는 범위 only(C-P54 나눔, 261214): 없음 | '전부' = 추가 · 수정 · 삭제 다 막음(옛 동작) · 'add' | '추가' = [+ 추가]만 막음(옛 noAdd 자리 — 줄 고치기 · 삭제는 그대로, 재원생 · 학생현황처럼 고칠 수 있는 화면).
+  //      막는 범위 only(C-P54 나눔, 261214): 없음 | '전부' = 추가 · 수정 · 삭제 다 막음(옛 동작) · 'add' | '추가' = [+ 추가]만 막음(옛 noAdd 자리 — 줄 고치기 · 삭제는 그대로, 등록 학생 · 학생현황처럼 고칠 수 있는 화면).
   roOnlyAdd(R) { return !!R && typeof R === 'object' && (R.only === 'add' || R.only === '추가'); }
   roSpec(P) { const R = P && P.readOnly; if (!R) return P; const why = typeof R === 'string' ? R : (R.why || '읽기 전용'), go = R.go || null, A = {};
     if (R && typeof R === 'object' && R.only != null && !this.roOnlyAdd(R) && R.only !== '전부') throw new Error('readOnly.only: ' + R.only + ' (전부 · 추가만 — add | 추가)');

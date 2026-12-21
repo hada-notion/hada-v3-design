@@ -1,5 +1,5 @@
 // node tools/rec-check.cjs [캡처 폴더] — 기록 · 상담 · 일정 잇기(tools/rec-store.js) 확인: docs/app을 Edge headless(CDP)로 열어 눌러 보고 캡처(rec-*.png)
-// 체험(demo) 재원생 김서연의 기록 탭: 상담 체크 · 기록 속성 태그 → 메모 · 상담(슬래시 블록 · 마크다운) → 상담 메뉴 피드 · 홈 캘린더에 보임 → 앞날 상담 카드 → 눌러 쓰고 남기면 같은 줄 완료 · 후속 필요 취소 · 375px · 콘솔 오류
+// 체험(demo) 등록 학생 김서연의 기록 탭: 상담 체크 · 기록 속성 태그 → 메모 · 상담(슬래시 블록 · 마크다운) → 상담 메뉴 피드 · 홈 캘린더에 보임 → 앞날 상담 카드 → 눌러 쓰고 남기면 같은 줄 완료 · 후속 필요 취소 · 375px · 콘솔 오류
 const fs = require("fs"), path = require("path"), http = require("http"), cp = require("child_process"), os = require("os");
 const ROOT = path.join(__dirname, "..", "docs"), OUT = path.resolve(process.argv[2] || path.join(os.tmpdir(), "rec-check"));
 const EDGE = require("./browser-path.cjs").need();   /* 브라우저 찾기 한 곳(browser-path.cjs — HADA_BROWSER · Windows · 리눅스, 261213) */
@@ -29,8 +29,8 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
     type: (ta, v, pos) => { ta.focus(); ta.value = v; ta.setSelectionRange(pos == null ? v.length : pos, pos == null ? v.length : pos); ta.dispatchEvent(new Event('input', { bubbles: true })); },
     key: (el, key, ctrl) => el.dispatchEvent(new KeyboardEvent('keydown', { key, ctrlKey: !!ctrl, bubbles: true, cancelable: true })),
     aside: () => document.querySelector('aside[aria-label="학생 상세 서랍"]') };`;
-  // 기록 탭은 재원생 서랍에만 있다(신규문의 학생은 상담 탭만 — 대표 261213). 학생 추가는 신규문의 → 수강등록으로만 되므로, 시험은 체험(demo) 데이터의 재원생을 쓰고 상담 · 메모 기록만 비워 시작한다.
-  const enrTab = async () => { await ev(`window.postMessage({ hada: 1, goto: 1, rs: 3, ss: 2 }, '*')`); await until(`/^재원생/.test((document.querySelector('h1') || {}).textContent || '')`, 4000); await sleep(500); };   // 학생 메뉴 [3,2] = 재원생(앱 껍데기가 화면에 보내는 이동 신호와 같음)
+  // 기록 탭은 등록 학생 서랍에만 있다(신규문의 학생은 상담 탭만 — 대표 261213). 학생 추가는 신규문의 → 수강 추가로만 되므로, 시험은 체험(demo) 데이터의 등록 학생을 쓰고 상담 · 메모 기록만 비워 시작한다.
+  const enrTab = async () => { await ev(`window.postMessage({ hada: 1, goto: 1, rs: 3, ss: 2 }, '*')`); await until(`/^재원생/.test((document.querySelector('h1') || {}).textContent || '')`, 4000); await sleep(500); };   // 학생 메뉴 [3,2] = 등록 학생(앱 껍데기가 화면에 보내는 이동 신호와 같음)
   const open = async (scr, name) => { await go(scr); await ev(H); if (scr === "stu") await enrTab(); await ev(`(()=>{ const L = [...document.querySelectorAll('body *')].filter(x => window.__h.txt(x) === ${JSON.stringify(name)} && !x.closest('aside')); const e = L[L.length - 1]; e && window.__h.click(e); return !!e; })()`); await until(`!!window.__h.aside() && window.__h.aside().innerText.startsWith(${JSON.stringify(name)})`); await ev(`window.__h.click(window.__h.btn('기록', window.__h.aside()))`); await sleep(500); };
   const until = async (expr, ms) => { for (let i = 0; i < (ms || 3000) / 100; i++) { if (await ev(expr)) return true; await sleep(100); } return false; };
   const chipTab = async (t) => { if (t === "쓰기") t = "전체"; await ev(`window.__h.click([...window.__h.aside().querySelectorAll('[aria-label="기록 거르기"] button')].find(e => window.__h.txt(e).replace(/\\s*[0-9]+$/, '') === ${JSON.stringify(t)}))`); await sleep(900); };
@@ -55,14 +55,14 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
   const setAt = async (v) => { await ddOpen("at"); await ev(`(()=>{ const i = ${A("input[type=datetime-local]")}; i.value = ${JSON.stringify(v)}; i.dispatchEvent(new Event('input', { bubbles: true })); })()`); await sleep(300); };
   const save = async () => { await ev(`window.__h.key(${A("hada-doc")}, 'Enter', true)`); await sleep(900); };
   const aTxt = () => ev("window.__h.aside().innerText.split('\\n').join(' ')");
-  // 체험(demo) 데이터로 시작: 입구(index.html?demo=1)를 한 번 열어 예시 학원을 채우고(김서연은 재원생), 상담 · 메모 기록(hada-v3-rec)만 비워 이 시험의 빈 상태 가정에 맞춤
+  // 체험(demo) 데이터로 시작: 입구(index.html?demo=1)를 한 번 열어 예시 학원을 채우고(김서연은 등록 학생), 상담 · 메모 기록(hada-v3-rec)만 비워 이 시험의 빈 상태 가정에 맞춤
   const seedStu = async () => { await send("Page.navigate", { url: base + "/index.html?demo=1" }); await sleep(1500); for (let i = 0; i < 60 && !(await ev("localStorage.getItem('hada-v3-demo') != null")); i++) await sleep(150);
     await ev("localStorage.setItem('hada-v3-rec', JSON.stringify({ v: 1, L: [] })); true");
     await go("stu"); await ev(H); await enrTab(); return !!(await ev(`new RegExp(${JSON.stringify(NAME)}).test(document.body.innerText)`)); };
   const dayAt = (o, hm) => { const x = new Date(Date.now() + o * 864e5), p = (n) => String(n).padStart(2, "0"); return { iso: x.getFullYear() + "-" + p(x.getMonth() + 1) + "-" + p(x.getDate()) + "T" + hm, dot: x.getFullYear() + "." + p(x.getMonth() + 1) + "." + p(x.getDate()) + " " + hm, m: x.getMonth() + 1, d: x.getDate() }; };
   const PAST = dayAt(-2, "15:00"), FUT = dayAt(3, "14:00"), OLD = dayAt(-9, "15:00");   // 지난 학부모 상담 · 앞으로의 학생 상담 · 후속 필요 줄
   try {
-    ok("체험 데이터의 재원생 " + NAME + " 으로 시작(기록은 비움)", await seedStu());
+    ok("체험 데이터의 등록 학생 " + NAME + " 으로 시작(기록은 비움)", await seedStu());
     // 1) 빈 상태 — 기록 탭 쓰기 칩 · 전체 칩
     await open("stu", NAME);
     ok("처음엔 기록이 없음: 접힌 입력칸(편집기만) · 보기 방식 피드 · 목록 · 캘린더 · 거르기 전체 · 상담 · 메모 + 안내", (await cards()).length === 0 && /아직 기록이 없습니다/.test(await aTxt()) && !!(await ev(`!!${A("hada-doc")} && !${A('[data-rtag="sub"]')} && !${A('[role=checkbox]')} && ['피드', '목록', '캘린더'].every((t) => !!window.__h.btn(t, window.__h.aside()))`)) && !/단축키/.test(await aTxt()) && (await ev(`[...${A('[aria-label="기록 거르기"]')}.querySelectorAll('button')].map(e => window.__h.txt(e).replace(/\\s*[0-9]+$/, '')).join(',')`)) === "전체,상담,메모");

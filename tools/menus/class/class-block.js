@@ -1,7 +1,7 @@
   // ○클래스 — 표준 표 페이지(261210 대표 "클래스부터 하나씩"): 기본 틀 + 공용 표 + 클래스 명세. 한 줄 = 클래스 하나. 데이터 = 브라우저 저장(lx) + 공용 시간표 저장(tt-store) + 공용 등록 저장(hada-v3-enr)
-  //   원본 칸: 이름 · 영역 · 학년 · 담당 강사 · 정원 · 수강료(월) · 개강일 · 종강일. 계산 칸(읽기만): 시간표(공용 시간표 줄을 묶음) · 재원(수강 중 등록 수) · 상태(탭 = 개강일 · 종강일 · 오늘).
+  //   원본 칸: 이름 · 영역 · 학년 · 담당 강사 · 정원 · 수강료(월) · 개강일 · 종강일. 계산 칸(읽기만): 시간표(공용 시간표 줄을 묶음) · 등록(수강 중 등록 수) · 상태(탭 = 개강일 · 종강일 · 오늘).
   //   정규 수업은 모두 클래스 기반(1:1도 클래스) — 보강만 클래스 없이라 이 표에 없음. 시간표 줄은 수업 › 시간표에서 고침(보조창은 보여 주기만).
-  //   보조창 = 정보 · 재원 명단(끼워 넣는 보기, 학생 > 수강학생 등록 줄). 종강하기 = 줄 메뉴(오늘로 종강일 + 공용 시간표 줄도 오늘로 끝냄, 되돌리기 가능)
+  //   보조창 = 정보 · 등록 명단(끼워 넣는 보기, 학생 > 수강학생 등록 줄). 종강하기 = 줄 메뉴(오늘로 종강일 + 공용 시간표 줄도 오늘로 끝냄, 되돌리기 가능)
   SPEC() { return this._spec || (this._spec = {
     noun: '클래스', unit: '개', tn: '클래스', add: { ways: '한 개' }, baseTab: '클래스 목록',
     aside: { label: '클래스 상세 서랍', kpiTab: '개요', tabs: (r) => this.clTabs(r), em: (r, c, tab) => this.clAsEm(r, c, tab), head: (r) => ({ info: [r.subj, r.grade, r.tch].filter(Boolean) }), blocks: (r, c) => this.clBlocks(r, c),
@@ -16,7 +16,7 @@
     addTip: '운영 중 탭에서 추가합니다(개강일은 오늘)', mvText: '운영 중 탭으로 추가합니다', cardNote: '클래스 색 표지',
     rows: () => this.clData(),
     infoCard: 'L',   // 목록 > 카드 앞 아이콘 = 클래스 색 아이콘(확정 6장, 대표 261215)
-    cardOn: ['시간표', '재원', '담당 강사'],   // 클래스 카드 정보 줄 = 요일 · 인원 · 담당 강사(기획 레이아웃-정리 2장 L 꼴, 대표 261216)
+    cardOn: ['시간표', '등록', '담당 강사'],   // 클래스 카드 정보 줄 = 요일 · 인원 · 담당 강사(기획 레이아웃-정리 2장 L 꼴, 대표 261216)
     cover: (r) => (r.colorN && this.optClr(r.colorN)) || [this.clsFill(r.name), this.clsColor(r.name)],   /* 표지 · 보조창 머리 아이콘 색 = 그 클래스의 색(색 설정 등록 색, 대표 261212) */
     hooks: {
       addRow: () => this.clAdd(), newRow: () => ({}),
@@ -25,7 +25,7 @@
       amBkKd: () => false, nwVals: () => ({})
     },
     print: { sens: /$^/, warn: '', sub: (d) => [d.subj, d.grade, d.status], boxes: [['info', '기본 정보'], ['tt', '시간표']],
-      detail: (d, on) => [].concat(on.info ? [{ title: '기본 정보', rows: [['관', d.br || this.clBrDef()], ['과목', d.subj], ['영역', this.clCat(d.subj)], ['학년', d.grade], ['담당 강사', d.tch], ['시즌', d.sea || '상시'], ['교재', (this.cbBooks(d.name) || []).join(', ')], ['정원', d.cap], ['수강료(월)', d.fee], ['개강일', d.sd], ['종강일', d.edd], ['재원', d.n]].map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [])
+      detail: (d, on) => [].concat(on.info ? [{ title: '기본 정보', rows: [['관', d.br || this.clBrDef()], ['과목', d.subj], ['영역', this.clCat(d.subj)], ['학년', d.grade], ['담당 강사', d.tch], ['시즌', d.sea || '상시'], ['교재', (this.cbBooks(d.name) || []).join(', ')], ['정원', d.cap], ['수강료(월)', d.fee], ['개강일', d.sd], ['종강일', d.edd], ['등록', d.n]].map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [])
         .concat(on.tt ? [{ title: '시간표', rows: (d.ttl.length ? d.ttl : [['-', '', '', '']]).map((t) => ({ k: t[0] === '-' ? '-' : t[0] + '요일', v: t[0] === '-' ? '-' : [t[1] + '–' + t[2], t[3]].filter(Boolean).join(' · ') })) }] : []) },
     rowMenu: (r) => [].concat(r.status !== '종강' ? [{ label: '종강하기', sub: '오늘까지 · 내일부터 종강', d: 'M5 12h14M12 5l7 7-7 7', pick: () => this.clEnd(r) }] : []),
     rowAct: () => {},
@@ -39,7 +39,7 @@
       { name: '색', type: 'sel', get: (r) => r.colorN || '', key: 'colorN', ph: '비우면 자동', opts: () => this.OPTPAL().map((p) => p[4]), color: true },
       { name: '시간표', type: 'text', get: (r) => r.ttT, act: (r) => { this.asideTab(r, /^\+/.test(String(r.ttT || '')) ? 1 : 0); } },   /* 빈 값 '+ 시간표 입력'을 두 번 누르면 보조창이 시간표 탭(1)으로, 값이 있으면 정보 탭(0) — 직원 근무 시간 칸과 같은 방식(대표 261213). 값은 보조창 격자에서만 */
       { name: '시즌', type: 'sel', get: (r) => r.sea || '상시', key: 'seaN', ph: '상시', opts: () => ['상시'].concat(this.clSeaL().map((x) => x.name)), chip: (r, x) => this.seaChip(x != null && x !== '' ? x : (r && r.sea) || '상시') },   /* 시즌 연결 칸(시즌 표 줄 하나 고르기) — 비우면 상시 · 고르면 개강일 · 종강일이 시즌 기간 안에서만(대표 261212) */
-      { name: '재원', type: 'num', get: (r) => (r.n == null ? '' : r.n + '명' + (r.cap && r.n > r.cap ? ' · 정원 초과' : '')) },   /* 서버 계산 칸(재원수) — 정원을 넘으면 경고 글(서버는 막지 않음, 판 67) */
+      { name: '등록', type: 'num', get: (r) => (r.n == null ? '' : r.n + '명' + (r.cap && r.n > r.cap ? ' · 정원 초과' : '')) },   /* 서버 계산 칸(재원수) — 정원을 넘으면 경고 글(서버는 막지 않음, 판 67) */
       { name: '정원', type: 'num', get: (r) => (r.cap === '' || r.cap == null ? '' : r.cap + '명'), key: 'cap', ph: '예: 8' },
       { name: '수강료(월)', type: 'num', get: (r) => (r.fee === '' || r.fee == null ? '' : Number(r.fee).toLocaleString('ko-KR') + '원'), key: 'fee', ph: '예: 320000' },
       { name: '개강일', type: 'date', get: (r) => r.sd, kind: 'date', pair: 'pair-start → 종강일', src: 'calc', note: '서버 계산(시간표 적용 시작의 가장 이른 날) — 읽기(판 67, 날짜 선언 5-10)' },
@@ -89,7 +89,7 @@
   clData() {
     this.ttUndoIn();
     const X = this.state.lx || {}, del = X.del || {}, end = X.end || {}, ED = X.ed || {}, TL = this.ttL(), EN = this.clEnr(), N = {};
-    EN.forEach((e) => { if (this.enrOnNow(e.s, e.e, e.pz)) N[e.cls] = (N[e.cls] || 0) + 1; });   /* 재원 = 공용 enrOnNow(서버 재원 등록 조건 — 휴원 빼고), 개요 · 직원 담당과 같은 판정 */
+    EN.forEach((e) => { if (this.enrOnNow(e.s, e.e, e.pz)) N[e.cls] = (N[e.cls] || 0) + 1; });   /* 등록 = 공용 enrOnNow(서버 등록 등록 조건 — 휴원 빼고), 개요 · 직원 담당과 같은 판정 */
     const D = this.clData0(); (X.add || []).filter((a) => !a.tmp || (this.state.clTmp === a.nid && this.state.aside)).forEach((a) => D.push(Object.assign({ k0: a.nid }, a))); this.dupFix(D, X);
     const R = D.filter((r) => !this.isDel(r, del)).map((r) => { const k = this.rowKey(r), o = ED[k] || {}, f = Object.assign({}, r, o);
       const LL = TL.filter((x) => x.cls === k), fr = LL.map((x) => String(x.from || '').replace(/\./g, '-')).filter(Boolean).sort()[0], open = LL.some((x) => !x.to), mx = LL.map((x) => String(x.to || '').replace(/\./g, '-')).filter(Boolean).sort().pop();   /* 개강 · 종강 = 시간표 줄에서 계산(서버 규칙, 판 67): 가장 이른 적용 시작 · 가장 늦은 적용 끝(끝 비는 줄이 있으면 계속) — 줄이 없으면 저장된 값 */
@@ -141,12 +141,12 @@
     info.forEach((x) => x.P.forEach((p) => { if (!p.derived) return; if (clean && x.unused.indexOf(p) >= 0) { this._cbCleaned += Math.max(1, (this.clData().find((q) => q.name === g.cls) || {}).n || 1); return; } this._nseq = (this._nseq || 0) + 1; add.push({ nid: 'n-' + Date.now().toString(36) + '-' + this._nseq, name: p.name, book: p.book, stu: '', unit: '', rate: 0, status: p.status }); }));
     o.s.lx.add = add; try { localStorage.setItem(K, JSON.stringify(o)); } catch (e) { }
   }
-  // 보조창 '정보' = 기본 정보(고칠 수 있는 칸) + 시간표(읽기만) + 재원
+  // 보조창 '정보' = 기본 정보(고칠 수 있는 칸) + 시간표(읽기만) + 등록
   clBlocks(r, c) { const P = this.SPEC(), tt = (r.ttl || []).map((t) => ({ id: undefined, k: t[0] + '요일', v: [t[1] + '–' + t[2], t[3]].filter(Boolean).join(' · ') }));
     return { secs: this.asSecs([
       { title: '기본 정보', rows: P.cols.filter((col) => col.key && ['br', 'subj', 'grade', 'tch', 'bk', 'seaN', 'colorN'].includes(col.key)).map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) },
       { title: '시간표', rows: tt.length ? tt : [{ id: undefined, k: '시간표', v: '', help: '시간표 줄은 수업 > 시간표에서 넣고 수정합니다' }] },
-      { title: '운영', rows: [{ id: 'cap', k: '정원', v: r.cap ? r.cap + '명' : '', sub: r.cap ? (r.n > r.cap ? '정원보다 ' + (r.n - r.cap) + '명 많음' : '재원 ' + r.n + '명') : '' }, { id: 'fee', k: '수강료(월)', v: r.fee === '' || r.fee == null ? '' : Number(r.fee).toLocaleString('ko-KR') + '원' }, { id: 'sd', k: '개강일', v: r.sd }, { id: 'edd', k: '종강일', v: r.edd }] }], c, 0) }; }
+      { title: '운영', rows: [{ id: 'cap', k: '정원', v: r.cap ? r.cap + '명' : '', sub: r.cap ? (r.n > r.cap ? '정원보다 ' + (r.n - r.cap) + '명 많음' : '등록 ' + r.n + '명') : '' }, { id: 'fee', k: '수강료(월)', v: r.fee === '' || r.fee == null ? '' : Number(r.fee).toLocaleString('ko-KR') + '원' }, { id: 'sd', k: '개강일', v: r.sd }, { id: 'edd', k: '종강일', v: r.edd }] }], c, 0) }; }
   // 담당 강사 값 목록 = 직원 저장 hada-v3-staff의 names(재직 강사, 직원 화면을 한 번 열어야 채워짐). 비면 지금 클래스에 적힌 이름으로 대신
   clStaffNames() {
     { const L = this.calStaff ? this.calStaff() : []; if (L.length) return L.slice(); }
@@ -194,7 +194,7 @@
       { t: '진도', at: '#/라이브러리/진도', f: ['클래스', '이다', nm], unit: '권', rows: () => this.scrLxRows('prog').filter((x) => x.name === nm), line: (x) => ({ t: x.book || '교재', s: x.unit || x.status || '' }), none: '이 클래스 진도가 없습니다' }]); }
   clStuEm(r) { const pk = this.rowKey(r), names = this.clEnr().filter((e) => e.cls === pk && this.enrOnNow(e.s, e.e, e.pz)).map((e) => e.stu);
     return Object.assign(this.stuListEm({ id: 'clstu', pk, names, t: '수강학생', none: '지금 이 클래스를 다니는 학생이 없습니다 (등록은 클래스 › 수강학생에서)' }), { menu: { at: '#/클래스/수강학생', f: ['클래스', '이다', r.name] } }); }   /* 개별 페이지 = 수강학생 메뉴를 이 클래스로(규칙 3-3) */
-  // ── 서버 모드(읽기 전용, 입구 ?srv=1 로그인): 줄을 서버 보기 '클래스목록'(이름 · 관 · 교습과목 · 수강료 · 운영상태)에서 읽어 표에 보임(tools/srv-rows.js). 학년 · 정원 · 담당 · 개강 · 종강은 서버 보기에 아직 없어 비어 있음, 상태는 서버 계산(운영상태). 시간표 · 재원 칸은 서버 연결 다음 판. 추가 · 수정은 막음 ──
+  // ── 서버 모드(읽기 전용, 입구 ?srv=1 로그인): 줄을 서버 보기 '클래스목록'(이름 · 관 · 교습과목 · 수강료 · 운영상태)에서 읽어 표에 보임(tools/srv-rows.js). 학년 · 정원 · 담당 · 개강 · 종강은 서버 보기에 아직 없어 비어 있음, 상태는 서버 계산(운영상태). 시간표 · 등록 칸은 서버 연결 다음 판. 추가 · 수정은 막음 ──
   srvSlice() { return '클래스목록'; }
   srvWatch() { return /^(classes|timetables|enrollments)/; }
   clData0() { return []; }   // 예시 길: 서버 줄 없음 — 서버 길은 아래 srvWrap(데이터 길 한 곳)
