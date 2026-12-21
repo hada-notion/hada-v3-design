@@ -6,7 +6,7 @@ module.exports = {
   menu: "library",
   screens: [
     { id: "pgmstd", file: "ProgramStd.dc.html", menus: [[5, 1]], after: "schcalstd" },   // 라이브러리 › 프로그램 = 교재 저장에서 종류='프로그램'만(서버 판 69)
-    { id: "currstd", file: "CurriculumStd.dc.html", menus: [[5, 2]], after: "pgmstd" },   // 라이브러리 › 커리큘럼 = 일반 표 페이지(교재 순서 경로, 명세 db-specs curr · 261211 대표 — 쉬운 표는 나중)
+    { id: "currstd", file: "CurriculumStd.dc.html", menus: [[5, 2], [5, 6]], after: "pgmstd" },   // 라이브러리 › 커리큘럼 = 과목 지도(교차표, 판 118 · 대표 261221) — 사이드에 보이는 '과목' 칸(5,6)도 이 화면이 맡음(커리큘럼 칸은 사이드에서 숨김 · 주소는 열림)
     { id: "materialstd", file: "MaterialStd.dc.html", menus: [[5,5]], after: "currstd" },   // 라이브러리 › 자료 = 자료실 저장(hada-v3-files)의 구분 '학습 자료'만 보는 표 페이지(tools/std/build-std.cjs · 261211 대표)
   ],
   // lib · prog는 std: 1 — SCREENS 줄 없이 build-app이 화면을 자동 추가
@@ -37,10 +37,10 @@ module.exports = {
     tabs: ["사용 중", "보관"], cols: LIB_COLS, num: ["전체 분량"], sel: ["과목", "학년"],
     variant: { "과정": { noun: "프로그램", unit: "개", newRow: { bk: "프로그램", unit: "n강" }, cols: { drop: ["교재 유형", "출판사", "사용 학교", "영역", "구분", "ISBN13"] } } },
     rows: [] },
-  { id: "curr", after: "pgm", std: true, file: "Curricula.dc.html", m: [5, 2], title: "커리큘럼", tn: "커리큘럼", noun: "커리큘럼", unit: "개",   // 라이브러리 › 커리큘럼 = 원장이 교재 줄을 순서대로 이어 만드는 표(대표 261211 "나중 기능 — 쉬운 표", 지금은 자리 설계: 줄 하나 = 교재를 이은 학습 경로)
-    tabs: ["사용중", "보관"], cols: ["과목", "대상", "교재 순서", "교재 수", "사용 클래스"], num: ["교재 수"], sel: ["과목", "대상"],
-    rows: [["중등 수학 기본 경로", "사용중", "수학", "중1 · 중2", 3, "기초 수학 1 → 기초 수학 2 → 실전 수학 1", "중3 수학 심화반 · 중2 수학 A반"], ["초등 영어 읽기 경로", "사용중", "영어", "초등 고학년", 3, "읽기 입문 → 읽기 1 → 읽기 2", "초6 영어 회화반"],
-      ["중등 국어 독해 경로", "보관", "국어", "중2 · 중3", 2, "독해 기초 → 독해 심화", ""]] },
+  { id: "curr", after: "pgm", std: true, file: "Curricula.dc.html", m: [5, 2], title: "커리큘럼", tn: "교재", noun: "칸", unit: "칸", view: 7, noAll: true,   // 라이브러리 › 커리큘럼 = 과목 지도(서버 판 118 · 대표 261221 결정 제품/커리큘럼-과목-지도): 과목(필터 칩)마다 교차표 한 장 — 행 코스 × 열 단계 × 칸 교재 한 권. 표의 줄 = 칸(이름 칸 = 교재), 축 · 칸 고치기 · 보조창 = 덧붙임 curr-extra.js(명세 cross), 예시 = seed-curr.js
+    tabs: ["과목 지도"], cols: ["과목", "코스", "단계", "종류", "분량", "고른 클래스"], num: [], sel: ["과목", "코스", "단계"],
+    help: { '코스': '지도의 행 — 같은 단계에 교재가 여러 권이면 코스를 나눕니다', '단계': '지도의 열 — 왼쪽에서 오른쪽으로 배우는 순서', '고른 클래스': '클래스 › 커리큘럼 탭에서 이 칸을 고른 클래스' },
+    rows: [] },
   ],
   gens: [
     { out: "Library", gen: "build-std", args: ["std-lib"], after: "IntegStd" },
@@ -56,5 +56,6 @@ module.exports = {
     lib: { wrap: true, files: ["lib-seed.js", "../menus/library/lib-info.js", "../menus/library/lib-extra.js", "../menus/library/subj-pick.cjs"] },
     textbook: { wrap: true, files: ["lib-seed.js", "../menus/library/lib-info.js", "../menus/library/lib-extra.js", "../menus/library/textbook-extra.js", "../menus/library/subj-pick.cjs"] },
     pgm: { wrap: true, files: ["lib-seed.js", "../menus/library/lib-info.js", "../menus/library/lib-extra.js", "../menus/library/pgm-extra.js", "../menus/library/subj-pick.cjs"] },
+    curr: { wrap: true, files: ["../srv-rows.js", "lib-seed.js", "../menus/library/subj-pick.cjs", "../menus/library/curr-extra.js"] },
   },
 };
