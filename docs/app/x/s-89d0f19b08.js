@@ -74,7 +74,13 @@
 :host([bare]) .row{min-height:22px;gap:0}
 :host([bare]) .ig,:host([bare]) .ig:hover,:host([bare]) .ig:focus-within,:host([bare][boxed]) .ig{height:22px;border-color:transparent;background:transparent;box-shadow:none;border-radius:0}
 :host([bare]) .fi{padding:0;font-size:inherit;line-height:22px}
-:host([bare][single]) .pop{top:30px}
+:host([bare][single]) .fi:not(.tm){flex:0 0 10ch}   /* 표 칸 · 정보 줄: 날짜 글자 폭에 맞춰 시각이 바로 옆(대표 261221 '왜 이만큼 떨어뜨려') */
+:host([bare][single]) .fi.tm{flex:0 0 7ch;padding-left:1ch}
+:host([bare]) .clr{display:none}   /* 지우기 ×는 틀(정보 줄 오른쪽 밖 · 표 칸 Delete) 몫 */
+:host([bare][single]) .pop{top:var(--pop-y,30px)}   /* 표 칸 = 칸 아래 끝 + 6(고르기 목록과 같은 자리) — 틀이 --pop-y로 줌 */
+.wd{display:none}
+:host([bare]) .wd{display:block;flex:0 0 auto;line-height:22px;white-space:nowrap}   /* 입력 중에도 요일 — 보기 상태와 같은 글(대표 261221) */
+:host([bare][single]) .fi:not(.tm){flex:0 0 auto;width:10ch;field-sizing:content}
 .ig.hasv:hover .clr,.ig.hasv:focus-within .clr{visibility:visible}
 .fi.fc{background:rgba(47,79,168,.06)}
 .fi.sel{background:rgba(47,79,168,.06);caret-color:transparent;cursor:default}   /* 선택 모드 = 입력 모드와 같은 틀(파란 테두리 + 고리 + 활성 칸 옅은 바탕), 깜빡이는 커서만 없음 */
@@ -98,11 +104,11 @@
     attributeChangedCallback(n, o, v) { if (n === 'value' && v !== o) this.value = v; if (n === 'labels' && this._init) this._labels(); }
     get value() { return this._cur ? this._cur() : this._v; }
     set value(v) { if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = {}; } } this._v = v || {}; if (this._init) this._apply(this._v); }
-    _labels() { const L = (this.getAttribute('labels') || '시작,종료').split(','); const a = this.shadowRoot.querySelectorAll('.lb'); if (a[0]) a[0].textContent = L[0] || '시작'; if (a[1]) a[1].textContent = L[1] || '종료'; }
+    _labels() { const L = (this.getAttribute('labels') || '시작,종료').split(','); const a = this.shadowRoot.querySelectorAll('.lb'); if (a[0]) a[0].textContent = L[0] || '시작'; if (a[1]) a[1].textContent = L[1] || '종료'; const i1 = this.shadowRoot.getElementById('i1'); if (i1 && this.hasAttribute('single')) { i1.placeholder = 'YYYYMMDD'; i1.setAttribute('aria-label', '날짜'); } }
     _build() {
       const SR = this.attachShadow({ mode: 'open' }), host = this;
-      SR.innerHTML = '<style>' + CSS + '</style><div class="rows">' + `      <div class="row"><span class="lb">시작</span><div class="ig"><input id="i1" class="fi" aria-label="시작일" placeholder="시작일 YYYYMMDD" maxlength="10" autocomplete="off"><input id="t1" class="fi tm" aria-label="시작 시각" placeholder="종일" maxlength="5" autocomplete="off"><button type="button" class="clr" id="c1" tabindex="-1" aria-label="시작 비우기" title="시작 비우기 (Shift+Delete)">✕</button></div></div>
-      <div class="row"><span class="lb">종료</span><div class="ig"><input id="i2" class="fi" aria-label="종료일" placeholder="종료일 YYYYMMDD" maxlength="10" autocomplete="off"><input id="t2" class="fi tm" aria-label="종료 시각" placeholder="종일" maxlength="5" autocomplete="off"><button type="button" class="clr" id="c2" tabindex="-1" aria-label="종료 비우기" title="종료 비우기 (Shift+Delete)">✕</button></div></div>` + `      <div class="pop" id="pop" role="dialog" aria-label="날짜 고르기">
+      SR.innerHTML = '<style>' + CSS + '</style><div class="rows">' + `      <div class="row"><span class="lb">시작</span><div class="ig"><input id="i1" class="fi" aria-label="시작일" placeholder="시작일 YYYYMMDD" maxlength="10" autocomplete="off"><span class="wd" id="w1" aria-hidden="true"></span><input id="t1" class="fi tm" aria-label="시작 시각" placeholder="종일" maxlength="5" autocomplete="off"><button type="button" class="clr" id="c1" tabindex="-1" aria-label="시작 비우기" title="시작 비우기 (Shift+Delete)">✕</button></div></div>
+      <div class="row"><span class="lb">종료</span><div class="ig"><input id="i2" class="fi" aria-label="종료일" placeholder="종료일 YYYYMMDD" maxlength="10" autocomplete="off"><span class="wd" id="w2" aria-hidden="true"></span><input id="t2" class="fi tm" aria-label="종료 시각" placeholder="종일" maxlength="5" autocomplete="off"><button type="button" class="clr" id="c2" tabindex="-1" aria-label="종료 비우기" title="종료 비우기 (Shift+Delete)">✕</button></div></div>` + `      <div class="pop" id="pop" role="dialog" aria-label="날짜 고르기">
           <div id="cp"><div class="ph2"><button class="pn" id="pp" aria-label="이전 달"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><b id="pt"></b><button class="pn" id="pn" aria-label="다음 달"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button></div>
           <div class="pw"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
           <div class="pd" id="pd"></div></div>
@@ -139,7 +145,7 @@ function rng(){if(!st.s||!st.e)return null;var a=st.s,b=st.e;return key(a)<=key(
 function renderField(){
   var R=rng(),ae=SR.activeElement,I=function(id,v){var el=SR.getElementById(id);if(!(ae===el&&el.dataset.d))el.value=v};
   SR.getElementById('c1').parentNode.classList.toggle('hasv',!!(st.s||st.ts));SR.getElementById('c2').parentNode.classList.toggle('hasv',!!(st.e||st.te));
-  I('i1',st.s?ymd(st.s):'');I('i2',st.e?ymd(st.e):'');I('t1',st.ts||'');I('t2',st.te||'');
+  I('i1',st.s?ymd(st.s):'');SR.getElementById('w1').textContent=st.s?'('+W[dt(st.s).getDay()]+')':'';SR.getElementById('w2').textContent=st.e?'('+W[dt(st.e).getDay()]+')':'';I('i2',st.e?ymd(st.e):'');I('t1',st.ts||'');I('t2',st.te||'');
   SR.getElementById('hint').textContent=R?(key(R[0])===key(R[1])?'하루 일정':days()+'일간 · '+lab(R[0])+' ~ '+lab(R[1]))+(st.ts?' · '+fmtT():' · 종일'):(st.s?'시작일만 · '+lab(st.s)+(st.ts?' '+st.ts:''):(st.e?'종료일만 · '+lab(st.e)+(st.te?' '+st.te:''):''));
 }
 function renderPop(){
