@@ -1,7 +1,7 @@
   // ○카드
   // ── 카드 부품 — 카드 이미지 · 막대 · 숫자 · 보조창 안 목록(cardImgOf · cardBar · numVal · cardT · embedVals)(대표 261212 블록 조립): 이 파일이 원본, Screens 의 이 구간은 assemble 이 만든 결과 ──
   // 끼워 넣는 보기(대표 261209 "보조창에도 공용 보기가 맞게 최적화되어"): 명세 E = { id, t, unit, kinds['list' | 'table' | 'check' | 'cal' | 'chart'], kind, rows(), key(x), line(x) → {t, s, b, bBg, bInk, dot},
-  //   cols[{h, v(x), w, hide(클수록 먼저 숨김)}], check{t, opts[[이름, 색]], get(x), set(x, 값), can(x)}, date(x), dot(x), leg[{t, c}], bar(x) → {t, s, v 0~1, lab, c}, detail(x) → [[k, v, 미리 채움]], acts(x) → [{t, go}], add{t, go}, perm{add, edit}, none, note }
+  //   cols[{h, v(x), w, hide(클수록 먼저 숨김)}], check{t, opts[[이름, 색]], get(x), set(x, 값), can(x)}, date(x), dot(x), leg[{t, c}], bar(x) → {t, s, v 0~1, lab, c, ic{d, bg, ink}}, detail(x) → [[k, v, 미리 채움]], acts(x) → [{t, go}], add{t, go}, perm{add, edit}, none, note }
   //   보조창 맞춤: 그룹화 · 도구 줄 없음, 표는 칸 3개까지(숨기기 순서), 줄 누름 = 보조창 안 상세 + ‹ 돌아가기, 모양 고름 = 상태 emK(저장 안 함)
   embedVals(E, c) {   /* 공용 보조창 규칙(대표 261214): 탭 본문의 유일한 블록(em은 asDeclBlocks가 다른 블록을 안 그리게 함)은 탭 이름과 같은 제목 · 개수('일정 2건')를 다시 쓰지 않음 — 머리 줄에는 모양 바꾸기 · [+ 추가]만, 둘 다 없으면 줄 자체를 안 그림. 탭에도 숫자를 넣지 않음(대표 261221). 이름 비교가 아니라 규칙으로 판정 */
     const o = this.embedVals1(E, c); if (o && o.on) { const ZI = !!o.zOn && !o.drOn && o.titD !== 'none'; o.zIn = ZI; if (ZI) o.zOn = false; o.titTOn = !ZI && o.titD !== 'none' && !o.drOn && !!o.t; o.titD = o.titD !== 'none' && (o.titTOn || ZI || o.kOn || o.addOn) ? 'flex' : 'none'; } return o;   /* 보조창 본문 첫 줄(대표 261217 시안): 왼쪽 = 제목 · 숫자(구역 칩이 있으면 칩) / 오른쪽 = 보기 바꾸기 · 추가 */
@@ -219,7 +219,7 @@
           return { t: (i + 1) + '월', n: n ? n + (E.unit || '건') : '—', aria: (i + 1) + '월 ' + n + (E.unit || '건'), bg: now ? '⟦값:파랑-2|글자⟧' : 'transparent', ink: now ? '⟦값:강조|글자⟧' : '⟦값:회색-9|글자⟧', pick: (e) => { stop(e); this.emCalSet(ek, { v: '월', m: y * 12 + i - ym, d: null }); } }; });
         o.calDay = y + '년 · ' + tot + (E.unit || '건'); }
     }
-    o.chOn = !!n && kind === 'chart' && !!E.bar; o.bars = o.chOn ? R.map((x) => { const z = E.bar(x); return { t: z.t, s: z.s || '', lab: z.lab, tip: z.t + ' ' + z.lab, w: Math.round(Math.max(0, Math.min(1, z.v || 0)) * 100) + '%', c: z.c || '⟦값:강조-중간|글자⟧', pick: open(x) }; }) : [];
+    o.chOn = !!n && kind === 'chart' && !!E.bar; o.bars = o.chOn ? R.map((x) => { const z = E.bar(x); return { t: z.t, s: z.s || '', lab: z.lab, tip: z.t + ' ' + z.lab, w: Math.round(Math.max(0, Math.min(1, z.v || 0)) * 100) + '%', c: z.c || '⟦값:강조-중간|글자⟧', icOn: !!(z.ic && z.ic.d), icD: (z.ic && z.ic.d) || '', icBg: (z.ic && z.ic.bg) || '⟦값:회색-2|글자⟧', icInk: (z.ic && z.ic.ink) || '⟦값:회색-7|글자⟧', al: z.ic && z.ic.d ? 'center' : 'baseline', pick: open(x) }; }) : [];   /* 막대 줄 ic = { d, bg, ink }(줄 아이콘 — 학생 진도율 막대, 클래스 커리큘럼 탭 6-3b) */
     o.ghOn = !!(o.addOn && !o.calOn && !o.cwOn && !o.wkOn && !o.grOn); o.addHdOn = !!(o.addOn && !o.ghOn);   /* 작은 창 추가 = 폭 채운 점선 칸(대표 261217) — 머리 + 단추는 달력·격자만 */
     return o;
   }
