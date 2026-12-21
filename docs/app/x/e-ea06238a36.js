@@ -5202,6 +5202,18 @@ const E=[
       .filter((r) => !del[r.k0] && (O.all || (r.stu && r.cls))); }
 },
 {
+  enrCurrLx() { let t = ''; try { t = localStorage.getItem('hada-v3-screen-currstd') || ''; } catch (e) { t = ''; } if (t !== this._ecT) { this._ecT = t; try { this._ecX = ((JSON.parse(t || '{}') || {}).s || {}).lx || {}; } catch (e) { this._ecX = {}; } } return this._ecX || {}; }
+},
+{
+  enrCells(cls) { const A = [].concat(cls || []).filter(Boolean); return (this.enrCurrLx().cel || []).filter((c) => c && c.id && c.book).map((c) => ({ cel: c.id, book: c.book, cls: (c.cls || []).find((n) => A.indexOf(n) >= 0) || '' })).filter((c) => c.cls); }
+},
+{
+  enrGiveNext(stu, cls, only) { const C = this.enrCells(cls).filter((c) => !only || only.indexOf(c.cel) >= 0); if (!stu || !C.length) return 0; let n = 0;
+    try { const sid = 'hada-v3-screen-currstd', o = JSON.parse(localStorage.getItem(sid) || '{}') || {}; o.s = o.s || {}; o.s.lx = o.s.lx || {}; const U = (o.s.lx.use || []).slice();
+      C.forEach((c) => { const i = U.findIndex((q) => q && q.cel === c.cel && q.cls === c.cls && q.stu === stu); if (i < 0) { U.push({ cel: c.cel, cls: c.cls, stu, st: '다음', r: 0 }); n++; } else if (U[i].st === '미사용') { U[i] = Object.assign({}, U[i], { st: '다음' }); n++; } });
+      if (n) { o.s.lx.use = U; localStorage.setItem(sid, JSON.stringify(o)); } } catch (e) { return 0; } return n; }
+},
+{
   scrAdd(id) { try { const o = JSON.parse(localStorage.getItem('hada-v3-screen-' + id) || 'null'); return ((((o || {}).s || {}).lx || {}).add || []).filter((x) => x && !x.draft); } catch (e) { return []; } }
 },
 {
@@ -7599,6 +7611,9 @@ const E=[
   winMD(s) { return String(s || '').slice(5, 10).replace('-', '/'); }
 },
 {
+  winD(x) { const d = String(x || '').replace(/[./]/g, '-').slice(0, 10); return (typeof this.propDateShow === 'function' && this.propDateShow(d)) || d.replace(/-/g, '.'); }
+},
+{
   winLine(t, tone, s) { const D = { make: '#2E9E57', ref: '#8DABE8', bad: '#D8483A', warn: '#8A4A0B' }; const o = { t, dot: D[tone] || D.ref }; if (s) o.s = s; return o; }
 },
 {
@@ -7636,7 +7651,7 @@ const E=[
 },
 {
   winPause(o) {
-    const dd = (x) => String(x || '').replace(/\./g, '-'), dot = (x) => String(x || '').replace(/-/g, '.');
+    const dd = (x) => String(x || '').replace(/\./g, '-'), dot = (x) => this.winD(x);
     return (v) => { const from = v.from === undefined ? o.today : v.from, to = v.to === undefined ? '' : v.to, why = v.why === undefined ? '' : v.why, L = o.list || [],
         rev = from && to && to < from, ov = from && L.find((p) => dd(p.from) <= (to || '9999-12-31') && (!p.to || dd(p.to) > from));
       return { title: '휴원 시작 · ' + o.nm, w: 560, okT: '휴원 시작', okOff: o.can === false ? '휴원은 원장 · 실장만 정합니다' : !from ? '시작일을 정해 주세요' : rev ? '휴원 기간이 거꾸로입니다' : ov ? '같은 수강의 휴원 기간이 겹칩니다' : '',
@@ -7651,7 +7666,7 @@ const E=[
     return (v) => { const cid = v.cls === undefined ? ((CL[0] || {}).k || '') : v.cls, day = v.day === undefined ? o.today : v.day, cn = (CL.find((x) => x.k === cid) || {}).t || '';
       return { title: '반 이동 · ' + o.nm, w: 560, okT: '반 이동', okOff: o.can === false ? '반 이동은 원장 · 실장만 합니다' : !CL.length ? '옮길 클래스가 없습니다' : !cid ? '옮길 클래스를 골라 주세요' : !day ? '이동일을 정해 주세요' : '',
         fields: [{ id: 'cls', label: '옮길 클래스', kind: 'pick', ph: '클래스 고르기', phSearch: '클래스 · 과목 · 강사로 찾기', v: cid, recent: 'hada-v3-recent-cls', opts: [{ v: '__cur', t: o.cls || '지금 반', dim: true, right: '지금 반', tip: o.nm + '은(는) 지금 이 반을 수강 중입니다 — 다른 반을 고르세요' }].concat(CL.map((x) => { const b = (o.mine || []).find((m) => m.k === x.k); return { v: x.k, t: x.t, sub: x.sub || '', lead: x.lead || '', group: x.group || '', dim: !!b, right: b ? '수강' : '', tip: b ? o.nm + '은(는) 이미 이 클래스에 수강 중입니다' : '' }; })) }, { id: 'day', label: '이동일', kind: 'date', v: day }],
-        lnT: '이 일이 일으키는 것', lines: [this.winLine(o.cls + ' 수강을 닫고 ' + cn + ' 수강을 ' + String(day || '').replace(/-/g, '.') + '부터 이어 만듭니다', 'make'), this.winLine('거절되면 서버가 준 문구를 그대로 알려 드립니다', 'ref')], resultT: '반 이동을 보냈습니다',
+        lnT: '이 일이 일으키는 것', lines: [this.winLine(o.cls + ' 수강을 닫고 ' + cn + ' 수강을 ' + this.winD(day) + '부터 이어 만듭니다', 'make')].concat(o.cells ? [this.winLine('진도교재 · 새 클래스가 고른 커리큘럼 칸마다 다음으로 생깁니다', 'make', cid ? o.cells(cid) + '권' : '')] : [], [this.winLine('새 수강은 시간 없음으로 생깁니다 — 시간표에서 넣습니다', 'warn'), this.winLine('휴원 기록은 새 수강으로 옮겨지지 않습니다', 'ref')]), resultT: o.nm + ' · 반 이동을 저장했습니다',
         ok: () => { const z = o.save ? o.save({ cls: cid, day, cn }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
   }
 },
@@ -7660,7 +7675,7 @@ const E=[
     return (v) => { const day = v.day === undefined ? o.today : v.day, why = v.why === undefined ? '' : v.why, T = o.today;
       return { title: '종료 · ' + o.nm, w: 560, okT: '종료', okTone: 'danger', okOff: o.can === false ? '수강 종료는 원장 · 실장만 합니다' : !day ? '종료일을 정해 주세요' : '',
         fields: [{ id: 'day', label: '수강 종료일(마지막 수업 날)', kind: 'date', v: day }, { id: 'why', label: '종료 사유(선택)', kind: 'text', v: why }],
-        lnT: '이 일이 일으키는 것', lines: [this.winLine(String(day || '').replace(/-/g, '.') + '이 마지막 수업 날' + (day && day > T ? ' (그 전까지 수강 중)' : ''), 'make'), this.winLine('다음 날부터 출결 명단에서 빠집니다', 'ref'), this.winLine('다른 수강 중 등록이 없으면 퇴원 후보로 안내', 'ref')], warn: '이미 쌓인 출결·수강료 기록은 그대로 남습니다', resultT: o.nm + ' · 수강 종료일을 정했습니다',
+        lnT: '이 일이 일으키는 것', lines: [this.winLine(this.winD(day) + '이 마지막 수업 날' + (day && day > T ? ' (그 전까지 수강)' : ''), 'make'), this.winLine('다음 날부터 출결 명단에서 빠집니다', 'ref'), this.winLine('다른 수강이 없으면 학생 상태가 퇴원이 됩니다', 'ref')], warn: '이미 쌓인 출결·수강료 기록은 그대로 남습니다', resultT: o.nm + ' · 수강 종료일을 정했습니다',
         ok: () => { const z = o.save ? o.save({ day, why }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
   }
 },
@@ -7670,7 +7685,7 @@ const E=[
     return (v) => { const enr = v.enr === undefined ? (o.enr0 || (EN.length === 1 ? EN[0].k : '')) : v.enr, day = v.day === undefined ? o.today : v.day, E = EN.find((x) => x.k === enr) || null, rev = !!(day && E && day < dd(E.from));
       return { title: '복귀 · ' + o.nm, w: 440, okT: '복귀', okOff: o.can === false ? '복귀는 원장 · 실장만 정합니다' : !EN.length ? '휴원 중인 수강이 없습니다' : !enr ? '복귀할 수강을 골라 주세요' : !day ? '복귀일을 정해 주세요' : rev ? '복귀일이 휴원 시작일보다 앞입니다' : '',
         fields: [{ id: 'enr', label: '수강', kind: 'sel', v: enr, req: true, opts: [{ v: '', t: '수강 고르기' }].concat(EN.map((x) => ({ v: x.k, t: x.t }))) }, { id: 'day', label: '복귀일', kind: 'date', v: day }],
-        lnT: '이 일이 일으키는 것', lines: [this.winLine((E ? E.t : '수강') + ' 수강이 ' + String(day || '').replace(/-/g, '.') + '부터 다시 시작됩니다', 'make'), this.winLine('그날부터 출결 명단에 다시 들어갑니다', 'ref')], resultT: o.nm + ' · 복귀를 저장했습니다',
+        lnT: '이 일이 일으키는 것', lines: [this.winLine((E ? E.t : '수강') + ' 수강이 ' + this.winD(day) + '부터 다시 시작됩니다', 'make'), this.winLine('그날부터 출결 명단에 다시 들어갑니다', 'ref')], resultT: o.nm + ' · 복귀를 저장했습니다',
         ok: () => { const z = o.save ? o.save({ enr, day }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
   }
 },
@@ -7678,17 +7693,17 @@ const E=[
   winEnroll(o) {
     const up = (x) => String(x || '').replace(/[-\/]/g, '.'), hm = (t) => String(t || '').slice(0, 5), nmOf = (k) => (o.classes.find((c) => c.k === k) || { t: k }).t;
     return (v) => { const CL = o.classes || [], cls = v.cls === undefined ? (o.cls0 === undefined ? '' : o.cls0) : v.cls, cp = cls ? (o.cap ? o.cap(cls) : { n: 0, cap: 0 }) : { n: 0, cap: 0 }, full = !!(cp.cap && cp.n >= cp.cap), day = v.day === undefined ? o.today : v.day,
-        sl = cls ? (o.slots ? o.slots(cls) : []) : [], allK = sl.map((x) => x.k), pickK = v.slots === undefined ? allK : String(v.slots).split(',').filter((k) => allK.includes(k)), sel = sl.filter((x) => pickK.includes(x.k)),
+        sl = cls ? (o.slots ? o.slots(cls) : []) : [], sel = sl,
         lab = (x) => (x.day || '') + ' ' + hm(x.s) + '–' + hm(x.e) + (x.room ? ' · ' + x.room : ''), busy = cls ? (o.mine || []).find((b) => b.k === cls) : null, clash = [];
       (o.mine || []).filter((b) => b.k !== cls).forEach((b) => (b.slots || []).forEach((y) => sel.forEach((x) => { if (y.day === x.day && hm(x.s) < hm(y.e) && hm(y.s) < hm(x.e)) clash.push(x.day + ' ' + hm(x.s) + '–' + hm(x.e) + ' · 지금 다니는 ' + b.name + ' ' + hm(y.s) + '–' + hm(y.e) + '와 겹침'); })));
       const lines = [this.winLine(cls ? (full ? '정원이 찼습니다(' + cp.n + '/' + cp.cap + '명) — 예정으로 저장, 자리가 나면 수강 시작' : '정원 ' + cp.n + ' → ' + (cp.n + 1) + (cp.cap ? ' / ' + cp.cap + '명' : '명')) : '클래스를 고르면 정원이 보입니다', full ? 'bad' : 'make')]
-        .concat(sel.length ? sel.map((x) => this.winLine(lab(x), 'ref', '이 클래스 시간표')) : (cls ? [this.winLine('이 클래스에는 아직 시간표가 없습니다', 'warn')] : [])).concat(clash.map((t) => this.winLine(t, 'bad')))
-        .concat([this.winLine(full ? '수강 시작일 비움 · 예정' : up(day || o.today) + '부터 수강 중', 'ref')]);
-      return { title: '수강 추가 · ' + o.nm, okT: full ? '예정으로 저장' : '등록',
-        okOff: o.can === false ? '새 수강은 원장 · 실장만 등록합니다' : !cls ? '클래스를 골라 주세요' : busy ? o.nm + '은(는) 이미 ' + nmOf(cls) + '을(를) 수강 중입니다' : sl.length > 1 && !sel.length ? '수강 시간을 하나 이상 골라 주세요' : !full && !day ? '수강 시작일을 정해 주세요' : '',
-        fields: [{ id: 'cls', label: '클래스', kind: 'pick', ph: '클래스 고르기', phSearch: '클래스 · 과목 · 강사로 찾기', v: cls, recent: 'hada-v3-recent-cls', opts: CL.map((c) => { const b = (o.mine || []).find((m) => m.k === c.k); return { v: c.k, t: c.t, sub: c.sub || '', lead: c.lead || '', group: c.group || '', dim: !!b, right: b ? '수강' : '', tip: b ? o.nm + '은(는) 이미 이 클래스에 수강 중입니다. 기간을 바꾸려면 그 등록을 여세요.' : '' }; }) }, { id: 'day', label: '수강 시작일', kind: 'date', pair: 'pair-start → 수강 종료일', src: 'input', v: day }].concat(sl.length > 1 ? [{ id: 'slots', label: '수강 시간(기본 전체)', kind: 'multi', v: pickK.join(','), opts: sl.map((x) => ({ v: x.k, t: lab(x) })) }] : []),
-        lnT: '이 일이 일으키는 것', lines, warn: clash.length ? '시간이 겹치는 수업이 있습니다 — 그래도 등록할 수 있습니다' : '', resultT: o.nm + ' · ' + (full ? '예정으로 저장했습니다' : '수강 추가했습니다'),
-        ok: () => { const z = o.save ? o.save({ cls, day: full ? '' : day, full, sel: sel.map((x) => x.k), all: !(sl.length > 1 && sel.length < sl.length) }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
+        .concat(cls && o.cells ? [this.winLine('진도교재 · 클래스가 고른 커리큘럼 칸마다 다음으로 생깁니다', 'make', o.cells(cls) + '권')] : []).concat(cls ? [this.winLine('시간 없음으로 생깁니다 — 저장한 뒤 시간표에서 넣습니다', 'warn', sl.length ? '이 클래스 시간표 ' + sl.map((x) => (x.day || '') + ' ' + hm(x.s)).join(' · ') : '이 클래스의 시간표가 없습니다')] : []).concat(clash.map((t) => this.winLine(t, 'bad')))
+        .concat([this.winLine(full ? '수강 시작일 비움 · 수강예정' : this.winD(day || o.today) + '부터 수강', 'ref')]);
+      return { title: '수강 추가 · ' + o.nm, okT: full ? '수강예정으로 저장' : '수강 추가',
+        okOff: o.can === false ? '새 수강은 원장 · 실장만 등록합니다' : !cls ? '클래스를 골라 주세요' : busy ? o.nm + '은(는) 이미 ' + nmOf(cls) + '을(를) 수강 중입니다' : !full && !day ? '수강 시작일을 정해 주세요' : '',
+        fields: [{ id: 'cls', label: '클래스', kind: 'pick', ph: '클래스 고르기', phSearch: '클래스 · 과목 · 강사로 찾기', v: cls, recent: 'hada-v3-recent-cls', opts: CL.map((c) => { const b = (o.mine || []).find((m) => m.k === c.k); return { v: c.k, t: c.t, sub: c.sub || '', lead: c.lead || '', group: c.group || '', dim: !!b, right: b ? '수강' : '', tip: b ? o.nm + '은(는) 이미 이 클래스에 수강 중입니다. 기간을 바꾸려면 그 등록을 여세요.' : '' }; }) }, { id: 'day', label: '수강 시작일', kind: 'date', pair: 'pair-start → 수강 종료일', src: 'input', v: day }],
+        lnT: '이 일이 일으키는 것', lines, warn: clash.length ? '이 클래스 시간표가 지금 다니는 수업과 겹칩니다 — 그래도 추가할 수 있습니다' : '', resultT: o.nm + ' · ' + (full ? '수강예정으로 저장했습니다' : '수강 추가했습니다'),
+        ok: () => { const z = o.save ? o.save({ cls, day: full ? '' : day, full, sel: [], all: false }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
   }
 },
 {
