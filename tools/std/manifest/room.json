@@ -11,6 +11,7 @@
  "domain": "plain",
  "extras": [
   "srv-rows.js",
+  "std/plain-info.js",
   "menus/class/room-extra.js"
  ]
 }

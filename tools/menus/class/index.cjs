@@ -19,7 +19,7 @@ module.exports = {
     { id: 'enr', std: true, m: [6, 1], title: '수강학생', tn: '학생', ttl: { t: ['클래스'], s: ['@'] }, tnShow: '수강', noun: '수강', unit: '건', tabs: [N.on, N.pause, N.plan, N.end], stChips: { vals: [N.on, N.pause, N.plan, N.end], now: [N.on, N.pause, N.plan], view: '수강', label: '상태' }, cols: ['클래스', '수강 시작일', '수강 종료일', '수강 시간', '수강 종료 사유'], sel: ['클래스', '수강 종료 사유'], num: [], date: ['수강 시작일', '수강 종료일'], dateDecl: { '수강 시작일': { kind: 'date', pair: 'pair-start → 수강 종료일', src: 'input', note: '수강 기간의 시작(enrollments.starts_on) — 끝 칸과 한 기간으로 보임(짝 열, 대표 261214)' }, '수강 종료일': { kind: 'date', pair: 'pair-end', src: 'input', note: '수강 기간의 끝(enrollments.ends_on)' } }, ro: { '수강 시간': 1 }, rows: [],
       after: "makeup" },
     { id: 'season', std: true, m: [6, 3], title: '시즌', baseTab: '시즌', baseAlt: { label: '시간표', to: 'ttstd' }, tn: '시즌', noun: '시즌', unit: '개', help: { '시작일': '시즌 기간 시작(비우면 시작 제한 없음)', '끝일': '시즌 기간 끝(비우면 계속)', '색': '시간표·캘린더에서 구분하는 색(보기용)' }, tabs: ['준비 중', '운영 중', '종료'], stChips: { vals: ['준비 중', '운영 중', '종료'], now: ['준비 중', '운영 중'], view: '시즌', label: '상태' }, cols: ['시작일', '끝일', '클래스', '색'], sel: ['색'], colX: { '색': { color: true } }, num: [], date: ['시작일', '끝일'], dateDecl: { '시작일': { kind: 'date', pair: 'pair-start → 끝일', src: 'input', note: '시즌 기간의 시작(비우면 시작 제한 없음) — 끝 칸과 한 기간으로 보임(짝 열)' }, '끝일': { kind: 'date', pair: 'pair-end', src: 'input', note: '시즌 기간의 끝(비우면 계속)' } }, cal: { '날짜': '시작일', '끝날': '끝일', view: 3, views: ['연간', '월간', '목록'] },   /* 처음 보기 = 표(5-메뉴 넓히기 ①) — 연간 캘린더(시즌 기간 막대)는 보기 전환으로 */ ro: { '클래스': '클래스가 시즌을 고릅니다(클래스 > 클래스의 시즌 칸)' }, defaults: {}, rows: [], after: "tt" },
-    { id: 'room', std: true, m: [6, 4], title: '강의실', tn: '강의실', noun: '강의실', unit: '개', help: { '정원': '이 방에 앉을 수 있는 인원(비워도 됨)', '층': '선택 — 건물 층·위치 메모', '색': '시간표·캘린더에서 구분하는 색(보기용)' }, tabs: ['사용 중', '사용 안 함'], cols: ['정원', '층', '색'], sel: ['색'], colX: { '색': { color: true } }, num: ['정원'], date: [], rows: [], after: "season" },
+    { id: 'room', std: true, m: [6, 4], title: '강의실', tn: '강의실', noun: '강의실', unit: '개', help: { '정원': '이 방에 앉을 수 있는 인원(비워도 됨)', '층': '선택 — 건물 층·위치 메모', '색': '시간표·캘린더에서 구분하는 색(보기용)' }, tabs: ['사용 중', '사용 안 함'], stChips: { vals: ['사용 중', '사용 안 함'], now: ['사용 중'], view: '강의실', label: '상태' }, cols: ['정원', '층', '색'], sel: ['색'], colX: { '색': { color: true } }, num: ['정원'], date: [], rows: [], after: "season" },
   ],
   gens: [
     { "out": "ClassStd", "gen": "build-std", "args": ["std-class"], after: "AttStd" },
@@ -32,6 +32,6 @@ module.exports = {
     enr: { files: ["../srv-rows.js", "../tt-store.js", "../bill-lib.js", "plain-info.js", "../menus/class/enr-extra.js"] },
     tt: { wrap: true, files: ["../srv-rows.js", "../tt-store.js", "../menus/class/tt-extra.js"] },
     season: { files: ["../srv-rows.js", "plain-info.js", "../menus/class/season-extra.js"] },
-    room: { files: ["../srv-rows.js", "../menus/class/room-extra.js"] },
+    room: { files: ["../srv-rows.js", "plain-info.js", "../menus/class/room-extra.js"] },
   },
 };
