@@ -4,8 +4,9 @@
   //   보조창 = 정보 · 등록 명단(끼워 넣는 보기, 학생 > 수강학생 등록 줄). 종강하기 = 줄 메뉴(오늘로 종강일 + 공용 시간표 줄도 오늘로 끝냄, 되돌리기 가능)
   SPEC() { return this._spec || (this._spec = {
     noun: '클래스', unit: '개', tn: '클래스', add: { ways: '한 개' }, baseTab: '클래스 목록',
-    aside: { label: '클래스 상세 서랍', tabs: ['정보'], ntabs: ['수강학생', '시간표'], ntEm: (r, tab, c) => this.clAsEm(r, c, tab), infoAside: true, head: (r) => ({ info: [r.subj, r.grade, r.tch].filter(Boolean) }), blocks: (r, c) => ({ info: this.plInfo(r) }), help: this.clHelp(),
-      page: { blocks: (r) => ({ info: this.plInfo(r) }), tabs: ['정보'] } },   /* 6-2 클래스(대표 261221 메뉴-탭 초안): 보조창 = 개별 페이지 = 정보(정보 줄 부품 plain-info) · 수강학생 · 시간표(읽기). 커리큘럼 탭은 서버 판 뒤. 빈 보조창 = 할 일 도우미(help) */
+    help: { t: '클래스를 누르면 정보 · 수강학생 · 커리큘럼 · 시간표가 열립니다. 커리큘럼 탭은 이 클래스가 고른 칸만 보이고, 전체 보기를 켜면 진한 칸이 고른 칸입니다. 흐린 칸을 누르면 그 칸을 받고, 고른 칸을 누르면 학생이 사용 중 · 사용 안 함으로 나뉘어 열립니다.' },   /* 제목 옆 ⓘ 도움말(커리큘럼 탭 아래 안내 문장을 여기로, 대표 261221 커리큘럼-지도-배치) */
+    aside: { label: '클래스 상세 서랍', tabs: ['정보'], ntabs: ['수강학생', '커리큘럼', '시간표'], ntEm: (r, tab, c) => this.clAsEm(r, c, tab), infoAside: true, head: (r) => ({ info: [r.subj, r.grade, r.tch].filter(Boolean) }), blocks: (r, c) => ({ info: this.plInfo(r) }), help: this.clHelp(),
+      page: { blocks: (r) => ({ info: this.plInfo(r) }), tabs: ['정보'] } },   /* 6-2 클래스(대표 261221 메뉴-탭 초안): 보조창 = 개별 페이지 = 정보(정보 줄 부품 plain-info) · 수강학생 · 커리큘럼(6-3b — 과목 지도 화면을 이 클래스로 끼움) · 시간표(읽기). 빈 보조창 = 할 일 도우미(help) */
     view: 0,
     stChips: { vals: ['운영 중', '개강 예정', '종강'], now: ['운영 중', '개강 예정'], view: '클래스', label: '상태' },   /* R1: 상태 탭 → 칩(기본 = 지금 할 것) */
     tabs: [
@@ -176,15 +177,21 @@
   //   엔진 대기: 시간표 탭의 주 캘린더 · 수강학생 탭 3분할은 page-embed(E2) 뒤에 선언으로 바꿈. 지금은 기존 끼움(clTtEm · clStuEm) 그대로.
   /* 6-2: 보조창 '시간표' = 읽기(공용 tt-store ttRoEm — 요일 × 시각 격자에 이 클래스 줄만). 고치기 · 끌어 넣기는 클래스 › 시간표(6-7 판). 위 clTtEm(고치는 격자)은 6-7에서 다시 쓸 때까지 부르지 않음 */
   clTtRoEm(r) { const k0 = this.rowKey(r); return this.ttRoEm({ id: 'clsttro', pk: k0, on: (x) => x.cls === k0, label: (x) => x.room || '', note: '읽기 전용입니다 — 시간표는 클래스 › 시간표에서 넣고 고칩니다.' }); }
-  /* 빈 보조창 할 일 도우미 묶음(6-2 초안 — 커리큘럼 칸은 커리큘럼 판 뒤에 더함) */
+  /* 빈 보조창 할 일 도우미 묶음(6-2 초안 · 6-3b 커리큘럼 없음 = 과목 지도에서 고른 칸 0) */
   clHelp() { const T = () => this.today(), dd = (v) => String(v || '').replace(/\./g, '-').slice(0, 10), in7 = (v) => { const d = dd(v); if (!d) return false; const n = Math.round((new Date(d + 'T00:00:00') - new Date(T() + 'T00:00:00')) / 86400000); return n >= 0 && n <= 7; };
     return [
       { t: '정원 초과', test: (r) => r.status !== '종강' && !!r.cap && r.n > r.cap, sub: (r) => r.n + '/' + r.cap + '명' },
       { t: '담당강사 없음', test: (r) => r.status !== '종강' && !String(r.tch || '').trim() },
       { t: '시간표 없음', test: (r) => r.status !== '종강' && !(r.ttl || []).length },
+      { t: '커리큘럼 없음', test: (r) => r.status !== '종강' && !r.tmp && !this.clCellN(r) },
       { t: '곧 개강', test: (r) => r.status === '개강 예정' && in7(r.sd), sub: (r) => r.sd },
       { t: '곧 종강', test: (r) => r.status === '운영 중' && in7(r.edd), sub: (r) => r.edd }]; }
-  clAsEm(r, c, tab) { return tab === '수강학생' ? this.clStuEm(r) : tab === '시간표' ? this.clTtRoEm(r) : null; }
+  clAsEm(r, c, tab) { return tab === '수강학생' ? this.clStuEm(r) : tab === '커리큘럼' ? this.clCurrEm(r) : tab === '시간표' ? this.clTtRoEm(r) : null; }
+  /* 6-3b 커리큘럼 탭(대표 261221 결정 화면/클래스-커리큘럼-탭) = 라이브러리 › 커리큘럼(과목 지도 교차표) 화면을 그대로 끼움 — 보조창 · 개별 페이지 한 벌(menu.aside). 거르기 '고른 클래스 포함 <이 클래스>'를 받은 그 화면이 클래스 몫으로 그림(curr-extra cxCm*: 고른 칸만 · 전체 보기 · 칸 받기 · 칸 학생 · 교재 등록) */
+  clCurrEm(r) { return { id: 'clcurr', pk: this.rowKey(r), t: '커리큘럼', unit: '칸', kinds: ['list'], kind: 'list', rows: () => [], key: () => '', line: () => ({ t: '' }), none: '커리큘럼은 앱 안에서 열립니다 (라이브러리 › 커리큘럼)', perm: { add: false, edit: false },
+    menu: { at: '#/라이브러리/커리큘럼', f: ['고른 클래스', '포함', r.name], aside: true } }; }
+  // 이 클래스가 과목 지도에서 고른 칸 수 — 예시 = 커리큘럼 화면 저장(lx.cel[].cls = 고른 클래스 이름), 서버 = 칸이 붙은 반 교재(반교재목록 칸id, 아래 srvWrap)
+  clCellN(r) { const T = Math.floor(Date.now() / 2000); if (!this._clCx || this._clCxT !== T) { this._clCxT = T; this._clCx = (this.calLx('currstd') || {}).cel || []; } return this._clCx.filter((c) => (c.cls || []).indexOf(r.name) >= 0).length; }
   clRecEm(r) { return { t: '기록', id: 'cl-rec', kinds: ['list'], kind: 'list', rows: () => [], key: (x) => x.k, line: (x) => ({ t: x.t }), perm: { add: false, edit: false },
     rec: { rows: () => [], opt: { t: '기록', none: '이 클래스에 남긴 기록이 없습니다', addT: '기록 남기기', add: () => this.recFlash('클래스 기록 저장은 아직 서버 항목이 없어 열리지 않았습니다') } } }; }   /* 기록 탭 = 공용 기록 부품(rec-list, 대표 261213). 클래스에는 아직 기록 원천이 없어 줄은 비어 있음 — 원천(서버 항목)이 생기면 rows에 연결 */
   clLessonEm(r) { const nm = r.name || '', SC = (s) => ((this.optClr && this.optClr({ '예정': '파랑', '진행 중': '노랑', '채점 중': '주황', '완료': '초록' }[s] || '기본')) || this.OPTPAL0()[0].slice(2, 4));
@@ -281,7 +288,7 @@
     return Promise.all([this.clSrvGet('직원목록'), this.clSrvGet('반교재목록'), this._srvLibTry ? null : this.clSrvGet('라이브러리목록')]).then((A) => {
       const S = A[0], B = A[1], Lb = A[2]; this._srvLibTry = 1;
       if (S) this._srvStf = S.map((x) => { const C = x.cells || {}; return { v: String(x.row), n: this.srvT(C['이름']), br: this.srvT(C['관']), t: this.srvT(C['이름']) + (this.srvT(C['관']) ? ' · ' + this.srvT(C['관']) : '') }; });   /* 직원 id = 직원목록 줄 row(서버 답) */
-      if (B) { const M = {}; B.forEach((x) => { const C = x.cells || {}, cid = String(C['클래스id'] && C['클래스id'].v != null ? C['클래스id'].v : this.srvT(C['클래스id'])); (M[cid] = M[cid] || []).push({ id: String(x.row), n: this.srvT(C['라이브러리']), lib: String(C['라이브러리id'] && C['라이브러리id'].v != null ? C['라이브러리id'].v : this.srvT(C['라이브러리id'])), kind: this.srvT(C['종류']), ord: Number(this.srvT(C['순서'])) || 0, c: C['순서'] }); }); Object.keys(M).forEach((k) => M[k].sort((a, b) => a.ord - b.ord)); this._srvBk = M; }
+      if (B) { const M = {}; B.forEach((x) => { const C = x.cells || {}, cid = String(C['클래스id'] && C['클래스id'].v != null ? C['클래스id'].v : this.srvT(C['클래스id'])); (M[cid] = M[cid] || []).push({ id: String(x.row), n: this.srvT(C['라이브러리']), lib: String(C['라이브러리id'] && C['라이브러리id'].v != null ? C['라이브러리id'].v : this.srvT(C['라이브러리id'])), kind: this.srvT(C['종류']), ord: Number(this.srvT(C['순서'])) || 0, c: C['순서'], cell: this.srvT(C['칸id']) }); }); Object.keys(M).forEach((k) => M[k].sort((a, b) => a.ord - b.ord)); this._srvBk = M; }
       if (Lb) this._srvLib = Lb.map((x) => ({ v: String(x.row), t: this.srvT((x.cells || {})['이름']) })).filter((x) => x.t);   /* 서버 라이브러리 보기가 없으면 비어 있음 → 교재 더하기 단추가 꺼짐 */
       this.setState({ srvRows: (this.state.srvRows || []).slice() });
     }, () => null);
@@ -305,5 +312,5 @@
     return S;
   }
   plPerm() { return undefined; }
-  static { this.srvWrap({ clData0() { return this.clDataSrv(); }, plPerm() { return this.clSrvPerm(); }, libAct(o, act, names) { return this.constructor.srvCommon().libAct.call(this, o, act, names); }, clEdCommit(o) { return this.clSrvCommit(o); }, clEnd(o, r) { return this.clSrvEnd(o, r); }, srvLoad(o) { return o.call(this).then((r) => (r && r.ok ? this.clSrvLoadX().then(() => r) : r)); }, clData(o) { const R = o.call(this), M = this._srvCS || {}; return R.map((r) => (M[r.k0] ? Object.assign({}, r, { status: M[r.k0].st, n: M[r.k0].n === '' ? r.n : M[r.k0].n }) : r)); }, renderVals(o) { return this.srvEmpty(o.call(this)); } }); }
+  static { this.srvWrap({ clData0() { return this.clDataSrv(); }, clCellN(o, r) { return this.clSrvId(r) ? this.clSrvBooks(r).filter((b) => b.cell).length : 0; }, plPerm() { return this.clSrvPerm(); }, libAct(o, act, names) { return this.constructor.srvCommon().libAct.call(this, o, act, names); }, clEdCommit(o) { return this.clSrvCommit(o); }, clEnd(o, r) { return this.clSrvEnd(o, r); }, srvLoad(o) { return o.call(this).then((r) => (r && r.ok ? this.clSrvLoadX().then(() => r) : r)); }, clData(o) { const R = o.call(this), M = this._srvCS || {}; return R.map((r) => (M[r.k0] ? Object.assign({}, r, { status: M[r.k0].st, n: M[r.k0].n === '' ? r.n : M[r.k0].n }) : r)); }, renderVals(o) { return this.srvEmpty(o.call(this)); } }); }
   // ●클래스

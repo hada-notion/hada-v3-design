@@ -6,7 +6,7 @@ module.exports = {
   menu: "library",
   screens: [
     { id: "pgmstd", file: "ProgramStd.dc.html", menus: [[5, 1]], after: "schcalstd" },   // 라이브러리 › 프로그램 = 교재 저장에서 종류='프로그램'만(서버 판 69)
-    { id: "currstd", file: "CurriculumStd.dc.html", menus: [[5, 2], [5, 6]], after: "pgmstd" },   // 라이브러리 › 커리큘럼 = 과목 지도(교차표, 판 118 · 대표 261221) — 사이드에 보이는 '과목' 칸(5,6)도 이 화면이 맡음(커리큘럼 칸은 사이드에서 숨김 · 주소는 열림)
+    { id: "currstd", file: "CurriculumStd.dc.html", menus: [[5, 2], [5, 6]], after: "pgmstd" },   // 라이브러리 › 커리큘럼 = 과목 지도(교차표, 판 118 · 대표 261221) — 사이드 이름 · 제목 · 주소 모두 '커리큘럼'(지금 '과목' 자리 · 순서 · 아이콘 그대로), 옛 '과목' 칸(5,6)은 숨김 — 옛 저장 자리 · 옛 주소 #/라이브러리/과목은 커리큘럼으로 이어 줌(build-app AL · 틀 movedMenus). 근거: 서버 저장소 docs/결정/화면/커리큘럼-메뉴-이름.md(261221 대표)
     { id: "materialstd", file: "MaterialStd.dc.html", menus: [[5,5]], after: "currstd" },   // 라이브러리 › 자료 = 자료실 저장(hada-v3-files)의 구분 '학습 자료'만 보는 표 페이지(tools/std/build-std.cjs · 261211 대표)
   ],
   // lib · prog는 std: 1 — SCREENS 줄 없이 build-app이 화면을 자동 추가
