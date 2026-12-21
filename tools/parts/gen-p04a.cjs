@@ -199,7 +199,7 @@ const build = () => {
     const g = gridVals({ cols: [{ id: "n", label: "이름", w: 150, k: "N" }, { id: "s", label: "학교 · 학년", w: 160, k: "X" }, { id: "e", label: "등록", w: 150, k: "X" }, { id: "t", label: "상태", w: 110, k: "C" }],
       rows: [{ name: "예시 학생 A", cells: ["예시 학생 A", "예시중 · 중2", "수학 · 영어", ["재원", "진행"]] }, { name: "예시 학생 B", sel: true, cells: ["예시 학생 B", "예시중 · 중3", "수학", ["재원", "진행"]] }, { name: "예시 학생 C", cells: ["예시 학생 C", "예시고 · 고1", "영어 (종료)", ["퇴원", "끝"]] }] });
     use("grid", g);
-    out.push(card("08", "표 · 행", 760, "모든 표 화면(학생 · 직원 · 클래스 …) — 표 칸 모양은 C-P04b/C-P37 표 보기가 이어서 설명", "행 전체가 눌림. 선택 행은 연한 파랑, 머리는 위에 붙고(sticky) 첫 칸 체크로 전체 선택. 열 머리를 누르면 메뉴, 끌면 순서, 가장자리를 끌면 너비. 칸 안 모양은 칸 종류(이름 · 글 · 칩 · 점 · 진행 막대)가 정함.",
+    out.push(card("08", "표 · 행", 760, "모든 표 화면(학생 · 직원 · 클래스 …) — 표 칸 모양은 C-P04b/C-P37 표 보기가 이어서 설명", "행 전체가 눌림. 선택 행은 연한 파랑, 머리는 위에 붙고(sticky) 열 머리를 누르면 메뉴, 끌면 순서, 가장자리를 끌면 너비. 칸 안 모양은 칸 종류(이름 · 글 · 칩 · 점 · 진행 막대)가 정함.",
       "tpl/table-grid.html · menus/parts/grid-lib.js(trows · gcols)",
       well(`<div style="overflow:hidden;max-width:100%">${inst(T.grid, g)}</div>`), "실제"));
   }
@@ -213,7 +213,7 @@ const build = () => {
     const g = gridVals({ cols: [{ id: "n", label: "이름", w: 140, k: "N" }, { id: "s", label: "학교", w: 110, k: "X" }, { id: "y", label: "학년", w: 80, k: "G" }, { id: "e", label: "등록", w: 120, k: "X" }, { id: "a", label: "이번 주 출석", w: 150, k: "V" }, { id: "t", label: "상태", w: 120, k: "C" }],
       rows: [{ name: "예시 학생 A", sel: true, cells: ["예시 학생 A", "예시중", ["중2", "blue"], "수학 · 영어", ["출석 3/3", 100, "초록"], ["재원", "진행"]] }, { name: "예시 학생 B", cells: ["예시 학생 B", "예시중", ["중3", "purple"], "수학", ["출석 2/3", 67, "주황"], ["재원", "진행"]] }, { name: "예시 학생 C", cells: ["예시 학생 C", "예시고", ["고1", "green"], "수강 전", ["해당 없음", 0, "회색"], ["신규문의", "대기"]] }] });
     use("grid", g);
-    out.push(card("10", "6열 학생 표 (머리 전체 선택 · 이번 주 출석 열)", 880, "학생 화면 표 — 이름 · 학교 · 학년 칩 · 등록 · 이번 주 출석 · 상태", "머리는 위에 붙고(sticky) 첫 칸 체크로 전체 선택. 첫 행은 선택 상태(연한 파랑). 학교는 글 칸, 학년은 옵션 칩 칸, 출석은 글 + 진행 막대 칸, 상태는 점 + 글자 칸.",
+    out.push(card("10", "6열 학생 표 (머리 전체 선택 · 이번 주 출석 열)", 880, "학생 화면 표 — 이름 · 학교 · 학년 칩 · 등록 · 이번 주 출석 · 상태", "머리는 위에 붙고(sticky) 첫 행은 선택 상태(연한 파랑). 학교는 글 칸, 학년은 옵션 칩 칸, 출석은 글 + 진행 막대 칸, 상태는 점 + 글자 칸.",
       "tpl/table-grid.html · menus/parts/val-lib.js(valMake) · menus/parts/grid-lib.js",
       well(`<div style="overflow:hidden;max-width:100%">${inst(T.grid, g)}</div>`), "실제"));
   }
@@ -259,7 +259,7 @@ function fmInst(state) { const o = new FMCLS(); o.state = Object.assign({}, stat
 
 // ── 표 줄 값(엔진 grid-lib trows · tcols 와 같은 이름 · 꼴) ──
 function gridVals({ cols, rows }) {
-  const rowH = 45, W = cols.map((c) => c.w), gcols = "48px" + W.map((w) => " " + w + "px").join("") + " 48px";
+  const rowH = 45, W = cols.map((c) => c.w), gcols = "0px" + W.map((w) => " " + w + "px").join("") + " 48px";
   const base = (k) => ({ gc: k + 2, zi: 1, tx: 0, ty: "0px", tr: "none", cbg: "transparent", ms: "", ml: "" });
   const tcols = cols.map((c, k) => ({ id: c.id, gc: k + 2, ink: C("회색-6"), label: c.label, bg: "transparent", zi: 1, tx: 0, tr: "none", menu: false, rsBg: C("회색-3") }));
   const trows = rows.map((r) => ({ isRow: true, name: r.name, rsk: r.name, fl: "0", dg: "", dposT: "", bgv: r.sel ? C("파랑-2") : C("회색-1"), bi: `linear-gradient(${C("회색-2")},${C("회색-2")})`, br: "no-repeat", bs: "100% 1px", bp: "0 0", bar: "", act: false, chk: !!r.sel, mShow: false, mOn: false, mItems: [],

@@ -27,20 +27,8 @@ const SNAPJS = fs.readFileSync(path.join(__dirname, "p37-snap.js"), "utf8").repl
   };
   const clickText = (pg, t) => pg.evaluate((t) => { const e = [...document.querySelectorAll("button,[role=menuitem],div,span")].filter((x) => x.children.length === 0 || x.tagName === "BUTTON").find((x) => x.textContent.trim() === t && x.getBoundingClientRect().width > 0); if (e) e.click(); return !!e; }, t);
 
-  // ── 01 선택 막대 · 06 추가 안내 · 02 관 전환 · 03 관 추가 · 08 보조창 머리 (학생 재원생 화면)
+  // ── 06 추가 안내 · 02 관 전환 · 03 관 추가 · 08 보조창 머리 (학생 재원생 화면)
   let pg = await open("stu.html");
-  await pg.locator("input[type=checkbox]").nth(1).click({ force: true }); await W(300);
-  await pg.locator("input[type=checkbox]").nth(3).click({ force: true }); await W(600);
-  const BAR = "document.querySelector('[role=toolbar][aria-label=\"선택한 학생 동작\"]')";
-  await snap(pg, "p36-bar", BAR);
-  await pg.hover("[role=toolbar] button:nth-of-type(2)"); await W(300);
-  await snap(pg, "p36-bar-hover", BAR);
-  await pg.mouse.move(700, 600);
-  await pg.evaluate(() => [...document.querySelectorAll("[role=toolbar] button")].find((x) => /휴지통/.test(x.textContent)).click()); await W(700);
-  await snap(pg, "p36-toast", "[...document.querySelectorAll('[role=status]')].find(e=>/되돌리기/.test(e.textContent)&&e.getBoundingClientRect().width>0)");
-  await pg.close();
-
-  pg = await open("stu.html");
   const ADD = "document.querySelector('[data-addbtn]').parentElement";
   await snap(pg, "p36-add", ADD);
   await pg.hover("[data-addbtn]"); await W(400);

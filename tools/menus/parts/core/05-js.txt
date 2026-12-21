@@ -12,7 +12,7 @@
     const t = e && e.target; if (!t || !t.closest || t.closest('input,textarea,[contenteditable]')) return; const ev = t.closest('.cal-ev[data-rk]'), rn = ev ? null : t.closest('[data-rsk],[data-rn]'); if (!ev && !rn) return; const D = this.rows(); let r = null;
     if (ev) { const rk = String(ev.getAttribute('data-rk')).split('§')[0]; r = D.find((x) => this.rowKey(x) === rk) || D.find((x) => x.name === rk); } else { const k = rn.getAttribute('data-rsk'); r = (k && D.find((x) => this.sk(x) === k)) || D.find((x) => x.name === rn.getAttribute('data-rn')); }   /* 줄 열쇠로(같은 이름 두 줄) */
     if (!r) return; if (e.preventDefault) e.preventDefault(); this.cmOpen(this.sk(r), e.clientX, e.clientY); }
-  delKeyDown(e) {   /* (옛 이름 delKey가 줄 열쇠 함수와 겹쳐 눌러도 안 되던 것을 수정됨, 261210) Delete · Backspace = 보조창에 열린 줄(표에서 체크한 줄이 있으면 그 줄들 — 보조창이 닫혀 있어도, 대표 261210) 휴지통으로, 알림에서 되돌리기(대표 261209) */
+  delKeyDown(e) {   /* (옛 이름 delKey가 줄 열쇠 함수와 겹쳐 눌러도 안 되던 것을 수정됨, 261210) Delete · Backspace = 보조창에 열린 줄 하나를 휴지통으로(줄 체크는 두지 않음, 대표 261221 표-체크-없음), 알림에서 되돌리기(대표 261209) */
     if (!e || (e.key !== 'Delete' && e.key !== 'Backspace') || e.ctrlKey || e.metaKey || e.altKey) return false; const t = e.target; if (t && t.closest && t.closest('input,textarea,select,[contenteditable]') && !(e.key === 'Delete' && t.type === 'checkbox')) return false;
     const S = this.state, D = this.rows(); const sel = Object.keys(S.sel || {}); if (S.nwId || (!sel.length && (S.none || S.aside === false))) return false; const names = sel.length ? D.filter((r) => (S.sel || {})[this.sk(r)]) : (D[S.row] ? [D[S.row]] : []); if (!names.length || !names[0].name) return false;
     if (this.trashNo()) { this.flash(this.trashNo()); return true; } this.setState({ cm: null }); this.libAct('del', names); return true; }
@@ -235,7 +235,7 @@
       if (S.none || this.isChart(S.stab || 0) || S.row == null) return;
       const fl = this._flat || [], data = this._data || []; if (!fl.length) return;
       const cur = data[S.row] ? fl.findIndex((x) => x.name === data[S.row].name) : -1; if (cur < 0) return;
-      if (K === 'Enter') { if (t && t.closest && t.closest('button,a,[role=tab]')) return; if (e.preventDefault) e.preventDefault(); const sel = Object.assign({}, S.sel || {}); const nm = this.sk(fl[cur]); if (sel[nm]) delete sel[nm]; else sel[nm] = true; this.setState({ sel, anc: nm }); return; }
+      if (K === 'Enter') { if (t && t.closest && t.closest('button,a,[role=tab]')) return; return; }
       let nx;
       if (this.cfgOf().vw.mode >= 1) {
         // 카드 격자 · 목록(열 1개): ←→ 같은 줄 앞뒤, ↑↓ 위아래 줄 같은 칸 (영역이 바뀌면 다음 영역 같은 칸 또는 마지막 칸). 열 수는 화면의 격자에서 읽음(auto-fill)
@@ -250,7 +250,7 @@
         nx = fl.findIndex((x) => x.name === G[ts][tc]); if (nx < 0) return;
       } else { if (K === 'ArrowLeft' || K === 'ArrowRight') return; nx = Math.max(0, Math.min(fl.length - 1, cur + (K === 'ArrowDown' ? 1 : -1))); }
       if (e.preventDefault) e.preventDefault();
-      let sel = S.sel || {}, anc = this.sk(fl[nx]); if (e.shiftKey) { const ai = fl.findIndex((x) => this.sk(x) === (S.anc || this.sk(fl[cur]))), a0 = ai < 0 ? cur : ai; sel = {}; for (let j = Math.min(a0, nx); j <= Math.max(a0, nx); j++) sel[this.sk(fl[j])] = true; anc = this.sk(fl[a0]); }
+      const sel = {}, anc = this.sk(fl[nx]);
       this.setState({ row: data.indexOf(fl[nx]), none: false, aside: true, sel, anc, cs: S.cs ? { rk: fl[nx].name, a: S.cs.a } : S.cs });
       if (typeof requestAnimationFrame !== 'undefined' && typeof document !== 'undefined' && document.querySelector) requestAnimationFrame(() => { const nk = this.sk(fl[nx]); this.rowShow('.tbx-row[data-rsk="' + nk + '"]', (r) => this.sk(r) === nk); });   /* 줄 찾기 = 열쇠(같은 이름 줄이 여럿이어도 — 상담 제목 자동 261210) */
     };
