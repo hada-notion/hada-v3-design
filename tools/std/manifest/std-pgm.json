@@ -16,6 +16,7 @@
  "variant": "과정",
  "extras": [
   "std/lib-seed.js",
+  "menus/library/lib-info.js",
   "menus/library/lib-extra.js",
   "menus/library/pgm-extra.js",
   "menus/library/subj-pick.cjs"

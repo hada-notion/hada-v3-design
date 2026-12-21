@@ -1,8 +1,8 @@
   // ── 라이브러리 정보 줄(5-5 메뉴 넓히기, 대표 261221 Q46): 표 칸(명세 cols) → 학생과 같은 정보 줄 부품(info-lib · 머리 · 구역 · 줄). 보조창 · 개별 페이지 정보 탭이 이것 하나를 씀 ──
   //   고침 = 표 칸과 같은 길(cellKey · ceOptsOf · ceCheck · cellRule → 명세 hooks edBuild · edCommit, 열 set이면 set) — 저장 · 되돌리기 알림이 표와 같음. 못 고치는 칸(자동 · 고정)은 이유 한 줄
-  //   o = { title, menu: [큰 메뉴, 하위 메뉴], secs: [{ t, cols: [열 이름] }](없으면 '기본' 하나에 모든 열), skip: [뺄 열], mk: { 열 이름: 특수속성 종류(학교 · 클래스 · 교재 · 학생) }, narrow }
-  lbInfo(r, o) { const me = this, P = this.SPEC(), O = o || {}, MK = O.mk || {}, skip = O.skip || [];
-    const C = (P.cols || []).filter((c) => c && c.name && c.type !== 'img' && c.name !== P.tn && !c.hide && skip.indexOf(c.name) < 0);
+  //   o = { title, menu: [큰 메뉴, 하위 메뉴], secs: [{ t, cols: [열 이름] }](없으면 '기본' 하나에 모든 열), skip: [뺄 열] 또는 (줄) => [뺄 열], mk: { 열 이름: 특수속성 종류(학교 · 클래스 · 교재 · 학생) }, narrow, more(줄) → 정보 줄 앞에 둘 다른 블록(예: 표지 그림 img) }
+  lbInfo(r, o) { const me = this, P = this.SPEC(), O = o || {}, MK = O.mk || {}, skip = (typeof O.skip === 'function' ? O.skip(r) : O.skip) || [];
+    const C = (P.cols || []).filter((c) => c && c.name && c.type !== 'img' && c.name !== P.tn && skip.indexOf(c.name) < 0);
     const row = (c) => { const a = c.name, mk = MK[a] || '', cm = me.ceMselCol ? me.ceMselCol(a) : null, txt = String(me.attrText(r, a) || '').trim();
       const SC = me.colSet ? me.colSet(a) : null, X = me.edXOf ? me.edXOf(r, a, null) : null, k = SC ? (SC.key || 'set:' + a) : me.cellKey(r, a), ed = k && !SC ? (me.HK().edBuild(r) || {}) : {};
       const names = cm ? txt.split(/\s*,\s*/).filter(Boolean) : [];
@@ -22,5 +22,5 @@
     const secs = (O.secs || [{ t: '기본', cols: C.map((c) => c.name) }]).map((s) => ({ t: s.t, rows: s.cols.map((n) => by[n]).filter(Boolean).map(row) })).filter((s) => s.rows.length);
     return { title: O.title || ((P.noun || '') + ' 정보'), row: this.rowKey(r), menu: O.menu || [], narrow: !!O.narrow, secs }; }
   /* 보조창 · 개별 페이지에 정보 줄을 얹음(학교와 같은 꼴: infoAside = 보조창 몸통에 정보 탭, 개별 페이지 = 넓은 꼴) — A = 명세 aside(고쳐서 돌려줌), o = lbInfo 선택 */
-  lbAside(A, o) { const me = this, B0 = A.blocks, P0 = A.page || {}, I = (r, nar) => ({ info: me.lbInfo(r, Object.assign({}, o, { narrow: nar })) });
+  lbAside(A, o) { const me = this, B0 = A.blocks, P0 = A.page || {}, I = (r, nar) => Object.assign({}, o.more ? o.more(r) : {}, { info: me.lbInfo(r, Object.assign({}, o, { narrow: nar })) });
     return Object.assign(A, { infoAside: true, blocks: (r, c, tab) => (tab && tab !== '정보' && B0 ? B0(r, c, tab) : I(r, true)), page: Object.assign({}, P0, { blocks: (r, c, tab) => (tab && tab !== '정보' && B0 ? B0(r, c, tab) : I(r, false)) }) }); }
