@@ -389,25 +389,17 @@
     this.setState(st); this.csShow(); this.ceGhost(); return true;
   }
   // 마지막 줄에서 Shift+Enter = 새 줄(대표 261211 "노션처럼"): 이 탭에서 줄 추가가 되는 곳(표 끝 [추가]과 같은 판단 emptyOf.add)에서만.
-  //   추가 불가(읽기 전용 · 고정 기록 · 서버 모드)면 아무 일 없음. 새 줄 = [추가]과 같은 길(addNew): 보조창 새 줄 입력이면 그 첫 칸에, 표에 바로 생기면 그 줄 첫 칸 입력창에 포커스
+  //   추가 불가(읽기 전용 · 고정 기록 · 서버 모드)면 아무 일 없음. 새 줄 = [추가]과 같은 길(addNew): 등록 창이면 그 이름 칸에 포커스. 표 안에서 새 줄 칸을 바로 여는 길은 없음(C2 — 등록은 보조창)
   // 줄 열기(대표 261221 Q2 · Q17): 제목 칸 '열기' 단추 · Space = 고른 칸의 줄을 보조창으로. 칸 고름 · 탭은 그대로
   csRowOpen(r0) { const c = this.state.cs, r = r0 || (c && typeof c === 'object' ? (this._flat || []).find((x) => (c.key ? this.sk(x) === c.key : x.name === c.rk)) : null); if (!r || r.draft || this.asideBlock()) return false; const i = this.rows().findIndex((x) => this.sk(x) === this.sk(r)); if (i < 0) return false; this.setState({ row: i, none: false, aside: true, mm: null }); return true; }
   csAddRow() {
     const S = this.state, c = S.cs, fl = this._flat || [], C = this._csCols || []; if (!c || !fl.length || !C.length) return false;
     const ri = fl.findIndex((x) => (c.key ? this.sk(x) === c.key : x.name === c.rk)); if (ri !== fl.length - 1) return false;
     if (((this.cfgOf().vw || {}).mode ?? 0) !== 0 || !this.emptyOf(S.stab || 0).add || this.addBusy()) return true;
-    const n0 = this.rows().length; this.setState({ cs: null, ce: null }); this.addNew();   /* 숨은 표 칸 입력창이 포커스를 붙잡지 않게 먼저 풀기 */
+    const AT = this.AT(), by = {}; (this.cfgOf().gr || []).forEach((i) => { if (AT[i]) by[AT[i]] = this.attrText(fl[ri], AT[i]); });   /* 묶은 표에서는 고른 줄의 묶음 값도 채움(Q6) */ this.setState({ cs: null, ce: null }); this.addNew(null, Object.keys(by).length ? by : undefined);   /* 숨은 표 칸 입력창이 포커스를 붙잡지 않게 먼저 풀기 */
     if (typeof setTimeout === 'undefined') return true;
     if (this.state.nwId) { let k = 0; const fo = () => { const el = document.querySelector('[data-nwname]'); if (el && el.focus) el.focus(); if ((!el || document.activeElement !== el) && k++ < 20) setTimeout(fo, 40); }; setTimeout(fo, 60); return true; }   /* 보조창 새 줄 입력(학생 등) = 그 이름 칸에(보조창이 그려질 때까지 다시 해 봄) */
-    let n = 0; const go = () => { const S2 = this.state, D = this.rows(), r = D.length > n0 ? D[S2.row] : null, C2 = this._csCols || [], f2 = this._flat || [];
-      if (!r || !f2.some((x) => this.sk(x) === this.sk(r))) { if (n++ < 30) setTimeout(go, 30); return; }
-      const okA = (x) => { const cA = (this.SPEC().cols || []).find((y) => y.name === x); return !!this.cellKey(r, x) && !(cA && (cA.act || cA.ro)) && typeof this.edXOf(r, x, null) !== 'string' && !(this.fType && this.fType(x) === 'img'); }, L = C2.filter(okA);   /* 고칠 수 있는 칸만 — 첫 칸부터 열어 보고 안 열리면(저절로 만들어지는 상담 이름 등) 다음 칸 */
-      let j = 0, m = 0; const pick = () => { this.setState({ cs: { rk: r.name, a: L[j] || C2[0], key: this.sk(r) } }); this.csShow(); m = 0; setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(op)), 30); };   /* 고른 칸이 다 그려진 뒤 자리를 잼 */
-      const op = () => { const rw = document.querySelector('.tbx-row[data-rsk="' + this.sk(r) + '"]'), el = rw && rw.querySelector('[data-cs="1"]'); if (!el) { if (m++ < 30) setTimeout(op, 30); return; }   /* 새 줄의 그 칸이 그려진 뒤에 엶(옛 선택 칸에 붙지 않게) */
-        if (!L[j]) { this.ceGhost(); return; } if (!this.ceOpen({ target: el }, r, L[j])) { j++; if (j < Math.min(L.length, 4)) pick(); else this.ceGhost(); return; }
-        setTimeout(() => { const i = document.querySelector('input[data-ce]'); if (i) { i.focus(); if (i.select) i.select(); } }, 0); };
-      pick(); };
-    setTimeout(go, 30); return true;
+    return true;
   }
   // mid = 보조창에서 온 이동: 칸을 가장 잘 보이는 곳(가운데)으로(대표 261208), 아니면 가장 가까운 끝으로
   cellFit(el, minW) {   /* 선택·편집하는 칸이 표 오른쪽 끝 흐림·보조창에 가려지면 표를 옆으로 밀어 칸(과 값 목록 폭 minW)이 다 보이게(대표 261213 '가려지는 부분은 밀어주기') */
@@ -526,7 +518,6 @@
     if (k === 'Enter') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); const more = e.shiftKey && !!S.nwId, hk = this.HK(); this.nwCommit(); if (more && typeof setTimeout !== 'undefined') setTimeout(() => { if (!this.state.nwId && !this.state.ed) this.addNew(); }, 80); return true; }
     if ((k === 's' || k === 'S') && !e.shiftKey) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); if (S.nwId) this.nwTemp(); return true; }
     return false; }
-  nwHas(a) { return !!(String(a.name || '').trim() || a.school || a.grade || a.gender || a.bd || a.sp || a.rel || String(a.addr || '').trim() || a.src || a.want || (a.sib || []).length || Object.values(a.gp || {}).some(Boolean)); }
   // C-P14 03 칩 줄: ← → 로 옮기고(처음·끝 Home·End) Space로 고름, Tab은 줄 하나로 셈
   nwChipKey(e) {
     if (!e) return; if (this.nwHot(e)) return; const k = e.key;
@@ -645,16 +636,13 @@
     if (typeof this.lvPick === 'function') this.lvPick(rows);   /* 보기 색 규칙(대표 261217): 보이는 줄로 1단계 · 2단계 색 칸을 고름 → coverOf */
     const HOLD = this.rowHoldOn(); let holdR = null; this._holdOut = null;   /* 고친 줄 = 같은 줄을 고르는 동안 그 자리 · 필터에서 벗어나도 흐리게 남김(대표 261219 조립 넘김 2-4 · 2-5) */
     if (HOLD && !chartTab) { holdR = rowsPre.find((r) => this.sk(r) === HOLD.key) || null; if (holdR && !rows.includes(holdR)) { rows = rows.concat([holdR]); this._holdOut = HOLD.key; } }
-    { const nw = S.nwId ? data.find((r) => r.nid === S.nwId) : null; this._nwOut = false; if (nw && !chartTab && !rows.includes(nw)) { rows = rows.concat([nw]); this._nwOut = this.tabRows([nw], stab).length > 0; } }
+    { const nw = S.nwId ? data.find((r) => r.nid === S.nwId) : null; this._nwOut = false; if (nw && !chartTab) this._nwOut = !rows.includes(nw) && this.tabRows([nw], stab).length > 0; rows = rows.filter((r) => !r.draft); }   /* 저장 전 줄은 표에 없음 — [저장]을 눌러야 줄이 생김(한장 기준 · C2) */
     if (CF.so.length) rows = this.ooRun(() => rows.slice().sort((a, b) => { for (const [at, dir] of CF.so) { const ea = this.attrText(a, at) === '', eb = this.attrText(b, at) === ''; if (ea !== eb) return ea ? 1 : -1; if (ea) continue; const c = this.cmpA(a, b, at); if (c) return dir === 'asc' ? c : -c; } return 0; }));   /* 빈 값은 ↑ ↓ 모두 맨 아래(③-03) */
     else if (this.SPEC().orderCol) { const oc = this.SPEC().orderCol, nv = (r) => { const q = parseFloat(this.attrText(r, oc)); return isNaN(q) ? 1e9 : q; }; rows = rows.slice().sort((a, b) => nv(a) - nv(b)); }   /* 순서 칸(명세 orderCol)이 있으면 그 번호 순서가 기본 — 끌기는 번호를 다시 매김(총괄 261212) */
     else if ((CF.ord || []).length) { const P = {}; this.orderNames().forEach((n, i) => { P[n] = i; }); rows = rows.slice().sort((a, b) => P[a.name] - P[b.name]); }
     if (holdR && !CF.gr.length && HOLD.pos >= 0) { const i = rows.indexOf(holdR); if (i >= 0) { rows = rows.slice(); rows.splice(i, 1); rows.splice(Math.min(HOLD.pos, rows.length), 0, holdR); } }
     const gl = CF.gr.map((i) => AT[i]); const items = []; let flat = [];
     if (gl.length) rows = this.ooRun(() => rows.slice().sort((x, y) => { for (const at of gl) { const c = this.cmpA(x, y, at); if (c) return c; } return 0; }));
-    // C-P14 05: 보조창이 열려 있는 동안 새 줄 줄은 정렬·필터와 상관없이 맨 위(묶음 보기에서는 제 묶음 안 맨 위)
-    if (S.nwId) { const i = rows.findIndex((r) => r.nid === S.nwId); if (i > 0) { const nw = rows[i], rest = rows.slice(0, i).concat(rows.slice(i + 1));
-      if (!gl.length) rows = [nw].concat(rest); else { const k = (r) => gl.map((at) => this.attrText(r, at)).join('\u0001'), j = rest.findIndex((r) => k(r) === k(nw)); rest.splice(j < 0 ? rest.length : j, 0, nw); rows = rest; } } }
     const keyOf = (r, L) => gl.slice(0, L + 1).map((at) => this.attrText(r, at)).join('\u0001');
     let gIdx = -1; rows.forEach((r, k) => { const first = gl.map((at, L) => k === 0 || keyOf(r, L) !== keyOf(rows[k - 1], L)); if (gl.length && first[0]) gIdx++; items.push({ r, first, gIdx, k }); flat.push(r); });
     items.forEach((it) => { it.span = gl.map((at, L) => { if (!it.first[L]) return 0; let n = 0; for (let j = it.k; j < rows.length && keyOf(rows[j], L) === keyOf(it.r, L); j++) n++; return n; }); });

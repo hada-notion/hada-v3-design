@@ -77,7 +77,7 @@ const S14 = (n) => {
   const h = fs.readFileSync(require("path").join(__dirname, "p14", "p14-" + n + ".html"), "utf8");
   return `<div class="p14" style="display:contents">` + h.replace(/ style="([^"]*)"/g, (m, s2) => { if (!css14.has(s2)) css14.set(s2, "q14-" + css14.size.toString(36)); return ` class="${css14.get(s2)}"`; }) + `</div>`;
 };
-const SRC = "근거: tools/menus/students/stu-block.js(nwFields · nwSave · nwTemp · nwCancel). 앱이 지금 그리는 모습 그대로(예시 데이터).";
+const SRC = "근거: tools/menus/students/stu-block.js(stuInfo · nwCommit · nwTemp · nwCancel). 앱이 지금 그리는 모습 그대로(예시 데이터).";
 const c01 = card("01", "열었을 때 — 실제 화면(이름 · 상태 점 · 안내)", "학생 › 신규문의 › 전체 탭 오른쪽 위 [+ 학생 추가] › '한 명 추가'(또는 N 키). 오른쪽에 열리는 새 학생 보조창.",
   "머리 = 이름 칸(제목 자리) · 오른쪽 상태 점 · 아래 '학생 · 새 학생 · 저장 전'. 칸 순서는 연락처 → 문의(등록 보류 포함) → 기본. 모든 칸이 처음엔 '비어 있음'이고, 눌러서 값 자리에 입력 칸이 열림. 이름만 필수.",
   well([
@@ -132,22 +132,18 @@ const r07 = card("07", "앱에 없음 — 옛 설계에 있던 것", "이 장을
   ]), true);
 
 const T = require("./sheet-tail.cjs");
-const tl = T.tail({ id: "C-P14", no: ["08", "09"], title: "학생 추가 보조창 칸 — 앱 stu-block.js nwFields",
-  sources: ["tools/menus/students/stu-block.js — nwFields(r, accent, cur): 칸 만들기 ch(고르기 칩) · tx(글 입력) · 상태 줄 · 보호자 연락처 줄", "tools/menus/parts/grid-lib.js — nwDd(드롭다운: 학교 · 학년 · 성별 · 문의 경로 · 관계) · nwSet(값 넣기)", "tools/menus/parts/core/06-js.txt — fmtPh · fmtBd · bdInfo(전화 · 생년월일 자동 모양)", "tools/parts/tpl/aside-props.html · aside-head.html · aside-foot.html — 마크업 {{f.*}} · {{ah.*}}"],
-  check: [{ file: "tools/menus/students/stu-block.js" }, { file: "tools/menus/parts/grid-lib.js" }, { file: "tools/menus/parts/core/06-js.txt" }],
-  note: "이 장의 칸 부품은 앱에서 한 곳(nwFields)이 칸 목록을 만들고 aside-props.html이 그림 — 값은 r(새 학생 한 줄 값) 쪽 이름과 칸 만드는 함수 인자. 학생 메뉴는 아직 어느 화면 출처 표에도 안 들어 있어 쓰는 곳 연결은 form-tpl 쪽만 적힘.",
+const tl = T.tail({ id: "C-P14", no: ["08", "09"], title: "학생 추가 보조창 칸 — 정보 줄 부품(C-P51) · 앱 stu-block.js stuInfo",
+  sources: ["tools/menus/students/stu-block.js — stuInfo(r, nar): 등록 창도 정보 탭과 같은 정보 줄(저장 전 줄 r.draft이면 세그먼트 없이 연락처 · 문의 · 기본 · 형제/자매 순서)", "tools/menus/students/stu-block.js — stuSaveField(저장 전 줄에는 알림 없이 바로 씀) · nwCommit([저장]에서 확정) · nwTemp · nwCancel", "tools/menus/parts/info-lib.js — infoVals(명세 noSeg · fresh · hot)"],
+  check: [{ file: "tools/menus/students/stu-block.js" }, { file: "tools/menus/parts/grid-lib.js" }, { file: "tools/menus/parts/info-lib.js" }],
+  note: "등록 창의 칸은 따로 만든 폼이 아니라 정보 줄 부품(C-P51)이 그린다(대표 261221 C2). 위 01 ~ 07 그림의 칸 모양은 옛 폼 기준이고, 지금 칸 모양 · 입력기는 C-P51을 본다. 이 장은 등록 흐름(이름 · 같은 이름 안내 · 아래 단추)의 기준.",
   vals: [
-    ["ch(label, key, opts, cur, dots)", "함수", "ch('성별', 'gender', ['여학생', '남학생'], r.gender)", "고르기 칩 칸. opts 중 cur 하나가 켜짐, 같은 칩을 다시 누르면 비움. dots 참이면 칩 앞 점 색 = 상태 색(stC)"],
-    ["tx(label, key, ph, kind)", "함수", "tx('생년월일', 'bd', '예: 2012.03.14', 'bd')", "글 입력 칸. ph = 비었을 때 안내. 칸을 떠날 때 nwBlur(key, kind)가 형식을 검사해 errT를 보임"],
-    ["kind", "글", "'ph' | 'bd' | 'dt' | 'day' | 'txt'", "ph 전화(숫자만, 010-0000-0000 자동 fmtPh) · bd 생년월일(20120314 → 2012.03.14 fmtBd, 만 나이 bdInfo) · dt 문의 일시 · day 희망 시작일 · txt 글(주소)"],
-    ["nwDd(key, label, list, cur, o, accent)", "함수", "nwDd('school', '학교', [{ x:'예시중', lv:'중학교' }], r.school, { search:true }, accent)", "드롭다운 칸(학교 · 학년 · 성별 · 문의 경로 · 학생과의 관계 · 우선 연락). list = [{ x 이름, lv 작은 글(학교급), off 사용 중지 }]"],
-    ["o.search · o.ph · o.empty", "참거짓 · 글", "{ search:true, ph:'학교 이름', empty:'학교 고르기' }", "찾기 칸 켜기 · 찾기 안내 글 · 값이 없을 때 단추에 보이는 글"],
-    ["o.allowNew · o.chip · o.right · o.hint · o.lv", "참거짓 · 글", "{ allowNew:true, chip:true }", "없는 값 직접 넣기 · 고른 값을 칩 색으로 · 팝업을 오른쪽 맞춤 · 위 안내 글 · 고른 값 옆 작은 글"],
-    ["r.name · r.school · r.grade · r.gender", "글", "'예시이름' · '예시중' · '중2' · '여학생'", "새 학생 한 줄 값(nwSet(k, val)로 들어감): 이름 · 학교 · 학년 · 성별"],
-    ["r.bd · r.sp · r.iq · r.want · r.addr", "글", "'2012.03.14' · '010-0000-0012'", "생년월일 · 학생 연락처 · 문의 일시 · 희망 시작일 · 주소"],
-    ["r.gp · r.ge · r.rel · r.pr", "묶음 · 글", "{ 어머니:'010-0000-0013' } · '어머니'", "보호자 번호 묶음(어머니 · 아버지 · 기타) · 지금 고른 보호자 칩 · 기타일 때 관계 · 우선 연락 보호자. GK() = 어머니 · 아버지 · 기타"],
-    ["r.hold · r.src · r.sib", "참거짓 · 글 · 목록", "false · '지인 소개' · ['학생키']", "등록 보류 스위치(수강 전일 때만) · 문의 경로 · 형제/자매로 이은 학생 키"],
-    ["errOn · errT · hintOn · hintT", "참거짓 · 글", "errT: '날짜 모양이 아닙니다'", "칸 아래 빨강 오류 글 · 파랑 안내 글(문의 일시 기본 안내). 판정은 nwBlur → errOf(kind, 값)"],
+    ["stuInfo(r, nar)", "함수", "stuInfo(새 줄, true)", "정보 줄 명세. r.draft(저장 전 줄)이면 noSeg · fresh · hot을 붙이고 학생 번호 줄을 뺌"],
+    ["noSeg · fresh · hot", "참거짓 · 함수", "{ noSeg: true, fresh: true, hot: (e) => nwHot(e) }", "세그먼트 탭 끔 · 빈 줄에 입력 예시 보임 · 줄 입력 안의 Ctrl+Enter · Ctrl+S를 등록 창 단축키로 넘김"],
+    ["stuSaveField(r, patch, label, quiet)", "함수", "stuSaveField(r, { sp: '010-0000-0012' }, '학생 연락처')", "이미 있는 줄 = 바로 저장 + 알림. 저장 전 줄 = 그 줄에 쓰기만(알림 없음) — [저장]에서 확정"],
+    ["r.name · r.school · r.grade · r.gender", "글", "'예시이름' · '예시중' · '중2' · '여학생'", "새 학생 한 줄 값: 이름(머리 입력 nwSet) · 학교 · 학년 · 성별"],
+    ["r.bd · r.sp · r.iq · r.want · r.addr · r.remarks", "글", "'2012.03.14' · '010-0000-0012'", "생년월일 · 학생 연락처 · 문의 일시 · 희망 시작일 · 주소 · 특이사항"],
+    ["r.gs · r.gsP · r.sch · r.sib", "목록 · 수", "[{ rel:'어머니', ph:'010-0000-0013' }] · 0", "보호자 줄 · 우선 연락 줄 번호 · 학교 줄 · 형제/자매로 이은 학생 열쇠"],
+    ["nwCommit · nwTemp · nwCancel", "함수", "nwCommit()", "[저장](이름 필수 · 꼴이 틀린 줄이 있으면 멈춤) · [임시 저장] · [취소]"],
   ] });
 
 const body = `<div style="width:1440px;box-sizing:border-box;padding:48px 60px 64px;background:${BG};color:${INK};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">

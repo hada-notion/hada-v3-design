@@ -181,28 +181,12 @@
         return o.call(this, act, names);
       },
       bkOpen() { this.setState({ am: false }); this.notice('서버에 연결된 화면에서는 아직 한 명씩 추가합니다'); },
-      // 보조창 정보: 서버에 없는 칸은 숨기고 '기본' 맨 앞에 관 줄(고르기)
-      ieSecs(o, sel0, isNw0, edOn, ie, accent, all) {
-        const G = o.call(this, sel0, isNw0, edOn, ie, accent, all); if (!sel0 || !(sel0.sid || isNw0)) return G;
-        const S = this.state, fr = isNw0 ? sel0 : (edOn && S.ed ? S.ed : this.edView(sel0)), def = this.srvBrDef(), x = (fr && fr.br) || (isNw0 && def ? def.name : '');
-        // 읽기만 하는 줄(누르지 않음) + 줄 이름 옆 (?) 설명 — 대표 261208 "관은 고정"
-        // 학년은 고르기 그대로(상담 중 학년을 먼저 묻는 일이 많음, 대표 261208), 문의 일시도 시각까지(몇 시쯤 전화 왔는지가 학생 기억에 좋음)
-        const roRow = (rw, hlpT, v) => { const on = this.state.hlp === rw.id && this._hlpOn === rw.id;
-          return Object.assign({}, rw, { v: v != null ? v : rw.v, view: true, act: false, actS: '0', fl: [], cur: 'default', lpt: '0', tip: '', hlpOn: true, hlpT, hlpO: on ? '1' : '0', hlpX: on ? 'true' : 'false',
-            hlpTog: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); this.hlpTog(rw.id); }, go: () => {} }); };
-        const out = G.map((g) => Object.assign({}, g, { rows: g.rows.filter((rw) => !HIDE.includes(rw.id)) }));
-        const g0 = out[0], t = g0 && g0.rows.find((rw) => rw.id === 'bd');
-        if (t && !isNw0) g0.rows.unshift(roRow(Object.assign({}, t, { id: 'br', k: '관', sub: '', ink: x ? '⟦값:회색-9⟧' : '⟦값:회색-6⟧' }), '관은 새 학생을 추가할 때만 고릅니다. 다른 관으로 이동는 아직 여기서 하지 않습니다.', x || '비어 있음'));
-        else if (t) { const act = ie === 'br';
-          g0.rows.unshift(Object.assign({}, t, { id: 'br', k: '관', v: x || '비어 있음', sub: '', ink: x ? '⟦값:회색-9⟧' : '⟦값:회색-6⟧', view: !act, act, actS: act ? '1' : '0', fl: act ? ((this._ieF || {}).br || []) : [], cur: act ? 'default' : 'pointer', lpt: act ? '10px' : '0', tip: act ? '' : '눌러서 수정',
-            hlpOn: false, hlpT: '', errT: '', go: (ev) => { if (act) return; if (ev && ev.target && ev.target.closest && ev.target.closest('[data-ierow] [data-ddpop]')) return; this.ieGo('br'); } })); }
-        return out.filter((g) => g.rows.length).map((g, gi) => Object.assign(g, { bt: gi ? '1px solid ⟦값:회색-3⟧' : '0', pt: gi ? '16px' : '0' }));
-      },
-      nwFields(o, r, accent, cur) {
-        const out = o.call(this, r, accent, cur), F = this._ieF, g = F && F.gender && F.gender[0]; if (!r || !g) return out;
-        const def = this.srvBrDef(), v = r.br || (def ? def.name : '');
-        F.br = [Object.assign({}, g, { pair: [Object.assign({}, this.nwDd('br', '관', this.srvBrs().map((b) => ({ x: b.name, lv: '' })), v, { search: false, empty: '관 고르기', lv: '', allowNew: false }, accent), { ldD: 'none', pos: 'right:0' })] })];
-        return out;
+      // 등록 창(C2): '기본' 맨 앞에 관 줄(고르기) — 관은 새 학생을 추가할 때만 고름(대표 261208 "관은 고정")
+      stuInfo(o, r, nar) {
+        const R = o.call(this, r, nar); if (!r || !r.draft) return R;
+        const def = this.srvBrDef(), v = r.br || (def ? def.name : ''), g = (R.secs || []).find((s) => s.t === '기본');
+        if (g) g.rows.unshift({ id: 'br', label: '관', noX: true, v: v ? this.ivText(v) : this.ivDim('관 고르기'), edit: { type: 'sel', value: v, options: this.srvBrs().map((b) => b.name), save: (x) => { this.stuSaveField(r, { br: x }, '관'); return ''; } } });
+        return R;
       },
       // 형제 짝 = 서버(같은 보호자 줄인 학생끼리) + 저장 중인 덧칠(lx.sibP)
       sibPairs(o, LX) {
@@ -216,7 +200,6 @@
         const c = String(sc || '').slice(-1), lv = { 초: '초등학교', 중: '중학교', 고: '고등학교', 원: '유치원/어린이집', 집: '유치원/어린이집' }[c], U = G.filter((g) => g.use);
         const L = (lv ? U.filter((g) => g.level === lv || (lv === '고등학교' && !g.level)) : U).map((g) => g.name); return L.length ? L : U.map((g) => g.name);
       },
-      ieGo(o, id, g) { const r = o.call(this, id, g); if (id === 'br' && this.state.ie === 'br') this.nwDdPop('br'); return r; },
     }));
   }
   // ── 학생별 첫 등록일시 regAt(서버 판 79 enrollments.created_at · 판 82 보기 수강목록 '학생id', 대표 261214 총괄 결정) ──
