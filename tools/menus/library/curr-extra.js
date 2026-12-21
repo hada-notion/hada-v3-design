@@ -13,7 +13,10 @@
   // 과목 = 설정 옵션의 사용 중인 과목(subj-pick) + 지도가 이미 있는 과목(옵션에서 꺼도 지도는 남음)
   cxSubs0() { return this.subjNames(); }
   cxSubs() { return this.cxOnce('sub', () => { const L = this.cxSubs0().slice(), D = this.cxD(); D.crs.concat(D.stg).forEach((x) => { if (x.sub && L.indexOf(x.sub) < 0) L.push(x.sub); }); return L; }); }
-  cxSub() { if (this.cxCm()) return this.cxCmSub(); const L = this.cxSubs(), on = [...this.scSet()].filter((x) => L.indexOf(x) >= 0); return on[0] || this.cxSub0(); }
+  /* 클래스 커리큘럼 탭의 '전체 지도에서 고치기 ↗'가 남긴 과목(sessionStorage hada-v3-curr-sub)을 읽고 지우며 과목 칩을 그 과목으로 맞춤(수업 표 lsOpenReq와 같은 길) */
+  cxSubReq() { let q = ''; try { q = sessionStorage.getItem('hada-v3-curr-sub') || ''; } catch (e) { q = ''; } if (!q || this._cxSubRq) return; this._cxSubRq = 1;
+    setTimeout(() => { this._cxSubRq = 0; try { sessionStorage.removeItem('hada-v3-curr-sub'); } catch (e) { } if (this.cxSubs().indexOf(q) < 0) return; const S = this.state; this.setState({ scOn: Object.assign({}, S.scOn || {}, { [this.scKeyN()]: [q] }), aside: false, none: true }); }, 60); }
+  cxSub() { if (this.cxCm()) return this.cxCmSub(); this.cxSubReq(); const L = this.cxSubs(), on = [...this.scSet()].filter((x) => L.indexOf(x) >= 0); return on[0] || this.cxSub0(); }
   cxSub0() { const L = this.cxSubs(), D = this.cxD(); return L.find((s) => D.crs.some((x) => x.sub === s) || D.stg.some((x) => x.sub === s)) || L[0] || ''; }   /* 처음 과목 = 지도가 있는 첫 과목 */
   cxAxis(kind, sub) { const s = sub == null ? this.cxSub() : sub; return this.cxD()[kind].filter((x) => x.sub === s).slice().sort((a, b) => (Number(a.ord) || 0) - (Number(b.ord) || 0)); }
   cxAxN(kind) { return kind === 'crs' ? '코스' : '단계'; }
@@ -54,7 +57,7 @@
       { t: '자리', rows: [ro('cx-crs', '코스', this.ivText(this.attrText(r, '코스'))), ro('cx-stg', '단계', this.ivText(this.attrText(r, '단계')))] },
       { t: '이 칸을 고른 클래스', rows: cls.length ? cls.map((n, i) => ro('cx-cls' + i, '클래스', this.ivLx('클래스', n))) : [ro('cx-cls0', '클래스', this.ivDim('아직 고른 클래스가 없습니다'))] }] };
     return { info, btns: [{ id: 'cx-chg', t: '교재 바꾸기', tone: 'plain', go: () => this.cxCellPick(r.crs, r.stg, r) }, { id: 'cx-out', t: '칸 빼기', tone: 'plain', go: () => this.cxCellOut(r) }],
-      pv: { t: '이 칸이 이어지는 것', lines: [{ t: cls.length ? '클래스 ' + cls.length + '곳이 이 칸을 골랐습니다' : '이 칸을 고른 클래스가 없습니다', s: '클래스 › 커리큘럼 탭에서 칸을 고르면 그 반 학생에게 이 교재의 진도교재가 다음으로 생깁니다' }], note: '' } }; }
+      pv: { t: '이 칸이 이어지는 것', lines: [{ t: cls.length ? '클래스 ' + cls.length + '곳이 이 칸을 골랐습니다' : '이 칸을 고른 클래스가 없습니다', s: '클래스 › 커리큘럼 탭에서 이 칸을 받으면 그 클래스 수강학생에게 이 교재가 진도교재 \'다음\'으로 생깁니다' }], note: '' } }; }
   // ── 고치기(예시 길 = lx · 서버 길 = 아래 cxSrvOp) — op = { a: axAdd | axName | axMove | axOut | celAdd | celBook | celOut, … } ──
   cxOp(op, msg) { const before = JSON.parse(JSON.stringify(this.state.lx || {})), L = JSON.parse(JSON.stringify(before)), K = op.kind === 'stg' ? 'stg' : 'crs';
     this._cxN = (this._cxN || 0) + 1; const nid = 'x' + Date.now().toString(36) + this._cxN; L.crs = L.crs || []; L.stg = L.stg || []; L.cel = L.cel || [];
@@ -110,17 +113,20 @@
   cxHas(r) { const nm = this.cxCls(); return !!nm && (r.cls || []).indexOf(nm) >= 0; }
   cxCmSubs() { return this.cxOnce('cms', () => { const D = this.cxD(), nm = this.cxCls(), own = this.cxClsSubj0(nm), C = {}; D.crs.forEach((x) => { C[x.id] = x.sub; });
     const map = this.cxSubs().filter((s) => D.crs.some((x) => x.sub === s) || D.stg.some((x) => x.sub === s)), has = (s) => D.cel.some((c) => C[c.crs] === s && (c.cls || []).indexOf(nm) >= 0);
-    return { all: map, mine: map.filter((s) => s === own || has(s)), own, has }; }); }
-  cxCmSub() { const Q = this.cxCmSubs(), L = this.state.cxAll ? Q.all : Q.mine, p = this.state.cxSubP; if (p && L.indexOf(p) >= 0) return p; return (L.indexOf(Q.own) >= 0 && (Q.has(Q.own) || !L.some(Q.has)) ? Q.own : L.find(Q.has)) || L[0] || ''; }   /* 처음 과목 = 그 클래스 과목(고른 칸이 다른 과목에만 있으면 그 과목) */
+    const ownX = own && map.indexOf(own) < 0 ? [own] : [];   /* 그 클래스 과목은 지도가 없어도 목록 맨 앞(빈 안내) — 다른 과목 지도가 클래스 과목인 듯 보이지 않게 */
+    return { all: ownX.concat(map), mine: ownX.concat(map.filter((s) => s === own || has(s))), own, has }; }); }
+  cxCmSub() { const Q = this.cxCmSubs(), L = this.state.cxAll ? Q.all : Q.mine, p = this.state.cxSubP; if (p && L.indexOf(p) >= 0) return p; return (L.indexOf(Q.own) >= 0 ? Q.own : L.find(Q.has)) || L[0] || ''; }   /* 처음 과목 = 그 클래스 과목(지도가 없으면 빈 안내 · 다른 과목 지도에서 받은 칸은 과목 칩으로) — 클래스 과목이 비었을 때만 칸을 받은 과목 */
   cxCmCells() { const sub = this.cxSub(); return this.rows().filter((r) => r.sub === sub); }
   cxCmAx(kind) { const L = this.cxAxis(kind), k = kind === 'crs' ? 'crs' : 'stg'; if (this.state.cxAll) return L; const on = {}; this.cxCmCells().forEach((r) => { if (this.cxHas(r)) on[r[k]] = 1; }); return L.filter((x) => on[x.id]); }
-  cxCmNone() { const Q = this.cxCmSubs(); if (!Q.all.length) return '커리큘럼 지도가 아직 없습니다 · 라이브러리 › 커리큘럼에서 코스 · 단계 · 교재를 먼저 넣습니다'; return this.state.cxAll || this.cxCmCells().some((r) => this.cxHas(r)) ? '' : '고른 칸이 없습니다 · 전체 보기를 켜고 받을 칸을 누르세요'; }
+  cxCmNone() { const Q = this.cxCmSubs(), sub = this.cxSub(), D = this.cxD(); if (!Q.all.length) return '커리큘럼 지도가 아직 없습니다 · 라이브러리 › 커리큘럼에서 코스 · 단계 · 교재를 먼저 넣습니다';
+    if (sub && !D.crs.some((x) => x.sub === sub) && !D.stg.some((x) => x.sub === sub)) return sub + ' 커리큘럼 지도가 아직 없습니다 · 전체 지도에서 코스 · 단계 · 교재를 먼저 넣습니다';   /* 그 클래스 과목에 지도가 없을 때 */ return this.state.cxAll || this.cxCmCells().some((r) => this.cxHas(r)) ? '' : '고른 칸이 없습니다 · 전체 보기를 켜고 받을 칸을 누르세요'; }
   /* 머리 요약 한 줄(대표 261221): '문법 지도 · 코스 n · 단계 n · 칸 n/n 채움 · 고른 클래스 n곳' — 클래스 탭은 끝이 '이 클래스가 고른 칸 n' */
   cxSum() { const sub = this.cxSub(); if (!sub) return null; const cm = this.cxCm(), A = this.cxAxis('crs').length, B = this.cxAxis('stg').length, L = (cm ? this.cxCmCells() : this.rows()).filter((r) => r.sub === sub), U = {}; L.forEach((r) => (r.cls || []).forEach((n) => { U[n] = 1; }));
     return cm ? { b: sub, t: ' 지도 · 칸 ' + L.length + '/' + A * B + ' 채움 · 이 클래스 ' + L.filter((r) => this.cxHas(r)).length + '칸' } : { b: sub, t: ' 지도 · 코스 ' + A + ' · 단계 ' + B + ' · 칸 ' + L.length + '/' + A * B + ' 채움 · 고른 클래스 ' + Object.keys(U).length + '곳' }; }   /* 클래스 탭은 좁은 보조창에 맞게 짧게 */
   cxCmChips() { const Q = this.cxCmSubs(), all = !!this.state.cxAll, L = all ? Q.all : Q.mine, cur = this.cxSub();
     return [{ t: '전체 보기', on: all, go: () => this.setState({ cxAll: !all, aside: false, none: true }) }].concat(L.length > 1 ? L.map((t) => ({ t, on: t === cur, go: () => this.setState({ cxSubP: t, aside: false, none: true }) })) : []); }   /* 전체 보기가 맨 앞(좁은 보조창에서도 스크롤 없이 닿게) */
-  cxMapGo() { try { (window.top || window).location.hash = '#/' + encodeURIComponent('라이브러리') + '/' + encodeURIComponent('커리큘럼'); } catch (e) { /* 못 옮기면 그대로 */ } }
+  cxMapGo() { try { const sub = this.cxCm() ? this.cxSub() : ''; if (sub) sessionStorage.setItem('hada-v3-curr-sub', sub); } catch (e) { /* 과목을 못 넘기면 처음 과목으로 열림 */ }   /* 전체 지도를 이 클래스 탭이 보던 과목으로 엶 — 받는 쪽 cxSubReq */
+    try { (window.top || window).location.hash = '#/' + encodeURIComponent('라이브러리') + '/' + encodeURIComponent('커리큘럼'); } catch (e) { /* 못 옮기면 그대로 */ } }
   cxCmSpec(s) {
     s.tabs = s.tabs.map((t) => Object.assign({}, t, { empty: { how: '클래스가 고른 칸이 여기에 보입니다' } }));
     s.addTip = '전체 보기에서 칸을 눌러 받습니다'; s.mvText = '';
@@ -168,7 +174,7 @@
       ok: () => { this.cxCmOp({ a: 'unpick', r, cls: nm }, nm + '에서 ' + at + ' 칸을 뺐습니다 · 진도는 남아 있습니다'); return { ok: 1, fail: [] }; } }, '칸 빼기'); }
   cxGiveAsk(r, L, one) { const nm = this.cxCls(), opts = L.map((x, i) => ({ v: String(i), t: this.cxStuT(x.stu) + (x.st === '미사용' ? ' · 미사용' : '') })); if (!L.length) return;
     this.openConfirm((v) => { const on = String(v.stu == null ? '' : v.stu).split(',').filter((t) => t !== '');
-      return { title: '교재 등록 · ' + r.name, fields: [{ id: 'stu', label: '학생', kind: 'multi', v: one ? String(L.indexOf(one)) : opts.map((o) => o.v).join(','), opts }], lnT: '등록하면', lines: [{ t: '고른 학생에게 이 교재의 진도교재가 다음으로 생깁니다', s: '미사용이던 학생은 다음으로 돌아옵니다' }, { t: '시작은 저절로 되지 않습니다', s: '학습활동이 처음 적히면 진행 중이 됩니다' }], okT: '교재 등록', okClose: true, okOff: on.length ? '' : '학생을 골라 주세요',
+      return { title: '교재 등록 · ' + r.name, fields: [{ id: 'stu', label: '학생', kind: 'multi', v: one ? String(L.indexOf(one)) : opts.map((o) => o.v).join(','), opts }], lnT: '등록하면', lines: [{ t: '고른 학생에게 이 교재가 진도교재 \'다음\'으로 생깁니다', s: '미사용이던 학생은 \'다음\'으로 돌아옵니다' }, { t: '시작은 저절로 되지 않습니다', s: '학습활동이 처음 적히면 진행 중이 됩니다' }], okT: '교재 등록', okClose: true, okOff: on.length ? '' : '학생을 골라 주세요',
         ok: (w) => { const P = String(w.stu == null ? '' : w.stu).split(',').filter((t) => t !== '').map((i) => L[+i]).filter(Boolean); if (!P.length) return { ok: 0, fail: [{ who: '', why: '학생을 골라 주세요' }] };
           this.cxCmOp({ a: 'give', r, cls: nm, L: P }, r.name + this.josa(r.name, '을', '를') + ' ' + P.length + '명에게 등록했습니다 · 진도교재 다음'); return { ok: 1, fail: [] }; } }; }, '교재 등록'); }
   // 고치기(예시 길 = lx · 서버 길 = 아래 cxCmSrvOp) — op = { a: pick | unpick | give, r(칸 줄), cls(클래스 이름), L(학생 줄 — give) }

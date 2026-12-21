@@ -48,10 +48,10 @@
    *   끼운 앱(?emb=1): 틀(관 · 윗줄 · 사이드 · 채팅 · 화면 제목 줄)만 숨기고 보기 탭 · 도구 줄 · 표 · 보조창은 메뉴와 한 벌.
    *   필터는 그 화면의 보기 탭마다 같은 규칙(사람이 필터 창에서 보고 고칠 수 있음 — 메뉴에서 거른 것과 같은 모양).
    *   저장: 화면 저장(hada-v3-screen-*)에는 데이터(s.lx)만 합쳐 쓰고 '어디'(rs · ss · 탭 · 필터 · 보조창)는 쓰지 않음 — 메뉴 화면 상태를 오염시키지 않게. */
-  function embSrc(at, rule, tab, pd, open, tb, pc) {   /* rule = 한 줄 [칸, 조건, 값] 또는 여러 줄 [[...], [...]](모두 맞음) · tab = 끼울 보기 탭 이름(없으면 첫 탭 — 캘린더 같은 다른 레이아웃을 고를 때) · pd = 페이지 대시보드 이름(그 메뉴 현황 탭이 이 대상 몫 대시보드를 그림) */
+  function embSrc(at, rule, tab, pd, open, tb, pc, dt) {   /* dt = open 으로 연 줄에서 보일 탭 이름(개별 페이지의 메뉴 끼움이 아닌 탭 — 진도 등) */   /* rule = 한 줄 [칸, 조건, 값] 또는 여러 줄 [[...], [...]](모두 맞음) · tab = 끼울 보기 탭 이름(없으면 첫 탭 — 캘린더 같은 다른 레이아웃을 고를 때) · pd = 페이지 대시보드 이름(그 메뉴 현황 탭이 이 대상 몫 대시보드를 그림) */
     try {
       var T = window.top, R = T && T.hadaRouteOf ? T.hadaRouteOf(at) : null; if (!R || !R.id) return '';
-      return R.id + '.html?emb=1&rs=' + R.rs + '&ss=' + R.ss + '&at=' + enc(at) + '&f=' + enc(JSON.stringify(rule || [])) + (tab ? '&vt=' + enc(tab) : '') + (pd ? '&pd=' + enc(pd) : '') + (open ? '&open=' + enc(open) : '') + (tb === 0 ? '&tb=0' : '') + (pc ? '&pc=' + enc(JSON.stringify(pc)) : '');
+      return R.id + '.html?emb=1&rs=' + R.rs + '&ss=' + R.ss + '&at=' + enc(at) + '&f=' + enc(JSON.stringify(rule || [])) + (tab ? '&vt=' + enc(tab) : '') + (pd ? '&pd=' + enc(pd) : '') + (open ? '&open=' + enc(open) : '') + (tb === 0 ? '&tb=0' : '') + (pc ? '&pc=' + enc(JSON.stringify(pc)) : '') + (dt ? '&dt=' + enc(dt) : '');
     } catch (e) { return ''; }
   }
   /* 거른 메뉴로 가기(대표 261213 개별 페이지 대시보드 카드): 틀 주소를 그 메뉴로 옮기고, 그 화면이 자리에 오면 보기 탭마다 같은 필터를 건다(사람이 필터 창에서 보고 지울 수 있음 — 메뉴에서 직접 거른 것과 같은 모양) */
@@ -61,6 +61,15 @@
   function putRules(C, rules) { var T = Object.assign({}, C.state.cfgT || {}), n = (C.TL() || []).length || 1; for (var j = 0; j < n; j++) { var key = C.cfgKeyOf(j), base = T[key] || (C.cfgKeyBase ? T[C.cfgKeyBase(j)] : null) || {}; T[key] = Object.assign({}, base, { fl: { m: 0, rules: rules } }); } var o = { cfgT: T };
     try { var SC = C.SPEC().stChips; if (SC && SC.vals && typeof C.keyOf === 'function') { o.scOn = Object.assign({}, C.state.scOn || {}); o.scOn[C.keyOf()] = SC.vals.slice(); } } catch (e) { /* 상태 칩 없는 화면 */ }   /* 상태 칩도 모두 켬 — 상태별은 숨김일 뿐이라 대상의 줄을 모두 보이게(완납 청구 · 보류 학생 등) */
     C.setState(o); }
+  function keepRules(C, T, rules) {
+    try { var n = (C.TL() || []).length || 1, same = function (x, y) { return JSON.stringify(x) === JSON.stringify(y); };
+      for (var j = 0; j < n; j++) { var key = C.cfgKeyOf(j), R = T[key]; if (!R) continue;
+        var vk = C.vkOf({ vw: R.vw || { mode: C.tabView(j) } }), P = R.pv ? R.pv[vk] : null, fl = (R.pv ? P && P.fl : R.fl) || { m: 0, rules: [] }, L = Array.isArray(fl.rules) ? fl.rules : [];
+        if (rules.every(function (q) { return L.some(function (x) { return same(x, q); }); })) continue;
+        var nf = { m: fl.m || 0, rules: rules.concat(L.filter(function (x) { return !rules.some(function (q) { return same(x, q); }); })) }, o = Object.assign({}, R, { fl: nf });
+        if (R.pv) { o.pv = Object.assign({}, R.pv); o.pv[vk] = Object.assign({}, P || {}, { fl: nf }); }
+        T[key] = o; }
+    } catch (e) { /* 설정 꼴이 다르면 그대로 */ } }
   function goF(at, rule, tab) {
     try { if (EMB && window.parent !== window && window.parent.hadaPageZone && window.parent.hadaPageZone(at)) return true; } catch (e) { /* 다른 출처면 아래 길 */ }   /* 개별 페이지 칩 안 대시보드 = 같은 탭의 그 칩으로(페이지를 떠나지 않음, B안) */
     try { var T = window.top, R = T && T.hadaRouteOf ? T.hadaRouteOf(at) : null; if (!R || !R.id) return false;
@@ -83,7 +92,8 @@
     var PC = null; try { PC = JSON.parse(qv('pc') || 'null'); } catch (e) { PC = null; }   /* 개별 페이지 탭(대표 261217 '메뉴 페이지 그대로 · 명세만 제목 · 아이콘'): pc = { t 제목, ic 아이콘 path, tabs [탭 이름], on 지금 탭 } — 화면 머리 · 탭 줄을 숨기지 않고 제목 · 아이콘 · 탭만 바꿔 그림 */
     if (PC) document.documentElement.setAttribute('data-embpc', '1');
     var st = document.createElement('style');
-    st.textContent = 'html[data-emb] [data-root]{grid-template-columns:0 1fr 0!important;grid-template-rows:0 auto 1fr!important;height:100vh!important;max-width:none!important;transition:none!important}'
+    var ASF = false; try { var fa0 = window.frameElement && window.frameElement.closest ? window.frameElement.closest('aside[data-aside]') : null; ASF = !!fa0 && fa0.getAttribute('data-pg') !== '1'; } catch (e) { ASF = false; }   /* 보조창(개별 페이지 아님)에 끼운 화면 = 단축키 안내 줄(하단바)을 따로 그리지 않음 — 주인 화면 안내 줄과 두 줄이 됨 */
+    st.textContent = (ASF ? 'html[data-emb] [data-part="하단바"]{display:none!important}' : '') + 'html[data-emb] [data-root]{grid-template-columns:0 1fr 0!important;grid-template-rows:0 auto 1fr!important;height:100vh!important;max-width:none!important;transition:none!important}'
       + 'html[data-emb] [data-part="상단 바"],html[data-emb] [data-part="학원 칸"],html[data-emb] [data-part="사이드 칸"],html[data-emb] [data-part="채팅 칸"]{display:none!important}'   /* 틀 이름표(기본틀) */
       + (PC ? 'html[data-emb] [data-pghead]>[data-step]{display:none!important}' : 'html[data-emb] [data-pghead]>div:first-child,html[data-emb] [data-pghead]>[data-step]{display:none!important}'
       + 'html[data-emb] [data-pghead]{padding-top:0!important}html[data-emb] [role=tablist][data-tabl="1"]{visibility:hidden!important}');   /* 탭은 한 줄만(대표 261213 "탭이 2번 나올 필요 없어"): 끼운 화면의 보기 탭은 숨기고, 그 줄을 페이지 탭 줄과 겹쳐 도구 줄이 페이지 탭 줄 오른쪽에 오게 함(겹침 CSS = Full 개별 페이지 줄) */
@@ -112,6 +122,7 @@
         if (o && o.pg === true && at) {
           try { var R = typeof C.rows === 'function' ? C.rows() : (typeof C.stuData === 'function' ? C.stuData() : []), i = 'row' in o ? o.row : C.state.row, key = R && R[i] && C.rowKey ? C.rowKey(R[i]) : ''; if (key) { window.top.location.hash = at + '/' + enc(key); return; } } catch (e) { /* 못 찾으면 그대로 */ }
         }
+        if (o && o.cfgT && rules.length) keepRules(C, o.cfgT, rules);   /* 끼운 화면의 주인 거름(이 학교 · 이 학생)은 보기마다 그대로 — 보기를 바꾸면 보기별 설정(pv)으로 넘어가며 거름이 빠져 다른 주인의 줄이 섞였음(학교 › 학사일정 탭 목록 · 주간 · 연간) */
         var rv = set0(o, cb); if (qv('open') && PC && o && o.lx) { try { window.parent.postMessage({ hadaLx: o.lx }, '*'); } catch (e) { /* 부모 없음 */ } }   /* 개별 페이지 정보 탭(끼운 같은 메뉴): 고친 값을 부모 화면에도(대표 261218) */
         if (qv('open') && PC) setTimeout(function () { try { var R = C.rows(), r = R && C.state.row != null ? R[C.state.row] : null, k = qv('open'); if (C.state.aside !== false && (!r || String(C.rowKey(r)) !== String(k)) && typeof openRow === 'function') openRow(k); } catch (e) { /* 다음 그리기에 */ } }, 0);   /* 정보 탭 = 늘 그 줄(값을 바꿔 줄이 다른 보기 탭으로 가도 따라감) */
         return rv;
@@ -119,7 +130,7 @@
       var openKey = qv('open');   /* 주인 보조창(대표 261214): ?open=<줄 id> = 그 줄의 보조창만 열린 채 시작(표 가림) · 부모가 {hadaOpen:id} 메시지로 줄만 바꿈(iframe은 다시 만들지 않음) */
       if (openKey) {
         document.documentElement.setAttribute('data-embopen', '1');
-        var openRow = function (k) { try { var R = typeof C.rows === 'function' ? C.rows() : (typeof C.stuData === 'function' ? C.stuData() : []), i = -1; for (var x = 0; x < R.length; x++) if (C.rowKey && String(C.rowKey(R[x])) === String(k)) { i = x; break; } if (i >= 0) { set0(Object.assign({ row: i, aside: true, none: false, pg: false }, PC ? { dtab: 0, apg: null } : {})); return; } var n = typeof C.TL === 'function' ? (C.TL() || []).length : 0; for (var j = 0; j < n; j++) { var Rj = C.rows(j) || []; for (var y = 0; y < Rj.length; y++) if (C.rowKey && String(C.rowKey(Rj[y])) === String(k)) { set0({ stab: j }); setTimeout(function (jj, yy) { return function () { set0(Object.assign({ row: yy, aside: true, none: false, pg: false }, PC ? { dtab: 0, apg: null } : {})); }; }(j, y), 0); return; } } } catch (e) { /* 못 찾으면 그대로 */ } };   /* 지금 탭에 없으면 다른 보기 탭에서 찾아 그 탭으로(공통 캘린더 블록 누름 — 완료 · 다른 상태 줄, 대표 261217) */
+        var openRow = function (k) { try { var R = typeof C.rows === 'function' ? C.rows() : (typeof C.stuData === 'function' ? C.stuData() : []), i = -1; for (var x = 0; x < R.length; x++) if (C.rowKey && String(C.rowKey(R[x])) === String(k)) { i = x; break; } if (i >= 0) { set0(Object.assign({ row: i, aside: true, none: false, pg: false }, PC ? (qv('dt') ? { dtab: 0, apg: null, dtabL: qv('dt') } : { dtab: 0, apg: null }) : {})); return; } var n = typeof C.TL === 'function' ? (C.TL() || []).length : 0; for (var j = 0; j < n; j++) { var Rj = C.rows(j) || []; for (var y = 0; y < Rj.length; y++) if (C.rowKey && String(C.rowKey(Rj[y])) === String(k)) { set0({ stab: j }); setTimeout(function (jj, yy) { return function () { set0(Object.assign({ row: yy, aside: true, none: false, pg: false }, PC ? (qv('dt') ? { dtab: 0, apg: null, dtabL: qv('dt') } : { dtab: 0, apg: null }) : {})); }; }(j, y), 0); return; } } } catch (e) { /* 못 찾으면 그대로 */ } };   /* 지금 탭에 없으면 다른 보기 탭에서 찾아 그 탭으로(공통 캘린더 블록 누름 — 완료 · 다른 상태 줄, 대표 261217) */
         window.addEventListener('message', function (e) { if (e && e.data && e.data.hadaOpen != null) openRow(e.data.hadaOpen); });
         var okSet = function () { try { if (window.frameElement) window.frameElement.setAttribute('data-ok', '1'); } catch (e) { /* 다른 출처면 그대로 */ } };   /* 줄 페이지가 열린 뒤에 보임 — 그 메뉴의 메인 캘린더 · 표가 먼저 비치지 않게(대표 261218 '블록을 누르면 메인 캘린더가 한번 보이고 넘어감') */
         var tries = 0, go = function () { if (++tries > 30) { okSet(); return; } openRow(openKey); if (!C.state || C.state.row == null) setTimeout(go, 100); else requestAnimationFrame(function () { requestAnimationFrame(okSet); }); }; setTimeout(go, 0);

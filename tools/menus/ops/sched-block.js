@@ -1,7 +1,7 @@
   // ○일정 — 표준 캘린더 페이지(261209 공통틀표): 기본 틀 + 공용 표(처음 보기 = 캘린더 · 월간) + 일정 명세. 데이터 = 예시 + 브라우저 저장(lx)
   /* 일정 기록 탭 = 공용 편집기(읽기 · 편집 · 저장 · 취소, 대표 261211) — 선언 aside.doc['기록'] = { field: 'memo' }(서버 판 = 일정 기록 줄, 본문은 ed[열쇠].memo) */
   SPEC() { return this._spec || (this._spec = {
-    noun: '일정', unit: '개', tn: '일정', aside: { label: '일정 상세 서랍', tabs: ['정보', '기록', '같은 달'], em: (r, c, tab) => (tab === '같은 달' ? this.schEm(r) : null), head: (r) => ({ info: [r.kind, r.date + (r.end ? ' – ' + r.end : ''), r.st ? r.st + '–' + r.et : ''] }), doc: { '기록': { field: 'memo', ph: '일정 기록을 적어 보세요 — / 블록 · **굵게** · - 목록' } }, blocks: (r, c, tab) => tab === '기록' ? {} : ({ secs: this.asSecs([{ title: '기본 정보', rows: this.SPEC().cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }) },   // 보조창 = 공용 틀(그림 없음)
+    noun: '일정', unit: '개', tn: '일정', aside: { label: '일정 상세 서랍', tabs: ['정보', '기록', '같은 달'], em: (r, c, tab) => (tab === '같은 달' ? this.schEm(r) : null), head: (r) => ({ info: [r.kind, r.date + (r.end ? ' – ' + r.end : ''), r.st ? r.st + '–' + r.et : ''] }), doc: { '기록': { field: 'memo', ph: '일정 기록을 적어 보세요 — / 블록 · **굵게** · - 목록' } }, infoAside: true, blocks: (r, c, tab) => tab === '기록' ? {} : ({ info: this.plInfo(r) }) },   /* 보조창 본문 = 정보 줄(std/plain-info.js) — infoAside가 없으면 머리만 나옴 */   // 보조창 = 공용 틀(그림 없음)
     view: 3,   // 처음 보기 = 캘린더
     cal: { '날짜': '날짜', '끝날': '끝 날', '시작': '시작', '끝': '끝', '일시': '일시', '종류': '종류', view: 2, views: ['월간', '주간'], ov: { who: '담당자', room: true }, ...this.schCat(), pool: { id: '운영일정', on: ['학원', '업무'] } },   /* 캘린더: 날짜 칸(필수) · 끝 날(여러 날 = 막대) · 시작 · 끝(시간 칸) · 종류(범례) · 처음 모양 = 월간 */
     noAll: false, tabs: [],   /* 탭 없음(대표 261211 · 운영 기획서) — 전체 한 칸, 지난 일정은 달 넘기기 · 필터로(캘린더는 지난 일정도 같이 봄) */

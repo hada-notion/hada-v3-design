@@ -106,12 +106,18 @@
   "sched": [
    {
     "file": "menus/ops/sched-block.js"
+   },
+   {
+    "file": "std/plain-info.js"
    }
   ],
   "homecal": [
    {
     "file": "menus/ops/sched-block.js",
     "wrap": true
+   },
+   {
+    "file": "std/plain-info.js"
    },
    {
     "file": "menus/home/homecal-extra.js"
@@ -121,6 +127,9 @@
    {
     "file": "menus/ops/sched-block.js",
     "wrap": true
+   },
+   {
+    "file": "std/plain-info.js"
    },
    {
     "file": "bill-lib.js"
@@ -133,6 +142,9 @@
    {
     "file": "menus/ops/sched-block.js",
     "wrap": true
+   },
+   {
+    "file": "std/plain-info.js"
    },
    {
     "file": "menus/report/sendcal-extra.js"

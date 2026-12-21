@@ -54,7 +54,7 @@ module.exports = {
     task: { inj: true, wrap: true, files: ["plain-info.js", "../menus/lesson/sub-store.js", "../menus/lesson/task-aside.js"] },
     exam: { inj: true, wrap: true, files: ["plain-info.js", "../menus/lesson/sub-store.js", "../menus/lesson/exam-aside.js"] },
     slog: { wrap: true, files: ["plain-info.js", "../menus/lesson/sub-store.js", "../menus/lesson/slog-extra.js"] },
-    lesson: { inj: true, wrap: true, files: ["att-rows.js", "../lesson-vals.js", "../lesson-count.js", "../menus/lesson/lesson-open.js", "../menus/lesson/lesson-aside.js", "../menus/lesson/lesson-extra.js"], src: true },
+    lesson: { inj: true, wrap: true, files: ["att-rows.js", "../lesson-vals.js", "../lesson-count.js", "plain-info.js", "../menus/lesson/lesson-open.js", "../menus/lesson/lesson-aside.js", "../menus/lesson/lesson-extra.js"], src: true },
     rtstd: { wrap: true, files: ["../rec-store.js", "plain-info.js", "../menus/lesson/routine-extra.js"] },
     attck: { inj: true, wrap: true, files: ["att-rows.js", "plain-info.js", "../menus/lesson/att-extra.js"] },
     makeup: { inj: true, wrap: true, files: ["att-rows.js", "../srv-rows.js", "plain-info.js", "../menus/lesson/mkup-inj.cjs", "../menus/lesson/mkup-vals.js", "../menus/lesson/mkup-cal.js", "../menus/lesson/mkup-assign.js"], src: true },

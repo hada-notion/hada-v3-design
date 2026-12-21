@@ -16,6 +16,7 @@
   "menus/settings/me-extra.cjs",
   "menus/staff/shift-rule.js",
   "menus/staff/teacher-stats.js",
+  "std/plain-info.js",
   "menus/staff/staff-extra.js"
  ]
 }
