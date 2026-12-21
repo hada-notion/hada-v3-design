@@ -167,7 +167,7 @@
   stuMenuSpec(k, B) {
     if (k === 7) return this.stuOneMenu(B);   /* 학생 목록(대표 261218 '같은 DB = 메뉴 하나') */
     if (![0, 1, 2, 3, 4].includes(k)) return B;
-    const X5 = { name: '상담 단계', prop: '선택', type: 'sel', get: (r) => this.stuStep(r), opts: this.stuStepNames(), ph: '', noGroup: false, calNo: true, readOnly: { why: '상담 단계는 마지막 상담 기록을 따라 정해집니다 — 보조창 상담 탭에서 상담을 잡으세요' }, note: '읽기 칸(롤업) — 그 학생 마지막 상담 기록의 상담 단계(records.step), 상담이 없으면 빈칸. 칸을 누르면 보조창 상담 탭이 열림(대표 261214)' };
+    const X5 = { name: '상담 단계', prop: '선택', type: 'sel', get: (r) => this.stuStep(r), opts: ['상담 전'].concat(this.stuStepNames()), ph: '', noGroup: false, calNo: true, readOnly: { why: '상담 단계는 마지막 상담 기록을 따라 정해집니다 — 보조창 상담 탭에서 상담을 잡으세요' }, note: '읽기 칸(롤업) — 그 학생 마지막 상담 기록의 상담 단계(records.step), 상담이 없으면 빈칸. 칸을 누르면 보조창 상담 탭이 열림(대표 261214)' };
     const X9 = { name: '문의 종료', prop: '날짜', type: 'date', get: (r) => (r.cl && r.cl.on ? String(r.cl.on).slice(0, 10) : ''), ph: '', noGroup: true, calNo: true, note: '서버 students.inquiry_closed_on(문의 종료일) — 읽기만' },
       X10 = { name: '종료 사유', prop: '선택', type: 'sel', get: (r) => (r.cl && r.cl.why) || '', ph: '', noGroup: true, calNo: true, note: '서버 students.inquiry_closed_reason — 읽기만' };
     const XH = { name: '보류', prop: '체크', type: 'toggle', get: (r) => !!r.hold, set: (r, on) => this.holdSet(r, on), ro: (r) => !!(r.enr || []).length || !this.stuCanMake() || (!r.hold && this.stuHoldLocked(r)), noGroup: true, calNo: true, note: '등록 보류 켜고 끄기(보조창 정보 탭 토글과 같은 값, 대표 261217) — 등록은 보조창 수강 탭에서' };
@@ -200,9 +200,9 @@
         { id: 'q7', grp: 0, span: 1, t: '지금 어디까지 · 상담 단계', sub: '문의 중 학생 · 명', x: '진행 단계', src: 'student', where: { '문의 중': '문의 중' }, kinds: ['hbar', 'pie'], kind: 'hbar' },
       ] };   /* 문의현황 카드 = 숫자 넷 + 월별 문의 · 등록 + 채널 + 상담 단계. 달력 3칸(전화 · 방문 · 오리엔테이션) · 연락할 문의 목록은 영구 제거(대표 261215 · 조립 01 §10 4) */
   }
-  stuStepNames() { const L = this.optNames('상담 단계'); return L.length ? L : ['전화', '방문', '오리엔테이션']; }   /* 상담 단계 이름 = 옵션 › 상담 단계(서버 판 80 consult_step 처음 값 '전화 · 방문 · 오리엔테이션' · 순서 1 · 2 · 3) 한 곳 — 이 밖에 단계 이름을 코드에 적지 않음(대표 261215) */
+  stuStepNames() { const L = this.optNames('상담 단계'); return L.length ? L : ['전화상담', '방문상담', '오리엔테이션']; }   /* 상담 단계 이름 = 옵션 › 상담 단계(서버 판 80 consult_step 처음 값 '전화 · 방문 · 오리엔테이션' · 순서 1 · 2 · 3) 한 곳 — 이 밖에 단계 이름을 코드에 적지 않음(대표 261215) */
   stuLast(nm) { return this.recL().filter((x) => this.recIsC(x) && x.st !== '취소' && String((x.stu || [])[0] || '').trim() === String(nm || '').trim()).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0] || null; }
-  stuStep(r) { const x = this.stuLast(r.name); return x ? (x.step === '수강 예정' ? '오리엔테이션' : (x.step || this.stuStepNames()[0])) : (r.status === '수강 예정' ? '오리엔테이션' : ''); }   /* 신규문의 단계 = 그 학생 가장 최근 상담의 단계(없으면 빈칸) */
+  stuStep(r) { const x = this.stuLast(r.name); return x ? (x.step === '수강 예정' ? '오리엔테이션' : (x.step || this.stuStepNames()[0])) : (r.status === '수강 예정' ? '오리엔테이션' : '상담 전'); }   /* 신규문의 단계 = 그 학생 가장 최근 상담의 단계. 상담이 없으면 '상담 전'(빈 상태값 금지, 대표 261221 Q38 — 고르는 목록에는 없는 값이라 회색) */
   stuStepSet(nm, v) { const L = this.recL(), x0 = this.stuLast(nm), x = x0 && L.find((y) => y.id === x0.id);
     if (x && !String(x.md || '').trim()) { x.step = v; this.recTouch(x); } else { const d = new Date(), p = (k) => String(k).padStart(2, '0'); d.setHours(d.getHours() + 1); L.push(this.recTouch({ id: this.recNewId(), kind: '상담', sub: '학생 상담', at: d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':00', st: '예정', stu: [nm], who: '', how: '', by: '', md: '', step: v }, true)); }   /* 아직 안 쓴 최근 상담이면 그 단계를 바꿈 · 이미 쓴 상담이면 새 상담(예정)을 그 단계로 만듦 */
     this.recSave(L); }
@@ -249,8 +249,8 @@
       left: { id: 'ns-list', src: 'fn:stuNewList', acts: [{ t: '열기', go: 'dashOpenRow' }], t: '신규학생', unit: '명', kinds: ['list'], none: '신규학생이 없습니다 — 수강등록을 하면 여기 보입니다', line: { t: '{이름}', s: '{구분} · 첫 수업 {첫수업}', b: '{상태}' } },
       right: { id: 'ns-cal', src: 'fn:stuNewCal', t: '신규학생 일정', unit: '건', kinds: ['cal'], calMode: '주간', none: '이번 주 일정이 없습니다', line: { t: '{학생}', s: '{구분}' },
         cal: { date: '일시', dot: { by: '구분', map: C, none: '회색' }, leg: Object.keys(C).map((x) => ({ t: x, c: this.stuDotC(C[x]) })) } } } }; }
-  stuRegRows() { const ord = this.stuStepNames(), seen = {}, so = (r) => { const i = ord.indexOf(this.stuStep(r)); return i < 0 ? 99 : i; };   /* 상담 단계 순 = 옵션 › 상담 단계 */
-    return this.stuInqRows().concat(this.stuNewRows()).filter((r) => { const k = this.rowKey(r); if (seen[k]) return false; seen[k] = 1; return true; }).sort((a, b) => so(a) - so(b)).map((r) => Object.assign({}, r, { 이름: r.name, 상태: r.status, '상담 단계': this.stuStep(r) || '단계 없음', 문의일: String((r.ex || [])[5] || ''), k0: this.rowKey(r) })); }
+  stuRegRows() { const ord = this.stuStepNames(), seen = {}, so = (r) => { const t = this.stuStep(r), i = ord.indexOf(t); return t === '상담 전' ? -1 : (i < 0 ? 99 : i); };   /* 상담 단계 순 = 옵션 › 상담 단계 */
+    return this.stuInqRows().concat(this.stuNewRows()).filter((r) => { const k = this.rowKey(r); if (seen[k]) return false; seen[k] = 1; return true; }).sort((a, b) => so(a) - so(b)).map((r) => Object.assign({}, r, { 이름: r.name, 상태: r.status, '상담 단계': this.stuStep(r), 문의일: String((r.ex || [])[5] || ''), k0: this.rowKey(r) })); }
   stuRegCal() { const p = (n) => String(n).padStart(2, '0'), ST = this.stuStepNames();
     return (this.calSrc_상담() || []).filter((e) => ST.indexOf(e.sb) >= 0).map((e) => { const h = Math.floor(e.s), d = e.d0; return { 학생: ((e.scope || {}).학생 || [])[0] || '', 구분: e.sb, 일시: d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(h) + ':' + p(Math.round((e.s - h) * 60)), 담당자: e.who || '', k0: e.key }; }); }
   stuDotC(n) { return (this.dotPal ? this.dotPal()[n] : null) || (this.optClr && (this.optClr(n) || [])[2]) || n; }   /* 캘린더 범례 점 색 — 날짜 아래 점(embedCal dot)과 같은 풀이(범례는 색 이름을 안 풀고 그대로 배경에 씀, 검수 261215) */
@@ -309,7 +309,7 @@
     if (u) LX.img[k] = u; else delete LX.img[k]; this.setState({ lx: LX, mm: null }); this.notice((r.name || '학생') + ' 사진을 ' + (u ? (r.img ? '변경했습니다' : '업로드했습니다') : '뺐습니다'), before); }
   // 학생 보조창 안: 머리(이름 · 상태 · 학교 · 학년) · 탭(정보 · 기록 · 등록 · 알림톡) · 새 학생 입력 — boardVals에서 옮김
   /* 학생 일정 탭(대표 261217 '학생일정에서 그 학생으로 거른 캘린더'): 출처 = 학생 › 학생일정과 같은 겹쳐 보기 출처(상담 · 신규문의 · 등록 · 종료 · 휴원 — students/index.cjs stusched cal.merge와 같은 id · 이름 · 색) 중 학생(scope.학생)이 이 줄인 것 */
-  stuSchedSrc() { const c = (n) => this.optColOf('학생일정 구분', n) || this.optGrey(); return [{ id: '상담', name: '상담', split: 'stage', vals: ['문의', '방문', '오리엔테이션'], c: c('상담') }, { id: '문의', name: '신규문의', c: c('신규문의') }, { id: '등록', name: '수강 시작 · 종료', c: c('수강 시작 · 종료') }, { id: '휴원', name: '휴원', c: c('휴원') }]; }   /* 달력 출처(cal-lib 학생 2단계)와 같은 id · 이름. 색 = 옵션 목록 '학생일정 구분' 한 길(D1) */
+  stuSchedSrc() { const c = (n) => this.optColOf('학생일정 구분', n) || this.optGrey(); return [{ id: '상담', name: '상담', split: 'stage', vals: this.stuStepNames(),   /* 나눠 보는 값 = 옵션 › 상담 단계 그대로(캘린더 상담 줄의 stage와 한 목록) */ c: c('상담') }, { id: '문의', name: '신규문의', c: c('신규문의') }, { id: '등록', name: '수강 시작 · 종료', c: c('수강 시작 · 종료') }, { id: '휴원', name: '휴원', c: c('휴원') }]; }   /* 달력 출처(cal-lib 학생 2단계)와 같은 id · 이름. 색 = 옵션 목록 '학생일정 구분' 한 길(D1) */
   stuSchedEm(r) {   /* 개별페이지 = 기본 공용 캘린더(월간 · 주간, calWeekFn 사본 — 대표 261217 '보조창 버전 말고') · 출처 = 학생일정 출처 중 학생(scope.학생)이 이 줄인 것 */
     const nm = String((r && r.name) || '').split('\u2063')[0].trim(), mine = (x) => { const q = x.scope && x.scope.학생; return [].concat(q == null ? [] : q).map((z) => String(z).split('\u2063')[0].trim()).indexOf(nm) >= 0; };
     if (this.state.pg) return { id: 'stu-sched', pk: this.rowKey(r) || nm, t: '일정', unit: '건', menu: { at: '#/학생/학생일정', f: ['학생', '이다', nm] }, rows: () => [], key: (x) => x._ek };   /* 개별페이지 = 학생일정 메뉴 화면 그대로 + 그 학생 필터(대표 261217 '학생일정 메뉴에 해당 학생 필터가 걸린 게 전부') */
@@ -694,6 +694,7 @@
   // 학년 색(카드 표지 · 인쇄 · 보조창)
   /* 상태 칸 → 상태 팝오버(모듈 ①-09 · 부품 status-pop: 이 글자 data-status-pop 이 있는 화면에 build-app이 STATUSPOP · POPSHELL을 넣음). 학생 상태는 stuState 판정으로 정해지는 자동 상태 = 단계 목록 없이 이유 한 줄. 칸을 고른 뒤 두 번 누름 · Enter(명세 act)로 열림 */
   stuStPop(r) { const el = typeof document !== 'undefined' ? document.querySelector('[data-cs="1"]') : null; if (!el || !r) return; const K = this.STUK(), why = (r.enr || []).length ? '상태는 수강의 수강 시작일·수강 종료일로 저절로 정해집니다' : '수강이 아직 없습니다 · 정보 탭의 상태 줄에서 등록 보류를 켜고 끕니다';
+    if (this.ceRoOk('상태', r)) { this.flash(why); return this.ceOpenRo({ target: el }, r, '상태', why, Object.keys(this.STUK()).filter((k) => k.indexOf('‹') < 0 && k !== '미납'));   /* 보기만 = 학생 상태 전부(이 탭에서 고를 수 있는 것만이 아님) */ }   /* 상태 칸도 다른 잠긴 옵션 칸(상담 단계)과 같은 고르기 창이 열려 어떤 상태가 있는지 보임 — 고르기는 막힘(대표 261221) */
     this.statusPop(el, Object.keys(K).filter((t) => t !== '‹관› 재원' && t !== '미납').map((t) => ({ t, k: K[t] })), r.status, { auto: why }); }
   stuEx(name) {
     const E = {};

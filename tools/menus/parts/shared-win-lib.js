@@ -14,12 +14,12 @@
     const M = 'win' + kind.charAt(0).toUpperCase() + kind.slice(1), d = this[M](o);
     if (typeof this.openConfirm === 'function') this.openConfirm(d, d && d.title ? undefined : o.title);
   }
-  // 상담 잡기(W-상담잡기 · 창폭-넓은) — 구분 · 방식 · 일시 · 담당 · 메모. o = { nm(학생 이름), kd(구분 처음 값: '전화'|'방문'|'오리엔테이션' · 기본 '전화'), kds?(구분 후보 · 기본 위 셋), hows?(방식 후보 글 배열 · 기본 ['전화','방문','온라인','문자']), how0?(방식 처음 값),
+  // 상담 잡기(W-상담잡기 · 창폭-넓은) — 구분 · 방식 · 일시 · 담당 · 메모. o = { nm(학생 이름), kd(구분 처음 값: '전화상담'|'방문상담'|'오리엔테이션' · 기본 '전화상담'), kds?(구분 후보 · 기본 위 셋), hows?(방식 후보 글 배열 · 기본 ['전화','방문','온라인','문자']), how0?(방식 처음 값),
   //   staff?(담당 후보 글 배열 — 없으면 글 칸), slot?(시간 격자 선언 { who, busy, work, from, to, snap, len } — 있으면 일시 · 담당을 시간 격자 한 칸으로), by0?(담당 처음 값), can(참거짓: 원장 · 실장만), at0('YYYY-MM-DDTHH:MM' 처음 일시), pend?:{ step, at, st:'예정', md } (이미 잡힌 예정 상담),
   //   ok(at 글, { kd, how, at, by, md }) => void|{ ok, fail } 저장 — 첫 값은 옛 부르는 쪽 그대로, 둘째가 새 칸 전부 }
   //   상담 구분 · 세부(대표 261217 · 서버 판 107): 구분 = 등록상담 · 정규상담(고정 둘) → 세부 = 그 구분의 옵션(o.kds 등록상담 세부 = 상담 단계 consult_step → step · o.regs 정규상담 세부 = consult_regular → sub). o.gu 처음 구분(없으면 kd가 든 목록). ok 둘째 값에 gu
   winConsult(o) {
-    const KDR = o.kds || ['전화', '방문', '오리엔테이션'], RG = o.regs || ['학생 상담', '학부모 상담'], HW = o.hows || ['전화', '방문', '온라인', '문자'];
+    const KDR = o.kds || ['전화상담', '방문상담', '오리엔테이션'], RG = o.regs || ['학생 상담', '학부모 상담'], HW = o.hows || ['전화', '방문', '온라인', '문자'];
     const GU = ['등록상담', '정규상담'], LOf = (g) => (g === '정규상담' ? RG : KDR), nmOf = (x) => (/(상담|오리엔테이션)$/.test(x) ? x : x + ' 상담');   /* 보이는 이름 = 저장 글자 + ' 상담'(전화 → 전화 상담, 대표 261217) — 저장은 옵션 글자 그대로 */
     const gu0 = o.gu || (RG.indexOf(o.kd) >= 0 && KDR.indexOf(o.kd) < 0 ? '정규상담' : '등록상담');
     const SL = o.slot && ((typeof o.slot.who === 'function' ? o.slot.who() : o.slot.who) || []).length ? o.slot : null;   /* slot = 시간 격자(C-P58) 선언(field-lib fieldSlot) — 있으면 일시 · 담당을 한 칸의 시간 격자로 고름 */

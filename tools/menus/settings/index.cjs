@@ -6,7 +6,7 @@ module.exports = {
   screens: [
     { id: "igstd", file: "IntegStd.dc.html", menus: [[12, 6]], after: "flstd" },   // 설정 › 연동 = 표준 표 페이지(바깥 서비스 키 입력 · 시험 · 삭제, 데이터 = hada-v3-integ 끝 4자리만, tools/std/build-std.cjs · 261209 대표 "설정 › 연동부터")
     { id: "menustd", file: "MenuStd.dc.html", menus: [[12, 3]], after: "todaystd" },   // 설정 › 메뉴 = 사이드 메뉴 구성 · 표시 설정 표 페이지(tools/std/menu-extra.cjs · 261211 대표)
-    { id: "optstd", file: "OptStd.dc.html", menus: [[12, 4]], after: "makeupstd" },   // 옵션 = 표 한 장(옵션 하나 = 한 줄, 명세 optlist) + 줄을 누르면 값 보조창(이름 · 색 · 순서 · 사용, tools/menus/settings/opt-extra.cjs · 대표 261212). 옛 탭 명세 opt는 값 원본(처음 값)으로만 남음. 이전: (영역 · 과목 · 기타경비 · 청구서 종류 · 휴가 종류 · 연차 기준 탭) = 값 목록을 정하는 한 화면(대표 261211 — 과목 · 청구 항목 · 휴가 종류를 옵션으로)
+    { id: "optstd", file: "OptStd.dc.html", menus: [[12, 4]], after: "makeupstd" },   // 옵션 = 요약표(줄 = 옵션 목록 하나, 명세 optlist) + 줄을 열면 보조창 값 판(tools/menus/settings/opt-extra.cjs · 대표 261221 기획서 12 3장). 명세 opt(opt-spec.cjs)는 값 원본(처음 값)
     { id: "notifstd", file: "NotifStd.dc.html", menus: [[12, 5]] },   // 설정 › 알림톡 = 공용 표(대표 261213 직접 그린 곳 교체 3, tools/menus/settings/notif-extra.cjs) — 보낼 수 있음 칸 = 칸 종류 toggle
     { id: "trashstd", file: "TrashStd.dc.html", menus: [[12, 8]] },   // 설정 › 휴지통 = 공용 표(대표 261213 직접 그린 곳 교체 3, tools/menus/settings/trash-extra.cjs) — 관리 칸 = acts(복원 · 영구 삭제 확인 창)
     { id: "permstd", file: "PermStd.dc.html", menus: [[12, 2]] },   // 설정 › 권한 = 공용 표(대표 261213 직접 그린 곳 교체 3·4, tools/menus/settings/perm-extra.cjs) — 직원 연결(직원 초대 = 확인 창 fields) · 역할 권한(강사 권한 칸 = sel + set)
@@ -14,10 +14,10 @@ module.exports = {
     { id: "set", file: "Settings.dc.html", menus: [[12, 0], [12, 1]], after: "frame" },   // 설정 > 알림 · 권한 · DB 관리 · 휴지통 (tools/gen-settings.cjs — 관 정보 [7,0]은 아직 화면 없음)
   ],
   specs: [
-  // 설정 › 옵션 표(대표 261212 "옵션을 다 표의 항목으로, 누르면 보조창에서 옵션 설정"): 줄 = 옵션 하나(33), 값 개수 · 값 칩 · 사용은 값 목록에서 계산. 화면 id에 위치(설정)를 박지 않음
-  (() => { const M = require("./opt-meta.cjs"); return { id: "optlist", std: true, file: "OptStd.dc.html", m: [12, 4], title: "옵션", tn: "옵션 이름", noun: "옵션", unit: "개", tabs: M.CTABS, cols: ["칸", "쓰이는 곳", "누가 고침"], colX: { "칸": { prop: "여러 선택" }, "쓰이는 곳": { prop: "글" }, "누가 고침": { prop: "글" } },
-    ro: { "칸": "줄을 누르면 칸을 고릅니다 — 칸을 누르면 값을 고칩니다", "쓰이는 곳": "정해진 연결입니다", "누가 고침": "이 항목의 값을 바꿀 수 있는 직책입니다" },
-    rows: M.GROUPS.map((g) => [g.n, g.v, g.f.join(" · "), Array.from(new Set(g.f.map((n) => M.USED[n] || "").join(" · ").split(" · ").filter(Boolean))).join(" · "), g.w]) }; })(),
+  // 설정 › 옵션 요약표(대표 261221 · 기획서 12-설정-옵션 3장 · 판 D2a): 줄 = 옵션 목록 하나(+ 정해진 상태 목록 = 자물쇠 줄, F1), 열 = 묶음 · 값(색 칩, 넘치면 +n) · 고칠 수 있는 정도 · 쓰이는 곳. 줄 · 칸 값 · 필터칩 3개 · 보조창 값 판 = opt-extra.cjs. 화면 id에 위치(설정)를 박지 않음
+  { id: "optlist", std: true, file: "OptStd.dc.html", m: [12, 4], title: "옵션", tn: "항목 이름", noun: "항목", unit: "개", tabs: ["옵션"], noAll: true, cols: ["묶음", "값", "고칠 수 있는 정도", "쓰이는 곳"], colX: { "묶음": { prop: "글" }, "값": { prop: "여러 선택" }, "고칠 수 있는 정도": { prop: "글" }, "쓰이는 곳": { prop: "글" } },
+    ro: { "묶음": "정해진 묶음입니다", "값": "줄을 열어(열기 · Space) 보조창에서 값을 고칩니다", "고칠 수 있는 정도": "값까지 · 색과 순서 · 보기만 — 목록마다 정해져 있습니다", "쓰이는 곳": "이 목록을 고르는 화면 수입니다" },
+    rows: [] },
   // 설정 › 연동(대표 261213 손글 블록 integ-block.js를 명세로 옮김): 줄 = 연동 종류(정해져 있음), 탭 = 미입력 · 시험 실패 · 입력됨. 줄 · 키 입력 · 시험 · 삭제 · 보조창 = integ-extra.cjs(값 = integ-how.json)
   { id: "integ", std: true, file: "IntegStd.dc.html", m: [12, 6], title: "연동", tn: "연동", noun: "연동", unit: "개",
     tabs: ["미입력", "시험 실패", "입력됨"], cols: ["상태", "키", "마지막 시험", "오류", "등록일시", "쓰는 곳"], colX: { "상태": { prop: "상태" }, "키": { prop: "글" }, "마지막 시험": { prop: "글" }, "오류": { prop: "글" }, "등록일시": { prop: "글" }, "쓰는 곳": { prop: "글" } }, sel: ["상태"],

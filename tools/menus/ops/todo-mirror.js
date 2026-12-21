@@ -20,8 +20,8 @@
   SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(), P = this.PS(), K = (n) => (P.cols.find((c) => c.name === n) || {}).key, who = K('담당');
     s.cols = [{ name: '단계', type: 'sel', key: 'status', get: (r) => r.status, opts: P.tabs.slice(), ph: '단계', st: '할 일 단계' }].concat(s.cols);
     { const ORD = ['담당', '마감일', '우선순위', '관련 학생', '내용', '단계'], ix = (c) => { const i = ORD.indexOf(c.name); return i < 0 ? 99 : i; }; s.cols = s.cols.slice().sort((a, b) => ix(a) - ix(b)); }   /* 카드 속성 상한 4(대표 261211): 단계는 카드 묶음 열이라 맨 뒤 → 먼저 보일 것 = 담당 · 마감일 · 우선순위 · 관련 학생 */
-    s.cols = s.cols.map((c) => (c.name === '우선순위' ? Object.assign({}, c, { opts: () => { const n = this.optNames('우선순위').filter((v) => v === '높음' || v === '낮음'); return n.length ? n : ['높음', '낮음']; }, chip: (r) => this.optColOf('우선순위', r[c.key]) || ['⟦값:회색-2⟧', '⟦값:회색-7⟧'] }) : c));   /* 우선순위 = 설정 › 옵션 '우선순위'(값 원본 한 곳) */
-    s.cols = s.cols.map((c) => (c.name === '보류' ? Object.assign({}, c, { opts: () => ['보류'], st: '할 일 보류', chip: undefined }) : c));   /* 보류 = 켜기 · 끄기 한 칸(서버 on_hold, 할 일만) */
+    s.cols = s.cols.map((c) => (c.name === '우선순위' ? Object.assign({}, c, { get: (r) => r[c.key] || '보통', opts: () => { const n = this.optNames('우선순위'); return n.length ? n : ['높음', '보통', '낮음']; }, chip: (r) => this.optColOf('우선순위', r[c.key] || '보통') || ['⟦값:회색-2⟧', '⟦값:회색-7⟧'] }) : c));   /* 우선순위 = 설정 › 옵션 '우선순위'(값 원본 한 곳) */
+    s.cols = s.cols.map((c) => (c.name === '보류' ? Object.assign({}, c, { prop: '체크', type: 'toggle', get: (r) => String(r[c.key] || '') === '보류', set: (r, on) => this.ckPut([r], on ? '보류' : '', null, true, '보류'), opts: undefined, chip: undefined }) : c));   /* 보류 = 켜기 · 끄기 한 칸(서버 on_hold, 할 일만) */
     s.group = ['단계']; s.view = 1; s.noAll = true;
     s.tabs = [{ label: '할 일', view: 1, color: '⟦값:파랑-7|글자⟧', rows: () => this.plData(), empty: { add: true } },
       { label: '표', view: 0, color: '⟦값:파랑-7|글자⟧', rows: () => this.plData(), empty: { add: true } }];   /* 탭 = 현황(카드형) · 할 일(단계 묶음 카드) · 표 — 내 것 탭은 뺌(현황 '내 할 일' 숫자로, 대표 261214 탭 설계 15) */
