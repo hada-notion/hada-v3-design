@@ -162,7 +162,7 @@
   }); }
   /* 학생 메뉴 5칸(대표 261211 메뉴 4판): 한 학생 DB를 메뉴마다 다르게 보임 — 학생 추가 [3,0] · 신규문의 [3,1] · 등록 학생 [3,2](기본) · 퇴원 학생 [3,3] · 학생현황 [3,4]. 데이터 · 저장은 하나(hada-v3-screen-stu), 메뉴마다 탭 · 처음 보기 · 덧붙는 열만 다름 */
   SPEC() { const k = this.state && this.state.ss != null ? this.state.ss : 2; if (this._spec && this._speck === k) return this._spec; if (this._speck !== undefined && this.state && this.state.stab) this.state.stab = 0;   /* 메뉴를 옮기면 탭 번호는 처음으로(탭 수가 달라 번호가 범위를 넘지 않게) */
-    this._speck = k; return (this._spec = this.stuMenuSpec(k, this.SPEC1())); }
+    this._speck = k; this._spec = this.stuMenuSpec(k, this.SPEC1()); if (this._tm) Object.keys(this._tm).forEach((q) => { delete this._tm[q]; }); return this._spec; }   /* 새 명세를 만드는 동안 안쪽에서 부른 TL()이 옛 명세의 탭 목록을 기억(tickMemo)해 둠 — 버리지 않으면(기억 그릇은 그대로 두고 안만 비움 — 계산 중인 값이 그 그릇에 담김) 같은 작업 안에서 주소의 줄 열쇠(id)를 옛 탭 번호로 풀어 다른 학생이 열림(처음 띄운 학생 화면에 #/학생/학생 목록/<id>로 올 때) */
   stuMenuSpec(k, B) {
     if (k === 7) return this.stuOneMenu(B);   /* 학생 목록(대표 261218 '같은 DB = 메뉴 하나') */
     if (![0, 1, 2, 3, 4].includes(k)) return B;

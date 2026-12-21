@@ -100,7 +100,7 @@
     var rs = +qv('rs'), ss = +qv('ss'), vt = qv('vt'), pd = qv('pd'), rule = null; try { rule = JSON.parse(qv('f') || 'null'); } catch (e) { rule = null; }
     var rules = rulesOf(rule);
     window.addEventListener('message', function (e) { var P = e && e.data && e.data.hadaPc; if (!P || !PC) return; for (var k in PC) if (!(k in P)) delete PC[k]; for (var k2 in P) PC[k2] = P[k2]; var C3; try { C3 = comp; } catch (x) { C3 = null; } if (C3 && typeof C3.setState === 'function') C3.setState({}); });   /* 부모가 머리 꼴(제목 · 소속 · 상태 · 색)만 바꿈 — 끼운 화면은 다시 만들지 않음 */
-    window.addEventListener('message', function (e) { if (!e || !e.data || e.data.hadaFilter === undefined) return; var C2; try { C2 = comp; } catch (x) { C2 = null; } if (C2 && typeof C2.cfgKeyOf === 'function') putRules(C2, rulesOf(e.data.hadaFilter)); });   /* 부모(보조창)가 줄이 바뀌면 iframe을 다시 만들지 않고 거르기만 바꿈 */
+    window.addEventListener('message', function (e) { if (!e || !e.data || e.data.hadaFilter === undefined) return; var C2; try { C2 = comp; } catch (x) { C2 = null; } rules = rulesOf(e.data.hadaFilter); if (window.hadaPage) window.hadaPage.rules = rules; if (C2 && typeof C2.cfgKeyOf === 'function') putRules(C2, rules); });   /* 부모(보조창)가 줄이 바뀌면 iframe을 다시 만들지 않고 거르기만 바꿈 */
     var apply = function () {
       var C; try { C = comp; } catch (e) { C = null; } if (!C || typeof C.setState !== 'function') return;   /* comp = 화면 엔진(build-app 앞 스크립트) */
       if (pd) { C._spec = null; C._spec1 = null; C._spX = null; }   /* 명세는 이 글보다 먼저 만들어져 캐시됨 — 페이지 대시보드(hadaPage.pd)를 읽게 다시 만듦 */

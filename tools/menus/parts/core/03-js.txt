@@ -46,7 +46,7 @@ class Component extends DCLogic {
     this._stuIxT = T; this._stuIxM = L; return L; }
   stuSplit(v) { const t = String(v == null ? '' : v), i = t.indexOf('\u2063'); return i < 0 ? { name: t.trim(), k: '' } : { name: t.slice(0, i).trim(), k: t.slice(i + 1) }; }
   stuValOf(k, name) { const x = this.stuIdx().find((y) => y.k === k); return x ? x.v : name; }   /* 학생 줄 열쇠 → 저장 값(겹치면 열쇠 붙음) */
-  stuMeta(v) { const p = this.stuSplit(v); if (!p.name) return ''; const L = this.stuIdx(), x = (p.k && L.find((y) => y.k === p.k)) || L.find((y) => y.name === p.name); if (!x) return ''; const sc = String(x.meta || '').split(' ')[0], g = x.grade, lv = g.charAt(0); return !g ? sc : !x.school ? g : sc.slice(-1) === lv ? sc + g.slice(1) : sc + ' ' + g; }   /* 학생 꼬리 = 학교학년 붙여 씀(새봄중1 · 하다초6) — 이름(학교학년) 한 꼴(조립 넘김 1장 P43) */
+  stuMeta(v) { const p = this.stuSplit(v); if (!p.name) return ''; const L = this.stuIdx(), raw = String(v == null ? '' : v).trim(), x = (p.k && L.find((y) => y.k === p.k)) || L.find((y) => y.name === raw) || L.find((y) => y.name === p.name); if (!x) return '';   /* 표지까지 같은 이름 먼저(같은 이름 학생을 가르는 보이지 않는 표지 — 떼고 찾으면 다른 학생의 학교 · 학년이 붙음) */ const sc = String(x.meta || '').split(' ')[0], g = x.grade, lv = g.charAt(0); return !g ? sc : !x.school ? g : sc.slice(-1) === lv ? sc + g.slice(1) : sc + ' ' + g; }   /* 학생 꼬리 = 학교학년 붙여 씀(새봄중1 · 하다초6) — 이름(학교학년) 한 꼴(조립 넘김 1장 P43) */
   /* 학생 목록 부품(공용 보조창 끼움, 대표 261211 — 학교·클래스·수업 보조창이 같은 부품): 학생 저장 원본(stuIdx)을 읽기만 하고 새 값은 만들지 않음.
      쓰는 법 = 화면 명세 aside.em(r, c, tab)에서 `return this.stuListEm({ id, pk: this.rowKey(r), school: r.name, grade: '중2' })` (school · grade · names[] · filter(x) 중 필요한 것만, t = 탭 이름, none = 빈 안내).
      줄을 누르면 학생 메뉴로 가서 그 학생 보조창이 열림(stuOpenGo). 목록 · 표 두 보기. */

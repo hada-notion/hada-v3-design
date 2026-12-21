@@ -10,7 +10,7 @@
     if (this.clsCol && this.clsCol(s)) return '클래스'; if (this.staffCol && this.staffCol(s)) return '직원'; return ''; }
   lxOf(a, x, short) { const k = this.lxKind(a); if (!k || x == null || String(x).trim() === '') return null; const v = String(x);
     if (k === '학생') { const p = this.stuSplit ? this.stuSplit(v) : { name: v.trim(), k: '' }, m = short ? '' : (this.stuMeta ? this.stuMeta(v) : ''), M = this.propMark('학생', p.name);
-      return { kind: k, mark: { d: M.d, ink: M.ink }, dot: null, pp: [], c: null, t: p.name + (m ? '(' + m + ')' : ''), meta: '', go: this.lxGo(k, p.k || p.name) }; }   /* 학생 = 둥근 사각 사람 표지 + 이름(학교학년) 한 꼴 — 좁은 자리는 이름만 */
+      return { kind: k, mark: { d: M.d, ink: M.ink }, dot: null, pp: [], c: null, t: p.name + (m ? '(' + m + ')' : ''), meta: '', go: this.lxGo(k, v) }; }   /* 학생 = 둥근 사각 사람 표지 + 이름(학교학년) 한 꼴 — 좁은 자리는 이름만 */
     if (k === '직원') { const P = this.staffPp ? this.staffPp(v, 18) : []; return P.length ? { kind: k, mark: null, dot: null, pp: P, c: null, t: P.map((q) => q.t).join(', '), meta: '', go: P.length === 1 ? this.lxGo(k, P[0].t) : null } : null; }   /* 직원 = 사용자 → 동그라미 아바타 + 이름(여럿이면 여럿) */
     if (k === '클래스') { const h = this.valMake('dot', v).cdot, d = this.markD('클래스'); return h ? { kind: k, mark: d ? { d, ink: h } : null, dot: d ? null : { c: h }, pp: [], c: ['color-mix(in srgb, ' + h + ' 16%, transparent)', '⟦값:회색-9|글자⟧'], t: v, meta: '', go: this.lxGo(k, v) } : null; }   /* 클래스 = 클래스 아이콘(그 클래스 색) + 그 색 연한 칩 — 메뉴 아이콘이 없으면 색 점 */
     const M = this.propMark(k, v); return { kind: k, mark: M.d ? { d: M.d, ink: M.ink } : null, dot: null, pp: [], c: null, t: v, meta: '', go: this.lxGo(k, v) }; }   /* 학교 · 교재 = 메뉴 아이콘 표지 + 이름, 꼬리 없음(R3) */
@@ -18,6 +18,7 @@
   lxGo(k, v) { const P = this.markMenuOf()[k], row = P ? this.lxKeyOf(k, v) : ''; return row ? { menu: P, row } : null; }
   lxKeyOf(k, v) { const n = String(v == null ? '' : v).trim(); if (!n) return ''; const ls = (key) => (this.markLs ? this.markLs(key) : null);
     try {
+      if (k === '학생' && typeof this.stuIdx === 'function') { const p = this.stuSplit(n), I = this.stuIdx(), x = (p.k && I.find((y) => y.k === p.k)) || I.find((y) => y.k === n) || I.find((y) => y.name === n) || I.find((y) => this.stuSplit(y.name).name === p.name); if (x) return String(x.k); }   /* 학생 = 줄 열쇠(id)로: 값에 붙은 열쇠(이름 + U+2063 + 열쇠) → 값이 곧 열쇠 → 표지까지 같은 이름(같은 이름 학생을 가르는 보이지 않는 표지 포함) → 표지 뗀 이름. 값은 다듬지 않은 그대로 받는다(표지를 떼고 넘기면 같은 이름의 다른 학생이 열림) */
       if (k === '학교') { const S = typeof this.srvSchools === 'function' ? (this.srvSchools() || []) : [], L = ls('hada-v3-schools'), x = S.concat(Array.isArray(L) ? L : []).find((w) => w && w.name === n); return x ? String(x.nid || x.id || '') : ''; }
       if (k === '클래스') { const M = ls('hada-v3-cls') || {}; return Object.keys(M).find((q) => M[q] === n) || ''; }
       if (k === '직원') { const o = ls('hada-v3-staff'), x = o && Array.isArray(o.L) ? o.L.find((w) => w && w.name === n) : null; return x ? String(x.id || '') : ''; }
@@ -29,6 +30,6 @@
       lxTS: c ? this.optChipCss('M') + 'background:' + c[0] + ';color:' + c[1] : 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' + (o.ink ? ';color:' + o.ink : '') + (o.bold ? ';font-weight:⟦값:굵기-600⟧' : ''),
       lxMeta: L.meta || '', lxGoOn: !!go, lxGoT: go ? (L.t || '') + ' 페이지 열기 (Ctrl+클릭)' : '', lxStop: stop, lxGoAct: (e) => { stop(e); if (go && this.infGo) this.infGo(go, null); } }; }
   /* 표 이름 칸이 이어진 값일 때(수강 표의 학생 · 명세 tn = 학생 등): 이름 칸은 그 줄을 열고, 옆 ↗가 그 값의 페이지로(같은 틀 linked-val — 표지 · 글은 이름 칸이 그림) */
-  lxNameVals(r) { const P = this.SPEC ? this.SPEC() : {}, k = this.lxKind(P.tn || ''), nm = r && r.name ? String(r.name) : ''; if (!k || !nm || k === '직원') return { nLxOn: false }; const p = this.stuSplit ? this.stuSplit(nm) : { name: nm, k: '' }, go = this.lxGo(k, p.k || p.name);
+  lxNameVals(r) { const P = this.SPEC ? this.SPEC() : {}, k = this.lxKind(P.tn || ''), nm = r && r.name ? String(r.name) : ''; if (!k || !nm || k === '직원') return { nLxOn: false }; const go = this.lxGo(k, nm);
     return go ? Object.assign({ nLxOn: true }, this.lxVals({ kind: k, t: '', go })) : { nLxOn: false }; }
   // ●이어진값

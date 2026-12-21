@@ -79,6 +79,10 @@
     return L;
   }
   plPage() { const TB = (r) => ['정보'].concat(this.plZT(r).map((z) => z.tab)); return { tabs: TB, head: (r, c) => ({ info: [r.status].concat((this.SPEC().cols || []).slice(0, 2).map((x) => r[x.key]).filter(Boolean)), actions: (TB(r)[Math.min((c && c.dtab) || 0, TB(r).length - 1)] === '수강료' ? this.enrFeeActs(r) : []).concat([{ id: 'stu-open', label: '학생 열기', tier: 'more', when: true, flow: 'screen', at: 'both', go: () => { if (typeof window !== 'undefined' && window.hadaGo) window.hadaGo('stu', 3, 1, {}, r.name || ''); else this.flash('학생 화면에서 엽니다'); } }]) }),   /* 학생과 수강 왕래(대표 261215): 수강 보조창 · 개별 페이지 ⋯ '학생 열기' = 학생 메뉴로 옮겨 A-학생 */ blocks: (r, c, tab) => (tab === '정보' ? this.plBlocks(r, c) : { secs: null }), em: (r, c, tab) => { const z = this.plZT(r).find((q) => q.tab === tab); return z ? z.em(r) : null; } }; }
+  /* 머리 얼굴(대표 261221 아이콘-제목 6판 · 단추 자리 시안 2판 ②): 윗줄 = 클래스 이름 + 상태(점 + 글자) · 개별 페이지 아랫줄 = 경로(학생 › 이름 › 클래스)가 말하지 않은 덧붙일 것 둘(수강 시작일 · 담당) · 보조창 아랫줄(경로 줄 없음) = 소속(학생 · 담당). 목록 표 이름 칸은 그대로 */
+  plMark() { const tch = (r) => (typeof this.clsTch === 'function' ? this.clsTch(r.c0) : '') || '', day = (r) => (r.c1 ? ((this.propDateShow && this.propDateShow(r.c1)) || this.enrDot(r.c1)) + ' 시작' : '');
+    return { title: (r) => r.c0 || '', clr: (r) => this.iconColor(r),
+      aff: (r) => [{ t: String(r.name || '').split('\u2063')[0].trim(), go: typeof this.lxGo === 'function' ? this.lxGo('학생', r.name) : null }, tch(r)], ext: (r) => [day(r), tch(r)] }; }
   enrDot(s) { return String(s || '').replace(/-/g, '.'); }
   enrPal(n) { return this.optClr(n) || ['⟦값:회색-2|글자⟧', '⟦값:회색-7|글자⟧']; }
   // 수업 시간 = 이 수강이 다니는 시간표 줄(수강 시간이 비면 클래스 모든 시간) + 줄마다 앞으로 수업 날짜 3개
