@@ -521,13 +521,13 @@
  },
  "tools/parts/gen-p31.cjs": {
   "날 border": 15,
-  "날 border-radius": 26,
+  "날 border-radius": 25,
   "날 box-shadow": 6,
-  "날 font-size": 59,
-  "날 font-weight": 24,
-  "날 hex": 25,
+  "날 font-size": 58,
+  "날 font-weight": 23,
+  "날 hex": 23,
   "날 line-height": 6,
-  "날 px 여백": 95,
+  "날 px 여백": 90,
   "날 z-index": 1
  },
  "tools/parts/gen-p35.cjs": {
