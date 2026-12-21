@@ -47,7 +47,7 @@ module.exports = {
   { id: "exam", noScreen: true, dash: DASH.exam, after: "routine", file: "Exams.dc.html", m: [7, 6], title: "테스트", tn: "테스트", noun: "테스트", unit: "개",
     tabs: ["예정", "채점 중", "완료"], stChips: { vals: ["예정", "채점 중", "완료"], now: ["예정", "채점 중"], view: "전체", label: "상태" }, cols: ["종류", "과목", "영역", "날짜", "대상 클래스", "응시", "평균"], date: ["날짜"], num: ["평균"], sel: ["종류", "과목", "영역", "대상 클래스"], ro: { "영역": "과목을 따라 저절로 정해집니다(옵션 > 과목의 영역)." },
     rows: [] },
-  { id: "task", dash: DASH.task, after: "curr", std: true, file: "Tasks.dc.html", m: [7, 4], title: "과제", tn: "과제", noun: "과제", unit: "개",   // 수업 › 과제 = 학습활동 중 과제(대표 261211) — 줄 하나 = 클래스에 낸 과제, 학생별 제출은 보조창에서(다음 단계)
+  { id: "task", after: "curr", std: true, ro: { "제출": "보조창 학생별 제출 체크에서 저절로 셉니다(제출 / 수강 학생)." }, file: "Tasks.dc.html", m: [7, 4], title: "과제", tn: "과제", noun: "과제", unit: "개",   // 수업 › 과제 = 학습활동 중 과제(대표 261211) — 줄 하나 = 클래스에 낸 과제, 학생별 제출은 보조창에서(다음 단계)
     tabs: ["진행 중", "채점 대기", "완료"], stChips: { vals: ["진행 중", "채점 대기", "완료"], now: ["진행 중", "채점 대기"], view: "전체", label: "상태" }, cols: ["클래스", "교재", "범위", "출제일", "마감일", "제출"], date: ["출제일", "마감일"], sel: ["클래스", "교재"],
     rows: [] },
   ],
@@ -61,7 +61,7 @@ module.exports = {
     { "out": "SlogStd", "gen": "build-std", "args": ["slog"], after: "ReportStd" },
   ],
   extra: {
-    task: { inj: true, wrap: true, files: ["../menus/lesson/sub-store.js", "../menus/lesson/task-aside.js"] },
+    task: { inj: true, wrap: true, files: ["plain-info.js", "../menus/lesson/sub-store.js", "../menus/lesson/task-aside.js"] },
     exam: { inj: true, wrap: true, files: ["../menus/lesson/sub-store.js", "../menus/lesson/exam-aside.js"] },
     slog: { wrap: true, files: ["plain-info.js", "../menus/lesson/sub-store.js", "../menus/lesson/slog-extra.js"] },
     lesson: { inj: true, wrap: true, files: ["att-rows.js", "../lesson-vals.js", "../lesson-count.js", "../menus/lesson/lesson-open.js", "../menus/lesson/lesson-aside.js", "../menus/lesson/lesson-extra.js"], src: true },
