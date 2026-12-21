@@ -27,4 +27,6 @@ const box2 = (inner, w) => `<div style="${w ? `width:${w}px;` : ""}box-sizing:bo
 // 날짜 칸(C-P19 꼴 · 작은 판)
 const dateIn = (v, o = {}) => `<span style="height:36px;width:${o.w || 132}px;box-sizing:border-box;border:1px solid ${o.focus ? A : BD};${o.focus ? `box-shadow:0 0 0 3px ${RING};` : ""}border-radius:8px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;font-size:13px;background:#FFFFFF;color:${v ? INK : PH}">${ic("cal", 14, G)}${v || "날짜"}</span>`;
 const range = (a, b, o = {}) => `<span style="display:inline-flex;align-items:center;gap:6px">${dateIn(a, o)}<span style="color:${G}">-</span>${dateIn(b)}</span>`;
-module.exports = { ...L, ic, GRAY, PUR, PURB, CL, tag, pop, dialog, dot, pill, tbl, cb, radio, btn, box2, dateIn, range };
+// 체크박스 시트 모양(gen-p22 · gen-p27 공용 — 위의 cb와 다름)
+const cbSheet = (on, part) => `<span style="width:16px;height:16px;box-sizing:border-box;border-radius:4px;flex:none;display:inline-flex;align-items:center;justify-content:center;${on || part ? `background:${A};` : `border:1.5px solid #8A877F;background:#FFFFFF;`}">${on ? ic("check", 12, "#FFFFFF", 3) : part ? ic("minus", 12, "#FFFFFF", 3) : ""}</span>`;
+module.exports = { ...L, cbSheet, ic, GRAY, PUR, PURB, CL, tag, pop, dialog, dot, pill, tbl, cb, radio, btn, box2, dateIn, range };

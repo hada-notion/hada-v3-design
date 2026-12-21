@@ -15,7 +15,7 @@ const UP = L.frame("위");
 const seg = (t, a, b, incl) => { const i = t.indexOf(a); if (i < 0) throw new Error("표지 없음: " + a); const j = t.indexOf(b, i + a.length); if (j < 0) throw new Error("표지 없음: " + b); return t.slice(i, incl ? j + b.length : j); };
 const SIDE = seg(UP, "<!-- 3) 좌:", "</aside>", true);
 const NAV = seg(SIDE, "<nav ", "</nav>", true);
-const put = (t, K) => { const lv = new Set([...t.matchAll(/\bas="(\w+)"/g)].map((m) => m[1])); return t.replace(/\{\{(\s*)(\w+)/g, (m, sp, n) => (lv.has(n) || n === "true" || n === "false") ? m : "{{" + sp + K + "." + n); };
+const { put } = L;
 
 // ── 값: Full 틀 코드(frSide · frSubOrder)를 그대로 불러 만듦 ──
 const FULL = fs.readFileSync(path.join(L.ROOT, "project", "Full.dc.html"), "utf8");
