@@ -36,7 +36,7 @@ for (const f of files) {
 }
 const total = (o) => { const t = {}; for (const f of Object.keys(o)) for (const [k, c] of Object.entries(o[f])) t[k] = (t[k] || 0) + c; return t; };
 const fmt = (t) => Object.keys(KINDS).map((k) => k.replace("날 ", "") + " " + (t[k] || 0)).join(" · ");
-if (WRITE) fs.writeFileSync(COLS, JSON.stringify({ _설명: "이름표 밖 날 색(hex · rgb/rgba의 #RRGGBB)으로 지금 원본에 쓰이는 색 목록(대표 261221). 여기에도 values.json에도 없는 색이 원본에 생기면 tools/value-check.cjs가 '새 색' 경고. 갱신 = node tools/value-check.cjs --write", 색: Object.keys(seen).sort() }, null, 1) + "\n");
+if (WRITE) fs.writeFileSync(COLS, JSON.stringify({ _설명: "이름표 밖 날 색(hex · rgb/rgba의 #RRGGBB)으로 지금 원본에 쓰이는 색 목록(대표 261221). 여기에도 values.json에도 없는 색이 원본에 생기면 tools/value-check.cjs가 '새 색' 경고. 갱신 = node tools/value-check.cjs --write. # 없이 적음(다른 검사가 이 파일을 화면 코드의 날 hex로 세지 않게)", 색: Object.keys(seen).sort().map((c) => c.slice(1)) }, null, 1) + "\n");
 if (WRITE) { const sorted = {}; for (const f of Object.keys(now).sort()) sorted[f] = Object.fromEntries(Object.entries(now[f]).sort()); fs.writeFileSync(LEG, JSON.stringify({ _설명: "이름표 밖 날 값(hex · px 여백 · font-size · font-weight · border-radius · border)의 지금 쓰임 — 옛 목록(대표 261216). 늘리지 않는다(tools/value-check.cjs). 이름표로 바꿔 줄어들면 node tools/value-check.cjs --write 로 줄여 고정", ...sorted }, null, 1) + "\n"); console.log("썼음 " + fmt(total(now)) + " · " + Object.keys(now).length + "개 파일"); process.exit(0); }
 const leg = JSON.parse(fs.readFileSync(LEG, "utf8")); delete leg._설명;
 const bad = []; let fewer = 0;
@@ -44,7 +44,7 @@ for (const f of Object.keys(now)) for (const [k, c] of Object.entries(now[f])) {
 for (const f of Object.keys(leg)) for (const [k, o] of Object.entries(leg[f])) if (((now[f] || {})[k] || 0) < o) fewer++;
 let newCols = [];
 try {
-  const known = new Set(JSON.parse(raw(path.relative(ROOT, COLS))).색); colorsIn(raw(path.relative(ROOT, VALS)), (c) => known.add(c));
+  const known = new Set(JSON.parse(raw(path.relative(ROOT, COLS))).색.map((c) => "#" + c)); colorsIn(raw(path.relative(ROOT, VALS)), (c) => known.add(c));
   newCols = Object.keys(seen).filter((c) => !known.has(c)).sort();
   if (newCols.length) { console.log("△ 새 색 " + newCols.length + "개 — 값 표(values.json)에도 기준선에도 없음(경고만). 값 표 이름(⟦값:이름⟧)으로 바꾸거나 총괄에 값 추가 요청"); newCols.slice(0, 12).forEach((c) => console.log("      " + c + " · " + seen[c])); }
 } catch (e) { console.log("△ 새 색 검사 건너뜀 — 기준선 없음(node tools/value-check.cjs --write)"); }
