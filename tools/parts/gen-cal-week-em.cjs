@@ -32,7 +32,7 @@ function put(file, label, k, blk) {
 let bad = 0;
 // 세그먼트 탭 = 원본 하나(대표 261218 '정보의 세그먼트 탭과 다른 탭의 세그먼트 탭 동일 소스로'): tools/parts/tpl/seg.html → <!--seg:<값 이름>:start-->…<!--seg:end--> 자리마다 사본(목록 값 이름만 바꿈). 값은 엔진 segMake 하나.
 { const SG = rawRead(path.join(TPL, 'seg.html')).replace(/\n+$/, '');
-  for (const f of ['aside-embed.html', 'aside-props.html', '../../menus/parts/core/02-markup.txt']) { const F = path.join(TPL, f), s0 = rawRead(F);   /* 02-markup = 설정 줄 첫 묶음 1단 · 2단 · 격자(sbLy) — 그 안 보조창 부품 사본(▼부품)의 세그먼트 자리도 같은 원본이라 같이 맞음 */
+  for (const f of ['aside-embed.html', 'aside-props.html', '../../menus/parts/core/02-markup.txt']) { const F = path.join(TPL, f), s0 = rawRead(F);   /* 02-markup = 레이아웃 창 맨 위 데이터베이스 · 대시보드(lySeg = sbLy, 대표 261221) — 그 안 보조창 부품 사본(▼부품)의 세그먼트 자리도 같은 원본이라 같이 맞음 */
     const s1 = s0.replace(/<!--seg:([\w.]+):start-->[\s\S]*?<!--seg:end-->/g, (all, v) => '<!--seg:' + v + ':start-->' + SG.split('{{sgL}}').join('{{' + v + '}}') + '<!--seg:end-->');
     if (s1 !== s0) { if (check) { console.error('✗ 다름 ' + f + ' (세그먼트 탭 사본)'); bad++; } else { fs.writeFileSync(F, s1); console.log('썼음 ' + f + ' (세그먼트 탭)'); } } } }
 

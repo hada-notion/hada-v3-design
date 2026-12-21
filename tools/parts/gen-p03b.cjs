@@ -136,7 +136,7 @@ cards.push(notYet("C-P03b", 3, "03", "상태 뱃지 · 알약", "앱 보조창 �
 { const tb = tabsOf([["재원생 4", IC.tbl, true], ["신규문의 1", IC.tbl, false], ["학생 현황", CHARTIC, false], ["전체 8", IC.tbl, false]]);
   const A = toolsOf({ stab: 0 }, false, null, null, false);
   const B = toolsOf({ stab: 0, pop: "t1" }, false, { fl: { rules: [1] }, so: [1], gr: [] }, { t1: true }, true);
-  cards.push(card("05", "도구 줄 · 앱 머리 오른쪽", oldAbout(5) + `<br><b>앱 원본</b> · 머리 오른쪽 = title-row.html의 tools(headTools: 검색 · 보기 설정 · 인쇄 · core 05-js) + 주 버튼 · 설정 줄 = 엔진 02-markup 표:타이틀의 sbOn 줄(템플릿 없이 엔진에 박힌 마크업, sbLy: 데이터베이스 · 대시보드 회색 틀 묶음 = seg.html 사본 / sbTools: 필터 · 정렬 · 그룹화 · 숨기기 · 레이아웃). 앱은 옛 글의 도구 7개를 이렇게 나눠 두었음 — 켜진 도구는 강조 색 글자 · 개수는 그룹화에만, 바뀐 뒤 저장 안 한 도구는 주황 + 초기화 · 저장 단추.`,
+  cards.push(card("05", "도구 줄 · 앱 머리 오른쪽", oldAbout(5) + `<br><b>앱 원본</b> · 머리 오른쪽 = title-row.html의 tools(headTools: 검색 · 보기 설정 · 인쇄 · core 05-js) + 주 버튼 · 설정 줄 = 엔진 02-markup 표:타이틀의 sbOn 줄(템플릿 없이 엔진에 박힌 마크업, 초기화 · 저장 / 켜진 조건 칩 tonL / sbTools: 필터 · 정렬 · 그룹화 · 숨기기 · 레이아웃 아이콘만 · 개수 배지 — 데이터베이스 · 대시보드 세그먼트는 레이아웃 창 맨 위로, 대표 261221). 앱은 옛 글의 도구 7개를 이렇게 나눠 두었음 — 켜진 도구는 강조 색 글자 · 개수는 그룹화에만, 바뀐 뒤 저장 안 한 도구는 주황 + 초기화 · 저장 단추.`,
     stage(panel("기본 — 검색 · 보기 설정 · 인쇄 · + 추가", hdr("c05_a", tb, { tools: A.tools }, false)) + panel("보기 설정을 켠 설정 줄 — 필터 · 정렬 걸림(강조 색 글자), 필터는 저장 안 한 변경(주황)", hdr("c05_b", tb, { tools: B.tools, sbOn: true, sbTools: B.sbTools, sbLy: B.sbLy, dAny: true }, true)), { gap: 28 })));
 }
 
