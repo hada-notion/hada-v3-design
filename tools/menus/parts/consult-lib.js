@@ -109,5 +109,5 @@
   // 학생 보조창 하위 페이지 명세(판2): 학생 보조창의 상담 줄 선언 page{kind:'P-상담', key:(x)=>상담 기록 id}를 누르면 같은 보조창 몸통을 이것으로 바꿈(aside.pages['P-상담'] = this.cnPage()) — 정보 · 기록 · 이전 상담 n, 상담 메뉴 보조창과 같은 블록(cnBlocks · cnDocBlock · cnEm)
   cnPage() { return { label: '상담 상세', row: (key) => { const x = this.recL().find((y) => y.id === key && this.recIsC(y)); return x ? this.cnRow(x) : null; },
     tabs: () => ['정보', '기록', '이전 상담'], em: (r, c, tab) => (tab === '이전 상담' ? this.cnEm(r) : null),
-    head: (r) => ({ info: [r.kd, this.recFmt(r.at)] }), blocks: (r, c, tab) => (tab === '기록' ? this.cnDocBlock(r) : this.cnBlocks(r, c, this.cnCols())) }; }
+    head: (r) => ({ info: [r.kd, r.at] }), blocks: (r, c, tab) => (tab === '기록' ? this.cnDocBlock(r) : this.cnBlocks(r, c, this.cnCols())) }; }
   // ●상담공용

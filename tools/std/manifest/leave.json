@@ -13,6 +13,7 @@
  "extras": [
   "leave-lib.js",
   "menus/staff/shift-rule.js",
+  "std/plain-info.js",
   "menus/staff/leave-extra.js"
  ]
 }

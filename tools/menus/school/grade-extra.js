@@ -3,5 +3,5 @@
   plPubMap(D) { const P = this.PS(), K = {}; P.cols.forEach((c) => { K[c.name] = c.key; }); const q = (r) => (r[K['순서']] === '' || r[K['순서']] == null || isNaN(+r[K['순서']]) ? 1e9 : +r[K['순서']]);
     return { key: 'grade', rows: { '학년': (D || []).filter((r) => r.name).map((r, i) => [r, i]).sort((a, b) => q(a[0]) - q(b[0]) || a[1] - b[1]).map(([r]) => { const lv = String(r[K['학교 구분']] || ''); return { n: String(r.name), c: this.lvClrName(lv), on: r[K['사용']] !== '사용 중지', lv }; }) } }; }
   SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(), a = s.aside || {}; s.orderCol = '순서';   /* 학년 순서 끌기(총괄 261212): 끌어 놓으면 순서 칸을 1부터 다시 매김 */
-    s.aside = Object.assign({}, a, { tabs: ['정보'], ntabs: ['학생'], ntEm: (r, tab) => (tab === '학생' ? Object.assign(this.stuListEm({ id: 'grstu', pk: this.rowKey(r), grade: r.name }), { menu: { at: '#/학생/재원생', f: ['학년', '이다', r.name] } }) : null) });   /* 6-1(대표 261221): 숨겼던 학생 탭을 ntabs로 되살림(학교 기획서 1-2 ⑤) */
+    s.aside = Object.assign({}, a, { tabs: ['정보'], ntabs: ['학생'], ntEm: (r, tab) => (tab === '학생' ? Object.assign(this.stuListEm({ id: 'grstu', pk: this.rowKey(r), grade: r.name }), { menu: { at: '#/학생/학생 목록', f: ['학년', '이다', r.name] } }) : null) });   /* 6-1(대표 261221): 숨겼던 학생 탭을 ntabs로 되살림(학교 기획서 1-2 ⑤) */
     return (this._spX = s); }

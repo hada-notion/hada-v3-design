@@ -81,7 +81,7 @@
   slSyncInfo(d) { return [['동기화', d.syncCT], ['학사일정', d.evT]]; }
   slRecEm(r) { return { t: '기록', id: 'sl-rec', kinds: ['list'], kind: 'list', rows: () => [], key: (x) => x.k, line: (x) => ({ t: x.t }), perm: { add: false, edit: false },
     rec: { rows: () => [], opt: { t: '기록', none: '이 학교에 남긴 기록이 없습니다', addT: '기록 남기기', add: () => this.recFlash('학교 기록 저장은 아직 서버 항목이 없어 열리지 않았습니다') } } }; }   /* 기록 탭 = 공용 기록 부품(rec-list, 대표 261213). 학교에는 아직 기록 원천이 없어 줄은 비어 있음 — 원천이 생기면 rows에 연결 */
-  slAsEm(r, c, tab) { return tab === '학생' ? Object.assign(this.stuListEm({ id: 'schstu', pk: this.rowKey(r), school: r.name }), { menu: { at: '#/학생/재원생', f: ['학교', '이다', r.name] } }) : tab === '학사일정' ? this.slEm(r) : tab === '교과서' ? this.slTbEm(r) : null; }
+  slAsEm(r, c, tab) { return tab === '학생' ? Object.assign(this.stuListEm({ id: 'schstu', pk: this.rowKey(r), school: r.name }), { menu: { at: '#/학생/학생 목록', f: ['학교', '이다', r.name] } }) : tab === '학사일정' ? this.slEm(r) : tab === '교과서' ? this.slTbEm(r) : null; }
   slEvTab(r) { const i = this.rows().findIndex((x) => this.sk(x) === this.sk(r)); this.setState(Object.assign({ aside: true, none: false, dtab: 2 }, i >= 0 ? { row: i } : {})); }   // 학사일정(개수) 누름 = 보조창 학사일정 탭(대표 261210)
   slSyncGo(r) { if (r.inUse && r.code) this.slImport(r); else this.notice(r.inUse ? '학교 코드가 없어 가져올 수 없습니다' : '사용 중지된 학교는 가져오지 않습니다'); }
   /* 학교 정보 탭 = 정보 줄 부품(대표 261220 '학교와 학생 개별페이지 정보탭까지'): 고치면 바로 학교 저장 + 알림(되돌리기, 편집 모드 없음 261221). 색 = 학교 구분 색 */
