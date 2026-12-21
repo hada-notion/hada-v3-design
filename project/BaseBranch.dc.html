@@ -1311,7 +1311,7 @@ class Component extends DCLogic {
     else if (slot.el.tagName === 'HADA-RANGE' && slot.el.shadowRoot) { const i = slot.el.shadowRoot.getElementById('i1'); if (i) { i.value = ''; i.dispatchEvent(new Event('change')); } }
     this._fkSel = slot.key; setTimeout(() => this.fkApply(), 0);
   }
-  fkLayer() { const S = this.state; return !!(document.querySelector('[data-ddpop],[data-cal]') || (S.ce && !S.ce.ghost) || S.pop || S.mm || S.fm || S.scMenu || S.prOpen || S.help || S.bell || S.search || S.am || S.emDr); }
+  fkLayer() { const S = this.state; return !!(document.querySelector('[data-ddpop],[data-cal]') || S.ce || S.pop || S.mm || S.fm || S.scMenu || S.prOpen || S.help || S.bell || S.search || S.am || S.emDr); }
   fkToSel(id, el) {   /* 입력 → 선택(값 유지): 친 글은 그대로 저장 · 값 목록은 닫힌 채 · 커서 뺌 */
     const S = this.state; if (S.ie && this.ieCommit && this.ieCommit() === false) return;
     if (el && el.blur) el.blur(); if (document.activeElement && document.activeElement.blur && document.activeElement !== document.body) document.activeElement.blur();

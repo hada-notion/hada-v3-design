@@ -1514,7 +1514,7 @@ const E=[
   }
 },
 {
-  fkLayer() { const S = this.state; return !!(document.querySelector('[data-ddpop],[data-cal]') || (S.ce && !S.ce.ghost) || S.pop || S.mm || S.fm || S.scMenu || S.prOpen || S.help || S.bell || S.search || S.am || S.emDr); }
+  fkLayer() { const S = this.state; return !!(document.querySelector('[data-ddpop],[data-cal]') || S.ce || S.pop || S.mm || S.fm || S.scMenu || S.prOpen || S.help || S.bell || S.search || S.am || S.emDr); }
 },
 {
   fkToSel(id, el) {
@@ -1842,11 +1842,7 @@ const E=[
     { const ST = this.slotState({ n: 1 }); if (ST === 'noread') { const RD = this.permOf().read; v.emptyOn = true; v.emLineOn = false; v.tblOn = false; v.cardsOn = false; Object.assign(v, { emIc: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', emTitle: this.slotSay('noRead', Object.assign({ why: RD.why }, SN)), emSub: '', emBtnOn: false, emGo: [], emBtn: '' }); } }
     if (this.slotState({ n: 1 }) === 'loading') { v.emLineT = this.slotSay('loading'); v.emLineX = false; Object.assign(v, { emIc: 'M12 3a9 9 0 1 0 9 9', emTitle: this.slotSay('loading'), emSub: this.slotSay('loadingSub'), emBtnOn: false, emGo: [], emBtn: '' }); }
     { const TON = VW.mode === 0 && !chartTab && v.tblOn ? this.onChips() : [], TM = 3, MR = TON.slice(TM); v.tonL = TON.slice(0, TM); v.tonOn = TON.length > 0; v.tonMore = MR.length > 0; v.tonMoreN = '+' + MR.length; v.tonMoreT = MR.map((c) => c.t).join('\n'); }
-    { const pk = data.filter((r) => sel[this.sk(r)]), names = pk.map((r) => r.name), keys = pk.map((r) => this.sk(r)), n = names.length;
-      v.barOn = n > 0 && !chartTab; v.barText = n + this.SPEC().unit + ' 선택'; v.cardsPb = Math.max(n ? 84 : 24, this.fabPad()); v.tblMb = n ? 84 : 0; v.calPb = n ? 84 : 0;
-      { const C0 = this.cfSpec(), CL = C0 ? data.filter((r) => sel[this.sk(r)] && this.cfOk(r)) : []; v.barCf = CL.length ? [{ label: CL.length + (C0.unit || this.SPEC().unit || '건') + ' ' + (C0.label || '확정'), d: 'M20 6 9 17l-5-5', pick: () => this.cfDo(CL) }] : []; }
-      v.barActs = [{ label: '인쇄', d: 'M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z', pick: () => this.openPrint() }, { label: '메시지 발송', d: 'M22 2 11 13M22 2l-7 20-4-9-9-4z', pick: () => this.flash(n + '명 메시지 발송 · 실제로 발송하지 않습니다') }].concat(this.trashNo() ? [] : [{ label: '휴지통', d: 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6', pick: () => this.libAct('del', data.filter((r) => sel[this.sk(r)])) }]); v.barActs = this.bulkActs(data.filter((r) => sel[this.sk(r)])).concat(v.barCf, v.barActs);
-      v.barClear = () => this.setState({ sel: {}, anc: null }); }
+    v.cardsPb = Math.max(24, this.fabPad()); v.tblMb = 0; v.calPb = 0;
     const asideOn = S.aside !== false && !S.none && !!all[S.row] && !this.asideBlock();
     const sel0 = all[S.row] || all[0] || { name: '', school: '', grade: '', status: '', regCount: 0, ex: [], enr: [] }; this._sel0 = sel0;
     const isNw0 = !!(asideOn && S.nwId && sel0.nid === S.nwId), dtab = S.dtab || 0;
@@ -2718,10 +2714,10 @@ const E=[
 },
 {
   initKeys() {
-    if (typeof window !== 'undefined' && window.addEventListener && !this._sx) { this._sx = (ev) => { const st = ev && ev.target; if (st && st.closest && st.closest('[data-cecal],[data-cedd]')) return; if (this.state.ce && st && st.closest && st.closest('aside')) return; this.sxAll(); if (this._fitAt && Date.now() - this._fitAt < 400) return; const c = this.state.ce; if (c && c.ghost) this.ceGhost(); else if (c) { if (c.off || (typeof document !== 'undefined' && document.querySelector('hada-range[data-cerg]'))) return; this.ceCommit(); } };
+    if (typeof window !== 'undefined' && window.addEventListener && !this._sx) { this._sx = (ev) => { const st = ev && ev.target; if (st && st.closest && st.closest('[data-cecal],[data-cedd]')) return; if (this.state.ce && st && st.closest && st.closest('aside')) return; this.sxAll(); if (this._fitAt && Date.now() - this._fitAt < 400) return; const c = this.state.ce; if (!c) { if (this.state.cs) this.csFocus(); } else { if (c.off || (typeof document !== 'undefined' && document.querySelector('hada-range[data-cerg]'))) return; this.ceCommit(); } };
       const outIn = (t) => t && t.closest && t.closest('input:not([data-ce]),textarea,select,[contenteditable="true"]');
-      document.addEventListener('paste', (e) => { { const gi = e.target && e.target.closest ? e.target.closest('[data-gri]') : null, t0 = e.clipboardData && e.clipboardData.getData('text/plain'); if (gi && t0 && this._grPaste) { e.preventDefault(); this._grPaste(t0); return; } } const S = this.state; if (!S.cs || (S.ce && !S.ce.ghost) || outIn(e.target)) return; const t = e.clipboardData && e.clipboardData.getData('text/plain'); if (!t) return; e.preventDefault(); this.csPaste(t); });
-      document.addEventListener('copy', (e) => { const S = this.state; if (!S.cs || (S.ce && !S.ce.ghost) || outIn(e.target)) return; const sel = window.getSelection && String(window.getSelection() || ''); if (sel) return; this.csCopy(e); }); window.addEventListener('scroll', this._sx, true); window.addEventListener('resize', this._sx); }
+      document.addEventListener('paste', (e) => { { const gi = e.target && e.target.closest ? e.target.closest('[data-gri]') : null, t0 = e.clipboardData && e.clipboardData.getData('text/plain'); if (gi && t0 && this._grPaste) { e.preventDefault(); this._grPaste(t0); return; } } const S = this.state; if (!S.cs || S.ce || outIn(e.target)) return; const t = e.clipboardData && e.clipboardData.getData('text/plain'); if (!t) return; e.preventDefault(); this.csPaste(t); });
+      document.addEventListener('copy', (e) => { const S = this.state; if (!S.cs || S.ce || outIn(e.target)) return; const sel = window.getSelection && String(window.getSelection() || ''); if (sel) return; this.csCopy(e); }); window.addEventListener('scroll', this._sx, true); window.addEventListener('resize', this._sx); }
     if (typeof setTimeout !== 'undefined' && typeof document !== 'undefined' && document.querySelectorAll) setTimeout(() => this.sxAll(), 40);
     if (typeof window !== 'undefined' && window.addEventListener && !this._hv) { this._hv = (e) => { const t = e && e.target, row = t && t.closest ? t.closest('.tbx-row[data-rn]') : null, box = row ? row.parentNode : null; if (this._hvBox) { this._hvBox.querySelectorAll('.tbx-hl,.tbx-ghov').forEach((n) => n.classList.remove('tbx-hl', 'tbx-ghov')); this._hvBox = null; } if (!row || !box) return; this._hvBox = box; row.querySelectorAll('[data-gk]').forEach((c) => { const k = c.getAttribute('data-gk'); if (!k) return; box.querySelectorAll('[data-gk="' + k + '"]').forEach((n) => { n.classList.add('tbx-hl'); if (n.getAttribute('data-gf') === '1') n.classList.add('tbx-ghov'); }); }); }; window.addEventListener('pointermove', this._hv); }
     if (this._kd || typeof window === 'undefined' || !window.addEventListener) return;
@@ -2731,7 +2727,7 @@ const E=[
       const t = e && e.target; if (t && t.closest && t.closest('[data-ddpop],[data-dd],[data-nw] [role=group]')) return;
       if (t && t.closest && t.closest('hada-doc')) return;
       if (t && t.closest && t.closest('[data-info]')) return;
-      if (this._docShown && this.state.aside !== false && e && String(e.key).length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey && !(this.state.ce && !this.state.ce.ghost)) return;
+      if (this._docShown && this.state.aside !== false && e && String(e.key).length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey && !this.state.ce) return;
       if (t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]') && !(e.key === 'Delete' && t.type === 'checkbox')) { if (e.key === 'Escape' && t.closest('[data-nw]') && this.state.aside !== false) this.HK().endNew({ aside: false }); return; }
       if (e && (e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z' || e.key === 'y' || e.key === 'Y')) { const redo = e.key === 'y' || e.key === 'Y' || e.shiftKey; if (this.undoRedo(redo) && e.preventDefault) e.preventDefault(); return; }
       if (e && e.key === 'Escape' && this.state.cm) { this.setState({ cm: null }); return; }
@@ -2743,12 +2739,12 @@ const E=[
       const K = e && e.key; if (e && (K === 'ContextMenu' || (K === 'F10' && e.shiftKey)) && this.state.row != null && !(e.target && e.target.closest && e.target.closest('input,textarea,[contenteditable]'))) { const r0 = (this._data || [])[this.state.row]; if (r0) { const k0 = this.sk(r0), el = typeof document !== 'undefined' && document.querySelector('[data-rsk="' + k0 + '"]'), b = el ? el.getBoundingClientRect() : { left: 200, top: 200, height: 0 }; if (e.preventDefault) e.preventDefault(); this.cmOpen(k0, b.left + 48, b.top + b.height); return; } }
       if (!e || !['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Escape', 'Enter'].includes(K)) return;
       const S = this.state;
-      if (K === 'Escape') { if (S.cm) { this.setState({ cm: null }); return; } if (S.ce && !S.ce.ghost) { this.ceCancel(); return; } if (S.scMenu) { this.scMenuTog(); return; } if (S.prOpen) { this.setState({ prOpen: false }); return; } if (S.mm || S.fm) { this.setState({ mm: null, fm: null }); return; } if (S.pop) { this.setState({ pop: null, fm: null, cvm: null }); return; } if (S.help || S.bell || S.search) { this.setState({ help: false, bell: false, search: false }); return; } if (S.apg) { this.setState({ apg: null, dtab: S.apg.dtab || 0 }); return; } if (Object.keys(S.sel || {}).length) this.setState({ sel: {}, anc: null }); else if (S.aside !== false && !S.none) this.HK().endNew({ aside: false }); return; }
+      if (K === 'Escape') { if (S.cm) { this.setState({ cm: null }); return; } if (S.ce) { this.ceCancel(); return; } if (S.scMenu) { this.scMenuTog(); return; } if (S.prOpen) { this.setState({ prOpen: false }); return; } if (S.mm || S.fm) { this.setState({ mm: null, fm: null }); return; } if (S.pop) { this.setState({ pop: null, fm: null, cvm: null }); return; } if (S.help || S.bell || S.search) { this.setState({ help: false, bell: false, search: false }); return; } if (S.apg) { this.setState({ apg: null, dtab: S.apg.dtab || 0 }); return; } if (Object.keys(S.sel || {}).length) this.setState({ sel: {}, anc: null }); else if (S.aside !== false && !S.none) this.HK().endNew({ aside: false }); return; }
       if (S.prOpen) return;
       if (S.none || this.isChart(S.stab || 0) || S.row == null) return;
       const fl = this._flat || [], data = this._data || []; if (!fl.length) return;
       const cur = data[S.row] ? fl.findIndex((x) => x.name === data[S.row].name) : -1; if (cur < 0) return;
-      if (K === 'Enter') { if (t && t.closest && t.closest('button,a,[role=tab]')) return; if (e.preventDefault) e.preventDefault(); const sel = Object.assign({}, S.sel || {}); const nm = this.sk(fl[cur]); if (sel[nm]) delete sel[nm]; else sel[nm] = true; this.setState({ sel, anc: nm }); return; }
+      if (K === 'Enter') { if (t && t.closest && t.closest('button,a,[role=tab]')) return; return; }
       let nx;
       if (this.cfgOf().vw.mode >= 1) {
         let C = Math.max(1, this._cols || 1);
@@ -2762,7 +2758,7 @@ const E=[
         nx = fl.findIndex((x) => x.name === G[ts][tc]); if (nx < 0) return;
       } else { if (K === 'ArrowLeft' || K === 'ArrowRight') return; nx = Math.max(0, Math.min(fl.length - 1, cur + (K === 'ArrowDown' ? 1 : -1))); }
       if (e.preventDefault) e.preventDefault();
-      let sel = S.sel || {}, anc = this.sk(fl[nx]); if (e.shiftKey) { const ai = fl.findIndex((x) => this.sk(x) === (S.anc || this.sk(fl[cur]))), a0 = ai < 0 ? cur : ai; sel = {}; for (let j = Math.min(a0, nx); j <= Math.max(a0, nx); j++) sel[this.sk(fl[j])] = true; anc = this.sk(fl[a0]); }
+      const sel = {}, anc = this.sk(fl[nx]);
       this.setState({ row: data.indexOf(fl[nx]), none: false, aside: true, sel, anc, cs: S.cs ? { rk: fl[nx].name, a: S.cs.a } : S.cs });
       if (typeof requestAnimationFrame !== 'undefined' && typeof document !== 'undefined' && document.querySelector) requestAnimationFrame(() => { const nk = this.sk(fl[nx]); this.rowShow('.tbx-row[data-rsk="' + nk + '"]', (r) => this.sk(r) === nk); });
     };
@@ -3192,7 +3188,7 @@ const E=[
     const was = !!(this.state.cs && this.state.cs.key === this.sk(r) && this.state.cs.a === a);
     this._csKeep = a !== this.SPEC().tn;
     this.setState({ cs: { rk: r.name, a, key: this.sk(r) } });
-    if ((e && e.detail >= 2) || this.actEmpty(r, a) || was) { this.ceOpen(e, r, a); if (!this.state.ce) this.ceGhost(); } else this.ceGhost();
+    if ((e && e.detail >= 2) || this.actEmpty(r, a) || was) { this.ceOpen(e, r, a); if (!this.state.ce) this.csFocus(); } else this.csFocus();
     if (typeof requestAnimationFrame !== 'undefined' && typeof document !== 'undefined') requestAnimationFrame(() => this.cellFit(document.querySelector('[data-cs="1"]'), 0));
   }
 },
@@ -5420,7 +5416,7 @@ const E=[
 },
 {
   csRingV() {
-    const S = this.state, c = S.cs; if (!c || typeof c !== 'object' || (S.ce && !S.ce.ghost) || this.nvw(this.cfgOf().vw).mode !== 0) return ''; { const o = this.csRectOf(c, this._flat || [], this._csCols || []); if (o && !o.single) return ''; }
+    const S = this.state, c = S.cs; if (!c || typeof c !== 'object' || S.ce || this.nvw(this.cfgOf().vw).mode !== 0) return ''; { const o = this.csRectOf(c, this._flat || [], this._csCols || []); if (o && !o.single) return ''; }
     return '--csbg:var(--강조-연한바탕, #E8EDF8)';
   }
 },
@@ -5445,7 +5441,7 @@ const E=[
     const bx = document.querySelector('[data-tbxbox]'), pw = bx && bx.parentElement ? bx.parentElement.clientWidth : 9999; this._fzNarrow = pw < 600;
     if (!window.__frzRs) { window.__frzRs = true; window.addEventListener('resize', () => { const b = document.querySelector('[data-tbxbox]'), w = b && b.parentElement ? b.parentElement.clientWidth : 9999; if ((w < 600) !== !!this._fzNarrow) this.setState({ vTk: (this.state.vTk || 0) + 1 }); }); }
     if (this._fzNarrow) return no; const to = this.frzTo(CF), k = to == null ? -1 : vis.indexOf(to); if (k < 0) return no;
-    let x = 48; const m = {}; for (let i = 0; i <= k; i++) { m[vis[i]] = x; x += WD[i]; } return { m, on: true, last: vis[k] };
+    let x = 0; const m = {}; for (let i = 0; i <= k; i++) { m[vis[i]] = x; x += WD[i]; } return { m, on: true, last: vis[k] };
   }
 },
 {
@@ -5544,7 +5540,7 @@ const E=[
       const b = P.getBoundingClientRect(); if (b.bottom > innerHeight - 8 && r.top - 6 - b.height > 8) P.style.top = Math.round(r.top - 6 - b.height) + 'px';
       return P; };
     const tick = () => { const c = this.state && this.state.ce, i = document.querySelector('input[data-ce]'), pk = document.getElementById('cl-pk');
-      if (!c || c.ghost || !this.colPick(c.a) || !i) { rm(); last = null; return; }
+      if (!c || !this.colPick(c.a) || !i) { rm(); last = null; return; }
       if (last === i && pk) { const hx = TH(this.state.cv); if (!drag && hx && pk._hx !== hx) pk._set(hx); return; }
       last = i; rm(); build(i); };
     const hid = () => { try { return !!(window.frameElement && window.frameElement.offsetParent === null); } catch (e) { return false; } };
@@ -5589,8 +5585,8 @@ const E=[
     const cmS = this.ceMselCol(a), v0 = SC ? this.colSetGet(SC, r) : cmS ? this.ceMselTxt(cmS, ed[k]) : String(ed[k] == null ? '' : ed[k]);
     this.setState({ ce: { rk: r.name, key: this.rowKey(r), a, k, x, y, w, h, pl, fs, opts, v0, sel, as: !!(e && e.anchor), ty: typed }, cv: typed ? String(init) : v0, cvErr: '', ceA: typed ? 0 : Math.max(0, opts.indexOf(v0)) });
     this.ceAside(r, k);
-    if (typed) { if (typeof setTimeout !== 'undefined') setTimeout(() => { const i = typeof document !== 'undefined' && document.querySelector('input[data-ce]'); if (i) this.ceCalUp(i); }, 30); return true; }
-    if (typeof setTimeout !== 'undefined' && typeof document !== 'undefined') { let n = 0; const go = () => { const i = document.querySelector('input[data-ce]'); if (i) { i.focus(); if (i.select) i.select(); this.cellFit(document.querySelector('[data-cs="1"]'), 240); setTimeout(() => { if (this.state.ce && !this.state.ce.ghost) this.cellFit(document.querySelector('[data-cs="1"]'), 240); }, 320); this.ceCalUp(i); } else if (n++ < 40 && this.state.ce) setTimeout(go, 25); }; setTimeout(go, 0); }
+    if (typed) { if (typeof setTimeout !== 'undefined') setTimeout(() => { const i = typeof document !== 'undefined' && document.querySelector('input[data-ce]'); if (i) { if (document.activeElement !== i) { i.focus(); const n = i.value.length; if (i.setSelectionRange) i.setSelectionRange(n, n); } this.ceCalUp(i); } }, 30); return true; }
+    if (typeof setTimeout !== 'undefined' && typeof document !== 'undefined') { let n = 0; const go = () => { const i0 = document.querySelector('input[data-ce]'), i = i0 && i0.getAttribute('data-egh') === '1' ? null : i0; if (i) { i.focus(); if (i.select) i.select(); this.cellFit(document.querySelector('[data-cs="1"]'), 240); setTimeout(() => { if (this.state.ce) this.cellFit(document.querySelector('[data-cs="1"]'), 240); }, 320); this.ceCalUp(i); } else if (n++ < 40 && this.state.ce) setTimeout(go, 25); }; setTimeout(go, 0); }
     return true;
   }
 },
@@ -5604,7 +5600,7 @@ const E=[
   ceNoList(k, a) { return !!this.ceCalKind(k, a) || k === 'sp' || String(k).indexOf('gp:') === 0; }
 },
 {
-  ceListOf() { const S = this.state, c = S.ce; if (!c || c.ghost || !(c.opts || []).length || this.ceNoList(c.k, c.a)) return []; const mc = this.ceMulti(c), cv = String(S.cv || ''), q = (mc ? cv.split(/[,·]/).pop() : cv).trim(), have = mc ? cv.split(/[,·]/).map((t) => t.trim()).filter(Boolean) : []; if (mc && q && have.includes(q)) return c.opts.filter((o) => !have.includes(o)); const L = mc ? c.opts.filter((o) => !have.includes(o) || o === q) : c.opts; return (!q || (!mc && q === c.v0)) ? L.slice() : L.filter((o) => String(o).includes(q)); }
+  ceListOf() { const S = this.state, c = S.ce; if (!c || !(c.opts || []).length || this.ceNoList(c.k, c.a)) return []; const mc = this.ceMulti(c), cv = String(S.cv || ''), q = (mc ? cv.split(/[,·]/).pop() : cv).trim(), have = mc ? cv.split(/[,·]/).map((t) => t.trim()).filter(Boolean) : []; if (mc && q && have.includes(q)) return c.opts.filter((o) => !have.includes(o)); const L = mc ? c.opts.filter((o) => !have.includes(o) || o === q) : c.opts; return (!q || (!mc && q === c.v0)) ? L.slice() : L.filter((o) => String(o).includes(q)); }
 },
 {
   ceFree() { const c = this.state.ce, col = c && (this.COLS() || []).find((x) => x.key === c.k); return !!col && col.type !== 'sel' && col.type !== 'msel' && !col.multi; }
@@ -5613,7 +5609,7 @@ const E=[
   ceMulti(c) { const col = c && (this.SPEC().cols || []).find((x) => x.key === c.k); return !!(col && (col.multi || col.type === 'msel')); }
 },
 {
-  cePick(x) { if (this.state.ce && this.state.ce.ro) { this.notice((this.state.ce.roWhy || '자동으로 정해지는 값이라 바꿀 수 없습니다') + ' · 색과 순서는 바꿀 수 있습니다'); return; } if (this.ceMulti(this.state.ce)) { const P = String(this.state.cv || '').split(/[,·]/).map((t) => t.trim()); if (!((this.state.ce.opts || []).includes(P[P.length - 1]))) P.pop(); x = P.filter(Boolean).concat([x]).join(', '); } this.setState({ cv: x, cvErr: '' }); if (this.ceCommit() !== false) this.ceGhost(); }
+  cePick(x) { if (this.state.ce && this.state.ce.ro) { this.notice((this.state.ce.roWhy || '자동으로 정해지는 값이라 바꿀 수 없습니다') + ' · 색과 순서는 바꿀 수 있습니다'); return; } if (this.ceMulti(this.state.ce)) { const P = String(this.state.cv || '').split(/[,·]/).map((t) => t.trim()); if (!((this.state.ce.opts || []).includes(P[P.length - 1]))) P.pop(); x = P.filter(Boolean).concat([x]).join(', '); } this.setState({ cv: x, cvErr: '' }); if (this.ceCommit() !== false) this.csFocus(); }
 },
 {
   ceTrack() {
@@ -5623,18 +5619,28 @@ const E=[
       if (el) { const R = this.ceRect(el), b = el.getBoundingClientRect(); let off = false;
         for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) { const cs = getComputedStyle(p), sx = /auto|scroll/.test(cs.overflowX), sy = /auto|scroll/.test(cs.overflowY); if (sx || sy) { const q = p.getBoundingClientRect(); off = b.right <= q.left || b.left >= q.right || b.bottom <= q.top || b.top >= q.bottom; break; } }
         const asE = this.state.ceCal ? document.querySelector('aside[data-aside]') : null, asL = asE ? Math.round(asE.getBoundingClientRect().left) : -1, asM = asL !== this._ceAsL; this._ceAsL = asL;
-        if (off && !c.ghost && !this._ceFitT) { this._ceFitT = true; this._fitAt = Date.now(); this.cellFit(el, 240); setTimeout(() => { this._ceFitT = false; }, 300); }
+        if (off && !this._ceFitT) { this._ceFitT = true; this._fitAt = Date.now(); this.cellFit(el, 240); setTimeout(() => { this._ceFitT = false; }, 300); }
         if (asM || Math.abs(R.x - c.x) > 0.5 || Math.abs(R.y - c.y) > 0.5 || Math.abs(R.w - c.w) > 0.5 || Math.abs(R.h - c.h) > 0.5 || !!c.off !== off) this.setState({ ce: Object.assign({}, c, { x: R.x, y: R.y, w: R.w, h: R.h, off }) }); }
       this._ceTr = requestAnimationFrame(tick); };
     this._ceTr = requestAnimationFrame(tick);
   }
 },
 {
+  ceHands(v) { Object.assign(v, {
+      ceIn: (e) => { const t = (e && e.target && e.target.value) || '', c2 = this.state.ce; if (c2 && c2.ro) return; if (!c2) { this.ceType(t, e); return; } this.setState({ cv: t, cvErr: '', ceA: 0, ceNv: false }); },
+      ceKey: (e) => { const K = e && e.key; if (e && (e.isComposing || e.keyCode === 229)) return; if (!this.state.ce) { this.ghKey(e); return; }
+        if (this.state.ce && this.state.ce.ro) { if (K === 'ArrowDown' || K === 'ArrowUp') { const n = (this.state.ce.opts || []).length; if (n) { if (e.preventDefault) e.preventDefault(); this.setState({ ceA: ((this.state.ceA || 0) + (K === 'ArrowDown' ? 1 : -1) + n) % n }); } return; } if (K === 'Enter' || K === 'Tab' || K === 'Escape') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); this.ceCommit(); return; } if (K && K.length === 1 && !(e.ctrlKey || e.metaKey)) { if (e.preventDefault) e.preventDefault(); } return; }
+        const L = this.ceListOf(); if (L.length && (K === 'ArrowDown' || K === 'ArrowUp')) { if (e.preventDefault) e.preventDefault(); const n = L.length, a = Math.min(this.state.ceA || 0, n - 1); this.setState({ ceA: (a + (K === 'ArrowDown' ? 1 : -1) + n) % n, ceNv: true }); return; }
+        if (L.length && K === 'Enter' && (!this.ceFree() || this.state.ceNv)) { const q = String(this.state.cv || '').trim(), a = Math.min(this.state.ceA || 0, L.length - 1); if (this.ceMulti(this.state.ce)) { const P = q.split(/[,·]/).map((t) => t.trim()); if (!((this.state.ce.opts || []).includes(P[P.length - 1]))) P.pop(); this.setState({ cv: (P.includes(L[a]) ? P.filter(Boolean).filter((t) => t !== L[a]) : P.filter(Boolean).concat([L[a]])).join(', ') }); } else if (q !== L[a]) this.setState({ cv: L[a] }); } if (K === 'Enter' || K === 'Tab') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); if (this.ceCommit() !== false) { if (K === 'Enter' && e.shiftKey && this.csAddRow()) return; this.csMove(K === 'Enter' ? 0 : (e.shiftKey ? -1 : 1), K === 'Enter' ? 1 : 0, K === 'Tab'); this.csFocus(); } } else if (K === 'Escape') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); this.ceCancel(); } },
+      ceBlur: () => { if (this.state.ce) setTimeout(() => this.ceAway(), 0); } });
+  }
+},
+{
   ceVals(v) {
-    const S = this.state, c = S.ce; v.ceOn = !!c; if (!c) { v.ceErrOn = false; this.optMVals(v); return; }
+    const S = this.state, c = S.ce; v.ceOn = !!c; this.ceHands(v); if (!c) { v.ceErrOn = false; this.optMVals(v); return; }
     this.ceTrack();
     { const z0 = c.as ? 30 : 10; [0, 1, 2, 3, 4].forEach((i) => { v['ceZ' + i] = z0 + i; }); }
-    const gh = !!c.ghost || !!c.off; v.ceOp = gh ? '0' : '1'; v.cePe = gh ? 'none' : 'auto'; v.cePh = gh ? '' : this.cePhOf(c.k, c.a); v.cePd = (e) => { if (e && e.preventDefault) e.preventDefault(); };
+    const gh = !!c.off; v.ceOp = gh ? '0' : '1'; v.cePe = gh ? 'none' : 'auto'; v.cePh = gh ? '' : this.cePhOf(c.k, c.a); v.cePd = (e) => { if (e && e.preventDefault) e.preventDefault(); };
     const ck0 = gh ? null : this.ceCalKind(c.k, c.a), rgR = ck0 === 'range' ? this.rngCol(c.a) : null, ck = ck0 === 'range' && typeof customElements === 'undefined' ? null : ck0, rgOn = !!ck && typeof customElements !== 'undefined', K = ck && !rgOn ? this.nwCal(S.cv, this.accRes('var(--강조, #2F4FA8)'), 'ce', ck, c.a, { G: () => ({ cal: this.state.ceCal || null }), U: (o) => this.setState({ ceCal: o.cal || null }), SET: (x) => { this.setState({ cv: x, cvErr: '', ceCal: null }); this.ceCommit(); }, PUT: (x) => this.setState({ cv: x, cvErr: '' }), CUR: () => this.state.cv, SEL: '[data-cecal]', RANGE: () => (typeof this.ceRange === 'function' ? this.ceRange(c.key, c.k, c.a) : null) }) : null;
     { const rO = rgR ? this.rngParse(S.cv) : null, d0 = String(S.cv || '').replace(/\D/g, ''), rg = rgR ? { s: (rO.s || '').replace(/\./g, '-'), ts: rO.ts, e: (rO.e || '').replace(/\./g, '-'), te: rO.te } : { s: d0.length >= 8 ? d0.slice(0, 4) + '-' + d0.slice(4, 6) + '-' + d0.slice(6, 8) : '', ts: ck === 'dt' && d0.length >= 12 ? d0.slice(8, 10) + ':' + d0.slice(10, 12) : '', e: '', te: '' }, fromRg = (o) => (rgR ? (o && o.s ? this.rngJoin({ s: o.s.replace(/-/g, '.'), ts: rgR._rg.st ? o.ts || '' : '', e: (o.e || '').replace(/-/g, '.'), te: rgR._rg.et ? o.te || '' : '' }) : '') : (o && o.s ? o.s.replace(/-/g, '.') + (ck === 'dt' && o.ts ? ' ' + o.ts : '') : ''));
       v.ceRgOn = rgOn && !rgR; v.ceRg2On = rgOn && !!rgR; v.ceInD = rgOn ? 'none' : ''; v.ceRgV = JSON.stringify(rg); v.ceRgNt = ck === 'dt' || (rgR && (rgR._rg.st || rgR._rg.et)) ? '0' : '1'; v.ceRgW = Math.max(v.ceRgNt === '1' ? 140 : 220, Math.round(c.w));
@@ -5652,48 +5658,44 @@ const E=[
     const q0 = String(S.cv || '').trim(); v.ceEmpty = v.ceDdOn && !L.length; v.ceEmptyT = fixed ? '맞는 값이 없습니다' : (q0 ? 'Enter = "' + q0 + '" 새로 입력' : '아직 값이 없습니다 · 쳐서 새로 입력');
     { const el = this._ceEl, bxEl = !c.as && el && el.isConnected && el.closest ? el.closest('[data-tbxbox]') : null;
       if (this._ceInC && !c.as) { v.ceBoxOn = false; v.ceBoxOff = false; v.ceBX = 0; v.ceBY = 0; } else if (bxEl) { const bb = bxEl.getBoundingClientRect(); v.ceBoxOn = true; v.ceBoxOff = false; v.ceBX = Math.round(c.x - bb.left - bxEl.clientLeft + bxEl.scrollLeft); v.ceBY = Math.round(c.y - bb.top - bxEl.clientTop + bxEl.scrollTop); } else { v.ceBoxOn = false; v.ceBoxOff = true; v.ceBX = 0; v.ceBY = 0; } }
-    Object.assign(v, { ceX: Math.round(c.x), ceY: Math.round(c.y), ceW: Math.round(c.w), ceH: Math.round(c.h), ceEY: Math.round(c.y + c.h + 6), ceVal: S.cv || '', ceLab: c.a + (c.ro ? ' 값 목록' : ' 수정'), ceBd: S.cvErr ? '#9B2C20' : 'var(--강조, #2F4FA8)', ceHalo: S.cvErr ? '#F6DCD8' : '#DCE5F8', cePl: Math.max(4, Math.round((c.pl || 16) - 1)), ceFs: Math.round(c.fs || 14), ceErrOn: !!S.cvErr && !c.off, ceErr: S.cvErr || '',
-      ceIn: (e) => { const t = (e && e.target && e.target.value) || '', c2 = this.state.ce; if (c2 && c2.ro) return; if (c2 && c2.ghost) { this.ceType(t, e); return; } this.setState({ cv: t, cvErr: '', ceA: 0, ceNv: false }); },
-      ceKey: (e) => { const K = e && e.key; if (e && (e.isComposing || e.keyCode === 229)) return; if (this.state.ce && this.state.ce.ghost) { this.ghKey(e); return; }
-        if (this.state.ce && this.state.ce.ro) { if (K === 'ArrowDown' || K === 'ArrowUp') { const n = (this.state.ce.opts || []).length; if (n) { if (e.preventDefault) e.preventDefault(); this.setState({ ceA: ((this.state.ceA || 0) + (K === 'ArrowDown' ? 1 : -1) + n) % n }); } return; } if (K === 'Enter' || K === 'Tab' || K === 'Escape') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); this.ceCommit(); return; } if (K && K.length === 1 && !(e.ctrlKey || e.metaKey)) { if (e.preventDefault) e.preventDefault(); } return; }
-        const L = this.ceListOf(); if (L.length && (K === 'ArrowDown' || K === 'ArrowUp')) { if (e.preventDefault) e.preventDefault(); const n = L.length, a = Math.min(this.state.ceA || 0, n - 1); this.setState({ ceA: (a + (K === 'ArrowDown' ? 1 : -1) + n) % n, ceNv: true }); return; }
-        if (L.length && K === 'Enter' && (!this.ceFree() || this.state.ceNv)) { const q = String(this.state.cv || '').trim(), a = Math.min(this.state.ceA || 0, L.length - 1); if (this.ceMulti(this.state.ce)) { const P = q.split(/[,·]/).map((t) => t.trim()); if (!((this.state.ce.opts || []).includes(P[P.length - 1]))) P.pop(); this.setState({ cv: (P.includes(L[a]) ? P.filter(Boolean).filter((t) => t !== L[a]) : P.filter(Boolean).concat([L[a]])).join(', ') }); } else if (q !== L[a]) this.setState({ cv: L[a] }); } if (K === 'Enter' || K === 'Tab') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); if (this.ceCommit() !== false) { if (K === 'Enter' && e.shiftKey && this.csAddRow()) return; this.csMove(K === 'Enter' ? 0 : (e.shiftKey ? -1 : 1), K === 'Enter' ? 1 : 0, K === 'Tab'); this.ceGhost(); } } else if (K === 'Escape') { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); this.ceCancel(); } },
-      ceBlur: () => { if (this.state.ce && !this.state.ce.ghost) setTimeout(() => this.ceAway(), 0); } });
+    Object.assign(v, { ceX: Math.round(c.x), ceY: Math.round(c.y), ceW: Math.round(c.w), ceH: Math.round(c.h), ceEY: Math.round(c.y + c.h + 6), ceVal: S.cv || '', ceLab: c.a + (c.ro ? ' 값 목록' : ' 수정'), ceBd: S.cvErr ? '#9B2C20' : 'var(--강조, #2F4FA8)', ceHalo: S.cvErr ? '#F6DCD8' : '#DCE5F8', cePl: Math.max(4, Math.round((c.pl || 16) - 1)), ceFs: Math.round(c.fs || 14), ceErrOn: !!S.cvErr && !c.off, ceErr: S.cvErr || '' });
   }
 },
 {
   ceAway() {
     { const ae = typeof document !== 'undefined' && document.activeElement; if (ae && ae.closest && (ae.closest('[data-cecal]') || ae.matches('input[data-ce]') || ae.matches('hada-range[data-cerg]'))) return; }
-    { const S2 = this.state; if (!S2.ce || S2.ce.ghost) return; if (S2.cvErr || this.ceCommit() === false) { const m = this.state.cvErr; this.setState({ ce: null, cv: '', cvErr: '', ceCal: null }); if (m) this.notice('저장 안 함 · ' + m); } }
+    { const S2 = this.state; if (!S2.ce) return; if (S2.cvErr || this.ceCommit() === false) { const m = this.state.cvErr; this.setState({ ce: null, cv: '', cvErr: '', ceCal: null }); if (m) this.notice('저장 안 함 · ' + m); } }
   }
 },
 {
-  ceGhost() {
+  csInOk(r, a) { const S = this.state; return !!r && !S.ce && this.csOn(r, a) && ((this.cfgOf().vw || {}).mode ?? 0) === 0 && !(this._docShown && S.aside !== false) && !r.draft && !(S.nwId && r.nid === S.nwId); }
+},
+{
+  csFocus() {
     if (typeof document === 'undefined' || typeof setTimeout === 'undefined') return;
     clearTimeout(this._cgT); let n = 0;
-    const go = () => { const S = this.state, c = S.cs; if (!c || (S.ce && !S.ce.ghost)) return; if (this._docShown && S.aside !== false) { if (S.ce) this.setState({ ce: null }); return; } if (((this.cfgOf().vw || {}).mode ?? 0) !== 0) { if (S.ce) this.setState({ ce: null }); return; }
-      const el = document.querySelector('[data-cs="1"]'); if (!el) { if (n++ < 40) this._cgT = setTimeout(go, 25); return; }
-      const r = (this._flat || []).find((x) => (c.key ? this.sk(x) === c.key : x.name === c.rk)); if (!r || r.draft || (S.nwId && r.nid === S.nwId)) { if (S.ce) this.setState({ ce: null }); return; }
+    const go = () => { const S = this.state; if (!S.cs || S.ce || ((this.cfgOf().vw || {}).mode ?? 0) !== 0) return;
+      const i = document.querySelector('[data-cs="1"] input[data-cein]'); if (!i) { if (n++ < 40) this._cgT = setTimeout(go, 25); return; }
       const ae = document.activeElement; if (ae && ae !== document.body && !(ae.closest && ae.closest('.tbx-row,input[data-ce]'))) return;
-      const R = this.ceRect(el); this.setState({ ce: Object.assign({ ghost: true, rk: r.name, key: this.rowKey(r), a: c.a, k: this.cellKey(r, c.a), opts: [] }, R), cv: '', cvErr: '' });
-      let m = 0; const fo = () => { const i = document.querySelector('input[data-ce]'); if (i) { if (document.activeElement !== i) i.focus({ preventScroll: true }); } else if (m++ < 40 && this.state.ce) setTimeout(fo, 25); }; setTimeout(fo, 0); };
+      if (ae !== i) i.focus({ preventScroll: true }); };
     this._cgT = setTimeout(go, 0);
   }
 },
 {
-  ceInCell(r, a) { const c = this.state.ce; if (!c || c.as || c.a !== a || !r || c.key !== this.rowKey(r)) return false; if (c.ro) return 'sel'; if (this.colPick(a) || this.fType(a) === 'img') return false; if (c.ghost) return 'text'; { const ck = this.ceCalKind(c.k, a); if (ck) return c.ty ? 'text' : typeof customElements !== 'undefined' ? (ck === 'range' ? 'range' : 'date') : false; } const SC = this.colSet(a); if (this.ceIsSel(a) || this.ceMselCol(a) || this.staffCol(a) || this.clsCol(a) || (SC && SC.type === 'sel')) return 'sel'; return c.sel || (c.opts || []).length ? 'sel' : 'text'; }
+  ceInCell(r, a) { const c = this.state.ce; if (!c || c.as || c.a !== a || !r || c.key !== this.rowKey(r)) return false; if (c.ro) return 'sel'; { const ck = this.ceCalKind(c.k, a); if (ck) return c.ty ? 'text' : typeof customElements !== 'undefined' ? (ck === 'range' ? 'range' : 'date') : false; } const SC = this.colSet(a); if (this.ceIsSel(a) || this.ceMselCol(a) || this.staffCol(a) || this.clsCol(a) || (SC && SC.type === 'sel')) return 'sel'; return c.sel || (c.opts || []).length ? 'sel' : 'text'; }
 },
 {
-  ceCellE(o, r, a) { const K = o ? this.ceInCell(r, a) : false; if (!K) return o; const S = this.state, c = S.ce, gh = !!c.ghost, ring = gh ? '' : 'box-shadow:inset 0 0 0 2px ' + (S.cvErr ? '#9B2C20' : c.ro ? ((this.INFRING ? this.INFRING() : {})['고정'] || '#6B6962') : 'var(--강조, #2F4FA8)') + ';'; this._ceInC = true;
+  ceCellE(o, r, a) { if (o && this.csInOk(r, a)) return Object.assign({}, o, { eOn: true, eVal: '', ePh: '', eCh: false, ePl: 0, ePr: 12, eBg: 'transparent', eInk: 'transparent', ePe: 'none', eGh: '1', eCar: 'transparent', eRing: '', eLab: a }); const K = o ? this.ceInCell(r, a) : false; if (!K) return o; const S = this.state, c = S.ce, ring = 'box-shadow:inset 0 0 0 2px ' + (S.cvErr ? '#9B2C20' : c.ro ? ((this.INFRING ? this.INFRING() : {})['고정'] || '#6B6962') : 'var(--강조, #2F4FA8)') + ';'; this._ceInC = true;
     if (K === 'date' || K === 'range') { const off = {}; ['isAc', 'isB', 'isCy', 'isC', 'isG', 'isK', 'isL', 'isM', 'isN', 'isP', 'isTg', 'isV', 'isX'].forEach((k) => { off[k] = false; }); return Object.assign({}, o, off, K === 'range' ? { isR: true, eRing: ring } : { isD: true, eRing: ring }); }
-    if (gh) c._cv0 = undefined; else if (c._cv0 === undefined) c._cv0 = String(S.cv || ''); const raw = K === 'sel' && !gh && !c.ty && String(S.cv || '') === c._cv0; const pl = Math.max(0, Math.round(c.pl || 0)), x0 = Math.max(0, pl - 4);
-    return Object.assign({}, o, { eOn: true, eVal: gh ? '' : String(S.cv == null ? '' : S.cv), ePh: gh ? '' : this.cePhOf(c.k, a), eCh: K === 'sel' && !gh, ePl: pl, ePr: K === 'sel' && !gh ? 28 : 12, eBg: gh || raw ? 'transparent' : 'linear-gradient(90deg,transparent ' + x0 + 'px,#FFFFFF ' + x0 + 'px)', eInk: gh || raw ? 'transparent' : '#1F1E1B', ePe: gh ? 'none' : 'auto', eGh: gh ? '1' : '', eCar: gh || raw ? 'transparent' : 'auto', eRing: ring, eLab: a + (gh ? '' : ' 수정') }); }
+    if (c._cv0 === undefined) c._cv0 = String(S.cv || ''); const raw = K === 'sel' && !c.ty && String(S.cv || '') === c._cv0; const pl = Math.max(0, Math.round(c.pl || 0)), x0 = Math.max(0, pl - 4);
+    return Object.assign({}, o, { eOn: true, eVal: String(S.cv == null ? '' : S.cv), ePh: this.cePhOf(c.k, a), eCh: K === 'sel', ePl: pl, ePr: K === 'sel' ? 28 : 12, eBg: raw ? 'transparent' : 'linear-gradient(90deg,transparent ' + x0 + 'px,#FFFFFF ' + x0 + 'px)', eInk: raw ? 'transparent' : '#1F1E1B', ePe: 'auto', eGh: '', eCar: raw ? 'transparent' : 'auto', eRing: ring, eLab: a + ' 수정' }); }
 },
 {
   ceType(t, e) {
-    const c = this.state.ce, r = (this._flat || []).find((x) => (c.key ? this.sk(x) === c.key : x.name === c.rk));
-    const el = typeof document !== 'undefined' ? document.querySelector('[data-cs="1"]') : null;
-    if (!r || this.ceOpen({ target: el }, r, c.a, t) !== true) { if (e && e.target) e.target.value = ''; this.setState({ cv: '' }); }
+    const c = this.state.cs, r = c && (this._flat || []).find((x) => (c.key ? this.sk(x) === c.key : x.name === c.rk));
+    const el = (e && e.target && e.target.closest && e.target.closest('[data-colid]')) || (typeof document !== 'undefined' ? document.querySelector('[data-cs="1"]') : null);
+    if (!r || this.ceOpen({ target: el }, r, c.a, t) !== true) { if (e && e.target) e.target.value = ''; this.setState({ cv: '' }); return; }
+    { const i = e && e.target; if (i && i.style && i.getAttribute && i.getAttribute('data-cein')) { i.style.color = '#1F1E1B'; i.style.background = '#FFFFFF'; i.style.caretColor = 'auto'; } }
   }
 },
 {
@@ -5732,7 +5734,7 @@ const E=[
 {
   csPtr(e) {
     if (!e || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || typeof document === 'undefined') return;
-    const S = this.state, c = S.cs; if ((S.ce && !S.ce.ghost) || ((this.cfgOf().vw || {}).mode ?? 0) !== 0 || S.prOpen || S.mm || S.fm || S.am) return;
+    const S = this.state, c = S.cs; if (S.ce || ((this.cfgOf().vw || {}).mode ?? 0) !== 0 || S.prOpen || S.mm || S.fm || S.am) return;
     const x = e.clientX, y = e.clientY, hd = c && typeof c === 'object' ? document.querySelector('[data-cf="1"]') : null; let kind = null;
     if (hd) { const b = hd.getBoundingClientRect(); if (x >= b.right - 8 && x <= b.right + 8 && y >= b.bottom - 8 && y <= b.bottom + 8) kind = 'fill'; }
     const st = this.csCellAt(x, y);
@@ -5752,9 +5754,9 @@ const E=[
     const up = () => {
       window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
       const d = this._cd; this._cd = null; if (!d || !d.on) return; this._noClick = true; if (typeof setTimeout !== 'undefined') setTimeout(() => { this._noClick = false; }, 0);
-      if (d.kind === 'sel') { this.ceGhost(); return; }
+      if (d.kind === 'sel') { this.csFocus(); return; }
       const cs = Object.assign({}, this.state.cs); delete cs.fd; this.setState({ cs });
-      if (d.dst) { if (d.dst.r1 < d.R0.r1) { this.csSetRange({ ri: d.dst.r0, ci: d.dst.c0 }, { ri: d.dst.r1, ci: d.dst.c1 }); this.ceGhost(); } else this.csFillRun(d.R0, d.dst, d.dst); }
+      if (d.dst) { if (d.dst.r1 < d.R0.r1) { this.csSetRange({ ri: d.dst.r0, ci: d.dst.c0 }, { ri: d.dst.r1, ci: d.dst.c1 }); this.csFocus(); } else this.csFillRun(d.R0, d.dst, d.dst); }
     };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   }
@@ -5772,7 +5774,7 @@ const E=[
         L.push(out); }
       M.push(L); }
     this.csPut(M, false, { ri: b.r0, ci: b.c0 }, '채웠습니다');
-    if (sel) { this.csSetRange({ ri: sel.r0, ci: sel.c0 }, { ri: sel.r1, ci: sel.c1 }); this.ceGhost(); }
+    if (sel) { this.csSetRange({ ri: sel.r0, ci: sel.c0 }, { ri: sel.r1, ci: sel.c1 }); this.csFocus(); }
   }
 },
 {
@@ -5802,7 +5804,7 @@ const E=[
     let M = this.tsvParse(t); if (!M.length) return; const R = this.csRect(); if (!R) { this.csPut(M); return; }
     if (M.length === 1 && M[0].length === 1 && !R.single) { const v = M[0][0]; M = Array.from({ length: R.r1 - R.r0 + 1 }, () => Array(R.c1 - R.c0 + 1).fill(v)); }
     this.csPut(M, false, { ri: R.r0, ci: R.c0 }, M.length * M[0].length > 1 ? '붙여넣었습니다' : undefined);
-    if (M.length > 1 || M[0].length > 1) { const fl = this._flat || [], C = this._csCols || [], w = Math.max(...M.map((x) => x.length)); this.csSetRange({ ri: R.r0, ci: R.c0 }, { ri: Math.min(R.r0 + M.length - 1, fl.length - 1), ci: Math.min(R.c0 + w - 1, C.length - 1) }); this.ceGhost(); }
+    if (M.length > 1 || M[0].length > 1) { const fl = this._flat || [], C = this._csCols || [], w = Math.max(...M.map((x) => x.length)); this.csSetRange({ ri: R.r0, ci: R.c0 }, { ri: Math.min(R.r0 + M.length - 1, fl.length - 1), ci: Math.min(R.c0 + w - 1, C.length - 1) }); this.csFocus(); }
   }
 },
 {
@@ -5840,7 +5842,7 @@ const E=[
     const msg = clear ? (ok ? '칸을 비웠습니다' : '이 칸은 비울 수 없습니다') : rule ? '저장하지 않은 칸이 있습니다 — ' + rule + ' · ' + [ok ? ok + '칸 ' + (verb || '붙여넣었습니다') : '', tail.replace(/\(.*?\)$/, '')].filter(Boolean).join(' · ') : (ok ? ok + '칸에 ' + (verb || '붙여넣었습니다') : '붙여넣은 칸이 없습니다') + (tail ? ' · ' + tail : '');
     if (setN) this.setState({});
     if (!undo) { if (!ok || tail) this.notice(msg); } else this.notice(msg, ok && !setN ? before : null);
-    this.ceGhost();
+    this.csFocus();
   }
 },
 {
@@ -5867,7 +5869,7 @@ const E=[
     if (wrap) { if (ci >= C.length) { ci = 0; ri++; } else if (ci < 0) { ci = C.length - 1; ri--; } }
     ci = Math.max(0, Math.min(C.length - 1, ci)); ri = Math.max(0, Math.min(fl.length - 1, ri));
     const r = fl[ri], st = { cs: { rk: r.name, a: C[ci], key: this.sk(r) } };
-    this.setState(st); this.csShow(); this.ceGhost(); return true;
+    this.setState(st); this.csShow(); this.csFocus(); return true;
   }
 },
 {
@@ -5896,7 +5898,7 @@ const E=[
 },
 {
   csKey(e) {
-    const S = this.state, c = S.cs; if (!c || (S.ce && !S.ce.ghost) || !e) return false; const K = e.key;
+    const S = this.state, c = S.cs; if (!c || S.ce || !e) return false; const K = e.key;
     if (S.prOpen || S.mm || S.fm || S.am) return false;
     { const vm = (this.cfgOf().vw || {}).mode ?? 0; if (vm !== 0 && vm !== 7) return false; }
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && /^[dDrR]$/.test(K)) return this.csFillKey(e);
@@ -5916,32 +5918,29 @@ const E=[
   }
 },
 {
-  ceCalUp(i) { let n = 0; const t = () => { const c = this.state.ce; if (!c || c.ghost) return; if (this._ceCalFoc) this._ceCalFoc({ currentTarget: i }); else if (n++ < 20) setTimeout(t, 30); }; t(); }
+  ceCalUp(i) { let n = 0; const t = () => { const c = this.state.ce; if (!c) return; if (this._ceCalFoc) this._ceCalFoc({ currentTarget: i }); else if (n++ < 20) setTimeout(t, 30); }; t(); }
 },
 {
-  ceToGhost() { const c = this.state.ce; return c ? Object.assign({}, c, { ghost: true, opts: [] }) : null; }
-},
-{
-  ceCancel() { this.setState({ ce: this.ceToGhost(), cv: '', cvErr: '', ceCal: null }); this.ceGhost(); }
+  ceCancel() { this.setState({ ce: null, cv: '', cvErr: '', ceCal: null }); this.csFocus(); }
 },
 {
   ceCommit() {
-    const S = this.state, c = S.ce; if (!c) return true; if (c.ghost) { this.setState({ ce: null }); return true; }
+    const S = this.state, c = S.ce; if (!c) return true;
     if (c.ro) { this.setState({ ce: null, cv: '', cvErr: '', ceCal: null }); return true; }
     const r = this.rows().find((x) => this.rowKey(x) === c.key); if (!r) { this.ceCancel(); return true; }
     const SC = this.colSet(c.a), ed = this.HK().edBuild(r) || {}, cmS = this.ceMselCol(c.a), old = SC ? this.colSetGet(SC, r) : cmS ? this.ceMselTxt(cmS, ed[c.k]) : String(ed[c.k] == null ? '' : ed[c.k]), z = this.ceCheck(c.k, c.a, S.cv, c.opts), v = z.v; let err = z.err; if (!err) err = this.cellRule(r, c.k, c.a, v, ed);
     
-    if (String(S.cv == null ? '' : S.cv).trim() === old.trim()) { this.setState({ ce: this.ceToGhost(), cv: '', cvErr: '', ceCal: null }); this.ceGhost(); return true; }
+    if (String(S.cv == null ? '' : S.cv).trim() === old.trim()) { this.setState({ ce: null, cv: '', cvErr: '', ceCal: null }); this.csFocus(); return true; }
     if (err) { this.setState({ cvErr: err }); return false; }
-    this.setState({ ce: this.ceToGhost(), cv: '', cvErr: '', ceCal: null });
-    { const Rg = this.csRect(), Cc = this._csCols || [], cj = Cc.indexOf(c.a); if (Rg && !Rg.single && Rg.c0 === Rg.c1 && c.k !== 'name' && cj === Rg.c0) { this.csPut(Array.from({ length: Rg.r1 - Rg.r0 + 1 }, () => [v]), false, { ri: Rg.r0, ci: cj }, '적용했습니다'); this.ceGhost(); return true; } }
-    if (v === old) { this.ceGhost(); return true; }
+    this.setState({ ce: null, cv: '', cvErr: '', ceCal: null });
+    { const Rg = this.csRect(), Cc = this._csCols || [], cj = Cc.indexOf(c.a); if (Rg && !Rg.single && Rg.c0 === Rg.c1 && c.k !== 'name' && cj === Rg.c0) { this.csPut(Array.from({ length: Rg.r1 - Rg.r0 + 1 }, () => [v]), false, { ri: Rg.r0, ci: cj }, '적용했습니다'); this.csFocus(); return true; } }
+    if (v === old) { this.csFocus(); return true; }
     this.rowHoldSet(r);
-    if (SC) { SC.set(r, v); this.ceGhost(); this.setState({}); return true; }
+    if (SC) { SC.set(r, v); this.csFocus(); this.setState({}); return true; }
     ed[c.k] = v; if (c.k === 'school' && ed.grade && this.gradesOf && !this.gradesOf(v).includes(ed.grade)) ed.grade = '';
     this.setState({ ed, nwu: null }); this.HK().edCommit();
     if (c.k === 'name') this.setState({ cs: { rk: v, a: c.a } });
-    this.ceGhost(); return true;
+    this.csFocus(); return true;
   }
 },
 {
@@ -6231,18 +6230,17 @@ const E=[
     const sumOn = !!this.SPEC().sumTop && !chartTab && CF.vw.mode === 0 && items.length > 0;
     const VW = this.vWin(items.length, rowH, !gl.length && CF.vw.mode === 0 && !chartTab);
     const r0 = items.length ? items[0].r : null, visW = !CWn.on ? vis : vis.filter((id, k) => (k >= CWn.a && k < CWn.b) || FZ.m[id] != null || (r0 && (() => { const c = mkCell0(r0, id); return !c.isX && !c.isN; })()));
-    const trows0 = items.map(it => { const r = it.r, idx = data.indexOf(r); curIt = it; curFirst = it.first; curSpan = it.span; curK = it.k; curBg = (gl.length && it.gIdx % 2 === 1) ? '#F7F9FD' : '#FFFFFF'; const nL = gl.length, bar = 'none'; const cells = (it.k < VW.s || it.k >= VW.e) ? [] : visW.map(id => ({ ...mkCellX(r, id), gc: GC[id] })); return { isRow: true, ...this.csWhyRow(r), bar, lc: (nL && it !== items[0] && Array.isArray(it.first) && it.first.some(Boolean)) ? '#D3D1CA' : '#EFEEEB', ...(() => { const first0 = it === items[0]; const E = nL ? it.gs.filter((g, L) => onGs[L] && onGs[L].has(g)).length : 0; const dk = nL && !first0 ? it.first.findIndex(Boolean) : -1; let allx = 48, dx = 48; for (let L = 0; L < nL; L++) allx += WD[L]; if (dk >= 0) for (let L = 0; L < dk; L++) dx += WD[L]; const lx = E > 0 ? 48 : allx, lcol = '#EFEEEB'; const bi = [], bs = [], bp = []; const lay = (col, size, pos) => { bi.push('linear-gradient(' + col + ',' + col + ')'); bs.push(size); bp.push(pos); }; const st = (x) => (x <= 48 ? 0 : x); if (first0) lay(lcol, '100% 1px', '0 0'); else if (dk >= 0) { lay(['#D3D1CA', '#D3D1CA', '#D3D1CA'][dk] || '#D3D1CA', 'calc(100% - ' + st(dx) + 'px) 1px', st(dx) + 'px 0'); if (E > 0 && dx > 48) lay(lcol, dx + 'px 1px', '0 0'); } else lay(lcol, 'calc(100% - ' + st(lx) + 'px) 1px', st(lx) + 'px 0'); return { bi: bi.join(','), br: bi.map(() => 'no-repeat').join(','), bs: bs.join(','), bp: bp.join(',') }; })(), act: act === this.sk(r) && !S.cs, name: r.name, fl: r.nid && (r.nid === S.flashNid || (S.flashSet || {})[r.nid]) ? '1' : '0', bg: isSel(this.sk(r)) ? 'var(--강조-연한바탕, #E8EDF8)' : (nL && it.gIdx % 2 === 1 ? '#F7F9FD' : '#FFFFFF'), hop: this._holdOut && this.sk(r) === this._holdOut ? '0.5' : '1', bgv: isSel(this.sk(r)) ? 'var(--강조-연한바탕, #E8EDF8)' : (r.nid && (r.nid === S.flashNid || (S.flashSet || {})[r.nid])) ? '#F1F4FB' : 'var(--hb,' + (nL && it.gIdx % 2 === 1 ? '#F7F9FD' : '#FFFFFF') + ')', pick: (e) => { if (this._noClick) return; if (this.state.nwId && r.nid !== this.state.nwId) this.HK().endNew(); let sel = this.state.sel || {}, anc = this.sk(r); const mod = !!(e && (e.shiftKey || e.ctrlKey || e.metaKey)); if (e && e.shiftKey && this.state.anc) { const fl = this._flat || [], a = fl.findIndex((x) => this.sk(x) === this.state.anc), b = fl.findIndex((x) => this.sk(x) === this.sk(r)); if (a >= 0 && b >= 0) { sel = {}; for (let j = Math.min(a, b); j <= Math.max(a, b); j++) sel[this.sk(fl[j])] = true; anc = this.state.anc; } } else if (e && (e.ctrlKey || e.metaKey)) { sel = Object.assign({}, sel); if (sel[this.sk(r)]) delete sel[this.sk(r)]; else sel[this.sk(r)] = true; } const ck = this._csKeep, keep = mod || ck; this._csKeep = false; const op0 = this.state.aside !== false && !this.state.none; if (ck && op0) this.setState({ sel, anc, mm: null }); else this.setState({ row: idx, none: false, aside: keep ? op0 : true, sel, anc, mm: null }); }, chk: !!(S.sel || {})[this.sk(r)], no: !(S.sel || {})[this.sk(r)], tog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const n = Object.assign({}, this.state.sel || {}); if (n[this.sk(r)]) delete n[this.sk(r)]; else n[this.sk(r)] = true; this.setState({ sel: n }); }, cells, ...this.rowExtra(r) }; });
+    const trows0 = items.map(it => { const r = it.r, idx = data.indexOf(r); curIt = it; curFirst = it.first; curSpan = it.span; curK = it.k; curBg = (gl.length && it.gIdx % 2 === 1) ? '#F7F9FD' : '#FFFFFF'; const nL = gl.length, bar = 'none'; const cells = (it.k < VW.s || it.k >= VW.e) ? [] : visW.map(id => ({ ...mkCellX(r, id), gc: GC[id] })); return { isRow: true, ...this.csWhyRow(r), bar, lc: (nL && it !== items[0] && Array.isArray(it.first) && it.first.some(Boolean)) ? '#D3D1CA' : '#EFEEEB', ...(() => { const first0 = it === items[0]; const E = nL ? it.gs.filter((g, L) => onGs[L] && onGs[L].has(g)).length : 0; const dk = nL && !first0 ? it.first.findIndex(Boolean) : -1; let allx = 0, dx = 0; for (let L = 0; L < nL; L++) allx += WD[L]; if (dk >= 0) for (let L = 0; L < dk; L++) dx += WD[L]; const lx = E > 0 ? 0 : allx, lcol = '#EFEEEB'; const bi = [], bs = [], bp = []; const lay = (col, size, pos) => { bi.push('linear-gradient(' + col + ',' + col + ')'); bs.push(size); bp.push(pos); }; const st = (x) => (x <= 0 ? 0 : x); if (first0) lay(lcol, '100% 1px', '0 0'); else if (dk >= 0) { lay(['#D3D1CA', '#D3D1CA', '#D3D1CA'][dk] || '#D3D1CA', 'calc(100% - ' + st(dx) + 'px) 1px', st(dx) + 'px 0'); if (E > 0 && dx > 0) lay(lcol, dx + 'px 1px', '0 0'); } else lay(lcol, 'calc(100% - ' + st(lx) + 'px) 1px', st(lx) + 'px 0'); return { bi: bi.join(','), br: bi.map(() => 'no-repeat').join(','), bs: bs.join(','), bp: bp.join(',') }; })(), act: act === this.sk(r) && !S.cs, name: r.name, fl: r.nid && (r.nid === S.flashNid || (S.flashSet || {})[r.nid]) ? '1' : '0', bg: isSel(this.sk(r)) ? 'var(--강조-연한바탕, #E8EDF8)' : (nL && it.gIdx % 2 === 1 ? '#F7F9FD' : '#FFFFFF'), hop: this._holdOut && this.sk(r) === this._holdOut ? '0.5' : '1', bgv: isSel(this.sk(r)) ? 'var(--강조-연한바탕, #E8EDF8)' : (r.nid && (r.nid === S.flashNid || (S.flashSet || {})[r.nid])) ? '#F1F4FB' : 'var(--hb,' + (nL && it.gIdx % 2 === 1 ? '#F7F9FD' : '#FFFFFF') + ')', pick: (e) => { if (this._noClick) return; if (this.state.nwId && r.nid !== this.state.nwId) this.HK().endNew(); const sel = {}, anc = this.sk(r), mod = !!(e && (e.shiftKey || e.ctrlKey || e.metaKey)); const ck = this._csKeep, keep = mod || ck; this._csKeep = false; const op0 = this.state.aside !== false && !this.state.none; if (ck && op0) this.setState({ sel, anc, mm: null }); else this.setState({ row: idx, none: false, aside: keep ? op0 : true, sel, anc, mm: null }); }, cells, ...this.rowExtra(r) }; });
     items.forEach((it, i) => { it.tr = trows0[i]; }); const trows = VW.on ? trows0.slice(VW.s, VW.e) : trows0;
     const tcols = visW.map(id => ({ ...this.colMk(id === -1 ? this.SPEC().tn : AT[id], (this._flat || [])[0]), id, gc: GC[id], label: id === -1 ? (this.SPEC().tnShow || this.SPEC().tn) : AT[id] + this.unitHead(AT[id]), ink: drag === id ? '#1F1E1B' : '#6B6962', bg: (drag === id ? 'var(--강조-연한바탕, #E8EDF8)' : (FZ.m[id] != null ? '#FFFFFF' : 'transparent')) + (FZ.m[id] != null ? fx(id).fzH : ''), down: this.colDown(id), rsDown: this.colResize(id), rsBg: S.colRs === id ? 'var(--강조, #2F4FA8)' : '#CFCCC5', ...fx(id), zi: (S.hm === id && drag == null) ? 8 : (FZ.m[id] != null ? Math.max(4, fx(id).zi) : fx(id).zi), menu: S.hm === id && drag == null, hmItems: this.hmItems(id), stop: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); } }));
-    this._flat = items.map((it) => it.r); this._data = data; this._csCols = vis.map((id) => (id === -1 ? this.SPEC().tn : AT[id])); this._csIds = vis; { let x0 = 48; const M = {}; vis.forEach((id) => { const w = this.cw(CF, id); M[id === -1 ? this.SPEC().tn : AT[id]] = [x0, w]; x0 += w; }); this._csX = M; } this.initKeys();
+    this._flat = items.map((it) => it.r); this._data = data; this._csCols = vis.map((id) => (id === -1 ? this.SPEC().tn : AT[id])); this._csIds = vis; { let x0 = 0; const M = {}; vis.forEach((id) => { const w = this.cw(CF, id); M[id === -1 ? this.SPEC().tn : AT[id]] = [x0, w]; x0 += w; }); this._csX = M; } this.initKeys();
     const sumCells = !sumOn ? [] : visW.map((id) => { const c = id === -1 ? null : (this.COLS().find((x) => x.name === AT[id]) || (this.SPEC().xcols || []).find((x) => x.name === AT[id])); let t = ''; if (id === -1) t = '합계'; else if (this.propSum(c)) { const sm = flat.reduce((a, r) => a + (this.numVal(r, AT[id]) || 0), 0), un = typeof c.numUnit === 'string' ? c.numUnit : ''; t = un === '원' ? this.wonText(sm, { unit: false }) : Math.round(sm * 100) / 100 === sm ? sm.toLocaleString('ko-KR') + un : (Math.round(sm * 100) / 100).toLocaleString('ko-KR') + un; } return { id, gc: GC[id], t }; });
-    const allOn = flat.length > 0 && flat.every(r => (S.sel || {})[this.sk(r)]), anyOn = flat.some(r => (S.sel || {})[this.sk(r)]);
     return { shown: flat, items, count: chartTab ? '' : (this.cntNote() ? '전체 ' : '') + flat.length + this.SPEC().unit + this.cntNote(), vals: { colsOn: !!S.chm, colsOnS: S.chm ? '1' : '0', colsStop: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); },
       colsTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const o = !this.state.chm; this.setState({ chm: o, hm: null });
         if (o && typeof window !== 'undefined') { if (this._away2) window.removeEventListener('pointerdown', this._away2, true); this._away2 = (ev) => { const t = ev && ev.target; if (t && t.closest && t.closest('[data-hm]')) return; window.removeEventListener('pointerdown', this._away2, true); this._away2 = null; this.setState({ chm: false }); }; window.addEventListener('pointerdown', this._away2, true); } },
       colsHideAll: () => this.setCfg({ onE: CF.onE.map(() => false) }, {}), colsShowAll: () => this.setCfg({ onE: CF.onE.map(() => true) }, {}),
       colsList: (CF.ordE || []).map((id) => { const on = id === -1 || !!CF.onE[id], lock = id === -1; return { label: id === -1 ? this.SPEC().tn : AT[id], sub: lock ? '항상 표시' : '', ink: on ? '#1F1E1B' : '#9A978F', d: on ? 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' : 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 3l18 18', pick: () => { if (lock) return; const onE = CF.onE.slice(); onE[id] = !on; this.setCfg({ onE }, {}); } }; }),
-      scrR: (e) => this.scrBy(e, 1), scrL: (e) => this.scrBy(e, -1), frzOn: FZ.on ? '1' : '', csRV: this.csRingV(), allChk: allOn, allMid: anyOn && !allOn, allInp: !(anyOn && !allOn), sumOn, sumCells, allNo: !anyOn, allTog: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const n = Object.assign({}, this.state.sel || {}); if (anyOn) flat.forEach(r => { delete n[this.sk(r)]; }); else flat.forEach(r => { n[this.sk(r)] = true; }); this.setState({ sel: n }); }, tcols, trows, vTop: VW.vTop, vBot: VW.vBot, tblOn: !chartTab && CF.vw.mode === 0, cardsOn: !chartTab && (CF.vw.mode === 1 || CF.vw.mode === 2 || CF.vw.mode === 8), chartTab, rhPad: pad, rhCS: 'padding-top:0;padding-bottom:0;align-self:stretch;display:flex;align-items:center;', rhCL: 'padding-top:0;padding-bottom:0;align-self:stretch;line-height:' + (rowH - 1) + 'px;', rowH, rowW: 96 + vis.reduce((a, id) => a + (this.cw(CF, id)), 0), rowHs: rowH + "px", wrapWs: ws, hrZ: this.state.hm != null ? 8 : 6, gcols: '48px' + vis.map(id => ' ' + (this.cw(CF, id)) + 'px').join('') + (typeof this.SPEC().rowBtns === 'function' && (this.SPEC().rowBtnsOn ? this.SPEC().rowBtnsOn.call(this) : true) ? ' 176px' : ' 48px'), nameRsDown: this.colResize(-1), nameRsBg: S.colRs === -1 ? 'var(--강조, #2F4FA8)' : '#CFCCC5' } };
+      scrR: (e) => this.scrBy(e, 1), scrL: (e) => this.scrBy(e, -1), frzOn: FZ.on ? '1' : '', csRV: this.csRingV(), sumOn, sumCells, tcols, trows, vTop: VW.vTop, vBot: VW.vBot, tblOn: !chartTab && CF.vw.mode === 0, cardsOn: !chartTab && (CF.vw.mode === 1 || CF.vw.mode === 2 || CF.vw.mode === 8), chartTab, rhPad: pad, rhCS: 'padding-top:0;padding-bottom:0;align-self:stretch;display:flex;align-items:center;', rhCL: 'padding-top:0;padding-bottom:0;align-self:stretch;line-height:' + (rowH - 1) + 'px;', rowH, rowW: 48 + vis.reduce((a, id) => a + (this.cw(CF, id)), 0), rowHs: rowH + "px", wrapWs: ws, hrZ: this.state.hm != null ? 8 : 6, gcols: '0px' + vis.map(id => ' ' + (this.cw(CF, id)) + 'px').join('') + (typeof this.SPEC().rowBtns === 'function' && (this.SPEC().rowBtnsOn ? this.SPEC().rowBtnsOn.call(this) : true) ? ' 176px' : ' 48px'), nameRsDown: this.colResize(-1), nameRsBg: S.colRs === -1 ? 'var(--강조, #2F4FA8)' : '#CFCCC5' } };
   }
 },
 {
@@ -8457,8 +8455,8 @@ const E=[
 {
   prVals(accent) {
     const S = this.state, CF = this.cfgOf(), AT = this.AT(), stC = this.stC();
-    const D = this.rows(), sel = S.sel || {}, DN = D.map((r) => r.name), vis = (this._flat || D).filter((r) => DN.includes(r.name)), visN = vis.map((r) => r.name);
-    const visK = vis.map((r) => this.sk(r)), chk = D.filter((r) => sel[this.sk(r)]), T = chk.length ? vis.filter((r) => sel[this.sk(r)]).concat(chk.filter((r) => !visK.includes(this.sk(r)))) : vis;
+    const D = this.rows(), DN = D.map((r) => r.name), vis = (this._flat || D).filter((r) => DN.includes(r.name)), visN = vis.map((r) => r.name);
+    const T = vis;
     const mode = S.prM || ((this.nvw(CF.vw).mode === 1 || this.nvw(CF.vw).mode === 8) ? 'card' : 'table'), isCard = mode === 'card', isDetail = mode === 'detail', isTable = !isCard && !isDetail;
     const on = Object.assign({ head: true, page: true, cover: true, lines: true, info: true, att: true, score: true, counsel: true, memo: true, contact: false }, S.prChk || {});
     const box = (k, label, cur, fixed) => ({ label, on: cur, pick: () => { if (!fixed) this.setState({ prChk: Object.assign({}, on, { [k]: !cur }) }); }, line: cur ? accent : '#9A978F', bg: cur ? accent : '#FFFFFF', mk: cur ? 'M5 12l5 5 9-10' : '', op: fixed ? 0.55 : 1 });
@@ -8469,15 +8467,15 @@ const E=[
     const nf = CF.fl.rules.length, so = CF.so.map((x) => x[0] + (x[1] === 'asc' ? ' 오름차순' : ' 내림차순')).join(', '), TN = this.TLabel(S.stab || 0);
     const PR = this.SPEC().print || {}, SENS = PR.sens || /$^/, d = T[0] || { name: '-', ex: [] }, dg = this.coverOf(d);
     const secs = PR.detail ? PR.detail(d, on) : [];
-    const who = chk.length ? '체크한 ' + T.length + this.SPEC().unit : '지금 보이는 ' + T.length + this.SPEC().unit;
+    const who = '지금 보이는 ' + T.length + this.SPEC().unit;
     return { modes: [mk('table', '표'), mk('card', '카드 격자'), mk('detail', '상세 카드')], isCard, isTable, isDetail, titleD: isDetail ? 'none' : 'flex', headOn: !!on.head, pageDisp: on.page ? 'block' : 'none', pageText: '1 / ' + pages,
       pw: isDetail ? 520 : 760, ph: isDetail ? 735 : 537, paperName: isDetail ? 'A4 세로' : 'A4 가로', paperNote: isDetail ? '상세 카드는 한 ' + this.SPEC().unit + '에 한 장' : '표·카드 격자는 가로', paperLabel: (isDetail ? 'A4 세로 · ' : 'A4 가로 · ') + pages + '쪽' + (pages > 1 ? ' (첫 쪽 미리보기)' : ''),
-      title: this.SPEC().noun + ' 목록', sub: chk.length ? who : who + ' · ' + TN + (nf ? ' · 필터 ' + nf + '개' : '') + (so ? ' · 정렬: ' + so : ''),
+      title: this.SPEC().noun + ' 목록', sub: who + ' · ' + TN + (nf ? ' · 필터 ' + nf + '개' : '') + (so ? ' · 정렬: ' + so : ''),
       cols: cols.map((id) => (id === -1 ? '1.3fr' : '1fr')).join(' '), ws: many ? 'normal' : 'nowrap', heads: cols.map((id) => ({ t: lab(id) })), trs: P1.map((r) => ({ cells: cols.map((id) => ({ t: id === -1 ? (r.name || this.nwPh()) : this.attrShow(r, AT[id]) })) })),
       cards: P1.map((r) => { const g = this.coverOf(r); return { name: r.name || this.nwPh(), ini: r.name ? Array.from(r.name)[0] : '새', bg: on.cover ? g[0] : '#FFFFFF', bd: on.cover ? '0' : '1px solid #CFCCC5', ink: on.cover ? g[1] : '#6B6962', aBg: on.cover ? g[1] : '#9A978F', top: this.cardT(r, cTop), lines: on.lines ? visA.map((a) => ({ t: this.cardT(r, a) })).filter((l) => l.t).slice(0, 2) : [] }; }),
       dIni: d.name ? Array.from(d.name)[0] : '-', dName: d.name || this.nwPh(), dSub: (PR.sub ? PR.sub(d) : [d.status]).filter(Boolean).join(' · '), dBg: dg[0], dInk: dg[1], cardSecs: secs,
-      summary: isDetail ? who + '을 한 ' + this.SPEC().unit + '에 한 장씩 상세 카드로 인쇄합니다.' : (chk.length ? who + '만 인쇄합니다.' : '지금 보이는 ' + this.SPEC().noun + ' ' + T.length + this.SPEC().unit + '을 모두 인쇄합니다.'),
-      summarySub: chk.length ? '체크를 모두 풀면 지금 보이는 전체가 대상이 됩니다.' : '필터·검색·정렬·그룹화가 걸린 화면 그대로입니다. 일부만 인쇄하려면 먼저 체크하세요.',
+      summary: isDetail ? who + '을 한 ' + this.SPEC().unit + '에 한 장씩 상세 카드로 인쇄합니다.' : '지금 보이는 ' + this.SPEC().noun + ' ' + T.length + this.SPEC().unit + '을 모두 인쇄합니다.',
+      summarySub: '필터·검색·정렬·그룹화가 걸린 화면 그대로입니다. 일부만 인쇄하려면 먼저 필터로 모으세요.',
       optTitle: isCard ? '카드에 표시할 것' : (isDetail ? '카드에 표시할 항목' : '표에 표시할 열'),
       opts: isCard ? [box('cover', '띠 표지 색', !!on.cover), box('lines', '정보 줄 (표시할 정보 앞 2칸)', !!on.lines)] : (isDetail ? (PR.boxes || []).map(([k, l]) => box(k, l, !!on[k])) : order.map((id) => box('c' + id, lab(id), colOn(id), id === -1))),
       showWarn: (isDetail && !!on.contact) || (isTable && cols.some((id) => id >= 0 && SENS.test(AT[id]))) || (isCard && !!on.lines && visA.slice(0, 2).some((a) => SENS.test(a))),
@@ -8504,7 +8502,7 @@ const E=[
     const n = WD.length, CO = 2;
     if (!ok || n <= 12 || typeof document === 'undefined' || !document.querySelector) { this._cw = null; return { on: false, a: 0, b: n }; }
     const bx = document.querySelector('[data-tbxbox]'), sl = bx ? bx.scrollLeft : 0, w = (bx && bx.clientWidth) || (typeof window !== 'undefined' && window.innerWidth) || 1600;
-    let x = 48, a = -1, b = n; for (let i = 0; i < n; i++) { if (a < 0 && x + WD[i] > sl) a = i; if (x >= sl + w) { b = i; break; } x += WD[i]; }
+    let x = 0, a = -1, b = n; for (let i = 0; i < n; i++) { if (a < 0 && x + WD[i] > sl) a = i; if (x >= sl + w) { b = i; break; } x += WD[i]; }
     if (a < 0) a = n - 1; a = Math.max(0, a - CO); b = Math.min(n, Math.max(a + 1, b + CO));
     this._cw = { a, b, n, WD }; this.vListen();
     return { on: true, a, b };
@@ -8515,7 +8513,7 @@ const E=[
     if (this._vwL || typeof window === 'undefined' || !document.addEventListener) return; this._vwL = true;
     const chk = (b) => { if (!b) return; const w = this._vw, c = this._cw; let go = false;
       if (w) { const a = Math.max(0, Math.floor((b.scrollTop - w.hh) / w.rowH)), z = Math.min(w.n, Math.ceil((b.scrollTop + b.clientHeight - w.hh) / w.rowH)); if ((w.s > 0 && a < w.s + 3) || (w.e < w.n && z > w.e - 3)) go = true; }
-      if (c) { let x = 48, a = -1, z = c.n; for (let i = 0; i < c.n; i++) { if (a < 0 && x + c.WD[i] > b.scrollLeft) a = i; if (x >= b.scrollLeft + b.clientWidth) { z = i; break; } x += c.WD[i]; } if ((c.a > 0 && a >= 0 && a < c.a + 1) || (c.b < c.n && z > c.b - 1)) go = true; }
+      if (c) { let x = 0, a = -1, z = c.n; for (let i = 0; i < c.n; i++) { if (a < 0 && x + c.WD[i] > b.scrollLeft) a = i; if (x >= b.scrollLeft + b.clientWidth) { z = i; break; } x += c.WD[i]; } if ((c.a > 0 && a >= 0 && a < c.a + 1) || (c.b < c.n && z > c.b - 1)) go = true; }
       if (go) this.setState({ vTk: (this.state.vTk || 0) + 1 }); };
     document.addEventListener('scroll', (ev) => { const t = ev.target; if (t && t.matches && t.matches('[data-tbxbox]')) chk(t); }, true);
     window.addEventListener('resize', () => chk(document.querySelector('[data-tbxbox]')));
@@ -8682,7 +8680,7 @@ const E=[
       v.bellList = readAll ? [] : BL.map((n, i) => ({ ...n, i })).filter(n => !gone.includes(n.i) && !(this.envGet && n.kind && this.envGet('nt:' + n.kind) === false)).map(n => ({ ...n, pick: () => { this.setState({ ngone: gone.concat(n.i) }); this.flash('알림 읽음'); } }));
       v.bellEmpty = v.bellList.length === 0;
       v.bellRead = () => this.setState({ nread: true });
-      { const nt = S.nt; v.ntOn = !!nt; v.ntText = nt ? nt.t : ''; v.ntCan = !!(nt && nt.undo); v.ntOpenOn = !!(nt && nt.open); v.ntOpenT = nt && nt.open ? nt.open.t : ''; v.ntOpen = () => { const u = this.state.nt; if (u && u.open) { const g = u.open.go; this.setState({ nt: null }); g(); } }; v.ntB = Math.max(v.barOn ? 84 : 24, this.fabPad()); v.mvB = v.ntB + (nt ? 48 : 0); v.ntUndo = () => { const u = this.state.nt; if (!u || !u.undo) return; const U = this._undo || [], top = U[U.length - 1]; if (top && top.lx === u.undo) { this.undoRedo(false); return; } this.keepAct(() => this.setState({ lx: u.undo, nt: null })); }; }
+      { const nt = S.nt; v.ntOn = !!nt; v.ntText = nt ? nt.t : ''; v.ntCan = !!(nt && nt.undo); v.ntOpenOn = !!(nt && nt.open); v.ntOpenT = nt && nt.open ? nt.open.t : ''; v.ntOpen = () => { const u = this.state.nt; if (u && u.open) { const g = u.open.go; this.setState({ nt: null }); g(); } }; v.ntB = Math.max(24, this.fabPad()); v.mvB = v.ntB + (nt ? 48 : 0); v.ntUndo = () => { const u = this.state.nt; if (!u || !u.undo) return; const U = this._undo || [], top = U[U.length - 1]; if (top && top.lx === u.undo) { this.undoRedo(false); return; } this.keepAct(() => this.setState({ lx: u.undo, nt: null })); }; }
      
     }
     return v;

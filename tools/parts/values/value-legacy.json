@@ -86,19 +86,19 @@
   "날 hex": 116,
   "날 line-height": 3,
   "날 px 여백": 5,
-  "날 transition": 12,
+  "날 transition": 11,
   "날 z-index": 8
  },
  "tools/menus/parts/core/02-markup.txt": {
   "날 border": 106,
-  "날 box-shadow": 45,
+  "날 box-shadow": 44,
   "날 font-size": 1,
   "날 font-weight": 10,
-  "날 hex": 481,
+  "날 hex": 476,
   "날 line-height": 161,
   "날 px 여백": 41,
   "날 transition": 5,
-  "날 z-index": 47
+  "날 z-index": 46
  },
  "tools/menus/parts/core/03-js.txt": {
   "날 hex": 5
