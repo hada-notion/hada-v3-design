@@ -13,7 +13,7 @@
       infoAside: !!this.plInfo || undefined, head: (r) => ({ info: [r.status].concat(P.cols.slice(0, 2).map((c) => r[c.key]).filter(Boolean)) }), blocks: (r, c, tab) => (tab === '기록' ? this.plDocBlock(r) : this.plBlocks(r, c)), page: this.plPage ? this.plPage() : undefined, ...(this.plAsideX ? this.plAsideX() || {} : {}), ...(P.aside || {}) },   /* 화면 덧붙임 plAsideX() = 보조창 선언에 얹을 것(ntabs · ntEm · head · help · page — 6-2 클래스, 함수 꼴) */   /* 명세 aside(JSON 값만 — label · tabs · page 등)를 칸 단위로 덮음(함수 꼴 em · blocks · head · vals는 화면 덧붙임) */   /* 개별 페이지 선언(aside.page) — 화면 extra의 plPage(예: 수강학생 = 탭 구분) */
     mark: this.plMark ? this.plMark() : undefined,   /* 머리 얼굴(명세 mark — 화면 extra의 plMark, 예: 수강학생 = 윗줄 클래스 이름 · 아랫줄 소속/덧붙일 것) */
     addConfirm: this.plAddConfirm ? this.plAddConfirm() : undefined,   /* 머리 '+ 추가' = 확인 창(명세 addConfirm {t, decl} — 화면 extra의 plAddConfirm, 예: 수강학생 = 수강 추가 중형 창) */
-    bulk: this.plBulk ? this.plBulk() : undefined,   /* 일괄 막대 선언(공용 bulk — 화면 extra의 plBulk, 예: 시간표 = 시간표 복사) */
+    bulk: this.plBulk ? this.plBulk() : undefined,   /* 여러 줄 일 선언(공용 bulk · 도구 줄 단추 — 화면 extra의 plBulk, 예: 시간표 = 시간표 복사) */
     perm: this.plPerm ? Object.assign({}, P.perm || {}, this.plPerm()) : (P.perm || undefined),   /* 명세 perm(JSON 값) 위에 화면 덧붙임 권한(예: 청구 = 고정 기록, 추가는 수강료에서 확정) */
     menuLinks: P.menuLinks || undefined,   /* 다른 메뉴 바로가기(명세 menuLinks) */
     noBulk: P.noBulk || undefined, baseOnly: P.baseOnly || undefined, overview: P.overview || undefined, store: P.store || undefined,   /* 명세 값 그대로(JSON 값만 — 메뉴 4차): 여러 건 추가 없음 · 시작하기 전용 탭 · 개요 선언 */

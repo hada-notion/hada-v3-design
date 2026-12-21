@@ -150,7 +150,7 @@
   pmLabel(k) { if (this.pmUM()) return this.pmLabelU(k || this.pmCur(), this.pmU()); const P0 = this.pmSpec(); if (P0 && P0.unit === 'year') return (k || this.pmCur()) + (P0.suffix || '년'); const [y, m] = (k || this.pmCur()).split('-'); return y + '년 ' + Number(m) + '월'; }
   pmAdd(k, n) { if (this.pmUM()) return this.pmAddU(k, n, this.pmU()); const P0 = this.pmSpec(); if (P0 && P0.unit === 'year') return String(Number(k) + n); const [y, m] = k.split('-').map(Number), d = new Date(y, m - 1 + n, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
   pmRows(data, j) { const P = this.pmSpec(); if (!P || P.keep) return data;   /* 명세 period.keep = 줄은 거르지 않고 줄 값이 고른 기간으로 바뀜(루틴 '이번 주' — 대표 261218 수업 하위 날짜 전환) */ if (P.units) { const u = this.pmU(j), k = this.pmKeyD(this.pmS2D(this.pmAnchor()), u), nw0 = this.state.nwId; return data.filter((r) => (nw0 && r.nid === nw0) || this.pmKeyT(this.attrText(r, P.col), u) === k); } const k = this.pmCur(), nw = this.state.nwId; return data.filter((r) => (nw && r.nid === nw) || this.pmKey(this.attrText(r, P.col)) === k); }
-  pmGo(k, a0) { if (!k || (k === this.pmCur() && !a0)) { this.setState({ pmPop: null }); return; } let pmv = k === this.pmNow() ? undefined : k; if (this.pmUM()) { const a = a0 || this.pmAnchorOf(k, this.pmU()); pmv = this.pmKeyD(this.pmS2D(a), this.pmU()) === this.pmNow() ? undefined : a; } clearTimeout(this._mvT); this.HK().endNew(); this.setState({ pm: pmv, pmPop: null, mv: null, row: 0, none: true, aside: false, sel: {}, anc: null, pop: null, hm: null, mm: null, fm: null }); }
+  pmGo(k, a0) { if (!k || (k === this.pmCur() && !a0)) { this.setState({ pmPop: null }); return; } let pmv = k === this.pmNow() ? undefined : k; if (this.pmUM()) { const a = a0 || this.pmAnchorOf(k, this.pmU()); pmv = this.pmKeyD(this.pmS2D(a), this.pmU()) === this.pmNow() ? undefined : a; } clearTimeout(this._mvT); this.HK().endNew(); this.setState({ pm: pmv, pmPop: null, mv: null, row: 0, none: true, aside: false, pop: null, hm: null, mm: null, fm: null }); }
   pmVals(v) { const P = this.pmSpec(); v.pmOn = !!P && !this.isChart(this.state.stab || 0) && this.nvw(this.cfgOf().vw).mode !== 3; if (!P || !v.pmOn) return;   /* 캘린더 보기(mode 3)는 본문 cal-bar가 기간 줄을 가짐 — 머리 줄 기간은 일정을 거르지 않아 '넘겨도 안 바뀌는' 거짓 신호라 그리지 않음(확정 4-2 · 총괄 261216) */   /* 현황(대시보드) 탭은 오늘 기준이라 기간 머리를 숨김(수업 261211 — 머리를 넘겨도 값이 안 바뀌는 거짓 신호) */ const S = this.state, k = this.pmCur(), now = this.pmNow(), YR = this.pmU() === 'year', sf = P.suffix || '년', UM = !!P.units, U = this.pmU(), y = S.pmPop ? S.pmPop : (YR ? Number(k) - 4 : Number(k.slice(0, 4)));   /* unit 'year' = 년도 넘기기(대표 261211 시험·성적 '년도 넘기는 기능'): 고르는 창은 12년씩 */
     { const Z = this.pnSize ? this.pnSize() : { bh: 36, ic: 20, fs: ⟦값:글자-16|글자⟧, tw: '140px' }; v.pmBh = Z.bh; v.pmIc = Z.ic; v.pmFs = Z.fs; v.pmTw = Z.tw; }   /* 기간 머리 모양 = 기간 이동 부품(period-nav)과 같은 크기 · 모양 하나(대표 261218 '날짜전환 버튼 디자인 통일') — 옛 period.big(큰 글씨)은 쓰지 않음 */
     v.pmT = this.pmLabel(k); v.pmIsNow = k === now; v.pmNowOn = k !== now; v.pmTip = (P.label || '기간') + (YR ? ' · ' + sf + '를 변경하면 그 해 줄만 보입니다' : ' · 달을 변경하면 그 달 줄만 보입니다');
@@ -165,17 +165,37 @@
   // ── 계산 줄 → 확정(대표 261209 "자동 생성되는 목록 — 수강료 · 보고서", 작업 순서 2): 명세 confirm{tab, label, unit?, hint?, can?(r), run(list), redo?(), redoLabel?, edited?(r)}
   //   계산 줄 = 저장 전 줄(서버가 수강 · 수업에서 계산해 내줌). confirm.tab 탭에서 본문 위 띠 = "계산된 줄 n건 — 확인한 뒤 확정" + [다시 계산] · [n건 모두 확정], 줄 메뉴 '확정'.
   //   확정 = 화면이 run(줄들)로 저장 줄을 만들게 하고 알림 [되돌리기] · Ctrl+Z(R12). 손으로 고친 값(edited(r))은 다시 계산해도 남김. 수정 불가(perm.edit)면 띠 · 메뉴 없음(R4)
-  // 일괄 막대 선언(P4, 261212): 화면 명세 bulk = [{ id, label, unit?, d?(아이콘 path), can?:(줄)=>bool, off?:(줄들)=>글(있으면 회색 + 이유), confirm:(체크한 줄들)=>확인 창 선언 }]
-  //   체크한 줄 중 can이 맞는 줄만 대상. 대상이 있으면 막대에 "n건 <label>" 단추 — 누르면 openConfirm(confirm(대상 줄들)). 선언에 items + each를 주면 줄별 결과(발송 완료·실패 · 실패만 다시)가 확인 창에 뜸.
-  //   체크 중 빠진 줄이 있으면 단추 title로 "n건은 대상이 아니라 뺍니다". 옛 명세 confirm(run)·barActs는 그대로.
-  bulkActs(rows) { const B = (this.SPEC().bulk || []).filter(Boolean), U = this.SPEC().unit || '건';
-    return B.map((b) => { if (b.hide && b.hide(rows) === true) return null; const L = rows.filter((r) => !b.can || b.can(r) === true); if (!L.length) return null; const off = b.off ? b.off(L) : '', skip = rows.length - L.length;
-      return { label: L.length + (b.unit || U) + ' ' + b.label, d: b.d || 'M20 6 9 17l-5-5', tip: off || (skip ? skip + (b.unit || U) + '은 대상이 아니라 뺍니다' : ''), off: off || '',
-        pick: () => { if (off) { this.flash(off); return; } { const W = { doneW: '완료', runW: '처리 중' }, D = b.confirm(L.reduce((A, r) => A.concat(r && r.grp ? r.grp.items : [r]), [])); this.openConfirm(typeof D === 'function' ? (v) => Object.assign({}, W, D(v)) : Object.assign({}, W, D), b.label); } } }; }).filter(Boolean); }
+  // 여러 줄 일(대표 261221 표-체크-없음 — 체크 칸 · 선택 막대 없이): 화면 명세 bulk = [{ id, label, unit?, d?(아이콘 path), can?:(줄)=>bool, hide?:(줄들)=>bool, off?:(줄들)=>글(있으면 실행 잠금 + 이유), confirm:(대상 줄들)=>확인 창 선언 }]
+  //   도구 줄에 아이콘 단추 하나(headTools · 인쇄 다음). 누르면 확인 창 — 일이 여럿이면 창 맨 위 '할 일'에서 고름(하나면 바로 그 일). 대상 = 지금 필터 · 검색에 걸려 보이는 줄 가운데 can이 맞는 줄.
+  //   확인 창 '대상 줄 목록'(confirm-lib targets): 줄마다 켜고 끄는 값 체크 · 모두 / 모두 끔 · 이름으로 찾아 더하기(이 탭에서 can이 맞는 다른 줄) · 0줄이면 실행 잠금. 줄별 판정(번호 없음 등) = 그 줄 하나로 만든 선언의 경고 줄(warnList).
+  //   선언에 items + each를 주면 줄별 결과(완료 · 실패 · 실패만 다시)가 확인 창에 뜸. 옛 명세 confirm(run)은 그대로(계산 줄 → 확정 띠).
+  manyList() { if (typeof this.pcInfo === 'function' && this.pcInfo()) return []; const D = this.rows() || []; return (this.SPEC().bulk || []).filter((b) => b && b.confirm && !(b.hide && b.hide(D) === true)); }   /* hide(줄들) = 알림 구분 스위치가 꺼진 발송 등 — 단추도 없음 */
+  manyTool() { const B = this.manyList(); if (!B.length) return []; const one = B.length === 1 ? B[0] : null;
+    return [{ label: (one ? one.label : '여러 줄 일') + ' — 지금 보이는 줄 모두 (Alt+M)', icon: 'M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2',   /* 아이콘은 어느 화면이나 같은 그림(줄 여러 개 + 체크) — 무슨 일인지는 풍선 글 */ i: 'b', on: 'false', bg: 'transparent', ic: '⟦값:회색-8⟧', bd: false, bt: '', bc: '', pick: () => this.manyOpen() }]; }
+  manyOpen() { const B = this.manyList(); if (!B.length) return; const U0 = this.SPEC().unit || '건', all = (this.rows() || []).filter(Boolean), has = {}; all.forEach((r) => { has[this.sk(r)] = 1; });
+    const vis = (this._shown || all).filter((r) => r && has[this.sk(r)]), ex = (L) => L.reduce((A, r) => A.concat(r && r.grp ? r.grp.items : [r]), []), memo = {};
+    const judge = (b, r) => { const k = b.id + '|' + this.sk(r); if (!(k in memo)) { let w = ''; try { let D = b.confirm(ex([r])); if (typeof D === 'function') D = D({}); w = ((D && D.warnList) || []).map((x) => x.why).filter(Boolean).join(' · '); } catch (e) { w = ''; } memo[k] = w; } return memo[k]; };
+    const icOf = (r) => { let N = {}; try { N = this.nameIc(r) || {}; } catch (e) { N = {}; } if (N.nIcOn) return { bg: N.nBg, ink: N.nIk, img: N.nImgOn ? N.nImg : '', d: N.nDOn ? N.nD : '', t: N.nTOn ? N.nT : '' }; try { return this.iconOf(r); } catch (e) { return {}; } };
+    let froze = null, lastT = '';   /* 실행을 누른 뒤(처리 중 · 결과)에는 누른 순간의 선언 그대로 — 보낸 줄이 대상에서 빠져도 결과 줄 · 실패만 다시가 같은 목록을 봄 */
+    this.openConfirm((v) => { const st = this.state.cf && this.state.cf.step; if (froze && st && st !== 'ask') return froze; const b = B.find((x) => x.id === (v && v.__job)) || B[0], U = b.unit || U0, can = (r) => !b.can || b.can(r) === true, off = (v && v.__tgOff) || {}, addK = (v && v.__tgAdd) || [], q = String((v && v.__tgQ) || '').trim().toLowerCase();
+      const base = vis.filter(can), inB = {}; base.forEach((r) => { inB[this.sk(r)] = 1; });
+      const pool = base.concat(addK.map((k) => all.find((r) => this.sk(r) === k)).filter((r) => r && can(r) && !inB[this.sk(r)])), inP = {}; pool.forEach((r) => { inP[this.sk(r)] = 1; });
+      const on = pool.filter((r) => !off[this.sk(r)]), cand = all.filter((r) => can(r) && !inP[this.sk(r)]), hits = q ? cand.filter((r) => String(r.name || '').toLowerCase().indexOf(q) >= 0).slice(0, 8) : [];
+      let D = null; try { D = b.confirm(ex(on.length ? on : pool)); if (typeof D === 'function') D = D(v || {}); } catch (e) { D = null; } D = D || {};
+      const send = D.kind === '학부모 발송', offB = on.length && b.off ? b.off(ex(on)) || '' : '', add = (r) => { const o = Object.assign({}, off); delete o[this.sk(r)]; this.cfmVal({ __tgAdd: addK.concat([this.sk(r)]), __tgOff: o, __tgQ: '' }); };
+      const head = (send ? (on.length ? (D.items || []).length : 0) + '명에게 보냄 · ' : '') + '대상 ' + on.length + U + (on.length < pool.length ? ' · 꺼 둔 줄 ' + (pool.length - on.length) + U : '');
+      if (pool.length && D.title) lastT = D.title;
+      return froze = Object.assign({ doneW: '완료', runW: '처리 중' }, D, { title: lastT || b.label, who: [], whoT: '', okOff: D.okOff || offB || undefined }, on.length ? {} : { okT: b.label, okAlt: null }, {
+        fields: (B.length > 1 ? [{ id: '__job', label: '할 일', kind: 'sel', v: b.id, opts: B.map((x) => ({ v: x.id, t: x.label })) }] : []).concat(D.fields || []),
+        targets: { head, t: send ? '받는 사람' : '대상', unit: U, none: pool.length ? '켠 줄이 없습니다 — 한 줄 이상 켜야 ' + b.label + '할 수 있습니다' : '지금 보이는 줄 가운데 ' + b.label + '할 줄이 없습니다' + (cand.length ? ' — 아래에서 찾아 더할 수 있습니다' : ''),
+          rows: pool.map((r) => { const w = judge(b, r); return { k: this.sk(r), name: String(r.name || ''), on: !off[this.sk(r)], note: w, warn: !!w, ic: icOf(r) }; }),
+          set: (k, y) => { const o = Object.assign({}, off); if (y) delete o[k]; else o[k] = 1; this.cfmVal({ __tgOff: o }); }, all: (y) => { const o = {}; if (!y) pool.forEach((r) => { o[this.sk(r)] = 1; }); this.cfmVal({ __tgOff: o }); },
+          find: cand.length || q ? { q: String((v && v.__tgQ) || ''), ph: '이름으로 찾아 더하기', type: (t) => this.cfmVal({ __tgQ: t }), first: () => { if (hits[0]) add(hits[0]); }, miss: q && !hits.length ? '맞는 줄이 없습니다 — 이 탭에서 ' + b.label + '할 수 있는 줄만 찾습니다' : '',
+            hits: hits.map((r, j) => { const I = icOf(r); return this.pkRow({ t: String(r.name || ''), mark: I.d ? { d: I.d, ink: I.ink } : null, act: j === 0, meta: judge(b, r), pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); add(r); } }); }) } : null } }); }, B.length === 1 ? B[0].label : '여러 줄 일'); }
   cfSpec() { const C = this.SPEC().confirm; return C && C.run ? C : null; }
   cfOk(r) { const C = this.cfSpec(); if (!C || this.editNo()) return false; return r.status === C.tab && (!C.can || C.can(r) === true); }
   cfDo(list, word) { const C = this.cfSpec(), L = list.filter((r) => this.cfOk(r)); if (!L.length) { this.flash('확정할 줄이 없습니다'); return; }
-    const before = JSON.parse(JSON.stringify(this.state.lx || {})); C.run(L); this.setState({ mm: null, sel: {} });
+    const before = JSON.parse(JSON.stringify(this.state.lx || {})); C.run(L); this.setState({ mm: null });
     this.notice((word || (L.length === 1 ? String(L[0].name) + ' ' : L.length + (C.unit || this.SPEC().unit || '건') + ' ')) + (C.label || '확정') + '했습니다', before); }
   cfMenu(r) { const C = this.cfSpec(); if (!C || !this.cfOk(r)) return [];
     return [{ label: C.label || '확정', sub: '계산 줄 → 저장', d: 'M20 6 9 17l-5-5', pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.cfDo([r]); } }]; }
@@ -198,7 +218,7 @@
   baseTabs(L, P) { if (!(this.state.rs === 0 && P.baseTab)) return L; if (P.baseOnly) { const K = L.filter((x) => x[0] === P.baseOnly); if (K.length) L = K; } if (L[0]) L[0] = [P.baseTab].concat(L[0].slice(1)); return L; }   /* 시작하기(rs 0) 입구 전용 탭 이름 · 보이는 탭(명세 baseTab = 첫 탭 이름, baseOnly = 이 탭만 남김) — 실제 메뉴는 그대로(대표 261212) */
   // C-P04c 09: 경로 줄 마지막 칸이 바뀌면 1초 옅은 파랑
   cbFlash() { this.setState({ cbFl: true }); if (typeof setTimeout === 'undefined') return; clearTimeout(this._cbT); this._cbT = setTimeout(() => this.setState({ cbFl: false }), 1000); }
-  mvBack() { const m = this.state.mv; if (!m) return; clearTimeout(this._mvT); this.HK().endNew(); this.setState({ stab: m.j, mv: null, row: 0, none: true, aside: false, sel: {}, anc: null, pop: null, hm: null, mm: null, fm: null }); this.cbFlash(); }
+  mvBack() { const m = this.state.mv; if (!m) return; clearTimeout(this._mvT); this.HK().endNew(); this.setState({ stab: m.j, mv: null, row: 0, none: true, aside: false, pop: null, hm: null, mm: null, fm: null }); this.cbFlash(); }
   // 휴지통 열쇠: 새 줄 'nid:…', 예시 · 사본 줄은 k0(사본 = 'dup:…') — 명세 rows()가 이것으로 거름
   delKey(r) { return r.nid ? 'nid:' + r.nid : (r.k0 || r.name); }
   // 줄 고르기 · 열린 줄 표시 열쇠 — 이름이 같은 줄도 따로(대표 261208 "이름이 같으면 체크박스가 같이 선택"). 서버 줄 srv:번호, 새 줄 nid, 예시 줄은 이름
@@ -336,8 +356,7 @@
       R.forEach((r0) => { const nm = r0.name; let k = 1, nn = nm + ' 사본'; while (D.some((r) => r.name === nn) || LX.dup.some((d) => d.name === nn)) { k++; nn = nm + ' 사본 ' + k; } LX.dup.push({ src: nm, k: this.sk(r0), name: nn }); }); msg = (n === 1 ? one + ' 사본을' : n + this.SPEC().unit + ' 사본을') + ' 생성했습니다'; }
     { const RA = this.SPEC().rowAct; const m = RA ? RA(act, names, LX, D, n === 1 ? one : n + this.SPEC().unit, R) : null; if (m != null) msg = m; }   // 화면 전용 동작(명세 rowAct: 처리했으면 안내 글, 아니면 null)
     if (act === 'del') { const dd = this.today ? this.today() : new Date().toISOString().slice(0, 10); R.forEach((r) => { LX.del[this.delKeyOf(r)] = dd; });   /* 값 = 삭제일(설정 > 휴지통에 보임) · 새 줄은 nid 열쇠(같은 이름 예시 줄과 안 섞이게) */ msg = this.trashMsg(n === 1 ? one : n + this.SPEC().unit); }
-    const sel = Object.assign({}, S.sel || {}); if (act === 'del') R.forEach((r) => { delete sel[this.sk(r)]; });
-    this.keepAct(() => this.setState({ lx: LX, mm: null, sel }));
+    this.keepAct(() => this.setState({ lx: LX, mm: null }));
     this.notice(msg, prev);
   }
   dragOk() { return this.cfgOf().so.length === 0; }

@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path');
 const T = path.join(__dirname, '..'), check = process.argv.includes('--check');
 const SRC = fs.readFileSync(path.join(__dirname, 'tpl', 'pick-rows.html'), 'utf8').replace(/\n+$/, '');
-const FILES = ['menus/parts/title-row.html', 'parts/tpl/cal-bar.html', 'parts/tpl/aside-props.html', 'parts/tpl/info-rows.html', 'parts/tpl/opt-vals.html', 'menus/parts/core/02-markup.txt'];
+const FILES = ['menus/parts/title-row.html', 'parts/tpl/cal-bar.html', 'parts/tpl/aside-props.html', 'parts/tpl/info-rows.html', 'parts/tpl/opt-vals.html', 'parts/tpl/confirm-box.html', 'menus/parts/core/02-markup.txt'];
 let bad = 0, n = 0;
 for (const f of FILES) { const F = path.join(T, f), s0 = fs.readFileSync(F, 'utf8'); let k = 0;
   const s1 = s0.replace(/<!--pick:([\w.]+):start-->[\s\S]*?<!--pick:end-->/g, (all, v) => { k++; return '<!--pick:' + v + ':start-->' + SRC.split('{{pkL}}').join('{{' + v + '}}') + '<!--pick:end-->'; });

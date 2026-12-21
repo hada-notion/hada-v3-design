@@ -73,11 +73,11 @@
     const same = this.ttL().filter((y) => y.k !== line.k && y.day === line.day && (y.rid && line.rid ? y.rid === line.rid : y.room === line.room) && tm(y.s) < tm(line.e) && tm(line.s) < tm(y.e) && (!y.to || !line.from || dt(y.to) >= dt(line.from)) && (!line.to || !y.from || dt(line.to) >= dt(y.from)));
     if (!same.length) return undefined;
     return { t: '강의실이 겹칩니다', lines: same.map((y) => ({ t: this.clsNm(y.cls) + ' · ' + y.day + ' ' + y.s + '–' + y.e, s: '같은 시간 같은 강의실(' + line.room + ')', dot: this.optBy('빨강').dot })), note: '막지는 않습니다 — 한 쪽의 강의실이나 시간을 바꾸세요' }; }
-  // ── 시간표 복사(대표 261212 · 구현계획 6단계): 체크한 시간표 줄을 새 시즌 · 새 시작일로 복사. 일괄 막대 `n줄 시간표 복사` → 확인 창(대상 시즌 · 새 적용 시작). 날짜는 맨 앞 줄의 적용 시작을 새 시작일로 옮긴 만큼 모든 줄이 같이 이동.
+  // ── 시간표 복사(대표 261212 · 구현계획 6단계): 지금 보이는 시간표 줄(확인 창 대상 줄 목록에서 빼고 더함)을 새 시즌 · 새 시작일로 복사. 도구 줄 여러 줄 일 단추 → 확인 창(대상 줄 · 대상 시즌 · 새 적용 시작). 날짜는 맨 앞 줄의 적용 시작을 새 시작일로 옮긴 만큼 모든 줄이 같이 이동.
   //   서버 `create`가 한 번에 1~10줄(한 거래)이라 10줄씩 한 묶음 = 확인 창 한 항목. 같은 반 · 요일 · 시간 · 시즌 · 시작일이 이미 있으면 건너뜀(서버에 중복 막이 없어 화면이 먼저 비교). 묶음 하나가 실패하면 '실패만 다시'가 그 묶음부터 다시.
   ttCpDate(s, d) { const a = String(s || '').split(/[.-]/).map(Number); if (a.length < 3 || !a[0]) return ''; const t = new Date(a[0], a[1] - 1, a[2] + d), p = (n) => String(n).padStart(2, '0'), sep = String(s).includes('.') ? '.' : '-'; return t.getFullYear() + sep + p(t.getMonth() + 1) + sep + p(t.getDate()); }
   ttCpDiff(a, b) { const f = (s) => { const x = String(s || '').split(/[.-]/).map(Number); return Date.UTC(x[0], x[1] - 1, x[2]); }; return Math.round((f(b) - f(a)) / 86400000); }
-  ttCpPlan(src, sea, start) {   /* src = 체크한 시간표 줄 → { rows: 새 줄들, skip: 이미 있어 뺀 줄 수 } */
+  ttCpPlan(src, sea, start) {   /* src = 대상 시간표 줄 → { rows: 새 줄들, skip: 이미 있어 뺀 줄 수 } */
     const L = this.ttL(), t0 = src.map((x) => x.from).filter(Boolean).sort()[0] || start, sh = this.ttCpDiff(t0, start), rows = [], key = (x) => [x.cls, x.day, x.s, x.e, x.season || '', String(x.from || '').replace(/-/g, '.')].join('|'), have = {}; let skip = 0;
     L.forEach((x) => { have[key(x)] = 1; });
     src.forEach((x) => { const n = { k: '', cls: x.cls, season: sea, day: x.day, s: x.s, e: x.e, room: x.room || '', rid: x.rid || '', from: this.ttCpDate(x.from || t0, sh), to: x.to ? this.ttCpDate(x.to, sh) : '' }; if (have[key(n)]) { skip++; return; } have[key(n)] = 1; rows.push(n); });
@@ -92,9 +92,9 @@
         lnT: '이 일이 일으키는 것', lines: [{ t: src.length + '줄을 ' + (sea || '시즌 없음') + '에 복사 · 적용 시작 ' + st.replace(/-/g, '.') + (P.sh ? ' (' + (P.sh > 0 ? '+' : '') + P.sh + '일 이동)' : '') }, { t: P.rows.length ? '새로 ' + P.rows.length + '줄 · 서버에는 10줄씩 ' + B.length + '묶음으로 저장' : '새로 만들 줄 없음' }].concat(P.skip ? [{ t: '이미 있는 ' + P.skip + '줄은 건너뜀', s: '같은 반 · 요일 · 시간 · 시즌 · 시작일', dot: this.optBy('주황').dot }] : []).concat(P.rows.slice(0, 4).map((x) => ({ t: nm(x), s: '적용 ' + x.from.replace(/-/g, '.') + (x.to ? ' ~ ' + x.to.replace(/-/g, '.') : ' 부터') }))),
         warn: P.rows.length > 4 ? '위는 앞 4줄만 보입니다' : '',
         items: B.map((b, i) => ({ key: 'b' + i, name: (i * 10 + 1) + '–' + (i * 10 + b.length) + '번째 줄', b })),
-        each: (it) => { const L0 = this.ttL(), have = {}, k2 = (x) => [x.cls, x.day, x.s, x.e, x.season || '', String(x.from || '').replace(/-/g, '.')].join('|'); L0.forEach((x) => { have[k2(x)] = 1; });
+        each: (it) => { const L0 = this.ttL(), have = {}; if (it.key === 'b0') this._ttCp0 = L0;   /* 복사 전 줄 목록 — 끝 알림 [되돌리기]가 이 목록으로 돌림 */ const k2 = (x) => [x.cls, x.day, x.s, x.e, x.season || '', String(x.from || '').replace(/-/g, '.')].join('|'); L0.forEach((x) => { have[k2(x)] = 1; });
           const add = it.b.filter((x) => !have[k2(x)]).map((x) => Object.assign({}, x, { k: this.ttNewK() })); if (add.length) this.ttSave(L0.concat(add)); return { ok: true, res: add.length + '줄 저장' }; },
-        done: () => { this.setState({ ttRev: (this.state.ttRev || 0) + 1 }); } }; } }]; }
+        done: (R) => { const L0 = this._ttCp0; this._ttCp0 = null; this.setState({ ttRev: (this.state.ttRev || 0) + 1 }); const n = L0 ? this.ttL().length - L0.length : 0; if (n > 0) this.notice('시간표 ' + n + '줄을 복사했습니다', this.srvOn && this.srvOn() ? null : Object.assign(JSON.parse(JSON.stringify(this.state.lx || {})), { __tt: L0 }), undefined, true); } }; } }]; }   /* 끝 알림 + [되돌리기](예시 데이터 길 — 서버 길은 저장이 끝난 줄이라 되돌리기 없음). bare = 이 화면 noticeHook(대기 저장 비움)이 복사 뒤 목록을 꾸러미에 덮지 않게 */
   // ── 주간 격자에서 끌어 추가(대표 261212 · 구현계획 8단계): 캘린더 부품의 cal.drop · cal.can · cal.clash 콜백을 이 화면이 채움(plain-block이 명세 cal에 덧붙임)
   //   끌어 정한 요일 · 시간 → 확인 창(클래스 · 강의실 · 시즌 · 적용 시작 · 시간) → 시간표 줄 저장. 겹침 빗금 = 그 날 모든 강의실이 쓰이는 시간(막지 않음). 추가는 원장 · 실장만
   ttGridCan() { try { const R = (window.hadaRole && window.hadaRole.role()) || localStorage.getItem('hada-v3-role') || '원장'; return /원장|실장|관리자/.test(R); } catch (e) { return true; } }

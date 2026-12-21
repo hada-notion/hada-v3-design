@@ -48,7 +48,7 @@ const VARS = {   // 상태 이름 → [틀 state, 값 고치기(예시만)]
   side1: [{ rs: 3, ss: 2 }], side2: [{ rs: 3, ss: 2, wide: false }], side3: [{ rs: 0, ss: 1 }],
   top1: [{ rs: 3, ss: 2 }], top2: [{ rs: 3, ss: 2, wide: false }], top3: [{ rs: 3, ss: 2 }, null, []],
   bell: [{ bell: true }, (v) => { v.bellList = BELLS; v.bellEmpty = false; }], bell0: [{ bell: true }],
-  find: [{ search: true }], find2: [{ search: true, fsq: "출결" }], pres: [{ pres: true }], prof: [{ prof: true }], ex: [{ ex: "인쇄" }, (v) => { v.exB = 24; }],   // exB = 표 화면 renderVals(core/06: 선택 막대가 있으면 84, 없으면 24)가 채우는 값 — 틀 단독 renderVals는 안 넘김
+  find: [{ search: true }], find2: [{ search: true, fsq: "출결" }], pres: [{ pres: true }], prof: [{ prof: true }], ex: [{ ex: "인쇄" }, (v) => { v.exB = 24; }],   // exB = 표 화면 renderVals(core/06: 24 — 선택 막대는 두지 않음, 대표 261221)가 채우는 값 — 틀 단독 renderVals는 안 넘김
 
 };
 const RAW = {}, VALS = {};
@@ -109,7 +109,7 @@ const MEAN = {
   railLine: "큰 메뉴 칸 오른쪽 선 — 펼침 1px solid 옅은 회색 선 · 접힘 0", rail: "큰 메뉴(1단) 목록 — 역할이 못 보는 묶음은 뺌", "m.pick": "큰 메뉴 누름", "m.cur": "고른 큰 메뉴 aria-current('page' · 'false')", "m.weight": "글자 굵기 — 고른 것 700", "m.ink": "글자색 — 고른 것 강조색", "m.bg": "바탕 — 고른 것 연한 파랑 바탕(파랑-2)", "m.icon": "아이콘 path(Feather)", "m.label": "큰 메뉴 이름", "m.dot": "새 점 보임 — 시작하기가 아직 안 채워졌을 때 block",
   subHead: "서브 메뉴 칸 위 글 = 큰 메뉴 이름", progOn: "시작하기 진행 막대 보임", progMax: "진행 막대 전체 칸 수", progNow: "진행 막대 채운 칸 수", progTxt: "진행 글('n / m' · 다 채우면 '완료')", progW: "진행 막대 채움 폭(%)", subs: "서브 메뉴(2단) 목록", baseOn: "시작하기 묶음 안내 글 보임", baseTip: "시작하기 안내 글('1번부터 순서대로 진행')", editPick: "'메뉴 편집' 줄 누름",
   "s.pick": "서브 메뉴 줄 누름", "s.cur": "고른 줄 aria-current", "s.tip": "마우스 올림 설명(시작하기 줄만)", "s.weight": "글자 굵기 — 고른 줄 700", "s.bg": "줄 바탕 — 고른 줄 옅은 회색 선", "s.icoD": "아이콘 보임(block) · 시작하기는 none(번호가 대신)", "s.icon": "아이콘 path(Feather)", "s.numBg": "번호 동그라미 바탕(고른 줄 강조색 · 채운 줄 초록)", "s.numInk": "번호 글자색", "s.numD": "번호 동그라미 보임(시작하기만 flex)", "s.num": "번호 글(시작하기만)", "s.label": "서브 메뉴 이름", "s.bdA": "할 일 배지 이름표 '처리할 것 n건'", "s.bdD": "할 일 배지 보임(0이면 none)", "s.bd": "할 일 배지 숫자(99 넘으면 '99+')", "s.homeTxD": "시작하기 줄 오른쪽 회색 글 보임", "s.home": "시작하기 줄 오른쪽 글(본질 글자가 없는 줄은 원래 큰 메뉴 이름)", "s.homeT": "본질 글자(정보 · 설정 · 옵션 · 등록, 이름표용)", "s.homeIcD": "본질 아이콘 보임", "s.homeI": "본질 아이콘 path(Feather)",
-  exOn: "안내 줄 보임", exB: "안내 줄 아래 띄움(px) — 표 화면(core/06)이 채움: 선택 막대가 있으면 84, 없으면 24(틀 단독 renderVals는 안 넘김)", exText: "안내 줄 글 — '… 눌림'(글이 '다'로 끝나면 그대로)", anyPop: "팝오버 바깥 누름 바탕 보임(알림 · 검색 · 도움말 열림)", closePop: "팝오버 닫기",
+  exOn: "안내 줄 보임", exB: "안내 줄 아래 띄움(px) — 표 화면(core/06)이 채움: 24(선택 막대는 두지 않음 · 틀 단독 renderVals는 안 넘김)", exText: "안내 줄 글 — '… 눌림'(글이 '다'로 끝나면 그대로)", anyPop: "팝오버 바깥 누름 바탕 보임(알림 · 검색 · 도움말 열림)", closePop: "팝오버 닫기",
   bellRead: "'모두 읽음' 누름", bellEmpty: "새 알림 없음 안내 보임", bellList: "알림 목록 — 틀은 빈 목록, 표 화면(core)이 채움", "n.pick": "알림 줄 누름(읽음 처리)", "n.text": "알림 글", "n.at": "알림 시각 글",
   fsq: "검색 창 입력 글", fsType: "검색 입력 변경", fsKey: "검색 창 키(↑↓ · Enter · Esc · Tab)", fsRes: "검색 줄 목록 — 글이 없으면 최근 간 곳 · 바로 가기, 있으면 메뉴 · 학생 · 클래스 찾기", "fsr.hd": "묶음 머리 보임(묶음 첫 줄)", "fsr.hdText": "묶음 머리 글('바로 가기' · '최근 간 곳' · '메뉴' …)", "fsr.hdN": "묶음 줄 수", "fsr.pick": "줄 누름(Ctrl+누름 = 보조창으로)", "fsr.cur": "고른 줄 aria-current('true' · 'false')", "fsr.bg": "줄 바탕(고른 줄 회색 바탕(회색-2))", "fsr.icon": "아이콘 path(Feather)", "fsr.label": "줄 글(메뉴 · 학생 · 클래스 이름)", "fsr.group": "줄 오른쪽 작은 글 — 큰 메뉴 이름(메뉴) · 종류 · 보조 글(학생 · 클래스)", fsEmpty: "찾는 줄이 없음 안내 보임", fsEmptyTxt: "찾는 줄이 없음 안내 글",
 };
