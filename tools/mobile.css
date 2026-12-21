@@ -15,7 +15,7 @@ html{-webkit-text-size-adjust:100%}
 .m-head h1{margin:0;font-size:17px;font-weight:⟦값:굵기-700⟧;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .m-hl,.m-hr{display:flex;align-items:center}
 .m-hr{justify-content:flex-end}
-.m-ib{position:relative;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;color:var(--m-ink)}
+.m-ib{position:relative;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:⟦값:모서리-기본⟧px;color:var(--m-ink)}
 .m-ib .m-dot{position:absolute;top:10px;right:10px;width:8px;height:8px;border-radius:⟦값:모서리-작은⟧px;background:var(--ck-err);box-shadow:0 0 0 2px var(--m-bg)}
 /* M2 도구 줄 48 */
 .m-tool{flex:none;min-height:var(--m-act);display:flex;align-items:center;gap:⟦값:간격-기본⟧px;padding:0 var(--m-pad);border-bottom:1px solid var(--m-soft)}
@@ -34,7 +34,7 @@ html{-webkit-text-size-adjust:100%}
 .m-m{flex:1;min-width:0;display:flex;flex-direction:column}
 .m-n{font-size:⟦값:글자-14⟧px;font-weight:⟦값:굵기-700⟧;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .m-s{font-size:13px;color:var(--m-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.m-r{flex:none;display:flex;align-items:center;gap:6px;color:var(--m-sub)}
+.m-r{flex:none;display:flex;align-items:center;gap:⟦값:간격-기본⟧px;color:var(--m-sub)}
 .m-pill{display:inline-flex;align-items:center;height:20px;padding:0 ⟦값:간격-기본⟧px;border-radius:⟦값:모서리-단추⟧px;font-size:⟦값:글자-12⟧px;font-weight:⟦값:굵기-500⟧;white-space:nowrap;background:var(--m-soft);color:var(--ck-text)}
 .m-off{opacity:.55}
 /* 홈 요약 칸 3개(각 64) — 표 부품 대기(막힌 지점): 데스크톱 숫자 카드(C-P29)는 엔진 안 인라인 style이라 잘라 올 CSS가 없음. 표 세션 독립 부품(클래스 CSS)이 나오면 app/mobile-core-css.cjs PARTS로 옮김 */
@@ -47,28 +47,28 @@ html{-webkit-text-size-adjust:100%}
 /* 체크 모양 = 데스크톱 체크 부품(.ck-seg · .ck-pill · 묶음 제목 · 보강 꼬리표)과 같은 규격 · 터치 높이 44 */
 /* 모양 원본 = 공용 부품 CSS(엔진 조각에서 빌드 때 실어 옴, #m-parts — tools/app/mobile-core-css.cjs): 체크 .ck-seg · .ck-pill · 체크 줄 .ck-r · 지금 묶음 [data-ck] [data-cknow] · 알림 띠 #m-toast.
    규칙 5-14: 그 부품을 쓰는 모바일 클래스(.m-seg · .m-cpill · .m-ckr · .m-ckg · #m-toast)에는 터치 높이 · 자리만 덧쓰고 색은 다시 적지 않음(mobile-rules.cjs가 검사). 고른 색 = 색 토큰 .m-c-<색> */
-.m-seg button{height:44px;min-width:56px;padding:0 6px;font-weight:⟦값:굵기-500⟧}
+.m-seg button{height:44px;min-width:56px;padding:0 ⟦값:간격-기본⟧px;font-weight:⟦값:굵기-500⟧}
 .m-seg button[aria-pressed="true"]{font-weight:⟦값:굵기-700⟧}
 .m-seg button[disabled]{opacity:.45;cursor:default}
 .m-pills{display:flex;flex-wrap:wrap;gap:⟦값:간격-기본⟧px;padding:⟦값:간격-칸여백⟧px var(--m-pad) 4px}
 .m-cpill{cursor:default}
 .m-ckg{margin:⟦값:간격-붙임⟧px 0 0}
-.m-ckh{padding:10px var(--m-pad) 6px;border-top:1px solid var(--m-line);color:var(--ck-text)}
+.m-ckh{padding:⟦값:간격-칸여백⟧px var(--m-pad) 6px;border-top:1px solid var(--m-line);color:var(--ck-text)}
 .m-ckt{display:flex;align-items:baseline;flex-wrap:wrap;gap:⟦값:간격-붙임⟧px ⟦값:간격-기본⟧px}
 .m-ckt b{font-size:⟦값:글자-14⟧px;font-weight:⟦값:굵기-700⟧}
 .m-ckn{font-size:⟦값:글자-12⟧px;color:var(--m-sub)}
 .m-ckc{display:inline-flex;align-items:center;height:22px;padding:0 ⟦값:간격-기본⟧px;border-radius:11px;border:1px solid var(--m-line);font-size:⟦값:글자-12⟧px;font-weight:⟦값:굵기-700⟧;white-space:nowrap;align-self:center}
-.m-cks{display:flex;align-items:center;gap:⟦값:간격-기본⟧px;margin-top:6px;font-size:⟦값:글자-12⟧px;color:var(--m-sub)}
+.m-cks{display:flex;align-items:center;gap:⟦값:간격-기본⟧px;margin-top:⟦값:간격-기본⟧px;font-size:⟦값:글자-12⟧px;color:var(--m-sub)}
 .m-cks span{flex:1;min-width:0}
 .m-ckb{flex:none;height:36px;padding:0 ⟦값:간격-칸여백⟧px;border:1px solid var(--m-acc);border-radius:⟦값:모서리-단추⟧px;background:var(--m-bg);color:var(--m-acc);font-size:13px;font-weight:⟦값:굵기-500⟧;white-space:nowrap}
 .m-ckb[disabled]{opacity:.4}
-.m-ckr{height:auto;min-height:56px;padding:6px var(--m-pad);cursor:default}
-.m-ckl{display:flex;align-items:center;gap:6px;min-width:0}
+.m-ckr{height:auto;min-height:56px;padding:⟦값:간격-기본⟧px var(--m-pad);cursor:default}
+.m-ckl{display:flex;align-items:center;gap:⟦값:간격-기본⟧px;min-width:0}
 .m-ckl .m-n{flex:none;max-width:90px}
 .m-cksc{flex:1;min-width:0;font-size:13px;color:var(--m-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.m-ckmk{flex:none;display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:5px;font-size:11px;font-weight:⟦값:굵기-700⟧}
+.m-ckmk{flex:none;display:inline-flex;align-items:center;height:20px;padding:0 ⟦값:간격-기본⟧px;border-radius:5px;font-size:11px;font-weight:⟦값:굵기-700⟧}
 /* 일반 단추 */
-.m-btn{height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;border:1px solid var(--m-edge)!important;border-radius:10px;background:var(--m-bg)!important;font-size:⟦값:글자-14⟧px;font-weight:⟦값:굵기-500⟧;white-space:nowrap}
+.m-btn{height:44px;display:inline-flex;align-items:center;justify-content:center;gap:⟦값:간격-기본⟧px;padding:0 14px;border:1px solid var(--m-edge)!important;border-radius:⟦값:모서리-기본⟧px;background:var(--m-bg)!important;font-size:⟦값:글자-14⟧px;font-weight:⟦값:굵기-500⟧;white-space:nowrap}
 .m-btn.m-pri{border-color:var(--m-acc)!important;background:var(--m-acc)!important;color:var(--m-on);font-weight:⟦값:굵기-700⟧}
 .m-btn.m-kko{border-color:var(--ck-kk-head)!important;background:var(--ck-kk-head)!important;color:var(--m-ink);font-weight:⟦값:굵기-700⟧}
 .m-btn.m-tx{border-color:transparent!important;background:transparent!important;color:var(--m-sub)}
@@ -81,23 +81,23 @@ html{-webkit-text-size-adjust:100%}
 /* M5 하단 탭 64 + safe-area — 아이콘 24 + 글자 11 늘 보임 · 켜진 탭 = 연한 바탕 + 진한 글자 */
 .m-tab{position:absolute;left:0;right:0;bottom:0;z-index:5;height:calc(var(--m-tab) + env(safe-area-inset-bottom));padding:⟦값:간격-붙임⟧px ⟦값:간격-붙임⟧px env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--m-line);background:var(--m-bg)}
 .m-tab button{height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:⟦값:간격-붙임⟧px;color:var(--m-sub);font-size:11px;font-weight:⟦값:굵기-600⟧}
-.m-tab .m-ti{width:56px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:14px;position:relative}
+.m-tab .m-ti{width:56px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:⟦값:모서리-큰⟧px;position:relative}
 .m-tab .m-ti .m-nb{position:absolute;top:0;right:8px;min-width:16px;height:16px;padding:0 ⟦값:간격-붙임⟧px;border-radius:⟦값:모서리-기본⟧px;background:var(--ck-err);color:var(--m-on);font-size:⟦값:글자-10⟧px;font-weight:⟦값:굵기-700⟧;line-height:16px;text-align:center;font-style:normal}
 .m-tab button[aria-current="page"]{color:var(--m-ink);font-weight:⟦값:굵기-700⟧}
 .m-tab button[aria-current="page"] .m-ti{background:var(--m-accs);color:var(--m-acc)}
 /* 찾기 칸(16px — iOS 확대 막음) */
-.m-find{display:flex;align-items:center;gap:⟦값:간격-기본⟧px;margin:⟦값:간격-칸여백⟧px var(--m-pad) 4px;height:48px;padding:0 ⟦값:간격-칸여백⟧px;border:1px solid var(--m-edge);border-radius:10px;color:var(--m-sub)}
+.m-find{display:flex;align-items:center;gap:⟦값:간격-기본⟧px;margin:⟦값:간격-칸여백⟧px var(--m-pad) 4px;height:48px;padding:0 ⟦값:간격-칸여백⟧px;border:1px solid var(--m-edge);border-radius:⟦값:모서리-기본⟧px;color:var(--m-sub)}
 .m-find:focus-within{border-color:var(--m-acc);box-shadow:0 0 0 1px var(--m-acc)}
 .m-find input{flex:1;min-width:0;height:44px;border:0;outline:0;background:transparent;font-size:⟦값:글자-16⟧px;font-family:inherit;color:var(--m-ink)}
 .m-find input::-webkit-search-cancel-button{display:none}
 /* 상세 나눔 단추 [정보|출결|학습] */
-.m-segt{display:flex;margin:⟦값:간격-칸여백⟧px var(--m-pad);padding:2px;border-radius:10px;background:var(--m-soft)}
+.m-segt{display:flex;margin:⟦값:간격-칸여백⟧px var(--m-pad);padding:2px;border-radius:⟦값:모서리-기본⟧px;background:var(--m-soft)}
 .m-segt button{flex:1;height:44px;border-radius:⟦값:모서리-기본⟧px;font-size:⟦값:글자-14⟧px;font-weight:⟦값:굵기-500⟧;color:var(--m-sub)}
 .m-segt button[aria-selected="true"]{background:var(--m-bg);color:var(--m-ink);font-weight:⟦값:굵기-700⟧;box-shadow:0 1px 2px var(--ck-shadow-lo)}
 .m-kv{display:flex;align-items:center;min-height:44px;gap:⟦값:간격-칸여백⟧px;padding:⟦값:간격-기본⟧px var(--m-pad);border-bottom:1px solid var(--m-soft)}
 .m-kv span:first-child{flex:none;width:96px;font-size:13px;color:var(--m-sub)}
 .m-kv span:last-child{flex:1;min-width:0;font-size:⟦값:글자-14⟧px;overflow-wrap:anywhere}
-.m-note{padding:⟦값:간격-칸여백⟧px var(--m-pad);font-size:13px;color:var(--m-sub);line-height:1.6}
+.m-note{padding:⟦값:간격-칸여백⟧px var(--m-pad);font-size:13px;color:var(--m-sub);line-height:1.5}
 .m-empty{padding:40px var(--m-pad);text-align:center;font-size:⟦값:글자-14⟧px;color:var(--m-sub);display:flex;flex-direction:column;align-items:center;gap:⟦값:간격-칸여백⟧px}
 /* 불러오기: 1초 안에는 아무것도 안 보이고, 그 뒤 스켈레톤 */
 .m-skel{opacity:0;animation:m-in .2s 1s forwards}
@@ -108,8 +108,8 @@ html{-webkit-text-size-adjust:100%}
 #m-sheet,#m-dlg{position:absolute;inset:0;z-index:20}
 #m-sheet[hidden],#m-dlg[hidden]{display:none}
 .m-scrim{position:absolute;inset:0;background:var(--ck-scrim)}
-.m-sh{position:absolute;left:0;right:0;bottom:0;max-height:90svh;display:flex;flex-direction:column;border-radius:14px 14px 0 0;background:var(--m-bg);box-shadow:0 -8px 28px var(--ck-shadow)}
-.m-shh{flex:none;display:flex;align-items:center;gap:⟦값:간격-기본⟧px;min-height:56px;padding:6px 4px 6px var(--m-pad);border-bottom:1px solid var(--m-soft)}
+.m-sh{position:absolute;left:0;right:0;bottom:0;max-height:90svh;display:flex;flex-direction:column;border-radius:⟦값:모서리-큰⟧px 14px 0 0;background:var(--m-bg);box-shadow:0 -8px 28px var(--ck-shadow)}
+.m-shh{flex:none;display:flex;align-items:center;gap:⟦값:간격-기본⟧px;min-height:56px;padding:⟦값:간격-기본⟧px 4px ⟦값:간격-기본⟧px var(--m-pad);border-bottom:1px solid var(--m-soft)}
 .m-shh b{flex:1;font-size:17px;font-weight:⟦값:굵기-700⟧}
 .m-shb{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:⟦값:간격-기본⟧px}
 .m-shf{flex:none;display:flex;gap:⟦값:간격-기본⟧px;padding:⟦값:간격-기본⟧px var(--m-pad) calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--m-soft)}
@@ -123,13 +123,13 @@ html{-webkit-text-size-adjust:100%}
 .m-pnd{height:36px}
 .m-pnd[disabled]{opacity:.5;cursor:default}
 .m-days{display:grid;grid-template-columns:repeat(7,1fr);align-items:center;gap:2px;padding:⟦값:간격-붙임⟧px ⟦값:간격-기본⟧px ⟦값:간격-기본⟧px}
-.m-days button{height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;font-size:⟦값:글자-12⟧px;color:var(--m-sub)}
+.m-days button{height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:⟦값:모서리-기본⟧px;font-size:⟦값:글자-12⟧px;color:var(--m-sub)}
 .m-days button b{font-size:15px;color:var(--m-ink);font-variant-numeric:tabular-nums}
 .m-days button[aria-pressed="true"]{background:var(--m-accs);box-shadow:inset 0 0 0 1px var(--m-acc)}
 .m-days button[aria-pressed="true"] b{color:var(--m-acc)}
 .m-opt{width:100%;min-height:56px;display:flex;align-items:center;gap:⟦값:간격-칸여백⟧px;padding:⟦값:간격-기본⟧px var(--m-pad);border-bottom:1px solid var(--m-soft);text-align:left}
 .m-opt[aria-pressed="true"]{background:var(--ck-post)}
-.m-rad{flex:none;width:20px;height:20px;border-radius:10px;border:2px solid var(--m-edge)}
+.m-rad{flex:none;width:20px;height:20px;border-radius:⟦값:모서리-기본⟧px;border:2px solid var(--m-edge)}
 .m-opt[aria-pressed="true"] .m-rad{border:6px solid var(--m-acc)}
 .m-dl{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%);max-height:80svh}
 .m-dl>p{margin:0}
@@ -142,11 +142,11 @@ html{-webkit-text-size-adjust:100%}
 #m-toast span{flex:1;min-width:0}
 #m-toast button{flex:none;height:44px;padding:0 ⟦값:간격-칸여백⟧px}
 /* 알림톡 미리보기(데스크톱 수업 일정 안내 창과 같은 꼴) */
-.m-kk{margin:⟦값:간격-칸여백⟧px var(--m-pad);padding:14px;border-radius:14px;background:var(--ck-kk-bg);display:flex;flex-direction:column;gap:⟦값:간격-기본⟧px}
+.m-kk{margin:⟦값:간격-칸여백⟧px var(--m-pad);padding:14px;border-radius:⟦값:모서리-큰⟧px;background:var(--ck-kk-bg);display:flex;flex-direction:column;gap:⟦값:간격-기본⟧px}
 .m-kk small{font-size:11px;color:var(--m-sub)}
-.m-kkc{border-radius:10px;background:var(--m-bg);overflow:hidden;box-shadow:0 1px 3px var(--ck-shadow-lo)}
+.m-kkc{border-radius:⟦값:모서리-기본⟧px;background:var(--m-bg);overflow:hidden;box-shadow:0 1px 3px var(--ck-shadow-lo)}
 .m-kkc>div:first-child{padding:8px 14px;background:var(--ck-kk-head);font-size:⟦값:글자-12⟧px;font-weight:⟦값:굵기-700⟧}
-.m-kkc>div+div{padding:14px;display:flex;flex-direction:column;gap:⟦값:간격-기본⟧px;font-size:13px;line-height:1.7}
+.m-kkc>div+div{padding:14px;display:flex;flex-direction:column;gap:⟦값:간격-기본⟧px;font-size:13px;line-height:1.5}
 /* 손가락 기기: 마우스 효과는 hover 되는 기기에서만 */
 @media (hover:hover){.m-row:hover,.m-opt:hover,.m-ib:hover{background:var(--ck-hover)}}
 #m button:active{filter:brightness(.96)}
@@ -158,13 +158,13 @@ html{-webkit-text-size-adjust:100%}
 .m-chips{display:flex;flex-wrap:wrap;gap:⟦값:간격-기본⟧px;padding:⟦값:간격-칸여백⟧px var(--m-pad)}
 .m-chip[aria-pressed="true"]{background:var(--m-accs)!important;border-color:var(--m-acc)!important;color:var(--m-acc);font-weight:⟦값:굵기-700⟧}
 .m-fld{padding:0 var(--m-pad) 12px}
-.m-fld input{width:100%;box-sizing:border-box;height:48px;padding:0 ⟦값:간격-칸여백⟧px;border:1px solid var(--m-edge);border-radius:10px;font-size:⟦값:글자-16⟧px;font-family:inherit;color:var(--m-ink)}
+.m-fld input{width:100%;box-sizing:border-box;height:48px;padding:0 ⟦값:간격-칸여백⟧px;border:1px solid var(--m-edge);border-radius:⟦값:모서리-기본⟧px;font-size:⟦값:글자-16⟧px;font-family:inherit;color:var(--m-ink)}
 .m-fld input:focus{outline:0;border-color:var(--m-acc);box-shadow:0 0 0 1px var(--m-acc)}
 /* 모바일 부품 꾸밈 클래스(MP 인자 낱말 → 클래스, 261213 — mobile.js·MP에 style 글을 쓰지 않음) */
 #m .m-c-plain{background:var(--m-bg);color:var(--m-sub)}
 #m .m-c-acc{background:var(--m-accs);color:var(--m-acc)}
 #m .m-d-acc{background:var(--m-acc)}
-.m-pill-pre{height:20px;margin-right:6px}
+.m-pill-pre{height:20px;margin-right:⟦값:간격-기본⟧px}
 .m-l-sub{color:var(--ck-tag)}
 .m-n5{font-weight:⟦값:굵기-500⟧}
 .m-wrap{white-space:normal}
