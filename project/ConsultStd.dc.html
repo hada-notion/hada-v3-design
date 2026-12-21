@@ -4623,7 +4623,7 @@ class Component extends DCLogic {
           qIn: (e) => me.setState({ infQ: (e && e.target && e.target.value) || '', infHi: 0 }), qStop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
           qKey: (e) => { if (!e) return; if (e.stopPropagation) e.stopPropagation(); if (e.isComposing) return; const k = e.key; if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); me.setState({ infHi: Math.max(0, Math.min(pC.length - 1, hi + (k === 'ArrowDown' ? 1 : -1))) }); } else if (k === 'Enter') { e.preventDefault(); pTog(pC[hi]); } else if (k === 'Escape') { e.preventDefault(); pClose(); } },
           addOn: open && !!(E && E.add), addT: (E && E.addT) || '새 값', addAct: (ev) => { if (ev) { if (ev.preventDefault) ev.preventDefault(); if (ev.stopPropagation) ev.stopPropagation(); } if (E && E.add) E.add(ev); },
-          openOn: open, pk: pk ? pC.map((c, j) => me.pkRow({ t: c.t, kind: '학생', act: j === hi, on: pOn.indexOf(c.k) >= 0, pick: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); pTog(c); focus('[data-infq="' + id + '"]'); } })) : opts.map((o, j) => { const c = (E.chip && E.chip(o)) || ['#EFEEEB', '#4A4842']; const lxK = icD ? me.lxKind(r.ic) : ''; return me.pkRow({ t: o, dg: lxK ? null : me.pkDg(r.opt || r.label, o), kind: lxK, c: lxK ? null : c, act: j === hi, on: o === E.value, off: !!(E.off && E.off(o)), more: E.more ? E.more(o) : null,
+          openOn: open, pk: pk ? pC.map((c, j) => me.pkRow({ t: c.t, kind: (r.ic && me.lxKind(r.ic)) || '학생', act: j === hi, on: pOn.indexOf(c.k) >= 0, pick: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); pTog(c); focus('[data-infq="' + id + '"]'); } })) : opts.map((o, j) => { const c = (E.chip && E.chip(o)) || ['#EFEEEB', '#4A4842']; const lxK = icD ? me.lxKind(r.ic) : ''; return me.pkRow({ t: o, dg: lxK ? null : me.pkDg(r.opt || r.label, o), kind: lxK, c: lxK ? null : c, act: j === hi, on: o === E.value, off: !!(E.off && E.off(o)), more: E.more ? E.more(o) : null,
             pick: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); commit(r, id, o); focus('[data-inf="' + id + '"]'); } }); }),
           items: (Array.isArray(r.v) ? (r.v.length ? r.v : [this.ivEmpty()]) : [r.v || this.ivEmpty()]).map((x) => Object.assign({ isT: false, isL: false, isC: false, isLx: false, t: '', bg: '', ink: '' }, x, { ink2: x.dim ? '#8A877F' : '#1F1E1B' })) }; };
         const stop = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); }, L0 = { id: '', css: 'display:contents', radioOn: false, radioOrd: 0, radioD: 'none', radioRing: '', radioCur: 'default', radioAct: () => {}, preOn: false, preT: '', preW: 56, preInk: '#1F1E1B', tagOn: false, tagT: '', tagBg: 'transparent', tagInk: '', tagDotD: 'none', tagDot: '', tagPad: '0', xOn: false, xAct: () => {} };
@@ -6069,7 +6069,7 @@ class Component extends DCLogic {
     const j0 = this.state.stab || 0, t = this.tabOf(j0); if (!t || t.status == null || t.status === st) return null; const TL = this.TL(), j = TL.findIndex(([, k]) => { const x = this.tabOf(k); return x && x.status === st; }); this._stay = { j: j0, k: Object.assign({}, this._stay && this._stay.j === j0 ? this._stay.k : {}, { [this.rowKey(r)]: 1 }) }; { const kk = this.rowKey(r), Y0 = this._stay; if (typeof setTimeout !== 'undefined') setTimeout(() => { if (this._stay === Y0 || (this._stay && this._stay.k[kk])) { if (this._stay) delete this._stay.k[kk]; this.setState({}); } }, 6000); }   /* 알림이 떠 있는 동안(6초)만 남았다가 사라짐(대표 261218) */ return j < 0 ? null : { t: (what || TL[j][0]) + ' 보기', go: () => { this._stay = null; this.tabGo(j); } }; }
   tabClick(j) { if (j === (this.state.stab || 0)) { if (this.state.uvP === 'menu') this.setState({ uvP: null }); else this.uvOpenP('menu'); return; } this.tabGo(j); }   /* 지금 보기 탭을 다시 누르면 보기 메뉴(추가 · 이름 · 복제 · 공유 · 삭제) — 다른 탭을 누르면 이동 */
   /* 보이지 않게 할 탭(대표 261216 "겹치거나 불필요한 탭 삭제 · 전체는 거의 다") — 메뉴 번호(큰 메뉴-작은 메뉴: uvMenuK) → 탭 이름들. 탭 줄을 만드는 TL() 한 곳에서만 거름 → 명세 · 줄 · 현황 코드는 그대로이고 이 표만 지우면 되돌아옴 */
-  tabPrune() { return {"0-2": ["전체"], "0-7": ["전체"], "2-3": ["전체"], "2-5": ["전체"], "3-0": ["전체"], "3-1": ["전체", "문의현황"], "3-4": ["전체 학생"], "3-5": ["상담현황"], "4-1": ["전체"], "4-3": ["전체"], "5-2": ["전체"], "5-3": ["현황"], "5-4": ["현황"], "5-5": ["전체", "현황"], "6-1": ["현황"], "6-3": ["전체"], "6-4": ["전체"], "7-1": ["현황"], "7-2": ["현황"], "7-3": ["전체", "현황"], "7-4": ["현황"], "7-5": ["현황"], "7-6": ["현황"], "8-0": ["계획현황"], "8-1": ["통신문현황"], "8-3": ["수료현황"], "8-4": ["발송현황"], "9-2": ["전체"], "9-3": ["전체"], "10-1": ["현황"], "12-2": ["전체"], "12-3": ["전체"], "12-4": ["전체"], "12-5": ["전체"], "12-6": ["전체"], "12-7": ["전체"], "12-8": ["전체"]}; }
+  tabPrune() { return {"0-2": ["전체"], "0-7": ["전체"], "2-3": ["전체"], "2-5": ["전체"], "3-0": ["전체"], "3-1": ["전체", "문의현황"], "3-4": ["전체 학생"], "4-1": ["전체"], "4-3": ["전체"], "5-2": ["전체"], "5-3": ["현황"], "5-4": ["현황"], "5-5": ["전체", "현황"], "6-1": ["현황"], "6-3": ["전체"], "6-4": ["전체"], "7-1": ["현황"], "7-2": ["현황"], "7-3": ["전체", "현황"], "7-4": ["현황"], "7-5": ["현황"], "7-6": ["현황"], "8-0": ["계획현황"], "8-1": ["통신문현황"], "8-3": ["수료현황"], "8-4": ["발송현황"], "9-2": ["전체"], "9-3": ["전체"], "10-1": ["현황"], "12-2": ["전체"], "12-3": ["전체"], "12-4": ["전체"], "12-5": ["전체"], "12-6": ["전체"], "12-7": ["전체"], "12-8": ["전체"]}; }
   tabGo(j) { this._stay = null; if (j !== (this.state.stab || 0)) this.cbFlash(); clearTimeout(this._mvT); this.HK().endNew(); this.setState({ uvPlus: true, mv: null, stab: j, row: 0, none: true, aside: false, sel: {}, anc: null, pop: null, hm: null, mm: null, fm: null }); }
   // ── 사용자 보기(대표 261211): 개인 보기가 기본 · 관에 공유 · 명세 탭은 잠금. 저장 hada-v3-views = { v:2, L:[{id, src(메뉴 rs-ss), br(관 이름), owner, shared, name, base(바탕 명세 탭 번호), at}], hide:{사용자:[공유 보기 id]} } · 보기 설정은 cfgT['메뉴-u:id'] ──
   uvAll() { let raw = ''; try { raw = localStorage.getItem('hada-v3-views') || ''; } catch (e) { raw = ''; } if (raw === this._uvRaw && this._uvO) return this._uvO; let o = null; try { o = raw ? JSON.parse(raw) : null; } catch (e) { o = null; } if (o && this.oldFix) o = this.oldFix(o);   /* 저장한 보기의 필터 값도 옛 값 → 새 값 */ if (!o || o.v !== 2 || !Array.isArray(o.L)) o = { v: 2, L: [], hide: {} }; if (!o.hide) o.hide = {}; this._uvRaw = raw; this._uvO = o; return o; }
@@ -7582,7 +7582,7 @@ class Component extends DCLogic {
   cnK() { return this.optColMap('상담 단계', '정규상담 세부'); }   /* 세부 색 = 옵션 › 상담 단계 · 정규상담 세부(색표 따로 없음, 대표 261220) */
   cnC() { return { '예정': (this.optClr('파랑') || ['#E8EDF8', '#2349A3']), '후속 필요': (this.optClr('빨강') || ['#FBE4E1', '#B4231F']), '완료': (this.optClr('초록') || ['#DDF1E3', '#1E6B3A']), '취소': (this.optClr('기본') || ['#EFEEEB', '#6B6962']) }; }
   cnRow(x) { const day = ((x.at || '').slice(0, 10).replace(/-/g, '.') + ' ' + (x.at || '').slice(11, 16)).trim(), stuT = (x.stu || [])[0] || '';
-    return { k0: x.id, id: x.id, name: this.cnNm(x), stuT, stu: x.stu || [], at: x.at, day, sub: x.sub || '', gu: this.cnGu(x), who: x.who || '', how: x.how || '', by: x.by || '', mcb: x.createdBy || x.by || '', mca: x.createdAt || x.at || '', mub: x.updatedBy || x.createdBy || x.by || '', mua: x.updatedAt || x.createdAt || x.at || '', st: x.st || '완료', md: x.md || '', mdC: this.cnMdC(x.md), status: this.recSt(x), kd: this.cnKind(x), ph: this.cnPhase(x), per: this.cnPer(x) }; }
+    return { k0: x.id, id: x.id, name: this.cnNm(x), stuT, stu: x.stu || [], at: x.at, day, sub: x.sub || '', gu: this.cnGu(x), who: x.who || '', how: x.how || '', by: x.by || '', mcb: x.createdBy || x.by || '', mca: x.createdAt || x.at || '', mub: x.updatedBy || x.createdBy || x.by || '', mua: x.updatedAt || x.createdAt || x.at || '', st: x.st || '완료', md: x.md || '', mdC: this.cnMdC(x.md), status: this.recSt(x), kd: this.cnKind(x), ph: this.cnPhase(x) }; }
   // 구분 · 시기 계산(대표 261211: 상태 입력 없음). 등록 상담 = 학생 표에 있는데 등록(수강) 줄이 하나도 없는 학생 · 아니면 대상(학생 상담 · 학부모 상담)
   cnEnrolled() { let raw = ''; try { raw = localStorage.getItem('hada-v3-enr') || ''; } catch (e) { raw = ''; } if (raw !== this._enrRaw) { this._enrRaw = raw; const S = {}; try { (((JSON.parse(raw || '{}') || {}).lx || {}).bx || []).forEach((b) => { const n = String(((b && b.f) || {})['학생'] || '').split('\u2063')[0].trim(); if (n) S[n] = 1; }); } catch (e) {} this._enrSet = S; } return this._enrSet || {}; }
   cnNN(v) { return String(v || '').split('\u2063')[0].trim(); }
@@ -7592,38 +7592,17 @@ class Component extends DCLogic {
   cnStepL() { const L = this.optNames ? this.optNames('상담 단계') : []; return L.length ? L : ['전화상담', '방문상담', '오리엔테이션']; }
   cnGu(x) { if (x.step) return '등록상담'; if (x.sub) return '정규상담'; return this.cnStepL().indexOf(this.cnKind(x)) >= 0 ? '등록상담' : '정규상담'; }   /* 상담 구분 = 등록상담 · 정규상담(고정 둘, 대표 261217) — 세부가 든 칸이 정함 */
   cnKdNm(k) { return !k || /(상담|오리엔테이션)$/.test(k) ? k || '' : k + ' 상담'; }   /* 보이는 세부 이름: 전화 → 전화 상담(저장 글자는 그대로) */
-  cnWk() { const T = this.recToday(), d = new Date(T + 'T00:00:00'), a = this.weekStart(d); const b = new Date(a); b.setDate(a.getDate() + 6); const p = (n) => String(n).padStart(2, '0'), f = (z) => z.getFullYear() + '-' + p(z.getMonth() + 1) + '-' + p(z.getDate()); return [f(a), f(b)]; }
-  cnPer(x) { const d = String(x.at || '').slice(0, 10), w = this.cnWk(), T = this.recToday(); if (d >= w[0] && d <= w[1]) return '이번 주'; return d.slice(0, 7) === T.slice(0, 7) ? '이번 달' : ''; }
   cnPhase(x) { if (x.st === '취소') return 'cx'; if (String(x.md || '').trim()) return 'done'; return String(x.at || '') < this.recNow() ? 'todo' : 'up'; }
   cnNext() { const d = new Date(), p = (n) => String(n).padStart(2, '0'); if (d.getHours() >= 21) d.setDate(d.getDate() + 1), d.setHours(8); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours() >= 21 ? 9 : d.getHours() + 1) + ':00'; }   /* 새 상담 기본 시각 = 다음 정시(지금으로 잡으면 바로 '기록 작성'로 넘어감) */
-  cnTabFor(x) { const lb = this.cnPer(x) === '이번 주' ? '이번주' : '피드'; const i = this.TL().findIndex((t) => t[0] === lb); return i < 0 ? 0 : i; }
   cnName(stu, sub, kd) { const s = (stu || []).filter(Boolean)[0] || '학생 없음'; const W = { '전화': ' 문의', '방문': ' 방문', '오리엔테이션': ' 오리엔테이션' }; return s + (W[kd] || (kd && kd !== '학생 상담' ? ' ' + kd : ' 상담')); }   // 한 명 기준: 강인희 문의 · 강인희 방문 · 강인희 등록(신규 단계) · 강인희 상담 · 강인희 학부모 상담
   cnNm(x) { return this.cnName(x.stu, x.sub || '', this.cnKind(x)); }
   cnMdC(md) { const t = String(this.recPlain(md || '') || '').trim().split(/\n/)[0].trim(); return t ? (t.length > 40 ? t.slice(0, 40) + '…' : t) : '＋ 내용 작성'; }   // 내용 칸 = 첫 줄(요약은 AI 연결 뒤) · 비면 ＋ 내용 작성(261210 대표)
   // 표 위 숫자 줄(strip) — '기록 필요' 숫자를 누르면 표를 [진행 이다 기록 필요]로 거름(hit, 수강료 feeStrip과 같은 방식)
   cnOrd(L) { const O = ['구분', '세부', '일시', '담당자', '진행', '학생', '방식', '내용'], i = (c) => { const k = O.indexOf(c.name); return k < 0 ? 99 : k; }; return L.map((c, n) => [c, n]).sort((a, b) => i(a[0]) - i(b[0]) || a[1] - b[1]).map((x) => x[0]); }
-  cnDash() {
-    const PH = { done: '완료', todo: '기록 필요', up: '예정' };
-    const src = { cn: { t: '상담', unit: '건', tbl: true, rows: (data) => (data || []).filter((r) => r && !r.draft && r.ph !== 'cx'), cols: [
-      { n: '구분', k: 'opt', get: (r) => r.gu }, { n: '세부', k: 'opt', get: (r) => this.cnKdNm(r.kd) }, { n: '기간', k: 'opt', get: (r) => r.per || '이전' }, { n: '진행', k: 'opt', get: (r) => PH[r.ph] || '' }, { n: '담당자', k: 'opt', get: (r) => r.by || '담당자 없음' },
-      { n: '일시', k: 'text', get: (r) => r.day }, { n: '학생', k: 'text', get: (r) => r.stuT || r.name }] } };
-    const cnt = (where) => Object.assign({ src: 'cn', agg: 'count' }, where ? { where } : {});
-    return { periods: [], grid: { cols: 4, gap: 16, cardH: 280, max: 12 }, months: 6, groups: [], tabL: '상담현황', unit: '건', src, fmt: {}, tok: {},
-      kpi: [{ t: '이번 주 상담', drill: true, u: '건', now: cnt({ 기간: '이번 주' }), sub: '취소 제외', subZero: '이번 주 상담 없음' },
-        { t: '기록 필요', drill: true, u: '건', ink: '#9B2C20', now: cnt({ 진행: '기록 필요' }), sub: '지난 상담 중 내용이 없는 것', subZero: '기록 필요 없음' },
-        { t: '이번 주 예정', drill: true, u: '건', ink: '#2349A3', now: cnt({ 기간: '이번 주', 진행: '예정' }), sub: '아직 하지 않은 것', subZero: '예정 없음' },
-        { t: '완료', drill: true, u: '건', ink: '#1E6B3A', now: cnt({ 진행: '완료' }), sub: '내용이 기록된 것', subZero: '아직 없음' }],
-      cards: [
-        { id: 'cn1', grp: 0, t: '세부별 상담', sub: '건', x: '세부', src: 'cn', kinds: ['hbar', 'pie'], kind: 'hbar' },
-        { id: 'cn2', grp: 0, t: '상담자별', sub: '건', x: '담당자', src: 'cn', kinds: ['hbar', 'bar'], kind: 'hbar' },
-        { id: 'cn3', type: 'list', grp: 0, span: 2, t: '기록 필요', sub: '{n}건 · 지난 상담 중 내용 없음', none: '기록할 상담이 없습니다', src: 'cn', where: { 진행: '기록 필요' }, sort: ['-일시'], line: { t: '{학생}', s: '{구분} · {일시}', b: '기록 필요', dot: '#B4231F' }, cols: [{ h: '학생', col: '학생' }, { h: '구분', col: '구분' }, { h: '일시', col: '일시' }] }] };
-  }
   cnRows() {
     this.recUndoIn(); this.cnAddIn(); const X = this.state.lx || {}, del = X.del || {};
     const D = this.recL().filter((x) => this.recIsC(x)).sort((a, b) => b.at.localeCompare(a.at)).map((x) => this.cnRow(x));
     this.dupFix(D, X);
-    /* 일정 등 다른 메뉴의 '원본에서 열기'(sessionStorage hada-v3-openreq = 상담 줄 id): 지금 탭에 그 줄이 안 보이면 전체 탭으로 옮겨 공용 열기가 찾게 함 */
-    { let K = ''; try { K = sessionStorage.getItem('hada-v3-openreq') || ''; } catch (e) { } if (K && !this._cnOpenFix && D.some((r) => r.id === K)) { const TL = this.TL(), ai = TL.findIndex((z) => z[0] === '피드'); if (ai >= 0 && (this.state.stab || 0) !== ai) { this._cnOpenFix = 1; setTimeout(() => { this._cnOpenFix = 0; this.setState({ stab: ai }); }, 0); } } }
     return D.filter((r) => !this.isDel(r, del));
   }
   // 피드 맨 위 '새 글'로 쓴 글(공용 표가 lx.add에 얹음) → 상담 기록으로 옮김(대표 261211 "피드에 적어보니 안 나옴"): 첫 줄(제목) = 학생 이름이면 그 학생 · 아니면 본문 맨 위 줄, 일시 = 오늘, 담당자 = 쓴 사람
@@ -7678,14 +7657,13 @@ class Component extends DCLogic {
     this.cnPut(L, this.cnNm(x) + ' 기록을 저장했습니다'); this.cnFollow(id); }
   // 저장해도 탭은 옮기지 않음(대표 261211) — 보조창만 그 줄에 그대로(쓰는 도중 다른 줄로 바뀌지 않게)
   cnFollow(id) { const x = this.recL().find((y) => y.id === id); if (!x) return;
-    const S = this.state, TL = this.TL(), cur = S.stab || 0, lb = (TL[cur] || [])[0], to = this.cnTabFor(x);
     setTimeout(() => { const i = this.rows().findIndex((r) => r.id === id); if (i >= 0 && i !== this.state.row) this.setState({ row: i }); }, 30); }
-  // 표 '내용' 칸 · 보조창 '내용' 줄 → 같은 화면 그 줄 보조창 '기록' 탭(대표 261210 — 학생 화면으로 넘어가지 않음)
-  cnRecOpen(r) { if (this.asideBlock()) return; const i = this.rows().findIndex((x) => x.id === r.id); this.setState(Object.assign({ aside: true, none: false, dtab: this.cnFeedOn() ? 0 : 1, ie: null, ed: null }, i >= 0 ? { row: i } : {}));
-    if (typeof document !== 'undefined') [80, 250, 500].forEach((ms) => setTimeout(() => { const h = document.querySelector('[data-asdoc] hada-doc'); if (h && h.$ed && h._caret && !(h.shadowRoot && h.shadowRoot.activeElement)) { try { h._caret(h.$ed, true); } catch (e) {} } }, ms)); }   /* 편집기 끝에 커서 */
+  // 표 '내용' 칸 · 보조창 '내용' 줄 → 같은 화면 그 줄 보조창 정보 탭의 '내용' 줄을 고른 채로(Enter = 쓰기, 5-1 상담 — 기록 탭은 정보 줄 '내용'으로 합침)
+  cnRecOpen(r) { if (this.asideBlock()) return; const i = this.rows().findIndex((x) => x.id === r.id); this.setState(Object.assign({ aside: true, none: false, dtab: 0, ie: null, ed: null }, i >= 0 ? { row: i } : {}));
+    if (this.infMark) setTimeout(() => this.infMark('md'), 80); }
   // 학생 보조창 기록 탭 '상담에서 보기 →'로 넘어옴(틀 goto → sync.cnGo = { id }): 그 상담이 든 탭으로 가서 그 줄 보조창 · 기록 탭을 엶
   cnGoTo(o) { if (!o || !o.id) return; const x = this.recL().find((y) => y.id === o.id); if (!x) { this.notice('상담을 찾지 못했습니다'); return; }
-    this.setState({ stab: this.cnTabFor(x), row: 0, aside: false, ie: null, ed: null, ce: null });
+    this.setState({ stab: 0, row: 0, aside: false, ie: null, ed: null, ce: null });
     setTimeout(() => { const R = this.rows(), i = R.findIndex((r) => r.id === x.id); if (i < 0) { this.notice('상담을 찾지 못했습니다'); return; } this.cnRecOpen(R[i]); }, 30); }
   // 보조창 '이전 상담' = 그 학생의 이 상담보다 앞선 상담 목록
   cnEm(r) { const pk = this.rowKey(r), s0 = (r.stu || [])[0], L = s0 ? this.recL().filter((x) => (x.stu || []).includes(s0) && x.id !== r.id && x.kind === '상담' && String(x.at || '') < String(r.at || ''))   /* 이 상담보다 앞선 상담만(261210 대표) */.sort((a, b) => b.at.localeCompare(a.at)) : [];
@@ -8417,7 +8395,7 @@ class Component extends DCLogic {
   actMoreItems(r) { const M = this._actMore || []; if (!M.length) return []; return M.map((a, i) => ({ label: a.label, d: 'M5 12h14', sub: a.off ? '못 함' : '', ink: a.off ? '#9A978F' : '#1F1E1B', sep: false, pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (a.off) this.flash(a.off); else if (a.go) a.go(); } })); }
   // ○상담 — 표준 표 페이지(261210 대표 "전부 옮기고"): 기본 틀 + 공용 표 + 메뉴 명세(tools/db-specs.cjs "cnstd"의 탭 · 열을 그대로). 데이터 = 예시 + 브라우저 저장(lx)
   //   tools/std/build-std.cjs(일반 표)가 명세를 읽어 이 자리를 채움 — 명세를 고치면 다시 돌린다. 시제품은 줄이 비어 있고(서버에 연결하며 채움) 줄 추가 · 수정 · 탭 옮기기 · 삭제 · 복제는 공용 표가 한다.
-  PS() { return {"id":"cnstd","title":"상담","noun":"상담","unit":"건","tn":"상담","tabs":["이번주","캘린더","피드"],"slots":null,"tabStore":null,"tabDash":null,"tabKeys":null,"rows":[],"tabCols":null,"view":0,"stChips":null,"tabColor":null,"infoCard":null,"cardOn":null,"listOn":null,"feedOn":null,"checkOn":null,"dash":null,"cal":null,"menuLinks":null,"feed":null,"doc":null,"icon":null,"rel":null,"check":null,"cols":[{"name":"학생","key":"c0","ro":false,"type":"text"},{"name":"일시","key":"c1","ro":false,"type":"date"},{"name":"구분","key":"c2","ro":false,"type":"sel"},{"name":"대상","key":"c3","ro":false,"type":"sel"},{"name":"방식","key":"c4","ro":false,"type":"sel"},{"name":"내용","key":"c5","ro":false,"type":"text"},{"name":"담당자","key":"c6","ro":false,"type":"sel"},{"name":"진행","key":"c7","ro":false,"type":"sel"}],"links":{},"optDef":{},"master":false,"rules":[{"id":"stu-consult-who","t":"상담 기록은 원장·실장만 봄(강사·조교는 상담 줄이 안 옴)","src":"서버","at":"students/consult-extra.js:24","who":"원장 · 실장"}]}; }
+  PS() { return {"id":"cnstd","title":"상담","noun":"상담","unit":"건","tn":"상담","tabs":["상담"],"slots":null,"tabStore":null,"tabDash":null,"tabKeys":null,"rows":[],"tabCols":null,"view":0,"stChips":null,"tabColor":null,"infoCard":null,"cardOn":null,"listOn":null,"feedOn":null,"checkOn":null,"dash":null,"cal":null,"menuLinks":null,"feed":null,"doc":null,"icon":null,"rel":null,"check":null,"cols":[{"name":"학생","key":"c0","ro":false,"type":"text"},{"name":"일시","key":"c1","ro":false,"type":"date"},{"name":"구분","key":"c2","ro":false,"type":"sel"},{"name":"대상","key":"c3","ro":false,"type":"sel"},{"name":"방식","key":"c4","ro":false,"type":"sel"},{"name":"내용","key":"c5","ro":false,"type":"text"},{"name":"담당자","key":"c6","ro":false,"type":"sel"},{"name":"진행","key":"c7","ro":false,"type":"sel"}],"links":{},"optDef":{},"master":false,"rules":[{"id":"stu-consult-who","t":"상담 기록은 원장·실장만 봄(강사·조교는 상담 줄이 안 옴)","src":"서버","at":"students/consult-extra.js:24","who":"원장 · 실장"}]}; }
   SPEC0() { return this.slotSpec(this._spec || (this._spec = (() => { const P = this.PS(), CS = (c) => { const o = Object.assign({ name: c.name, type: c.type, get: (r) => r[c.key], ph: c.name }, (c.ro && !(this.plInputCols && (this.plInputCols() || {})[c.name])) ? {} : { key: c.key }); if (P.check && P.check.col === c.name && P.check.none) o.get = (r) => r[c.key] || P.check.none;   /* 체크 칸 빈 값 = 명세의 빈 값 말(빈 상태값 금지 Q38) */ if (c.calNo) o.calNo = true; if (c.numUnit !== undefined) o.numUnit = c.numUnit; if (c.color) o.color = true;   /* 색 칸(명세 colX color:true) — 값 이름 → 값 표 색 한 길 */   /* 숫자 열 표시(명세 numUnit → attrShow) */   ['kind', 'pair', 'src', 'note', 'chip', 'act', 'roll', 'upload', 'readOnly', 'prop'].forEach((k) => { if (c[k] != null) o[k] = c[k]; });   /* 날짜 칸 선언(규칙 5-10, 대표 261213): 명세 dateDecl → 칸에 kind · pair · src · note */   /* 캘린더 날짜 후보에서 뺌(명세 calNo:[열 이름]) */ const OX = this.plOptX(c.name, c); if (OX) Object.assign(o, OX); if ((!OX || !OX.opts) && this.plOpts) Object.defineProperty(o, 'opts', { enumerable: true, get: () => this.plOpts(c.name) || undefined }); if (this.plColX) Object.assign(o, this.plColX(c.name) || {}); return o; }   /* plColX = 화면 덧붙임이 칸 하나를 바꿈(예: 청구 메모 칸 get · act) */, C = ['#1E6B3A', '#2349A3', '#8A4A0B', '#6B6962', '#5B3499'];
     return {
     noun: P.noun, unit: P.unit, tn: P.tn, slots: P.slots || undefined,   /* 공유 화면 + 칸별 차이(2-2-17): 명세 slots = { 메뉴 칸 이름: { tabs | tab | cols | filter | title … } } — 엔진 slotSpec이 얹음 */
@@ -8756,20 +8734,16 @@ class Component extends DCLogic {
   SPEC() { return this._spec || (this._spec = {
     noun: '상담', unit: '건', tn: '상담', add: { ways: '한 개' }, nmAuto: true,   // 제목 = '<학생> 상담' · '<학생> 학부모 상담' 자동(cnName) — 사람이 고치지 않음, 같은 제목 줄은 열쇠(k0 = 기록 id)로 구분(대표 261210)
     icon: { '성격': '고정', '경로': 'M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z' },   // 보조창 머리 = 메뉴 상담과 같은 말풍선 고정(icon.경로 = 모양표 밖 경로, 대표 261210)
-    // 보조창 탭 = 정보 · 기록 · 이전 상담(이름 고정, 대표 261210). 기록 = 이 상담의 내용 — 기록장과 같은 공용 장치(blocks → doc 편집기 칸, plain-block.js plDocBlock과 같은 방식) · 저장 = cnPut
-    aside: { label: '상담 상세 서랍', tabs: () => ['정보'].concat(this.cnFeedOn() ? [] : ['기록'], ['이전 상담']), em: (r, c, tab) => (tab === '이전 상담' ? this.cnEm(r) : null),
-      head: (r) => ({ info: [r.kd, this.recFmt(r.at)] }), blocks: (r, c, tab) => (tab === '기록' ? this.cnDocBlock(r) : this.cnBlocks(r, c)) },
-    view: 0, chartTab: '상담현황', chartNote: '상담현황', dash: this.cnDash(),   /* 상담현황(대표 261211): 이번 주 상담 · 기록 필요 · 이번 달 완료 · 구분별 · 상담자별 — 공용 대시보드 틀(dash) */
+    // 보조창 · 개별 페이지 = 정보 줄 부품(5-1 상담, 학생 · 학교와 같은 꼴): 정보 탭 하나 — 상담 내용은 정보 줄 '내용'(긴 글)에서 바로 씀. 이전 상담 탭은 2차(보조창 탭 비움 261217)
+    aside: { label: '상담 상세 서랍', tabs: ['정보'], infoAside: true, head: (r) => ({ info: [r.kd, this.recFmt(r.at)] }),
+      blocks: (r) => ({ info: Object.assign(this.cnInfoSpec(r), { narrow: true }) }), page: { blocks: (r) => ({ info: this.cnInfoSpec(r) }), tabs: ['정보'] } },
+    view: 0,
     feed: { by: '담당자', at: '일시', body: '본문', open: 'both' },   /* 피드 보기(대표 261211 "상담 표에 피드 보기"): 쓴 사람 = 담당자 · 날짜 = 일시 · 본문 = 상담 내용 전체(표 '내용' 칸은 첫 줄 요약이라 따로 xcols '본문') */
-    cal: { '날짜': '날짜', '시작': '시작', '일시': '일시', '종류': '세부', '색': '세부', view: 2, views: ['월간', '주간'], ov: { who: '담당자' } },   /* ov = 연한 겹침 보기(공용): 사람 칸 = 작성자(서버 = 쓴 사람이 담당 강사) */   /* 캘린더 보기(규칙 R9, 대표 261211 상담이 모범): 날짜 · 시각(xcols, 일시에서 나눔) · 종류(범례) = 구분 · 색 = 구분 칩 · 처음 모양 = 월간. 끝 시각이 없어 한 시간 칸 */
-    tabs: [   /* 탭 4개(대표 261211 "이번주 · 캘린더 · 피드 · 현황") — 저장해도 탭은 옮기지 않음. 줄 목록은 탭마다 rows */
-      { label: '이번주', view: 2, color: '#2F4FA8', rows: () => this.cnRows().filter((r) => r.ph !== 'cx' && r.per === '이번 주'), empty: { add: true } },
-      { label: '캘린더', view: 3, color: '#2F4FA8', rows: () => this.cnRows().filter((r) => r.ph !== 'cx'), empty: { add: true } },   /* 전체 상담(취소 제외)을 달력으로 — 일정 확인 + 강사 빈 시간 보고 잡기(대표 261211) */
-      { label: '피드', view: 5, color: '#2F4FA8', rows: () => this.cnRows().filter((r) => r.ph !== 'cx'), empty: { add: true } }],   /* 최신순으로 쭉(cnRows가 일시 내림차순) · 새 글은 맨 위 카드. 현황 체크 탭은 없앰 — 이번 주·이번 달 완료 수는 대시보드 KPI로(공용 혼합 대시보드가 되면, 대표 261211) */
+    tabs: [   /* 탭 하나(5-1 상담, 결정 메뉴-탭-칩-기준 · 메인-캘린더): 처음 보기 = 표(Q36). 피드 · 목록은 보기 전환, 상담 일정 캘린더는 학생 › 학생일정. 줄 = 취소 뺀 전체(일시 내림차순) */
+      { label: '상담', view: 0, color: '#2F4FA8', rows: () => this.cnRows().filter((r) => r.ph !== 'cx'), empty: { add: true } }],
     noAll: true,
-    check: { col: '완료', none: '기록 전', states: [{ v: '완료', sym: '✓', c: (() => { const x = this.optBy ? this.optBy('초록') : null; return x ? [x.bg, x.ink, x.dot] : ['#DDF1E3', '#1E6B3A', '#2E9E57']; })() }], bulk: false, memo: false, when: { day: (r) => String(r.day || '').slice(0, 10) } },   /* 현황 = 체크 보기(대표 261211): 상담 기록에 내용이 있으면 자동 완료(직접 체크 없음) · 묶음 = 이번 주 / 이번 달 */
     manual: { label: '상담 매뉴얼', at: [8, 1] },
-    addTip: '이 탭에서는 추가하지 않습니다', mvText: '피드 · 캘린더 탭에서 추가합니다', cardNote: '구분 색 표지',
+    addTip: '새 상담 더하기', mvText: '', cardNote: '구분 색 표지',
     rows: () => this.cnRows(),
     cover: (r) => this.cnK()[r.kd],
     meta: (r) => { const f = (t) => String(t || '').replace('T', ' ').replace(/-/g, '.').slice(0, 16); return { cb: r.mcb, ca: f(r.mca), ub: r.mub, ua: f(r.mua) }; },   /* 보조창 하단 메타데이터(공용 장치, 대표 261211 ⑥) */
@@ -8785,12 +8759,24 @@ class Component extends DCLogic {
         .concat(on.md ? [{ title: '상담 내용', rows: [{ k: '내용', v: this.recPlain(d.md) || '-' }] }] : []) },
     rowMenu: () => [], rowAct: () => {},
     cols: this.cnCols(),   /* 칸 선언은 공용 부품 consult-lib.js cnCols(판2 — 학생 보조창 하위 페이지도 같은 칸을 씀) */
-    xcols: [   /* 표에 안 보이는 칸 — 캘린더가 읽고 씀(일시 = 날짜 + 시각, 끌면 cnEdCommit이 일시로 합침) */
-      { name: '본문', type: 'text', get: (r) => r.md || '', key: 'mdF' }, { name: '기간', type: 'sel', get: (r) => r.per || '', chip: (r) => (r.per === '이번 주' ? this.recPal('파랑') : r.per ? this.recPal('회색') : null) },   /* 현황 묶음 전용 — 일시에서 계산, 표·보조창·피드 줄에는 안 보임(대표 261211) */
-      { name: '날짜', type: 'date', get: (r) => String(r.day || '').slice(0, 10), key: 'cD' }, { name: '시작', type: 'time', get: (r) => (String(r.day || '').match(/\d{1,2}:\d{2}/) || [''])[0], key: 'cT' },
-      { name: '완료', type: 'sel', get: (r) => (r.ph === 'done' ? '완료' : '') }],
+    xcols: [{ name: '본문', type: 'text', get: (r) => r.md || '', key: 'mdF' }],   /* 표에 안 보이는 칸 — 피드 보기 본문(상담 내용 전체, 표 '내용' 칸은 첫 줄 요약) */
     list: { pre: '', badge: (r) => (r.ph === 'todo' ? ['기록 필요', (this.optClr('빨강') || ['#FBE4E1'])[0]] : null) }
   }); }
+  /* 상담 정보 탭(5-1 상담) = 정보 줄 부품: 칸 이름 = 표 칸 이름(표에서 고른 칸이 보조창 같은 줄로 이어짐) · 고치면 바로 상담 기록에 저장 + 알림(되돌리기). 진행 = 자동(내용 · 일시로 계산) */
+  cnInfoSpec(r) { const me = this, id = r.id, gC = (c) => (o) => me.optChip(c, o, null) || me.optGrey(), K = me.cnK(), SL = me.cnStepL(), RL = me.cnRegL();
+    const set = (what, f) => (v) => { const L = me.recL(), x = L.find((y) => y.id === id); if (!x) return '상담을 찾지 못했습니다'; const m = f(x, v); if (m) return m; me.recTouch(x); me.cnPut(L, what + me.josa(what, '을', '를') + ' 바꿨습니다'); return ''; };
+    const kd = (x, k) => { if (SL.includes(k)) { x.step = k; x.sub = ''; } else if (RL.includes(k)) { x.sub = k; x.step = ''; } };   /* 세부 = 등록상담이면 step · 정규상담이면 sub(서버 판 107, cnEdCommit과 같은 규칙) */
+    const ph = ({ done: '완료', todo: '기록 필요', up: '예정' })[r.ph] || '예정', meta = r.stuT && me.stuMeta ? me.stuMeta(r.stuT) : '', staff = (() => { const L = me.calStaff ? me.calStaff() : []; return L.length ? L : ['강하다']; })();
+    return { title: '상담 정보', row: me.rowKey(r), menu: ['학생', '상담'], secs: [
+      { t: '기본', rows: [
+        { id: 'gu', label: '구분', v: me.ivChip(r.gu, gC('구분')(r.gu)), edit: { type: 'sel', value: r.gu || '', options: ['등록상담', '정규상담'], chip: gC('구분'), save: set('구분', (x, v) => { kd(x, (v === '등록상담' ? SL : RL)[0]); }) } },
+        { id: 'kdv', label: '세부', v: me.ivChip(r.kd, K[r.kd] || me.optGrey()), edit: { type: 'sel', value: r.kd || '', options: r.gu === '등록상담' ? SL : RL, chip: (o) => K[o] || me.optGrey(), save: set('세부', (x, v) => { kd(x, v); }) } },
+        { id: 'day', label: '일시', v: me.ivText(me.ivDay(r.day)), edit: { type: 'date', time: true, value: r.day || '', ph: '예: 2026.12.09 15:00', save: set('일시', (x, v) => { const m = /^(\d{4})\.(\d{2})\.(\d{2})(?: (\d{2}):(\d{2}))?$/.exec(v || ''); if (!m) return '날짜를 2026.12.09 15:00 꼴로 적어 주세요'; x.at = m[1] + '-' + m[2] + '-' + m[3] + 'T' + (m[4] ? m[4] + ':' + m[5] : String(x.at || 'T09:00').slice(11, 16) || '09:00'); }) } },
+        { id: 'by', label: '담당자', v: me.ivText(r.by), edit: { type: 'sel', value: r.by || '', options: staff, save: set('담당자', (x, v) => { x.by = v; }) } },
+        { id: '진행', label: '진행', kind: '자동', v: me.ivChip(ph, me.stChip('상담 진행', ph) || gC('진행')(ph)), why: { k: 'auto', t: '내용을 쓰면 완료 · 지난 일시인데 비면 기록 필요' } },
+        { id: 'stuT', label: '학생', v: r.stuT ? me.ivLx('학생', r.stuT) : me.ivEmpty(), edit: { type: 'sel', value: r.stuT || '', options: me.cnStuList(), save: set('학생', (x, v) => { x.stu = v ? [v] : []; }) } },
+        { id: 'how', label: '방식', v: me.ivChip(r.how, gC('방식')(r.how)), edit: { type: 'sel', value: r.how || '', options: me.optNames('상담 방식'), chip: gC('방식'), save: set('방식', (x, v) => { x.how = v; }) } },
+        { id: 'md', label: '내용', v: me.ivLong(me.recPlain(r.md)), edit: { type: 'long', value: r.md || '', ph: '상담 내용을 적어 보세요', save: set('내용', (x, v) => { x.md = String(v || '').trim(); if (x.md && x.st === '예정') x.st = '완료'; }) } }] }] }; }
   optGroup(a, x) { if (a !== '세부') return ''; return this.cnStepL().includes(x) ? '등록상담' : '정규상담'; }   /* 구분 고르기 목록의 묶음 머리: 신규(문의 단계) / 일반(대상) — 같은 묶음이 이어진 순서(261211 대표) */
   // 상담 순서 = 옵션 › 상담 단계의 순서(사용 중인 값만, 서버 option_items consult_step · ord) — 등록일정 묶음 · 상담 잡기 '다음 단계' · 신규문의 현황 · 보조창 상담 탭이 이 함수만 봄(대표 261214). 옵션을 못 읽으면 기본 3개
   stuStepOrder() { const L = this.optNames('상담 단계'); return L.length ? L : ['전화상담', '방문상담', '오리엔테이션']; }

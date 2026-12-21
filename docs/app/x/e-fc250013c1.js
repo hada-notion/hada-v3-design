@@ -4260,7 +4260,7 @@ const E=[
           qIn: (e) => me.setState({ infQ: (e && e.target && e.target.value) || '', infHi: 0 }), qStop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
           qKey: (e) => { if (!e) return; if (e.stopPropagation) e.stopPropagation(); if (e.isComposing) return; const k = e.key; if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); me.setState({ infHi: Math.max(0, Math.min(pC.length - 1, hi + (k === 'ArrowDown' ? 1 : -1))) }); } else if (k === 'Enter') { e.preventDefault(); pTog(pC[hi]); } else if (k === 'Escape') { e.preventDefault(); pClose(); } },
           addOn: open && !!(E && E.add), addT: (E && E.addT) || '새 값', addAct: (ev) => { if (ev) { if (ev.preventDefault) ev.preventDefault(); if (ev.stopPropagation) ev.stopPropagation(); } if (E && E.add) E.add(ev); },
-          openOn: open, pk: pk ? pC.map((c, j) => me.pkRow({ t: c.t, kind: '학생', act: j === hi, on: pOn.indexOf(c.k) >= 0, pick: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); pTog(c); focus('[data-infq="' + id + '"]'); } })) : opts.map((o, j) => { const c = (E.chip && E.chip(o)) || ['#EFEEEB', '#4A4842']; const lxK = icD ? me.lxKind(r.ic) : ''; return me.pkRow({ t: o, dg: lxK ? null : me.pkDg(r.opt || r.label, o), kind: lxK, c: lxK ? null : c, act: j === hi, on: o === E.value, off: !!(E.off && E.off(o)), more: E.more ? E.more(o) : null,
+          openOn: open, pk: pk ? pC.map((c, j) => me.pkRow({ t: c.t, kind: (r.ic && me.lxKind(r.ic)) || '학생', act: j === hi, on: pOn.indexOf(c.k) >= 0, pick: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); pTog(c); focus('[data-infq="' + id + '"]'); } })) : opts.map((o, j) => { const c = (E.chip && E.chip(o)) || ['#EFEEEB', '#4A4842']; const lxK = icD ? me.lxKind(r.ic) : ''; return me.pkRow({ t: o, dg: lxK ? null : me.pkDg(r.opt || r.label, o), kind: lxK, c: lxK ? null : c, act: j === hi, on: o === E.value, off: !!(E.off && E.off(o)), more: E.more ? E.more(o) : null,
             pick: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); commit(r, id, o); focus('[data-inf="' + id + '"]'); } }); }),
           items: (Array.isArray(r.v) ? (r.v.length ? r.v : [this.ivEmpty()]) : [r.v || this.ivEmpty()]).map((x) => Object.assign({ isT: false, isL: false, isC: false, isLx: false, t: '', bg: '', ink: '' }, x, { ink2: x.dim ? '#8A877F' : '#1F1E1B' })) }; };
         const stop = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); }, L0 = { id: '', css: 'display:contents', radioOn: false, radioOrd: 0, radioD: 'none', radioRing: '', radioCur: 'default', radioAct: () => {}, preOn: false, preT: '', preW: 56, preInk: '#1F1E1B', tagOn: false, tagT: '', tagBg: 'transparent', tagInk: '', tagDotD: 'none', tagDot: '', tagPad: '0', xOn: false, xAct: () => {} };
@@ -5911,7 +5911,7 @@ const E=[
   tabClick(j) { if (j === (this.state.stab || 0)) { if (this.state.uvP === 'menu') this.setState({ uvP: null }); else this.uvOpenP('menu'); return; } this.tabGo(j); }
 },
 {
-  tabPrune() { return {"0-2": ["전체"], "0-7": ["전체"], "2-3": ["전체"], "2-5": ["전체"], "3-0": ["전체"], "3-1": ["전체", "문의현황"], "3-4": ["전체 학생"], "3-5": ["상담현황"], "4-1": ["전체"], "4-3": ["전체"], "5-2": ["전체"], "5-3": ["현황"], "5-4": ["현황"], "5-5": ["전체", "현황"], "6-1": ["현황"], "6-3": ["전체"], "6-4": ["전체"], "7-1": ["현황"], "7-2": ["현황"], "7-3": ["전체", "현황"], "7-4": ["현황"], "7-5": ["현황"], "7-6": ["현황"], "8-0": ["계획현황"], "8-1": ["통신문현황"], "8-3": ["수료현황"], "8-4": ["발송현황"], "9-2": ["전체"], "9-3": ["전체"], "10-1": ["현황"], "12-2": ["전체"], "12-3": ["전체"], "12-4": ["전체"], "12-5": ["전체"], "12-6": ["전체"], "12-7": ["전체"], "12-8": ["전체"]}; }
+  tabPrune() { return {"0-2": ["전체"], "0-7": ["전체"], "2-3": ["전체"], "2-5": ["전체"], "3-0": ["전체"], "3-1": ["전체", "문의현황"], "3-4": ["전체 학생"], "4-1": ["전체"], "4-3": ["전체"], "5-2": ["전체"], "5-3": ["현황"], "5-4": ["현황"], "5-5": ["전체", "현황"], "6-1": ["현황"], "6-3": ["전체"], "6-4": ["전체"], "7-1": ["현황"], "7-2": ["현황"], "7-3": ["전체", "현황"], "7-4": ["현황"], "7-5": ["현황"], "7-6": ["현황"], "8-0": ["계획현황"], "8-1": ["통신문현황"], "8-3": ["수료현황"], "8-4": ["발송현황"], "9-2": ["전체"], "9-3": ["전체"], "10-1": ["현황"], "12-2": ["전체"], "12-3": ["전체"], "12-4": ["전체"], "12-5": ["전체"], "12-6": ["전체"], "12-7": ["전체"], "12-8": ["전체"]}; }
 },
 {
   tabGo(j) { this._stay = null; if (j !== (this.state.stab || 0)) this.cbFlash(); clearTimeout(this._mvT); this.HK().endNew(); this.setState({ uvPlus: true, mv: null, stab: j, row: 0, none: true, aside: false, sel: {}, anc: null, pop: null, hm: null, mm: null, fm: null }); }
@@ -7683,7 +7683,7 @@ const E=[
 },
 {
   cnRow(x) { const day = ((x.at || '').slice(0, 10).replace(/-/g, '.') + ' ' + (x.at || '').slice(11, 16)).trim(), stuT = (x.stu || [])[0] || '';
-    return { k0: x.id, id: x.id, name: this.cnNm(x), stuT, stu: x.stu || [], at: x.at, day, sub: x.sub || '', gu: this.cnGu(x), who: x.who || '', how: x.how || '', by: x.by || '', mcb: x.createdBy || x.by || '', mca: x.createdAt || x.at || '', mub: x.updatedBy || x.createdBy || x.by || '', mua: x.updatedAt || x.createdAt || x.at || '', st: x.st || '완료', md: x.md || '', mdC: this.cnMdC(x.md), status: this.recSt(x), kd: this.cnKind(x), ph: this.cnPhase(x), per: this.cnPer(x) }; }
+    return { k0: x.id, id: x.id, name: this.cnNm(x), stuT, stu: x.stu || [], at: x.at, day, sub: x.sub || '', gu: this.cnGu(x), who: x.who || '', how: x.how || '', by: x.by || '', mcb: x.createdBy || x.by || '', mca: x.createdAt || x.at || '', mub: x.updatedBy || x.createdBy || x.by || '', mua: x.updatedAt || x.createdAt || x.at || '', st: x.st || '완료', md: x.md || '', mdC: this.cnMdC(x.md), status: this.recSt(x), kd: this.cnKind(x), ph: this.cnPhase(x) }; }
 },
 {
   cnEnrolled() { let raw = ''; try { raw = localStorage.getItem('hada-v3-enr') || ''; } catch (e) { raw = ''; } if (raw !== this._enrRaw) { this._enrRaw = raw; const S = {}; try { (((JSON.parse(raw || '{}') || {}).lx || {}).bx || []).forEach((b) => { const n = String(((b && b.f) || {})['학생'] || '').split('\u2063')[0].trim(); if (n) S[n] = 1; }); } catch (e) {} this._enrSet = S; } return this._enrSet || {}; }
@@ -7710,19 +7710,10 @@ const E=[
   cnKdNm(k) { return !k || /(상담|오리엔테이션)$/.test(k) ? k || '' : k + ' 상담'; }
 },
 {
-  cnWk() { const T = this.recToday(), d = new Date(T + 'T00:00:00'), a = this.weekStart(d); const b = new Date(a); b.setDate(a.getDate() + 6); const p = (n) => String(n).padStart(2, '0'), f = (z) => z.getFullYear() + '-' + p(z.getMonth() + 1) + '-' + p(z.getDate()); return [f(a), f(b)]; }
-},
-{
-  cnPer(x) { const d = String(x.at || '').slice(0, 10), w = this.cnWk(), T = this.recToday(); if (d >= w[0] && d <= w[1]) return '이번 주'; return d.slice(0, 7) === T.slice(0, 7) ? '이번 달' : ''; }
-},
-{
   cnPhase(x) { if (x.st === '취소') return 'cx'; if (String(x.md || '').trim()) return 'done'; return String(x.at || '') < this.recNow() ? 'todo' : 'up'; }
 },
 {
   cnNext() { const d = new Date(), p = (n) => String(n).padStart(2, '0'); if (d.getHours() >= 21) d.setDate(d.getDate() + 1), d.setHours(8); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours() >= 21 ? 9 : d.getHours() + 1) + ':00'; }
-},
-{
-  cnTabFor(x) { const lb = this.cnPer(x) === '이번 주' ? '이번주' : '피드'; const i = this.TL().findIndex((t) => t[0] === lb); return i < 0 ? 0 : i; }
 },
 {
   cnName(stu, sub, kd) { const s = (stu || []).filter(Boolean)[0] || '학생 없음'; const W = { '전화': ' 문의', '방문': ' 방문', '오리엔테이션': ' 오리엔테이션' }; return s + (W[kd] || (kd && kd !== '학생 상담' ? ' ' + kd : ' 상담')); }
@@ -7737,29 +7728,10 @@ const E=[
   cnOrd(L) { const O = ['구분', '세부', '일시', '담당자', '진행', '학생', '방식', '내용'], i = (c) => { const k = O.indexOf(c.name); return k < 0 ? 99 : k; }; return L.map((c, n) => [c, n]).sort((a, b) => i(a[0]) - i(b[0]) || a[1] - b[1]).map((x) => x[0]); }
 },
 {
-  cnDash() {
-    const PH = { done: '완료', todo: '기록 필요', up: '예정' };
-    const src = { cn: { t: '상담', unit: '건', tbl: true, rows: (data) => (data || []).filter((r) => r && !r.draft && r.ph !== 'cx'), cols: [
-      { n: '구분', k: 'opt', get: (r) => r.gu }, { n: '세부', k: 'opt', get: (r) => this.cnKdNm(r.kd) }, { n: '기간', k: 'opt', get: (r) => r.per || '이전' }, { n: '진행', k: 'opt', get: (r) => PH[r.ph] || '' }, { n: '담당자', k: 'opt', get: (r) => r.by || '담당자 없음' },
-      { n: '일시', k: 'text', get: (r) => r.day }, { n: '학생', k: 'text', get: (r) => r.stuT || r.name }] } };
-    const cnt = (where) => Object.assign({ src: 'cn', agg: 'count' }, where ? { where } : {});
-    return { periods: [], grid: { cols: 4, gap: 16, cardH: 280, max: 12 }, months: 6, groups: [], tabL: '상담현황', unit: '건', src, fmt: {}, tok: {},
-      kpi: [{ t: '이번 주 상담', drill: true, u: '건', now: cnt({ 기간: '이번 주' }), sub: '취소 제외', subZero: '이번 주 상담 없음' },
-        { t: '기록 필요', drill: true, u: '건', ink: '#9B2C20', now: cnt({ 진행: '기록 필요' }), sub: '지난 상담 중 내용이 없는 것', subZero: '기록 필요 없음' },
-        { t: '이번 주 예정', drill: true, u: '건', ink: '#2349A3', now: cnt({ 기간: '이번 주', 진행: '예정' }), sub: '아직 하지 않은 것', subZero: '예정 없음' },
-        { t: '완료', drill: true, u: '건', ink: '#1E6B3A', now: cnt({ 진행: '완료' }), sub: '내용이 기록된 것', subZero: '아직 없음' }],
-      cards: [
-        { id: 'cn1', grp: 0, t: '세부별 상담', sub: '건', x: '세부', src: 'cn', kinds: ['hbar', 'pie'], kind: 'hbar' },
-        { id: 'cn2', grp: 0, t: '상담자별', sub: '건', x: '담당자', src: 'cn', kinds: ['hbar', 'bar'], kind: 'hbar' },
-        { id: 'cn3', type: 'list', grp: 0, span: 2, t: '기록 필요', sub: '{n}건 · 지난 상담 중 내용 없음', none: '기록할 상담이 없습니다', src: 'cn', where: { 진행: '기록 필요' }, sort: ['-일시'], line: { t: '{학생}', s: '{구분} · {일시}', b: '기록 필요', dot: '#B4231F' }, cols: [{ h: '학생', col: '학생' }, { h: '구분', col: '구분' }, { h: '일시', col: '일시' }] }] };
-  }
-},
-{
   cnRows() {
     this.recUndoIn(); this.cnAddIn(); const X = this.state.lx || {}, del = X.del || {};
     const D = this.recL().filter((x) => this.recIsC(x)).sort((a, b) => b.at.localeCompare(a.at)).map((x) => this.cnRow(x));
     this.dupFix(D, X);
-    { let K = ''; try { K = sessionStorage.getItem('hada-v3-openreq') || ''; } catch (e) { } if (K && !this._cnOpenFix && D.some((r) => r.id === K)) { const TL = this.TL(), ai = TL.findIndex((z) => z[0] === '피드'); if (ai >= 0 && (this.state.stab || 0) !== ai) { this._cnOpenFix = 1; setTimeout(() => { this._cnOpenFix = 0; this.setState({ stab: ai }); }, 0); } } }
     return D.filter((r) => !this.isDel(r, del));
   }
 },
@@ -7833,16 +7805,15 @@ const E=[
 },
 {
   cnFollow(id) { const x = this.recL().find((y) => y.id === id); if (!x) return;
-    const S = this.state, TL = this.TL(), cur = S.stab || 0, lb = (TL[cur] || [])[0], to = this.cnTabFor(x);
     setTimeout(() => { const i = this.rows().findIndex((r) => r.id === id); if (i >= 0 && i !== this.state.row) this.setState({ row: i }); }, 30); }
 },
 {
-  cnRecOpen(r) { if (this.asideBlock()) return; const i = this.rows().findIndex((x) => x.id === r.id); this.setState(Object.assign({ aside: true, none: false, dtab: this.cnFeedOn() ? 0 : 1, ie: null, ed: null }, i >= 0 ? { row: i } : {}));
-    if (typeof document !== 'undefined') [80, 250, 500].forEach((ms) => setTimeout(() => { const h = document.querySelector('[data-asdoc] hada-doc'); if (h && h.$ed && h._caret && !(h.shadowRoot && h.shadowRoot.activeElement)) { try { h._caret(h.$ed, true); } catch (e) {} } }, ms)); }
+  cnRecOpen(r) { if (this.asideBlock()) return; const i = this.rows().findIndex((x) => x.id === r.id); this.setState(Object.assign({ aside: true, none: false, dtab: 0, ie: null, ed: null }, i >= 0 ? { row: i } : {}));
+    if (this.infMark) setTimeout(() => this.infMark('md'), 80); }
 },
 {
   cnGoTo(o) { if (!o || !o.id) return; const x = this.recL().find((y) => y.id === o.id); if (!x) { this.notice('상담을 찾지 못했습니다'); return; }
-    this.setState({ stab: this.cnTabFor(x), row: 0, aside: false, ie: null, ed: null, ce: null });
+    this.setState({ stab: 0, row: 0, aside: false, ie: null, ed: null, ce: null });
     setTimeout(() => { const R = this.rows(), i = R.findIndex((r) => r.id === x.id); if (i < 0) { this.notice('상담을 찾지 못했습니다'); return; } this.cnRecOpen(R[i]); }, 30); }
 },
 {
@@ -9035,7 +9006,7 @@ const E=[
       print: { sens: /$^/, warn: '', sub: (d) => [d.kind, '파일 ' + d.fileT, d.by], boxes: [['info', '기본 정보'], ['fl', '파일']],
         detail: (d, on) => [].concat(on.info ? [{ title: '기본 정보', rows: this.mtInfo(d).map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [])
           .concat(on.fl ? [{ title: '파일', rows: (d.files.length ? d.files : [{ name: '-', type: '', size: 0 }]).map((f) => ({ k: f.name, v: [f.type, this.mtSize(f.size)].filter(Boolean).join(' · ') || '-' })) }] : []) } });
-    if (lib) { s.cardAr = 2; s.cardLnOut = true; const D = s.dash; delete s.dash; this.dashOn(s, D, { rows: () => this.mtRows().filter((r) => !r.draft && r.kind === '학습 자료'), t: '자료', unit: '건' }); }
+    if (lib) { s.cardAr = 2; s.cardLnOut = true; this.lbAside(s.aside, { title: '자료 정보', menu: ['라이브러리', '자료'] }); }
     return (this._spF = s); }
 },
 {
@@ -9439,7 +9410,38 @@ const E=[
 
 },
 {
-  SPEC() { return this._spX || (this._spX = this.libOne(this.libSpec(this.SPEC0()))); }
+  lbInfo(r, o) { const me = this, P = this.SPEC(), O = o || {}, MK = O.mk || {}, skip = (typeof O.skip === 'function' ? O.skip(r) : O.skip) || [];
+    const C = (P.cols || []).filter((c) => c && c.name && c.type !== 'img' && c.name !== P.tn && skip.indexOf(c.name) < 0);
+    const row = (c) => { const a = c.name, mk = MK[a] || '', cm = me.ceMselCol ? me.ceMselCol(a) : null, txt = String(me.attrText(r, a) || '').trim();
+      const SC = me.colSet ? me.colSet(a) : null, X = me.edXOf ? me.edXOf(r, a, null) : null, k = SC ? (SC.key || 'set:' + a) : me.cellKey(r, a), ed = k && !SC ? (me.HK().edBuild(r) || {}) : {};
+      const names = cm ? txt.split(/\s*,\s*/).filter(Boolean) : [];
+      const v = cm ? (names.length ? names.map((n) => (mk ? me.ivLx(mk, n) : me.ivChip(n, me.propChipOf(a, n)))) : me.ivEmpty()) : mk ? me.ivLx(mk, txt) : (me.ceIsSel && me.ceIsSel(a)) ? me.ivChip(txt, me.propChipOf(a, txt)) : me.ivText(txt);
+      const base = { id: c.key || a, label: a, v, ic: mk || undefined };
+      if (c.act) return Object.assign(base, { kind: '연결', act: () => c.act(r), why: { k: 'link', t: '칸을 누르면 그 일로 갑니다' } });
+      if (typeof X === 'string' || !k || (!SC && !(k in ed))) return Object.assign(base, { kind: typeof X === 'string' ? '고정' : '자동', why: typeof X === 'string' ? { k: 'given', t: X.slice(0, 30) } : { k: 'auto' } });
+      const opts = SC && SC.opts ? (typeof SC.opts === 'function' ? SC.opts(r) : SC.opts).map(String) : me.ceOptsOf(a, r);
+      const save = (nv) => { const z = me.ceCheck(k, a, nv, opts); if (z.err) return z.err; const ed2 = me.HK().edBuild(r) || {}, e2 = me.cellRule ? me.cellRule(r, k, a, z.v, ed2) : ''; if (e2) return e2;
+        if (SC) { SC.set(r, z.v); me.setState({}); return ''; } ed2[k] = z.v; me.setState({ ed: ed2 }); me.HK().edCommit();
+        const r2 = me.rows().find((x) => me.rowKey(x) === me.rowKey(r)), v2 = r2 ? (me.HK().edBuild(r2) || {})[k] : null; return typeof v2 === 'string' && v2.trim() !== String(z.v).trim() ? '저장하지 못했습니다 — 알림을 보세요' : ''; };
+      if (cm) return Object.assign(base, { edit: { type: 'pick', value: names.join(','), on: names, cands: opts.map((n) => ({ k: n, t: n })), save: (s) => save(String(s || '').split(',').filter(Boolean).join(', ')) } });
+      const sel = SC ? SC.type === 'sel' : (me.ceIsSel && me.ceIsSel(a));
+      if (sel && opts.length) return Object.assign(base, { edit: { type: 'sel', value: txt, options: opts, chip: (x) => me.propChipOf(a, x), save } });
+      const cur = cm ? '' : String(ed[k] == null ? '' : ed[k]);
+      return Object.assign(base, { edit: { type: c.type === 'date' ? 'date' : 'text', value: c.type === 'date' ? txt : cur, ph: String(c.ph || '').slice(0, 40), save } }); };
+    const by = {}; C.forEach((c) => { by[c.name] = c; });
+    const secs = (O.secs || [{ t: '기본', cols: C.map((c) => c.name) }]).map((s) => ({ t: s.t, rows: s.cols.map((n) => by[n]).filter(Boolean).map(row) })).filter((s) => s.rows.length);
+    return { title: O.title || ((P.noun || '') + ' 정보'), row: this.rowKey(r), menu: O.menu || [], narrow: !!O.narrow, secs }; }
+},
+{
+  lbAside(A, o) { const me = this, B0 = A.blocks, P0 = A.page || {}, I = (r, nar) => Object.assign({}, o.more ? o.more(r) : {}, { info: me.lbInfo(r, Object.assign({}, o, { narrow: nar })) });
+    return Object.assign(A, { infoAside: true, blocks: (r, c, tab) => (tab && tab !== '정보' && B0 ? B0(r, c, tab) : I(r, true)), page: Object.assign({}, P0, { blocks: (r, c, tab) => (tab && tab !== '정보' && B0 ? B0(r, c, tab) : I(r, false)) }) }); }
+
+},
+{
+  SPEC() { if (this._spX) return this._spX; const S = this.libOne(this.libSpec(this.SPEC0())), isP = (r) => (this.libWhich() === 'lib' ? (r.bk || '교재') === '프로그램' : this.libWhich() === 'pgm');
+    this.lbAside(S.aside, { menu: ['라이브러리', ({ lib: '교재', textbook: '교과서', pgm: '프로그램' })[this.libWhich()] || '교재'], mk: { '쓰는 클래스': '클래스', '사용 학교': '학교' },
+      skip: (r) => (isP(r) ? ['교재 유형', '출판사', '사용 학교', '영역', '구분', 'ISBN13'] : []), more: (r) => ({ img: { title: '표지 그림', src: r.img || '', alt: (r.name || '') + ' 표지', pick: () => this.imgPick(r), del: () => this.libImg(r, null), drop: this.imgDrop(r) } }) });
+    return (this._spX = S); }
 },
 {
   libOne(S) { if (this.libWhich() !== 'lib') return S;
@@ -9457,10 +9459,10 @@ const E=[
       aside: Object.assign({}, S.aside, { tabs: (r) => ['정보', this.libUnitTab(r), '쓰는 클래스'].concat(r && isP(r) ? [] : ['관련 자료']) }) }); }
 },
 {
-  libSpec(P) { return this.dashOn({
-    noun: P.noun, unit: P.unit, tn: P.tn, infoCard: P.infoCard || undefined, aside: { label: P.noun + ' 상세 서랍', tabs: ['정보', this.libUnitTab(), '쓰는 클래스'].concat(this.libWhich() === 'pgm' ? [] : ['관련 자료']), em: (r, c, tab) => (tab === this.libUnitTab(r) ? this.libUnitEm(r) : tab === '관련 자료' ? this.libRelMatEm(r) : tab === '쓰는 클래스' ? this.zoneEm(r, 'emLbC', [{ t: '쓰는 클래스', at: '#/라이브러리/진도', f: ['교재', '이다', r.name], rows: () => this.scrAdd('prog').filter((x) => x.book === r.name), line: (x) => ({ t: x.name, s: [x.unit, x.status].filter(Boolean).join(' · ') }), none: '이 교재로 진도를 나가는 클래스가 없습니다' }]) : null), head: (r) => ({ info: [r.subject, r.grade, r.pub] }), blocks: (r, c) => this.libBlocks(r, c) },
+  libSpec(P) { return ({
+    noun: P.noun, unit: P.unit, tn: P.tn, infoCard: P.infoCard || undefined, aside: { label: P.noun + ' 상세 서랍', tabs: ['정보', this.libUnitTab(), '쓰는 클래스'].concat(this.libWhich() === 'pgm' ? [] : ['관련 자료']), em: (r, c, tab) => (tab === this.libUnitTab(r) ? this.libUnitEm(r) : tab === '관련 자료' ? this.libRelMatEm(r) : tab === '쓰는 클래스' ? this.zoneEm(r, 'emLbC', [{ t: '쓰는 클래스', at: '#/라이브러리/진도', f: ['교재', '이다', r.name], rows: () => this.scrAdd('prog').filter((x) => x.book === r.name), line: (x) => ({ t: x.name, s: [x.unit, x.status].filter(Boolean).join(' · ') }), none: '이 교재로 진도를 나가는 클래스가 없습니다' }]) : null), head: (r) => ({ info: [r.subject, r.grade, r.pub] }) },
     stChips: { vals: ['사용 중', '보관'], now: ['사용 중'], view: P.noun, label: '상태' },
-    view: this.libWhich() === 'lib' ? 0 : 1, baseView: 0, baseTab: this.libBase().baseTab, baseAlt: this.libBase().baseAlt, cardAr: 2, cardLnOut: true,
+    view: 0, baseView: 0, baseTab: this.libBase().baseTab, baseAlt: this.libBase().baseAlt, cardAr: 2, cardLnOut: true,
     tabs: [
       { label: '사용 중', status: '사용 중', color: this.optBy('초록').ink, empty: { add: true } },
       { label: '보관', status: '보관', color: this.optBy('회색').ink, empty: { how: '사용 중 교재를 줄 메뉴 [보관으로 이동]로 이동하면 여기로 옵니다', go: [{ tab: '사용 중', label: '사용 중 교재 보러 가기' }] } }],
@@ -9485,7 +9487,7 @@ const E=[
     icon: { '성격': '원본', '모양': this.libShape(), '그림': '표지' },
     chart: { x: '과목' },
   list: { pre: '', badge: (r) => (r.status === '보관' ? ['보관', (this.optClr('기본') || [''])[0]] : null) }
-  }, this.libDashOn(), this.libDashM(P)); }
+  }); }
 },
 {
   libCols0() { return [
@@ -9522,26 +9524,6 @@ const E=[
 },
 {
   libLx() { return this.libWhich() === 'lib' ? (this.state.lx || {}) : this.tbLx(); }
-},
-{
-  libDashOn() { return this.libWhich() === 'textbook' ? this.libDash() : null; }
-},
-{
-  libDash() { return this.libDashX({ first: true, t: '현황', line: { t: '{교재}', s: '{과목} · {교재 유형}', b: '{상태}' },
-    kpi: [
-      { t: '사용 중', u: '권', ink: this.optBy('초록').ink, now: { src: 'self', where: { 상태: '사용 중' }, agg: 'count' }, sub: '지금 수업에 쓰는 것', drill: true },
-      { t: '보관', u: '권', now: { src: 'self', where: { 상태: '보관' }, agg: 'count' }, sub: '지금은 안 쓰는 것', subZero: '보관한 것이 없습니다', drill: true },
-      { t: '전체', u: '권', span: 6, now: { src: 'self', agg: 'count' } }],
-    cards: [
-      { id: 'lb-b1', type: 'chart', grp: 0, span: 1, t: '유형별', x: '교재 유형', src: 'self', kinds: ['pie', 'hbar'], kind: 'pie' },
-      { id: 'lb-b2', type: 'chart', grp: 0, span: 1, t: '과목별', x: '과목', src: 'self', kinds: ['hbar', 'pie'], kind: 'hbar' }] }); }
-},
-{
-  libDashX(d) { if (this.libWhich() === 'textbook') d.cards = d.cards.map((c) => (c.id === 'lb-b1' ? Object.assign({}, c, { t: '학교별', x: '사용 학교', kinds: ['hbar'], kind: 'hbar' }) : c)); return d; }
-},
-{
-  libDashM(P) { return { t: P.noun, unit: P.unit, rows: () => this.rows().filter((r) => !r.draft),
-    cols: [{ name: '교재', type: 'text', get: (r) => r.name }, { name: '과목', type: 'sel', get: (r) => r.subject }, { name: '교재 유형', type: 'sel', get: (r) => r.kind }, { name: '사용 학교', type: 'sel', get: (r) => this.libSchGet(r) }, { name: '쓰는 클래스 수', type: 'num', get: (r) => (this.libClsUse(r) || []).length }] }; }
 },
 {
   libData() { return this.libWhich() === 'lib' ? this.libDataX(this.state.lx || {}).filter((r) => (r.bk || '교재') !== '프로그램') : this.tbRows(); }
@@ -9667,11 +9649,6 @@ const E=[
     this.setState({ lx: LX, ed: null }); this.notice(String(e.name).trim() + ' 정보를 저장했습니다', before); }
 },
 {
-  libBlocks(r, c) { const P = this.SPEC(), D = this.imgDrop(r);
-    return { img: { title: '표지 그림', src: r.img || '', alt: (r.name || '') + ' 표지', pick: () => this.imgPick(r), del: () => this.libImg(r, null), drop: D },
-      secs: this.asSecs([{ title: '기본 정보', rows: P.cols.filter((col) => col.type !== 'img' && col.name !== P.tn).map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }; }
-},
-{
   libRelMatEm(r) { const nm = r.name; return this.zoneEm(r, 'emLbM', [{ t: '관련 자료', at: '#/라이브러리/자료', f: ['태그', '포함', nm], unit: '건', rows: () => this.scrRows('materialstd').filter((x) => String(x['태그'] || '').split(/\s*,\s*/).indexOf(nm) >= 0), line: (x) => ({ t: x.name, s: [x['업로드자'], x['태그']].filter(Boolean).join(' · ') }), none: '이 교재 이름이 태그로 붙은 자료가 없습니다 — 자료의 태그에 교재 이름을 적으세요' }]); }
 },
 {
@@ -9726,11 +9703,6 @@ const E=[
       go: one ? (x) => this.openConfirm(this.libUnitDecl(r, x, cur, uw), uw + ' 고치기') : undefined,
       add: one ? { t: uw + ' 추가', go: () => this.openConfirm(this.libUnitDecl(r, null, cur, uw), uw + ' 추가') } : undefined,
       perm: { add: one, edit: false }, note: one ? '줄 수 = 전체 분량(' + this.unitText(Number(r.units) || 0, r.unit || 'n단원') + ') · 줄을 누르면 이름 · 쪽 · 순서를 고치는 창이 열립니다' : '' }; }
-},
-{
-  libRelRows(r) { let M = []; try { const v = JSON.parse(localStorage.getItem('hada-v3-files') || '[]'); M = Array.isArray(v) ? v : []; } catch (e) { }
-    const L = M.filter((m) => String(m.tags || '').split(/\s*,\s*/).indexOf(r.name) >= 0).map((m) => ({ id: 'rel-' + m.id, k: m.name || '자료', v: '파일 ' + (m.files || []).length + '개' }));
-    return L.length ? L : [{ id: 'rel-none', k: '연결된 자료', v: '없음 · 자료의 태그에 교재 이름을 적으면 보입니다' }]; }
 
 },
 {

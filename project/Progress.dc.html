@@ -4623,7 +4623,7 @@ class Component extends DCLogic {
           qIn: (e) => me.setState({ infQ: (e && e.target && e.target.value) || '', infHi: 0 }), qStop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
           qKey: (e) => { if (!e) return; if (e.stopPropagation) e.stopPropagation(); if (e.isComposing) return; const k = e.key; if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); me.setState({ infHi: Math.max(0, Math.min(pC.length - 1, hi + (k === 'ArrowDown' ? 1 : -1))) }); } else if (k === 'Enter') { e.preventDefault(); pTog(pC[hi]); } else if (k === 'Escape') { e.preventDefault(); pClose(); } },
           addOn: open && !!(E && E.add), addT: (E && E.addT) || '새 값', addAct: (ev) => { if (ev) { if (ev.preventDefault) ev.preventDefault(); if (ev.stopPropagation) ev.stopPropagation(); } if (E && E.add) E.add(ev); },
-          openOn: open, pk: pk ? pC.map((c, j) => me.pkRow({ t: c.t, kind: '학생', act: j === hi, on: pOn.indexOf(c.k) >= 0, pick: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); pTog(c); focus('[data-infq="' + id + '"]'); } })) : opts.map((o, j) => { const c = (E.chip && E.chip(o)) || ['#EFEEEB', '#4A4842']; const lxK = icD ? me.lxKind(r.ic) : ''; return me.pkRow({ t: o, dg: lxK ? null : me.pkDg(r.opt || r.label, o), kind: lxK, c: lxK ? null : c, act: j === hi, on: o === E.value, off: !!(E.off && E.off(o)), more: E.more ? E.more(o) : null,
+          openOn: open, pk: pk ? pC.map((c, j) => me.pkRow({ t: c.t, kind: (r.ic && me.lxKind(r.ic)) || '학생', act: j === hi, on: pOn.indexOf(c.k) >= 0, pick: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); pTog(c); focus('[data-infq="' + id + '"]'); } })) : opts.map((o, j) => { const c = (E.chip && E.chip(o)) || ['#EFEEEB', '#4A4842']; const lxK = icD ? me.lxKind(r.ic) : ''; return me.pkRow({ t: o, dg: lxK ? null : me.pkDg(r.opt || r.label, o), kind: lxK, c: lxK ? null : c, act: j === hi, on: o === E.value, off: !!(E.off && E.off(o)), more: E.more ? E.more(o) : null,
             pick: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); commit(r, id, o); focus('[data-inf="' + id + '"]'); } }); }),
           items: (Array.isArray(r.v) ? (r.v.length ? r.v : [this.ivEmpty()]) : [r.v || this.ivEmpty()]).map((x) => Object.assign({ isT: false, isL: false, isC: false, isLx: false, t: '', bg: '', ink: '' }, x, { ink2: x.dim ? '#8A877F' : '#1F1E1B' })) }; };
         const stop = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); }, L0 = { id: '', css: 'display:contents', radioOn: false, radioOrd: 0, radioD: 'none', radioRing: '', radioCur: 'default', radioAct: () => {}, preOn: false, preT: '', preW: 56, preInk: '#1F1E1B', tagOn: false, tagT: '', tagBg: 'transparent', tagInk: '', tagDotD: 'none', tagDot: '', tagPad: '0', xOn: false, xAct: () => {} };
@@ -6069,7 +6069,7 @@ class Component extends DCLogic {
     const j0 = this.state.stab || 0, t = this.tabOf(j0); if (!t || t.status == null || t.status === st) return null; const TL = this.TL(), j = TL.findIndex(([, k]) => { const x = this.tabOf(k); return x && x.status === st; }); this._stay = { j: j0, k: Object.assign({}, this._stay && this._stay.j === j0 ? this._stay.k : {}, { [this.rowKey(r)]: 1 }) }; { const kk = this.rowKey(r), Y0 = this._stay; if (typeof setTimeout !== 'undefined') setTimeout(() => { if (this._stay === Y0 || (this._stay && this._stay.k[kk])) { if (this._stay) delete this._stay.k[kk]; this.setState({}); } }, 6000); }   /* 알림이 떠 있는 동안(6초)만 남았다가 사라짐(대표 261218) */ return j < 0 ? null : { t: (what || TL[j][0]) + ' 보기', go: () => { this._stay = null; this.tabGo(j); } }; }
   tabClick(j) { if (j === (this.state.stab || 0)) { if (this.state.uvP === 'menu') this.setState({ uvP: null }); else this.uvOpenP('menu'); return; } this.tabGo(j); }   /* 지금 보기 탭을 다시 누르면 보기 메뉴(추가 · 이름 · 복제 · 공유 · 삭제) — 다른 탭을 누르면 이동 */
   /* 보이지 않게 할 탭(대표 261216 "겹치거나 불필요한 탭 삭제 · 전체는 거의 다") — 메뉴 번호(큰 메뉴-작은 메뉴: uvMenuK) → 탭 이름들. 탭 줄을 만드는 TL() 한 곳에서만 거름 → 명세 · 줄 · 현황 코드는 그대로이고 이 표만 지우면 되돌아옴 */
-  tabPrune() { return {"0-2": ["전체"], "0-7": ["전체"], "2-3": ["전체"], "2-5": ["전체"], "3-0": ["전체"], "3-1": ["전체", "문의현황"], "3-4": ["전체 학생"], "3-5": ["상담현황"], "4-1": ["전체"], "4-3": ["전체"], "5-2": ["전체"], "5-3": ["현황"], "5-4": ["현황"], "5-5": ["전체", "현황"], "6-1": ["현황"], "6-3": ["전체"], "6-4": ["전체"], "7-1": ["현황"], "7-2": ["현황"], "7-3": ["전체", "현황"], "7-4": ["현황"], "7-5": ["현황"], "7-6": ["현황"], "8-0": ["계획현황"], "8-1": ["통신문현황"], "8-3": ["수료현황"], "8-4": ["발송현황"], "9-2": ["전체"], "9-3": ["전체"], "10-1": ["현황"], "12-2": ["전체"], "12-3": ["전체"], "12-4": ["전체"], "12-5": ["전체"], "12-6": ["전체"], "12-7": ["전체"], "12-8": ["전체"]}; }
+  tabPrune() { return {"0-2": ["전체"], "0-7": ["전체"], "2-3": ["전체"], "2-5": ["전체"], "3-0": ["전체"], "3-1": ["전체", "문의현황"], "3-4": ["전체 학생"], "4-1": ["전체"], "4-3": ["전체"], "5-2": ["전체"], "5-3": ["현황"], "5-4": ["현황"], "5-5": ["전체", "현황"], "6-1": ["현황"], "6-3": ["전체"], "6-4": ["전체"], "7-1": ["현황"], "7-2": ["현황"], "7-3": ["전체", "현황"], "7-4": ["현황"], "7-5": ["현황"], "7-6": ["현황"], "8-0": ["계획현황"], "8-1": ["통신문현황"], "8-3": ["수료현황"], "8-4": ["발송현황"], "9-2": ["전체"], "9-3": ["전체"], "10-1": ["현황"], "12-2": ["전체"], "12-3": ["전체"], "12-4": ["전체"], "12-5": ["전체"], "12-6": ["전체"], "12-7": ["전체"], "12-8": ["전체"]}; }
   tabGo(j) { this._stay = null; if (j !== (this.state.stab || 0)) this.cbFlash(); clearTimeout(this._mvT); this.HK().endNew(); this.setState({ uvPlus: true, mv: null, stab: j, row: 0, none: true, aside: false, sel: {}, anc: null, pop: null, hm: null, mm: null, fm: null }); }
   // ── 사용자 보기(대표 261211): 개인 보기가 기본 · 관에 공유 · 명세 탭은 잠금. 저장 hada-v3-views = { v:2, L:[{id, src(메뉴 rs-ss), br(관 이름), owner, shared, name, base(바탕 명세 탭 번호), at}], hide:{사용자:[공유 보기 id]} } · 보기 설정은 cfgT['메뉴-u:id'] ──
   uvAll() { let raw = ''; try { raw = localStorage.getItem('hada-v3-views') || ''; } catch (e) { raw = ''; } if (raw === this._uvRaw && this._uvO) return this._uvO; let o = null; try { o = raw ? JSON.parse(raw) : null; } catch (e) { o = null; } if (o && this.oldFix) o = this.oldFix(o);   /* 저장한 보기의 필터 값도 옛 값 → 새 값 */ if (!o || o.v !== 2 || !Array.isArray(o.L)) o = { v: 2, L: [], hide: {} }; if (!o.hide) o.hide = {}; this._uvRaw = raw; this._uvO = o; return o; }
@@ -7582,7 +7582,7 @@ class Component extends DCLogic {
   cnK() { return this.optColMap('상담 단계', '정규상담 세부'); }   /* 세부 색 = 옵션 › 상담 단계 · 정규상담 세부(색표 따로 없음, 대표 261220) */
   cnC() { return { '예정': (this.optClr('파랑') || ['#E8EDF8', '#2349A3']), '후속 필요': (this.optClr('빨강') || ['#FBE4E1', '#B4231F']), '완료': (this.optClr('초록') || ['#DDF1E3', '#1E6B3A']), '취소': (this.optClr('기본') || ['#EFEEEB', '#6B6962']) }; }
   cnRow(x) { const day = ((x.at || '').slice(0, 10).replace(/-/g, '.') + ' ' + (x.at || '').slice(11, 16)).trim(), stuT = (x.stu || [])[0] || '';
-    return { k0: x.id, id: x.id, name: this.cnNm(x), stuT, stu: x.stu || [], at: x.at, day, sub: x.sub || '', gu: this.cnGu(x), who: x.who || '', how: x.how || '', by: x.by || '', mcb: x.createdBy || x.by || '', mca: x.createdAt || x.at || '', mub: x.updatedBy || x.createdBy || x.by || '', mua: x.updatedAt || x.createdAt || x.at || '', st: x.st || '완료', md: x.md || '', mdC: this.cnMdC(x.md), status: this.recSt(x), kd: this.cnKind(x), ph: this.cnPhase(x), per: this.cnPer(x) }; }
+    return { k0: x.id, id: x.id, name: this.cnNm(x), stuT, stu: x.stu || [], at: x.at, day, sub: x.sub || '', gu: this.cnGu(x), who: x.who || '', how: x.how || '', by: x.by || '', mcb: x.createdBy || x.by || '', mca: x.createdAt || x.at || '', mub: x.updatedBy || x.createdBy || x.by || '', mua: x.updatedAt || x.createdAt || x.at || '', st: x.st || '완료', md: x.md || '', mdC: this.cnMdC(x.md), status: this.recSt(x), kd: this.cnKind(x), ph: this.cnPhase(x) }; }
   // 구분 · 시기 계산(대표 261211: 상태 입력 없음). 등록 상담 = 학생 표에 있는데 등록(수강) 줄이 하나도 없는 학생 · 아니면 대상(학생 상담 · 학부모 상담)
   cnEnrolled() { let raw = ''; try { raw = localStorage.getItem('hada-v3-enr') || ''; } catch (e) { raw = ''; } if (raw !== this._enrRaw) { this._enrRaw = raw; const S = {}; try { (((JSON.parse(raw || '{}') || {}).lx || {}).bx || []).forEach((b) => { const n = String(((b && b.f) || {})['학생'] || '').split('\u2063')[0].trim(); if (n) S[n] = 1; }); } catch (e) {} this._enrSet = S; } return this._enrSet || {}; }
   cnNN(v) { return String(v || '').split('\u2063')[0].trim(); }
@@ -7592,38 +7592,17 @@ class Component extends DCLogic {
   cnStepL() { const L = this.optNames ? this.optNames('상담 단계') : []; return L.length ? L : ['전화상담', '방문상담', '오리엔테이션']; }
   cnGu(x) { if (x.step) return '등록상담'; if (x.sub) return '정규상담'; return this.cnStepL().indexOf(this.cnKind(x)) >= 0 ? '등록상담' : '정규상담'; }   /* 상담 구분 = 등록상담 · 정규상담(고정 둘, 대표 261217) — 세부가 든 칸이 정함 */
   cnKdNm(k) { return !k || /(상담|오리엔테이션)$/.test(k) ? k || '' : k + ' 상담'; }   /* 보이는 세부 이름: 전화 → 전화 상담(저장 글자는 그대로) */
-  cnWk() { const T = this.recToday(), d = new Date(T + 'T00:00:00'), a = this.weekStart(d); const b = new Date(a); b.setDate(a.getDate() + 6); const p = (n) => String(n).padStart(2, '0'), f = (z) => z.getFullYear() + '-' + p(z.getMonth() + 1) + '-' + p(z.getDate()); return [f(a), f(b)]; }
-  cnPer(x) { const d = String(x.at || '').slice(0, 10), w = this.cnWk(), T = this.recToday(); if (d >= w[0] && d <= w[1]) return '이번 주'; return d.slice(0, 7) === T.slice(0, 7) ? '이번 달' : ''; }
   cnPhase(x) { if (x.st === '취소') return 'cx'; if (String(x.md || '').trim()) return 'done'; return String(x.at || '') < this.recNow() ? 'todo' : 'up'; }
   cnNext() { const d = new Date(), p = (n) => String(n).padStart(2, '0'); if (d.getHours() >= 21) d.setDate(d.getDate() + 1), d.setHours(8); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours() >= 21 ? 9 : d.getHours() + 1) + ':00'; }   /* 새 상담 기본 시각 = 다음 정시(지금으로 잡으면 바로 '기록 작성'로 넘어감) */
-  cnTabFor(x) { const lb = this.cnPer(x) === '이번 주' ? '이번주' : '피드'; const i = this.TL().findIndex((t) => t[0] === lb); return i < 0 ? 0 : i; }
   cnName(stu, sub, kd) { const s = (stu || []).filter(Boolean)[0] || '학생 없음'; const W = { '전화': ' 문의', '방문': ' 방문', '오리엔테이션': ' 오리엔테이션' }; return s + (W[kd] || (kd && kd !== '학생 상담' ? ' ' + kd : ' 상담')); }   // 한 명 기준: 강인희 문의 · 강인희 방문 · 강인희 등록(신규 단계) · 강인희 상담 · 강인희 학부모 상담
   cnNm(x) { return this.cnName(x.stu, x.sub || '', this.cnKind(x)); }
   cnMdC(md) { const t = String(this.recPlain(md || '') || '').trim().split(/\n/)[0].trim(); return t ? (t.length > 40 ? t.slice(0, 40) + '…' : t) : '＋ 내용 작성'; }   // 내용 칸 = 첫 줄(요약은 AI 연결 뒤) · 비면 ＋ 내용 작성(261210 대표)
   // 표 위 숫자 줄(strip) — '기록 필요' 숫자를 누르면 표를 [진행 이다 기록 필요]로 거름(hit, 수강료 feeStrip과 같은 방식)
   cnOrd(L) { const O = ['구분', '세부', '일시', '담당자', '진행', '학생', '방식', '내용'], i = (c) => { const k = O.indexOf(c.name); return k < 0 ? 99 : k; }; return L.map((c, n) => [c, n]).sort((a, b) => i(a[0]) - i(b[0]) || a[1] - b[1]).map((x) => x[0]); }
-  cnDash() {
-    const PH = { done: '완료', todo: '기록 필요', up: '예정' };
-    const src = { cn: { t: '상담', unit: '건', tbl: true, rows: (data) => (data || []).filter((r) => r && !r.draft && r.ph !== 'cx'), cols: [
-      { n: '구분', k: 'opt', get: (r) => r.gu }, { n: '세부', k: 'opt', get: (r) => this.cnKdNm(r.kd) }, { n: '기간', k: 'opt', get: (r) => r.per || '이전' }, { n: '진행', k: 'opt', get: (r) => PH[r.ph] || '' }, { n: '담당자', k: 'opt', get: (r) => r.by || '담당자 없음' },
-      { n: '일시', k: 'text', get: (r) => r.day }, { n: '학생', k: 'text', get: (r) => r.stuT || r.name }] } };
-    const cnt = (where) => Object.assign({ src: 'cn', agg: 'count' }, where ? { where } : {});
-    return { periods: [], grid: { cols: 4, gap: 16, cardH: 280, max: 12 }, months: 6, groups: [], tabL: '상담현황', unit: '건', src, fmt: {}, tok: {},
-      kpi: [{ t: '이번 주 상담', drill: true, u: '건', now: cnt({ 기간: '이번 주' }), sub: '취소 제외', subZero: '이번 주 상담 없음' },
-        { t: '기록 필요', drill: true, u: '건', ink: '#9B2C20', now: cnt({ 진행: '기록 필요' }), sub: '지난 상담 중 내용이 없는 것', subZero: '기록 필요 없음' },
-        { t: '이번 주 예정', drill: true, u: '건', ink: '#2349A3', now: cnt({ 기간: '이번 주', 진행: '예정' }), sub: '아직 하지 않은 것', subZero: '예정 없음' },
-        { t: '완료', drill: true, u: '건', ink: '#1E6B3A', now: cnt({ 진행: '완료' }), sub: '내용이 기록된 것', subZero: '아직 없음' }],
-      cards: [
-        { id: 'cn1', grp: 0, t: '세부별 상담', sub: '건', x: '세부', src: 'cn', kinds: ['hbar', 'pie'], kind: 'hbar' },
-        { id: 'cn2', grp: 0, t: '상담자별', sub: '건', x: '담당자', src: 'cn', kinds: ['hbar', 'bar'], kind: 'hbar' },
-        { id: 'cn3', type: 'list', grp: 0, span: 2, t: '기록 필요', sub: '{n}건 · 지난 상담 중 내용 없음', none: '기록할 상담이 없습니다', src: 'cn', where: { 진행: '기록 필요' }, sort: ['-일시'], line: { t: '{학생}', s: '{구분} · {일시}', b: '기록 필요', dot: '#B4231F' }, cols: [{ h: '학생', col: '학생' }, { h: '구분', col: '구분' }, { h: '일시', col: '일시' }] }] };
-  }
   cnRows() {
     this.recUndoIn(); this.cnAddIn(); const X = this.state.lx || {}, del = X.del || {};
     const D = this.recL().filter((x) => this.recIsC(x)).sort((a, b) => b.at.localeCompare(a.at)).map((x) => this.cnRow(x));
     this.dupFix(D, X);
-    /* 일정 등 다른 메뉴의 '원본에서 열기'(sessionStorage hada-v3-openreq = 상담 줄 id): 지금 탭에 그 줄이 안 보이면 전체 탭으로 옮겨 공용 열기가 찾게 함 */
-    { let K = ''; try { K = sessionStorage.getItem('hada-v3-openreq') || ''; } catch (e) { } if (K && !this._cnOpenFix && D.some((r) => r.id === K)) { const TL = this.TL(), ai = TL.findIndex((z) => z[0] === '피드'); if (ai >= 0 && (this.state.stab || 0) !== ai) { this._cnOpenFix = 1; setTimeout(() => { this._cnOpenFix = 0; this.setState({ stab: ai }); }, 0); } } }
     return D.filter((r) => !this.isDel(r, del));
   }
   // 피드 맨 위 '새 글'로 쓴 글(공용 표가 lx.add에 얹음) → 상담 기록으로 옮김(대표 261211 "피드에 적어보니 안 나옴"): 첫 줄(제목) = 학생 이름이면 그 학생 · 아니면 본문 맨 위 줄, 일시 = 오늘, 담당자 = 쓴 사람
@@ -7678,14 +7657,13 @@ class Component extends DCLogic {
     this.cnPut(L, this.cnNm(x) + ' 기록을 저장했습니다'); this.cnFollow(id); }
   // 저장해도 탭은 옮기지 않음(대표 261211) — 보조창만 그 줄에 그대로(쓰는 도중 다른 줄로 바뀌지 않게)
   cnFollow(id) { const x = this.recL().find((y) => y.id === id); if (!x) return;
-    const S = this.state, TL = this.TL(), cur = S.stab || 0, lb = (TL[cur] || [])[0], to = this.cnTabFor(x);
     setTimeout(() => { const i = this.rows().findIndex((r) => r.id === id); if (i >= 0 && i !== this.state.row) this.setState({ row: i }); }, 30); }
-  // 표 '내용' 칸 · 보조창 '내용' 줄 → 같은 화면 그 줄 보조창 '기록' 탭(대표 261210 — 학생 화면으로 넘어가지 않음)
-  cnRecOpen(r) { if (this.asideBlock()) return; const i = this.rows().findIndex((x) => x.id === r.id); this.setState(Object.assign({ aside: true, none: false, dtab: this.cnFeedOn() ? 0 : 1, ie: null, ed: null }, i >= 0 ? { row: i } : {}));
-    if (typeof document !== 'undefined') [80, 250, 500].forEach((ms) => setTimeout(() => { const h = document.querySelector('[data-asdoc] hada-doc'); if (h && h.$ed && h._caret && !(h.shadowRoot && h.shadowRoot.activeElement)) { try { h._caret(h.$ed, true); } catch (e) {} } }, ms)); }   /* 편집기 끝에 커서 */
+  // 표 '내용' 칸 · 보조창 '내용' 줄 → 같은 화면 그 줄 보조창 정보 탭의 '내용' 줄을 고른 채로(Enter = 쓰기, 5-1 상담 — 기록 탭은 정보 줄 '내용'으로 합침)
+  cnRecOpen(r) { if (this.asideBlock()) return; const i = this.rows().findIndex((x) => x.id === r.id); this.setState(Object.assign({ aside: true, none: false, dtab: 0, ie: null, ed: null }, i >= 0 ? { row: i } : {}));
+    if (this.infMark) setTimeout(() => this.infMark('md'), 80); }
   // 학생 보조창 기록 탭 '상담에서 보기 →'로 넘어옴(틀 goto → sync.cnGo = { id }): 그 상담이 든 탭으로 가서 그 줄 보조창 · 기록 탭을 엶
   cnGoTo(o) { if (!o || !o.id) return; const x = this.recL().find((y) => y.id === o.id); if (!x) { this.notice('상담을 찾지 못했습니다'); return; }
-    this.setState({ stab: this.cnTabFor(x), row: 0, aside: false, ie: null, ed: null, ce: null });
+    this.setState({ stab: 0, row: 0, aside: false, ie: null, ed: null, ce: null });
     setTimeout(() => { const R = this.rows(), i = R.findIndex((r) => r.id === x.id); if (i < 0) { this.notice('상담을 찾지 못했습니다'); return; } this.cnRecOpen(R[i]); }, 30); }
   // 보조창 '이전 상담' = 그 학생의 이 상담보다 앞선 상담 목록
   cnEm(r) { const pk = this.rowKey(r), s0 = (r.stu || [])[0], L = s0 ? this.recL().filter((x) => (x.stu || []).includes(s0) && x.id !== r.id && x.kind === '상담' && String(x.at || '') < String(r.at || ''))   /* 이 상담보다 앞선 상담만(261210 대표) */.sort((a, b) => b.at.localeCompare(a.at)) : [];
@@ -8417,7 +8395,7 @@ class Component extends DCLogic {
   actMoreItems(r) { const M = this._actMore || []; if (!M.length) return []; return M.map((a, i) => ({ label: a.label, d: 'M5 12h14', sub: a.off ? '못 함' : '', ink: a.off ? '#9A978F' : '#1F1E1B', sep: false, pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (a.off) this.flash(a.off); else if (a.go) a.go(); } })); }
   // ○진도 — 표준 표 페이지(261210 대표 "전부 옮기고"): 기본 틀 + 공용 표 + 메뉴 명세(tools/db-specs.cjs "prog"의 탭 · 열을 그대로). 데이터 = 예시 + 브라우저 저장(lx)
   //   tools/std/build-std.cjs(일반 표)가 명세를 읽어 이 자리를 채움 — 명세를 고치면 다시 돌린다. 시제품은 줄이 비어 있고(서버에 연결하며 채움) 줄 추가 · 수정 · 탭 옮기기 · 삭제 · 복제는 공용 표가 한다.
-  PS() { return {"id":"prog","title":"진도","noun":"진도","unit":"건","tn":"클래스","tabs":["진행 중","다음","미사용","완료"],"slots":null,"tabStore":null,"tabDash":null,"tabKeys":null,"rows":[],"tabCols":null,"view":2,"stChips":{"vals":["다음","진행 중","완료","미사용"],"now":["다음","진행 중"],"view":"진도","label":"단계"},"tabColor":null,"infoCard":null,"cardOn":null,"listOn":null,"feedOn":null,"checkOn":null,"dash":{"first":true,"t":"현황","line":{"t":"{클래스}","s":"{교재} · {현재 단원}","b":"{진도율}","rules":[{"when":{"현재 단원":""},"set":{"s":"{교재} · 단원 전"}}]},"kpi":[{"t":"진행 중","u":"건","now":{"src":"self","where":{"상태":"진행 중"},"agg":"count"},"sub":"학습기록으로 올라가는 중","drill":true},{"t":"다음","u":"건","now":{"src":"self","where":{"상태":"다음"},"agg":"count"},"sub":"곧 시작할 교재","subZero":"대기 중인 진도가 없습니다","drill":true},{"t":"진도 목록","u":"건","span":6,"now":{"src":"self","where":{"상태":["다음","진행 중"]},"agg":"count"},"sub":"다음 · 진행 중 · 완료 {n}건은 단계 칩에서 켭니다","vals":{"n":{"src":"self","where":{"상태":"완료"},"agg":"count"}},"drill":true}],"cards":[{"id":"lb-p1","type":"list","grp":0,"span":2,"t":"클래스별 진도율","sub":"{n}건 · 진행 중","max":12,"none":"진행 중인 진도가 없습니다","src":"self","where":{"상태":"진행 중"}},{"id":"lb-p2","type":"chart","grp":0,"span":1,"t":"영역별 진도","x":"영역","src":"self","where":{"상태":["다음","진행 중"]},"kinds":["hbar","pie"],"kind":"hbar"},{"id":"lb-p3","type":"list","grp":0,"span":1,"t":"진도가 더딘 반","sub":"{n}건 · 진도율 30% 미만","max":8,"none":"더딘 진도가 없습니다","src":"slow"}]},"cal":null,"menuLinks":null,"feed":null,"doc":null,"icon":null,"rel":null,"check":null,"cols":[{"name":"교재","key":"c0","ro":false,"type":"sel"},{"name":"현재 단원","key":"c1","ro":false,"type":"text"},{"name":"진도율","key":"c2","ro":false,"type":"num"},{"name":"개별 학생","key":"c3","ro":false,"type":"text"}],"links":{},"optDef":{},"master":false,"rules":[{"id":"prog-rate","t":"progress = least(1, round(현재/전체, 4)) 0~1(서버 계산). ×100 표시는 화면","src":"서버","at":"library/prog-extra.js:8"}]}; }
+  PS() { return {"id":"prog","title":"진도","noun":"진도","unit":"건","tn":"클래스","tabs":["진행 중","다음","미사용","완료"],"slots":null,"tabStore":null,"tabDash":null,"tabKeys":null,"rows":[],"tabCols":null,"view":0,"stChips":{"vals":["다음","진행 중","완료","미사용"],"now":["다음","진행 중"],"view":"진도","label":"단계"},"tabColor":null,"infoCard":null,"cardOn":null,"listOn":null,"feedOn":null,"checkOn":null,"dash":null,"cal":null,"menuLinks":null,"feed":null,"doc":null,"icon":null,"rel":null,"check":null,"cols":[{"name":"교재","key":"c0","ro":false,"type":"sel"},{"name":"현재 단원","key":"c1","ro":false,"type":"text"},{"name":"진도율","key":"c2","ro":false,"type":"num"},{"name":"개별 학생","key":"c3","ro":false,"type":"text"}],"links":{},"optDef":{},"master":false,"rules":[{"id":"prog-rate","t":"progress = least(1, round(현재/전체, 4)) 0~1(서버 계산). ×100 표시는 화면","src":"서버","at":"library/prog-extra.js:8"}]}; }
   SPEC0() { return this.slotSpec(this._spec || (this._spec = (() => { const P = this.PS(), CS = (c) => { const o = Object.assign({ name: c.name, type: c.type, get: (r) => r[c.key], ph: c.name }, (c.ro && !(this.plInputCols && (this.plInputCols() || {})[c.name])) ? {} : { key: c.key }); if (P.check && P.check.col === c.name && P.check.none) o.get = (r) => r[c.key] || P.check.none;   /* 체크 칸 빈 값 = 명세의 빈 값 말(빈 상태값 금지 Q38) */ if (c.calNo) o.calNo = true; if (c.numUnit !== undefined) o.numUnit = c.numUnit; if (c.color) o.color = true;   /* 색 칸(명세 colX color:true) — 값 이름 → 값 표 색 한 길 */   /* 숫자 열 표시(명세 numUnit → attrShow) */   ['kind', 'pair', 'src', 'note', 'chip', 'act', 'roll', 'upload', 'readOnly', 'prop'].forEach((k) => { if (c[k] != null) o[k] = c[k]; });   /* 날짜 칸 선언(규칙 5-10, 대표 261213): 명세 dateDecl → 칸에 kind · pair · src · note */   /* 캘린더 날짜 후보에서 뺌(명세 calNo:[열 이름]) */ const OX = this.plOptX(c.name, c); if (OX) Object.assign(o, OX); if ((!OX || !OX.opts) && this.plOpts) Object.defineProperty(o, 'opts', { enumerable: true, get: () => this.plOpts(c.name) || undefined }); if (this.plColX) Object.assign(o, this.plColX(c.name) || {}); return o; }   /* plColX = 화면 덧붙임이 칸 하나를 바꿈(예: 청구 메모 칸 get · act) */, C = ['#1E6B3A', '#2349A3', '#8A4A0B', '#6B6962', '#5B3499'];
     return {
     noun: P.noun, unit: P.unit, tn: P.tn, slots: P.slots || undefined,   /* 공유 화면 + 칸별 차이(2-2-17): 명세 slots = { 메뉴 칸 이름: { tabs | tab | cols | filter | title … } } — 엔진 slotSpec이 얹음 */
@@ -8639,8 +8617,35 @@ class Component extends DCLogic {
     const S = this.subjNames(); return S.concat(have.filter((t) => !S.includes(t)).sort((x, y) => x.localeCompare(y, 'ko')));
   }
 
-  // ── 진도 덧붙임 — 일반 표 + 단계 칩 + 현황(명세 prog) 위에 얹는 것만: 단계 색 · 빈 화면 안내 · 칸 선언(교재 · 값 막대) · 줄 메뉴 · 보조창 '진도 기록' 탭 · 진도 계산 연결(lib-seed.js progRowsX). 옛 손글 블록 prog-block.js(261213 지움) ──
-  progNow() { return ['다음', '진행 중']; }   /* 처음 켜 둔 단계(명세 stChips.now · 현황 '진도 목록' 숫자와 같은 줄) */
+  // ── 라이브러리 정보 줄(5-5 메뉴 넓히기, 대표 261221 Q46): 표 칸(명세 cols) → 학생과 같은 정보 줄 부품(info-lib · 머리 · 구역 · 줄). 보조창 · 개별 페이지 정보 탭이 이것 하나를 씀 ──
+  //   고침 = 표 칸과 같은 길(cellKey · ceOptsOf · ceCheck · cellRule → 명세 hooks edBuild · edCommit, 열 set이면 set) — 저장 · 되돌리기 알림이 표와 같음. 못 고치는 칸(자동 · 고정)은 이유 한 줄
+  //   o = { title, menu: [큰 메뉴, 하위 메뉴], secs: [{ t, cols: [열 이름] }](없으면 '기본' 하나에 모든 열), skip: [뺄 열] 또는 (줄) => [뺄 열], mk: { 열 이름: 특수속성 종류(학교 · 클래스 · 교재 · 학생) }, narrow, more(줄) → 정보 줄 앞에 둘 다른 블록(예: 표지 그림 img) }
+  lbInfo(r, o) { const me = this, P = this.SPEC(), O = o || {}, MK = O.mk || {}, skip = (typeof O.skip === 'function' ? O.skip(r) : O.skip) || [];
+    const C = (P.cols || []).filter((c) => c && c.name && c.type !== 'img' && c.name !== P.tn && skip.indexOf(c.name) < 0);
+    const row = (c) => { const a = c.name, mk = MK[a] || '', cm = me.ceMselCol ? me.ceMselCol(a) : null, txt = String(me.attrText(r, a) || '').trim();
+      const SC = me.colSet ? me.colSet(a) : null, X = me.edXOf ? me.edXOf(r, a, null) : null, k = SC ? (SC.key || 'set:' + a) : me.cellKey(r, a), ed = k && !SC ? (me.HK().edBuild(r) || {}) : {};
+      const names = cm ? txt.split(/\s*,\s*/).filter(Boolean) : [];
+      const v = cm ? (names.length ? names.map((n) => (mk ? me.ivLx(mk, n) : me.ivChip(n, me.propChipOf(a, n)))) : me.ivEmpty()) : mk ? me.ivLx(mk, txt) : (me.ceIsSel && me.ceIsSel(a)) ? me.ivChip(txt, me.propChipOf(a, txt)) : me.ivText(txt);
+      const base = { id: c.key || a, label: a, v, ic: mk || undefined };
+      if (c.act) return Object.assign(base, { kind: '연결', act: () => c.act(r), why: { k: 'link', t: '칸을 누르면 그 일로 갑니다' } });   /* 동작 칸(예: 자료 파일) = 누르면 그 동작 */
+      if (typeof X === 'string' || !k || (!SC && !(k in ed))) return Object.assign(base, { kind: typeof X === 'string' ? '고정' : '자동', why: typeof X === 'string' ? { k: 'given', t: X.slice(0, 30) } : { k: 'auto' } });
+      const opts = SC && SC.opts ? (typeof SC.opts === 'function' ? SC.opts(r) : SC.opts).map(String) : me.ceOptsOf(a, r);
+      const save = (nv) => { const z = me.ceCheck(k, a, nv, opts); if (z.err) return z.err; const ed2 = me.HK().edBuild(r) || {}, e2 = me.cellRule ? me.cellRule(r, k, a, z.v, ed2) : ''; if (e2) return e2;
+        if (SC) { SC.set(r, z.v); me.setState({}); return ''; } ed2[k] = z.v; me.setState({ ed: ed2 }); me.HK().edCommit();
+        const r2 = me.rows().find((x) => me.rowKey(x) === me.rowKey(r)), v2 = r2 ? (me.HK().edBuild(r2) || {})[k] : null; return typeof v2 === 'string' && v2.trim() !== String(z.v).trim() ? '저장하지 못했습니다 — 알림을 보세요' : ''; };   /* 저장이 거절되면(예: 남이 올린 자료) 줄에 초록 대신 이유 한 줄 */
+      if (cm) return Object.assign(base, { edit: { type: 'pick', value: names.join(','), on: names, cands: opts.map((n) => ({ k: n, t: n })), save: (s) => save(String(s || '').split(',').filter(Boolean).join(', ')) } });   /* 여러 값 = 찾아 고르기(표 칸과 같은 목록) */
+      const sel = SC ? SC.type === 'sel' : (me.ceIsSel && me.ceIsSel(a));
+      if (sel && opts.length) return Object.assign(base, { edit: { type: 'sel', value: txt, options: opts, chip: (x) => me.propChipOf(a, x), save } });
+      const cur = cm ? '' : String(ed[k] == null ? '' : ed[k]);
+      return Object.assign(base, { edit: { type: c.type === 'date' ? 'date' : 'text', value: c.type === 'date' ? txt : cur, ph: String(c.ph || '').slice(0, 40), save } }); };
+    const by = {}; C.forEach((c) => { by[c.name] = c; });
+    const secs = (O.secs || [{ t: '기본', cols: C.map((c) => c.name) }]).map((s) => ({ t: s.t, rows: s.cols.map((n) => by[n]).filter(Boolean).map(row) })).filter((s) => s.rows.length);
+    return { title: O.title || ((P.noun || '') + ' 정보'), row: this.rowKey(r), menu: O.menu || [], narrow: !!O.narrow, secs }; }
+  /* 보조창 · 개별 페이지에 정보 줄을 얹음(학교와 같은 꼴: infoAside = 보조창 몸통에 정보 탭, 개별 페이지 = 넓은 꼴) — A = 명세 aside(고쳐서 돌려줌), o = lbInfo 선택 */
+  lbAside(A, o) { const me = this, B0 = A.blocks, P0 = A.page || {}, I = (r, nar) => Object.assign({}, o.more ? o.more(r) : {}, { info: me.lbInfo(r, Object.assign({}, o, { narrow: nar })) });
+    return Object.assign(A, { infoAside: true, blocks: (r, c, tab) => (tab && tab !== '정보' && B0 ? B0(r, c, tab) : I(r, true)), page: Object.assign({}, P0, { blocks: (r, c, tab) => (tab && tab !== '정보' && B0 ? B0(r, c, tab) : I(r, false)) }) }); }
+
+  // ── 진도 덧붙임 — 일반 표 + 단계 칩(명세 prog) 위에 얹는 것만: 단계 색 · 빈 화면 안내 · 칸 선언(교재 · 값 막대) · 줄 메뉴 · 보조창 '진도 기록' 탭 · 정보 줄(lib-info.js lbInfo) · 진도 계산 연결(lib-seed.js progRowsX). 옛 손글 블록 prog-block.js(261213 지움) ──
   plZT() { return [{ tab: '진도 기록', em: (r) => this.progEm(r) }]; }
   plRowMenu(r) { return this.progRowMenu(r); }
   plColX(n) {
@@ -8649,27 +8654,21 @@ class Component extends DCLogic {
       '진도율': { get: (r) => (r.rate == null || r.rate === '' ? '' : Math.round(r.rate * 100) + '%'), key: 'rate', ro: true, ph: '학습기록에서', ratio: true, bar: 'p' },   /* ratio = 값 0~1(1 = 100%) → 목록 값 막대에서 퍼센트를 고를 수 있음 */
       '개별 학생': { get: (r) => r.stu, key: 'stu', ph: '비우면 클래스 전체' } };
     return X[n] || null; }
-  SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(), P = this.PS(), ST = (n, fb) => (this.optColOf('진도 단계', n) || ['', fb])[1];
+  SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(), ST = (n, fb) => (this.optColOf('진도 단계', n) || ['', fb])[1];
     const color = { '진행 중': ST('진행 중', this.optClr('초록')[1]), '다음': ST('다음', this.optClr('파랑')[1]), '미사용': ST('미사용', this.optClr('노랑')[1]), '완료': ST('완료', this.optClr('기본')[1]) };
     const go = [{ tab: '진행 중', label: '진행 중 진도 보러 가기' }], how = { '미사용': '이 학생이 안 쓰는 교재는 줄 메뉴 [미사용으로 표시]로 여기에 둡니다(교재비에서 빠집니다)', '완료': '진행 중 진도를 줄 메뉴 [완료로 이동]로 이동하면 여기로 옵니다' };
     s.tabs = s.tabs.map((t) => Object.assign({}, t, { color: color[t.label], empty: how[t.label] ? { how: how[t.label], go } : { add: true } }));
     s.cardAr = 1; s.addTip = '진도는 학습기록에 나간 단원을 적으면 저절로 올라갑니다 · 여기서는 교재 줄과 단계만 생성합니다'; s.mvText = '단계 칩에서 이동합니다'; s.cardNote = '과목 색 표지';
     s.rows = () => this.progData(); s.cover = (r) => this.subC()[r.subject];
     s.aside.head = (r) => ({ info: [r.book, r.unit] });   /* 제목 열 = 클래스(한 줄 = 클래스 × 교재, 학생 개별은 예외 줄) · 현재 단원 · 진도율은 학습기록에서 읽음(대표 261211) */
+    this.lbAside(s.aside, { title: '진도 정보', menu: ['라이브러리', '진도'], mk: { '교재': '교재' } });   /* 정보 탭 = 학생 · 학교와 같은 정보 줄 부품(5-5, 대표 261221 Q46) — 현재 단원은 고치면 진도 위치만 바뀜(학습기록은 그대로) · 진도율은 자동 */
     s.hooks = Object.assign({}, s.hooks, { addRow: () => this.progAdd(), newRow: () => ({ stu: '', book: '', subject: '', unit: '', rate: 0, status: '다음' }), edBuild: (r) => this.progEdBuild(r), edCommit: () => this.progEdCommit(), bkOpen: () => this.flash('진도는 여러 건 한 번에 추가를 아직 쓰지 않습니다') });
     s.print = { sens: /$^/, warn: '', sub: (d) => [d.name, d.book, d.status], boxes: [['info', '기본 정보']],
       detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['클래스', d.name], ['개별 학생', d.stu], ['교재', d.book], ['현재 단원', d.unit], ['진도율', Math.round((d.rate || 0) * 100) + '%']].map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] };
     s.rowAct = () => {};
     s.chart = { x: '클래스', y: '진도율', kind: 'hbar' };   /* 차트 보기 처음 값: 클래스별 진도율 평균(퍼센트) */
     s.list = { pre: '', val: '진도율', lm: 'p' };   /* 목록: 처음부터 값 막대 = 진도율 · 퍼센트 */
-    const pct = (r) => Math.round((r.rate || 0) * 100) + '%', slow = () => this.progData().filter((r) => r.status === '진행 중' && (Number(r.rate) || 0) < 0.3);
-    const K = [this.optClr('초록')[1], this.optClr('파랑')[1]];
-    s.dash = this.dashTable(Object.assign({}, P.dash, { kpi: P.dash.kpi.map((k, i) => (K[i] ? Object.assign({}, k, { ink: K[i] }) : k)) }), { t: P.title, unit: P.unit, rows: () => this.progData(),
-      cols: [{ name: '클래스', type: 'sel', get: (r) => r.name }, { name: '교재', type: 'sel', get: (r) => r.book }, { name: '과목', type: 'sel', get: (r) => r.subject }, { name: '영역', type: 'sel', get: (r) => this.progArea(r.subject) }, { name: '현재 단원', type: 'text', get: (r) => r.unit }, { name: '진도율', type: 'text', get: pct }, { name: '개별 학생', type: 'text', get: (r) => r.stu }],
-      extra: { slow: { t: '진도가 더딘 반', unit: '건', rows: slow, cols: [{ n: '클래스', k: 'text', get: (r) => r.name }, { n: '상태', k: 'opt', get: (r) => r.status }], line: (r) => ({ t: r.name, s: r.book + ' · ' + (r.unit || '단원 전'), b: pct(r), dot: this.optClr('빨강')[1] }) } } });   /* 현황: 클래스별 진도율 막대는 공용 값 막대 차트가 나오면 바꿈(그동안 목록) */
     return (this._spX = s); }
-  // 과목 → 영역: 옵션 읽기 optSubjInfo(subj-pick)가 조립돼 있으면 그것, 없으면 옵션 과목 줄의 소속(p) · 옵션 처음 값
-  progArea(s) { if (!s) return ''; if (this.optSubjInfo) { const i = this.optSubjInfo(s); return (i && i.cat) || ''; } const m = this.optRows('과목').find((x) => String(x.n) === String(s)), d = ((this.optD0 ? this.optD0() : this.OPTD())['과목'] || []).find((x) => x.n === s); return String((m && m.p) || (d && d.p) || ''); }
   // 줄 계산 = 공용 lib-seed.js progRowsX(홈 같은 다른 화면도 progRows()로 같은 값을 읽음 — 계산 한 벌). 예시는 tools/menus/library/seed-prog.js(체험 데이터)
   progData() { return this.progRowsX(this.state.lx || {}); }
   progRowMenu(r) { return [{ label: r.status === '다음' ? '진행 중으로 시작' : r.status === '진행 중' ? '완료로 이동' : '진행 중으로 되돌리기', sub: '', d: 'M21 8v13H3V8M1 3h22v5H1zM10 12h4', pick: () => this.progMove(r) }].concat(r.status !== '미사용' ? [{ label: '미사용으로 표시', sub: '이 학생은 안 씀 — 교재비에서 빠집니다', d: 'M18 6L6 18M6 6l12 12', pick: () => this.progMove(r, '미사용') }] : []); }
