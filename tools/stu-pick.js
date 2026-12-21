@@ -13,6 +13,7 @@
   axOpts(a, r) {
     const X = this.AX(); if ((X.opts || {})[a]) return X.opts[a].slice(); if (a === '상태') return this.TS().slice(); if (this.schOptsOf && (a === '학교' || a === '학년')) { const z = this.schOptsOf(a, r); if (z) return z; }   /* ⑦ 학교 = 학교 메뉴 · 학년 = 그 학교급(대표 261211) */ 
     const have = this.stuData().filter((x) => !r || !this.axSame || this.axSame(x, r)).map((x) => this.attrText(x, a)).filter((t, i, L) => t && L.indexOf(t) === i);
+    { const c = (this.COLS() || []).find((x) => x.name === a), T = c && !Array.isArray(c.opt) && this.propOptList ? this.propOptList(c, a) : ''; if (T) { const L = this.optNames(T); return L.concat(have.filter((t) => !L.includes(t))); } }   /* 옵션 목록이 있는 칸 = 옵션 목록 그대로(값 · 순서 한 곳, 대표 261220 '문의 경로 개수가 안 맞아') — 목록에 없는 옛 값만 뒤에 */
     if (!this.isStuCol(a)) return have.sort((x, y) => x.localeCompare(y, 'ko'));
     const S = this.stuNames(), I = this.stuIdx ? this.stuIdx() : []; return S.concat(have.filter((t) => !S.includes(t) && !I.some((y) => y.name === String(t).split('\u2063')[0].trim())).sort((x, y) => x.localeCompare(y, 'ko')));
   }

@@ -29,6 +29,7 @@ module.exports = function () {
   axOpts(a, r) {
     const X = this.AX(); if ((X.opts || {})[a]) return X.opts[a].slice(); if (a === '상태') return this.TS().slice();
     const have = this.stuData().filter((x) => !r || !this.axSame || this.axSame(x, r)).map((x) => this.attrText(x, a)).filter((t, i, L) => t && L.indexOf(t) === i);
+    { const c = (this.COLS() || []).find((x) => x.name === a), T = c && !Array.isArray(c.opt) && this.propOptList ? this.propOptList(c, a) : ''; if (T) { const L = this.optNames(T); return L.concat(have.filter((t) => !L.includes(t))); } }   /* 옵션 목록이 있는 칸 = 옵션 목록 그대로(값 · 순서 한 곳, 대표 261220 '문의 경로 개수가 안 맞아') — 목록에 없는 옛 값만 뒤에 */
     if (a !== '과목') return have.sort((x, y) => x.localeCompare(y, 'ko'));
     const S = this.subjNames(); return S.concat(have.filter((t) => !S.includes(t)).sort((x, y) => x.localeCompare(y, 'ko')));
   }
