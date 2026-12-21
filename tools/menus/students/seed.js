@@ -36,7 +36,7 @@ X.stuIdOf = function (name) { for (var i = 0; i < stu.length; i++) if (stu[i][0]
 scr('stu', { add: stu.map(function (s, i) {
   var iq = day(s[5]), t = s[5] === 0 ? p2(Math.max(9, new Date().getHours() - 1)) + ':10' : p2(14 + (i % 6)) + ':' + p2((i * 7) % 60);
   return { nid: 'demo-stu-' + (i + 1), name: NM('학생', s[0], 1), school: NM('학교', s[1]), grade: s[2], gender: s[3], bd: bd(s[2], s[4][0], s[4][1]), sp: s[2] === '초6' ? '' : ph(i + 1),
-    gp: { '어머니': ph(i + 4) }, gpo: ['어머니'], ge: '어머니', pr: '어머니', pp: ph(i + 4), iq: dot(iq) + ' ' + t, src: s[6], want: '', addr: '', hold: s[7],
+    gp: s[0] === '강다은' ? {} : { '어머니': ph(i + 4) }, gpo: s[0] === '강다은' ? [] : ['어머니'], ge: '어머니', pr: s[0] === '강다은' ? '' : '어머니', pp: s[0] === '강다은' ? '' : ph(i + 4),   /* 강다은 = 보호자 연락처 없음 예시(학생 목록 할 일 도우미 '보호자 연락처 없음' — 6-4) */ iq: dot(iq) + ' ' + t, src: s[6], want: '', addr: '', hold: s[7],
     sch: s[0] === '문채원' ? [{ school: NM('학교', '하다고등학교'), lv: '고', from: '2026.03', to: '' }, { school: NM('학교', '새봄중학교'), lv: '중', from: '2023.03', to: '2026.02' }] : null,   /* 학적(학교 이력, 서버 판 83 학적목록 같은 모양) 예시 — 지금 줄 + 지난 학교 1줄 */ cl: s[0] === '최민호' ? { on: day(-20), why: '비용' } : s[0] === '신유나' ? { on: day(-30), why: '다른 학원' } : null };   /* 문의 종료(inquiry_closed_on · reason) 예시 — 서버 모드는 srv-stu-fields가 같은 이름 r.cl로 채움 */
 }).concat([
   { nid: 'demo-stu-x1', name: NM('학생', '하시현', 1), school: NM('학교', '하다초등학교'), grade: '초6', gender: '여학생', bd: bd('초6', 2, 17), sp: '', gp: { '아버지': ph(91) }, gpo: ['아버지'], ge: '아버지', pr: '아버지', pp: ph(91), iq: dot(day(-1)) + ' 15:20', src: '전화', want: '', addr: '', hold: false, sch: null, cl: null },   /* 문의학생 넷째(상담 단계 전화상담 · 방문상담 · 오리엔테이션 · 상담 전이 한 번씩 보이게 — 체험데이터-명세 ★1 ①~④) */
