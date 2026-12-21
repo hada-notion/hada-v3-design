@@ -1830,7 +1830,7 @@ const E=[
     else Object.assign(v, { emIc: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35', emTitle: this.slotSay('filtered', SN), emSub: '걸린 조건: ' + condT, emBtn: '필터 초기화', emBd: '1px solid #CFCCC5', emBg: '#FFFFFF', emInk: '#1F1E1B', emAct: condX });
     { const ST = this.slotState({ n: 1 }); if (ST === 'noread') { const RD = this.permOf().read; v.emptyOn = true; v.emLineOn = false; v.tblOn = false; v.cardsOn = false; Object.assign(v, { emIc: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', emTitle: this.slotSay('noRead', Object.assign({ why: RD.why }, SN)), emSub: '', emBtnOn: false, emGo: [], emBtn: '' }); } }
     if (this.slotState({ n: 1 }) === 'loading') { v.emLineT = this.slotSay('loading'); v.emLineX = false; Object.assign(v, { emIc: 'M12 3a9 9 0 1 0 9 9', emTitle: this.slotSay('loading'), emSub: this.slotSay('loadingSub'), emBtnOn: false, emGo: [], emBtn: '' }); }
-    { const TON = VW.mode === 0 && !chartTab && v.tblOn ? this.onChips() : []; v.tonL = TON; v.tonOn = TON.length > 0; }
+    { const TON = VW.mode === 0 && !chartTab && v.tblOn ? this.onChips() : [], TM = 3, MR = TON.slice(TM); v.tonL = TON.slice(0, TM); v.tonOn = TON.length > 0; v.tonMore = MR.length > 0; v.tonMoreN = '+' + MR.length; v.tonMoreT = MR.map((c) => c.t).join('\n'); }
     { const pk = data.filter((r) => sel[this.sk(r)]), names = pk.map((r) => r.name), keys = pk.map((r) => this.sk(r)), n = names.length;
       v.barOn = n > 0 && !chartTab; v.barText = n + this.SPEC().unit + ' 선택'; v.cardsPb = Math.max(n ? 84 : 24, this.fabPad()); v.tblMb = n ? 84 : 0; v.calPb = n ? 84 : 0;
       { const C0 = this.cfSpec(), CL = C0 ? data.filter((r) => sel[this.sk(r)] && this.cfOk(r)) : []; v.barCf = CL.length ? [{ label: CL.length + (C0.unit || this.SPEC().unit || '건') + ' ' + (C0.label || '확정'), d: 'M20 6 9 17l-5-5', pick: () => this.cfDo(CL) }] : []; }
@@ -2922,8 +2922,8 @@ const E=[
     const L0 = [{ label: '필터', i: 1, icon: 'M22 3H2l8 9.5V19l4 2v-8.5z' }, { label: '정렬', i: 2, icon: 'M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4' }, { label: '그룹화', i: 6, icon: 'M12 2 2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5', gr: 1 }, { label: '숨기기', i: 3, icon: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' }, { label: '레이아웃', i: 4, icon: [this.icn().tbl, this.icn().card, 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01', 'M3 4h18v18H3zM16 2v4M8 2v4M3 10h18', 'M18 20V10M12 20V4M6 20v-6', 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3', this.ckIcon(), null, 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM21 15l-5-5L5 21'][this.nvw(CF.vw).mode] || this.icn().tbl }].filter((t) => !(t.i === 6 && (this.nvw(CF.vw).mode === 3 || this.nvw(CF.vw).mode === 4)))
       .filter((b) => !b.gr || [0, 1, 2, 6, 8].includes(this.nvw(CF.vw).mode))
       .filter(() => !(this.isChart && this.isChart((this.state || {}).stab || 0)))
-      .map((b) => { const i = b.i, act = i === 1 ? CF.fl.rules.length > 0 : (i === 2 ? CF.so.length > 0 : (i === 6 ? CF.gr.length > 0 : false)), cnt = i === 1 ? CF.fl.rules.length : (i === 2 ? CF.so.length : (i === 6 ? CF.gr.length : 0)), open = st.pop === 't' + i, dty = !!D['t' + i];
-        return Object.assign({}, b, { k: 't' + i, on: open ? 'true' : 'false', dty: dty ? '1' : '0', bg: dty ? '#FDEBD9' : (open ? 'var(--강조-연한바탕, #E8EDF8)' : 'transparent'), ink: dty ? '#8A4A0B' : (open || act ? accent : '#2E2D29'), cOn: cnt > 0, cnt: String(cnt), tip: '', pick: (e) => this.popFrom(e, 't' + i) }); }); return L0.concat(this.sbEdTool(accent)); }
+      .map((b) => { const i = b.i, act = i === 1 ? CF.fl.rules.length > 0 : (i === 2 ? CF.so.length > 0 : (i === 6 ? CF.gr.length > 0 : false)), cnt = i === 1 ? CF.fl.rules.length : (i === 2 ? CF.so.length : (i === 6 ? CF.gr.length : 0)), open = st.pop === 't' + i, dty = !!D['t' + i], dk = '#8A4A0B';
+        return Object.assign({}, b, { k: 't' + i, on: open ? 'true' : 'false', dty: dty ? '1' : '0', bg: dty ? '#FDEBD9' : (open ? 'var(--강조-연한바탕, #E8EDF8)' : 'transparent'), ink: dty ? dk : (open || act ? accent : '#2E2D29'), cOn: cnt > 0, cnt: String(cnt), bc: dty ? dk : accent, tip: b.label + (cnt > 0 ? ' ' + cnt : ''), aria: b.label + (cnt > 0 ? ' ' + cnt + '개' : ''), pick: (e) => this.popFrom(e, 't' + i) }); }); return L0.concat(this.sbEdTool(accent)); }
 },
 {
   lyCur() { const j = (this.state || {}).stab || 0; if (!this.isChart || !this.isChart(j)) return 1; const D = this.dashSpec ? this.dashSpec(j) : null; return D && D.cols ? 1 : 2; }
@@ -2934,11 +2934,11 @@ const E=[
 {
   sbLy() { const cur = this.lyCur(), stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
     const T = [[1, '데이터베이스', '데이터베이스는 보기 하나가 페이지를 채우는 탭(표 · 목록 · 캘린더)에서 씁니다'], [2, '대시보드', '대시보드는 현황 탭(격자 카드)에서 씁니다']];
-    return this.segMake(T.map(([k, t, tip]) => ({ t, on: cur === k, dim: cur !== k, go: (e) => { stop(e); if (cur !== k) this.flash(tip); } })), { aria: '레이아웃', st: 'flex:none;margin-right:8px' }); }
+    return this.segMake(T.map(([k, t, tip]) => ({ t, on: cur === k, dim: cur !== k, go: (e) => { stop(e); if (cur !== k) this.flash(tip); } })), { aria: '레이아웃', full: true }); }
 },
 {
   sbEdTool(accent) { const st = this.state; if (!this.isChart(st.stab || 0) || !this.dashSpec || !this.dashSpec() || this.lyCur() !== 2) return []; const ed = !!st.dEd;
-    return [{ label: ed ? '완료' : '편집', i: 'ed', k: 'ted', icon: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z', on: ed ? 'true' : 'false', dty: '0', bg: ed ? 'var(--강조-연한바탕, #E8EDF8)' : 'transparent', ink: ed ? accent : '#2E2D29', cOn: false, cnt: '0', tip: '', pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState(ed ? { dEd: false, dAdd: false, dDrag: null } : { dEd: true, dg: 0, chg: null, chPop: false, dAdd: false, pop: null }); } }]; }
+    return [{ label: ed ? '완료' : '편집', i: 'ed', k: 'ted', icon: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z', on: ed ? 'true' : 'false', dty: '0', bg: ed ? 'var(--강조-연한바탕, #E8EDF8)' : 'transparent', ink: ed ? accent : '#2E2D29', cOn: false, cnt: '0', bc: accent, tip: ed ? '완료' : '편집', aria: ed ? '완료' : '편집', pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState(ed ? { dEd: false, dAdd: false, dDrag: null } : { dEd: true, dg: 0, chg: null, chPop: false, dAdd: false, pop: null }); } }]; }
 },
 {
   sbOn() { if ((typeof this.pcInfo === 'function' && this.pcInfo())) return false; return !!(this.state.sbT || {})[this.keyOf()]; }
@@ -3130,7 +3130,7 @@ const E=[
 },
 {
   lyPop(v) {
-    v.lyOn = false; v.lyTops = [];
+    v.lyOn = true; v.lySeg = this.sbLy();
   }
 },
 {
@@ -8585,7 +8585,7 @@ const E=[
         const GRY = { '회색-1': '#FFFFFF', '회색-2': '#EFEEEB', '회색-2.2': '#E3E1DC', '회색-3': '#CFCCC5', '회색-6': '#6B6962', '회색-8': '#2E2D29', '회색-9': '#1F1E1B' };
         const pickVp = (g, d) => () => { const cur = this.vpOf(NV), gg = VG.find((x) => x.k === g), ds = gg ? gg.details.filter((x) => x.show) : [], dd = d || (ds.find((x) => x.k === VGS[g]) || ds.find((x) => x.k === this.vpDet(g, NV)) || ds[0] || {}).k; if (!dd || (!d && cur.g === g) || (cur.g === g && cur.d === dd)) return; setV(Object.assign({}, this.vpPatch(g, dd, NV), { vg: Object.assign({}, VGS, { [cur.g]: cur.d, [g]: dd }) })); };
         const RV = typeof VIEWPOP !== 'undefined' ? VIEWPOP.vals({ groups: VG, cur: CUR, pick: pickVp }, { c: (n) => GRY[n], ca: (n, al) => { const [r, g2, b2] = HX(GRY[n]); return 'rgba(' + r + ',' + g2 + ',' + b2 + ',' + al + ')'; }, icon: (n) => (FE[n] ? FE[n][0] : ''), acc: { 강조: v.accent, 연한바탕: this.accRes('var(--강조-연한바탕, #E8EDF8)') } }) : { vp: { on: false, tops: [], subs: [] } };
-        v.vp = Object.assign(RV.vp, { phOn: CUR.g === '피드' || (CUR.d === '교차표' && !!this.SPEC().matrix), ph: '이 보기는 고를 옵션이 없습니다' }); v.vpOff = typeof VIEWPOP === 'undefined';
+        v.vp = Object.assign(RV.vp, { phOn: CUR.g === '피드' || (CUR.d === '교차표' && !!this.SPEC().matrix), ph: '이 보기는 고를 옵션이 없습니다' }); v.vpOff = typeof VIEWPOP === 'undefined'; if (v.lyOn) v.vp.shadow = 'none';
         const GI = { 표: 'table', 목록: 'list', 갤러리: 'image', 캘린더: 'calendar', 피드: 'message-square', 요약: 'bar-chart-2' }; v.vModes = !v.vpOff ? [] : VG.filter((g) => g.show).map((g) => { const on = g.k === CUR.g; return { label: g.k, d: FE[GI[g.k]] ? FE[GI[g.k]][0] : '', bw: on ? 2 : 1, line: on ? v.accent : '#CFCCC5', bg: on ? '#F4F6FC' : '#FFFFFF', ink: on ? v.accent : '#2E2D29', pick: pickVp(g.k) }; }); }
       const seg = (labels, cur, key) => labels.map((l, i) => ({ label: l, bg: i === cur ? 'var(--강조-연한바탕, #E8EDF8)' : '#FFFFFF', ink: i === cur ? v.accent : '#2E2D29', wt: i === cur ? 700 : 500, bd: i === cur ? 'none' : 'inset 0 0 0 1px #E3E1DC', pick: () => setV({ [key]: i }) }));
       v.vCs = seg(['작게', '보통', '크게'], NV.cs, 'cs'); v.vTp = seg(['표지에', '아래에', '둘 다'], NV.tp, 'tp'); v.vTpOn = NV.ar > 0 && NV.mode === 8; v.vAl = seg(['기본', '표지 위', '카드 아래'], NV.al, 'al'); v.vAlOn = NV.ar > 0 && NV.mode === 8; v.vGrOn = NV.ar === 0 && NV.mode === 8; v.vGr = seg(['정사각 고정', '정보만큼 길어짐'], NV.gr || NV.bn ? 1 : 0, 'gr'); v.vBn = seg(['위 이미지 띠 보임', '숨김'], NV.bn ? 1 : 0, 'bn');
