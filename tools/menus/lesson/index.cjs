@@ -26,10 +26,8 @@ module.exports = {
   { id: "makeup", noScreen: true, after: "lesson", inj: true, ro: { '학생': '출결에서 결석으로 체크하면 저절로 생깁니다. 배정 · 보강 안 함은 출결 > 보강에서 합니다.', '보강 날짜': '출결 > 보강에서 배정한 보강 시간입니다.', '시간': '출결 > 보강에서 배정한 보강 시간입니다.' }, help: { '원래 수업': '빠진 수업입니다. 결석·휴강한 그 날 수업을 적습니다.' }, file: "Makeups.dc.html", m: [7, 2], nav: { tab: '배정 전' }, title: "보강", tn: "보강", ttl: { t: ['원래 수업'], tDef: '보강', s: ['학생', '보강 날짜'] }, noun: "보강", unit: "건",
     tabs: ["배정 전", "배정됨", "완료"], stChips: { vals: ["배정 전", "배정됨", "완료"], now: ["배정 전", "배정됨"], view: "전체", label: "상태" }, cols: ["학생", "원래 수업", "보강 날짜", "시간", "강사", "강의실", "사유"], cal: { "날짜": "보강 날짜", "일시": "시간", "종류": "상태", view: 1, views: ["주간", "월간"], ov: { who: "강사", room: true } }, date: ["보강 날짜"], dateDecl: { "보강 날짜": { kind: "date", pair: "single", src: "input", note: "C11 보강 수업 날짜(lessons.lesson_date) · 배정 때 `보강 잡기` 창에서 정함, 표에서는 읽기(ro)" } }, sel: ["학생", "강사", "사유"],
     rows: [] },
-  { id: "slog", noScreen: true, dash: DASH.slog, after: "prog", file: "StudyLogs.dc.html", m: [7, 3], title: "학습기록", tn: "기록", ttl: { t: ['교재'], tDef: '학습기록', s: ['학생', '날짜'] }, noun: "기록", unit: "건",
-    tabs: ["학습기록", "이번 주", "지난 기록"], stChips: { vals: ["이번 주", "지난 기록"], now: ["이번 주"], view: "전체", label: "기간" },
-    /* 학습기록 1:3(탭설계-05 1-1): 왼쪽 = 쓰기 전 수업(수업 DB, 끝난 수업 중 기록 안 쓴 것) · 오른쪽 = 학습기록 목록. 단끼리 거르지 않음(link 없음) */
-    tabDash: { "학습기록": { cols: "R", left: { src: "screen:lessonstd", t: "쓰기 전 수업", unit: "회", kinds: ["list"], where: { "상태": "완료", "기록": "작성 전" }, line: { t: "{클래스}", s: "{날짜} {시간}", b: "작성 전" }, sort: "날짜", none: "기록 쓸 수업이 없습니다" }, right: { src: "screen:slogstd", t: "학습기록", unit: "건", kinds: ["list"], line: { t: "{학생}", s: "{날짜} · {교재}" }, sort: "-날짜", none: "아직 학습기록이 없습니다" } } },
+  { id: "slog", noScreen: true, after: "prog", file: "StudyLogs.dc.html", m: [7, 3], title: "학습기록", tn: "기록", ttl: { t: ['교재'], tDef: '학습기록', s: ['학생', '날짜'] }, noun: "기록", unit: "건",
+    tabs: ["이번 주", "지난 기록"], stChips: { vals: ["이번 주", "지난 기록"], now: ["이번 주"], view: "학습기록", label: "기간" },   // 처음 보기 = 표(5-메뉴 넓히기 ①) — 1:3 단(쓰기 전 수업 · 목록)은 걷어 냄(현황 꼴)
     cols: ["학생", "수업", "날짜", "교재", "나간 단원", "과제", "평가", "학부모에게 보임", "내용"], date: ["날짜"], sel: ["학생", "과제", "평가", "학부모에게 보임"],
     doc: "내용",   // 기록 탭 편집기(대표 261211)
     rows: [] },
@@ -65,7 +63,7 @@ module.exports = {
   extra: {
     task: { inj: true, wrap: true, files: ["../menus/lesson/sub-store.js", "../menus/lesson/task-aside.js"] },
     exam: { inj: true, wrap: true, files: ["../menus/lesson/sub-store.js", "../menus/lesson/exam-aside.js"] },
-    slog: { wrap: true, files: ["../menus/lesson/sub-store.js", "../menus/lesson/slog-extra.js"] },
+    slog: { wrap: true, files: ["plain-info.js", "../menus/lesson/sub-store.js", "../menus/lesson/slog-extra.js"] },
     lesson: { inj: true, wrap: true, files: ["att-rows.js", "../lesson-vals.js", "../lesson-count.js", "../menus/lesson/lesson-open.js", "../menus/lesson/lesson-aside.js", "../menus/lesson/lesson-extra.js"], src: true },
     rtstd: { wrap: true, files: ["../rec-store.js", "../menus/lesson/routine-extra.js"] },
     attck: { inj: true, wrap: true, files: ["att-rows.js", "plain-info.js", "../menus/lesson/att-extra.js"] },
