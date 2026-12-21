@@ -106,10 +106,10 @@
   /* 날짜 꼴 글이면 짧은 날짜(어제 · 오늘 · 내일 + 요일, 12/18(금)), 아니면 그대로 — 종류 선언이 없는 짧은 자리(대시 보조 글 · 폰 값)용 */
   propShortAuto(v) { const t = String(v == null ? '' : v); return this.propDateShow(t) || t; }
   propLinkText(c, v, r) { if (!c || c.chip || c.btn || c.badge || c.acts || c.optChip) return null; const k = this.propLinkKind(c); if (k !== '날짜' && k !== '학교' && k !== '학생') return null; const L = this.propLink(k, v, r); return L ? { name: L.name, tail: L.tail } : null; }
-  /* 표 칸(mkCell)이 먼저 묻는 곳 — 학생 열은 mkCell이 이미 같은 꼴로 그리므로 날짜 · 학교만 */
+  /* 표 칸(mkCell)이 묻는 곳 — 이어진 값(학교 · 학생 · 클래스 · 직원 · 교재)은 mkCell이 이어진 값 부품(lxOf)으로 먼저 그리므로 날짜 · 관만 */
   propLinkCell(r, a, c) { const k = this.propLinkKind(c);
     if (k === '관' && c && !c.chip && !c.btn && !c.badge) { const t = this.attrText(r, a); if (!t) return null; return { isP: true, pp: [{ t, rd: '⟦값:모서리-작은⟧px', ini: t.slice(0, 1), bgi: 'none', bg: '⟦값:강조-연한바탕⟧', ink: '⟦값:강조⟧', sz: 20, fs: 11, cur: 'inherit', tip: '', go: () => {} }] }; }   /* 관 = 머리글자 배지(모서리-작은) + 이름 — 아바타 조각에 모서리만 바꿔 씀(대표 261214 ⑤) */
-    if (k !== '날짜' && k !== '학교') return null; const L = this.propLinkText(c, this.attrText(r, a), r); return L ? { isX: true, text: L.name, meta: L.tail } : null; }
+    if (k !== '날짜') return null; const L = this.propLinkText(c, this.attrText(r, a), r); return L ? { isX: true, text: L.name, meta: L.tail } : null; }
   /* 이름 칸 꼬리(표 isN · 대표 261214 ②): 이름 칸이 학생이면 학교 · 학년, 학교면 초 · 중 · 고. 이름 칸 종류 = 명세 tnLink('학생' 등) → 없으면 이름 칸 이름(SPEC().tn)으로 */
   ttlOf(r) {   /* 줄 제목 = 큰 글씨 무엇 + 작은 글씨 누구 · 언제(대표 261217 '진행시켜' — 서버 제목 틀의 두 부분): 명세 ttl { t: [칸 이름 | '@'(줄 이름)], tSuf?, strip?(앞에서 뺄 칸), tDef?, s: [칸 이름 | '@'] } — 화면 표시만, 줄 이름(저장 열쇠)은 그대로 */
     const D = this.SPEC().ttl; if (!D || !r || !r.name) return null;

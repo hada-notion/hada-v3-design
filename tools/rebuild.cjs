@@ -31,7 +31,7 @@ const runS = (label, file, args, soft) => (SHEETS ? run(label, file, args, soft)
 function coreParts(dry) {   /* dry = 쓰지 않고 다른 곳만 셈(--check, 대표 작업 261213 ①) */
   const CD = T("menus/parts/core/"); let n = 0;
   /* 부품 파일 안의 표지도 같은 방법으로 먼저 채움(원본 하나: lk-btns → title-row · head-links, 대표 작업 261213 ④). 그 뒤 코어 조각 */
-  const PF = ["menus/parts/title-row.html", "parts/head-links.html", "parts/tpl/confirm-box.html"].map((x) => T(x)), FL = PF.concat(fs.readdirSync(CD).filter((x) => x.endsWith(".txt")).map((x) => CD + x));
+  const PF = ["parts/tpl/pick-rows.html", "parts/tpl/table-grid.html", "parts/tpl/info-rows.html", "menus/parts/title-row.html", "parts/head-links.html", "parts/tpl/confirm-box.html"].map((x) => T(x)), FL = PF.concat(fs.readdirSync(CD).filter((x) => x.endsWith(".txt")).map((x) => CD + x));
   for (const F of FL) { const f = path.relative(ROOT, F);
     let s = fs.readFileSync(F, "utf8"), t = s;
     const RE = /(?:<!--|\/\*) ▼부품:(\S+) 원본 (\S+)(?: 값 (\S+))? ·[^\n]*?(?:-->|\*\/)/g; let m; const hits = [];   /* "값 <이름>" = 같은 부품을 다른 값 이름으로(pn → recPn) 붙임 */
@@ -52,6 +52,7 @@ if (argv.includes("--sync-src")) {   /* 원본 사본 구역만 맞춤 — 생�
   run("고르기 줄 사본", "parts/gen-pick-rows.cjs");
   run("옵션 처음 값 생성(설정 opt-spec → 공용 OPTD)", "menus/settings/gen-optd.cjs");
   coreParts();
+  { const r = cp.spawnSync(process.execPath, [T("parts/gen-pick-rows.cjs")], { cwd: ROOT, encoding: "utf8" }); console.log((r.status ? "✗ " : "✓ ") + "고르기 줄 사본(이어진 값 틀을 채운 pick-rows로 다시)"); if (r.status) bad++; } coreParts();   /* pick-rows 안 ▼부품:linked-val이 위 coreParts에서 채워지므로 사본을 한 번 더(D3). 원본을 다시 쓰는 일이라 값 풀기(inject-hook) 없이 돌림 */
   console.log("원본 사본 구역을 맞췄습니다 — git diff로 확인하고 원본 변경을 커밋하세요(그다음 node tools/rebuild.cjs).");
   process.exit(bad ? 1 : 0);
 }
