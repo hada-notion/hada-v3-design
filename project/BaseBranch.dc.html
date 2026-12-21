@@ -55,7 +55,7 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 @media (prefers-reduced-motion:reduce){aside[aria-label^="채팅 ·"] button[aria-label="채팅 접기"],aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]{transition:none}}
 /* 접힘 띠의 「채팅 펴기」는 늘 보임(펴는 입구 — 아이콘이 안 보이면 못 찾음, 대표 261214). 숨김은 펼친 칸의 « 접기만 */
 aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]{opacity:1!important}
-/* 머리 접힘(대표 261215 "스크롤과 상관없이 접고 펼치는 단추로"): 넓은 꼴(≥680)은 제목 줄 오른쪽 끝 ^ · 접으면 탭 줄 맨 왼쪽 ˅ 단추로만 접고 펴며 전환은 즉시. 접으면 제목 줄만 사라지고 탭·도구 줄은 남음(위 간격 = 펼친 상태와 같은 간격-틀). 좁은 꼴(≤679)은 지금처럼 본문 스크롤로 접힘(전환 180ms). 숫자는 코드 HF 한 곳 → 변수(--hdur). 접은 상태는 브라우저 저장 hada-v3-hfold(사용자 한 사람 · 메뉴 페이지와 개별 페이지가 같은 값) */
+/* 머리 접힘(대표 261215 "스크롤과 상관없이 접고 펼치는 단추로"): 넓은 꼴(≥680)은 제목 줄 오른쪽 끝 ^ · 접으면 탭 줄 맨 왼쪽 ˅ 단추로만 접고 펴며 전환은 즉시. 접으면 제목 줄만 사라지고 탭·도구 줄은 남음(위 간격 = 펼친 상태와 같은 간격-틀). 좁은 꼴(≤679)은 지금처럼 본문 스크롤로 접힘(전환 180ms). 숫자는 코드 HF 한 곳 → 변수(--hdur). 접은 상태는 브라우저 저장 hada-v3-hfold(메뉴 페이지) · hada-v3-hfold-pg(개별 페이지) — 사용자 한 사람, 둘은 따로 기억 */
 [data-pghead]{position:relative}
 [data-part="머리 접기"]{position:absolute;right:24px;top:calc(24px + 2px);width:36px;height:36px;padding:0;border:0;border-radius:8px;background:transparent;color:#6B6962;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;z-index:2}
 [data-part="머리 접기"]:hover{background:#EFEEEB}[data-part="머리 접기"] svg{width:18px;height:18px}[data-root]:not([data-nar="1"]) [data-pghead]>div:first-child{padding-right:calc(36px + 8px)}   /* 접기 단추 = 제목 줄 오른쪽 끝(대표 261221 머리접기-보조창-단추 "접히는 대상 옆") — 메뉴 페이지 · 개별 페이지 같음. 접으면 탭 줄 맨 왼쪽에 작은 펼치기(아래 hfold 규칙) */
@@ -896,12 +896,12 @@ class Component extends DCLogic {
     if (!same) { try { if (typeof this.HK === 'function') this.HK().endNew(); } catch (e) { /* 틀 단독 · 줄 없음 */ } }
     this.setState(same ? patch : Object.assign({ aside: false, none: true, pg: false, apg: null, emDr: null, chg: null }, patch)); }
   frHeadFold(v) {
-    const HF = { 위줄: 56, 머리: 134, 접힘: 44, 접힘거리: 24, 펼침거리: 8, 시간: 180 }, KEY = 'hada-v3-hfold';   /* 크기 px는 숫자 그대로(값·부품 규칙) */
+    const HF = { 위줄: 56, 머리: 134, 접힘: 44, 접힘거리: 24, 펼침거리: 8, 시간: 180 }, KEY = typeof window !== 'undefined' && window.location && /[?&]pc=/.test(window.location.search || '') ? 'hada-v3-hfold-pg' : 'hada-v3-hfold';   /* 개별 페이지(끼운 화면 주소 pc)와 메뉴 페이지는 접힘을 따로 기억 — 개별 페이지에서 접고 X로 돌아오면 메뉴 머리까지 접혀 있던 것(대표 261221 검수) */   /* 크기 px는 숫자 그대로(값·부품 규칙) */
     const nar = this.frNar(), S = this.state || {}, on = nar ? !!S.hfold : !!S.hfu;   /* 좁은 꼴 = 본문 스크롤로(hfold), 넓은 꼴 = 단추로만(hfu, 브라우저 저장) */
     v.hfOn = on ? '1' : '0'; v.hfTop = HF.위줄; v.hfMin = on ? HF.접힘 : HF.머리; v.hfDur = HF.시간;
     v.hfLabel = on ? '머리 펴기' : '머리 접기'; v.hfExp = on ? 'false' : 'true'; v.hfIcon = on ? 'M6 9l6 6 6-6' : 'M18 15l-6-6-6 6';
     v.hfToggle = () => { const nx = !(this.state && this.state.hfu); try { localStorage.setItem(KEY, nx ? '1' : '0'); } catch (e) { /* 저장 못 해도 이번엔 동작 */ } this.setState({ hfu: nx }); };
-    if (!this._hfInit && typeof window !== 'undefined') { this._hfInit = true; const rd = () => { try { const on1 = localStorage.getItem(KEY) === '1'; if (!!(this.state && this.state.hfu) !== on1) this.setState({ hfu: on1 }); } catch (e) { /* 기본 펼침 */ } }; setTimeout(rd, 0); if (window.addEventListener) { window.addEventListener('storage', (e) => { if (!e || e.key === KEY) rd(); }); window.addEventListener('focus', rd); } if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', rd); }   /* 머리 접기는 모든 메뉴 · 개별 페이지 한 값(대표 261217) — 다른 창에서 바꾸면 열린 페이지도 바로 따라감 */   /* 저장 실패해도 기본 펼침 */
+    if (!this._hfInit && typeof window !== 'undefined') { this._hfInit = true; const rd = () => { try { const on1 = localStorage.getItem(KEY) === '1'; if (!!(this.state && this.state.hfu) !== on1) this.setState({ hfu: on1 }); } catch (e) { /* 기본 펼침 */ } }; setTimeout(rd, 0); if (window.addEventListener) { window.addEventListener('storage', (e) => { if (!e || e.key === KEY) rd(); }); window.addEventListener('focus', rd); } if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', rd); }   /* 머리 접기는 메뉴 페이지끼리 한 값 · 개별 페이지끼리 한 값(261221 — 처음 261217 '모두 한 값') — 다른 창에서 바꾸면 열린 페이지도 바로 따라감 */   /* 저장 실패해도 기본 펼침 */
     if (typeof document !== 'undefined' && document.addEventListener && !this._hfScroll) {
       this._hfScroll = (e) => { if (!this.frNar()) return; const t = e && e.target; if (!t || t === document || !t.closest || !t.closest('[data-pgmain]')) return;   /* 좁은 꼴만: 본문 안 스크롤(보조창 · 머리 · 사이드는 뺌) */
         const cur = !!(this.state && this.state.hfold), top = t.scrollTop || 0;

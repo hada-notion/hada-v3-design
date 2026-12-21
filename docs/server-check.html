@@ -5,7 +5,7 @@
 body{margin:0;font:14px/1.5 system-ui,"Malgun Gothic",sans-serif;color:#1F1E1B;background:#F7F6F3}
 main{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
 h1{font-size:20px;margin:0 0 4px}.sub{color:#6B6962;margin:0 0 16px}
-.card{background:#FFFFFF;border:1px solid #E4E2DC;border-radius:10px;padding:16px;margin:0 0 14px}
+.card{background:#FFFFFF;border:1px solid #E4E2DC;border-radius:8px;padding:16px;margin:0 0 14px}
 .card h2{font-size:15px;margin:0 0 8px}
 button{font:inherit;padding:7px 14px;border-radius:8px;border:1px solid #C9C6BD;background:#FFFFFF;cursor:pointer}
 button.p{background:#2B4C9B;color:#FFFFFF;border-color:#2B4C9B}
@@ -191,7 +191,7 @@ window.hadaSrv = (function () {
       var m = S.me || {}, L = LV[S.live.state] || LV.off;
       h = '<div class="card"><div class="row"><b>' + esc(S.email) + '</b><span class="pill">' + esc(m.role || '') + '</span><span class="pill">관 ' + ((m.branch_names || []).length) + '개: ' + esc((m.branch_names || []).map(function (b) { return b.name; }).join(', ')) + '</span>'
         + '<span class="pill ' + L[1] + '">실시간 ' + L[0] + (S.live.of ? ' ' + S.live.n + '/' + S.live.of : '') + '</span><span style="flex:1"></span><button data-a="reload">다시 읽기</button><button data-a="logout">로그아웃</button></div></div>';
-      h += '<div class="card"><div class="row" style="margin-bottom:10px">' + SLICES.map(function (n) { var d = S.data[n]; return '<button data-a="open" data-n="' + n + '"' + (n === S.open ? ' class="p"' : '') + '>' + n + (d ? (d.ok ? ' · ' + (d.rows || []).length : ' · 오류') : '') + '</button>'; }).join('') + '</div>' + tbl(S.data[S.open], S.open) + '</div>';
+      h += '<div class="card"><div class="row" style="margin-bottom:12px">' + SLICES.map(function (n) { var d = S.data[n]; return '<button data-a="open" data-n="' + n + '"' + (n === S.open ? ' class="p"' : '') + '>' + n + (d ? (d.ok ? ' · ' + (d.rows || []).length : ' · 오류') : '') + '</button>'; }).join('') + '</div>' + tbl(S.data[S.open], S.open) + '</div>';
       h += '<div class="card"><h2>접속자(프레즌스) 시험</h2><p class="note">같은 관 직원이 이 표를 열면 여기 보입니다. 다른 브라우저에서 같은 계정이 아닌 직원 계정으로 열어 확인하세요(같은 계정은 한 사람으로 셉니다). [표시용 — 저장 · 권한에는 쓰이지 않음]</p><div class="row"><span class="pill ' + (S.pr.state === 'on' ? 'on' : S.pr.state === 'denied' ? 'bad' : 'mid') + '">학생 표 통로 ' + ({ on: '연결됨', retry: '다시 입장하는 중', denied: '입장 거절', off: '꺼짐' }[S.pr.state] || S.pr.state) + '</span><button data-a="pres-sel">학생 1번 줄 이름 칸 선택</button><button data-a="pres-edit">편집 중으로</button><button data-a="pres-clear">벗어남</button></div><pre>' + esc(S.pr.peers.map(function (p) { return (p.me ? '(나) ' : '') + (p.name || p.key.slice(0, 6)) + '  ' + (p.mode === 'edit' ? '편집 중' : '보는 중') + (p.row !== '' ? '  줄=' + p.row + ' 칸=' + p.col : ''); }).join('\n') || '아직 없음') + '</pre></div>';
       h += '<div class="card"><h2>실시간 알림 기록</h2><p class="note">다른 사람이 고치면 여기에 한 줄이 생기고, 열려 있는 목록이 저절로 다시 읽힙니다. (값은 오지 않고 "바뀜"만 옵니다.)</p><pre>' + esc(S.log.slice(-30).join('\n') || '아직 없음') + '</pre></div>';
     }

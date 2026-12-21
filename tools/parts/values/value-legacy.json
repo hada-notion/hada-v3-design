@@ -168,12 +168,11 @@
  },
  "tools/mobile.css": {
   "날 border": 20,
-  "날 border-radius": 15,
+  "날 border-radius": 4,
   "날 box-shadow": 6,
   "날 font-size": 19,
   "날 line-height": 4,
-  "날 px 여백": 18,
-  "날 z-index": 4
+  "날 px 여백": 8
  },
  "tools/mode.js": {
   "날 border": 1,
@@ -683,8 +682,8 @@
   "날 border-radius": 1,
   "날 font-size": 5,
   "날 hex": 3,
-  "날 line-height": 9,
-  "날 px 여백": 11
+  "날 line-height": 8,
+  "날 px 여백": 7
  },
  "tools/parts/more-chip-lib.js": {
   "날 line-height": 1
@@ -948,11 +947,11 @@
  },
  "tools/parts/view-pop-lib.js": {
   "날 border": 1,
-  "날 border-radius": 3,
+  "날 border-radius": 2,
   "날 box-shadow": 1,
   "날 font-size": 4,
   "날 font-weight": 1,
-  "날 px 여백": 9
+  "날 px 여백": 4
  },
  "tools/parts/view-sheet-lib.cjs": {
   "날 border": 2,
@@ -990,16 +989,16 @@
   "날 border": 2,
   "날 hex": 26,
   "날 line-height": 6,
-  "날 px 여백": 3
+  "날 px 여백": 2
  },
  "tools/report-test.cjs": {
   "날 hex": 1
  },
  "tools/server-check.html": {
   "날 border": 2,
-  "날 border-radius": 2,
+  "날 border-radius": 1,
   "날 hex": 10,
-  "날 px 여백": 5
+  "날 px 여백": 4
  },
  "tools/std/plain-block.js": {
   "날 hex": 1

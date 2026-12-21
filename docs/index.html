@@ -790,7 +790,7 @@ aside[data-aside].asout [aria-label^="보조창 닫기"] svg{transform:rotate(36
 @media (prefers-reduced-motion:reduce){aside[aria-label^="채팅 ·"] button[aria-label="채팅 접기"],aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]{transition:none}}
 /* 접힘 띠의 「채팅 펴기」는 늘 보임(펴는 입구 — 아이콘이 안 보이면 못 찾음, 대표 261214). 숨김은 펼친 칸의 « 접기만 */
 aside[aria-label^="채팅 스레드 목록"] button[aria-label="채팅 펴기"]{opacity:1!important}
-/* 머리 접힘(대표 261215 "스크롤과 상관없이 접고 펼치는 단추로"): 넓은 꼴(≥680)은 제목 줄 오른쪽 끝 ^ · 접으면 탭 줄 맨 왼쪽 ˅ 단추로만 접고 펴며 전환은 즉시. 접으면 제목 줄만 사라지고 탭·도구 줄은 남음(위 간격 = 펼친 상태와 같은 간격-틀). 좁은 꼴(≤679)은 지금처럼 본문 스크롤로 접힘(전환 180ms). 숫자는 코드 HF 한 곳 → 변수(--hdur). 접은 상태는 브라우저 저장 hada-v3-hfold(사용자 한 사람 · 메뉴 페이지와 개별 페이지가 같은 값) */
+/* 머리 접힘(대표 261215 "스크롤과 상관없이 접고 펼치는 단추로"): 넓은 꼴(≥680)은 제목 줄 오른쪽 끝 ^ · 접으면 탭 줄 맨 왼쪽 ˅ 단추로만 접고 펴며 전환은 즉시. 접으면 제목 줄만 사라지고 탭·도구 줄은 남음(위 간격 = 펼친 상태와 같은 간격-틀). 좁은 꼴(≤679)은 지금처럼 본문 스크롤로 접힘(전환 180ms). 숫자는 코드 HF 한 곳 → 변수(--hdur). 접은 상태는 브라우저 저장 hada-v3-hfold(메뉴 페이지) · hada-v3-hfold-pg(개별 페이지) — 사용자 한 사람, 둘은 따로 기억 */
 [data-pghead]{position:relative}
 [data-part="머리 접기"]{position:absolute;right:24px;top:calc(24px + 2px);width:36px;height:36px;padding:0;border:0;border-radius:8px;background:transparent;color:#6B6962;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;z-index:2}
 [data-part="머리 접기"]:hover{background:#EFEEEB}[data-part="머리 접기"] svg{width:18px;height:18px}[data-root]:not([data-nar="1"]) [data-pghead]>div:first-child{padding-right:calc(36px + 8px)}   /* 접기 단추 = 제목 줄 오른쪽 끝(대표 261221 머리접기-보조창-단추 "접히는 대상 옆") — 메뉴 페이지 · 개별 페이지 같음. 접으면 탭 줄 맨 왼쪽에 작은 펼치기(아래 hfold 규칙) */
@@ -1202,7 +1202,7 @@ html,body{height:100%;margin:0;overflow:hidden}
 .g-thadd:hover{background:#FFFFFF}
 .g-dlgf{display:flex;justify-content:flex-end}
 .g-dlgf button{height:40px;padding:0 18px;border:1px solid #CFCCC5;border-radius:8px;background:#FFFFFF;font:inherit;font-size:14px;font-weight:400;cursor:pointer}
-</style></head><body><div id="out"><iframe id="f-stu" data-src="app/stu.html?v=7b9d4de1" title="화면"></iframe><iframe id="f-dash" data-src="app/dash.html?v=e77a74fb" title="화면"></iframe><iframe id="f-clsstd" data-src="app/clsstd.html?v=e25025ad" title="화면"></iframe><iframe id="f-attck" data-src="app/attck.html?v=8d903372" title="화면"></iframe><iframe id="f-feestd" data-src="app/feestd.html?v=0f84867c" title="화면"></iframe><iframe id="f-cnstd" data-src="app/cnstd.html?v=3adcbb70" title="화면"></iframe><iframe id="f-snstd" data-src="app/snstd.html?v=d9e4cb40" title="화면"></iframe><iframe id="f-flstd" data-src="app/flstd.html?v=137bbbbd" title="화면"></iframe><iframe id="f-igstd" data-src="app/igstd.html?v=f12a98de" title="화면"></iframe><iframe id="f-rtstd" data-src="app/rtstd.html?v=9190c084" title="화면"></iframe><iframe id="f-notestd" data-src="app/notestd.html?v=f31bb8ae" title="화면"></iframe><iframe id="f-noticestd" data-src="app/noticestd.html?v=767b4a30" title="화면"></iframe><iframe id="f-todaystd" data-src="app/todaystd.html?v=300a1d22" title="화면"></iframe><iframe id="f-menustd" data-src="app/menustd.html?v=6f61989a" title="화면"></iframe><iframe id="f-legalstd" data-src="app/legalstd.html?v=381705be" title="화면"></iframe><iframe id="f-reportstd" data-src="app/reportstd.html?v=c0c4d735" title="화면"></iframe><iframe id="f-slogstd" data-src="app/slogstd.html?v=9a5a89f4" title="화면"></iframe><iframe id="f-examstd" data-src="app/examstd.html?v=0715c200" title="화면"></iframe><iframe id="f-schcalstd" data-src="app/schcalstd.html?v=10ded340" title="화면"></iframe><iframe id="f-pgmstd" data-src="app/pgmstd.html?v=9f45b703" title="화면"></iframe><iframe id="f-currstd" data-src="app/currstd.html?v=1f0c4af4" title="화면"></iframe><iframe id="f-taskstd" data-src="app/taskstd.html?v=eb4e4577" title="화면"></iframe><iframe id="f-schexamstd" data-src="app/schexamstd.html?v=8460bce2" title="화면"></iframe><iframe id="f-planstd" data-src="app/planstd.html?v=584ec52a" title="화면"></iframe><iframe id="f-letterstd" data-src="app/letterstd.html?v=ac7c7fb3" title="화면"></iframe><iframe id="f-certstd" data-src="app/certstd.html?v=162b3cbd" title="화면"></iframe><iframe id="f-paystd" data-src="app/paystd.html?v=08a0656e" title="화면"></iframe><iframe id="f-coststd" data-src="app/coststd.html?v=2f2c7e1b" title="화면"></iframe><iframe id="f-billstd" data-src="app/billstd.html?v=fa345ec6" title="화면"></iframe><iframe id="f-leavestd" data-src="app/leavestd.html?v=04be0630" title="화면"></iframe><iframe id="f-shiftstd" data-src="app/shiftstd.html?v=7205e3ae" title="화면"></iframe><iframe id="f-tperfstd" data-src="app/tperfstd.html?v=cd12127e" title="화면"></iframe><iframe id="f-todostd" data-src="app/todostd.html?v=9aa20b29" title="화면"></iframe><iframe id="f-ttstd" data-src="app/ttstd.html?v=401d935c" title="화면"></iframe><iframe id="f-lessonstd" data-src="app/lessonstd.html?v=db75d30f" title="화면"></iframe><iframe id="f-makeupstd" data-src="app/makeupstd.html?v=d5577eaf" title="화면"></iframe><iframe id="f-optstd" data-src="app/optstd.html?v=70fa2663" title="화면"></iframe><iframe id="f-gradestd" data-src="app/gradestd.html?v=a63aad05" title="화면"></iframe><iframe id="f-enrstd" data-src="app/enrstd.html?v=b3dbf95a" title="화면"></iframe><iframe id="f-staffstd" data-src="app/staffstd.html?v=dfc419f4" title="화면"></iframe><iframe id="f-slstd" data-src="app/slstd.html?v=14525c38" title="화면"></iframe><iframe id="f-tdck" data-src="app/tdck.html?v=9f1f2c7e" title="화면"></iframe><iframe id="f-cal" data-src="app/cal.html?v=0ba6b627" title="화면"></iframe><iframe id="f-basebranch" data-src="app/basebranch.html?v=127b36dd" title="화면"></iframe><iframe id="f-basecolor" data-src="app/basecolor.html?v=7a9e2b68" title="화면"></iframe><iframe id="f-seasonstd" data-src="app/seasonstd.html?v=e3df6ae2" title="화면"></iframe><iframe id="f-roomstd" data-src="app/roomstd.html?v=b35435b2" title="화면"></iframe><iframe id="f-finschedstd" data-src="app/finschedstd.html?v=e368a4a1" title="화면"></iframe><iframe id="f-materialstd" data-src="app/materialstd.html?v=23a0d833" title="화면"></iframe><iframe id="f-homecalstd" data-src="app/homecalstd.html?v=f8df7af6" title="화면"></iframe><iframe id="f-brhomestd" data-src="app/brhomestd.html?v=9d6bbdf4" title="화면"></iframe><iframe id="f-sendcalstd" data-src="app/sendcalstd.html?v=460b7fbf" title="화면"></iframe><iframe id="f-stuschedstd" data-src="app/stuschedstd.html?v=a455456f" title="화면"></iframe><iframe id="f-frame" data-src="app/frame.html?v=220991a7" title="화면"></iframe><iframe id="f-set" data-src="app/set.html?v=7756a4c1" title="화면"></iframe><iframe id="f-man" data-src="app/man.html?v=1c465f2c" title="화면"></iframe><iframe id="f-notifstd" data-src="app/notifstd.html?v=b4954633" title="화면"></iframe><iframe id="f-trashstd" data-src="app/trashstd.html?v=444df6b9" title="화면"></iframe><iframe id="f-permstd" data-src="app/permstd.html?v=87dcaaf5" title="화면"></iframe><iframe id="f-dbmstd" data-src="app/dbmstd.html?v=10158692" title="화면"></iframe><iframe id="f-lib" data-src="app/lib.html?v=7ce4b47d" title="화면"></iframe><iframe id="f-textbook" data-src="app/textbook.html?v=91d53100" title="화면"></iframe><iframe id="f-pgm" data-src="app/pgm.html?v=b5897238" title="화면"></iframe><iframe id="f-prog" data-src="app/prog.html?v=312fca91" title="화면"></iframe></div><script>// 서버 모드(입구 전용) — 로그인 · 처음 설정 · me · 창구 부르기를 실제 서버(academy-management)에 붙임.
+</style></head><body><div id="out"><iframe id="f-stu" data-src="app/stu.html?v=c05f7da5" title="화면"></iframe><iframe id="f-dash" data-src="app/dash.html?v=8404570f" title="화면"></iframe><iframe id="f-clsstd" data-src="app/clsstd.html?v=0c303b33" title="화면"></iframe><iframe id="f-attck" data-src="app/attck.html?v=3f3a2faf" title="화면"></iframe><iframe id="f-feestd" data-src="app/feestd.html?v=0868e517" title="화면"></iframe><iframe id="f-cnstd" data-src="app/cnstd.html?v=67ce46ca" title="화면"></iframe><iframe id="f-snstd" data-src="app/snstd.html?v=31d11425" title="화면"></iframe><iframe id="f-flstd" data-src="app/flstd.html?v=d733e940" title="화면"></iframe><iframe id="f-igstd" data-src="app/igstd.html?v=1e2fbbc3" title="화면"></iframe><iframe id="f-rtstd" data-src="app/rtstd.html?v=da0df948" title="화면"></iframe><iframe id="f-notestd" data-src="app/notestd.html?v=043bd839" title="화면"></iframe><iframe id="f-noticestd" data-src="app/noticestd.html?v=aafd8faa" title="화면"></iframe><iframe id="f-todaystd" data-src="app/todaystd.html?v=df47fc1e" title="화면"></iframe><iframe id="f-menustd" data-src="app/menustd.html?v=0f703fb6" title="화면"></iframe><iframe id="f-legalstd" data-src="app/legalstd.html?v=2e46f570" title="화면"></iframe><iframe id="f-reportstd" data-src="app/reportstd.html?v=ecfde756" title="화면"></iframe><iframe id="f-slogstd" data-src="app/slogstd.html?v=5d24974e" title="화면"></iframe><iframe id="f-examstd" data-src="app/examstd.html?v=c17eb36b" title="화면"></iframe><iframe id="f-schcalstd" data-src="app/schcalstd.html?v=836e54ef" title="화면"></iframe><iframe id="f-pgmstd" data-src="app/pgmstd.html?v=1f7bd3f5" title="화면"></iframe><iframe id="f-currstd" data-src="app/currstd.html?v=0c8ad92b" title="화면"></iframe><iframe id="f-taskstd" data-src="app/taskstd.html?v=696beafb" title="화면"></iframe><iframe id="f-schexamstd" data-src="app/schexamstd.html?v=8259cdcc" title="화면"></iframe><iframe id="f-planstd" data-src="app/planstd.html?v=ca914732" title="화면"></iframe><iframe id="f-letterstd" data-src="app/letterstd.html?v=7fff7b01" title="화면"></iframe><iframe id="f-certstd" data-src="app/certstd.html?v=5a45166d" title="화면"></iframe><iframe id="f-paystd" data-src="app/paystd.html?v=ac9f6a20" title="화면"></iframe><iframe id="f-coststd" data-src="app/coststd.html?v=6947a352" title="화면"></iframe><iframe id="f-billstd" data-src="app/billstd.html?v=6fe4aaf9" title="화면"></iframe><iframe id="f-leavestd" data-src="app/leavestd.html?v=4381d878" title="화면"></iframe><iframe id="f-shiftstd" data-src="app/shiftstd.html?v=c964dde5" title="화면"></iframe><iframe id="f-tperfstd" data-src="app/tperfstd.html?v=8190ae20" title="화면"></iframe><iframe id="f-todostd" data-src="app/todostd.html?v=3158a70a" title="화면"></iframe><iframe id="f-ttstd" data-src="app/ttstd.html?v=9c288444" title="화면"></iframe><iframe id="f-lessonstd" data-src="app/lessonstd.html?v=414737e3" title="화면"></iframe><iframe id="f-makeupstd" data-src="app/makeupstd.html?v=d8f19016" title="화면"></iframe><iframe id="f-optstd" data-src="app/optstd.html?v=e725177b" title="화면"></iframe><iframe id="f-gradestd" data-src="app/gradestd.html?v=a81dad0c" title="화면"></iframe><iframe id="f-enrstd" data-src="app/enrstd.html?v=ee181f6e" title="화면"></iframe><iframe id="f-staffstd" data-src="app/staffstd.html?v=6f235c23" title="화면"></iframe><iframe id="f-slstd" data-src="app/slstd.html?v=def2b71a" title="화면"></iframe><iframe id="f-tdck" data-src="app/tdck.html?v=d6254b9a" title="화면"></iframe><iframe id="f-cal" data-src="app/cal.html?v=7872d2e7" title="화면"></iframe><iframe id="f-basebranch" data-src="app/basebranch.html?v=95f1576e" title="화면"></iframe><iframe id="f-basecolor" data-src="app/basecolor.html?v=349b3ce0" title="화면"></iframe><iframe id="f-seasonstd" data-src="app/seasonstd.html?v=581e7461" title="화면"></iframe><iframe id="f-roomstd" data-src="app/roomstd.html?v=a5f69695" title="화면"></iframe><iframe id="f-finschedstd" data-src="app/finschedstd.html?v=937f9d85" title="화면"></iframe><iframe id="f-materialstd" data-src="app/materialstd.html?v=0ff05c1e" title="화면"></iframe><iframe id="f-homecalstd" data-src="app/homecalstd.html?v=128b9bc6" title="화면"></iframe><iframe id="f-brhomestd" data-src="app/brhomestd.html?v=d238f739" title="화면"></iframe><iframe id="f-sendcalstd" data-src="app/sendcalstd.html?v=1f6fcdab" title="화면"></iframe><iframe id="f-stuschedstd" data-src="app/stuschedstd.html?v=16dca47f" title="화면"></iframe><iframe id="f-frame" data-src="app/frame.html?v=f8217ef7" title="화면"></iframe><iframe id="f-set" data-src="app/set.html?v=27f8e9e8" title="화면"></iframe><iframe id="f-man" data-src="app/man.html?v=464b8772" title="화면"></iframe><iframe id="f-notifstd" data-src="app/notifstd.html?v=2b089023" title="화면"></iframe><iframe id="f-trashstd" data-src="app/trashstd.html?v=3453e645" title="화면"></iframe><iframe id="f-permstd" data-src="app/permstd.html?v=feae68c3" title="화면"></iframe><iframe id="f-dbmstd" data-src="app/dbmstd.html?v=6b3887f6" title="화면"></iframe><iframe id="f-lib" data-src="app/lib.html?v=df3ab335" title="화면"></iframe><iframe id="f-textbook" data-src="app/textbook.html?v=b260fa18" title="화면"></iframe><iframe id="f-pgm" data-src="app/pgm.html?v=3303ac61" title="화면"></iframe><iframe id="f-prog" data-src="app/prog.html?v=9090ddfc" title="화면"></iframe></div><script>// 서버 모드(입구 전용) — 로그인 · 처음 설정 · me · 창구 부르기를 실제 서버(academy-management)에 붙임.
 // 켜기: 주소에 ?srv=1 (이 브라우저에 기억), 끄기: ?srv=0(기억) — 판정은 window.hadaMode(tools/demo-seed.js 머리) 한 곳. 꺼져 있으면 window.hadaSrv = null → 입구는 시제품 그대로.
 // 배포 주소(hada-notion.github.io)는 기본 켬(261208 대표 "깃허브에 배포한 것과 서버 일치") — 로컬 · 시험 도구는 기본 끔 그대로.
 // 칸 · 문구 원본 = academy-management-v3 docs/화면-창구-연결.md. 키는 공개용(publishable) — 비밀값 아님.
@@ -1370,7 +1370,7 @@ window.hadaSrv = (function () {
     var css = '#hada-mode{position:fixed;right:340px;top:14px;z-index:2147483000;font-family:Noto Sans KR,system-ui,sans-serif;font-size:12px;font-weight:600;line-height:1;padding:8px 12px;border:0;background:transparent;color:#2E2D29;display:flex;align-items:center;gap:8px;cursor:pointer;opacity:.85}' +   /* 알약 배지 없음(대표 규칙): 점 + 글자 */
       '#hada-mode::before{content:"";width:8px;height:8px;flex:none;border-radius:4px;background:#1E6B3A}#hada-mode.t::before{background:#8A4A0B}' +
       '#hada-mode:hover{opacity:1}' +
-      '#hada-mode-stop{position:fixed;inset:0;z-index:2147483001;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font-family:Noto Sans KR,system-ui,sans-serif;font-size:14px;font-weight:400;line-height:1.6;color:#2E2D29;text-align:center}' +
+      '#hada-mode-stop{position:fixed;inset:0;z-index:2147483001;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font-family:Noto Sans KR,system-ui,sans-serif;font-size:14px;font-weight:400;line-height:1.5;color:#2E2D29;text-align:center}' +
       '#hada-mode-stop button{margin-top:12px;font-family:Noto Sans KR,system-ui,sans-serif;font-size:14px;font-weight:600;padding:8px 16px;border-radius:8px;border:1px solid #CFCCC5;background:#fff;cursor:pointer}' +
       '#hada-mode .s,#hada-mode .t{display:none}' +
       '@media (max-width:1099px){#hada-mode .l{display:none}#hada-mode .t{display:inline}#hada-mode{right:160px}}' +   /* 폭 이름(값 파일 폭 묶음, 대표 261214) — 옛 1279 · 1023 두 끊기를 태블릿 하나로 */
@@ -1521,23 +1521,23 @@ const MDS = {
   h2: "margin:28px 0 0;padding-top:20px;border-top:1px solid #EFEEEB;font-size:20px;line-height:1.4;font-weight:700;color:#1F1E1B;scroll-margin-top:16px",
   h3: "margin:20px 0 0;font-size:16px;line-height:1.5;font-weight:700;color:#1F1E1B;scroll-margin-top:16px",
   p: "margin:0;font-size:15px;line-height:1.8;color:#2E2D29",
-  quote: "margin:0;padding:10px 14px;border-radius:8px;background:#F7F7F5;border-left:3px solid #CFCCC5;font-size:14px;line-height:1.75;color:#2E2D29;display:flex;flex-direction:column;gap:4px",
+  quote: "margin:0;padding:12px 14px;border-radius:8px;background:#F7F7F5;border-left:3px solid #CFCCC5;font-size:14px;line-height:1.3;color:#2E2D29;display:flex;flex-direction:column;gap:4px",
   list: "margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px",
-  li: "display:flex;align-items:flex-start;gap:10px;font-size:15px;line-height:1.75;color:#2E2D29",
+  li: "display:flex;align-items:flex-start;gap:12px;font-size:15px;line-height:1.3;color:#2E2D29",
   num: "flex:none;width:24px;height:24px;margin-top:2px;border-radius:12px;background:#E8EDF8;color:#2349A3;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center",
   dot: "flex:none;width:6px;height:6px;margin:11px 9px 0;border-radius:3px;background:#6B6962",
-  sub: "margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px",
-  subli: "display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.7;color:#2E2D29",
-  subdot: "flex:none;width:5px;height:5px;margin:10px 4px 0 2px;border-radius:50%;border:1px solid #6B6962;box-sizing:border-box",
-  code: "margin:0;padding:12px 14px;border-radius:8px;background:#F7F7F5;border:1px solid #EFEEEB;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.7;white-space:pre-wrap;word-break:break-all;color:#1F1E1B",
-  table: "border-collapse:collapse;font-size:14px;line-height:1.6;width:100%",
+  sub: "margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px",
+  subli: "display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.3;color:#2E2D29",
+  subdot: "flex:none;width:5px;height:5px;margin:12px 4px 0 2px;border-radius:50%;border:1px solid #6B6962;box-sizing:border-box",
+  code: "margin:0;padding:12px 14px;border-radius:8px;background:#F7F7F5;border:1px solid #EFEEEB;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.3;white-space:pre-wrap;word-break:break-all;color:#1F1E1B",
+  table: "border-collapse:collapse;font-size:14px;line-height:1.3;width:100%",
   th: "text-align:left;padding:8px 12px;background:#F7F7F5;border:1px solid #EFEEEB;font-weight:500;color:#6B6962;white-space:nowrap",
   td: "padding:8px 12px;border:1px solid #EFEEEB;color:#2E2D29;vertical-align:top",
   hr: "margin:8px 0;border:0;border-top:1px solid #EFEEEB",
   // 글 안 꾸밈
   t: "",
   b: "font-weight:700;color:#1F1E1B",
-  c: "padding:1px 6px;border-radius:4px;background:#EFEEEB;font-family:ui-monospace,Consolas,monospace;font-size:0.88em;color:#9B2C20;overflow-wrap:anywhere",
+  c: "padding:1px 8px;border-radius:4px;background:#EFEEEB;font-family:ui-monospace,Consolas,monospace;font-size:0.88em;color:#9B2C20;overflow-wrap:anywhere",
   a: "color:var(--강조, #2F4FA8);text-decoration:underline;text-underline-offset:3px"
 };
 
@@ -2696,7 +2696,7 @@ html[data-mo-grid] #out>div:first-child{transition:grid-template-columns .15s ${
 @media (max-width:679px){
 :root{--m-pad:16px;--m-head:56px;--m-tab:64px;--m-act:48px;--m-ink:var(--ck-ink);--m-sub:var(--ck-sub);--m-line:var(--ck-line);--m-soft:var(--ck-soft);--m-edge:var(--ck-edge);--m-acc:var(--ck-acc);--m-accs:var(--ck-accs);--m-bg:var(--ck-bg);--m-on:var(--ck-on-dark)}   /* 공용 값 = 엔진에서 뽑은 변수(--ck-*, app/mobile-core-css.cjs VARS · PAL). 알림톡 미리보기 노랑 · 바탕은 부품 C-P23(parts/gen-p23.cjs) 말풍선에서 뽑음 — mobile.css 색 글 0 */
 html{-webkit-text-size-adjust:100%}
-#m:not([hidden]){display:block;position:fixed;inset:0;z-index:60;background:var(--m-bg);color:var(--m-ink);font-family:'Noto Sans KR',system-ui,sans-serif;font-size:14px;line-height:1.5;touch-action:manipulation;overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
+#m:not([hidden]){display:block;position:fixed;inset:0;z-index:100;background:var(--m-bg);color:var(--m-ink);font-family:'Noto Sans KR',system-ui,sans-serif;font-size:14px;line-height:1.5;touch-action:manipulation;overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
 :where(#m) *{box-sizing:border-box}
 :where(#m) button,:where(#m) a{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 :where(#m) button{border:0;background:transparent;padding:0;margin:0;cursor:pointer;font-size:inherit}
@@ -2706,7 +2706,7 @@ html{-webkit-text-size-adjust:100%}
 .m-head h1{margin:0;font-size:17px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .m-hl,.m-hr{display:flex;align-items:center}
 .m-hr{justify-content:flex-end}
-.m-ib{position:relative;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;color:var(--m-ink)}
+.m-ib{position:relative;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;color:var(--m-ink)}
 .m-ib .m-dot{position:absolute;top:10px;right:10px;width:8px;height:8px;border-radius:4px;background:var(--ck-err);box-shadow:0 0 0 2px var(--m-bg)}
 /* M2 도구 줄 48 */
 .m-tool{flex:none;min-height:var(--m-act);display:flex;align-items:center;gap:8px;padding:0 var(--m-pad);border-bottom:1px solid var(--m-soft)}
@@ -2725,7 +2725,7 @@ html{-webkit-text-size-adjust:100%}
 .m-m{flex:1;min-width:0;display:flex;flex-direction:column}
 .m-n{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .m-s{font-size:13px;color:var(--m-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.m-r{flex:none;display:flex;align-items:center;gap:6px;color:var(--m-sub)}
+.m-r{flex:none;display:flex;align-items:center;gap:8px;color:var(--m-sub)}
 .m-pill{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:500;white-space:nowrap;background:var(--m-soft);color:var(--ck-text)}
 .m-off{opacity:.55}
 /* 홈 요약 칸 3개(각 64) — 표 부품 대기(막힌 지점): 데스크톱 숫자 카드(C-P29)는 엔진 안 인라인 style이라 잘라 올 CSS가 없음. 표 세션 독립 부품(클래스 CSS)이 나오면 app/mobile-core-css.cjs PARTS로 옮김 */
@@ -2738,28 +2738,28 @@ html{-webkit-text-size-adjust:100%}
 /* 체크 모양 = 데스크톱 체크 부품(.ck-seg · .ck-pill · 묶음 제목 · 보강 꼬리표)과 같은 규격 · 터치 높이 44 */
 /* 모양 원본 = 공용 부품 CSS(엔진 조각에서 빌드 때 실어 옴, #m-parts — tools/app/mobile-core-css.cjs): 체크 .ck-seg · .ck-pill · 체크 줄 .ck-r · 지금 묶음 [data-ck] [data-cknow] · 알림 띠 #m-toast.
    규칙 5-14: 그 부품을 쓰는 모바일 클래스(.m-seg · .m-cpill · .m-ckr · .m-ckg · #m-toast)에는 터치 높이 · 자리만 덧쓰고 색은 다시 적지 않음(mobile-rules.cjs가 검사). 고른 색 = 색 토큰 .m-c-<색> */
-.m-seg button{height:44px;min-width:56px;padding:0 6px;font-weight:500}
+.m-seg button{height:44px;min-width:56px;padding:0 8px;font-weight:500}
 .m-seg button[aria-pressed="true"]{font-weight:700}
 .m-seg button[disabled]{opacity:.45;cursor:default}
 .m-pills{display:flex;flex-wrap:wrap;gap:8px;padding:12px var(--m-pad) 4px}
 .m-cpill{cursor:default}
 .m-ckg{margin:4px 0 0}
-.m-ckh{padding:10px var(--m-pad) 6px;border-top:1px solid var(--m-line);color:var(--ck-text)}
+.m-ckh{padding:12px var(--m-pad) 6px;border-top:1px solid var(--m-line);color:var(--ck-text)}
 .m-ckt{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px}
 .m-ckt b{font-size:14px;font-weight:700}
 .m-ckn{font-size:12px;color:var(--m-sub)}
 .m-ckc{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:11px;border:1px solid var(--m-line);font-size:12px;font-weight:700;white-space:nowrap;align-self:center}
-.m-cks{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--m-sub)}
+.m-cks{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--m-sub)}
 .m-cks span{flex:1;min-width:0}
 .m-ckb{flex:none;height:36px;padding:0 12px;border:1px solid var(--m-acc);border-radius:6px;background:var(--m-bg);color:var(--m-acc);font-size:13px;font-weight:500;white-space:nowrap}
 .m-ckb[disabled]{opacity:.4}
-.m-ckr{height:auto;min-height:56px;padding:6px var(--m-pad);cursor:default}
-.m-ckl{display:flex;align-items:center;gap:6px;min-width:0}
+.m-ckr{height:auto;min-height:56px;padding:8px var(--m-pad);cursor:default}
+.m-ckl{display:flex;align-items:center;gap:8px;min-width:0}
 .m-ckl .m-n{flex:none;max-width:90px}
 .m-cksc{flex:1;min-width:0;font-size:13px;color:var(--m-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.m-ckmk{flex:none;display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:5px;font-size:11px;font-weight:700}
+.m-ckmk{flex:none;display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:5px;font-size:11px;font-weight:700}
 /* 일반 단추 */
-.m-btn{height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;border:1px solid var(--m-edge)!important;border-radius:10px;background:var(--m-bg)!important;font-size:14px;font-weight:500;white-space:nowrap}
+.m-btn{height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border:1px solid var(--m-edge)!important;border-radius:8px;background:var(--m-bg)!important;font-size:14px;font-weight:500;white-space:nowrap}
 .m-btn.m-pri{border-color:var(--m-acc)!important;background:var(--m-acc)!important;color:var(--m-on);font-weight:700}
 .m-btn.m-kko{border-color:var(--ck-kk-head)!important;background:var(--ck-kk-head)!important;color:var(--m-ink);font-weight:700}
 .m-btn.m-tx{border-color:transparent!important;background:transparent!important;color:var(--m-sub)}
@@ -2770,25 +2770,25 @@ html{-webkit-text-size-adjust:100%}
 .m-act{flex:none;display:flex;gap:8px;padding:8px var(--m-pad) calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--m-line);background:var(--m-bg)}
 .m-act .m-btn{flex:1;height:48px}
 /* M5 하단 탭 64 + safe-area — 아이콘 24 + 글자 11 늘 보임 · 켜진 탭 = 연한 바탕 + 진한 글자 */
-.m-tab{position:absolute;left:0;right:0;bottom:0;z-index:5;height:calc(var(--m-tab) + env(safe-area-inset-bottom));padding:4px 4px env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--m-line);background:var(--m-bg)}
+.m-tab{position:absolute;left:0;right:0;bottom:0;z-index:4;height:calc(var(--m-tab) + env(safe-area-inset-bottom));padding:4px 4px env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--m-line);background:var(--m-bg)}
 .m-tab button{height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--m-sub);font-size:11px;font-weight:600}
-.m-tab .m-ti{width:56px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:14px;position:relative}
+.m-tab .m-ti{width:56px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:12px;position:relative}
 .m-tab .m-ti .m-nb{position:absolute;top:0;right:8px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--ck-err);color:var(--m-on);font-size:10px;font-weight:700;line-height:16px;text-align:center;font-style:normal}
 .m-tab button[aria-current="page"]{color:var(--m-ink);font-weight:700}
 .m-tab button[aria-current="page"] .m-ti{background:var(--m-accs);color:var(--m-acc)}
 /* 찾기 칸(16px — iOS 확대 막음) */
-.m-find{display:flex;align-items:center;gap:8px;margin:12px var(--m-pad) 4px;height:48px;padding:0 12px;border:1px solid var(--m-edge);border-radius:10px;color:var(--m-sub)}
+.m-find{display:flex;align-items:center;gap:8px;margin:12px var(--m-pad) 4px;height:48px;padding:0 12px;border:1px solid var(--m-edge);border-radius:8px;color:var(--m-sub)}
 .m-find:focus-within{border-color:var(--m-acc);box-shadow:0 0 0 1px var(--m-acc)}
 .m-find input{flex:1;min-width:0;height:44px;border:0;outline:0;background:transparent;font-size:16px;font-family:inherit;color:var(--m-ink)}
 .m-find input::-webkit-search-cancel-button{display:none}
 /* 상세 나눔 단추 [정보|출결|학습] */
-.m-segt{display:flex;margin:12px var(--m-pad);padding:2px;border-radius:10px;background:var(--m-soft)}
+.m-segt{display:flex;margin:12px var(--m-pad);padding:2px;border-radius:8px;background:var(--m-soft)}
 .m-segt button{flex:1;height:44px;border-radius:8px;font-size:14px;font-weight:500;color:var(--m-sub)}
 .m-segt button[aria-selected="true"]{background:var(--m-bg);color:var(--m-ink);font-weight:700;box-shadow:0 1px 2px var(--ck-shadow-lo)}
 .m-kv{display:flex;align-items:center;min-height:44px;gap:12px;padding:8px var(--m-pad);border-bottom:1px solid var(--m-soft)}
 .m-kv span:first-child{flex:none;width:96px;font-size:13px;color:var(--m-sub)}
 .m-kv span:last-child{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}
-.m-note{padding:12px var(--m-pad);font-size:13px;color:var(--m-sub);line-height:1.6}
+.m-note{padding:12px var(--m-pad);font-size:13px;color:var(--m-sub);line-height:1.5}
 .m-empty{padding:40px var(--m-pad);text-align:center;font-size:14px;color:var(--m-sub);display:flex;flex-direction:column;align-items:center;gap:12px}
 /* 불러오기: 1초 안에는 아무것도 안 보이고, 그 뒤 스켈레톤 */
 .m-skel{opacity:0;animation:m-in .2s 1s forwards}
@@ -2796,11 +2796,11 @@ html{-webkit-text-size-adjust:100%}
 @keyframes m-in{to{opacity:1}}
 @keyframes m-sh{to{background-position:-200% 0}}
 /* 아래 시트 · 대화상자 · 알림 — 시트(.m-sh)는 모바일 전용. 확인 창(.m-dl)은 표 세션 확인창 부품(parts/tpl/confirm-box.html)에서 상자 · 제목 · 본문 글 모양을 잘라 옴(#m-parts) — 여기는 자리 · 터치 단추만. 알림 띠도 엔진에서 잘라 옴 */
-#m-sheet,#m-dlg{position:absolute;inset:0;z-index:20}
+#m-sheet,#m-dlg{position:absolute;inset:0;z-index:100}
 #m-sheet[hidden],#m-dlg[hidden]{display:none}
 .m-scrim{position:absolute;inset:0;background:var(--ck-scrim)}
-.m-sh{position:absolute;left:0;right:0;bottom:0;max-height:90svh;display:flex;flex-direction:column;border-radius:14px 14px 0 0;background:var(--m-bg);box-shadow:0 -8px 28px var(--ck-shadow)}
-.m-shh{flex:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 4px 6px var(--m-pad);border-bottom:1px solid var(--m-soft)}
+.m-sh{position:absolute;left:0;right:0;bottom:0;max-height:90svh;display:flex;flex-direction:column;border-radius:12px 14px 0 0;background:var(--m-bg);box-shadow:0 -8px 28px var(--ck-shadow)}
+.m-shh{flex:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:8px 4px 8px var(--m-pad);border-bottom:1px solid var(--m-soft)}
 .m-shh b{flex:1;font-size:17px;font-weight:700}
 .m-shb{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:8px}
 .m-shf{flex:none;display:flex;gap:8px;padding:8px var(--m-pad) calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--m-soft)}
@@ -2814,30 +2814,30 @@ html{-webkit-text-size-adjust:100%}
 .m-pnd{height:36px}
 .m-pnd[disabled]{opacity:.5;cursor:default}
 .m-days{display:grid;grid-template-columns:repeat(7,1fr);align-items:center;gap:2px;padding:4px 8px 8px}
-.m-days button{height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;font-size:12px;color:var(--m-sub)}
+.m-days button{height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;font-size:12px;color:var(--m-sub)}
 .m-days button b{font-size:15px;color:var(--m-ink);font-variant-numeric:tabular-nums}
 .m-days button[aria-pressed="true"]{background:var(--m-accs);box-shadow:inset 0 0 0 1px var(--m-acc)}
 .m-days button[aria-pressed="true"] b{color:var(--m-acc)}
 .m-opt{width:100%;min-height:56px;display:flex;align-items:center;gap:12px;padding:8px var(--m-pad);border-bottom:1px solid var(--m-soft);text-align:left}
 .m-opt[aria-pressed="true"]{background:var(--ck-post)}
-.m-rad{flex:none;width:20px;height:20px;border-radius:10px;border:2px solid var(--m-edge)}
+.m-rad{flex:none;width:20px;height:20px;border-radius:8px;border:2px solid var(--m-edge)}
 .m-opt[aria-pressed="true"] .m-rad{border:6px solid var(--m-acc)}
 .m-dl{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%);max-height:80svh}
 .m-dl>p{margin:0}
 .m-dlf{display:flex;gap:8px;flex-wrap:wrap}
 .m-dlf .m-btn{flex:1 1 0;height:48px;min-width:0;padding:0 8px}
-#m-toast{position:absolute;left:var(--m-pad);right:var(--m-pad);bottom:calc(var(--m-tab) + 8px + env(safe-area-inset-bottom));z-index:30;height:auto;min-height:48px;padding:4px 4px 4px 16px;white-space:normal}
+#m-toast{position:absolute;left:var(--m-pad);right:var(--m-pad);bottom:calc(var(--m-tab) + 8px + env(safe-area-inset-bottom));z-index:101;height:auto;min-height:48px;padding:4px 4px 4px 16px;white-space:normal}
 #m-toast[hidden]{display:none}
 #m-toast.m-up{bottom:calc(var(--m-act) + 24px + env(safe-area-inset-bottom))}
 #m-toast.m-top{top:calc(var(--m-head) + 8px + env(safe-area-inset-top));bottom:auto}
 #m-toast span{flex:1;min-width:0}
 #m-toast button{flex:none;height:44px;padding:0 12px}
 /* 알림톡 미리보기(데스크톱 수업 일정 안내 창과 같은 꼴) */
-.m-kk{margin:12px var(--m-pad);padding:14px;border-radius:14px;background:var(--ck-kk-bg);display:flex;flex-direction:column;gap:8px}
+.m-kk{margin:12px var(--m-pad);padding:14px;border-radius:12px;background:var(--ck-kk-bg);display:flex;flex-direction:column;gap:8px}
 .m-kk small{font-size:11px;color:var(--m-sub)}
-.m-kkc{border-radius:10px;background:var(--m-bg);overflow:hidden;box-shadow:0 1px 3px var(--ck-shadow-lo)}
+.m-kkc{border-radius:8px;background:var(--m-bg);overflow:hidden;box-shadow:0 1px 3px var(--ck-shadow-lo)}
 .m-kkc>div:first-child{padding:8px 14px;background:var(--ck-kk-head);font-size:12px;font-weight:700}
-.m-kkc>div+div{padding:14px;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.7}
+.m-kkc>div+div{padding:14px;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.5}
 /* 손가락 기기: 마우스 효과는 hover 되는 기기에서만 */
 @media (hover:hover){.m-row:hover,.m-opt:hover,.m-ib:hover{background:var(--ck-hover)}}
 #m button:active{filter:brightness(.96)}
@@ -2849,13 +2849,13 @@ html{-webkit-text-size-adjust:100%}
 .m-chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px var(--m-pad)}
 .m-chip[aria-pressed="true"]{background:var(--m-accs)!important;border-color:var(--m-acc)!important;color:var(--m-acc);font-weight:700}
 .m-fld{padding:0 var(--m-pad) 12px}
-.m-fld input{width:100%;box-sizing:border-box;height:48px;padding:0 12px;border:1px solid var(--m-edge);border-radius:10px;font-size:16px;font-family:inherit;color:var(--m-ink)}
+.m-fld input{width:100%;box-sizing:border-box;height:48px;padding:0 12px;border:1px solid var(--m-edge);border-radius:8px;font-size:16px;font-family:inherit;color:var(--m-ink)}
 .m-fld input:focus{outline:0;border-color:var(--m-acc);box-shadow:0 0 0 1px var(--m-acc)}
 /* 모바일 부품 꾸밈 클래스(MP 인자 낱말 → 클래스, 261213 — mobile.js·MP에 style 글을 쓰지 않음) */
 #m .m-c-plain{background:var(--m-bg);color:var(--m-sub)}
 #m .m-c-acc{background:var(--m-accs);color:var(--m-acc)}
 #m .m-d-acc{background:var(--m-acc)}
-.m-pill-pre{height:20px;margin-right:6px}
+.m-pill-pre{height:20px;margin-right:8px}
 .m-l-sub{color:var(--ck-tag)}
 .m-n5{font-weight:500}
 .m-wrap{white-space:normal}
