@@ -165,7 +165,8 @@
       ftOn: !!Fo, ftMsg: Fo ? Fo.msg || '' : '', ftErr: Fo ? Fo.err || '0' : '0', ftCancel: (Fo && Fo.cancel) || no, ftTempOn: !!(Fo && Fo.tempOn), ftTemp: (Fo && Fo.temp) || no, ftSave: (Fo && Fo.save) || no, ftKey: (Fo && Fo.key) || no, ftInk: '⟦값:빨강-7|글자⟧' };
     { const MH = !isNw && sel0 && typeof this.markHead === 'function' ? this.markHead(r) : null; v.ah.subs = MH && typeof this.markSubs === 'function' ? this.markSubs(MH.sub) : [{ t: v.ah.info || ' ', sep: false, lk: false, dec: 'none', cur: 'default', go: () => {} }]; }   /* 머리 아랫줄 = 소속 둘까지 · 누르면 그 페이지로(명세 mark.aff, 대표 261220) — 선언 없는 화면은 옛 정보 줄, 판마다 옮김 */
     { const M = !isNw && sel0 && typeof this.SPEC().meta === 'function' ? this.SPEC().meta(r) || null : null;   /* 보조창 하단 메타데이터(공용, 대표 261211 ⑥): 명세 meta(r) = { cb, ca, ub, ua } 있으면 모든 탭 아래 고정 · 없으면 줄 없음 */
-      Object.assign(v.ah, { mtOn: !!M, mt1: M ? '생성 ' + (M.cb || '—') + ' · ' + (M.ca || '—') : '', mt2: M ? '최종 편집 ' + (M.ub || '—') + ' · ' + (M.ua || '—') : '' }); }
+      const one = (k, who, at) => { const w = String(who || '').trim(), a = at ? (typeof this.ivDay === 'function' ? this.ivDay(at) : String(at)) : '', P = w && typeof this.staffPp === 'function' ? this.staffPp(w, 18)[0] : null; return w || a ? { k, avOn: !!P, bg: P ? P.bg : 'transparent', bgi: P ? P.bgi : 'none', ink: P ? P.ink : 'inherit', ini: P ? P.ini : '', fs: P ? P.fs : 11, t: [w, a].filter(Boolean).join(' · ') } : null; }, ML = M ? [one('만든 이', M.cb, M.ca), one('최종 편집', M.ub, M.ua)].filter(Boolean) : [];   /* 메타 줄(정보탭-점검 P55 · 시안 4판): 만든 이 · 최종 편집 = 직원 동그라미 + 이름 + 때(YYYY.MM.DD(요일)) — 값이 없는 쪽은 그리지 않음 */
+      Object.assign(v.ah, { mtOn: ML.length > 0, mtL: ML }); }
     Object.assign(v.ah, this.cfmOpenVals() || (!isNw && sel0 ? this.asBtns(K, r) : { pvOn: false, btnsOn: false, cfOn: false }));   /* 영향 미리보기 · 단추 줄 · 확인 창(공용 슬롯) — 명세 blocks의 pv · btns · send */
     if (v.ah.docEdOn) Object.assign(v.ah, { ftOn: true, ftMsg: '', ftInk: '#8F8C85', ftErr: '0', ftCancel: v.ah.docCancel, ftTempOn: false, ftSave: v.ah.docSave, ftKey: no });   /* 기록 편집 중 = 보조창 아래 취소 · 저장 */
   }
@@ -220,7 +221,7 @@
      선언 = { src: 'screen:<메뉴 id>' | 'ls:<저장 열쇠>' | 'fn:<엔진 메서드 이름>'(그 메서드가 돌려주는 줄 목록 — 계산된 상태 · 다른 저장의 줄, where · sort · line · cal은 똑같이 적용) | 'own:<칸 이름>'(이 줄 자기 목록), add?: { label, go: '엔진 메서드 이름' }, where: { 칸 이름: '$row.칸' | 글 }(모두 같아야 함 · 값이 비면 줄 없음), t, unit, kinds, sort: '칸' | '-칸', max, none, id,
        line: { t, s, b, tone: { 배지글: 옵션 색 이름 } }('{칸}' 자리 채움) + 둘째 꼴 키(대표 평가셋 261214: who = 직원 이름 · at = 날짜 시간 · meta = 메타 · st = 오른쪽 상태 글 · ex = { 상태 값: 옵션 색 이름 }(예외 값만 점 + 글자로 보임, 없는 값은 안 보임)),
        fold: { t: '끝난', f: '칸', in: [값…] }(그 칸 값이 in에 있는 줄은 맨 아래 '▸ 끝난 n'으로 접음), sum: '다음 수업 {날짜} {시간} · {반}'(접히지 않은 첫 줄로 채운 맨 위 요약 한 줄 — 줄이 없으면 안 보임), detail: ['칸', …], menu: { at, f, tab }('$row.칸' 채움) } → 공용 embedVals가 읽는 꼴(E)로 바꿔 줌. 없는 탭 이름이면 null */
-  /* 정보 탭 요약 숫자 블록(대표 261214 보조창 정보 탭 공통 구조): 선언 aside.kpi = 숫자 선언 목록 또는 (줄) => 목록 | null(상태별로 끄기 — null이면 블록 없음), 넷까지.
+  /* 정보 탭 요약 숫자 블록(대표 261214 보조창 정보 탭 공통 구조): 선언 aside.kpi = 숫자 선언 목록 또는 (줄) => 목록 | null(상태별로 끄기 — null이면 블록 없음), 셋까지(정보탭-점검 P54 '숫자 카드 최대 3, 누르면 그 탭').
      한 칸 = { t(작은 이름 12), now(큰 숫자 22 — 값 · 함수(줄) · 대시 계산 꼴), u(단위), sub(작은 설명 한 줄 — 글 · 함수(줄)), go }, go = { tab: '탭 이름' }(같은 보조창 탭으로) · { at, f, tab }(다른 메뉴 · 대시 go 꼴). 보조창 = 2×2 · 테두리 없음 · 아래 구분선, ⤢ 개별 페이지 = 테두리 카드 가로 넷.
      계산 원천 = aside.kpiSrc(줄) → 대시 src 묶음(where 거르기는 dash-lib dashSrcRows가 그대로) — now 가 { src, … } 계산 꼴이면 dashCalc로. 선언 없거나 줄이 새 줄이거나 첫 탭이 아니면 블록 없음 */
   kpVals(A, r, tabs, ti, pgOn, isNw, sel0) {
@@ -229,9 +230,9 @@
     let L; try { L = typeof A.kpi === 'function' ? A.kpi(r) : A.kpi; } catch (e) { L = null; } if (!Array.isArray(L) || !L.length) return off;
     const stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); }, fv = (x) => (typeof x === 'number' ? this.dashFmtN(x) : String(x));
     const val = (k) => { try { const n = k.now; if (n == null) return '—'; if (typeof n === 'function') { const x = n(r); return x == null || x === '' ? '—' : fv(x); } if (typeof n === 'object') { const D = { src: (A.kpiSrc ? A.kpiSrc(r) : {}) || {} }, x = this.dashCalc(D, n); return x == null ? '—' : fv(x); } return fv(n); } catch (e) { return '—'; } };
-    const items = L.slice(0, 4).map((k) => { const g = k.go || null; return { t: k.t || '', v: val(k), u: k.u || '', sub: (typeof k.sub === 'function' ? (() => { try { return k.sub(r) || ''; } catch (e) { return ''; } })() : k.sub) || ' ', cur: g ? 'pointer' : 'default',
+    const items = L.slice(0, 3).map((k) => { const g = k.go || null; return { t: k.t || '', v: val(k), u: k.u || '', sub: (typeof k.sub === 'function' ? (() => { try { return k.sub(r) || ''; } catch (e) { return ''; } })() : k.sub) || ' ', cur: g ? 'pointer' : 'default',
       pick: (e) => { stop(e); if (!g) return; if (g.tab) { const j = tabs.indexOf(g.tab); if (j >= 0) this.setState({ dtab: j, emDr: null, cs: null }); return; } if (g.at && typeof window !== 'undefined' && window.hadaPage && window.hadaPage.goF) window.hadaPage.goF(g.at, g.f, g.tab); } }; });
-    return { on: true, items, cols: pgOn ? 'repeat(' + items.length + ',1fr)' : '1fr 1fr', bd: pgOn ? '1px solid ⟦값:회색-3⟧' : '0', pad: pgOn ? '⟦값:간격-기본⟧px' : '0' };
+    return { on: true, items, cols: 'repeat(' + items.length + ',minmax(0,1fr))', bd: pgOn ? '1px solid ⟦값:회색-3⟧' : '0', pad: pgOn ? '⟦값:간격-기본⟧px' : '0' };
   }
   /* 끼움 캘린더 선언(대표 261214 · 조립 운영일정 3:1 · 휴가 결재 1:3): 선언 cal = { date: '<날짜 칸>', end?: '<끝 날짜 칸>', dot?: '<색>' | { by: '<칸>', map: { 값: 색 이름 }, none?: '<색>' }, leg?: [{ t, c }…] } → E.date(x) · E.end(x) · E.dot(x) · E.leg(범례). 칸 값은 YYYY-MM-DD · YYYY.MM.DD · 시각 붙은 글 모두 받아 'YYYY-MM-DD'로 맞춤. kinds에 'cal'을 넣으면 같은 끼움 보기가 작은 달 · 고른 날 목록으로 그림(주 띠 = calMode:'week'). */
   embedCal(C, get) {

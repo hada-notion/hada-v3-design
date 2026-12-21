@@ -21,7 +21,7 @@ for (const k in MOCK) if (!(k in LB)) LB[k] = MOCK[k];
 const ENG = "tools/menus/parts/core/02-markup.txt", E05 = "tools/menus/parts/core/05-js.txt";
 const ENGC = new (new Function("return (class{" + L.block(E05, "  headTools(accent)", "  // 설정 줄 버튼") + L.block(E05, "  sbTools(accent)", "  sbOn()") + L.block(E05, "  icn() {", "\n") + "})")())();
 const GA = require("./gen-a-lib.cjs");   /* OPTPAL0(옵션 색 목록)는 core/04-js.txt에 있음(261214 위치 바뀜) — gen-a-lib이 뜬 글을 그대로 씀 */
-Object.assign(ENGC, { OPTPAL0: () => eval(GA.OPTPAL0), state: { stab: 0, pop: null }, dirtyOf: () => ({}), sbOn: () => false, sbToggle() {}, openPrint() {}, cfgOf: () => CFG, nvw: (x) => x, ckIcon: LB.ckIcon, isChart: () => false, popFrom() {}, segMake: LB.segMake, flash() {} });   /* segMake = 설정 줄 첫 묶음(sbLy)의 회색 틀 묶음 값 */
+Object.assign(ENGC, { OPTPAL0: () => eval(GA.OPTPAL0), state: { stab: 0, pop: null }, dirtyOf: () => ({}), sbOn: () => false, sbToggle() {}, openPrint() {}, cfgOf: () => CFG, nvw: (x) => x, ckIcon: LB.ckIcon, isChart: () => false, popFrom() {}, segMake: LB.segMake, flash() {}, manyTool: () => [] });   /* segMake = 설정 줄 첫 묶음(sbLy)의 회색 틀 묶음 값 */
 
 // ── 템플릿 글 · 값 이름 접두 붙이기 ──
 const TP = {}; for (const n of ["head", "props", "foot", "embed", "feed", "media"]) TP[n] = L.tpl("aside-" + n);

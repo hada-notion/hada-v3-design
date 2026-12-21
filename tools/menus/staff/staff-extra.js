@@ -69,6 +69,10 @@
   stOvBase() { return { periods: [], grid: { gap: 16, cardH: 300 }, months: 6, groups: [], tabL: '개요', unit: '명', src: {}, kpi: [], cards: [] }; }   /* 개요 판 바탕(카드 · 숫자는 stOverview byState가 채움) */
   stOvEm(r) { const CL = this.stMineCls(r.name || ''); return { t: '개요', id: 'st-ov', kinds: ['list'], kind: 'list', rows: () => [{ k: 's', t: '상태', s: r.status || '재직' }, { k: 'c', t: '담당 반', s: CL.length + '개' }], key: (x) => x.k, line: (x) => ({ t: x.t, s: x.s }), none: '', perm: { add: false, edit: false }, menu: { at: '#/직원/직원', f: [['이름', '이다', r.name || '']], tab: '개요', pd: '개요' } }; }
   /* '성과' 탭(대표 261213 강사성과 기획) — 강사 줄에만 · 권한 '강사성과 보기'(meScope): 모두 = 모든 강사 줄 · 자기 것만 = 내 줄 · 없음 = 탭 숨김. 카드 = 강사성과 화면과 같은 함수(tpCard · teacher-stats.js), 기간 = 이번 달 */
+  /* 정보 탭 요약 구역 선언(정보탭-점검 P54 '숫자 카드 최대 3, 누르면 그 탭' · 4장 ② '첫 탭은 늘 정보 — 개요 숫자는 요약 구역'): 개요 판 상태별 숫자의 앞 셋을 그대로 · 누르면 담당 탭.
+     아직 붙이지 않음 — 붙일 자리 = SPEC()의 s.aside 에 kpi: (r) => this.stAsKpi(r), kpiSrc: (r) => this.stAsKpiSrc(r) 두 값 + tabs · page.tabs 에서 '개요' 빼기(같은 줄을 다른 판이 고치는 중이라 선언만 둠) */
+  stAsKpi(r) { const O = this.stOverview(), B = O.byState[O.state(r)]; let L = []; try { L = B && B.kpi ? B.kpi(r) || [] : []; } catch (e) { L = []; } return L.length ? L.slice(0, 3).map((k) => Object.assign({}, k, { go: { tab: '담당' } })) : null; }
+  stAsKpiSrc(r) { return this.stOverview().src(r); }
   stPerfOn(r) { if (!r || r.draft || r.c0 !== '강사') return false; const sc = this.meScope('teacher_stats_view', 'teacher_stats_own'); return sc === '모두' || (sc === '자기 것만' && r.name === this.meName()); }
   /* 휴가 탭(대표 261214 탭 설계 14 2장): 재직 · 휴직만 — 입사 예정 · 퇴사는 휴가 기록이 없어 탭을 뺌 */
   stLvTabs(T, r) { const st = r && r.status; return st === '입사 예정' || st === '퇴사' ? T.filter((x) => x !== '휴가') : T; }
