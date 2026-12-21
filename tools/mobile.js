@@ -70,7 +70,7 @@
       attMemo: (c, ref, t) => c.attCkSet([ref], { '메모': t || '' }),
       snap: (c) => JSON.parse(JSON.stringify(c.state.lx || {})), restore: (c, lx) => c.setState({ lx }),
       /* 학생 [{ id, name, school, grade, status, statusC, active:[반], enrolls:[{ cls, end }], reg, month(이번 달 출결 글) }]
-       *   수강 한 건 상태 = 학생 화면 공용 판정 stuEnrSt(e)(enrState + 휴원 기간 stuPz — 사본 없음). active = 종료가 아닌 줄(예정 · 수강 중 · 휴원) */
+       *   수강 한 건 상태 = 학생 화면 공용 판정 stuEnrSt(e)(enrState + 휴원 기간 stuPz — 사본 없음). active = 종료가 아닌 줄(수강예정 · 수강) */
       students: (c) => { const END = c.ENR().end;
         return live(c.stuData()).map((r) => ({ id: c.rowKey(r), name: r.name, school: r.school || '', grade: r.grade || '', status: r.status, statusC: statusC(c, r.status), enrolls: (r.enr || []).map((e) => ({ cls: e[0], end: e[2] || '' })), active: (r.enr || []).filter((e) => c.stuEnrSt(e) !== END).map((e) => e[0]), reg: r.reg || '', month: r.att || '' })); },
       /* 학생 한 명 속성 — 연락처 3칸(서버 칸 이름)은 따로 */

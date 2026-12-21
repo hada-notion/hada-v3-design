@@ -99,7 +99,7 @@
     Object.assign(out, { chIsCol: kind === 'bar' || kind === 'line', chIsH: kind === 'hbar', chIsP: kind === 'pie', chNone: nX === 0 || (CD.months && !rows.length), chNoneT: this.dataLoading() ? this.slotSay('loading') : CD.none ? CD.none : CD.months ? this.slotSay('chartEmpty') : (G.dX ? this.slotSay('chartX', { x: G.x }) : this.slotSay('chartNone')), chTicks: ticks, chCols: [], chLines: [], chDots: [], chLabs: [], chH: [], chPl: [], chBw: nB > 1 ? 'min(24px, calc(80% / ' + nB + '))' : 'min(24px, 70%)' });
     if (out.chNone) Object.assign(out, { chIsCol: false, chIsH: false, chIsP: false });
     const mxL = G.fix ? ((CD.span || 1) >= 3 ? 16 : (CD.span || 1) >= 2 ? 12 : 4) : 16, stL = Math.ceil(nX / mxL);   /* 좁은 카드는 X 글을 건너뛰어 겹치지 않게(끝 칸 기준 같은 간격) */
-    out.chX = xs.map((k, i) => ({ l: (cw * (i + 0.5)).toFixed(3), w: (cw * (nX <= mxL ? 1 : stL)).toFixed(3), t: xLab(k), on: nX <= mxL || (nX - 1 - i) % stL === 0 }));   /* 이름이 칸보다 길면 겹치지 않게 칸 너비에서 … (261213 검수 '정원 대비 재원' 이름 겹침) */
+    out.chX = xs.map((k, i) => ({ l: (cw * (i + 0.5)).toFixed(3), w: (cw * (nX <= mxL ? 1 : stL)).toFixed(3), t: xLab(k), on: nX <= mxL || (nX - 1 - i) % stL === 0 }));   /* 이름이 칸보다 길면 겹치지 않게 칸 너비에서 … (261213 검수 '정원 대비 등록' 이름 겹침) */
     const hIn = (v) => (v >= 0 ? (100 - z > 0 ? (pos(v) - z) / (100 - z) * 100 : 0) : (z > 0 ? (z - pos(v)) / z * 100 : 0));   /* 칸(0선 위 · 아래) 안 높이 % */
     if (kind === 'bar') out.chCols = xs.map((k, i) => {
       const op = opOf(k, i), neg = tot[i] < 0 && !ser, L = { x0: (cw * i).toFixed(3), w: cw.toFixed(3), ct: neg ? (100 - z).toFixed(3) : '0', cb: neg ? '0' : z.toFixed(3), al: neg ? 'flex-start' : 'flex-end', lbs: '0', lab: '', labOn: false };

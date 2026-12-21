@@ -98,7 +98,7 @@
         return this.srvRows0().map((x) => this.srvStu(x));
       },
       // 브라우저에만 있던 학생(시제품 때 추가 · 복제)은 서버 모드에서 빼고, 상태는 서버가 계산한 값
-      // 상태 = 서버 student_status 글자 그대로(7상태 — 재원 · 휴원 · 수강 예정 · 신규문의 · 등록 보류 · ‹관› 재원 · 퇴원, 대표 261213). 화면 판정(val-lib stuState)과 같은 규칙이라 탭 · 칩 · 보조창 탭이 그대로 맞음
+      // 상태 = 서버 student_status 글자 그대로(다섯 + ‹관› 등록 — 등록 · 등록예정 · 신규문의 · 등록보류 · 퇴원, 서버 판 117 · 대표 261221). 화면 판정(val-lib stuState)과 같은 규칙이라 탭 · 칩 · 보조창 탭이 그대로 맞음
       stuData(o) { return o.call(this).filter((r) => r.sid || r.draft).map((r) => (r.sid && r.st0 ? Object.assign({}, r, { status: r.st0 }) : r)); },
       edBuild(o, r) { const ed = o.call(this, r); if (!r || !r.sid) return ed; delete ed.orig; ed.br = (r.f || {})['관'] || ''; ed.orig = JSON.stringify(ed); return ed; },
       // 고친 칸만 edit으로(값은 글자 또는 null, 참/거짓은 'true' · 'false')
@@ -169,12 +169,12 @@
           let bad = 0; Promise.all(lk).then((xs) => { bad = xs.some((x) => !x.ok); return this.srvLoad(); }).then(() => { this._srvBusy = 0; const i = this.stuData().findIndex((x) => x.sid === id); if (i >= 0) this.setState({ row: i, none: false, aside: true, dtab: 0 }); this.notice(b.name + this.josa(b.name, '을', '를') + ' 추가했습니다' + (bad ? ' · 형제 일부는 다른 보호자가 있어 잇지 못했습니다' : '')); });
         });
       },
-      stuEnrOpen(o, nm) { this.enrGo({ nw: nm, add: 1 }); },   /* 수강등록 = 수강학생 화면의 같은 창(enrAddDecl)으로 건너가 서버에 저장 — 수강 탭 '+ 추가' · 단추 모두 이 길 */
-      holdSet(o, r, on) { if (!r || !r.sid) return o.call(this, r, on); this.setState({ mm: null }); this.srvEdits([{ c: (r.srv || {})['보류'], col: '보류', val: on ? 'true' : 'false' }], "'" + r.name + "' · " + (on ? '등록 보류로 이동했습니다' : '신규문의로 되돌렸습니다')); },
+      stuEnrOpen(o, nm) { this.enrGo({ nw: nm, add: 1 }); },   /* 수강 추가 = 수강학생 화면의 같은 창(enrAddDecl)으로 건너가 서버에 저장 — 수강 탭 '+ 추가' · 단추 모두 이 길 */
+      holdSet(o, r, on) { if (!r || !r.sid) return o.call(this, r, on); this.setState({ mm: null }); this.srvEdits([{ c: (r.srv || {})['보류'], col: '보류', val: on ? 'true' : 'false' }], "'" + r.name + "' · " + (on ? '등록보류로 이동했습니다' : '신규문의로 되돌렸습니다')); },
       libAct(o, act, names) {
         if (act === 'hold' || act === 'unhold') { const D = this.stuData(), J = [];
           names.forEach((nm) => { const r = D.find((x) => x.name === nm && x.sid && !(x.enr || []).length); if (r) J.push({ c: (r.srv || {})['보류'], col: '보류', val: act === 'hold' ? 'true' : 'false' }); });
-          this.setState({ mm: null }); if (J.length) this.srvEdits(J, (names.length === 1 ? "'" + names[0] + "'" : names.length + '명') + (act === 'hold' ? ' · 등록 보류로 이동했습니다' : ' · 신규문의로 되돌렸습니다')); return; }
+          this.setState({ mm: null }); if (J.length) this.srvEdits(J, (names.length === 1 ? "'" + names[0] + "'" : names.length + '명') + (act === 'hold' ? ' · 등록보류로 이동했습니다' : ' · 신규문의로 되돌렸습니다')); return; }
         if (act === 'del') { const D = this.stuData(), ids = names.map((nm) => (D.find((x) => x.name === nm && x.sid) || {}).sid).filter(Boolean), sel = Object.assign({}, this.state.sel || {}); names.forEach((nm) => { delete sel[nm]; });
           this.setState({ mm: null, sel, row: -1, none: true, aside: false }); if (ids.length) this.srvTrash('students', ids, (names.length === 1 ? "'" + names[0] + "'" : names.length + '명') + ' · 휴지통으로 이동했습니다'); return; }
         if (act === 'dup') { this.setState({ mm: null }); this.notice('학생 복제는 아직 서버에서 하지 않습니다 · 인자 확인 필요(서버 문서에 학생 복제 길 없음 — 학생 만들기는 보호자와 함께 한 번에)'); return; }

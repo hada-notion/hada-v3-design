@@ -11,7 +11,7 @@
   tsShare(cls, who, from, to) { const T = this.clsTchMap().M[cls]; if (T && T !== who) return 0; return 1; }   /* 담당 강사 한 명 = 100%. 여러 강사 = 기간 수업 수 비율(서버 teacherStats가 같은 식) */
   tsMonths(from, to) { const o = [], a = from.split('-').map(Number), b = to.split('-').map(Number), f = (n) => (n < 10 ? '0' : '') + n; let y = a[0], m = a[1]; while (y < b[0] || (y === b[0] && m <= b[1])) { o.push(y + '.' + f(m)); m++; if (m > 12) { m = 1; y++; } } return o; }
   tsOne(t, from, to, money) {
-    const CL = this.clsOfTch(t.name), SM = this.stuStMap(), hold = (x) => SM[String(x.stu == null ? '' : x.stu).split('⁣')[0].trim()] === '등록 보류', E = this.enrAll().filter((x) => CL.indexOf(x.cls) >= 0);
+    const CL = this.clsOfTch(t.name), SM = this.stuStMap(), hold = (x) => SM[String(x.stu == null ? '' : x.stu).split('⁣')[0].trim()] === '등록보류', E = this.enrAll().filter((x) => CL.indexOf(x.cls) >= 0);
     const on = (d) => { const S = {}; E.forEach((x) => { if (this.enrOnAt(x.s, x.e, x.pz, hold(x), d)) S[x.stu] = 1; }); return S; };
     const s0 = on(this.tsAdd(from, -1)), s1 = on(to), inR = (v) => { const d = this.tsNorm(v); return d && d >= from && d <= to; };
     const nw = {}, gone = {}; E.forEach((x) => { if (inR(x.s)) nw[x.stu] = 1; if (inR(x.e)) gone[x.stu] = 1; });

@@ -38,7 +38,7 @@
   }
   ckCands() { const C = this.SPEC().check; return (C ? [C.col] : []).concat(this.ckSelCols().map((x) => x.c.name)); }   /* 체크로 쓸 수 있는 칸 이름(명세 check 칸이 맨 앞) */
   ckMax() { return 4; }   /* 오른쪽 끝 '체크'로 고를 수 있는 선택 칸의 옵션 개수 상한(대표 261212 "4개 이하로 가") — 이 한 곳만 고치면 됨 */
-  ckSelCols() {   /* 체크 명세가 없어도 오른쪽 끝 체크로 쓸 수 있는 칸 = 고칠 수 있는 선택 칸(key) · 기준정보 글 칸 아님 · 옵션 2~ckMax개(성별 · 재원 여부 …) */
+  ckSelCols() {   /* 체크 명세가 없어도 오른쪽 끝 체크로 쓸 수 있는 칸 = 고칠 수 있는 선택 칸(key) · 기준정보 글 칸 아님 · 옵션 2~ckMax개(성별 · 등록 여부 …) */
     const P = this.SPEC(), ck = P.check && P.check.col;
     return (P.cols || []).concat(P.xcols || []).filter((c) => c.type === 'sel' && c.key && !this.refColQ(c) && c.name !== ck).map((c) => ({ c, o: this.ckOptsOf(c) })).filter((x) => x.o.length >= 2 && x.o.length <= this.ckMax());
   }
