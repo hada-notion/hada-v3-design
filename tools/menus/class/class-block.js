@@ -82,7 +82,7 @@
       { name: '교재', hide: true, type: 'msel', opts: () => (this.srvOn() ? (this._srvLib || []).map((x) => ({ id: x.v, name: x.t, inUse: true })) : this.clBookL().map((n) => ({ id: n, name: n, inUse: true }))), get: (r) => (this.srvOn() && this.clSrvId(r) ? this.clSrvBkIds(r) : this.cbBooks(r.name)), key: 'bk', ph: '예: 예시 중등수학 2-2' },   /* 반 교재 = 라이브러리 교재를 여러 개 고름(공용 저장 hada-v3-cb · 서버 class_books). 고르면 그 반 수강생마다 진도가 '다음'으로 생김(진도 화면) */
       { name: '색', type: 'sel', get: (r) => r.colorN || '', key: 'colorN', ph: '비우면 자동', opts: () => this.OPTPAL().map((p) => p[4]), color: true },
       { name: '시간표', type: 'text', get: (r) => r.ttT, act: (r) => { this.asideTab(r, /^\+/.test(String(r.ttT || '')) ? 1 : 0); } },   /* 빈 값 '+ 시간표 입력'을 두 번 누르면 보조창이 시간표 탭(1)으로, 값이 있으면 정보 탭(0) — 직원 근무 시간 칸과 같은 방식(대표 261213). 값은 보조창 격자에서만 */
-      { name: '시즌', type: 'sel', get: (r) => r.sea || '상시', key: 'seaN', ph: '상시', opts: () => ['상시'].concat(this.clSeaL().map((x) => x.name)), chip: (r, x) => this.clSeaChip(x != null && x !== '' ? x : (r && r.sea) || '상시') },   /* 시즌 연결 칸(시즌 표 줄 하나 고르기) — 비우면 상시 · 고르면 개강일 · 종강일이 시즌 기간 안에서만(대표 261212) */
+      { name: '시즌', type: 'sel', get: (r) => r.sea || '상시', key: 'seaN', ph: '상시', opts: () => ['상시'].concat(this.clSeaL().map((x) => x.name)), chip: (r, x) => this.seaChip(x != null && x !== '' ? x : (r && r.sea) || '상시') },   /* 시즌 연결 칸(시즌 표 줄 하나 고르기) — 비우면 상시 · 고르면 개강일 · 종강일이 시즌 기간 안에서만(대표 261212) */
       { name: '재원', type: 'num', get: (r) => (r.n == null ? '' : r.n + '명' + (r.cap && r.n > r.cap ? ' · 정원 초과' : '')) },   /* 서버 계산 칸(재원수) — 정원을 넘으면 경고 글(서버는 막지 않음, 판 67) */
       { name: '정원', type: 'num', get: (r) => (r.cap === '' || r.cap == null ? '' : r.cap + '명'), key: 'cap', ph: '예: 8' },
       { name: '수강료(월)', type: 'num', get: (r) => (r.fee === '' || r.fee == null ? '' : Number(r.fee).toLocaleString('ko-KR') + '원'), key: 'fee', ph: '예: 320000' },
@@ -95,7 +95,6 @@
   clColors() { const o = {}; this.OPTPAL().forEach((p) => { o[p[4]] = p[5] || p[3]; }); return o; }   /* 이름 → 점 색: 자체 색표 없음 — 기준정보 › 색 설정(hada-v3-colors + 기본 색)이 주는 순서·값 그대로(대표 261212) */
   // ── 시즌 연결(대표 261212): 클래스의 시즌 = 시즌 표(hada-v3-season [{ id, name, s, e, color }]) 줄 하나, 비움 = 상시(칩 '상시' 회색) ──
   clSeaL() { try { return (JSON.parse(localStorage.getItem('hada-v3-season') || '[]') || []).filter((x) => x && x.name); } catch (e) { return []; } }
-  clSeaChip(n) { if (!n || n === '상시') return this.optClr('회색') || this.STONE().비활성.slice(2, 4); const s = this.clSeaL().find((x) => x.name === n); return (s && s.color && this.optClr(s.color)) || this.optClr('기본') || this.OPTPAL0()[0].slice(2, 4); }
   clSeaOf(r) { const n = r && r.sea; return n && n !== '상시' ? this.clSeaL().find((x) => x.name === n) || null : null; }
   clDd(v) { return String(v == null ? '' : v).trim().replace(/[-\/]/g, '.'); }
   AX() { return { newOk: { '담당 강사': false, '시즌': false, '관': false } }; }

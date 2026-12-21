@@ -16,7 +16,7 @@
   // 공용 plOptX 사본 + '시즌' 칸 = 시즌 화면의 시즌 이름(위 seaNames) — 공용이 바뀌면 같이 맞출 것
   plOptHook(n) {   // 공용 plOptX 훅 — 강의실·시즌 칸만(나머지는 공용이 만듦)
     if (n === '강의실') return { opts: () => this.roomNames().slice(), chip: () => false, optChip: () => null };
-    if (n === '시즌') return { opts: () => this.seaNames().slice(), chip: () => false, optChip: () => null };
+    if (n === '시즌') return { opts: () => this.seaNames().slice(), chip: (r) => { const v = (r && ((r.f || {})['시즌'] || r['시즌'])) || ''; return v ? this.seaChip(v) : false; }, optChip: (x) => this.seaChip(x) };   /* 시즌 색 = 시즌 줄 색(클래스 표와 같은 seaChip, D1) */
     if (n === '강사') return { opts: () => this.ttTchNames().slice(), chip: () => false, optChip: () => null };
   }
   ttTchNames() { let o = null; try { o = JSON.parse(localStorage.getItem('hada-v3-staff') || 'null'); } catch (e) {} const N = o && Array.isArray(o.L) ? o.L.filter((x) => x && x.name && (!x.status || x.status === '재직')).map((x) => x.name) : []; this.ttL().forEach((x) => { if (x.tch && !N.includes(x.tch)) N.push(x.tch); }); return N; }   /* 강사 후보 = 재직 직원(서버: 그 클래스의 관에 이어진 직원만 — 서버 연결 때 걸림) */

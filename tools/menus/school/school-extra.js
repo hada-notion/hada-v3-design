@@ -152,8 +152,8 @@
       detail: (x) => [['교재', nm(x)], ['과목', x.subject], ['학년', x.grade], ['출판사', x.pub], ['단원', x.units ? this.unitText(x.units, x.unit) : ''], ['교재 유형', x.kind], ['쓰는 학교', this.libSchNames(x.sch)], ['보는 곳', '교재 정보는 라이브러리 › 교재에서 고칩니다']] }; }
   // 보조창 '학사일정' = 그 학교 학사일정(날짜 순) — 수정 · 숨김 · 학부모 공개는 일정 메뉴(학사일정 줄)에서
   slEm(r) { const pk = this.rowKey(r), L = (r.events || []).slice().sort((a, b) => String(a.on).localeCompare(String(b.on)));
-    const K = { '시험': this.optClr('빨강'), '방학': this.optClr('초록'), '학교 행사': this.optClr('파랑'), '학교 휴업': this.optClr('기본') };
-    return { id: 'slev', pk, menu: { at: '#/학교/학사일정', f: ['학교', '이다', r.name] }, t: (r.name || '학교') + ' 학사일정', unit: '개', kinds: ['cal', 'list'], rows: () => L, key: (x) => x.id, date: (x) => String(x.on || ''), end: (x) => String(x.end || ''), dot: (x) => (K[x.kind] || K['학교 휴업'])[1], leg: Object.keys(K).map((t) => ({ t, c: K[t][1] })), note: '여러 날 일정은 막대로 이어집니다. 목록은 날짜 순.',   /* 학사일정 = 달력 먼저(1년 수십~수백 개, 대표 261210 "캘린더로 두는건") */ none: r.code ? (r.inUse ? '가져온 학사일정이 없습니다 — 표의 [가져오기]' : '사용 중지된 학교 — 가져오지 않습니다') : '학교 코드가 없어 가져올 수 없습니다',
-      line: (x) => { const C = K[x.kind] || K['학교 휴업']; return { t: x.name, s: [this.slDay(x.on, x.end), x.grade].filter(Boolean).join(' · '), b: x.kind, bBg: C[0], bInk: C[1], dot: C[1] }; },
+    const K = this.optColMap('학사일정 구분'), G = this.optGrey();   /* 색 · 순서 = 옵션 목록 '학사일정 구분' 한 길(D1) */
+    return { id: 'slev', pk, menu: { at: '#/학교/학사일정', f: ['학교', '이다', r.name] }, t: (r.name || '학교') + ' 학사일정', unit: '개', kinds: ['cal', 'list'], rows: () => L, key: (x) => x.id, date: (x) => String(x.on || ''), end: (x) => String(x.end || ''), dot: (x) => (K[x.kind] || G)[1], leg: this.optNames('학사일정 구분').filter((t) => K[t]).map((t) => ({ t, c: K[t][1] })), note: '여러 날 일정은 막대로 이어집니다. 목록은 날짜 순.',   /* 학사일정 = 달력 먼저(1년 수십~수백 개, 대표 261210 "캘린더로 두는건") */ none: r.code ? (r.inUse ? '가져온 학사일정이 없습니다 — 표의 [가져오기]' : '사용 중지된 학교 — 가져오지 않습니다') : '학교 코드가 없어 가져올 수 없습니다',
+      line: (x) => { const C = K[x.kind] || G; return { t: x.name, s: [this.slDay(x.on, x.end), x.grade].filter(Boolean).join(' · '), b: x.kind, bBg: C[0], bInk: C[1], dot: C[1] }; },
       detail: (x) => [['이름', x.name], ['세부 구분', x.kind], ['날짜', this.slDay(x.on, x.end)], ['학년', x.grade || '모든 학년'], ['출처', x.src || '-']], perm: { add: false, edit: false } }; }
   // ●학교
