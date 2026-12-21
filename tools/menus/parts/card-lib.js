@@ -219,7 +219,7 @@
           return { t: (i + 1) + '월', n: n ? n + (E.unit || '건') : '—', aria: (i + 1) + '월 ' + n + (E.unit || '건'), bg: now ? '⟦값:파랑-2|글자⟧' : 'transparent', ink: now ? '⟦값:강조|글자⟧' : '⟦값:회색-9|글자⟧', pick: (e) => { stop(e); this.emCalSet(ek, { v: '월', m: y * 12 + i - ym, d: null }); } }; });
         o.calDay = y + '년 · ' + tot + (E.unit || '건'); }
     }
-    o.chOn = !!n && kind === 'chart' && !!E.bar; o.bars = o.chOn ? R.map((x) => { const z = E.bar(x); return { t: z.t, s: z.s || '', lab: z.lab, tip: z.t + ' ' + z.lab, w: Math.round(Math.max(0, Math.min(1, z.v || 0)) * 100) + '%', c: z.c || '⟦값:강조-중간|글자⟧', icOn: !!(z.ic && z.ic.d), icD: (z.ic && z.ic.d) || '', icBg: (z.ic && z.ic.bg) || '⟦값:회색-2|글자⟧', icInk: (z.ic && z.ic.ink) || '⟦값:회색-7|글자⟧', al: z.ic && z.ic.d ? 'center' : 'baseline', pick: open(x) }; }) : [];   /* 막대 줄 ic = { d, bg, ink }(줄 아이콘 — 학생 진도율 막대, 클래스 커리큘럼 탭 6-3b) */
+    o.chOn = !!n && kind === 'chart' && !!E.bar; o.bars = o.chOn ? R.map((x) => { const z = E.bar(x); return { t: z.t, s: z.s || '', lab: z.lab, tip: z.t + ' ' + z.lab, w: Math.round(Math.max(0, Math.min(1, z.v || 0)) * 100) + '%', c: z.c || '⟦값:강조-중간|글자⟧', icOn: !!(z.ic && z.ic.d), icD: (z.ic && z.ic.d) || '', icBg: (z.ic && z.ic.bg) || '⟦값:회색-2|글자⟧', icInk: (z.ic && z.ic.ink) || '⟦값:회색-7|글자⟧', al: z.ic && z.ic.d ? 'center' : 'baseline', hOn: !!z.h, h: z.h || '', pick: open(x) }; }) : [];   /* 막대 줄 ic = { d, bg, ink }(줄 아이콘 — 학생 진도율 막대, 클래스 커리큘럼 탭 6-3b) · bar(x).h = 이 줄 위 묶음 머리 글(묶음 첫 줄만, 6-4 학생 진도 탭) */
     o.ghOn = !!(o.addOn && !o.calOn && !o.cwOn && !o.wkOn && !o.grOn); o.addHdOn = !!(o.addOn && !o.ghOn);   /* 작은 창 추가 = 폭 채운 점선 칸(대표 261217) — 머리 + 단추는 달력·격자만 */
     return o;
   }
