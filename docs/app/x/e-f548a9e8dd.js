@@ -3301,7 +3301,7 @@ const E=[
   valChip(text, c) { const g = c || ['#EFEEEB', '#6B6962']; return { isG: true, text, gbg: g[0], gink: g[1] }; }
 },
 {
-  STONE() { const P = this.OPTPAL0(), f = (k) => P.find((x) => x[0] === k) || P[0]; const O = { 새로움: f('yellow'), 정상: f('green'), 완료: f('blue'), 경고: f('orange'), 끝: f('red'), 비활성: f('gray') }; return Object.assign({}, O, { 진행: O.정상, 대기: O.새로움, 문제: O.경고 }); }
+  STONE() { const P = this.OPTPAL0(), f = (k) => P.find((x) => x[0] === k) || P[0]; const O = { 새로움: f('yellow'), 정상: f('green'), 완료: f('blue'), 경고: f('orange'), 끝: f('red'), 비활성: f('gray'), 쉼: f('brown') }; return Object.assign({}, O, { 진행: O.정상, 대기: O.새로움, 문제: O.경고 }); }
 },
 {
   valDot(text, color) { const T = this.STONE()[color]; if (T) return { isC: true, isSt: true, text, cdot: T[5], cink: T[3] }; return { isC: true, text, cdot: color || this.clsColor(text) }; }
@@ -3364,7 +3364,7 @@ const E=[
     '공개': { '예': '정상', '아니오': '비활성' },
     '사용': { '사용': '정상', '사용 중지': '비활성' },
     '수강 상태': { '수강예정': '정상', '수강': '완료', '종료': '끝' },
-    '휴원 표시': { '휴원 중': '비활성' },
+    '휴원 표시': { '휴원 중': '쉼' },
     '과제 제출': { '제출': '정상', '일부 제출': '경고', '미제출': '끝' },
     '수업 기록': { '작성 전': '새로움', '씀': '완료' },
     '시험 진행': { '예정': '정상', '입력 대기': '경고', '입력 완료': '완료' },
@@ -6233,7 +6233,8 @@ const E=[
       const th = e && e.currentTarget && e.currentTarget.parentElement; const x0 = e ? e.clientX : 0;
       const w0 = (this.cfgOf().colW || {})[id] || (id === -1 ? 180 : 0) || (th && th.getBoundingClientRect ? Math.round(th.getBoundingClientRect().width) : 160);
       this.setState({ colRs: id });
-      const mv = (ev) => { const w = Math.max(this.colMinW(id), Math.min(this.colMaxW(), Math.round(w0 + ev.clientX - x0))); this.setCfg({ colW: Object.assign({}, this.cfgOf().colW || {}, { [id]: w }) }); };
+      const fmin = Math.min(this.colMaxW(), Math.max(this.colMinW(id), this.fitW(id), this.domFitW(id)));
+      const mv = (ev) => { const w = Math.max(fmin, Math.min(this.colMaxW(), Math.round(w0 + ev.clientX - x0))); this.setCfg({ colW: Object.assign({}, this.cfgOf().colW || {}, { [id]: w }) }); };
       const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); this.setState({ colRs: null }); };
       window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
     };
@@ -6246,11 +6247,11 @@ const E=[
       if (e && e.preventDefault) e.preventDefault();
       const C = this.cfgOf(), vis = this.visOf(C), a = vis.indexOf(id); if (a < 0) return;
       const WD = vis.map((x) => this.cw(C, x)), pre = []; let acc = 0; WD.forEach((w) => { pre.push(acc); acc += w; });
-      const total = acc, x0 = e ? e.clientX : 0, sc = this.scrollerOf(e && e.currentTarget), sc0 = sc ? sc.scrollLeft : 0;
+      const total = acc, x0 = e ? e.clientX : 0, sc = this.scrollerOf(e && e.currentTarget), sc0 = sc ? sc.scrollLeft : 0; const FZd = this.frzOf(C, vis, WD, false), fzN = vis.filter((x) => FZd.m[x] != null).length, fzMe = FZd.m[id] != null, lo = fzN && !fzMe ? pre[fzN] - pre[a] : -pre[a];
       let lastX = x0, live = true, b = a;
-      const calc = () => { const sh = sc ? sc.scrollLeft - sc0 : 0, dx = Math.max(-pre[a], Math.min(total - pre[a] - WD[a], lastX - x0 + sh)), c0 = pre[a] + dx + WD[a] / 2; b = vis.length - 1; for (let k = 0; k < vis.length; k++) if (c0 < pre[k] + WD[k]) { b = k; break; } this.setState({ colDx: dx, colB: b }); };
+      const calc = () => { const sh = sc ? sc.scrollLeft - sc0 : 0, dx = Math.max(lo, Math.min(total - pre[a] - WD[a], lastX - x0 + sh)), c0 = pre[a] + dx + WD[a] / 2; b = vis.length - 1; for (let k = 0; k < vis.length; k++) if (c0 < pre[k] + WD[k]) { b = k; break; } this.setState({ colDx: dx, colB: b }); };
       this.setState({ colDrag: id, colDx: 0, colB: a, colSettle: false });
-      let moved = false; const mv = (ev) => { lastX = ev.clientX; if (Math.abs(lastX - x0) > 3) moved = true; if (moved) calc(); };
+      let moved = false; const mv = (ev) => { lastX = ev.clientX; if (!fzMe && Math.abs(lastX - x0) > 3) moved = true; if (moved) calc(); };
       const tick = () => { if (!live) return; if (sc && sc.getBoundingClientRect) { const r = sc.getBoundingClientRect(), E = 56; let d = 0; if (lastX < r.left + E) d = -Math.ceil(18 * Math.min(1, (r.left + E - lastX) / E)); else if (lastX > r.right - E) d = Math.ceil(18 * Math.min(1, (lastX - (r.right - E)) / E)); if (d) { const b0 = sc.scrollLeft; sc.scrollLeft = b0 + d; if (sc.scrollLeft !== b0) calc(); } } if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(tick); };
       if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(tick);
       const up = () => {
@@ -8468,7 +8469,7 @@ const E=[
   }
 },
 {
-  cw(C, id) { const k = this._fwRows || this._flat || null; if (!this._fwC || this._fwC.k !== k || this._fwC.at !== this.AT().join('|')) this._fwC = { k, at: this.AT().join('|'), m: {} }; const m = this._fwC.m; if (m[id] == null) m[id] = this.fitW(id); const u = C.colW && C.colW[id]; return u ? Math.min(this.colMaxW(), Math.max(this.colMinW(id), u)) : Math.min(this.colMaxW(), Math.max(id === -1 ? Math.max(160, this.colMinW(id)) : this.colMinW(id), m[id])); }
+  cw(C, id) { const k = this._fwRows || this._flat || null; if (!this._fwC || this._fwC.k !== k || this._fwC.at !== this.AT().join('|')) this._fwC = { k, at: this.AT().join('|'), m: {} }; const m = this._fwC.m; if (m[id] == null) m[id] = this.fitW(id); const u = C.colW && C.colW[id]; return u ? Math.min(this.colMaxW(), Math.max(this.colMinW(id), m[id], u)) : Math.min(this.colMaxW(), Math.max(id === -1 ? Math.max(160, this.colMinW(id)) : this.colMinW(id), m[id])); }
 },
 {
   colMaxW() { return 420; }
