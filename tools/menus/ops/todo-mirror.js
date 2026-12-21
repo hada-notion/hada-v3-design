@@ -22,23 +22,6 @@
     { const ORD = ['담당', '마감일', '우선순위', '관련 학생', '내용', '단계'], ix = (c) => { const i = ORD.indexOf(c.name); return i < 0 ? 99 : i; }; s.cols = s.cols.slice().sort((a, b) => ix(a) - ix(b)); }   /* 카드 속성 상한 4(대표 261211): 단계는 카드 묶음 열이라 맨 뒤 → 먼저 보일 것 = 담당 · 마감일 · 우선순위 · 관련 학생 */
     s.cols = s.cols.map((c) => (c.name === '우선순위' ? Object.assign({}, c, { get: (r) => r[c.key] || '보통', opts: () => { const n = this.optNames('우선순위'); return n.length ? n : ['높음', '보통', '낮음']; }, chip: (r) => this.optColOf('우선순위', r[c.key] || '보통') || ['⟦값:회색-2⟧', '⟦값:회색-7⟧'] }) : c));   /* 우선순위 = 설정 › 옵션 '우선순위'(값 원본 한 곳) */
     s.cols = s.cols.map((c) => (c.name === '보류' ? Object.assign({}, c, { prop: '체크', type: 'toggle', get: (r) => String(r[c.key] || '') === '보류', set: (r, on) => this.ckPut([r], on ? '보류' : '', null, true, '보류'), opts: undefined, chip: undefined }) : c));   /* 보류 = 켜기 · 끄기 한 칸(서버 on_hold, 할 일만) */
-    s.group = ['단계']; s.view = 1; s.noAll = true;
-    s.tabs = [{ label: '할 일', view: 1, color: '⟦값:파랑-7|글자⟧', rows: () => this.plData(), empty: { add: true } },
-      { label: '표', view: 0, color: '⟦값:파랑-7|글자⟧', rows: () => this.plData(), empty: { add: true } }];   /* 탭 = 현황(카드형) · 할 일(단계 묶음 카드) · 표 — 내 것 탭은 뺌(현황 '내 할 일' 숫자로, 대표 261214 탭 설계 15) */
-    return (this._spX = this.dashOn(s, this.plDashD(), { t: '할 일', rows: () => this.plData() })); }
-
-  // 숫자 줄(대표 261211 · 운영 기획서 1-3): 내 할 일 · 지연 · 진행 중 · 이번 주 완료. 원천 td의 주인 칸 own = 담당 → 강사 화면은 내 줄만(scope auto), 내 할 일은 늘 내 것(scope mine)
-  // 현황 탭(대표 261214 탭 설계 15 1-1 · 원칙 E): 카드형은 '현황' 탭 하나 — 숫자 셋(내 할 일 · 지연 · 이번 주 완료) + 담당별 막대 + 지연 할 일 목록. 숫자 줄을 일 탭(할 일 · 표) 위에 얹지 않음(옛 plStrip = 위 숫자 줄은 뺌)
-  plDashD() { const P = this.PS(), K = (n) => (P.cols.find((c) => c.name === n) || {}).key, d = new Date(), f2 = (n) => (n < 10 ? '0' : '') + n, ymd = (x) => x.getFullYear() + '.' + f2(x.getMonth() + 1) + '.' + f2(x.getDate()), today = ymd(d);
-    const w0 = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)), w1 = new Date(w0.getFullYear(), w0.getMonth(), w0.getDate() + 6), wk0 = ymd(w0), wk1 = ymd(w1);
-    const due = (r) => String(r[K('마감일')] || '').replace(/[-\/]/g, '.'), late = (r) => (r.status !== '완료' && due(r) && due(r) < today ? '지연' : ''), wdone = (r) => (r.status === '완료' && due(r) >= wk0 && due(r) <= wk1 ? '예' : '');
-    const src = { td: { t: '할 일', unit: '개', tbl: true, own: '담당', rows: () => this.plData(), cols: [{ n: '할 일', k: 'text', get: (r) => r.name }, { n: '단계', k: 'opt', get: (r) => r.status }, { n: '담당', k: 'text', get: (r) => r[K('담당')] }, { n: '마감일', k: 'text', get: due }, { n: '지연', k: 'opt', get: late }, { n: '이번 주 완료', k: 'opt', get: wdone }], line: 'row' } };
-    const cnt = (where, scope, not) => Object.assign({ src: 'td', agg: 'count', scope: scope || 'auto' }, where ? { where } : {}, not ? { not } : {});
-    return { t: '현황', first: true, periods: [], grid: { cols: 4, gap: 16, cardH: 280, max: 8 }, months: 6, groups: [], unit: '개', src, fmt: {}, tok: {},
-      kpi: [
-        { t: '내 할 일', u: '개', ink: '⟦값:파랑-7.2|글자⟧', now: cnt(null, 'mine', { 단계: '완료' }), sub: '끝내지 않은 것', subZero: '맡은 할 일 없음', go: { at: '#/' + encodeURIComponent('운영') + '/' + encodeURIComponent('할 일'), f: [['담당', '이다', this.plMe()]], tab: '표' } }   /* 누르면 표 탭이 '담당 = 나'로 걸러짐(칩을 끄면 전체) — 내 것 탭을 대신(대표 261214) */,
-        { t: '지연', u: '개', ink: '⟦값:빨강-7⟧', now: cnt({ 지연: '지연' }), sub: '마감이 지났고 끝내지 않음', subZero: '지연 없음' },
-        { t: '이번 주 완료', u: '개', ink: '⟦값:초록-6⟧', now: cnt({ '이번 주 완료': '예' }), sub: '마감이 이번 주인 완료', subZero: '아직 없음' }],
-      cards: [
-        { id: 'c-t1', grp: 0, span: 2, t: '담당별 할 일', sub: '개', x: '담당', src: 'td', kinds: ['hbar', 'pie'], kind: 'hbar' },
-        { id: 'c-t2', type: 'list', grp: 0, span: 2, t: '지연 할 일', sub: '{n}개', none: '지연된 할 일이 없습니다', src: 'td', where: { 지연: '지연' }, line: { t: '{할 일}', s: '{담당} · {마감일}', b: '지연', dotN: '기본' }, cols: [{ h: '할 일', col: '할 일' }, { h: '담당', col: '담당' }, { h: '마감일', col: '마감일' }] }] }; }
+    s.group = ['단계']; s.view = 0; s.noAll = true;   /* 처음 보기 = 표(대표 261221 Q36) — 단계 묶음 카드는 보기 전환(카드)에서 */
+    s.tabs = [{ label: '할 일', color: '⟦값:파랑-7|글자⟧', rows: () => this.plData(), empty: { add: true } }];   /* 탭 = 할 일 하나(대표 261221 Q37 — 현황 탭 · 겹치던 '표' 탭 걷어 냄, 표 · 카드는 보기 전환) */
+    return (this._spX = s); }
