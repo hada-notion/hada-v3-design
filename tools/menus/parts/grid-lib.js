@@ -243,7 +243,7 @@
   }
   csRect() { return this.csRectOf(this.state.cs, this._flat || [], this._csCols || []); }
   csSetRange(a, b) {
-    b = { ri: b.ri, ci: a.ci };   /* 범위는 같은 열 안에서만(대표 261210 "같은 열끼리만" — 엔터 = 그 열 일괄 편집) */
+    /* 범위는 여러 열도 됨(Q7 · C3) — 복사 · 붙여넣기 · 지우기 · 채우기. 한꺼번에 고치기(Enter · 글자)는 같은 열 범위일 때만 */
     const fl = this._flat || [], C = this._csCols || [], ra = fl[a.ri], rb = fl[b.ri]; if (!ra || !rb) return;
     const cs = { rk: ra.name, a: C[a.ci], key: this.sk(ra) }; if (a.ri !== b.ri || a.ci !== b.ci) cs.r2 = { rk: rb.name, a: C[b.ci], key: this.sk(rb) }; this.setState({ cs });
   }
@@ -331,7 +331,7 @@
     const ri0 = at ? at.ri : fl.findIndex((x) => (c.key ? this.sk(x) === c.key : x.name === c.rk)), ci0 = at ? at.ci : C.indexOf(c.a); if (ri0 < 0 || ci0 < 0) return;
     if (S.ed && this.edDirty()) { this.notice('보조창에서 수정하던 것을 먼저 저장하거나 취소하세요'); return; }
     const undo = !this.dataCan || this.dataCan('undo'), before = JSON.parse(JSON.stringify(S.lx || {}));
-    let ok = 0, skip = 0, bad = 0, over = 0, nm0 = null, rule = '', setN = 0; const rows = [];
+    let ok = 0, skip = 0, bad = 0, over = 0, lock = 0, nm0 = null, rule = '', setN = 0; const noAll = this.editNo(); const rows = [];
     M.forEach((line, i) => { const r = fl[ri0 + i]; if (!r) { over += line.length; return; } rows.push([r, line]); });
     this.setState({ ce: null, cv: '', cvErr: '' });
     // ① 칸마다 꼴(ceCheck) · 칸 규칙(ceRule) → ② 줄마다 그 줄의 바뀐 값을 다 모아 rowCheck 한 번(중간 상태로 검사하지 않음) → ③ 바뀐 줄 전체를 rowsCheck 한 번(새 줄끼리 비교) → ④ 저장. 대표 작업 261213
@@ -341,7 +341,7 @@
       const key = this.rowKey(r), r2 = this.rows().find((x) => this.rowKey(x) === key); if (!r2) { skip += line.length; return; }
       const ed = this.HK().edBuild(r2); if (!ed) { skip += line.length; return; }
       const P = { r, r2, ed, sets: [], eds: [], n: 0 }, next = {};
-      line.forEach((val, j) => { const a = C[ci0 + j]; if (a == null) { over++; return; } const SC = this.colSet(a);
+      line.forEach((val, j) => { const a = C[ci0 + j]; if (a == null) { over++; return; } { const X = this.edXOf(r2, a, null); if (typeof X === 'string' || (noAll && X !== true)) { lock++; return; } }   /* 잠긴 칸(자동 · 연결 · 고정 · 읽기 전용)은 붙여넣기 · 지우기 · 채우기로도 안 바뀜(C3) */ const SC = this.colSet(a);
         if (SC) { const z = this.ceCheck(SC.key || '', a, val, SC.opts ? (typeof SC.opts === 'function' ? SC.opts(r2) : SC.opts).map(String) : []); if (z.err) { bad++; return; } const ru = this.cellRule(r2, SC.key || '', a, z.v, null, true); if (ru) { bad++; rule = rule || ru; return; }
           P.n++; if (this.colSetGet(SC, r2) !== z.v) { P.sets.push([SC, z.v]); if (SC.key) next[SC.key] = z.v; } return; }   /* set 열 = set으로 저장(③ 모든 입구) */
         const k = this.cellKey(r2, a); if (!k || !(k in ed)) { skip++; return; }
@@ -357,7 +357,7 @@
       P.sets.forEach(([SC, v]) => { SC.set(r2, v); setN++; });
       if (P.eds.length) { P.eds.forEach(([k, v]) => { ed[k] = v; if (k === 'name' && r.name === c.rk) nm0 = v; }); this.setState({ ed, nwu: null }); this.HK().edCommit(); } });
     if (nm0) this.setState({ cs: { rk: nm0, a: c.a } });
-    const tail = [skip ? skip + '칸은 보조창에서만 수정할 수 있어 건너뜀' : '', bad ? bad + '칸은 꼴 · 규칙에 맞지 않아 건너뜀' + (rule ? '(' + rule + ')' : '') : '', over ? over + '칸은 표 밖이라 버림' : ''].filter(Boolean).join(' · ');
+    const tail = [lock + skip ? '잠긴 칸 ' + (lock + skip) + '칸은 건너뜀' : '', bad ? bad + '칸은 꼴 · 규칙에 맞지 않아 건너뜀' + (rule ? '(' + rule + ')' : '') : '', over ? over + '칸은 표 밖이라 버림' : ''].filter(Boolean).join(' · ');
     const msg = clear ? (ok ? '칸을 비웠습니다' : '이 칸은 비울 수 없습니다') : rule ? '저장하지 않은 칸이 있습니다 — ' + rule + ' · ' + [ok ? ok + '칸 ' + (verb || '붙여넣었습니다') : '', tail.replace(/\(.*?\)$/, '')].filter(Boolean).join(' · ') : (ok ? ok + '칸에 ' + (verb || '붙여넣었습니다') : '붙여넣은 칸이 없습니다') + (tail ? ' · ' + tail : '');   /* 막힌 줄이 있으면 막힌 글이 앞(성공 글이 덮지 않게) */
     if (setN) this.setState({});
     if (!undo) { if (!ok || tail) this.notice(msg); } else this.notice(msg, ok && !setN ? before : null);   /* set 열이 섞이면 되돌리기는 set 쪽 몫(표 기록 되돌리기로는 못 되돌림) */
@@ -371,7 +371,7 @@
     if (k === 'name' && !v) err = '이름은 비울 수 없습니다';
     else if (k === 'bd') { v = this.fmtBd(v); err = (this.bdInfo(v) || {}).err || ''; }
     else if (k === 'sp') { v = this.fmtPh(v); err = this.phErr(v); }
-    else if (k === 'iq' || k === 'want') v = v.replace(/[-/]/g, '.');
+    else if (k === 'iq' || k === 'want') { v = v.replace(/[-/]/g, '.'); err = this.dtErr(v) || ''; }   /* 날짜 꼴이 아니면 막음 — 붙여넣기로 글자가 들어가던 것(C3) */
     else if (k === 'pr') { if (!(opts || []).length) err = (this.COLS().find((x) => x.key === 'pr') || {}).noOpts || ''; else if (!opts.includes(v)) err = '고를 수 있는 값: ' + opts.join(' · '); else if (!this.HK().GK().includes(v)) v = '기타'; }
     else if (k.charAt(0) === 'c' && typeof this.axKind === 'function') { const kd = this.axKind(a), X = typeof this.AX === 'function' ? (this.AX() || {}) : {};
       if (kd === 'day') v = v.replace(/[-/]/g, '.');
@@ -441,7 +441,7 @@
     if (err) { this.setState({ cvErr: err }); return false; }
     this.setState({ ce: this.ceToGhost(), cv: '', cvErr: '', ceCal: null });
     // 일괄 편집(대표 261210 "같은 속성이니까"): 같은 열을 범위로 잡고 값을 넣으면 범위 안 그 열 칸 전부에 적용(이름 칸 제외)
-    { const Rg = this.csRect(), Cc = this._csCols || [], cj = Cc.indexOf(c.a); if (Rg && !Rg.single && c.k !== 'name' && cj >= Rg.c0 && cj <= Rg.c1) { this.csPut(Array.from({ length: Rg.r1 - Rg.r0 + 1 }, () => [v]), false, { ri: Rg.r0, ci: cj }, '적용했습니다'); this.ceGhost(); return true; } }
+    { const Rg = this.csRect(), Cc = this._csCols || [], cj = Cc.indexOf(c.a); if (Rg && !Rg.single && Rg.c0 === Rg.c1 && c.k !== 'name' && cj === Rg.c0) { this.csPut(Array.from({ length: Rg.r1 - Rg.r0 + 1 }, () => [v]), false, { ri: Rg.r0, ci: cj }, '적용했습니다'); this.ceGhost(); return true; } }
     if (v === old) { this.ceGhost(); return true; }
     this.rowHoldSet(r);
     if (SC) { SC.set(r, v); this.ceGhost(); this.setState({}); return true; }   /* 칸이 직접 저장(명세 열 set(r, 값) — sel 등, 대표 261213 설정 요청): 편집 기록(ed) 대신 set이 저장 · 되돌리기 알림은 set 쪽 몫 */
