@@ -19,7 +19,7 @@
   }
   stuData0() {
     this.mkListen(); const st = this.mkAtt(), { hm } = this.mvFmt(), LS0 = this.attLS(), NOW = 17 + 50 / 60, MK = st.mk, slots = st.mks || this.mkSeed();
-    const p = (x) => String(x).padStart(2, '0'), iso = (off) => { const d = new Date(2026, 11, 9 + off); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
+    const p = (x) => String(x).padStart(2, '0'), iso = (off) => this.attDay(off).replace(/\./g, '-');   /* 배정 날짜 = 오늘 기준(박힌 날짜 없음) */
     const md = (t) => { const m = String(t || '').match(/(\d+)월 (\d+)일/); return m ? m[1] + '/' + m[2] : ''; };
     const subj = (c) => (String(c).match(/수학|영어|국어|과학/) || ['수업'])[0], out = [], used = {};
     const row = (k0, n, cls, when, status, d, t, who, why) => { let nm = n + ' ' + subj(cls) + ' 보강'; if (used[nm]) nm += ' ' + md(when); used[nm] = 1;

@@ -13,6 +13,7 @@
  "inj": true,
  "extras": [
   "std/att-rows.js",
+  "std/plain-info.js",
   "menus/lesson/att-extra.js"
  ]
 }

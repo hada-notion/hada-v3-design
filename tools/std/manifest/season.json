@@ -9,9 +9,9 @@
   "표-일괄": "none"
  },
  "domain": "plain",
- "wrap": true,
  "extras": [
   "srv-rows.js",
+  "std/plain-info.js",
   "menus/class/season-extra.js"
  ]
 }

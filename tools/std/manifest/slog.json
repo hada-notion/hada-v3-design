@@ -11,6 +11,7 @@
  "domain": "plain",
  "wrap": true,
  "extras": [
+  "std/plain-info.js",
   "menus/lesson/sub-store.js",
   "menus/lesson/slog-extra.js"
  ]

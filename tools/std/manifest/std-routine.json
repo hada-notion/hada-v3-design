@@ -12,6 +12,7 @@
  "wrap": true,
  "extras": [
   "rec-store.js",
+  "std/plain-info.js",
   "menus/lesson/routine-extra.js"
  ]
 }

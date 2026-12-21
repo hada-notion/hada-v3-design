@@ -15,6 +15,7 @@
  "extras": [
   "std/att-rows.js",
   "srv-rows.js",
+  "std/plain-info.js",
   "menus/lesson/mkup-inj.cjs",
   "menus/lesson/mkup-vals.js",
   "menus/lesson/mkup-cal.js",

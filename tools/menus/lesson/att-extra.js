@@ -46,11 +46,8 @@
     s.xcols = s.cols.filter((c) => c.name === '날짜'); s.cols = s.cols.filter((c) => c.name !== '날짜');   /* 날짜 = 기간 머리가 거는 칸(표 열 아님) */
     s.cover = cc; s.addTip = '출결은 수업에서 생깁니다'; s.mvText = '출결은 수업에서 생깁니다'; s.cardNote = '출결 상태 색 표지';
     s.aside.head = (r) => ({ info: [r[K('수업')], r[K('날짜')], r[K('출결')] || '미체크', r.reason].filter(Boolean) });
-    s.aside.blocks = (r, c) => ({ secs: this.asSecs([{ title: '기본 정보', rows: s.cols.map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })) }], c, 0) });
     Object.assign(s.hooks, { ckSet: (list, P) => { this.attCkSet(list, P); this.attAfterSet(list, P); }, addRow: () => this.flash('출결은 여기서 생성하지 않습니다 · 수업 일정에서 학생을 추가하면 생깁니다'), bkOpen: () => this.flash('출결은 여러 줄 한 번에 추가를 쓰지 않습니다') });
     Object.assign(s.check, { tag: (r) => (r.mk ? '보강' : ''), can: (r) => (r.mine === false ? '배정 반 강사 · 조교만 수정합니다(' + r.tch + ' 반)' : true) });   /* 시간 기준(놓침 · 예정 꼬리표)은 없앰 — 목록 뒷칸 체크 한 규칙(대표 261218) */
     s.print = { sens: /$^/, warn: '', sub: (d) => [d[K('수업')], d[K('날짜')], d[K('출결')] || '미체크'], boxes: [['info', '기본 정보']],
       detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['수업', d[K('수업')]], ['날짜', d[K('날짜')]], ['학교', d[K('학교')]], ['학년', d[K('학년')]], ['출결', d[K('출결')] || '미체크'], ['메모', d[K('메모')]]].map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] };
-    const row = (r) => ({ name: r.name, 수업: String(r[K('수업')] || '').replace(/^\S+\s/, ''), 날짜: String(r[K('날짜')] || '').replace(/\./g, '-'), 출결: r[K('출결')] || '미체크' });
-    s.dash = this.dashTable(P.dash, { t: P.title, unit: P.unit, cols: [{ name: '학생', type: 'text', get: (r) => row(r).name }, { name: '수업', type: 'text', get: (r) => row(r).수업 }, { name: '날짜', type: 'text', get: (r) => row(r).날짜 }, { name: '출결', type: 'opt', get: (r) => row(r).출결 }], rows: () => this.plData() });
     return (this._spX = s); }

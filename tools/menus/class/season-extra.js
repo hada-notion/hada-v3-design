@@ -1,5 +1,4 @@
   // ── 클래스 › 시즌 = 학기 · 방학 특강처럼 시간표를 묶는 운영 기간 라벨(대표 261211 · 원본 노션 매뉴얼 4-3 시간표 시즌) ──
-  SPEC() { if (this._spX) return this._spX; const s = this.SPEC0(), D = { '시작일': { kind: 'date', pair: 'pair-start → 끝일', src: 'input' }, '끝일': { kind: 'date', pair: 'pair-end', src: 'input' } }; (s.cols || []).forEach((c) => { if (D[c.name]) Object.assign(c, D[c.name]); }); return (this._spX = s); }   /* 날짜 칸 선언(규칙 5-10, 대표 261213): kind · pair · src — 선언만, 입력 동작은 그대로 */
   //   칸: 이름 · 시작일 · 끝일 · 시간표(읽기 — 이 시즌을 고른 시간표 줄 수) · 색(보기용). 상태 = 저장 안 함, 날짜로 계산(시작 전 준비 중 · 기간 안 운영 중 · 끝 지남 종료).
   //   시즌은 시간표에서만 고름(시간표 줄 `season` = 시즌 id, 비움 가능). 클래스의 시즌은 시간표에서 따라옴(읽기 전용). 등록에는 season 열쇠를 얹지 않음. 시즌 기간·상태는 수업 생성에 쓰이지 않음.
   //   저장 hada-v3-season = [{ id, name, s(시작 YYYY.MM.DD), e(끝), color }] — 서버가 올리는 seasons(관 · 이름 · 시작 · 끝 · 색 · 휴지통)와 같은 모양. 서버와 맞추는 중(저장소 이름 · 열은 바뀔 수 있음)

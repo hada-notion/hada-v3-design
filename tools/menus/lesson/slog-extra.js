@@ -10,7 +10,6 @@
   // ── 보조창 `학부모에게 공개` 단추(공용 발송 확인 슬롯 btns/confirm, 대표 261211): 눌러 확인 창 → 확인하면 이 기록의 '학부모에게 보임'을 예로. 알림톡은 보내지 않음(보임 표시만) ──
   SPEC() { if (this._spS) return this._spS; const s = this.SPEC0(), a = s.aside, b0 = a.blocks;
     s.period = { col: '날짜', unit: 'week', units: {}, label: '기록 주' };   /* 수업 하위 = 탭 없이 날짜 전환(대표 261218) */
-    if (s.dash && s.dash.src) s.dash.src.sub = this.subSrc();   /* 현황 '과제 미제출' = 학생별 제출 줄(hada-v3-task-sub)에서 */
     a.blocks = (r, c, tab) => { const o = b0(r, c, tab); if (tab === '기록') return o;
       const P = this.PS(), kc = P.cols.find((y) => y.name === '학부모에게 보임'), bc = P.cols.find((y) => y.name === '내용'), on = kc && String(r[kc.key]) === '예';
       const key = this.rowKey(r), stu = r[(P.cols.find((y) => y.name === '학생') || {}).key] || '';
