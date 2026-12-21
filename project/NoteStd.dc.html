@@ -8405,7 +8405,7 @@ class Component extends DCLogic {
     aside: { label: P.noun + ' 상세 서랍',
       tabs: (P.feed && P.feed.body) || P.doc ? (r) => ['정보'].concat(this.plFeedOn() ? [] : ['기록'], P.rel ? ['관련 기록'] : [], this.plZT ? this.plZT(r).map((z) => z.tab) : []) : (this.plZT ? (r) => ['정보'].concat(this.plZT(r).map((z) => z.tab)) : ['정보']),   /* 명세 doc = 피드 없이 기록 탭만(할 일 · 보고서 · 학습기록, 대표 261211) · 화면 extra의 plZT() = 아래 기록 탭 [{ tab, em(r) }](칩 + 끼움, 타고다니기 지도 261213) */
       em: (r, c, tab) => { const z = this.plZT ? this.plZT(r).find((q) => q.tab === tab) : null; return z ? z.em(r) : (tab === '관련 기록' ? this.plRelEm(r) : null); }, tabT: (r, t) => (t === '관련 기록' && P.rel && r[(P.cols.find((x) => x.name === P.rel.by) || {}).key] ? r[(P.cols.find((x) => x.name === P.rel.by) || {}).key] + ' 관련 기록' : ''),
-      head: (r) => ({ info: [r.status].concat(P.cols.slice(0, 2).map((c) => r[c.key]).filter(Boolean)) }), blocks: (r, c, tab) => (tab === '기록' ? this.plDocBlock(r) : this.plBlocks(r, c)), page: this.plPage ? this.plPage() : undefined, ...(P.aside || {}) },   /* 명세 aside(JSON 값만 — label · tabs · page 등)를 칸 단위로 덮음(함수 꼴 em · blocks · head · vals는 화면 덧붙임) */   /* 개별 페이지 선언(aside.page) — 화면 extra의 plPage(예: 수강학생 = 탭 구분) */
+      infoAside: !!this.plInfo || undefined, head: (r) => ({ info: [r.status].concat(P.cols.slice(0, 2).map((c) => r[c.key]).filter(Boolean)) }), blocks: (r, c, tab) => (tab === '기록' ? this.plDocBlock(r) : this.plBlocks(r, c)), page: this.plPage ? this.plPage() : undefined, ...(P.aside || {}) },   /* 명세 aside(JSON 값만 — label · tabs · page 등)를 칸 단위로 덮음(함수 꼴 em · blocks · head · vals는 화면 덧붙임) */   /* 개별 페이지 선언(aside.page) — 화면 extra의 plPage(예: 수강학생 = 탭 구분) */
     addConfirm: this.plAddConfirm ? this.plAddConfirm() : undefined,   /* 머리 '+ 추가' = 확인 창(명세 addConfirm {t, decl} — 화면 extra의 plAddConfirm, 예: 수강학생 = 수강등록 중형 창) */
     bulk: this.plBulk ? this.plBulk() : undefined,   /* 일괄 막대 선언(공용 bulk — 화면 extra의 plBulk, 예: 시간표 = 시간표 복사) */
     perm: this.plPerm ? Object.assign({}, P.perm || {}, this.plPerm()) : (P.perm || undefined),   /* 명세 perm(JSON 값) 위에 화면 덧붙임 권한(예: 청구 = 고정 기록, 추가는 수강료에서 확정) */
@@ -8544,6 +8544,7 @@ class Component extends DCLogic {
     const XT = TC === P.cols ? [] : P.cols.filter((col) => col.asShow && col.asShow(r) && !TC.some((x) => x.name === col.name));   /* 그 탭 열에 없어도 줄마다 보이는 칸(명세 asShow — 예: 완납 청구의 청구 메모, 읽기만) */
     const X = (this.plExtra ? this.plExtra(r, c) : null) || {};   /* 화면 훅 plExtra(r, c) => { secs?: 기본 정보 뒤에 붙는 구역들, pv?: 영향 미리보기, btns?: 단추 줄 } — plBlocks를 덮어쓰지 않고 이것만 줌(261212 부품 업로드) */
     const BT = X.btns || (this.plBtns ? this.plBtns(r) : null);   /* 화면 덧붙임 단추(명세 아님 — 화면 extra의 plBtns · plExtra.btns: 예 청구서 `결제 받기`) */
+    if (this.plInfo) return Object.assign({ info: this.plInfo(r) }, X.secs && X.secs.length ? { secs: this.asSecs(X.secs, c, 0) } : {}, BT && BT.length ? { btns: BT } : {}, X.pv ? { pv: X.pv } : {});   /* 정보 줄 부품(plain-info.js를 덧붙인 화면, 5-메뉴 넓히기) */
     return Object.assign({ secs: this.asSecs([{ title: '기본 정보', rows: TC.filter((col) => col.name !== P.tn && col.name !== BD).map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })).concat(XT.map((col) => ({ id: col.key, k: col.name, v: String(col.get(r) || '') }))) }].concat(X.secs || []), c, 0) }, BT && BT.length ? { btns: BT } : {}, X.pv ? { pv: X.pv } : {}); }
   // ●기록장
 

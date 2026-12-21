@@ -8807,7 +8807,7 @@ const E=[
     aside: { label: P.noun + ' 상세 서랍',
       tabs: (P.feed && P.feed.body) || P.doc ? (r) => ['정보'].concat(this.plFeedOn() ? [] : ['기록'], P.rel ? ['관련 기록'] : [], this.plZT ? this.plZT(r).map((z) => z.tab) : []) : (this.plZT ? (r) => ['정보'].concat(this.plZT(r).map((z) => z.tab)) : ['정보']),
       em: (r, c, tab) => { const z = this.plZT ? this.plZT(r).find((q) => q.tab === tab) : null; return z ? z.em(r) : (tab === '관련 기록' ? this.plRelEm(r) : null); }, tabT: (r, t) => (t === '관련 기록' && P.rel && r[(P.cols.find((x) => x.name === P.rel.by) || {}).key] ? r[(P.cols.find((x) => x.name === P.rel.by) || {}).key] + ' 관련 기록' : ''),
-      head: (r) => ({ info: [r.status].concat(P.cols.slice(0, 2).map((c) => r[c.key]).filter(Boolean)) }), blocks: (r, c, tab) => (tab === '기록' ? this.plDocBlock(r) : this.plBlocks(r, c)), page: this.plPage ? this.plPage() : undefined, ...(P.aside || {}) },
+      infoAside: !!this.plInfo || undefined, head: (r) => ({ info: [r.status].concat(P.cols.slice(0, 2).map((c) => r[c.key]).filter(Boolean)) }), blocks: (r, c, tab) => (tab === '기록' ? this.plDocBlock(r) : this.plBlocks(r, c)), page: this.plPage ? this.plPage() : undefined, ...(P.aside || {}) },
     addConfirm: this.plAddConfirm ? this.plAddConfirm() : undefined,
     bulk: this.plBulk ? this.plBulk() : undefined,
     perm: this.plPerm ? Object.assign({}, P.perm || {}, this.plPerm()) : (P.perm || undefined),
@@ -8979,7 +8979,31 @@ const E=[
     const XT = TC === P.cols ? [] : P.cols.filter((col) => col.asShow && col.asShow(r) && !TC.some((x) => x.name === col.name));
     const X = (this.plExtra ? this.plExtra(r, c) : null) || {};
     const BT = X.btns || (this.plBtns ? this.plBtns(r) : null);
+    if (this.plInfo) return Object.assign({ info: this.plInfo(r) }, X.secs && X.secs.length ? { secs: this.asSecs(X.secs, c, 0) } : {}, BT && BT.length ? { btns: BT } : {}, X.pv ? { pv: X.pv } : {});
     return Object.assign({ secs: this.asSecs([{ title: '기본 정보', rows: TC.filter((col) => col.name !== P.tn && col.name !== BD).map((col) => ({ id: col.key, k: col.name, v: this.attrText(r, col.name) })).concat(XT.map((col) => ({ id: col.key, k: col.name, v: String(col.get(r) || '') }))) }].concat(X.secs || []), c, 0) }, BT && BT.length ? { btns: BT } : {}, X.pv ? { pv: X.pv } : {}); }
+
+},
+{
+  plInfo(r) { const me = this, P = this.SPEC(), TC = (P.tabs.find((x) => x.status === r.status) || {}).cols || P.cols, BD = (this.PS().feed || {}).body, ro = !!(this.editNo && this.editNo());
+    const TR = { auto: '자동', link: '연결' }, WK = { auto: 'auto', link: 'link' };
+    const put = (col, v) => { const opts = this.ceIsSel(col.name) ? this.ceOptsOf(col.name, r) : null, z = this.ceCheck(col.key, col.name, v, opts); if (z.err) return z.err;
+      const ed = this.HK().edBuild(r) || {}; ed[col.key] = z.v; const e = this.rowRule(r, ed, { k: col.key, v: z.v, by: 'aside' }) || this.cellRule(r, col.key, col.name, z.v, ed); if (e) return e;
+      this.setState({ ed, nwu: null }); this.HK().edCommit(); return ''; };
+    const row = (col) => { const t = this.csTrait(r, col.name), raw = r[col.key] == null ? '' : String(r[col.key]), tx = String(this.attrText(r, col.name) || ''), kind = TR[t] || (t === 'in' && col.key && !ro ? '입력' : '고정');
+      const sel = this.ceIsSel(col.name), ms = this.ceMselCol(col.name), isD = col.type === 'date' || col.kind === 'date', chip = (o) => (col.chip && col.chip(r, o)) || this.optCur(col.name, o) || this.optChip(col.name, o, null) || this.optGrey();
+      const v = !tx ? this.ivEmpty() : isD ? this.ivText(this.ivDay(tx)) : this.stuColQ && this.stuColQ(col.name) ? this.ivPer(tx) : sel && !ms ? this.ivChip(tx, chip(tx)) : this.ivText(tx);
+      const o = { id: col.key || col.name, label: col.name, kind, v };
+      if (kind !== '입력') { o.why = { k: WK[t] || 'given' }; return o; }
+      if (col.type === 'cyc' && col.set) { const S = col.states || [], cy = (q) => (S.find((s) => s.v === q) || {}).c || this.optGrey();
+        if (col.ro && col.ro(r)) { o.kind = '고정'; o.why = { k: 'given' }; return o; }
+        o.v = raw ? this.ivChip(raw, cy(raw)) : this.ivEmpty(); o.edit = { type: 'sel', value: raw, options: S.filter((s) => s.v).map((s) => s.v), chip: cy, save: (x) => { col.set(r, x); return ''; } }; return o; }
+      if (ms) { const L = this.ceOptsOf(col.name, r) || []; o.edit = { type: 'pick', value: tx, on: tx.split(/\s*,\s*/).filter(Boolean), cands: L.map((q) => ({ k: q, t: q })), save: (x) => put(col, x) }; }
+      else if (sel) o.edit = { type: 'sel', value: raw || tx, options: this.ceOptsOf(col.name, r) || [], chip, save: (x) => put(col, x) };
+      else if (isD) { const dash = String((this.rows().map((x) => x[col.key]).find(Boolean)) || '').indexOf('-') > 0; o.edit = { type: 'date', value: raw, save: (x) => put(col, dash ? String(x).replace(/\./g, '-') : x) }; }
+      else o.edit = { type: 'text', value: raw, ph: col.ph || col.name, save: (x) => put(col, x) };
+      return o; };
+    const rows = TC.filter((col) => col.name !== P.tn && col.name !== BD).map(row), X = this.plInfoSecs ? this.plInfoSecs(r) || [] : [];
+    return { title: (P.noun || '') + ' 정보', row: this.rowKey(r), narrow: !(this.pcInfo && this.pcInfo()), secs: [{ t: '기본', rows }].concat(X) }; }
 
 },
 {
@@ -9142,7 +9166,7 @@ const E=[
     aside: { label: P.noun + ' 상세 서랍',
       tabs: (P.feed && P.feed.body) || P.doc ? (r) => ['정보'].concat(this.plFeedOn() ? [] : ['기록'], P.rel ? ['관련 기록'] : [], this.plZT ? this.plZT(r).map((z) => z.tab) : []) : (this.plZT ? (r) => ['정보'].concat(this.plZT(r).map((z) => z.tab)) : ['정보']),
       em: (r, c, tab) => { const z = this.plZT ? this.plZT(r).find((q) => q.tab === tab) : null; return z ? z.em(r) : (tab === '관련 기록' ? this.plRelEm(r) : null); }, tabT: (r, t) => (t === '관련 기록' && P.rel && r[(P.cols.find((x) => x.name === P.rel.by) || {}).key] ? r[(P.cols.find((x) => x.name === P.rel.by) || {}).key] + ' 관련 기록' : ''),
-      head: (r) => ({ info: [r.status].concat(P.cols.slice(0, 2).map((c) => r[c.key]).filter(Boolean)) }), blocks: (r, c, tab) => (tab === '기록' ? this.plDocBlock(r) : this.plBlocks(r, c)), page: this.plPage ? this.plPage() : undefined, ...(P.aside || {}) },
+      infoAside: !!this.plInfo || undefined, head: (r) => ({ info: [r.status].concat(P.cols.slice(0, 2).map((c) => r[c.key]).filter(Boolean)) }), blocks: (r, c, tab) => (tab === '기록' ? this.plDocBlock(r) : this.plBlocks(r, c)), page: this.plPage ? this.plPage() : undefined, ...(P.aside || {}) },
     addConfirm: this.plAddConfirm ? this.plAddConfirm() : undefined,
     bulk: this.plBulk ? this.plBulk() : undefined,
     perm: this.plPerm ? Object.assign({}, P.perm || {}, this.plPerm()) : (P.perm || undefined),
@@ -9308,7 +9332,7 @@ const E=[
 
 },
 {
-  PS() { return {"id":"pgm","title":"프로그램","noun":"프로그램","unit":"개","tn":"교재","tabs":["사용 중","보관"],"slots":null,"tabStore":null,"tabDash":null,"tabKeys":null,"rows":[],"tabCols":null,"view":0,"stChips":null,"tabColor":null,"infoCard":null,"cardOn":null,"listOn":null,"feedOn":null,"checkOn":null,"dash":null,"cal":null,"menuLinks":null,"feed":null,"doc":null,"icon":null,"rel":null,"check":null,"cols":[{"name":"과목","key":"c0","ro":false,"type":"sel"},{"name":"학년","key":"c1","ro":false,"type":"sel"},{"name":"종류","key":"c2","ro":false,"type":"text"},{"name":"쓰는 클래스","key":"c3","ro":false,"type":"text"},{"name":"전체 분량","key":"c4","ro":false,"type":"num"},{"name":"교재 유형","key":"c5","ro":false,"type":"text"},{"name":"출판사","key":"c6","ro":false,"type":"text"},{"name":"사용 학교","key":"c7","ro":false,"type":"text"},{"name":"교재비","key":"c8","ro":false,"type":"text"},{"name":"정가","key":"c9","ro":false,"type":"text"},{"name":"진도 단위","key":"c10","ro":false,"type":"text"},{"name":"영역","key":"c11","ro":false,"type":"text"},{"name":"구분","key":"c12","ro":false,"type":"text"},{"name":"ISBN13","key":"c13","ro":false,"type":"text"},{"name":"표지","key":"c14","ro":false,"type":"text"}],"variant":{"과정":{"noun":"프로그램","unit":"개","newRow":{"bk":"프로그램","unit":"n강"},"cols":{"drop":["교재 유형","출판사","사용 학교","영역","구분","ISBN13"]}}},"links":{"영역":["opt","영역"]},"optDef":{"opt":{"영역":[{"n":"국어","c":"파랑","on":true},{"n":"영어","c":"파랑","on":true},{"n":"수학","c":"파랑","on":true},{"n":"과학","c":"파랑","on":true},{"n":"사회","c":"파랑","on":true},{"n":"미술","c":"초록","on":true},{"n":"음악","c":"초록","on":true},{"n":"체육","c":"초록","on":true},{"n":"코딩","c":"초록","on":true},{"n":"제2외국어","c":"파랑","on":false},{"n":"논술","c":"파랑","on":false},{"n":"정보","c":"파랑","on":false},{"n":"서예","c":"초록","on":false},{"n":"바둑","c":"초록","on":false},{"n":"로봇","c":"초록","on":false},{"n":"요리","c":"초록","on":false},{"n":"댄스","c":"초록","on":false},{"n":"연극","c":"초록","on":false},{"n":"독서토론","c":"초록","on":false}]}},"master":false}; }
+  PS() { return {"id":"pgm","title":"프로그램","noun":"프로그램","unit":"개","tn":"교재","tabs":["사용 중","보관"],"slots":null,"tabStore":null,"tabDash":null,"tabKeys":null,"rows":[],"tabCols":null,"view":0,"stChips":null,"tabColor":null,"infoCard":null,"cardOn":null,"listOn":null,"feedOn":null,"checkOn":null,"dash":null,"cal":null,"menuLinks":null,"feed":null,"doc":null,"icon":null,"rel":null,"check":null,"cols":[{"name":"과목","key":"c0","ro":false,"type":"sel"},{"name":"학년","key":"c1","ro":false,"type":"sel"},{"name":"종류","key":"c2","ro":false,"type":"text"},{"name":"사용 클래스","key":"c3","ro":false,"type":"text"},{"name":"전체 분량","key":"c4","ro":false,"type":"num"},{"name":"교재 유형","key":"c5","ro":false,"type":"text"},{"name":"출판사","key":"c6","ro":false,"type":"text"},{"name":"사용 학교","key":"c7","ro":false,"type":"text"},{"name":"교재비","key":"c8","ro":false,"type":"text"},{"name":"정가","key":"c9","ro":false,"type":"text"},{"name":"진도 단위","key":"c10","ro":false,"type":"text"},{"name":"영역","key":"c11","ro":false,"type":"text"},{"name":"구분","key":"c12","ro":false,"type":"text"},{"name":"ISBN13","key":"c13","ro":false,"type":"text"},{"name":"표지","key":"c14","ro":false,"type":"text"}],"variant":{"과정":{"noun":"프로그램","unit":"개","newRow":{"bk":"프로그램","unit":"n강"},"cols":{"drop":["교재 유형","출판사","사용 학교","영역","구분","ISBN13"]}}},"links":{"영역":["opt","영역"]},"optDef":{"opt":{"영역":[{"n":"국어","c":"파랑","on":true},{"n":"영어","c":"파랑","on":true},{"n":"수학","c":"파랑","on":true},{"n":"과학","c":"파랑","on":true},{"n":"사회","c":"파랑","on":true},{"n":"미술","c":"초록","on":true},{"n":"음악","c":"초록","on":true},{"n":"체육","c":"초록","on":true},{"n":"코딩","c":"초록","on":true},{"n":"제2외국어","c":"파랑","on":false},{"n":"논술","c":"파랑","on":false},{"n":"정보","c":"파랑","on":false},{"n":"서예","c":"초록","on":false},{"n":"바둑","c":"초록","on":false},{"n":"로봇","c":"초록","on":false},{"n":"요리","c":"초록","on":false},{"n":"댄스","c":"초록","on":false},{"n":"연극","c":"초록","on":false},{"n":"독서토론","c":"초록","on":false}]}},"master":false}; }
 },
 {
   SPEC0() { return this.slotSpec(this._spec || (this._spec = this.variantSpec((() => { const P = this.PS(), CS = (c) => { const o = Object.assign({ name: c.name, type: c.type, get: (r) => r[c.key], ph: c.name }, (c.ro && !(this.plInputCols && (this.plInputCols() || {})[c.name])) ? {} : { key: c.key }); if (P.check && P.check.col === c.name && P.check.none) o.get = (r) => r[c.key] || P.check.none; if (c.calNo) o.calNo = true; if (c.numUnit !== undefined) o.numUnit = c.numUnit; if (c.color) o.color = true;   ['kind', 'pair', 'src', 'note', 'chip', 'act', 'roll', 'upload', 'readOnly', 'prop'].forEach((k) => { if (c[k] != null) o[k] = c[k]; }); const OX = this.plOptX(c.name, c); if (OX) Object.assign(o, OX); if ((!OX || !OX.opts) && this.plOpts) Object.defineProperty(o, 'opts', { enumerable: true, get: () => this.plOpts(c.name) || undefined }); if (this.plColX) Object.assign(o, this.plColX(c.name) || {}); return o; }, C = ['#1E6B3A', '#2349A3', '#8A4A0B', '#6B6962', '#5B3499'];
@@ -9319,7 +9343,7 @@ const E=[
     aside: { label: P.noun + ' 상세 서랍',
       tabs: (P.feed && P.feed.body) || P.doc ? (r) => ['정보'].concat(this.plFeedOn() ? [] : ['기록'], P.rel ? ['관련 기록'] : [], this.plZT ? this.plZT(r).map((z) => z.tab) : []) : (this.plZT ? (r) => ['정보'].concat(this.plZT(r).map((z) => z.tab)) : ['정보']),
       em: (r, c, tab) => { const z = this.plZT ? this.plZT(r).find((q) => q.tab === tab) : null; return z ? z.em(r) : (tab === '관련 기록' ? this.plRelEm(r) : null); }, tabT: (r, t) => (t === '관련 기록' && P.rel && r[(P.cols.find((x) => x.name === P.rel.by) || {}).key] ? r[(P.cols.find((x) => x.name === P.rel.by) || {}).key] + ' 관련 기록' : ''),
-      head: (r) => ({ info: [r.status].concat(P.cols.slice(0, 2).map((c) => r[c.key]).filter(Boolean)) }), blocks: (r, c, tab) => (tab === '기록' ? this.plDocBlock(r) : this.plBlocks(r, c)), page: this.plPage ? this.plPage() : undefined, ...(P.aside || {}) },
+      infoAside: !!this.plInfo || undefined, head: (r) => ({ info: [r.status].concat(P.cols.slice(0, 2).map((c) => r[c.key]).filter(Boolean)) }), blocks: (r, c, tab) => (tab === '기록' ? this.plDocBlock(r) : this.plBlocks(r, c)), page: this.plPage ? this.plPage() : undefined, ...(P.aside || {}) },
     addConfirm: this.plAddConfirm ? this.plAddConfirm() : undefined,
     bulk: this.plBulk ? this.plBulk() : undefined,
     perm: this.plPerm ? Object.assign({}, P.perm || {}, this.plPerm()) : (P.perm || undefined),
@@ -9439,14 +9463,14 @@ const E=[
 },
 {
   SPEC() { if (this._spX) return this._spX; const S = this.libOne(this.libSpec(this.SPEC0())), isP = (r) => (this.libWhich() === 'lib' ? (r.bk || '교재') === '프로그램' : this.libWhich() === 'pgm');
-    this.lbAside(S.aside, { menu: ['라이브러리', ({ lib: '교재', textbook: '교과서', pgm: '프로그램' })[this.libWhich()] || '교재'], mk: { '쓰는 클래스': '클래스', '사용 학교': '학교' },
+    this.lbAside(S.aside, { menu: ['라이브러리', ({ lib: '교재', textbook: '교과서', pgm: '프로그램' })[this.libWhich()] || '교재'], mk: { '사용 클래스': '클래스', '사용 학교': '학교' },
       skip: (r) => (isP(r) ? ['교재 유형', '출판사', '사용 학교', '영역', '구분', 'ISBN13'] : []), more: (r) => ({ img: { title: '표지 그림', src: r.img || '', alt: (r.name || '') + ' 표지', pick: () => this.imgPick(r), del: () => this.libImg(r, null), drop: this.imgDrop(r) } }) });
     return (this._spX = S); }
 },
 {
   libOne(S) { if (this.libWhich() !== 'lib') return S;
     const SC = { vals: ['사용 중', '보관'], now: ['사용 중'], label: '상태' }, all = () => { this.libCbUndo(); return this.libDataX(this.state.lx || {}); }, isP = (r) => (r.bk || '교재') === '프로그램';
-    const cT = S.cols.filter((c) => c.name !== '사용 학교'), iT = cT.findIndex((c) => c.name === '쓰는 클래스'), sch = S.cols.find((c) => c.name === '사용 학교');
+    const cT = S.cols.filter((c) => c.name !== '사용 학교'), iT = cT.findIndex((c) => c.name === '사용 클래스'), sch = S.cols.find((c) => c.name === '사용 학교');
     if (sch) cT.splice(iT < 0 ? cT.length : iT, 0, sch);
     const PD = ['교재 유형', '출판사', '사용 학교', '영역', '구분', 'ISBN13'], cP = S.cols.filter((c) => !PD.includes(c.name));
     const tab = () => { try { return (this.tabOf((this.state && this.state.stab) || 0) || {}).label; } catch (e) { return ''; } }, nr = S.hooks.newRow;
@@ -9456,11 +9480,11 @@ const E=[
         { label: '교과서', rows: () => all().filter((r) => !isP(r) && r.kind === '교과서'), cols: cT, stChips: SC, empty: { add: true } },
         { label: '프로그램', rows: () => all().filter(isP), cols: cP, stChips: SC, empty: { add: true } }],
       hooks: Object.assign({}, S.hooks, { newRow: () => Object.assign(nr(), ({ '교과서': { kind: '교과서' }, '프로그램': { bk: '프로그램', unit: 'n강' } })[tab()] || {}) }),
-      aside: Object.assign({}, S.aside, { tabs: (r) => ['정보', this.libUnitTab(r), '쓰는 클래스'].concat(r && isP(r) ? [] : ['관련 자료']) }) }); }
+      aside: Object.assign({}, S.aside, { tabs: (r) => ['정보', this.libUnitTab(r), '사용 클래스'].concat(r && isP(r) ? [] : ['관련 자료']) }) }); }
 },
 {
   libSpec(P) { return ({
-    noun: P.noun, unit: P.unit, tn: P.tn, infoCard: P.infoCard || undefined, aside: { label: P.noun + ' 상세 서랍', tabs: ['정보', this.libUnitTab(), '쓰는 클래스'].concat(this.libWhich() === 'pgm' ? [] : ['관련 자료']), em: (r, c, tab) => (tab === this.libUnitTab(r) ? this.libUnitEm(r) : tab === '관련 자료' ? this.libRelMatEm(r) : tab === '쓰는 클래스' ? this.zoneEm(r, 'emLbC', [{ t: '쓰는 클래스', at: '#/라이브러리/진도', f: ['교재', '이다', r.name], rows: () => this.scrAdd('prog').filter((x) => x.book === r.name), line: (x) => ({ t: x.name, s: [x.unit, x.status].filter(Boolean).join(' · ') }), none: '이 교재로 진도를 나가는 클래스가 없습니다' }]) : null), head: (r) => ({ info: [r.subject, r.grade, r.pub] }) },
+    noun: P.noun, unit: P.unit, tn: P.tn, infoCard: P.infoCard || undefined, aside: { label: P.noun + ' 상세 서랍', tabs: ['정보', this.libUnitTab(), '사용 클래스'].concat(this.libWhich() === 'pgm' ? [] : ['관련 자료']), em: (r, c, tab) => (tab === this.libUnitTab(r) ? this.libUnitEm(r) : tab === '관련 자료' ? this.libRelMatEm(r) : tab === '사용 클래스' ? this.zoneEm(r, 'emLbC', [{ t: '사용 클래스', at: '#/라이브러리/진도', f: ['교재', '이다', r.name], rows: () => this.scrAdd('prog').filter((x) => x.book === r.name), line: (x) => ({ t: x.name, s: [x.unit, x.status].filter(Boolean).join(' · ') }), none: '이 교재로 진도를 나가는 클래스가 없습니다' }]) : null), head: (r) => ({ info: [r.subject, r.grade, r.pub] }) },
     stChips: { vals: ['사용 중', '보관'], now: ['사용 중'], view: P.noun, label: '상태' },
     view: 0, baseView: 0, baseTab: this.libBase().baseTab, baseAlt: this.libBase().baseAlt, cardAr: 2, cardLnOut: true,
     tabs: [
@@ -9477,7 +9501,7 @@ const E=[
       amBkKd: () => false, bkOpen: () => this.flash('교재는 여러 권 한 번에 추가를 아직 쓰지 않습니다'), nwVals: () => ({})
     },
     print: { sens: /$^/, warn: '', sub: (d) => [d.subject, d.grade, d.status], boxes: [['info', '기본 정보']],
-      detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['과목', d.subject], ['학년', d.grade], ['출판사', d.pub], ['전체 분량', d.units], ['쓰는 클래스', d.cls], ['교재 유형', d.kind], ['사용 학교', d.sch]].map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] },
+      detail: (d, on) => on.info ? [{ title: '기본 정보', rows: [['과목', d.subject], ['학년', d.grade], ['출판사', d.pub], ['전체 분량', d.units], ['사용 클래스', d.cls], ['교재 유형', d.kind], ['사용 학교', d.sch]].map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [] },
     rowMenu: (r) => [{ label: r.img ? '표지 그림 변경' : '표지 그림 업로드', sub: '', d: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M8.5 9.5h.01', pick: () => this.imgPick(r) }]
       .concat(r.img ? [{ label: '표지 그림 제거', sub: '', d: 'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14', pick: () => this.libImg(r, null) }] : [])
       .concat([{ label: r.status === '보관' ? '사용 중으로 되돌리기' : '보관으로 이동', sub: '', d: 'M21 8v13H3V8M1 3h22v5H1zM10 12h4', pick: () => this.libMove(r) }]),
@@ -9494,7 +9518,7 @@ const E=[
       { name: '과목', type: 'sel', get: (r) => r.subject, key: 'subject', ph: '과목', opt: '과목' },
       { name: '학년', type: 'sel', get: (r) => r.grade, key: 'grade', ph: '예: 중1' },
       { name: '종류', type: 'sel', get: (r) => r.bk || '교재', key: 'bk', opt: '교재 종류', opts: () => this.optNames('교재 종류'), ph: '교재 · 프로그램' },
-      { name: '쓰는 클래스', type: 'msel', opts: () => this.libClsOpts(), get: (r) => this.libClsUse(r), key: 'cls', clsChip: true, ph: '클래스를 고르세요(여러 개 가능)' },
+      { name: '사용 클래스', type: 'msel', opts: () => this.libClsOpts(), get: (r) => this.libClsUse(r), key: 'cls', clsChip: true, ph: '클래스를 고르세요(여러 개 가능)' },
       { name: '전체 분량', type: 'num', get: (r) => (r.units === '' || r.units == null ? '' : this.unitText(r.units, r.unit)), key: 'units', ph: '예: 12', cardPre: '' },
       { name: '교재 유형', type: 'sel', get: (r) => r.kind, key: 'kind', opt: '교재 유형', opts: () => this.optNames('교재 유형'), ph: '교재 유형' },
       { name: '출판사', type: 'sel', ref: true, get: (r) => r.pub, key: 'pub', opts: () => this.libPubOpts(), ph: '출판사 이름' },
@@ -9652,7 +9676,7 @@ const E=[
   libRelMatEm(r) { const nm = r.name; return this.zoneEm(r, 'emLbM', [{ t: '관련 자료', at: '#/라이브러리/자료', f: ['태그', '포함', nm], unit: '건', rows: () => this.scrRows('materialstd').filter((x) => String(x['태그'] || '').split(/\s*,\s*/).indexOf(nm) >= 0), line: (x) => ({ t: x.name, s: [x['업로드자'], x['태그']].filter(Boolean).join(' · ') }), none: '이 교재 이름이 태그로 붙은 자료가 없습니다 — 자료의 태그에 교재 이름을 적으세요' }]); }
 },
 {
-  libUnitTab(r) { return (r && this.libWhich() === 'lib' ? (r.bk || '교재') === '프로그램' : this.libWhich() === 'pgm') ? '단계 목록' : '단원 목록'; }
+  libUnitTab() { return '목차'; }
 },
 {
   libUnitClean(x) { return String(x || '').replace(/^\s*(unit|lesson|chapter)?\s*\d+\s*(단원|과|장|강)?\s*[.)·:-]?\s*/i, '').trim() || String(x || '').trim(); }
