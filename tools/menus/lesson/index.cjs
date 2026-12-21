@@ -14,7 +14,7 @@ module.exports = {
     { id: "makeupstd", file: "MakeupStd.dc.html", menus: [[7,2]], after: "lessonstd" },   // 보강 = 일반 표 페이지(tools/std/build-std.cjs(일반 표) · 261210 대표 "전부 옮기고")
   ],
   specs: [
-  { id: "lesson", noScreen: true, dash: DASH.lesson, after: "sends", inj: true, ro: { '출석 수': '출결 줄에서 센 수로 저절로 채워집니다(출석·지각 / 그 날 수강 중인 학생).', '클래스': '수업은 시간표에서 저절로 생깁니다. 시간표·클래스 화면에서 수정하세요.', '날짜': '시간표의 요일·적용 기간으로 저절로 정해집니다.', '시간': '시간표의 시작·끝 시각입니다.' }, help: { '기록': '수업이 끝나면 학습기록을 썼는지 표시합니다.' }, file: "Lessons.dc.html", m: [7, 0], title: "수업", tn: "수업", ttl: { t: ['클래스'], s: ['날짜', '시간'] }, noun: "수업", unit: "회",
+  { id: "lesson", noScreen: true, after: "sends", inj: true, ro: { '출석 수': '출결 줄에서 센 수로 저절로 채워집니다(출석·지각 / 그 날 수강 중인 학생).', '클래스': '수업은 시간표에서 저절로 생깁니다. 시간표·클래스 화면에서 수정하세요.', '날짜': '시간표의 요일·적용 기간으로 저절로 정해집니다.', '시간': '시간표의 시작·끝 시각입니다.' }, help: { '기록': '수업이 끝나면 학습기록을 썼는지 표시합니다.' }, file: "Lessons.dc.html", m: [7, 0], title: "수업", tn: "수업", ttl: { t: ['클래스'], s: ['날짜', '시간'] }, noun: "수업", unit: "회",
     tabs: ["예정", "완료", "휴강"], stChips: { vals: ["예정", "완료", "휴강"], now: ["예정"], view: "전체", label: "상태" }, cols: ["클래스", "날짜", "시간", "강사", "출석 수", "기록"], date: ["날짜"], dateDecl: { "날짜": { kind: "date", pair: "single", src: "input", note: "C11 수업 날짜(lessons.lesson_date) · 이 표에서는 시간표가 정해 읽기(ro)로 보임" } }, sel: ["클래스", "강사", "기록"],
     rows: [] },
   // 수업 › 출결(체크 판, attck) — 옛 손글 블록 att-block.js 를 명세로 옮김(2-3-40 · 261213): 일반 표 + 체크(출석 · 지각 · 결석 · 전원 출석 · 메모 · 날짜) + 수업별 묶음. 덧붙임 tools/menus/lesson/att-extra.js(줄 = 시간표 × 등록 · 담당 반만 수정 · 이 학생 출결 탭 · 날짜 머리). 현황 = dash.cjs attck
