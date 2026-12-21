@@ -371,7 +371,7 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
     const key = async (k, code, vk) => { await send("Input.dispatchKeyEvent", { type: "rawKeyDown", key: k, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }); await send("Input.dispatchKeyEvent", { type: "keyUp", key: k, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }); };
     const TXT = (t, minX) => `(() => { const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }; const e = [...document.querySelectorAll('*')].filter(x => (x.children.length === 0 || ${minX || 0} > 0) && vis(x) && ((x.textContent || '').trim() === ${JSON.stringify(t)} || (${minX || 0} > 0 && (x.textContent || '').trim().replace(/\\s+\\d+$/, '') === ${JSON.stringify(t)})) && x.getBoundingClientRect().left >= ${minX || 0}).sort((a, b) => a.getBoundingClientRect().width * a.getBoundingClientRect().height - b.getBoundingClientRect().width * b.getBoundingClientRect().height)[0]; if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`;
     const clickText = async (t, minX) => { const p = await evalv(TXT(t, minX), 5000); if (!p || p.__fail) return false; await mouse(p.x, p.y, 1); await sleep(1300); return true; };
-    const CELL = `(() => { const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }; const row = document.querySelector('#out [data-rk]'); if (!row) return { err: '줄 없음' }; const t = [...row.querySelectorAll('*')].filter(e => vis(e) && /^\\d+\\/\\d+\\(.\\)\\s*\\d+:\\d+$/.test((e.textContent || '').trim())).sort((a, b) => a.getBoundingClientRect().width * a.getBoundingClientRect().height - b.getBoundingClientRect().width * b.getBoundingClientRect().height)[0]; if (!t) return { err: '문의일 셀 없음 — 줄 글: ' + (row.textContent || '').replace(/\\s+/g, ' ').slice(0, 80) }; const r = t.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), l: Math.round(r.left), t: Math.round(r.top) }; })()`;
+    const CELL = `(() => { const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }; const row = document.querySelector('.tbx-row[data-rn]'); if (!row) return { err: '줄 없음' }; const t = [...row.querySelectorAll('*')].filter(e => vis(e) && /^(\\d{4}\\.)?\\d+[./]\\d+\\(.\\)\\s*\\d+:\\d+$/.test((e.textContent || '').trim())).sort((a, b) => a.getBoundingClientRect().width * a.getBoundingClientRect().height - b.getBoundingClientRect().width * b.getBoundingClientRect().height)[0]; if (!t) return { err: '문의일 셀 없음 — 줄 글: ' + (row.textContent || '').replace(/\\s+/g, ' ').slice(0, 80) }; const r = (t.closest('[data-colid]') || t).getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), l: Math.round(r.left), t: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; })()`;   /* 칸(data-colid) 자리 — 입력창은 그 칸 안에 그려짐(B1 '칸마다 입력창 하나') */
     const RNG = `(() => { const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }; const a = [...document.querySelectorAll('hada-range')].filter(vis)[0]; if (!a) return { range: null, aside: 0 }; const r = a.getBoundingClientRect(); return { range: { l: Math.round(r.left), t: Math.round(r.top) }, aside: [...document.querySelectorAll('aside')].filter(x => /상세|서랍/.test(x.getAttribute('aria-label') || '') && vis(x)).length }; })()`;
     const CASES = [["고른 셀 한 번 더 누름", async (c) => { await mouse(c.x, c.y, 1); await sleep(900); await mouse(c.x, c.y, 1); }], ["더블클릭", async (c) => { await mouse(c.x, c.y, 1); await mouse(c.x, c.y, 2); }], ["클릭 + Enter", async (c) => { await mouse(c.x, c.y, 1); await sleep(700); await key("Enter", "Enter", 13); }], ["클릭 + F2", async (c) => { await mouse(c.x, c.y, 1); await sleep(700); await key("F2", "F2", 113); }]];
     for (const [cn, act] of CASES) {
@@ -380,10 +380,11 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
       await evalv(`localStorage.removeItem('hada-v3-app'); sessionStorage.clear(); 1`, 5000);
       await send("Page.navigate", { url: base + "/app/stu.html?srv=0" }); await sleep(1500);
       if (!(await clickText("학생 목록", 0))) { bad(w, "사이드 메뉴 '학생 목록'을 못 누름"); continue; }   /* 학생 목록 첫 탭 = 신규문의(문의일 칸 · 대표 261218 메뉴 합침) */
+      await evalv(`comp.setCfg({ vw: Object.assign({}, comp.cfgOf().vw, { mode: 0 }) }); comp.setState({ aside: false, none: true }); 1`, 5000); await sleep(900);   /* 표 보기로(첫 화면 보기는 메뉴마다 다름) */
       const c = await evalv(CELL, 5000); if (!c || c.__fail || c.err) { bad(w, (c && (c.err || c.__fail)) || "셀 읽기 실패"); continue; }
       await act(c); await sleep(1200); const o1 = await evalv(RNG, 5000); await sleep(1800); const o2 = await evalv(RNG, 5000);
       if (!o1 || o1.__fail || !o1.range) { bad(w, "날짜 입력창(hada-range)이 안 열림"); continue; }
-      if (Math.abs(o1.range.l - c.l) > 2 || Math.abs(o1.range.t - c.t) > 2) bad(w, "입력창 자리 어긋남: 입력창 " + o1.range.l + "," + o1.range.t + " · 셀 " + c.l + "," + c.t + "(±2px 넘음)");
+      if (o1.range.l < c.l - 2 || o1.range.l > c.l + c.w || o1.range.t < c.t - 2 || o1.range.t > c.t + c.h) bad(w, "입력창이 칸 밖: 입력창 " + o1.range.l + "," + o1.range.t + " · 칸 " + c.l + "," + c.t + " " + c.w + "×" + c.h);
       if (!o2 || o2.__fail || !o2.range) bad(w, "입력창이 3초 안에 사라짐(유지 안 됨)");
       process.stdout.write(`  결함 ${w} → 입력창 ${o1.range.l},${o1.range.t} · 셀 ${c.l},${c.t} · 보조창 ${o1.aside}\n`);
     }
@@ -401,6 +402,32 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
         if (o.blank > 0) bad(w, "제목 없는 일정 칩 " + o.blank + "개(칩 글이 비어 있음)");
       }
       process.stdout.write(`  결함 ${w} → 칸 ${o && o.days} · 일정 칩 ${o && o.chips} · 빈 칩 ${o && o.blank}\n`);
+    }
+    // ③ 표 범위 붙여넣기(C3 · 대표 261221 Q7): 여러 열 범위(상태 ~ 문의 경로, 2줄)에 같은 글을 붙이면 — 범위가 여러 열로 잡히고, 고칠 수 있는 칸(문의 경로)만 바뀌고, 잠긴 칸(상태 · 상담 단계)과 꼴이 틀린 칸(문의일에 글자)은 그대로, 알림에 '건너뜀', 되돌리면 전부 처음 값.
+    {
+      const w = "학생 목록 › 표 범위 붙여넣기";
+      await send("Page.navigate", { url: base + "/index.html?demo=1&srv=0" }); await sleep(1500);
+      await evalv(`localStorage.removeItem('hada-v3-app'); sessionStorage.clear(); 1`, 5000);
+      await send("Page.navigate", { url: base + "/app/stu.html?srv=0" }); await sleep(1500);
+      if (!(await clickText("학생 목록", 0))) bad(w, "사이드 메뉴 '학생 목록'을 못 누름");
+      else {
+        const V = `JSON.stringify((comp._flat || []).slice(0, 2).map((r) => ['상태', '문의일', '상담 단계', '문의 경로'].map((a) => comp.attrText(r, a))))`;
+        await evalv(`comp.setCfg({ vw: Object.assign({}, comp.cfgOf().vw, { mode: 0 }) }); comp.setState({ aside: false, none: true }); 1`, 5000); await sleep(900);
+        const v0 = await evalv(V, 5000);
+        const rc = await evalv(`(() => { const C = comp._csCols || [], a = C.indexOf('상태'), b = C.indexOf('문의 경로'); if (a < 0 || b <= a) return { err: '열 없음' }; comp.csSetRange({ ri: 0, ci: a }, { ri: 1, ci: b }); const R = comp.csRect(); const o = (comp.optNames('문의 경로') || comp.srcList())[1]; comp.csPaste([0, 1].map(() => Array.from({ length: b - a + 1 }, () => o).join('\\t')).join('\\n')); return { c0: R && R.c0, c1: R && R.c1, o }; })()`, 5000); await sleep(900);
+        const v1 = await evalv(V, 5000), msg = await evalv(`[...document.querySelectorAll('div')].filter((d) => /건너뜀/.test(d.textContent) && d.children.length < 4).map((d) => d.textContent).pop() || ''`, 5000);
+        await evalv(`comp.undoRedo(false); 1`, 5000); await sleep(900); const v2 = await evalv(V, 5000);
+        if (!rc || rc.__fail || rc.err) bad(w, (rc && (rc.err || rc.__fail)) || "범위를 못 잡음");
+        else {
+          const A = JSON.parse(v0), B = JSON.parse(v1);
+          if (!(rc.c1 > rc.c0)) bad(w, "범위가 여러 열로 안 잡힘(" + rc.c0 + "~" + rc.c1 + ")");
+          if (!B.every((r) => r[3] === rc.o)) bad(w, "고칠 수 있는 칸(문의 경로)에 안 들어감: " + v1);
+          if (B.some((r, i) => r[0] !== A[i][0] || r[1] !== A[i][1] || r[2] !== A[i][2])) bad(w, "잠긴 칸 · 꼴이 틀린 칸이 바뀜: " + v0 + " → " + v1);
+          if (!/건너뜀/.test(String(msg))) bad(w, "알림에 건너뜀이 없음");
+          if (v2 !== v0) bad(w, "되돌리기 뒤 값이 처음과 다름: " + v2);
+        }
+        process.stdout.write(`  결함 ${w} → 범위 ${rc && rc.c0}~${rc && rc.c1} · ${String(msg).slice(0, 50)}\n`);
+      }
     }
     await evalv(`localStorage.removeItem('hada-v3-app'); sessionStorage.clear(); 1`, 5000);
     results.push({ id: "defect", rs: "-", ss: "-", title: "결함 줄", tabs: [], clicks: 0, pops: {}, ms: Date.now() - ts, issues: fi });
