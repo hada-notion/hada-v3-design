@@ -11,16 +11,11 @@ module.exports = {
   ],
   // lib · prog는 std: 1 — SCREENS 줄 없이 build-app이 화면을 자동 추가
   specs: [
-  // 라이브러리 › 자료(materialstd) — 옛 손글 블록 files-block.js(+ 변형 학습자료)를 명세로 옮김(261213): 운영 자료 명세 flstd와 같은 자료 저장 · 같은 덧붙임(tools/menus/ops/files-extra.js), 갈래 '학습자료'만 덮음(탭 하나 · 구분 칸 자리 · 현황 탭). 명세 별칭 = 운영 flstd를 읽어 씀
-  Object.assign({}, require("../ops/index.cjs").specs.find((x) => x.id === "flstd"), { id: "materialstd", after: "curr", file: "MaterialStd.dc.html", m: [5, 5], title: "자료",
+  // 라이브러리 › 자료(materialstd) — 옛 손글 블록 files-block.js(+ 변형 학습자료)를 명세로 옮김(261213): 운영 자료 명세 flstd와 같은 자료 저장 · 같은 덧붙임(tools/menus/ops/files-extra.js), 갈래 '학습자료'만 덮음(탭 하나 · 구분 칸 자리) · 처음 보기 = 표(5-5, 현황 탭 걷어 냄). 명세 별칭 = 운영 flstd를 읽어 씀
+  Object.assign({}, require("../ops/index.cjs").specs.find((x) => x.id === "flstd"), { id: "materialstd", after: "curr", file: "MaterialStd.dc.html", m: [5, 5], title: "자료", view: 0,
     variant: { "학습자료": {
       tabs: [{ label: "학습 자료", status: "학습 자료", color: "⟦값:초록-6⟧", empty: { add: true } }],
-      cols: { move: [["구분", "업로드일시"]] },
-      dash: { first: true, t: "현황", line: { t: "{name}", s: "{태그} · {업로드자}", b: "{파일}" },
-        kpi: [{ t: "자료", u: "건", ink: "⟦값:초록-6⟧", now: { src: "self", agg: "count" }, sub: "올려 둔 학습 자료" },
-          { t: "파일 없음", u: "건", ink: "⟦값:주황-7⟧", now: { src: "self", agg: "count", where: { "파일": "" } }, sub: "파일을 올려야 합니다", subZero: "모두 파일이 있습니다" }],
-        cards: [{ id: "lb-m1", type: "list", grp: 0, span: 2, t: "최근 올린 자료", sub: "{n}건", max: 8, none: "올린 자료가 없습니다", src: "self", sort: ["-업로드일시"] },
-          { id: "lb-m2", type: "chart", grp: 0, span: 2, t: "올린 사람별", x: "업로드자", src: "self", kinds: ["hbar", "pie"], kind: "hbar" }] } } } }),
+      cols: { move: [["구분", "업로드일시"]] } } } }),
   // 교재 · 교과서 · 프로그램(옛 손글 블록 lib-block.js를 명세로 옮김 261213): 일반 표 + 명세 값(낱말 · 단위 · 열 이름 · 갈래) · 동작은 덧붙임 lib-extra.js(+ 교과서 · 프로그램 몫 textbook-extra.js · pgm-extra.js). 갈래 = 매니페스트 "variant"
   { id: "lib", after: "tt", std: 1, file: "Library.dc.html",   // 표준 카드 페이지(261208 공통틀표) — gen-db가 생성하지 않음
     m: [5, 0], infoCard: "A", title: "교재", tn: "교재", noun: "교재", unit: "권",
@@ -57,7 +52,7 @@ module.exports = {
   ],
   extra: {
     prog: { wrap: true, files: ["lib-seed.js", "../menus/library/subj-pick.cjs", "../menus/library/lib-info.js", "../menus/library/prog-extra.js"] },
-    materialstd: { wrap: true, files: ["../rec-store.js", "../menus/ops/files-extra.js"] },
+    materialstd: { wrap: true, files: ["../rec-store.js", "../menus/library/lib-info.js", "../menus/ops/files-extra.js"] },
     lib: { wrap: true, files: ["lib-seed.js", "../menus/library/lib-info.js", "../menus/library/lib-extra.js", "../menus/library/subj-pick.cjs"] },
     textbook: { wrap: true, files: ["lib-seed.js", "../menus/library/lib-info.js", "../menus/library/lib-extra.js", "../menus/library/textbook-extra.js", "../menus/library/subj-pick.cjs"] },
     pgm: { wrap: true, files: ["lib-seed.js", "../menus/library/lib-info.js", "../menus/library/lib-extra.js", "../menus/library/pgm-extra.js", "../menus/library/subj-pick.cjs"] },

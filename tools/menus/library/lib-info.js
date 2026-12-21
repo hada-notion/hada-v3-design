@@ -12,7 +12,8 @@
       if (typeof X === 'string' || !k || (!SC && !(k in ed))) return Object.assign(base, { kind: typeof X === 'string' ? '고정' : '자동', why: typeof X === 'string' ? { k: 'given', t: X.slice(0, 30) } : { k: 'auto' } });
       const opts = SC && SC.opts ? (typeof SC.opts === 'function' ? SC.opts(r) : SC.opts).map(String) : me.ceOptsOf(a, r);
       const save = (nv) => { const z = me.ceCheck(k, a, nv, opts); if (z.err) return z.err; const ed2 = me.HK().edBuild(r) || {}, e2 = me.cellRule ? me.cellRule(r, k, a, z.v, ed2) : ''; if (e2) return e2;
-        if (SC) { SC.set(r, z.v); me.setState({}); return ''; } ed2[k] = z.v; me.setState({ ed: ed2 }); me.HK().edCommit(); return ''; };
+        if (SC) { SC.set(r, z.v); me.setState({}); return ''; } ed2[k] = z.v; me.setState({ ed: ed2 }); me.HK().edCommit();
+        const r2 = me.rows().find((x) => me.rowKey(x) === me.rowKey(r)), v2 = r2 ? (me.HK().edBuild(r2) || {})[k] : null; return typeof v2 === 'string' && v2.trim() !== String(z.v).trim() ? '저장하지 못했습니다 — 알림을 보세요' : ''; };   /* 저장이 거절되면(예: 남이 올린 자료) 줄에 초록 대신 이유 한 줄 */
       if (cm) return Object.assign(base, { edit: { type: 'pick', value: names.join(','), on: names, cands: opts.map((n) => ({ k: n, t: n })), save: (s) => save(String(s || '').split(',').filter(Boolean).join(', ')) } });   /* 여러 값 = 찾아 고르기(표 칸과 같은 목록) */
       const sel = SC ? SC.type === 'sel' : (me.ceIsSel && me.ceIsSel(a));
       if (sel && opts.length) return Object.assign(base, { edit: { type: 'sel', value: txt, options: opts, chip: (x) => me.propChipOf(a, x), save } });

@@ -20,7 +20,7 @@
       print: { sens: /$^/, warn: '', sub: (d) => [d.kind, '파일 ' + d.fileT, d.by], boxes: [['info', '기본 정보'], ['fl', '파일']],
         detail: (d, on) => [].concat(on.info ? [{ title: '기본 정보', rows: this.mtInfo(d).map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [])
           .concat(on.fl ? [{ title: '파일', rows: (d.files.length ? d.files : [{ name: '-', type: '', size: 0 }]).map((f) => ({ k: f.name, v: [f.type, this.mtSize(f.size)].filter(Boolean).join(' · ') || '-' })) }] : []) } });
-    if (lib) { s.cardAr = 2; s.cardLnOut = true; const D = s.dash; delete s.dash; this.dashOn(s, D, { rows: () => this.mtRows().filter((r) => !r.draft && r.kind === '학습 자료'), t: '자료', unit: '건' }); }   /* 라이브러리 › 학습자료: 카드 모양 = 교재 · 교과서 · 프로그램과 같은 세로 표지 + 현황 탭(명세 variant 학습자료의 dash) */
+    if (lib) { s.cardAr = 2; s.cardLnOut = true; this.lbAside(s.aside, { title: '자료 정보', menu: ['라이브러리', '자료'] }); }   /* 라이브러리 › 자료: 카드 모양 = 교재와 같은 세로 표지 · 처음 보기 = 표 · 정보 탭 = 정보 줄 부품(lib-info.js, 5-5 대표 261221 Q46) — 운영 자료실은 그대로 */
     return (this._spF = s); }
   mtMe() { return '강하다'; }
   // 저장 = [{ id, name, kind, tags, by, at:'YYYY-MM-DDTHH:MM', files:[{ id, name, type, size, at }] }] — 처음 읽을 때 예시를 한 번 씀
