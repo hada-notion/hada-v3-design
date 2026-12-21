@@ -23,8 +23,8 @@ module.exports = {
     rowHead: "수업", noAll: true,   // 처음 보기 = 표(5-메뉴 넓히기 ①, 체크는 보기 전환) · 수업 머리 줄 = 수업마다 머리 한 줄(그룹화 없음, 대표 261214)
     check: { col: "출결", none: "미체크", states: [{ v: "출석", sym: "\u2713", color: "초록" }, { v: "지각", sym: "!", color: "주황" }, { v: "결석", sym: "\u00d7", color: "빨강" }] },
     rows: [] },
-  { id: "makeup", noScreen: true, dash: DASH.makeup, after: "lesson", inj: true, ro: { '학생': '출결에서 결석으로 체크하면 저절로 생깁니다. 배정 · 보강 안 함은 출결 > 보강에서 합니다.', '보강 날짜': '출결 > 보강에서 배정한 보강 시간입니다.', '시간': '출결 > 보강에서 배정한 보강 시간입니다.' }, help: { '원래 수업': '빠진 수업입니다. 결석·휴강한 그 날 수업을 적습니다.' }, file: "Makeups.dc.html", m: [7, 2], nav: { tab: '배정 전' }, title: "보강", tn: "보강", ttl: { t: ['원래 수업'], tDef: '보강', s: ['학생', '보강 날짜'] }, noun: "보강", unit: "건",
-    tabs: ["배정 전", "배정됨", "완료"], stChips: { vals: ["배정 전", "배정됨", "완료"], now: ["배정 전", "배정됨"], view: "전체", label: "상태" }, view: 3, cols: ["학생", "원래 수업", "보강 날짜", "시간", "강사", "강의실", "사유"], cal: { "날짜": "보강 날짜", "일시": "시간", "종류": "상태", view: 1, views: ["주간", "월간"], ov: { who: "강사", room: true } }, date: ["보강 날짜"], dateDecl: { "보강 날짜": { kind: "date", pair: "single", src: "input", note: "C11 보강 수업 날짜(lessons.lesson_date) · 배정 때 `보강 잡기` 창에서 정함, 표에서는 읽기(ro)" } }, sel: ["학생", "강사", "사유"],
+  { id: "makeup", noScreen: true, after: "lesson", inj: true, ro: { '학생': '출결에서 결석으로 체크하면 저절로 생깁니다. 배정 · 보강 안 함은 출결 > 보강에서 합니다.', '보강 날짜': '출결 > 보강에서 배정한 보강 시간입니다.', '시간': '출결 > 보강에서 배정한 보강 시간입니다.' }, help: { '원래 수업': '빠진 수업입니다. 결석·휴강한 그 날 수업을 적습니다.' }, file: "Makeups.dc.html", m: [7, 2], nav: { tab: '배정 전' }, title: "보강", tn: "보강", ttl: { t: ['원래 수업'], tDef: '보강', s: ['학생', '보강 날짜'] }, noun: "보강", unit: "건",
+    tabs: ["배정 전", "배정됨", "완료"], stChips: { vals: ["배정 전", "배정됨", "완료"], now: ["배정 전", "배정됨"], view: "전체", label: "상태" }, cols: ["학생", "원래 수업", "보강 날짜", "시간", "강사", "강의실", "사유"], cal: { "날짜": "보강 날짜", "일시": "시간", "종류": "상태", view: 1, views: ["주간", "월간"], ov: { who: "강사", room: true } }, date: ["보강 날짜"], dateDecl: { "보강 날짜": { kind: "date", pair: "single", src: "input", note: "C11 보강 수업 날짜(lessons.lesson_date) · 배정 때 `보강 잡기` 창에서 정함, 표에서는 읽기(ro)" } }, sel: ["학생", "강사", "사유"],
     rows: [] },
   { id: "slog", noScreen: true, dash: DASH.slog, after: "prog", file: "StudyLogs.dc.html", m: [7, 3], title: "학습기록", tn: "기록", ttl: { t: ['교재'], tDef: '학습기록', s: ['학생', '날짜'] }, noun: "기록", unit: "건",
     tabs: ["학습기록", "이번 주", "지난 기록"], stChips: { vals: ["이번 주", "지난 기록"], now: ["이번 주"], view: "전체", label: "기간" },
@@ -69,6 +69,6 @@ module.exports = {
     lesson: { inj: true, wrap: true, files: ["att-rows.js", "../lesson-vals.js", "../lesson-count.js", "../menus/lesson/lesson-open.js", "../menus/lesson/lesson-aside.js", "../menus/lesson/lesson-extra.js"], src: true },
     rtstd: { wrap: true, files: ["../rec-store.js", "../menus/lesson/routine-extra.js"] },
     attck: { inj: true, wrap: true, files: ["att-rows.js", "plain-info.js", "../menus/lesson/att-extra.js"] },
-    makeup: { inj: true, wrap: true, files: ["att-rows.js", "../srv-rows.js", "../menus/lesson/mkup-inj.cjs", "../menus/lesson/mkup-vals.js", "../menus/lesson/mkup-cal.js", "../menus/lesson/mkup-assign.js"], src: true },
+    makeup: { inj: true, wrap: true, files: ["att-rows.js", "../srv-rows.js", "plain-info.js", "../menus/lesson/mkup-inj.cjs", "../menus/lesson/mkup-vals.js", "../menus/lesson/mkup-cal.js", "../menus/lesson/mkup-assign.js"], src: true },
   },
 };
