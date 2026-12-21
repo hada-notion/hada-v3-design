@@ -451,10 +451,10 @@ R.stall = window.__stall || 0; await restore(s0); return R; })();`;
         m = await M(); if (m.col !== 340) bad(w, "마우스로 펴기 단추를 눌러도 안 펼쳐짐(칸 " + m.col + ")");
       }
       await evalv(`comp.setState({ chat: true, cuser: false }); 1`, 5000); await sleep(500);   /* 다시 자동 접힘 */
-      const key = async () => { for (const type of ["rawKeyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: "]", code: "BracketRight", windowsVirtualKeyCode: 221, modifiers: 1 }); await sleep(500); };
+      const key = async () => { for (const type of ["rawKeyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: "\\", code: "Backslash", windowsVirtualKeyCode: 220, modifiers: 1 }); await sleep(500); };   /* 채팅 = Alt+\\ (대표 261221 — 처음 Alt+]) */
       await evalv(`(document.activeElement && document.activeElement.blur && document.activeElement.blur(), 1)`, 5000);
-      await key(); m = await M(); if (m.col !== 340) bad(w, "키보드 ]가 자동 접힘 상태에서 안 펼침(칸 " + m.col + ")");
-      await key(); m = await M(); if (m.col !== 64) bad(w, "펼친 뒤 다시 ]가 안 접음(칸 " + m.col + ")");
+      await key(); m = await M(); if (m.col !== 340) bad(w, "키보드 Alt+\\가 자동 접힘 상태에서 안 펼침(칸 " + m.col + ")");
+      await key(); m = await M(); if (m.col !== 64) bad(w, "펼친 뒤 다시 Alt+\\가 안 접음(칸 " + m.col + ")");
     }
     await send("Emulation.clearDeviceMetricsOverride");
     results.push({ id: "chat", rs: "-", ss: "-", title: "채팅 펴기", tabs: [], clicks: 0, pops: {}, ms: Date.now() - ts, issues: ci });

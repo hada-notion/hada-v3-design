@@ -203,38 +203,20 @@
   }
   // 탭마다 대시(대표 261214 tab-dash): 지금 탭이 탭 대시(번호 -2-i)이면 그 탭 선언 tabs[i].dash(단형 { cols, left, right, link? } — 카드형은 메뉴 대시 하나(번호 -1)로 충분, 이번 판은 단형만), 아니면 메뉴 대시 SPEC().dash. 개별 페이지 탭 본문도 같은 선언을 읽을 수 있게 j를 받음
   dashSpec(j) { const k = this.tabK(j); if (k <= -2) { const t = (this.SPEC().tabs || [])[-2 - k]; return t && t.dash ? t.dash : undefined; } return this.SPEC().dash; }
-  // 단형 본문(대표 261214 '대시 두 형태'): 명세 dash = { cols: 'R' | 'M' | 'L'(기본 단 배치: 우측 본문 · 1:1 · 좌측 본문, 사용자가 위 세그먼트로 바꿈), left, right(블록 선언 = 보조창 끼움 선언 embedDecl 꼴: src · t · kinds · line · where …), link: '칸'(왼쪽 · 오른쪽 같은 칸 이름) | { l, r } }.
-  //   단마다 블록 하나(목록 · 표 · 캘린더 · 피드 — 공용 embedVals) 꽉 채움, 단 사이 세로 구분선 · 단 테두리 없음. link가 있으면 왼쪽 줄을 누른 값(dcSel)으로 오른쪽을 거름(다시 누르면 풀림). 폰 폭은 마크업(▼부품:dash-cols)이 위아래로 쌓음
+  // 단형 명세(대표 261214 '대시 두 형태' → 261221 레이아웃-이름 '2단 없앰'): 명세 dash = { cols, left, right(블록 선언 = 보조창 끼움 선언 embedDecl 꼴: src · t · kinds · line · where …), link }.
+  //   그릇은 데이터베이스 · 대시보드 둘 — 단형 탭은 데이터베이스로 읽음: 본문 블록 하나(right, 없으면 left)가 페이지를 채움. 왼 단 목록 · 단 폭 끌기 · 저장된 단 배치(vw.dc dcl · lf)는 쓰지 않음(끌어 놓기가 필요한 곳은 빈 보조창 할 일 도우미 — 다음 판)
   dashCols(D, r0, nw0) {   /* r0 = 개별 페이지 탭 단(aside-lib asCols)이 주는 줄 — $id · $name 자리표용(메뉴 탭 단은 줄 없음) */
-    this.dashNarrowCss(); const NW = nw0 != null ? nw0 : this.dashNarrow(), S = this.state, DL = ['R', 'M', 'L'], F0 = this.cfgOf(), dlK = 'dcl:' + ((D.left || {}).id || ''), dlNow = (((F0.vw || {}).dc || {})[dlK] || {}).dcl, DM = DL.indexOf(dlNow) >= 0 ? dlNow : (DL.indexOf(D.cols) >= 0 ? D.cols : 'R');   /* 단 배치(대표 261216): R 우측 본문 = 왼 단 한 칸 최소 폭 고정 + 오른 단 나머지 · M 1:1 · L 좌측 본문 = 왼 단 나머지 + 오른 단 고정. 기본 = 명세 dash.cols('R' | 'M' | 'L'), 사용자가 고르면 보기 설정 vw.dc[dcl:<왼 단 id>].dcl */
-    const LK = D.link ? (typeof D.link === 'string' ? { l: D.link, r: D.link } : D.link) : null, sel = LK && S.dcSel ? S.dcSel : null;
+    this.dashNarrowCss(); const NW = nw0 != null ? nw0 : this.dashNarrow();
     const get = (x, k) => { if (x == null) return ''; if (x[k] != null) return x[k]; if (x.f && x.f[k] != null) return x.f[k]; let v; try { v = this.attrText ? this.attrText(x, k) : ''; } catch (e) { v = ''; } return v == null ? '' : v; };
-    const has = (x, k, v) => { const f = get(x, k), L = Array.isArray(f) ? f : String(f).split(/\s*[,·]\s*/).filter(Boolean); return L.map(String).indexOf(String(v)) >= 0; };
-    const one = (B, side) => {
+    const one = (B, side) => {   /* 단 하나만 그림(solo) — 링크 거르기(link)는 왼 단이 없으니 쓰지 않음 */
       const E = B ? this.embedDecl(Object.assign({ id: 'dc' + side + ':' + (B.src || '') }, B), r0 || {}) : null; if (!E) return { on: false, dcSide: String(side), dcSt: '' };
-      if (LK && side === 0) { const z0 = E.line; E.go = (x) => { const v = String(get(x, LK.l)); this.setState({ dcSel: sel && sel.v === v ? null : { v } }); };
-        E.line = (x) => { const z = z0(x); return sel && String(get(x, LK.l)) === sel.v ? Object.assign({}, z, { sel: true }) : z; }; }
-      if (LK && side === 1 && sel) { const r0 = E.rows; E.rows = () => r0().filter((x) => has(x, LK.r, sel.v)); E.t = (E.t || '') + ' · ' + sel.v; }
       if (B.order && B.order.col) { const r1 = E.rows, ord = B.order.vals || []; E.rows = () => { const ix = (x) => { const i = ord.indexOf(String(get(x, B.order.col))); return i < 0 ? ord.length : i; }; return r1().map((x, i) => [x, i]).sort((a, b) => ix(a[0]) - ix(b[0]) || a[1] - b[1]).map((q) => q[0]); }; }   /* 묶음 순서(order = { col, vals:[…] }): 칸 값이 vals 앞쪽일수록 위 · 나머지는 뒤 · 같으면 원래 순서 */
       const FDe = B.fold ? (Array.isArray(B.fold) || typeof B.fold === 'string' ? { vals: [].concat(B.fold) } : B.fold) : null;   /* 접힘(fold = ['끝남'] | { col, vals, label }): 그 값의 줄은 '▸ 끝남 n' 아래로 접음 */
-      return this.dcBlk(E, 'c' + side, { NW, MX: D.narrowMax || 3, top: side === 1, fold: FDe ? { vals: FDe.vals.map(String), label: FDe.label || FDe.vals[0], get: (x) => get(x, FDe.col || (B.order && B.order.col)) } : null });
+      return this.dcBlk(E, 'c' + side, { NW, MX: 1e9, top: false, solo: true, fold: FDe ? { vals: FDe.vals.map(String), label: FDe.label || FDe.vals[0], get: (x) => get(x, FDe.col || (B.order && B.order.col)) } : null });
     };
-    const LF = S.dcLfK === dlK && S.dcLfT != null ? S.dcLfT : (((F0.vw || {}).dc || {})[dlK] || {}).lf, MN = '⟦값:보조창-폭-최소⟧px';   /* 단 폭(대표 261217 '보조창처럼 최소 폭만 · 가운데 구분선 끌기'): vw.dc[dcl:<왼 단 id>].lf = 왼 단 몫(0~1) · 없으면 명세 기본 배치(dash.cols) · 단 배치 세그먼트는 없앰 */
-    /* fr 비율은 1000배로: 한 단이 최소 폭에 걸리면 남은 단의 fr 합이 1보다 작아져 빈자리가 남던 것(대표 261217 '단을 오른쪽 끝까지 미니까 레이아웃이 깨짐') */
-    const dcDragX = LF != null ? 'clamp(' + MN + ', ' + (LF * 100).toFixed(2) + '%, calc(100% - ' + MN + '))' : DM === 'R' ? MN : DM === 'L' ? 'calc(100% - ' + MN + ')' : '50%';
-    return { dcOn: true, dcSegRow: false, dcDragOn: !NW, dcDragX, dcDrag: (e) => this.dcDragStart(e, dlK), dcGrid: 'position:relative;grid-template-columns:' + (NW ? 'minmax(0,1fr)' : LF != null ? 'minmax(' + MN + ',' + (LF * 1000).toFixed(0) + 'fr) minmax(' + MN + ',' + ((1 - LF) * 1000).toFixed(0) + 'fr)' : DM === 'R' ? MN + ' minmax(0,1fr)' : DM === 'L' ? 'minmax(0,1fr) ' + MN : 'minmax(0,1fr) minmax(0,1fr)') + ';gap:0;', dcSegOn: false, dcSeg: [['R', '우측 본문', 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 3v18'], ['M', '1:1', 'M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7m0-18H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7m0-18v18'], ['L', '좌측 본문', 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM15 3v18']].map(([m, label, d]) => ({ label, d, tip: label + '(왼쪽 단 ' + (m === 'R' ? '고정 · 오른쪽 본문' : m === 'L' ? '본문 · 오른쪽 단 고정' : '반 · 오른쪽 단 반') + ')', on: m === DM ? 'true' : 'false', bg: m === DM ? '⟦값:회색-2⟧' : '⟦값:회색-1⟧', ink: m === DM ? '⟦값:회색-9⟧' : '⟦값:회색-8⟧', pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const F = this.cfgOf(), dc = Object.assign({}, (F.vw || {}).dc || {}); dc[dlK] = Object.assign({}, dc[dlK] || {}, { dcl: m }); this.setCfg({ vw: Object.assign({}, F.vw, { dc }) }); } })), dcList: [one(D.left, 0), one(D.right, 1)] };
+    const M = D.right ? [D.right, 1] : [D.left, 0];
+    return { dcOn: true, dcSegRow: false, dcDragOn: false, dcDragX: '0', dcDrag: null, dcGrid: 'position:relative;grid-template-columns:minmax(0,1fr);gap:0;', dcSegOn: false, dcSeg: [], dcList: [one(M[0], M[1])] };
   }
-  dcDragStart(e, key) {   /* 단 구분선 끌기: 두 칸 모두 최소 폭(보조창 최소 폭) 지킴 · 1:3 · 1:2 · 1:1 · 2:1 · 3:1 근처(12px)에서 붙음 · 두 번 누르면 기본 배치로 */
-    if (e && e.preventDefault) e.preventDefault(); if (e && e.stopPropagation) e.stopPropagation();
-    const box = e && e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest('[data-dccols]') : null; if (!box) return;
-    const t = Date.now(); if (this._dcT && t - this._dcT < 350) { this._dcT = 0; this.dcLfSave(key, null); return; } this._dcT = t;
-    const R = box.getBoundingClientRect(), MIN = ⟦값:보조창-폭-최소⟧, ifr = [...box.querySelectorAll('iframe')]; ifr.forEach((f) => { f.style.pointerEvents = 'none'; });
-    const frac = (x) => { const w = R.width; if (w < MIN * 2) return 0.5; const lo = MIN / w, hi = 1 - MIN / w; let f = Math.max(lo, Math.min(hi, (x - R.left) / w)); const sn = [0.25, 1 / 3, 0.5, 2 / 3, 0.75].find((q) => q >= lo && q <= hi && Math.abs(q - f) * w < 12); return sn != null ? sn : f; };
-    const mv = (ev) => this.setState({ dcLfK: key, dcLfT: frac(ev.clientX) });
-    const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); ifr.forEach((f) => { f.style.pointerEvents = ''; }); const v = this.state.dcLfK === key ? this.state.dcLfT : null; this.setState({ dcLfK: null, dcLfT: null }); if (v != null) this.dcLfSave(key, Math.round(v * 1000) / 1000); };
-    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
-  }
-  dcLfSave(key, lf) { const F = this.cfgOf(), dc = Object.assign({}, (F.vw || {}).dc || {}), o = Object.assign({}, dc[key] || {}); if (lf == null) delete o.lf; else o.lf = lf; dc[key] = o; this.setCfg({ vw: Object.assign({}, F.vw, { dc }) }); }
   // 좁은 꼴(대표 261214 '보조창 = 개별 페이지의 축소형'): 판정 = 공용 this.narrow()(narrow-lib.js) 한 곳. 좁으면 단은 위아래로 쌓고 단마다 몇 줄만 + '모두 보기', 카드 격자는 한 열(숫자 카드 2×2)
   // 좁은 꼴 목록 카드(대표 261214): 카드(list · 주 일정)를 끼움 블록으로 — 줄 모양 · 주 띠는 공용(embedVals · calNarrowWeek), 카드 박스 없이 줄 + 구분선, 카드 높이 s · m · l에 맞춰 4 · 6 · 8줄 + '모두 보기 ›'(카드의 이동 칸이 있으면 거기로, 없으면 펼침)
   dashNarrowCard(c, x, kind, data, VW, G, D, bi) {
@@ -251,7 +233,7 @@
     if (FD) { const r2 = E.rows, isF = (x) => FD.vals.indexOf(String(FD.get(x))) >= 0; fn = r2().filter(isF).length; E.rows = () => (FO ? r2() : r2().filter((x) => !isF(x))); }
     this.bcfgWrap(E, key);
     const NW = !!o.NW, MX = o.MX || 3, ALL = !!(this.state.dcAll || {})[key], n = NW ? E.rows().length : 0, cut = NW && !ALL && n > MX; if (cut) E.max = MX;
-    const R0 = Object.assign({ titTOn: true, titD: 'flex', titC: '⟦값:회색-9|글자⟧', titS: '⟦값:글자-14⟧px' }, (this.embedVals1 || this.embedVals).call(this, E, {}), { titBd: NW ? '' : 'border-bottom:⟦값:선-구분⟧;padding-bottom:⟦값:간격-기본⟧px;', dcSide: o.top ? '1' : '0', dcSt: NW ? (o.top ? 'border-top:⟦값:선-구분⟧;padding-top:⟦값:간격-칸여백⟧px;' : '') : o.top ? 'border-left:⟦값:선-구분⟧;padding-left:⟦값:간격-틀⟧px;' : 'padding-right:⟦값:간격-틀⟧px;',
+    const R0 = Object.assign({ titTOn: true, titD: 'flex', titC: '⟦값:회색-9|글자⟧', titS: '⟦값:글자-14⟧px' }, (this.embedVals1 || this.embedVals).call(this, E, {}), { titBd: NW ? '' : 'border-bottom:⟦값:선-구분⟧;padding-bottom:⟦값:간격-기본⟧px;', dcSide: o.top ? '1' : '0', dcSt: o.solo ? '' : NW ? (o.top ? 'border-top:⟦값:선-구분⟧;padding-top:⟦값:간격-칸여백⟧px;' : '') : o.top ? 'border-left:⟦값:선-구분⟧;padding-left:⟦값:간격-틀⟧px;' : 'padding-right:⟦값:간격-틀⟧px;',
       dcFoldOn: fn > 0, dcFoldT: FO ? '접기' : '▸ ' + (FD ? FD.label : '') + ' ' + fn, dcFold: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ dcFold: Object.assign({}, this.state.dcFold || {}, { [FK]: !FO }) }); },
       ...this.dcCfgVals(key, NW),
       dcMoreOn: NW && n > MX, dcMoreT: o.go ? '모두 보기 ›' : cut ? '모두 보기 ›' : '접기', dcMore: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (o.go) { o.go(e); return; } this.setState({ dcAll: Object.assign({}, this.state.dcAll || {}, { [key]: !ALL }) }); } });
