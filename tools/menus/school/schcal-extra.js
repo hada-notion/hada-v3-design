@@ -16,8 +16,16 @@
   plAddOff() { return '학사일정은 학교 메뉴의 학교 보조창(학사일정 탭)에서 가져오거나 고칩니다'; }
   /* 보조창 · 개별 페이지 = 정보 줄 부품(5-2 학사일정, 학생 · 학교와 같은 꼴). 줄은 학교 저장에서 오는 읽기 칸 — 모두 고정 + 이유 한 줄 · 학교 줄은 ↗ 그 학교로 */
   SPEC() { if (this._spS) return this._spS; const s = this.SPEC0(), a = s.aside || {};
-    s.aside = Object.assign({}, a, { tabs: ['정보'], infoAside: true, blocks: (r) => ({ info: Object.assign(this.scInfoSpec(r), { narrow: true }) }), page: { blocks: (r) => ({ info: this.scInfoSpec(r) }), tabs: ['정보'] } });
+    s.aside = Object.assign({}, a, { tabs: ['정보'], infoAside: true, ntabs: ['영향 학생'], ntEm: (r, tab) => (tab === '영향 학생' ? this.scStuEm(r) : null), tabN: (r, t) => (t === '영향 학생' ? this.scStuEm(r).rows().length : ''), blocks: (r) => ({ info: Object.assign(this.scInfoSpec(r), { narrow: true }) }), page: { blocks: (r) => ({ info: this.scInfoSpec(r) }), tabs: ['정보'] } });
     return (this._spS = s); }
+  /* 6-1 '영향 학생' 탭(학교 기획서 1-3 ⑤): 이 일정의 학교 · 학년에 다니는 학생 — 공용 학생 목록(stuListEm), 거름 하나(학교 + 학년 목록)로 보조창 줄과 개별 페이지 끼움이 같게.
+     학년 칸 = '1~3학년' · '2학년' · '1, 3학년' · 비움(전 학년) → 학교 구분 글자 + 숫자(중1 · 중2 …) */
+  scGrades(r) { const g = String(this.attrText(r, '학년') || ''), sc = String(this.attrText(r, '학교') || ''), x = this.slL().find((s) => s.name === sc), lv = String((x && x.level) || '').charAt(0), N = [];
+    if (!g.trim() || !lv) return null;
+    g.split(/\s*,\s*/).forEach((p) => { const m = p.match(/(\d+)\s*[~\-]\s*(\d+)/), o = p.match(/(\d+)/); if (m) { for (let i = +m[1]; i <= +m[2]; i++) N.push(i); } else if (o) N.push(+o[1]); });
+    return N.length ? N.map((n) => lv + n) : null; }
+  scStuEm(r) { const sc = String(this.attrText(r, '학교') || ''), G = this.scGrades(r), f = [['학교', '이다', sc]].concat(G ? [['학년', '이다', G]] : []);
+    return Object.assign(this.stuListEm({ id: 'scstu', pk: this.rowKey(r), school: sc, filter: G ? (x) => G.indexOf(x.grade) >= 0 : null, t: '영향 학생', none: sc + (G ? ' ' + G.join(' · ') : '') + ' 학생이 없습니다' }), { menu: { at: '#/학생/재원생', f } }); }
   scInfoSpec(r) { const me = this, A = (c) => String(me.attrText(r, c) || ''), sc = A('학교'), go = r.scSid ? { menu: ['학교', '학교'], row: r.scSid } : null;
     const W = { k: 'collect', t: '학교 메뉴에서 가져오거나 고쳐요', go }, kd = A('구분'), d0 = A('시작일'), d1 = A('종료일');
     return { title: '학사일정 정보', row: me.rowKey(r), menu: ['학교', '학사일정'], secs: [
