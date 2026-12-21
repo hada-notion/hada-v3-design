@@ -52,7 +52,7 @@
       { name: '학년', type: 'sel', get: (r) => r.grade, key: 'grade', ph: '예: 중1' },
       { name: '종류', type: 'sel', get: (r) => r.bk || '교재', key: 'bk', opt: '교재 종류', opts: () => this.optNames('교재 종류'), ph: '교재 · 프로그램' },   /* 서버 books.kind — 값은 서버 그대로(이름 바꾸지 않음). 바꾸면 줄이 교재 목록 ↔ 프로그램 목록으로 옮겨 감 */
       { name: '사용 클래스', type: 'msel', opts: () => this.libClsOpts(), get: (r) => this.libClsUse(r), key: 'cls', clsChip: true, ph: '클래스를 고르세요(여러 개 가능)' },   /* 클래스 칩(클래스 색) 다중 선택 — 값은 클래스 이름 목록(저장은 쉼표 글자) */
-      { name: '전체 분량', type: 'num', get: (r) => (r.units === '' || r.units == null ? '' : this.unitText(r.units, r.unit)), key: 'units', ph: '예: 12', cardPre: '' },   /* 숫자 + 진도 단위(서버 books.units · unit) — 단위가 '단원'이면 보조창 '단원 목록' 줄 수 = 이 숫자 */
+      { name: '전체 분량', type: 'num', get: (r) => (r.units === '' || r.units == null ? '' : this.unitText(r.units, r.unit)), key: 'units', ph: '예: 12', cardPre: '' },   /* 숫자 + 진도 단위(서버 books.units · unit) — 단위가 '단원'이면 보조창 '목차' 줄 수 = 이 숫자 */
       { name: '교재 유형', type: 'sel', get: (r) => r.kind, key: 'kind', opt: '교재 유형', opts: () => this.optNames('교재 유형'), ph: '교재 유형' },
       { name: '출판사', type: 'sel', ref: true, get: (r) => r.pub, key: 'pub', opts: () => this.libPubOpts(), ph: '출판사 이름' },
       { name: '사용 학교', type: 'msel', opts: () => this.libSchL().map((x) => ({ id: x.id, name: x.name, inUse: x.inUse !== false })), get: (r) => this.libSchGet(r), key: 'sch', ph: '예: 하다중학교, 새봄중학교' },
@@ -156,11 +156,11 @@
     const before = JSON.parse(JSON.stringify(this.libLx())), LX = JSON.parse(JSON.stringify(this.libLx())), u = String(e.units || '').replace(/[^0-9]/g, '');
     LX.ed = Object.assign({}, LX.ed || {}, { [e.key]: Object.assign({}, (LX.ed || {})[e.key] || {}, { name: String(e.name).trim(), subject: e.subject, grade: e.grade, pub: e.pub, units: u === '' ? '' : Number(u), unit: e.unit || 'n단원', bk: e.bk || '교재', isbn: String(e.isbn || '').replace(/[^0-9]/g, ''), br: this.libBrIds(e.br).join(', '), cls: this.libClsIds(e.cls).join(', '), kind: e.kind || '', sch: this.libSchIds(e.sch), price: Number(String(e.price || '').replace(/[^0-9]/g, '')) || 0 }) });   /* 앞서 둔 값(단원 이름 등)은 남김 */
     this.setState({ lx: LX, ed: null }); this.notice(String(e.name).trim() + ' 정보를 저장했습니다', before); }
-  // 보조창 '단원 목록' = 이 교재의 단원 이름(서버 book_units: 번호 1부터 · 이름 1~100자 · 단위가 '단원'일 때만). 줄 수 = '전체 분량' 숫자(칸을 고치면 줄이 따라 늘고 줄고, 줄을 더하거나 빼면 칸 숫자가 따라감). 이름은 교재 줄의 unitNames 에 둠
-  // 보조창 단원 탭 이름 = 진도 단위에 맞춤(교재 '단원 목록' · 프로그램 '단계 목록' — 프로그램 변형이 이 줄을 바꿈)
+  // 보조창 '목차' = 이 교재의 단원 이름(서버 book_units: 번호 1부터 · 이름 1~100자 · 단위가 '단원'일 때만). 줄 수 = '전체 분량' 숫자(칸을 고치면 줄이 따라 늘고 줄고, 줄을 더하거나 빼면 칸 숫자가 따라감). 이름은 교재 줄의 unitNames 에 둠
+  // 보조창 단원 탭 이름 = '목차' 하나(옛 교재 '단원 목록' · 프로그램 '단계 목록' — 프로그램 변형이 이 줄을 바꿈)
   // 보조창 '관련 자료' 탭(탭설계-07, 원칙 B 탭 하나 = 관계 DB 하나): 자료(라이브러리 › 자료)를 이 교재로 거른 보기 — 자료 ↔ 교재 연결은 서버 칸이 없어 지금은 자료의 태그에 교재 이름이 든 것(임시 거름 · 이름이 바뀌면 끊김, 서버 칸이 생기면 교체).
   libRelMatEm(r) { const nm = r.name; return this.zoneEm(r, 'emLbM', [{ t: '관련 자료', at: '#/라이브러리/자료', f: ['태그', '포함', nm], unit: '건', rows: () => this.scrRows('materialstd').filter((x) => String(x['태그'] || '').split(/\s*,\s*/).indexOf(nm) >= 0), line: (x) => ({ t: x.name, s: [x['업로드자'], x['태그']].filter(Boolean).join(' · ') }), none: '이 교재 이름이 태그로 붙은 자료가 없습니다 — 자료의 태그에 교재 이름을 적으세요' }]); }
-  libUnitTab(r) { return (r && this.libWhich() === 'lib' ? (r.bk || '교재') === '프로그램' : this.libWhich() === 'pgm') ? '단계 목록' : '단원 목록'; }
+  libUnitTab() { return '목차'; }   /* 교재 · 프로그램 모두 '목차'(단원 · 차시 · 강 · 단계를 아우름, 대표 261221) */
   // 단원 이름 = 앞 번호를 뗀 이름(번호는 목록의 번호 칸이 가짐): '1. 유리수와 순환소수' · 'Unit 2. 환경' · '3단원 식' → 이름만
   libUnitClean(x) { return String(x || '').replace(/^\s*(unit|lesson|chapter)?\s*\d+\s*(단원|과|장|강)?\s*[.)·:-]?\s*/i, '').trim() || String(x || '').trim(); }
   // 사용 클래스(한 원천 — 표 칸 · 보조창 정보 · 사용 클래스 탭이 같이 읽음) = 교재에 적은 클래스 + 반 교재(클래스 '교재' 칸 · hada-v3-cb) + 진도 줄의 클래스(개별 학생 줄 포함). 서버: class_books → progresses

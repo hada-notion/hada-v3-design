@@ -45,7 +45,7 @@ const c03 = card("03", "키 표 — 이미 됨 · 부품에 더함 · 엔진 큰
 const c04 = card("04", "쓰는 곳 · 명세 예", "메뉴가 쓰는 법은 명세 3줄 — 손글 em · blocks를 이 선언으로 바꾸는 일은 각 메뉴 몫(이 장은 부품까지).",
   "<code>aside: { tabs: ['정보','기록','준비물'],<br>&nbsp;&nbsp;embed: { '준비물': { t: '준비물', unit: '개', edit: { field: 'prep', cols: [{ h:'준비물', f:'name', k:'text' }, { h:'수량', f:'qty', k:'num', w:'64px' }], addT: '준비물 추가' } } },<br>&nbsp;&nbsp;doc: { '기록': { field: 'memo', label: '일정 기록' } },<br>&nbsp;&nbsp;rel: { '정보': { title: '관련 자료', src: 'ls:hada-v3-files', where: { tags: '$row.name' }, has: ['tags'], k: '{name}', v: '파일 {files#}개', menu: { at: '#/운영/자료실' } } } }</code>",
   tbl(["메뉴 · 탭", "지금(손글)", "선언으로 옮길 때"], [
-    ["라이브러리 › 단원 목록", "libUnitEm(edit · libUnitSet)", "edit.field 'unitNames'(줄 목록 = 번호 · 이름) — 단위 글 · 번호 자동은 손글 유지가 간단"],
+    ["라이브러리 › 목차", "libUnitEm(edit · libUnitSet)", "edit.field 'unitNames'(줄 목록 = 번호 · 이름) — 단위 글 · 번호 자동은 손글 유지가 간단"],
     ["라이브러리 › 정보 '관련 자료'", "libRelRows", "rel src ls:hada-v3-files · where tags ∋ $row.name"],
     ["수업 › 진도 · 진도 기록", "progEm(progRecs)", "embed src screen:slogstd · where 클래스 · 교재(C-P45 규격)"],
     ["자료실 › 파일", "mtEm(r.files)", "읽기 이력 — embed own 읽기는 아직 손글(업로드 단추 add)"],
