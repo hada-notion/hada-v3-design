@@ -167,7 +167,7 @@
   stuMenuSpec(k, B) {
     if (k === 7) return this.stuOneMenu(B);   /* 학생 목록(대표 261218 '같은 DB = 메뉴 하나') */
     if (![0, 1, 2, 3, 4].includes(k)) return B;
-    const X5 = { name: '상담 단계', prop: '선택', type: 'sel', get: (r) => this.stuStep(r), opts: ['상담 전'].concat(this.stuStepNames()), ph: '', noGroup: false, calNo: true, readOnly: { why: '상담 단계는 마지막 상담 기록을 따라 정해집니다 — 보조창 상담 탭에서 상담을 잡으세요' }, note: '읽기 칸(롤업) — 그 학생 마지막 상담 기록의 상담 단계(records.step), 상담이 없으면 빈칸. 칸을 누르면 보조창 상담 탭이 열림(대표 261214)' };
+    const X5 = { name: '상담 단계', prop: '선택', type: 'sel', get: (r) => this.stuStep(r), opts: ['상담 전'].concat(this.stuStepNames()), lead: ['상담 전'], ph: '', noGroup: false, calNo: true, readOnly: { why: '상담 단계는 마지막 상담 기록을 따라 정해집니다 — 보조창 상담 탭에서 상담을 잡으세요' }, note: '읽기 칸(롤업) — 그 학생 마지막 상담 기록의 상담 단계(records.step), 상담이 없으면 빈칸. 칸을 누르면 보조창 상담 탭이 열림(대표 261214)' };
     const X9 = { name: '문의 종료', prop: '날짜', type: 'date', get: (r) => (r.cl && r.cl.on ? String(r.cl.on).slice(0, 10) : ''), ph: '', noGroup: true, calNo: true, note: '서버 students.inquiry_closed_on(문의 종료일) — 읽기만' },
       X10 = { name: '종료 사유', prop: '선택', type: 'sel', get: (r) => (r.cl && r.cl.why) || '', ph: '', noGroup: true, calNo: true, note: '서버 students.inquiry_closed_reason — 읽기만' };
     const XH = { name: '보류', prop: '체크', type: 'toggle', get: (r) => !!r.hold, set: (r, on) => this.holdSet(r, on), ro: (r) => !!(r.enr || []).length || !this.stuCanMake() || (!r.hold && this.stuHoldLocked(r)), noGroup: true, calNo: true, note: '등록 보류 켜고 끄기(보조창 정보 탭 토글과 같은 값, 대표 261217) — 등록은 보조창 수강 탭에서' };

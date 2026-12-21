@@ -1,5 +1,5 @@
 // 설정 › 옵션 덧붙임 — 요약표 꼴(대표 261221 · 기획서 12-설정-옵션 3장 · 판 D2a · D2b · F1): 표 한 줄 = 옵션 목록 하나, 값 칸에 색 칩이 정한 순서대로 보이고,
-//   줄의 '열기' · Space → 보조창 값 판(공용 부품 opt-vals — 값 줄 = 고르기 줄 부품 pick-rows)에서 순서 · 색 · 이름 · 새 값 · 사용 중지 · 다시 쓰기를 바로 저장.
+//   줄을 누르거나 Space → 보조창 값 판(공용 부품 opt-vals — 값 줄 = 고르기 줄 부품 pick-rows)에서 순서 · 색 · 이름 · 새 값 · 사용 중지 · 다시 쓰기를 바로 저장.
 //   값 원본 = 화면 상태 lx.ov[목록 이름](줄 목록), 없으면 명세 opt 의 처음 값(rowsBy). 다른 화면이 읽는 저장 hada-v3-opt['opt'][목록] = [{ n, c, on, p, x(목록 전용 칸 값) }] — 이 화면이 내보냄(plPubMap).
 //   다른 화면의 고르기 창이 고친 것(optPut)은 opPutHere로 이 화면 상태에 들어옴 → 표 칸 · 필터칩 · 고르기 창 · 옵션 화면이 한 목록.
 //   정해진 상태 목록(상태 장부 STK · 학생 상태, 물음과 답 Q12)도 자물쇠 줄로 같은 표에 나옴 — 열어 보기만.
@@ -13,7 +13,7 @@ module.exports = () => {
   /* ── 요약표(D2a): 줄 = 옵션 목록 하나(묶음 순서) + 상태 목록(F1 · 자물쇠) ── */
   opStLists() { if (this._opSt) return this._opSt; const K = this.STK(), o = { '학생 상태': Object.keys(this.STUK()).filter((k) => !/^‹/.test(k)) }; Object.keys(K).forEach((k) => { o[k] = Object.keys(K[k]); }); return (this._opSt = o); }   /* 상태 장부(val-lib STK · 학생 상태 STUK) — 값 · 순서 · 색 모두 장부 그대로 */
   opLabel(n) { return n === '기타경비' ? '청구 항목' : n === '단위 목록' ? '단위' : n; }   /* 화면에 보이는 항목 이름(기획서 2장) — 저장 · 서버 이름은 그대로 */
-  srcData0() { const O = this.OPS(), row = (n, g, st) => ({ k0: 'op|' + n, name: st ? n : this.opLabel(n), status: '옵션', school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0, x: { list: n, st: !!st }, f: { '묶음': g, '값': '', '고칠 수 있는 정도': this.opLvT(st ? 'lock' : this.opLv(n)), '쓰이는 곳': this.opUsed(n, st).length + '곳' } });
+  srcData0() { const O = this.OPS(), row = (n, g, st) => ({ k0: 'op|' + n, name: st ? n : this.opLabel(n), status: st ? '상태' : O.grpV[g], school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0, x: { list: n, st: !!st }, f: { '묶음': g, '값': '', '고칠 수 있는 정도': this.opLvT(st ? 'lock' : this.opLv(n)), '쓰이는 곳': this.opUsed(n, st).length + '곳' } });
     return O.order.map((n) => row(n, O.grp[n], false)).concat(Object.keys(this.opStLists()).map((n) => row(n, '상태', true))); }
   plPerm() { const why = '옵션 목록은 정해져 있습니다 — 줄을 열어 값을 고칩니다'; return { make: { v: '불가', why }, trash: { v: '불가', why }, trashKind: 'none' }; }
   plPost(r) { return r; }
@@ -42,16 +42,18 @@ module.exports = () => {
     s.icon = Object.assign({}, s.icon, { d: (r) => { const P = r && !r.st ? this.opIcMenu()[O.grpV[O.grp[r.list]]] : null; return P ? this.markDOf(P[0], P[1]) : ''; } });
     s.headChips = () => this.opHeadChips(); s.headFilter = (r) => this.opFlHit(r);
     const H0 = s.aside && s.aside.head;
-    s.aside = Object.assign({}, s.aside, { head: (r) => Object.assign({}, (H0 ? H0.call(this, r) : {}) || {}, { info: [] }), label: '옵션 값 판', infoAside: true, tabs: ['값'], em: () => null, blocks: (r) => (!r ? {} : { ov: this.opPanel(r) }), noPage: true });   /* 개별 페이지 없음(대표 261214 원칙 H) — 보조창 값 판 하나 */
+    s.aside = Object.assign({}, s.aside, { head: (r) => Object.assign({}, (H0 ? H0.call(this, r) : {}) || {}, { info: [] }), label: '옵션 값 판', infoAside: true, tabs: ['옵션 수정'], ntabs: ['쓰이는 곳'], em: () => null, blocks: (r, c, tab) => (!r ? {} : { ov: this.opPanel(r, tab === '쓰이는 곳') }), noPage: true });   /* 보조창 탭 둘(대표 261221): 옵션 수정 = 값 판 · 쓰이는 곳 = 이 목록을 고르는 화면 목록 */   /* 개별 페이지 없음(대표 261214 원칙 H) — 보조창 값 판 하나 */
     return (this._spX = s); }
   /* ── 보조창 값 판(D2b): 공용 부품 opt-vals에 넘기는 값 ── */
-  opUpOf(n) { return n === '영역' ? { list: '영역 구분', f: 'x:구분', hit: (x, v) => String(x['x:구분'] || '') === v } : n === '과목' ? { list: '영역', f: 'x:영역', hit: (x, v) => String(x['x:영역'] || '') === v }
-    : n === '단위 목록' ? { list: '교재 종류', f: 'x:교재 종류', hit: (x, v) => String(x['x:구분'] || '') === '진도량' && ['', '공통', v].includes(String(x['x:교재 종류'] || '')) } : null; }   /* 윗칸이 있는 목록(영역 구분 → 영역 → 과목 · 교재 종류 → 단위) */
+  opUpOf(n) { const gu = (v) => new Set(this.opL('영역').filter((a) => String(a['x:구분'] || '') === v).map((a) => String(a.n)));   /* 윗칸 단계(영역 구분 → 영역 → 과목 · 교재 종류 → 단위) — 과목은 2단계 */
+    return n === '영역' ? [{ list: '영역 구분', hit: (x, v) => String(x['x:구분'] || '') === v }]
+      : n === '과목' ? [{ list: '영역 구분', hit: (x, v) => gu(v).has(String(x['x:영역'] || '')) }, { list: '영역', hit: (x, v) => String(x['x:영역'] || '') === v, narrow: (y, v0) => String(y['x:구분'] || '') === v0 }]
+      : n === '단위 목록' ? [{ list: '교재 종류', hit: (x, v) => String(x['x:구분'] || '') === '진도량' && ['', '공통', v].includes(String(x['x:교재 종류'] || '')) }] : null; }
   opCfix(n) { return n === '영역' ? '영역 구분' : n === '과목' ? '영역' : ''; }   /* 색을 윗칸에서 넘겨받는 목록 */
   opDotOf(x, c) { const P = x && x.c ? this.OPTPAL().find((q) => q[4] === x.c || q[1] === x.c) : null; return (P && P[5]) || (c && c[1]) || '⟦값:회색-5|글자⟧'; }
   opAt(e) { const el = e && e.currentTarget, R = el && el.getBoundingClientRect ? el.getBoundingClientRect() : { right: 300, top: 200 }; return this.popPlace(R.right + 6, R.top - 8); }
-  opPanel(r) { const O = this.OPS(), n = r.list, st = !!r.st, lv = this.opLvOf(r), V = this.opVals(n, st), S = this.state, G = this.optGrey(), stop = (e) => { if (e) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); } };
-    const up = st ? null : this.opUpOf(n), cur = up ? String((this._opUp || {})[n] || '') : '', vis = (v) => !cur || up.hit(v.x, cur), on = V.filter((v) => v.on && vis(v)), off = V.filter((v) => !v.on && vis(v));
+  opPanel(r, usedTab) { const O = this.OPS(), n = r.list, st = !!r.st, lv = this.opLvOf(r), V = this.opVals(n, st), S = this.state, G = this.optGrey(), stop = (e) => { if (e) { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); } };
+    const UP = st ? null : this.opUpOf(n), C = (UP && (this._opUp || {})[n]) || [], cur = C.filter(Boolean).slice(-1)[0] || '', vis = (v) => !UP || UP.every((u, i) => !C[i] || u.hit(v.x, C[i])), on = V.filter((v) => v.on && vis(v)), off = V.filter((v) => !v.on && vis(v));
     const can = lv === 'plus' || lv === 'pen', plus = lv === 'plus', lockV = O.lock[n] || [], fol = this.opCfix(n), ED = S.opEd && S.opEd.a === n ? S.opEd : null, AD = S.opAdd && S.opAdd.a === n ? S.opAdd : null;
     const put = (nm, fn, re) => this.opSet(n, this.opL(n).map((y) => (String(y.n) === String(nm) ? fn(Object.assign({}, y)) : y)), re);
     const clr = (v, e) => { this.optMArm(); this.setState({ optM: Object.assign({ ol: 1, a: n, x: v.n, ttl: v.n + ' 색', cc: [v.c[0]], cur: ((this.OPTPAL().find((q) => q[4] === v.x.c || q[1] === v.x.c) || [])[0]) || '', fix: fol, set: (k, t) => { const q = this.OPTPAL().find((z) => z[0] === k); put(v.n, (y) => { y.c = (q && (q[4] || q[1])) || t || k; return y; }, true); } }, this.opAt(e)) }); };
@@ -67,16 +69,17 @@ module.exports = () => {
         ed: ed ? { v: ED.v, input: (t) => this.setState({ opEd: Object.assign({}, this.state.opEd, { v: t }) }), key: (e) => { if (e.key === 'Enter') { stop(e); edEnd(true); } else if (e.key === 'Escape') { stop(e); edEnd(false); } }, blur: () => edEnd(true) } : null }; });
     const offs = off.map((v) => ({ t: v.n, n: v.n, c: v.c, off: true, dot: { c: this.opDotOf(v.x, v.c), w: 14 }, meta: v.up ? '영역 사용 중지' : plus ? '다시 쓰기' : '', aria: v.n + (v.up ? ' · 영역 사용 중지' : plus ? ' 다시 쓰기' : ' · 사용 중지'), tab: plus && !v.up, pick: v.up ? () => this.flash('영역을 다시 쓰면 이 과목도 같이 돌아옵니다') : plus ? () => put(v.n, (y) => { y.u = '사용'; return y; }, true) : null }));
     const addEnd = (save) => { const A = this.state.opAdd; if (!A) return; this.setState({ opAdd: null }); const t = String(A.v || '').trim(); if (!save || !t) return; if (this.opL(n).some((y) => String(y.n) === t)) { this.flash('이미 있는 값입니다 — ' + t); return; }
-      const y = { n: t, c: '', u: '사용' }; if (n === '영역') y['x:구분'] = cur || String((this.opL('영역 구분')[0] || {}).n || ''); if (n === '과목') y['x:영역'] = cur || String((this.opL('영역')[0] || {}).n || ''); if (n === '단위 목록') { y['x:구분'] = cur ? '진도량' : String((this.opL(n)[0] || {})['x:구분'] || ''); y['x:교재 종류'] = cur || (y['x:구분'] === '진도량' ? '공통' : ''); }   /* 새 값은 고른 윗칸 아래로 */
+      const y = { n: t, c: '', u: '사용' }; if (n === '영역') y['x:구분'] = C[0] || String((this.opL('영역 구분')[0] || {}).n || ''); if (n === '과목') y['x:영역'] = C[1] || String((this.opL('영역').find((a) => !C[0] || String(a['x:구분'] || '') === C[0]) || this.opL('영역')[0] || {}).n || ''); if (n === '단위 목록') { y['x:구분'] = cur ? '진도량' : String((this.opL(n)[0] || {})['x:구분'] || ''); y['x:교재 종류'] = cur || (y['x:구분'] === '진도량' ? '공통' : ''); }   /* 새 값은 고른 윗칸 아래로 */
       this.opSet(n, this.opL(n).concat([y])); };
-    const U = up ? { label: this.opLabel(up.list), cur, items: this.opVals(up.list, false).filter((v) => v.on).map((v) => ({ t: v.n, c: v.c })), pick: (v) => { this._opUp = Object.assign({}, this._opUp || {}, { [n]: v }); this.setState({ opEd: null, opAdd: null }); } } : null;   /* 윗칸 고르기 = 좁혀 보기만 — 화면 상태에 두지 않아 저장되지 않음(기획서 3장) */
-    return { list: n, crumb: (st ? '상태' : O.grp[n]) + ' › ' + r.name, name: r.name, lv, lvT: { plus: '값까지 고칠 수 있음', pen: '색 · 순서만 고칠 수 있음', lock: '보기만', prep: '준비 중' }[lv], cntT: '값 ' + on.length + (off.length ? ' · 사용 중지 ' + off.length : ''),
-      used: this.opUsed(n, st).map((u) => ({ t: u.t, go: u.m ? () => this.menuGo(u.m) : null })),
+    const U = UP ? UP.map((u, i) => ({ id: n + '|' + i, label: this.opLabel(u.list), cur: C[i] || '', items: this.opVals(u.list, false).filter((v) => v.on && (!u.narrow || !C[i - 1] || u.narrow(v.x, C[i - 1]))).map((v) => ({ t: v.n, c: v.c })), pick: (v) => { this._opUp = Object.assign({}, this._opUp || {}, { [n]: C.slice(0, i).concat([v]) }); this.setState({ opEd: null, opAdd: null }); } })) : null;   /* 윗칸 고르기(필터칩 드롭다운 · 과목은 영역 구분 → 영역 2단계) = 좁혀 보기만 — 화면 상태에 두지 않아 저장되지 않음(기획서 3장). 윗단을 바꾸면 아랫단은 전체로 */
+    const HD = { list: n, crumb: (st ? '상태' : O.grp[n]) + ' › ' + r.name, name: r.name, lv, lvT: { plus: '값까지 고칠 수 있음', pen: '색 · 순서만 고칠 수 있음', lock: '보기만', prep: '준비 중' }[lv], cntT: '값 ' + on.length + (off.length ? ' · 사용 중지 ' + off.length : '') }, US = this.opUsed(n, st).map((u) => ({ t: u.t, go: u.m ? () => this.menuGo(u.m) : null }));
+    if (usedTab) return Object.assign(HD, { usedTab: true, used: US, rows: [], none: US.length ? '' : '이 목록을 고르는 화면이 없습니다' });   /* 쓰이는 곳 탭 — 누르면 그 화면으로 */
+    return Object.assign(HD, {
       note: lv === 'prep' ? '준비 중입니다 — 서버 자리가 생기면 열려요. 지금은 처음 값만 보여 줍니다.' : lv === 'lock' ? '시스템이 정한 값이라 보기만 합니다 — 이름 · 색 · 순서를 바꿀 수 없어요.' : lv === 'pen' ? '값은 시스템이 정했어요 — 색 점을 눌러 색을, 손잡이를 끌어 순서를 바꿉니다.' : fol ? this.opClrWhy(n) + '.' : '',
-      up: U, rows, none: plus ? '값이 없습니다 — 아래 ‘새 값’으로 더합니다' : '값이 없습니다',
+      ups: U, rows, none: plus ? '값이 없습니다 — 아래 ‘새 값’으로 더합니다' : '값이 없습니다',
       hint: ED ? '이 값을 쓰는 줄의 글자도 같이 바뀌어요.' : plus && rows.length ? '끌어서 순서 · 색 점을 눌러 색 · 이름을 눌러 고치기 — 바로 저장됩니다.' : '',
       add: plus ? { t: cur ? '새 값 (' + cur + ')' : '새 값', on: !!AD, v: AD ? AD.v : '', open: () => { this.setState({ opAdd: { a: n, v: '' }, opEd: null }); if (typeof document !== 'undefined') setTimeout(() => { const i = document.querySelector('[data-ovaddin]'); if (i && i.focus) i.focus(); }, 60); }, input: (t) => this.setState({ opAdd: { a: n, v: t } }), key: (e) => { if (e.key === 'Enter') { stop(e); addEnd(true); } else if (e.key === 'Escape') { stop(e); addEnd(false); } }, blur: () => addEnd(true) } : null,
-      offT: off.length ? '사용 중지한 값 ' + off.length + ' — 쓰던 줄은 그대로, 새로 고르는 목록에서만 빠집니다' : '', offs }; }
+      offT: off.length ? '사용 중지한 값 ' + off.length + ' — 쓰던 줄은 그대로, 새로 고르는 목록에서만 빠집니다' : '', offs }); }
   opOffAsk(n, nm) { this.openConfirm({ title: n + ' · ' + nm + ' 사용 중지', bodyT: '안내', body: '이 값을 쓰는 줄은 그대로 두고, 새로 고르는 목록에서만 뺍니다.', okT: '사용 중지', okClose: true,
       ok: () => { this.opSet(n, this.opL(n).map((y) => (String(y.n) === String(nm) ? Object.assign({}, y, { u: '사용 중지' }) : y)), true); return { ok: 1, fail: [] }; } }, n + ' · ' + nm + ' 사용 중지'); }
   /* ── 값 원본(화면 상태 lx.ov) 읽기 · 쓰기 ── */
