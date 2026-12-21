@@ -492,6 +492,7 @@
     const S = this.state, ed = S.ed; if (!S.ie || !ed || !r || r.draft || ed.key !== this.rowKey(r) || !(S.ie in ed) || this.cellKey(r, a) !== S.ie) return o;
     const x = ed[S.ie], v = x == null ? '' : (['bd', 'iq', 'want'].includes(S.ie) ? this.dtShow(x) : String(x));
     if (o.isP) { o.pp = this.staffPp(v); if (!o.pp.length) { o.isP = false; o.isX = true; o.text = ''; } return o; }   /* 직원 칸 = 치는 값으로 아바타 + 이름(칸 div 하나만) */
+    if (o.isL) { const L = v ? this.lookOf(a, v) : null; if (L) return Object.assign(o, this.lookCell(v, L)); o.isL = false; o.isX = true; o.text = v; return o; }   /* 이어진 값 · 꼴 있는 값 칸 = 치는 값으로 같은 꼴(lookOf → lookCell, D3) — 꼴이 없으면 글 */
     if (o.isN) o.name = v || this.nwPh(); else if (o.isM) { o.isM = false; o.isX = true; o.text = v; } else if (o.isG || o.isB) { if (v) o.text = v; else { o.isG = false; o.isB = false; o.isX = true; o.text = ''; } } else { o.isX = true; o.isV = false; o.text = v; }
     return o;
   }
