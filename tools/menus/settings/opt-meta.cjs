@@ -3,7 +3,8 @@
 const OPT = require('./opt-spec.cjs')((o) => o);   // mk 대신 그대로 — 탭 · 탭별 열 · 처음 값(rowsBy)만 읽음
 /* 서버 대조(서버답-옵션맞추기-261212, 판 65): 줄마다 서버에서 어디인지 — 표시만(값·동작은 안 바뀜. 고정 값 11줄은 값을 더해도 서버가 거절할 수 있어 동작 변경은 대표 결정 ⑩ 뒤) */
 /* 서버 판 67 — 옵션 항목 표 option_items(목록 코드 · 닫힘 여부): 이름은 고칠 수 없고(사용 중지 뒤 새 값 추가) 지우기 없음, 읽기 = 전 직책 · 쓰기 = 원장 · 실장 · 관리자. 닫힌 목록 칸은 새로 넣거나 바꿀 때만 사용 중인 값을 검사 */
-const ITEMS = { '문의 경로': ['inquiry_source', false], '상담 방식': ['consult_method', false], '상담 단계': ['consult_step', false], '정규상담 세부': ['consult_regular', true], '학생 메모 구분': ['memo_kind', false], '보강 사유': ['makeup_reason', false], '출판사': ['publisher', false], '수강 종료 사유': ['withdraw_reason', true], '교재 유형': ['book_type', true], '운영 기록 종류': ['log_kind', true], '학원 일정 종류': ['event_kind_academy', true], '업무 일정 종류': ['event_kind_work', true] };   /* 일정 종류 둘 = 서버 판 105(대표 261217 일정 세부 고정 · 추가 · 자동) */
+const ITEMS = { '문의 경로': ['inquiry_source', false], '상담 방식': ['consult_method', false], '상담 단계': ['consult_step', false], '정규상담 세부': ['consult_regular', true], '학생 메모 구분': ['memo_kind', false], '보강 사유': ['makeup_reason', false], '출판사': ['publisher', false], '수강 종료 사유': ['withdraw_reason', true], '교재 유형': ['book_type', true], '운영 기록 종류': ['log_kind', true], '학원 일정 종류': ['event_kind_academy', true], '업무 일정 종류': ['event_kind_work', true],
+  '학교 구분': ['school_level', false], '자료 구분': ['material_kind', true], '학사일정 구분': ['school_event_kind', true], '시험 회차': ['exam_round', true], '발송 종류': ['send_kind', true], '보고서 종류': ['report_kind', true] };   /* 뒤 여섯 = 서버 판 87 · 111 · 116(색 · 순서만 고치는 고정 목록 — 화면 FIXV와 같음). 서버 길은 이 표의 목록만 서버 옵션 항목에서 읽고 씀(tools/server.js 옵션 구역 · gen-optd.cjs 가 목록 코드 · 처음 값 색을 넘김) */   /* 일정 종류 둘 = 서버 판 105(대표 261217 일정 세부 고정 · 추가 · 자동) */
 const SRVK = {
   'option 표': { '영역': 'subject_areas', '과목': 'subjects', '휴가 종류': 'leave_kinds', '기타경비': 'charge_items(구분 8종은 고정)' },
   '별도 표': { '강의실': 'rooms — 이름·색·사용 중지, 시간표가 가리킴', '단위 목록': 'unit_lists', '연차 기준': 'leave_policy(한 줄 설정)' },
