@@ -1,21 +1,33 @@
 // 서버가 준 메뉴 구성 → 열 선언 · 정보 묶음 · 탭(계산만 — 그리기 · 창구 없음).
-//   columns(m, o) → { 보기의 열: 열 선언 } 서버 차례대로. o = { opts(목록, 열) → 옵션 칸에 얹을 { opts, edit }, pick(보기, 열) → 줄 고르기 칸에 얹을 { opts, to, id … }, more { 열: 얹을 값 } 화면이 가진 것(붙여 넣기 이름 · 부품) }
+//   columns(m, o) → { 보기의 열: 열 선언 } 서버 차례대로. o = { opts(목록, 열) → 옵션 칸에 얹을 { opts, edit }, lists([목록], 열) 여러 목록을 이은 것, pick(보기, 열) → 줄 고르기 칸에 얹을 { opts, to, id … }, more { 열: 얹을 값 } 화면이 가진 것(붙여 넣기 이름 · 부품) }
 //   groups(m, 자리, subs) → { groups, hide } 정보 줄의 묶음과 거기 두지 않는 열. 자리 = panel(보조창) | page(개별 페이지) · subs { 부품 이름: 딸린 목록 선언 }
-//   cuts(m) → [{ key, label, col, is }] 목록의 탭(열 값으로 나눔) · pages(m) → [{ key, label }] 개별 페이지의 탭 가운데 지금 그릴 수 있는 것
-//   모르는 입력기 · 종류 · 부품 이름이면 그것만 빼고 나머지는 그대로 만든다
-// 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 145
-import { KINDS } from "../inputs/text/logic.mjs?v=da3b0640";
-import { seen } from "../server/menu-spec.mjs?v=da3b0640";
+//   cuts(m) → [{ key, label, 조건(core/cond.mjs) }] 목록의 탭(조건으로 나눔) · pages(m) → [{ key, label }] 개별 페이지의 탭 가운데 지금 그릴 수 있는 것
+//   모르는 입력기 · 종류면 그것만 빼고 나머지는 그대로 만든다 · 모르는 부품은 { wait 이름 }(그 자리에 준비 중)
+// 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 145 · 146
+import { KINDS } from "../inputs/text/logic.mjs?v=a1a53e4b";
+import { listCodec } from "../server/rows.mjs?v=a1a53e4b";
+import { seen } from "../server/menu-spec.mjs?v=a1a53e4b";
 
 const AUTO = /^자동으로/;   /* 읽기만 하는 까닭 글 — 저절로 정해지는 값은 자물쇠 대신 계산 표지 */
+const LATER = "아직 화면에서 바꿀 수 없습니다";   /* 입력기 · 저장 길이 준비 중인 칸 */
 const STAMP_W = 180;   /* 날짜 + 시각이 다 보이는 폭 */
 /* 입력기 이름 → 그 입력기에 넘길 값(없음 = 모르는 종류) */
 const INPUT = {
-  "글": (f) => (!f.kind || KINDS.includes(f.kind) ? { kind: f.kind, unit: f.unit } : null),
+  "글": (f) => (!f.kind || KINDS.includes(f.kind) ? { kind: f.kind, unit: f.unit } : DATE(f)),
   "긴글": () => ({}), "색": () => ({}), "체크": () => ({ as: "bool" }),
-  "날짜": (f) => (!f.kind || f.kind === "날짜" ? { kind: "날짜", as: "day" } : f.kind === "날짜시각" ? { kind: f.kind, as: "stamp", w: STAMP_W } : null),
-  "고르기": (f, o) => (f.list ? o.opts(f.list, f.key) : f.pick ? o.pick(f.pick, f.key, !!f.many) : null),
+  "날짜": (f) => DATE(f),
+  "시각": () => ({ input: "글", as: "clock", ro: LATER }), "파일": () => ({ input: "글", as: "file", ro: LATER }),   /* 입력 방식이 정해질 때까지 보기만 */
+  /* 못 고치는 고르기 = 서버가 준 이름 글 그대로 */
+  "고르기": (f, o) => (f.list ? o.opts(f.list, f.key) : f.lists ? o.lists(f.lists, f.key) : f.opts ? fixed(f.opts, !!f.many) : f.rel ? { input: "글", multi: undefined, as: undefined } : f.pick && (f.many || !f.ro) ? o.pick(f.pick, f.key, !!f.many) : f.ro ? { input: "글" } : null),
 };
+const DATE = (f) => (!f.kind || f.kind === "날짜" ? { input: "날짜", kind: "날짜", as: "day" } : f.kind === "날짜시각" ? { input: "날짜", kind: f.kind, as: "stamp", w: STAMP_W } : null);
+/* 값이 정해진 고르기. 요일은 차례(0 일 ~ 6 토)가 저장 값 */
+const DAYS = "일월화수목금토";
+function fixed(opts, many) {
+  const o = { opts: opts.map((v) => ({ v, t: v })) }; if (opts.join("") !== DAYS) return o;
+  const id = (t) => (opts.includes(t) ? { v: String(opts.indexOf(t)) } : { why: "고를 수 없는 요일입니다" }), name = (v) => opts[v] || v;
+  return Object.assign(o, many ? { as: listCodec(name, id) } : { as: { as: name, to: id } });
+}
 const PASS = ["c", "at", "max", "lock"];
 export function columns(m, o) {
   const out = {}, more = o.more || {};
@@ -23,7 +35,7 @@ export function columns(m, o) {
     const own = INPUT[f.input] && INPUT[f.input](f, o); if (!own) return;
     const c = Object.assign({ label: f.name, input: f.input }, f.many ? { multi: true, as: "list" } : {}, own);
     PASS.forEach((k) => { if (f[k] != null) c[k] = f[k]; });
-    if (f.ro) { c.ro = f.ro; delete c.edit; if (AUTO.test(f.ro)) c.roKind = "자동"; }
+    if (f.ro || f.rel) { c.ro = f.ro || LATER; delete c.edit; if (f.ro && AUTO.test(f.ro)) c.roKind = "자동"; }
     if (f.off) c.hidden = true;
     if (f.key === m.title) { c.lead = true; c.pinned = true; }
     out[f.key] = Object.assign(c, more[f.key]);
@@ -33,11 +45,13 @@ export function columns(m, o) {
 const here = (place) => (x) => !x.place || x.place === place;
 export function groups(m, place, subs) {
   const F = seen(m.fields).filter(here(place)), S = seen(m.sections).filter(here(place));
-  const G = S.map((s) => ({ title: s.name, cols: F.filter((f) => f.section === s.key).sort((a, b) => (a.seq || 0) - (b.seq || 0)).map((f) => f.key), subs: (s.part || []).map((p) => subs[p]).filter(Boolean) }));
+  const G = S.map((s) => ({ title: s.name, cols: F.filter((f) => f.section === s.key).sort((a, b) => (a.seq || 0) - (b.seq || 0)).map((f) => f.key), subs: (s.part || []).map((p) => subs[p] || { key: p, wait: p }) }));
   const on = new Set(G.flatMap((g) => g.cols));
   return { groups: G, hide: (m.fields || []).map((f) => f.key).filter((k) => !on.has(k)) };
 }
-export const cuts = (m) => seen(m.tabs).filter((t) => t.col && (t.is || []).length).map((t) => ({ key: t.key, label: t.name, col: t.col, is: t.is }));
+/* 지금 그릴 수 있는 보기가 있는가: 줄을 주는 보기 + 항목 + 표. 탭으로 나눈 메뉴는 조건을 아는 탭이, 날짜 메뉴는 거를 날짜 열이 있어야 */
+export const drawable = (m) => !!m.view && m.fields.length > 0 && (m.views || ["표"]).includes("표") && (m.nav === "tab" ? !seen(m.tabs).length || cuts(m).length > 0 : ["day", "week", "month"].includes(m.nav) && !!m.date);
+export const cuts = (m) => seen(m.tabs).filter((t) => t.col || t.period).map((t) => Object.assign({}, t, { label: t.name }));
 /* 정보 말고 다른 탭은 그 목록을 만드는 차례에 붙음 */
 const PAGE = ["page:정보"];
 export const pages = (m) => seen(m.pages).filter((p) => PAGE.includes(p.key)).map((p) => ({ key: p.key, label: p.name }));

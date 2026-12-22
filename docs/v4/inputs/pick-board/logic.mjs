@@ -55,7 +55,7 @@ function valsOf(v) {
          ro true | 이유 글(못 고침), roKind '자동'(계산된 값) | '고정'(기본) } */
 export function init(o) {
   o = o || {};
-  const multi = !!o.multi, lead = (o.lead || []).map(str), kind = str(o.kind);
+  const multi = !!o.multi, lead = (Array.isArray(o.lead) ? o.lead : []).map(str), kind = str(o.kind);
   return {
     multi, val: multi ? valsOf(o.v) : str(o.v),
     opts: leadFirst((o.opts || []).map((x) => optOf(x, kind)), lead), lead, kind,
