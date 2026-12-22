@@ -4,13 +4,13 @@
 //   cellWidth(열 선언) → 너비를 정한 열 선언 · cellOpen(열 선언, 표가 준 req, { value 지금 값, of(열) 그 줄의 다른 칸 값, put(값) 저장(범위면 범위의 줄 모두 — req.rows), notice, over(닫힘), esc(버리고 닫힘) }) = 그 칸의 입력기를 열어 표와 이음
 // 규칙: 서버 저장소 docs/기준/화면/상태.md 2장(추정 값 = 흐린 글 '(추정)') · docs/결정/화면/줄-아이콘.md
 // 모양 원본: tools/parts/tpl/table-grid.html(이름 칸 = 아이콘 상자 + 간격-기본 + 이름) · tools/menus/parts/info-lib.js(ivDim 흐린 글 회색-5)
-import { css, esc, style } from "../core/dom.js?v=7dce8ba6";
-import { rowIconCss, rowIcon } from "../icons/rowicon.js?v=7dce8ba6";
-import { errNote } from "../inputs/text/draw.js?v=7dce8ba6";
-import { mateOf } from "../inputs/date-board/logic.mjs?v=7dce8ba6";
-import { EST } from "../paste/own.mjs?v=7dce8ba6";
-import { inputOf } from "./inputs.js?v=7dce8ba6";
-import { N } from "../values/values.js?v=7dce8ba6";
+import { css, esc, style } from "../core/dom.js?v=b60fa7ef";
+import { rowIconCss, rowIcon } from "../icons/rowicon.js?v=b60fa7ef";
+import { errNote } from "../inputs/text/draw.js?v=b60fa7ef";
+import { mateOf } from "../inputs/date-board/logic.mjs?v=b60fa7ef";
+import { EST } from "../paste/own.mjs?v=b60fa7ef";
+import { inputOf } from "./inputs.js?v=b60fa7ef";
+import { N } from "../values/values.js?v=b60fa7ef";
 
 export const cellCss = css`
 .cl-lead{display:flex;align-items:center;gap:var(--간격-기본);min-width:0}
@@ -23,7 +23,7 @@ export const cellAlign = (c) => { const I = inputOf(c); return c.align || (I.ali
 /* 너비를 정하지 않은 열 = 열 이름이 다 보이는 너비(글자 수 × 글자 크기 + 칸 여백) — 적어도 그 입력기의 기본 너비. 이름 열은 줄 아이콘과 넓은 왼쪽 여백만큼 더. 더 좁히는 것은 끌어서, 입력기의 최소 너비(minW — 값이 다 보이는 폭)까지 */
 export function cellWidth(c) {
   const I = inputOf(c), minW = I.minW ? I.minW(c) : 0;
-  return Object.assign({ minW, w: Math.max(I.w || N["크기-120"], minW, String(c.label).length * N["글자-14"] + N["간격-묶음"] * 2 + N["간격-칸여백"]) + (c.lead ? N["간격-틀"] - N["간격-묶음"] + N["크기-20"] + N["간격-기본"] : 0) }, c);
+  return Object.assign({ minW, w: Math.max(I.w || N["크기-120"], minW, String(c.label).length * N["글자-14"] + N["간격-묶음"] * 2 + N["간격-칸여백"]) + (c.lead ? N["크기-20"] + N["간격-기본"] : 0) }, c);
 }
 export function cellOpen(c, req, x) {
   const I = inputOf(c); let shut = false;

@@ -36,41 +36,42 @@
 //   일(runJob) = 정보 줄 단추 · 고른 줄 메뉴가 같이 씀: 저장 중인 칸 · 넣고 빼는 일이 끝난 뒤에 보냄(저장이 거절되면 하지 않음) · 저장 안 된 새 줄은 뺌 · 되돌리기 한 번에 전부
 //   줄 메뉴 = 표 우클릭 · 보조창 머리 ⋯ 가 rowMenu 하나: 열기 · 지우기(명세가 준 것만). 고른 줄 위에서 열면 고른 줄 모두의 메뉴. 글 원본 = tools/menus/parts/core/06-js.txt 줄 메뉴 · trashPlan
 //   빈 자리 문구 = tools/menus/parts/core/06-js.txt slotSay(불러오는 중… · 아직 …이 없습니다 · 목록을 읽지 못했습니다) · tools/srv-rows.js srvEmpty(다시 읽기) · 빈 줄 모양 = tools/parts/tpl/table-grid.html role=status 줄
-import { css, esc, style, put, on } from "../core/dom.js?v=7dce8ba6";
-import { iconBtnCss } from "../core/iconbtn.js?v=7dce8ba6";
-import { popMenu } from "../core/menu.js?v=7dce8ba6";
-import { ask } from "../core/ask.js?v=7dce8ba6";
-import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=7dce8ba6";
-import { tabsCss, tabs } from "../page/tabs.js?v=7dce8ba6";
-import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=7dce8ba6";
-import { asideCss, asideFrame, asideGrip, asideHead, asideMove } from "../page/aside.js?v=7dce8ba6";
-import { SOON, loadingBox, stateBox, stateCss } from "../page/state.js?v=7dce8ba6";
-import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=7dce8ba6";
-import { table } from "../table/draw.js?v=7dce8ba6";
-import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=7dce8ba6";
-import { cond } from "../core/cond.mjs?v=7dce8ba6";
-import { ymd as isoDay } from "../core/span.mjs?v=7dce8ba6";
-import { spanCss, spanNav } from "../page/span.js?v=7dce8ba6";
-import { byIds, filterTest, findTest, given, kindOf, live, pinIds, renamed, sayRule, ymd } from "../table/filter.mjs?v=7dce8ba6";
-import { findInput } from "../inputs/find/draw.js?v=7dce8ba6";
-import { filterPop } from "./filter-pop.js?v=7dce8ba6";
-import { printOut } from "./print.js?v=7dce8ba6";
-import { propFind } from "./prop-find.js?v=7dce8ba6";
-import { pickCell } from "../inputs/pick-board/draw.js?v=7dce8ba6";
-import { infoRows } from "../info/rows.js?v=7dce8ba6";
-import { groupsOf } from "../info/logic.mjs?v=7dce8ba6";
-import { subList } from "./sub-list.js?v=7dce8ba6";
-import { inputOf, idle } from "./inputs.js?v=7dce8ba6";
-import { josa } from "../core/josa.mjs?v=7dce8ba6";
-import { pickInput } from "../inputs/pick-board/draw.js?v=7dce8ba6";
-import { cellAlign, cellHtml, cellOpen, cellWidth } from "./cell.js?v=7dce8ba6";
-import { cellFx } from "./cell-fx.js?v=7dce8ba6";
-import { EST } from "../paste/own.mjs?v=7dce8ba6";
-import { isWrong, unsaved, wrong } from "./unsaved.mjs?v=7dce8ba6";
+import { css, esc, style, put, on } from "../core/dom.js?v=b60fa7ef";
+import { iconBtnCss } from "../core/iconbtn.js?v=b60fa7ef";
+import { popMenu } from "../core/menu.js?v=b60fa7ef";
+import { ask } from "../core/ask.js?v=b60fa7ef";
+import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=b60fa7ef";
+import { tabsCss, tabs } from "../page/tabs.js?v=b60fa7ef";
+import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=b60fa7ef";
+import { asideCss, asideFrame, asideGrip, asideHead, asideMove } from "../page/aside.js?v=b60fa7ef";
+import { SOON, loadingBox, stateBox, stateCss } from "../page/state.js?v=b60fa7ef";
+import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=b60fa7ef";
+import { table } from "../table/draw.js?v=b60fa7ef";
+import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=b60fa7ef";
+import { cond } from "../core/cond.mjs?v=b60fa7ef";
+import { ymd as isoDay } from "../core/span.mjs?v=b60fa7ef";
+import { spanCss, spanNav } from "../page/span.js?v=b60fa7ef";
+import { byIds, filterTest, findTest, given, kindOf, live, pinIds, renamed, sayRule, ymd } from "../table/filter.mjs?v=b60fa7ef";
+import { findInput } from "../inputs/find/draw.js?v=b60fa7ef";
+import { filterPop } from "./filter-pop.js?v=b60fa7ef";
+import { printOut } from "./print.js?v=b60fa7ef";
+import { propFind } from "./prop-find.js?v=b60fa7ef";
+import { pickCell } from "../inputs/pick-board/draw.js?v=b60fa7ef";
+import { infoRows } from "../info/rows.js?v=b60fa7ef";
+import { groupsOf } from "../info/logic.mjs?v=b60fa7ef";
+import { subList } from "./sub-list.js?v=b60fa7ef";
+import { inputOf, idle } from "./inputs.js?v=b60fa7ef";
+import { josa } from "../core/josa.mjs?v=b60fa7ef";
+import { pickInput } from "../inputs/pick-board/draw.js?v=b60fa7ef";
+import { cellAlign, cellHtml, cellOpen, cellWidth } from "./cell.js?v=b60fa7ef";
+import { cellFx } from "./cell-fx.js?v=b60fa7ef";
+import { EST } from "../paste/own.mjs?v=b60fa7ef";
+import { isWrong, unsaved, wrong } from "./unsaved.mjs?v=b60fa7ef";
 
 export const viewPageCss = css`
 .pv{display:contents}
 .pv-tab{position:absolute;inset:0;display:flex}
+.pv-tab.list{padding-left:var(--간격-틀)}   /* 표는 페이지 제목 시작선에서 시작(대표 261223) */
 .pv-tab.off{visibility:hidden}
 /* 표가 보이는 탭: 탭 줄 아래 연한 선 대신 표의 진한 윗선 하나(대표 261223) — 본문이 선 자리까지 1px 올라와 고른 탭의 파란 줄에 붙음. 표가 없으면(정보 · 불러오는 중) 연한 선 그대로 */
 .pg:has(.pv-tab.list:not(.off) .tb-hr)>.pg-slot>.pg-head{border-color:transparent}
