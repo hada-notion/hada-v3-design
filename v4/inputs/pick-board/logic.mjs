@@ -45,7 +45,7 @@ function valsOf(v) {
 }
 
 /* o = { v 지금 값(여럿이면 목록 또는 쉼표 글), opts 선택지, multi 여럿, kind 이어진 값 종류(줄마다 따로 주지 않을 때),
-         find 'auto'(기본 — 후보 8개 넘으면 찾기 칸) | true | false, ph 찾기 칸 흐린 글, recent [최근 값…](자리가 기억해 둔 것 — 넘기면 최근 줄을 보임),
+         find 'auto'(기본 — 후보 8개 넘으면 찾기 칸) | true | false, recent [최근 값…](자리가 기억해 둔 것 — 넘기면 최근 줄을 보임),
          add 목록 밖 글을 새 값으로 받음(옵션 칸), make 이어진 값 칸의 '○○ 새로 만들기' 줄(true 또는 { kind }), all 필터의 맨 위 '전체' 줄(true 또는 { t }),
          lead [고정 첫 값…], sort 손잡이로 순서 바꾸기, label 목록 이름(알림 글), empty 후보 없음 글,
          ro true | 이유 글(못 고침), roKind '자동'(계산된 값) | '고정'(기본) } */
@@ -55,7 +55,7 @@ export function init(o) {
   return {
     multi, val: multi ? valsOf(o.v) : str(o.v),
     opts: leadFirst((o.opts || []).map((x) => optOf(x, kind)), lead), lead, kind,
-    find: o.find === true || o.find === false ? o.find : 'auto', ph: str(o.ph),
+    find: o.find === true || o.find === false ? o.find : 'auto',
     recentOn: Array.isArray(o.recent), recent: (o.recent || []).map(str).slice(0, RECENT_MAX),
     add: !!o.add, make: o.make ? { kind: str((o.make && o.make.kind) || kind) } : null,
     all: o.all ? { t: str((o.all && o.all.t) || T.all) } : null,
@@ -233,7 +233,7 @@ export function view(s) {
   });
   return {
     open: s.open, multi: s.multi, picked, text: picked.map((p) => p.t).join(', '), empty: !picked.length,
-    find: { on: s.open && findOn(s), text: s.q, ph: s.ph || (s.add ? T.findAdd : T.find) },
+    find: { on: s.open && findOn(s), text: s.q, ph: s.add ? T.findAdd : T.find },
     rows, act: at,
     none: { on: s.open && !rows.length, text: s.empty || (lo ? T.noHit(lo) : T.none) },
     count: s.multi && s.val.length ? T.count(s.val.length) : '',

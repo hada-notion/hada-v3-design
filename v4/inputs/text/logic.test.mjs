@@ -254,6 +254,11 @@ test('단위: 숫자 뒤에 단위가 붙어 보임 · 쉼표 · 오른쪽 정�
   let r = run(s, [key('Enter'), typed('90분'), key('Enter')]); assert.deepEqual(saves(r.fx), ['90']); assert.equal(view(r.s).text, '90분');
   assert.equal(view(sel({ kind: '단위', unit: '쪽', v: '' })).text, '');
 });
+test('단위를 함수로 주면 그때그때 물음: 보이는 글 · 붙여 적은 단위 떼기', () => {
+  let u = '쪽'; const s = sel({ kind: '단위', unit: () => u, v: '120' }); assert.equal(view(s).text, '120쪽');
+  u = '문제'; assert.equal(view(s).text, '120문제'); assert.equal(view(s).unit, '문제');
+  assert.deepEqual(saves(run(s, [key('Enter'), typed('30문제'), key('Enter')]).fx), ['30']);
+});
 test('숫자: 오른쪽 정렬 · 치는 중 쉼표 · 소수 · 음수는 받고 명세로 막음', () => {
   assert.equal(view(init({ kind: '숫자', v: '1250', size: '칸' })).align, '오른쪽');
   let r = on(on(sel({ kind: '숫자', v: '' }), key('Enter')).s, { type: 'input', text: '12500', caret: 5 }); assert.equal(view(r.s).text, '12,500');
