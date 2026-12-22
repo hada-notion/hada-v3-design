@@ -75,21 +75,21 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
     await chipTab("전체"); let c = await cards(); ok("메모를 남기면 전체 칩에 1건(메모 · 생활)", c.length === 1 && /생활/.test(c[0].t), c.length + "건");
     // 3) 학부모 상담(완료): 상담 → 학부모 상담 → 상대 · 방식 · 일시 · / 블록 · 마크다운
     await openW(); await clickIn("기록 구분", "학부모 상담"); await sleep(300);
-    ok("학부모 상담이면 상대(어머니·아버지·기타)·방식·일시 태그가 나옴", !!(await ev(`!!${A('[data-rtag="how"]')} && !!${A('[data-rtag="at"]')}`)) && (await ddOpts("who")) === "어머니,아버지,기타");
-    await clickIn("상담 상대", "아버지"); await clickIn("상담 방식", "방문"); await setAt(PAST.iso);
+    ok("학부모 상담이면 상대(어머니·아버지·기타)·일시 태그가 나옴(방식 태그 없음 — 대표 261222)", !!(await ev(`!${A('[data-rtag="how"]')} && !!${A('[data-rtag="at"]')}`)) && (await ddOpts("who")) === "어머니,아버지,기타");
+    await clickIn("상담 상대", "아버지"); await setAt(PAST.iso);
     await typeSlash(); ok("/ 를 치면 블록 고르기 메뉴(공용 편집기)", await until(`!!${slashPop}`, 4000), await ev(`${A("hada-doc")}.shadowRoot.querySelector(".ed").innerHTML.slice(0,120) + " / " + (document.activeElement && document.activeElement.tagName)`)); await shot("rec-2-slash.png");
     await ev(`[...${slashPop}.querySelectorAll('button')].find(e => /제목 1/.test(e.textContent)).click()`); await sleep(500);
     ok("블록을 고르면 그 줄이 제목 블록이 됨", await ev(`${A("hada-doc")}._read()[0].t === 'h1'`));
     await setText("# 진학 상담\n- 수학은 심화반 희망\n- 영어는 **독해** 보강\n1. 12월 말까지 결정\n2. 1월 시작\n[] 시간표 안내 문자 발송\n> 형제와 같은 시간대를 원하심\n---\n끝"); await save();
-    await chipTab("상담"); c = await cards(); ok("상담 칩: 학부모 상담 1건 · 완료 · 아버지 · 방문", c.length === 1 && /학부모 상담/.test(c[0].t) && /완료/.test(c[0].t) && /아버지s*방문/.test(c[0].t), c[0].t.slice(0, 90));
+    await chipTab("상담"); c = await cards(); ok("상담 칩: 학부모 상담 1건 · 완료 · 아버지", c.length === 1 && /학부모 상담/.test(c[0].t) && /완료/.test(c[0].t) && /아버지/.test(c[0].t), c[0].t.slice(0, 90));
     await ev(`window.__h.click(${A('article[data-recid="' + c[0].id + '"] [role=button]')})`); await sleep(500);
     ok("펼치면 마크다운이 블록(제목 · 목록 · 번호 · 체크 · 인용 · 구분선 · 굵게)", await ev(`(()=>{ const a = ${A('article[data-recid="' + c[0].id + '"]')}, t = a.innerText; return /진학 상담/.test(t) && /•/.test(t) && /1\\./.test(t) && /☐/.test(t) && !/\\*\\*/.test(t) && !!a.querySelector('div[style*="border-top:⟦값:선-구분⟧"]') && !!a.querySelector('span[style*="font-weight:700"]'); })()`));
     await shot("rec-3-saved-expanded.png");
     await chipTab("메모"); ok("메모 칩 1건 · 전체 칩 2건(최신 위)", (await cards()).length === 1 && (await (async () => { await chipTab("전체"); const x = await cards(); return x.length === 2 && /생활/.test(x[0].t) && /학부모 상담/.test(x[1].t); })()));
     // 4) 학생 상담 예정(앞으로의 일시, 본문 없이) → 쓰기 칩 아래 고정 자리
     await openW(); await clickIn("기록 구분", "학생 상담"); await sleep(300);
-    ok("학생 상담이면 상대 태그 없음, 방식·일시 태그는 있음", !(await ev(`!!${A('[data-rtag="who"]')}`)) && !!(await ev(`!!${A('[data-rtag="how"]')} && !!${A('[data-rtag="at"]')}`)));
-    await clickIn("상담 방식", "전화"); await setAt(FUT.iso); await save();
+    ok("학생 상담이면 상대 · 방식 태그 없음, 일시 태그는 있음", !(await ev(`!!${A('[data-rtag="who"]')}`)) && !!(await ev(`!${A('[data-rtag="how"]')} && !!${A('[data-rtag="at"]')}`)));
+    await setAt(FUT.iso); await save();
     c = await cards(); ok("앞날 상담은 피드 맨 위에 예정 태그로(최신 순) · 지난 기록은 그 아래", c.length === 3 && /학생 상담/.test(c[0].t) && /예정/.test(c[0].t) && !/완료/.test(c[0].t) && /학부모 상담/.test(c[1].t + c[2].t), c[0] && c[0].t.slice(0, 80));
     await shot("rec-4-planned-pinned.png");
     // 5) 상담 메뉴

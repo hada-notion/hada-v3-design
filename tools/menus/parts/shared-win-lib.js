@@ -15,21 +15,21 @@
     const M = 'win' + kind.charAt(0).toUpperCase() + kind.slice(1), d = this[M](o);
     if (typeof this.openConfirm === 'function') this.openConfirm(d, d && d.title ? undefined : o.title);
   }
-  // 상담 잡기(W-상담잡기 · 창폭-넓은) — 구분 · 방식 · 일시 · 담당 · 메모. o = { nm(학생 이름), kd(구분 처음 값: '전화상담'|'방문상담'|'오리엔테이션' · 기본 '전화상담'), kds?(구분 후보 · 기본 위 셋), hows?(방식 후보 글 배열 · 기본 ['전화','방문','온라인','문자']), how0?(방식 처음 값),
+  // 상담 잡기(W-상담잡기 · 창폭-넓은) — 구분 · 세부 · 일시 · 담당 · 메모(방식 칸 뺌, 대표 261222). o = { nm(학생 이름), kd(구분 처음 값: '전화상담'|'방문상담'|'오리엔테이션' · 기본 '전화상담'), kds?(구분 후보 · 기본 위 셋), hows?(방식 후보 글 배열 · 기본 ['전화','방문','온라인','문자']), how0?(방식 처음 값),
   //   staff?(담당 후보 글 배열 — 없으면 글 칸), slot?(시간 격자 선언 { who, busy, work, from, to, snap, len } — 있으면 일시 · 담당을 시간 격자 한 칸으로), by0?(담당 처음 값), can(참거짓: 원장 · 실장만), at0('YYYY-MM-DDTHH:MM' 처음 일시), pend?:{ step, at, st:'예정', md } (이미 잡힌 예정 상담),
   //   ok(at 글, { kd, how, at, by, md }) => void|{ ok, fail } 저장 — 첫 값은 옛 부르는 쪽 그대로, 둘째가 새 칸 전부 }
   //   상담 구분 · 세부(대표 261217 · 서버 판 107): 구분 = 등록상담 · 정규상담(고정 둘) → 세부 = 그 구분의 옵션(o.kds 등록상담 세부 = 상담 단계 consult_step → step · o.regs 정규상담 세부 = consult_regular → sub). o.gu 처음 구분(없으면 kd가 든 목록). ok 둘째 값에 gu
   winConsult(o) {
-    const KDR = o.kds || ['전화상담', '방문상담', '오리엔테이션'], RG = o.regs || ['학생 상담', '학부모 상담'], HW = o.hows || ['전화', '방문', '온라인', '문자'];
+    const KDR = o.kds || ['전화상담', '방문상담', '오리엔테이션'], RG = o.regs || ['학생 상담', '학부모 상담'];
     const GU = ['등록상담', '정규상담'], LOf = (g) => (g === '정규상담' ? RG : KDR), nmOf = (x) => (/(상담|오리엔테이션)$/.test(x) ? x : x + ' 상담');   /* 보이는 이름 = 저장 글자 + ' 상담'(전화 → 전화 상담, 대표 261217) — 저장은 옵션 글자 그대로 */
     const gu0 = o.gu || (RG.indexOf(o.kd) >= 0 && KDR.indexOf(o.kd) < 0 ? '정규상담' : '등록상담');
     const SL = o.slot && ((typeof o.slot.who === 'function' ? o.slot.who() : o.slot.who) || []).length ? o.slot : null;   /* slot = 시간 격자(C-P58) 선언(field-lib fieldSlot) — 있으면 일시 · 담당을 한 칸의 시간 격자로 고름 */
-    return (v) => { const at = v.at === undefined ? o.at0 || '' : v.at, gu = v.gu === undefined ? gu0 : v.gu, KD = LOf(gu), kd0 = v.kd === undefined ? (o.kd || KD[0]) : v.kd, kd = KD.indexOf(kd0) >= 0 ? kd0 : (KD[0] || ''), kn = kd ? nmOf(kd) : '', how = v.how === undefined ? (o.how0 || (kd === '방문' ? '방문' : kd === '전화' ? '전화' : '')) : v.how,
+    return (v) => { const at = v.at === undefined ? o.at0 || '' : v.at, gu = v.gu === undefined ? gu0 : v.gu, KD = LOf(gu), kd0 = v.kd === undefined ? (o.kd || KD[0]) : v.kd, kd = KD.indexOf(kd0) >= 0 ? kd0 : (KD[0] || ''), kn = kd ? nmOf(kd) : '', how = o.how0 || '',   /* 방식 칸은 창에서 뺌(대표 261222) — 부르는 쪽이 준 값만 그대로 넘김 */
         by = v.by === undefined ? o.by0 || '' : v.by, md = v.md === undefined ? '' : v.md, pend = o.pend || null, open = !!(pend && !String(pend.md || '').trim() && pend.st === '예정');
       return { title: '상담 잡기 · ' + o.nm, w: ⟦값:창폭-넓은⟧, okT: '잡기', okOff: o.can === false ? '상담은 원장 · 실장만 잡습니다' : !kd ? '세부를 골라 주세요' : !at ? '일시를 정해 주세요' : '',
-        fields: [{ id: 'gu', label: '구분', kind: 'sel', v: gu, opts: GU.map((x) => ({ v: x, t: x })) }, { id: 'kd', label: '세부', kind: 'sel', v: kd, opts: KD.map((x) => ({ v: x, t: nmOf(x) })) }, { id: 'how', label: '방식', kind: 'sel', v: how, opts: [{ v: '', t: '정하지 않음' }].concat(HW.map((x) => ({ v: x, t: x }))) }, SL ? { id: 'at', label: '일시 · 담당', kind: 'slot', v: at, slot: Object.assign({ whoId: 'by', day0: String(at).slice(0, 10) || undefined }, SL) } : { id: 'at', label: '일시', kind: 'datetime', v: at },
+        fields: [{ id: 'gu', label: '구분', kind: 'sel', v: gu, opts: GU.map((x) => ({ v: x, t: x })) }, { id: 'kd', label: '세부', kind: 'sel', v: kd, opts: KD.map((x) => ({ v: x, t: nmOf(x) })) }, SL ? { id: 'at', label: '일시 · 담당', kind: 'slot', v: at, slot: Object.assign({ whoId: 'by', day0: String(at).slice(0, 10) || undefined }, SL) } : { id: 'at', label: '일시', kind: 'datetime', v: at },
           SL ? null : o.staff ? { id: 'by', label: '담당', kind: 'sel', v: by, opts: [{ v: '', t: '정하지 않음' }].concat(o.staff.map((x) => ({ v: x, t: x }))) } : { id: 'by', label: '담당', kind: 'text', v: by, ph: '담당자 이름' }, { id: 'md', label: '메모(선택)', kind: 'long', v: md }].filter(Boolean), lnT: '이 일이 일으키는 것',
-        lines: [this.winLine(o.nm + ' 학생에 ' + gu + ' · ' + kn + ' 예정 한 건이 생깁니다', 'make', String(at).replace('T', ' ').replace(/-/g, '.') + (how ? ' · ' + how : '') + (by ? ' · ' + by : '')), (gu === '등록상담' ? this.winLine('학생 상태는 그대로(상담 단계만 ' + kd + '으로)', 'ref') : this.winLine('학생 상태 · 상담 단계는 그대로', 'ref'))].concat(open ? [this.winLine('이미 잡힌 ' + (pend.step === '수강 예정' ? '오리엔테이션' : pend.step) + ' 예정(' + this.winMD(pend.at) + ')이 있습니다 — 기록 전', 'warn')] : []),
+        lines: [this.winLine(o.nm + ' 학생에 ' + gu + ' · ' + kn + ' 예정 한 건이 생깁니다', 'make', String(at).replace('T', ' ').replace(/-/g, '.') + (by ? ' · ' + by : '')), (gu === '등록상담' ? this.winLine('학생 상태는 그대로(상담 단계만 ' + kd + '으로)', 'ref') : this.winLine('학생 상태 · 상담 단계는 그대로', 'ref'))].concat(open ? [this.winLine('이미 잡힌 ' + (pend.step === '수강 예정' ? '오리엔테이션' : pend.step) + ' 예정(' + this.winMD(pend.at) + ')이 있습니다 — 기록 전', 'warn')] : []),
         warn: open ? '이미 잡힌 상담이 있습니다 — 그래도 새로 잡을 수 있습니다' : '', resultT: o.nm + ' · ' + kn + ' 잡았습니다',
         ok: () => { const z = o.ok ? o.ok(at, { gu, kd, how, at, by, md }) : null; return z && typeof z === 'object' ? z : { ok: 1, fail: [] }; } }; };
   }
