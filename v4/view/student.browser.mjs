@@ -20,7 +20,8 @@ const ans = (q) => { const f = F.how && F.how[q.op];
   if (f === "net") throw new Error("끊김"); if (f) return { ok: false, why: f };
   if (q.op === "slice") return { ok: true, rows: q.name === "학생목록" ? Object.keys(DB).filter((id) => !OUT.has(id) && (!q.eq || q.eq["학생id"] === id)).map(row)
     : q.name === "학교목록" ? Object.keys(NM).map((id) => ({ row: id, cells: { "이름": { v: NM[id] }, "학교구분": { v: "중등" }, "사용": { v: "true" } } }))
-    : ["남", "여"].map((v, i) => ({ row: "o" + i, cells: { "목록": { v: "gender" }, "값": { v }, "순서": { v: String(i) }, "색": { v: "파랑" }, "사용": { v: "true" } } })) };
+    : [["gender", "남", "파랑"], ["gender", "여", "파랑"], ["student_status", "신규문의", "노랑"], ["student_status", "등록보류", "회색"], ["student_status", "등록예정", "초록"], ["student_status", "등록", "파랑"], ["student_status", "퇴원", "빨강"]].map((x, i) => ({ row: "o" + i, cells: { "목록": { v: x[0] }, "값": { v: x[1] }, "순서": { v: String(i) }, "색": { v: x[2] }, "사용": { v: "true" } } })) };
+  if (q.op === "tables") return { ok: true, tables: { students: { icon: { "색": { "칸": "status", "목록": "student_status", "끝맞춤": { " 등록": "등록" }, "먼저": [{ "칸": "수강.paused", "열": "휴원중", "값": "true", "색": "회색" }] } } } } };
   if (q.op === "edits") { if (q.items.length > 20 || q.items.some((x) => DB[x.src.id][x.src.c] !== x.expect)) return { ok: false, why: "다른 곳에서 먼저 고쳤습니다" }; q.items.forEach((x) => { DB[x.src.id][x.src.c] = x.value; if (x.src.c === "on_hold") DB[x.src.id].status = x.value === "true" ? "등록보류" : "신규문의"; }); return { ok: true, results: [] }; }
   if (q.op === "create") { const id = "s" + (++made); DB[id] = base(q.items[0].values); return { ok: true, made: [{ t: "students", id }] }; }
   if (q.op === "trash") { const id = q.items[0].id; if (id === "s4" && !q.confirm) return { ok: false, need_confirm: true, why: "휴지통에서 되살릴 수 있습니다", rows: [{ t: "enrollments", label: "수강", n: 2 }, { t: "scores", label: "성적", n: 3 }] }; OUT.add(id); return { ok: true }; }

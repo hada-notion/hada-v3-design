@@ -13,6 +13,7 @@
 | `server/server.js · role.js · branch.js` | `tools/server.js` · `tools/role.js` · `tools/branch.js` |
 | `server/view-prefs.mjs` | 새로 만듦(보기 설정 저장 자리 — 서버 저장소 `docs/화면-창구-연결.md` 판 128) |
 | `server/rows.mjs` | `tools/srv-rows.js`(칸 → 글 · 문구) · `tools/srv-stu.js` — 보내기는 새로 만듦(서버 저장소 `docs/화면-창구-연결.md` edits · create · trash · restore) |
+| `server/row-tone.mjs` | 새로 만듦 — 줄 아이콘 색 규칙 읽기(서버 저장소 `docs/화면-창구-연결.md` 판 130) |
 | `entry/gate.js · gate-parts.js` | `tools/build-app.cjs` 입구 글 · 입구 모양 · `tools/app/gate-parts.js` · `gate-branch.js` |
 | `frame/layout · topbar · sidebar · bottombar · chat · academy · profile · popover` | 틀 원본 `project/Full.dc.html`(▼틀:위 · 본문 · 채팅 · css · 코드) |
 | `frame/toast.js` | `tools/menus/parts/core/02-markup.txt` 알림 띠 · `tools/build-app.cjs` 띠 자리 |
