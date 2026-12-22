@@ -19,7 +19,7 @@ export const pickCss = css`
 .pk{box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);border-radius:var(--모서리-8);outline:none;cursor:pointer;font-size:var(--글자-14);color:var(--회색-9)}
 .pk.sz-m{min-height:var(--크기-36)}
 .pk.sz-cell{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:0}
-.pk.on.link{box-shadow:inset 0 0 0 var(--선-굵게) var(--회색-6)}
+.pk.on{box-shadow:inset 0 0 0 var(--선-굵게) var(--강조)}
 .pk-vals{flex:1;min-width:0;display:flex;align-items:center;gap:var(--간격-붙임);overflow:hidden}
 .pk-ph{color:var(--회색-5);white-space:nowrap}
 .pk-ic{flex:none;display:inline-flex;color:var(--회색-6)}
@@ -94,7 +94,7 @@ export function pickInput(host, o, cb) {
   function paint() {
     if (dead) return;
     const v = L.view(s);
-    box.className = "pk " + (o.size === "칸" ? "sz-cell" : "sz-m") + (v.open ? " on" + (s.kind ? " link" : "") : "");   /* 판 열림 테두리 = 성격 색(입력 파랑 · 이어진 값 진한 회색 — 상태.md 2장) */
+    box.className = "pk " + (o.size === "칸" ? "sz-cell" : "sz-m") + (v.open ? " on" : "");
     box.setAttribute("aria-expanded", String(v.open));
     box.innerHTML = '<span class="pk-vals">' + (v.picked.length ? many(v.picked) : '<span class="pk-ph">' + esc(o.ph || "") + "</span>") + "</span>"
       + (v.open ? '<span class="pk-ic">' + icon("down", IC) + "</span>" : sel && v.icon ? '<span class="pk-ic" title="' + esc(v.iconTitle) + '">' + icon(v.icon === "계산" ? "calc" : "lock", IC) + "</span>" : "");

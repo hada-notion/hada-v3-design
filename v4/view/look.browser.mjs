@@ -1,5 +1,5 @@
-// 보기 묶음 시험판에서 표 칸의 보이는 꼴 · 줄 아이콘 · 칸 테두리 색을 브라우저로 눌러 보는 시험. 돌리기: node v4/view/look.browser.mjs   (캡처도 남기려면 SHOTS=<폴더> → look-*.png)
-// 규칙: 서버 저장소 docs/기준/화면/상태.md 2 · 3장(추정 값 주황 점선 · 여기 있음 · 성격 색) · docs/결정/화면/줄-아이콘.md
+// 보기 묶음 시험판에서 표 칸의 보이는 꼴 · 줄 아이콘 · 칸 테두리를 브라우저로 눌러 보는 시험. 돌리기: node v4/view/look.browser.mjs   (캡처도 남기려면 SHOTS=<폴더> → look-*.png)
+// 규칙: 서버 저장소 docs/기준/화면/상태.md 2 · 3장(추정 값) · docs/결정/화면/줄-아이콘.md
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -67,23 +67,22 @@ await t('줄 아이콘: 이름 칸 앞 둥근 사각(20) · 메뉴 모양 · 색
   eq(await (await cell(0, 'name')).innerText(), await val(0, 'name'));
   yes((await css(a, 'backgroundColor')) !== (await css(b, 'backgroundColor')), '상태마다 다른 색');
 });
+const flat = async (l) => { eq(await css(l, 'boxShadow'), 'none'); eq(await css(l, 'outlineStyle'), 'none'); };
 await t('정상 저장 = 아무 표시 없음(표 칸 · 보조창 줄 · 되돌리기)', async () => {
   const c = await cell(1, 'fee'); await c.click(); await page.keyboard.type('250000'); await key('Enter'); await wait(60); eq(await val(1, 'fee'), '250000');
-  eq(await c.locator('.kr').count(), 0); eq(await css(line(M + '.as ', '수강료').locator('.if-v > .kr'), 'boxShadow'), 'none');
-  await key('Control+z'); await wait(60); eq(await c.locator('.kr').count(), 0);
+  await flat(c); await flat(line(M + '.as ', '수강료').locator('.if-v')); await key('Control+z'); await wait(60); await flat(c);
 });
-await t('추정 값: 주황 점선 테두리 + 흐린 글 (추정) — 표 칸 · 보조창 줄 · 값을 넣으면 사라짐', async () => {
-  const c = await cell(5, 'birth'); eq(await c.innerText(), '2008(추정)'); eq(await css(c.locator('.kr.est'), 'outlineStyle'), 'dashed'); eq(await (await cell(4, 'birth')).locator('.kr').count(), 0);
-  await c.click(); await wait(); const r = line(M + '.as ', '생년').locator('.if-v > .kr');
-  await (await cell(5, 'grade')).click(); await wait(); eq(await r.innerText(), '2008(추정)'); eq(await css(r, 'outlineStyle'), 'dashed'); await shot('est');
-  await c.click(); await page.keyboard.type('2009'); await key('Enter'); await wait(); eq(await c.innerText(), '2009'); eq(await c.locator('.kr.est').count(), 0);
+await t('추정 값: 흐린 글 (추정)만, 테두리 없음 — 표 칸 · 보조창 줄 · 값을 넣으면 사라짐', async () => {
+  const c = await cell(5, 'birth'); eq(await c.innerText(), '2008(추정)'); await flat(c); await flat(c.locator('.cl-dim'));
+  await c.click(); await wait(); const r = line(M + '.as ', '생년').locator('.if-est');
+  await (await cell(5, 'grade')).click(); await wait(); eq(await r.innerText(), '2008(추정)'); await flat(r); await shot('est');
+  await c.click(); await page.keyboard.type('2009'); await key('Enter'); await wait(); eq(await c.innerText(), '2009');
 });
-await t('여기 있음: 보조창에서 개별 페이지로 가면 보던 줄에 파랑 테두리 · 누르면 꺼짐 / 이어진 값 판 열림 = 진한 회색 테두리', async () => {
+await t('개별 페이지로 가면 보던 줄을 고른 채(테두리 없음) · 고르기 판 열림 = 입력 중 파랑(옵션 · 이어진 값 같음)', async () => {
   await (await cell(2, 'phone')).click(); await wait(); await page.locator(M + '.as [data-pg="expand"]').click(); await page.waitForSelector(I + '.if-r');
-  const r = line(I, '전화').locator('.if-v > .kr'); yes(await r.evaluate((e) => e.classList.contains('here')), '여기 있음'); eq(await page.locator(I + '.kr.here').count(), 1);
-  await line(I, '다니는 학교').click(); await wait(); eq(await page.locator(I + '.kr.here').count(), 0, '누르면 꺼짐');
-  await line(I, '다니는 학교').click(); await wait(); eq(await page.locator(I + '.pk.on.link').count(), 1); await key('Escape');
-  await line(I, '성별').click(); await line(I, '성별').click(); await wait(); eq(await page.locator(I + '.pk.on').count(), 1); eq(await page.locator(I + '.pk.on.link').count(), 0, '옵션 칸은 파랑');
+  yes(await line(I, '전화').evaluate((e) => e.classList.contains('on')), '보던 줄 고름'); await flat(line(I, '전화').locator('.if-v'));
+  const open = async (n) => { await line(I, n).click(); await line(I, n).click(); await wait(300); const c = await css(page.locator(I + '.pk.on'), 'boxShadow'); await key('Escape'); return c; };
+  const a = await open('다니는 학교'); yes(a !== 'none', '파랑'); eq(a, await open('성별'));
 });
 
 if (errs.length) { fail++; console.log('  쪽 오류: ' + errs.join(' | ')); }

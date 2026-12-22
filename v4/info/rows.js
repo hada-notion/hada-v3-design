@@ -1,24 +1,24 @@
 // 정보 줄 묶음 — 그리기 층. "이름 | 주 입력 | 보조 입력" 줄을 그리고, 줄마다 입력기를 값 자리에 놓는다(보조는 줄 선언에 sub 가 있을 때만 — 없으면 주 입력이 값 칸을 다 씀). 작동 층(logic.mjs)의 효과를 처리한다.
-//   infoRows(box, o) → { mark(줄 열쇠, far 다른 곳에서 이 줄로 옴 = 여기 있음 표시), cur() 고른 줄, refresh(), editing(), destroy() }
+//   infoRows(box, o) → { mark(줄 열쇠), cur() 고른 줄, refresh(), editing(), destroy() }
 //     box = 줄들이 들어갈 상자(굴림 · 여백은 자리 몫). o = { title 구역 제목, nar 좁은 꼴(보조창), rows [{ key, label, … 입력기에 그대로 넘길 값(kind · ro · roKind …), sub { key, label, … } 값에 딸린 보조 입력(단위 고르기 · 우선 체크처럼 서버의 다른 칸 — 대표 261222) }],
-//       value(줄 열쇠) → 저장된 값, input(값 자리, 넘길 값, 효과 받는 함수) → { send, view, el, destroy } 입력기 여는 함수, save(줄 열쇠, 값), est(줄 열쇠) → 추정 값 글(흐린 글 '…(추정)' + 주황 점선 테두리 — 빈 글이면 추정 아님) }
-//   값 칸 테두리(core/ring.js): 추정 값 = 주황 점선 · 여기 있음 = 파랑 + 연한 바탕 깜빡임. 입력 중 파랑 · 오류 빨강은 입력기가 그린다
+//       value(줄 열쇠) → 저장된 값, input(값 자리, 넘길 값, 효과 받는 함수) → { send, view, el, destroy } 입력기 여는 함수, save(줄 열쇠, 값), est(줄 열쇠) → 추정 값 글(흐린 글 '…(추정)' — 빈 글이면 추정 아님) }
+//   값 칸 테두리는 입력 중 파랑 · 오류 빨강 둘뿐이고 입력기가 그린다(대표 261222)
 //   정보 줄은 어떤 입력기인지 모른다 — input 으로 받은 것에 이벤트(press · focus · blur · set)를 넣고 효과만 받는다.
 //   mark = 밖에서 그 줄을 고른 꼴로(표 칸을 누르면 그 칸의 줄) · refresh = 밖에서 값이 바뀜(표 · 다른 자리에서 고침)
 // 모양 원본: tools/parts/tpl/info-rows.html(.ifr 줄 높이 36 · 이름 칸 108 / 좁은 꼴 88 · 값 칸 292 · 줄 고른 바탕 · 구역 제목) · tools/menus/parts/info-lib.js(빈 값 '비어 있음')
 import { css, esc, style } from "../core/dom.js";
-import { ringCss, ring } from "../core/ring.js";
 import * as L from "./logic.mjs";
 
 export const infoCss = css`
 .if{display:flex;flex-direction:column;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
 .if-h{padding:var(--간격-붙임) 0 var(--간격-기본);font-weight:var(--굵기-600);color:var(--강조)}
 .if-r{display:flex;align-items:flex-start;column-gap:var(--간격-붙임);box-sizing:content-box;min-height:var(--크기-36);max-width:calc(var(--정보-이름-폭) + var(--간격-칸여백) + var(--정보-값-폭) + var(--간격-틀));padding:0 var(--간격-기본);margin:0 calc(var(--간격-기본) * -1);border-radius:var(--모서리-6);cursor:pointer}
+.if-est:empty{display:none}
 .if-r.on{background:var(--강조-연한바탕)}
 .if-l{width:var(--정보-이름-폭);flex:none;min-height:var(--크기-36);display:flex;align-items:center;color:var(--회색-6);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .if-v{position:relative;flex:0 1 calc(var(--정보-값-폭) + var(--간격-기본));min-width:0}
 .if-v,.if-s{border-radius:var(--모서리-8)}
-.if-v .kr.est{display:flex;align-items:center;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);background:var(--회색-1);color:var(--회색-5);white-space:nowrap;overflow:hidden}
+.if-est{position:absolute;inset:0;box-sizing:border-box;border-radius:inherit;pointer-events:none;display:flex;align-items:center;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);background:var(--회색-1);color:var(--회색-5);white-space:nowrap;overflow:hidden}
 .if-s{position:relative;flex:none;width:var(--정보-보조-폭)}
 .if-r.two .if-v{flex-basis:calc(var(--정보-값-폭) + var(--간격-기본) - var(--정보-보조-폭) - var(--간격-붙임))}
 .if.nar .if-r{max-width:none}
@@ -29,10 +29,9 @@ export const infoCss = css`
 `;
 
 export function infoRows(box, o) {
-  style(infoCss); style(ringCss);
-  const R = new Map();   /* 줄 열쇠 → { el, inp, v, rg 값 칸 테두리 } */
+  style(infoCss);
+  const R = new Map();   /* 줄 열쇠 → { el, inp, v, dim 추정 값의 흐린 글 } */
   const EST = "(추정)", estOf = (key) => (o.est && o.est(key)) || "";
-  let here = null;   /* 여기 있음 표시가 켜진 줄 — 그 줄을 누르거나 키를 누르면 꺼짐 */
   let s = L.init({ rows: o.rows.flatMap((r) => (r.sub ? [r.key, r.sub.key] : [r.key])) }), whyEl = null, dead = false;
   box.innerHTML = '<section class="if' + (o.nar ? " nar" : "") + '" aria-label="' + esc(o.title || "") + '">' + (o.title ? '<div class="if-h">' + esc(o.title) + "</div>" : "") +
     o.rows.map((r, i) => '<div class="if-r' + (r.sub ? " two" : "") + '" data-if="' + i + '"><span class="if-l" title="' + esc(r.label) + '">' + esc(r.label) + '</span><div class="if-v"></div>' + (r.sub ? '<div class="if-s"></div>' : "") + "</div>").join("") + "</section>";
@@ -43,7 +42,7 @@ export function infoRows(box, o) {
     const v = L.view(s);
     const lit = new Map(); v.rows.forEach((q) => { const x = R.get(q.key); lit.set(x.el, lit.get(x.el) || !!modeOf(x)); });   /* 주 · 보조 어느 쪽을 골라도 그 줄이 고른 바탕 */
     lit.forEach((on, el) => el.classList.toggle("on", on));
-    R.forEach((x, key) => { const t = modeOf(x) ? "" : estOf(key); x.rg.classList.toggle("est", !!t); x.rg.textContent = t ? t + EST : ""; });   /* 추정 값: 흐린 글 '…(추정)'이 값 자리를 덮음 · 고르거나 입력하는 동안은 입력기가 제 값을 보임 */
+    R.forEach((x, key) => { const t = modeOf(x) ? "" : estOf(key); x.dim.textContent = t ? t + EST : ""; });   /* 추정 값: 흐린 글 '…(추정)'이 값 자리를 덮음 · 고르거나 입력하는 동안은 입력기가 제 값을 보임 */
     const w = v.rows.find((q) => q.why);
     if (w) { if (!whyEl) { whyEl = document.createElement("div"); whyEl.className = "if-why"; whyEl.setAttribute("role", "status"); } whyEl.textContent = w.why; R.get(w.key).el.after(whyEl); }
     else if (whyEl) { whyEl.remove(); whyEl = null; }
@@ -62,7 +61,7 @@ export function infoRows(box, o) {
 
   /* 입력기 하나를 자리에 놓는다. host = 값 자리(주 = .if-v · 보조 = .if-s), main = 줄의 이름 칸을 눌러도 이 입력기가 받는가 */
   function mount(r, el, host, main) {
-    const v0 = o.value(r.key), x = { el, v: v0, inp: null, rg: null };
+    const v0 = o.value(r.key), x = { el, v: v0, inp: null, dim: null };
     R.set(r.key, x);
     x.inp = o.input(host, Object.assign({}, r, { v: v0, label: r.label, ph: "비어 있음", size: "기본" }), (f) => send({ type: "fx", row: r.key, f }));
     const side = main ? el.querySelector(".if-s") : null, mine = (e) => !side || !e.composedPath().includes(side);   /* 보조 칸 안의 누름은 보조 입력기 몫(입력기가 누름 중에 다시 그려도 길로 가린다) */
@@ -73,10 +72,8 @@ export function infoRows(box, o) {
     host.addEventListener("focusin", () => send({ type: "in", row: r.key }));
     host.addEventListener("focusout", () => setTimeout(paint, 0));
     host.addEventListener("input", paint);
-    host.insertAdjacentHTML("beforeend", ring()); x.rg = host.lastChild;   /* 값 칸 안쪽 테두리(추정 값 · 여기 있음) — 입력기 위에 얹음 */
+    x.dim = document.createElement("span"); x.dim.className = "if-est"; host.append(x.dim);
   }
-  const hereOff = () => { if (here) { here.rg.classList.remove("here"); here = null; } };
-  sec.addEventListener("pointerdown", hereOff, true); sec.addEventListener("keydown", hereOff, true);
   o.rows.forEach((r, i) => {
     const el = sec.querySelector('[data-if="' + i + '"]');
     mount(r, el, el.querySelector(".if-v"), true);
@@ -85,10 +82,10 @@ export function infoRows(box, o) {
   paint();
 
   return {
-    mark(key, far) { if (!R.has(key)) return; hereOff(); send({ type: "mark", row: key }); if (far) { here = R.get(key); here.rg.classList.add("here"); } },
+    mark(key) { if (R.has(key)) send({ type: "mark", row: key }); },
     refresh() { R.forEach((x, key) => { const v = o.value(key); if (v !== x.v && modeOf(x) !== "edit") { x.v = v; x.inp.send({ type: "set", v }); } }); paint(); },
     cur: () => s.cur,
     editing: () => [...R.values()].some((x) => modeOf(x) === "edit"),
-    destroy() { dead = true; R.forEach((x) => { x.inp.destroy(); }); box.innerHTML = ""; },
+    destroy() { dead = true; R.forEach((x) => x.inp.destroy()); box.innerHTML = ""; },
   };
 }
