@@ -1,0 +1,100 @@
+// 색 입력기 작동 시험 — 브라우저 없이 돈다.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { init, on, view, hex, dup, FIXED } from './logic.mjs';
+
+const run = (s, ...evs) => { let fx = []; for (const ev of evs) { const r = on(s, ev); s = r.s; fx = r.fx; } return { s, fx }; };
+const key = (k) => ({ type: 'key', key: k });
+const MORE = [{ n: '연두', hex: '#8db83a' }, { n: '하늘', hex: '#3AA0D8', off: true }];
+const O = { v: '주황', more: MORE, fixedHex: ['#FADEC9'], presets: [{ n: '연두', hex: '#8DB83A' }, { n: '민트', hex: '#3CBFA0' }] };
+
+test('색 판 = 정해진 색 판 + 학원이 더한 색(사용 중지한 색은 빠짐)', () => {
+  const V = view(init(O));
+  assert.deepEqual(V.swatches.map((x) => x.v), FIXED.concat(['연두']));
+  assert.deepEqual(V.swatches.filter((x) => x.on).map((x) => x.v), ['주황']);
+  assert.deepEqual([V.swatches[3].tone, V.swatches[3].hex, V.swatches[10].tone, V.swatches[10].hex], ['주황', '', '', '#8DB83A']);
+  assert.equal(V.text, '주황');
+});
+
+test('사용 중지한 색도 지금 값이면 보임', () => {
+  assert.equal(view(init(Object.assign({}, O, { v: '하늘' }))).swatches.some((x) => x.v === '하늘' && x.on), true);
+});
+
+test('누르는 즉시 저장', () => {
+  const { s, fx } = run(init(O), { type: 'pick', v: '초록' });
+  assert.deepEqual(fx, [{ t: 'save', v: '초록' }]);
+  assert.equal(view(s).text, '초록');
+});
+
+test('같은 색을 다시 누르면 저장 없음, 판에 없는 색은 받지 않음', () => {
+  assert.deepEqual(run(init(O), { type: 'pick', v: '주황' }).fx, []);
+  const r = run(init(O), { type: 'pick', v: '없는 색' });
+  assert.deepEqual([r.fx, r.s.val], [[], '주황']);
+});
+
+test('방향키로 옮기고 Enter · Space로 고름(= 바로 저장), Esc = 닫기만', () => {
+  const a = run(init(O), key('ArrowRight'));
+  assert.equal(view(a.s).swatches.find((x) => x.act).v, '노랑');
+  assert.equal(a.s.val, '주황');
+  assert.deepEqual(run(a.s, key('Enter')).fx, [{ t: 'save', v: '노랑' }]);
+  assert.deepEqual(run(init(O), key('ArrowLeft'), key(' ')).fx, [{ t: 'save', v: '갈색' }]);
+  assert.equal(view(run(init(Object.assign({}, O, { v: '기본' })), key('ArrowLeft')).s).swatches.find((x) => x.act).v, '연두');
+  assert.deepEqual(run(init(O), key('Escape')).fx, [{ t: 'close' }]);
+});
+
+test('+ = 색 더하기 열기(addable을 끄면 + 없음)', () => {
+  const a = run(init(O), { type: 'open' });
+  assert.equal(view(a.s).form.on, true);
+  assert.equal(view(a.s).addOn, false);
+  assert.deepEqual(a.fx, [{ t: 'focus', to: 'name' }]);
+  assert.deepEqual(view(a.s).form.presets, [{ n: '민트', hex: '#3CBFA0' }]);
+  const off = init(Object.assign({}, O, { addable: false }));
+  assert.equal(view(off).addOn, false);
+  assert.equal(run(off, { type: 'open' }).s.form, null);
+});
+
+test('색 더하기: 이름 + 색코드 → Enter = 더함을 효과로 알리고 판에 바로 보임(고르지는 않음)', () => {
+  const { s, fx } = run(init(O), { type: 'open' }, { type: 'input', field: 'n', text: ' 남색 ' }, { type: 'input', field: 'hex', text: '3a4fa8' }, key('Enter'));
+  assert.deepEqual(fx, [{ t: 'addColor', n: '남색', hex: '#3A4FA8' }]);
+  assert.equal(view(s).form.on, false);
+  assert.equal(view(s).swatches.at(-1).v, '남색');
+  assert.equal(s.val, '주황');
+});
+
+test('색 더하기: 추천 색을 누르면 이름 · 색코드가 채워짐', () => {
+  const { s, fx } = run(init(O), { type: 'open' }, { type: 'preset', n: '민트' }, { type: 'add' });
+  assert.deepEqual(fx, [{ t: 'addColor', n: '민트', hex: '#3CBFA0' }]);
+  assert.deepEqual(view(run(s, { type: 'open' }).s).form.presets, []);
+});
+
+test('색 더하기: 틀리면 붙잡고 이유를 보임, 다시 치면 이유가 걷힘', () => {
+  const F = (n, h) => view(run(init(O), { type: 'open' }, { type: 'input', field: 'n', text: n }, { type: 'input', field: 'hex', text: h }, { type: 'add' }).s).form;
+  assert.equal(F('', '#112233').err, '색 이름을 입력합니다');
+  assert.equal(F('가'.repeat(21), '#112233').err, '이름은 20자까지입니다');
+  assert.equal(F('남색', '#12').err, '#과 16진수 6자리(예 #RRGGBB)로 입력합니다');
+  assert.equal(F('주황', '#112233').err, '고정 색과 같은 이름은 쓸 수 없습니다');
+  assert.equal(F('연두', '#112233').err, '같은 이름의 색이 이미 있습니다');
+  assert.equal(F('남색', '#fadec9').err, '고정 색과 같은 색코드는 쓸 수 없습니다');
+  assert.equal(F('남색', '#3aa0d8').err, '같은 색코드가 이미 있습니다');
+  const a = run(init(O), { type: 'open' }, { type: 'add' });
+  assert.equal(a.fx.length, 0);
+  assert.equal(view(run(a.s, { type: 'input', field: 'n', text: '남' }).s).form.err, '');
+});
+
+test('색 더하기 안에서 Esc = 더하기만 닫음(색 판은 그대로)', () => {
+  const { s, fx } = run(init(O), { type: 'open' }, { type: 'input', field: 'n', text: '남색' }, key('Escape'));
+  assert.deepEqual([view(s).form.on, fx], [false, []]);
+  assert.equal(run(init(O), { type: 'open' }, { type: 'cancel' }).s.form, null);
+});
+
+test('색코드 꼴 · 겹침 판정', () => {
+  assert.deepEqual([hex('#abcdef'), hex('ABCDEF'), hex('#abc'), hex('')], ['#ABCDEF', '#ABCDEF', '', '']);
+  assert.equal(dup(init(O), '새 색', '#010203'), '');
+  assert.equal(dup(init(O), '연두 ', ''), '같은 이름의 색이 이미 있습니다');
+});
+
+test('view는 정해진 색을 값 이름으로만 냄(색코드는 학원이 더한 색에만)', () => {
+  const V = view(init({ v: '파랑' }));
+  assert.equal(/#[0-9a-fA-F]{6}/.test(JSON.stringify(V)), false);
+  assert.deepEqual([V.swatches[6].line, V.swatches[0].line], ['회색-9', '회색-2.2']);
+});
