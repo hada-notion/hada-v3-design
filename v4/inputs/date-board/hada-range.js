@@ -13,7 +13,6 @@
 import { css } from '../../core/dom.js';
 import { icon } from '../../icons/icon.js';
 import { fieldErr } from './logic.mjs';
-const NEXT = 'm9 18 6-6-6-6';   /* 다음(›) 길 — 아이콘 부품에 이름이 생기면 그 이름으로 */
 (function () {
   if (typeof customElements === 'undefined' || customElements.get('hada-range')) return;
   const CSS = css`
@@ -131,7 +130,7 @@ const NEXT = 'm9 18 6-6-6-6';   /* 다음(›) 길 — 아이콘 부품에 이�
       this._kind(); const SR = this.attachShadow({ mode: 'open' }), host = this;
       SR.innerHTML = '<style>' + CSS + '</style><div class="rows">' + `      <div class="row"><span class="lb">시작</span><div class="ig"><input id="i1" class="fi" aria-label="시작일" placeholder="시작일 YYYYMMDD" maxlength="10" autocomplete="off"><span class="wd" id="w1" aria-hidden="true"></span><input id="t1" class="fi tm" aria-label="시작 시각" placeholder="종일" maxlength="5" autocomplete="off"><button type="button" class="clr" id="c1" tabindex="-1" aria-label="시작 비우기" title="시작 비우기 (Shift+Delete)">✕</button></div></div>
       <div class="row"><span class="lb">종료</span><div class="ig"><input id="i2" class="fi" aria-label="종료일" placeholder="종료일 YYYYMMDD" maxlength="10" autocomplete="off"><span class="wd" id="w2" aria-hidden="true"></span><input id="t2" class="fi tm" aria-label="종료 시각" placeholder="종일" maxlength="5" autocomplete="off"><button type="button" class="clr" id="c2" tabindex="-1" aria-label="종료 비우기" title="종료 비우기 (Shift+Delete)">✕</button></div></div>` + `      <div class="pop" id="pop" role="dialog" aria-label="날짜 고르기">
-          <div id="cp"><div class="ph2"><button type="button" class="pn" id="pp" tabindex="-1" aria-label="이전 달">` + icon('left', 16, 2) + `</button><b id="pt"></b><button type="button" class="pn" id="pn" tabindex="-1" aria-label="다음 달">` + icon(NEXT, 16, 2) + `</button></div>
+          <div id="cp"><div class="ph2"><button type="button" class="pn" id="pp" tabindex="-1" aria-label="이전 달">` + icon('left', 16, 2) + `</button><b id="pt"></b><button type="button" class="pn" id="pn" tabindex="-1" aria-label="다음 달">` + icon('right', 16, 2) + `</button></div>
           <div class="pw"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
           <div class="pd" id="pd"></div></div>
           <div class="tp" id="tp"><div class="tc" id="th" role="listbox" aria-label="시"></div><div class="tc" id="tm" role="listbox" aria-label="분"></div></div>
