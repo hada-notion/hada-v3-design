@@ -55,6 +55,7 @@ function baseRect(s) {
   R.single = R.r0 === R.r1 && R.c0 === R.c1; return R;
 }
 function rect(s) { const R = baseRect(s); return R && s.fd ? Object.assign({ single: false }, s.fd) : R; }
+const inRange = (s, c) => { const R = baseRect(s), p = at(s, c); return !!R && p.ri >= R.r0 && p.ri <= R.r1 && p.ci >= R.c0 && p.ci <= R.c1; };
 const rowsOf = (s, a, b) => s.rows.slice(a, b + 1);
 const colsOf = (s, a, b) => s.order.slice(a, b + 1);
 const area = (s, R) => ({ rows: rowsOf(s, R.r0, R.r1), cols: colsOf(s, R.c0, R.c1) });
@@ -110,11 +111,11 @@ const ARROW = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowD
 function key(s, ev) {
   const K = ev.key, mod = !!(ev.ctrl || ev.meta), sh = !!ev.shift, alt = !!ev.alt;
   if (ev.composing || K === 'Process' || !K) return none(s);   /* 한글 조합 중의 키는 키로 보지 않음 */
+  if (mod && /^[zZyY]$/.test(K)) return { s: s.esc ? up(s, { esc: null }) : s, fx: [EAT, { t: K === 'y' || K === 'Y' || sh ? 'redo' : 'undo' }] };   /* 고른 칸이 없어도 됨(줄이 하나도 안 남았을 때) */
   if (!s.sel) {   /* 고른 칸 없음: Esc 로 고름을 푼 바로 다음 Delete = 그 줄 지우기 신호. 다른 키가 끼면 풀림 */
     if (s.esc && K === 'Delete' && !mod && !alt && s.rows.includes(s.esc.row)) return { s: up(s, { esc: null }), fx: [EAT, { t: 'rowDelete', row: s.esc.row }] };
     return none(s.esc ? up(s, { esc: null }) : s);
   }
-  if (mod && /^[zZyY]$/.test(K)) return { s, fx: [EAT, { t: K === 'y' || K === 'Y' || sh ? 'redo' : 'undo' }] };
   if (mod && !alt && !sh && /^[cC]$/.test(K)) { const R = baseRect(s); if (!R) return none(s); const a = area(s, R); return { s, fx: [EAT, Object.assign({ t: 'copy', n: a.rows.length * a.cols.length }, a)] }; }
   if (mod && !alt && !sh && /^[vV]$/.test(K)) { const R = baseRect(s); if (!R) return none(s); return { s, fx: [EAT, Object.assign({ t: 'paste', row: s.rows[R.r0], col: s.order[R.c0] }, area(s, R))] }; }
   if (mod || alt) return none(s);   /* Ctrl+F(검색) 등 나머지 조합은 표의 키가 아님 */
@@ -206,13 +207,14 @@ function loadView(s, v) {
 }
 const canHide = (s, k) => !s.cols[k].lead && !s.group.includes(k);   /* 이름 열 · 묶은 열은 늘 보임 */
 
-/* ev.type: key · press · compose · asideClosed · pressOut · drag · fillDrag · fillDrop · pasted · closed · rowsChanged · colResize · colAutoFit · colMove · colPin · viewport
+/* ev.type: key · press · pick · compose · asideClosed · pressOut · drag · fillDrag · fillDrop · pasted · closed · rowsChanged · colResize · colAutoFit · colMove · colPin · viewport
             · sortCol · sort · group · colHide · colHideAll · viewLoad */
 export function on(s, ev) {
   if (!ev) return none(s);
   switch (ev.type) {
     case 'key': return key(s, ev);
     case 'press': return press(s, ev);
+    case 'pick': return s.rows.includes(ev.row) && s.order.includes(ev.col) ? (inRange(s, ev) ? none(s) : goTo(s, ev.row, ev.col, false)) : none(s);   /* 보조창 없이 고르기만(자리가 넣음). 고른 범위 안의 칸이면 범위 그대로 */
     case 'compose': return s.sel ? open(s, 'compose') : none(s);   /* 고른 칸에서 한글 조합이 시작됨(조합 중의 키는 키로 오지 않음) = 덮어쓰기로 입력창. 친 글은 입력기가 받음 */
     case 'asideClosed': return none(s.as ? up(s, { as: null }) : s);   /* 자리가 보조창을 닫음(닫기 단추 · Alt+] · Esc): 그 칸을 다시 누르면 다시 보조창부터 */
     case 'pressOut': return none(s.end ? up(s, { end: null, fd: null }) : s);   /* 범위 상태에서 빈 곳을 누르면 시작 칸 하나로 풀림 */
@@ -240,10 +242,13 @@ export function on(s, ev) {
       if (ev.how === 'tab') return moveFrom(s, 1, 0, true);
       return none(up(s, { hold: null }));
     }
-    case 'rowsChanged': {   /* 줄이 바뀜(정렬 · 필터 · 추가 · 삭제). 고른 칸은 줄 열쇠로 따라감. 입력 중(hold)이면 닫힐 때 자리를 정함 */
+    case 'rowsChanged': {   /* 줄이 바뀜(정렬 · 필터 · 추가 · 삭제). 고른 칸은 줄 열쇠로 따라감. 입력 중(hold)이면 닫힐 때 자리를 정함. near = 줄이 지워진 것 — 고름은 옆 줄(다음 줄, 없으면 앞 줄)로 */
       const rows = (ev.rows || []).slice(), s2 = up(s, { rows, fd: null, heads: ev.heads ? ev.heads.map((h) => h.slice()) : null });
       if (s.end && !rows.includes(s.end.row)) s2.end = null;
-      if (s.sel && !rows.includes(s.sel.row) && !s.hold) { s2.sel = null; s2.end = null; }
+      if (s.sel && !rows.includes(s.sel.row) && !s.hold) {
+        const i = s.rows.indexOf(s.sel.row), row = ev.near ? s.rows.slice(i).concat(s.rows.slice(0, i).reverse()).find((r) => rows.includes(r)) : undefined;
+        s2.sel = row === undefined ? null : { row, col: s.sel.col }; s2.end = null;
+      }
       return none(s2);
     }
     case 'colResize': { const c = s.cols[ev.col]; return c ? setW(s, ev.col, widthOf(c, ev.w, ev.fit)) : none(s); }

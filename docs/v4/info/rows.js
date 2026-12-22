@@ -1,13 +1,13 @@
 // 정보 줄 묶음 — 그리기 층. "이름 | 주 입력 | 보조 입력" 줄을 그리고, 줄마다 입력기를 값 자리에 놓는다(보조는 줄 선언에 sub 가 있을 때만 — 없으면 주 입력이 값 칸을 다 씀). 작동 층(logic.mjs)의 효과를 처리한다.
-//   infoRows(box, o) → { mark(줄 열쇠), cur() 고른 줄, refresh(), editing(), destroy() }
-//     box = 줄들이 들어갈 상자(굴림 · 여백은 자리 몫). o = { title 구역 제목, nar 좁은 꼴(보조창), rows [{ key, label, … 입력기에 그대로 넘길 값(kind · ro · roKind …), sub { key, label, … } 값에 딸린 보조 입력(단위 고르기 · 우선 체크처럼 서버의 다른 칸 — 대표 261222) }],
+//   infoRows(box, o) → { mark(줄 열쇠), enter(줄 열쇠, 검사) 그 줄을 입력 상태로(검사 = 지금 값을 바로 꼴 검사 — 꼭 넣는 줄이 비었으면 그 입력기의 오류 꼴), cur() 고른 줄, refresh(), editing(), destroy() }
+//     box = 줄들이 들어갈 상자(굴림 · 여백은 자리 몫). o = { title 구역 제목, nar 좁은 꼴(보조창), rows [{ key, label, … 입력기에 그대로 넘길 값(kind · ro · roKind · req 꼭 넣는 줄 = 이름 뒤 별표 …), sub { key, label, … } 값에 딸린 보조 입력(단위 고르기 · 우선 체크처럼 서버의 다른 칸 — 대표 261222) }],
 //       value(줄 열쇠) → 저장된 값, input(값 자리, 넘길 값, 효과 받는 함수) → { send, view, el, destroy } 입력기 여는 함수, save(줄 열쇠, 값), est(줄 열쇠) → 추정 값 글(흐린 글 '…(추정)' — 빈 글이면 추정 아님) }
 //   값 칸 테두리는 입력 중 파랑 · 오류 빨강 둘뿐이고 입력기가 그린다(대표 261222)
 //   정보 줄은 어떤 입력기인지 모른다 — input 으로 받은 것에 이벤트(press · focus · blur · set)를 넣고 효과만 받는다.
 //   mark = 밖에서 그 줄을 고른 꼴로(표 칸을 누르면 그 칸의 줄) · refresh = 밖에서 값이 바뀜(표 · 다른 자리에서 고침)
 // 모양 원본: tools/parts/tpl/info-rows.html(.ifr 줄 높이 36 · 이름 칸 108 / 좁은 꼴 88 · 값 칸 292 · 줄 고른 바탕 · 구역 제목) · tools/menus/parts/info-lib.js(빈 값 '비어 있음')
-import { css, esc, style } from "../core/dom.js?v=2a7642e0";
-import * as L from "./logic.mjs?v=2a7642e0";
+import { css, esc, style } from "../core/dom.js?v=ebcbadfb";
+import * as L from "./logic.mjs?v=ebcbadfb";
 
 export const infoCss = css`
 .if{display:flex;flex-direction:column;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
@@ -16,6 +16,7 @@ export const infoCss = css`
 .if-est:empty{display:none}
 .if-r.on{background:var(--강조-연한바탕)}
 .if-l{width:var(--정보-이름-폭);flex:none;min-height:var(--크기-36);display:flex;align-items:center;color:var(--회색-6);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.if-req{color:var(--빨강-7)}
 .if-v{position:relative;flex:0 1 calc(var(--정보-값-폭) + var(--간격-기본));min-width:0}
 .if-v,.if-s{border-radius:var(--모서리-8)}
 .if-est{position:absolute;inset:0;box-sizing:border-box;border-radius:inherit;pointer-events:none;display:flex;align-items:center;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);background:var(--회색-1);color:var(--회색-5);white-space:nowrap;overflow:hidden}
@@ -34,7 +35,7 @@ export function infoRows(box, o) {
   const EST = "(추정)", estOf = (key) => (o.est && o.est(key)) || "";
   let s = L.init({ rows: o.rows.flatMap((r) => (r.sub ? [r.key, r.sub.key] : [r.key])) }), whyEl = null, dead = false;
   box.innerHTML = '<section class="if' + (o.nar ? " nar" : "") + '" aria-label="' + esc(o.title || "") + '">' + (o.title ? '<div class="if-h">' + esc(o.title) + "</div>" : "") +
-    o.rows.map((r, i) => '<div class="if-r' + (r.sub ? " two" : "") + '" data-if="' + i + '"><span class="if-l" title="' + esc(r.label) + '">' + esc(r.label) + '</span><div class="if-v"></div>' + (r.sub ? '<div class="if-s"></div>' : "") + "</div>").join("") + "</section>";
+    o.rows.map((r, i) => '<div class="if-r' + (r.sub ? " two" : "") + '" data-if="' + i + '"><span class="if-l" title="' + esc(r.label) + '">' + esc(r.label) + (r.req ? '<span class="if-req" role="img" aria-label="필수">*</span>' : "") + '</span><div class="if-v"></div>' + (r.sub ? '<div class="if-s"></div>' : "") + "</div>").join("") + "</section>";
   const sec = box.firstChild;
   const modeOf = (x) => x.inp.view().mode;
 
@@ -82,6 +83,7 @@ export function infoRows(box, o) {
   paint();
 
   return {
+    enter(key, test) { if (!R.has(key)) return; send({ type: "mark", row: key }); const x = R.get(key); x.inp.el.focus({ preventScroll: true }); x.inp.send({ type: "open" }); if (test) x.inp.send({ type: "key", key: "Enter" }); },
     mark(key) { if (R.has(key)) send({ type: "mark", row: key }); },
     refresh() { R.forEach((x, key) => { const v = o.value(key); if (v !== x.v && modeOf(x) !== "edit") { x.v = v; x.inp.send({ type: "set", v }); } }); paint(); },
     cur: () => s.cur,
