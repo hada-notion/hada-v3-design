@@ -208,12 +208,11 @@ test('[2-4] Ctrl+V = 붙여넣기 신호(범위 왼쪽 위부터) · 여러 칸�
   assert.equal(view(on(s, { type: 'pasted', rows: 1, cols: 1 }).s).range.single, true);
 });
 
-test('[2-4] Ctrl+R = 왼쪽 칸 값을 오른쪽으로(채우기 신호) · Ctrl+D 는 없음', () => {
-  assert.deepEqual(pick(on(mk(['r2', 'grade']), key('r', { ctrl: true })).fx, 'fill'),
-    { t: 'fill', dir: 'right', from: { rows: ['r2'], cols: ['name'] }, to: { rows: ['r2'], cols: ['grade'] } });
-  assert.deepEqual(on(mk(['r1', 'name']), key('r', { ctrl: true })).fx, [{ t: 'eat' }]);   /* 첫 열 = 왼쪽 칸이 없음 */
-  for (const k of ['d', 'D']) assert.equal(pick(on(mk(['r2', 'grade']), key(k, { ctrl: true })).fx, 'fill'), undefined);
-  assert.equal(pick(on(mk(['r2', 'grade']), key('d', { ctrl: true })).fx, 'open'), undefined);
+test('[2-4] Ctrl+D · Ctrl+R 채우기 지름길은 없음(채우기는 손잡이 · 한꺼번에 넣기로)', () => {
+  for (const k of ['d', 'D', 'r', 'R']) {
+    const fx = on(mk(['r2', 'grade']), key(k, { ctrl: true })).fx;
+    assert.equal(pick(fx, 'fill'), undefined); assert.equal(pick(fx, 'open'), undefined); assert.equal(pick(fx, 'eat'), undefined);
+  }
 });
 
 test('[2-4] 채우기 손잡이: 아래로 끌면 채우기 신호 · 안쪽으로 끌면 범위만 줄임 · 못 고치는 열에는 손잡이 없음', () => {

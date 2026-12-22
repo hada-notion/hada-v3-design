@@ -99,15 +99,6 @@ function open(s, how, text) {
   return { s: up(s, { why: null, hold: { rows: s.rows, ri: A.ri, ci: A.ci } }), fx: [EAT, f] };
 }
 
-/* Ctrl+R = 왼쪽 칸 값을 오른쪽으로(한 열만 골랐으면 바로 왼쪽 칸에서, 범위면 첫 열에서) */
-function fillKey(s) {
-  const R = baseRect(s); if (!R) return none(s);
-  let from, to;
-  if (R.c0 === R.c1) { if (R.c0 === 0) return { s, fx: [EAT] }; from = { r0: R.r0, r1: R.r1, c0: R.c0 - 1, c1: R.c0 - 1 }; to = R; }
-  else { from = { r0: R.r0, r1: R.r1, c0: R.c0, c1: R.c0 }; to = { r0: R.r0, r1: R.r1, c0: R.c0 + 1, c1: R.c1 }; }
-  return { s, fx: [EAT, { t: 'fill', dir: 'right', from: area(s, from), to: area(s, to) }] };
-}
-
 const ARROW = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 function key(s, ev) {
@@ -118,7 +109,6 @@ function key(s, ev) {
     return none(s.esc ? up(s, { esc: null }) : s);
   }
   if (mod && /^[zZyY]$/.test(K)) return { s, fx: [EAT, { t: K === 'y' || K === 'Y' || sh ? 'redo' : 'undo' }] };
-  if (mod && !alt && !sh && /^[rR]$/.test(K)) return fillKey(s);
   if (mod && !alt && !sh && /^[cC]$/.test(K)) { const R = baseRect(s); if (!R) return none(s); const a = area(s, R); return { s, fx: [EAT, Object.assign({ t: 'copy', n: a.rows.length * a.cols.length }, a)] }; }
   if (mod && !alt && !sh && /^[vV]$/.test(K)) { const R = baseRect(s); if (!R) return none(s); return { s, fx: [EAT, Object.assign({ t: 'paste', row: s.rows[R.r0], col: s.order[R.c0] }, area(s, R))] }; }
   if (mod || alt) return none(s);   /* Ctrl+F(검색) 등 나머지 조합은 표의 키가 아님 */
