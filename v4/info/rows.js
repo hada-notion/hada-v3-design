@@ -20,6 +20,7 @@ import * as L from "./logic.mjs";
 export const infoCss = css`
 .if{display:flex;flex-direction:column;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
 .if-h{padding:var(--간격-붙임) 0 var(--간격-기본);font-weight:var(--굵기-600);color:var(--강조)}
+.if-sub{max-width:calc(var(--정보-이름-폭) + var(--간격-칸여백) + var(--정보-값-폭) + var(--간격-틀))}
 .if-g+.if-g{padding-top:var(--간격-틀)}
 .if-r{display:flex;align-items:flex-start;column-gap:var(--간격-붙임);box-sizing:content-box;min-height:var(--크기-36);max-width:calc(var(--정보-이름-폭) + var(--간격-칸여백) + var(--정보-값-폭) + var(--간격-틀));padding:0 var(--간격-기본);margin:0 calc(var(--간격-기본) * -1);border-radius:var(--모서리-4);cursor:pointer}
 .if-est[hidden]{display:none}
@@ -33,11 +34,12 @@ export const infoCss = css`
 .if-r:hover .if-x:not([hidden]),.if-r.on .if-x:not([hidden]){display:flex}
 .if-x:hover{background:var(--회색-2);color:var(--회색-9)}
 .if.act .if-r{position:relative;padding-right:calc(var(--간격-기본) + var(--크기-28) + var(--간격-붙임))}
+.if.act .if-sub{max-width:calc(var(--정보-이름-폭) + var(--간격-칸여백) + var(--정보-값-폭) + var(--간격-틀) + var(--크기-28) + var(--간격-붙임))}
 .if.act .if-v{margin-right:var(--간격-틀)}
 .if-a{position:absolute;right:var(--간격-기본);top:var(--간격-붙임);width:var(--크기-28);height:var(--크기-28);padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-5);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .if-a:hover:enabled,.if-a:focus-visible{background:var(--회색-2);color:var(--회색-9)}
 .if-a:disabled{color:var(--회색-3);cursor:default}
-.if.nar .if-r{max-width:none}
+.if.nar .if-r,.if.nar .if-sub{max-width:none}
 .if.nar .if-l{width:var(--정보-이름-폭-좁은)}
 .if.nar .if-v{flex:1 1 0;margin-right:var(--간격-틀)}
 .if-why{padding:0 0 var(--간격-붙임) calc(var(--정보-이름-폭) + var(--간격-칸여백));font-size:var(--글자꼴-세부설명-크기);line-height:var(--글자꼴-세부설명-줄높이);color:var(--회색-6)}
@@ -51,7 +53,7 @@ export function infoRows(box, o) {
   const rows = o.groups.flatMap((g) => g.rows), subs = [];   /* subs = 놓은 딸린 목록 */
   let s = L.init({ rows: rows.map((r) => r.key) }), whyEl = null, dead = false;
   box.innerHTML = '<section class="if' + (o.nar ? " nar" : "") + (o.acts ? " act" : "") + '" aria-label="정보">' + o.groups.map((g) => '<div class="if-g">' + (g.title ? '<div class="if-h">' + esc(g.title) + "</div>" : "") +
-    g.rows.map((r) => '<div class="if-r" data-if="' + rows.indexOf(r) + '"><span class="if-l" title="' + esc(r.label) + '">' + esc(r.label) + '</span><div class="if-v"></div></div>').join("") + g.subs.map((D) => '<div data-sub="' + esc(D.key) + '"></div>').join("") + "</div>").join("") + "</section>";
+    g.rows.map((r) => '<div class="if-r" data-if="' + rows.indexOf(r) + '"><span class="if-l" title="' + esc(r.label) + '">' + esc(r.label) + '</span><div class="if-v"></div></div>').join("") + g.subs.map((D) => '<div class="if-sub" data-sub="' + esc(D.key) + '"></div>').join("") + "</div>").join("") + "</section>";
   const sec = box.firstChild;
   const modeOf = (x) => x.inp.view().mode;
   const clears = (x) => !x.r.ro && !x.r.req && !x.r.lead && modeOf(x) !== "edit" && (!!badOf(x.r.key) || (x.v != null && String(x.v) !== "" && x.inp.view().clearOn !== false));

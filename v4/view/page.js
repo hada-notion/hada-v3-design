@@ -14,7 +14,7 @@
 //                               run([줄], 답) → Promise{ ok, why, items 되돌릴 거리, n 바뀐 줄 수, say 덧붙일 글 } 또는 { ask 물을 것(core/ask.js) } — 물은 뒤 그 답(true | "alt")을 붙여 다시 부름,
 //                               back(items, [줄], 되돌림) → Promise{ ok, why, net } 되돌리기 · 다시 하기 },
 //                        icon(줄) → 줄 아이콘 { icon, tone [바탕, 글자] }(이름 열 앞 · 보조창 머리 — 없으면 메뉴 아이콘), est(줄, 열) → 추정 값 글(그 칸이 추정 값이면 — 값 대신 흐린 글 '…(추정)') }
-//       info = 정보 탭: { groups 정보 줄의 묶음(info/logic.mjs groupsOf), value(열), save(열, 값), est(열), bad(열) · fix(열, 비움) 틀린 값 · acts { 열: 일 + tip } · act(열) 줄 단추(info/rows.js) }
+//       info = 정보 탭: { groups 정보 줄의 묶음(info/logic.mjs groupsOf) · sub 딸린 목록을 놓는 함수, value(열), save(열, 값), est(열), bad(열) · fix(열, 비움) 틀린 값 · acts { 열: 일 + tip } · act(열) 줄 단추(info/rows.js) }
 //       열 선언 = { key, label, input 입력기 이름(inputs.js), kind · ro · roKind … 입력기에 그대로 넘길 값(+ names · past · id = 붙여 넣을 때만 봄 — paste/), pinned · lead · w · align 표 열 값 }
 //     hk = { close(), crumb(i), expand(줄, 열), tab(i), front() 이 페이지가 가려져 있으면 앞으로, notice(글, 되돌리는 함수, 누르는 글) → 띠(frame/toast.js), changed() 값이 바뀜, hist() 되돌리기 목록이 바뀜 }
 //   값은 한 곳: 표 칸 · 보조창 정보 줄 · 정보 탭이 모두 list.value 로 읽고 change → list.save 로 고친다. 고치면 hk.changed 로 알려 다른 자리도 다시 그린다.
@@ -522,7 +522,7 @@ export function page(box, o, hk) {
     const t = T[i], tab = o.tabs[i]; if (t.st) return;
     if (tab.list) return load(i);
     t.st = "ok"; t.box.innerHTML = '<div class="pv-info"></div>';
-    t.info = infoRows(t.box.firstChild, { nar: false, groups: tab.info.groups, value: tab.info.value, est: tab.info.est, bad: tab.info.bad, fix: tab.info.fix, acts: tab.info.acts, act: tab.info.act, input: infoIn, save: tab.info.save });
+    t.info = infoRows(t.box.firstChild, { nar: false, groups: tab.info.groups, sub: tab.info.sub, value: tab.info.value, est: tab.info.est, bad: tab.info.bad, fix: tab.info.fix, acts: tab.info.acts, act: tab.info.act, input: infoIn, save: tab.info.save });
     if (o.mark) t.info.mark(o.mark);   /* 다른 곳(보조창 · 앞 항목)에서 보던 줄을 고른 채로 엶 */
   }
   function setTab(i) {

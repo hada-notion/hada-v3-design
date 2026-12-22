@@ -3,9 +3,9 @@
 //     D(딸린 목록 선언) = { key 이름표, title 작은 제목(없어도 됨), noun 줄 이름, cols [작은 창의 열 선언], live(주인 줄) → { m, off() } }
 //     m(살아 있는 값) = { state(), load(), watch(fn) — server/side-rows.mjs · rows() [줄], line(줄) → { t 첫 줄, s 둘째 줄(빈 글이면 없음), c 오른쪽 꼬리표, on 강조색 꼬리표 },
 //                       go(줄) → 창 대신 열 개별 페이지의 줄 열쇠(없으면 함수도 없음), now(줄) 저장되어 바뀐 지금 열쇠, value(줄, 칸), opts(줄, 칸) → 그 칸의 선택지(없으면 열 선언대로),
-//                       add() → 아직 목록에 없는 새 줄, change(줄, 칸, 값, run) → 창을 닫을 일이면 true, leave(줄) 창을 닫음 → 저장 안 하고 버렸으면 그 까닭, drop(줄, run) 없으면 삭제 단추 없음 }
+//                       add() → 아직 목록에 없는 새 줄, change(줄, 칸, 값, run) → 창을 닫을 일이면 true, leave(줄) 창을 닫음 → 저장 안 하고 버렸으면 그 까닭, drop(줄, run) 없으면 삭제 단추 없음, out { tip, run(줄, run) } 줄 끝 ×(묻지 않고 바로 빼기 — 없으면 단추 없음) }
 //   줄을 빨리 넘기는 동안에는 읽지 않게 잠깐 머문 뒤에 읽음
-// 모양 원본: 서버 저장소 test/screen/aside-window.html(대표 261223 — 결정 보조창-학적-가족은-리스트)
+// 모양 원본: 서버 저장소 test/screen/aside-window.html(대표 261223 — 결정 정보-탭-학적-가족은-목록과-작은창)
 import { css, esc, put, style } from "../core/dom.js";
 import { icon } from "../icons/icon.js";
 import { LATE, subWin } from "./sub-win.js";
@@ -13,9 +13,12 @@ import { LATE, subWin } from "./sub-win.js";
 const listCss = css`
 .sl-h{padding:var(--간격-칸여백) 0 var(--간격-기본);color:var(--회색-6)}
 .sl-h.top{padding-top:0}
-.sl-r{box-sizing:border-box;width:100%;min-height:var(--크기-56);margin:0;padding:0;border:0;border-bottom:var(--선-구분);background:transparent;font:inherit;color:inherit;text-align:left;display:flex;align-items:center;gap:var(--간격-기본);cursor:pointer}
+.sl-r{border-bottom:var(--선-구분);display:flex;align-items:center;gap:var(--간격-붙임)}
+.sl-b{flex:1;min-width:0;min-height:var(--크기-56);margin:0;padding:0;border:0;background:transparent;font:inherit;color:inherit;text-align:left;display:flex;align-items:center;gap:var(--간격-기본);cursor:pointer;outline:none}
+.sl-x{width:var(--크기-28);height:var(--크기-28);flex:none;padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-5);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sl-x:hover,.sl-x:focus-visible{background:var(--회색-2);color:var(--회색-9);outline:none}
 .sl-r:first-child{border-top:var(--선-구분)}
-.sl-r:hover,.sl-r:focus-visible{background:var(--바탕-종이);box-shadow:calc(var(--간격-기본) * -1) 0 0 var(--바탕-종이),var(--간격-기본) 0 0 var(--바탕-종이);outline:none}   /* 바탕만 양옆으로 넓힘 = 정보 줄의 고른 바탕과 같은 폭 */
+.sl-r:hover,.sl-r:focus-within:has(:focus-visible){background:var(--바탕-종이);box-shadow:calc(var(--간격-기본) * -1) 0 0 var(--바탕-종이),var(--간격-기본) 0 0 var(--바탕-종이)}   /* 바탕만 양옆으로 넓힘 = 정보 줄의 고른 바탕과 같은 폭 */
 .sl-r.on{background:var(--강조-연한바탕);box-shadow:calc(var(--간격-기본) * -1) 0 0 var(--강조-연한바탕),var(--간격-기본) 0 0 var(--강조-연한바탕)}
 .sl-m{flex:1;min-width:0}
 .sl-1,.sl-2{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -29,7 +32,7 @@ const listCss = css`
 .sl-add:hover,.sl-add:focus-visible,.sl-add.on{color:var(--회색-9);outline:none}
 `;
 const STAY = 200;   /* 이만큼 머문 줄만 읽음(ms) */
-const rowHtml = (k, x, on) => '<button type="button" class="sl-r' + (on ? " on" : "") + '" data-k="' + esc(k) + '"><span class="sl-m"><span class="sl-1">' + esc(x.t) + "</span>" + (x.s ? '<span class="sl-2">' + esc(x.s) + "</span>" : "") + "</span>" + (x.c ? '<span class="sl-c' + (x.on ? " on" : "") + '">' + esc(x.c) + "</span>" : "") + "</button>";
+const rowHtml = (k, x, on, out) => '<div class="sl-r' + (on ? " on" : "") + '" data-k="' + esc(k) + '"><button type="button" class="sl-b"><span class="sl-m"><span class="sl-1">' + esc(x.t) + "</span>" + (x.s ? '<span class="sl-2">' + esc(x.s) + "</span>" : "") + "</span>" + (x.c ? '<span class="sl-c' + (x.on ? " on" : "") + '">' + esc(x.c) + "</span>" : "") + "</button>" + (out ? '<button type="button" class="sl-x" aria-label="' + esc(x.t + " " + out.tip) + '" title="' + esc(out.tip) + '">' + icon("x", 14, 2) + "</button>" : "") + "</div>";
 
 export function subList(host, D, o) {
   style(listCss);
@@ -41,7 +44,7 @@ export function subList(host, D, o) {
     if (m.state() !== "ok") { put(box, '<div class="sl-no" role="status">' + (m.state() === "no" ? "읽지 못했습니다" : "") + "</div>"); return; }
     if (win) win.k = m.now(win.k);
     const R = m.rows(), k = win && win.k;
-    put(box, R.map((r) => rowHtml(r, m.line(r), r === k)).join("") + '<button type="button" class="sl-add' + (win && !R.includes(k) ? " on" : "") + '">' + icon("plus", 16, 2) + "추가</button>");
+    put(box, R.map((r) => rowHtml(r, m.line(r), r === k, m.out)).join("") + '<button type="button" class="sl-add' + (win && !R.includes(k) ? " on" : "") + '">' + icon("plus", 16, 2) + "추가</button>");
     if (!win) return;
     if (!win.fresh && !R.includes(k)) return win.w.close();   /* 되돌리기 · 다른 곳에서 지움 */
     win.w.refresh(); win.w.at(seat());
@@ -51,13 +54,13 @@ export function subList(host, D, o) {
     me.w = subWin(host, { title: D.noun + (fresh ? " 추가" : ""), value: (c) => m.value(me.k, c), rows: D.cols.map((c) => Object.assign({}, c, m.opts(me.k, c.key) ? { opts: () => m.opts(me.k, c.key) } : {})),
       save: (c, v) => { if (m.change(me.k, c, v, o.run)) setTimeout(me.w.close, 0); else if (!dead) setTimeout(() => { if (win === me) me.w.refresh(); }, 0); },
       drop: !fresh && m.drop ? () => m.drop(me.k, o.run) : null,
-      over() { const why = m.leave(me.k); if (win === me) win = null; if (why) o.notice(why); const back = host.contains(document.activeElement) || document.activeElement === document.body, x = seat(); if (dead) return; draw(); if (back && x && box.lastElementChild) ([...box.children].find((b) => b.dataset.k === me.k) || box.lastElementChild).focus({ preventScroll: true }); } });
+      over() { const why = m.leave(me.k); if (win === me) win = null; if (why) o.notice(why); const back = host.contains(document.activeElement) || document.activeElement === document.body; if (dead) return; draw(); const at = [...box.children].find((b) => b.dataset.k === me.k); if (back) (at ? at.firstElementChild : box.lastElementChild).focus({ preventScroll: true }); } });
     draw();
   }
   let was = null;   /* 누르기 시작할 때 열려 있던 줄: 같은 줄을 다시 누르면 닫히기만 함 */
   box.addEventListener("pointerdown", () => { was = win && (win.fresh && !m.rows().includes(win.k) ? "" : win.k); });
   box.addEventListener("click", (e) => {
-    const b = e.target.closest("button"); if (!b) return; const k = b.dataset.k, to = k != null && m.go && m.go(k), same = was === (k == null ? "" : k), wait = was != null; was = null;
+    const b = e.target.closest("button"); if (!b) return; const r = b.closest(".sl-r"), k = r ? r.dataset.k : null; if (b.matches(".sl-x")) return m.out.run(k, o.run); const to = r && m.go && m.go(k), same = was === (k == null ? "" : k), wait = was != null; was = null;
     if (to) return o.go(to); if (same) return;
     if (wait) setTimeout(() => { if (!dead && !win) open(k); }, LATE + 10); else open(k);   /* 앞 창이 저장하고 닫힌 뒤에 */
   });
