@@ -53,7 +53,7 @@ const COLS = [
   { key: "route", label: "문의 경로", input: "고르기", opts: () => ROUTE, find: true, add: (t) => { ROUTE.push({ v: t }); }, w: 150 },
   { key: "from", label: "다니는 학교", input: "고르기", kind: "학교", opts: SCH, w: 170 },
   { key: "joined", label: "등록일", input: "날짜", kind: "날짜", w: 150 },
-  { key: "hold", label: "등록 보류", input: "체크", make: false, w: 110 },
+  { key: "hold", label: "등록 보류", input: "체크", w: 110 },
   { key: "left", label: "남은 보강", input: "글", kind: "단위", unit: "회", int: true, neg: false, w: 110 },
 ];
 const colOf = (k) => COLS.find((c) => c.key === k);
@@ -65,6 +65,7 @@ const GRADE = { "초4": 2016, "초5": 2015, "초6": 2014, "중1": 2013, "중2": 
 const est = (row, col) => (col === "birth" && data[row].birth === "" && GRADE[data[row].grade] ? String(GRADE[data[row].grade]) : "");
 
 // ── 개별 페이지 둘째 탭(표가 있는 탭): 그 학생의 수강 줄 셋 ──
+const DID = (R) => Promise.resolve({ ok: true, done: R });
 const YES = () => Promise.resolve({ ok: true });   /* 줄 넣고 빼기의 가짜 답 */
 const TAKE = {}, TCOLS = [
   { key: "cls", label: "반", input: "글", kind: "글", w: 160, lead: true },
@@ -75,17 +76,17 @@ const TAKE = {}, TCOLS = [
 const takeOf = (row) => (TAKE[row] = TAKE[row] || Object.fromEntries([0, 1, 2].map((j) => { const i = Number(row.slice(1)) + j; return ["t" + (j + 1), { cls: CLS[i % 3], subject: SUB[i % 4], fee: String(120000 + (i % 5) * 30000), memo: "" }]; })));
 const takeList = (row) => { const D = takeOf(row), v = (r, c) => D[r][c];
   return { noun: "수강", load: () => Promise.resolve({ ok: true, rows: Object.keys(D), cols: TCOLS }), value: v, text: (r, c) => String(v(r, c)),
-    save: (L) => { L.forEach((x) => { D[x.row][x.col] = x.v; }); return YES(); }, trash: YES, restore: YES,
-    make: { need: ["cls"], add: (x) => { const k = "t" + (Object.keys(D).length + 1); D[k] = Object.assign({ cls: "", subject: "", fee: "", memo: "" }, x); return Promise.resolve({ ok: true, row: k }); } }, title: (r) => D[r].cls, sub: (r) => D[r].subject }; };
+    save: (L) => { L.forEach((x) => { D[x.row][x.col] = x.v; }); return YES(); }, trash: DID, restore: DID,
+    make: { need: ["cls"], add: (L) => Promise.resolve({ ok: true, rows: L.map((x) => { const k = "t" + (Object.keys(D).length + 1); D[k] = Object.assign({ cls: "", subject: "", fee: "", memo: "" }, x); return { row: k }; }) }) }, title: (r) => D[r].cls, sub: (r) => D[r].subject }; };
 
 // ── 명세 한 장 ──
 const spec = {
   group: "학생", title: "학생 목록", icon: "user", tone: ["파랑-1", "파랑-7-2"], noun: "학생",
   tabs: [{ label: "전체", icon: "table" }],
   load: () => Promise.resolve({ ok: true, rows, cols: COLS }),
-  make: { need: ["name"], add: (v) => { const k = "s" + (rows.length + 1); rows.push(k); data[k] = Object.assign(Object.fromEntries(COLS.map((c) => [c.key, ""])), { state: "문의", hold: false }, v); return Promise.resolve({ ok: true, row: k }); } },
+  make: { need: ["name"], add: (L) => Promise.resolve({ ok: true, rows: L.map((v) => { const k = "s" + (rows.length + 1); rows.push(k); data[k] = Object.assign(Object.fromEntries(COLS.map((c) => [c.key, ""])), { state: "문의", hold: false }, v); return { row: k }; }) }) },
   drop: { label: "삭제", sub: "휴지통으로", done: "휴지통으로 이동했습니다", why: (row) => (row === "s5" ? "발송 기록이 있는 학생" : "") },
-  text, value: raw, trash: YES, restore: YES,
+  text, value: raw, trash: DID, restore: DID,
   save: (L) => { L.forEach((x) => { data[x.row][x.col] = x.v; }); return YES(); },
   rowTitle: (row) => data[row].name, rowSub: (row) => data[row].school + " · " + data[row].grade,
   rowIcon: (row) => ({ icon: "user", tone: TONE[data[row].state] }), est,

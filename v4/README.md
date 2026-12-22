@@ -26,6 +26,7 @@
 | `view/set.js · page.js · inputs.js` | 새로 만듦(보기 묶음 = 페이지 틀 · 탭 · 도구 · 표 · 보조창 · 정보 줄의 조립 규칙). 값 묶음 바꾸기 = `tools/menus/parts/grid-lib.js` 와 같은 일 · 빈 자리 문구 = `core/06-js.txt` slotSay · `tools/srv-rows.js` srvEmpty |
 | `menus/student-list.js` | `tools/srv-stu.js` · `tools/srv-rows.js`(학생목록 조각 읽기 · 칸 → 글) — 명세만 |
 | `core/iconbtn.js` | 틀 원본 ▼틀:css(.tbn 아이콘 단추 — 상단바 · 채팅창 · 페이지 도구 단추 공용) |
+| `paste/` · `server/students.mjs` · `view/cell-fx.js` · `view/unsaved.mjs` | `tools/menus/students/stu-block.js`(칸 짝 짓기 · 앞 0) · `tools/menus/parts/grid-lib.js`(복사 · 붙여넣기 · 채우기) — 받는 칸 · 날짜 읽기 · 보내기 · 끊김 가르기는 새로 만듦 |
 | `core/ask.js` | `tools/parts/tpl/confirm-box.html`(확인 창) |
 | `inputs/pick-board/draw.js` | `tools/parts/tpl/pick-rows.html`(고르기 줄) · `tools/menus/parts/pick-lib.js` · `opt-lib.js`(칩) · `core/04-js.txt` OPTPAL0(고정 10색) · `title-row.html` 칸 목록 상자 |
 | `inputs/date-board/draw.js` · `core/pop.js` | 새로 만듦(날짜 판을 입력기 꼴로 잇기 · 띄우는 판의 보이는 테두리 재기) |

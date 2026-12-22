@@ -67,6 +67,12 @@ function setRange(s, A, B) {
   return up(s, { sel, end: same ? null : cellOf(s, B.ri, B.ci), fd: null });
 }
 
+/* 줄 열쇠가 바뀜: 상태가 든 옛 열쇠를 모두 새 열쇠로 */
+function rename(s, was) {
+  const to = (k) => (Object.prototype.hasOwnProperty.call(was, k) ? was[k] : k), c = (x) => (x ? Object.assign({}, x, { row: to(x.row) }) : x);
+  return up(s, { rows: s.rows.map(to), sel: c(s.sel), end: c(s.end), as: c(s.as), cp: c(s.cp), esc: c(s.esc), hold: s.hold ? Object.assign({}, s.hold, { rows: s.hold.rows.map(to) }) : null });
+}
+
 /* 한 칸 옮김. wrap = Tab: 줄 끝 칸이면 그 줄 첫 칸으로 돌아감(어느 줄이든). 방향키는 표 가장자리에서 그 자리 */
 function step(p, dx, dy, wrap, nR, nC) {
   let ci = p.ci + dx, ri = p.ri + dy;
@@ -116,9 +122,7 @@ function key(s, ev) {
     if (s.esc && K === 'Delete' && !mod && !alt && s.rows.includes(s.esc.row)) return { s: up(s, { esc: null }), fx: [EAT, { t: 'rowDelete', row: s.esc.row }] };
     return none(s.esc ? up(s, { esc: null }) : s);
   }
-  if (mod && !alt && !sh && /^[cC]$/.test(K)) { const R = baseRect(s); if (!R) return none(s); const a = area(s, R); return { s, fx: [EAT, Object.assign({ t: 'copy', n: a.rows.length * a.cols.length }, a)] }; }
-  if (mod && !alt && !sh && /^[vV]$/.test(K)) { const R = baseRect(s); if (!R) return none(s); return { s, fx: [EAT, Object.assign({ t: 'paste', row: s.rows[R.r0], col: s.order[R.c0] }, area(s, R))] }; }
-  if (mod || alt) return none(s);   /* Ctrl+F(검색) 등 나머지 조합은 표의 키가 아님 */
+  if (mod || alt) return none(s);   /* Ctrl+F(검색) 등 나머지 조합은 표의 키가 아님 · Ctrl+C · Ctrl+V 는 브라우저가 copy · paste 로 알려 줌 */
   if (K === 'Delete') { const R = baseRect(s); if (!R) return none(s); return { s, fx: [EAT, Object.assign({ t: 'clear' }, area(s, R))] }; }
   if (K === 'Backspace') return open(s, 'type', '');   /* 비우고 입력 */
   if (K === ' ') return sh ? none(s) : { s: up(s, { as: { row: s.sel.row, col: s.sel.col } }), fx: [EAT, { t: 'aside', row: s.sel.row, col: s.sel.col }] };   /* 그 줄 보조창(칸 고름은 그대로) */
@@ -207,7 +211,7 @@ function loadView(s, v) {
 }
 const canHide = (s, k) => !s.cols[k].lead && !s.group.includes(k);   /* 이름 열 · 묶은 열은 늘 보임 */
 
-/* ev.type: key · press · pick · compose · asideClosed · pressOut · drag · fillDrag · fillDrop · pasted · closed · rowsChanged · colResize · colAutoFit · colMove · colPin · viewport
+/* ev.type: key · copy · paste · press · pick · compose · asideClosed · pressOut · drag · fillDrag · fillDrop · pasted · closed · rowsChanged · colResize · colAutoFit · colMove · colPin · viewport
             · sortCol · sort · group · colHide · colHideAll · viewLoad */
 export function on(s, ev) {
   if (!ev) return none(s);
@@ -232,6 +236,8 @@ export function on(s, ev) {
       if (d.r0 < R.r0) return { s: sel, fx: [{ t: 'fill', dir: 'up', from: area(s, R), to: area(s, { r0: d.r0, r1: R.r0 - 1, c0: R.c0, c1: R.c1 }) }] };
       return none(sel);
     }
+    case 'copy': { const R = baseRect(s); if (!R) return none(s); const a = area(s, R); return { s, fx: [EAT, Object.assign({ t: 'copy', n: a.rows.length * a.cols.length }, a)] }; }
+    case 'paste': { const R = baseRect(s); return { s, fx: [EAT, R ? Object.assign({ t: 'paste', row: s.rows[R.r0], col: s.order[R.c0] }, area(s, R)) : { t: 'paste', rows: [], cols: [] }] }; }   /* 고른 칸이 없어도 됨(줄이 하나도 없는 표) — 어디에 넣을지는 자리가 정함 */
     case 'pasted': {   /* 자리가 붙여넣은 뒤 알려 줌: 여러 칸이면 붙여넣은 자리를 범위로 고름(표 밖으로 넘치는 것은 버림) */
       const R = baseRect(s), h = ev.rows || 1, w = ev.cols || 1; if (!R || (h < 2 && w < 2)) return none(s);
       const B = { ri: Math.min(R.r0 + h - 1, s.rows.length - 1), ci: Math.min(R.c0 + w - 1, s.order.length - 1) }, A = { ri: R.r0, ci: R.c0 };
@@ -242,7 +248,8 @@ export function on(s, ev) {
       if (ev.how === 'tab') return moveFrom(s, 1, 0, true);
       return none(up(s, { hold: null }));
     }
-    case 'rowsChanged': {   /* 줄이 바뀜(정렬 · 필터 · 추가 · 삭제). 고른 칸은 줄 열쇠로 따라감. 입력 중(hold)이면 닫힐 때 자리를 정함. near = 줄이 지워진 것 — 고름은 옆 줄(다음 줄, 없으면 앞 줄)로 */
+    case 'rowsChanged': {   /* 줄이 바뀜(정렬 · 필터 · 추가 · 삭제). 고른 칸은 줄 열쇠로 따라감. 입력 중(hold)이면 닫힐 때 자리를 정함. was { 옛 열쇠: 새 열쇠 } = 같은 줄인데 열쇠가 바뀜(고른 칸 · 범위 · 입력 중인 자리가 그대로 이어짐) · near = 줄이 지워진 것 — 고름은 옆 줄(다음 줄, 없으면 앞 줄)로 */
+      if (ev.was) s = rename(s, ev.was);
       const rows = (ev.rows || []).slice(), s2 = up(s, { rows, fd: null, heads: ev.heads ? ev.heads.map((h) => h.slice()) : null });
       if (s.end && !rows.includes(s.end.row)) s2.end = null;
       if (s.sel && !rows.includes(s.sel.row) && !s.hold) {

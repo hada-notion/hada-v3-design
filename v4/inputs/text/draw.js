@@ -3,6 +3,7 @@
 //     host = 자리가 주는 상자(위치 · 크기는 자리 몫 — position:relative 인 상자). o = 작동 층 init 에 넘기는 값 그대로 + el(자리가 이미 가진 입력 요소 — 있으면 그것을 쓰고, 없으면 만든다)
 //     cb(효과) = 자리가 받을 것: save · cancel · enter · next · prev · drop · hold · undo · notice. focus · select · caret · eat 는 여기서 바로 처리한다
 //   textCell(o, 값) → 표 칸의 닫힌 모습 글(HTML) · textAlign(o) → '왼쪽' | '오른쪽' — 입력기를 열지 않고 보이는 꼴만
+//   errNote(글) → 칸 아래 오류 한 줄의 글(HTML) — 입력기를 열지 않은 표 칸이 까닭을 보일 때도 같은 꼴
 //   blank(이름) → 쉬는 입력 요소(보이지 않게 키만 받는 꼴). 자리가 받아 두었다가 el 로 넘기면 포커스 · 한글 조합이 끊기지 않고 그대로 입력으로 이어진다
 // 자리가 무엇인지 모른다. 자리마다 다른 것은 넘겨받는 값(size · el · 상자)뿐이다.
 // 모양 원본: tools/menus/parts/grid-lib.js ceCellE(칸 안 입력 — 안쪽 2 굵기 테두리 · 흰 바탕 · 왼쪽 16 · 오른쪽 12) · tools/parts/tpl/table-grid.html 오류 한 줄(role=alert)
@@ -34,6 +35,8 @@ const tone = (name) => (name === "없음" ? "transparent" : "var(--" + name + ")
 export const textCell = (o, v) => esc(L.view(L.init(Object.assign({}, o, { v, size: "칸" }))).text);
 export const textAlign = (o) => L.init(Object.assign({}, o, { size: "칸" })).align;
 
+export function errNote(text) { style(textCss); return '<div class="in-t-err" role="alert">' + esc(text) + "</div>"; }
+
 export function blank(label) {
   style(textCss);
   const el = document.createElement("input");
@@ -58,7 +61,7 @@ export function textInput(host, o, cb) {
     if (v.max) el.maxLength = v.max; else el.removeAttribute("maxlength");
     if (v.label) el.setAttribute("aria-label", v.label);
     if (v.invalid) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid");
-    if (v.errOn) { if (!errEl) { errEl = document.createElement("div"); errEl.className = "in-t-err"; errEl.setAttribute("role", "alert"); host.appendChild(errEl); } errEl.textContent = v.err; }
+    if (v.errOn) { if (!errEl) { host.insertAdjacentHTML("beforeend", errNote("")); errEl = host.lastElementChild; } errEl.textContent = v.err; }
     else if (errEl) { errEl.remove(); errEl = null; }
     if (v.unitOn && edit) { if (!unitEl) { unitEl = document.createElement("span"); unitEl.className = "in-t-unit"; unitEl.setAttribute("aria-hidden", "true"); host.appendChild(unitEl); } const after = v.align !== "오른쪽"; unitEl.classList.toggle("after", after); unitEl.innerHTML = (after ? "<i>" + esc(v.text || v.ph) + "</i>" : "") + esc(v.unit); }
     else if (unitEl) { unitEl.remove(); unitEl = null; }
