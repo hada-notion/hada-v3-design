@@ -9,10 +9,10 @@
 // 자리가 무엇인지 모른다. 자리마다 다른 것은 넘겨받는 값(size · 상자)뿐이다.
 // 모양 원본: tools/parts/tpl/long-text.html(보기 = 줄 바꿈 그대로 · 더 보기 단추 / 입력칸) · tools/menus/parts/prop-lib.js propLongCss(흰 바탕 · 세로 손잡이)
 //   · propLongFit(글 높이와 기억한 높이 중 큰 쪽) · propLongBind(손잡이를 끈 뒤 높이 기억) · tools/parts/gen-p23.cjs(채움 칸 자리 표시 · 글자 수 '24/50')
-import { nudge, place } from "../../core/pop.js?v=d44ac78d";
-import { css, esc, style } from "../../core/dom.js?v=d44ac78d";
-import { rest, textCss } from "../text/draw.js?v=d44ac78d";   /* 오류 한 줄(.in-t-err)은 ① 글의 모양을 같이 쓴다 */
-import * as L from "./logic.mjs?v=d44ac78d";
+import { nudge, place } from "../../core/pop.js?v=f346fbf0";
+import { css, esc, style } from "../../core/dom.js?v=f346fbf0";
+import { rest, textCss } from "../text/draw.js?v=f346fbf0";   /* 오류 한 줄(.in-t-err)은 ① 글의 모양을 같이 쓴다 */
+import * as L from "./logic.mjs?v=f346fbf0";
 
 export const longCss = css`
 .in-lt{position:relative;min-width:0;color:var(--ink)}
@@ -94,6 +94,7 @@ export function longText(host, o, cb) {
       if (f.t === "focus") { focus(); if (f.caret === "end") caret(el.value.length); }
       else if (f.t === "select") { if (f.how === "all") el.select(); else caret(el.value.length); }
       else if (f.t === "caret") caret(f.at);
+      else if (f.t === "put") { el.setSelectionRange(f.a, f.b); document.execCommand(f.ins ? "insertText" : "delete", false, f.ins); caret(f.at); }   /* 값을 바로 쓰면 브라우저의 되돌리기가 끊김 */
       else { if (f.t === "hold") setTimeout(focus, 0);   /* 틀린 꼴로 붙잡음: 칸 밖 누름이 포커스를 가져간 뒤에도 다시 입력칸으로 */ if (cb) cb(f); }
     }
   }
@@ -106,10 +107,10 @@ export function longText(host, o, cb) {
   const grown = () => { if (s.mode !== "edit") return; const h = el.offsetHeight; el.style.height = "auto"; const need = el.scrollHeight; el.style.height = h + "px";
     const keep = h > need + 4 ? h : 0; if (keep !== s.h) send({ type: "grip", h: keep }); else fit(); };
   const H = {
-    input: (e) => send({ type: "input", text: el.value, caret: el.selectionStart, composing: composing || !!e.isComposing }, e),
+    input: (e) => send({ type: "input", text: el.value, caret: el.selectionStart, how: e.inputType, composing: composing || !!e.isComposing }, e),
     compositionstart: (e) => send({ type: "compose" }, e),
     compositionend: (e) => { composing = false; send({ type: "input", text: el.value, caret: el.selectionStart }, e); },
-    keydown: (e) => send({ type: "key", key: e.key, ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey, alt: e.altKey, composing: composing || !!e.isComposing || e.keyCode === 229 }, e),
+    keydown: (e) => send({ type: "key", key: e.key, ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey, alt: e.altKey, at: el.selectionStart, end: el.selectionEnd, composing: composing || !!e.isComposing || e.keyCode === 229 }, e),
     focus: (e) => { if (s.mode !== "edit") caret(el.value.length); send({ type: "focus" }, e); },
     blur: (e) => { if (document.activeElement === el) return;   /* 창이 뒤로 간 것은 칸 밖이 아니다 */ composing = false; send({ type: "blur" }, e); },
     mouseup: grown, touchend: grown,
