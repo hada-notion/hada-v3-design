@@ -13,6 +13,7 @@ const askCss = css`
 .ak-l{margin:0;padding:0 0 0 var(--간격-묶음);display:flex;flex-direction:column;gap:var(--간격-붙임);font-size:var(--글자꼴-본문-크기);min-height:0;overflow-y:auto}
 .ak-f{display:flex;justify-content:flex-end;gap:var(--간격-기본)}
 .ak-b{height:var(--크기-36);padding:0 var(--간격-묶음);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1);color:var(--회색-8);font-family:inherit;font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);display:inline-flex;align-items:center;gap:var(--간격-붙임);cursor:pointer}
+.ak-b:focus-visible{outline:none;background:var(--회색-2)}   /* 브라우저의 검은 선 대신 연한 바탕(대표 261223) — 파란 확인 단추는 늘 같은 꼴 */
 .ak-b.ok{border-color:var(--강조);background:var(--강조);color:var(--회색-1)}
 .ak-b:disabled{border-color:var(--회색-3);background:var(--회색-2);color:var(--회색-5);cursor:default}
 `;
