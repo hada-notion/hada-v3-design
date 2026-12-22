@@ -5,10 +5,10 @@
 //     cb(효과) = 자리가 받을 것: save{v:[{d, s, e, …}]} · open · close · notice{text}
 //   빈 곳 끌기 = 새 구간 · 구간 끌기 = 옮기기 · 위 · 아래 끝 끌기 = 늘이기 · 구간 누르기 = 고름(× 로 지움). 좌표 → 칸 번호(c) · 시(h)는 여기서 바꿔 넘긴다.
 // 모양 원본: tools/parts/tpl/aside-embed.html 주간 시각 틀(data-wkgrid) · tools/menus/parts/cal-lib.js wkVals
-import { css, style, esc, put } from "../../core/dom.js?v=eeeaeca7";
-import { icon } from "../../icons/icon.js?v=eeeaeca7";
-import { popFace } from "../slot-grid/pop.js?v=eeeaeca7";
-import * as L from "./logic.mjs?v=eeeaeca7";
+import { css, style, esc, put } from "../../core/dom.js?v=ba819314";
+import { icon } from "../../icons/icon.js?v=ba819314";
+import { popFace } from "../slot-grid/pop.js?v=ba819314";
+import * as L from "./logic.mjs?v=ba819314";
 
 export const weekCss = css`
 .in-wf{width:var(--크기-440)}

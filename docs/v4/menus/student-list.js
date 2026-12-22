@@ -2,15 +2,15 @@
 //   줄 = 서버가 준 학생 줄 전부(탭 구분 없이 전체) · 열 = 아래 COLS 에 적힌 칸만(서버 차례 그대로). 적히지 않은 칸(숨김 · 안 씀 · 서버 내부 값)은 열에 없다 — 대표 261222
 //   읽기: SRV.call slice 넷 — '학생목록'(줄) · '옵션항목'(성별 gender · 문의 경로 inquiry_source · 상태 student_status 의 값 · 색 · 순서 · 사용) · '학교목록'(학교 고르기) · '학년목록'(학년 고르기). 고치기 · 추가 · 삭제는 server/rows.mjs(학생목록 · students)가 보낸다.
 // 원본: tools/srv-stu.js(학생목록 조각 · 이름 칸 = '이름' · 문의일 = 이 기기 시각으로) · tools/menus/stu.js(열 이름표)
-import { BRANCH } from "../server/branch.js?v=eeeaeca7";
-import { rowTone, tableRules } from "../server/row-tone.mjs?v=eeeaeca7";
-import { cellText, serverRows } from "../server/rows.mjs?v=eeeaeca7";
-import { SRV } from "../server/server.js?v=eeeaeca7";
-import { EST } from "../paste/own.mjs?v=eeeaeca7";
-import { bare, findStudents } from "../server/students.mjs?v=eeeaeca7";
-import "../server/hada-preview.js?v=eeeaeca7";   /* 서버 설계에서 만든 계산(window.hadaPreview) — 서버 저장소 test/screen/hada-preview.js 를 그대로 가져옴. 손으로 고치지 않음 */
-import { MENU } from "../values/menu.js?v=eeeaeca7";
-import { toneOf } from "../inputs/pick-board/draw.js?v=eeeaeca7";
+import { BRANCH } from "../server/branch.js?v=ba819314";
+import { rowTone, tableRules } from "../server/row-tone.mjs?v=ba819314";
+import { cellText, serverRows } from "../server/rows.mjs?v=ba819314";
+import { SRV } from "../server/server.js?v=ba819314";
+import { EST } from "../paste/own.mjs?v=ba819314";
+import { bare, findStudents } from "../server/students.mjs?v=ba819314";
+import "../server/hada-preview.js?v=ba819314";   /* 서버 설계에서 만든 계산(window.hadaPreview) — 서버 저장소 test/screen/hada-preview.js 를 그대로 가져옴. 손으로 고치지 않음 */
+import { MENU } from "../values/menu.js?v=ba819314";
+import { toneOf } from "../inputs/pick-board/draw.js?v=ba819314";
 
 const GROUP = "학생", TITLE = "학생 목록", NAME = "이름", TEL = "학생번호", BIRTH = "생년월일", GRADE = "학년";
 const AUTO = "자동으로 정해지는 값이라 여기서 바꿀 수 없습니다", GUARD = "보호자 정보는 여기서 바꿀 수 없습니다", LOCK = "바꿀 권한이 없는 칸입니다";

@@ -6,10 +6,10 @@
 //   못 고치는 칸은 판이 열리지 않는다 — 한 번 누름은 고르기만, 두 번 누름 · Enter · Space 는 이유 한 줄(notice), 자물쇠 · 계산 아이콘은 칸을 골랐을 때만 보인다.
 // 정해진 10색은 값 이름(TONE)으로만 그린다. 색코드는 학원이 더한 색 · 추천 색처럼 자리가 넘긴 자료에만 있다.
 // 모양 원본: tools/parts/color-pick-lib.js(색 점 · 고른 색 테두리 · #코드 칸 · RGB 고르기 · 안내 한 줄) · 서버 저장소 시안 Inputs.dc.html ⑥(닫힌 칸 · 다섯 칸 격자 · 점선 +)
-import { css, style, esc, put, on } from "../../core/dom.js?v=eeeaeca7";
-import { icon } from "../../icons/icon.js?v=eeeaeca7";
-import { faceCss } from "../face.js?v=eeeaeca7";
-import * as L from "./logic.mjs?v=eeeaeca7";
+import { css, style, esc, put, on } from "../../core/dom.js?v=ba819314";
+import { icon } from "../../icons/icon.js?v=ba819314";
+import { faceCss } from "../face.js?v=ba819314";
+import * as L from "./logic.mjs?v=ba819314";
 
 export const colorCss = css`
 .in-c{box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-6);width:100%;min-height:var(--크기-36);margin:0;padding:var(--간격-6) var(--간격-10);border:0;background:transparent;font:inherit;color:var(--회색-9);text-align:left;cursor:pointer;outline:none}
@@ -18,7 +18,7 @@ export const colorCss = css`
 .in-c-dot.none{background:transparent;box-shadow:none;border:var(--선-점선)}
 .in-c-ro{flex:none;display:none;color:var(--회색-6)}
 .in-c:focus .in-c-ro{display:flex}
-.in-c-pop{position:absolute;left:0;top:calc(100% + var(--간격-6));z-index:var(--층-팝오버);box-sizing:border-box;width:var(--크기-240);padding:var(--간격-10);border-radius:var(--모서리-12);background:var(--회색-1);box-shadow:var(--그림자-팝오버);display:flex;flex-direction:column;gap:var(--간격-10)}
+.in-c-pop{position:absolute;left:0;top:calc(100% + var(--간격-6));z-index:var(--층-팝오버);box-sizing:border-box;width:var(--크기-240);padding:var(--간격-10);border-radius:var(--모서리-4);background:var(--회색-1);box-shadow:var(--그림자-팝오버);display:flex;flex-direction:column;gap:var(--간격-10)}
 .in-c-pop.up{top:auto;bottom:calc(100% + var(--간격-6))}
 .in-c-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--간격-8)}
 .in-c-sw{box-sizing:border-box;height:var(--크기-30);margin:0;padding:0;border:0;border-radius:var(--모서리-8);background:var(--bg);box-shadow:inset 0 0 0 var(--선-1) var(--ink);color:var(--회색-1);display:flex;align-items:center;justify-content:center;cursor:pointer;outline:none}
@@ -29,14 +29,14 @@ export const colorCss = css`
 .in-c-pre{display:flex;flex-wrap:wrap;gap:var(--간격-4)}
 .in-c-pre:empty{display:none}
 .in-c-pre button{box-sizing:border-box;width:var(--크기-22);height:var(--크기-22);margin:0;padding:0;border:0;border-radius:var(--모서리-6);background:var(--bg);box-shadow:inset 0 0 0 var(--선-1) var(--그림자-검정-08);cursor:pointer}
-.in-c-in{box-sizing:border-box;min-width:0;height:var(--크기-32);margin:0;padding:0 var(--간격-10);border:var(--선-테두리);border-radius:var(--모서리-6);background:var(--회색-1);font:inherit;font-size:var(--글자-13);color:var(--회색-9);outline:none}
+.in-c-in{box-sizing:border-box;min-width:0;height:var(--크기-32);margin:0;padding:0 var(--간격-10);border:var(--선-테두리);border-radius:var(--모서리-2);background:var(--회색-1);font:inherit;font-size:var(--글자-13);color:var(--회색-9);outline:none}
 .in-c-in:focus{border-color:var(--강조)}
 .in-c-row{display:flex;align-items:center;gap:var(--간격-8)}
 .in-c-row .in-c-in{flex:1}
 .in-c-rgb{flex:none;width:var(--크기-32);height:var(--크기-32);margin:0;padding:0;border:0;background:transparent;cursor:pointer}
 .in-c-err{font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);line-height:var(--글자꼴-세부설명-줄높이);color:var(--ink)}
 .in-c-err:empty{display:none}
-.in-c-do{flex:1;height:var(--크기-32);margin:0;padding:0 var(--간격-칸여백);border:var(--선-테두리);border-radius:var(--모서리-6);background:var(--회색-1);font:inherit;font-size:var(--글자-13);font-weight:var(--굵기-600);color:var(--회색-8);cursor:pointer}
+.in-c-do{flex:1;height:var(--크기-32);margin:0;padding:0 var(--간격-칸여백);border:var(--선-테두리);border-radius:var(--모서리-2);background:var(--회색-1);font:inherit;font-size:var(--글자-13);font-weight:var(--굵기-600);color:var(--회색-8);cursor:pointer}
 .in-c-do.go{border-color:transparent;background:var(--강조);color:var(--강조-위글자)}
 `;
 /* 정해진 10색의 색 = 값 이름(옛 고정 10색의 점 색 — tools/menus/parts/core/04-js.txt OPTPAL0 여섯째 값) */

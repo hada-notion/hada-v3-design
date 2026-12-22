@@ -7,10 +7,10 @@
 // 자리가 무엇인지 모른다. 자리마다 다른 것은 넘겨받는 값(size · 상자)뿐이다.
 // 모양 원본: tools/parts/tpl/long-text.html(보기 = 줄 바꿈 그대로 · 더 보기 단추 / 입력칸) · tools/menus/parts/prop-lib.js propLongCss(가장 낮은 높이 88 · 안쪽 2 굵기 강조 테두리 · 흰 바탕 · 세로 손잡이)
 //   · propLongFit(글 높이와 기억한 높이 중 큰 쪽) · propLongBind(손잡이를 끈 뒤 높이 기억) · tools/parts/gen-p23.cjs(채움 칸 자리 표시 · 글자 수 '24/50')
-import { css, esc, style } from "../../core/dom.js?v=eeeaeca7";
-import { N } from "../../values/values.js?v=eeeaeca7";
-import { textCss } from "../text/draw.js?v=eeeaeca7";   /* 오류 한 줄(.in-t-err)은 ① 글의 모양을 같이 쓴다 */
-import * as L from "./logic.mjs?v=eeeaeca7";
+import { css, esc, style } from "../../core/dom.js?v=ba819314";
+import { N } from "../../values/values.js?v=ba819314";
+import { textCss } from "../text/draw.js?v=ba819314";   /* 오류 한 줄(.in-t-err)은 ① 글의 모양을 같이 쓴다 */
+import * as L from "./logic.mjs?v=ba819314";
 
 export const longCss = css`
 .in-lt{position:relative;min-width:0;color:var(--ink)}

@@ -8,11 +8,11 @@
 // 닫힌 모습: 옵션 = 색 칩(고정 10색 · 색 이름은 선택지의 c) · 이어진 값(kind 가 있는 값) = 밑줄 글. 자리가 무엇인지 모른다.
 // 모양 원본: tools/parts/tpl/pick-rows.html(줄 높이 32 · 묶음 머리 · 방향키 자리 바탕 · ✓) · tools/menus/parts/opt-lib.js optChipCss(칩 24 · 좌우 8 · 모서리 6 · 12/600) · tools/menus/parts/core/04-js.txt OPTPAL0(10색)
 //   · tools/menus/parts/title-row.html 칸 목록 상자(안쪽 4 · 모서리 큰 · 팝오버 그림자 · 폭 320까지) · 찾기 칸 = 시안 Inputs ③(높이 32 · 종이 바탕)
-import { css, esc, style } from "../../core/dom.js?v=eeeaeca7";
-import { clipOf } from "../../core/pop.js?v=eeeaeca7";
-import { icon } from "../../icons/icon.js?v=eeeaeca7";
-import { faceCss } from "../face.js?v=eeeaeca7";
-import * as L from "./logic.mjs?v=eeeaeca7";
+import { css, esc, style } from "../../core/dom.js?v=ba819314";
+import { clipOf } from "../../core/pop.js?v=ba819314";
+import { icon } from "../../icons/icon.js?v=ba819314";
+import { faceCss } from "../face.js?v=ba819314";
+import * as L from "./logic.mjs?v=ba819314";
 
 export const pickCss = css`
 .pk{box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);outline:none;cursor:pointer;font-size:var(--글자-14);color:var(--회색-9)}
@@ -23,12 +23,12 @@ export const pickCss = css`
 .pk-ic{flex:none;display:inline-flex;color:var(--회색-6)}
 .pk-chip{display:inline-flex;align-items:center;box-sizing:border-box;flex:0 1 auto;min-width:0;height:var(--크기-24);padding:0 var(--간격-기본);border-radius:var(--모서리-6);font-size:var(--글자-12);font-weight:var(--굵기-600);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--bg);color:var(--ink)}
 .pk-link{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-underline-offset:var(--간격-2)}
-.pk-pop{position:absolute;left:var(--pop-x,0);top:calc(100% + var(--간격-붙임));z-index:var(--층-팝오버);box-sizing:border-box;min-width:100%;width:max-content;max-width:var(--크기-320);max-height:var(--크기-320);display:flex;flex-direction:column;gap:var(--간격-붙임);padding:var(--간격-붙임);background:var(--회색-1);border-radius:var(--모서리-큰);box-shadow:var(--그림자-팝오버);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);cursor:default}
+.pk-pop{position:absolute;left:var(--pop-x,0);top:calc(100% + var(--간격-붙임));z-index:var(--층-팝오버);box-sizing:border-box;min-width:100%;width:max-content;max-width:var(--크기-320);max-height:var(--크기-320);display:flex;flex-direction:column;gap:var(--간격-붙임);padding:var(--간격-붙임);background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-팝오버);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);cursor:default}
 .pk-pop.up{top:auto;bottom:calc(100% + var(--간격-붙임))}
-.pk-find{flex:none;box-sizing:border-box;width:100%;height:var(--크기-32);margin:0;padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-기본);outline:none;background:var(--바탕-종이);font:inherit;color:var(--회색-9);caret-color:var(--강조)}
+.pk-find{flex:none;box-sizing:border-box;width:100%;height:var(--크기-32);margin:0;padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-2);outline:none;background:var(--바탕-종이);font:inherit;color:var(--회색-9);caret-color:var(--강조)}
 .pk-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:var(--간격-붙임)}
 .pk-hd{flex:none;padding:var(--간격-기본) var(--간격-칸여백) var(--간격-붙임);font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);color:var(--회색-6)}
-.pk-row{flex:none;display:flex;align-items:center;gap:var(--간격-기본);height:var(--크기-32);padding:0 var(--간격-기본);border-radius:var(--모서리-기본);white-space:nowrap;color:var(--ink);background:var(--bg);cursor:pointer}
+.pk-row{flex:none;display:flex;align-items:center;gap:var(--간격-기본);height:var(--크기-32);padding:0 var(--간격-기본);border-radius:var(--모서리-2);white-space:nowrap;color:var(--ink);background:var(--bg);cursor:pointer}
 .pk-row.off{cursor:default}
 .pk-dot{flex:none;width:var(--간격-10);height:var(--간격-10);border-radius:var(--모서리-둥근);background:var(--bg)}
 .pk-t{min-width:0;overflow:hidden;text-overflow:ellipsis}

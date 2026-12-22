@@ -4,9 +4,9 @@
 //     cb(효과) = open(판이 열림 — 부르는 쪽이 body 를 그리고 초점을 잡음) · close(판이 닫힘) · notice{text}(못 고치는 칸을 누름)
 //   판 자리는 자리가 --pop-x · --pop-y 로 건넬 수 있다(없으면 닫힌 모습 바로 아래 왼쪽 맞춤).
 //   닫기: Esc · 판 밖 누름. 못 고침(ro)이면 자물쇠가 보이고 판이 열리지 않는다.
-import { css, style, esc } from "../../core/dom.js?v=eeeaeca7";
-import { icon } from "../../icons/icon.js?v=eeeaeca7";
-import { faceCss } from "../face.js?v=eeeaeca7";
+import { css, style, esc } from "../../core/dom.js?v=ba819314";
+import { icon } from "../../icons/icon.js?v=ba819314";
+import { faceCss } from "../face.js?v=ba819314";
 
 export const popCss = css`
 .in-pf{box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-기본);width:100%;min-width:0;height:var(--크기-36);margin:0;border:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);background:transparent;font:inherit;color:var(--회색-9);text-align:left;cursor:pointer;outline:none}
@@ -16,7 +16,7 @@ export const popCss = css`
 .in-pf-t.ph{color:var(--회색-5)}
 .in-pf-t.warn{color:var(--주황-7)}
 .in-pf-i{flex:none;display:flex;color:var(--회색-5)}
-.in-pf-pop{position:absolute;left:var(--pop-x,0);top:var(--pop-y,calc(100% + var(--간격-4)));z-index:var(--층-팝오버);box-sizing:border-box;max-width:calc(100vw - var(--간격-24));padding:var(--간격-12);border-radius:var(--모서리-12);background:var(--회색-1);box-shadow:var(--그림자-팝오버)}
+.in-pf-pop{position:absolute;left:var(--pop-x,0);top:var(--pop-y,calc(100% + var(--간격-4)));z-index:var(--층-팝오버);box-sizing:border-box;max-width:calc(100vw - var(--간격-24));padding:var(--간격-12);border-radius:var(--모서리-4);background:var(--회색-1);box-shadow:var(--그림자-팝오버)}
 .in-pf-pop[hidden]{display:none}
 `;
 
