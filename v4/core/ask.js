@@ -7,12 +7,12 @@ import { icon } from "../icons/icon.js";
 
 const askCss = css`
 .ak{position:fixed;inset:0;z-index:var(--층-창);background:var(--그림자-회색9-32);display:flex;align-items:center;justify-content:center;font-family:var(--글꼴-기본);color:var(--회색-9)}
-.ak-w{width:min(var(--창폭-작은),calc(100vw - 2 * var(--간격-묶음)));box-sizing:border-box;background:var(--회색-1);border-radius:var(--모서리-큰);box-shadow:var(--그림자-창);max-height:calc(100vh - 2 * var(--간격-묶음));padding:var(--간격-틀);display:flex;flex-direction:column;gap:var(--간격-묶음)}
+.ak-w{width:min(var(--창폭-작은),calc(100vw - 2 * var(--간격-묶음)));box-sizing:border-box;background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-창);max-height:calc(100vh - 2 * var(--간격-묶음));padding:var(--간격-틀);display:flex;flex-direction:column;gap:var(--간격-묶음)}
 .ak-t{font-size:var(--글자꼴-소제목-크기);font-weight:var(--글자꼴-소제목-굵기);line-height:var(--글자꼴-소제목-줄높이)}
 .ak-s{font-size:var(--글자꼴-세부설명-크기);color:var(--회색-6)}
 .ak-l{margin:0;padding:0 0 0 var(--간격-묶음);display:flex;flex-direction:column;gap:var(--간격-붙임);font-size:var(--글자꼴-본문-크기);min-height:0;overflow-y:auto}
 .ak-f{display:flex;justify-content:flex-end;gap:var(--간격-기본)}
-.ak-b{height:var(--크기-36);padding:0 var(--간격-묶음);border:var(--선-테두리);border-radius:var(--모서리-기본);background:var(--회색-1);color:var(--회색-8);font-family:inherit;font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);display:inline-flex;align-items:center;gap:var(--간격-붙임);cursor:pointer}
+.ak-b{height:var(--크기-36);padding:0 var(--간격-묶음);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1);color:var(--회색-8);font-family:inherit;font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);display:inline-flex;align-items:center;gap:var(--간격-붙임);cursor:pointer}
 .ak-b.ok{border-color:var(--강조);background:var(--강조);color:var(--회색-1)}
 .ak-b:disabled{border-color:var(--회색-3);background:var(--회색-2);color:var(--회색-5);cursor:default}
 `;

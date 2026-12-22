@@ -31,7 +31,7 @@ export const academyCss = css`
 .ac-br[aria-checked="true"] .ac-nm b{font-weight:var(--굵기-700)}
 .ac-nm span{font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6)}
 .ac-br>svg{color:var(--강조)}
-.ac-row{height:var(--크기-44);display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-기본);background:transparent;cursor:pointer;text-align:left;font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);color:var(--회색-9);font-family:inherit}
+.ac-row{height:var(--크기-44);display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-4);background:transparent;cursor:pointer;text-align:left;font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);color:var(--회색-9);font-family:inherit}
 .ac-row.add{color:var(--강조)}
 .ac-row i{flex:1}
 .ac-row small{font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6)}

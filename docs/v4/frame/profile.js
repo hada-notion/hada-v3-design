@@ -2,9 +2,9 @@
 //   profileBtn({ name, init, img, open }) · profileMenu({ name, init, img, mail, role, tone, where }) → 글
 //   눌림 이름(data-act): prof(단추) · profx(닫기 바탕 · 내 프로필 · 내 알림 설정 · 하다에 문의하기) · logout
 // 원본: project/Full.dc.html ▼틀:위 122줄(prof-btn) · 126~141줄(prof-menu)
-import { css, esc } from "../core/dom.js?v=8b5d25c7";
-import { icon } from "../icons/icon.js?v=8b5d25c7";
-import { shut, box, line } from "./popover.js?v=8b5d25c7";
+import { css, esc } from "../core/dom.js?v=75944f77";
+import { icon } from "../icons/icon.js?v=75944f77";
+import { shut, box, line } from "./popover.js?v=75944f77";
 export const profileCss = css`
 .pf-btn{height:var(--크기-44);display:flex;align-items:center;gap:var(--간격-기본);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-기본);background:transparent;cursor:pointer;font-family:inherit}
 .pf-btn[aria-expanded="true"]{background:var(--회색-2)}
@@ -17,9 +17,9 @@ export const profileCss = css`
 .pf-id{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.4}
 .pf-id b{font-size:var(--글자꼴-소제목-크기);font-weight:var(--글자꼴-소제목-굵기)}
 .pf-id span{font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pf-role{padding:var(--간격-붙임) var(--간격-기본);border-radius:var(--모서리-기본);background:var(--bg);color:var(--ink);font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기)}
-.pf-where{margin:0 var(--간격-칸여백) var(--간격-기본);padding:var(--간격-기본) var(--간격-칸여백);border-radius:var(--모서리-기본);background:var(--바탕-종이);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6);line-height:1.5}
-.pf-item{box-sizing:border-box;width:100%;height:var(--크기-40);display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-기본);background:transparent;font:inherit;font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:inherit;text-align:left;cursor:pointer}
+.pf-role{padding:var(--간격-붙임) var(--간격-기본);border-radius:var(--모서리-4);background:var(--bg);color:var(--ink);font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기)}
+.pf-where{margin:0 var(--간격-칸여백) var(--간격-기본);padding:var(--간격-기본) var(--간격-칸여백);border-radius:var(--모서리-4);background:var(--바탕-종이);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6);line-height:1.5}
+.pf-item{box-sizing:border-box;width:100%;height:var(--크기-40);display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-4);background:transparent;font:inherit;font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:inherit;text-align:left;cursor:pointer}
 .pf-item i{flex:1}
 .pf-item small{font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6)}
 `;

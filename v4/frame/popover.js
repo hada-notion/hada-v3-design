@@ -4,7 +4,7 @@
 import { css, esc } from "../core/dom.js";
 export const popoverCss = css`
 .pop-shut{position:absolute;inset:0;z-index:var(--층-팝오버-밑);border:0;background:transparent;cursor:default}
-.pop{position:absolute;z-index:var(--층-팝오버);box-sizing:border-box;background:var(--회색-1);border-radius:var(--모서리-큰);box-shadow:var(--그림자-메뉴);padding:var(--간격-기본);display:flex;flex-direction:column}
+.pop{position:absolute;z-index:var(--층-팝오버);box-sizing:border-box;background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-메뉴);padding:var(--간격-기본);display:flex;flex-direction:column}
 .pop-line{height:var(--선-1);background:var(--회색-2);margin:var(--간격-기본) var(--간격-붙임)}
 `;
 export const shut = (act) => '<button type="button" class="pop-shut" data-act="' + act + '" aria-label="메뉴 닫기"></button>';

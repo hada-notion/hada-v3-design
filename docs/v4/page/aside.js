@@ -3,8 +3,8 @@
 // 원본: tools/parts/tpl/aside-head.html(보조창 머리 — 여백 16 24 12 · 표지 32 · 제목 16 굵게 줄높이 18 · 소속 12 줄높이 14 · 단추 28 아이콘 16) · tools/menus/parts/aside-lib.js(폭 380 · 왼쪽 선 · 본문 여백 24)
 // 자리 기준: 서버 저장소 docs/결정/화면/머리접기-보조창-단추.md(보조창 머리 = ⤢ · ⋯ · X 를 제목 줄 끝)
 // 지금 없는 것: 폭 끌기 손잡이 · 보조창 안 탭 줄 · ⋯ 메뉴(단추만)
-import { css, esc } from "../core/dom.js?v=8b5d25c7";
-import { icon } from "../icons/icon.js?v=8b5d25c7";
+import { css, esc } from "../core/dom.js?v=75944f77";
+import { icon } from "../icons/icon.js?v=75944f77";
 export const asideCss = css`
 .as{position:relative;width:var(--보조창-폭-기본);flex:none;box-sizing:border-box;display:flex;flex-direction:column;min-height:0;background:var(--회색-1);border-left:var(--선-구분)}
 .as-slot{display:contents}

@@ -9,9 +9,9 @@
  * 몸짓: '/' 블록 메뉴 · '{' 채움 칸 · 글자를 고르면 서식 막대(굵게 · 기울임 · 밑줄 · 취소선 · 링크 · 색) · 줄임('# ' · '## ' · '- ' · '1. ' · '[] ' · '> ' · '---')
  *   Esc = 블록 고름(↑↓ · Shift+↑↓ · Enter · Del · Ctrl+D · Ctrl+C/X · Ctrl+A) · Ctrl+Shift+↑↓ 옮기기 · Ctrl+Shift+0~8 블록 종류 · Ctrl+/ 단축키 안내 · 마크다운 붙여넣기 = 블록으로
  * 원본: tools/editor/hada-doc.js · 도면: 서버 저장소 docs/기준/화면/편집기-261219.md */
-import { css } from '../../core/dom.js?v=8b5d25c7';
-import { icon } from '../../icons/icon.js?v=8b5d25c7';
-import { BLOCKS, TAG, COLORS, HELP, esc, colorOk, linkOk, blockName, shortcut, trigger, menuItems, menuStep, keyCmd, selCmd, selRange, selSet, selGo, selExtend, moveStep, dupSel, afterRemove, turnTo, numbers, enterRule, backToText, todoHit, callHit, dropAt, dropMoves, chipHtml, previewHtml, toMd, pasteParts, parseValue } from './logic.mjs?v=8b5d25c7';
+import { css } from '../../core/dom.js?v=75944f77';
+import { icon } from '../../icons/icon.js?v=75944f77';
+import { BLOCKS, TAG, COLORS, HELP, esc, colorOk, linkOk, blockName, shortcut, trigger, menuItems, menuStep, keyCmd, selCmd, selRange, selSet, selGo, selExtend, moveStep, dupSel, afterRemove, turnTo, numbers, enterRule, backToText, todoHit, callHit, dropAt, dropMoves, chipHtml, previewHtml, toMd, pasteParts, parseValue } from './logic.mjs?v=75944f77';
 (function () {
   if (typeof customElements === 'undefined' || customElements.get('hada-doc')) return;
   const CSS = css`
@@ -41,10 +41,10 @@ import { BLOCKS, TAG, COLORS, HELP, esc, colorOk, linkOk, blockName, shortcut, t
   .ed div[data-t="call"]:not([data-i])::before,.ed div[data-t="call"][data-i=""]::before{content:'';}
   .ed div[data-t="call"][data-i=""]{padding-left:var(--간격-14)}
   .ed div[data-t="call"][data-i=""]:hover::before{content:'＋';left:calc(-1 * var(--간격-2));width:var(--크기-16);font-size:var(--글자-12);color:var(--편집기-자리글)}
-  .cm{position:fixed;z-index:var(--층-팝오버);width:var(--크기-236);padding:var(--간격-8);background:var(--회색-1);border:var(--선-구분);border-radius:var(--모서리-10);box-shadow:var(--편집기-그림자-상자);font-size:var(--글자-12);color:var(--편집기-메뉴글)}
+  .cm{position:fixed;z-index:var(--층-팝오버);width:var(--크기-236);padding:var(--간격-8);background:var(--회색-1);border:var(--선-구분);border-radius:var(--모서리-4);box-shadow:var(--편집기-그림자-상자);font-size:var(--글자-12);color:var(--편집기-메뉴글)}
   .cm .hd{padding:var(--간격-2) var(--간격-4) var(--간격-6);font-weight:var(--굵기-600);color:var(--편집기-흐린글)}
   .cm .row{display:flex;flex-wrap:wrap;gap:var(--간격-4);margin-bottom:var(--간격-8)}
-  .cm button{border:0;background:transparent;border-radius:var(--모서리-6);cursor:pointer;font:inherit}
+  .cm button{border:0;background:transparent;border-radius:var(--모서리-4);cursor:pointer;font:inherit}
   .cm .ic{width:var(--크기-30);height:var(--크기-30);font-size:var(--글자-17)}.cm .ic:hover,.cm .ic[data-on="1"]{background:var(--회색-2)}
   .cm .no{height:var(--크기-30);padding:0 var(--간격-8);color:var(--편집기-메뉴글)}.cm .no:hover,.cm .no[data-on="1"]{background:var(--회색-2)}
   .cm .sw{width:var(--크기-22);height:var(--크기-22);border-radius:var(--모서리-4);box-shadow:var(--편집기-고리-옅은)}.cm .sw[data-on="1"]{box-shadow:var(--편집기-고리-고름)}
@@ -56,25 +56,25 @@ import { BLOCKS, TAG, COLORS, HELP, esc, colorOk, linkOk, blockName, shortcut, t
   .fill::before{content:'{';opacity:.5;margin-right:var(--간격-1)}.fill::after{content:'}';opacity:.5;margin-left:var(--간격-1)}
   .fv{background:var(--편집기-미리-바탕);border-radius:var(--모서리-3);box-shadow:var(--편집기-미리-고리)}
   .ro .ed>*:not([data-t="call"]):hover{background:transparent}
-  .pop{position:fixed;z-index:var(--층-팝오버);background:var(--회색-1);border-radius:var(--모서리-10);box-shadow:var(--그림자-메뉴);padding:var(--간격-4);font-size:var(--글자-13)}
+  .pop{position:fixed;z-index:var(--층-팝오버);background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-메뉴);padding:var(--간격-4);font-size:var(--글자-13)}
   .menu{width:var(--크기-240);max-height:var(--크기-320);overflow:auto}
   .menu .hd{padding:var(--간격-6) var(--간격-8) var(--간격-4);font-size:var(--글자-11);color:var(--편집기-흐린글)}
-  .menu button{display:flex;align-items:center;gap:var(--간격-10);width:100%;padding:var(--간격-6) var(--간격-8);border:0;border-radius:var(--모서리-6);background:transparent;font:inherit;text-align:left;cursor:pointer;color:var(--회색-9)}
+  .menu button{display:flex;align-items:center;gap:var(--간격-10);width:100%;padding:var(--간격-6) var(--간격-8);border:0;border-radius:var(--모서리-4);background:transparent;font:inherit;text-align:left;cursor:pointer;color:var(--회색-9)}
   .menu button[data-on="1"]{background:var(--편집기-고름)}
-  .menu i{width:var(--크기-28);height:var(--크기-28);flex:none;border:var(--선-구분);border-radius:var(--모서리-6);display:flex;align-items:center;justify-content:center;background:var(--회색-1)}
+  .menu i{width:var(--크기-28);height:var(--크기-28);flex:none;border:var(--선-구분);border-radius:var(--모서리-4);display:flex;align-items:center;justify-content:center;background:var(--회색-1)}
   .menu small{display:block;color:var(--편집기-흐린글);font-size:var(--글자-12)}
   .menu .no{padding:var(--간격-8);color:var(--편집기-흐린글)}
   .fmt{display:flex;flex-direction:column;padding:var(--간격-3)}
   .fmt .fr{display:flex;align-items:center;gap:var(--간격-2)}
   .fmt .sep{width:var(--크기-1);height:var(--크기-18);background:var(--틀-고리);margin:0 var(--간격-3)}
-  .fmt button{width:var(--크기-28);height:var(--크기-28);display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:var(--모서리-6);background:transparent;font:inherit;cursor:pointer;color:var(--편집기-막대글)}
+  .fmt button{width:var(--크기-28);height:var(--크기-28);display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:var(--모서리-4);background:transparent;font:inherit;cursor:pointer;color:var(--편집기-막대글)}
   .fmt button svg{display:block}
   .fmt button:hover,.fmt button[data-on="1"]{background:var(--편집기-고름)}
   .fmt .cp{display:none;flex-direction:column;gap:var(--간격-6);padding:var(--간격-8) var(--간격-6) var(--간격-4);border-top:var(--선-구분);margin-top:var(--간격-3)}
   .fmt[data-cp="1"] .cp{display:flex}
   .fmt .cp b{font-size:var(--글자-11);font-weight:var(--굵기-600);color:var(--편집기-흐린글)}
   .fmt .cp .sw{display:flex;gap:var(--간격-4)}
-  .fmt .cp .sw button{width:var(--크기-22);height:var(--크기-22);border-radius:var(--모서리-5);box-shadow:var(--고리-안쪽);font-size:var(--글자-12);font-weight:var(--굵기-600);background:var(--회색-1)}
+  .fmt .cp .sw button{width:var(--크기-22);height:var(--크기-22);border-radius:var(--모서리-4);box-shadow:var(--고리-안쪽);font-size:var(--글자-12);font-weight:var(--굵기-600);background:var(--회색-1)}
   span[data-bc]{border-radius:var(--모서리-3);padding:0 var(--간격-1)}
   span[data-fc="gray"],.fmt .cp .sw [data-fc="gray"]{color:var(--편집기-글-회색)}
   span[data-bc="gray"],.fmt .cp .sw [data-bc="gray"],.cm .sw[data-k="gray"],.ed div[data-t="call"][data-k="gray"]{background:var(--편집기-바탕-회색)}
@@ -126,7 +126,7 @@ import { BLOCKS, TAG, COLORS, HELP, esc, colorOk, linkOk, blockName, shortcut, t
   .ed>[data-bs="1"],.ed>[data-bs="1"]:hover{background:var(--편집기-블록고름) !important}
   .fmt .lk{display:none;align-items:center;gap:var(--간격-4);padding:var(--간격-6) var(--간격-4) var(--간격-2);border-top:var(--선-구분);margin-top:var(--간격-3)}
   .fmt[data-lk="1"] .lk{display:flex}
-  .fmt .lk input{flex:1;min-width:0;height:var(--크기-28);padding:0 var(--간격-8);border:var(--선-테두리);border-radius:var(--모서리-6);background:var(--회색-1);font:inherit;font-size:var(--글자-13);color:var(--회색-9);outline:none}
+  .fmt .lk input{flex:1;min-width:0;height:var(--크기-28);padding:0 var(--간격-8);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1);font:inherit;font-size:var(--글자-13);color:var(--회색-9);outline:none}
   .fmt .lk input:focus{border-color:var(--강조)}
   .fmt .lk button{width:auto;padding:0 var(--간격-8);font-size:var(--글자-12)}
   .fmt .ca{position:relative;display:block}

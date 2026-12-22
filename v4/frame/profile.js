@@ -17,9 +17,9 @@ export const profileCss = css`
 .pf-id{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.4}
 .pf-id b{font-size:var(--글자꼴-소제목-크기);font-weight:var(--글자꼴-소제목-굵기)}
 .pf-id span{font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pf-role{padding:var(--간격-붙임) var(--간격-기본);border-radius:var(--모서리-기본);background:var(--bg);color:var(--ink);font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기)}
-.pf-where{margin:0 var(--간격-칸여백) var(--간격-기본);padding:var(--간격-기본) var(--간격-칸여백);border-radius:var(--모서리-기본);background:var(--바탕-종이);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6);line-height:1.5}
-.pf-item{box-sizing:border-box;width:100%;height:var(--크기-40);display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-기본);background:transparent;font:inherit;font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:inherit;text-align:left;cursor:pointer}
+.pf-role{padding:var(--간격-붙임) var(--간격-기본);border-radius:var(--모서리-4);background:var(--bg);color:var(--ink);font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기)}
+.pf-where{margin:0 var(--간격-칸여백) var(--간격-기본);padding:var(--간격-기본) var(--간격-칸여백);border-radius:var(--모서리-4);background:var(--바탕-종이);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6);line-height:1.5}
+.pf-item{box-sizing:border-box;width:100%;height:var(--크기-40);display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-4);background:transparent;font:inherit;font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:inherit;text-align:left;cursor:pointer}
 .pf-item i{flex:1}
 .pf-item small{font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6)}
 `;
