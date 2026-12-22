@@ -3,7 +3,7 @@
 //     box = 표가 들어갈 상자(크기는 자리 몫). o = { rows [줄 열쇠], cols [작동 층 cols + label 열 이름 · align '오른쪽' · lead 이름 열(조금 굵게)], sel, multiCol, linkGo,
 //       text(줄 열쇠, 열 열쇠) → 칸에 보일 글, html(줄 열쇠, 열 열쇠) → 칸에 그릴 글(HTML — 입력기의 닫힌 모습) 또는 null(= text 그대로), keys = 키를 받을 요소(입력기가 만든 쉬는 입력 요소 — 표는 고른 칸에 놓고 키만 듣는다),
 //       none() = 줄이 하나도 없을 때 머리 아래 한 줄(HTML — 그릴 때마다 물음), add = 표 끝에 '+ 추가' 한 줄을 둘지(누름 = 효과 addRow),
-//       open(req) = 입력기 여는 함수, onSel(고른 칸) = 고른 칸이 바뀔 때, fx(효과, 브라우저 이벤트) = 자리가 받을 효과(복사 · 붙여넣기는 그 이벤트의 clipboardData 를 씀 · aside · copy · paste · clear · fill · undo · redo · notice · addRow · rowMenu · colWidth · colOrder …) }
+//       open(req) = 입력기 여는 함수, onSel(고른 칸) = 고른 칸이 바뀔 때, fx(효과, 브라우저 이벤트) = 자리가 받을 효과(복사 · 붙여넣기는 그 이벤트의 clipboardData 를 씀 · aside · copy · paste · clear · fill · undo · redo · notice · addRow · rowMenu · filterCol · colWidth · colOrder …) }
 //     req = { row, col, how, text?, rows?, host 그 칸 상자, el 키 받는 요소, close(how: enter | tab | shift-tab | esc | blur) }
 //   표는 입력기를 모른다. 값도 모른다(글은 text 로 물어 그리기만 하고, 바꾸는 일은 효과로 알린다).
 // 모양 원본: tools/parts/tpl/table-grid.html(머리 줄 · 줄 · 칸) · tools/menus/parts/core/01-markup.txt(.tbx-* 모양) · tools/menus/parts/grid-lib.js(줄 높이 · 고정 열 선)
@@ -21,9 +21,9 @@ import * as L from "./logic.mjs";
 export const tableCss = css`
 .tbx{position:relative;overflow:auto;box-sizing:border-box;font-family:var(--글꼴-기본);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);background:var(--회색-1)}
 .tb-in{position:relative;width:max-content;min-width:0}
-.tb-hr{display:grid;grid-template-columns:var(--w);box-sizing:border-box;height:var(--크기-44);position:sticky;top:0;z-index:var(--층-겹침);background:var(--회색-1);border-top:var(--선-구분);border-bottom:var(--선-테두리)}
+.tb-hr{display:grid;grid-template-columns:var(--w);box-sizing:border-box;height:var(--크기-44);position:sticky;top:0;z-index:var(--층-겹침);background:var(--바탕-종이);border-top:var(--선-구분);border-bottom:var(--선-테두리)}
 .tb-hc{position:relative;box-sizing:border-box;display:flex;align-items:center;padding:0 var(--간격-묶음);font-size:var(--글자-12);font-weight:var(--굵기-500);color:var(--회색-6);white-space:nowrap;cursor:pointer;user-select:none;touch-action:none}
-.tb-hc.pin{position:sticky;z-index:var(--층-고정);background:var(--회색-1)}
+.tb-hc.pin{position:sticky;z-index:var(--층-고정);background:var(--바탕-종이)}
 .tb-hc.hm{z-index:var(--층-고정-위)}
 .tb-hc .mn{position:absolute;left:0;top:100%;margin-top:var(--간격-붙임)}
 .tb-hc.mv{background:var(--강조-연한바탕);color:var(--회색-9);z-index:var(--층-겹침-위)}
@@ -79,7 +79,7 @@ button.tb-end{cursor:pointer}
 `;
 const ROW_H = N["간격-칸여백"] * 2 + N["줄-21"];   /* 줄 높이(값 이름으로 셈 — 모양 글의 줄 높이와 같은 식) */
 const PAD_X = N["간격-묶음"];
-const HM_ICON = { sort: "swap", pin: "pin", hide: "eyeoff", group: "layers" };
+const HM_ICON = { sort: "swap", filter: "filter", pin: "pin", hide: "eyeoff", group: "layers" };
 const DRAG_MIN = 4, COL_MIN = 3, AGAIN_RS = 450, EDGE = 56, EDGE_STEP = 18, SETTLE = 170, HANDLE_HIT = 8;   /* 끌기 문턱 · 구분선 두 번 누르기 · 가장자리 굴림 — 부품 원본 그대로 */
 
 export function table(box, o) {
@@ -113,6 +113,7 @@ export function table(box, o) {
   function menuPick(k) {
     const col = hm, m = L.headMenu(s, col).find((x) => x.k === k); if (!m || m.off) return;
     if (k === "sort") send({ type: "sortCol", col });
+    else if (k === "filter") { menuSet(null); apply([{ t: "filterCol", col }]); }   /* 필터 판은 페이지가 띄움 */
     else if (k === "pin") send({ type: "colPin", col: m.on ? null : col });
     else if (k === "hide") send({ type: "colHide", col });
     else if (k === "group") send({ type: "group", col });
