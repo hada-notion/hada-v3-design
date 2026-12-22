@@ -31,16 +31,16 @@ import { fieldErr } from './logic.mjs';
 .hint:empty{display:none}
 .row{display:flex;align-items:center;min-height:var(--크기-44);gap:var(--간격-12);position:relative}
 .lb{width:var(--크기-76);flex:none;font-size:var(--글자-13);color:var(--회색-6)}
-.pop{position:absolute;left:var(--간격-88);top:var(--크기-112);margin-top:0;width:var(--크기-292);background:var(--회색-1);border-radius:var(--모서리-12);box-shadow:var(--그림자-메뉴);padding:var(--간격-12);z-index:var(--층-팝오버);display:none}
+.pop{position:absolute;left:var(--간격-88);top:var(--크기-112);margin-top:0;width:var(--크기-292);background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-메뉴);padding:var(--간격-12);z-index:var(--층-팝오버);display:none}
 .pop.on{display:block}
 .ph2{display:flex;align-items:center;margin-bottom:var(--간격-6)}
 .ph2 b{flex:1;text-align:center;font-size:var(--글자-14)}
-.pn{width:var(--크기-28);height:var(--크기-28);border:0;border-radius:var(--모서리-6);background:transparent;color:var(--회색-6);display:flex;align-items:center;justify-content:center}
+.pn{width:var(--크기-28);height:var(--크기-28);border:0;border-radius:var(--모서리-2);background:transparent;color:var(--회색-6);display:flex;align-items:center;justify-content:center}
 .pn:hover{background:var(--날짜판-올림)}
 .pw,.pd{display:grid;grid-template-columns:repeat(7,1fr)}
 .pw div{text-align:center;font-size:var(--글자-11);color:var(--회색-6);height:var(--크기-24);line-height:var(--크기-24)}
 .pd button{height:var(--크기-34);border:0;background:transparent;font-size:var(--글자-13);position:relative;color:var(--회색-9);padding:0}
-.pd button span{position:relative;z-index:var(--층-겹침);display:inline-flex;align-items:center;justify-content:center;width:var(--크기-30);height:var(--크기-30);border-radius:var(--모서리-원)}
+.pd button span{position:relative;z-index:var(--층-겹침);display:inline-flex;align-items:center;justify-content:center;width:var(--크기-30);height:var(--크기-30);border-radius:var(--모서리-4)}
 .pd button.o{color:var(--날짜판-흐린글)}
 .pd button.t span{box-shadow:inset 0 0 0 var(--선-1) var(--강조)}
 .pd button.rg::before{content:"";position:absolute;left:0;right:0;top:var(--간격-2);bottom:var(--간격-2);background:var(--날짜판-기간띠)}
@@ -51,9 +51,9 @@ import { fieldErr } from './logic.mjs';
 .pd button:hover:not(.ed) span{background:var(--날짜판-올림)}
 .tp{display:none;gap:var(--간격-8);height:var(--크기-240)}
 .tp.on{display:flex}
-.tc{flex:1;overflow-y:auto;border:var(--선-구분);border-radius:var(--모서리-8);padding:var(--간격-4)}
+.tc{flex:1;overflow-y:auto;border:var(--선-구분);border-radius:var(--모서리-2);padding:var(--간격-4)}
 .tc.act{border-color:var(--강조)}
-.tc button{display:block;width:100%;height:var(--크기-32);border:0;border-radius:var(--모서리-6);background:transparent;font-size:var(--글자-13);color:var(--회색-9);text-align:center}
+.tc button{display:block;width:100%;height:var(--크기-32);border:0;border-radius:var(--모서리-2);background:transparent;font-size:var(--글자-13);color:var(--회색-9);text-align:center}
 .tc button:hover{background:var(--날짜판-올림)}
 .tc button.on{background:var(--강조);color:var(--회색-1);font-weight:var(--굵기-700)}
 .ig{flex:1;min-width:0;display:flex;height:var(--크기-36);background:transparent;overflow:hidden}
@@ -90,14 +90,14 @@ import { fieldErr } from './logic.mjs';
 #pi.er{color:var(--빨강-7)}   /* 틀린 글로 붙잡은 동안의 오류 글 */
 .pf{display:flex;align-items:center;margin-top:var(--간격-8);padding-top:var(--간격-8);border-top:var(--선-구분);font-size:var(--글자-12);color:var(--회색-6);gap:var(--간격-8)}
 .pf .sp{flex:1}
-.tx{white-space:nowrap;border:0;background:transparent;color:var(--회색-6);font-size:var(--글자-12);padding:var(--간격-4) var(--간격-6);border-radius:var(--모서리-6)}
+.tx{white-space:nowrap;border:0;background:transparent;color:var(--회색-6);font-size:var(--글자-12);padding:var(--간격-4) var(--간격-6);border-radius:var(--모서리-2)}
 .tx:hover{background:var(--날짜판-올림)}
 .tx.pri{background:var(--강조);color:var(--회색-1);font-weight:var(--굵기-600);padding:var(--간격-6) var(--간격-12)}
 .hint{font-size:var(--글자-12);color:var(--회색-6);margin:calc(var(--간격-4) * -1) 0 0 var(--간격-88);min-height:var(--크기-18)}
 /* 달 꼴(month): 판 = 연도 머리 + 달 12개 3열(같은 달력 판의 한 꼴) */
 .pd.mg{grid-template-columns:repeat(3,1fr)}
 .pd.mg button{height:var(--크기-40)}
-.pd.mg button span{width:var(--크기-60);height:var(--크기-32);border-radius:var(--모서리-원)}
+.pd.mg button span{width:var(--크기-60);height:var(--크기-32);border-radius:var(--모서리-4)}
 .pd button.dis{color:var(--회색-3);cursor:default}
 .pd button.dis:hover span{background:transparent}
 :host([month]) .pw{display:none}

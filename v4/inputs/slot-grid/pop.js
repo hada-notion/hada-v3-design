@@ -16,7 +16,7 @@ export const popCss = css`
 .in-pf-t.ph{color:var(--회색-5)}
 .in-pf-t.warn{color:var(--주황-7)}
 .in-pf-i{flex:none;display:flex;color:var(--회색-5)}
-.in-pf-pop{position:absolute;left:var(--pop-x,0);top:var(--pop-y,calc(100% + var(--간격-4)));z-index:var(--층-팝오버);box-sizing:border-box;max-width:calc(100vw - var(--간격-24));padding:var(--간격-12);border-radius:var(--모서리-12);background:var(--회색-1);box-shadow:var(--그림자-팝오버)}
+.in-pf-pop{position:absolute;left:var(--pop-x,0);top:var(--pop-y,calc(100% + var(--간격-4)));z-index:var(--층-팝오버);box-sizing:border-box;max-width:calc(100vw - var(--간격-24));padding:var(--간격-12);border-radius:var(--모서리-4);background:var(--회색-1);box-shadow:var(--그림자-팝오버)}
 .in-pf-pop[hidden]{display:none}
 `;
 
