@@ -99,6 +99,7 @@ await T('옵션 고치기: 입력창 · 검색창 · 줄(손잡이 · 이름 · 
   await p.keyboard.press('Control+a'); await p.keyboard.type(n0[2]); await K(p, 'Enter'); eq(await q('.pk-menu').count(), 1, '겹친 이름은 그대로 열어 둠'); eq((await h.log()).endsWith('notice'), true);
   await p.keyboard.press('Control+a'); await p.keyboard.type('찾아옴'); await K(p, 'Enter'); eq(await q('.pk-menu').count(), 0); eq((await h.rows())[0], '찾아옴'); eq(await h.focus(), 'pk-find');
   await q('.pk-more').nth(1).click(); await tick(p); await p.keyboard.type('버림'); await K(p, 'Escape'); eq((await h.rows())[1], n0[2]); eq(await h.open(), true, '⋯ 판만 닫힘');
+  await q('.pk-more').nth(2).click(); await tick(p); await q('.pk-del').click(); await tick(p); eq(await q('.pk-menu').count(), 0); eq((await h.rows()).length, n0.length - 1, '삭제');
   await h.row('찾아옴'); eq(await h.saved(), '찾아옴'); eq(await h.open(), false);
 });
 await T('고른 채 Delete = 값 비우기 · 못 고치는 칸 = 열리지 않고 이유', async (p) => {

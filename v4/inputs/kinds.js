@@ -8,10 +8,10 @@ body{margin:0;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:
 .kd{display:flex;flex-direction:column;gap:var(--간격-묶음);max-width:var(--창폭-기본);padding:var(--간격-24) var(--간격-24) var(--크기-300)}
 `;
 
-/* 옵션을 고치는 자리의 흉내(고르기 판 edit): L 목록을 그 자리에서 바꿈. named = 이름 · 새 값도 됨 */
+/* 옵션을 고치는 자리의 흉내(고르기 판 edit): L 목록을 그 자리에서 바꿈. named = 이름 · 새 값 · 삭제도 됨 */
 export function memoryOpts(L, named) {
   const ok = Promise.resolve({ ok: true }), of = (v) => L.find((x) => x.v === v), E = { order: (vs) => { L.sort((a, b) => vs.indexOf(a.v) - vs.indexOf(b.v)); return ok; }, color: (v, c) => { of(v).c = c; return ok; } };
-  return named ? Object.assign(E, { add: (t) => { L.push({ v: t }); return ok; }, name: (v, t) => { of(v).v = t; return ok; } }) : E;
+  return named ? Object.assign(E, { add: (t) => { L.push({ v: t }); return ok; }, name: (v, t) => { of(v).v = t; return ok; }, remove: (v) => { L.splice(L.indexOf(of(v)), 1); return ok; } }) : E;
 }
 
 export function kinds(input, list, skip) {

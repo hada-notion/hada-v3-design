@@ -248,7 +248,7 @@ await t('옵션 고치기: 표 칸 · 보조창의 고르기 판에서 이름 ·
   await clear(); await opt('신청서').click(); await wait(); await page.keyboard.type('온라인'); await key('Enter'); await wait(200); eq(await rows(), ['방문', '전화상담', '신청서'], '거절 = 되돌림'); yes((await note()).includes('잠긴'), await note());
   await clear(); await page.locator('.pk-find').click(); await page.keyboard.type('현수막'); await key('Enter'); await wait(300); eq((await sent('create'))[0].items, [{ t: 'option_items', values: { list_key: 'inquiry_source', name: '현수막', ord: '4' } }]); eq(await page.evaluate(() => F.DB.s1.inquiry_source), '현수막'); eq(await chip(0), '현수막');
   await page.locator(M + '[data-pg="tool"][data-k="aside"]').click(); await wait(400); const openLine = async (n) => { await line(M + '.as ', n).click(); await wait(600); if (!(await page.locator('.pk-pop').count())) await line(M + '.as ', n).click(); await wait(); }; await openLine('문의 경로'); eq(await rows(), ['방문', '전화상담', '신청서', '현수막']); await shot('5-opt-aside'); await key('Escape');
-  await openLine('성별'); await opt('남').click(); await wait(); eq(await page.locator('.pk-menu .pk-name').count(), 0, '정해진 값 = 색 · 순서만'); await key('Escape'); await key('Escape');
+  await openLine('성별'); await opt('남').click(); await wait(); eq(await page.locator('.pk-menu .pk-name, .pk-menu .pk-del').count(), 0, '정해진 값 = 색 · 순서만'); await key('Escape'); await key('Escape');
   await page.evaluate(() => { F.poor = true; return F.open(); }); await wait(); await show(); await wait(); await key('Enter'); await wait(); eq([await page.locator('.pk-pop .pk-row').count(), await page.locator('.pk-grip, .pk-more').count()], [4, 0], '권한이 없으면 고르기만');
 });
 

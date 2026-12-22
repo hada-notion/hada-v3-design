@@ -49,7 +49,7 @@ function valsOf(v) {
 /* o = { v 지금 값(여럿이면 목록 또는 쉼표 글), opts 선택지, multi 여럿, kind 이어진 값 종류(줄마다 따로 주지 않을 때),
          find 'auto'(기본 — 후보 8개 넘으면 찾기 칸) | true | false, recent [최근 값…](자리가 기억해 둔 것 — 넘기면 최근 줄을 보임),
          add 목록 밖 글을 새 값으로 받음(옵션 칸), make 이어진 값 칸의 '○○ 새로 만들기' 줄(true 또는 { kind }), all 필터의 맨 위 '전체' 줄(true 또는 { t }),
-         lead [고정 첫 값…], edit 옵션을 여기서 고침 — 손잡이(순서) · ⋯(색 · 이름) · 늘 찾기 칸, named 이름도 고칠 수 있음, label 목록 이름(알림 글), empty 후보 없음 글,
+         lead [고정 첫 값…], edit 옵션을 여기서 고침 — 손잡이(순서) · ⋯(색 · 이름) · 늘 찾기 칸, named 이름 고치기 · 삭제도 됨, label 목록 이름(알림 글), empty 후보 없음 글,
          ro true | 이유 글(못 고침), roKind '자동'(계산된 값) | '고정'(기본) } */
 export function init(o) {
   o = o || {};
@@ -211,7 +211,7 @@ function onKey(s, ev) {
 }
 
 /* ev = { type:'key', key, ctrl, shift, composing } | { type:'input', text }(찾기 칸 글 전체) | { type:'open', text? } | { type:'toggle' }(칸 누름)
-        | { type:'pick', v } | { type:'pick', key }(줄 누름 — view 줄의 key) | { type:'move', v, to }(끌어 놓음) | { type:'menu', v, text }(⋯ 판 열기 · 닫기) | { type:'color', c }(⋯ 판에서 색 고름) | { type:'opts', opts, from, to }(선택지가 바뀜) | { type:'blur' } */
+        | { type:'pick', v } | { type:'pick', key }(줄 누름 — view 줄의 key) | { type:'move', v, to }(끌어 놓음) | { type:'menu', v, text }(⋯ 판 열기 · 닫기) | { type:'color', c }(⋯ 판에서 색 고름) | { type:'remove' }(⋯ 판의 삭제) | { type:'opts', opts, from, to }(선택지가 바뀜) | { type:'blur' } */
 export function on(s, ev) {
   ev = ev || {};
   switch (ev.type) {
@@ -232,6 +232,7 @@ export function on(s, ev) {
     case 'move': return moveRow(s, ev.v, ev.to);
     case 'menu': return menuTo(s, ev);
     case 'color': { const x = s.opts.find((y) => y.v === s.menu); return { s, fx: x && x.c !== ev.c ? [{ t: 'edit', v: x.v, c: ev.c }] : [] }; }
+    case 'remove': return s.named && s.menu != null ? { s: Object.assign({}, s, { menu: null }), fx: [{ t: 'remove', v: s.menu }] } : { s, fx: [] };
     case 'opts': return { s: reopt(s, ev), fx: [] };
     case 'blur': return s.open ? { s: shut(s), fx: [{ t: 'close' }] } : { s, fx: [] };   // 판 밖으로 나감 = 목록만 닫음
     default: return { s, fx: [] };

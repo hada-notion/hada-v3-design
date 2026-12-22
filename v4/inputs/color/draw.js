@@ -1,12 +1,13 @@
-// 입력기 ⑥ 색 — 그리기 층. 작동 층(logic.mjs)의 그릴 값을 닫힌 칸(색 점 + 이름)과 색 판(격자 + 색 추가)으로 그리고, DOM 일을 이벤트로 넣고, 효과를 처리한다.
+// 입력기 ⑥ 색 — 그리기 층. 작동 층(logic.mjs)의 그릴 값을 닫힌 칸(색 점 + 이름)과 색 판(색 줄 목록 + 새 색)으로 그리고, DOM 일을 이벤트로 넣고, 효과를 처리한다.
 //   colorInput(host, o, cb) → { send(ev), value(), view(), el, open(), close(), destroy() }
+//   colorRow(이름, 바탕, 고름, 속성 글) → 색 줄 하나(색 네모 · 이름 · ✓) — 고르기 판의 ⋯ 도 이것을 씀
 //   colorCell(o, 값) → 표 칸의 닫힌 모습(색 점 + 이름)
 //     host = 자리가 주는 상자(위치 · 크기는 자리 몫 — position:relative 인 상자. 색 판이 그 아래 · 자리가 없으면 위에 뜬다). o = 작동 층 init 에 넘기는 값 그대로 + label(칸 이름)
 //     cb(효과) = 자리가 받을 것: save{v} · addColor{n, hex} · notice{text} · enter(고르고 닫힘) · cancel(판만 닫힘) · drop(칸 밖 · 고름이 풀림) · next · prev(Tab). focus 는 여기서 바로 처리한다
 //   판을 여닫는 것은 이 층의 일이다: 고른 칸을 한 번 더 누르거나 Enter · Space = 열기(누름은 자리가 press 로 넣음 — 고르기 판과 같음), 색을 고르면(누름 · Enter · Space) 저장하고 닫힘, Esc · 칸 밖 누름 = 닫기만.
 //   못 고치는 칸은 판이 열리지 않는다 — 한 번 누름은 고르기만, 두 번 누름 · Enter · Space 는 이유 한 줄(notice), 자물쇠 · 계산 아이콘은 칸을 골랐을 때만 보인다.
 // 정해진 10색은 값 이름(TONE)으로만 그린다. 색코드는 학원이 더한 색 · 추천 색처럼 자리가 넘긴 자료에만 있다.
-// 모양 원본: tools/parts/color-pick-lib.js(색 점 · 고른 색 테두리 · #코드 칸 · RGB 고르기 · 안내 한 줄) · 서버 저장소 시안 Inputs.dc.html ⑥(닫힌 칸 · 다섯 칸 격자 · 점선 +)
+// 모양 원본: tools/parts/color-pick-lib.js(색 점 · 고른 색 테두리 · #코드 칸 · RGB 고르기 · 안내 한 줄) · 서버 저장소 시안 Inputs.dc.html ⑥(닫힌 칸) · 색 줄 목록과 + 새 색 = 대표가 고른 모양(261223)
 import { css, style, esc, put, on } from "../../core/dom.js";
 import { place } from "../../core/pop.js";
 import { icon } from "../../icons/icon.js";
@@ -25,11 +26,14 @@ export const colorCss = css`
 .in-c-ro{flex:none;display:none;color:var(--회색-6)}
 .in-c:focus .in-c-ro{display:flex}
 .in-c-pop{box-sizing:border-box;width:var(--pop-w);min-width:var(--크기-240);max-width:var(--크기-300);padding:var(--간격-10);border-radius:var(--모서리-4);background:var(--회색-1);box-shadow:var(--그림자-팝오버);display:flex;flex-direction:column;gap:var(--간격-10);cursor:default}
-.in-c-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--간격-8)}
-.in-c-sw{box-sizing:border-box;height:var(--크기-30);margin:0;padding:0;border:0;border-radius:var(--모서리-4);background:var(--bg);box-shadow:inset 0 0 0 var(--선-1) var(--그림자-검정-08);color:var(--회색-6);display:flex;align-items:center;justify-content:center;cursor:pointer;outline:none}
-.in-c-sw.on,.in-c-pre button.on{box-shadow:inset 0 0 0 var(--선-1) var(--그림자-검정-08),0 0 0 var(--선-굵게) var(--회색-1),0 0 0 calc(var(--선-굵게) * 2) var(--강조)}
-.in-c-sw:focus-visible:not(.on){box-shadow:0 0 0 var(--선-굵게) var(--회색-4)}
-.in-c-sw.add{background:transparent;box-shadow:none;border:var(--선-점선);color:var(--회색-6)}
+.in-c-grid{display:flex;flex-direction:column;max-height:var(--크기-380);overflow-y:auto;scroll-padding-bottom:var(--크기-32)}
+.in-c-gh{padding:var(--간격-4) var(--간격-기본);font-size:var(--글자-12);font-weight:var(--굵기-600);color:var(--회색-6)}
+.in-c-sw{flex:none;box-sizing:border-box;height:var(--크기-32);margin:0;padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;font:inherit;color:var(--회색-9);display:flex;align-items:center;gap:var(--간격-10);text-align:left;cursor:pointer;outline:none}
+.in-c-sw:hover,.in-c-sw:focus{background:var(--회색-2)}
+.in-c-ck{display:inline-flex;margin-left:auto;color:var(--강조)}
+.in-c-pre button.on{box-shadow:inset 0 0 0 var(--선-1) var(--그림자-검정-08),0 0 0 var(--선-굵게) var(--회색-1),0 0 0 calc(var(--선-굵게) * 2) var(--강조)}
+.in-c-sw.add{position:sticky;bottom:0;gap:var(--간격-10);background:var(--회색-1);color:var(--회색-7)}
+.in-c-sw.add:hover,.in-c-sw.add:focus{background:var(--회색-2)}
 .in-c-form{display:flex;flex-direction:column;gap:var(--간격-10);white-space:normal}
 .in-c-h{font-weight:var(--굵기-600)}
 .in-c-see{display:flex;align-items:center;gap:var(--간격-8);font-size:var(--글자-12);color:var(--회색-6)}
@@ -51,8 +55,10 @@ export const colorCss = css`
 const ref = (name) => "var(--" + String(name).split(".").join("-") + ")";   /* 값 이름 → 변수(점은 - 로: 회색-2.2 → --회색-2-2) */
 const bgOf = (x) => (x.fixed ? ref(toneOf(x.tone)[0]) : L.soft(x.hex).bg);   /* 견본 = 칩의 연한 바탕 그대로(시안 Inputs ⑥) */
 const RO = { "계산": "calc", "자물쇠": "lock" };
-const T = { name: "색 이름", hex: "#RRGGBB", hexL: "색코드 직접 입력(#RRGGBB)", head: "색 추가", pre: "추천 색", see: "미리 보기", add: "색 추가", ok: "추가", pick: "선택", no: "취소", pop: "색 고르기" };
+const T = { name: "색 이름", hex: "#RRGGBB", hexL: "색코드 직접 입력(#RRGGBB)", head: "새 색", list: "색", pre: "추천 색", see: "미리 보기", add: "새 색", ok: "추가", pick: "선택", no: "취소", pop: "색 고르기" };
 
+export const colorRow = (name, bg, on, at) => '<button type="button" class="in-c-sw" role="radio" aria-checked="' + !!on + '" ' + at + '><span class="in-c-dot" style="--bg:' + esc(bg) + '"></span>' + esc(name) + (on ? '<span class="in-c-ck">' + icon("check", 14, 2.6) + "</span>" : "") + "</button>";
+export const colorHead = '<div class="in-c-gh" aria-hidden="true">' + T.list + "</div>";
 const curOf = (v) => (v.hex ? { now: v.hex } : v.swatches.find((x) => x.on));   /* 직접 고른 색은 그 색 그대로 */
 const dot = (x) => (x ? '<span class="in-c-dot" style="--bg:' + esc(x.now || bgOf(x)) + '"></span>' : '<span class="in-c-dot none"></span>');
 /* 표 칸의 닫힌 모습 = 색 점 + 이름(빈 칸은 비워 둠) */
@@ -92,8 +98,8 @@ export function colorInput(host, o, cb) {
       on(pop, "input", "data-in", { n: (t) => send({ type: "input", field: "n", text: t.value }), hex: (t) => send({ type: "input", field: "hex", text: t.value }) });
       host.appendChild(pop);
     }
-    put(grid, v.swatches.map((x) => '<button type="button" class="in-c-sw' + (x.on ? " on" : "") + '" role="radio" aria-checked="' + x.on + '" tabindex="' + (x.act ? 0 : -1) + '" data-act="pick" data-v="' + esc(x.v) + '" title="' + esc(x.t) + '" aria-label="' + esc(x.t) + '" style="--bg:' + esc(bgOf(x)) + '"></button>').join("")
-      + (v.addOn ? '<button type="button" class="in-c-sw add" data-act="open" title="' + T.add + '" aria-label="' + T.add + '">' + icon("plus", 16) + "</button>" : ""));
+    put(grid, colorHead + v.swatches.map((x) => colorRow(x.t, bgOf(x), x.on, 'tabindex="' + (x.act ? 0 : -1) + '" data-act="pick" data-v="' + esc(x.v) + '"')).join("")
+      + (v.addOn ? '<button type="button" class="in-c-sw add" data-act="open">' + icon("plus", 18) + T.add + "</button>" : ""));
     const F = v.form; grid.hidden = F.on;
     if (!F.on) {
       if (form) { form.remove(); form = null; }
@@ -121,7 +127,7 @@ export function colorInput(host, o, cb) {
     err.textContent = F.err; err.style.setProperty("--ink", ref(F.errInk));
   }
   function paint() { const v = L.view(s); paintCell(v); paintPop(v); return v; }
-  const focusAct = () => { const b = grid && grid.querySelector('[tabindex="0"]'); if (b) b.focus({ preventScroll: true }); };
+  const focusAct = () => { const b = grid && grid.querySelector('[tabindex="0"]'); if (b) { b.focus({ preventScroll: true }); b.scrollIntoView({ block: "nearest" }); } };
   /* 닫힘(to = false): how = 까닭 — enter 고르고 닫힘 · cancel 판만 닫음 · next · prev 옆 칸 · drop 칸 밖(고르기 판과 같음) */
   function setOpen(to, how) {
     if (dead || open === to) return;
