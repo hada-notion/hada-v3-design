@@ -1,6 +1,6 @@
   // ○상담 — 표준 표 페이지(261209 공통틀표 · 메뉴명세 상담.md, 대표 "추천순서로 진행해"): 공용 표 + 상담 명세. 데이터 = 공용 기록 저장(tools/rec-store.js)의 상담 줄
   //   학생 보조창 기록 탭 · 일정과 같은 줄 — 여기서 고치면 저장에 바로 씀(되돌리기 = 바꾸기 전 줄 목록을 알림에 실음, lx.__rec). 진행 상태는 두지 않음(대표 261221)
-  //   칸 이름 = 서버 이름(일시 · 구분 · 상대 · 방식 · 쓴 사람), 쓴 사람은 서버가 넣음(읽기만, 대표 261209 "추천대로")
+  //   칸 이름 = 서버 이름(일시 · 구분 · 상대 · 쓴 사람 — 방식 칸은 화면에서 뺌, 대표 261222), 쓴 사람은 서버가 넣음(읽기만, 대표 261209 "추천대로")
   SPEC() { return this._spec || (this._spec = {
     noun: '상담', unit: '건', tn: '상담', add: { ways: '한 개' }, nmAuto: true,   // 제목 = '<학생> 상담' · '<학생> 학부모 상담' 자동(cnName) — 사람이 고치지 않음, 같은 제목 줄은 열쇠(k0 = 기록 id)로 구분(대표 261210)
     icon: { '성격': '고정', '경로': 'M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z' },   // 보조창 머리 = 메뉴 상담과 같은 말풍선 고정(icon.경로 = 모양표 밖 경로, 대표 261210)
@@ -25,7 +25,7 @@
       amBkKd: () => false, nwVals: () => ({})
     },
     print: { sens: /$^/, warn: '', sub: (d) => [d.kd, this.recFmt(d.at)], boxes: [['info', '기본 정보'], ['md', '상담 내용']],
-      detail: (d, on) => [].concat(on.info ? [{ title: '기본 정보', rows: [['학생', d.stuT ? d.stuT + (this.stuMeta && this.stuMeta(d.stuT) ? '(' + this.stuMeta(d.stuT) + ')' : '') : ''], ['일시', this.recFmt(d.at)], ['구분', d.gu], ['세부', this.cnKdNm(d.kd)], ['방식', d.how], ['담당자', d.by]].map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [])
+      detail: (d, on) => [].concat(on.info ? [{ title: '기본 정보', rows: [['학생', d.stuT ? d.stuT + (this.stuMeta && this.stuMeta(d.stuT) ? '(' + this.stuMeta(d.stuT) + ')' : '') : ''], ['일시', this.recFmt(d.at)], ['구분', d.gu], ['세부', this.cnKdNm(d.kd)], ['담당자', d.by]].map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [])
         .concat(on.md ? [{ title: '상담 내용', rows: [{ k: '내용', v: this.recPlain(d.md) || '-' }] }] : []) },
     rowMenu: () => [], rowAct: () => {},
     cols: this.cnCols(),   /* 칸 선언은 공용 부품 consult-lib.js cnCols(판2 — 학생 보조창 하위 페이지도 같은 칸을 씀) */
@@ -44,7 +44,6 @@
         { id: 'day', label: '일시', v: me.ivText(me.ivDay(r.day)), edit: { type: 'date', time: true, value: r.day || '', ph: '예: 2026.12.09 15:00', save: set('일시', (x, v) => { const m = /^(\d{4})\.(\d{2})\.(\d{2})(?: (\d{2}):(\d{2}))?$/.exec(v || ''); if (!m) return '날짜를 2026.12.09 15:00 꼴로 적어 주세요'; x.at = m[1] + '-' + m[2] + '-' + m[3] + 'T' + (m[4] ? m[4] + ':' + m[5] : String(x.at || 'T09:00').slice(11, 16) || '09:00'); }) } },
         { id: 'by', label: '담당자', v: me.ivText(r.by), edit: { type: 'sel', value: r.by || '', options: staff, save: set('담당자', (x, v) => { x.by = v; }) } },
         { id: 'stuT', label: '학생', v: r.stuT ? me.ivLx('학생', r.stuT) : me.ivEmpty(), edit: { type: 'sel', value: r.stuT || '', options: me.cnStuList(), save: set('학생', (x, v) => { x.stu = v ? [v] : []; }) } },
-        { id: 'how', label: '방식', v: me.ivChip(r.how, gC('방식')(r.how)), edit: { type: 'sel', value: r.how || '', options: me.optNames('상담 방식'), chip: gC('방식'), save: set('방식', (x, v) => { x.how = v; }) } },
         { id: 'md', label: '내용', v: me.ivLong(me.recPlain(r.md)), edit: { type: 'long', value: r.md || '', ph: '상담 내용을 적어 보세요', save: set('내용', (x, v) => { x.md = String(v || '').trim(); if (x.md && x.st === '예정') x.st = '완료'; }) } }] }] }; }
   optGroup(a, x) { if (a !== '세부') return ''; return this.cnStepL().includes(x) ? '등록상담' : '정규상담'; }   /* 구분 고르기 목록의 묶음 머리: 신규(문의 단계) / 일반(대상) — 같은 묶음이 이어진 순서(261211 대표) */
   // 상담 순서 = 옵션 › 상담 단계의 순서(사용 중인 값만, 서버 option_items consult_step · ord) — 등록일정 묶음 · 상담 잡기 '다음 단계' · 신규문의 현황 · 보조창 상담 탭이 이 함수만 봄(대표 261214). 옵션을 못 읽으면 기본 3개
