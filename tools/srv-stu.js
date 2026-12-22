@@ -227,9 +227,9 @@
     return this.srvCall({ op: 'slice', name: '수강목록' }).then((r) => {
       if (!r || !r.ok) return r; const M = {}, E = {}, N = this.ENR();
       (r.rows || []).forEach((x) => { const C = x.cells || {}, sid = C['학생id'] && C['학생id'].v != null ? String(C['학생id'].v) : ''; if (!sid) return;
-        /* 학생 줄 enr(수강 탭 · 표 클래스 칸 · 개요) = [클래스, 수강 시작일, 수강 종료일, false, 줄 이름, 휴원, 수강 시간 줄 수, 수강 id]. 수강목록에 수강 종료일 열이 없어 상태가 종료인 줄은 뺌(서버에 필요한 것) */
-        { const st = this.srvT(C['상태']), cn = this.srvT(C['클래스']), nt = ['true', 't'].indexOf(String((C['시간없음'] || {}).v)) >= 0, tm = C['시간'] && C['시간'].many ? (C['시간'].items || []).length : (this.srvT(C['시간']) ? 1 : 0);
-          if (cn && ((N.old && N.old[st]) || st) !== N.end) (E[sid] = E[sid] || []).push([cn, this.srvYmd(this.srvT(C['시작'])) || '', '', false, this.srvT(C['학생']) + ' · ' + cn, [], nt ? 0 : tm, String(x.row)]); }
+        /* 학생 줄 enr(수강 탭 · 표 클래스 칸 · 개요) = [클래스, 수강 시작일, 수강 종료일, false, 줄 이름, 휴원, 수강 시간 줄 수, 수강 id]. 수강 종료일 = 보기 수강목록 '끝' 열(서버 판 123 — 비면 수강 중), 끝난 수강도 종료일과 함께 줄로 둠(예시 길과 같음). '끝' 열이 없는 옛 서버면 상태가 종료인 줄을 뺌 */
+        { const st = this.srvT(C['상태']), cn = this.srvT(C['클래스']), nt = ['true', 't'].indexOf(String((C['시간없음'] || {}).v)) >= 0, tm = C['시간'] && C['시간'].many ? (C['시간'].items || []).length : (this.srvT(C['시간']) ? 1 : 0), hasE = !!C['끝'];
+          if (cn && (hasE || ((N.old && N.old[st]) || st) !== N.end)) (E[sid] = E[sid] || []).push([cn, this.srvYmd(this.srvT(C['시작'])) || '', hasE ? this.srvYmd(this.srvT(C['끝'])) || '' : '', false, this.srvT(C['학생']) + ' · ' + cn, [], nt ? 0 : tm, String(x.row)]); }
         const d = this.srvYmd(this.srvT(C['등록일시'])) || this.srvYmd(this.srvT(C['시작'])); if (d && (!M[sid] || d < M[sid])) M[sid] = d; });
       this.setState({ srvRegAt: M, srvEnr: E }); return r; });
   }

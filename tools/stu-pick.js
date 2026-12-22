@@ -2,6 +2,7 @@
   // 학생 칸 고르기 목록 = 학생 표(브라우저 저장 hada-v3-screen-stu) 학생: 예시 학생 + 복제 + 새 학생(저장 전 제외) − 삭제, 이름 고친 학생은 지금 이름.
   // 표에 이미 적힌 이름(학생 표에 없는 이름 포함)도 함께 둠 — 고른 값을 잃지 않게. 학생 화면에서 바꾸면 storage 알림으로 다시 그림.
   stuNames() {
+    { const SN = this.recSrvNames ? this.recSrvNames('stu') : null; if (SN) return SN; }   /* 서버 길(기록 저장 rec-store.js 를 싣는 화면): 학생 고르기 목록 = 서버 학생 이름 — 예시 학생을 섞지 않음 */
     let X = {}; try { X = ((JSON.parse(localStorage.getItem('hada-v3-screen-stu') || '{}') || {}).s || {}).lx || {}; } catch (e) { X = {}; }
     const out = this.stuIdx ? this.stuIdx().map((x) => x.v) : [];   /* 동명이인은 값에 학생 열쇠가 붙음(대표 261211) */
     if (!this._stuOn && typeof window !== 'undefined' && window.addEventListener) { this._stuOn = true;
