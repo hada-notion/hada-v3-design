@@ -594,7 +594,7 @@ await t('추가: 이름이 비면 저장 안 됨 — 이름 칸 오류 글 · �
 });
 await t('추가: 취소 = 버림(알림 띠로 다시 엶) · Esc = 줄 안 남음 · 임시 저장한 글을 이어 씀 · 적는 중 또 누르면 새로 열지 않음', async () => {
   await tool('add').click(); await wait(); await foot('drop').click(); await wait(); eq(await draftT(), ''); eq(await rowN(), 200);
-  await tool('add').click(); await wait(); await page.keyboard.type('예시 둘'); await key('Enter'); await tool('add').click(); await wait(); eq(await foot('save').evaluate((e) => e.classList.contains('hit')), true); eq(await draftName(), '예시 둘');
+  await tool('add').click(); await wait(); await page.keyboard.type('예시 둘'); await key('Enter'); await tool('add').click(); await wait(); eq(await foot('save').evaluate((e) => e === document.activeElement), true); eq(await draftName(), '예시 둘');
   await foot('drop').click(); await wait(); yes((await note()).startsWith('새 학생 입력을 버렸습니다'), await note()); await page.locator('.toast-b').click(); await wait(); eq(await draftT(), '새 학생'); eq(await draftName(), '예시 둘', '적은 값이 돌아옴');
   await key('Escape'); await key('Escape'); await key('Escape'); await wait(); eq(await draftT(), ''); eq(await rowN(), 200);
   await tool('add').click(); await wait(); eq(await draftName(), '예시 둘', '이어 쓰기'); await page.keyboard.press('Control+s'); await wait(); eq(await draftT(), ''); yes((await note()).startsWith('임시 저장했습니다'), await note()); eq(await rowN(), 200);

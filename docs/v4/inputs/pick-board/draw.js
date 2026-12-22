@@ -9,17 +9,17 @@
 // 닫힌 모습: 옵션 = 색 칩(고정 10색 · 색 이름은 선택지의 c) · 이어진 값(kind 가 있는 값) = 밑줄 글. 자리가 무엇인지 모른다.
 // 모양 원본: tools/parts/tpl/pick-rows.html(줄 높이 32 · 묶음 머리 · 방향키 자리 바탕 · ✓) · tools/menus/parts/opt-lib.js optChipCss(칩 24 · 좌우 8 · 모서리 6 · 12/600) · tools/menus/parts/core/04-js.txt OPTPAL0(10색)
 //   · tools/menus/parts/title-row.html 칸 목록 상자(안쪽 4 · 모서리 큰 · 팝오버 그림자 · 폭 320까지) · 찾기 칸 = 시안 Inputs ③(높이 32 · 종이 바탕)
-import { css, esc, style } from "../../core/dom.js?v=849d16fb";
-import { clipOf } from "../../core/pop.js?v=849d16fb";
-import { icon } from "../../icons/icon.js?v=849d16fb";
-import { faceCss } from "../face.js?v=849d16fb";
-import * as L from "./logic.mjs?v=849d16fb";
+import { css, esc, style } from "../../core/dom.js?v=2a7642e0";
+import { clipOf } from "../../core/pop.js?v=2a7642e0";
+import { icon } from "../../icons/icon.js?v=2a7642e0";
+import { faceCss } from "../face.js?v=2a7642e0";
+import * as L from "./logic.mjs?v=2a7642e0";
 
 export const pickCss = css`
 .pk{box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);border-radius:var(--모서리-8);outline:none;cursor:pointer;font-size:var(--글자-14);color:var(--회색-9)}
 .pk.sz-m{min-height:var(--크기-36)}
 .pk.sz-cell{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:0}
-.pk.on.link{box-shadow:inset 0 0 0 var(--선-굵게) var(--회색-6)}
+.pk.on{box-shadow:inset 0 0 0 var(--선-굵게) var(--강조)}
 .pk-vals{flex:1;min-width:0;display:flex;align-items:center;gap:var(--간격-붙임);overflow:hidden}
 .pk-ph{color:var(--회색-5);white-space:nowrap}
 .pk-ic{flex:none;display:inline-flex;color:var(--회색-6)}
@@ -94,7 +94,7 @@ export function pickInput(host, o, cb) {
   function paint() {
     if (dead) return;
     const v = L.view(s);
-    box.className = "pk " + (o.size === "칸" ? "sz-cell" : "sz-m") + (v.open ? " on" + (s.kind ? " link" : "") : "");   /* 판 열림 테두리 = 성격 색(입력 파랑 · 이어진 값 진한 회색 — 상태.md 2장) */
+    box.className = "pk " + (o.size === "칸" ? "sz-cell" : "sz-m") + (v.open ? " on" : "");
     box.setAttribute("aria-expanded", String(v.open));
     box.innerHTML = '<span class="pk-vals">' + (v.picked.length ? many(v.picked) : '<span class="pk-ph">' + esc(o.ph || "") + "</span>") + "</span>"
       + (v.open ? '<span class="pk-ic">' + icon("down", IC) + "</span>" : sel && v.icon ? '<span class="pk-ic" title="' + esc(v.iconTitle) + '">' + icon(v.icon === "계산" ? "calc" : "lock", IC) + "</span>" : "");

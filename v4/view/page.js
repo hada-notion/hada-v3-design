@@ -6,7 +6,7 @@
 //       list = 표 탭: { noun 줄 이름, load() → Promise{ ok, why, rows [줄 열쇠], cols [열 선언] }, text(줄, 열) 칸 글, value(줄, 열) 저장된 값, save(줄, 열, 값), title(줄), sub(줄), expand 크게 보기 단추,
 //                        make 추가할 수 있는 표면 { need [꼭 넣는 열], add({ 열: 값 }) → 새 줄 열쇠 }(없으면 추가 입구 둘 다 없음 · 열 선언의 make: false = 등록 때 안 보이는 열),
 //                        drop 지울 수 있는 표만 { label 메뉴 글, sub 흐린 글, done 지운 뒤 알림 글, why(줄) → 못 지우는 이유 글 또는 "" },
-//                        icon(줄) → 줄 아이콘 { icon, tone [바탕, 글자] }(이름 열 앞), est(줄, 열) → 추정 값 글(그 칸이 추정 값이면 — 값 대신 흐린 글 '…(추정)' + 주황 점선 테두리) }
+//                        icon(줄) → 줄 아이콘 { icon, tone [바탕, 글자] }(이름 열 앞), est(줄, 열) → 추정 값 글(그 칸이 추정 값이면 — 값 대신 흐린 글 '…(추정)') }
 //       info = 정보 탭: { title 구역 제목, rows [열 선언], value(열), save(열, 값), est(열) }
 //       열 선언 = { key, label, input 입력기 이름(inputs.js), kind · ro · roKind … 입력기에 그대로 넘길 값, pinned · lead · w · align 표 열 값 }
 //     hk = { close(), crumb(i), expand(줄, 열), tab(i), notice(글, 되돌리는 함수), changed() 값이 바뀜 }
@@ -15,7 +15,7 @@
 //   정렬 · 그룹화 · 숨기기 = 표 작동 층의 보기 상태를 설정 줄(칩 · 판)과 잇는 일. 열 머리 메뉴와 설정 줄은 같은 상태를 쓴다(서버 저장소 docs/기준/화면/보기-어긋남-261219.md 7장). 줄 차례는 arrange(표 작동 층)로 세워 표에 넘긴다 — 원본 tools/menus/parts/grid-lib.js 줄 세우기 · core/06-js.txt 판 값
 //     고친 줄은 그 줄을 고르는 동안 그 자리, 다른 줄로 옮기면 정렬 자리로(묶음이 있으면 바로) — 보기-어긋남-261219.md 11장. [초기화] · [저장]은 저장한 꼴에서 바뀐 것이 있을 때만 보인다(원본 core/06-js.txt dAny). 저장 = o.prefs 로 건네받은 길(서버가 됐다고 답한 뒤에만 알림) · 초기화 = 마지막에 저장한 꼴로(원본 resetCfg)
 //   추가 = 머리 + 단추 · 표 끝 '+ 추가' · 마지막 줄 Shift+Enter 가 모두 addOpen 하나: 보조창이 새 줄의 정보 줄(고칠 수 있는 열만)이 되고 [저장]을 눌러야 줄이 생김. 줄이 있고 없음은 T[i].rows(화면 상태)
-//     글 · 동작 원본 = tools/menus/students/stu-block.js nwCommit · nwTemp · nwCancel · endNew(저장 · 임시 저장 · 버림) · grid-lib.js nwPh('새 ○○') · nwFlash([저장] 깜빡). 임시 저장한 글은 이 화면이 떠 있는 동안만 남음
+//     글 · 동작 원본 = tools/menus/students/stu-block.js nwCommit · nwTemp · nwCancel · endNew(저장 · 임시 저장 · 버림) · grid-lib.js nwPh('새 ○○'). 임시 저장한 글은 이 화면이 떠 있는 동안만 남음
 //   줄 메뉴 = 표 우클릭 · 보조창 머리 ⋯ 가 rowMenu 하나: 열기 · 지우기(명세가 준 것만). 글 원본 = tools/menus/parts/core/06-js.txt 줄 메뉴 · trashPlan
 //   빈 자리 문구 = tools/menus/parts/core/06-js.txt slotSay(불러오는 중… · 아직 …이 없습니다 · 목록을 읽지 못했습니다) · tools/srv-rows.js srvEmpty(다시 읽기) · 빈 줄 모양 = tools/parts/tpl/table-grid.html role=status 줄
 import { css, esc, style, put, on } from "../core/dom.js";
@@ -160,7 +160,7 @@ export function page(box, o, hk) {
   // ── 추가: 보조창에서 새 줄을 적고 [저장] ──
   function addOpen(i) {
     const t = T[i], L = listOf(i); if (!L.make || !t.tbl || t.edit) return;
-    if (P.draft) { const b = asideEl.querySelector(".as-f.save"); b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit"); b.focus(); return; }   /* 이미 적는 중 = 또 열지 않고 [저장]을 깜빡 */
+    if (P.draft) { asideEl.querySelector(".as-f.save").focus(); return; }   /* 이미 적는 중 = 또 열지 않고 [저장]으로 */
     P.draft = { i, v: t.temp || {}, tried: false, need: false }; t.temp = null; t.arow = null; t.tbl.send({ type: "asideClosed" });
     P.aside = true; asideSync(); head(); A.info.enter(L.make.need[0]);
   }
@@ -270,7 +270,7 @@ export function page(box, o, hk) {
     if (tab.list) return load(i);
     t.st = "ok"; t.box.innerHTML = '<div class="pv-info"></div>';
     t.info = infoRows(t.box.firstChild, { title: tab.info.title, nar: false, rows: tab.info.rows, value: tab.info.value, est: tab.info.est, input: infoIn, save: tab.info.save });
-    if (o.mark) t.info.mark(o.mark, true);   /* 다른 곳(보조창 · 앞 항목)에서 보던 줄로 옴 = 여기 있음 표시 */
+    if (o.mark) t.info.mark(o.mark);   /* 다른 곳(보조창 · 앞 항목)에서 보던 줄을 고른 채로 엶 */
   }
   function setTab(i) {
     if (!o.tabs[i]) i = 0;

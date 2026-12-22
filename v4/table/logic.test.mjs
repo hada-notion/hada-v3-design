@@ -296,11 +296,9 @@ test('이어진 값 칸의 "한 번 더": 기본(끔) = 입력창 · o.linkGo �
   assert.deepEqual(ts(run(mk(null, { linkGo: true }), press('r1', 'memo'), press('r1', 'memo', { t: 5000 })).fx), ['aside', 'open']);
 });
 
-test('고른 칸 표시: 한 칸 = 연한 강조 바탕(값 이름) · 짝 열(기간)은 같은 줄의 짝 칸', () => {
+test('고른 칸 표시: 한 칸 = 연한 강조 바탕(값 이름)', () => {
   const v = view(mk(['r2', 'grade'])); assert.equal(v.selBg, '강조-연한바탕'); assert.equal(v.rangeLine, '');
   assert.deepEqual(cellAt(v, 1, 1), { sel: true, inRange: true, edge: null, handle: true });
-  const s = init({ rows: ROWS, cols: [{ key: 'from', pair: 'to' }, { key: 'to', pair: 'from' }], sel: { row: 'r1', col: 'from' } });
-  assert.deepEqual(view(s).pair, { row: 'r1', col: 'to' });
   const src = readFileSync(new URL('./logic.mjs', import.meta.url), 'utf8');
   assert.equal(/#[0-9a-fA-F]{6}\b/.test(src), false);   /* 날 색 없음 */
   assert.equal(/\b(document|window|localStorage)\b/.test(src), false);   /* DOM 을 만지지 않음 */

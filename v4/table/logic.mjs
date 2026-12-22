@@ -20,7 +20,7 @@ const none = (s) => ({ s, fx: [] });
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 /* o = { rows [줄 열쇠…], cols [{ key, kind 칸 종류 이름, ro 못 고침 이유 글, pinned 고정, w 너비, minW 최소 너비(열 이름 폭), maxW,
-                                link 이어진 값 칸, bulk false = 범위 한꺼번에 넣기에서 뺌, pair 짝 열 열쇠(기간 시작 · 끝),
+                                link 이어진 값 칸, bulk false = 범위 한꺼번에 넣기에서 뺌,
                                 lead 이름 열(늘 보임 — 못 숨김), group 묶을 수 있는 열(자리가 정함) }],
          sel { row, col } 처음 고른 칸, multiCol true = 범위가 여러 열에 걸침(기본 = 같은 열 안에서만), linkGo true = 이어진 값 칸의 한 번 더 누름 · Enter = 그 페이지로(기본 끔 · F2 는 늘 입력창),
          rowH 줄 높이(보이는 줄 계산용 숫자) } */
@@ -30,7 +30,7 @@ export function init(o) {
   (o.cols || []).forEach((c) => {
     const maxW = c.maxW || MAX_W, minW = Math.min(maxW, Math.max(MIN_W, c.minW || 0));
     cols[c.key] = { key: c.key, kind: c.kind || '글', ro: typeof c.ro === 'string' ? c.ro : (c.ro ? '여기서는 고칠 수 없는 값이에요' : ''), pinned: !!c.pinned,
-      w: clamp(Math.round(c.w || minW), minW, maxW), minW, maxW, link: !!c.link, bulk: c.bulk !== false, pair: c.pair || '', lead: !!c.lead, group: !!c.group, hidden: false };
+      w: clamp(Math.round(c.w || minW), minW, maxW), minW, maxW, link: !!c.link, bulk: c.bulk !== false, lead: !!c.lead, group: !!c.group, hidden: false };
     order.push(c.key);
   });
   /* 고정 열은 늘 왼쪽에 모임(고정 = 왼쪽부터 어느 열까지) */
@@ -324,7 +324,7 @@ export function view(s) {
   const cols = s.order.map((k) => { const c = s.cols[k], pinned = pinOn(s, k) && !narrow, o = { key: k, kind: c.kind, w: c.w, ro: !!c.ro, pinned, left: pinned ? x : null, movable: !pinOn(s, k) && !s.group.includes(k) }; if (pinned) x += c.w; return o; });
   const np = cols.filter((c) => c.pinned).length; cols.forEach((c, i) => { c.lastPinned = c.pinned && i === np - 1; });
   const R = rect(s), A = at(s, s.sel), widths = cols.map((c) => c.w);
-  const hc = R ? s.cols[s.order[R.c1]] : null, pc = s.sel && s.cols[s.sel.col] && s.cols[s.sel.col].pair;
+  const hc = R ? s.cols[s.order[R.c1]] : null;
   /* 묶음(단계마다): start[단계][줄 번호] = 그 줄이 든 묶음의 첫 줄 번호 · open[단계] = 보조창에 연 줄의 묶음(그 묶음만 줄마다 묶음 값을 펼쳐 보임) · act = 보조창에 연 줄 */
   let group = null;
   if (s.group.length && s.heads && s.heads.length === s.group.length) {
@@ -339,7 +339,6 @@ export function view(s) {
     rangeLine: R && !R.single ? '선-초점' : '',
     handle: R && hc && !hc.ro ? { ri: R.r1, ci: R.c1 } : null,   /* 채우기 손잡이 = 범위 오른쪽 아래 끝 칸(못 고치는 열에는 없음) */
     filling: !!s.fd,
-    pair: pc && s.cols[pc] ? { row: s.sel.row, col: pc } : null,   /* 짝 열(기간 시작 · 끝): 한쪽을 고르면 같은 줄의 짝 칸에 약한 테두리 */
     win: { rows: rowWindow(s.rows.length, s.rowH, s.vp), cols: colWindow(widths, s.vp) },
   };
 }

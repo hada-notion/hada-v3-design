@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>입력기 ⑨ 주간 시각 틀 — 시험판</title>
-<style>@import url("../../values/values.css?v=849d16fb");body{margin:0;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);background:var(--회색-1)}.wrap{width:var(--크기-340);padding:var(--간격-24)}h3{margin:var(--간격-20) 0 var(--간격-6);font-size:var(--글자-13);font-weight:var(--굵기-600)}.cell{position:relative}pre{font-size:var(--글자-12);margin:var(--간격-4) 0 0;min-height:var(--크기-16);white-space:pre-wrap;color:var(--회색-6)}</style></head><body>
+<style>@import url("../../values/values.css?v=2a7642e0");body{margin:0;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);background:var(--회색-1)}.wrap{width:var(--크기-340);padding:var(--간격-24)}h3{margin:var(--간격-20) 0 var(--간격-6);font-size:var(--글자-13);font-weight:var(--굵기-600)}.cell{position:relative}pre{font-size:var(--글자-12);margin:var(--간격-4) 0 0;min-height:var(--크기-16);white-space:pre-wrap;color:var(--회색-6)}</style></head><body>
 <!-- 로그인 없이 보는 부품 시험판: 빈 값 · 채운 값(근무) · 못 고침 · 틀린 값(합치지 않는 시간표에서 겹침 + 구간의 딸린 값). 값은 모두 예시. v4 폴더를 뿌리로 하는 작은 서버로 연다(week.browser.mjs 가 그렇게 엶). -->
 <div class="wrap" id="wrap"></div>
 <script type="module">
-import { weekFrame } from './draw.js?v=849d16fb';
-import { overlaps } from './logic.mjs?v=849d16fb';
+import { weekFrame } from './draw.js?v=2a7642e0';
+import { overlaps } from './logic.mjs?v=2a7642e0';
 const WORK = '월화수목금'.split('').map((d) => ({ d, s: '09:00', e: '18:00' }));
 const ROOMS = [['', '없음'], ['예시 1강의실', '예시 1강의실'], ['예시 2강의실', '예시 2강의실']];
 const klass = { from: 13, to: 22, merge: false, label: '수업 시간', color: () => ['옵션-파랑-바탕', '옵션-파랑-글자'], label2: (x) => x.room || '',

@@ -4,7 +4,7 @@
 //           tabs [{ label, icon, keys [도구 단추 이름], list 또는 info }],
 //           place 화면 자리 글자(뒤에 '/탭 이름'을 붙여 저장 자리가 됨), prefs 보기 설정 저장 길 { get(자리) → Promise 값 또는 없음, set(자리, 값) → Promise{ ok, why } · 연결 끊김 = 거절된 Promise }(없으면 저장 안 함) }
 //       list = 표 탭: { noun 줄 이름, load() → Promise{ ok, why, rows [줄 열쇠], cols [열 선언] }, text(줄, 열) 칸 글, value(줄, 열) 저장된 값, save(줄, 열, 값), title(줄), sub(줄), expand 크게 보기 단추,
-//                        icon(줄) → 줄 아이콘 { icon, tone [바탕, 글자] }(이름 열 앞), est(줄, 열) → 추정 값 글(그 칸이 추정 값이면 — 값 대신 흐린 글 '…(추정)' + 주황 점선 테두리) }
+//                        icon(줄) → 줄 아이콘 { icon, tone [바탕, 글자] }(이름 열 앞), est(줄, 열) → 추정 값 글(그 칸이 추정 값이면 — 값 대신 흐린 글 '…(추정)') }
 //       info = 정보 탭: { title 구역 제목, rows [열 선언], value(열), save(열, 값), est(열) }
 //       열 선언 = { key, label, input 입력기 이름(inputs.js), kind · ro · roKind … 입력기에 그대로 넘길 값, pinned · lead · w · align 표 열 값 }
 //     hk = { close(), crumb(i), expand(줄, 열), tab(i), notice(글), changed() 값이 바뀜 }
@@ -13,19 +13,19 @@
 //   정렬 · 그룹화 · 숨기기 = 표 작동 층의 보기 상태를 설정 줄(칩 · 판)과 잇는 일. 열 머리 메뉴와 설정 줄은 같은 상태를 쓴다(서버 저장소 docs/기준/화면/보기-어긋남-261219.md 7장). 줄 차례는 arrange(표 작동 층)로 세워 표에 넘긴다 — 원본 tools/menus/parts/grid-lib.js 줄 세우기 · core/06-js.txt 판 값
 //     고친 줄은 그 줄을 고르는 동안 그 자리, 다른 줄로 옮기면 정렬 자리로(묶음이 있으면 바로) — 보기-어긋남-261219.md 11장. [초기화] · [저장]은 저장한 꼴에서 바뀐 것이 있을 때만 보인다(원본 core/06-js.txt dAny). 저장 = o.prefs 로 건네받은 길(서버가 됐다고 답한 뒤에만 알림) · 초기화 = 마지막에 저장한 꼴로(원본 resetCfg)
 //   빈 자리 문구 = tools/menus/parts/core/06-js.txt slotSay(불러오는 중… · 아직 …이 없습니다 · 목록을 읽지 못했습니다) · tools/srv-rows.js srvEmpty(다시 읽기) · 빈 줄 모양 = tools/parts/tpl/table-grid.html role=status 줄
-import { css, esc, style, put, on } from "../core/dom.js?v=849d16fb";
-import { iconBtnCss } from "../core/iconbtn.js?v=849d16fb";
-import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=849d16fb";
-import { tabsCss, tabs } from "../page/tabs.js?v=849d16fb";
-import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=849d16fb";
-import { asideCss, asideFrame, asideHead } from "../page/aside.js?v=849d16fb";
-import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=849d16fb";
-import { table } from "../table/draw.js?v=849d16fb";
-import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=849d16fb";
-import { infoRows } from "../info/rows.js?v=849d16fb";
-import { inputOf, idle } from "./inputs.js?v=849d16fb";
-import { cellAlign, cellHtml } from "./cell.js?v=849d16fb";
-import { N } from "../values/values.js?v=849d16fb";
+import { css, esc, style, put, on } from "../core/dom.js?v=2a7642e0";
+import { iconBtnCss } from "../core/iconbtn.js?v=2a7642e0";
+import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=2a7642e0";
+import { tabsCss, tabs } from "../page/tabs.js?v=2a7642e0";
+import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=2a7642e0";
+import { asideCss, asideFrame, asideHead } from "../page/aside.js?v=2a7642e0";
+import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=2a7642e0";
+import { table } from "../table/draw.js?v=2a7642e0";
+import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=2a7642e0";
+import { infoRows } from "../info/rows.js?v=2a7642e0";
+import { inputOf, idle } from "./inputs.js?v=2a7642e0";
+import { cellAlign, cellHtml } from "./cell.js?v=2a7642e0";
+import { N } from "../values/values.js?v=2a7642e0";
 
 export const viewPageCss = css`
 .pv{display:contents}
@@ -205,7 +205,7 @@ export function page(box, o, hk) {
     if (tab.list) return load(i);
     t.st = "ok"; t.box.innerHTML = '<div class="pv-info"></div>';
     t.info = infoRows(t.box.firstChild, { title: tab.info.title, nar: false, rows: tab.info.rows, value: tab.info.value, est: tab.info.est, input: infoIn, save: tab.info.save });
-    if (o.mark) t.info.mark(o.mark, true);   /* 다른 곳(보조창 · 앞 항목)에서 보던 줄로 옴 = 여기 있음 표시 */
+    if (o.mark) t.info.mark(o.mark);   /* 다른 곳(보조창 · 앞 항목)에서 보던 줄을 고른 채로 엶 */
   }
   function setTab(i) {
     if (!o.tabs[i]) i = 0;
