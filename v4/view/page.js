@@ -64,13 +64,14 @@ export const viewPageCss = css`
 .pv-note{flex:1;align-self:flex-start;height:calc(var(--크기-44) + var(--선-1));box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-묶음);color:var(--회색-6);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기)}
 .pv-again{padding:0;border:0;background:transparent;font:inherit;font-weight:var(--굵기-600);color:var(--강조);cursor:pointer}
 .pv-fl{position:relative;flex:none;height:0;z-index:var(--층-팝오버)}
-.pv-find{position:absolute;right:var(--pop-x);top:var(--pop-y);width:var(--크기-320);height:var(--크기-36);box-sizing:border-box;display:flex;align-items:center;background:var(--회색-1);font-size:var(--글자-14)}
-.pv-find::after,.pv-fc::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 var(--선-1) var(--회색-3);pointer-events:none}
+.pv-find{position:absolute;right:var(--pop-x);top:var(--pop-y);width:var(--크기-320);height:var(--크기-36);box-sizing:border-box;display:flex;align-items:center;border-radius:var(--모서리-4);background:var(--회색-1);font-size:var(--글자-14)}
+.pv-find::after,.pv-fc::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 var(--선-1) var(--회색-3);pointer-events:none}
 .pv-find:focus-within::after,.pv-fc::after{box-shadow:inset 0 0 0 var(--선-1) var(--강조)}
 .pv-find[hidden]{display:none}
 .pv-fcol,.pv-fp{--pop-x:0;position:relative}   /* 층의 자리 값이 그 안에서 열리는 목록까지 이어지지 않게 */
 .pv-fcol{flex:none;width:var(--크기-120);height:100%;border-right:var(--선-구분)}
-.pv-fc{position:absolute;right:var(--pop-x);top:var(--pop-y);width:var(--w);background:var(--회색-1)}
+.pv-fc{position:absolute;right:var(--pop-x);top:var(--pop-y);width:var(--w);border-radius:var(--모서리-4);background:var(--회색-1)}
+.pv-fcol,.pv-fp,.pv-fcol>.pk,.pv-fp>.pk{border-radius:inherit}   /* 바깥 상자의 둥근 모서리를 안쪽 바탕이 덮지 않게 */
 .pv-fp{height:var(--크기-32)}
 .pv-info{flex:1;min-width:0;overflow-y:auto;padding:var(--간격-틀)}
 `;
