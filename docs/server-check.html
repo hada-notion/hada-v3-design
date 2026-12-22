@@ -29,7 +29,11 @@ pre{margin:0;font-size:12px;max-height:200px;overflow:auto;background:#F7F6F3;pa
 // 화면(iframe, 같은 주소)은 parent.hadaSrv.call({op:…})로 부름.
 window.hadaSrv = (function () {
   // 켤지 말지는 데이터 길 한 곳(tools/demo-seed.js 머리 window.hadaMode)이 정함 — 여기서는 주소 · 저장을 다시 읽지 않음
-  if (!window.__HADA_SRV_FORCE && !(window.hadaMode && window.hadaMode.srv)) return null;   // __HADA_SRV_FORCE = 서버 연결 확인 페이지(docs/server-check.html)가 기억 없이 켬
+  if (!window.__HADA_SRV_FORCE && !(window.hadaMode && window.hadaMode.srv)) {
+    // 서버 길에서 받아 둔 옵션 사본(hada-v3-opt 의 srv 표지 — 아래 '옵션' 구역)이 남아 있으면 걷음 → 예시 길은 예시 처음 값 · 자기 저장으로
+    try { var o0 = JSON.parse(localStorage.getItem('hada-v3-opt') || 'null'); if (o0 && o0.srv) { delete o0.srv; delete o0.opt; localStorage.setItem('hada-v3-opt', JSON.stringify(o0)); } } catch (e) {}
+    return null;
+  }   // __HADA_SRV_FORCE = 서버 연결 확인 페이지(docs/server-check.html)가 기억 없이 켬
   var BASE = 'https://twczhsxybkcvjkdfdxvs.supabase.co', KEY = 'sb_publishable_Ha19iV4Th5SNRkKZSNtLdw_QBjIHU49';
   var sb = null, ready = null;
   // 로그인 유지(261208 대표): 켜면 이 브라우저에 기억(localStorage), 끄면 브라우저를 닫으면 사라짐(sessionStorage). 기본 켬
@@ -146,7 +150,7 @@ window.hadaSrv = (function () {
   function pleave(b, t) { var k = pkey(b, t); delete P.pos[k]; delete P.who[k]; if (P.ch[k]) { try { P.ch[k].untrack(); sb.removeChannel(P.ch[k]); } catch (e) {} delete P.ch[k]; } }
   function pwhere(w) { P.where = String(w || ''); Object.keys(P.ch).forEach(function (k) { var i = k.indexOf('|'); pset(k.slice(0, i), k.slice(i + 1), P.pos[k]); }); }
   function pstop() { P.gen++; Object.keys(P.ch).forEach(function (k) { try { sb.removeChannel(P.ch[k]); } catch (e) {} }); P.ch = {}; P.pos = {}; P.who = {}; }
-  return {
+  var API = {
     on: true,
     presence: { join: function (b, t, who) { return load().then(function () { pjoin(b, t, who); }); }, set: pset, clear: pclear, leave: pleave, where: pwhere, stop: pstop },
     live: { start: lstart, stop: lstop, state: function () { return { state: L.state, n: L.on, of: L.of, err: L.err || '' }; } },
@@ -170,6 +174,86 @@ window.hadaSrv = (function () {
     keep: function (on) { if (on === undefined) return keepOn(); try { localStorage.setItem(KEEP, on ? '1' : '0'); } catch (e) {} return !!on; },
     logout: function () { return load().then(function () { return sb.auth.signOut(); }).catch(function () {}); },
   };
+  // ── 옵션(서버 길 고침 판 2): 서버 옵션 항목(보기 '옵션항목' — 표 option_items: 목록 · 값 · 순서 · 사용 · 색)이 화면 옵션의 원본 ──
+  //   읽기: 로그인(me) 바로 뒤 · 옵션 줄 바뀜 알림 · 저장 뒤에 읽어, 화면들이 읽는 공용 옵션 저장 hada-v3-opt.opt[화면 목록 이름] 에 같은 꼴 [{ n, c, on, p, id }] 로 놓음(순서 = 서버 순서, srv 표지)
+  //     → 고르기 목록 · 필터 · 칩 색 · 정렬(코어 optRows · optRank · optColOf)이 화면 코드 그대로 서버 값을 읽음. 서버에 색이 빈 값 = 화면 처음 값 색으로 보이기만(서버에 쓰지 않음)
+  //   쓰기: API.opt.save(목록 이름, [{ id, n, c, on }…]) — 서버 줄과 견줘 이름(edit name) · 새 값(create) · 사용(edit in_use) · 색(edit color) · 순서(edit ord)만 보냄. 지우기는 창구가 받지 않음(사용 중지)
+  //     다른 화면이 공용 저장에 바로 쓴 것(고르기 줄 끌기 · 칩 색 바꾸기 — 코어 optPut)은 storage 알림으로 받아 같은 save 로 보냄
+  //   목록 코드 ↔ 화면 목록 이름 · 처음 값 색 = 아래 생성 구역(원본 tools/menus/settings/opt-meta.cjs ITEMS · opt-spec.cjs — gen-optd.cjs 가 덮음, 손으로 고치지 않음)
+  /* ▼생성:optsrv */
+  var OPT_SRV = {"inquiry_source":{"n":"문의 경로","c":{"전화":"파랑","방문":"초록","신청서":"주황","지인소개":"보라","블로그":"분홍","인스타그램":"빨강","간판·전단":"노랑","기타":"회색"}},"consult_method":{"n":"상담 방식","c":{"방문":"파랑","전화":"초록","문자":"주황"}},"consult_step":{"n":"상담 단계","c":{"전화상담":"노랑","방문상담":"초록","오리엔테이션":"보라"}},"consult_regular":{"n":"정규상담 세부","c":{"학생 상담":"파랑","학부모 상담":"주황"}},"memo_kind":{"n":"학생 메모 구분","c":{"학습":"파랑","생활":"초록","연락":"주황","행정":"보라"}},"makeup_reason":{"n":"보강 사유","c":{"결석":"파랑","병결":"초록","가족 행사":"주황","학교 행사":"보라","기타":"분홍"}},"publisher":{"n":"출판사","c":{}},"withdraw_reason":{"n":"수강 종료 사유","c":{"이사":"파랑","학교 · 학원 변경":"초록","진학 · 졸업":"보라","비용":"주황","학습 성과 만족":"분홍","시간 · 일정":"노랑","기타":"회색"}},"book_type":{"n":"교재 유형","c":{"교과서":"파랑","내신":"초록","문제집":"주황","개념서":"보라","모의고사":"분홍"}},"log_kind":{"n":"운영 기록 종류","c":{"공지":"주황","인수인계":"파랑","회의록":"보라","홍보":"초록","기타":"회색"}},"event_kind_academy":{"n":"학원 일정 종류","c":{"학원 행사":"파랑","학원 휴원":"빨강","테스트":"보라"}},"event_kind_work":{"n":"업무 일정 종류","c":{"직원 회의":"노랑"}},"school_level":{"n":"학교 구분","c":{"초등학교":"초록","중학교":"파랑","고등학교":"보라"}},"material_kind":{"n":"자료 구분","c":{"운영 자료":"파랑","학습 자료":"초록"}},"school_event_kind":{"n":"학사일정 구분","c":{"시험":"빨강","방학":"초록","학교 행사":"파랑","학교 휴업":"회색"}},"exam_round":{"n":"시험 회차","c":{"1학기 중간고사":"파랑","1학기 기말고사":"초록","2학기 중간고사":"주황","2학기 기말고사":"보라","3월 모의고사":"분홍","6월 모의고사":"노랑","9월 모의고사":"빨강","수능":"갈색"}},"send_kind":{"n":"발송 종류","c":{"수강료 안내":"보라","보고서 계열":"파랑","월간 일정 안내":"주황","기타":"회색"}},"report_kind":{"n":"보고서 종류","c":{"일일":"파랑","주간":"초록","월간":"주황","수료":"보라"}}};
+  /* ▲생성:optsrv */
+  var O = { rows: null, view: {}, q: 0, chain: null, busy: 0 }, OK = 'hada-v3-opt';
+  function oKey(name) { for (var k in OPT_SRV) if (OPT_SRV[k].n === name) return k; return ''; }
+  function oCell(x, k) { var c = (x.cells || {})[k]; return c ? c : { v: null }; }
+  function oNorm(s) { return String(s == null ? '' : s).replace(/\s+/g, ''); }
+  // 학원 추가 색: 서버 색 칸 값 = 그 색 줄 id → 화면 색 이름(목록 color 의 값)
+  function oClrName(v) { if (!v || !/^[0-9a-f-]{36}$/.test(v)) return v || ''; var m = (O.rows || []).filter(function (x) { return x.row === v; })[0]; return m ? String(oCell(m, '값').v || '') : ''; }
+  function oClrCode(n) { if (!n) return null; var m = (O.rows || []).filter(function (x) { return oCell(x, '목록').v === 'color' && oCell(x, '값').v === n; })[0]; return m ? m.row : n; }
+  // 서버 줄 → 그 목록의 화면 줄(순서 · 이름 순). c = 보이는 색(서버 색, 비면 화면 처음 값 색) · c0 = 서버 색 그대로
+  function oList(key) {
+    var D = OPT_SRV[key] || { c: {} }, dc = {}; Object.keys(D.c || {}).forEach(function (n) { dc[oNorm(n)] = D.c[n]; });
+    return (O.rows || []).filter(function (x) { return oCell(x, '목록').v === key; }).map(function (x) {
+      var n = String(oCell(x, '값').v || ''), c0 = oClrName(oCell(x, '색').v);
+      return { id: x.row, n: n, c: c0 || dc[oNorm(n)] || '', c0: c0, on: String(oCell(x, '사용').v) !== 'false', o: Number(oCell(x, '순서').v) || 0, x: x };
+    }).sort(function (a, b) { return a.o - b.o || (a.n < b.n ? -1 : a.n > b.n ? 1 : 0); });
+  }
+  function oPub(L) { return L.map(function (r) { return { n: r.n, c: r.c || '', on: r.on !== false, p: '', id: r.id || '' }; }); }
+  function oSig(L) { return JSON.stringify((L || []).map(function (r) { return [String(r.n), String(r.c || ''), r.on !== false]; })); }
+  function oMirror() {
+    try { var st = JSON.parse(localStorage.getItem(OK) || 'null') || {}; st.opt = st.opt || {}; st.srv = 1;
+      Object.keys(OPT_SRV).forEach(function (k) { var nm = OPT_SRV[k].n; O.view[nm] = oPub(oList(k)); st.opt[nm] = O.view[nm]; });
+      var s = JSON.stringify(st); if (localStorage.getItem(OK) !== s) localStorage.setItem(OK, s);
+    } catch (e) {}
+    try { window.dispatchEvent(new Event('hada-opt')); } catch (e) {}
+  }
+  function oLoad() {
+    var q = ++O.q;
+    return API.call({ op: 'slice', name: '옵션항목' }).then(function (r) { if (q !== O.q) return r; if (r && r.ok) { O.rows = r.rows || []; oMirror(); } return r; }, function () { return { ok: false, why: 'net' }; });
+  }
+  function oSave(name, lines) {
+    var key = oKey(name); if (!key) return Promise.resolve({ ok: false, why: '이 목록은 아직 서버에 저장하지 않습니다' });
+    if (!O.rows) return oLoad().then(function (r) { return r && r.ok ? oSave(name, lines) : r; });
+    var cur = oList(key), by = {}, steps = [], ed = function (x, col, v, old) { steps.push(function () { return API.call({ op: 'edit', src: oCell(x, col).src, value: v, expect: old }); }); };
+    cur.forEach(function (r) { by[r.id] = r; });
+    var L = (lines || []).filter(function (r) { return r && String(r.n || '').trim(); }).map(function (r) { var m = (r.id && by[r.id]) || cur.filter(function (c) { return !r.id && c.n === String(r.n); })[0]; return { m: m, n: String(r.n).trim(), c: String(r.c || ''), on: r.on !== false }; });
+    L.forEach(function (r, i) { var m = r.m, ord = String(i + 1);
+      if (!m) { var v = { list_key: key, name: r.n, ord: ord }; if (r.c) v.color = oClrCode(r.c); steps.push(function () { return API.call({ op: 'create', items: [{ t: 'option_items', values: v }] }).then(function (res) { return res && res.ok && !r.on ? { ok: false, why: '새 값은 사용 중으로 추가됩니다' } : res; }); }); return; }
+      if (m.on !== r.on && r.on) ed(m.x, '사용', 'true', 'false');   // 켠 뒤에 이름을 바꿈(꺼진 값은 이름을 못 바꿈)
+      if (m.n !== r.n) ed(m.x, '값', r.n, m.n);
+      if (m.c !== r.c) ed(m.x, '색', oClrCode(r.c), oCell(m.x, '색').v == null ? null : String(oCell(m.x, '색').v));   // 보이는 색이 바뀐 때만 — 처음 값 색으로 보이던 것은 그대로면 쓰지 않음
+      if (m.on !== r.on && !r.on) ed(m.x, '사용', 'false', 'true');
+      if (String(oCell(m.x, '순서').v) !== ord) ed(m.x, '순서', ord, oCell(m.x, '순서').v == null ? null : String(oCell(m.x, '순서').v));
+    });
+    if (!steps.length) return Promise.resolve({ ok: true, same: true });
+    O.view[name] = oPub(L.map(function (r) { return { n: r.n, c: r.c, on: r.on, id: r.m ? r.m.id : '' }; }));   // 먼저 그림 — 서버는 뒤에서, 끝나면 다시 읽어 맞춤
+    try { var st = JSON.parse(localStorage.getItem(OK) || 'null') || {}; st.opt = st.opt || {}; st.srv = 1; st.opt[name] = O.view[name]; localStorage.setItem(OK, JSON.stringify(st)); } catch (e) {}
+    O.busy++; O.q++;
+    var go = function (i) { return i >= steps.length ? Promise.resolve({ ok: true }) : Promise.resolve(steps[i]()).then(function (r) { return r && r.ok ? go(i + 1) : (r || { ok: false }); }); };
+    var run = function () { return go(0).then(function (r) { return r; }, function () { return { ok: false, why: 'net' }; }).then(function (r) { O.busy--; return oLoad().then(function () { return r; }); }); };
+    O.chain = (O.chain || Promise.resolve()).then(run, run);
+    return O.chain;
+  }
+  // 한 번에 보이는 화면 줄(옵션 화면이 읽음): [{ id, n, c, on }] — 저장이 가는 동안은 먼저 그린 값
+  function oView(name) { var key = oKey(name); if (!key || !O.rows) return null; return O.busy && O.view[name] ? O.view[name].map(function (r) { return { id: r.id, n: r.n, c: r.c, on: r.on }; }) : oList(key).map(function (r) { return { id: r.id, n: r.n, c: r.c, on: r.on }; }); }
+  // 입구 알림 띠(.g-toast — 입구가 쓰는 띠와 같은 모양 값)로 한 줄 알림: 다른 화면에서 바꾼 옵션이 서버에서 거절됐을 때
+  function oSay(msg) { try { var el = document.getElementById('hada-opt-say'); if (!el) { el = document.createElement('div'); el.id = 'hada-opt-say'; el.className = 'g-toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    el.textContent = ''; var s = document.createElement('span'); s.textContent = msg; el.appendChild(s); el.classList.add('on'); clearTimeout(O.st); O.st = setTimeout(function () { el.classList.remove('on'); }, 5000); } catch (e) {} }
+  // 다른 화면(iframe)이 공용 저장에 쓴 옵션(순서 · 색 · 사용)을 서버로 — 내가 놓은 값과 같으면 아무 일도 안 함
+  window.addEventListener('storage', function (e) {
+    if (e.key !== OK || !window.hadaMe || !O.rows) return; var st = null; try { st = JSON.parse(e.newValue || 'null'); } catch (x) { st = null; }
+    var P = (st && st.opt) || {}, todo = Object.keys(OPT_SRV).map(function (k) { return OPT_SRV[k].n; }).filter(function (nm) { return Array.isArray(P[nm]) && O.view[nm] && oSig(P[nm]) !== oSig(O.view[nm]); });
+    if (!todo.length) return;
+    todo.reduce(function (p, nm) { return p.then(function (a) { return oSave(nm, P[nm]).then(function (r) { return a.ok === false ? a : r; }); }); }, Promise.resolve({ ok: true })).then(function (r) {
+      if (r && r.ok === false) { oMirror(); oSay('옵션을 저장하지 못했습니다 · ' + (r.why === 'net' ? '연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.' : (r.why || '다시 시도해 주세요.'))); }
+    });
+  });
+  window.addEventListener('hada-srv-change', function (e) { var t = String(((e && e.detail) || {}).t || ''); if (t !== 'option_items' || O.busy) return; clearTimeout(O.tm); O.tm = setTimeout(function () { if (!O.busy && window.hadaMe) oLoad(); }, 400); });
+  // 로그인(me) 답이 오면 옵션부터 읽어 둠 — 첫 화면이 뜨기 전에 서버 값이 놓임(못 읽어도 로그인은 그대로)
+  var call0 = API.call;
+  API.call = function (op) { var p = call0(op); if (!op || op.op !== 'me') return p; return p.then(function (m) { if (!m || !m.ok) return m; return oLoad().then(function () { return m; }, function () { return m; }); }); };
+  API.opt = { has: function (name) { return !!oKey(name); }, ready: function () { return !!O.rows; }, list: oView, save: oSave, load: oLoad };
+  return API;
 })();
 </script>
 <script>

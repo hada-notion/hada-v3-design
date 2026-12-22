@@ -2596,7 +2596,7 @@ class Component extends DCLogic {
         const v = Object.assign({ accent }, TB.vals);
     v.statusTabs = this.TL().filter(([, k]) => k >= 0).map(([label], j) => ({ label, count: this.tabCount(this.TL().findIndex((x) => x[0] === label)) }));
     v.addNew = () => this.addNew(); v.addPick = v.addNew;
-    { const CM = S.cm, rr = CM ? this.rows().find((x) => this.sk(x) === CM.key) : null; const sub = !!(CM && !rr && S.apg); v.cmOn = !!(CM && (rr || sub)) && !this.SPEC().noMenu; v.cmT = CM ? CM.nm : ''; v.cmX = CM ? CM.x : 0; v.cmY = CM ? CM.y : 0; v.cmItems = rr ? (() => { const PR = { label: '인쇄', sub: '', sep: false, ink: '#1F1E1B', d: 'M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z', pick: () => { const i = this.rows().indexOf(rr); this.setState({ row: i >= 0 ? i : this.state.row, none: false }); this.openPrint(); } }, DL = this.menuItems(rr).filter((m) => /^M3 6h18/.test(m.d || '')); return [PR].concat(DL.map((m) => Object.assign({}, m, { sep: true }))); })().map((m) => Object.assign({}, m, { pick: (e) => { this.setState({ cm: null }); m.pick(e); } })) : sub ? this.actMoreItems({}).map((m) => Object.assign({}, m, { pick: (e) => { this.setState({ cm: null }); m.pick(e); } })) : []; }   /* 줄 메뉴 = 인쇄 · 삭제만(대표 261217 '버튼 안 기능은 삭제 인쇄 정도로만' — 동작은 칸 토글 · 탭 · 일정 추가로) · 보조창 ⋯ · 줄 ⋯ · 줄 오른쪽 누르기 같은 목록(대표 261209 "삭제가 없다") · 하위 페이지(apg)는 표 줄이 없어 머리 동작 더보기만(261215 P-상담 ⋯ 결과) */
+    { const CM = S.cm, rr = CM ? this.rows().find((x) => this.sk(x) === CM.key) : null; const sub = !!(CM && !rr && S.apg); v.cmOn = !!(CM && (rr || sub)) && !this.SPEC().noMenu; v.cmT = CM ? CM.nm : ''; v.cmX = CM ? CM.x : 0; v.cmY = CM ? CM.y : 0; v.cmItems = rr ? (() => { const PR = { label: '인쇄', sub: '', sep: false, ink: '#1F1E1B', d: 'M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z', pick: () => { const i = this.rows().indexOf(rr); this.setState({ row: i >= 0 ? i : this.state.row, none: false }); this.openPrint(); } }, DL = this.menuItems(rr).filter((m) => m.keep || /^M3 6h18/.test(m.d || '')); return [PR].concat(DL.map((m) => Object.assign({}, m, { sep: !m.keep })));   /* keep = 명세 rowMenu 가 '이 줄은 메뉴에 남김'이라 적은 줄(클래스 종강하기 — 조립-03 'A-클래스 ⋯ 종강하기') */ })().map((m) => Object.assign({}, m, { pick: (e) => { this.setState({ cm: null }); m.pick(e); } })) : sub ? this.actMoreItems({}).map((m) => Object.assign({}, m, { pick: (e) => { this.setState({ cm: null }); m.pick(e); } })) : []; }   /* 줄 메뉴 = 인쇄 · 삭제만(대표 261217 '버튼 안 기능은 삭제 인쇄 정도로만' — 동작은 칸 토글 · 탭 · 일정 추가로) · 보조창 ⋯ · 줄 ⋯ · 줄 오른쪽 누르기 같은 목록(대표 261209 "삭제가 없다") · 하위 페이지(apg)는 표 줄이 없어 머리 동작 더보기만(261215 P-상담 ⋯ 결과) */
     { const E = this.emptyOf(stab); v.rowAddOn = E.add; v.rowGoOn = !E.add; v.rowGo = E.go; }   /* 표 끝 줄: 이 탭에서 추가 되면 [추가], 아니면 갈 곳 단추들(탭 · 메뉴 · 매뉴얼) */ v.addLabel = '+ ' + this.SPEC().noun + ' 추가'; v.addTile = '새 ' + this.SPEC().noun;
     // 카드 보기 (C-S08 카드 부품 · 띠 표지): 표와 같은 필터·정렬·묶음·표시할 정보로 그린다
     const AT = this.AT(); let visA = this.visOf(CF).filter((id) => id !== -1).map((id) => AT[id]);
@@ -7802,7 +7802,7 @@ class Component extends DCLogic {
       { name: '구분', type: 'sel', get: (r) => r.gu, key: 'gu', opts: ['등록상담', '정규상담'], opt: '상담 구분', note: '고정 둘(대표 261217) — 바꾸면 세부가 그 구분의 첫 값으로' },
       { name: '세부', type: 'sel', get: (r) => r.kd, key: 'kdv', opt: ['상담 단계', '정규상담 세부'], opts: () => this.cnStepL().concat(this.cnRegL()), note: '입력 옵션 — 등록상담 세부 = 옵션 › 상담 단계 · 정규상담 세부 = 옵션 › 정규상담 세부(서버 판 107)' },
       { name: '내용', type: 'text', get: (r) => r.mdC, act: (r) => this.cnRecOpen(r) },   // 비면 ＋ 내용 작성 · 있으면 첫 줄 — 두 번 누르면 이 화면 보조창 '기록' 탭(261210 대표)
-      { name: '담당자', type: 'sel', get: (r) => r.by, key: 'by', opts: () => { const L = this.calStaff ? this.calStaff() : []; return L.length ? L : ['강하다']; }, ph: '직원 고르기' }   // 담당자 = 상담 맡은 직원(캘린더 강사 겹침의 강사와 같은 칸, 대표 261211 ⑥ — 저장 이름 by 그대로)
+      { name: '담당자', type: 'sel', get: (r) => r.by, key: 'by', opts: () => { const SN = this.recSrvNames ? this.recSrvNames('staff') : null; if (SN) return SN;   /* 서버 길 = 서버 직원 이름(rec-store.js) */ const L = this.calStaff ? this.calStaff() : []; return L.length ? L : ['강하다']; }, ph: '직원 고르기' }   // 담당자 = 상담 맡은 직원(캘린더 강사 겹침의 강사와 같은 칸, 대표 261211 ⑥ — 저장 이름 by 그대로)
   ]); }
   // 학생 보조창 하위 페이지 명세(판2): 학생 보조창의 상담 줄 선언 page{kind:'P-상담', key:(x)=>상담 기록 id}를 누르면 같은 보조창 몸통을 이것으로 바꿈(aside.pages['P-상담'] = this.cnPage()) — 정보 · 기록 · 이전 상담 n, 상담 메뉴 보조창과 같은 블록(cnBlocks · cnDocBlock · cnEm)
   cnPage() { return { label: '상담 상세', row: (key) => { const x = this.recL().find((y) => y.id === key && this.recIsC(y)); return x ? this.cnRow(x) : null; },
@@ -9046,7 +9046,8 @@ class Component extends DCLogic {
   //   '시간표 수정 = 앞으로만'(5-8 · 5-9)은 서버가 함 — 오늘 전 예정 수업은 옛 값으로 저장된 수업이 되고, 오늘 · 앞으로만 새 값을 따라감. 화면은 따로 하는 것 없음(보내기만). 막히면 서버 why를 그대로 알림
   srvSlice() { return '시간표목록'; }
   srvWatch() { return /^(timetables|rooms|seasons|classes)/; }   // 실시간: 시간표 · 강의실 · 시즌 · 클래스가 바뀌면 다시 읽음
-  ttSrvBr(C) { const id = String(((C || {})['클래스id'] || {}).v || ''), c = id && this.ttSrvLk('cls').find((y) => y.id === id); return (c && c.br) || ''; }   /* 시간표 줄의 관 = 그 클래스의 관(시간표목록에는 관 열이 없음) — 틀 관 거르기(brOk)와 주간 격자가 읽음 */
+  ttSrvBr(C) { if ((C || {})['관']) return this.srvT(C['관']);   /* 시간표 줄의 관 = 보기 시간표목록 '관' 열(서버 판 123) — 틀 관 거르기(brOk)와 주간 격자가 읽음. 열이 없는 옛 서버면 그 클래스의 관 */
+    const id = String(((C || {})['클래스id'] || {}).v || ''), c = id && this.ttSrvLk('cls').find((y) => y.id === id); return (c && c.br) || ''; }
   ttSrvDay(c) { const D = '월화수목금토일', n = Number(c && c.v), t = String((c && (c.text != null ? c.text : c.v)) || ''); return n >= 1 && n <= 7 ? D[n - 1] : (t.length === 1 && D.indexOf(t) >= 0 ? t : ''); }   /* 요일 칸 = { v: '1'~'7', text: '월'~'일' } — 글자(text)를 숫자로 읽으면 요일이 비어 주간 격자에 블록이 안 그려짐 */
   ttSrv() {
     const D = '월화수목금토일', cnt = {}, R = this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]), hm = (v) => String(v || '').slice(0, 5), cn = T('클래스'), day = this.ttSrvDay(C['요일']), base = (cn + ' ' + day).trim(); cnt[base] = (cnt[base] || 0) + 1; return { x, T, hm, cn, day, base }; }), used = {};
@@ -9059,7 +9060,7 @@ class Component extends DCLogic {
     const G = (n) => this.srvCall({ op: 'slice', name: n }).then((h) => (h && h.ok ? h.rows || [] : null), () => null);
     return Promise.all([G('클래스목록'), G('강의실목록'), G('시즌목록'), G('직원목록')]).then((A) => {
       const M = (rows, f) => (rows || []).map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]); return Object.assign({ id: String(x.row), name: T('이름'), br: T('관') }, f ? f(T) : {}); }).filter((x) => x.name);
-      this._srvLk = { cls: M(A[0]), room: M(A[1], (T) => ({ on: T('사용') !== 'false', o: Number(T('순서')) || 0 })).sort((a, b) => a.o - b.o), sea: M(A[2]), stf: M(A[3]) };
+      this._srvLk = { cls: M(A[0], (T) => ({ bid: T('관id') })),   /* 관id = 보기 클래스목록 끝 열(서버 판 123) */ room: M(A[1], (T) => ({ on: T('사용') !== 'false', o: Number(T('순서')) || 0 })).sort((a, b) => a.o - b.o), sea: M(A[2]), stf: M(A[3]) };
       this.setState({ srvRows: (this.state.srvRows || []).slice() }); });
   }
   ttSrvLk(k) { return (this._srvLk || {})[k] || []; }
@@ -9123,7 +9124,7 @@ class Component extends DCLogic {
     noticeHook(o, t, undo) { return this.srvPlFlush(t, this.ttSrvCf()); },
     ttSave(o, L) { return this.ttSaveSrv(L); },
     roomList(o) { return this.ttSrvLk('room').map((x) => ({ id: x.id, name: x.name, on: x.on })); }, seaList(o) { return this.ttSrvLk('sea').map((x) => ({ id: x.id, name: x.name })); },
-    clsOpts(o) { return this.ttSrvLk('cls').map((x) => x.name); }, ttTchNames(o) { return this.ttSrvLk('stf').map((x) => x.name); },
+    clsOpts(o) { const B = this.srvBrs(), c = this.state ? this.state.cur : -1, b = c != null && c >= 0 ? B[c] : null; return this.ttSrvLk('cls').filter((x) => !b || (x.bid ? x.bid === b.id : x.br === b.name)).map((x) => x.name); },   /* 줄 추가 창의 클래스 고르기 = 지금 보는 관의 클래스만(클래스목록 '관id' — 서버 판 123: 시간표의 관 = 고른 클래스의 관). 전체 관이면 모두 */ ttTchNames(o) { return this.ttSrvLk('stf').map((x) => x.name); },
     renderVals(o) { return this.srvEmpty(o.call(this)); } }); }
 
 }

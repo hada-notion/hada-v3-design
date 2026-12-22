@@ -91,7 +91,97 @@ const E=[
   }
 },
 {
+  recW() { if (this._recW === undefined) { let w = null; try { let p = window; for (let i = 0; i < 6 && p.parent && p.parent !== p; i++) { p = p.parent; if (p.hadaSrv) { w = p; break; } } } catch (e) { w = null; } this._recW = w; } const w = this._recW; try { return w && w.hadaMe ? w : null; } catch (e) { return null; } }
+},
+{
+  recSrvS() { const w = this.recW(); if (!w) return null; return w.__hadaRec || (w.__hadaRec = { L: null, by: {}, stu: null, staff: null, q: 0, busy: 0, chain: null, sid: {}, rev: {}, err: '' }); }
+},
+{
+  recSrvCall(op) { let p = null; try { p = this.recW().hadaSrv.call(op); } catch (e) { p = null; } return Promise.resolve(p).then((r) => r || { ok: false, why: '확인하지 못함' }, () => ({ ok: false, why: 'net' })); }
+},
+{
+  recSrvSay(w) { return w === 'net' ? '연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.' : (w || '처리하지 못했습니다. 다시 시도해 주세요.'); }
+},
+{
+  recSrvT(c) { if (!c) return ''; if (c.many) return (c.items || []).map((x) => (x.text != null ? x.text : x.v)).filter((x) => x != null && x !== ''); return c.text != null ? String(c.text) : (c.v == null ? '' : String(c.v)); }
+},
+{
+  recSrvAt(v) { const s = String(v || '').trim(); if (!s) return ''; const d = new Date(s.replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00')), p = (n) => String(n).padStart(2, '0'); return isNaN(d) ? s.slice(0, 16).replace(' ', 'T') : d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+},
+{
+  recSrvIso(at) { const d = new Date(String(at || '')); return isNaN(d) ? null : d.toISOString(); }
+},
+{
+  recSrvLine(x, SV) { const C = x.cells || {}, T = (k) => this.recSrvT(C[k]), kind = T('종류'), sub = T('구분'), SL = kind === '상담' && this.optRows ? this.optRows('상담 단계', true).map((o) => String(o.n)) : [], md = T('본문'), cx = /^(true|t)$/.test(T('취소'));
+    const id = SV.rev[x.row] || x.row, at = this.recSrvAt(T('일시'));
+    return { id, kind, sub: SL.includes(sub) ? '' : sub, step: SL.includes(sub) ? sub : '', at, st: kind !== '상담' ? '' : cx ? '취소' : String(md).trim() ? '완료' : '예정', stu: [].concat(T('학생') || []).map(String), who: T('상대'), how: T('방식'), by: T('상담강사'), md, ttl: T('제목') }; }
+},
+{
+  recSrvLoad() { const SV = this.recSrvS(); if (!SV) return Promise.resolve(null); const q = ++SV.q; SV.ld = 1;
+    const names = (k, name) => (SV[k] ? Promise.resolve(null) : this.recSrvCall({ op: 'slice', name }).then((r) => { if (r.ok) SV[k] = (r.rows || []).map((y) => ({ id: y.row, name: this.recSrvT((y.cells || {})['이름']), br: this.recSrvT((y.cells || {})['관']) })).filter((y) => y.name); }));
+    return Promise.all([this.recSrvCall({ op: 'slice', name: '학생기록' }), names('stu', '학생목록'), names('staff', '직원목록')]).then(([r]) => {
+      if (q !== SV.q) return r; SV.ld = 0;
+      if (r.ok) { const by = {}; SV.L = (r.rows || []).filter((x) => ['상담', '메모'].includes(this.recSrvT((x.cells || {})['종류']))).map((x) => { const y = this.recSrvLine(x, SV); by[y.id] = x; return y; }); SV.by = by; SV.err = ''; }
+      else { SV.L = SV.L || []; SV.err = this.recSrvSay(r.why); }
+      try { this.recW().dispatchEvent(new Event('hada-rec')); } catch (e) {} return r; }); }
+},
+{
+  recSrvNames(k) { const SV = this.recSrvS(); if (!SV) return null; if (!SV.L && !SV.ld) this.recSrvLoad(); return (SV[k] || []).map((x) => x.name).filter((n, i, L) => L.indexOf(n) === i); }
+},
+{
+  recSrvBr() { let B = []; try { B = (this.recW().hadaMe.branches || []).filter((b) => b && b.id); } catch (e) { B = []; } const c = this.state ? this.state.cur : -1; return (c != null && c >= 0 && B[c]) || B[0] || null; }
+},
+{
+  recSrvTitle(x) { const t = x.kind === '상담' ? (this.cnNm ? this.cnNm(x) : '상담') : String(this.recPlain(x.md) || '').split(' · ')[0] || x.kind || '메모'; return String(t).slice(0, 100); }
+},
+{
+  recSrvSave(SV, L) {
+    const old = {}, steps = [], E = (id, col, v, ex) => steps.push(() => this.recSrvCall({ op: 'edit', src: { t: 'records', id, c: col }, value: v, expect: ex })), V = (c) => (c && c.v != null ? String(c.v) : null), nn = (v) => (v == null || v === '' ? null : String(v));
+    (SV.L || []).forEach((x) => { old[x.id] = x; });
+    const stuId = (v) => { const p = String(v == null ? '' : v), i = p.indexOf('\u2063'), nm = (i < 0 ? p : p.slice(0, i)).trim(), k = i < 0 ? '' : p.slice(i + 1), m = (SV.stu || []).find((s) => k && 'srv:' + s.id === k) || (SV.stu || []).find((s) => s.name === nm); return m ? m.id : null; };
+    const staffId = (nm, br) => { const M = (SV.staff || []).filter((s) => s.name === nm), m = M.find((s) => br && s.br === br.name) || M[0]; return m ? m.id : null; };
+    let bad = '';
+    (L || []).forEach((x) => { const o = old[x.id], sub = nn(x.step || x.sub);
+      if (!o && SV.gone && SV.gone[x.id]) { steps.push(() => this.recSrvCall({ op: 'restore', items: [{ t: 'records', id: SV.sid[x.id] || x.id }] })); return; }
+      if (!o) { const br = this.recSrvBr(), v = { kind: x.kind || '상담', title: this.recSrvTitle(x) }, ids = (x.stu || []).map(stuId), at = this.recSrvIso(x.at);
+        if (!br) { bad = bad || '관을 찾지 못했습니다'; return; } if (ids.some((i) => !i)) { bad = bad || '학생을 학생 목록에서 찾지 못했습니다'; return; }
+        v.branch_id = br.id; if (sub) v.sub = sub; if (at) v.at = at; if (String(x.md || '').trim()) v.body = String(x.md); if (x.kind === '상담' && x.who) v.counterpart = x.who;
+        if (x.kind === '상담' && x.by) { const s = staffId(x.by, br); if (s) v.counselor_staff_id = s; }
+        steps.push(() => this.recSrvCall({ op: 'create', items: [{ t: 'records', as: 'r', values: v }].concat(ids.map((i) => ({ t: 'record_students', values: { record_id: '$r', student_id: i } }))) }).then((r) => { const m = r && r.ok && (r.made || []).find((z) => z.t === 'records'); if (m) { SV.sid[x.id] = m.id; SV.rev[m.id] = x.id; } return r; })); return; }
+      const sid = SV.sid[x.id] || x.id, C = (SV.by[x.id] || {}).cells || {}, osub = nn(o.step || o.sub);
+      if (sub !== osub) E(sid, 'sub', sub, V(C['구분']));
+      if (String(x.at || '') !== String(o.at || '') && this.recSrvIso(x.at)) E(sid, 'at', this.recSrvIso(x.at), V(C['일시']));
+      if (String(x.md || '') !== String(o.md || '')) E(sid, 'body', nn(x.md), V(C['본문']));
+      if (x.kind === '상담' && String(x.who || '') !== String(o.who || '')) E(sid, 'counterpart', nn(x.who), V(C['상대']));
+      if (x.kind === '상담' && (x.st === '취소') !== (o.st === '취소')) E(sid, 'canceled', x.st === '취소' ? 'true' : 'false', V(C['취소']));
+      if (x.kind === '상담' && String(x.by || '') !== String(o.by || '')) { const s = x.by ? staffId(x.by, null) : null; if (x.by && !s) bad = bad || '담당자를 직원 목록에서 찾지 못했습니다'; else E(sid, 'counselor_staff_id', s, V(C['상담강사id'])); }
+      if ((x.stu || []).join('\n') !== (o.stu || []).join('\n')) { const ids = (x.stu || []).map(stuId);
+        if ((o.stu || []).length) bad = bad || '상담의 학생 바꾸기는 아직 서버에 저장하지 않습니다';
+        else if (ids.some((i) => !i)) bad = bad || '학생을 학생 목록에서 찾지 못했습니다';
+        else ids.forEach((i) => steps.push(() => this.recSrvCall({ op: 'create', items: [{ t: 'record_students', values: { record_id: sid, student_id: i } }] }))); }
+      { const t0 = this.recSrvTitle(o), t1 = this.recSrvTitle(x); if (t1 !== t0 && V(C['제목']) === t0) E(sid, 'title', t1, t0); }
+    });
+    const now = {}; (L || []).forEach((x) => { now[x.id] = 1; });
+    const gone = (SV.L || []).filter((x) => !now[x.id]).map((x) => SV.sid[x.id] || x.id).filter((id) => /^[0-9a-f-]{36}$/.test(String(id)));
+    const goneK = (SV.L || []).filter((x) => !now[x.id]).map((x) => x.id);
+    if (gone.length) steps.push(() => this.recSrvCall({ op: 'trash', items: gone.map((id) => ({ t: 'records', id })) }).then((r) => { if (r && r.ok) { SV.gone = SV.gone || {}; goneK.forEach((k) => { SV.gone[k] = 1; }); } return r; }));
+    const say = (m) => { const t = '저장하지 못했습니다 · ' + m; if (this.notice) this.notice(t); else this.recFlash(t); };
+    if (bad) { setTimeout(() => say(bad), 60); try { this.recW().dispatchEvent(new Event('hada-rec')); } catch (e) {} return; }
+    if (!steps.length) return;
+    SV.L = (L || []).map((x) => Object.assign({}, x, { stu: (x.stu || []).slice() })); SV.busy++; SV.q++;
+    const go = (i) => (i >= steps.length ? Promise.resolve({ ok: true }) : Promise.resolve(steps[i]()).then((r) => (r && r.ok ? go(i + 1) : r || { ok: false })));
+    const run = () => go(0).then((r) => r, () => ({ ok: false, why: 'net' })).then((r) => { SV.busy--; const ld = !r.ok || !SV.busy ? this.recSrvLoad() : Promise.resolve(); return ld.then(() => { if (!r.ok) say(this.recSrvSay(r.why)); return r; }); });
+    SV.chain = (SV.chain || Promise.resolve()).then(run, run);
+  }
+},
+{
+  recSrvOn(SV) { if (this._recSrvOn) return; this._recSrvOn = true; const w = this.recW(), up = () => { try { this.setState({ recRev: (this.state.recRev || 0) + 1 }); } catch (e) {} };
+    w.addEventListener('hada-rec', up);
+    w.addEventListener('hada-srv-change', (e) => { const t = String(((e && e.detail) || {}).t || ''); if (!/^(records|record_students)$/.test(t) || SV.busy) return; clearTimeout(SV.tm); SV.tm = setTimeout(() => { if (!SV.busy && this.recW()) this.recSrvLoad(); }, 400); }); }
+},
+{
   recL() {
+    { const SV = this.recSrvS(); if (SV) { this.recSrvOn(SV); if (!SV.L && !SV.ld) this.recSrvLoad(); return (SV.L || []).map((x) => Object.assign({}, x, { stu: (x.stu || []).slice() })); } }
     this.recListen(); const raw = this.recLS('hada-v3-rec');
     if (raw !== this._recRaw) { this._recRaw = raw; let o = null; try { o = JSON.parse(raw || 'null'); } catch (e) {} this._recC = o && o.v === 1 && Array.isArray(o.L) ? o.L : this.recDef(); }
     return this._recC.map((x) => { const y = Object.assign({}, x, { stu: (x.stu || []).slice() }); if (y.kind === '학생 상담' || y.kind === '학부모 상담') { y.sub = y.kind; y.kind = '상담'; } if (!y.sub) y.sub = y.kind === '상담' ? '학부모 상담' : '연락'; return this.recOne(y); });
@@ -101,13 +191,14 @@ const E=[
   recOne(y) { if (y && y.kind === '상담' && (y.stu || []).length > 1) { const rest = y.stu.slice(1).filter(Boolean); y.stu = y.stu.slice(0, 1); if (rest.length) y.md = '함께: ' + rest.join(', ') + (String(y.md || '').trim() ? '\n' + y.md : ''); } return y; }
 },
 {
-  recMe() { return '강하다'; }
+  recMe() { const w = this.recW(); if (w) { try { return String(w.hadaMe.name || ''); } catch (e) { return ''; } } return '강하다'; }
 },
 {
   recTouch(x, isNew) { const d = new Date(), p = (n) => String(n).padStart(2, '0'), t = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()), me = this.recMe(); if (isNew) { x.createdBy = me; x.createdAt = t; } else if (!x.createdBy) { x.createdBy = x.by || ''; x.createdAt = x.at || ''; } x.updatedBy = me; x.updatedAt = t; return x; }
 },
 {
-  recSave(L) { const raw = JSON.stringify({ v: 1, L }); try { localStorage.setItem('hada-v3-rec', raw); } catch (e) {} this._recRaw = null; }
+  recSave(L) { { const SV = this.recSrvS(); if (SV) { this.recSrvSave(SV, L); return; } }
+    const raw = JSON.stringify({ v: 1, L }); try { localStorage.setItem('hada-v3-rec', raw); } catch (e) {} this._recRaw = null; }
 },
 {
   recNewId() { this._recSeq = (this._recSeq || 0) + 1; return 'n' + Date.now().toString(36) + this._recSeq; }
@@ -1777,7 +1868,7 @@ const E=[
         const v = Object.assign({ accent }, TB.vals);
     v.statusTabs = this.TL().filter(([, k]) => k >= 0).map(([label], j) => ({ label, count: this.tabCount(this.TL().findIndex((x) => x[0] === label)) }));
     v.addNew = () => this.addNew(); v.addPick = v.addNew;
-    { const CM = S.cm, rr = CM ? this.rows().find((x) => this.sk(x) === CM.key) : null; const sub = !!(CM && !rr && S.apg); v.cmOn = !!(CM && (rr || sub)) && !this.SPEC().noMenu; v.cmT = CM ? CM.nm : ''; v.cmX = CM ? CM.x : 0; v.cmY = CM ? CM.y : 0; v.cmItems = rr ? (() => { const PR = { label: '인쇄', sub: '', sep: false, ink: '#1F1E1B', d: 'M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z', pick: () => { const i = this.rows().indexOf(rr); this.setState({ row: i >= 0 ? i : this.state.row, none: false }); this.openPrint(); } }, DL = this.menuItems(rr).filter((m) => /^M3 6h18/.test(m.d || '')); return [PR].concat(DL.map((m) => Object.assign({}, m, { sep: true }))); })().map((m) => Object.assign({}, m, { pick: (e) => { this.setState({ cm: null }); m.pick(e); } })) : sub ? this.actMoreItems({}).map((m) => Object.assign({}, m, { pick: (e) => { this.setState({ cm: null }); m.pick(e); } })) : []; }
+    { const CM = S.cm, rr = CM ? this.rows().find((x) => this.sk(x) === CM.key) : null; const sub = !!(CM && !rr && S.apg); v.cmOn = !!(CM && (rr || sub)) && !this.SPEC().noMenu; v.cmT = CM ? CM.nm : ''; v.cmX = CM ? CM.x : 0; v.cmY = CM ? CM.y : 0; v.cmItems = rr ? (() => { const PR = { label: '인쇄', sub: '', sep: false, ink: '#1F1E1B', d: 'M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z', pick: () => { const i = this.rows().indexOf(rr); this.setState({ row: i >= 0 ? i : this.state.row, none: false }); this.openPrint(); } }, DL = this.menuItems(rr).filter((m) => m.keep || /^M3 6h18/.test(m.d || '')); return [PR].concat(DL.map((m) => Object.assign({}, m, { sep: !m.keep }))); })().map((m) => Object.assign({}, m, { pick: (e) => { this.setState({ cm: null }); m.pick(e); } })) : sub ? this.actMoreItems({}).map((m) => Object.assign({}, m, { pick: (e) => { this.setState({ cm: null }); m.pick(e); } })) : []; }
     { const E = this.emptyOf(stab); v.rowAddOn = E.add; v.rowGoOn = !E.add; v.rowGo = E.go; } v.addLabel = '+ ' + this.SPEC().noun + ' 추가'; v.addTile = '새 ' + this.SPEC().noun;
     const AT = this.AT(); let visA = this.visOf(CF).filter((id) => id !== -1).map((id) => AT[id]);
     const VW = this.nvw(CF.vw), isG = VW.mode === 8, GS = isG ? this.galSlots(VW) : null, coverTop = !isG && VW.ct >= 0 ? AT[VW.ct] : null, coverBot = !isG && VW.cb >= 0 ? AT[VW.cb] : null, unit = this.SPEC().unit;
@@ -8008,7 +8099,7 @@ const E=[
       { name: '구분', type: 'sel', get: (r) => r.gu, key: 'gu', opts: ['등록상담', '정규상담'], opt: '상담 구분', note: '고정 둘(대표 261217) — 바꾸면 세부가 그 구분의 첫 값으로' },
       { name: '세부', type: 'sel', get: (r) => r.kd, key: 'kdv', opt: ['상담 단계', '정규상담 세부'], opts: () => this.cnStepL().concat(this.cnRegL()), note: '입력 옵션 — 등록상담 세부 = 옵션 › 상담 단계 · 정규상담 세부 = 옵션 › 정규상담 세부(서버 판 107)' },
       { name: '내용', type: 'text', get: (r) => r.mdC, act: (r) => this.cnRecOpen(r) },
-      { name: '담당자', type: 'sel', get: (r) => r.by, key: 'by', opts: () => { const L = this.calStaff ? this.calStaff() : []; return L.length ? L : ['강하다']; }, ph: '직원 고르기' }
+      { name: '담당자', type: 'sel', get: (r) => r.by, key: 'by', opts: () => { const SN = this.recSrvNames ? this.recSrvNames('staff') : null; if (SN) return SN; const L = this.calStaff ? this.calStaff() : []; return L.length ? L : ['강하다']; }, ph: '직원 고르기' }
   ]); }
 },
 {
