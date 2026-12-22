@@ -38,7 +38,7 @@ window.LOG = {}; window.SAVED = { 'c-text': '', 'c-won': '250000', 'c-tel': '' }
 const say = (id, f) => { document.getElementById(id).textContent = f.t + (f.v != null ? ' ' + JSON.stringify(f.v) : f.text ? ' ' + f.text : ''); };
 for (const [id, title, rows] of SETS) {
   rows.forEach((r) => { window.SAVED[r.key] = r.v; window.LOG[r.key] = []; });
-  infoRows(document.getElementById(id), { title, rows: rows.map(({ v, ...r }) => r), value: (k) => window.SAVED[k], save: (k, v) => { window.SAVED[k] = v; if (k === 'u-unit') setTimeout(() => ['u-unit', 'u-num', 'u-none'].forEach((q) => window.H[q].send({ type: 'set', v: window.SAVED[q] })), 0); },
+  infoRows(document.getElementById(id), { groups: [{ title, subs: [], rows: rows.map(({ v, ...r }) => r) }], value: (k) => window.SAVED[k], save: (k, v) => { window.SAVED[k] = v; if (k === 'u-unit') setTimeout(() => ['u-unit', 'u-num', 'u-none'].forEach((q) => window.H[q].send({ type: 'set', v: window.SAVED[q] })), 0); },
     input: (host, io, cb) => { const x = (io.pick ? pickInput : textInput)(host, io, (f) => { window.LOG[io.key].push(f); say('o-rows', f); cb(f); }); window.H[io.key] = x; return x; } });
 }
 for (const [id, o] of [['c-text', { label: '칸 글', kind: '글' }], ['c-won', { label: '칸 금액', kind: '금액' }], ['c-tel', { label: '칸 전화', kind: '전화' }]]) {

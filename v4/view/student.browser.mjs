@@ -13,10 +13,11 @@ import { SRV } from "/v4/server/server.js"; import { viewSet } from "/v4/view/se
 window.hadaMe = { branches: [{ id: "b1", name: "예시 1관" }, { id: "b2", name: "예시 2관" }] };
 const DB = {}, OUT = new Set(), F = window.F = { DB, OUT, sent: [], how: null, wait: 0, BRANCH }; let made = 5;
 F.opts = [["gender", "남", "파랑"], ["gender", "여", "파랑"], ["student_status", "신규문의", "노랑"], ["student_status", "등록보류", "회색"], ["student_status", "등록예정", "초록"], ["student_status", "등록", "파랑"], ["student_status", "퇴원", "빨강"], ["inquiry_source", "전화", "파랑"], ["inquiry_source", "방문", "초록"], ["inquiry_source", "신청서", "주황"]].map((x, i) => ({ id: "o" + i, list_key: x[0], name: x[1], color: x[2], ord: String(i) }));
-const base = (o) => Object.assign({ name: null, birth: null, birth_estimated: "false", inquired_at: "2026-12-01 01:30:00+00", phone: null, on_hold: "false", school_id: null, gender: null, address: null, inquiry_source: null, remarks: null, grade_from: null, status: "신규문의" }, o), HI = F.HI = {}, TODAY = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });   /* HI = 학적 줄 */
+const base = (o) => Object.assign({ name: null, birth: null, birth_estimated: "false", inquired_at: "2026-12-01 01:30:00+00", phone: null, on_hold: "false", school_id: null, gender: null, address: null, inquiry_source: null, remarks: null, guardian: null, grade_from: null, status: "신규문의" }, o), HI = F.HI = {}, TODAY = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });   /* HI = 학적 줄 */
+const G = F.G = {}; let gn = 0;   /* 보호자 줄 → 연락처들 */
 const NM = { sc1: "하다중학교", sc2: "하다고등학교" }, COL = { "이름": "name", "생년월일": "birth", "생년추정": "birth_estimated", "문의일": "inquired_at", "학생번호": "phone", "보류": "on_hold", "학교id": "school_id", "성별": "gender", "주소": "address", "문의경로": "inquiry_source", "학년기준": "grade_from", "특이사항": "remarks" };
 [["예시 하나", "등록"], ["예시 둘", "신규문의"], ["예시 셋", "퇴원"], ["예시 넷", "등록"], ["예시 다섯", "등록예정"]].forEach((x, i) => { DB["s" + (i + 1)] = base({ name: x[0], status: x[1], phone: "010-0000-000" + (i + 1), birth: i === 1 ? "2012-01-01" : "2013-05-06", birth_estimated: String(i === 1), grade_from: i === 1 ? "2018" : "2019" }); });
-const row = (id) => { const d = DB[id], C = { "학생id": { v: id }, "상태": { v: d.status }, "학교": { v: NM[d.school_id] || null, src: { t: "schools", id: d.school_id, c: "name" } }, "학년": { v: hadaPreview.gradeLabel(hadaPreview.gradeN(d, TODAY)) } }; Object.keys(COL).forEach((k) => { C[k] = { v: d[COL[k]], src: { t: "students", id, c: COL[k] } }; }); C["학교id"].src = d.school_id ? { t: "schools", id: d.school_id, c: "id" } : null; if (F.lock) delete C[F.lock].src; return { row: id, cells: C }; };
+const row = (id) => { const d = DB[id], C = { "학생id": { v: id }, "상태": { v: d.status }, "학교": { v: NM[d.school_id] || null, src: { t: "schools", id: d.school_id, c: "name" } }, "학년": { v: hadaPreview.gradeLabel(hadaPreview.gradeN(d, TODAY)) } }; Object.keys(COL).forEach((k) => { C[k] = { v: d[COL[k]], src: { t: "students", id, c: COL[k] } }; }); C["보호자"] = { v: d.guardian }; C["학교id"].src = d.school_id ? { t: "schools", id: d.school_id, c: "id" } : null; if (F.lock) delete C[F.lock].src; return { row: id, cells: C }; };
 const state = (id) => { const d = DB[id]; return { birth: d.birth, birth_estimated: d.birth_estimated === "true", grade_from: d.grade_from == null ? null : Number(d.grade_from), school_id: d.school_id, rows: (HI[id] || []).map((x) => Object.assign({}, x)) }; };
 let hn = 0; const keep = (id, s) => { Object.assign(DB[id], { birth: s.birth, birth_estimated: String(s.birth_estimated), grade_from: s.grade_from == null ? null : String(s.grade_from), school_id: s.school_id }); HI[id] = s.rows.map((x) => ({ id: x.id || "h" + ++hn, level: x.level, school_id: x.school_id, starts_on: x.starts_on, ends_on: x.ends_on })); };
 /* 맞추기: 서버와 같은 계산(hada-preview.js)으로 답함 */
@@ -24,10 +25,26 @@ const sync = (q) => { const P = q.ids.map((id) => ({ id, before: state(id), p: h
   go.forEach((x) => keep(x.id, x.p)); return { ok: true, items: go.map((x) => ({ id: x.id, before: x.before, after: state(x.id) })).filter((x) => JSON.stringify(x.before) !== JSON.stringify(x.after)), skipped: P.filter((x) => x.p.skip).map((x) => ({ id: x.id, why: x.p.skip })) }; };
 const ans = (q) => { const f = F.how && F.how[q.op];
   if (f === "net") throw new Error("끊김"); if (f) return { ok: false, why: f };
-  if (q.op === "slice") return { ok: true, rows: q.name === "학생목록" ? Object.keys(DB).filter((id) => !OUT.has(id) && (!q.eq || q.eq["학생id"].includes(id))).map(row)
-    : q.name === "학교목록" ? Object.keys(NM).map((id) => ({ row: id, cells: { "이름": { v: NM[id] }, "학교구분": { v: "중등" }, "사용": { v: "true" } } }))
+  if (q.op === "slice") return { ok: true, rows: q.name === "학생목록" ? Object.keys(DB).filter((id) => !OUT.has(id) && (!q.eq || (q.eq["보호자"] ? q.eq["보호자"] === DB[id].guardian : q.eq["학생id"].includes(id)))).map(row)
+    : q.name === "학적목록" ? (HI[q.eq["학생id"]] || []).map((x) => ({ row: x.id, cells: { "학교구분": { v: x.level }, "학교id": { v: x.school_id }, "시작달": { v: x.starts_on }, "끝달": { v: x.ends_on } } }))
+    : q.name === "연락처목록" ? (G[q.eq["보호자id"]] || []).map((x) => ({ row: x.id, cells: { "관계": { v: x.relation }, "이름": { v: x.name }, "번호": { v: x.phone }, "메모": { v: x.memo }, "우선": { v: String(x.is_primary) } } }))
+    : q.name === "학교목록" ? Object.keys(NM).map((id) => ({ row: id, cells: { "이름": { v: NM[id] }, "학교구분": { v: id === "sc1" ? "중학교" : "고등학교" }, "사용": { v: "true" } } }))
     : q.name === "학년목록" ? ["6세", "7세", "초1", "초6", "중1", "중2", "중3", "고1", "고3", "N수", "모르는 학년"].map((n, i) => ({ row: "g" + i, cells: { "이름": { v: n }, "순서": { v: String(i) }, "사용": { v: String(n !== "고3") } } }))
     : F.opts.map((x) => ({ row: x.id, cells: { "목록": { v: x.list_key }, "값": { v: x.name }, "순서": { v: x.ord }, "색": { v: x.color, src: F.poor ? null : { t: "option_items", id: x.id, c: "color" } }, "사용": { v: "true" } } })) };
+  /* 학적 · 가족: 서버와 같은 약속의 작은 흉내 */
+  const T0 = q.items && q.items[0] && (q.items[0].t || (q.items[0].src && q.items[0].src.t)), cop = (x) => JSON.parse(JSON.stringify(x));
+  if (T0 === "student_schools") { const sid = q.op === "create" ? q.items[0].values.student_id : Object.keys(HI).find((k) => HI[k].some((x) => x.id === (q.items[0].id || q.items[0].src.id))), st = state(sid), old = new Set(st.rows.map((x) => x.id)); let p = { school_id: st.school_id, rows: st.rows };
+    const lv = (id) => (id === "sc1" ? "중학교" : "고등학교"), L = q.op === "create" ? q.items.map((x) => ({ kind: "add", school_id: x.values.school_id, level: lv(x.values.school_id), starts_on: x.values.starts_on || null, ends_on: x.values.ends_on || null })) : q.op === "trash" ? q.items.map((x) => ({ kind: "trash", id: x.id })) : q.items.map((x) => ({ kind: "edit", id: x.src.id, col: x.src.c, value: x.value, level: x.src.c === "school_id" ? lv(x.value) : undefined }));
+    if (q.op === "edits" && q.items.some((x) => (HI[sid].find((y) => y.id === x.src.id)[x.src.c] || null) !== x.expect)) return { ok: false, why: "다른 곳에서 먼저 고쳤습니다" };
+    L.forEach((op) => { p = hadaPreview.history(p.rows, op, TODAY, p.school_id); }); keep(sid, Object.assign(st, { school_id: p.school_id, rows: p.rows })); return { ok: true, made: q.op === "create" ? [{ t: "student_schools", id: HI[sid].find((x) => !old.has(x.id) && x.school_id === q.items[0].values.school_id).id }] : [] }; }
+  const famOf = (sid) => ({ guardian: DB[sid].guardian, rows: cop(G[DB[sid].guardian] || []) }), done = (sid, was, more) => ({ ok: true, items: JSON.stringify(was) === JSON.stringify(famOf(sid)) ? [] : [{ id: sid, before: was, after: famOf(sid) }], siblings: Object.keys(DB).filter((k) => k !== sid && DB[k].guardian && DB[k].guardian === DB[sid].guardian).map((k) => ({ id: k, name: DB[k].name })), hidden: 0, same: [], ...more });
+  if (q.op === "contactSave") { const sid = q.student, was = famOf(sid), g = DB[sid].guardian || (DB[sid].guardian = "g" + ++gn), L = G[g] || (G[g] = []); let same = [];
+    for (const it of q.items) { if (it.trash) { G[g] = G[g].filter((x) => x.id !== it.id); continue; } let x = L.find((y) => y.id === it.id); if (x && Object.keys(it.expect).some((c) => String(x[c] == null ? "" : x[c]) !== String(it.expect[c] == null ? "" : it.expect[c]))) return { ok: false, why: "다른 곳에서 먼저 고쳤습니다" }; if (!x) L.push((x = { id: "c" + ++gn, name: null, memo: null, is_primary: !L.length }));
+      Object.keys(it.set).forEach((c) => { if (c === "is_primary") L.forEach((y) => { y.is_primary = y === x; }); else x[c] = it.set[c]; });
+      if (it.set.phone) same = Object.keys(DB).filter((k) => k !== sid && DB[k].guardian && DB[k].guardian !== g && G[DB[k].guardian].some((y) => y.phone === it.set.phone)).map((k) => ({ id: k, name: DB[k].name })); }
+    if (G[g].length && !G[g].some((x) => x.is_primary)) G[g][0].is_primary = true; return done(sid, was, { same }); }
+  if (q.op === "siblingLink") { const was = famOf(q.student), a = DB[q.student].guardian || DB[q.with].guardian || "g" + ++gn, b = DB[q.with].guardian; G[a] = G[a] || []; if (b && b !== a) (G[b] || []).forEach((x) => { if (!G[a].some((y) => y.phone === x.phone)) G[a].push(Object.assign({}, x, { is_primary: !G[a].length })); }); DB[q.student].guardian = DB[q.with].guardian = a; return Object.assign(done(q.student, was), { items: [{ id: q.student, before: was, after: famOf(q.student), w: [q.with, b] }] }); }
+  if (q.op === "familyUndo") { q.items.forEach((x) => { DB[x.id].guardian = x.before.guardian; if (x.before.guardian) G[x.before.guardian] = cop(x.before.rows); if (x.w) DB[x.w[0]].guardian = x.w[1]; }); return { ok: true }; }
   const OI = (id) => F.opts.find((x) => x.id === id); F.OI = OI;
   if (q.op === "create" && q.items[0].t === "option_items") { const id = "n" + F.opts.length; F.opts.push(Object.assign({ id, color: null }, q.items[0].values)); return { ok: true, made: [{ t: "option_items", id }] }; }
   if (q.op === "edits" && q.items[0].src.t === "option_items") { if (q.items.some((x) => OI(x.src.id)[x.src.c] !== x.expect)) return { ok: false, why: "다른 곳에서 먼저 고쳤습니다" }; if (q.items.some((x) => x.src.c === "name" && OI(x.src.id).name === "신청서")) return { ok: false, why: "잠긴 항목" }; q.items.forEach((x) => { const o = OI(x.src.id), was = o.name; o[x.src.c] = x.value; if (x.src.c === "name") Object.values(DB).forEach((d) => { if (d.inquiry_source === was) d.inquiry_source = x.value; }); }); return { ok: true, results: [] }; }
@@ -61,7 +78,7 @@ const yes = (v, what) => { if (!v) throw new Error(what + ' 가 아님'); };
 async function t(name, fn) {
   if (process.env.ONLY && !name.includes(process.env.ONLY)) return;
   await page.goto('about:blank'); await page.goto(URL0); await page.waitForFunction(() => window.F && F.tbl); await page.waitForSelector('.tb-row');
-  try { await fn(); pass++; console.log('  통과  ' + name); } catch (e) { fail++; bad.push(name); console.log('  실패  ' + name + '\n        ' + String(e.message).split('\n')[0]); }
+  try { await fn(); pass++; console.log('  통과  ' + name); } catch (e) { fail++; bad.push(name); console.log('  실패  ' + name + '\n        ' + String(process.env.ONLY ? e.stack : e.message).split('\n').slice(0, process.env.ONLY ? 4 : 1).join(' ')); }
 }
 const shot = async (n) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'student-' + n + '.png') }); };
 const rows = async (n) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'rows-' + n + '.png') }); };
@@ -72,6 +89,9 @@ const text = async (ri, col) => (await cell(ri, col)).innerText();
 const type = async (ri, col, v) => { await (await cell(ri, col)).click(); await page.keyboard.type(v); await key('Enter'); };
 const note = () => page.evaluate(() => { const e = document.querySelector('.toast'); return e ? e.textContent : '없음'; });
 const sent = (op) => page.evaluate((op) => F.sent.filter((q) => q.op === op), op), clear = () => page.evaluate(() => { F.sent.length = 0; });
+const A = M + '.as ', subs = (k) => page.locator(A + '[data-part="' + k + ' 리스트"] .sl-r').evaluateAll((L) => L.map((e) => [...e.querySelectorAll('.sl-1,.sl-2,.sl-c')].map((x) => x.textContent).join(' | ') + (e.classList.contains('on') ? ' *' : '')));
+const W = '.sw ', aside = async (ri) => { await (await cell(ri, '이름')).click(); await page.waitForSelector(A + '.sl-add'); await wait(300); }, plus = (k) => page.click(A + '[data-part="' + k + ' 리스트"] .sl-add'), pickRow = (k, i) => page.locator(A + '[data-part="' + k + ' 리스트"] .sl-r').nth(i).click();
+const field = async (label, v) => { const f = page.locator(W + '.if-r', { has: page.locator('.if-l', { hasText: new RegExp('^' + label + '$') }) }); await f.locator('.if-v').click(); if (v == null) return; await page.keyboard.type(v); await key('Enter'); }, choose = async (label, t) => { await field(label); if (!(await page.locator(W + '.pk-pop').count())) await field(label); await page.locator(W + '.pk-row', { hasText: t }).click(); }, winT = () => page.evaluate(() => { const e = document.querySelector('.sw .sw-t'); return e ? e.textContent : ''; }), labels = (s) => page.locator(s + '.if-l').allInnerTexts();
 const how = (h) => page.evaluate((h) => { F.how = h; }, h), db = (id, c) => page.evaluate(([id, c]) => F.DB[id][c], [id, c]);
 const names = () => page.evaluate(() => F.tbl.state().rows.map((r) => F.spec.rowTitle(r)));
 const drop = async (ri) => { await (await cell(ri, '이름')).click({ button: 'right' }); await page.locator('.mn-pop .mn-b', { hasText: '삭제' }).click(); await wait(); };
@@ -82,7 +102,7 @@ console.log('학생 목록 + 가짜 창구');
 
 await t('고치기: 보낸 말(칸 자리 · 값 · 옛 값) · 정상이면 알림 없음 · 되돌리기 · 다시 하기도 서버로', async () => {
   await clear(); await type(0, '이름', '예시 새이름'); await wait(); eq(await text(0, '이름'), '예시 새이름'); eq(await db('s1', 'name'), '예시 새이름'); eq(await note(), '없음');
-  eq((await sent('edits'))[0], { op: 'edits', items: [{ src: { t: 'students', id: 's1', c: 'name' }, value: '예시 새이름', expect: '예시 하나' }] }); eq((await sent('slice')).map((q) => q.eq), [{ '학생id': ['s1'] }]);
+  eq((await sent('edits'))[0], { op: 'edits', items: [{ src: { t: 'students', id: 's1', c: 'name' }, value: '예시 새이름', expect: '예시 하나' }] }); eq((await sent('slice')).filter((q) => q.name === '학생목록').map((q) => q.eq), [{ '학생id': ['s1'] }]);
   await key('Control+z'); await wait(); eq(await db('s1', 'name'), '예시 하나'); eq(await text(0, '이름'), '예시 하나'); await key('Control+y'); await wait(); eq(await db('s1', 'name'), '예시 새이름');
 });
 await t('고르기 · 체크 · 추정 생년월일: 학교는 id 로 · 생년월일을 고치면 추정이 꺼지고 학년은 그대로 · 되돌리면 추정도 돌아옴', async () => {
@@ -252,16 +272,48 @@ await t('옵션 고치기: 표 칸 · 보조창의 고르기 판에서 이름 ·
   await page.evaluate(() => { F.poor = true; return F.open(); }); await wait(); await show(); await wait(); await key('Enter'); await wait(); eq([await page.locator('.pk-pop .pk-row').count(), await page.locator('.pk-grip, .pk-more').count()], [4, 0], '권한이 없으면 고르기만');
 });
 
-await t('특이사항: 표의 맨 끝 열 · 긴 글 입력기(줄 바꿈 · 2000자) · remarks 로 저장 · 보조창 맨 끝 줄', async () => {
+await t('특이사항: 표의 맨 끝 열 · 긴 글 입력기(줄 바꿈 · 2000자) · remarks 로 저장 · 보조창 기본 묶음의 끝 줄', async () => {
   await page.evaluate(() => { F.poor = false; F.DB.s1.remarks = null; return F.open(); }); await wait(); await clear(); eq(await page.evaluate(() => F.tbl.state().order.slice(-1)[0]), '특이사항');
   await page.evaluate(() => { F.tbl.send({ type: 'pick', row: 'srv:s1', col: '특이사항' }); F.tbl.show('srv:s1', '특이사항'); }); await wait(); await key('Enter'); await wait(); eq(await page.locator('textarea.in-lt, .in-lt textarea, textarea').first().getAttribute('maxlength'), '2000');
   await page.keyboard.type('첫 줄'); await key('Shift+Enter'); await page.keyboard.type('둘째 줄'); await shot('6-remarks'); await key('Tab'); await wait(200);
   eq((await sent('edits')).concat(await sent('edit')).flatMap((q) => q.items || [q]).map((x) => [x.src.t, x.src.c, x.value]), [['students', 'remarks', '첫 줄\n둘째 줄']]);
   await page.evaluate(() => F.tbl.send({ type: 'pick', row: 'srv:s1', col: '특이사항' })); await wait(); if (!(await page.locator(M + '.as .if-r').count())) { await page.locator(M + '[data-pg="tool"][data-k="aside"]').click(); await wait(400); }
-  yes((await page.locator(M + '.as .if-r').last().innerText()).startsWith('특이사항'), await page.locator(M + '.as .if-r').last().innerText());
+  yes((await page.locator(M + '.as .if-g').first().locator('.if-r').last().innerText()).startsWith('특이사항'), '기본 묶음의 끝');
+});
+await t('보조창 묶음: 기본 → 학적 → 가족 → 문의 · 특이사항은 기본 끝 · 보호자 칸은 정보 줄에 없음', async () => {
+  await aside(0); eq(await page.locator(A + '.if-h').allInnerTexts(), ['기본', '학적', '가족', '문의']); eq(await page.locator(A + '.sl-h').allInnerTexts(), ['보호자', '형제 / 자매']);
+  const L = await labels(A); eq([L[0], L.indexOf('특이사항') + 1 === L.indexOf('문의 일시'), L.some((x) => /보호자|형제/.test(x))], ['이름', true, false]); eq([await subs('학적'), await subs('보호자'), await subs('형제')], [[], [], []]);
+});
+await t('보호자 추가: 번호를 넣는 순간 저장 · 창은 열린 채 새 줄 아래로 · 이어서 적은 이름도 저장 · 되돌리기', async () => {
+  await aside(0); await clear(); await plus('보호자'); eq(await winT(), '보호자 추가'); eq(await labels(W), ['관계', '번호', '이름', '메모', '우선 연락']);
+  await field('번호', '01000000021'); await field('이름', '예시 보호자'); await wait(400);
+  eq((await sent('contactSave')).map((q) => q.items[0].set), [{ relation: '어머니', phone: '010-0000-0021' }, { name: '예시 보호자' }]); eq(await subs('보호자'), ['어머니 010-0000-0021 | 예시 보호자 | 우선 *']); eq(await winT(), '보호자 추가');
+  const [a, b] = await page.evaluate(() => [document.querySelector('.sl-r.on').getBoundingClientRect(), document.querySelector('.sw').getBoundingClientRect()].map((r) => [r.left, r.top, r.bottom, r.width])); yes(Math.abs(a[0] - b[0]) < 2 && Math.abs(a[3] - b[3]) < 2 && (Math.abs(b[1] - a[2] - 4) < 2 || Math.abs(a[1] - b[2] - 4) < 2), '줄 바로 옆 · 같은 폭'); await shot('aside-window');
+  await key('Escape'); await wait(); eq(await winT(), ''); yes(await page.locator(A).first().isVisible(), '보조창은 그대로'); await key('Control+z'); await wait(400); eq(await subs('보호자'), ['어머니 010-0000-0021 | 우선']); await key('Control+z'); await wait(400); eq(await subs('보호자'), []); await key('Control+y'); await wait(400); eq((await subs('보호자')).length, 1);
+});
+await t('보호자: 번호 없이 닫으면 알림 한 줄 · 우선은 끌 수 없고 옮겨 감 · 삭제', async () => {
+  await aside(0); await plus('보호자'); await field('이름', '예시 이름'); await key('Escape'); await wait(); eq([await note(), (await sent('contactSave')).length], ['번호가 비어 있어 추가하지 않았습니다', 0]);
+  await plus('보호자'); await field('번호', '01000000021'); await wait(300); await key('Escape'); await plus('보호자'); await field('번호', '01000000031'); await wait(300); eq(await subs('보호자'), ['어머니 010-0000-0021 | 우선', '아버지 010-0000-0031 *']);
+  await field('우선 연락'); await wait(400); eq(await subs('보호자'), ['어머니 010-0000-0021', '아버지 010-0000-0031 | 우선 *']); await field('우선 연락'); await wait(300); eq(await page.evaluate(() => Object.values(F.G)[0].map((x) => x.is_primary)), [false, true]); await key('Escape'); await wait();
+  await pickRow('보호자', 1); eq(await winT(), '보호자'); await page.click(W + '[data-sw=drop]'); await wait(400); eq(await winT(), ''); eq(await subs('보호자'), ['어머니 010-0000-0021 | 우선']); yes((await note()).includes('휴지통'), '알림');
+});
+await t('학적 추가: 학교를 고르는 순간 저장 · 있는 줄은 같은 학교구분만 · 바깥을 누르면 적던 값을 저장하고 닫음', async () => {
+  await aside(0); await clear(); await plus('학적'); eq(await labels(W), ['학교', '입학 달', '졸업 달']); await choose('학교', '하다중'); await wait(400); const c = await sent('create'); eq(c[0].items[0].values, { student_id: 's1', school_id: 'sc1' }); const L = await subs('학적'); yes(L.length >= 1 && L.some((x) => x.startsWith('하다중학교 | ') && x.endsWith('중학교 *')), JSON.stringify(L)); await shot('aside-school');
+  await field('학교'); if (!(await page.locator(W + '.pk-pop').count())) await field('학교'); await wait(); eq(await page.locator(W + '.pk-row .pk-link').allInnerTexts(), ['하다중학교']); await key('Escape'); eq(await winT(), '학적 추가', '첫 Esc 는 고르기 판만'); await key('Escape'); await wait(); eq(await winT(), '');
+  await pickRow('학적', 0); await field('입학 달'); await field('입학 달'); await wait(100); await page.keyboard.type('202503'); eq(await page.evaluate(() => document.querySelector('.sw .dt-r').shadowRoot.activeElement.value), '2025.03', '적은 달'); await page.click(M + '.as-t'); await wait(500); eq([await winT(), (await sent('edits')).slice(-1)[0].items[0].value], ['', '2025-03-01']);
+  await key('Control+z'); await wait(400); await key('Control+z'); await wait(400); eq(await subs('학적'), []);
+});
+await t('형제: 고르면 잇고 닫힘 · 줄을 누르면 그 형제의 개별 페이지 · 형제에게도 바뀜 알림', async () => {
+  await aside(0); await plus('보호자'); await field('번호', '01000000021'); await wait(300); await key('Escape'); await wait(); await plus('형제'); eq(await winT(), '형제 / 자매 추가'); await choose('학생', '예시 둘'); await wait(500); eq(await winT(), ''); eq((await sent('siblingLink'))[0], { op: 'siblingLink', student: 's1', with: 's2' }); eq(await subs('형제'), ['예시 둘 | 중2 | 신규문의']); await shot('aside-list');
+  await pickRow('보호자', 0); await field('메모', '오후 통화'); await wait(400); yes((await note()).includes('형제 예시 둘에게도 바뀜'), await note()); await key('Escape'); await wait(); await pickRow('형제', 0); await page.waitForSelector(I); eq(await page.evaluate(() => decodeURIComponent(location.hash)), '#/srv:s2');
+});
+await t('번호가 같은 학생: 저절로 잇지 않고 물음 · 거절이면 창에 남고 까닭', async () => {
+  await aside(1); await plus('보호자'); await field('번호', '01000000021'); await wait(300); await key('Escape'); await wait(); await aside(0); await how({ contactSave: '막힌 번호' }); await plus('보호자'); await field('이름', '예시 이름'); await field('번호', '01000000021'); await wait(300); eq([await note(), await winT(), await subs('보호자')], ['막힌 번호', '보호자 추가', []]);
+  await how(null); await field('번호', '01000000021'); await page.waitForSelector('.ak'); yes((await page.innerText('.ak')).includes('형제로 이을까요?'), '물음'); eq((await sent('siblingLink')).length, 0); await key('Enter'); await wait(500); eq((await sent('siblingLink')).length, 1); eq((await subs('형제')).length, 1);
 });
 
 eq(errs, [], '쪽 오류');
 console.log('\n통과 ' + pass + ' · 실패 ' + fail + (bad.length ? '\n실패: ' + bad.join(' / ') : ''));
+
 await browser.close(); server.close();
 process.exit(fail ? 1 : 0);

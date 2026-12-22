@@ -27,7 +27,7 @@ const ROWS = [
 window.LOG = { 'c-box': [], 'c-att': [] }; window.SAVED = { 'c-box': false, 'c-att': '지각' }; window.H = {};
 const say = (id, f) => { document.getElementById(id).textContent = f.t + (f.v != null ? ' ' + JSON.stringify(f.v) : f.text ? ' ' + f.text : ''); };
 ROWS.forEach((r) => { window.SAVED[r.key] = r.v; window.LOG[r.key] = []; });
-window.INFO = infoRows(document.getElementById('rows'), { title: '', rows: ROWS.map(({ v, ...r }) => r), value: (k) => window.SAVED[k], save: (k, v) => { window.SAVED[k] = v; },
+window.INFO = infoRows(document.getElementById('rows'), { groups: [{ title: '', subs: [], rows: ROWS.map(({ v, ...r }) => r) }], value: (k) => window.SAVED[k], save: (k, v) => { window.SAVED[k] = v; },
   input: (host, io, cb) => { const x = checkInput(host, io, (f) => { window.LOG[io.key].push(f); say('o-rows', f); cb(f); }); window.H[io.key] = x; return x; } });
 for (const [id, o] of [['c-box', { label: '칸 체크' }], ['c-att', { label: '칸 출결', opts: ATT, fold: true }]])
   window.H[id] = checkInput(document.getElementById(id), Object.assign({ v: window.SAVED[id], size: '칸' }, o), (f) => { window.LOG[id].push(f); say('o-cell', f); if (f.t === 'save' || f.t === 'undo') window.SAVED[id] = f.v; });

@@ -7,6 +7,13 @@
 //   fx = { t:'save', row, v } 저장(자리 몫) · { t:'focus', row } 그 줄 입력기를 고름(포커스) · { t:'unmark', row } 그 줄 고름 풀기 · { t:'show', row } 그 줄이 보이게 굴림 · { t:'notice', text } · { t:'eat' }
 // 규칙 원본: 서버 저장소 docs/기준/화면/단축키.md 1장(입력 칸 — 정보 탭 줄 · 보조창 줄) · 결정표-입력창-표기-261219.md B1 · B9 · B10(Enter 뒤 같은 줄에 머묾) · B14(못 고치는 칸 = 이유 한 줄)
 
+/* 정보 줄의 묶음: G = [{ title, cols [열 열쇠] | subs [딸린 목록 선언] }] → [{ title, rows [열], subs }]. 어느 묶음에도 없는 열은 맨 끝 묶음 뒤에(새로 생긴 열이 빠지지 않게) · hide = 정보 줄로 두지 않는 열 · G 가 없으면 한 묶음 */
+export function groupsOf(cols, G, hide, title) {
+  if (!G) return [{ title, rows: cols, subs: [] }];
+  const named = new Set((hide || []).concat(...G.map((g) => g.cols || []))), out = G.map((g) => ({ title: g.title, rows: (g.cols || []).map((k) => cols.find((c) => c.key === k)).filter(Boolean), subs: g.subs || [] }));
+  const last = out[out.length - 1]; last.rows = last.rows.concat(cols.filter((c) => !named.has(c.key)));
+  return out.filter((g) => g.rows.length || g.subs.length);
+}
 const up = (s, p) => Object.assign({}, s, p);
 const none = (s) => ({ s, fx: [] });
 

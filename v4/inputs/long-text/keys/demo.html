@@ -22,7 +22,7 @@ const ROWS = [
 window.LOG = {}; window.SAVED = {}; window.H = {};
 const say = (id, f) => { document.getElementById(id).textContent = f.t + (f.v != null ? ' ' + JSON.stringify(f.v) : f.text ? ' ' + f.text : f.h != null ? ' ' + f.h : ''); };
 ROWS.forEach((r) => { window.SAVED[r.key] = r.v; window.LOG[r.key] = []; });
-window.INFO = infoRows(document.getElementById('rows'), { title: '', rows: ROWS.map(({ v, ...r }) => r), value: (k) => window.SAVED[k], save: (k, v) => { window.SAVED[k] = v; },
+window.INFO = infoRows(document.getElementById('rows'), { groups: [{ title: '', subs: [], rows: ROWS.map(({ v, ...r }) => r) }], value: (k) => window.SAVED[k], save: (k, v) => { window.SAVED[k] = v; },
   input: (host, io, cb) => { const h = Number(sessionStorage.getItem('h:' + io.key)) || 0;   /* 끈 높이 기억은 자리 몫 */
     const x = longText(host, Object.assign({}, io, { h }), (f) => { window.LOG[io.key].push(f); say('o-rows', f); if (f.t === 'height') sessionStorage.setItem('h:' + io.key, String(f.h)); cb(f); }); window.H[io.key] = x; return x; } });
 window.READY = true;

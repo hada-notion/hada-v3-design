@@ -1,7 +1,7 @@
 // 정보 줄 묶음 작동 층 시험 — node --test. 이름 앞 [1-n] = 서버 저장소 docs/기준/화면/단축키.md 1장 표의 몇째 줄
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { init, on, view } from './logic.mjs';
+import { groupsOf, init, on, view } from './logic.mjs';
 
 const ROWS = ['name', 'grade', 'phone', 'total'];
 const mk = (cur) => init({ rows: ROWS, cur });
@@ -59,4 +59,10 @@ test('틀린 꼴 붙잡음(hold) = 줄은 그대로(입력기가 포커스를 �
 test('그릴 값: 줄마다 고름 · 이유 글, 색은 값 이름', () => {
   const v = view(mk('grade'));
   assert.deepEqual(v.rows.map((x) => x.cur), [false, true, false, false]); assert.equal(v.bg, '강조-연한바탕');
+});
+
+test('묶음: 적힌 차례 · 적히지 않은 열은 맨 끝 묶음 뒤 · 숨긴 열은 뺌 · 빈 묶음은 없음 · 명세가 없으면 한 묶음', () => {
+  const C = ['a', 'b', 'c', 'd', 'e'].map((key) => ({ key })), k = (L) => L.map((g) => [g.title, g.rows.map((c) => c.key), g.subs]);
+  assert.deepEqual(k(groupsOf(C, [{ title: '가', cols: ['c', 'a'] }, { title: '나', subs: ['표'] }, { title: '빈', cols: ['없음'] }, { title: '다', cols: ['e'] }], ['b'])), [['가', ['c', 'a'], []], ['나', [], ['표']], ['다', ['e', 'd'], []]]);
+  assert.deepEqual(k(groupsOf(C, null, null, '정보')), [['정보', ['a', 'b', 'c', 'd', 'e'], []]]);
 });
