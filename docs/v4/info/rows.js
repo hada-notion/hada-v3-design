@@ -12,10 +12,11 @@
 //     키: 고른 줄에서 Tab = 단추로 · 단추에서 Tab = 다음 줄 · Shift+Tab · Esc = 값으로(입력 중 Tab 은 그대로 다음 줄)
 //   mark = 밖에서 그 줄을 고른 꼴로(표 칸을 누르면 그 칸의 줄) · refresh = 밖에서 값이 바뀜(표 · 다른 자리에서 고침)
 // 모양 원본: tools/parts/tpl/info-rows.html(.ifr 줄 높이 36 · 이름 칸 108 / 좁은 꼴 88 · 값 칸 292 · 줄 고른 바탕 · 구역 제목) · tools/menus/parts/info-lib.js(빈 값 '비어 있음')
-import { EST } from "../paste/own.mjs?v=c4c96733";
-import { css, esc, style } from "../core/dom.js?v=c4c96733";
-import { icon } from "../icons/icon.js?v=c4c96733";
-import * as L from "./logic.mjs?v=c4c96733";
+import { EST } from "../paste/own.mjs?v=75ae0397";
+import { css, esc, style } from "../core/dom.js?v=75ae0397";
+import { icon } from "../icons/icon.js?v=75ae0397";
+import { mateOf } from "../inputs/date-board/logic.mjs?v=75ae0397";
+import * as L from "./logic.mjs?v=75ae0397";
 
 export const infoCss = css`
 .if{display:flex;flex-direction:column;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
@@ -99,7 +100,7 @@ export function infoRows(box, o) {
   rows.forEach((r, i) => {
     const el = sec.querySelector('[data-if="' + i + '"]'), host = el.querySelector(".if-v"), v0 = o.value(r.key), x = { r, el, v: v0, inp: null, dim: null, clr: null, act: null };
     R.set(r.key, x);
-    x.inp = o.input(host, Object.assign({}, r, { v: v0, label: r.label, ph: "비어 있음", size: "기본" }), (f) => send({ type: "fx", row: r.key, f }));
+    x.inp = o.input(host, Object.assign({}, r, mateOf(r, o.value), { v: v0, label: r.label, ph: "비어 있음", size: "기본" }), (f) => send({ type: "fx", row: r.key, f }));
     /* 누름: 한 번 = 고름 · 고른 줄을 한 번 더 = 입력. 입력 중이 아니면 브라우저가 먼저 포커스를 주지 않게(포커스 = 고름이라 첫 누름이 바로 입력이 됨) */
     el.addEventListener("mousedown", (e) => { if (e.button === 0 && modeOf(x) !== "edit") e.preventDefault(); });
     el.addEventListener("click", () => { if (modeOf(x) === "edit") return; x.inp.send({ type: "press" }); if (modeOf(x)) send({ type: "in", row: r.key }); });

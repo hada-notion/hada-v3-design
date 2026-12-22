@@ -3,17 +3,17 @@
 //   읽기 slice '학적목록'(학생id) · 고치기 edits · 새 줄 create · 지우기 trash(student_schools) · 되돌리기 schoolSyncUndo. 약속 = 서버 저장소 docs/화면-창구-연결.md 판 132 · 134
 //   새 줄은 학교를 고르는 순간 저장. 있는 줄에서는 같은 학교구분의 학교만
 // 작동 원본: 서버 저장소 test/screen/v4-item.js · aside-window.html
-import { cellText, say } from "../server/rows.mjs?v=c4c96733";
-import { shared, sideRows } from "../server/side-rows.mjs?v=c4c96733";
-import "../server/hada-preview.js?v=c4c96733";
+import { cellText, say } from "../server/rows.mjs?v=75ae0397";
+import { shared, sideRows } from "../server/side-rows.mjs?v=75ae0397";
+import "../server/hada-preview.js?v=75ae0397";
 
 const PV = window.hadaPreview, LV = ["유치원/어린이집", "초등학교", "중학교", "고등학교"], TABLE = "student_schools";
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }), raw = (c) => (c && c.v != null && c.v !== "" ? c.v : null);
 const isDay = (c) => c === "starts_on" || c === "ends_on", ym = (t) => (t ? t.slice(0, 7).replace("-", ".") : ""), day = (t) => (t ? t.replace(".", "-").slice(0, 7) + "-01" : null);
 const COLS = [
   { key: "school_id", label: "학교", input: "고르기", kind: "학교" },
-  { key: "starts_on", label: "입학 달", input: "날짜", kind: "달" },
-  { key: "ends_on", label: "졸업 달", input: "날짜", kind: "달" },
+  { key: "starts_on", label: "입학 달", input: "날짜", kind: "달", pair: { side: "시작", key: "ends_on" } },
+  { key: "ends_on", label: "졸업 달", input: "날짜", kind: "달", pair: { side: "종료", key: "starts_on" } },
 ];
 let made = 0;   /* 새 줄의 임시 열쇠 */
 export function schoolSub({ call, STU, schools }) {

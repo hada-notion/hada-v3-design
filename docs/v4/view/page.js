@@ -34,32 +34,32 @@
 //   일(runJob) = 정보 줄 단추 · 고른 줄 메뉴가 같이 씀: 저장 중인 칸 · 넣고 빼는 일이 끝난 뒤에 보냄(저장이 거절되면 하지 않음) · 저장 안 된 새 줄은 뺌 · 되돌리기 한 번에 전부
 //   줄 메뉴 = 표 우클릭 · 보조창 머리 ⋯ 가 rowMenu 하나: 열기 · 지우기(명세가 준 것만). 고른 줄 위에서 열면 고른 줄 모두의 메뉴. 글 원본 = tools/menus/parts/core/06-js.txt 줄 메뉴 · trashPlan
 //   빈 자리 문구 = tools/menus/parts/core/06-js.txt slotSay(불러오는 중… · 아직 …이 없습니다 · 목록을 읽지 못했습니다) · tools/srv-rows.js srvEmpty(다시 읽기) · 빈 줄 모양 = tools/parts/tpl/table-grid.html role=status 줄
-import { css, esc, style, put, on } from "../core/dom.js?v=c4c96733";
-import { iconBtnCss } from "../core/iconbtn.js?v=c4c96733";
-import { popMenu } from "../core/menu.js?v=c4c96733";
-import { ask } from "../core/ask.js?v=c4c96733";
-import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=c4c96733";
-import { tabsCss, tabs } from "../page/tabs.js?v=c4c96733";
-import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=c4c96733";
-import { asideCss, asideFrame, asideGrip, asideHead } from "../page/aside.js?v=c4c96733";
-import { loadingBox, stateBox, stateCss } from "../page/state.js?v=c4c96733";
-import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=c4c96733";
-import { table } from "../table/draw.js?v=c4c96733";
-import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=c4c96733";
-import { byIds, filterTest, findTest, given, kindOf, live, pinIds, renamed, sayRule, ymd } from "../table/filter.mjs?v=c4c96733";
-import { findInput } from "../inputs/find/draw.js?v=c4c96733";
-import { filterPop } from "./filter-pop.js?v=c4c96733";
-import { printOut } from "./print.js?v=c4c96733";
-import { propFind } from "./prop-find.js?v=c4c96733";
-import { infoRows } from "../info/rows.js?v=c4c96733";
-import { groupsOf } from "../info/logic.mjs?v=c4c96733";
-import { subList } from "./sub-list.js?v=c4c96733";
-import { inputOf, idle } from "./inputs.js?v=c4c96733";
-import { pickInput } from "../inputs/pick-board/draw.js?v=c4c96733";
-import { cellAlign, cellHtml, cellOpen, cellWidth } from "./cell.js?v=c4c96733";
-import { cellFx } from "./cell-fx.js?v=c4c96733";
-import { EST } from "../paste/own.mjs?v=c4c96733";
-import { isWrong, unsaved, wrong } from "./unsaved.mjs?v=c4c96733";
+import { css, esc, style, put, on } from "../core/dom.js?v=75ae0397";
+import { iconBtnCss } from "../core/iconbtn.js?v=75ae0397";
+import { popMenu } from "../core/menu.js?v=75ae0397";
+import { ask } from "../core/ask.js?v=75ae0397";
+import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=75ae0397";
+import { tabsCss, tabs } from "../page/tabs.js?v=75ae0397";
+import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=75ae0397";
+import { asideCss, asideFrame, asideGrip, asideHead } from "../page/aside.js?v=75ae0397";
+import { loadingBox, stateBox, stateCss } from "../page/state.js?v=75ae0397";
+import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=75ae0397";
+import { table } from "../table/draw.js?v=75ae0397";
+import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=75ae0397";
+import { byIds, filterTest, findTest, given, kindOf, live, pinIds, renamed, sayRule, ymd } from "../table/filter.mjs?v=75ae0397";
+import { findInput } from "../inputs/find/draw.js?v=75ae0397";
+import { filterPop } from "./filter-pop.js?v=75ae0397";
+import { printOut } from "./print.js?v=75ae0397";
+import { propFind } from "./prop-find.js?v=75ae0397";
+import { infoRows } from "../info/rows.js?v=75ae0397";
+import { groupsOf } from "../info/logic.mjs?v=75ae0397";
+import { subList } from "./sub-list.js?v=75ae0397";
+import { inputOf, idle } from "./inputs.js?v=75ae0397";
+import { pickInput } from "../inputs/pick-board/draw.js?v=75ae0397";
+import { cellAlign, cellHtml, cellOpen, cellWidth } from "./cell.js?v=75ae0397";
+import { cellFx } from "./cell-fx.js?v=75ae0397";
+import { EST } from "../paste/own.mjs?v=75ae0397";
+import { isWrong, unsaved, wrong } from "./unsaved.mjs?v=75ae0397";
 
 export const viewPageCss = css`
 .pv{display:contents}
@@ -471,7 +471,7 @@ export function page(box, o, hk) {
   function openCell(i, req) {
     const t = T[i], c = t.colOf[req.col];
     t.edit = true;
-    cellOpen(c, req, { value: seen(i, req.row, c), notice: hk.notice, over: () => { t.edit = false; }, esc: () => { if (isWrong(t.U.get(req.row, req.col))) unbad(i, req.row, req.col); }, put: (v) => change(i, (req.rows || [req.row]).map((row) => ({ row, col: req.col, v }))) });
+    cellOpen(c, req, { value: seen(i, req.row, c), of: (k) => seen(i, req.row, t.colOf[k]), notice: hk.notice, over: () => { t.edit = false; }, esc: () => { if (isWrong(t.U.get(req.row, req.col))) unbad(i, req.row, req.col); }, put: (v) => change(i, (req.rows || [req.row]).map((row) => ({ row, col: req.col, v }))) });
   }
 
   // ── 표 칸의 닫힌 모습(view/cell.js) ──

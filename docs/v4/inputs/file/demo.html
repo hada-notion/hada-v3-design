@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>입력기 ⑦ 파일 · 사진 — 유형마다</title><style>@import url("../../values/values.css?v=c4c96733");</style></head><body>
+<html lang="ko"><head><meta charset="utf-8"><title>입력기 ⑦ 파일 · 사진 — 유형마다</title><style>@import url("../../values/values.css?v=75ae0397");</style></head><body>
 <!-- 유형 보기(값은 지어낸 예시). 틀은 inputs/kinds.js, 키 하나하나 시험은 keys/demo.html -->
 <script type="module">
-import { kinds } from '../kinds.js?v=c4c96733';
-import { fileInput } from './draw.js?v=c4c96733';
+import { kinds } from '../kinds.js?v=75ae0397';
+import { fileInput } from './draw.js?v=75ae0397';
 const paint = () => { const c = document.createElement('canvas'), g = c.getContext('2d'), tone = (n) => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim(); c.width = 320; c.height = 180;
   g.fillStyle = tone('파랑-2'); g.fillRect(0, 0, 320, 180); g.fillStyle = tone('상태-완료'); g.beginPath(); g.arc(160, 76, 34, 0, 7); g.fill(); g.beginPath(); g.arc(160, 190, 70, 0, 7); g.fill(); return c.toDataURL('image/png'); };
 /* 올리기 흉내: 서버 없이 진행 40 → 다 올라옴 */

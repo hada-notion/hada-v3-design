@@ -6,14 +6,15 @@
 //   표 칸을 조립하는 곳은 cell.js(닫힌 모습 + 줄 아이콘)
 //   idle(이름) = 표가 고른 칸에 놓고 키만 듣는 쉬는 입력 요소
 // 다른 입력기의 그리기 층이 생기면 여기에 한 줄 더하고, 화면 명세의 열 선언에서 input 만 바꾼다.
-import { N } from "../values/values.js?v=c4c96733";
-import { textInput, blank, textCell, textSay, textAlign } from "../inputs/text/draw.js?v=c4c96733";
-import { pickInput, pickCell, pickSay } from "../inputs/pick-board/draw.js?v=c4c96733";
-import { checkInput, checkCell } from "../inputs/check/draw.js?v=c4c96733";
-import { dateInput } from "../inputs/date-board/draw.js?v=c4c96733";
-import { longText, longCell } from "../inputs/long-text/draw.js?v=c4c96733";
-import { colorInput, colorCell } from "../inputs/color/draw.js?v=c4c96733";
-import { fileInput, fileCell, fileSay } from "../inputs/file/draw.js?v=c4c96733";
+import { N } from "../values/values.js?v=75ae0397";
+import { textInput, blank, textCell, textSay, textAlign } from "../inputs/text/draw.js?v=75ae0397";
+import { pickInput, pickCell, pickSay } from "../inputs/pick-board/draw.js?v=75ae0397";
+import { checkInput, checkCell } from "../inputs/check/draw.js?v=75ae0397";
+import { dateInput } from "../inputs/date-board/draw.js?v=75ae0397";
+import { textMax } from "../inputs/date-board/logic.mjs?v=75ae0397";
+import { longText, longCell } from "../inputs/long-text/draw.js?v=75ae0397";
+import { colorInput, colorCell } from "../inputs/color/draw.js?v=75ae0397";
+import { fileInput, fileCell, fileSay } from "../inputs/file/draw.js?v=75ae0397";
 /* 파일 · 사진: 받은 파일을 열 선언의 up(파일, { photo, shrink, pct(0~100) }) → Promise{ ok, file 저장할 파일 값(사진 = { src }) | why } 로 올리고 그 답을 입력기에 돌려줌 */
 const files = (kind) => ({
   open(host, o, cb) {
@@ -30,7 +31,7 @@ export const INPUTS = {
   "글": { open: textInput, cell: textCell, say: textSay, align: textAlign },
   "고르기": { open: pickInput, cell: pickCell, say: pickSay },
   "체크": { open: checkInput, cell: checkCell, say: () => "", keyless: true },
-  "날짜": { open: dateInput },
+  "날짜": { open: dateInput, minW: (c) => textMax(c) * N["간격-8"] + N["간격-묶음"] * 2 },
   "긴글": { open: longText, cell: longCell, hold: true, w: N["크기-240"] },
   "색": { open: colorInput, cell: colorCell, keyless: true },
   "파일": files("파일"),
