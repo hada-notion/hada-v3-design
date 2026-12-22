@@ -75,7 +75,7 @@ function addNow(s) {
 }
 
 /* ev = { type:'pick', v }(색 누름) | { type:'key', key }(←→ 옮김 · Enter/Space 고름 · Esc 닫음)
-        | { type:'open' }(+ 누름 = 색 더하기 열기) | { type:'input', field:'n'|'hex', text } | { type:'preset', n }(추천 색 누름) | { type:'add' }(더하기) | { type:'cancel' } */
+        | { type:'close' }(판이 닫힘) | { type:'open' }(+ 누름 = 색 더하기 열기) | { type:'input', field:'n'|'hex', text } | { type:'preset', n }(추천 색 누름) | { type:'add' }(더하기) | { type:'cancel' } */
 export function on(s, ev) {
   ev = ev || {};
   const F = s.form;
@@ -85,6 +85,7 @@ export function on(s, ev) {
     case 'input': return F ? { s: Object.assign({}, s, { form: Object.assign({}, F, { [ev.field === 'hex' ? 'hex' : 'n']: str(ev.text), err: '' }) }), fx: [] } : { s, fx: [] };
     case 'preset': { const p = s.presets.find((x) => x.n === str(ev.n)); return F && p ? { s: Object.assign({}, s, { form: { n: p.n, hex: p.hex, err: '' } }), fx: [] } : { s, fx: [] }; }
     case 'add': return F ? addNow(s) : { s, fx: [] };
+    case 'close': return s.act == null && !F ? { s, fx: [] } : { s: Object.assign({}, s, { act: null, form: null }), fx: [] };   // 판이 닫힘 = 옮겨 둔 자리 · 색 더하기를 걷음(다음에 열면 지금 색부터)
     case 'cancel': return F ? { s: Object.assign({}, s, { form: null }), fx: [] } : { s, fx: [] };
     case 'key': {
       if (ev.composing) return { s, fx: [] };
