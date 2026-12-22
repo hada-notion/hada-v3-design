@@ -13,13 +13,13 @@ export const slotCss = css`
 .in-sg{width:var(--크기-520)}
 .in-sg-box{display:flex;flex-direction:column;gap:var(--간격-붙임);min-width:0}
 .in-sg-top{display:flex;align-items:center;gap:var(--간격-기본)}
-.in-sg-b{box-sizing:border-box;height:var(--크기-28);border:var(--선-테두리);border-radius:var(--모서리-기본);background:var(--bg,var(--회색-1));color:var(--ink,var(--회색-7));cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center}
+.in-sg-b{box-sizing:border-box;height:var(--크기-28);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--bg,var(--회색-1));color:var(--ink,var(--회색-7));cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center}
 .in-sg-b.nav{width:var(--크기-28);padding:0}
 .in-sg-b.len{padding:0 var(--간격-기본);font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기)}
 .in-sg-day{min-width:var(--크기-112);text-align:center;font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);color:var(--회색-9)}
 .in-sg-fill{flex:1}
 .in-sg-none{padding:var(--간격-칸여백);font-size:var(--글자꼴-본문-크기);color:var(--회색-6)}
-.in-sg-grid{overflow-x:auto;border:var(--선-테두리);border-radius:var(--모서리-기본);padding:var(--간격-붙임);outline-color:var(--강조)}
+.in-sg-grid{overflow-x:auto;border:var(--선-테두리);border-radius:var(--모서리-4);padding:var(--간격-붙임);outline-color:var(--강조)}
 .in-sg-row{display:grid;grid-template-columns:var(--크기-72);grid-auto-flow:column;grid-auto-columns:minmax(var(--크기-16),1fr);gap:var(--선-1);min-width:max-content}
 .in-sg-row+.in-sg-row{margin-top:var(--선-1)}
 .in-sg-h{font-size:var(--글자꼴-세부설명-크기);color:var(--회색-6);white-space:nowrap;min-width:0}

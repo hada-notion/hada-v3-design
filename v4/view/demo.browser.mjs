@@ -26,7 +26,10 @@ const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
 let pass = 0, fail = 0; const bad = [];
 const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((what || '값') + ': ' + JSON.stringify(a) + ' ≠ ' + JSON.stringify(b)); };
 const yes = (v, what) => { if (!v) throw new Error(what + ' 가 아님'); };
+/* PART=0/3 = 시험을 셋으로 나눠 그 첫째 몫만(함께 돌려 빨리 끝내기) — 없으면 모두 */
+const [PART, PARTS] = (process.env.PART || '0/1').split('/').map(Number); let turn = 0;
 async function t(name, fn) {
+  if (turn++ % PARTS !== PART) return;
   await page.goto('about:blank'); await page.goto(URL0); await page.waitForSelector('.tb-row'); await page.waitForFunction(() => !!window.hadaTable);
   try { await fn(); pass++; console.log('  통과  ' + name); } catch (e) { fail++; bad.push(name); console.log('  실패  ' + name + '\n        ' + String(e.message).split('\n')[0]); }
 }

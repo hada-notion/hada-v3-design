@@ -7,7 +7,7 @@ import { icon } from "../icons/icon.js";
 
 export const menuCss = css`
 .mn{width:var(--크기-200);box-sizing:border-box;background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-팝오버);padding:var(--간격-기본);display:flex;flex-direction:column;cursor:default}
-.mn-b{height:var(--크기-36);flex:none;display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-2);background:transparent;font-family:inherit;font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);text-align:left;white-space:nowrap;cursor:pointer}
+.mn-b{height:var(--크기-36);flex:none;display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);text-align:left;white-space:nowrap;cursor:pointer}
 .mn-b.on{color:var(--강조)}
 .mn-b.off{color:var(--회색-4)}
 .mn-l{flex:1}

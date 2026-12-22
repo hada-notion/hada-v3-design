@@ -21,22 +21,22 @@ export const colorCss = css`
 .in-c-pop{position:absolute;left:0;top:calc(100% + var(--간격-6));z-index:var(--층-팝오버);box-sizing:border-box;width:var(--크기-240);padding:var(--간격-10);border-radius:var(--모서리-4);background:var(--회색-1);box-shadow:var(--그림자-팝오버);display:flex;flex-direction:column;gap:var(--간격-10)}
 .in-c-pop.up{top:auto;bottom:calc(100% + var(--간격-6))}
 .in-c-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--간격-8)}
-.in-c-sw{box-sizing:border-box;height:var(--크기-30);margin:0;padding:0;border:0;border-radius:var(--모서리-8);background:var(--bg);box-shadow:inset 0 0 0 var(--선-1) var(--ink);color:var(--회색-1);display:flex;align-items:center;justify-content:center;cursor:pointer;outline:none}
+.in-c-sw{box-sizing:border-box;height:var(--크기-30);margin:0;padding:0;border:0;border-radius:var(--모서리-4);background:var(--bg);box-shadow:inset 0 0 0 var(--선-1) var(--ink);color:var(--회색-1);display:flex;align-items:center;justify-content:center;cursor:pointer;outline:none}
 .in-c-sw.on{box-shadow:inset 0 0 0 var(--선-굵게) var(--ink),inset 0 0 0 var(--간격-4) var(--회색-1)}
 .in-c-sw:focus-visible{outline:var(--선-초점);outline-offset:var(--간격-2)}
 .in-c-sw.add{background:transparent;box-shadow:none;border:var(--선-점선);color:var(--회색-6)}
 .in-c-form{display:flex;flex-direction:column;gap:var(--간격-8);padding-top:var(--간격-10);border-top:var(--선-구분)}
 .in-c-pre{display:flex;flex-wrap:wrap;gap:var(--간격-4)}
 .in-c-pre:empty{display:none}
-.in-c-pre button{box-sizing:border-box;width:var(--크기-22);height:var(--크기-22);margin:0;padding:0;border:0;border-radius:var(--모서리-6);background:var(--bg);box-shadow:inset 0 0 0 var(--선-1) var(--그림자-검정-08);cursor:pointer}
-.in-c-in{box-sizing:border-box;min-width:0;height:var(--크기-32);margin:0;padding:0 var(--간격-10);border:var(--선-테두리);border-radius:var(--모서리-2);background:var(--회색-1);font:inherit;font-size:var(--글자-13);color:var(--회색-9);outline:none}
+.in-c-pre button{box-sizing:border-box;width:var(--크기-22);height:var(--크기-22);margin:0;padding:0;border:0;border-radius:var(--모서리-4);background:var(--bg);box-shadow:inset 0 0 0 var(--선-1) var(--그림자-검정-08);cursor:pointer}
+.in-c-in{box-sizing:border-box;min-width:0;height:var(--크기-32);margin:0;padding:0 var(--간격-10);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1);font:inherit;font-size:var(--글자-13);color:var(--회색-9);outline:none}
 .in-c-in:focus{border-color:var(--강조)}
 .in-c-row{display:flex;align-items:center;gap:var(--간격-8)}
 .in-c-row .in-c-in{flex:1}
 .in-c-rgb{flex:none;width:var(--크기-32);height:var(--크기-32);margin:0;padding:0;border:0;background:transparent;cursor:pointer}
 .in-c-err{font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);line-height:var(--글자꼴-세부설명-줄높이);color:var(--ink)}
 .in-c-err:empty{display:none}
-.in-c-do{flex:1;height:var(--크기-32);margin:0;padding:0 var(--간격-칸여백);border:var(--선-테두리);border-radius:var(--모서리-2);background:var(--회색-1);font:inherit;font-size:var(--글자-13);font-weight:var(--굵기-600);color:var(--회색-8);cursor:pointer}
+.in-c-do{flex:1;height:var(--크기-32);margin:0;padding:0 var(--간격-칸여백);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1);font:inherit;font-size:var(--글자-13);font-weight:var(--굵기-600);color:var(--회색-8);cursor:pointer}
 .in-c-do.go{border-color:transparent;background:var(--강조);color:var(--강조-위글자)}
 `;
 /* 정해진 10색의 색 = 값 이름(옛 고정 10색의 점 색 — tools/menus/parts/core/04-js.txt OPTPAL0 여섯째 값) */
