@@ -172,7 +172,7 @@ await t('Ctrl+C → Ctrl+V(한 칸 · 여러 줄)', async () => {
 });
 await t('붙여넣기: 꼴이 안 맞는 칸은 적힌 글이 빨강으로 남고 저장되지 않음 · Esc = 원래 값', async () => {
   await cell(0, 2).click(); await key('Control+c'); const p0 = await val(1, 'phone');
-  await cell(1, 3).click(); await key('Control+v'); await page.waitForFunction(() => /고칠 칸 1개/.test((document.querySelector('.toast') || {}).textContent)); eq(await val(1, 'phone'), p0); eq((await cell(1, 3).locator('.cl-t').innerText()).trim(), await val(0, 'school')); await key('Escape'); await wait(); eq(await page.locator('.cl-bad').count(), 0);
+  await cell(1, 3).click(); await key('Control+v'); await page.waitForFunction(() => /고칠 칸 1개/.test((document.querySelector('.toast') || {}).textContent)); eq(await val(1, 'phone'), p0); eq((await cell(1, 3).locator('.cl-t').innerText()).trim(), await val(0, 'school')); await key('Escape'); await page.waitForFunction(() => !document.querySelector('.cl-bad'));
 });
 await t('Ctrl+D · Ctrl+R 은 표가 먹지 않음(값도 그대로)', async () => {
   await cell(1, 8).click(); await key('Shift+ArrowDown'); const v = [await val(1, 'cls'), await val(2, 'cls')];

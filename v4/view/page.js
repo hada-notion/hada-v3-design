@@ -18,7 +18,7 @@
 //   정렬 · 그룹화 · 숨기기 = 표 작동 층의 보기 상태를 설정 줄(칩 · 판)과 잇는 일. 열 머리 메뉴와 설정 줄은 같은 상태를 쓴다(서버 저장소 docs/기준/화면/보기-어긋남-261219.md 7장). 줄 차례는 arrange(표 작동 층)로 세워 표에 넘긴다 — 원본 tools/menus/parts/grid-lib.js 줄 세우기 · core/06-js.txt 판 값
 //     고친 줄은 그 줄을 고르는 동안 그 자리, 다른 줄로 옮기면 정렬 자리로(묶음이 있으면 바로) — 보기-어긋남-261219.md 11장. [초기화] · [저장]은 저장한 꼴에서 바뀐 것이 있을 때만 보인다(원본 core/06-js.txt dAny). 저장 = o.prefs 로 건네받은 길(서버가 됐다고 답한 뒤에만 알림) · 초기화 = 마지막에 저장한 꼴로(원본 resetCfg)
 //   추가 = 머리 + 단추 · 표 끝 '+ 추가' · 마지막 줄 Shift+Enter 가 모두 addRow 하나: 표 맨 아래에 빈 줄이 바로 생기고 이름 칸이 골라짐(대표 261223). 꼭 넣는 값을 적는 순간 저절로 서버로 — 저장 단추 없음. 저장 안 된 줄 · 틀린 값(빨강)은 unsaved.mjs 가 듦
-//     새 줄은 정렬 · 묶음과 상관없이 맨 아래(저장된 뒤 다른 줄로 옮기면 제자리로) · 서버에 만들어지면 그 줄의 되돌리기는 '줄이 생김' 하나로 합쳐짐(되돌리기 = 휴지통)
+//     새 줄은 정렬 · 묶음과 상관없이 맨 아래(저장된 뒤 있던 줄로 옮기면 제자리로) · 서버에 만들어지면 그 줄의 되돌리기는 '줄이 생김' 하나로 합쳐짐(되돌리기 = 휴지통)
 //   붙여넣기 = cell-fx.js 가 정한 것(고칠 칸 · 새 줄)을 pasteIn 이 한 묶음으로 넣음 — 되돌리기 한 번에 전부. 끝나면 결과 한 줄, '고칠 칸 n개'를 누르면 빨간 칸으로 차례로(redGo)
 //   줄 메뉴 = 표 우클릭 · 보조창 머리 ⋯ 가 rowMenu 하나: 열기 · 지우기(명세가 준 것만). 글 원본 = tools/menus/parts/core/06-js.txt 줄 메뉴 · trashPlan
 //   빈 자리 문구 = tools/menus/parts/core/06-js.txt slotSay(불러오는 중… · 아직 …이 없습니다 · 목록을 읽지 못했습니다) · tools/srv-rows.js srvEmpty(다시 읽기) · 빈 줄 모양 = tools/parts/tpl/table-grid.html role=status 줄
@@ -67,7 +67,7 @@ export function page(box, o, hk) {
   const P = { fold: false, tools: false, aside: false, tab: o.tab || 0, pop: null };   /* pop = 설정 줄에서 열린 판(sort · group · hide) */
   let A = null, dead = false;
   const T = o.tabs.map((tab, i) => { const box = document.createElement("div"); box.className = "pv-tab off" + (tab.list ? " list" : ""); bodyEl.appendChild(box);
-    const t = { box, st: "", tbl: null, rows: [], cols: [], colOf: {}, undo: [], redo: [], arow: null, acol: null, edit: false, info: null, wait: [], held: null, low: new Set(), at: null, busy: 0, queue: Promise.resolve() };   /* held = 고친 뒤 제자리에 붙잡아 둔 줄 · low = 방금 만들어져 맨 아래에 남겨 둔 줄 · at = 고른 줄 · busy = 줄을 넣고 빼는 일의 남은 수 · queue = 그 일이 모두 끝나는 때 */
+    const t = { box, st: "", tbl: null, rows: [], cols: [], colOf: {}, undo: [], redo: [], arow: null, acol: null, edit: false, info: null, wait: [], held: null, low: new Set(), busy: 0, queue: Promise.resolve() };   /* held = 고친 뒤 제자리에 붙잡아 둔 줄 · low = 방금 만들어져 맨 아래에 남겨 둔 줄 · busy = 줄을 넣고 빼는 일의 남은 수 · queue = 그 일이 모두 끝나는 때 */
     if (tab.list) { t.U = unsaved({ value: tab.list.value, make: tab.list.make, miss: (k) => t.colOf[k].label + josa(t.colOf[k].label, "을", "를") + " 적어야 저장됩니다" }); t.L = listWith(tab.list, t.U, () => leadOf(t)); }
     /* 틀린 값인 칸을 고른 채 Esc = 원래 값으로(표의 Esc 보다 먼저) */
     if (tab.list) box.addEventListener("keydown", (e) => { const s = t.tbl && !t.edit ? t.tbl.state() : null; if (e.key !== "Escape" || !s || !s.sel || s.end || !isWrong(t.U.get(s.sel.row, s.sel.col))) return; e.preventDefault(); e.stopPropagation(); unbad(i, s.sel.row, s.sel.col); }, true);
@@ -110,7 +110,7 @@ export function page(box, o, hk) {
     const t = T[i], L = listOf(i), S = t.tbl.state(), sel = S.sel, info = {};
     t.cols.forEach((c) => { info[c.key] = sortInfo(c); });
     if (touched && sel && !S.group.length && touched.includes(sel.row)) t.held = sel.row; else if (!touched || !sel || sel.row !== t.held) t.held = null;
-    const low = t.rows.filter((row) => t.U.isNew(row) || t.low.has(row)), S0 = new Set(low);   /* 새 줄은 늘 맨 아래(묶음이면 줄마다 제 묶음 값을 보임) */
+    const low = sorted(i) ? t.rows.filter((row) => t.U.isNew(row) || t.low.has(row)) : [], S0 = new Set(low);   /* 새 줄은 맨 아래(정렬이 없으면 이미 받은 차례대로 맨 아래임 · 묶음이면 줄마다 제 묶음 값을 보임) */
     const r = arrange(t.rows.filter((row) => !S0.has(row)), { sort: S.sort, group: S.group, cols: info, keep: t.held == null ? null : { row: t.held, at: S.rows.indexOf(t.held) },
       text: (row, col) => { const v = L.value(row, col); return v == null ? "" : Array.isArray(v) ? v.join(", ") : String(v); } });
     t.tbl.send({ type: "rowsChanged", rows: r.rows.concat(low), heads: S.group.length ? r.heads.map((h) => h.concat(low)) : null, near });
@@ -190,7 +190,7 @@ export function page(box, o, hk) {
   /* 새 줄이 서버에 만들어짐: 같은 줄의 열쇠만 바뀜(고른 칸 · 입력 중인 칸 · 보조창 그대로). 그 줄의 되돌리기는 묶음 b 의 '줄이 생김' 하나로 · later = 보내는 동안 더 적은 칸 */
   function made(i, from, to, later, b) {
     if (dead) return; const t = T[i], n = t.rows.indexOf(from); if (n >= 0) t.rows[n] = to; t.low.add(to);
-    ["arow", "held", "at"].forEach((k) => { if (t[k] === from) t[k] = to; }); if (A && A.k === i + "|" + from) A.k = i + "|" + to;
+    ["arow", "held"].forEach((k) => { if (t[k] === from) t[k] = to; }); if (A && A.k === i + "|" + from) A.k = i + "|" + to;
     const one = { row: to, was: false, now: true, at: n }; b.push(one); if (!t.undo.includes(b)) t.undo.push(b);
     const old = new Set(t.undo.slice(0, t.undo.indexOf(b) + 1)); forget(t, (x) => x !== one && t.U.now(x.row) === to && [...old].some((q) => q.includes(x)));
     const S = t.tbl.state(), now = (row) => (row === from ? to : row); t.tbl.send({ type: "rowsChanged", rows: S.rows.map(now), heads: S.heads && S.heads.map((h) => h.map(now)), was: { [from]: to } });
@@ -300,7 +300,7 @@ export function page(box, o, hk) {
   function fx(i, f, e) {
     const t = T[i], L = listOf(i);
     if (f.t === "aside") { const was = P.aside; t.arow = f.row; t.acol = f.col; P.aside = true; asideSync(true); head(); if (!was) t.tbl.show(f.row, f.col);   /* 보조창이 열려 표가 좁아짐: 누른 칸이 가려지지 않게 */ return; }
-    if (t.cellFx(f)) return;
+    if (t.cellFx(f, e)) return;
     if (f.t === "notice") hk.notice(f.text);
     else if (f.t === "view") { reorder(i); if (i === P.tab) head(); }   /* 정렬 · 묶음 · 숨김이 바뀜: 줄 차례를 다시 세우고 설정 줄(칩 · 판)을 다시 그림 */
     else if (f.t === "colWidth" || f.t === "colOrder" || f.t === "colPin") { if (i === P.tab && P.tools && isDirty(i) !== t.dirty) head(); }   /* 바뀐 것이 생기거나 없어질 때만 설정 줄을 다시 그림 */
@@ -310,8 +310,8 @@ export function page(box, o, hk) {
     else if (f.t === "redo") back(i, t.redo, t.undo, "now");
   }
   /* 표에서 고른 칸이 옮겨짐: 보조창이 그 줄이면 정보 줄의 같은 칸을 고른 꼴로 */
-  function moved(i, sel) { const t = T[i], row = sel ? sel.row : null, left = row !== t.at && [...t.low].some((x) => x !== row); t.at = row;
-    if (left) { t.low = new Set([...t.low].filter((x) => x === row)); reorder(i); if (sel) t.tbl.show(sel.row, sel.col); }   /* 방금 만든 줄도 다른 줄로 옮기면 제자리로 */
+  function moved(i, sel) { const t = T[i], row = sel ? sel.row : null;
+    if (t.low.size && !t.low.has(row) && !(row && t.U.isNew(row))) { t.low.clear(); reorder(i); if (sel) t.tbl.show(sel.row, sel.col); }   /* 방금 만든 줄들도 있던 줄로 옮기면 제자리로 */
     if (t.held != null && (!sel || sel.row !== t.held)) { reorder(i); if (sel) t.tbl.show(sel.row, sel.col); }   /* 붙잡아 둔 줄을 떠남 = 그 줄이 정렬 자리로 */
     if (i !== P.tab || !sel || !A || !A.info || sel.row !== t.arow || sel.col === t.acol) return; t.acol = sel.col; A.info.mark(sel.col); }
 

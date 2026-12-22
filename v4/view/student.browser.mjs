@@ -86,9 +86,9 @@ await t('느린 답: 이어 고친 값이 앞 답에 덮이지 않음 · 정렬 
 });
 await t('추가: 이름을 적으면 저절로 저장 · 답을 안 기다리고 이어 적음 · 보내는 동안 적은 칸도 저장 · 처음 값은 서버 것 · 되돌리기 = 휴지통 · 다시 하기 = 되살림', async () => {
   await page.evaluate(() => { F.wait = 250; }); await clear(); await page.locator(M + 'button.tb-end').click(); await wait(); eq((await names()).length, 6); eq((await sent('create')).length, 0); await page.keyboard.type('예시 새학생'); await key('Enter'); await wait(60);
-  await page.evaluate(() => { const T = F.tbl(); T.send({ type: 'pick', row: T.state().rows[5], col: '주소' }); T.focus(); }); await page.keyboard.type('예시 주소'); await key('Enter'); await wait(1200); eq((await sent('create')).map((q) => q.items), [[{ t: 'students', values: { branch_id: 'b1', name: '예시 새학생' } }]]);
+  await page.evaluate(() => { const T = F.tbl; T.send({ type: 'pick', row: T.state().rows[5], col: '주소' }); T.focus(); }); await page.keyboard.type('예시 주소'); await key('Enter'); await wait(1200); eq((await sent('create')).map((q) => q.items), [[{ t: 'students', values: { branch_id: 'b1', name: '예시 새학생' } }]]);
   eq((await names())[5], '예시 새학생'); eq(await text(5, '상태'), '신규문의'); eq(await text(5, '주소'), '예시 주소'); eq((await sent('edits')).length, 1); await page.evaluate(() => { F.wait = 0; }); await shot('2-added');
-  await key('Control+z'); await wait(); eq((await names()).length, 5); eq((await sent('trash'))[0].items, [{ t: 'students', id: 's6' }]); await key('Control+y'); await wait(); eq((await names()).length, 6); eq((await sent('restore')).length, 1);
+  await key('Control+z'); await wait(); eq(await text(5, '주소'), ''); await key('Control+z'); await wait(); eq((await names()).length, 5); eq((await sent('trash'))[0].items, [{ t: 'students', id: 's6' }]); await key('Control+y'); await wait(); eq((await names()).length, 6); eq((await sent('restore')).length, 1);
 });
 await t('추가 거절 = 적은 것 그대로 · 이유 · 고치면 다시 보냄 / 전체 관이면 줄을 만들지 않고 알림', async () => {
   await how({ create: '값이 맞지 않습니다' }); await page.locator(M + 'button.tb-end').click(); await wait(); await page.keyboard.type('예시 새학생'); await key('Enter'); await wait(); yes((await note()).startsWith('값이 맞지 않습니다'), await note()); eq((await names()).length, 6); eq(await page.locator(M + '.cl-bad .in-t-err').innerText(), '값이 맞지 않습니다');
