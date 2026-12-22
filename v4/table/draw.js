@@ -6,6 +6,7 @@
 //     req = { row, col, how, text?, rows?, host 그 칸 상자, el 키 받는 요소, close(how: enter | tab | shift-tab | esc | blur) }
 //   표는 입력기를 모른다. 값도 모른다(글은 text 로 물어 그리기만 하고, 바꾸는 일은 효과로 알린다).
 // 모양 원본: tools/parts/tpl/table-grid.html(머리 줄 · 줄 · 칸 · 이유 한 줄) · tools/menus/parts/core/01-markup.txt(.tbx-* 모양) · tools/menus/parts/grid-lib.js(줄 높이 · 고정 열 선)
+//   원본과 다르게 한 곳(대표 261222 "규칙은 공용표 규칙, 화면은 설정 표처럼"): 머리 글자 = 글자-12 · 굵기-500 · 머리 위 선(선-구분) · 아래 선(선-테두리) · 줄마다 아래 가로선(선-구분) · 고칠 수 있는 칸에 올리면 그 칸 바탕만 바탕-종이(테두리 없음 · 못 고치는 칸은 올려도 그대로). 높이(머리 44 · 줄 45) · 머리 칸의 열 구분 세로선은 그대로
 // DOM 일 원본: tools/menus/parts/grid-lib.js csPtr(끌기 4 문턱 · 끈 직후 누름 무시 · 채우기 손잡이) · colResize(두 번 누르기 450ms · 내용 맞춤 폭) · colDown(열 끌어 옮기기 미리 보기 · 가장자리 굴림) · csFocus(키 받는 입력)
 import { css, esc, style } from "../core/dom.js";
 import { N } from "../values/values.js";
@@ -14,8 +15,8 @@ import * as L from "./logic.mjs";
 export const tableCss = css`
 .tbx{position:relative;overflow:auto;box-sizing:border-box;font-family:var(--글꼴-기본);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);background:var(--회색-1)}
 .tb-in{position:relative;width:max-content;min-width:0}
-.tb-hr{display:grid;grid-template-columns:var(--w);align-items:center;position:sticky;top:0;z-index:var(--층-겹침);background:var(--회색-1)}
-.tb-hc{position:relative;box-sizing:border-box;padding:var(--간격-칸여백) var(--간격-묶음);font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);color:var(--회색-6);white-space:nowrap;cursor:pointer;user-select:none;touch-action:none}
+.tb-hr{display:grid;grid-template-columns:var(--w);box-sizing:border-box;height:var(--크기-44);position:sticky;top:0;z-index:var(--층-겹침);background:var(--회색-1);border-top:var(--선-구분);border-bottom:var(--선-테두리)}
+.tb-hc{position:relative;box-sizing:border-box;display:flex;align-items:center;padding:0 var(--간격-묶음);font-size:var(--글자-12);font-weight:var(--굵기-500);color:var(--회색-6);white-space:nowrap;cursor:pointer;user-select:none;touch-action:none}
 .tb-hc.pin{position:sticky;z-index:var(--층-고정);background:var(--회색-1)}
 .tb-hc.mv{background:var(--강조-연한바탕);color:var(--회색-9);z-index:var(--층-겹침-위)}
 .tb-hc::before,.tb-c::before{content:"";position:absolute;top:0;bottom:0;right:0;width:var(--선-1);background:var(--회색-2);pointer-events:none}
@@ -25,18 +26,18 @@ export const tableCss = css`
 .tb-rs.on>i{background:var(--강조)}
 .tb-body{position:relative;isolation:isolate}
 .tb-gap{grid-column:span var(--w)}
-.tb-row{position:absolute;left:0;display:grid;grid-template-columns:var(--w);align-items:center;box-sizing:border-box;height:calc(var(--간격-칸여백) * 2 + var(--줄-21));border-top:var(--선-1) solid transparent;line-height:var(--크기-20);background:var(--회색-1);cursor:pointer}
+.tb-row{position:absolute;left:0;display:grid;grid-template-columns:var(--w);align-items:center;box-sizing:border-box;height:calc(var(--간격-칸여백) * 2 + var(--줄-21));border-bottom:var(--선-구분);line-height:var(--크기-20);background:var(--회색-1);cursor:pointer}
 .tb-c{position:relative;align-self:stretch;box-sizing:border-box;min-width:0;display:flex;align-items:center;padding:0 var(--간격-묶음)}
 .tb-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tb-hl{display:inline-block;vertical-align:top}
 .tb-c.right{justify-content:flex-end}
 .tb-c.lead{font-weight:var(--굵기-500);line-height:calc(var(--간격-칸여백) * 2 + var(--줄-21) - var(--선-1))}
-.tb-c:hover{box-shadow:inset 0 0 0 var(--선-1) var(--회색-3);z-index:var(--층-겹침)}
 .tb-c.pin{position:sticky;z-index:var(--층-고정);background-color:inherit}
+.tb-c.can:hover{background-color:var(--바탕-종이)}
 .tb-c.pinl,.tb-hc.pinl{box-shadow:inset calc(var(--선-1) * -1) 0 0 var(--회색-2-2)}
 .tb-c.sel,.tb-c.sel:hover,.tb-c.rg,.tb-c.rg:hover{background:var(--강조-연한바탕)}
 .tb-c.rg.rga,.tb-c.rg.rga:hover{background:var(--회색-1)}
-.tb-c.sel::before,.tb-c.rg::before,.tb-c:hover::before{display:none}
+.tb-c.sel::before,.tb-c.rg::before{display:none}
 .tb-c.pair{box-shadow:inset 0 0 0 var(--선-굵게) var(--강조-연한바탕)}
 .tb-c.r0{z-index:var(--층-겹침-위)}
 .tb-c.pin.r0,.tb-c.ed{z-index:var(--층-고정-위)}
@@ -79,7 +80,7 @@ export function table(box, o) {
     for (let ci = cw.on ? 0 : cw.a; ci < cw.b; ci++) {
       if (cw.on && ci >= np && ci < a) { if (ci === np) h += '<span class="tb-gap" style="--w:' + (a - np) + '"></span>'; continue; }
       const c = v.cols[ci], m = meta[c.key], q = L.cellAt(v, ri, ci), many = !!q.edge, first = !!R && ri === R.r0 && ci === R.c0;
-      const cls = "tb-c" + (c.pinned ? " pin" : "") + (c.lastPinned ? " pinl" : "") + (m.align === "오른쪽" ? " right" : "") + (m.lead ? " lead" : "")
+      const cls = "tb-c" + (c.pinned ? " pin" : "") + (c.lastPinned ? " pinl" : "") + (m.align === "오른쪽" ? " right" : "") + (m.lead ? " lead" : "") + (c.ro ? "" : " can")   /* can = 고칠 수 있는 칸(작동 층의 열 값 ro) — 올림 바탕은 이 칸에만 */
         + (q.sel && !many && v.selBg ? " sel" : "") + (many ? " rg" + (q.sel ? " rga" : "") : "") + (first ? " r0" : "")
         + (v.pair && v.pair.row === key && v.pair.col === c.key ? " pair" : "");
       /* 범위 테두리 · 채우기 손잡이는 범위 첫 칸에 얹은 상자 하나(그 칸과 같이 굴러가고, 고정 열이면 같이 붙음) */

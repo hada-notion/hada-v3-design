@@ -10,6 +10,7 @@
 // 원본: 표와 입력기 잇기 · 값 묶음 바꾸기(지우기 · 붙여넣기 · 채우기 · 되돌리기) = 표 시험판이 하던 일(tools/menus/parts/grid-lib.js 의 ce* · csClear · csPaste · csFill 와 같은 일)
 //   빈 자리 문구 = tools/menus/parts/core/06-js.txt slotSay(불러오는 중… · 아직 …이 없습니다 · 목록을 읽지 못했습니다) · tools/srv-rows.js srvEmpty(다시 읽기) · 빈 줄 모양 = tools/parts/tpl/table-grid.html role=status 줄
 import { css, esc, style, put, on } from "../core/dom.js";
+import { iconBtnCss } from "../core/iconbtn.js";
 import { pageCss, pageFrame, pageHead } from "../page/frame.js";
 import { tabsCss, tabs } from "../page/tabs.js";
 import { toolsCss, toolBtns, toolRow } from "../page/tools.js";
@@ -36,7 +37,7 @@ const val = (x) => (typeof x === "function" ? x() : x);
 const iga = (w) => { const c = String(w).charCodeAt(String(w).length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? "이" : "가"; };
 
 export function page(box, o, hk) {
-  [pageCss, tabsCss, toolsCss, asideCss, viewPageCss].forEach(style);
+  [iconBtnCss, pageCss, tabsCss, toolsCss, asideCss, viewPageCss].forEach(style);
   const host = document.createElement("div"); host.className = "pv"; box.innerHTML = ""; box.appendChild(host);   /* 제 뿌리를 따로 둠 — 치울 때 눌림 듣기도 같이 사라지게 */
   host.innerHTML = pageFrame();
   const headEl = host.querySelector('[data-pslot="head"]'), bodyEl = host.querySelector(".pg-body"), asideEl = host.querySelector('[data-pslot="aside"]');

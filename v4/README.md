@@ -20,4 +20,5 @@
 | `info/logic.mjs · rows.js` | `tools/parts/tpl/info-rows.html` · `tools/menus/parts/info-lib.js`(정보 줄) |
 | `view/set.js · page.js · inputs.js` | 새로 만듦(보기 묶음 = 페이지 틀 · 탭 · 도구 · 표 · 보조창 · 정보 줄의 조립 규칙). 값 묶음 바꾸기 = `tools/menus/parts/grid-lib.js` 와 같은 일 · 빈 자리 문구 = `core/06-js.txt` slotSay · `tools/srv-rows.js` srvEmpty |
 | `menus/student-list.js` | `tools/srv-stu.js` · `tools/srv-rows.js`(학생목록 조각 읽기 · 칸 → 글) — 명세만 |
+| `core/iconbtn.js` | 틀 원본 ▼틀:css(.tbn 아이콘 단추 — 상단바 · 채팅창 · 페이지 도구 단추 공용) |
 | `core/dom.js` · `build.cjs` · `check.cjs` | 새로 만듦(그리기 도구 · 조립 · 규칙 검사) |

@@ -251,6 +251,20 @@ await t('한글 조합: 못 고치는 칸이면 이유 한 줄', async () => {
   eq(await editing(), false); eq(await page.locator('.tb-whyi').count(), 1);
 });
 
+await t('올림: 고칠 수 있는 칸만 바탕이 바뀜(테두리 없음 · 세로선 그대로) · 못 고치는 칸(석 달 합계)은 그대로 · 고른 칸은 강조 바탕 그대로', async () => {
+  const bg = (ri, ci) => cell(ri, ci).evaluate((e) => getComputedStyle(e).backgroundColor), paper = await page.evaluate(() => { const d = document.createElement('i'); d.style.background = 'var(--바탕-종이)'; document.body.appendChild(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; });
+  const b0 = await bg(4, 10), r0 = await bg(4, 11);
+  await cell(4, 10).hover(); eq(await bg(4, 10), paper); yes(b0 !== paper, '올리기 전과 다름'); eq(await cell(4, 10).evaluate((e) => [getComputedStyle(e).boxShadow, getComputedStyle(e, '::before').display]), ['none', 'block']);
+  await cell(4, 11).hover(); eq(await bg(4, 11), r0, '못 고치는 칸'); eq(await bg(4, 10), b0);
+  await cell(2, 1).click(); const s0 = await bg(2, 1); await cell(3, 1).hover(); await cell(2, 1).hover(); eq(await bg(2, 1), s0, '고른 칸'); await shot('7-hover');
+});
+await t('머리: 높이 44 · 글자 12 · 굵기 500 · 위아래 선 · 열 구분 세로선이 머리 높이 전체 · 줄 높이 45 · 줄 아래 가로선', async () => {
+  eq(await page.locator('.tb-hr').evaluate((e) => { const c = getComputedStyle(e); return [e.getBoundingClientRect().height, c.borderTopWidth, c.borderBottomWidth]; }), [44, '1px', '1px']);
+  eq(await page.locator('.tb-hc[data-ci="2"]').evaluate((e) => { const c = getComputedStyle(e), b = getComputedStyle(e, '::before'); return [c.fontSize, c.fontWeight, e.getBoundingClientRect().height, b.height, b.width]; }), ['12px', '500', 42, '42px', '1px']);
+  eq(await page.locator('.tb-row[data-ri="3"]').evaluate((e) => { const c = getComputedStyle(e); return [e.getBoundingClientRect().height, c.borderBottomWidth, c.borderTopWidth, e.offsetTop]; }), [45, '1px', '0px', 135]);
+  eq(await cell(3, 2).evaluate((e) => getComputedStyle(e).fontSize), '14px');
+});
+
 // ── 묶음 시험: 메뉴 페이지 ↔ 보조창 ↔ 개별 페이지 ──
 const M = '[data-part="메뉴 페이지"] ', I = '[data-part="개별 페이지"] ';
 const hash = () => page.evaluate(() => decodeURIComponent(location.hash));
