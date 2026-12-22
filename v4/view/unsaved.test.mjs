@@ -36,3 +36,7 @@ test('같은 줄을 찾으면 보내지 않음 · 알고도 넣으면 묻지 않
   let asked = 0; const F = mk({ find: async () => { asked++; return [{ ok: true, hit: '이미 있음' }]; } }), a = F.U.add({ name: '가' }); await F.go([a]); assert.equal(F.sent.length, 0); assert.equal(F.U.hit(a), true); assert.deepEqual(F.U.again(a, [a]), [a]); await F.go([a]); assert.deepEqual([F.sent, asked], [['가'], 1]);
   const b = F.U.add({ name: '나' }); F.U.rest(b); assert.equal(F.U.ready(b), false); assert.ok(F.U.bad(b, 'name').err);
 });
+
+test('미리 넣어 준 값: 적은 것으로 치지 않음(빨강 · 남은 것 없음) · 보낼 때는 같이 감', async () => {
+  const F = mk(), a = F.U.add({}, { memo: '방문' }); assert.equal(F.U.value(a, 'memo'), '방문'); assert.equal(F.U.bad(a, 'name'), null); assert.equal(F.U.left([a]), 0); F.U.put(a, 'memo', '전화'); assert.equal(F.U.left([a]), 1);
+});

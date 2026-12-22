@@ -4,6 +4,8 @@
 //   clean(값, 성격(열)) → 다듬은 필터 값(없는 열 · 모르는 조건 · 망가진 칸은 버림) · live(조건) = 값이 다 적혀 실제로 거르는 조건인가
 //   filterTest(필터 값, 성격(열), 값(줄, 열), 오늘 'YYYYMMDD') → (줄 → 맞음) 또는 null(거르지 않음) · sayRule(조건, 성격, 열 이름) → 칩 글
 //   findTest(찾는 글, 조합 중) → ([{ t 칸에 보이는 글, name 이름 열, date 날짜 열 }] → 맞음) 또는 null
+//   pinIds(필터 값, 선택지(열)) → 저장할 값(고른 옵션의 서버 번호를 넷째 칸에) · byIds(저장한 값, 선택지(열)) → 번호로 지금 이름을 찾은 값 · renamed(필터 값, 열, 앞 이름, 새 이름) — 옵션 이름을 바꿔도 저장한 필터가 따라감
+//   given(필터 값, 성격(열)) → { 열: 값 } 걸린 필터가 하나로 정해 주는 값(새 줄에 미리 넣을 것) — 고르기 한 개 '이다' · 글 '이다' · 숫자 '같음' · 체크함
 // 규칙: 서버 저장소 docs/기준/화면/모듈기획/3-01-검색 · 3-02-필터 · 보기-어긋남-261219.md 8장
 // 작동 원리 원본: tools/menus/parts/core/06-js.txt(defRule · 조건 맞추기 — 이후 · 이전은 그날도 듦) · 05-js.txt(칩 글)
 export const FILTER_MAX = 8;
@@ -39,6 +41,16 @@ export function clean(v, kind) {
   rules.splice(FILTER_MAX); return { any: rules.length > 1 && !!v.any, rules };
 }
 export const live = (r) => BARE.includes(r[1]) || (Array.isArray(r[2]) ? r[2].some(Boolean) : r[2] !== '');
+
+const eachRule = (f, fn) => Object.assign({}, f, { rules: (f && Array.isArray(f.rules) ? f.rules : []).map(fn) }), idOf = (o) => (o && o.id) || '';
+export const pinIds = (f, opts) => eachRule(f, (r) => { const L = Array.isArray(r[2]) ? opts(r[0]) || [] : [], ids = L.length ? r[2].map((v) => idOf(L.find((o) => o.v === v))) : []; return ids.some(Boolean) ? r.slice(0, 3).concat([ids]) : r; });
+export const byIds = (f, opts) => eachRule(f, (r) => { if (!Array.isArray(r) || !Array.isArray(r[3]) || !Array.isArray(r[2])) return r; const L = opts(r[0]) || []; return [r[0], r[1], r[2].map((v, i) => { const o = r[3][i] && L.find((x) => x.id === r[3][i]); return o ? o.v : v; })]; });
+export const renamed = (f, col, from, to) => eachRule(f, (r) => (r[0] === col && Array.isArray(r[2]) ? [r[0], r[1], r[2].map((v) => (v === from ? to : v))] : r));
+export function given(f, kind) {
+  const R = f.rules.filter(live), out = {}; if (f.any && R.length > 1) return out;
+  R.forEach(([k, op, v]) => { const K = kind(k); if (K === 'sel' ? op === 'is' && v.length === 1 : (K === 'text' && op === 'is') || (K === 'num' && op === 'eq')) out[k] = K === 'sel' ? v[0] : v; else if (K === 'check' && op === 'on') out[k] = true; });
+  return out;
+}
 
 // ── 맞음 판정 ──
 const low = (t) => t.toLowerCase(), slim = (t) => t.replace(/[-,\s]/g, '');

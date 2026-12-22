@@ -59,7 +59,8 @@ const ans = (q) => { const f = F.how && F.how[q.op];
   q.items.forEach((x) => OUT.delete(x.id)); return { ok: true }; };
 SRV.call = (q) => { F.sent.push(JSON.parse(JSON.stringify(q))); return new Promise((ok) => setTimeout(ok, F.wait)).then(() => ans(q)); };
 let set; const here = () => { const p = location.hash.split("/"); return { row: p[1] ? decodeURIComponent(p[1]) : null, tab: "" }; };
-F.open = () => { if (set) set.destroy(); set = viewSet(document.getElementById("set"), studentList, { hist: (h) => { F.hist = h; }, notice: toast, go: (l) => { location.hash = "#/" + (l.row ? encodeURIComponent(l.row) : ""); } }); F.set = set; set.show(here()); return set.menu.ready(0).then(() => { F.tbl = set.menu.table(0); F.spec = studentList; }); };
+F.kept = {}; const prefs = { get: async (k) => F.kept[k], set: async (k, v) => { F.kept[k] = JSON.parse(JSON.stringify(v)); return { ok: true }; } };
+F.open = () => { if (set) set.destroy(); set = viewSet(document.getElementById("set"), studentList, { hist: (h) => { F.hist = h; }, notice: toast, prefs: F.keep ? prefs : undefined, go: (l) => { location.hash = "#/" + (l.row ? encodeURIComponent(l.row) : ""); } }); F.set = set; set.show(here()); return set.menu.ready(0).then(() => { F.tbl = set.menu.table(0); F.spec = studentList; }); };
 window.addEventListener("hashchange", () => set.show(here())); F.open();
 </script></body></html>`;
 const server = http.createServer(async (q, r) => {
@@ -259,6 +260,19 @@ await t('아이콘: 표 줄 = 보조창 머리 = 개별 페이지 머리(상태 
   await page.evaluate(() => { location.hash = '#/'; }); await wait(300); eq(await ri(1), a); await page.locator(M + 'button.tb-end').click(); await wait(); await page.locator(M + '.tb-row').last().locator('[data-ci="0"]').click(); await wait(); eq(await as(), menu, '새 줄');
 });
 
+await t('자리 상태: 늦게 오면 불러오는 중 · 못 읽으면 까닭과 다시 읽기 · 비면 안내', async () => {
+  await how({ slice: '권한이 없습니다' }); await page.evaluate(() => { F.wait = 700; F.open(); }); await wait(50); eq(await page.locator('.st-l').getAttribute('aria-label'), '불러오는 중'); await wait(500); await shot('loading');
+  await page.waitForSelector('.st'); eq(await page.locator(M + '.st').innerText(), '목록을 읽지 못했습니다\n권한이 없습니다\n다시 읽기'); await shot('error'); await how(null); await page.evaluate(() => { F.wait = 0; Object.keys(F.DB).forEach((id) => F.OUT.add(id)); });
+  await page.click(M + '.st-b'); await page.waitForSelector(M + '.tb-end .st'); yes((await page.innerText(M + '.st')).startsWith('아직 학생이 없습니다'), '빈 안내'); await shot('empty');
+});
+await t('필터가 걸린 채 [추가] = 그 값이 미리 들어감 · 이름만 적으면 같이 저장 · 저장한 필터는 옵션 이름을 바꿔도 따라감', async () => {
+  await page.evaluate(() => { F.keep = true; return F.open(); }); await wait(); const f = () => page.evaluate(() => F.tbl.state().filter.rules), set = (v) => page.evaluate((v) => F.tbl.send({ type: 'filter', value: v }), v);
+  await set({ any: false, rules: [['문의경로', 'is', ['방문']], ['보류', 'on', '']] }); await wait(); await page.click(M + '[data-add]'); await wait(); const n = await page.evaluate(() => F.tbl.state().rows.length - 1); eq(await page.evaluate(() => F.set.left()), 0, '적기 전에는 저장 안 된 줄이 아님'); eq(await text(n, '문의경로'), '방문'); await shot('add-fit');
+  await page.keyboard.type('예시 여섯'); await key('Enter'); await wait(500); eq((await sent('create'))[0].items[0].values.inquiry_source, '방문');
+  await page.click(M + '[data-pg="tool"][data-k="settings"]'); await page.click(M + '.ps-t[data-k="save"]'); await wait();
+  await (await cell(n, '문의경로')).click(); await key('Enter'); await wait(); await page.locator('.pk-pop [data-mo="방문"]').click(); await wait(); await key('Control+a'); await page.keyboard.type('직접 방문'); await key('Enter'); await wait(300); eq((await f())[0], ['문의경로', 'is', ['직접 방문']], '걸린 필터'); eq(await page.locator(M + '.ps-t[data-k="save"]').count(), 0, '저장 안 한 변경으로 보이지 않음');
+  await page.evaluate(() => { F.OI('o8').name = '방문 상담'; Object.values(F.DB).forEach((d) => { if (d.inquiry_source === '직접 방문') d.inquiry_source = '방문 상담'; }); return F.open(); }); await wait(); eq((await f())[0], ['문의경로', 'is', ['방문 상담']], '다른 곳에서 바꾼 이름도 다시 열면 따라감'); eq(await page.evaluate(() => F.tbl.state().rows.length), 1);
+});
 await t('옵션 고치기: 표 칸 · 보조창의 고르기 판에서 이름 · 색 · 순서 · 새 값이 서버로 · 그 값을 쓰는 줄도 새 이름 · 거절이면 되돌림', async () => {
   await page.evaluate(() => { F.DB.s1.inquiry_source = '전화'; F.DB.s3.inquiry_source = '전화'; F.DB.s2.inquiry_source = '방문'; return F.open(); }); await wait(); await clear();
   const show = () => page.evaluate(() => { const T = F.tbl; T.send({ type: 'pick', row: 'srv:s1', col: '문의경로' }); T.show('srv:s1', '문의경로'); }), opt = (v) => page.locator('.pk-pop [data-mo="' + v + '"]'), chip = async (n) => (await cell(n, '문의경로')).innerText(), items = async () => (await sent('edits')).map((q) => q.items.map((x) => [x.src.id, x.src.c, x.value, x.expect])), rows = () => page.locator('.pk-pop .pk-row .pk-chip').allInnerTexts();

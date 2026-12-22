@@ -28,8 +28,8 @@ const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seo
 const gradeFrom = (t) => (GRADE_NO.has(t) ? { v: String(PV.pickGrade(GRADE_NO.get(t), today()).grade_from) } : { why: "고를 수 없는 학년입니다" });
 const auto = (label) => ({ label, ro: AUTO, roKind: "자동" }), guard = (label) => ({ label, ro: GUARD });
 /* 옵션 칸: 선택지 · 고르기 판에서 바로 고치기(손잡이 · ⋯ · 새 값) = 서버의 옵션 목록 한 곳 */
-const ITEMS = optionLists((op) => SRV.call(op));
-const option = (col, key) => ({ opts: () => ITEMS.of(key), edit: () => ITEMS.edit(key, !LISTS[key] || LISTS[key].closed, (from, to) => STU.swap(col, from, to)) });
+const ITEMS = optionLists((op) => SRV.call(op)), NAMED = new Set();   /* NAMED = 옵션 이름이 바뀌면 부를 곳(걸린 필터가 따라가게) */
+const option = (col, key) => ({ opts: () => ITEMS.of(key), edit: () => ITEMS.edit(key, !LISTS[key] || LISTS[key].closed, (from, to) => { if (from !== to) NAMED.forEach((f) => f(col, from, to)); STU.swap(col, from, to); }) });
 /* 보이는 열: 서버 칸 이름 → 열 선언(이름표 · 입력기 · 입력기에 넘길 값 · 서버로 보낼 때 쓰는 값 as · to · at · c · also = server/rows.mjs). 입력기를 바꿀 때는 여기 한 줄
    표에 붙여 넣을 때만 보는 값: names 머리글로 볼 다른 이름(원본 = tools/menus/students/stu-block.js SYN) · past 오늘 뒤 날짜는 틀린 값 · id(값) 우리 표에서 복사해 올 때 견줄 열쇠(paste/own.mjs) */
 const COLS = {
@@ -100,7 +100,7 @@ const icon = MENU.find((g) => g[0] === GROUP)[1].find((m) => m[0] === TITLE)[1];
 export const studentList = {
   group: GROUP, title: TITLE, icon, tone: ["파랑-1", "파랑-7-2"], noun: "학생",
   tabs: [{ label: "전체", icon: "table" }],
-  load, text: STU.val, value: STU.val, save, preview: STU.preview, trash: STU.trash, restore: STU.restore, watch: STU.watch,
+  load, text: STU.val, value: STU.val, save, preview: STU.preview, trash: STU.trash, restore: STU.restore, watch: STU.watch, renamed: (f) => { NAMED.add(f); return () => NAMED.delete(f); },
   /* 상태 · 문의 일시의 처음 값은 서버가 정함 */
   make: { need: [NAME], unit: "명", add: STU.add, sync: STU.sync, why: noAdd, keys: (v) => sameKeys(v[NAME], [v[TEL]], String(v[BIRTH] || "").includes(EST) ? "" : v[BIRTH]), have, find: (vs) => findStudents((q) => SRV.call(q), vs.map((v) => ({ name: v[NAME], phones: [v[TEL]].filter(Boolean) }))) },
   drop: { label: "삭제", sub: "휴지통으로", done: "휴지통으로 이동했습니다" },

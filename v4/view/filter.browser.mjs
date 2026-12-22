@@ -119,8 +119,15 @@ await t('옛 저장값(필터 없음) · 망가진 필터에서도 열림', asyn
 });
 
 // ── 어울림 ──
+await t('합계 줄: 보이는 줄의 합 · 체크는 켠 수 · 거르면 바로 바뀜 · 굴려도 머리 아래 · 0줄이면 없음', async () => {
+  const sum = () => page.evaluate(() => { const T = hadaTable.tbl.state(), D = hadaTable.data, n = T.rows.reduce((a, r) => a + Number(D[r].fee || 0), 0), el = document.querySelector('.vs-pg:not(.off) .tb-sum'), L = [...el.children].map((x) => x.textContent); return [L[0], L.includes(n.toLocaleString('ko-KR') + '원'), L.filter((x) => x.startsWith('켬')).length > 0]; });
+  eq(await sum(), ['합계', true, true]); await send(F([['grade', 'is', '초4']])); yes((await st()).n < 200, '걸러짐'); eq(await sum(), ['합계', true, true]); await shot('sum'); await send({ type: 'filter', value: null });
+  await page.evaluate(() => { document.querySelector('.vs-pg:not(.off) .tbx').scrollTop = 900; }); await wait(); eq(await page.evaluate(() => { const q = (s) => document.querySelector('.vs-pg:not(.off) ' + s).getBoundingClientRect(); return Math.round(q('.tb-sum').top - q('.tb-hr').bottom); }), 0);
+  await send(F([['name', 'is', '없는 이름']])); eq(await page.locator(M + '.tb-sum').isVisible(), false);
+});
+
 await t('거른 결과 0줄 = 안내 한 줄 + 지우기 단추(건 것만 지움)', async () => {
-  await send(F([['name', 'is', '없는 이름']])); eq(await none().innerText(), '조건에 맞는 학생이 없습니다\n필터 지우기'); await shot('13-none'); await none().locator('button').click(); await wait(); eq((await st()).n, 200); eq(await none().isVisible(), false);
+  await send(F([['name', 'is', '없는 이름']])); eq(await none().innerText(), '조건에 맞는 학생이 없습니다\n필터 1개\n필터 지우기'); await shot('13-none'); await none().locator('button').click(); await wait(); eq((await st()).n, 200); eq(await none().isVisible(), false);
   await tool('search').click(); await type('없는글'); await wait(); eq(await none().locator('button').innerText(), '찾는 글 지우기'); await send(F([['name', 'is', '없는 이름']])); eq(await none().locator('button').innerText(), '필터 · 찾는 글 지우기'); await none().locator('button').click(); await wait(); eq((await st()).n, 200); eq(await box().locator('.in-fd').inputValue(), '');
 });
 await t('고친 줄이 벗어나면 흐리게 남고 다른 줄로 옮기면 빠짐 · 되돌리면 돌아옴 · 여러 줄도 같음', async () => {
@@ -139,8 +146,8 @@ await t('줄을 고른 뒤 거르면 걸러진 줄은 고름에서 빠짐', asyn
   await cell(0, 1).click(); await key('Escape'); await key('Escape'); for (let n = 0; n < 5; n++) await key('Shift+ArrowDown'); await send(F([['grade', 'is', '초4']])); eq(await page.evaluate(() => hadaTable.tbl.state().line.rows), ['s1', 's4']);
 });
 await t('새 빈 줄은 거름에 걸려도 보임 · 저장된 뒤 다른 줄로 옮기면 거름대로 · 정렬 · 2단계 그룹화와 함께', async () => {
-  await send(F([['gender', 'is', ['남']]]), { type: 'group', col: 'grade' }, { type: 'group', col: 'cls' }, { type: 'sort', list: [['name', 'asc']] }); const n = (await st()).n; await tool('add').click(); await wait(); eq((await st()).n, n + 1); eq((await st()).dim, []);
-  await type('예시 새줄'); await key('Enter'); await wait(200); eq((await st()).n, n + 1); eq((await st()).dim.length, 1, '저장된 줄은 흐리게'); await key('ArrowUp'); await wait(); eq((await st()).n, n); await key('Control+z'); await wait(); eq((await st()).n, n);
+  await send(F([['gender', 'is', ['남']], ['grade', 'has', '초']]), { type: 'group', col: 'grade' }, { type: 'group', col: 'cls' }, { type: 'sort', list: [['name', 'asc']] }); const n = (await st()).n; await tool('add').click(); await wait(); eq((await st()).n, n + 1); eq((await st()).dim, []); 
+  await type('예시 새줄'); await key('Enter'); await wait(200); eq((await st()).n, n + 1); eq((await st()).dim.length, 1, '저장된 줄은 흐리게'); eq(await page.evaluate(() => { const L = Object.values(hadaTable.data), d = L[L.length - 1]; return [d.gender, d.grade || '']; }), ['남', ''], '하나로 정해지는 필터 값만 미리 들어감'); await key('ArrowUp'); await wait(); eq((await st()).n, n); await key('Control+z'); await wait(); eq((await st()).n, n);
   const g = await page.evaluate(() => { const s = hadaTable.tbl.state(), d = hadaTable.data, k = s.rows.map((r) => d[r].grade + d[r].cls), run = k.filter((x, i) => !i || k[i - 1] !== x); return [new Set(run).size === run.length, s.rows.every((r) => d[r].gender === '남')]; }); eq(g, [true, true]);
 });
 await t('틀린 값인 줄은 걸러지지 않음', async () => {

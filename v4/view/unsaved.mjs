@@ -2,7 +2,7 @@
 //   unsaved(o) → 아래 함수 묶음
 //     o = { value(줄, 열) → 서버 줄의 값, miss(열) → 꼭 넣는 값이 비었을 때의 까닭 글, make 추가할 수 있는 표면 { need [꼭 넣는 열], add([값] 열 줄까지) → Promise{ ok, rows [{ row, left [같이 못 만든 열] }] 모두 들어가거나 하나도 안 들어감, why, net 연결 문제, unsure 들어갔는지 모름 }, find?([값]) → Promise[{ ok, why, net, hit 이미 있으면 그 글 }] 받은 차례 — 기다리는 줄까지 한꺼번에 물음 } }
 //     새 줄 열쇠 = 'new:번호'. 서버에 만들어지면 서버 열쇠로 바뀜 — now(줄) = 지금 열쇠(옛 열쇠로 불러도 됨) · isNew(줄)
-//     add(값) → 새 줄 열쇠 · get(줄, 열) → 값 또는 틀린 값 · value(줄, 열) → 값 · put(줄, 열, 값 또는 틀린 값) → 서버로 보낼 줄인가 · bad(줄, 열) → { t 적힌 글, err 까닭 } 또는 null
+//     add(값, 미리 넣어 주는 값) → 새 줄 열쇠 · get(줄, 열) → 값 또는 틀린 값 · value(줄, 열) → 값 · put(줄, 열, 값 또는 틀린 값) → 서버로 보낼 줄인가 · bad(줄, 열) → { t 적힌 글, err 까닭 } 또는 null
 //     틀린 값 = wrong(적힌 글, 까닭, 원래 값) → { bad, t, err, base }. 원래 값은 빨간 동안에도 서버에 그대로 있음
 //     ready(줄) = 보낼 수 있음(꼭 넣는 값이 다 있음 · 보내는 중도 거절된 채도 아님) · send([줄], made(옛 열쇠, 새 열쇠, [나중에 저장할 칸])) → Promise{ made [줄], fail [{ row, why }], unsure [줄] } — 받은 차례대로 열 줄씩 묶어 한 묶음씩, 거절된 묶음은 한 줄씩 다시(서버의 줄 차례 = 만든 차례라 붙인 순서가 지켜지게)
 //     again(줄, 보이는 줄들) → 다시 보낼 줄들(끊겨서 남은 줄이면 그런 줄 모두 · 이미 있다고 나온 줄은 알고도 넣는 것) · same(줄, 서버 줄) → 적은 값이 모두 같은가 · adopt(줄, 서버 줄) = 들어가 있던 줄로 봄 · rest(줄) = 적은 채 보내지 않고 둠 · stop()
@@ -21,7 +21,7 @@ export function unsaved(o) {
   const value = (row, col) => { row = now(row); const n = N.get(row); return n ? (n.v[col] == null ? "" : n.v[col]) : o.value(row, col); };
   const get = (row, col) => wrongs(now(row))[col] || value(row, col);
   const full = (row) => need.every((k) => !empty(N.get(row).v[k]));
-  const some = (row) => Object.values(N.get(row).v).some((v) => !empty(v)) || B.has(row);
+  const some = (row) => { const n = N.get(row); return Object.keys(n.v).some((k) => !empty(n.v[k]) && n.v[k] !== n.pre[k]) || B.has(row); };   /* 미리 넣어 준 값은 적은 것으로 치지 않음 */
   const ready = (row) => isNew(row) && N.get(row).st === "" && full(row);
   function bad(row, col) {
     row = now(row); const b = wrongs(row)[col], n = N.get(row); if (b) return { t: b.t, err: b.err };
@@ -81,7 +81,7 @@ export function unsaved(o) {
 
   return {
     now, isNew, get, value, bad, put, ready, send,
-    add(v) { const row = "new:" + (++seq); N.set(row, { v: Object.assign({}, v), st: "", why: "", sure: false, hit: false }); return row; },
+    add(v, pre = {}) { const row = "new:" + (++seq); N.set(row, { pre, v: Object.assign({}, pre, v), st: "", why: "", sure: false, hit: false }); return row; },
     state: (row) => (isNew(row) ? N.get(row).st : ""),
     hit: (row) => isNew(row) && N.get(row).hit,
     rest: (row) => { if (ready(row)) Object.assign(N.get(row), { st: "no", why: REST }); },

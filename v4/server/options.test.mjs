@@ -8,7 +8,7 @@ const make = (how) => { const sent = [], O = optionLists(async (q) => { sent.pus
 const names = (O) => O.of('route').map((x) => x.v);
 
 test('쓰는 값만 순서대로 · 서버가 정한 목록은 색 · 순서만 · 권한이 없으면 고칠 자리 없음', () => {
-  const { O } = make(); assert.deepEqual(O.of('route'), [{ v: '전화', t: '전화', c: '파랑' }, { v: '방문', t: '방문', c: '' }]);
+  const { O } = make(); assert.deepEqual(O.of('route'), [{ v: '전화', t: '전화', c: '파랑', id: 'a' }, { v: '방문', t: '방문', c: '', id: 'b' }]);
   assert.deepEqual(Object.keys(O.edit('gender', true, () => {})), ['order', 'color']); assert.deepEqual(Object.keys(O.edit('route', false, () => {})), ['order', 'color', 'add', 'remove', 'name']);
   O.take([row('a', 'route', '전화', 1, '파랑', 'true', false)]); assert.equal(O.edit('route', false, () => {}), null);
 });

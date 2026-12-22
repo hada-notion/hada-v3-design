@@ -1,7 +1,7 @@
 // 필터 · 찾기 계산 시험
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clean, filterTest, findTest, first, FILTER_MAX, kindOf, live, sayRule, withOp } from './filter.mjs';
+import { byIds, clean, filterTest, findTest, first, given, pinIds, renamed, FILTER_MAX, kindOf, live, sayRule, withOp } from './filter.mjs';
 
 const K = { name: 'text', tel: 'text', fee: 'num', day: 'date', cls: 'sel', hold: 'check' }, kind = (k) => (Object.prototype.hasOwnProperty.call(K, k) ? K[k] : '');
 const D = {
@@ -55,4 +55,15 @@ test('찾기: 보이는 글 · 줄표 · 쉼표 없이 · 낱말 여럿 · 달 �
 });
 test('찾기 조합 중: 다 치지 않은 글자도 앞까지 맞으면 남음 · 조합이 끝나면 보이는 글 그대로', () => {
   assert.equal(find('김핟', true), 'a'); assert.equal(find('김ㅎ', true), 'a'); assert.equal(find('김핟'), ''); assert.equal(find('하'), 'ab');
+});
+
+test('옵션 이름이 바뀌어도 따라감: 번호와 같이 저장 → 읽을 때 지금 이름 · 번호가 없는 옛 저장 값은 글 그대로', () => {
+  const f = { any: false, rules: [['cls', 'is', ['기초반', '심화반']], ['name', 'has', '김']] }, A = [{ v: '기초반', id: 'o1' }, { v: '심화반', id: null }], B = [{ v: '입문반', id: 'o1' }, { v: '심화반', id: 'o2' }], at = (L) => (k) => (k === 'cls' ? L : null);
+  const kept = pinIds(f, at(A)); assert.deepEqual(kept.rules, [['cls', 'is', ['기초반', '심화반'], ['o1', '']], ['name', 'has', '김']]); assert.deepEqual(byIds(kept, at(B)).rules, [['cls', 'is', ['입문반', '심화반']], ['name', 'has', '김']]); assert.deepEqual(byIds(kept, at([])).rules, f.rules);
+  assert.deepEqual(byIds(f, at(B)), f); for (const x of [undefined, 'x', { rules: [null, 3] }]) assert.ok(Array.isArray(byIds(x, at(B)).rules)); assert.deepEqual(renamed(f, 'cls', '심화반', '고급반').rules[0][2], ['기초반', '고급반']);
+});
+test('새 줄에 미리 넣을 값: 하나로 정해지는 조건만', () => {
+  const g = (any, ...rules) => given({ any, rules }, kind);
+  assert.deepEqual(g(false, ['cls', 'is', ['기초반']], ['hold', 'on', ''], ['fee', 'eq', '1000'], ['name', 'has', '김'], ['day', 'today', '']), { cls: '기초반', hold: true, fee: '1000' });
+  assert.deepEqual(g(false, ['cls', 'is', ['기초반', '심화반']], ['hold', 'off', '']), {}); assert.deepEqual(g(true, ['cls', 'is', ['기초반']], ['hold', 'on', '']), {}, '하나라도 = 정할 수 없음');
 });

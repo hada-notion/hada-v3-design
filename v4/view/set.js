@@ -1,7 +1,7 @@
 // 보기 묶음 — 메뉴 페이지 ↔ 보조창 ↔ 개별 페이지를 한 벌로 엮는 조립 규칙. 명세 하나를 받아 두 페이지(같은 페이지 틀)와 그 사이의 이동을 모두 맡는다. 어느 메뉴인지 모른다.
 //   viewSet(host, spec, env) → { show(자리), back("was" 되돌리기 | "now" 다시 하기), asideToggle(), left() 저장 안 된 줄 · 칸 수(0 이 아니면 떠나기 전에 되물을 것), menu, destroy() }
 //     spec(명세) = { group 큰 메뉴 이름, title 메뉴 이름, icon, tone [바탕, 글자], noun 줄 이름, tabs [{ label, icon }] 보기 탭,
-//                   load() → Promise{ ok, why, rows [줄 열쇠], cols [열 선언] }, text(줄, 열), value(줄, 열), save(묶음), rowTitle(줄), rowSub(줄), rowIcon(줄) → 줄 아이콘 { icon, tone [바탕, 글자] }, est(줄, 열) → 추정 값 글, make 추가할 수 있으면 { need, add, why } · drop 지울 수 있으면 · trash · restore · watch · jobs(모두 page.js list),
+//                   load() → Promise{ ok, why, rows [줄 열쇠], cols [열 선언] }, text(줄, 열), value(줄, 열), save(묶음), rowTitle(줄), rowSub(줄), rowIcon(줄) → 줄 아이콘 { icon, tone [바탕, 글자] }, est(줄, 열) → 추정 값 글, make 추가할 수 있으면 { need, add, why } · drop 지울 수 있으면 · trash · restore · watch · renamed · sum · jobs(모두 page.js list),
 //                   item { tabs [{ label, icon, list(줄) → 표 탭 명세(page.js list) }] } — 첫 탭은 늘 정보(list 없음 = 그 줄의 모든 칸을 정보 줄로), groups [{ title, cols [열 열쇠] | subs [딸린 목록 선언 — sub-list.js] }] 정보 줄의 묶음과 차례(개별 페이지 · 보조창 같음) · hide [거기에 정보 줄로 두지 않는 열], acts { 열: 일 } 정보 줄의 단추(page.js 의 일 + tip 풍선말) — 개별 페이지에만 있고 보조창 · 표 칸에는 없음 }
 //     env = { hist({ undo, redo }) 되돌릴 것 · 다시 할 것이 있는지 알림, go({ row, tab }, 바꿔치기) 주소를 바꿔 달라는 부탁, notice(글, 되돌리는 함수), prefs 보기 설정 저장 길(page.js prefs — 화면 자리 = '큰 메뉴/메뉴/탭', 개별 페이지 탭은 '큰 메뉴/메뉴/개별 페이지/탭') }. 자리(loc) = { row 줄 열쇠 또는 없음, tab 개별 페이지 탭 이름 }
 //   이동은 한 방향: 묶음은 env.go 로 주소만 바꾸고, 부르는 쪽이 주소가 바뀔 때마다 show(자리)를 부른다 — 그래서 뒤로 · 앞으로가 그대로 돈다.
@@ -30,7 +30,7 @@ export function viewSet(host, spec, env) {
   const owner = () => (item && item.hist() ? [item] : [menu, item ? 0 : undefined]);
   const hist = () => { if (dead) return; const [pg, i] = owner(); env.hist(pg.hist(i)); };
   const back = (k) => { const [pg, i] = owner(); pg.back(k, i); };
-  const list = { noun: spec.noun, load: spec.load, text: spec.text, value: spec.value, save: spec.save, title: spec.rowTitle, sub: spec.rowSub, icon: spec.rowIcon, est: spec.est, make: spec.make, drop: spec.drop, jobs: spec.jobs, preview: spec.preview, trash: spec.trash, restore: spec.restore, watch: spec.watch, expand: true, groups: spec.item.groups, hide: spec.item.hide };
+  const list = { noun: spec.noun, load: spec.load, text: spec.text, value: spec.value, save: spec.save, title: spec.rowTitle, sub: spec.rowSub, icon: spec.rowIcon, est: spec.est, make: spec.make, drop: spec.drop, jobs: spec.jobs, preview: spec.preview, trash: spec.trash, restore: spec.restore, watch: spec.watch, renamed: spec.renamed, sum: spec.sum, expand: true, groups: spec.item.groups, hide: spec.item.hide };
   const menu = page(menuEl, { path: [{ label: spec.group, icon: spec.icon }, { label: spec.title }], close: false, icon: spec.icon, tone: spec.tone, title: spec.title,
     place: spec.group + "/" + spec.title, prefs: env.prefs, tabs: spec.tabs.map((t) => ({ label: t.label, icon: t.icon, keys: MENU_KEYS, list })) },
     { close() {}, crumb() {}, front: () => { if (item) env.go({ row: null, tab: "" }); }, tab: () => hist(), hist: () => hist(), notice: env.notice, changed, expand: (row, col) => { carry = col; env.go({ row, tab: "" }); } });

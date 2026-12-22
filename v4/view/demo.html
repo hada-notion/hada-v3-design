@@ -89,7 +89,7 @@ const takeList = (row) => { const D = takeOf(row), v = (r, c) => D[r][c];
 
 // ── 명세 한 장 ──
 const spec = {
-  group: "학생", title: "학생 목록", icon: "user", tone: ["파랑-1", "파랑-7-2"], noun: "학생",
+  group: "학생", title: "학생 목록", icon: "user", tone: ["파랑-1", "파랑-7-2"], noun: "학생", sum: true,
   tabs: [{ label: "전체", icon: "table" }],
   load: () => Promise.resolve({ ok: true, rows, cols: COLS }),
   make: { need: ["name"], add: (L) => Promise.resolve({ ok: true, rows: L.map((v) => { const k = "s" + (rows.length + 1); rows.push(k); data[k] = Object.assign(Object.fromEntries(COLS.map((c) => [c.key, ""])), { state: "문의", hold: false }, v); return { row: k }; }) }) },
