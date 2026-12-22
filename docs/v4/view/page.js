@@ -19,21 +19,21 @@
 //     글 · 동작 원본 = tools/menus/students/stu-block.js nwCommit · nwTemp · nwCancel · endNew(저장 · 임시 저장 · 버림) · grid-lib.js nwPh('새 ○○'). 임시 저장한 글은 이 화면이 떠 있는 동안만 남음
 //   줄 메뉴 = 표 우클릭 · 보조창 머리 ⋯ 가 rowMenu 하나: 열기 · 지우기(명세가 준 것만). 글 원본 = tools/menus/parts/core/06-js.txt 줄 메뉴 · trashPlan
 //   빈 자리 문구 = tools/menus/parts/core/06-js.txt slotSay(불러오는 중… · 아직 …이 없습니다 · 목록을 읽지 못했습니다) · tools/srv-rows.js srvEmpty(다시 읽기) · 빈 줄 모양 = tools/parts/tpl/table-grid.html role=status 줄
-import { css, esc, style, put, on } from "../core/dom.js?v=fed11ccb";
-import { iconBtnCss } from "../core/iconbtn.js?v=fed11ccb";
-import { popMenu } from "../core/menu.js?v=fed11ccb";
-import { ask } from "../core/ask.js?v=fed11ccb";
-import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=fed11ccb";
-import { tabsCss, tabs } from "../page/tabs.js?v=fed11ccb";
-import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=fed11ccb";
-import { asideCss, asideFrame, asideHead, asideFoot } from "../page/aside.js?v=fed11ccb";
-import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=fed11ccb";
-import { table } from "../table/draw.js?v=fed11ccb";
-import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=fed11ccb";
-import { infoRows } from "../info/rows.js?v=fed11ccb";
-import { inputOf, idle } from "./inputs.js?v=fed11ccb";
-import { cellAlign, cellHtml } from "./cell.js?v=fed11ccb";
-import { N } from "../values/values.js?v=fed11ccb";
+import { css, esc, style, put, on } from "../core/dom.js?v=c1000f54";
+import { iconBtnCss } from "../core/iconbtn.js?v=c1000f54";
+import { popMenu } from "../core/menu.js?v=c1000f54";
+import { ask } from "../core/ask.js?v=c1000f54";
+import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=c1000f54";
+import { tabsCss, tabs } from "../page/tabs.js?v=c1000f54";
+import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=c1000f54";
+import { asideCss, asideFrame, asideHead, asideFoot } from "../page/aside.js?v=c1000f54";
+import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=c1000f54";
+import { table } from "../table/draw.js?v=c1000f54";
+import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=c1000f54";
+import { infoRows } from "../info/rows.js?v=c1000f54";
+import { inputOf, idle } from "./inputs.js?v=c1000f54";
+import { cellAlign, cellHtml } from "./cell.js?v=c1000f54";
+import { N } from "../values/values.js?v=c1000f54";
 
 export const viewPageCss = css`
 .pv{display:contents}
