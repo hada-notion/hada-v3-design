@@ -15,6 +15,7 @@ export const filterPopCss = css`
 .vp.filter.has{width:var(--창폭-기본);max-height:none;overflow:visible}   /* 조건 줄이 있으면 안에서 열리는 목록 · 달력이 잘리지 않게 */
 .fp-h{display:flex;align-items:center;gap:var(--간격-기본);font-size:var(--글자-13);color:var(--회색-6)}
 .fp-r{display:flex;align-items:center;gap:var(--간격-기본)}
+.fp-i,.fp-i>*{border-radius:var(--모서리-4)}
 .fp-i{--pop-x:0;position:relative;font-size:var(--글자-14);flex:1;min-width:0;height:var(--크기-36);box-shadow:inset 0 0 0 var(--선-1) var(--회색-3)}
 .fp-i.op{flex:none;width:var(--크기-112)}
 .fp-i.col{flex:none;width:var(--크기-120)}

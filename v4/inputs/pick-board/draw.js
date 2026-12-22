@@ -16,9 +16,9 @@ import { faceCss } from "../face.js";
 import * as L from "./logic.mjs";
 
 export const pickCss = css`
-.pk{box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);outline:none;cursor:pointer;font-size:var(--글자-14);color:var(--회색-9)}
+.pk{border-radius:var(--모서리-4);box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);outline:none;cursor:pointer;font-size:var(--글자-14);color:var(--회색-9)}
 .pk.sz-m{min-height:var(--크기-36)}
-.pk.sz-cell{position:absolute;left:0;top:0;width:100%;height:100%}
+.pk.sz-cell{border-radius:0;position:absolute;left:0;top:0;width:100%;height:100%}
 .pk-vals{flex:1;min-width:0;display:flex;align-items:center;gap:var(--간격-붙임);overflow:hidden}
 .pk-ph{color:var(--회색-5);white-space:nowrap}
 .pk-ic{flex:none;display:inline-flex;color:var(--회색-6)}

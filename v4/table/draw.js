@@ -140,6 +140,10 @@ export function table(box, o) {
     if (g && R) { let w = 0; for (let ci = R.c0; ci <= R.c1; ci++) w += v.cols[ci].w; g.style.width = px(w); g.style.height = px((R.r1 - R.r0 + 1) * ROW_H - 1); }
   }
   function draw() {
+    if (edit && riOf(edit.row) < 0) {   /* 입력 중인 줄이 사라짐: 칸을 먼저 닫고(친 글은 칸 밖을 누른 것처럼 저장 신호로 나감) 그림 — 줄을 걷는 도중에 닫히면 같은 자리를 두 번 옮기게 됨 */
+      const at = document.activeElement, on = !!at && edit.host.contains(at);
+      if (on) at.blur(); if (edit) close("blur"); else draw(); if (on) focus(); return;
+    }
     const had = !!keys && document.activeElement === keys;
     if (hm != null && !s.order.includes(hm)) menuOff();
     const v = V = L.view(s), n = s.rows.length, G = v.group;

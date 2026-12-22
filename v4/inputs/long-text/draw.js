@@ -13,10 +13,12 @@ import * as L from "./logic.mjs";
 
 export const longCss = css`
 .in-lt{position:relative;min-width:0;color:var(--ink)}
+.in-lt-v,.in-lt-a{border-radius:var(--모서리-4)}
 .in-lt-v{box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:var(--간격-붙임);min-width:0;min-height:var(--크기-36);padding:var(--간격-5) var(--간격-칸여백) var(--간격-5) var(--간격-묶음);background:var(--bg)}
 .in-lt-v.frame{box-shadow:inset 0 0 0 var(--선-1) var(--회색-3)}
 .in-lt-t{display:block;max-width:100%;white-space:pre-wrap;word-break:break-all;line-height:var(--줄높이-긴글)}
 .in-lt.sz-cell{position:absolute;left:0;top:0;width:100%;height:100%}
+.in-lt.sz-cell .in-lt-v,.in-lt.sz-cell .in-lt-a{border-radius:0}
 .in-lt.sz-cell .in-lt-v{height:100%;min-height:0;padding-top:0;padding-bottom:0}
 .in-lt.sz-cell .in-lt-t{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .in-lt-fill{border-radius:var(--모서리-작은);background:var(--bg);color:var(--ink)}

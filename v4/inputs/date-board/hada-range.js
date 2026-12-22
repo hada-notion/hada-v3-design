@@ -56,7 +56,7 @@ import { fieldErr } from './logic.mjs';
 .tc button{display:block;width:100%;height:var(--크기-32);border:0;border-radius:var(--모서리-4);background:transparent;font-size:var(--글자-13);color:var(--회색-9);text-align:center}
 .tc button:hover{background:var(--날짜판-올림)}
 .tc button.on{background:var(--강조);color:var(--회색-1);font-weight:var(--굵기-700)}
-.ig{flex:1;min-width:0;display:flex;height:var(--크기-36);background:transparent;overflow:hidden}
+.ig{border-radius:var(--모서리-4);flex:1;min-width:0;display:flex;height:var(--크기-36);background:transparent;overflow:hidden}
 .ig:hover{background:var(--바탕-종이)}
 .ig:focus-within{background:var(--회색-1);box-shadow:inset 0 0 0 var(--선-1) var(--강조)}
 .ig:focus-within:has(.er){box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7)}
@@ -115,6 +115,7 @@ import { fieldErr } from './logic.mjs';
 :host([size="lg"]) .ig{height:var(--크기-44)}
 :host([size="cell"]){height:100%}
 :host([size="cell"][single]) .rows,:host([size="cell"][single]) .row,:host([size="cell"][single]) .ig{height:100%}
+:host([size="cell"]) .ig{border-radius:0}
 :host([size="cell"]) .ig:focus-within{box-shadow:none}   /* 표 칸의 테두리는 표가 칸 선 위에 그림 */
 `;
   class HadaRange extends HTMLElement {

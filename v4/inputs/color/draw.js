@@ -12,7 +12,7 @@ import { faceCss } from "../face.js";
 import * as L from "./logic.mjs";
 
 export const colorCss = css`
-.in-c{box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-6);width:100%;min-height:var(--크기-36);margin:0;padding:var(--간격-6) var(--간격-10);border:0;background:transparent;font:inherit;color:var(--회색-9);text-align:left;cursor:pointer;outline:none}
+.in-c{border-radius:var(--모서리-4);box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-6);width:100%;min-height:var(--크기-36);margin:0;padding:var(--간격-6) var(--간격-10);border:0;background:transparent;font:inherit;color:var(--회색-9);text-align:left;cursor:pointer;outline:none}
 .in-c.none{color:var(--회색-6)}
 .in-c-dot{flex:none;box-sizing:border-box;width:var(--크기-18);height:var(--크기-18);border-radius:var(--모서리-4);background:var(--bg);box-shadow:inset 0 0 0 var(--선-1) var(--그림자-검정-08)}
 .in-c-dot.none{background:transparent;box-shadow:none;border:var(--선-점선)}

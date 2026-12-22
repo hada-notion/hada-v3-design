@@ -262,6 +262,7 @@ export function on(s, ev) {
     case 'closed': {   /* 입력창이 닫힘: Enter = 그 칸에 머묾 · Tab = 오른쪽(줄 끝 칸이면 그 줄 첫 칸) · Esc와 그 밖 = 고른 채 */
       if (ev.how === 'enter') return moveFrom(s, 0, 0, false);
       if (ev.how === 'tab') return moveFrom(s, 1, 0, true);
+      if (s.sel && !s.rows.includes(s.sel.row)) return moveFrom(s, 0, 0, false);   /* 입력 중에 그 줄이 사라졌음 = 그 자리에 온 줄 */
       return none(up(s, { hold: null }));
     }
     case 'rowsChanged': {   /* 줄이 바뀜(정렬 · 필터 · 추가 · 삭제). 고른 칸은 줄 열쇠로 따라감. 입력 중(hold)이면 닫힐 때 자리를 정함. was { 옛 열쇠: 새 열쇠 } = 같은 줄인데 열쇠가 바뀜(고른 칸 · 범위 · 입력 중인 자리가 그대로 이어짐) · near = 줄이 지워진 것 — 고름은 옆 줄(다음 줄, 없으면 앞 줄)로 · dim = 흐리게 보일 줄들 */

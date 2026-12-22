@@ -26,7 +26,7 @@ export const infoCss = css`
 .if-r.on{background:var(--강조-연한바탕)}
 .if-l{width:var(--정보-이름-폭);flex:none;min-height:var(--크기-36);display:flex;align-items:center;color:var(--회색-6);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .if-v{position:relative;flex:0 1 calc(var(--정보-값-폭) + var(--간격-기본));min-width:0}
-.if-est{position:absolute;inset:0;box-sizing:border-box;pointer-events:none;display:flex;align-items:center;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);background:var(--회색-1);color:var(--회색-5);white-space:nowrap;overflow:hidden}
+.if-est{border-radius:var(--모서리-4);position:absolute;inset:0;box-sizing:border-box;pointer-events:none;display:flex;align-items:center;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);background:var(--회색-1);color:var(--회색-5);white-space:nowrap;overflow:hidden}
 .if-x{position:absolute;left:100%;top:var(--간격-기본);margin-left:var(--간격-붙임);width:var(--크기-20);height:var(--크기-20);padding:0;border:0;border-radius:var(--모서리-원);background:transparent;color:var(--회색-7);display:none;align-items:center;justify-content:center;cursor:pointer}
 .if-r:hover .if-x:not([hidden]),.if-r.on .if-x:not([hidden]){display:flex}
 .if-x:hover{background:var(--회색-2);color:var(--회색-9)}

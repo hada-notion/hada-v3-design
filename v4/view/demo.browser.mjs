@@ -27,9 +27,10 @@ let pass = 0, fail = 0; const bad = [];
 const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((what || '값') + ': ' + JSON.stringify(a) + ' ≠ ' + JSON.stringify(b)); };
 const yes = (v, what) => { if (!v) throw new Error(what + ' 가 아님'); };
 /* PART=0/3 = 시험을 셋으로 나눠 그 첫째 몫만(함께 돌려 빨리 끝내기) — 없으면 모두 */
+const ONLY = process.env.ONLY || '';
 const [PART, PARTS] = (process.env.PART || '0/1').split('/').map(Number); let turn = 0;
 async function t(name, fn) {
-  if (turn++ % PARTS !== PART) return;
+  if (turn++ % PARTS !== PART || !name.includes(ONLY)) return;
   await page.goto('about:blank'); await page.goto(URL0); await page.waitForSelector('.tb-row'); await page.waitForFunction(() => !!window.hadaTable);
   try { await fn(); pass++; console.log('  통과  ' + name); } catch (e) { fail++; bad.push(name); console.log('  실패  ' + name + '\n        ' + String(e.message).split('\n')[0]); }
 }
@@ -642,6 +643,22 @@ await t('줄 고름: 정렬 · 그룹화 중에도 보이는 차례대로 · 정
   await cell(2, 3).click(); await key('Escape'); await key('Escape'); for (let k = 0; k < 3; k++) await key('Shift+ArrowDown'); const got = await L(); eq(got, v0.slice(2, 6)); await page.evaluate(() => hadaTable.tbl.send({ type: 'sort', list: [['name', 'asc']] })); await wait(); eq((await L()).slice().sort(), got.slice().sort());
   await page.evaluate(() => hadaTable.tbl.send({ type: 'sort', list: [['name', 'desc']] })); await wait(); eq(await L(), got); if (got.includes('s5')) throw new Error('s5 가 섞임'); await key('Delete'); await wait(); await page.locator('.ak-b.ok').click(); await wait(); eq((await vs()).rows, v0.filter((r) => !got.includes(r))); await key('Control+z'); await wait(); eq((await vs()).rows, v0);
   await page.evaluate(() => { hadaTable.tbl.send({ type: 'pressOut' }); hadaTable.tbl.send({ type: 'pick', row: 's5', col: 'name' }); }); await key('Escape'); await key('Shift+ArrowDown'); await key('Delete'); await wait(); eq(await page.locator('.ak').count(), 0); yes((await note()).includes('발송 기록이 있는 학생'), await note()); eq((await vs()).rows, v0);
+});
+await t('입력 중인 줄이 사라져도 멈추지 않음: 저장 신호 안에서 · 열어 둔 채(글 · 고르기 · 날짜) — 칸이 닫히고 새 줄로 다시 그려짐', async () => {
+  for (const [col, inSave] of [['memo', true], ['memo', false], ['route', false], ['joined', false]]) {
+    await page.goto('about:blank'); await page.goto(URL0); await page.waitForSelector('.tb-row'); await page.waitForFunction(() => !!window.hadaTable);
+    const c = await page.evaluate(([col, inSave]) => {
+      const T = hadaTable.tbl, D = hadaTable.data, k = T.state().rows[2]; window.__out = [];
+      window.__swap = () => { const L = T.state().rows.slice(); L[2] = 'zz'; D.zz = Object.assign({}, D.s1); try { T.send({ type: 'rowsChanged', rows: L, heads: null }); __out.push('됨'); } catch (e) { __out.push(e.message); } };
+      if (inSave) { let v = D[k][col]; Object.defineProperty(D[k], col, { configurable: true, enumerable: true, get: () => v, set: (x) => { v = x; __swap(); } }); }
+      return T.state().order.indexOf(col);
+    }, [col, inSave]);
+    await page.evaluate((col) => { const T = hadaTable.tbl; T.show(T.state().rows[2], col); }, col); await page.waitForTimeout(100);
+    await page.locator('[data-part="메뉴 페이지"] .tb-row[data-ri="2"] [data-ci="' + c + '"]').click(); if (col === 'memo') await page.keyboard.type('예시'); else await page.keyboard.press('Enter'); await page.waitForTimeout(150);
+    eq(await page.locator('.tb-c.ed').count(), 1, col + ' 열림');
+    if (inSave) await page.keyboard.press('Enter'); else await page.evaluate(() => __swap()); await page.waitForTimeout(200);
+    eq(await page.evaluate(() => { const T = hadaTable.tbl; return [__out, document.querySelectorAll('.tb-c.ed').length, (T.state().sel || {}).row, document.querySelectorAll('[data-part="메뉴 페이지"] .tb-row[data-ri="2"]').length]; }), [['됨'], 0, 'zz', 1], col + (inSave ? ' 저장 안' : ''));
+  }
 });
 await t('줄 메뉴: 보조창 머리 ⋯ 도 같은 메뉴 · 한 번 더 누르면 닫힘 · 거기서 삭제 / 삭제를 안 주는 표(수강 탭)는 열기만', async () => {
   await cell(2, 1).click(); await wait(); const more = page.locator(M + '[data-pg="asidemore"]'); await more.click(); eq(await rmL(), ['열기', '삭제']); await menuShot('5-aside'); await more.click(); eq(await rm().count(), 0);
