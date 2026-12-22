@@ -1,7 +1,7 @@
 // 입력기 ⑨ 주간 시각 틀 — 작동 시험(node --test)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { init, on, view, mergeRows, overlaps } from './logic.mjs';
+import { sumText, init, on, view, mergeRows, overlaps } from './logic.mjs';
 
 const mk = (x) => init(Object.assign({ rows: [{ d: '월', s: '10:00', e: '12:00' }, { d: '수', s: '14:00', e: '15:30' }] }, x));
 const run = (s, evs) => { let r = { s, fx: [] }; evs.forEach((e) => { r = on(r.s, e); }); return r; };
@@ -81,4 +81,13 @@ test('끌기 없이 온 move · up, 없는 줄을 잡은 down = 아무 일 없�
 test('끄는 동안에는 고름 표시를 끔 · 제자리로 돌아온 끌기는 옮긴 것으로 침', () => {
   let r = run(mk(), [{ type: 'down', part: 'b', i: 0, c: 0, h: 10 }, { type: 'up' }, { type: 'down', part: 'b', i: 0, c: 0, h: 10 }, { type: 'move', c: 0, h: 11 }]);
   assert.equal(view(r.s).blocks[0].sel, false); r = run(r.s, [{ type: 'move', c: 0, h: 10 }, { type: 'up' }]); assert.equal(r.fx[0].t, 'save'); assert.equal(view(r.s).sel, null);
+});
+
+test('요약 한 줄: 시각이 같은 이어진 요일은 묶고, 떨어진 요일은 따로', () => {
+  const D = '월화수목금토일'.split('');
+  assert.equal(sumText(D, []), '');
+  assert.equal(sumText(D, '월화수목금'.split('').map((d) => ({ d, s: '09:00', e: '18:00' }))), '월–금 09:00–18:00');
+  assert.equal(sumText(D, [{ d: '수', s: '14:00', e: '16:00' }, { d: '월', s: '14:00', e: '16:00' }]), '월 14:00–16:00 · 수 14:00–16:00');
+  assert.equal(sumText(D, [{ d: '월', s: '13:00', e: '15:00' }, { d: '월', s: '09:00', e: '12:00' }, { d: '화', s: '09:00', e: '12:00' }]), '월 09:00–12:00, 13:00–15:00 · 화 09:00–12:00');
+  assert.equal(view(init({ rows: [{ d: '토', s: '10:00', e: '12:30' }] })).sumT, '토 10:00–12:30');
 });
