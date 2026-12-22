@@ -67,7 +67,7 @@ const row = (...caps) => stage(caps.join(""), { gap: 28, pad: "20px" });
 const W = 340;
 
 // ── 3. 옛 카드의 글(규격 설명)을 그대로 살려 씀 ──
-const oldTA = (n) => { const s = L.old("C-P03d", n), m = /<div style="font-size:15px;font-weight:700">([\s\S]*?)<\/div><div style="font-size:12px;color:⟦값:회색-6⟧;line-height:1\.6;margin-top:2px;max-width:1100px">([\s\S]*?)<\/div><\/div>/.exec(s); if (!m) throw new Error("옛 카드 글 못 읽음 " + n); return { title: m[1], about: m[2] }; };
+const oldTA = (n) => { const s = L.old("C-P03d", n), m = /<div style="font-size:15px;font-weight:⟦값:굵기-700⟧">([\s\S]*?)<\/div><div style="font-size:12px;color:⟦값:회색-6⟧;line-height:1\.6;margin-top:2px;max-width:1100px">([\s\S]*?)<\/div><\/div>/.exec(s); if (!m) throw new Error("옛 카드 글 못 읽음 " + n); return { title: m[1], about: m[2] }; };
 const HOVER = " <b>그림에서 안 보이는 것</b> — 접기 · 펴기 단추(« »)는 틀 CSS(대표 261212)로 평소엔 숨기고 채팅 칸에 마우스를 올릴 때만 보인다(고정 그림이라 이 칸에는 안 보임).";
 const mkCard = (no, n, body, o) => { const t = oldTA(n); return card(no, t.title, esc0(t.about) + ((o && o.hover) ? HOVER : ""), body, o); };
 const esc0 = (s) => s;                                                                 // 옛 글은 이미 HTML 안전(그대로)
@@ -156,7 +156,7 @@ cards.push(notYet("C-P03d", 11, "11", "코딩 때 넣을 것 · 디자인 견본
 }
 // 12b 공지 댓글 칩 — 원본이 피드 쪽(tpl/feed-view.html fd-cms · fd-rx). 그 줄만 옛 그림으로 둠.
 {
-  const s = L.old("C-P03d", 12), i = s.indexOf('<div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:12px;font-weight:700;color:⟦값:회색-8⟧">3) 공지 댓글');
+  const s = L.old("C-P03d", 12), i = s.indexOf('<div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:12px;font-weight:⟦값:굵기-700⟧;color:⟦값:회색-8⟧">3) 공지 댓글');
   if (i < 0) throw new Error("옛 12번 3) 못 찾음");
   let frag = s.slice(i).replace(/<\/section>\s*$/, "").replace("3) 공지 댓글", "공지 댓글"); frag = frag.replace(/<\/div>$/, "");            // 카드 바깥 · 한 줄 껍데기 닫는 태그 하나 덜어냄
   const cnt = (x) => [(x.match(/<div[\s>]/g) || []).length, (x.match(/<\/div>/g) || []).length];
@@ -241,8 +241,8 @@ MEAN.forEach(([grp, dict]) => {
 });
 const miss = NAMES.filter((n) => !seen.has(n));                                       // 뜻을 못 적은 이름 — 있으면 '뜻 미확인'으로 모아 보임
 const missRows = miss.map((n) => { const x = exOf(n); return [n, kind(x), shown(x), "뜻 미확인"]; });
-const specBody = specs.map(([g, rows]) => `<div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:13px;font-weight:700;color:${INK}">${esc(g)} — ${rows.length}개</div>${L.tbl(["이름", "형", "예", "뜻"], rows, [200, 70, 260, 0])}</div>`).join("")
-  + (missRows.length ? `<div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:13px;font-weight:700;color:${INK}">그 밖 — ${missRows.length}개</div>${L.tbl(["이름", "형", "예", "뜻"], missRows, [200, 70, 260, 0])}</div>` : "");
+const specBody = specs.map(([g, rows]) => `<div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:13px;font-weight:⟦값:굵기-700⟧;color:${INK}">${esc(g)} — ${rows.length}개</div>${L.tbl(["이름", "형", "예", "뜻"], rows, [200, 70, 260, 0])}</div>`).join("")
+  + (missRows.length ? `<div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:13px;font-weight:⟦값:굵기-700⟧;color:${INK}">그 밖 — ${missRows.length}개</div>${L.tbl(["이름", "형", "예", "뜻"], missRows, [200, 70, 260, 0])}</div>` : "");
 cards.push(card("14", "입력 값 규격", `채팅 칸이 받는 값 전부(마크업 <code>{{이름}}</code> ${NAMES.length}개 — p03-lib names()로 뽑음). 값은 Full 틀 코드 <code>frChatVals(accent, 지금 화면 스레드)</code>가 만든다 — 이 장의 예시 값도 그 함수를 불러 얻은 것(이름 · 형을 지어내지 않음). 함수 형은 콜백(누름 · 입력), 이 장의 칸은 값 이름 앞에 접두를 붙여(cd1. …) 여러 벌을 싣는다. 콜백 중 frChatVals 밖(틀 renderVals)에서 만드는 것(cwDown · cwKey · closeChat)은 그림 값에 없어 예가 '함수(누름)'. 한 이름이 여러 목록에서 같이 쓰이는 것(r.* · a.*)은 처음 나온 줄에 뜻을 모아 적음.`, `<div style="display:flex;flex-direction:column;gap:18px">${specBody}</div>`));
 cards.push(usesCard("15", "C-P03d", "채팅 칸 마크업은 틀(Full)의 한 구역이라 틀을 받는 모든 화면이 같은 원본을 쓴다."));
 

@@ -4,7 +4,7 @@
   // 클래스 담당 강사·색 = 비어 있음(옛 등록 화면 표는 261212 은퇴)
   attStu() { return __STU__; }
   attClsC(k0) { const P = {};
-    return P[k0] || ['#EFEEEB', '⟦값:회색-7|글자⟧', '#F7F6F3']; }
+    return P[k0] || ['⟦값:회색-2|글자⟧', '⟦값:회색-7|글자⟧', '#F7F6F3']; }
   // 등록 줄 = 공용 조립 enrAll(card-lib, 학생 표 예시 포함) + 클래스 칸만 클래스 열쇠로(출결 시간표 줄이 열쇠로 비교)
   attEnr() { return this.enrAll({ src: this.attStu() }).map((r) => { const f = Object.assign({}, r.f); f['클래스'] = this.clsK0(f['클래스']); return Object.assign({}, r, { f, name: f['학생'] + ' · ' + f['클래스'] }); }); }
   /* 그 수강이 이 시간표 줄에 다니는가(서버 판 121 — 수강 시간 줄이 없으면 출석이 생기지 않음): 수강 시간 줄(enrollment_slots)에 이 시간표 줄 열쇠가 있을 때만. 옛 '시간 줄이 없으면 클래스 시간표 전부' 갈래는 없음.

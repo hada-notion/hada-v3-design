@@ -180,7 +180,7 @@ for (const it of items) {
 {
   const DD = path.join(__dirname, "drafts"), DL = JSON.parse(fs.readFileSync(path.join(DD, "drafts.json"), "utf8")).items || [];
   const GRP = { c: "공통 · 값", f: "업무 흐름", m: "메뉴 · 페이지" }, STA = { 채택: "확정", 시안: "초안", "안 씀": "참고" };
-  const band = (id, depth) => '<div class="hb-band" style="font:13px/1.4 -apple-system,\'Malgun Gothic\',sans-serif;padding:8px 14px;background:#E6EAF5;border-bottom:1px solid #C9D1EA"><a href="' + "../".repeat(depth) + '#draft:' + encodeURIComponent(id) + '" target="_top" style="color:⟦값:파랑-7⟧;text-decoration:none;font-weight:700">← 부품 페이지 · 시안</a></div><script>if(window.parent!==window)document.querySelector(".hb-band").style.display="none"</script>';
+  const band = (id, depth) => '<div class="hb-band" style="font:13px/1.4 -apple-system,\'Malgun Gothic\',sans-serif;padding:8px 14px;background:⟦값:파랑-2⟧;border-bottom:1px solid #C9D1EA"><a href="' + "../".repeat(depth) + '#draft:' + encodeURIComponent(id) + '" target="_top" style="color:⟦값:파랑-7⟧;text-decoration:none;font-weight:⟦값:굵기-700⟧">← 부품 페이지 · 시안</a></div><script>if(window.parent!==window)document.querySelector(".hb-band").style.display="none"</script>';
   const wrap = (html, id, depth) => html.replace(/<body[^>]*>/, (m) => m + band(id, depth));
   const rows = [];
   fs.mkdirSync(path.join(OUT, "s"), { recursive: true });

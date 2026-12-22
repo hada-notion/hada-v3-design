@@ -6,7 +6,7 @@ const VAL = JSON.parse(fs.readFileSync(path.join(__dirname, "values/values.json"
 VAL.강조 = Object.assign({}, VAL.강조, require("./values/accent-lib.cjs").accent(VAL));   /* 묶음 hex = 뜻 → 색(accent-lib) */
 const c = (n) => { const v = VAL.색[n]; if (!v) throw new Error("값 이름 없음: " + n); return v; };
 const acc = VAL.강조.강조;
-const cell = (bg, extra = "") => `<span style="display:inline-block;width:22px;height:24px;border-radius:4px;border:1px solid transparent;background-color:${bg};${extra}"></span>`;
+const cell = (bg, extra = "") => `<span style="display:inline-block;width:22px;height:24px;border-radius:⟦값:모서리-작은⟧px;border:1px solid transparent;background-color:${bg};${extra}"></span>`;
 const hatch = `background-image:repeating-linear-gradient(135deg,${c("회색-3")} 0,${c("회색-3")} 1px,transparent 1px,transparent 4px)`;
 const ST = [
   ["빈 칸", cell(c("회색-1")), "누르면 시작 · 담당이 정해짐(막지 않음)", "흰 바탕 · 회색 테두리 없음"],

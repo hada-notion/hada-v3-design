@@ -77,7 +77,7 @@ const c05 = card("05", "현황 — 숫자 오르기 · 막대 · 선 · 원", "�
   ]), true);
 
 // 06 이징 · 켜고 끄는 조건
-const curve = (b) => { const p = b.match(/\(([^)]*)\)/)[1].split(",").map(Number); const X = (v) => 8 + v * 64, Y = (v) => 52 - v * 40; return `<svg width="80" height="64" viewBox="0 0 80 64" aria-hidden="true"><path d="M${X(0)} ${Y(0)}C${X(p[0])} ${Y(p[1])} ${X(p[2])} ${Y(p[3])} ${X(1)} ${Y(1)}" fill="none" stroke="${A}" stroke-width="2" stroke-linecap="round"/><path d="M8 52H72M8 52V12" stroke="#CFCCC5" stroke-width="1" fill="none"/></svg>`; };
+const curve = (b) => { const p = b.match(/\(([^)]*)\)/)[1].split(",").map(Number); const X = (v) => 8 + v * 64, Y = (v) => 52 - v * 40; return `<svg width="80" height="64" viewBox="0 0 80 64" aria-hidden="true"><path d="M${X(0)} ${Y(0)}C${X(p[0])} ${Y(p[1])} ${X(p[2])} ${Y(p[3])} ${X(1)} ${Y(1)}" fill="none" stroke="${A}" stroke-width="2" stroke-linecap="round"/><path d="M8 52H72M8 52V12" stroke="⟦값:회색-3|글자⟧" stroke-width="1" fill="none"/></svg>`; };
 const easeRows = [
   [curve(E.out), "빠르게 시작해 천천히 멈춤", E.out, "들어올 때 · 올라올 때 · 막대 · 원(대부분)"],
   [curve(E.in), "천천히 시작해 빠르게 사라짐", E.in, "나갈 때(서랍 · 토스트 · 팝오버)"],

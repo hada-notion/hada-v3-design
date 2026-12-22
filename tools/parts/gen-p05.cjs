@@ -109,10 +109,10 @@ const rosterV = (empty) => { const days = [6, 7, 8, 9, 10, 11, 12], work = (t) =
 
 // ── 장면 ──
 const W = 1200, SCENES = [];
-const pageCard = (no, title, note, body, side) => `<section style="width:100%;box-sizing:border-box;background:${C("회색-1")};border:1px solid ${LINE};border-radius:16px;padding:24px 28px;display:flex;flex-direction:column;gap:14px"><div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:13px;font-weight:700;color:${ACC}">${no}</span><span style="font-size:17px;font-weight:700">${title}</span></div><div style="font-size:13px;line-height:1.7;color:${C("회색-8")}">${note}</div>${body}${side || ""}</section>`;
+const pageCard = (no, title, note, body, side) => `<section style="width:100%;box-sizing:border-box;background:${C("회색-1")};border:1px solid ${LINE};border-radius:16px;padding:24px 28px;display:flex;flex-direction:column;gap:14px"><div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:13px;font-weight:⟦값:굵기-700⟧;color:${ACC}">${no}</span><span style="font-size:17px;font-weight:⟦값:굵기-700⟧">${title}</span></div><div style="font-size:13px;line-height:1.7;color:${C("회색-8")}">${note}</div>${body}${side || ""}</section>`;
 // 막대가 연 바깥 틀(<div data-cal>)은 앱에서 맨 끝 연간 조각의 꼬리(</div></sc-if>)가 닫음 — 연간 장면은 그 꼬리가 이미 있어 안 붙임
 const box = (id, parts, v, o) => { o = o || {}; const P = id + "_", closer = parts.includes(BAR) && !parts.includes(YEAR) ? "</div></sc-if>" : ""; REAL[id] = v; Object.keys(v).forEach((k) => { VALS[P + k] = v[k]; });
-  return `<div style="width:${o.w || W}px;max-width:100%;box-sizing:border-box;${o.bare ? "" : "border:1px solid " + LINE + ";border-radius:12px;"}background:${C("회색-1")};overflow:hidden;transform:translateZ(0);${o.h ? "min-height:" + o.h + "px;" : ""}display:flex;flex-direction:column">${put(parts.join(""), P)}${closer}</div>`; };
+  return `<div style="width:${o.w || W}px;max-width:100%;box-sizing:border-box;${o.bare ? "" : "border:1px solid " + LINE + ";border-radius:⟦값:모서리-큰⟧px;"}background:${C("회색-1")};overflow:hidden;transform:translateZ(0);${o.h ? "min-height:" + o.h + "px;" : ""}display:flex;flex-direction:column">${put(parts.join(""), P)}${closer}</div>`; };
 const cards = [];
 const card = (no, title, note, body, side) => cards.push(pageCard(no, title, note, body, side));
 const merge = (...a) => Object.assign({}, ...a);
@@ -179,7 +179,7 @@ card("01", "캘린더 막대 — 기간 넘김 · 이번 주 · 분류 거르기
 // 17 규칙 정리 (옛 손그림의 글 규칙 13줄 — 그림이 아니라 글이라 그대로 옮김)
 const RULES = [["선택", "파란색 2px 테두리 하나. 번지는 빛 없음. 한 화면에서 한 번에 하나만 선택됩니다. 학생 카드 · 캘린더 블록 · 수업 이름표 모두 같습니다."], ["글자 색", "일정 · 수업 · 카드 · 이름표 글자는 색 없음(회색-9, 보조 회색-6). 색은 바탕 · 띠로만 표현합니다. 이 규칙은 블록 · 카드 · 이름표용입니다. 상태 배지와 알림 배너는 각자 자기 규칙(의미 색 글자)을 따릅니다."], ["띠 + 바탕 · 종료만 있으면 '종료'", "모든 일정 = 띠 + 바탕(점 없음). 시작만 · 시작+끝 · 하루 종일 · 여러 날 모두 같습니다. 끝 시각만 있으면 앞에 회색 '종료 H:MM' + 바탕이 왼쪽으로 옅어짐. 출결 학생 카드도 띠 + 바탕입니다."], ["띠", "3px, 순한 색. 블록 왼쪽 끝에 붙어 위아래 끝까지 곧게 뻗고, 블록의 둥근 모서리를 따라 잘립니다."], ["점", "쓰지 않습니다. 시각만 있는 일정도 띠 + 바탕이고, 시작 시각만이면 '16:00 제목'으로 적습니다."], ["모서리", "네 곳 모두 같은 둥글기. 칩 4px · 블록 6px · 카드 8px · 채팅 말풍선 8px."], ["글자 시작 위치", "왼쪽에서 13px로 통일(띠 3px). 출결 카드는 4글자 이름 때문에 11px, 연간 기간 막대는 칸이 좁아 9px로 각자 정한 값을 씁니다."], ["출결 상태 표시", "이름 옆 16px 표지. 미체크 = 회색 점선, 출석 = 초록 ✓, 지각 = 노랑 !, 결석 = 빨강 ×. 누르면 미체크 → 출석 → 지각 → 결석 → 미체크 순으로 바뀝니다."], ["카드 크기", "출결 카드 폭 100px(4글자 이름까지), 높이는 수업 시간 길이(최소 32px, 여러 반 세션 44px)."], ["깨지는 글자", "폭이 모자라면 오른쪽 글자부터 차례로 숨김: 긴 문구 → 짧은 문구 → 시간. 이름만 마지막에 말줄임(…)."], ["수업 이름표(머리 줄)", "캘린더 요일 머리와 같은 모양(높이 36px, 가운데 정렬, 반 색 옅은 바탕, 여러 반 세션은 캘린더 머리와 같은 옅은 회색). 최소 폭 136px."], ["스크롤(출결 시간선)", "마지막 수업이 끝나는 자리에서 멈춤. 보조창이 열리면 선택한 카드가 가려지지 않게 화면을 밀어 줍니다."], ["본문 보기는 열린 사각형", "화면 본문을 차지하는 보기(표, 캘린더 월 · 주 · 연, 목록, 출결 타임라인, 시간표)는 바깥 둥근 상자 없이 옅은 선만 긋습니다(캘린더 월 · 주 · 연 = 위 · 아래 선, 화면 끝까지 차는 표 · 타임라인 = 위 선만, 목록 = 아래 선만). 작은 조각(카드, 팝오버, 보조창 안 카드, 홈 위젯, 대화창)은 둥글기 8~12px를 유지합니다."]];
 card("17", "표시 규칙 정리 — 캘린더 · 출결 · 목록이 함께 따르는 규칙", "옛 손그림 장의 글 규칙 13줄(그림이 아니라 글이라 그대로 옮김). 새 화면을 만들 때 이 순서대로 확인.",
-  `<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 40px">${RULES.map((r, i) => `<div style="display:flex;gap:12px;padding:12px 0;border-top:1px solid ${LINE}"><span style="width:22px;height:22px;flex:none;border-radius:6px;background:${C("회색-2")};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">${i + 1}</span><div><div style="font-size:14px;font-weight:700">${esc(r[0])}</div><div style="font-size:13px;line-height:1.7;color:${SUB}">${esc(r[1])}</div></div></div>`).join("")}</div>`);
+  `<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 40px">${RULES.map((r, i) => `<div style="display:flex;gap:12px;padding:12px 0;border-top:1px solid ${LINE}"><span style="width:22px;height:22px;flex:none;border-radius:6px;background:${C("회색-2")};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:⟦값:굵기-700⟧">${i + 1}</span><div><div style="font-size:14px;font-weight:⟦값:굵기-700⟧">${esc(r[0])}</div><div style="font-size:13px;line-height:1.7;color:${SUB}">${esc(r[1])}</div></div></div>`).join("")}</div>`);
 
 // 18 앱에 아직 없음 · 이 장 밖
 const NOAPP = [
@@ -189,7 +189,7 @@ const NOAPP = [
   ["이 장 밖", "수업 이름표(머리 줄) — 출결 시간선 머리", "옛 손그림 아래쪽 오른쪽 '수업 이름표(머리 줄)' 카드(다섯 폭 모양). 앱에서는 출결 체크 보기(엔진 코드에 박힌 마크업, tpl 없음)가 그림 — 이 장에서는 새 tpl을 만들지 않음."],
 ];
 card("18", "앱에 아직 없음 · 이 장 밖인 옛 그림", "옛 손그림 장에는 있었지만 이 장의 tpl(cal-*)로는 그릴 수 없는 칸. '앱에 아직 없음' = 기획만 있고 앱에 그림이 없음(추측으로 새로 그리지 않음). '이 장 밖' = 앱에는 있지만 다른 장 · 엔진 코드가 그림.",
-  `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">${NOAPP.map((c) => `<div style="border:1px dashed ${C("회색-3")};border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px"><span style="align-self:flex-start;height:20px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:700;line-height:20px;background:${c[0] === "앱에 아직 없음" ? C("주황-2") : C("회색-2")};color:${c[0] === "앱에 아직 없음" ? C("주황-7") : C("회색-7")}">${c[0]}</span><b style="font-size:14px">${esc(c[1])}</b><span style="font-size:12px;line-height:1.7;color:${SUB}">${esc(c[2])}</span></div>`).join("")}</div>`);
+  `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">${NOAPP.map((c) => `<div style="border:1px dashed ${C("회색-3")};border-radius:⟦값:모서리-큰⟧px;padding:14px;display:flex;flex-direction:column;gap:6px"><span style="align-self:flex-start;height:20px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:⟦값:굵기-700⟧;line-height:20px;background:${c[0] === "앱에 아직 없음" ? C("주황-2") : C("회색-2")};color:${c[0] === "앱에 아직 없음" ? C("주황-7") : C("회색-7")}">${c[0]}</span><b style="font-size:14px">${esc(c[1])}</b><span style="font-size:12px;line-height:1.7;color:${SUB}">${esc(c[2])}</span></div>`).join("")}</div>`);
 
 // ── 19 쓰는 곳 (생성기가 sheet-parts.json + rebuild --where 를 읽어 적음) ──
 const root = path.join(__dirname, "..", "..");
@@ -202,7 +202,7 @@ const lines = (r) => (r.stdout || "") + (r.stderr || "");
 for (const id of IDS) { const o = lines(cp.spawnSync(process.execPath, [path.join(root, "tools", "rebuild.cjs"), "--where", id], { cwd: root, encoding: "utf8", timeout: 120000 })); const hit = NEEDLE.filter((n) => o.includes(n)); if (hit.length) USES[id] = hit; }
 const useIds = Object.keys(USES);
 card("19", "쓰는 곳 — 이 장 부품을 가져다 쓰는 화면", `부품 원본 목록(sheet-parts.json "C-P05") = <code>${esc(JSON.stringify(SPF))}</code> · 화면 목록 = <code>node tools/rebuild.cjs --where</code>(화면 id 목록)을 받아 화면마다 <code>--where &lt;id&gt;</code>의 출처 표에 위 원본 파일이 나오는 화면만 적음(생성기가 돌 때마다 다시 확인). 템플릿 여섯 개는 엔진 Screens 조각(02-markup)에 ▼부품 표지로 복사되어 캘린더 보기를 켠 모든 표 화면이 씀.`,
-  `<div style="display:flex;flex-wrap:wrap;gap:8px">${useIds.length ? useIds.map((id) => `<span style="height:26px;padding:0 10px;border-radius:6px;background:${C("회색-2")};font-size:12px;font-weight:700;line-height:26px;white-space:nowrap">${esc(id)}</span>`).join("") : `<span style="font-size:13px;color:${SUB}">rebuild --where에서 찾은 화면 없음</span>`}</div><div style="font-size:12px;color:${SUB}">화면 ${IDS.length}개 중 ${useIds.length}개의 조립 출처 표에 이 원본이 나옴.</div>`);
+  `<div style="display:flex;flex-wrap:wrap;gap:8px">${useIds.length ? useIds.map((id) => `<span style="height:26px;padding:0 10px;border-radius:6px;background:${C("회색-2")};font-size:12px;font-weight:⟦값:굵기-700⟧;line-height:26px;white-space:nowrap">${esc(id)}</span>`).join("") : `<span style="font-size:13px;color:${SUB}">rebuild --where에서 찾은 화면 없음</span>`}</div><div style="font-size:12px;color:${SUB}">화면 ${IDS.length}개 중 ${useIds.length}개의 조립 출처 표에 이 원본이 나옴.</div>`);
 
 // ── 20 입력 값 규격 (tpl에서 정규식으로 자동 · 뜻 = 아래 사전, 예 = 위 예시 값) ──
 const MEAN = {
@@ -232,13 +232,13 @@ const spec = (names) => { const top = new Map(), inner = new Map();
       if (vars[f] !== undefined) { if (t.includes(".")) { const L = vars[f]; if (!inner.has(L)) inner.set(L, new Set()); inner.get(L).add(t.split(".").slice(1).join(".")); } } else top.set(t, n); } }
   return { top, inner }; };
 const SP2 = spec(["cal-bar", "cal-list", "cal-month", "cal-week", "cal-year", "cal-roster"]);
-const rowH = (a, b, c, d, hd) => `<div style="display:grid;grid-template-columns:170px 70px 230px 1fr;border-top:1px solid ${LINE};font-size:12px;${hd ? "background:" + C("회색-2") + ";font-weight:700;" : ""}"><span style="padding:5px 10px;font-family:ui-monospace,Consolas,monospace;word-break:break-all">${esc(a)}</span><span style="padding:5px 10px">${esc(b)}</span><span style="padding:5px 10px;color:${SUB};word-break:break-all">${esc(c)}</span><span style="padding:5px 10px;color:${C("회색-8")}">${esc(d)}</span></div>`;
+const rowH = (a, b, c, d, hd) => `<div style="display:grid;grid-template-columns:170px 70px 230px 1fr;border-top:1px solid ${LINE};font-size:12px;${hd ? "background:" + C("회색-2") + ";font-weight:⟦값:굵기-700⟧;" : ""}"><span style="padding:5px 10px;font-family:ui-monospace,Consolas,monospace;word-break:break-all">${esc(a)}</span><span style="padding:5px 10px">${esc(b)}</span><span style="padding:5px 10px;color:${SUB};word-break:break-all">${esc(c)}</span><span style="padding:5px 10px;color:${C("회색-8")}">${esc(d)}</span></div>`;
 const missing = [];
 const topRows = [...SP2.top.keys()].map((n) => { const v = exTop(n.includes(".") ? n : n); const mean = meanOf(n); if (mean == null) missing.push(n); return rowH(n, typeOf(v), exOf(v), (mean || "?") + "  [" + SP2.top.get(n) + "]"); });
 const innerRows = []; for (const [L, set] of SP2.inner) { const lst = exTop(L); const first = Array.isArray(lst) ? lst.find((x) => x && typeof x === "object") : null; const sorted = [...set].sort();
   for (const k of sorted) { const kk = k.split(".")[0]; let v = first ? first[kk] : undefined; if (first && k.includes(".")) { v = first; for (const p of k.split(".")) v = v == null ? v : v[p]; } const mean = IMEAN[kk] != null ? IMEAN[kk] : null; if (mean == null) missing.push(L + "[]." + k); innerRows.push(rowH(L + "[]." + k, typeOf(v), exOf(v), mean || "?")); } }
 if (process.env.P05_MISSING) console.log("뜻 빠짐", missing.join(" "));
-const specBody = `<div style="border:1px solid ${LINE};border-radius:10px;overflow:hidden">${rowH("이름", "형", "예", "뜻 [읽는 부품]", true)}${topRows.join("")}</div><div style="font-size:13px;font-weight:700;margin-top:6px">목록 안쪽 칸 — 이름 = 목록이름[].칸이름 (예는 첫 줄)</div><div style="border:1px solid ${LINE};border-radius:10px;overflow:hidden">${rowH("이름", "형", "예", "뜻", true)}${innerRows.join("")}</div>`;
+const specBody = `<div style="border:1px solid ${LINE};border-radius:10px;overflow:hidden">${rowH("이름", "형", "예", "뜻 [읽는 부품]", true)}${topRows.join("")}</div><div style="font-size:13px;font-weight:⟦값:굵기-700⟧;margin-top:6px">목록 안쪽 칸 — 이름 = 목록이름[].칸이름 (예는 첫 줄)</div><div style="border:1px solid ${LINE};border-radius:10px;overflow:hidden">${rowH("이름", "형", "예", "뜻", true)}${innerRows.join("")}</div>`;
 card("20", "입력 값 규격 — 템플릿이 읽는 {{값}} 이름 전부", `tpl 여섯 개에서 <code>｛｛이름｝｝</code>을 정규식으로 뽑아 자동으로 만든 표(템플릿이 바뀌면 생성기를 다시 돌려 따라옴). 값은 엔진 calView(cal-lib.js)가 만들어 줌 — 아래 '예'는 이 장 장면의 예시 값. 형 '함수'는 누르기 · 입력 동작(콜백, 장에서는 비어 있음). [ ] 안 = 그 이름을 읽는 tpl. 고르는 쪽 설정은 명세 cal 선언(공통틀표-규칙)이 정함.`, specBody);
 
 const cardsHtml = cards.join("\n");
@@ -260,13 +260,13 @@ body{margin:0}
 html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
 *:hover{scrollbar-color:${C("회색-3")} transparent}
 button,input,select,textarea{font-family:inherit}
-code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:${C("회색-2")};padding:1px 5px;border-radius:4px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:${C("회색-2")};padding:1px 5px;border-radius:⟦값:모서리-작은⟧px}
 .cal-ev[data-act="1"]{position:relative}
 [data-zone="list"] .cal-ev{position:relative}
 </style>
 </helmet>
 <div style="width:1440px;box-sizing:border-box;padding:48px 60px 64px;background:${C("회색-2")};color:${INK};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
-<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:700">C-P05 · 캘린더 부품 (실제 부품 템플릿)</span><span style="font-size:14px;color:${SUB};line-height:1.7">앱이 캘린더를 그리는 부품 원본 tools/parts/tpl/cal-bar · cal-list · cal-month · cal-week · cal-year · cal-roster 를 생성기(gen-p05.cjs)가 읽어 예시 값으로 그린 장입니다 — 값은 엔진 calView(cal-lib.js)가 만드는 꼴 그대로(2026년 12월 고정 예시). 손으로 그린 옛 판은 부품 보기 '이전' 탭. 템플릿이 바뀌면 생성기를 다시 돌리면 이 장이 따라옵니다.</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:⟦값:굵기-700⟧">C-P05 · 캘린더 부품 (실제 부품 템플릿)</span><span style="font-size:14px;color:${SUB};line-height:1.7">앱이 캘린더를 그리는 부품 원본 tools/parts/tpl/cal-bar · cal-list · cal-month · cal-week · cal-year · cal-roster 를 생성기(gen-p05.cjs)가 읽어 예시 값으로 그린 장입니다 — 값은 엔진 calView(cal-lib.js)가 만드는 꼴 그대로(2026년 12월 고정 예시). 손으로 그린 옛 판은 부품 보기 '이전' 탭. 템플릿이 바뀌면 생성기를 다시 돌리면 이 장이 따라옵니다.</span></div>
 ${cardsHtml}
 </div>
 </x-dc>

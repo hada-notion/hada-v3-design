@@ -41,7 +41,7 @@ const PAL = [
   ["--ck-fill", "01-markup.txt", new RegExp("\\.fd-cmin\\{[^}]*background:" + HEX)],                 // 채운 칸 바탕
   ["--ck-press", "01-markup.txt", new RegExp("\\.tbx-row \\[data-hmore\\]:hover\\{background:" + HEX)], // 눌린 바탕
   ["--ck-shadow", "01-markup.txt", new RegExp("\\.lbc\\[data-sq=\"1\"\\]\\{[^}]*drop-shadow\\(0 1px 2px " + RGBA)], // 그림자
-  ["--ck-shadow-lo", "02-markup.txt", new RegExp("border-radius:12px;box-shadow:0 8px 24px " + RGBA)],  // 옅은 그림자(펼침 목록)
+  ["--ck-shadow-lo", "02-markup.txt", new RegExp("border-radius:⟦값:모서리-큰⟧px;box-shadow:0 8px 24px " + RGBA)],  // 옅은 그림자(펼침 목록)
   ["--ck-scrim", "02-markup.txt", new RegExp("data-ascf=\"1\" style=\"[^\"]*background:" + RGBA)],     // 덮개
   /* 부품 문서 생성기(parts/gen-p23.cjs, C-P23 알림톡 미리보기 말풍선 phone())에서 — 파일 이름이 ../ 로 시작하면 core 폴더 기준 상대 경로 */
   ["--ck-kk-bg", "../../../parts/gen-p23.cjs", new RegExp("const phone = [^\\n]*?border-radius:14px;background:" + HEX)],   // 알림톡 말풍선 바탕

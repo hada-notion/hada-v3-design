@@ -12,7 +12,7 @@ const RAW = (n) => RV(fs.readFileSync(path.join(__dirname, "tpl", n + ".html"), 
 const PH = RAW("phone-cell"), FC = RAW("file-cell");
 const rename = (t, from, to) => t.replace(new RegExp("\\{\\{" + from + "\\.", "g"), "{{" + to + ".");
 const vals = { accent: VAL.강조.강조 };
-const box = (inner, cap, w = 300) => `<div style="display:flex;flex-direction:column;gap:8px;width:${w}px"><div style="border:1px solid ${C("회색-3")};border-radius:8px;background:${C("회색-1")};padding:10px 12px;min-height:34px;display:flex;align-items:center">${inner}</div><span style="font-size:12px;line-height:1.5;color:${C("회색-6")}">${cap}</span></div>`;
+const box = (inner, cap, w = 300) => `<div style="display:flex;flex-direction:column;gap:8px;width:${w}px"><div style="border:1px solid ${C("회색-3")};border-radius:⟦값:모서리-기본⟧px;background:${C("회색-1")};padding:10px 12px;min-height:34px;display:flex;align-items:center">${inner}</div><span style="font-size:12px;line-height:1.5;color:${C("회색-6")}">${cap}</span></div>`;
 const row = (arr) => `<div style="display:flex;flex-wrap:wrap;gap:20px 24px;align-items:flex-start">${arr.join("")}</div>`;
 const noop = () => {};
 

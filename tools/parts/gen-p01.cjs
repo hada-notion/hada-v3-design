@@ -45,9 +45,9 @@ const rowsOf = parts.filter((r) => LOGIN_USED.includes(r[0].slice(3)));
 const stateRows = [["S.busy", "참/거짓", "false", "누르는 동안 단추 글 '로그인하는 중…'(다시 누름 막음)"], ["S.err", "글", "LERR.net", "단추 아래 오류 한 줄 — 없으면 안 그림"], ["S.boot", "참/거짓", "false", "참이면 로그인 화면 대신 GP.loading"], ["SRV", "객체|null", "{ keep() }", "서버 모드 — 있으면 로그인 유지 줄 · 안내 첫 줄"], ["need", "참/거짓", "false", "setupNeeded() — 서버가 처음 설정 필요일 때 '관리자 전용 · 처음 설정' 링크"], ["LOGO · GICON", "SVG 글", "gate-logo.svg · gate-google.svg", "tools/app/ 의 파일 — build-app.cjs 가 글로 끼움"]];
 secs.push(whereCard("04", "C-P01", "입구(build-app.cjs)가 로그인 · 처음 설정 · 매뉴얼 · 불러오는 중을 모두 이 부품(GP.*)으로만 그림 — 규칙 5-13 '입구 화면은 부품만 부른다'."));
 secs.push(card("05", "입력 값 규격", "입구 부품은 값이 아니라 낱말(글 · 단추 모양)을 직접 받는 JS 함수 — 앞 표는 이 장이 쓰는 GP 함수의 이름 · 인자 · 뜻(tools/app/gate-parts.js 앞 주석), 뒤 표는 로그인 구역이 읽는 입구 값.",
-  `<div style="font-size:13px;font-weight:700;color:${TXT}">GP 함수 — 이름 · 형 · 예 · 뜻</div>` +
+  `<div style="font-size:13px;font-weight:⟦값:굵기-700⟧;color:${TXT}">GP 함수 — 이름 · 형 · 예 · 뜻</div>` +
   tbl(["이름", "받는 값(인자)", "뜻"], rowsOf.map((r) => [r[0], r[1], r[2]]), [150, 260, 0]) +
-  `<div style="font-size:13px;font-weight:700;color:${TXT};margin-top:6px">로그인 구역이 읽는 입구 값 — 이름 · 형 · 예 · 뜻</div>` + tbl(["이름", "형", "예", "뜻"], stateRows, [150, 110, 220, 0])));
+  `<div style="font-size:13px;font-weight:⟦값:굵기-700⟧;color:${TXT};margin-top:6px">로그인 구역이 읽는 입구 값 — 이름 · 형 · 예 · 뜻</div>` + tbl(["이름", "형", "예", "뜻"], stateRows, [150, 110, 220, 0])));
 
 const H2 = parseInt(process.argv[3]) || 3500;
 require("fs").writeFileSync(process.argv[2], shell({

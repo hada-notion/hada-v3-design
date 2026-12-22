@@ -4,7 +4,7 @@
 </nav>
 <sc-if value="{{rdStOn}}" hint-placeholder-val="{{ false }}"><div role="status" style="margin:40px auto;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:⟦값:간격-칸여백⟧px;text-align:center">
 <span style="width:48px;height:48px;border-radius:⟦값:모서리-12⟧px;background:⟦값:회색-2⟧;color:⟦값:회색-6⟧;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{rdStIcon}}"></path></svg></span>
-<div style="font-size:⟦값:글자-16⟧px;font-weight:⟦값:굵기-700⟧">{{rdStTitle}}</div>
+<div style="⟦값:글자꼴-소제목⟧">{{rdStTitle}}</div>
 <div style="font-size:⟦값:글자-13⟧px;color:⟦값:회색-6⟧;line-height:1.5">{{rdStSub}}</div>
 </div></sc-if>
 <sc-if value="{{rdDocOn}}" hint-placeholder-val="{{ true }}"><article aria-label="{{rdDoc}}" style="flex:1;min-width:0;max-width:760px;display:flex;flex-direction:column;gap:⟦값:간격-칸여백⟧px">

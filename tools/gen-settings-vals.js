@@ -19,7 +19,7 @@
       setTitle: SET[mi][0], setIcon: SET[mi][1], crumbB: SET[mi][0],   /* 제목 · 아이콘 · 경로는 사이드 번호(st.ss, 메뉴 순서)로 — 위에서 바꾼 내용 칸 번호 ss로 읽으면 한 칸씩 밀림(261211 설정 발견) */
       stabs: [], hbtns: [], noteOn: false, noteText: '',
       emptyOn: false, emptyText: '', footOn: false, footText: '', headNote: '',
-      frmOn: false, frmHeadOn: false, frmHeadL: '', frmHeadV: '', frmTitle: '', frm: [], frmWarnOn: false, frmWarn: '', frmSave: () => {}, frmReset: () => {}, frmSaveBg: '#CFCCC5', frmSaveLine: '#CFCCC5',
+      frmOn: false, frmHeadOn: false, frmHeadL: '', frmHeadV: '', frmTitle: '', frm: [], frmWarnOn: false, frmWarn: '', frmSave: () => {}, frmReset: () => {}, frmSaveBg: '⟦값:회색-3|글자⟧', frmSaveLine: '⟦값:회색-3|글자⟧',
       toastOn: !!st.nt, toastText: st.nt || ''
     };
 

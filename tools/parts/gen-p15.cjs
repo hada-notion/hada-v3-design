@@ -2,19 +2,19 @@
 const L = require("./parts-lib.cjs");
 const { A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, OK, OKB, WARN, WARNB, INFO, INFOB, ic, card, ul, well, st, note, label, box, toast, band, smallBtn, textBtn, page } = L;
 const HL = "#FFF3D1", HLB = "#E8B44A"; // 방금 바뀜 강조(따뜻한 노랑) — 오류·경고색과 겹치지 않게
-const cell = (v, o = {}) => `<div style="width:${o.w || 150}px;height:40px;box-sizing:border-box;padding:0 12px;display:flex;align-items:center;gap:6px;font-size:13px;background:${o.bg || "#FFFFFF"};${o.ring ? `box-shadow:inset 0 0 0 2px ${o.ring};` : ""}border-top:1px solid ${LN};color:${o.ink || INK};white-space:nowrap;overflow:hidden;position:relative"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${v}${o.caret ? `<span style="display:inline-block;width:1.5px;height:15px;background:${INK};vertical-align:middle;margin-left:1px"></span>` : ""}</span>${o.right || ""}</div>`;
+const cell = (v, o = {}) => `<div style="width:${o.w || 150}px;height:40px;box-sizing:border-box;padding:0 12px;display:flex;align-items:center;gap:6px;font-size:13px;background:${o.bg || "⟦값:회색-1|글자⟧"};${o.ring ? `box-shadow:inset 0 0 0 2px ${o.ring};` : ""}border-top:1px solid ${LN};color:${o.ink || INK};white-space:nowrap;overflow:hidden;position:relative"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${v}${o.caret ? `<span style="display:inline-block;width:1.5px;height:15px;background:${INK};vertical-align:middle;margin-left:1px"></span>` : ""}</span>${o.right || ""}</div>`;
 const spin = `<span style="color:${G};display:flex">${ic("spin", 14)}</span>`;
 const okc = `<span style="color:${OK};display:flex">${ic("check", 14, OK, 2.2)}</span>`;
-const head = (cols) => `<div style="display:flex;background:${BG}">${cols.map((c) => `<div style="width:${c[1]}px;box-sizing:border-box;padding:8px 12px;font-size:12px;font-weight:500;color:${G}">${c[0]}</div>`).join("")}</div>`;
-const tbl = (rows, cols) => `<div style="background:#FFFFFF;border-top:1px solid ${LBD};display:inline-flex;flex-direction:column">${head(cols)}${rows.map((r) => `<div style="display:flex">${r.join("")}</div>`).join("")}</div>`;
+const head = (cols) => `<div style="display:flex;background:${BG}">${cols.map((c) => `<div style="width:${c[1]}px;box-sizing:border-box;padding:8px 12px;font-size:12px;font-weight:⟦값:굵기-500⟧;color:${G}">${c[0]}</div>`).join("")}</div>`;
+const tbl = (rows, cols) => `<div style="background:⟦값:회색-1⟧;border-top:1px solid ${LBD};display:inline-flex;flex-direction:column">${head(cols)}${rows.map((r) => `<div style="display:flex">${r.join("")}</div>`).join("")}</div>`;
 const who = (t) => `<span style="font-size:11px;color:${G};white-space:nowrap">${t}</span>`;
 
 // 충돌 팝오버
-const conflict = (w = 300) => `<div role="alertdialog" aria-label="다른 사람이 먼저 고침" style="position:relative;z-index:⟦값:층-팝오버⟧;width:${w}px;box-sizing:border-box;background:#FFFFFF;border-radius:10px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px ${LBD};padding:14px;display:flex;flex-direction:column;gap:10px">
-<div style="display:flex;align-items:flex-start;gap:8px;color:${WARN}">${ic("alert", 16)}<div style="flex:1"><div style="font-size:14px;font-weight:700;color:${INK}">다른 사람이 먼저 고쳤습니다</div><div style="font-size:12px;color:${G}">박선생 · 방금 · 내 값은 아직 저장되지 않았습니다</div></div></div>
+const conflict = (w = 300) => `<div role="alertdialog" aria-label="다른 사람이 먼저 고침" style="position:relative;z-index:⟦값:층-팝오버⟧;width:${w}px;box-sizing:border-box;background:⟦값:회색-1⟧;border-radius:10px;box-shadow:0 8px 28px ⟦값:그림자-회색9-16⟧,0 0 0 1px ${LBD};padding:14px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:flex-start;gap:8px;color:${WARN}">${ic("alert", 16)}<div style="flex:1"><div style="font-size:14px;font-weight:⟦값:굵기-700⟧;color:${INK}">다른 사람이 먼저 고쳤습니다</div><div style="font-size:12px;color:${G}">박선생 · 방금 · 내 값은 아직 저장되지 않았습니다</div></div></div>
 <div style="display:flex;flex-direction:column;gap:6px">
-<div style="border:1px solid ${A};background:${SEL};border-radius:8px;padding:8px 10px;display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><div style="font-size:11px;color:${G}">지금 값 (저장됨)</div><div style="font-size:14px;font-weight:500">010-0000-0021</div></div>${smallBtn("이 값으로", true)}</div>
-<div style="border:1px solid ${LBD};border-radius:8px;padding:8px 10px;display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><div style="font-size:11px;color:${G}">내 값</div><div style="font-size:14px;font-weight:500">010-0000-0012</div></div>${smallBtn("내 값으로 저장")}</div>
+<div style="border:1px solid ${A};background:${SEL};border-radius:⟦값:모서리-기본⟧px;padding:8px 10px;display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><div style="font-size:11px;color:${G}">지금 값 (저장됨)</div><div style="font-size:14px;font-weight:⟦값:굵기-500⟧">010-0000-0021</div></div>${smallBtn("이 값으로", true)}</div>
+<div style="border:1px solid ${LBD};border-radius:⟦값:모서리-기본⟧px;padding:8px 10px;display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><div style="font-size:11px;color:${G}">내 값</div><div style="font-size:14px;font-weight:⟦값:굵기-500⟧">010-0000-0012</div></div>${smallBtn("내 값으로 저장")}</div>
 </div>
 <div style="font-size:12px;color:${G};line-height:1.5">고르기 전까지 칸에는 지금 값이 보이고, 내 값은 여기만 남습니다.</div></div>`;
 
@@ -53,9 +53,9 @@ const c03 = card("03", "고른 뒤 · 여러 칸 충돌", "02에서 고른 다�
 const c04 = card("04", "방금 바뀜 강조 — 실시간", "같은 줄을 보고 있는 모든 화면(표·카드·보조창·캘린더).", "다른 사람이 바꾼 칸만 따뜻한 노랑(#FFF3D1)으로 2초 칠했다가 서서히 흰색으로. 마우스를 올리면 누가·언제.",
   well([
     st("표 칸", tbl([[cell("김서연", { w: 110 }), cell("서현중", { w: 100, bg: HL }), cell("중2", { w: 70 })], [cell("윤민준", { w: 110 }), cell("서현중", { w: 100 }), cell("중3", { w: 70, bg: HL })]], [["이름", 110], ["학교", 100], ["학년", 70]])),
-    st("마우스 올림", `<div style="display:flex;flex-direction:column;gap:6px">${cell("서현중", { w: 150, bg: HL })}<span style="align-self:flex-start;padding:4px 8px;border-radius:6px;background:⟦값:회색-8⟧;color:#FFFFFF;font-size:12px;position:relative;z-index:⟦값:층-팝오버⟧">박선생이 바꿈 · 방금 (전: 한빛중)</span></div>`),
-    st("보조창 칸", `<div style="width:240px">${label("학교")}<div style="height:44px;margin-top:6px;box-sizing:border-box;border:1px solid ${HLB};background:${HL};border-radius:8px;padding:0 12px;display:flex;align-items:center;font-size:14px">서현중</div></div>`),
-    st("캘린더 블록", `<div style="width:180px;box-sizing:border-box;border-radius:6px;background:${INFOB};color:${INFO};padding:6px 8px;font-size:12px;font-weight:500;box-shadow:0 0 0 2px ${HLB}">16:30 수학 A반<div style="font-weight:400;color:${G}">시간 바뀜 · 방금</div></div>`),
+    st("마우스 올림", `<div style="display:flex;flex-direction:column;gap:6px">${cell("서현중", { w: 150, bg: HL })}<span style="align-self:flex-start;padding:4px 8px;border-radius:6px;background:⟦값:회색-8⟧;color:⟦값:회색-1⟧;font-size:12px;position:relative;z-index:⟦값:층-팝오버⟧">박선생이 바꿈 · 방금 (전: 한빛중)</span></div>`),
+    st("보조창 칸", `<div style="width:240px">${label("학교")}<div style="height:44px;margin-top:6px;box-sizing:border-box;border:1px solid ${HLB};background:${HL};border-radius:⟦값:모서리-기본⟧px;padding:0 12px;display:flex;align-items:center;font-size:14px">서현중</div></div>`),
+    st("캘린더 블록", `<div style="width:180px;box-sizing:border-box;border-radius:6px;background:${INFOB};color:${INFO};padding:6px 8px;font-size:12px;font-weight:⟦값:굵기-500⟧;box-shadow:0 0 0 2px ${HLB}">16:30 수학 A반<div style="font-weight:⟦값:굵기-400⟧;color:${G}">시간 바뀜 · 방금</div></div>`),
   ].join("")) + ul([
     "강조는 2초 유지 + 1초 동안 흐려짐. \"동작 줄이기\"면 흐려짐 없이 3초 뒤 꺼짐. 내가 바꾼 칸은 강조하지 않습니다.",
     "노랑은 \"방금 바뀜\"에만 씁니다(선택 파랑·오류 빨강·경고 주황과 섞지 않음). 색만으로 알리지 않도록 마우스 올림 글과 화면 읽기 프로그램용 알림을 함께 둡니다.",
@@ -63,8 +63,8 @@ const c04 = card("04", "방금 바뀜 강조 — 실시간", "같은 줄을 보�
 
 const c05 = card("05", "숨긴 칸이 바뀜", "눈동자에서 숨긴 열, 표시하지 않는 정보가 바뀌었을 때.", "값은 보여 주지 않고 줄 끝에 \"바뀜\" 표시만. 누르면 보조창의 그 칸으로.",
   well([
-    st("줄 끝 표시", tbl([[cell("김서연", { w: 110 }), cell("서현중", { w: 100 }), cell(`<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:${HL};color:#7A5A12;font-size:11px;font-weight:700"><span style="width:6px;height:6px;border-radius:50%;background:${HLB}"></span>바뀜 1</span>`, { w: 90 })]], [["이름", 110], ["학교", 100], ["", 90]])),
-    st("마우스 올림", `<span style="padding:4px 8px;border-radius:6px;background:⟦값:회색-8⟧;color:#FFFFFF;font-size:12px">숨긴 칸 \"보호자 연락처\"가 바뀜 · 박선생 · 방금</span>`),
+    st("줄 끝 표시", tbl([[cell("김서연", { w: 110 }), cell("서현중", { w: 100 }), cell(`<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:${HL};color:#7A5A12;font-size:11px;font-weight:⟦값:굵기-700⟧"><span style="width:6px;height:6px;border-radius:50%;background:${HLB}"></span>바뀜 1</span>`, { w: 90 })]], [["이름", 110], ["학교", 100], ["", 90]])),
+    st("마우스 올림", `<span style="padding:4px 8px;border-radius:6px;background:⟦값:회색-8⟧;color:⟦값:회색-1⟧;font-size:12px">숨긴 칸 \"보호자 연락처\"가 바뀜 · 박선생 · 방금</span>`),
   ].join("")) + ul([
     "표시는 10초 동안 남고, 보조창에서 그 칸을 보면 바로 사라집니다. 값을 볼 권한이 없는 칸은 칸 이름도 \"숨긴 칸\"으로만.",
   ]));
@@ -85,12 +85,12 @@ const c07 = card("07", "보고 있던 항목이 사라짐", "보조창에 열어
   ].join("")) + ul(["표의 그 줄은 투명도 .45로 남았다가 보조창을 닫으면 사라집니다."]));
 
 const c08 = card("08", "규칙 요약", "C-P15 전체.", "칸 단위 저장 · 먼저 저장된 값이 이김 · 뒤 사람은 고름 · 내 입력은 덮지 않음 · 옛 알림은 버림.",
-  `<div style="box-sizing:border-box;border:1px solid ${LBD};border-radius:12px;background:#FFFFFF;padding:8px 16px">${[
+  `<div style="box-sizing:border-box;border:1px solid ${LBD};border-radius:⟦값:모서리-큰⟧px;background:⟦값:회색-1⟧;padding:8px 16px">${[
     ["색", "방금 바뀜 #FFF3D1/#E8B44A · 확인 필요 주황 ⟦값:주황-7⟧ · 저장됨 초록 ⟦값:초록-6⟧ · 오류 ⟦값:빨강-7⟧"],
     ["시간", "저장 중 0.4초 넘을 때만 · 저장됨 1.5초 · 방금 바뀜 2+1초 · 숨긴 칸 바뀜 10초"],
     ["층", "충돌 팝오버·마우스 올림 글 z-index 100, 전체 덮개 200"],
     ["말투", "\"다른 사람이 먼저 고쳤습니다\" — 탓하지 않고 누가·언제만"],
-  ].map((r, i, a) => `<div style="display:flex;gap:12px;font-size:13px;line-height:1.7;padding:8px 0;${i < a.length - 1 ? `border-bottom:1px solid ${LBD}` : ""}"><span style="width:60px;flex:none;font-weight:700">${r[0]}</span><span style="flex:1;color:⟦값:회색-8⟧">${r[1]}</span></div>`).join("")}</div>`);
+  ].map((r, i, a) => `<div style="display:flex;gap:12px;font-size:13px;line-height:1.7;padding:8px 0;${i < a.length - 1 ? `border-bottom:1px solid ${LBD}` : ""}"><span style="width:60px;flex:none;font-weight:⟦값:굵기-700⟧">${r[0]}</span><span style="flex:1;color:⟦값:회색-8⟧">${r[1]}</span></div>`).join("")}</div>`);
 
 const T = require("./sheet-tail.cjs");
 const tl = T.tail({ id: "C-P15", no: ["09", "10"], title: "서버 저장 창구 — tools/srv-rows.js",

@@ -26,7 +26,7 @@ const INK = C("회색-9"), SUB = C("회색-6"), LINE = C("회색-2"), ACC = C("�
 // ── 예시 값 ──
 const AVC = { A: [C("파랑-2"), C("파랑-7.2")], B: [C("초록-2"), C("초록-6")], C: [C("주황-2"), C("주황-7")], D: [C("보라-2"), C("보라-7")] };
 const av = (w) => { const k = w === "예시 원장" ? "A" : w === "예시 강사 A" ? "B" : w === "예시 직원 C" ? "C" : "D"; return AVC[k]; };
-const parts = (t) => t.split(/(@\S+)/).filter(Boolean).map((x) => ({ text: x, style: /^@/.test(x) ? "color:" + ACC + ";font-weight:600" : "" }));   // frParts와 같은 꼴: 멘션만 강조색
+const parts = (t) => t.split(/(@\S+)/).filter(Boolean).map((x) => ({ text: x, style: /^@/.test(x) ? "color:" + ACC + ";font-weight:⟦값:굵기-600⟧" : "" }));   // frParts와 같은 꼴: 멘션만 강조색
 const RXT = [{ d: "M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z", ic: C("빨강-5"), tint: C("빨강-2"), label: "좋아요" }, { d: "M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3", ic: C("파랑-7.2"), tint: C("파랑-2"), label: "고마워요" }, { d: "M22 11.08V12a10 10 0 1 1-5.93-9.14M22 4 12 14.01l-3-3", ic: C("초록-6"), tint: C("초록-2"), label: "확인했어요" }];
 const cm = (o) => { const a = av(o.who); return Object.assign({ key: "k" + o.who, who: o.who, ini: o.who.replace("예시 ", "").slice(0, 1), abg: a[0], aink: a[1], at: o.at, parts: parts(o.text || ""), txtOn: !!o.text, indent: o.re ? "30px" : "0", atts: (o.att || []).map((x) => ({ name: x, meta: "파일 · 240KB", photo: false, tbg: C("회색-2") })), attOn: !!(o.att && o.att.length), rxs: (o.rx || []).map((i) => ({ d: RXT[i].d, ic: RXT[i].ic, bg: RXT[i].tint, n: 1, label: RXT[i].label + " 1명", tog: NOOP })), rpOn: !!o.rp, rpick: RXT.map((t) => ({ d: t.d, label: t.label, ink: t.ic, bg: "transparent", pick: NOOP })), doRx: NOOP, reOn: !o.re, doRe: NOOP, resOn: !o.re, resT: o.done ? "다시 열기" : "해결", resInk: o.done ? C("회색-8") : C("초록-6"), doRes: NOOP, reN: o.reN || "", col: false, full: true, done: !!o.done, expand: NOOP }, {}); };
 const colRow = (who, text, n) => ({ key: "c" + who, col: true, full: false, colTxt: who + " · " + text, colN: n, expand: NOOP });
@@ -74,10 +74,10 @@ const chartV = (card) => ({ chOn: true, chOuter: "flex:1;min-height:0;display:fl
 
 // ── 장면 · 카드 ──
 const W = 700, cards = [];
-const pageCard = (no, title, note, body) => `<section style="width:100%;box-sizing:border-box;background:${C("회색-1")};border:1px solid ${LINE};border-radius:16px;padding:24px 28px;display:flex;flex-direction:column;gap:14px"><div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:13px;font-weight:700;color:${ACC}">${no}</span><span style="font-size:17px;font-weight:700">${title}</span></div><div style="font-size:13px;line-height:1.7;color:${C("회색-8")}">${note}</div>${body}</section>`;
+const pageCard = (no, title, note, body) => `<section style="width:100%;box-sizing:border-box;background:${C("회색-1")};border:1px solid ${LINE};border-radius:16px;padding:24px 28px;display:flex;flex-direction:column;gap:14px"><div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:13px;font-weight:⟦값:굵기-700⟧;color:${ACC}">${no}</span><span style="font-size:17px;font-weight:⟦값:굵기-700⟧">${title}</span></div><div style="font-size:13px;line-height:1.7;color:${C("회색-8")}">${note}</div>${body}</section>`;
 const card = (no, title, note, body) => cards.push(pageCard(no, title, note, body));
 const box = (id, tpl, v, o) => { o = o || {}; const P = id + "_"; REAL[id] = v; Object.keys(v).forEach((k) => { VALS[P + k] = v[k]; });
-  return `<div style="width:${o.w || W}px;max-width:100%;box-sizing:border-box;${o.bare ? "" : "border:1px solid " + LINE + ";border-radius:12px;"}background:${o.bg || C("회색-1")};padding:${o.pad != null ? o.pad : 16}px;overflow:hidden;transform:translateZ(0);display:flex;flex-direction:column;container-type:inline-size">${put(tpl, P)}</div>`; };
+  return `<div style="width:${o.w || W}px;max-width:100%;box-sizing:border-box;${o.bare ? "" : "border:1px solid " + LINE + ";border-radius:⟦값:모서리-큰⟧px;"}background:${o.bg || C("회색-1")};padding:${o.pad != null ? o.pad : 16}px;overflow:hidden;transform:translateZ(0);display:flex;flex-direction:column;container-type:inline-size">${put(tpl, P)}</div>`; };
 const row = (...a) => `<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start">${a.join("")}</div>`;
 const merge = (...a) => Object.assign({}, ...a);
 
@@ -110,7 +110,7 @@ const NOAPP = [
   ["이 장 밖", "글 작성 모달", "옛 손그림 '글 작성(모달 또는 보조창)'과 둘째 영역 '글 작성' 칸 → 부품 장 C-P11(글쓰기). 앱 피드의 그 자리 글쓰기는 이 장 04."],
 ];
 card("08", "앱에 아직 없음 · 이 장 밖인 옛 그림", "옛 손그림 장에는 있었지만 이 장의 tpl로는 그릴 수 없는 칸. '앱에 아직 없음' = 기획만 있고 앱에 그림이 없음(추측으로 새로 그리지 않음). '이 장 밖' = 앱에는 있지만 다른 장이 그림.",
-  `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">${NOAPP.map((c) => `<div style="border:1px dashed ${C("회색-3")};border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px"><span style="align-self:flex-start;height:20px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:700;line-height:20px;background:${c[0] === "앱에 아직 없음" ? C("주황-2") : C("회색-2")};color:${c[0] === "앱에 아직 없음" ? C("주황-7") : C("회색-7")}">${c[0]}</span><b style="font-size:14px">${esc(c[1])}</b><span style="font-size:12px;line-height:1.7;color:${SUB}">${esc(c[2])}</span></div>`).join("")}</div>`);
+  `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">${NOAPP.map((c) => `<div style="border:1px dashed ${C("회색-3")};border-radius:⟦값:모서리-큰⟧px;padding:14px;display:flex;flex-direction:column;gap:6px"><span style="align-self:flex-start;height:20px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:⟦값:굵기-700⟧;line-height:20px;background:${c[0] === "앱에 아직 없음" ? C("주황-2") : C("회색-2")};color:${c[0] === "앱에 아직 없음" ? C("주황-7") : C("회색-7")}">${c[0]}</span><b style="font-size:14px">${esc(c[1])}</b><span style="font-size:12px;line-height:1.7;color:${SUB}">${esc(c[2])}</span></div>`).join("")}</div>`);
 
 // ── 09 쓰는 곳 ──
 const cp = require("child_process");
@@ -119,7 +119,7 @@ const run = (args) => { const r = cp.spawnSync(process.execPath, [path.join(root
 const IDS = (run(["--where"]).match(/매니페스트 \d+개:\n([\s\S]*?)(\n\S|$)/) || [, ""])[1].split(/\s+/).filter(Boolean);
 const NEEDLE = SPF.filter((x) => !/^[=*]/.test(x)), useIds = IDS.filter((id) => { const o = run(["--where", id]); return NEEDLE.some((n) => o.includes(n)); });
 card("09", "쓰는 곳 — 이 장 부품을 가져다 쓰는 화면", `부품 원본 목록(sheet-parts.json "C-P06") = <code>${esc(JSON.stringify(SPF))}</code> · 화면 목록 = <code>node tools/rebuild.cjs --where</code>(화면 id 목록)을 받아 화면마다 <code>--where &lt;id&gt;</code>의 출처 표에 위 원본 파일이 나오는 화면만 적음(생성기가 돌 때마다 다시 확인). 템플릿 세 개(feed-view · chart-note · card-chart)는 엔진 Screens 조각(02-markup)에 ▼부품 표지로 복사되어 피드 · 차트 보기를 켠 표 화면이 씀.`,
-  `<div style="display:flex;flex-wrap:wrap;gap:8px">${useIds.length ? useIds.map((id) => `<span style="height:26px;padding:0 10px;border-radius:6px;background:${C("회색-2")};font-size:12px;font-weight:700;line-height:26px;white-space:nowrap">${esc(id)}</span>`).join("") : `<span style="font-size:13px;color:${SUB}">rebuild --where에서 찾은 화면 없음</span>`}</div><div style="font-size:12px;color:${SUB}">화면 ${IDS.length}개 중 ${useIds.length}개의 조립 출처 표에 이 원본이 나옴.</div>`);
+  `<div style="display:flex;flex-wrap:wrap;gap:8px">${useIds.length ? useIds.map((id) => `<span style="height:26px;padding:0 10px;border-radius:6px;background:${C("회색-2")};font-size:12px;font-weight:⟦값:굵기-700⟧;line-height:26px;white-space:nowrap">${esc(id)}</span>`).join("") : `<span style="font-size:13px;color:${SUB}">rebuild --where에서 찾은 화면 없음</span>`}</div><div style="font-size:12px;color:${SUB}">화면 ${IDS.length}개 중 ${useIds.length}개의 조립 출처 표에 이 원본이 나옴.</div>`);
 
 // ── 10 입력 값 규격 ──
 const MEAN = {
@@ -140,14 +140,14 @@ const spec = (names) => { const top = new Map(), inner = new Map(), q = new Map(
       if (f === "q" && n === "card-chart") q.set(t.slice(2), n); else if (vars[f] !== undefined) { if (t.includes(".")) { const L = vars[f]; if (!inner.has(L)) inner.set(L, new Set()); inner.get(L).add(t.split(".").slice(1).join(".")); } } else top.set(t, n); } }
   return { top, inner, q }; };
 const SP2 = spec(["feed-view", "chart-note", "card-chart"]);
-const rowH = (a, b, c, d, hd) => `<div style="display:grid;grid-template-columns:200px 70px 250px 1fr;border-top:1px solid ${LINE};font-size:12px;${hd ? "background:" + C("회색-2") + ";font-weight:700;" : ""}"><span style="padding:5px 10px;font-family:ui-monospace,Consolas,monospace;word-break:break-all">${esc(a)}</span><span style="padding:5px 10px">${esc(b)}</span><span style="padding:5px 10px;color:${SUB};word-break:break-all">${esc(c)}</span><span style="padding:5px 10px;color:${C("회색-8")}">${esc(d)}</span></div>`;
+const rowH = (a, b, c, d, hd) => `<div style="display:grid;grid-template-columns:200px 70px 250px 1fr;border-top:1px solid ${LINE};font-size:12px;${hd ? "background:" + C("회색-2") + ";font-weight:⟦값:굵기-700⟧;" : ""}"><span style="padding:5px 10px;font-family:ui-monospace,Consolas,monospace;word-break:break-all">${esc(a)}</span><span style="padding:5px 10px">${esc(b)}</span><span style="padding:5px 10px;color:${SUB};word-break:break-all">${esc(c)}</span><span style="padding:5px 10px;color:${C("회색-8")}">${esc(d)}</span></div>`;
 const missing = [];
 const topRows = [...SP2.top.keys()].map((n) => { const v = exTop(n), mean = MEAN[n]; if (mean == null) missing.push(n); return rowH(n, typeOf(v), exOf(v), (mean || "?") + "  [" + SP2.top.get(n) + "]"); });
 const innerRows = []; for (const [L, set] of SP2.inner) { const lst = exTop(L), first = Array.isArray(lst) ? lst.find((x) => x && typeof x === "object") : null;
   for (const k of [...set].sort()) { const v = first ? getp(first, k) : undefined, kk = k.split(".")[0], mean = IMEAN[kk] != null && IMEAN[kk] !== "" ? IMEAN[kk] : null; if (mean == null) missing.push(L + "[]." + k); innerRows.push(rowH(L + "[]." + k, typeOf(v), exOf(v), mean || "?")); } }
 const qRows = [...SP2.q.keys()].sort().map((k) => { const kk = k.split(".")[0], v = getp(cBar, kk) !== undefined ? getp(cBar, kk) : [cHbar, cLine, cNone].map((c) => getp(c, kk)).find((x) => x !== undefined), mean = QMEAN[kk] != null ? QMEAN[kk] : IMEAN[kk]; if (mean == null) missing.push("q." + k); return rowH("chCards[].q." + k, typeOf(v), exOf(v), mean || "?"); });
 if (process.env.P06_MISSING) console.log("뜻 빠짐", missing.join(" "));
-const specBody = `<div style="border:1px solid ${LINE};border-radius:10px;overflow:hidden">${rowH("이름", "형", "예", "뜻 [읽는 부품]", true)}${topRows.join("")}</div><div style="font-size:13px;font-weight:700;margin-top:6px">목록 안쪽 칸 — 이름 = 목록이름[].칸이름 (예는 첫 줄)</div><div style="border:1px solid ${LINE};border-radius:10px;overflow:hidden">${rowH("이름", "형", "예", "뜻", true)}${innerRows.join("")}</div><div style="font-size:13px;font-weight:700;margin-top:6px">차트 카드 값 — card-chart.html이 읽는 q.칸(카드 한 장의 값, 머리 · 틀 칸은 C-P07 장)</div><div style="border:1px solid ${LINE};border-radius:10px;overflow:hidden">${rowH("이름", "형", "예", "뜻", true)}${qRows.join("")}</div>`;
+const specBody = `<div style="border:1px solid ${LINE};border-radius:10px;overflow:hidden">${rowH("이름", "형", "예", "뜻 [읽는 부품]", true)}${topRows.join("")}</div><div style="font-size:13px;font-weight:⟦값:굵기-700⟧;margin-top:6px">목록 안쪽 칸 — 이름 = 목록이름[].칸이름 (예는 첫 줄)</div><div style="border:1px solid ${LINE};border-radius:10px;overflow:hidden">${rowH("이름", "형", "예", "뜻", true)}${innerRows.join("")}</div><div style="font-size:13px;font-weight:⟦값:굵기-700⟧;margin-top:6px">차트 카드 값 — card-chart.html이 읽는 q.칸(카드 한 장의 값, 머리 · 틀 칸은 C-P07 장)</div><div style="border:1px solid ${LINE};border-radius:10px;overflow:hidden">${rowH("이름", "형", "예", "뜻", true)}${qRows.join("")}</div>`;
 card("10", "입력 값 규격 — 템플릿이 읽는 {{값}} 이름 전부", `tpl 세 개에서 <code>｛｛이름｝｝</code>을 정규식으로 뽑아 자동으로 만든 표(템플릿이 바뀌면 생성기를 다시 돌려 따라옴). 값은 엔진 feedView · fdCmVals(피드) · chartCard(차트)가 만들어 줌 — '예'는 이 장 장면의 예시 값(없으면 빈칸 = 이 장 장면이 쓰지 않음). 형 '함수'는 누르기 · 입력 동작(콜백, 장에서는 비어 있음). 고르는 쪽 설정은 명세 feed · 보기 설정(공통틀표-규칙)이 정함.`, specBody);
 
 // ── 앱 실제 모습(대표 261214): 설계(아래 01~)와 앱 첫 화면을 나란히 보게 — 실제 공지사항 화면이 그린 조각(real-capture.cjs --snap)
@@ -172,13 +172,13 @@ body{margin:0}
 html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
 *:hover{scrollbar-color:${C("회색-3")} transparent}
 button,input,select,textarea{font-family:inherit}
-code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:${C("회색-2")};padding:1px 5px;border-radius:4px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:${C("회색-2")};padding:1px 5px;border-radius:⟦값:모서리-작은⟧px}
 ${CSS}
 </style>
 <script>${HADADOC}</script>
 </helmet>
 <div style="width:1440px;box-sizing:border-box;padding:48px 60px 64px;background:${C("회색-2")};color:${INK};font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
-<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:700">C-P06 · 차트 · 피드 부품 (실제 부품 템플릿)</span><span style="font-size:14px;color:${SUB};line-height:1.7">앱이 피드 · 차트를 그리는 부품 원본 tools/parts/tpl/feed-view · chart-note · card-chart 를 생성기(gen-p06.cjs)가 읽어 예시 값으로 그린 장입니다 — 값은 엔진 feedView · fdCmVals · chartCard(chartfeed-lib.js)가 만드는 꼴 그대로. 손으로 그린 옛 판(피드 · 댓글)은 부품 보기 '이전' 탭. 템플릿이 바뀌면 생성기를 다시 돌리면 이 장이 따라옵니다.</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:⟦값:굵기-700⟧">C-P06 · 차트 · 피드 부품 (실제 부품 템플릿)</span><span style="font-size:14px;color:${SUB};line-height:1.7">앱이 피드 · 차트를 그리는 부품 원본 tools/parts/tpl/feed-view · chart-note · card-chart 를 생성기(gen-p06.cjs)가 읽어 예시 값으로 그린 장입니다 — 값은 엔진 feedView · fdCmVals · chartCard(chartfeed-lib.js)가 만드는 꼴 그대로. 손으로 그린 옛 판(피드 · 댓글)은 부품 보기 '이전' 탭. 템플릿이 바뀌면 생성기를 다시 돌리면 이 장이 따라옵니다.</span></div>
 ${cards.join("\n")}
 </div>
 </x-dc>

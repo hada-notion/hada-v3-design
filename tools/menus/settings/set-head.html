@@ -1,9 +1,9 @@
 <div style="display:{{tabRowD}};align-items:flex-end;gap:⟦값:간격-기본⟧px">
 <div role="tablist" aria-label="설정 탭" style="display:flex;gap:⟦값:간격-붙임⟧px;flex:1;min-width:0;overflow:hidden;margin-left:-⟦값:간격-칸여백⟧px">
-<sc-for list="{{stabs}}" as="t" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="height:44px;box-sizing:border-box;display:flex;align-items:center;gap:⟦값:간격-기본⟧px;padding:0 ⟦값:간격-칸여백⟧px;border:0;border-bottom:⟦값:간격-2⟧px solid {{t.line}};background:transparent;font-family:inherit;cursor:pointer;color:{{t.ink}};font-size:⟦값:글자-14⟧px;font-weight:{{t.weight}};margin-bottom:-⟦값:간격-1⟧px;white-space:nowrap">{{t.label}}<span style="font-size:⟦값:글자-12⟧px;color:⟦값:회색-6⟧;font-weight:500">{{t.n}}</span></button></sc-for>
+<sc-for list="{{stabs}}" as="t" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="height:44px;box-sizing:border-box;display:flex;align-items:center;gap:⟦값:간격-기본⟧px;padding:0 ⟦값:간격-칸여백⟧px;border:0;border-bottom:⟦값:간격-2⟧px solid {{t.line}};background:transparent;font-family:inherit;cursor:pointer;color:{{t.ink}};font-size:⟦값:글자-14⟧px;font-weight:{{t.weight}};margin-bottom:-⟦값:간격-1⟧px;white-space:nowrap">{{t.label}}<span style="font-size:⟦값:글자-12⟧px;color:⟦값:회색-6⟧;font-weight:⟦값:굵기-500⟧">{{t.n}}</span></button></sc-for>
 </div>
 <div style="display:flex;align-items:center;gap:⟦값:간격-기본⟧px;padding-bottom:⟦값:간격-기본⟧px;flex:none">
-<sc-for list="{{hbtns}}" as="b" hint-placeholder-count="1"><button type="button" onClick="{{b.pick}}" aria-expanded="{{b.exp}}" style="height:32px;box-sizing:border-box;padding:0 ⟦값:간격-칸여백⟧px;border-radius:⟦값:모서리-8⟧px;font-size:⟦값:글자-13⟧px;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap;border:⟦값:간격-1⟧px solid {{b.line}};background:{{b.bg}};color:{{b.ink}};font-weight:{{b.fw}}">{{b.label}}</button></sc-for>
+<sc-for list="{{hbtns}}" as="b" hint-placeholder-count="1"><button type="button" onClick="{{b.pick}}" aria-expanded="{{b.exp}}" style="height:32px;box-sizing:border-box;padding:0 ⟦값:간격-칸여백⟧px;border-radius:⟦값:모서리-8⟧px;font-size:⟦값:글자-13⟧px;font-weight:⟦값:굵기-500⟧;font-family:inherit;cursor:pointer;white-space:nowrap;border:⟦값:간격-1⟧px solid {{b.line}};background:{{b.bg}};color:{{b.ink}};font-weight:{{b.fw}}">{{b.label}}</button></sc-for>
 </div>
 </div>
 

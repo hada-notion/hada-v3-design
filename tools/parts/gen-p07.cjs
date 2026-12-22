@@ -51,9 +51,9 @@ const endTpl = FR.replace("{{chCards}}", "{{endCards}}") + EN;   // 카드는 0�
 const used = (pieces) => { const s = new Set(); for (const p of pieces) for (const m of FRAME_PIECES[p].matchAll(/\bq\.([A-Za-z0-9]+)/g)) s.add(m[1]); return [...s]; };
 const SKIP = new Set(["id", "dk", "dsp", "cs", "chT", "chSub", "chLeg", "chGear", "chPop", "chGearBg"]);
 const prev = (v) => v === undefined ? "" : typeof v === "object" ? (Array.isArray(v) ? "목록 " + v.length + "개" : "묶음") : String(v);
-const tbl = (rows) => `<div style="border:⟦값:선-구분⟧;border-radius:8px;overflow:hidden;background:#FFFFFF"><div style="display:flex;background:#F7F7F5;font-size:12px;font-weight:700;color:⟦값:회색-7⟧"><span style="width:130px;padding:6px 10px;flex:none">이름(q.)</span><span style="flex:1;padding:6px 10px">예시 값</span></div>${rows.map(([k, v]) => `<div style="display:flex;border-top:⟦값:선-구분⟧;font-size:12px"><span style="width:130px;padding:5px 10px;flex:none;font-family:ui-monospace,Consolas,monospace;color:⟦값:회색-8⟧">${esc(k)}</span><span style="flex:1;padding:5px 10px;color:⟦값:회색-6⟧;word-break:break-all">${esc(v)}</span></div>`).join("")}</div>`;
-const section = (no, title, listNames, tplText, w, where, rows, pad = 16, mh = 0) => `<section style="width:100%;box-sizing:border-box;background:#FFFFFF;border:⟦값:선-구분⟧;border-radius:16px;padding:24px 28px;display:flex;flex-direction:column;gap:16px"><div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:13px;font-weight:700;color:⟦값:파랑-7⟧">${no}</span><span style="font-size:17px;font-weight:700">${title}</span></div>
-<div style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start"><div style="flex:none;max-width:100%;background:#F7F7F5;border-radius:12px;padding:${pad}px 16px 16px;box-sizing:border-box;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;max-width:1120px;min-height:${mh}px">${tplText}</div>
+const tbl = (rows) => `<div style="border:⟦값:선-구분⟧;border-radius:⟦값:모서리-기본⟧px;overflow:hidden;background:⟦값:회색-1⟧"><div style="display:flex;background:#F7F7F5;font-size:12px;font-weight:⟦값:굵기-700⟧;color:⟦값:회색-7⟧"><span style="width:130px;padding:6px 10px;flex:none">이름(q.)</span><span style="flex:1;padding:6px 10px">예시 값</span></div>${rows.map(([k, v]) => `<div style="display:flex;border-top:⟦값:선-구분⟧;font-size:12px"><span style="width:130px;padding:5px 10px;flex:none;font-family:ui-monospace,Consolas,monospace;color:⟦값:회색-8⟧">${esc(k)}</span><span style="flex:1;padding:5px 10px;color:⟦값:회색-6⟧;word-break:break-all">${esc(v)}</span></div>`).join("")}</div>`;
+const section = (no, title, listNames, tplText, w, where, rows, pad = 16, mh = 0) => `<section style="width:100%;box-sizing:border-box;background:⟦값:회색-1⟧;border:⟦값:선-구분⟧;border-radius:16px;padding:24px 28px;display:flex;flex-direction:column;gap:16px"><div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:13px;font-weight:⟦값:굵기-700⟧;color:⟦값:파랑-7⟧">${no}</span><span style="font-size:17px;font-weight:⟦값:굵기-700⟧">${title}</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start"><div style="flex:none;max-width:100%;background:#F7F7F5;border-radius:⟦값:모서리-큰⟧px;padding:${pad}px 16px 16px;box-sizing:border-box;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;max-width:1120px;min-height:${mh}px">${tplText}</div>
 <div style="flex:1;min-width:340px;display:flex;flex-direction:column;gap:12px"><div style="font-size:13px;line-height:1.7;color:⟦값:회색-8⟧"><b>쓰는 곳</b> · ${esc(where)}</div>${tbl(rows)}</div></div></section>`;
 
 const secs = [], vals = {};
@@ -122,12 +122,12 @@ const dc = `<!doctype html>
 <style>
 body{margin:0}
 html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
-*:hover{scrollbar-color:#CFCCC5 transparent}
+*:hover{scrollbar-color:⟦값:회색-3⟧ transparent}
 button,input,select,textarea{font-family:inherit}
 </style>
 </helmet>
 <div style="width:1440px;box-sizing:border-box;padding:48px 60px 64px;background:#F7F7F5;color:⟦값:회색-9⟧;font-family:'Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
-<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:700">C-P07 · 정보 카드 부품 (실제 부품 템플릿)</span><span style="font-size:14px;color:⟦값:회색-6⟧;line-height:1.7">앱 카드를 그리는 부품 원본 tools/parts/tpl/card-frame · card-edit · card-num · card-rows · card-chart · card-end 를 생성기(gen-p07.cjs)가 읽어 예시 값으로 그린 장입니다 — 손으로 그린 옛 판은 부품 보기 '이전' 탭. 템플릿이 바뀌면 생성기를 다시 돌리면 이 장이 따라옵니다.</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:⟦값:굵기-700⟧">C-P07 · 정보 카드 부품 (실제 부품 템플릿)</span><span style="font-size:14px;color:⟦값:회색-6⟧;line-height:1.7">앱 카드를 그리는 부품 원본 tools/parts/tpl/card-frame · card-edit · card-num · card-rows · card-chart · card-end 를 생성기(gen-p07.cjs)가 읽어 예시 값으로 그린 장입니다 — 손으로 그린 옛 판은 부품 보기 '이전' 탭. 템플릿이 바뀌면 생성기를 다시 돌리면 이 장이 따라옵니다.</span></div>
 ${cardsHtml}
 </div>
 </x-dc>

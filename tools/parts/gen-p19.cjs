@@ -2,16 +2,16 @@
 const L = require("./parts-lib.cjs");
 const { K } = require("./kbd.cjs");
 const { A, INK, G, BD, LBD, LN, BG, SEL, PH, RING, ERR, ic, card, ul, well, st, note, errLine, box, chip, chips, smallBtn, textBtn, page } = L;
-const BLUE = "⟦값:파랑-7.2|글자⟧", RED = "⟦값:빨강-7|글자⟧", HOV = "#F1F4FB", TODAY = "#E8EDF8", BAND = "⟦값:파랑-1|글자⟧";
+const BLUE = "⟦값:파랑-7.2|글자⟧", RED = "⟦값:빨강-7|글자⟧", HOV = "#F1F4FB", TODAY = "⟦값:강조-연한바탕|글자⟧", BAND = "⟦값:파랑-1|글자⟧";
 const HOL = { "2026-12-25": "성탄절" };
 const TODAY_KEY = "2026-12-08"; // 예시 기준일
 const key = (y, m, d) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 const DAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
 // 팝오버 껍데기 — z-index 100, 폭 252, 모서리 10, 그림자 + 1px 테두리
-const shell = (inner, w = 252, extra = "") => `<div role="dialog" aria-label="날짜 고르기" style="position:relative;z-index:⟦값:층-팝오버⟧;width:${w}px;box-sizing:border-box;background:#FFFFFF;border-radius:10px;box-shadow:0 8px 28px rgba(31,30,27,0.16),0 0 0 1px ${LBD};padding:10px;${extra}">${inner}</div>`;
+const shell = (inner, w = 252, extra = "") => `<div role="dialog" aria-label="날짜 고르기" style="position:relative;z-index:⟦값:층-팝오버⟧;width:${w}px;box-sizing:border-box;background:⟦값:회색-1⟧;border-radius:10px;box-shadow:0 8px 28px ⟦값:그림자-회색9-16⟧,0 0 0 1px ${LBD};padding:10px;${extra}">${inner}</div>`;
 const navBtn = (d, dim) => `<span style="width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:${dim ? PH : G}">${ic(d, 16)}</span>`;
-const head = (label, open) => `<div style="display:flex;align-items:center;gap:4px;margin-bottom:6px"><span style="flex:1;display:flex;align-items:center;gap:4px;font-size:14px;font-weight:700;padding:4px 6px;border-radius:6px;${open ? `background:${SEL};color:${A}` : ""}">${label}<span style="font-size:10px;color:${open ? A : G}">${open ? "▴" : "▾"}</span></span>${navBtn("left")}${navBtn("right")}</div>`;
+const head = (label, open) => `<div style="display:flex;align-items:center;gap:4px;margin-bottom:6px"><span style="flex:1;display:flex;align-items:center;gap:4px;font-size:14px;font-weight:⟦값:굵기-700⟧;padding:4px 6px;border-radius:6px;${open ? `background:${SEL};color:${A}` : ""}">${label}<span style="font-size:10px;color:${open ? A : G}">${open ? "▴" : "▾"}</span></span>${navBtn("left")}${navBtn("right")}</div>`;
 const foot = (left = "오늘", right = "초기화") => `<div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;padding-top:6px;border-top:1px solid ${LN}">${textBtn(left)}${right ? textBtn(right, G) : ""}</div>`;
 
 // 한 달 격자. o: sel(일), range [a,b](일), hover(일), off(일=>bool), focus(일), other(앞뒤 달 날짜 보이기)
@@ -38,11 +38,11 @@ const grid = (y, m, o = {}) => {
     if (hv && !preview) bg = HOV;
     if (o.band && d > o.band[0] && d < o.band[1]) bg = BAND;
     if (d === o.mark) { bd += `box-shadow:0 0 0 1.5px ${A} inset;`; ink = A; fw = 700; }
-    if (on) { bg = A; ink = "#FFFFFF"; fw = 700; }
-    if (off) { ink = PH; bg = "transparent"; deco = "text-decoration:line-through;text-decoration-color:#CFCCC5;"; }
+    if (on) { bg = A; ink = "⟦값:회색-1|글자⟧"; fw = 700; }
+    if (off) { ink = PH; bg = "transparent"; deco = "text-decoration:line-through;text-decoration-color:⟦값:회색-3⟧;"; }
     if (foc) bd += `box-shadow:0 0 0 2px ${A} inset;`;
     const radius = r && (inR || preview) ? "0" : "6px";
-    cells += `<span title="${hol || ""}" style="height:30px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:${radius};font-size:13px;line-height:1;background:${bg};color:${ink};font-weight:${fw};${deco}${bd}">${d}${hol ? `<span style="width:4px;height:4px;border-radius:50%;background:${on ? "#FFFFFF" : RED};margin-top:2px"></span>` : ""}</span>`;
+    cells += `<span title="${hol || ""}" style="height:30px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:${radius};font-size:13px;line-height:1;background:${bg};color:${ink};font-weight:${fw};${deco}${bd}">${d}${hol ? `<span style="width:4px;height:4px;border-radius:50%;background:${on ? "⟦값:회색-1|글자⟧" : RED};margin-top:2px"></span>` : ""}</span>`;
   }
   return `<div style="display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px">${cells}</div>`;
 };
@@ -53,38 +53,38 @@ const yearList = (from, to, sel, cur) => {
   let c = "";
   for (let y = from; y <= to; y++) {
     const on = y === sel, now = y === cur;
-    c += `<span style="height:32px;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:13px;${on ? `background:${A};color:#FFFFFF;font-weight:700` : now ? `background:${TODAY};color:${A};font-weight:700` : `color:${INK}`}">${y}</span>`;
+    c += `<span style="height:32px;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:13px;${on ? `background:${A};color:⟦값:회색-1⟧;font-weight:⟦값:굵기-700⟧` : now ? `background:${TODAY};color:${A};font-weight:⟦값:굵기-700⟧` : `color:${INK}`}">${y}</span>`;
   }
-  return shell(head(`${sel}년`, true) + `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-height:200px;overflow:hidden;position:relative">${c}<span style="position:absolute;left:0;right:0;bottom:0;height:18px;background:linear-gradient(rgba(255,255,255,0),#FFFFFF)"></span></div>`);
+  return shell(head(`${sel}년`, true) + `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-height:200px;overflow:hidden;position:relative">${c}<span style="position:absolute;left:0;right:0;bottom:0;height:18px;background:linear-gradient(rgba(255,255,255,0),⟦값:회색-1⟧)"></span></div>`);
 };
-const monthList = (y, sel, cur) => shell(head(`${y}년`, true) + `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px">${Array.from({ length: 12 }, (_, i) => { const on = i === sel, now = i === cur; return `<span style="height:40px;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:13px;${on ? `background:${A};color:#FFFFFF;font-weight:700` : now ? `background:${TODAY};color:${A};font-weight:700` : `color:${INK}`}">${i + 1}월</span>`; }).join("")}</div>`);
+const monthList = (y, sel, cur) => shell(head(`${y}년`, true) + `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px">${Array.from({ length: 12 }, (_, i) => { const on = i === sel, now = i === cur; return `<span style="height:40px;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:13px;${on ? `background:${A};color:⟦값:회색-1⟧;font-weight:⟦값:굵기-700⟧` : now ? `background:${TODAY};color:${A};font-weight:⟦값:굵기-700⟧` : `color:${INK}`}">${i + 1}월</span>`; }).join("")}</div>`);
 
 const calIc = `<span style="color:${G};display:flex">${ic("cal", 18)}</span>`;
 const calIcOn = `<span style="color:${A};display:flex">${ic("cal", 18)}</span>`;
 const col = (inner, gap = 4) => `<div style="display:flex;flex-direction:column;gap:${gap}px">${inner}</div>`;
-const tbl = (hd, rows, ws) => `<div style="background:#FFFFFF;border:1px solid ${LBD};border-radius:10px;overflow:hidden;display:inline-flex;flex-direction:column"><div style="display:flex;background:${BG}">${hd.map((h, i) => `<div style="width:${ws[i]}px;box-sizing:border-box;padding:8px 12px;font-size:12px;font-weight:500;color:${G}">${h}</div>`).join("")}</div>${rows.map((r) => `<div style="display:flex;align-items:center;border-top:1px solid ${LN}">${r.map((c, i) => `<div style="width:${ws[i]}px;flex:none;box-sizing:border-box;padding:9px 12px;font-size:13px;line-height:1.5">${c}</div>`).join("")}</div>`).join("")}</div>`;
+const tbl = (hd, rows, ws) => `<div style="background:⟦값:회색-1⟧;border:1px solid ${LBD};border-radius:10px;overflow:hidden;display:inline-flex;flex-direction:column"><div style="display:flex;background:${BG}">${hd.map((h, i) => `<div style="width:${ws[i]}px;box-sizing:border-box;padding:8px 12px;font-size:12px;font-weight:⟦값:굵기-500⟧;color:${G}">${h}</div>`).join("")}</div>${rows.map((r) => `<div style="display:flex;align-items:center;border-top:1px solid ${LN}">${r.map((c, i) => `<div style="width:${ws[i]}px;flex:none;box-sizing:border-box;padding:9px 12px;font-size:13px;line-height:1.5">${c}</div>`).join("")}</div>`).join("")}</div>`;
 
 // 01 생김새
 const cell = (t, s) => `<span style="width:30px;height:30px;box-sizing:border-box;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;border-radius:6px;font-size:13px;line-height:1;${s}">${t}</span>`;
 const variants = [
   ["기본", cell("9", `color:${INK}`)],
   ["마우스 올림", cell("9", `color:${INK};background:${HOV}`)],
-  ["오늘", cell("8", `color:${A};font-weight:700;background:${TODAY}`)],
-  ["고른 날", cell("14", `color:#FFFFFF;font-weight:700;background:${A}`)],
-  ["오늘 = 고른 날", cell("8", `color:#FFFFFF;font-weight:700;background:${A}`)],
+  ["오늘", cell("8", `color:${A};font-weight:⟦값:굵기-700⟧;background:${TODAY}`)],
+  ["고른 날", cell("14", `color:⟦값:회색-1⟧;font-weight:⟦값:굵기-700⟧;background:${A}`)],
+  ["오늘 = 고른 날", cell("8", `color:⟦값:회색-1⟧;font-weight:⟦값:굵기-700⟧;background:${A}`)],
   ["키보드 포커스", cell("10", `color:${INK};box-shadow:0 0 0 2px ${A} inset`)],
   ["토요일", cell("12", `color:${BLUE}`)],
   ["일요일", cell("13", `color:${RED}`)],
   ["공휴일", cell(`25<span style="width:4px;height:4px;border-radius:50%;background:${RED};margin-top:2px"></span>`, `color:${RED}`)],
   ["다른 달", cell("1", `color:${PH}`)],
-  ["고를 수 없음", cell("20", `color:${PH};text-decoration:line-through;text-decoration-color:#CFCCC5`)],
+  ["고를 수 없음", cell("20", `color:${PH};text-decoration:line-through;text-decoration-color:⟦값:회색-3⟧`)],
 ];
 const c01 = card("01", "날짜 고르기 팝오버 — 생김새와 날짜 칸", "날짜를 받는 모든 칸(생년월일·수강 시작일·상담일·보강 날짜·휴원 기간 등)과 화면 머리의 날짜 이동. C-P14 06 생년월일 달력을 공용으로 뗀 것.", "폭 252px · 안쪽 10px · 모서리 10px · 그림자 + 1px 테두리 · z-index 100. 머리(연월 ▾ · ← →) · 요일 줄 · 날짜 칸 30px · 아래 줄(오늘 · 초기화).",
   well([
     st("기본 — 12월, 오늘 8일, 고른 날 14일", cal(2026, 11, { sel: 14 })),
-    st("날짜 칸 변형 11가지", `<div style="display:grid;grid-template-columns:repeat(4,30px 110px);gap:10px 10px;align-items:center;background:#FFFFFF;border:1px solid ${LBD};border-radius:10px;padding:12px 14px">${variants.map(([n, c]) => `${c}<span style="font-size:12px;color:⟦값:회색-8⟧;align-self:center">${n}</span>`).join("")}</div>`),
+    st("날짜 칸 변형 11가지", `<div style="display:grid;grid-template-columns:repeat(4,30px 110px);gap:10px 10px;align-items:center;background:⟦값:회색-1⟧;border:1px solid ${LBD};border-radius:10px;padding:12px 14px">${variants.map(([n, c]) => `${c}<span style="font-size:12px;color:⟦값:회색-8⟧;align-self:center">${n}</span>`).join("")}</div>`),
   ].join("")) + ul([
-    "캘린더 부품(CalParts) 날짜 칸 규칙을 작게 줄인 것: 오늘 = 옅은 바탕 #E8EDF8 + 파랑 굵은 글자, 토 파랑 ⟦값:파랑-7.2⟧, 일·공휴일 빨강 ⟦값:빨강-7⟧(공휴일은 아래 4px 점 + 마우스 올리면 이름).",
+    "캘린더 부품(CalParts) 날짜 칸 규칙을 작게 줄인 것: 오늘 = 옅은 바탕 ⟦값:강조-연한바탕|글자⟧ + 파랑 굵은 글자, 토 파랑 ⟦값:파랑-7.2⟧, 일·공휴일 빨강 ⟦값:빨강-7⟧(공휴일은 아래 4px 점 + 마우스 올리면 이름).",
     "고른 날 = 파랑 채움 흰 글자 하나뿐(번지는 빛 없음). 고를 수 없는 날 = 회색 + 가는 줄, 눌러도 반응 없음.",
     "앞뒤 달 날짜는 회색으로 보이고 누르면 그 달로 넘어가며 고릅니다. 줄 수는 그 달에 맞춰 5-6줄(높이가 바뀌어도 팝오버 위 끝은 고정).",
     "한 주 시작은 전체 설정을 따릅니다(기본 일요일, CalParts와 같음).",

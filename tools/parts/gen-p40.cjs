@@ -11,7 +11,7 @@ const shadow = "0 8px 28px rgba(31,30,27,.16),0 0 0 1px #E3E1DC";
 
 // 옵션 칩 M(24) · S(20) — 표 칸 · 보조창 값 · 목록 창 줄 = M, 카드 · 목록 · 피드 · 이름 옆 종류 · 범례 = S
 const LB = require("./lib-bridge.cjs");   // 칩 모양 = 엔진 부품 소스 opt-lib.js 의 optChipCss (시트가 코드를 따름)
-const chip = (t, p, size = "M") => { const [bg, ink] = p ? [p[2], p[3]] : ["#EFEEEB", "⟦값:회색-7|글자⟧"]; return `<span style="${LB.optChipCss(size)}background:${bg};color:${ink}">${t}</span>`; };
+const chip = (t, p, size = "M") => { const [bg, ink] = p ? [p[2], p[3]] : ["⟦값:회색-2|글자⟧", "⟦값:회색-7|글자⟧"]; return `<span style="${LB.optChipCss(size)}background:${bg};color:${ink}">${t}</span>`; };
 const P = (k) => PAL.find((x) => x[0] === k);
 const mono = (t) => `<span style="font-family:ui-monospace,Consolas,monospace;font-size:11px;color:${G}">${t}</span>`;
 
@@ -22,7 +22,7 @@ const c01 = card("01", "옵션 색 팔레트 — 이름 하나에 색 한 벌", 
   well(`<div style="display:flex;flex-direction:column;gap:2px;width:520px">${PAL.map(swatch).join("")}</div>`));
 
 // 02 칩 모양 · 크기
-const sizeRow = (name, c, spec) => `<div style="display:flex;align-items:center;gap:14px;min-height:36px"><span style="width:96px;font-size:12px;font-weight:700;color:⟦값:회색-8⟧">${name}</span><span style="width:150px">${c}</span><span style="font-size:12px;color:${G};line-height:1.6">${spec}</span></div>`;
+const sizeRow = (name, c, spec) => `<div style="display:flex;align-items:center;gap:14px;min-height:36px"><span style="width:96px;font-size:12px;font-weight:⟦값:굵기-700⟧;color:⟦값:회색-8⟧">${name}</span><span style="width:150px">${c}</span><span style="font-size:12px;color:${G};line-height:1.6">${spec}</span></div>`;
 const c02 = card("02", "옵션 칩 — 모양 하나 · 크기 두 단계", "옵션 값 열(sel)에만 쓰는 색 배지. 학생 · 직원 · 클래스 · 학교 같은 메인 정보는 칩이 아님(칩 열 분류).",
   "M(기본): 높이 24 · 좌우 8 · 둥글기 6 · 글 12/600 — 표 칸 · 보조창 값 · 목록 창 줄 · 필터. S: 높이 20 · 좌우 6 · 둥글기 5 · 글 11/600 — 카드 속성 · 목록 · 기록 피드 · 이름 옆 종류 · 범례. 글자색은 팔레트 글자, 바탕은 팔레트 바탕, 테두리 없음. 높이는 줄 높이를 포함해 고정, 긴 글은 말줄임(max-width 100%). 값이 비어 있으면 칩이 아니라 회색 글자 `—`.",
   well(`<div style="display:flex;flex-direction:column;gap:4px;width:100%">${sizeRow("M · 24", chip("재원", P("green")) + " " + chip("대기", P("orange")), "표 칸 · 보조창 값 · 목록 창 줄 · 필터")}${sizeRow("S · 20", chip("재원", P("green"), "S") + " " + chip("대기", P("orange"), "S"), "카드 · 목록 · 피드 · 이름 옆 종류 · 범례")}${sizeRow("읽기 전용", chip("퇴원", P("gray")), "색 그대로, 눌러도 아무 일 없음")}${sizeRow("값 없음", `<span style="font-size:13px;color:${PH}">—</span>`, "칩이 아님")}${sizeRow("긴 글", `<span style="display:inline-block;width:110px">${chip("매우 긴 옵션 이름이 들어오면 말줄임", P("blue"))}</span>`, "max-width 100% + 말줄임")}</div>`) +
@@ -30,8 +30,8 @@ const c02 = card("02", "옵션 칩 — 모양 하나 · 크기 두 단계", "옵
 
 // 03 옵션 색 창
 const colRow = (p, on) => `<div style="height:32px;display:flex;align-items:center;gap:10px;padding:0 8px;border-radius:6px;${on ? `background:${BG};` : ""}font-size:13px;color:${INK}"><span style="width:18px;height:18px;border-radius:5px;background:${p[2]};box-shadow:inset 0 0 0 1px rgba(31,30,27,.1);flex:none"></span><span style="flex:1">${p[1]}</span>${on ? ic("check", 14, A) : ""}</div>`;
-const colWin = (inner, w = 200) => `<div role="menu" style="width:${w}px;box-sizing:border-box;padding:6px;border-radius:12px;background:#FFFFFF;box-shadow:${shadow}">${inner}</div>`;
-const colHd = (t) => `<div style="padding:4px 8px 6px;font-size:12px;font-weight:700;color:${INK}">${t}</div>`;
+const colWin = (inner, w = 200) => `<div role="menu" style="width:${w}px;box-sizing:border-box;padding:6px;border-radius:⟦값:모서리-큰⟧px;background:⟦값:회색-1⟧;box-shadow:${shadow}">${inner}</div>`;
+const colHd = (t) => `<div style="padding:4px 8px 6px;font-size:12px;font-weight:⟦값:굵기-700⟧;color:${INK}">${t}</div>`;
 const colNote = (t) => `<div style="padding:2px 8px 8px;font-size:12px;line-height:1.5;color:${G}">${t}</div>`;
 const c03 = card("03", "옵션 색 창 — 열 값 ⋯ 에서 열림", "표 입력창의 옵션 칩 ⋯ · 보조창 값 칩 ⋯. 바깥 누름 · Esc = 고르지 않고 닫힘.",
   "폭 200 · 줄 높이 32 · 색 칸 18 · 둥글기 12 · 안 여백 6 · 그림자 = 팝오버 껍데기(P1). z는 기본틀 층 5(떠 있는 메뉴) 한 값을 따름. 세 상태: ① 고를 수 있음 — 맨 위 실제 칩 미리보기 + 현재 색에 ✓ ② 데이터가 색을 정함 — 줄 대신 안내 한 줄('이 값의 색은 기준정보에서 정합니다'), ⋯ 색 고르기를 숨김 ③ 칸 명세로 고정 — 안내만.",
@@ -39,21 +39,21 @@ const c03 = card("03", "옵션 색 창 — 열 값 ⋯ 에서 열림", "표 입�
 
 // 04 옵션 목록 창
 const lrow = (p, t, on, act) => `<div style="height:32px;display:flex;align-items:center;gap:8px;padding:0 8px;border-radius:6px;${act ? `background:${BG};` : ""}"><span style="flex:1;min-width:0">${p ? chip(t, p) : `<span style="font-size:13px;color:${INK}">${t}</span>`}</span>${on ? ic("check", 14, A) : ""}</div>`;
-const lwin = (inner, w) => `<div role="listbox" style="width:${w}px;box-sizing:border-box;padding:6px;border-radius:12px;background:#FFFFFF;box-shadow:${shadow}">${inner}</div>`;
+const lwin = (inner, w) => `<div role="listbox" style="width:${w}px;box-sizing:border-box;padding:6px;border-radius:⟦값:모서리-큰⟧px;background:⟦값:회색-1⟧;box-shadow:${shadow}">${inner}</div>`;
 const c04 = card("04", "옵션 목록 창 — 한 벌", "표 칸 입력(`data-cedd` 320 · 줄 34) · 보조창 드롭다운(`data-ddpop` 280 · 줄 32) · 기록 `data-rdd` 240을 하나로.",
   "폭 = 기준 칸 폭에 맞추되 최소 240 · 최대 320. 줄 높이 32 · 줄 안 = 옵션 칩 M 하나(왼쪽 정렬) + 현재 값 ✓. 맨 아래 '초기화'(필수 칸 제외). 긴 목록은 안에서만 스크롤(최대 8줄). 칩을 못 그리는 목록(학교 · 학년 같은 글 목록)은 글 줄. ↑↓ 고르기 · Enter 확정 · Esc 닫기(표 키 규칙). 보조창 '직접 입력' 줄과 학생 고르기(C-P32)는 다른 부품.",
   well(st("칩 목록(240)", lwin(lrow(P("green"), "재원", true) + lrow(P("orange"), "대기", false, true) + lrow(P("gray"), "퇴원", false) + `<div style="height:1px;background:${LN};margin:4px 0"></div>` + `<div style="height:32px;display:flex;align-items:center;padding:0 8px;font-size:13px;color:${G}">초기화</div>`, 240)) + st("글 목록(320)", lwin(lrow(null, "중1", false) + lrow(null, "중2", true, true) + lrow(null, "중3", false), 320))));
 
 // 05 메타 줄
-const c05 = card("05", "메타 줄 — 글쓴이 · 시간 · 이력", "기록 · 댓글 · 상담 피드 · 보조창 맨 아래. 지금 회색이 4가지(⟦값:회색-6⟧ · #8A877F · #8F8C85 · ⟦값:회색-4⟧) · 11/12px가 섞여 있음.",
-  "한 단계: 글 12px / 줄 18px · 색 #8A877F 하나 · 사이 구분 `·`. 두 꼴 — ① 줄 메타(담당자 · 12월 10일 14:05) ② 하단 메타(보조창 맨 아래 고정 줄: 생성자 · 생성일시 · 최종 편집자 · 최종 편집일시, 값 없으면 줄 없음, 탭을 바꿔도 같은 자리). 두 덩이 = '만든 이' · '최종 편집' — 직원 동그라미(18) + 이름 + 때 `YYYY.MM.DD(요일)`(`ah.mtL`, `meta(r)`), 값이 없는 쪽은 그리지 않음. 색은 칩 글자와의 대비 4.5:1 이상을 시험으로 확인한 뒤 확정.",
-  well(st("줄 메타", `<span style="font-size:12px;line-height:18px;color:#8A877F">예시 담당자 · 12월 10일 14:05</span>`) + st("하단 메타", `<div style="width:300px;box-sizing:border-box;padding:8px 0;border-top:1px solid ${LN};font-size:12px;line-height:18px;color:#8A877F">생성 예시 담당자 · 12월 3일 09:12<br>최종 편집 예시 직원 · 12월 10일 14:05</div>`)));
+const c05 = card("05", "메타 줄 — 글쓴이 · 시간 · 이력", "기록 · 댓글 · 상담 피드 · 보조창 맨 아래. 지금 회색이 4가지(⟦값:회색-6⟧ · ⟦값:회색-5|글자⟧ · #8F8C85 · ⟦값:회색-4⟧) · 11/12px가 섞여 있음.",
+  "한 단계: 글 12px / 줄 18px · 색 ⟦값:회색-5|글자⟧ 하나 · 사이 구분 `·`. 두 꼴 — ① 줄 메타(담당자 · 12월 10일 14:05) ② 하단 메타(보조창 맨 아래 고정 줄: 생성자 · 생성일시 · 최종 편집자 · 최종 편집일시, 값 없으면 줄 없음, 탭을 바꿔도 같은 자리). 두 덩이 = '만든 이' · '최종 편집' — 직원 동그라미(18) + 이름 + 때 `YYYY.MM.DD(요일)`(`ah.mtL`, `meta(r)`), 값이 없는 쪽은 그리지 않음. 색은 칩 글자와의 대비 4.5:1 이상을 시험으로 확인한 뒤 확정.",
+  well(st("줄 메타", `<span style="font-size:12px;line-height:18px;color:⟦값:회색-5⟧">예시 담당자 · 12월 10일 14:05</span>`) + st("하단 메타", `<div style="width:300px;box-sizing:border-box;padding:8px 0;border-top:1px solid ${LN};font-size:12px;line-height:18px;color:⟦값:회색-5⟧">생성 예시 담당자 · 12월 3일 09:12<br>최종 편집 예시 직원 · 12월 10일 14:05</div>`)));
 
 // 06 칩 ↔ 차트 색 짝표
 const pairRow = (n) => { const p = PAL.find((x) => x[4] === n || x[1].replace(/색$/, "") === n), f = CH.find((x) => x[0] === n); return `<tr><td style="padding:4px 10px;font-size:13px">${n}</td><td style="padding:4px 10px">${p ? chip(n, p) : `<span style="font-size:12px;color:${G}">칩에 없음</span>`}</td><td style="padding:4px 10px"><span style="display:inline-block;width:56px;height:14px;border-radius:3px;background:${f ? f[1] : "#ccc"};vertical-align:middle"></span> ${mono(f ? f[1] : "")}</td></tr>`; };
 const c06 = card("06", "칩 색 ↔ 차트 막대 색 — 같은 이름의 짝", "차트 막대 · 원 · 범례(chPAL) · 손익 · 학생 현황. 칩은 옅은 바탕 + 진한 글자, 막대는 흰 바탕 위 진한 중간 밝기.",
   "이름이 같으면 같은 계열. 조회 함수 하나가 이름 → {칩: [바탕, 글자, 점], 막대: fill}을 줌(차트 `나누기` 색이 옵션 칸이면 그 값의 칩 계열을 막대에 씀). 회색은 '(비어 있음)' · '그 밖' 전용. 차트 저장 번호 0~9(파랑 주황 초록 보라 청록 분홍 노랑 빨강 갈색 회색) 순서는 바꾸지 않음. 범례: 네모 견본 · 단추 높이 22 · 글 12 · 숨김 = 흐림 .4 + 줄 긋기(칩 단계 밖). 값 원본은 코드 `chPAL()`.",
-  `<table style="border-collapse:collapse;background:#FFFFFF;border:1px solid ${LBD};border-radius:10px"><tr style="background:${BG};font-size:12px;color:${G}"><td style="padding:6px 10px">이름</td><td style="padding:6px 10px">칩</td><td style="padding:6px 10px">막대</td></tr>${CH.map((x) => pairRow(x[0])).join("")}</table>`);
+  `<table style="border-collapse:collapse;background:⟦값:회색-1⟧;border:1px solid ${LBD};border-radius:10px"><tr style="background:${BG};font-size:12px;color:${G}"><td style="padding:6px 10px">이름</td><td style="padding:6px 10px">칩</td><td style="padding:6px 10px">막대</td></tr>${CH.map((x) => pairRow(x[0])).join("")}</table>`);
 
 // 07 쓰는 곳 · 대기
 const c07 = card("07", "쓰는 곳 · 아직 코드에 안 들어간 것", "이 시트는 설계(부품-C-P40-설계-261211)의 값을 코드 OPTPAL · chPAL과 맞춘 것.",

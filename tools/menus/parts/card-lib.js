@@ -74,7 +74,7 @@
   embZs(Z) { return Z.map((z) => ({ label: z.t, on: z.on ? 'true' : 'false', bg: z.on ? '⟦값:강조-연한바탕⟧' : '⟦값:회색-2|글자⟧', ink: z.on ? '⟦값:강조⟧' : '⟦값:회색-7|글자⟧', wt: z.on ? 700 : 500, pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); z.pick(); } })); }   /* 탭 안 칩 줄 값 하나(보조창 요약 · 개별 페이지 끼움 같이 — 261213 다른 눈 ②) */
   cardFace(o) {   /* 카드 한 장의 얼굴(이름 · 머리글자 · 표지 색) 한 길 — 싱글 본문 카드(core/04-js)와 보조창 카드(embedVals0)가 같이 씀(대표 261215 '공용 보기 먼저') */
     const nm = o.name || '';
-    return { nmT: nm || o.ph || '', nInk: nm ? '#1F1E1B' : '#9A978F', ini: nm ? Array.from(nm)[0] : '새', aBg: nm ? o.ink : '#9A978F', bg: o.bg, ink: o.ink };
+    return { nmT: nm || o.ph || '', nInk: nm ? '⟦값:회색-9|글자⟧' : '⟦값:회색-4|글자⟧', ini: nm ? Array.from(nm)[0] : '새', aBg: nm ? o.ink : '⟦값:회색-4|글자⟧', bg: o.bg, ink: o.ink };
   }
   embedVals0(E, c, noDr) {
     if (!E || typeof E.rows !== 'function') return { on: false };   /* 끼움 탭(E.menu — 줄 목록 없음)을 끼울 수 없을 때(껍데기 없이 화면만 연 경우) = 그리지 않음, 오류 대신(회귀 261219 '확대' 15곳) */

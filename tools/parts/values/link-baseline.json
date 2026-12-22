@@ -1,22 +1,11 @@
 {
  "_설명": "값 연결 시험 기준선(value-link-check.cjs --write) — (a) 강조 계열 색을 바꿔도 옛 hex가 남는 곳(파일별 개수 = 이름표 밖 날 hex · 별개 칸) · (b) 간격-붙임 4→6 · 간격-기본 8→10을 해도 안 바뀌는 날 px(margin · padding · gap의 4px · 8px, 숫자 이름 칸 포함) · (c) 층 5 · 시간 3 값을 다 바꿔도 옛 숫자(z-index 1 · 4 · 100 · 150 · 1200 · transition .15s · .2s · .3s)로 남는 곳. 늘면 ✗, 줄면 통과(→ --write로 줄여 고정).",
  "a": {
-  "project/Full.dc.html": 6,
-  "tools/gen-table.cjs": 4,
-  "tools/menus/parts/core/03-js.txt": 2,
-  "tools/menus/parts/core/04-js.txt": 4,
-  "tools/menus/parts/core/05-js.txt": 1,
-  "tools/parts/gen-p19.cjs": 2,
-  "tools/parts/gen-p26.cjs": 2,
-  "tools/parts/gen-p30.cjs": 1,
-  "tools/parts/gen-p38.cjs": 2,
-  "tools/parts/gen-p42.cjs": 2,
-  "tools/parts/parts-lib.cjs": 1,
+  "tools/menus/parts/core/04-js.txt": 2,
   "tools/parts/plain-pass-check.cjs": 1,
   "tools/parts/values/decide-apply.cjs": 4,
   "tools/parts/values/skin-lib.js": 7,
-  "tools/parts/values/values-tpl.html": 2,
-  "tools/parts/viewer-tpl.html": 1
+  "tools/parts/values/values-tpl.html": 2
  },
  "b": {
   "tools/app/mobile-core-css.cjs": 1,

@@ -117,7 +117,7 @@
       else if ((m = /^[-*] (.*)$/.exec(t))) { ol = 0; mk(P, m[1], { mk: '•', mkOn: true }); }
       else if ((m = /^(\d+)\. (.*)$/.exec(t))) { ol++; mk(P, m[2], { mk: ol + '.', mkOn: true }); }
       else if ((m = /^\[( |x|X)?\] ?(.*)$/.exec(t))) { ol = 0; const on = /x/i.test(m[1] || ''); mk(P + (on ? ';color:⟦값:회색-5⟧' : ''), m[2], { mk: on ? '☑' : '☐', mkOn: true, mks: MK + ';font-size:⟦값:글자-15⟧px;color:' + (on ? '⟦값:초록-6|글자⟧' : '⟦값:회색-6|글자⟧') }); }
-      else if ((m = /^> \[!(\w*)\|([^\]]*)\] ?(.*)$/.exec(t))) { ol = 0; const BGC = { '': '#F1F1EF', gray: '#F1F1EF', brown: '#F4EEEE', orange: '#FBECDD', yellow: '#FBF3DB', green: '#EDF3EC', blue: '#E7F3F8', purple: '#F6F3F9', pink: '#FAF1F5', red: '#FDEBEC' }; mk('padding:⟦값:간격-기본⟧px ⟦값:간격-칸여백⟧px;background:' + (BGC[m[1]] || BGC['']) + ';border-radius:⟦값:모서리-단추⟧px;font-size:⟦값:글자-14⟧px;line-height:1.5;color:⟦값:회색-8⟧;overflow-wrap:anywhere', (m[2] ? m[2] + ' ' : '') + m[3]); }   /* 알림 상자 */
+      else if ((m = /^> \[!(\w*)\|([^\]]*)\] ?(.*)$/.exec(t))) { ol = 0; const BGC = { '': '⟦값:회색-2|글자⟧', gray: '⟦값:회색-2|글자⟧', brown: '#F4EEEE', orange: '#FBECDD', yellow: '#FBF3DB', green: '#EDF3EC', blue: '#E7F3F8', purple: '#F6F3F9', pink: '#FAF1F5', red: '#FDEBEC' }; mk('padding:⟦값:간격-기본⟧px ⟦값:간격-칸여백⟧px;background:' + (BGC[m[1]] || BGC['']) + ';border-radius:⟦값:모서리-단추⟧px;font-size:⟦값:글자-14⟧px;line-height:1.5;color:⟦값:회색-8⟧;overflow-wrap:anywhere', (m[2] ? m[2] + ' ' : '') + m[3]); }   /* 알림 상자 */
       else if ((m = /^> ?(.*)$/.exec(t))) { ol = 0; mk('padding:⟦값:간격-기본⟧px 12px;border-left:3px solid ⟦값:회색-3⟧;background:#F7F7F5;border-radius:⟦값:모서리-작은⟧px;font-size:⟦값:글자-14⟧px;line-height:1.5;color:⟦값:회색-8⟧;overflow-wrap:anywhere', m[1]); }
       else { ol = 0; mk('font-size:⟦값:글자-14⟧px;line-height:1.5;color:⟦값:회색-8⟧;overflow-wrap:anywhere', t); }
     });
@@ -149,7 +149,7 @@
     const stu = S.recStuFor === name && S.recStu ? S.recStu : [meV], md = S.recDraft || '', can = !!md.trim() || (isC && !edx && at > now);
     const sig = this.recSlashList(S.recSl);
     // 칩 = 부품 결정 4 선택 색(⟦값:파랑-2|글자⟧ · ⟦값:파랑-7|글자⟧ · 700), 안 고른 칩은 옅은 회색 바탕 · 테두리 없음
-    const chip = (label, on, pick, extra) => Object.assign({ label, pick, on: on ? 'true' : 'false', bg: on ? '⟦값:강조-연한바탕⟧' : '#F1F0ED', bg2: on ? '⟦값:강조-연한바탕⟧' : '⟦값:회색-1⟧', ink: on ? '⟦값:강조⟧' : '⟦값:회색-8|글자⟧', wt: on ? 700 : 500, cur: edx ? 'default' : 'pointer',
+    const chip = (label, on, pick, extra) => Object.assign({ label, pick, on: on ? 'true' : 'false', bg: on ? '⟦값:강조-연한바탕⟧' : '⟦값:회색-2|글자⟧', bg2: on ? '⟦값:강조-연한바탕⟧' : '⟦값:회색-1⟧', ink: on ? '⟦값:강조⟧' : '⟦값:회색-8|글자⟧', wt: on ? 700 : 500, cur: edx ? 'default' : 'pointer',
       sbg: on ? '⟦값:회색-1⟧' : 'transparent', sink: on ? '⟦값:회색-9|글자⟧' : '⟦값:회색-6|글자⟧', ssh: on ? '0 1px 2px rgba(31,30,27,.08)' : 'none' }, extra || {});   /* s* = 알약 묶음(탭 층 규칙 8, 대표 261209) */
     // ── 속성 태그 한 줄(대표 261209 "라벨 없이 바로 선택" · "열리는 창은 실제 입력창 디자인으로") — 값은 recSubs · 상대 · 방식 · 일시(대표 확정 261208), 색 하나씩 ──
     const COL = { '등록 상담': '보라', '어머니': '분홍', '아버지': '파랑', '기타': '회색' }, OC = [this.optColMap ? this.optColMap('정규상담 세부', '상담 단계', '학생 메모 구분') : {}, this.optColMap ? this.optColMap('상담 방식') : {}];   /* 구분 · 세부 · 방식 색 = 옵션 목록(대표 261220) — 목록이 없는 것(상대)만 여기   /* 색은 옵션 팔레트 이름으로(상담 구분 = 상담 표 기준: 학생 파랑 · 학부모 주황, 대표 261211) */
@@ -162,7 +162,7 @@
         setTimeout(() => { if (this._rddAway) { window.addEventListener('pointerdown', this._rddAway, true); window.addEventListener('keydown', this._rddKey, true); } }, 0); } };
     const ddPick = (fn) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); fn(); ddClose(); };
     const tagOf = (key, nm, label, dot) => Object.assign(tg(label, dot), { key, nm, open: dd && dd.k === key ? 'true' : 'false', ring: dd && dd.k === key ? '0 0 0 2px #C9D6F2' : 'none', cur: 'pointer', tog: ddOpen(key) });
-    const atT = this.recFmt(at), recTags = isC ? [tagOf('sub', '구분', sub)].concat(isP ? [tagOf('who', '상대', who, 1)] : [], [Object.assign(tagOf('at', '일시', atT), { bg: '#F1F0ED', ink: '⟦값:회색-7|글자⟧', dotOn: false })]) : [tagOf('sub', '구분', sub)];
+    const atT = this.recFmt(at), recTags = isC ? [tagOf('sub', '구분', sub)].concat(isP ? [tagOf('who', '상대', who, 1)] : [], [Object.assign(tagOf('at', '일시', atT), { bg: '⟦값:회색-2|글자⟧', ink: '⟦값:회색-7|글자⟧', dotOn: false })]) : [tagOf('sub', '구분', sub)];
     const ddOpts = !dd ? [] : dd.k === 'sub' ? [['상담', this.recSubs()['상담']], ['메모', this.recSubs()['메모']]].reduce((o, [g, L]) => o.concat(L.map((k, i) => [k, sub === k, () => this.setState({ recSub: k, recAt: g === '상담' ? (S.recAt || this.recNow()) : S.recAt, recSl: null }), 0, i ? '' : g])), []) : dd.k === 'who' ? ['어머니', '아버지', '기타'].map((k) => [k, who === k, () => this.setState({ recWho: k }), 1]) : dd.k === 'how' ? ['방문', '전화', '문자'].map((k) => [k, how === k, () => this.setState({ recHow: k }), 1]) : [];
     const ddVals = { recTags, recDdOn: !!dd, recDdNm: dd ? ({ sub: '구분', who: '상대', how: '방식', at: '일시' })[dd.k] + ' 고르기' : '', recDdX: dd ? dd.x : 0, recDdY: dd ? dd.y : 0, recDdAtOn: !!dd && dd.k === 'at',
       recDdItems: ddOpts.map(([k, on, fn, dot, hd]) => Object.assign(tg(k, dot), { hd: hd || '', hdOn: !!hd, on: on ? 'true' : 'false', sel: on, rbg: on ? '#F1F4FB' : 'transparent', pick: ddPick(fn) })),

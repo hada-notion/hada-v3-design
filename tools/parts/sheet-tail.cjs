@@ -13,9 +13,9 @@ const A = require("./gen-a-lib.cjs");
 const { C, esc, SUB, LINE, WHITE, WELL, ACC, BODY, INK } = A;
 const ROOT = path.join(__dirname, "..", "..");
 
-const code = (k) => `<code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:${WELL};padding:1px 5px;border-radius:4px">${esc(k)}</code>`;
+const code = (k) => `<code style="font-family:ui-monospace,Consolas,monospace;font-size:12px;background:${WELL};padding:1px 5px;border-radius:⟦값:모서리-작은⟧px">${esc(k)}</code>`;
 const tx = `font-size:13px;line-height:1.8;color:${BODY}`;
-const shell = (tag, n, t, inner) => `<section data-tail="${tag}" style="grid-column:1 / -1;width:100%;box-sizing:border-box;background:${WHITE};border:1px solid ${LINE};border-radius:16px;padding:24px 28px;display:flex;flex-direction:column;gap:12px;color:${INK}"><div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:13px;font-weight:700;color:${ACC}">${n}</span><span style="font-size:17px;font-weight:700">${t}</span></div>${inner}</section>`;
+const shell = (tag, n, t, inner) => `<section data-tail="${tag}" style="grid-column:1 / -1;width:100%;box-sizing:border-box;background:${WHITE};border:1px solid ${LINE};border-radius:16px;padding:24px 28px;display:flex;flex-direction:column;gap:12px;color:${INK}"><div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:13px;font-weight:⟦값:굵기-700⟧;color:${ACC}">${n}</span><span style="font-size:17px;font-weight:⟦값:굵기-700⟧">${t}</span></div>${inner}</section>`;
 
 // 입력 값 규격 이름이 코드에 있는지 확인: 이름 첫 낱말(영문 · 숫자 · _ · $)을 뽑아 check 파일 글에서 찾음
 const verify = (id, vals, check) => {

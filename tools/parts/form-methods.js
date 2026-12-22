@@ -14,18 +14,18 @@
       rows.push({ isH: true, isF: false, label: sec.title, tc: accentC, bt: si ? '1px solid #DAD8D2' : '0', pt: si ? '16px' : '0', mt: si ? '18px' : '0' });
       (sec.rows || []).forEach((r) => {
         const typ = r.type || 'text', editing = E === r.id, val = cur(r);
-        const base = { isH: false, isF: true, bt: '0', pt: '0', mt: '0', id: r.id, label: r.label, req: !!r.req, hintOn: !!r.hint, hint: r.hint || '', helpOn: !!r.help, help: r.help || '', ph: r.ph || '', isView: false, isEdit: false, isSel: false, isTog: false, isImg: false, hasImg: false, noImg: false, src: '', imgBtn: '', imgOpen: () => {}, imgDel: () => {}, accent: accentC, show: '', ink: '⟦값:회색-9|글자⟧', val: '', opts: [], act: '1', hi: editing ? '1' : '0', type: () => {}, key: () => {}, change: () => {}, pick: () => {}, save: () => {}, on: false, bg: '#CFCCC5', x: 0 };
+        const base = { isH: false, isF: true, bt: '0', pt: '0', mt: '0', id: r.id, label: r.label, req: !!r.req, hintOn: !!r.hint, hint: r.hint || '', helpOn: !!r.help, help: r.help || '', ph: r.ph || '', isView: false, isEdit: false, isSel: false, isTog: false, isImg: false, hasImg: false, noImg: false, src: '', imgBtn: '', imgOpen: () => {}, imgDel: () => {}, accent: accentC, show: '', ink: '⟦값:회색-9|글자⟧', val: '', opts: [], act: '1', hi: editing ? '1' : '0', type: () => {}, key: () => {}, change: () => {}, pick: () => {}, save: () => {}, on: false, bg: '⟦값:회색-3|글자⟧', x: 0 };
         if (typ === 'image') {   /* 사진 줄: 미리보기 + 업로드/바꾸기 + 삭제. 값 = 데이터 URL(없으면 빈 값). 올린 파일은 300KB 안으로 자동 축소해 save(값) */
           const has = String(r.value || '').indexOf('data:image/') === 0;
           rows.push(Object.assign(base, { isImg: true, hasImg: has, noImg: !has, src: has ? r.value : '', imgBtn: has ? '사진 바꾸기' : '사진 업로드',
             imgOpen: () => this.filePick({ accept: 'image/*' }, (P, rej) => { if (!P.length) { if (rej && this.flash) this.flash('이미지 파일만 올릴 수 있습니다'); return; } this.imgShrink(P[0], { max: 1280, q: 0.85, maxKB: 300 }, (u) => { if (r.save) r.save(u); }); }),   /* 그림 고르기 · 줄이기 = 공용 filePick · imgShrink(field-lib, 대표 작업 261213 ①) */
             imgDel: () => { if (r.save) r.save(''); } }));
           return; }
-        if (typ === 'toggle') { const on = !!r.value; rows.push(Object.assign(base, { isTog: true, on, bg: on ? accentC : '#CFCCC5', x: on ? 14 : 0, pick: () => { if (r.save) r.save(!on); } })); return; }
+        if (typ === 'toggle') { const on = !!r.value; rows.push(Object.assign(base, { isTog: true, on, bg: on ? accentC : '⟦값:회색-3|글자⟧', x: on ? 14 : 0, pick: () => { if (r.save) r.save(!on); } })); return; }
         const icOf = (ic) => { const s = String(ic || ''), img = /^(data:image|https?:|\/|\.\.?\/)/.test(s) || /\.(png|jpe?g|gif|webp|svg)(\?|$)/i.test(s); return { icT: !!s && !img, icI: !!s && img, icV: s }; };
         if (typ === 'select') {   /* 앱 공용 고르기 창 모양(둥글기 12 · 안쪽 8 · 줄 36px · 고른 줄 #F1F4FB + ✓) — 브라우저 기본 select 안 씀(대표 261211) */
           const open = st.frmO === r.id, shut = () => this.setState({ frmO: null });
-          rows.push(Object.assign(base, { isSel: true, hintOn: false, show: has0(val) ? val : empty, open: open ? 'true' : 'false', openOn: open, ring: open ? '2px' : '0', ringC: open ? accentC : '#CFCCC5', chevO: open ? '1' : '0',
+          rows.push(Object.assign(base, { isSel: true, hintOn: false, show: has0(val) ? val : empty, open: open ? 'true' : 'false', openOn: open, ring: open ? '2px' : '0', ringC: open ? accentC : '⟦값:회색-3|글자⟧', chevO: open ? '1' : '0',
             toggle: () => this.setState({ frmO: this.state.frmO === r.id ? null : r.id }), close: shut, key: (e) => { if (e && e.key === 'Escape' && this.state.frmO === r.id) shut(); },
             opts: (r.options || []).map((o0) => { const o = o0 && typeof o0 === 'object' ? o0.v : o0, ic = o0 && typeof o0 === 'object' ? o0.ic : ''; return Object.assign({ v: o, sel: o === r.value, bg: o === r.value ? '#F1F4FB' : 'transparent', ck: o === r.value ? accentC : 'transparent', pick: () => { shut(); if (o !== r.value && r.save) r.save(o); } }, icOf(ic)); }) }, icOf(((r.options || []).map((o0) => (o0 && typeof o0 === 'object' ? o0 : { v: o0 })).find((o0) => o0.v === r.value) || {}).ic, 'f'))); return; }
         const has = String(val).trim() !== '';

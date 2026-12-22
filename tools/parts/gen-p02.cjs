@@ -49,8 +49,8 @@ const rows = fnTable(GATE_PARTS, "GP").filter((r) => used.includes(r[0].slice(3)
 const vals = [["G.name", "글", "예시 사용자", "인사 '<이름>님, 어서 오세요'"], ["G.lastBr", "관 번호", "0", "마지막으로 쓴 관 — 맨 위 · on(강조 테두리)"], ["G.seenBr", "{ 관 번호: 'YYYY-MM-DD' }", "{ 0: '2026-12-12' }", "관 줄 설명 끝 '· 최근 접속 …'(seenTxt)"], ["BRS", "[번호, 이름, 설명, 바탕색, 글자색]×n", "[0, '본관', '', 파랑-2, 파랑-7]", "관 목록 — 전체 관은 번호 -1(관이 둘 이상일 때만)"], ["PH", "{ 관 번호: 사진 주소 }", "{ 0: data:image/webp… }", "외관 사진 — 없는 관은 강조색 바탕"], ["S.ph", "관 번호", "0", "지금 보이는 사진 관(올리기 단추가 이 관 몫)"], ["S.prof", "참/거짓", "false", "프로필 메뉴 열림"]];
 secs.push(whereCard("04", "C-P02", "입구(build-app.cjs)가 로그인 뒤 · 관이 정해지기 전에 gate-branch.js 로 이 화면을 그림 — 관 줄 · 맞이 칸 모양은 GP.* 와 입구 CSS 한 곳."));
 secs.push(card("05", "입력 값 규격", "앞 표 = 이 장이 쓰는 GP 함수(tools/app/gate-parts.js 앞 주석), 뒤 표 = gate-branch.js 가 읽는 입구 값.",
-  `<div style="font-size:13px;font-weight:700;color:${TXT}">GP 함수 — 이름 · 인자 · 뜻</div>` + tbl(["이름", "받는 값(인자)", "뜻"], rows, [150, 260, 0]) +
-  `<div style="font-size:13px;font-weight:700;color:${TXT};margin-top:6px">입구 값 — 이름 · 형 · 예 · 뜻</div>` + tbl(["이름", "형", "예", "뜻"], vals, [150, 230, 220, 0])));
+  `<div style="font-size:13px;font-weight:⟦값:굵기-700⟧;color:${TXT}">GP 함수 — 이름 · 인자 · 뜻</div>` + tbl(["이름", "받는 값(인자)", "뜻"], rows, [150, 260, 0]) +
+  `<div style="font-size:13px;font-weight:⟦값:굵기-700⟧;color:${TXT};margin-top:6px">입구 값 — 이름 · 형 · 예 · 뜻</div>` + tbl(["이름", "형", "예", "뜻"], vals, [150, 230, 220, 0])));
 const H2 = parseInt(process.argv[3]) || 4200;
 require("fs").writeFileSync(process.argv[2], shell({ htmlTitle: "관 선택 부품 C-P02", title: "C-P02 · 관 선택 부품 (실제 입구 부품)",
   lead: `앱 입구 관 선택이 실제 쓰는 ${code("tools/app/gate-branch.js")} · ${code("tools/app/gate-parts.js")} · 입구 CSS · 틀 프로필 원본을 생성기(gen-p02.cjs)가 읽어 예시 값으로 그린 장입니다 — 짝 화면은 C-S02. 옛 손그림 판은 '이전' 탭.`,

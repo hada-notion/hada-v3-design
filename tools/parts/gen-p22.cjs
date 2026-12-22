@@ -7,20 +7,20 @@ const cb = L.cbSheet;
 // 비활성 주 버튼 = #EFEEEB + #6B6962(점검 E13)
 const btn = (t, kind, o) => kind === "off" ? btn0(t, kind, o).replace(`color:${PH}`, `color:${G}`) : btn0(t, kind, o);
 
-const head = (n, t, sub, on) => `<div style="display:flex;align-items:center;gap:8px"><span style="width:20px;height:20px;border-radius:50%;box-sizing:border-box;${on ? `background:${A};color:#FFFFFF;` : `background:${SEL};color:${A};`}display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex:none">${n}</span><span style="font-size:13px;font-weight:700">${t}</span><span style="font-size:12px;color:${G}">${sub || ""}</span></div>`;
-const seg = (on) => `<div style="display:inline-flex;border:1px solid ${BD};border-radius:6px;overflow:hidden;font-size:12px">${["반", "학년", "상태"].map((t) => `<span style="padding:5px 12px;${t === on ? `background:${SEL};color:${A};font-weight:700;` : `color:${GRAY};`}">${t}</span>`).join(`<span style="width:1px;background:${BD}"></span>`)}</div>`;
+const head = (n, t, sub, on) => `<div style="display:flex;align-items:center;gap:8px"><span style="width:20px;height:20px;border-radius:50%;box-sizing:border-box;${on ? `background:${A};color:⟦값:회색-1⟧;` : `background:${SEL};color:${A};`}display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:⟦값:굵기-700⟧;flex:none">${n}</span><span style="font-size:13px;font-weight:⟦값:굵기-700⟧">${t}</span><span style="font-size:12px;color:${G}">${sub || ""}</span></div>`;
+const seg = (on) => `<div style="display:inline-flex;border:1px solid ${BD};border-radius:6px;overflow:hidden;font-size:12px">${["반", "학년", "상태"].map((t) => `<span style="padding:5px 12px;${t === on ? `background:${SEL};color:${A};font-weight:⟦값:굵기-700⟧;` : `color:${GRAY};`}">${t}</span>`).join(`<span style="width:1px;background:${BD}"></span>`)}</div>`;
 const gchip = (t, n, mode) => {
-  if (mode === "part") return `<span style="height:32px;box-sizing:border-box;padding:0 10px;border-radius:6px;border:1px dashed ${A};background:#F4F6FC;color:${A};font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;white-space:nowrap">${t}<span style="font-size:12px;font-weight:500">${n}</span></span>`;
-  return chip(`${t} <span style="font-size:12px;font-weight:500;${mode === "on" ? "" : `color:${G};`}">${n}</span>`, mode);
+  if (mode === "part") return `<span style="height:32px;box-sizing:border-box;padding:0 10px;border-radius:6px;border:1px dashed ${A};background:#F4F6FC;color:${A};font-size:13px;font-weight:⟦값:굵기-700⟧;display:inline-flex;align-items:center;gap:6px;white-space:nowrap">${t}<span style="font-size:12px;font-weight:⟦값:굵기-500⟧">${n}</span></span>`;
+  return chip(`${t} <span style="font-size:12px;font-weight:⟦값:굵기-500⟧;${mode === "on" ? "" : `color:${G};`}">${n}</span>`, mode);
 };
-const src = { g: tag("묶음", GRAY, "#EFEEEB"), me: tag("직접", INFO, INFOB), out: tag("뺌", ERR, ERRB) };
-const row = (on, name, sub, kind, o = {}) => `<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid ${LN};${o.hv ? "background:#F1F4FB;" : ""}${o.focus ? `box-shadow:inset 0 0 0 2px ${A};` : ""}">${cb(on)}<span style="font-size:13px;font-weight:500;${kind === "out" ? `color:${PH};text-decoration:line-through;` : ""}">${name}</span>${kind ? src[kind] : ""}${o.extra || ""}<span style="flex:1;text-align:right;font-size:12px;color:${G};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sub}</span></div>`;
-const search = (v, focus) => `<div style="height:36px;box-sizing:border-box;border:1px solid ${focus ? A : BD};${focus ? `box-shadow:0 0 0 3px ${RING};` : ""}border-radius:8px;padding:0 10px;display:flex;align-items:center;gap:8px;font-size:13px;background:#FFFFFF">${ic("search", 14, G)}<span style="flex:1;color:${v ? INK : PH}">${v || "이름으로 넣기 · 빼기"}</span></div>`;
-const sum = (n, parts, o = {}) => `<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid ${LBD};background:${BG}"><div style="flex:1;line-height:1.45"><div style="font-size:14px;font-weight:700">${n ? `대상 ${n}명` : "대상 없음"}</div><div style="font-size:12px;color:${G}">${parts}</div></div>${btn(o.next || "다음", n ? "pri" : "off")}</div>`;
-const panel = (inner, w = 520) => `<div style="width:${w}px;box-sizing:border-box;background:#FFFFFF;border:1px solid ${LBD};border-radius:12px;overflow:hidden;display:flex;flex-direction:column">${inner}</div>`;
+const src = { g: tag("묶음", GRAY, "⟦값:회색-2|글자⟧"), me: tag("직접", INFO, INFOB), out: tag("뺌", ERR, ERRB) };
+const row = (on, name, sub, kind, o = {}) => `<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid ${LN};${o.hv ? "background:#F1F4FB;" : ""}${o.focus ? `box-shadow:inset 0 0 0 2px ${A};` : ""}">${cb(on)}<span style="font-size:13px;font-weight:⟦값:굵기-500⟧;${kind === "out" ? `color:${PH};text-decoration:line-through;` : ""}">${name}</span>${kind ? src[kind] : ""}${o.extra || ""}<span style="flex:1;text-align:right;font-size:12px;color:${G};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sub}</span></div>`;
+const search = (v, focus) => `<div style="height:36px;box-sizing:border-box;border:1px solid ${focus ? A : BD};${focus ? `box-shadow:0 0 0 3px ${RING};` : ""}border-radius:⟦값:모서리-기본⟧px;padding:0 10px;display:flex;align-items:center;gap:8px;font-size:13px;background:⟦값:회색-1⟧">${ic("search", 14, G)}<span style="flex:1;color:${v ? INK : PH}">${v || "이름으로 넣기 · 빼기"}</span></div>`;
+const sum = (n, parts, o = {}) => `<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid ${LBD};background:${BG}"><div style="flex:1;line-height:1.45"><div style="font-size:14px;font-weight:⟦값:굵기-700⟧">${n ? `대상 ${n}명` : "대상 없음"}</div><div style="font-size:12px;color:${G}">${parts}</div></div>${btn(o.next || "다음", n ? "pri" : "off")}</div>`;
+const panel = (inner, w = 520) => `<div style="width:${w}px;box-sizing:border-box;background:⟦값:회색-1⟧;border:1px solid ${LBD};border-radius:⟦값:모서리-큰⟧px;overflow:hidden;display:flex;flex-direction:column">${inner}</div>`;
 const sec = (inner, dim) => `<div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px;${dim ? "opacity:.45;" : ""}border-top:1px solid ${LN}">${inner}</div>`;
-const top = (t) => `<div style="display:flex;align-items:center;gap:8px;padding:14px;"><span style="font-size:15px;font-weight:700;flex:1">${t}</span><span style="color:${G};display:flex">${ic("x", 16)}</span></div>`;
-const list = (rows) => `<div style="border:1px solid ${LBD};border-radius:8px;overflow:hidden;margin-top:-1px"><div style="display:flex;align-items:center;gap:10px;padding:7px 12px;background:${BG};font-size:12px;color:${G}">${cb(false, true)}<span style="flex:1">학생</span><span>소속</span></div>${rows.join("").replace(`border-top:1px solid ${LN};`, `border-top:1px solid ${LN};`)}</div>`;
+const top = (t) => `<div style="display:flex;align-items:center;gap:8px;padding:14px;"><span style="font-size:15px;font-weight:⟦값:굵기-700⟧;flex:1">${t}</span><span style="color:${G};display:flex">${ic("x", 16)}</span></div>`;
+const list = (rows) => `<div style="border:1px solid ${LBD};border-radius:⟦값:모서리-기본⟧px;overflow:hidden;margin-top:-1px"><div style="display:flex;align-items:center;gap:10px;padding:7px 12px;background:${BG};font-size:12px;color:${G}">${cb(false, true)}<span style="flex:1">학생</span><span>소속</span></div>${rows.join("").replace(`border-top:1px solid ${LN};`, `border-top:1px solid ${LN};`)}</div>`;
 
 // 01 한 판 세 단계
 const p1 = panel(top("알림톡 대상 고르기") +
@@ -63,13 +63,13 @@ const c02 = card("02", "묶음 칩", "2단계 묶음 줄.", "칩 안에 이름 +
 
 // 03 개인 줄
 const c03 = card("03", "개인 줄 — 어떻게 들어왔나", "3단계 목록 · 발송 확인 창 대상 목록.", "줄마다 들어온 길을 꼬리표로: 묶음(회색) · 직접(파랑) · 뺌(빨강, 취소선). 소속은 오른쪽 회색, 두 반이면 \" · \"로 잇기.",
-  well(`<div style="width:500px;border:1px solid ${LBD};border-radius:8px;overflow:hidden;background:#FFFFFF">${[
+  well(`<div style="width:500px;border:1px solid ${LBD};border-radius:⟦값:모서리-기본⟧px;overflow:hidden;background:⟦값:회색-1⟧">${[
     row(true, "김서연", "중2 수학 A반", "g"),
     row(true, "윤민준", "중2 수학 A반 · 중3 영어", "g", { extra: `<span style="font-size:11px;color:${G}">두 묶음 · 한 번만</span>` }),
     row(true, "노서윤", "고1 과학", "me"),
     row(false, "고하준", "중2 수학 A반", "out"),
     row(true, "권지우", "중3 영어", "g", { extra: dot(WARN, "보호자 연락처 없음") }),
-    row(true, "강하은", "중3 영어", "g", { extra: tag("12월 20일 퇴원", GRAY, "#EFEEEB") }),
+    row(true, "강하은", "중3 영어", "g", { extra: tag("12월 20일 퇴원", GRAY, "⟦값:회색-2|글자⟧") }),
     row(true, "서시우", "중2 수학 A반", "g", { focus: true }),
   ].join("")}</div>`, true) + ul([
     "줄 높이 36px, 체크 16px(cbSync 방식 — 표시 = 상태). 줄 전체를 눌러도 체크가 바뀜. " + KS("Space") + " = 체크, " + KS("↑") + " " + KS("↓") + " = 줄 옮김.",
@@ -80,17 +80,17 @@ const c03 = card("03", "개인 줄 — 어떻게 들어왔나", "3단계 목록 
 // 04 요약 줄
 const c04 = card("04", "요약 줄", "패널 바닥(늘 보임).", "큰 글자 = 최종 인원, 작은 글자 = 어떻게 모였나. 0명이면 다음 단추 막힘. 경고가 있으면 주황 줄을 위에 하나 더.",
   well([
-    st("아직 없음", `<div style="width:500px;border:1px solid ${LBD};border-radius:8px;overflow:hidden">${sum(0, "기간 → 묶음을 고르면 숫자가 생깁니다")}</div>`),
-    st("묶음만", `<div style="width:500px;border:1px solid ${LBD};border-radius:8px;overflow:hidden">${sum(6, "중2 수학 A반 4 · 중3 영어 3 · 겹친 1명은 한 번만")}</div>`),
-    st("넣고 뺌", `<div style="width:500px;border:1px solid ${LBD};border-radius:8px;overflow:hidden">${sum(6, "묶음 6 + 직접 넣음 1 − 뺌 1")}</div>`),
-    st("경고 있음", `<div style="width:500px;border:1px solid ${LBD};border-radius:8px;overflow:hidden"><div style="display:flex;align-items:center;gap:8px;padding:8px 14px;background:${WARNB};color:${WARN};font-size:12px;font-weight:500">${ic("alert", 14)}<span style="flex:1">1명은 보호자 연락처가 없어 보내지 못합니다</span><span style="font-weight:700">그 학생 보기</span></div>${sum(6, "묶음 6 + 직접 넣음 1 − 뺌 1 · 보낼 수 있는 사람 5")}</div>`),
+    st("아직 없음", `<div style="width:500px;border:1px solid ${LBD};border-radius:⟦값:모서리-기본⟧px;overflow:hidden">${sum(0, "기간 → 묶음을 고르면 숫자가 생깁니다")}</div>`),
+    st("묶음만", `<div style="width:500px;border:1px solid ${LBD};border-radius:⟦값:모서리-기본⟧px;overflow:hidden">${sum(6, "중2 수학 A반 4 · 중3 영어 3 · 겹친 1명은 한 번만")}</div>`),
+    st("넣고 뺌", `<div style="width:500px;border:1px solid ${LBD};border-radius:⟦값:모서리-기본⟧px;overflow:hidden">${sum(6, "묶음 6 + 직접 넣음 1 − 뺌 1")}</div>`),
+    st("경고 있음", `<div style="width:500px;border:1px solid ${LBD};border-radius:⟦값:모서리-기본⟧px;overflow:hidden"><div style="display:flex;align-items:center;gap:8px;padding:8px 14px;background:${WARNB};color:${WARN};font-size:12px;font-weight:⟦값:굵기-500⟧">${ic("alert", 14)}<span style="flex:1">1명은 보호자 연락처가 없어 보내지 못합니다</span><span style="font-weight:⟦값:굵기-700⟧">그 학생 보기</span></div>${sum(6, "묶음 6 + 직접 넣음 1 − 뺌 1 · 보낼 수 있는 사람 5")}</div>`),
   ].join(""), true) + ul([
     "\"다음\" 글자는 쓰임마다: 알림톡 = \"미리보기\", 리포트 = \"리포트 제작\", 인쇄 = \"인쇄 미리보기\". 여기서 바로 보내지 않음 — 발송은 늘 다음 화면의 명시 버튼(C-P23).",
     "고른 대상은 쓰임이 끝날 때까지 기억(뒤로 와도 그대로). 창을 닫으면 버림.",
   ]));
 
 // 05 빈 · 막힘
-const emptyBox = (iconName, t, sub, act) => `<div style="width:380px;box-sizing:border-box;border:1px dashed ${BD};border-radius:10px;background:#FFFFFF;padding:22px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">${ic(iconName, 20, G)}<span style="font-size:13px;font-weight:500">${t}</span><span style="font-size:12px;color:${G};line-height:1.6">${sub}</span>${act || ""}</div>`;
+const emptyBox = (iconName, t, sub, act) => `<div style="width:380px;box-sizing:border-box;border:1px dashed ${BD};border-radius:10px;background:⟦값:회색-1⟧;padding:22px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">${ic(iconName, 20, G)}<span style="font-size:13px;font-weight:⟦값:굵기-500⟧">${t}</span><span style="font-size:12px;color:${G};line-height:1.6">${sub}</span>${act || ""}</div>`;
 const c05 = card("05", "빈 결과 · 막힘", "기간·묶음·찾기 결과가 없을 때.", "왜 없는지 + 다음에 할 일 하나. 빈 칸만 두지 않음.",
   well([
     st("기간에 수업 없음", emptyBox("cal", "이 기간에는 수업이 없습니다", "12월 25일 - 12월 25일 · 기간을 넓혀 보세요", L.textBtn("기간 바꾸기"))),

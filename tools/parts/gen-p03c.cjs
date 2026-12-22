@@ -66,7 +66,7 @@ const sideBox = (K, inner, h) => bx(RAW[K].sideW + "px", "56px minmax(134px,auto
 const popBox = (w, h, hdrK, inner) => `<div style="position:relative;width:${w}px;height:${h}px;box-sizing:border-box;overflow:hidden;background:${WH};color:${INK};font-family:'Noto Sans KR',system-ui,sans-serif;box-shadow:0 0 0 1px ${EDGE};transform:translateZ(0)">${hdrK ? `<div style="position:absolute;right:0;top:0;width:1000px;height:56px;display:grid;grid-template-columns:0 1fr 0;grid-template-rows:56px">${P("tb", hdrK)}</div>` : ""}${inner}</div>`;
 const row = (...a) => `<div style="display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap">${a.join("")}</div>`;
 const oldDesc = (n) => L.old("C-P03c", n).match(/line-height:1\.6;margin-top:2px;max-width:1100px">([\s\S]*?)<\/div><\/div>/)[1];
-const now = (t) => `<div style="margin-top:8px;padding:8px 12px;border-radius:8px;background:${C("회색-1.5")};color:${SUB}"><b style="color:${MID}">앱 지금(틀 원본)</b> — ${t}</div>`;
+const now = (t) => `<div style="margin-top:8px;padding:8px 12px;border-radius:⟦값:모서리-기본⟧px;background:${C("회색-1.5")};color:${SUB}"><b style="color:${MID}">앱 지금(틀 원본)</b> — ${t}</div>`;
 const about = (n, extra) => `${oldDesc(n)}${extra ? now(extra) : ""}`;
 
 // ── 카드 ──

@@ -202,7 +202,7 @@ const c09 = card("13", "보기 설정 — 캘린더 칸", "[레이아웃] 팝오
   ].join(""), false), true);
 
 // ---------- 빈 보기 ----------
-const clip = (n, h) => `<div style="height:${h}px;overflow:hidden;border-radius:8px;background:#FFFFFF">${S(n)}</div>`;
+const clip = (n, h) => `<div style="height:${h}px;overflow:hidden;border-radius:⟦값:모서리-기본⟧px;background:⟦값:회색-1⟧">${S(n)}</div>`;
 const c09b = card("14", "빈 보기 — 표", "공용 표 탭에 줄이 하나도 없을 때(학생 재원생 · 신규문의 탭, 예시 데이터를 비운 상태).",
   "명세 tabs[].empty 하나로: 추가 되는 탭 = 빈 줄 안내 + [+ 추가], 추가 안 되는 탭 = 안내(이 탭에 오는 법 how) + 하러 갈 일 단추(go) + 화면 매뉴얼. 옆으로 넘겨도 왼쪽에 남음(sticky).",
   well([
@@ -271,7 +271,7 @@ const c14p = part("06-3", "오른쪽 끝 = 체크 — 할 일(명세만 다름)"
   ]), true);
 
 // ---------- 06 목록 · 오른쪽 끝(배지 · 날짜 · 숫자 · 체크) — 목록 카드 + 체크 카드 두 장을 한 장으로(261212 대표, 합치기 전 cal-std bff15f851) ----------
-const sub = (p) => `<div style="margin-top:8px;padding-top:16px;border-top:⟦값:선-구분⟧;display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:12px;font-weight:700;color:${A}">${p.no}</span><span style="font-size:15px;font-weight:700">${p.title}</span></div><div style="display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.7;color:⟦값:회색-8⟧"><div style="display:flex;gap:10px"><span style="width:44px;flex:none;font-weight:700;color:${G}">쓰는 곳</span><span style="flex:1">${p.where}</span></div><div style="display:flex;gap:10px"><span style="width:44px;flex:none;font-weight:700;color:${G}">규칙</span><span style="flex:1">${p.rule}</span></div></div>${p.body}</div>`;
+const sub = (p) => `<div style="margin-top:8px;padding-top:16px;border-top:⟦값:선-구분⟧;display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:12px;font-weight:⟦값:굵기-700⟧;color:${A}">${p.no}</span><span style="font-size:15px;font-weight:⟦값:굵기-700⟧">${p.title}</span></div><div style="display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.7;color:⟦값:회색-8⟧"><div style="display:flex;gap:10px"><span style="width:44px;flex:none;font-weight:⟦값:굵기-700⟧;color:${G}">쓰는 곳</span><span style="flex:1">${p.where}</span></div><div style="display:flex;gap:10px"><span style="width:44px;flex:none;font-weight:⟦값:굵기-700⟧;color:${G}">규칙</span><span style="flex:1">${p.rule}</span></div></div>${p.body}</div>`;
 const c05 = card("06", "목록 · 오른쪽 끝(배지 · 날짜 · 숫자 · 체크)", c05p.where + " 줄 끝(오른쪽 끝)에 보일 것은 보기 설정 '오른쪽 끝'에서 하나 — 배지 · 날짜 · 숫자 · 체크(06-2 · 06-3).", c05p.rule, c05p.body + sub(c13p) + sub(c14p), true);
 const gone = (no, title, to) => card(no, title + " → 06 으로 합침", "261212 대표 지시(\"공용 체크는 목록과 하나의 세션으로 합치자 · 에셋도 하나로\")로 06 '목록 · 오른쪽 끝(배지 · 날짜 · 숫자 · 체크)' 카드의 " + to + "로 옮김.", "옛 자리 — 되살리려면 cal-std bff15f851 의 tools/parts/gen-p37.cjs(카드 17 · 18). 규칙 문서 '체크 보기' 절도 '목록 · 오른쪽 끝' 절로 이름이 바뀜.", "", false);
 const c13 = gone("17", "체크 보기 — 출결", "06-2");

@@ -42,7 +42,7 @@
   /* 칩 색 규칙(대표 261220 '옵션에서 정한 색이 어디서나 같은 색'): 상태 = 값마다 정해진 고정색(명세 chip/optChip).
      고르기 칸 = 그 칸의 옵션 목록 색 — ① 명세가 준 옵션 색(optColOf · 연결 목록, 표시 _opt) ② 칸 선언 opt:'목록 이름' 또는 칸 이름과 같은 옵션 목록(optColOf). 처음 색도 그대로 보이고, 이름이 같아도 목록이 다르면 따로.
      목록이 없는 칸 = 칸이 가진 원본 색, 없으면 회색. 화면별 ⋯ 색 저장(hada-v3-optc)은 지움(대표 261220) */
-  optGrey() { return ['#EFEEEB', '⟦값:회색-7|글자⟧']; }   /* 색 없는 값의 회색 칩 한 쌍(표 칸 · 고르기 창 · 정보 탭 같은 것) */
+  optGrey() { return ['⟦값:회색-2|글자⟧', '⟦값:회색-7|글자⟧']; }   /* 색 없는 값의 회색 칩 한 쌍(표 칸 · 고르기 창 · 정보 탭 같은 것) */
   propChipOf(col, v, orig) { const G = this.optGrey(), c = ((this.COLS && this.COLS()) || []).concat((this.SPEC && this.SPEC().cols) || []).find((y) => y && y.name === col);
     if (c && this.colSt(c)) return this.stChip(this.colSt(c), v) || G;   /* 상태 칸 = 상태 장부 뜻의 색(필터칩 · 범례) */
     if (c && c.badge) { const d = this.optChipOf ? this.optChipOf(col, v) : null; return orig || d || G; }

@@ -18,7 +18,7 @@ vals.cf_done = ah({ title: "알림 보내기", okT: "보내기", items: [{ key: 
 const nt = (t, can) => ({ ntOn: true, ntText: t, ntCan: can, ntB: 0 });
 vals.nt_a = nt("저장했습니다", false); vals.nt_b = nt("예시 학생 A를 휴지통으로 이동했습니다", true);
 const putT = (name) => TOAST.replace(/\{\{(nt[A-Za-z]*)\}\}/g, "{{" + name + ".$1}}").replace("position:fixed;z-index:⟦값:층-창⟧;left:50%;bottom:{{" + name + ".ntB}}px;transform:translateX(-50%);", "position:relative;");
-const BX = (n, w, h) => `<div style="width:${w}px;height:${h}px;flex:none;overflow:hidden;border-radius:12px">${put(BOX, n, w, h)}</div>`;
+const BX = (n, w, h) => `<div style="width:${w}px;height:${h}px;flex:none;overflow:hidden;border-radius:⟦값:모서리-큰⟧px">${put(BOX, n, w, h)}</div>`;
 const where = (t) => esc(t);
 const secs = [
   section("01", "확인 창 — 되돌릴 수 없는 일 하나 (okTone: danger)", BX("cf_del", 520, 250), where("모든 화면 — 단추 줄 · 표 머리 '+ 추가'가 openConfirm / asBtns(confirm)로 연다. 위험 색은 toneDanger() 한 원본."), tbl2([["title", "예시 학생 A를 삭제할까요?"], ["body · bodyT", "되돌릴 수 없음 안내"], ["okT · okTone", "삭제 · danger(빨강)"]])),
