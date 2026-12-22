@@ -13,8 +13,8 @@ import { SRV } from "/v4/server/server.js"; import { viewSet } from "/v4/view/se
 window.hadaMe = { branches: [{ id: "b1", name: "예시 1관" }, { id: "b2", name: "예시 2관" }] };
 const DB = {}, OUT = new Set(), F = window.F = { DB, OUT, sent: [], how: null, wait: 0, BRANCH }; let made = 5;
 F.opts = [["gender", "남", "파랑"], ["gender", "여", "파랑"], ["student_status", "신규문의", "노랑"], ["student_status", "등록보류", "회색"], ["student_status", "등록예정", "초록"], ["student_status", "등록", "파랑"], ["student_status", "퇴원", "빨강"], ["inquiry_source", "전화", "파랑"], ["inquiry_source", "방문", "초록"], ["inquiry_source", "신청서", "주황"]].map((x, i) => ({ id: "o" + i, list_key: x[0], name: x[1], color: x[2], ord: String(i) }));
-const base = (o) => Object.assign({ name: null, birth: null, birth_estimated: "false", inquired_at: "2026-12-01 01:30:00+00", phone: null, on_hold: "false", school_id: null, gender: null, address: null, inquiry_source: null, grade_from: null, status: "신규문의" }, o), HI = F.HI = {}, TODAY = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });   /* HI = 학적 줄 */
-const NM = { sc1: "하다중학교", sc2: "하다고등학교" }, COL = { "이름": "name", "생년월일": "birth", "생년추정": "birth_estimated", "문의일": "inquired_at", "학생번호": "phone", "보류": "on_hold", "학교id": "school_id", "성별": "gender", "주소": "address", "문의경로": "inquiry_source", "학년기준": "grade_from" };
+const base = (o) => Object.assign({ name: null, birth: null, birth_estimated: "false", inquired_at: "2026-12-01 01:30:00+00", phone: null, on_hold: "false", school_id: null, gender: null, address: null, inquiry_source: null, remarks: null, grade_from: null, status: "신규문의" }, o), HI = F.HI = {}, TODAY = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });   /* HI = 학적 줄 */
+const NM = { sc1: "하다중학교", sc2: "하다고등학교" }, COL = { "이름": "name", "생년월일": "birth", "생년추정": "birth_estimated", "문의일": "inquired_at", "학생번호": "phone", "보류": "on_hold", "학교id": "school_id", "성별": "gender", "주소": "address", "문의경로": "inquiry_source", "학년기준": "grade_from", "특이사항": "remarks" };
 [["예시 하나", "등록"], ["예시 둘", "신규문의"], ["예시 셋", "퇴원"], ["예시 넷", "등록"], ["예시 다섯", "등록예정"]].forEach((x, i) => { DB["s" + (i + 1)] = base({ name: x[0], status: x[1], phone: "010-0000-000" + (i + 1), birth: i === 1 ? "2012-01-01" : "2013-05-06", birth_estimated: String(i === 1), grade_from: i === 1 ? "2018" : "2019" }); });
 const row = (id) => { const d = DB[id], C = { "학생id": { v: id }, "상태": { v: d.status }, "학교": { v: NM[d.school_id] || null, src: { t: "schools", id: d.school_id, c: "name" } }, "학년": { v: hadaPreview.gradeLabel(hadaPreview.gradeN(d, TODAY)) } }; Object.keys(COL).forEach((k) => { C[k] = { v: d[COL[k]], src: { t: "students", id, c: COL[k] } }; }); C["학교id"].src = d.school_id ? { t: "schools", id: d.school_id, c: "id" } : null; if (F.lock) delete C[F.lock].src; return { row: id, cells: C }; };
 const state = (id) => { const d = DB[id]; return { birth: d.birth, birth_estimated: d.birth_estimated === "true", grade_from: d.grade_from == null ? null : Number(d.grade_from), school_id: d.school_id, rows: (HI[id] || []).map((x) => Object.assign({}, x)) }; };
@@ -250,6 +250,15 @@ await t('옵션 고치기: 표 칸 · 보조창의 고르기 판에서 이름 ·
   await page.locator(M + '[data-pg="tool"][data-k="aside"]').click(); await wait(400); const openLine = async (n) => { await line(M + '.as ', n).click(); await wait(600); if (!(await page.locator('.pk-pop').count())) await line(M + '.as ', n).click(); await wait(); }; await openLine('문의 경로'); eq(await rows(), ['방문', '전화상담', '신청서', '현수막']); await shot('5-opt-aside'); await key('Escape');
   await openLine('성별'); await opt('남').click(); await wait(); eq(await page.locator('.pk-menu .pk-name, .pk-menu .pk-del').count(), 0, '정해진 값 = 색 · 순서만'); await key('Escape'); await key('Escape');
   await page.evaluate(() => { F.poor = true; return F.open(); }); await wait(); await show(); await wait(); await key('Enter'); await wait(); eq([await page.locator('.pk-pop .pk-row').count(), await page.locator('.pk-grip, .pk-more').count()], [4, 0], '권한이 없으면 고르기만');
+});
+
+await t('특이사항: 표의 맨 끝 열 · 긴 글 입력기(줄 바꿈 · 2000자) · remarks 로 저장 · 보조창 맨 끝 줄', async () => {
+  await page.evaluate(() => { F.poor = false; F.DB.s1.remarks = null; return F.open(); }); await wait(); await clear(); eq(await page.evaluate(() => F.tbl.state().order.slice(-1)[0]), '특이사항');
+  await page.evaluate(() => { F.tbl.send({ type: 'pick', row: 'srv:s1', col: '특이사항' }); F.tbl.show('srv:s1', '특이사항'); }); await wait(); await key('Enter'); await wait(); eq(await page.locator('textarea.in-lt, .in-lt textarea, textarea').first().getAttribute('maxlength'), '2000');
+  await page.keyboard.type('첫 줄'); await key('Shift+Enter'); await page.keyboard.type('둘째 줄'); await shot('6-remarks'); await key('Tab'); await wait(200);
+  eq((await sent('edits')).concat(await sent('edit')).flatMap((q) => q.items || [q]).map((x) => [x.src.t, x.src.c, x.value]), [['students', 'remarks', '첫 줄\n둘째 줄']]);
+  await page.evaluate(() => F.tbl.send({ type: 'pick', row: 'srv:s1', col: '특이사항' })); await wait(); if (!(await page.locator(M + '.as .if-r').count())) { await page.locator(M + '[data-pg="tool"][data-k="aside"]').click(); await wait(400); }
+  yes((await page.locator(M + '.as .if-r').last().innerText()).startsWith('특이사항'), await page.locator(M + '.as .if-r').last().innerText());
 });
 
 eq(errs, [], '쪽 오류');

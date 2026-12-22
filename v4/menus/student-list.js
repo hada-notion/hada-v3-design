@@ -44,6 +44,7 @@ const COLS = {
   "문의경로": { label: "문의 경로", names: ["유입 경로", "방문 경로", "알게 된 경로"], input: "고르기", ...option("문의경로", "inquiry_source"), c: "inquiry_source" },
   "수강생번호": auto("학생 번호"), "형제": auto("형제"), "남은보강": auto("남은 보강"),
   "보호자메모": guard("보호자 메모"),
+  "특이사항": { label: "특이사항", input: "긴글", max: 2000, c: "remarks" },   /* 상담 메모인 서버 칸 메모(memo)와 다른 칸 — 이 표에는 특이사항만 */
 };
 
 const STU = serverRows((op) => SRV.call(op), { view: "학생목록", eq: "학생id", table: "students", base: () => ({ branch_id: window.hadaMe.branches[BRANCH.cur()].id }), cols: COLS });

@@ -44,7 +44,7 @@ export function nudge(host, el) {
     const c = getComputedStyle(a); if (c.overflowY === "visible" && c.overflowX === "visible") continue;
     const b = a.getBoundingClientRect(); top = Math.max(top, b.top); bottom = Math.min(bottom, b.top + a.clientTop + a.clientHeight); right = Math.min(right, b.left + a.clientLeft + a.clientWidth);   /* 굴림 막대는 뺌 */
   }
-  const r = el.getBoundingClientRect(), x = r.right - (right - EDGE / 2), y = Math.min(r.bottom - (bottom - EDGE / 2), r.top - top);
-  if (x > 0) el.style.setProperty("--pop-x", -Math.round(x) + "px");
-  if (y > 0) el.style.setProperty("--pop-y", -Math.round(y) + "px");
+  const r = el.getBoundingClientRect(), x = r.right - right, y = Math.min(r.bottom - bottom, r.top - top);   /* 끝에 딱 맞는 칸은 그대로 두고, 넘칠 때만 조금 떼어 당김 */
+  if (x > 0) el.style.setProperty("--pop-x", -Math.round(x + EDGE / 2) + "px");
+  if (y > 0) el.style.setProperty("--pop-y", -Math.round(Math.min(y + EDGE / 2, r.top - top)) + "px");
 }

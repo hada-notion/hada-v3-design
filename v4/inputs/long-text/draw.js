@@ -77,7 +77,7 @@ export function longText(host, o, cb) {
     if (v.label) el.setAttribute("aria-label", v.label);
     if (v.invalid) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid");
     if (at) { const b = ed.getBoundingClientRect(), y = at.top - b.top + "px"; el.style.paddingTop = el.style.paddingBottom = y; el.style.paddingLeft = at.left - b.left + "px"; }   /* 글이 그 자리에서 열린다 — 여백을 따로 정하지 않고 보기 글 자리에 맞춤(대표 261223) */
-    if (edit) fit(); if (!own) nudge(host, el); else if (!edit && was) el.style.cssText = "";
+    if (edit) fit(); if (!own) { nudge(host, el); box.style.marginLeft = el.style.getPropertyValue("--pop-x"); box.style.top = el.offsetTop + el.offsetHeight + "px"; } else if (!edit && was) el.style.cssText = "";
     was = edit;
     const sig = v.fills.map((f) => f.k + "\n" + f.t).join("\n");
     if (sig !== fillSig) { fillSig = sig; fs.innerHTML = v.fills.map((f) => '<button type="button" class="in-lt-f" tabindex="-1" data-k="' + esc(f.k) + '" title="#{' + esc(f.k) + '} 넣기">' + esc(f.t) + "</button>").join(""); }
