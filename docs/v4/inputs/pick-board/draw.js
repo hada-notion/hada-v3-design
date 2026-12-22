@@ -8,11 +8,11 @@
 // 닫힌 모습: 옵션 = 색 칩(고정 10색 · 색 이름은 선택지의 c) · 이어진 값(kind 가 있는 값) = 밑줄 글. 자리가 무엇인지 모른다.
 // 모양 원본: tools/parts/tpl/pick-rows.html(줄 높이 32 · 묶음 머리 · 방향키 자리 바탕 · ✓) · tools/menus/parts/opt-lib.js optChipCss(칩 24 · 좌우 8 · 모서리 6 · 12/600) · tools/menus/parts/core/04-js.txt OPTPAL0(10색)
 //   · tools/menus/parts/title-row.html 칸 목록 상자(안쪽 4 · 모서리 큰 · 팝오버 그림자 · 폭 320까지) · 찾기 칸 = 시안 Inputs ③(높이 32 · 종이 바탕)
-import { css, esc, style } from "../../core/dom.js?v=48fac5b0";
-import { clipOf } from "../../core/pop.js?v=48fac5b0";
-import { icon } from "../../icons/icon.js?v=48fac5b0";
-import { faceCss } from "../face.js?v=48fac5b0";
-import * as L from "./logic.mjs?v=48fac5b0";
+import { css, esc, style } from "../../core/dom.js?v=57805542";
+import { clipOf } from "../../core/pop.js?v=57805542";
+import { icon } from "../../icons/icon.js?v=57805542";
+import { faceCss } from "../face.js?v=57805542";
+import * as L from "./logic.mjs?v=57805542";
 
 export const pickCss = css`
 .pk{box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);border-radius:var(--모서리-8);outline:none;cursor:pointer;font-size:var(--글자-14);color:var(--회색-9)}
