@@ -1,15 +1,13 @@
 // 학생의 가족 — 딸린 목록(view/sub-list.js) 선언 둘: 보호자 연락처 · 형제/자매. 형제 = 같은 보호자 줄을 쓰는 학생.
-//   familySubs({ call 창구, STU 학생 줄(server/rows.mjs), ask 물음 창 }) → [보호자 선언, 형제 선언] — 둘은 한 학생의 값 한 벌을 같이 봄
+//   familySubs({ call 창구, STU 학생 줄(server/rows.mjs), ask 물음 창, rel 관계 옵션 목록 { opts() → 선택지, edit(뒤(앞 이름, 새 이름)) → 고르기 판에서 고칠 자리 } }) → [보호자 선언, 형제 선언] — 둘은 한 학생의 값 한 벌을 같이 봄
 //   읽기 slice '연락처목록'(보호자id) · '학생목록'(보호자) · 저장 contactSave · siblingLink · siblingUnlink · 되돌리기 familyUndo. 약속 = 서버 저장소 docs/화면-창구-연결.md 판 135 · 규칙은 서버(docs/결정/db/보호자-형제-규칙.md)
 //   새 연락처는 번호를 적는 순간 저장. 번호가 같은 학생이 있으면 저절로 잇지 않고 묻기만. 우선 연락은 끄지 않고 다른 사람을 켜면 옮겨 감
 // 작동 원본: 서버 저장소 test/screen/v4-item.js · aside-window.html
-import { cellText, say } from "../server/rows.mjs?v=dc0e309e";
-import { shared, sideRows } from "../server/side-rows.mjs?v=dc0e309e";
-import "../server/hada-preview.js?v=dc0e309e";
+import { cellText, say } from "../server/rows.mjs?v=7dc5bf28";
+import { shared, sideRows } from "../server/side-rows.mjs?v=7dc5bf28";
 
-const REL = window.hadaPreview.relations, num = (t) => String(t || "").replace(/\D/g, ""), PRI = "is_primary";
-const CON = [
-  { key: "relation", label: "관계", input: "고르기", opts: REL.map((t) => ({ v: t, t })) },
+const num = (t) => String(t || "").replace(/\D/g, ""), PRI = "is_primary";
+const CON = [   /* 맨 앞에 관계 — 선택지가 살아 있는 목록이라 familySubs 안에서 붙임 */
   { key: "phone", label: "번호", input: "글", kind: "전화" },
   { key: "name", label: "이름", input: "글" },
   { key: "memo", label: "메모", input: "글" },
@@ -19,9 +17,10 @@ const SIB = [{ key: "who", label: "학생", input: "고르기", kind: "학생" }
 const SEEN = ["name:이름", "school:학교", "grade:학년", "status:상태"].map((t) => { const [key, label] = t.split(":"); return { key, label, input: "글", ro: "이 학생의 페이지에서 고칩니다" }; });   /* 이은 형제의 작은 창 = 보기만 */
 const KO = { school: "학교", grade: "학년", status: "상태" };
 let made = 0;   /* 새 연락처의 임시 열쇠 */
-export function familySubs({ call, STU, ask }) {
+export function familySubs({ call, STU, ask, rel }) {
+  const LIVE = new Set(), named = (from, to) => LIVE.forEach((f) => f(from, to)), COLS = [{ key: "relation", label: "관계", input: "고르기", opts: rel.opts, edit: () => rel.edit(named) }].concat(CON);   /* LIVE = 열려 있는 가족들 — 관계 이름을 바꾸면 그 줄도 같이 바뀜(서버와 같게) */
   const send = (op) => Promise.resolve(call(op)).then((r) => r || { ok: false, why: "net" }, () => ({ ok: false, why: "net" }));
-  const rank = (x) => (REL.indexOf(x.relation) + REL.length + 1) % (REL.length + 1), sorted = (L) => L.slice().sort((a, b) => rank(a) - rank(b) || (a.id < b.id ? -1 : 1));   /* 관계 목록 차례 · 목록 밖은 맨 뒤 */
+  const sorted = (L, R = rel.opts().map((o) => o.v), rank = (x) => (R.indexOf(x.relation) + R.length + 1) % (R.length + 1)) => L.slice().sort((a, b) => rank(a) - rank(b) || (a.id < b.id ? -1 : 1));   /* 관계 목록 차례 · 목록 밖은 맨 뒤 */
   function make(row) {
     const id = row.slice(4), REAL = new Map(); let S = { rows: [], sib: [] }, D = [], B = [], draft = null;   /* S = 서버 값 · D = 화면의 연락처 · B = 화면의 형제(먼저 바뀜) · draft = 아직 저장 안 된 연락처 · REAL = 새 연락처의 임시 열쇠 → 서버 열쇠 */
     const side = sideRows({
@@ -60,10 +59,10 @@ export function familySubs({ call, STU, ask }) {
       if (await ask({ title: "형제로 이을까요?", sub: "보호자 번호가 같은 학생이 있습니다", lines: [x.name, "이으면 두 학생의 연락처를 합쳐 같이 씁니다"], ok: "형제로 잇기" })) link(x.id, run);
     };
     const real = (k) => REAL.get(k) || k, con = (k) => (draft && k === draft.id ? draft : D.find((x) => x.id === k || x.id === real(k))) || {}, txt = (k, c) => String(con(k)[c] || "");
-    /* 관계를 안 골랐으면 아직 없는 어머니 → 아버지 → 기타 */
+    /* 관계를 안 골랐으면 아직 없는 어머니 → 아버지, 둘 다 있으면 비움 */
     function create(run) {
-      const x = draft, set = {}; draft = null; x.relation = x.relation || REL.slice(0, 2).find((t) => !D.some((y) => y.relation === t)) || "기타";
-      CON.forEach((c) => { if (x[c.key]) set[c.key] = c.key === PRI ? "true" : x[c.key]; }); const top = x[PRI] || !D.length; D.push(x); if (top) first(x.id);
+      const x = draft, set = {}; draft = null; x.relation = x.relation || ["어머니", "아버지"].find((t) => !D.some((y) => y.relation === t)) || "";
+      COLS.forEach((c) => { if (x[c.key]) set[c.key] = c.key === PRI ? "true" : x[c.key]; }); const top = x[PRI] || !D.length; D.push(x); if (top) first(x.id);
       commit(() => save({ set }), "보호자를 추가했습니다", run, { at: (r) => { if (r.born.length === 1) REAL.set(x.id, r.born[0]); }, end: same(run) }, () => { draft = Object.assign({}, x, { phone: "" }); });   /* 거절 = 창에 적은 것은 남겨 번호를 다시 적게 */
     }
     const contacts = Object.assign({}, side, {
@@ -88,8 +87,9 @@ export function familySubs({ call, STU, ask }) {
       out: { tip: "형제에서 빼기", run(k, run) { const n = sib(k).name; B = B.filter((x) => x.id !== k); commit(() => ({ op: "siblingUnlink", student: k }), "'" + n + "' 학생을 형제에서 뺐습니다 · 연락처는 양쪽에 남음", run); } },
     });
     const off = STU.watch((rows) => { if (rows.includes(row) && side.state()) side.again(); });
-    return { contacts, siblings, stop: off };
+    const again = (from, to) => { if (from !== to) S.rows.concat(D, draft || []).forEach((x) => { if (x.relation === from) x.relation = to; }); side.draw(); }; LIVE.add(again);
+    return { contacts, siblings, stop() { off(); LIVE.delete(again); } };
   }
   const live = shared(make), face = (k) => (row) => { const x = live(row); return { m: x.m[k], off: x.off }; };
-  return [{ key: "보호자", title: "보호자", noun: "보호자", cols: CON, live: face("contacts") }, { key: "형제", title: "형제 / 자매", noun: "형제 / 자매", cols: SIB, live: face("siblings") }];
+  return [{ key: "보호자", title: "보호자", noun: "보호자", cols: COLS, live: face("contacts") }, { key: "형제", title: "형제 / 자매", noun: "형제 / 자매", cols: SIB, live: face("siblings") }];
 }

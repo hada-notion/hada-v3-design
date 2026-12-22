@@ -2,19 +2,19 @@
 //   줄 = 서버가 준 학생 줄 전부(탭 구분 없이 전체) · 열 = 아래 COLS 에 적힌 칸만(서버 차례 그대로). 적히지 않은 칸(숨김 · 안 씀 · 서버 내부 값)은 열에 없다 — 대표 261222
 //   읽기: SRV.call slice 넷 — '학생목록'(줄) · '옵션항목'(성별 gender · 문의 경로 inquiry_source · 상태 student_status 의 값 · 색 · 순서 · 사용) · '학교목록'(학교 고르기) · '학년목록'(학년 고르기). 고치기 · 추가 · 삭제는 server/rows.mjs(학생목록 · students)가 보낸다.
 // 원본: tools/srv-stu.js(학생목록 조각 · 이름 칸 = '이름' · 문의일 = 이 기기 시각으로) · tools/menus/stu.js(열 이름표)
-import { BRANCH } from "../server/branch.js?v=dc0e309e";
-import { optionLists } from "../server/options.mjs?v=dc0e309e";
-import { rowTone, tableRules } from "../server/row-tone.mjs?v=dc0e309e";
-import { cellText, serverRows } from "../server/rows.mjs?v=dc0e309e";
-import { SRV } from "../server/server.js?v=dc0e309e";
-import { ask } from "../core/ask.js?v=dc0e309e";
-import { EST } from "../paste/own.mjs?v=dc0e309e";
-import { bare, findStudents } from "../server/students.mjs?v=dc0e309e";
-import "../server/hada-preview.js?v=dc0e309e";   /* 서버 설계에서 만든 계산(window.hadaPreview) — 서버 저장소 test/screen/hada-preview.js 를 그대로 가져옴. 손으로 고치지 않음 */
-import { MENU } from "../values/menu.js?v=dc0e309e";
-import { familySubs } from "./student-family.js?v=dc0e309e";
-import { schoolSub } from "./student-school.js?v=dc0e309e";
-import { toneOf } from "../inputs/pick-board/draw.js?v=dc0e309e";
+import { BRANCH } from "../server/branch.js?v=7dc5bf28";
+import { optionLists } from "../server/options.mjs?v=7dc5bf28";
+import { rowTone, tableRules } from "../server/row-tone.mjs?v=7dc5bf28";
+import { cellText, serverRows } from "../server/rows.mjs?v=7dc5bf28";
+import { SRV } from "../server/server.js?v=7dc5bf28";
+import { ask } from "../core/ask.js?v=7dc5bf28";
+import { EST } from "../paste/own.mjs?v=7dc5bf28";
+import { bare, findStudents } from "../server/students.mjs?v=7dc5bf28";
+import "../server/hada-preview.js?v=7dc5bf28";   /* 서버 설계에서 만든 계산(window.hadaPreview) — 서버 저장소 test/screen/hada-preview.js 를 그대로 가져옴. 손으로 고치지 않음 */
+import { MENU } from "../values/menu.js?v=7dc5bf28";
+import { familySubs } from "./student-family.js?v=7dc5bf28";
+import { schoolSub } from "./student-school.js?v=7dc5bf28";
+import { toneOf } from "../inputs/pick-board/draw.js?v=7dc5bf28";
 
 const GROUP = "학생", TITLE = "학생 목록", NAME = "이름", TEL = "학생번호", BIRTH = "생년월일", GRADE = "학년";
 const AUTO = "자동으로 정해지는 값이라 여기서 바꿀 수 없습니다", GUARD = "보호자 정보는 여기서 바꿀 수 없습니다", LOCK = "바꿀 권한이 없는 칸입니다";
@@ -29,7 +29,7 @@ const gradeFrom = (t) => (GRADE_NO.has(t) ? { v: String(PV.pickGrade(GRADE_NO.ge
 const auto = (label) => ({ label, ro: AUTO, roKind: "자동" }), guard = (label) => ({ label, ro: GUARD });
 /* 옵션 칸: 선택지 · 고르기 판에서 바로 고치기(손잡이 · ⋯ · 새 값) = 서버의 옵션 목록 한 곳 */
 const ITEMS = optionLists((op) => SRV.call(op)), NAMED = new Set();   /* NAMED = 옵션 이름이 바뀌면 부를 곳(걸린 필터가 따라가게) */
-const option = (col, key) => ({ opts: () => ITEMS.of(key), edit: () => ITEMS.edit(key, !LISTS[key] || LISTS[key].closed, (from, to) => { if (from !== to) NAMED.forEach((f) => f(col, from, to)); STU.swap(col, from, to); }) });
+const option = (col, key) => ({ opts: () => ITEMS.of(key), edit: (done) => ITEMS.edit(key, !LISTS[key] || LISTS[key].closed, (from, to) => { if (from !== to) NAMED.forEach((f) => f(col, from, to)); STU.swap(col, from, to); if (done) done(from, to); }) });
 /* 보이는 열: 서버 칸 이름 → 열 선언(이름표 · 입력기 · 입력기에 넘길 값 · 서버로 보낼 때 쓰는 값 as · to · at · c · also = server/rows.mjs). 입력기를 바꿀 때는 여기 한 줄
    표에 붙여 넣을 때만 보는 값: names 머리글로 볼 다른 이름(원본 = tools/menus/students/stu-block.js SYN) · past 오늘 뒤 날짜는 틀린 값 · id(값) 우리 표에서 복사해 올 때 견줄 열쇠(paste/own.mjs) */
 const COLS = {
@@ -94,7 +94,7 @@ const fit = (by, col) => ({
   /* 다시 하기 = 앞뒤를 바꿔 같은 말로 */
   back: (items, rows, undo) => STU.run(() => ({ op: "schoolSyncUndo", items: undo ? items : items.map((x) => ({ id: x.id, before: x.after, after: x.before })) }), rows),
 });
-const SCH = schoolSub({ call: (op) => SRV.call(op), STU, schools: () => SCHOOL }), FAM = familySubs({ call: (op) => SRV.call(op), STU, ask });
+const SCH = schoolSub({ call: (op) => SRV.call(op), STU, schools: () => SCHOOL }), FAM = familySubs({ call: (op) => SRV.call(op), STU, ask, rel: option("보호자관계", "guardian_relation") });
 const save = (list, back) => { const p = STU.save(list, back); list.forEach((x) => { if (x.col === "학교") SCH.school(x.row, x.v); }); return p; };   /* 학교를 고르면 열린 학적도 먼저 바뀜 */
 const icon = MENU.find((g) => g[0] === GROUP)[1].find((m) => m[0] === TITLE)[1];
 export const studentList = {
