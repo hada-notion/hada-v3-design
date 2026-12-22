@@ -186,7 +186,7 @@
   }
   // ── 서버 읽기 · 쓰기(대표 261213 "다 추천대로", 서버 판 70): 줄 = 서버 보기 '수강목록'(학생 · 클래스 · 시작 · 수강료 · 시간 · 상태 · 퇴원사유, 줄 row = 수강 id). 수강료 · 상태 · 시간은 서버 계산 — 읽기만. 종료일 칸은 목록에 없어 종료 = ends_on 칸 edit ──
   srvSlice() { return '수강목록'; }
-  srvWatch() { return /^(enrollments|enrollment_slots|enrollment_pauses|classes|students)/; }
+  srvWatch() { return /^(enrollments|enrollment_slots|enrollment_pauses|classes|students|progress|class_books)/; }
   plPerm() { return { make: { v: '불가', why: '수강 추가는 학생 › 수강 탭에서 합니다' } }; }   /* 수강 추가 입구 = 학생 한 곳(대표 261221) — 이 표는 보기 · 수강 보조창 열기만 */
   /* 수강목록 끝 열 '시간없음'(판 119, 참 · 거짓 — 표시만) */
   enrSrvNoTime(c) { const v = c && typeof c === 'object' && 'v' in c ? c.v : c; return v === true || ['true', 't', '참', '1'].indexOf(String(v == null ? '' : v).trim().toLowerCase()) >= 0; }
@@ -244,7 +244,7 @@
     return L;
   }
   static { this.srvWrap({ srcData0() { return this.srcDataSrv(); }, plPerm() { const can = this.enrCanWrite(); return { make: { v: '불가', why: '수강 추가는 학생 › 수강 탭에서 합니다' }, edit: { v: '불가', why: '수강 시작 · 종료 · 반 이동은 줄 메뉴 · 보조창 단추로 합니다(수강료 · 상태 · 시간은 서버 계산)' }, trash: { v: '불가', why: '수강 줄은 지우지 않습니다 — 수강 종료로 닫습니다' }, trashKind: 'none' }; },
-    srvLoad(o) { return o.call(this).then((r) => (r && r.ok ? this.enrSrvLoadX().then(() => r) : r)); },
+    srvLoad(o) { return o.call(this).then((r) => (r && r.ok ? Promise.all([this.enrSrvLoadX(), this.enrPgLoad()]).then(() => r) : r)); }, enrBookEm(o, r) { return this.enrPgEm(r); }, enrBookMiss(o, r) { return this.enrPgMiss(r); },
     plPost(o, r) { const q = o.call(this, r); q.status = r.status || q.status; q.c4 = r.c4 || ''; q.wait = q.status === this.ENR().plan && !r.c1; q.c3 = (q.wait ? '시작일 미정' + (r.c3 ? ' · ' + r.c3 : '') : r.c3 || ''); q.c5 = q.status; return q; },
     plRowMenu(o, r, go) { if (!this.enrCanWrite()) return []; const hasSl = !!this.srvT(((this._srvEC || {})[this.rowKey(r)] || {})['시간']), L = o.call(this, r, go).filter((m) => !(hasSl && /^수강 시간/.test(m.label || '')));   /* 이미 고른 시간이 있으면 줄 id를 읽을 길이 없어 시간 메뉴는 감춤(인자 확인 필요) */ if (r.status === this.ENR().on || r.status === this.ENR().plan) L.push({ label: '반 이동', sub: '옛 수강을 닫고 다른 반으로 이어 감', d: 'M5 12h14M12 5l7 7-7 7', sep: false, ink: '⟦값:회색-9|글자⟧', pick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ mm: null }); this.openConfirm(this.enrSrvMoveDecl(r), '반 이동'); } }); return L; },
     enrSlotsOf(o, cls) { const ci = ((this._srvCl || []).find((x) => x.t === cls) || {}).v; return (this._srvTt || []).filter((x) => x.cid === ci && !(x.to && x.to < this.today())); }, enrPatch(o, r, patch, msg) { return this.enrSrvPatch(r, patch, msg); }, enrBtns(o, r) { return this.enrSrvBtns(r, o.call(this, r)); }, enrAddDecl() { return this.enrSrvAddDecl(); },
@@ -284,12 +284,31 @@
     this.openConfirm(() => ({ title: '교재 등록 · ' + r.name, w: ⟦값:창폭-기본⟧, okT: '교재 등록', okOff: '',
       lnT: '이 일이 일으키는 것', lines: L.map((x) => this.winLine(x.book, 'make', "진도교재 '다음'")).concat([this.winLine('순서는 정하지 않습니다 — 학습기록을 적으면 진행 중이 됩니다', 'ref')]), resultT: r.name + ' · 교재 ' + L.length + '권을 등록했습니다',
       ok: () => { const n = this.enrGiveNext(r.name, [r.c0, this.clsK0(r.c0)], L.map((x) => x.cel)); this.setState({ bkRev: (this.state.bkRev || 0) + 1 }); return n ? { ok: n, fail: [] } : { ok: 0, fail: ['저장하지 못했습니다 — 다시 시도해 주세요'] }; } }), '교재 등록'); }
-  // 보조창 = 개별 페이지 탭(6-5 초안): 정보 · 진도교재 · 시간 · 이력. 진도교재 탭은 예시 길만(서버 길 = 진도목록을 수강id로 거르는 읽기가 붙은 뒤). 빈 보조창 = 할 일 도우미 넷(초안 77줄): 시간 없음 · 진도교재 없음 · 곧 끝남 · 복귀 예정
+  // ── 서버 길 진도교재 탭(6-6 · 서버 판 120 · 122): 이 수강이 받은 교재 = 보기 `진도목록`에서 수강id가 같은 줄(진도율 = 체크한 칸 ÷ 전체 칸 — 서버 값 그대로) + 클래스가 고른 칸(보기 `반교재목록` 칸id 있는 줄) 가운데 진도교재가 없는 칸 = '진도교재 없음' → [교재 등록] = op giveCellBook(칸마다 · 이 수강 하나). 칸 표기는 라이브러리 › 진도(공용 prog-cells.js) ──
+  enrPgLoad() { const T = (x, k) => this.srvT((x.cells || {})[k]);
+    return Promise.all([this.srvCall({ op: 'slice', name: '진도목록' }), this.srvCall({ op: 'slice', name: '반교재목록' })]).then((A) => {
+      if (A[0] && A[0].ok) { this._pgAll = (A[0].rows || []).map((x) => this.pgRow(x)); this._pgAllE = ''; } else this._pgAllE = this.srvSay(A[0] && A[0].why);
+      if (A[1] && A[1].ok) this._pgCB = (A[1].rows || []).map((x) => ({ cid: T(x, '클래스id'), cell: T(x, '칸id'), book: T(x, '라이브러리'), bookId: T(x, '라이브러리id'), kind: T(x, '종류') })).filter((x) => x.cell);
+      this.setState({ pgRev: (this.state.pgRev || 0) + 1 }); }, () => null); }
+  enrPgId(r) { return String(this.rowKey(r) || '').replace(/^srv:/, ''); }
+  enrPgCid(r) { return ((this._srvCl || []).find((x) => x.t === r.c0) || {}).v || ''; }
+  enrPgMiss(r) { if (!r || !this._pgAll || !this._pgCB || r.status === this.ENR().end) return []; const id = this.enrPgId(r), cid = this.enrPgCid(r), has = {}; this._pgAll.forEach((p) => { if (p.enr === id) has[p.bookId] = 1; });
+    return cid ? this._pgCB.filter((b) => b.cid === cid && !has[b.bookId]) : []; }
+  enrPgEm(r) { const id = this.enrPgId(r), can = this.enrCanWrite() && r.status !== this.ENR().end, miss = this.enrPgMiss(r), rows = (this._pgAll || []).filter((p) => p.enr === id).concat(miss.map((b) => ({ id: 'miss:' + b.cell, stu: r.name, enr: id, cls: r.c0, book: b.book, bookId: b.bookId, kind: b.kind, cur: null, curName: '', tot: 0, unit: '', rate: null, status: '없음', done: '', cell: b.cell, chk: 0, miss: b })));
+    return this.pgBooksEm({ rows, load: !this._pgAll && !this._pgAllE, err: this._pgAllE || '' }, { id: 'enrbook', pk: this.rowKey(r), t: '진도교재', cls: false, none: '받은 교재가 없습니다 · 클래스 › 커리큘럼 탭에서 칸을 고르면 진도교재가 생깁니다',
+      note: "수강을 추가하면 클래스가 고른 커리큘럼 칸마다 진도교재가 '다음'으로 생깁니다 · 진도율 = 체크한 칸 ÷ 전체 칸 · 칸을 나중에 더했거나 반을 옮겨 온 수강은 [교재 등록]으로 채웁니다.",
+      acts: (x) => (can && x.miss ? [{ t: '교재 등록', go: () => this.enrPgGive(r, [x.miss]) }] : []), add: can && miss.length ? { t: '교재 등록', go: () => this.enrPgGive(r, miss) } : undefined }); }
+  enrPgGive(r, L) { if (typeof this.openConfirm !== 'function' || !L.length) return; const id = this.enrPgId(r), cid = this.enrPgCid(r);
+    this.openConfirm(() => ({ title: '교재 등록 · ' + r.name, okT: '등록', okOff: '', okClose: true, whoT: '수강', who: [r.name + ' · ' + r.c0],
+      lnT: '이 일이 일으키는 것', lines: L.map((x) => this.winLine(x.book, 'make', "진도교재 '다음'")).concat([this.winLine('순서는 정하지 않습니다 — 학습기록을 적거나 칸을 표기하면 진행 중이 됩니다', 'ref')]), resultT: '교재 등록을 보냈습니다',
+      ok: () => { L.reduce((q, x) => q.then((a) => this.srvCall({ op: 'giveCellBook', class: cid, cell: x.cell, enrollments: [id] }).then((res) => { if (res && res.ok) a.ok++; else a.fail.push(x.book + ' — ' + this.srvSay(res && res.why)); return a; })), Promise.resolve({ ok: 0, fail: [] }))
+        .then((a) => { this.srvLoad(); this.notice(a.fail.length ? '교재 등록 ' + a.ok + '권 · 못 한 것 ' + a.fail.length + '권 · ' + a.fail[0] : r.name + ' · 교재 ' + a.ok + "권을 '다음'으로 등록했습니다"); }); return { ok: L.length, fail: [] }; } }), '교재 등록'); }
+  // 보조창 = 개별 페이지 탭(6-5 초안): 정보 · 진도교재 · 시간 · 이력. 진도교재 탭 서버 길 = enrPgEm(진도목록을 수강id로 거름 · 6-6). 빈 보조창 = 할 일 도우미 넷(초안 77줄): 시간 없음 · 진도교재 없음 · 곧 끝남 · 복귀 예정
   plAsideX() { const nd = (v) => { const d = String(v || '').replace(/[./]/g, '-').slice(0, 10); return d ? Math.round((new Date(d + 'T00:00:00') - new Date(this.today() + 'T00:00:00')) / 86400000) : null; }, soon = (v) => { const n = nd(v); return n != null && n >= 0 && n <= 14; }, live = (r) => !!r && !r.draft && r.status !== this.ENR().end;
-    return { ntabs: () => (this.srvOn() ? [] : ['진도교재']).concat(['시간', '이력']), ntEm: (r, tab) => (tab === '진도교재' ? this.enrBookEm(r) : tab === '시간' ? this.enrSlotEm(r) : tab === '이력' ? this.enrHistEm(r) : null),
+    return { ntabs: () => ['진도교재', '시간', '이력'], ntEm: (r, tab) => (tab === '진도교재' ? this.enrBookEm(r) : tab === '시간' ? this.enrSlotEm(r) : tab === '이력' ? this.enrHistEm(r) : null),
       help: [
         { t: '시간 없음', test: (r) => live(r) && String(r.c3 || '').indexOf('시간 없음') >= 0, sub: (r) => r.c0 },
-        { t: '진도교재 없음', test: (r) => live(r) && !this.srvOn() && this.enrBookMiss(r).length > 0, sub: (r) => r.c0 + ' · ' + this.enrBookMiss(r).length + '권' },
+        { t: '진도교재 없음', test: (r) => live(r) && this.enrBookMiss(r).length > 0, sub: (r) => r.c0 + ' · ' + this.enrBookMiss(r).length + '권' },
         { t: '곧 끝남', test: (r) => live(r) && soon(r.c2), sub: (r) => this.enrDot(r.c2) },
         { t: '복귀 예정', test: (r) => { const p = live(r) ? this.enrPauseNow(r) : null; return !!p && soon(p.to); }, sub: (r) => { const p = this.enrPauseNow(r); return p && p.to ? this.enrDot(p.to) : ''; } }] }; }
   // 새 수강 줄 = 공용 저장 hada-v3-enr lx.bx에 바로 씀(학생 › 수강 탭 '+ 추가'와 같은 길 — 이 화면 판(lx)에는 새 수강 자리가 없음). enrSnap = 쓰기 전 공용 저장(수강 · 커리큘럼 진도교재) 사본 — 알림 꾸러미에 실어 되돌리기 때 되씀

@@ -11,9 +11,10 @@
  "domain": "plain",
  "wrap": true,
  "extras": [
+  "srv-rows.js",
   "std/lib-seed.js",
   "menus/library/subj-pick.cjs",
-  "menus/library/lib-info.js",
+  "menus/library/prog-cells.js",
   "menus/library/prog-extra.js"
  ]
 }
