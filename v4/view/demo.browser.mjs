@@ -63,10 +63,12 @@ await t('고른 칸을 한 번 더 누름 = 입력창(값 그대로) · Esc = �
   await page.keyboard.type('zz'); await key('Escape'); eq(await editing(), false); eq(await val(2, 'grade'), g0); eq(await sel(), [2, 1]);
 });
 await t('두 번 누르기(더블클릭) = 입력창', async () => { await cell(3, 2).dblclick(); eq(await editing(), true); eq(await sel(), [3, 2]); });
-await t('Enter 한 번 = 보조창 신호, 한 번 더 = 입력창', async () => {
-  await cell(2, 1).click(); await key('ArrowDown'); eq(await sel(), [3, 1]);
-  await key('Enter'); eq(await editing(), false); eq(await aside(), (await val(3, 'name')) + ' · 학년');
-  await key('Enter'); eq(await editing(), true); eq(await typed(), await val(3, 'grade'));
+await t('방향키로 옮긴 칸에서 Enter 한 번 = 바로 입력창(글 · 고르기 판 · 날짜 판) · 고른 칸을 누름 = 입력창', async () => {
+  await cell(2, 1).click(); const a0 = await aside(); await key('ArrowDown'); eq(await sel(), [3, 1]);
+  await key('Enter'); eq(await editing(), true); eq(await typed(), await val(3, 'grade')); eq(await aside(), a0, '보조창은 그대로'); await key('Escape');
+  await cell(2, 1).click(); await key('ArrowDown'); await cell(3, 1).click(); eq(await editing(), true); await key('Escape');
+  await scrollX(9999); await cell(2, 12).click(); await key('ArrowDown'); await key('Enter'); await page.waitForTimeout(200); eq(await page.locator('.pk-pop').count(), 1, '고르기 판'); await key('Escape');
+  await cell(2, 15).click(); await key('ArrowDown'); await key('Enter'); await page.waitForTimeout(300); eq(await page.locator('hada-range').count(), 1, '날짜 판'); await key('Escape');
 });
 await t('F2 = 바로 입력창(보조창 신호 없이)', async () => {
   await cell(2, 1).click(); await key('ArrowDown'); const a0 = await aside();
@@ -214,9 +216,9 @@ await t('가로로 굴려도 고정 열이 남음', async () => {
 });
 
 // ── 못 고치는 칸 ──
-await t('못 고치는 칸: Enter 두 번 · F2 · 글자 = 이유 한 줄(입력창 없음)', async () => {
+await t('못 고치는 칸: Enter · F2 · 글자 = 이유 한 줄(입력창 없음)', async () => {
   const why = '수강료로 자동 계산되는 값이라 바꿀 수 없습니다';
-  await cell(2, 10).click(); await key('ArrowRight'); await key('Enter'); await key('Enter');
+  await cell(2, 10).click(); await key('ArrowRight'); await key('Enter');
   eq(await editing(), false); eq(await note(), why);
   eq(await sel(), [2, 11]);
   await key('F2'); eq(await note(), why); await key('ArrowUp');
