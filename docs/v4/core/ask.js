@@ -1,8 +1,9 @@
 // 확인 창 부품 — 되묻는 창 하나. 무엇을 묻는지는 모른다(글은 부르는 쪽).
-//   ask({ title, sub, lines [글], ok 단추 글, alt 둘째 단추 글 }) → Promise(확인 = true · 둘째 단추 = "alt" · 취소 · Esc · 바깥 누름 = false). sub · lines · alt 는 없어도 됨
+//   ask({ title, sub, lines [글], ok 단추 글, alt 둘째 단추 글, wait }) → Promise(확인 = true · 둘째 단추 = "alt" · 취소 · Esc · 바깥 누름 = false). sub · lines · alt · wait 는 없어도 됨
+//     wait = 줄 목록이 늦게 오는 물음: Promise{ ok, why, lines } — 기다리는 동안 '확인하는 중', 오면 그 자리에 lines, ok 가 아니면 까닭을 보이고 확인 단추를 끔
 // 모양 원본: tools/parts/tpl/confirm-box.html(제목 · 줄 목록 · 단추 36 · 폭 창폭-작은 · 가림막)
-import { css, esc, style } from "./dom.js?v=e8fa373f";
-import { icon } from "../icons/icon.js?v=e8fa373f";
+import { css, esc, style } from "./dom.js?v=8b5d25c7";
+import { icon } from "../icons/icon.js?v=8b5d25c7";
 
 const askCss = css`
 .ak{position:fixed;inset:0;z-index:var(--층-창);background:var(--그림자-회색9-32);display:flex;align-items:center;justify-content:center;font-family:var(--글꼴-기본);color:var(--회색-9)}
@@ -13,20 +14,23 @@ const askCss = css`
 .ak-f{display:flex;justify-content:flex-end;gap:var(--간격-기본)}
 .ak-b{height:var(--크기-36);padding:0 var(--간격-묶음);border:var(--선-테두리);border-radius:var(--모서리-기본);background:var(--회색-1);color:var(--회색-8);font-family:inherit;font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);display:inline-flex;align-items:center;gap:var(--간격-붙임);cursor:pointer}
 .ak-b.ok{border-color:var(--강조);background:var(--강조);color:var(--회색-1)}
+.ak-b:disabled{border-color:var(--회색-3);background:var(--회색-2);color:var(--회색-5);cursor:default}
 `;
+const list = (L) => (L && L.length ? '<ul class="ak-l">' + L.map((l) => "<li>" + esc(l) + "</li>").join("") + "</ul>" : "");
 export function ask(o) {
   style(askCss);
   const el = document.createElement("div"), was = document.activeElement; el.className = "ak";
-  el.innerHTML = '<div class="ak-w" role="dialog" aria-modal="true" aria-label="' + esc(o.title) + '"><div class="ak-t">' + esc(o.title) + '</div>' + (o.sub ? '<div class="ak-s">' + esc(o.sub) + "</div>" : "") + (o.lines && o.lines.length ? '<ul class="ak-l">' + o.lines.map((l) => "<li>" + esc(l) + "</li>").join("") + "</ul>" : "") +
+  el.innerHTML = '<div class="ak-w" role="dialog" aria-modal="true" aria-label="' + esc(o.title) + '"><div class="ak-t">' + esc(o.title) + '</div>' + (o.sub ? '<div class="ak-s">' + esc(o.sub) + "</div>" : "") + (o.wait ? '<div class="ak-s" role="status">확인하는 중</div>' : list(o.lines)) +
     '<div class="ak-f"><button type="button" class="ak-b">' + icon("x", 16, 2) + "취소</button>" + (o.alt ? '<button type="button" class="ak-b">' + esc(o.alt) + "</button>" : "") + '<button type="button" class="ak-b ok">' + icon("check", 16, 2) + esc(o.ok) + "</button></div></div>";
   const B = [...el.querySelectorAll(".ak-b")], no = B[0], ok = B[B.length - 1]; document.body.appendChild(el); ok.focus();
+  if (o.wait) o.wait.then((r) => { const w = el.querySelector('[role="status"]'); if (r.ok) return w.outerHTML = list(r.lines); w.textContent = r.why; ok.disabled = true; if (el.isConnected) no.focus(); });
   return new Promise((done) => {
     const end = (v) => { el.remove(); if (was && was.isConnected) was.focus({ preventScroll: true }); done(v); };
     no.onclick = () => end(false); ok.onclick = () => end(true); if (o.alt) B[1].onclick = () => end("alt"); el.onclick = (e) => { if (e.target === el) end(false); };
     el.addEventListener("keydown", (e) => {
       e.stopPropagation();
       if (e.key === "Escape") { e.preventDefault(); end(false); }
-      else if (e.key === "Tab") { e.preventDefault(); B[(B.indexOf(document.activeElement) + (e.shiftKey ? B.length - 1 : 1)) % B.length].focus(); }
+      else if (e.key === "Tab") { e.preventDefault(); const L = B.filter((b) => !b.disabled); L[(L.indexOf(document.activeElement) + (e.shiftKey ? L.length - 1 : 1)) % L.length].focus(); }
     });
   });
 }

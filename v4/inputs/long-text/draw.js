@@ -5,10 +5,9 @@
 //     cb(효과) = 자리가 받을 것: save · cancel · enter · next · prev · drop · hold · undo · notice · height(끈 높이 — 기억은 자리 몫). focus · select · caret · eat 는 여기서 바로 처리한다
 //   보기 글과 입력칸은 따로다: 입력 전에는 입력칸이 보이지 않게 키만 받고(포커스 = 고름), 입력을 열면 입력칸이 보인다. 조합 중에는 입력칸 값을 다시 쓰지 않는다.
 // 자리가 무엇인지 모른다. 자리마다 다른 것은 넘겨받는 값(size · 상자)뿐이다.
-// 모양 원본: tools/parts/tpl/long-text.html(보기 = 줄 바꿈 그대로 · 더 보기 단추 / 입력칸) · tools/menus/parts/prop-lib.js propLongCss(가장 낮은 높이 88 · 안쪽 2 굵기 강조 테두리 · 흰 바탕 · 세로 손잡이)
+// 모양 원본: tools/parts/tpl/long-text.html(보기 = 줄 바꿈 그대로 · 더 보기 단추 / 입력칸) · tools/menus/parts/prop-lib.js propLongCss(흰 바탕 · 세로 손잡이)
 //   · propLongFit(글 높이와 기억한 높이 중 큰 쪽) · propLongBind(손잡이를 끈 뒤 높이 기억) · tools/parts/gen-p23.cjs(채움 칸 자리 표시 · 글자 수 '24/50')
 import { css, esc, style } from "../../core/dom.js";
-import { N } from "../../values/values.js";
 import { textCss } from "../text/draw.js";   /* 오류 한 줄(.in-t-err)은 ① 글의 모양을 같이 쓴다 */
 import * as L from "./logic.mjs";
 
@@ -20,14 +19,14 @@ export const longCss = css`
 .in-lt.sz-cell{position:absolute;left:0;top:0;width:100%;height:100%}
 .in-lt.sz-cell .in-lt-v{height:100%;min-height:0;padding-top:0;padding-bottom:0}
 .in-lt.sz-cell .in-lt-t{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.in-lt-fill{padding:0 var(--간격-붙임);border-radius:var(--모서리-작은);background:var(--bg);color:var(--ink)}
+.in-lt-fill{border-radius:var(--모서리-작은);background:var(--bg);color:var(--ink)}
 .in-lt-more{padding:0;border:0;background:transparent;color:var(--강조);font-family:inherit;font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);cursor:pointer}
 .in-lt-e{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .in-lt-a{display:block;box-sizing:border-box;width:100%;height:100%;margin:0;padding:0;border:0;outline:none;resize:none;overflow:hidden;font:inherit;background:transparent;color:transparent;caret-color:transparent}
 .in-lt.ed .in-lt-v{display:none}
 .in-lt.ed .in-lt-e{position:relative;height:auto;pointer-events:auto}
 .in-lt.ed.sz-cell .in-lt-e{position:absolute;left:var(--칸선-왼);right:0;top:var(--칸선-위);width:auto;z-index:var(--층-팝오버);min-width:var(--크기-240);background:var(--회색-1);box-shadow:var(--그림자-팝오버)}
-.in-lt.ed .in-lt-a{height:auto;min-height:var(--크기-88);padding:var(--간격-칸여백) var(--간격-칸여백) var(--간격-칸여백) var(--간격-묶음);box-shadow:inset 0 0 0 var(--선-1) var(--강조);background:var(--회색-1);color:var(--회색-9);caret-color:var(--강조);line-height:var(--줄높이-긴글);resize:vertical;overflow:auto}
+.in-lt.ed .in-lt-a{height:auto;padding:0 var(--간격-칸여백);box-shadow:inset 0 0 0 var(--선-1) var(--강조);background:var(--회색-1);color:var(--회색-9);caret-color:var(--강조);line-height:var(--줄높이-긴글);word-break:break-all;resize:vertical}
 .in-lt.ed.err .in-lt-a{box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7)}
 .in-lt-foot{display:none;align-items:center;gap:var(--간격-기본);padding:var(--간격-붙임) 0 0}
 .in-lt.ed .in-lt-foot.on{display:flex}
@@ -37,7 +36,6 @@ export const longCss = css`
 .in-lt-n{flex:none;margin-left:auto;font-size:var(--글자-11);color:var(--회색-6)}
 `;
 const tone = (name) => (name === "없음" ? "transparent" : "var(--" + name + ")");
-const MIN_H = N["크기-88"];
 
 export function longText(host, o, cb) {
   style(textCss); style(longCss);
@@ -48,10 +46,11 @@ export function longText(host, o, cb) {
   let s = L.init(o), composing = false, dead = false, errEl = null, moreEl = null, was = false, fillSig = null;
   host.appendChild(box);
 
-  /* 높이 맞춤: 글 높이와 끌어 둔 높이 중 큰 쪽, 가장 낮게는 3줄 */
-  function fit() { el.style.height = "auto"; el.style.height = Math.max(MIN_H, s.h, el.scrollHeight + (el.offsetHeight - el.clientHeight)) + "px"; }
+  /* 높이 맞춤: 글 높이와 끌어 둔 높이 중 큰 쪽 */
+  function fit() { el.style.height = "auto"; el.style.height = Math.max(s.h, el.scrollHeight + (el.offsetHeight - el.clientHeight)) + "px"; }
   function paint() {
     const v = L.view(s), edit = v.mode === "edit";
+    const at = edit && !was ? tx.getBoundingClientRect() : null;   /* 열기 직전 보기 글의 자리 */
     box.className = "in-lt" + (o.size === "칸" ? " sz-cell" : "") + (edit ? " ed" : "") + (v.invalid ? " err" : "");
     box.style.setProperty("--ink", tone(v.ink));
     vw.className = "in-lt-v" + (v.border === "회색-3" ? " frame" : ""); vw.style.setProperty("--bg", tone(v.bg));
@@ -66,7 +65,8 @@ export function longText(host, o, cb) {
     if (v.max) el.maxLength = v.max; else el.removeAttribute("maxlength");
     if (v.label) el.setAttribute("aria-label", v.label);
     if (v.invalid) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid");
-    if (edit) fit(); else if (was) el.style.height = "";
+    if (at) { const b = ed.getBoundingClientRect(), y = at.top - b.top + "px"; el.style.paddingTop = el.style.paddingBottom = y; el.style.paddingLeft = at.left - b.left + "px"; }   /* 글이 그 자리에서 열린다 — 여백을 따로 정하지 않고 보기 글 자리에 맞춤(대표 261223) */
+    if (edit) fit(); else if (was) el.style.cssText = "";
     was = edit;
     const sig = v.fills.map((f) => f.k + "\n" + f.t).join("\n");
     if (sig !== fillSig) { fillSig = sig; fs.innerHTML = v.fills.map((f) => '<button type="button" class="in-lt-f" tabindex="-1" data-k="' + esc(f.k) + '" title="#{' + esc(f.k) + '} 넣기">' + esc(f.t) + "</button>").join(""); }
@@ -93,7 +93,7 @@ export function longText(host, o, cb) {
   }
   /* 손잡이를 끈 뒤: 글 높이보다 크게 늘려 둔 높이만 기억할 값으로 알린다(글 높이로 돌아오면 0) */
   const grown = () => { if (s.mode !== "edit") return; const h = el.offsetHeight; el.style.height = "auto"; const need = el.scrollHeight; el.style.height = h + "px";
-    const keep = h > MIN_H + 1 && h > need + 4 ? h : 0; if (keep !== s.h) send({ type: "grip", h: keep }); };
+    const keep = h > need + 4 ? h : 0; if (keep !== s.h) send({ type: "grip", h: keep }); else fit(); };
   const H = {
     input: (e) => send({ type: "input", text: el.value, caret: el.selectionStart, composing: composing || !!e.isComposing }, e),
     compositionstart: (e) => send({ type: "compose" }, e),
