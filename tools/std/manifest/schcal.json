@@ -11,6 +11,7 @@
  "domain": "plain",
  "wrap": true,
  "extras": [
+  "srv-rows.js",
   "menus/school/school-data.js",
   "menus/school/schcal-extra.js"
  ]
