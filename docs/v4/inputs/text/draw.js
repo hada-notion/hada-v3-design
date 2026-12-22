@@ -2,11 +2,12 @@
 //   textInput(host, o, cb) → { send(ev), value(), view(), el, destroy() }
 //     host = 자리가 주는 상자(위치 · 크기는 자리 몫 — position:relative 인 상자). o = 작동 층 init 에 넘기는 값 그대로 + el(자리가 이미 가진 입력 요소 — 있으면 그것을 쓰고, 없으면 만든다)
 //     cb(효과) = 자리가 받을 것: save · cancel · enter · next · prev · drop · hold · undo · notice. focus · select · caret · eat 는 여기서 바로 처리한다
+//   textCell(o, 값) → 표 칸의 닫힌 모습 글(HTML) · textAlign(o) → '왼쪽' | '오른쪽' — 입력기를 열지 않고 보이는 꼴만
 //   blank(이름) → 쉬는 입력 요소(보이지 않게 키만 받는 꼴). 자리가 받아 두었다가 el 로 넘기면 포커스 · 한글 조합이 끊기지 않고 그대로 입력으로 이어진다
 // 자리가 무엇인지 모른다. 자리마다 다른 것은 넘겨받는 값(size · el · 상자)뿐이다.
 // 모양 원본: tools/menus/parts/grid-lib.js ceCellE(칸 안 입력 — 안쪽 2 굵기 테두리 · 흰 바탕 · 왼쪽 16 · 오른쪽 12) · tools/parts/tpl/table-grid.html 오류 한 줄(role=alert)
-import { css, style } from "../../core/dom.js?v=8c63c686";
-import * as L from "./logic.mjs?v=8c63c686";
+import { css, esc, style } from "../../core/dom.js?v=84c18716";
+import * as L from "./logic.mjs?v=84c18716";
 
 export const textCss = css`
 .in-t{box-sizing:border-box;display:block;width:100%;min-width:0;margin:0;border:0;outline:none;font:inherit;color:var(--ink);background:var(--bg);padding:0 var(--간격-칸여백) 0 var(--간격-묶음);border-radius:var(--모서리-8)}
@@ -26,6 +27,10 @@ export const textCss = css`
 const SZ = { "작게": "sz-s", "기본": "sz-m", "크게": "sz-l", "칸": "sz-cell" };
 const IDLE = "in-t idle";
 const tone = (name) => (name === "없음" ? "transparent" : "var(--" + name + ")");
+
+/* 표 칸의 닫힌 모습 = 이 입력기가 보이는 꼴 그대로(쉼표 · 전화 하이픈 · 금액 '원' · 단위 글) — 표가 따로 꾸미지 않는다. textAlign = 그 칸의 정렬(숫자 · 금액 · 단위 = 오른쪽) */
+export const textCell = (o, v) => esc(L.view(L.init(Object.assign({}, o, { v, size: "칸" }))).text);
+export const textAlign = (o) => L.init(o).align;
 
 export function blank(label) {
   style(textCss);
