@@ -6,9 +6,9 @@
 //                       add() → 아직 목록에 없는 새 줄, change(줄, 칸, 값, run) → 창을 닫을 일이면 true, leave(줄) 창을 닫음 → 저장 안 하고 버렸으면 그 까닭, drop(줄, run) 없으면 삭제 단추 없음, out { tip, run(줄, run) } 줄 끝 ×(묻지 않고 바로 빼기 — 없으면 단추 없음) }
 //   줄을 빨리 넘기는 동안에는 읽지 않게 잠깐 머문 뒤에 읽음
 // 모양 원본: 서버 저장소 test/screen/aside-window.html(대표 261223 — 결정 정보-탭-학적-가족은-목록과-작은창)
-import { css, esc, put, style } from "../core/dom.js?v=1894f8ec";
-import { icon } from "../icons/icon.js?v=1894f8ec";
-import { LATE, subWin } from "./sub-win.js?v=1894f8ec";
+import { css, esc, put, style } from "../core/dom.js?v=d42a0255";
+import { icon } from "../icons/icon.js?v=d42a0255";
+import { LATE, subWin } from "./sub-win.js?v=d42a0255";
 
 const listCss = css`
 .sl-h{padding:var(--간격-칸여백) 0 var(--간격-기본);color:var(--회색-6)}

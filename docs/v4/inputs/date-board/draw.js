@@ -5,14 +5,14 @@
 //     cb(효과) = 자리가 받을 것: save{v} · enter(넣고 닫힘) · cancel(버리고 닫힘) · next · prev · mate(넣고 닫힘 — 짝 칸을 열어 달라) · drop(고름 풀림) · hold(틀린 글 붙잡음) · notice
 //     send(ev) = 자리가 넣는 것: press(한 번 = 고름 · 한 번 더 = 판) · focus · blur · open{text? — 숫자면 그 글로 시작} · compose · set{v}
 // 칸은 값 글 + 요일을 보여 주기만 하고, 입력 줄 · 달력 · 시각 목록은 판 부품이 그린다(대표 261223, 고르기 판과 같은 꼴).
-import { css, esc, style } from "../../core/dom.js?v=1894f8ec";
-import * as L from "./logic.mjs?v=1894f8ec";
-import "./hada-range.js?v=1894f8ec";
+import { css, esc, style } from "../../core/dom.js?v=d42a0255";
+import * as L from "./logic.mjs?v=d42a0255";
+import "./hada-range.js?v=d42a0255";
 
 export const dateCss = css`
 .dt{box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-6);min-width:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);border-radius:var(--모서리-4);outline:none;cursor:pointer;white-space:nowrap;overflow:hidden;color:var(--ink)}
 .dt.sz-m{min-height:var(--크기-36)}
-.dt.sz-cell{padding-left:var(--칸-왼);position:absolute;left:0;top:0;width:100%;height:100%;border-radius:0}
+.dt.sz-cell{padding-left:var(--칸-왼,var(--간격-묶음));position:absolute;left:0;top:0;width:100%;height:100%;border-radius:0}
 .dt.on{background:var(--회색-1)}
 .dt.on.sz-m{box-shadow:inset 0 0 0 var(--선-1) var(--강조)}
 .dt-wd{color:var(--회색-6)}
