@@ -7,6 +7,7 @@
      자리 흉내: 줄을 한 번 누르면 고름, 한 번 더 누르면 판이 열림(정보 줄과 같은 규칙). 저장 · 닫기는 그리기 층(draw.js)이 낸 효과를 받아 적는다. -->
 <div class="box" id="box"></div>
 <script type="module">
+import { memoryOpts } from '../../kinds.js';
 import { pickInput } from '../draw.js';
 const COLOR = ['기본', '회색', '갈색', '주황', '노랑', '초록', '파랑', '보라', '분홍', '빨강'];
 const ROUTE = [['전화', '파랑'], ['방문', '초록'], ['신청서', '주황'], ['지인소개', '보라'], ['블로그', '분홍'], ['누리소통망', '빨강'], ['간판 · 전단', '노랑'], ['현수막', '갈색'], ['기타', '회색']].map(([v, c]) => ({ v, c }));
@@ -17,7 +18,7 @@ const ROWS = [
   ['state', '상태', { v: '재원', opts: [{ v: '재원', c: '초록' }, { v: '휴원', c: '갈색' }, { v: '문의', c: '노랑' }, { v: '퇴원', c: '회색', off: true, tip: '퇴원은 수강을 끝내면 바뀝니다' }] }],
   ['link', '이어진 값 · 하나', { v: '하다중학교', kind: '학교', opts: SCHOOL, find: true }],
   ['links', '이어진 값 · 여럿', { v: '하다초등학교, 하다중학교', kind: '학교', multi: true, opts: SCHOOL }],
-  ['open', '열린 목록(없는 값 = 추가)', { v: '', opts: () => ROUTE, add: (t) => { ROUTE.push({ v: t }); } }],
+  ['open', '열린 목록(없는 값 = 추가)', { v: '', opts: () => ROUTE, edit: memoryOpts(ROUTE, true) }],
   ['lock', '못 고치는 칸', { v: '남', opts: [{ v: '남', c: '파랑' }, { v: '여', c: '분홍' }], ro: '바꿀 수 없는 값입니다' }],
   ['low', '아래쪽 칸(판이 위로)', { v: '', opts: () => ROUTE }],
 ];

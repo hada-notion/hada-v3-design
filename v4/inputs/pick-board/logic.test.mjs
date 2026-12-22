@@ -293,15 +293,15 @@ test('순서 = 옵션 원본 순서 그대로, 고정 첫 값(lead)은 옵션에
 });
 
 test('손잡이 = 끌어 순서: 새 순서를 효과로 알리고 목록도 바로 그 순서', () => {
-  const s0 = run(init({ opts: FIVE, sort: true, label: '분류' }), { type: 'open' }).s;
+  const s0 = run(init({ opts: FIVE, edit: true }), { type: 'open' }).s;
   assert.equal(view(s0).rows.every((r) => r.drag), true);
   const { s, fx } = run(s0, { type: 'move', v: '학사', to: '업무' });
-  assert.deepEqual(fx, [{ t: 'reorder', v: '학사', to: '업무', order: ['학원', '학사', '업무', '근무', '학생'] }, { t: 'notice', text: '분류 순서를 바꿨습니다' }]);
+  assert.deepEqual(fx, [{ t: 'reorder', v: '학사', to: '업무', order: ['학원', '학사', '업무', '근무', '학생'] }]);
   assert.deepEqual(view(s).rows.map((r) => r.t), ['학원', '학사', '업무', '근무', '학생']);
 });
 
 test('손잡이: 고정 첫 값 · 순서를 못 바꾸는 목록은 알림만, 찾는 중에는 손잡이 없음', () => {
-  const s0 = run(init({ opts: ['상담 전', '1차 상담', '등록'], lead: ['상담 전'], sort: true, find: true }), { type: 'open' }).s;
+  const s0 = run(init({ opts: ['상담 전', '1차 상담', '등록'], lead: ['상담 전'], edit: true }), { type: 'open' }).s;
   assert.deepEqual(view(s0).rows.map((r) => r.drag), [false, true, true]);
   assert.deepEqual(run(s0, { type: 'move', v: '등록', to: '상담 전' }).fx, [{ t: 'notice', text: '이 목록의 순서는 여기서 바꿀 수 없습니다' }]);
   assert.deepEqual(ts(run(init({ opts: FIVE }), { type: 'move', v: '학사', to: '업무' }).fx), ['notice']);
@@ -310,11 +310,23 @@ test('손잡이: 고정 첫 값 · 순서를 못 바꾸는 목록은 알림만, 
   assert.deepEqual(r.fx[0].order, ['등록', '1차 상담']);
 });
 
-test('⋯ = 줄마다 더 보기를 효과로 알림(more가 있는 줄만)', () => {
-  const s = run(init({ opts: [{ v: '학원', more: true }, '업무'] }), { type: 'open' }).s;
-  assert.deepEqual(view(s).rows.map((r) => r.more), [true, false]);
-  assert.deepEqual(run(s, { type: 'more', v: '학원' }).fx, [{ t: 'more', v: '학원' }]);
-  assert.deepEqual(run(s, { type: 'more', v: '업무' }).fx, []);
+test('⋯ 판: 옵션을 고치는 자리만 · 여닫기 · 색은 바로 · 이름은 달라졌을 때만 고침 · 겹친 이름은 알리고 그대로', () => {
+  assert.equal(view(run(init({ opts: FIVE }), { type: 'open' }).s).rows.some((r) => r.more || r.drag), false);
+  const s = run(init({ v: '학원', opts: FIVE, edit: true, named: true }), { type: 'open' }, { type: 'menu', v: '학원' }).s, V = view(s);
+  assert.equal(V.find.on, true); assert.equal(V.rows.every((r) => r.more), true); assert.deepEqual(V.menu, { v: '학원', t: '학원', c: V.rows[0].c || '기본', named: true });
+  assert.deepEqual(run(s, { type: 'color', c: '보라' }).fx, [{ t: 'edit', v: '학원', c: '보라' }]);
+  const n = run(s, { type: 'menu', text: ' 우리 학원 ' }); assert.deepEqual(n.fx, [{ t: 'edit', v: '학원', name: '우리 학원' }]); assert.equal(view(n.s).menu, null);
+  assert.deepEqual(run(s, { type: 'menu', text: '학원' }).fx, []); assert.deepEqual(run(s, { type: 'menu', text: ' ' }).fx, []);
+  for (const text of ['업무', '가'.repeat(31)]) { const d = run(s, { type: 'menu', text }); assert.deepEqual(ts(d.fx), ['notice']); assert.equal(view(d.s).menu.v, '학원'); }
+  assert.deepEqual(run(Object.assign({}, s, { named: false }), { type: 'menu', text: '우리 학원' }).fx, []);
+  const d = run(s, { type: 'remove' }); assert.deepEqual(d.fx, [{ t: 'remove', v: '학원' }]); assert.equal(view(d.s).menu, null); assert.deepEqual(run(Object.assign({}, s, { named: false }), { type: 'remove' }).fx, []);
+  assert.equal(view(run(s, { type: 'menu', v: '학원' }).s).menu, null); assert.equal(view(run(s, { type: 'menu', v: '업무' }).s).menu.v, '업무');
+});
+
+test('선택지가 바뀌면: 이름이 바뀐 값은 고른 값 · 자리 · ⋯ 판이 새 이름을 따라감(저장 효과 없음)', () => {
+  const s = run(init({ v: '학원', opts: FIVE, edit: true, named: true }), { type: 'open' }, { type: 'menu', v: '학원' }).s, r = run(s, { type: 'opts', opts: ['우리 학원', '업무'], from: '학원', to: '우리 학원' });
+  assert.deepEqual(r.fx, []); assert.equal(r.s.val, '우리 학원'); assert.equal(view(r.s).menu.v, '우리 학원'); assert.equal(view(r.s).act, 'o:우리 학원');
+  assert.deepEqual(run(init({ v: ['학원', '업무'], opts: FIVE, multi: true }), { type: 'opts', opts: ['갑', '업무'], from: '학원', to: '갑' }).s.val, ['갑', '업무']);
 });
 
 test('칸 누름(toggle) = 여닫기, 목록에 없는 지금 값도 글로 보임', () => {
@@ -328,7 +340,7 @@ test('칸 누름(toggle) = 여닫기, 목록에 없는 지금 값도 글로 보�
 test('view는 색을 값 이름으로만 냄(날 색 값 없음)', () => {
   const V = view(run(init({ v: '학원', opts: FIVE }), { type: 'open' }).s);
   assert.equal(/#[0-9a-fA-F]{3,6}|\dpx/.test(JSON.stringify(V)), false);
-  assert.deepEqual([V.rows[0].bg, V.rows[1].bg, V.rows[0].ink], ['파랑-2', '없음', '회색-9']);
+  assert.deepEqual([V.rows[0].bg, V.rows[1].bg, V.rows[0].ink], ['회색-2', '없음', '회색-9']);
 });
 
 test('view 의 색 값 이름은 값 이름표(values.json)에 있는 이름이다', () => {

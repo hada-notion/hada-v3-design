@@ -12,6 +12,6 @@ test('차례: 먼저 → 목록 → 끝맞춤 → 회색', () => {
 });
 test('규칙이 없으면 · 목록을 못 받았으면 회색', () => { assert.equal(rowTone(null, () => ['등록'], '상태', OPTS), '회색'); assert.equal(rowTone(RULE, () => ['등록'], '상태', []), '회색'); });
 test('규칙은 한 번만 받음 · 못 받았으면 다음에 다시', async () => {
-  let n = 0; const f = tableRules(async () => { if (++n === 1) throw new Error('끊김'); return { ok: true, tables: { students: { icon: { 색: RULE } }, schools: { icon: { 색: null } }, x: { icon: null } } }; });
-  assert.deepEqual(await f(), {}); assert.deepEqual(await f(), { students: RULE, schools: null, x: null }); await f(); assert.equal(n, 2);
+  let n = 0; const f = tableRules(async () => { if (++n === 1) throw new Error('끊김'); return { ok: true, optionLists: { gender: { closed: true } }, tables: { students: { icon: { 색: RULE } }, schools: { icon: { 색: null } }, x: { icon: null } } }; });
+  assert.deepEqual(await f(), { tone: {}, lists: {} }); assert.deepEqual(await f(), { tone: { students: RULE, schools: null, x: null }, lists: { gender: { closed: true } } }); await f(); assert.equal(n, 2);
 });

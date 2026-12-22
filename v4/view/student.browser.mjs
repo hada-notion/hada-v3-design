@@ -12,6 +12,7 @@ const HTML = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><link r
 import { SRV } from "/v4/server/server.js"; import { viewSet } from "/v4/view/set.js"; import { toast } from "/v4/frame/toast.js"; import { studentList } from "/v4/menus/student-list.js"; import { BRANCH } from "/v4/server/branch.js";
 window.hadaMe = { branches: [{ id: "b1", name: "예시 1관" }, { id: "b2", name: "예시 2관" }] };
 const DB = {}, OUT = new Set(), F = window.F = { DB, OUT, sent: [], how: null, wait: 0, BRANCH }; let made = 5;
+F.opts = [["gender", "남", "파랑"], ["gender", "여", "파랑"], ["student_status", "신규문의", "노랑"], ["student_status", "등록보류", "회색"], ["student_status", "등록예정", "초록"], ["student_status", "등록", "파랑"], ["student_status", "퇴원", "빨강"], ["inquiry_source", "전화", "파랑"], ["inquiry_source", "방문", "초록"], ["inquiry_source", "신청서", "주황"]].map((x, i) => ({ id: "o" + i, list_key: x[0], name: x[1], color: x[2], ord: String(i) }));
 const base = (o) => Object.assign({ name: null, birth: null, birth_estimated: "false", inquired_at: "2026-12-01 01:30:00+00", phone: null, on_hold: "false", school_id: null, gender: null, address: null, inquiry_source: null, grade_from: null, status: "신규문의" }, o), HI = F.HI = {}, TODAY = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });   /* HI = 학적 줄 */
 const NM = { sc1: "하다중학교", sc2: "하다고등학교" }, COL = { "이름": "name", "생년월일": "birth", "생년추정": "birth_estimated", "문의일": "inquired_at", "학생번호": "phone", "보류": "on_hold", "학교id": "school_id", "성별": "gender", "주소": "address", "문의경로": "inquiry_source", "학년기준": "grade_from" };
 [["예시 하나", "등록"], ["예시 둘", "신규문의"], ["예시 셋", "퇴원"], ["예시 넷", "등록"], ["예시 다섯", "등록예정"]].forEach((x, i) => { DB["s" + (i + 1)] = base({ name: x[0], status: x[1], phone: "010-0000-000" + (i + 1), birth: i === 1 ? "2012-01-01" : "2013-05-06", birth_estimated: String(i === 1), grade_from: i === 1 ? "2018" : "2019" }); });
@@ -26,8 +27,11 @@ const ans = (q) => { const f = F.how && F.how[q.op];
   if (q.op === "slice") return { ok: true, rows: q.name === "학생목록" ? Object.keys(DB).filter((id) => !OUT.has(id) && (!q.eq || q.eq["학생id"].includes(id))).map(row)
     : q.name === "학교목록" ? Object.keys(NM).map((id) => ({ row: id, cells: { "이름": { v: NM[id] }, "학교구분": { v: "중등" }, "사용": { v: "true" } } }))
     : q.name === "학년목록" ? ["6세", "7세", "초1", "초6", "중1", "중2", "중3", "고1", "고3", "N수", "모르는 학년"].map((n, i) => ({ row: "g" + i, cells: { "이름": { v: n }, "순서": { v: String(i) }, "사용": { v: String(n !== "고3") } } }))
-    : [["gender", "남", "파랑"], ["gender", "여", "파랑"], ["student_status", "신규문의", "노랑"], ["student_status", "등록보류", "회색"], ["student_status", "등록예정", "초록"], ["student_status", "등록", "파랑"], ["student_status", "퇴원", "빨강"]].map((x, i) => ({ row: "o" + i, cells: { "목록": { v: x[0] }, "값": { v: x[1] }, "순서": { v: String(i) }, "색": { v: x[2] }, "사용": { v: "true" } } })) };
-  if (q.op === "tables") return { ok: true, tables: { students: { icon: { "색": { "칸": "status", "목록": "student_status", "끝맞춤": { " 등록": "등록" }, "먼저": [{ "칸": "수강.paused", "열": "휴원중", "값": "true", "색": "회색" }] } } } } };
+    : F.opts.map((x) => ({ row: x.id, cells: { "목록": { v: x.list_key }, "값": { v: x.name }, "순서": { v: x.ord }, "색": { v: x.color, src: F.poor ? null : { t: "option_items", id: x.id, c: "color" } }, "사용": { v: "true" } } })) };
+  const OI = (id) => F.opts.find((x) => x.id === id); F.OI = OI;
+  if (q.op === "create" && q.items[0].t === "option_items") { const id = "n" + F.opts.length; F.opts.push(Object.assign({ id, color: null }, q.items[0].values)); return { ok: true, made: [{ t: "option_items", id }] }; }
+  if (q.op === "edits" && q.items[0].src.t === "option_items") { if (q.items.some((x) => OI(x.src.id)[x.src.c] !== x.expect)) return { ok: false, why: "다른 곳에서 먼저 고쳤습니다" }; if (q.items.some((x) => x.src.c === "name" && OI(x.src.id).name === "신청서")) return { ok: false, why: "잠긴 항목" }; q.items.forEach((x) => { const o = OI(x.src.id), was = o.name; o[x.src.c] = x.value; if (x.src.c === "name") Object.values(DB).forEach((d) => { if (d.inquiry_source === was) d.inquiry_source = x.value; }); }); return { ok: true, results: [] }; }
+  if (q.op === "tables") return { ok: true, optionLists: { gender: { closed: true }, inquiry_source: { closed: false } }, tables: { students: { icon: { "색": { "칸": "status", "목록": "student_status", "끝맞춤": { " 등록": "등록" }, "먼저": [{ "칸": "수강.paused", "열": "휴원중", "값": "true", "색": "회색" }] } } } } };
   if (q.op === "edits") { if (q.items.length > 20 || q.items.some((x) => DB[x.src.id][x.src.c] !== x.expect)) return { ok: false, why: "다른 곳에서 먼저 고쳤습니다" }; q.items.forEach((x) => { DB[x.src.id][x.src.c] = x.value; if (x.src.c === "on_hold") DB[x.src.id].status = x.value === "true" ? "등록보류" : "신규문의"; }); return { ok: true, results: [] }; }
   if (q.op === "schoolSync") return sync(q);
   if (q.op === "schoolSyncUndo") { if (q.items.some((x) => JSON.stringify(state(x.id)) !== JSON.stringify(x.after))) return { ok: false, why: "그 뒤에 값이 바뀌어 되돌릴 수 없음" }; q.items.forEach((x) => keep(x.id, x.before)); return { ok: true }; }
@@ -55,6 +59,7 @@ let pass = 0, fail = 0; const bad = [];
 const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((what || '값') + ': ' + JSON.stringify(a) + ' ≠ ' + JSON.stringify(b)); };
 const yes = (v, what) => { if (!v) throw new Error(what + ' 가 아님'); };
 async function t(name, fn) {
+  if (process.env.ONLY && !name.includes(process.env.ONLY)) return;
   await page.goto('about:blank'); await page.goto(URL0); await page.waitForFunction(() => window.F && F.tbl); await page.waitForSelector('.tb-row');
   try { await fn(); pass++; console.log('  통과  ' + name); } catch (e) { fail++; bad.push(name); console.log('  실패  ' + name + '\n        ' + String(e.message).split('\n')[0]); }
 }
@@ -231,6 +236,20 @@ await t('아이콘: 표 줄 = 보조창 머리 = 개별 페이지 머리(상태 
   await (await cell(1, '이름')).click(); await wait(); await page.evaluate(() => F.tbl.send({ type: 'pick', row: 'srv:s2', col: '보류' })); await page.locator(M + '.as .if-r', { hasText: '등록 보류' }).locator('.in-k-b').click(); await wait(300); const c = await ri(1); yes(c !== a, '상태가 바뀌면 다른 색'); eq(await as(), c);
   await page.evaluate(() => { location.hash = '#/' + encodeURIComponent('srv:s2'); }); await wait(300); eq(await tone(page.locator(I + '.pg-ic')), c); await page.locator(I + '.if-r', { hasText: '등록 보류' }).locator('.in-k-b').click(); await wait(300); eq(await tone(page.locator(I + '.pg-ic')), a, '개별 페이지에서 바꿔도'); await shot('5-item');
   await page.evaluate(() => { location.hash = '#/'; }); await wait(300); eq(await ri(1), a); await page.locator(M + 'button.tb-end').click(); await wait(); await page.locator(M + '.tb-row').last().locator('[data-ci="0"]').click(); await wait(); eq(await as(), menu, '새 줄');
+});
+
+await t('옵션 고치기: 표 칸 · 보조창의 고르기 판에서 이름 · 색 · 순서 · 새 값이 서버로 · 그 값을 쓰는 줄도 새 이름 · 거절이면 되돌림', async () => {
+  await page.evaluate(() => { F.DB.s1.inquiry_source = '전화'; F.DB.s3.inquiry_source = '전화'; F.DB.s2.inquiry_source = '방문'; return F.open(); }); await wait(); await clear();
+  const show = () => page.evaluate(() => { const T = F.tbl; T.send({ type: 'pick', row: 'srv:s1', col: '문의경로' }); T.show('srv:s1', '문의경로'); }), opt = (v) => page.locator('.pk-pop [data-mo="' + v + '"]'), chip = async (n) => (await cell(n, '문의경로')).innerText(), items = async () => (await sent('edits')).map((q) => q.items.map((x) => [x.src.id, x.src.c, x.value, x.expect])), rows = () => page.locator('.pk-pop .pk-row .pk-chip').allInnerTexts();
+  await show(); await wait(); await key('Enter'); await wait(); eq(await rows(), ['전화', '방문', '신청서']); await shot('5-opt');
+  await opt('전화').click(); await wait(); await shot('5-opt-menu'); await page.locator('.pk-menu [data-c="빨강"]').click(); await wait(200); eq(await page.locator('.pk-menu').count(), 1, '색을 골라도 판은 열려 있음'); await key('Control+a'); await page.keyboard.type('전화상담'); await key('Enter'); await wait(200);
+  eq(await items(), [[['o7', 'color', '빨강', '파랑']], [['o7', 'name', '전화상담', '전화']]]); eq(await rows(), ['전화상담', '방문', '신청서']); eq([await chip(1), await chip(2)], ['방문', '전화상담']); eq((await page.evaluate(() => [F.DB.s1.inquiry_source, F.DB.s3.inquiry_source])), ['전화상담', '전화상담']);
+  await clear(); const g = page.locator('.pk-grip'), a = await g.nth(1).boundingBox(), b = await page.locator('.pk-pop .pk-row').nth(0).boundingBox(); await page.mouse.move(a.x + 4, a.y + 4); await page.mouse.down(); await page.mouse.move(a.x + 4, b.y + 6, { steps: 4 }); await page.mouse.up(); await wait(200); eq(await rows(), ['방문', '전화상담', '신청서']); eq((await items()).flat().map((x) => x.slice(0, 3)), [['o8', 'ord', '1'], ['o7', 'ord', '2'], ['o9', 'ord', '3']]);
+  await clear(); await opt('신청서').click(); await wait(); await page.keyboard.type('온라인'); await key('Enter'); await wait(200); eq(await rows(), ['방문', '전화상담', '신청서'], '거절 = 되돌림'); yes((await note()).includes('잠긴'), await note());
+  await clear(); await page.locator('.pk-find').click(); await page.keyboard.type('현수막'); await key('Enter'); await wait(300); eq((await sent('create'))[0].items, [{ t: 'option_items', values: { list_key: 'inquiry_source', name: '현수막', ord: '4' } }]); eq(await page.evaluate(() => F.DB.s1.inquiry_source), '현수막'); eq(await chip(0), '현수막');
+  await page.locator(M + '[data-pg="tool"][data-k="aside"]').click(); await wait(400); const openLine = async (n) => { await line(M + '.as ', n).click(); await wait(600); if (!(await page.locator('.pk-pop').count())) await line(M + '.as ', n).click(); await wait(); }; await openLine('문의 경로'); eq(await rows(), ['방문', '전화상담', '신청서', '현수막']); await shot('5-opt-aside'); await key('Escape');
+  await openLine('성별'); await opt('남').click(); await wait(); eq(await page.locator('.pk-menu .pk-name, .pk-menu .pk-del').count(), 0, '정해진 값 = 색 · 순서만'); await key('Escape'); await key('Escape');
+  await page.evaluate(() => { F.poor = true; return F.open(); }); await wait(); await show(); await wait(); await key('Enter'); await wait(); eq([await page.locator('.pk-pop .pk-row').count(), await page.locator('.pk-grip, .pk-more').count()], [4, 0], '권한이 없으면 고르기만');
 });
 
 eq(errs, [], '쪽 오류');

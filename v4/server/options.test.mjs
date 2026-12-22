@@ -1,0 +1,31 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { optionLists } from './options.mjs';
+
+const row = (id, key, v, ord, c, on = 'true', src = true) => ({ row: id, cells: { 목록: { v: key }, 값: { v }, 순서: { v: String(ord) }, 사용: { v: on }, 색: { v: c, src: src ? { t: 'option_items', id, c: 'color' } : null } } });
+const ROWS = () => [row('b', 'route', '방문', 2, null), row('a', 'route', '전화', 1, '파랑'), row('z', 'route', '옛 길', 3, null, 'false'), row('m', 'gender', '남', 1, '파랑')];
+const make = (how) => { const sent = [], O = optionLists(async (q) => { sent.push(q); return (how && how(q)) || (q.op === 'create' ? { ok: true, made: [{ t: 'option_items', id: 'n1' }] } : q.op === 'slice' ? { ok: true, rows: ROWS() } : { ok: true }); }); O.take(ROWS()); return { O, sent }; };
+const names = (O) => O.of('route').map((x) => x.v);
+
+test('쓰는 값만 순서대로 · 서버가 정한 목록은 색 · 순서만 · 권한이 없으면 고칠 자리 없음', () => {
+  const { O } = make(); assert.deepEqual(O.of('route'), [{ v: '전화', t: '전화', c: '파랑' }, { v: '방문', t: '방문', c: '' }]);
+  assert.deepEqual(Object.keys(O.edit('gender', true, () => {})), ['order', 'color']); assert.deepEqual(Object.keys(O.edit('route', false, () => {})), ['order', 'color', 'add', 'remove', 'name']);
+  O.take([row('a', 'route', '전화', 1, '파랑', 'true', false)]); assert.equal(O.edit('route', false, () => {}), null);
+});
+test('순서 · 색 · 이름: 바로 바뀌고 달라진 칸만 차례로 보냄 · 들어간 뒤 알림', async () => {
+  const { O, sent } = make(), said = [], E = O.edit('route', false, (...a) => said.push(a));
+  const p = E.order(['방문', '전화']); assert.deepEqual(names(O), ['방문', '전화']); assert.deepEqual(said, []); E.color('방문', '초록'); await p; await E.name('방문', '찾아옴');
+  assert.deepEqual(names(O), ['찾아옴', '전화']); assert.deepEqual(said, [[], ['방문', '방문'], ['방문', '찾아옴']]);
+  const it = (id, c, value, expect) => ({ src: { t: 'option_items', id, c }, value, expect });
+  assert.deepEqual(sent.map((q) => q.items), [[it('b', 'ord', '1', '2'), it('a', 'ord', '2', '1')], [it('b', 'color', '초록', null)], [it('b', 'name', '찾아옴', '방문')]]);
+});
+test('새 값: 맨 뒤에 만들고 이어서 고칠 수 있음 · 쓰지 않던 값이면 다시 켬 · 삭제 = 사용 끄기', async () => {
+  const { O, sent } = make(), E = O.edit('route', false, () => {}); E.add('소개'); assert.deepEqual(names(O), ['전화', '방문', '소개']); await E.color('소개', '보라');
+  assert.deepEqual(sent[0], { op: 'create', items: [{ t: 'option_items', values: { list_key: 'route', name: '소개', ord: '4' } }] }); assert.equal(sent[1].items[0].src.id, 'n1');
+  await E.add('옛 길'); assert.deepEqual(sent[2].items, [{ src: { t: 'option_items', id: 'z', c: 'in_use' }, value: 'true', expect: 'false' }]); assert.ok(names(O).includes('옛 길'));
+  await E.remove('방문'); assert.deepEqual(sent[3].items, [{ src: { t: 'option_items', id: 'b', c: 'in_use' }, value: 'false', expect: 'true' }]); assert.ok(!names(O).includes('방문'));
+});
+test('거절이면 되돌리고 까닭을 줌', async () => {
+  const { O } = make((q) => (q.op === 'edits' || q.op === 'create' ? { ok: false, why: '잠긴 항목' } : null)), said = [], E = O.edit('route', false, () => said.push(1));
+  assert.deepEqual(await E.name('전화', '통화'), { ok: false, why: '잠긴 항목' }); assert.deepEqual(names(O), ['전화', '방문']); assert.equal((await E.add('소개')).ok, false); assert.deepEqual(names(O), ['전화', '방문']); assert.deepEqual(said, []);
+});

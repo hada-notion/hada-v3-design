@@ -3,6 +3,7 @@
 //   읽기: SRV.call slice 넷 — '학생목록'(줄) · '옵션항목'(성별 gender · 문의 경로 inquiry_source · 상태 student_status 의 값 · 색 · 순서 · 사용) · '학교목록'(학교 고르기) · '학년목록'(학년 고르기). 고치기 · 추가 · 삭제는 server/rows.mjs(학생목록 · students)가 보낸다.
 // 원본: tools/srv-stu.js(학생목록 조각 · 이름 칸 = '이름' · 문의일 = 이 기기 시각으로) · tools/menus/stu.js(열 이름표)
 import { BRANCH } from "../server/branch.js";
+import { optionLists } from "../server/options.mjs";
 import { rowTone, tableRules } from "../server/row-tone.mjs";
 import { cellText, serverRows } from "../server/rows.mjs";
 import { SRV } from "../server/server.js";
@@ -14,7 +15,7 @@ import { toneOf } from "../inputs/pick-board/draw.js";
 
 const GROUP = "학생", TITLE = "학생 목록", NAME = "이름", TEL = "학생번호", BIRTH = "생년월일", GRADE = "학년";
 const AUTO = "자동으로 정해지는 값이라 여기서 바꿀 수 없습니다", GUARD = "보호자 정보는 여기서 바꿀 수 없습니다", LOCK = "바꿀 권한이 없는 칸입니다";
-const OPT = { gender: [], inquiry_source: [], student_status: [], school: [], grade: [] };   /* 고르기 판 선택지 — 읽을 때마다 서버 값으로 채움 */
+const OPT = { school: [], grade: [] };   /* 고르기 판 선택지 — 읽을 때마다 서버 값으로 채움 */
 let SCHOOL = [];   /* 학교 전부 { id, name, kind, on 사용 } — 학생의 학교는 id 로 저장 */
 const schoolId = (t) => { const L = SCHOOL.filter((x) => x.name === t); return L.length === 1 ? { v: L[0].id } : { why: L.length ? "이름이 같은 학교가 여럿이라 고를 수 없습니다" : "학교 목록에 없는 학교입니다" }; };
 /* 학년 ↔ 학년 번호: 이름은 서버와 같은 계산에서. 저장은 늘 학년 기준 해(grade_from) 하나 — 생년월일은 안 건드림(대표 261223) */
@@ -23,11 +24,14 @@ for (let n = PV.rule.pre.below; n <= LAST.off + LAST.span + 1; n++) GRADE_NO.set
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });   /* 'YYYY-MM-DD' */
 const gradeFrom = (t) => (GRADE_NO.has(t) ? { v: String(PV.pickGrade(GRADE_NO.get(t), today()).grade_from) } : { why: "고를 수 없는 학년입니다" });
 const auto = (label) => ({ label, ro: AUTO, roKind: "자동" }), guard = (label) => ({ label, ro: GUARD });
+/* 옵션 칸: 선택지 · 고르기 판에서 바로 고치기(손잡이 · ⋯ · 새 값) = 서버의 옵션 목록 한 곳 */
+const ITEMS = optionLists((op) => SRV.call(op));
+const option = (col, key) => ({ opts: () => ITEMS.of(key), edit: () => ITEMS.edit(key, !LISTS[key] || LISTS[key].closed, (from, to) => STU.swap(col, from, to)) });
 /* 보이는 열: 서버 칸 이름 → 열 선언(이름표 · 입력기 · 입력기에 넘길 값 · 서버로 보낼 때 쓰는 값 as · to · at · c · also = server/rows.mjs). 입력기를 바꿀 때는 여기 한 줄
    표에 붙여 넣을 때만 보는 값: names 머리글로 볼 다른 이름(원본 = tools/menus/students/stu-block.js SYN) · past 오늘 뒤 날짜는 틀린 값 · id(값) 우리 표에서 복사해 올 때 견줄 열쇠(paste/own.mjs) */
 const COLS = {
   "이름": { label: "이름", names: ["학생 이름", "학생명", "성명", "원생명"], c: "name", lead: true, pinned: true },
-  "상태": Object.assign(auto("상태"), { opts: () => OPT.student_status }),   /* 글로 보이지만 필터에서는 이 선택지로 고름 */
+  "상태": Object.assign(auto("상태"), { opts: () => ITEMS.of("student_status") }),   /* 글로 보이지만 필터에서는 이 선택지로 고름 */
   "생년월일": { label: "생년월일", names: ["생일", "출생일", "생년월"], input: "날짜", kind: "날짜", past: true, as: "day", c: "birth", also: "생년추정", alsoC: "birth_estimated" },
   "문의일": { label: "문의 일시", names: ["문의일", "문의 날짜", "문의일자", "상담 신청일"], input: "날짜", kind: "날짜시각", as: "stamp", c: "inquired_at", w: 180 },
   "학생번호": { label: "학생 연락처", names: ["학생 전화", "학생 핸드폰", "학생 휴대폰", "휴대폰", "핸드폰"], kind: "전화", c: "phone" },
@@ -35,24 +39,22 @@ const COLS = {
   "보호자관계": guard("보호자 관계"), "보호자이름": guard("보호자 이름"), "보호자번호": guard("보호자 연락처"),
   "학교": { label: "학교", names: ["학교명", "재학 학교"], id: (t) => schoolId(t).v || "", input: "고르기", kind: "학교", opts: () => OPT.school, at: "학교id", to: schoolId, c: "school_id" },
   "학년": { label: "학년", input: "고르기", opts: () => OPT.grade, at: "학년기준", to: gradeFrom, c: "grade_from" },
-  "성별": { label: "성별", input: "고르기", opts: () => OPT.gender, c: "gender" },
+  "성별": { label: "성별", input: "고르기", ...option("성별", "gender"), c: "gender" },
   "주소": { label: "주소", names: ["집 주소", "거주지"], c: "address" },
-  "문의경로": { label: "문의 경로", names: ["유입 경로", "방문 경로", "알게 된 경로"], input: "고르기", opts: () => OPT.inquiry_source, c: "inquiry_source", find: true, add: (t) => { OPT.inquiry_source.push({ v: t, t }); } },
+  "문의경로": { label: "문의 경로", names: ["유입 경로", "방문 경로", "알게 된 경로"], input: "고르기", ...option("문의경로", "inquiry_source"), c: "inquiry_source" },
   "수강생번호": auto("학생 번호"), "형제": auto("형제"), "남은보강": auto("남은 보강"),
   "보호자메모": guard("보호자 메모"),
 };
 
 const STU = serverRows((op) => SRV.call(op), { view: "학생목록", eq: "학생id", table: "students", base: () => ({ branch_id: window.hadaMe.branches[BRANCH.cur()].id }), cols: COLS });
 const cells = (r) => (r && r.ok ? r.rows : []).map((x) => x.cells);
-/* 옵션 목록 하나: 쓰는 값만 · 순서대로 · 색은 이름 그대로(칩 색은 입력기가 정함) */
-const optsOf = (L, key) => L.filter((c) => cellText(c["목록"]) === key && cellText(c["사용"]) !== "false").sort((a, b) => Number(cellText(a["순서"])) - Number(cellText(b["순서"]))).map((c) => ({ v: cellText(c["값"]), t: cellText(c["값"]), c: cellText(c["색"]) }));
-const rules = tableRules((op) => SRV.call(op)); let RULE = null;   /* 줄 아이콘 색 규칙 */
+const rules = tableRules((op) => SRV.call(op)); let RULE = null, LISTS = {};   /* 줄 아이콘 색 규칙 · 옵션 목록의 꼴 */
 const slice = (name) => SRV.call({ op: "slice", name }).catch(() => null);
 function load() {
   return Promise.all([STU.read(), slice("옵션항목"), slice("학교목록"), slice("학년목록"), rules()]).then(([r, o, sc, gr, ru]) => {
     if (!r.ok) return r;
-    RULE = ru.students;
-    const L = cells(o); OPT.gender = optsOf(L, "gender"); OPT.inquiry_source = optsOf(L, "inquiry_source"); OPT.student_status = optsOf(L, "student_status");
+    RULE = ru.tone.students; LISTS = ru.lists;
+    ITEMS.take(o && o.ok ? o.rows : []);
     SCHOOL = (sc && sc.ok ? sc.rows : []).map((x) => ({ id: x.row, name: cellText(x.cells["이름"]), kind: cellText(x.cells["학교구분"]), on: cellText(x.cells["사용"]) !== "false" }));
     OPT.school = SCHOOL.filter((x) => x.on).map((x) => ({ v: x.name, t: x.name, meta: x.kind }));
     OPT.grade = cells(gr).filter((c) => cellText(c["사용"]) !== "false").sort((a, b) => Number(cellText(a["순서"])) - Number(cellText(b["순서"]))).map((c) => cellText(c["이름"])).filter((t) => GRADE_NO.has(t)).map((t) => ({ v: t, t }));
@@ -62,7 +64,7 @@ function load() {
 }
 /* 줄 아이콘: 모양 = 이 메뉴 아이콘 · 색 = 서버 규칙(tables 의 students.icon.색)과 서버 상태 색(student_status) — 화면은 색을 정하지 않는다(대표 261222) */
 const vals = (row) => (k) => cellText(STU.cell(row, k)).split(", ");
-const rowIcon = (row) => ({ icon, tone: toneOf(rowTone(RULE, vals(row), "상태", OPT.student_status)) });
+const rowIcon = (row) => ({ icon, tone: toneOf(rowTone(RULE, vals(row), "상태", ITEMS.of("student_status"))) });
 /* 추정 생년월일(서버 칸 생년추정 = "true"): 연도만 보인다(서버는 그 해 1월 1일로 둠). 고쳐서 보내는 중이면 추정이 아니다 */
 const est = (row, col) => (col === "생년월일" && !STU.busy(row, col) && cellText(STU.cell(row, COLS[col].also)) === "true" ? STU.val(row, col).slice(0, 4) : "");
 const noAdd = () => (BRANCH.isAll() ? "전체 관에서는 추가할 수 없습니다 · 관을 먼저 골라 주세요" : BRANCH.list().length ? "" : "볼 수 있는 관이 없어 추가하지 못했습니다");
