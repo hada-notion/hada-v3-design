@@ -25,6 +25,7 @@ const H = (page, id) => ({
   open: () => page.evaluate((i) => !!document.querySelector('#' + i + ' .pk-pop'), id),
   up: () => page.evaluate((i) => document.querySelector('#' + i + ' .pk-pop').classList.contains('up'), id),
   saved: () => page.evaluate((i) => window.SAVED[i], id),
+  note: () => page.evaluate((i) => { const e = document.querySelector('#' + i + ' .pk-cnt'); return e && !e.hidden ? e.textContent : ''; }, id),
   log: () => page.evaluate((i) => window.LOG[i].map((f) => f.t).join(','), id),
   chips: () => page.evaluate((i) => [...document.querySelectorAll('#' + i + ' .pk-vals > *')].map((e) => e.className.replace('pk-', '') + ':' + e.textContent), id),
   rows: () => page.evaluate((i) => [...document.querySelectorAll('#' + i + ' .pk-row')].map((e) => e.textContent), id),
@@ -76,7 +77,19 @@ await T('여럿: 넣고 뺄 때마다 저장 · 열린 채 · 고른 수 · Esc 
   eq(await p.locator('#many .pk-cnt').textContent(), '2개 고름'); await K(p, 'Escape'); eq(await h.open(), false); eq(await h.mode(), 'sel');
 });
 await T('상태: 흐린 줄은 방향키가 건너뛰고, 누르면 이유만 알림', async (p) => {
-  const h = H(p, 'state'); await h.press(); await K(p, 'Enter', 'ArrowUp'); eq(await h.act(), '문의'); await h.row('퇴원'); await tick(p); eq(await h.open(), true); eq(await h.saved(), '재원'); eq(await h.log(), 'notice');
+  const h = H(p, 'state'); await h.press(); await K(p, 'Enter', 'ArrowUp'); eq(await h.act(), '문의'); await h.row('퇴원'); await tick(p); eq(await h.open(), true); eq(await h.saved(), '재원'); eq(await h.note(), '퇴원은 수강을 끝내면 바뀝니다'); eq(await h.log(), '');
+});
+await T('상태 = 점 + 글자 · ⋯ 를 누르거나 손잡이를 끌면 까닭만 알리고 색 · 순서는 그대로', async (p) => {
+  const h = H(p, 'state'), q = (x) => p.locator('#state ' + x); same(await h.chips(), ['st:재원']); eq(await h.css('.pk-dot', 'backgroundColor'), 'rgb(46, 158, 87)'); await h.press(); await h.press(); await tick(p);
+  const n0 = await h.rows(); eq(await q('.pk-row .pk-chip').count(), 0); eq(await q('.pk-row .pk-dot').count(), 4); eq(await q('.pk-more').count(), 4); eq(await h.find(), false);
+  await q('.pk-more').nth(1).click(); await tick(p); eq(await q('.pk-menu').count(), 0); eq(await h.note(), '색은 시스템이 정한 대로 따릅니다'); await shot(p, 'pick-state', { x: 0, y: 0, width: 460, height: 560 });
+  const a = await q('.pk-grip').nth(0).boundingBox(), c = await q('.pk-row').nth(2).boundingBox(); await p.mouse.move(a.x + 5, a.y + 5); await p.mouse.down(); await p.mouse.move(a.x + 5, c.y + 10, { steps: 4 }); await p.mouse.up(); await tick(p);
+  same(await h.rows(), n0); eq(await q('.pk-row.mv, .pk-row.to-a').count(), 0); eq(await h.note(), '순서는 시스템이 정한 대로 따릅니다'); eq(await h.saved(), '재원'); await K(p, 'ArrowDown'); eq(await h.note(), '', '다음 동작에 사라짐'); eq(await h.open(), true);
+});
+await T('이어진 값: 긴 이름은 자르지 않고 줄바꿈(닫힌 칸 · 목록)', async (p) => {
+  const h = H(p, 'long'); await h.press(); await h.press(); await tick(p);
+  const cut = await p.evaluate(() => [...document.querySelectorAll('#long .pk-link')].map((e) => e.scrollWidth > e.clientWidth && getComputedStyle(e).display !== 'inline')); eq(cut.includes(true), false);
+  eq((await p.locator('#long .pk-vals .pk-link').first().boundingBox()).height > 30, true); eq((await p.locator('#long .pk-row', { hasText: '별관' }).boundingBox()).height > 40, true); await shot(p, 'pick-long');
 });
 await T('이어진 값: 찾기 칸에 초점 · 글로 거름 · 없으면 빈 글 · Enter 로 고름', async (p) => {
   const h = H(p, 'link'); await h.press(); await h.press(); await tick(p); eq(await h.find(), true); eq(await h.focus(), 'pk-find');
@@ -96,7 +109,7 @@ await T('옵션 고치기: 입력창 · 검색창 · 줄(손잡이 · 이름 · 
   const a = await q('.pk-grip').nth(0).boundingBox(), c = await q('.pk-row').nth(2).boundingBox(); await p.mouse.move(a.x + 5, a.y + 5); await p.mouse.down(); await p.mouse.move(a.x + 5, c.y + 10, { steps: 4 }); await shot(p, 'pick-drag'); await p.mouse.up(); await tick(p);
   same((await h.rows()).slice(0, 3), [n0[1], n0[2], n0[0]]); eq(await h.saved() || '', '', '값은 그대로'); eq(await h.open(), true);
   await q('.pk-more').nth(0).click(); await tick(p); eq(await h.focus(), 'pk-name'); await shot(p, 'pick-menu'); await q('[data-c="빨강"]').click(); await tick(p); eq(await q('[data-c="빨강"]').getAttribute('aria-checked'), 'true');
-  await p.keyboard.press('Control+a'); await p.keyboard.type(n0[2]); await K(p, 'Enter'); eq(await q('.pk-menu').count(), 1, '겹친 이름은 그대로 열어 둠'); eq((await h.log()).endsWith('notice'), true);
+  await p.keyboard.press('Control+a'); await p.keyboard.type(n0[2]); await K(p, 'Enter'); eq(await q('.pk-menu').count(), 1, '겹친 이름은 그대로 열어 둠'); eq(await h.note(), '같은 이름이 이미 있습니다');
   await p.keyboard.press('Control+a'); await p.keyboard.type('찾아옴'); await K(p, 'Enter'); eq(await q('.pk-menu').count(), 0); eq((await h.rows())[0], '찾아옴'); eq(await h.focus(), 'pk-find');
   await q('.pk-more').nth(1).click(); await tick(p); await p.keyboard.type('버림'); await K(p, 'Escape'); eq((await h.rows())[1], n0[2]); eq(await h.open(), true, '⋯ 판만 닫힘');
   await q('.pk-more').nth(2).click(); await tick(p); await q('.pk-del').click(); await tick(p); eq(await q('.pk-menu').count(), 0); eq((await h.rows()).length, n0.length - 1, '삭제');

@@ -17,6 +17,8 @@ const T = {
   add: (q) => "'" + q + "' 추가",
   make: (kind) => (kind ? kind + ' ' : '') + '새로 만들기',
   fixed: '이 목록의 순서는 여기서 바꿀 수 없습니다',
+  sysColor: '색은 시스템이 정한 대로 따릅니다',
+  sysOrder: '순서는 시스템이 정한 대로 따릅니다',
   dup: '같은 이름이 이미 있습니다',
   long: '이름은 30자까지 쓸 수 있습니다',
   count: (n) => n + '개 고름',
@@ -29,7 +31,7 @@ function optOf(x, kind) {
   const v = str(o.v == null ? o.t : o.v);
   return {
     v, t: str(o.t == null ? v : o.t), kind: str(o.kind || kind || ''),
-    c: o.c || '', dot: o.dot || '', mark: o.mark || '', meta: str(o.meta), sub: str(o.sub), rt: str(o.rt),
+    c: o.c || '', dot: !!o.dot, mark: o.mark || '', meta: str(o.meta), sub: str(o.sub), rt: str(o.rt),
     off: !!o.off, tip: str(o.tip), group: str(o.group),
   };
 }
@@ -49,7 +51,7 @@ function valsOf(v) {
 /* o = { v 지금 값(여럿이면 목록 또는 쉼표 글), opts 선택지, multi 여럿, kind 이어진 값 종류(줄마다 따로 주지 않을 때),
          find 'auto'(기본 — 후보 8개 넘거나 이어진 값이면 찾기 칸) | true | false, recent [최근 값…](자리가 기억해 둔 것 — 넘기면 최근 줄을 보임),
          add 목록 밖 글을 새 값으로 받음(옵션 칸), make 이어진 값 칸의 '○○ 새로 만들기' 줄(true 또는 { kind }), all 필터의 맨 위 '전체' 줄(true 또는 { t }),
-         lead [고정 첫 값…], edit 옵션을 여기서 고침 — 손잡이(순서) · ⋯(색 · 이름) · 늘 찾기 칸, named 이름 고치기 · 삭제도 됨, label 목록 이름(알림 글), empty 후보 없음 글,
+         lead [고정 첫 값…], edit 옵션을 여기서 고침 — 손잡이(순서) · ⋯(색 · 이름) · 늘 찾기 칸, named 이름 고치기 · 삭제도 됨, sys 색 · 순서를 시스템이 정한 목록(상태) — 손잡이 · ⋯ 는 보이되 쓰면 까닭만 알림, label 목록 이름(알림 글), empty 후보 없음 글,
          ro true | 이유 글(못 고침), roKind '자동'(계산된 값) | '고정'(기본) } */
 export function init(o) {
   o = o || {};
@@ -61,7 +63,7 @@ export function init(o) {
     recentOn: Array.isArray(o.recent), recent: (o.recent || []).map(str).slice(0, RECENT_MAX),
     add: !!o.add, make: o.make ? { kind: str((o.make && o.make.kind) || kind) } : null,
     all: o.all ? { t: str((o.all && o.all.t) || T.all) } : null,
-    edit: !!o.edit, named: !!o.named, menu: null, label: str(o.label), empty: str(o.empty),
+    edit: !!o.edit, sys: !!o.sys, named: !!o.named, menu: null, label: str(o.label), empty: str(o.empty),
     ro: o.ro || false, roKind: o.roKind === '자동' ? '자동' : '고정',
     open: false, q: '', act: null,
   };
@@ -147,6 +149,7 @@ function pickRow(s, r) {
 
 /* 끌어 순서 바꾸기: v 줄을 to 줄 자리로. 고정 첫 값 · 목록에 없는 값은 못 옮긴다 */
 function moveRow(s, v, to) {
+  if (s.sys) return { s, fx: [{ t: 'notice', text: T.sysOrder }] };
   v = str(v); to = str(to);
   const i = s.opts.findIndex((x) => x.v === v), j = s.opts.findIndex((x) => x.v === to);
   if (!s.edit || i < 0 || j < 0 || s.lead.includes(v) || s.lead.includes(to)) return { s, fx: [{ t: 'notice', text: T.fixed }] };
@@ -159,6 +162,7 @@ function moveRow(s, v, to) {
 
 /* ⋯ 판(그 옵션의 이름 · 색): v = 열 줄(같은 줄이면 닫음 · 없으면 닫기만), text = 적어 둔 이름 — 달라졌으면 이름을 고치는 효과부터. 못 쓰는 이름이면 알리고 그대로 둠 */
 function menuTo(s, ev) {
+  if (s.sys) return { s, fx: ev.v == null ? [] : [{ t: 'notice', text: T.sysColor }] };
   const x = s.opts.find((y) => y.v === s.menu), t = str(ev.text).trim(), fx = [];
   if (x && s.named && t && t !== x.t) {
     if (s.opts.some((y) => y.t === t)) return { s, fx: [{ t: 'notice', text: T.dup }] };
@@ -241,24 +245,24 @@ export function on(s, ev) {
 
 /* 그릴 값 한 벌. 색은 값 이름으로만 낸다(선택지에 실린 c · dot · mark · kind는 받은 그대로 넘김) */
 export function view(s) {
-  const R = s.open ? rowsOf(s) : [], at = s.open ? actOf(s, R) : null, lo = s.q.trim();
-  const chip = (v) => { const x = s.opts.find((y) => y.v === v); return x ? { v, t: x.t, kind: x.kind, c: x.c, dot: x.dot, mark: x.mark } : { v, t: v, kind: s.kind, c: '', dot: '', mark: '' }; };
+  const R = s.open ? rowsOf(s) : [], at = s.open ? actOf(s, R) : null, lo = s.q.trim(), hand = s.edit || s.sys;   /* hand = 손잡이 · ⋯ 가 보이는 목록 */
+  const chip = (v) => { const x = s.opts.find((y) => y.v === v); return x ? { v, t: x.t, kind: x.kind, c: x.c, dot: x.dot, mark: x.mark } : { v, t: v, kind: s.kind, c: '', dot: false, mark: '' }; };
   const picked = s.multi ? s.val.map(chip) : (s.val === '' ? [] : [chip(s.val)]);
   const m = s.opts.find((y) => y.v === s.menu);
   const rows = R.map((r) => {
     const x = r.x || null, off = !!(x && x.off), on = r.type === 'all' ? (s.multi ? !s.val.length : s.val === '') : !!x && has(s, x.v);
     return {
       key: r.key, type: r.type, v: x ? x.v : r.v, t: x ? x.t : r.t, head: r.head,
-      kind: x ? x.kind : '', c: x ? x.c : '', dot: x ? x.dot : '', mark: x ? x.mark : '', meta: x ? x.meta : '', sub: x ? x.sub : '', rt: x ? x.rt : '',
+      kind: x ? x.kind : '', c: x ? x.c : '', dot: !!x && x.dot, mark: x ? x.mark : '', meta: x ? x.meta : '', sub: x ? x.sub : '', rt: x ? x.rt : '',
       on, act: r.key === at, off, tip: off ? x.tip : '',
       ink: off ? '회색-4' : '회색-9', bg: r.key === at ? '회색-2' : '없음',
-      drag: !!(x && s.edit && !lo && !r.rec && !s.lead.includes(x.v)), more: !!(x && s.edit && !s.lead.includes(x.v)),
+      drag: !!(x && hand && !lo && !r.rec && !s.lead.includes(x.v)), more: !!(x && hand && !s.lead.includes(x.v)),
     };
   });
   return {
     open: s.open, multi: s.multi, picked, text: picked.map((p) => p.t).join(', '), empty: !picked.length,
     find: { on: s.open && findOn(s), text: s.q, ph: s.add ? T.findAdd : T.find },
-    rows, act: at, edit: s.edit, menu: m ? { v: m.v, t: m.t, c: m.c || '기본', named: s.named } : null,
+    rows, act: at, edit: hand, menu: m ? { v: m.v, t: m.t, c: m.c || '기본', named: s.named } : null,
     none: { on: s.open && !rows.length, text: s.empty || (lo ? T.noHit(lo) : T.none) },
     count: s.multi && s.val.length ? T.count(s.val.length) : '',
     readOnly: !!s.ro, icon: s.ro ? (s.roKind === '자동' ? '계산' : '자물쇠') : '', iconTitle: s.ro ? (typeof s.ro === 'string' ? s.ro : T.ro) : '',

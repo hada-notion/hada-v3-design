@@ -270,7 +270,7 @@ test('줄 값은 이어진 값 종류와 꼬리를 그대로 실음', () => {
   const opts = [{ v: 's1', t: '김하나', kind: '학생', meta: '새솔중2' }, { v: 't1', t: '이두리', kind: '직원' }, { v: 'x', t: '기타', c: '옵션-주황' }];
   const V = view(run(init({ v: 's1', opts }), { type: 'open' }).s);
   assert.deepEqual(V.rows.map((r) => [r.kind, r.meta, r.c]), [['학생', '새솔중2', ''], ['직원', '', ''], ['', '', '옵션-주황']]);
-  assert.deepEqual(V.picked, [{ v: 's1', t: '김하나', kind: '학생', c: '', dot: '', mark: '' }]);
+  assert.deepEqual(V.picked, [{ v: 's1', t: '김하나', kind: '학생', c: '', dot: false, mark: '' }]);
   assert.equal(view(run(init({ opts: ['가'], kind: '학교' }), { type: 'open' }).s).rows[0].kind, '학교');
 });
 
@@ -348,4 +348,10 @@ test('view 의 색 값 이름은 값 이름표(values.json)에 있는 이름이�
   const has = (n) => Object.keys(V).some((g) => V[g] && typeof V[g] === 'object' && n in V[g]) || n in V;
   const s = run(init({ v: '학원', opts: ['학원', { v: '업무', off: true }, '근무'] }), { type: 'open' }).s;
   for (const r of view(s).rows) for (const k of ['ink', 'bg']) { if (r[k] === '없음') continue; assert.ok(has(r[k]), k + ' = ' + r[k]); }
+});
+
+test('시스템이 정한 목록(상태): 손잡이 · ⋯ 는 보이되 끌거나 누르면 까닭만 알리고 그대로', () => {
+  const S = run(init({ v: '등록', sys: true, opts: [{ v: '신규', c: '노랑', dot: true }, { v: '등록', c: '파랑', dot: true }] }), { type: 'open' }).s, V = view(S);
+  assert.deepEqual(V.rows.map((r) => [r.v, r.dot, r.drag, r.more]), [['신규', true, true, true], ['등록', true, true, true]]); assert.equal(V.find.on, false); assert.equal(V.picked[0].dot, true);
+  for (const [ev, text] of [[{ type: 'move', v: '신규', to: '등록' }, '순서는 시스템이 정한 대로 따릅니다'], [{ type: 'menu', v: '신규' }, '색은 시스템이 정한 대로 따릅니다']]) { const r = on(S, ev); assert.deepEqual(r.fx, [{ t: 'notice', text }]); assert.equal(r.s, S); }
 });
