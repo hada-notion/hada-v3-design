@@ -71,7 +71,7 @@ const server = http.createServer(async (q, r) => {
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const URL0 = 'http://127.0.0.1:' + server.address().port + '/try', SHOTS = process.env.SHOTS || '';
 const browser = await chromium.launch();
-const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 })).newPage();
+const page = await (await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 })).newPage();
 const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
 
 let pass = 0, fail = 0; const bad = [];
@@ -355,6 +355,13 @@ await t('보조창 한 단계 들어가기: 형제 작은 창 단추 = 보조창
   await back.click(); await wait(200); eq([await t1(), await back.count(), await page.locator(A + '.if-r.on .if-l').innerText()], ['예시 하나', 0, '학생이름']);
   await into(); await (await cell(2, '이름')).click(); await wait(); eq(await back.count(), 0, '표에서 다른 줄');
   await aside(0); await into(); await page.locator(M + '[data-pg="asidex"]').click(); await wait(); await page.locator(M + '[data-pg="tool"][data-k="aside"]').click(); await wait(300); eq([await t1(), await back.count()], ['예시 하나', 0], '닫았다 열면 처음 학생');
+});
+await t('보조창 움직임: 오른쪽에서 나오고 들어감 · 들어간 뒤 사본이 남지 않음 · 한 단계도 움직임 · 움직임 줄이기면 없음', async () => {
+  const run = (f) => page.evaluate(async (f) => { const q = (s) => document.querySelector('[data-part="메뉴 페이지"] ' + s), t = () => q('[data-pg="tool"][data-k="aside"]').click(); t(); const a = q('.as').getAnimations().map((x) => x.animationName), x0 = q('.as').getBoundingClientRect().left; await new Promise((r) => setTimeout(r, 400)); const x1 = q('.as').getBoundingClientRect().left, cls = q('.as').className; t(); const g = document.querySelectorAll('.as.out').length, w = q('.pg-body').offsetWidth === q('.pg-main').offsetWidth; await new Promise((r) => setTimeout(r, 400)); return [a, x0 > x1, cls, g, w, document.querySelectorAll('.as').length]; }, f);
+  await aside(0); await page.locator(M + '[data-pg="asidex"]').click(); await page.emulateMedia({ reducedMotion: 'no-preference' }); eq(await run(), [['as-slide'], true, 'as', 1, true, 0]);
+  await aside(0); await wait(300); await plus('형제'); await choose('학생', '예시 둘'); await wait(400); await pickRow('형제', 0); await wait(200); const kind = (q) => page.evaluate((q) => { document.querySelector(q).click(); const e = document.querySelector('.as'); return [e.className, e.querySelector('.as-id').getAnimations().map((x) => x.animationName)]; }, q);
+  eq(await kind('.sw-go'), ['as go', ['as-turn']]); await wait(400); eq(await page.locator('.as').getAttribute('class'), 'as'); eq(await kind('.as-back'), ['as go', ['as-turn']]); await page.locator(M + '[data-pg="asidex"]').click(); await wait(400);
+  await page.emulateMedia({ reducedMotion: 'reduce' }); eq(await run(), [[], false, 'as', 0, true, 0]);
 });
 await t('형제: 고르면 잇고 닫힘 · 줄을 누르면 보기만 하는 작은 창 → [학생 정보 열기] → 확대 = 그 학생 페이지 · 형제에게도 바뀜 알림', async () => {
   await aside(0); await plus('보호자'); await field('번호', '01000000021'); await wait(300); await key('Escape'); await wait(); await plus('형제'); eq(await winT(), '형제 / 자매 추가'); await choose('학생', '예시 둘'); await wait(500); eq(await winT(), ''); eq((await sent('siblingLink'))[0], { op: 'siblingLink', student: 's1', with: 's2' }); eq(await subs('형제'), ['예시 둘 | 중2 | 신규문의']); await shot('aside-list');

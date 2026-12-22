@@ -17,7 +17,7 @@ await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const URL0 = 'http://127.0.0.1:' + server.address().port + '/v4/view/demo.html';
 const SHOTS = process.env.SHOTS || '';
 const browser = await chromium.launch();
-const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 })).newPage();
+const page = await (await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 })).newPage();
 const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
 
 let pass = 0, fail = 0; const bad = [];

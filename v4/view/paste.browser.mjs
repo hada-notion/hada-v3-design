@@ -36,7 +36,7 @@ const server = http.createServer(async (q, r) => {
 });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const base = 'http://127.0.0.1:' + server.address().port, URL0 = base + '/try', SHOTS = process.env.SHOTS || '';
-const browser = await chromium.launch(), ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });   /* 클립보드 권한을 주지 않음 */
+const browser = await chromium.launch(), ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });   /* 클립보드 권한을 주지 않음 */
 const page = await ctx.newPage(), errs = []; page.on('pageerror', (e) => { errs.push(String(e)); console.log('  쪽 오류 ' + e); });
 
 page.setDefaultTimeout(5000);

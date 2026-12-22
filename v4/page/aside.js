@@ -12,6 +12,12 @@ export const asideCss = css`
 .as-rs{position:absolute;z-index:var(--층-겹침);top:0;bottom:0;left:calc(var(--간격-9) / -2);width:var(--간격-9);cursor:col-resize;touch-action:none;outline:none}
 .as-rs::after{content:"";position:absolute;top:0;bottom:0;left:calc(50% - var(--선-굵게) / 2);width:var(--선-굵게);background:var(--강조);opacity:0;transition:opacity var(--시간-빠름)}
 .as-rs:hover::after,.as-rs:focus-visible::after,.as-rs.on::after{opacity:1}
+.as.in{animation:as-slide var(--시간-서랍) var(--시간-곡선)}
+.as.out{position:absolute;top:0;right:0;bottom:0;z-index:var(--층-겹침);pointer-events:none;animation:as-slide var(--시간-서랍) var(--시간-곡선) reverse forwards}
+.as.go .as-id,.as.go .as-body>*{animation:as-turn var(--시간-서랍) var(--시간-곡선)}
+@keyframes as-slide{from{transform:translateX(100%)}}
+@keyframes as-turn{from{transform:translateX(var(--as-from));opacity:0}}
+@media (prefers-reduced-motion:reduce){.as.in,.as.go .as-id,.as.go .as-body>*{animation:none}}
 .as-slot{display:contents}
 .as-head{flex:none;padding:var(--간격-기본) var(--간격-틀) 0;border-bottom:var(--선-구분)}
 .as-bar{height:var(--크기-32);display:flex;align-items:center}
@@ -34,6 +40,16 @@ export const asideHead = (o) => '<div class="as-head"><div class="as-bar">' + (o
   '<div class="as-id"><span class="as-ic" style="--bg:var(--' + o.tone[0] + ");--ink:var(--" + o.tone[1] + ')">' + icon(o.icon, 22) + "</span>" +
   '<div class="as-tt"><div class="as-t">' + esc(o.title) + "</div>" + (o.sub ? '<div class="as-sub">' + esc(o.sub) + "</div>" : "") + "</div>" + (o.state ? '<span class="as-st">' + o.state + "</span>" : "") + "</div>" +
   (o.tab ? tabs({ tabs: [{ label: o.tab }], cur: 0 }) : "") + "</div>";
+/* 움직임(대표 261223): asideMove(보조창 자리, 'in' 오른쪽에서 나옴 | 'out' 지우기 직전 — 그 모습의 사본이 오른쪽으로 들어감(표는 바로 넓어짐) | 'deep' 한 단계 들어감 | 'back' 돌아옴). 움직임 줄이기를 켠 기기에서는 없음 */
+export function asideMove(slot, how) {
+  const el = slot.querySelector(".as"); if (!el || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const end = (x, f) => x.addEventListener("animationend", f, { once: true });
+  if (how === "out") {
+    const g = el.cloneNode(true), I = g.querySelectorAll("input,textarea"), b = el.querySelector(".as-body").scrollTop; el.querySelectorAll("input,textarea").forEach((x, i) => { I[i].value = x.value; });
+    g.classList.remove("in", "go"); g.classList.add("out"); g.setAttribute("aria-hidden", "true"); g.inert = true; slot.parentElement.append(g); g.querySelector(".as-body").scrollTop = b; end(g, () => g.remove()); return;
+  }
+  const c = how === "in" ? "in" : "go"; el.style.setProperty("--as-from", how === "back" ? "calc(var(--간격-틀) * -1)" : "var(--간격-틀)"); el.classList.remove(c); void el.offsetWidth; el.classList.add(c); end(el, () => el.classList.remove(c));
+}
 const KEY = "hada-v4-aside-w", STEP = 16, root = document.documentElement.style;
 const wide = (w) => { if (w) root.setProperty("--as-w", Math.round(w) + "px"); else root.removeProperty("--as-w"); };
 const keep = (w) => { try { if (w) localStorage.setItem(KEY, Math.round(w)); else localStorage.removeItem(KEY); } catch (e) { /* 기억만 못 함 */ } };

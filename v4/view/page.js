@@ -41,7 +41,7 @@ import { ask } from "../core/ask.js";
 import { pageCss, pageFrame, pageHead } from "../page/frame.js";
 import { tabsCss, tabs } from "../page/tabs.js";
 import { toolsCss, toolBtns, toolRow } from "../page/tools.js";
-import { asideCss, asideFrame, asideGrip, asideHead } from "../page/aside.js";
+import { asideCss, asideFrame, asideGrip, asideHead, asideMove } from "../page/aside.js";
 import { loadingBox, stateBox, stateCss } from "../page/state.js";
 import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js";
 import { table } from "../table/draw.js";
@@ -486,7 +486,7 @@ export function page(box, o, hk) {
   // ── 표가 내는 효과 ──
   function fx(i, f, e) {
     const t = T[i], L = listOf(i);
-    if (f.t === "aside") { const was = P.aside; t.arow = f.row; t.acol = f.col; P.aside = true; asideSync(true); head(); if (!was) t.tbl.show(f.row, f.col);   /* 보조창이 열려 표가 좁아짐: 누른 칸이 가려지지 않게 */ return; }
+    if (f.t === "aside") { const was = P.aside; t.arow = f.row; t.acol = f.col; P.aside = true; asideSync(true); head(); if (!was) asideMove(asideEl, "in"); if (!was) t.tbl.show(f.row, f.col);   /* 보조창이 열려 표가 좁아짐: 누른 칸이 가려지지 않게 */ return; }
     if (t.cellFx(f, e)) return;
     if (f.t === "notice") hk.notice(f.text);
     else if (f.t === "view") { t.late.clear(); reorder(i); if (i === P.tab) head(); }   /* 정렬 · 필터 · 묶음 · 숨김이 바뀜: 줄 차례를 다시 세우고 설정 줄(칩 · 판)을 다시 그림 */
@@ -593,14 +593,14 @@ export function page(box, o, hk) {
   }
   /* 한 단계 들어감(보조창 안에서 다른 줄을 엶): deep = { row 들어온 줄, up 돌아갈 자리 }. 표에서 다른 줄을 열면 저절로 끝남 */
   const deep = (t) => !!t.deep && t.deep.row === t.arow;
-  function asideInto(to) { const t = T[P.tab]; t.deep = { row: to, up: { row: t.arow, col: t.acol, deep: deep(t) ? t.deep : null } }; t.arow = to; t.acol = null; asideSync(); asideEl.querySelector(".as-body").scrollTop = 0; }
-  function asideBack() { const t = T[P.tab], u = t.deep.up; t.deep = u.deep; t.arow = u.row; t.acol = u.col; asideSync(true); }
-  function asideClose() { if (!P.aside) return; P.aside = false; const t = T[P.tab]; if (deep(t)) { let u = t.deep.up; while (u.deep) u = u.deep.up; t.arow = u.row; t.acol = u.col; } t.deep = null; if (t.tbl) t.tbl.send({ type: "asideClosed" }); asideSync(); head(); focus(); }
+  function asideInto(to) { const t = T[P.tab]; t.deep = { row: to, up: { row: t.arow, col: t.acol, deep: deep(t) ? t.deep : null } }; t.arow = to; t.acol = null; asideSync(); asideEl.querySelector(".as-body").scrollTop = 0; asideMove(asideEl, "deep"); }
+  function asideBack() { const t = T[P.tab], u = t.deep.up; t.deep = u.deep; t.arow = u.row; t.acol = u.col; asideSync(true); asideMove(asideEl, "back"); }
+  function asideClose() { if (!P.aside) return; asideMove(asideEl, "out"); P.aside = false; const t = T[P.tab]; if (deep(t)) { let u = t.deep.up; while (u.deep) u = u.deep.up; t.arow = u.row; t.acol = u.col; } t.deep = null; if (t.tbl) t.tbl.send({ type: "asideClosed" }); asideSync(); head(); focus(); }
   function asideToggle() {
     if (P.aside) return asideClose();
     const t = T[P.tab]; if (!listOf(P.tab)) return;
     const sel = t.tbl ? t.tbl.state().sel : null; if (sel && t.arow == null) { t.arow = sel.row; t.acol = sel.col; }
-    P.aside = true; asideSync(); head();
+    P.aside = true; asideSync(); head(); asideMove(asideEl, "in");
   }
   /* 보조창을 표의 위 · 아래 줄로 넘김(처음 · 끝에서 멈춤). 보던 칸의 정보 줄이 고른 채 */
   function asideStep(d) {
