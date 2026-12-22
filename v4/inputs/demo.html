@@ -17,7 +17,7 @@ nav.innerHTML = TABS.map(([k, t]) => '<a href="#' + k + '" data-k="' + k + '">' 
 function show() {
   const k = TABS.some(([x]) => x === location.hash.slice(1)) ? location.hash.slice(1) : TABS[0][0];
   nav.querySelectorAll('a').forEach((a) => a.classList.toggle('on', a.dataset.k === k));
-  const src = k + '/demo.html'; if (view.getAttribute('src') !== src) view.setAttribute('src', src);
+  if (view.dataset.k !== k) { view.dataset.k = k; view.setAttribute('src', k + '/demo.html?t=' + Date.now()); }   /* 늘 새 시험판을 받는다(브라우저가 옛 쪽을 기억해 보이지 않게) */
 }
 addEventListener('hashchange', show); show();
 </script>
