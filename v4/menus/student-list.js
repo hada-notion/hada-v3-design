@@ -46,7 +46,6 @@ const COLS = {
   "주소": { label: "주소", names: ["집 주소", "거주지"], c: "address" },
   "문의경로": { label: "문의 경로", names: ["유입 경로", "방문 경로", "알게 된 경로"], input: "고르기", ...option("문의경로", "inquiry_source"), c: "inquiry_source" },
   "수강생번호": auto("학생 번호"), "형제": auto("형제"),
-  "보호자메모": guard("보호자 메모"),
   "특이사항": { label: "특이사항", input: "긴글", max: 2000, c: "remarks" },   /* 계속 알아 둘 것 */
   "메모": { label: "요청사항", names: ["학부모 요청사항"], input: "긴글", max: 2000, c: "memo" },   /* 신청서에 학부모가 적은 말(전화 · 방문 문의는 직원이 대신 적음) — 특이사항과 다른 칸. 대표 261223 */
 };
@@ -112,6 +111,6 @@ export const studentList = {
   item: { tabs: [{ label: "정보", icon: "doc" }],
     /* 묶음과 차례(대표 261223 — 결정 정보-탭-묶음과-순서). 적히지 않은 열은 맨 끝에 */
     groups: [{ title: "기본", cols: [NAME, "수강생번호", "학교", GRADE, "성별", BIRTH, TEL, "주소", "특이사항"] }, { title: "학적", subs: [SCH.D] }, { title: "가족", subs: FAM }, { title: "문의", cols: ["문의일", "문의경로", "보류", "메모"] }],
-    hide: ["상태", "형제", "보호자관계", "보호자이름", "보호자번호", "보호자메모"],
+    hide: ["상태", "형제", "보호자관계", "보호자이름", "보호자번호"],
     acts: { [BIRTH]: Object.assign({ tip: "생년월일 기준으로 학년 · 학적 맞추기" }, fit("birth", BIRTH)), [GRADE]: Object.assign({ tip: "학년 기준으로 생년월일 · 학적 맞추기" }, fit("grade", GRADE)) } },
 };
