@@ -23,6 +23,8 @@
 | `page/frame.js · tabs.js · tools.js · aside.js` | `tools/menus/parts/title-row.html`(화면 머리 · 이동경로 · 탭 · 도구 단추) · `tools/parts/tpl/tool-sbrow.html`(보기 설정 줄) · `tools/menus/parts/core/02-markup.txt`(켜진 것 칩) · `tools/parts/tpl/aside-head.html` · `tools/menus/parts/aside-lib.js`(보조창) |
 | `page/viewpop.js` | `tools/parts/tpl/tool-sort.html · tool-group.html · tool-eye.html`(정렬 · 그룹화 · 숨기기 판) · `tools/menus/parts/core/06-js.txt`(판 값) |
 | `table/logic.mjs · draw.js` 의 정렬 · 묶음 · 열 숨기기 | `tools/menus/parts/core/05-js.txt`(hmItems · onChips · cmpA) · `tools/menus/parts/grid-lib.js`(줄 세우기) · `tools/parts/tpl/table-grid.html`(열 머리 메뉴) |
+| `table/filter.mjs · view/filter-pop.js` | `tools/menus/parts/core/06-js.txt`(조건 맞추기) · `05-js.txt`(칩 글) — 필터 판의 조건 줄 |
+| `inputs/find/draw.js` | 새로 만듦(찾기 글칸 — Esc 한 번 = 지움 · 한 번 더 = 닫힘) |
 | `info/logic.mjs · rows.js` | `tools/parts/tpl/info-rows.html` · `tools/menus/parts/info-lib.js`(정보 줄) |
 | `view/set.js · page.js · inputs.js` | 새로 만듦(보기 묶음 = 페이지 틀 · 탭 · 도구 · 표 · 보조창 · 정보 줄의 조립 규칙). 값 묶음 바꾸기 = `tools/menus/parts/grid-lib.js` 와 같은 일 · 빈 자리 문구 = `core/06-js.txt` slotSay · `tools/srv-rows.js` srvEmpty |
 | `menus/student-list.js` | `tools/srv-stu.js` · `tools/srv-rows.js`(학생목록 조각 읽기 · 칸 → 글) — 명세만 |
