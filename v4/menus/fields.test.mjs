@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { columns, cuts, groups, pages } from './fields.mjs';
+import { columns, cuts, groups, pages, sheets } from './fields.mjs';
 import { menuSpec } from '../server/menu-spec.mjs';
 import { CODEC, listCodec } from '../server/rows.mjs';
 const raw = readFileSync(new URL('./menu-spec.sample.json', import.meta.url), 'utf8'), at = (key) => JSON.parse(raw).flatMap((g) => g.menus).find((m) => m.key === key);
@@ -19,8 +19,16 @@ test('모르는 입력기 · 종류 · 부품과 hide 는 그것만 빠짐', () 
 });
 test('정보 묶음: seq 차례 · 묶음 없는 항목은 안 보임 · 자리마다', () => {
   const m = at('학생/학생 목록'); assert.deepEqual(groups(m, 'panel', {}).groups.map((g) => [g.title, g.cols.length]), [['기본', 9], ['학적', 0], ['가족', 0], ['문의', 4]]); assert.deepEqual(groups(m, 'panel', {}).groups[0].cols.slice(0, 3), ['이름', '수강생번호', '학교']);
-  m.fields.find((f) => f.key === '주소').place = 'page'; assert.ok(groups(m, 'panel', {}).hide.includes('주소')); assert.ok(!groups(m, 'page', {}).hide.includes('주소')); assert.deepEqual(pages(m), [{ key: 'page:정보', label: '정보' }]);
+  m.fields.find((f) => f.key === '주소').place = 'page'; assert.ok(groups(m, 'panel', {}).hide.includes('주소')); assert.ok(!groups(m, 'page', {}).hide.includes('주소')); assert.deepEqual(pages(m, () => null).filter((p) => p.info), [{ key: 'page:정보', label: '정보', info: true }]);
 });
+test('개별 페이지의 탭: 다른 메뉴를 주인 하나의 것으로(주인 열은 빠짐 · 날짜 메뉴는 한 달씩) · 메뉴 없는 자료의 표 · 못 보는 메뉴는 없음 · 못 그리면 준비 중', () => {
+  const x = (o) => Object.assign({ key: '재무/수강료', name: '수강료', nav: 'day', view: '수강료', views: ['표'], date: '달', title: '학생', sub: ['학생', '클래스'], need: ['학생', '클래스'], sections: [], tabs: [{ key: 'a', col: '상태', is: ['가'] }], fields: [{ key: '학생', name: '학생', input: '고르기', at: '학생id', c: 'student_id' }, { key: '클래스', name: '클래스', input: '글' }] }, o);
+  const m = { key: '가/나', nav: 'tab', pages: [{ key: 'page:정보', name: '정보' }, { key: 'page:재무', name: '재무', open: '재무/수강료', by: '학생id' }, { key: 'page:휴원', name: '휴원', view: '휴원목록', by: '학생id', cols: ['시작', '끝'], names: { 끝: '복귀' } }, { key: 'page:메모', name: '메모', view: '기록', by: '학생id', cols: ['본문'], views: ['피드'] }, { key: 'page:없음', name: '없음', open: '없는/메뉴', by: '학생id' }] };
+  const P = pages(m, (k) => (k === '재무/수강료' ? x() : null)); assert.deepEqual(P.map((p) => [p.label, !!p.info, !!p.menu, !!p.wait]), [['정보', true, false, false], ['재무', false, true, false], ['휴원', false, true, false], ['메모', false, false, true]]);
+  const y = P[1].menu; assert.deepEqual([y.nav, y.title, y.sub, y.need, y.own, y.tabs, y.fields.map((f) => f.key)], ['month', '클래스', ['클래스'], ['클래스'], 'student_id', [], ['클래스']]); assert.deepEqual(P[2].menu.fields.map((f) => [f.key, f.name, !!f.ro]), [['시작', '시작', true], ['끝', '복귀', true]]);
+  assert.equal(pages(Object.assign({}, m, { nav: 'week' }), () => x())[1].menu.nav, 'tab');
+});
+test('탭마다 표가 따로인 메뉴', () => { const T = [{ key: 'a', name: '원부', view: '원부', cols: ['가'] }, { key: 'b', name: '출석부', view: '출석부', views: ['교차표'], part: '출석부' }]; assert.deepEqual(sheets({ key: 'k', nav: 'tab', tabs: T, fields: [] }).map((t) => [t.label, !!t.menu, !!t.wait]), [['원부', true, false], ['출석부', false, true]]); assert.equal(sheets({ key: 'k', nav: 'tab', view: 'x', tabs: T }), null); });
 test('여럿을 담는 칸: 서버 글 ↔ 쉼표 글 · id ↔ 이름', () => {
   assert.equal(CODEC.list.as('{출결,"가 나"}'), '출결, 가 나'); assert.equal(CODEC.list.as('{}'), ''); assert.equal(CODEC.list.to('출결, 가 나').v, '{출결,"가 나"}');
   const c = listCodec((id) => ({ g1: '중1', g2: '중2' })[id], (t) => (t === '중1' ? { v: 'g1' } : { why: '없음' })); assert.equal(c.as('{g1,g2}'), '중1, 중2'); assert.equal(c.to('중1').v, '{g1}'); assert.equal(c.to('중1, 고9').why, '없음');

@@ -1,8 +1,8 @@
 // 서버 구성 한 장 → 보기 묶음(view/set.js)의 명세. 줄 읽기 · 고치기 · 추가 · 삭제 · 옵션 · 줄 고르기 · 줄 아이콘 색까지 모든 목록 메뉴가 이것 하나로 돈다.
-//   serverList(m, own) → 명세. m = 메뉴 구성(server/menu-spec.mjs 의 하위 메뉴) · own(H) → 이 메뉴만 가진 것(없으면 구성만으로 돎). H = { STU 줄(server/rows.mjs), option(열, 목록), picks { 보기: [줄] } 고를 줄들, call }
+//   serverList(m, own, SPEC, whose) → 명세. SPEC = { all, at, own }(menus/index.js) · whose = 주인 하나의 것만(개별 페이지의 탭) { by 주인 id 열, id, row 주인 줄, key 주인 메뉴, range 서버에 알릴 기간 }. m = 메뉴 구성(server/menu-spec.mjs 의 하위 메뉴) · own(H) → 이 메뉴만 가진 것(없으면 구성만으로 돎). H = { STU 줄(server/rows.mjs), option(열, 목록), picks { 보기: [줄] } 고를 줄들, call }
 //     own 이 줄 수 있는 것: cols { 열: 얹을 값 } · picks [더 읽을 보기] · meta { 보기: 흐린 글로 보일 열 } · base() 새 줄에 늘 붙는 값 · subs { 부품 이름: 딸린 목록 } · acts { 부품 이름: (열) → 정보 줄 단추 } · jobs · est · save(보내기를 감쌈) · make { keys, have, find } · took() 읽은 뒤
 // 원본: menus/student-list.js 가 학생 목록 하나로 하던 일을 메뉴와 상관없는 꼴로 옮김
-import { span, step, ymd } from "../core/span.mjs";
+import { dayOf, span, step, ymd } from "../core/span.mjs";
 import { josa } from "../core/josa.mjs";
 import { toneOf } from "../inputs/pick-board/draw.js";
 import { BRANCH } from "../server/branch.js";
@@ -18,7 +18,12 @@ const rules = tableRules(call);
 const at = (x, k) => cellText(x.cells[k]);
 const noAdd = () => (BRANCH.isAll() ? "전체 관에서는 추가할 수 없습니다 · 관을 먼저 골라 주세요" : BRANCH.list().length ? "" : "볼 수 있는 관이 없어 추가하지 못했습니다");
 
-export function serverList(m, own) {
+/* 탭마다 표가 따로인 메뉴 */
+export function sheetSet(m, parts, SPEC) {
+  const tone = m.tone || TONE, S = parts.filter((t) => SPEC.all || !t.wait).map((t) => Object.assign({ key: t.key, label: t.label }, TABLE, t.wait ? { wait: true } : { spec: serverList(t.menu, null, SPEC) }));
+  return { key: m.key, title: m.name, icon: m.icon, tone, noun: m.noun, tabs: S, expand: () => false, item: { tabs: [], groups: [], hide: [], acts: {} } };
+}
+export function serverList(m, own, SPEC, whose) {
   const ITEMS = optionLists(call), NAMED = new Set(), picks = {}, H = { call, picks };   /* NAMED = 옵션 이름이 바뀌면 부를 곳(걸린 필터 · 탭이 따라가게) */
   let RULE = null, LISTS = {};
   /* 옵션 칸: 선택지 · 고르기 판에서 바로 고치기(손잡이 · ⋯ · 새 값) = 서버의 옵션 목록 한 곳 */
@@ -37,7 +42,7 @@ export function serverList(m, own) {
   }
   /* 날짜로 넘기는 메뉴: 지금 보는 하루 · 한 주 · 한 달. 다른 메뉴에 다녀와도 그대로 */
   const unit = m.nav === "tab" ? null : m.nav, now = () => ymd(new Date()); let day = now();
-  const rows = { view: m.view, eq: m.idcol, table: m.table, where: m.where, date: m.date, span: unit && span(unit, day), branch: () => (window.hadaMe.branches[BRANCH.cur()] || {}).id, base: () => (X.base ? X.base() : {}), cols: {} };
+  const rows = { view: m.view, eq: m.idcol, table: m.table, where: whose ? Object.assign({}, m.where, { [whose.by]: whose.id }) : m.where, range: whose && whose.range, date: m.date, span: unit && span(unit, day), branch: () => (window.hadaMe.branches[BRANCH.cur()] || {}).id, base: () => Object.assign(X.base ? X.base() : {}, whose && m.own ? { [m.own]: whose.id } : {}), cols: {} };
   const STU = H.STU = serverRows(call, rows), X = own ? own(H) : {};
   const dotted = (list, key) => { const o = option(key, list), f = m.fields.find((x) => x.key === key); return f.dot ? Object.assign(o, { opts: () => ITEMS.of(list).map((x) => Object.assign({ dot: true }, x)) }) : o; };
   const COLS = Object.assign(rows.cols, columns(m, { opts: dotted, lists: (L, key) => ({ opts: () => L.flatMap((k) => dotted(k, key).opts()) }), pick, more: X.cols }));
@@ -58,17 +63,26 @@ export function serverList(m, own) {
   const badge = m.badge && m.fields.find((f) => f.key === m.badge), rowState = badge && ((row) => { const v = words(row, m.badge); return v ? { t: v, c: badge.list && colorOf(badge.list, v) } : null; });
   /* 정보 줄 단추(⟳)는 항목이 적은 부품 이름으로 */
   const acts = Object.fromEntries(m.fields.filter((f) => f.part && COLS[f.key] && (X.acts || {})[f.part]).map((f) => [f.key, X.acts[f.part](f.key)]));
-  const info = (place) => Object.assign(groups(m, place, X.subs || {}), { acts }), parts = cuts(m), need = m.need || [], ofs = pages(m);
+  const info = (place) => Object.assign(groups(m, place, X.subs || {}), { acts }), parts = cuts(m), need = m.need || [], ofs = pages(m, SPEC.at).filter((p) => SPEC.all || !p.wait), G = m.go || {};
+  /* ⤢ 가 가는 곳: { key 메뉴, row 그 개별 페이지의 줄, tab, open 거기서 보조창으로 펼 줄, day 그 메뉴의 기간을 맞출 날짜 } 또는 null(갈 곳이 없음 · 볼 수 없는 메뉴) */
+  const cellOf = (row, k) => cellText(STU.cell(row, k)), dayAt = (row) => (m.date ? dayOf(cellOf(row, m.date)) : "");
+  function goTo(row) {
+    const key = G.page ? m.page || m.key : G.menu, id = G.page ? row : !G.self && G.by && cellOf(row, G.by) && "srv:" + cellOf(row, G.by), to = key === m.key ? m : key && SPEC.at(key); if (!to || !id || (whose && key === whose.key && id === whose.row)) return null;
+    const P = pages(to, SPEC.at); if (!P.length) return null;
+    const tab = G.tab && P.find((p) => p.label === G.tab || p.key === "page:" + G.tab); return { key, row: id, tab: tab && !tab.info ? tab.key : "", open: tab && tab.menu ? row : null, day: dayAt(row) };
+  }
+  /* 개별 페이지의 탭: 정보 · 이 줄의 것만 담은 다른 메뉴의 표 */
+  const itemTab = (p) => Object.assign({ key: p.key, label: p.label }, p.info ? INFO : TABLE, p.wait ? { wait: true } : p.menu ? { spec: (row) => { const d = dayAt(row); return serverList(p.menu, SPEC.own[p.menu.key], SPEC, { by: p.by, id: row.slice(4), row, key: m.key, range: d ? { from: d, to: d } : null }); } } : {});
   /* 추가할 수 있는가: 서버가 꼭 있어야 할 칸을 알려 주고 · 그 칸을 모두 여기서 적을 수 있고 · 늘 거는 조건의 값을 새 줄에 넣을 수 있을 때 */
-  const adds = m.table && need.length && need.every((k) => COLS[k] && !COLS[k].ro) && Object.keys(m.where || {}).every((k) => k === "not" || (COLS[k] && COLS[k].c));
+  const adds = (!whose || m.own) && m.table && need.length && need.every((k) => COLS[k] && !COLS[k].ro) && Object.keys(m.where || {}).every((k) => k === "not" || (COLS[k] && COLS[k].c));
   const when = COLS[m.date] && !COLS[m.date].ro && COLS[m.date].input === "날짜";
   return {
     key: m.key, title: m.name, icon: m.icon, tone, noun: m.noun, cuts: parts.map((c) => Object.assign({}, TABLE, c)), tabs: [Object.assign({ key: "list", label: m.name }, TABLE)],
     load, text: val, value: val, save: X.save || STU.save, preview: STU.preview, trash: STU.trash, restore: STU.restore, watch: STU.watch, renamed: (f) => { NAMED.add(f); return () => NAMED.delete(f); },
     make: adds ? Object.assign({ need, unit: m.unit, add: STU.add, sync: STU.sync, why: noAdd, fit: () => (when ? { [m.date]: (now() >= rows.span.from && now() <= rows.span.to ? now() : rows.span.from).replace(/-/g, ".") } : {}) }, X.make) : null,
-    span: unit && { unit, label: () => rows.span.label, go(n) { day = n ? step(unit, day, n) : now(); rows.span = span(unit, day); } }, expand: !!(m.go && m.go.page) && ofs.length > 0,
-    drop: m.table ? { label: "삭제", sub: "휴지통으로", done: "휴지통으로 이동했습니다" } : null,
+    span: unit && { unit, now: () => rows.span, label: () => rows.span.label, go(n) { day = typeof n === "string" ? n : n ? step(unit, day, n) : now(); rows.span = span(unit, day); } }, expand: (row) => !!goTo(row), goTo,
+    groupBy: m.groupBy, drop: m.table ? { label: "삭제", sub: "휴지통으로", done: "휴지통으로 이동했습니다" } : null,
     jobs: X.jobs, est: X.est, rowTitle: (row) => words(row, m.title), rowSub: (row) => (m.sub || []).map((k) => words(row, k)).filter(Boolean).join(" · "), rowIcon, rowState,
-    aside: info("panel"), item: Object.assign({ tabs: ofs.map((p) => Object.assign({}, INFO, p)) }, info("page")),
+    aside: info("panel"), item: Object.assign({ tabs: ofs.map(itemTab) }, info("page")),
   };
 }

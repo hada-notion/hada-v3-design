@@ -8,6 +8,7 @@ export const spanCss = css`
 .pd-t{min-width:var(--크기-120);padding:0 var(--간격-기본);text-align:center;font-size:var(--글자-14);font-weight:var(--굵기-700);white-space:nowrap}
 .pd .pg-pb{color:var(--회색-8)}
 .pd .pg-pb:hover{background:var(--회색-2)}
+.pl>.pd{padding:0;margin:0 var(--간격-기본) 0 0}
 .pd .st-b{background:var(--회색-1);font-size:var(--글자-13)}
 `;
 const NAME = { day: ["전날", "다음 날"], week: ["지난주", "다음 주"], month: ["지난달", "다음 달"] };
