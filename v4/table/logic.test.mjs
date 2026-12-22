@@ -106,25 +106,20 @@ test('[1-7] Esc 한 번 더 = 고름 풀기(다음 겹으로 이어 가게 먹�
   assert.deepEqual(r.fx, [{ t: 'deselect', row: 'r1' }]);
 });
 
-test('[1-7] Esc 는 한 겹씩: 이유 줄 → 범위 → 고름 풀기', () => {
-  let r = run(mk(['r1', 'total']), key('F2'));
-  assert.ok(view(r.s).why);
-  r = on(r.s, key('Escape')); assert.equal(view(r.s).why, null); assert.deepEqual(r.fx, [{ t: 'eat' }]); assert.ok(r.s.sel);
-  r = run(mk(['r1', 'grade']), key('ArrowDown', { shift: true }), key('Escape'));
+test('[1-7] Esc 는 한 겹씩: 범위 → 고름 풀기', () => {
+  let r = run(mk(['r1', 'grade']), key('ArrowDown', { shift: true }), key('Escape'));
   assert.deepEqual(r.fx, [{ t: 'eat' }]); assert.equal(view(r.s).range.single, true); assert.deepEqual(at(r.s), ['r1', 'grade']);
 });
 
-test('[1-9] 못 고치는 칸: 고르기 · 복사는 됨, Enter · F2 · 글자 · 한 번 더 누름 = 이유 한 줄(B14)', () => {
+test('[1-9] 못 고치는 칸: 고르기 · 복사는 됨, Enter · F2 · 글자 · 한 번 더 누름 = 이유 알림(B14 — 표 안에는 따로 그리지 않음, 대표 261222)', () => {
   const s = on(mk(), press('r1', 'total')).s;
   assert.deepEqual(at(s), ['r1', 'total']);
   for (const ev of [key('F2'), key('5'), key('Backspace'), press('r1', 'total', { t: 9000 })]) {
     const r = on(s, ev);
     assert.equal(pick(r.fx, 'open'), undefined);
     assert.deepEqual(pick(r.fx, 'notice'), { t: 'notice', text: '자동으로 계산되는 값이에요', row: 'r1', col: 'total' });
-    assert.deepEqual(view(r.s).why, { row: 'r1', col: 'total', text: '자동으로 계산되는 값이에요' });
   }
   assert.equal(pick(on(s, key('c', { ctrl: true })).fx, 'copy').n, 1);
-  assert.equal(view(on(run(s, key('F2')).s, key('ArrowLeft')).s).why, null);   /* 고른 칸이 바뀌면 이유 줄은 저절로 꺼짐 */
 });
 
 test('[1-11] Ctrl+Z · Ctrl+Y(Ctrl+Shift+Z) = 되돌리기 · 다시 신호(맥 ⌘ 같음)', () => {

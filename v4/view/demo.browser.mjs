@@ -216,11 +216,11 @@ await t('가로로 굴려도 고정 열이 남음', async () => {
 // ── 못 고치는 칸 ──
 await t('못 고치는 칸: Enter 두 번 · F2 · 글자 = 이유 한 줄(입력창 없음)', async () => {
   const why = '수강료로 자동 계산되는 값이라 바꿀 수 없습니다';
-  await cell(2, 10).click(); await key('ArrowRight'); await key('Enter'); eq(await page.locator('.tb-whyi').count(), 0); await key('Enter');
-  eq(await editing(), false); eq(await page.locator('.tb-whyi').innerText(), why); eq(await note(), why);
-  await key('Escape'); eq(await page.locator('.tb-whyi').count(), 0); eq(await sel(), [2, 11]);
-  await key('F2'); eq(await page.locator('.tb-whyi').innerText(), why); await key('ArrowUp'); eq(await page.locator('.tb-whyi').count(), 0);
-  await page.keyboard.type('5'); eq(await editing(), false); eq(await page.locator('.tb-whyi').count(), 1);
+  await cell(2, 10).click(); await key('ArrowRight'); await key('Enter'); await key('Enter');
+  eq(await editing(), false); eq(await note(), why);
+  eq(await sel(), [2, 11]);
+  await key('F2'); eq(await note(), why); await key('ArrowUp');
+  await page.keyboard.type('5'); eq(await editing(), false);
   await key('Delete'); eq(await cell(1, 11).innerText() !== '', true, '지워지지 않음');
 });
 
@@ -249,7 +249,7 @@ await t('한글 조합(이벤트 흉내): compositionstart → 입력창 · 원�
 await t('한글 조합: 못 고치는 칸이면 이유 한 줄', async () => {
   await cell(3, 10).click(); await key('ArrowRight');
   await page.evaluate(() => document.activeElement.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true })));
-  eq(await editing(), false); eq(await page.locator('.tb-whyi').count(), 1);
+  eq(await editing(), false);
 });
 
 await t('올림: 고칠 수 있는 칸만 바탕이 바뀜(테두리 없음 · 세로선 그대로) · 못 고치는 칸(석 달 합계)은 그대로 · 고른 칸은 강조 바탕 그대로', async () => {
