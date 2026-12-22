@@ -1,7 +1,7 @@
 // 학원 칸(왼쪽 위) · 학원 · 관 전환 메뉴. academy({ name, open, fold }) · academyMenu({ list, cur, all }) → 글
 //   눌림 이름(data-act): aca(칸) · acax(닫기 바탕) · br(관 줄, data-v = 관 번호)
 // 원본: project/Full.dc.html ▼틀:위 107~111줄(학원 칸) · ▼틀:채팅 363~379줄(학원 · 관 전환 메뉴)
-// 지금 눌러도 일이 없는 줄(단추만 제자리에): 전체 관 · 관 추가 · 관 정보 · 관 순서 · 숨김 관리. 뺀 줄: '<관> 외관 사진'(입구 사진을 걷음)
+// 지금 눌러도 일이 없는 줄(단추만 제자리에): 전체 관 · 관 추가 · 관 정보 · '<관> 외관 사진'(전체 관일 때는 없음) · 관 순서 · 숨김 관리
 import { css, esc } from "../core/dom.js";
 import { icon } from "../icons/icon.js";
 import { shut, box, line } from "./popover.js";
@@ -40,9 +40,11 @@ const LOGO = '<img src="assets/academy-logo.svg" alt="">';
 const PAL = [["파랑-1", "파랑-7-2"], ["초록-2", "초록-6"], ["주황-2", "주황-7"], ["보라-2", "보라-7"]];
 export const academy = (o) => '<button type="button" class="ac drawer" data-part="학원 칸" data-act="aca" aria-haspopup="menu" aria-expanded="' + (o.open ? "true" : "false") + '" aria-label="학원·관 전환"><span class="ac-logo" role="img" aria-label="하다학원 로고">' + LOGO + '</span><span class="ac-txt"><b>하다학원</b><span>' + esc(o.name) + "</span></span>" + icon("updown", 16, 2) + "</button>";
 const br = (act, v, on, ini, name, meta) => '<button type="button" role="menuitemradio" class="ac-br"' + (act ? ' data-act="' + act + '" data-v="' + v + '"' : "") + ' aria-checked="' + (on ? "true" : "false") + '">' + ini + '<span class="ac-nm"><b>' + esc(name) + "</b><span>" + esc(meta) + "</span></span>" + (on ? icon("check", 18, 2.5) : "") + "</button>";
+const row = (ic, name, note) => '<button type="button" role="menuitem" class="ac-row" data-part="관 메뉴 줄">' + icon(ic, 18) + esc(name) + (note ? "<i></i><small>" + esc(note) + "</small>" : "") + "</button>";
 export const academyMenu = (o) => shut("acax") + box("학원·관 전환", '<div class="ac-cap">하다학원 · 관 ' + o.list.length + "개</div>" +
   br("", null, o.all, '<span class="ac-ini logo">' + LOGO + "</span>", "전체 관", o.list.map((b) => b.name).join(" + ") + " 합계") +
   o.list.map((b, k) => '<div class="ac-sub"><i class="v' + (k === o.list.length - 1 ? " end" : "") + '"></i><i class="h"></i>' + br("br", b.i, !o.all && b.i === o.cur, '<span class="ac-ini" style="--bg:var(--' + PAL[b.i % PAL.length][0] + ");--ink:var(--" + PAL[b.i % PAL.length][1] + ')">' + esc(b.name.slice(0, 1)) + "</span>", b.name, b.closed ? "휴관" : "") + "</div>").join("") +
   '<button type="button" role="menuitem" class="ac-row add">' + icon("plus", 18, 2) + "관 추가</button>" + line() +
-  '<button type="button" role="menuitem" class="ac-row" data-part="관 메뉴 줄">' + icon("flag", 18) + "관 정보<i></i><small>학원명 · 관 · 로고 · 주소</small></button>" +
-  '<button type="button" role="menuitem" class="ac-row">' + icon("list", 18) + "관 순서 · 숨김 관리</button>", "ac-menu");
+  row("flag", "관 정보", "학원명 · 관 · 로고 · 주소") +
+  (o.all ? "" : row("cam", ((o.list.find((b) => b.i === o.cur) || {}).name || "") + " 외관 사진", "관 선택 화면 바탕")) +
+  row("list", "관 순서 · 숨김 관리", ""), "ac-menu");
