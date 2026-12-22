@@ -13,7 +13,7 @@ export const academyCss = css`
 .ac-txt b{font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);white-space:nowrap}
 .ac-txt span{font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6)}
 .ac>svg{flex:none;color:var(--회색-6)}
-[data-root][data-side="fold"]:not([data-nar="1"]) .ac-txt,[data-root][data-side="fold"]:not([data-nar="1"]) .ac>svg{display:none}
+[data-root][data-side="fold"]:not([data-nar="1"]) .fr-slot :is(.ac-txt,.ac>svg){display:none}   /* .fr-slot = 접히는 움직임의 사본은 펴진 모습 그대로 */
 .ac-menu{left:var(--간격-칸여백);top:var(--간격-60);width:var(--크기-340);gap:var(--간격-붙임)}
 .ac-cap{padding:var(--간격-기본) var(--간격-칸여백) var(--간격-기본);font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);color:var(--회색-6)}
 .ac-br{width:100%;box-sizing:border-box;height:var(--크기-48);display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-4);background:transparent;cursor:pointer;text-align:left;color:var(--회색-9);font-family:inherit}

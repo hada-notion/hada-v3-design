@@ -4,11 +4,8 @@
 <script type="module">
 import { kinds } from '../kinds.js';
 import { checkInput } from './draw.js';
-const ATT = [{ v: '출석', t: '출석', bg: '초록-2', ink: '초록-6' }, { v: '지각', t: '지각', bg: '주황-2', ink: '주황-7' }, { v: '결석', t: '결석', bg: '빨강-2', ink: '빨강-7' }];
 kinds(checkInput, [
   ['체크 상자', true, {}],
-  ['칩 줄', '수강', { opts: ['수강', '대기', '종료'].map((v) => ({ v, t: v })) }],
-  ['접힌 칩', '출석', { opts: ATT, fold: true }],
 ]);
 </script>
 </body></html>

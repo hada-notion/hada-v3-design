@@ -30,7 +30,7 @@ button.pg-cr{cursor:pointer}
 .pg-sub{font-size:var(--글자-14);line-height:var(--크기-18);color:var(--회색-7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pg-help{width:var(--크기-24);height:var(--크기-24);flex:none;padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-4);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .pg-row{display:flex;align-items:flex-end;gap:var(--간격-기본);height:calc(var(--크기-44) - var(--선-1))}
-.pg-main{position:relative;flex:1;min-height:0;display:flex;overflow:hidden}
+.pg-main{position:relative;flex:1;min-height:0;display:flex}
 .pg-body{position:relative;flex:1;min-width:0;min-height:0}
 `;
 const tone = (t) => ' style="--bg:var(--' + t[0] + ");--ink:var(--" + t[1] + ')"';

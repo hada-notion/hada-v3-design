@@ -5,10 +5,8 @@
 import { css, esc } from "../core/dom.js";
 import { icon } from "../icons/icon.js";
 export const chatCss = css`
-@keyframes chatfade{from{opacity:0}to{opacity:1}}
 .ch{grid-column:3;grid-row:2;display:flex;min-height:0;min-width:0}
-.ch aside{animation:chatfade var(--시간-빠름) ease-out;flex:none;box-sizing:border-box;display:flex;flex-direction:column;background:var(--회색-1);border-left:var(--선-구분)}
-@media (prefers-reduced-motion:reduce){.ch aside{animation:none}}
+.ch aside{flex:none;box-sizing:border-box;display:flex;flex-direction:column;background:var(--회색-1);border-left:var(--선-구분)}
 .ch-rail{width:var(--크기-64);align-items:center;gap:var(--간격-10);padding:var(--간격-칸여백) 0;overflow:hidden}
 .ch-all{width:var(--크기-40);height:var(--크기-40);border:var(--선-점선);border-radius:var(--모서리-4);background:transparent;cursor:pointer;color:var(--회색-6);font-size:var(--글자-13);line-height:1;font-family:inherit}
 .ch-open{position:relative;width:100%;min-height:0}
