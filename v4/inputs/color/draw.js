@@ -18,7 +18,7 @@ import * as L from "./logic.mjs";
 
 export const colorCss = css`
 .in-c{border-radius:var(--모서리-4);box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-6);width:100%;min-height:var(--크기-36);margin:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);border:0;background:transparent;font:inherit;color:var(--회색-9);text-align:left;cursor:pointer;outline:none}
-.in-c.sz-cell{padding-left:var(--칸-왼);position:absolute;left:0;top:0;height:100%;min-height:0;border-radius:0;background:var(--회색-1);box-shadow:none}
+.in-c.sz-cell{padding-left:var(--칸-왼,var(--간격-묶음));position:absolute;left:0;top:0;height:100%;min-height:0;border-radius:0;background:var(--회색-1);box-shadow:none}
 .in-c-cell{display:flex;align-items:center;gap:var(--간격-6);min-width:0}
 .in-c.none{color:var(--회색-6)}
 .in-c-dot{flex:none;box-sizing:border-box;width:var(--크기-18);height:var(--크기-18);border-radius:var(--모서리-4);background:var(--bg);box-shadow:inset 0 0 0 var(--선-1) var(--그림자-검정-08)}

@@ -16,7 +16,7 @@ export const textCss = css`
 .in-t.sz-s{height:var(--크기-32)}
 .in-t.sz-m{height:var(--크기-36)}
 .in-t.sz-l{height:var(--크기-44)}
-.in-t.sz-cell{padding-left:var(--칸-왼);border-radius:0;position:absolute;left:0;top:0;height:100%}
+.in-t.sz-cell{padding-left:var(--칸-왼,var(--간격-묶음));border-radius:0;position:absolute;left:0;top:0;height:100%}
 textarea.in-t{resize:none;overflow:hidden;white-space:pre;line-height:calc(var(--간격-칸여백) * 2 + var(--줄-21))}
 .in-t.right{text-align:right}
 .in-t.frame{box-shadow:inset 0 0 0 var(--선-1) var(--회색-3)}

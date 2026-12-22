@@ -138,7 +138,8 @@ function pickRow(s, r) {
     pre = [{ t: 'add', text: r.v }];
   } else if (x.off) return { s, fx: x.tip ? [{ t: 'notice', text: x.tip }] : [] };   // 흐린 줄 = 못 고름 + 이유 알림
   if (n.multi) {   // 여럿 = 넣고 빼며 열린 채(찾던 글은 비움)
-    const v = n.val.includes(x.v) ? n.val.filter((y) => y !== x.v) : n.val.concat([x.v]);
+    let v = n.val.includes(x.v) ? n.val.filter((y) => y !== x.v) : n.val.concat([x.v]);
+    if (n.all && n.opts.every((y) => v.includes(y.v))) v = [];   // 필터에서 다 고르면 = 전체
     n = Object.assign({}, n, { val: v, q: '', act: 'o:' + x.v });
     return { s: n, fx: pre.concat([{ t: 'save', v: v.slice() }], findOn(n) ? [{ t: 'focus', to: 'find' }] : []) };
   }

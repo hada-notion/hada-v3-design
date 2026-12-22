@@ -78,7 +78,9 @@ export const viewPageCss = css`
 .pv-find[hidden]{display:none}
 .pv-fcol,.pv-fp{position:relative}
 .pv-fcol{flex:none;width:var(--크기-120);height:100%;border-right:var(--선-구분)}
-.pv-fc{position:absolute;right:var(--pop-x);top:var(--pop-y);width:var(--w);border-radius:var(--모서리-4);background:var(--회색-1)}
+.pv-fc{position:absolute;right:var(--pop-x);top:var(--pop-y);width:var(--w);border-radius:var(--모서리-4)}   /* 칩 위에 겹친 자리 — 칩은 그대로 보이고 판만 아래에 뜸 */
+.pv-fc .pk.on{background:transparent}
+.pv-fc .pk>*{visibility:hidden}
 .pv-fcol,.pv-fp,.pv-fcol>.pk,.pv-fp>.pk{border-radius:inherit}   /* 바깥 상자의 둥근 모서리를 안쪽 바탕이 덮지 않게 */
 .pv-fp{height:var(--크기-32)}
 .pv-info{flex:1;min-width:0;overflow-y:auto;padding:var(--간격-틀)}
@@ -91,7 +93,7 @@ const optVals = (c) => { const L = (val(c.opts) || []).map((x) => (x && typeof x
 const isSel = (c) => c.input === "고르기" && !c.multi && !c.kind;   /* 선택 칸(값 하나 · 옵션) — 옵션 순서로 정렬 · 묶음 */
 const canGroup = (c) => c.lead !== true && !["긴글", "파일", "사진", "편집기"].includes(c.input);   /* 묶을 수 있는 열 = 같은 값끼리 모을 수 있는 열 모두(대표 261222) — 이름 열 · 긴 글 · 파일은 뺌 */
 const sortInfo = (c) => ({ num: (c.input || "글") === "글" && !!NUM[c.kind], date: c.input === "날짜", opts: isSel(c) ? optVals(c) : null });
-const FCHIP = 2;
+const FCHIP = 2, ALL = { v: "전체", t: "전체" };
 /* 도구 이름 → 그 도구가 가진 저장값 조각. 여기 없는 조각(열 차례 · 고정 · 너비)은 머리의 보기 설정 단추에만 나타남 */
 const OWN = { filter: (v) => v.filter, sort: (v) => v.sort, group: (v) => v.group, hide: (v) => v.hidden.slice().sort() };
 const TURN_MS = 60;
@@ -127,7 +129,7 @@ export function page(box, o, hk) {
   function head() {
     const tab = o.tabs[P.tab], t = T[P.tab]; t.dirty = isDirty(P.tab);
     put(headEl, pageHead({ path: o.path.map((c) => ({ label: val(c.label), icon: c.icon, go: c.go })), close: o.close, fold: P.fold, icon: o.icon, tone: o.tone, badge: val(o.badge), title: val(o.title), state: stateHtml(val(o.state)), sub: val(o.sub),
-      row: tabs({ tabs: o.tabs, cur: P.tab }) + toolBtns({ keys: tab.keys.filter((k) => k !== "add" || tab.list.make), on: { settings: P.tools, aside: P.aside, search: !!P.q }, dirty: t.dirty, filter: !!t.tbl && t.tbl.state().filter.rules.some(live), find: P.find, chips: t.tbl ? fchips(t).map((i) => ({ i, t: ruleText(t, i), on: live(t.tbl.state().filter.rules[i]), dirty: changed(t).filter })) : [], add: tab.list ? tab.list.noun + " 추가" : "" }), under: tab.list && P.tools ? viewRow() : "" }));
+      row: tabs({ tabs: o.tabs, cur: P.tab }) + toolBtns({ keys: tab.keys.filter((k) => k !== "add" || tab.list.make), on: { settings: P.tools, aside: P.aside, search: !!P.q }, dirty: t.dirty, filter: !!t.tbl && t.tbl.state().filter.rules.some(live), find: P.find, chips: t.tbl ? fchips(t).map((i) => chipOf(t, i)) : [], add: tab.list ? tab.list.noun + " 추가" : "" }), under: tab.list && P.tools ? viewRow() : "" }));
     if (FP) FP.sync();
     popDraw(); const pe = flEl.querySelector(".vp");   /* 판 자리: 누른 단추의 오른쪽 끝에 맞춤 · 창 아래로 넘치지 않게 */
     if (pe) { const b = headEl.querySelector('.ps-b[aria-pressed="true"]').getBoundingClientRect(), h = pe.offsetParent.getBoundingClientRect(); pe.style.setProperty("--pop-x", Math.round(h.right - b.right) + "px"); pe.style.setProperty("--pop-y", Math.round(h.bottom) + "px"); }
@@ -135,7 +137,7 @@ export function page(box, o, hk) {
     if (FC) { const b = headEl.querySelector('[data-pg="fchip"][data-i="' + FC.i + '"]'); if (b) over(FC.el, b); else chipOff(); }
   }
   /* 머리 아래 층의 것을 머리 안의 그 자리 위에 놓음 */
-  function over(el, at) { const b = at.getBoundingClientRect(), L = flEl.getBoundingClientRect(); el.style.setProperty("--pop-x", L.right - b.right + "px"); el.style.setProperty("--pop-y", b.top - L.top + "px"); }
+  function over(el, at) { const b = at.getBoundingClientRect(), L = flEl.getBoundingClientRect(); el.style.setProperty("--pop-x", L.right - b.right + "px"); el.style.setProperty("--pop-y", b.top - L.top + "px"); el.style.setProperty("--w", b.width + "px"); }
 
   // ── 보기 설정 줄: 켜진 것 칩 · 걸린 도구 · 열린 판(머리 아래 층) — 표의 보기 상태를 그대로 읽음 ──
   function viewRow() {
@@ -192,10 +194,17 @@ export function page(box, o, hk) {
   }
   const ruleText = (t, i) => { const S = t.tbl.state(), r = S.filter.rules[i], nm = t.colOf[r[0]].label; return live(r) ? sayRule(r, S.cols[r[0]].filter, nm) : nm; };
   const ruleSet = (t, fn) => { const f = t.tbl.state().filter; t.tbl.send({ type: "filter", value: { any: f.any, rules: fn(f.rules) } }); };
+  /* 필터 칩의 얼굴: 고른 값 = 표 칸과 같은 모양(옵션 칩 · 상태는 점 + 글자) 하나와 나머지 수, 안 골랐으면 회색 '전체' */
+  function chipOf(t, i) {
+    const r = t.tbl.state().filter.rules[i], c = t.colOf[r[0]], V = r[2].filter(Boolean);
+    return { i, t: ruleText(t, i), name: c.label, face: V.length ? pickCell({ opts: c.opts }, V[0]) : pickCell({ opts: [ALL] }, ALL.v), more: V.length > 1 ? V.length - 1 : 0, dirty: changed(t).filter };
+  }
   function chipOff() { const c = FC; if (!c) return; FC = null; c.inp.destroy(); c.el.remove(); }
   function chipOpen(i, from) {
-    chipOff(); const t = T[P.tab], r = t.tbl.state().filter.rules[i], c = t.colOf[r[0]], el = document.createElement("div"); el.className = "pv-fc"; el.innerHTML = '<div class="pv-fp"></div>'; el.style.setProperty("--w", from.offsetWidth + "px"); el.addEventListener("keydown", (e) => { if (e.key === "Escape") e.stopPropagation(); }); flEl.appendChild(el);
-    const inp = pickInput(el.firstChild, { v: r[2], opts: c.opts, kind: c.input === "고르기" ? c.kind : "", multi: true, all: true, size: "칸", ph: c.label, label: c.label + " 필터" }, (f) => { if (f.t === "save") ruleSet(t, (R) => R.map((x, n) => (n === i ? [x[0], x[1], f.v ? f.v.split(", ") : []] : x))); else if (["enter", "cancel", "drop", "next", "prev"].includes(f.t)) { chipOff(); if (f.t !== "drop") focus(); } });
+    chipOff(); const t = T[P.tab], r = t.tbl.state().filter.rules[i], c = t.colOf[r[0]], el = document.createElement("div"); el.className = "pv-fc"; el.innerHTML = '<div class="pv-fp"></div>'; el.addEventListener("keydown", (e) => { if (e.key === "Escape") e.stopPropagation(); }); flEl.appendChild(el);
+    /* 순서와 색은 여기서도 바꿈(새 옵션은 만들지 않음) */
+    const E = c.edit && (() => Object.assign({}, val(c.edit), { add: null }));
+    const inp = pickInput(el.firstChild, { v: r[2], opts: c.opts, edit: E, kind: c.input === "고르기" ? c.kind : "", multi: true, all: true, size: "칸", ph: c.label, label: c.label + " 필터" }, (f) => { if (f.t === "save") ruleSet(t, (R) => R.map((x, n) => (n === i ? [x[0], x[1], f.v ? f.v.split(", ") : []] : x))); else if (["enter", "cancel", "drop", "next", "prev"].includes(f.t)) { chipOff(); if (f.t !== "drop") focus(); } });
     FC = { i, el, inp }; over(el, from); inp.send({ type: "focus" }); inp.el.focus({ preventScroll: true }); inp.send({ type: "open" });
   }
 

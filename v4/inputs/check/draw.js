@@ -14,7 +14,7 @@ import * as L from "./logic.mjs";
 
 export const checkCss = css`
 .in-k{box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;min-height:var(--크기-36);padding:0 var(--간격-칸여백) 0 var(--간격-묶음)}
-.in-k.sz-cell{padding-left:var(--칸-왼);position:absolute;left:0;top:0;width:100%;height:100%;min-height:0}
+.in-k.sz-cell{padding-left:var(--칸-왼,var(--간격-묶음));position:absolute;left:0;top:0;width:100%;height:100%;min-height:0}
 .in-k button,.in-k-cell button{margin:0;font-family:inherit;cursor:pointer;outline:none}
 .in-k.ro button{cursor:default}
 .in-k-b{flex:none;box-sizing:border-box;width:var(--크기-20);height:var(--크기-20);display:flex;align-items:center;justify-content:center;padding:0;border:var(--선-1-5) solid var(--회색-4);border-radius:var(--모서리-4);background:transparent;color:var(--강조-위글자)}

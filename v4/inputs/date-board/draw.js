@@ -12,7 +12,7 @@ import "./hada-range.js";
 export const dateCss = css`
 .dt{box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-6);min-width:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);border-radius:var(--모서리-4);outline:none;cursor:pointer;white-space:nowrap;overflow:hidden;color:var(--ink)}
 .dt.sz-m{min-height:var(--크기-36)}
-.dt.sz-cell{padding-left:var(--칸-왼);position:absolute;left:0;top:0;width:100%;height:100%;border-radius:0}
+.dt.sz-cell{padding-left:var(--칸-왼,var(--간격-묶음));position:absolute;left:0;top:0;width:100%;height:100%;border-radius:0}
 .dt.on{background:var(--회색-1)}
 .dt.on.sz-m{box-shadow:inset 0 0 0 var(--선-1) var(--강조)}
 .dt-wd{color:var(--회색-6)}
