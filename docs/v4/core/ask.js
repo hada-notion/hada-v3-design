@@ -1,8 +1,8 @@
 // 확인 창 부품 — 되묻는 창 하나. 무엇을 묻는지는 모른다(글은 부르는 쪽).
 //   ask({ title, sub, lines [글], ok 단추 글, alt 둘째 단추 글 }) → Promise(확인 = true · 둘째 단추 = "alt" · 취소 · Esc · 바깥 누름 = false). sub · lines · alt 는 없어도 됨
 // 모양 원본: tools/parts/tpl/confirm-box.html(제목 · 줄 목록 · 단추 36 · 폭 창폭-작은 · 가림막)
-import { css, esc, style } from "./dom.js?v=57805542";
-import { icon } from "../icons/icon.js?v=57805542";
+import { css, esc, style } from "./dom.js?v=5c367e7e";
+import { icon } from "../icons/icon.js?v=5c367e7e";
 
 const askCss = css`
 .ak{position:fixed;inset:0;z-index:var(--층-창);background:var(--그림자-회색9-32);display:flex;align-items:center;justify-content:center;font-family:var(--글꼴-기본);color:var(--회색-9)}
