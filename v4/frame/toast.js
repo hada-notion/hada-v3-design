@@ -1,4 +1,4 @@
-// 알림 띠(토스트) — 화면 아래 가운데에 한 줄. toast(글, 되돌리는 함수, 누르는 글) → { again(), close() }. 3초 뒤 사라짐 · 되돌리는 함수가 있으면 [되돌리기] 단추가 붙고 5초
+// 알림 띠(토스트) — 화면 아래 가운데에 한 줄. toast(글, 되돌리는 함수, 누르는 글) → { again(), rest() 앞 글과 [되돌리기]를 빼고 누르는 글만 남김, close() }. 3초 뒤 사라짐 · 되돌리는 함수가 있으면 [되돌리기] 단추가 붙고 5초
 //   누르는 글 = { text() → 글(다 끝났으면 ""), go() 누르면 할 일 }: 글이 남아 있는 동안 저절로 사라지지 않고, 닫거나 again() 때 글이 비면 사라짐(결과 한 줄의 '고칠 칸 4개')
 // 원본: 띠 모양 = tools/menus/parts/core/02-markup.txt 560줄(알림 띠 ntOn) · 띠의 자리 · 떠오름 = tools/build-app.cjs TOAST_CSS · 속 글 = tools/app/gate-parts.js GP.toast
 import { css, esc, style } from "../core/dom.js";
@@ -21,11 +21,11 @@ function show(x) {
   const link = x.link ? x.link.text() : ""; now = x; clearTimeout(tm);
   el.innerHTML = "<span>" + esc(x.msg) + (link ? (x.msg ? " · " : "") + btn("toast-l", esc(link)) : "") + "</span>" + (x.undo ? btn("toast-b", "되돌리기") : "") + (x === stay ? btn("toast-b toast-x", icon("x", 16, 2), "알림 닫기") : "");
   const at = (cls, fn) => { const b = el.querySelector(cls); if (b) b.onclick = fn; };
-  at(".toast-l", () => x.link.go()); at(".toast-b", () => { x.end(); x.undo(); }); at(".toast-x", x.end);
+  at(".toast-l", () => x.link.go()); at(".toast-b", () => { if (x !== stay) x.end(); x.undo(); }); at(".toast-x", x.end);
   el.classList.add("on"); if (x !== stay) tm = setTimeout(() => (stay ? show(stay) : hide()), x.undo ? 5000 : 3000);
 }
 export function toast(msg, undo, link) {
   const x = { msg, undo, link, end() { if (stay === x) stay = null; if (now === x) hide(); } };
   if (link && link.text()) stay = x; show(x);
-  return { close: x.end, again() { if (stay !== x) return; const t = link.text(); if (!t) x.end(); else if (now === x) el.querySelector(".toast-l").textContent = t; } };
+  return { close: x.end, rest() { if (stay !== x) return; Object.assign(x, { msg: "", undo: null }); if (now === x) show(x); }, again() { if (stay !== x) return; const t = link.text(); if (!t) x.end(); else if (now === x) el.querySelector(".toast-l").textContent = t; } };
 }

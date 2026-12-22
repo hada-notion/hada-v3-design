@@ -22,11 +22,12 @@ const ans = (q) => {
     : [["gender", "남"], ["gender", "여"], ["inquiry_source", "소개"]].map((v, i) => ({ row: "o" + i, cells: { "목록": { v: v[0] }, "값": { v: v[1] }, "순서": { v: String(i) }, "색": { v: "파랑" }, "사용": { v: "true" } } })) };
   if (q.op === "findSame") return F.off ? null : { ok: true, rows: F.away.filter((x) => x.p === q.q).map((x) => ({ name: x.name, linked: false, branches: ["예시 2관"] })) };
   if (q.op === "create") { if (q.items.length > 10) return { ok: false, why: "생성할 줄 목록(1~10개)" }; const f = F.how && q.items.map((x) => F.how[x.values.name]).find(Boolean); if (f === "lost") { put(q); return null; } if (f === "net") return null; if (f) return { ok: false, why: f }; return put(q); }
+  if (q.op === "trashPreview") return { ok: true, rows: [] };
   if (q.op === "trash") { q.items.forEach((x) => F.OUT.add(x.id)); return { ok: true }; }
   if (q.op === "restore") { q.items.forEach((x) => F.OUT.delete(x.id)); return { ok: true }; }
   if (q.op === "edits") { if (q.items.length > 20) return { ok: false, why: "많음" }; if (F.how && q.items.some((x) => F.how[x.value])) return { ok: false, why: F.how[q.items.find((x) => F.how[x.value]).value] }; q.items.forEach((x) => { F.DB[x.src.id][x.src.c] = x.value; }); return { ok: true, results: [] }; } };
 SRV.call = (q) => { F.sent.push(JSON.parse(JSON.stringify(q))); if (q.op === "create") F.top = Math.max(F.top, ++F.live); return new Promise((ok) => setTimeout(ok, F.wait)).then(() => { if (q.op === "create") F.live--; const r = ans(q); if (!r) throw new Error("끊김"); return r; }); };
-F.BR = BRANCH; F.boot = () => { const set = viewSet(document.getElementById("set"), studentList, { hist() {}, notice: (m, u, l) => { const k = l && l.text(); F.notes.push([m, k].filter(Boolean).join(' · ')); return toast(m, u, l); }, go: () => {} }); set.show({}); set.menu.ready(0).then(() => { F.tbl = () => set.menu.table(0); F.set = set; }); }; F.boot();
+F.BR = BRANCH; F.SRV = SRV; F.boot = () => { const set = viewSet(document.getElementById("set"), studentList, { hist() {}, notice: (m, u, l) => { const k = l && l.text(); F.notes.push([m, k].filter(Boolean).join(' · ')); return toast(m, u, l); }, go: () => {} }); set.show({}); set.menu.ready(0).then(() => { F.tbl = () => set.menu.table(0); F.set = set; }); }; F.boot();
 </script></body></html>`;
 const server = http.createServer(async (q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]); if (u === '/try') { r.writeHead(200, { 'content-type': MIME['.html'] }); r.end(HTML); return; }
@@ -149,6 +150,24 @@ await t('추가 세 번 = 빈 줄 셋(빨강 아님 · 보내지 않음) · 바�
   await page.evaluate(() => F.tbl().send({ type: 'sort', list: [['이름', 'asc']] })); const add = page.locator(M + '[aria-label="학생 추가"]').first(); for (let i = 0; i < 3; i++) await add.click(); await wait(); eq((await names()).length, 5); eq([await reds(), (await sent('create')).length, await page.evaluate(() => F.set.left())], [0, 0, 0]); await shot('5-add'); if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'tpaste-add.png') });
   await page.keyboard.type('가 예시'); await key('Enter'); await wait(300); eq(await made(), ['가 예시']); eq(await names(), ['예시 둘', '예시 하나', '', '', '가 예시'], '맨 아래'); await pick(0); await wait(); eq(await names(), ['가 예시', '예시 둘', '예시 하나', '', ''], '제자리'); eq(await page.evaluate(() => F.notes.length), 0, '저장 알림 없음');
   await (await cell(4, '이름')).click(); await wait(); const box = page.locator(M + '.as .if-v').filter({ has: page.locator('input') }).first(); yes(await box.count(), '보조창 칸'); await page.evaluate(() => F.tbl().send({ type: 'pick', row: F.tbl().state().rows[4], col: '주소' })); await pick(4, '주소'); await page.keyboard.type('다 주소'); await key('Tab'); await wait(); eq(await reds(), 1); eq((await sent('create')).length, 1); eq(await page.evaluate(() => F.set.left()), 1);
+});
+await t('열린 보조창: 붙여 넣은 새 줄 · 추가한 빈 줄로 따라감 · 방향키로 옮기면 그대로', async () => {
+  const head = () => page.locator(M + '.as [data-pslot="ahead"]').innerText();
+  await (await cell(0, '이름')).click(); await wait(); yes((await head()).includes('예시 하나'), '앞 학생'); await drop([['이름', '주소'], ['예시 셋', '가 주소']]); await press('추가'); yes((await head()).includes('예시 셋'), await head());
+  await key('ArrowUp'); await wait(); yes((await head()).includes('예시 셋'), '방향키 ' + await head()); await page.locator(M + '[aria-label="학생 추가"]').first().click(); await wait(); yes((await head()).includes('새 학생'), await head());
+});
+await t('되돌린 붙여넣기의 결과 글은 다시 나오지 않음 — 앞에서 남은 빨간 칸은 고칠 칸만', async () => {
+  await pick(0, '생년월일'); await drop([['5월 20일']]); await drop([['이름'], ['예시 셋']]); await press('추가'); eq(await tip(), ['1명 추가', '고칠 칸 1개']);
+  await key('Control+z'); await wait(300); await key('Control+z'); await wait(300); await key('Control+z'); await wait(3300); eq(await page.locator('.toast.on').count(), 0, '빨간 칸까지 되돌림');
+  await pick(0, '생년월일'); await drop([['5월 20일']]); await drop([['이름'], ['예시 셋']]); await press('추가'); await key('Control+z'); await wait(3500); eq(await page.locator('.toast.on').innerText(), '고칠 칸 1개'); eq(await page.locator('.toast-b:not(.toast-x)').count(), 0);
+});
+await t('다른 창에서 지운 줄 · 넣은 줄: 이 창으로 돌아오면 맞춤 · 저장 안 된 줄은 남음 · 적는 중에는 안 함', async () => {
+  const back = async () => { await page.evaluate(() => window.dispatchEvent(new Event('focus'))); await wait(200); }, later = () => page.evaluate(() => { const n = Date.now; Date.now = () => n() + 60000 * ++F.min; }); await page.evaluate(() => { F.min = 0; });
+  await page.locator(M + '[aria-label="학생 추가"]').first().click(); await (await cell(0, '이름')).click(); await wait(); await page.evaluate(() => { F.OUT.add('s1'); F.DB.s9 = { name: '예시 아홉' }; }); await back(); eq(await names(), ['예시 하나', '예시 둘', ''], '방금 읽음');
+  await later(); await pick(1, '주소'); await page.keyboard.type('적는 중'); await back(); eq((await names()).length, 3); await key('Enter'); await wait(); await back(); eq(await names(), ['예시 둘', '예시 아홉', '']); eq(await page.evaluate(() => F.DB.s2.address), '적는 중'); eq(await page.locator(M + '.as').count(), 0, '지워진 줄의 보조창');
+});
+await t('지우기 답이 끊겼지만 서버에서는 지워짐: 목록에서 확인하고 지운 것으로', async () => {
+  await page.evaluate(() => { const S = F.SRV, was = S.call; S.call = (q) => was(q).then((r) => { if (q.op === 'trash') throw new Error('net'); return r; }); }); await pick(0); await key('Escape'); await key('Delete'); await wait(200); await press('삭제'); eq(await names(), ['예시 둘']); yes((await note()).startsWith('1명 · 휴지통'), await note());
 });
 
 eq(errs, [], '쪽 오류');

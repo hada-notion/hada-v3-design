@@ -129,11 +129,13 @@ export function serverRows(call, o) {
     return { ok: false, why: say(r.why), net: cut(r) };
   }
   const items = (rows) => rows.map((row) => ({ t: o.table, id: idOf(row) }));
+  /* 답을 못 받았을 때 목록에서 확인: 모두 옮겨졌나(here = 목록에 있어야 하나) */
+  const went = (rows, here) => slice().then((r) => { if (!r.ok) return false; const L = new Set(r.rows.map((x) => keyOf(x.row))); return rows.every((row) => L.has(row) === here); });
   /* 줄들을 나눠 보냄 → { ok, why, net, ask, done } */
   async function inTurn(rows, op, after) {
     const done = [];
     while (done.length < rows.length) {
-      const part = rows.slice(done.length, done.length + MANY), r = await ask(Object.assign({ items: items(part) }, op));
+      const part = rows.slice(done.length, done.length + MANY), sent = await ask(Object.assign({ items: items(part) }, op)), r = cut(sent) && (await went(part, op.op === "restore")) ? { ok: true } : sent;
       if (!r.ok) return Object.assign(r.need_confirm ? { ok: false, ask: { title: "같이 휴지통으로 가는 학습 줄이 있습니다", sub: "이 일이 일으키는 것", lines: r.rows.map(kin).concat(r.why || []), ok: "휴지통으로" } } : bad(r), { done });
       part.forEach(after); done.push(...part);
     }

@@ -93,6 +93,10 @@ test('답이 끝내 안 오면 기다리다 "알 수 없음"으로', async () =>
 });
 test('휴지통 여러 줄: 200줄씩 나눠 · 중간에 끊기면 거기까지(done)', async () => {
   const F = mk(450), all = Array.from({ length: 450 }, (_, i) => 'srv:s' + (i + 1)).filter((r) => r !== 'srv:s2'); await F.S.read(); F.sent = []; let n = 0; F.how = (q) => (q.op === 'trash' && ++n === 3 ? 'net' : null);
-  const r = await F.S.trash(all); assert.equal(r.ok, false); assert.equal(r.net, true); assert.equal(r.done.length, 400); assert.deepEqual(F.sent.map((q) => q.items.length), [200, 200, 49]); assert.equal(F.S.rows().length, 50);
+  const r = await F.S.trash(all); assert.equal(r.ok, false); assert.equal(r.net, true); assert.equal(r.done.length, 400); assert.deepEqual(F.sent.filter((q) => q.op === 'trash').map((q) => q.items.length), [200, 200, 49]); assert.equal(F.S.rows().length, 50);
   F.how = null; assert.equal((await F.S.restore(r.done)).done.length, 400); assert.equal(F.S.rows().length, 450);
+});
+test('휴지통 · 되살리기의 답이 끊김: 목록을 읽어 모두 옮겨졌으면 된 것으로', async () => {
+  const F = mk(); await F.S.read(); F.how = (q) => { if (q.op === 'slice') return null; q.items.forEach((x) => { if (q.op === 'trash') F.trash[x.id] = true; else delete F.trash[x.id]; }); return 'net'; };
+  assert.deepEqual(await F.S.trash(['srv:s1', 'srv:s3']), { ok: true, done: ['srv:s1', 'srv:s3'] }); assert.deepEqual(await F.S.restore(['srv:s1']), { ok: true, done: ['srv:s1'] }); F.how = () => 'net'; assert.equal((await F.S.trash(['srv:s1'])).net, true);
 });
