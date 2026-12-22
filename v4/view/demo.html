@@ -19,6 +19,7 @@ html,body{height:100%;margin:0}
 // 줄은 지어낸 예시 200개, 값은 이 쪽 메모리에만 둔다(새로 고치면 처음으로). 입력기는 글(kind 만 다름) · 고르기 판(옵션 · 이어진 값) · 날짜 판 · 체크.
 import { viewSet } from "./set.js";
 import { toast } from "../frame/toast.js";
+import { viewPrefs } from "../server/view-prefs.mjs";
 
 // ── 예시 줄 200개(지어낸 이름 · 전화는 010-0000-000n) ──
 const FAM = ["김", "이", "박", "최", "정", "강", "조", "윤", "장", "임"];
@@ -90,12 +91,17 @@ const spec = {
 const BASE = "#/" + [spec.group, spec.title].map(encodeURIComponent).join("/");
 const here = () => { const s = location.hash, qi = s.indexOf("?"), p = (qi < 0 ? s : s.slice(0, qi)).split("/").filter(Boolean).map(decodeURIComponent);
   return { row: p[3] || null, tab: qi < 0 ? "" : new URLSearchParams(s.slice(qi + 1)).get("tab") || "" }; };
-const set = viewSet(document.getElementById("set"), spec, { notice: toast,
+/* 보기 설정 저장: 앱과 같은 길에 가짜 답(이 쪽 메모리 · 관 '1' '2')을 건넴 — 서버를 부르지 않음. how = 답하는 꼴('' 됨 · 글 = 그 까닭으로 거절 · 'net' 연결 끊김) */
+const FAKE = { how: "", sent: [], kept: {} };
+const prefs = viewPrefs((q) => { q = JSON.parse(JSON.stringify(q)); FAKE.sent.push(q); if (FAKE.how) return Promise.resolve({ ok: false, why: FAKE.how }); const K = (FAKE.kept[q.branch] = FAKE.kept[q.branch] || {});
+  if (q.op === "viewPrefs") return Promise.resolve({ ok: true, prefs: JSON.parse(JSON.stringify(K)) }); if (q.op === "setViewPref") K[q.place] = q.value; else delete K[q.place]; return Promise.resolve({ ok: true }); });
+let set = null;
+const open = (branch) => { if (set) set.destroy(); prefs.enter(branch); set = viewSet(document.getElementById("set"), spec, { notice: toast, prefs,
   go: (loc, swap) => { const u = BASE + (loc.row ? "/" + encodeURIComponent(loc.row) + (loc.tab ? "?tab=" + encodeURIComponent(loc.tab) : "") : ""); if (swap) { history.replaceState(null, "", u); set.show(here()); } else location.hash = u; } });
+  set.show(here()); return set.menu.ready(0).then(() => { window.hadaTable = { tbl: set.menu.table(0), data, raw, FAKE, open, COLS }; }); };   /* 눌러 보는 시험이 값을 읽는 자리 */
 if (!location.hash) history.replaceState(null, "", BASE);
 window.addEventListener("hashchange", () => set.show(here()));
-set.show(here());
-set.menu.ready(0).then(() => { window.hadaTable = { tbl: set.menu.table(0), data, raw }; });   /* 눌러 보는 시험이 값을 읽는 자리 */
+open("1");
 </script>
 </body>
 </html>

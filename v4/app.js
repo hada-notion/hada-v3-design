@@ -5,6 +5,8 @@ import { iconBtnCss } from "./core/iconbtn.js";
 import { RAIL, MENU } from "./values/menu.js";
 import { N } from "./values/values.js";
 import { BRANCH } from "./server/branch.js";
+import { SRV } from "./server/server.js";
+import { viewPrefs } from "./server/view-prefs.mjs";
 import { ROLE } from "./server/role.js";
 import { startGate, logout, switchBr, inApp, G } from "./entry/gate.js";
 import { routeOf, urlOf, home, see, subOrder, firstSub } from "./route.js";
@@ -22,6 +24,8 @@ import { studentList } from "./menus/student-list.js";
 
 // 메뉴 자리 → 그 화면의 명세(보기 묶음에 넘김). 화면은 메뉴가 바뀔 때 한 번 놓고, 틀이 다시 그려져도 그대로 둔다.
 const SCREEN = { "학생/학생 목록": studentList };
+
+const PREFS = viewPrefs(SRV.call);   /* 보기 설정 저장 자리 — 관에 들어올 때마다 새로 읽음 */
 
 const appEl = document.getElementById("app"), gateEl = document.getElementById("gate");
 // 틀 상태: 지금 메뉴(rs · ss) · 서브 메뉴 펼침(wide, suser = 직접 폄) · 채팅 펼침(chat, cuser) · 채팅 폭 · 창 폭 · 서랍 · 열린 메뉴
@@ -48,7 +52,7 @@ let view = null, viewKey = "";
 function screen(fresh) {
   const key = MENU[S.rs][0] + "/" + MENU[S.rs][1][S.ss][0], spec = SCREEN[key], body = appEl.querySelector(".fr-body");
   if (fresh || key !== viewKey) { if (view) view.destroy(); viewKey = key;
-    view = spec ? viewSet(body, spec, { notice: toast, go: (loc, swap) => { const u = urlOf(S.rs, S.ss, loc.row, loc.tab); if (swap) { history.replaceState(null, "", u); fromHash(); } else location.hash = u; } }) : null; }
+    view = spec ? viewSet(body, spec, { notice: toast, prefs: PREFS, go: (loc, swap) => { const u = urlOf(S.rs, S.ss, loc.row, loc.tab); if (swap) { history.replaceState(null, "", u); fromHash(); } else location.hash = u; } }) : null; }
   if (view) view.show({ row: S.row, tab: S.tab });
 }
 // 주소 → 지금 메뉴. 잘못된 주소 · 못 보는 칸이면 첫 화면(첫 메뉴의 첫 칸)
@@ -81,5 +85,5 @@ window.addEventListener("keydown", (e) => { if (!inApp()) return;
 startGate(gateEl, {
   onShow: (app) => { appEl.hidden = !app; },
   // 관을 고르면(fresh) 늘 첫 화면, 같은 탭 새로고침이면 주소 그대로
-  onEnter: (v, fresh) => { if (fresh) { const R = home(); history.replaceState(null, "", urlOf(R.rs, R.ss)); S.aca = false; S.prof = false; S.drawer = false; } fromHash(true); },
+  onEnter: (v, fresh) => { PREFS.enter((window.hadaMe.branches[v] || {}).id); if (fresh) { const R = home(); history.replaceState(null, "", urlOf(R.rs, R.ss)); S.aca = false; S.prof = false; S.drawer = false; } fromHash(true); },
 });
