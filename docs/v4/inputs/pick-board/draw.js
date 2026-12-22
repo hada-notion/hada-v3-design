@@ -10,12 +10,12 @@
 // 닫힌 모습: 상태(선택지의 dot) = 점 + 글자 · 옵션 = 색 칩(고정 10색 · 색 이름은 선택지의 c · '없음' = 글만) · 이어진 값(kind 가 있는 값) = 밑줄 글. 자리가 무엇인지 모른다.
 // 모양 원본: tools/parts/tpl/pick-rows.html(줄 높이 32 · 묶음 머리 · 방향키 자리 바탕 · ✓) · tools/menus/parts/opt-lib.js optChipCss(칩 24 · 좌우 8 · 모서리 6 · 12/600) · tools/menus/parts/core/04-js.txt OPTPAL0(10색)
 //   · tools/menus/parts/title-row.html 칸 목록 상자(안쪽 4 · 모서리 큰 · 팝오버 그림자 · 폭 320까지) · 찾기 칸 · 손잡이 · ✓ · ⋯ = 시안 Inputs ③(대표 261223). ⋯ 판의 색 줄 = 색 입력기와 같은 것
-import { css, esc, put, style } from "../../core/dom.js?v=83bfad6f";
-import { place } from "../../core/pop.js?v=83bfad6f";
-import { icon } from "../../icons/icon.js?v=83bfad6f";
-import { colorCss, colorHead, colorRow } from "../color/draw.js?v=83bfad6f";
-import { faceCss } from "../face.js?v=83bfad6f";
-import * as L from "./logic.mjs?v=83bfad6f";
+import { css, esc, put, style } from "../../core/dom.js?v=36e4c64f";
+import { place } from "../../core/pop.js?v=36e4c64f";
+import { icon } from "../../icons/icon.js?v=36e4c64f";
+import { colorCss, colorHead, colorRow } from "../color/draw.js?v=36e4c64f";
+import { faceCss } from "../face.js?v=36e4c64f";
+import * as L from "./logic.mjs?v=36e4c64f";
 
 export const pickCss = css`
 .pk{border-radius:var(--모서리-4);box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);outline:none;cursor:pointer;font-size:var(--글자-14);color:var(--회색-9)}
@@ -46,9 +46,10 @@ export const pickCss = css`
 .pk-more{flex:none;display:inline-flex;align-items:center;justify-content:center;width:var(--크기-24);height:var(--크기-24);margin:0 calc(var(--간격-붙임) * -1) 0 auto;padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-6);cursor:pointer}
 .pk-ck+.pk-more{margin-left:0}
 .pk-more:hover,.pk-more[aria-expanded="true"]{background:var(--회색-3)}
-.pk-row.mv{background:var(--강조-연한바탕)}
-.pk-row.to-b{box-shadow:0 calc(var(--선-굵게) * -1) 0 var(--강조)}
-.pk-row.to-a{box-shadow:0 var(--선-굵게) 0 var(--강조)}
+.pk-row.mv{position:relative;z-index:var(--층-겹침);background:var(--강조-연한바탕);box-shadow:var(--그림자-작게)}
+.pk-list.dg .pk-row:not(.mv){transition:transform var(--시간-빠름) var(--시간-곡선)}   /* 끄는 동안 비켜남 · 놓은 뒤 제자리로 */
+.pk-list.dg .pk-grip{cursor:grabbing}
+@media (prefers-reduced-motion:reduce){.pk-list.dg .pk-row:not(.mv){transition:none}}
 .pk-menu{box-sizing:border-box;width:var(--크기-200);display:flex;flex-direction:column;gap:var(--간격-6);padding:var(--간격-6);border-radius:var(--모서리-4);background:var(--회색-1);box-shadow:var(--그림자-팝오버)}
 .pk-name{box-sizing:border-box;width:100%;height:var(--크기-32);margin:0;padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);outline:none;background:var(--회색-1);box-shadow:inset 0 0 0 var(--선-1) var(--회색-3);font:inherit;color:var(--회색-9)}
 .pk-del{height:var(--크기-32);margin:0;padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;font:inherit;color:var(--회색-9);display:flex;align-items:center;gap:var(--간격-10);cursor:pointer}
@@ -152,17 +153,29 @@ export function pickInput(host, o, cb) {
     e.stopPropagation(); if (e.isComposing || e.keyCode === 229) return;
     if (e.key === "Enter" || e.key === "Escape" || e.key === "Tab") { e.preventDefault(); menuGo(null, e.key === "Escape"); }
   }
-  /* 손잡이를 끌어 순서 바꾸기: 끄는 동안은 놓일 자리에 선만 보이고, 놓을 때 한 번 저장 */
+  /* 손잡이를 끌어 순서 바꾸기(대표 261223 — 선 대신 움직임): 잡은 줄이 손을 따라오고 다른 줄은 비켜나 놓일 자리를 비워 둠. 놓을 때 한 번 저장하고, 줄마다 보이던 자리에서 제자리로 미끄러짐(못 바꾸는 목록 · 그만둠이면 처음 자리로) */
+  const slide = (x, y) => { x.style.transform = y ? "translateY(" + y + "px)" : ""; };
   function drag(e) {
     const g = e.target.closest(".pk-grip"); if (!g || e.button) return;
-    const R = [...listEl.querySelectorAll(".pk-row")].filter((x) => x.querySelector(".pk-grip")), me = g.closest(".pk-row"), i = R.indexOf(me); let at = i;
-    if (menu) menuGo(null);
-    const mark = () => R.forEach((x, n) => { x.classList.toggle("mv", x === me); x.classList.toggle("to-b", at < i && n === at); x.classList.toggle("to-a", at > i && n === at); });
-    const move = (ev) => { const b = listEl.getBoundingClientRect(); if (ev.clientY < b.top) listEl.scrollTop -= PULL; else if (ev.clientY > b.bottom) listEl.scrollTop += PULL;
-      const over = R.findIndex((x) => ev.clientY < x.getBoundingClientRect().bottom); at = over < 0 ? R.length - 1 : over; mark(); };
-    const end = (ev) => { listEl.removeEventListener("pointermove", move); listEl.removeEventListener("pointerup", end); listEl.removeEventListener("pointercancel", end);
-      if (ev && ev.type === "pointerup" && at !== i) step({ type: "move", v: me.dataset.pk.slice(2), to: R[at].dataset.pk.slice(2) }); else if (listEl) R.forEach((x) => x.classList.remove("mv", "to-b", "to-a")); };
-    listEl.setPointerCapture(e.pointerId); listEl.addEventListener("pointermove", move); listEl.addEventListener("pointerup", end); listEl.addEventListener("pointercancel", end); mark();
+    const k = g.closest(".pk-row").dataset.pk; if (menu) menuGo(null);
+    const R = [...listEl.querySelectorAll(".pk-row")].filter((x) => x.querySelector(".pk-grip")), i = R.findIndex((x) => x.dataset.pk === k); if (i < 0) return;
+    const me = R[i], Y = R.map((x) => x.offsetTop), H = R.map((x) => x.offsetHeight), last = R.length - 1, step1 = H[i] + (last ? Y[1] - Y[0] - H[0] : 0), at0 = (ev) => ev.clientY + listEl.scrollTop, y0 = at0(e); let at = i;
+    const move = (ev) => {
+      const b = listEl.getBoundingClientRect(); if (ev.clientY < b.top) listEl.scrollTop -= PULL; else if (ev.clientY > b.bottom) listEl.scrollTop += PULL;
+      const d = Math.max(Y[0] - Y[i], Math.min(Y[last] + H[last] - H[i] - Y[i], at0(ev) - y0)), top = Y[i] + d, end = top + H[i];
+      at = i; while (at < last && end > Y[at + 1] + H[at + 1] / 2) at++; while (at > 0 && at <= i && top < Y[at - 1] + H[at - 1] / 2) at--;
+      R.forEach((x, n) => slide(x, n === i ? d : n > i && n <= at ? -step1 : n < i && n >= at ? step1 : 0));
+    };
+    const end = (ev) => {
+      listEl.removeEventListener("pointermove", move); listEl.removeEventListener("pointerup", end); listEl.removeEventListener("pointercancel", end);
+      const was = new Map(R.map((x) => [x.dataset.pk, x.getBoundingClientRect().top]));
+      if (ev.type === "pointerup" && at !== i) step({ type: "move", v: k.slice(2), to: R[at].dataset.pk.slice(2) }); else paint();
+      if (!listEl) return;
+      listEl.classList.remove("dg"); const N = [...listEl.querySelectorAll(".pk-row")].filter((x) => was.has(x.dataset.pk)), D = N.map((x) => was.get(x.dataset.pk) - x.getBoundingClientRect().top);
+      N.forEach((x, n) => slide(x, D[n])); listEl.getBoundingClientRect(); listEl.classList.add("dg"); N.forEach((x) => slide(x, 0));
+    };
+    me.classList.add("mv"); listEl.classList.add("dg");
+    listEl.setPointerCapture(e.pointerId); listEl.addEventListener("pointermove", move); listEl.addEventListener("pointerup", end); listEl.addEventListener("pointercancel", end);
   }
   function see(k) { const r = listEl && [...listEl.querySelectorAll("[data-pk]")].find((x) => x.dataset.pk === k); if (r) r.scrollIntoView({ block: "nearest" }); }
   /* 효과: 저장 · 알림은 자리로 넘기고, 닫힘은 까닭에 따라 한 가지로 알린다(고르고 닫힘 enter · 판만 닫음 cancel · 옆 칸 next/prev · 칸 밖 drop) */
