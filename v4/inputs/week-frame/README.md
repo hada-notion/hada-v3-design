@@ -7,3 +7,6 @@
 - 순수 계산: `mergeRows`(합치기) · `overlaps`(겹침 짝).
 - 원본: `tools/menus/parts/cal-lib.js` `wkVals`.
 - 시험: `node --test v4/inputs/week-frame/logic.test.mjs`.
+- 닫힌 모습 글 `sumText(days, rows)`(= `view(s).sumT`): 시각이 같은 이어진 요일은 묶음 — `월–금 09:00–18:00` · `월 14:00–16:00 · 수 14:00–16:00`.
+- 그리기 층 `draw.js`: `weekFrame(host, o, cb)` → `{ send, value, view, el, destroy }`(o = 위 받는 것 + `label` · `ph` · `ro`(true | 못 고치는 까닭 글) · `note` · `label2(줄)` 구간 셋째 줄 글 · `color(줄)` → [바탕, 글자] 값 이름 · `warn(줄들)` → 경고 글 · `detail(고른 줄)` → `{ t, label, chips:[{ t, on, bg, ink, patch }] }`). `cb` 로 넘기는 효과: `save` · `open` · `close` · `notice{text}`. 닫힌 모습 + 판 껍데기는 `../slot-grid/pop.js`.
+- 시험판 `demo.html`(빈 값 · 채운 값 · 못 고침 · 겹침 + 딸린 값) · 브라우저 시험 `node v4/inputs/week-frame/week.browser.mjs`.

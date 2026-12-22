@@ -6,3 +6,6 @@
 - `view(s)`: `dayT` · `hd`(시 머리) · `rows[].cells[]`(t · sel · busy · off · bg · hatch · hover · ring · tip) · `lens` · `sumOn` · `sumT` · `warnOn` · `warnT`. 색은 값 이름(강조 · 주황-2 · 회색-1~3 · 강조-연한바탕 · 강조-진함).
 - 원본: `tools/menus/parts/field-lib.js` `fieldSlot`.
 - 시험: `node --test v4/inputs/slot-grid/logic.test.mjs`.
+- 그리기 층 `draw.js`: `slotGrid(host, o, cb)` → `{ send, value, view, el, destroy }`(o = 위 받는 것 + `label` · `ph` · `ro`(true | 못 고치는 까닭 글)). 닫힌 모습 = 요약 한 줄(`sumT`), 누르면 판. `cb` 로 넘기는 효과: `save` · `open` · `close` · `notice{text}`(못 고치는 칸을 누름). host 는 `position:relative` 인 상자, 판 자리는 `--pop-x` · `--pop-y`.
+- 닫힌 모습 + 판 껍데기 `pop.js`(`popFace`)는 ⑨ 주간 시각 틀도 같이 쓴다.
+- 시험판 `demo.html`(빈 값 · 채운 값 · 못 고침 · 겹침 · 직원 없음) · 브라우저 시험 `node v4/inputs/slot-grid/slot.browser.mjs`.

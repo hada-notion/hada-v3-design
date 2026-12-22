@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>입력기 ⑨ 주간 시각 틀 — 시험판</title>
+<style>@import url("../../values/values.css");body{margin:0;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);background:var(--회색-1)}.wrap{width:var(--크기-340);padding:var(--간격-24)}h3{margin:var(--간격-20) 0 var(--간격-6);font-size:var(--글자-13);font-weight:var(--굵기-600)}.cell{position:relative}pre{font-size:var(--글자-12);margin:var(--간격-4) 0 0;min-height:var(--크기-16);white-space:pre-wrap;color:var(--회색-6)}</style></head><body>
+<!-- 로그인 없이 보는 부품 시험판: 빈 값 · 채운 값(근무) · 못 고침 · 틀린 값(합치지 않는 시간표에서 겹침 + 구간의 딸린 값). 값은 모두 예시. v4 폴더를 뿌리로 하는 작은 서버로 연다(week.browser.mjs 가 그렇게 엶). -->
+<div class="wrap" id="wrap"></div>
+<script type="module">
+import { weekFrame } from './draw.js';
+import { overlaps } from './logic.mjs';
+const WORK = '월화수목금'.split('').map((d) => ({ d, s: '09:00', e: '18:00' }));
+const ROOMS = [['', '없음'], ['예시 1강의실', '예시 1강의실'], ['예시 2강의실', '예시 2강의실']];
+const klass = { from: 13, to: 22, merge: false, label: '수업 시간', color: () => ['옵션-파랑-바탕', '옵션-파랑-글자'], label2: (x) => x.room || '',
+  warn: (rows) => (overlaps(rows).length ? '같은 요일에 겹치는 수업 시간이 있습니다' : ''),
+  note: '빈 곳을 끌어 수업 시간을 추가하고, 구간을 끌어 옮기고, 위 · 아래 끝을 끌어 늘입니다. 구간을 눌러 고르면 강의실을 정하고 × 로 삭제합니다.',
+  detail: (x) => ({ t: x.d + '요일 ' + x.s + '–' + x.e, label: '강의실', chips: ROOMS.map(([name, t]) => ({ t, on: (x.room || '') === name, patch: { room: name } })) }) };
+const ROWS = [['empty', '빈 값', { label: '근무 시각', ph: '근무 시각 넣기' }], ['full', '채운 값', { label: '근무 시각', rows: WORK, bg: [{ d: '화', s: '19:00', e: '21:00', t: '예시 수업' }] }],
+  ['ro', '못 고침', { label: '근무 시각', rows: WORK, ro: '퇴사한 직원은 근무 시각을 바꿀 수 없습니다' }],
+  ['bad', '틀린 값(겹침)', Object.assign({}, klass, { rows: [{ d: '월', s: '14:00', e: '16:00', room: '예시 1강의실' }, { d: '월', s: '15:00', e: '17:00' }, { d: '수', s: '14:00', e: '16:00' }] })]];
+window.LOG = {}; window.IN = {};
+const wrap = document.getElementById('wrap');
+for (const [id, name, o] of ROWS) {
+  wrap.insertAdjacentHTML('beforeend', '<h3>' + name + '</h3><div class="cell" id="' + id + '"></div><pre id="o-' + id + '"></pre>');
+  const out = document.getElementById('o-' + id); window.LOG[id] = [];
+  window.IN[id] = weekFrame(document.getElementById(id), o, (f) => { window.LOG[id].push(f); out.textContent = f.t + (f.v ? ' ' + JSON.stringify(f.v) : f.text ? ' ' + f.text : ''); });
+}
+</script>
+</body></html>

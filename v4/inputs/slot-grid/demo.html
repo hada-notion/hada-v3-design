@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>입력기 ⑧ 시간 격자 — 시험판</title>
+<style>@import url("../../values/values.css");body{margin:0;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);background:var(--회색-1)}.wrap{width:var(--크기-340);padding:var(--간격-24)}h3{margin:var(--간격-20) 0 var(--간격-6);font-size:var(--글자-13);font-weight:var(--굵기-600)}.cell{position:relative}pre{font-size:var(--글자-12);margin:var(--간격-4) 0 0;min-height:var(--크기-16);white-space:pre-wrap;color:var(--회색-6)}</style></head><body>
+<!-- 로그인 없이 보는 부품 시험판: 빈 값 · 채운 값 · 못 고침 · 틀린 값(바쁜 시간과 겹침). 값은 모두 예시. v4 폴더를 뿌리로 하는 작은 서버로 연다(slot.browser.mjs 가 그렇게 엶). 자리가 받는 효과는 칸 아래에 적힌다. -->
+<div class="wrap" id="wrap"></div>
+<script type="module">
+import { slotGrid } from './draw.js';
+const WHO = ['예시강사1', '예시강사2'];
+const busy = (day, w) => (w === '예시강사1' ? [{ s: '10:00', e: '11:00', kind: 'class' }, { s: '14:00', e: '15:00', kind: 'leave' }, { s: '16:00', e: '16:30', kind: 'consult', t: '예시 상담' }] : []);
+const work = (w) => (w === '예시강사2' ? [{ s: '13:00', e: '18:00' }] : null);
+const base = { whoList: WHO, day0: '2027-01-04', today: '2027-01-04', busy, work, label: '상담 일시', ph: '일시 · 담당 고르기' };
+const ROWS = [['empty', '빈 값', {}], ['full', '채운 값', { at: '2027-01-04T13:00', len: 60, who: '예시강사2' }], ['ro', '못 고침', { at: '2027-01-04T13:00', len: 60, who: '예시강사2', ro: '끝난 상담은 일시를 바꿀 수 없습니다' }], ['bad', '틀린 값(겹침)', { at: '2027-01-04T10:30', len: 40, who: '예시강사1' }], ['none', '직원 없음', { whoList: [] }]];
+window.LOG = {}; window.IN = {};
+const wrap = document.getElementById('wrap');
+for (const [id, name, o] of ROWS) {
+  wrap.insertAdjacentHTML('beforeend', '<h3>' + name + '</h3><div class="cell" id="' + id + '"></div><pre id="o-' + id + '"></pre>');
+  const out = document.getElementById('o-' + id); window.LOG[id] = [];
+  window.IN[id] = slotGrid(document.getElementById(id), Object.assign({}, base, o), (f) => { window.LOG[id].push(f); out.textContent = f.t + (f.v ? ' ' + JSON.stringify(f.v) : f.text ? ' ' + f.text : ''); });
+}
+</script>
+</body></html>
