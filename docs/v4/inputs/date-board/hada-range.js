@@ -10,9 +10,9 @@
  *   size="sm"(32) | "md"(36) | "lg"(44) | "cell"(자리 높이에 꼭 맞춤 — 표 칸) · step="10"(시각 분 단위, 기본 5) · min · max("YYYY-MM-DD" — 밖의 날은 못 고름) · autofocus="0" = 끔
  *   사건 range-done 의 kind 에 pick(달 판에서 달을 눌러 고름 — 판 닫힘) 더함
  * 몸짓: 입력 모드(클릭·Tab, 보드 열림) ⇄ 선택 모드(Esc, 칸만 선택) · Enter = 완료+선택 모드, 선택 모드 Enter = 다시 입력 · ↑↓←→ · Shift+방향 = 기간 · Shift+Enter = 시작↔종료 뒤집기 · 숫자 YYYYMMDD · HHmm */
-import { css } from '../../core/dom.js?v=45f32a33';
-import { icon } from '../../icons/icon.js?v=45f32a33';
-import { fieldErr } from './logic.mjs?v=45f32a33';
+import { css } from '../../core/dom.js?v=e8fa373f';
+import { icon } from '../../icons/icon.js?v=e8fa373f';
+import { fieldErr } from './logic.mjs?v=e8fa373f';
 (function () {
   if (typeof customElements === 'undefined' || customElements.get('hada-range')) return;
   const CSS = css`
@@ -35,7 +35,7 @@ import { fieldErr } from './logic.mjs?v=45f32a33';
 .pop.on{display:block}
 .ph2{display:flex;align-items:center;margin-bottom:var(--간격-6)}
 .ph2 b{flex:1;text-align:center;font-size:var(--글자-14)}
-.pn{width:var(--크기-28);height:var(--크기-28);border:0;border-radius:var(--모서리-2);background:transparent;color:var(--회색-6);display:flex;align-items:center;justify-content:center}
+.pn{width:var(--크기-28);height:var(--크기-28);border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-6);display:flex;align-items:center;justify-content:center}
 .pn:hover{background:var(--날짜판-올림)}
 .pw,.pd{display:grid;grid-template-columns:repeat(7,1fr)}
 .pw div{text-align:center;font-size:var(--글자-11);color:var(--회색-6);height:var(--크기-24);line-height:var(--크기-24)}
@@ -51,9 +51,9 @@ import { fieldErr } from './logic.mjs?v=45f32a33';
 .pd button:hover:not(.ed) span{background:var(--날짜판-올림)}
 .tp{display:none;gap:var(--간격-8);height:var(--크기-240)}
 .tp.on{display:flex}
-.tc{flex:1;overflow-y:auto;border:var(--선-구분);border-radius:var(--모서리-2);padding:var(--간격-4)}
+.tc{flex:1;overflow-y:auto;border:var(--선-구분);border-radius:var(--모서리-4);padding:var(--간격-4)}
 .tc.act{border-color:var(--강조)}
-.tc button{display:block;width:100%;height:var(--크기-32);border:0;border-radius:var(--모서리-2);background:transparent;font-size:var(--글자-13);color:var(--회색-9);text-align:center}
+.tc button{display:block;width:100%;height:var(--크기-32);border:0;border-radius:var(--모서리-4);background:transparent;font-size:var(--글자-13);color:var(--회색-9);text-align:center}
 .tc button:hover{background:var(--날짜판-올림)}
 .tc button.on{background:var(--강조);color:var(--회색-1);font-weight:var(--굵기-700)}
 .ig{flex:1;min-width:0;display:flex;height:var(--크기-36);background:transparent;overflow:hidden}
@@ -67,7 +67,7 @@ import { fieldErr } from './logic.mjs?v=45f32a33';
 .ig:not(:focus-within) .fi::placeholder{color:var(--날짜판-자리글)}
 .ig:not(:focus-within) .fi{cursor:pointer}
 .ig:not(:focus-within) .fi.tm::placeholder{color:var(--회색-6);font-weight:var(--굵기-600)}   /* 시각이 비면 '종일'이 값처럼 보임 */
-.clr{flex:none;width:var(--크기-20);height:var(--크기-20);margin-left:calc(var(--간격-붙임) - var(--간격-12));border:0;border-radius:var(--모서리-원);background:transparent;color:var(--회색-7);cursor:pointer;visibility:hidden;font-size:var(--글자-12);padding:0}
+.clr{flex:none;width:var(--크기-20);height:var(--크기-20);margin-left:calc(var(--간격-붙임) - var(--간격-12));border:0;border-radius:var(--모서리-원);background:transparent;color:var(--회색-7);cursor:pointer;visibility:hidden;display:flex;align-items:center;justify-content:center;padding:0}
 .clr:hover{background:var(--회색-2);color:var(--회색-9)}
 /* bare(정보 줄 · 표 칸 제자리 편집): 상자 없이 글자만 — 줄 높이 그대로, 고른 줄 링이 틀 몫. 달력은 줄 바로 아래 */
 :host([bare]) .row{min-height:var(--크기-22);gap:0}
@@ -89,7 +89,7 @@ import { fieldErr } from './logic.mjs?v=45f32a33';
 #pi.er{color:var(--빨강-7)}   /* 틀린 글로 붙잡은 동안의 오류 글 */
 .pf{display:flex;align-items:center;margin-top:var(--간격-8);padding-top:var(--간격-8);border-top:var(--선-구분);font-size:var(--글자-12);color:var(--회색-6);gap:var(--간격-8)}
 .pf .sp{flex:1}
-.tx{white-space:nowrap;border:0;background:transparent;color:var(--회색-6);font-size:var(--글자-12);padding:var(--간격-4) var(--간격-6);border-radius:var(--모서리-2)}
+.tx{white-space:nowrap;border:0;background:transparent;color:var(--회색-6);font-size:var(--글자-12);padding:var(--간격-4) var(--간격-6);border-radius:var(--모서리-4)}
 .tx:hover{background:var(--날짜판-올림)}
 .tx.pri{background:var(--강조);color:var(--회색-1);font-weight:var(--굵기-600);padding:var(--간격-6) var(--간격-12)}
 .hint{font-size:var(--글자-12);color:var(--회색-6);margin:calc(var(--간격-4) * -1) 0 0 var(--간격-88);min-height:var(--크기-18)}
@@ -129,8 +129,8 @@ import { fieldErr } from './logic.mjs?v=45f32a33';
     _labels() { const L = (this.getAttribute('labels') || '시작,종료').split(','); const a = this.shadowRoot.querySelectorAll('.lb'); if (a[0]) a[0].textContent = L[0] || '시작'; if (a[1]) a[1].textContent = L[1] || '종료'; const i1 = this.shadowRoot.getElementById('i1'); if (i1 && this.hasAttribute('single')) { const mo = this.hasAttribute('month'); i1.placeholder = mo ? 'YYYYMM' : 'YYYYMMDD'; i1.setAttribute('aria-label', mo ? '달' : '날짜'); } const t1 = this.shadowRoot.getElementById('t1'); if (t1 && this.hasAttribute('timeonly')) { t1.placeholder = 'HHmm'; t1.setAttribute('aria-label', '시각'); } }   /* 하루만 고르는 칸에는 '시작일'이 없음(대표 261219) */
     _build() {
       this._kind(); const SR = this.attachShadow({ mode: 'open' }), host = this;
-      SR.innerHTML = '<style>' + CSS + '</style><div class="rows">' + `      <div class="row"><span class="lb">시작</span><div class="ig"><input id="i1" class="fi" aria-label="시작일" placeholder="시작일 YYYYMMDD" maxlength="10" autocomplete="off"><span class="wd" id="w1" aria-hidden="true"></span><input id="t1" class="fi tm" aria-label="시작 시각" placeholder="종일" maxlength="5" autocomplete="off"></div><button type="button" class="clr" id="c1" tabindex="-1" aria-label="시작 비우기" title="시작 비우기 (Shift+Delete)">✕</button></div>
-      <div class="row"><span class="lb">종료</span><div class="ig"><input id="i2" class="fi" aria-label="종료일" placeholder="종료일 YYYYMMDD" maxlength="10" autocomplete="off"><span class="wd" id="w2" aria-hidden="true"></span><input id="t2" class="fi tm" aria-label="종료 시각" placeholder="종일" maxlength="5" autocomplete="off"></div><button type="button" class="clr" id="c2" tabindex="-1" aria-label="종료 비우기" title="종료 비우기 (Shift+Delete)">✕</button></div>` + `      <div class="pop" id="pop" role="dialog" aria-label="날짜 고르기">
+      SR.innerHTML = '<style>' + CSS + '</style><div class="rows">' + `      <div class="row"><span class="lb">시작</span><div class="ig"><input id="i1" class="fi" aria-label="시작일" placeholder="시작일 YYYYMMDD" maxlength="10" autocomplete="off"><span class="wd" id="w1" aria-hidden="true"></span><input id="t1" class="fi tm" aria-label="시작 시각" placeholder="종일" maxlength="5" autocomplete="off"></div><button type="button" class="clr" id="c1" tabindex="-1" aria-label="시작 비우기" title="시작 비우기 (Shift+Delete)">${icon('x', 12, 2)}</button></div>
+      <div class="row"><span class="lb">종료</span><div class="ig"><input id="i2" class="fi" aria-label="종료일" placeholder="종료일 YYYYMMDD" maxlength="10" autocomplete="off"><span class="wd" id="w2" aria-hidden="true"></span><input id="t2" class="fi tm" aria-label="종료 시각" placeholder="종일" maxlength="5" autocomplete="off"></div><button type="button" class="clr" id="c2" tabindex="-1" aria-label="종료 비우기" title="종료 비우기 (Shift+Delete)">${icon('x', 12, 2)}</button></div>` + `      <div class="pop" id="pop" role="dialog" aria-label="날짜 고르기">
           <div id="cp"><div class="ph2"><button type="button" class="pn" id="pp" tabindex="-1" aria-label="이전 달">` + icon('left', 16, 2) + `</button><b id="pt"></b><button type="button" class="pn" id="pn" tabindex="-1" aria-label="다음 달">` + icon('right', 16, 2) + `</button></div>
           <div class="pw"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
           <div class="pd" id="pd"></div></div>
