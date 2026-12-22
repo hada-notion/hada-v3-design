@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>입력기 ④ 날짜 판 — 꼴마다</title>
-<style>@import url("../../values/values.css?v=ba819314");
+<style>@import url("../../values/values.css?v=45f32a33");
 body{margin:0;min-height:900px;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}.box{width:480px;padding:var(--간격-24)}pre{font-size:var(--글자-12);margin:var(--간격-4) 0 0;min-height:var(--크기-16);white-space:pre-wrap}</style></head><body>
 <!-- 날짜 판을 꼴마다 정보 줄(v4/info/rows.js)에 놓아 보는 작은 시험 쪽(로그인 · 서버 없음, 값은 지어낸 예시). 저장은 이 쪽 메모리에만 둔다. 판의 키 하나하나 시험은 keys/demo.html. -->
 <div class="box"><div id="rows"></div><div id="empty"></div><pre id="out"></pre></div>
 <script type="module">
-import { infoRows } from '../../info/rows.js?v=ba819314';
-import { dateInput } from './draw.js?v=ba819314';
+import { infoRows } from '../../info/rows.js?v=45f32a33';
+import { dateInput } from './draw.js?v=45f32a33';
 const K = [['날짜', '2027.01.04'], ['날짜시각', '2027.01.04 14:30'], ['기간', '2027.01.04 ~ 2027.01.08'], ['달', '2027.01'], ['시각', '14:30']];
 window.SAVED = {};
 const put = (id, title, rows) => {
