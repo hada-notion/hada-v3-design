@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>입력기 ② 긴 글 — 키 하나하나 시험</title>
+<style>@import url("../../../values/values.css?v=7f17a4ed");
+body{margin:0;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}.box{width:460px;padding:var(--간격-24)}h3{margin:var(--간격-20) 0 var(--간격-6);font-size:var(--글자-13);font-weight:var(--굵기-600)}
+.cell{position:relative;width:240px;height:45px;border:var(--선-테두리);cursor:pointer}pre{font-size:var(--글자-12);margin:var(--간격-4) 0 0;min-height:var(--크기-16);white-space:pre-wrap}.gap{height:200px}</style></head><body>
+<!-- 긴 글 입력기의 키 · 상태 하나하나를 눌러 보는 시험 쪽(대표가 보는 쪽은 ../demo.html. 로그인 · 서버 없음, 값은 지어낸 예시). v4 폴더를 뿌리로 하는 작은 서버로 연다(long.browser.mjs 가 그렇게 엶).
+     자리 둘: 정보 줄(v4/info/rows.js — 3줄까지 + 더 보기, 그 자리에서 열림) · 표 칸 흉내(한 줄 말줄임, 칸 위에 떠서 열림). 저장은 입력기가 낸 효과를 받아 이 쪽 메모리에만 둔다. -->
+<div class="box"><h3>정보 줄</h3><div id="rows"></div><pre id="o-rows"></pre>
+<h3>표 칸(한 줄 말줄임 · 열면 여러 줄)</h3><div class="cell" id="cell"></div><pre id="o-cell"></pre><div class="gap"></div></div>
+<script type="module">
+import { infoRows } from '../../../info/rows.js?v=7f17a4ed';
+import { longText } from '../draw.js?v=7f17a4ed';
+const FILLS = ['학생이름', { k: '수업일정', t: '수업 일정' }, '전달사항'];
+const ROWS = [
+  { key: 'memo', label: '메모', v: '수학은 선행 중, 국어 지문 읽기가 느림.\n숙제는 주 2회 확인.\n상담은 달마다 첫 주.\n보강은 토요일 오전만 됨.\n교재는 2권째.' },
+  { key: 'short', label: '비고', v: '한 줄짜리 글' },
+  { key: 'empty', label: '특이사항', v: '' },
+  { key: 'lock', label: '보류 사유', v: '담당 선생님만 바꿀 수 있는 글', ro: '담당 선생님만 바꿀 수 있습니다' },
+  { key: 'req', label: '퇴원 사유', v: '이사', req: '사유를 적어 주세요' },
+  { key: 'max', label: '수업 안내 메모', v: '이번 주만 월 16:00에서 화 17:00으로 옮깁니다.', max: 50 },
+  { key: 'fill', label: '안내 글', v: '#{학생이름} 학생의 #{수업일정} 안내입니다.\n#{없는칸} 을 확인해 주세요.', fills: FILLS, max: 120 },
+];
+window.LOG = { cell: [] }; window.SAVED = { cell: '첫 줄은 칸에 한 줄로만 보이고 넘치면 말줄임으로 잘립니다.\n둘째 줄은 열어야 보입니다.' }; window.H = {};
+const say = (id, f) => { document.getElementById(id).textContent = f.t + (f.v != null ? ' ' + JSON.stringify(f.v) : f.text ? ' ' + f.text : f.h != null ? ' ' + f.h : ''); };
+ROWS.forEach((r) => { window.SAVED[r.key] = r.v; window.LOG[r.key] = []; });
+window.INFO = infoRows(document.getElementById('rows'), { title: '', rows: ROWS.map(({ v, ...r }) => r), value: (k) => window.SAVED[k], save: (k, v) => { window.SAVED[k] = v; },
+  input: (host, io, cb) => { const h = Number(sessionStorage.getItem('h:' + io.key)) || 0;   /* 끈 높이 기억은 자리 몫 */
+    const x = longText(host, Object.assign({}, io, { h }), (f) => { window.LOG[io.key].push(f); say('o-rows', f); if (f.t === 'height') sessionStorage.setItem('h:' + io.key, String(f.h)); cb(f); }); window.H[io.key] = x; return x; } });
+// 표 칸 흉내: 한 번 누름 = 고름 · 한 번 더 = 입력(입력 중이 아니면 브라우저가 먼저 포커스를 주지 않게)
+const cell = document.getElementById('cell');
+const inp = window.H.cell = longText(cell, { v: window.SAVED.cell, size: '칸', label: '칸 메모' }, (f) => { window.LOG.cell.push(f); say('o-cell', f); if (f.t === 'save') window.SAVED.cell = f.v; });
+cell.addEventListener('mousedown', (e) => { if (e.button === 0 && inp.view().mode !== 'edit') e.preventDefault(); });
+cell.addEventListener('click', () => { if (inp.view().mode !== 'edit') inp.send({ type: 'press' }); });
+window.READY = true;
+</script>
+</body></html>
