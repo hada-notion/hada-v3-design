@@ -94,6 +94,10 @@ await t('이름 빈 새 줄: 빨간 이름 칸으로 남고 보내지 않음 · 
   await pick(2); await wait(); eq(await whyOn(), ['이름을 적어야 저장됩니다']); await page.keyboard.type('예시 넷'); await key('Enter'); await wait(300); same(kid((await sent('create'))[1]), { branch_id: 'b1', name: '예시 넷', birth: '2012-06-01', address: '가 주소' }); eq(await page.evaluate(() => F.set.left()), 1);
   const n = (await names()).length, ri = await page.evaluate(() => F.tbl().state().rows.findIndex((r) => r.startsWith('new:'))); await clear(); await (await cell(ri, '이름')).click({ button: 'right' }); await page.locator('.mn-pop .mn-b', { hasText: '삭제' }).click(); await wait(); eq((await names()).length, n - 1); eq(await page.evaluate(() => [F.sent.length, F.set.left()]), [0, 0]); await undo(); eq((await names()).length, n);
 });
+await t('새로 고침: 저장 안 된 것이 남았을 때만 되물음', async () => {
+  let n = 0; const ear = (d) => { n++; d.accept(); }; page.on('dialog', ear); const again = async () => { await page.reload(); await page.waitForFunction(() => window.F && F.tbl); await page.waitForSelector('.tb-row'); };
+  await page.locator(M + 'button.tb-end').click(); await wait(); await again(); eq(n, 0, '빈 줄은 묻지 않음'); await pick(0, '생년월일'); await drop([['120520']]); eq(await reds(), 1); await again(); eq(n, 1); page.off('dialog', ear);
+});
 await t('이미 있는 학생: 이름 + 번호 · 이름 + 생년월일 · 붙인 줄끼리도 뺌 · 다른 관 학생은 남기고 알림 · 그래도 추가', async () => {
   await page.evaluate((p) => { F.away = [{ name: '예시 넷', p }]; }, ph(4).replace(/-/g, '')); await drop([['이름', '생년월일', '학생 연락처'], ['예시 하나', '', ph(1)], ['예시 둘', '2013.05.02', ''], ['예시 셋', '', ph(3)], ['예시 셋', '', ph(3)], ['예시 넷', '', ph(4)]]);
   eq(await asks(), '2명 새로 추가할까요?'); yes((await page.locator('.ak-l').innerText()).includes('이미 있는 학생 3명 뺌'), '겹침 수'); await press('추가'); eq(await made(), ['예시 셋']); yes((await note()).startsWith('1명 추가 · ') && (await note()).includes('이미 있는 학생 3명 뺌'), await note()); eq(await reds(), 1);
