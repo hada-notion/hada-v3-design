@@ -94,6 +94,7 @@ export function longText(host, o, cb) {
       if (f.t === "focus") { focus(); if (f.caret === "end") caret(el.value.length); }
       else if (f.t === "select") { if (f.how === "all") el.select(); else caret(el.value.length); }
       else if (f.t === "caret") caret(f.at);
+      else if (f.t === "put") { el.setSelectionRange(f.a, f.b); document.execCommand(f.ins ? "insertText" : "delete", false, f.ins); caret(f.at); }   /* 값을 바로 쓰면 브라우저의 되돌리기가 끊김 */
       else { if (f.t === "hold") setTimeout(focus, 0);   /* 틀린 꼴로 붙잡음: 칸 밖 누름이 포커스를 가져간 뒤에도 다시 입력칸으로 */ if (cb) cb(f); }
     }
   }
@@ -106,10 +107,10 @@ export function longText(host, o, cb) {
   const grown = () => { if (s.mode !== "edit") return; const h = el.offsetHeight; el.style.height = "auto"; const need = el.scrollHeight; el.style.height = h + "px";
     const keep = h > need + 4 ? h : 0; if (keep !== s.h) send({ type: "grip", h: keep }); else fit(); };
   const H = {
-    input: (e) => send({ type: "input", text: el.value, caret: el.selectionStart, composing: composing || !!e.isComposing }, e),
+    input: (e) => send({ type: "input", text: el.value, caret: el.selectionStart, how: e.inputType, composing: composing || !!e.isComposing }, e),
     compositionstart: (e) => send({ type: "compose" }, e),
     compositionend: (e) => { composing = false; send({ type: "input", text: el.value, caret: el.selectionStart }, e); },
-    keydown: (e) => send({ type: "key", key: e.key, ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey, alt: e.altKey, composing: composing || !!e.isComposing || e.keyCode === 229 }, e),
+    keydown: (e) => send({ type: "key", key: e.key, ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey, alt: e.altKey, at: el.selectionStart, end: el.selectionEnd, composing: composing || !!e.isComposing || e.keyCode === 229 }, e),
     focus: (e) => { if (s.mode !== "edit") caret(el.value.length); send({ type: "focus" }, e); },
     blur: (e) => { if (document.activeElement === el) return;   /* 창이 뒤로 간 것은 칸 밖이 아니다 */ composing = false; send({ type: "blur" }, e); },
     mouseup: grown, touchend: grown,

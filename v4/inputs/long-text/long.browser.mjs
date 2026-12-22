@@ -78,6 +78,10 @@ await T('채움 칸 넣기: 단추를 누르면 커서 자리에 #{이름} · �
 await T('손잡이: 글 높이보다 크게 끌어 둔 높이를 효과로 알림(기억은 자리 몫) · 다시 열면 그 높이', async (p) => { const h = H(p, 'short'); await h.open(); await p.evaluate(() => { const el = document.querySelector('#rows [data-if="1"] .in-lt-a'); el.style.height = '180px'; el.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })); }); await tick(p);
   eq(await h.log(), 'height'); eq(await p.evaluate(() => sessionStorage.getItem('h:short')), '180'); await ty(p, '!'); eq(await h.ta((el) => el.offsetHeight), 180); await K(p, 'Escape'); await h.press(); await tick(p); eq(await h.ta((el) => el.offsetHeight), 180); });
 
+await T('리스트: * 와 1. 로 시작 · Enter 로 이어지고 빈 줄에서 끝 · Backspace · Ctrl+Z 로 되돌아감 · 저장은 보통 글', async (p) => { const h = H(p, 'empty'); await h.open(); await ty(p, '* 교재'); await K(p, 'Enter'); await ty(p, '필기구'); eq(await h.ta(), '• 교재\n• 필기구');
+  await K(p, 'Enter', 'Enter'); await ty(p, '1. 가'); await K(p, 'Enter'); await ty(p, '나'); eq(await h.ta(), '• 교재\n• 필기구\n1. 가\n2. 나'); await K(p, 'ArrowUp', 'End', 'Enter'); await ty(p, '새'); eq(await h.ta(), '• 교재\n• 필기구\n1. 가\n2. 새\n3. 나'); eq(await h.ta((el) => el.value.slice(0, el.selectionStart)), '• 교재\n• 필기구\n1. 가\n2. 새');
+  await K(p, 'ArrowLeft', 'Backspace'); eq(await h.ta(), '• 교재\n• 필기구\n1. 가\n새\n3. 나'); await K(p, 'Control+z'); eq(await h.ta(), '• 교재\n• 필기구\n1. 가\n2. 새\n3. 나'); await K(p, 'Control+End', 'Enter', 'Control+Enter'); eq(await h.saved(), '• 교재\n• 필기구\n1. 가\n2. 새\n3. 나'); });
+
 await browser.close();
 const bad = results.filter((r) => !r[0]);
 for (const r of results) console.log((r[0] ? '○ ' : '✗ ') + r[1] + (r[0] ? '' : '\n    ' + String(r[2] && r[2].message).split('\n').slice(0, 6).join('\n    ')));

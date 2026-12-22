@@ -131,3 +131,26 @@ test('채움 칸 넣기: 고른 채 = 입력을 열고 끝에 · 못 고치는 �
   const s = on(sel({ v: '12345', max: 10, fills: ['학생이름'] }), { type: 'press' }).s; r = on(s, { type: 'fill', k: '학생이름' });
   assert.equal(r.s.t, '12345'); assert.deepEqual(r.fx.map((f) => f.t), ['focus', 'notice']);
 });
+
+/* 화면처럼: 글을 바꾸는 효과(put)를 그 자리에서 넣음. | = 커서 */
+function pad(start) {
+  let s = on(sel({ v: '' }), { type: 'press' }).s, t = '', at = 0; const fx = [];
+  const eat = (r) => { s = r.s; fx.push(...r.fx); for (const f of r.fx.filter((x) => x.t === 'put')) { t = t.slice(0, f.a) + f.ins + t.slice(f.b); eat(on(s, { type: 'input', text: t, caret: f.a + f.ins.length, how: f.ins ? 'insertText' : 'deleteContentForward' })); at = f.at; } };
+  const ins = (x, how) => { t = t.slice(0, at) + x + t.slice(at); at += x.length; eat(on(s, { type: 'input', text: t, caret: at, how })); };
+  const me = { type(x) { for (const c of x) ins(c, c === '\n' ? 'insertLineBreak' : 'insertText'); return me; }, paste(x) { ins(x, 'insertFromPaste'); return me; }, to(n) { at = n; return me; },
+    back() { const r = on(s, key('Backspace', { at, end: at })); if (r.fx.some((f) => f.t === 'eat')) eat(r); else { t = t.slice(0, at - 1) + t.slice(at); at--; eat(on(s, { type: 'input', text: t, caret: at, how: 'deleteContentBackward' })); } return me; },
+    show: () => t.slice(0, at) + '|' + t.slice(at), save: () => saves(on(s, { type: 'blur' }).fx)[0] };
+  return start ? me.paste(start) : me;
+}
+test('리스트: "* " = 점, Enter = 이어짐, 빈 줄 Enter = 끝', () => {
+  assert.equal(pad().type('* 교재\n필기구').show(), '• 교재\n• 필기구|'); assert.equal(pad().type('* 교재\n\n끝').show(), '• 교재\n끝|');
+  assert.equal(pad().type('값 * 2').show(), '값 * 2|', '줄 머리가 아니면 그대로'); assert.equal(pad().paste('* 가').show(), '* 가|', '붙여넣은 글은 그대로');
+});
+test('리스트: "1. " = 숫자가 이어짐 · 중간에 넣으면 아래 숫자가 밀림 · 다른 숫자로 시작하는 줄은 리스트가 아님', () => {
+  assert.equal(pad().type('1. 가\n나\n다').show(), '1. 가\n2. 나\n3. 다|'); assert.equal(pad('1. 가\n2. 나\n3. 다\n끝').to(4).type('\n새').show(), '1. 가\n2. 새|\n3. 나\n4. 다\n끝');
+  assert.equal(pad().type('12. 23 상담\n통화').show(), '12. 23 상담\n통화|'); assert.equal(pad().type('1. 가나').to(4).type('\n').show(), '1. 가\n2. |나', '줄 가운데서 나눔');
+});
+test('리스트: 표시 바로 뒤 Backspace = 표시만 지움 · 저장할 때 끝의 빈 표시는 뺌', () => {
+  assert.equal(pad().type('* 가\n').back().show(), '• 가\n|'); assert.equal(pad().type('* 가').to(2).back().show(), '|가'); assert.equal(pad().type('* 가').back().show(), '• |');
+  assert.equal(pad().type('* 가\n').save(), '• 가'); assert.equal(pad().type('1. 가\n').save(), '1. 가');
+});

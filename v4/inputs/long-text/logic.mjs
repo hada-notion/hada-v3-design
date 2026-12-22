@@ -1,5 +1,6 @@
 // 입력기 ② 긴 글 — 작동 층. 뼈대는 ① 글(../text/logic.mjs)과 한 벌이고, 여기서는 종류를 '긴글'로 못박는다.
 // 다른 점: 고른 채 치면 끝에 이어 씀 · Enter = 줄 바꿈(글자 그대로) · Ctrl+Enter = 저장 · 손잡이(오른쪽 아래)로 높이.
+// 리스트: 줄 머리에 '* ' = 점(• 로 바뀜) · '1. ' = 숫자. Enter = 다음 줄에 이어짐 · 빈 줄에서 Enter = 끝냄 · 표시 바로 뒤에서 Backspace = 표시만 지움. 저장은 보통 글 그대로라 어디서나 같게 보인다.
 // 채움 칸 꼴: fills(이름 목록)를 받으면 글 안의 #{이름} 자리를 표시하고, 입력 중에 이름을 눌러 커서 자리에 넣는다.
 import * as text from '../text/logic.mjs';
 
@@ -35,11 +36,44 @@ function fill(s, ev) {
   return { s: r.s, fx: [{ t: 'focus' }, { t: 'caret', at: a + ins.length }] };
 }
 
+/* 줄(글, 앞줄) → 리스트 줄이면 { mark 표시, pre 들여 씀, n 숫자(점이면 0), rest 내용 }. 숫자는 1이거나 바로 앞줄에서 이어질 때만(날짜로 시작하는 줄을 리스트로 보지 않게) */
+function item(line, prev) {
+  const m = /^([ \t]*)(?:(•)|(\d{1,2})\.) (.*)$/.exec(line); if (!m) return null; const n = m[2] ? 0 : +m[3];
+  if (n !== 1 && !m[2]) { const p = /^([ \t]*)(\d{1,2})\. /.exec(prev || ''); if (!p || p[1] !== m[1] || +p[2] !== n - 1) return null; }
+  return { mark: line.slice(0, line.length - m[4].length), pre: m[1], n, rest: m[4] };
+}
+const lineAt = (t, at) => { const a = t.lastIndexOf('\n', at - 1) + 1, z = t.indexOf('\n', at), p = t.lastIndexOf('\n', a - 2) + 1; return { a, z: z < 0 ? t.length : z, t: t.slice(a, z < 0 ? t.length : z), prev: a ? t.slice(p, a - 1) : '' }; };
+const put = (a, b, ins, at) => [{ t: 'put', a, b, ins, at }];   /* 글의 a ~ b 를 ins 로 바꾸고 커서를 at 에 — 친 것처럼 넣어 되돌리기(Ctrl+Z)가 이어짐 */
+/* 방금 친 것(how = 입력 갈래)에 이어 할 일 */
+function typed(t, at, how, max) {
+  const L = lineAt(t, at);
+  if (how === 'insertText') { const m = /^([ \t]*)\* $/.exec(t.slice(L.a, at)); return m ? put(L.a + m[1].length, at, '• ', at) : []; }
+  if (how !== 'insertLineBreak' || !L.a) return [];
+  const P = lineAt(t, L.a - 1), p = item(P.t, P.prev); if (!p) return [];
+  if (!p.rest.trim()) return L.t.trim() ? [] : put(P.a, at, '', P.a);
+  const mark = p.n ? p.pre + (p.n + 1) + '. ' : p.mark; let b = at, ins = mark;
+  if (p.n) {   /* 아래에 이어지던 숫자는 하나씩 밀림 */
+    const R = t.slice(L.z).split('\n').slice(1), out = []; let n = p.n + 1;
+    for (const x of R) { const m = /^([ \t]*)(\d{1,2})\. /.exec(x); if (!m || m[1] !== p.pre || +m[2] !== n) break; n++; out.push(p.pre + n + '. ' + x.slice(m[0].length)); }
+    if (out.length) { b = L.z + R.slice(0, out.length).join('\n').length + 1; ins = mark + t.slice(at, L.z) + '\n' + out.join('\n'); }
+  }
+  return max && t.length - (b - at) + ins.length > max ? [] : put(at, b, ins, at + mark.length);
+}
+/* 저장할 글: 끝에 내용 없이 남은 표시는 뺌 */
+function tidy(t) { const L = lineAt(t, t.length), x = item(L.t, L.prev); return x && !x.rest.trim() ? t.slice(0, Math.max(0, L.a - 1)) : t; }
+
 /* ev = ① 글의 이벤트 + { type:'more' } 더 보기 · 접기 + { type:'grip', h } 손잡이를 끈 높이 + { type:'fill', k, at?, end? } 채움 칸 넣기 */
 export function on(s, ev) {
   if (ev && ev.type === 'more') return { s: Object.assign({}, s, { more: !s.more }), fx: [] };
   if (ev && ev.type === 'fill') return fill(s, ev);
-  return text.on(s, ev);
+  const edit = s.mode === 'edit';
+  if (edit && ev && ev.type === 'key' && ev.key === 'Backspace' && !ev.composing && !ev.ctrl && !ev.alt && ev.at != null && ev.at === ev.end) {
+    const L = lineAt(s.t, ev.at), x = item(L.t, L.prev); if (x && ev.at === L.a + x.mark.length) return { s, fx: [{ t: 'eat' }].concat(put(L.a, ev.at, '', L.a)) };
+  }
+  const r = text.on(s, ev);
+  if (edit && r.fx.some((f) => f.t === 'save') && tidy(s.t) !== s.t) return text.on(Object.assign({}, s, { t: tidy(s.t) }), ev);
+  if (ev && ev.type === 'input' && !ev.composing && ev.how && r.s.mode === 'edit' && r.s.t === ev.text) return { s: r.s, fx: r.fx.concat(typed(r.s.t, ev.caret, ev.how, s.max)) };
+  return r;
 }
 
 export function view(s) {
