@@ -2,14 +2,14 @@
 //   줄 = 서버가 준 학생 줄 전부(탭 구분 없이 전체) · 열 = 아래 COLS 에 적힌 칸만(서버 차례 그대로). 적히지 않은 칸(숨김 · 안 씀 · 서버 내부 값)은 열에 없다 — 대표 261222
 //   읽기: SRV.call slice 셋 — '학생목록'(줄) · '옵션항목'(성별 gender · 문의 경로 inquiry_source · 상태 student_status 의 값 · 색 · 순서 · 사용) · '학교목록'(학교 고르기). 고치기 · 추가 · 삭제는 server/rows.mjs(학생목록 · students)가 보낸다.
 // 원본: tools/srv-stu.js(학생목록 조각 · 이름 칸 = '이름' · 문의일 = 이 기기 시각으로) · tools/menus/stu.js(열 이름표)
-import { BRANCH } from "../server/branch.js?v=5c367e7e";
-import { rowTone, tableRules } from "../server/row-tone.mjs?v=5c367e7e";
-import { cellText, serverRows } from "../server/rows.mjs?v=5c367e7e";
-import { SRV } from "../server/server.js?v=5c367e7e";
-import { EST } from "../paste/own.mjs?v=5c367e7e";
-import { bare, findStudent } from "../server/students.mjs?v=5c367e7e";
-import { MENU } from "../values/menu.js?v=5c367e7e";
-import { toneOf } from "../inputs/pick-board/draw.js?v=5c367e7e";
+import { BRANCH } from "../server/branch.js?v=10ac1d48";
+import { rowTone, tableRules } from "../server/row-tone.mjs?v=10ac1d48";
+import { cellText, serverRows } from "../server/rows.mjs?v=10ac1d48";
+import { SRV } from "../server/server.js?v=10ac1d48";
+import { EST } from "../paste/own.mjs?v=10ac1d48";
+import { bare, findStudent } from "../server/students.mjs?v=10ac1d48";
+import { MENU } from "../values/menu.js?v=10ac1d48";
+import { toneOf } from "../inputs/pick-board/draw.js?v=10ac1d48";
 
 const GROUP = "학생", TITLE = "학생 목록", NAME = "이름", TEL = "학생번호", BIRTH = "생년월일";
 const AUTO = "자동으로 정해지는 값이라 여기서 바꿀 수 없습니다", GUARD = "보호자 정보는 여기서 바꿀 수 없습니다", LOCK = "바꿀 권한이 없는 칸입니다";
@@ -67,7 +67,7 @@ const icon = MENU.find((g) => g[0] === GROUP)[1].find((m) => m[0] === TITLE)[1];
 export const studentList = {
   group: GROUP, title: TITLE, icon, tone: ["파랑-1", "파랑-7-2"], noun: "학생",
   tabs: [{ label: "전체", icon: "table" }],
-  load, text: STU.val, value: STU.val, save: STU.save, trash: STU.trash, restore: STU.restore, watch: STU.watch,
+  load, text: STU.val, value: STU.val, save: STU.save, preview: STU.preview, trash: STU.trash, restore: STU.restore, watch: STU.watch,
   /* 상태 · 문의 일시의 처음 값은 서버가 정함 */
   make: { need: [NAME], unit: "명", add: STU.add, sync: STU.sync, why: noAdd, keys: (v) => sameKeys(v[NAME], [v[TEL]], String(v[BIRTH] || "").includes(EST) ? "" : v[BIRTH]), have, find: (v) => findStudent((q) => SRV.call(q), v[NAME], [v[TEL]].filter(Boolean)) },
   drop: { label: "삭제", sub: "휴지통으로", done: "휴지통으로 이동했습니다" },

@@ -8,6 +8,7 @@
 //                               keys(값) → [같은 줄로 볼 글] · have() → 이미 있는 줄들의 것(붙여 넣을 때 겹침 — paste/logic.mjs) }(없으면 추가 입구 둘 다 없음 · need · add 말고는 없어도 됨),
 //                        trash([줄], 확인함) · restore([줄]) → Promise{ ok, why, net 연결 끊김, ask 확인 창에 물을 것(core/ask.js), done 실제로 된 줄들 } 줄들을 빼고 되살림(make 나 drop 이 있으면 꼭),
 //                        watch(fn(줄들)) → 그만 부르는 함수: 명세가 스스로 값을 바꿨을 때 알림,
+//                        preview([줄]) → Promise{ ok, why 지울 수 없는 까닭, lines [같이 지워지는 것 — 글] } 여러 줄을 지우기 전에 물어봄(drop 이 있으면 꼭),
 //                        drop 지울 수 있는 표만 { label 메뉴 글, sub 흐린 글, done 지운 뒤 알림 글, why(줄) → 못 지우는 이유 글 또는 "" },
 //                        icon(줄) → 줄 아이콘 { icon, tone [바탕, 글자] }(이름 열 앞 · 보조창 머리 — 없으면 메뉴 아이콘), est(줄, 열) → 추정 값 글(그 칸이 추정 값이면 — 값 대신 흐린 글 '…(추정)') }
 //       info = 정보 탭: { title 구역 제목, rows [열 선언], value(열), save(열, 값), est(열), bad(열) · fix(열, 비움) 틀린 값(info/rows.js) }
@@ -20,24 +21,25 @@
 //   추가 = 머리 + 단추 · 표 끝 '+ 추가' · 마지막 줄 Shift+Enter 가 모두 addRow 하나: 표 맨 아래에 빈 줄이 바로 생기고 이름 칸이 골라짐(대표 261223). 꼭 넣는 값을 적는 순간 저절로 서버로 — 저장 단추 없음. 저장 안 된 줄 · 틀린 값(빨강)은 unsaved.mjs 가 듦
 //     새 줄은 정렬 · 묶음과 상관없이 맨 아래(저장된 뒤 있던 줄로 옮기면 제자리로) · 서버에 만들어지면 그 줄의 되돌리기는 '줄이 생김' 하나로 합쳐짐(되돌리기 = 휴지통)
 //   붙여넣기 = cell-fx.js 가 정한 것(고칠 칸 · 새 줄)을 pasteIn 이 한 묶음으로 넣음 — 되돌리기 한 번에 전부. 끝나면 결과 한 줄, '고칠 칸 n개'를 누르면 빨간 칸으로 차례로(redGo)
-//   줄 메뉴 = 표 우클릭 · 보조창 머리 ⋯ 가 rowMenu 하나: 열기 · 지우기(명세가 준 것만). 글 원본 = tools/menus/parts/core/06-js.txt 줄 메뉴 · trashPlan
+//   줄 고름(표 Esc)에서 Del · 우클릭 삭제 = dropRows 하나: 미리 보기 → 경고 창 한 번 → 한 묶음(되돌리기 한 번에 모두). 저장 안 된 줄은 화면에서만 뺌(대표 261222)
+//   줄 메뉴 = 표 우클릭 · 보조창 머리 ⋯ 가 rowMenu 하나: 열기 · 지우기(명세가 준 것만). 고른 줄 위에서 열면 고른 줄 모두의 메뉴. 글 원본 = tools/menus/parts/core/06-js.txt 줄 메뉴 · trashPlan
 //   빈 자리 문구 = tools/menus/parts/core/06-js.txt slotSay(불러오는 중… · 아직 …이 없습니다 · 목록을 읽지 못했습니다) · tools/srv-rows.js srvEmpty(다시 읽기) · 빈 줄 모양 = tools/parts/tpl/table-grid.html role=status 줄
-import { css, esc, style, put, on } from "../core/dom.js?v=5c367e7e";
-import { iconBtnCss } from "../core/iconbtn.js?v=5c367e7e";
-import { popMenu } from "../core/menu.js?v=5c367e7e";
-import { ask } from "../core/ask.js?v=5c367e7e";
-import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=5c367e7e";
-import { tabsCss, tabs } from "../page/tabs.js?v=5c367e7e";
-import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=5c367e7e";
-import { asideCss, asideFrame, asideHead } from "../page/aside.js?v=5c367e7e";
-import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=5c367e7e";
-import { table } from "../table/draw.js?v=5c367e7e";
-import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=5c367e7e";
-import { infoRows } from "../info/rows.js?v=5c367e7e";
-import { inputOf, idle } from "./inputs.js?v=5c367e7e";
-import { cellAlign, cellHtml, cellOpen, cellWidth } from "./cell.js?v=5c367e7e";
-import { cellFx } from "./cell-fx.js?v=5c367e7e";
-import { isWrong, unsaved, wrong } from "./unsaved.mjs?v=5c367e7e";
+import { css, esc, style, put, on } from "../core/dom.js?v=10ac1d48";
+import { iconBtnCss } from "../core/iconbtn.js?v=10ac1d48";
+import { popMenu } from "../core/menu.js?v=10ac1d48";
+import { ask } from "../core/ask.js?v=10ac1d48";
+import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=10ac1d48";
+import { tabsCss, tabs } from "../page/tabs.js?v=10ac1d48";
+import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=10ac1d48";
+import { asideCss, asideFrame, asideHead } from "../page/aside.js?v=10ac1d48";
+import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=10ac1d48";
+import { table } from "../table/draw.js?v=10ac1d48";
+import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=10ac1d48";
+import { infoRows } from "../info/rows.js?v=10ac1d48";
+import { inputOf, idle } from "./inputs.js?v=10ac1d48";
+import { cellAlign, cellHtml, cellOpen, cellWidth } from "./cell.js?v=10ac1d48";
+import { cellFx } from "./cell-fx.js?v=10ac1d48";
+import { isWrong, unsaved, wrong } from "./unsaved.mjs?v=10ac1d48";
 
 export const viewPageCss = css`
 .pv{display:contents}
@@ -67,10 +69,10 @@ export function page(box, o, hk) {
   const P = { fold: false, tools: false, aside: false, tab: o.tab || 0, pop: null };   /* pop = 설정 줄에서 열린 판(sort · group · hide) */
   let A = null, dead = false;
   const T = o.tabs.map((tab, i) => { const box = document.createElement("div"); box.className = "pv-tab off" + (tab.list ? " list" : ""); bodyEl.appendChild(box);
-    const t = { box, st: "", tbl: null, rows: [], cols: [], colOf: {}, undo: [], redo: [], arow: null, acol: null, edit: false, info: null, wait: [], held: null, low: new Set(), busy: 0, queue: Promise.resolve() };   /* held = 고친 뒤 제자리에 붙잡아 둔 줄 · low = 방금 만들어져 맨 아래에 남겨 둔 줄 · busy = 줄을 넣고 빼는 일의 남은 수 · queue = 그 일이 모두 끝나는 때 */
+    const t = { box, st: "", tbl: null, rows: [], cols: [], colOf: {}, undo: [], redo: [], arow: null, acol: null, edit: false, info: null, wait: [], held: null, low: new Set(), busy: 0, queue: Promise.resolve(), asking: false };   /* held = 고친 뒤 제자리에 붙잡아 둔 줄 · low = 방금 만들어져 맨 아래에 남겨 둔 줄 · busy = 줄을 넣고 빼는 일의 남은 수 · queue = 그 일이 모두 끝나는 때 · asking = 여러 줄 지우기를 묻는 중 */
     if (tab.list) { t.U = unsaved({ value: tab.list.value, make: tab.list.make, miss: (k) => t.colOf[k].label + josa(t.colOf[k].label, "을", "를") + " 적어야 저장됩니다" }); t.L = listWith(tab.list, t.U, () => leadOf(t)); }
-    /* 틀린 값인 칸을 고른 채 Esc = 원래 값으로(표의 Esc 보다 먼저) */
-    if (tab.list) box.addEventListener("keydown", (e) => { const s = t.tbl && !t.edit ? t.tbl.state() : null; if (e.key !== "Escape" || !s || !s.sel || s.end || !isWrong(t.U.get(s.sel.row, s.sel.col))) return; e.preventDefault(); e.stopPropagation(); unbad(i, s.sel.row, s.sel.col); }, true);
+    /* 표의 Esc 보다 먼저: 틀린 값인 칸을 고른 채 = 원래 값으로 → 보조창이 열려 있으면 = 보조창 닫기(범위 풀기는 표가 먼저) */
+    if (tab.list) box.addEventListener("keydown", (e) => { const s = t.tbl && !t.edit ? t.tbl.state() : null; if (e.key !== "Escape" || e.isComposing || !s || !s.sel || s.end) return; const red = !s.line && isWrong(t.U.get(s.sel.row, s.sel.col)); if (!red && !P.aside) return; e.preventDefault(); e.stopPropagation(); if (red) unbad(i, s.sel.row, s.sel.col); else asideClose(); }, true);
     return t; });
   /* 명세의 표에 저장 안 된 줄 · 칸을 얹은 것 — 표 · 보조창은 모두 이것으로 읽음 */
   function listWith(L, U, lead) {
@@ -161,12 +163,12 @@ export function page(box, o, hk) {
     const b = one || from[from.length - 1];
     if (!from.includes(b)) { if (!one) hk.notice(k === "was" ? "되돌릴 것이 없습니다" : "다시 할 것이 없습니다"); return; }
     b.forEach((x) => { x.row = U.now(x.row); });
-    const cells = b.filter((x) => x.col != null), rows = b.filter((x) => x.col == null), srv = rows.filter((x) => !U.isNew(x.row)); let rest = [], why = "";
+    const cells = b.filter((x) => x.col != null), rows = b.filter((x) => x.col == null), srv = rows.filter((x) => !U.isNew(x.row)), mine = rows.filter((x) => U.isNew(x.row)); let rest = [], why = "";
     if (srv.length) {   /* 연결 끊김 · 확인 창 취소 = 목록에 그대로 · 여러 줄 가운데 일부만 됐으면 된 줄만 옮김 */
-      const r = await rowGo(i, srv, srv[0][k]); rest = srv.filter((x) => !r.done.includes(x.row)); why = r.why;
+      const r = await rowGo(i, srv.map((x) => ({ row: x.row, at: x.at - mine.filter((m) => m.at < x.at).length })), srv[0][k]); rest = srv.filter((x) => !r.done.includes(x.row)); why = r.why;
       if (rest.length === srv.length) { if (r.why && !r.net) forget(t, (x) => srv.includes(x)); return; }
     }
-    const did = b.filter((x) => !rest.includes(x)), mine = rows.filter((x) => U.isNew(x.row));
+    const did = b.filter((x) => !rest.includes(x));
     from.splice(from.indexOf(b), 1, ...(rest.length ? [rest] : [])); to.push(did);
     if (mine.length) rowSet(i, mine, mine[0][k]);
     if (cells.length) store(i, cells, k, did); else hk.hist();
@@ -240,12 +242,12 @@ export function page(box, o, hk) {
     else if (R.includes(t.arow)) { t.arow = null; if (i === P.tab) asideClose(); }   /* 보조창에 열어 둔 줄이 빠짐 = 보조창 닫음 */
     hk.changed(); if (!document.activeElement.matches("input,textarea")) t.tbl.focus();   /* 답을 기다리는 동안 다른 칸을 적고 있으면 빼앗지 않음 */
   }
-  /* 서버에 있는 줄들을 넣거나(on) 뺌 → Promise{ ok, why, net, done 실제로 된 줄들 }. 빼는 것은 표에서 먼저 하고 안 된 줄은 제자리로. 확인이 필요하다는 답이면 확인 창을 거쳐 남은 줄을 다시. 앞의 일이 끝난 뒤 차례로 보냄 */
-  function rowGo(i, list, on) {
+  /* 서버에 있는 줄들을 넣거나(on) 뺌 → Promise{ ok, why, net, done 실제로 된 줄들 }. 빼는 것은 표에서 먼저 하고 안 된 줄은 제자리로. 확인이 필요하다는 답이면 확인 창을 거쳐 남은 줄을 다시. 앞의 일이 끝난 뒤 차례로 보냄 · sure = 이미 확인함 */
+  function rowGo(i, list, on, sure) {
     const t = T[i], L = listOf(i), R = list.map((x) => x.row);
     if (!on) { list = list.map((x) => ({ row: x.row, at: t.rows.indexOf(x.row) })).filter((x) => x.at >= 0).sort((x, y) => x.at - y.at); rowSet(i, list, false); }
     return hold(t, t.queue.then(async () => {
-      let r = await (on ? L.restore(R) : L.trash(R)), did = r.done;
+      let r = await (on ? L.restore(R) : L.trash(R, sure)), did = r.done;
       if (r.ask) { r = (await ask(r.ask)) ? await L.trash(R.filter((x) => !did.includes(x)), true) : { ok: false, done: [] }; did = did.concat(r.done); }
       const put = list.filter((x) => did.includes(x.row) === on); if (put.length) rowSet(i, put, true);
       if (!r.ok && r.why && !did.length) hk.notice(r.why);
@@ -255,16 +257,37 @@ export function page(box, o, hk) {
   /* 표에 이미 반영된 줄의 있고 없음을 되돌리기 한 번으로 적음 → 되돌리는 함수(알림 띠) */
   function rowNote(i, list, on) { const t = T[i], b = list.map((x) => ({ row: x.row, was: !on, now: on, at: x.at })); t.undo.push(b); t.redo.length = 0; hk.hist(); return () => back(i, t.undo, t.redo, "was", b); }
 
+  /* 고른 줄들을 지움: 물어본 뒤에만 · 서버 줄이 거절되면 하나도 안 지움 */
+  async function dropRows(i, picked) {
+    const t = T[i], U = t.U, L = listOf(i), unit = (L.make && L.make.unit) || "줄", here = () => picked.map(U.now).map((row) => ({ row, at: t.rows.indexOf(row) })).filter((x) => x.at >= 0).sort((x, y) => x.at - y.at);
+    if (t.asking) return; t.asking = true;
+    try {
+      await t.queue; const srv = here().map((x) => x.row).filter((row) => !U.isNew(row)); let lines = [];   /* 보내는 중인 줄은 답이 온 다음에 */
+      if (srv.length) {
+        if (!L.drop) return hk.notice("이 표의 줄은 지울 수 없습니다");
+        const stop = L.drop.why && srv.find((row) => L.drop.why(row)); if (stop) return hk.notice("지우지 않았습니다 · '" + L.title(stop) + "' " + L.drop.why(stop));
+        const p = await L.preview(srv); if (dead) return; if (!p.ok) return hk.notice("지우지 않았습니다 · " + p.why); lines = p.lines;
+      }
+      const all = here(), n = all.length + unit; if (!all.length) return;
+      if (!(await ask({ title: n + " 삭제", sub: "'" + L.title(all[0].row) + "'" + (all.length > 1 ? " 외 " + (all.length - 1) + unit : "") + (srv.length ? " · " + L.drop.sub : ""), lines: lines.length ? ["같이 휴지통으로 가는 기록: " + lines.join(" · ")] : [], ok: "삭제" })) || dead) return;
+      const gone = srv.length ? await rowGo(i, all.filter((x) => !U.isNew(x.row)), false, true) : { ok: true }; if (!gone.ok) return;
+      const mine = all.filter((x) => U.isNew(x.row)); if (mine.length) rowSet(i, mine, false);
+      hk.notice(n + " · " + (srv.length ? L.drop.done : "저장 안 된 줄을 뺐습니다"), rowNote(i, all, false));
+    } finally { t.asking = false; }
+  }
+
   // ── 줄 메뉴(표 우클릭 · 보조창 머리 ⋯) ──
-  function rowMenu(i, row, at) {
-    const t = T[i], U = t.U, L = listOf(i), name = L.title(row), mine = U.isNew(row), st = U.state(row), why = (!mine && L.drop && L.drop.why && L.drop.why(row)) || "";
-    const items = [{ k: "open", icon: "openout", label: "열기", sub: "보조창" }].concat(st === "no" || st === "unsure" ? [{ k: "again", icon: "redo", label: U.hit(row) ? "그래도 추가" : "다시 저장", sub: "" }] : [],
+  /* picked = 고른 줄 위에서 열었으면 고른 줄들 */
+  function rowMenu(i, row, at, picked) {
+    const t = T[i], U = t.U, L = listOf(i), name = L.title(row), mine = U.isNew(row), st = U.state(row), many = !!picked && picked.length > 1, why = (!mine && !many && L.drop && L.drop.why && L.drop.why(row)) || "";
+    const items = many ? [{ k: "drop", icon: "trash", label: "삭제", sub: picked.length + ((L.make && L.make.unit) || "줄") }] : [{ k: "open", icon: "openout", label: "열기", sub: "보조창" }].concat(st === "no" || st === "unsure" ? [{ k: "again", icon: "redo", label: U.hit(row) ? "그래도 추가" : "다시 저장", sub: "" }] : [],
       L.drop || mine ? [{ k: "drop", icon: "trash", label: L.drop ? L.drop.label : "삭제", sub: mine ? "저장 안 된 줄" : why || L.drop.sub, off: !!why, line: true }] : []);
     const act = {
       open: () => fx(i, { t: "aside", row, col: at.col }),
       /* 들어갔는지 모르는 줄은 목록부터 다시 읽어 보고, 그래도 없을 때만 보냄 */
       again: async () => { const b = []; if (st === "unsure") await hold(t, look(i, b)); if (!U.isNew(row)) return hk.changed(); const r = await send(i, U.again(row, t.rows), b); if (whys(r).length) hk.notice(whys(r).join(" · ")); },
       drop: async () => {
+        if (picked) return dropRows(i, picked);
         if (U.state(row) === "go") await t.queue; row = U.now(row); const n = t.rows.indexOf(row), one = [{ row, at: n }];   /* 보내는 중이면 답이 온 다음에 */
         if (U.isNew(row)) { rowSet(i, one, false); hk.notice("저장 안 된 줄을 뺐습니다", rowNote(i, one, false)); return; }
         const r = await rowGo(i, one, false); if (r.ok) hk.notice("'" + name + "' · " + L.drop.done, rowNote(i, one, false));
@@ -294,7 +317,7 @@ export function page(box, o, hk) {
 
   // ── 표 칸의 닫힌 모습(view/cell.js) ──
   const cellOf = (i, row, col) => { const t = T[i], L = listOf(i), c = t.colOf[col], b = t.U.bad(row, col), s = b && t.tbl ? t.tbl.state() : null;
-    return cellHtml(c, L.value(row, col), { text: L.text(row, col), icon: c.lead === true && L.icon ? L.icon(row) : null, est: L.est ? L.est(row, col) : "", bad: b && { t: b.t, err: b.err, on: !!s && !!s.sel && !s.end && s.sel.row === row && s.sel.col === col } }); };
+    return cellHtml(c, L.value(row, col), { text: L.text(row, col), icon: c.lead === true && L.icon ? L.icon(row) : null, est: L.est ? L.est(row, col) : "", bad: b && { t: b.t, err: b.err, on: !!s && !!s.sel && !s.end && !s.line && s.sel.row === row && s.sel.col === col } }); };
 
   // ── 표가 내는 효과 ──
   function fx(i, f, e) {
@@ -305,14 +328,15 @@ export function page(box, o, hk) {
     else if (f.t === "view") { reorder(i); if (i === P.tab) head(); }   /* 정렬 · 묶음 · 숨김이 바뀜: 줄 차례를 다시 세우고 설정 줄(칩 · 판)을 다시 그림 */
     else if (f.t === "colWidth" || f.t === "colOrder" || f.t === "colPin") { if (i === P.tab && P.tools && isDirty(i) !== t.dirty) head(); }   /* 바뀐 것이 생기거나 없어질 때만 설정 줄을 다시 그림 */
     else if (f.t === "addRow") addRow(i);
-    else if (f.t === "rowMenu") rowMenu(i, f.row, { x: f.x, y: f.y, col: f.col });
+    else if (f.t === "rowDelete") dropRows(i, f.rows);
+    else if (f.t === "rowMenu") { const S = t.tbl.state(); rowMenu(i, f.row, { x: f.x, y: f.y, col: f.col }, S.line && S.line.rows); }
     else if (f.t === "undo") back(i, t.undo, t.redo, "was");
     else if (f.t === "redo") back(i, t.redo, t.undo, "now");
   }
   /* 표에서 고른 칸이 옮겨짐: 보조창이 그 줄이면 정보 줄의 같은 칸을 고른 꼴로 */
-  function moved(i, sel) { const t = T[i], row = sel ? sel.row : null;
-    if (t.low.size && !t.low.has(row) && !(row && t.U.isNew(row))) { t.low.clear(); reorder(i); if (sel) t.tbl.show(sel.row, sel.col); }   /* 방금 만든 줄들도 있던 줄로 옮기면 제자리로 */
-    if (t.held != null && (!sel || sel.row !== t.held)) { reorder(i); if (sel) t.tbl.show(sel.row, sel.col); }   /* 붙잡아 둔 줄을 떠남 = 그 줄이 정렬 자리로 */
+  function moved(i, sel) { const t = T[i], S = t.tbl.state(), on = S.line ? S.line.rows : sel ? [sel.row] : [];   /* on = 고른 줄 모두 */
+    if (t.low.size && !on.some((row) => t.low.has(row) || t.U.isNew(row))) { t.low.clear(); reorder(i); if (sel) t.tbl.show(sel.row, sel.col); }   /* 방금 만든 줄들도 있던 줄로 옮기면 제자리로 */
+    if (t.held != null && !on.includes(t.held)) { reorder(i); if (sel) t.tbl.show(sel.row, sel.col); }   /* 붙잡아 둔 줄을 떠남 = 그 줄이 정렬 자리로 */
     if (i !== P.tab || !sel || !A || !A.info || sel.row !== t.arow || sel.col === t.acol) return; t.acol = sel.col; A.info.mark(sel.col); }
 
   // ── 탭 본문: 표(읽는 중 · 못 읽음이면 한 줄 글 · 0줄이면 빈 표에 한 줄 글) 또는 정보 줄 ──

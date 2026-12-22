@@ -8,10 +8,10 @@
 //   값 지우기 × = 값 칸 바로 밖, 마우스를 올린 줄 · 고른 줄에만(대표 261223). 고른 채 Delete 와 같은 일(틀린 값도 비움). 빈 값 · 못 고치는 줄 · 꼭 넣는 줄 · 제목 줄(lead — 이름은 비우지 않음) · 추정 값 · 입력 중 · 비울 것이 없는 입력기(view().clearOn === false)에는 없음
 //   mark = 밖에서 그 줄을 고른 꼴로(표 칸을 누르면 그 칸의 줄) · refresh = 밖에서 값이 바뀜(표 · 다른 자리에서 고침)
 // 모양 원본: tools/parts/tpl/info-rows.html(.ifr 줄 높이 36 · 이름 칸 108 / 좁은 꼴 88 · 값 칸 292 · 줄 고른 바탕 · 구역 제목) · tools/menus/parts/info-lib.js(빈 값 '비어 있음')
-import { EST } from "../paste/own.mjs?v=5c367e7e";
-import { css, esc, style } from "../core/dom.js?v=5c367e7e";
-import { icon } from "../icons/icon.js?v=5c367e7e";
-import * as L from "./logic.mjs?v=5c367e7e";
+import { EST } from "../paste/own.mjs?v=10ac1d48";
+import { css, esc, style } from "../core/dom.js?v=10ac1d48";
+import { icon } from "../icons/icon.js?v=10ac1d48";
+import * as L from "./logic.mjs?v=10ac1d48";
 
 export const infoCss = css`
 .if{display:flex;flex-direction:column;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}

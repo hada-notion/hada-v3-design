@@ -8,8 +8,8 @@
 //   메뉴 페이지는 개별 페이지가 떠 있는 동안에도 그대로 있다(가려 둘 뿐) — 닫고 돌아오면 고른 줄 · 굴림 자리 · 보조창이 그대로.
 // 규칙: 표 칸 한 번 = 보조창(그 줄) · 보조창 ⤢ = 개별 페이지 · 개별 페이지 X · Esc · 경로 앞 마디 = 메뉴 페이지 · Alt+] = 보조창 · PageUp · PageDown = 앞 · 뒤 항목(표의 순서 · 보던 탭 · 보던 줄 그대로 · 처음과 끝에서 멈춤 · 입력 중이면 넘기지 않음)
 // 근거: 서버 저장소 docs/결정/화면/칸-한번-보조창-두번-입력.md · 머리접기-보조창-단추.md · 메뉴-채팅-단축키.md · 개별페이지-주인만.md · docs/기준/화면/단축키.md 3장(Esc = 가장 안쪽 겹 하나)
-import { css, style } from "../core/dom.js?v=5c367e7e";
-import { page } from "./page.js?v=5c367e7e";
+import { css, style } from "../core/dom.js?v=10ac1d48";
+import { page } from "./page.js?v=10ac1d48";
 
 export const viewSetCss = css`
 .vs{position:absolute;inset:0}
@@ -28,7 +28,7 @@ export function viewSet(host, spec, env) {
   const owner = () => (item && item.hist() ? [item] : [menu, item ? 0 : undefined]);
   const hist = () => { if (dead) return; const [pg, i] = owner(); env.hist(pg.hist(i)); };
   const back = (k) => { const [pg, i] = owner(); pg.back(k, i); };
-  const list = { noun: spec.noun, load: spec.load, text: spec.text, value: spec.value, save: spec.save, title: spec.rowTitle, sub: spec.rowSub, icon: spec.rowIcon, est: spec.est, make: spec.make, drop: spec.drop, trash: spec.trash, restore: spec.restore, watch: spec.watch, expand: true };
+  const list = { noun: spec.noun, load: spec.load, text: spec.text, value: spec.value, save: spec.save, title: spec.rowTitle, sub: spec.rowSub, icon: spec.rowIcon, est: spec.est, make: spec.make, drop: spec.drop, preview: spec.preview, trash: spec.trash, restore: spec.restore, watch: spec.watch, expand: true };
   const menu = page(menuEl, { path: [{ label: spec.group, icon: spec.icon }, { label: spec.title }], close: false, icon: spec.icon, tone: spec.tone, title: spec.title,
     place: spec.group + "/" + spec.title, prefs: env.prefs, tabs: spec.tabs.map((t) => ({ label: t.label, icon: t.icon, keys: MENU_KEYS, list })) },
     { close() {}, crumb() {}, front: () => { if (item) env.go({ row: null, tab: "" }); }, tab: () => hist(), hist: () => hist(), notice: env.notice, changed, expand: (row, col) => { carry = col; env.go({ row, tab: "" }); } });
