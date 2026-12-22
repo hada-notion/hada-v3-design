@@ -20,10 +20,9 @@ export const textCss = css`
 .in-t.frame{box-shadow:inset 0 0 0 var(--선-1) var(--회색-3)}
 .in-t.on{box-shadow:inset 0 0 0 var(--선-굵게) var(--강조);caret-color:var(--강조)}
 .in-t.err{box-shadow:inset 0 0 0 var(--선-굵게) var(--빨강-7);caret-color:var(--강조)}
-.in-t.right.unit{padding-right:var(--크기-32)}
 .in-t.idle{position:absolute;left:0;top:0;height:100%;padding:0;border-radius:0;background:transparent;color:transparent;caret-color:transparent;box-shadow:none;pointer-events:none}
-.in-t-unit{position:absolute;right:var(--간격-칸여백);top:0;height:100%;display:flex;align-items:center;color:var(--회색-6);pointer-events:none}
-.in-t-unit.after{left:var(--간격-묶음);overflow:hidden;white-space:pre}
+.in-t-unit{position:absolute;left:var(--간격-묶음);right:var(--간격-칸여백);top:0;height:100%;display:flex;align-items:center;overflow:hidden;white-space:pre;color:var(--회색-6);pointer-events:none}
+.in-t-unit.right{justify-content:flex-end}
 .in-t-unit i{visibility:hidden}
 .in-t-err{position:absolute;left:0;top:calc(100% + var(--간격-6));z-index:var(--층-팝오버);max-width:var(--크기-320);box-sizing:border-box;padding:var(--간격-붙임) var(--간격-기본);border-radius:var(--모서리-기본);background:var(--회색-1);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);line-height:var(--글자꼴-세부설명-줄높이);color:var(--빨강-7);white-space:nowrap;cursor:default}
 `;
@@ -54,7 +53,7 @@ export function textInput(host, o, cb) {
 
   function paint() {
     const v = L.view(s), edit = v.mode === "edit";
-    el.className = "in-t " + SZ[s.size] + (v.align === "오른쪽" ? " right" : "") + (v.invalid ? " err" : v.border === "강조" ? " on" : v.border === "없음" ? "" : " frame") + (v.unitOn && edit ? " unit" : "");
+    el.className = "in-t " + SZ[s.size] + (v.align === "오른쪽" ? " right" : "") + (v.invalid ? " err" : v.border === "강조" ? " on" : v.border === "없음" ? "" : " frame");
     el.style.setProperty("--bg", tone(v.bg)); el.style.setProperty("--ink", tone(v.ink));
     if (!composing && (edit || own) && el.value !== v.text) el.value = v.text;   /* 한글 조합 중에는 입력칸 값을 다시 쓰지 않는다 */
     el.readOnly = v.readOnly; el.inputMode = v.inputMode; el.placeholder = v.ph || "";
@@ -63,8 +62,11 @@ export function textInput(host, o, cb) {
     if (v.invalid) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid");
     if (v.errOn) { if (!errEl) { host.insertAdjacentHTML("beforeend", errNote("")); errEl = host.lastElementChild; } errEl.textContent = v.err; }
     else if (errEl) { errEl.remove(); errEl = null; }
-    if (v.unitOn && edit) { if (!unitEl) { unitEl = document.createElement("span"); unitEl.className = "in-t-unit"; unitEl.setAttribute("aria-hidden", "true"); host.appendChild(unitEl); } const after = v.align !== "오른쪽"; unitEl.classList.toggle("after", after); unitEl.innerHTML = (after ? "<i>" + esc(v.text || v.ph) + "</i>" : "") + esc(v.unit); }
-    else if (unitEl) { unitEl.remove(); unitEl = null; }
+    if (unitEl) { unitEl.remove(); unitEl = null; el.style.removeProperty("padding-left"); el.style.removeProperty("padding-right"); }
+    if (v.unitOn && edit) {   /* 앞 글 · (숨은 친 글) · 뒤 글을 한 줄로 겹쳐 놓아 보일 때와 같은 자리에 서게 하고, 정렬 쪽 글 폭만큼 입력칸 안쪽을 민다 */
+      const right = v.align === "오른쪽"; host.insertAdjacentHTML("beforeend", '<span class="in-t-unit' + (right ? " right" : "") + '" aria-hidden="true"><span>' + esc(v.unit[0]) + "</span><i>" + esc(v.text || v.ph) + "</i><span>" + esc(v.unit[1]) + "</span></span>"); unitEl = host.lastElementChild;
+      el.style.setProperty(right ? "padding-right" : "padding-left", "calc(var(--간격-" + (right ? "칸여백" : "묶음") + ") + " + (right ? unitEl.lastElementChild : unitEl.firstElementChild).getBoundingClientRect().width + "px)");
+    }
   }
   const focus = () => { if (!dead && document.activeElement !== el) el.focus({ preventScroll: true }); };
   const caret = (at) => { try { el.setSelectionRange(at, at); } catch (e) { /* 글 칸이 아닌 꼴은 커서 자리를 못 정함 */ } };
@@ -99,7 +101,7 @@ export function textInput(host, o, cb) {
     destroy() {
       if (dead) return; dead = true;
       Object.keys(H).forEach((k) => el.removeEventListener(k, H[k]));
-      if (errEl) errEl.remove(); if (unitEl) unitEl.remove();
+      if (errEl) errEl.remove(); if (unitEl) { unitEl.remove(); el.style.removeProperty("padding-left"); el.style.removeProperty("padding-right"); }
       if (own) { el.remove(); return; }
       /* 넘겨받은 요소는 받은 꼴(쉬는 꼴)로 돌려 둔다 */
       el.className = IDLE; el.value = ""; el.readOnly = false; el.placeholder = ""; el.inputMode = "text";

@@ -1,7 +1,7 @@
 // 같은 학생 찾기 — 목록에 안 보이는 다른 관 학생까지.
 //   findStudent(call, 이름, [번호]) → Promise{ ok, why, net, hit 이미 있으면 그 글 또는 "" } — 번호 하나에 물음 한 번(번호가 없으면 묻지 않음)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 85(findSame)
-import { say } from "./rows.mjs?v=57805542";
+import { say } from "./rows.mjs?v=5c367e7e";
 
 export const bare = (s) => String(s || "").replace(/\s+/g, "");   /* 이름 견주기: 빈칸은 보지 않음 */
 export async function findStudent(call, name, phones) {
