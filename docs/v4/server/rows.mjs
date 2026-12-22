@@ -8,7 +8,7 @@
 //   edits 한 번은 20칸까지라 넘으면 나눠 보낸다. 거절된 묶음은 한 줄씩 다시 보내 맞는 줄은 들어가게 하고, 답이 끊기면 그 뒤는 보내지 않는다. 저장 못 한 칸의 화면 글은 S 로 되돌린다.
 //   휴지통 · 되살리기는 한 번에 200줄까지라 넘으면 나눠 보내고, 거절된 데서 멈춘다(done = 거기까지).
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 5-4(create · slice) · 5-8 · 5-18(trashPreview · trash · restore · need_confirm) · 판 129(edits · eq). 확인 창 글 · 연결 문구 = tools/srv-rows.js srvTrashAsk · srvSay
-import { EST } from "../paste/own.mjs?v=10ac1d48";
+import { EST } from "../paste/own.mjs?v=356086e4";
 
 const MANY = 200, WAIT = 30000;   /* 휴지통 한 번에 보낼 줄 · 새 줄의 답을 기다리는 때(ms) */
 const LOST = "로그인 정보 없음", BLUR = "확인하지 못함";   /* server.js 의 글: 보내기 전에 로그인이 끊김 · 답을 읽지 못함 */
@@ -129,11 +129,13 @@ export function serverRows(call, o) {
     return { ok: false, why: say(r.why), net: cut(r) };
   }
   const items = (rows) => rows.map((row) => ({ t: o.table, id: idOf(row) }));
+  /* 답을 못 받았을 때 목록에서 확인: 모두 옮겨졌나(here = 목록에 있어야 하나) */
+  const went = (rows, here) => slice().then((r) => { if (!r.ok) return false; const L = new Set(r.rows.map((x) => keyOf(x.row))); return rows.every((row) => L.has(row) === here); });
   /* 줄들을 나눠 보냄 → { ok, why, net, ask, done } */
   async function inTurn(rows, op, after) {
     const done = [];
     while (done.length < rows.length) {
-      const part = rows.slice(done.length, done.length + MANY), r = await ask(Object.assign({ items: items(part) }, op));
+      const part = rows.slice(done.length, done.length + MANY), sent = await ask(Object.assign({ items: items(part) }, op)), r = cut(sent) && (await went(part, op.op === "restore")) ? { ok: true } : sent;
       if (!r.ok) return Object.assign(r.need_confirm ? { ok: false, ask: { title: "같이 휴지통으로 가는 학습 줄이 있습니다", sub: "이 일이 일으키는 것", lines: r.rows.map(kin).concat(r.why || []), ok: "휴지통으로" } } : bad(r), { done });
       part.forEach(after); done.push(...part);
     }
