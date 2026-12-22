@@ -420,11 +420,12 @@ export function arrange(rows, o) {
   }
   return { rows: out, heads };
 }
-/* 열 머리를 누르면 뜨는 메뉴(원본 core/05-js.txt hmItems): 정렬 · 여기까지 고정 · 이 열 숨기기 · 그룹화(선택 칸만). on = 켜짐(강조 글자) · off = 못 누름(흐린 글자) */
+/* 열 머리를 누르면 뜨는 메뉴(원본 core/05-js.txt hmItems): 정렬 · 필터(거를 수 있는 칸만 — 대표 261223) · 여기까지 고정 · 이 열 숨기기 · 그룹화(선택 칸만). on = 켜짐(강조 글자) · off = 못 누름(흐린 글자) */
 export function headMenu(s, col) {
   const c = s.cols[col]; if (!c || !s.order.includes(col)) return [];
-  const so = s.sort.find((x) => x[0] === col), n = pinN(s), isTo = n > 0 && s.order[n - 1] === col;
+  const so = s.sort.find((x) => x[0] === col), n = pinN(s), isTo = n > 0 && s.order[n - 1] === col, fl = s.filter.rules.some((r) => r[0] === col && live(r));
   const out = [{ k: 'sort', label: '정렬', sub: so ? (so[1] === 'asc' ? '오름차순' : '내림차순') : '', on: !!so },
+    ...(c.filter ? [{ k: 'filter', label: '필터', sub: fl ? '적용 중' : '', on: fl }] : []),
     { k: 'pin', label: isTo ? '고정 풀기' : '여기까지 고정', sub: '', on: isTo },
     { k: 'hide', label: '이 열 숨기기', sub: c.lead ? '항상 표시' : '', on: false, off: !canHide(s, col) }];
   if (c.group) out.push({ k: 'group', label: '그룹화', sub: s.group.includes(col) ? (s.group.indexOf(col) + 1) + '단계' : '', on: s.group.includes(col) });

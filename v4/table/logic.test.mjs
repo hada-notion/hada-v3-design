@@ -533,11 +533,12 @@ test('모두 숨기기 · 모두 보이기: 모두 숨기기도 이름 열과 �
   assert.deepEqual(on(r.s, { type: 'colHide', col: 'step' }).fx, []);
   assert.deepEqual(on(r.s, { type: 'colHideAll', hide: false }).s.order, ['step', 'name', 'fee', 'day', 'memo']);
 });
-test('열 머리 메뉴: 정렬 · 여기까지 고정 · 이 열 숨기기 · 그룹화(선택 칸만) — 켜진 것 표시', () => {
+test('열 머리 메뉴: 정렬 · 필터 · 여기까지 고정 · 이 열 숨기기 · 그룹화(선택 칸만) — 켜진 것 표시', () => {
   let s = vm();
   assert.deepEqual(headMenu(s, 'name'), [{ k: 'sort', label: '정렬', sub: '', on: false }, { k: 'pin', label: '고정 풀기', sub: '', on: true }, { k: 'hide', label: '이 열 숨기기', sub: '항상 표시', on: false, off: true }]);
   assert.deepEqual(headMenu(s, 'fee').map((x) => x.k), ['sort', 'pin', 'hide']); assert.equal(headMenu(s, 'fee')[1].label, '여기까지 고정');
   assert.deepEqual(headMenu(s, 'step')[3], { k: 'group', label: '그룹화', sub: '', on: false });
+  { let f = init({ rows: ['a'], cols: [{ key: 'name', lead: true }, { key: 'fee', filter: 'num' }] }); assert.deepEqual(headMenu(f, 'fee')[1], { k: 'filter', label: '필터', sub: '', on: false }); f = on(f, { type: 'filter', value: { any: false, rules: [['fee', 'ge', '1']] } }).s; assert.equal(headMenu(f, 'fee')[1].sub, '적용 중'); }
   s = on(on(on(s, { type: 'sortCol', col: 'step' }).s, { type: 'sortCol', col: 'step' }).s, { type: 'group', col: 'step' }).s;
   const M = headMenu(s, 'step'); assert.equal(M[0].sub, '내림차순'); assert.equal(M[0].on, true); assert.equal(M[2].off, true); assert.deepEqual(M[3], { k: 'group', label: '그룹화', sub: '1단계', on: true });
   assert.deepEqual(headMenu(on(s, { type: 'colHide', col: 'fee' }).s, 'fee'), []);

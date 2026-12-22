@@ -459,6 +459,7 @@ export function page(box, o, hk) {
     else if (f.t === "view") { t.late.clear(); reorder(i); if (i === P.tab) head(); }   /* 정렬 · 필터 · 묶음 · 숨김이 바뀜: 줄 차례를 다시 세우고 설정 줄(칩 · 판)을 다시 그림 */
     else if (f.t === "colWidth" || f.t === "colOrder" || f.t === "colPin") { if (i === P.tab && isDirty(i) !== t.dirty) head(); }   /* 바뀐 것이 생기거나 없어질 때만 머리를 다시 그림 */
     else if (f.t === "addRow") addRow(i);
+    else if (f.t === "filterCol") { P.tools = true; popSet("filter"); FP.want(f.col); }
     else if (f.t === "rowDelete") dropRows(i, f.rows);
     else if (f.t === "rowMenu") { const S = t.tbl.state(); rowMenu(i, f.row, { x: f.x, y: f.y, col: f.col }, S.line && S.line.rows); }
     else if (f.t === "undo") back(i, t.undo, t.redo, "was");

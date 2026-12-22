@@ -413,7 +413,7 @@ const chips = () => page.locator(M + '.ps-chip .ps-ct').allInnerTexts(), chipX =
 const vp = (q) => page.locator(M + '.vp ' + (q || '')), vpOn = () => page.locator(M + '.vp').count();
 const sortShot = async (n) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'sort-' + n + '.png') }); };
 await t('정렬: 열 머리를 누르면 메뉴 · 정렬 = 오름 → 내림 → 없음(메뉴는 열린 채) · 빈 값은 맨 아래 · 켜진 것 칩 × = 끔', async () => {
-  await hc(6).click(); await wait(); eq(await page.locator(M + '.mn-b .mn-l').allInnerTexts(), ['정렬', '여기까지 고정', '이 열 숨기기', '그룹화']);
+  await hc(6).click(); await wait(); eq(await page.locator(M + '.mn-b .mn-l').allInnerTexts(), ['정렬', '필터', '여기까지 고정', '이 열 숨기기', '그룹화']);
   await hm('정렬').click(); await wait(); eq((await vs()).sort, [['fee', 'asc']]); eq(await hmSub('정렬'), '오름차순'); eq([...new Set(await colVals('fee', 29))], ['180000']);
   await hm('정렬').click(); await wait(); eq((await vs()).sort, [['fee', 'desc']]); eq(await hmSub('정렬'), '내림차순'); eq((await colVals('fee', 3)), ['300000', '300000', '300000']);
   yes(await hm('정렬').evaluate((e) => e.classList.contains('on')), '켜진 줄 강조');
@@ -520,7 +520,7 @@ await t('열 숨기기: 열 머리 메뉴 · 숨기기 판(눈 단추 · 모두 
 });
 await t('열 머리 메뉴: 여기까지 고정 · 고정 풀기 / 열 머리를 끌면 메뉴 없이 순서만 바뀜', async () => {
   await hc(1).click(); await wait(); await hm('여기까지 고정').click(); await wait(); eq(await page.evaluate(() => { const s = hadaTable.tbl.state(); return s.order.filter((k) => s.cols[k].pinned); }), ['name', 'grade']);
-  eq(await page.locator(M + '.mn-b .mn-l').allInnerTexts(), ['정렬', '고정 풀기', '이 열 숨기기', '그룹화']); await hm('고정 풀기').click(); await wait(); eq(await page.evaluate(() => { const s = hadaTable.tbl.state(); return s.order.filter((k) => s.cols[k].pinned); }), []);
+  eq(await page.locator(M + '.mn-b .mn-l').allInnerTexts(), ['정렬', '필터', '고정 풀기', '이 열 숨기기', '그룹화']); await hm('고정 풀기').click(); await wait(); eq(await page.evaluate(() => { const s = hadaTable.tbl.state(); return s.order.filter((k) => s.cols[k].pinned); }), []);
   await cell(0, 0).click(); await wait(); eq(await page.locator(M + '.mn').count(), 0);
   const [x, y, b] = await mid(hc(2)); await drag(x, y, x + 320, y, 12); await wait(400); eq(await page.locator(M + '.mn').count(), 0); yes((await vs()).order.indexOf('school') > 2, '끌어 옮김');
 });

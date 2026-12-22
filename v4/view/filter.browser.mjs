@@ -84,6 +84,12 @@ await t('필터 판: 빈 필터 = 열 고르기 · 고르기 값의 차례 · �
   await page.locator('[data-fp="del"]').first().click(); await wait(); eq((await st()).filter, { any: false, rules: [['fee', 'ge', '280000']] }); await page.locator(M + '.ps-chip[data-chip="filter"] .ps-x').click(); await wait(); eq((await st()).n, 200);
   await page.locator('[data-vp="filterpick"][data-k="hold"]').click(); await wait(); eq((await st()).n, 22, '체크'); await page.locator('[data-fp="clear"]').click(); await wait(); eq((await st()).n, 200); await key('Escape'); await wait(); eq(await pop().count(), 0);
 });
+await t('열 머리 메뉴의 필터: 보기 설정 줄과 필터 판이 열리고 그 열의 조건이 놓임 · 다시 누르면 겹쳐 더하지 않음 · 걸린 열은 적용 중', async () => {
+  const fm = page.locator(M + '.mn-b', { hasText: '필터' }), rules = async () => (await st()).filter.rules.map((r) => r[0]);
+  const head = async (k) => { const i = await page.evaluate((k) => hadaTable.tbl.state().order.indexOf(k), k); await page.locator(M + '.tb-hc[data-ci="' + i + '"] .tb-hl').click(); await wait(); };
+  await head('fee'); await shot('0-menu'); await fm.click(); await wait(); eq(await rules(), ['fee']); eq([await pop().count(), await page.locator(M + '.fp-r').count(), await page.locator(M + '.mn').count()], [1, 1, 0], '판 열림 · 조건 하나 · 메뉴 닫힘');
+  await slot(0, 2).click(); await type('200000'); await wait(); yes((await st()).n < 200, '거름'); await shot('0-menu-open'); await key('Enter'); await cell(0, 1).click(); await wait(); await head('fee'); eq(await fm.locator('.mn-s').innerText(), '적용 중'); await fm.click(); await wait(); eq(await rules(), ['fee'], '겹쳐 더하지 않음');
+});
 await t('필터 판: 날짜 이후 · 기간 · 이번 달 · 치던 값은 [저장]을 눌러도 들어감 · 밖을 누르면 닫힘', async () => {
   await openFilter(); await page.locator('[data-vp="filterpick"][data-k="joined"]').click(); await wait(); await slot(0, 2).click(); await wait(300); await shot('6-filter-date'); await type('20261201'); await key('Enter'); await wait(300); eq((await st()).filter.rules, [['joined', 'ge', '2026.12.01']]); eq((await st()).n, 16);
   await key('Escape'); await wait(); if (!(await pop().count())) await vb('filter').click(); await wait(); await slot(0, 1).click(); await opt('o:mid').click(); await wait(); eq(await page.locator('.fp-r>.fp-i').count(), 4); await shot('7-filter-range');
