@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { init, on, view } from './logic.mjs';
+import { init, on, view, check } from './logic.mjs';
 
 const key = (k, m = {}) => Object.assign({ type: 'key', key: k }, m);
 const ATT = [{ v: '출석', bg: '초록-2', ink: '초록-6' }, { v: '지각', bg: '주황-2', ink: '주황-7' }, { v: '결석', bg: '빨강-2', ink: '빨강-7' }];
@@ -93,4 +93,26 @@ test('view 의 색 · 모서리 값은 값 이름표(values.json)에 있는 이�
   const has = (n) => Object.keys(V).some((g) => V[g] && typeof V[g] === 'object' && n in V[g]);
   const all = [view(init({ v: true })), view(init({ v: false })), ...view(init({ v: '출석', opts: ATT4 })).chips];
   for (const v of all) for (const k of ['bg', 'ink', 'border', 'corner']) { if (v[k] === '없음') continue; assert.ok(has(v[k]), k + ' = ' + v[k]); }
+});
+
+// ── 표 칸(닫힌 모습은 그리기 층 checkCell · 누름은 표가 받아 open 으로 넘김) ──
+test('표 칸에서 엶(한 번 더 · Enter · F2) = 누름과 같이 바뀌고 그 칸에 머묾(enter)', () => {
+  let r = on(init({ v: false }), { type: 'open' });
+  assert.equal(r.s.v, true); assert.deepEqual(r.fx, [{ t: 'save', v: true }, { t: 'enter' }]);
+  r = on(r.s, { type: 'open' }); assert.equal(r.s.v, false);
+  r = on(init({ v: '지각', opts: ATT }), { type: 'open' }); assert.deepEqual(r.fx, [{ t: 'save', v: '결석' }, { t: 'enter' }], '펼친 칩도 다음 값');
+  r = on(init({ v: '', opts: ATT }), { type: 'open' }); assert.equal(r.s.v, '출석', '빈 값이면 첫 값');
+});
+test('표 칸에서 글자를 침 = 값이 아니라 버림 · 못 고치는 칸 = 이유만', () => {
+  let r = on(init({ v: false }), { type: 'open', text: 'a' });
+  assert.equal(r.s.v, false); assert.deepEqual(r.fx, [{ t: 'cancel' }]);
+  r = on(init({ v: true, ro: '수강료 설정에서 바꿉니다' }), { type: 'open' });
+  assert.equal(r.s.v, true); assert.deepEqual(r.fx, [{ t: 'notice', text: '수강료 설정에서 바꿉니다' }, { t: 'cancel' }]);
+});
+test('붙여 넣은 글 검사: 예/아니오 = true · false · 예 · 아니오 · 빈 글 / 상태 = 옵션 값 · 보이는 글', () => {
+  assert.deepEqual(check({}, 'true'), { v: true, err: '' }); assert.deepEqual(check({}, ' 예 '), { v: true, err: '' });
+  assert.deepEqual(check({}, 'false'), { v: false, err: '' }); assert.deepEqual(check({}, ''), { v: false, err: '' });
+  assert.ok(check({}, '모름').err);
+  assert.deepEqual(check({ opts: [{ v: 'on', t: '재원' }, { v: 'off', t: '퇴원' }] }, '퇴원'), { v: 'off', err: '' });
+  assert.deepEqual(check({ opts: ATT }, '지각'), { v: '지각', err: '' }); assert.ok(check({ opts: ATT }, '조퇴').err);
 });

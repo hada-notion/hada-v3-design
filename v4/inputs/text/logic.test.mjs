@@ -264,3 +264,11 @@ test('번호: 앞자리 0 · 글자가 그대로 남고 쉼표가 없음', () =>
   assert.equal(view(init({ kind: '번호', v: '0012' })).text, '0012');
   assert.deepEqual(saves(run(sel({ kind: '번호', v: '' }), [key('Enter'), typed('A-0012'), key('Enter')]).fx), ['A-0012']);
 });
+
+test('표 칸의 닫힌 모습(size 칸): 쉼표 · 금액 원 · 단위 글 · 전화 하이픈 · 빈 값은 빈 글 · 숫자 꼴만 오른쪽', () => {
+  const cell = (o) => view(init(Object.assign({ size: '칸' }, o))).text;
+  assert.equal(cell({ kind: '금액', v: '180000' }), '180,000원'); assert.equal(cell({ kind: '단위', unit: '회', v: '1200' }), '1,200회');
+  assert.equal(cell({ kind: '숫자', v: '1234.5' }), '1,234.5'); assert.equal(cell({ kind: '전화', v: '01000000001' }), '010-0000-0001');
+  assert.equal(cell({ kind: '금액', v: '' }), ''); assert.equal(cell({ kind: '단위', unit: '회', v: '' }), '');
+  assert.deepEqual(['글', '숫자', '금액', '단위', '전화', '이메일', '번호'].map((kind) => init({ kind }).align), ['왼쪽', '오른쪽', '오른쪽', '오른쪽', '왼쪽', '왼쪽', '왼쪽']);
+});

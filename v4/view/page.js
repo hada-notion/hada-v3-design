@@ -2,8 +2,9 @@
 //   page(host, o, hk) → { setTab, tabName, rows, cols, ready, change, refresh, focus, editing, asideOpen, asideToggle, asideClose, asideStep, infoCur, table, destroy }
 //     o = { path [{ label(글 또는 함수), icon, go }], close, icon, tone, title(글 또는 함수), sub, add 추가 단추 이름표, tab 처음 탭 번호, mark 처음 고를 정보 줄,
 //           tabs [{ label, icon, keys [도구 단추 이름], list 또는 info }] }
-//       list = 표 탭: { noun 줄 이름, load() → Promise{ ok, why, rows [줄 열쇠], cols [열 선언] }, text(줄, 열) 칸 글, value(줄, 열) 저장된 값, save(줄, 열, 값), title(줄), sub(줄), expand 크게 보기 단추 }
-//       info = 정보 탭: { title 구역 제목, rows [열 선언], value(열), save(열, 값) }
+//       list = 표 탭: { noun 줄 이름, load() → Promise{ ok, why, rows [줄 열쇠], cols [열 선언] }, text(줄, 열) 칸 글, value(줄, 열) 저장된 값, save(줄, 열, 값), title(줄), sub(줄), expand 크게 보기 단추,
+//                        icon(줄) → 줄 아이콘 { icon, tone [바탕, 글자] }(이름 열 앞), est(줄, 열) → 추정 값 글(그 칸이 추정 값이면 — 값 대신 흐린 글 '…(추정)' + 주황 점선 테두리) }
+//       info = 정보 탭: { title 구역 제목, rows [열 선언], value(열), save(열, 값), est(열), list · row 이 줄들이 어느 목록의 어느 줄인가(저장됨 표시를 받는 값) }
 //       열 선언 = { key, label, input 입력기 이름(inputs.js), kind · ro · roKind … 입력기에 그대로 넘길 값, pinned · lead · w · align 표 열 값 }
 //     hk = { close(), crumb(i), expand(줄, 열), tab(i), notice(글), changed() 값이 바뀜 }
 //   값은 한 곳: 표 칸 · 보조창 정보 줄 · 정보 탭이 모두 list.value 로 읽고 change → list.save 로 고친다. 고치면 hk.changed 로 알려 다른 자리도 다시 그린다.
@@ -22,6 +23,8 @@ import { table } from "../table/draw.js";
 import { arrange, SORT_MAX } from "../table/logic.mjs";
 import { infoRows } from "../info/rows.js";
 import { inputOf, idle } from "./inputs.js";
+import { cellAlign, cellHtml } from "./cell.js";
+import { saved, watchSaved, savedHold } from "./saved.js";
 import { N } from "../values/values.js";
 
 export const viewPageCss = css`
@@ -99,7 +102,7 @@ export function page(box, o, hk) {
     const t = T[i], L = listOf(i);
     const done = list.filter((x) => t.colOf[x.col] && !t.colOf[x.col].ro && L.value(x.row, x.col) !== x.v).map((x) => ({ row: x.row, col: x.col, was: L.value(x.row, x.col), now: x.v }));
     if (!done.length) return 0;
-    done.forEach((x) => L.save(x.row, x.col, x.now));
+    done.forEach((x) => L.save(x.row, x.col, x.now)); saved(L, done);
     t.undo.push(done); if (!keep) t.redo.length = 0;
     if (sorted(i)) reorder(i, done.map((x) => x.row));
     hk.changed();
@@ -107,7 +110,7 @@ export function page(box, o, hk) {
   }
   function back(i, from, to, k) {
     const L = listOf(i), b = from.pop(); if (!b) { hk.notice(k === "was" ? "되돌릴 것이 없습니다" : "다시 할 것이 없습니다"); return; }
-    b.forEach((x) => L.save(x.row, x.col, x[k])); to.push(b); if (sorted(i)) reorder(i, b.map((x) => x.row)); hk.changed(); hk.notice((k === "was" ? "되돌림 · " : "다시 함 · ") + b.length + "칸");
+    b.forEach((x) => L.save(x.row, x.col, x[k])); saved(L, b); to.push(b); if (sorted(i)) reorder(i, b.map((x) => x.row)); hk.changed(); hk.notice((k === "was" ? "되돌림 · " : "다시 함 · ") + b.length + "칸");
   }
 
   // ── 표 칸의 입력기(표는 이 함수만 안다) ──
@@ -129,6 +132,18 @@ export function page(box, o, hk) {
     if (req.how === "compose") { inp.send({ type: "focus" }); inp.send({ type: "compose" }); }   /* 한글 조합이 이미 시작됨: 같은 요소에서 그대로 이어 받음 */
     else inp.send({ type: "open", text: req.text });
   }
+
+  // ── 표 칸의 닫힌 모습(view/cell.js) · 저장됨 표시(view/saved.js 가 알림 — 표 칸 · 보조창 줄 · 정보 탭 줄이 같이 뜸) ──
+  const OK = savedHold(() => { if (!dead) T.forEach((t) => { if (t.tbl) t.tbl.redraw(); }); });
+  const cellOf = (i, row, col) => { const L = listOf(i), c = T[i].colOf[col];
+    return cellHtml(c, L.value(row, col), { text: L.text(row, col), icon: c.lead === true && L.icon ? L.icon(row) : null, est: L.est ? L.est(row, col) : "", ok: OK.has(i + "|" + row + "|" + col) }); };
+  const unSaved = watchSaved((L, cells) => {
+    const keys = [];
+    o.tabs.forEach((tab, i) => { const t = T[i];
+      if (tab.list === L && t.tbl) { cells.forEach((x) => { keys.push(i + "|" + x.row + "|" + x.col); if (A && A.info && i === P.tab && x.row === t.arow) A.info.flash(x.col); }); }
+      if (tab.info && tab.info.list === L && t.info) cells.forEach((x) => { if (x.row === tab.info.row) t.info.flash(x.col); }); });
+    if (keys.length) OK.add(keys);
+  });
 
   // ── 표가 내는 효과 ──
   let clip = "";
@@ -174,7 +189,7 @@ export function page(box, o, hk) {
       else {
         t.st = "ok"; t.rows = r.rows; t.cols = r.cols.map(width); t.colOf = Object.fromEntries(t.cols.map((c) => [c.key, c]));
         t.box.innerHTML = '<div class="pv-grid" aria-label="' + esc(L.noun) + ' 표"></div>';
-        t.tbl = table(t.box.firstChild, { rows: r.rows, cols: t.cols.map((c) => Object.assign({}, c, { lead: c.lead === true, group: canGroup(c) })), text: L.text, html: (row, col) => { const c = t.colOf[col], I = inputOf(c); return I.cell ? I.cell(c, L.value(row, col)) : null; }, keys: idle(L.noun + " 표"), open: (req) => openCell(i, req), fx: (f) => fx(i, f), onSel: (sel) => moved(i, sel) });
+        t.tbl = table(t.box.firstChild, { rows: r.rows, cols: t.cols.map((c) => Object.assign({}, c, { lead: c.lead === true, group: canGroup(c), align: cellAlign(c) })), text: L.text, html: (row, col) => cellOf(i, row, col), keys: idle(L.noun + " 표"), open: (req) => openCell(i, req), fx: (f) => fx(i, f), onSel: (sel) => moved(i, sel) });
       }
       t.wait.splice(0).forEach((f) => f());
       if (i === P.tab) { asideSync(); if (t.tbl && box.getClientRects().length && (!document.activeElement || document.activeElement === document.body)) t.tbl.focus(); }
@@ -185,8 +200,8 @@ export function page(box, o, hk) {
     const t = T[i], tab = o.tabs[i]; if (t.st) return;
     if (tab.list) return load(i);
     t.st = "ok"; t.box.innerHTML = '<div class="pv-info"></div>';
-    t.info = infoRows(t.box.firstChild, { title: tab.info.title, nar: false, rows: tab.info.rows, value: tab.info.value, input: infoIn, save: tab.info.save });
-    if (o.mark) t.info.mark(o.mark);
+    t.info = infoRows(t.box.firstChild, { title: tab.info.title, nar: false, rows: tab.info.rows, value: tab.info.value, est: tab.info.est, input: infoIn, save: tab.info.save });
+    if (o.mark) t.info.mark(o.mark, true);   /* 다른 곳(보조창 · 앞 항목)에서 보던 줄로 옴 = 여기 있음 표시 */
   }
   function setTab(i) {
     if (!o.tabs[i]) i = 0;
@@ -204,7 +219,7 @@ export function page(box, o, hk) {
     if (fresh) {
       A.k = k; if (A.info) A.info.destroy(); A.info = null;
       const body = asideEl.querySelector(".as-body"); body.innerHTML = "";
-      if (row != null) A.info = infoRows(body, { title: "정보", nar: true, rows: t.cols, value: (c) => L.value(row, c), input: infoIn, save: (c, v) => change(i, [{ row, col: c, v }]) });
+      if (row != null) A.info = infoRows(body, { title: "정보", nar: true, rows: t.cols, value: (c) => L.value(row, c), est: L.est && ((c) => L.est(row, c)), input: infoIn, save: (c, v) => change(i, [{ row, col: c, v }]) });
     }
     put(asideEl.querySelector('[data-pslot="ahead"]'), asideHead({ title: row == null ? "" : L.title(row), sub: row == null ? "" : L.sub(row), icon: o.icon, tone: o.tone, expand: !!L.expand && row != null }));
     if (A.info && t.acol && (fresh || mark)) A.info.mark(t.acol);   /* 줄이 바뀌었거나 표에서 칸을 누른 때만 — 값만 다시 그릴 때는 고른 줄을 건드리지 않음 */
@@ -254,6 +269,6 @@ export function page(box, o, hk) {
     change, infoCur: () => { const t = T[P.tab]; return t.info ? t.info.cur() : A && A.info ? A.info.cur() : T[P.tab].acol; },
     editing: () => T.some((t) => t.edit || (t.info && t.info.editing())) || !!(A && A.info && A.info.editing()),
     refresh() { T.forEach((t) => { if (t.tbl) t.tbl.redraw(); if (t.info) t.info.refresh(); }); if (A && A.info) A.info.refresh(); head(); if (A) asideSync(); },
-    destroy() { dead = true; if (P.pop) { window.removeEventListener("keydown", popKey, true); window.removeEventListener("pointerdown", popAway, true); } T.forEach((t) => { if (t.tbl) t.tbl.destroy(); if (t.info) t.info.destroy(); }); if (A && A.info) A.info.destroy(); host.remove(); },
+    destroy() { dead = true; unSaved(); if (P.pop) { window.removeEventListener("keydown", popKey, true); window.removeEventListener("pointerdown", popAway, true); } T.forEach((t) => { if (t.tbl) t.tbl.destroy(); if (t.info) t.info.destroy(); }); if (A && A.info) A.info.destroy(); host.remove(); },
   };
 }

@@ -25,4 +25,6 @@
 | `core/iconbtn.js` | 틀 원본 ▼틀:css(.tbn 아이콘 단추 — 상단바 · 채팅창 · 페이지 도구 단추 공용) |
 | `inputs/pick-board/draw.js` | `tools/parts/tpl/pick-rows.html`(고르기 줄) · `tools/menus/parts/pick-lib.js` · `opt-lib.js`(칩) · `core/04-js.txt` OPTPAL0(고정 10색) · `title-row.html` 칸 목록 상자 |
 | `inputs/date-board/draw.js` · `core/pop.js` | 새로 만듦(날짜 판을 입력기 꼴로 잇기 · 띄우는 판의 보이는 테두리 재기) |
+| `core/ring.js` · `view/saved.js` · `view/cell.js` | `tools/menus/parts/info-lib.js`(okFlash 저장됨 초록 1초 · INFRING 성격 색 · est 주황 점선 · infMark) · `tools/parts/tpl/info-rows.html`(테두리 모양 · infBlink) — 표 칸 조립은 새로 만듦 |
+| `icons/rowicon.js` | `tools/parts/tpl/table-grid.html`(이름 칸 앞 아이콘 상자) · `tools/parts/values/values.json` 표지-줄 · `tools/menus/parts/core/04-js.txt`(iconOf · iconColor) |
 | `core/dom.js` · `build.cjs` · `check.cjs` | 새로 만듦(그리기 도구 · 조립 · 규칙 검사) |

@@ -19,6 +19,7 @@ export const pickCss = css`
 .pk{box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);border-radius:var(--모서리-8);outline:none;cursor:pointer;font-size:var(--글자-14);color:var(--회색-9)}
 .pk.sz-m{min-height:var(--크기-36)}
 .pk.sz-cell{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:0}
+.pk.on.link{box-shadow:inset 0 0 0 var(--선-굵게) var(--회색-6)}
 .pk-vals{flex:1;min-width:0;display:flex;align-items:center;gap:var(--간격-붙임);overflow:hidden}
 .pk-ph{color:var(--회색-5);white-space:nowrap}
 .pk-ic{flex:none;display:inline-flex;color:var(--회색-6)}
@@ -40,6 +41,7 @@ export const pickCss = css`
 /* 고정 10색 칩 = [바탕, 글자] 값 이름. 목록에 없는 색 이름 · 색 없는 값은 기본 */
 const TONE = { "기본": ["회색-2", "회색-7"], "회색": ["칩-회색-바탕", "칩-회색-글자"], "갈색": ["칩-갈색-바탕", "고르기-갈색-글자"], "주황": ["칩-주황-바탕", "주황-7"], "노랑": ["고르기-노랑-바탕", "고르기-노랑-글자"],
   "초록": ["초록-2", "초록-6"], "파랑": ["파랑-1", "파랑-7-2"], "보라": ["칩-보라-바탕", "편집기-칩-글"], "분홍": ["칩-분홍-바탕", "고르기-분홍-글자"], "빨강": ["칩-빨강-바탕", "빨강-6"] };
+export const toneOf = (c) => TONE[c] || TONE["기본"];   /* 색 이름 → [바탕, 글자] 값 이름(줄 아이콘처럼 같은 뜻 색을 쓰는 자리가 가져다 씀) */
 const tone = (name) => (name === "없음" ? "transparent" : "var(--" + name + ")");
 const IC = 16, IC_S = 14, CK_W = 2.6, EDGE = 8;   /* 아이콘 크기 · ✓ 굵기 · 판과 가장자리 사이 */
 const list = (o) => (typeof o.opts === "function" ? o.opts() : o.opts) || [];
@@ -92,7 +94,7 @@ export function pickInput(host, o, cb) {
   function paint() {
     if (dead) return;
     const v = L.view(s);
-    box.className = "pk " + (o.size === "칸" ? "sz-cell" : "sz-m") + (v.open ? " on" : "");
+    box.className = "pk " + (o.size === "칸" ? "sz-cell" : "sz-m") + (v.open ? " on" + (s.kind ? " link" : "") : "");   /* 판 열림 테두리 = 성격 색(입력 파랑 · 이어진 값 진한 회색 — 상태.md 2장) */
     box.setAttribute("aria-expanded", String(v.open));
     box.innerHTML = '<span class="pk-vals">' + (v.picked.length ? many(v.picked) : '<span class="pk-ph">' + esc(o.ph || "") + "</span>") + "</span>"
       + (v.open ? '<span class="pk-ic">' + icon("down", IC) + "</span>" : sel && v.icon ? '<span class="pk-ic" title="' + esc(v.iconTitle) + '">' + icon(v.icon === "계산" ? "calc" : "lock", IC) + "</span>" : "");
