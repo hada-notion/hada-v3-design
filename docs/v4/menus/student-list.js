@@ -2,8 +2,8 @@
 //   줄 = 서버가 준 학생 줄 전부(탭 구분 없이 전체) · 열 = 아래 COLS 에 적힌 칸만(서버 차례 그대로). 적히지 않은 칸(숨김 · 안 씀 · 서버 내부 값)은 열에 없다 — 대표 261222
 //   읽기: SRV.call slice 셋 — '학생목록'(줄) · '옵션항목'(성별 gender · 문의 경로 inquiry_source 의 값 · 색 · 순서 · 사용) · '학교목록'(학교 고르기). 저장(save)은 지금 화면 값만 바꾼다 — 서버에 쓰지 않는다.
 // 원본: tools/srv-stu.js(학생목록 조각 · 이름 칸 = '이름' · 문의일 = 이 기기 시각으로) · tools/srv-rows.js(srvLoad · srvT 칸 → 글 · srvSay 못 읽은 까닭 문구 · 줄 열쇠 'srv:' + 줄 id) · tools/menus/stu.js(열 이름표)
-import { SRV } from "../server/server.js?v=2d64593b";
-import { MENU } from "../values/menu.js?v=2d64593b";
+import { SRV } from "../server/server.js?v=ca6a1bb0";
+import { MENU } from "../values/menu.js?v=ca6a1bb0";
 
 const GROUP = "학생", TITLE = "학생 목록", NAME = "이름";
 const AUTO = "자동으로 정해지는 값이라 여기서 바꿀 수 없습니다", GUARD = "보호자 정보는 여기서 바꿀 수 없습니다";

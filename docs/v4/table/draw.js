@@ -5,15 +5,15 @@
 //       open(req) = 입력기 여는 함수, onSel(고른 칸) = 고른 칸이 바뀔 때, fx(효과) = 자리가 받을 효과(aside · copy · paste · clear · fill · undo · redo · notice · colWidth · colOrder …) }
 //     req = { row, col, how, text?, rows?, host 그 칸 상자, el 키 받는 요소, close(how: enter | tab | shift-tab | esc | blur) }
 //   표는 입력기를 모른다. 값도 모른다(글은 text 로 물어 그리기만 하고, 바꾸는 일은 효과로 알린다).
-// 모양 원본: tools/parts/tpl/table-grid.html(머리 줄 · 줄 · 칸 · 이유 한 줄) · tools/menus/parts/core/01-markup.txt(.tbx-* 모양) · tools/menus/parts/grid-lib.js(줄 높이 · 고정 열 선)
+// 모양 원본: tools/parts/tpl/table-grid.html(머리 줄 · 줄 · 칸) · tools/menus/parts/core/01-markup.txt(.tbx-* 모양) · tools/menus/parts/grid-lib.js(줄 높이 · 고정 열 선)
 //   원본과 다르게 한 곳(대표 261222 "규칙은 공용표 규칙, 화면은 설정 표처럼"): 머리 글자 = 글자-12 · 굵기-500 · 머리 위 선(선-구분) · 아래 선(선-테두리) · 줄마다 아래 가로선(선-구분) · 고칠 수 있는 칸에 올리면 그 칸 바탕만 바탕-종이(테두리 없음 · 못 고치는 칸은 올려도 그대로). 높이(머리 44 · 줄 45) · 머리 칸의 열 구분 세로선은 그대로
 //   열 머리 메뉴 = tools/parts/tpl/table-grid.html 의 열 머리 메뉴(폭 200 · 줄 36 · 아이콘 16 · 켜진 것 강조 글자 · 못 누르는 것 흐린 글자) — 필터 · 막대 줄은 아직 없음
 //   묶음 = tools/menus/parts/grid-lib.js 줄 세우기(묶은 열 맨 앞 · 묶음 첫 줄에만 값 · 묶음 사이 진한 선 · 보조창에 연 줄의 묶음만 줄마다 펼침) · core/01-markup.txt(data-gh 올리면 보임 · data-gx)
 // DOM 일 원본: tools/menus/parts/grid-lib.js csPtr(끌기 4 문턱 · 끈 직후 누름 무시 · 채우기 손잡이) · colResize(두 번 누르기 450ms · 내용 맞춤 폭) · colDown(열 끌어 옮기기 미리 보기 · 가장자리 굴림) · csFocus(키 받는 입력)
-import { css, esc, style } from "../core/dom.js?v=2d64593b";
-import { icon } from "../icons/icon.js?v=2d64593b";
-import { N } from "../values/values.js?v=2d64593b";
-import * as L from "./logic.mjs?v=2d64593b";
+import { css, esc, style } from "../core/dom.js?v=ca6a1bb0";
+import { icon } from "../icons/icon.js?v=ca6a1bb0";
+import { N } from "../values/values.js?v=ca6a1bb0";
+import * as L from "./logic.mjs?v=ca6a1bb0";
 
 export const tableCss = css`
 .tbx{position:relative;overflow:auto;box-sizing:border-box;font-family:var(--글꼴-기본);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);background:var(--회색-1)}
@@ -65,8 +65,6 @@ export const tableCss = css`
 .tb-ring{position:absolute;left:0;top:0;box-sizing:border-box;pointer-events:none}
 .tb-ring.many{border:var(--선-초점)}
 .tb-fh{position:absolute;right:calc(var(--간격-6) * -1);bottom:calc(var(--간격-6) * -1);width:var(--간격-12);height:var(--간격-12);box-sizing:border-box;background:var(--강조);border:var(--선-굵게) solid var(--회색-1);border-radius:var(--모서리-둥근);cursor:crosshair;pointer-events:auto}
-.tb-why{position:absolute;left:0;height:0;z-index:var(--층-팝오버)}
-.tb-whyi{position:sticky;left:var(--간격-묶음);display:inline-flex;align-items:center;gap:var(--간격-기본);box-sizing:border-box;min-height:var(--크기-32);padding:var(--간격-붙임) var(--간격-묶음);background:var(--회색-2);border-radius:var(--모서리-기본);box-shadow:var(--그림자-팝오버);white-space:nowrap}
 `;
 const ROW_H = N["간격-칸여백"] * 2 + N["줄-21"];   /* 줄 높이(값 이름으로 셈 — 모양 글의 줄 높이와 같은 식) */
 const PAD_X = N["간격-묶음"];
@@ -78,7 +76,7 @@ export function table(box, o) {
   o = o || {};
   const meta = {}; (o.cols || []).forEach((c) => { meta[c.key] = { label: c.label == null ? c.key : c.label, align: c.align || "", lead: !!c.lead }; });
   let s = L.init({ rows: o.rows, cols: o.cols, sel: o.sel, multiCol: o.multiCol, linkGo: o.linkGo, rowH: ROW_H });
-  let V = null, edit = null, noClick = false, cd = null, lastRs = null, raf = 0, headSig = "", whyEl = null, hm = null, away = null;   /* hm = 메뉴가 열린 열 */
+  let V = null, edit = null, noClick = false, cd = null, lastRs = null, raf = 0, headSig = "", hm = null, away = null;   /* hm = 메뉴가 열린 열 */
   const keys = o.keys || null, rowEls = new Map();
   box.classList.add("tbx");   /* 상단바(.tb)와 이름이 겹치지 않게 */
   box.innerHTML = '<div class="tb-in"><div class="tb-hr" role="row"></div><div class="tb-body" role="rowgroup"></div></div>';
@@ -158,11 +156,6 @@ export function table(box, o) {
       r.sig = sig; r.el.innerHTML = html; r.el.classList.toggle("gl", gl); r.el.style.top = px(ri * ROW_H); r.el.dataset.ri = ri; fitRow(v, r);
     });
     rowEls.forEach((r, key) => { if (live.has(key)) return; if (keys && r.el.contains(keys)) inn.appendChild(keys); r.el.remove(); rowEls.delete(key); });
-    /* 못 고치는 이유 한 줄: 그 줄 바로 아래에 뜸(줄을 밀지 않음) */
-    if (v.why && riOf(v.why.row) >= 0) {
-      if (!whyEl) { whyEl = document.createElement("div"); whyEl.className = "tb-why"; whyEl.setAttribute("role", "status"); body.appendChild(whyEl); }
-      whyEl.innerHTML = '<span class="tb-whyi">' + esc(v.why.text) + "</span>"; whyEl.style.top = px((riOf(v.why.row) + 1) * ROW_H); whyEl.style.width = px(v.width);
-    } else if (whyEl) { whyEl.remove(); whyEl = null; }
     if (cd && cd.kind === "col") colPaint();
     placeKeys(had);
   }
