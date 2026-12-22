@@ -1,0 +1,9 @@
+# 보기 묶음 (메뉴 페이지 ↔ 보조창 ↔ 개별 페이지 한 벌)
+
+- `viewSet(자리, 명세, { go, notice })` → `{ show(자리 값), asideToggle, menu, destroy }`. 메뉴 파일(`menus/*.js`)은 명세만 넘긴다. 학생 목록(서버)과 시험판(`demo.html`)은 같은 묶음, 명세만 다르다.
+- 명세: `{ group, title, icon, tone, add, noun, tabs [{ label, icon }], load() → Promise{ ok, why, rows, cols }, text(줄, 열), value(줄, 열), save(줄, 열, 값), rowTitle(줄), rowSub(줄), item { tabs [{ label, icon, list?(줄) }] } }`
+- 열 선언: `{ key, label, input 입력기 이름, kind · ro … 입력기에 넘길 값, w · pinned · lead · align 표 열 값 }`. 입력기는 `inputs.js` 의 이름표 한 곳에서 고른다 — 표 칸 · 보조창 줄 · 개별 페이지 줄이 같이 바뀐다.
+- 조립: `page.js` 한 장이 메뉴 페이지도 개별 페이지도 된다(페이지 틀 `page/frame.js` + 탭 `tabs.js` + 도구 `tools.js` + 표 `table/` + 보조창 `page/aside.js` + 정보 줄 `info/`). 다른 것은 넘겨받는 값뿐.
+- 이동: 칸 한 번 = 보조창 · 보조창 ⤢ = 개별 페이지 · X · Esc · 경로 앞 마디 = 메뉴 페이지 · Alt+] = 보조창 · PageUp · PageDown = 앞 · 뒤 항목. 묶음은 `go` 로 주소만 바꾸고 부르는 쪽이 `show` 를 부른다(뒤로 · 앞으로가 그대로 돎).
+- 값은 한 곳: 표 · 보조창 · 개별 페이지가 `value` 로 읽고 `save` 로 고친다.
+- 시험: `node v4/view/demo.browser.mjs`(표 35 + 묶음 14 · 캡처는 `SHOTS=<폴더>`)

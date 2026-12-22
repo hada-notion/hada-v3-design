@@ -7,7 +7,7 @@ import { BRANCH } from "./server/branch.js";
 import { ROLE } from "./server/role.js";
 import { startGate, logout, switchBr, inApp, G } from "./entry/gate.js";
 import { routeOf, urlOf, home, see, subOrder, firstSub } from "./route.js";
-import { layout, layoutCss, fit } from "./frame/layout.js";
+import { layout, place, layoutCss, fit } from "./frame/layout.js";
 import { academy, academyMenu, academyCss } from "./frame/academy.js";
 import { topbar, topbarCss } from "./frame/topbar.js";
 import { profileMenu, profileCss } from "./frame/profile.js";
@@ -15,17 +15,23 @@ import { popoverCss } from "./frame/popover.js";
 import { sidebar, sidebarCss } from "./frame/sidebar.js";
 import { chat, chatCss } from "./frame/chat.js";
 import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js";
+import { toast } from "./frame/toast.js";
+import { viewSet } from "./view/set.js";
+import { studentList } from "./menus/student-list.js";
+
+// 메뉴 자리 → 그 화면의 명세(보기 묶음에 넘김). 화면은 메뉴가 바뀔 때 한 번 놓고, 틀이 다시 그려져도 그대로 둔다.
+const SCREEN = { "학생/학생 목록": studentList };
 
 const appEl = document.getElementById("app"), gateEl = document.getElementById("gate");
 // 틀 상태: 지금 메뉴(rs · ss) · 서브 메뉴 펼침(wide, suser = 직접 폄) · 채팅 펼침(chat, cuser) · 채팅 폭 · 창 폭 · 서랍 · 열린 메뉴
-const S = { rs: 0, ss: 0, wide: true, suser: false, chat: false, cuser: false, cw: N["틀-채팅-펼침"], vw: window.innerWidth, drawer: false, aca: false, prof: false };
+const S = { rs: 0, ss: 0, row: null, tab: "", wide: true, suser: false, chat: false, cuser: false, cw: N["틀-채팅-펼침"], vw: window.innerWidth, drawer: false, aca: false, prof: false };
 function vwTag() { const w = window.innerWidth; document.documentElement.dataset.vw = w <= N["폭-폰-끝"] ? "phone" : w <= N["폭-태블릿-끝"] ? "tablet" : "pc"; }
 function who() { const m = window.hadaMe || {}, n = G.name || "사용자", rl = ROLE.role() === "강사" ? "강사" : "관리자", cur = BRANCH.cur(), b = BRANCH.list().find((x) => x.i === cur);
   return { name: n, init: n.slice(0, 1), img: m.avatar || "", mail: G.user || "", role: rl, tone: rl === "강사" ? ["초록-2", "초록-6"] : ["파랑-1", "파랑-7-2"], where: cur === -1 ? "전체 관" : b ? b.name : "", open: S.prof }; }
 function paint() {
   if (!inApp()) return;
   const f = fit(S), wide = S.wide && !f.side, chatOn = S.chat && !f.chat, g = MENU[S.rs][0], subs = MENU[S.rs][1], me = who(), sideLabel = f.nar ? "메뉴 열기" : wide ? "사이드 메뉴 접기" : "사이드 메뉴 펴기";
-  put(appEl, layout({ side: wide, chat: chatOn, nar: f.nar, drawer: S.drawer, chatW: chatOn ? S.cw : N["틀-채팅-접힘"], parts: {
+  place(appEl, { side: wide, chat: chatOn, nar: f.nar, drawer: S.drawer, chatW: chatOn ? S.cw : N["틀-채팅-접힘"], parts: {
     academy: academy({ name: me.where, open: S.aca }),
     topbar: topbar({ sideOn: f.nar ? S.drawer : wide, sideLabel, prof: me }),
     sidebar: sidebar({ head: g, base: false, prog: null,
@@ -34,16 +40,24 @@ function paint() {
     chat: chat({ open: chatOn || (f.nar && S.chat), nar: f.nar, name: subs[S.ss][0], path: g + " › " + subs[S.ss][0], icon: subs[S.ss][1] }),
     bottombar: bottombar(BASE_KEYS),
     over: (S.aca ? academyMenu({ list: BRANCH.list(), cur: BRANCH.cur(), all: BRANCH.isAll() }) : "") + (S.prof ? profileMenu(me) : ""),
-  } }));
+  } });
+}
+// 본문 자리의 화면: 메뉴가 바뀌면(또는 다시 들어오면) 새로 놓고, 같은 메뉴 안에서는 자리(줄 · 탭)만 알린다
+let view = null, viewKey = "";
+function screen(fresh) {
+  const key = MENU[S.rs][0] + "/" + MENU[S.rs][1][S.ss][0], spec = SCREEN[key], body = appEl.querySelector(".fr-body");
+  if (fresh || key !== viewKey) { if (view) view.destroy(); viewKey = key;
+    view = spec ? viewSet(body, spec, { notice: toast, go: (loc, swap) => { const u = urlOf(S.rs, S.ss, loc.row, loc.tab); if (swap) { history.replaceState(null, "", u); fromHash(); } else location.hash = u; } }) : null; }
+  if (view) view.show({ row: S.row, tab: S.tab });
 }
 // 주소 → 지금 메뉴. 잘못된 주소 · 못 보는 칸이면 첫 화면(첫 메뉴의 첫 칸)
-function fromHash() { let R = routeOf(location.hash); if (!R || !see(R)) { R = home(); if (!see(R)) R = { rs: R.rs, ss: firstSub(R.rs) }; history.replaceState(null, "", urlOf(R.rs, R.ss)); } S.rs = R.rs; S.ss = R.ss; paint(); }
-function go(rs, ss) { S.drawer = false; S.aca = false; S.prof = false; const u = urlOf(rs, ss); if (location.hash === u) { S.rs = rs; S.ss = ss; paint(); } else location.hash = u; }
+function fromHash(fresh) { let R = routeOf(location.hash); if (!R || !see(R)) { R = home(); if (!see(R)) R = { rs: R.rs, ss: firstSub(R.rs) }; history.replaceState(null, "", urlOf(R.rs, R.ss)); } S.rs = R.rs; S.ss = R.ss; S.row = R.row || null; S.tab = R.tab || ""; paint(); screen(fresh); }
+function go(rs, ss) { S.drawer = false; S.aca = false; S.prof = false; const u = urlOf(rs, ss); if (location.hash === u) fromHash(); else location.hash = u; }
 const sideTog = () => { const f = fit(S); if (f.nar) { S.drawer = !S.drawer; return paint(); } const wide = S.wide && !f.side; S.wide = !wide; S.suser = S.wide; paint(); };
 const chatTog = () => { const f = fit(S), onNow = f.nar ? S.chat : S.chat && !f.chat; S.chat = !onNow; S.cuser = S.chat; paint(); };
 
 style(layoutCss); style(popoverCss); style(academyCss); style(topbarCss); style(profileCss); style(sidebarCss); style(chatCss); style(bottombarCss);
-vwTag();
+vwTag(); put(appEl, layout());
 on(appEl, "click", "data-act", {
   side: sideTog, chat: chatTog, drawerx: () => { S.drawer = false; paint(); },
   back: () => history.back(), fwd: () => history.forward(),
@@ -66,5 +80,5 @@ window.addEventListener("keydown", (e) => { if (!inApp()) return;
 startGate(gateEl, {
   onShow: (app) => { appEl.hidden = !app; },
   // 관을 고르면(fresh) 늘 첫 화면, 같은 탭 새로고침이면 주소 그대로
-  onEnter: (v, fresh) => { if (fresh) { const R = home(); history.replaceState(null, "", urlOf(R.rs, R.ss)); S.aca = false; S.prof = false; S.drawer = false; } fromHash(); },
+  onEnter: (v, fresh) => { if (fresh) { const R = home(); history.replaceState(null, "", urlOf(R.rs, R.ss)); S.aca = false; S.prof = false; S.drawer = false; } fromHash(true); },
 });

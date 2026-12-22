@@ -413,3 +413,13 @@ test('[1-2] 한글 조합이 시작되면(compose) 덮어쓰기로 입력창 —
   const ro = COLS.find((c) => c.ro);
   if (ro) assert.equal(pick(on(mk(['r1', ro.key]), { type: 'compose' }).fx, 'notice').row, 'r1');   /* 못 고치는 칸 = 이유 한 줄 */
 });
+
+test('[1-1] 보조창을 닫은 뒤(asideClosed) 같은 칸에서 Enter = 다시 보조창부터', () => {
+  let r = on(mk(['r1', 'grade']), key('Enter')); assert.equal(pick(r.fx, 'aside').row, 'r1');
+  r = on(r.s, { type: 'asideClosed' }); assert.deepEqual(r.fx, []);
+  r = on(r.s, key('Enter')); assert.equal(pick(r.fx, 'aside').row, 'r1'); assert.equal(pick(r.fx, 'open'), undefined);
+});
+
+test('Alt+글자 키는 글자로 받지 않음(틀 · 페이지 지름길 몫)', () => {
+  const r = on(mk(['r1', 'grade']), key(']', { alt: true })); assert.deepEqual(r.fx, []); assert.equal(pick(r.fx, 'open'), undefined);
+});

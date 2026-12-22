@@ -1,8 +1,8 @@
 // 빈 표 — 그리기 층. 작동 층(logic.mjs)의 그릴 값을 표로 그리고, DOM 일(누름 · 키 · 끌기 · 열 구분선 · 열 머리 · 굴림)을 이벤트로 넣고, 효과를 처리한다.
-//   table(box, o) → { send(ev), redraw(), focus(), state() }
+//   table(box, o) → { send(ev), redraw(), focus(), show(줄, 열) 그 칸이 보이게 굴림, state() }
 //     box = 표가 들어갈 상자(크기는 자리 몫). o = { rows [줄 열쇠], cols [작동 층 cols + label 열 이름 · align '오른쪽' · lead 이름 열(조금 굵게)], sel, multiCol, linkGo,
 //       text(줄 열쇠, 열 열쇠) → 칸에 보일 글, keys = 키를 받을 요소(입력기가 만든 쉬는 입력 요소 — 표는 고른 칸에 놓고 키만 듣는다),
-//       open(req) = 입력기 여는 함수, fx(효과) = 자리가 받을 효과(aside · copy · paste · clear · fill · undo · redo · notice · colWidth · colOrder …) }
+//       open(req) = 입력기 여는 함수, onSel(고른 칸) = 고른 칸이 바뀔 때, fx(효과) = 자리가 받을 효과(aside · copy · paste · clear · fill · undo · redo · notice · colWidth · colOrder …) }
 //     req = { row, col, how, text?, rows?, host 그 칸 상자, el 키 받는 요소, close(how: enter | tab | shift-tab | esc | blur) }
 //   표는 입력기를 모른다. 값도 모른다(글은 text 로 물어 그리기만 하고, 바꾸는 일은 효과로 알린다).
 // 모양 원본: tools/parts/tpl/table-grid.html(머리 줄 · 줄 · 칸 · 이유 한 줄) · tools/menus/parts/core/01-markup.txt(.tbx-* 모양) · tools/menus/parts/grid-lib.js(줄 높이 · 고정 열 선)
@@ -12,7 +12,7 @@ import { N } from "../values/values.js";
 import * as L from "./logic.mjs";
 
 export const tableCss = css`
-.tb{position:relative;overflow:auto;box-sizing:border-box;font-family:var(--글꼴-기본);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);background:var(--회색-1)}
+.tbx{position:relative;overflow:auto;box-sizing:border-box;font-family:var(--글꼴-기본);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);background:var(--회색-1)}
 .tb-in{position:relative;width:max-content;min-width:0}
 .tb-hr{display:grid;grid-template-columns:var(--w);align-items:center;position:sticky;top:0;z-index:var(--층-겹침);background:var(--회색-1)}
 .tb-hc{position:relative;box-sizing:border-box;padding:var(--간격-칸여백) var(--간격-묶음);font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);color:var(--회색-6);white-space:nowrap;cursor:pointer;user-select:none;touch-action:none}
@@ -24,6 +24,7 @@ export const tableCss = css`
 .tb-rs>i{width:var(--선-굵게);height:var(--크기-16);margin-top:var(--간격-칸여백);border-radius:var(--모서리-작은);background:var(--회색-3)}
 .tb-rs.on>i{background:var(--강조)}
 .tb-body{position:relative;isolation:isolate}
+.tb-gap{grid-column:span var(--w)}
 .tb-row{position:absolute;left:0;display:grid;grid-template-columns:var(--w);align-items:center;box-sizing:border-box;height:calc(var(--간격-칸여백) * 2 + var(--줄-21));border-top:var(--선-1) solid transparent;line-height:var(--크기-20);background:var(--회색-1);cursor:pointer}
 .tb-c{position:relative;align-self:stretch;box-sizing:border-box;min-width:0;display:flex;align-items:center;padding:0 var(--간격-묶음)}
 .tb-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -59,7 +60,7 @@ export function table(box, o) {
   let s = L.init({ rows: o.rows, cols: o.cols, sel: o.sel, multiCol: o.multiCol, linkGo: o.linkGo, rowH: ROW_H });
   let V = null, edit = null, noClick = false, cd = null, lastRs = null, raf = 0, headSig = "", whyEl = null;
   const keys = o.keys || null, rowEls = new Map();
-  box.classList.add("tb");
+  box.classList.add("tbx");   /* 상단바(.tb)와 이름이 겹치지 않게 */
   box.innerHTML = '<div class="tb-in"><div class="tb-hr" role="row"></div><div class="tb-body" role="rowgroup"></div></div>';
   const inn = box.firstChild, head = inn.firstChild, body = inn.lastChild;
   box.setAttribute("role", "grid");
@@ -73,7 +74,10 @@ export function table(box, o) {
   }
   function rowHtml(v, ri, key) {
     const R = v.range, cw = v.win.cols; let h = "";
-    for (let ci = cw.a; ci < cw.b; ci++) {
+    /* 열 나눠 그리기: 고정 열은 늘 그리고(왼쪽에 붙어 보임), 창 왼쪽에서 건너뛴 열은 그 열 수만큼 걸친 빈 자리 하나로 메움(--w = 건너뛴 열 수) */
+    const np = cw.on ? v.cols.findIndex((c) => !c.pinned) : 0, a = Math.max(cw.a, np < 0 ? 0 : np);
+    for (let ci = cw.on ? 0 : cw.a; ci < cw.b; ci++) {
+      if (cw.on && ci >= np && ci < a) { if (ci === np) h += '<span class="tb-gap" style="--w:' + (a - np) + '"></span>'; continue; }
       const c = v.cols[ci], m = meta[c.key], q = L.cellAt(v, ri, ci), many = !!q.edge, first = !!R && ri === R.r0 && ci === R.c0;
       const cls = "tb-c" + (c.pinned ? " pin" : "") + (c.lastPinned ? " pinl" : "") + (m.align === "오른쪽" ? " right" : "") + (m.lead ? " lead" : "")
         + (q.sel && !many && v.selBg ? " sel" : "") + (many ? " rg" + (q.sel ? " rga" : "") : "") + (first ? " r0" : "")
@@ -138,7 +142,7 @@ export function table(box, o) {
     const c = v.cols[ci];
     if (!c.pinned) {   /* 옆으로: 고정 열에 가리지 않게 · 오른쪽 끝에 잘리지 않게 */
       let x = 0, pw = 0; v.cols.forEach((q, i) => { if (i < ci) x += q.w; if (q.pinned) pw += q.w; });
-      if (x - box.scrollLeft < pw) box.scrollLeft = x - pw; else if (x + c.w - box.scrollLeft > box.clientWidth) box.scrollLeft = x + c.w - box.clientWidth;
+      if (x - box.scrollLeft < pw) box.scrollLeft = x - pw; else if (x + c.w + HANDLE_HIT - box.scrollLeft > box.clientWidth) box.scrollLeft = x + c.w + HANDLE_HIT - box.clientWidth;   /* 칸 오른쪽 아래 채우기 손잡이까지 보이게 */
     }
     s = L.on(s, viewport()).s; draw();
   }
@@ -165,7 +169,11 @@ export function table(box, o) {
       else if (o.fx) o.fx(f);
     }
   }
-  function send(ev, e) { const r = L.on(s, ev); s = r.s; draw(); apply(r.fx, e); return r.fx; }
+  function send(ev, e) {
+    const a = s.sel, r = L.on(s, ev); s = r.s; draw(); apply(r.fx, e);
+    if (o.onSel && (a ? !s.sel || a.row !== s.sel.row || a.col !== s.sel.col : !!s.sel)) o.onSel(s.sel);   /* 고른 칸이 바뀜 — 자리가 따라 할 일(보조창의 같은 칸 줄 고르기) */
+    return r.fx;
+  }
 
   // ── 누름 · 끌기 ──
   function hit(el) { const c = el && el.closest ? el.closest(".tb-c") : null; if (!c || !body.contains(c)) return null; const ri = +c.parentElement.dataset.ri, ci = +c.dataset.ci, col = V.cols[ci]; return col && s.rows[ri] !== undefined ? { ri, ci, row: s.rows[ri], col: col.key } : null; }
@@ -256,5 +264,5 @@ export function table(box, o) {
   const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(onView) : null; if (ro) ro.observe(box);
 
   draw(); s = L.on(s, viewport()).s; draw();
-  return { el: box, send, redraw: draw, focus, state: () => s, destroy() { if (ro) ro.disconnect(); box.removeEventListener("scroll", onView); } };
+  return { el: box, send, redraw: draw, focus, show: scrollToCell, state: () => s, destroy() { if (ro) ro.disconnect(); box.removeEventListener("scroll", onView); } };
 }
