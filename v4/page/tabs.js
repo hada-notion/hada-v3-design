@@ -1,4 +1,4 @@
-// 탭 줄 — 탭 이름 + 탭 아이콘(숫자 없음). tabs({ tabs [{ label, icon }], cur }) → 글 · 눌림 이름(data-pg): tab(data-i)
+// 탭 줄 — 탭 이름 + 탭 아이콘(숫자 없음 · 보조창은 아이콘도 없음). tabs({ tabs [{ label, icon? }], cur }) → 글 · 눌림 이름(data-pg): tab(data-i)
 // 원본: tools/menus/parts/title-row.html 보기 탭(role=tablist — 높이 44 · 사이 4 · 아이콘 16 · 고른 탭 굵게 + 아래 2 굵기 강조 줄) · 숫자 없음 = 서버 저장소 docs/결정/화면/탭-숫자-없음.md
 import { css, esc } from "../core/dom.js";
 import { icon } from "../icons/icon.js";
@@ -8,4 +8,4 @@ export const tabsCss = css`
 .pt-b[aria-selected="true"]{font-weight:var(--굵기-700);color:var(--회색-9)}
 .pt-b[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:calc(var(--선-1) - var(--선-굵게));height:var(--선-굵게);background:var(--강조)}
 `;
-export const tabs = (o) => '<div class="pt" role="tablist" aria-label="보기 탭">' + o.tabs.map((t, i) => '<button type="button" class="pt-b" role="tab" data-pg="tab" data-i="' + i + '" aria-selected="' + (i === o.cur ? "true" : "false") + '">' + icon(t.icon, 16, 2) + esc(t.label) + "</button>").join("") + "</div>";
+export const tabs = (o) => '<div class="pt" role="tablist" aria-label="보기 탭">' + o.tabs.map((t, i) => '<button type="button" class="pt-b" role="tab" data-pg="tab" data-i="' + i + '" aria-selected="' + (i === o.cur ? "true" : "false") + '">' + (t.icon ? icon(t.icon, 16, 2) : "") + esc(t.label) + "</button>").join("") + "</div>";

@@ -1,7 +1,7 @@
 // 표 칸의 닫힌 모습 한 곳 — 입력기가 보이는 꼴(inputs.js 의 cell)에 줄 아이콘 · 추정 값을 얹어 표에 넘길 글(HTML)을 만든다. 표는 이 글을 그리기만 한다.
 //   cellAlign(열 선언) → 표 열의 정렬(열 선언의 align 이 먼저, 없으면 입력기가 정한 것 — 숫자 · 금액 · 단위 = 오른쪽)
 //   cellHtml(열 선언, 값, { text 글로 본 값, icon 줄 아이콘 { icon, tone }(이름 열에만), est 추정 값 글(있으면 값 대신 흐린 글 '…(추정)'), bad 틀린 값 { t 적힌 글, err 까닭, on 고른 칸 }(적힌 글 그대로 + 빨간 테두리 · 고르면 아래에 까닭) }) → 글(HTML) 또는 null(= 표가 글 그대로)
-//   cellWidth(열 선언, 몇째 열) → 너비를 정한 열 선언 · cellOpen(열 선언, 표가 준 req, { value 지금 값, of(열) 그 줄의 다른 칸 값, put(값) 저장(범위면 범위의 줄 모두 — req.rows), notice, over(닫힘), esc(버리고 닫힘) }) = 그 칸의 입력기를 열어 표와 이음
+//   cellWidth(열 선언) → 너비를 정한 열 선언 · cellOpen(열 선언, 표가 준 req, { value 지금 값, of(열) 그 줄의 다른 칸 값, put(값) 저장(범위면 범위의 줄 모두 — req.rows), notice, over(닫힘), esc(버리고 닫힘) }) = 그 칸의 입력기를 열어 표와 이음
 // 규칙: 서버 저장소 docs/기준/화면/상태.md 2장(추정 값 = 흐린 글 '(추정)') · docs/결정/화면/줄-아이콘.md
 // 모양 원본: tools/parts/tpl/table-grid.html(이름 칸 = 아이콘 상자 + 간격-기본 + 이름) · tools/menus/parts/info-lib.js(ivDim 흐린 글 회색-5)
 import { css, esc, style } from "../core/dom.js";
@@ -20,10 +20,10 @@ export const cellCss = css`
 .ed .cl-bad{display:none}
 `;
 export const cellAlign = (c) => { const I = inputOf(c); return c.align || (I.align ? I.align(c) : ""); };
-/* 너비를 정하지 않은 열 = 열 이름이 다 보이는 너비(글자 수 × 글자 크기 + 칸 여백) — 적어도 그 입력기의 기본 너비. 더 좁히는 것은 끌어서, 입력기의 최소 너비(minW — 값이 다 보이는 폭)까지 */
-export function cellWidth(c, i) {
+/* 너비를 정하지 않은 열 = 열 이름이 다 보이는 너비(글자 수 × 글자 크기 + 칸 여백) — 적어도 그 입력기의 기본 너비. 이름 열은 줄 아이콘과 넓은 왼쪽 여백만큼 더. 더 좁히는 것은 끌어서, 입력기의 최소 너비(minW — 값이 다 보이는 폭)까지 */
+export function cellWidth(c) {
   const I = inputOf(c), minW = I.minW ? I.minW(c) : 0;
-  return Object.assign({ minW, w: Math.max(I.w || N["크기-120"], minW, String(c.label).length * N["글자-14"] + N["간격-묶음"] * 2 + N["간격-칸여백"]) + (i ? 0 : N["간격-틀"] - N["간격-묶음"]) }, c);
+  return Object.assign({ minW, w: Math.max(I.w || N["크기-120"], minW, String(c.label).length * N["글자-14"] + N["간격-묶음"] * 2 + N["간격-칸여백"]) + (c.lead ? N["간격-틀"] - N["간격-묶음"] + N["크기-20"] + N["간격-기본"] : 0) }, c);
 }
 export function cellOpen(c, req, x) {
   const I = inputOf(c); let shut = false;

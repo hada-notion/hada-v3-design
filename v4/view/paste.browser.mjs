@@ -107,7 +107,7 @@ await t('이름 빈 새 줄: 빨간 이름 칸으로 남고 보내지 않음 · 
 });
 await t('새로 고침: 저장 안 된 것이 남았을 때만 되물음', async () => {
   let n = 0; const ear = (d) => { n++; d.accept(); }; page.on('dialog', ear); const again = async () => { await page.reload(); await page.waitForFunction(() => window.F && F.tbl); await page.waitForSelector('.tb-row'); };
-  await page.locator(M + 'button.tb-end').click(); await wait(); await again(); eq(n, 0, '빈 줄은 묻지 않음'); await pick(0, '생년월일'); await drop([['120520']]); eq(await reds(), 1); await again(); eq(n, 1); page.off('dialog', ear);
+  await page.locator(M + '[data-add]').click(); await wait(); await again(); eq(n, 0, '빈 줄은 묻지 않음'); await pick(0, '생년월일'); await drop([['120520']]); eq(await reds(), 1); await again(); eq(n, 1); page.off('dialog', ear);
 });
 await t('이미 있는 학생: 이름 + 번호 · 이름 + 생년월일 · 붙인 줄끼리도 뺌 · 다른 관 학생은 남기고 알림 · 그래도 추가', async () => {
   await page.evaluate((p) => { F.away = [{ name: '예시 넷', p }]; }, ph(4).replace(/-/g, '')); await drop([['이름', '생년월일', '학생 연락처'], ['예시 하나', '', ph(1)], ['예시 둘', '2013.05.02', ''], ['예시 셋', '', ph(3)], ['예시 셋', '', ph(3)], ['예시 넷', '', ph(4)]]);

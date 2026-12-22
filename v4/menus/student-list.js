@@ -48,7 +48,7 @@ const COLS = {
   "수강생번호": auto("학생 번호"), "형제": auto("형제"),
   "보호자메모": guard("보호자 메모"),
   "특이사항": { label: "특이사항", input: "긴글", max: 2000, c: "remarks" },   /* 계속 알아 둘 것 */
-  "메모": { label: "학부모 요청사항", input: "긴글", max: 2000, c: "memo" },   /* 신청서에 학부모가 적은 말(전화 · 방문 문의는 직원이 대신 적음) — 특이사항과 다른 칸. 대표 261223 */
+  "메모": { label: "요청사항", names: ["학부모 요청사항"], input: "긴글", max: 2000, c: "memo" },   /* 신청서에 학부모가 적은 말(전화 · 방문 문의는 직원이 대신 적음) — 특이사항과 다른 칸. 대표 261223 */
 };
 
 const STU = serverRows((op) => SRV.call(op), { view: "학생목록", eq: "학생id", table: "students", base: () => ({ branch_id: window.hadaMe.branches[BRANCH.cur()].id }), cols: COLS });
@@ -108,7 +108,7 @@ export const studentList = {
   make: { need: [NAME], unit: "명", add: STU.add, sync: STU.sync, why: noAdd, keys: (v) => sameKeys(v[NAME], [v[TEL]], String(v[BIRTH] || "").includes(EST) ? "" : v[BIRTH]), have, find: (vs) => findStudents((q) => SRV.call(q), vs.map((v) => ({ name: v[NAME], phones: [v[TEL]].filter(Boolean) }))) },
   drop: { label: "삭제", sub: "휴지통으로", done: "휴지통으로 이동했습니다" },
   jobs: [Object.assign({ label: "생년월일로 맞추기" }, fit("birth", BIRTH))],
-  rowTitle: (row) => STU.val(row, NAME), rowSub: () => "", rowIcon, rowState, est,
+  rowTitle: (row) => STU.val(row, NAME), rowSub: (row) => [STU.val(row, "학교"), STU.val(row, GRADE)].filter(Boolean).join(" · "), rowIcon, rowState, est,
   item: { tabs: [{ label: "정보", icon: "doc" }],
     /* 묶음과 차례(대표 261223 — 결정 정보-탭-묶음과-순서). 적히지 않은 열은 맨 끝에 */
     groups: [{ title: "기본", cols: [NAME, "수강생번호", "학교", GRADE, "성별", BIRTH, TEL, "주소", "특이사항"] }, { title: "학적", subs: [SCH.D] }, { title: "가족", subs: FAM }, { title: "문의", cols: ["문의일", "문의경로", "보류", "메모"] }],
