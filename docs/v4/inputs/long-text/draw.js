@@ -7,9 +7,9 @@
 // 자리가 무엇인지 모른다. 자리마다 다른 것은 넘겨받는 값(size · 상자)뿐이다.
 // 모양 원본: tools/parts/tpl/long-text.html(보기 = 줄 바꿈 그대로 · 더 보기 단추 / 입력칸) · tools/menus/parts/prop-lib.js propLongCss(흰 바탕 · 세로 손잡이)
 //   · propLongFit(글 높이와 기억한 높이 중 큰 쪽) · propLongBind(손잡이를 끈 뒤 높이 기억) · tools/parts/gen-p23.cjs(채움 칸 자리 표시 · 글자 수 '24/50')
-import { css, esc, style } from "../../core/dom.js?v=75944f77";
-import { textCss } from "../text/draw.js?v=75944f77";   /* 오류 한 줄(.in-t-err)은 ① 글의 모양을 같이 쓴다 */
-import * as L from "./logic.mjs?v=75944f77";
+import { css, esc, style } from "../../core/dom.js?v=a913827e";
+import { textCss } from "../text/draw.js?v=a913827e";   /* 오류 한 줄(.in-t-err)은 ① 글의 모양을 같이 쓴다 */
+import * as L from "./logic.mjs?v=a913827e";
 
 export const longCss = css`
 .in-lt{position:relative;min-width:0;color:var(--ink)}
@@ -32,7 +32,7 @@ export const longCss = css`
 .in-lt.ed .in-lt-foot.on{display:flex}
 .in-lt.ed.sz-cell .in-lt-foot{padding:var(--간격-붙임) var(--간격-기본) var(--간격-기본)}
 .in-lt-fs{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:var(--간격-붙임)}
-.in-lt-f{box-sizing:border-box;height:var(--크기-24);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-6);background:var(--회색-1);box-shadow:inset 0 0 0 var(--선-1) var(--회색-3);color:var(--강조-진함);font-family:inherit;font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);line-height:1;white-space:nowrap;cursor:pointer}
+.in-lt-f{box-sizing:border-box;height:var(--크기-24);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);background:var(--회색-1);box-shadow:inset 0 0 0 var(--선-1) var(--회색-3);color:var(--강조-진함);font-family:inherit;font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);line-height:1;white-space:nowrap;cursor:pointer}
 .in-lt-n{flex:none;margin-left:auto;font-size:var(--글자-11);color:var(--회색-6)}
 `;
 const tone = (name) => (name === "없음" ? "transparent" : "var(--" + name + ")");

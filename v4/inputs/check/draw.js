@@ -17,9 +17,9 @@ export const checkCss = css`
 .in-k.sz-cell{position:absolute;left:0;top:0;width:100%;height:100%;min-height:0}
 .in-k button,.in-k-cell button{margin:0;font-family:inherit;cursor:pointer;outline:none}
 .in-k.ro button{cursor:default}
-.in-k-b{flex:none;box-sizing:border-box;width:var(--크기-20);height:var(--크기-20);display:flex;align-items:center;justify-content:center;padding:0;border:var(--선-1-5) solid var(--회색-4);border-radius:var(--모서리-5);background:transparent;color:var(--강조-위글자)}
+.in-k-b{flex:none;box-sizing:border-box;width:var(--크기-20);height:var(--크기-20);display:flex;align-items:center;justify-content:center;padding:0;border:var(--선-1-5) solid var(--회색-4);border-radius:var(--모서리-4);background:transparent;color:var(--강조-위글자)}
 .in-k-b.on{border-color:var(--강조);background:var(--강조)}
-.in-k-chip{flex:none;box-sizing:border-box;display:inline-flex;align-items:center;min-width:var(--크기-32);height:var(--크기-24);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-6);font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);line-height:1;white-space:nowrap;background:var(--bg);color:var(--ink)}
+.in-k-chip{flex:none;box-sizing:border-box;display:inline-flex;align-items:center;min-width:var(--크기-32);height:var(--크기-24);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);line-height:1;white-space:nowrap;background:var(--bg);color:var(--ink)}
 .in-k-chip.off{box-shadow:inset 0 0 0 var(--선-1) var(--회색-3)}
 .in-k button:focus-visible{box-shadow:0 0 0 var(--선-굵게) var(--회색-1),0 0 0 calc(var(--선-굵게) * 2) var(--강조)}
 .in-k-cell{display:flex;align-items:center;gap:var(--간격-붙임)}

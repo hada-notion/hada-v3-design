@@ -9,7 +9,7 @@ export const sidebarCss = css`
 .sd{grid-column:1;grid-row:2;box-sizing:border-box;display:flex;min-height:0;border-right:var(--선-구분);overflow:hidden}
 .sd-rail{width:var(--크기-80);flex:none;box-sizing:border-box;padding:var(--간격-칸여백) var(--간격-기본) var(--간격-기본);display:flex;flex-direction:column;gap:var(--간격-붙임);background:var(--회색-1);border-right:var(--선-1) solid var(--틀-고리);overflow-y:auto}
 [data-root][data-side="fold"]:not([data-nar="1"]) .sd-rail{border-right:0}
-.sd-r{position:relative;flex:none;border:0;font-family:inherit;cursor:pointer;height:var(--크기-56);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--간격-붙임);border-radius:var(--모서리-기본);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);font-weight:var(--굵기-500);color:var(--회색-8);background:transparent;white-space:nowrap}
+.sd-r{position:relative;flex:none;border:0;font-family:inherit;cursor:pointer;height:var(--크기-56);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--간격-붙임);border-radius:var(--모서리-4);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);font-weight:var(--굵기-500);color:var(--회색-8);background:transparent;white-space:nowrap}
 .sd-r[aria-current="page"]{font-weight:var(--굵기-700);color:var(--강조);background:var(--강조-연한바탕)}
 .sd-dot{position:absolute;top:var(--간격-기본);right:var(--간격-칸여백);width:var(--크기-6);height:var(--크기-6);border-radius:var(--모서리-둥근);background:var(--강조)}
 .sd-sub{width:var(--크기-200);flex:none;display:flex;flex-direction:column;box-sizing:border-box;padding:var(--간격-묶음) var(--간격-칸여백) var(--간격-칸여백);background:var(--바탕-종이)}
@@ -21,7 +21,7 @@ export const sidebarCss = css`
 .sd-prog span{flex:none;font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);color:var(--초록-6)}
 .sd-list{display:flex;flex-direction:column;gap:var(--간격-붙임);flex:1;min-height:0;overflow-y:auto}
 .sd-grp{flex:none;padding:var(--간격-10) var(--간격-칸여백) var(--간격-2);font-size:var(--글자-11);font-weight:var(--굵기-700);color:var(--회색-5);white-space:nowrap}
-.sd-s{width:100%;flex:none;border:0;font-family:inherit;color:inherit;cursor:pointer;text-align:left;height:var(--크기-40);display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-칸여백);border-radius:var(--모서리-기본);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);font-weight:var(--굵기-500);background:transparent;white-space:nowrap}
+.sd-s{width:100%;flex:none;border:0;font-family:inherit;color:inherit;cursor:pointer;text-align:left;height:var(--크기-40);display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-칸여백);border-radius:var(--모서리-4);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);font-weight:var(--굵기-500);background:transparent;white-space:nowrap}
 .sd-s[aria-current="page"]{font-weight:var(--굵기-700);background:var(--틀-고리)}
 .sd-s>svg{flex:none;display:block}
 .sd-s>b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:inherit}
@@ -29,7 +29,7 @@ export const sidebarCss = css`
 .sd-s[aria-current="page"] .sd-num{background:var(--강조);color:var(--회색-1)}
 .sd-mark{flex:none;font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6);display:inline-flex;align-items:center}
 .sd-tip{flex:none;margin:var(--간격-칸여백) var(--간격-기본) 0 var(--간격-칸여백);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);line-height:1.5;color:var(--회색-5);white-space:nowrap;letter-spacing:var(--자간-좁힘)}
-.sd-edit{border:0;background:transparent;font-family:inherit;cursor:pointer;width:100%;text-align:left;height:var(--크기-40);display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-칸여백);border-radius:var(--모서리-기본);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-6);white-space:nowrap}
+.sd-edit{border:0;background:transparent;font-family:inherit;cursor:pointer;width:100%;text-align:left;height:var(--크기-40);display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-칸여백);border-radius:var(--모서리-4);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-6);white-space:nowrap}
 .sd-edit svg{flex:none}
 .sd-out{display:none}
 [data-root][data-nar="1"] .sd{top:var(--틀-상단);bottom:0;background:var(--회색-1)}

@@ -6,31 +6,31 @@
 //   꼴이나 크기가 안 맞아 뺀 파일 · 올리지 못한 파일의 이유는 칸 아래 한 줄(role=alert)로 그린다(자리에 넘기지 않음).
 //   못 고치는 칸은 놓는 자리 · 단추 · × 가 없다 — 한 번 누름은 고르기만, 두 번 누름 · Enter · Space · 끌어 놓기는 이유 한 줄(notice), 자물쇠 · 계산 아이콘은 칸을 골랐을 때만 보인다.
 // 모양 원본: tools/parts/tpl/file-cell.html(아이콘 + 이름 + 크기 · 올리는 중 막대) · tools/parts/form-tpl.html 사진 줄(미리보기 · 사진 업로드/사진 바꾸기 단추) · tools/menus/parts/field-lib.js filePick(고르기 창) · 서버 저장소 시안 Inputs.dc.html ⑦(놓는 자리 · 파일 줄 · ×)
-import { css, style, esc, put, on } from "../../core/dom.js?v=75944f77";
-import { icon } from "../../icons/icon.js?v=75944f77";
-import * as L from "./logic.mjs?v=75944f77";
+import { css, style, esc, put, on } from "../../core/dom.js?v=a913827e";
+import { icon } from "../../icons/icon.js?v=a913827e";
+import * as L from "./logic.mjs?v=a913827e";
 
 export const fileCss = css`
-.in-f{position:relative;box-sizing:border-box;width:100%;min-width:0;display:flex;flex-direction:column;gap:var(--간격-8);border-radius:var(--모서리-8);outline:none;color:var(--회색-9)}
+.in-f{position:relative;box-sizing:border-box;width:100%;min-width:0;display:flex;flex-direction:column;gap:var(--간격-8);border-radius:var(--모서리-4);outline:none;color:var(--회색-9)}
 .in-f.ro:focus-visible{box-shadow:0 0 0 var(--선-1) var(--강조)}
 .in-f-pick{display:none}
-.in-f-drop{box-sizing:border-box;height:var(--크기-112);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--간격-4);border:var(--선-점선);border-color:var(--ink);border-radius:var(--모서리-10);background:var(--bg);color:var(--회색-6);font-size:var(--글자-13);cursor:pointer;outline:none}
+.in-f-drop{box-sizing:border-box;height:var(--크기-112);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--간격-4);border:var(--선-점선);border-color:var(--ink);border-radius:var(--모서리-4);background:var(--bg);color:var(--회색-6);font-size:var(--글자-13);cursor:pointer;outline:none}
 .in-f-drop.over{color:var(--강조)}
 .in-f-drop:focus-visible{border:var(--선-선택)}
 .in-f-body{min-width:0;display:flex;flex-direction:column;gap:var(--간격-8)}
 .in-f-rows{display:flex;flex-direction:column;gap:var(--간격-4)}
 .in-f-rows:empty{display:none}
-.in-f-row{box-sizing:border-box;min-width:0;height:var(--크기-36);display:flex;align-items:center;gap:var(--간격-8);padding:0 var(--간격-4) 0 var(--간격-10);border-radius:var(--모서리-8);background:var(--바탕-종이);font-size:var(--글자-13);color:var(--ink);white-space:nowrap}
+.in-f-row{box-sizing:border-box;min-width:0;height:var(--크기-36);display:flex;align-items:center;gap:var(--간격-8);padding:0 var(--간격-4) 0 var(--간격-10);border-radius:var(--모서리-4);background:var(--바탕-종이);font-size:var(--글자-13);color:var(--ink);white-space:nowrap}
 .in-f-row>svg{flex:none;color:var(--회색-6)}
 .in-f-n{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .in-f-size{flex:none;font-size:var(--글자-12);color:var(--회색-6)}
 .in-f-bar{flex:none;width:var(--크기-40);height:var(--크기-3);background:var(--회색-2)}
 .in-f-bar i{display:block;height:100%;width:var(--w);background:var(--bg)}
-.in-f-x{flex:none;margin:0 0 0 auto;width:var(--크기-28);height:var(--크기-28);padding:0;border:0;border-radius:var(--모서리-6);background:transparent;color:var(--회색-6);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.in-f-x{flex:none;margin:0 0 0 auto;width:var(--크기-28);height:var(--크기-28);padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-6);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .in-f-x:hover{background:var(--회색-2);color:var(--회색-9)}
 .in-f-none{min-height:var(--크기-36);display:flex;align-items:center;font-size:var(--글자-13);color:var(--회색-6)}
 .in-f-photo{display:flex;align-items:center;gap:var(--간격-묶음)}
-.in-f-pic{position:relative;flex:none;box-sizing:border-box;width:var(--크기-160);height:var(--크기-90);overflow:hidden;border-radius:var(--모서리-기본);background:var(--회색-1);box-shadow:0 0 0 var(--선-1) var(--회색-2);color:var(--회색-4);font-size:var(--글자꼴-본문-크기);display:flex;align-items:center;justify-content:center;outline:none}
+.in-f-pic{position:relative;flex:none;box-sizing:border-box;width:var(--크기-160);height:var(--크기-90);overflow:hidden;border-radius:var(--모서리-4);background:var(--회색-1);box-shadow:0 0 0 var(--선-1) var(--회색-2);color:var(--회색-4);font-size:var(--글자꼴-본문-크기);display:flex;align-items:center;justify-content:center;outline:none}
 .in-f-pic.sq{width:var(--크기-96);height:var(--크기-96)}
 .in-f-pic.can{cursor:pointer}
 .in-f-pic.ini{background:var(--회색-2);color:var(--회색-6);font-size:var(--글자-20);font-weight:var(--굵기-600)}
@@ -38,7 +38,7 @@ export const fileCss = css`
 .in-f-pic img{width:100%;height:100%;object-fit:cover;display:block}
 .in-f-pic .in-f-bar{position:absolute;left:0;bottom:0;width:100%;background:transparent}
 .in-f-btns{display:flex;flex-direction:column;gap:var(--간격-기본)}
-.in-f-btn{height:var(--크기-28);margin:0;padding:0 var(--간격-칸여백);border:var(--선-테두리);border-radius:var(--모서리-기본);background:var(--회색-1);font-family:inherit;font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);color:var(--회색-8);white-space:nowrap;cursor:pointer}
+.in-f-btn{height:var(--크기-28);margin:0;padding:0 var(--간격-칸여백);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1);font-family:inherit;font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);color:var(--회색-8);white-space:nowrap;cursor:pointer}
 .in-f-btn.del{color:var(--빨강-7)}
 .in-f-ro{position:absolute;right:var(--간격-8);top:var(--간격-11);display:none;color:var(--회색-6)}
 .in-f:focus .in-f-ro{display:flex}

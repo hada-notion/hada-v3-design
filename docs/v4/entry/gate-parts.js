@@ -2,9 +2,9 @@
 // 원본: 부품 tools/app/gate-parts.js(GP.*) · 모양 tools/build-app.cjs 입구 모양(.g-*, 원본 368~527줄).
 // 걷은 것: 관 외관 사진(ph · phbtn · phdlg · cam — 예시 사진과 기기 저장에 기대던 것) · 배포 매뉴얼 읽기 칸(read · ext · wait) · 꼬리표(tag).
 // 눌림 이름 = data-act, 입력 이름 = data-in. 입구의 글 칸(GP.input) · 로그인 유지 체크(GP.keep)는 여기서만 그린다.
-import { css, esc } from "../core/dom.js?v=75944f77";
-import { icon } from "../icons/icon.js?v=75944f77";
-import { LOGO } from "../icons/logo.js?v=75944f77";
+import { css, esc } from "../core/dom.js?v=a913827e";
+import { icon } from "../icons/icon.js?v=a913827e";
+import { LOGO } from "../icons/logo.js?v=a913827e";
 export const gateCss = css`
 #gate{position:fixed;inset:0;z-index:var(--층-팝오버);display:flex;align-items:center;justify-content:center;background:var(--회색-1-2);color:var(--회색-9);font-family:var(--글꼴-기본);overflow:auto}
 #gate[hidden]{display:none}
@@ -22,14 +22,14 @@ export const gateCss = css`
 .g-feat li>span:last-child{display:flex;flex-direction:column;gap:var(--간격-붙임)}
 .g-feat b{font-size:var(--글자꼴-소제목-크기);font-weight:var(--글자꼴-소제목-굵기)}
 .g-feat b+span{font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-6)}
-.g-fi{width:var(--크기-40);height:var(--크기-40);flex:none;border-radius:var(--모서리-큰);background:var(--강조-연한바탕);color:var(--강조);display:flex;align-items:center;justify-content:center}
+.g-fi{width:var(--크기-40);height:var(--크기-40);flex:none;border-radius:var(--모서리-4);background:var(--강조-연한바탕);color:var(--강조);display:flex;align-items:center;justify-content:center}
 .g-foot{font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6)}
 .g-side{position:relative;flex:1;display:flex;align-items:center;justify-content:center;overflow:auto}
 .g-rlogo{display:none;color:var(--회색-9)}
 .g-rlogo svg,.g-blogo svg{width:var(--크기-120);height:auto;display:block}
 .g-hi{font-size:var(--글자꼴-안내글-크기);font-weight:var(--글자꼴-안내글-굵기);color:var(--회색-6)}
 .g-stats{display:flex;gap:var(--간격-칸여백);margin-top:var(--간격-틀)}
-.g-stat{flex:1;box-sizing:border-box;padding:var(--간격-묶음) var(--간격-묶음);border-radius:var(--모서리-큰);background:var(--회색-1);display:flex;flex-direction:column;gap:var(--간격-붙임)}
+.g-stat{flex:1;box-sizing:border-box;padding:var(--간격-묶음) var(--간격-묶음);border-radius:var(--모서리-4);background:var(--회색-1);display:flex;flex-direction:column;gap:var(--간격-붙임)}
 .g-stat b{font-size:var(--글자꼴-타이틀-크기);font-weight:var(--글자꼴-타이틀-굵기);line-height:1.2}
 .g-stat span{font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-6)}
 .g-bot{display:flex;align-items:center;justify-content:space-between;gap:var(--간격-묶음)}
@@ -37,19 +37,19 @@ export const gateCss = css`
 html[data-vw="phone"] .g-hero,html[data-vw="tablet"] .g-hero{display:none}
 html[data-vw="phone"] .g-rlogo,html[data-vw="tablet"] .g-rlogo,html[data-vw="phone"] .g-nar,html[data-vw="tablet"] .g-nar{display:block}
 .g-top{position:absolute;top:0;right:var(--간격-틀);height:var(--크기-55);display:flex;align-items:center;z-index:var(--층-입구-머리)}
-.g-aca{box-sizing:border-box;border:var(--선-1) solid var(--회색-2-2);border-radius:var(--모서리-큰);background:var(--회색-1);width:100%;min-height:var(--크기-72);padding:var(--간격-칸여백) var(--간격-묶음);display:flex;align-items:center;gap:var(--간격-묶음);cursor:pointer;text-align:left;font-family:inherit;font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:inherit}
+.g-aca{box-sizing:border-box;border:var(--선-1) solid var(--회색-2-2);border-radius:var(--모서리-4);background:var(--회색-1);width:100%;min-height:var(--크기-72);padding:var(--간격-칸여백) var(--간격-묶음);display:flex;align-items:center;gap:var(--간격-묶음);cursor:pointer;text-align:left;font-family:inherit;font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:inherit}
 .g-aca:hover{background:var(--회색-1-3)}
 .g-aca.on{border-color:var(--브랜드);background:var(--회색-1-6)}
-.g-ini{width:var(--크기-40);height:var(--크기-40);border-radius:var(--모서리-큰);display:flex;align-items:center;justify-content:center;font-size:var(--글자꼴-소제목-크기);font-weight:var(--글자꼴-소제목-굵기);flex:none;background:var(--bg);color:var(--ink)}
+.g-ini{width:var(--크기-40);height:var(--크기-40);border-radius:var(--모서리-4);display:flex;align-items:center;justify-content:center;font-size:var(--글자꼴-소제목-크기);font-weight:var(--글자꼴-소제목-굵기);flex:none;background:var(--bg);color:var(--ink)}
 .g-col{width:var(--크기-380);display:flex;flex-direction:column;align-items:center;gap:var(--간격-틀)}
-.g-card{box-sizing:border-box;border:var(--선-1) solid var(--회색-2-2);border-radius:var(--모서리-큰);background:var(--회색-1);width:100%;padding:var(--간격-틀);display:flex;flex-direction:column;gap:var(--간격-묶음)}
-.g-btn{height:var(--크기-48);padding:0 var(--간격-묶음);border:var(--선-1) solid var(--회색-3);border-radius:var(--모서리-기본);background:var(--회색-1);display:flex;align-items:center;justify-content:center;gap:var(--간격-칸여백);font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);color:var(--회색-9);cursor:pointer;font-family:inherit}
+.g-card{box-sizing:border-box;border:var(--선-1) solid var(--회색-2-2);border-radius:var(--모서리-4);background:var(--회색-1);width:100%;padding:var(--간격-틀);display:flex;flex-direction:column;gap:var(--간격-묶음)}
+.g-btn{height:var(--크기-48);padding:0 var(--간격-묶음);border:var(--선-1) solid var(--회색-3);border-radius:var(--모서리-4);background:var(--회색-1);display:flex;align-items:center;justify-content:center;gap:var(--간격-칸여백);font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);color:var(--회색-9);cursor:pointer;font-family:inherit}
 .g-btn:hover{background:var(--회색-1-3)}
 .g-btn img{width:var(--크기-20);height:var(--크기-20);display:block}
-.g-err{padding:var(--간격-칸여백) var(--간격-칸여백);border-radius:var(--모서리-기본);background:var(--빨강-2);color:var(--빨강-7);font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);line-height:1.6}
-.g-link{display:inline-flex;align-items:center;gap:var(--간격-기본);height:var(--크기-32);padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-기본);background:transparent;font-family:inherit;font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);color:var(--회색-6);cursor:pointer;text-decoration:none}
+.g-err{padding:var(--간격-칸여백) var(--간격-칸여백);border-radius:var(--모서리-4);background:var(--빨강-2);color:var(--빨강-7);font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);line-height:1.6}
+.g-link{display:inline-flex;align-items:center;gap:var(--간격-기본);height:var(--크기-32);padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);color:var(--회색-6);cursor:pointer;text-decoration:none}
 .g-link:hover,.g-link:focus-visible{background:var(--회색-2);color:var(--회색-9);outline:none}
-.g-in{height:var(--크기-40);box-sizing:border-box;border:var(--선-1) solid var(--회색-3);border-radius:var(--모서리-기본);padding:0 var(--간격-칸여백);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);font-family:inherit;color:var(--회색-9);background:var(--회색-1);width:100%}
+.g-in{height:var(--크기-40);box-sizing:border-box;border:var(--선-1) solid var(--회색-3);border-radius:var(--모서리-4);padding:0 var(--간격-칸여백);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);font-family:inherit;color:var(--회색-9);background:var(--회색-1);width:100%}
 .g-in:focus{outline:var(--선-굵게) solid var(--브랜드);outline-offset:calc(var(--선-1) * -1);border-color:var(--브랜드)}
 .g-in.bare{border:0;height:var(--크기-30);width:var(--크기-96);padding:0 var(--간격-붙임) 0 var(--간격-칸여백);background:transparent}
 .g-in.bare:focus{outline:none}
@@ -61,15 +61,15 @@ html[data-vw="phone"] .g-rlogo,html[data-vw="tablet"] .g-rlogo,html[data-vw="pho
 .g-fld label,.g-fld>span:not(.g-help){font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기)}
 .g-help{font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6);line-height:1.6}
 .g-brs{display:flex;flex-wrap:wrap;gap:var(--간격-기본)}
-.g-br{display:flex;align-items:center;height:var(--크기-32);border:var(--선-1) solid var(--회색-3);border-radius:var(--모서리-기본);background:var(--회색-1);overflow:hidden}
+.g-br{display:flex;align-items:center;height:var(--크기-32);border:var(--선-1) solid var(--회색-3);border-radius:var(--모서리-4);background:var(--회색-1);overflow:hidden}
 .g-br:focus-within{border-color:var(--브랜드)}
 .g-br button{border:0;background:transparent;width:var(--크기-28);height:var(--크기-30);cursor:pointer;color:var(--회색-6);font-size:var(--글자꼴-안내글-크기);font-weight:var(--글자꼴-안내글-굵기);font-family:inherit}
 .g-br button:hover{color:var(--빨강-7)}
-.g-add{height:var(--크기-32);box-sizing:border-box;padding:0 var(--간격-칸여백);border:var(--선-1) dashed var(--회색-3);border-radius:var(--모서리-기본);background:var(--회색-1);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);font-family:inherit;color:var(--회색-6);cursor:pointer}
-.g-pri{height:var(--크기-44);padding:0 var(--간격-묶음);border:0;border-radius:var(--모서리-기본);background:var(--브랜드);color:var(--회색-1);font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);font-family:inherit;cursor:pointer}
+.g-add{height:var(--크기-32);box-sizing:border-box;padding:0 var(--간격-칸여백);border:var(--선-1) dashed var(--회색-3);border-radius:var(--모서리-4);background:var(--회색-1);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);font-family:inherit;color:var(--회색-6);cursor:pointer}
+.g-pri{height:var(--크기-44);padding:0 var(--간격-묶음);border:0;border-radius:var(--모서리-4);background:var(--브랜드);color:var(--회색-1);font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);font-family:inherit;cursor:pointer}
 .g-pri:hover{background:var(--브랜드-진함)}
 .g-pri[disabled]{opacity:.6;cursor:default}
-.g-ok{padding:var(--간격-칸여백) var(--간격-묶음);border-radius:var(--모서리-기본);background:var(--초록-2);color:var(--초록-6);font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);line-height:1.7}
+.g-ok{padding:var(--간격-칸여백) var(--간격-묶음);border-radius:var(--모서리-4);background:var(--초록-2);color:var(--초록-6);font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);line-height:1.7}
 .g-side.g-tall{align-items:flex-start}
 .g-tall>.g-col{margin:0 auto}
 .g-col.g-w{width:var(--크기-440);gap:var(--간격-틀);padding:var(--간격-72) 0 var(--간격-88)}
@@ -100,11 +100,11 @@ html[data-vw="phone"] .g-col,html[data-vw="phone"] .g-bcol{max-width:calc(100% -
 .g-dots i.on{width:var(--크기-18);background:var(--브랜드)}
 @media (prefers-reduced-motion:reduce){.g-dots i{transition:none}}
 .g-pg{display:flex;align-items:center;justify-content:center;gap:var(--간격-칸여백)}
-.g-pg button{width:var(--크기-32);height:var(--크기-32);border:0;border-radius:var(--모서리-기본);background:transparent;color:var(--회색-6);font:inherit;font-size:var(--글자꼴-안내글-크기);font-weight:var(--글자꼴-안내글-굵기);line-height:1;cursor:pointer}
+.g-pg button{width:var(--크기-32);height:var(--크기-32);border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-6);font:inherit;font-size:var(--글자꼴-안내글-크기);font-weight:var(--글자꼴-안내글-굵기);line-height:1;cursor:pointer}
 .g-pg button:hover{background:var(--회색-2)}.g-pg button[disabled]{opacity:.35;cursor:default;background:transparent}
 .g-pg button:focus-visible{outline:var(--선-굵게) solid var(--브랜드);outline-offset:var(--선-굵게)}
 .g-bnone{padding:var(--간격-묶음) var(--간격-붙임);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-6)}
-.g-allbr{box-sizing:border-box;width:100%;height:var(--크기-48);padding:0 var(--간격-묶음);border:0;border-radius:var(--모서리-큰);background:var(--회색-2);color:var(--회색-8);display:flex;align-items:center;gap:var(--간격-칸여백);font:inherit;font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);cursor:pointer;text-align:left}
+.g-allbr{box-sizing:border-box;width:100%;height:var(--크기-48);padding:0 var(--간격-묶음);border:0;border-radius:var(--모서리-4);background:var(--회색-2);color:var(--회색-8);display:flex;align-items:center;gap:var(--간격-칸여백);font:inherit;font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);cursor:pointer;text-align:left}
 .g-allbr:hover{background:var(--회색-2-2)}.g-allbr:focus-visible{outline:var(--선-굵게) solid var(--브랜드);outline-offset:var(--선-굵게)}
 .g-allbr .g-si{width:var(--크기-18);height:var(--크기-18);flex:none;color:var(--회색-6)}.g-allt{flex:1}.g-allm{font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6)}
 `;

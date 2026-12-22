@@ -9,12 +9,12 @@ export const asideCss = css`
 .as{position:relative;width:var(--보조창-폭-기본);flex:none;box-sizing:border-box;display:flex;flex-direction:column;min-height:0;background:var(--회색-1);border-left:var(--선-구분)}
 .as-slot{display:contents}
 .as-head{flex:none;padding:var(--간격-묶음) var(--간격-틀) var(--간격-칸여백);display:flex;align-items:center;gap:var(--간격-칸여백)}
-.as-ic{width:var(--크기-32);height:var(--크기-32);flex:none;border-radius:var(--모서리-기본);background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center}
+.as-ic{width:var(--크기-32);height:var(--크기-32);flex:none;border-radius:var(--모서리-4);background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center}
 .as-tt{flex:1;min-width:0;min-height:var(--크기-32);display:flex;flex-direction:column;justify-content:center}
 .as-t{font-size:var(--글자-16);font-weight:var(--굵기-700);line-height:var(--크기-18);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .as-sub{font-size:var(--글자-12);line-height:var(--간격-14);color:var(--회색-7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .as-btns{flex:none;display:flex;align-items:center;margin-right:calc(var(--간격-기본) * -1)}
-.as-b{width:var(--크기-28);height:var(--크기-28);flex:none;padding:0;border:0;border-radius:var(--모서리-기본);background:transparent;color:var(--회색-6);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.as-b{width:var(--크기-28);height:var(--크기-28);flex:none;padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-6);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .as-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;padding:var(--간격-틀)}
 `;
 const btn = (act, ic, label) => '<button type="button" class="as-b" data-pg="' + act + '" aria-label="' + label + '" title="' + label + '">' + icon(ic, 16, 2) + "</button>";

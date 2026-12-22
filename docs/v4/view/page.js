@@ -28,22 +28,22 @@
 //   일(runJob) = 정보 줄 단추 · 고른 줄 메뉴가 같이 씀: 저장 중인 칸 · 넣고 빼는 일이 끝난 뒤에 보냄(저장이 거절되면 하지 않음) · 저장 안 된 새 줄은 뺌 · 되돌리기 한 번에 전부
 //   줄 메뉴 = 표 우클릭 · 보조창 머리 ⋯ 가 rowMenu 하나: 열기 · 지우기(명세가 준 것만). 고른 줄 위에서 열면 고른 줄 모두의 메뉴. 글 원본 = tools/menus/parts/core/06-js.txt 줄 메뉴 · trashPlan
 //   빈 자리 문구 = tools/menus/parts/core/06-js.txt slotSay(불러오는 중… · 아직 …이 없습니다 · 목록을 읽지 못했습니다) · tools/srv-rows.js srvEmpty(다시 읽기) · 빈 줄 모양 = tools/parts/tpl/table-grid.html role=status 줄
-import { css, esc, style, put, on } from "../core/dom.js?v=75944f77";
-import { iconBtnCss } from "../core/iconbtn.js?v=75944f77";
-import { popMenu } from "../core/menu.js?v=75944f77";
-import { ask } from "../core/ask.js?v=75944f77";
-import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=75944f77";
-import { tabsCss, tabs } from "../page/tabs.js?v=75944f77";
-import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=75944f77";
-import { asideCss, asideFrame, asideHead } from "../page/aside.js?v=75944f77";
-import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=75944f77";
-import { table } from "../table/draw.js?v=75944f77";
-import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=75944f77";
-import { infoRows } from "../info/rows.js?v=75944f77";
-import { inputOf, idle } from "./inputs.js?v=75944f77";
-import { cellAlign, cellHtml, cellOpen, cellWidth } from "./cell.js?v=75944f77";
-import { cellFx } from "./cell-fx.js?v=75944f77";
-import { isWrong, unsaved, wrong } from "./unsaved.mjs?v=75944f77";
+import { css, esc, style, put, on } from "../core/dom.js?v=a913827e";
+import { iconBtnCss } from "../core/iconbtn.js?v=a913827e";
+import { popMenu } from "../core/menu.js?v=a913827e";
+import { ask } from "../core/ask.js?v=a913827e";
+import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=a913827e";
+import { tabsCss, tabs } from "../page/tabs.js?v=a913827e";
+import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=a913827e";
+import { asideCss, asideFrame, asideHead } from "../page/aside.js?v=a913827e";
+import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=a913827e";
+import { table } from "../table/draw.js?v=a913827e";
+import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=a913827e";
+import { infoRows } from "../info/rows.js?v=a913827e";
+import { inputOf, idle } from "./inputs.js?v=a913827e";
+import { cellAlign, cellHtml, cellOpen, cellWidth } from "./cell.js?v=a913827e";
+import { cellFx } from "./cell-fx.js?v=a913827e";
+import { isWrong, unsaved, wrong } from "./unsaved.mjs?v=a913827e";
 
 export const viewPageCss = css`
 .pv{display:contents}

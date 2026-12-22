@@ -8,18 +8,18 @@
 // 자리가 무엇인지 모른다. 자리마다 다른 것은 넘겨받는 값(size · 상자)뿐이다.
 // 모양 원본: tools/parts/tpl/print-dialog.html 체크 상자(20 · 모서리 5 · 테두리 1.5 · 체크 13 굵기 3.2) · tools/menus/parts/field-lib.js 칩(optChipCss 'M' — 높이 24 · 모서리 6 · 켠 칩 = 색, 끈 칩 = 회색 테두리)
 //   · tools/parts/tpl/aside-cols.html 못 고침 표지(13 · 아이콘-흐림)
-import { css, esc, style } from "../../core/dom.js?v=75944f77";
-import { icon } from "../../icons/icon.js?v=75944f77";
-import * as L from "./logic.mjs?v=75944f77";
+import { css, esc, style } from "../../core/dom.js?v=a913827e";
+import { icon } from "../../icons/icon.js?v=a913827e";
+import * as L from "./logic.mjs?v=a913827e";
 
 export const checkCss = css`
 .in-k{box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;min-height:var(--크기-36);padding:0 var(--간격-칸여백) 0 var(--간격-묶음)}
 .in-k.sz-cell{position:absolute;left:0;top:0;width:100%;height:100%;min-height:0}
 .in-k button,.in-k-cell button{margin:0;font-family:inherit;cursor:pointer;outline:none}
 .in-k.ro button{cursor:default}
-.in-k-b{flex:none;box-sizing:border-box;width:var(--크기-20);height:var(--크기-20);display:flex;align-items:center;justify-content:center;padding:0;border:var(--선-1-5) solid var(--회색-4);border-radius:var(--모서리-5);background:transparent;color:var(--강조-위글자)}
+.in-k-b{flex:none;box-sizing:border-box;width:var(--크기-20);height:var(--크기-20);display:flex;align-items:center;justify-content:center;padding:0;border:var(--선-1-5) solid var(--회색-4);border-radius:var(--모서리-4);background:transparent;color:var(--강조-위글자)}
 .in-k-b.on{border-color:var(--강조);background:var(--강조)}
-.in-k-chip{flex:none;box-sizing:border-box;display:inline-flex;align-items:center;min-width:var(--크기-32);height:var(--크기-24);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-6);font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);line-height:1;white-space:nowrap;background:var(--bg);color:var(--ink)}
+.in-k-chip{flex:none;box-sizing:border-box;display:inline-flex;align-items:center;min-width:var(--크기-32);height:var(--크기-24);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);line-height:1;white-space:nowrap;background:var(--bg);color:var(--ink)}
 .in-k-chip.off{box-shadow:inset 0 0 0 var(--선-1) var(--회색-3)}
 .in-k button:focus-visible{box-shadow:0 0 0 var(--선-굵게) var(--회색-1),0 0 0 calc(var(--선-굵게) * 2) var(--강조)}
 .in-k-cell{display:flex;align-items:center;gap:var(--간격-붙임)}

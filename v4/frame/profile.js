@@ -6,7 +6,7 @@ import { css, esc } from "../core/dom.js";
 import { icon } from "../icons/icon.js";
 import { shut, box, line } from "./popover.js";
 export const profileCss = css`
-.pf-btn{height:var(--크기-44);display:flex;align-items:center;gap:var(--간격-기본);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-기본);background:transparent;cursor:pointer;font-family:inherit}
+.pf-btn{height:var(--크기-44);display:flex;align-items:center;gap:var(--간격-기본);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;cursor:pointer;font-family:inherit}
 .pf-btn[aria-expanded="true"]{background:var(--회색-2)}
 .pf-btn>svg{color:var(--회색-6)}
 .pf-face{--img:none;width:var(--크기-32);height:var(--크기-32);border-radius:var(--모서리-둥근);background:var(--강조);background-image:var(--img);background-size:cover;background-position:center;color:var(--회색-1);display:flex;align-items:center;justify-content:center;font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기)}

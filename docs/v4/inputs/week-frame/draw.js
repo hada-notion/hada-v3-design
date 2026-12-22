@@ -5,10 +5,10 @@
 //     cb(효과) = 자리가 받을 것: save{v:[{d, s, e, …}]} · open · close · notice{text}
 //   빈 곳 끌기 = 새 구간 · 구간 끌기 = 옮기기 · 위 · 아래 끝 끌기 = 늘이기 · 구간 누르기 = 고름(× 로 지움). 좌표 → 칸 번호(c) · 시(h)는 여기서 바꿔 넘긴다.
 // 모양 원본: tools/parts/tpl/aside-embed.html 주간 시각 틀(data-wkgrid) · tools/menus/parts/cal-lib.js wkVals
-import { css, style, esc, put } from "../../core/dom.js?v=75944f77";
-import { icon } from "../../icons/icon.js?v=75944f77";
-import { popFace } from "../slot-grid/pop.js?v=75944f77";
-import * as L from "./logic.mjs?v=75944f77";
+import { css, style, esc, put } from "../../core/dom.js?v=a913827e";
+import { icon } from "../../icons/icon.js?v=a913827e";
+import { popFace } from "../slot-grid/pop.js?v=a913827e";
+import * as L from "./logic.mjs?v=a913827e";
 
 export const weekCss = css`
 .in-wf{width:var(--크기-440)}
@@ -28,10 +28,10 @@ export const weekCss = css`
 .in-wf-e.t{top:0}
 .in-wf-e.u{bottom:0}
 .in-wf-bl>.in-wf-x{pointer-events:auto;position:absolute;right:var(--선-1);top:var(--선-1);width:var(--크기-16);height:var(--크기-16);display:flex;align-items:center;justify-content:center;border-radius:var(--모서리-둥근);background:var(--회색-1);color:var(--빨강-7);cursor:pointer}
-.in-wf-pn{display:flex;flex-direction:column;gap:var(--간격-기본);padding:var(--간격-기본) var(--간격-칸여백);border-radius:var(--모서리-기본);background:var(--회색-2)}
+.in-wf-pn{display:flex;flex-direction:column;gap:var(--간격-기본);padding:var(--간격-기본) var(--간격-칸여백);border-radius:var(--모서리-4);background:var(--회색-2)}
 .in-wf-pt{font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);color:var(--회색-8)}
 .in-wf-pr{display:flex;flex-wrap:wrap;align-items:center;gap:var(--간격-기본)}
-.in-wf-chip{height:var(--크기-24);padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-기본);background:var(--bg,var(--회색-1));color:var(--ink,var(--회색-7));font-family:inherit;font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);cursor:pointer}
+.in-wf-chip{height:var(--크기-24);padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-4);background:var(--bg,var(--회색-1));color:var(--ink,var(--회색-7));font-family:inherit;font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);cursor:pointer}
 .in-wf-chip[aria-pressed="true"]{box-shadow:inset 0 0 0 var(--선-굵게) var(--ink,var(--회색-7))}
 .in-wf-s{font-size:var(--글자꼴-세부설명-크기);line-height:1.5;color:var(--회색-6)}
 .in-wf-s.warn{color:var(--빨강-7)}

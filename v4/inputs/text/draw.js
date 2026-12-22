@@ -25,7 +25,7 @@ export const textCss = css`
 .in-t-unit{position:absolute;left:var(--간격-묶음);right:var(--간격-칸여백);top:0;height:100%;display:flex;align-items:center;overflow:hidden;white-space:pre;color:var(--회색-6);pointer-events:none}
 .in-t-unit.right{justify-content:flex-end}
 .in-t-unit i{visibility:hidden}
-.in-t-err{position:absolute;left:0;top:calc(100% + var(--간격-6));z-index:var(--층-팝오버);max-width:var(--크기-320);box-sizing:border-box;padding:var(--간격-붙임) var(--간격-기본);border-radius:var(--모서리-기본);background:var(--회색-1);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);line-height:var(--글자꼴-세부설명-줄높이);color:var(--빨강-7);white-space:nowrap;cursor:default}
+.in-t-err{position:absolute;left:0;top:calc(100% + var(--간격-6));z-index:var(--층-팝오버);max-width:var(--크기-320);box-sizing:border-box;padding:var(--간격-붙임) var(--간격-기본);border-radius:var(--모서리-4);background:var(--회색-1);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);line-height:var(--글자꼴-세부설명-줄높이);color:var(--빨강-7);white-space:nowrap;cursor:default}
 `;
 const SZ = { "작게": "sz-s", "기본": "sz-m", "크게": "sz-l", "칸": "sz-cell" };
 const IDLE = "in-t idle";
