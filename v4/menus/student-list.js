@@ -74,6 +74,7 @@ export const studentList = {
   load, text: val, value: val,
   save: (row, col, v) => { const r = D.get(row); if (r) { r[col] = v; EST.delete(row + "|" + col); } },   /* 고친 값은 추정이 아니다 */
   make: { need: [NAME], add: (v) => { const row = "new:" + (++made); D.set(row, Object.assign({ "상태": "신규문의", "문의일": AS.stamp(new Date().toISOString()) }, v)); return row; } },   /* 새 학생 = 신규문의 · 문의 일시를 비우면 지금(서버 규칙과 같게) — 화면 값만 */
+  drop: { label: "삭제", sub: "휴지통으로", done: "휴지통으로 이동했습니다" },   /* 화면에서만 빠짐 */
   rowTitle: (row) => val(row, NAME), rowSub: () => "", rowIcon, est,
   item: { tabs: [{ label: "정보", icon: "doc" }] },
 };

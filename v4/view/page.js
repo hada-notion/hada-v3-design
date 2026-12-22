@@ -5,6 +5,7 @@
 //           place 화면 자리 글자(뒤에 '/탭 이름'을 붙여 저장 자리가 됨), prefs 보기 설정 저장 길 { get(자리) → Promise 값 또는 없음, set(자리, 값) → Promise{ ok, why } · 연결 끊김 = 거절된 Promise }(없으면 저장 안 함) }
 //       list = 표 탭: { noun 줄 이름, load() → Promise{ ok, why, rows [줄 열쇠], cols [열 선언] }, text(줄, 열) 칸 글, value(줄, 열) 저장된 값, save(줄, 열, 값), title(줄), sub(줄), expand 크게 보기 단추,
 //                        make 추가할 수 있는 표면 { need [꼭 넣는 열], add({ 열: 값 }) → 새 줄 열쇠 }(없으면 추가 입구 둘 다 없음 · 열 선언의 make: false = 등록 때 안 보이는 열),
+//                        drop 지울 수 있는 표만 { label 메뉴 글, sub 흐린 글, done 지운 뒤 알림 글, why(줄) → 못 지우는 이유 글 또는 "" },
 //                        icon(줄) → 줄 아이콘 { icon, tone [바탕, 글자] }(이름 열 앞), est(줄, 열) → 추정 값 글(그 칸이 추정 값이면 — 값 대신 흐린 글 '…(추정)' + 주황 점선 테두리) }
 //       info = 정보 탭: { title 구역 제목, rows [열 선언], value(열), save(열, 값), est(열), list · row 이 줄들이 어느 목록의 어느 줄인가(저장됨 표시를 받는 값) }
 //       열 선언 = { key, label, input 입력기 이름(inputs.js), kind · ro · roKind … 입력기에 그대로 넘길 값, pinned · lead · w · align 표 열 값 }
@@ -15,9 +16,11 @@
 //     고친 줄은 그 줄을 고르는 동안 그 자리, 다른 줄로 옮기면 정렬 자리로(묶음이 있으면 바로) — 보기-어긋남-261219.md 11장. [초기화] · [저장]은 저장한 꼴에서 바뀐 것이 있을 때만 보인다(원본 core/06-js.txt dAny). 저장 = o.prefs 로 건네받은 길(서버가 됐다고 답한 뒤에만 알림) · 초기화 = 마지막에 저장한 꼴로(원본 resetCfg)
 //   추가 = 머리 + 단추 · 표 끝 '+ 추가' · 마지막 줄 Shift+Enter 가 모두 addOpen 하나: 보조창이 새 줄의 정보 줄(고칠 수 있는 열만)이 되고 [저장]을 눌러야 줄이 생김. 줄이 있고 없음은 T[i].rows(화면 상태)
 //     글 · 동작 원본 = tools/menus/students/stu-block.js nwCommit · nwTemp · nwCancel · endNew(저장 · 임시 저장 · 버림) · grid-lib.js nwPh('새 ○○') · nwFlash([저장] 깜빡). 임시 저장한 글은 이 화면이 떠 있는 동안만 남음
+//   줄 메뉴 = 표 우클릭 · 보조창 머리 ⋯ 가 rowMenu 하나: 열기 · 지우기(명세가 준 것만). 글 원본 = tools/menus/parts/core/06-js.txt 줄 메뉴 · trashPlan
 //   빈 자리 문구 = tools/menus/parts/core/06-js.txt slotSay(불러오는 중… · 아직 …이 없습니다 · 목록을 읽지 못했습니다) · tools/srv-rows.js srvEmpty(다시 읽기) · 빈 줄 모양 = tools/parts/tpl/table-grid.html role=status 줄
 import { css, esc, style, put, on } from "../core/dom.js";
 import { iconBtnCss } from "../core/iconbtn.js";
+import { popMenu } from "../core/menu.js";
 import { pageCss, pageFrame, pageHead } from "../page/frame.js";
 import { tabsCss, tabs } from "../page/tabs.js";
 import { toolsCss, toolBtns, toolRow } from "../page/tools.js";
@@ -144,6 +147,17 @@ export function page(box, o, hk) {
   /* 줄 하나를 넣음 = 되돌리기 한 번 → 되돌리는 함수(알림 띠) */
   function rowDo(i, row, on, at) { const t = T[i], b = [{ row, was: !on, now: on, at }]; rowSet(i, row, on, at); t.undo.push(b); t.redo.length = 0; hk.changed(); return () => back(i, t.undo, t.redo, "was", b); }
 
+  // ── 줄 메뉴(표 우클릭 · 보조창 머리 ⋯) ──
+  function rowMenu(i, row, at) {
+    const t = T[i], L = listOf(i), name = L.title(row), why = (L.drop && L.drop.why && L.drop.why(row)) || "";
+    const items = [{ k: "open", icon: "openout", label: "열기", sub: "보조창" }].concat(L.drop ? [{ k: "drop", icon: "trash", label: L.drop.label, sub: why || L.drop.sub, off: !!why, line: true }] : []);
+    const act = {
+      open: () => fx(i, { t: "aside", row, col: at.col }),
+      drop: () => { const undo = rowDo(i, row, false, t.rows.indexOf(row)); t.tbl.focus(); hk.notice("'" + name + "' · " + L.drop.done, undo); },
+    };
+    popMenu(Object.assign({ label: name + " 줄 메뉴", items, pick: (k) => act[k]() }, at));
+  }
+
   // ── 추가: 보조창에서 새 줄을 적고 [저장] ──
   function addOpen(i) {
     const t = T[i], L = listOf(i); if (!L.make || !t.tbl || t.edit) return;
@@ -231,6 +245,7 @@ export function page(box, o, hk) {
       f.to.rows.forEach((row, a) => f.to.cols.forEach((col) => { const k = f.dir === "down" ? a % m : (m - 1) - ((f.to.rows.length - 1 - a) % m); list.push({ row, col, v: L.value(src[k], col) }); }));
       hk.notice("채움 · " + change(i, list) + "칸"); }
     else if (f.t === "addRow") addOpen(i);
+    else if (f.t === "rowMenu") rowMenu(i, f.row, { x: f.x, y: f.y, col: f.col });
     else if (f.t === "undo") back(i, t.undo, t.redo, "was");
     else if (f.t === "redo") back(i, t.redo, t.undo, "now");
   }
@@ -319,6 +334,7 @@ export function page(box, o, hk) {
     view: (el) => { const k = el.dataset.k; if (k === "save") viewSave(); else if (k === "reset") viewReset(); else if (T[P.tab].tbl && (k === "sort" || k === "group" || k === "hide")) popSet(P.pop === k ? null : k); },
     chipx: (el) => { const k = el.dataset.k; tsend(k === "sort" ? { type: "sort", list: [] } : k === "group" ? { type: "group", col: el.dataset.c } : { type: "colHideAll", hide: false }); },
     expand: () => { const t = T[P.tab]; if (t.arow != null) hk.expand(t.arow, t.acol); }, asidex: asideClose,
+    asidemore: (el) => { const t = T[P.tab]; rowMenu(P.tab, t.arow, { from: el, col: t.acol }); },
     again: () => load(P.tab),
   });
   on(host, "click", "data-vp", {
