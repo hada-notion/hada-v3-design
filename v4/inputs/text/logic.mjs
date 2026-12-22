@@ -59,13 +59,13 @@ export function live(kind, t, c) {
 }
 
 // ── 상태 ──
-/* o = { v 저장된 값, kind, ph 빈 값 흐린 글(글 · 번호), hint 명세가 정한 흐린 글(유형 예시보다 앞섬), label 화면 읽기 이름, unit 단위(금액 기본 '원' · 단위 유형은 꼭), align '왼쪽' | '오른쪽'(숫자 · 금액 · 단위 기본 오른쪽), int 소수 막음, neg false = 음수 막음,
+/* o = { v 저장된 값, kind, ph 빈 값 흐린 글(글 · 번호), hint 명세가 정한 흐린 글(유형 예시보다 앞섬), label 화면 읽기 이름, unit 단위(금액 기본 '원' · 단위 유형은 꼭), align '왼쪽' | '오른쪽'(기본 왼쪽 — 표 칸(size 칸)의 숫자 · 금액 · 단위만 오른쪽, 대표 261223), int 소수 막음, neg false = 음수 막음,
         size '작게' | '기본' | '크게' | '칸'(칸 높이를 따름), frame 늘 테두리, max 글자 수, req true | 글(비우면 오류) | 그 둘을 돌려주는 함수(그때그때 물음), ro true | 이유 글(못 고침), roKind '자동'(계산 값) | '고정'(기본), check(값) → 오류 글 } */
 export function init(o) {
   o = o || {}; const kind = o.kind || '글';
   if (kind !== '긴글' && !KINDS.includes(kind)) throw new Error('모르는 종류: ' + kind);
   return { kind, v: String(o.v == null ? '' : o.v), mode: '', t: '', err: '', last: null, h: 0,
-    ph: o.hint || PH[kind] || o.ph || '', label: o.label || '', unit: o.unit || (kind === '금액' ? '원' : ''), align: o.align || (NUM[kind] ? '오른쪽' : '왼쪽'), int: !!o.int, neg: o.neg !== false,
+    ph: o.hint || PH[kind] || o.ph || '', label: o.label || '', unit: o.unit || (kind === '금액' ? '원' : ''), align: o.align || (NUM[kind] && o.size === '칸' ? '오른쪽' : '왼쪽'), int: !!o.int, neg: o.neg !== false,
     size: SIZES[o.size] ? o.size : '기본', frame: !!o.frame, max: o.max ? Number(o.max) : 0, req: o.req || false, ro: o.ro || false, roKind: o.roKind === '자동' ? '자동' : '고정', check: typeof o.check === 'function' ? o.check : null };
 }
 
@@ -156,7 +156,7 @@ export function on(s, ev) {
 /* 그릴 값 한 벌. 색 · 높이 · 모서리는 값 이름으로만 낸다 */
 export function view(s) {
   const edit = s.mode === 'edit', sel = s.mode === 'sel', ro = !!s.ro, err = s.err || '', L = long(s);
-  const tail = s.unit && !L ? s.unit : '';   /* 단위는 값 뒤에 늘 붙는다: 보일 때는 글로 · 입력 중에는 칸 오른쪽에 따로 */
+  const tail = s.unit && !L ? s.unit : '';   /* 단위는 값 뒤에 늘 붙는다: 보일 때는 글로 · 입력 중에는 따로(오른쪽 정렬 = 칸 끝 · 왼쪽 정렬 = 친 글 바로 뒤) */
   return {
     mode: s.mode, kind: s.kind, multiline: L, text: edit ? s.t : show(s.kind, s.v) + (s.v === '' ? '' : tail), empty: !edit && s.v === '',
     ph: s.size === '칸' && !s.mode ? '' : (s.ph ? s.ph + (PH[s.kind] && !edit ? tail : '') : ''), label: s.label,   /* 표의 빈 칸은 비워 둔다 — 고르거나 입력할 때만 예시가 보인다 */

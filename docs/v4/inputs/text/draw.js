@@ -6,8 +6,8 @@
 //   blank(이름) → 쉬는 입력 요소(보이지 않게 키만 받는 꼴). 자리가 받아 두었다가 el 로 넘기면 포커스 · 한글 조합이 끊기지 않고 그대로 입력으로 이어진다
 // 자리가 무엇인지 모른다. 자리마다 다른 것은 넘겨받는 값(size · el · 상자)뿐이다.
 // 모양 원본: tools/menus/parts/grid-lib.js ceCellE(칸 안 입력 — 안쪽 2 굵기 테두리 · 흰 바탕 · 왼쪽 16 · 오른쪽 12) · tools/parts/tpl/table-grid.html 오류 한 줄(role=alert)
-import { css, esc, style } from "../../core/dom.js?v=c1000f54";
-import * as L from "./logic.mjs?v=c1000f54";
+import { css, esc, style } from "../../core/dom.js?v=cddbb36a";
+import * as L from "./logic.mjs?v=cddbb36a";
 
 export const textCss = css`
 .in-t{box-sizing:border-box;display:block;width:100%;min-width:0;margin:0;border:0;outline:none;font:inherit;color:var(--ink);background:var(--bg);padding:0 var(--간격-칸여백) 0 var(--간격-묶음);border-radius:var(--모서리-8)}
@@ -19,9 +19,11 @@ export const textCss = css`
 .in-t.frame{box-shadow:inset 0 0 0 var(--선-1) var(--회색-3)}
 .in-t.on{box-shadow:inset 0 0 0 var(--선-굵게) var(--강조);caret-color:var(--강조)}
 .in-t.err{box-shadow:inset 0 0 0 var(--선-굵게) var(--빨강-7);caret-color:var(--강조)}
-.in-t.unit{padding-right:var(--크기-32)}
+.in-t.right.unit{padding-right:var(--크기-32)}
 .in-t.idle{position:absolute;left:0;top:0;height:100%;padding:0;border-radius:0;background:transparent;color:transparent;caret-color:transparent;box-shadow:none;pointer-events:none}
 .in-t-unit{position:absolute;right:var(--간격-칸여백);top:0;height:100%;display:flex;align-items:center;color:var(--회색-6);pointer-events:none}
+.in-t-unit.after{left:var(--간격-묶음);overflow:hidden;white-space:pre}
+.in-t-unit i{visibility:hidden}
 .in-t-err{position:absolute;left:0;top:calc(100% + var(--간격-6));z-index:var(--층-팝오버);max-width:var(--크기-320);box-sizing:border-box;padding:var(--간격-붙임) var(--간격-기본);border-radius:var(--모서리-기본);background:var(--회색-1);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);line-height:var(--글자꼴-세부설명-줄높이);color:var(--빨강-7);white-space:nowrap;cursor:default}
 `;
 const SZ = { "작게": "sz-s", "기본": "sz-m", "크게": "sz-l", "칸": "sz-cell" };
@@ -30,7 +32,7 @@ const tone = (name) => (name === "없음" ? "transparent" : "var(--" + name + ")
 
 /* 표 칸의 닫힌 모습 = 이 입력기가 보이는 꼴 그대로(쉼표 · 전화 하이픈 · 금액 '원' · 단위 글) — 표가 따로 꾸미지 않는다. textAlign = 그 칸의 정렬(숫자 · 금액 · 단위 = 오른쪽) */
 export const textCell = (o, v) => esc(L.view(L.init(Object.assign({}, o, { v, size: "칸" }))).text);
-export const textAlign = (o) => L.init(o).align;
+export const textAlign = (o) => L.init(Object.assign({}, o, { size: "칸" })).align;
 
 export function blank(label) {
   style(textCss);
@@ -58,7 +60,7 @@ export function textInput(host, o, cb) {
     if (v.invalid) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid");
     if (v.errOn) { if (!errEl) { errEl = document.createElement("div"); errEl.className = "in-t-err"; errEl.setAttribute("role", "alert"); host.appendChild(errEl); } errEl.textContent = v.err; }
     else if (errEl) { errEl.remove(); errEl = null; }
-    if (v.unitOn && edit) { if (!unitEl) { unitEl = document.createElement("span"); unitEl.className = "in-t-unit"; unitEl.setAttribute("aria-hidden", "true"); host.appendChild(unitEl); } unitEl.textContent = v.unit; }
+    if (v.unitOn && edit) { if (!unitEl) { unitEl = document.createElement("span"); unitEl.className = "in-t-unit"; unitEl.setAttribute("aria-hidden", "true"); host.appendChild(unitEl); } const after = v.align !== "오른쪽"; unitEl.classList.toggle("after", after); unitEl.innerHTML = (after ? "<i>" + esc(v.text || v.ph) + "</i>" : "") + esc(v.unit); }
     else if (unitEl) { unitEl.remove(); unitEl = null; }
   }
   const focus = () => { if (!dead && document.activeElement !== el) el.focus({ preventScroll: true }); };

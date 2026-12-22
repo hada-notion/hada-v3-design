@@ -5,12 +5,12 @@
 //     send(ev) = 자리가 넣는 것: press(한 번 = 고름 · 한 번 더 = 판) · focus · blur · open{text? — 숫자면 글로 넣기} · compose · set{v}
 //   dateCheck(o, 글) → { v, err } — 붙여넣은 글 풀이(글로 넣기와 같은 길)
 // 닫힌 모습 = 값 글 + 요일. 판 · 달력 · 시각 목록은 부품이 그린다. 글로 넣는 칸은 글 입력기의 입력칸 모양(text/draw.js)을 그대로 쓴다.
-import { css, esc, style } from "../../core/dom.js?v=c1000f54";
-import { clipOf } from "../../core/pop.js?v=c1000f54";
-import { N } from "../../values/values.js?v=c1000f54";
-import { textCss } from "../text/draw.js?v=c1000f54";
-import * as L from "./logic.mjs?v=c1000f54";
-import "./hada-range.js?v=c1000f54";
+import { css, esc, style } from "../../core/dom.js?v=cddbb36a";
+import { clipOf } from "../../core/pop.js?v=cddbb36a";
+import { N } from "../../values/values.js?v=cddbb36a";
+import { textCss } from "../text/draw.js?v=cddbb36a";
+import * as L from "./logic.mjs?v=cddbb36a";
+import "./hada-range.js?v=cddbb36a";
 
 export const dateCss = css`
 .dt{box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-6);min-width:0;min-height:var(--크기-36);padding:0 var(--간격-칸여백) 0 var(--간격-묶음);outline:none;cursor:pointer;white-space:nowrap;color:var(--ink)}
