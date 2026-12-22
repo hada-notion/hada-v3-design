@@ -96,3 +96,10 @@ test('휴지통 여러 줄: 200줄씩 나눠 · 중간에 끊기면 거기까지
   const r = await F.S.trash(all); assert.equal(r.ok, false); assert.equal(r.net, true); assert.equal(r.done.length, 400); assert.deepEqual(F.sent.map((q) => q.items.length), [200, 200, 49]); assert.equal(F.S.rows().length, 50);
   F.how = null; assert.equal((await F.S.restore(r.done)).done.length, 400); assert.equal(F.S.rows().length, 450);
 });
+
+test('그 밖의 창구 말(run): 앞서 고친 칸의 답 뒤에 · 줄 id 로 · 끝나면 그 줄을 다시 읽음 · 되물음이면 읽지 않음 · 거절 · 끊김', async () => {
+  const F = mk(); await F.S.read(); F.sent.length = 0; let how = { ok: true, items: [1] }; F.how = (q) => (q.op === 'schoolSync' ? how : null); const go = () => F.S.run((ids) => ({ op: 'schoolSync', ids }), ['srv:s1', 'srv:s2']);
+  F.S.save(put('s1', '이름', '예시 새')); assert.deepEqual(await go(), { ok: true, items: [1] }); await idle(); assert.deepEqual(F.ops(), ['edits', 'schoolSync', 'slice1', 'slice1']); assert.deepEqual(F.sent[1].ids, ['s1', 's2']); assert.equal(F.S.rowOf('s1'), 'srv:s1');
+  F.sent.length = 0; how = { ok: false, need_over: true, why: '물음', ask: [] }; assert.deepEqual(await go(), how); await idle(); assert.deepEqual(F.ops(), ['schoolSync']);
+  how = { ok: false, why: '안 됨' }; assert.deepEqual(await go(), { ok: false, why: '안 됨', net: false }); await idle(); assert.deepEqual(F.ops(), ['schoolSync', 'schoolSync', 'slice1', 'slice1']); how = 'net'; assert.equal((await go()).net, true);
+});
