@@ -17,6 +17,7 @@ export const asideCss = css`
 @keyframes as-turn{from{transform:translateX(var(--as-from));opacity:0}}
 @media (prefers-reduced-motion:reduce){.as.go .as-id,.as.go .as-body>*{animation:none}}
 .as-slot{display:contents}
+.as-head .pt{margin-left:calc(var(--간격-칸여백) * -1)}
 .as-head{flex:none;padding:var(--간격-기본) var(--간격-틀) 0;border-bottom:var(--선-구분)}
 .as-bar{height:var(--크기-32);display:flex;align-items:center}
 .as-id{padding:var(--간격-기본) 0;display:flex;align-items:center;gap:var(--간격-칸여백)}

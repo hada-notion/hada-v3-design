@@ -20,7 +20,7 @@ import * as L from "./logic.mjs";
 
 export const tableCss = css`
 .tbx{position:relative;overflow:auto;box-sizing:border-box;font-family:var(--글꼴-기본);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);background:var(--회색-1)}
-.tb-in{position:relative;width:max-content;min-width:0}
+.tb-in{position:relative;width:max-content;min-width:0;padding-right:var(--간격-틀)}   /* 오른쪽 끝까지 밀면 늘 여백이 남음(대표 261223) */
 .tb-hr{display:grid;grid-template-columns:var(--w);box-sizing:border-box;height:var(--크기-44);position:sticky;top:0;z-index:var(--층-겹침);background:var(--바탕-종이);border-top:var(--선-테두리);border-bottom:var(--선-구분)}
 .tb-hc{position:relative;box-sizing:border-box;display:flex;align-items:center;padding:0 var(--간격-묶음);font-size:var(--글자-12);font-weight:var(--굵기-500);color:var(--회색-6);white-space:nowrap;cursor:pointer;user-select:none;touch-action:none}
 .tb-sum{display:grid;grid-template-columns:var(--w);box-sizing:border-box;height:var(--크기-36);position:sticky;top:var(--크기-44);z-index:var(--층-겹침);background:var(--회색-1);border-bottom:var(--선-구분);font-weight:var(--굵기-600)}
@@ -39,17 +39,16 @@ export const tableCss = css`
 .tb-rs>i{width:var(--선-굵게);height:var(--크기-16);margin-top:var(--간격-칸여백);border-radius:var(--모서리-작은);background:var(--회색-3)}
 .tb-rs.on>i{background:var(--강조)}
 .tb-body{position:relative;isolation:isolate}
-.tb-end{width:100%;height:var(--크기-40);box-sizing:border-box;display:flex;align-items:center;padding:0 var(--간격-틀);border:0;background:var(--회색-1);color:var(--회색-6);font:inherit}
-.tb-add{position:sticky;left:calc(var(--간격-틀) - var(--간격-기본));height:var(--크기-32);margin:0 0 0 calc(var(--간격-기본) * -1);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;color:inherit;display:flex;align-items:center;gap:var(--간격-기본);font:inherit;cursor:pointer}   /* 글자 자리만 눌림 — 줄의 빈 곳은 아무 일 없음(대표 261223) */
+.tb-end{width:100%;height:var(--크기-40);box-sizing:border-box;display:flex;align-items:center;padding:0 var(--간격-묶음);border:0;background:var(--회색-1);color:var(--회색-6);font:inherit}
+.tb-add{position:sticky;left:var(--간격-기본);height:var(--크기-32);margin:0 0 0 calc(var(--간격-기본) * -1);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;color:inherit;display:flex;align-items:center;gap:var(--간격-기본);font:inherit;cursor:pointer}   /* 글자 자리만 눌림 — 줄의 빈 곳은 아무 일 없음(대표 261223) */
 .tb-add:hover{background:var(--회색-2)}
 .tb-end[role="status"]{height:auto}
 .tb-end[hidden]{display:none}
-.tb-end>span{position:sticky;left:var(--간격-틀);display:flex;align-items:center;gap:var(--간격-기본)}
+.tb-end>span{position:sticky;left:var(--간격-묶음);display:flex;align-items:center;gap:var(--간격-기본)}
 .tb-gap{grid-column:span var(--w)}
 .tb-row{position:absolute;left:0;display:grid;grid-template-columns:var(--w);align-items:center;box-sizing:border-box;height:calc(var(--간격-칸여백) * 2 + var(--줄-21));border-bottom:var(--선-구분);line-height:var(--크기-20);background:var(--회색-1);cursor:pointer}
 .tb-c{position:relative;align-self:stretch;box-sizing:border-box;min-width:0;display:flex;align-items:center;padding:0 var(--간격-묶음)}
 .tb-c{--칸-왼:var(--간격-묶음);--칸선-위:calc(var(--선-1) * -1);--칸선-아래:calc(var(--선-1) * -1);--칸선-왼:calc(var(--선-1) * -1);--칸선:var(--칸선-위) 0 var(--칸선-아래) var(--칸선-왼)}   /* 입력 중 · 틀림 테두리가 놓이는 자리 = 표의 칸 선 위(옆 칸과 한 줄). 가려지는 쪽(머리 줄 · 고정 열 바로 옆)만 칸 안쪽 */
-.tb-hc:first-child,.tb-sc:first-child,.tb-c:first-child{--칸-왼:var(--간격-틀);padding-left:var(--칸-왼)}   /* 표는 본문 양 끝까지 붙고 첫 열의 글은 페이지 제목 시작선에(대표 261223). --칸-왼 = 칸 안 입력창의 왼쪽 여백 */
 .tb-row[data-ri="0"] .tb-c{--칸선-위:calc(var(--선-1) * 0)}
 .tb-c:first-child,.tb-c.pinl+.tb-c{--칸선-왼:calc(var(--선-1) * 0)}   /* 단위 없는 0 은 calc 안에서 틀린 값이 됨 */
 .tb-c.gm:not(.gn){--칸선-아래:calc(var(--선-1) * 0)}
@@ -301,7 +300,7 @@ export function table(box, o) {
 
   // ── 열 너비 · 열 옮기기 ──
   /* 내용에 맞춘 폭: 그려진 그 열 칸의 글 · 열 이름 가운데 가장 긴 것(잘리지 않게) */
-  function fitW(ci) { let m = 0; inn.querySelectorAll('[data-ci="' + ci + '"]').forEach((c) => { const t = c.querySelector(".tb-t,.tb-hl"); if (t && t.scrollWidth > m) m = t.scrollWidth; }); return m + PAD_X * 2 + 2 + (ci ? 0 : N["간격-틀"] - PAD_X); }
+  function fitW(ci) { let m = 0; inn.querySelectorAll('[data-ci="' + ci + '"]').forEach((c) => { const t = c.querySelector(".tb-t,.tb-hl"); if (t && t.scrollWidth > m) m = t.scrollWidth; }); return m + PAD_X * 2 + 2; }
   function colResize(e, ci) {
     e.stopPropagation(); e.preventDefault();
     const col = V.cols[ci]; if (!col) return;

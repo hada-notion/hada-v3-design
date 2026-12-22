@@ -71,6 +71,7 @@ import { isWrong, unsaved, wrong } from "./unsaved.mjs";
 export const viewPageCss = css`
 .pv{display:contents}
 .pv-tab{position:absolute;inset:0;display:flex}
+.pv-tab.list{padding-left:var(--간격-틀)}   /* 표는 페이지 제목 시작선에서 시작(대표 261223) */
 .pv-tab.off{visibility:hidden}
 /* 표가 보이는 탭: 탭 줄 아래 연한 선 대신 표의 진한 윗선 하나(대표 261223) — 본문이 선 자리까지 1px 올라와 고른 탭의 파란 줄에 붙음. 표가 없으면(정보 · 불러오는 중) 연한 선 그대로 */
 .pg:has(.pv-tab.list:not(.off) .tb-hr)>.pg-slot>.pg-head{border-color:transparent}

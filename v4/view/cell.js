@@ -23,7 +23,7 @@ export const cellAlign = (c) => { const I = inputOf(c); return c.align || (I.ali
 /* 너비를 정하지 않은 열 = 열 이름이 다 보이는 너비(글자 수 × 글자 크기 + 칸 여백) — 적어도 그 입력기의 기본 너비. 이름 열은 줄 아이콘과 넓은 왼쪽 여백만큼 더. 더 좁히는 것은 끌어서, 입력기의 최소 너비(minW — 값이 다 보이는 폭)까지 */
 export function cellWidth(c) {
   const I = inputOf(c), minW = I.minW ? I.minW(c) : 0;
-  return Object.assign({ minW, w: Math.max(I.w || N["크기-120"], minW, String(c.label).length * N["글자-14"] + N["간격-묶음"] * 2 + N["간격-칸여백"]) + (c.lead ? N["간격-틀"] - N["간격-묶음"] + N["크기-20"] + N["간격-기본"] : 0) }, c);
+  return Object.assign({ minW, w: Math.max(I.w || N["크기-120"], minW, String(c.label).length * N["글자-14"] + N["간격-묶음"] * 2 + N["간격-칸여백"]) + (c.lead ? N["크기-20"] + N["간격-기본"] : 0) }, c);
 }
 export function cellOpen(c, req, x) {
   const I = inputOf(c); let shut = false;
