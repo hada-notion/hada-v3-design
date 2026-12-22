@@ -22,6 +22,7 @@ test('밖에서 고름(표 칸 → 그 칸의 줄): 고른 꼴만(포커스는 �
   assert.equal(r.s.cur, 'phone');
   assert.deepEqual(r.fx, [{ t: 'unmark', row: 'name' }, { t: 'focus', row: 'phone', soft: true }, { t: 'show', row: 'phone' }]);
 });
+test('표의 고름이 풀리면 고른 줄도 풀림', () => { const r = on(mk('phone'), { type: 'mark', row: null }); assert.equal(r.s.cur, null); assert.deepEqual(r.fx, [{ t: 'unmark', row: 'phone' }]); assert.deepEqual(on(r.s, { type: 'mark', row: null }).fx, []); });
 test('[1-3] Enter(입력 중) = 저장하고 같은 줄 고른 채', () => {
   let r = fx(mk('grade'), 'grade', { t: 'save', v: '중2' }); assert.deepEqual(r.fx, [{ t: 'save', row: 'grade', v: '중2' }]);
   r = fx(r.s, 'grade', { t: 'enter' }); assert.equal(r.s.cur, 'grade'); assert.deepEqual(r.fx, []);
@@ -32,6 +33,10 @@ test('[1-4] Tab(입력 중) = 저장 + 다음 줄 · Shift+Tab = 앞 줄 · 끝 
   r = fx(mk('grade'), 'grade', { t: 'prev' }); assert.equal(r.s.cur, 'name');
   r = fx(mk('total'), 'total', { t: 'next' }); assert.equal(r.s.cur, 'total'); assert.deepEqual(r.fx, [{ t: 'focus', row: 'total' }]);
   r = fx(mk('name'), 'name', { t: 'prev' }); assert.equal(r.s.cur, 'name');
+});
+test('짝 칸으로: 넘어간 줄이 고른 줄이 되고 입력창이 열림', () => {
+  const r = on(mk('phone'), { type: 'fx', row: 'phone', f: { t: 'mate' }, to: 'grade' }); assert.equal(r.s.cur, 'grade');
+  assert.deepEqual(r.fx, [{ t: 'unmark', row: 'phone' }, { t: 'show', row: 'grade' }, { t: 'open', row: 'grade' }]);
 });
 test('[1-6] Esc 한 번 = 버리고 고른 채 · [1-7] 한 번 더 = 고름 풀기', () => {
   let r = fx(mk('grade'), 'grade', { t: 'cancel' }); assert.equal(r.s.cur, 'grade'); assert.deepEqual(r.fx, []);

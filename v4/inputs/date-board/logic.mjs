@@ -103,23 +103,23 @@ const lim = (t) => { const m = String(t || '').match(/^(\d{4})[.\-/](\d{1,2})(?:
 const textOf = (s, val) => toText(s.kind, val || s.val, s.end);
 
 // o = { kind, v 값(글 또는 묶음), end(날짜 · 날짜 + 시각에 종료일을 더할 수 있음 — 기본 끔. 생년월일처럼 기간이 될 수 없는 칸은 켜지 않음), min, max('2027.01.04' · '2027-01-04'), step(시각 분 단위, 기본 5), lock(못 고치는 까닭 글 — 있으면 열리지 않음),
-//       mate(짝이 되는 다른 칸, 대표 261223) { side 이 칸이 무엇인지, v 다른 칸의 값 글 }: 시작 ↔ 종료(떨어져 있는 기간) · 날짜 ↔ 시각(한쪽이 먼저 정해지는 일시) }
+//       mate(짝이 되는 다른 칸, 대표 261223) { side 이 칸이 무엇인지, v 다른 칸의 값 글, go 그 칸으로 옮겨 갈 수 있음 }: 시작 ↔ 종료(떨어져 있는 기간) · 날짜 ↔ 시각(한쪽이 먼저 정해지는 일시) }
 const SIDE = { '시작': 's', '종료': 'e', '날짜': 'd', '시각': 't' };
 export function init(o) {
-  o = o || {}; const kind = KIND[o.kind] || 'date', end = !!o.end && (kind === 'date' || kind === 'datetime'), val = toValue(kind, o.v, end), side = o.mate ? SIDE[o.mate.side] : '', m = !side ? null : toValue(side === 'd' ? 'time' : side === 't' ? 'date' : kind, o.mate.v), mate = m ? m.s || m.ts : '';
-  const s = { kind, end, step: +o.step >= 1 && +o.step <= 60 ? +o.step : 5, min: lim(o.min), max: lim(o.max), lock: o.lock ? String(o.lock) : '', val, v0: '', open: false, err: '', mate, side };
+  o = o || {}; const kind = KIND[o.kind] || 'date', end = !!o.end && (kind === 'date' || kind === 'datetime'), val = toValue(kind, o.v, end), side = o.mate ? SIDE[o.mate.side] : '', m = !side ? null : toValue(side === 'd' ? 'time' : side === 't' ? 'date' : kind, o.mate.v), mate = m ? m.s || m.ts : '', go = !!(o.mate && o.mate.go);
+  const s = { kind, end, step: +o.step >= 1 && +o.step <= 60 ? +o.step : 5, min: lim(o.min), max: lim(o.max), lock: o.lock ? String(o.lock) : '', val, v0: '', open: false, err: '', mate, side, go };
   s.v0 = textOf(s); return s;
 }
 
-/* 열 선언의 pair { side '시작' | '종료' | '날짜' | '시각', key 다른 칸의 열 } + 그 줄의 값 읽기 → 입력기에 넘길 mate(표 칸 · 정보 줄이 같이 씀) */
-export const mateOf = (c, value) => (c.pair ? { mate: () => ({ side: c.pair.side, v: value(c.pair.key) }) } : {});
+/* 열 선언의 pair { side '시작' | '종료' | '날짜' | '시각', key 다른 칸의 열 } + 그 줄의 값 읽기 · 그 칸으로 갈 수 있나 → 입력기에 넘길 mate(표 칸 · 정보 줄이 같이 씀) */
+export const mateOf = (c, value, can) => (c.pair ? { mate: () => ({ side: c.pair.side, v: value(c.pair.key), go: !!can && can(c.pair.key) }) } : {});
 // 부품에 줄 속성 한 벌(모든 자리 같음). 크기 · 테두리 · 판이 위로 열리는 것은 그리기 층 몫.
 export function attrs(s) {
-  return { kind: s.kind, end: s.end ? '1' : '', step: String(s.step), min: s.min, max: s.max, mate: s.mate, side: s.side, value: JSON.stringify(s.val) };
+  return { kind: s.kind, end: s.end ? '1' : '', step: String(s.step), min: s.min, max: s.max, mate: s.mate, side: s.side, go: s.go ? '1' : '', value: JSON.stringify(s.val) };
 }
 
 // ev: { type:'open', text? } · { type:'key', key, ctrl, composing }
-//     { type:'change', value }(부품 range-change) · { type:'done', kind:'enter'|'blur'|'pick'|'cancel', part:'d'|'t', value }(부품 range-done) · { type:'clear' }(고른 채 비움)
+//     { type:'change', value }(부품 range-change) · { type:'done', kind:'enter'|'blur'|'pick'|'mate'|'cancel', part:'d'|'t', value }(부품 range-done) · { type:'clear' }(고른 채 비움)
 //     { type:'hold', text }(부품 range-hold — 틀린 글인 채 Enter · Tab · 밖 누름: 부품이 닫지 않고 초점을 붙잡고 있음)
 // fx: save { v 글, value 묶음 } · cancel · close · next · prev · focus { text? — 판의 첫 칸에 넣고 시작할 글 } · live { v, value }(고르는 동안) · notice { text } · hold { text }(틀린 꼴 — 자리는 그 누름을 삼키고 닫지 않음)
 export function on(s, ev) {

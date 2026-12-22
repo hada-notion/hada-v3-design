@@ -77,6 +77,7 @@ export function infoRows(box, o) {
       else if (f.t === "save") { x.v = f.v; o.save(f.row, f.v); }
       else if (f.t === "unmark") { if (modeOf(x) && document.activeElement !== x.inp.el) x.inp.send({ type: "blur" }); }   /* 포커스 없이 고른 꼴이던 줄 */
       else if (f.t === "focus") { if (!modeOf(x)) x.inp.send({ type: "focus" }); if (!f.soft) x.inp.el.focus({ preventScroll: true }); }
+      else if (f.t === "open") x.inp.send({ type: "open" });
       else if (f.t === "show") x.el.scrollIntoView({ block: "nearest" });
     }
   }
@@ -100,7 +101,7 @@ export function infoRows(box, o) {
   rows.forEach((r, i) => {
     const el = sec.querySelector('[data-if="' + i + '"]'), host = el.querySelector(".if-v"), v0 = o.value(r.key), x = { r, el, v: v0, inp: null, dim: null, clr: null, act: null };
     R.set(r.key, x);
-    x.inp = o.input(host, Object.assign({}, r, mateOf(r, o.value), { v: v0, label: r.label, ph: "비어 있음", size: "기본" }), (f) => send({ type: "fx", row: r.key, f }));
+    x.inp = o.input(host, Object.assign({}, r, mateOf(r, o.value, (k) => R.has(k) && !R.get(k).r.ro), { v: v0, label: r.label, ph: "비어 있음", size: "기본" }), (f) => send({ type: "fx", row: r.key, f, to: r.pair && r.pair.key }));
     /* 누름: 한 번 = 고름 · 고른 줄을 한 번 더 = 입력. 입력 중이 아니면 브라우저가 먼저 포커스를 주지 않게(포커스 = 고름이라 첫 누름이 바로 입력이 됨) */
     el.addEventListener("mousedown", (e) => { if (e.button === 0 && modeOf(x) !== "edit") e.preventDefault(); });
     el.addEventListener("click", () => { if (modeOf(x) === "edit") return; x.inp.send({ type: "press" }); if (modeOf(x)) send({ type: "in", row: r.key }); });
@@ -119,7 +120,7 @@ export function infoRows(box, o) {
   o.groups.forEach((g) => g.subs.forEach((D, i) => subs.push(o.sub(sec.querySelector('[data-sub="' + D.key + '"]'), D, i === 0 && !g.rows.length))));
 
   return {
-    mark(key) { if (R.has(key)) send({ type: "mark", row: key }); },
+    mark(key) { if (key == null || R.has(key)) send({ type: "mark", row: key }); },
     refresh() { R.forEach((x, key) => { const v = o.value(key); if (v !== x.v && modeOf(x) !== "edit") { x.v = v; x.inp.send({ type: "set", v }); } }); paint(); },
     cur: () => s.cur,
     editing: () => [...R.values()].some((x) => modeOf(x) === "edit") || subs.some((x) => x.editing()),

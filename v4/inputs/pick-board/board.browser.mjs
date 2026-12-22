@@ -43,7 +43,7 @@ const eq = assert.equal, same = assert.deepEqual;
 const shot = async (page, name, clip) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, name + '.png'), clip }); };
 
 await T('닫힌 모습: 옵션 = 색 칩 · 이어진 값 = 밑줄 글 · 빈 값 = 흐린 글', async (p) => {
-  same(await H(p, 'one').chips(), ['chip:여']); same(await H(p, 'many').chips(), ['chip:주황', 'chip:초록']); same(await H(p, 'link').chips(), ['link:하다중학교']); same(await H(p, 'links').chips(), ['link:하다초등학교', 'link:하다중학교']); same(await H(p, 'open').chips(), ['ph:비어 있음']);
+  same(await H(p, 'one').chips(), ['chip:여학생']); same(await H(p, 'many').chips(), ['chip:주황', 'chip:초록']); same(await H(p, 'link').chips(), ['link:하다중학교']); same(await H(p, 'links').chips(), ['link:하다초등학교', 'link:하다중학교']); same(await H(p, 'open').chips(), ['ph:비어 있음']);
   eq(await H(p, 'one').css('.pk-chip', 'backgroundColor'), 'rgb(248, 225, 236)'); eq(await H(p, 'one').css('.pk-chip', 'color'), 'rgb(138, 45, 92)'); eq(await H(p, 'one').css('.pk-chip', 'height'), '24px');
   eq((await H(p, 'link').css('.pk-link', 'textDecorationLine')), 'underline');
   await shot(p, 'pick-closed', { x: 0, y: 0, width: 460, height: 520 });
@@ -55,19 +55,19 @@ await T('고정 10색 칩이 모두 값 이름으로 칠해짐', async (p) => {
 });
 await T('한 번 누름 = 고름 · 한 번 더 = 판 열림(지금 값에 ✓ · 방향키 자리)', async (p) => {
   const h = H(p, 'one'); await h.press(); eq(await h.mode(), 'sel'); eq(await h.open(), false); await h.press(); await tick(p); eq(await h.mode(), 'edit'); eq(await h.open(), true);
-  same(await h.rows(), ['남', '여']); same(await h.checked(), ['여']); eq(await h.act(), '여'); eq(await h.find(), false);
+  same(await h.rows(), ['남학생', '여학생']); same(await h.checked(), ['여학생']); eq(await h.act(), '여학생'); eq(await h.find(), false);
   await shot(p, 'pick-open-option', { x: 0, y: 0, width: 460, height: 260 });
 });
 await T('↑↓ 옮김 · Enter = 고르는 즉시 저장 + 닫힘(칸은 고른 채)', async (p) => {
-  const h = H(p, 'one'); await h.press(); await K(p, 'Enter'); eq(await h.open(), true); await K(p, 'ArrowUp'); eq(await h.act(), '남'); await K(p, 'Enter');
-  eq(await h.saved(), '남'); eq(await h.open(), false); eq(await h.mode(), 'sel'); eq(await h.log(), 'save,enter'); same(await h.chips(), ['chip:남']); eq(await h.focus(), 'pk');
+  const h = H(p, 'one'); await h.press(); await K(p, 'Enter'); eq(await h.open(), true); await K(p, 'ArrowUp'); eq(await h.act(), '남학생'); await K(p, 'Enter');
+  eq(await h.saved(), '남학생'); eq(await h.open(), false); eq(await h.mode(), 'sel'); eq(await h.log(), 'save,enter'); same(await h.chips(), ['chip:남학생']); eq(await h.focus(), 'pk');
 });
 await T('같은 값을 고르면 저장 없이 닫힘 · Esc = 판만 닫음 · 한 번 더 = 고름 풀림', async (p) => {
-  const h = H(p, 'one'); await h.press(); await K(p, 'Enter', 'Enter'); eq(await h.log(), 'enter'); eq(await h.saved(), '여');
-  await K(p, 'Enter', 'ArrowUp', 'Escape'); eq(await h.open(), false); eq(await h.mode(), 'sel'); eq(await h.saved(), '여'); eq(await h.log(), 'enter,cancel'); await K(p, 'Escape'); eq(await h.mode(), ''); eq(await h.log(), 'enter,cancel,drop');
+  const h = H(p, 'one'); await h.press(); await K(p, 'Enter', 'Enter'); eq(await h.log(), 'enter'); eq(await h.saved(), '여학생');
+  await K(p, 'Enter', 'ArrowUp', 'Escape'); eq(await h.open(), false); eq(await h.mode(), 'sel'); eq(await h.saved(), '여학생'); eq(await h.log(), 'enter,cancel'); await K(p, 'Escape'); eq(await h.mode(), ''); eq(await h.log(), 'enter,cancel,drop');
 });
 await T('줄을 눌러 고름 · 열린 칸을 다시 누름 = 판만 닫음 · 밖을 누름 = 닫히고 고름 풀림', async (p) => {
-  const h = H(p, 'one'); await h.press(); await h.press(); await h.row('남'); await tick(p); eq(await h.saved(), '남'); eq(await h.open(), false); eq(await h.mode(), 'sel');
+  const h = H(p, 'one'); await h.press(); await h.press(); await h.row('남학생'); await tick(p); eq(await h.saved(), '남학생'); eq(await h.open(), false); eq(await h.mode(), 'sel');
   await h.press(); eq(await h.open(), true); await h.press(); eq(await h.open(), false); eq(await h.mode(), 'sel');
   await h.press(); eq(await h.open(), true); await p.mouse.click(700, 900); await tick(p); eq(await h.open(), false); eq(await h.mode(), ''); eq(await h.log(), 'save,enter,cancel,drop');
 });
@@ -119,7 +119,7 @@ await T('옵션 고치기: 입력창 · 검색창 · 줄(손잡이 · 이름 · 
 });
 await T('고른 채 Delete = 값 비우기 · 못 고치는 칸 = 열리지 않고 이유', async (p) => {
   const h = H(p, 'one'); await h.press(); await K(p, 'Delete'); eq(await h.saved(), ''); same(await h.chips(), ['ph:비어 있음']);
-  const k = H(p, 'lock'); await k.press(); await k.press(); eq(await k.open(), false); await K(p, 'Enter', 'Delete'); eq(await k.saved(), '남'); eq(await k.log(), 'drop,notice,notice,notice'.slice(5));
+  const k = H(p, 'lock'); await k.press(); await k.press(); eq(await k.open(), false); await K(p, 'Enter', 'Delete'); eq(await k.saved(), '남학생'); eq(await k.log(), 'drop,notice,notice,notice'.slice(5));
 });
 await T('아래쪽 칸: 판이 위로 열림', async (p) => { const h = H(p, 'low'); await p.setViewportSize({ width: 900, height: 760 }); await h.press(); await h.press(); await tick(p); eq(await h.up(), true); });
 

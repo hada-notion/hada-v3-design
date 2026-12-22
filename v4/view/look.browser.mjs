@@ -61,7 +61,7 @@ await t('체크 칸: 체크 모양으로 보임 · 한 번 = 고름 · 한 번 �
   await key('Control+z'); await wait(); eq(await val(0, 'hold'), false, '되돌리기');
 });
 await t('줄 아이콘: 이름 칸 앞 둥근 사각(20) · 메뉴 모양 · 색은 명세가 건넨 상태 색', async () => {
-  const a = (await cell(0, 'name')).locator('.ri'), b = (await cell(6, 'name')).locator('.ri');   /* 첫 줄 = 재원 · 일곱째 줄 = 휴원 */
+  const a = (await cell(0, 'name')).locator('.ri'), b = (await cell(6, 'name')).locator('.ri');   /* 첫 줄 = 재원 · 일곱째 줄 = 퇴원 */
   const bx = await a.boundingBox(), tx = await (await cell(0, 'name')).locator('.cl-t').boundingBox(); eq([bx.width, bx.height], [20, 20]); eq(await a.locator('svg').count(), 1);
   yes(Math.abs(bx.y + bx.height / 2 - (tx.y + tx.height / 2)) <= 1, '아이콘과 이름이 세로 가운데');
   eq(await (await cell(0, 'name')).innerText(), await val(0, 'name'));
@@ -106,10 +106,10 @@ await t('입력 중 파랑 · 틀림 빨강 = 1px, 바탕 없음(대표 261223):
   const one = [LINE, '4px', 36]; eq(await open('보호자 전화', 'input'), one, '글'); eq(await open('성별', '.pk'), one, '고르기'); eq(await open('등록일', '.dt.on'), one, '날짜');
 });
 
-await t('탭과 표의 선(대표 261223): 고른 탭의 파란 줄이 표 왼쪽 끝에서 시작해 표의 진한 윗선에 붙고, 연한 선은 겹치지 않음 · 보조창 위로 이어짐 · 정보 탭은 연한 선 그대로', async () => {
+await t('탭과 표의 선(대표 261223): 표가 본문 양 끝까지 붙고 탭 아이콘 · 첫 열 글이 페이지 제목 시작선에 맞음 · 고른 탭의 파란 줄이 표의 진한 윗선에 붙고, 연한 선은 겹치지 않음 · 보조창 위로 이어짐 · 정보 탭은 연한 선 그대로', async () => {
   const at = (q) => page.locator(M + q).first().evaluate((e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return { l: r.left, t: r.top, b: r.bottom, top: s.borderTopColor, bot: s.borderBottomColor }; });
-  await (await cell(2, 'phone')).click(); await wait(400); const tab = await at('.pt-b[aria-selected="true"]'), row = await at('.pt'), hr = await at('.tb-hr'), hd = await at('.pg-head'), as = await at('.as'); await shot('tab-line');
-  eq([tab.l, row.b], [hr.l, hr.t]); eq(hd.bot, 'rgba(0, 0, 0, 0)'); eq([as.t, as.top], [hr.t, hr.top]);
+  await (await cell(2, 'phone')).click(); await wait(400); const row = await at('.pt'), hr = await at('.tb-hr'), hd = await at('.pg-head'), as = await at('.as'); await shot('tab-line');
+  const x = (await at('.pg-ic')).l, l = (q) => page.locator(M + q).first().evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().left; }); eq([hr.l, row.b], [hd.l, hr.t]); eq([(await at('.pt-b svg')).l, await l('.tb-hl'), (await at('.tb-c .ri')).l, await l('[data-add]>span')], [x, x, x, x]); eq(hd.bot, 'rgba(0, 0, 0, 0)'); eq([as.t, as.top], [hr.t, hr.top]);
   await page.locator(M + '.as [data-pg="expand"]').click(); await page.waitForSelector(I + '.if-r'); eq(await page.locator(I + '.pg-head').first().evaluate((e) => getComputedStyle(e).borderBottomColor), hr.bot, '정보 탭 = 연한 선');
 });
 

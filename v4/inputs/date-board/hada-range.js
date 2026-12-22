@@ -2,9 +2,9 @@
  * 쓰는 법: 속성과 value 를 넣어 값 자리(부모) 안에 붙이면 그 아래에 판이 뜬다. 떼어 내면 닫힘. start(글) = 첫 칸에 초점(글을 주면 그 글로 시작) · commit() = 치던 글을 값으로
  *   값 = { s, ts, e, te } (날짜 'YYYY-MM-DD' · 달 'YYYY-MM', 시각 'HH:mm', 없으면 '')
  *   속성: kind = date | datetime | month | time · end="1"(종료일을 더할 수 있음 — 처음은 한 줄, [종료일 추가]를 누르면 시작 · 종료 두 줄, × 로 빼면 다시 한 줄. 대표 261223) · step(시각 분 단위, 기본 5) · min · max(밖의 날은 못 고름)
- *         mate · side = 짝이 되는 다른 칸의 값과 이 칸이 무엇인지(대표 261223). side s · e = 떨어져 있는 시작 칸 · 종료 칸: 짝의 날과 그 사이를 같이 보이고, 앞뒤가 뒤바뀌는 날은 못 고름
+ *         mate · side = 짝이 되는 다른 칸의 값과 이 칸이 무엇인지(대표 261223). side s · e = 떨어져 있는 시작 칸 · 종료 칸: 판 맨 위에 시작 · 종료 두 줄(짝의 줄은 값만)과 달력의 사이, 앞뒤가 뒤바뀌는 날은 못 고름. go="1" 이면 Tab(종료에서는 Shift+Tab) · 짝 줄 누름 = 넣고 그 칸으로(range-done mate)
  *                       side d · t = 따로 정해지는 날짜 칸 · 시각 칸: 판 아래 줄에 둘을 합친 일시를 보임(아직 없는 쪽은 '날짜 미정' · '시각 미정')
- *   사건: range-change(값이 바뀔 때마다) · range-done(e.detail.kind = enter | pick 고름 · [확인] | next · prev Tab 으로 나감 | blur 밖으로 나감 | cancel [취소] · Esc)
+ *   사건: range-change(값이 바뀔 때마다) · range-done(e.detail.kind = enter | pick 고름 · [확인] | next · prev Tab 으로 나감 | mate 짝 칸으로 | blur 밖으로 나감 | cancel [취소] · Esc)
  *         range-hold(틀린 글인 채 Enter · Tab · 밖 누름 · [확인] — 닫지 않고 오류 글을 보이며 초점을 붙잡음. e.detail = { text }. Esc 로만 버림)
  * 키: ↑↓←→ · Shift+방향 · Shift+누름 = 종료일 · Shift+Delete = 그 줄 비우기(종료 줄 = 종료일 빼기) · 숫자 YYYYMMDD · HHmm
  * 원본 동작 = tools/range/hada-range.js */
@@ -27,10 +27,14 @@ import { fieldErr, monthTyping, timeNorm } from './logic.mjs';
 .many .ig:focus-within{background:var(--회색-1);box-shadow:inset 0 0 0 var(--선-1) var(--강조)}
 .ig:has(.er){box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7)}
 .rows:not(.two) :is(.lb,.wd),.rows:not(.two) #r2{display:none}
-.two .row:first-child{padding-right:calc(var(--크기-20) + var(--간격-붙임))}   /* 종료 줄 끝 × 자리 */
+.two:has(.clr) .row:first-child{padding-right:calc(var(--크기-20) + var(--간격-붙임))}   /* 종료 줄 끝 × 자리 */
 .lb,.wd{flex:none;font-size:var(--글자-12);color:var(--회색-6)}
 .fi{flex:1;min-width:0;height:100%;margin:0;border:0;padding:0;font:inherit;color:var(--회색-9);background:transparent;outline:0;caret-color:var(--강조)}
 @supports (field-sizing:content){.two .lb+.fi{flex:none;field-sizing:content}}   /* 요일이 날짜 바로 옆에 */
+#mt{border:0;font:inherit;color:var(--회색-9);text-align:left;cursor:default}   /* 짝 칸의 값 */
+#mt.go{cursor:pointer}
+#mt.go:hover{background:var(--회색-2)}
+#mt .no{color:var(--날짜판-흐린글)}
 .fi.er{color:var(--빨강-7)}
 .fi::placeholder{color:var(--날짜판-흐린글)}
 .clr{flex:none;width:var(--크기-20);height:var(--크기-20);border:0;border-radius:var(--모서리-원);background:transparent;color:var(--회색-7);display:flex;align-items:center;justify-content:center;padding:0}
@@ -88,20 +92,21 @@ import { fieldErr, monthTyping, timeNorm } from './logic.mjs';
       const CAN = at('end') === '1', MONTH = at('kind') === 'month', TONLY = at('kind') === 'time', TIME = TONLY || at('kind') === 'datetime', STEP = +at('step') || 5;
       const DAY = TONLY ? [] : CAN ? ['i1', 'i2'] : ['i1'], CLOCK = !TIME ? [] : CAN ? ['t1', 't2'] : ['t1'], ALL = ['i1', 't1', 'i2', 't2'].filter((id) => DAY.includes(id) || CLOCK.includes(id)), IDS = () => ALL.filter((id) => st.two || id[1] === '1');   /* IDS = 지금 보이는 입력 칸(Tab 차례) */
       const fromIso = (t) => { const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(t || ''); return m && (m[3] || MONTH) ? { y: +m[1], m: +m[2], d: MONTH ? 1 : +m[3] } : null; };
-      const LIM = (a) => { const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(at(a)); return m ? key({ y: +m[1], m: +m[2], d: MONTH ? 1 : m[3] ? +m[3] : a === 'max' ? 31 : 1 }) : 0; }, LO = LIM('min'), HI = LIM('max'), SIDE = at('side'), JOIN = SIDE === 'd' || SIDE === 't', MATE = JOIN ? null : fromIso(at('mate')), END = SIDE === 'e';
+      const LIM = (a) => { const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(at(a)); return m ? key({ y: +m[1], m: +m[2], d: MONTH ? 1 : m[3] ? +m[3] : a === 'max' ? 31 : 1 }) : 0; }, LO = LIM('min'), HI = LIM('max'), SIDE = at('side'), JOIN = SIDE === 'd' || SIDE === 't', MATE = JOIN ? null : fromIso(at('mate')), END = SIDE === 'e', PAIR = END || SIDE === 's', GO = at('go') === '1';
       const turned = (o) => !!MATE && (END ? key(o) < key(MATE) : key(o) > key(MATE)), inLim = (o) => !(LO && key(o) < LO) && !(HI && key(o) > HI) && !turned(o);
       const box = (id, name, max, lb) => '<label class="ig ' + id[0] + '">' + (lb ? '<span class="lb">' + lb + '</span>' : '') + '<input id="' + id + '" class="fi" aria-label="' + name + '" placeholder="' + HINT[id] + '" maxlength="' + max + '" inputmode="numeric" autocomplete="off">' + (lb ? '<span class="wd" id="w' + id[1] + '"></span>' : '') + '</label>';
       const HINT = { i1: MONTH ? '달 입력 · 202701' : TIME ? '20270104' : '날짜 입력 · 20270104', i2: '20270104', t1: TONLY ? '시각 입력 · 1430' : '1430', t2: '1430' };
-      SR.innerHTML = '<style>' + CSS + '</style><div class="pop" id="pop" role="dialog" aria-label="날짜 고르기"><div class="rows" id="rows"><div class="row">' + (TONLY ? '' : MONTH ? box('i1', '달', 7) : box('i1', '시작일', 10, '시작')) + (TIME ? box('t1', '시각', 5) : '') + '</div>'
+      const NAME = ['시작', '종료'], PEER = PAIR ? '<div class="row"><button type="button" class="ig' + (GO ? ' go' : '') + '" id="mt" tabindex="-1"><span class="lb">' + NAME[+!END] + '</span><span id="mv"></span><span class="wd" id="mw"></span></button></div>' : '';
+      SR.innerHTML = '<style>' + CSS + '</style><div class="pop" id="pop" role="dialog" aria-label="날짜 고르기"><div class="rows" id="rows">' + (END ? PEER : '') + '<div class="row">' + (TONLY ? '' : MONTH ? box('i1', '달', 7, PAIR ? NAME[+END] : '') : box('i1', PAIR ? NAME[+END] + '일' : '시작일', 10, NAME[+END])) + (TIME ? box('t1', '시각', 5) : '') + '</div>'
         + (CAN ? '<div class="row" id="r2">' + box('i2', '종료일', 10, '종료') + (TIME ? box('t2', '종료 시각', 5) : '') + '<button type="button" class="clr" id="c2" tabindex="-1" aria-label="종료일 빼기" title="종료일 빼기 (Shift+Delete)">' + icon('x', 12, 2) + '</button></div>' : '')
-        + '</div><div id="cp"><div class="ph2"><button type="button" class="pn" id="pp" tabindex="-1" aria-label="이전">' + icon('left', 16, 2) + '</button><b id="pt"></b><button type="button" class="pn" id="pn" tabindex="-1" aria-label="다음">' + icon('right', 16, 2) + '</button></div>'
+        + (END ? '' : PEER) + '</div><div id="cp"><div class="ph2"><button type="button" class="pn" id="pp" tabindex="-1" aria-label="이전">' + icon('left', 16, 2) + '</button><b id="pt"></b><button type="button" class="pn" id="pn" tabindex="-1" aria-label="다음">' + icon('right', 16, 2) + '</button></div>'
         + (MONTH ? '' : '<div class="pw">' + W.map((x) => '<div>' + x + '</div>').join('') + '</div>') + '<div class="pd' + (MONTH ? ' mg' : '') + '" id="pd"></div></div>'
         + '<div class="tp" id="tp"><div class="tc" id="th" role="listbox" aria-label="시"></div><div class="tc" id="tm" role="listbox" aria-label="분"></div></div>'
         + '<div class="pf">' + (CAN ? '<button type="button" class="tx" id="pe" tabindex="-1">종료일 추가</button>' : '') + '<span id="pi" role="status"></span><span class="sp"></span><button type="button" class="tx" id="pc">취소</button><button type="button" class="tx pri" id="po">확인</button></div></div>';
       const TODAY = fromDate(new Date()), FIRST = MONTH ? { y: TODAY.y, m: TODAY.m, d: 1 } : TODAY;
       const st = { s: null, e: null, ts: null, te: null, two: false, mode: TONLY ? 't' : 'd', tf: 't1', tpart: 'h', pick: 's', py: TODAY.y, pm: TODAY.m, err: '' };   /* py · pm = 판에 보이는 해 · 달 */
       let loading = false;
-      const iso = (o) => (o ? o.y + '-' + p2(o.m) + (MONTH ? '' : '-' + p2(o.d)) : ''), ymd = (o) => iso(o).replace(/-/g, '.'), wd = (o) => (o ? '(' + W[dt(o).getDay()] + ')' : '');
+      const iso = (o) => (o ? o.y + '-' + p2(o.m) + (MONTH ? '' : '-' + p2(o.d)) : ''), ymd = (o) => iso(o).replace(/-/g, '.'), wd = (o) => (o && !MONTH ? '(' + W[dt(o).getDay()] + ')' : '');
       const fire = (name, detail) => { if (!loading) host.dispatchEvent(new CustomEvent(name, { detail })); }, done = (kind, part) => fire('range-done', { value: host._cur(), kind, part: part || '' });
       const look = (o) => { st.py = o.y; st.pm = o.m; };
       host._cur = () => (st.s || !st.e ? { s: iso(st.s), ts: st.ts || '', e: iso(st.e), te: st.te || '' } : { s: iso(st.e), ts: st.te || '', e: '', te: '' });   /* 시작 없이 종료만 있으면 그날 하루 */
@@ -118,8 +123,9 @@ import { fieldErr, monthTyping, timeNorm } from './logic.mjs';
       function fields() {
         const a = SR.activeElement, put = (id, v) => { const el = $(id); if (!el || (el === a && (el.dataset.d || el.classList.contains('er')))) return; el.value = v; el.classList.remove('er'); };   /* 치는 중 · 틀린 글로 붙잡힌 칸의 글은 덮어쓰지 않음 */
         put('i1', ymd(st.s)); put('i2', ymd(st.e)); put('t1', st.ts || ''); put('t2', st.te || '');
-        $('rows').classList.toggle('two', st.two); $('rows').classList.toggle('many', IDS().length > 1); if (!CAN) return;
-        $('w1').textContent = wd(st.s); $('w2').textContent = wd(st.e); $('i1').placeholder = st.two ? HINT.i2 : HINT.i1; $('pe').hidden = st.two;
+        $('rows').classList.toggle('two', st.two || PAIR); $('rows').classList.toggle('many', PAIR || IDS().length > 1);
+        if (PAIR) { $('mv').textContent = MATE ? ymd(MATE) : '비어 있음'; $('mv').className = MATE ? '' : 'no'; $('mw').textContent = wd(MATE); } if ($('w1')) $('w1').textContent = wd(st.s); if (!CAN) return;
+        $('w2').textContent = wd(st.e); $('i1').placeholder = st.two ? HINT.i2 : HINT.i1; $('pe').hidden = st.two;
       }
       function board() {
         const R = ends(), a = R ? key(R[0]) : 0, b = R ? key(R[1]) : 0, mine = [st.s, st.e].filter(Boolean).map(key), mate = MATE ? key(MATE) : 0;
@@ -130,7 +136,7 @@ import { fieldErr, monthTyping, timeNorm } from './logic.mjs';
         $('pd').innerHTML = (MONTH ? Array.from({ length: 12 }, (_, i) => cell({ y: st.py, m: i + 1, d: 1 }, i + 1 + '월')) : Array.from({ length: 42 }, (_, i) => { const o = fromDate(new Date(st.py, st.pm - 1, 1 - from + i)); return cell(o, o.d, o.m !== st.pm); })).join('');
         const t = st.mode === 't'; $('cp').style.display = t ? 'none' : ''; $('tp').classList.toggle('on', t); if (t) clock();
         const e = bad(); $('pi').classList.toggle('er', !!e);
-        $('pi').textContent = e ? st.err : JOIN ? joined() : t ? '' : MATE ? (END ? '시작 ' : '종료 ') + ymd(MATE) + (R ? ' · ' + span(R) : '') : R && !same(...R) ? span(R) : '';
+        $('pi').textContent = e ? st.err : JOIN ? joined() : t ? '' : R && !same(...R) ? span(R) : '';
         place(host.parentElement, $('pop'));
       }
       /* 시각 칸에 들어가면 달력 자리가 시 · 분 목록으로 */
@@ -228,13 +234,14 @@ import { fieldErr, monthTyping, timeNorm } from './logic.mjs';
       const wantEnd = () => st.two && !st.e;   /* 종료 줄이 열렸는데 아직 빔 */
       function clearRow(n) { if (n === 1) st.s = st.ts = null; else { st.e = st.te = null; st.two = false; $('i1').focus(); } ALL.forEach(clean); all(); }
       if (CAN) { $('pe').onclick = () => { commit(); if (hold()) return; st.two = true; all(); $(st.s ? 'i2' : 'i1').focus(); }; $('c2').onclick = () => clearRow(2); }
+      if (PAIR && GO) $('mt').onclick = (e) => { e.stopPropagation(); finish('mate'); };
       $('pop').addEventListener('mousedown', (e) => { if (e.target.tagName !== 'INPUT') e.preventDefault(); });   /* 판 어디를 눌러도 초점은 입력 칸에 남음 */
       $('pc').onclick = () => done('cancel'); $('po').onclick = () => finish('pick');
       SR.addEventListener('keydown', (e) => {
         const a = SR.activeElement, id = a && a.id; if (e.key === 'Escape') { e.preventDefault(); done('cancel'); return; } if (!ALL.includes(id)) return;
         if (e.key === 'Delete' && e.shiftKey) { e.preventDefault(); clearRow(id[1] === '2' ? 2 : 1); }
         else if (e.key === 'Delete' && a.value) { e.preventDefault(); a.value = ''; read(a); }
-        else if (e.key === 'Tab') { if (!read(a)) { e.preventDefault(); hold(a); return; } const L = IDS(), n = L.indexOf(id) + (e.shiftKey ? -1 : 1); if (!L[n]) { e.preventDefault(); finish(e.shiftKey ? 'prev' : 'next'); } }
+        else if (e.key === 'Tab') { if (!read(a)) { e.preventDefault(); hold(a); return; } const L = IDS(), n = L.indexOf(id) + (e.shiftKey ? -1 : 1); if (!L[n]) { e.preventDefault(); finish(PAIR && GO && END === e.shiftKey ? 'mate' : e.shiftKey ? 'prev' : 'next'); } }
       });
       host.addEventListener('keydown', (e) => { e.stopPropagation(); });   /* 입력 중인 키는 바깥(표 키 처리 등)으로 안 나감 */
       host.addEventListener('focusout', () => { setTimeout(() => { if (host.isConnected && !SR.activeElement) { if (!hold()) done('blur'); } }, 0); });   /* 초점이 밖으로 나감 — 틀린 글이 남았으면 다시 붙잡음 */

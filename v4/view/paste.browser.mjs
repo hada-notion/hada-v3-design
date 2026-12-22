@@ -19,7 +19,7 @@ const put = (q) => ({ ok: true, made: q.items.map((x) => { const id = "s" + ++ma
 const ans = (q) => {
   if (q.op === "slice") return { ok: true, rows: q.name === "학생목록" ? Object.keys(F.DB).filter((id) => !F.OUT.has(id) && (!q.eq || q.eq["학생id"].includes(id))).map(row)
     : q.name === "학교목록" ? Object.keys(NM).map((id) => ({ row: id, cells: { "이름": { v: NM[id] }, "학교구분": { v: "중등" }, "사용": { v: "true" } } }))
-    : [["gender", "남"], ["gender", "여"], ["inquiry_source", "소개"]].map((v, i) => ({ row: "o" + i, cells: { "목록": { v: v[0] }, "값": { v: v[1] }, "순서": { v: String(i) }, "색": { v: "파랑" }, "사용": { v: "true" } } })) };
+    : [["gender", "남학생"], ["gender", "여학생"], ["inquiry_source", "소개"]].map((v, i) => ({ row: "o" + i, cells: { "목록": { v: v[0] }, "값": { v: v[1] }, "순서": { v: String(i) }, "색": { v: "파랑" }, "사용": { v: "true" } } })) };
   if (q.op === "findSame") return F.off ? null : { ok: true, found: q.qs.map((p) => ({ q: p, rows: F.away.filter((x) => x.p === p).map((x) => ({ name: x.name, linked: false, branches: ["예시 2관"] })) })) };
   if (q.op === "create") { if (q.items.length > 10) return { ok: false, why: "생성할 줄 목록(1~10개)" }; const f = F.how && q.items.map((x) => F.how[x.values.name]).find(Boolean); if (f === "lost") { put(q); return null; } if (f === "net") return null; if (f) return { ok: false, why: f }; return put(q); }
   if (q.op === "trashPreview") return { ok: true, rows: [] };
@@ -70,7 +70,7 @@ await t('빈 표 · 고른 칸 없음: 첫 보이는 열부터 새 줄 · 묻기
   await drop([['예시 하나', '', '2013.05.01'], ['예시 둘', '', '']]); await key('Enter'); await wait(300); eq(await names(), ['예시 하나', '예시 둘']); eq(await made(), ['예시 하나', '예시 둘']); eq(await note(), '2명 추가');
 });
 await t('머리글까지 복사: 열 이름으로 맞춤 · 고른 칸과 상관없이 새 줄 · 값 다듬기 · 뺀 열 알림 · 목록 다시 읽기는 끝에 한 번 · Ctrl+Z 한 번 · Ctrl+Y', async () => {
-  await pick(0, '주소'); await clear(); await drop([['성명', '생일', '학생 휴대폰', '학교명', '성별', '보호자 연락처', '비고'], ['예시 셋', '2012-3-4', bare(3), '하다중학교', '여', ph(4), '가'], ['예시 넷', '20120304', '', '', '', '', '']]);
+  await pick(0, '주소'); await clear(); await drop([['성명', '생일', '학생 휴대폰', '학교명', '성별', '보호자 연락처', '비고'], ['예시 셋', '2012-3-4', bare(3), '하다중학교', '여학생', ph(4), '가'], ['예시 넷', '20120304', '', '', '', '', '']]);
   eq(await asks(), '2명 새로 추가할까요?'); yes((await page.locator('.ak-l').innerText()).includes('비고'), '뺀 열을 물음에도'); await shot('1-ask'); await press('추가');
   eq((await sent('create')).map((q) => q.items), [[{ t: 'students', values: { branch_id: 'b1', name: '예시 셋', birth: '2012-03-04', phone: ph(3) } }, { t: 'students', values: { branch_id: 'b1', name: '예시 넷', birth: '2012-03-04' } }]]);
   eq((await sent('slice')).filter((q) => q.name === '학생목록').length <= 2, true); eq(await note(), '2명 추가 · 고르는 칸이라 뺀 값 2개 · 넣지 않은 열: 보호자 연락처, 비고'); await shot('2-done'); eq(await names(), ['예시 하나', '예시 둘', '예시 셋', '예시 넷']);
@@ -125,11 +125,11 @@ await t('끊김: 들어가 있던 묶음은 목록에서 찾음 · 뒤의 줄은
   await how({ '예시 20': 'net' }); await drop([['이름', '주소'], ['예시 20', '나']]); await press('추가', 500); yes((await note()).includes('들어갔는지 확인 필요 1줄'), await note()); await pick(14); await wait(); eq(await whyOn(), ['들어갔는지 확인이 필요합니다']);
 });
 await t('우리 표에서 복사: 성별 · 학교 · 체크도 같은 종류끼리 받음 · 성별 → 학교 안 받음 · 이름 글자로 · 값 하나를 범위에 · 권한 물음 없음', async () => {
-  await page.evaluate(() => { Object.assign(F.DB.s1, { gender: '여', school_id: 'sc1', hold: 'true' }); F.set.destroy(); document.getElementById('set').innerHTML = ''; F.boot(); }); await wait(300); await clear(); const D = (id, k) => page.evaluate(([id, k]) => F.DB[id][k] || '', [id, k]);
+  await page.evaluate(() => { Object.assign(F.DB.s1, { gender: '여학생', school_id: 'sc1', hold: 'true' }); F.set.destroy(); document.getElementById('set').innerHTML = ''; F.boot(); }); await wait(300); await clear(); const D = (id, k) => page.evaluate(([id, k]) => F.DB[id][k] || '', [id, k]);
   const copy = async (row, col, n = 0) => { await pick(row, col); for (let i = 0; i < n; i++) await key('Shift+ArrowRight'); await key('Control+c'); };
-  await copy(0, '성별'); await pick(1, '성별'); await key('Control+v'); await wait(); eq(await D('s2', 'gender'), '여'); eq(await note(), '1칸 고침'); await copy(0, '학교'); await pick(1, '학교'); await key('Control+v'); await wait(); eq(await D('s2', 'school_id'), 'sc1'); await copy(0, '보류'); await pick(1, '보류'); await key('Control+v'); await wait(); eq(await D('s2', 'hold'), 'true');
+  await copy(0, '성별'); await pick(1, '성별'); await key('Control+v'); await wait(); eq(await D('s2', 'gender'), '여학생'); eq(await note(), '1칸 고침'); await copy(0, '학교'); await pick(1, '학교'); await key('Control+v'); await wait(); eq(await D('s2', 'school_id'), 'sc1'); await copy(0, '보류'); await pick(1, '보류'); await key('Control+v'); await wait(); eq(await D('s2', 'hold'), 'true');
   await copy(0, '성별'); await pick(1, '학교'); await key('Control+v'); await wait(); eq(await D('s2', 'school_id'), 'sc1'); eq(await note(), '바뀐 칸이 없습니다 · 고르는 칸이라 뺀 값 1개'); await copy(0, '학교'); await pick(0, '주소'); await key('Shift+ArrowDown'); await key('Control+v'); await wait(); eq([await D('s1', 'address'), await D('s2', 'address')], ['하다중학교', '하다중학교']);
-  await undo(); await undo(); await pick(1, '성별'); await outside('남'); await key('Control+v'); await wait(); eq(await D('s2', 'gender'), '여', '밖에서 온 같은 글은 안 받음'); eq(await note(), '바뀐 칸이 없습니다 · 고르는 칸이라 뺀 값 1개');
+  await undo(); await undo(); await pick(1, '성별'); await outside('남학생'); await key('Control+v'); await wait(); eq(await D('s2', 'gender'), '여학생', '밖에서 온 같은 글은 안 받음'); eq(await note(), '바뀐 칸이 없습니다 · 고르는 칸이라 뺀 값 1개');
 });
 await t('추정 생년월일을 복사하면 추정인 채로 옮겨짐', async () => {
   await page.evaluate(() => { Object.assign(F.DB.s1, { birth: '2012-01-01', birth_estimated: 'true' }); F.set.destroy(); document.getElementById('set').innerHTML = ''; F.boot(); }); await wait(300); await pick(0, '생년월일'); await key('Control+c'); await pick(1, '생년월일'); await key('Control+v'); await wait(); eq(await page.evaluate(() => [F.DB.s2.birth, F.DB.s2.birth_estimated]), ['2012-01-01', 'true']); eq((await (await cell(1, '생년월일')).innerText()).trim(), '2012(추정)');

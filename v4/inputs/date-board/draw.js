@@ -1,8 +1,8 @@
 // 입력기 ④ 날짜 판 — 그리기 층. 작동 층(logic.mjs)과 판 부품(<hada-range>)을 자리(표 칸 · 정보 줄)가 쓰는 입력기 꼴로 잇는다.
 //   dateInput(host, o, cb) → { send(ev), value(), view(), el, destroy() }
 //     host = 자리가 주는 상자(position:relative). o = { v 값 글, kind 날짜 | 날짜시각 | 달 | 시각, end(날짜 · 날짜시각에 종료일을 더할 수 있음) · min · max · step, ro(true | 이유 글), size('칸' = 표 칸에 꼭 맞춤), el(자리가 이미 가진 키 받는 요소 — 표 칸), ph, label,
-//       mate() → { side 이 칸이 '시작' | '종료' | '날짜' | '시각', v 다른 칸의 값 글 } 짝이 되는 칸(열 때 읽음) }
-//     cb(효과) = 자리가 받을 것: save{v} · enter(넣고 닫힘) · cancel(버리고 닫힘) · next · prev · drop(고름 풀림) · hold(틀린 글 붙잡음) · notice
+//       mate() → { side 이 칸이 '시작' | '종료' | '날짜' | '시각', v 다른 칸의 값 글, go 옮겨 갈 수 있음 } 짝이 되는 칸(열 때 읽음) }
+//     cb(효과) = 자리가 받을 것: save{v} · enter(넣고 닫힘) · cancel(버리고 닫힘) · next · prev · mate(넣고 닫힘 — 짝 칸을 열어 달라) · drop(고름 풀림) · hold(틀린 글 붙잡음) · notice
 //     send(ev) = 자리가 넣는 것: press(한 번 = 고름 · 한 번 더 = 판) · focus · blur · open{text? — 숫자면 그 글로 시작} · compose · set{v}
 // 칸은 값 글 + 요일을 보여 주기만 하고, 입력 줄 · 달력 · 시각 목록은 판 부품이 그린다(대표 261223, 고르기 판과 같은 꼴).
 import { css, esc, style } from "../../core/dom.js";
@@ -12,7 +12,7 @@ import "./hada-range.js";
 export const dateCss = css`
 .dt{box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-6);min-width:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);border-radius:var(--모서리-4);outline:none;cursor:pointer;white-space:nowrap;overflow:hidden;color:var(--ink)}
 .dt.sz-m{min-height:var(--크기-36)}
-.dt.sz-cell{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:0}
+.dt.sz-cell{padding-left:var(--칸-왼);position:absolute;left:0;top:0;width:100%;height:100%;border-radius:0}
 .dt.on{background:var(--회색-1)}
 .dt.on.sz-m{box-shadow:inset 0 0 0 var(--선-1) var(--강조)}
 .dt-wd{color:var(--회색-6)}
@@ -59,7 +59,7 @@ export function dateInput(host, o, cb) {
       else if (f.t === "notice" || f.t === "hold") say(f);
     }
     if (!shut) return;
-    const go = ev.kind === "next" || ev.kind === "prev" ? ev.kind : ev.kind === "blur" ? "drop" : "";
+    const go = ["next", "prev", "mate"].includes(ev.kind) ? ev.kind : ev.kind === "blur" ? "drop" : "";
     sel = !go; paint();
     if (sel && own) box.focus({ preventScroll: true });
     say({ t: go || (undo ? "cancel" : "enter") });

@@ -3,7 +3,7 @@
 //     box = 표가 들어갈 상자(크기는 자리 몫). o = { rows [줄 열쇠], cols [작동 층 cols + label 열 이름 · align '오른쪽' · lead 이름 열(조금 굵게)], sel, multiCol, linkGo,
 //       text(줄 열쇠, 열 열쇠) → 칸에 보일 글, html(줄 열쇠, 열 열쇠) → 칸에 그릴 글(HTML — 입력기의 닫힌 모습) 또는 null(= text 그대로), keys = 키를 받을 요소(입력기가 만든 쉬는 입력 요소 — 표는 고른 칸에 놓고 키만 듣는다),
 //       none() = 줄이 하나도 없을 때 머리 아래 한 덩이(HTML — 그릴 때마다 물음), sum(열 열쇠, [줄]) → 머리 아래에 붙는 합계 줄의 글(없으면 합계 줄 없음), add = 표 끝에 '+ 추가' 한 줄을 둘지(누름 = 효과 addRow),
-//       open(req) = 입력기 여는 함수, onSel(고른 칸) = 고른 칸이 바뀔 때, fx(효과, 브라우저 이벤트) = 자리가 받을 효과(복사 · 붙여넣기는 그 이벤트의 clipboardData 를 씀 · aside · copy · paste · clear · fill · undo · redo · notice · addRow · rowMenu · filterCol · colWidth · colOrder …) }
+//       open(req) = 입력기 여는 함수, onSel(고른 칸) = 고른 칸이 바뀔 때, keep(누른 요소) → 표 밖이어도 고름을 풀지 않을 자리인가(보조창 · 떠 있는 판), fx(효과, 브라우저 이벤트) = 자리가 받을 효과(복사 · 붙여넣기는 그 이벤트의 clipboardData 를 씀 · aside · copy · paste · clear · fill · undo · redo · notice · addRow · rowMenu · filterCol · colWidth · colOrder …) }
 //     req = { row, col, how, text?, rows?, host 그 칸 상자, el 키 받는 요소, close(how: enter | tab | shift-tab | esc | blur) }
 //   표는 입력기를 모른다. 값도 모른다(글은 text 로 물어 그리기만 하고, 바꾸는 일은 효과로 알린다).
 // 모양 원본: tools/parts/tpl/table-grid.html(머리 줄 · 줄 · 칸) · tools/menus/parts/core/01-markup.txt(.tbx-* 모양) · tools/menus/parts/grid-lib.js(줄 높이 · 고정 열 선)
@@ -39,15 +39,16 @@ export const tableCss = css`
 .tb-rs>i{width:var(--선-굵게);height:var(--크기-16);margin-top:var(--간격-칸여백);border-radius:var(--모서리-작은);background:var(--회색-3)}
 .tb-rs.on>i{background:var(--강조)}
 .tb-body{position:relative;isolation:isolate}
-.tb-end{width:100%;height:var(--크기-40);box-sizing:border-box;display:flex;align-items:center;padding:0 var(--간격-묶음);border:0;background:var(--회색-1);color:var(--회색-6);font:inherit}
+.tb-end{width:100%;height:var(--크기-40);box-sizing:border-box;display:flex;align-items:center;padding:0 var(--간격-틀);border:0;background:var(--회색-1);color:var(--회색-6);font:inherit}
 button.tb-end{cursor:pointer}
 .tb-end[role="status"]{height:auto}
 .tb-end[hidden]{display:none}
-.tb-end>span{position:sticky;left:var(--간격-묶음);display:flex;align-items:center;gap:var(--간격-기본)}
+.tb-end>span{position:sticky;left:var(--간격-틀);display:flex;align-items:center;gap:var(--간격-기본)}
 .tb-gap{grid-column:span var(--w)}
 .tb-row{position:absolute;left:0;display:grid;grid-template-columns:var(--w);align-items:center;box-sizing:border-box;height:calc(var(--간격-칸여백) * 2 + var(--줄-21));border-bottom:var(--선-구분);line-height:var(--크기-20);background:var(--회색-1);cursor:pointer}
 .tb-c{position:relative;align-self:stretch;box-sizing:border-box;min-width:0;display:flex;align-items:center;padding:0 var(--간격-묶음)}
-.tb-c{--칸선-위:calc(var(--선-1) * -1);--칸선-아래:calc(var(--선-1) * -1);--칸선-왼:calc(var(--선-1) * -1);--칸선:var(--칸선-위) 0 var(--칸선-아래) var(--칸선-왼)}   /* 입력 중 · 틀림 테두리가 놓이는 자리 = 표의 칸 선 위(옆 칸과 한 줄). 가려지는 쪽(머리 줄 · 고정 열 바로 옆)만 칸 안쪽 */
+.tb-c{--칸-왼:var(--간격-묶음);--칸선-위:calc(var(--선-1) * -1);--칸선-아래:calc(var(--선-1) * -1);--칸선-왼:calc(var(--선-1) * -1);--칸선:var(--칸선-위) 0 var(--칸선-아래) var(--칸선-왼)}   /* 입력 중 · 틀림 테두리가 놓이는 자리 = 표의 칸 선 위(옆 칸과 한 줄). 가려지는 쪽(머리 줄 · 고정 열 바로 옆)만 칸 안쪽 */
+.tb-hc:first-child,.tb-sc:first-child,.tb-c:first-child{--칸-왼:var(--간격-틀);padding-left:var(--칸-왼)}   /* 표는 본문 양 끝까지 붙고 첫 열의 글은 페이지 제목 시작선에(대표 261223). --칸-왼 = 칸 안 입력창의 왼쪽 여백 */
 .tb-row[data-ri="0"] .tb-c{--칸선-위:calc(var(--선-1) * 0)}
 .tb-c:first-child,.tb-c.pinl+.tb-c{--칸선-왼:calc(var(--선-1) * 0)}   /* 단위 없는 0 은 calc 안에서 틀린 값이 됨 */
 .tb-c.gm:not(.gn){--칸선-아래:calc(var(--선-1) * 0)}
@@ -221,7 +222,7 @@ export function table(box, o) {
   function close(how) {
     if (!edit) return;
     edit.host.classList.remove("ed"); edit = null;
-    send({ type: "closed", how });
+    send({ type: "closed", how }); if (how === "blur" && out) send({ type: "away" }); out = false;
     if (how !== "blur") focus();   /* 칸 밖을 눌러 닫힌 것이면 포커스를 뺏지 않음(표 안 누름이면 그 누름이 다시 줌) */
   }
   function apply(fx, e) {
@@ -272,6 +273,14 @@ export function table(box, o) {
       dragged();
     });
   });
+  /* 줄 밖 아무 데나 누름 = 고름 풀기(대표 261223). 굴림 막대 · keep 자리는 그대로 · 입력 중이면 그 값이 저장되고 닫힌 다음에(틀린 글로 붙잡혀 있으면 안 풀림) */
+  let out = false;
+  const offPress = (e) => {
+    const t = e.target; out = false; if (e.button !== 0 || !s.sel || !box.checkVisibility({ visibilityProperty: true }) || !t.closest || t.closest(".tb-row,.mn") || (o.keep && o.keep(t))) return;
+    if (t === box) { const b = box.getBoundingClientRect(); if (e.clientX - b.left > box.clientWidth || e.clientY - b.top > box.clientHeight) return; }
+    if (edit) out = true; else send({ type: "away" });
+  };
+  window.addEventListener("pointerdown", offPress, true);
   /* 칸을 오른쪽 누름(길게 누름) · 메뉴 키 · Shift+F10 = 그 칸을 고르고 줄 메뉴 신호. 입력 중인 칸 안은 브라우저 기본 메뉴 · 열 머리는 줄 메뉴 없음 */
   box.addEventListener("contextmenu", (e) => {
     if (edit) { if (!hit(e.target) || e.target.closest("input,textarea,[contenteditable]")) return; e.preventDefault(); return; }
@@ -291,7 +300,7 @@ export function table(box, o) {
 
   // ── 열 너비 · 열 옮기기 ──
   /* 내용에 맞춘 폭: 그려진 그 열 칸의 글 · 열 이름 가운데 가장 긴 것(잘리지 않게) */
-  function fitW(ci) { let m = 0; inn.querySelectorAll('[data-ci="' + ci + '"]').forEach((c) => { const t = c.querySelector(".tb-t,.tb-hl"); if (t && t.scrollWidth > m) m = t.scrollWidth; }); return m + PAD_X * 2 + 2; }
+  function fitW(ci) { let m = 0; inn.querySelectorAll('[data-ci="' + ci + '"]').forEach((c) => { const t = c.querySelector(".tb-t,.tb-hl"); if (t && t.scrollWidth > m) m = t.scrollWidth; }); return m + PAD_X * 2 + 2 + (ci ? 0 : N["간격-틀"] - PAD_X); }
   function colResize(e, ci) {
     e.stopPropagation(); e.preventDefault();
     const col = V.cols[ci]; if (!col) return;
@@ -342,5 +351,5 @@ export function table(box, o) {
 
   draw(); s = L.on(s, viewport()).s; draw();
   return { el: box, send, redraw: draw, focus, show: scrollToCell, state: () => s, chips: () => L.chips(s, (k) => meta[k].label),
-    destroy() { if (ro) ro.disconnect(); box.removeEventListener("scroll", onView); menuOff(); } };
+    destroy() { window.removeEventListener("pointerdown", offPress, true); if (ro) ro.disconnect(); box.removeEventListener("scroll", onView); menuOff(); } };
 }

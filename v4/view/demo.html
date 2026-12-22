@@ -26,9 +26,9 @@ import { viewPrefs } from "../server/view-prefs.mjs";
 const FAM = ["김", "이", "박", "최", "정", "강", "조", "윤", "장", "임"];
 const GIV = ["하다", "하루", "나래", "다온", "라온", "마루", "보람", "새봄", "아름", "우리", "이든", "한결", "가람", "누리", "도담", "미르", "바다", "소리", "여름", "지음"];
 const SCH = ["하다초등학교", "하다중학교", "하다고등학교"], GRD = [["초4", "초5", "초6"], ["중1", "중2", "중3"], ["고1", "고2", "고3"]];
-const SUB = ["수학", "영어", "국어", "과학"], CLS = ["기초반", "정규반", "심화반"], STA = ["재원", "휴원", "문의"];
+const SUB = ["수학", "영어", "국어", "과학"], CLS = ["기초반", "정규반", "심화반"], STA = ["재원", "퇴원", "문의"];
 /* 고르기 판 선택지(예시): 옵션 = 값 + 색 이름 · 이어진 값 = 학교 */
-const GEN = [{ v: "남", c: "파랑" }, { v: "여", c: "분홍" }];
+const GEN = [{ v: "남학생", c: "파랑" }, { v: "여학생", c: "분홍" }];
 const ROUTE = [["전화", "파랑"], ["방문", "초록"], ["신청서", "주황"], ["지인소개", "보라"], ["블로그", "분홍"], ["누리소통망", "빨강"], ["간판 · 전단", "노랑"], ["현수막", "갈색"], ["기타", "회색"]].map(([v, c]) => ({ v, c }));
 const data = {}, rows = [];
 for (let i = 0; i < 200; i++) {
@@ -36,7 +36,7 @@ for (let i = 0; i < 200; i++) {
   rows.push(k);
   data[k] = { name: FAM[i % 10] + GIV[Math.floor(i / 10)], grade: GRD[g][i % 3], school: SCH[g], phone: "010-0000-000" + (i % 10), parent: "010-0000-000" + ((i + 5) % 10),
     birth: i % 8 === 5 ? "" : String(2008 + (i % 9)), fee: String(180000 + (i % 7) * 20000), subject: SUB[i % 4], cls: CLS[i % 3], memo: i % 6 === 0 ? "상담 뒤 반 옮김" : "", state: STA[i % 7 === 6 ? 1 : i % 11 === 10 ? 2 : 0],
-    gender: i % 5 === 4 ? "" : GEN[i % 2].v, route: i % 4 === 3 ? "" : ROUTE[i % ROUTE.length].v, from: i % 3 === 2 ? "" : SCH[g], hold: i % 9 === 4, note: i % 5 === 0 ? "수학은 선행 중, 국어 지문 읽기가 느림.\n숙제는 주 2회 확인." : "", tag: ["주황", "", "초록", "민트"][i % 4], doc: i % 6 === 1 ? [{ n: "재학증명서.pdf", s: 245760 }, { n: "상담기록.hwp", s: 48128 }] : [], pic: "", left: i % 4 === 1 ? "" : String(i % 4), joined: "2026." + String(1 + (i % 12)).padStart(2, "0") + "." + String(1 + (i % 28)).padStart(2, "0") };
+    since: "2026.11.02", until: i % 2 ? "" : "2027.02.26", gender: i % 5 === 4 ? "" : GEN[i % 2].v, route: i % 4 === 3 ? "" : ROUTE[i % ROUTE.length].v, from: i % 3 === 2 ? "" : SCH[g], hold: i % 9 === 4, note: i % 5 === 0 ? "수학은 선행 중, 국어 지문 읽기가 느림.\n숙제는 주 2회 확인." : "", tag: ["주황", "", "초록", "민트"][i % 4], doc: i % 6 === 1 ? [{ n: "재학증명서.pdf", s: 245760 }, { n: "상담기록.hwp", s: 48128 }] : [], pic: "", left: i % 4 === 1 ? "" : String(i % 4), joined: "2026." + String(1 + (i % 12)).padStart(2, "0") + "." + String(1 + (i % 28)).padStart(2, "0") };
 }
 const MORE = [{ n: "민트", hex: getComputedStyle(document.documentElement).getPropertyValue("--고르기-민트").trim() }];
 /* 올리기 흉내: 이 쪽 메모리에만(그림은 브라우저 안 주소) */
@@ -58,17 +58,18 @@ const COLS = [
   { key: "from", label: "다니는 학교", input: "고르기", kind: "학교", opts: SCH, w: 170 },
   { key: "joined", label: "등록일", input: "날짜", kind: "날짜", w: 150 },
   { key: "hold", label: "등록 보류", input: "체크", w: 110 },
-  { key: "left", label: "남은 보강", input: "글", kind: "단위", unit: "회", int: true, neg: false, w: 110 },
+  { key: "left", label: "수강 횟수", input: "글", kind: "단위", unit: "회", int: true, neg: false, w: 110 },
   { key: "note", label: "특이사항", input: "긴글" },
   { key: "tag", label: "표시 색", input: "색", more: () => MORE, add: (x) => { MORE.push(x); }, w: 110 },
   { key: "doc", label: "첨부 파일", input: "파일", many: true, up, w: 180 },
   { key: "pic", label: "사진", input: "사진", up, w: 90 },
 ];
+if (location.search === "?pair") COLS.push({ key: "since", label: "시작일", input: "날짜", kind: "날짜", pair: { side: "시작", key: "until" } }, { key: "until", label: "종료일", input: "날짜", kind: "날짜", pair: { side: "종료", key: "since" } });   /* 기간 짝 열을 눌러 볼 때만 */
 const colOf = (k) => COLS.find((c) => c.key === k);
 const raw = (row, col) => (col === "total" ? (data[row].fee === "" ? "" : String(Number(data[row].fee) * 3)) : data[row][col]);
 const text = (row, col) => (col === "doc" ? [].concat(raw(row, col) || []).map((f) => f.n).join(", ") : String(raw(row, col)));   /* 복사 · 정렬에 쓰는 글 — 칸에 보이는 꼴은 입력기가 그린다 */
 /* 줄 아이콘 색 = 상태 색(예시) · 추정 값 = 생년이 빈 줄은 학년으로 본 생년 */
-const TONE = { "재원": ["파랑-1", "파랑-7-2"], "휴원": ["회색-2", "회색-7"], "문의": ["고르기-노랑-바탕", "고르기-노랑-글자"] };
+const TONE = { "재원": ["파랑-1", "파랑-7-2"], "퇴원": ["회색-2", "회색-7"], "문의": ["고르기-노랑-바탕", "고르기-노랑-글자"] };
 const GRADE = { "초4": 2016, "초5": 2015, "초6": 2014, "중1": 2013, "중2": 2012, "중3": 2011, "고1": 2010, "고2": 2009, "고3": 2008 };
 const est = (row, col) => (col === "birth" && data[row].birth === "" && GRADE[data[row].grade] ? String(GRADE[data[row].grade]) : "");
 

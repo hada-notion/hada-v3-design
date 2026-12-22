@@ -388,12 +388,12 @@ await t('묶음: 뒤로 · 앞으로 · 경로 앞 마디 · Esc · 주소로 �
 // ── 고르기 판 · 날짜 판(표 칸 · 보조창 줄 · 개별 페이지 줄이 같은 입력기) ──
 const popOn = () => page.locator('.pk-pop').count(), chip = (ri, ci) => cell(ri, ci).locator('.pk-chip,.pk-link').allInnerTexts();
 await t('고르기 판: 표 칸 = 칩 · 한 번 더 누름 = 판 · ↑↓ Enter = 고르고 그 칸에 머묾 · Esc = 판만 닫음 · 보조창 줄도 같이 바뀜', async () => {
-  await scrollX(9999); eq(await chip(1, 12), ['여']); eq(await cell(1, 14).locator('.pk-link').evaluate((e) => getComputedStyle(e).textDecorationLine), 'underline');
+  await scrollX(9999); eq(await chip(1, 12), ['여학생']); eq(await cell(1, 14).locator('.pk-link').evaluate((e) => getComputedStyle(e).textDecorationLine), 'underline');
   await cell(1, 12).click(); await wait(); eq(await popOn(), 0); await cell(1, 12).click(); await wait(); eq(await popOn(), 1); await setShot('9-pick-cell');
-  await key('ArrowUp'); await key('Enter'); await wait(); eq(await popOn(), 0); eq(await val(1, 'gender'), '남'); eq(await chip(1, 12), ['남']); eq(await sel(), [1, 12]);
-  eq(await line(M + '.as ', '성별').locator('.pk-chip').innerText(), '남');
-  await key('Enter'); await wait(); eq(await popOn(), 1); await key('ArrowDown'); await key('Escape'); await wait(); eq(await popOn(), 0); eq(await val(1, 'gender'), '남'); eq(await sel(), [1, 12]);
-  await key('Delete'); eq(await val(1, 'gender'), ''); await key('Control+z'); eq(await val(1, 'gender'), '남');
+  await key('ArrowUp'); await key('Enter'); await wait(); eq(await popOn(), 0); eq(await val(1, 'gender'), '남학생'); eq(await chip(1, 12), ['남학생']); eq(await sel(), [1, 12]);
+  eq(await line(M + '.as ', '성별').locator('.pk-chip').innerText(), '남학생');
+  await key('Enter'); await wait(); eq(await popOn(), 1); await key('ArrowDown'); await key('Escape'); await wait(); eq(await popOn(), 0); eq(await val(1, 'gender'), '남학생'); eq(await sel(), [1, 12]);
+  await key('Delete'); eq(await val(1, 'gender'), ''); await key('Control+z'); eq(await val(1, 'gender'), '남학생');
 });
 await t('고르기 판: 보조창 줄에서 찾기 · 없는 글 = 추가 · 표 칸도 바뀜 / 개별 페이지 줄에서도 열림', async () => {
   await scrollX(9999); await cell(2, 13).click(); await wait(); const r = line(M + '.as ', '문의 경로');
@@ -484,16 +484,16 @@ await t('그룹화: 이름 열 빼고 모두 · 다시 고르면 풂 · 묶은 �
   await vp('.vp-gb').filter({ hasText: '학년' }).first().click(); await wait(); eq((await vs()).group, ['grade']); eq(new Set(await colVals('grade', 200)).size, 3, '학년 값마다 한 묶음'); await vp('.vp-gb').filter({ hasText: '학년' }).first().click(); await wait(); eq((await vs()).group, []);
   await vp('.vp-gb').filter({ hasText: '성별' }).click(); await wait(); const S = await vs(); eq(S.group, ['gender']); eq(S.order.slice(0, 3), ['gender', 'name', 'grade']); eq(await chips(), ['그룹화 · 성별']);
   eq(await vp('.vp-gb[aria-checked="true"]').evaluateAll((a) => a.map((e) => [e.dataset.k, e.querySelector('.vp-lv').textContent])), [['gender', '1단계']]); eq(await hc(0).innerText(), '성별');
-  eq([...new Set(await colVals('gender', 200))], ['남', '여', ''], '옵션 순서대로 · 빈 값은 맨 뒤'); eq(S.rows.slice(0, 3), ['s1', 's3', 's7'], '묶음 안은 앞 차례 그대로');
-  yes(await cell(0, 0).evaluate((e) => e.classList.contains('gf')), '묶음 첫 줄'); eq(await cell(0, 0).locator('.pk-chip').innerText(), '남');
+  eq([...new Set(await colVals('gender', 200))], ['남학생', '여학생', ''], '옵션 순서대로 · 빈 값은 맨 뒤'); eq(S.rows.slice(0, 3), ['s1', 's3', 's7'], '묶음 안은 앞 차례 그대로');
+  yes(await cell(0, 0).evaluate((e) => e.classList.contains('gf')), '묶음 첫 줄'); eq(await cell(0, 0).locator('.pk-chip').innerText(), '남학생');
   eq(await cell(1, 0).evaluate((e) => [e.classList.contains('gh'), getComputedStyle(e.querySelector('.tb-t')).visibility]), [true, 'hidden'], '다음 줄은 값을 비움');
   await cell(3, 2).click(); await wait(); eq(await vpOn(), 0);
   eq(await cell(3, 0).evaluate((e) => e.className.match(/\bg[afhx]\b/)[0]), 'ga'); eq(await cell(1, 0).evaluate((e) => [e.className.match(/\bg[afhx]\b/)[0], getComputedStyle(e.querySelector('.tb-t')).visibility]), ['gx', 'visible'], '연 줄의 묶음은 줄마다 펼침'); await sortShot('grouped-open');
   await keys('ArrowLeft', 3); eq(await sel(), [3, 0]); await key('ArrowUp'); eq(await sel(), [2, 0]);
-  const n = await page.evaluate(() => hadaTable.tbl.state().rows.findIndex((r) => hadaTable.data[r].gender !== '남'));
+  const n = await page.evaluate(() => hadaTable.tbl.state().rows.findIndex((r) => hadaTable.data[r].gender !== '남학생'));
   await page.locator(M + '.tbx').evaluate((e, y) => { e.scrollTop = y; }, (n - 4) * 45); await wait(150);
   eq(await page.locator(M + '.tb-row[data-ri="' + (n - 1) + '"]').evaluate((e) => [e.classList.contains('gl'), getComputedStyle(e).borderBottomColor === getComputedStyle(e.nextElementSibling || e).color]), [true, false]);
-  yes(await cell(n, 0).evaluate((e) => e.classList.contains('gf')), '둘째 묶음 첫 줄'); eq(await cell(n, 0).locator('.pk-chip').innerText(), '여'); await sortShot('grouped');
+  yes(await cell(n, 0).evaluate((e) => e.classList.contains('gf')), '둘째 묶음 첫 줄'); eq(await cell(n, 0).locator('.pk-chip').innerText(), '여학생'); await sortShot('grouped');
   await cell(n, 0).click(); await wait(); const k = await rowKey(n); await key('Delete'); await wait(); yes((await vs()).rows.indexOf(k) > 150, '묶은 값을 고치면 바로 그 묶음으로'); await key('Control+z'); await wait(); eq(await rowKey(n), k);
   await hc(0).click(); await wait(); eq(await hmSub('그룹화'), '1단계'); yes(await hm('이 열 숨기기').evaluate((e) => e.classList.contains('off')), '묶은 열은 못 숨김');
   await hm('그룹화').click(); await wait(); eq((await vs()).group, []); eq((await vs()).order.slice(0, 2), ['name', 'grade']); eq(await chips(), []); eq((await vs()).rows.slice(0, 3), ['s1', 's2', 's3']);
@@ -739,6 +739,14 @@ await t('판 자리: 표 · 보조창 · 낮은 창 어디서 열어도 창 끝�
 await t('정보 줄: 못 고치는 줄에 까닭을 알리는 동안 고른 바탕 없음', async () => {
   await cell(2, 1).click(); const row = page.locator('.as .if-r[data-if="' + (await order()).split(',').indexOf('total') + '"]'); await row.click(); await page.waitForTimeout(700); if (!(await page.locator('.as .if-why').count())) await row.click(); eq(await page.locator('.as .if-why').count(), 1);
   eq(await row.evaluate((e) => [e, ...e.querySelectorAll('*')].filter((x) => x.offsetWidth).map((x) => getComputedStyle(x).backgroundColor).filter((c) => c !== 'rgba(0, 0, 0, 0)')), []); await shot('10-why');
+});
+
+await t('기간 짝 열: 시작 칸에서 Tab = 저장하고 종료 칸의 판이 열림 · Shift+Tab · 짝 줄 누름 = 되돌아옴 · 보조창 줄도 같음', async () => {
+  await page.goto(page.url().split(/[?#]/)[0] + '?pair'); await page.waitForSelector('.tb-row'); const at = await lastCols(), a = at('since'), b = at('until'), R = (q) => page.evaluate((q) => { const r = document.querySelector('.dt-r'); return r ? r.shadowRoot.querySelector(q).innerText : null; }, q), lbl = () => page.evaluate(() => { const r = document.querySelector('.dt-r'); return r && r.shadowRoot.activeElement ? r.shadowRoot.activeElement.getAttribute('aria-label') : null; });
+  await cell(1, a).click(); await key('Enter'); await page.waitForTimeout(100); eq([await lbl(), await R('#mv')], ['시작일', '비어 있음']); await page.keyboard.type('20261105'); await shot('11-pair'); await key('Tab'); await page.waitForTimeout(100);
+  eq([await val(1, 'since'), await sel(), await lbl(), await R('#mv')], ['2026.11.05', [1, b], '종료일', '2026.11.05']); await page.keyboard.type('20261130'); await shot('11-pair-to'); await key('Shift+Tab'); await page.waitForTimeout(100); eq([await val(1, 'until'), await sel(), await lbl(), await R('#pi')], ['2026.11.30', [1, a], '시작일', '26일간']);
+  await page.locator('.dt-r #mt').click(); await page.waitForTimeout(100); eq([await sel(), await lbl()], [[1, b], '종료일']); await key('Escape'); eq(await sel(), [1, b]);
+  const row = (n) => page.locator('.as .if-r', { hasText: n }); await row('시작일').scrollIntoViewIfNeeded(); await row('시작일').click(); await page.waitForTimeout(600); if (!(await lbl())) await row('시작일').click(); await page.waitForTimeout(100); eq(await lbl(), '시작일'); await key('Tab'); await page.waitForTimeout(100); eq([await lbl(), await row('종료일').locator('.dt-r').count(), await page.locator('.as .if-r.on').count()], ['종료일', 1, 0]); await key('Escape');
 });
 
 eq(errs, [], '쪽 오류');

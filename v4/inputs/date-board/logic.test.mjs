@@ -51,7 +51,7 @@ test('글 ↔ 묶음: 꼴 넷 · 종료일', () => {
   assert.equal(weekday('2027-01-04'), '(월)');
 });
 test('꼴 → 부품 속성 한 벌(한글 꼴 이름도 받음)', () => {
-  assert.deepEqual(attrs(init({ kind: 'date', v: '2027.01.04', min: '2027.01.01', max: '2027/12/31' })), { kind: 'date', end: '', step: '5', min: '2027-01-01', max: '2027-12-31', mate: '', side: '', value: '{"s":"2027-01-04","ts":"","e":"","te":""}' });
+  assert.deepEqual(attrs(init({ kind: 'date', v: '2027.01.04', min: '2027.01.01', max: '2027/12/31' })), { kind: 'date', end: '', step: '5', min: '2027-01-01', max: '2027-12-31', mate: '', side: '', go: '', value: '{"s":"2027-01-04","ts":"","e":"","te":""}' });
   assert.equal(attrs(init({ kind: '날짜', end: true })).end, '1'); assert.equal(attrs(init({ kind: '달', end: true })).end, ''); assert.equal(attrs(init({ kind: '날짜시각' })).kind, 'datetime');
   assert.equal(attrs(init({ kind: '달' })).kind, 'month'); assert.deepEqual([attrs(init({ kind: '시각', step: 10 })).kind, attrs(init({ kind: 'time', step: 10 })).step], ['time', '10']);
 });
@@ -96,7 +96,7 @@ test('고른 채 숫자를 침 = 그 글로 판을 엶(입력 칸에서 이어 �
 test('짝: 시작 ↔ 종료는 다른 칸의 날(달), 날짜 ↔ 시각은 다른 칸의 시각 · 날을 부품에 건넴', () => {
   const m = (kind, side, v) => { const a = attrs(init({ kind, mate: { side, v } })); return [a.mate, a.side]; };
   assert.deepEqual(m('날짜', '시작', '2027.02.26'), ['2027-02-26', 's']); assert.deepEqual(m('달', '종료', '2025.03'), ['2025-03', 'e']); assert.deepEqual(m('날짜', '날짜', '14:30'), ['14:30', 'd']); assert.deepEqual(m('시각', '시각', '2027.01.04'), ['2027-01-04', 't']); assert.deepEqual(m('시각', '시각', ''), ['', 't']);
-  assert.deepEqual(mateOf({ pair: { side: '시작', key: 'b' } }, (k) => k + '값').mate(), { side: '시작', v: 'b값' }); assert.deepEqual(mateOf({}, () => ''), {});
+  assert.deepEqual(mateOf({ pair: { side: '시작', key: 'b' } }, (k) => k + '값').mate(), { side: '시작', v: 'b값', go: false }); assert.equal(mateOf({ pair: { side: '시작', key: 'b' } }, () => '', (k) => k === 'b').mate().go, true); assert.deepEqual(mateOf({}, () => ''), {});
 });
 test('못 고치는 칸(lock): Enter · 숫자 · ✕ = 까닭 한 줄만, 열리지 않음', () => {
   const s = init({ kind: 'date', v: '2027.01.04', lock: '원본에서 고칩니다' });

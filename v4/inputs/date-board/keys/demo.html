@@ -15,7 +15,7 @@ const box = document.getElementById('box');
 for (const id in ROWS) {
   const o = ROWS[id], cell = document.createElement('div'); cell.className = 'cell'; cell.id = id; if (id === 'low') box.insertAdjacentHTML('beforeend', '<div class="gap"></div>'); box.appendChild(cell);
   LOG[id] = []; SAVED[id] = o.v;
-  INP[id] = dateInput(cell, Object.assign({ ph: '비어 있음' }, o, mateOf(o, (k) => SAVED[k])), (f) => { LOG[id].push(f); if (f.t === 'save') SAVED[id] = f.v; });
+  INP[id] = dateInput(cell, Object.assign({ ph: '비어 있음' }, o, mateOf(o, (k) => SAVED[k], () => true)), (f) => { LOG[id].push(f); if (f.t === 'save') SAVED[id] = f.v; if (f.t === 'mate') INP[o.pair.key].send({ type: 'open' }); });
   cell.addEventListener('click', (e) => { if (!e.target.closest('hada-range')) INP[id].send({ type: 'press' }); });
 }
 window.READY = true;
